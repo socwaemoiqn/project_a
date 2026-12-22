@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { version } from '../../package.json';
 import type { PresetId } from '../data/characterConfig';
 import type { Lang, Strings } from '../data/locale';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
@@ -10,7 +11,7 @@ interface SandboxHUDProps {
   onLangChange: (lang: Lang) => void;
 }
 
-const PRESETS: readonly PresetId[] = ['swordCultivator', 'spellCultivator'];
+const PRESETS: readonly PresetId[] = ['swordCultivator', 'spellCultivator', 'phamNhan', 'bachBao'];
 const LANGS: readonly Lang[] = ['vi', 'en'];
 
 /** Giữ focus bàn phím trong game sau khi bấm chuột. Focus bằng phím Tab vẫn hoạt động. */
@@ -71,7 +72,7 @@ export function SandboxHUD({ bus, strings, lang, onLangChange }: SandboxHUDProps
         <div className="meter">
           <div className="meter-fill hp" style={{ transform: `scaleX(${health.hp / health.maxHp})` }} />
         </div>
-        <div className="row" role="group" aria-label={strings.character}>
+        <div className="row presets" role="group" aria-label={strings.character}>
           {PRESETS.map((id) => (
             <button
               key={id}
@@ -107,6 +108,7 @@ export function SandboxHUD({ bus, strings, lang, onLangChange }: SandboxHUDProps
           </div>
         </div>
         <p ref={telemetryText} className="telemetry" />
+        <p className="version">v{version}</p>
       </section>
 
       <section className="panel controls">

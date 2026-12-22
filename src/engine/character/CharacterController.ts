@@ -46,6 +46,10 @@ export interface CharacterHooks {
 const FORCED_MOVE_TIME = 1.2;
 const FORCED_BLOCK_TIME = 1.2;
 const KNOCKBACK_DAMPING = 9;
+/** Input ngang phải vượt mức này mới đổi hướng mặt, để đi gần thẳng lên xuống không bị lật qua lật lại. */
+const FACING_DEADZONE = 0.2;
+/** Mức nhỏ hơn dùng đúng lúc ra đòn hoặc tung chiêu, vì khi đó hướng ngang là chủ ý ngắm. */
+const AIM_DEADZONE = 0.05;
 
 /**
  * Biến ý định thành chuyển động, chiến đấu và animation cho một nhân vật. Bất kỳ
@@ -178,7 +182,7 @@ export class CharacterController {
 
     const { state } = this.animator;
     const isTurnLocked = state === 'ATTACK' || state === 'HIT' || state === 'CAST_SKILL';
-    if (!isTurnLocked && Math.abs(moveX) > 0.1) this.rig.facing = moveX > 0 ? 1 : -1;
+    if (!isTurnLocked) this.face(moveX, FACING_DEADZONE);
 
     const maxSpeed = this.config.moveSpeed * this.moveFactor(state);
     const response = 1 - Math.exp(-16 * dt);
@@ -191,9 +195,11 @@ export class CharacterController {
 
     const speed = this.velocity.length();
     const sideways = speed > 0.01 ? Math.abs(this.velocity.x) / speed : 0;
+    this.animator.sheet = this.rig.sheetData;
     this.animator.update(dt, Math.min(1, speed / this.config.moveSpeed), sideways);
     this.rig.setGlow(this.animator.channel, this.config.weapon.skill.color);
     this.rig.applyPose(this.animator.pose);
+    this.rig.setSheetFrame(this.animator.spriteFrame);
     this.rig.update(dt, camera);
   }
 
@@ -209,10 +215,20 @@ export class CharacterController {
     this.forcedBlock = Math.max(0, this.forcedBlock - dt);
     this.animator.setBlocking(this.intent.blockHeld || this.forcedBlock > 0);
 
-    if (this.skillBuffer > 0 && this.animator.requestCast()) this.skillBuffer = 0;
-    if (this.attackBuffer > 0 && this.animator.requestAttack()) this.attackBuffer = 0;
+    if (this.skillBuffer > 0 && this.animator.requestCast()) {
+      this.skillBuffer = 0;
+      this.face(this.intent.moveX, AIM_DEADZONE);
+    }
+    if (this.attackBuffer > 0 && this.animator.requestAttack()) {
+      this.attackBuffer = 0;
+      this.face(this.intent.moveX, AIM_DEADZONE);
+    }
     this.skillBuffer -= dt;
     this.attackBuffer -= dt;
+  }
+
+  private face(moveX: number, deadzone: number): void {
+    if (Math.abs(moveX) > deadzone) this.rig.facing = moveX > 0 ? 1 : -1;
   }
 
   private moveFactor(state: CharacterState): number {

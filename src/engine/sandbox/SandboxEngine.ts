@@ -1,7 +1,9 @@
 import * as THREE from 'three';
+import { CAMERA_RANGES, DEFAULT_CAMERA, type CameraSettingKey, type CameraSettings } from '../../data/cameraConfig';
 import { TIME_SCALE, TRAINING_DUMMY, type PresetId } from '../../data/characterConfig';
 import { CharacterController, type IncomingHit } from '../character/CharacterController';
 import { registerProceduralParts } from '../character/CharacterPartsFactory';
+import { loadCharacterSheets } from '../character/SpriteSheetRig';
 import { AssetRegistry } from '../core/AssetRegistry';
 import { AudioSFX } from '../core/AudioSFX';
 import type { EventBus } from '../core/EventBus';
@@ -24,8 +26,6 @@ export interface CombatTarget {
   update?(dt: number): void;
 }
 
-const CAMERA_OFFSET = new THREE.Vector3(0, 6.6, 8.4);
-const LOOK_HEIGHT = 0.8;
 const SUN_OFFSET = new THREE.Vector3(-5, 10, 5.5);
 const TELEMETRY_INTERVAL = 1 / 12;
 /** Bước mô phỏng dài nhất, để tab bị khựng không làm nhân vật xuyên qua cột. */
@@ -34,6 +34,8 @@ const MAX_STEP = 1 / 20;
 const HIT_STOP_SCALE = 0.05;
 /** Màu nền và sương mù của sân đấu. */
 const FOG_COLOR = 0x1b4038;
+/** Khoảng bắt đầu và kết thúc của sương mù khi camera ở khoảng cách mặc định. Camera lùi hay tiến thì sương dời theo. */
+const FOG_RANGE = { near: 12, far: 30 } as const;
 const DUMMY_SPAWN = { x: 3.6, z: 0 } as const;
 
 /**
@@ -50,7 +52,9 @@ export class SandboxEngine {
 
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
-  private readonly camera = new THREE.PerspectiveCamera(36, 1, 0.5, 60);
+  private readonly camera = new THREE.PerspectiveCamera(DEFAULT_CAMERA.fov, 1, 0.5, 60);
+  private readonly cameraSettings: CameraSettings = { ...DEFAULT_CAMERA };
+  private readonly fog = new THREE.Fog(FOG_COLOR, FOG_RANGE.near, FOG_RANGE.far);
   private readonly sun = new THREE.DirectionalLight(0xfff1d6, 2.6);
   private readonly arena = new ArenaBuilder();
   private readonly vfx = new VFXManager();
@@ -88,6 +92,7 @@ export class SandboxEngine {
 
     this.input = new InputManager(canvas);
     registerProceduralParts(this.assets);
+    loadCharacterSheets(this.assets);
     this.player = new CharacterController(this.assets, preset, this.input, this.arena, {
       onAttack: (step) => this.onAttack(step),
       onSkill: () => this.onSkill(),
@@ -131,6 +136,7 @@ export class SandboxEngine {
         this.dummy.setAttackEnabled(isAttackEnabled);
         bus.emit('dummy:change', { isAttackEnabled });
       }),
+      bus.on('cmd:camera', (settings) => this.setCamera(settings)),
     ];
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(canvas);
@@ -222,7 +228,7 @@ export class SandboxEngine {
   private buildScene(): void {
     // Sương lục nhạt: bắt đầu ngay sau nhân vật nên mép sân chìm dần vào nền.
     this.scene.background = new THREE.Color(FOG_COLOR);
-    this.scene.fog = new THREE.Fog(FOG_COLOR, 12, 30);
+    this.scene.fog = this.fog;
     this.scene.add(new THREE.HemisphereLight(0xd9f5ea, 0x55706a, 1.7));
 
     const { shadow } = this.sun;
@@ -241,15 +247,24 @@ export class SandboxEngine {
   }
 
   private updateCamera(dt: number): void {
-    this.focus.lerp(this.player.position, 1 - Math.exp(-6 * dt));
+    const { pitch, lookHeight, followSpeed, shake } = this.cameraSettings;
+    this.focus.lerp(this.player.position, 1 - Math.exp(-followSpeed * dt));
     // Ở màn hình dọc, lùi camera ra để vẫn thấy hai bên đấu trường.
-    const distance = Math.max(1, Math.min(1.6, 1.15 / this.camera.aspect));
-    this.camera.position.copy(CAMERA_OFFSET).multiplyScalar(distance).add(this.focus);
-    this.camera.lookAt(this.focus.x, LOOK_HEIGHT, this.focus.z);
+    const distance = this.cameraSettings.distance * Math.max(1, Math.min(1.6, 1.15 / this.camera.aspect));
+    const angle = THREE.MathUtils.degToRad(pitch);
+    this.camera.position.set(
+      this.focus.x,
+      lookHeight + Math.sin(angle) * distance,
+      this.focus.z + Math.cos(angle) * distance,
+    );
+    this.camera.lookAt(this.focus.x, lookHeight, this.focus.z);
+    // Dời sương theo camera, nếu không thì lùi ra xa là cả nhân vật chìm trong sương.
+    this.fog.near = FOG_RANGE.near + distance - DEFAULT_CAMERA.distance;
+    this.fog.far = FOG_RANGE.far + distance - DEFAULT_CAMERA.distance;
 
     this.trauma = Math.max(0, this.trauma - dt * 2.2);
     if (this.trauma > 0) {
-      const strength = this.trauma * this.trauma;
+      const strength = this.trauma * this.trauma * shake;
       const t = this.elapsed * 60;
       this.camera.position.x += Math.sin(t * 1.1) * 0.22 * strength;
       this.camera.position.y += Math.sin(t * 1.37 + 1) * 0.22 * strength;
@@ -362,6 +377,18 @@ export class SandboxEngine {
     this.bus.emit('timescale:change', { value: this.timeScale });
   }
 
+  /** Áp dụng các thông số được gửi, giới hạn trong khoảng cho phép. Thông số không gửi thì giữ nguyên. */
+  private setCamera(settings: Partial<CameraSettings>): void {
+    for (const key of Object.keys(CAMERA_RANGES) as CameraSettingKey[]) {
+      const value = settings[key];
+      if (value === undefined || !Number.isFinite(value)) continue;
+      this.cameraSettings[key] = THREE.MathUtils.clamp(value, CAMERA_RANGES[key].min, CAMERA_RANGES[key].max);
+    }
+    this.camera.fov = this.cameraSettings.fov;
+    this.camera.updateProjectionMatrix();
+    this.bus.emit('camera:change', { ...this.cameraSettings });
+  }
+
   /** Phát toàn bộ trạng thái hiện tại, để UI đúng sau khi mount hoặc remount. */
   private emitSnapshot(): void {
     const { state, subState } = this.player.animator;
@@ -372,6 +399,7 @@ export class SandboxEngine {
     this.bus.emit('mute:change', { muted: this.audio.muted });
     this.bus.emit('timescale:change', { value: this.timeScale });
     this.bus.emit('dummy:change', { isAttackEnabled: true });
+    this.bus.emit('camera:change', { ...this.cameraSettings });
   }
 
   private reportTelemetry(realDt: number): void {

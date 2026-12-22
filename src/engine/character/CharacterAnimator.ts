@@ -3,6 +3,7 @@ import {
   STATE_PRIORITY,
   type CharacterState,
   type CharacterSubState,
+  type SpriteSheetData,
 } from '../../data/characterConfig';
 import { POSE_KEYS, REST_POSE, type Pose } from './ModularCharacterRig';
 
@@ -106,6 +107,10 @@ const BLEND_TIME: Readonly<Record<CharacterState, number>> = {
 };
 
 const BLOCK_RAISE_TIME = 0.12;
+/** Rung khi đỡ trúng đòn, chỉ cho sprite sheet: biên độ (pixel hình vẽ) và tốc độ (radian mỗi giây). */
+const SHEET_BLOCK_SHAKE = { amount: 1.6, speed: 85 };
+/** Pha bước chân lúc bàn chân đầu tiên chạm đất. Frame đầu của MOVE bắt đầu đúng tại đây. */
+const FOOTFALL_PHASE = Math.PI / 2;
 
 function sampleClip(clip: readonly Keyframe[], t: number, out: Pose): void {
   let i = 1;
@@ -123,6 +128,8 @@ function sampleClip(clip: readonly Keyframe[], t: number, out: Pose): void {
  */
 export class CharacterAnimator {
   readonly pose: Pose = { ...REST_POSE };
+  /** Bố cục sprite sheet đang dùng, hoặc null với búp bê giấy. Quyết định nhịp chân và {@link spriteFrame}. */
+  sheet: SpriteSheetData | null = null;
 
   private current: CharacterState = 'IDLE';
   private sub: CharacterSubState = 'NONE';
@@ -172,10 +179,38 @@ export class CharacterAnimator {
     return this.progress / channelEnd;
   }
 
+  /**
+   * Frame của sprite sheet cho thời điểm hiện tại. ATTACK, HIT và CAST_SKILL đi theo `progress`, nên hình
+   * luôn khớp với lúc trúng đòn và tung chiêu dù đổi thời lượng trong ANIMATION_TIMING.
+   */
+  get spriteFrame(): number {
+    if (!this.sheet) return 0;
+    const { frames, fps } = this.sheet.animations[this.current];
+    const last = frames.length - 1;
+    let index: number;
+    switch (this.current) {
+      case 'IDLE':
+      case 'BLOCK':
+        index = Math.floor(this.time * fps) % frames.length;
+        break;
+      case 'MOVE':
+        index = Math.floor((((this.walkPhase - FOOTFALL_PHASE) / (Math.PI * 2)) % 1) * frames.length);
+        break;
+      case 'CAST_SKILL':
+        // Frame cuối là lúc tung chiêu; mọi frame trước đó chia đều cho phần niệm.
+        index = this.progress < channelEnd ? Math.floor((this.progress / channelEnd) * last) : last;
+        break;
+      default:
+        index = Math.floor(this.progress * frames.length);
+    }
+    return frames[Math.min(last, Math.max(0, index))];
+  }
+
   /** Bắt đầu nhát chém kế tiếp. Trả về false nếu đang có trạng thái ưu tiên bằng hoặc cao hơn. */
   requestAttack(): boolean {
     if (!this.canEnter('ATTACK')) return false;
-    this.step = this.combo === 0 || this.step === 1 ? 0 : 1;
+    // Sprite sheet chỉ vẽ nhát chém xuống, nên kiếm khí cũng luôn quét xuống.
+    this.step = this.sheet || this.combo === 0 || this.step === 1 ? 0 : 1;
     this.setCombo(this.combo + 1);
     this.enter('ATTACK');
     return true;
@@ -263,6 +298,8 @@ export class CharacterAnimator {
     this.sub = 'NONE';
     this.time = 0;
     this.hasFiredEvent = false;
+    // Lùi một chút để bước đầu tiên cũng phát sự kiện chạm đất.
+    if (this.sheet && next === 'MOVE') this.walkPhase = FOOTFALL_PHASE - 1e-4;
     Object.assign(this.from, this.pose);
     this.events.onStateChange(next, 'NONE', previous);
   }
@@ -321,10 +358,18 @@ export class CharacterAnimator {
     if (this.current !== 'MOVE' && this.current !== 'BLOCK') return;
     if (this.speed <= 0.05) return;
     const before = Math.floor(this.walkPhase / Math.PI - 0.5);
-    this.walkPhase += dt * (5 + 8.5 * this.speed);
+    this.walkPhase += dt * this.walkRate;
     const after = Math.floor(this.walkPhase / Math.PI - 0.5);
     // Bàn chân chạm đất mỗi khi hai chân dang rộng nhất.
     if (after !== before) this.events.onFootstep(after % 2 === 0 ? 1 : -1);
+  }
+
+  /** Tốc độ bước chân, radian mỗi giây; một vòng là hai bước. */
+  private get walkRate(): number {
+    if (!this.sheet || this.current !== 'MOVE') return 5 + 8.5 * this.speed;
+    // Chạy hết tốc độ thì đúng fps của sheet; nghiêng nhẹ cần điều khiển thì chậm lại một chút.
+    const { frames, fps } = this.sheet.animations.MOVE;
+    return ((Math.PI * 2 * fps) / frames.length) * (0.6 + 0.4 * this.speed);
   }
 
   private samplePose(out: Pose): void {
@@ -404,6 +449,7 @@ export class CharacterAnimator {
       out.hipsX -= 3 * recoil;
       out.head += 0.12 * recoil;
       out.cape += 0.3 * recoil;
+      if (this.sheet) out.hipsX += Math.sin(this.impactTime * SHEET_BLOCK_SHAKE.speed) * SHEET_BLOCK_SHAKE.amount * recoil;
     }
   }
 }

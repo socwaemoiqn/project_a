@@ -9,10 +9,12 @@ export interface TuningEntry {
 }
 
 const CONFIG = 'src/data/characterConfig.ts';
+const CAMERA = 'src/data/cameraConfig.ts';
 const LOCALE = 'src/data/locale.ts';
 const ANIMATOR = 'src/engine/character/CharacterAnimator.ts';
 const CONTROLLER = 'src/engine/character/CharacterController.ts';
 const PARTS = 'src/engine/character/CharacterPartsFactory.ts';
+const SHEET_RIG = 'src/engine/character/SpriteSheetRig.ts';
 const RIG = 'src/engine/character/ModularCharacterRig.ts';
 const AUDIO = 'src/engine/core/AudioSFX.ts';
 const INPUT = 'src/engine/core/InputManager.ts';
@@ -28,6 +30,8 @@ const STYLES = 'src/styles/global.css';
 const perPreset = (path: string): string[] => [
   `CHARACTER_PRESETS.swordCultivator.${path}`,
   `CHARACTER_PRESETS.spellCultivator.${path}`,
+  `CHARACTER_PRESETS.phamNhan.${path}`,
+  `CHARACTER_PRESETS.bachBao.${path}`,
 ];
 
 /** Chỉ mục "muốn chỉnh X thì sửa ở đâu", hiện ở trang `#/dev`. Cập nhật theo skill `dev-docs-sync`. */
@@ -53,6 +57,10 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Nhân vật', goal: 'Bán kính va chạm', file: CONFIG, symbols: perPreset('radius') },
   { group: 'Nhân vật', goal: 'Màu trận bát quái khi đỡ', file: CONFIG, symbols: perPreset('guardColor'), note: 'Cũng là màu linh quang của khiên khi không đỡ.' },
   { group: 'Nhân vật', goal: 'Bị đẩy lùi dừng nhanh hay chậm', file: CONTROLLER, symbols: ['KNOCKBACK_DAMPING'], note: 'Lớn hơn thì dừng nhanh hơn.' },
+  {
+    group: 'Nhân vật', goal: 'Nghiêng cần bao nhiêu thì đổi hướng mặt', file: CONTROLLER, symbols: ['FACING_DEADZONE', 'AIM_DEADZONE'],
+    note: 'Theo input ngang 0..1. AIM_DEADZONE chỉ dùng đúng lúc ra đòn hoặc tung chiêu.',
+  },
   { group: 'Nhân vật', goal: 'Cỡ của mọi nhân vật và hình nộm', file: PARTS, symbols: ['PIXEL'], note: 'Tầm đánh và bán kính va chạm không tự đổi theo.' },
 
   { group: 'Vũ khí và chiêu', goal: 'Sát thương đòn thường', file: CONFIG, symbols: perPreset('weapon.damage') },
@@ -91,7 +99,11 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Hình nộm', goal: 'Chỗ đứng ban đầu', file: ENGINE, symbols: ['DUMMY_SPAWN'] },
   { group: 'Hình nộm', goal: 'Màu cảnh báo và màu đòn', file: DUMMY, symbols: ['WARNING_COLOR', 'STRIKE_COLOR'] },
 
-  { group: 'Camera và cảm giác va chạm', goal: 'Góc nhìn và khoảng cách camera', file: ENGINE, symbols: ['CAMERA_OFFSET', 'LOOK_HEIGHT'] },
+  {
+    group: 'Camera và cảm giác va chạm', goal: 'Góc nhìn, khoảng cách và độ bám của camera', file: CAMERA,
+    symbols: ['CAMERA_RANGES', 'DEFAULT_CAMERA'],
+    note: 'Sửa trường default trong CAMERA_RANGES; DEFAULT_CAMERA tự lấy theo. Thử trước bằng panel Camera trong game.',
+  },
   {
     group: 'Camera và cảm giác va chạm', goal: 'Khựng hình khi đánh trúng', file: ENGINE,
     symbols: ['HIT_STOP_SCALE', 'SandboxEngine.onAttack', 'SandboxEngine.onSkill', 'SandboxEngine.onPlayerHit'],
@@ -100,19 +112,36 @@ export const TUNING: readonly TuningEntry[] = [
   {
     group: 'Camera và cảm giác va chạm', goal: 'Rung màn hình', file: ENGINE,
     symbols: ['SandboxEngine.shake', 'SandboxEngine.updateCamera'],
-    note: 'Mức rung của từng đòn là số truyền vào shake. Biên độ và tốc độ tắt nằm trong updateCamera.',
+    note: 'Mức rung của từng đòn là số truyền vào shake. Biên độ và tốc độ tắt nằm trong updateCamera. Hệ số chung là shake trong CAMERA_RANGES.',
   },
   { group: 'Camera và cảm giác va chạm', goal: 'Nhân vật nháy sáng khi trúng đòn', file: CONFIG, symbols: ['ANIMATION_TIMING.hitFlash'] },
-  { group: 'Camera và cảm giác va chạm', goal: 'Ánh sáng, sương mù và bóng đổ', file: ENGINE, symbols: ['FOG_COLOR', 'SandboxEngine.buildScene'] },
+  { group: 'Camera và cảm giác va chạm', goal: 'Ánh sáng, sương mù và bóng đổ', file: ENGINE, symbols: ['FOG_COLOR', 'FOG_RANGE', 'SandboxEngine.buildScene'] },
 
   { group: 'Animation', goal: 'Dáng đòn chém, chiêu và trúng đòn', file: ANIMATOR, symbols: ['CLIPS.slashDown', 'CLIPS.slashUp', 'CLIPS.cast', 'CLIPS.hit'] },
   { group: 'Animation', goal: 'Dáng đỡ đòn', file: ANIMATOR, symbols: ['BLOCK_POSE'] },
   { group: 'Animation', goal: 'Dáng đứng yên và chạy', file: ANIMATOR, symbols: ['CharacterAnimator.sampleIdle', 'CharacterAnimator.sampleMove'] },
   { group: 'Animation', goal: 'Tư thế nghỉ', file: RIG, symbols: ['REST_POSE'], note: 'Là gốc của mọi tư thế khác, sửa ở đây là đổi tất cả.' },
+  { group: 'Animation', goal: 'Nhún mạnh hay nhẹ khi quay mặt', file: RIG, symbols: ['TURN_POP'] },
   { group: 'Animation', goal: 'Chuyển động tác mượt hay gắt', file: ANIMATOR, symbols: ['BLEND_TIME'] },
 
-  { group: 'Hình vẽ và hiệu ứng', goal: 'Hình vẽ nhân vật', file: PARTS, symbols: ['SWORD_CULTIVATOR', 'SPELL_CULTIVATOR'] },
-  { group: 'Hình vẽ và hiệu ứng', goal: 'Màu y phục, tóc và dải lụa', file: PARTS, symbols: ['JADE_ROBE', 'VIOLET_ROBE'] },
+  {
+    group: 'Animation', goal: 'Sprite sheet nghiêng và nhún theo động tác', file: SHEET_RIG, symbols: ['TORSO_LEAN'],
+    note: 'Phần còn lại lấy thẳng từ tư thế của búp bê giấy: hips, lean, scale.',
+  },
+  { group: 'Animation', goal: 'Sprite sheet rung khi đỡ trúng đòn', file: ANIMATOR, symbols: ['SHEET_BLOCK_SHAKE'] },
+
+  { group: 'Hình vẽ và hiệu ứng', goal: 'Hình vẽ nhân vật', file: PARTS, symbols: ['SWORD_CULTIVATOR', 'SPELL_CULTIVATOR', 'PHAM_NHAN'], note: 'PHAM_NHAN chỉ là hình dự phòng khi thiếu sprite sheet.' },
+  {
+    group: 'Hình vẽ và hiệu ứng', goal: 'Ảnh và cỡ của nhân vật dùng sprite sheet', file: CONFIG,
+    symbols: ['CHARACTER_PRESETS.phamNhan.spriteSheet', 'CHARACTER_PRESETS.bachBao.spriteSheet'],
+    note: 'scale là chiều cao cả ô, gồm phần trống. Vị trí bàn chân tự đo từ ảnh khi tải.',
+  },
+  {
+    group: 'Hình vẽ và hiệu ứng', goal: 'Trạng thái nào dùng frame nào khi thiếu spritesheet.json', file: CONFIG,
+    symbols: ['DEFAULT_SPRITE_SHEET'], note: 'Bình thường thứ tự frame và fps nằm trong spritesheet.json cạnh ảnh.',
+  },
+  { group: 'Hình vẽ và hiệu ứng', goal: 'Sprite sheet nháy sáng mạnh hay nhẹ khi trúng đòn', file: RIG, symbols: ['SHEET_FLASH'], note: '0..1. Búp bê giấy luôn nháy hết mức.' },
+  { group: 'Hình vẽ và hiệu ứng', goal: 'Màu y phục, tóc và dải lụa', file: PARTS, symbols: ['JADE_ROBE', 'VIOLET_ROBE', 'HEMP_ROBE'] },
   { group: 'Hình vẽ và hiệu ứng', goal: 'Dải buộc tóc bay mạnh hay nhẹ', file: RIG, symbols: ['SILK'] },
   { group: 'Hình vẽ và hiệu ứng', goal: 'Khiên phát sáng mạnh hay nhẹ khi không đỡ', file: RIG, symbols: ['SHIELD_GLOW'] },
   {

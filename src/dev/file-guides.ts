@@ -27,6 +27,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Đòn nhanh hay chậm, combo, bộ nhớ phím: ANIMATION_TIMING.',
       'Trạng thái nào được ngắt trạng thái nào: STATE_PRIORITY.',
       'Máu, nhịp đánh và sát thương của hình nộm: TRAINING_DUMMY.',
+      'Nhân vật dùng sprite sheet: trường spriteSheet của preset. Bố cục dự phòng: DEFAULT_SPRITE_SHEET.',
       'Thêm preset mới: thêm id vào PresetId và làm theo skill add-game-content.',
     ],
     related: [
@@ -35,6 +36,14 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'src/engine/character/CharacterPartsFactory.ts',
       'src/components/SandboxHUD.tsx',
     ],
+  },
+  'src/data/cameraConfig.ts': {
+    summary: 'Giá trị mặc định và khoảng cho phép của camera: khoảng cách, góc nhìn, ống kính, bám theo và độ rung.',
+    tweaks: [
+      'Góc nhìn khi mở game và giới hạn thanh trượt: CAMERA_RANGES.',
+      'Thử trực tiếp bằng panel Camera trong game, rồi chép số ưng ý vào trường default.',
+    ],
+    related: ['src/components/CameraPanel.tsx', 'src/engine/sandbox/SandboxEngine.ts', 'src/data/locale.ts'],
   },
   'src/data/locale.ts': {
     summary: 'Mọi chữ hiển thị trong game, bản tiếng Việt và tiếng Anh.',
@@ -51,7 +60,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/sandbox/SandboxEngine.ts'],
   },
   'src/components/SandboxHUD.tsx': {
-    summary: 'Panel bên trái: trạng thái, combo, máu, chọn nhân vật, tắt tiếng, ngôn ngữ và bảng phím.',
+    summary: 'Panel bên trái: trạng thái, combo, máu, chọn nhân vật, tắt tiếng, ngôn ngữ, số version (đọc từ package.json) và bảng phím.',
     tweaks: ['Thêm nút chọn nhân vật: mảng PRESETS. TypeScript không báo lỗi nếu quên.'],
     related: ['src/data/locale.ts', 'src/engine/core/EventBus.ts', 'src/styles/global.css'],
   },
@@ -59,6 +68,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Panel bên phải: chỉnh tốc độ thời gian, kích hoạt từng trạng thái và bật tắt đòn của hình nộm.',
     tweaks: ['Thêm nút kích hoạt trạng thái: mảng ACTIONS.'],
     related: ['src/data/characterConfig.ts', 'src/engine/core/EventBus.ts'],
+  },
+  'src/components/CameraPanel.tsx': {
+    summary: 'Panel Camera bên phải: thanh trượt chỉnh camera khi đang chạy và nút về mặc định. Tải lại trang thì về mặc định.',
+    tweaks: ['Thứ tự, số thập phân và đơn vị của thanh trượt: SLIDERS.'],
+    related: ['src/data/cameraConfig.ts', 'src/data/locale.ts', 'src/engine/core/EventBus.ts'],
   },
   'src/components/ActionPad.tsx': {
     summary: 'Ba nút đánh, đỡ và tung chiêu cho cảm ứng và chuột. Ghi thẳng vào InputManager.',
@@ -78,6 +92,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Dáng đỡ đòn: BLOCK_POSE.',
       'Dáng đứng yên và chạy: sampleIdle, sampleMove.',
       'Chuyển trạng thái mượt hay gắt: BLEND_TIME.',
+      'Chọn frame của sprite sheet theo trạng thái: spriteFrame. Rung khi đỡ trúng đòn: SHEET_BLOCK_SHAKE.',
       'Thời lượng đòn không nằm ở đây mà ở ANIMATION_TIMING.',
     ],
     related: ['src/data/characterConfig.ts', 'src/engine/character/ModularCharacterRig.ts'],
@@ -87,6 +102,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: [
       'Quy tắc nhận sát thương, đỡ đòn, bất tử: receiveHit.',
       'Bị đẩy lùi dừng nhanh hay chậm: KNOCKBACK_DAMPING.',
+      'Vùng chết khi đổi hướng mặt: FACING_DEADZONE, AIM_DEADZONE.',
       'Trạng thái nào được di chuyển: moveFactor.',
     ],
     related: ['src/data/characterConfig.ts', 'src/engine/character/CharacterAnimator.ts'],
@@ -94,8 +110,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   'src/engine/character/CharacterPartsFactory.ts': {
     summary: 'Vẽ pixel art cho từng bộ phận của nhân vật và hình nộm bằng code, rồi tạo mesh cho chúng.',
     tweaks: [
-      'Hình của Kiếm Tu và Pháp Tu: SWORD_CULTIVATOR, SPELL_CULTIVATOR.',
-      'Màu y phục: JADE_ROBE, VIOLET_ROBE.',
+      'Hình của Kiếm Tu và Pháp Tu: SWORD_CULTIVATOR, SPELL_CULTIVATOR. Hình dự phòng của Phàm Nhân: PHAM_NHAN.',
+      'Màu y phục: JADE_ROBE, VIOLET_ROBE, HEMP_ROBE.',
       'Dáng áo, đầu, tay áo, dải lụa dùng chung: robe, cultivatorHead, wideSleeve, silkCape, headbandTails.',
       'Hình nộm: DUMMY_ART.',
       'Cỡ của mọi nhân vật: PIXEL.',
@@ -110,13 +126,34 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Vị trí khớp (hông, eo, cổ, vai): HIP_Y, WAIST_Y, NECK_Y, SHOULDER, tính bằng pixel.',
       'Độ ngả về phía camera: PITCH_FACTOR.',
       'Dải buộc tóc bay: SILK. Linh quang của khiên: SHIELD_GLOW.',
+      'Sprite sheet nháy khi trúng đòn: SHEET_FLASH.',
+      'Cú nhún khi quay mặt: TURN_POP.',
     ],
-    related: ['src/engine/character/CharacterPartsFactory.ts', 'src/engine/character/CharacterAnimator.ts'],
+    related: [
+      'src/engine/character/CharacterPartsFactory.ts',
+      'src/engine/character/SpriteSheetRig.ts',
+      'src/engine/character/CharacterAnimator.ts',
+    ],
+  },
+  'src/engine/character/SpriteSheetRig.ts': {
+    summary: 'Hiện nhân vật bằng một tấm phẳng lấy frame từ sprite sheet. ModularCharacterRig bật nó thay cho búp bê giấy khi preset có spriteSheet.',
+    tweaks: [
+      'Độ nghiêng theo động tác: TORSO_LEAN.',
+      'Ảnh và cỡ không nằm ở đây mà ở trường spriteSheet của preset trong characterConfig.ts.',
+    ],
+    related: [
+      'src/data/characterConfig.ts',
+      'src/engine/character/ModularCharacterRig.ts',
+      'src/engine/core/AssetRegistry.ts',
+    ],
   },
 
   'src/engine/core/AssetRegistry.ts': {
-    summary: 'Giữ texture của từng bộ phận theo key như "swordCultivator/body". Cho phép thay hình vẽ bằng PNG hoặc sprite sheet khi đang chạy.',
-    tweaks: ['Thay một bộ phận bằng ảnh: gọi loadSpriteSheet, xem ví dụ trong JSDoc của class.'],
+    summary: 'Giữ texture của từng bộ phận theo key như "swordCultivator/body". Cho phép thay hình vẽ bằng PNG hoặc sprite sheet khi đang chạy, và tải sprite sheet toàn thân kèm file JSON.',
+    tweaks: [
+      'Thay một bộ phận bằng ảnh: gọi loadSpriteSheet, xem ví dụ trong JSDoc của class.',
+      'Cách lọc ảnh của sprite sheet toàn thân: configureSheetTexture. Cách tìm bàn chân và mũi vũ khí trong ảnh: measureFrames.',
+    ],
     related: ['src/engine/character/CharacterPartsFactory.ts'],
   },
   'src/engine/core/bagua.ts': {
@@ -157,13 +194,13 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   'src/engine/sandbox/SandboxEngine.ts': {
     summary: 'Nơi lắp ráp phía game: renderer, camera, ánh sáng, vòng lặp, kiểm tra trúng đòn và dọn dẹp khi đóng.',
     tweaks: [
-      'Góc và khoảng cách camera: CAMERA_OFFSET, LOOK_HEIGHT.',
+      'Góc và khoảng cách camera không nằm ở đây mà ở CAMERA_RANGES trong cameraConfig.ts.',
       'Khựng khi đánh trúng: HIT_STOP_SCALE, và thời gian khựng trong onAttack, onSkill, onPlayerHit.',
       'Rung màn hình: các lời gọi shake.',
-      'Ánh sáng, sương mù, bóng đổ: buildScene. Màu sương: FOG_COLOR.',
+      'Ánh sáng, sương mù, bóng đổ: buildScene. Màu sương: FOG_COLOR, khoảng sương: FOG_RANGE.',
       'Chỗ đứng của hình nộm: DUMMY_SPAWN.',
     ],
-    related: ['src/engine/core/EventBus.ts', 'src/engine/sandbox/VFXManager.ts', 'src/engine/core/AudioSFX.ts'],
+    related: ['src/data/cameraConfig.ts', 'src/engine/core/EventBus.ts', 'src/engine/sandbox/VFXManager.ts', 'src/engine/core/AudioSFX.ts'],
   },
   'src/engine/sandbox/ArenaBuilder.ts': {
     summary: 'Dựng sân đá Đạo gia phủ rêu: sàn, trận đồ, tường, cột và xử lý va chạm với chúng.',
@@ -238,7 +275,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['scripts/check-dev-docs.mjs'],
   },
   'scripts/check-dev-docs.mjs': {
-    summary: 'Lệnh npm run check:docs: báo lỗi nếu tài liệu trang dev không khớp với code.',
+    summary: 'Lệnh npm run check:docs: báo lỗi nếu tài liệu trang dev không khớp với code, hoặc version trong package.json không khớp mục đầu của CHANGELOG.md.',
     related: ['src/dev/check-docs.ts', 'src/dev/sources.ts'],
   },
 };

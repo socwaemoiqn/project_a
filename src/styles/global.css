@@ -80,13 +80,30 @@ body,
   position: static;
 }
 
-.inspector {
+/* Dừng phía trên cụm nút đánh. Panel dài hơn thì cuộn bên trong cột. */
+.right-column {
+  position: fixed;
   top: calc(var(--gap) + var(--safe-top));
   right: calc(var(--gap) + var(--safe-right));
-  width: 236px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--gap);
+  max-height: calc(100% - 204px - var(--safe-top) - var(--safe-bottom));
+  overflow-y: auto;
+  scrollbar-width: thin;
+  pointer-events: none;
 }
 
-.inspector:not([open]) {
+.right-column .panel {
+  position: static;
+  flex-shrink: 0;
+  width: 236px;
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+
+.right-column .panel:not([open]) {
   width: auto;
 }
 
@@ -128,6 +145,15 @@ body,
 
 .row[role='group'] button {
   flex: 1;
+}
+
+.presets {
+  flex-wrap: wrap;
+}
+
+/* Hai nút mỗi hàng, để tên nhân vật không bị ngắt dòng. */
+.row.presets button {
+  flex: 1 0 40%;
 }
 
 .lang {
@@ -187,6 +213,13 @@ body,
   font-size: 12px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+}
+
+.version {
+  margin: 2px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
 }
 
 button {
