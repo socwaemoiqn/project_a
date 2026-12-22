@@ -13,6 +13,7 @@ React + TypeScript + Vite + Three.js. Đây là nền móng cho một game Survi
 
 - Không commit hoặc push khi người dùng chưa yêu cầu.
 - Phase 1 (nhân vật, animation) và Phase 2 (`TrainingDummy`, VFX, điều khiển cảm ứng) đã làm. Chỉ bắt đầu phase tiếp theo, như wave quái hay hệ thống vũ khí, khi người dùng yêu cầu.
+- **Mỗi lần sửa code hoặc asset đều phải tăng version**, vì số này hiện trên HUD để người dùng biết đang chạy bản nào. Chạy `npm version patch --no-git-tag-version` khi sửa lỗi hoặc tinh chỉnh, `minor` khi thêm tính năng hoặc nhân vật, rồi thêm mục cùng số lên đầu `CHANGELOG.md`. Mỗi yêu cầu tăng một lần, và nêu số version trong báo cáo.
 - Hỏi trước khi xoá file không phải do bạn tạo.
 
 ## Lệnh
@@ -22,7 +23,8 @@ React + TypeScript + Vite + Three.js. Đây là nền móng cho một game Survi
 | `npm run dev` | Dev server |
 | `npx tsc --noEmit` | Kiểm tra kiểu |
 | `npm run build` | Kiểm tra kiểu và build production |
-| `npm run check:docs` | Kiểm tra trang dev `#/dev` có khớp với code không |
+| `npm run check:docs` | Kiểm tra trang dev `#/dev` có khớp với code và version có khớp `CHANGELOG.md` không |
+| `py build_spritesheet.py <ảnh>` | Xoá nền ảnh 4x4 và xuất ra `public/assets/characters/<tên ảnh>/` |
 
 **Sau mỗi lần sửa code, bắt buộc chạy cả `npx tsc --noEmit` và `npm run build`. Cả hai phải không có lỗi thì mới được báo là xong.** Hai lệnh này không kiểm tra hình ảnh: khi sửa phần render, animation hoặc input, hãy chạy thêm dev server và xem kết quả. Nói rõ những gì chưa kiểm tra được.
 
@@ -32,7 +34,8 @@ React + TypeScript + Vite + Three.js. Đây là nền móng cho một game Survi
 src/data/        Dữ liệu tinh chỉnh và chữ UI. Không có logic, không có Three.js.
 src/engine/      TypeScript + Three.js thuần. Không bao giờ import React hay src/components/.
   core/          EventBus, InputManager, AudioSFX, AssetRegistry, bagua (hoạ tiết Bát Quái)
-  character/     CharacterPartsFactory, ModularCharacterRig, CharacterAnimator, CharacterController
+  character/     CharacterPartsFactory, ModularCharacterRig, SpriteSheetRig, CharacterAnimator,
+                 CharacterController
   sandbox/       SandboxEngine (nơi lắp ráp và vòng lặp), ArenaBuilder, TrainingDummy,
                  VFXManager, DamageNumbers
 src/dev/         Trang dev #/dev (tra thông số, mô tả file). Chỉ có trong dev server, không vào bản build.
@@ -57,10 +60,11 @@ src/components/  UI React. Chỉ import từ engine những gì cần để moun
 - Nhân vật là một chồng mặt phẳng trong `THREE.Group`. Gốc nằm trên mặt sàn và cả hình được neo ở bàn chân.
 - Geometry của mỗi part được dời để pivot nằm đúng gốc toạ độ cục bộ. Thân có pivot ở giữa cạnh đáy; các part khác có pivot ở khớp: mép trên áo choàng, hông, cổ, tay cầm vũ khí. Không đặt mặt phẳng ở tâm rồi bù bằng offset.
 - Thứ tự lớp do offset `PART_Z` quyết định. Part mới phải có giá trị Z riêng. Không dùng `renderOrder` hay `depthTest: false` cho part nhân vật.
-- Material nhân vật: `side: THREE.DoubleSide` (lật mặt dùng `scale.x` âm), `alphaTest: 0.5`, `transparent: false`. Độ trong suốt chỉ dành cho VFX và bóng tiếp xúc.
+- Material nhân vật: `side: THREE.DoubleSide` (để hình nộm vẫn hiện khi lật bằng `scale.x` âm), `alphaTest: 0.5`, `transparent: false`. Độ trong suốt chỉ dành cho VFX và bóng tiếp xúc.
 - Mỗi part có một `customDepthMaterial`: `MeshDepthMaterial` với `RGBADepthPacking`, cùng `map` và `alphaTest: 0.5`. Thiếu nó thì bóng đổ sai dáng hoặc thành hình chữ nhật. Khi đổi map, phải đổi ở cả hai material (`applyPartAsset` đã làm việc này).
+- Preset có `spriteSheet` hiện một tấm phẳng duy nhất qua `SpriteSheetRig`; thiếu ảnh thì tự về búp bê giấy. Texture của nó đi qua `configureSheetTexture` (`LinearFilter`, không mipmap). Mỗi rig clone texture một lần, và `map` của material lẫn `customDepthMaterial` phải là cùng instance đó để bóng đổi theo frame.
 - Texture pixel art đi qua `configurePixelTexture`: `NearestFilter` cho min và mag, không mipmap, sRGB.
-- Khi lật mặt, `scale.x` không bao giờ được bằng 0 vì ma trận sẽ suy biến.
+- Nhân vật đổi hướng mặt tức thì bằng UV (`setCellUv`), không dùng `scale.x` âm và không lerp `scale.x` qua 0. Vị trí x và góc xoay của part nhân với hướng mặt. `Pose` luôn viết cho hướng quay phải. Riêng `TrainingDummy` vẫn lật tức thì bằng `scale.x` âm.
 - Dùng `THREE.PCFShadowMap`. Bản Three.js đang cài (0.188) đã bỏ `PCFSoftShadowMap` và chuyển sang `PCFShadowMap` kèm cảnh báo.
 - Không cấp phát bộ nhớ theo từng frame trong hot path. Dùng lại vector, và dùng các pool trong `VFXManager` cho hiệu ứng.
 
@@ -93,6 +97,7 @@ Các skill này viết bằng tiếng Việt, theo code của dự án. Khi đ�
 | Skill | Dùng khi |
 | --- | --- |
 | `add-game-content` | Thêm vũ khí, quái, boss hoặc preset trang bị |
+| `add-sprite-character` | Có ảnh nhân vật 4x4 mới: xoá nền, tạo sprite sheet và gắn vào nhân vật |
 | `engine-command` | Thêm nút, tuỳ chọn hoặc phím điều khiển engine |
 | `ui-fonts` | Đổi font hoặc kiểu chữ, kể cả chữ vẽ trên canvas |
 | `dev-docs-sync` | Thêm, đổi tên, xoá file hoặc hằng số tinh chỉnh; giữ trang `#/dev` khớp với code |

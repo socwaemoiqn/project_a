@@ -7,8 +7,8 @@ export type CharacterState = 'IDLE' | 'MOVE' | 'ATTACK' | 'BLOCK' | 'HIT' | 'CAS
 export type CharacterSubState = 'NONE' | 'BLOCK_IMPACT';
 /** Mọi thứ inspector có thể kích hoạt: tất cả trạng thái, cộng thêm sub-state của BLOCK. */
 export type TriggerAction = CharacterState | 'BLOCK_IMPACT';
-/** `swordCultivator` là Kiếm Tu, `spellCultivator` là Pháp Tu. */
-export type PresetId = 'swordCultivator' | 'spellCultivator';
+/** `swordCultivator` là Kiếm Tu, `spellCultivator` là Pháp Tu, `phamNhan` là Phàm Nhân, `bachBao` là Bạch Bào (hai nhân vật sau dùng sprite sheet). */
+export type PresetId = 'swordCultivator' | 'spellCultivator' | 'phamNhan' | 'bachBao';
 
 /** Số lớn hơn thắng. Một trạng thái chỉ bị ngắt bởi trạng thái có ưu tiên cao hơn hẳn. */
 export const STATE_PRIORITY: Readonly<Record<CharacterState, number>> = {
@@ -43,6 +43,50 @@ export interface WeaponPreset {
   skill: { radius: number; damage: number; color: number };
 }
 
+/** Chuỗi frame của một trạng thái. Frame đánh số theo từng hàng, bắt đầu từ 0 ở góc trên bên trái. */
+export interface SpriteClip {
+  frames: readonly number[];
+  /** Tốc độ của trạng thái lặp (IDLE, MOVE, BLOCK). Trạng thái chạy một lần đi theo ANIMATION_TIMING. */
+  fps: number;
+}
+
+/** Nội dung `spritesheet.json` do `build_spritesheet.py` tạo ra. */
+export interface SpriteSheetData {
+  cols: number;
+  rows: number;
+  /** Kích thước một ô, tính bằng pixel ảnh. */
+  frameWidth: number;
+  frameHeight: number;
+  animations: Readonly<Record<CharacterState, SpriteClip>>;
+}
+
+/** Thay cho phần bị thiếu hoặc sai trong `spritesheet.json`. */
+export const DEFAULT_SPRITE_SHEET: SpriteSheetData = {
+  cols: 4,
+  rows: 4,
+  frameWidth: 256,
+  frameHeight: 256,
+  animations: {
+    IDLE: { frames: [0, 1], fps: 3 },
+    BLOCK: { frames: [2], fps: 1 },
+    HIT: { frames: [3], fps: 1 },
+    MOVE: { frames: [4, 5, 6, 7], fps: 10 },
+    ATTACK: { frames: [8, 9, 10, 11], fps: 12 },
+    CAST_SKILL: { frames: [12, 13], fps: 4 },
+  },
+};
+
+/** Vẽ nhân vật bằng một sprite sheet thay cho búp bê giấy. Vị trí bàn chân và mũi vũ khí tự đo từ ảnh khi tải. */
+export interface SpriteSheetPreset {
+  /** Đường dẫn trong `public/`. */
+  image: string;
+  data: string;
+  /** Chiều cao của cả ô theo đơn vị world, gồm cả phần trống. */
+  scale: number;
+  /** Đặt true nếu hình gốc quay mặt sang trái. */
+  flipDefault?: boolean;
+}
+
 export interface CharacterPreset {
   id: PresetId;
   maxHp: number;
@@ -58,6 +102,8 @@ export interface CharacterPreset {
   iFrames: number;
   guardColor: number;
   weapon: WeaponPreset;
+  /** Bỏ trống thì dùng búp bê giấy. Có mà không tải được ảnh thì cũng quay về búp bê giấy. */
+  spriteSheet?: SpriteSheetPreset;
 }
 
 export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
@@ -95,6 +141,52 @@ export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
       damage: 10,
       slashColor: 0x9348ff,
       skill: { radius: 3.8, damage: 55, color: 0xff9f2e },
+    },
+  },
+  phamNhan: {
+    id: 'phamNhan',
+    maxHp: 100,
+    moveSpeed: 4,
+    radius: 0.36,
+    attackMoveFactor: 0.35,
+    blockMoveFactor: 0.4,
+    blockReduction: 0.85,
+    iFrames: 0.6,
+    guardColor: 0xffc766,
+    weapon: {
+      reach: 1.8,
+      halfArc: 1.1,
+      damage: 11,
+      slashColor: 0xa8dcff,
+      skill: { radius: 2.8, damage: 32, color: 0xffb23a },
+    },
+    spriteSheet: {
+      image: '/assets/characters/vuong_lam_pham_nhan/spritesheet.png',
+      data: '/assets/characters/vuong_lam_pham_nhan/spritesheet.json',
+      scale: 2.5,
+    },
+  },
+  bachBao: {
+    id: 'bachBao',
+    maxHp: 110,
+    moveSpeed: 4.5,
+    radius: 0.36,
+    attackMoveFactor: 0.4,
+    blockMoveFactor: 0.4,
+    blockReduction: 0.9,
+    iFrames: 0.6,
+    guardColor: 0x5fe0b8,
+    weapon: {
+      reach: 2,
+      halfArc: 1.1,
+      damage: 15,
+      slashColor: 0x7dffd9,
+      skill: { radius: 3.4, damage: 46, color: 0xffb23a },
+    },
+    spriteSheet: {
+      image: '/assets/characters/vuong_lam_bach_bao/spritesheet.png',
+      data: '/assets/characters/vuong_lam_bach_bao/spritesheet.json',
+      scale: 2.5,
     },
   },
 };

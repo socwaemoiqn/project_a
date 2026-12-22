@@ -107,6 +107,24 @@ const VIOLET_ROBE: RobePalette = {
   boot: '#3a2360',
 };
 
+/** Phàm Nhân: áo vải thô nâu xám, đai gai. */
+const HEMP_ROBE: RobePalette = {
+  main: '#8d7b69',
+  dark: '#66584b',
+  light: '#a99784',
+  trim: '#56606f',
+  belt: '#a8957b',
+  beltLight: '#cbb999',
+  capeMain: '#75675a',
+  capeDark: '#574c43',
+  ribbon: '#d3c6ae',
+  ribbonDark: '#a39579',
+  hair: '#2b2724',
+  hairLight: '#4c443e',
+  crown: '#a39579',
+  boot: '#8a6a4b',
+};
+
 /** Tay áo choàng sau lưng, kèm hai dải lụa dài bay phía sau. */
 function silkCape(c: RobePalette): PartArt {
   return {
@@ -397,9 +415,57 @@ const SPELL_CULTIVATOR: Record<PartId, PartArt> = {
   },
 };
 
+/** Hình dự phòng của Phàm Nhân, chỉ hiện khi sprite sheet chưa tải xong hoặc bị thiếu. */
+const PHAM_NHAN: Record<PartId, PartArt> = {
+  cape: silkCape(HEMP_ROBE),
+  legLeft: leg('#4a5160', '#383e4b', '#6b5038'),
+  legRight: leg('#5d6576', '#4a5160', HEMP_ROBE.boot),
+  body: robe(HEMP_ROBE),
+  head: cultivatorHead(HEMP_ROBE),
+  headband: headbandTails(HEMP_ROBE),
+  shieldArm: {
+    // Khiên gỗ tròn viền sắt.
+    w: 21,
+    h: 21,
+    pivot: [10, 10],
+    draw: (rect) => {
+      for (let y = -9; y <= 9; y++) {
+        for (let x = -9; x <= 9; x++) {
+          const r = Math.hypot(x, y);
+          if (r > 9.4) continue;
+          let color = x % 4 === 0 ? '#6b4a2f' : '#94683f';
+          if (r > 7.8) color = '#8c95a3';
+          else if (r < 2.6) color = '#c3cad4';
+          rect(x + 10, y + 10, 1, 1, color);
+        }
+      }
+    },
+  },
+  sleeve: wideSleeve(HEMP_ROBE),
+  weaponArm: {
+    // Kiếm sắt thường.
+    w: 17,
+    h: 48,
+    pivot: [8, 37],
+    draw: (rect) => {
+      rect(7, 2, 3, 3, '#d6dce4');
+      rect(6, 5, 5, 25, '#d6dce4');
+      rect(6, 5, 2, 25, '#8f99a8');
+      rect(3, 30, 11, 2, '#6d7684');
+      rect(7, 32, 3, 11, '#5a3f2a');
+      rect(5, 35, 7, 4, SKIN);
+      rect(5, 38, 7, 1, SKIN_SHADE);
+      rect(6, 43, 5, 3, '#6d7684');
+    },
+  },
+};
+
 const ART: Readonly<Record<PresetId, Record<PartId, PartArt>>> = {
   swordCultivator: SWORD_CULTIVATOR,
   spellCultivator: SPELL_CULTIVATOR,
+  phamNhan: PHAM_NHAN,
+  // Bạch Bào cũng chỉ cần hình dự phòng; Kiếm Tu áo trắng là gần giống nhất.
+  bachBao: SWORD_CULTIVATOR,
 };
 
 /** Các part của hình nộm: đế gỗ đứng yên, thân rơm lắc được, tay cầm chuỳ. */
@@ -537,6 +603,36 @@ export function createPartMesh(part: string): PartMesh {
     alphaTest: 0.5,
   });
   return mesh;
+}
+
+/** Hướng quay mặt: 1 là bên phải (hướng của hình gốc), -1 là bên trái. */
+export type Facing = 1 | -1;
+
+/**
+ * Chọn một ô của lưới (theo từng hàng, từ góc trên bên trái) và soi gương nó bằng UV khi quay trái. Lật bằng
+ * UV giữ mesh có scale dương, nên chiều tam giác và normal không đổi theo hướng mặt.
+ * @param inset lề cắt vào mỗi cạnh ô, theo tỉ lệ của cả ảnh
+ */
+export function setCellUv(
+  texture: THREE.Texture, columns: number, rows: number, frame: number, facing: Facing, inset = 0,
+): void {
+  const width = 1 / columns - inset * 2;
+  // V của texture đi từ dưới lên, còn hàng đếm từ trên xuống.
+  const left = (frame % columns) / columns + inset;
+  const bottom = 1 - (Math.floor(frame / columns) + 1) / rows + inset;
+  texture.repeat.set(width * facing, 1 / rows - inset * 2);
+  // Repeat âm đọc ô từ phải sang trái, nên offset phải bắt đầu ở mép phải.
+  texture.offset.set(facing === 1 ? left : left + width, bottom);
+}
+
+/** Soi gương tấm phẳng quanh pivot mà không đảo thứ tự đỉnh. Đi kèm {@link setCellUv} cùng hướng. */
+export function placePartGeometry(mesh: PartMesh, asset: PartAsset, facing: Facing): void {
+  const { position } = mesh.geometry.attributes;
+  const center = (0.5 - asset.pivotX) * asset.width * facing;
+  // PlaneGeometry 1 x 1 xếp đỉnh theo hàng: trái, phải, trái, phải.
+  for (let i = 0; i < position.count; i++) position.setX(i, center + (i % 2 === 0 ? -0.5 : 0.5) * asset.width);
+  position.needsUpdate = true;
+  mesh.geometry.computeBoundingSphere();
 }
 
 /** Gắn asset vào mesh của part, dời geometry để pivot nằm đúng gốc toạ độ. */

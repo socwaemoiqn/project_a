@@ -37,6 +37,7 @@ Quy tắc chung:
 - [ ] Thêm mục đầy đủ vào `CHARACTER_PRESETS`, gồm cả `weapon` và `weapon.skill`. `id` của mục phải trùng với key.
 - [ ] Thêm tên vào `presets` ở cả `vi` và `en` trong `src/data/locale.ts`.
 - [ ] Thêm hình vẽ cho mọi `PartId` vào `ART` trong `src/engine/character/CharacterPartsFactory.ts`: quay mặt sang phải, chừa viền trống 1 px cho nét viền, pivot đặt ở khớp. Part không đổi có thể dùng lại hình của preset khác.
+- [ ] Nhân vật dùng sprite sheet toàn thân: làm theo skill `add-sprite-character`. Vẫn cần mục trong `ART` làm hình dự phòng khi thiếu ảnh.
 - [ ] Thêm id vào mảng `PRESETS` trong `src/components/SandboxHUD.tsx`. **Trình biên dịch không phát hiện nếu bạn quên bước này.**
 
 ### Chỉ số vũ khí

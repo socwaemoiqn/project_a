@@ -1,3 +1,4 @@
+import type { CameraSettings } from '../../data/cameraConfig';
 import type { CharacterState, CharacterSubState, PresetId, TriggerAction } from '../../data/characterConfig';
 
 /**
@@ -13,6 +14,7 @@ export interface EngineEvents {
   'mute:change': { muted: boolean };
   'timescale:change': { value: number };
   'dummy:change': { isAttackEnabled: boolean };
+  'camera:change': CameraSettings;
   /** Liên tục: giới hạn khoảng 12 Hz. Ghi vào DOM qua ref, không dùng React state. */
   telemetry: { progress: number; fps: number; drawCalls: number; activeLoops: number };
 
@@ -21,6 +23,8 @@ export interface EngineEvents {
   'cmd:mute': { muted: boolean };
   'cmd:timescale': { value: number };
   'cmd:dummy': { isAttackEnabled: boolean };
+  /** Chỉ cần gửi những thông số muốn đổi. */
+  'cmd:camera': Partial<CameraSettings>;
 }
 
 export type EventName = keyof EngineEvents;
