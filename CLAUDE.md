@@ -1,0 +1,101 @@
+# project_a: sandbox nhân vật và chiến đấu 2.5D
+
+React + TypeScript + Vite + Three.js. Đây là nền móng cho một game Survivors-like.
+
+## Ngôn ngữ
+
+- Trao đổi với người dùng bằng tiếng Việt.
+- Viết tiếng Việt cho mọi tài liệu, JSDoc và comment trong code. Giữ nguyên tên API, thuật ngữ kỹ thuật và tên trạng thái bằng tiếng Anh.
+- Tên biến, hàm, kiểu, file và thông báo lỗi dành cho lập trình viên viết bằng tiếng Anh.
+- Chữ hiển thị trên UI nằm trong `src/data/locale.ts` (mặc định `vi`, đổi được sang `en`). Ngoại lệ: trang dev trong `src/dev/` chỉ có tiếng Việt và viết chữ tại chỗ.
+
+## Quy tắc làm việc
+
+- Không commit hoặc push khi người dùng chưa yêu cầu.
+- Phase 1 (nhân vật, animation) và Phase 2 (`TrainingDummy`, VFX, điều khiển cảm ứng) đã làm. Chỉ bắt đầu phase tiếp theo, như wave quái hay hệ thống vũ khí, khi người dùng yêu cầu.
+- Hỏi trước khi xoá file không phải do bạn tạo.
+
+## Lệnh
+
+| Lệnh | Mục đích |
+| --- | --- |
+| `npm run dev` | Dev server |
+| `npx tsc --noEmit` | Kiểm tra kiểu |
+| `npm run build` | Kiểm tra kiểu và build production |
+| `npm run check:docs` | Kiểm tra trang dev `#/dev` có khớp với code không |
+
+**Sau mỗi lần sửa code, bắt buộc chạy cả `npx tsc --noEmit` và `npm run build`. Cả hai phải không có lỗi thì mới được báo là xong.** Hai lệnh này không kiểm tra hình ảnh: khi sửa phần render, animation hoặc input, hãy chạy thêm dev server và xem kết quả. Nói rõ những gì chưa kiểm tra được.
+
+## Kiến trúc: tách rời engine và UI
+
+```
+src/data/        Dữ liệu tinh chỉnh và chữ UI. Không có logic, không có Three.js.
+src/engine/      TypeScript + Three.js thuần. Không bao giờ import React hay src/components/.
+  core/          EventBus, InputManager, AudioSFX, AssetRegistry
+  character/     CharacterPartsFactory, ModularCharacterRig, CharacterAnimator, CharacterController
+  sandbox/       SandboxEngine (nơi lắp ráp và vòng lặp), ArenaBuilder, TrainingDummy,
+                 VFXManager, DamageNumbers
+src/dev/         Trang dev #/dev (tra thông số, mô tả file). Chỉ có trong dev server, không vào bản build.
+src/components/  UI React. Chỉ import từ engine những gì cần để mount và dùng bus.
+```
+
+- Không được dùng `@react-three/fiber`. Engine sở hữu vòng lặp `requestAnimationFrame` duy nhất, trong `SandboxEngine.tick`.
+- `GameCanvas` khởi tạo engine trong `useEffect` trên ref của `<canvas>`. Mọi giao tiếp khác dùng `EventBus` có kiểu (`src/engine/core/EventBus.ts`).
+  - Sự kiện `cmd:*` đi từ UI sang engine. Mọi sự kiện khác đi từ engine sang UI.
+  - Muốn thêm thông điệp mới, khai báo trong interface `EngineEvents` trước. Dùng `on(..., { replay: true })` khi UI cần giá trị hiện tại sau khi remount.
+  - Ngoại lệ duy nhất: điều khiển cảm ứng ghi trực tiếp vào `InputManager` (`press`, `setVirtualMove`, `setVirtualBlock`).
+- Không bao giờ đưa dữ liệu theo từng frame vào React state. Giá trị rời rạc (trạng thái, HP, combo) chỉ phát khi thay đổi. Giá trị liên tục (tiến trình, telemetry) giới hạn ở 10-15 Hz và ghi vào DOM qua ref.
+- Phụ thuộc trong module nhân vật đi một chiều: `CharacterController` điều khiển `CharacterAnimator` (trạng thái và tư thế, không có Three.js) và `ModularCharacterRig` (mesh, không có luật chơi). Bất kỳ `CharacterIntent` nào cũng điều khiển được controller: hiện tại là `InputManager` của người chơi, sau này là AI.
+- Mỗi nhân vật chỉ có một cửa nhận sát thương: `CharacterController.receiveHit`. Những thứ người chơi đánh trúng được thì triển khai `CombatTarget` và đăng ký qua `SandboxEngine.addTarget`; `TrainingDummy` là ví dụ mẫu, gồm cả cách báo trước đòn đánh bằng `Telegraph`.
+
+### Trạng thái animation
+
+Ưu tiên: `HIT > CAST_SKILL > BLOCK > ATTACK > MOVE > IDLE` (`STATE_PRIORITY`). Chỉ trạng thái có ưu tiên cao hơn hẳn mới được ngắt. `BLOCK_IMPACT` là sub-state của BLOCK, không phải một trạng thái riêng. Đòn đánh hoặc chiêu đã bị huỷ không được phát sự kiện trúng đòn hay tung chiêu.
+
+## Quy tắc render 2.5D
+
+- Nhân vật là một chồng mặt phẳng trong `THREE.Group`. Gốc nằm trên mặt sàn và cả hình được neo ở bàn chân.
+- Geometry của mỗi part được dời để pivot nằm đúng gốc toạ độ cục bộ. Thân có pivot ở giữa cạnh đáy; các part khác có pivot ở khớp: mép trên áo choàng, hông, cổ, tay cầm vũ khí. Không đặt mặt phẳng ở tâm rồi bù bằng offset.
+- Thứ tự lớp do offset `PART_Z` quyết định. Part mới phải có giá trị Z riêng. Không dùng `renderOrder` hay `depthTest: false` cho part nhân vật.
+- Material nhân vật: `side: THREE.DoubleSide` (lật mặt dùng `scale.x` âm), `alphaTest: 0.5`, `transparent: false`. Độ trong suốt chỉ dành cho VFX và bóng tiếp xúc.
+- Mỗi part có một `customDepthMaterial`: `MeshDepthMaterial` với `RGBADepthPacking`, cùng `map` và `alphaTest: 0.5`. Thiếu nó thì bóng đổ sai dáng hoặc thành hình chữ nhật. Khi đổi map, phải đổi ở cả hai material (`applyPartAsset` đã làm việc này).
+- Texture pixel art đi qua `configurePixelTexture`: `NearestFilter` cho min và mag, không mipmap, sRGB.
+- Khi lật mặt, `scale.x` không bao giờ được bằng 0 vì ma trận sẽ suy biến.
+- Dùng `THREE.PCFShadowMap`. Bản Three.js đang cài (0.188) đã bỏ `PCFSoftShadowMap` và chuyển sang `PCFShadowMap` kèm cảnh báo.
+- Không cấp phát bộ nhớ theo từng frame trong hot path. Dùng lại vector, và dùng các pool trong `VFXManager` cho hiệu ứng.
+
+## Vòng đời an toàn với StrictMode
+
+Khi phát triển, React StrictMode mount, unmount rồi mount lại trên cùng một canvas. `SandboxEngine.dispose()` phải hoàn tác toàn bộ constructor và `start()`:
+
+1. Huỷ animation frame. Gọi `start()` nhiều lần vẫn chỉ có một vòng lặp, và `activeLoops` không bao giờ vượt quá 1 (HUD có hiển thị).
+2. Huỷ đăng ký khỏi bus, ngắt `ResizeObserver` và gỡ listener DOM. Đăng ký listener DOM kèm signal của `AbortController` để một lần `abort()` gỡ được hết.
+3. Dispose nhân vật, mọi geometry, material (gồm cả `customDepthMaterial`) và texture của scene, đèn, `AssetRegistry` và renderer. Đóng `AudioContext`.
+4. Chỉ gọi `forceContextLoss()` khi canvas đã rời khỏi document. StrictMode dùng lại canvas, nên mất context sẽ làm hỏng lần mount thứ hai.
+
+Gọi `dispose()` hai lần phải an toàn. Bất cứ thứ gì mới có listener, timer, tài nguyên GPU hoặc audio node đều cần một `dispose()` được gọi từ đây. Compile shader ở tick đầu tiên, không phải trong constructor, để instance bị StrictMode bỏ đi không tốn việc GPU.
+
+## Skill và MCP cài từ bên ngoài
+
+Quy tắc trong file này luôn được ưu tiên hơn các skill bên ngoài. Chỉ cài một phần của mỗi bộ, những skill không hợp với game đã được bỏ. Giữ nguyên bản gốc tiếng Anh của các skill này để dễ cập nhật.
+
+| Nguồn | Commit / phiên bản | Nơi cài |
+| --- | --- | --- |
+| [cloudai-x/threejs-skills](https://github.com/cloudai-x/threejs-skills) | `208aaaf` | `.claude/skills/threejs-*` (17 skill, bỏ `threejs-react-three-fiber`) |
+| [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | `18e8440` | `react-best-practices`, `web-design-guidelines` |
+| [anthropics/skills](https://github.com/anthropics/skills) | `c82f95b` | `frontend-design`, `webapp-testing` |
+| [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp) | `0.0.88` | `.mcp.json` (MCP server, không phải skill) |
+
+### Skill viết riêng cho dự án
+
+Các skill này viết bằng tiếng Việt, theo code của dự án. Khi đổi tên file hoặc đổi quy tắc mà skill nhắc tới, cập nhật skill cùng lúc.
+
+| Skill | Dùng khi |
+| --- | --- |
+| `add-game-content` | Thêm vũ khí, quái, boss hoặc preset trang bị |
+| `engine-command` | Thêm nút, tuỳ chọn hoặc phím điều khiển engine |
+| `ui-fonts` | Đổi font hoặc kiểu chữ, kể cả chữ vẽ trên canvas |
+| `dev-docs-sync` | Thêm, đổi tên, xoá file hoặc hằng số tinh chỉnh; giữ trang `#/dev` khớp với code |
+| `review-after-coding` | Sau mỗi lần sửa code trong `src/`, trước khi báo xong |
+
+`engine-command` (từ `store-action`), `ui-fonts`, `dev-docs-sync` và `review-after-coding` được viết lại từ bộ skill của một game khác do người dùng cung cấp.
