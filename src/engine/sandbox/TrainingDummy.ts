@@ -138,7 +138,7 @@ export class TrainingDummy implements CombatTarget {
     this.wobbleSpeed += -Math.sign(hit.directionX || 1) * this.facing * Math.min(9, 3 + hit.damage * 0.12);
     if (this.hp === 0) {
       this.enterPhase('DOWN');
-      this.context.vfx.dustRing(this.position.x, this.position.z, 0.6, 12);
+      this.context.vfx.mistRing(this.position.x, this.position.z, 0.6, 12);
     }
     return true;
   }
@@ -255,7 +255,7 @@ export class TrainingDummy implements CombatTarget {
     vfx.slash(this.aimOrigin, billboard, this.facing, 0, slash.radius, STRIKE_COLOR);
     vfx.slash(this.aimOrigin, billboard, this.facing === 1 ? -1 : 1, 1, slash.radius, STRIKE_COLOR);
     vfx.shockwave(this.aimOrigin.x, this.aimOrigin.z, slash.radius, STRIKE_COLOR);
-    vfx.dustRing(this.aimOrigin.x, this.aimOrigin.z, slash.radius * 0.6, 10);
+    vfx.mistRing(this.aimOrigin.x, this.aimOrigin.z, slash.radius * 0.6, 10);
     const dx = playerPosition.x - this.aimOrigin.x;
     const dz = playerPosition.z - this.aimOrigin.z;
     if (Math.hypot(dx, dz) <= slash.radius + this.context.getPlayerRadius() * 0.5) {

@@ -94,8 +94,9 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   'src/engine/character/CharacterPartsFactory.ts': {
     summary: 'Vẽ pixel art cho từng bộ phận của nhân vật và hình nộm bằng code, rồi tạo mesh cho chúng.',
     tweaks: [
-      'Hình của hiệp sĩ và pháp sư: KNIGHT, MAGE.',
-      'Bảng màu: các hằng số màu ở đầu file (STEEL, ROBE...).',
+      'Hình của Kiếm Tu và Pháp Tu: SWORD_CULTIVATOR, SPELL_CULTIVATOR.',
+      'Màu y phục: JADE_ROBE, VIOLET_ROBE.',
+      'Dáng áo, đầu, tay áo, dải lụa dùng chung: robe, cultivatorHead, wideSleeve, silkCape, headbandTails.',
       'Hình nộm: DUMMY_ART.',
       'Cỡ của mọi nhân vật: PIXEL.',
       'Thứ tự lớp trước sau: PART_Z, mỗi bộ phận một giá trị riêng.',
@@ -108,14 +109,24 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Tư thế nghỉ, làm gốc cho mọi tư thế khác: REST_POSE.',
       'Vị trí khớp (hông, eo, cổ, vai): HIP_Y, WAIST_Y, NECK_Y, SHOULDER, tính bằng pixel.',
       'Độ ngả về phía camera: PITCH_FACTOR.',
+      'Dải buộc tóc bay: SILK. Linh quang của khiên: SHIELD_GLOW.',
     ],
     related: ['src/engine/character/CharacterPartsFactory.ts', 'src/engine/character/CharacterAnimator.ts'],
   },
 
   'src/engine/core/AssetRegistry.ts': {
-    summary: 'Giữ texture của từng bộ phận theo key như "knight/body". Cho phép thay hình vẽ bằng PNG hoặc sprite sheet khi đang chạy.',
+    summary: 'Giữ texture của từng bộ phận theo key như "swordCultivator/body". Cho phép thay hình vẽ bằng PNG hoặc sprite sheet khi đang chạy.',
     tweaks: ['Thay một bộ phận bằng ảnh: gọi loadSpriteSheet, xem ví dụ trong JSDoc của class.'],
     related: ['src/engine/character/CharacterPartsFactory.ts'],
+  },
+  'src/engine/core/bagua.ts': {
+    summary: 'Vẽ tám quẻ và Thái Cực đồ lên canvas, dùng chung cho trận pháp, sàn đấu và khiên.',
+    tweaks: ['Thứ tự các quẻ: TRIGRAMS. Shader hộ thân trong VFXManager chép lại thứ tự này, phải sửa cả hai nơi.'],
+    related: [
+      'src/engine/sandbox/VFXManager.ts',
+      'src/engine/sandbox/ArenaBuilder.ts',
+      'src/engine/character/CharacterPartsFactory.ts',
+    ],
   },
   'src/engine/core/AudioSFX.ts': {
     summary: 'Âm thanh tổng hợp bằng Web Audio, không dùng file âm thanh.',
@@ -149,14 +160,14 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Góc và khoảng cách camera: CAMERA_OFFSET, LOOK_HEIGHT.',
       'Khựng khi đánh trúng: HIT_STOP_SCALE, và thời gian khựng trong onAttack, onSkill, onPlayerHit.',
       'Rung màn hình: các lời gọi shake.',
-      'Ánh sáng, sương mù, bóng đổ: buildScene.',
+      'Ánh sáng, sương mù, bóng đổ: buildScene. Màu sương: FOG_COLOR.',
       'Chỗ đứng của hình nộm: DUMMY_SPAWN.',
     ],
     related: ['src/engine/core/EventBus.ts', 'src/engine/sandbox/VFXManager.ts', 'src/engine/core/AudioSFX.ts'],
   },
   'src/engine/sandbox/ArenaBuilder.ts': {
-    summary: 'Dựng sàn, tường, cột và xử lý va chạm với chúng.',
-    tweaks: ['Kích thước sân: ARENA_HALF_SIZE.', 'Vị trí và cỡ cột: PILLARS.', 'Hoạ tiết sàn: paintTiles.'],
+    summary: 'Dựng sân đá Đạo gia phủ rêu: sàn, trận đồ, tường, cột và xử lý va chạm với chúng.',
+    tweaks: ['Kích thước sân: ARENA_HALF_SIZE.', 'Vị trí và cỡ cột: PILLARS.', 'Hoạ tiết sàn: paintFloor. Trận đồ giữa sân: paintMedallion. Đá của tường và cột: paintMossyStone.'],
     related: ['src/engine/sandbox/SandboxEngine.ts'],
   },
   'src/engine/sandbox/TrainingDummy.ts': {
@@ -169,9 +180,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/characterConfig.ts', 'src/engine/sandbox/VFXManager.ts'],
   },
   'src/engine/sandbox/VFXManager.ts': {
-    summary: 'Mọi hiệu ứng hình ảnh: vệt chém, tia lửa, bụi, sóng xung kích, hào quang đỡ đòn, vòng phép và vùng cảnh báo.',
+    summary: 'Mọi hiệu ứng hình ảnh: kiếm khí, tia lửa, sương khinh công, sóng xung kích, trận bát quái hộ thân, kim liên và vùng cảnh báo.',
     tweaks: [
       'Hiệu ứng tung chiêu: VFXManager.skillRelease.',
+      'Hoạ tiết trận pháp và hoa sen: paintBaguaSeal, paintLotus.',
+      'Kiếm khí bay xa, lâu: SLASH_TRAVEL, SLASH_TIME.',
       'Hiệu ứng trúng đòn: VFXManager.impact.',
       'Vùng cảnh báo trên sàn: Telegraph.',
       'Số hiệu ứng cùng lúc: SLASH_POOL, SHOCKWAVE_POOL, FLASH_POOL.',

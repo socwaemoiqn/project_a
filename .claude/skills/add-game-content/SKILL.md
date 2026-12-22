@@ -113,7 +113,7 @@ export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = {
 
 ## 3. Kiểm tra
 
-- [ ] Tìm những nơi liệt kê id bằng tay: `grep -rn "knight" src`. Cập nhật từng chỗ cần có nội dung mới.
+- [ ] Tìm những nơi liệt kê id bằng tay: `grep -rn "swordCultivator" src`. Cập nhật từng chỗ cần có nội dung mới.
 - [ ] `npx tsc --noEmit` đạt.
 - [ ] `npm run build` đạt.
 - [ ] Cập nhật trang dev theo skill `dev-docs-sync`; `npm run check:docs` đạt.

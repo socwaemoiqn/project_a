@@ -31,7 +31,7 @@ React + TypeScript + Vite + Three.js. Đây là nền móng cho một game Survi
 ```
 src/data/        Dữ liệu tinh chỉnh và chữ UI. Không có logic, không có Three.js.
 src/engine/      TypeScript + Three.js thuần. Không bao giờ import React hay src/components/.
-  core/          EventBus, InputManager, AudioSFX, AssetRegistry
+  core/          EventBus, InputManager, AudioSFX, AssetRegistry, bagua (hoạ tiết Bát Quái)
   character/     CharacterPartsFactory, ModularCharacterRig, CharacterAnimator, CharacterController
   sandbox/       SandboxEngine (nơi lắp ráp và vòng lặp), ArenaBuilder, TrainingDummy,
                  VFXManager, DamageNumbers
