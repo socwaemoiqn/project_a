@@ -9,7 +9,7 @@ Người dùng chỉ cần đưa ảnh và tên nhân vật. Tự làm hết cá
 
 ## 1. Xác định đầu vào
 
-- **Ảnh:** đường dẫn, hoặc file đính kèm. Chép ảnh đính kèm vào `public/assets/raw_sprites/` với tên có nghĩa, chữ thường, nối bằng `_` (ví dụ `kiem_khach_ao_den.png`), vì tên ảnh là tên thư mục kết quả. Không ghi đè ảnh gốc đã có.
+- **Ảnh:** đường dẫn, hoặc file đính kèm. Chép ảnh đính kèm vào `raw_sprites/` với tên có nghĩa, chữ thường, nối bằng `_` (ví dụ `kiem_khach_ao_den.png`), vì tên ảnh là tên thư mục kết quả. Không để ảnh gốc trong `public/`, vì Vite chép cả thư mục đó vào bản build. Không ghi đè ảnh gốc đã có.
 - **Nhân vật:** tìm tên người dùng nói trong `presets` của `src/data/locale.ts`.
   - Đã có: chỉ đổi hình, giữ nguyên chỉ số.
   - Chưa có: thêm preset mới theo skill `add-game-content`.
@@ -28,7 +28,7 @@ Nếu ảnh thiếu ô hoặc sai thứ tự, báo rõ ô nào sai và đề ngh
 ## 2. Xoá nền và tạo sheet
 
 ```
-py build_spritesheet.py public/assets/raw_sprites/<ten_anh>.png --preview <thư mục tạm>/<ten_anh>.png
+py build_spritesheet.py raw_sprites/<ten_anh>.png --preview <thư mục tạm>/<ten_anh>.png
 ```
 
 Máy này dùng `py`, lệnh `python` không chạy. Cần Pillow. Kết quả nằm ở `public/assets/characters/<ten_anh>/`. Script dừng lại nếu thư mục đó thuộc về ảnh gốc khác: dùng `--name`, chỉ dùng `--force` khi người dùng muốn thay hẳn.
