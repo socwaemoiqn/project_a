@@ -1,0 +1,235 @@
+/* Trang dev là trang để đọc, nên bật lại cuộn và chọn chữ mà global.css đã tắt cho game. */
+.dev-page {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  font-size: 15px;
+  line-height: 1.5;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.dev-nav,
+.dev-main {
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+.dev-nav {
+  padding: 20px 16px;
+  font-size: 14px;
+  border-right: 1px solid var(--line);
+}
+
+.dev-main {
+  padding: 28px 32px 64px;
+}
+
+.dev-main > * {
+  max-width: 980px;
+}
+
+.dev-page a {
+  color: #9fd0ff;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.dev-page a:hover {
+  text-decoration: underline;
+}
+
+.dev-page a[aria-current] {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.dev-page h1 {
+  margin: 0 0 12px;
+  font-size: 24px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.dev-page h2 {
+  margin: 28px 0 8px;
+  font-size: 17px;
+}
+
+.dev-page h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.dev-page p {
+  margin: 0 0 12px;
+}
+
+.dev-page ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.dev-nav h2 {
+  margin: 18px 0 4px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.dev-nav ul,
+.dev-row ul {
+  padding: 0;
+  list-style: none;
+}
+
+.dev-nav section:last-of-type {
+  margin-bottom: 20px;
+}
+
+.dev-search {
+  width: 100%;
+  max-width: 420px;
+  min-height: 40px;
+  padding: 6px 12px;
+  font: inherit;
+  color: var(--text);
+  background: #0d0f1c;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.dev-search::placeholder {
+  color: var(--muted);
+}
+
+.dev-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 4px 24px;
+  padding: 10px 0;
+  border-top: 1px solid rgb(61 69 104 / 60%);
+}
+
+.dev-row p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.dev-page code,
+.dev-source {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+}
+
+.dev-row code {
+  margin-left: 10px;
+}
+
+.dev-page code {
+  overflow-wrap: anywhere;
+}
+
+.dev-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  vertical-align: -1px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+}
+
+.dev-table,
+.dev-source {
+  overflow-x: auto;
+  touch-action: pan-x pan-y;
+}
+
+.dev-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.dev-table th,
+.dev-table td {
+  padding: 6px 16px 6px 0;
+  text-align: left;
+  vertical-align: top;
+  border-top: 1px solid rgb(61 69 104 / 60%);
+}
+
+.dev-table th {
+  font-weight: 400;
+  color: var(--muted);
+  border-top: 0;
+}
+
+.dev-page .dev-table a {
+  overflow-wrap: normal;
+}
+
+.dev-table td:first-child {
+  font-variant-numeric: tabular-nums;
+}
+
+.dev-source {
+  margin: 0;
+  padding: 12px 0 12px 56px;
+  background: #0d0f1c;
+  border-radius: 4px;
+}
+
+.dev-source li {
+  width: max-content;
+  min-width: 100%;
+  padding-left: 8px;
+  white-space: pre;
+}
+
+.dev-source li::marker {
+  color: #7a84aa;
+}
+
+.dev-source li[aria-current] {
+  background: #3a3520;
+}
+
+.dev-problems {
+  margin-bottom: 24px;
+  padding: 12px 16px;
+  background: #4a1f24;
+  border-radius: 4px;
+}
+
+@media (max-width: 760px) {
+  .dev-page {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    touch-action: pan-y;
+  }
+
+  .dev-nav,
+  .dev-main {
+    overflow: visible;
+  }
+
+  /* Nội dung lên trước, danh sách file dài nằm dưới. */
+  .dev-nav {
+    order: 1;
+    border-top: 1px solid var(--line);
+    border-right: 0;
+  }
+
+  .dev-main {
+    padding: 20px 16px 48px;
+  }
+
+  .dev-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
