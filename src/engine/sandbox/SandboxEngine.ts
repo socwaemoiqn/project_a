@@ -32,6 +32,8 @@ const TELEMETRY_INTERVAL = 1 / 12;
 const MAX_STEP = 1 / 20;
 /** Trong lúc hit-stop, thời gian game chạy chậm lại còn chừng này. */
 const HIT_STOP_SCALE = 0.05;
+/** Màu nền và sương mù của sân đấu. */
+const FOG_COLOR = 0x1b4038;
 const DUMMY_SPAWN = { x: 3.6, z: 0 } as const;
 
 /**
@@ -76,7 +78,7 @@ export class SandboxEngine {
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly bus: EventBus,
-    preset: PresetId = 'knight',
+    preset: PresetId = 'swordCultivator',
   ) {
     // Tạo renderer trước: đây là bước dễ thất bại nhất (máy không có WebGL).
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -218,9 +220,10 @@ export class SandboxEngine {
   };
 
   private buildScene(): void {
-    this.scene.background = new THREE.Color(0x171a2b);
-    this.scene.fog = new THREE.Fog(0x171a2b, 16, 30);
-    this.scene.add(new THREE.HemisphereLight(0xcfdcff, 0x6b6480, 1.7));
+    // Sương lục nhạt: bắt đầu ngay sau nhân vật nên mép sân chìm dần vào nền.
+    this.scene.background = new THREE.Color(FOG_COLOR);
+    this.scene.fog = new THREE.Fog(FOG_COLOR, 12, 30);
+    this.scene.add(new THREE.HemisphereLight(0xd9f5ea, 0x55706a, 1.7));
 
     const { shadow } = this.sun;
     this.sun.castShadow = true;
@@ -327,7 +330,7 @@ export class SandboxEngine {
   private onFootstep(foot: -1 | 1): void {
     const { position, facing, animator } = this.player;
     this.audio.play('step');
-    if (animator.state === 'MOVE') this.vfx.dustPuff(position.x + foot * 0.12, position.z, facing);
+    if (animator.state === 'MOVE') this.vfx.mistPuff(position.x + foot * 0.12, position.z, facing);
   }
 
   private onPlayerHit(result: 'HIT' | 'BLOCK_IMPACT', hit: IncomingHit, damage: number): void {

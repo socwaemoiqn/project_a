@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { CollisionWorld } from '../character/CharacterController';
 import { configurePixelTexture } from '../core/AssetRegistry';
+import { drawTaijiYang, drawTrigrams } from '../core/bagua';
 
 /** Hộp song song với trục toạ độ trên mặt sàn. */
 interface Aabb {
@@ -23,7 +24,14 @@ const PILLARS: readonly (readonly [x: number, z: number, size: number, height: n
   [8.5, 0.5, 1.2, 2],
 ];
 
-/** Dựng đấu trường thử nghiệm và trả lời các truy vấn va chạm với nó. */
+/** Bán kính trận đồ Bát Quái khắc giữa sân. Chỉ để trang trí, không ảnh hưởng va chạm. */
+const MEDALLION_RADIUS = 3.2;
+
+const MOSS = ['#3c6f33', '#4c8639', '#64a047'] as const;
+const CARVE_DARK = '#27433d';
+const CARVE_LIGHT = '#5f867a';
+
+/** Dựng sân luận kiếm và trả lời các truy vấn va chạm với nó. */
 export class ArenaBuilder implements CollisionWorld {
   readonly group = new THREE.Group();
   private readonly boxes: Aabb[] = [];
@@ -71,24 +79,36 @@ export class ArenaBuilder implements CollisionWorld {
   }
 
   private addFloor(): void {
-    const texture = configurePixelTexture(new THREE.CanvasTexture(paintTiles()));
+    const texture = configurePixelTexture(new THREE.CanvasTexture(paintFloor()));
     texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
     const size = ARENA_HALF_SIZE * 2;
-    texture.repeat.set(size / 4, size / 4);
+    texture.repeat.set(size / 8, size / 8);
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(size, size).rotateX(-Math.PI / 2),
       new THREE.MeshLambertMaterial({ map: texture }),
     );
     floor.receiveShadow = true;
     this.group.add(floor);
+
+    const medallion = new THREE.Mesh(
+      new THREE.CircleGeometry(MEDALLION_RADIUS, 64).rotateX(-Math.PI / 2),
+      new THREE.MeshLambertMaterial({ map: configurePixelTexture(new THREE.CanvasTexture(paintMedallion())) }),
+    );
+    medallion.position.y = 0.006; // Trên sàn, dưới bóng tiếp xúc và vùng cảnh báo.
+    medallion.receiveShadow = true;
+    this.group.add(medallion);
   }
 
   private addWalls(): void {
-    const material = new THREE.MeshLambertMaterial({ color: 0x4a5275 });
+    const texture = configurePixelTexture(new THREE.CanvasTexture(paintMossyStone()));
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.repeat.set(ARENA_HALF_SIZE, 1);
+    const material = new THREE.MeshLambertMaterial({ map: texture, color: 0x9dbdb0 });
     const length = ARENA_HALF_SIZE * 2 + 1;
     const offset = ARENA_HALF_SIZE + 0.25;
     const alongX = new THREE.BoxGeometry(length, 0.5, 0.5);
-    const alongZ = new THREE.BoxGeometry(0.5, 0.5, length - 1);
+    // Xoay một hộp nằm ngang thay vì dựng hộp dọc, để hoạ tiết đá không bị kéo giãn.
+    const alongZ = new THREE.BoxGeometry(length - 1, 0.5, 0.5).rotateY(Math.PI / 2);
     const add = (geometry: THREE.BufferGeometry, x: number, z: number): void => {
       const wall = new THREE.Mesh(geometry, material);
       wall.position.set(x, 0.25, z);
@@ -102,8 +122,9 @@ export class ArenaBuilder implements CollisionWorld {
   }
 
   private addPillars(): void {
-    const stone = new THREE.MeshLambertMaterial({ color: 0x7d88ad });
-    const trim = new THREE.MeshLambertMaterial({ color: 0xa9b3d1 });
+    const texture = configurePixelTexture(new THREE.CanvasTexture(paintMossyStone()));
+    const stone = new THREE.MeshLambertMaterial({ map: texture, color: 0xb4cfc4 });
+    const trim = new THREE.MeshLambertMaterial({ map: texture, color: 0xe6f7ee });
     const box = new THREE.BoxGeometry(1, 1, 1);
     const add = (material: THREE.Material, x: number, y: number, z: number, w: number, h: number): void => {
       const mesh = new THREE.Mesh(box, material);
@@ -122,27 +143,158 @@ export class ArenaBuilder implements CollisionWorld {
   }
 }
 
-/** 4 x 4 ô gạch đá, mỗi ô 16 px, có vài đốm theo mẫu cố định. */
-function paintTiles(): HTMLCanvasElement {
+/** Số giả ngẫu nhiên 0..1 có seed cố định, để sân trông giống hệt nhau sau mỗi lần tải. */
+function createRandom(seed: number): () => number {
+  let state = seed;
+  return () => {
+    state = (state * 16807) % 2147483647;
+    return state / 2147483647;
+  };
+}
+
+/** Một cụm rêu loang từ (x, y). Toạ độ cuộn theo `size` nên texture lặp không lộ đường nối. */
+function paintMoss(ctx: CanvasRenderingContext2D, random: () => number, x: number, y: number, count: number, size: number): void {
+  for (let i = 0; i < count; i++) {
+    ctx.fillStyle = MOSS[Math.floor(random() * MOSS.length)];
+    ctx.fillRect(((Math.round(x) % size) + size) % size, ((Math.round(y) % size) + size) % size, random() < 0.4 ? 2 : 1, 1);
+    x += (random() - 0.5) * 4;
+    y += (random() - 0.5) * 4;
+  }
+}
+
+/** Nét khắc hồi văn (chữ hồi vuông xoắn vào trong), tính bằng pixel trong một viên gạch 32 px. */
+const MEANDER: readonly (readonly [x: number, y: number, w: number, h: number])[] = [
+  [6, 6, 20, 1], [25, 6, 1, 20], [6, 25, 20, 1], [6, 10, 1, 16],
+  [6, 10, 16, 1], [21, 10, 1, 12], [10, 21, 12, 1], [10, 14, 1, 8], [10, 14, 8, 1], [17, 14, 1, 4], [13, 17, 5, 1],
+];
+
+/** 4 x 4 viên đá Đạo gia, mỗi viên 32 px: viên trơn, viên khắc hồi văn, viên khắc vân mây, rêu ở mạch. */
+function paintFloor(): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 64;
+  const size = 128;
+  canvas.width = canvas.height = size;
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
-  const shades = ['#515b80', '#4b5577', '#566188', '#4e587c'];
+  const random = createRandom(7);
+  const shades = ['#44645b', '#3f5e56', '#496a60', '#416159'];
+  /** Nét khắc chìm: vệt sáng lệch xuống phải, nét tối đè lên. */
+  const carve = (x: number, y: number, w: number, h: number): void => {
+    ctx.fillStyle = CARVE_LIGHT;
+    ctx.fillRect(x + 1, y + 1, w, h);
+    ctx.fillStyle = CARVE_DARK;
+    ctx.fillRect(x, y, w, h);
+  };
+  const curl = (x: number, y: number, radius: number, from: number, to: number): void => {
+    for (let a = from; a <= to; a += 0.12) {
+      const r = radius * (1 - ((a - from) / (to - from)) * 0.6);
+      carve(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r), 1, 1);
+    }
+  };
   for (let i = 0; i < 16; i++) {
-    const x = (i % 4) * 16;
-    const y = Math.floor(i / 4) * 16;
-    ctx.fillStyle = shades[(i * 7 + Math.floor(i / 4) * 3) % 4];
-    ctx.fillRect(x, y, 16, 16);
-    ctx.fillStyle = '#626d96';
-    ctx.fillRect(x, y, 15, 1);
-    ctx.fillRect(x, y, 1, 15);
-    ctx.fillStyle = '#3b4362';
-    ctx.fillRect(x + 15, y, 1, 16);
-    ctx.fillRect(x, y + 15, 16, 1);
-    ctx.fillStyle = '#434c6d';
-    ctx.fillRect(x + ((i * 5) % 11) + 2, y + ((i * 3) % 10) + 3, 2, 1);
-    ctx.fillRect(x + ((i * 9) % 12) + 2, y + ((i * 11) % 11) + 2, 1, 1);
+    const column = i % 4;
+    const row = Math.floor(i / 4);
+    const x = column * 32;
+    const y = row * 32;
+    ctx.fillStyle = shades[(i * 7 + row * 3) % 4];
+    ctx.fillRect(x, y, 32, 32);
+    for (let n = 0; n < 26; n++) {
+      ctx.fillStyle = n % 2 ? '#38554d' : '#517267';
+      ctx.fillRect(x + 2 + Math.floor(random() * 27), y + 2 + Math.floor(random() * 27), random() < 0.3 ? 2 : 1, 1);
+    }
+    ctx.fillStyle = '#64897c';
+    ctx.fillRect(x, y, 31, 1);
+    ctx.fillRect(x, y, 1, 31);
+    ctx.fillStyle = '#1f3631';
+    ctx.fillRect(x + 31, y, 1, 32);
+    ctx.fillRect(x, y + 31, 32, 1);
+    const kind = (column + row * 2) % 4;
+    if (kind === 1) {
+      for (const [cx, cy, w, h] of MEANDER) carve(x + cx, y + cy, w, h);
+    } else if (kind === 3) {
+      curl(x + 11, y + 17, 6, 0, Math.PI * 2.6);
+      curl(x + 21, y + 14, 6, Math.PI * 0.6, Math.PI * 3.2);
+      carve(x + 7, y + 24, 19, 1);
+    }
   }
+  // Rêu mọc dọc mạch vữa, thỉnh thoảng loang vào giữa viên đá.
+  for (let i = 0; i < 40; i++) {
+    const seam = Math.floor(random() * 4) * 32 - 1;
+    const along = random() * size;
+    paintMoss(ctx, random, i % 2 ? seam : along, i % 2 ? along : seam, 10 + Math.floor(random() * 26), size);
+  }
+  for (let i = 0; i < 6; i++) paintMoss(ctx, random, random() * size, random() * size, 22, size);
+  return canvas;
+}
+
+/** Trận đồ Bát Quái khắc trên phiến đá tròn giữa sân. */
+function paintMedallion(): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  const size = 192;
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return canvas;
+  const random = createRandom(23);
+  ctx.fillStyle = '#4b6c62';
+  ctx.fillRect(0, 0, size, size);
+  for (let i = 0; i < 700; i++) {
+    ctx.fillStyle = i % 2 ? '#42615a' : '#55776c';
+    ctx.fillRect(Math.floor(random() * size), Math.floor(random() * size), 2, 1);
+  }
+  const rings = (color: string): void => {
+    ctx.fillStyle = ctx.strokeStyle = color;
+    for (const [radius, width] of [[93, 4], [86, 1.5], [55, 2], [33, 2]]) {
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    drawTrigrams(ctx, 70, 30, 4);
+  };
+  ctx.save();
+  ctx.translate(size / 2 + 1, size / 2 + 1);
+  rings(CARVE_LIGHT);
+  ctx.translate(-1, -1);
+  rings(CARVE_DARK);
+  ctx.beginPath();
+  ctx.arc(0, 0, 28, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#86aa9b';
+  drawTaijiYang(ctx, 27);
+  ctx.restore();
+  for (let i = 0; i < 26; i++) {
+    const angle = random() * Math.PI * 2;
+    const radius = i % 3 ? 90 : 20 + random() * 60;
+    paintMoss(ctx, random, size / 2 + Math.cos(angle) * radius, size / 2 + Math.sin(angle) * radius, 24, size);
+  }
+  return canvas;
+}
+
+/** Khối đá xây cho tường và cột: hai hàng gạch, rêu rủ từ mép trên và bám ở chân. */
+function paintMossyStone(): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  const size = 32;
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return canvas;
+  const random = createRandom(41);
+  ctx.fillStyle = '#7d998e';
+  ctx.fillRect(0, 0, size, size);
+  for (let i = 0; i < 90; i++) {
+    ctx.fillStyle = i % 2 ? '#6f8b81' : '#8ca89c';
+    ctx.fillRect(Math.floor(random() * size), Math.floor(random() * size), 2, 1);
+  }
+  ctx.fillStyle = '#4d675e';
+  ctx.fillRect(0, 15, size, 1);
+  ctx.fillRect(0, 31, size, 1);
+  ctx.fillRect(9, 0, 1, 15);
+  ctx.fillRect(25, 16, 1, 15);
+  for (let x = 0; x < size; x++) {
+    const drip = 1 + Math.floor(random() * random() * 9);
+    for (let y = 0; y < drip; y++) {
+      ctx.fillStyle = MOSS[Math.floor(random() * MOSS.length)];
+      ctx.fillRect(x, y, 1, 1);
+    }
+  }
+  for (let i = 0; i < 4; i++) paintMoss(ctx, random, random() * size, 29, 12, size);
   return canvas;
 }

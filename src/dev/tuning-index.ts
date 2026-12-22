@@ -25,7 +25,10 @@ const JOYSTICK = 'src/components/VirtualJoystick.tsx';
 const STYLES = 'src/styles/global.css';
 
 /** Cùng một chỉ số của mọi preset, để so sánh cạnh nhau. */
-const perPreset = (path: string): string[] => [`CHARACTER_PRESETS.knight.${path}`, `CHARACTER_PRESETS.mage.${path}`];
+const perPreset = (path: string): string[] => [
+  `CHARACTER_PRESETS.swordCultivator.${path}`,
+  `CHARACTER_PRESETS.spellCultivator.${path}`,
+];
 
 /** Chỉ mục "muốn chỉnh X thì sửa ở đâu", hiện ở trang `#/dev`. Cập nhật theo skill `dev-docs-sync`. */
 export const TUNING: readonly TuningEntry[] = [
@@ -48,20 +51,20 @@ export const TUNING: readonly TuningEntry[] = [
     note: 'Giây, tính cả animation trúng đòn. Đòn đỡ được không cho bất tử.',
   },
   { group: 'Nhân vật', goal: 'Bán kính va chạm', file: CONFIG, symbols: perPreset('radius') },
-  { group: 'Nhân vật', goal: 'Màu hào quang khi đỡ', file: CONFIG, symbols: perPreset('guardColor') },
+  { group: 'Nhân vật', goal: 'Màu trận bát quái khi đỡ', file: CONFIG, symbols: perPreset('guardColor'), note: 'Cũng là màu linh quang của khiên khi không đỡ.' },
   { group: 'Nhân vật', goal: 'Bị đẩy lùi dừng nhanh hay chậm', file: CONTROLLER, symbols: ['KNOCKBACK_DAMPING'], note: 'Lớn hơn thì dừng nhanh hơn.' },
   { group: 'Nhân vật', goal: 'Cỡ của mọi nhân vật và hình nộm', file: PARTS, symbols: ['PIXEL'], note: 'Tầm đánh và bán kính va chạm không tự đổi theo.' },
 
   { group: 'Vũ khí và chiêu', goal: 'Sát thương đòn thường', file: CONFIG, symbols: perPreset('weapon.damage') },
-  { group: 'Vũ khí và chiêu', goal: 'Tầm đánh', file: CONFIG, symbols: perPreset('weapon.reach'), note: 'Đo từ tâm nhân vật. Vệt chém tự to theo.' },
+  { group: 'Vũ khí và chiêu', goal: 'Tầm đánh', file: CONFIG, symbols: perPreset('weapon.reach'), note: 'Đo từ tâm nhân vật. Kiếm khí tự to theo.' },
   {
     group: 'Vũ khí và chiêu', goal: 'Góc đánh rộng hay hẹp', file: CONFIG, symbols: perPreset('weapon.halfArc'),
     note: 'Nửa góc, tính bằng radian. Khoảng 3.14 là đánh trúng cả phía sau.',
   },
-  { group: 'Vũ khí và chiêu', goal: 'Màu vệt chém', file: CONFIG, symbols: perPreset('weapon.slashColor') },
+  { group: 'Vũ khí và chiêu', goal: 'Màu kiếm khí', file: CONFIG, symbols: perPreset('weapon.slashColor') },
   { group: 'Vũ khí và chiêu', goal: 'Sát thương chiêu', file: CONFIG, symbols: perPreset('weapon.skill.damage') },
   { group: 'Vũ khí và chiêu', goal: 'Bán kính chiêu', file: CONFIG, symbols: perPreset('weapon.skill.radius') },
-  { group: 'Vũ khí và chiêu', goal: 'Màu chiêu', file: CONFIG, symbols: perPreset('weapon.skill.color') },
+  { group: 'Vũ khí và chiêu', goal: 'Màu chiêu', file: CONFIG, symbols: perPreset('weapon.skill.color'), note: 'Hiệu ứng cộng sáng lên sàn xanh nên màu vàng phải chọn ngả cam.' },
 
   {
     group: 'Nhịp chiến đấu', goal: 'Đòn thường nhanh hay chậm, trúng lúc nào', file: CONFIG,
@@ -100,7 +103,7 @@ export const TUNING: readonly TuningEntry[] = [
     note: 'Mức rung của từng đòn là số truyền vào shake. Biên độ và tốc độ tắt nằm trong updateCamera.',
   },
   { group: 'Camera và cảm giác va chạm', goal: 'Nhân vật nháy sáng khi trúng đòn', file: CONFIG, symbols: ['ANIMATION_TIMING.hitFlash'] },
-  { group: 'Camera và cảm giác va chạm', goal: 'Ánh sáng, sương mù và bóng đổ', file: ENGINE, symbols: ['SandboxEngine.buildScene'] },
+  { group: 'Camera và cảm giác va chạm', goal: 'Ánh sáng, sương mù và bóng đổ', file: ENGINE, symbols: ['FOG_COLOR', 'SandboxEngine.buildScene'] },
 
   { group: 'Animation', goal: 'Dáng đòn chém, chiêu và trúng đòn', file: ANIMATOR, symbols: ['CLIPS.slashDown', 'CLIPS.slashUp', 'CLIPS.cast', 'CLIPS.hit'] },
   { group: 'Animation', goal: 'Dáng đỡ đòn', file: ANIMATOR, symbols: ['BLOCK_POSE'] },
@@ -108,7 +111,15 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Animation', goal: 'Tư thế nghỉ', file: RIG, symbols: ['REST_POSE'], note: 'Là gốc của mọi tư thế khác, sửa ở đây là đổi tất cả.' },
   { group: 'Animation', goal: 'Chuyển động tác mượt hay gắt', file: ANIMATOR, symbols: ['BLEND_TIME'] },
 
-  { group: 'Hình vẽ và hiệu ứng', goal: 'Hình vẽ nhân vật', file: PARTS, symbols: ['KNIGHT', 'MAGE'] },
+  { group: 'Hình vẽ và hiệu ứng', goal: 'Hình vẽ nhân vật', file: PARTS, symbols: ['SWORD_CULTIVATOR', 'SPELL_CULTIVATOR'] },
+  { group: 'Hình vẽ và hiệu ứng', goal: 'Màu y phục, tóc và dải lụa', file: PARTS, symbols: ['JADE_ROBE', 'VIOLET_ROBE'] },
+  { group: 'Hình vẽ và hiệu ứng', goal: 'Dải buộc tóc bay mạnh hay nhẹ', file: RIG, symbols: ['SILK'] },
+  { group: 'Hình vẽ và hiệu ứng', goal: 'Khiên phát sáng mạnh hay nhẹ khi không đỡ', file: RIG, symbols: ['SHIELD_GLOW'] },
+  {
+    group: 'Hình vẽ và hiệu ứng', goal: 'Kiếm khí bay xa và lâu bao nhiêu', file: VFX, symbols: ['SLASH_TRAVEL', 'SLASH_TIME'],
+    note: 'Chỉ là hình ảnh, tầm đánh thật là weapon.reach.',
+  },
+  { group: 'Hình vẽ và hiệu ứng', goal: 'Sương khinh công', file: VFX, symbols: ['VFXManager.mistPuff', 'VFXManager.mistRing', 'MIST_COLOR'] },
   { group: 'Hình vẽ và hiệu ứng', goal: 'Lớp nào che lớp nào', file: PARTS, symbols: ['PART_Z'], note: 'Mỗi bộ phận phải có một giá trị riêng.' },
   { group: 'Hình vẽ và hiệu ứng', goal: 'Hiệu ứng tung chiêu', file: VFX, symbols: ['VFXManager.skillRelease'] },
   { group: 'Hình vẽ và hiệu ứng', goal: 'Hiệu ứng trúng đòn', file: VFX, symbols: ['VFXManager.impact', 'VFXManager.sparkBurst'] },
@@ -123,6 +134,8 @@ export const TUNING: readonly TuningEntry[] = [
 
   { group: 'Đấu trường', goal: 'Kích thước sân', file: ARENA, symbols: ['ARENA_HALF_SIZE'], note: 'Tăng nhiều thì tăng cả khung bóng đổ và sương mù trong buildScene.' },
   { group: 'Đấu trường', goal: 'Vị trí và cỡ các cột', file: ARENA, symbols: ['PILLARS'] },
+  { group: 'Đấu trường', goal: 'Màu rêu và nét khắc đá', file: ARENA, symbols: ['MOSS', 'CARVE_DARK', 'CARVE_LIGHT'] },
+  { group: 'Đấu trường', goal: 'Cỡ trận đồ giữa sân', file: ARENA, symbols: ['MEDALLION_RADIUS'], note: 'Chỉ để trang trí.' },
 
   { group: 'Điều khiển và giao diện', goal: 'Đổi phím', file: INPUT, symbols: ['MOVE_KEYS', 'PRESS_KEYS', 'BLOCK_KEY'], note: 'Sửa cả controlList trong locale.ts.' },
   { group: 'Điều khiển và giao diện', goal: 'Độ nhạy cần điều khiển cảm ứng', file: JOYSTICK, symbols: ['TRAVEL', 'DEAD_ZONE'] },

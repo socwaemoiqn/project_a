@@ -7,7 +7,8 @@ export type CharacterState = 'IDLE' | 'MOVE' | 'ATTACK' | 'BLOCK' | 'HIT' | 'CAS
 export type CharacterSubState = 'NONE' | 'BLOCK_IMPACT';
 /** Mọi thứ inspector có thể kích hoạt: tất cả trạng thái, cộng thêm sub-state của BLOCK. */
 export type TriggerAction = CharacterState | 'BLOCK_IMPACT';
-export type PresetId = 'knight' | 'mage';
+/** `swordCultivator` là Kiếm Tu, `spellCultivator` là Pháp Tu. */
+export type PresetId = 'swordCultivator' | 'spellCultivator';
 
 /** Số lớn hơn thắng. Một trạng thái chỉ bị ngắt bởi trạng thái có ưu tiên cao hơn hẳn. */
 export const STATE_PRIORITY: Readonly<Record<CharacterState, number>> = {
@@ -60,8 +61,8 @@ export interface CharacterPreset {
 }
 
 export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
-  knight: {
-    id: 'knight',
+  swordCultivator: {
+    id: 'swordCultivator',
     maxHp: 120,
     moveSpeed: 4.2,
     radius: 0.36,
@@ -69,17 +70,17 @@ export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
     blockMoveFactor: 0.4,
     blockReduction: 0.9,
     iFrames: 0.6,
-    guardColor: 0x7fc4ff,
+    guardColor: 0x4fe3f2,
     weapon: {
       reach: 1.9,
       halfArc: 1.15,
       damage: 14,
-      slashColor: 0xffc65c,
-      skill: { radius: 3.2, damage: 40, color: 0xffc247 },
+      slashColor: 0x5cecff,
+      skill: { radius: 3.2, damage: 40, color: 0xffb23a },
     },
   },
-  mage: {
-    id: 'mage',
+  spellCultivator: {
+    id: 'spellCultivator',
     maxHp: 80,
     moveSpeed: 4.6,
     radius: 0.34,
@@ -87,13 +88,13 @@ export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
     blockMoveFactor: 0.45,
     blockReduction: 0.9,
     iFrames: 0.6,
-    guardColor: 0xb993ff,
+    guardColor: 0xffa62b,
     weapon: {
       reach: 2.1,
       halfArc: 1.0,
       damage: 10,
-      slashColor: 0x4fc8ff,
-      skill: { radius: 3.8, damage: 55, color: 0x62d8ff },
+      slashColor: 0x9348ff,
+      skill: { radius: 3.8, damage: 55, color: 0xff9f2e },
     },
   },
 };

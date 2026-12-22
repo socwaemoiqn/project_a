@@ -1,11 +1,14 @@
 import * as THREE from 'three';
 import type { PresetId } from '../../data/characterConfig';
 import { configurePixelTexture, type AssetRegistry, type PartAsset } from '../core/AssetRegistry';
+import { TRIGRAMS } from '../core/bagua';
 
-/** Kích thước world của một pixel hình vẽ. Nhân vật cao khoảng 54 px, tức 1.9 đơn vị. */
+/** Kích thước world của một pixel hình vẽ. Nhân vật cao khoảng 63 px tính cả búi tóc, tức 2.2 đơn vị. */
 export const PIXEL = 0.035;
 
-export const PART_IDS = ['cape', 'legLeft', 'legRight', 'body', 'head', 'shieldArm', 'sleeve', 'weaponArm'] as const;
+export const PART_IDS = [
+  'cape', 'legLeft', 'legRight', 'body', 'head', 'headband', 'shieldArm', 'sleeve', 'weaponArm',
+] as const;
 export type PartId = (typeof PART_IDS)[number];
 
 /** Độ sâu từng lớp trong rig. Số lớn hơn thì gần camera hơn. */
@@ -15,6 +18,8 @@ export const PART_Z: Readonly<Record<PartId, number>> = {
   legRight: -0.01,
   body: 0,
   head: 0.02,
+  /** Lớp phụ: hai dải buộc tóc, gắn vào đầu và bay theo chuyển động. */
+  headband: 0.0225,
   /** Lớp phụ: nối vai với tay cầm vũ khí. Nằm sau khiên để tư thế BLOCK dễ nhận ra. */
   sleeve: 0.025,
   shieldArm: 0.03,
@@ -34,241 +39,381 @@ interface PartArt {
   draw: (rect: Rect) => void;
 }
 
-const OUTLINE = [22, 22, 38] as const;
+const OUTLINE = [22, 26, 40] as const;
 
-const STEEL = '#9fb0c8';
-const STEEL_LIGHT = '#dbe4f0';
-const STEEL_DARK = '#62728f';
-const NAVY = '#2c3a66';
-const RED = '#cc3f36';
-const RED_DARK = '#8f2734';
+const SKIN = '#f7d3ae';
+const SKIN_SHADE = '#dba883';
+const INK = '#1c1c33';
+const WHITE = '#ffffff';
 const GOLD = '#edbb4e';
-const LEATHER = '#6e4630';
+const GOLD_LIGHT = '#ffe59a';
+const GOLD_DARK = '#a8742a';
+const JADE = '#3fbf8a';
+const JADE_LIGHT = '#a5f2cf';
 
-const ROBE = '#6547b5';
-const ROBE_LIGHT = '#8a6ce0';
-const ROBE_DARK = '#432f82';
-const TEAL = '#35a9b8';
-const TEAL_DARK = '#1f6d80';
-const SKIN = '#f3c89d';
-const HAIR = '#eef0fa';
-const WOOD = '#94633b';
-const CRYSTAL = '#74e6ff';
+/** Bảng màu y phục của một tu sĩ. */
+interface RobePalette {
+  main: string;
+  dark: string;
+  light: string;
+  /** Viền cổ áo và gấu áo. */
+  trim: string;
+  belt: string;
+  beltLight: string;
+  capeMain: string;
+  capeDark: string;
+  ribbon: string;
+  ribbonDark: string;
+  hair: string;
+  hairLight: string;
+  /** Vòng quan giữ búi tóc. */
+  crown: string;
+  boot: string;
+}
 
-function cape(main: string, dark: string, trim: string): PartArt {
+/** Kiếm Tu: bạch ngọc và thanh lam. */
+const JADE_ROBE: RobePalette = {
+  main: '#e6f5ef',
+  dark: '#a9d0cc',
+  light: WHITE,
+  trim: '#2fb6c4',
+  belt: '#1d8499',
+  beltLight: '#63dbe3',
+  capeMain: '#b5e4e2',
+  capeDark: '#7cbcc2',
+  ribbon: '#4fd3de',
+  ribbonDark: '#2792a6',
+  hair: '#262a45',
+  hairLight: '#4d5683',
+  crown: '#d7e6ee',
+  boot: '#2b5566',
+};
+
+/** Pháp Tu: tử sắc và hoàng kim. */
+const VIOLET_ROBE: RobePalette = {
+  main: '#6f45bd',
+  dark: '#472a86',
+  light: '#9a70e2',
+  trim: GOLD,
+  belt: '#c4902f',
+  beltLight: GOLD_LIGHT,
+  capeMain: '#54329a',
+  capeDark: '#39206f',
+  ribbon: '#f0c65a',
+  ribbonDark: '#b98630',
+  hair: '#dcd8f2',
+  hairLight: WHITE,
+  crown: GOLD,
+  boot: '#3a2360',
+};
+
+/** Tay áo choàng sau lưng, kèm hai dải lụa dài bay phía sau. */
+function silkCape(c: RobePalette): PartArt {
   return {
-    w: 26,
-    h: 27,
-    pivot: [15, 2],
+    w: 30,
+    h: 29,
+    pivot: [18, 2],
     draw: (rect) => {
-      for (let y = 1; y < 25; y++) {
+      for (let y = 1; y < 22; y++) {
         const spread = Math.floor(y / 4);
-        rect(9 - spread, y, 12 + spread, 1, main);
+        rect(11 - spread, y, 12 + spread, 1, c.capeMain);
       }
-      rect(6, 10, 2, 15, dark);
-      rect(12, 6, 2, 19, dark);
-      rect(18, 12, 2, 13, dark);
-      rect(3, 24, 18, 1, trim);
-      rect(9, 1, 12, 2, trim);
+      rect(9, 8, 2, 14, c.capeDark);
+      rect(14, 5, 2, 17, c.capeDark);
+      rect(20, 9, 2, 13, c.capeDark);
+      rect(6, 21, 17, 1, c.trim);
+      for (let y = 2; y < 27; y++) {
+        const near = 8 - Math.floor(y / 5) + Math.round(Math.sin(y * 0.45) * 1.4);
+        const far = 17 + Math.round(Math.sin(y * 0.4 + 2) * 1.6);
+        rect(near, y, 3, 1, c.ribbon);
+        rect(near, y, 1, 1, c.ribbonDark);
+        rect(far, y, 3, 1, c.ribbon);
+        rect(far, y, 1, 1, c.ribbonDark);
+      }
     },
   };
 }
 
-function leg(cloth: string, clothDark: string, boot: string, bootLight: string): PartArt {
+function leg(cloth: string, clothDark: string, boot: string): PartArt {
   return {
     w: 12,
     h: 18,
     pivot: [5, 2],
     draw: (rect) => {
-      rect(2, 1, 6, 10, cloth);
-      rect(2, 1, 2, 10, clothDark);
-      rect(2, 10, 6, 6, boot);
-      rect(2, 13, 9, 3, boot);
-      rect(2, 10, 6, 1, bootLight);
+      rect(2, 1, 6, 9, cloth);
+      rect(2, 1, 2, 9, clothDark);
+      rect(2, 9, 6, 6, boot);
+      rect(2, 12, 9, 3, boot);
+      rect(2, 15, 9, 1, WHITE); // đế giày vải
     },
   };
 }
 
-function sleeve(main: string, dark: string): PartArt {
+/** Đạo bào vạt chéo, thắt đai, tà áo xoè xuống dưới eo và che nửa trên của chân. */
+function robe(c: RobePalette): PartArt {
   return {
-    w: 9,
-    h: 15,
-    pivot: [4, 2],
+    w: 30,
+    h: 31,
+    pivot: [15, 21],
     draw: (rect) => {
-      rect(2, 1, 5, 12, main);
-      rect(2, 1, 2, 12, dark);
+      rect(6, 2, 18, 1, c.main);
+      rect(5, 3, 20, 4, c.main);
+      rect(7, 7, 16, 8, c.main);
+      rect(5, 3, 3, 4, c.light);
+      rect(22, 3, 3, 4, c.light);
+      rect(7, 7, 4, 8, c.dark);
+      for (let y = 17; y < 29; y++) {
+        const spread = Math.floor((y - 16) / 3);
+        rect(7 - spread, y, 16 + spread * 2, 1, c.main);
+        rect(7 - spread, y, 4, 1, c.dark);
+        if (y > 26) rect(7 - spread, y, 16 + spread * 2, 1, c.trim);
+      }
+      rect(14, 17, 5, 10, c.light);
+      rect(21, 19, 1, 8, c.dark);
+      rect(13, 2, 8, 3, WHITE); // áo trong
+      rect(15, 5, 4, 3, WHITE);
+      for (let i = 0; i < 12; i++) rect(11 + Math.floor(i * 0.55), 2 + i, 2, 1, c.trim);
+      for (let i = 0; i < 7; i++) rect(20 - Math.floor(i * 0.6), 2 + i, 2, 1, c.trim);
+      rect(7, 14, 16, 3, c.belt);
+      rect(7, 14, 16, 1, c.beltLight);
+      rect(16, 13, 4, 5, c.beltLight);
+      rect(17, 18, 2, 8, c.belt);
+      rect(11, 17, 1, 3, GOLD); // ngọc bội
+      rect(10, 20, 3, 3, JADE);
+      rect(11, 23, 1, 3, JADE_LIGHT);
     },
   };
 }
 
-const KNIGHT: Record<PartId, PartArt> = {
-  cape: cape(RED, RED_DARK, GOLD),
-  legLeft: leg(STEEL_DARK, '#46536e', '#46536e', STEEL),
-  legRight: leg(STEEL, STEEL_DARK, STEEL_DARK, STEEL_LIGHT),
-  body: {
-    w: 24,
-    h: 23,
-    pivot: [12, 21],
+/** Tóc búi cài trâm ngọc, tóc dài sau gáy và mạt ngạch. Hai dải buộc nằm ở part `headband`. */
+function cultivatorHead(c: RobePalette): PartArt {
+  return {
+    w: 32,
+    h: 41,
+    pivot: [15, 36],
     draw: (rect) => {
-      rect(4, 2, 16, 19, STEEL);
-      rect(4, 2, 4, 19, STEEL_DARK);
-      rect(10, 4, 9, 14, NAVY); // áo choàng ngực, lệch về phía trước
-      rect(13, 7, 3, 7, GOLD);
-      rect(11, 9, 7, 3, GOLD);
-      rect(4, 16, 16, 2, LEATHER);
-      rect(14, 16, 3, 2, GOLD);
-      rect(2, 2, 6, 6, STEEL_LIGHT);
-      rect(2, 6, 6, 2, STEEL_DARK);
-      rect(17, 2, 5, 5, STEEL_LIGHT);
+      rect(5, 18, 8, 20, c.hair);
+      rect(4, 22, 6, 13, c.hair);
+      rect(6, 38, 5, 1, c.hair);
+      rect(6, 24, 1, 12, c.hairLight);
+      rect(8, 14, 17, 8, c.hair);
+      rect(10, 12, 13, 2, c.hair);
+      rect(10, 21, 15, 14, SKIN);
+      rect(12, 35, 11, 1, SKIN_SHADE);
+      rect(10, 21, 4, 10, c.hair); // tóc mai
+      rect(11, 31, 2, 4, c.hair);
+      rect(23, 21, 2, 3, c.hair);
+      rect(14, 14, 7, 1, c.hairLight);
+      rect(8, 18, 18, 3, c.trim);
+      rect(8, 20, 18, 1, c.ribbonDark);
+      rect(18, 17, 4, 4, JADE);
+      rect(19, 18, 1, 1, JADE_LIGHT);
+      rect(15, 23, 4, 1, c.hair);
+      rect(21, 23, 3, 1, c.hair);
+      rect(16, 25, 3, 5, INK);
+      rect(22, 25, 2, 5, INK);
+      rect(17, 25, 1, 2, WHITE);
+      rect(20, 32, 3, 1, '#b5655a');
+      rect(12, 5, 9, 7, c.hair);
+      rect(14, 3, 6, 2, c.hair);
+      rect(14, 4, 4, 1, c.hairLight);
+      rect(12, 10, 9, 3, c.crown);
+      rect(8, 7, 16, 2, JADE); // trâm ngọc xuyên qua búi tóc
+      rect(8, 7, 16, 1, JADE_LIGHT);
+      rect(23, 6, 3, 4, JADE);
+      rect(24, 7, 1, 1, JADE_LIGHT);
     },
-  },
-  head: {
-    w: 30,
-    h: 29,
-    pivot: [15, 26],
-    draw: (rect) => {
-      rect(9, 5, 15, 2, STEEL_LIGHT);
-      rect(7, 7, 19, 18, STEEL);
-      rect(7, 7, 4, 18, STEEL_DARK);
-      rect(12, 7, 9, 2, STEEL_LIGHT);
-      rect(14, 11, 13, 7, '#141729'); // khe mũ giáp ở phía trước
-      rect(17, 12, 3, 4, '#ffe88a');
-      rect(23, 12, 3, 4, '#ffe88a');
-      rect(26, 8, 1, 3, GOLD);
-      rect(13, 10, 14, 1, GOLD);
-      rect(15, 20, 1, 3, STEEL_DARK);
-      rect(18, 20, 1, 3, STEEL_DARK);
-      rect(21, 20, 1, 3, STEEL_DARK);
-      rect(8, 2, 13, 3, RED); // chùm lông mũ hất ra sau
-      rect(3, 3, 7, 5, RED);
-      rect(1, 6, 5, 8, RED);
-      rect(3, 7, 2, 6, RED_DARK);
-    },
-  },
-  shieldArm: {
-    w: 20,
-    h: 25,
-    pivot: [10, 12],
-    draw: (rect) => {
-      const kite = (inset: number, color: string): void => {
-        for (let y = 1 + inset; y < 23 - inset; y++) {
-          const taper = y > 12 ? Math.floor((y - 12) * 0.7) : 0;
-          const width = 16 - inset * 2 - taper * 2;
-          if (width > 0) rect(2 + inset + taper, y, width, 1, color);
-        }
-      };
-      kite(0, GOLD);
-      kite(2, NAVY);
-      rect(9, 4, 2, 13, STEEL_LIGHT);
-      rect(5, 8, 10, 2, STEEL_LIGHT);
-    },
-  },
-  sleeve: sleeve(STEEL, STEEL_DARK),
-  weaponArm: {
-    w: 15,
-    h: 46,
-    pivot: [7, 36],
-    draw: (rect) => {
-      rect(6, 2, 3, 2, STEEL_LIGHT);
-      rect(5, 4, 5, 27, STEEL_LIGHT);
-      rect(5, 4, 2, 27, STEEL);
-      rect(7, 6, 1, 23, '#ffffff');
-      rect(2, 31, 11, 3, GOLD);
-      rect(6, 34, 3, 8, LEATHER);
-      rect(4, 34, 7, 5, STEEL_DARK);
-      rect(5, 34, 5, 2, STEEL_LIGHT);
-      rect(5, 42, 5, 2, GOLD);
-    },
-  },
-};
+  };
+}
 
-const MAGE: Record<PartId, PartArt> = {
-  cape: cape(TEAL, TEAL_DARK, GOLD),
-  legLeft: leg(ROBE_DARK, '#2f215f', '#4b3226', LEATHER),
-  legRight: leg(ROBE_DARK, '#38276e', LEATHER, WOOD),
-  body: {
-    w: 26,
-    h: 29,
-    pivot: [13, 21],
-    draw: (rect) => {
-      for (let y = 2; y < 27; y++) {
-        const spread = Math.floor(y / 7);
-        rect(6 - spread, y, 14 + spread * 2, 1, ROBE);
-        rect(6 - spread, y, 4, 1, ROBE_DARK);
-      }
-      rect(14, 4, 4, 22, ROBE_LIGHT);
-      rect(15, 4, 1, 22, GOLD);
-      rect(5, 15, 16, 2, GOLD);
-      rect(3, 26, 20, 1, GOLD);
-      rect(4, 2, 6, 5, ROBE_LIGHT);
-      rect(17, 2, 5, 5, ROBE_LIGHT);
-    },
-  },
-  head: {
-    w: 34,
-    h: 37,
-    pivot: [16, 34],
-    draw: (rect) => {
-      rect(8, 19, 17, 13, SKIN);
-      rect(6, 19, 6, 14, HAIR);
-      rect(14, 28, 12, 5, HAIR); // râu ở phía trước
-      rect(25, 24, 2, 3, SKIN);
-      rect(17, 21, 3, 5, '#1c1c33');
-      rect(23, 21, 2, 5, '#1c1c33');
-      rect(18, 21, 1, 2, '#ffffff');
-      rect(2, 17, 30, 3, ROBE_DARK); // vành mũ
-      rect(2, 17, 30, 1, ROBE_LIGHT);
-      rect(8, 11, 17, 6, ROBE);
-      rect(8, 14, 17, 3, GOLD);
-      rect(8, 7, 13, 4, ROBE);
-      rect(6, 4, 11, 3, ROBE);
-      rect(3, 3, 8, 3, ROBE_LIGHT); // chóp mũ cong ra sau
-      rect(1, 5, 4, 3, ROBE_LIGHT);
-      rect(8, 7, 3, 7, ROBE_DARK);
-    },
-  },
-  shieldArm: {
-    w: 19,
-    h: 22,
-    pivot: [9, 11],
-    draw: (rect) => {
-      rect(2, 1, 15, 19, '#8a3146');
-      rect(2, 1, 3, 19, '#5c1f31');
-      rect(6, 18, 11, 2, HAIR);
-      rect(15, 2, 2, 17, HAIR);
-      rect(8, 5, 5, 8, GOLD);
-      rect(9, 6, 3, 6, CRYSTAL);
-      rect(5, 1, 2, 2, GOLD);
-      rect(13, 1, 2, 2, GOLD);
-    },
-  },
-  sleeve: sleeve(ROBE_LIGHT, ROBE),
-  weaponArm: {
+/** Hai dải mạt ngạch buộc sau gáy. Pivot ở nút buộc. */
+function headbandTails(c: RobePalette): PartArt {
+  return {
     w: 17,
-    h: 58,
+    h: 22,
+    pivot: [14, 2],
+    draw: (rect) => {
+      for (let y = 1; y < 14; y++) rect(12 - Math.floor(y * 0.75), y, 3, 1, c.ribbonDark);
+      for (let y = 1; y < 21; y++) {
+        rect(12 - Math.floor(y * 0.35) + Math.round(Math.sin(y * 0.5) * 1.2), y, 3, 1, c.trim);
+      }
+      rect(12, 1, 4, 3, c.trim);
+    },
+  };
+}
+
+/** Tay áo rộng: hẹp ở vai, xoè ở cổ tay. */
+function wideSleeve(c: RobePalette): PartArt {
+  return {
+    w: 15,
+    h: 17,
+    pivot: [7, 2],
+    draw: (rect) => {
+      for (let y = 1; y < 15; y++) {
+        const half = 3 + Math.floor(y / 5);
+        rect(7 - half, y, half * 2 + 1, 1, y > 12 ? c.trim : c.main);
+        if (y <= 12) rect(7 - half, y, 2, 1, c.dark);
+      }
+      rect(9, 3, 1, 10, c.light);
+    },
+  };
+}
+
+/** Thái Cực đồ ở mức pixel: true là nửa dương. */
+function isYang(x: number, y: number, radius: number): boolean {
+  const half = radius / 2;
+  const upper = Math.hypot(x, y + half);
+  const lower = Math.hypot(x, y - half);
+  if (upper < half) return upper < radius / 5;
+  if (lower < half) return lower >= radius / 5;
+  return x > 0;
+}
+
+const SWORD_CULTIVATOR: Record<PartId, PartArt> = {
+  cape: silkCape(JADE_ROBE),
+  legLeft: leg('#86aeb2', '#648c94', '#20424f'),
+  legRight: leg('#b9d6d6', '#86aeb2', JADE_ROBE.boot),
+  body: robe(JADE_ROBE),
+  head: cultivatorHead(JADE_ROBE),
+  headband: headbandTails(JADE_ROBE),
+  shieldArm: {
+    // Khiên Bát Quái: bát giác, vòng quẻ và Thái Cực ở tâm.
+    w: 23,
+    h: 23,
+    pivot: [11, 11],
+    draw: (rect) => {
+      for (let y = -10; y <= 10; y++) {
+        for (let x = -10; x <= 10; x++) {
+          const edge = Math.max(Math.abs(x), Math.abs(y), (Math.abs(x) + Math.abs(y)) * 0.7071);
+          if (edge > 10) continue;
+          let color = '#0f5566';
+          if (edge > 9) color = '#8ff6ff';
+          else if (edge > 8.2) color = '#2aa6b8';
+          else if (Math.hypot(x, y) < 4.3) color = isYang(x, y, 4.3) ? WHITE : '#0a2c3a';
+          else if (Math.hypot(x, y) < 5.2) color = '#4fd3de';
+          rect(x + 11, y + 11, 1, 1, color);
+        }
+      }
+      TRIGRAMS.forEach((trigram, i) => {
+        const angle = (-i * Math.PI) / 4 - Math.PI / 2;
+        // Khiên quá nhỏ cho đủ ba hào, nên mỗi quẻ chỉ vẽ hào ngoài cùng.
+        for (let t = -1; t <= 1; t++) {
+          if (t === 0 && !(trigram & 1)) continue;
+          const x = Math.cos(angle) * 7 - Math.sin(angle) * t;
+          const y = Math.sin(angle) * 7 + Math.cos(angle) * t;
+          rect(Math.round(x) + 11, Math.round(y) + 11, 1, 1, '#c9fffb');
+        }
+      });
+    },
+  },
+  sleeve: wideSleeve(JADE_ROBE),
+  weaponArm: {
+    // Linh kiếm: lưỡi mảnh, chắn tay bằng ngọc, tua kiếm ở chuôi.
+    w: 17,
+    h: 54,
     pivot: [8, 37],
     draw: (rect) => {
-      rect(7, 13, 3, 43, WOOD);
-      rect(7, 13, 1, 43, LEATHER);
-      rect(3, 5, 2, 9, GOLD);
-      rect(12, 5, 2, 9, GOLD);
-      rect(4, 13, 9, 2, GOLD);
-      rect(6, 3, 5, 9, CRYSTAL);
-      rect(7, 2, 3, 11, CRYSTAL);
-      rect(7, 4, 2, 4, '#ffffff');
-      rect(5, 35, 7, 5, SKIN);
-      rect(5, 38, 7, 3, ROBE_LIGHT);
+      rect(8, 1, 1, 2, WHITE);
+      rect(7, 3, 3, 2, '#dffcff');
+      rect(6, 5, 5, 25, '#dffcff');
+      rect(6, 5, 2, 25, '#7fd6e6');
+      rect(8, 4, 1, 25, WHITE);
+      for (const y of [11, 17, 23]) rect(8, y, 1, 3, '#1fb4cc');
+      rect(3, 30, 11, 2, JADE);
+      rect(2, 28, 2, 3, JADE_LIGHT);
+      rect(13, 28, 2, 3, JADE_LIGHT);
+      rect(7, 29, 3, 3, GOLD);
+      rect(7, 32, 3, 9, '#27505c');
+      rect(5, 35, 7, 4, SKIN);
+      rect(5, 38, 7, 1, SKIN_SHADE);
+      rect(6, 41, 5, 2, GOLD);
+      rect(8, 43, 1, 3, '#2792a6');
+      rect(7, 46, 3, 7, '#4fd3de');
     },
   },
 };
 
-const ART: Readonly<Record<PresetId, Record<PartId, PartArt>>> = { knight: KNIGHT, mage: MAGE };
+const SPELL_CULTIVATOR: Record<PartId, PartArt> = {
+  cape: silkCape(VIOLET_ROBE),
+  legLeft: leg('#3b2470', '#2c1956', '#25143f'),
+  legRight: leg('#4b2f8c', '#3b2470', VIOLET_ROBE.boot),
+  body: robe(VIOLET_ROBE),
+  head: cultivatorHead(VIOLET_ROBE),
+  headband: headbandTails(VIOLET_ROBE),
+  shieldArm: {
+    // Cổ kính: gương đồng mạ vàng, tua tím phía dưới.
+    w: 21,
+    h: 31,
+    pivot: [10, 12],
+    draw: (rect) => {
+      rect(8, 1, 5, 3, GOLD);
+      rect(9, 2, 3, 1, VIOLET_ROBE.light);
+      for (let y = -9; y <= 9; y++) {
+        for (let x = -9; x <= 9; x++) {
+          const r = Math.hypot(x, y);
+          if (r > 9.4) continue;
+          let color = '#ffeeb0';
+          if (r > 8.3) color = GOLD_LIGHT;
+          else if (r > 6.5) color = Math.cos(Math.atan2(y, x) * 8) > 0.3 ? GOLD : GOLD_DARK;
+          else if (r > 5.7) color = GOLD_DARK;
+          else if (Math.abs(x + y + 2) < 2) color = WHITE;
+          else if (x + y > 4) color = '#e9bd62';
+          rect(x + 10, y + 12, 1, 1, color);
+        }
+      }
+      rect(8, 21, 5, 2, GOLD);
+      rect(9, 23, 3, 7, VIOLET_ROBE.light);
+      rect(9, 23, 1, 7, VIOLET_ROBE.dark);
+    },
+  },
+  sleeve: wideSleeve(VIOLET_ROBE),
+  weaponArm: {
+    // Phất trần: linh trượng đài sen đỡ tinh thạch, chùm lông trắng rủ về phía trước. Chùm lông
+    // phải nằm sát trượng, nếu không nó chìm xuống sàn khi trượng hạ ngang ở cuối đòn.
+    w: 22,
+    h: 60,
+    pivot: [8, 38],
+    draw: (rect) => {
+      for (let y = 10; y < 34; y++) {
+        const x = 11 + Math.round(3 * Math.sin(Math.min(1, (y - 9) / 9) * (Math.PI / 2)));
+        const width = y < 28 ? 6 : 6 - Math.floor((y - 26) / 2);
+        rect(x, y, width, 1, '#f6f2ff');
+        rect(x + 1, y, 1, 1, '#bfb2e2');
+        if (width > 4) rect(x + 4, y, 1, 1, '#d5cbf0');
+      }
+      rect(7, 11, 3, 47, '#7a4a35');
+      rect(7, 11, 1, 47, '#4f2d28');
+      for (const y of [22, 30, 48, 56]) rect(6, y, 5, 2, GOLD);
+      rect(6, 3, 5, 7, '#c48bff');
+      rect(7, 1, 3, 10, '#c48bff');
+      rect(7, 3, 2, 4, WHITE);
+      rect(3, 7, 2, 4, GOLD_LIGHT); // đài sen
+      rect(12, 7, 2, 4, GOLD_LIGHT);
+      rect(4, 9, 9, 3, GOLD);
+      rect(6, 12, 5, 1, GOLD_DARK);
+      rect(5, 36, 7, 4, SKIN);
+      rect(5, 39, 7, 1, SKIN_SHADE);
+    },
+  },
+};
+
+const ART: Readonly<Record<PresetId, Record<PartId, PartArt>>> = {
+  swordCultivator: SWORD_CULTIVATOR,
+  spellCultivator: SPELL_CULTIVATOR,
+};
 
 /** Các part của hình nộm: đế gỗ đứng yên, thân rơm lắc được, tay cầm chuỳ. */
 export const DUMMY_PART_IDS = ['post', 'trunk', 'arm'] as const;
 export type DummyPartId = (typeof DUMMY_PART_IDS)[number];
 export const dummyPartKey = (part: DummyPartId): string => `dummy/${part}`;
 
+const WOOD = '#94633b';
+const LEATHER = '#6e4630';
+const STEEL = '#9fb0c8';
+const STEEL_LIGHT = '#dbe4f0';
+const STEEL_DARK = '#62728f';
+const TARGET_RED = '#cc3f36';
+const TARGET_WHITE = '#eef0fa';
 const STRAW = '#d9ab58';
 const STRAW_DARK = '#ab7b38';
 const STRAW_LIGHT = '#f0cf86';
@@ -297,15 +442,15 @@ const DUMMY_ART: Readonly<Record<DummyPartId, PartArt>> = {
       rect(11, 43, 3, 2, STRAW_LIGHT);
       rect(18, 43, 4, 2, STRAW_LIGHT);
       rect(9, 34, 18, 2, LEATHER);
-      rect(14, 22, 11, 11, HAIR); // bia ngắm trên ngực
-      rect(16, 24, 7, 7, RED);
-      rect(18, 26, 3, 3, HAIR);
+      rect(14, 22, 11, 11, TARGET_WHITE); // bia ngắm trên ngực
+      rect(16, 24, 7, 7, TARGET_RED);
+      rect(18, 26, 3, 3, TARGET_WHITE);
       rect(10, 2, 17, 15, STRAW_LIGHT); // đầu bao tải
       rect(10, 2, 4, 15, STRAW);
       rect(10, 15, 17, 2, LEATHER);
-      rect(17, 7, 3, 3, '#1c1c33');
-      rect(23, 7, 3, 3, '#1c1c33');
-      rect(17, 12, 9, 1, '#1c1c33');
+      rect(17, 7, 3, 3, INK);
+      rect(23, 7, 3, 3, INK);
+      rect(17, 12, 9, 1, INK);
     },
   },
   arm: {

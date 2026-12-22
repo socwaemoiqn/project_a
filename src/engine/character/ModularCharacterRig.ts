@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ANIMATION_TIMING, type PresetId } from '../../data/characterConfig';
+import { ANIMATION_TIMING, CHARACTER_PRESETS, type PresetId } from '../../data/characterConfig';
 import type { AssetRegistry } from '../core/AssetRegistry';
 import {
   applyPartAsset,
@@ -70,12 +70,18 @@ const HIP_Y = 14;
 const WAIST_Y = 12;
 const NECK_Y = 18;
 const SHOULDER = { x: 6, y: 15 };
+/** Nút buộc mạt ngạch sau gáy, tính từ cổ. */
+const HEADBAND_KNOT = { x: -7, y: 16 };
 const SLEEVE_LENGTH = 10;
 /** Khoảng cách từ tay cầm đến mũi vũ khí, dùng để đặt quầng sáng. */
 const WEAPON_TIP = 30;
 /** Mức sprite ngả ra sau về phía camera trên cao. 0 là thẳng đứng, 1 là billboard hoàn toàn. */
 const PITCH_FACTOR = 0.45;
 const MIN_FLIP = 0.06;
+/** Dải lụa bay: `follow` là mức hất theo áo choàng, `lag` lớn hơn thì bám nhanh hơn, `sway` là biên độ phất phơ. */
+const SILK = { follow: 1.5, lag: 9, sway: 0.13 };
+/** Linh quang của khiên khi không đỡ: độ sáng nền và biên độ nhịp thở. */
+const SHIELD_GLOW = { base: 0.16, pulse: 0.08 };
 
 const FLASH_WHITE = new THREE.Color(1, 1, 1);
 const FLASH_RED = new THREE.Color(1, 0.08, 0.05);
@@ -85,7 +91,7 @@ const FLASH_RED = new THREE.Color(1, 0.08, 0.05);
  * biết gì về input, trạng thái hay chiến đấu, nên quái có thể dùng lại với animator riêng.
  *
  * Phân cấp: `root` (vị trí trên sàn) > `billboard` (hướng về camera) > `flip` (hướng mặt) > `hips` >
- * hai chân + `torso` (thân, đầu, áo choàng, tay).
+ * hai chân + `torso` (thân, đầu, áo choàng, tay). Dải mạt ngạch là con của đầu.
  */
 export class ModularCharacterRig {
   readonly root = new THREE.Group();
@@ -104,11 +110,15 @@ export class ModularCharacterRig {
   private readonly cameraEuler = new THREE.Euler(0, 0, 0, 'YXZ');
   private readonly emissive = new THREE.Color();
   private readonly glowColor = new THREE.Color();
+  private readonly shieldColor = new THREE.Color();
 
   private flipValue = 1;
   private flipTarget: 1 | -1 = 1;
   private flashTime = 0;
   private glow = 0;
+  private clock = 0;
+  private capeAngle = REST_POSE.cape;
+  private silkAngle = REST_POSE.cape;
   private isOriented = false;
 
   constructor(
@@ -131,9 +141,10 @@ export class ModularCharacterRig {
     this.shadowBlob.name = 'shadowBlob';
     this.shadowBlob.position.y = 0.012;
 
-    const { cape, legLeft, legRight, body, head, shieldArm, sleeve, weaponArm } = this.parts;
+    const { cape, legLeft, legRight, body, head, headband, shieldArm, sleeve, weaponArm } = this.parts;
     this.hips.add(legLeft, legRight, this.torso);
     this.torso.add(cape, body, head, shieldArm, sleeve, weaponArm);
+    head.add(headband);
     weaponArm.add(this.weaponTip);
     this.weaponTip.position.y = WEAPON_TIP * PIXEL;
     this.flip.add(this.hips);
@@ -144,6 +155,8 @@ export class ModularCharacterRig {
     legLeft.position.x = -4 * PIXEL;
     legRight.position.x = 4 * PIXEL;
     cape.position.set(-1 * PIXEL, 17 * PIXEL, PART_Z.cape);
+    // Z của headband tính theo đầu, để độ sâu cuối cùng vẫn đúng bằng PART_Z.
+    headband.position.set(HEADBAND_KNOT.x * PIXEL, HEADBAND_KNOT.y * PIXEL, PART_Z.headband - PART_Z.head);
     sleeve.position.set(SHOULDER.x * PIXEL, SHOULDER.y * PIXEL, PART_Z.sleeve);
 
     this.setPreset(preset);
@@ -163,6 +176,7 @@ export class ModularCharacterRig {
 
   setPreset(preset: PresetId): void {
     this.preset = preset;
+    this.shieldColor.setHex(CHARACTER_PRESETS[preset].guardColor);
     for (const id of PART_IDS) this.loadPart(id);
   }
 
@@ -206,6 +220,7 @@ export class ModularCharacterRig {
 
     head.position.set(1 * PIXEL, (NECK_Y + pose.headY) * PIXEL, PART_Z.head);
     head.rotation.z = pose.head;
+    this.capeAngle = pose.cape;
     cape.rotation.z = pose.cape;
     cape.scale.y = pose.capeScale;
 
@@ -222,7 +237,7 @@ export class ModularCharacterRig {
     sleeve.scale.y = Math.max(0.35, Math.hypot(dx, dy) / SLEEVE_LENGTH);
   }
 
-  /** Cập nhật hướng, lật mặt và nháy sáng mỗi frame. Gọi sau `applyPose`. */
+  /** Cập nhật hướng, lật mặt, dải lụa và ánh sáng mỗi frame. Gọi sau `applyPose`. */
   update(dt: number, camera: THREE.Camera): void {
     // Dùng hướng nhìn của camera thay vì vị trí, để sprite không lắc khi camera
     // đang đuổi theo sau.
@@ -239,13 +254,25 @@ export class ModularCharacterRig {
     // Không bao giờ scale về đúng 0: ma trận sẽ bị suy biến.
     this.flip.scale.x = Math.abs(this.flipValue) < MIN_FLIP ? MIN_FLIP * this.flipTarget : this.flipValue;
 
+    // Dải lụa đuổi theo áo choàng chậm một nhịp, nên vẫn còn bay khi nhân vật vừa dừng.
+    this.clock += dt;
+    this.silkAngle += (this.capeAngle * SILK.follow - this.silkAngle) * (1 - Math.exp(-SILK.lag * dt));
+    this.parts.headband.rotation.z =
+      this.silkAngle + Math.sin(this.clock * 5.2) * SILK.sway + Math.sin(this.clock * 8.7) * SILK.sway * 0.4;
+    this.parts.cape.scale.x = 1 + Math.sin(this.clock * 2.6) * 0.05;
+
     this.emissive.copy(this.glowColor).multiplyScalar(this.glow * 0.35);
-    if (this.flashTime > 0) {
+    const isFlashing = this.flashTime > 0;
+    if (isFlashing) {
       const isWhite = this.flashTime > ANIMATION_TIMING.hitFlash * 0.5;
       this.emissive.copy(isWhite ? FLASH_WHITE : FLASH_RED);
       this.flashTime -= dt;
     }
     for (const id of PART_IDS) this.parts[id].material.emissive.copy(this.emissive);
+    if (!isFlashing) {
+      const level = SHIELD_GLOW.base + Math.sin(this.clock * 3) * SHIELD_GLOW.pulse;
+      this.parts.shieldArm.material.emissive.add(this.emissive.copy(this.shieldColor).multiplyScalar(level));
+    }
   }
 
   /** Giải phóng mọi thứ rig đã tạo. Texture của registry thì registry tự lo. */

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { ANIMATION_TIMING } from '../../data/characterConfig';
+import { drawTaijiYang, drawTrigrams } from '../core/bagua';
 
 const VERTEX = /* glsl */ `
   varying vec3 vPos;
@@ -64,6 +65,12 @@ interface Particle {
   velocity: THREE.Vector3;
 }
 
+/** Cỡ hạt theo phần đời còn lại (1 là vừa sinh ra, 0 là tắt), nhân với cỡ gốc của hạt. */
+type SizeCurve = (remaining: number) => number;
+const shrink: SizeCurve = (remaining) => Math.sqrt(remaining);
+/** Sương nở nhanh ra rồi tan dần. */
+const billow: SizeCurve = (remaining) => Math.sin(Math.PI * Math.sqrt(remaining) * 0.85) * 1.15;
+
 /** Pool kích thước cố định vẽ bằng một instanced mesh, nên hạt không cấp phát bộ nhớ khi đang chơi. */
 class ParticlePool {
   readonly mesh: THREE.InstancedMesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
@@ -73,7 +80,7 @@ class ParticlePool {
   private readonly color = new THREE.Color();
   private next = 0;
 
-  constructor(size: number, material: THREE.MeshBasicMaterial) {
+  constructor(size: number, material: THREE.MeshBasicMaterial, private readonly sizeCurve: SizeCurve = shrink) {
     this.mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), material, size);
     this.mesh.frustumCulled = false;
     this.items = Array.from({ length: size }, () => ({
@@ -113,7 +120,7 @@ class ParticlePool {
           p.velocity.y *= -0.35;
         }
       }
-      const size = p.life > 0 ? p.size * Math.sqrt(p.life / p.maxLife) : 0;
+      const size = p.life > 0 ? p.size * this.sizeCurve(p.life / p.maxLife) : 0;
       this.mesh.setMatrixAt(i, this.matrix.compose(p.position, facing, this.scale.setScalar(size)));
     }
     this.mesh.instanceMatrix.needsUpdate = true;
@@ -129,7 +136,12 @@ interface TimedFx {
 }
 
 const random = (min: number, max: number): number => min + Math.random() * (max - min);
-const BEAM_COUNT = 8;
+/** Số cánh của mỗi lớp sen. Hoa có hai lớp: lớp ngoài xoè rộng, lớp trong ôm lấy tâm. */
+const LOTUS_PETALS = 8;
+/** Quãng kiếm khí bay tới trước trong suốt thời gian hiện, theo đơn vị world. */
+const SLASH_TRAVEL = 0.5;
+const SLASH_TIME = 0.24;
+const MIST_COLOR = 0xd4f3e8;
 const SLASH_POOL = 4;
 const SHOCKWAVE_POOL = 3;
 const FLASH_POOL = 5;
@@ -215,15 +227,18 @@ export class Telegraph {
 export class VFXManager {
   readonly group = new THREE.Group();
 
-  private readonly dust = new ParticlePool(
-    48,
-    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.45, depthWrite: false }),
+  private readonly mist = new ParticlePool(
+    64,
+    new THREE.MeshBasicMaterial({ map: createMistTexture(), transparent: true, opacity: 0.42, depthWrite: false }),
+    billow,
   );
   private readonly sparks = new ParticlePool(
     160,
     new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }),
   );
   private readonly slashes: TimedFx[] = [];
+  /** Vận tốc bay của từng kiếm khí, cùng chỉ số với `slashes`. */
+  private readonly slashDrift = Array.from({ length: SLASH_POOL }, () => new THREE.Vector3());
   private nextSlash = 0;
   private readonly shockwaves: TimedFx[] = [];
   private nextShockwave = 0;
@@ -232,13 +247,14 @@ export class VFXManager {
   /** Luôn có mặt trong scene với cường độ 0, để bật sáng không phải compile lại shader. */
   private readonly light = new THREE.PointLight(0xffffff, 0, 7, 1.6);
   private lightLevel = 0;
-  private readonly beams: TimedFx;
+  private readonly lotus: TimedFx;
   private readonly guard: THREE.Mesh<THREE.SphereGeometry, FxMaterial>;
+  private readonly guardSeal: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   private guardLevel = 0;
   private guardFlash = 0;
   private readonly magic = new THREE.Group();
   private readonly magicFloor: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
-  private readonly magicRing: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+  private readonly magicLotus: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   private readonly tipGlow: THREE.Mesh<THREE.PlaneGeometry, FxMaterial>;
   private magicLevel = 0;
   private clock = 0;
@@ -246,62 +262,95 @@ export class VFXManager {
   constructor() {
     this.group.name = 'vfx';
     for (let i = 0; i < SLASH_POOL; i++) {
-      // Quét dọc theo vành: sáng ở đầu, mờ dần về đuôi, mỏng ở hai mép.
+      // Trăng khuyết nằm giữa hai đường tròn lệch tâm: dày ở giữa, nhọn dần về hai đầu.
       const material = fxMaterial(/* glsl */ `
-        float angle = atan(vPos.y, vPos.x);
-        float t = (1.45 - angle) / 2.9;
-        float head = 0.45 + uProgress * 2.4;
-        float trail = smoothstep(head - 0.85, head, t) * step(t, head);
-        float r = (length(vPos.xy) - 0.6) / 1.0;
-        float width = sin(clamp(t, 0.0, 1.0) * 3.14159);
-        float blade = smoothstep(1.0 - width * 0.65, 1.0, r + 0.12) * smoothstep(1.0, 0.94, r);
-        a = trail * blade * 1.1 * (1.0 - smoothstep(0.55, 1.0, uProgress));
-        // Mép ngoài trắng nóng, phía trong giữ màu của vũ khí.
-        color = mix(uColor, vec3(1.0), smoothstep(0.72, 0.95, r) * smoothstep(head - 0.5, head, t) * 0.8);
+        vec2 p = vPos.xy;
+        float outer = 1.6 - length(p);
+        float inner = length(p - vec2(-0.9, 0.0)) - 1.977;
+        float depth = clamp(outer / max(outer + inner, 0.001), 0.0, 1.0); // 0 ở mép ngoài, 1 ở mép trong
+        float shape = smoothstep(0.0, 0.03, outer) * smoothstep(0.0, 0.05, inner);
+        // Lộ ra theo hướng vung kiếm, rồi giữ nguyên cả vầng khi bay đi.
+        float t = (1.45 - atan(p.y, p.x)) / 2.9;
+        float reveal = smoothstep(t - 0.12, t + 0.05, uProgress * 3.2);
+        float wisps = 0.72 + 0.28 * sin(t * 34.0 + depth * 9.0 - uProgress * 14.0);
+        float body = pow(1.0 - depth, 1.6) + 0.22 * wisps;
+        a = shape * reveal * body * 1.5 * (1.0 - smoothstep(0.5, 1.0, uProgress));
+        // Mép ngoài là lưỡi kiếm khí trắng, phía trong ngả về màu của vũ khí.
+        color = mix(uColor, vec3(1.0), smoothstep(0.35, 0.0, depth) * 0.85);
       `);
-      material.depthTest = false; // Vệt chém thấp hơn mặt sàn; đừng để sàn cắt mất.
+      material.depthTest = false; // Kiếm khí quét thấp hơn mặt sàn; đừng để sàn cắt mất.
       const mesh = new THREE.Mesh(new THREE.RingGeometry(0.6, 1.6, 40, 1, -1.45, 2.9), material);
-      this.slashes.push(this.addTimed(mesh, material, 0.18));
+      this.slashes.push(this.addTimed(mesh, material, SLASH_TIME));
     }
 
     for (let i = 0; i < SHOCKWAVE_POOL; i++) this.shockwaves.push(this.createShockwave());
     for (let i = 0; i < FLASH_POOL; i++) this.flashes.push(this.createFlash());
 
-    const beamMaterial = fxMaterial(/* glsl */ `
-      float core = pow(abs(dot(normalize(vNormalView), normalize(vView))), 1.5);
-      a = core * (1.0 - vPos.y) * (1.0 - uProgress) * 1.5;
+    const petalMaterial = fxMaterial(/* glsl */ `
+      float halfWidth = 0.25 * max(0.0, sin(3.14159 * pow(clamp(vPos.y, 0.0, 1.0), 0.65)));
+      float edge = abs(vPos.x) / max(halfWidth, 0.001);
+      float vein = smoothstep(0.12, 0.0, abs(vPos.x) / 0.25) * 0.35;
+      a = (1.0 - smoothstep(0.9, 1.0, edge)) * (0.22 + 0.65 * pow(edge, 3.0) + vein) * (1.0 - uProgress * uProgress);
+      color = mix(uColor, vec3(1.0, 0.97, 0.85), smoothstep(0.45, 1.0, vPos.y) * 0.6);
     `);
-    const beams = new THREE.Group();
-    const beamGeometry = new THREE.CylinderGeometry(0.09, 0.16, 1, 10, 1, true).translate(0, 0.5, 0);
-    for (let i = 0; i < BEAM_COUNT; i++) beams.add(new THREE.Mesh(beamGeometry, beamMaterial));
-    this.beams = this.addTimed(beams, beamMaterial, 0.45);
+    const lotus = new THREE.Group();
+    const petalGeometry = new THREE.PlaneGeometry(0.52, 1).translate(0, 0.5, 0);
+    for (let i = 0; i < LOTUS_PETALS * 2; i++) {
+      const petal = new THREE.Mesh(petalGeometry, petalMaterial);
+      const isInner = i >= LOTUS_PETALS;
+      petal.rotation.order = 'YXZ'; // Nghiêng cánh ra ngoài trước, rồi mới xoay quanh tâm hoa.
+      petal.rotation.y = ((i + (isInner ? 0.5 : 0)) / LOTUS_PETALS) * Math.PI * 2;
+      if (isInner) petal.scale.setScalar(0.66);
+      lotus.add(petal);
+    }
+    this.lotus = this.addTimed(lotus, petalMaterial, 0.6);
 
     this.guard = new THREE.Mesh(
       new THREE.SphereGeometry(1, 32, 20),
+      // Vỏ cầu có một vành tám quẻ chạy quanh. Quẻ đánh số như TRIGRAMS trong bagua.ts.
       fxMaterial(/* glsl */ `
         float rim = 1.0 - abs(dot(normalize(vNormalView), normalize(vView)));
-        a = 0.05 + pow(rim, 2.5) * 0.75 + uProgress * (0.25 + rim * 0.6);
+        a = 0.04 + pow(rim, 2.5) * 0.7 + uProgress * (0.25 + rim * 0.6);
+
+        float turn = (atan(vPos.z, vPos.x) / 6.28318 + 0.5) * 8.0;
+        float sector = min(floor(turn), 7.0);
+        float across = abs(fract(turn) - 0.5) * 0.785;
+        float trigram = sector < 4.0 ? 7.0 - sector : sector - 4.0;
+        float height = (vPos.y + 0.165) / 0.11;
+        float row = floor(height);
+        float weight = row < 0.5 ? 4.0 : (row < 1.5 ? 2.0 : 1.0);
+        float isSolid = mod(floor(trigram / weight), 2.0);
+        float line = step(0.0, height) * step(height, 3.0) * step(abs(fract(height) - 0.5), 0.27);
+        line *= step(across, 0.2) * max(isSolid, step(0.045, across));
+        float bands = smoothstep(0.014, 0.004, abs(abs(vPos.y) - 0.26));
+        a += line * 0.75 + bands * 0.5;
+        color = mix(uColor, vec3(1.0), line * 0.45 + uProgress * 0.4);
       `),
     );
     this.guard.material.side = THREE.FrontSide;
     this.guard.scale.set(1.0, 1.15, 1.0);
     this.guard.visible = false;
 
-    const runes = new THREE.CanvasTexture(paintMagicCircle());
-    runes.colorSpace = THREE.SRGBColorSpace;
-    const magicMaterial = (): THREE.MeshBasicMaterial =>
+    const magicMaterial = (map: THREE.Texture): THREE.MeshBasicMaterial =>
       new THREE.MeshBasicMaterial({
-        map: runes,
+        map,
         transparent: true,
         depthWrite: false,
         side: THREE.DoubleSide,
         blending: THREE.AdditiveBlending,
       });
-    this.magicFloor = new THREE.Mesh(new THREE.PlaneGeometry(3, 3).rotateX(-Math.PI / 2), magicMaterial());
-    this.magicRing = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 2.3).rotateX(-Math.PI / 2), magicMaterial());
+    const seal = createCanvasTexture(paintBaguaSeal);
+    this.guardSeal = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 2.9).rotateX(-Math.PI / 2), magicMaterial(seal));
+    this.guardSeal.position.y = 0.028;
+    this.guardSeal.visible = false;
+    this.magicFloor = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6).rotateX(-Math.PI / 2), magicMaterial(seal));
+    this.magicLotus = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.5, 2.5).rotateX(-Math.PI / 2),
+      magicMaterial(createCanvasTexture(paintLotus)),
+    );
     this.magicFloor.position.y = 0.03;
-    this.magicRing.rotation.order = 'YXZ';
-    this.magic.add(this.magicFloor, this.magicRing);
+    this.magicLotus.rotation.order = 'YXZ';
+    this.magic.add(this.magicFloor, this.magicLotus);
     this.magic.visible = false;
 
     this.tipGlow = new THREE.Mesh(
@@ -311,15 +360,20 @@ export class VFXManager {
     this.tipGlow.visible = false;
 
     this.light.position.y = 1;
-    this.group.add(this.light, this.dust.mesh, this.sparks.mesh, this.guard, this.magic, this.tipGlow);
+    this.group.add(
+      this.light, this.mist.mesh, this.sparks.mesh, this.guard, this.guardSeal, this.magic, this.tipGlow,
+    );
   }
 
-  /** Vệt chém trong mặt phẳng của nhân vật. `step` 0 quét xuống, 1 quét lên. */
+  /** Kiếm khí hình trăng khuyết trong mặt phẳng của nhân vật, bay tới trước một đoạn ngắn. `step` 0 quét xuống, 1 quét lên. */
   slash(origin: THREE.Vector3, billboard: THREE.Quaternion, facing: 1 | -1, step: 0 | 1, reach: number, color: number): void {
     const fx = this.slashes[this.nextSlash];
+    const drift = this.slashDrift[this.nextSlash];
     this.nextSlash = (this.nextSlash + 1) % SLASH_POOL;
     fx.mesh.quaternion.copy(billboard);
-    fx.mesh.position.set(0, 0, 0.3).applyQuaternion(billboard);
+    drift.set((facing * SLASH_TRAVEL) / SLASH_TIME, 0, 0).applyQuaternion(billboard);
+    // Lùi lại nửa quãng bay, để vầng kiếm khí nằm quanh đúng tầm đánh thật.
+    fx.mesh.position.set(-facing * SLASH_TRAVEL * 0.5, 0, 0.3).applyQuaternion(billboard);
     fx.mesh.position.add(origin);
     fx.mesh.position.y += 0.95;
     const scale = reach / 1.6;
@@ -327,13 +381,13 @@ export class VFXManager {
     this.start(fx, color);
   }
 
-  /** Đám bụi nhỏ sau bàn chân vừa chạm đất. */
-  dustPuff(x: number, z: number, facing: number): void {
-    for (let i = 0; i < 3; i++) {
-      this.dust.spawn(
-        x + random(-0.08, 0.08), 0.06, z + random(-0.05, 0.08),
-        -facing * random(0.2, 0.8), random(0.25, 0.7), random(-0.2, 0.2),
-        random(0.25, 0.45), random(0.09, 0.17), 0.6, 0xb9c0da,
+  /** Khinh công: làn sương nhẹ bốc lên sau bàn chân vừa chạm đất. */
+  mistPuff(x: number, z: number, facing: number): void {
+    for (let i = 0; i < 4; i++) {
+      this.mist.spawn(
+        x + random(-0.22, 0.22), random(0.1, 0.18), z + random(-0.08, 0.14),
+        -facing * random(0.3, 0.9), random(0.05, 0.25), random(-0.15, 0.15),
+        random(0.4, 0.7), random(0.28, 0.48), -0.35, MIST_COLOR,
       );
     }
   }
@@ -358,17 +412,17 @@ export class VFXManager {
     this.start(fx, color);
   }
 
-  /** Bụi bắn ra thành vòng quanh một điểm. */
-  dustRing(x: number, z: number, radius: number, count: number): void {
+  /** Sương toả ra thành vòng quanh một điểm. */
+  mistRing(x: number, z: number, radius: number, count: number): void {
     for (let i = 0; i < count; i++) {
       const angle = (i / count) * Math.PI * 2 + random(-0.2, 0.2);
       const speed = random(1.2, 2.6);
       const cos = Math.cos(angle);
       const sin = Math.sin(angle);
-      this.dust.spawn(
-        x + cos * radius, 0.08, z + sin * radius,
-        cos * speed, random(0.3, 1), sin * speed,
-        random(0.35, 0.6), random(0.14, 0.26), 0.8, 0xb9c0da,
+      this.mist.spawn(
+        x + cos * radius, 0.16, z + sin * radius,
+        cos * speed, random(0.1, 0.4), sin * speed,
+        random(0.45, 0.8), random(0.4, 0.7), -0.3, MIST_COLOR,
       );
     }
   }
@@ -422,23 +476,20 @@ export class VFXManager {
     return orb;
   }
 
-  /** Làm hào quang đỡ đòn sáng lên khi hấp thụ một cú đánh. */
+  /** Làm trận bát quái hộ thân sáng lên khi hấp thụ một cú đánh. */
   guardImpact(): void {
     this.guardFlash = 1;
   }
 
-  /** Vòng sóng xung kích, chùm năng lượng và mảnh vỡ khi tung chiêu. */
+  /** Kim liên nở bung, vòng sóng xung kích và mảnh sáng khi tung chiêu. */
   skillRelease(origin: THREE.Vector3, radius: number, color: number): void {
     this.shockwave(origin.x, origin.z, radius, color);
     this.shockwave(origin.x, origin.z, radius * 0.55, 0xffffff);
-    this.dustRing(origin.x, origin.z, radius * 0.5, 16);
+    this.mistRing(origin.x, origin.z, radius * 0.5, 16);
     this.flashLight(origin.x, 1.6, origin.z, color, 14);
-    this.beams.mesh.position.set(origin.x, 0, origin.z);
-    this.beams.mesh.children.forEach((beam, i) => {
-      const angle = (i / BEAM_COUNT) * Math.PI * 2 + 0.3;
-      beam.position.set(Math.cos(angle) * radius * 0.62, 0, Math.sin(angle) * radius * 0.62);
-    });
-    this.start(this.beams, color);
+    this.lotus.mesh.position.set(origin.x, 0.05, origin.z);
+    this.lotus.mesh.scale.setScalar(radius * 0.9);
+    this.start(this.lotus, color);
     for (let i = 0; i < 28; i++) {
       const angle = random(0, Math.PI * 2);
       const speed = random(2, 6);
@@ -452,7 +503,7 @@ export class VFXManager {
 
   /**
    * Các hiệu ứng bám theo nhân vật liên tục.
-   * @param channel tiến trình niệm chiêu 0..1; bằng 0 thì ẩn vòng phép, kể cả khi chiêu bị huỷ
+   * @param channel tiến trình niệm chiêu 0..1; bằng 0 thì ẩn trận pháp dưới chân, kể cả khi chiêu bị huỷ
    */
   follow(
     dt: number,
@@ -474,18 +525,28 @@ export class VFXManager {
     this.guard.material.uniforms.uAlpha.value = this.guardLevel * 0.8;
     this.guard.material.uniforms.uProgress.value = this.guardFlash;
 
+    this.guard.rotation.y = this.clock * 0.9;
+    this.guardSeal.visible = this.guard.visible;
+    this.guardSeal.position.x = position.x;
+    this.guardSeal.position.z = position.z;
+    this.guardSeal.rotation.y = -this.clock * 0.7;
+    this.guardSeal.scale.setScalar(0.7 + 0.3 * this.guardLevel + 0.12 * this.guardFlash);
+    this.guardSeal.material.color.setHex(guardColor);
+    this.guardSeal.material.opacity = this.guardLevel * (0.6 + 0.4 * this.guardFlash);
+
     const isChannelling = channel > 0;
     this.magicLevel += ((isChannelling ? 1 : 0) - this.magicLevel) * (1 - Math.exp(-(isChannelling ? 16 : 24) * dt));
     this.magic.visible = this.magicLevel > 0.02;
     this.magic.position.set(position.x, 0, position.z);
     this.magic.scale.setScalar(0.6 + 0.4 * this.magicLevel);
-    this.magicFloor.rotation.y = this.clock * 2.4;
-    this.magicRing.position.y = 0.35 + channel * 0.75;
-    this.magicRing.rotation.set(0.32 * Math.sin(this.clock * 5), -this.clock * 4.2, 0);
-    for (const mesh of [this.magicFloor, this.magicRing]) {
-      mesh.material.color.setHex(skillColor);
-      mesh.material.opacity = this.magicLevel;
-    }
+    this.magicFloor.rotation.y = this.clock * 1.6;
+    this.magicLotus.position.y = 0.2 + channel * 0.6;
+    this.magicLotus.rotation.set(0.14 * Math.sin(this.clock * 5), -this.clock * 2.6, 0);
+    this.magicLotus.scale.setScalar(0.55 + 0.45 * channel);
+    this.magicFloor.material.color.setHex(skillColor);
+    this.magicFloor.material.opacity = this.magicLevel;
+    this.magicLotus.material.color.setHex(skillColor);
+    this.magicLotus.material.opacity = this.magicLevel;
 
     this.tipGlow.visible = this.magic.visible;
     this.tipGlow.position.copy(weaponTip);
@@ -496,9 +557,13 @@ export class VFXManager {
   }
 
   update(dt: number, camera: THREE.Camera): void {
-    this.dust.update(dt, camera.quaternion);
+    this.mist.update(dt, camera.quaternion);
     this.sparks.update(dt, camera.quaternion);
-    for (const fx of this.slashes) this.advance(fx, dt);
+    for (let i = 0; i < SLASH_POOL; i++) {
+      const fx = this.slashes[i];
+      if (fx.mesh.visible) fx.mesh.position.addScaledVector(this.slashDrift[i], dt);
+      this.advance(fx, dt);
+    }
     for (const fx of this.shockwaves) this.advance(fx, dt);
     for (const fx of this.flashes) {
       this.advance(fx, dt);
@@ -506,12 +571,13 @@ export class VFXManager {
     }
     this.lightLevel *= Math.exp(-11 * dt);
     this.light.intensity = this.lightLevel < 0.05 ? 0 : this.lightLevel;
-    this.advance(this.beams, dt);
-    if (this.beams.mesh.visible) {
-      const t = this.beams.material.uniforms.uProgress.value;
-      const height = 3.4 * (1 - (1 - Math.min(1, t * 3)) ** 3);
-      const thickness = 1 - t * 0.7;
-      for (const beam of this.beams.mesh.children) beam.scale.set(thickness, height, thickness);
+    this.advance(this.lotus, dt);
+    if (this.lotus.mesh.visible) {
+      const open = 1 - (1 - this.lotus.material.uniforms.uProgress.value) ** 3;
+      const petals = this.lotus.mesh.children;
+      for (let i = 0; i < petals.length; i++) {
+        petals[i].rotation.x = i < LOTUS_PETALS ? 0.2 + open * 1.1 : 0.1 + open * 0.75;
+      }
     }
   }
 
@@ -568,43 +634,84 @@ export class VFXManager {
 /** Thời lượng phần niệm chiêu, dùng cho âm thanh đi kèm. */
 export const CHANNEL_SECONDS = ANIMATION_TIMING.cast.duration * ANIMATION_TIMING.cast.channelEnd;
 
-function paintMagicCircle(): HTMLCanvasElement {
+function createCanvasTexture(paint: (ctx: CanvasRenderingContext2D) => void, size = 512): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 256;
+  canvas.width = canvas.height = size;
   const ctx = canvas.getContext('2d');
-  if (!ctx) return canvas;
-  ctx.translate(128, 128);
-  ctx.strokeStyle = '#fff';
-  const ring = (radius: number, width: number): void => {
-    ctx.lineWidth = width;
-    ctx.beginPath();
-    ctx.arc(0, 0, radius, 0, Math.PI * 2);
-    ctx.stroke();
-  };
-  ring(122, 4);
-  ring(98, 2.5);
-  ring(46, 2.5);
-  ctx.lineWidth = 2.5;
-  for (const offset of [0, Math.PI]) {
-    ctx.beginPath();
-    for (let i = 0; i < 3; i++) {
-      const angle = offset + (i / 3) * Math.PI * 2;
-      ctx.lineTo(Math.cos(angle) * 98, Math.sin(angle) * 98);
-    }
-    ctx.closePath();
-    ctx.stroke();
+  if (ctx) {
+    ctx.translate(size / 2, size / 2);
+    paint(ctx);
   }
-  for (let i = 0; i < 16; i++) {
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4; // Trận pháp nằm trên sàn nên luôn bị nhìn xiên.
+  return texture;
+}
+
+function strokeRing(ctx: CanvasRenderingContext2D, radius: number, width: number): void {
+  ctx.lineWidth = width;
+  ctx.beginPath();
+  ctx.arc(0, 0, radius, 0, Math.PI * 2);
+  ctx.stroke();
+}
+
+/** Một vòng cánh sen, mỗi cánh đi từ bán kính `inner` đến `outer`. */
+function petalRing(ctx: CanvasRenderingContext2D, count: number, inner: number, outer: number, turn: number): void {
+  const bulge = ((inner + outer) / 2) * Math.tan(Math.PI / count) * 1.25;
+  const middle = inner + (outer - inner) * 0.45;
+  for (let i = 0; i < count; i++) {
     ctx.save();
-    ctx.rotate((i / 16) * Math.PI * 2);
-    ctx.translate(0, -110);
+    ctx.rotate(((i + turn) / count) * Math.PI * 2);
     ctx.beginPath();
-    ctx.moveTo(-5, 6);
-    ctx.lineTo(i % 2 ? 0 : 5, -6);
-    ctx.lineTo(5, 6);
-    if (i % 3 === 0) ctx.lineTo(-5, -4);
+    ctx.moveTo(0, -inner);
+    ctx.quadraticCurveTo(-bulge, -middle, 0, -outer);
+    ctx.quadraticCurveTo(bulge, -middle, 0, -inner);
+    ctx.fill();
     ctx.stroke();
     ctx.restore();
   }
-  return canvas;
+}
+
+/** Trận bát quái: vòng ngoài, tám quẻ, vành cánh sen và Thái Cực ở tâm. */
+function paintBaguaSeal(ctx: CanvasRenderingContext2D): void {
+  ctx.strokeStyle = ctx.fillStyle = '#fff';
+  strokeRing(ctx, 248, 6);
+  strokeRing(ctx, 236, 2);
+  drawTrigrams(ctx, 202, 86, 11);
+  strokeRing(ctx, 166, 4);
+  ctx.lineWidth = 3;
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  petalRing(ctx, 16, 92, 162, 0);
+  strokeRing(ctx, 88, 4);
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  drawTaijiYang(ctx, 76);
+  strokeRing(ctx, 76, 3);
+}
+
+/** Kim liên nhìn từ trên xuống: ba lớp cánh quanh nhuỵ. */
+function paintLotus(ctx: CanvasRenderingContext2D): void {
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 4;
+  ctx.fillStyle = 'rgba(255,255,255,0.16)';
+  petalRing(ctx, 8, 50, 246, 0);
+  petalRing(ctx, 8, 40, 190, 0.5);
+  petalRing(ctx, 8, 30, 120, 0);
+  ctx.fillStyle = '#fff';
+  for (let i = 0; i < 12; i++) {
+    const angle = (i / 12) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.arc(Math.cos(angle) * 22, Math.sin(angle) * 22, 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function createMistTexture(): THREE.CanvasTexture {
+  return createCanvasTexture((ctx) => {
+    const gradient = ctx.createRadialGradient(0, 0, 2, 0, 0, 32);
+    gradient.addColorStop(0, 'rgba(255,255,255,1)');
+    gradient.addColorStop(0.45, 'rgba(255,255,255,0.55)');
+    gradient.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(-32, -32, 64, 64);
+  }, 64);
 }

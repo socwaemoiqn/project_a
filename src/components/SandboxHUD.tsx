@@ -10,7 +10,7 @@ interface SandboxHUDProps {
   onLangChange: (lang: Lang) => void;
 }
 
-const PRESETS: readonly PresetId[] = ['knight', 'mage'];
+const PRESETS: readonly PresetId[] = ['swordCultivator', 'spellCultivator'];
 const LANGS: readonly Lang[] = ['vi', 'en'];
 
 /** Giữ focus bàn phím trong game sau khi bấm chuột. Focus bằng phím Tab vẫn hoạt động. */
@@ -24,7 +24,7 @@ export function SandboxHUD({ bus, strings, lang, onLangChange }: SandboxHUDProps
   });
   const [health, setHealth] = useState({ hp: 1, maxHp: 1 });
   const [combo, setCombo] = useState(0);
-  const [preset, setPreset] = useState<PresetId>('knight');
+  const [preset, setPreset] = useState<PresetId>('swordCultivator');
   const [isMuted, setIsMuted] = useState(false);
   const progressBar = useRef<HTMLDivElement>(null);
   const progressText = useRef<HTMLSpanElement>(null);
