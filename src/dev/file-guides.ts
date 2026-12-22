@@ -1,0 +1,231 @@
+export interface FileGuide {
+  /** File làm gì. */
+  summary: string;
+  /** Muốn chỉnh gì thì sửa ở đâu trong file. Bắt buộc với file trong `src/data/`. */
+  tweaks?: readonly string[];
+  /** Các file thường phải sửa kèm. */
+  related?: readonly string[];
+}
+
+/** Mô tả từng file, hiện ở trang `#/dev`. Cập nhật theo skill `dev-docs-sync`. */
+export const GUIDES: Readonly<Record<string, FileGuide>> = {
+  'src/main.tsx': {
+    summary: 'Điểm vào của ứng dụng. Mở game, hoặc mở trang dev khi địa chỉ bắt đầu bằng #/dev (chỉ có trong dev server).',
+    related: ['src/App.tsx', 'src/dev/DevPage.tsx'],
+  },
+  'src/App.tsx': {
+    summary: 'Lắp ráp giao diện game: tạo EventBus, giữ ngôn ngữ hiện tại và nối InputManager với điều khiển cảm ứng.',
+    tweaks: ['Thêm một panel mới lên màn hình: đặt component trong App.'],
+    related: ['src/components/GameCanvas.tsx', 'src/data/locale.ts'],
+  },
+
+  'src/data/characterConfig.ts': {
+    summary: 'Toàn bộ số cân bằng của nhân vật, vũ khí, chiêu, hình nộm và thời lượng đòn đánh.',
+    tweaks: [
+      'Máu, tốc độ, đỡ đòn, bất tử sau khi trúng đòn: CHARACTER_PRESETS.',
+      'Tầm đánh, góc đánh, sát thương, chiêu: trường weapon của từng preset.',
+      'Đòn nhanh hay chậm, combo, bộ nhớ phím: ANIMATION_TIMING.',
+      'Trạng thái nào được ngắt trạng thái nào: STATE_PRIORITY.',
+      'Máu, nhịp đánh và sát thương của hình nộm: TRAINING_DUMMY.',
+      'Thêm preset mới: thêm id vào PresetId và làm theo skill add-game-content.',
+    ],
+    related: [
+      'src/data/locale.ts',
+      'src/engine/character/CharacterController.ts',
+      'src/engine/character/CharacterPartsFactory.ts',
+      'src/components/SandboxHUD.tsx',
+    ],
+  },
+  'src/data/locale.ts': {
+    summary: 'Mọi chữ hiển thị trong game, bản tiếng Việt và tiếng Anh.',
+    tweaks: [
+      'Đổi câu chữ: sửa trong vi và en.',
+      'Đổi ngôn ngữ mặc định: DEFAULT_LANG.',
+      'Thêm chữ mới: thêm khoá vào Strings rồi điền cả hai ngôn ngữ.',
+    ],
+    related: ['src/components/SandboxHUD.tsx', 'src/components/AnimationInspector.tsx'],
+  },
+
+  'src/components/GameCanvas.tsx': {
+    summary: 'Tạo SandboxEngine trên thẻ canvas và huỷ nó khi unmount. Hiện thông báo nếu máy không chạy được WebGL.',
+    related: ['src/engine/sandbox/SandboxEngine.ts'],
+  },
+  'src/components/SandboxHUD.tsx': {
+    summary: 'Panel bên trái: trạng thái, combo, máu, chọn nhân vật, tắt tiếng, ngôn ngữ và bảng phím.',
+    tweaks: ['Thêm nút chọn nhân vật: mảng PRESETS. TypeScript không báo lỗi nếu quên.'],
+    related: ['src/data/locale.ts', 'src/engine/core/EventBus.ts', 'src/styles/global.css'],
+  },
+  'src/components/AnimationInspector.tsx': {
+    summary: 'Panel bên phải: chỉnh tốc độ thời gian, kích hoạt từng trạng thái và bật tắt đòn của hình nộm.',
+    tweaks: ['Thêm nút kích hoạt trạng thái: mảng ACTIONS.'],
+    related: ['src/data/characterConfig.ts', 'src/engine/core/EventBus.ts'],
+  },
+  'src/components/ActionPad.tsx': {
+    summary: 'Ba nút đánh, đỡ và tung chiêu cho cảm ứng và chuột. Ghi thẳng vào InputManager.',
+    tweaks: ['Hình trên nút: ICONS.', 'Kích thước, vị trí và màu nút: các class .pad-* trong global.css.'],
+    related: ['src/engine/core/InputManager.ts', 'src/styles/global.css'],
+  },
+  'src/components/VirtualJoystick.tsx': {
+    summary: 'Cần điều khiển di chuyển cho cảm ứng và chuột. Ghi thẳng vào InputManager.',
+    tweaks: ['Quãng kéo tối đa: TRAVEL.', 'Vùng chết ở giữa: DEAD_ZONE.'],
+    related: ['src/engine/core/InputManager.ts', 'src/styles/global.css'],
+  },
+
+  'src/engine/character/CharacterAnimator.ts': {
+    summary: 'State machine của nhân vật: chọn trạng thái theo ưu tiên, đếm thời gian, phát sự kiện trúng đòn và tạo tư thế từng frame.',
+    tweaks: [
+      'Dáng của đòn chém, chiêu, trúng đòn: các keyframe trong CLIPS.',
+      'Dáng đỡ đòn: BLOCK_POSE.',
+      'Dáng đứng yên và chạy: sampleIdle, sampleMove.',
+      'Chuyển trạng thái mượt hay gắt: BLEND_TIME.',
+      'Thời lượng đòn không nằm ở đây mà ở ANIMATION_TIMING.',
+    ],
+    related: ['src/data/characterConfig.ts', 'src/engine/character/ModularCharacterRig.ts'],
+  },
+  'src/engine/character/CharacterController.ts': {
+    summary: 'Biến ý định (phím, cảm ứng, sau này là AI) thành di chuyển và chiến đấu. receiveHit là cửa nhận sát thương duy nhất của nhân vật.',
+    tweaks: [
+      'Quy tắc nhận sát thương, đỡ đòn, bất tử: receiveHit.',
+      'Bị đẩy lùi dừng nhanh hay chậm: KNOCKBACK_DAMPING.',
+      'Trạng thái nào được di chuyển: moveFactor.',
+    ],
+    related: ['src/data/characterConfig.ts', 'src/engine/character/CharacterAnimator.ts'],
+  },
+  'src/engine/character/CharacterPartsFactory.ts': {
+    summary: 'Vẽ pixel art cho từng bộ phận của nhân vật và hình nộm bằng code, rồi tạo mesh cho chúng.',
+    tweaks: [
+      'Hình của hiệp sĩ và pháp sư: KNIGHT, MAGE.',
+      'Bảng màu: các hằng số màu ở đầu file (STEEL, ROBE...).',
+      'Hình nộm: DUMMY_ART.',
+      'Cỡ của mọi nhân vật: PIXEL.',
+      'Thứ tự lớp trước sau: PART_Z, mỗi bộ phận một giá trị riêng.',
+    ],
+    related: ['src/engine/core/AssetRegistry.ts', 'src/engine/character/ModularCharacterRig.ts'],
+  },
+  'src/engine/character/ModularCharacterRig.ts': {
+    summary: 'Ghép các bộ phận thành nhân vật và áp tư thế lên chúng. Chỉ lo hiển thị, không biết luật chơi.',
+    tweaks: [
+      'Tư thế nghỉ, làm gốc cho mọi tư thế khác: REST_POSE.',
+      'Vị trí khớp (hông, eo, cổ, vai): HIP_Y, WAIST_Y, NECK_Y, SHOULDER, tính bằng pixel.',
+      'Độ ngả về phía camera: PITCH_FACTOR.',
+    ],
+    related: ['src/engine/character/CharacterPartsFactory.ts', 'src/engine/character/CharacterAnimator.ts'],
+  },
+
+  'src/engine/core/AssetRegistry.ts': {
+    summary: 'Giữ texture của từng bộ phận theo key như "knight/body". Cho phép thay hình vẽ bằng PNG hoặc sprite sheet khi đang chạy.',
+    tweaks: ['Thay một bộ phận bằng ảnh: gọi loadSpriteSheet, xem ví dụ trong JSDoc của class.'],
+    related: ['src/engine/character/CharacterPartsFactory.ts'],
+  },
+  'src/engine/core/AudioSFX.ts': {
+    summary: 'Âm thanh tổng hợp bằng Web Audio, không dùng file âm thanh.',
+    tweaks: [
+      'Âm của từng hiệu ứng (cao độ, độ dài, độ to): các case trong AudioSFX.play.',
+      'Tiếng ngân khi niệm chiêu: AudioSFX.startChannel.',
+      'Âm lượng chung: giá trị gain của master trong unlock và setMuted, phải sửa cả hai nơi.',
+      'Thêm hiệu ứng: thêm tên vào SfxName rồi thêm case.',
+    ],
+    related: ['src/engine/sandbox/SandboxEngine.ts'],
+  },
+  'src/engine/core/EventBus.ts': {
+    summary: 'Kênh thông điệp có kiểu giữa engine và giao diện. cmd:* đi từ giao diện sang engine, còn lại đi ngược lại.',
+    tweaks: ['Thêm thông điệp: khai báo trong EngineEvents rồi làm theo skill engine-command.'],
+    related: ['src/engine/sandbox/SandboxEngine.ts', 'src/components/SandboxHUD.tsx'],
+  },
+  'src/engine/core/InputManager.ts': {
+    summary: 'Gộp bàn phím, chuột và cảm ứng thành một ý định điều khiển nhân vật.',
+    tweaks: [
+      'Đổi phím di chuyển: MOVE_KEYS.',
+      'Đổi phím đánh, chiêu, thử trúng đòn: PRESS_KEYS.',
+      'Đổi phím đỡ: BLOCK_KEY.',
+      'Đổi phím thì sửa cả controlList trong locale.ts.',
+    ],
+    related: ['src/data/locale.ts', 'src/components/ActionPad.tsx', 'src/components/VirtualJoystick.tsx'],
+  },
+
+  'src/engine/sandbox/SandboxEngine.ts': {
+    summary: 'Nơi lắp ráp phía game: renderer, camera, ánh sáng, vòng lặp, kiểm tra trúng đòn và dọn dẹp khi đóng.',
+    tweaks: [
+      'Góc và khoảng cách camera: CAMERA_OFFSET, LOOK_HEIGHT.',
+      'Khựng khi đánh trúng: HIT_STOP_SCALE, và thời gian khựng trong onAttack, onSkill, onPlayerHit.',
+      'Rung màn hình: các lời gọi shake.',
+      'Ánh sáng, sương mù, bóng đổ: buildScene.',
+      'Chỗ đứng của hình nộm: DUMMY_SPAWN.',
+    ],
+    related: ['src/engine/core/EventBus.ts', 'src/engine/sandbox/VFXManager.ts', 'src/engine/core/AudioSFX.ts'],
+  },
+  'src/engine/sandbox/ArenaBuilder.ts': {
+    summary: 'Dựng sàn, tường, cột và xử lý va chạm với chúng.',
+    tweaks: ['Kích thước sân: ARENA_HALF_SIZE.', 'Vị trí và cỡ cột: PILLARS.', 'Hoạ tiết sàn: paintTiles.'],
+    related: ['src/engine/sandbox/SandboxEngine.ts'],
+  },
+  'src/engine/sandbox/TrainingDummy.ts': {
+    summary: 'Hình nộm tập luyện: nhận đòn, cảnh báo rồi phản công, gục và đứng dậy.',
+    tweaks: [
+      'Máu, sát thương, nhịp đánh không nằm ở đây mà ở TRAINING_DUMMY trong characterConfig.ts.',
+      'Màu cảnh báo và màu đòn: WARNING_COLOR, STRIKE_COLOR.',
+      'Tốc độ ngã và đứng dậy: FALL_TIME, RISE_TIME.',
+    ],
+    related: ['src/data/characterConfig.ts', 'src/engine/sandbox/VFXManager.ts'],
+  },
+  'src/engine/sandbox/VFXManager.ts': {
+    summary: 'Mọi hiệu ứng hình ảnh: vệt chém, tia lửa, bụi, sóng xung kích, hào quang đỡ đòn, vòng phép và vùng cảnh báo.',
+    tweaks: [
+      'Hiệu ứng tung chiêu: VFXManager.skillRelease.',
+      'Hiệu ứng trúng đòn: VFXManager.impact.',
+      'Vùng cảnh báo trên sàn: Telegraph.',
+      'Số hiệu ứng cùng lúc: SLASH_POOL, SHOCKWAVE_POOL, FLASH_POOL.',
+      'Màu lấy từ preset trong characterConfig.ts, không đặt ở đây.',
+    ],
+    related: ['src/data/characterConfig.ts', 'src/engine/sandbox/SandboxEngine.ts'],
+  },
+  'src/engine/sandbox/DamageNumbers.ts': {
+    summary: 'Số sát thương bay lên, vẽ chung một draw call từ một ảnh chứa các chữ số.',
+    tweaks: [
+      'Thời gian hiện: LIFETIME.',
+      'Số lượng cùng lúc: MAX_NUMBERS.',
+      'Font và viền chữ: paintDigits.',
+      'Màu và cỡ do SandboxEngine truyền vào khi gọi spawn.',
+    ],
+    related: ['src/engine/sandbox/SandboxEngine.ts'],
+  },
+
+  'src/styles/global.css': {
+    summary: 'Kiểu dáng của toàn bộ giao diện game.',
+    tweaks: ['Màu và khoảng cách chung: các biến ở :root.', 'Màu từng trạng thái: các quy tắc [data-state].'],
+    related: ['src/components/SandboxHUD.tsx', 'src/components/ActionPad.tsx'],
+  },
+
+  'src/dev/DevPage.tsx': {
+    summary: 'Trang dev này: bảng tra thông số, danh sách file và trình xem code.',
+    related: ['src/dev/dev.css', 'src/dev/file-guides.ts', 'src/dev/tuning-index.ts'],
+  },
+  'src/dev/dev.css': {
+    summary: 'Kiểu dáng của trang dev. Chỉ được nạp cùng trang dev.',
+    related: ['src/dev/DevPage.tsx'],
+  },
+  'src/dev/file-guides.ts': {
+    summary: 'Mô tả từng file mà bạn đang đọc. Viết tay, cập nhật mỗi khi thêm, đổi tên hoặc xoá file.',
+    related: ['src/dev/tuning-index.ts'],
+  },
+  'src/dev/tuning-index.ts': {
+    summary: 'Danh sách "muốn chỉnh gì thì sửa hằng số nào". Viết tay; giá trị và số dòng tự đọc từ code.',
+    related: ['src/dev/file-guides.ts'],
+  },
+  'src/dev/source-index.ts': {
+    summary: 'Đọc mã nguồn để tìm số dòng, giá trị và JSDoc của một hằng số.',
+    related: ['src/dev/check-docs.ts'],
+  },
+  'src/dev/check-docs.ts': {
+    summary: 'So mô tả và chỉ mục với code để tìm chỗ thiếu hoặc trỏ sai.',
+    related: ['scripts/check-dev-docs.mjs', 'src/dev/source-index.ts'],
+  },
+  'src/dev/sources.ts': {
+    summary: 'Nạp mã nguồn của dự án dưới dạng chuỗi cho trang dev.',
+    related: ['scripts/check-dev-docs.mjs'],
+  },
+  'scripts/check-dev-docs.mjs': {
+    summary: 'Lệnh npm run check:docs: báo lỗi nếu tài liệu trang dev không khớp với code.',
+    related: ['src/dev/check-docs.ts', 'src/dev/sources.ts'],
+  },
+};

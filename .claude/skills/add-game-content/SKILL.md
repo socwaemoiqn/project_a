@@ -1,0 +1,125 @@
+---
+name: add-game-content
+description: Checklist từng bước để thêm nội dung game vào dự án - vũ khí (weapon), quái (enemy), boss, hoặc preset nhân vật/trang bị (equipment preset) - dưới dạng dữ liệu có kiểu trong src/data/, nối hình vẽ và chữ UI, rồi kiểm tra kiểu TypeScript. Dùng khi người dùng muốn thêm hoặc cân bằng lại vũ khí, quái, boss, nhân vật, skin hay bộ trang bị.
+---
+
+# Thêm nội dung game
+
+Nội dung là dữ liệu có kiểu trong `src/data/`. Engine đọc dữ liệu này và không bao giờ hard-code cân bằng game. Xem `CLAUDE.md` để biết quy tắc ngôn ngữ, kiến trúc và render.
+
+## 1. Xác định cần thêm gì
+
+| Nội dung | Nơi đặt | Đã có chưa? |
+| --- | --- | --- |
+| Preset trang bị hoặc nhân vật | `CHARACTER_PRESETS` trong `src/data/characterConfig.ts`, cùng hình vẽ | Có |
+| Chỉ số vũ khí của một preset | trường `weapon` của preset (`WeaponPreset`) | Có |
+| Quái | `src/data/enemies.ts` | Tạo khi thêm quái đầu tiên |
+| Boss | `src/data/enemies.ts`, `kind: 'boss'` | Tạo khi thêm quái đầu tiên |
+| Vũ khí mọi nhân vật đều dùng được | `src/data/weapons.ts` | Tạo khi thêm vũ khí đầu tiên |
+
+Kiểm tra file trước, vì bảng này có thể đã cũ. Nếu engine chưa có hệ thống dùng nội dung đó (ví dụ chưa có bộ spawn quái), hãy báo cho người dùng: chỉ thêm dữ liệu thì nội dung chưa xuất hiện trong game. Không tự ý xây hệ thống còn thiếu, và tôn trọng mốc duyệt phase trong `CLAUDE.md`.
+
+Nếu người dùng không cho chỉ số, chọn giá trị dựa theo các mục đã có và liệt kê chúng trong báo cáo.
+
+## 2. Thêm dữ liệu
+
+Quy tắc chung:
+
+- [ ] Id viết lower camelCase và thuộc một union các string literal.
+- [ ] Bảng có kiểu `Readonly<Record<Id, Definition>>`, để mục bị thiếu hoặc sai tên không biên dịch được.
+- [ ] Ghi rõ đơn vị trong comment tiếng Việt: giây, đơn vị world, radian, tỉ lệ 0..1. Màu là số `0xrrggbb`.
+- [ ] File dữ liệu không import Three.js, không chứa hàm hay tên hiển thị.
+- [ ] Không dùng `any`, ép kiểu `as` hay `@ts-ignore` để nhét dữ liệu cho vừa. Hãy sửa kiểu.
+
+### Preset trang bị hoặc nhân vật
+
+- [ ] Thêm id vào `PresetId` trong `src/data/characterConfig.ts`.
+- [ ] Thêm mục đầy đủ vào `CHARACTER_PRESETS`, gồm cả `weapon` và `weapon.skill`. `id` của mục phải trùng với key.
+- [ ] Thêm tên vào `presets` ở cả `vi` và `en` trong `src/data/locale.ts`.
+- [ ] Thêm hình vẽ cho mọi `PartId` vào `ART` trong `src/engine/character/CharacterPartsFactory.ts`: quay mặt sang phải, chừa viền trống 1 px cho nét viền, pivot đặt ở khớp. Part không đổi có thể dùng lại hình của preset khác.
+- [ ] Thêm id vào mảng `PRESETS` trong `src/components/SandboxHUD.tsx`. **Trình biên dịch không phát hiện nếu bạn quên bước này.**
+
+### Chỉ số vũ khí
+
+- [ ] `reach` đo từ tâm nhân vật. Chỉnh cho khớp với chiều dài vũ khí được vẽ.
+- [ ] `halfArc` là nửa góc hình nón, tính bằng radian; `Math.PI` là đánh trúng cả vòng quanh.
+- [ ] Nếu vũ khí cần trường mới, thêm vào `WeaponPreset`, điền cho mọi preset và dùng nó trong engine.
+- [ ] Mọi vũ khí dùng chung timing trong `ANIMATION_TIMING`. Nếu vũ khí này cần timing riêng, hỏi người dùng trước khi đổi giá trị chung.
+
+### Quái hoặc boss
+
+Nếu chưa có `src/data/enemies.ts`, bắt đầu từ mẫu sau và bỏ những trường không cần:
+
+```ts
+export type EnemyId = 'slime' | 'ogreKing';
+
+interface EnemyBase {
+  maxHp: number;
+  /** Đơn vị world mỗi giây. */
+  moveSpeed: number;
+  /** Bán kính va chạm trên mặt sàn, theo đơn vị world. */
+  radius: number;
+  contactDamage: number;
+  /** 0 là bị đẩy lùi hoàn toàn, 1 là không thể bị đẩy. */
+  knockbackResistance: number;
+  xpReward: number;
+}
+
+export interface NormalEnemy extends EnemyBase {
+  kind: 'normal';
+}
+
+export interface BossPhase {
+  /** Phase bắt đầu khi HP giảm đến tỉ lệ này, 0..1. Xếp các phase từ cao xuống thấp. */
+  belowHp: number;
+  attackDamage: number;
+  /** Số giây cảnh báo nhìn thấy được trước khi đòn đánh trúng. */
+  telegraph: number;
+  /** Số giây giữa hai đòn. */
+  cooldown: number;
+}
+
+export interface BossEnemy extends EnemyBase {
+  kind: 'boss';
+  phases: readonly [BossPhase, ...BossPhase[]];
+}
+
+export type EnemyDefinition = NormalEnemy | BossEnemy;
+
+export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = {
+  slime: {
+    kind: 'normal', maxHp: 20, moveSpeed: 1.6, radius: 0.35,
+    contactDamage: 6, knockbackResistance: 0, xpReward: 1,
+  },
+  ogreKing: {
+    kind: 'boss', maxHp: 1500, moveSpeed: 1.2, radius: 0.9,
+    contactDamage: 20, knockbackResistance: 0.9, xpReward: 100,
+    phases: [
+      { belowHp: 1, attackDamage: 25, telegraph: 1, cooldown: 3.5 },
+      { belowHp: 0.4, attackDamage: 35, telegraph: 0.8, cooldown: 2.2 },
+    ],
+  },
+};
+```
+
+- [ ] Boss có ít nhất một phase, phase đầu có `belowHp: 1`, và mọi đòn đánh có `telegraph` đủ để người chơi kịp phản ứng.
+- [ ] Nếu UI hiển thị tên, thêm tên đã dịch: một `Record<EnemyId, string>` trong `Strings`, điền cho cả hai ngôn ngữ.
+- [ ] Trong engine, quái triển khai `CombatTarget` và đăng ký bằng `SandboxEngine.addTarget`.
+
+### Vũ khí dùng chung
+
+- [ ] Tạo `src/data/weapons.ts` với union `WeaponId` và bảng `Readonly<Record<WeaponId, ...>>`. Mở rộng hoặc dùng lại `WeaponPreset`; không viết thêm một kiểu tương tự.
+- [ ] Nếu preset bắt đầu tham chiếu vũ khí bằng id, chuyển các chỉ số đang viết trực tiếp sang đó để mỗi con số chỉ có một nơi.
+
+## 3. Kiểm tra
+
+- [ ] Tìm những nơi liệt kê id bằng tay: `grep -rn "knight" src`. Cập nhật từng chỗ cần có nội dung mới.
+- [ ] `npx tsc --noEmit` đạt.
+- [ ] `npm run build` đạt.
+- [ ] Cập nhật trang dev theo skill `dev-docs-sync`; `npm run check:docs` đạt.
+- [ ] Chứng minh kiểu dữ liệu bảo vệ được mục mới: tạm xoá một trường bắt buộc, xác nhận `npx tsc --noEmit` báo lỗi, rồi khôi phục và chạy lại.
+- [ ] Nếu nội dung nhìn thấy được, chạy `npm run dev` và kiểm tra mọi trạng thái ở 0.1x trong inspector, quay mặt cả hai hướng. Kiểm tra bóng đổ theo đúng dáng và tên hiện đúng ở cả VI và EN.
+
+## 4. Báo cáo
+
+Báo cáo bằng tiếng Việt: các file đã đổi, chỉ số đã chọn và những gì chưa kiểm tra được. Không commit khi người dùng chưa yêu cầu.

@@ -1,0 +1,162 @@
+export type SfxName = 'swing' | 'hurt' | 'clang' | 'step' | 'slam' | 'impact' | 'shoot' | 'warning';
+
+interface ToneOptions {
+  type: OscillatorType;
+  from: number;
+  to: number;
+  duration: number;
+  gain: number;
+  delay?: number;
+}
+
+interface NoiseOptions {
+  filter: BiquadFilterType;
+  from: number;
+  to: number;
+  duration: number;
+  gain: number;
+}
+
+/**
+ * Hiệu ứng âm thanh tổng hợp (không dùng file âm thanh). `AudioContext` được tạo ở thao tác đầu
+ * tiên của người dùng, theo yêu cầu của trình duyệt, và được `dispose()` đóng lại.
+ */
+export class AudioSFX {
+  private context: AudioContext | null = null;
+  private master: GainNode | null = null;
+  private noise: AudioBuffer | null = null;
+  private stopChannelSound: (() => void) | null = null;
+  private readonly abort = new AbortController();
+  private isMuted = false;
+
+  constructor() {
+    const options = { signal: this.abort.signal, capture: true };
+    window.addEventListener('pointerdown', this.unlock, options);
+    // Với cảm ứng, trình duyệt chỉ coi lúc nhấc tay là thao tác của người dùng.
+    window.addEventListener('pointerup', this.unlock, options);
+    window.addEventListener('keydown', this.unlock, options);
+  }
+
+  get muted(): boolean {
+    return this.isMuted;
+  }
+
+  setMuted(muted: boolean): void {
+    this.isMuted = muted;
+    if (this.master && this.context) {
+      this.master.gain.setTargetAtTime(muted ? 0 : 0.5, this.context.currentTime, 0.01);
+    }
+  }
+
+  play(name: SfxName): void {
+    switch (name) {
+      case 'swing':
+        this.playNoise({ filter: 'bandpass', from: 700, to: 2600, duration: 0.14, gain: 0.45 });
+        break;
+      case 'step':
+        this.playNoise({ filter: 'lowpass', from: 420, to: 160, duration: 0.07, gain: 0.22 });
+        break;
+      case 'hurt':
+        this.playTone({ type: 'square', from: 260, to: 85, duration: 0.18, gain: 0.22 });
+        this.playNoise({ filter: 'lowpass', from: 1200, to: 200, duration: 0.12, gain: 0.5 });
+        break;
+      case 'clang':
+        for (const [frequency, gain] of [[1180, 0.2], [1770, 0.14], [2790, 0.1]] as const) {
+          this.playTone({ type: 'triangle', from: frequency, to: frequency * 0.97, duration: 0.4, gain });
+        }
+        this.playNoise({ filter: 'highpass', from: 3000, to: 5000, duration: 0.05, gain: 0.4 });
+        break;
+      case 'impact':
+        this.playTone({ type: 'triangle', from: 190, to: 60, duration: 0.12, gain: 0.5 });
+        break;
+      case 'shoot':
+        this.playTone({ type: 'square', from: 620, to: 140, duration: 0.2, gain: 0.14 });
+        this.playNoise({ filter: 'bandpass', from: 1800, to: 500, duration: 0.16, gain: 0.35 });
+        break;
+      case 'warning':
+        this.playTone({ type: 'triangle', from: 330, to: 330, duration: 0.12, gain: 0.16 });
+        this.playTone({ type: 'triangle', from: 440, to: 440, duration: 0.14, gain: 0.16, delay: 0.14 });
+        break;
+      case 'slam':
+        this.playTone({ type: 'sine', from: 150, to: 34, duration: 0.5, gain: 0.9 });
+        this.playNoise({ filter: 'lowpass', from: 2400, to: 120, duration: 0.45, gain: 0.6 });
+        this.playTone({ type: 'sawtooth', from: 880, to: 220, duration: 0.3, gain: 0.08, delay: 0.02 });
+        break;
+    }
+  }
+
+  /** Tiếng ngân tăng dần khi niệm chiêu. Tự kết thúc, hoặc dừng sớm bằng `stopChannel`. */
+  startChannel(duration: number): void {
+    this.stopChannel();
+    this.stopChannelSound = this.playTone({ type: 'sawtooth', from: 110, to: 520, duration, gain: 0.12 });
+  }
+
+  stopChannel(): void {
+    this.stopChannelSound?.();
+    this.stopChannelSound = null;
+  }
+
+  dispose(): void {
+    this.abort.abort();
+    this.stopChannel();
+    void this.context?.close();
+    this.context = null;
+    this.master = null;
+  }
+
+  private readonly unlock = (): void => {
+    if (!this.context) {
+      this.context = new AudioContext();
+      this.master = this.context.createGain();
+      this.master.gain.value = this.isMuted ? 0 : 0.5;
+      this.master.connect(this.context.destination);
+      const length = this.context.sampleRate / 2;
+      this.noise = this.context.createBuffer(1, length, this.context.sampleRate);
+      const samples = this.noise.getChannelData(0);
+      for (let i = 0; i < length; i++) samples[i] = Math.random() * 2 - 1;
+    }
+    if (this.context.state === 'suspended') void this.context.resume();
+  };
+
+  private envelope(gain: number, start: number, duration: number): GainNode | null {
+    if (!this.context || !this.master) return null;
+    const node = this.context.createGain();
+    node.gain.setValueAtTime(0.0001, start);
+    node.gain.exponentialRampToValueAtTime(gain, start + Math.min(0.01, duration * 0.2));
+    node.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    node.connect(this.master);
+    return node;
+  }
+
+  private playTone(o: ToneOptions): (() => void) | null {
+    if (!this.context || this.isMuted) return null;
+    const start = this.context.currentTime + (o.delay ?? 0);
+    const envelope = this.envelope(o.gain, start, o.duration);
+    if (!envelope) return null;
+    const source = this.context.createOscillator();
+    source.type = o.type;
+    source.frequency.setValueAtTime(o.from, start);
+    source.frequency.exponentialRampToValueAtTime(o.to, start + o.duration);
+    source.connect(envelope);
+    source.start(start);
+    source.stop(start + o.duration);
+    source.onended = () => envelope.disconnect();
+    return () => source.stop();
+  }
+
+  private playNoise(o: NoiseOptions): void {
+    if (!this.context || !this.noise || this.isMuted) return;
+    const start = this.context.currentTime;
+    const envelope = this.envelope(o.gain, start, o.duration);
+    if (!envelope) return;
+    const source = this.context.createBufferSource();
+    source.buffer = this.noise;
+    const filter = this.context.createBiquadFilter();
+    filter.type = o.filter;
+    filter.frequency.setValueAtTime(o.from, start);
+    filter.frequency.exponentialRampToValueAtTime(o.to, start + o.duration);
+    source.connect(filter).connect(envelope);
+    source.start(start, Math.random() * 0.2, o.duration);
+    source.onended = () => envelope.disconnect();
+  }
+}
