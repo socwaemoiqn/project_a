@@ -6,6 +6,19 @@
 
 **Không làm ở đây:** trang bị (9B), trận độ kiếp (12), chiêu mới và Tâm ma (15), các cảnh giới sau Trúc Cơ (theo từng chương).
 
+## Thảo luận trước khi sửa code
+
+> **Dừng ở đây trước khi sửa code.** Bàn với người dùng từng rủi ro dưới đây cùng mục "Cần chốt", và chỉ bắt đầu khi người dùng đồng ý. Cách làm nằm ở "Thảo luận rủi ro trước khi sửa code" trong [README.md](README.md).
+
+| Rủi ro hoặc phần phức tạp | Ảnh hưởng nếu làm sai | Cần bàn |
+| --- | --- | --- |
+| Sức mạnh vĩnh viễn làm game dễ dần | Map cũ mất thử thách, hoặc phải cày mới qua được | Trần sức mạnh, và số ván cần cho mỗi tầng |
+| Tiền và giao dịch chạm vào bản lưu | Mất tiền, tiền âm, nhận thưởng hai lần | Thiết kế cửa giao dịch, và cách thử các trường hợp lỗi |
+| Thiên Nghịch Châu quay ngược thời gian | Kẹt trong cột, sống lại giữa vùng nổ rồi chết ngay | Quay lại bao nhiêu giây, có bất tử ngắn sau đó không |
+| Đổi tên viên XP và tiền | Người đang chơi nhầm lẫn | Chốt tên trước khi sửa chữ |
+
+- [ ] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
+
 ## Checklist theo thứ tự
 
 ### 1. Một nơi tính chỉ số

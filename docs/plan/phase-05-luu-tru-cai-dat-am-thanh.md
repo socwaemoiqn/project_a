@@ -11,6 +11,19 @@
 - `RunSummary` chỉ có thời gian, số quái đã diệt và cấp.
 - `CombatSystem.hurt` chưa biết đòn đến từ vũ khí nào.
 
+## Thảo luận trước khi sửa code
+
+> **Dừng ở đây trước khi sửa code.** Bàn với người dùng từng rủi ro dưới đây cùng mục "Cần chốt", và chỉ bắt đầu khi người dùng đồng ý. Cách làm nằm ở "Thảo luận rủi ro trước khi sửa code" trong [README.md](README.md).
+
+| Rủi ro hoặc phần phức tạp | Ảnh hưởng nếu làm sai | Cần bàn |
+| --- | --- | --- |
+| Cấu trúc bản lưu dùng cho mọi phase sau | Đặt sai thì phase nào cũng phải viết bước nâng cấp, tệ nhất là mất tiến độ của người chơi | Cấu trúc 3 ô lưu, mã ổn định và cách nâng cấp phiên bản |
+| Sửa `CombatSystem.hurt`, cửa chung của mọi sát thương | Đếm sai nguồn, hoặc làm chậm lúc sân đông | Cách gắn nguồn mà không cấp phát theo từng đòn |
+| Nhạc tự tổng hợp có thể nghe không hay | Tốn công mà vẫn phải thay | Nghe một bản ngắn trước khi làm đủ ba bản |
+| Thêm thư viện `playwright-core` để chạy thử tự động | Thêm phụ thuộc khi phát triển | Có đồng ý thêm không |
+
+- [ ] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
+
 ## Checklist theo thứ tự
 
 ### 1. Nơi lưu dữ liệu

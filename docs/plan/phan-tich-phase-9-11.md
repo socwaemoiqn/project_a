@@ -74,6 +74,8 @@ Không mục nào bị bỏ. Số trong ngoặc là số mục.
 
 ## Khối lượng sau khi chia
 
+Không tính mục "Đã thảo luận với người dùng" có ở đầu mỗi phase.
+
 | Phase | Mục cũ | Mục thêm | Tổng |
 | --- | --- | --- | --- |
 | 9A | 16 | 4: cửa giao dịch, đo cảnh giới bằng máy chơi thử, mở khoá nhân vật và skin (2) | 20 |

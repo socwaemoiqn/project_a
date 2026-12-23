@@ -4,6 +4,19 @@
 
 **Cần có trước:** Phase 12 (Chương 1 và trận độ kiếp né thiên lôi). Không phụ thuộc Phase 13 và 14. **Cỡ:** lớn.
 
+## Thảo luận trước khi sửa code
+
+> **Dừng ở đây trước khi sửa code.** Bàn với người dùng từng rủi ro dưới đây cùng mục "Cần chốt", và chỉ bắt đầu khi người dùng đồng ý. Cách làm nằm ở "Thảo luận rủi ro trước khi sửa code" trong [README.md](README.md).
+
+| Rủi ro hoặc phần phức tạp | Ảnh hưởng nếu làm sai | Cần bàn |
+| --- | --- | --- |
+| Mỗi kiểu vũ khí cần một bản cho địch | Phần tốn công nhất trong các phase cũ 9 và 11 | Số kiểu làm đợt đầu, kiểu nào thay tạm |
+| Tâm ma chặn đường đột phá | Người chơi kẹt hẳn ở một trận | Có giảm độ khó sau vài lần thua không |
+| Tách chiêu ra dữ liệu đụng tới nhân vật và animation | Hỏng chiêu đang chạy, đòn đã huỷ vẫn trúng | Làm mục 1 và 2 thành hai đợt riêng |
+| Né được từng đòn chưa chắc trận đã hay | Tốn công mà người chơi không thích | Làm bản thử một kiểu đòn cho người dùng chơi trước |
+
+- [ ] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
+
 ## Checklist theo thứ tự
 
 ### 1. Chiêu theo cảnh giới

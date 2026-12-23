@@ -6,6 +6,18 @@
 
 **Không làm ở đây:** bộ trang bị và nguyên liệu theo map (14), cường hoá và phân giải (13).
 
+## Thảo luận trước khi sửa code
+
+> **Dừng ở đây trước khi sửa code.** Bàn với người dùng từng rủi ro dưới đây cùng mục "Cần chốt", và chỉ bắt đầu khi người dùng đồng ý. Cách làm nằm ở "Thảo luận rủi ro trước khi sửa code" trong [README.md](README.md).
+
+| Rủi ro hoặc phần phức tạp | Ảnh hưởng nếu làm sai | Cần bàn |
+| --- | --- | --- |
+| Túi trữ vật là màn hình phức tạp nhất từ trước tới giờ | Khó dùng trên điện thoại màn hình dọc | Xem bản phác thảo cả hai chiều màn hình trước khi viết code |
+| Chỉ số ngẫu nhiên cộng với cảnh giới | Số trường hợp phải đo tăng nhanh, thắng thua do đồ chứ không do kỹ năng | Số dòng, khoảng bốc và mức chia trong trần sức mạnh |
+| Bản lưu phình ra khi túi đầy | Ghi chậm hoặc hết chỗ lưu | Giới hạn số món, và xử lý khi túi đầy |
+
+- [ ] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
+
 ## Checklist theo thứ tự
 
 ### 1. Trang bị
