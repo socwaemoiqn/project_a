@@ -1,7 +1,7 @@
 import { useEffect, useRef, type PointerEvent } from 'react';
 import type { Strings } from '../data/locale';
 import type { EventBus } from '../engine/core/EventBus';
-import type { InputManager } from '../engine/core/InputManager';
+import type { InputManager, PressAction } from '../engine/core/InputManager';
 import { keepGameFocus } from './SandboxHUD';
 
 interface ActionPadProps {
@@ -49,6 +49,13 @@ export function ActionPad({ bus, input, strings }: ActionPadProps) {
   );
 
   const preventMenu = (event: { preventDefault(): void }): void => event.preventDefault();
+  const releaseAttack = (): void => input?.setVirtualAttack(false);
+  const pressAction = (action: PressAction, event: PointerEvent<HTMLButtonElement>): void => {
+    input?.press(action);
+    if (action !== 'attack') return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    input?.setVirtualAttack(true);
+  };
   const releaseBlock = (): void => input?.setVirtualBlock(false);
   const holdBlock = (event: PointerEvent<HTMLButtonElement>): void => {
     // Giữ pointer để thả tay ở ngoài nút vẫn nhả đỡ đòn.
@@ -65,7 +72,10 @@ export function ActionPad({ bus, input, strings }: ActionPadProps) {
           className={`pad-button pad-${action}`}
           aria-label={action === 'dash' ? strings.dash : strings.states[action === 'skill' ? 'CAST_SKILL' : 'ATTACK']}
           onMouseDown={keepGameFocus}
-          onPointerDown={() => input?.press(action)}
+          onPointerDown={(event) => pressAction(action, event)}
+          onPointerUp={action === 'attack' ? releaseAttack : undefined}
+          onPointerCancel={action === 'attack' ? releaseAttack : undefined}
+          onLostPointerCapture={action === 'attack' ? releaseAttack : undefined}
           // detail = 0 là click từ bàn phím hoặc trình đọc màn hình, không có pointerdown đi trước.
           onClick={(event) => event.detail === 0 && input?.press(action)}
         >

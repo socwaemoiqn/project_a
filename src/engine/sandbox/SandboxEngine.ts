@@ -1,7 +1,9 @@
 import * as THREE from 'three';
-import { CAMERA_RANGES, DEFAULT_CAMERA, type CameraSettingKey, type CameraSettings } from '../../data/cameraConfig';
+import { CAMERA_RANGES, DEFAULT_CAMERA, DEFAULT_FOG_ENABLED, type CameraSettingKey, type CameraSettings } from '../../data/cameraConfig';
 import { DASH, TIME_SCALE, TRAINING_DUMMY, type PresetId } from '../../data/characterConfig';
 import { ENEMIES, HORDE } from '../../data/enemies';
+import { PILL_HEAL, type ItemId } from '../../data/items';
+import { MAXED_HEAL, XP_ORB } from '../../data/upgrades';
 import { CharacterController, type HitResult, type IncomingHit } from '../character/CharacterController';
 import { registerProceduralParts } from '../character/CharacterPartsFactory';
 import { loadCharacterSheets } from '../character/SpriteSheetRig';
@@ -15,9 +17,14 @@ import { Enemy } from '../entities/Enemy';
 import { registerEnemyArt } from '../entities/enemyArt';
 import { EnemyRenderer } from '../entities/EnemyRenderer';
 import { CombatSystem, type CombatTarget, type Strike } from '../systems/CombatSystem';
+import { DifficultySystem, xpOf } from '../systems/DifficultySystem';
 import { EnemyAttackSystem } from '../systems/EnemyAttackSystem';
+import { ItemSystem } from '../systems/ItemSystem';
 import { OffscreenTracker } from '../systems/OffscreenTracker';
+import { PickupSystem } from '../systems/PickupSystem';
 import { SpawnSystem } from '../systems/SpawnSystem';
+import { UpgradeSystem } from '../systems/UpgradeSystem';
+import { WeaponSystem } from '../systems/WeaponSystem';
 import { ArenaBuilder } from './ArenaBuilder';
 import { DamageNumbers } from './DamageNumbers';
 import { TrainingDummy, type DummyAttack } from './TrainingDummy';
@@ -31,8 +38,12 @@ const MAX_STEP = 1 / 20;
 const HIT_STOP_SCALE = 0.05;
 /** Màu nền và sương mù của sân đấu. */
 const FOG_COLOR = 0x1b4038;
-/** Khoảng bắt đầu và kết thúc của sương mù khi camera ở khoảng cách mặc định. Camera lùi hay tiến thì sương dời theo. */
-const FOG_RANGE = { near: 12, far: 30 } as const;
+/** Sương bắt đầu và đặc hẳn cách điểm nhìn bao xa. Âm là phía gần camera hơn. Camera lùi hay tiến thì sương dời theo. */
+const FOG_RANGE = { near: -6.6, far: 11.4 } as const;
+/** Khi tắt, sương bị đẩy ra xa chừng này chứ không gỡ khỏi scene, để shader không phải compile lại. */
+const FOG_OFF = 1e5;
+/** Các tiếng lặp dày không được phát sát nhau hơn mức này, tính bằng giây thực. */
+const SOUND_GAP = 0.06;
 const DUMMY_SPAWN = { x: 3.6, z: 0 } as const;
 /** Cạnh ô của lưới tìm hàng xóm, bằng đường kính của quái cỡ vừa. */
 const GRID_CELL = ENEMIES.yeu_lang.radius * 2;
@@ -51,9 +62,10 @@ export class SandboxEngine {
 
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
-  private readonly camera = new THREE.PerspectiveCamera(DEFAULT_CAMERA.fov, 1, 0.5, 60);
+  private readonly camera = new THREE.PerspectiveCamera(DEFAULT_CAMERA.fov, 1, 0.5, 160);
   private readonly cameraSettings: CameraSettings = { ...DEFAULT_CAMERA };
-  private readonly fog = new THREE.Fog(FOG_COLOR, FOG_RANGE.near, FOG_RANGE.far);
+  private readonly fog = new THREE.Fog(FOG_COLOR);
+  private isFogEnabled = DEFAULT_FOG_ENABLED;
   private readonly sun = new THREE.DirectionalLight(0xfff1d6, 2.6);
   private readonly arena = new ArenaBuilder();
   private readonly vfx = new VFXManager();
@@ -66,6 +78,19 @@ export class SandboxEngine {
   private readonly spawner: SpawnSystem;
   private readonly combat: CombatSystem;
   private readonly enemyAttacks: EnemyAttackSystem;
+  private readonly difficulty = new DifficultySystem('stage_1');
+  private readonly upgrades: UpgradeSystem;
+  private readonly weapons: WeaponSystem;
+  private readonly pickups: PickupSystem;
+  private readonly items: ItemSystem;
+  /** Người chơi đang tạm dừng. Khác với `isLevelingUp`, là lúc chờ chọn thẻ. */
+  private isPaused = false;
+  /** Đang chờ người chơi chọn thẻ. Mọi hệ thống đứng yên, chỉ còn vẽ. */
+  private isLevelingUp = false;
+  private levelUpTurn = 0;
+  /** Thời điểm phát gần nhất của tiếng diệt quái và nhặt Linh Thạch. */
+  private slaySoundAt = 0;
+  private gemSoundAt = 0;
   private readonly offscreen = new OffscreenTracker();
   /** Huỷ đăng ký hình nộm. Null khi hình nộm đang được cất. */
   private removeDummy: (() => void) | null = null;
@@ -102,6 +127,7 @@ export class SandboxEngine {
     registerProceduralParts(this.assets);
     registerEnemyArt(this.assets);
     loadCharacterSheets(this.assets);
+    this.upgrades = new UpgradeSystem(preset);
     this.player = new CharacterController(this.assets, preset, this.input, this.arena, {
       onAttack: (step) => this.onAttack(step),
       onSkill: () => this.onSkill(),
@@ -116,7 +142,7 @@ export class SandboxEngine {
       onHpChange: (hp, maxHp) => bus.emit('hp:change', { hp, maxHp }),
       onHit: (result, hit, damage) => this.onPlayerHit(result, hit, damage),
       onGuardBreak: () => this.onGuardBreak(),
-    });
+    }, this.upgrades.stats);
     this.dummy = new TrainingDummy(
       {
         assets: this.assets,
@@ -137,12 +163,30 @@ export class SandboxEngine {
     const { player, enemies, grid, arena, camera, fog, vfx, numbers } = this;
     this.spawner = new SpawnSystem({
       player, enemies, grid, arena, camera, fog,
+      difficulty: this.difficulty,
       onWave: (wave) => {
         if (wave > 0) this.audio.play('wave');
         this.emitHorde();
       },
     });
-    this.combat = new CombatSystem({ player, enemies, grid, vfx, numbers });
+    this.pickups = new PickupSystem((xp) => this.collectXp(xp));
+    this.items = new ItemSystem({ vfx, onPick: (id) => this.useItem(id) });
+    this.combat = new CombatSystem({
+      player, enemies, grid, vfx, numbers,
+      onKill: ({ position, definition }) => {
+        this.pickups.drop(position.x, position.z, xpOf(definition));
+        this.items.roll(position.x, position.z);
+        if (this.elapsed - this.slaySoundAt < SOUND_GAP) return;
+        this.slaySoundAt = this.elapsed;
+        this.audio.play('slay');
+      },
+    });
+    this.weapons = new WeaponSystem({
+      player, vfx,
+      combat: this.combat,
+      upgrades: this.upgrades,
+      onFire: (id) => this.audio.play(id === 'thanh_lien' ? 'lotus' : 'flyingSword'),
+    });
     this.enemyAttacks = new EnemyAttackSystem({
       player, enemies, vfx,
       combat: this.combat,
@@ -167,7 +211,14 @@ export class SandboxEngine {
       bus.on('cmd:dummy', (options) => this.setDummy(options)),
       bus.on('cmd:horde', ({ isEnabled }) => this.spawner.setEnabled(isEnabled)),
       bus.on('cmd:horde-burst', ({ count }) => this.spawner.burst(Math.min(HORDE.maxAlive, Math.max(0, count)))),
+      bus.on('cmd:upgrade', ({ index }) => this.chooseUpgrade(index)),
+      bus.on('cmd:pause', ({ isPaused }) => this.setPaused(isPaused)),
+      bus.on('cmd:level-up', () => this.collectXp(this.upgrades.xpNeeded - this.upgrades.xp)),
       bus.on('cmd:camera', (settings) => this.setCamera(settings)),
+      bus.on('cmd:fog', ({ isEnabled }) => {
+        this.isFogEnabled = isEnabled;
+        bus.emit('fog:change', { isEnabled });
+      }),
     ];
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(canvas);
@@ -231,13 +282,29 @@ export class SandboxEngine {
     const dt = cameraDt * this.timeScale * (isStopped ? HIT_STOP_SCALE : 1);
     this.elapsed += cameraDt;
 
+    if (!this.isPaused) {
+      // Mở bảng chọn ở đầu frame, khi mọi hệ thống đã xong lượt trước.
+      if (this.upgrades.hasPending && !this.isLevelingUp) this.offerUpgrades();
+      if (!this.isLevelingUp) this.simulate(dt);
+    }
+    this.updateCamera(cameraDt);
+    this.renderer.render(this.scene, this.camera);
+    this.reportTelemetry(realDt);
+  };
+
+  /** Một bước của toàn bộ gameplay. Không được gọi khi game đang dừng. */
+  private simulate(dt: number): void {
     this.player.update(dt, this.camera);
     if (this.removeDummy) this.separatePlayer();
     this.spawner.update(dt);
     this.enemyAttacks.update(dt);
     this.combat.update(dt);
     if (this.player.isDashing) this.trailDash();
-    this.enemyRenderer.update(this.enemies.active, this.player.rig.billboard.quaternion);
+    const billboard = this.player.rig.billboard.quaternion;
+    this.weapons.update(dt, this.camera);
+    this.pickups.update(dt, this.player.position, XP_ORB.magnetRadius * this.upgrades.stats.magnet, billboard);
+    this.items.update(dt, this.player.position, billboard);
+    this.enemyRenderer.update(this.enemies.active, billboard);
 
     const { weapon, guardColor } = this.player.preset;
     this.player.rig.root.updateMatrixWorld(true);
@@ -253,10 +320,75 @@ export class SandboxEngine {
     );
     this.vfx.update(dt, this.camera);
     this.numbers.update(dt, this.camera.quaternion);
-    this.updateCamera(cameraDt);
-    this.renderer.render(this.scene, this.camera);
-    this.reportTelemetry(realDt);
-  };
+  }
+
+  private collectXp(xp: number): void {
+    const { level } = this.upgrades;
+    this.upgrades.addXp(xp);
+    if (this.upgrades.level !== level) this.emitProgress();
+    if (this.elapsed - this.gemSoundAt < SOUND_GAP) return;
+    this.gemSoundAt = this.elapsed;
+    this.audio.play('gem');
+  }
+
+  /** @returns false nếu chưa cần dùng, và vật phẩm nằm lại trên sân */
+  private useItem(id: ItemId): boolean {
+    const { x, z } = this.player.position;
+    if (id === 'dan_duoc') {
+      const gained = this.player.heal(PILL_HEAL);
+      if (gained === 0) return false;
+      this.numbers.spawn(x, 1.9, z + 0.3, gained, 0x7dff8a, 1.2);
+      this.vfx.sparkBurst(x, 0.9, z + 0.2, 0, 18, 0x7dff8a);
+      this.audio.play('heal');
+      return true;
+    }
+    this.pickups.attractAll();
+    this.vfx.shockwave(x, z, 4, 0xffd75a);
+    this.audio.play('talisman');
+    return true;
+  }
+
+  private setPaused(isPaused: boolean): void {
+    if (isPaused === this.isPaused || (isPaused && this.isLevelingUp)) return;
+    this.isPaused = isPaused;
+    if (isPaused) this.audio.stopChannel();
+    // Phím nhấn trong lúc dừng không được thành đòn khi chạy tiếp.
+    else this.input.clearPresses();
+    this.bus.emit('pause:change', { isPaused });
+  }
+
+  /** Dừng game và đưa ra các thẻ. Mọi thứ đã tối đa thì chỉ hồi máu và chạy tiếp. */
+  private offerUpgrades(): void {
+    const choices = this.upgrades.roll();
+    this.audio.play('levelUp');
+    if (choices.length === 0) {
+      this.player.heal(MAXED_HEAL);
+      return;
+    }
+    this.isLevelingUp = true;
+    this.audio.stopChannel();
+    this.bus.emit('levelup:change', { level: this.upgrades.level, turn: ++this.levelUpTurn, choices });
+  }
+
+  private chooseUpgrade(index: number): void {
+    if (!this.isLevelingUp || !this.upgrades.choose(index)) return;
+    this.player.refreshModifiers();
+    this.emitProgress();
+    this.isLevelingUp = false;
+    // Lên nhiều cấp một lúc thì bốc tiếp ngay, không để game chạy xen giữa.
+    if (this.upgrades.hasPending) this.offerUpgrades();
+    if (!this.isLevelingUp) this.resume();
+  }
+
+  private resume(): void {
+    this.isLevelingUp = false;
+    this.input.clearPresses();
+    this.bus.emit('levelup:change', null);
+  }
+
+  private emitProgress(): void {
+    this.bus.emit('progress:change', { level: this.upgrades.level, weapons: { ...this.upgrades.weaponLevels } });
+  }
 
   private buildScene(): void {
     // Sương lục nhạt: bắt đầu ngay sau nhân vật nên mép sân chìm dần vào nền.
@@ -267,17 +399,17 @@ export class SandboxEngine {
     const { shadow } = this.sun;
     this.sun.castShadow = true;
     shadow.mapSize.set(2048, 2048);
-    shadow.camera.left = shadow.camera.bottom = -11;
-    shadow.camera.right = shadow.camera.top = 11;
+    shadow.camera.left = shadow.camera.bottom = -16;
+    shadow.camera.right = shadow.camera.top = 16;
     shadow.camera.near = 1;
-    shadow.camera.far = 30;
+    shadow.camera.far = 40;
     shadow.bias = -0.0006;
     shadow.normalBias = 0.02;
     this.scene.add(this.sun, this.sun.target);
 
     this.scene.add(
       this.arena.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
-      this.numbers.mesh,
+      this.weapons.mesh, this.pickups.mesh, this.items.group, this.numbers.mesh,
     );
     this.updateCamera(1);
   }
@@ -295,8 +427,9 @@ export class SandboxEngine {
     );
     this.camera.lookAt(this.focus.x, lookHeight, this.focus.z);
     // Dời sương theo camera, nếu không thì lùi ra xa là cả nhân vật chìm trong sương.
-    this.fog.near = FOG_RANGE.near + distance - DEFAULT_CAMERA.distance;
-    this.fog.far = FOG_RANGE.far + distance - DEFAULT_CAMERA.distance;
+    const fogStart = this.isFogEnabled ? distance : FOG_OFF;
+    this.fog.near = fogStart + FOG_RANGE.near;
+    this.fog.far = fogStart + FOG_RANGE.far;
 
     this.trauma = Math.max(0, this.trauma - dt * 2.2);
     if (this.trauma > 0) {
@@ -323,7 +456,7 @@ export class SandboxEngine {
     const { reach, halfArc, damage, slashColor } = player.preset.weapon;
     this.vfx.slash(player.position, player.rig.billboard.quaternion, player.facing, step, reach, slashColor);
     this.audio.play('swing');
-    if (this.strike({ reach, halfArc, damage, knockback: 4, color: slashColor })) {
+    if (this.strike({ reach, halfArc, damage: damage * this.upgrades.stats.damage, knockback: 4, color: slashColor })) {
       this.audio.play('impact');
       this.shake(0.22);
       this.hitStop = 0.05;
@@ -348,16 +481,14 @@ export class SandboxEngine {
     this.vfx.skillRelease(this.player.position, skill.radius, skill.color);
     this.audio.play('slam');
     this.shake(0.75);
-    const { radius, damage, color } = skill;
+    const { radius, color } = skill;
+    const damage = skill.damage * this.upgrades.stats.damage;
     if (this.strike({ reach: radius, halfArc: Math.PI, damage, knockback: 8, color })) this.hitStop = 0.08;
   }
 
   /** @returns true nếu trúng ít nhất một mục tiêu */
   private strike(strike: Strike): boolean {
-    const { kills } = this.combat;
-    const hasHit = this.combat.strike(strike) > 0;
-    if (this.combat.kills > kills) this.audio.play('slay');
-    return hasHit;
+    return this.combat.strike(strike) > 0;
   }
 
   private onDummyStrike(kind: DummyAttack): void {
@@ -419,9 +550,18 @@ export class SandboxEngine {
     }
   }
 
+  /** Đổi nhân vật là tu luyện lại từ đầu, kể cả đợt quái, vì mỗi nhân vật có vũ khí khởi đầu riêng. */
   private setPreset(preset: PresetId): void {
+    this.upgrades.reset(preset);
+    this.weapons.reset();
+    this.pickups.clear();
+    this.items.clear();
+    this.spawner.restart();
     this.player.setPreset(preset);
     this.bus.emit('preset:change', { preset });
+    this.emitProgress();
+    if (this.isLevelingUp) this.resume();
+    this.setPaused(false);
   }
 
   private setDummy({ isActive, isAttackEnabled }: { isActive?: boolean; isAttackEnabled?: boolean }): void {
@@ -467,12 +607,16 @@ export class SandboxEngine {
     const { state, subState } = this.player.animator;
     this.bus.emit('state:change', { state, subState, previous: state });
     this.bus.emit('combo:change', { count: 0 });
-    this.bus.emit('hp:change', { hp: this.player.currentHp, maxHp: this.player.preset.maxHp });
+    this.bus.emit('hp:change', { hp: this.player.currentHp, maxHp: this.player.maxHp });
     this.bus.emit('preset:change', { preset: this.player.preset.id });
     this.bus.emit('mute:change', { muted: this.audio.muted });
     this.bus.emit('timescale:change', { value: this.timeScale });
     this.emitDummy();
     this.emitHorde();
+    this.emitProgress();
+    this.bus.emit('levelup:change', null);
+    this.bus.emit('pause:change', { isPaused: this.isPaused });
+    this.bus.emit('fog:change', { isEnabled: this.isFogEnabled });
     this.bus.emit('camera:change', { ...this.cameraSettings });
   }
 
@@ -487,8 +631,10 @@ export class SandboxEngine {
       activeLoops: SandboxEngine.activeLoops,
       enemies: this.enemies.active.length,
       kills: this.combat.kills,
+      xp: this.upgrades.xp,
+      xpNeeded: this.upgrades.xpNeeded,
       skillCooldown: this.player.skillCooldown,
-      skillCooldownRatio: this.player.skillCooldown / this.player.preset.weapon.skill.cooldown,
+      skillCooldownRatio: this.player.skillCooldownRatio,
       dashCooldown: this.player.dashCooldown,
       dashCooldownRatio: this.player.dashCooldown / DASH.cooldown,
       guard: this.player.guardRatio,

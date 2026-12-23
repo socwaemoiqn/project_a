@@ -10,6 +10,8 @@ export interface CharacterIntent {
   readonly moveX: number;
   readonly moveZ: number;
   readonly blockHeld: boolean;
+  /** Đang giữ nút đánh: chém tiếp ngay khi nhát trước cho phép. */
+  readonly attackHeld: boolean;
   /** Trả về true đúng một lần cho mỗi lần nhấn. */
   consume(action: PressAction): boolean;
 }
@@ -25,8 +27,11 @@ const MOVE_KEYS: Readonly<Record<string, readonly [x: number, z: number]>> = {
   ArrowRight: [1, 0],
 };
 
+/** Vừa là một lần nhấn, vừa giữ được để chém liên tục. */
+const ATTACK_KEY = 'KeyJ';
+
 const PRESS_KEYS: Readonly<Record<string, PressAction>> = {
-  KeyJ: 'attack',
+  [ATTACK_KEY]: 'attack',
   KeyL: 'skill',
   Space: 'skill',
   // Có thêm phím I vì nhấn Shift năm lần liền sẽ mở hộp thoại Sticky Keys của Windows.
@@ -37,6 +42,8 @@ const PRESS_KEYS: Readonly<Record<string, PressAction>> = {
 };
 
 const BLOCK_KEY = 'KeyK';
+const MOUSE_ATTACK = 'Mouse0';
+const TOUCH_ATTACK = 'TouchAttack';
 const MOUSE_BLOCK = 'Mouse2';
 const TOUCH_BLOCK = 'TouchBlock';
 
@@ -81,6 +88,10 @@ export class InputManager implements CharacterIntent {
     return this.held.has(BLOCK_KEY) || this.held.has(MOUSE_BLOCK) || this.held.has(TOUCH_BLOCK);
   }
 
+  get attackHeld(): boolean {
+    return this.held.has(ATTACK_KEY) || this.held.has(MOUSE_ATTACK) || this.held.has(TOUCH_ATTACK);
+  }
+
   consume(action: PressAction): boolean {
     return this.pressed.delete(action);
   }
@@ -88,6 +99,11 @@ export class InputManager implements CharacterIntent {
   /** Xếp hàng một lần nhấn, ví dụ từ nút trên màn hình. */
   press(action: PressAction): void {
     this.pressed.add(action);
+  }
+
+  /** Bỏ các lần nhấn đang chờ nhưng giữ nguyên phím đang giữ, dùng khi game chạy tiếp sau lúc tạm dừng. */
+  clearPresses(): void {
+    this.pressed.clear();
   }
 
   /** Vector của joystick, mỗi trục -1..1. Cộng thêm vào hướng bàn phím. */
@@ -98,8 +114,12 @@ export class InputManager implements CharacterIntent {
   }
 
   setVirtualBlock(isHeld: boolean): void {
-    if (isHeld) this.held.add(TOUCH_BLOCK);
-    else this.held.delete(TOUCH_BLOCK);
+    this.setVirtualHeld(TOUCH_BLOCK, isHeld);
+  }
+
+  /** Chỉ là trạng thái giữ; nhát chém đầu tiên vẫn đến từ `press('attack')`. */
+  setVirtualAttack(isHeld: boolean): void {
+    this.setVirtualHeld(TOUCH_ATTACK, isHeld);
   }
 
   /** Nhả mọi phím, nút đang giữ và lần nhấn đang chờ (cửa sổ mất focus, tab bị ẩn). */
@@ -127,9 +147,17 @@ export class InputManager implements CharacterIntent {
   };
 
   private readonly onMouseDown = (e: MouseEvent): void => {
-    if (e.button === 0) this.pressed.add('attack');
+    if (e.button === 0) {
+      this.pressed.add('attack');
+      this.held.add(MOUSE_ATTACK);
+    }
     if (e.button === 2) this.held.add(MOUSE_BLOCK);
   };
+
+  private setVirtualHeld(code: string, isHeld: boolean): void {
+    if (isHeld) this.held.add(code);
+    else this.held.delete(code);
+  }
 
   private release(code: string): void {
     if (this.held.delete(code)) this.refreshMove();

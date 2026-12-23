@@ -2,6 +2,34 @@
 
 Số version hiện ở panel bên trái của game, đọc từ `package.json`. Mục mới nhất nằm trên cùng.
 
+## 0.12.0 - 2026-12-23
+
+- Camera mặc định lùi ra xa và nâng điểm nhìn lên mức tối đa, để thấy gần như cả sân.
+- Panel Camera có công tắc bật tắt sương mù. Nút "Về mặc định" bật lại sương.
+- Bóng đổ phủ rộng hơn cho khớp với tầm nhìn mới.
+
+## 0.11.0 - 2026-12-23
+
+- Tạm dừng bằng phím Esc hoặc nút ở mép trên. Game tự dừng khi bạn chuyển sang cửa sổ hoặc tab khác.
+- Quái thỉnh thoảng rơi Đan Dược hồi 25% máu và Tụ Linh Phù hút hết Linh Thạch trên sân. Đi tới gần để nhặt; đang đầy máu thì Đan Dược nằm lại.
+- Giữ phím J, chuột trái hoặc nút đánh để chém liên tục.
+
+## 0.10.0 - 2026-12-23
+
+- Yêu Ma mạnh dần theo đợt: máu và sát thương tăng, mỗi đợt đông hơn và ra dồn dập hơn. Trước đây máu giữ nguyên nên về sau game quá dễ.
+- Thành phần mỗi đợt, XP và độ khó được tính tự động từ chỉ số của quái, nên quái, boss và màn thêm sau này theo cùng một luật.
+- Lên cấp thưa hơn ở những phút đầu.
+- Đổi nhân vật thì đợt quái cũng bắt đầu lại từ đợt 1.
+- Pháp Tu có 100 máu thay vì 80 và chém 12 thay vì 10.
+
+## 0.9.0 - 2026-12-23
+
+- Ba vũ khí tự động: Ngự Kiếm Thuật bắn phi kiếm vào yêu ma gần nhất, Hộ Thân Kiếm Trận xoay quanh thân, Thanh Liên Trận nở sen theo nhịp. Chém tay, đỡ, lướt và chiêu vẫn dùng như cũ.
+- Pháp Tu khởi đầu với Thanh Liên Trận, các nhân vật khác với Ngự Kiếm Thuật. Đổi nhân vật thì tu luyện lại từ cấp 1.
+- Quái chết rơi Linh Thạch màu lam, ngọc hoặc kim tuỳ lượng XP, lại gần thì tự hút về.
+- Lên cấp thì game dừng để chọn 1 trong 3 công pháp bằng chuột, chạm hoặc phím 1, 2, 3: vũ khí mới, nâng vũ khí, hoặc tu vi bị động.
+- HUD có cấp độ, thanh XP và ô vũ khí. Panel Kiểm tra animation có nút lên một cấp để thử.
+
 ## 0.8.0 - 2026-12-23
 
 - Lướt né (Khinh Công) bằng Shift, phím I hoặc nút trên màn hình: lướt xuyên qua bầy quái và bất tử trong thoáng chốc.

@@ -47,15 +47,45 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/components/CameraPanel.tsx', 'src/engine/sandbox/SandboxEngine.ts', 'src/data/locale.ts'],
   },
   'src/data/enemies.ts': {
-    summary: 'Chỉ số của từng loại Yêu Ma, giới hạn của bầy, luật va chạm với người chơi và danh sách đợt quái.',
+    summary: 'Chỉ số gốc của từng loại Yêu Ma, giới hạn của bầy và luật va chạm với người chơi.',
     tweaks: [
       'Máu, tốc độ, sát thương của từng loại quái: ENEMIES.',
-      'Số quái tối đa, nhịp ra quái, độ giãn của bầy: HORDE.',
+      'Ra từ đợt nào, nhiều hay ít: trường spawn. Tăng sức nhanh hay chậm: trường rank.',
+      'Số quái tối đa, cỡ mỗi tốp, độ giãn của bầy: HORDE.',
       'Bao lâu quái mới gây sát thương lại, đỡ đòn hất văng mạnh nhẹ: HORDE_COMBAT.',
       'Đòn lao, đòn dậm đất: trường special của từng loại quái.',
-      'Mỗi đợt có bao nhiêu con và kéo dài bao lâu: WAVES. Các đợt sau đợt cuối: WAVE_GROWTH.',
     ],
     related: ['src/engine/entities/enemyArt.ts', 'src/engine/systems/SpawnSystem.ts', 'src/engine/systems/CombatSystem.ts'],
+  },
+  'src/data/items.ts': {
+    summary: 'Vật phẩm hiếm rơi từ quái: Đan Dược hồi máu và Tụ Linh Phù hút hết Linh Thạch.',
+    tweaks: ['Tỉ lệ rơi và thời gian chờ giữa hai lần rơi: ITEMS.', 'Lượng máu hồi: PILL_HEAL.', 'Tầm nhặt: ITEM_REACH.'],
+    related: ['src/engine/systems/ItemSystem.ts', 'src/engine/sandbox/SandboxEngine.ts'],
+  },
+  'src/data/difficulty.ts': {
+    summary: 'Luật cân bằng chung: quái mạnh lên theo đợt, cách tạo ra mỗi đợt, độ khó của từng hạng quái và từng màn.',
+    tweaks: [
+      'Máu và sát thương tăng theo đợt: POWER_CURVE, RANK_GROWTH.',
+      'Đợt đông hay thưa, dài hay ngắn: WAVE_RULES.',
+      'Cách tính độ nguy hiểm và XP: THREAT.',
+      'Độ khó của màn: STAGES.',
+    ],
+    related: ['src/engine/systems/DifficultySystem.ts', 'src/data/enemies.ts', 'src/data/upgrades.ts'],
+  },
+  'src/data/weapons.ts': {
+    summary: 'Chỉ số từng cấp của ba vũ khí tự động và vũ khí khởi đầu của mỗi nhân vật.',
+    tweaks: ['Sát thương, hồi chiêu, số kiếm, bán kính: levels trong WEAPONS.', 'Vũ khí có sẵn lúc đầu: STARTING_WEAPON.'],
+    related: ['src/engine/systems/WeaponSystem.ts', 'src/engine/systems/UpgradeSystem.ts', 'src/data/locale.ts'],
+  },
+  'src/data/upgrades.ts': {
+    summary: 'Tu vi bị động, trọng số bốc thẻ, XP cần để lên cấp và Linh Thạch.',
+    tweaks: [
+      'Mỗi cấp tu vi tăng bao nhiêu: PASSIVES.',
+      'Lên cấp nhanh hay chậm: XP_CURVE.',
+      'Thẻ nào hay ra: weight trong PASSIVES và WEAPON_WEIGHT.',
+      'Tầm hút Linh Thạch: XP_ORB.magnetRadius.',
+    ],
+    related: ['src/engine/systems/UpgradeSystem.ts', 'src/engine/systems/PickupSystem.ts', 'src/components/LevelUpModal.tsx'],
   },
   'src/data/locale.ts': {
     summary: 'Mọi chữ hiển thị trong game, bản tiếng Việt và tiếng Anh.',
@@ -82,7 +112,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/characterConfig.ts', 'src/engine/core/EventBus.ts'],
   },
   'src/components/CameraPanel.tsx': {
-    summary: 'Panel Camera bên phải: thanh trượt chỉnh camera khi đang chạy và nút về mặc định. Tải lại trang thì về mặc định.',
+    summary: 'Panel Camera bên phải: thanh trượt chỉnh camera khi đang chạy, công tắc sương mù và nút về mặc định. Tải lại trang thì về mặc định.',
     tweaks: ['Thứ tự, số thập phân và đơn vị của thanh trượt: SLIDERS.'],
     related: ['src/data/cameraConfig.ts', 'src/data/locale.ts', 'src/engine/core/EventBus.ts'],
   },
@@ -94,6 +124,30 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Ngưỡng máu thấp: LOW_HP_RATIO trong characterConfig.ts.',
     ],
     related: ['src/engine/systems/OffscreenTracker.ts', 'src/engine/core/EventBus.ts', 'src/styles/global.css'],
+  },
+  'src/components/ProgressHUD.tsx': {
+    summary: 'Cấp độ, thanh XP và các ô vũ khí tự động ở giữa mép trên màn hình.',
+    tweaks: ['Vị trí, màu và cỡ: .progress-hud, .xp-meter, .weapon-slot trong global.css.'],
+    related: ['src/components/weaponIcons.tsx', 'src/engine/core/EventBus.ts', 'src/styles/global.css'],
+  },
+  'src/components/LevelUpModal.tsx': {
+    summary: 'Bảng chọn 1 trong 3 công pháp khi lên cấp, bằng chuột hoặc phím 1, 2, 3. Game đứng yên trong lúc chọn.',
+    tweaks: [
+      'Chờ bao lâu mới nhận lựa chọn, để không bấm nhầm: INPUT_DELAY.',
+      'Hình dáng thẻ: .levelup-card trong global.css.',
+      'Tên và mô tả thẻ: upgrades trong locale.ts.',
+    ],
+    related: ['src/data/upgrades.ts', 'src/components/weaponIcons.tsx', 'src/data/locale.ts'],
+  },
+  'src/components/PauseOverlay.tsx': {
+    summary: 'Nút và bảng tạm dừng. Dừng bằng phím Esc, nút ở mép trên, hoặc tự động khi rời cửa sổ hay đổi tab.',
+    tweaks: ['Vị trí nút và hình dáng bảng: .pause-button, .pause-overlay, .pause-card trong global.css.'],
+    related: ['src/engine/core/EventBus.ts', 'src/engine/sandbox/SandboxEngine.ts', 'src/data/locale.ts'],
+  },
+  'src/components/weaponIcons.tsx': {
+    summary: 'Hình SVG của vũ khí và tu vi, dùng chung cho HUD và bảng chọn.',
+    tweaks: ['Hình từng loại: PATHS.'],
+    related: ['src/components/ProgressHUD.tsx', 'src/components/LevelUpModal.tsx'],
   },
   'src/components/ActionPad.tsx': {
     summary: 'Bốn nút đánh, đỡ, lướt và tung chiêu cho cảm ứng và chuột, kèm vòng đếm hồi chiêu. Ghi thẳng vào InputManager.',
@@ -241,10 +295,58 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Hình của từng loại: AM_HON, YEU_LANG, THACH_MA.', 'Thay bằng ảnh PNG: AssetRegistry.loadSpriteSheet, ảnh một hàng và quay mặt sang phải.'],
     related: ['src/data/enemies.ts', 'src/engine/core/AssetRegistry.ts', 'src/engine/character/CharacterPartsFactory.ts'],
   },
+  'src/engine/entities/Projectile.ts': {
+    summary: 'Trạng thái của một thanh phi kiếm đang bay, nằm trong ObjectPool.',
+    tweaks: ['Tốc độ, tầm bay và sức xuyên không nằm ở đây mà ở WEAPONS.ngu_kiem trong weapons.ts.'],
+    related: ['src/engine/systems/WeaponSystem.ts', 'src/data/weapons.ts'],
+  },
+  'src/engine/entities/XPOrb.ts': {
+    summary: 'Một viên Linh Thạch: nảy ra, bị hút về người chơi và gộp XP.',
+    tweaks: ['Nảy bao lâu, nằm cao bao nhiêu: POP_TIME, REST_HEIGHT.', 'Màu và cỡ theo bậc: ORB_TIERS trong upgrades.ts.'],
+    related: ['src/engine/systems/PickupSystem.ts', 'src/data/upgrades.ts'],
+  },
+  'src/engine/entities/SpriteBatch.ts': {
+    summary: 'Vẽ nhiều tấm pixel art giống nhau bằng một InstancedMesh, dùng cho phi kiếm và Linh Thạch.',
+    tweaks: ['Hình vẽ không nằm ở đây mà ở SWORD trong WeaponSystem.ts và GEM trong PickupSystem.ts.'],
+    related: ['src/engine/systems/WeaponSystem.ts', 'src/engine/systems/PickupSystem.ts'],
+  },
+  'src/engine/systems/DifficultySystem.ts': {
+    summary: 'Biến số đợt và màn thành độ khó: hệ số máu và sát thương, thành phần và nhịp của mỗi đợt, XP của từng loại quái.',
+    tweaks: ['Mọi con số nằm trong difficulty.ts. Kiểm tra kết quả bằng skill balance-game.'],
+    related: ['src/data/difficulty.ts', 'src/engine/systems/SpawnSystem.ts', 'src/engine/entities/Enemy.ts'],
+  },
+  'src/engine/systems/WeaponSystem.ts': {
+    summary: 'Chạy ba vũ khí tự động: phi kiếm tìm mục tiêu gần nhất, kiếm trận xoay quanh thân và sóng sen theo nhịp.',
+    tweaks: [
+      'Chỉ số không nằm ở đây mà ở WEAPONS trong weapons.ts.',
+      'Hình thanh kiếm: SWORD, SWORD_COLORS.',
+      'Độ cao kiếm bay và độ dày vệt sáng: FLY_HEIGHT, TRAIL_INTERVAL.',
+    ],
+    related: ['src/data/weapons.ts', 'src/engine/systems/CombatSystem.ts', 'src/engine/sandbox/VFXManager.ts'],
+  },
+  'src/engine/systems/PickupSystem.ts': {
+    summary: 'Linh Thạch trên sân: rơi ra khi quái chết, hút về và báo XP cho engine.',
+    tweaks: ['Hình viên đá: GEM, GEM_COLORS.', 'Lực hút và tầm hút: XP_ORB trong upgrades.ts.'],
+    related: ['src/engine/entities/XPOrb.ts', 'src/data/upgrades.ts'],
+  },
+  'src/engine/systems/ItemSystem.ts': {
+    summary: 'Vật phẩm hiếm trên sân: rơi khi quái chết, nằm chờ và biến mất khi người chơi đi tới nhặt.',
+    tweaks: [
+      'Hình từng vật phẩm: ART.',
+      'Nảy, độ cao và nhịp lấp lánh: POP_TIME, REST_HEIGHT, SPARKLE_INTERVAL.',
+      'Tác dụng khi nhặt không nằm ở đây mà ở useItem trong SandboxEngine.ts.',
+    ],
+    related: ['src/data/items.ts', 'src/engine/entities/SpriteBatch.ts', 'src/engine/sandbox/SandboxEngine.ts'],
+  },
+  'src/engine/systems/UpgradeSystem.ts': {
+    summary: 'Luật lên cấp: cộng XP, bốc thẻ theo trọng số, giữ cấp của vũ khí và hệ số tu vi.',
+    tweaks: ['Mọi con số nằm trong upgrades.ts và weapons.ts.'],
+    related: ['src/data/upgrades.ts', 'src/data/weapons.ts', 'src/engine/sandbox/SandboxEngine.ts'],
+  },
   'src/engine/systems/SpawnSystem.ts': {
     summary: 'Sinh các đợt quái ngoài tầm nhìn, lái cả bầy về phía người chơi, tách các con chồng nhau và xử lý cột, tường.',
     tweaks: [
-      'Số quái và nhịp ra quái không nằm ở đây mà ở HORDE và WAVES trong enemies.ts.',
+      'Số quái và nhịp ra quái không nằm ở đây mà ở HORDE trong enemies.ts và WAVE_RULES trong difficulty.ts.',
       'Dò điểm xuất hiện gần hay xa: SEARCH. Phần dư ngoài mép màn hình: OFFSCREEN.',
       'Lún bao nhiêu thì coi như bị con trước chắn: QUEUE_OVERLAP.',
     ],

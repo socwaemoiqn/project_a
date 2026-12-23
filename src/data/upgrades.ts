@@ -1,0 +1,58 @@
+import type { WeaponId } from './weapons';
+
+/** Tu vi bị động: sát thương, tốc độ, máu tối đa, tầm hút Linh Thạch và hồi chiêu. */
+export type PassiveId = 'damage' | 'moveSpeed' | 'maxHp' | 'magnet' | 'cooldown';
+
+export interface PassiveDefinition {
+  /** Mỗi cấp cộng thêm chừng này vào hệ số gốc là 1. Âm là giảm. */
+  perLevel: number;
+  maxLevel: number;
+  /** Trọng số khi bốc thẻ. Lớn hơn thì hay ra hơn. */
+  weight: number;
+}
+
+export const PASSIVES: Readonly<Record<PassiveId, PassiveDefinition>> = {
+  damage: { perLevel: 0.12, maxLevel: 5, weight: 6 },
+  moveSpeed: { perLevel: 0.06, maxLevel: 5, weight: 5 },
+  maxHp: { perLevel: 0.15, maxLevel: 5, weight: 5 },
+  magnet: { perLevel: 0.3, maxLevel: 5, weight: 4 },
+  cooldown: { perLevel: -0.06, maxLevel: 5, weight: 5 },
+};
+
+/** Trọng số của thẻ vũ khí: nhận vũ khí mới, và nâng vũ khí đang có. */
+export const WEAPON_WEIGHT = { unlock: 10, upgrade: 8 } as const;
+
+/** Số thẻ mỗi lần lên cấp. */
+export const CHOICE_COUNT = 3;
+
+/** XP để lên cấp kế: `base + linear * n + quadratic * n * n`, với `n` là cấp hiện tại trừ 1. */
+export const XP_CURVE = { base: 10, linear: 5, quadratic: 1 } as const;
+
+/** Khi mọi thứ đã đạt cấp tối đa thì lên cấp chỉ hồi chừng này phần máu, và game không dừng. */
+export const MAXED_HEAL = 0.25;
+
+/** Linh Thạch rơi ra từ quái. */
+export const XP_ORB = {
+  /** Số viên tối đa trên sân. Đầy thì XP dồn vào một viên có sẵn. */
+  maxAlive: 240,
+  /** Bán kính hút gốc, đo từ tâm người chơi. */
+  magnetRadius: 2.2,
+  collectRadius: 0.5,
+  /** Viên bị hút tăng tốc dần cho tới `maxSpeed`. */
+  acceleration: 34,
+  maxSpeed: 17,
+  /** Rơi lệch khỏi chỗ quái chết tối đa chừng này. */
+  scatter: 0.35,
+} as const;
+
+/** Màu và cỡ theo lượng XP của viên, xếp từ thấp đến cao: lam, ngọc, kim. */
+export const ORB_TIERS = [
+  { minXp: 0, color: 0x59e6ff, size: 0.34 },
+  { minXp: 3, color: 0x4dff9a, size: 0.42 },
+  { minXp: 10, color: 0xffc93d, size: 0.54 },
+] as const;
+
+/** Một thẻ để chọn khi lên cấp. `level` là cấp sẽ đạt được; vũ khí ở cấp 1 là vũ khí mới. */
+export type UpgradeChoice =
+  | { kind: 'weapon'; id: WeaponId; level: number }
+  | { kind: 'passive'; id: PassiveId; level: number };

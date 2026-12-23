@@ -1,7 +1,12 @@
 import type { CameraSettingKey } from './cameraConfig';
 import type { PresetId, TriggerAction } from './characterConfig';
+import type { PassiveId } from './upgrades';
+import type { WeaponId } from './weapons';
 
 export type Lang = 'vi' | 'en';
+
+/** Các chỉ số theo cấp của vũ khí tự động, xem `weapons.ts`. */
+export type WeaponStat = 'damage' | 'cooldown' | 'count' | 'pierce' | 'radius';
 
 export interface Strings {
   title: string;
@@ -34,9 +39,21 @@ export interface Strings {
   wave: string;
   enemies: string;
   kills: string;
+  level: string;
+  weaponSlots: string;
+  levelUp: string;
+  levelUpHint: string;
+  newUpgrade: string;
+  addLevel: string;
+  pause: string;
+  paused: string;
+  resume: string;
+  upgrades: Record<WeaponId | PassiveId, { name: string; text: string }>;
+  weaponStats: Record<WeaponStat, string>;
   camera: string;
   cameraSettings: Record<CameraSettingKey, string>;
   cameraReset: string;
+  fog: string;
   joystick: string;
   webglError: string;
 }
@@ -69,10 +86,11 @@ const vi: Strings = {
   controls: 'Điều khiển',
   controlList: [
     ['WASD / mũi tên', 'Di chuyển'],
-    ['J / chuột trái', 'Tấn công'],
+    ['J / chuột trái', 'Tấn công, giữ để chém liên tục'],
     ['K / chuột phải (giữ)', 'Đỡ đòn, đúng lúc thì choáng mạnh'],
     ['Space / L', 'Tung chiêu'],
     ['Shift / I', 'Lướt né (Khinh Công)'],
+    ['Esc', 'Tạm dừng'],
     ['H', 'Thử trúng đòn'],
   ],
   language: 'Ngôn ngữ',
@@ -84,6 +102,28 @@ const vi: Strings = {
   wave: 'Đợt',
   enemies: 'Yêu Ma',
   kills: 'Đã diệt',
+  level: 'Cấp',
+  weaponSlots: 'Vũ khí tự động',
+  levelUp: 'Đột phá cảnh giới',
+  levelUpHint: 'Chọn một công pháp (phím 1, 2, 3)',
+  newUpgrade: 'Mới',
+  addLevel: 'Lên một cấp',
+  pause: 'Tạm dừng',
+  paused: 'Đang tạm dừng',
+  resume: 'Tiếp tục',
+  upgrades: {
+    ngu_kiem: { name: 'Ngự Kiếm Thuật', text: 'Phi kiếm tự bay tới yêu ma gần nhất.' },
+    kiem_tran: { name: 'Hộ Thân Kiếm Trận', text: 'Linh kiếm xoay quanh thân, chém mọi thứ lại gần.' },
+    thanh_lien: { name: 'Thanh Liên Trận', text: 'Sen xanh nở quanh thân theo từng nhịp, đẩy lùi yêu ma.' },
+    damage: { name: 'Kiếm Ý', text: 'Tăng sát thương của mọi đòn đánh.' },
+    moveSpeed: { name: 'Khinh Thân Quyết', text: 'Tăng tốc độ di chuyển.' },
+    maxHp: { name: 'Kim Thân', text: 'Tăng máu tối đa và hồi phần vừa tăng.' },
+    magnet: { name: 'Tụ Linh Quyết', text: 'Hút Linh Thạch từ xa hơn.' },
+    cooldown: { name: 'Tĩnh Tâm Quyết', text: 'Chiêu và vũ khí tự động hồi nhanh hơn.' },
+  },
+  weaponStats: {
+    damage: 'Sát thương', cooldown: 'Hồi (giây)', count: 'Số kiếm', pierce: 'Xuyên thêm', radius: 'Bán kính',
+  },
   camera: 'Camera',
   cameraSettings: {
     distance: 'Khoảng cách',
@@ -94,6 +134,7 @@ const vi: Strings = {
     shake: 'Rung màn hình',
   },
   cameraReset: 'Về mặc định',
+  fog: 'Sương mù',
   joystick: 'Cần điều khiển di chuyển',
   webglError: 'Không khởi tạo được WebGL. Hãy bật tăng tốc phần cứng rồi tải lại trang.',
 };
@@ -126,10 +167,11 @@ const en: Strings = {
   controls: 'Controls',
   controlList: [
     ['WASD / arrows', 'Move'],
-    ['J / left click', 'Attack'],
+    ['J / left click', 'Attack, hold to keep slashing'],
     ['K / right click (hold)', 'Block, time it for a big stun'],
     ['Space / L', 'Cast skill'],
     ['Shift / I', 'Dash'],
+    ['Esc', 'Pause'],
     ['H', 'Take a test hit'],
   ],
   language: 'Language',
@@ -141,6 +183,26 @@ const en: Strings = {
   wave: 'Wave',
   enemies: 'Demons',
   kills: 'Slain',
+  level: 'Level',
+  weaponSlots: 'Auto-weapons',
+  levelUp: 'Breakthrough',
+  levelUpHint: 'Choose a technique (keys 1, 2, 3)',
+  newUpgrade: 'New',
+  addLevel: 'Gain a level',
+  pause: 'Pause',
+  paused: 'Paused',
+  resume: 'Resume',
+  upgrades: {
+    ngu_kiem: { name: 'Flying Swords', text: 'Spirit swords fly at the nearest demon.' },
+    kiem_tran: { name: 'Guardian Sword Array', text: 'Spirit blades circle you and cut anything close.' },
+    thanh_lien: { name: 'Azure Lotus Array', text: 'A jade lotus blooms around you in pulses, pushing demons back.' },
+    damage: { name: 'Sword Intent', text: 'All your attacks deal more damage.' },
+    moveSpeed: { name: 'Light Body Art', text: 'You move faster.' },
+    maxHp: { name: 'Golden Body', text: 'Raises maximum HP and heals the amount gained.' },
+    magnet: { name: 'Spirit Gathering', text: 'Pulls Spirit Stones from farther away.' },
+    cooldown: { name: 'Tranquil Mind', text: 'Your skill and auto-weapons recover faster.' },
+  },
+  weaponStats: { damage: 'Damage', cooldown: 'Cooldown (s)', count: 'Swords', pierce: 'Extra pierce', radius: 'Radius' },
   camera: 'Camera',
   cameraSettings: {
     distance: 'Distance',
@@ -151,6 +213,7 @@ const en: Strings = {
     shake: 'Screen shake',
   },
   cameraReset: 'Reset to default',
+  fog: 'Fog',
   joystick: 'Movement joystick',
   webglError: 'WebGL could not start. Turn on hardware acceleration and reload the page.',
 };

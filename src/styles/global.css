@@ -115,6 +115,287 @@ body,
   }
 }
 
+.progress-hud {
+  position: fixed;
+  top: calc(var(--gap) + var(--safe-top));
+  left: 50%;
+  width: min(560px, 100vw - 540px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.xp-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.level-badge {
+  flex-shrink: 0;
+  padding: 4px 12px;
+  font-weight: 700;
+  color: #14172a;
+  background: var(--accent);
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.xp-meter {
+  position: relative;
+  flex: 1;
+  height: 18px;
+  overflow: hidden;
+  background: rgb(13 15 28 / 86%);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.xp-fill {
+  height: 100%;
+  background: linear-gradient(#7dffd9, #2fb893);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.12s linear;
+}
+
+.xp-text {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  font-size: 12px;
+  line-height: 16px;
+  text-shadow: 0 1px 2px #000;
+  font-variant-numeric: tabular-nums;
+}
+
+.weapon-slots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.weapon-slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: var(--weapon, var(--line));
+  background: rgb(20 23 40 / 72%);
+  border: 1px solid var(--weapon, var(--line));
+  border-radius: 6px;
+}
+
+.weapon-slot svg {
+  width: 24px;
+  fill: currentColor;
+}
+
+.weapon-slot span {
+  position: absolute;
+  right: 3px;
+  bottom: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+[data-weapon='ngu_kiem'] { --weapon: #5cecff; }
+[data-weapon='kiem_tran'] { --weapon: #ffd36a; }
+[data-weapon='thanh_lien'] { --weapon: #6dffb5; }
+
+.pause-button {
+  position: fixed;
+  top: calc(var(--gap) + 34px + var(--safe-top));
+  left: calc(50% + 84px);
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+}
+
+.pause-button svg {
+  width: 20px;
+  fill: currentColor;
+}
+
+/* Không chặn chuột, để vẫn bấm được các panel khi đang dừng. */
+.pause-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: rgb(8 10 20 / 45%);
+  pointer-events: none;
+}
+
+.pause-card {
+  padding: 20px 32px 24px;
+  text-align: center;
+  background: var(--panel);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  pointer-events: auto;
+}
+
+.pause-card h1 {
+  margin: 0 0 14px;
+  font-size: 26px;
+  color: #ffe59a;
+}
+
+.pause-card button {
+  min-width: 140px;
+}
+
+.levelup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: 16px;
+  background: radial-gradient(ellipse at center, rgb(16 34 32 / 72%), rgb(8 10 20 / 90%));
+  touch-action: pan-y;
+}
+
+.levelup {
+  text-align: center;
+}
+
+/* Khung chỉ nhận focus tạm thời, viền focus dành cho thẻ. */
+.levelup:focus-visible {
+  outline: none;
+}
+
+.levelup h1 {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 44px);
+  color: #ffe59a;
+  text-shadow: 0 0 18px rgb(237 187 78 / 60%);
+}
+
+.levelup-hint {
+  margin: 6px 0 20px;
+  color: var(--muted);
+}
+
+.levelup-cards {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.levelup-card {
+  --card: #7dffd9;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 220px;
+  padding: 24px 16px 18px;
+  color: var(--text);
+  background: linear-gradient(#24304a, #161b30);
+  border: 2px solid var(--card);
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 4px #161b30, inset 0 0 0 5px color-mix(in srgb, var(--card) 45%, transparent);
+  animation: card-in 0.35s ease-out backwards;
+}
+
+.levelup-card[data-kind='weapon'] {
+  --card: #edbb4e;
+}
+
+.levelup-card:nth-child(2) { animation-delay: 0.06s; }
+.levelup-card:nth-child(3) { animation-delay: 0.12s; }
+
+.levelup-card:hover,
+.levelup-card:focus-visible {
+  background: linear-gradient(#33446a, #1e2644);
+  transform: translateY(-4px);
+}
+
+.levelup-card kbd {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--card);
+}
+
+.levelup-card svg {
+  width: 52px;
+  fill: var(--card);
+}
+
+.levelup-card strong {
+  font-size: 17px;
+}
+
+.levelup-card em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--card);
+}
+
+.levelup-card > span {
+  color: var(--muted);
+}
+
+.levelup-card ul {
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(24px); }
+}
+
+/* Màn hẹp: thanh XP nằm trên cụm nút, thẻ xếp dọc. */
+@media (max-width: 720px) {
+  .progress-hud {
+    top: auto;
+    bottom: calc(196px + var(--safe-bottom));
+    width: calc(100vw - 24px);
+  }
+
+  .pause-button {
+    top: auto;
+    bottom: calc(196px + var(--safe-bottom));
+  }
+
+  .levelup-cards {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .levelup-card {
+    gap: 4px;
+    width: min(340px, 100vw - 32px);
+    padding: 12px;
+  }
+
+  .levelup-card svg {
+    width: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .levelup-card {
+    animation: none;
+  }
+}
+
 .webgl-error {
   position: fixed;
   inset: 40% 24px auto;

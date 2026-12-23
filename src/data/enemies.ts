@@ -1,5 +1,7 @@
+import type { EnemyRank } from './difficulty';
+
 /**
- * Chỉ số của Yêu Ma, luật chiến đấu của bầy và các đợt quái. Thời gian tính bằng giây, khoảng cách
+ * Chỉ số gốc của Yêu Ma và luật chiến đấu của bầy. Độ khó theo đợt nằm ở `difficulty.ts`. Thời gian tính bằng giây, khoảng cách
  * theo đơn vị world.
  */
 
@@ -30,6 +32,10 @@ export interface EnemyDefinition {
   moveSpeed: number;
   /** Bán kính va chạm trên mặt sàn. */
   radius: number;
+  /** Hạng quyết định máu và sát thương tăng nhanh hay chậm theo đợt. */
+  rank: EnemyRank;
+  /** Bắt đầu xuất hiện từ đợt nào và chiếm bao nhiêu phần ngân sách của đợt. Bỏ trống thì không tự ra theo đợt. */
+  spawn?: { fromWave: number; share: number };
   contactDamage: number;
   /** Lực đẩy lùi người chơi khi chạm trúng. */
   contactKnockback: number;
@@ -56,6 +62,8 @@ export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = {
     maxHp: 10,
     moveSpeed: 3.3,
     radius: 0.32,
+    rank: 'minion',
+    spawn: { fromWave: 1, share: 3 },
     contactDamage: 5,
     contactKnockback: 3.5,
     attackInterval: 0.9,
@@ -70,6 +78,8 @@ export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = {
     maxHp: 28,
     moveSpeed: 2.5,
     radius: 0.45,
+    rank: 'minion',
+    spawn: { fromWave: 2, share: 4 },
     contactDamage: 9,
     contactKnockback: 5,
     attackInterval: 1.1,
@@ -88,6 +98,8 @@ export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = {
     maxHp: 130,
     moveSpeed: 1.25,
     radius: 0.75,
+    rank: 'elite',
+    spawn: { fromWave: 3, share: 3 },
     contactDamage: 18,
     contactKnockback: 8,
     attackInterval: 1.6,
@@ -109,9 +121,8 @@ export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = {
 export const HORDE = {
   /** Số quái tối đa cùng lúc. Đầy thì đợt quái chờ có chỗ mới ra tiếp. */
   maxAlive: 220,
-  /** Quái ra theo tốp: số con tối đa mỗi tốp, và khoảng cách giữa hai tốp. */
+  /** Quái ra theo tốp, mỗi tốp tối đa chừng này con. Nhịp ra tốp do `WAVE_RULES` quyết định. */
   packSize: 5,
-  packInterval: 0.4,
   /** Các con trong tốp toả ra quanh điểm xuất hiện trong bán kính này. */
   packSpread: 1.8,
   /** Khoảng nghỉ trước đợt đầu, và sau khi diệt sạch một đợt. */
@@ -147,23 +158,3 @@ export const HORDE_COMBAT = {
   /** Như trên, khi đỡ hoàn hảo. */
   perfectParry: { radius: 2.4, knockback: 13, stun: 1.5 },
 } as const;
-
-export interface WaveDefinition {
-  /** Sau chừng này giây thì đợt kế tiếp tới, dù quái cũ còn hay hết. */
-  duration: number;
-  counts: Readonly<Record<EnemyId, number>>;
-}
-
-/** Các đợt quái theo thứ tự. Hết danh sách thì lặp lại đợt cuối, mỗi lần đông hơn theo `WAVE_GROWTH`. */
-export const WAVES: readonly [WaveDefinition, ...WaveDefinition[]] = [
-  { duration: 14, counts: { am_hon: 10, yeu_lang: 0, thach_ma: 0 } },
-  { duration: 16, counts: { am_hon: 14, yeu_lang: 6, thach_ma: 0 } },
-  { duration: 18, counts: { am_hon: 20, yeu_lang: 12, thach_ma: 1 } },
-  { duration: 20, counts: { am_hon: 28, yeu_lang: 20, thach_ma: 3 } },
-  { duration: 22, counts: { am_hon: 40, yeu_lang: 30, thach_ma: 5 } },
-  { duration: 25, counts: { am_hon: 60, yeu_lang: 45, thach_ma: 8 } },
-  { duration: 30, counts: { am_hon: 90, yeu_lang: 60, thach_ma: 12 } },
-];
-
-/** Hệ số nhân số quái cho mỗi lần lặp lại đợt cuối. */
-export const WAVE_GROWTH = 1.15;

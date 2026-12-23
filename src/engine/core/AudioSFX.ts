@@ -1,4 +1,5 @@
-export type SfxName = 'swing' | 'hurt' | 'clang' | 'step' | 'slam' | 'impact' | 'shoot' | 'warning' | 'slay' | 'wave' | 'perfect' | 'guardBreak' | 'dash' | 'pounce' | 'quake';
+export type SfxName = 'swing' | 'hurt' | 'clang' | 'step' | 'slam' | 'impact' | 'shoot' | 'warning' | 'slay' | 'wave' | 'perfect' | 'guardBreak' | 'dash' | 'pounce' | 'quake' | 'flyingSword' | 'lotus'
+  | 'gem' | 'levelUp' | 'heal' | 'talisman';
 
 interface ToneOptions {
   type: OscillatorType;
@@ -104,6 +105,28 @@ export class AudioSFX {
       case 'quake':
         this.playTone({ type: 'sine', from: 110, to: 32, duration: 0.4, gain: 0.7 });
         this.playNoise({ filter: 'lowpass', from: 900, to: 90, duration: 0.35, gain: 0.5 });
+        break;
+      case 'flyingSword':
+        this.playNoise({ filter: 'bandpass', from: 1800, to: 3600, duration: 0.09, gain: 0.14 });
+        break;
+      case 'lotus':
+        this.playTone({ type: 'sine', from: 330, to: 495, duration: 0.35, gain: 0.14 });
+        break;
+      case 'gem':
+        this.playTone({ type: 'sine', from: 1050, to: 1400, duration: 0.09, gain: 0.09 });
+        break;
+      case 'heal':
+        this.playTone({ type: 'sine', from: 440, to: 660, duration: 0.25, gain: 0.2 });
+        this.playTone({ type: 'sine', from: 660, to: 880, duration: 0.35, gain: 0.16, delay: 0.1 });
+        break;
+      case 'talisman':
+        this.playNoise({ filter: 'bandpass', from: 600, to: 4200, duration: 0.45, gain: 0.3 });
+        this.playTone({ type: 'triangle', from: 392, to: 1175, duration: 0.5, gain: 0.18 });
+        break;
+      case 'levelUp':
+        for (const [frequency, delay] of [[523, 0], [659, 0.09], [784, 0.18], [1047, 0.27]] as const) {
+          this.playTone({ type: 'triangle', from: frequency, to: frequency, duration: 0.45, gain: 0.2, delay });
+        }
         break;
       case 'slam':
         this.playTone({ type: 'sine', from: 150, to: 34, duration: 0.5, gain: 0.9 });

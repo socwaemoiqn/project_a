@@ -33,6 +33,13 @@ export interface IncomingHit {
 /** `PERFECT_BLOCK` là đỡ đúng lúc vừa dựng trận; animation vẫn là BLOCK_IMPACT. */
 export type HitResult = 'HIT' | 'BLOCK_IMPACT' | 'PERFECT_BLOCK' | 'IGNORED';
 
+/** Hệ số nhân từ tu vi, gốc là 1. Bên ngoài giữ object này và gọi `refreshModifiers` sau khi đổi. */
+export interface CharacterModifiers {
+  readonly moveSpeed: number;
+  readonly maxHp: number;
+  readonly cooldown: number;
+}
+
 /** Các phản ứng phía game. Engine nối chúng với VFX, âm thanh, camera và UI. */
 export interface CharacterHooks {
   onAttack(step: 0 | 1): void;
@@ -72,6 +79,8 @@ export class CharacterController {
 
   private config: CharacterPreset;
   private hp: number;
+  /** HP tối đa ở lần `refreshModifiers` trước, để biết vừa tăng bao nhiêu. */
+  private lastMaxHp: number;
   private invulnerable = 0;
   private attackBuffer = 0;
   private skillBuffer = 0;
@@ -99,15 +108,16 @@ export class CharacterController {
     private readonly intent: CharacterIntent,
     private readonly world: CollisionWorld,
     private readonly hooks: CharacterHooks,
+    private readonly modifiers: CharacterModifiers,
   ) {
     this.config = CHARACTER_PRESETS[preset];
-    this.hp = this.config.maxHp;
+    this.hp = this.lastMaxHp = this.maxHp;
     this.rig = new ModularCharacterRig(assets, preset);
     this.position = this.rig.root.position;
     this.animator = new CharacterAnimator({
       onHitFrame: (step) => hooks.onAttack(step),
       onSkillRelease: () => {
-        this.cooldown = this.config.weapon.skill.cooldown;
+        this.cooldown = this.skillDuration;
         hooks.onSkill();
       },
       onFootstep: (foot) => hooks.onFootstep(foot),
@@ -129,10 +139,24 @@ export class CharacterController {
   get currentHp(): number {
     return this.hp;
   }
+  get maxHp(): number {
+    return Math.round(this.config.maxHp * this.modifiers.maxHp);
+  }
+  /** Tốc độ di chuyển tối đa sau khi tính tu vi. */
+  private get topSpeed(): number {
+    return this.config.moveSpeed * this.modifiers.moveSpeed;
+  }
+  private get skillDuration(): number {
+    return this.config.weapon.skill.cooldown * this.modifiers.cooldown;
+  }
 
   /** Số giây còn lại của hồi chiêu, 0 là sẵn sàng. */
   get skillCooldown(): number {
     return this.cooldown;
+  }
+  /** Phần hồi chiêu còn lại, 0..1. */
+  get skillCooldownRatio(): number {
+    return Math.min(1, this.cooldown / this.skillDuration);
   }
   /** Số giây còn lại trước khi lướt được lần nữa. */
   get dashCooldown(): number {
@@ -158,7 +182,25 @@ export class CharacterController {
     this.animator.reset();
     this.cooldown = this.dashRest = this.dashTime = 0;
     this.refillGuard();
-    this.setHp(this.config.maxHp);
+    this.lastMaxHp = this.maxHp;
+    this.setHp(this.maxHp);
+  }
+
+  /** Gọi sau khi đổi hệ số tu vi. HP tối đa tăng bao nhiêu thì hồi bấy nhiêu. */
+  refreshModifiers(): void {
+    const gained = this.maxHp - this.lastMaxHp;
+    this.lastMaxHp = this.maxHp;
+    this.setHp(Math.min(this.maxHp, this.hp + Math.max(0, gained)));
+  }
+
+  /**
+   * @param ratio phần HP tối đa được hồi, 0..1
+   * @returns số HP thật sự hồi được, 0 khi máu đang đầy
+   */
+  heal(ratio: number): number {
+    const gained = Math.min(this.maxHp - this.hp, this.maxHp * ratio);
+    if (gained > 0) this.setHp(this.hp + gained);
+    return gained;
   }
 
   /** Áp một đòn đánh lên nhân vật này. Đây là cửa vào duy nhất của mọi sát thương. */
@@ -180,7 +222,7 @@ export class CharacterController {
     if (isPerfect) this.blockAge = Infinity;
     // Quy tắc của sandbox: chưa có trạng thái chết, nên cạn máu thì đầy lại.
     const next = this.hp - damage;
-    this.setHp(next > 0 ? next : this.config.maxHp);
+    this.setHp(next > 0 ? next : this.maxHp);
     this.hooks.onHit(result, hit, damage);
     if (result === 'BLOCK_IMPACT') this.drainGuard(GUARD.hitCost + hit.damage * GUARD.hitCostPerDamage);
     return result;
@@ -249,7 +291,7 @@ export class CharacterController {
     if (this.dashTime > 0) {
       this.advanceDash(dt);
     } else {
-      const maxSpeed = this.config.moveSpeed * this.moveFactor(state);
+      const maxSpeed = this.topSpeed * this.moveFactor(state);
       const response = 1 - Math.exp(-16 * dt);
       this.velocity.x += (moveX * maxSpeed - this.velocity.x) * response;
       this.velocity.y += (moveZ * maxSpeed - this.velocity.y) * response;
@@ -262,7 +304,7 @@ export class CharacterController {
     const speed = this.velocity.length();
     const sideways = speed > 0.01 ? Math.abs(this.velocity.x) / speed : 0;
     this.animator.sheet = this.rig.sheetData;
-    this.animator.update(dt, Math.min(1, speed / this.config.moveSpeed), sideways);
+    this.animator.update(dt, Math.min(1, speed / this.topSpeed), sideways);
     this.rig.setGlow(this.animator.channel, this.config.weapon.skill.color);
     this.rig.applyPose(this.animator.pose);
     this.rig.setSheetFrame(this.animator.spriteFrame);
@@ -293,7 +335,7 @@ export class CharacterController {
       this.skillBuffer = 0;
       this.face(this.intent.moveX, AIM_DEADZONE);
     }
-    if (this.attackBuffer > 0 && this.animator.requestAttack()) {
+    if ((this.attackBuffer > 0 || this.intent.attackHeld) && this.animator.requestAttack()) {
       this.attackBuffer = 0;
       this.face(this.intent.moveX, AIM_DEADZONE);
     }
@@ -334,7 +376,7 @@ export class CharacterController {
       this.world.resolveCircle(this.position, this.config.radius);
     }
     // Lướt xong thì chạy tiếp ngay ở tốc độ tối đa.
-    this.velocity.copy(this.dashDirection).multiplyScalar(this.config.moveSpeed);
+    this.velocity.copy(this.dashDirection).multiplyScalar(this.topSpeed);
   }
 
   private updateGuard(dt: number): void {
@@ -390,6 +432,6 @@ export class CharacterController {
 
   private setHp(hp: number): void {
     this.hp = hp;
-    this.hooks.onHpChange(hp, this.config.maxHp);
+    this.hooks.onHpChange(hp, this.maxHp);
   }
 }

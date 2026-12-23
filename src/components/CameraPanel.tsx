@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CAMERA_RANGES, DEFAULT_CAMERA, type CameraSettingKey, type CameraSettings } from '../data/cameraConfig';
+import { CAMERA_RANGES, DEFAULT_CAMERA, DEFAULT_FOG_ENABLED, type CameraSettingKey, type CameraSettings } from '../data/cameraConfig';
 import type { Strings } from '../data/locale';
 import type { EventBus } from '../engine/core/EventBus';
 import { keepGameFocus } from './SandboxHUD';
@@ -22,7 +22,16 @@ const SLIDERS: readonly { key: CameraSettingKey; digits: number; unit: string }[
 export function CameraPanel({ bus, strings }: CameraPanelProps) {
   const [settings, setSettings] = useState<CameraSettings>(DEFAULT_CAMERA);
 
+  const [isFogEnabled, setIsFogEnabled] = useState(DEFAULT_FOG_ENABLED);
+
   useEffect(() => bus.on('camera:change', setSettings, { replay: true }), [bus]);
+
+  useEffect(() => bus.on('fog:change', (event) => setIsFogEnabled(event.isEnabled), { replay: true }), [bus]);
+
+  const reset = (): void => {
+    bus.emit('cmd:camera', DEFAULT_CAMERA);
+    bus.emit('cmd:fog', { isEnabled: DEFAULT_FOG_ENABLED });
+  };
 
   return (
     <details className="panel camera-panel">
@@ -49,7 +58,19 @@ export function CameraPanel({ bus, strings }: CameraPanelProps) {
           </div>
         );
       })}
-      <button type="button" onMouseDown={keepGameFocus} onClick={() => bus.emit('cmd:camera', DEFAULT_CAMERA)}>
+      <label className="toggle" onMouseDown={keepGameFocus}>
+        <input
+          type="checkbox"
+          checked={isFogEnabled}
+          onChange={(e) => {
+            bus.emit('cmd:fog', { isEnabled: e.target.checked });
+            // Trả bàn phím về cho game, nếu không phím Space sẽ bật tắt lại ô này.
+            e.currentTarget.blur();
+          }}
+        />
+        {strings.fog}
+      </label>
+      <button type="button" onMouseDown={keepGameFocus} onClick={reset}>
         {strings.cameraReset}
       </button>
     </details>

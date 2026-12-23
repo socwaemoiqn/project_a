@@ -1,0 +1,59 @@
+import { useEffect, useState } from 'react';
+import type { Strings } from '../data/locale';
+import type { EventBus } from '../engine/core/EventBus';
+import { keepGameFocus } from './SandboxHUD';
+
+interface PauseOverlayProps {
+  bus: EventBus;
+  strings: Strings;
+}
+
+/**
+ * Tạm dừng bằng phím Esc, nút ở mép trên, hoặc tự động khi rời cửa sổ. Lúc đang chọn công pháp thì engine bỏ qua
+ * lệnh dừng, vì game đã đứng yên. Các panel bên cạnh vẫn bấm được khi đang dừng.
+ */
+export function PauseOverlay({ bus, strings }: PauseOverlayProps) {
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => bus.on('pause:change', (event) => setIsPaused(event.isPaused), { replay: true }), [bus]);
+
+  useEffect(() => {
+    const abort = new AbortController();
+    const { signal } = abort;
+    const pause = (): void => bus.emit('cmd:pause', { isPaused: true });
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.code !== 'Escape' || event.repeat) return;
+      event.preventDefault();
+      bus.emit('cmd:pause', { isPaused: !isPaused });
+    };
+    window.addEventListener('keydown', onKeyDown, { signal });
+    window.addEventListener('blur', pause, { signal });
+    document.addEventListener('visibilitychange', () => document.hidden && pause(), { signal });
+    return () => abort.abort();
+  }, [bus, isPaused]);
+
+  const toggle = (): void => bus.emit('cmd:pause', { isPaused: !isPaused });
+  return (
+    <>
+      <button
+        type="button"
+        className="pause-button"
+        aria-label={isPaused ? strings.resume : strings.pause}
+        onMouseDown={keepGameFocus}
+        onClick={toggle}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d={isPaused ? 'M7 4l13 8-13 8z' : 'M6 4h4v16H6zM14 4h4v16h-4z'} />
+        </svg>
+      </button>
+      {isPaused && (
+        <div className="pause-overlay">
+          <section className="pause-card" role="dialog" aria-labelledby="pause-title">
+            <h1 id="pause-title">{strings.paused}</h1>
+            <button type="button" autoFocus onClick={toggle}>{strings.resume}</button>
+          </section>
+        </div>
+      )}
+    </>
+  );
+}

@@ -1,26 +1,28 @@
 import * as THREE from 'three';
-import { ENEMIES, HORDE, WAVE_GROWTH, WAVES, type EnemyId } from '../../data/enemies';
+import { WAVE_RULES } from '../../data/difficulty';
+import { ENEMIES, HORDE, type EnemyId } from '../../data/enemies';
 import type { CharacterController } from '../character/CharacterController';
 import type { ObjectPool } from '../core/ObjectPool';
 import type { SpatialHashGrid } from '../core/SpatialHashGrid';
 import type { Enemy } from '../entities/Enemy';
 import type { ArenaBuilder } from '../sandbox/ArenaBuilder';
+import { ENEMY_IDS, type DifficultySystem } from './DifficultySystem';
 
 export interface SpawnContext {
   player: CharacterController;
   enemies: ObjectPool<Enemy>;
   grid: SpatialHashGrid;
   arena: ArenaBuilder;
+  difficulty: DifficultySystem;
   camera: THREE.PerspectiveCamera;
   /** Quái ở xa hơn `fog.far` thì chìm hẳn trong sương, nên tính là ngoài tầm nhìn. */
   fog: THREE.Fog;
   onWave(wave: number): void;
 }
 
-const ENEMY_IDS = Object.keys(ENEMIES) as EnemyId[];
 const MAX_ENEMY_RADIUS = Math.max(...ENEMY_IDS.map((id) => ENEMIES[id].radius));
 /** Dò điểm xuất hiện từ người chơi ra xa, theo đơn vị world. */
-const SEARCH = { from: 6, to: 48, step: 1.5 } as const;
+const SEARCH = { from: 6, to: 48, step: 1.5, attempts: 12 } as const;
 /** Mép màn hình là 1. Phần dư chừa chỗ cho bề ngang và chiều cao của quái. */
 const OFFSCREEN = 1.12;
 /** Chiều cao dùng để kiểm tra quái có ló lên ở mép dưới màn hình không. */
@@ -40,9 +42,10 @@ export class SpawnSystem {
   private wave = 0;
   private waveTime = 0;
   private packTime = 0;
+  private packInterval = 0;
   private breather: number = HORDE.breather;
   /** Số quái của mỗi loại còn chờ ra. */
-  private readonly queue: Record<EnemyId, number> = { am_hon: 0, yeu_lang: 0, thach_ma: 0 };
+  private readonly queue = Object.fromEntries(ENEMY_IDS.map((id) => [id, 0])) as Record<EnemyId, number>;
   private readonly neighbors: Int32Array;
   private readonly point = new THREE.Vector3();
   private readonly probe = new THREE.Vector3();
@@ -62,17 +65,24 @@ export class SpawnSystem {
   setEnabled(isEnabled: boolean): void {
     if (this.enabled === isEnabled) return;
     this.enabled = isEnabled;
+    this.restart();
+  }
+
+  /** Cả bầy tan biến và bắt đầu lại từ đợt 1, nếu đang bật. */
+  restart(): void {
     this.wave = this.waveTime = this.packTime = 0;
     this.breather = HORDE.breather;
+    this.context.difficulty.setWave(1);
     for (const id of ENEMY_IDS) this.queue[id] = 0;
-    if (!isEnabled) for (const enemy of this.context.enemies.active) enemy.vanish();
+    for (const enemy of this.context.enemies.active) enemy.vanish();
     this.context.onWave(0);
   }
 
-  /** Thả ngay một lượng lớn quái, theo tỉ lệ của đợt cuối. Dùng để thử tải; quá sức chứa thì phần dư bị bỏ. */
+  /** Thả ngay một lượng lớn quái, theo tỉ lệ của `WAVE_RULES.burstWave`. Dùng để thử tải; quá sức chứa thì phần dư bị bỏ. */
   burst(count: number): void {
     if (!this.enabled) return;
-    const { counts } = WAVES[WAVES.length - 1];
+    const counts = { ...this.queue };
+    this.context.difficulty.composeWave(WAVE_RULES.burstWave, counts);
     const total = ENEMY_IDS.reduce((sum, id) => sum + counts[id], 0);
     for (let i = 0; i < count; i++) {
       let pick = Math.random() * total;
@@ -120,11 +130,11 @@ export class SpawnSystem {
     const waiting = this.countQueue();
     if (waiting === 0) {
       if (enemies.active.length === 0) this.breather = HORDE.breather;
-      else if (this.waveTime >= waveAt(this.wave).duration) this.startWave(this.wave + 1);
+      else if (this.waveTime >= this.context.difficulty.durationOf(this.wave)) this.startWave(this.wave + 1);
       return;
     }
     if (this.packTime > 0) return;
-    this.packTime = HORDE.packInterval;
+    this.packTime = this.packInterval;
     this.findHiddenPoint(this.point);
     const size = Math.min(HORDE.packSize, waiting);
     for (let i = 0; i < size; i++) {
@@ -137,9 +147,10 @@ export class SpawnSystem {
   private startWave(wave: number): void {
     this.wave = wave;
     this.waveTime = this.packTime = 0;
-    const growth = WAVE_GROWTH ** Math.max(0, wave - WAVES.length);
-    const { counts } = waveAt(wave);
-    for (const id of ENEMY_IDS) this.queue[id] = Math.round(counts[id] * growth);
+    const { difficulty } = this.context;
+    difficulty.setWave(wave);
+    difficulty.composeWave(wave, this.queue);
+    this.packInterval = difficulty.packIntervalOf(wave, this.countQueue());
     this.context.onWave(wave);
   }
 
@@ -171,19 +182,25 @@ export class SpawnSystem {
       x = spreadX;
       z = spreadZ;
     }
-    enemy.spawn(id, x, z);
+    enemy.spawn(id, x, z, this.context.difficulty.scaleFor(ENEMIES[id].rank));
     return true;
   }
 
-  /** Chọn một hướng ngẫu nhiên quanh người chơi rồi đi ra xa đến khi khuất khỏi camera. */
+  /**
+   * Chọn một hướng ngẫu nhiên quanh người chơi rồi đi ra xa đến khi khuất khỏi camera. Khi tắt sương, phía xa có thể
+   * vẫn trong tầm nhìn ở mọi khoảng cách, nên thử hướng khác.
+   */
   private findHiddenPoint(out: THREE.Vector3): void {
     const { x, z } = this.context.player.position;
-    const angle = Math.random() * Math.PI * 2;
-    const cos = Math.cos(angle);
-    const sin = Math.sin(angle);
-    let distance: number = SEARCH.from;
-    while (distance < SEARCH.to && !this.isHidden(x + cos * distance, z + sin * distance)) distance += SEARCH.step;
-    out.set(x + cos * distance, 0, z + sin * distance);
+    for (let attempt = 0; attempt < SEARCH.attempts; attempt++) {
+      const angle = Math.random() * Math.PI * 2;
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
+      for (let distance: number = SEARCH.from; distance <= SEARCH.to; distance += SEARCH.step) {
+        out.set(x + cos * distance, 0, z + sin * distance);
+        if (this.isHidden(out.x, out.z)) return;
+      }
+    }
   }
 
   /** Một con quái đứng ở đây có nằm hoàn toàn ngoài khung hình, hoặc chìm hẳn trong sương không. */
@@ -273,6 +290,3 @@ export class SpawnSystem {
   }
 }
 
-function waveAt(wave: number): (typeof WAVES)[number] {
-  return WAVES[Math.min(Math.max(wave, 1), WAVES.length) - 1];
-}

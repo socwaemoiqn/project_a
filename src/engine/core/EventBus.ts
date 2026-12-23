@@ -1,6 +1,8 @@
 import type { CameraSettings } from '../../data/cameraConfig';
 import type { Indicators } from '../systems/OffscreenTracker';
 import type { CharacterState, CharacterSubState, PresetId, TriggerAction } from '../../data/characterConfig';
+import type { UpgradeChoice } from '../../data/upgrades';
+import type { WeaponId } from '../../data/weapons';
 
 /**
  * Mọi thông điệp đi qua ranh giới engine/UI.
@@ -17,7 +19,13 @@ export interface EngineEvents {
   'dummy:change': { isActive: boolean; isAttackEnabled: boolean };
   /** `wave` đếm từ 1; bằng 0 là chưa có đợt nào. */
   'horde:change': { isEnabled: boolean; wave: number };
+  /** Cấp 0 là chưa có vũ khí đó. */
+  'progress:change': { level: number; weapons: Readonly<Record<WeaponId, number>> };
+  /** Khác null là game đang dừng ở trạng thái LEVEL_UP, chờ `cmd:upgrade`. `turn` tăng sau mỗi lần bốc thẻ. */
+  'levelup:change': { level: number; turn: number; choices: readonly UpgradeChoice[] } | null;
+  'pause:change': { isPaused: boolean };
   'camera:change': CameraSettings;
+  'fog:change': { isEnabled: boolean };
   /** Liên tục: giới hạn khoảng 12 Hz. Ghi vào DOM qua ref, không dùng React state. */
   telemetry: {
     progress: number;
@@ -26,6 +34,8 @@ export interface EngineEvents {
     activeLoops: number;
     enemies: number;
     kills: number;
+    xp: number;
+    xpNeeded: number;
     /** Hồi chiêu: số giây còn lại, và phần còn lại 0..1. */
     skillCooldown: number;
     skillCooldownRatio: number;
@@ -48,8 +58,15 @@ export interface EngineEvents {
   'cmd:horde': { isEnabled: boolean };
   /** Thả ngay một lượng lớn quái để thử tải. */
   'cmd:horde-burst': { count: number };
+  /** Chọn thẻ thứ `index`, đếm từ 0. Không có tác dụng khi game không chờ chọn. */
+  'cmd:upgrade': { index: number };
+  /** Tạm dừng hoặc chạy tiếp. Đang chọn thẻ lên cấp thì lệnh dừng không có tác dụng. */
+  'cmd:pause': { isPaused: boolean };
+  /** Cộng đủ XP để lên một cấp, dùng để thử. */
+  'cmd:level-up': Record<string, never>;
   /** Chỉ cần gửi những thông số muốn đổi. */
   'cmd:camera': Partial<CameraSettings>;
+  'cmd:fog': { isEnabled: boolean };
 }
 
 export type EventName = keyof EngineEvents;
