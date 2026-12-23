@@ -1,6 +1,8 @@
 import type { CameraSettings } from '../../data/cameraConfig';
 import type { Indicators } from '../systems/OffscreenTracker';
 import type { CharacterState, CharacterSubState, PresetId, TriggerAction } from '../../data/characterConfig';
+import type { BossId } from '../../data/enemies';
+import type { StageId } from '../../data/stages';
 import type { UpgradeChoice } from '../../data/upgrades';
 import type { SpriteEffectId } from '../../data/spriteEffects';
 import type { WeaponId } from '../../data/weapons';
@@ -14,6 +16,15 @@ export interface LevelUpOffer {
   /** False khi hết lượt, hoặc không còn thẻ nào khác để đổi. */
   canReroll: boolean;
   skips: number;
+}
+
+/** `MENU` là màn hình bắt đầu. `VICTORY` và `GAME_OVER` bắt đầu từ lúc bảng tổng kết hiện ra. */
+export type FlowPhase = 'MENU' | 'PLAYING' | 'VICTORY' | 'GAME_OVER';
+
+export interface RunSummary {
+  seconds: number;
+  kills: number;
+  level: number;
 }
 
 /**
@@ -36,6 +47,13 @@ export interface EngineEvents {
   /** Khác null là game đang dừng ở trạng thái LEVEL_UP, chờ `cmd:upgrade` hoặc `cmd:skip`. `turn` tăng sau mỗi lần bốc thẻ. */
   'levelup:change': LevelUpOffer | null;
   'pause:change': { isPaused: boolean };
+  /** `summary` chỉ khác null ở `VICTORY` và `GAME_OVER`. `stage` là màn đang chơi, hoặc màn vừa chơi khi ở menu. */
+  'flow:change': { phase: FlowPhase; stage: StageId; summary: RunSummary | null };
+  /** Boss sắp xuất hiện, còn `BOSS_FLOW.warning` giây nữa. */
+  'boss:warning': { id: BossId };
+  /** Boss vừa vào sân. Null là không có boss, kể cả khi ván vừa được đặt lại. Máu hiện tại nằm trong `telemetry`. */
+  'boss:change': { id: BossId; maxHp: number } | null;
+  'immortal:change': { isImmortal: boolean };
   'camera:change': CameraSettings;
   'fog:change': { isEnabled: boolean };
   'sprite-effects:change': { isEnabled: boolean };
@@ -47,6 +65,10 @@ export interface EngineEvents {
     activeLoops: number;
     enemies: number;
     kills: number;
+    /** Số giây đã qua của ván, tính cả trận boss. */
+    stageTime: number;
+    /** Bằng 0 khi không có boss. */
+    bossHp: number;
     xp: number;
     xpNeeded: number;
     /** Hồi chiêu: số giây còn lại, và phần còn lại 0..1. */
@@ -66,6 +88,7 @@ export interface EngineEvents {
   indicators: Indicators;
 
   'cmd:trigger': { action: TriggerAction };
+  /** Đổi nhân vật. Đang chơi thì ván bắt đầu lại từ đầu. */
   'cmd:preset': { preset: PresetId };
   'cmd:mute': { muted: boolean };
   'cmd:timescale': { value: number };
@@ -81,6 +104,16 @@ export interface EngineEvents {
   'cmd:skip': Record<string, never>;
   /** Tạm dừng hoặc chạy tiếp. Đang chọn thẻ lên cấp thì lệnh dừng không có tác dụng. */
   'cmd:pause': { isPaused: boolean };
+  /** Bắt đầu ván mới ở màn này, với nhân vật đang chọn. */
+  'cmd:start': { stage: StageId };
+  /** Chơi lại màn hiện tại từ đầu. */
+  'cmd:restart': Record<string, never>;
+  /** Bỏ ván hiện tại và về màn hình bắt đầu. */
+  'cmd:menu': Record<string, never>;
+  /** Gọi boss ngay, không chờ hết giờ, dùng để thử. */
+  'cmd:boss': Record<string, never>;
+  /** Cạn máu thì đầy lại chứ không thua, dùng để thử. */
+  'cmd:immortal': { isImmortal: boolean };
   /** Cộng đủ XP để lên một cấp, dùng để thử. */
   'cmd:level-up': Record<string, never>;
   /** Chỉ cần gửi những thông số muốn đổi. */

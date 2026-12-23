@@ -1,5 +1,5 @@
 /** Hành động một lần, mỗi lần nhấn chỉ được dùng một lần. */
-export type PressAction = 'attack' | 'skill' | 'dragon' | 'dash' | 'hit';
+export type PressAction = 'attack' | 'skill' | 'dragon' | 'dash';
 
 /**
  * Điều nhân vật muốn làm trong frame này. `InputManager` của người chơi triển khai interface này;
@@ -39,7 +39,6 @@ const PRESS_KEYS: Readonly<Record<string, PressAction>> = {
   ShiftLeft: 'dash',
   ShiftRight: 'dash',
   KeyI: 'dash',
-  KeyH: 'hit',
 };
 
 const BLOCK_KEY = 'KeyK';
@@ -63,6 +62,7 @@ export class InputManager implements CharacterIntent {
   private virtualZ = 0;
   private x = 0;
   private z = 0;
+  private isEnabled = true;
 
   constructor(canvas: HTMLCanvasElement) {
     const { signal } = this.abort;
@@ -97,9 +97,19 @@ export class InputManager implements CharacterIntent {
     return this.pressed.delete(action);
   }
 
+  /**
+   * Tắt khi người chơi không điều khiển nhân vật, như ở màn hình bắt đầu và lúc ván đã kết thúc. Phím được trả lại cho
+   * trang, nên menu dùng được phím mũi tên và Space.
+   */
+  setEnabled(isEnabled: boolean): void {
+    if (this.isEnabled === isEnabled) return;
+    this.isEnabled = isEnabled;
+    this.releaseAll();
+  }
+
   /** Xếp hàng một lần nhấn, ví dụ từ nút trên màn hình. */
   press(action: PressAction): void {
-    this.pressed.add(action);
+    if (this.isEnabled) this.pressed.add(action);
   }
 
   /** Bỏ các lần nhấn đang chờ nhưng giữ nguyên phím đang giữ, dùng khi game chạy tiếp sau lúc tạm dừng. */
@@ -109,8 +119,8 @@ export class InputManager implements CharacterIntent {
 
   /** Vector của joystick, mỗi trục -1..1. Cộng thêm vào hướng bàn phím. */
   setVirtualMove(x: number, z: number): void {
-    this.virtualX = x;
-    this.virtualZ = z;
+    this.virtualX = this.isEnabled ? x : 0;
+    this.virtualZ = this.isEnabled ? z : 0;
     this.refreshMove();
   }
 
@@ -136,7 +146,7 @@ export class InputManager implements CharacterIntent {
   }
 
   private readonly onKeyDown = (e: KeyboardEvent): void => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!this.isEnabled || e.ctrlKey || e.metaKey || e.altKey) return;
     if (UI_KEYS.has(e.code) && e.target instanceof Element && e.target.closest('button, input, summary')) return;
     const press = PRESS_KEYS[e.code];
     if (!press && !MOVE_KEYS[e.code] && e.code !== BLOCK_KEY) return;
@@ -148,6 +158,7 @@ export class InputManager implements CharacterIntent {
   };
 
   private readonly onMouseDown = (e: MouseEvent): void => {
+    if (!this.isEnabled) return;
     if (e.button === 0) {
       this.pressed.add('attack');
       this.held.add(MOUSE_ATTACK);
@@ -156,7 +167,7 @@ export class InputManager implements CharacterIntent {
   };
 
   private setVirtualHeld(code: string, isHeld: boolean): void {
-    if (isHeld) this.held.add(code);
+    if (isHeld && this.isEnabled) this.held.add(code);
     else this.held.delete(code);
   }
 

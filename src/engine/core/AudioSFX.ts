@@ -1,5 +1,6 @@
 export type SfxName = 'swing' | 'hurt' | 'clang' | 'step' | 'slam' | 'impact' | 'shoot' | 'warning' | 'slay' | 'wave' | 'perfect' | 'guardBreak' | 'dash' | 'pounce' | 'quake' | 'flyingSword' | 'lotus'
-  | 'gem' | 'levelUp' | 'heal' | 'talisman' | 'thunder' | 'fireWheel' | 'dragon';
+  | 'gem' | 'levelUp' | 'heal' | 'talisman' | 'thunder' | 'fireWheel' | 'dragon'
+  | 'bossWarning' | 'bossRoar' | 'bossDash' | 'bloodShot' | 'victory' | 'defeat';
 
 interface ToneOptions {
   type: OscillatorType;
@@ -124,6 +125,36 @@ export class AudioSFX {
         this.playTone({ type: 'sawtooth', from: 250, to: 82, duration: 0.6, gain: 0.22, delay: 0.32 });
         this.playTone({ type: 'square', from: 118, to: 52, duration: 0.75, gain: 0.1, delay: 0.1 });
         this.playNoise({ filter: 'bandpass', from: 350, to: 1900, duration: 0.5, gain: 0.45 });
+        break;
+      case 'bossWarning':
+        // Ba hồi tù và trầm dồn dập, đủ dài để người chơi kịp dọn chỗ đứng.
+        for (const delay of [0, 0.75, 1.5]) {
+          this.playTone({ type: 'sawtooth', from: 73, to: 69, duration: 0.65, gain: 0.24, delay });
+          this.playTone({ type: 'triangle', from: 110, to: 104, duration: 0.65, gain: 0.26, delay });
+        }
+        break;
+      case 'bossRoar':
+        this.playTone({ type: 'sawtooth', from: 130, to: 38, duration: 0.95, gain: 0.32 });
+        this.playTone({ type: 'square', from: 92, to: 30, duration: 0.8, gain: 0.14, delay: 0.06 });
+        this.playNoise({ filter: 'lowpass', from: 1700, to: 110, duration: 0.5, gain: 0.7 });
+        break;
+      case 'bossDash':
+        this.playTone({ type: 'sawtooth', from: 210, to: 60, duration: 0.42, gain: 0.24 });
+        this.playNoise({ filter: 'bandpass', from: 500, to: 2600, duration: 0.4, gain: 0.55 });
+        break;
+      case 'bloodShot':
+        this.playTone({ type: 'square', from: 340, to: 70, duration: 0.3, gain: 0.16 });
+        this.playNoise({ filter: 'bandpass', from: 1500, to: 300, duration: 0.28, gain: 0.4 });
+        break;
+      case 'victory':
+        for (const [frequency, delay] of [[392, 0], [523, 0.16], [659, 0.32], [784, 0.48], [1047, 0.7]] as const) {
+          this.playTone({ type: 'triangle', from: frequency, to: frequency, duration: 0.8, gain: 0.24, delay });
+        }
+        break;
+      case 'defeat':
+        for (const [frequency, delay] of [[294, 0], [233, 0.28], [196, 0.56], [147, 0.9]] as const) {
+          this.playTone({ type: 'triangle', from: frequency, to: frequency * 0.96, duration: 0.9, gain: 0.24, delay });
+        }
         break;
       case 'gem':
         this.playTone({ type: 'sine', from: 1050, to: 1400, duration: 0.09, gain: 0.09 });

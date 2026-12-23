@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Strings } from '../data/locale';
 import type { EventBus } from '../engine/core/EventBus';
-import { keepGameFocus } from './SandboxHUD';
+import { keepGameFocus } from './GameHUD';
 
 interface PauseOverlayProps {
   bus: EventBus;
@@ -10,7 +10,7 @@ interface PauseOverlayProps {
 
 /**
  * Tạm dừng bằng phím Esc, nút ở mép trên, hoặc tự động khi rời cửa sổ. Lúc đang chọn công pháp thì engine bỏ qua
- * lệnh dừng, vì game đã đứng yên. Các panel bên cạnh vẫn bấm được khi đang dừng.
+ * lệnh dừng, vì game đã đứng yên. Chỉ mount khi đang trong ván. Các panel bên cạnh vẫn bấm được khi đang dừng.
  */
 export function PauseOverlay({ bus, strings }: PauseOverlayProps) {
   const [isPaused, setIsPaused] = useState(false);
@@ -50,7 +50,9 @@ export function PauseOverlay({ bus, strings }: PauseOverlayProps) {
         <div className="pause-overlay">
           <section className="pause-card" role="dialog" aria-labelledby="pause-title">
             <h1 id="pause-title">{strings.paused}</h1>
-            <button type="button" autoFocus onClick={toggle}>{strings.resume}</button>
+            <button type="button" className="primary" autoFocus onClick={toggle}>{strings.resume}</button>
+            <button type="button" onClick={() => bus.emit('cmd:restart', {})}>{strings.playAgain}</button>
+            <button type="button" onClick={() => bus.emit('cmd:menu', {})}>{strings.toMenu}</button>
           </section>
         </div>
       )}

@@ -33,6 +33,12 @@ export const CAMERA_RANGES: Readonly<Record<CameraSettingKey, CameraRange>> = {
   shake: { min: 0, max: 2, step: 0.1, default: 1 },
 };
 
+/**
+ * Góc máy ở màn hình bắt đầu, gần và thấp hơn khi chơi để thấy rõ nhân vật đang chọn. `side` dời điểm nhìn sang phải ở
+ * màn hình ngang, chừa nửa bên phải cho menu. `blendSpeed` là tốc độ chuyển sang góc máy khi chơi.
+ */
+export const MENU_CAMERA = { distance: 9.5, pitch: 26, lookHeight: 1.1, side: 1.9, portraitLookHeight: -0.6, blendSpeed: 3.2 } as const;
+
 /** Sương mù bật hay tắt khi mở game. */
 export const DEFAULT_FOG_ENABLED = false;
 

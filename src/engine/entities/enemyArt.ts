@@ -180,7 +180,169 @@ const THACH_MA: EnemyArt = {
   },
 };
 
-const ART: Readonly<Record<EnemyId, EnemyArt>> = { am_hon: AM_HON, yeu_lang: YEU_LANG, thach_ma: THACH_MA };
+/** Cửu U Yêu Vương: ma vương sừng cong, giáp huyền thiết viền huyết, áo choàng rách và hai vuốt lớn. */
+const CUU_U_YEU_VUONG: EnemyArt = {
+  w: 104,
+  h: 108,
+  foot: 107,
+  draw: (rect, frame) => {
+    const turn = (frame / FRAMES) * Math.PI * 2;
+    const bob = Math.round(Math.sin(turn));
+    const sway = Math.round(Math.sin(turn + 0.8) * 2);
+    const ARMOR = '#3a2233';
+    const ARMOR_DARK = '#241523';
+    const ARMOR_LIGHT = '#62384a';
+    const TRIM = '#c98a3a';
+    const TRIM_LIGHT = '#ffd98a';
+    const BLOOD = '#d41f38';
+    const BLOOD_LIGHT = '#ff6a5a';
+    const SKIN = '#8c2f3f';
+    const SKIN_LIGHT = '#b84a50';
+    const BONE = '#e9d6bd';
+    const BONE_DARK = '#a5836f';
+
+    // Áo choàng: toả rộng dần xuống dưới và bay về phía sau, gấu rách thành từng dải.
+    for (let x = 6; x < 74; x++) {
+      const back = (74 - x) / 68;
+      const wave = Math.sin(x * 0.28 + turn) * 2 * back;
+      const top = 36 + Math.round(back ** 1.6 * 34) + bob;
+      const tatter = (x * 7) % 11 < 4 ? 9 : (x * 5) % 7;
+      const bottom = 103 - tatter - Math.round(back * 8 + wave);
+      const fold = Math.sin(x * 0.55 + turn * 0.5);
+      rect(x, top, 1, bottom - top, fold > 0.35 ? '#7c1430' : fold < -0.45 ? '#3a0a1c' : '#5a0e25');
+    }
+
+    // Tay xa: đưa vuốt ra phía trước mặt.
+    const claw = (x: number, y: number, base: string): void => {
+      rect(x, y, 11, 9, base);
+      rect(x + 1, y, 9, 2, SKIN_LIGHT);
+      for (let i = 0; i < 4; i++) {
+        rect(x + 1 + i * 3, y + 8, 2, 4, base);
+        rect(x + 2 + i * 3, y + 11, 2, 4, BONE);
+        rect(x + 3 + i * 3, y + 14, 1, 3, BONE_DARK);
+      }
+    };
+    rect(70, 44 + bob, 11, 12, ARMOR_DARK);
+    rect(75, 54 + bob + sway, 10, 11, ARMOR_DARK);
+    rect(75, 62 + bob + sway, 11, 3, TRIM);
+    claw(77, 65 + bob + sway, SKIN);
+
+    // Chân và giày giáp
+    const step = Math.round(Math.sin(turn) * 3);
+    for (const [x, lift, color] of [[56, Math.max(0, step), ARMOR_DARK], [36, Math.max(0, -step), ARMOR]] as const) {
+      rect(x, 76, 13, 26 - lift, color);
+      rect(x + 2, 86 - lift, 9, 3, TRIM);
+      rect(x - 1, 100 - lift, 19, 7, color);
+      rect(x + 12, 103 - lift, 7, 2, BONE);
+      rect(x - 1, 100 - lift, 14, 1, ARMOR_LIGHT);
+    }
+
+    // Vạt áo giáp trước
+    for (let y = 66; y < 92; y++) {
+      const flare = Math.round((y - 66) * 0.32);
+      rect(37 - flare, y + bob, 32 + flare * 2, 1, ARMOR_DARK);
+    }
+    for (let y = 68; y < 98; y++) {
+      const half = y < 90 ? 7 : 7 - Math.floor((y - 90) * 0.9);
+      const shift = Math.round(((y - 68) / 30) * sway);
+      rect(54 - half + shift, y + bob, half * 2, 1, '#8f1530');
+      rect(54 - half + shift, y + bob, 1, 1, TRIM);
+      rect(53 + half + shift, y + bob, 1, 1, TRIM);
+    }
+    rect(52, 74 + bob, 4, 4, TRIM_LIGHT);
+    rect(53, 80 + bob, 2, 6, BLOOD_LIGHT);
+
+    // Thân giáp thon ở eo
+    for (let y = 38; y < 66; y++) {
+      const half = Math.round(21 - Math.max(0, y - 46) * 0.32);
+      rect(53 - half, y + bob, half * 2, 1, ARMOR);
+      rect(53 - half, y + bob, Math.round(half * 0.55), 1, ARMOR_DARK);
+      rect(53 + half - 3, y + bob, 2, 1, ARMOR_LIGHT);
+    }
+    // Yêu hạch đỏ rực giữa ngực, vết nứt toả ra
+    rect(51, 45 + bob, 12, 12, ARMOR_DARK);
+    rect(53, 44 + bob, 8, 14, TRIM);
+    rect(51, 47 + bob, 12, 8, TRIM);
+    rect(53, 47 + bob, 8, 8, BLOOD);
+    rect(55, 48 + bob, 4, 5, BLOOD_LIGHT);
+    rect(56, 49 + bob, 2, 2, '#fff0c8');
+    for (const [x, y, w, h] of [[44, 50, 7, 1], [44, 51, 1, 6], [63, 50, 6, 1], [68, 46, 1, 5], [56, 58, 1, 6]] as const) {
+      rect(x, y + bob, w, h, BLOOD);
+    }
+    // Đai đầu quỷ
+    rect(36, 63 + bob, 34, 5, TRIM);
+    rect(36, 67 + bob, 34, 1, '#7a4a1e');
+    rect(49, 61 + bob, 10, 9, BONE);
+    rect(51, 64 + bob, 2, 3, ARMOR_DARK);
+    rect(55, 64 + bob, 2, 3, ARMOR_DARK);
+
+    // Bờm tóc trắng xoã sau lưng
+    for (let i = 0; i < 9; i++) {
+      const length = 26 - Math.abs(i - 4) * 3;
+      const x = 34 + i * 2 - Math.round(Math.sin(turn + i * 0.6));
+      rect(x, 18 + bob + (i % 3), 2, length, i % 2 ? '#cfc3cf' : '#8f8296');
+    }
+
+    // Đầu: mặt quỷ đỏ, răng nanh, mắt rực
+    rect(44, 16 + bob, 21, 19, SKIN);
+    rect(44, 16 + bob, 6, 19, '#5f1f30');
+    rect(47, 33 + bob, 17, 4, SKIN);
+    rect(50, 37 + bob, 11, 2, '#5f1f30');
+    rect(51, 21 + bob, 15, 3, '#3a0f1c');
+    rect(53, 24 + bob, 4, 3, '#ffef9a');
+    rect(61, 24 + bob, 4, 3, '#ffef9a');
+    rect(55, 24 + bob, 2, 3, '#ff5a2a');
+    rect(63, 24 + bob, 2, 3, '#ff5a2a');
+    rect(58, 26 + bob, 3, 4, SKIN_LIGHT);
+    rect(53, 32 + bob, 12, 3, '#2a0812');
+    rect(54, 31 + bob, 2, 4, BONE);
+    rect(62, 31 + bob, 2, 4, BONE);
+    rect(58, 32 + bob, 1, 2, BONE);
+    // Mão miện vàng và ấn đỏ giữa trán
+    rect(43, 13 + bob, 23, 4, TRIM);
+    rect(43, 13 + bob, 23, 1, TRIM_LIGHT);
+    for (const x of [46, 51, 57, 62]) rect(x, 10 + bob, 2, 4, TRIM);
+    rect(56, 14 + bob, 4, 5, BLOOD);
+    rect(57, 15 + bob, 2, 2, BLOOD_LIGHT);
+
+    // Cặp sừng lớn cong vút lên, có ngấn
+    for (let i = 0; i < 24; i++) {
+      const t = i / 23;
+      const size = Math.max(1, Math.round(7 * (1 - t) + 0.6));
+      const rise = Math.round(t ** 1.7 * 17);
+      const color = i % 5 === 4 ? BONE_DARK : BONE;
+      const reach = Math.round(Math.sin(t * Math.PI * 0.62) * 17);
+      rect(43 - reach - size + 3, 15 - rise + bob, size, size, i % 5 === 4 ? '#6f5550' : BONE_DARK);
+      rect(64 + reach, 15 - rise + bob, size, size, color);
+    }
+
+    // Giáp vai chồng lớp có gai
+    for (const [x, base, light] of [[66, ARMOR_DARK, ARMOR], [21, ARMOR, ARMOR_LIGHT]] as const) {
+      rect(x + 3, 34 + bob, 16, 3, light);
+      rect(x, 37 + bob, 22, 9, base);
+      rect(x - 2, 44 + bob, 26, 4, base);
+      rect(x - 2, 47 + bob, 26, 2, TRIM);
+      rect(x + 1, 38 + bob, 20, 1, light);
+      for (let i = 0; i < 3; i++) {
+        rect(x + 2 + i * 7, 30 + bob - (i === 1 ? 3 : 0), 3, i === 1 ? 8 : 6, BONE_DARK);
+        rect(x + 3 + i * 7, 27 + bob - (i === 1 ? 3 : 0), 1, 4, BONE);
+      }
+      rect(x + 9, 40 + bob, 4, 4, BLOOD);
+    }
+
+    // Tay gần: vuốt buông bên hông, vung ngược nhịp với tay kia
+    rect(22, 49 + bob, 13, 13, ARMOR);
+    rect(22, 49 + bob, 4, 13, ARMOR_DARK);
+    rect(19, 60 + bob - sway, 13, 12, ARMOR);
+    rect(28, 60 + bob - sway, 3, 12, ARMOR_LIGHT);
+    rect(18, 69 + bob - sway, 15, 3, TRIM);
+    claw(19, 72 + bob - sway, SKIN);
+  },
+};
+
+const ART: Readonly<Record<EnemyId, EnemyArt>> = {
+  am_hon: AM_HON, yeu_lang: YEU_LANG, thach_ma: THACH_MA, cuu_u_yeu_vuong: CUU_U_YEU_VUONG,
+};
 
 /**
  * Vẽ sprite sheet một hàng cho mỗi loại quái rồi đưa vào registry với key `enemy/<id>`. Có thể thay bằng PNG qua

@@ -2,6 +2,20 @@
 
 Số version hiện ở panel bên trái của game, đọc từ `package.json`. Mục mới nhất nằm trên cùng.
 
+## 0.16.1 - 2026-12-23
+
+- Sửa lỗi đứng ép sát tường thì Ma Trảo Xung Kích của boss và cú vồ của Yêu Lang mất tác dụng.
+- Sửa lỗi sân đã kín quái mà boss xuất hiện thì hơn 20 con biến mất, thay vì một con.
+- Bỏ phím H (thử trúng đòn). Nút tương ứng vẫn còn trong Debug.
+
+## 0.16.0 - 2026-12-23
+
+- Boss Cửu U Yêu Vương giáng lâm khi hết giờ của màn, có chữ cảnh báo trước 3 giây và thanh máu riêng. Hai đòn luân phiên, đều có cảnh báo đỏ trên sàn 1 giây: Ma Trảo Xung Kích (lao thẳng) và Huyết Ma Đạn (hai loạt đạn toả tròn). Né, lướt xuyên qua hoặc đỡ được.
+- Diệt boss thì thắng, hết máu thì thua. Bảng tổng kết hiện thời gian, số quái đã diệt và cấp.
+- Màn hình bắt đầu để chọn nhân vật và màn: Màn thử 1 phút 30 giây (chọn sẵn) hoặc Màn 1 dài 10 phút. Bảng tạm dừng có thêm Chơi lại và Về màn hình chính.
+- HUD có đồng hồ của màn. Các công cụ thử nghiệm gom vào nút Debug, có thêm nút gọi boss ngay và chế độ bất tử.
+- Hết máu không còn tự đầy lại, trừ khi bật bất tử.
+
 ## 0.15.0 - 2026-12-23
 
 - Chiêu mới Giáng Long Chưởng (phím U hoặc nút đầu rồng), dùng được với mọi nhân vật: đẩy chưởng ra một con rồng bay uốn lượn, xuyên qua quái rồi nổ diện rộng ở cuối đường.

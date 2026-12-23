@@ -57,6 +57,8 @@ export interface CharacterHooks {
   onHit(result: Exclude<HitResult, 'IGNORED'>, hit: IncomingHit, damage: number): void;
   /** Linh lực vừa cạn, trận hộ thân vỡ. */
   onGuardBreak(): void;
+  /** Vừa cạn máu. Từ đây không nhận sát thương và không hồi máu nữa, cho tới khi `setPreset`. */
+  onDeath(): void;
 }
 
 /** Thời gian nút MOVE và BLOCK của inspector giữ trạng thái, tính bằng giây. */
@@ -79,6 +81,8 @@ export class CharacterController {
   readonly animator: CharacterAnimator;
   /** Vị trí trên sàn. Chính là vector của `rig.root.position`, không phải bản sao. */
   readonly position: THREE.Vector3;
+  /** Chế độ thử: cạn máu thì đầy lại chứ không chết. */
+  isImmortal = false;
 
   private config: CharacterPreset;
   private hp: number;
@@ -147,6 +151,9 @@ export class CharacterController {
   }
   get currentHp(): number {
     return this.hp;
+  }
+  get isDead(): boolean {
+    return this.hp <= 0;
   }
   get maxHp(): number {
     return Math.round(this.config.maxHp * this.modifiers.maxHp);
@@ -219,6 +226,7 @@ export class CharacterController {
    * @returns số HP thật sự hồi được, 0 khi máu đang đầy
    */
   heal(ratio: number): number {
+    if (this.isDead) return 0;
     const gained = Math.min(this.maxHp - this.hp, this.maxHp * ratio);
     if (gained > 0) this.setHp(this.hp + gained);
     return gained;
@@ -226,7 +234,7 @@ export class CharacterController {
 
   /** Áp một đòn đánh lên nhân vật này. Đây là cửa vào duy nhất của mọi sát thương. */
   receiveHit(hit: IncomingHit): HitResult {
-    if (this.invulnerable > 0) return 'IGNORED';
+    if (this.invulnerable > 0 || this.isDead) return 'IGNORED';
     const isBlocked = this.animator.takeHit() === 'BLOCK_IMPACT';
     const isPerfect = isBlocked && this.blockAge <= GUARD.perfectWindow;
     const result = isPerfect ? 'PERFECT_BLOCK' : isBlocked ? 'BLOCK_IMPACT' : 'HIT';
@@ -241,10 +249,13 @@ export class CharacterController {
     }
     // Mỗi lần dựng trận chỉ có một cú đỡ hoàn hảo.
     if (isPerfect) this.blockAge = Infinity;
-    // Quy tắc của sandbox: chưa có trạng thái chết, nên cạn máu thì đầy lại.
     const next = this.hp - damage;
-    this.setHp(next > 0 ? next : this.maxHp);
+    this.setHp(next > 0 ? next : this.isImmortal ? this.maxHp : 0);
     this.hooks.onHit(result, hit, damage);
+    if (this.isDead) {
+      this.hooks.onDeath();
+      return result;
+    }
     if (result === 'BLOCK_IMPACT') this.drainGuard(GUARD.hitCost + hit.damage * GUARD.hitCostPerDamage);
     return result;
   }
@@ -338,7 +349,6 @@ export class CharacterController {
   }
 
   private readActions(dt: number): void {
-    if (this.intent.consume('hit')) this.receiveDebugHit();
     if (this.intent.consume('attack')) this.attackBuffer = ANIMATION_TIMING.inputBuffer;
     if (this.intent.consume('skill')) this.skillBuffer = ANIMATION_TIMING.inputBuffer;
     if (this.intent.consume('dragon')) this.dragonBuffer = ANIMATION_TIMING.inputBuffer;
@@ -459,9 +469,10 @@ export class CharacterController {
     }
   }
 
-  /** Đòn thử đến từ phía trước, nên nhân vật bị đẩy lùi về sau. */
+  /** Đòn thử đến từ phía trước, nên nhân vật bị đẩy lùi về sau. Luôn chừa lại 1 máu, không giết người chơi. */
   private receiveDebugHit(): void {
-    this.receiveHit({ ...DEBUG_HIT, directionX: -this.facing, directionZ: 0 });
+    const damage = Math.min(DEBUG_HIT.damage, Math.max(0, this.hp - 1));
+    this.receiveHit({ ...DEBUG_HIT, damage, directionX: -this.facing, directionZ: 0 });
   }
 
   private clearForced(): void {

@@ -524,6 +524,16 @@ export class VFXManager {
     if (!this.isSpriteEnabled || !this.sprites.play('dragonBlast', x, z, true)) this.impact(x, 1, z, 0, color, 3.2);
   }
 
+  /** Boss chạm đất, hoặc tan biến khi bị diệt: cột khói đen và hai vòng sóng. */
+  bossBlast(x: number, z: number, radius: number, color: number): void {
+    this.shockwave(x, z, radius, color);
+    this.shockwave(x, z, radius * 0.55, 0xffd46a);
+    this.mistRing(x, z, radius * 0.5, 20);
+    this.flashLight(x, 1.8, z, color, 16);
+    this.sparkBurst(x, 1.4, z, 0, 40, color);
+    if (!this.isSpriteEnabled || !this.sprites.play('darkExplosion', x, z, true, 1.3)) this.impact(x, 1.4, z, 0, color, 3.6);
+  }
+
   /** Một hạt đuôi phía sau vật thể đang bay. */
   trail(x: number, y: number, z: number, color: number): void {
     this.sparks.spawn(

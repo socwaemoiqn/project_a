@@ -14,17 +14,17 @@ description: Cân bằng độ khó bằng hệ thống chung (src/data/difficul
 | `maxHp`, `contactDamage` trong `ENEMIES` (chỉ số lúc mở màn) | Độ nguy hiểm (`threatOf`), XP rơi ra, số con mỗi đợt |
 | `rank` | Máu và sát thương tăng nhanh hay chậm |
 | `spawn: { from, share }` | Xuất hiện từ mức áp lực nào (0 là mở màn, 21 là cuối màn 1), chiếm bao nhiêu ngân sách của đợt |
-| Sát thương của đòn `special` | Nhân cùng hệ số với đòn chạm |
+| Sát thương của các đòn trong `specials` | Nhân cùng hệ số với đòn chạm |
 | `durationMinutes`, `maxLevel` trong `STAGES[id]` | Nhịp tăng độ khó, mức khó cuối màn, XP cần cho từng cấp |
-| `power`, `budget` trong `STAGES[id]` | Cả màn khó hơn (`power`) hoặc đông hơn (`budget`) |
+| `power`, `budget`, `bossHp` trong `STAGES[id]` | Cả màn khó hơn (`power`), đông hơn (`budget`), hoặc chỉ boss trâu hơn (`bossHp`) |
 
 Thêm một loại quái không làm cả đợt khó lên: ngân sách giữ nguyên và được chia lại.
 
 ## Thêm nội dung
 
 - **Quái:** làm theo skill `add-game-content`, rồi chọn `rank` và `spawn`. `threatOf` chỉ nhìn máu và sát thương chạm; con nào nguy hiểm vì tốc độ hoặc đòn riêng thì giảm `share`.
-- **Boss:** `rank: 'boss'`, bỏ trống `spawn` để không lẫn vào đợt. Chọn máu theo thời gian hạ mong muốn: lấy `dps` ở phút boss xuất hiện trong báo cáo của máy chơi thử, nhân với số giây (gợi ý 45 đến 60), nhân 0.5 vì `dps` đó tính trên cả bầy, rồi chia cho `scaleFor('boss').hp` ở phút đó. Boss không nằm trong bầy vẫn phải lấy hệ số từ `DifficultySystem.scaleFor('boss')`.
-- **Màn:** thêm id vào `StageId` và mục trong `STAGES`. `SandboxEngine` hiện luôn dùng `STAGES.stage_1`; đổi màn khi đang chạy bằng `DifficultySystem.load`. Muốn thử trước khi thêm, đặt `STAGE` ở đầu script máy chơi thử. Đã thử 5 phút cấp 15 và 20 phút cấp 40: nhịp lên cấp khớp, màn 20 phút hơi dễ nên cần tăng `power` hoặc `budget`.
+- **Boss:** `rank: 'boss'`, bỏ trống `spawn` để không lẫn vào đợt. Chọn máu theo thời gian hạ mong muốn: lấy `dps` ở phút boss xuất hiện trong báo cáo của máy chơi thử, nhân với số giây (gợi ý 45 đến 60), nhân 0.5 vì `dps` đó tính trên cả bầy, rồi chia cho `scaleFor('boss').hp` ở phút đó. Máy chơi thử đánh luôn trận boss và báo `bossSeconds`; lệch thì chỉnh `maxHp` nếu mọi màn đều lệch, `bossHp` nếu chỉ một màn lệch.
+- **Màn:** thêm id vào `StageId` và mục trong `STAGES`. Màn hình bắt đầu tự có nút cho màn mới. Đổi `STAGE_ID` ở đầu script máy chơi thử để chơi thử màn đó, hoặc đặt `STAGE` để thử trước khi thêm. Màn ngắn như `trial` có `levelAt10` chỉ vài giây nên không đáng tin. Đã thử 5 phút cấp 15 và 20 phút cấp 40: nhịp lên cấp khớp, màn 20 phút hơi dễ nên cần tăng `power` hoặc `budget`.
 - **Vũ khí, tu vi, nhân vật:** không có đường cong riêng. Chạy máy chơi thử và so với mục tiêu.
 
 ## Chạy máy chơi thử
@@ -33,7 +33,7 @@ Thêm một loại quái không làm cả đợt khó lên: ngân sách giữ ng
 2. Gọi `browser_run_code_unsafe` của Playwright MCP với `filename: .claude/skills/balance-game/scripts/simulate.js`.
 3. Kết quả có `isBalanced`, `misses` (chỉ số lệch mục tiêu) và diễn biến từng phút của ván đầu.
 
-Mục tiêu nằm trong `TARGETS` đầu script. Mốc thời gian là phần trăm độ dài màn, nên dùng chung cho mọi màn. Máy tạt qua nhặt Linh Thạch nhưng không né và không đỡ, nên người chơi thật sẽ chết ít hơn. Kết quả có tính ngẫu nhiên: lệch dưới khoảng 15% là nhiễu, chạy lại trước khi sửa số. **Không nới mục tiêu cho vừa kết quả**; chỉ đổi khi người dùng muốn trải nghiệm khác.
+Mục tiêu nằm trong `TARGETS` đầu script. Mốc thời gian là phần trăm độ dài màn, nên dùng chung cho mọi màn. Máy tạt qua nhặt Linh Thạch, chỉ biết lướt khi boss lấy đà và không đỡ, nên người chơi thật sẽ chết ít hơn. Kết quả có tính ngẫu nhiên: lệch dưới khoảng 15% là nhiễu, chạy lại trước khi sửa số. **Không nới mục tiêu cho vừa kết quả**; chỉ đổi khi người dùng muốn trải nghiệm khác.
 
 ## Lệch thì sửa ở đâu
 

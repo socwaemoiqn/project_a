@@ -1,7 +1,8 @@
 import {
-  LEVEL_PACE, POWER_CURVE, PRESSURE, RANK_GROWTH, THREAT, WAVE_RULES, type Curve, type EnemyRank, type StageDefinition,
+  LEVEL_PACE, POWER_CURVE, PRESSURE, RANK_GROWTH, THREAT, WAVE_RULES, type Curve, type EnemyRank,
 } from '../../data/difficulty';
-import { ENEMIES, HORDE, type EnemyDefinition, type EnemyId } from '../../data/enemies';
+import { ENEMIES, HORDE, type BossId, type EnemyDefinition, type EnemyId } from '../../data/enemies';
+import type { StageDefinition } from '../../data/stages';
 
 export const ENEMY_IDS = Object.keys(ENEMIES) as EnemyId[];
 /** Số bước khi cộng dồn XP của cả màn. */
@@ -27,7 +28,7 @@ export const xpOf = (definition: EnemyDefinition): number => Math.max(1, Math.ro
 
 /**
  * Nơi duy nhất biến thời gian đã qua của màn thành độ khó: quái mạnh lên bao nhiêu, mỗi đợt có những con nào, ra nhanh
- * hay chậm, và mỗi cấp cần bao nhiêu XP. Quái trong bầy, và boss sau này, đều lấy hệ số từ `scaleFor`.
+ * hay chậm, và mỗi cấp cần bao nhiêu XP. Quái trong bầy và boss đều lấy hệ số từ `scaleFor`.
  */
 export class DifficultySystem {
   /** Cập nhật tại chỗ mỗi khi sang đợt. */
@@ -49,6 +50,18 @@ export class DifficultySystem {
   }
   get durationMinutes(): number {
     return this.stage.durationMinutes;
+  }
+
+  get boss(): BossId {
+    return this.stage.boss;
+  }
+  /** Số giây đã qua của ván, tính cả trận boss. Đứng yên khi tắt bầy quái. */
+  get time(): number {
+    return this.elapsed;
+  }
+  /** Đã hết phần đánh quái, tới lượt boss. */
+  get isBossTime(): boolean {
+    return this.elapsed >= this.stage.durationMinutes * 60;
   }
 
   /** Chuyển sang màn khác và bắt đầu lại từ đầu. */
@@ -78,6 +91,7 @@ export class DifficultySystem {
       this.scales[rank].damage =
         this.stage.power * (damage.base + (evaluate(damage, this.pressure) - damage.base) * growth.damage);
     }
+    this.scales.boss.hp *= this.stage.bossHp;
   }
 
   scaleFor(rank: EnemyRank): Readonly<PowerScale> {

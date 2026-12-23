@@ -5,8 +5,10 @@ import type { EnemyRank } from './difficulty';
  * theo đơn vị world.
  */
 
+/** `cuu_u_yeu_vuong` là Cửu U Yêu Vương. Boss không ra theo đợt mà do `BossSystem` thả, xem `STAGES`. */
+export type BossId = 'cuu_u_yeu_vuong';
 /** `am_hon` là Âm Hồn, `yeu_lang` là Yêu Lang, `thach_ma` là Thạch Ma. */
-export type EnemyId = 'am_hon' | 'yeu_lang' | 'thach_ma';
+export type EnemyId = 'am_hon' | 'yeu_lang' | 'thach_ma' | BossId;
 
 interface SpecialBase {
   /** Khoảng cách tới người chơi để bắt đầu ra đòn. */
@@ -14,6 +16,7 @@ interface SpecialBase {
   maxRange: number;
   /** Thời gian lấy đà, cũng là thời gian cảnh báo đỏ trên sàn. */
   windup: number;
+  /** Của mỗi lần trúng; với `nova` là của mỗi viên đạn. */
   damage: number;
   knockback: number;
   /** Nghỉ bao lâu giữa hai lần ra đòn của cùng một con. */
@@ -22,9 +25,24 @@ interface SpecialBase {
   breakStun: number;
 }
 
-/** Đòn riêng của một loại quái: `pounce` lao thẳng theo làn, `slam` dậm đất quanh mình. */
+/** Đạn toả đều ra mọi hướng, `volleys` loạt cách nhau `volleyGap` giây. Loạt sau xen vào khe của loạt trước. */
+interface NovaShape {
+  kind: 'nova';
+  /** Bán kính vòng cảnh báo quanh chỗ đứng. */
+  radius: number;
+  /** Số viên mỗi loạt. */
+  count: number;
+  volleys: number;
+  volleyGap: number;
+  speed: number;
+  range: number;
+  /** Bán kính va chạm của một viên. */
+  bulletRadius: number;
+}
+
+/** Đòn riêng của một loại quái: `pounce` lao thẳng theo làn, `slam` dậm đất quanh mình, `nova` bắn đạn toả tròn. */
 export type EnemySpecial = SpecialBase &
-  ({ kind: 'pounce'; speed: number; distance: number } | { kind: 'slam'; radius: number });
+  ({ kind: 'pounce'; speed: number; distance: number } | { kind: 'slam'; radius: number } | NovaShape);
 
 export interface EnemyDefinition {
   maxHp: number;
@@ -56,8 +74,8 @@ export interface EnemyDefinition {
   animationFps: number;
   /** Màu tia sáng khi bị tiêu diệt. */
   color: number;
-  /** Bỏ trống thì chỉ gây sát thương khi chạm vào người. */
-  special?: EnemySpecial;
+  /** Các đòn riêng, dùng lần lượt rồi quay lại từ đầu. Bỏ trống thì chỉ gây sát thương khi chạm vào người. */
+  specials?: readonly EnemySpecial[];
 }
 
 export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = {
@@ -92,10 +110,10 @@ export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = {
     glow: 0.18,
     animationFps: 9,
     color: 0xff4b3a,
-    special: {
+    specials: [{
       kind: 'pounce', minRange: 1.8, maxRange: 4.4, windup: 0.6, speed: 12, distance: 5,
       damage: 14, knockback: 7, cooldown: 4, breakStun: 0.1,
-    },
+    }],
   },
   thach_ma: {
     maxHp: 130,
@@ -113,10 +131,39 @@ export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = {
     animationFps: 5,
     color: 0xffa53a,
     // Chém thường chỉ làm khựng 0.16 giây nên không ngắt được; phải đỡ trúng đòn hoặc giết.
-    special: {
+    specials: [{
       kind: 'slam', minRange: 0, maxRange: 2, windup: 1, radius: 2.3,
       damage: 24, knockback: 11, cooldown: 5, breakStun: 0.5,
-    },
+    }],
+  },
+  cuu_u_yeu_vuong: {
+    maxHp: 1500,
+    moveSpeed: 2.1,
+    radius: 1.05,
+    rank: 'boss',
+    contactDamage: 15,
+    contactKnockback: 9,
+    attackInterval: 1.4,
+    knockbackResistance: 1,
+    mass: 60,
+    hover: 0,
+    glow: 0.3,
+    animationFps: 5,
+    color: 0xff2d4a,
+    // Hai đòn luân phiên và không cần khoảng cách nhất định. Chỉ cú choáng của đỡ hoàn hảo mới ngắt được.
+    specials: [
+      // Ma Trảo Xung Kích
+      {
+        kind: 'pounce', minRange: 0, maxRange: Infinity, windup: 1, speed: 17, distance: 11,
+        damage: 26, knockback: 12, cooldown: 2.4, breakStun: 1,
+      },
+      // Huyết Ma Đạn
+      {
+        kind: 'nova', minRange: 0, maxRange: Infinity, windup: 1, radius: 2.6,
+        count: 14, volleys: 2, volleyGap: 0.45, speed: 6, range: 16, bulletRadius: 0.32,
+        damage: 12, knockback: 5, cooldown: 2.4, breakStun: 1,
+      },
+    ],
   },
 };
 

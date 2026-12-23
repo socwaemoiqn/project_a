@@ -14,8 +14,9 @@ Nội dung là dữ liệu có kiểu trong `src/data/`. Engine đọc dữ li�
 | Preset trang bị hoặc nhân vật | `CHARACTER_PRESETS` trong `src/data/characterConfig.ts`, cùng hình vẽ | Có |
 | Chỉ số vũ khí của một preset | trường `weapon` của preset (`WeaponPreset`) | Có |
 | Quái | `ENEMIES` trong `src/data/enemies.ts`, cùng hình vẽ | Có |
-| Đợt quái, độ khó, màn | `WAVE_RULES`, `POWER_CURVE`, `STAGES` trong `src/data/difficulty.ts` | Có, xem skill `balance-game` |
-| Boss | `src/data/enemies.ts` | Chưa có hệ thống boss |
+| Đợt quái, độ khó | `WAVE_RULES`, `POWER_CURVE` trong `src/data/difficulty.ts` | Có, xem skill `balance-game` |
+| Màn | `STAGES` trong `src/data/stages.ts`, tên trong `stages` của `locale.ts` | Có |
+| Boss | `BossId` và `ENEMIES` trong `src/data/enemies.ts`, gắn vào màn ở `STAGES[id].boss` | Có, chưa có phase |
 | Vũ khí tự động | `WEAPONS` trong `src/data/weapons.ts` | Có |
 | Tu vi bị động | `PASSIVES` trong `src/data/upgrades.ts` | Có |
 | Vật phẩm rơi | `ITEMS` trong `src/data/items.ts`, hình trong `ItemSystem.ts`, tác dụng trong `SandboxEngine.useItem` | Có |
@@ -41,7 +42,6 @@ Quy tắc chung:
 - [ ] Thêm tên vào `presets` ở cả `vi` và `en` trong `src/data/locale.ts`.
 - [ ] Thêm hình vẽ cho mọi `PartId` vào `ART` trong `src/engine/character/CharacterPartsFactory.ts`: quay mặt sang phải, chừa viền trống 1 px cho nét viền, pivot đặt ở khớp. Part không đổi có thể dùng lại hình của preset khác.
 - [ ] Nhân vật dùng sprite sheet toàn thân: làm theo skill `add-sprite-character`. Vẫn cần mục trong `ART` làm hình dự phòng khi thiếu ảnh.
-- [ ] Thêm id vào mảng `PRESETS` trong `src/components/SandboxHUD.tsx`. **Trình biên dịch không phát hiện nếu bạn quên bước này.**
 
 ### Chỉ số vũ khí
 
@@ -52,10 +52,9 @@ Quy tắc chung:
 
 ### Quái hoặc boss
 
-- [ ] Boss có ít nhất một phase, phase đầu có `belowHp: 1`, và mọi đòn đánh có `telegraph` đủ để người chơi kịp phản ứng.
-- [ ] Nếu UI hiển thị tên, thêm tên đã dịch: một `Record<EnemyId, string>` trong `Strings`, điền cho cả hai ngôn ngữ.
+- [ ] Mọi đòn trong `specials` có `windup` đủ để người chơi kịp phản ứng (boss: 1 giây).
 - [ ] Quái thường: thêm id vào `EnemyId` và `ENEMIES`, gồm `rank` và `spawn`. Số con mỗi đợt, XP và độ khó theo màn tự tính. Thêm hình vào `ART` trong `src/engine/entities/enemyArt.ts` (một hàng frame, quay mặt sang phải, trục giữa là trục lật). `EnemyRenderer` tự tạo batch.
-- [ ] Boss là mục tiêu lẻ: triển khai `CombatTarget` và đăng ký bằng `SandboxEngine.addTarget`. Máu và sát thương nhân với `DifficultySystem.scaleFor('boss')`.
+- [ ] Boss: thêm id vào `BossId`, mục trong `ENEMIES` với `rank: 'boss'`, không có `spawn`, `knockbackResistance: 1`, và hình trong `ART`. Thêm tên và câu cảnh báo vào `bosses` ở cả `vi` và `en`. `BossSystem` lấy boss từ pool chung và nhân `DifficultySystem.scaleFor('boss')`, không dùng `addTarget`.
 - [ ] Chạy máy chơi thử theo skill `balance-game`.
 
 ### Vũ khí tự động và tu vi

@@ -5,8 +5,12 @@
  */
 async (page) => {
   const URL = 'http://localhost:5173/';
-  /** Thử một màn chưa có trong game, ví dụ { durationMinutes: 5, maxLevel: 15, power: 1, budget: 1 }. Null là màn hiện tại. */
+  /** Màn trong `STAGES`. */
+  const STAGE_ID = 'stage_1';
+  /** Thử một màn chưa có trong game, ví dụ { durationMinutes: 5, maxLevel: 15, power: 1, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1 }. Null là dùng `STAGE_ID`. */
   const STAGE = null;
+  /** Bỏ cuộc sau chừng này giây đánh boss. */
+  const BOSS_LIMIT = 240;
   const RUNS = 4;
   /** kite: chạy vòng, tạt qua nhặt Linh Thạch ở gần, chém, tung cả hai chiêu. idle: đứng yên, chỉ có vũ khí tự động. */
   const PLANS = [
@@ -19,7 +23,7 @@ async (page) => {
    * phần đường đã đi từ cấp 1 đến cấp tối đa, số lần chết quy về mỗi 10 phút. Nhờ vậy dùng chung cho mọi màn.
    */
   const TARGETS = {
-    kite: { levelAt10: [0.08, 0.2], levelAt50: [0.5, 0.75], levelAt100: [0.88, 1], deathsBy30: [0, 2], deathsBy100: [3, 14], maxedAt: [0.45, 1] },
+    kite: { levelAt10: [0.08, 0.2], levelAt50: [0.5, 0.75], levelAt100: [0.88, 1], deathsBy30: [0, 2], deathsBy100: [3, 14], maxedAt: [0.45, 1], bossSeconds: [35, 80] },
     idle: { deathsBy30: [2, 12], deathsBy100: [15, 80] },
   };
 
@@ -35,16 +39,16 @@ async (page) => {
   });
   await page.waitForFunction(() => window.__engine);
 
-  const play = (plan) => page.evaluate(({ preset, mode, stage }) => {
+  const play = (plan) => page.evaluate(({ preset, mode, stageId, stage, bossLimit }) => {
     const e = window.__engine;
+    e.bus.emit('cmd:mute', { muted: true });
+    // Bất tử: hết máu thì đầy lại, nên đếm số lần đó là số lần chết.
+    e.bus.emit('cmd:immortal', { isImmortal: true });
+    e.bus.emit('cmd:preset', { preset });
+    e.bus.emit('cmd:start', { stage: stageId });
     if (stage) e.difficulty.load(stage);
     const minutes = e.difficulty.durationMinutes;
     cancelAnimationFrame(e.frame);
-    e.bus.emit('cmd:mute', { muted: true });
-    e.bus.emit('cmd:horde', { isEnabled: false });
-    e.bus.emit('cmd:preset', { preset });
-    for (let i = 0; i < 60; i++) e.simulate(1 / 60);
-    e.bus.emit('cmd:horde', { isEnabled: true });
     const { player, combat, upgrades } = e;
     const isMaxed = () => {
       const owned = Object.values(upgrades.weaponLevels).filter((level) => level > 0);
@@ -55,7 +59,6 @@ async (page) => {
     const rows = [];
     const marks = [];
     let gem = null;
-    // Hết máu thì sandbox làm đầy lại, nên đếm số lần đó là số lần chết.
     const receive = player.receiveHit;
     player.receiveHit = function (hit) {
       const before = this.currentHp;
@@ -70,7 +73,8 @@ async (page) => {
       return isHit;
     };
     const steps = minutes * 3600;
-    for (let step = 1; step <= steps; step++) {
+    let bossStep = null, bossDeaths = 0;
+    for (let step = 1; step <= steps + bossLimit * 60 && !e.outcome; step++) {
       while (upgrades.hasPending) {
         if (!e.isLevelingUp) e.offerUpgrades();
         if (!e.isLevelingUp) continue;
@@ -92,8 +96,17 @@ async (page) => {
         }
         // Xen kẽ 2 giây chạy vòng để không đứng quanh một chỗ.
         const isGathering = gem && step % 360 < 240;
-        const dx = (isGathering ? gem.x : Math.cos(angle) * 6) - player.position.x;
-        const dz = (isGathering ? gem.z : Math.sin(angle) * 5) - player.position.z;
+        let dx = (isGathering ? gem.x : Math.cos(angle) * 6) - player.position.x;
+        let dz = (isGathering ? gem.z : Math.sin(angle) * 5) - player.position.z;
+        const boss = e.boss.current;
+        if (boss) {
+          // Áp sát để chém, và chạy ngang quanh boss khi đã đủ gần. Boss lấy đà thì lướt sang bên.
+          dx = boss.position.x - player.position.x;
+          dz = boss.position.z - player.position.z;
+          const isNear = Math.hypot(dx, dz) < 2.6;
+          if (isNear && step % 60 < 40) [dx, dz] = [-dz, dx];
+          if (boss.specialPhase === 'WINDUP' && boss.specialTime > 0.75 && player.dashCooldown <= 0) e.input.press('dash');
+        }
         const length = Math.hypot(dx, dz) || 1;
         e.input.setVirtualMove(dx / length, dz / length);
         if (step % 20 === 0) e.input.press('attack');
@@ -103,7 +116,8 @@ async (page) => {
       e.simulate(dt);
       peak = Math.max(peak, e.enemies.active.length);
       if (maxedAt === null && isMaxed()) maxedAt = step / steps;
-      if (step % Math.round(steps / 10) === 0) marks.push({ level: (upgrades.level - 1) / (e.difficulty.maxLevel - 1), deaths });
+      if (e.boss.current && bossStep === null) { bossStep = step; bossDeaths = deaths; }
+      if (step <= steps && step % Math.round(steps / 10) === 0) marks.push({ level: (upgrades.level - 1) / (e.difficulty.maxLevel - 1), deaths });
       if (step % 3600 === 0) {
         rows.push({
           minute: step / 3600, level: upgrades.level, wave: e.spawner.currentWave, deaths, peak,
@@ -117,9 +131,11 @@ async (page) => {
     delete player.receiveHit;
     delete combat.hurt;
     e.input.setVirtualMove(0, 0);
+    const bossSeconds = e.outcome === 'VICTORY' ? (e.difficulty.time - minutes * 60) : bossLimit;
+    bossDeaths = deaths - bossDeaths;
     const evolved = Object.values(upgrades.weaponLevels).filter((level) => level > 5).length;
-    return { rows, marks, maxedAt, minutes, evolved, weapons: { ...upgrades.weaponLevels } };
-  }, { ...plan, stage: STAGE });
+    return { rows, marks, maxedAt, minutes, evolved, bossSeconds, bossDeaths, weapons: { ...upgrades.weaponLevels } };
+  }, { ...plan, stageId: STAGE_ID, stage: STAGE, bossLimit: BOSS_LIMIT });
 
   const report = [];
   for (const plan of PLANS) {
@@ -131,6 +147,7 @@ async (page) => {
       deathsBy30: mean((r) => (r.marks[2].deaths * 10) / r.minutes), deathsBy100: mean((r) => (r.marks[9].deaths * 10) / r.minutes),
       maxedAt: mean((r) => r.maxedAt ?? 1),
       evolved: mean((r) => r.evolved),
+      bossSeconds: mean((r) => r.bossSeconds), bossDeaths: mean((r) => r.bossDeaths),
     };
     const misses = Object.entries(TARGETS[plan.mode])
       .filter(([key, [low, high]]) => measured[key] < low || measured[key] > high)

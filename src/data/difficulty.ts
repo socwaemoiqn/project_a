@@ -71,20 +71,3 @@ export const LEVEL_PACE = {
   /** Không cấp nào cần ít XP hơn mức này. */
   minXp: 5,
 } as const;
-
-export type StageId = 'stage_1';
-
-export interface StageDefinition {
-  /** Độ dài của màn. Độ khó và nhịp lên cấp tự co giãn theo. */
-  durationMinutes: number;
-  /** Cấp cao nhất trong màn. Mỗi cấp sau cấp 1 là một lần chọn thẻ. */
-  maxLevel: number;
-  /** Nhân với máu và sát thương của mọi quái trong màn. */
-  power: number;
-  /** Nhân với ngân sách của mọi đợt. */
-  budget: number;
-}
-
-export const STAGES: Readonly<Record<StageId, StageDefinition>> = {
-  stage_1: { durationMinutes: 10, maxLevel: 25, power: 1, budget: 1 },
-};

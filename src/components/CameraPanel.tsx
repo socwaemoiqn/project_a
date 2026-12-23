@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { CAMERA_RANGES, DEFAULT_CAMERA, DEFAULT_FOG_ENABLED, type CameraSettingKey, type CameraSettings } from '../data/cameraConfig';
 import type { Strings } from '../data/locale';
 import type { EventBus } from '../engine/core/EventBus';
-import { keepGameFocus } from './SandboxHUD';
+import { keepGameFocus } from './GameHUD';
 
 interface CameraPanelProps {
   bus: EventBus;

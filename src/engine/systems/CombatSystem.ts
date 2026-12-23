@@ -66,7 +66,7 @@ function isTouching({ position, radius }: CombatTarget, x: number, z: number, re
 
 /** Mọi va chạm gây sát thương giữa người chơi và các mục tiêu, theo cả hai chiều. */
 export class CombatSystem {
-  /** Số quái đã diệt từ lúc mở game. */
+  /** Số quái đã diệt trong ván này. `SandboxEngine` đặt lại khi bắt đầu ván mới. */
   kills = 0;
 
   private readonly targets = new Set<CombatTarget>();
