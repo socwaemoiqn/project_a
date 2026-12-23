@@ -15,6 +15,7 @@ React + TypeScript + Vite + Three.js. Đây là nền móng cho một game Survi
 - Đã làm: nhân vật, animation, `TrainingDummy`, VFX, điều khiển cảm ứng, bầy quái và các đợt quái, linh lực và lướt né, vũ khí tự động, Linh Thạch và lên cấp, vật phẩm rơi, tạm dừng, boss Cửu U Yêu Vương, màn hình bắt đầu, thắng và thua. Chỉ bắt đầu phần tiếp theo khi người dùng yêu cầu.
 - **Mỗi lần sửa code hoặc asset đều phải tăng version**, vì số này hiện trên HUD để người dùng biết đang chạy bản nào. Chạy `npm version patch --no-git-tag-version` khi sửa lỗi hoặc tinh chỉnh, `minor` khi thêm tính năng hoặc nhân vật, rồi thêm mục cùng số lên đầu `CHANGELOG.md`. Mỗi yêu cầu tăng một lần, và nêu số version trong báo cáo.
 - Hỏi trước khi xoá file không phải do bạn tạo.
+- Kế hoạch các phase nằm ở `docs/plan/README.md`. Làm phase nào thì đọc file phase đó trước, và đánh dấu checklist khi xong.
 
 ## Lệnh
 

@@ -1,0 +1,82 @@
+# Phase 5: Lưu dữ liệu, cài đặt và âm thanh
+
+**Mục tiêu:** tải lại trang không mất gì, người chơi có kỷ lục để vượt, có nhạc nền, và biết vũ khí nào mạnh.
+
+**Cần có trước:** Phase 4. **Cỡ:** vừa.
+
+## Hiện trạng
+
+- Chưa có gì được lưu. Ngôn ngữ là state trong `App.tsx`, tắt tiếng nằm trong `AudioSFX`.
+- `AudioSFX` tự tổng hợp mọi âm thanh, chỉ có một `master` gain và nút tắt tiếng.
+- `RunSummary` chỉ có thời gian, số quái đã diệt và cấp.
+- `CombatSystem.hurt` chưa biết đòn đến từ vũ khí nào.
+
+## Checklist theo thứ tự
+
+### 1. Nơi lưu dữ liệu
+- [ ] Tạo lớp lưu trữ trong `src/engine/core/`, là nơi duy nhất chạm vào `localStorage`. Tách phần đọc ghi thành interface, để sau này thay bằng bộ nhớ của Capacitor hoặc WebView2.
+- [ ] Bản lưu có số phiên bản và hàm nâng cấp từ bản cũ.
+- [ ] Dữ liệu hỏng, bị chặn hoặc hết chỗ thì game vẫn chạy với giá trị mặc định.
+- [ ] Cài đặt lưu riêng với tiến độ chơi, để xoá tiến độ không mất cài đặt.
+- [ ] Hỗ trợ 3 ô lưu. Tự lưu khi kết thúc ván và khi đổi cài đặt, không lưu theo từng frame.
+
+### 2. Màn hình cài đặt
+- [ ] Mở được từ màn hình bắt đầu và từ bảng tạm dừng.
+- [ ] Ba thanh âm lượng: tổng, nhạc, hiệu ứng. Giữ nút tắt tiếng nhanh.
+- [ ] Ngôn ngữ và mức rung camera (thanh rung hiện nằm trong Debug).
+- [ ] Nút xoá dữ liệu, có hỏi lại.
+
+### 3. Menu chính
+- [ ] Các mục: Tiếp tục, Ván mới, Tải, Cài đặt. Chưa có bản lưu thì ẩn Tiếp tục và Tải.
+- [ ] Nhớ nhân vật và màn chọn lần trước.
+
+### 4. Kỷ lục
+- [ ] Lưu theo từng màn và nhân vật: thắng nhanh nhất, sống lâu nhất, diệt nhiều nhất, số lần thắng.
+- [ ] Bảng tổng kết báo khi có kỷ lục mới. Menu hiện kỷ lục của màn đang chọn.
+- [ ] Ván có dùng công cụ Debug (bất tử, gọi boss, lên cấp nhanh, đổi tốc độ) không được tính.
+
+### 5. Nhạc nền
+- [ ] Tách `AudioSFX` thành hai nhánh gain: nhạc và hiệu ứng.
+- [ ] Ba bản: menu, trong màn, đánh boss. Chuyển bản bằng cách mờ dần.
+- [ ] Nhạc nhỏ lại khi tạm dừng và lên cấp, dừng khi tab bị ẩn.
+- [ ] `dispose()` dừng mọi nốt và timer của nhạc.
+
+### 6. Bảng tổng kết chi tiết
+- [ ] Thêm nguồn sát thương vào `CombatSystem.hurt`: từng vũ khí, đòn chém, chiêu riêng, Giáng Long Chưởng.
+- [ ] Cộng dồn sát thương thật (không tính phần dư khi quái đã hết máu) và đặt lại trong `resetRun`.
+- [ ] Hiện tổng, tỉ lệ phần trăm và sát thương mỗi giây tính từ lúc nhận vũ khí.
+
+### 7. Bài chơi thử tự động
+- [ ] Đưa bài chơi thử vào `scripts/` và thêm lệnh npm để phase nào cũng chạy lại được.
+- [ ] Các tình huống đã có từ Phase 4: menu không ra quái, tạm dừng đứng đồng hồ, boss ra khi hết giờ, thắng, thua, chơi lại đặt lại hết, né và đỡ đạn, không có lỗi console.
+- [ ] Thêm tình huống của phase này: tải lại trang giữ cài đặt và kỷ lục, bản lưu hỏng vẫn mở được game.
+- [ ] Chạy xong trong khoảng một phút, dùng trình duyệt có sẵn trên máy (Edge hoặc Chrome).
+
+## Tiêu chí xong
+
+- Đổi ngôn ngữ, âm lượng, chơi xong một ván, tải lại trang: mọi thứ còn nguyên.
+- Tự sửa hỏng bản lưu trong trình duyệt thì game vẫn mở được.
+- Tổng sát thương trong bảng khớp với lượng máu quái đã mất.
+- Nghe thử nhạc bằng tai, vì máy chơi thử không kiểm tra được.
+
+## Cần chốt
+
+| Câu hỏi | Gợi ý |
+| --- | --- |
+| Số ô lưu | 3 ô, mỗi ô tự lưu |
+| Nhạc lấy từ đâu | Tự tổng hợp theo thang ngũ cung: không lo bản quyền và không tăng dung lượng. Nghe không ưng thì đổi sang file nhạc có giấy phép CC0 |
+| Có lưu giữa ván không | Chưa. Mỗi ván tối đa khoảng 10 phút, còn lưu giữa ván phải ghi cả bầy quái |
+
+## Backlog của phase
+
+- Xuất và nhập bản lưu bằng file, để chuyển máy.
+- Đồng bộ đám mây.
+- Đổi phím và chỉnh kích thước nút cảm ứng.
+- Biểu đồ sát thương theo từng phút.
+
+## Ghi chú
+
+- Trình duyệt chỉ cho phát âm thanh sau thao tác đầu tiên, nên nhạc menu bắt đầu ở lần bấm đầu.
+- Các bài chơi thử của Phase 4 đang nằm ở thư mục tạm, có thể bị dọn. Nếu đã mất thì viết lại theo danh sách ở mục 7.
+- Bài chơi thử cần `playwright-core`, tức là thêm một thư viện chỉ dùng khi phát triển.
+- Phase 8, 9, 10 và 11 đều thêm dữ liệu vào bản lưu, nên phần nâng cấp phiên bản phải làm ngay từ đây.
