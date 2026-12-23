@@ -4,6 +4,17 @@ import type { CharacterState, CharacterSubState, PresetId, TriggerAction } from 
 import type { UpgradeChoice } from '../../data/upgrades';
 import type { WeaponId } from '../../data/weapons';
 
+/** Các thẻ đang chờ chọn, cùng số lượt đổi thẻ và bỏ qua còn lại trong ván. */
+export interface LevelUpOffer {
+  level: number;
+  turn: number;
+  choices: readonly UpgradeChoice[];
+  rerolls: number;
+  /** False khi hết lượt, hoặc không còn thẻ nào khác để đổi. */
+  canReroll: boolean;
+  skips: number;
+}
+
 /**
  * Mọi thông điệp đi qua ranh giới engine/UI.
  * `cmd:*` đi từ UI -> engine; còn lại đi từ engine -> UI.
@@ -19,10 +30,10 @@ export interface EngineEvents {
   'dummy:change': { isActive: boolean; isAttackEnabled: boolean };
   /** `wave` đếm từ 1; bằng 0 là chưa có đợt nào. */
   'horde:change': { isEnabled: boolean; wave: number };
-  /** Cấp 0 là chưa có vũ khí đó. */
-  'progress:change': { level: number; weapons: Readonly<Record<WeaponId, number>> };
-  /** Khác null là game đang dừng ở trạng thái LEVEL_UP, chờ `cmd:upgrade`. `turn` tăng sau mỗi lần bốc thẻ. */
-  'levelup:change': { level: number; turn: number; choices: readonly UpgradeChoice[] } | null;
+  /** Cấp 0 là chưa có vũ khí đó, quá cấp cuối là đã tiến hoá. `isMaxLevel` là đã đạt cấp tối đa của màn. */
+  'progress:change': { level: number; isMaxLevel: boolean; weapons: Readonly<Record<WeaponId, number>> };
+  /** Khác null là game đang dừng ở trạng thái LEVEL_UP, chờ `cmd:upgrade` hoặc `cmd:skip`. `turn` tăng sau mỗi lần bốc thẻ. */
+  'levelup:change': LevelUpOffer | null;
   'pause:change': { isPaused: boolean };
   'camera:change': CameraSettings;
   'fog:change': { isEnabled: boolean };
@@ -60,6 +71,9 @@ export interface EngineEvents {
   'cmd:horde-burst': { count: number };
   /** Chọn thẻ thứ `index`, đếm từ 0. Không có tác dụng khi game không chờ chọn. */
   'cmd:upgrade': { index: number };
+  /** Đổi cả ba thẻ, hoặc bỏ lần chọn này để hồi máu. Hết lượt thì không có tác dụng. */
+  'cmd:reroll': Record<string, never>;
+  'cmd:skip': Record<string, never>;
   /** Tạm dừng hoặc chạy tiếp. Đang chọn thẻ lên cấp thì lệnh dừng không có tác dụng. */
   'cmd:pause': { isPaused: boolean };
   /** Cộng đủ XP để lên một cấp, dùng để thử. */

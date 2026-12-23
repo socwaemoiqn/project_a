@@ -1,7 +1,7 @@
 /**
- * Luật cân bằng chung. Mọi loại quái và boss đều đi qua các đường cong này, nên nội dung mới tự khó dần theo đợt mà
- * không phải chỉnh riêng. Chỉ số trong `enemies.ts` luôn là chỉ số ở đợt 1 của màn đầu. Đường cong tính theo `n` là
- * số đợt đã qua: `base + linear * n + quadratic * n * n`.
+ * Luật cân bằng chung. Mọi loại quái và boss đều đi qua các đường cong này, nên nội dung mới tự khó dần theo màn mà
+ * không phải chỉnh riêng. Chỉ số trong `enemies.ts` luôn là chỉ số lúc mở màn. Đường cong tính theo mức áp lực `n`,
+ * xem `PRESSURE`: `base + linear * n + quadratic * n * n`.
  */
 
 export interface Curve {
@@ -13,9 +13,9 @@ export interface Curve {
 /** `minion` là quái thường, `elite` là quái to và ít, `boss` đứng một mình. */
 export type EnemyRank = 'minion' | 'elite' | 'boss';
 
-/** Hệ số nhân máu và sát thương của quái theo đợt. */
+/** Hệ số nhân máu và sát thương của quái theo mức áp lực. */
 export const POWER_CURVE: Readonly<Record<'hp' | 'damage', Curve>> = {
-  hp: { base: 1, linear: 0, quadratic: 0.008 },
+  hp: { base: 1, linear: 0, quadratic: 0.0095 },
   damage: { base: 1, linear: 0.01, quadratic: 0 },
 };
 
@@ -33,16 +33,16 @@ export const RANK_GROWTH: Readonly<Record<EnemyRank, Readonly<Record<'hp' | 'dam
  */
 export const WAVE_RULES = {
   budget: { base: 10, linear: 10, quadratic: 1.15 },
-  /** Loại quái mới tăng dần tới đủ `share` sau chừng này đợt. */
-  rampWaves: 3,
+  /** Loại quái mới tăng dần tới đủ `share` trong chừng này mức áp lực. */
+  ramp: 3,
   /** Hết `duration` giây thì đợt kế tiếp tới, dù quái cũ còn hay hết. */
-  duration: { base: 16, perWave: 2, max: 32 },
+  duration: { base: 16, linear: 2, max: 32 },
   /** Quái của một đợt ra hết trong phần này của `duration`. */
   spawnWindow: 0.6,
   /** Hai tốp không ra sát nhau hơn mức này, tính bằng giây. */
   minPackInterval: 0.1,
-  /** Nút thả thêm quái dùng tỉ lệ các loại của đợt này. */
-  burstWave: 7,
+  /** Nút thả thêm quái dùng tỉ lệ các loại ở mức áp lực này. */
+  burstPressure: 6,
 } as const;
 
 /**
@@ -51,16 +51,40 @@ export const WAVE_RULES = {
  */
 export const THREAT = { hpUnit: 10, damageUnit: 5, hpWeight: 0.8 } as const;
 
+/**
+ * Độ khó đi theo phần thời gian đã qua của màn, không theo số đợt: `n = mức cuối màn * tiến độ ^ exponent`. Hết giờ thì
+ * giữ nguyên mức cuối. Mức cuối là `full` ở màn có `maxLevel` bằng `fullAtLevel`, và cao hay thấp theo số thẻ người
+ * chơi nhận được: `full * ((maxLevel - 1) / (fullAtLevel - 1)) ^ levelExponent`.
+ */
+export const PRESSURE = { full: 21, fullAtLevel: 25, levelExponent: 0.8, exponent: 0.8 } as const;
+
+/**
+ * Nhịp lên cấp. XP cần cho từng cấp tự tính từ lượng XP mà quái của màn mang theo, để người chơi đạt `maxLevel` khi
+ * màn đã qua `finishAt`.
+ */
+export const LEVEL_PACE = {
+  finishAt: 0.97,
+  /** Lớn hơn 1 thì các cấp đầu lên nhanh, các cấp sau chậm dần. */
+  exponent: 1.28,
+  /** Phần XP mà người chơi thật sự nhặt được. */
+  collected: 0.9,
+  /** Không cấp nào cần ít XP hơn mức này. */
+  minXp: 5,
+} as const;
+
 export type StageId = 'stage_1';
 
 export interface StageDefinition {
+  /** Độ dài của màn. Độ khó và nhịp lên cấp tự co giãn theo. */
+  durationMinutes: number;
+  /** Cấp cao nhất trong màn. Mỗi cấp sau cấp 1 là một lần chọn thẻ. */
+  maxLevel: number;
   /** Nhân với máu và sát thương của mọi quái trong màn. */
   power: number;
   /** Nhân với ngân sách của mọi đợt. */
   budget: number;
 }
 
-/** Độ khó riêng của từng màn. */
 export const STAGES: Readonly<Record<StageId, StageDefinition>> = {
-  stage_1: { power: 1, budget: 1 },
+  stage_1: { durationMinutes: 10, maxLevel: 25, power: 1, budget: 1 },
 };

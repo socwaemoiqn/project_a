@@ -19,14 +19,19 @@ export const PASSIVES: Readonly<Record<PassiveId, PassiveDefinition>> = {
   cooldown: { perLevel: -0.06, maxLevel: 5, weight: 5 },
 };
 
-/** Trọng số của thẻ vũ khí: nhận vũ khí mới, và nâng vũ khí đang có. */
-export const WEAPON_WEIGHT = { unlock: 10, upgrade: 8 } as const;
+/** Trọng số của thẻ vũ khí: nhận vũ khí mới, nâng vũ khí đang có, và tiến hoá. */
+export const WEAPON_WEIGHT = { unlock: 6, upgrade: 9, evolve: 40 } as const;
 
 /** Số thẻ mỗi lần lên cấp. */
 export const CHOICE_COUNT = 3;
 
-/** XP để lên cấp kế: `base + linear * n + quadratic * n * n`, với `n` là cấp hiện tại trừ 1. */
-export const XP_CURVE = { base: 10, linear: 5, quadratic: 1 } as const;
+/** Tu vi đi kèm phải đạt cấp này thì vũ khí ở cấp tối đa mới tiến hoá được. */
+export const EVOLUTION_PASSIVE_LEVEL = 1;
+
+/** Số lượt đổi thẻ và bỏ qua trong một ván. Bỏ qua thì hồi `SKIP_HEAL` phần máu. */
+export const REROLLS = 3;
+export const SKIPS = 3;
+export const SKIP_HEAL = 0.2;
 
 /** Khi mọi thứ đã đạt cấp tối đa thì lên cấp chỉ hồi chừng này phần máu, và game không dừng. */
 export const MAXED_HEAL = 0.25;
@@ -52,7 +57,7 @@ export const ORB_TIERS = [
   { minXp: 10, color: 0xffc93d, size: 0.54 },
 ] as const;
 
-/** Một thẻ để chọn khi lên cấp. `level` là cấp sẽ đạt được; vũ khí ở cấp 1 là vũ khí mới. */
+/** Một thẻ để chọn khi lên cấp. `level` là cấp sẽ đạt được; vũ khí ở cấp 1 là vũ khí mới, quá cấp cuối là tiến hoá. */
 export type UpgradeChoice =
   | { kind: 'weapon'; id: WeaponId; level: number }
   | { kind: 'passive'; id: PassiveId; level: number };

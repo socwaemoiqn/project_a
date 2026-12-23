@@ -72,17 +72,17 @@ export class SpawnSystem {
   restart(): void {
     this.wave = this.waveTime = this.packTime = 0;
     this.breather = HORDE.breather;
-    this.context.difficulty.setWave(1);
+    this.context.difficulty.restart();
     for (const id of ENEMY_IDS) this.queue[id] = 0;
     for (const enemy of this.context.enemies.active) enemy.vanish();
     this.context.onWave(0);
   }
 
-  /** Thả ngay một lượng lớn quái, theo tỉ lệ của `WAVE_RULES.burstWave`. Dùng để thử tải; quá sức chứa thì phần dư bị bỏ. */
+  /** Thả ngay một lượng lớn quái, theo tỉ lệ của `WAVE_RULES.burstPressure`. Dùng để thử tải; quá sức chứa thì phần dư bị bỏ. */
   burst(count: number): void {
     if (!this.enabled) return;
     const counts = { ...this.queue };
-    this.context.difficulty.composeWave(WAVE_RULES.burstWave, counts);
+    this.context.difficulty.composeWave(counts, WAVE_RULES.burstPressure);
     const total = ENEMY_IDS.reduce((sum, id) => sum + counts[id], 0);
     for (let i = 0; i < count; i++) {
       let pick = Math.random() * total;
@@ -119,7 +119,8 @@ export class SpawnSystem {
   }
 
   private updateWaves(dt: number): void {
-    const { enemies } = this.context;
+    const { enemies, difficulty } = this.context;
+    difficulty.advance(dt);
     if (this.breather > 0) {
       this.breather -= dt;
       if (this.breather <= 0) this.startWave(this.wave + 1);
@@ -130,7 +131,7 @@ export class SpawnSystem {
     const waiting = this.countQueue();
     if (waiting === 0) {
       if (enemies.active.length === 0) this.breather = HORDE.breather;
-      else if (this.waveTime >= this.context.difficulty.durationOf(this.wave)) this.startWave(this.wave + 1);
+      else if (this.waveTime >= difficulty.waveDuration) this.startWave(this.wave + 1);
       return;
     }
     if (this.packTime > 0) return;
@@ -148,9 +149,9 @@ export class SpawnSystem {
     this.wave = wave;
     this.waveTime = this.packTime = 0;
     const { difficulty } = this.context;
-    difficulty.setWave(wave);
-    difficulty.composeWave(wave, this.queue);
-    this.packInterval = difficulty.packIntervalOf(wave, this.countQueue());
+    difficulty.beginWave();
+    difficulty.composeWave(this.queue);
+    this.packInterval = difficulty.packIntervalOf(this.countQueue());
     this.context.onWave(wave);
   }
 

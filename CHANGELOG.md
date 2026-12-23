@@ -2,6 +2,15 @@
 
 Số version hiện ở panel bên trái của game, đọc từ `package.json`. Mục mới nhất nằm trên cùng.
 
+## 0.13.0 - 2026-12-23
+
+- Hai vũ khí tự động mới: Thiên Lôi Phù (sét giáng ngẫu nhiên) và Phong Hoả Luân (bánh xe bay ra rồi quay về). Mỗi ván vẫn chỉ mang được 3 vũ khí.
+- Tiến hoá: vũ khí cấp 5 cùng tu vi phù hợp sẽ ra thẻ đổi sang dạng mới, ví dụ Ngự Kiếm Thuật và Kiếm Ý thành Vạn Kiếm Quy Tông. Mỗi thẻ ghi sẵn nó tiến hoá cùng gì.
+- Khi lên cấp có 3 lượt đổi thẻ (R) và 3 lượt bỏ qua để hồi 20% máu (X) mỗi ván.
+- Số sát thương của vũ khí tự động nhỏ và mờ hơn.
+- Mỗi màn khai báo thời lượng và cấp tối đa trong `STAGES`. Độ khó đi theo thời gian của màn, XP cần cho từng cấp tự tính. Màn 1 là 10 phút, cấp tối đa 25.
+- Máy chơi thử tự đọc màn đang chơi, và biết tạt qua nhặt Linh Thạch.
+
 ## 0.12.0 - 2026-12-23
 
 - Camera mặc định lùi ra xa và nâng điểm nhìn lên mức tối đa, để thấy gần như cả sân.

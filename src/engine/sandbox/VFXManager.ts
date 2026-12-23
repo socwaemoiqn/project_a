@@ -143,7 +143,10 @@ const SLASH_TRAVEL = 0.5;
 const SLASH_TIME = 0.24;
 const MIST_COLOR = 0xd4f3e8;
 const SLASH_POOL = 4;
-const SHOCKWAVE_POOL = 5;
+const SHOCKWAVE_POOL = 10;
+const BOLT_POOL = 24;
+const BOLT_TIME = 0.22;
+const BOLT_WIDTH = 0.9;
 /** Đoá sen của Thanh Liên Trận nở ra rồi tan trong chừng này giây. */
 const PULSE_TIME = 0.55;
 const FLASH_POOL = 5;
@@ -248,6 +251,10 @@ export class VFXManager {
   private nextSlash = 0;
   private readonly shockwaves: TimedFx[] = [];
   private nextShockwave = 0;
+  private readonly bolts: TimedFx[] = [];
+  private nextBolt = 0;
+  private readonly boltAxis = { x: new THREE.Vector3(), y: new THREE.Vector3(), z: new THREE.Vector3() };
+  private readonly boltBasis = new THREE.Matrix4();
   private readonly flashes: TimedFx[] = [];
   private nextFlash = 0;
   /** Luôn có mặt trong scene với cường độ 0, để bật sáng không phải compile lại shader. */
@@ -294,6 +301,8 @@ export class VFXManager {
 
     for (let i = 0; i < SHOCKWAVE_POOL; i++) this.shockwaves.push(this.createShockwave());
     for (let i = 0; i < FLASH_POOL; i++) this.flashes.push(this.createFlash());
+    const boltGeometry = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
+    for (let i = 0; i < BOLT_POOL; i++) this.bolts.push(this.createBolt(boltGeometry));
 
     const petalMaterial = fxMaterial(/* glsl */ `
       float halfWidth = 0.25 * max(0.0, sin(3.14159 * pow(clamp(vPos.y, 0.0, 1.0), 0.65)));
@@ -468,6 +477,22 @@ export class VFXManager {
     this.lightLevel = intensity;
   }
 
+  /** Tia sét nối hai điểm, mặt phẳng quay về phía camera. */
+  bolt(fromX: number, fromY: number, fromZ: number, toX: number, toY: number, toZ: number, billboard: THREE.Quaternion, color: number): void {
+    const fx = this.bolts[this.nextBolt];
+    this.nextBolt = (this.nextBolt + 1) % BOLT_POOL;
+    const { x, y, z } = this.boltAxis;
+    y.set(toX - fromX, toY - fromY, toZ - fromZ);
+    const length = Math.max(0.01, y.length());
+    y.divideScalar(length);
+    x.crossVectors(y, z.set(0, 0, 1).applyQuaternion(billboard)).normalize();
+    z.crossVectors(x, y);
+    fx.mesh.quaternion.setFromRotationMatrix(this.boltBasis.makeBasis(x, y, z));
+    fx.mesh.position.set(fromX, fromY, fromZ);
+    fx.mesh.scale.set(BOLT_WIDTH, length, 1);
+    this.start(fx, color);
+  }
+
   /** Một hạt đuôi phía sau vật thể đang bay. */
   trail(x: number, y: number, z: number, color: number): void {
     this.sparks.spawn(
@@ -588,6 +613,7 @@ export class VFXManager {
       this.advance(fx, dt);
     }
     for (const fx of this.shockwaves) this.advance(fx, dt);
+    for (const fx of this.bolts) this.advance(fx, dt);
     for (const fx of this.flashes) {
       this.advance(fx, dt);
       if (fx.mesh.visible) fx.mesh.quaternion.copy(camera.quaternion);
@@ -623,6 +649,22 @@ export class VFXManager {
       material,
       0.5,
     );
+  }
+
+  /** Tia sét gãy khúc dọc trục y, từ 0 đến 1. Hình đổi vài lần trong lúc hiện nên trông như nhấp nháy. */
+  private createBolt(geometry: THREE.PlaneGeometry): TimedFx {
+    const material = fxMaterial(/* glsl */ `
+      float seed = floor(uProgress * 4.0) * 7.0 + 1.0;
+      float cell = vPos.y * 9.0;
+      float from = fract(sin((floor(cell) + seed) * 12.9898) * 43758.5453);
+      float to = fract(sin((floor(cell) + 1.0 + seed) * 12.9898) * 43758.5453);
+      float path = (mix(from, to, fract(cell)) - 0.5) * 0.7 * smoothstep(0.0, 0.12, vPos.y) * smoothstep(1.0, 0.88, vPos.y);
+      float d = abs(vPos.x - path);
+      float core = smoothstep(0.07, 0.02, d);
+      a = (core + smoothstep(0.28, 0.0, d) * 0.45) * (1.0 - uProgress);
+      color = mix(uColor, vec3(1.0), core * 0.8);
+    `);
+    return this.addTimed(new THREE.Mesh(geometry, material), material, BOLT_TIME);
   }
 
   private createFlash(): TimedFx {

@@ -23,6 +23,12 @@ export interface CombatTarget {
   update?(dt: number): void;
 }
 
+/**
+ * Mức hiệu ứng của một lần trúng đòn. `full` có chớp trúng đòn, `light` chỉ có tia lửa, `auto` như `light` nhưng số sát
+ * thương nhỏ và mờ, dành cho vũ khí tự động.
+ */
+export type HitStyle = 'full' | 'light' | 'auto';
+
 /** Một đòn quét quanh người chơi. */
 export interface Strike {
   reach: number;
@@ -149,19 +155,21 @@ export class CombatSystem {
 
   /**
    * Gây sát thương lên một mục tiêu, kèm số, tia lửa và việc tính quái bị diệt.
-   * @param isMain vẽ chớp trúng đòn đầy đủ. Vũ khí tự động chỉ có vài tia lửa để không che mất đòn chính.
    * @returns false nếu đòn không có tác dụng
    */
-  hurt(target: CombatTarget, hit: IncomingHit, color: number, isMain = false): boolean {
+  hurt(target: CombatTarget, hit: IncomingHit, color: number, style: HitStyle = 'auto'): boolean {
     if (!target.receiveHit(hit)) return false;
     const { vfx, numbers } = this.context;
     const { damage } = hit;
     const { x, z } = target.position;
     const side = Math.sign(hit.directionX);
-    const isHeavy = damage >= HEAVY_DAMAGE;
-    if (isMain) vfx.impact(x - side * 0.2, 1, z + 0.3, side, color, isHeavy ? 1.3 : 0.9);
+    // Đòn tự động mạnh đến đâu cũng không tô vàng, để màu vàng luôn là của đòn chém tay và chiêu.
+    const isHeavy = damage >= HEAVY_DAMAGE && style !== 'auto';
+    if (style === 'full') vfx.impact(x - side * 0.2, 1, z + 0.3, side, color, isHeavy ? 1.3 : 0.9);
     else vfx.sparkBurst(x, 0.8, z + 0.3, side, 3, color);
-    if (damage > 0) numbers.spawn(x, 1.75, z + 0.3, damage, isHeavy ? 0xffb52e : 0xffffff, isHeavy ? 1.35 : 1);
+    if (damage > 0) {
+      numbers.spawn(x, 1.75, z + 0.3, damage, isHeavy ? 0xffb52e : 0xffffff, isHeavy ? 1.35 : 1, style === 'auto');
+    }
     if (target instanceof Enemy && !target.isAlive) this.onKill(target);
     return true;
   }
@@ -189,7 +197,7 @@ export class CombatSystem {
     const dz = target.position.z - player.position.z;
     if (Math.hypot(dx, dz) > strike.reach + target.radius) return false;
     if (Math.abs(Math.atan2(dz, dx * player.facing)) > strike.halfArc) return false;
-    return this.hurt(target, { damage, directionX: dx, directionZ: dz, knockback }, color, order < FULL_IMPACTS);
+    return this.hurt(target, { damage, directionX: dx, directionZ: dz, knockback }, color, order < FULL_IMPACTS ? 'full' : 'light');
   }
 
   private onKill(enemy: Enemy): void {

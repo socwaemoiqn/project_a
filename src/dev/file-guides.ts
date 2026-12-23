@@ -63,9 +63,12 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/systems/ItemSystem.ts', 'src/engine/sandbox/SandboxEngine.ts'],
   },
   'src/data/difficulty.ts': {
-    summary: 'Luật cân bằng chung: quái mạnh lên theo đợt, cách tạo ra mỗi đợt, độ khó của từng hạng quái và từng màn.',
+    summary: 'Luật cân bằng chung: quái mạnh lên theo thời gian của màn, cách tạo ra mỗi đợt, nhịp lên cấp, độ khó của từng hạng quái và từng màn.',
     tweaks: [
-      'Máu và sát thương tăng theo đợt: POWER_CURVE, RANK_GROWTH.',
+      'Màn dài bao lâu, cấp tối đa: durationMinutes và maxLevel trong STAGES.',
+      'Độ khó dồn về đầu hay cuối màn: PRESSURE.',
+      'Lên cấp nhanh hay chậm: LEVEL_PACE.',
+      'Máu và sát thương tăng dần: POWER_CURVE, RANK_GROWTH.',
       'Đợt đông hay thưa, dài hay ngắn: WAVE_RULES.',
       'Cách tính độ nguy hiểm và XP: THREAT.',
       'Độ khó của màn: STAGES.',
@@ -73,15 +76,15 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/systems/DifficultySystem.ts', 'src/data/enemies.ts', 'src/data/upgrades.ts'],
   },
   'src/data/weapons.ts': {
-    summary: 'Chỉ số từng cấp của ba vũ khí tự động và vũ khí khởi đầu của mỗi nhân vật.',
-    tweaks: ['Sát thương, hồi chiêu, số kiếm, bán kính: levels trong WEAPONS.', 'Vũ khí có sẵn lúc đầu: STARTING_WEAPON.'],
+    summary: 'Chỉ số từng cấp và dạng tiến hoá của các vũ khí tự động, số ô vũ khí và vũ khí khởi đầu của mỗi nhân vật.',
+    tweaks: ['Sát thương, hồi chiêu, số kiếm, bán kính: levels trong WEAPONS.', 'Tiến hoá cần tu vi nào, mạnh ra sao: evolution trong WEAPONS.', 'Số vũ khí mang theo: WEAPON_SLOTS.', 'Vũ khí có sẵn lúc đầu: STARTING_WEAPON.'],
     related: ['src/engine/systems/WeaponSystem.ts', 'src/engine/systems/UpgradeSystem.ts', 'src/data/locale.ts'],
   },
   'src/data/upgrades.ts': {
-    summary: 'Tu vi bị động, trọng số bốc thẻ, XP cần để lên cấp và Linh Thạch.',
+    summary: 'Tu vi bị động, trọng số bốc thẻ, lượt đổi thẻ và bỏ qua, và Linh Thạch.',
     tweaks: [
       'Mỗi cấp tu vi tăng bao nhiêu: PASSIVES.',
-      'Lên cấp nhanh hay chậm: XP_CURVE.',
+      'Số lượt đổi thẻ, bỏ qua và máu hồi khi bỏ qua: REROLLS, SKIPS, SKIP_HEAL.',
       'Thẻ nào hay ra: weight trong PASSIVES và WEAPON_WEIGHT.',
       'Tầm hút Linh Thạch: XP_ORB.magnetRadius.',
     ],
@@ -296,8 +299,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/enemies.ts', 'src/engine/core/AssetRegistry.ts', 'src/engine/character/CharacterPartsFactory.ts'],
   },
   'src/engine/entities/Projectile.ts': {
-    summary: 'Trạng thái của một thanh phi kiếm đang bay, nằm trong ObjectPool.',
-    tweaks: ['Tốc độ, tầm bay và sức xuyên không nằm ở đây mà ở WEAPONS.ngu_kiem trong weapons.ts.'],
+    summary: 'Trạng thái của một thanh phi kiếm hoặc bánh Phong Hoả Luân đang bay, nằm trong ObjectPool.',
+    tweaks: ['Tốc độ, tầm bay và sức xuyên không nằm ở đây mà ở WEAPONS trong weapons.ts.'],
     related: ['src/engine/systems/WeaponSystem.ts', 'src/data/weapons.ts'],
   },
   'src/engine/entities/XPOrb.ts': {
@@ -306,20 +309,20 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/systems/PickupSystem.ts', 'src/data/upgrades.ts'],
   },
   'src/engine/entities/SpriteBatch.ts': {
-    summary: 'Vẽ nhiều tấm pixel art giống nhau bằng một InstancedMesh, dùng cho phi kiếm và Linh Thạch.',
-    tweaks: ['Hình vẽ không nằm ở đây mà ở SWORD trong WeaponSystem.ts và GEM trong PickupSystem.ts.'],
+    summary: 'Vẽ nhiều tấm pixel art giống nhau bằng một InstancedMesh, dùng cho phi kiếm, bánh xe lửa và Linh Thạch.',
+    tweaks: ['Hình vẽ không nằm ở đây mà ở SWORD và WHEEL trong WeaponSystem.ts và GEM trong PickupSystem.ts.'],
     related: ['src/engine/systems/WeaponSystem.ts', 'src/engine/systems/PickupSystem.ts'],
   },
   'src/engine/systems/DifficultySystem.ts': {
-    summary: 'Biến số đợt và màn thành độ khó: hệ số máu và sát thương, thành phần và nhịp của mỗi đợt, XP của từng loại quái.',
+    summary: 'Biến thời gian đã qua của màn thành độ khó: hệ số máu và sát thương, thành phần và nhịp của mỗi đợt, XP cho từng cấp.',
     tweaks: ['Mọi con số nằm trong difficulty.ts. Kiểm tra kết quả bằng skill balance-game.'],
     related: ['src/data/difficulty.ts', 'src/engine/systems/SpawnSystem.ts', 'src/engine/entities/Enemy.ts'],
   },
   'src/engine/systems/WeaponSystem.ts': {
-    summary: 'Chạy ba vũ khí tự động: phi kiếm tìm mục tiêu gần nhất, kiếm trận xoay quanh thân và sóng sen theo nhịp.',
+    summary: 'Chạy các vũ khí tự động và dạng tiến hoá: phi kiếm, kiếm trận xoay quanh thân, sóng sen, sét giáng và bánh xe lửa.',
     tweaks: [
       'Chỉ số không nằm ở đây mà ở WEAPONS trong weapons.ts.',
-      'Hình thanh kiếm: SWORD, SWORD_COLORS.',
+      'Hình thanh kiếm và bánh xe: SWORD, SWORD_COLORS, WHEEL, WHEEL_COLORS.',
       'Độ cao kiếm bay và độ dày vệt sáng: FLY_HEIGHT, TRAIL_INTERVAL.',
     ],
     related: ['src/data/weapons.ts', 'src/engine/systems/CombatSystem.ts', 'src/engine/sandbox/VFXManager.ts'],
@@ -339,7 +342,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/items.ts', 'src/engine/entities/SpriteBatch.ts', 'src/engine/sandbox/SandboxEngine.ts'],
   },
   'src/engine/systems/UpgradeSystem.ts': {
-    summary: 'Luật lên cấp: cộng XP, bốc thẻ theo trọng số, giữ cấp của vũ khí và hệ số tu vi.',
+    summary: 'Luật lên cấp: cộng XP, bốc thẻ theo trọng số, đổi thẻ, bỏ qua, mở thẻ tiến hoá, giữ cấp của vũ khí và hệ số tu vi.',
     tweaks: ['Mọi con số nằm trong upgrades.ts và weapons.ts.'],
     related: ['src/data/upgrades.ts', 'src/data/weapons.ts', 'src/engine/sandbox/SandboxEngine.ts'],
   },

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Strings } from '../data/locale';
-import { WEAPONS, type WeaponId } from '../data/weapons';
+import { WEAPON_SLOTS, WEAPONS, type WeaponId } from '../data/weapons';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import { UpgradeIcon } from './weaponIcons';
 
@@ -22,8 +22,9 @@ export function ProgressHUD({ bus, strings }: ProgressHUDProps) {
       bus.on('progress:change', setProgress, { replay: true }),
       // Dữ liệu liên tục: ghi thẳng vào DOM, không re-render.
       bus.on('telemetry', ({ xp, xpNeeded }) => {
-        if (bar.current) bar.current.style.transform = `scaleX(${(xp / xpNeeded).toFixed(3)})`;
-        if (text.current) text.current.textContent = `${xp} / ${xpNeeded}`;
+        // `xpNeeded` bằng 0 là đã đạt cấp tối đa: thanh đầy, chữ do nhãn riêng hiện.
+        if (bar.current) bar.current.style.transform = `scaleX(${xpNeeded > 0 ? (xp / xpNeeded).toFixed(3) : 1})`;
+        if (text.current) text.current.textContent = xpNeeded > 0 ? `${xp} / ${xpNeeded}` : '';
       }),
     ];
     return () => subscriptions.forEach((unsubscribe) => unsubscribe());
@@ -38,16 +39,19 @@ export function ProgressHUD({ bus, strings }: ProgressHUDProps) {
         <div className="xp-meter">
           <div ref={bar} className="xp-fill" />
           <span ref={text} className="xp-text" />
+          {progress?.isMaxLevel && <span className="xp-text">{strings.maxLevel}</span>}
         </div>
       </div>
       <ul className="weapon-slots" aria-label={strings.weaponSlots}>
-        {WEAPON_IDS.map((_, slot) => {
+        {Array.from({ length: WEAPON_SLOTS }, (_, slot) => {
           const id = owned[slot];
           if (!id || !progress) return <li key={slot} className="weapon-slot" />;
+          const isEvolved = progress.weapons[id] > WEAPONS[id].levels.length;
+          const { name } = isEvolved ? strings.evolutions[id] : strings.upgrades[id];
           return (
-            <li key={slot} className="weapon-slot" data-weapon={id} title={strings.upgrades[id].name}>
+            <li key={slot} className="weapon-slot" data-weapon={id} data-evolved={isEvolved || undefined} title={name}>
               <UpgradeIcon id={id} />
-              <span>{progress.weapons[id]}</span>
+              <span>{isEvolved ? '★' : progress.weapons[id]}</span>
             </li>
           );
         })}

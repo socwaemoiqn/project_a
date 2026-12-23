@@ -1,6 +1,10 @@
 import * as THREE from 'three';
 
-const MAX_NUMBERS = 64;
+const MAX_NUMBERS = 96;
+/** Các ô đầu dành riêng cho số nổi bật, để số của vũ khí tự động không đẩy chúng đi. */
+const MAIN_NUMBERS = 32;
+/** Số của vũ khí tự động nhỏ và mờ hơn, để đòn chém tay nổi bật. */
+const MINOR_STYLE = { scale: 0.62, alpha: 0.5 } as const;
 const MAX_DIGITS = 4;
 const CELL_WIDTH = 40;
 const CELL_HEIGHT = 56;
@@ -10,6 +14,7 @@ interface FloatingNumber {
   age: number;
   value: number;
   scale: number;
+  alpha: number;
   position: THREE.Vector3;
   driftX: number;
 }
@@ -29,7 +34,8 @@ export class DamageNumbers {
   private readonly digitScale = new THREE.Vector3();
   private readonly matrix = new THREE.Matrix4();
   private readonly color = new THREE.Color();
-  private next = 0;
+  private nextMain = 0;
+  private nextMinor = 0;
 
   constructor() {
     const atlas = new THREE.CanvasTexture(paintDigits());
@@ -73,18 +79,28 @@ export class DamageNumbers {
     this.mesh.renderOrder = 20;
     for (let i = 0; i < this.mesh.count; i++) this.mesh.setColorAt(i, this.color);
     for (let i = 0; i < MAX_NUMBERS; i++) {
-      this.numbers.push({ age: LIFETIME, value: 0, scale: 1, position: new THREE.Vector3(), driftX: 0 });
+      this.numbers.push({ age: LIFETIME, value: 0, scale: 1, alpha: 1, position: new THREE.Vector3(), driftX: 0 });
     }
   }
 
-  /** Hiện một số tại vị trí cho trước. Khi hết chỗ, số cũ nhất bị thay. */
-  spawn(x: number, y: number, z: number, amount: number, color: number, scale = 1): void {
-    const index = this.next;
-    this.next = (index + 1) % MAX_NUMBERS;
+  /**
+   * Hiện một số tại vị trí cho trước. Khi hết chỗ, số cũ nhất cùng loại bị thay.
+   * @param isMinor số phụ: nhỏ, mờ và không chiếm chỗ của số chính
+   */
+  spawn(x: number, y: number, z: number, amount: number, color: number, scale = 1, isMinor = false): void {
+    let index: number;
+    if (isMinor) {
+      index = MAIN_NUMBERS + this.nextMinor;
+      this.nextMinor = (this.nextMinor + 1) % (MAX_NUMBERS - MAIN_NUMBERS);
+    } else {
+      index = this.nextMain;
+      this.nextMain = (this.nextMain + 1) % MAIN_NUMBERS;
+    }
     const item = this.numbers[index];
     item.age = 0;
     item.value = Math.min(10 ** MAX_DIGITS - 1, Math.max(1, Math.round(amount)));
-    item.scale = scale;
+    item.scale = scale * (isMinor ? MINOR_STYLE.scale : 1);
+    item.alpha = isMinor ? MINOR_STYLE.alpha : 1;
     item.position.set(x + (Math.random() - 0.5) * 0.35, y, z);
     item.driftX = (Math.random() - 0.5) * 0.8;
     this.color.setHex(color);
@@ -109,7 +125,7 @@ export class DamageNumbers {
     const pop = 1 + 0.7 * Math.max(0, 1 - t * 6);
     const size = isAlive ? 0.42 * item.scale * pop : 0;
     const rise = 0.9 * (1 - (1 - t) ** 2);
-    const alpha = Math.min(1, (1 - t) * 2.5);
+    const alpha = Math.min(1, (1 - t) * 2.5) * item.alpha;
 
     const digits = item.value < 10 ? 1 : item.value < 100 ? 2 : item.value < 1000 ? 3 : 4;
     let rest = item.value;
