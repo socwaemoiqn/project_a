@@ -1,10 +1,10 @@
 # Phân tích khối lượng Phase 9 và Phase 11
 
-Ngày 2026-12-24. File này dùng để bàn giao cho thread mới, nơi sẽ tối ưu hai phase. Phần "Đề xuất" chưa được người dùng chốt, nên các file phase chưa sửa theo.
+Ngày 2026-12-24. Người dùng đã chốt cách chia và các file phase đã sửa theo. File này giữ lại lý do và chỗ tra cứu. "Phase 9" và "Phase 11" ở đây là bản cũ, trước khi chia.
 
 ## Kết luận
 
-Hai phase có 64 mục, trong khi Chương 1 chỉ cần khoảng 40 mục. 24 mục còn lại nên làm sau khi Chương 1 chơi được. Cả hai phase nên tách nhỏ, vì mỗi phase hiện chứa nhiều hệ thống không phụ thuộc nhau.
+Hai phase có 64 mục, trong khi Chương 1 chỉ cần khoảng 40 mục. 24 mục còn lại nên làm sau khi Chương 1 chơi được. Cả hai phase được tách nhỏ, vì mỗi phase cũ chứa nhiều hệ thống không phụ thuộc nhau.
 
 ## Khối lượng từng phần
 
@@ -42,50 +42,56 @@ Hai phase có 64 mục, trong khi Chương 1 chỉ cần khoảng 40 mục. 24 m
 2. **Nhiều màn hình mới:** Phase 9 cần nhân vật, tu luyện và túi trữ vật. Phase 11 cần sổ nhiệm vụ, shop, rèn, công thức và Đổ thạch. Mỗi màn hình phải chạy được với chuột, bàn phím, cảm ứng, màn hình ngang và dọc.
 3. **Bản lưu phình ra:** tiền, cảnh giới, túi đồ, bộ vũ khí gần nhất, nhiệm vụ, hàng trong shop, lượt bảo hiểm.
 
-## Chỗ kế hoạch chưa khớp
+## Chỗ chưa khớp và cách sửa
 
-- [ ] Đột phá cần thắng boss của chương, nhưng boss đó tới Phase 12 mới có. Phase 9 không kiểm tra trọn được.
-- [ ] Phase 9 có bán đồ hàng loạt, còn công thức giá nằm ở Phase 11.
-- [ ] Phase 9 rơi nguyên liệu, nhưng Phase 11 mới có chỗ dùng.
-- [ ] Phase 9 khai báo đủ 5 cảnh giới, trong khi chỉ Chương 1 được làm trước.
-
-## Đề xuất chia lại
-
-| Phase mới | Nội dung | Mục |
-| --- | --- | --- |
-| 9A. Tiền và tu luyện | Bảng chỉ số, tiền, cảnh giới Ngưng Khí, Thiên Nghịch Châu | 16 |
-| 9B. Trang bị | 3 ô trang bị, túi trữ vật, đồ rơi, lực chiến, cân bằng | 12 |
-| 10. Thôn, NPC, hội thoại | Giữ nguyên | |
-| 11. Nhiệm vụ và shop | Nhiệm vụ, shop, đưa tu luyện vào thôn, bảng thu chi | 11 |
-| 12. Chương 1 | Thêm trận độ kiếp bản đơn giản ở cuối chương: chỉ né thiên lôi, dùng lại Thiên Phạt của Phase 6 | thêm 1 |
-| 13. Rèn và Đổ thạch | Cường hoá, phân giải, bốc lại dòng, Đổ thạch | 12 |
-| 14. Luyện đan và pháp bảo | Nguyên liệu, công thức, luyện đan, pháp bảo, bộ trang bị | 6 |
-| 15. Tâm ma và chiêu mới | Tâm ma dùng bộ vũ khí của người chơi, chiêu theo cảnh giới | 6 |
-
-Phase 13 đến 15 độc lập với nhau, nên chọn làm cái nào trước cũng được, kể cả xen giữa các chương sau.
-
-Số mục khớp với hiện tại: 16 + 12 + 1 + 3 mục nhóm chiêu + 3 mục Tâm ma + 1 bộ trang bị + 1 nguyên liệu là 37 của Phase 9. 11 + 12 + 4 là 27 của Phase 11.
-
-## Cách làm gọn hơn
-
-- **Một màn hình dạng danh sách dùng chung** cho túi đồ, shop, rèn và công thức: danh sách bên trái, chi tiết và so sánh bên phải.
-- **Một bộ bốc thưởng dùng chung** cho đồ rơi, rương, hàng trong shop và Đổ thạch, có sẵn tỉ lệ hiển thị và bảo hiểm.
-- **Mọi giao dịch qua một cửa:** kiểm tra đủ tiền, trừ, trao đồ rồi lưu một lần. Tránh tiền âm và nhận thưởng hai lần.
-- **Trần sức mạnh chung** cho mọi nguồn ngoài ván, thay vì đặt riêng cho từng hệ thống. Thêm hệ thống mới thì chia lại phần, không cộng thêm.
-
-## Việc cho thread mới
-
-- [ ] Người dùng chốt ba câu ở dưới.
-- [ ] Tách file phase 9 thành 9A và 9B, thu gọn phase 11, tạo phase 13 đến 15. Không làm mất mục nào.
-- [ ] Sửa bốn chỗ chưa khớp ở trên.
-- [ ] Thiết kế bốn phần dùng chung ở mục "Cách làm gọn hơn", rồi ghi vào phase dùng tới đầu tiên.
-- [ ] Cập nhật bảng thứ tự và bảng ý tưởng trong [README.md](README.md), cùng [backlog.md](backlog.md).
-- [ ] Chỉ sửa kế hoạch, không viết tính năng.
-
-## Cần người dùng chốt
-
-| Câu hỏi | Gợi ý |
+| Chỗ chưa khớp | Cách sửa |
 | --- | --- |
-| Dời Đổ thạch ra sau Chương 1? | Có. Nó không ảnh hưởng cốt truyện và có 8 mục |
-| Dời Tâm ma ra sau Chương 1, thay bằng độ kiếp né sét? | Có. Đây là phần đắt nhất, và lúc đó đã có nhiều vũ khí để Tâm ma dùng |
-| Cường hoá trang bị có cần cho Chương 1 không? | Chưa. Tu luyện và shop đã đủ chỗ tiêu tiền |
+| Đột phá cần boss chương, nhưng boss đó tới Phase 12 mới có | Điều kiện đột phá là dữ liệu. 9A thử bằng boss sẵn có, Phase 12 gắn boss chương và trận độ kiếp |
+| Bán đồ hàng loạt có trước công thức giá | Công thức giá chuyển lên 9B, Phase 11 dùng lại |
+| Nguyên liệu rơi trước khi có chỗ dùng | Nguyên liệu theo map chuyển sang Phase 14, cùng chỗ với công thức |
+| Khai báo đủ 5 cảnh giới quá sớm | 9A chỉ có Ngưng Khí và một tầng Trúc Cơ làm đích |
+| Rèn cần nguyên liệu, nhưng nguyên liệu nằm ở Phase 14, trong khi hai phase phải độc lập | Phase 13 có nguyên liệu chung riêng, lấy từ phân giải và đá vỡ |
+| HUD của thôn cần tiền, cảnh giới và túi đồ | Phase 10 ghi rõ cần 9A và 9B |
+
+Hai dòng cuối được tìm thấy khi tách file, không có trong bản phân tích đầu tiên.
+
+## Mỗi phần cũ nay nằm ở đâu
+
+Không mục nào bị bỏ. Số trong ngoặc là số mục.
+
+| Phần cũ | Nơi mới |
+| --- | --- |
+| 9.1 Bảng chỉ số (2), 9.2 Tiền (4), 9.5 Thiên Nghịch Châu (4) | 9A |
+| 9.3 Tu luyện, cảnh giới (9) | 9A (6), 15 (3: tách chiêu, mở chiêu mới, hiệu ứng theo cảnh giới) |
+| 9.4 Độ kiếp, Tâm ma (4) | 12 (1: trận độ kiếp), 15 (3: Tâm ma) |
+| 9.6 Trang bị (5) | 9B (4), 14 (1: bộ trang bị) |
+| 9.7 Đồ rơi (4) | 9B (3), 14 (1: nguyên liệu theo map) |
+| 9.8 Lực chiến (3), 9.9 Cân bằng (2) | 9B |
+| 11.1 Nhiệm vụ (5), 11.2 Shop (3), 11.5 Tu luyện vào thôn (1) | 11 |
+| 11.3 Thợ rèn (3), 11.6 Đổ thạch (8) | 13 |
+| 11.4 Luyện đan, pháp bảo (4) | 14 |
+| 11.7 Cân bằng tiền (3) | 11 (2), 13 (1: mô phỏng Đổ thạch) |
+
+## Khối lượng sau khi chia
+
+| Phase | Mục cũ | Mục thêm | Tổng |
+| --- | --- | --- | --- |
+| 9A | 16 | 4: cửa giao dịch, đo cảnh giới bằng máy chơi thử, mở khoá nhân vật và skin (2) | 20 |
+| 9B | 12 | 3: công thức giá, màn hình danh sách, bộ bốc thưởng | 15 |
+| 11 | 11 | 0 | 11 |
+| 12, phần chuyển sang | 1 | 0 | 1 |
+| **Trước khi xong Chương 1** | **40** | **7** | **47** |
+| 13 | 12 | 1: nguyên liệu chung | 13 |
+| 14 | 6 | 0 | 6 |
+| 15 | 6 | 0 | 6 |
+| **Sau Chương 1** | **24** | **1** | **25** |
+
+Trước Chương 1 còn 47 mục thay vì 64. Năm mục thêm là phần dùng chung và phần đo, làm một lần rồi các phase sau dùng lại. Hai mục còn lại là mở khoá nhân vật và skin, người dùng yêu cầu ngày 2026-12-24. Trần sức mạnh không tính là mục thêm, vì nó mở rộng mục "không quá khoảng 30%" đã có.
+
+## Đã chốt
+
+Người dùng đồng ý cả ba gợi ý ngày 2026-12-24:
+
+- Dời Đổ thạch ra sau Chương 1.
+- Dời Tâm ma ra sau Chương 1, thay bằng trận độ kiếp né sét.
+- Chương 1 chưa cần cường hoá trang bị.

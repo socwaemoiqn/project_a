@@ -4,7 +4,7 @@ Những việc chưa xếp vào phase nào. Backlog riêng của từng phase n�
 
 ## Đã muốn làm, chưa xếp lịch
 
-- [ ] **Nhân vật khác nhau rõ hơn.** Ba trong bốn nhân vật đang bắt đầu với Ngự Kiếm Thuật. Mỗi người nên có vũ khí khởi đầu và nội tại riêng. Hợp làm cùng Phase 9.
+- [ ] **Nhân vật khác nhau rõ hơn.** Hiện chỉ có Phàm Nhân, các nhân vật khác đang ẩn. Ba trong bốn nhân vật đang bắt đầu với Ngự Kiếm Thuật. Mỗi người nên có vũ khí khởi đầu và nội tại riêng. Hợp làm cùng Phase 15, lúc nhân vật đổi được chiêu.
 - [ ] **Cộng hưởng vũ khí.** Mang đúng một cặp thì có hiệu ứng mới, ví dụ phi kiếm dẫn sét khi có Thiên Lôi Phù. Bắt đầu với 3 cặp. Hợp làm cùng việc thêm kỹ năng.
 - [ ] **Tối ưu và tạo thêm kỹ năng.** Người dùng đã hẹn làm ở giai đoạn sau.
 - [ ] **Thu gọn ảnh hiệu ứng cho điện thoại.**
@@ -13,14 +13,14 @@ Những việc chưa xếp vào phase nào. Backlog riêng của từng phase n�
 
 | Ý tưởng | Mô tả | Hợp với phase |
 | --- | --- | --- |
-| Ngũ hành tương khắc | Vũ khí và quái có hệ, tạo điểm mạnh yếu thật cho map | Sau 9 |
+| Ngũ hành tương khắc | Vũ khí và quái có hệ, tạo điểm mạnh yếu thật cho map | Sau 9B |
 | Linh thú | Đi theo và đánh cùng | Sau 12 |
 | Kỳ ngộ giữa ván | Sự kiện ngẫu nhiên: rương, thương nhân lạ, thử thách đổi thưởng | Sau 8 |
-| Đồ giám và thành tựu | Ghi lại quái, boss, công pháp đã gặp | Sau 9 |
+| Đồ giám và thành tựu | Ghi lại quái, boss, công pháp đã gặp | Sau 9B |
 
 ## Gacha
 
-Người dùng chốt ngày 2026-12-24: Rương nhiều tầng vào Phase 6, Đổ thạch vào Phase 11, Cơ Duyên để sau. Chỉ dùng tiền kiếm trong game, không dùng tiền thật.
+Người dùng chốt ngày 2026-12-24: Rương nhiều tầng vào Phase 6, Đổ thạch vào Phase 11 rồi dời sang Phase 13 cùng ngày, Cơ Duyên để sau. Chỉ dùng tiền kiếm trong game, không dùng tiền thật.
 
 - [ ] **Cơ Duyên.** Dùng Thiên Cơ Lệnh kiếm từ boss để rút trang bị, công pháp hoặc linh thú. Có bảo hiểm và hiện số lượt còn lại. Đồ trùng đổi thành mảnh, đủ mảnh thì chọn món mình muốn. Làm sau khi Đổ thạch chạy ổn.
 

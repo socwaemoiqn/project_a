@@ -18,13 +18,13 @@
 
 | Chỗ | Vấn đề | Phase bị vướng |
 | --- | --- | --- |
-| `WeaponSystem` | Mỗi vũ khí là một hàm riêng gọi thẳng mã của nó, ví dụ `WEAPONS.ngu_kiem`. Thêm một loại phi kiếm thứ hai phải viết lại gần như cả hàm | 9, 11 |
+| `WeaponSystem` | Mỗi vũ khí là một hàm riêng gọi thẳng mã của nó, ví dụ `WEAPONS.ngu_kiem`. Thêm một loại phi kiếm thứ hai phải viết lại gần như cả hàm | 9B, 14, 15 |
 | `EnemyAttackSystem`, `Enemy`, `SandboxEngine` | Một kiểu đòn bị rẽ nhánh `if` ở cả ba file. Mỗi đòn chỉ có một vùng cảnh báo | 6 |
-| `UpgradeSystem.stats` | Chỉ có 5 hệ số và chỉ tính từ tu vi. Phép nhân sát thương nằm rải ở nhiều nơi | 6, 9 |
+| `UpgradeSystem.stats` | Chỉ có 5 hệ số và chỉ tính từ tu vi. Phép nhân sát thương nằm rải ở nhiều nơi | 6, 9A, 9B |
 | `SandboxEngine.useItem` | Vật phẩm nào không phải Đan Dược đều được xử lý như Tụ Linh Phù, nên vật phẩm mới sẽ chạy sai mà không báo lỗi | 6 |
 | `SandboxEngine` | Hơn 900 dòng. Mỗi hệ thống phải được thêm tay vào cập nhật và đặt lại ván, dễ quên | Mọi phase |
-| Sự kiện quái chết | Chỉ có một nơi nhận là `SandboxEngine`. Tiền, nhiệm vụ, đồ rơi và kỷ lục đều cần nghe | 6, 9, 11 |
-| Chiêu | Mọi nhân vật dùng chung một kiểu chiêu nổ tròn, và Giáng Long Chưởng gắn cứng | 9 |
+| Sự kiện quái chết | Chỉ có một nơi nhận là `SandboxEngine`. Tiền, nhiệm vụ, đồ rơi và kỷ lục đều cần nghe | 6, 9A, 9B, 11 |
+| Chiêu | Mọi nhân vật dùng chung một kiểu chiêu nổ tròn, và Giáng Long Chưởng gắn cứng | 15 |
 | `EnemyRenderer` | Tạo sẵn chỗ vẽ 220 con cho mọi loại quái và cập nhật hết mỗi frame, kể cả loại không có trong màn | 8 |
 | `ArenaBuilder` | Một sân cố định. Đã có trong checklist của Phase 8 | 8 |
 
@@ -81,7 +81,7 @@
 
 ## Backlog của phase
 
-- Chiêu của nhân vật theo kiểu, làm khi Phase 9 mở chiêu mới.
+- Chiêu của nhân vật theo kiểu, làm khi Phase 15 mở chiêu mới.
 - Chỉ tạo chỗ vẽ cho loại quái có trong map, làm cùng Phase 8.
 - Nạp dữ liệu từ file JSON để chỉnh không cần build lại. Chưa cần khi chỉ có một người làm.
 

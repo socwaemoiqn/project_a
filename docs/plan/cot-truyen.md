@@ -22,7 +22,7 @@ Phản diện thay đổi theo từng mốc. Không có một kẻ địch chung
 | --- | --- | --- |
 | Tư Đồ Nam | Dạy công pháp, tu luyện | 1 |
 | Thương nhân | Mua bán | 1 |
-| Thợ rèn | Nâng cấp trang bị | 1, tạm gộp với thương nhân để đủ 3 NPC |
+| Thợ rèn | Nâng cấp trang bị | Phase 13, sau khi Chương 1 chơi được. Gộp với thương nhân |
 | Người giao nhiệm vụ | Nhiệm vụ chính và phụ | 1 |
 | Lý Mộ Uyển | Đan dược | 4 |
 

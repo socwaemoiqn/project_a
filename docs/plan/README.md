@@ -12,19 +12,25 @@ Cập nhật: 2026-12-24. Đây là mục lục và thứ tự làm. Mỗi phase
 | [6](phase-06-boss-giai-doan-2-tinh-anh.md) | Boss giai đoạn 2, tinh anh, rương thưởng, Phản đạn, Thẻ Nghịch Thiên, hình boss mới | Lớn | 5B | Chưa làm |
 | [8](phase-08-chon-map-loading.md) | Chọn map, thông tin map, màn hình loading, cảnh boss xuất hiện | Lớn | 5, 6 | Chưa làm |
 | [8B](phase-08b-chuong-1-ban-nho.md) | Bản nhỏ của Chương 1 để thử xem có vui không | Vừa | 8 | Chưa làm |
-| [9](phase-09-canh-gioi-trang-bi.md) | Tiền, tu luyện, cảnh giới, độ kiếp và Tâm ma, Thiên Nghịch Châu, trang bị, lực chiến | Lớn | 5, 8, 8B | Chưa làm |
-| [10](phase-10-thon-npc-hoi-thoai.md) | Thôn đi lại được, NPC, hội thoại, bản đầy đủ | Lớn | 8, 8B | Chưa làm |
-| [11](phase-11-nhiem-vu-shop-ren.md) | Nhiệm vụ, shop, nâng cấp trang bị, luyện đan, rèn pháp bảo, Đổ thạch | Lớn | 9, 10 | Chưa làm |
-| [12](phase-12-chuong-1.md) | Chương 1 hoàn chỉnh | Lớn | 8 đến 11 | Chưa làm |
+| [9A](phase-09a-tien-tu-luyen.md) | Tiền, tu luyện, cảnh giới Ngưng Khí, Thiên Nghịch Châu, mở khoá nhân vật và skin | Vừa | 5, 5B, 8B | Chưa làm |
+| [9B](phase-09b-trang-bi.md) | Trang bị, túi trữ vật, đồ rơi, lực chiến | Lớn | 6, 8, 9A | Chưa làm |
+| [10](phase-10-thon-npc-hoi-thoai.md) | Thôn đi lại được, NPC, hội thoại, bản đầy đủ | Lớn | 8, 8B, 9B | Chưa làm |
+| [11](phase-11-nhiem-vu-shop.md) | Nhiệm vụ và shop | Vừa | 9B, 10 | Chưa làm |
+| [12](phase-12-chuong-1.md) | Chương 1 hoàn chỉnh, có trận độ kiếp né sét | Lớn | 6, 8 đến 11 | Chưa làm |
+| [13](phase-13-ren-do-thach.md) | Rèn và Đổ thạch | Lớn | 11, 12 | Chưa làm |
+| [14](phase-14-luyen-dan-phap-bao.md) | Luyện đan, pháp bảo, bộ trang bị | Vừa | 11, 12 | Chưa làm |
+| [15](phase-15-tam-ma-chieu-moi.md) | Tâm ma và chiêu mới theo cảnh giới | Lớn | 12 | Chưa làm |
 | Sau đó | Chương 2 đến 5, mỗi chương một phase | | 12 | Mới có dàn ý |
 
-Phase 7 (nâng cấp vĩnh viễn) đã gộp vào Phase 9, nên không còn số 7.
+Phase 7 (nâng cấp vĩnh viễn) đã gộp vào Phase 9A, nên không còn số 7.
+
+Phase 13, 14 và 15 độc lập với nhau, nên chọn làm cái nào trước cũng được, kể cả xen giữa các chương sau.
 
 File đi kèm:
 
 - [cot-truyen.md](cot-truyen.md): cốt truyện 5 chương, địa điểm và NPC.
 - [backlog.md](backlog.md): việc chưa xếp vào phase nào.
-- [phan-tich-phase-9-11.md](phan-tich-phase-9-11.md): khối lượng Phase 9 và 11, kèm đề xuất chia nhỏ. Chưa chốt.
+- [phan-tich-phase-9-11.md](phan-tich-phase-9-11.md): vì sao Phase 9 và 11 cũ được chia nhỏ, và mỗi phần cũ nay nằm ở đâu.
 
 ## Vì sao xếp như vậy
 
@@ -35,7 +41,8 @@ File đi kèm:
 5. **Map đi trước thôn.** Hiện `ArenaBuilder` chỉ dựng được đúng một sân cố định. Phase 8 biến sân thành dữ liệu, và thôn dùng lại cách dựng đó.
 6. **Nâng cấp vĩnh viễn gộp vào cảnh giới**, vì nhiều lớp cộng chỉ số riêng rẽ rất khó cân bằng.
 7. **Thôn đi trước nhiệm vụ và shop**, vì cả hai đều do NPC đưa ra.
-8. **Chương 1 đầy đủ ở cuối**, khi đã đủ hệ thống. Lúc đó chủ yếu là làm nội dung.
+8. **Chương 1 đi trước các hệ thống phụ.** Rèn, Đổ thạch, luyện đan và Tâm ma không cần cho cốt truyện Chương 1, nên làm sau khi chương này chơi được trọn vẹn.
+9. **Phần dùng chung làm ở phase cần tới đầu tiên**: cửa giao dịch và trần sức mạnh ở 9A, màn hình danh sách và bộ bốc thưởng ở 9B. Các phase sau chỉ dùng lại.
 
 ## Ý tưởng nằm ở đâu
 
@@ -44,24 +51,27 @@ File đi kèm:
 | Lưu dữ liệu và kỷ lục (đề xuất 1) | 5 |
 | Boss giai đoạn 2 (đề xuất 2) | 6 |
 | Tinh anh giữa màn, rương thưởng (đề xuất 3) | 6 |
-| Nâng cấp vĩnh viễn (đề xuất 4) | 9 |
+| Nâng cấp vĩnh viễn (đề xuất 4) | 9A |
 | Nhạc nền và thanh âm lượng (đề xuất 5) | 5 |
 | Bảng tổng kết chi tiết (đề xuất 6) | 5 |
 | Menu, Save, Load, Setting | 5 |
 | Trang loading, cảnh thông báo khi đánh boss | 8 |
 | Chọn map lớn rồi map nhỏ, theo cốt truyện | 8, nội dung ở 12 |
-| Thông tin map: quái, điểm mạnh yếu, lực chiến đề xuất, đồ rơi | 8, lực chiến và đồ rơi thật ở 9 |
-| Yếu tố RPG: cảnh giới, độ kiếp, trang bị có dòng thuộc tính và bộ | 9 |
+| Thông tin map: quái, điểm mạnh yếu, lực chiến đề xuất, đồ rơi | 8, lực chiến và đồ rơi thật ở 9B |
+| Yếu tố RPG: cảnh giới, độ kiếp, trang bị có dòng thuộc tính và bộ | Cảnh giới 9A, trang bị 9B, độ kiếp 12, bộ trang bị 14 |
 | NPC có thoại mới sau mỗi ván | 10 |
-| Luyện đan, rèn pháp bảo | 11 |
+| Luyện đan, rèn pháp bảo | 14 |
 | Thành trấn đi lại được, NPC, hội thoại NPC và boss | 10 |
 | Phản đạn, Thẻ Nghịch Thiên | 6 |
-| Tâm ma, Thiên Nghịch Châu | 9 |
+| Thiên Nghịch Châu | 9A |
+| Nhân vật và skin mở theo tiến trình | 9A |
+| Tâm ma, chiêu mới theo cảnh giới | 15 |
 | Bài chơi thử tự động | 5 |
 | Rương nhiều tầng | 6 |
-| Đổ thạch | 11 |
+| Đổ thạch | 13 |
 | Cộng hưởng vũ khí, gacha Cơ Duyên | [backlog](backlog.md) |
-| Nhiệm vụ, giao dịch, shop, nâng cấp trang bị | 11 |
+| Nhiệm vụ, giao dịch, shop | 11 |
+| Nâng cấp trang bị | 13 |
 | Hình Yêu Vương bằng nb3-pixel-character-craft | 6 |
 | Ngũ hành, linh thú, kỳ ngộ, đồ giám và thành tựu, nhân vật khác biệt hơn | [backlog](backlog.md) |
 
@@ -73,7 +83,9 @@ File đi kèm:
 - Đồng ý thử nb3-pixel-character-craft cho riêng Yêu Vương, dùng chế độ Gemini miễn phí.
 - Tối ưu và tạo thêm kỹ năng để giai đoạn sau.
 - Ngày 2026-12-24: gộp nâng cấp vĩnh viễn vào cảnh giới, làm bản nhỏ của Chương 1 sau Phase 8, thêm Phản đạn, Thẻ Nghịch Thiên, Tâm ma, Thiên Nghịch Châu và bài chơi thử tự động.
-- Ngày 2026-12-24: gacha chỉ dùng tiền kiếm trong game. Rương nhiều tầng ở Phase 6, Đổ thạch ở Phase 11, Cơ Duyên để backlog.
+- Ngày 2026-12-24: gacha chỉ dùng tiền kiếm trong game. Rương nhiều tầng ở Phase 6, Cơ Duyên để backlog. Đổ thạch ban đầu ở Phase 11, nay ở Phase 13.
+- Ngày 2026-12-24: dời Đổ thạch và Tâm ma ra sau Chương 1. Độ kiếp của Chương 1 chỉ né sét. Chương 1 chưa có cường hoá trang bị.
+- Ngày 2026-12-24: hiện chỉ có một nhân vật là Phàm Nhân, các nhân vật khác tạm ẩn. Nhân vật và skin mới mở theo tiến trình chơi.
 
 ## Điều cần chốt sớm
 
@@ -82,8 +94,8 @@ Chi tiết nằm trong từng phase. Các câu dưới đây ảnh hưởng tớ
 | Câu hỏi | Gợi ý | Cần trước phase |
 | --- | --- | --- |
 | Lưu một hồ sơ tự động hay nhiều ô lưu? | 3 ô, mỗi ô tự lưu | 5 |
-| Tiền tên gì? "Linh Thạch" đang là tên viên XP. | Đổi viên XP thành "Linh Khí", để Linh Thạch làm tiền | 9 |
-| Kiếm Tu và Pháp Tu còn vai trò gì khi nhân vật chính là Vương Lâm? | Giữ cho chế độ chơi tự do, cốt truyện dùng Vương Lâm | 8B |
+| Tiền tên gì? "Linh Thạch" đang là tên viên XP. | Đổi viên XP thành "Linh Khí", để Linh Thạch làm tiền | 9A |
+| Kiếm Tu, Pháp Tu và Bạch Bào mở khi nào? | Bạch Bào là skin, mở khi đột phá Trúc Cơ. Kiếm Tu và Pháp Tu cho chế độ chơi tự do | 9A |
 | Cửu U Yêu Vương nằm ở đâu trong cốt truyện? | Giữ ở Màn 1 chơi tự do, Chương 1 có boss riêng | 12 |
 
 ## Quy tắc mở rộng

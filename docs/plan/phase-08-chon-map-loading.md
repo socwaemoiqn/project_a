@@ -32,7 +32,7 @@
 ### 4. Thông tin map
 - [ ] Hiện quái, tinh anh và boss, kèm hình và mô tả ngắn điểm mạnh, điểm yếu.
 - [ ] Hiện thời lượng, độ khó đề xuất và phần thưởng.
-- [ ] Chừa chỗ cho lực chiến đề xuất và danh sách đồ rơi. Số thật có ở Phase 9.
+- [ ] Chừa chỗ cho lực chiến đề xuất và danh sách đồ rơi. Số thật có ở Phase 9B.
 - [ ] Phần nào suy ra được từ dữ liệu thì tự tính, không viết tay hai lần.
 
 ### 5. Loading

@@ -68,7 +68,7 @@
 | Câu hỏi | Gợi ý |
 | --- | --- |
 | Đòn thứ ba là gì | Vòng nổ quanh người chơi, vì hai đòn cũ là lao thẳng và đạn toả tròn |
-| Rương cho gì | Nâng cấp cho vũ khí và tu vi đang có. Từ Phase 9 thêm tiền và trang bị |
+| Rương cho gì | Nâng cấp cho vũ khí và tu vi đang có. Phase 9A thêm tiền, Phase 9B thêm trang bị |
 
 ## Backlog của phase
 
@@ -79,4 +79,6 @@
 ## Ghi chú
 
 - Boss không bị khựng khi trúng đòn, vì vũ khí tự động đánh dày sẽ làm nó đứng im cả trận. Tinh anh cần cân nhắc điều tương tự.
+- Bảng tỉ lệ của rương sẽ được Phase 9B tách thành bộ bốc thưởng dùng chung. Ở đây chỉ cần tỉ lệ nằm trong dữ liệu và hàm bốc đứng riêng.
+- Thiên lôi của Thiên Phạt được Phase 12 dùng lại cho trận độ kiếp, nên phần đánh sét không gắn chặt với Thẻ Nghịch Thiên.
 - Công cụ nb3 là bên thứ ba. Kiểm tra lại giới hạn miễn phí và điều khoản lúc làm. Khoá API do người dùng tự nhập, không đưa vào repo.

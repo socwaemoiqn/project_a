@@ -28,7 +28,7 @@
 
 ### 3. Menu chính
 - [ ] Các mục: Tiếp tục, Ván mới, Tải, Cài đặt. Chưa có bản lưu thì ẩn Tiếp tục và Tải.
-- [ ] Nhớ nhân vật và màn chọn lần trước.
+- [ ] Nhớ màn chọn lần trước. Nhân vật cũng lưu, nhưng hiện chỉ có Phàm Nhân. Mã đã lưu mà đang bị ẩn thì về nhân vật mặc định.
 
 ### 4. Kỷ lục
 - [ ] Lưu theo từng màn và nhân vật: thắng nhanh nhất, sống lâu nhất, diệt nhiều nhất, số lần thắng.
@@ -79,4 +79,4 @@
 - Trình duyệt chỉ cho phát âm thanh sau thao tác đầu tiên, nên nhạc menu bắt đầu ở lần bấm đầu.
 - Các bài chơi thử của Phase 4 đang nằm ở thư mục tạm, có thể bị dọn. Nếu đã mất thì viết lại theo danh sách ở mục 7.
 - Bài chơi thử cần `playwright-core`, tức là thêm một thư viện chỉ dùng khi phát triển.
-- Phase 8, 9, 10 và 11 đều thêm dữ liệu vào bản lưu, nên phần nâng cấp phiên bản phải làm ngay từ đây.
+- Phase 8 đến 11 và 13 đến 15 đều thêm dữ liệu vào bản lưu, nên phần nâng cấp phiên bản phải làm ngay từ đây.
