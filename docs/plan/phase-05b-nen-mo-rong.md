@@ -78,6 +78,13 @@
 ### 7. Cập nhật tài liệu
 - [ ] Sửa `CLAUDE.md`, trang `#/dev` và skill `add-game-content` theo cách làm mới.
 
+### 8. Chuẩn bị cho trang admin
+- [ ] Số liệu của vũ khí, quái, boss và đòn đặt trong dữ liệu có khuôn (schema), có kiểm tra lỗi khi nạp. Sai kiểu hoặc thiếu trường thì báo rõ, không chạy với giá trị hỏng.
+- [ ] Chuyển dần số liệu từ file code sang file JSON trong `src/data/`, mỗi lần chỉ một nhóm. Làm xong nhóm nào thì nhóm đó đọc được từ JSON.
+- [ ] Cấu trúc dữ liệu có số phiên bản, để trang admin và bản lưu không bị lệch khi đổi khuôn.
+
+Mục tiêu của đợt này không phải là trang admin. Chỉ là để sau này trang admin đọc ghi được mà không phải sửa lại mỗi lần đổi cấu trúc. Chi tiết lộ trình ở [README.md](README.md), mục "Trang admin chỉnh số liệu".
+
 ## Tiêu chí xong
 
 - Mọi bài chơi thử đạt. Kết quả máy chơi thử không lệch so với mốc ở mục 0, tính cả dao động ngẫu nhiên.

@@ -73,6 +73,7 @@ File đi kèm:
 | Nhiệm vụ, giao dịch, shop | 11 |
 | Nâng cấp trang bị | 13 |
 | Hình Yêu Vương bằng nb3-pixel-character-craft | 6 |
+| Trang admin chỉnh số liệu, vật phẩm, phần thưởng, shop | Chuẩn bị ở 5B, chỉnh skill và quái sau 5B, vật phẩm và shop sau 9B và 11 |
 | Ngũ hành, linh thú, kỳ ngộ, đồ giám và thành tựu, nhân vật khác biệt hơn | [backlog](backlog.md) |
 
 ## Điều đã chốt
@@ -97,6 +98,21 @@ Chi tiết nằm trong từng phase. Các câu dưới đây ảnh hưởng tớ
 | Tiền tên gì? "Linh Thạch" đang là tên viên XP. | Đổi viên XP thành "Linh Khí", để Linh Thạch làm tiền | 9A |
 | Kiếm Tu, Pháp Tu và Bạch Bào mở khi nào? | Bạch Bào là skin, mở khi đột phá Trúc Cơ. Kiếm Tu và Pháp Tu cho chế độ chơi tự do | 9A |
 | Cửu U Yêu Vương nằm ở đâu trong cốt truyện? | Giữ ở Màn 1 chơi tự do, Chương 1 có boss riêng | 12 |
+
+## Trang admin chỉnh số liệu
+
+Người dùng yêu cầu ngày 2026-12-24, và được tư vấn đưa vào lộ trình. Làm từng bước, không làm ngay.
+
+1. **Phase 5B: chuẩn bị nền.** Đưa số liệu sang JSON có khuôn và kiểm tra lỗi khi nạp, có số phiên bản. Đây là điều kiện để admin đọc ghi được.
+2. **Sau 5B: trang dev chỉnh số.** Thêm chế độ chỉnh số của skill, quái và boss trên trang `#/dev`, có nút chạy máy chơi thử để thấy ảnh hưởng ngay. Chạy local trên máy của người phát triển.
+3. **Sau 9B và 11: thêm mới vật phẩm, phần thưởng, shop.** Lúc đó các loại này mới tồn tại trong code.
+
+Giới hạn đã chốt:
+
+- Chưa làm admin online. Cần server, đăng nhập và bảo mật, hiện chưa đáng.
+- Trang admin chỉ thêm hoặc chỉnh được thứ thuộc **kiểu đã có**. Cơ chế hoàn toàn mới, ví dụ một cách đánh mới, vẫn phải viết code.
+- Sửa số dễ làm lệch cân bằng, nên mọi lần sửa phải chạy lại máy chơi thử (skill `balance-game`).
+- Không làm ngay vì nếu làm trước khi cấu trúc dữ liệu ổn định, trang admin phải sửa lại mỗi lần khuôn đổi.
 
 ## Quy tắc mở rộng
 
