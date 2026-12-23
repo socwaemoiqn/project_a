@@ -12,9 +12,20 @@ export interface SymbolInfo {
   doc: string;
 }
 
-export interface Declaration extends SymbolInfo {
+export interface NamedSymbol extends SymbolInfo {
   name: string;
+}
+
+export interface Declaration extends NamedSymbol {
   kind: string;
+  /** Các khoá cấp ngoài cùng nếu đây là một object literal, ví dụ từng loại quái trong `ENEMIES`. */
+  keys: NamedSymbol[];
+}
+
+interface ObjectEntry {
+  key: string;
+  start: number;
+  valueStart: number;
 }
 
 const DECLARATION = /^(?:export )?(const|class|interface|type|function) ([A-Za-z_$][\w$]*)/gm;
@@ -24,7 +35,12 @@ const MAX_VALUE_LENGTH = 90;
 export function listDeclarations(source: string): Declaration[] {
   return [...source.matchAll(DECLARATION)].map((match) => {
     const [, kind, name] = match;
-    return { name, kind, ...describe(source, match.index, kind === 'const' ? constValueStart(source, match.index) : -1) };
+    const valueStart = kind === 'const' ? constValueStart(source, match.index) : -1;
+    const keys = [...objectEntries(source, valueStart)].map((entry) => ({
+      name: entry.key,
+      ...describe(source, entry.start, entry.valueStart),
+    }));
+    return { name, kind, keys, ...describe(source, match.index, valueStart) };
   });
 }
 
@@ -46,7 +62,7 @@ export function findSymbol(source: string, path: string): SymbolInfo | null {
   let start = declaration.index;
   let valueStart = constValueStart(source, start);
   for (const key of keys) {
-    const entry = findKey(source, valueStart, key);
+    const entry = [...objectEntries(source, valueStart)].find((item) => item.key === key);
     if (!entry) return null;
     ({ start, valueStart } = entry);
   }
@@ -69,9 +85,9 @@ function constValueStart(source: string, start: number): number {
   return match.exec(source) ? match.lastIndex : -1;
 }
 
-/** Tìm `key: value` ở cấp ngoài cùng của object literal bắt đầu tại `open`. */
-function findKey(source: string, open: number, key: string): { start: number; valueStart: number } | null {
-  if (source[open] !== '{') return null;
+/** Các cặp `key: value` ở cấp ngoài cùng của object literal bắt đầu tại `open`. Rỗng nếu ở đó không phải object. */
+function* objectEntries(source: string, open: number): Generator<ObjectEntry> {
+  if (source[open] !== '{') return;
   const property = /([\w$]+)\s*:\s*/y;
   let isKeyExpected = true;
   let i = open + 1;
@@ -81,19 +97,19 @@ function findKey(source: string, open: number, key: string): { start: number; va
       i = next;
       continue;
     }
-    if (source[i] === '}') return null;
+    if (source[i] === '}') return;
     property.lastIndex = i;
     const match = isKeyExpected ? property.exec(source) : null;
     if (match) {
-      if (match[1] === key) return { start: i, valueStart: property.lastIndex };
-      i = property.lastIndex;
+      const valueStart = property.lastIndex;
+      yield { key: match[1], start: i, valueStart };
+      i = valueStart;
       isKeyExpected = false;
       continue;
     }
     if (source[i] === ',') isKeyExpected = true;
     i = '{[('.includes(source[i]) ? skipBrackets(source, i) : i + 1;
   }
-  return null;
 }
 
 /** Bỏ qua chuỗi hoặc comment bắt đầu tại `i`. Trả về `i` nếu ở đó là thứ khác. */

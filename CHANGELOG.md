@@ -2,133 +2,162 @@
 
 Số version hiện ở panel bên trái của game, đọc từ `package.json`. Mục mới nhất nằm trên cùng.
 
-## 0.16.2 - 2026-12-24
+Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
-- Chỉ còn nhân vật Phàm Nhân, và menu bỏ phần chọn nhân vật. Kiếm Tu, Pháp Tu và Bạch Bào tạm ẩn, sau này mở theo tiến trình chơi. Vẫn đổi được trong Debug để thử nghiệm.
-- Máy chơi thử đo bằng Phàm Nhân.
+## 0.18.1 - 2026-12-24 00:54 - Sửa các lỗi nhỏ của trang dev
 
-## 0.16.1 - 2026-12-23
+- [Sửa lỗi] Bấm Back ở trang dev thì về đúng chỗ đang đọc, và bấm lại link của dòng đang mở thì cuộn tới dòng đó.
+- [Sửa lỗi] Địa chỉ gõ hỏng không còn làm trang dev báo lỗi.
+- [Sửa lỗi] Trang Nhật ký hiện lại phần mở đầu của file.
+- [Công cụ dev] Ô tìm kiếm chỉ tìm từ 2 ký tự nên không còn khựng ở ký tự đầu.
+- [Công cụ dev] Trên điện thoại có nút nhảy tới danh sách file.
 
-- Sửa lỗi đứng ép sát tường thì Ma Trảo Xung Kích của boss và cú vồ của Yêu Lang mất tác dụng.
-- Sửa lỗi sân đã kín quái mà boss xuất hiện thì hơn 20 con biến mất, thay vì một con.
-- Bỏ phím H (thử trúng đòn). Nút tương ứng vẫn còn trong Debug.
+## 0.18.0 - 2026-12-24 00:46 - Nhật ký có thẻ phân loại, tô màu trang dev
 
-## 0.16.0 - 2026-12-23
+- [Công cụ dev] Trang Nhật ký hiện mỗi phiên bản thành một thẻ, có ngày giờ, tiêu đề và thẻ phân loại cho từng thay đổi. Lọc được theo loại.
+- [Công cụ dev] Tiêu đề có màu nổi bật, tên trường và giá trị có màu khác nhau.
+- [Công cụ dev] `npm run check:docs` báo lỗi khi một mục nhật ký thiếu giờ, tiêu đề hoặc thẻ.
 
-- Boss Cửu U Yêu Vương giáng lâm khi hết giờ của màn, có chữ cảnh báo trước 3 giây và thanh máu riêng. Hai đòn luân phiên, đều có cảnh báo đỏ trên sàn 1 giây: Ma Trảo Xung Kích (lao thẳng) và Huyết Ma Đạn (hai loạt đạn toả tròn). Né, lướt xuyên qua hoặc đỡ được.
-- Diệt boss thì thắng, hết máu thì thua. Bảng tổng kết hiện thời gian, số quái đã diệt và cấp.
-- Màn hình bắt đầu để chọn nhân vật và màn: Màn thử 1 phút 30 giây (chọn sẵn) hoặc Màn 1 dài 10 phút. Bảng tạm dừng có thêm Chơi lại và Về màn hình chính.
-- HUD có đồng hồ của màn. Các công cụ thử nghiệm gom vào nút Debug, có thêm nút gọi boss ngay và chế độ bất tử.
-- Hết máu không còn tự đầy lại, trừ khi bật bất tử.
+## 0.17.1 - 2026-12-24 00:39 - Trang dev dễ nhìn hơn
 
-## 0.15.0 - 2026-12-23
+- [Công cụ dev] Trang dev dễ nhìn hơn: mỗi thông số là một thẻ, giá trị nằm trong ô lớn bấm được, nhóm thông số chuyển sang cột bên trái và chỉ hiện từng nhóm.
+- [Công cụ dev] Trang dev dùng tên tiếng Việt cho nhân vật, quái, vũ khí và thư mục, thay cho id trong code.
+- [Công cụ dev] Trang dev tô màu mã nguồn.
 
-- Chiêu mới Giáng Long Chưởng (phím U hoặc nút đầu rồng), dùng được với mọi nhân vật: đẩy chưởng ra một con rồng bay uốn lượn, xuyên qua quái rồi nổ diện rộng ở cuối đường.
-- Rồng bay theo hướng đang đi, đứng yên thì theo hướng mặt. Hồi chiêu 12 giây, riêng với chiêu cũ.
-- Máy chơi thử biết dùng chiêu này.
+## 0.17.0 - 2026-12-24 00:32 - Tìm kiếm toàn dự án, trang Kế hoạch và Nhật ký
 
-## 0.14.0 - 2026-12-23
+- [Công cụ dev] Trang dev: ô tìm kiếm luôn ở đầu trang (phím `/`), tìm cả thông số, hằng số, hàm, file, kế hoạch và nhật ký. Gõ nhiều từ không cần đúng thứ tự.
+- [Công cụ dev] Trang dev: bảng thông số lọc được theo nhóm và gọn hơn, giá trị của các nhân vật hoặc loại quái nằm cạnh nhau.
+- [Công cụ dev] Trang dev: thêm trang Kế hoạch (kèm số mục đã xong của từng phase) và Nhật ký.
+- [Công cụ dev] Trang dev: cây file gập được, nhảy thẳng tới từng mục trong một bảng dữ liệu, nút chép đường dẫn kèm số dòng.
 
-- Thử nghiệm ba hiệu ứng pixel art từ thư viện pixelfx (MIT): Sét giáng cho Thiên Lôi Phù, Dậm đất cho Thạch Ma, Hắc bạo để xem trước cho đòn boss.
-- Panel Kiểm tra animation có ô bật tắt để so với hiệu ứng cũ, và nút phát thử từng hiệu ứng.
+## 0.16.2 - 2026-12-24 00:26 - Chỉ còn nhân vật Phàm Nhân
 
-## 0.13.0 - 2026-12-23
+- [Giao diện] Chỉ còn nhân vật Phàm Nhân, và menu bỏ phần chọn nhân vật. Kiếm Tu, Pháp Tu và Bạch Bào tạm ẩn, sau này mở theo tiến trình chơi. Vẫn đổi được trong Debug để thử nghiệm.
+- [Công cụ dev] Máy chơi thử đo bằng Phàm Nhân.
 
-- Hai vũ khí tự động mới: Thiên Lôi Phù (sét giáng ngẫu nhiên) và Phong Hoả Luân (bánh xe bay ra rồi quay về). Mỗi ván vẫn chỉ mang được 3 vũ khí.
-- Tiến hoá: vũ khí cấp 5 cùng tu vi phù hợp sẽ ra thẻ đổi sang dạng mới, ví dụ Ngự Kiếm Thuật và Kiếm Ý thành Vạn Kiếm Quy Tông. Mỗi thẻ ghi sẵn nó tiến hoá cùng gì.
-- Khi lên cấp có 3 lượt đổi thẻ (R) và 3 lượt bỏ qua để hồi 20% máu (X) mỗi ván.
-- Số sát thương của vũ khí tự động nhỏ và mờ hơn.
-- Mỗi màn khai báo thời lượng và cấp tối đa trong `STAGES`. Độ khó đi theo thời gian của màn, XP cần cho từng cấp tự tính. Màn 1 là 10 phút, cấp tối đa 25.
-- Máy chơi thử tự đọc màn đang chơi, và biết tạt qua nhặt Linh Thạch.
+## 0.16.1 - 2026-12-23 23:57 - Sửa lỗi boss và bỏ phím H
 
-## 0.12.0 - 2026-12-23
+- [Sửa lỗi] Sửa lỗi đứng ép sát tường thì Ma Trảo Xung Kích của boss và cú vồ của Yêu Lang mất tác dụng.
+- [Sửa lỗi] Sửa lỗi sân đã kín quái mà boss xuất hiện thì hơn 20 con biến mất, thay vì một con.
+- [Công cụ dev] Bỏ phím H (thử trúng đòn). Nút tương ứng vẫn còn trong Debug.
 
-- Camera mặc định lùi ra xa và nâng điểm nhìn lên mức tối đa, để thấy gần như cả sân.
-- Panel Camera có công tắc bật tắt sương mù. Nút "Về mặc định" bật lại sương.
-- Bóng đổ phủ rộng hơn cho khớp với tầm nhìn mới.
+## 0.16.0 - 2026-12-23 23:57 - Boss Cửu U Yêu Vương, thắng và thua
 
-## 0.11.0 - 2026-12-23
+- [Tính năng] Boss Cửu U Yêu Vương giáng lâm khi hết giờ của màn, có chữ cảnh báo trước 3 giây và thanh máu riêng. Hai đòn luân phiên, đều có cảnh báo đỏ trên sàn 1 giây: Ma Trảo Xung Kích (lao thẳng) và Huyết Ma Đạn (hai loạt đạn toả tròn). Né, lướt xuyên qua hoặc đỡ được.
+- [Tính năng] Diệt boss thì thắng, hết máu thì thua. Bảng tổng kết hiện thời gian, số quái đã diệt và cấp.
+- [Giao diện] Màn hình bắt đầu để chọn nhân vật và màn: Màn thử 1 phút 30 giây (chọn sẵn) hoặc Màn 1 dài 10 phút. Bảng tạm dừng có thêm Chơi lại và Về màn hình chính.
+- [Công cụ dev] HUD có đồng hồ của màn. Các công cụ thử nghiệm gom vào nút Debug, có thêm nút gọi boss ngay và chế độ bất tử.
+- [Cân bằng] Hết máu không còn tự đầy lại, trừ khi bật bất tử.
 
-- Tạm dừng bằng phím Esc hoặc nút ở mép trên. Game tự dừng khi bạn chuyển sang cửa sổ hoặc tab khác.
-- Quái thỉnh thoảng rơi Đan Dược hồi 25% máu và Tụ Linh Phù hút hết Linh Thạch trên sân. Đi tới gần để nhặt; đang đầy máu thì Đan Dược nằm lại.
-- Giữ phím J, chuột trái hoặc nút đánh để chém liên tục.
+## 0.15.0 - 2026-12-23 23:00 - Chiêu Giáng Long Chưởng
 
-## 0.10.0 - 2026-12-23
+- [Tính năng] Chiêu mới Giáng Long Chưởng (phím U hoặc nút đầu rồng), dùng được với mọi nhân vật: đẩy chưởng ra một con rồng bay uốn lượn, xuyên qua quái rồi nổ diện rộng ở cuối đường.
+- [Tính năng] Rồng bay theo hướng đang đi, đứng yên thì theo hướng mặt. Hồi chiêu 12 giây, riêng với chiêu cũ.
+- [Công cụ dev] Máy chơi thử biết dùng chiêu này.
 
-- Yêu Ma mạnh dần theo đợt: máu và sát thương tăng, mỗi đợt đông hơn và ra dồn dập hơn. Trước đây máu giữ nguyên nên về sau game quá dễ.
-- Thành phần mỗi đợt, XP và độ khó được tính tự động từ chỉ số của quái, nên quái, boss và màn thêm sau này theo cùng một luật.
-- Lên cấp thưa hơn ở những phút đầu.
-- Đổi nhân vật thì đợt quái cũng bắt đầu lại từ đợt 1.
-- Pháp Tu có 100 máu thay vì 80 và chém 12 thay vì 10.
+## 0.14.0 - 2026-12-23 23:00 - Thử hiệu ứng pixel art
 
-## 0.9.0 - 2026-12-23
+- [Giao diện] Thử nghiệm ba hiệu ứng pixel art từ thư viện pixelfx (MIT): Sét giáng cho Thiên Lôi Phù, Dậm đất cho Thạch Ma, Hắc bạo để xem trước cho đòn boss.
+- [Công cụ dev] Panel Kiểm tra animation có ô bật tắt để so với hiệu ứng cũ, và nút phát thử từng hiệu ứng.
 
-- Ba vũ khí tự động: Ngự Kiếm Thuật bắn phi kiếm vào yêu ma gần nhất, Hộ Thân Kiếm Trận xoay quanh thân, Thanh Liên Trận nở sen theo nhịp. Chém tay, đỡ, lướt và chiêu vẫn dùng như cũ.
-- Pháp Tu khởi đầu với Thanh Liên Trận, các nhân vật khác với Ngự Kiếm Thuật. Đổi nhân vật thì tu luyện lại từ cấp 1.
-- Quái chết rơi Linh Thạch màu lam, ngọc hoặc kim tuỳ lượng XP, lại gần thì tự hút về.
-- Lên cấp thì game dừng để chọn 1 trong 3 công pháp bằng chuột, chạm hoặc phím 1, 2, 3: vũ khí mới, nâng vũ khí, hoặc tu vi bị động.
-- HUD có cấp độ, thanh XP và ô vũ khí. Panel Kiểm tra animation có nút lên một cấp để thử.
+## 0.13.0 - 2026-12-23 22:26 - Tiến hoá vũ khí và độ khó theo màn
 
-## 0.8.0 - 2026-12-23
+- [Tính năng] Hai vũ khí tự động mới: Thiên Lôi Phù (sét giáng ngẫu nhiên) và Phong Hoả Luân (bánh xe bay ra rồi quay về). Mỗi ván vẫn chỉ mang được 3 vũ khí.
+- [Tính năng] Tiến hoá: vũ khí cấp 5 cùng tu vi phù hợp sẽ ra thẻ đổi sang dạng mới, ví dụ Ngự Kiếm Thuật và Kiếm Ý thành Vạn Kiếm Quy Tông. Mỗi thẻ ghi sẵn nó tiến hoá cùng gì.
+- [Tính năng] Khi lên cấp có 3 lượt đổi thẻ (R) và 3 lượt bỏ qua để hồi 20% máu (X) mỗi ván.
+- [Giao diện] Số sát thương của vũ khí tự động nhỏ và mờ hơn.
+- [Cân bằng] Mỗi màn khai báo thời lượng và cấp tối đa trong `STAGES`. Độ khó đi theo thời gian của màn, XP cần cho từng cấp tự tính. Màn 1 là 10 phút, cấp tối đa 25.
+- [Công cụ dev] Máy chơi thử tự đọc màn đang chơi, và biết tạt qua nhặt Linh Thạch.
 
-- Lướt né (Khinh Công) bằng Shift, phím I hoặc nút trên màn hình: lướt xuyên qua bầy quái và bất tử trong thoáng chốc.
-- Yêu Lang lấy đà rồi lao thẳng tới, Thạch Ma nhảy lên dậm đất. Cả hai đều có cảnh báo đỏ trên sàn và ngắt được chiêu đang niệm.
-- Chém trúng Yêu Lang đang lấy đà thì ngắt được đòn lao. Thạch Ma chỉ bị ngắt khi đòn của bầy bị đỡ trúng.
-- Hiện chữ báo đợt mới giữa màn hình, mũi tên chỉ hướng quái ngoài khung hình và viền đỏ khi máu từ 30% trở xuống.
+## 0.12.0 - 2026-12-23 22:08 - Camera nhìn xa hơn
 
-## 0.7.0 - 2026-12-23
+- [Giao diện] Camera mặc định lùi ra xa và nâng điểm nhìn lên mức tối đa, để thấy gần như cả sân.
+- [Giao diện] Panel Camera có công tắc bật tắt sương mù. Nút "Về mặc định" bật lại sương.
+- [Giao diện] Bóng đổ phủ rộng hơn cho khớp với tầm nhìn mới.
 
-- Chiêu có hồi chiêu 4 đến 5 giây tuỳ nhân vật, hiện vòng đếm trên nút. Chiêu bị ngắt khi đang niệm thì không phải hồi.
-- Đỡ đòn tốn linh lực. Cạn linh lực thì trận hộ thân vỡ, phải chờ hồi mới đỡ tiếp được. HUD có thanh linh lực.
-- Đỡ hoàn hảo: dựng trận đúng lúc đòn tới thì không mất máu, không tốn linh lực, hất văng và làm choáng quái mạnh hơn.
-- Nhân vật có vòng sáng dưới chân, và hiện bóng xuyên qua quái khi bị che.
+## 0.11.0 - 2026-12-23 22:08 - Tạm dừng và vật phẩm rơi
 
-## 0.6.1 - 2026-12-23
+- [Tính năng] Tạm dừng bằng phím Esc hoặc nút ở mép trên. Game tự dừng khi bạn chuyển sang cửa sổ hoặc tab khác.
+- [Tính năng] Quái thỉnh thoảng rơi Đan Dược hồi 25% máu và Tụ Linh Phù hút hết Linh Thạch trên sân. Đi tới gần để nhặt; đang đầy máu thì Đan Dược nằm lại.
+- [Tính năng] Giữ phím J, chuột trái hoặc nút đánh để chém liên tục.
 
-- Sửa lỗi quái chạm vào người vẫn ngắt được chiêu trong khoảnh khắc ngay trước lúc chiêu nổ.
+## 0.10.0 - 2026-12-23 22:08 - Độ khó tự tính theo đợt
 
-## 0.6.0 - 2026-12-23
+- [Cân bằng] Yêu Ma mạnh dần theo đợt: máu và sát thương tăng, mỗi đợt đông hơn và ra dồn dập hơn. Trước đây máu giữ nguyên nên về sau game quá dễ.
+- [Cân bằng] Thành phần mỗi đợt, XP và độ khó được tính tự động từ chỉ số của quái, nên quái, boss và màn thêm sau này theo cùng một luật.
+- [Cân bằng] Lên cấp thưa hơn ở những phút đầu.
+- [Sửa lỗi] Đổi nhân vật thì đợt quái cũng bắt đầu lại từ đợt 1.
+- [Cân bằng] Pháp Tu có 100 máu thay vì 80 và chém 12 thay vì 10.
 
-- Thêm bầy Yêu Ma: Âm Hồn, Yêu Lang và Thạch Ma, tràn vào sân theo từng đợt từ ngoài tầm nhìn. Tối đa 220 con cùng lúc.
-- Đòn chém, chiêu và đỡ đòn tác động lên cả bầy. Đỡ trúng thì hất văng và làm choáng quái đứng quanh.
-- Quái chạm vào người gây sát thương, nhưng không ngắt được chiêu đang niệm.
-- Hình nộm được cất đi, bật lại trong panel Kiểm tra animation. Thêm công tắc bầy quái và nút thả thêm 150 con để thử tải.
-- HUD hiện đợt quái, số quái và số đã diệt.
-- Thêm nền đất ngoài sân.
-- Sửa lỗi bấm vào ô bật tắt rồi nhấn Space thì ô đó đổi lại thay vì tung chiêu.
+## 0.9.0 - 2026-12-23 22:08 - Vũ khí tự động và lên cấp
 
-## 0.5.1 - 2026-12-23
+- [Tính năng] Ba vũ khí tự động: Ngự Kiếm Thuật bắn phi kiếm vào yêu ma gần nhất, Hộ Thân Kiếm Trận xoay quanh thân, Thanh Liên Trận nở sen theo nhịp. Chém tay, đỡ, lướt và chiêu vẫn dùng như cũ.
+- [Tính năng] Pháp Tu khởi đầu với Thanh Liên Trận, các nhân vật khác với Ngự Kiếm Thuật. Đổi nhân vật thì tu luyện lại từ cấp 1.
+- [Tính năng] Quái chết rơi Linh Thạch màu lam, ngọc hoặc kim tuỳ lượng XP, lại gần thì tự hút về.
+- [Tính năng] Lên cấp thì game dừng để chọn 1 trong 3 công pháp bằng chuột, chạm hoặc phím 1, 2, 3: vũ khí mới, nâng vũ khí, hoặc tu vi bị động.
+- [Giao diện] HUD có cấp độ, thanh XP và ô vũ khí. Panel Kiểm tra animation có nút lên một cấp để thử.
 
-- Chuyển ảnh gốc từ `public/assets/raw_sprites` ra `raw_sprites`, để không bị chép vào bản build.
+## 0.8.0 - 2026-12-23 20:52 - Lướt né và đòn riêng của quái
 
-## 0.5.0 - 2026-12-23
+- [Tính năng] Lướt né (Khinh Công) bằng Shift, phím I hoặc nút trên màn hình: lướt xuyên qua bầy quái và bất tử trong thoáng chốc.
+- [Tính năng] Yêu Lang lấy đà rồi lao thẳng tới, Thạch Ma nhảy lên dậm đất. Cả hai đều có cảnh báo đỏ trên sàn và ngắt được chiêu đang niệm.
+- [Tính năng] Chém trúng Yêu Lang đang lấy đà thì ngắt được đòn lao. Thạch Ma chỉ bị ngắt khi đòn của bầy bị đỡ trúng.
+- [Giao diện] Hiện chữ báo đợt mới giữa màn hình, mũi tên chỉ hướng quái ngoài khung hình và viền đỏ khi máu từ 30% trở xuống.
 
-- Thêm panel Camera: chỉnh khoảng cách, góc nhìn xuống, góc mở ống kính, độ cao điểm nhìn, tốc độ bám theo và độ rung khi đang chạy.
-- Sương mù dời theo khoảng cách camera.
-- Số camera mặc định chuyển từ `SandboxEngine.ts` sang `src/data/cameraConfig.ts`.
+## 0.7.0 - 2026-12-23 20:52 - Hồi chiêu, linh lực và đỡ hoàn hảo
 
-## 0.4.0 - 2026-12-23
+- [Cân bằng] Chiêu có hồi chiêu 4 đến 5 giây tuỳ nhân vật, hiện vòng đếm trên nút. Chiêu bị ngắt khi đang niệm thì không phải hồi.
+- [Tính năng] Đỡ đòn tốn linh lực. Cạn linh lực thì trận hộ thân vỡ, phải chờ hồi mới đỡ tiếp được. HUD có thanh linh lực.
+- [Tính năng] Đỡ hoàn hảo: dựng trận đúng lúc đòn tới thì không mất máu, không tốn linh lực, hất văng và làm choáng quái mạnh hơn.
+- [Giao diện] Nhân vật có vòng sáng dưới chân, và hiện bóng xuyên qua quái khi bị che.
 
-- Thêm nhân vật Bạch Bào, dùng ảnh `vuong_lam_bach_bao`.
-- Phàm Nhân dùng lại ảnh áo nâu `vuong_lam_pham_nhan`.
-- Xoá thư mục sprite sheet cũ `characters/pham_nhan`.
+## 0.6.1 - 2026-12-23 20:52 - Sửa lỗi ngắt chiêu
 
-## 0.3.0 - 2026-12-23
+- [Sửa lỗi] Sửa lỗi quái chạm vào người vẫn ngắt được chiêu trong khoảnh khắc ngay trước lúc chiêu nổ.
 
-- `build_spritesheet.py` lưu mỗi ảnh vào thư mục riêng theo tên ảnh gốc, không đè lên ảnh trước. Thêm `--preview` và `--clear`.
-- Hiện số version trên HUD.
-- Thêm skill `add-sprite-character`.
+## 0.6.0 - 2026-12-23 20:52 - Bầy Yêu Ma và đợt quái
 
-## 0.2.1 - 2026-12-23
+- [Tính năng] Thêm bầy Yêu Ma: Âm Hồn, Yêu Lang và Thạch Ma, tràn vào sân theo từng đợt từ ngoài tầm nhìn. Tối đa 220 con cùng lúc.
+- [Tính năng] Đòn chém, chiêu và đỡ đòn tác động lên cả bầy. Đỡ trúng thì hất văng và làm choáng quái đứng quanh.
+- [Tính năng] Quái chạm vào người gây sát thương, nhưng không ngắt được chiêu đang niệm.
+- [Công cụ dev] Hình nộm được cất đi, bật lại trong panel Kiểm tra animation. Thêm công tắc bầy quái và nút thả thêm 150 con để thử tải.
+- [Giao diện] HUD hiện đợt quái, số quái và số đã diệt.
+- [Giao diện] Thêm nền đất ngoài sân.
+- [Sửa lỗi] Sửa lỗi bấm vào ô bật tắt rồi nhấn Space thì ô đó đổi lại thay vì tung chiêu.
 
-- Nhân vật đổi hướng mặt tức thì bằng UV kèm cú nhún ngắn, không còn bị ép mỏng.
-- Thêm vùng chết khi đổi hướng mặt.
+## 0.5.1 - 2026-12-23 00:43 - Dọn ảnh gốc khỏi bản build
 
-## 0.2.0 - 2026-12-23
+- [Công cụ dev] Chuyển ảnh gốc từ `public/assets/raw_sprites` ra `raw_sprites`, để không bị chép vào bản build.
 
-- Hỗ trợ nhân vật dùng sprite sheet 4x4 bên cạnh búp bê giấy.
-- Thêm nhân vật Phàm Nhân.
+## 0.5.0 - 2026-12-23 00:41 - Panel Camera
 
-## 0.1.0 - 2026-12-22
+- [Công cụ dev] Thêm panel Camera: chỉnh khoảng cách, góc nhìn xuống, góc mở ống kính, độ cao điểm nhìn, tốc độ bám theo và độ rung khi đang chạy.
+- [Giao diện] Sương mù dời theo khoảng cách camera.
+- [Công cụ dev] Số camera mặc định chuyển từ `SandboxEngine.ts` sang `src/data/cameraConfig.ts`.
 
-- Sandbox nhân vật và chiến đấu 2.5D: Kiếm Tu, Pháp Tu, hình nộm, giao diện Tiên Hiệp.
+## 0.4.0 - 2026-12-23 00:41 - Nhân vật Bạch Bào
+
+- [Tính năng] Thêm nhân vật Bạch Bào, dùng ảnh `vuong_lam_bach_bao`.
+- [Giao diện] Phàm Nhân dùng lại ảnh áo nâu `vuong_lam_pham_nhan`.
+- [Công cụ dev] Xoá thư mục sprite sheet cũ `characters/pham_nhan`.
+
+## 0.3.0 - 2026-12-23 00:41 - Công cụ sprite sheet và số version
+
+- [Công cụ dev] `build_spritesheet.py` lưu mỗi ảnh vào thư mục riêng theo tên ảnh gốc, không đè lên ảnh trước. Thêm `--preview` và `--clear`.
+- [Giao diện] Hiện số version trên HUD.
+- [Công cụ dev] Thêm skill `add-sprite-character`.
+
+## 0.2.1 - 2026-12-23 00:41 - Đổi hướng mặt tức thì
+
+- [Giao diện] Nhân vật đổi hướng mặt tức thì bằng UV kèm cú nhún ngắn, không còn bị ép mỏng.
+- [Giao diện] Thêm vùng chết khi đổi hướng mặt.
+
+## 0.2.0 - 2026-12-23 00:41 - Nhân vật sprite sheet
+
+- [Tính năng] Hỗ trợ nhân vật dùng sprite sheet 4x4 bên cạnh búp bê giấy.
+- [Tính năng] Thêm nhân vật Phàm Nhân.
+
+## 0.1.0 - 2026-12-22 22:39 - Sandbox đầu tiên
+
+- [Tính năng] Sandbox nhân vật và chiến đấu 2.5D: Kiếm Tu, Pháp Tu, hình nộm, giao diện Tiên Hiệp.

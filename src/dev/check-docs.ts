@@ -1,3 +1,4 @@
+import type { parseChangelog } from './changelog';
 import type { FileGuide } from './file-guides';
 import type { findSymbol, listDeclarations } from './source-index';
 import type { TuningEntry } from './tuning-index';
@@ -7,13 +8,14 @@ interface DocsInput {
   sources: Readonly<Record<string, string>>;
   guides: Readonly<Record<string, FileGuide>>;
   tuning: readonly TuningEntry[];
+  changelog: { text: string; parse: typeof parseChangelog };
   /** Truyền vào thay vì import, để file này chạy được cả trong Vite lẫn Node. */
   parser: { findSymbol: typeof findSymbol; listDeclarations: typeof listDeclarations };
 }
 
 /** So tài liệu trang dev với code. Trả về danh sách lỗi, rỗng nếu khớp. */
-export function checkDocs({ sources, guides, tuning, parser }: DocsInput): string[] {
-  const problems: string[] = [];
+export function checkDocs({ sources, guides, tuning, parser, changelog }: DocsInput): string[] {
+  const problems: string[] = [...changelog.parse(changelog.text).problems];
   const documented = new Set<string>();
 
   for (const file of Object.keys(sources)) {

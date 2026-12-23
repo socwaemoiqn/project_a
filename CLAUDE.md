@@ -13,7 +13,7 @@ React + TypeScript + Vite + Three.js. Đây là nền móng cho một game Survi
 
 - Không commit hoặc push khi người dùng chưa yêu cầu.
 - Đã làm: nhân vật, animation, `TrainingDummy`, VFX, điều khiển cảm ứng, bầy quái và các đợt quái, linh lực và lướt né, vũ khí tự động, Linh Thạch và lên cấp, vật phẩm rơi, tạm dừng, boss Cửu U Yêu Vương, màn hình bắt đầu, thắng và thua. Chỉ bắt đầu phần tiếp theo khi người dùng yêu cầu.
-- **Mỗi lần sửa code hoặc asset đều phải tăng version**, vì số này hiện trên HUD để người dùng biết đang chạy bản nào. Chạy `npm version patch --no-git-tag-version` khi sửa lỗi hoặc tinh chỉnh, `minor` khi thêm tính năng hoặc nhân vật, rồi thêm mục cùng số lên đầu `CHANGELOG.md`. Mỗi yêu cầu tăng một lần, và nêu số version trong báo cáo.
+- **Mỗi lần sửa code hoặc asset đều phải tăng version**, vì số này hiện trên HUD để người dùng biết đang chạy bản nào. Chạy `npm version patch --no-git-tag-version` khi sửa lỗi hoặc tinh chỉnh, `minor` khi thêm tính năng hoặc nhân vật, rồi thêm mục cùng số lên đầu `CHANGELOG.md` theo mẫu `## <version> - <ngày> <giờ> - <tiêu đề>` (giờ Việt Nam), mỗi gạch đầu dòng mở bằng một thẻ như `[Tính năng]` hoặc `[Sửa lỗi]` (danh sách ở `src/dev/changelog.ts`). Mỗi yêu cầu tăng một lần, và nêu số version trong báo cáo.
 - Hỏi trước khi xoá file không phải do bạn tạo.
 - Kế hoạch các phase nằm ở `docs/plan/README.md`. Làm phase nào thì đọc file phase đó trước, và đánh dấu checklist khi xong.
 
@@ -47,7 +47,7 @@ src/engine/      TypeScript + Three.js thuần. Không bao giờ import React ha
                  WeaponSystem (vũ khí tự động), DragonSystem (Giáng Long Chưởng), PickupSystem (Linh Thạch), ItemSystem (vật phẩm rơi), UpgradeSystem (XP, bốc thẻ)
   sandbox/       SandboxEngine (nơi lắp ráp và vòng lặp), ArenaBuilder, TrainingDummy,
                  VFXManager, SpriteEffects (hiệu ứng sprite sheet, đang thử), DamageNumbers
-src/dev/         Trang dev #/dev (tra thông số, mô tả file). Chỉ có trong dev server, không vào bản build.
+src/dev/         Trang dev #/dev (tra thông số, mô tả file, kế hoạch, nhật ký). Chỉ có trong dev server, không vào bản build.
 src/components/  UI React. Chỉ import từ engine những gì cần để mount và dùng bus.
 ```
 

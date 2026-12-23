@@ -1,64 +1,131 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { parseChangelog } from './changelog';
 import { checkDocs } from './check-docs';
 import './dev.css';
+import { FileView } from './FileView';
 import { GUIDES } from './file-guides';
+import { FIRST_GROUP, GroupList, HomeView, isSearching } from './HomeView';
+import { CHANGELOG, HOME, linkTo, PLAN, readLocation } from './links';
 import * as parser from './source-index';
-import { SOURCES } from './sources';
-import { TUNING, type TuningEntry } from './tuning-index';
+import { DOCUMENTS, SOURCES } from './sources';
+import { TUNING } from './tuning-index';
+import { useScrollMemory } from './useScrollMemory';
 
-const FILES = Object.keys(SOURCES);
-const COLOR = /^(?:0x|'?#)([0-9a-f]{6})'?$/i;
+/** Tên dễ hiểu của từng thư mục, cũng là thứ tự trong cây file. Thư mục chưa có tên thì hiện đường dẫn ở cuối. */
+const FOLDER_NAMES: Readonly<Record<string, string>> = {
+  'src/data': 'Số liệu và câu chữ',
+  'src/engine/character': 'Nhân vật',
+  'src/engine/entities': 'Quái, đạn và Linh Thạch',
+  'src/engine/systems': 'Luật chơi',
+  'src/engine/sandbox': 'Sân đấu và hiệu ứng',
+  'src/engine/core': 'Nền của engine',
+  'src/components': 'Giao diện game',
+  'src/styles': 'Kiểu dáng',
+  src: 'Khởi động',
+  'src/dev': 'Trang dev',
+  scripts: 'Lệnh hỗ trợ',
+};
 
-/** Bỏ dấu tiếng Việt để gõ "mau" vẫn tìm thấy "máu". */
-const normalize = (text: string): string =>
-  text.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replaceAll('đ', 'd');
+const folderRank = (folder: string): number => {
+  const rank = Object.keys(FOLDER_NAMES).indexOf(folder);
+  return rank < 0 ? Infinity : rank;
+};
 
-/** Khớp đúng chuỗi đã gõ, hoặc khớp không dấu ở đầu một từ (để "rung" không ra "trúng"). */
-const matches = (text: string, query: string): boolean =>
-  text.toLowerCase().includes(query.toLowerCase()) || ` ${normalize(text)}`.includes(` ${normalize(query)}`);
+const folderOf = (file: string): string => file.slice(0, file.lastIndexOf('/'));
 
-const linkTo = (file: string, line?: number): string => `#/dev/${file}${line ? `:${line}` : ''}`;
+const FOLDERS = [...new Set(Object.keys(SOURCES).map(folderOf))].map((folder) => ({
+  folder,
+  files: Object.keys(SOURCES).filter((file) => folderOf(file) === folder),
+})).sort((a, b) => (folderRank(a.folder) < folderRank(b.folder) ? -1 : 1));
 
-interface Location {
-  file: string | null;
-  line: number;
-}
+/** Mục lục trước, rồi các phase theo thứ tự, rồi các tài liệu khác. */
+const documentRank = (file: string): number => (file === PLAN ? 0 : file.includes('/phase-') ? 1 : 2);
 
-function readLocation(): Location {
-  const match = /^#\/dev\/(.+?)(?::(\d+))?$/.exec(decodeURI(window.location.hash));
-  return { file: match?.[1] ?? null, line: Number(match?.[2] ?? 0) };
-}
+const DOCUMENT_LIST = Object.entries(DOCUMENTS)
+  .map(([file, text]) => ({
+    file,
+    title: /^# (.+)/m.exec(text)?.[1] ?? file,
+    done: text.match(/^- \[x\]/gim)?.length ?? 0,
+    total: text.match(/^- \[[ x]\]/gim)?.length ?? 0,
+  }))
+  .sort((a, b) => documentRank(a.file) - documentRank(b.file));
 
-/** Trang dev `#/dev`: tra xem muốn chỉnh gì thì sửa ở file nào, dòng nào. Chỉ có trong dev server. */
+/** Trang dev `#/dev`: tra thông số, tìm trong toàn dự án, đọc kế hoạch và nhật ký. Chỉ có trong dev server. */
 export function DevPage() {
   const [location, setLocation] = useState(readLocation);
   const [query, setQuery] = useState('');
+  // Nằm ở đây để vẫn giữ nhóm đang lọc khi mở một file rồi quay lại.
+  const [group, setGroup] = useState<string | null>(FIRST_GROUP);
+  const page = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLElement>(null);
-  const problems = useMemo(() => checkDocs({ sources: SOURCES, guides: GUIDES, tuning: TUNING, parser }), []);
+  const input = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLElement>(null);
+  const problems = useMemo(() => checkDocs({ sources: SOURCES, guides: GUIDES, tuning: TUNING, parser, changelog: { text: DOCUMENTS[CHANGELOG], parse: parseChangelog } }), []);
+  const { file, line } = location;
+  const isDocument = file !== null && DOCUMENTS[file] !== undefined;
 
   useEffect(() => {
     document.title = 'Trang dev';
-    const update = (): void => setLocation(readLocation());
-    window.addEventListener('hashchange', update);
-    return () => window.removeEventListener('hashchange', update);
+    const updateLocation = (): void => setLocation(readLocation());
+    const focusSearch = (event: KeyboardEvent): void => {
+      if (event.key !== '/' || event.target === input.current) return;
+      event.preventDefault();
+      input.current?.select();
+    };
+    window.addEventListener('hashchange', updateLocation);
+    window.addEventListener('keydown', focusSearch);
+    return () => {
+      window.removeEventListener('hashchange', updateLocation);
+      window.removeEventListener('keydown', focusSearch);
+    };
   }, []);
 
-  useEffect(() => {
-    if (location.line) return;
+  useScrollMemory(location, page, main);
+
+  const changeQuery = (value: string): void => {
+    setQuery(value);
+    // Kết quả luôn hiện ở trang đầu; nút Back đưa về file đang đọc.
+    if (file && isSearching(value)) window.location.hash = HOME;
+  };
+
+  const selectGroup = (value: string | null): void => {
+    setQuery('');
+    setGroup(value);
     main.current?.scrollTo(0, 0);
-    // Ở màn hình hẹp, cả trang cuộn chứ không phải riêng phần nội dung.
-    main.current?.scrollIntoView();
-  }, [location]);
+  };
 
   return (
-    <div className="dev-page">
-      <nav className="dev-nav" aria-label="Danh sách file">
-        <a className="dev-home" href="#/dev" aria-current={location.file ? undefined : 'page'}>
-          Tra thông số
-        </a>
-        <FileList current={location.file} />
+    <div className="dev-page" ref={page}>
+      <header className="dev-header">
+        <nav aria-label="Trang">
+          <a href={HOME} aria-current={file && isDocument ? undefined : 'page'} onClick={() => setQuery('')}>Thông số</a>
+          <a href={linkTo(PLAN)} aria-current={isDocument && file !== CHANGELOG ? 'page' : undefined}>Kế hoạch</a>
+          <a href={linkTo(CHANGELOG)} aria-current={file === CHANGELOG ? 'page' : undefined}>Nhật ký</a>
+        </nav>
+        <input
+          ref={input}
+          type="search"
+          aria-label="Tìm trong toàn dự án"
+          placeholder="Tìm thông số, hằng số, file, kế hoạch (phím /)"
+          value={query}
+          onChange={(event) => changeQuery(event.target.value)}
+        />
+        <button type="button" className="dev-jump" onClick={() => list.current?.scrollIntoView()}>
+          {isDocument ? 'Tài liệu' : 'File'} ↓
+        </button>
         <a href="#/">Về game</a>
-      </nav>
+      </header>
+      <div className="dev-side">
+        {!file && (
+          <nav className="dev-groups" aria-label="Nhóm thông số">
+            <GroupList current={isSearching(query) ? undefined : group} onSelect={selectGroup} />
+          </nav>
+        )}
+        <nav ref={list} className="dev-nav" aria-label={isDocument ? 'Danh sách tài liệu' : 'Danh sách file'}>
+          <h2>{isDocument ? 'Tài liệu' : 'File trong dự án'}</h2>
+          {isDocument ? <DocumentList current={file} /> : <FileTree current={file} />}
+        </nav>
+      </div>
       <main ref={main} className="dev-main">
         {problems.length > 0 && (
           <div className="dev-problems" role="alert">
@@ -66,177 +133,41 @@ export function DevPage() {
             <ul>{problems.map((problem) => <li key={problem}>{problem}</li>)}</ul>
           </div>
         )}
-        {location.file ? (
-          <FileView file={location.file} line={location.line} />
-        ) : (
-          <TuningView query={query} onQueryChange={setQuery} />
-        )}
+        {file ? <FileView file={file} line={line} /> : <HomeView query={query} group={group} />}
       </main>
     </div>
   );
 }
 
-function FileList({ current }: { current: string | null }) {
-  const folders = useMemo(() => {
-    const result = new Map<string, string[]>();
-    for (const file of FILES) {
-      const folder = file.slice(0, file.lastIndexOf('/'));
-      result.set(folder, [...(result.get(folder) ?? []), file]);
-    }
-    return [...result];
-  }, []);
-
-  return folders.map(([folder, files]) => (
-    <section key={folder}>
-      <h2>{folder}</h2>
+function FileTree({ current }: { current: string | null }) {
+  const currentFolder = current && folderOf(current);
+  return FOLDERS.map(({ folder, files }) => (
+    <details key={folder} open={folder === currentFolder}>
+      <summary title={folder}>{FOLDER_NAMES[folder] ?? folder} <small>{files.length}</small></summary>
       <ul>
         {files.map((file) => (
           <li key={file}>
-            <a href={linkTo(file)} aria-current={file === current ? 'page' : undefined}>
+            <a href={linkTo(file)} title={GUIDES[file]?.summary} aria-current={file === current ? 'page' : undefined}>
               {file.slice(folder.length + 1)}
             </a>
           </li>
         ))}
       </ul>
-    </section>
+    </details>
   ));
 }
 
-interface TuningViewProps {
-  query: string;
-  onQueryChange: (query: string) => void;
-}
-
-function TuningView({ query, onQueryChange }: TuningViewProps) {
-  const entries = TUNING.filter(({ group, goal, file, symbols, note }) =>
-    matches([group, goal, file, note, ...symbols].join(' '), query.trim()),
-  );
-  const groups = [...new Set(entries.map((entry) => entry.group))];
-
+function DocumentList({ current }: { current: string }) {
   return (
-    <>
-      <h1>Muốn chỉnh gì?</h1>
-      <input
-        type="search"
-        className="dev-search"
-        aria-label="Tìm thông số"
-        placeholder="Ví dụ: máu, tầm đánh, rung"
-        value={query}
-        onChange={(event) => onQueryChange(event.target.value)}
-      />
-      {groups.map((group) => (
-        <section key={group}>
-          <h2>{group}</h2>
-          {entries.filter((entry) => entry.group === group).map((entry) => <TuningRow key={entry.goal} entry={entry} />)}
-        </section>
+    <ul>
+      {DOCUMENT_LIST.map(({ file, title, done, total }) => (
+        <li key={file}>
+          <a href={linkTo(file)} aria-current={file === current ? 'page' : undefined}>
+            <span>{title}</span>
+            {total > 0 && <small title={`Xong ${done} trên ${total} mục`}>{done}/{total}</small>}
+          </a>
+        </li>
       ))}
-      {entries.length === 0 && <p>Không có mục nào khớp. Thử từ khác, hoặc mở file ở danh sách bên cạnh.</p>}
-    </>
+    </ul>
   );
-}
-
-function TuningRow({ entry }: { entry: TuningEntry }) {
-  return (
-    <div className="dev-row">
-      <div>
-        <h3>{entry.goal}</h3>
-        {entry.note && <p>{entry.note}</p>}
-      </div>
-      <ul>
-        {entry.symbols.map((symbol) => {
-          const info = parser.findSymbol(SOURCES[entry.file] ?? '', symbol);
-          return (
-            <li key={symbol}>
-              <a href={linkTo(entry.file, info?.line)}>{symbol}</a>
-              {info?.value && <Value text={info.value} />}
-              {info?.doc && <p>{info.doc}</p>}
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
-function Value({ text }: { text: string }) {
-  const color = COLOR.exec(text)?.[1];
-  return (
-    <code>
-      {color && <span className="dev-swatch" style={{ background: `#${color}` }} />}
-      {text}
-    </code>
-  );
-}
-
-function FileView({ file, line }: { file: string; line: number }) {
-  const source = SOURCES[file];
-  const target = useRef<HTMLLIElement>(null);
-
-  useEffect(() => {
-    target.current?.scrollIntoView({ block: 'center' });
-  }, [file, line]);
-
-  if (source === undefined) return <p>Không có file {file}. Có thể nó đã được đổi tên hoặc xoá.</p>;
-
-  const guide = GUIDES[file];
-  const declarations = parser.listDeclarations(source);
-  return (
-    <>
-      <h1>{file}</h1>
-      <p>{guide?.summary ?? 'File này chưa có mô tả.'}</p>
-      <OpenInEditor file={file} line={line} />
-      {guide?.tweaks && (
-        <section>
-          <h2>Muốn chỉnh gì</h2>
-          <ul>{guide.tweaks.map((tweak) => <li key={tweak}>{tweak}</li>)}</ul>
-        </section>
-      )}
-      {guide?.related && (
-        <section>
-          <h2>Thường sửa kèm</h2>
-          <ul>{guide.related.map((related) => <li key={related}><a href={linkTo(related)}>{related}</a></li>)}</ul>
-        </section>
-      )}
-      {declarations.length > 0 && (
-        <section>
-          <h2>Khai báo trong file</h2>
-          <div className="dev-table">
-            <table>
-              <thead>
-                <tr><th>Dòng</th><th>Tên</th><th>Giá trị</th><th>Ý nghĩa</th></tr>
-              </thead>
-              <tbody>
-                {declarations.map((item) => (
-                  <tr key={`${item.kind} ${item.name}`}>
-                    <td>{item.line}</td>
-                    <td><a href={linkTo(file, item.line)}>{item.name}</a></td>
-                    <td>{item.value && <Value text={item.value} />}</td>
-                    <td>{item.doc}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
-      <section>
-        <h2>Mã nguồn</h2>
-        <ol className="dev-source">
-          {source.trimEnd().split('\n').map((text, index) => (
-            <li key={index} ref={index + 1 === line ? target : undefined} aria-current={index + 1 === line || undefined}>
-              {text || ' '}
-            </li>
-          ))}
-        </ol>
-      </section>
-    </>
-  );
-}
-
-function OpenInEditor({ file, line }: { file: string; line: number }) {
-  // Vite dev server có sẵn địa chỉ này; nó mở file trong editor đang chạy trên máy.
-  const open = (): void => {
-    void fetch(`/__open-in-editor?file=${encodeURIComponent(`${file}:${line || 1}`)}`);
-  };
-  return <button type="button" onClick={open}>Mở trong editor{line > 0 && ` ở dòng ${line}`}</button>;
 }
