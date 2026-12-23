@@ -4,7 +4,7 @@ import { HORDE } from '../data/enemies';
 import { DEFAULT_SPRITE_EFFECTS_ENABLED, SPRITE_EFFECT_IDS } from '../data/spriteEffects';
 import type { Strings } from '../data/locale';
 import type { EventBus } from '../engine/core/EventBus';
-import { keepGameFocus } from './SandboxHUD';
+import { keepGameFocus } from './GameHUD';
 
 interface AnimationInspectorProps {
   bus: EventBus;
@@ -21,7 +21,6 @@ export function AnimationInspector({ bus, strings }: AnimationInspectorProps) {
   const [dummy, setDummy] = useState({ isActive: false, isAttackEnabled: true });
   const [isHordeEnabled, setIsHordeEnabled] = useState(true);
   const [isSpriteEnabled, setIsSpriteEnabled] = useState(DEFAULT_SPRITE_EFFECTS_ENABLED);
-  const [isOpen, setIsOpen] = useState(() => window.innerWidth > 720 && window.innerHeight > 600);
 
   useEffect(() => bus.on('timescale:change', ({ value }) => setTimeScale(value), { replay: true }), [bus]);
 
@@ -32,7 +31,7 @@ export function AnimationInspector({ bus, strings }: AnimationInspectorProps) {
   useEffect(() => bus.on('sprite-effects:change', (event) => setIsSpriteEnabled(event.isEnabled), { replay: true }), [bus]);
 
   return (
-    <details className="panel inspector" open={isOpen} onToggle={(e) => setIsOpen(e.currentTarget.open)}>
+    <details className="panel inspector" open>
       <summary onMouseDown={keepGameFocus}>{strings.inspector}</summary>
       <label className="meter-label" htmlFor="time-scale">
         <span>{strings.timeScale}</span>

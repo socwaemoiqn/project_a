@@ -1,29 +1,31 @@
 import * as THREE from 'three';
-import { CAMERA_RANGES, DEFAULT_CAMERA, DEFAULT_FOG_ENABLED, type CameraSettingKey, type CameraSettings } from '../../data/cameraConfig';
+import { CAMERA_RANGES, DEFAULT_CAMERA, DEFAULT_FOG_ENABLED, MENU_CAMERA, type CameraSettingKey, type CameraSettings } from '../../data/cameraConfig';
 import { DASH, TIME_SCALE, TRAINING_DUMMY, type PresetId } from '../../data/characterConfig';
-import { STAGES } from '../../data/difficulty';
 import { DRAGON_PALM } from '../../data/dragonPalm';
 import { ENEMIES, HORDE } from '../../data/enemies';
 import { PILL_HEAL, type ItemId } from '../../data/items';
 import { MAXED_HEAL, SKIP_HEAL, XP_ORB, type UpgradeChoice } from '../../data/upgrades';
 import { SPRITE_EFFECT_PREVIEW_DISTANCE, type SpriteEffectId } from '../../data/spriteEffects';
+import { BOSS_FLOW, DEFAULT_STAGE, STAGES, type StageId } from '../../data/stages';
 import type { WeaponId } from '../../data/weapons';
 import { CharacterController, type HitResult, type IncomingHit } from '../character/CharacterController';
 import { registerProceduralParts } from '../character/CharacterPartsFactory';
 import { loadCharacterSheets } from '../character/SpriteSheetRig';
 import { AssetRegistry } from '../core/AssetRegistry';
 import { AudioSFX, type SfxName } from '../core/AudioSFX';
-import type { EventBus } from '../core/EventBus';
+import type { EventBus, FlowPhase, RunSummary } from '../core/EventBus';
 import { InputManager } from '../core/InputManager';
 import { ObjectPool } from '../core/ObjectPool';
 import { SpatialHashGrid } from '../core/SpatialHashGrid';
 import { Enemy } from '../entities/Enemy';
 import { registerEnemyArt } from '../entities/enemyArt';
 import { EnemyRenderer } from '../entities/EnemyRenderer';
+import { BossSystem } from '../systems/BossSystem';
 import { CombatSystem, type CombatTarget, type Strike } from '../systems/CombatSystem';
 import { DifficultySystem, xpOf } from '../systems/DifficultySystem';
 import { DragonSystem } from '../systems/DragonSystem';
 import { EnemyAttackSystem } from '../systems/EnemyAttackSystem';
+import { EnemyBulletSystem } from '../systems/EnemyBulletSystem';
 import { ItemSystem } from '../systems/ItemSystem';
 import { OffscreenTracker } from '../systems/OffscreenTracker';
 import { PickupSystem } from '../systems/PickupSystem';
@@ -86,12 +88,23 @@ export class SandboxEngine {
   private readonly spawner: SpawnSystem;
   private readonly combat: CombatSystem;
   private readonly enemyAttacks: EnemyAttackSystem;
-  private readonly difficulty = new DifficultySystem(STAGES.stage_1);
+  private readonly bullets: EnemyBulletSystem;
+  private readonly boss: BossSystem;
+  private readonly difficulty = new DifficultySystem(STAGES[DEFAULT_STAGE]);
   private readonly upgrades: UpgradeSystem;
   private readonly weapons: WeaponSystem;
   private readonly dragon: DragonSystem;
   private readonly pickups: PickupSystem;
   private readonly items: ItemSystem;
+  private phase: FlowPhase = 'MENU';
+  private stage: StageId = DEFAULT_STAGE;
+  /** Ván đã có kết quả. Trong `BOSS_FLOW.ending` giây đầu, `phase` vẫn là PLAYING và game chạy chậm lại. */
+  private outcome: 'VICTORY' | 'GAME_OVER' | null = null;
+  private endingTime = 0;
+  /** Chốt lúc có kết quả, nên những gì xảy ra trong lúc chạy chậm không được tính. */
+  private summary: RunSummary | null = null;
+  /** 1 là góc máy của menu, 0 là góc máy khi chơi. */
+  private menuBlend = 1;
   /** Người chơi đang tạm dừng. Khác với `isLevelingUp`, là lúc chờ chọn thẻ. */
   private isPaused = false;
   /** Đang chờ người chơi chọn thẻ. Mọi hệ thống đứng yên, chỉ còn vẽ. */
@@ -152,6 +165,7 @@ export class SandboxEngine {
       onHpChange: (hp, maxHp) => bus.emit('hp:change', { hp, maxHp }),
       onHit: (result, hit, damage) => this.onPlayerHit(result, hit, damage),
       onGuardBreak: () => this.onGuardBreak(),
+      onDeath: () => this.onPlayerDeath(),
     }, this.upgrades.stats);
     this.dummy = new TrainingDummy(
       {
@@ -176,14 +190,37 @@ export class SandboxEngine {
       difficulty: this.difficulty,
       onWave: (wave) => {
         if (wave > 0) this.audio.play('wave');
+        else this.clearBoss();
         this.emitHorde();
+      },
+      onBossTime: () => this.boss.summon(this.difficulty.boss),
+    });
+    this.boss = new BossSystem({
+      player, enemies, arena,
+      difficulty: this.difficulty,
+      onWarning: (id) => {
+        this.audio.play('bossWarning');
+        bus.emit('boss:warning', { id });
+      },
+      onAppear: (id, { maxHp }) => bus.emit('boss:change', { id, maxHp }),
+      onLand: ({ position, definition }) => {
+        this.vfx.bossBlast(position.x, position.z, BOSS_FLOW.arriveRadius, definition.color);
+        this.audio.play('bossRoar');
+        this.shake(1);
       },
     });
     this.pickups = new PickupSystem((xp) => this.collectXp(xp));
     this.items = new ItemSystem({ vfx, onPick: (id) => this.useItem(id) });
     this.combat = new CombatSystem({
       player, enemies, grid, vfx, numbers,
-      onKill: ({ position, definition }) => {
+      onKill: ({ position, definition, isBoss }) => {
+        if (isBoss) {
+          this.vfx.bossBlast(position.x, position.z, BOSS_FLOW.arriveRadius, definition.color);
+          this.audio.play('bossRoar');
+          this.shake(1);
+          this.finish('VICTORY');
+          return;
+        }
         this.pickups.drop(position.x, position.z, xpOf(definition));
         this.items.roll(position.x, position.z);
         if (this.elapsed - this.slaySoundAt < SOUND_GAP) return;
@@ -206,22 +243,42 @@ export class SandboxEngine {
         this.hitStop = 0.07;
       },
     });
+    this.bullets = new EnemyBulletSystem({ player, arena, vfx, combat: this.combat });
     this.enemyAttacks = new EnemyAttackSystem({
       player, enemies, vfx,
       combat: this.combat,
-      onWarning: (kind) => {
-        if (kind === 'slam') this.audio.play('warning');
+      bullets: this.bullets,
+      onWarning: (kind, isBoss) => {
+        if (kind === 'slam' || isBoss) this.audio.play('warning');
       },
-      onStrike: (kind) => {
+      onStrike: (kind, isBoss) => {
+        if (isBoss) {
+          this.audio.play(kind === 'nova' ? 'bloodShot' : 'bossDash');
+          this.shake(0.35);
+          return;
+        }
         this.audio.play(kind === 'slam' ? 'quake' : 'pounce');
         if (kind === 'slam') this.shake(0.35);
       },
     });
 
+    this.input.setEnabled(false);
     this.buildScene();
     this.subscriptions = [
-      bus.on('cmd:trigger', ({ action }) => this.player.trigger(action)),
+      bus.on('cmd:trigger', ({ action }) => {
+        if (this.isRunning) this.player.trigger(action);
+      }),
       bus.on('cmd:preset', ({ preset: id }) => this.setPreset(id)),
+      bus.on('cmd:start', ({ stage }) => this.startRun(stage)),
+      bus.on('cmd:restart', () => this.startRun(this.stage)),
+      bus.on('cmd:menu', () => this.openMenu()),
+      bus.on('cmd:boss', () => {
+        if (this.isRunning) this.spawner.startBossPhase();
+      }),
+      bus.on('cmd:immortal', ({ isImmortal }) => {
+        this.player.isImmortal = isImmortal;
+        bus.emit('immortal:change', { isImmortal });
+      }),
       bus.on('cmd:mute', ({ muted }) => {
         this.audio.setMuted(muted);
         bus.emit('mute:change', { muted });
@@ -234,7 +291,9 @@ export class SandboxEngine {
       bus.on('cmd:reroll', () => this.rerollUpgrades()),
       bus.on('cmd:skip', () => this.skipUpgrade()),
       bus.on('cmd:pause', ({ isPaused }) => this.setPaused(isPaused)),
-      bus.on('cmd:level-up', () => this.collectXp(this.upgrades.xpNeeded - this.upgrades.xp)),
+      bus.on('cmd:level-up', () => {
+        if (this.isRunning) this.collectXp(this.upgrades.xpNeeded - this.upgrades.xp);
+      }),
       bus.on('cmd:camera', (settings) => this.setCamera(settings)),
       bus.on('cmd:fog', ({ isEnabled }) => {
         this.isFogEnabled = isEnabled;
@@ -307,30 +366,41 @@ export class SandboxEngine {
     const cameraDt = Math.min(realDt, MAX_STEP);
     const isStopped = this.hitStop > 0;
     this.hitStop -= cameraDt;
-    const dt = cameraDt * this.timeScale * (isStopped ? HIT_STOP_SCALE : 1);
+    const dt = cameraDt * this.timeScale * (isStopped ? HIT_STOP_SCALE : 1) * (this.outcome ? BOSS_FLOW.endingTimeScale : 1);
     this.elapsed += cameraDt;
 
-    if (!this.isPaused) {
+    // Bảng tổng kết đang mở thì sân đứng yên, chỉ còn vẽ.
+    if (!this.isPaused && (this.phase === 'MENU' || this.phase === 'PLAYING')) {
       // Mở bảng chọn ở đầu frame, khi mọi hệ thống đã xong lượt trước.
-      if (this.upgrades.hasPending && !this.isLevelingUp) this.offerUpgrades();
+      if (this.isRunning && this.upgrades.hasPending && !this.isLevelingUp) this.offerUpgrades();
       if (!this.isLevelingUp) this.simulate(dt);
+      if (this.outcome) this.advanceEnding(cameraDt);
     }
     this.updateCamera(cameraDt);
     this.renderer.render(this.scene, this.camera);
     this.reportTelemetry(realDt);
   };
 
+  /** Đang trong ván và chưa có kết quả. */
+  private get isRunning(): boolean {
+    return this.phase === 'PLAYING' && !this.outcome;
+  }
+
   /** Một bước của toàn bộ gameplay. Không được gọi khi game đang dừng. */
   private simulate(dt: number): void {
     this.player.update(dt, this.camera);
     if (this.removeDummy) this.separatePlayer();
-    this.spawner.update(dt);
+    const billboard = this.player.rig.billboard.quaternion;
+    this.spawner.update(dt, this.isRunning);
+    if (this.isRunning) this.boss.update(dt);
     this.enemyAttacks.update(dt);
+    this.bullets.update(dt, billboard);
     this.combat.update(dt);
     if (this.player.isDashing) this.trailDash();
-    const billboard = this.player.rig.billboard.quaternion;
-    this.weapons.update(dt, this.camera);
-    this.dragon.update(dt, this.camera);
+    if (this.phase === 'PLAYING' && !this.player.isDead) {
+      this.weapons.update(dt, this.camera);
+      this.dragon.update(dt, this.camera);
+    }
     this.pickups.update(dt, this.player.position, XP_ORB.magnetRadius * this.upgrades.stats.magnet, billboard);
     this.items.update(dt, this.player.position, billboard);
     this.enemyRenderer.update(this.enemies.active, billboard);
@@ -383,7 +453,7 @@ export class SandboxEngine {
   }
 
   private setPaused(isPaused: boolean): void {
-    if (isPaused === this.isPaused || (isPaused && this.isLevelingUp)) return;
+    if (isPaused === this.isPaused || (isPaused && (this.isLevelingUp || !this.isRunning))) return;
     this.isPaused = isPaused;
     if (isPaused) this.audio.stopChannel();
     // Phím nhấn trong lúc dừng không được thành đòn khi chạy tiếp.
@@ -468,23 +538,32 @@ export class SandboxEngine {
 
     this.scene.add(
       this.arena.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
-      this.weapons.group, this.dragon.group, this.pickups.mesh, this.items.group, this.numbers.mesh,
+      this.weapons.group, this.dragon.group, this.bullets.mesh, this.pickups.mesh, this.items.group, this.numbers.mesh,
     );
     this.updateCamera(1);
   }
 
   private updateCamera(dt: number): void {
-    const { pitch, lookHeight, followSpeed, shake } = this.cameraSettings;
+    const { followSpeed, shake } = this.cameraSettings;
+    const { lerp } = THREE.MathUtils;
     this.focus.lerp(this.player.position, 1 - Math.exp(-followSpeed * dt));
-    // Ở màn hình dọc, lùi camera ra để vẫn thấy hai bên đấu trường.
-    const distance = this.cameraSettings.distance * Math.max(1, Math.min(1.6, 1.15 / this.camera.aspect));
-    const angle = THREE.MathUtils.degToRad(pitch);
+    this.menuBlend = lerp(this.menuBlend, this.phase === 'MENU' ? 1 : 0, 1 - Math.exp(-MENU_CAMERA.blendSpeed * dt));
+    const { aspect } = this.camera;
+    // Ở màn hình dọc, lùi camera ra để vẫn thấy hai bên đấu trường. Menu nằm bên dưới nên nhân vật được đẩy lên trên.
+    const isPortrait = aspect < 1;
+    const portraitScale = Math.max(1, Math.min(1.6, 1.15 / aspect));
+    const distance = lerp(this.cameraSettings.distance, MENU_CAMERA.distance, this.menuBlend) * portraitScale;
+    const angle = THREE.MathUtils.degToRad(lerp(this.cameraSettings.pitch, MENU_CAMERA.pitch, this.menuBlend));
+    const lookHeight = lerp(
+      this.cameraSettings.lookHeight, isPortrait ? MENU_CAMERA.portraitLookHeight : MENU_CAMERA.lookHeight, this.menuBlend,
+    );
+    const focusX = this.focus.x + (isPortrait ? 0 : MENU_CAMERA.side * this.menuBlend);
     this.camera.position.set(
-      this.focus.x,
+      focusX,
       lookHeight + Math.sin(angle) * distance,
       this.focus.z + Math.cos(angle) * distance,
     );
-    this.camera.lookAt(this.focus.x, lookHeight, this.focus.z);
+    this.camera.lookAt(focusX, lookHeight, this.focus.z);
     // Dời sương theo camera, nếu không thì lùi ra xa là cả nhân vật chìm trong sương.
     const fogStart = this.isFogEnabled ? distance : FOG_OFF;
     this.fog.near = fogStart + FOG_RANGE.near;
@@ -618,8 +697,38 @@ export class SandboxEngine {
     }
   }
 
-  /** Đổi nhân vật là tu luyện lại từ đầu, kể cả đợt quái, vì mỗi nhân vật có vũ khí khởi đầu riêng. */
+  /** Bắt đầu ván mới ở màn này. Đang chơi dở thì bỏ ván cũ. */
+  private startRun(stage: StageId): void {
+    this.stage = stage;
+    this.difficulty.load(STAGES[stage]);
+    this.resetRun(this.player.preset.id);
+    this.setPhase('PLAYING');
+  }
+
+  private openMenu(): void {
+    this.setDummy({ isActive: false });
+    this.resetRun(this.player.preset.id);
+    this.setPhase('MENU');
+  }
+
+  /** Đổi nhân vật. Mỗi nhân vật có vũ khí khởi đầu riêng, nên đang chơi thì ván phải bắt đầu lại. */
   private setPreset(preset: PresetId): void {
+    this.resetRun(preset);
+    if (this.phase !== 'MENU') this.setPhase('PLAYING');
+  }
+
+  private setPhase(phase: FlowPhase): void {
+    this.phase = phase;
+    this.weapons.group.visible = phase === 'PLAYING';
+    this.input.setEnabled(phase === 'PLAYING');
+    this.emitFlow();
+  }
+
+  /** Đưa mọi hệ thống về đầu ván. Hệ thống gameplay mới có trạng thái riêng phải được đặt lại ở đây. */
+  private resetRun(preset: PresetId): void {
+    this.outcome = this.summary = null;
+    this.hitStop = 0;
+    this.combat.kills = 0;
     this.upgrades.reset(preset);
     this.weapons.reset();
     this.dragon.reset();
@@ -627,10 +736,57 @@ export class SandboxEngine {
     this.items.clear();
     this.spawner.restart();
     this.player.setPreset(preset);
+    this.player.position.set(0, 0, 0);
+    this.player.rig.root.visible = true;
     this.bus.emit('preset:change', { preset });
     this.emitProgress();
     if (this.isLevelingUp) this.resume();
     this.setPaused(false);
+  }
+
+  private clearBoss(): void {
+    this.boss.reset();
+    this.bullets.clear();
+    this.bus.emit('boss:change', null);
+  }
+
+  /** Ván vừa có kết quả. Kết quả đến trước được giữ, nên không thể vừa thắng vừa thua. */
+  private finish(outcome: 'VICTORY' | 'GAME_OVER'): void {
+    if (!this.isRunning) return;
+    this.outcome = outcome;
+    this.endingTime = BOSS_FLOW.ending;
+    this.summary = { seconds: this.difficulty.time, kills: this.combat.kills, level: this.upgrades.level };
+    this.input.setEnabled(false);
+    this.audio.stopChannel();
+    this.bullets.clear();
+    if (outcome === 'VICTORY') for (const enemy of this.enemies.active) enemy.vanish();
+  }
+
+  /** @param dt thời gian thực */
+  private advanceEnding(dt: number): void {
+    this.endingTime -= dt;
+    if (this.endingTime > 0 || !this.outcome) return;
+    this.phase = this.outcome;
+    this.audio.play(this.outcome === 'VICTORY' ? 'victory' : 'defeat');
+    this.emitFlow();
+  }
+
+  private onPlayerDeath(): void {
+    if (!this.isRunning) return;
+    const { position, preset } = this.player;
+    this.vfx.sparkBurst(position.x, 1, position.z, 0, 40, preset.guardColor);
+    this.vfx.mistRing(position.x, position.z, 0.5, 14);
+    this.vfx.flashLight(position.x, 1.2, position.z, preset.guardColor, 12);
+    this.audio.play('guardBreak');
+    this.shake(0.8);
+    // Vũ khí ngừng cập nhật khi người chơi đã ngã xuống, nên phải cất đi cùng lúc.
+    this.player.rig.root.visible = this.weapons.group.visible = false;
+    this.dragon.reset();
+    this.finish('GAME_OVER');
+  }
+
+  private emitFlow(): void {
+    this.bus.emit('flow:change', { phase: this.phase, stage: this.stage, summary: this.phase === this.outcome ? this.summary : null });
   }
 
   private setDummy({ isActive, isAttackEnabled }: { isActive?: boolean; isAttackEnabled?: boolean }): void {
@@ -685,6 +841,9 @@ export class SandboxEngine {
     this.emitProgress();
     this.bus.emit('levelup:change', null);
     this.bus.emit('pause:change', { isPaused: this.isPaused });
+    this.bus.emit('boss:change', null);
+    this.bus.emit('immortal:change', { isImmortal: this.player.isImmortal });
+    this.emitFlow();
     this.bus.emit('fog:change', { isEnabled: this.isFogEnabled });
     this.bus.emit('sprite-effects:change', { isEnabled: this.vfx.isSpriteEnabled });
     this.bus.emit('camera:change', { ...this.cameraSettings });
@@ -701,6 +860,8 @@ export class SandboxEngine {
       activeLoops: SandboxEngine.activeLoops,
       enemies: this.enemies.active.length,
       kills: this.combat.kills,
+      stageTime: this.difficulty.time,
+      bossHp: this.boss.current?.currentHp ?? 0,
       xp: this.upgrades.xp,
       xpNeeded: this.upgrades.xpNeeded,
       skillCooldown: this.player.skillCooldown,

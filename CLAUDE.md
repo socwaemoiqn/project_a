@@ -12,9 +12,10 @@ React + TypeScript + Vite + Three.js. Đây là nền móng cho một game Survi
 ## Quy tắc làm việc
 
 - Không commit hoặc push khi người dùng chưa yêu cầu.
-- Đã làm: nhân vật, animation, `TrainingDummy`, VFX, điều khiển cảm ứng, bầy quái và các đợt quái, linh lực và lướt né, vũ khí tự động, Linh Thạch và lên cấp, vật phẩm rơi, tạm dừng. Chỉ bắt đầu phần tiếp theo, như boss hay màn hình thắng thua, khi người dùng yêu cầu.
+- Đã làm: nhân vật, animation, `TrainingDummy`, VFX, điều khiển cảm ứng, bầy quái và các đợt quái, linh lực và lướt né, vũ khí tự động, Linh Thạch và lên cấp, vật phẩm rơi, tạm dừng, boss Cửu U Yêu Vương, màn hình bắt đầu, thắng và thua. Chỉ bắt đầu phần tiếp theo khi người dùng yêu cầu.
 - **Mỗi lần sửa code hoặc asset đều phải tăng version**, vì số này hiện trên HUD để người dùng biết đang chạy bản nào. Chạy `npm version patch --no-git-tag-version` khi sửa lỗi hoặc tinh chỉnh, `minor` khi thêm tính năng hoặc nhân vật, rồi thêm mục cùng số lên đầu `CHANGELOG.md`. Mỗi yêu cầu tăng một lần, và nêu số version trong báo cáo.
 - Hỏi trước khi xoá file không phải do bạn tạo.
+- Kế hoạch các phase nằm ở `docs/plan/README.md`. Làm phase nào thì đọc file phase đó trước, và đánh dấu checklist khi xong.
 
 ## Lệnh
 
@@ -40,7 +41,8 @@ src/engine/      TypeScript + Three.js thuần. Không bao giờ import React ha
   entities/      Enemy (trạng thái một con quái), EnemyRenderer (vẽ cả bầy), enemyArt, dragonArt,
                  Projectile (phi kiếm), XPOrb (Linh Thạch), SpriteBatch (vẽ hai loại này)
   systems/       SpawnSystem (đợt quái, di chuyển, tách bầy), CombatSystem (sát thương hai chiều),
-                 EnemyAttackSystem (đòn riêng có cảnh báo), OffscreenTracker (hướng quái ngoài khung hình),
+                 EnemyAttackSystem (đòn riêng có cảnh báo), EnemyBulletSystem (đạn của quái),
+                 BossSystem (cảnh báo, giáng lâm), OffscreenTracker (hướng quái ngoài khung hình),
                  DifficultySystem (độ khó và XP theo thời gian của màn),
                  WeaponSystem (vũ khí tự động), DragonSystem (Giáng Long Chưởng), PickupSystem (Linh Thạch), ItemSystem (vật phẩm rơi), UpgradeSystem (XP, bốc thẻ)
   sandbox/       SandboxEngine (nơi lắp ráp và vòng lặp), ArenaBuilder, TrainingDummy,
@@ -58,8 +60,10 @@ src/components/  UI React. Chỉ import từ engine những gì cần để moun
 - Phụ thuộc trong module nhân vật đi một chiều: `CharacterController` điều khiển `CharacterAnimator` (trạng thái và tư thế, không có Three.js) và `ModularCharacterRig` (mesh, không có luật chơi). Bất kỳ `CharacterIntent` nào cũng điều khiển được controller: hiện tại là `InputManager` của người chơi, sau này là AI.
 - Mỗi nhân vật chỉ có một cửa nhận sát thương: `CharacterController.receiveHit`. Những thứ người chơi đánh trúng được thì triển khai `CombatTarget`. Mục tiêu lẻ đăng ký qua `SandboxEngine.addTarget`; `TrainingDummy` là ví dụ mẫu, gồm cả cách báo trước đòn đánh bằng `Telegraph`.
 - Quái trong bầy không đăng ký từng con: `Enemy` nằm trong `ObjectPool`, `SpawnSystem` dựng lại `SpatialHashGrid` mỗi frame và `CombatSystem` tìm mục tiêu qua lưới. Chỉ số trong lưới là chỉ số của `pool.active`, nên chỉ được `release` trong `SpawnSystem.update`, trước khi dựng lưới.
-- Đòn riêng của quái khai báo ở trường `special` trong `src/data/enemies.ts` và chạy qua `EnemyAttackSystem`. Mọi đòn của bầy lên người chơi đi qua `CombatSystem.hitPlayer`, nơi gọi `receiveHit` rồi xử lý đỡ đòn và thời gian nghỉ của bầy.
+- Đòn riêng của quái khai báo ở mảng `specials` trong `src/data/enemies.ts` (nhiều đòn thì luân phiên) và chạy qua `EnemyAttackSystem`. Mọi đòn của bầy lên người chơi đi qua `CombatSystem.hitPlayer`, nơi gọi `receiveHit` rồi xử lý đỡ đòn và thời gian nghỉ của bầy.
 - Độ khó chỉ có một nơi: đường cong trong `src/data/difficulty.ts`, áp dụng bởi `DifficultySystem`. Độ khó đi theo phần thời gian đã qua của màn (`PRESSURE`), không theo số đợt. Chỉ số trong `enemies.ts` là chỉ số lúc mở màn; số con mỗi đợt, máu, sát thương và XP cần cho từng cấp đều tự tính từ `durationMinutes` và `maxLevel` trong `STAGES`. Quái, boss hay màn mới phải đi qua đó, và kiểm tra bằng skill `balance-game`.
+- Màn khai báo ở `STAGES` trong `src/data/stages.ts`. Hết `durationMinutes` thì `SpawnSystem` ngừng ra đợt và `BossSystem` gọi boss. Boss là một `Enemy` trong pool chung với `rank: 'boss'`, không khựng khi trúng đòn, chỉ cú choáng của đỡ hoàn hảo mới ngắt được đòn.
+- Vòng chơi nằm ở `SandboxEngine.phase` (`MENU`, `PLAYING`, `VICTORY`, `GAME_OVER`), phát qua `flow:change`. `finish` chốt kết quả, rồi `BOSS_FLOW.ending` giây sau bảng tổng kết mới hiện. Hệ thống mới có trạng thái của ván phải được đặt lại trong `resetRun`.
 - Vũ khí tự động khai báo trong `src/data/weapons.ts` và chạy qua `WeaponSystem`. Chúng gây sát thương bằng `CombatSystem.hurt`, cửa chung với đòn chém và chiêu (tham số `style` quyết định hiệu ứng), nên quái chết kiểu nào cũng rơi Linh Thạch qua `onKill`.
 - Mỗi ván mang tối đa `WEAPON_SLOTS` vũ khí. Dạng tiến hoá là cấp kế sau cấp cuối của `levels`, khai báo ở `evolution`.
 - Tu vi là các hệ số nhân trong `UpgradeSystem.stats`. `CharacterController` nhận chúng qua `CharacterModifiers`; không sửa trực tiếp preset.
@@ -92,7 +96,7 @@ Lướt né không phải một trạng thái: `CharacterController` tự dời 
 
 Khi phát triển, React StrictMode mount, unmount rồi mount lại trên cùng một canvas. `SandboxEngine.dispose()` phải hoàn tác toàn bộ constructor và `start()`:
 
-1. Huỷ animation frame. Gọi `start()` nhiều lần vẫn chỉ có một vòng lặp, và `activeLoops` không bao giờ vượt quá 1 (HUD có hiển thị).
+1. Huỷ animation frame. Gọi `start()` nhiều lần vẫn chỉ có một vòng lặp, và `activeLoops` không bao giờ vượt quá 1 (panel Debug có hiển thị).
 2. Huỷ đăng ký khỏi bus, ngắt `ResizeObserver` và gỡ listener DOM. Đăng ký listener DOM kèm signal của `AbortController` để một lần `abort()` gỡ được hết.
 3. Dispose nhân vật, mọi geometry, material (gồm cả `customDepthMaterial`) và texture của scene, đèn, `AssetRegistry` và renderer. Đóng `AudioContext`.
 4. Chỉ gọi `forceContextLoss()` khi canvas đã rời khỏi document. StrictMode dùng lại canvas, nên mất context sẽ làm hỏng lần mount thứ hai.

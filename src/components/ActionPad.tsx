@@ -2,7 +2,7 @@ import { useEffect, useRef, type PointerEvent } from 'react';
 import type { Strings } from '../data/locale';
 import type { EventBus } from '../engine/core/EventBus';
 import type { InputManager, PressAction } from '../engine/core/InputManager';
-import { keepGameFocus } from './SandboxHUD';
+import { keepGameFocus } from './GameHUD';
 
 interface ActionPadProps {
   bus: EventBus;

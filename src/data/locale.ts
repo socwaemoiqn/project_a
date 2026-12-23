@@ -1,6 +1,8 @@
 import type { CameraSettingKey } from './cameraConfig';
 import type { PresetId, TriggerAction } from './characterConfig';
+import type { BossId } from './enemies';
 import type { SpriteEffectId } from './spriteEffects';
+import type { StageId } from './stages';
 import type { PassiveId } from './upgrades';
 import type { WeaponId } from './weapons';
 
@@ -11,6 +13,23 @@ export type WeaponStat = 'damage' | 'cooldown' | 'count' | 'pierce' | 'radius' |
 
 export interface Strings {
   title: string;
+  /** Dòng giới thiệu dưới tên game ở màn hình bắt đầu. */
+  tagline: string;
+  start: string;
+  stage: string;
+  stages: Record<StageId, string>;
+  playAgain: string;
+  toMenu: string;
+  victory: string;
+  victoryText: string;
+  gameOver: string;
+  gameOverText: string;
+  /** Nhãn của đồng hồ màn, trong ván và ở bảng tổng kết. */
+  time: string;
+  bosses: Record<BossId, { name: string; warning: string }>;
+  debug: string;
+  summonBoss: string;
+  immortal: string;
   states: Record<TriggerAction, string>;
   presets: Record<PresetId, string>;
   hp: string;
@@ -74,7 +93,22 @@ export interface Strings {
 }
 
 const vi: Strings = {
-  title: 'Phòng thử nhân vật',
+  title: 'Trảm Yêu Trừ Ma',
+  tagline: 'Trụ vững trước bầy yêu ma, rồi diệt Yêu Vương.',
+  start: 'Bắt đầu',
+  stage: 'Màn chơi',
+  stages: { trial: 'Màn thử', stage_1: 'Màn 1' },
+  playAgain: 'Chơi lại',
+  toMenu: 'Về màn hình chính',
+  victory: 'Chiến thắng',
+  victoryText: 'Yêu Vương đã bị tiêu diệt.',
+  gameOver: 'Bại trận',
+  gameOverText: 'Bạn đã ngã xuống trước bầy yêu ma.',
+  time: 'Thời gian',
+  bosses: { cuu_u_yeu_vuong: { name: 'Cửu U Yêu Vương', warning: 'Yêu Vương Giáng Lâm!' } },
+  debug: 'Debug',
+  summonBoss: 'Gọi boss ngay',
+  immortal: 'Bất tử',
   states: {
     IDLE: 'Đứng yên',
     MOVE: 'Di chuyển',
@@ -108,7 +142,6 @@ const vi: Strings = {
     ['U', 'Giáng Long Chưởng'],
     ['Shift / I', 'Lướt né (Khinh Công)'],
     ['Esc', 'Tạm dừng'],
-    ['H', 'Thử trúng đòn'],
   ],
   language: 'Ngôn ngữ',
   opponents: 'Đối thủ',
@@ -175,7 +208,22 @@ const vi: Strings = {
 };
 
 const en: Strings = {
-  title: 'Character sandbox',
+  title: 'Slay the Demon King',
+  tagline: 'Survive the horde, then bring down the Demon King.',
+  start: 'Start',
+  stage: 'Stage',
+  stages: { trial: 'Trial', stage_1: 'Stage 1' },
+  playAgain: 'Play again',
+  toMenu: 'Main menu',
+  victory: 'Victory',
+  victoryText: 'The Demon King has fallen.',
+  gameOver: 'Defeated',
+  gameOverText: 'You fell before the horde.',
+  time: 'Time',
+  bosses: { cuu_u_yeu_vuong: { name: 'Nine Nether Demon King', warning: 'The Demon King descends!' } },
+  debug: 'Debug',
+  summonBoss: 'Summon the boss now',
+  immortal: 'Immortal',
   states: {
     IDLE: 'Idle',
     MOVE: 'Move',
@@ -209,7 +257,6 @@ const en: Strings = {
     ['U', 'Dragon Palm'],
     ['Shift / I', 'Dash'],
     ['Esc', 'Pause'],
-    ['H', 'Take a test hit'],
   ],
   language: 'Language',
   opponents: 'Opponents',

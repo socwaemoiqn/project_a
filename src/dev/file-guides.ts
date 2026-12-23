@@ -14,7 +14,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/App.tsx', 'src/dev/DevPage.tsx'],
   },
   'src/App.tsx': {
-    summary: 'Lắp ráp giao diện game: tạo EventBus, giữ ngôn ngữ hiện tại và nối InputManager với điều khiển cảm ứng.',
+    summary: 'Lắp ráp giao diện game: tạo EventBus, giữ ngôn ngữ và giai đoạn của ván (menu, đang chơi, kết quả), và nối InputManager với điều khiển cảm ứng.',
     tweaks: ['Thêm một panel mới lên màn hình: đặt component trong App.'],
     related: ['src/components/GameCanvas.tsx', 'src/data/locale.ts'],
   },
@@ -35,7 +35,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'src/data/locale.ts',
       'src/engine/character/CharacterController.ts',
       'src/engine/character/CharacterPartsFactory.ts',
-      'src/components/SandboxHUD.tsx',
+      'src/components/GameHUD.tsx',
     ],
   },
   'src/data/cameraConfig.ts': {
@@ -53,7 +53,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Ra từ đợt nào, nhiều hay ít: trường spawn. Tăng sức nhanh hay chậm: trường rank.',
       'Số quái tối đa, cỡ mỗi tốp, độ giãn của bầy: HORDE.',
       'Bao lâu quái mới gây sát thương lại, đỡ đòn hất văng mạnh nhẹ: HORDE_COMBAT.',
-      'Đòn lao, đòn dậm đất: trường special của từng loại quái.',
+      'Đòn lao, đòn dậm đất, đòn xả đạn: mảng specials của từng loại quái. Nhiều đòn thì dùng luân phiên.',
+      'Boss: mục có rank boss, không có spawn',
     ],
     related: ['src/engine/entities/enemyArt.ts', 'src/engine/systems/SpawnSystem.ts', 'src/engine/systems/CombatSystem.ts'],
   },
@@ -63,17 +64,25 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/systems/ItemSystem.ts', 'src/engine/sandbox/SandboxEngine.ts'],
   },
   'src/data/difficulty.ts': {
-    summary: 'Luật cân bằng chung: quái mạnh lên theo thời gian của màn, cách tạo ra mỗi đợt, nhịp lên cấp, độ khó của từng hạng quái và từng màn.',
+    summary: 'Luật cân bằng chung: quái mạnh lên theo thời gian của màn, cách tạo ra mỗi đợt, nhịp lên cấp, và độ khó của từng hạng quái.',
     tweaks: [
-      'Màn dài bao lâu, cấp tối đa: durationMinutes và maxLevel trong STAGES.',
       'Độ khó dồn về đầu hay cuối màn: PRESSURE.',
       'Lên cấp nhanh hay chậm: LEVEL_PACE.',
       'Máu và sát thương tăng dần: POWER_CURVE, RANK_GROWTH.',
       'Đợt đông hay thưa, dài hay ngắn: WAVE_RULES.',
       'Cách tính độ nguy hiểm và XP: THREAT.',
-      'Độ khó của màn: STAGES.',
     ],
-    related: ['src/engine/systems/DifficultySystem.ts', 'src/data/enemies.ts', 'src/data/upgrades.ts'],
+    related: ['src/engine/systems/DifficultySystem.ts', 'src/data/stages.ts', 'src/data/enemies.ts', 'src/data/upgrades.ts'],
+  },
+  'src/data/stages.ts': {
+    summary: 'Các màn chơi: dài bao lâu, boss nào ở cuối, và nhịp của trận boss.',
+    tweaks: [
+      'Bao lâu thì boss ra, cấp tối đa: durationMinutes và maxLevel trong STAGES.',
+      'Cả màn khó hơn, đông hơn, hoặc boss trâu hơn: power, budget, bossHp.',
+      'Màn chọn sẵn: DEFAULT_STAGE.',
+      'Cảnh báo bao lâu, chạy chậm bao lâu khi kết thúc: BOSS_FLOW.',
+    ],
+    related: ['src/data/difficulty.ts', 'src/engine/systems/BossSystem.ts', 'src/data/locale.ts', 'src/components/MenuScreens.tsx'],
   },
   'src/data/dragonPalm.ts': {
     summary: 'Chỉ số của Giáng Long Chưởng, chiêu rồng dùng chung cho mọi nhân vật (phím U).',
@@ -107,25 +116,46 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Đổi ngôn ngữ mặc định: DEFAULT_LANG.',
       'Thêm chữ mới: thêm khoá vào Strings rồi điền cả hai ngôn ngữ.',
     ],
-    related: ['src/components/SandboxHUD.tsx', 'src/components/AnimationInspector.tsx'],
+    related: ['src/components/GameHUD.tsx', 'src/components/AnimationInspector.tsx'],
   },
 
   'src/components/GameCanvas.tsx': {
     summary: 'Tạo SandboxEngine trên thẻ canvas và huỷ nó khi unmount. Hiện thông báo nếu máy không chạy được WebGL.',
     related: ['src/engine/sandbox/SandboxEngine.ts'],
   },
-  'src/components/SandboxHUD.tsx': {
-    summary: 'Panel bên trái: trạng thái, combo, máu, linh lực, đợt quái, số quái và số đã diệt, chọn nhân vật, tắt tiếng, ngôn ngữ, số version (đọc từ package.json) và bảng phím.',
-    tweaks: ['Thêm nút chọn nhân vật: mảng PRESETS. TypeScript không báo lỗi nếu quên.'],
+  'src/components/GameHUD.tsx': {
+    summary: 'Panel bên trái khi đang chơi: máu, linh lực, đợt quái, số quái và số đã diệt, combo, tắt tiếng, ngôn ngữ, số version (đọc từ package.json) và bảng phím.',
     related: ['src/data/locale.ts', 'src/engine/core/EventBus.ts', 'src/styles/global.css'],
   },
+  'src/components/BossHUD.tsx': {
+    summary: 'Chữ cảnh báo boss giáng lâm và thanh máu của boss.',
+    tweaks: ['Vị trí, màu, nhịp nháy: .boss-warning, .boss-bar, .boss-meter trong global.css.', 'Tên boss và câu cảnh báo: bosses trong locale.ts.'],
+    related: ['src/engine/systems/BossSystem.ts', 'src/engine/core/EventBus.ts', 'src/data/locale.ts', 'src/styles/global.css'],
+  },
+  'src/components/MenuScreens.tsx': {
+    summary: 'Màn hình bắt đầu (chọn nhân vật và màn), và bảng tổng kết khi thắng hoặc thua.',
+    tweaks: [
+      'Chờ bao lâu bảng tổng kết mới nhận bấm: INPUT_DELAY.',
+      'Tên game và câu chữ: title, tagline, victory, gameOver trong locale.ts.',
+      'Góc máy sau menu: MENU_CAMERA trong cameraConfig.ts.',
+    ],
+    related: ['src/data/stages.ts', 'src/data/characterConfig.ts', 'src/data/locale.ts', 'src/engine/core/EventBus.ts', 'src/styles/global.css'],
+  },
+  'src/components/DebugPanel.tsx': {
+    summary: 'Nút Debug ở góc trên bên phải, mở ra công cụ thử: trạng thái, FPS, gọi boss, bất tử, đổi nhân vật, tốc độ thời gian và camera.',
+    related: ['src/components/AnimationInspector.tsx', 'src/components/CameraPanel.tsx', 'src/engine/core/EventBus.ts'],
+  },
+  'src/components/formatTime.ts': {
+    summary: 'Đổi số giây thành chữ phút:giây cho đồng hồ của màn và bảng tổng kết.',
+    related: ['src/components/ProgressHUD.tsx', 'src/components/MenuScreens.tsx'],
+  },
   'src/components/AnimationInspector.tsx': {
-    summary: 'Panel bên phải: chỉnh tốc độ thời gian, kích hoạt từng trạng thái, bật tắt bầy quái, thả thêm quái và bật tắt hình nộm.',
+    summary: 'Nằm trong nút Debug: chỉnh tốc độ thời gian, kích hoạt từng trạng thái, bật tắt bầy quái, thả thêm quái và bật tắt hình nộm.',
     tweaks: ['Thêm nút kích hoạt trạng thái: mảng ACTIONS.'],
     related: ['src/data/characterConfig.ts', 'src/engine/core/EventBus.ts'],
   },
   'src/components/CameraPanel.tsx': {
-    summary: 'Panel Camera bên phải: thanh trượt chỉnh camera khi đang chạy, công tắc sương mù và nút về mặc định. Tải lại trang thì về mặc định.',
+    summary: 'Panel Camera trong nút Debug: thanh trượt chỉnh camera khi đang chạy, công tắc sương mù và nút về mặc định. Tải lại trang thì về mặc định.',
     tweaks: ['Thứ tự, số thập phân và đơn vị của thanh trượt: SLIDERS.'],
     related: ['src/data/cameraConfig.ts', 'src/data/locale.ts', 'src/engine/core/EventBus.ts'],
   },
@@ -139,8 +169,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/systems/OffscreenTracker.ts', 'src/engine/core/EventBus.ts', 'src/styles/global.css'],
   },
   'src/components/ProgressHUD.tsx': {
-    summary: 'Cấp độ, thanh XP và các ô vũ khí tự động ở giữa mép trên màn hình.',
-    tweaks: ['Vị trí, màu và cỡ: .progress-hud, .xp-meter, .weapon-slot trong global.css.'],
+    summary: 'Cấp độ, thanh XP, đồng hồ của màn và các ô vũ khí tự động ở giữa mép trên màn hình.',
+    tweaks: ['Vị trí, màu và cỡ: .progress-hud, .xp-meter, .stage-timer, .weapon-slot trong global.css.'],
     related: ['src/components/weaponIcons.tsx', 'src/engine/core/EventBus.ts', 'src/styles/global.css'],
   },
   'src/components/LevelUpModal.tsx': {
@@ -153,7 +183,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/upgrades.ts', 'src/components/weaponIcons.tsx', 'src/data/locale.ts'],
   },
   'src/components/PauseOverlay.tsx': {
-    summary: 'Nút và bảng tạm dừng. Dừng bằng phím Esc, nút ở mép trên, hoặc tự động khi rời cửa sổ hay đổi tab.',
+    summary: 'Nút và bảng tạm dừng. Dừng bằng phím Esc, nút ở mép trên, hoặc tự động khi rời cửa sổ hay đổi tab. Từ đây chơi lại hoặc về màn hình chính được.',
     tweaks: ['Vị trí nút và hình dáng bảng: .pause-button, .pause-overlay, .pause-card trong global.css.'],
     related: ['src/engine/core/EventBus.ts', 'src/engine/sandbox/SandboxEngine.ts', 'src/data/locale.ts'],
   },
@@ -276,7 +306,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   'src/engine/core/EventBus.ts': {
     summary: 'Kênh thông điệp có kiểu giữa engine và giao diện. cmd:* đi từ giao diện sang engine, còn lại đi ngược lại.',
     tweaks: ['Thêm thông điệp: khai báo trong EngineEvents rồi làm theo skill engine-command.'],
-    related: ['src/engine/sandbox/SandboxEngine.ts', 'src/components/SandboxHUD.tsx'],
+    related: ['src/engine/sandbox/SandboxEngine.ts', 'src/components/GameHUD.tsx'],
   },
   'src/engine/core/InputManager.ts': {
     summary: 'Gộp bàn phím, chuột và cảm ứng thành một ý định điều khiển nhân vật.',
@@ -294,6 +324,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: [
       'Máu, tốc độ, sát thương không nằm ở đây mà ở ENEMIES trong enemies.ts.',
       'Nháy sáng, tan biến, chồm tới bao lâu: FLASH_TIME, DEATH_TIME, LUNGE_TIME.',
+      'Boss rơi từ độ cao nào, trong bao lâu: DROP. Boss nháy sáng mạnh hay nhẹ: BOSS_FLASH.',
       'Độ nghiêng, ép dẹt, bay lơ lửng: Enemy.updateVisuals.',
     ],
     related: ['src/data/enemies.ts', 'src/engine/entities/EnemyRenderer.ts', 'src/engine/systems/SpawnSystem.ts'],
@@ -305,7 +336,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/engine/entities/enemyArt.ts': {
     summary: 'Vẽ pixel art bốn frame di chuyển cho từng loại quái rồi đưa vào AssetRegistry với key enemy/<id>.',
-    tweaks: ['Hình của từng loại: AM_HON, YEU_LANG, THACH_MA.', 'Thay bằng ảnh PNG: AssetRegistry.loadSpriteSheet, ảnh một hàng và quay mặt sang phải.'],
+    tweaks: ['Hình của từng loại: AM_HON, YEU_LANG, THACH_MA, CUU_U_YEU_VUONG.', 'Thay bằng ảnh PNG: AssetRegistry.loadSpriteSheet, ảnh một hàng và quay mặt sang phải.'],
     related: ['src/data/enemies.ts', 'src/engine/core/AssetRegistry.ts', 'src/engine/character/CharacterPartsFactory.ts'],
   },
   'src/engine/entities/dragonArt.ts': {
@@ -332,6 +363,20 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Biến thời gian đã qua của màn thành độ khó: hệ số máu và sát thương, thành phần và nhịp của mỗi đợt, XP cho từng cấp.',
     tweaks: ['Mọi con số nằm trong difficulty.ts. Kiểm tra kết quả bằng skill balance-game.'],
     related: ['src/data/difficulty.ts', 'src/engine/systems/SpawnSystem.ts', 'src/engine/entities/Enemy.ts'],
+  },
+  'src/engine/systems/BossSystem.ts': {
+    summary: 'Vòng đời của boss: cảnh báo, giáng lâm cạnh người chơi, rồi giao chiến. Boss dùng chung pool với bầy quái.',
+    tweaks: ['Thời gian cảnh báo và chỗ rơi: BOSS_FLOW trong stages.ts.', 'Máu, đòn đánh: ENEMIES trong enemies.ts.'],
+    related: ['src/data/stages.ts', 'src/data/enemies.ts', 'src/engine/systems/SpawnSystem.ts', 'src/engine/systems/EnemyAttackSystem.ts'],
+  },
+  'src/engine/systems/EnemyBulletSystem.ts': {
+    summary: 'Đạn của quái và boss: bay thẳng, bị cột chặn, đỡ được và lướt xuyên qua được.',
+    tweaks: [
+      'Số viên, tốc độ, sát thương không nằm ở đây mà ở đòn nova trong enemies.ts.',
+      'Hình và màu viên đạn: BULLET, BULLET_COLORS, VISUAL_SCALE.',
+      'Số đạn tối đa cùng lúc: MAX_BULLETS.',
+    ],
+    related: ['src/data/enemies.ts', 'src/engine/systems/EnemyAttackSystem.ts', 'src/engine/entities/Projectile.ts', 'src/engine/entities/SpriteBatch.ts'],
   },
   'src/engine/systems/WeaponSystem.ts': {
     summary: 'Chạy các vũ khí tự động và dạng tiến hoá: phi kiếm, kiếm trận xoay quanh thân, sóng sen, sét giáng và bánh xe lửa.',
@@ -367,7 +412,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/upgrades.ts', 'src/data/weapons.ts', 'src/engine/sandbox/SandboxEngine.ts'],
   },
   'src/engine/systems/SpawnSystem.ts': {
-    summary: 'Sinh các đợt quái ngoài tầm nhìn, lái cả bầy về phía người chơi, tách các con chồng nhau và xử lý cột, tường.',
+    summary: 'Sinh các đợt quái ngoài tầm nhìn, báo tới giờ boss, lái cả bầy về phía người chơi, tách các con chồng nhau và xử lý cột, tường.',
     tweaks: [
       'Số quái và nhịp ra quái không nằm ở đây mà ở HORDE trong enemies.ts và WAVE_RULES trong difficulty.ts.',
       'Dò điểm xuất hiện gần hay xa: SEARCH. Phần dư ngoài mép màn hình: OFFSCREEN.',
@@ -376,9 +421,9 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/enemies.ts', 'src/engine/core/SpatialHashGrid.ts', 'src/engine/sandbox/ArenaBuilder.ts'],
   },
   'src/engine/systems/EnemyAttackSystem.ts': {
-    summary: 'Đòn riêng của quái: chọn con ra đòn, hiện cảnh báo đỏ trên sàn, rồi cho Yêu Lang lao tới hoặc Thạch Ma dậm đất.',
+    summary: 'Đòn riêng của quái: chọn con ra đòn, hiện cảnh báo đỏ trên sàn, rồi cho quái lao tới, dậm đất hoặc xả đạn. Boss được ưu tiên.',
     tweaks: [
-      'Tầm, sát thương, thời gian cảnh báo không nằm ở đây mà ở trường special trong enemies.ts.',
+      'Tầm, sát thương, thời gian cảnh báo không nằm ở đây mà ở mảng specials trong enemies.ts.',
       'Số đòn cùng lúc: HORDE_COMBAT.maxSpecials và specialGap.',
       'Lao sượt qua bao xa vẫn trúng: POUNCE_MARGIN.',
     ],
@@ -399,13 +444,14 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
 
   'src/engine/sandbox/SandboxEngine.ts': {
-    summary: 'Nơi lắp ráp phía game: renderer, camera, ánh sáng, vòng lặp, phản hồi khi trúng đòn và dọn dẹp khi đóng.',
+    summary: 'Nơi lắp ráp phía game: renderer, camera, ánh sáng, vòng lặp, luồng menu, thắng, thua và chơi lại, phản hồi khi trúng đòn, dọn dẹp khi đóng.',
     tweaks: [
       'Góc và khoảng cách camera không nằm ở đây mà ở CAMERA_RANGES trong cameraConfig.ts.',
       'Khựng khi đánh trúng: HIT_STOP_SCALE, và thời gian khựng trong onAttack, onSkill, onPlayerHit.',
       'Rung màn hình: các lời gọi shake.',
       'Ánh sáng, sương mù, bóng đổ: buildScene. Màu sương: FOG_COLOR, khoảng sương: FOG_RANGE.',
       'Chỗ đứng của hình nộm: DUMMY_SPAWN.',
+      'Hệ thống mới có trạng thái riêng phải được đặt lại trong resetRun.',
     ],
     related: ['src/data/cameraConfig.ts', 'src/engine/core/EventBus.ts', 'src/engine/sandbox/VFXManager.ts', 'src/engine/core/AudioSFX.ts'],
   },
@@ -455,7 +501,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   'src/styles/global.css': {
     summary: 'Kiểu dáng của toàn bộ giao diện game.',
     tweaks: ['Màu và khoảng cách chung: các biến ở :root.', 'Màu từng trạng thái: các quy tắc [data-state].'],
-    related: ['src/components/SandboxHUD.tsx', 'src/components/ActionPad.tsx'],
+    related: ['src/components/GameHUD.tsx', 'src/components/ActionPad.tsx'],
   },
 
   'src/dev/DevPage.tsx': {

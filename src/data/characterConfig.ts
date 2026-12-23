@@ -222,7 +222,10 @@ export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
   },
 };
 
-/** Sát thương và lực đẩy lùi dùng cho phím H và nút HIT / BLOCK_IMPACT của inspector. */
+/** Mọi nhân vật chọn được, theo thứ tự hiện trên UI. */
+export const PRESET_IDS = Object.keys(CHARACTER_PRESETS) as PresetId[];
+
+/** Sát thương và lực đẩy lùi dùng cho nút HIT / BLOCK_IMPACT của inspector. */
 export const DEBUG_HIT = { damage: 15, knockback: 6.5 } as const;
 
 /** Hình nộm tập luyện. Thời gian tính bằng giây, khoảng cách theo đơn vị world. */

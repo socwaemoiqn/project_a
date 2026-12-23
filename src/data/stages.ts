@@ -1,0 +1,42 @@
+import type { BossId } from './enemies';
+
+/** `trial` là Màn thử, ngắn để kiểm tra nhanh trọn một ván. `stage_1` là màn chính. */
+export type StageId = 'trial' | 'stage_1';
+
+export interface StageDefinition {
+  /** Quái ra theo đợt trong chừng này phút, rồi boss giáng lâm. Độ khó và nhịp lên cấp tự co giãn theo. */
+  durationMinutes: number;
+  /** Cấp cao nhất trong màn. Mỗi cấp sau cấp 1 là một lần chọn thẻ. */
+  maxLevel: number;
+  /** Nhân với máu và sát thương của mọi quái trong màn. */
+  power: number;
+  /** Nhân với ngân sách của mọi đợt. */
+  budget: number;
+  /** Boss cuối màn. Diệt được thì thắng. */
+  boss: BossId;
+  /** Nhân riêng với máu boss. Màn dài thì người chơi mang vũ khí mạnh hơn hẳn, nên boss phải trâu hơn. */
+  bossHp: number;
+}
+
+/** Độ khó suy ra từ bảng này bằng các đường cong trong `difficulty.ts`. */
+export const STAGES: Readonly<Record<StageId, StageDefinition>> = {
+  trial: { durationMinutes: 1.5, maxLevel: 8, power: 1, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1 },
+  stage_1: { durationMinutes: 10, maxLevel: 25, power: 1, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 2 },
+};
+
+/** Màn được chọn sẵn ở màn hình bắt đầu. */
+export const DEFAULT_STAGE: StageId = 'trial';
+
+/** Nhịp của trận boss và lúc kết thúc ván. Thời gian tính bằng giây. */
+export const BOSS_FLOW = {
+  /** Từ lúc hiện chữ cảnh báo đến lúc boss bắt đầu rơi xuống. */
+  warning: 3,
+  /** Boss chạm đất cách người chơi chừng này, nếu sân còn chỗ. */
+  arriveDistance: 6,
+  /** Bán kính vòng sóng khi chạm đất. Chỉ là hình ảnh, không gây sát thương. */
+  arriveRadius: 4,
+  /** Sau khi thắng hoặc thua, game chạy chậm lại chừng này giây thực rồi mới hiện bảng tổng kết. */
+  ending: 1.8,
+  /** Hệ số thời gian trong lúc đó. */
+  endingTimeScale: 0.35,
+} as const;

@@ -1,0 +1,82 @@
+# Phase 6: Boss giai đoạn 2, tinh anh và Thẻ Nghịch Thiên
+
+**Mục tiêu:** trận boss có cao trào, và 10 phút của Màn 1 có các mốc đáng chờ thay vì chỉ là đợt quái đông dần.
+
+**Cần có trước:** Phase 5B, vì đòn nhiều vùng cảnh báo, Thẻ Nghịch Thiên và rương đều dùng phần nền ở đó. **Cỡ:** lớn.
+
+## Hiện trạng
+
+- Boss lặp hai đòn trong mảng `specials` cho tới hết trận.
+- `EnemyAttackSystem` có 4 chỗ ra đòn, mỗi chỗ một `Telegraph`. Đòn cần nhiều vùng cảnh báo cùng lúc thì chưa làm được.
+- Hạng `elite` đang dùng cho Thạch Ma, là quái thường ra theo đợt. Tinh anh giữa màn cần tên khác trong code, ví dụ `champion`, để không lẫn.
+- `ItemSystem` không rơi thêm khi sân đã có 8 vật phẩm. Rương không được mất vì giới hạn này.
+
+## Checklist theo thứ tự
+
+### 1. Boss giai đoạn 2
+- [ ] Thêm dữ liệu giai đoạn vào `EnemyDefinition`: ngưỡng máu, danh sách đòn mới, hệ số thời gian nghỉ và tốc độ.
+- [ ] Xuống dưới 50% máu: boss ngắt đòn đang ra, gầm lên, đẩy lùi người chơi và miễn sát thương khoảng 1 giây.
+- [ ] Đánh dấu mốc 50% trên thanh máu, đổi màu thanh khi nổi giận.
+- [ ] Rút ngắn thời gian nghỉ giữa các đòn. Giữ cảnh báo 1 giây lúc đầu, chỉ rút khi chơi thử thấy quá dễ.
+- [ ] Đòn thứ ba. Gợi ý tên Cửu U Huyết Trận: 4 đến 6 vòng đỏ hiện lần lượt quanh người chơi rồi nổ.
+- [ ] Đỡ hoàn hảo vẫn ngắt được đòn như hiện tại.
+
+### 2. Tinh anh
+- [ ] Thêm lịch tinh anh vào `STAGES`, tính theo phần thời gian của màn. Gợi ý: Màn 1 ở phút 2,5, 5 và 7,5, Màn thử ở giây 45.
+- [ ] Tinh anh là quái sẵn có được phóng to, có viền sáng, nhiều máu và thêm một đòn riêng.
+- [ ] Có thông báo ngắn khi xuất hiện, thanh máu nhỏ trên đầu và mũi tên riêng khi ở ngoài khung hình.
+- [ ] Chỉ số đi qua `DifficultySystem`, không viết cứng.
+
+### 3. Rương thưởng
+- [ ] Tinh anh chết thì chắc chắn rơi một rương. Rương không bị giới hạn vật phẩm chặn và không biến mất.
+- [ ] Mở rương: nhận 1 đến 3 nâng cấp cho những gì đang có, ưu tiên tiến hoá nếu đã đủ điều kiện.
+- [ ] Rương nhiều tầng: rương đổi màu dần khi mở, thỉnh thoảng nhảy lên hẳn một bậc và cho nhiều nâng cấp hơn. Bậc và tỉ lệ khai báo trong `src/data/`, xem được tỉ lệ ngay trên bảng mở rương.
+- [ ] Kết quả chốt trước khi chạy hiệu ứng, nên bấm bỏ qua không làm đổi phần thưởng.
+- [ ] Bảng mở rương dừng game giống lúc lên cấp. Có âm thanh và hiệu ứng riêng.
+
+### 4. Phản đạn
+- [ ] Đỡ hoàn hảo một viên đạn thì nó bay ngược về con đã bắn, đổi màu theo khiên của người chơi. Đỡ thường thì đạn biến mất như hiện tại.
+- [ ] Đạn phản gây sát thương qua `CombatSystem.hurt` và được tính là một nguồn riêng trong bảng tổng kết.
+- [ ] Đạn phản trúng boss làm ngắn thời gian nổi giận hoặc ngắt đòn. Chọn một sau khi chơi thử.
+
+### 5. Thẻ Nghịch Thiên
+- [ ] Loại thẻ mới khi lên cấp: rất mạnh nhưng có giá. Ví dụ thêm 50% sát thương và mất 20% máu tối đa.
+- [ ] Bắt đầu với 5 thẻ, khai báo trong `src/data/upgrades.ts`. Mỗi lần lên cấp có tối đa một thẻ loại này, và luôn còn thẻ thường để chọn.
+- [ ] Mỗi thẻ đã lấy cộng một bậc Thiên Phạt. Bậc càng cao thì thiên lôi càng hay đánh xuống chỗ người chơi, luôn có cảnh báo trên sàn và né được.
+- [ ] Thẻ có khung và màu riêng, ghi rõ cả phần được và phần mất. HUD hiện bậc Thiên Phạt.
+- [ ] Đặt lại trong `resetRun`. Bảng tổng kết hiện số thẻ đã lấy.
+
+### 6. Hình Yêu Vương bằng nb3
+- [ ] Thử nb3-pixel-character-craft ở chế độ Gemini miễn phí, chỉ cho Cửu U Yêu Vương.
+- [ ] Tạo hai dáng: bình thường và nổi giận.
+- [ ] Đặt cạnh hình vẽ bằng code hiện tại để người dùng so và chọn. Giữ hình cũ làm phương án dự phòng khi thiếu ảnh.
+
+### 7. Cân bằng
+- [ ] Dạy máy chơi thử né vòng nổ, né thiên lôi và nhặt rương.
+- [ ] Đo riêng hai cách chơi: không lấy và lấy hết Thẻ Nghịch Thiên. Lấy hết phải mạnh hơn nhưng chết nhiều hơn.
+- [ ] Chạy lại cả hai màn với nhiều ván hơn. Lần đo ở 0.16.1 chỉ có 2 ván mỗi màn.
+
+## Tiêu chí xong
+
+- Người chơi mới nhận ra ngay lúc boss đổi giai đoạn mà không cần đọc chữ.
+- Mọi đòn mới đều né hoặc đỡ được.
+- Thời gian hạ boss vẫn trong khoảng 35 đến 80 giây.
+- Không có ván nào mất rương.
+
+## Cần chốt
+
+| Câu hỏi | Gợi ý |
+| --- | --- |
+| Đòn thứ ba là gì | Vòng nổ quanh người chơi, vì hai đòn cũ là lao thẳng và đạn toả tròn |
+| Rương cho gì | Nâng cấp cho vũ khí và tu vi đang có. Từ Phase 9 thêm tiền và trang bị |
+
+## Backlog của phase
+
+- Tính chất ngẫu nhiên cho tinh anh: nhanh, có khiên, tách đôi khi chết.
+- Boss gọi thêm quái nhỏ ở giai đoạn 2.
+- Chế độ chỉ đánh boss.
+
+## Ghi chú
+
+- Boss không bị khựng khi trúng đòn, vì vũ khí tự động đánh dày sẽ làm nó đứng im cả trận. Tinh anh cần cân nhắc điều tương tự.
+- Công cụ nb3 là bên thứ ba. Kiểm tra lại giới hạn miễn phí và điều khoản lúc làm. Khoá API do người dùng tự nhập, không đưa vào repo.

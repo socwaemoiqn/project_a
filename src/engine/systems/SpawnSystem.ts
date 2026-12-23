@@ -17,7 +17,10 @@ export interface SpawnContext {
   camera: THREE.PerspectiveCamera;
   /** Quái ở xa hơn `fog.far` thì chìm hẳn trong sương, nên tính là ngoài tầm nhìn. */
   fog: THREE.Fog;
+  /** Đợt mới bắt đầu. Bằng 0 là ván vừa được đặt lại từ đầu. */
   onWave(wave: number): void;
+  /** Hết giờ của màn: không còn đợt mới, tới lượt boss. */
+  onBossTime(): void;
 }
 
 const MAX_ENEMY_RADIUS = Math.max(...ENEMY_IDS.map((id) => ENEMIES[id].radius));
@@ -40,6 +43,8 @@ export class SpawnSystem {
   private enabled = true;
   /** Đợt hiện tại, đếm từ 1. Bằng 0 là chưa bắt đầu. */
   private wave = 0;
+  /** Đã tới lượt boss, nên không ra đợt mới nữa. */
+  private isBossPhase = false;
   private waveTime = 0;
   private packTime = 0;
   private packInterval = 0;
@@ -71,6 +76,7 @@ export class SpawnSystem {
   /** Cả bầy tan biến và bắt đầu lại từ đợt 1, nếu đang bật. */
   restart(): void {
     this.wave = this.waveTime = this.packTime = 0;
+    this.isBossPhase = false;
     this.breather = HORDE.breather;
     this.context.difficulty.restart();
     for (const id of ENEMY_IDS) this.queue[id] = 0;
@@ -92,12 +98,22 @@ export class SpawnSystem {
     }
   }
 
-  update(dt: number): void {
+  /** Ngừng ra đợt mới và gọi boss ngay, không chờ hết giờ. Độ khó giữ theo thời điểm hiện tại. */
+  startBossPhase(): void {
+    if (!this.enabled || this.isBossPhase) return;
+    this.isBossPhase = true;
+    for (const id of ENEMY_IDS) this.queue[id] = 0;
+    this.context.difficulty.beginWave();
+    this.context.onBossTime();
+  }
+
+  /** @param isRunning False thì đồng hồ của màn đứng yên và không ra quái mới, ví dụ ở màn hình bắt đầu */
+  update(dt: number, isRunning: boolean): void {
     const { enemies, grid, player, arena } = this.context;
     const { active } = enemies;
     // Duyệt ngược vì release đưa phần tử cuối vào chỗ trống.
     for (let i = active.length - 1; i >= 0; i--) if (active[i].isGone) enemies.release(active[i]);
-    if (this.enabled) this.updateWaves(dt);
+    if (this.enabled && isRunning) this.updateWaves(dt);
 
     const { x, z } = player.position;
     const playerRadius = player.preset.radius;
@@ -121,6 +137,8 @@ export class SpawnSystem {
   private updateWaves(dt: number): void {
     const { enemies, difficulty } = this.context;
     difficulty.advance(dt);
+    if (difficulty.isBossTime) this.startBossPhase();
+    if (this.isBossPhase) return;
     if (this.breather > 0) {
       this.breather -= dt;
       if (this.breather <= 0) this.startWave(this.wave + 1);
@@ -266,6 +284,14 @@ export class SpawnSystem {
     const distance = Math.hypot(dx, dz);
     const minimum = player.preset.radius + enemy.radius;
     if (distance >= minimum) return;
+    if (enemy.isBoss) {
+      // Không xô được boss: người chơi mới là bên bị đẩy ra.
+      const shove = distance < 1e-4 ? 0 : (minimum - distance) / distance;
+      player.position.x -= shove > 0 ? dx * shove : enemy.facing * minimum;
+      player.position.z -= dz * shove;
+      this.context.arena.resolveCircle(player.position, player.preset.radius);
+      return;
+    }
     if (distance < 1e-4) {
       enemy.position.x -= enemy.facing * minimum;
       return;

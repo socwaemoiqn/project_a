@@ -12,6 +12,7 @@ const CONFIG = 'src/data/characterConfig.ts';
 const CAMERA = 'src/data/cameraConfig.ts';
 const ENEMY_DATA = 'src/data/enemies.ts';
 const DIFFICULTY = 'src/data/difficulty.ts';
+const STAGE_DATA = 'src/data/stages.ts';
 const WEAPON_DATA = 'src/data/weapons.ts';
 const UPGRADE_DATA = 'src/data/upgrades.ts';
 const ITEM_DATA = 'src/data/items.ts';
@@ -44,12 +45,13 @@ const perPreset = (path: string): string[] => [
   `CHARACTER_PRESETS.bachBao.${path}`,
 ];
 
-/** Cùng một chỉ số của mọi loại quái. */
+/** Cùng một chỉ số của mọi loại quái trong bầy. Boss có nhóm riêng. */
 const perEnemy = (path: string): string[] => [`ENEMIES.am_hon.${path}`, `ENEMIES.yeu_lang.${path}`, `ENEMIES.thach_ma.${path}`];
 
 /** Chỉ mục \"muốn chỉnh X thì sửa ở đâu", hiện ở trang `#/dev`. Cập nhật theo skill `dev-docs-sync`. */
 export const TUNING: readonly TuningEntry[] = [
   { group: 'Nhân vật', goal: 'Máu tối đa', file: CONFIG, symbols: perPreset('maxHp') },
+  { group: 'Nhân vật', goal: 'Những nhân vật chọn được, và thứ tự trên màn hình bắt đầu', file: CONFIG, symbols: ['PRESET_IDS', 'CHARACTER_PRESETS'], note: 'PRESET_IDS tự lấy theo CHARACTER_PRESETS.' },
   { group: 'Nhân vật', goal: 'Tốc độ di chuyển', file: CONFIG, symbols: perPreset('moveSpeed'), note: 'Đơn vị world mỗi giây.' },
   {
     group: 'Nhân vật', goal: 'Đi chậm lại bao nhiêu khi đang đánh', file: CONFIG, symbols: perPreset('attackMoveFactor'),
@@ -121,8 +123,8 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Độ khó', goal: 'Quái trâu và đau hơn nhanh hay chậm', file: DIFFICULTY, symbols: ['POWER_CURVE', 'RANK_GROWTH'], note: 'Đổi xong thì chạy máy chơi thử của skill balance-game.' },
   { group: 'Độ khó', goal: 'Mỗi đợt đông bao nhiêu, dài bao lâu, ra nhanh hay chậm', file: DIFFICULTY, symbols: ['WAVE_RULES'] },
   { group: 'Độ khó', goal: 'Loại quái nào ra sớm hay muộn, nhiều hay ít', file: ENEMY_DATA, symbols: perEnemy('spawn') },
-  { group: 'Độ khó', goal: 'Màn dài bao nhiêu phút, cấp tối đa bao nhiêu', file: DIFFICULTY, symbols: ['STAGES'], note: 'durationMinutes và maxLevel. Độ khó và XP tự co giãn; đổi xong thì chạy máy chơi thử để xác nhận.' },
-  { group: 'Độ khó', goal: 'Cả màn khó hơn hoặc đông hơn', file: DIFFICULTY, symbols: ['STAGES'], note: 'power và budget.' },
+  { group: 'Độ khó', goal: 'Màn dài bao nhiêu phút, cấp tối đa bao nhiêu', file: STAGE_DATA, symbols: ['STAGES', 'DEFAULT_STAGE'], note: 'durationMinutes và maxLevel. Độ khó và XP tự co giãn; đổi xong thì chạy máy chơi thử để xác nhận.' },
+  { group: 'Độ khó', goal: 'Cả màn khó hơn hoặc đông hơn', file: STAGE_DATA, symbols: ['STAGES'], note: 'power và budget.' },
   { group: 'Độ khó', goal: 'Cuối màn khó đến đâu, khó dồn về đầu hay cuối', file: DIFFICULTY, symbols: ['PRESSURE'] },
   { group: 'Bầy quái', goal: 'Số quái tối đa cùng lúc', file: ENEMY_DATA, symbols: ['HORDE.maxAlive'] },
   { group: 'Bầy quái', goal: 'Quái ra dồn dập hay thưa', file: ENEMY_DATA, symbols: ['HORDE.packSize', 'HORDE.breather'], note: 'Nhịp giữa hai tốp tự tính từ WAVE_RULES trong difficulty.ts.' },
@@ -133,9 +135,14 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Bầy quái', goal: 'Quái xuất hiện cách màn hình bao xa', file: SPAWN, symbols: ['SEARCH', 'OFFSCREEN'] },
   {
     group: 'Bầy quái', goal: 'Đòn lao của Yêu Lang và cú dậm của Thạch Ma', file: ENEMY_DATA,
-    symbols: ['ENEMIES.yeu_lang.special', 'ENEMIES.thach_ma.special'], note: 'windup là thời gian cảnh báo. breakStun nhỏ hơn thì dễ bị ngắt hơn.',
+    symbols: ['ENEMIES.yeu_lang.specials', 'ENEMIES.thach_ma.specials'], note: 'windup là thời gian cảnh báo. breakStun nhỏ hơn thì dễ bị ngắt hơn.',
   },
   { group: 'Bầy quái', goal: 'Bao nhiêu con ra đòn riêng cùng lúc', file: ENEMY_DATA, symbols: ['HORDE_COMBAT.maxSpecials', 'HORDE_COMBAT.specialGap'] },
+  { group: 'Boss', goal: 'Boss ra lúc nào, trâu hơn ở từng màn', file: STAGE_DATA, symbols: ['STAGES'], note: 'durationMinutes là lúc boss ra, bossHp nhân với máu boss.' },
+  { group: 'Boss', goal: 'Máu, tốc độ và sát thương chạm của Yêu Vương', file: ENEMY_DATA, symbols: ['ENEMIES.cuu_u_yeu_vuong'] },
+  { group: 'Boss', goal: 'Cú lao và loạt đạn: cảnh báo, tầm, số viên, sát thương', file: ENEMY_DATA, symbols: ['ENEMIES.cuu_u_yeu_vuong.specials'], note: 'windup là thời gian cảnh báo, cooldown là khoảng nghỉ trước đòn kế.' },
+  { group: 'Boss', goal: 'Chữ cảnh báo bao lâu, rơi cách bao xa, kết thúc chậm bao lâu', file: STAGE_DATA, symbols: ['BOSS_FLOW'] },
+  { group: 'Boss', goal: 'Hình vẽ của Yêu Vương', file: ENEMY_ART, symbols: ['CUU_U_YEU_VUONG'] },
   { group: 'Bầy quái', goal: 'Hình vẽ của quái', file: ENEMY_ART, symbols: ['AM_HON', 'YEU_LANG', 'THACH_MA'] },
   { group: 'Bầy quái', goal: 'Quái nháy sáng và tan biến bao lâu', file: ENEMY, symbols: ['FLASH_TIME', 'DEATH_TIME'] },
 
@@ -239,12 +246,13 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Đấu trường', goal: 'Màu rêu và nét khắc đá', file: ARENA, symbols: ['MOSS', 'CARVE_DARK', 'CARVE_LIGHT'] },
   { group: 'Đấu trường', goal: 'Cỡ trận đồ giữa sân', file: ARENA, symbols: ['MEDALLION_RADIUS'], note: 'Chỉ để trang trí.' },
 
+  { group: 'Điều khiển và giao diện', goal: 'Góc máy ở màn hình bắt đầu', file: CAMERA, symbols: ['MENU_CAMERA'] },
   { group: 'Điều khiển và giao diện', goal: 'Đổi phím', file: INPUT, symbols: ['MOVE_KEYS', 'ATTACK_KEY', 'PRESS_KEYS', 'BLOCK_KEY'], note: 'Sửa cả controlList trong locale.ts.' },
   { group: 'Điều khiển và giao diện', goal: 'Độ nhạy cần điều khiển cảm ứng', file: JOYSTICK, symbols: ['TRAVEL', 'DEAD_ZONE'] },
   { group: 'Điều khiển và giao diện', goal: 'Câu chữ trong game', file: LOCALE, symbols: ['vi', 'en', 'LOCALES'] },
   { group: 'Điều khiển và giao diện', goal: 'Ngôn ngữ mặc định', file: LOCALE, symbols: ['DEFAULT_LANG'] },
   { group: 'Điều khiển và giao diện', goal: 'Màu giao diện', file: STYLES, symbols: ['--accent', '--panel', '--line', '--text', '--muted'] },
 
-  { group: 'Công cụ thử nghiệm', goal: 'Đòn thử của phím H', file: CONFIG, symbols: ['DEBUG_HIT'] },
+  { group: 'Công cụ thử nghiệm', goal: 'Đòn thử của nút HIT trong Debug', file: CONFIG, symbols: ['DEBUG_HIT'] },
   { group: 'Công cụ thử nghiệm', goal: 'Khoảng chỉnh tốc độ thời gian', file: CONFIG, symbols: ['TIME_SCALE'] },
 ];

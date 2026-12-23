@@ -1,0 +1,73 @@
+# Phase 8: Chọn map, thông tin map và loading
+
+**Mục tiêu:** từ một sân cố định thành nhiều map có hình ảnh, quái và boss khác nhau, chọn theo bản đồ lớn rồi bản đồ nhỏ.
+
+**Cần có trước:** Phase 5 (lưu tiến độ mở khoá), Phase 6 (tinh anh và boss nhiều giai đoạn). **Cỡ:** lớn.
+
+## Hiện trạng
+
+- `ArenaBuilder` dựng một sân từ hằng số: nửa cạnh `ARENA_HALF_SIZE` là 11 và 7 cột ở vị trí cố định. `ARENA_HALF_SIZE` còn được `EnemyAttackSystem` dùng trực tiếp.
+- `StageDefinition` có thời lượng, cấp tối đa, độ khó và boss, nhưng chưa có danh sách quái. Mọi màn dùng chung mọi loại quái theo `spawn.from`.
+- Mới có 3 loại quái và 1 boss, nên map mới cần thêm quái để khác nhau thật sự.
+
+## Checklist theo thứ tự
+
+### 1. Biến sân thành dữ liệu
+- [ ] Tạo kiểu dữ liệu cho sân: kích thước, vật cản, màu nền, màu sương, ánh sáng, vật trang trí.
+- [ ] `ArenaBuilder` dựng từ dữ liệu, có hàm `dispose` và dựng lại được khi đổi map.
+- [ ] Bỏ mọi chỗ dùng thẳng `ARENA_HALF_SIZE`, thay bằng kích thước của sân hiện tại.
+- [ ] Chuyển sân hiện có sang dữ liệu. Hình ảnh và va chạm phải y như cũ.
+
+### 2. Map và vùng
+- [ ] Thêm dữ liệu vùng (map lớn) và map nhỏ, mỗi map trỏ tới một sân và một màn.
+- [ ] `StageDefinition` có danh sách quái riêng. `DifficultySystem` chia đợt và tính XP theo đúng danh sách đó.
+- [ ] `EnemyRenderer` chỉ tạo chỗ vẽ cho loại quái có trong map, và giải phóng khi đổi map.
+- [ ] Điều kiện mở khoá: thắng map trước. Lưu vào bản lưu.
+
+### 3. Màn hình chọn map
+- [ ] Bản đồ lớn hiện các vùng. Bấm vào vùng thì hiện các map nhỏ.
+- [ ] Trạng thái: đã khoá, mới mở, đã thắng, kèm kỷ lục từ Phase 5.
+- [ ] Dùng được bằng bàn phím, chuột và cảm ứng.
+
+### 4. Thông tin map
+- [ ] Hiện quái, tinh anh và boss, kèm hình và mô tả ngắn điểm mạnh, điểm yếu.
+- [ ] Hiện thời lượng, độ khó đề xuất và phần thưởng.
+- [ ] Chừa chỗ cho lực chiến đề xuất và danh sách đồ rơi. Số thật có ở Phase 9.
+- [ ] Phần nào suy ra được từ dữ liệu thì tự tính, không viết tay hai lần.
+
+### 5. Loading
+- [ ] Màn hình loading khi vào game và khi vào map, có mẹo chơi hoặc câu dẫn truyện.
+- [ ] Tiến độ là tiến độ thật: tải ảnh, dựng sân, biên dịch shader. Không chờ giả.
+- [ ] Tải lỗi thì báo rõ và có nút thử lại.
+
+### 6. Cảnh boss xuất hiện
+- [ ] Camera hướng về boss khoảng 2 giây, hiện tên và danh hiệu, rồi trả lại điều khiển.
+- [ ] Người chơi không mất máu trong lúc này. Bấm phím bất kỳ để bỏ qua.
+- [ ] Chừa chỗ cho câu thoại của boss, dùng hệ thống hội thoại của Phase 8B và Phase 10.
+
+### 7. Nội dung để thử
+- [ ] Một map thứ hai khác hẳn về sân và quái, có ít nhất 1 loại quái mới. Chọn thứ Chương 1 dùng lại được, ví dụ rừng.
+
+## Tiêu chí xong
+
+- Đổi qua lại giữa hai map nhiều lần, bộ nhớ GPU không tăng dần.
+- Thêm map mới chỉ cần thêm dữ liệu và chữ, không sửa engine.
+- Cả hai map đạt mục tiêu của máy chơi thử.
+
+## Cần chốt
+
+| Câu hỏi | Gợi ý |
+| --- | --- |
+| Sân giới hạn hay chạy vô tận | Giữ sân giới hạn nhưng cho rộng hơn. Vô tận phải làm lại tường, cột và cách boss lao |
+| Màn thử còn hiện không | Chỉ hiện khi bật Debug |
+
+## Backlog của phase
+
+- Bẫy và vật cản phá được trên map.
+- Thời tiết, ngày và đêm.
+- Độ khó cao hơn cho map đã thắng.
+
+## Ghi chú
+
+- Đây là phase đổi nhiều code nhất. Làm mục 1 xong thì kiểm tra lại toàn bộ trò chơi trước khi đi tiếp.
+- Điểm mạnh yếu theo ngũ hành mới là đề xuất, nằm trong backlog chung. Ở phase này chỉ mô tả hành vi, ví dụ "chậm nhưng dậm đất rất đau".
