@@ -11,6 +11,19 @@
 - Hạng `elite` đang dùng cho Thạch Ma, là quái thường ra theo đợt. Tinh anh giữa màn cần tên khác trong code, ví dụ `champion`, để không lẫn.
 - `ItemSystem` không rơi thêm khi sân đã có 8 vật phẩm. Rương không được mất vì giới hạn này.
 
+## Thảo luận trước khi sửa code
+
+> **Dừng ở đây trước khi sửa code.** Bàn với người dùng từng rủi ro dưới đây cùng mục "Cần chốt", và chỉ bắt đầu khi người dùng đồng ý. Cách làm nằm ở "Thảo luận rủi ro trước khi sửa code" trong [README.md](README.md).
+
+| Rủi ro hoặc phần phức tạp | Ảnh hưởng nếu làm sai | Cần bàn |
+| --- | --- | --- |
+| Năm hệ thống mới trong một phase | Phase kéo dài, khó biết phần nào gây lỗi hoặc lệch cân bằng | Thứ tự làm, có tách thành hai đợt không |
+| Đòn nhiều vòng, thiên lôi và đạn của boss có thể xuất hiện cùng lúc | Có lúc không còn chỗ để né | Đòn nào không được chồng lên nhau |
+| Thẻ Nghịch Thiên có thể quá mạnh hoặc thành bẫy | Người chơi luôn lấy, hoặc không bao giờ lấy | Mức được và mất của từng thẻ |
+| Hình boss bằng công cụ bên thứ ba | Giới hạn miễn phí, phong cách không khớp | Khi nào thì dừng và giữ hình cũ |
+
+- [ ] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
+
 ## Checklist theo thứ tự
 
 ### 1. Boss giai đoạn 2

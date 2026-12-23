@@ -6,6 +6,18 @@
 
 **Phạm vi:** một góc thôn, 1 NPC, 1 map, vài đoạn thoại. Không có shop, nhiệm vụ hay trang bị.
 
+## Thảo luận trước khi sửa code
+
+> **Dừng ở đây trước khi sửa code.** Bàn với người dùng từng rủi ro dưới đây cùng mục "Cần chốt", và chỉ bắt đầu khi người dùng đồng ý. Cách làm nằm ở "Thảo luận rủi ro trước khi sửa code" trong [README.md](README.md).
+
+| Rủi ro hoặc phần phức tạp | Ảnh hưởng nếu làm sai | Cần bàn |
+| --- | --- | --- |
+| Làm quá tay so với mục đích thử | Mất công cho phần có thể bị bỏ | Phạm vi nhỏ nhất đủ trả lời ba câu hỏi ở cuối phase |
+| Chế độ thôn thêm một trạng thái vào vòng chơi | Vũ khí, đồng hồ hoặc quái vẫn chạy trong thôn | Hệ thống nào dừng, hệ thống nào chạy tiếp |
+| Kịch bản viết theo trí nhớ | Sai so với truyện | Người dùng soát kịch bản trước khi viết code |
+
+- [ ] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
+
 ## Checklist theo thứ tự
 
 - [ ] Người dùng soát phần Chương 1 trong [cot-truyen.md](cot-truyen.md) và duyệt kịch bản ngắn.

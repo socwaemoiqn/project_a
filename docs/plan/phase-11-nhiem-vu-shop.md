@@ -6,6 +6,18 @@
 
 **Không làm ở đây:** thợ rèn và Đổ thạch (13), luyện đan và pháp bảo (14).
 
+## Thảo luận trước khi sửa code
+
+> **Dừng ở đây trước khi sửa code.** Bàn với người dùng từng rủi ro dưới đây cùng mục "Cần chốt", và chỉ bắt đầu khi người dùng đồng ý. Cách làm nằm ở "Thảo luận rủi ro trước khi sửa code" trong [README.md](README.md).
+
+| Rủi ro hoặc phần phức tạp | Ảnh hưởng nếu làm sai | Cần bàn |
+| --- | --- | --- |
+| Trạng thái nhiệm vụ phải đúng ở mọi thời điểm tải lại trang | Kẹt nhiệm vụ chính, không chơi tiếp được | Cách thoát khi một nhiệm vụ bị kẹt |
+| Kinh tế: thu và chi | Tiền thừa vô nghĩa, hoặc phải cày | Bảng thu chi dự kiến trước khi đặt giá |
+| Shop bán đồ mạnh | Mua đồ thay cho đánh boss | Phẩm chất cao nhất được bán |
+
+- [ ] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
+
 ## Checklist theo thứ tự
 
 ### 1. Nhiệm vụ

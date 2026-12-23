@@ -74,6 +74,8 @@ Không mục nào bị bỏ. Số trong ngoặc là số mục.
 
 ## Khối lượng sau khi chia
 
+Không tính mục "Đã thảo luận với người dùng" có ở đầu mỗi phase.
+
 | Phase | Mục cũ | Mục thêm | Tổng |
 | --- | --- | --- | --- |
 | 9A | 16 | 4: cửa giao dịch, đo cảnh giới bằng máy chơi thử, mở khoá nhân vật và skin (2) | 20 |
@@ -83,8 +85,8 @@ Không mục nào bị bỏ. Số trong ngoặc là số mục.
 | **Trước khi xong Chương 1** | **40** | **7** | **47** |
 | 13 | 12 | 1: nguyên liệu chung | 13 |
 | 14 | 6 | 0 | 6 |
-| 15 | 6 | 0 | 6 |
-| **Sau Chương 1** | **24** | **1** | **25** |
+| 15 | 6 | 1: đo từng kiểu đòn của Tâm ma | 7 |
+| **Sau Chương 1** | **24** | **2** | **26** |
 
 Trước Chương 1 còn 47 mục thay vì 64. Năm mục thêm là phần dùng chung và phần đo, làm một lần rồi các phase sau dùng lại. Hai mục còn lại là mở khoá nhân vật và skin, người dùng yêu cầu ngày 2026-12-24. Trần sức mạnh không tính là mục thêm, vì nó mở rộng mục "không quá khoảng 30%" đã có.
 

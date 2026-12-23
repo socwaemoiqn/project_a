@@ -1,6 +1,6 @@
 # Kế hoạch phát triển
 
-Cập nhật: 2026-12-24. Đây là mục lục và thứ tự làm. Mỗi phase có một file riêng, gồm checklist, tiêu chí xong, những điều cần chốt, backlog và ghi chú.
+Cập nhật: 2026-12-24. Đây là mục lục và thứ tự làm. Mỗi phase có một file riêng, gồm rủi ro cần thảo luận, checklist, tiêu chí xong, những điều cần chốt, backlog và ghi chú.
 
 ## Thứ tự làm
 
@@ -107,10 +107,22 @@ Người dùng yêu cầu ngày 2026-12-24: không làm theo hướng viết c�
 - Dữ liệu lưu dùng mã ổn định, không dùng tên hiển thị hay số thứ tự. Đổi mã thì phải có bước nâng cấp bản lưu.
 - Không làm khung tổng quát khi mới có một trường hợp.
 
+## Thảo luận rủi ro trước khi sửa code
+
+Người dùng yêu cầu ngày 2026-12-24. Áp dụng cho mọi phase, và cho mọi phase mới viết sau này.
+
+1. Đọc file phase và đọc lại code liên quan. Danh sách rủi ro trong file được viết từ trước, nên bổ sung hoặc bỏ bớt theo code hiện tại.
+2. Trình bày cho người dùng bằng lời dễ hiểu: phần nào phức tạp và vì sao, ảnh hưởng thế nào tới trò chơi, có cách nào đơn giản hơn, và Claude khuyên chọn cách nào.
+3. Chờ người dùng đồng ý rồi mới sửa code. Đọc code, đo đạc và viết kế hoạch thì không cần chờ.
+4. Ghi quyết định vào file phase, đánh dấu mục thảo luận rồi mới làm mục đầu tiên của checklist.
+5. Giữa chừng gặp rủi ro mới hoặc phải đổi hướng thì dừng lại bàn tiếp, không tự quyết.
+
+File phase mới phải có mục "Thảo luận trước khi sửa code" nằm ngay trên checklist.
+
 ## Quy tắc khi làm một phase
 
 - Mỗi phase một thread và một branch riêng. Chỉ commit, push hoặc mở PR khi người dùng yêu cầu.
-- Trước khi bắt đầu, chốt mục "Cần chốt" của phase đó.
+- Trước khi sửa code, thảo luận rủi ro theo mục ở trên và chốt mục "Cần chốt" của phase đó.
 - Tên riêng của tác phẩm và mọi lời thoại nằm trong file dữ liệu, để đổi tên được nếu sau này phát hành thương mại.
 - Nội dung mới có quái, boss, chỉ số hoặc phần thưởng thì phải chạy lại máy chơi thử (skill `balance-game`).
 - Xong phase: `npx tsc --noEmit`, `npm run build`, `npm run check:docs` đều đạt, đã chơi thử trên trình duyệt ở cả màn hình ngang và dọc, đã tăng version và ghi `CHANGELOG.md`.

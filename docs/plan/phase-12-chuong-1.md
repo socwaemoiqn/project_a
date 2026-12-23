@@ -6,6 +6,18 @@
 
 **Phạm vi đã chốt:** 1 thôn nhỏ, 3 NPC, 2 map, 1 boss. Không làm thêm trước khi phần này chơi được trọn vẹn.
 
+## Thảo luận trước khi sửa code
+
+> **Dừng ở đây trước khi sửa code.** Bàn với người dùng từng rủi ro dưới đây cùng mục "Cần chốt", và chỉ bắt đầu khi người dùng đồng ý. Cách làm nằm ở "Thảo luận rủi ro trước khi sửa code" trong [README.md](README.md).
+
+| Rủi ro hoặc phần phức tạp | Ảnh hưởng nếu làm sai | Cần bàn |
+| --- | --- | --- |
+| Chủ yếu là nội dung: kịch bản, hình, quái, boss | Phạm vi phình ra, khó ước lượng | Giữ đúng 1 thôn, 3 NPC, 2 map, 1 boss |
+| Trận độ kiếp chặn cuối chương | Người chơi kẹt vì thiếu tầng hoặc né không nổi | Độ dài trận, có giảm độ khó sau vài lần thua không |
+| Kịch bản và tên game chưa chốt | Làm hình xong phải làm lại | Duyệt kịch bản và tên trước khi làm hình |
+
+- [ ] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
+
 ## Checklist theo thứ tự
 
 ### 1. Kịch bản

@@ -28,6 +28,18 @@
 | `EnemyRenderer` | Tạo sẵn chỗ vẽ 220 con cho mọi loại quái và cập nhật hết mỗi frame, kể cả loại không có trong màn | 8 |
 | `ArenaBuilder` | Một sân cố định. Đã có trong checklist của Phase 8 | 8 |
 
+## Thảo luận trước khi sửa code
+
+> **Dừng ở đây trước khi sửa code.** Bàn với người dùng từng rủi ro dưới đây cùng mục "Cần chốt", và chỉ bắt đầu khi người dùng đồng ý. Cách làm nằm ở "Thảo luận rủi ro trước khi sửa code" trong [README.md](README.md).
+
+| Rủi ro hoặc phần phức tạp | Ảnh hưởng nếu làm sai | Cần bàn |
+| --- | --- | --- |
+| Viết lại phần lõi đang chạy tốt: vũ khí, đòn quái, chỉ số, `SandboxEngine` | Lỗi hoặc lệch cân bằng ở chỗ người chơi không thấy ngay | Làm hết một lần hay chia nhỏ, và mốc so sánh nào đủ tin |
+| Người chơi không thấy gì mới sau phase này | Mất thời gian trước khi có tính năng | Có dời mục 6 ra sau Phase 6 không |
+| Dễ làm khung quá tổng quát | Code khó hiểu hơn trước | Danh sách kiểu tối thiểu thật sự cần cho Phase 6 |
+
+- [ ] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
+
 ## Checklist theo thứ tự
 
 ### 0. Chốt mốc so sánh
