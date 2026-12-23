@@ -2,6 +2,7 @@ import type { CameraSettings } from '../../data/cameraConfig';
 import type { Indicators } from '../systems/OffscreenTracker';
 import type { CharacterState, CharacterSubState, PresetId, TriggerAction } from '../../data/characterConfig';
 import type { UpgradeChoice } from '../../data/upgrades';
+import type { SpriteEffectId } from '../../data/spriteEffects';
 import type { WeaponId } from '../../data/weapons';
 
 /** Các thẻ đang chờ chọn, cùng số lượt đổi thẻ và bỏ qua còn lại trong ván. */
@@ -37,6 +38,7 @@ export interface EngineEvents {
   'pause:change': { isPaused: boolean };
   'camera:change': CameraSettings;
   'fog:change': { isEnabled: boolean };
+  'sprite-effects:change': { isEnabled: boolean };
   /** Liên tục: giới hạn khoảng 12 Hz. Ghi vào DOM qua ref, không dùng React state. */
   telemetry: {
     progress: number;
@@ -50,6 +52,9 @@ export interface EngineEvents {
     /** Hồi chiêu: số giây còn lại, và phần còn lại 0..1. */
     skillCooldown: number;
     skillCooldownRatio: number;
+    /** Hồi chiêu của Giáng Long Chưởng. */
+    dragonCooldown: number;
+    dragonCooldownRatio: number;
     dashCooldown: number;
     dashCooldownRatio: number;
     /** Linh lực của trận hộ thân, 0..1. */
@@ -81,6 +86,10 @@ export interface EngineEvents {
   /** Chỉ cần gửi những thông số muốn đổi. */
   'cmd:camera': Partial<CameraSettings>;
   'cmd:fog': { isEnabled: boolean };
+  /** Bật tắt hiệu ứng sprite sheet pixelfx. Tắt thì về hiệu ứng shader. */
+  'cmd:sprite-effects': { isEnabled: boolean };
+  /** Phát trọn một hiệu ứng trước mặt người chơi để xem thử, không gây sát thương. */
+  'cmd:sprite-preview': { id: SpriteEffectId };
 }
 
 export type EventName = keyof EngineEvents;

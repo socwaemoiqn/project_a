@@ -75,6 +75,16 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     ],
     related: ['src/engine/systems/DifficultySystem.ts', 'src/data/enemies.ts', 'src/data/upgrades.ts'],
   },
+  'src/data/dragonPalm.ts': {
+    summary: 'Chỉ số của Giáng Long Chưởng, chiêu rồng dùng chung cho mọi nhân vật (phím U).',
+    tweaks: ['Bay xa, nhanh, uốn rộng: distance, speed, sway, wavelength.', 'Sát thương khi xuyên và khi nổ: pierce, blast.', 'Hồi chiêu: cooldown.'],
+    related: ['src/engine/systems/DragonSystem.ts', 'src/engine/entities/dragonArt.ts'],
+  },
+  'src/data/spriteEffects.ts': {
+    summary: 'Bảng khai báo các hiệu ứng sprite sheet lấy từ pixelfx: ảnh, lưới frame, tốc độ, cỡ. Đang thử nghiệm.',
+    tweaks: ['To nhỏ, nhanh chậm: pixelSize, fps trong SPRITE_EFFECTS.', 'Bật sẵn hay không: DEFAULT_SPRITE_EFFECTS_ENABLED.', 'Xuất lại ảnh: public/assets/effects/pixelfx/README.md.'],
+    related: ['src/engine/sandbox/SpriteEffects.ts', 'src/engine/sandbox/VFXManager.ts'],
+  },
   'src/data/weapons.ts': {
     summary: 'Chỉ số từng cấp và dạng tiến hoá của các vũ khí tự động, số ô vũ khí và vũ khí khởi đầu của mỗi nhân vật.',
     tweaks: ['Sát thương, hồi chiêu, số kiếm, bán kính: levels trong WEAPONS.', 'Tiến hoá cần tu vi nào, mạnh ra sao: evolution trong WEAPONS.', 'Số vũ khí mang theo: WEAPON_SLOTS.', 'Vũ khí có sẵn lúc đầu: STARTING_WEAPON.'],
@@ -298,6 +308,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Hình của từng loại: AM_HON, YEU_LANG, THACH_MA.', 'Thay bằng ảnh PNG: AssetRegistry.loadSpriteSheet, ảnh một hàng và quay mặt sang phải.'],
     related: ['src/data/enemies.ts', 'src/engine/core/AssetRegistry.ts', 'src/engine/character/CharacterPartsFactory.ts'],
   },
+  'src/engine/entities/dragonArt.ts': {
+    summary: 'Vẽ pixel art con rồng của Giáng Long Chưởng: đầu, một đốt thân lặp lại, chân và đuôi.',
+    tweaks: ['Màu rồng: các hằng số màu ở đầu file.', 'Hình từng bộ phận: paintDragonHead, paintDragonBody, paintDragonLeg, paintDragonTail.'],
+    related: ['src/engine/systems/DragonSystem.ts'],
+  },
   'src/engine/entities/Projectile.ts': {
     summary: 'Trạng thái của một thanh phi kiếm hoặc bánh Phong Hoả Luân đang bay, nằm trong ObjectPool.',
     tweaks: ['Tốc độ, tầm bay và sức xuyên không nằm ở đây mà ở WEAPONS trong weapons.ts.'],
@@ -326,6 +341,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Độ cao kiếm bay và độ dày vệt sáng: FLY_HEIGHT, TRAIL_INTERVAL.',
     ],
     related: ['src/data/weapons.ts', 'src/engine/systems/CombatSystem.ts', 'src/engine/sandbox/VFXManager.ts'],
+  },
+  'src/engine/systems/DragonSystem.ts': {
+    summary: 'Giáng Long Chưởng: cho rồng bay uốn lượn, gây sát thương khi xuyên qua quái và nổ ở cuối đường.',
+    tweaks: ['Chỉ số nằm ở DRAGON_PALM trong dragonPalm.ts.', 'Cỡ rồng: PIXEL, HALF_WIDTH. Quầng sáng: GLOW_WIDTH. Vị trí chân: LEGS.', 'Hiệu ứng nổ: VFXManager.dragonBlast.'],
+    related: ['src/data/dragonPalm.ts', 'src/engine/entities/dragonArt.ts', 'src/engine/systems/CombatSystem.ts'],
   },
   'src/engine/systems/PickupSystem.ts': {
     summary: 'Linh Thạch trên sân: rơi ra khi quái chết, hút về và báo XP cho engine.',
@@ -402,6 +422,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Tốc độ ngã và đứng dậy: FALL_TIME, RISE_TIME.',
     ],
     related: ['src/data/characterConfig.ts', 'src/engine/sandbox/VFXManager.ts'],
+  },
+  'src/engine/sandbox/SpriteEffects.ts': {
+    summary: 'Phát hiệu ứng từ sprite sheet bằng pool cố định, luôn quay về phía camera. Ảnh chưa tải xong thì VFXManager dùng hiệu ứng shader.',
+    tweaks: ['Mọi thông số nằm ở SPRITE_EFFECTS trong spriteEffects.ts.'],
+    related: ['src/data/spriteEffects.ts', 'src/engine/sandbox/VFXManager.ts'],
   },
   'src/engine/sandbox/VFXManager.ts': {
     summary: 'Mọi hiệu ứng hình ảnh: kiếm khí, tia lửa, sương khinh công, sóng xung kích, trận bát quái hộ thân, kim liên và vùng cảnh báo.',

@@ -37,14 +37,14 @@ src/engine/      TypeScript + Three.js thuần. Không bao giờ import React ha
                  bagua (hoạ tiết Bát Quái)
   character/     CharacterPartsFactory, ModularCharacterRig, SpriteSheetRig, CharacterAnimator,
                  CharacterController
-  entities/      Enemy (trạng thái một con quái), EnemyRenderer (vẽ cả bầy), enemyArt,
+  entities/      Enemy (trạng thái một con quái), EnemyRenderer (vẽ cả bầy), enemyArt, dragonArt,
                  Projectile (phi kiếm), XPOrb (Linh Thạch), SpriteBatch (vẽ hai loại này)
   systems/       SpawnSystem (đợt quái, di chuyển, tách bầy), CombatSystem (sát thương hai chiều),
                  EnemyAttackSystem (đòn riêng có cảnh báo), OffscreenTracker (hướng quái ngoài khung hình),
                  DifficultySystem (độ khó và XP theo thời gian của màn),
-                 WeaponSystem (vũ khí tự động), PickupSystem (Linh Thạch), ItemSystem (vật phẩm rơi), UpgradeSystem (XP, bốc thẻ)
+                 WeaponSystem (vũ khí tự động), DragonSystem (Giáng Long Chưởng), PickupSystem (Linh Thạch), ItemSystem (vật phẩm rơi), UpgradeSystem (XP, bốc thẻ)
   sandbox/       SandboxEngine (nơi lắp ráp và vòng lặp), ArenaBuilder, TrainingDummy,
-                 VFXManager, DamageNumbers
+                 VFXManager, SpriteEffects (hiệu ứng sprite sheet, đang thử), DamageNumbers
 src/dev/         Trang dev #/dev (tra thông số, mô tả file). Chỉ có trong dev server, không vào bản build.
 src/components/  UI React. Chỉ import từ engine những gì cần để mount và dùng bus.
 ```
@@ -67,6 +67,8 @@ src/components/  UI React. Chỉ import từ engine những gì cần để moun
 - Quái không dùng rig nhiều part. `EnemyRenderer` vẽ mỗi loại bằng một `InstancedMesh`, vẫn theo quy tắc billboard, `alphaTest` và `customDepthMaterial`.
 
 ### Trạng thái animation
+
+Hai chiêu dùng chung trạng thái CAST_SKILL, phân biệt bằng `CastKind`: `slam` là chiêu riêng của từng nhân vật, `palm` là Giáng Long Chưởng. Mỗi chiêu có hồi chiêu riêng.
 
 Lướt né không phải một trạng thái: `CharacterController` tự dời nhân vật, còn animator chạy MOVE.
 

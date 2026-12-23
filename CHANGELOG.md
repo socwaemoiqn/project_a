@@ -2,6 +2,17 @@
 
 Số version hiện ở panel bên trái của game, đọc từ `package.json`. Mục mới nhất nằm trên cùng.
 
+## 0.15.0 - 2026-12-23
+
+- Chiêu mới Giáng Long Chưởng (phím U hoặc nút đầu rồng), dùng được với mọi nhân vật: đẩy chưởng ra một con rồng bay uốn lượn, xuyên qua quái rồi nổ diện rộng ở cuối đường.
+- Rồng bay theo hướng đang đi, đứng yên thì theo hướng mặt. Hồi chiêu 12 giây, riêng với chiêu cũ.
+- Máy chơi thử biết dùng chiêu này.
+
+## 0.14.0 - 2026-12-23
+
+- Thử nghiệm ba hiệu ứng pixel art từ thư viện pixelfx (MIT): Sét giáng cho Thiên Lôi Phù, Dậm đất cho Thạch Ma, Hắc bạo để xem trước cho đòn boss.
+- Panel Kiểm tra animation có ô bật tắt để so với hiệu ứng cũ, và nút phát thử từng hiệu ứng.
+
 ## 0.13.0 - 2026-12-23
 
 - Hai vũ khí tự động mới: Thiên Lôi Phù (sét giáng ngẫu nhiên) và Phong Hoả Luân (bánh xe bay ra rồi quay về). Mỗi ván vẫn chỉ mang được 3 vũ khí.

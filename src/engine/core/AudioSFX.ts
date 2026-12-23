@@ -1,5 +1,5 @@
 export type SfxName = 'swing' | 'hurt' | 'clang' | 'step' | 'slam' | 'impact' | 'shoot' | 'warning' | 'slay' | 'wave' | 'perfect' | 'guardBreak' | 'dash' | 'pounce' | 'quake' | 'flyingSword' | 'lotus'
-  | 'gem' | 'levelUp' | 'heal' | 'talisman' | 'thunder' | 'fireWheel';
+  | 'gem' | 'levelUp' | 'heal' | 'talisman' | 'thunder' | 'fireWheel' | 'dragon';
 
 interface ToneOptions {
   type: OscillatorType;
@@ -117,6 +117,13 @@ export class AudioSFX {
         break;
       case 'fireWheel':
         this.playNoise({ filter: 'bandpass', from: 500, to: 1300, duration: 0.2, gain: 0.14 });
+        break;
+      case 'dragon':
+        // Tiếng gầm: hai giọng trầm lệch nhau vút lên rồi hạ xuống, trên nền gió.
+        this.playTone({ type: 'sawtooth', from: 75, to: 240, duration: 0.45, gain: 0.26 });
+        this.playTone({ type: 'sawtooth', from: 250, to: 82, duration: 0.6, gain: 0.22, delay: 0.32 });
+        this.playTone({ type: 'square', from: 118, to: 52, duration: 0.75, gain: 0.1, delay: 0.1 });
+        this.playNoise({ filter: 'bandpass', from: 350, to: 1900, duration: 0.5, gain: 0.45 });
         break;
       case 'gem':
         this.playTone({ type: 'sine', from: 1050, to: 1400, duration: 0.09, gain: 0.09 });

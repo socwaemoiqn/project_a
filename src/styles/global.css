@@ -796,6 +796,14 @@ input[type='range'] {
   height: 56px;
 }
 
+.pad-dragon {
+  --pad: #5ff0be;
+  top: 30px;
+  left: -18px;
+  width: 56px;
+  height: 56px;
+}
+
 .pad-skill {
   --pad: #c4a4ff;
   top: 0;

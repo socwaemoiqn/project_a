@@ -8,7 +8,7 @@ async (page) => {
   /** Thử một màn chưa có trong game, ví dụ { durationMinutes: 5, maxLevel: 15, power: 1, budget: 1 }. Null là màn hiện tại. */
   const STAGE = null;
   const RUNS = 4;
-  /** kite: chạy vòng, tạt qua nhặt Linh Thạch ở gần, chém, tung chiêu. idle: đứng yên, chỉ có vũ khí tự động. */
+  /** kite: chạy vòng, tạt qua nhặt Linh Thạch ở gần, chém, tung cả hai chiêu. idle: đứng yên, chỉ có vũ khí tự động. */
   const PLANS = [
     { preset: 'swordCultivator', mode: 'kite' },
     { preset: 'spellCultivator', mode: 'kite' },
@@ -98,6 +98,7 @@ async (page) => {
         e.input.setVirtualMove(dx / length, dz / length);
         if (step % 20 === 0) e.input.press('attack');
         if (player.skillCooldown <= 0) e.input.press('skill');
+        if (player.dragonCooldown <= 0) e.input.press('dragon');
       }
       e.simulate(dt);
       peak = Math.max(peak, e.enemies.active.length);

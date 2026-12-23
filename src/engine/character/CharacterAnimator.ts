@@ -7,10 +7,13 @@ import {
 } from '../../data/characterConfig';
 import { POSE_KEYS, REST_POSE, type Pose } from './ModularCharacterRig';
 
+/** Hai chiêu dùng chung trạng thái CAST_SKILL: `slam` nện vũ khí xuống đất, `palm` đẩy chưởng về phía trước. */
+export type CastKind = 'slam' | 'palm';
+
 export interface AnimatorEvents {
   /** Cú vung chạm mục tiêu. `step` là 0 với nhát chém xuống và 1 với nhát chém lên. */
   onHitFrame(step: 0 | 1): void;
-  onSkillRelease(): void;
+  onSkillRelease(kind: CastKind): void;
   /** Một bàn chân chạm đất. `foot` là -1 với chân trái và 1 với chân phải. */
   onFootstep(foot: -1 | 1): void;
   onStateChange(state: CharacterState, subState: CharacterSubState, previous: CharacterState): void;
@@ -55,6 +58,16 @@ const RAISED: Partial<Pose> = {
   weaponX: 9, weaponY: 22, weapon: 0.05, shieldX: -13, shieldY: 12, shield: 0.25, cape: -0.3,
 };
 
+/** Thu chưởng về bên hông rồi đẩy thẳng ra trước, tay kia đưa vũ khí ra sau giữ thăng bằng. */
+const PALM_CHARGE: Partial<Pose> = {
+  hipsX: -3, torso: 0.16, head: -0.06, legLength: 0.84, legLeft: -0.3, legRight: 0.36, scaleX: 1.03, scaleY: 0.96,
+  weaponX: -9, weaponY: 10, weapon: 0.9, shieldX: -9, shieldY: 5, shield: 0.3, shieldScale: 0.95, cape: 0.1,
+};
+const PALM_THRUST: Partial<Pose> = {
+  hipsX: 5, lean: -0.08, torso: -0.16, head: 0.06, legLength: 0.82, legLeft: -0.5, legRight: 0.44, scaleX: 1.05, scaleY: 0.95,
+  weaponX: -13, weaponY: 9, weapon: 1.35, shieldX: 19, shieldY: 11, shield: -0.1, shieldScale: 1.2, cape: -0.5,
+};
+
 const { channelEnd, releaseFrame } = ANIMATION_TIMING.cast;
 
 /** Các clip keyframe chạy một lần. Thêm một mục ở đây (và một trạng thái) để mở rộng bộ động tác. */
@@ -83,6 +96,14 @@ const CLIPS = {
     key(channelEnd, linear, { ...RAISED, hipsY: 3, scaleY: 1.07, weaponY: 23.5 }),
     key(releaseFrame, easeIn, SLAM),
     key(0.8, linear, SLAM),
+    key(1, easeInOut),
+  ],
+  palm: [
+    key(0, linear),
+    key(0.25, easeOut, PALM_CHARGE),
+    key(channelEnd, linear, { ...PALM_CHARGE, hipsX: -4, torso: 0.2 }),
+    key(releaseFrame, easeIn, PALM_THRUST),
+    key(0.86, linear, PALM_THRUST),
     key(1, easeInOut),
   ],
   hit: [
@@ -143,6 +164,7 @@ export class CharacterAnimator {
   private isBlockHeld = false;
   private hasFiredEvent = false;
   private step: 0 | 1 = 1;
+  private cast: CastKind = 'slam';
   private combo = 0;
   private comboTimer = 0;
   private readonly from: Pose = { ...REST_POSE };
@@ -155,6 +177,10 @@ export class CharacterAnimator {
   }
   get subState(): CharacterSubState {
     return this.sub;
+  }
+  /** Chiêu đang dùng, chỉ có nghĩa trong CAST_SKILL. */
+  get castKind(): CastKind {
+    return this.cast;
   }
 
   /** Tiến trình 0..1 của trạng thái hiện tại. Trạng thái lặp trả về vị trí trong chu kỳ. */
@@ -216,8 +242,9 @@ export class CharacterAnimator {
     return true;
   }
 
-  requestCast(): boolean {
+  requestCast(kind: CastKind): boolean {
     if (!this.canEnter('CAST_SKILL')) return false;
+    this.cast = kind;
     this.enter('CAST_SKILL');
     return true;
   }
@@ -328,7 +355,7 @@ export class CharacterAnimator {
       case 'CAST_SKILL':
         if (!this.hasFiredEvent && this.progress >= cast.releaseFrame) {
           this.hasFiredEvent = true;
-          this.events.onSkillRelease();
+          this.events.onSkillRelease(this.cast);
         }
         break;
       case 'BLOCK':
@@ -384,7 +411,7 @@ export class CharacterAnimator {
         sampleClip(this.step === 0 ? CLIPS.slashDown : CLIPS.slashUp, this.progress, out);
         break;
       case 'CAST_SKILL':
-        sampleClip(CLIPS.cast, this.progress, out);
+        sampleClip(this.cast === 'palm' ? CLIPS.palm : CLIPS.cast, this.progress, out);
         if (this.channel > 0) {
           out.cape += Math.sin(this.clock * 28) * 0.07;
           out.weaponX += Math.sin(this.clock * 55) * 0.35 * this.channel;

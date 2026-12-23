@@ -1,5 +1,6 @@
 import type { CameraSettingKey } from './cameraConfig';
 import type { PresetId, TriggerAction } from './characterConfig';
+import type { SpriteEffectId } from './spriteEffects';
 import type { PassiveId } from './upgrades';
 import type { WeaponId } from './weapons';
 
@@ -17,6 +18,7 @@ export interface Strings {
   guard: string;
   /** Nhãn của nút lướt. */
   dash: string;
+  dragon: string;
   guardBroken: string;
   combo: string;
   progress: string;
@@ -34,6 +36,9 @@ export interface Strings {
   horde: string;
   /** Theo sau là số quái. */
   hordeBurst: string;
+  spriteEffects: string;
+  spriteToggle: string;
+  spritePreview: Readonly<Record<SpriteEffectId, string>>;
   dummy: string;
   dummyAttacks: string;
   wave: string;
@@ -83,6 +88,7 @@ const vi: Strings = {
   hp: 'Máu',
   guard: 'Linh lực',
   dash: 'Lướt né',
+  dragon: 'Giáng Long Chưởng',
   guardBroken: 'Trận vỡ',
   combo: 'Liên kích',
   progress: 'Tiến trình',
@@ -99,6 +105,7 @@ const vi: Strings = {
     ['J / chuột trái', 'Tấn công, giữ để chém liên tục'],
     ['K / chuột phải (giữ)', 'Đỡ đòn, đúng lúc thì choáng mạnh'],
     ['Space / L', 'Tung chiêu'],
+    ['U', 'Giáng Long Chưởng'],
     ['Shift / I', 'Lướt né (Khinh Công)'],
     ['Esc', 'Tạm dừng'],
     ['H', 'Thử trúng đòn'],
@@ -107,6 +114,9 @@ const vi: Strings = {
   opponents: 'Đối thủ',
   horde: 'Bầy Yêu Ma',
   hordeBurst: 'Thả thêm quái:',
+  spriteEffects: 'Hiệu ứng pixelfx (thử)',
+  spriteToggle: 'Dùng khi chơi',
+  spritePreview: { lightning: 'Sét giáng', groundSlam: 'Dậm đất', darkExplosion: 'Hắc bạo', dragonBlast: 'Long bạo' },
   dummy: 'Hình nộm tập luyện',
   dummyAttacks: 'Hình nộm tấn công',
   wave: 'Đợt',
@@ -179,6 +189,7 @@ const en: Strings = {
   hp: 'HP',
   guard: 'Spirit',
   dash: 'Dash',
+  dragon: 'Dragon Palm',
   guardBroken: 'Guard broken',
   combo: 'Combo',
   progress: 'Progress',
@@ -195,6 +206,7 @@ const en: Strings = {
     ['J / left click', 'Attack, hold to keep slashing'],
     ['K / right click (hold)', 'Block, time it for a big stun'],
     ['Space / L', 'Cast skill'],
+    ['U', 'Dragon Palm'],
     ['Shift / I', 'Dash'],
     ['Esc', 'Pause'],
     ['H', 'Take a test hit'],
@@ -203,6 +215,9 @@ const en: Strings = {
   opponents: 'Opponents',
   horde: 'Demon horde',
   hordeBurst: 'Drop more demons:',
+  spriteEffects: 'pixelfx effects (trial)',
+  spriteToggle: 'Use in play',
+  spritePreview: { lightning: 'Lightning', groundSlam: 'Ground slam', darkExplosion: 'Dark blast', dragonBlast: 'Dragon blast' },
   dummy: 'Training dummy',
   dummyAttacks: 'Dummy attacks',
   wave: 'Wave',

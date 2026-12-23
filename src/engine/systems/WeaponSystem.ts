@@ -29,8 +29,6 @@ const INNER_RING = 0.58;
 /** Phong Hoả Luân tự quay, radian mỗi giây, và về tới gần người chơi chừng này thì biến mất. */
 const WHEEL_SPIN = 16;
 const WHEEL_CATCH = 0.5;
-/** Sét giáng xuống từ độ cao này. */
-const SKY_HEIGHT = 6;
 
 /** Phi kiếm trắng quay mũi sang phải, nhuộm màu theo vũ khí bằng instance color. */
 const SWORD = [
@@ -305,8 +303,7 @@ export class WeaponSystem {
       const { x, z } = target.position;
       this.shocked.push(target);
       this.explode(x, z, radius, power, weapon.knockback, color);
-      vfx.bolt(x, SKY_HEIGHT, z, x, 0, z, camera.quaternion, color);
-      vfx.shockwave(x, z, radius, color);
+      vfx.lightningStrike(x, z, radius, camera.quaternion, color);
       if (chain > 0) this.chainFrom(target, chain, power, color, camera);
     }
     this.startCooldown('thien_loi', cooldown);

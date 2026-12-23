@@ -136,8 +136,7 @@ export class EnemyAttackSystem {
   private slam(enemy: Enemy, { damage, knockback, radius }: Extract<EnemySpecial, { kind: 'slam' }>): void {
     const { player, combat, vfx } = this.context;
     const { aimOriginX: x, aimOriginZ: z } = enemy;
-    vfx.shockwave(x, z, radius, enemy.definition.color);
-    vfx.mistRing(x, z, radius * 0.6, 10);
+    vfx.groundSlam(x, z, radius, enemy.definition.color);
     const dx = player.position.x - x;
     const dz = player.position.z - z;
     if (Math.hypot(dx, dz) > radius + player.preset.radius * 0.5) return;
