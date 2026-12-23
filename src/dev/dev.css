@@ -1,37 +1,28 @@
 /* Trang dev là trang để đọc, nên bật lại cuộn và chọn chữ mà global.css đã tắt cho game. */
 .dev-page {
+  --dev-bg: #1b1e2e;
+  --dev-card: #252940;
+  --dev-raised: #303653;
+  --dev-link: #a9d3ff;
+  --dev-mark: #4a4120;
+  --dev-section: #5fd6b4;
+  --dev-card-title: #ffd98a;
+
   position: fixed;
   inset: 0;
   display: grid;
-  grid-template-columns: 250px minmax(0, 1fr);
-  font-size: 15px;
-  line-height: 1.5;
+  grid-template: auto minmax(0, 1fr) / 280px minmax(0, 1fr);
+  font-size: 16px;
+  line-height: 1.6;
+  background: var(--dev-bg);
   user-select: text;
   -webkit-user-select: text;
 }
 
-.dev-nav,
-.dev-main {
-  overflow-y: auto;
-  touch-action: pan-y;
-}
-
-.dev-nav {
-  padding: 20px 16px;
-  font-size: 14px;
-  border-right: 1px solid var(--line);
-}
-
-.dev-main {
-  padding: 28px 32px 64px;
-}
-
-.dev-main > * {
-  max-width: 980px;
-}
+/* Chữ chung */
 
 .dev-page a {
-  color: #9fd0ff;
+  color: var(--dev-link);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
@@ -40,113 +31,412 @@
   text-decoration: underline;
 }
 
-.dev-page a[aria-current] {
-  font-weight: 600;
-  color: var(--accent);
-}
-
 .dev-page h1 {
-  margin: 0 0 12px;
-  font-size: 24px;
+  color: var(--accent);
+  margin: 0 0 8px;
+  font-size: 28px;
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
 
 .dev-page h2 {
-  margin: 28px 0 8px;
-  font-size: 17px;
+  padding-left: 12px;
+  color: var(--dev-section);
+  border-left: 4px solid currentColor;
+  margin: 32px 0 12px;
+  font-size: 20px;
+  line-height: 1.3;
 }
 
 .dev-page h3 {
-  margin: 0;
-  font-size: 15px;
+  color: var(--dev-card-title);
+  margin: 24px 0 8px;
+  font-size: 17px;
   font-weight: 600;
+  line-height: 1.4;
 }
 
 .dev-page p {
   margin: 0 0 12px;
 }
 
-.dev-page ul {
+.dev-page ul,
+.dev-page ol {
   margin: 0;
-  padding-left: 20px;
+  padding-left: 22px;
 }
 
-.dev-nav h2 {
-  margin: 18px 0 4px;
+.dev-page li + li {
+  margin-top: 4px;
+}
+
+.dev-page small {
   font-size: 13px;
-  font-weight: 400;
   color: var(--muted);
 }
 
-.dev-nav ul,
-.dev-row ul {
+.dev-page code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+.dev-page summary {
+  cursor: pointer;
+}
+
+.dev-main p,
+.dev-main li {
+  max-width: 75ch;
+}
+
+.dev-lead {
+  color: var(--muted);
+}
+
+.dev-card {
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  background: var(--dev-card);
+  border-radius: 10px;
+}
+
+.dev-card > :first-child {
+  margin-top: 0;
+}
+
+/* Thanh đầu trang */
+
+.dev-header {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  align-items: center;
+  padding: 10px 20px;
+  background: var(--dev-card);
+}
+
+.dev-header nav {
+  display: flex;
+  gap: 4px;
+}
+
+.dev-header a {
+  padding: 6px 12px;
+  color: var(--text);
+  border-radius: 8px;
+}
+
+.dev-header a:hover {
+  text-decoration: none;
+  background: var(--dev-raised);
+}
+
+.dev-header a[aria-current] {
+  font-weight: 600;
+  color: #1b1e2e;
+  background: var(--accent);
+}
+
+.dev-header input {
+  flex: 1 1 260px;
+  max-width: 560px;
+  min-height: 42px;
+  padding: 8px 14px;
+  font: inherit;
+  color: var(--text);
+  background: var(--dev-bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.dev-header input::placeholder {
+  color: var(--muted);
+}
+
+.dev-header > a {
+  margin-left: auto;
+}
+
+/* Chỉ cần ở màn hình hẹp, nơi danh sách file nằm dưới nội dung. */
+.dev-header .dev-jump {
+  display: none;
+  min-height: 34px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
+  background: var(--dev-raised);
+  border: 0;
+  border-radius: 8px;
+}
+
+/* Cột bên trái */
+
+.dev-side,
+.dev-main {
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+.dev-side {
+  padding: 16px 12px 32px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.dev-page .dev-side h2 {
+  margin: 0 0 6px;
+  padding: 0 10px;
+  border: 0;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--dev-section);
+}
+
+.dev-side ul {
   padding: 0;
   list-style: none;
 }
 
-.dev-nav section:last-of-type {
-  margin-bottom: 20px;
+.dev-side li + li {
+  margin-top: 0;
 }
 
-.dev-search {
-  width: 100%;
-  max-width: 420px;
-  min-height: 40px;
-  padding: 6px 12px;
-  font: inherit;
+.dev-groups {
+  margin-bottom: 24px;
+}
+
+.dev-groups button,
+.dev-nav a,
+.dev-nav summary {
+  padding: 6px 10px;
   color: var(--text);
-  background: #0d0f1c;
-  border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 8px;
 }
 
-.dev-search::placeholder {
-  color: var(--muted);
+.dev-groups button,
+.dev-nav a {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  justify-content: space-between;
 }
 
-.dev-row {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: 4px 24px;
-  padding: 10px 0;
-  border-top: 1px solid rgb(61 69 104 / 60%);
+.dev-groups button {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
 }
 
-.dev-row p {
+.dev-groups button:hover,
+.dev-nav a:hover,
+.dev-nav summary:hover {
+  text-decoration: none;
+  background: var(--dev-card);
+}
+
+.dev-groups button[aria-pressed='true'],
+.dev-nav a[aria-current] {
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--dev-raised);
+}
+
+.dev-side small {
+  flex: none;
+}
+
+.dev-nav details ul {
+  padding: 0 0 8px 16px;
+}
+
+/* Nội dung */
+
+.dev-main {
+  padding: 0 32px 64px;
+}
+
+.dev-main > * {
+  max-width: 960px;
+}
+
+.dev-main > :first-child:not(.dev-bar) {
+  margin-top: 24px;
+}
+
+/* Mỗi thông số là một thẻ, mỗi giá trị là một ô bấm được. */
+
+.dev-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dev-page .dev-tiles {
+  padding: 0;
+  margin: 12px 0;
+  list-style: none;
+}
+
+.dev-page .dev-tiles li {
+  max-width: 100%;
   margin: 0;
-  font-size: 14px;
+}
+
+.dev-page .dev-tiles .dev-wide {
+  flex-basis: 100%;
+}
+
+.dev-tiles a {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  align-items: baseline;
+  padding: 6px 12px;
+  background: var(--dev-raised);
+  border-radius: 8px;
+}
+
+.dev-tiles a:hover {
+  text-decoration: none;
+  outline: 1px solid var(--dev-link);
+}
+
+.dev-tiles a code {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* Tên trường màu xanh của link; giá trị tô theo loại: số vàng, chuỗi cam, từ khoá tím, còn lại xanh ngọc. */
+.dev-value {
+  color: #8fe3c8;
+}
+
+.dev-tiles p {
+  margin: 4px 0 6px 12px;
+}
+
+.dev-card > p,
+.dev-tiles p {
+  font-size: 15px;
   color: var(--muted);
 }
 
-.dev-page code,
-.dev-source {
-  font-family: ui-monospace, Consolas, monospace;
+.dev-page .dev-origin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  align-items: baseline;
+  margin: 0;
   font-size: 13px;
 }
 
-.dev-row code {
-  margin-left: 10px;
+.dev-page .dev-results {
+  padding: 4px 20px;
+  list-style: none;
 }
 
-.dev-page code {
+.dev-page .dev-results li {
+  max-width: none;
+  padding: 10px 0;
+  margin: 0;
+}
+
+.dev-results li + li {
+  border-top: 1px solid var(--line);
+}
+
+.dev-results small {
+  display: block;
+}
+
+.dev-results p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* Xem file. Thanh trên giữ tên file và nút mở editor trong tầm mắt khi đã nhảy xuống giữa mã nguồn. */
+
+.dev-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 16px 0 12px;
+  margin-bottom: 4px;
+  background: var(--dev-bg);
+}
+
+.dev-bar strong {
+  margin-right: auto;
+  font-size: 18px;
   overflow-wrap: anywhere;
+}
+
+.dev-bar button {
+  min-height: 36px;
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
+  background: var(--dev-raised);
+  border: 0;
+  border-radius: 8px;
+}
+
+.dev-bar button:hover {
+  background: #3d4568;
+}
+
+.dev-page .dev-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.dev-page .dev-links li {
+  margin: 0;
+}
+
+.dev-links a {
+  display: block;
+  padding: 4px 12px;
+  font-size: 15px;
+  background: var(--dev-card);
+  border-radius: 8px;
 }
 
 .dev-swatch {
   display: inline-block;
-  width: 12px;
-  height: 12px;
-  margin-right: 6px;
-  vertical-align: -1px;
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  vertical-align: -2px;
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: 4px;
 }
 
 .dev-table,
 .dev-source {
   overflow-x: auto;
   touch-action: pan-x pan-y;
+}
+
+.dev-table {
+  font-size: 15px;
 }
 
 .dev-table table {
@@ -156,15 +446,16 @@
 
 .dev-table th,
 .dev-table td {
-  padding: 6px 16px 6px 0;
+  padding: 8px 20px 8px 0;
   text-align: left;
   vertical-align: top;
-  border-top: 1px solid rgb(61 69 104 / 60%);
+  border-top: 1px solid var(--line);
 }
 
 .dev-table th {
-  font-weight: 400;
-  color: var(--muted);
+  padding-top: 0;
+  font-weight: 600;
+  color: var(--dev-section);
   border-top: 0;
 }
 
@@ -176,33 +467,204 @@
   font-variant-numeric: tabular-nums;
 }
 
-.dev-source {
-  margin: 0;
-  padding: 12px 0 12px 56px;
-  background: #0d0f1c;
-  border-radius: 4px;
+.dev-keys a {
+  display: inline-block;
+  margin-right: 12px;
 }
 
-.dev-source li {
+.dev-page .dev-source {
+  padding: 16px 0 16px 60px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 14px;
+  line-height: 1.6;
+  background: #12141f;
+  border-radius: 10px;
+}
+
+.dev-page .dev-source li {
   width: max-content;
   min-width: 100%;
-  padding-left: 8px;
+  max-width: none;
+  padding: 0 16px 0 10px;
+  margin: 0;
   white-space: pre;
 }
 
 .dev-source li::marker {
-  color: #7a84aa;
+  color: #8089ad;
 }
 
-.dev-source li[aria-current] {
-  background: #3a3520;
+.dev-comment {
+  color: #93a78c;
+}
+
+.dev-string {
+  color: #f0b990;
+}
+
+.dev-keyword {
+  color: #c6a9f5;
+}
+
+.dev-number {
+  color: #f2d479;
+}
+
+/* Dòng được trỏ tới từ link hoặc kết quả tìm kiếm. */
+.dev-main [aria-current]:not(a) {
+  background: var(--dev-mark);
+  border-radius: 4px;
+}
+
+/* Tài liệu Markdown */
+
+.dev-main strong {
+  color: var(--dev-card-title);
+}
+
+.dev-page blockquote {
+  padding: 12px 16px;
+  margin: 0 0 12px;
+  background: var(--dev-card);
+  border-radius: 10px;
+}
+
+.dev-page .dev-check {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 2px 0;
+  margin-left: -22px;
+}
+
+.dev-check input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+  transform: translateY(2px);
+}
+
+.dev-tag-feature {
+  --tag: #5fd6b4;
+}
+
+.dev-tag-fix {
+  --tag: #ff8a80;
+}
+
+.dev-tag-balance {
+  --tag: #f2c65a;
+}
+
+.dev-tag-save {
+  --tag: #d7a878;
+}
+
+.dev-tag-ui {
+  --tag: #d3d8ee;
+}
+
+.dev-tag-dev {
+  --tag: #84c5ff;
+}
+
+.dev-tag-docs {
+  --tag: #c6a9f5;
+}
+
+.dev-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.dev-filters button {
+  min-height: 36px;
+  padding: 4px 14px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--tag, var(--accent));
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+}
+
+.dev-filters button[aria-pressed='true'] {
+  font-weight: 700;
+  color: #1b1e2e;
+  background: var(--tag, var(--accent));
+  border-color: var(--tag, var(--accent));
+}
+
+.dev-release header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+
+.dev-page .dev-release h2 {
+  padding: 0;
+  margin: 0;
+  font-family: ui-monospace, Consolas, monospace;
+  color: var(--accent);
+  border: 0;
+}
+
+.dev-release time {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 14px;
+  color: var(--dev-link);
+}
+
+.dev-page .dev-release h3 {
+  margin: 0;
+}
+
+.dev-now {
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1b1e2e;
+  background: var(--dev-section);
+  border-radius: 6px;
+}
+
+.dev-page .dev-release ul {
+  padding: 0;
+  list-style: none;
+}
+
+.dev-page .dev-release li {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  max-width: none;
+  padding: 4px 0;
+  margin: 0;
+}
+
+.dev-tag {
+  padding: 0 6px;
+  margin-top: 2px;
+  font-size: 12px;
+  text-align: center;
+  color: var(--tag);
+  border: 1px solid currentColor;
+  border-radius: 6px;
 }
 
 .dev-problems {
+  padding: 16px 20px;
   margin-bottom: 24px;
-  padding: 12px 16px;
-  background: #4a1f24;
-  border-radius: 4px;
+  background: #5a262c;
+  border-radius: 10px;
 }
 
 @media (max-width: 760px) {
@@ -213,23 +675,85 @@
     touch-action: pan-y;
   }
 
-  .dev-nav,
   .dev-main {
+    order: 1;
+    padding: 0 16px 32px;
     overflow: visible;
   }
 
-  /* Nội dung lên trước, danh sách file dài nằm dưới. */
-  .dev-nav {
+  .dev-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    gap: 8px 4px;
+    padding: 8px 12px;
+  }
+
+  .dev-header nav {
+    gap: 0;
+  }
+
+  .dev-header a {
+    padding: 6px 7px;
+  }
+
+  .dev-header {
+    font-size: 14px;
+  }
+
+  .dev-header input {
+    flex-basis: 100%;
     order: 1;
-    border-top: 1px solid var(--line);
-    border-right: 0;
   }
 
-  .dev-main {
-    padding: 20px 16px 48px;
+  .dev-header .dev-jump {
+    display: block;
+    margin-left: auto;
   }
 
-  .dev-row {
+  .dev-header > a {
+    margin-left: 0;
+  }
+
+  /* Thanh đầu trang đã dính ở mép trên. */
+  .dev-bar {
+    position: static;
+  }
+
+  /* Tách cột trái: nhóm thông số thành một hàng vuốt ngang ở trên, danh sách file dài nằm dưới nội dung. */
+  .dev-side {
+    display: contents;
+  }
+
+  .dev-groups {
+    display: flex;
+    flex: none;
+    gap: 4px;
+    padding: 12px 16px 0;
+    margin: 0;
+    overflow-x: auto;
+    touch-action: pan-x pan-y;
+  }
+
+  .dev-groups button {
+    flex: none;
+    width: auto;
+    min-height: 40px;
+  }
+
+  .dev-nav {
+    scroll-margin-top: 120px;
+    order: 2;
+    padding: 0 8px 32px;
+  }
+
+  .dev-card {
+    padding: 14px 16px;
+  }
+
+  .dev-page .dev-release li {
     grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 2px;
   }
 }

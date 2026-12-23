@@ -506,8 +506,51 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
 
   'src/dev/DevPage.tsx': {
-    summary: 'Trang dev này: bảng tra thông số, danh sách file và trình xem code.',
-    related: ['src/dev/dev.css', 'src/dev/file-guides.ts', 'src/dev/tuning-index.ts'],
+    summary: 'Khung của trang dev này: thanh đầu trang có ô tìm kiếm, cây file và danh sách tài liệu.',
+    related: ['src/dev/HomeView.tsx', 'src/dev/FileView.tsx', 'src/dev/dev.css'],
+  },
+  'src/dev/HomeView.tsx': {
+    summary: 'Trang đầu của trang dev: bảng tra thông số theo nhóm, và kết quả tìm kiếm trong toàn dự án.',
+    tweaks: ['Số kết quả tối đa của mỗi loại: RESULT_LIMIT.'],
+    related: ['src/dev/tuning-index.ts', 'src/dev/links.ts'],
+  },
+  'src/dev/FileView.tsx': {
+    summary: 'Xem một file: mô tả, bảng khai báo, mã nguồn, nút chép đường dẫn và mở trong editor. File .md thì hiện như tài liệu.',
+    related: ['src/dev/file-guides.ts', 'src/dev/source-index.ts', 'src/dev/Markdown.tsx'],
+  },
+  'src/dev/Markdown.tsx': {
+    summary: 'Vẽ kế hoạch và nhật ký từ Markdown. Chỉ hiểu những cú pháp mà tài liệu của dự án đang dùng, chưa có khối code, ảnh và danh sách nhiều cấp.',
+    related: ['src/dev/FileView.tsx'],
+  },
+  'src/dev/Value.tsx': {
+    summary: 'Hiện một giá trị đọc từ code, kèm ô màu nếu là mã màu.',
+    related: ['src/dev/HomeView.tsx', 'src/dev/FileView.tsx'],
+  },
+  'src/dev/highlight.tsx': {
+    summary: 'Tô màu comment, chuỗi, từ khoá và số trong mã nguồn hiện ở trang dev.',
+    related: ['src/dev/FileView.tsx', 'src/dev/dev.css'],
+  },
+  'src/dev/names.ts': {
+    summary: 'Đổi id như phamNhan hay yeu_lang thành tên tiếng Việt để bảng thông số dễ đọc.',
+    tweaks: ['Tên nhân vật, boss và vũ khí tự lấy từ locale.ts. Quái thường thêm tay vào NAMES.'],
+    related: ['src/data/locale.ts', 'src/data/enemies.ts', 'src/dev/HomeView.tsx'],
+  },
+  'src/dev/changelog.ts': {
+    summary: 'Đọc CHANGELOG.md thành từng phiên bản và thẻ phân loại, và báo dòng sai mẫu.',
+    tweaks: ['Thêm hoặc đổi thẻ: CHANGE_TAGS, rồi thêm màu trong ChangelogView.tsx và dev.css.'],
+    related: ['src/dev/ChangelogView.tsx', 'src/dev/check-docs.ts'],
+  },
+  'src/dev/ChangelogView.tsx': {
+    summary: 'Trang Nhật ký: mỗi phiên bản một thẻ có ngày giờ, tiêu đề, thẻ phân loại và nút lọc.',
+    related: ['src/dev/changelog.ts', 'src/dev/dev.css'],
+  },
+  'src/dev/useScrollMemory.ts': {
+    summary: 'Cuộn trang dev: giữ chỗ đang đọc khi bấm Back, và tới đúng dòng khi mở link.',
+    related: ['src/dev/DevPage.tsx'],
+  },
+  'src/dev/links.ts': {
+    summary: 'Địa chỉ của từng trang trong #/dev và cách khớp từ khoá khi tìm kiếm, kể cả gõ không dấu.',
+    related: ['src/dev/DevPage.tsx', 'src/dev/HomeView.tsx'],
   },
   'src/dev/dev.css': {
     summary: 'Kiểu dáng của trang dev. Chỉ được nạp cùng trang dev.',
@@ -522,7 +565,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/dev/file-guides.ts'],
   },
   'src/dev/source-index.ts': {
-    summary: 'Đọc mã nguồn để tìm số dòng, giá trị và JSDoc của một hằng số.',
+    summary: 'Đọc mã nguồn để tìm số dòng, giá trị, JSDoc và các khoá bên trong của một hằng số.',
     related: ['src/dev/check-docs.ts'],
   },
   'src/dev/check-docs.ts': {
@@ -530,7 +573,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['scripts/check-dev-docs.mjs', 'src/dev/source-index.ts'],
   },
   'src/dev/sources.ts': {
-    summary: 'Nạp mã nguồn của dự án dưới dạng chuỗi cho trang dev.',
+    summary: 'Nạp mã nguồn, kế hoạch trong docs/ và CHANGELOG.md dưới dạng chuỗi cho trang dev.',
     related: ['scripts/check-dev-docs.mjs'],
   },
   'scripts/check-dev-docs.mjs': {
