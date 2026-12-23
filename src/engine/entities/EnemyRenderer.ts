@@ -1,0 +1,219 @@
+import * as THREE from 'three';
+import { ENEMIES, type EnemyId } from '../../data/enemies';
+import { ENEMY_STENCIL } from '../character/CharacterPartsFactory';
+import type { AssetRegistry } from '../core/AssetRegistry';
+import type { Enemy } from './Enemy';
+import { enemyKey } from './enemyArt';
+
+const ENEMY_IDS = Object.keys(ENEMIES) as EnemyId[];
+/** Độ đậm của bóng tiếp xúc dưới chân. */
+const BLOB_OPACITY = 0.42;
+
+/** Mỗi con một vec4: frame, hướng mặt (1 hoặc -1), nháy sáng (âm là ánh đỏ), phần đã tan biến. */
+const VERTEX_PARS = /* glsl */ `
+  attribute vec4 aSprite;
+  uniform float uColumns;
+  varying vec4 vSprite;
+  varying vec2 vCell;
+`;
+const VERTEX_UV = /* glsl */ `
+  vSprite = aSprite;
+  vCell = vec2(aSprite.y > 0.0 ? uv.x : 1.0 - uv.x, uv.y);
+  vMapUv = vec2((vCell.x + aSprite.x) / uColumns, vCell.y);
+`;
+const FRAGMENT_PARS = /* glsl */ `
+  varying vec4 vSprite;
+  varying vec2 vCell;
+`;
+/** Tan biến theo từng ô vuông nhỏ, để hợp với pixel art và không cần vật liệu trong suốt. */
+const FRAGMENT_DISSOLVE = /* glsl */ `
+  vec2 grain = floor(vCell * 24.0);
+  if (fract(sin(dot(grain, vec2(12.9898, 78.233))) * 43758.5453) < vSprite.w) discard;
+`;
+
+type EnemyMesh = THREE.InstancedMesh<THREE.PlaneGeometry, THREE.MeshLambertMaterial> & {
+  customDepthMaterial: THREE.MeshDepthMaterial;
+};
+
+interface Batch {
+  mesh: EnemyMesh;
+  sprite: THREE.InstancedBufferAttribute;
+  columns: THREE.IUniform<number>;
+  count: number;
+}
+
+/**
+ * Vẽ cả bầy quái: mỗi loại một `InstancedMesh`, nên số draw call không tăng theo số quái. Vẫn giữ khuôn mẫu 2.5D
+ * của nhân vật: tấm phẳng hướng về camera, `alphaTest` và `customDepthMaterial` cho bóng đổ đúng dáng.
+ * Lật mặt bằng UV chứ không bằng scale âm, để chiều tam giác và ánh sáng không đổi.
+ */
+export class EnemyRenderer {
+  readonly group = new THREE.Group();
+
+  private readonly batches: Record<EnemyId, Batch>;
+  private readonly blobs: THREE.InstancedMesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+  private readonly stopListening: () => void;
+  private readonly matrix = new THREE.Matrix4();
+  private readonly position = new THREE.Vector3();
+  private readonly rotation = new THREE.Quaternion();
+  private readonly tilt = new THREE.Quaternion();
+  private readonly scale = new THREE.Vector3();
+  private readonly identity = new THREE.Quaternion();
+  private static readonly FORWARD = new THREE.Vector3(0, 0, 1);
+
+  constructor(private readonly assets: AssetRegistry, capacity: number) {
+    this.group.name = 'enemies';
+    this.batches = Object.fromEntries(ENEMY_IDS.map((id) => [id, this.createBatch(id, capacity)])) as Record<EnemyId, Batch>;
+    this.blobs = new THREE.InstancedMesh(
+      new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({
+        map: createBlobTexture(), color: 0x000000, transparent: true, opacity: BLOB_OPACITY, depthWrite: false,
+      }),
+      capacity,
+    );
+    this.blobs.name = 'enemyBlobs';
+    this.blobs.frustumCulled = false;
+    this.blobs.count = 0;
+    this.group.add(this.blobs);
+    this.stopListening = assets.onChange((key) => {
+      for (const id of ENEMY_IDS) if (enemyKey(id) === key) this.applyAsset(id);
+    });
+  }
+
+  /** Chép trạng thái hiển thị của mọi con vào instance buffer. Gọi mỗi frame. */
+  update(enemies: readonly Enemy[], billboard: THREE.Quaternion): void {
+    for (const id of ENEMY_IDS) this.batches[id].count = 0;
+    for (let i = 0; i < enemies.length; i++) {
+      const enemy = enemies[i];
+      const batch = this.batches[enemy.id];
+      const slot = batch.count++;
+      const { x, z } = enemy.position;
+      this.position.set(x, enemy.lift, z);
+      this.tilt.setFromAxisAngle(EnemyRenderer.FORWARD, -enemy.roll * enemy.facing);
+      this.rotation.copy(billboard).multiply(this.tilt);
+      this.scale.set(1 + enemy.squash, 1 - enemy.squash, 1);
+      batch.mesh.setMatrixAt(slot, this.matrix.compose(this.position, this.rotation, this.scale));
+      const frame = Math.floor(enemy.frameTime) % batch.columns.value;
+      batch.sprite.setXYZW(slot, frame, enemy.facing, enemy.flash, enemy.dissolve);
+
+      const size = enemy.radius * 2.7 * (1 - enemy.dissolve);
+      this.position.set(x, 0.014, z);
+      this.scale.set(size, 1, size * 0.6);
+      this.blobs.setMatrixAt(i, this.matrix.compose(this.position, this.identity, this.scale));
+    }
+    for (const id of ENEMY_IDS) {
+      const { mesh, sprite, count } = this.batches[id];
+      mesh.count = count;
+      mesh.instanceMatrix.needsUpdate = true;
+      sprite.needsUpdate = true;
+    }
+    this.blobs.count = enemies.length;
+    this.blobs.instanceMatrix.needsUpdate = true;
+  }
+
+  /** Texture của quái thuộc về `AssetRegistry`, nên không dispose ở đây. */
+  dispose(): void {
+    this.stopListening();
+    this.group.removeFromParent();
+    for (const id of ENEMY_IDS) {
+      const { mesh } = this.batches[id];
+      mesh.dispose();
+      mesh.geometry.dispose();
+      mesh.material.dispose();
+      mesh.customDepthMaterial.dispose();
+    }
+    this.blobs.dispose();
+    this.blobs.geometry.dispose();
+    this.blobs.material.map?.dispose();
+    this.blobs.material.dispose();
+  }
+
+  private createBatch(id: EnemyId, capacity: number): Batch {
+    const asset = this.assets.get(enemyKey(id));
+    const columns: THREE.IUniform<number> = { value: asset.columns };
+    const { glow } = ENEMIES[id];
+    const material = new THREE.MeshLambertMaterial({
+      map: asset.texture, side: THREE.DoubleSide, alphaTest: 0.5, transparent: false,
+      // Đánh dấu điểm ảnh đang thấy quái, để bóng nhân vật chỉ hiện xuyên qua quái.
+      stencilWrite: true, stencilRef: ENEMY_STENCIL, stencilZPass: THREE.ReplaceStencilOp,
+    });
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.uColumns = columns;
+      shader.uniforms.uGlow = { value: glow };
+      injectSprite(shader);
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform float uGlow;')
+        .replace(
+          '#include <emissivemap_fragment>',
+          '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * uGlow + (vSprite.z < 0.0 ? vec3(-vSprite.z, 0.0, 0.0) : vec3(vSprite.z));',
+        );
+    };
+    const depth = new THREE.MeshDepthMaterial({
+      map: asset.texture, depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide, alphaTest: 0.5,
+    });
+    depth.onBeforeCompile = (shader) => {
+      shader.uniforms.uColumns = columns;
+      injectSprite(shader);
+    };
+
+    const geometry = new THREE.PlaneGeometry(1, 1);
+    const sprite = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
+    sprite.setUsage(THREE.DynamicDrawUsage);
+    geometry.setAttribute('aSprite', sprite);
+    const mesh = new THREE.InstancedMesh(geometry, material, capacity) as EnemyMesh;
+    mesh.name = enemyKey(id);
+    mesh.customDepthMaterial = depth;
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    mesh.castShadow = true;
+    // Bounding sphere của InstancedMesh không tự cập nhật khi quái di chuyển.
+    mesh.frustumCulled = false;
+    mesh.count = 0;
+    this.placeGeometry(mesh, id);
+    this.group.add(mesh);
+    return { mesh, sprite, columns, count: 0 };
+  }
+
+  /** Thay hình khi registry có asset mới, ví dụ PNG vừa tải xong. */
+  private applyAsset(id: EnemyId): void {
+    const { mesh, columns } = this.batches[id];
+    const asset = this.assets.get(enemyKey(id));
+    mesh.material.map = asset.texture;
+    mesh.customDepthMaterial.map = asset.texture;
+    columns.value = asset.columns;
+    this.placeGeometry(mesh, id);
+  }
+
+  /** Đặt bốn đỉnh sao cho pivot của hình nằm đúng gốc toạ độ. */
+  private placeGeometry(mesh: EnemyMesh, id: EnemyId): void {
+    const { width, height, pivotX, pivotY } = this.assets.get(enemyKey(id));
+    const { position, uv } = mesh.geometry.attributes;
+    for (let i = 0; i < position.count; i++) {
+      position.setXY(i, (uv.getX(i) - pivotX) * width, (uv.getY(i) - pivotY) * height);
+    }
+    position.needsUpdate = true;
+  }
+}
+
+/** Chèn việc chọn ô, lật mặt và tan biến vào shader có sẵn. Dùng chung cho material màu và material bóng đổ. */
+function injectSprite(shader: { vertexShader: string; fragmentShader: string }): void {
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', `#include <common>\n${VERTEX_PARS}`)
+    .replace('#include <uv_vertex>', `#include <uv_vertex>\n${VERTEX_UV}`);
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', `#include <common>\n${FRAGMENT_PARS}`)
+    .replace('#include <map_fragment>', `#include <map_fragment>\n${FRAGMENT_DISSOLVE}`);
+}
+
+function createBlobTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 64;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const gradient = ctx.createRadialGradient(32, 32, 4, 32, 32, 32);
+    gradient.addColorStop(0, 'rgba(255,255,255,1)');
+    gradient.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 64, 64);
+  }
+  return new THREE.CanvasTexture(canvas);
+}

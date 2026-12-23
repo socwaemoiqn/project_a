@@ -27,8 +27,13 @@ export function SandboxHUD({ bus, strings, lang, onLangChange }: SandboxHUDProps
   const [combo, setCombo] = useState(0);
   const [preset, setPreset] = useState<PresetId>('swordCultivator');
   const [isMuted, setIsMuted] = useState(false);
+  const [horde, setHorde] = useState({ isEnabled: true, wave: 0 });
   const progressBar = useRef<HTMLDivElement>(null);
   const progressText = useRef<HTMLSpanElement>(null);
+  const guardBar = useRef<HTMLDivElement>(null);
+  const guardText = useRef<HTMLSpanElement>(null);
+  const enemyText = useRef<HTMLSpanElement>(null);
+  const killText = useRef<HTMLSpanElement>(null);
   const telemetryText = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
@@ -39,8 +44,18 @@ export function SandboxHUD({ bus, strings, lang, onLangChange }: SandboxHUDProps
       bus.on('combo:change', ({ count }) => setCombo(count), replay),
       bus.on('preset:change', (event) => setPreset(event.preset), replay),
       bus.on('mute:change', ({ muted }) => setIsMuted(muted), replay),
+      bus.on('horde:change', setHorde, replay),
       // Dữ liệu liên tục: ghi thẳng vào DOM, không re-render.
-      bus.on('telemetry', ({ progress, fps, drawCalls, activeLoops }) => {
+      bus.on('telemetry', ({ progress, fps, drawCalls, activeLoops, enemies, kills, guard, isGuardBroken }) => {
+        if (guardBar.current) {
+          guardBar.current.style.transform = `scaleX(${guard.toFixed(3)})`;
+          guardBar.current.dataset.broken = String(isGuardBroken);
+        }
+        if (guardText.current) {
+          guardText.current.textContent = isGuardBroken ? strings.guardBroken : `${Math.round(guard * 100)}%`;
+        }
+        if (enemyText.current) enemyText.current.textContent = String(enemies);
+        if (killText.current) killText.current.textContent = String(kills);
         if (progressBar.current) progressBar.current.style.transform = `scaleX(${progress.toFixed(3)})`;
         if (progressText.current) progressText.current.textContent = `${Math.round(progress * 100)}%`;
         if (telemetryText.current) {
@@ -49,7 +64,7 @@ export function SandboxHUD({ bus, strings, lang, onLangChange }: SandboxHUDProps
       }),
     ];
     return () => subscriptions.forEach((unsubscribe) => unsubscribe());
-  }, [bus]);
+  }, [bus, strings]);
 
   const shownState = status.subState === 'BLOCK_IMPACT' ? 'BLOCK_IMPACT' : status.state;
 
@@ -72,6 +87,16 @@ export function SandboxHUD({ bus, strings, lang, onLangChange }: SandboxHUDProps
         <div className="meter">
           <div className="meter-fill hp" style={{ transform: `scaleX(${health.hp / health.maxHp})` }} />
         </div>
+        <div className="meter-label">
+          <span>{strings.guard}</span>
+          <span ref={guardText}>100%</span>
+        </div>
+        <div className="meter"><div ref={guardBar} className="meter-fill guard" /></div>
+        <dl className="horde">
+          <div><dt>{strings.wave}</dt><dd>{horde.wave || '-'}</dd></div>
+          <div><dt>{strings.enemies}</dt><dd><span ref={enemyText}>0</span></dd></div>
+          <div><dt>{strings.kills}</dt><dd><span ref={killText}>0</span></dd></div>
+        </dl>
         <div className="row presets" role="group" aria-label={strings.character}>
           {PRESETS.map((id) => (
             <button

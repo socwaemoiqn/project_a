@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ActionPad } from './components/ActionPad';
 import { AnimationInspector } from './components/AnimationInspector';
 import { CameraPanel } from './components/CameraPanel';
+import { CombatOverlay } from './components/CombatOverlay';
 import { GameCanvas } from './components/GameCanvas';
 import { SandboxHUD } from './components/SandboxHUD';
 import { VirtualJoystick } from './components/VirtualJoystick';
@@ -23,13 +24,14 @@ export function App() {
   return (
     <>
       <GameCanvas bus={bus} errorText={strings.webglError} label={strings.title} onInputChange={setInput} />
+      <CombatOverlay bus={bus} strings={strings} />
       <SandboxHUD bus={bus} strings={strings} lang={lang} onLangChange={setLang} />
       <div className="right-column">
         <AnimationInspector bus={bus} strings={strings} />
         <CameraPanel bus={bus} strings={strings} />
       </div>
       <VirtualJoystick input={input} label={strings.joystick} />
-      <ActionPad input={input} strings={strings} />
+      <ActionPad bus={bus} input={input} strings={strings} />
     </>
   );
 }

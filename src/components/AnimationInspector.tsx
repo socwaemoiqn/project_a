@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ChangeEvent } from 'react';
 import { TIME_SCALE, type TriggerAction } from '../data/characterConfig';
+import { HORDE } from '../data/enemies';
 import type { Strings } from '../data/locale';
 import type { EventBus } from '../engine/core/EventBus';
 import { keepGameFocus } from './SandboxHUD';
@@ -11,14 +12,20 @@ interface AnimationInspectorProps {
 
 const ACTIONS: readonly TriggerAction[] = ['IDLE', 'MOVE', 'ATTACK', 'BLOCK', 'BLOCK_IMPACT', 'HIT', 'CAST_SKILL'];
 
+/** Trả bàn phím về cho game sau khi bật tắt, nếu không phím Space sẽ bật tắt lại ô này thay vì tung chiêu. */
+const releaseFocus = (event: ChangeEvent<HTMLInputElement>): void => event.currentTarget.blur();
+
 export function AnimationInspector({ bus, strings }: AnimationInspectorProps) {
   const [timeScale, setTimeScale] = useState<number>(TIME_SCALE.default);
-  const [isDummyActive, setIsDummyActive] = useState(true);
+  const [dummy, setDummy] = useState({ isActive: false, isAttackEnabled: true });
+  const [isHordeEnabled, setIsHordeEnabled] = useState(true);
   const [isOpen, setIsOpen] = useState(() => window.innerWidth > 720 && window.innerHeight > 600);
 
   useEffect(() => bus.on('timescale:change', ({ value }) => setTimeScale(value), { replay: true }), [bus]);
 
-  useEffect(() => bus.on('dummy:change', (event) => setIsDummyActive(event.isAttackEnabled), { replay: true }), [bus]);
+  useEffect(() => bus.on('dummy:change', setDummy, { replay: true }), [bus]);
+
+  useEffect(() => bus.on('horde:change', (event) => setIsHordeEnabled(event.isEnabled), { replay: true }), [bus]);
 
   return (
     <details className="panel inspector" open={isOpen} onToggle={(e) => setIsOpen(e.currentTarget.open)}>
@@ -58,14 +65,50 @@ export function AnimationInspector({ bus, strings }: AnimationInspectorProps) {
           </button>
         ))}
       </div>
+      <h2>{strings.opponents}</h2>
       <label className="toggle" onMouseDown={keepGameFocus}>
         <input
           type="checkbox"
-          checked={isDummyActive}
-          onChange={(e) => bus.emit('cmd:dummy', { isAttackEnabled: e.target.checked })}
+          checked={isHordeEnabled}
+          onChange={(e) => {
+            bus.emit('cmd:horde', { isEnabled: e.target.checked });
+            releaseFocus(e);
+          }}
         />
-        {strings.dummyAttacks}
+        {strings.horde}
       </label>
+      <button
+        type="button"
+        disabled={!isHordeEnabled}
+        onMouseDown={keepGameFocus}
+        onClick={() => bus.emit('cmd:horde-burst', { count: HORDE.burst })}
+      >
+        {strings.hordeBurst} {HORDE.burst}
+      </button>
+      <label className="toggle" onMouseDown={keepGameFocus}>
+        <input
+          type="checkbox"
+          checked={dummy.isActive}
+          onChange={(e) => {
+            bus.emit('cmd:dummy', { isActive: e.target.checked });
+            releaseFocus(e);
+          }}
+        />
+        {strings.dummy}
+      </label>
+      {dummy.isActive && (
+        <label className="toggle" onMouseDown={keepGameFocus}>
+          <input
+            type="checkbox"
+            checked={dummy.isAttackEnabled}
+            onChange={(e) => {
+              bus.emit('cmd:dummy', { isAttackEnabled: e.target.checked });
+              releaseFocus(e);
+            }}
+          />
+          {strings.dummyAttacks}
+        </label>
+      )}
     </details>
   );
 }

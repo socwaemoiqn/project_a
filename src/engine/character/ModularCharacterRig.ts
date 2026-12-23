@@ -4,8 +4,10 @@ import type { AssetRegistry } from '../core/AssetRegistry';
 import {
   applyPartAsset,
   createPartMesh,
+  createSilhouette,
   placePartGeometry,
   setCellUv,
+  syncSilhouette,
   PART_IDS,
   PART_Z,
   partKey,
@@ -13,6 +15,7 @@ import {
   type Facing,
   type PartId,
   type PartMesh,
+  type SilhouetteMesh,
 } from './CharacterPartsFactory';
 import { sheetKey, SpriteSheetRig } from './SpriteSheetRig';
 
@@ -94,6 +97,9 @@ const SHIELD_GLOW = { base: 0.16, pulse: 0.08 };
 /** Tỉ lệ pha màu nháy trúng đòn vào sprite sheet, 0..1. Dưới 1 để vẫn thấy chi tiết hình vẽ. */
 const SHEET_FLASH = 0.65;
 
+/** Vòng sáng dưới chân, giúp tìm ra nhân vật giữa bầy quái: đường kính, độ đậm và nhịp thở. */
+const FOOT_RING = { size: 1.5, opacity: 0.6, pulse: 0.15 };
+
 const FLASH_WHITE = new THREE.Color(1, 1, 1);
 const FLASH_RED = new THREE.Color(1, 0.08, 0.05);
 
@@ -121,7 +127,10 @@ export class ModularCharacterRig {
   private readonly weaponTip = new THREE.Object3D();
   private readonly sheet = new SpriteSheetRig();
   private readonly shadowBlob: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+  private readonly footRing: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   private readonly parts: Record<PartId, PartMesh>;
+  /** Bóng của từng part, hiện khi bị quái che. */
+  private readonly silhouettes: Record<PartId, SilhouetteMesh>;
   /** Bản clone texture riêng của từng rig, để mỗi rig có frame và hướng mặt riêng. Ảnh trên GPU vẫn dùng chung. */
   private readonly ownedTextures = new Map<PartId, THREE.Texture>();
   private readonly partFrames = Object.fromEntries(PART_IDS.map((id) => [id, 0])) as Record<PartId, number>;
@@ -147,6 +156,9 @@ export class ModularCharacterRig {
   ) {
     this.parts = Object.fromEntries(PART_IDS.map((id) => [id, createPartMesh(id)])) as Record<PartId, PartMesh>;
     for (const id of PART_IDS) this.parts[id].position.z = PART_Z[id];
+    this.silhouettes = Object.fromEntries(
+      PART_IDS.map((id) => [id, createSilhouette(this.parts[id])]),
+    ) as Record<PartId, SilhouetteMesh>;
 
     this.shadowBlob = new THREE.Mesh(
       new THREE.PlaneGeometry(1.25, 0.8).rotateX(-Math.PI / 2),
@@ -161,6 +173,14 @@ export class ModularCharacterRig {
     this.shadowBlob.name = 'shadowBlob';
     this.shadowBlob.position.y = 0.012;
 
+    this.footRing = new THREE.Mesh(
+      new THREE.PlaneGeometry(FOOT_RING.size, FOOT_RING.size).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ map: createRingTexture(), transparent: true, depthWrite: false, fog: false }),
+    );
+    this.footRing.name = 'footRing';
+    // Cao hơn bóng tiếp xúc của nhân vật và của quái.
+    this.footRing.position.y = 0.02;
+
     const { cape, legLeft, legRight, body, head, headband, shieldArm, sleeve, weaponArm } = this.parts;
     this.hips.add(legLeft, legRight, this.torso);
     this.torso.add(cape, body, head, shieldArm, sleeve, weaponArm);
@@ -170,7 +190,7 @@ export class ModularCharacterRig {
     this.turn.add(this.hips, this.sheet.body);
     this.billboard.rotation.order = 'YXZ';
     this.billboard.add(this.turn);
-    this.root.add(this.shadowBlob, this.billboard);
+    this.root.add(this.shadowBlob, this.footRing, this.billboard);
 
     cape.position.y = CAPE.y * PIXEL;
     // Z của headband tính theo đầu, để độ sâu cuối cùng vẫn đúng bằng PART_Z.
@@ -201,7 +221,11 @@ export class ModularCharacterRig {
 
   setPreset(preset: PresetId): void {
     this.preset = preset;
-    this.shieldColor.setHex(CHARACTER_PRESETS[preset].guardColor);
+    const { guardColor } = CHARACTER_PRESETS[preset];
+    this.shieldColor.setHex(guardColor);
+    this.footRing.material.color.setHex(guardColor);
+    this.sheet.setSilhouetteColor(guardColor);
+    for (const id of PART_IDS) this.silhouettes[id].material.color.setHex(guardColor);
     for (const id of PART_IDS) this.loadPart(id);
     this.loadSheet();
   }
@@ -296,6 +320,7 @@ export class ModularCharacterRig {
 
     // Dải lụa đuổi theo áo choàng chậm một nhịp, nên vẫn còn bay khi nhân vật vừa dừng.
     this.clock += dt;
+    this.footRing.material.opacity = FOOT_RING.opacity + Math.sin(this.clock * 3) * FOOT_RING.pulse;
     this.silkAngle += (this.capeAngle * SILK.follow - this.silkAngle) * (1 - Math.exp(-SILK.lag * dt));
     this.parts.headband.rotation.z =
       (this.silkAngle + Math.sin(this.clock * 5.2) * SILK.sway + Math.sin(this.clock * 8.7) * SILK.sway * 0.4) * this.side;
@@ -329,10 +354,14 @@ export class ModularCharacterRig {
       mesh.geometry.dispose();
       mesh.material.dispose();
       mesh.customDepthMaterial.dispose();
+      this.silhouettes[id].material.dispose();
     }
     this.ownedTextures.forEach((texture) => texture.dispose());
     this.ownedTextures.clear();
     this.sheet.dispose();
+    this.footRing.geometry.dispose();
+    this.footRing.material.map?.dispose();
+    this.footRing.material.dispose();
     this.shadowBlob.geometry.dispose();
     this.shadowBlob.material.map?.dispose();
     this.shadowBlob.material.dispose();
@@ -369,8 +398,25 @@ export class ModularCharacterRig {
     const texture = asset.texture.clone();
     this.ownedTextures.set(id, texture);
     applyPartAsset(this.parts[id], asset, texture);
+    syncSilhouette(this.silhouettes[id], this.parts[id]);
     this.setPartFrame(id, 0);
   }
+}
+
+function createRingTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.strokeStyle = '#ffffff';
+    ctx.shadowColor = '#ffffff';
+    ctx.shadowBlur = 8;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(64, 64, 50, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  return new THREE.CanvasTexture(canvas);
 }
 
 function createBlobTexture(): THREE.CanvasTexture {

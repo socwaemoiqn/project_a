@@ -45,6 +45,76 @@ body,
   touch-action: none;
 }
 
+/* Báo hiệu trong trận. Nằm trên canvas, dưới các panel, và không nhận chuột. */
+.combat-overlay {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.low-hp {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(ellipse at center, transparent 52%, rgb(214 24 24 / 62%) 100%);
+  transition: opacity 0.3s;
+}
+
+.low-hp[data-active='true'] {
+  opacity: 1;
+  animation: low-hp-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes low-hp-pulse {
+  50% { opacity: 0.55; }
+}
+
+.enemy-arrow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 26px;
+  height: 30px;
+  margin: -15px 0 0 -13px;
+  opacity: 0;
+  background: #ff5a4a;
+  clip-path: polygon(0 0, 100% 50%, 0 100%, 28% 50%);
+  transition: transform 0.12s linear, opacity 0.2s;
+}
+
+.wave-banner {
+  position: absolute;
+  top: 20%;
+  left: 0;
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  font-size: clamp(36px, 6vw, 68px);
+  font-weight: 700;
+  color: #ffe59a;
+  text-shadow: 0 0 18px rgb(237 187 78 / 70%), 0 3px 0 #14172a;
+  animation: wave-banner 2.2s ease-out forwards;
+}
+
+@keyframes wave-banner {
+  0% { opacity: 0; transform: scale(1.5); }
+  14% { opacity: 1; transform: scale(1); }
+  70% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.96); visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .low-hp[data-active='true'] {
+    animation: none;
+  }
+
+  @keyframes wave-banner {
+    0%, 100% { opacity: 0; }
+    14%, 70% { opacity: 1; }
+  }
+}
+
 .webgl-error {
   position: fixed;
   inset: 40% 24px auto;
@@ -207,6 +277,39 @@ body,
   background: #e85f57;
 }
 
+.meter-fill.guard {
+  background: #5fd3e6;
+}
+
+.meter-fill.guard[data-broken='true'] {
+  background: #8a8fa8;
+}
+
+.horde {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 12px 0 0;
+  text-align: center;
+}
+
+.horde dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.horde dd {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .telemetry {
   min-height: 1.3em;
   margin: 10px 0 0;
@@ -352,6 +455,25 @@ input[type='range'] {
   fill: currentColor;
 }
 
+/* Phần tối quét theo hồi chiêu còn lại, `--cooldown` đi từ 1 về 0. */
+.pad-cooldown {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  background: conic-gradient(rgb(8 10 20 / 88%) calc(var(--cooldown, 0) * 1turn), rgb(8 10 20 / 45%) 0);
+  border-radius: 50%;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.pad-cooldown[hidden] {
+  display: none;
+}
+
 .pad-attack {
   right: 0;
   bottom: 0;
@@ -363,6 +485,14 @@ input[type='range'] {
   --pad: #7fc4ff;
   bottom: 0;
   left: 0;
+}
+
+.pad-dash {
+  --pad: #7dffd9;
+  right: 0;
+  bottom: 96px;
+  width: 56px;
+  height: 56px;
 }
 
 .pad-skill {

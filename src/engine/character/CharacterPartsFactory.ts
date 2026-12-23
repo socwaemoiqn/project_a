@@ -536,7 +536,7 @@ const DUMMY_ART: Readonly<Record<DummyPartId, PartArt>> = {
 };
 
 /** Bao mọi pixel đặc bằng nét viền tối để các part vẫn dễ phân biệt khi chồng lên nhau. */
-function addOutline(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+export function addOutline(ctx: CanvasRenderingContext2D, w: number, h: number): void {
   const image = ctx.getImageData(0, 0, w, h);
   const source = image.data.slice();
   const isOpaque = (x: number, y: number): boolean =>
@@ -593,7 +593,11 @@ export type PartMesh = THREE.Mesh<THREE.PlaneGeometry, THREE.MeshLambertMaterial
 export function createPartMesh(part: string): PartMesh {
   const mesh = new THREE.Mesh(
     new THREE.PlaneGeometry(1, 1),
-    new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, alphaTest: 0.5, transparent: false }),
+    new THREE.MeshLambertMaterial({
+      side: THREE.DoubleSide, alphaTest: 0.5, transparent: false,
+      // Xoá dấu của quái ở những điểm ảnh mà part này nằm trước. Xem createSilhouette.
+      stencilWrite: true, stencilRef: 0, stencilZPass: THREE.ReplaceStencilOp,
+    }),
   ) as PartMesh;
   mesh.name = part;
   mesh.castShadow = true;
@@ -603,6 +607,48 @@ export function createPartMesh(part: string): PartMesh {
     alphaTest: 0.5,
   });
   return mesh;
+}
+
+/** Giá trị stencil mà `EnemyRenderer` ghi vào các điểm ảnh đang thấy quái. */
+export const ENEMY_STENCIL = 1;
+/** Độ đậm của bóng nhân vật hiện xuyên qua quái, và phần giữ lại từ hình gốc. */
+const SILHOUETTE = { opacity: 0.72, detail: 0.45 };
+
+export type SilhouetteMesh = THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+
+/**
+ * Bản vẽ thứ hai của một part, chỉ hiện ở chỗ part bị quái che: sâu hơn điểm đang thấy, và điểm đó mang dấu
+ * {@link ENEMY_STENCIL}. Nhờ dấu này mà các part không tự hiện xuyên qua nhau. Mỗi điểm ảnh chỉ vẽ một lần vì
+ * vẽ xong thì xoá dấu. Gắn làm con của part nên đi theo mọi chuyển động; geometry và map dùng chung với part.
+ */
+export function createSilhouette(part: PartMesh): SilhouetteMesh {
+  const material = new THREE.MeshBasicMaterial({
+    side: THREE.DoubleSide, transparent: true, opacity: SILHOUETTE.opacity, alphaTest: 0.35, fog: false,
+    depthWrite: false, depthFunc: THREE.GreaterDepth,
+    stencilWrite: true, stencilRef: ENEMY_STENCIL, stencilFunc: THREE.EqualStencilFunc, stencilZPass: THREE.ZeroStencilOp,
+  });
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <map_fragment>',
+      `#ifdef USE_MAP
+        vec4 texel = texture2D(map, vMapUv);
+        diffuseColor.rgb = mix(diffuseColor.rgb, texel.rgb, ${SILHOUETTE.detail});
+        diffuseColor.a *= texel.a;
+      #endif`,
+    );
+  };
+  const mesh = new THREE.Mesh(part.geometry, material);
+  mesh.name = `${part.name}Silhouette`;
+  part.add(mesh);
+  return mesh;
+}
+
+/** Đồng bộ geometry và map với part. Gọi mỗi khi part đổi asset. */
+export function syncSilhouette(silhouette: SilhouetteMesh, part: PartMesh): void {
+  silhouette.geometry = part.geometry;
+  silhouette.material.map = part.material.map;
+  silhouette.material.needsUpdate = true;
+  silhouette.visible = part.material.map !== null;
 }
 
 /** Hướng quay mặt: 1 là bên phải (hướng của hình gốc), -1 là bên trái. */

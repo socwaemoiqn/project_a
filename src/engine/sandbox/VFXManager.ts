@@ -150,13 +150,15 @@ const FLASH_POOL = 5;
 export class Telegraph {
   readonly mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
 
-  constructor(color: number) {
+  /** @param isOverlay vẽ đè lên mọi thứ, để vẫn thấy cảnh báo khi quái đứng kín sàn */
+  constructor(color: number, isOverlay = false) {
     const material = new THREE.ShaderMaterial({
       uniforms: {
         uColor: { value: new THREE.Color(color) },
         uProgress: { value: 0 },
         uSize: { value: new THREE.Vector2(1, 1) },
         uIsCircle: { value: 1 },
+        uStrength: { value: isOverlay ? 0.6 : 1 },
       },
       vertexShader: /* glsl */ `
         uniform vec2 uSize;
@@ -170,6 +172,7 @@ export class Telegraph {
         uniform vec2 uSize;
         uniform float uProgress;
         uniform float uIsCircle;
+        uniform float uStrength;
         varying vec2 vFloor;
         void main() {
           vec2 box = abs(vFloor) - uSize * 0.5;
@@ -180,11 +183,12 @@ export class Telegraph {
           float border = smoothstep(0.09, 0.05, abs(edge + 0.05));
           float pulse = 0.5 + 0.5 * sin(uProgress * uProgress * 40.0);
           float a = inside * (0.2 + filled * (0.3 + 0.12 * pulse)) + border * 0.75;
-          gl_FragColor = vec4(uColor, min(a, 0.92) * inside);
+          gl_FragColor = vec4(uColor, min(a, 0.92) * inside * uStrength);
           #include <colorspace_fragment>
         }`,
       transparent: true,
       depthWrite: false,
+      depthTest: !isOverlay,
     });
     this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), material);
     this.mesh.position.y = 0.02;
@@ -233,7 +237,7 @@ export class VFXManager {
     billow,
   );
   private readonly sparks = new ParticlePool(
-    160,
+    320,
     new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }),
   );
   private readonly slashes: TimedFx[] = [];
@@ -455,8 +459,8 @@ export class VFXManager {
   }
 
   /** Tạo cảnh báo sàn cho một nguồn tấn công. Tạo một lần khi khởi tạo rồi dùng lại. */
-  createTelegraph(color: number): Telegraph {
-    const telegraph = new Telegraph(color);
+  createTelegraph(color: number, isOverlay = false): Telegraph {
+    const telegraph = new Telegraph(color, isOverlay);
     this.group.add(telegraph.mesh);
     return telegraph;
   }

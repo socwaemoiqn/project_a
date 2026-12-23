@@ -1,9 +1,11 @@
-import type { PointerEvent } from 'react';
+import { useEffect, useRef, type PointerEvent } from 'react';
 import type { Strings } from '../data/locale';
+import type { EventBus } from '../engine/core/EventBus';
 import type { InputManager } from '../engine/core/InputManager';
 import { keepGameFocus } from './SandboxHUD';
 
 interface ActionPadProps {
+  bus: EventBus;
   input: InputManager | null;
   strings: Strings;
 }
@@ -11,6 +13,7 @@ interface ActionPadProps {
 const ICONS = {
   attack: 'M19 3h2v2L10 16l2 2-2 2-3-3-3 3-2-2 3-3-3-3 2-2 2 2z',
   block: 'M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5z',
+  dash: 'M3 5l8 7-8 7v-4l4-3-4-3zM12 5l9 7-9 7v-4l4-3-4-3z',
   skill: 'M12 1l2.6 7.4L22 11l-7.4 2.6L12 21l-2.6-7.4L2 11l7.4-2.6z',
 } as const;
 
@@ -20,11 +23,31 @@ const Icon = ({ path }: { path: string }) => (
   </svg>
 );
 
+function showCooldown(element: HTMLElement | null, seconds: number, ratio: number): void {
+  if (!element) return;
+  element.hidden = seconds <= 0;
+  element.style.setProperty('--cooldown', ratio.toFixed(3));
+  element.textContent = seconds >= 1 ? String(Math.ceil(seconds)) : seconds.toFixed(1);
+}
+
 /**
  * Các nút hành động cho cảm ứng và chuột. Phản hồi ngay lúc nhấn xuống (không đợi click), và ghi
- * thẳng vào `InputManager`.
+ * thẳng vào `InputManager`. Nút chiêu và nút lướt có vòng đếm hồi, đọc từ `telemetry`.
  */
-export function ActionPad({ input, strings }: ActionPadProps) {
+export function ActionPad({ bus, input, strings }: ActionPadProps) {
+  const skillTimer = useRef<HTMLSpanElement>(null);
+  const dashTimer = useRef<HTMLSpanElement>(null);
+
+  // Dữ liệu liên tục: ghi thẳng vào DOM, không re-render.
+  useEffect(
+    () =>
+      bus.on('telemetry', ({ skillCooldown, skillCooldownRatio, dashCooldown, dashCooldownRatio }) => {
+        showCooldown(skillTimer.current, skillCooldown, skillCooldownRatio);
+        showCooldown(dashTimer.current, dashCooldown, dashCooldownRatio);
+      }),
+    [bus],
+  );
+
   const preventMenu = (event: { preventDefault(): void }): void => event.preventDefault();
   const releaseBlock = (): void => input?.setVirtualBlock(false);
   const holdBlock = (event: PointerEvent<HTMLButtonElement>): void => {
@@ -35,18 +58,26 @@ export function ActionPad({ input, strings }: ActionPadProps) {
 
   return (
     <div className="action-pad" onContextMenu={preventMenu}>
-      {(['skill', 'attack'] as const).map((action) => (
+      {(['skill', 'dash', 'attack'] as const).map((action) => (
         <button
           key={action}
           type="button"
           className={`pad-button pad-${action}`}
-          aria-label={strings.states[action === 'skill' ? 'CAST_SKILL' : 'ATTACK']}
+          aria-label={action === 'dash' ? strings.dash : strings.states[action === 'skill' ? 'CAST_SKILL' : 'ATTACK']}
           onMouseDown={keepGameFocus}
           onPointerDown={() => input?.press(action)}
           // detail = 0 là click từ bàn phím hoặc trình đọc màn hình, không có pointerdown đi trước.
           onClick={(event) => event.detail === 0 && input?.press(action)}
         >
           <Icon path={ICONS[action]} />
+          {action !== 'attack' && (
+            <span
+              ref={action === 'skill' ? skillTimer : dashTimer}
+              className="pad-cooldown"
+              aria-hidden="true"
+              hidden
+            />
+          )}
         </button>
       ))}
       <button

@@ -10,6 +10,7 @@ export interface TuningEntry {
 
 const CONFIG = 'src/data/characterConfig.ts';
 const CAMERA = 'src/data/cameraConfig.ts';
+const ENEMY_DATA = 'src/data/enemies.ts';
 const LOCALE = 'src/data/locale.ts';
 const ANIMATOR = 'src/engine/character/CharacterAnimator.ts';
 const CONTROLLER = 'src/engine/character/CharacterController.ts';
@@ -18,6 +19,9 @@ const SHEET_RIG = 'src/engine/character/SpriteSheetRig.ts';
 const RIG = 'src/engine/character/ModularCharacterRig.ts';
 const AUDIO = 'src/engine/core/AudioSFX.ts';
 const INPUT = 'src/engine/core/InputManager.ts';
+const ENEMY = 'src/engine/entities/Enemy.ts';
+const ENEMY_ART = 'src/engine/entities/enemyArt.ts';
+const SPAWN = 'src/engine/systems/SpawnSystem.ts';
 const ENGINE = 'src/engine/sandbox/SandboxEngine.ts';
 const ARENA = 'src/engine/sandbox/ArenaBuilder.ts';
 const DUMMY = 'src/engine/sandbox/TrainingDummy.ts';
@@ -34,7 +38,10 @@ const perPreset = (path: string): string[] => [
   `CHARACTER_PRESETS.bachBao.${path}`,
 ];
 
-/** Chỉ mục "muốn chỉnh X thì sửa ở đâu", hiện ở trang `#/dev`. Cập nhật theo skill `dev-docs-sync`. */
+/** Cùng một chỉ số của mọi loại quái. */
+const perEnemy = (path: string): string[] => [`ENEMIES.am_hon.${path}`, `ENEMIES.yeu_lang.${path}`, `ENEMIES.thach_ma.${path}`];
+
+/** Chỉ mục \"muốn chỉnh X thì sửa ở đâu", hiện ở trang `#/dev`. Cập nhật theo skill `dev-docs-sync`. */
 export const TUNING: readonly TuningEntry[] = [
   { group: 'Nhân vật', goal: 'Máu tối đa', file: CONFIG, symbols: perPreset('maxHp') },
   { group: 'Nhân vật', goal: 'Tốc độ di chuyển', file: CONFIG, symbols: perPreset('moveSpeed'), note: 'Đơn vị world mỗi giây.' },
@@ -72,6 +79,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Vũ khí và chiêu', goal: 'Màu kiếm khí', file: CONFIG, symbols: perPreset('weapon.slashColor') },
   { group: 'Vũ khí và chiêu', goal: 'Sát thương chiêu', file: CONFIG, symbols: perPreset('weapon.skill.damage') },
   { group: 'Vũ khí và chiêu', goal: 'Bán kính chiêu', file: CONFIG, symbols: perPreset('weapon.skill.radius') },
+  { group: 'Vũ khí và chiêu', goal: 'Chiêu hồi bao lâu', file: CONFIG, symbols: perPreset('weapon.skill.cooldown'), note: 'Giây, tính từ lúc chiêu nổ. Phải lớn hơn 0.' },
   { group: 'Vũ khí và chiêu', goal: 'Màu chiêu', file: CONFIG, symbols: perPreset('weapon.skill.color'), note: 'Hiệu ứng cộng sáng lên sàn xanh nên màu vàng phải chọn ngả cam.' },
 
   {
@@ -84,11 +92,40 @@ export const TUNING: readonly TuningEntry[] = [
     symbols: ['ANIMATION_TIMING.cast.duration', 'ANIMATION_TIMING.cast.channelEnd', 'ANIMATION_TIMING.cast.releaseFrame'],
     note: 'releaseFrame phải lớn hơn channelEnd và nhỏ hơn 0.8, vì clip chiêu còn một keyframe ở 0.8.',
   },
+  {
+    group: 'Nhịp chiến đấu', goal: 'Đỡ được bao lâu thì vỡ trận', file: CONFIG,
+    symbols: ['GUARD.max', 'GUARD.holdCost', 'GUARD.hitCost', 'GUARD.hitCostPerDamage'],
+  },
+  { group: 'Nhịp chiến đấu', goal: 'Lướt né xa, nhanh, hồi bao lâu', file: CONFIG, symbols: ['DASH.distance', 'DASH.duration', 'DASH.invulnerable', 'DASH.cooldown'] },
+  { group: 'Nhịp chiến đấu', goal: 'Máu thấp đến đâu thì hiện viền đỏ', file: CONFIG, symbols: ['LOW_HP_RATIO'] },
+  { group: 'Nhịp chiến đấu', goal: 'Linh lực hồi nhanh hay chậm', file: CONFIG, symbols: ['GUARD.regen', 'GUARD.regenDelay', 'GUARD.recoverAt'] },
+  { group: 'Nhịp chiến đấu', goal: 'Đỡ hoàn hảo dễ hay khó', file: CONFIG, symbols: ['GUARD.perfectWindow', 'GUARD.perfectRearm'], note: 'Giây. perfectWindow lớn hơn thì dễ hơn.' },
   { group: 'Nhịp chiến đấu', goal: 'Choáng bao lâu khi trúng đòn', file: CONFIG, symbols: ['ANIMATION_TIMING.hit.duration'] },
   { group: 'Nhịp chiến đấu', goal: 'Khựng bao lâu khi đỡ trúng đòn', file: CONFIG, symbols: ['ANIMATION_TIMING.blockImpact.duration'] },
   { group: 'Nhịp chiến đấu', goal: 'Combo giữ được bao lâu', file: CONFIG, symbols: ['ANIMATION_TIMING.comboWindow'] },
   { group: 'Nhịp chiến đấu', goal: 'Bấm sớm vẫn được tính', file: CONFIG, symbols: ['ANIMATION_TIMING.inputBuffer'] },
   { group: 'Nhịp chiến đấu', goal: 'Trạng thái nào ngắt được trạng thái nào', file: CONFIG, symbols: ['STATE_PRIORITY'] },
+
+  { group: 'Bầy quái', goal: 'Máu của quái', file: ENEMY_DATA, symbols: perEnemy('maxHp') },
+  { group: 'Bầy quái', goal: 'Quái chạy nhanh hay chậm', file: ENEMY_DATA, symbols: perEnemy('moveSpeed'), note: 'Đơn vị world mỗi giây. Nhanh hơn người chơi thì không chạy thoát được.' },
+  { group: 'Bầy quái', goal: 'Quái chạm vào mất bao nhiêu máu', file: ENEMY_DATA, symbols: perEnemy('contactDamage') },
+  { group: 'Bầy quái', goal: 'Quái bị đẩy lùi nhiều hay ít', file: ENEMY_DATA, symbols: perEnemy('knockbackResistance'), note: '0 là bị đẩy hết mức, 1 là đứng yên.' },
+  { group: 'Bầy quái', goal: 'Cỡ va chạm của quái', file: ENEMY_DATA, symbols: perEnemy('radius'), note: 'Lớn hơn thì bầy giãn rộng hơn. Hình vẽ không tự to theo.' },
+  { group: 'Bầy quái', goal: 'Mỗi đợt bao nhiêu con, kéo dài bao lâu', file: ENEMY_DATA, symbols: ['WAVES', 'WAVE_GROWTH'] },
+  { group: 'Bầy quái', goal: 'Số quái tối đa cùng lúc', file: ENEMY_DATA, symbols: ['HORDE.maxAlive'] },
+  { group: 'Bầy quái', goal: 'Quái ra dồn dập hay thưa', file: ENEMY_DATA, symbols: ['HORDE.packSize', 'HORDE.packInterval', 'HORDE.breather'] },
+  { group: 'Bầy quái', goal: 'Bầy giãn ra hay chen chúc', file: ENEMY_DATA, symbols: ['HORDE.separation', 'HORDE.queueSlowdown'] },
+  { group: 'Bầy quái', goal: 'Bị vây thì bao lâu mới mất máu tiếp', file: ENEMY_DATA, symbols: ['HORDE_COMBAT.hitGrace', 'HORDE_COMBAT.blockGrace'] },
+  { group: 'Bầy quái', goal: 'Đỡ đòn hất văng quái xa bao nhiêu', file: ENEMY_DATA, symbols: ['HORDE_COMBAT.parry', 'HORDE_COMBAT.perfectParry'] },
+  { group: 'Bầy quái', goal: 'Bóng nhân vật hiện xuyên qua quái đậm hay nhạt', file: PARTS, symbols: ['SILHOUETTE'] },
+  { group: 'Bầy quái', goal: 'Quái xuất hiện cách màn hình bao xa', file: SPAWN, symbols: ['SEARCH', 'OFFSCREEN'] },
+  {
+    group: 'Bầy quái', goal: 'Đòn lao của Yêu Lang và cú dậm của Thạch Ma', file: ENEMY_DATA,
+    symbols: ['ENEMIES.yeu_lang.special', 'ENEMIES.thach_ma.special'], note: 'windup là thời gian cảnh báo. breakStun nhỏ hơn thì dễ bị ngắt hơn.',
+  },
+  { group: 'Bầy quái', goal: 'Bao nhiêu con ra đòn riêng cùng lúc', file: ENEMY_DATA, symbols: ['HORDE_COMBAT.maxSpecials', 'HORDE_COMBAT.specialGap'] },
+  { group: 'Bầy quái', goal: 'Hình vẽ của quái', file: ENEMY_ART, symbols: ['AM_HON', 'YEU_LANG', 'THACH_MA'] },
+  { group: 'Bầy quái', goal: 'Quái nháy sáng và tan biến bao lâu', file: ENEMY, symbols: ['FLASH_TIME', 'DEATH_TIME'] },
 
   { group: 'Hình nộm', goal: 'Máu hình nộm', file: CONFIG, symbols: ['TRAINING_DUMMY.maxHp'] },
   { group: 'Hình nộm', goal: 'Đánh thường xuyên đến mức nào', file: CONFIG, symbols: ['TRAINING_DUMMY.interval'] },

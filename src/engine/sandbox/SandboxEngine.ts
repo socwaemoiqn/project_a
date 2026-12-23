@@ -1,30 +1,27 @@
 import * as THREE from 'three';
 import { CAMERA_RANGES, DEFAULT_CAMERA, type CameraSettingKey, type CameraSettings } from '../../data/cameraConfig';
-import { TIME_SCALE, TRAINING_DUMMY, type PresetId } from '../../data/characterConfig';
-import { CharacterController, type IncomingHit } from '../character/CharacterController';
+import { DASH, TIME_SCALE, TRAINING_DUMMY, type PresetId } from '../../data/characterConfig';
+import { ENEMIES, HORDE } from '../../data/enemies';
+import { CharacterController, type HitResult, type IncomingHit } from '../character/CharacterController';
 import { registerProceduralParts } from '../character/CharacterPartsFactory';
 import { loadCharacterSheets } from '../character/SpriteSheetRig';
 import { AssetRegistry } from '../core/AssetRegistry';
 import { AudioSFX } from '../core/AudioSFX';
 import type { EventBus } from '../core/EventBus';
 import { InputManager } from '../core/InputManager';
+import { ObjectPool } from '../core/ObjectPool';
+import { SpatialHashGrid } from '../core/SpatialHashGrid';
+import { Enemy } from '../entities/Enemy';
+import { registerEnemyArt } from '../entities/enemyArt';
+import { EnemyRenderer } from '../entities/EnemyRenderer';
+import { CombatSystem, type CombatTarget, type Strike } from '../systems/CombatSystem';
+import { EnemyAttackSystem } from '../systems/EnemyAttackSystem';
+import { OffscreenTracker } from '../systems/OffscreenTracker';
+import { SpawnSystem } from '../systems/SpawnSystem';
 import { ArenaBuilder } from './ArenaBuilder';
 import { DamageNumbers } from './DamageNumbers';
 import { TrainingDummy, type DummyAttack } from './TrainingDummy';
 import { CHANNEL_SECONDS, VFXManager } from './VFXManager';
-
-/**
- * Bất cứ thứ gì người chơi có thể gây sát thương: hình nộm tập luyện, sau này là quái theo wave.
- * Đăng ký bằng {@link SandboxEngine.addTarget}.
- */
-export interface CombatTarget {
-  readonly position: THREE.Vector3;
-  readonly radius: number;
-  /** Trả về false nếu đòn không có tác dụng (ví dụ mục tiêu đã gục), để không hiện hiệu ứng. */
-  receiveHit(hit: IncomingHit): boolean;
-  /** Được gọi mỗi frame với thời gian game (đã nhân time scale). */
-  update?(dt: number): void;
-}
 
 const SUN_OFFSET = new THREE.Vector3(-5, 10, 5.5);
 const TELEMETRY_INTERVAL = 1 / 12;
@@ -37,6 +34,8 @@ const FOG_COLOR = 0x1b4038;
 /** Khoảng bắt đầu và kết thúc của sương mù khi camera ở khoảng cách mặc định. Camera lùi hay tiến thì sương dời theo. */
 const FOG_RANGE = { near: 12, far: 30 } as const;
 const DUMMY_SPAWN = { x: 3.6, z: 0 } as const;
+/** Cạnh ô của lưới tìm hàng xóm, bằng đường kính của quái cỡ vừa. */
+const GRID_CELL = ENEMIES.yeu_lang.radius * 2;
 
 /**
  * Nơi lắp ráp toàn bộ phía game: renderer, scene, vòng lặp và các hệ thống. React chỉ khởi tạo nó,
@@ -61,7 +60,16 @@ export class SandboxEngine {
   private readonly numbers = new DamageNumbers();
   private readonly dummy: TrainingDummy;
   private readonly audio = new AudioSFX();
-  private readonly targets = new Set<CombatTarget>();
+  private readonly enemies = new ObjectPool(HORDE.maxAlive, () => new Enemy());
+  private readonly grid = new SpatialHashGrid(GRID_CELL, HORDE.maxAlive);
+  private readonly enemyRenderer: EnemyRenderer;
+  private readonly spawner: SpawnSystem;
+  private readonly combat: CombatSystem;
+  private readonly enemyAttacks: EnemyAttackSystem;
+  private readonly offscreen = new OffscreenTracker();
+  /** Huỷ đăng ký hình nộm. Null khi hình nộm đang được cất. */
+  private removeDummy: (() => void) | null = null;
+  private isDummyAttackEnabled = true;
   private readonly subscriptions: (() => void)[];
   private readonly resizeObserver: ResizeObserver;
 
@@ -84,18 +92,20 @@ export class SandboxEngine {
     private readonly bus: EventBus,
     preset: PresetId = 'swordCultivator',
   ) {
-    // Tạo renderer trước: đây là bước dễ thất bại nhất (máy không có WebGL).
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    // Tạo renderer trước: đây là bước dễ thất bại nhất (máy không có WebGL). Stencil dùng cho bóng nhân vật sau bầy quái.
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true });
     this.renderer.shadowMap.enabled = true;
     // Three.js 0.188 đã bỏ PCFSoftShadowMap và tự chuyển sang PCFShadowMap.
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
 
     this.input = new InputManager(canvas);
     registerProceduralParts(this.assets);
+    registerEnemyArt(this.assets);
     loadCharacterSheets(this.assets);
     this.player = new CharacterController(this.assets, preset, this.input, this.arena, {
       onAttack: (step) => this.onAttack(step),
       onSkill: () => this.onSkill(),
+      onDash: () => this.onDash(),
       onFootstep: (foot) => this.onFootstep(foot),
       onStateChange: (state, subState, previous) => {
         if (state === 'CAST_SKILL') this.audio.startChannel(CHANNEL_SECONDS / this.timeScale);
@@ -105,6 +115,7 @@ export class SandboxEngine {
       onComboChange: (count) => bus.emit('combo:change', { count }),
       onHpChange: (hp, maxHp) => bus.emit('hp:change', { hp, maxHp }),
       onHit: (result, hit, damage) => this.onPlayerHit(result, hit, damage),
+      onGuardBreak: () => this.onGuardBreak(),
     });
     this.dummy = new TrainingDummy(
       {
@@ -121,7 +132,28 @@ export class SandboxEngine {
       DUMMY_SPAWN.x,
       DUMMY_SPAWN.z,
     );
-    this.addTarget(this.dummy);
+    this.dummy.setActive(false);
+    this.enemyRenderer = new EnemyRenderer(this.assets, HORDE.maxAlive);
+    const { player, enemies, grid, arena, camera, fog, vfx, numbers } = this;
+    this.spawner = new SpawnSystem({
+      player, enemies, grid, arena, camera, fog,
+      onWave: (wave) => {
+        if (wave > 0) this.audio.play('wave');
+        this.emitHorde();
+      },
+    });
+    this.combat = new CombatSystem({ player, enemies, grid, vfx, numbers });
+    this.enemyAttacks = new EnemyAttackSystem({
+      player, enemies, vfx,
+      combat: this.combat,
+      onWarning: (kind) => {
+        if (kind === 'slam') this.audio.play('warning');
+      },
+      onStrike: (kind) => {
+        this.audio.play(kind === 'slam' ? 'quake' : 'pounce');
+        if (kind === 'slam') this.shake(0.35);
+      },
+    });
 
     this.buildScene();
     this.subscriptions = [
@@ -132,10 +164,9 @@ export class SandboxEngine {
         bus.emit('mute:change', { muted });
       }),
       bus.on('cmd:timescale', ({ value }) => this.setTimeScale(value)),
-      bus.on('cmd:dummy', ({ isAttackEnabled }) => {
-        this.dummy.setAttackEnabled(isAttackEnabled);
-        bus.emit('dummy:change', { isAttackEnabled });
-      }),
+      bus.on('cmd:dummy', (options) => this.setDummy(options)),
+      bus.on('cmd:horde', ({ isEnabled }) => this.spawner.setEnabled(isEnabled)),
+      bus.on('cmd:horde-burst', ({ count }) => this.spawner.burst(Math.min(HORDE.maxAlive, Math.max(0, count)))),
       bus.on('cmd:camera', (settings) => this.setCamera(settings)),
     ];
     this.resizeObserver = new ResizeObserver(() => this.resize());
@@ -154,10 +185,7 @@ export class SandboxEngine {
 
   /** Đăng ký một mục tiêu mà đòn của người chơi có thể trúng. Trả về hàm huỷ đăng ký. */
   addTarget(target: CombatTarget): () => void {
-    this.targets.add(target);
-    return () => {
-      this.targets.delete(target);
-    };
+    return this.combat.addTarget(target);
   }
 
   /** Dừng vòng lặp và giải phóng mọi listener, tài nguyên GPU và audio node. Gọi hai lần vẫn an toàn. */
@@ -173,7 +201,8 @@ export class SandboxEngine {
     this.resizeObserver.disconnect();
     this.input.dispose();
     this.audio.dispose();
-    this.targets.clear();
+    this.combat.dispose();
+    this.enemyRenderer.dispose();
     this.player.dispose();
     this.dummy.dispose();
     disposeObject(this.scene);
@@ -203,8 +232,12 @@ export class SandboxEngine {
     this.elapsed += cameraDt;
 
     this.player.update(dt, this.camera);
-    this.targets.forEach((target) => target.update?.(dt));
-    this.separatePlayer();
+    if (this.removeDummy) this.separatePlayer();
+    this.spawner.update(dt);
+    this.enemyAttacks.update(dt);
+    this.combat.update(dt);
+    if (this.player.isDashing) this.trailDash();
+    this.enemyRenderer.update(this.enemies.active, this.player.rig.billboard.quaternion);
 
     const { weapon, guardColor } = this.player.preset;
     this.player.rig.root.updateMatrixWorld(true);
@@ -242,7 +275,10 @@ export class SandboxEngine {
     shadow.normalBias = 0.02;
     this.scene.add(this.sun, this.sun.target);
 
-    this.scene.add(this.arena.group, this.player.rig.root, this.dummy.root, this.vfx.group, this.numbers.mesh);
+    this.scene.add(
+      this.arena.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
+      this.numbers.mesh,
+    );
     this.updateCamera(1);
   }
 
@@ -287,11 +323,24 @@ export class SandboxEngine {
     const { reach, halfArc, damage, slashColor } = player.preset.weapon;
     this.vfx.slash(player.position, player.rig.billboard.quaternion, player.facing, step, reach, slashColor);
     this.audio.play('swing');
-    if (this.hitTargets(reach, halfArc, damage, 4, slashColor)) {
+    if (this.strike({ reach, halfArc, damage, knockback: 4, color: slashColor })) {
       this.audio.play('impact');
       this.shake(0.22);
       this.hitStop = 0.05;
     }
+  }
+
+  private onDash(): void {
+    const { position, facing } = this.player;
+    this.vfx.mistPuff(position.x, position.z, facing);
+    this.vfx.mistRing(position.x, position.z, 0.25, 6);
+    this.audio.play('dash');
+  }
+
+  /** Vệt sáng dọc thân người trong lúc lướt. */
+  private trailDash(): void {
+    const { position, preset } = this.player;
+    for (let y = 0.3; y < 1.9; y += 0.4) this.vfx.trail(position.x, y, position.z, preset.guardColor);
   }
 
   private onSkill(): void {
@@ -299,7 +348,16 @@ export class SandboxEngine {
     this.vfx.skillRelease(this.player.position, skill.radius, skill.color);
     this.audio.play('slam');
     this.shake(0.75);
-    if (this.hitTargets(skill.radius, Math.PI, skill.damage, 8, skill.color)) this.hitStop = 0.08;
+    const { radius, damage, color } = skill;
+    if (this.strike({ reach: radius, halfArc: Math.PI, damage, knockback: 8, color })) this.hitStop = 0.08;
+  }
+
+  /** @returns true nếu trúng ít nhất một mục tiêu */
+  private strike(strike: Strike): boolean {
+    const { kills } = this.combat;
+    const hasHit = this.combat.strike(strike) > 0;
+    if (this.combat.kills > kills) this.audio.play('slay');
+    return hasHit;
   }
 
   private onDummyStrike(kind: DummyAttack): void {
@@ -321,37 +379,31 @@ export class SandboxEngine {
     this.arena.resolveCircle(position, preset.radius);
   }
 
-  /**
-   * Kiểm tra hình nón quanh hướng quay mặt. Nửa góc bằng PI là cả vòng tròn.
-   * @returns true nếu trúng ít nhất một mục tiêu
-   */
-  private hitTargets(reach: number, halfArc: number, damage: number, knockback: number, color: number): boolean {
-    const { position, facing } = this.player;
-    let hasHit = false;
-    for (const target of this.targets) {
-      const dx = target.position.x - position.x;
-      const dz = target.position.z - position.z;
-      if (Math.hypot(dx, dz) > reach + target.radius) continue;
-      if (Math.abs(Math.atan2(dz, dx * facing)) > halfArc) continue;
-      if (!target.receiveHit({ damage, directionX: dx, directionZ: dz, knockback })) continue;
-      hasHit = true;
-      const { x, z } = target.position;
-      this.vfx.impact(x - Math.sign(dx) * 0.2, 1, z + 0.3, Math.sign(dx), color, damage >= 30 ? 1.3 : 0.9);
-      this.numbers.spawn(x, 1.75, z + 0.3, damage, damage >= 30 ? 0xffb52e : 0xffffff, damage >= 30 ? 1.35 : 1);
-    }
-    return hasHit;
-  }
-
   private onFootstep(foot: -1 | 1): void {
     const { position, facing, animator } = this.player;
     this.audio.play('step');
     if (animator.state === 'MOVE') this.vfx.mistPuff(position.x + foot * 0.12, position.z, facing);
   }
 
-  private onPlayerHit(result: 'HIT' | 'BLOCK_IMPACT', hit: IncomingHit, damage: number): void {
+  private onGuardBreak(): void {
+    const { position, preset } = this.player;
+    this.vfx.sparkBurst(position.x, 1, position.z + 0.2, 0, 26, preset.guardColor);
+    this.audio.play('guardBreak');
+    this.shake(0.5);
+  }
+
+  private onPlayerHit(result: Exclude<HitResult, 'IGNORED'>, hit: IncomingHit, damage: number): void {
     const { position } = this.player;
     const from = -Math.sign(hit.directionX) || this.player.facing;
-    if (result === 'BLOCK_IMPACT') {
+    if (result === 'PERFECT_BLOCK') {
+      this.vfx.sparkBurst(position.x + from * 0.6, 1, position.z + 0.2, 0, 34, 0xffe9a8);
+      this.vfx.impact(position.x + from * 0.6, 1, position.z + 0.3, from, 0xffe9a8, 1.9);
+      this.vfx.guardImpact();
+      this.hitStop = 0.09;
+      this.audio.play('clang');
+      this.audio.play('perfect');
+      this.shake(0.4);
+    } else if (result === 'BLOCK_IMPACT') {
       this.vfx.sparkBurst(position.x + from * 0.6, 0.9, position.z + 0.2, from, 22, 0xffc93d);
       this.vfx.impact(position.x + from * 0.6, 0.9, position.z + 0.3, from, 0xffc93d, 1.1);
       this.numbers.spawn(position.x, 1.9, position.z + 0.3, damage, 0x9fd4ff, 0.85);
@@ -370,6 +422,27 @@ export class SandboxEngine {
   private setPreset(preset: PresetId): void {
     this.player.setPreset(preset);
     this.bus.emit('preset:change', { preset });
+  }
+
+  private setDummy({ isActive, isAttackEnabled }: { isActive?: boolean; isAttackEnabled?: boolean }): void {
+    if (isActive !== undefined && isActive !== (this.removeDummy !== null)) {
+      this.removeDummy?.();
+      this.removeDummy = isActive ? this.addTarget(this.dummy) : null;
+      this.dummy.setActive(isActive);
+    }
+    if (isAttackEnabled !== undefined) {
+      this.isDummyAttackEnabled = isAttackEnabled;
+      this.dummy.setAttackEnabled(isAttackEnabled);
+    }
+    this.emitDummy();
+  }
+
+  private emitDummy(): void {
+    this.bus.emit('dummy:change', { isActive: this.removeDummy !== null, isAttackEnabled: this.isDummyAttackEnabled });
+  }
+
+  private emitHorde(): void {
+    this.bus.emit('horde:change', { isEnabled: this.spawner.isEnabled, wave: this.spawner.currentWave });
   }
 
   private setTimeScale(value: number): void {
@@ -398,7 +471,8 @@ export class SandboxEngine {
     this.bus.emit('preset:change', { preset: this.player.preset.id });
     this.bus.emit('mute:change', { muted: this.audio.muted });
     this.bus.emit('timescale:change', { value: this.timeScale });
-    this.bus.emit('dummy:change', { isAttackEnabled: true });
+    this.emitDummy();
+    this.emitHorde();
     this.bus.emit('camera:change', { ...this.cameraSettings });
   }
 
@@ -411,7 +485,16 @@ export class SandboxEngine {
       fps: this.telemetryFrames / this.telemetryTime,
       drawCalls: this.renderer.info.render.calls,
       activeLoops: SandboxEngine.activeLoops,
+      enemies: this.enemies.active.length,
+      kills: this.combat.kills,
+      skillCooldown: this.player.skillCooldown,
+      skillCooldownRatio: this.player.skillCooldown / this.player.preset.weapon.skill.cooldown,
+      dashCooldown: this.player.dashCooldown,
+      dashCooldownRatio: this.player.dashCooldown / DASH.cooldown,
+      guard: this.player.guardRatio,
+      isGuardBroken: this.player.isGuardBroken,
     });
+    this.bus.emit('indicators', this.offscreen.update(this.enemies, this.player.position, this.camera, this.fog.far));
     this.telemetryTime = 0;
     this.telemetryFrames = 0;
   }

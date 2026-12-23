@@ -2,7 +2,9 @@ import * as THREE from 'three';
 import {
   ANIMATION_TIMING,
   CHARACTER_PRESETS,
+  DASH,
   DEBUG_HIT,
+  GUARD,
   type CharacterPreset,
   type CharacterState,
   type CharacterSubState,
@@ -28,24 +30,31 @@ export interface IncomingHit {
   knockback: number;
 }
 
-export type HitResult = 'HIT' | 'BLOCK_IMPACT' | 'IGNORED';
+/** `PERFECT_BLOCK` là đỡ đúng lúc vừa dựng trận; animation vẫn là BLOCK_IMPACT. */
+export type HitResult = 'HIT' | 'BLOCK_IMPACT' | 'PERFECT_BLOCK' | 'IGNORED';
 
 /** Các phản ứng phía game. Engine nối chúng với VFX, âm thanh, camera và UI. */
 export interface CharacterHooks {
   onAttack(step: 0 | 1): void;
   onSkill(): void;
+  /** Vừa bắt đầu lướt. */
+  onDash(): void;
   onFootstep(foot: -1 | 1): void;
   onStateChange(state: CharacterState, subState: CharacterSubState, previous: CharacterState): void;
   onComboChange(count: number): void;
   onHpChange(hp: number, maxHp: number): void;
   /** `damage` là sát thương thật sau khi trừ phần đỡ được. */
   onHit(result: Exclude<HitResult, 'IGNORED'>, hit: IncomingHit, damage: number): void;
+  /** Linh lực vừa cạn, trận hộ thân vỡ. */
+  onGuardBreak(): void;
 }
 
 /** Thời gian nút MOVE và BLOCK của inspector giữ trạng thái, tính bằng giây. */
 const FORCED_MOVE_TIME = 1.2;
 const FORCED_BLOCK_TIME = 1.2;
 const KNOCKBACK_DAMPING = 9;
+/** Quãng lướt được chia thành các bước không dài hơn mức này, để không xuyên qua cột. */
+const DASH_STEP = 0.2;
 /** Input ngang phải vượt mức này mới đổi hướng mặt, để đi gần thẳng lên xuống không bị lật qua lật lại. */
 const FACING_DEADZONE = 0.2;
 /** Mức nhỏ hơn dùng đúng lúc ra đòn hoặc tung chiêu, vì khi đó hướng ngang là chủ ý ngắm. */
@@ -66,6 +75,19 @@ export class CharacterController {
   private invulnerable = 0;
   private attackBuffer = 0;
   private skillBuffer = 0;
+  /** Số giây còn lại trước khi tung chiêu được lần nữa. */
+  private cooldown = 0;
+  private dashBuffer = 0;
+  /** Số giây còn lại của cú lướt đang diễn ra. */
+  private dashTime = 0;
+  private dashRest = 0;
+  private readonly dashDirection = new THREE.Vector2();
+  private spirit: number = GUARD.max;
+  private isBroken = false;
+  /** Số giây kể từ lúc dựng trận. Infinity khi lần dựng này không được tính đỡ hoàn hảo. */
+  private blockAge = Infinity;
+  /** Số giây kể từ lúc hạ trận. */
+  private restTime = Infinity;
   private forcedMove = 0;
   private forcedBlock = 0;
   private readonly velocity = new THREE.Vector2();
@@ -84,9 +106,16 @@ export class CharacterController {
     this.position = this.rig.root.position;
     this.animator = new CharacterAnimator({
       onHitFrame: (step) => hooks.onAttack(step),
-      onSkillRelease: () => hooks.onSkill(),
+      onSkillRelease: () => {
+        this.cooldown = this.config.weapon.skill.cooldown;
+        hooks.onSkill();
+      },
       onFootstep: (foot) => hooks.onFootstep(foot),
-      onStateChange: (state, sub, previous) => hooks.onStateChange(state, sub, previous),
+      onStateChange: (state, sub, previous) => {
+        if (state === 'BLOCK' && previous !== 'BLOCK') this.blockAge = this.restTime >= GUARD.perfectRearm ? 0 : Infinity;
+        else if (previous === 'BLOCK' && state !== 'BLOCK') this.restTime = 0;
+        hooks.onStateChange(state, sub, previous);
+      },
       onComboChange: (count) => hooks.onComboChange(count),
     });
   }
@@ -101,37 +130,63 @@ export class CharacterController {
     return this.hp;
   }
 
-  /** Đổi ngoại hình và chỉ số. Hồi đầy HP và về IDLE. */
+  /** Số giây còn lại của hồi chiêu, 0 là sẵn sàng. */
+  get skillCooldown(): number {
+    return this.cooldown;
+  }
+  /** Số giây còn lại trước khi lướt được lần nữa. */
+  get dashCooldown(): number {
+    return this.dashRest;
+  }
+  get isDashing(): boolean {
+    return this.dashTime > 0;
+  }
+  /** Linh lực còn lại của trận hộ thân, 0..1. */
+  get guardRatio(): number {
+    return this.spirit / GUARD.max;
+  }
+  /** Trận đã vỡ và chưa dựng lại được. */
+  get isGuardBroken(): boolean {
+    return this.isBroken;
+  }
+
+  /** Đổi ngoại hình và chỉ số. Hồi đầy HP, linh lực và chiêu, rồi về IDLE. */
   setPreset(preset: PresetId): void {
     this.config = CHARACTER_PRESETS[preset];
     this.rig.setPreset(preset);
     this.clearForced();
     this.animator.reset();
+    this.cooldown = this.dashRest = this.dashTime = 0;
+    this.refillGuard();
     this.setHp(this.config.maxHp);
   }
 
   /** Áp một đòn đánh lên nhân vật này. Đây là cửa vào duy nhất của mọi sát thương. */
   receiveHit(hit: IncomingHit): HitResult {
     if (this.invulnerable > 0) return 'IGNORED';
-    const result = this.animator.takeHit();
-    const isBlocked = result === 'BLOCK_IMPACT';
-    const damage = isBlocked ? hit.damage * (1 - this.config.blockReduction) : hit.damage;
+    const isBlocked = this.animator.takeHit() === 'BLOCK_IMPACT';
+    const isPerfect = isBlocked && this.blockAge <= GUARD.perfectWindow;
+    const result = isPerfect ? 'PERFECT_BLOCK' : isBlocked ? 'BLOCK_IMPACT' : 'HIT';
+    const damage = isPerfect ? 0 : isBlocked ? hit.damage * (1 - this.config.blockReduction) : hit.damage;
     const length = Math.hypot(hit.directionX, hit.directionZ) || 1;
     const push = hit.knockback * (isBlocked ? 0.35 : 1);
     this.knockback.set((hit.directionX / length) * push, (hit.directionZ / length) * push);
     if (!isBlocked) {
       this.invulnerable = this.config.iFrames;
-      this.attackBuffer = this.skillBuffer = 0;
+      this.attackBuffer = this.skillBuffer = this.dashBuffer = 0;
       this.rig.flash();
     }
+    // Mỗi lần dựng trận chỉ có một cú đỡ hoàn hảo.
+    if (isPerfect) this.blockAge = Infinity;
     // Quy tắc của sandbox: chưa có trạng thái chết, nên cạn máu thì đầy lại.
     const next = this.hp - damage;
     this.setHp(next > 0 ? next : this.config.maxHp);
     this.hooks.onHit(result, hit, damage);
+    if (result === 'BLOCK_IMPACT') this.drainGuard(GUARD.hitCost + hit.damage * GUARD.hitCostPerDamage);
     return result;
   }
 
-  /** Chạy một trạng thái theo yêu cầu (inspector). Quy tắc ưu tiên thông thường vẫn áp dụng. */
+  /** Chạy một trạng thái theo yêu cầu (inspector). Quy tắc ưu tiên vẫn áp dụng, còn hồi chiêu và linh lực thì bỏ qua. */
   trigger(action: TriggerAction): void {
     switch (action) {
       case 'IDLE':
@@ -148,9 +203,11 @@ export class CharacterController {
         this.attackBuffer = ANIMATION_TIMING.inputBuffer;
         break;
       case 'CAST_SKILL':
+        this.cooldown = 0;
         this.skillBuffer = ANIMATION_TIMING.inputBuffer;
         break;
       case 'BLOCK':
+        this.refillGuard();
         this.forcedBlock = FORCED_BLOCK_TIME;
         break;
       case 'HIT':
@@ -159,9 +216,11 @@ export class CharacterController {
         this.receiveDebugHit();
         break;
       case 'BLOCK_IMPACT':
+        this.refillGuard();
         this.forcedBlock = FORCED_BLOCK_TIME;
         this.animator.setBlocking(true);
         if (this.animator.state === 'BLOCK') {
+          this.blockAge = Infinity;
           this.invulnerable = 0;
           this.receiveDebugHit();
         }
@@ -171,6 +230,9 @@ export class CharacterController {
 
   update(dt: number, camera: THREE.Camera): void {
     this.invulnerable = Math.max(0, this.invulnerable - dt);
+    this.cooldown = Math.max(0, this.cooldown - dt);
+    this.dashRest = Math.max(0, this.dashRest - dt);
+    this.updateGuard(dt);
     this.readActions(dt);
 
     let moveX = this.intent.moveX;
@@ -184,14 +246,18 @@ export class CharacterController {
     const isTurnLocked = state === 'ATTACK' || state === 'HIT' || state === 'CAST_SKILL';
     if (!isTurnLocked) this.face(moveX, FACING_DEADZONE);
 
-    const maxSpeed = this.config.moveSpeed * this.moveFactor(state);
-    const response = 1 - Math.exp(-16 * dt);
-    this.velocity.x += (moveX * maxSpeed - this.velocity.x) * response;
-    this.velocity.y += (moveZ * maxSpeed - this.velocity.y) * response;
-    this.position.x += (this.velocity.x + this.knockback.x) * dt;
-    this.position.z += (this.velocity.y + this.knockback.y) * dt;
-    this.knockback.multiplyScalar(Math.exp(-KNOCKBACK_DAMPING * dt));
-    this.world.resolveCircle(this.position, this.config.radius);
+    if (this.dashTime > 0) {
+      this.advanceDash(dt);
+    } else {
+      const maxSpeed = this.config.moveSpeed * this.moveFactor(state);
+      const response = 1 - Math.exp(-16 * dt);
+      this.velocity.x += (moveX * maxSpeed - this.velocity.x) * response;
+      this.velocity.y += (moveZ * maxSpeed - this.velocity.y) * response;
+      this.position.x += (this.velocity.x + this.knockback.x) * dt;
+      this.position.z += (this.velocity.y + this.knockback.y) * dt;
+      this.knockback.multiplyScalar(Math.exp(-KNOCKBACK_DAMPING * dt));
+      this.world.resolveCircle(this.position, this.config.radius);
+    }
 
     const speed = this.velocity.length();
     const sideways = speed > 0.01 ? Math.abs(this.velocity.x) / speed : 0;
@@ -211,11 +277,19 @@ export class CharacterController {
     if (this.intent.consume('hit')) this.receiveDebugHit();
     if (this.intent.consume('attack')) this.attackBuffer = ANIMATION_TIMING.inputBuffer;
     if (this.intent.consume('skill')) this.skillBuffer = ANIMATION_TIMING.inputBuffer;
+    if (this.intent.consume('dash')) this.dashBuffer = ANIMATION_TIMING.inputBuffer;
+    if (this.dashBuffer > 0 && this.canDash) this.startDash();
+    this.dashBuffer -= dt;
 
     this.forcedBlock = Math.max(0, this.forcedBlock - dt);
-    this.animator.setBlocking(this.intent.blockHeld || this.forcedBlock > 0);
+    // Đang lướt thì chưa làm gì khác. Lần nhấn vẫn được nhớ, nên đòn ra ngay khi lướt xong.
+    if (this.dashTime > 0) {
+      this.animator.setBlocking(false);
+      return;
+    }
+    this.animator.setBlocking(!this.isBroken && (this.intent.blockHeld || this.forcedBlock > 0));
 
-    if (this.skillBuffer > 0 && this.animator.requestCast()) {
+    if (this.skillBuffer > 0 && this.cooldown === 0 && this.animator.requestCast()) {
       this.skillBuffer = 0;
       this.face(this.intent.moveX, AIM_DEADZONE);
     }
@@ -225,6 +299,66 @@ export class CharacterController {
     }
     this.skillBuffer -= dt;
     this.attackBuffer -= dt;
+  }
+
+  /** Lướt ngắt được đòn chém và thế đỡ, nhưng không ngắt được chiêu và lúc đang trúng đòn. */
+  private get canDash(): boolean {
+    const { state } = this.animator;
+    return this.dashRest === 0 && state !== 'HIT' && state !== 'CAST_SKILL';
+  }
+
+  /** Lướt theo hướng đang đi, hoặc theo hướng mặt khi đứng yên. */
+  private startDash(): void {
+    const { moveX, moveZ } = this.intent;
+    const length = Math.hypot(moveX, moveZ);
+    if (length > 0.01) this.dashDirection.set(moveX / length, moveZ / length);
+    else this.dashDirection.set(this.facing, 0);
+    this.animator.reset();
+    this.clearForced();
+    this.face(this.dashDirection.x, AIM_DEADZONE);
+    this.dashTime = DASH.duration;
+    this.dashRest = DASH.cooldown;
+    this.invulnerable = Math.max(this.invulnerable, DASH.invulnerable);
+    this.knockback.set(0, 0);
+    this.hooks.onDash();
+  }
+
+  private advanceDash(dt: number): void {
+    const time = Math.min(dt, this.dashTime);
+    this.dashTime -= time;
+    const distance = (DASH.distance / DASH.duration) * time;
+    const steps = Math.ceil(distance / DASH_STEP);
+    for (let i = 0; i < steps; i++) {
+      this.position.x += (this.dashDirection.x * distance) / steps;
+      this.position.z += (this.dashDirection.y * distance) / steps;
+      this.world.resolveCircle(this.position, this.config.radius);
+    }
+    // Lướt xong thì chạy tiếp ngay ở tốc độ tối đa.
+    this.velocity.copy(this.dashDirection).multiplyScalar(this.config.moveSpeed);
+  }
+
+  private updateGuard(dt: number): void {
+    if (this.animator.state === 'BLOCK') {
+      this.blockAge += dt;
+      this.drainGuard(GUARD.holdCost * dt);
+      return;
+    }
+    this.restTime += dt;
+    if (this.restTime < GUARD.regenDelay) return;
+    this.spirit = Math.min(GUARD.max, this.spirit + GUARD.regen * dt);
+    if (this.spirit >= GUARD.recoverAt) this.isBroken = false;
+  }
+
+  private drainGuard(amount: number): void {
+    this.spirit = Math.max(0, this.spirit - amount);
+    if (this.spirit > 0 || this.isBroken) return;
+    this.isBroken = true;
+    this.hooks.onGuardBreak();
+  }
+
+  private refillGuard(): void {
+    this.spirit = GUARD.max;
+    this.isBroken = false;
   }
 
   private face(moveX: number, deadzone: number): void {
@@ -251,7 +385,7 @@ export class CharacterController {
   }
 
   private clearForced(): void {
-    this.forcedMove = this.forcedBlock = this.attackBuffer = this.skillBuffer = 0;
+    this.forcedMove = this.forcedBlock = this.attackBuffer = this.skillBuffer = this.dashBuffer = 0;
   }
 
   private setHp(hp: number): void {

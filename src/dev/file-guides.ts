@@ -25,6 +25,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Máu, tốc độ, đỡ đòn, bất tử sau khi trúng đòn: CHARACTER_PRESETS.',
       'Tầm đánh, góc đánh, sát thương, chiêu: trường weapon của từng preset.',
       'Đòn nhanh hay chậm, combo, bộ nhớ phím: ANIMATION_TIMING.',
+      'Linh lực, vỡ trận và đỡ hoàn hảo: GUARD. Lướt né: DASH.',
       'Trạng thái nào được ngắt trạng thái nào: STATE_PRIORITY.',
       'Máu, nhịp đánh và sát thương của hình nộm: TRAINING_DUMMY.',
       'Nhân vật dùng sprite sheet: trường spriteSheet của preset. Bố cục dự phòng: DEFAULT_SPRITE_SHEET.',
@@ -45,6 +46,17 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     ],
     related: ['src/components/CameraPanel.tsx', 'src/engine/sandbox/SandboxEngine.ts', 'src/data/locale.ts'],
   },
+  'src/data/enemies.ts': {
+    summary: 'Chỉ số của từng loại Yêu Ma, giới hạn của bầy, luật va chạm với người chơi và danh sách đợt quái.',
+    tweaks: [
+      'Máu, tốc độ, sát thương của từng loại quái: ENEMIES.',
+      'Số quái tối đa, nhịp ra quái, độ giãn của bầy: HORDE.',
+      'Bao lâu quái mới gây sát thương lại, đỡ đòn hất văng mạnh nhẹ: HORDE_COMBAT.',
+      'Đòn lao, đòn dậm đất: trường special của từng loại quái.',
+      'Mỗi đợt có bao nhiêu con và kéo dài bao lâu: WAVES. Các đợt sau đợt cuối: WAVE_GROWTH.',
+    ],
+    related: ['src/engine/entities/enemyArt.ts', 'src/engine/systems/SpawnSystem.ts', 'src/engine/systems/CombatSystem.ts'],
+  },
   'src/data/locale.ts': {
     summary: 'Mọi chữ hiển thị trong game, bản tiếng Việt và tiếng Anh.',
     tweaks: [
@@ -60,12 +72,12 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/sandbox/SandboxEngine.ts'],
   },
   'src/components/SandboxHUD.tsx': {
-    summary: 'Panel bên trái: trạng thái, combo, máu, chọn nhân vật, tắt tiếng, ngôn ngữ, số version (đọc từ package.json) và bảng phím.',
+    summary: 'Panel bên trái: trạng thái, combo, máu, linh lực, đợt quái, số quái và số đã diệt, chọn nhân vật, tắt tiếng, ngôn ngữ, số version (đọc từ package.json) và bảng phím.',
     tweaks: ['Thêm nút chọn nhân vật: mảng PRESETS. TypeScript không báo lỗi nếu quên.'],
     related: ['src/data/locale.ts', 'src/engine/core/EventBus.ts', 'src/styles/global.css'],
   },
   'src/components/AnimationInspector.tsx': {
-    summary: 'Panel bên phải: chỉnh tốc độ thời gian, kích hoạt từng trạng thái và bật tắt đòn của hình nộm.',
+    summary: 'Panel bên phải: chỉnh tốc độ thời gian, kích hoạt từng trạng thái, bật tắt bầy quái, thả thêm quái và bật tắt hình nộm.',
     tweaks: ['Thêm nút kích hoạt trạng thái: mảng ACTIONS.'],
     related: ['src/data/characterConfig.ts', 'src/engine/core/EventBus.ts'],
   },
@@ -74,8 +86,17 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Thứ tự, số thập phân và đơn vị của thanh trượt: SLIDERS.'],
     related: ['src/data/cameraConfig.ts', 'src/data/locale.ts', 'src/engine/core/EventBus.ts'],
   },
+  'src/components/CombatOverlay.tsx': {
+    summary: 'Báo hiệu trong trận: chữ báo đợt mới, mũi tên chỉ hướng quái ngoài khung hình và viền đỏ khi máu thấp.',
+    tweaks: [
+      'Vị trí và cỡ mũi tên: ORBIT, FULL_COUNT.',
+      'Màu, thời lượng và chuyển động: .wave-banner, .enemy-arrow, .low-hp trong global.css.',
+      'Ngưỡng máu thấp: LOW_HP_RATIO trong characterConfig.ts.',
+    ],
+    related: ['src/engine/systems/OffscreenTracker.ts', 'src/engine/core/EventBus.ts', 'src/styles/global.css'],
+  },
   'src/components/ActionPad.tsx': {
-    summary: 'Ba nút đánh, đỡ và tung chiêu cho cảm ứng và chuột. Ghi thẳng vào InputManager.',
+    summary: 'Bốn nút đánh, đỡ, lướt và tung chiêu cho cảm ứng và chuột, kèm vòng đếm hồi chiêu. Ghi thẳng vào InputManager.',
     tweaks: ['Hình trên nút: ICONS.', 'Kích thước, vị trí và màu nút: các class .pad-* trong global.css.'],
     related: ['src/engine/core/InputManager.ts', 'src/styles/global.css'],
   },
@@ -100,7 +121,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   'src/engine/character/CharacterController.ts': {
     summary: 'Biến ý định (phím, cảm ứng, sau này là AI) thành di chuyển và chiến đấu. receiveHit là cửa nhận sát thương duy nhất của nhân vật.',
     tweaks: [
-      'Quy tắc nhận sát thương, đỡ đòn, bất tử: receiveHit.',
+      'Quy tắc nhận sát thương, đỡ đòn, bất tử: receiveHit. Tiêu hao và hồi linh lực: updateGuard.',
       'Bị đẩy lùi dừng nhanh hay chậm: KNOCKBACK_DAMPING.',
       'Vùng chết khi đổi hướng mặt: FACING_DEADZONE, AIM_DEADZONE.',
       'Trạng thái nào được di chuyển: moveFactor.',
@@ -115,6 +136,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Dáng áo, đầu, tay áo, dải lụa dùng chung: robe, cultivatorHead, wideSleeve, silkCape, headbandTails.',
       'Hình nộm: DUMMY_ART.',
       'Cỡ của mọi nhân vật: PIXEL.',
+      'Bóng nhân vật hiện xuyên qua quái: SILHOUETTE và createSilhouette.',
       'Thứ tự lớp trước sau: PART_Z, mỗi bộ phận một giá trị riêng.',
     ],
     related: ['src/engine/core/AssetRegistry.ts', 'src/engine/character/ModularCharacterRig.ts'],
@@ -156,6 +178,15 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     ],
     related: ['src/engine/character/CharacterPartsFactory.ts'],
   },
+  'src/engine/core/ObjectPool.ts': {
+    summary: 'Pool có sức chứa cố định, dùng lại object thay vì tạo mới khi đang chơi. Danh sách đang dùng nằm trong active.',
+    related: ['src/engine/entities/Enemy.ts', 'src/engine/systems/SpawnSystem.ts'],
+  },
+  'src/engine/core/SpatialHashGrid.ts': {
+    summary: 'Lưới băm trên mặt sàn để tìm nhanh các con quái ở gần một điểm. SpawnSystem dựng lại mỗi frame.',
+    tweaks: ['Cạnh ô không nằm ở đây mà ở GRID_CELL trong SandboxEngine.ts.'],
+    related: ['src/engine/systems/SpawnSystem.ts', 'src/engine/systems/CombatSystem.ts'],
+  },
   'src/engine/core/bagua.ts': {
     summary: 'Vẽ tám quẻ và Thái Cực đồ lên canvas, dùng chung cho trận pháp, sàn đấu và khiên.',
     tweaks: ['Thứ tự các quẻ: TRIGRAMS. Shader hộ thân trong VFXManager chép lại thứ tự này, phải sửa cả hai nơi.'],
@@ -184,15 +215,66 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Gộp bàn phím, chuột và cảm ứng thành một ý định điều khiển nhân vật.',
     tweaks: [
       'Đổi phím di chuyển: MOVE_KEYS.',
-      'Đổi phím đánh, chiêu, thử trúng đòn: PRESS_KEYS.',
+      'Đổi phím đánh, chiêu, lướt, thử trúng đòn: PRESS_KEYS.',
       'Đổi phím đỡ: BLOCK_KEY.',
       'Đổi phím thì sửa cả controlList trong locale.ts.',
     ],
     related: ['src/data/locale.ts', 'src/components/ActionPad.tsx', 'src/components/VirtualJoystick.tsx'],
   },
 
+  'src/engine/entities/Enemy.ts': {
+    summary: 'Một con quái: đuổi theo người chơi, nhận đòn, choáng, bị đẩy lùi và tan biến. Không giữ mesh.',
+    tweaks: [
+      'Máu, tốc độ, sát thương không nằm ở đây mà ở ENEMIES trong enemies.ts.',
+      'Nháy sáng, tan biến, chồm tới bao lâu: FLASH_TIME, DEATH_TIME, LUNGE_TIME.',
+      'Độ nghiêng, ép dẹt, bay lơ lửng: Enemy.updateVisuals.',
+    ],
+    related: ['src/data/enemies.ts', 'src/engine/entities/EnemyRenderer.ts', 'src/engine/systems/SpawnSystem.ts'],
+  },
+  'src/engine/entities/EnemyRenderer.ts': {
+    summary: 'Vẽ cả bầy quái, mỗi loại một InstancedMesh, kèm bóng đổ đúng dáng và bóng tiếp xúc.',
+    tweaks: ['Độ đậm bóng dưới chân: BLOB_OPACITY.', 'Kiểu tan biến khi chết: FRAGMENT_DISSOLVE.'],
+    related: ['src/engine/entities/Enemy.ts', 'src/engine/entities/enemyArt.ts'],
+  },
+  'src/engine/entities/enemyArt.ts': {
+    summary: 'Vẽ pixel art bốn frame di chuyển cho từng loại quái rồi đưa vào AssetRegistry với key enemy/<id>.',
+    tweaks: ['Hình của từng loại: AM_HON, YEU_LANG, THACH_MA.', 'Thay bằng ảnh PNG: AssetRegistry.loadSpriteSheet, ảnh một hàng và quay mặt sang phải.'],
+    related: ['src/data/enemies.ts', 'src/engine/core/AssetRegistry.ts', 'src/engine/character/CharacterPartsFactory.ts'],
+  },
+  'src/engine/systems/SpawnSystem.ts': {
+    summary: 'Sinh các đợt quái ngoài tầm nhìn, lái cả bầy về phía người chơi, tách các con chồng nhau và xử lý cột, tường.',
+    tweaks: [
+      'Số quái và nhịp ra quái không nằm ở đây mà ở HORDE và WAVES trong enemies.ts.',
+      'Dò điểm xuất hiện gần hay xa: SEARCH. Phần dư ngoài mép màn hình: OFFSCREEN.',
+      'Lún bao nhiêu thì coi như bị con trước chắn: QUEUE_OVERLAP.',
+    ],
+    related: ['src/data/enemies.ts', 'src/engine/core/SpatialHashGrid.ts', 'src/engine/sandbox/ArenaBuilder.ts'],
+  },
+  'src/engine/systems/EnemyAttackSystem.ts': {
+    summary: 'Đòn riêng của quái: chọn con ra đòn, hiện cảnh báo đỏ trên sàn, rồi cho Yêu Lang lao tới hoặc Thạch Ma dậm đất.',
+    tweaks: [
+      'Tầm, sát thương, thời gian cảnh báo không nằm ở đây mà ở trường special trong enemies.ts.',
+      'Số đòn cùng lúc: HORDE_COMBAT.maxSpecials và specialGap.',
+      'Lao sượt qua bao xa vẫn trúng: POUNCE_MARGIN.',
+    ],
+    related: ['src/data/enemies.ts', 'src/engine/entities/Enemy.ts', 'src/engine/systems/CombatSystem.ts'],
+  },
+  'src/engine/systems/OffscreenTracker.ts': {
+    summary: 'Gom quái ngoài khung hình theo tám hướng, để CombatOverlay vẽ mũi tên.',
+    tweaks: ['Số hướng: INDICATOR_SECTORS. Đổi thì sửa cả ARROWS trong CombatOverlay.tsx.'],
+    related: ['src/components/CombatOverlay.tsx', 'src/engine/sandbox/SandboxEngine.ts'],
+  },
+  'src/engine/systems/CombatSystem.ts': {
+    summary: 'Kiểm tra trúng đòn: đòn của người chơi lên quái và hình nộm, quái chạm vào người chơi, và cú dội khi đỡ đòn.',
+    tweaks: [
+      'Luật va chạm và cú dội khi đỡ: HORDE_COMBAT trong enemies.ts.',
+      'Số hiệu ứng mỗi đòn khi trúng nhiều quái: FULL_IMPACTS, DEATH_SPARKS.',
+    ],
+    related: ['src/data/enemies.ts', 'src/engine/character/CharacterController.ts', 'src/engine/sandbox/VFXManager.ts'],
+  },
+
   'src/engine/sandbox/SandboxEngine.ts': {
-    summary: 'Nơi lắp ráp phía game: renderer, camera, ánh sáng, vòng lặp, kiểm tra trúng đòn và dọn dẹp khi đóng.',
+    summary: 'Nơi lắp ráp phía game: renderer, camera, ánh sáng, vòng lặp, phản hồi khi trúng đòn và dọn dẹp khi đóng.',
     tweaks: [
       'Góc và khoảng cách camera không nằm ở đây mà ở CAMERA_RANGES trong cameraConfig.ts.',
       'Khựng khi đánh trúng: HIT_STOP_SCALE, và thời gian khựng trong onAttack, onSkill, onPlayerHit.',
@@ -203,12 +285,12 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/cameraConfig.ts', 'src/engine/core/EventBus.ts', 'src/engine/sandbox/VFXManager.ts', 'src/engine/core/AudioSFX.ts'],
   },
   'src/engine/sandbox/ArenaBuilder.ts': {
-    summary: 'Dựng sân đá Đạo gia phủ rêu: sàn, trận đồ, tường, cột và xử lý va chạm với chúng.',
-    tweaks: ['Kích thước sân: ARENA_HALF_SIZE.', 'Vị trí và cỡ cột: PILLARS.', 'Hoạ tiết sàn: paintFloor. Trận đồ giữa sân: paintMedallion. Đá của tường và cột: paintMossyStone.'],
+    summary: 'Dựng sân đá Đạo gia phủ rêu: sàn, trận đồ, tường, cột, nền đất ngoài sân và xử lý va chạm với chúng.',
+    tweaks: ['Kích thước sân: ARENA_HALF_SIZE.', 'Vị trí và cỡ cột: PILLARS.', 'Hoạ tiết sàn: paintFloor. Trận đồ giữa sân: paintMedallion. Đá của tường và cột: paintMossyStone.', 'Nền đất ngoài sân: GROUND_SIZE, paintGround. Quái nhảy qua tường cao bao nhiêu: WALL_HOP_HEIGHT.'],
     related: ['src/engine/sandbox/SandboxEngine.ts'],
   },
   'src/engine/sandbox/TrainingDummy.ts': {
-    summary: 'Hình nộm tập luyện: nhận đòn, cảnh báo rồi phản công, gục và đứng dậy.',
+    summary: 'Hình nộm tập luyện, mặc định được cất, bật trong panel Kiểm tra animation: nhận đòn, cảnh báo rồi phản công, gục và đứng dậy.',
     tweaks: [
       'Máu, sát thương, nhịp đánh không nằm ở đây mà ở TRAINING_DUMMY trong characterConfig.ts.',
       'Màu cảnh báo và màu đòn: WARNING_COLOR, STRIKE_COLOR.',
@@ -235,7 +317,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Thời gian hiện: LIFETIME.',
       'Số lượng cùng lúc: MAX_NUMBERS.',
       'Font và viền chữ: paintDigits.',
-      'Màu và cỡ do SandboxEngine truyền vào khi gọi spawn.',
+      'Màu và cỡ do CombatSystem và SandboxEngine truyền vào khi gọi spawn.',
     ],
     related: ['src/engine/sandbox/SandboxEngine.ts'],
   },
