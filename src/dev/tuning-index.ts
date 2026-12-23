@@ -51,7 +51,7 @@ const perEnemy = (path: string): string[] => [`ENEMIES.am_hon.${path}`, `ENEMIES
 /** Chỉ mục \"muốn chỉnh X thì sửa ở đâu", hiện ở trang `#/dev`. Cập nhật theo skill `dev-docs-sync`. */
 export const TUNING: readonly TuningEntry[] = [
   { group: 'Nhân vật', goal: 'Máu tối đa', file: CONFIG, symbols: perPreset('maxHp') },
-  { group: 'Nhân vật', goal: 'Những nhân vật chọn được, và thứ tự trên màn hình bắt đầu', file: CONFIG, symbols: ['PRESET_IDS', 'CHARACTER_PRESETS'], note: 'PRESET_IDS tự lấy theo CHARACTER_PRESETS.' },
+  { group: 'Nhân vật', goal: 'Những nhân vật chọn được, và thứ tự trên màn hình bắt đầu', file: CONFIG, symbols: ['SELECTABLE_PRESETS', 'DEFAULT_PRESET', 'PRESET_IDS', 'CHARACTER_PRESETS'], note: 'Thêm id vào SELECTABLE_PRESETS để hiện lại một nhân vật. PRESET_IDS tự lấy theo CHARACTER_PRESETS và chỉ dùng trong Debug.' },
   { group: 'Nhân vật', goal: 'Tốc độ di chuyển', file: CONFIG, symbols: perPreset('moveSpeed'), note: 'Đơn vị world mỗi giây.' },
   {
     group: 'Nhân vật', goal: 'Đi chậm lại bao nhiêu khi đang đánh', file: CONFIG, symbols: perPreset('attackMoveFactor'),

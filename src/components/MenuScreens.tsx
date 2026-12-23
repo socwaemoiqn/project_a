@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { version } from '../../package.json';
-import { PRESET_IDS, type PresetId } from '../data/characterConfig';
+import { DEFAULT_PRESET, SELECTABLE_PRESETS, type PresetId } from '../data/characterConfig';
 import type { Lang, Strings } from '../data/locale';
 import { STAGES, type StageId } from '../data/stages';
 import type { EngineEvents, EventBus, RunSummary } from '../engine/core/EventBus';
@@ -29,7 +29,7 @@ export function MenuScreens(props: MenuScreensProps) {
 
 /** Nhân vật đang chọn đứng trong sân phía sau menu, nên đổi lựa chọn là thấy ngay. */
 function StartScreen({ bus, strings, lang, onLangChange, flow }: MenuScreensProps) {
-  const [preset, setPreset] = useState<PresetId>('swordCultivator');
+  const [preset, setPreset] = useState<PresetId>(DEFAULT_PRESET);
   const [stage, setStage] = useState<StageId>(flow.stage);
 
   useEffect(() => bus.on('preset:change', (event) => setPreset(event.preset), { replay: true }), [bus]);
@@ -45,14 +45,18 @@ function StartScreen({ bus, strings, lang, onLangChange, flow }: MenuScreensProp
       >
         <h1>{strings.title}</h1>
         <p className="start-tagline">{strings.tagline}</p>
-        <h2 id="start-character">{strings.character}</h2>
-        <div className="choice-grid" role="group" aria-labelledby="start-character">
-          {PRESET_IDS.map((id) => (
-            <button key={id} type="button" aria-pressed={preset === id} onClick={() => bus.emit('cmd:preset', { preset: id })}>
-              {strings.presets[id]}
-            </button>
-          ))}
-        </div>
+        {SELECTABLE_PRESETS.length > 1 && (
+          <>
+            <h2 id="start-character">{strings.character}</h2>
+            <div className="choice-grid" role="group" aria-labelledby="start-character">
+              {SELECTABLE_PRESETS.map((id) => (
+                <button key={id} type="button" aria-pressed={preset === id} onClick={() => bus.emit('cmd:preset', { preset: id })}>
+                  {strings.presets[id]}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
         <h2 id="start-stage">{strings.stage}</h2>
         <div className="choice-grid" role="group" aria-labelledby="start-stage">
           {STAGE_IDS.map((id) => (

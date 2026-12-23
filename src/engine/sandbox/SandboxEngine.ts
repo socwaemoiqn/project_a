@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CAMERA_RANGES, DEFAULT_CAMERA, DEFAULT_FOG_ENABLED, MENU_CAMERA, type CameraSettingKey, type CameraSettings } from '../../data/cameraConfig';
-import { DASH, TIME_SCALE, TRAINING_DUMMY, type PresetId } from '../../data/characterConfig';
+import { DASH, DEFAULT_PRESET, TIME_SCALE, TRAINING_DUMMY, type PresetId } from '../../data/characterConfig';
 import { DRAGON_PALM } from '../../data/dragonPalm';
 import { ENEMIES, HORDE } from '../../data/enemies';
 import { PILL_HEAL, type ItemId } from '../../data/items';
@@ -137,7 +137,7 @@ export class SandboxEngine {
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly bus: EventBus,
-    preset: PresetId = 'swordCultivator',
+    preset: PresetId = DEFAULT_PRESET,
   ) {
     // Tạo renderer trước: đây là bước dễ thất bại nhất (máy không có WebGL). Stencil dùng cho bóng nhân vật sau bầy quái.
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true });
