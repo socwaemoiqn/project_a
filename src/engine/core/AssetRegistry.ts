@@ -64,7 +64,7 @@ export function configureSheetTexture<T extends THREE.Texture>(texture: T): T {
 }
 
 /** Đổi đường dẫn trong `public/` theo `base` của Vite, để bản build chạy được cả khi không nằm ở gốc host. */
-const publicUrl = (path: string): string => import.meta.env.BASE_URL + path.replace(/^\/+/, '');
+export const publicUrl = (path: string): string => import.meta.env.BASE_URL + path.replace(/^\/+/, '');
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 

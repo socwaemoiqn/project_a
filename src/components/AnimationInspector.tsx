@@ -1,6 +1,7 @@
 import { useEffect, useState, type ChangeEvent } from 'react';
 import { TIME_SCALE, type TriggerAction } from '../data/characterConfig';
 import { HORDE } from '../data/enemies';
+import { DEFAULT_SPRITE_EFFECTS_ENABLED, SPRITE_EFFECT_IDS } from '../data/spriteEffects';
 import type { Strings } from '../data/locale';
 import type { EventBus } from '../engine/core/EventBus';
 import { keepGameFocus } from './SandboxHUD';
@@ -19,6 +20,7 @@ export function AnimationInspector({ bus, strings }: AnimationInspectorProps) {
   const [timeScale, setTimeScale] = useState<number>(TIME_SCALE.default);
   const [dummy, setDummy] = useState({ isActive: false, isAttackEnabled: true });
   const [isHordeEnabled, setIsHordeEnabled] = useState(true);
+  const [isSpriteEnabled, setIsSpriteEnabled] = useState(DEFAULT_SPRITE_EFFECTS_ENABLED);
   const [isOpen, setIsOpen] = useState(() => window.innerWidth > 720 && window.innerHeight > 600);
 
   useEffect(() => bus.on('timescale:change', ({ value }) => setTimeScale(value), { replay: true }), [bus]);
@@ -26,6 +28,8 @@ export function AnimationInspector({ bus, strings }: AnimationInspectorProps) {
   useEffect(() => bus.on('dummy:change', setDummy, { replay: true }), [bus]);
 
   useEffect(() => bus.on('horde:change', (event) => setIsHordeEnabled(event.isEnabled), { replay: true }), [bus]);
+
+  useEffect(() => bus.on('sprite-effects:change', (event) => setIsSpriteEnabled(event.isEnabled), { replay: true }), [bus]);
 
   return (
     <details className="panel inspector" open={isOpen} onToggle={(e) => setIsOpen(e.currentTarget.open)}>
@@ -112,6 +116,25 @@ export function AnimationInspector({ bus, strings }: AnimationInspectorProps) {
           {strings.dummyAttacks}
         </label>
       )}
+      <h2>{strings.spriteEffects}</h2>
+      <label className="toggle" onMouseDown={keepGameFocus}>
+        <input
+          type="checkbox"
+          checked={isSpriteEnabled}
+          onChange={(e) => {
+            bus.emit('cmd:sprite-effects', { isEnabled: e.target.checked });
+            releaseFocus(e);
+          }}
+        />
+        {strings.spriteToggle}
+      </label>
+      <div className="trigger-grid">
+        {SPRITE_EFFECT_IDS.map((id) => (
+          <button key={id} type="button" onMouseDown={keepGameFocus} onClick={() => bus.emit('cmd:sprite-preview', { id })}>
+            {strings.spritePreview[id]}
+          </button>
+        ))}
+      </div>
     </details>
   );
 }

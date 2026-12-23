@@ -11,6 +11,7 @@ import {
   type PresetId,
   type TriggerAction,
 } from '../../data/characterConfig';
+import { DRAGON_PALM } from '../../data/dragonPalm';
 import type { AssetRegistry } from '../core/AssetRegistry';
 import type { CharacterIntent } from '../core/InputManager';
 import { CharacterAnimator } from './CharacterAnimator';
@@ -44,6 +45,8 @@ export interface CharacterModifiers {
 export interface CharacterHooks {
   onAttack(step: 0 | 1): void;
   onSkill(): void;
+  /** Giáng Long Chưởng vừa đẩy ra, theo hướng đã chuẩn hoá trên mặt sàn. */
+  onDragonPalm(aimX: number, aimZ: number): void;
   /** Vừa bắt đầu lướt. */
   onDash(): void;
   onFootstep(foot: -1 | 1): void;
@@ -86,6 +89,8 @@ export class CharacterController {
   private skillBuffer = 0;
   /** Số giây còn lại trước khi tung chiêu được lần nữa. */
   private cooldown = 0;
+  private dragonBuffer = 0;
+  private dragonRest = 0;
   private dashBuffer = 0;
   /** Số giây còn lại của cú lướt đang diễn ra. */
   private dashTime = 0;
@@ -116,7 +121,11 @@ export class CharacterController {
     this.position = this.rig.root.position;
     this.animator = new CharacterAnimator({
       onHitFrame: (step) => hooks.onAttack(step),
-      onSkillRelease: () => {
+      onSkillRelease: (kind) => {
+        if (kind === 'palm') {
+          this.releaseDragon();
+          return;
+        }
         this.cooldown = this.skillDuration;
         hooks.onSkill();
       },
@@ -150,6 +159,11 @@ export class CharacterController {
     return this.config.weapon.skill.cooldown * this.modifiers.cooldown;
   }
 
+  /** Màu của chiêu đang vận. */
+  get castColor(): number {
+    return this.animator.castKind === 'palm' ? DRAGON_PALM.color : this.config.weapon.skill.color;
+  }
+
   /** Số giây còn lại của hồi chiêu, 0 là sẵn sàng. */
   get skillCooldown(): number {
     return this.cooldown;
@@ -157,6 +171,13 @@ export class CharacterController {
   /** Phần hồi chiêu còn lại, 0..1. */
   get skillCooldownRatio(): number {
     return Math.min(1, this.cooldown / this.skillDuration);
+  }
+  /** Hồi chiêu của Giáng Long Chưởng: số giây còn lại, và phần còn lại 0..1. */
+  get dragonCooldown(): number {
+    return this.dragonRest;
+  }
+  get dragonCooldownRatio(): number {
+    return Math.min(1, this.dragonRest / (DRAGON_PALM.cooldown * this.modifiers.cooldown));
   }
   /** Số giây còn lại trước khi lướt được lần nữa. */
   get dashCooldown(): number {
@@ -180,7 +201,7 @@ export class CharacterController {
     this.rig.setPreset(preset);
     this.clearForced();
     this.animator.reset();
-    this.cooldown = this.dashRest = this.dashTime = 0;
+    this.cooldown = this.dragonRest = this.dashRest = this.dashTime = 0;
     this.refillGuard();
     this.lastMaxHp = this.maxHp;
     this.setHp(this.maxHp);
@@ -215,7 +236,7 @@ export class CharacterController {
     this.knockback.set((hit.directionX / length) * push, (hit.directionZ / length) * push);
     if (!isBlocked) {
       this.invulnerable = this.config.iFrames;
-      this.attackBuffer = this.skillBuffer = this.dashBuffer = 0;
+      this.attackBuffer = this.skillBuffer = this.dragonBuffer = this.dashBuffer = 0;
       this.rig.flash();
     }
     // Mỗi lần dựng trận chỉ có một cú đỡ hoàn hảo.
@@ -273,6 +294,7 @@ export class CharacterController {
   update(dt: number, camera: THREE.Camera): void {
     this.invulnerable = Math.max(0, this.invulnerable - dt);
     this.cooldown = Math.max(0, this.cooldown - dt);
+    this.dragonRest = Math.max(0, this.dragonRest - dt);
     this.dashRest = Math.max(0, this.dashRest - dt);
     this.updateGuard(dt);
     this.readActions(dt);
@@ -305,7 +327,7 @@ export class CharacterController {
     const sideways = speed > 0.01 ? Math.abs(this.velocity.x) / speed : 0;
     this.animator.sheet = this.rig.sheetData;
     this.animator.update(dt, Math.min(1, speed / this.topSpeed), sideways);
-    this.rig.setGlow(this.animator.channel, this.config.weapon.skill.color);
+    this.rig.setGlow(this.animator.channel, this.castColor);
     this.rig.applyPose(this.animator.pose);
     this.rig.setSheetFrame(this.animator.spriteFrame);
     this.rig.update(dt, camera);
@@ -319,6 +341,7 @@ export class CharacterController {
     if (this.intent.consume('hit')) this.receiveDebugHit();
     if (this.intent.consume('attack')) this.attackBuffer = ANIMATION_TIMING.inputBuffer;
     if (this.intent.consume('skill')) this.skillBuffer = ANIMATION_TIMING.inputBuffer;
+    if (this.intent.consume('dragon')) this.dragonBuffer = ANIMATION_TIMING.inputBuffer;
     if (this.intent.consume('dash')) this.dashBuffer = ANIMATION_TIMING.inputBuffer;
     if (this.dashBuffer > 0 && this.canDash) this.startDash();
     this.dashBuffer -= dt;
@@ -331,8 +354,12 @@ export class CharacterController {
     }
     this.animator.setBlocking(!this.isBroken && (this.intent.blockHeld || this.forcedBlock > 0));
 
-    if (this.skillBuffer > 0 && this.cooldown === 0 && this.animator.requestCast()) {
+    if (this.skillBuffer > 0 && this.cooldown === 0 && this.animator.requestCast('slam')) {
       this.skillBuffer = 0;
+      this.face(this.intent.moveX, AIM_DEADZONE);
+    }
+    if (this.dragonBuffer > 0 && this.dragonRest === 0 && this.animator.requestCast('palm')) {
+      this.dragonBuffer = 0;
       this.face(this.intent.moveX, AIM_DEADZONE);
     }
     if ((this.attackBuffer > 0 || this.intent.attackHeld) && this.animator.requestAttack()) {
@@ -340,7 +367,18 @@ export class CharacterController {
       this.face(this.intent.moveX, AIM_DEADZONE);
     }
     this.skillBuffer -= dt;
+    this.dragonBuffer -= dt;
     this.attackBuffer -= dt;
+  }
+
+  /** Hướng chưởng chốt đúng lúc đẩy ra: theo hướng đang đi, hoặc theo hướng mặt khi đứng yên. */
+  private releaseDragon(): void {
+    this.dragonRest = DRAGON_PALM.cooldown * this.modifiers.cooldown;
+    const { moveX, moveZ } = this.intent;
+    const length = Math.hypot(moveX, moveZ);
+    this.face(moveX, AIM_DEADZONE);
+    if (length > 0.01) this.hooks.onDragonPalm(moveX / length, moveZ / length);
+    else this.hooks.onDragonPalm(this.facing, 0);
   }
 
   /** Lướt ngắt được đòn chém và thế đỡ, nhưng không ngắt được chiêu và lúc đang trúng đòn. */
@@ -427,7 +465,8 @@ export class CharacterController {
   }
 
   private clearForced(): void {
-    this.forcedMove = this.forcedBlock = this.attackBuffer = this.skillBuffer = this.dashBuffer = 0;
+    this.forcedMove = this.forcedBlock = this.attackBuffer = 0;
+    this.skillBuffer = this.dragonBuffer = this.dashBuffer = 0;
   }
 
   private setHp(hp: number): void {

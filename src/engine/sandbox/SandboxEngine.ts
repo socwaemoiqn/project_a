@@ -2,9 +2,11 @@ import * as THREE from 'three';
 import { CAMERA_RANGES, DEFAULT_CAMERA, DEFAULT_FOG_ENABLED, type CameraSettingKey, type CameraSettings } from '../../data/cameraConfig';
 import { DASH, TIME_SCALE, TRAINING_DUMMY, type PresetId } from '../../data/characterConfig';
 import { STAGES } from '../../data/difficulty';
+import { DRAGON_PALM } from '../../data/dragonPalm';
 import { ENEMIES, HORDE } from '../../data/enemies';
 import { PILL_HEAL, type ItemId } from '../../data/items';
 import { MAXED_HEAL, SKIP_HEAL, XP_ORB, type UpgradeChoice } from '../../data/upgrades';
+import { SPRITE_EFFECT_PREVIEW_DISTANCE, type SpriteEffectId } from '../../data/spriteEffects';
 import type { WeaponId } from '../../data/weapons';
 import { CharacterController, type HitResult, type IncomingHit } from '../character/CharacterController';
 import { registerProceduralParts } from '../character/CharacterPartsFactory';
@@ -20,6 +22,7 @@ import { registerEnemyArt } from '../entities/enemyArt';
 import { EnemyRenderer } from '../entities/EnemyRenderer';
 import { CombatSystem, type CombatTarget, type Strike } from '../systems/CombatSystem';
 import { DifficultySystem, xpOf } from '../systems/DifficultySystem';
+import { DragonSystem } from '../systems/DragonSystem';
 import { EnemyAttackSystem } from '../systems/EnemyAttackSystem';
 import { ItemSystem } from '../systems/ItemSystem';
 import { OffscreenTracker } from '../systems/OffscreenTracker';
@@ -86,6 +89,7 @@ export class SandboxEngine {
   private readonly difficulty = new DifficultySystem(STAGES.stage_1);
   private readonly upgrades: UpgradeSystem;
   private readonly weapons: WeaponSystem;
+  private readonly dragon: DragonSystem;
   private readonly pickups: PickupSystem;
   private readonly items: ItemSystem;
   /** Người chơi đang tạm dừng. Khác với `isLevelingUp`, là lúc chờ chọn thẻ. */
@@ -136,6 +140,7 @@ export class SandboxEngine {
     this.player = new CharacterController(this.assets, preset, this.input, this.arena, {
       onAttack: (step) => this.onAttack(step),
       onSkill: () => this.onSkill(),
+      onDragonPalm: (aimX, aimZ) => this.onDragonPalm(aimX, aimZ),
       onDash: () => this.onDash(),
       onFootstep: (foot) => this.onFootstep(foot),
       onStateChange: (state, subState, previous) => {
@@ -192,6 +197,15 @@ export class SandboxEngine {
       upgrades: this.upgrades,
       onFire: (id) => this.audio.play(WEAPON_SOUNDS[id]),
     });
+    this.dragon = new DragonSystem({
+      vfx,
+      combat: this.combat,
+      onBlast: () => {
+        this.audio.play('slam');
+        this.shake(0.8);
+        this.hitStop = 0.07;
+      },
+    });
     this.enemyAttacks = new EnemyAttackSystem({
       player, enemies, vfx,
       combat: this.combat,
@@ -226,6 +240,11 @@ export class SandboxEngine {
         this.isFogEnabled = isEnabled;
         bus.emit('fog:change', { isEnabled });
       }),
+      bus.on('cmd:sprite-effects', ({ isEnabled }) => {
+        this.vfx.isSpriteEnabled = isEnabled;
+        bus.emit('sprite-effects:change', { isEnabled });
+      }),
+      bus.on('cmd:sprite-preview', ({ id }) => this.previewSprite(id)),
     ];
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(canvas);
@@ -260,6 +279,7 @@ export class SandboxEngine {
     this.input.dispose();
     this.audio.dispose();
     this.combat.dispose();
+    this.vfx.sprites.dispose();
     this.enemyRenderer.dispose();
     this.player.dispose();
     this.dummy.dispose();
@@ -279,6 +299,7 @@ export class SandboxEngine {
       // constructor, để instance bị StrictMode bỏ đi không phải compile gì.
       this.isCompiled = true;
       this.renderer.compile(this.scene, this.camera);
+      this.vfx.sprites.load((texture) => this.renderer.initTexture(texture));
     }
     // Timestamp của rAF có thể sớm hơn một chút so với performance.now() lấy trong start().
     const realDt = Math.max(0, (now - this.lastTime) / 1000);
@@ -309,11 +330,12 @@ export class SandboxEngine {
     if (this.player.isDashing) this.trailDash();
     const billboard = this.player.rig.billboard.quaternion;
     this.weapons.update(dt, this.camera);
+    this.dragon.update(dt, this.camera);
     this.pickups.update(dt, this.player.position, XP_ORB.magnetRadius * this.upgrades.stats.magnet, billboard);
     this.items.update(dt, this.player.position, billboard);
     this.enemyRenderer.update(this.enemies.active, billboard);
 
-    const { weapon, guardColor } = this.player.preset;
+    const { guardColor } = this.player.preset;
     this.player.rig.root.updateMatrixWorld(true);
     this.vfx.follow(
       dt,
@@ -323,7 +345,7 @@ export class SandboxEngine {
       this.player.animator.state === 'BLOCK',
       guardColor,
       this.player.animator.channel,
-      weapon.skill.color,
+      this.player.castColor,
     );
     this.vfx.update(dt, this.camera);
     this.numbers.update(dt, this.camera.quaternion);
@@ -353,6 +375,11 @@ export class SandboxEngine {
     this.vfx.shockwave(x, z, 4, 0xffd75a);
     this.audio.play('talisman');
     return true;
+  }
+
+  private previewSprite(id: SpriteEffectId): void {
+    const { position, facing } = this.player;
+    this.vfx.sprites.play(id, position.x + facing * SPRITE_EFFECT_PREVIEW_DISTANCE, position.z, false);
   }
 
   private setPaused(isPaused: boolean): void {
@@ -441,7 +468,7 @@ export class SandboxEngine {
 
     this.scene.add(
       this.arena.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
-      this.weapons.group, this.pickups.mesh, this.items.group, this.numbers.mesh,
+      this.weapons.group, this.dragon.group, this.pickups.mesh, this.items.group, this.numbers.mesh,
     );
     this.updateCamera(1);
   }
@@ -518,6 +545,15 @@ export class SandboxEngine {
     if (this.strike({ reach: radius, halfArc: Math.PI, damage, knockback: 8, color })) this.hitStop = 0.08;
   }
 
+  private onDragonPalm(aimX: number, aimZ: number): void {
+    const { position, facing } = this.player;
+    this.dragon.launch(position.x + aimX * 0.5, position.z + aimZ * 0.5, aimX, aimZ, this.upgrades.stats.damage);
+    this.vfx.impact(position.x + facing * 0.6, 1, position.z + 0.2, facing, DRAGON_PALM.color, 1.8);
+    this.vfx.mistRing(position.x, position.z, 0.4, 8);
+    this.audio.play('dragon');
+    this.shake(0.35);
+  }
+
   /** @returns true nếu trúng ít nhất một mục tiêu */
   private strike(strike: Strike): boolean {
     return this.combat.strike(strike) > 0;
@@ -586,6 +622,7 @@ export class SandboxEngine {
   private setPreset(preset: PresetId): void {
     this.upgrades.reset(preset);
     this.weapons.reset();
+    this.dragon.reset();
     this.pickups.clear();
     this.items.clear();
     this.spawner.restart();
@@ -649,6 +686,7 @@ export class SandboxEngine {
     this.bus.emit('levelup:change', null);
     this.bus.emit('pause:change', { isPaused: this.isPaused });
     this.bus.emit('fog:change', { isEnabled: this.isFogEnabled });
+    this.bus.emit('sprite-effects:change', { isEnabled: this.vfx.isSpriteEnabled });
     this.bus.emit('camera:change', { ...this.cameraSettings });
   }
 
@@ -667,6 +705,8 @@ export class SandboxEngine {
       xpNeeded: this.upgrades.xpNeeded,
       skillCooldown: this.player.skillCooldown,
       skillCooldownRatio: this.player.skillCooldownRatio,
+      dragonCooldown: this.player.dragonCooldown,
+      dragonCooldownRatio: this.player.dragonCooldownRatio,
       dashCooldown: this.player.dashCooldown,
       dashCooldownRatio: this.player.dashCooldown / DASH.cooldown,
       guard: this.player.guardRatio,

@@ -15,6 +15,8 @@ const DIFFICULTY = 'src/data/difficulty.ts';
 const WEAPON_DATA = 'src/data/weapons.ts';
 const UPGRADE_DATA = 'src/data/upgrades.ts';
 const ITEM_DATA = 'src/data/items.ts';
+const DRAGON = 'src/data/dragonPalm.ts';
+const SPRITE_FX = 'src/data/spriteEffects.ts';
 const LOCALE = 'src/data/locale.ts';
 const ANIMATOR = 'src/engine/character/CharacterAnimator.ts';
 const CONTROLLER = 'src/engine/character/CharacterController.ts';
@@ -84,6 +86,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Vũ khí và chiêu', goal: 'Sát thương chiêu', file: CONFIG, symbols: perPreset('weapon.skill.damage') },
   { group: 'Vũ khí và chiêu', goal: 'Bán kính chiêu', file: CONFIG, symbols: perPreset('weapon.skill.radius') },
   { group: 'Vũ khí và chiêu', goal: 'Chiêu hồi bao lâu', file: CONFIG, symbols: perPreset('weapon.skill.cooldown'), note: 'Giây, tính từ lúc chiêu nổ. Phải lớn hơn 0.' },
+  { group: 'Vũ khí và chiêu', goal: 'Giáng Long Chưởng: tầm bay, sát thương, hồi chiêu', file: DRAGON, symbols: ['DRAGON_PALM'], note: 'Dùng chung cho mọi nhân vật. Đổi xong thì chạy máy chơi thử của skill balance-game.' },
   { group: 'Vũ khí và chiêu', goal: 'Màu chiêu', file: CONFIG, symbols: perPreset('weapon.skill.color'), note: 'Hiệu ứng cộng sáng lên sàn xanh nên màu vàng phải chọn ngả cam.' },
 
   {
@@ -220,6 +223,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Hình vẽ và hiệu ứng', goal: 'Sương khinh công', file: VFX, symbols: ['VFXManager.mistPuff', 'VFXManager.mistRing', 'MIST_COLOR'] },
   { group: 'Hình vẽ và hiệu ứng', goal: 'Lớp nào che lớp nào', file: PARTS, symbols: ['PART_Z'], note: 'Mỗi bộ phận phải có một giá trị riêng.' },
   { group: 'Hình vẽ và hiệu ứng', goal: 'Hiệu ứng tung chiêu', file: VFX, symbols: ['VFXManager.skillRelease'] },
+  { group: 'Hình vẽ và hiệu ứng', goal: 'Hiệu ứng pixelfx: cỡ, tốc độ, bật sẵn', file: SPRITE_FX, symbols: ['SPRITE_EFFECTS', 'SPRITE_EFFECT_IDS', 'DEFAULT_SPRITE_EFFECTS_ENABLED', 'SPRITE_EFFECT_PREVIEW_DISTANCE'], note: 'Đang thử nghiệm.' },
   { group: 'Hình vẽ và hiệu ứng', goal: 'Hiệu ứng trúng đòn', file: VFX, symbols: ['VFXManager.impact', 'VFXManager.sparkBurst'] },
   { group: 'Hình vẽ và hiệu ứng', goal: 'Số sát thương hiện bao lâu', file: NUMBERS, symbols: ['LIFETIME'] },
 

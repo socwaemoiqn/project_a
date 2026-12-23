@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { ANIMATION_TIMING } from '../../data/characterConfig';
+import { DEFAULT_SPRITE_EFFECTS_ENABLED } from '../../data/spriteEffects';
 import { drawTaijiYang, drawTrigrams } from '../core/bagua';
+import { SpriteEffects } from './SpriteEffects';
 
 const VERTEX = /* glsl */ `
   varying vec3 vPos;
@@ -147,6 +149,8 @@ const SHOCKWAVE_POOL = 10;
 const BOLT_POOL = 24;
 const BOLT_TIME = 0.22;
 const BOLT_WIDTH = 0.9;
+/** Độ cao nơi tia sét giáng bắt đầu. */
+const SKY_HEIGHT = 6;
 /** Đoá sen của Thanh Liên Trận nở ra rồi tan trong chừng này giây. */
 const PULSE_TIME = 0.55;
 const FLASH_POOL = 5;
@@ -235,6 +239,9 @@ export class Telegraph {
 /** Hiệu ứng hình ảnh dùng pool. Mọi hiệu ứng trong suốt đều nằm ở đây (trừ bóng tiếp xúc của rig). */
 export class VFXManager {
   readonly group = new THREE.Group();
+  readonly sprites = new SpriteEffects();
+  /** Dùng sprite sheet cho sét giáng và cú dậm. Tắt, hoặc ảnh chưa tải xong, thì dùng shader. */
+  isSpriteEnabled = DEFAULT_SPRITE_EFFECTS_ENABLED;
 
   private readonly mist = new ParticlePool(
     64,
@@ -383,7 +390,7 @@ export class VFXManager {
     this.light.position.y = 1;
     this.group.add(
       this.light, this.mist.mesh, this.sparks.mesh, this.guard, this.guardSeal, this.magic, this.tipGlow,
-      this.pulse,
+      this.pulse, this.sprites.group,
     );
   }
 
@@ -491,6 +498,30 @@ export class VFXManager {
     fx.mesh.position.set(fromX, fromY, fromZ);
     fx.mesh.scale.set(BOLT_WIDTH, length, 1);
     this.start(fx, color);
+  }
+
+  /** Sét từ trời giáng xuống một điểm. Vòng sóng trên sàn cho biết đúng bán kính nổ. */
+  lightningStrike(x: number, z: number, radius: number, billboard: THREE.Quaternion, color: number): void {
+    this.shockwave(x, z, radius, color);
+    if (this.isSpriteEnabled && this.sprites.play('lightning', x, z, true)) return;
+    this.bolt(x, SKY_HEIGHT, z, x, 0, z, billboard, color);
+  }
+
+  /** Cú dậm làm nứt sàn. Vòng sóng cho biết đúng tầm của đòn. */
+  groundSlam(x: number, z: number, radius: number, color: number): void {
+    this.shockwave(x, z, radius, color);
+    if (this.isSpriteEnabled && this.sprites.play('groundSlam', x, z, true)) return;
+    this.mistRing(x, z, radius * 0.6, 10);
+  }
+
+  /** Rồng của Giáng Long Chưởng nổ ở cuối đường bay. Vòng sóng cho biết đúng bán kính nổ. */
+  dragonBlast(x: number, z: number, radius: number, color: number): void {
+    this.shockwave(x, z, radius, color);
+    this.shockwave(x, z, radius * 0.6, 0xffd46a);
+    this.mistRing(x, z, radius * 0.45, 16);
+    this.flashLight(x, 1.6, z, color, 14);
+    this.sparkBurst(x, 1, z, 0, 36, 0xffd46a);
+    if (!this.isSpriteEnabled || !this.sprites.play('dragonBlast', x, z, true)) this.impact(x, 1, z, 0, color, 3.2);
   }
 
   /** Một hạt đuôi phía sau vật thể đang bay. */
@@ -605,6 +636,7 @@ export class VFXManager {
   }
 
   update(dt: number, camera: THREE.Camera): void {
+    this.sprites.update(dt, camera);
     this.mist.update(dt, camera.quaternion);
     this.sparks.update(dt, camera.quaternion);
     for (let i = 0; i < SLASH_POOL; i++) {
