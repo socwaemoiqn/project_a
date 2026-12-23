@@ -28,6 +28,18 @@
 | `EnemyRenderer` | Tạo sẵn chỗ vẽ 220 con cho mọi loại quái và cập nhật hết mỗi frame, kể cả loại không có trong màn | 8 |
 | `ArenaBuilder` | Một sân cố định. Đã có trong checklist của Phase 8 | 8 |
 
+## Thảo luận trước khi sửa code
+
+> **Dừng ở đây trước khi sửa code.** Bàn với người dùng từng rủi ro dưới đây cùng mục "Cần chốt", và chỉ bắt đầu khi người dùng đồng ý. Cách làm nằm ở "Thảo luận rủi ro trước khi sửa code" trong [README.md](README.md).
+
+| Rủi ro hoặc phần phức tạp | Ảnh hưởng nếu làm sai | Cần bàn |
+| --- | --- | --- |
+| Viết lại phần lõi đang chạy tốt: vũ khí, đòn quái, chỉ số, `SandboxEngine` | Lỗi hoặc lệch cân bằng ở chỗ người chơi không thấy ngay | Làm hết một lần hay chia nhỏ, và mốc so sánh nào đủ tin |
+| Người chơi không thấy gì mới sau phase này | Mất thời gian trước khi có tính năng | Có dời mục 6 ra sau Phase 6 không |
+| Dễ làm khung quá tổng quát | Code khó hiểu hơn trước | Danh sách kiểu tối thiểu thật sự cần cho Phase 6 |
+
+- [ ] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
+
 ## Checklist theo thứ tự
 
 ### 0. Chốt mốc so sánh
@@ -65,6 +77,13 @@
 
 ### 7. Cập nhật tài liệu
 - [ ] Sửa `CLAUDE.md`, trang `#/dev` và skill `add-game-content` theo cách làm mới.
+
+### 8. Chuẩn bị cho trang admin
+- [ ] Số liệu của vũ khí, quái, boss và đòn đặt trong dữ liệu có khuôn (schema), có kiểm tra lỗi khi nạp. Sai kiểu hoặc thiếu trường thì báo rõ, không chạy với giá trị hỏng.
+- [ ] Chuyển dần số liệu từ file code sang file JSON trong `src/data/`, mỗi lần chỉ một nhóm. Làm xong nhóm nào thì nhóm đó đọc được từ JSON.
+- [ ] Cấu trúc dữ liệu có số phiên bản, để trang admin và bản lưu không bị lệch khi đổi khuôn.
+
+Mục tiêu của đợt này không phải là trang admin. Chỉ là để sau này trang admin đọc ghi được mà không phải sửa lại mỗi lần đổi cấu trúc. Chi tiết lộ trình ở [README.md](README.md), mục "Trang admin chỉnh số liệu".
 
 ## Tiêu chí xong
 

@@ -4,6 +4,18 @@
 
 **Cần có trước:** Phase 11 (shop), Phase 12 (Chương 1 đã chơi trọn). Không phụ thuộc Phase 14 và 15. **Cỡ:** lớn.
 
+## Thảo luận trước khi sửa code
+
+> **Dừng ở đây trước khi sửa code.** Bàn với người dùng từng rủi ro dưới đây cùng mục "Cần chốt", và chỉ bắt đầu khi người dùng đồng ý. Cách làm nằm ở "Thảo luận rủi ro trước khi sửa code" trong [README.md](README.md).
+
+| Rủi ro hoặc phần phức tạp | Ảnh hưởng nếu làm sai | Cần bàn |
+| --- | --- | --- |
+| Xác suất và giá của Đổ thạch | Luôn có lời thành máy in tiền, hoặc luôn lỗ nên không ai chơi | Tỉ lệ hoàn tiền trung bình mong muốn, chạy mô phỏng trước khi làm giao diện |
+| Cảm giác cờ bạc | Người chơi thấy buộc phải cắt đá | Loại phần thưởng, và mức bảo hiểm |
+| Cường hoá thêm một lớp sức mạnh | Phải đo lại mọi map | Lấy phần nào từ trần sức mạnh |
+
+- [ ] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
+
 ## Checklist theo thứ tự
 
 ### 1. Thợ rèn

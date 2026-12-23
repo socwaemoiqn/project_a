@@ -4,6 +4,18 @@
 
 **Cần có trước:** Phase 11 (shop, nhiệm vụ), Phase 12 (Chương 1 đã chơi trọn). Không phụ thuộc Phase 13 và 15. **Cỡ:** vừa.
 
+## Thảo luận trước khi sửa code
+
+> **Dừng ở đây trước khi sửa code.** Bàn với người dùng từng rủi ro dưới đây cùng mục "Cần chốt", và chỉ bắt đầu khi người dùng đồng ý. Cách làm nằm ở "Thảo luận rủi ro trước khi sửa code" trong [README.md](README.md).
+
+| Rủi ro hoặc phần phức tạp | Ảnh hưởng nếu làm sai | Cần bàn |
+| --- | --- | --- |
+| Thêm hai nguồn sức mạnh: pháp bảo và bộ trang bị | Vượt trần sức mạnh, phải đo lại mọi map | Lấy phần nào từ trần sức mạnh |
+| Nguyên liệu bắt đánh lại map cũ | Thành cày cuốc nhàm chán | Số lần đánh lại chấp nhận được cho một công thức |
+| Đan dược mang vào ván | Thành món bắt buộc trước mỗi boss | Tác dụng nhỏ đến mức nào thì vẫn đáng dùng |
+
+- [ ] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
+
 ## Checklist theo thứ tự
 
 ### 1. Nguyên liệu

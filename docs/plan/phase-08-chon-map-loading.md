@@ -10,6 +10,18 @@
 - `StageDefinition` có thời lượng, cấp tối đa, độ khó và boss, nhưng chưa có danh sách quái. Mọi màn dùng chung mọi loại quái theo `spawn.from`.
 - Mới có 3 loại quái và 1 boss, nên map mới cần thêm quái để khác nhau thật sự.
 
+## Thảo luận trước khi sửa code
+
+> **Dừng ở đây trước khi sửa code.** Bàn với người dùng từng rủi ro dưới đây cùng mục "Cần chốt", và chỉ bắt đầu khi người dùng đồng ý. Cách làm nằm ở "Thảo luận rủi ro trước khi sửa code" trong [README.md](README.md).
+
+| Rủi ro hoặc phần phức tạp | Ảnh hưởng nếu làm sai | Cần bàn |
+| --- | --- | --- |
+| Đổi nhiều code nhất: sân, đợt quái, vẽ quái, va chạm | Hỏng phần đang chạy, rò rỉ bộ nhớ GPU khi đổi map | Làm và kiểm tra riêng mục 1 trước khi đi tiếp |
+| Sân rộng hơn | Lệch cách boss lao, tầm vũ khí, mật độ quái và cân bằng | Kích thước sân, có giữ sân hiện tại làm mốc không |
+| Mỗi map cần quái mới | Phần hình vẽ tốn công hơn phần code | Số quái mới tối thiểu cho map thứ hai |
+
+- [ ] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
+
 ## Checklist theo thứ tự
 
 ### 1. Biến sân thành dữ liệu

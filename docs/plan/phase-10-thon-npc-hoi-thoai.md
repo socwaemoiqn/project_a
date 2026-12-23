@@ -12,6 +12,18 @@
 
 Phase 8B đã làm bản đơn giản của phần 1, 3 và 4. Phase này mở rộng, không làm lại. Mục nào đã xong thì đánh dấu.
 
+## Thảo luận trước khi sửa code
+
+> **Dừng ở đây trước khi sửa code.** Bàn với người dùng từng rủi ro dưới đây cùng mục "Cần chốt", và chỉ bắt đầu khi người dùng đồng ý. Cách làm nằm ở "Thảo luận rủi ro trước khi sửa code" trong [README.md](README.md).
+
+| Rủi ro hoặc phần phức tạp | Ảnh hưởng nếu làm sai | Cần bàn |
+| --- | --- | --- |
+| Đi lại trong thôn có thể làm chậm việc vào trận | Người chơi thấy phiền sau vài ván | Kết quả chơi thử của Phase 8B, có lối vào trận nhanh không |
+| Khối lượng chữ lớn, hai ngôn ngữ | Thiếu bản dịch, điều kiện thoại chồng chéo | Số câu cho mỗi NPC, ai duyệt lời thoại |
+| Chuyển qua lại giữa thôn và map | Rò rỉ bộ nhớ, hệ thống chiến đấu chưa được đặt lại | Cách kiểm tra khi đổi qua lại nhiều lần |
+
+- [ ] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
+
 ## Checklist theo thứ tự
 
 ### 1. Chế độ thôn trong engine
