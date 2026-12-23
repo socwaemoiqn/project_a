@@ -1,9 +1,11 @@
 import {
-  POWER_CURVE, RANK_GROWTH, STAGES, THREAT, WAVE_RULES, type Curve, type EnemyRank, type StageId,
+  LEVEL_PACE, POWER_CURVE, PRESSURE, RANK_GROWTH, THREAT, WAVE_RULES, type Curve, type EnemyRank, type StageDefinition,
 } from '../../data/difficulty';
 import { ENEMIES, HORDE, type EnemyDefinition, type EnemyId } from '../../data/enemies';
 
 export const ENEMY_IDS = Object.keys(ENEMIES) as EnemyId[];
+/** Số bước khi cộng dồn XP của cả màn. */
+const XP_STEPS = 600;
 const RANKS = Object.keys(RANK_GROWTH) as EnemyRank[];
 
 /** Hệ số nhân với chỉ số gốc của quái. */
@@ -14,7 +16,7 @@ export interface PowerScale {
 
 const evaluate = (curve: Curve, n: number): number => curve.base + curve.linear * n + curve.quadratic * n * n;
 
-/** Độ nguy hiểm của một con ở đợt 1, xem `THREAT`. Luôn từ 1 trở lên sau khi làm tròn. */
+/** Độ nguy hiểm của một con lúc mở màn, xem `THREAT`. Luôn từ 1 trở lên sau khi làm tròn. */
 export function threatOf({ maxHp, contactDamage }: Pick<EnemyDefinition, 'maxHp' | 'contactDamage'>): number {
   const { hpUnit, damageUnit, hpWeight } = THREAT;
   return (maxHp / hpUnit) ** hpWeight * (contactDamage / damageUnit) ** (1 - hpWeight);
@@ -24,28 +26,57 @@ export function threatOf({ maxHp, contactDamage }: Pick<EnemyDefinition, 'maxHp'
 export const xpOf = (definition: EnemyDefinition): number => Math.max(1, Math.round(threatOf(definition)));
 
 /**
- * Nơi duy nhất biến số đợt và màn thành độ khó: quái mạnh lên bao nhiêu, mỗi đợt có những con nào, ra nhanh hay
- * chậm. Quái trong bầy, và boss sau này, đều lấy hệ số từ `scaleFor`.
+ * Nơi duy nhất biến thời gian đã qua của màn thành độ khó: quái mạnh lên bao nhiêu, mỗi đợt có những con nào, ra nhanh
+ * hay chậm, và mỗi cấp cần bao nhiêu XP. Quái trong bầy, và boss sau này, đều lấy hệ số từ `scaleFor`.
  */
 export class DifficultySystem {
   /** Cập nhật tại chỗ mỗi khi sang đợt. */
   private readonly scales: Readonly<Record<EnemyRank, PowerScale>> = {
     minion: { hp: 1, damage: 1 }, elite: { hp: 1, damage: 1 }, boss: { hp: 1, damage: 1 },
   };
+  /** XP để lên từ cấp `i + 1` sang cấp kế. */
+  private xpTable: readonly number[] = [];
+  private elapsed = 0;
+  /** Mức áp lực của đợt hiện tại, đứng yên cho tới đợt kế. */
+  private pressure = 0;
 
-  constructor(private readonly stage: StageId) {
-    this.setWave(1);
+  constructor(private stage: StageDefinition) {
+    this.load(stage);
   }
 
-  /** Quái sinh ra từ lúc này dùng độ khó của đợt `wave`. Con đang sống giữ nguyên chỉ số. */
-  setWave(wave: number): void {
-    const n = Math.max(0, wave - 1);
-    const { power } = STAGES[this.stage];
+  get maxLevel(): number {
+    return this.stage.maxLevel;
+  }
+  get durationMinutes(): number {
+    return this.stage.durationMinutes;
+  }
+
+  /** Chuyển sang màn khác và bắt đầu lại từ đầu. */
+  load(stage: StageDefinition): void {
+    this.stage = stage;
+    this.xpTable = planXp(stage);
+    this.restart();
+  }
+
+  restart(): void {
+    this.elapsed = 0;
+    this.beginWave();
+  }
+
+  /** Chỉ gọi khi đợt quái đang chạy, để thời gian của màn dừng theo game. */
+  advance(dt: number): void {
+    this.elapsed += dt;
+  }
+
+  /** Chốt độ khó cho đợt sắp ra. Con đang sống giữ nguyên chỉ số. */
+  beginWave(): void {
+    this.pressure = pressureAt(this.elapsed / (this.stage.durationMinutes * 60), this.stage.maxLevel);
+    const { hp, damage } = POWER_CURVE;
     for (const rank of RANKS) {
-      const { hp, damage } = POWER_CURVE;
       const growth = RANK_GROWTH[rank];
-      this.scales[rank].hp = power * (hp.base + (evaluate(hp, n) - hp.base) * growth.hp);
-      this.scales[rank].damage = power * (damage.base + (evaluate(damage, n) - damage.base) * growth.damage);
+      this.scales[rank].hp = this.stage.power * (hp.base + (evaluate(hp, this.pressure) - hp.base) * growth.hp);
+      this.scales[rank].damage =
+        this.stage.power * (damage.base + (evaluate(damage, this.pressure) - damage.base) * growth.damage);
     }
   }
 
@@ -53,34 +84,67 @@ export class DifficultySystem {
     return this.scales[rank];
   }
 
-  /** Ghi số con mỗi loại của đợt `wave` vào `out`. Loại không có `spawn`, như boss, luôn bằng 0. */
-  composeWave(wave: number, out: Record<EnemyId, number>): void {
-    const budget = STAGES[this.stage].budget * evaluate(WAVE_RULES.budget, Math.max(0, wave - 1));
+  /** Ghi số con mỗi loại của một đợt vào `out`. Loại không có `spawn`, như boss, luôn bằng 0. */
+  composeWave(out: Record<EnemyId, number>, pressure = this.pressure): void {
+    const budget = this.stage.budget * evaluate(WAVE_RULES.budget, pressure);
     let total = 0;
-    for (const id of ENEMY_IDS) total += shareAt(id, wave);
+    for (const id of ENEMY_IDS) total += shareAt(id, pressure);
     for (const id of ENEMY_IDS) {
-      const share = shareAt(id, wave);
-      // Loại đã tới đợt của nó thì có ít nhất một con, dù ngân sách còn nhỏ.
+      const share = shareAt(id, pressure);
+      // Loại đã tới lượt thì có ít nhất một con, dù ngân sách còn nhỏ.
       out[id] = share > 0 ? Math.max(1, Math.round((budget * share) / total / threatOf(ENEMIES[id]))) : 0;
     }
   }
 
   /** Số giây trước khi đợt kế tiếp tới. */
-  durationOf(wave: number): number {
-    const { base, perWave, max } = WAVE_RULES.duration;
-    return Math.min(max, base + perWave * Math.max(0, wave - 1));
+  get waveDuration(): number {
+    return durationAt(this.pressure);
   }
 
   /** Khoảng cách giữa hai tốp, để `count` con của đợt ra hết trong `spawnWindow`. */
-  packIntervalOf(wave: number, count: number): number {
+  packIntervalOf(count: number): number {
     const packs = Math.max(1, Math.ceil(count / HORDE.packSize));
-    return Math.max(WAVE_RULES.minPackInterval, (this.durationOf(wave) * WAVE_RULES.spawnWindow) / packs);
+    return Math.max(WAVE_RULES.minPackInterval, (this.waveDuration * WAVE_RULES.spawnWindow) / packs);
+  }
+
+  /** XP để lên cấp kế. Bằng 0 khi đã ở cấp tối đa. */
+  xpNeeded(level: number): number {
+    return this.xpTable[level - 1] ?? 0;
   }
 }
 
-/** Phần ngân sách một loại quái được chia ở đợt `wave`, chưa chuẩn hoá. */
-function shareAt(id: EnemyId, wave: number): number {
+/** @param progress phần đã qua của màn. Quá 1 thì độ khó đứng yên. */
+function pressureAt(progress: number, maxLevel: number): number {
+  const { full, fullAtLevel, levelExponent, exponent } = PRESSURE;
+  return full * ((maxLevel - 1) / (fullAtLevel - 1)) ** levelExponent * Math.min(1, progress) ** exponent;
+}
+
+const durationAt = (pressure: number): number =>
+  Math.min(WAVE_RULES.duration.max, WAVE_RULES.duration.base + WAVE_RULES.duration.linear * pressure);
+
+/** Phần ngân sách một loại quái được chia, chưa chuẩn hoá. */
+function shareAt(id: EnemyId, pressure: number): number {
   const { spawn } = ENEMIES[id];
-  if (!spawn || wave < spawn.fromWave) return 0;
-  return spawn.share * Math.min(1, (wave - spawn.fromWave + 1) / WAVE_RULES.rampWaves);
+  if (!spawn || pressure < spawn.from) return 0;
+  return spawn.share * Math.min(1, (pressure - spawn.from + 1) / WAVE_RULES.ramp);
+}
+
+/**
+ * Chia XP mà quái của cả màn mang theo cho các cấp, theo `LEVEL_PACE`. Ngân sách của đợt tính bằng độ nguy hiểm, mà XP
+ * cũng là độ nguy hiểm, nên ngân sách mỗi giây chính là XP mỗi giây.
+ */
+function planXp({ durationMinutes, maxLevel, budget }: StageDefinition): number[] {
+  const { finishAt, exponent, collected, minXp } = LEVEL_PACE;
+  const stepSeconds = (durationMinutes * 60) / XP_STEPS;
+  const earned = [0];
+  for (let i = 0; i < XP_STEPS; i++) {
+    const pressure = pressureAt((i + 0.5) / XP_STEPS, maxLevel);
+    earned.push(earned[i] + (budget * evaluate(WAVE_RULES.budget, pressure) * collected * stepSeconds) / durationAt(pressure));
+  }
+  const earnedBy = (level: number): number => {
+    const step = finishAt * ((level - 1) / (maxLevel - 1)) ** exponent * XP_STEPS;
+    const index = Math.min(XP_STEPS - 1, Math.floor(step));
+    return earned[index] + (earned[index + 1] - earned[index]) * (step - index);
+  };
+  return Array.from({ length: maxLevel - 1 }, (_, i) => Math.max(minXp, Math.round(earnedBy(i + 2) - earnedBy(i + 1))));
 }

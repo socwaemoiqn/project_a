@@ -1,22 +1,26 @@
 /**
- * Máy chơi thử cho skill balance-game: chạy nhanh các ván 10 phút trong trang game và so với mục tiêu.
+ * Máy chơi thử cho skill balance-game: chạy nhanh trọn màn chơi trong trang game và so với mục tiêu.
  * Gọi bằng Playwright MCP `browser_run_code_unsafe` với `filename`. Cần dev server ở cổng 5173.
  * Script đọc trực tiếp trường private của SandboxEngine, nên đổi tên trường trong engine thì phải sửa ở đây.
  */
 async (page) => {
   const URL = 'http://localhost:5173/';
-  const MINUTES = 10;
+  /** Thử một màn chưa có trong game, ví dụ { durationMinutes: 5, maxLevel: 15, power: 1, budget: 1 }. Null là màn hiện tại. */
+  const STAGE = null;
   const RUNS = 4;
-  /** kite: chạy vòng, chém, tung chiêu. idle: đứng yên, chỉ có vũ khí tự động. */
+  /** kite: chạy vòng, tạt qua nhặt Linh Thạch ở gần, chém, tung chiêu. idle: đứng yên, chỉ có vũ khí tự động. */
   const PLANS = [
     { preset: 'swordCultivator', mode: 'kite' },
     { preset: 'spellCultivator', mode: 'kite' },
     { preset: 'swordCultivator', mode: 'idle' },
   ];
-  /** Mục tiêu [thấp nhất, cao nhất], tính trên trung bình các ván. */
+  /**
+   * Mục tiêu [thấp nhất, cao nhất], tính trên trung bình các ván. Mốc thời gian là phần trăm độ dài màn, `level*` là
+   * phần đường đã đi từ cấp 1 đến cấp tối đa, số lần chết quy về mỗi 10 phút. Nhờ vậy dùng chung cho mọi màn.
+   */
   const TARGETS = {
-    kite: { levelAt1: [3, 5], levelAt5: [13, 19], levelAt10: [22, 32], deathsBy3: [0, 2], deathsBy10: [3, 14], maxedAt: [330, 600] },
-    idle: { deathsBy3: [2, 12], deathsBy10: [15, 80] },
+    kite: { levelAt10: [0.08, 0.2], levelAt50: [0.5, 0.75], levelAt100: [0.88, 1], deathsBy30: [0, 2], deathsBy100: [3, 14], maxedAt: [0.45, 1] },
+    idle: { deathsBy30: [2, 12], deathsBy100: [15, 80] },
   };
 
   await page.setViewportSize({ width: 1600, height: 900 });
@@ -31,8 +35,10 @@ async (page) => {
   });
   await page.waitForFunction(() => window.__engine);
 
-  const play = (plan) => page.evaluate(({ preset, mode, minutes }) => {
+  const play = (plan) => page.evaluate(({ preset, mode, stage }) => {
     const e = window.__engine;
+    if (stage) e.difficulty.load(stage);
+    const minutes = e.difficulty.durationMinutes;
     cancelAnimationFrame(e.frame);
     e.bus.emit('cmd:mute', { muted: true });
     e.bus.emit('cmd:horde', { isEnabled: false });
@@ -40,9 +46,15 @@ async (page) => {
     for (let i = 0; i < 60; i++) e.simulate(1 / 60);
     e.bus.emit('cmd:horde', { isEnabled: true });
     const { player, combat, upgrades } = e;
+    const isMaxed = () => {
+      const owned = Object.values(upgrades.weaponLevels).filter((level) => level > 0);
+      return owned.length === 3 && owned.every((level) => level >= 5);
+    };
     const dt = 1 / 60;
     let deaths = 0, damage = 0, damageMark = 0, killMark = combat.kills, maxedAt = null, peak = 0;
     const rows = [];
+    const marks = [];
+    let gem = null;
     // Hết máu thì sandbox làm đầy lại, nên đếm số lần đó là số lần chết.
     const receive = player.receiveHit;
     player.receiveHit = function (hit) {
@@ -69,8 +81,19 @@ async (page) => {
       }
       if (mode === 'kite') {
         const angle = step * dt * 0.55;
-        const dx = Math.cos(angle) * 6 - player.position.x;
-        const dz = Math.sin(angle) * 5 - player.position.z;
+        // Người chơi thật tạt qua nhặt đá trong tầm mắt. Quét mỗi 10 bước cho nhanh.
+        if (step % 10 === 0) {
+          gem = null;
+          let best = 5;
+          for (const orb of e.pickups.orbs.active) {
+            const distance = Math.hypot(orb.position.x - player.position.x, orb.position.z - player.position.z);
+            if (distance < best) { best = distance; gem = orb.position.clone(); }
+          }
+        }
+        // Xen kẽ 2 giây chạy vòng để không đứng quanh một chỗ.
+        const isGathering = gem && step % 360 < 240;
+        const dx = (isGathering ? gem.x : Math.cos(angle) * 6) - player.position.x;
+        const dz = (isGathering ? gem.z : Math.sin(angle) * 5) - player.position.z;
         const length = Math.hypot(dx, dz) || 1;
         e.input.setVirtualMove(dx / length, dz / length);
         if (step % 20 === 0) e.input.press('attack');
@@ -78,7 +101,8 @@ async (page) => {
       }
       e.simulate(dt);
       peak = Math.max(peak, e.enemies.active.length);
-      if (maxedAt === null && Object.values(upgrades.weaponLevels).every((level) => level === 5)) maxedAt = Math.round(step * dt);
+      if (maxedAt === null && isMaxed()) maxedAt = step / steps;
+      if (step % Math.round(steps / 10) === 0) marks.push({ level: (upgrades.level - 1) / (e.difficulty.maxLevel - 1), deaths });
       if (step % 3600 === 0) {
         rows.push({
           minute: step / 3600, level: upgrades.level, wave: e.spawner.currentWave, deaths, peak,
@@ -92,24 +116,26 @@ async (page) => {
     delete player.receiveHit;
     delete combat.hurt;
     e.input.setVirtualMove(0, 0);
-    return { rows, maxedAt };
-  }, { ...plan, minutes: MINUTES });
+    const evolved = Object.values(upgrades.weaponLevels).filter((level) => level > 5).length;
+    return { rows, marks, maxedAt, minutes, evolved, weapons: { ...upgrades.weaponLevels } };
+  }, { ...plan, stage: STAGE });
 
   const report = [];
   for (const plan of PLANS) {
     const runs = [];
     for (let i = 0; i < RUNS; i++) runs.push(await play(plan));
-    const mean = (pick) => Math.round((runs.reduce((sum, run) => sum + pick(run), 0) / runs.length) * 10) / 10;
+    const mean = (pick) => Math.round((runs.reduce((sum, run) => sum + pick(run), 0) / runs.length) * 100) / 100;
     const measured = {
-      levelAt1: mean((r) => r.rows[0].level), levelAt5: mean((r) => r.rows[4].level), levelAt10: mean((r) => r.rows[9].level),
-      deathsBy3: mean((r) => r.rows[2].deaths), deathsBy10: mean((r) => r.rows[9].deaths),
-      maxedAt: mean((r) => r.maxedAt ?? MINUTES * 60),
+      levelAt10: mean((r) => r.marks[0].level), levelAt50: mean((r) => r.marks[4].level), levelAt100: mean((r) => r.marks[9].level),
+      deathsBy30: mean((r) => (r.marks[2].deaths * 10) / r.minutes), deathsBy100: mean((r) => (r.marks[9].deaths * 10) / r.minutes),
+      maxedAt: mean((r) => r.maxedAt ?? 1),
+      evolved: mean((r) => r.evolved),
     };
     const misses = Object.entries(TARGETS[plan.mode])
       .filter(([key, [low, high]]) => measured[key] < low || measured[key] > high)
       .map(([key, [low, high]]) => `${key} = ${measured[key]}, cần ${low}..${high}`);
     report.push({
-      plan: `${plan.preset} ${plan.mode}`, isBalanced: misses.length === 0, misses, measured,
+      plan: `${plan.preset} ${plan.mode}`, isBalanced: misses.length === 0, misses, measured, weapons: runs.map((r) => Object.entries(r.weapons).filter(([, level]) => level > 0).map(([id, level]) => `${id} ${level}`).join(', ')),
       minutes: runs[0].rows.map((r) => `${r.minute}: cấp ${r.level}, đợt ${r.wave}, diệt ${r.kills}, dps ${r.dps}, đông nhất ${r.peak}, chết ${r.deaths}, đá ${r.orbs}`),
     });
   }

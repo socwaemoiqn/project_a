@@ -34,8 +34,11 @@ export interface EnemyDefinition {
   radius: number;
   /** Hạng quyết định máu và sát thương tăng nhanh hay chậm theo đợt. */
   rank: EnemyRank;
-  /** Bắt đầu xuất hiện từ đợt nào và chiếm bao nhiêu phần ngân sách của đợt. Bỏ trống thì không tự ra theo đợt. */
-  spawn?: { fromWave: number; share: number };
+  /**
+   * `from` là mức áp lực bắt đầu xuất hiện (0 là mở màn, xem `PRESSURE` trong `difficulty.ts`), `share` là phần ngân
+   * sách của đợt. Bỏ trống thì không tự ra theo đợt.
+   */
+  spawn?: { from: number; share: number };
   contactDamage: number;
   /** Lực đẩy lùi người chơi khi chạm trúng. */
   contactKnockback: number;
@@ -63,7 +66,7 @@ export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = {
     moveSpeed: 3.3,
     radius: 0.32,
     rank: 'minion',
-    spawn: { fromWave: 1, share: 3 },
+    spawn: { from: 0, share: 3 },
     contactDamage: 5,
     contactKnockback: 3.5,
     attackInterval: 0.9,
@@ -79,7 +82,7 @@ export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = {
     moveSpeed: 2.5,
     radius: 0.45,
     rank: 'minion',
-    spawn: { fromWave: 2, share: 4 },
+    spawn: { from: 1, share: 4 },
     contactDamage: 9,
     contactKnockback: 5,
     attackInterval: 1.1,
@@ -99,7 +102,7 @@ export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = {
     moveSpeed: 1.25,
     radius: 0.75,
     rank: 'elite',
-    spawn: { fromWave: 3, share: 3 },
+    spawn: { from: 2, share: 3 },
     contactDamage: 18,
     contactKnockback: 8,
     attackInterval: 1.6,

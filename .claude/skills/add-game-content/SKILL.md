@@ -54,13 +54,14 @@ Quy tắc chung:
 
 - [ ] Boss có ít nhất một phase, phase đầu có `belowHp: 1`, và mọi đòn đánh có `telegraph` đủ để người chơi kịp phản ứng.
 - [ ] Nếu UI hiển thị tên, thêm tên đã dịch: một `Record<EnemyId, string>` trong `Strings`, điền cho cả hai ngôn ngữ.
-- [ ] Quái thường: thêm id vào `EnemyId` và `ENEMIES`, gồm `rank` và `spawn`. Số con mỗi đợt, XP và độ khó theo đợt tự tính. Thêm hình vào `ART` trong `src/engine/entities/enemyArt.ts` (một hàng frame, quay mặt sang phải, trục giữa là trục lật). `EnemyRenderer` tự tạo batch.
+- [ ] Quái thường: thêm id vào `EnemyId` và `ENEMIES`, gồm `rank` và `spawn`. Số con mỗi đợt, XP và độ khó theo màn tự tính. Thêm hình vào `ART` trong `src/engine/entities/enemyArt.ts` (một hàng frame, quay mặt sang phải, trục giữa là trục lật). `EnemyRenderer` tự tạo batch.
 - [ ] Boss là mục tiêu lẻ: triển khai `CombatTarget` và đăng ký bằng `SandboxEngine.addTarget`. Máu và sát thương nhân với `DifficultySystem.scaleFor('boss')`.
 - [ ] Chạy máy chơi thử theo skill `balance-game`.
 
 ### Vũ khí tự động và tu vi
 
-- [ ] Thêm id vào `WeaponId` hoặc `PassiveId`, rồi mục trong `WEAPONS` hoặc `PASSIVES`. Trình biên dịch chỉ ra các bảng còn thiếu: cấp ban đầu trong `UpgradeSystem`, hình trong `weaponIcons.tsx`, chữ trong `locale.ts`.
+- [ ] Thêm id vào `WeaponId` hoặc `PassiveId`, rồi mục trong `WEAPONS` hoặc `PASSIVES`. Trình biên dịch chỉ ra các bảng còn thiếu: cấp ban đầu trong `UpgradeSystem`, hồi chiêu trong `WeaponSystem`, tiếng trong `WEAPON_SOUNDS`, hình trong `weaponIcons.tsx`, chữ trong `locale.ts` (`upgrades` và `evolutions`).
+- [ ] Vũ khí phải có `evolution` gắn với một tu vi chưa vũ khí nào dùng, vì thẻ tu vi chỉ hiện một vũ khí đi kèm. Chỉ số mới muốn hiện trên thẻ thì thêm vào `WeaponStat`.
 - [ ] Vũ khí mới cần phần chạy riêng trong `WeaponSystem.update`, gây sát thương qua `CombatSystem.hurt`, và màu `[data-weapon='...']` trong `global.css`. **Trình biên dịch không phát hiện nếu bạn quên bước này.**
 
 ## 3. Kiểm tra

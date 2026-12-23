@@ -41,7 +41,7 @@ src/engine/      TypeScript + Three.js thuần. Không bao giờ import React ha
                  Projectile (phi kiếm), XPOrb (Linh Thạch), SpriteBatch (vẽ hai loại này)
   systems/       SpawnSystem (đợt quái, di chuyển, tách bầy), CombatSystem (sát thương hai chiều),
                  EnemyAttackSystem (đòn riêng có cảnh báo), OffscreenTracker (hướng quái ngoài khung hình),
-                 DifficultySystem (độ khó theo đợt và màn),
+                 DifficultySystem (độ khó và XP theo thời gian của màn),
                  WeaponSystem (vũ khí tự động), PickupSystem (Linh Thạch), ItemSystem (vật phẩm rơi), UpgradeSystem (XP, bốc thẻ)
   sandbox/       SandboxEngine (nơi lắp ráp và vòng lặp), ArenaBuilder, TrainingDummy,
                  VFXManager, DamageNumbers
@@ -59,10 +59,11 @@ src/components/  UI React. Chỉ import từ engine những gì cần để moun
 - Mỗi nhân vật chỉ có một cửa nhận sát thương: `CharacterController.receiveHit`. Những thứ người chơi đánh trúng được thì triển khai `CombatTarget`. Mục tiêu lẻ đăng ký qua `SandboxEngine.addTarget`; `TrainingDummy` là ví dụ mẫu, gồm cả cách báo trước đòn đánh bằng `Telegraph`.
 - Quái trong bầy không đăng ký từng con: `Enemy` nằm trong `ObjectPool`, `SpawnSystem` dựng lại `SpatialHashGrid` mỗi frame và `CombatSystem` tìm mục tiêu qua lưới. Chỉ số trong lưới là chỉ số của `pool.active`, nên chỉ được `release` trong `SpawnSystem.update`, trước khi dựng lưới.
 - Đòn riêng của quái khai báo ở trường `special` trong `src/data/enemies.ts` và chạy qua `EnemyAttackSystem`. Mọi đòn của bầy lên người chơi đi qua `CombatSystem.hitPlayer`, nơi gọi `receiveHit` rồi xử lý đỡ đòn và thời gian nghỉ của bầy.
-- Độ khó chỉ có một nơi: đường cong trong `src/data/difficulty.ts`, áp dụng bởi `DifficultySystem`. Chỉ số trong `enemies.ts` là chỉ số ở đợt 1; số con mỗi đợt, XP, máu và sát thương theo đợt đều tự tính. Quái, boss hay màn mới phải đi qua đó, và kiểm tra bằng skill `balance-game`.
-- Vũ khí tự động khai báo trong `src/data/weapons.ts` và chạy qua `WeaponSystem`. Chúng gây sát thương bằng `CombatSystem.hurt`, cửa chung với đòn chém và chiêu, nên quái chết kiểu nào cũng rơi Linh Thạch qua `onKill`.
+- Độ khó chỉ có một nơi: đường cong trong `src/data/difficulty.ts`, áp dụng bởi `DifficultySystem`. Độ khó đi theo phần thời gian đã qua của màn (`PRESSURE`), không theo số đợt. Chỉ số trong `enemies.ts` là chỉ số lúc mở màn; số con mỗi đợt, máu, sát thương và XP cần cho từng cấp đều tự tính từ `durationMinutes` và `maxLevel` trong `STAGES`. Quái, boss hay màn mới phải đi qua đó, và kiểm tra bằng skill `balance-game`.
+- Vũ khí tự động khai báo trong `src/data/weapons.ts` và chạy qua `WeaponSystem`. Chúng gây sát thương bằng `CombatSystem.hurt`, cửa chung với đòn chém và chiêu (tham số `style` quyết định hiệu ứng), nên quái chết kiểu nào cũng rơi Linh Thạch qua `onKill`.
+- Mỗi ván mang tối đa `WEAPON_SLOTS` vũ khí. Dạng tiến hoá là cấp kế sau cấp cuối của `levels`, khai báo ở `evolution`.
 - Tu vi là các hệ số nhân trong `UpgradeSystem.stats`. `CharacterController` nhận chúng qua `CharacterModifiers`; không sửa trực tiếp preset.
-- Trạng thái LEVEL_UP: `SandboxEngine` ngừng gọi `simulate` nhưng vẫn vẽ, cho tới khi nhận `cmd:upgrade`. Tạm dừng (`cmd:pause`) cũng theo cách này. Hệ thống gameplay mới phải được gọi trong `simulate` để dừng theo.
+- Trạng thái LEVEL_UP: `SandboxEngine` ngừng gọi `simulate` nhưng vẫn vẽ, cho tới khi nhận `cmd:upgrade` hoặc `cmd:skip`. Tạm dừng (`cmd:pause`) cũng theo cách này. Hệ thống gameplay mới phải được gọi trong `simulate` để dừng theo.
 - Quái không dùng rig nhiều part. `EnemyRenderer` vẽ mỗi loại bằng một `InstancedMesh`, vẫn theo quy tắc billboard, `alphaTest` và `customDepthMaterial`.
 
 ### Trạng thái animation

@@ -1,5 +1,5 @@
 export type SfxName = 'swing' | 'hurt' | 'clang' | 'step' | 'slam' | 'impact' | 'shoot' | 'warning' | 'slay' | 'wave' | 'perfect' | 'guardBreak' | 'dash' | 'pounce' | 'quake' | 'flyingSword' | 'lotus'
-  | 'gem' | 'levelUp' | 'heal' | 'talisman';
+  | 'gem' | 'levelUp' | 'heal' | 'talisman' | 'thunder' | 'fireWheel';
 
 interface ToneOptions {
   type: OscillatorType;
@@ -111,6 +111,12 @@ export class AudioSFX {
         break;
       case 'lotus':
         this.playTone({ type: 'sine', from: 330, to: 495, duration: 0.35, gain: 0.14 });
+        break;
+      case 'thunder':
+        this.playNoise({ filter: 'bandpass', from: 2400, to: 180, duration: 0.24, gain: 0.2 });
+        break;
+      case 'fireWheel':
+        this.playNoise({ filter: 'bandpass', from: 500, to: 1300, duration: 0.2, gain: 0.14 });
         break;
       case 'gem':
         this.playTone({ type: 'sine', from: 1050, to: 1400, duration: 0.09, gain: 0.09 });

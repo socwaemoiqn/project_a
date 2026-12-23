@@ -1,14 +1,16 @@
 import * as THREE from 'three';
 import { CAMERA_RANGES, DEFAULT_CAMERA, DEFAULT_FOG_ENABLED, type CameraSettingKey, type CameraSettings } from '../../data/cameraConfig';
 import { DASH, TIME_SCALE, TRAINING_DUMMY, type PresetId } from '../../data/characterConfig';
+import { STAGES } from '../../data/difficulty';
 import { ENEMIES, HORDE } from '../../data/enemies';
 import { PILL_HEAL, type ItemId } from '../../data/items';
-import { MAXED_HEAL, XP_ORB } from '../../data/upgrades';
+import { MAXED_HEAL, SKIP_HEAL, XP_ORB, type UpgradeChoice } from '../../data/upgrades';
+import type { WeaponId } from '../../data/weapons';
 import { CharacterController, type HitResult, type IncomingHit } from '../character/CharacterController';
 import { registerProceduralParts } from '../character/CharacterPartsFactory';
 import { loadCharacterSheets } from '../character/SpriteSheetRig';
 import { AssetRegistry } from '../core/AssetRegistry';
-import { AudioSFX } from '../core/AudioSFX';
+import { AudioSFX, type SfxName } from '../core/AudioSFX';
 import type { EventBus } from '../core/EventBus';
 import { InputManager } from '../core/InputManager';
 import { ObjectPool } from '../core/ObjectPool';
@@ -44,6 +46,9 @@ const FOG_RANGE = { near: -6.6, far: 11.4 } as const;
 const FOG_OFF = 1e5;
 /** Các tiếng lặp dày không được phát sát nhau hơn mức này, tính bằng giây thực. */
 const SOUND_GAP = 0.06;
+const WEAPON_SOUNDS: Readonly<Record<WeaponId, SfxName>> = {
+  ngu_kiem: 'flyingSword', kiem_tran: 'flyingSword', thanh_lien: 'lotus', thien_loi: 'thunder', phong_luan: 'fireWheel',
+};
 const DUMMY_SPAWN = { x: 3.6, z: 0 } as const;
 /** Cạnh ô của lưới tìm hàng xóm, bằng đường kính của quái cỡ vừa. */
 const GRID_CELL = ENEMIES.yeu_lang.radius * 2;
@@ -78,7 +83,7 @@ export class SandboxEngine {
   private readonly spawner: SpawnSystem;
   private readonly combat: CombatSystem;
   private readonly enemyAttacks: EnemyAttackSystem;
-  private readonly difficulty = new DifficultySystem('stage_1');
+  private readonly difficulty = new DifficultySystem(STAGES.stage_1);
   private readonly upgrades: UpgradeSystem;
   private readonly weapons: WeaponSystem;
   private readonly pickups: PickupSystem;
@@ -127,7 +132,7 @@ export class SandboxEngine {
     registerProceduralParts(this.assets);
     registerEnemyArt(this.assets);
     loadCharacterSheets(this.assets);
-    this.upgrades = new UpgradeSystem(preset);
+    this.upgrades = new UpgradeSystem(preset, this.difficulty);
     this.player = new CharacterController(this.assets, preset, this.input, this.arena, {
       onAttack: (step) => this.onAttack(step),
       onSkill: () => this.onSkill(),
@@ -185,7 +190,7 @@ export class SandboxEngine {
       player, vfx,
       combat: this.combat,
       upgrades: this.upgrades,
-      onFire: (id) => this.audio.play(id === 'thanh_lien' ? 'lotus' : 'flyingSword'),
+      onFire: (id) => this.audio.play(WEAPON_SOUNDS[id]),
     });
     this.enemyAttacks = new EnemyAttackSystem({
       player, enemies, vfx,
@@ -212,6 +217,8 @@ export class SandboxEngine {
       bus.on('cmd:horde', ({ isEnabled }) => this.spawner.setEnabled(isEnabled)),
       bus.on('cmd:horde-burst', ({ count }) => this.spawner.burst(Math.min(HORDE.maxAlive, Math.max(0, count)))),
       bus.on('cmd:upgrade', ({ index }) => this.chooseUpgrade(index)),
+      bus.on('cmd:reroll', () => this.rerollUpgrades()),
+      bus.on('cmd:skip', () => this.skipUpgrade()),
       bus.on('cmd:pause', ({ isPaused }) => this.setPaused(isPaused)),
       bus.on('cmd:level-up', () => this.collectXp(this.upgrades.xpNeeded - this.upgrades.xp)),
       bus.on('cmd:camera', (settings) => this.setCamera(settings)),
@@ -367,13 +374,37 @@ export class SandboxEngine {
     }
     this.isLevelingUp = true;
     this.audio.stopChannel();
-    this.bus.emit('levelup:change', { level: this.upgrades.level, turn: ++this.levelUpTurn, choices });
+    this.emitOffer(choices);
+  }
+
+  private emitOffer(choices: readonly UpgradeChoice[]): void {
+    const { level, rerollsLeft, canReroll, skipsLeft } = this.upgrades;
+    this.bus.emit('levelup:change', {
+      level, turn: ++this.levelUpTurn, choices, rerolls: rerollsLeft, canReroll, skips: skipsLeft,
+    });
+  }
+
+  private rerollUpgrades(): void {
+    const choices = this.isLevelingUp ? this.upgrades.reroll() : null;
+    if (!choices) return;
+    this.audio.play('gem');
+    this.emitOffer(choices);
+  }
+
+  private skipUpgrade(): void {
+    if (!this.isLevelingUp || !this.upgrades.skip()) return;
+    this.player.heal(SKIP_HEAL);
+    this.continueAfterChoice();
   }
 
   private chooseUpgrade(index: number): void {
     if (!this.isLevelingUp || !this.upgrades.choose(index)) return;
     this.player.refreshModifiers();
     this.emitProgress();
+    this.continueAfterChoice();
+  }
+
+  private continueAfterChoice(): void {
     this.isLevelingUp = false;
     // Lên nhiều cấp một lúc thì bốc tiếp ngay, không để game chạy xen giữa.
     if (this.upgrades.hasPending) this.offerUpgrades();
@@ -387,7 +418,8 @@ export class SandboxEngine {
   }
 
   private emitProgress(): void {
-    this.bus.emit('progress:change', { level: this.upgrades.level, weapons: { ...this.upgrades.weaponLevels } });
+    const { level, isMaxLevel, weaponLevels } = this.upgrades;
+    this.bus.emit('progress:change', { level, isMaxLevel, weapons: { ...weaponLevels } });
   }
 
   private buildScene(): void {
@@ -409,7 +441,7 @@ export class SandboxEngine {
 
     this.scene.add(
       this.arena.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
-      this.weapons.mesh, this.pickups.mesh, this.items.group, this.numbers.mesh,
+      this.weapons.group, this.pickups.mesh, this.items.group, this.numbers.mesh,
     );
     this.updateCamera(1);
   }
