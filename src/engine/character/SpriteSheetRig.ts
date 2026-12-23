@@ -6,7 +6,7 @@ import {
   type SpriteSheetPreset,
 } from '../../data/characterConfig';
 import type { AssetRegistry, CharacterSheetAsset } from '../core/AssetRegistry';
-import { createPartMesh, PIXEL, setCellUv, type Facing } from './CharacterPartsFactory';
+import { createPartMesh, createSilhouette, PIXEL, setCellUv, syncSilhouette, type Facing } from './CharacterPartsFactory';
 import type { Pose } from './ModularCharacterRig';
 
 /** Phần góc xoay thân của tư thế được chuyển thành độ nghiêng cả hình. Nhỏ vì frame đã vẽ sẵn động tác. */
@@ -34,6 +34,7 @@ export class SpriteSheetRig {
   readonly castTip = new THREE.Object3D();
 
   private readonly mesh = createPartMesh('spriteSheet');
+  private readonly silhouette = createSilhouette(this.mesh);
   /** Bản clone riêng của rig: mỗi nhân vật có `offset` riêng nhưng vẫn dùng chung ảnh trên GPU. */
   private texture: THREE.Texture | null = null;
   private sheet: CharacterSheetAsset | null = null;
@@ -78,6 +79,12 @@ export class SpriteSheetRig {
     customDepthMaterial.map = this.texture;
     material.needsUpdate = true;
     customDepthMaterial.needsUpdate = true;
+    syncSilhouette(this.silhouette, this.mesh);
+  }
+
+  /** Màu bóng nhân vật khi bị quái che. */
+  setSilhouetteColor(color: number): void {
+    this.silhouette.material.color.setHex(color);
   }
 
   /** Hiện một ô, đánh số theo từng hàng từ góc trên bên trái. */
@@ -121,5 +128,6 @@ export class SpriteSheetRig {
     this.mesh.geometry.dispose();
     this.mesh.material.dispose();
     this.mesh.customDepthMaterial.dispose();
+    this.silhouette.material.dispose();
   }
 }

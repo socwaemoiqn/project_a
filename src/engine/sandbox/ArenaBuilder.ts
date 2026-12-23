@@ -24,6 +24,13 @@ const PILLARS: readonly (readonly [x: number, z: number, size: number, height: n
   [8.5, 0.5, 1.2, 2],
 ];
 
+/** Bề dày tường bao, dùng để tính cú nhảy của quái. */
+const WALL_THICKNESS = 0.5;
+/** Đỉnh cú nhảy qua tường của quái. Tường cao 0.5. */
+const WALL_HOP_HEIGHT = 0.8;
+/** Cạnh của nền đất ngoài sân. Phải phủ hết vùng quái xuất hiện. */
+const GROUND_SIZE = 130;
+
 /** Bán kính trận đồ Bát Quái khắc giữa sân. Chỉ để trang trí, không ảnh hưởng va chạm. */
 const MEDALLION_RADIUS = 3.2;
 
@@ -38,6 +45,7 @@ export class ArenaBuilder implements CollisionWorld {
 
   constructor() {
     this.group.name = 'arena';
+    this.addGround();
     this.addFloor();
     this.addWalls();
     this.addPillars();
@@ -48,6 +56,12 @@ export class ArenaBuilder implements CollisionWorld {
    * theo mặt cột được giữ lại và nhân vật trượt đi.
    */
   resolveCircle(position: THREE.Vector3, radius: number): void {
+    this.resolvePillars(position, radius);
+    this.clampInside(position, radius);
+  }
+
+  /** Chỉ va chạm với cột. Quái còn ở ngoài sân dùng hàm này để tràn qua tường vào trong. */
+  resolvePillars(position: THREE.Vector3, radius: number): void {
     for (const box of this.boxes) {
       const nearestX = Math.min(box.maxX, Math.max(box.minX, position.x));
       const nearestZ = Math.min(box.maxZ, Math.max(box.minZ, position.z));
@@ -73,9 +87,38 @@ export class ArenaBuilder implements CollisionWorld {
       else if (least === back) position.z = box.minZ - radius;
       else position.z = box.maxZ + radius;
     }
+  }
+
+  /** Giữ một hình tròn ở phía trong bốn bức tường. */
+  clampInside(position: THREE.Vector3, radius: number): void {
     const limit = ARENA_HALF_SIZE - radius;
     position.x = Math.min(limit, Math.max(-limit, position.x));
     position.z = Math.min(limit, Math.max(-limit, position.z));
+  }
+
+  isInside(position: THREE.Vector3, radius: number): boolean {
+    return Math.max(Math.abs(position.x), Math.abs(position.z)) <= ARENA_HALF_SIZE - radius;
+  }
+
+  /** Độ cao phải nhấc chân để nhảy qua tường khi đi từ ngoài vào. Bằng 0 khi ở xa tường. */
+  wallHop(x: number, z: number, radius: number): number {
+    const width = WALL_THICKNESS / 2 + radius;
+    const offset = (Math.max(Math.abs(x), Math.abs(z)) - ARENA_HALF_SIZE - WALL_THICKNESS / 2) / width;
+    return Math.max(0, 1 - offset * offset) * WALL_HOP_HEIGHT;
+  }
+
+  /** Nền đất ngoài sân, để quái có chỗ đứng khi tràn tới từ trong sương. */
+  private addGround(): void {
+    const texture = configurePixelTexture(new THREE.CanvasTexture(paintGround()));
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    texture.repeat.set(GROUND_SIZE / 6, GROUND_SIZE / 6);
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(GROUND_SIZE, GROUND_SIZE).rotateX(-Math.PI / 2),
+      new THREE.MeshLambertMaterial({ map: texture }),
+    );
+    ground.position.y = -0.03; // Dưới sàn đấu, để hai mặt không tranh nhau độ sâu.
+    ground.receiveShadow = true;
+    this.group.add(ground);
   }
 
   private addFloor(): void {
@@ -223,6 +266,33 @@ function paintFloor(): HTMLCanvasElement {
     paintMoss(ctx, random, i % 2 ? seam : along, i % 2 ? along : seam, 10 + Math.floor(random() * 26), size);
   }
   for (let i = 0; i < 6; i++) paintMoss(ctx, random, random() * size, random() * size, 22, size);
+  return canvas;
+}
+
+/** Đất rừng tối ngoài sân, lác đác rêu và đá vụn. */
+function paintGround(): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  const size = 96;
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return canvas;
+  const random = createRandom(59);
+  const shades = ['#1f3a31', '#2c4f42', '#335a49'];
+  ctx.fillStyle = '#26453a';
+  ctx.fillRect(0, 0, size, size);
+  for (let i = 0; i < 420; i++) {
+    ctx.fillStyle = shades[i % 3];
+    ctx.fillRect(Math.floor(random() * size), Math.floor(random() * size), 2, 1);
+  }
+  for (let i = 0; i < 7; i++) paintMoss(ctx, random, random() * size, random() * size, 26, size);
+  for (let i = 0; i < 10; i++) {
+    const x = Math.floor(random() * (size - 3));
+    const y = Math.floor(random() * (size - 2));
+    ctx.fillStyle = '#1a302a';
+    ctx.fillRect(x, y + 1, 3, 1);
+    ctx.fillStyle = '#5d7f73';
+    ctx.fillRect(x, y, 3, 1);
+  }
   return canvas;
 }
 

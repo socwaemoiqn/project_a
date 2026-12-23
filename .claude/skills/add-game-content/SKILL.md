@@ -13,8 +13,9 @@ Nội dung là dữ liệu có kiểu trong `src/data/`. Engine đọc dữ li�
 | --- | --- | --- |
 | Preset trang bị hoặc nhân vật | `CHARACTER_PRESETS` trong `src/data/characterConfig.ts`, cùng hình vẽ | Có |
 | Chỉ số vũ khí của một preset | trường `weapon` của preset (`WeaponPreset`) | Có |
-| Quái | `src/data/enemies.ts` | Tạo khi thêm quái đầu tiên |
-| Boss | `src/data/enemies.ts`, `kind: 'boss'` | Tạo khi thêm quái đầu tiên |
+| Quái | `ENEMIES` trong `src/data/enemies.ts`, cùng hình vẽ | Có |
+| Đợt quái | `WAVES` trong `src/data/enemies.ts` | Có |
+| Boss | `src/data/enemies.ts` | Chưa có hệ thống boss |
 | Vũ khí mọi nhân vật đều dùng được | `src/data/weapons.ts` | Tạo khi thêm vũ khí đầu tiên |
 
 Kiểm tra file trước, vì bảng này có thể đã cũ. Nếu engine chưa có hệ thống dùng nội dung đó (ví dụ chưa có bộ spawn quái), hãy báo cho người dùng: chỉ thêm dữ liệu thì nội dung chưa xuất hiện trong game. Không tự ý xây hệ thống còn thiếu, và tôn trọng mốc duyệt phase trong `CLAUDE.md`.
@@ -25,7 +26,7 @@ Nếu người dùng không cho chỉ số, chọn giá trị dựa theo các m�
 
 Quy tắc chung:
 
-- [ ] Id viết lower camelCase và thuộc một union các string literal.
+- [ ] Id viết lower camelCase (riêng `EnemyId` dùng snake_case theo yêu cầu của người dùng, ví dụ `am_hon`) và thuộc một union các string literal.
 - [ ] Bảng có kiểu `Readonly<Record<Id, Definition>>`, để mục bị thiếu hoặc sai tên không biên dịch được.
 - [ ] Ghi rõ đơn vị trong comment tiếng Việt: giây, đơn vị world, radian, tỉ lệ 0..1. Màu là số `0xrrggbb`.
 - [ ] File dữ liệu không import Three.js, không chứa hàm hay tên hiển thị.
@@ -49,63 +50,10 @@ Quy tắc chung:
 
 ### Quái hoặc boss
 
-Nếu chưa có `src/data/enemies.ts`, bắt đầu từ mẫu sau và bỏ những trường không cần:
-
-```ts
-export type EnemyId = 'slime' | 'ogreKing';
-
-interface EnemyBase {
-  maxHp: number;
-  /** Đơn vị world mỗi giây. */
-  moveSpeed: number;
-  /** Bán kính va chạm trên mặt sàn, theo đơn vị world. */
-  radius: number;
-  contactDamage: number;
-  /** 0 là bị đẩy lùi hoàn toàn, 1 là không thể bị đẩy. */
-  knockbackResistance: number;
-  xpReward: number;
-}
-
-export interface NormalEnemy extends EnemyBase {
-  kind: 'normal';
-}
-
-export interface BossPhase {
-  /** Phase bắt đầu khi HP giảm đến tỉ lệ này, 0..1. Xếp các phase từ cao xuống thấp. */
-  belowHp: number;
-  attackDamage: number;
-  /** Số giây cảnh báo nhìn thấy được trước khi đòn đánh trúng. */
-  telegraph: number;
-  /** Số giây giữa hai đòn. */
-  cooldown: number;
-}
-
-export interface BossEnemy extends EnemyBase {
-  kind: 'boss';
-  phases: readonly [BossPhase, ...BossPhase[]];
-}
-
-export type EnemyDefinition = NormalEnemy | BossEnemy;
-
-export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = {
-  slime: {
-    kind: 'normal', maxHp: 20, moveSpeed: 1.6, radius: 0.35,
-    contactDamage: 6, knockbackResistance: 0, xpReward: 1,
-  },
-  ogreKing: {
-    kind: 'boss', maxHp: 1500, moveSpeed: 1.2, radius: 0.9,
-    contactDamage: 20, knockbackResistance: 0.9, xpReward: 100,
-    phases: [
-      { belowHp: 1, attackDamage: 25, telegraph: 1, cooldown: 3.5 },
-      { belowHp: 0.4, attackDamage: 35, telegraph: 0.8, cooldown: 2.2 },
-    ],
-  },
-};
-```
-
 - [ ] Boss có ít nhất một phase, phase đầu có `belowHp: 1`, và mọi đòn đánh có `telegraph` đủ để người chơi kịp phản ứng.
 - [ ] Nếu UI hiển thị tên, thêm tên đã dịch: một `Record<EnemyId, string>` trong `Strings`, điền cho cả hai ngôn ngữ.
-- [ ] Trong engine, quái triển khai `CombatTarget` và đăng ký bằng `SandboxEngine.addTarget`.
+- [ ] Quái thường: thêm id vào `EnemyId`, `ENEMIES`, `counts` của mọi đợt trong `WAVES`, và `queue` trong `SpawnSystem`; thêm hình vào `ART` trong `src/engine/entities/enemyArt.ts` (một hàng frame, quay mặt sang phải, trục giữa là trục lật). `EnemyRenderer` tự tạo batch.
+- [ ] Boss là mục tiêu lẻ: triển khai `CombatTarget` và đăng ký bằng `SandboxEngine.addTarget`.
 
 ### Vũ khí dùng chung
 

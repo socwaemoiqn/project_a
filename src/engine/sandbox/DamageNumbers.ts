@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-const MAX_NUMBERS = 24;
+const MAX_NUMBERS = 64;
 const MAX_DIGITS = 4;
 const CELL_WIDTH = 40;
 const CELL_HEIGHT = 56;

@@ -11,7 +11,7 @@ import {
   type PartMesh,
 } from '../character/CharacterPartsFactory';
 import type { AssetRegistry } from '../core/AssetRegistry';
-import type { CombatTarget } from './SandboxEngine';
+import type { CombatTarget } from '../systems/CombatSystem';
 import type { Telegraph, VFXManager } from './VFXManager';
 
 /** Những gì hình nộm cần từ thế giới bên ngoài. Engine cung cấp. */
@@ -125,6 +125,17 @@ export class TrainingDummy implements CombatTarget {
   setAttackEnabled(isEnabled: boolean): void {
     this.isAttackEnabled = isEnabled;
     if (!isEnabled && this.phase === 'TELEGRAPH') this.enterPhase('COOLDOWN');
+  }
+
+  /** Hiện hoặc cất hình nộm. Cả hai đều đưa nó về chỗ cũ, hồi đầy máu và huỷ cảnh báo lẫn đạn đang bay. */
+  setActive(isActive: boolean): void {
+    this.root.visible = isActive;
+    this.hp = this.lagHp = TRAINING_DUMMY.maxHp;
+    this.enterPhase('COOLDOWN');
+    this.projectileTravel = -1;
+    this.orb.visible = false;
+    this.knockback.set(0, 0);
+    this.position.copy(this.home);
   }
 
   receiveHit(hit: IncomingHit): boolean {

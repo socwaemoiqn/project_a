@@ -1,4 +1,5 @@
 import type { CameraSettings } from '../../data/cameraConfig';
+import type { Indicators } from '../systems/OffscreenTracker';
 import type { CharacterState, CharacterSubState, PresetId, TriggerAction } from '../../data/characterConfig';
 
 /**
@@ -13,16 +14,40 @@ export interface EngineEvents {
   'preset:change': { preset: PresetId };
   'mute:change': { muted: boolean };
   'timescale:change': { value: number };
-  'dummy:change': { isAttackEnabled: boolean };
+  'dummy:change': { isActive: boolean; isAttackEnabled: boolean };
+  /** `wave` đếm từ 1; bằng 0 là chưa có đợt nào. */
+  'horde:change': { isEnabled: boolean; wave: number };
   'camera:change': CameraSettings;
   /** Liên tục: giới hạn khoảng 12 Hz. Ghi vào DOM qua ref, không dùng React state. */
-  telemetry: { progress: number; fps: number; drawCalls: number; activeLoops: number };
+  telemetry: {
+    progress: number;
+    fps: number;
+    drawCalls: number;
+    activeLoops: number;
+    enemies: number;
+    kills: number;
+    /** Hồi chiêu: số giây còn lại, và phần còn lại 0..1. */
+    skillCooldown: number;
+    skillCooldownRatio: number;
+    dashCooldown: number;
+    dashCooldownRatio: number;
+    /** Linh lực của trận hộ thân, 0..1. */
+    guard: number;
+    isGuardBroken: boolean;
+  };
+
+  /** Liên tục, cùng nhịp với `telemetry`: hướng của quái ngoài khung hình. */
+  indicators: Indicators;
 
   'cmd:trigger': { action: TriggerAction };
   'cmd:preset': { preset: PresetId };
   'cmd:mute': { muted: boolean };
   'cmd:timescale': { value: number };
-  'cmd:dummy': { isAttackEnabled: boolean };
+  /** Chỉ cần gửi phần muốn đổi. */
+  'cmd:dummy': { isActive?: boolean; isAttackEnabled?: boolean };
+  'cmd:horde': { isEnabled: boolean };
+  /** Thả ngay một lượng lớn quái để thử tải. */
+  'cmd:horde-burst': { count: number };
   /** Chỉ cần gửi những thông số muốn đổi. */
   'cmd:camera': Partial<CameraSettings>;
 }

@@ -12,7 +12,7 @@ React + TypeScript + Vite + Three.js. Đây là nền móng cho một game Survi
 ## Quy tắc làm việc
 
 - Không commit hoặc push khi người dùng chưa yêu cầu.
-- Phase 1 (nhân vật, animation) và Phase 2 (`TrainingDummy`, VFX, điều khiển cảm ứng) đã làm. Chỉ bắt đầu phase tiếp theo, như wave quái hay hệ thống vũ khí, khi người dùng yêu cầu.
+- Đã làm: nhân vật, animation, `TrainingDummy`, VFX, điều khiển cảm ứng, bầy quái và các đợt quái, linh lực và lướt né. Chỉ bắt đầu phần tiếp theo, như vũ khí tự động, lên cấp hay boss, khi người dùng yêu cầu.
 - **Mỗi lần sửa code hoặc asset đều phải tăng version**, vì số này hiện trên HUD để người dùng biết đang chạy bản nào. Chạy `npm version patch --no-git-tag-version` khi sửa lỗi hoặc tinh chỉnh, `minor` khi thêm tính năng hoặc nhân vật, rồi thêm mục cùng số lên đầu `CHANGELOG.md`. Mỗi yêu cầu tăng một lần, và nêu số version trong báo cáo.
 - Hỏi trước khi xoá file không phải do bạn tạo.
 
@@ -33,9 +33,13 @@ React + TypeScript + Vite + Three.js. Đây là nền móng cho một game Survi
 ```
 src/data/        Dữ liệu tinh chỉnh và chữ UI. Không có logic, không có Three.js.
 src/engine/      TypeScript + Three.js thuần. Không bao giờ import React hay src/components/.
-  core/          EventBus, InputManager, AudioSFX, AssetRegistry, bagua (hoạ tiết Bát Quái)
+  core/          EventBus, InputManager, AudioSFX, AssetRegistry, ObjectPool, SpatialHashGrid,
+                 bagua (hoạ tiết Bát Quái)
   character/     CharacterPartsFactory, ModularCharacterRig, SpriteSheetRig, CharacterAnimator,
                  CharacterController
+  entities/      Enemy (trạng thái một con quái), EnemyRenderer (vẽ cả bầy), enemyArt
+  systems/       SpawnSystem (đợt quái, di chuyển, tách bầy), CombatSystem (sát thương hai chiều),
+                 EnemyAttackSystem (đòn riêng có cảnh báo), OffscreenTracker (hướng quái ngoài khung hình)
   sandbox/       SandboxEngine (nơi lắp ráp và vòng lặp), ArenaBuilder, TrainingDummy,
                  VFXManager, DamageNumbers
 src/dev/         Trang dev #/dev (tra thông số, mô tả file). Chỉ có trong dev server, không vào bản build.
@@ -49,9 +53,14 @@ src/components/  UI React. Chỉ import từ engine những gì cần để moun
   - Ngoại lệ duy nhất: điều khiển cảm ứng ghi trực tiếp vào `InputManager` (`press`, `setVirtualMove`, `setVirtualBlock`).
 - Không bao giờ đưa dữ liệu theo từng frame vào React state. Giá trị rời rạc (trạng thái, HP, combo) chỉ phát khi thay đổi. Giá trị liên tục (tiến trình, telemetry) giới hạn ở 10-15 Hz và ghi vào DOM qua ref.
 - Phụ thuộc trong module nhân vật đi một chiều: `CharacterController` điều khiển `CharacterAnimator` (trạng thái và tư thế, không có Three.js) và `ModularCharacterRig` (mesh, không có luật chơi). Bất kỳ `CharacterIntent` nào cũng điều khiển được controller: hiện tại là `InputManager` của người chơi, sau này là AI.
-- Mỗi nhân vật chỉ có một cửa nhận sát thương: `CharacterController.receiveHit`. Những thứ người chơi đánh trúng được thì triển khai `CombatTarget` và đăng ký qua `SandboxEngine.addTarget`; `TrainingDummy` là ví dụ mẫu, gồm cả cách báo trước đòn đánh bằng `Telegraph`.
+- Mỗi nhân vật chỉ có một cửa nhận sát thương: `CharacterController.receiveHit`. Những thứ người chơi đánh trúng được thì triển khai `CombatTarget`. Mục tiêu lẻ đăng ký qua `SandboxEngine.addTarget`; `TrainingDummy` là ví dụ mẫu, gồm cả cách báo trước đòn đánh bằng `Telegraph`.
+- Quái trong bầy không đăng ký từng con: `Enemy` nằm trong `ObjectPool`, `SpawnSystem` dựng lại `SpatialHashGrid` mỗi frame và `CombatSystem` tìm mục tiêu qua lưới. Chỉ số trong lưới là chỉ số của `pool.active`, nên chỉ được `release` trong `SpawnSystem.update`, trước khi dựng lưới.
+- Đòn riêng của quái khai báo ở trường `special` trong `src/data/enemies.ts` và chạy qua `EnemyAttackSystem`. Mọi đòn của bầy lên người chơi đi qua `CombatSystem.hitPlayer`, nơi gọi `receiveHit` rồi xử lý đỡ đòn và thời gian nghỉ của bầy.
+- Quái không dùng rig nhiều part. `EnemyRenderer` vẽ mỗi loại bằng một `InstancedMesh`, vẫn theo quy tắc billboard, `alphaTest` và `customDepthMaterial`.
 
 ### Trạng thái animation
+
+Lướt né không phải một trạng thái: `CharacterController` tự dời nhân vật, còn animator chạy MOVE.
 
 Ưu tiên: `HIT > CAST_SKILL > BLOCK > ATTACK > MOVE > IDLE` (`STATE_PRIORITY`). Chỉ trạng thái có ưu tiên cao hơn hẳn mới được ngắt. `BLOCK_IMPACT` là sub-state của BLOCK, không phải một trạng thái riêng. Đòn đánh hoặc chiêu đã bị huỷ không được phát sự kiện trúng đòn hay tung chiêu.
 
@@ -63,6 +72,7 @@ src/components/  UI React. Chỉ import từ engine những gì cần để moun
 - Material nhân vật: `side: THREE.DoubleSide` (để hình nộm vẫn hiện khi lật bằng `scale.x` âm), `alphaTest: 0.5`, `transparent: false`. Độ trong suốt chỉ dành cho VFX và bóng tiếp xúc.
 - Mỗi part có một `customDepthMaterial`: `MeshDepthMaterial` với `RGBADepthPacking`, cùng `map` và `alphaTest: 0.5`. Thiếu nó thì bóng đổ sai dáng hoặc thành hình chữ nhật. Khi đổi map, phải đổi ở cả hai material (`applyPartAsset` đã làm việc này).
 - Preset có `spriteSheet` hiện một tấm phẳng duy nhất qua `SpriteSheetRig`; thiếu ảnh thì tự về búp bê giấy. Texture của nó đi qua `configureSheetTexture` (`LinearFilter`, không mipmap). Mỗi rig clone texture một lần, và `map` của material lẫn `customDepthMaterial` phải là cùng instance đó để bóng đổi theo frame.
+- Chỗ nhân vật bị quái che thì hiện bóng (`createSilhouette`) nhờ stencil: material của quái ghi `ENEMY_STENCIL`, material của part ghi 0. Renderer phải bật `stencil: true`. Material mới của quái hoặc part phải giữ hai giá trị này.
 - Texture pixel art đi qua `configurePixelTexture`: `NearestFilter` cho min và mag, không mipmap, sRGB.
 - Nhân vật đổi hướng mặt tức thì bằng UV (`setCellUv`), không dùng `scale.x` âm và không lerp `scale.x` qua 0. Vị trí x và góc xoay của part nhân với hướng mặt. `Pose` luôn viết cho hướng quay phải. Riêng `TrainingDummy` vẫn lật tức thì bằng `scale.x` âm.
 - Dùng `THREE.PCFShadowMap`. Bản Three.js đang cài (0.188) đã bỏ `PCFSoftShadowMap` và chuyển sang `PCFShadowMap` kèm cảnh báo.

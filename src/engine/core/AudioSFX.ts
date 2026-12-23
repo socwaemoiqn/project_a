@@ -1,4 +1,4 @@
-export type SfxName = 'swing' | 'hurt' | 'clang' | 'step' | 'slam' | 'impact' | 'shoot' | 'warning';
+export type SfxName = 'swing' | 'hurt' | 'clang' | 'step' | 'slam' | 'impact' | 'shoot' | 'warning' | 'slay' | 'wave' | 'perfect' | 'guardBreak' | 'dash' | 'pounce' | 'quake';
 
 interface ToneOptions {
   type: OscillatorType;
@@ -76,6 +76,34 @@ export class AudioSFX {
       case 'warning':
         this.playTone({ type: 'triangle', from: 330, to: 330, duration: 0.12, gain: 0.16 });
         this.playTone({ type: 'triangle', from: 440, to: 440, duration: 0.14, gain: 0.16, delay: 0.14 });
+        break;
+      case 'slay':
+        this.playTone({ type: 'sine', from: 520, to: 90, duration: 0.24, gain: 0.22 });
+        this.playNoise({ filter: 'bandpass', from: 1600, to: 300, duration: 0.2, gain: 0.3 });
+        break;
+      case 'wave':
+        this.playTone({ type: 'triangle', from: 98, to: 92, duration: 0.9, gain: 0.3 });
+        this.playTone({ type: 'triangle', from: 147, to: 138, duration: 0.8, gain: 0.18, delay: 0.12 });
+        break;
+      case 'perfect':
+        for (const [frequency, delay] of [[1320, 0], [1980, 0.05], [2640, 0.1]] as const) {
+          this.playTone({ type: 'sine', from: frequency, to: frequency * 1.01, duration: 0.5, gain: 0.2, delay });
+        }
+        break;
+      case 'guardBreak':
+        this.playTone({ type: 'sawtooth', from: 420, to: 70, duration: 0.35, gain: 0.2 });
+        this.playNoise({ filter: 'highpass', from: 5000, to: 1200, duration: 0.3, gain: 0.45 });
+        break;
+      case 'dash':
+        this.playNoise({ filter: 'bandpass', from: 2400, to: 500, duration: 0.2, gain: 0.5 });
+        break;
+      case 'pounce':
+        this.playTone({ type: 'sawtooth', from: 180, to: 90, duration: 0.2, gain: 0.12 });
+        this.playNoise({ filter: 'bandpass', from: 500, to: 1600, duration: 0.16, gain: 0.3 });
+        break;
+      case 'quake':
+        this.playTone({ type: 'sine', from: 110, to: 32, duration: 0.4, gain: 0.7 });
+        this.playNoise({ filter: 'lowpass', from: 900, to: 90, duration: 0.35, gain: 0.5 });
         break;
       case 'slam':
         this.playTone({ type: 'sine', from: 150, to: 34, duration: 0.5, gain: 0.9 });

@@ -33,6 +33,36 @@ export const ANIMATION_TIMING = {
   hitFlash: 0.1,
 } as const;
 
+/** Khinh công: lướt một đoạn ngắn, xuyên qua quái. Dùng chung cho mọi nhân vật, thời gian tính bằng giây. */
+export const DASH = {
+  distance: 3.6,
+  duration: 0.18,
+  /** Bất tử tính từ lúc bắt đầu lướt. Dài hơn `duration` một chút để kịp đứng vững. */
+  invulnerable: 0.28,
+  cooldown: 1.4,
+} as const;
+
+/** Máu còn từ tỉ lệ này trở xuống thì màn hình hiện viền đỏ. */
+export const LOW_HP_RATIO = 0.3;
+
+/** Linh lực của trận hộ thân, dùng chung cho mọi nhân vật. Cạn thì trận vỡ và không đỡ được một lúc. */
+export const GUARD = {
+  max: 100,
+  /** Tiêu hao mỗi giây khi giữ đỡ, và mỗi lần đỡ trúng đòn: phần cố định cộng với sát thương gốc nhân hệ số. */
+  holdCost: 9,
+  hitCost: 8,
+  hitCostPerDamage: 0.8,
+  /** Hồi bao nhiêu mỗi giây, sau khi đã hạ trận được chừng này giây. */
+  regen: 24,
+  regenDelay: 0.6,
+  /** Trận vỡ phải hồi đến mức này mới dựng lại được. */
+  recoverAt: 45,
+  /** Đòn tới trong khoảng này sau khi vừa dựng trận là đỡ hoàn hảo: không mất máu, không tốn linh lực. */
+  perfectWindow: 0.2,
+  /** Phải hạ trận ít nhất chừng này giây thì lần dựng sau mới được tính hoàn hảo, để bấm liên tục không có lợi. */
+  perfectRearm: 0.8,
+} as const;
+
 export interface WeaponPreset {
   /** Tầm đánh cận chiến theo đơn vị world, đo từ tâm nhân vật. */
   reach: number;
@@ -40,7 +70,8 @@ export interface WeaponPreset {
   halfArc: number;
   damage: number;
   slashColor: number;
-  skill: { radius: number; damage: number; color: number };
+  /** `cooldown` tính bằng giây từ lúc chiêu nổ. Chiêu bị ngắt khi còn đang niệm thì không phải hồi. */
+  skill: { radius: number; damage: number; cooldown: number; color: number };
 }
 
 /** Chuỗi frame của một trạng thái. Frame đánh số theo từng hàng, bắt đầu từ 0 ở góc trên bên trái. */
@@ -122,7 +153,7 @@ export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
       halfArc: 1.15,
       damage: 14,
       slashColor: 0x5cecff,
-      skill: { radius: 3.2, damage: 40, color: 0xffb23a },
+      skill: { radius: 3.2, damage: 40, cooldown: 4.5, color: 0xffb23a },
     },
   },
   spellCultivator: {
@@ -140,7 +171,7 @@ export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
       halfArc: 1.0,
       damage: 10,
       slashColor: 0x9348ff,
-      skill: { radius: 3.8, damage: 55, color: 0xff9f2e },
+      skill: { radius: 3.8, damage: 55, cooldown: 5, color: 0xff9f2e },
     },
   },
   phamNhan: {
@@ -158,7 +189,7 @@ export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
       halfArc: 1.1,
       damage: 11,
       slashColor: 0xa8dcff,
-      skill: { radius: 2.8, damage: 32, color: 0xffb23a },
+      skill: { radius: 2.8, damage: 32, cooldown: 4, color: 0xffb23a },
     },
     spriteSheet: {
       image: '/assets/characters/vuong_lam_pham_nhan/spritesheet.png',
@@ -181,7 +212,7 @@ export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
       halfArc: 1.1,
       damage: 15,
       slashColor: 0x7dffd9,
-      skill: { radius: 3.4, damage: 46, color: 0xffb23a },
+      skill: { radius: 3.4, damage: 46, cooldown: 4.5, color: 0xffb23a },
     },
     spriteSheet: {
       image: '/assets/characters/vuong_lam_bach_bao/spritesheet.png',

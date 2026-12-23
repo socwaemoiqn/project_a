@@ -1,0 +1,53 @@
+import * as THREE from 'three';
+import type { ObjectPool } from '../core/ObjectPool';
+import type { Enemy } from '../entities/Enemy';
+
+/** Số hướng quanh người chơi. Mỗi hướng có tối đa một mũi tên. */
+export const INDICATOR_SECTORS = 8;
+/** Quái ở ngoài mép màn hình quá mức này mới cần mũi tên. Mép là 1. */
+const EDGE = 1.02;
+
+/** Mảng được dùng lại giữa các lần phát, nên bên nhận phải đọc ngay và không giữ lại. */
+export interface Indicators {
+  /** Góc trên màn hình của từng hướng, radian: 0 là phải, dương là đi xuống. */
+  readonly angles: Float32Array;
+  /** Số quái ngoài khung hình ở từng hướng. Bằng 0 thì ẩn mũi tên. */
+  readonly counts: Uint16Array;
+}
+
+/** Gom quái ngoài khung hình theo hướng, để UI vẽ mũi tên. Gọi theo nhịp telemetry, không phải mỗi frame. */
+export class OffscreenTracker {
+  readonly indicators: Indicators = {
+    angles: new Float32Array(INDICATOR_SECTORS),
+    counts: new Uint16Array(INDICATOR_SECTORS),
+  };
+  private readonly probe = new THREE.Vector3();
+
+  update(enemies: ObjectPool<Enemy>, center: THREE.Vector3, camera: THREE.PerspectiveCamera, fogFar: number): Indicators {
+    const { angles, counts } = this.indicators;
+    const { active } = enemies;
+    const width = (Math.PI * 2) / INDICATOR_SECTORS;
+    angles.fill(0);
+    counts.fill(0);
+    for (let i = 0; i < active.length; i++) {
+      const { position, isAlive } = active[i];
+      if (!isAlive || this.isVisible(position, camera, fogFar)) continue;
+      // Camera không xoay ngang, nên +x là bên phải và +z là phía dưới màn hình.
+      const angle = Math.atan2(position.z - center.z, position.x - center.x);
+      const sector = Math.round(angle / width);
+      const index = (sector + INDICATOR_SECTORS) % INDICATOR_SECTORS;
+      // Cộng độ lệch so với giữa hướng, để trung bình không sai ở chỗ góc nhảy từ PI sang -PI.
+      angles[index] += angle - sector * width;
+      counts[index]++;
+    }
+    for (let i = 0; i < INDICATOR_SECTORS; i++) angles[i] = i * width + (counts[i] > 0 ? angles[i] / counts[i] : 0);
+    return this.indicators;
+  }
+
+  private isVisible({ x, z }: THREE.Vector3, camera: THREE.PerspectiveCamera, fogFar: number): boolean {
+    const point = this.probe.set(x, 0.8, z).applyMatrix4(camera.matrixWorldInverse);
+    if (-point.z < camera.near || -point.z > fogFar) return false;
+    point.applyMatrix4(camera.projectionMatrix);
+    return Math.abs(point.x) <= EDGE && Math.abs(point.y) <= EDGE;
+  }
+}
