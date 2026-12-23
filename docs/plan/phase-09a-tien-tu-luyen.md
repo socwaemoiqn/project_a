@@ -1,0 +1,98 @@
+# Phase 9A: Tiền, tu luyện và Thiên Nghịch Châu
+
+**Mục tiêu:** mỗi ván đều có ích cho ván sau. Người chơi kiếm tiền, tu luyện trong cảnh giới Ngưng Khí và có Thiên Nghịch Châu cứu nguy.
+
+**Cần có trước:** Phase 5 (nơi lưu), Phase 5B (bảng chỉ số, sự kiện trong ván), Phase 8B (biết chắc hướng cốt truyện vui). Phase này gồm cả phần nâng cấp vĩnh viễn, trước đây là Phase 7. **Cỡ:** vừa.
+
+**Không làm ở đây:** trang bị (9B), trận độ kiếp (12), chiêu mới và Tâm ma (15), các cảnh giới sau Trúc Cơ (theo từng chương).
+
+## Checklist theo thứ tự
+
+### 1. Một nơi tính chỉ số
+- [ ] Dùng bảng chỉ số của Phase 5B, thêm nguồn cảnh giới. Phase 9B thêm nguồn trang bị theo đúng cách này.
+- [ ] Màn hình nhân vật hiện chỉ số cuối cùng và từng nguồn.
+
+### 2. Cửa giao dịch dùng chung
+- [ ] Một hàm giao dịch duy nhất cho mọi việc thêm hoặc bớt tiền và đồ, theo thiết kế ở dưới.
+
+### 3. Tiền
+- [ ] Chốt tên tiền và đổi chữ trong `locale.ts` nếu cần. "Linh Thạch" đang là tên viên XP.
+- [ ] Nhận tiền từ quái, tinh anh và boss, cộng thẳng chứ không rơi ra sân. Thua vẫn giữ toàn bộ, thắng thì thưởng thêm.
+- [ ] HUD hiện tiền trong ván. Bảng tổng kết hiện tiền nhận được và tổng đang có.
+- [ ] Ván dùng công cụ Debug không nhận tiền, theo cùng luật với kỷ lục.
+
+### 4. Tu luyện và cảnh giới (nâng cấp vĩnh viễn)
+- [ ] Cảnh giới là dữ liệu. Chỉ khai báo Ngưng Khí đủ các tầng, và Trúc Cơ với một tầng đầu làm đích đột phá. Kết Đan, Nguyên Anh, Hoá Thần thêm khi làm chương tương ứng.
+- [ ] Dùng tiền để tu luyện lên từng tầng. Mỗi tầng tăng chỉ số và cho chọn một hướng: sát thương, máu, tốc độ hoặc hồi chiêu.
+- [ ] Đột phá đọc một danh sách điều kiện trong dữ liệu: đủ tầng, đã thắng boss nào, đã qua độ kiếp chưa. Qua thì mở vùng mới. Ở phase này thử bằng boss sẵn có và chưa đòi độ kiếp, Phase 12 mới gắn boss chương và trận độ kiếp.
+- [ ] Nút tán công: trả lại toàn bộ tiền để chọn hướng khác. Giữ nguyên cảnh giới.
+- [ ] Trần sức mạnh ngoài ván, theo thiết kế ở dưới. Tổng lợi ích của mỗi chỉ số từ tu luyện trong một cảnh giới không quá khoảng 30%, để kỹ năng vẫn quan trọng.
+- [ ] Viết màn hình tu luyện thành component riêng, vì Phase 11 dời nó vào một NPC.
+
+### 5. Thiên Nghịch Châu
+- [ ] Mỗi ván một lần: khi sắp chết, thời gian quay ngược vài giây. Người chơi về vị trí và lượng máu lúc đó, quái quanh đó bị đẩy lùi.
+- [ ] Ghi vị trí và máu của người chơi vào một vòng đệm cố định, không cấp phát khi đang chơi. Không tua ngược cả bầy quái.
+- [ ] Mở khoá bằng một cờ trong bản lưu. Phase 12 bật cờ này theo cốt truyện, còn ở đây bật khi thắng map đầu tiên. HUD hiện còn hay đã dùng.
+- [ ] Máy chơi thử đo cả khi có và không có Thiên Nghịch Châu.
+
+### 6. Mở khoá nhân vật và skin
+- [ ] Nhân vật và skin có điều kiện mở trong dữ liệu, dùng chung cách kiểm tra với mở khoá map ở Phase 8 và đột phá ở mục 4. Lưu những gì đã mở. Danh sách này thay cho `SELECTABLE_PRESETS`. Bắt đầu chỉ có Phàm Nhân.
+- [ ] Màn hình chọn hiện cả món còn khoá kèm điều kiện mở, và báo khi vừa mở được.
+
+### 7. Cân bằng
+- [ ] Máy chơi thử nhận được cảnh giới giả lập. Đo tầng đầu và tầng cuối của Ngưng Khí trên từng map.
+
+## Thiết kế phần dùng chung
+
+### Cửa giao dịch
+
+Dùng cho: tu luyện, tán công, thưởng cuối ván (9A), bán đồ (9B), nhiệm vụ và shop (11), rèn và Đổ thạch (13), luyện đan (14).
+
+1. Nhận vào những gì phải trả, những gì được nhận, và thay đổi trạng thái đi kèm, ví dụ nhiệm vụ chuyển sang "đã trả".
+2. Kiểm tra trước: đủ tiền, đủ đồ, túi còn chỗ, trạng thái còn hợp lệ. Thiếu gì thì trả về lý do để UI hiện, không đổi gì cả.
+3. Áp dụng cả gói vào một bản nháp của bản lưu, rồi ghi đúng một lần. Không có lúc nào đã trừ tiền mà chưa có đồ.
+4. Kết quả ngẫu nhiên phải bốc trước và nằm trong cùng lần ghi đó, nên tải lại trang không bốc lại được.
+5. Không ghi được vào bộ nhớ thì game vẫn chạy tiếp với dữ liệu trong RAM và báo "chưa lưu được", theo quy tắc của Phase 5.
+
+Chống nhận hai lần nhờ bước 2 và 3: phần thưởng và trạng thái "đã trả" luôn đi cùng nhau.
+
+### Trần sức mạnh ngoài ván
+
+Mỗi cảnh giới có một ngân sách cho từng chỉ số, và mọi nguồn ngoài ván chia nhau ngân sách đó.
+
+| Nguồn | Phần ở Ngưng Khí | Bắt đầu từ |
+| --- | --- | --- |
+| Tu luyện | 30% | 9A |
+| Trang bị, gồm cả dòng thuộc tính, cường hoá và bộ | 30% | 9B |
+| Tổng | 60% | |
+
+- Các số trên là điểm khởi đầu, chốt lại bằng máy chơi thử.
+- Thêm hệ thống mới thì lấy phần từ nguồn đã có, không tăng tổng. Ví dụ Phase 13 thêm cường hoá thì hạ khoảng bốc của dòng thuộc tính, hoặc để cường hoá lấp phần trang bị chưa dùng tới.
+- Kiểm tra bằng script: cộng mức cao nhất của mỗi nguồn và báo lỗi khi vượt phần được chia. Bảng chỉ số cũng chặn ở mức tổng, để phòng dữ liệu sai.
+- Tu vi, Thẻ Nghịch Thiên và đan dược chỉ có tác dụng trong ván nên không tính vào đây.
+
+## Tiêu chí xong
+
+- Chưa tu luyện gì vẫn thắng được Màn 1, và sau 2 đến 3 ván đầu lên được ít nhất một tầng.
+- Đột phá thử được trọn vẹn bằng boss sẵn có.
+- Tiền không bao giờ âm. Bấm nhanh nhiều lần vào nút tu luyện chỉ tính đúng số lần đủ tiền.
+- Bản lưu của Phase 5 đến 8B mở được, không mất dữ liệu.
+
+## Cần chốt
+
+| Câu hỏi | Gợi ý |
+| --- | --- |
+| Tên tiền | Gọi tiền là Linh Thạch vì hợp truyện tu tiên, và đổi viên XP thành Linh Khí |
+| Bạch Bào là skin hay nhân vật riêng | Skin của Vương Lâm, chỉ đổi hình. Mở khi đột phá Trúc Cơ ở cuối Chương 1. Sức mạnh đã có cảnh giới lo |
+| Kiếm Tu và Pháp Tu mở khi nào | Nhân vật riêng cho chế độ chơi tự do: Kiếm Tu khi thắng Màn 1, Pháp Tu khi hết Chương 1 |
+| Ngưng Khí có mấy tầng | Người dùng soát theo truyện. Số tầng là dữ liệu nên đổi được sau |
+
+## Backlog của phase
+
+- Chưa có.
+
+## Ghi chú
+
+- Người dùng đã đồng ý gộp nâng cấp vĩnh viễn vào cảnh giới, để bớt một lớp chỉ số. Cách này khớp với 5 chương vì mỗi chương ứng với một cảnh giới.
+- Làm mục 1 và 2 trước mọi thứ khác. Chỉ số và giao dịch nằm rải rác thì về sau rất khó cân bằng.
+- Tiền của ván được ghi một lần lúc kết thúc ván. Đóng tab giữa ván thì mất phần của ván đó, giống quyết định không lưu giữa ván ở Phase 5.

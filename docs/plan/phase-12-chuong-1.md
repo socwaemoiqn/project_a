@@ -2,7 +2,7 @@
 
 **Mục tiêu:** một chương chơi trọn từ đầu đến cuối, làm mẫu cho các chương sau.
 
-**Cần có trước:** Phase 8 đến 11. Phát triển tiếp từ bản nhỏ ở Phase 8B. **Cỡ:** lớn, chủ yếu là nội dung.
+**Cần có trước:** Phase 6 (thiên lôi, boss nhiều giai đoạn), Phase 8 đến 11. Phát triển tiếp từ bản nhỏ ở Phase 8B. **Cỡ:** lớn, chủ yếu là nội dung.
 
 **Phạm vi đã chốt:** 1 thôn nhỏ, 3 NPC, 2 map, 1 boss. Không làm thêm trước khi phần này chơi được trọn vẹn.
 
@@ -15,7 +15,7 @@
 
 ### 2. Thôn và NPC
 - [ ] Hoàn thiện thôn nhà của Vương Lâm từ thôn mẫu ở Phase 10.
-- [ ] Ba NPC. Gợi ý: Tư Đồ Nam (công pháp), thương nhân kiêm thợ rèn, người giao nhiệm vụ.
+- [ ] Ba NPC. Gợi ý: Tư Đồ Nam (công pháp), thương nhân, người giao nhiệm vụ. Thương nhân nhận thêm việc rèn ở Phase 13.
 
 ### 3. Hai map
 - [ ] Map 1: rừng. Quái yếu, dạy cách chơi.
@@ -31,7 +31,8 @@
 
 ### 6. Chuỗi nhiệm vụ chính
 - [ ] Khoảng 5 đến 7 nhiệm vụ nối các mốc truyện.
-- [ ] Kết chương: đột phá Trúc Cơ, mở lối sang Chương 2.
+- [ ] Trận độ kiếp cuối chương: chỉ né thiên lôi cho tới hết giờ, không có quái, dùng lại thiên lôi của Phase 6. Thua thì thử lại được, không mất gì. Tâm ma thêm vào ở Phase 15.
+- [ ] Kết chương: gắn boss chương và trận độ kiếp vào điều kiện đột phá của Phase 9A, bật Thiên Nghịch Châu theo cốt truyện, đột phá Trúc Cơ, mở lối sang Chương 2.
 
 ### 7. Kiểm tra trọn chương
 - [ ] Chơi từ bản lưu trống đến hết chương mà không dùng Debug.
@@ -41,6 +42,7 @@
 ## Tiêu chí xong
 
 - Chơi trọn chương không gặp lỗi chặn tiến độ.
+- Người chơi bình thường đã đủ tầng Ngưng Khí khi thắng boss chương, không phải đánh lại map cũ chỉ để lấy tiền.
 - Người mới hiểu phải làm gì tiếp theo mà không cần hỏi.
 - Người dùng đồng ý với không khí và cốt truyện.
 

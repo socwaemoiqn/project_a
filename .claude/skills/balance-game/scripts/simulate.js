@@ -14,9 +14,8 @@ async (page) => {
   const RUNS = 4;
   /** kite: chạy vòng, tạt qua nhặt Linh Thạch ở gần, chém, tung cả hai chiêu. idle: đứng yên, chỉ có vũ khí tự động. */
   const PLANS = [
-    { preset: 'swordCultivator', mode: 'kite' },
-    { preset: 'spellCultivator', mode: 'kite' },
-    { preset: 'swordCultivator', mode: 'idle' },
+    { preset: 'phamNhan', mode: 'kite' },
+    { preset: 'phamNhan', mode: 'idle' },
   ];
   /**
    * Mục tiêu [thấp nhất, cao nhất], tính trên trung bình các ván. Mốc thời gian là phần trăm độ dài màn, `level*` là

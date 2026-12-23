@@ -222,7 +222,13 @@ export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
   },
 };
 
-/** Mọi nhân vật chọn được, theo thứ tự hiện trên UI. */
+/** Nhân vật khi mở game. Phải nằm trong `SELECTABLE_PRESETS`. */
+export const DEFAULT_PRESET: PresetId = 'phamNhan';
+
+/** Nhân vật chọn được ở màn hình bắt đầu, theo thứ tự hiện. Chỉ còn một thì menu ẩn phần chọn. */
+export const SELECTABLE_PRESETS: readonly PresetId[] = ['phamNhan'];
+
+/** Mọi nhân vật, kể cả nhân vật đang ẩn. Chỉ dùng cho công cụ Debug. */
 export const PRESET_IDS = Object.keys(CHARACTER_PRESETS) as PresetId[];
 
 /** Sát thương và lực đẩy lùi dùng cho nút HIT / BLOCK_IMPACT của inspector. */

@@ -2,6 +2,11 @@
 
 Số version hiện ở panel bên trái của game, đọc từ `package.json`. Mục mới nhất nằm trên cùng.
 
+## 0.16.2 - 2026-12-24
+
+- Chỉ còn nhân vật Phàm Nhân, và menu bỏ phần chọn nhân vật. Kiếm Tu, Pháp Tu và Bạch Bào tạm ẩn, sau này mở theo tiến trình chơi. Vẫn đổi được trong Debug để thử nghiệm.
+- Máy chơi thử đo bằng Phàm Nhân.
+
 ## 0.16.1 - 2026-12-23
 
 - Sửa lỗi đứng ép sát tường thì Ma Trảo Xung Kích của boss và cú vồ của Yêu Lang mất tác dụng.

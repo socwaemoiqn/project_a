@@ -39,6 +39,7 @@ Quy tắc chung:
 
 - [ ] Thêm id vào `PresetId` trong `src/data/characterConfig.ts`.
 - [ ] Thêm mục đầy đủ vào `CHARACTER_PRESETS`, gồm cả `weapon` và `weapon.skill`. `id` của mục phải trùng với key.
+- [ ] Muốn nhân vật hiện ở màn hình bắt đầu thì thêm id vào `SELECTABLE_PRESETS`. Không thêm thì chỉ chọn được trong Debug.
 - [ ] Thêm tên vào `presets` ở cả `vi` và `en` trong `src/data/locale.ts`.
 - [ ] Thêm hình vẽ cho mọi `PartId` vào `ART` trong `src/engine/character/CharacterPartsFactory.ts`: quay mặt sang phải, chừa viền trống 1 px cho nét viền, pivot đặt ở khớp. Part không đổi có thể dùng lại hình của preset khác.
 - [ ] Nhân vật dùng sprite sheet toàn thân: làm theo skill `add-sprite-character`. Vẫn cần mục trong `ART` làm hình dự phòng khi thiếu ảnh.

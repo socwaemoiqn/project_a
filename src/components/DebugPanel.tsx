@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { PRESET_IDS, type PresetId } from '../data/characterConfig';
+import { DEFAULT_PRESET, PRESET_IDS, type PresetId } from '../data/characterConfig';
 import type { Strings } from '../data/locale';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import { AnimationInspector } from './AnimationInspector';
@@ -39,7 +39,7 @@ export function DebugPanel({ bus, strings }: DebugPanelProps) {
 /** Trạng thái animation, số liệu của vòng lặp và các nút tua nhanh ván. */
 function RunTools({ bus, strings }: DebugPanelProps) {
   const [status, setStatus] = useState<EngineEvents['state:change']>({ state: 'IDLE', subState: 'NONE', previous: 'IDLE' });
-  const [preset, setPreset] = useState<PresetId>('swordCultivator');
+  const [preset, setPreset] = useState<PresetId>(DEFAULT_PRESET);
   const [isImmortal, setIsImmortal] = useState(false);
   const progressBar = useRef<HTMLDivElement>(null);
   const progressText = useRef<HTMLSpanElement>(null);

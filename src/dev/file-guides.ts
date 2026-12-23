@@ -29,6 +29,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Trạng thái nào được ngắt trạng thái nào: STATE_PRIORITY.',
       'Máu, nhịp đánh và sát thương của hình nộm: TRAINING_DUMMY.',
       'Nhân vật dùng sprite sheet: trường spriteSheet của preset. Bố cục dự phòng: DEFAULT_SPRITE_SHEET.',
+      'Hiện hoặc ẩn nhân vật ở màn hình bắt đầu: SELECTABLE_PRESETS. Nhân vật khi mở game: DEFAULT_PRESET.',
       'Thêm preset mới: thêm id vào PresetId và làm theo skill add-game-content.',
     ],
     related: [

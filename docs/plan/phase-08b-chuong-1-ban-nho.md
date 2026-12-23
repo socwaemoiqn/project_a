@@ -25,13 +25,12 @@
 
 - [ ] Đi lại trong thôn có vui không, hay chỉ làm chậm việc vào trận?
 - [ ] Thoại nên dài hay ngắn?
-- [ ] Đi tiếp Phase 9 đến 12 như kế hoạch, thu nhỏ phần thôn, hay đổi hướng?
+- [ ] Đi tiếp Phase 9A đến 12 như kế hoạch, thu nhỏ phần thôn, hay đổi hướng?
 
 ## Cần chốt
 
 | Câu hỏi | Gợi ý |
 | --- | --- |
-| Kiếm Tu và Pháp Tu còn vai trò gì | Giữ cho chế độ chơi tự do. Cốt truyện dùng Vương Lâm |
 | NPC đầu tiên là ai | Người giao nhiệm vụ trong thôn, vì xuất hiện trước khi gặp Tư Đồ Nam |
 
 ## Backlog của phase

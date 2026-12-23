@@ -2,12 +2,12 @@
 
 **Mục tiêu:** có một nơi yên bình giữa các ván, nhân vật đi lại được và nói chuyện với NPC.
 
-**Cần có trước:** Phase 8 (dựng sân từ dữ liệu), Phase 8B (bản nhỏ của thôn và hội thoại). **Cỡ:** lớn.
+**Cần có trước:** Phase 8 (dựng sân từ dữ liệu), Phase 8B (bản nhỏ của thôn và hội thoại), Phase 9A và 9B (HUD thôn hiện tiền, cảnh giới và túi đồ). **Cỡ:** lớn.
 
 ## Hiện trạng
 
 - `SandboxEngine.phase` có `MENU`, `PLAYING`, `VICTORY` và `GAME_OVER`. Thôn cần thêm một phase riêng.
-- Hai preset Phàm Nhân và Bạch Bào đang dùng ảnh Vương Lâm (`vuong_lam_pham_nhan`, `vuong_lam_bach_bao`).
+- Nhân vật duy nhất đang mở là Phàm Nhân. Phàm Nhân và Bạch Bào (đang ẩn) dùng ảnh Vương Lâm (`vuong_lam_pham_nhan`, `vuong_lam_bach_bao`).
 - Thứ tự dùng phím và nút cảm ứng hiện chỉ có chiến đấu, chưa có nút tương tác.
 
 Phase 8B đã làm bản đơn giản của phần 1, 3 và 4. Phase này mở rộng, không làm lại. Mục nào đã xong thì đánh dấu.
@@ -49,7 +49,6 @@ Phase 8B đã làm bản đơn giản của phần 1, 3 và 4. Phase này mở r
 
 | Câu hỏi | Gợi ý |
 | --- | --- |
-| Kiếm Tu và Pháp Tu còn vai trò gì | Giữ cho chế độ chơi tự do. Cốt truyện dùng Vương Lâm |
 | Có đánh nhau trong thôn không | Không |
 | Có lồng tiếng không | Không, chỉ có tiếng chữ chạy |
 
