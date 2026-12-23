@@ -3,6 +3,7 @@ import { ENEMIES, HORDE, HORDE_COMBAT, type EnemyDefinition, type EnemyId, type 
 import type { IncomingHit } from '../character/CharacterController';
 import type { Poolable } from '../core/ObjectPool';
 import type { CombatTarget } from '../systems/CombatSystem';
+import type { PowerScale } from '../systems/DifficultySystem';
 
 const KNOCKBACK_DAMPING = 7;
 const FLASH_TIME = 0.12;
@@ -53,6 +54,9 @@ export class Enemy implements CombatTarget, Poolable {
   aimOriginX = 0;
   aimOriginZ = 0;
 
+  /** Nhân với mọi sát thương con này gây ra. Khoá từ lúc sinh ra. */
+  damageScale = 1;
+
   private specialCooldown = 0;
   private hp = 0;
   private stunTime = 0;
@@ -88,7 +92,7 @@ export class Enemy implements CombatTarget, Poolable {
     return this.specialPhase === 'ACTIVE';
   }
 
-  spawn(id: EnemyId, x: number, z: number): void {
+  spawn(id: EnemyId, x: number, z: number, scale: Readonly<PowerScale>): void {
     this.id = id;
     this.definition = ENEMIES[id];
     this.position.set(x, 0, z);
@@ -99,7 +103,8 @@ export class Enemy implements CombatTarget, Poolable {
     this.frameTime = Math.random() * 4;
     this.lift = this.definition.hover;
     this.roll = this.squash = this.flash = this.dissolve = 0;
-    this.hp = this.definition.maxHp;
+    this.hp = this.definition.maxHp * scale.hp;
+    this.damageScale = scale.damage;
     this.stunTime = this.attackCooldown = this.flashTime = this.lungeTime = 0;
     this.deathTime = -1;
     this.specialPhase = 'NONE';

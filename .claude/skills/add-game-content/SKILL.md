@@ -14,9 +14,11 @@ Nội dung là dữ liệu có kiểu trong `src/data/`. Engine đọc dữ li�
 | Preset trang bị hoặc nhân vật | `CHARACTER_PRESETS` trong `src/data/characterConfig.ts`, cùng hình vẽ | Có |
 | Chỉ số vũ khí của một preset | trường `weapon` của preset (`WeaponPreset`) | Có |
 | Quái | `ENEMIES` trong `src/data/enemies.ts`, cùng hình vẽ | Có |
-| Đợt quái | `WAVES` trong `src/data/enemies.ts` | Có |
+| Đợt quái, độ khó, màn | `WAVE_RULES`, `POWER_CURVE`, `STAGES` trong `src/data/difficulty.ts` | Có, xem skill `balance-game` |
 | Boss | `src/data/enemies.ts` | Chưa có hệ thống boss |
-| Vũ khí mọi nhân vật đều dùng được | `src/data/weapons.ts` | Tạo khi thêm vũ khí đầu tiên |
+| Vũ khí tự động | `WEAPONS` trong `src/data/weapons.ts` | Có |
+| Tu vi bị động | `PASSIVES` trong `src/data/upgrades.ts` | Có |
+| Vật phẩm rơi | `ITEMS` trong `src/data/items.ts`, hình trong `ItemSystem.ts`, tác dụng trong `SandboxEngine.useItem` | Có |
 
 Kiểm tra file trước, vì bảng này có thể đã cũ. Nếu engine chưa có hệ thống dùng nội dung đó (ví dụ chưa có bộ spawn quái), hãy báo cho người dùng: chỉ thêm dữ liệu thì nội dung chưa xuất hiện trong game. Không tự ý xây hệ thống còn thiếu, và tôn trọng mốc duyệt phase trong `CLAUDE.md`.
 
@@ -26,7 +28,7 @@ Nếu người dùng không cho chỉ số, chọn giá trị dựa theo các m�
 
 Quy tắc chung:
 
-- [ ] Id viết lower camelCase (riêng `EnemyId` dùng snake_case theo yêu cầu của người dùng, ví dụ `am_hon`) và thuộc một union các string literal.
+- [ ] Id viết lower camelCase (riêng `EnemyId` và `WeaponId` dùng snake_case theo yêu cầu của người dùng, ví dụ `am_hon`) và thuộc một union các string literal.
 - [ ] Bảng có kiểu `Readonly<Record<Id, Definition>>`, để mục bị thiếu hoặc sai tên không biên dịch được.
 - [ ] Ghi rõ đơn vị trong comment tiếng Việt: giây, đơn vị world, radian, tỉ lệ 0..1. Màu là số `0xrrggbb`.
 - [ ] File dữ liệu không import Three.js, không chứa hàm hay tên hiển thị.
@@ -52,13 +54,14 @@ Quy tắc chung:
 
 - [ ] Boss có ít nhất một phase, phase đầu có `belowHp: 1`, và mọi đòn đánh có `telegraph` đủ để người chơi kịp phản ứng.
 - [ ] Nếu UI hiển thị tên, thêm tên đã dịch: một `Record<EnemyId, string>` trong `Strings`, điền cho cả hai ngôn ngữ.
-- [ ] Quái thường: thêm id vào `EnemyId`, `ENEMIES`, `counts` của mọi đợt trong `WAVES`, và `queue` trong `SpawnSystem`; thêm hình vào `ART` trong `src/engine/entities/enemyArt.ts` (một hàng frame, quay mặt sang phải, trục giữa là trục lật). `EnemyRenderer` tự tạo batch.
-- [ ] Boss là mục tiêu lẻ: triển khai `CombatTarget` và đăng ký bằng `SandboxEngine.addTarget`.
+- [ ] Quái thường: thêm id vào `EnemyId` và `ENEMIES`, gồm `rank` và `spawn`. Số con mỗi đợt, XP và độ khó theo đợt tự tính. Thêm hình vào `ART` trong `src/engine/entities/enemyArt.ts` (một hàng frame, quay mặt sang phải, trục giữa là trục lật). `EnemyRenderer` tự tạo batch.
+- [ ] Boss là mục tiêu lẻ: triển khai `CombatTarget` và đăng ký bằng `SandboxEngine.addTarget`. Máu và sát thương nhân với `DifficultySystem.scaleFor('boss')`.
+- [ ] Chạy máy chơi thử theo skill `balance-game`.
 
-### Vũ khí dùng chung
+### Vũ khí tự động và tu vi
 
-- [ ] Tạo `src/data/weapons.ts` với union `WeaponId` và bảng `Readonly<Record<WeaponId, ...>>`. Mở rộng hoặc dùng lại `WeaponPreset`; không viết thêm một kiểu tương tự.
-- [ ] Nếu preset bắt đầu tham chiếu vũ khí bằng id, chuyển các chỉ số đang viết trực tiếp sang đó để mỗi con số chỉ có một nơi.
+- [ ] Thêm id vào `WeaponId` hoặc `PassiveId`, rồi mục trong `WEAPONS` hoặc `PASSIVES`. Trình biên dịch chỉ ra các bảng còn thiếu: cấp ban đầu trong `UpgradeSystem`, hình trong `weaponIcons.tsx`, chữ trong `locale.ts`.
+- [ ] Vũ khí mới cần phần chạy riêng trong `WeaponSystem.update`, gây sát thương qua `CombatSystem.hurt`, và màu `[data-weapon='...']` trong `global.css`. **Trình biên dịch không phát hiện nếu bạn quên bước này.**
 
 ## 3. Kiểm tra
 

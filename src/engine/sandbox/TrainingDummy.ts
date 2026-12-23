@@ -138,6 +138,11 @@ export class TrainingDummy implements CombatTarget {
     this.position.copy(this.home);
   }
 
+  /** Đang gục thì vũ khí tự động không nhắm vào. */
+  get isTargetable(): boolean {
+    return this.phase !== 'DOWN';
+  }
+
   receiveHit(hit: IncomingHit): boolean {
     if (this.phase === 'DOWN') return false;
     this.hp = Math.max(0, this.hp - hit.damage);

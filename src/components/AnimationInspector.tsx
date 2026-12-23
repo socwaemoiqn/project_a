@@ -66,6 +66,9 @@ export function AnimationInspector({ bus, strings }: AnimationInspectorProps) {
         ))}
       </div>
       <h2>{strings.opponents}</h2>
+      <button type="button" onMouseDown={keepGameFocus} onClick={() => bus.emit('cmd:level-up', {})}>
+        {strings.addLevel}
+      </button>
       <label className="toggle" onMouseDown={keepGameFocus}>
         <input
           type="checkbox"

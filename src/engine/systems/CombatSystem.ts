@@ -4,7 +4,7 @@ import { ENEMIES, HORDE_COMBAT } from '../../data/enemies';
 import type { CharacterController, HitResult, IncomingHit } from '../character/CharacterController';
 import type { ObjectPool } from '../core/ObjectPool';
 import type { SpatialHashGrid } from '../core/SpatialHashGrid';
-import type { Enemy } from '../entities/Enemy';
+import { Enemy } from '../entities/Enemy';
 import type { DamageNumbers } from '../sandbox/DamageNumbers';
 import type { VFXManager } from '../sandbox/VFXManager';
 
@@ -15,6 +15,8 @@ import type { VFXManager } from '../sandbox/VFXManager';
 export interface CombatTarget {
   readonly position: THREE.Vector3;
   readonly radius: number;
+  /** False thì vũ khí tự động bỏ qua mục tiêu này. Bỏ trống là luôn nhắm được. */
+  readonly isTargetable?: boolean;
   /** Trả về false nếu đòn không có tác dụng (ví dụ mục tiêu đã gục), để không hiện hiệu ứng. */
   receiveHit(hit: IncomingHit): boolean;
   /** Được gọi mỗi frame với thời gian game (đã nhân time scale). */
@@ -40,6 +42,8 @@ export interface CombatContext {
   grid: SpatialHashGrid;
   vfx: VFXManager;
   numbers: DamageNumbers;
+  /** Một con quái vừa bị tiêu diệt, bằng bất kỳ cách nào. */
+  onKill(enemy: Enemy): void;
 }
 
 /** Số mục tiêu mỗi đòn được vẽ chớp trúng đòn đầy đủ. Các mục tiêu còn lại chỉ có vài tia lửa. */
@@ -49,6 +53,10 @@ const DEATH_SPARKS = 5;
 const HEAVY_DAMAGE = 30;
 
 const MAX_ENEMY_RADIUS = Math.max(...Object.values(ENEMIES).map((enemy) => enemy.radius));
+
+function isTouching({ position, radius }: CombatTarget, x: number, z: number, reach: number): boolean {
+  return Math.hypot(position.x - x, position.z - z) <= reach + radius;
+}
 
 /** Mọi va chạm gây sát thương giữa người chơi và các mục tiêu, theo cả hai chiều. */
 export class CombatSystem {
@@ -94,10 +102,68 @@ export class CombatSystem {
       if (!this.hit(enemy, strike, hits)) continue;
       hits++;
       if (strike.stun) enemy.stun(strike.stun);
-      if (!enemy.isAlive) this.onKill(enemy);
     }
     for (const target of this.targets) if (this.hit(target, strike, hits)) hits++;
     return hits;
+  }
+
+  /** Mục tiêu gần nhất còn đánh được trong bán kính `range`, hoặc null. */
+  findNearest(x: number, z: number, range: number): CombatTarget | null {
+    const { enemies, grid } = this.context;
+    let nearest: CombatTarget | null = null;
+    let best = range;
+    const count = grid.query(x, z, range, this.found);
+    for (let i = 0; i < count; i++) {
+      const enemy = enemies.active[this.found[i]];
+      const distance = Math.hypot(enemy.position.x - x, enemy.position.z - z);
+      if (!enemy.isAlive || distance > best) continue;
+      best = distance;
+      nearest = enemy;
+    }
+    for (const target of this.targets) {
+      const distance = Math.hypot(target.position.x - x, target.position.z - z);
+      if (target.isTargetable === false || distance > best) continue;
+      best = distance;
+      nearest = target;
+    }
+    return nearest;
+  }
+
+  /**
+   * Mọi mục tiêu chạm vào hình tròn, ghi đè lên `out`. Mảng do bên gọi giữ và dùng lại giữa các frame.
+   * @returns số mục tiêu
+   */
+  findTargets(x: number, z: number, radius: number, out: CombatTarget[]): number {
+    const { enemies, grid } = this.context;
+    out.length = 0;
+    const count = grid.query(x, z, radius + MAX_ENEMY_RADIUS, this.found);
+    for (let i = 0; i < count; i++) {
+      const enemy = enemies.active[this.found[i]];
+      if (enemy.isAlive && isTouching(enemy, x, z, radius)) out.push(enemy);
+    }
+    for (const target of this.targets) {
+      if (target.isTargetable !== false && isTouching(target, x, z, radius)) out.push(target);
+    }
+    return out.length;
+  }
+
+  /**
+   * Gây sát thương lên một mục tiêu, kèm số, tia lửa và việc tính quái bị diệt.
+   * @param isMain vẽ chớp trúng đòn đầy đủ. Vũ khí tự động chỉ có vài tia lửa để không che mất đòn chính.
+   * @returns false nếu đòn không có tác dụng
+   */
+  hurt(target: CombatTarget, hit: IncomingHit, color: number, isMain = false): boolean {
+    if (!target.receiveHit(hit)) return false;
+    const { vfx, numbers } = this.context;
+    const { damage } = hit;
+    const { x, z } = target.position;
+    const side = Math.sign(hit.directionX);
+    const isHeavy = damage >= HEAVY_DAMAGE;
+    if (isMain) vfx.impact(x - side * 0.2, 1, z + 0.3, side, color, isHeavy ? 1.3 : 0.9);
+    else vfx.sparkBurst(x, 0.8, z + 0.3, side, 3, color);
+    if (damage > 0) numbers.spawn(x, 1.75, z + 0.3, damage, isHeavy ? 0xffb52e : 0xffffff, isHeavy ? 1.35 : 1);
+    if (target instanceof Enemy && !target.isAlive) this.onKill(target);
+    return true;
   }
 
   dispose(): void {
@@ -117,26 +183,19 @@ export class CombatSystem {
 
   /** @param order đây là mục tiêu thứ mấy của đòn, để giới hạn số hiệu ứng */
   private hit(target: CombatTarget, strike: Strike, order: number): boolean {
-    const { player, vfx, numbers } = this.context;
+    const { player } = this.context;
     const { damage, knockback, color } = strike;
     const dx = target.position.x - player.position.x;
     const dz = target.position.z - player.position.z;
     if (Math.hypot(dx, dz) > strike.reach + target.radius) return false;
     if (Math.abs(Math.atan2(dz, dx * player.facing)) > strike.halfArc) return false;
-    if (!target.receiveHit({ damage, directionX: dx, directionZ: dz, knockback })) return false;
-
-    const { x, z } = target.position;
-    const side = Math.sign(dx);
-    const isHeavy = damage >= HEAVY_DAMAGE;
-    if (order < FULL_IMPACTS) vfx.impact(x - side * 0.2, 1, z + 0.3, side, color, isHeavy ? 1.3 : 0.9);
-    else vfx.sparkBurst(x, 0.8, z + 0.3, side, 3, color);
-    if (damage > 0) numbers.spawn(x, 1.75, z + 0.3, damage, isHeavy ? 0xffb52e : 0xffffff, isHeavy ? 1.35 : 1);
-    return true;
+    return this.hurt(target, { damage, directionX: dx, directionZ: dz, knockback }, color, order < FULL_IMPACTS);
   }
 
   private onKill(enemy: Enemy): void {
     this.kills++;
     this.context.vfx.sparkBurst(enemy.position.x, 0.6, enemy.position.z, 0, DEATH_SPARKS, enemy.definition.color);
+    this.context.onKill(enemy);
   }
 
   /** Con gần nhất đang chạm vào người chơi và đã nghỉ xong thì gây sát thương. */
@@ -158,7 +217,7 @@ export class CombatSystem {
 
     const { contactDamage, contactKnockback } = attacker.definition;
     const result = this.hitPlayer({
-      damage: contactDamage,
+      damage: contactDamage * attacker.damageScale,
       knockback: contactKnockback,
       directionX: player.position.x - attacker.position.x || attacker.facing * 0.01,
       directionZ: player.position.z - attacker.position.z,

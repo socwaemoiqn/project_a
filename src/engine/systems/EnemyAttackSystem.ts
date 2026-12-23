@@ -130,7 +130,7 @@ export class EnemyAttackSystem {
     if (Math.hypot(dx, dz) > enemy.radius + player.preset.radius + POUNCE_MARGIN) return;
     // Người chơi đang bất tử thì Yêu Lang lao xuyên qua, và không trúng lại khi hết bất tử.
     slot.hasHit = true;
-    combat.hitPlayer({ damage, knockback, directionX: enemy.aimX, directionZ: enemy.aimZ });
+    combat.hitPlayer({ damage: damage * enemy.damageScale, knockback, directionX: enemy.aimX, directionZ: enemy.aimZ });
   }
 
   private slam(enemy: Enemy, { damage, knockback, radius }: Extract<EnemySpecial, { kind: 'slam' }>): void {
@@ -141,7 +141,7 @@ export class EnemyAttackSystem {
     const dx = player.position.x - x;
     const dz = player.position.z - z;
     if (Math.hypot(dx, dz) > radius + player.preset.radius * 0.5) return;
-    combat.hitPlayer({ damage, knockback, directionX: dx || enemy.facing * 0.01, directionZ: dz });
+    combat.hitPlayer({ damage: damage * enemy.damageScale, knockback, directionX: dx || enemy.facing * 0.01, directionZ: dz });
   }
 
   private release(slot: Slot): void {

@@ -143,7 +143,9 @@ const SLASH_TRAVEL = 0.5;
 const SLASH_TIME = 0.24;
 const MIST_COLOR = 0xd4f3e8;
 const SLASH_POOL = 4;
-const SHOCKWAVE_POOL = 3;
+const SHOCKWAVE_POOL = 5;
+/** Đoá sen của Thanh Liên Trận nở ra rồi tan trong chừng này giây. */
+const PULSE_TIME = 0.55;
 const FLASH_POOL = 5;
 
 /** Cảnh báo đỏ trên sàn cho một nguồn tấn công. Hình dạng tính bằng khoảng cách nên viền luôn đều. */
@@ -260,6 +262,9 @@ export class VFXManager {
   private readonly magicFloor: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   private readonly magicLotus: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   private readonly tipGlow: THREE.Mesh<THREE.PlaneGeometry, FxMaterial>;
+  private readonly pulse: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+  private pulseTime = PULSE_TIME;
+  private pulseRadius = 1;
   private magicLevel = 0;
   private clock = 0;
 
@@ -352,6 +357,9 @@ export class VFXManager {
       new THREE.PlaneGeometry(2.5, 2.5).rotateX(-Math.PI / 2),
       magicMaterial(createCanvasTexture(paintLotus)),
     );
+    this.pulse = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), magicMaterial(createCanvasTexture(paintLotus)));
+    this.pulse.position.y = 0.035;
+    this.pulse.visible = false;
     this.magicFloor.position.y = 0.03;
     this.magicLotus.rotation.order = 'YXZ';
     this.magic.add(this.magicFloor, this.magicLotus);
@@ -366,6 +374,7 @@ export class VFXManager {
     this.light.position.y = 1;
     this.group.add(
       this.light, this.mist.mesh, this.sparks.mesh, this.guard, this.guardSeal, this.magic, this.tipGlow,
+      this.pulse,
     );
   }
 
@@ -414,6 +423,16 @@ export class VFXManager {
     fx.mesh.position.set(x, 0.04 + this.nextShockwave * 0.004, z);
     fx.mesh.scale.setScalar(radius);
     this.start(fx, color);
+  }
+
+  /** Thanh Liên Trận: đoá sen lớn nở trên sàn cùng một vòng sóng, tới bán kính `radius`. */
+  lotusPulse(x: number, z: number, radius: number, color: number): void {
+    this.pulse.position.x = x;
+    this.pulse.position.z = z;
+    this.pulse.material.color.setHex(color);
+    this.pulseRadius = radius;
+    this.pulseTime = 0;
+    this.shockwave(x, z, radius, color);
   }
 
   /** Sương toả ra thành vòng quanh một điểm. */
@@ -575,6 +594,12 @@ export class VFXManager {
     }
     this.lightLevel *= Math.exp(-11 * dt);
     this.light.intensity = this.lightLevel < 0.05 ? 0 : this.lightLevel;
+    this.pulseTime = Math.min(PULSE_TIME, this.pulseTime + dt);
+    const pulse = this.pulseTime / PULSE_TIME;
+    this.pulse.visible = pulse < 1;
+    this.pulse.scale.setScalar(this.pulseRadius * (1 - 0.75 * (1 - pulse) ** 3));
+    this.pulse.rotation.y = pulse * 0.6;
+    this.pulse.material.opacity = (1 - pulse) * 0.9;
     this.advance(this.lotus, dt);
     if (this.lotus.mesh.visible) {
       const open = 1 - (1 - this.lotus.material.uniforms.uProgress.value) ** 3;

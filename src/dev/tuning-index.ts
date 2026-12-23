@@ -11,6 +11,10 @@ export interface TuningEntry {
 const CONFIG = 'src/data/characterConfig.ts';
 const CAMERA = 'src/data/cameraConfig.ts';
 const ENEMY_DATA = 'src/data/enemies.ts';
+const DIFFICULTY = 'src/data/difficulty.ts';
+const WEAPON_DATA = 'src/data/weapons.ts';
+const UPGRADE_DATA = 'src/data/upgrades.ts';
+const ITEM_DATA = 'src/data/items.ts';
 const LOCALE = 'src/data/locale.ts';
 const ANIMATOR = 'src/engine/character/CharacterAnimator.ts';
 const CONTROLLER = 'src/engine/character/CharacterController.ts';
@@ -111,9 +115,12 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Bầy quái', goal: 'Quái chạm vào mất bao nhiêu máu', file: ENEMY_DATA, symbols: perEnemy('contactDamage') },
   { group: 'Bầy quái', goal: 'Quái bị đẩy lùi nhiều hay ít', file: ENEMY_DATA, symbols: perEnemy('knockbackResistance'), note: '0 là bị đẩy hết mức, 1 là đứng yên.' },
   { group: 'Bầy quái', goal: 'Cỡ va chạm của quái', file: ENEMY_DATA, symbols: perEnemy('radius'), note: 'Lớn hơn thì bầy giãn rộng hơn. Hình vẽ không tự to theo.' },
-  { group: 'Bầy quái', goal: 'Mỗi đợt bao nhiêu con, kéo dài bao lâu', file: ENEMY_DATA, symbols: ['WAVES', 'WAVE_GROWTH'] },
+  { group: 'Độ khó', goal: 'Quái trâu và đau hơn theo đợt nhanh hay chậm', file: DIFFICULTY, symbols: ['POWER_CURVE', 'RANK_GROWTH'], note: 'Đổi xong thì chạy máy chơi thử của skill balance-game.' },
+  { group: 'Độ khó', goal: 'Mỗi đợt đông bao nhiêu, dài bao lâu, ra nhanh hay chậm', file: DIFFICULTY, symbols: ['WAVE_RULES'] },
+  { group: 'Độ khó', goal: 'Loại quái nào ra từ đợt nào, nhiều hay ít', file: ENEMY_DATA, symbols: perEnemy('spawn') },
+  { group: 'Độ khó', goal: 'Cả màn khó hơn hoặc đông hơn', file: DIFFICULTY, symbols: ['STAGES'] },
   { group: 'Bầy quái', goal: 'Số quái tối đa cùng lúc', file: ENEMY_DATA, symbols: ['HORDE.maxAlive'] },
-  { group: 'Bầy quái', goal: 'Quái ra dồn dập hay thưa', file: ENEMY_DATA, symbols: ['HORDE.packSize', 'HORDE.packInterval', 'HORDE.breather'] },
+  { group: 'Bầy quái', goal: 'Quái ra dồn dập hay thưa', file: ENEMY_DATA, symbols: ['HORDE.packSize', 'HORDE.breather'], note: 'Nhịp giữa hai tốp tự tính từ WAVE_RULES trong difficulty.ts.' },
   { group: 'Bầy quái', goal: 'Bầy giãn ra hay chen chúc', file: ENEMY_DATA, symbols: ['HORDE.separation', 'HORDE.queueSlowdown'] },
   { group: 'Bầy quái', goal: 'Bị vây thì bao lâu mới mất máu tiếp', file: ENEMY_DATA, symbols: ['HORDE_COMBAT.hitGrace', 'HORDE_COMBAT.blockGrace'] },
   { group: 'Bầy quái', goal: 'Đỡ đòn hất văng quái xa bao nhiêu', file: ENEMY_DATA, symbols: ['HORDE_COMBAT.parry', 'HORDE_COMBAT.perfectParry'] },
@@ -126,6 +133,23 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Bầy quái', goal: 'Bao nhiêu con ra đòn riêng cùng lúc', file: ENEMY_DATA, symbols: ['HORDE_COMBAT.maxSpecials', 'HORDE_COMBAT.specialGap'] },
   { group: 'Bầy quái', goal: 'Hình vẽ của quái', file: ENEMY_ART, symbols: ['AM_HON', 'YEU_LANG', 'THACH_MA'] },
   { group: 'Bầy quái', goal: 'Quái nháy sáng và tan biến bao lâu', file: ENEMY, symbols: ['FLASH_TIME', 'DEATH_TIME'] },
+
+  {
+    group: 'Vũ khí tự động và lên cấp', goal: 'Sức mạnh từng cấp của vũ khí tự động', file: WEAPON_DATA,
+    symbols: ['WEAPONS.ngu_kiem', 'WEAPONS.kiem_tran', 'WEAPONS.thanh_lien'], note: 'Thêm một dòng vào levels là thêm một cấp.',
+  },
+  { group: 'Vũ khí tự động và lên cấp', goal: 'Vũ khí có sẵn của từng nhân vật', file: WEAPON_DATA, symbols: ['STARTING_WEAPON'] },
+  { group: 'Vũ khí tự động và lên cấp', goal: 'Lên cấp nhanh hay chậm', file: UPGRADE_DATA, symbols: ['XP_CURVE'] },
+  { group: 'Vũ khí tự động và lên cấp', goal: 'Mỗi loại quái cho bao nhiêu XP', file: DIFFICULTY, symbols: ['THREAT'], note: 'Tự tính từ máu và sát thương chạm của quái.' },
+  { group: 'Vũ khí tự động và lên cấp', goal: 'Tu vi bị động tăng bao nhiêu mỗi cấp', file: UPGRADE_DATA, symbols: ['PASSIVES'], note: 'cooldown là số âm vì càng thấp càng nhanh.' },
+  { group: 'Vũ khí tự động và lên cấp', goal: 'Thẻ nào hay ra, mỗi lần mấy thẻ', file: UPGRADE_DATA, symbols: ['WEAPON_WEIGHT', 'PASSIVES', 'CHOICE_COUNT'] },
+  { group: 'Vũ khí tự động và lên cấp', goal: 'Hồi máu khi đã học hết', file: UPGRADE_DATA, symbols: ['MAXED_HEAL'] },
+  { group: 'Vũ khí tự động và lên cấp', goal: 'Tầm hút và tốc độ bay của Linh Thạch', file: UPGRADE_DATA, symbols: ['XP_ORB'] },
+  { group: 'Vũ khí tự động và lên cấp', goal: 'Màu và cỡ Linh Thạch', file: UPGRADE_DATA, symbols: ['ORB_TIERS'] },
+
+  { group: 'Vật phẩm', goal: 'Vật phẩm rơi nhiều hay hiếm', file: ITEM_DATA, symbols: ['ITEMS', 'MAX_ITEMS'], note: 'dropCooldown quyết định số lượng về sau, khi diệt quái rất nhanh.' },
+  { group: 'Vật phẩm', goal: 'Đan Dược hồi bao nhiêu máu', file: ITEM_DATA, symbols: ['PILL_HEAL'], note: 'Tỉ lệ 0..1 của máu tối đa.' },
+  { group: 'Vật phẩm', goal: 'Lại gần bao nhiêu thì nhặt được', file: ITEM_DATA, symbols: ['ITEM_REACH'] },
 
   { group: 'Hình nộm', goal: 'Máu hình nộm', file: CONFIG, symbols: ['TRAINING_DUMMY.maxHp'] },
   { group: 'Hình nộm', goal: 'Đánh thường xuyên đến mức nào', file: CONFIG, symbols: ['TRAINING_DUMMY.interval'] },
@@ -152,6 +176,7 @@ export const TUNING: readonly TuningEntry[] = [
     note: 'Mức rung của từng đòn là số truyền vào shake. Biên độ và tốc độ tắt nằm trong updateCamera. Hệ số chung là shake trong CAMERA_RANGES.',
   },
   { group: 'Camera và cảm giác va chạm', goal: 'Nhân vật nháy sáng khi trúng đòn', file: CONFIG, symbols: ['ANIMATION_TIMING.hitFlash'] },
+  { group: 'Camera và cảm giác va chạm', goal: 'Sương mù bật hay tắt khi mở game', file: CAMERA, symbols: ['DEFAULT_FOG_ENABLED'], note: 'Trong game có công tắc ở panel Camera.' },
   { group: 'Camera và cảm giác va chạm', goal: 'Ánh sáng, sương mù và bóng đổ', file: ENGINE, symbols: ['FOG_COLOR', 'FOG_RANGE', 'SandboxEngine.buildScene'] },
 
   { group: 'Animation', goal: 'Dáng đòn chém, chiêu và trúng đòn', file: ANIMATOR, symbols: ['CLIPS.slashDown', 'CLIPS.slashUp', 'CLIPS.cast', 'CLIPS.hit'] },
@@ -203,7 +228,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Đấu trường', goal: 'Màu rêu và nét khắc đá', file: ARENA, symbols: ['MOSS', 'CARVE_DARK', 'CARVE_LIGHT'] },
   { group: 'Đấu trường', goal: 'Cỡ trận đồ giữa sân', file: ARENA, symbols: ['MEDALLION_RADIUS'], note: 'Chỉ để trang trí.' },
 
-  { group: 'Điều khiển và giao diện', goal: 'Đổi phím', file: INPUT, symbols: ['MOVE_KEYS', 'PRESS_KEYS', 'BLOCK_KEY'], note: 'Sửa cả controlList trong locale.ts.' },
+  { group: 'Điều khiển và giao diện', goal: 'Đổi phím', file: INPUT, symbols: ['MOVE_KEYS', 'ATTACK_KEY', 'PRESS_KEYS', 'BLOCK_KEY'], note: 'Sửa cả controlList trong locale.ts.' },
   { group: 'Điều khiển và giao diện', goal: 'Độ nhạy cần điều khiển cảm ứng', file: JOYSTICK, symbols: ['TRAVEL', 'DEAD_ZONE'] },
   { group: 'Điều khiển và giao diện', goal: 'Câu chữ trong game', file: LOCALE, symbols: ['vi', 'en', 'LOCALES'] },
   { group: 'Điều khiển và giao diện', goal: 'Ngôn ngữ mặc định', file: LOCALE, symbols: ['DEFAULT_LANG'] },

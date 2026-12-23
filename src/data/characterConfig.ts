@@ -158,7 +158,7 @@ export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
   },
   spellCultivator: {
     id: 'spellCultivator',
-    maxHp: 80,
+    maxHp: 100,
     moveSpeed: 4.6,
     radius: 0.34,
     attackMoveFactor: 0.45,
@@ -169,7 +169,7 @@ export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
     weapon: {
       reach: 2.1,
       halfArc: 1.0,
-      damage: 10,
+      damage: 12,
       slashColor: 0x9348ff,
       skill: { radius: 3.8, damage: 55, cooldown: 5, color: 0xff9f2e },
     },

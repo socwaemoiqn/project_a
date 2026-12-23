@@ -25,13 +25,16 @@ export interface CameraRange {
 
 /** Giá trị mặc định và khoảng cho phép. `pitch` phải nhỏ hơn 90 để camera không bị lật. */
 export const CAMERA_RANGES: Readonly<Record<CameraSettingKey, CameraRange>> = {
-  distance: { min: 6, max: 30, step: 0.1, default: 18.6 },
-  pitch: { min: 15, max: 80, step: 0.1, default: 39.3 },
+  distance: { min: 6, max: 30, step: 0.1, default: 30 },
+  pitch: { min: 15, max: 80, step: 0.1, default: 53.3 },
   fov: { min: 20, max: 70, step: 1, default: 36 },
-  lookHeight: { min: 0, max: 3, step: 0.1, default: 0.8 },
+  lookHeight: { min: 0, max: 3, step: 0.1, default: 3 },
   followSpeed: { min: 1, max: 20, step: 0.5, default: 6 },
   shake: { min: 0, max: 2, step: 0.1, default: 1 },
 };
+
+/** Sương mù bật hay tắt khi mở game. */
+export const DEFAULT_FOG_ENABLED = false;
 
 export const DEFAULT_CAMERA: Readonly<CameraSettings> = {
   distance: CAMERA_RANGES.distance.default,
