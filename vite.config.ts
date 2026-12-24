@@ -1,9 +1,26 @@
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, runnerImport, type Plugin } from 'vite';
+
+/**
+ * Chạy khuôn kiểm tra trên file số liệu mỗi khi Vite đọc nó. Số liệu sai thì build dừng, còn dev server hiện lỗi đè lên
+ * trang, thay vì một trang trắng.
+ */
+const checkGameData = (): Plugin => ({
+  name: 'check-game-data',
+  async transform(_code, id) {
+    if (!/\/src\/data\/\w+\.json$/.test(id)) return;
+    try {
+      // `weapons.json` được đọc và kiểm tra bởi `weapons.ts` nằm cạnh nó.
+      await runnerImport(id.replace(/json$/, 'ts'));
+    } catch (error) {
+      this.error(error instanceof Error ? error.message : String(error));
+    }
+  },
+});
 
 export default defineConfig({
   // Dùng URL tương đối để dist/ chạy được cả trong WebView2 (virtual host) và Capacitor.
   base: './',
-  plugins: [react()],
+  plugins: [checkGameData(), react()],
   build: { outDir: 'dist', chunkSizeWarningLimit: 1000 },
 });

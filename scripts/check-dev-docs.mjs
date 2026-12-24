@@ -9,7 +9,7 @@ import { TUNING } from '../src/dev/tuning-index.ts';
 
 const root = new URL('../', import.meta.url);
 // Giữ hai mẫu này giống với src/dev/sources.ts.
-const files = globSync(['src/**/*.{ts,tsx,css}', 'scripts/**/*.{mjs,ts}'], { cwd: fileURLToPath(root) });
+const files = globSync(['src/**/*.{ts,tsx,css,json}', 'scripts/**/*.{mjs,ts}'], { cwd: fileURLToPath(root) });
 const sources = Object.fromEntries(
   files.map((file) => {
     const path = file.replaceAll('\\', '/');

@@ -30,7 +30,7 @@ export interface EnemyAttack {
 
 type SpecialOf<K extends SpecialKind> = Extract<EnemySpecial, { kind: K }>;
 
-/** Toàn bộ những gì riêng của một kiểu đòn. Chỉ số nằm ở `specials` trong `enemies.ts`. */
+/** Toàn bộ những gì riêng của một kiểu đòn. Chỉ số nằm ở `specials` trong `enemies.json`. */
 export interface SpecialBehavior<S extends EnemySpecial = EnemySpecial> {
   /** Quãng lao, để chốt chỗ dừng ngay lúc nhắm. Bỏ trống là đứng yên tại chỗ. */
   reach?(special: S): number;

@@ -4,6 +4,12 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.27.2 - 2026-12-24 14:41 - Số liệu tách ra file JSON
+
+- [Công cụ dev] Số liệu của vũ khí, quái, boss và các đòn nằm trong file JSON riêng, để sau này trang admin đọc và ghi được. Chỉ số không đổi.
+- [Công cụ dev] Số liệu thiếu, gõ sai tên, sai kiểu hoặc sai phiên bản thì build dừng và liệt kê từng chỗ sai. Dev server hiện lỗi ngay trên trang.
+- [Công cụ dev] Trang dev đọc và mở được các file JSON này.
+
 ## 0.27.1 - 2026-12-24 14:30 - Dọn lại nền của engine
 
 - [Sửa lỗi] Chơi lại thì mọi thứ của ván cũ được xoá hết. Trước đây đà bị đẩy lùi, thời gian bất tử và nhịp ra đòn của quái còn sót sang ván mới.

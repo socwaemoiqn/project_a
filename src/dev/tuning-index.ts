@@ -11,9 +11,11 @@ export interface TuningEntry {
 const CONFIG = 'src/data/characterConfig.ts';
 const CAMERA = 'src/data/cameraConfig.ts';
 const ENEMY_DATA = 'src/data/enemies.ts';
+const ENEMY_NUMBERS = 'src/data/enemies.json';
 const DIFFICULTY = 'src/data/difficulty.ts';
 const STAGE_DATA = 'src/data/stages.ts';
 const WEAPON_DATA = 'src/data/weapons.ts';
+const WEAPON_NUMBERS = 'src/data/weapons.json';
 const UPGRADE_DATA = 'src/data/upgrades.ts';
 const ITEM_DATA = 'src/data/items.ts';
 const DRAGON = 'src/data/dragonPalm.ts';
@@ -53,7 +55,7 @@ const perPreset = (path: string): string[] => [
 ];
 
 /** Cùng một chỉ số của mọi loại quái trong bầy. Boss có nhóm riêng. */
-const perEnemy = (path: string): string[] => [`ENEMIES.am_hon.${path}`, `ENEMIES.yeu_lang.${path}`, `ENEMIES.thach_ma.${path}`];
+const perEnemy = (path: string): string[] => [`enemies.am_hon.${path}`, `enemies.yeu_lang.${path}`, `enemies.thach_ma.${path}`];
 
 /** Chỉ mục \"muốn chỉnh X thì sửa ở đâu", hiện ở trang `#/dev`. Cập nhật theo skill `dev-docs-sync`. */
 export const TUNING: readonly TuningEntry[] = [
@@ -123,18 +125,18 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Nhịp chiến đấu', goal: 'Bấm sớm vẫn được tính', file: CONFIG, symbols: ['ANIMATION_TIMING.inputBuffer'] },
   { group: 'Nhịp chiến đấu', goal: 'Trạng thái nào ngắt được trạng thái nào', file: CONFIG, symbols: ['STATE_PRIORITY'] },
 
-  { group: 'Bầy quái', goal: 'Máu của quái', file: ENEMY_DATA, symbols: perEnemy('maxHp') },
-  { group: 'Bầy quái', goal: 'Quái chạy nhanh hay chậm', file: ENEMY_DATA, symbols: perEnemy('moveSpeed'), note: 'Đơn vị world mỗi giây. Nhanh hơn người chơi thì không chạy thoát được.' },
-  { group: 'Bầy quái', goal: 'Quái chạm vào mất bao nhiêu máu', file: ENEMY_DATA, symbols: perEnemy('contactDamage') },
-  { group: 'Bầy quái', goal: 'Quái bị đẩy lùi nhiều hay ít', file: ENEMY_DATA, symbols: perEnemy('knockbackResistance'), note: '0 là bị đẩy hết mức, 1 là đứng yên.' },
-  { group: 'Bầy quái', goal: 'Cỡ va chạm của quái', file: ENEMY_DATA, symbols: perEnemy('radius'), note: 'Lớn hơn thì bầy giãn rộng hơn. Hình vẽ không tự to theo.' },
+  { group: 'Bầy quái', goal: 'Máu của quái', file: ENEMY_NUMBERS, symbols: perEnemy('maxHp') },
+  { group: 'Bầy quái', goal: 'Quái chạy nhanh hay chậm', file: ENEMY_NUMBERS, symbols: perEnemy('moveSpeed'), note: 'Đơn vị world mỗi giây. Nhanh hơn người chơi thì không chạy thoát được.' },
+  { group: 'Bầy quái', goal: 'Quái chạm vào mất bao nhiêu máu', file: ENEMY_NUMBERS, symbols: perEnemy('contactDamage') },
+  { group: 'Bầy quái', goal: 'Quái bị đẩy lùi nhiều hay ít', file: ENEMY_NUMBERS, symbols: perEnemy('knockbackResistance'), note: '0 là bị đẩy hết mức, 1 là đứng yên.' },
+  { group: 'Bầy quái', goal: 'Cỡ va chạm của quái', file: ENEMY_NUMBERS, symbols: perEnemy('radius'), note: 'Lớn hơn thì bầy giãn rộng hơn. Hình vẽ không tự to theo.' },
   { group: 'Độ khó', goal: 'Quái trâu và đau hơn nhanh hay chậm', file: DIFFICULTY, symbols: ['POWER_CURVE', 'RANK_GROWTH'], note: 'Đổi xong thì chạy máy chơi thử của skill balance-game.' },
   { group: 'Độ khó', goal: 'Mỗi đợt đông bao nhiêu, dài bao lâu, ra nhanh hay chậm', file: DIFFICULTY, symbols: ['WAVE_RULES'] },
-  { group: 'Độ khó', goal: 'Loại quái nào ra sớm hay muộn, nhiều hay ít', file: ENEMY_DATA, symbols: perEnemy('spawn') },
+  { group: 'Độ khó', goal: 'Loại quái nào ra sớm hay muộn, nhiều hay ít', file: ENEMY_NUMBERS, symbols: perEnemy('spawn') },
   { group: 'Độ khó', goal: 'Màn dài bao nhiêu phút, cấp tối đa bao nhiêu', file: STAGE_DATA, symbols: ['STAGES', 'DEFAULT_STAGE', 'STAGE_IDS'], note: 'durationMinutes và maxLevel. Độ khó và XP tự co giãn; đổi xong thì chạy máy chơi thử để xác nhận.' },
   { group: 'Độ khó', goal: 'Cả màn khó hơn hoặc đông hơn', file: STAGE_DATA, symbols: ['STAGES'], note: 'power và budget.' },
   { group: 'Độ khó', goal: 'Cuối màn khó đến đâu, khó dồn về đầu hay cuối', file: DIFFICULTY, symbols: ['PRESSURE'] },
-  { group: 'Bầy quái', goal: 'Số quái tối đa cùng lúc', file: ENEMY_DATA, symbols: ['HORDE.maxAlive', 'ENEMY_IDS', 'MAX_ENEMY_RADIUS'], note: 'ENEMY_IDS và MAX_ENEMY_RADIUS tự tính từ ENEMIES, không cần sửa.' },
+  { group: 'Bầy quái', goal: 'Số quái tối đa cùng lúc', file: ENEMY_DATA, symbols: ['HORDE.maxAlive', 'ENEMIES', 'ENEMY_IDS', 'MAX_ENEMY_RADIUS'], note: 'ENEMIES, ENEMY_IDS và MAX_ENEMY_RADIUS tự lấy từ enemies.json, không cần sửa.' },
   { group: 'Bầy quái', goal: 'Quái ra dồn dập hay thưa', file: ENEMY_DATA, symbols: ['HORDE.packSize', 'HORDE.breather'], note: 'Nhịp giữa hai tốp tự tính từ WAVE_RULES trong difficulty.ts.' },
   { group: 'Bầy quái', goal: 'Bầy giãn ra hay chen chúc', file: ENEMY_DATA, symbols: ['HORDE.separation', 'HORDE.queueSlowdown'] },
   { group: 'Bầy quái', goal: 'Bị vây thì bao lâu mới mất máu tiếp', file: ENEMY_DATA, symbols: ['HORDE_COMBAT.hitGrace', 'HORDE_COMBAT.blockGrace'] },
@@ -142,24 +144,24 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Bầy quái', goal: 'Bóng nhân vật hiện xuyên qua quái đậm hay nhạt', file: PARTS, symbols: ['SILHOUETTE'] },
   { group: 'Bầy quái', goal: 'Quái xuất hiện cách màn hình bao xa', file: SPAWN, symbols: ['SEARCH', 'OFFSCREEN'] },
   {
-    group: 'Bầy quái', goal: 'Đòn lao của Yêu Lang và cú dậm của Thạch Ma', file: ENEMY_DATA,
-    symbols: ['ENEMIES.yeu_lang.specials', 'ENEMIES.thach_ma.specials'], note: 'windup là thời gian cảnh báo. breakStun nhỏ hơn thì dễ bị ngắt hơn.',
+    group: 'Bầy quái', goal: 'Đòn lao của Yêu Lang và cú dậm của Thạch Ma', file: ENEMY_NUMBERS,
+    symbols: ['enemies.yeu_lang.specials', 'enemies.thach_ma.specials'], note: 'windup là thời gian cảnh báo. breakStun nhỏ hơn thì dễ bị ngắt hơn.',
   },
   { group: 'Bầy quái', goal: 'Bao nhiêu con ra đòn riêng cùng lúc', file: ENEMY_DATA, symbols: ['HORDE_COMBAT.maxSpecials', 'HORDE_COMBAT.specialGap'] },
   { group: 'Boss', goal: 'Boss ra lúc nào, trâu hơn ở từng màn', file: STAGE_DATA, symbols: ['STAGES'], note: 'durationMinutes là lúc boss ra, bossHp nhân với máu boss.' },
-  { group: 'Boss', goal: 'Máu, tốc độ và sát thương chạm của Yêu Vương', file: ENEMY_DATA, symbols: ['ENEMIES.cuu_u_yeu_vuong'] },
-  { group: 'Boss', goal: 'Cú lao và loạt đạn: cảnh báo, tầm, số viên, sát thương', file: ENEMY_DATA, symbols: ['ENEMIES.cuu_u_yeu_vuong.specials'], note: 'windup là thời gian cảnh báo, cooldown là khoảng nghỉ trước đòn kế.' },
+  { group: 'Boss', goal: 'Máu, tốc độ và sát thương chạm của Yêu Vương', file: ENEMY_NUMBERS, symbols: ['enemies.cuu_u_yeu_vuong'] },
+  { group: 'Boss', goal: 'Cú lao và loạt đạn: cảnh báo, tầm, số viên, sát thương', file: ENEMY_NUMBERS, symbols: ['enemies.cuu_u_yeu_vuong.specials'], note: 'windup là thời gian cảnh báo, cooldown là khoảng nghỉ trước đòn kế.' },
   { group: 'Boss', goal: 'Chữ cảnh báo bao lâu, rơi cách bao xa, kết thúc chậm bao lâu', file: STAGE_DATA, symbols: ['BOSS_FLOW'] },
   { group: 'Boss', goal: 'Hình vẽ của Yêu Vương', file: ENEMY_ART, symbols: ['CUU_U_YEU_VUONG'] },
   { group: 'Bầy quái', goal: 'Hình vẽ của quái', file: ENEMY_ART, symbols: ['AM_HON', 'YEU_LANG', 'THACH_MA'] },
   { group: 'Bầy quái', goal: 'Quái nháy sáng và tan biến bao lâu', file: ENEMY, symbols: ['FLASH_TIME', 'DEATH_TIME'] },
 
   {
-    group: 'Vũ khí tự động và lên cấp', goal: 'Sức mạnh từng cấp của vũ khí tự động', file: WEAPON_DATA,
-    symbols: ['WEAPONS.ngu_kiem', 'WEAPONS.kiem_tran', 'WEAPONS.thanh_lien', 'WEAPONS.thien_loi', 'WEAPONS.phong_luan'],
+    group: 'Vũ khí tự động và lên cấp', goal: 'Sức mạnh từng cấp của vũ khí tự động', file: WEAPON_NUMBERS,
+    symbols: ['weapons.ngu_kiem', 'weapons.kiem_tran', 'weapons.thanh_lien', 'weapons.thien_loi', 'weapons.phong_luan'],
     note: 'Thêm một dòng vào levels là thêm một cấp. Dạng tiến hoá ở trường evolution.',
   },
-  { group: 'Vũ khí tự động và lên cấp', goal: 'Mang được mấy vũ khí', file: WEAPON_DATA, symbols: ['WEAPON_SLOTS', 'WEAPON_IDS'], note: 'WEAPON_IDS tự lấy theo WEAPONS.' },
+  { group: 'Vũ khí tự động và lên cấp', goal: 'Mang được mấy vũ khí', file: WEAPON_DATA, symbols: ['WEAPON_SLOTS', 'WEAPONS', 'WEAPON_IDS'], note: 'WEAPONS và WEAPON_IDS tự lấy từ weapons.json.' },
   { group: 'Vũ khí tự động và lên cấp', goal: 'Tiến hoá cần tu vi cấp mấy', file: UPGRADE_DATA, symbols: ['EVOLUTION_PASSIVE_LEVEL'] },
   { group: 'Vũ khí tự động và lên cấp', goal: 'Số lượt đổi thẻ và bỏ qua', file: UPGRADE_DATA, symbols: ['REROLLS', 'SKIPS', 'SKIP_HEAL'] },
   { group: 'Vũ khí tự động và lên cấp', goal: 'Số sát thương của vũ khí tự động nhỏ và mờ đến đâu', file: 'src/engine/sandbox/DamageNumbers.ts', symbols: ['MINOR_STYLE'] },

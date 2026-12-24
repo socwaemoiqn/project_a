@@ -47,17 +47,31 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     ],
     related: ['src/components/CameraPanel.tsx', 'src/engine/sandbox/SandboxEngine.ts', 'src/data/locale.ts'],
   },
-  'src/data/enemies.ts': {
-    summary: 'Chỉ số gốc của từng loại Yêu Ma, giới hạn của bầy và luật va chạm với người chơi.',
+  'src/schema/dataSchema.ts': {
+    summary: 'Khuôn kiểm tra cho file JSON trong src/data/: đủ trường, đúng kiểu, đúng khoảng, đúng phiên bản. Sai thì liệt kê mọi chỗ sai rồi dừng.',
+    tweaks: ['Thêm loại giá trị mới: viết một Field.', 'Đổi tên, xoá hoặc đổi nghĩa một trường: tăng version ở lời gọi loadData và trong file JSON.'],
+    related: ['src/data/weapons.ts', 'src/data/enemies.ts'],
+  },
+  'src/data/enemies.json': {
+    summary: 'Chỉ số gốc của từng loại Yêu Ma và boss, gồm cả các đòn riêng.',
     tweaks: [
-      'Máu, tốc độ, sát thương của từng loại quái: ENEMIES.',
+      'Máu, tốc độ, sát thương của từng loại quái: maxHp, moveSpeed, contactDamage.',
       'Ra từ đợt nào, nhiều hay ít: trường spawn. Tăng sức nhanh hay chậm: trường rank.',
+      'Đòn lao, đòn dậm đất, đòn xả đạn: mảng specials. Nhiều đòn thì dùng luân phiên.',
+      'Boss: mục có rank boss, không có spawn.',
+      'Ý nghĩa và đơn vị của từng trường: EnemyDefinition và EnemySpecial trong enemies.ts.',
+    ],
+    related: ['src/data/enemies.ts', 'src/engine/entities/enemyArt.ts', 'src/data/difficulty.ts'],
+  },
+  'src/data/enemies.ts': {
+    summary: 'Ý nghĩa từng trường và khuôn kiểm tra của enemies.json, giới hạn của bầy và luật va chạm với người chơi.',
+    tweaks: [
+      'Máu, tốc độ, sát thương không nằm ở đây mà ở enemies.json.',
       'Số quái tối đa, cỡ mỗi tốp, độ giãn của bầy: HORDE.',
       'Bao lâu quái mới gây sát thương lại, đỡ đòn hất văng mạnh nhẹ: HORDE_COMBAT.',
-      'Đòn lao, đòn dậm đất, đòn xả đạn: mảng specials của từng loại quái. Nhiều đòn thì dùng luân phiên.',
-      'Boss: mục có rank boss, không có spawn',
+      'Thêm trường mới: khai báo trong interface, rồi thêm vào khuôn ENEMY hoặc SPECIAL.',
     ],
-    related: ['src/engine/entities/enemyArt.ts', 'src/engine/systems/SpawnSystem.ts', 'src/engine/systems/CombatSystem.ts'],
+    related: ['src/data/enemies.json', 'src/schema/dataSchema.ts', 'src/engine/entities/enemyArt.ts', 'src/engine/systems/SpawnSystem.ts', 'src/engine/systems/CombatSystem.ts'],
   },
   'src/data/items.ts': {
     summary: 'Vật phẩm hiếm rơi từ quái: Đan Dược hồi máu và Tụ Linh Phù hút hết Linh Thạch.',
@@ -120,10 +134,15 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Thêm chỉ số: thêm vào StatId, STAT_IDS và giá trị gốc trong StatSheet.ts.'],
     related: ['src/engine/systems/StatSheet.ts', 'src/data/upgrades.ts'],
   },
+  'src/data/weapons.json': {
+    summary: 'Chỉ số từng cấp và dạng tiến hoá của các vũ khí tự động.',
+    tweaks: ['Sát thương, hồi chiêu, số kiếm, bán kính: levels.', 'Tiến hoá cần tu vi nào, mạnh ra sao: evolution.', 'Ý nghĩa và đơn vị của từng trường: các interface trong weapons.ts.'],
+    related: ['src/data/weapons.ts', 'src/data/locale.ts', 'src/components/weaponIcons.tsx'],
+  },
   'src/data/weapons.ts': {
-    summary: 'Chỉ số từng cấp và dạng tiến hoá của các vũ khí tự động, số ô vũ khí và vũ khí khởi đầu của mỗi nhân vật.',
-    tweaks: ['Sát thương, hồi chiêu, số kiếm, bán kính: levels trong WEAPONS.', 'Tiến hoá cần tu vi nào, mạnh ra sao: evolution trong WEAPONS.', 'Số vũ khí mang theo: WEAPON_SLOTS.', 'Vũ khí có sẵn lúc đầu: STARTING_WEAPON.'],
-    related: ['src/engine/systems/WeaponSystem.ts', 'src/engine/systems/UpgradeSystem.ts', 'src/data/locale.ts'],
+    summary: 'Ý nghĩa từng trường và khuôn kiểm tra của weapons.json, số ô vũ khí và vũ khí khởi đầu của mỗi nhân vật.',
+    tweaks: ['Chỉ số không nằm ở đây mà ở weapons.json.', 'Thêm trường mới: khai báo trong interface, rồi thêm vào khuôn WEAPON.', 'Số vũ khí mang theo: WEAPON_SLOTS.', 'Vũ khí có sẵn lúc đầu: STARTING_WEAPON.'],
+    related: ['src/data/weapons.json', 'src/schema/dataSchema.ts', 'src/engine/systems/WeaponSystem.ts', 'src/engine/systems/UpgradeSystem.ts', 'src/data/locale.ts'],
   },
   'src/data/upgrades.ts': {
     summary: 'Tu vi bị động, trọng số bốc thẻ, lượt đổi thẻ và bỏ qua, và Linh Thạch.',
@@ -432,7 +451,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   'src/engine/entities/Enemy.ts': {
     summary: 'Một con quái: đuổi theo người chơi, nhận đòn, choáng, bị đẩy lùi và tan biến. Không giữ mesh.',
     tweaks: [
-      'Máu, tốc độ, sát thương không nằm ở đây mà ở ENEMIES trong enemies.ts.',
+      'Máu, tốc độ, sát thương không nằm ở đây mà ở enemies.json.',
       'Nháy sáng, tan biến, chồm tới bao lâu: FLASH_TIME, DEATH_TIME, LUNGE_TIME.',
       'Boss rơi từ độ cao nào, trong bao lâu: DROP. Boss nháy sáng mạnh hay nhẹ: BOSS_FLASH.',
       'Độ nghiêng, ép dẹt, bay lơ lửng: Enemy.updateVisuals.',
@@ -456,7 +475,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/engine/entities/Projectile.ts': {
     summary: 'Trạng thái của một thanh phi kiếm, bánh xe lửa hoặc viên đạn của quái đang bay, nằm trong ObjectPool.',
-    tweaks: ['Tốc độ, tầm bay và sức xuyên không nằm ở đây mà ở WEAPONS trong weapons.ts.'],
+    tweaks: ['Tốc độ, tầm bay và sức xuyên không nằm ở đây mà ở weapons.json.'],
     related: ['src/engine/systems/weapons/FlyingBehaviors.ts', 'src/engine/systems/EnemyBulletSystem.ts', 'src/data/weapons.ts'],
   },
   'src/engine/entities/XPOrb.ts': {
@@ -476,22 +495,22 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/engine/systems/BossSystem.ts': {
     summary: 'Vòng đời của boss: cảnh báo, giáng lâm cạnh người chơi, rồi giao chiến. Boss dùng chung pool với bầy quái.',
-    tweaks: ['Thời gian cảnh báo và chỗ rơi: BOSS_FLOW trong stages.ts.', 'Máu, đòn đánh: ENEMIES trong enemies.ts.'],
+    tweaks: ['Thời gian cảnh báo và chỗ rơi: BOSS_FLOW trong stages.ts.', 'Máu, đòn đánh: enemies.json.'],
     related: ['src/data/stages.ts', 'src/data/enemies.ts', 'src/engine/systems/SpawnSystem.ts', 'src/engine/systems/EnemyAttackSystem.ts'],
   },
   'src/engine/systems/EnemyBulletSystem.ts': {
     summary: 'Đạn của quái và boss: bay thẳng, bị cột chặn, đỡ được và lướt xuyên qua được.',
     tweaks: [
-      'Số viên, tốc độ, sát thương không nằm ở đây mà ở đòn nova trong enemies.ts.',
+      'Số viên, tốc độ, sát thương không nằm ở đây mà ở đòn nova trong enemies.json.',
       'Hình và màu viên đạn: BULLET, BULLET_COLORS, VISUAL_SCALE.',
       'Số đạn tối đa cùng lúc: MAX_BULLETS.',
     ],
     related: ['src/data/enemies.ts', 'src/engine/systems/EnemyAttackSystem.ts', 'src/engine/entities/Projectile.ts', 'src/engine/entities/SpriteBatch.ts'],
   },
   'src/engine/systems/WeaponSystem.ts': {
-    summary: 'Giữ danh sách vũ khí tự động và chạy từng cái theo kiểu hoạt động khai báo trong weapons.ts.',
+    summary: 'Giữ danh sách vũ khí tự động và chạy từng cái theo kiểu hoạt động khai báo trong weapons.json.',
     tweaks: [
-      'Chỉ số không nằm ở đây mà ở WEAPONS trong weapons.ts.',
+      'Chỉ số không nằm ở đây mà ở weapons.json.',
       'Cách hoạt động của từng kiểu nằm trong thư mục weapons/.',
     ],
     related: ['src/data/weapons.ts', 'src/engine/systems/weapons/WeaponBehavior.ts', 'src/engine/systems/weapons/WeaponSprites.ts', 'src/engine/systems/CombatSystem.ts'],
@@ -579,7 +598,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   'src/engine/systems/EnemyAttackSystem.ts': {
     summary: 'Đòn riêng của quái: chọn con ra đòn, hiện cảnh báo đỏ trên sàn, rồi chuyển cho bộ xử lý của từng kiểu đòn. Đòn lớn được ưu tiên.',
     tweaks: [
-      'Tầm, sát thương, thời gian cảnh báo không nằm ở đây mà ở mảng specials trong enemies.ts.',
+      'Tầm, sát thương, thời gian cảnh báo không nằm ở đây mà ở mảng specials trong enemies.json.',
       'Số đòn cùng lúc: HORDE_COMBAT.maxSpecials và specialGap.',
       'Cách hoạt động và dáng của từng kiểu đòn nằm ở enemySpecials.ts.',
     ],

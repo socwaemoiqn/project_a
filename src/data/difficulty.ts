@@ -1,6 +1,6 @@
 /**
  * Luật cân bằng chung. Mọi loại quái và boss đều đi qua các đường cong này, nên nội dung mới tự khó dần theo màn mà
- * không phải chỉnh riêng. Chỉ số trong `enemies.ts` luôn là chỉ số lúc mở màn. Đường cong tính theo mức áp lực `n`,
+ * không phải chỉnh riêng. Chỉ số trong `enemies.json` luôn là chỉ số lúc mở màn. Đường cong tính theo mức áp lực `n`,
  * xem `PRESSURE`: `base + linear * n + quadratic * n * n`.
  */
 

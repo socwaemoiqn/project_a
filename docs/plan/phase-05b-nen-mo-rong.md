@@ -42,6 +42,8 @@
 
 Quyết định ngày 2026-12-24: làm mục 0 đến 7 trong một lần, chia thành bảy bước, mỗi bước so với vết trận đấu có seed cố định (`npm run trace`) và chạy lại bài chơi thử. Thêm hai thay đổi nhìn thấy được: ngừng vẽ lại sân khi game đứng yên, và tự tạm dừng khi mất WebGL context. Mục 8 để riêng cho đợt sau.
 
+Cùng ngày, người dùng bảo làm nốt mục 8 trước khi sang Phase 6. Đã xong ở bản 0.27.2 với `weapons.json` và `enemies.json`; màn, vật phẩm và tu vi vẫn ở file `.ts`, chuyển khi trang admin cần tới.
+
 ## Checklist theo thứ tự
 
 ### 0. Chốt mốc so sánh
@@ -81,9 +83,9 @@ Quyết định ngày 2026-12-24: làm mục 0 đến 7 trong một lần, chia 
 - [x] Sửa `CLAUDE.md`, trang `#/dev` và skill `add-game-content` theo cách làm mới.
 
 ### 8. Chuẩn bị cho trang admin
-- [ ] Số liệu của vũ khí, quái, boss và đòn đặt trong dữ liệu có khuôn (schema), có kiểm tra lỗi khi nạp. Sai kiểu hoặc thiếu trường thì báo rõ, không chạy với giá trị hỏng.
-- [ ] Chuyển dần số liệu từ file code sang file JSON trong `src/data/`, mỗi lần chỉ một nhóm. Làm xong nhóm nào thì nhóm đó đọc được từ JSON.
-- [ ] Cấu trúc dữ liệu có số phiên bản, để trang admin và bản lưu không bị lệch khi đổi khuôn.
+- [x] Số liệu của vũ khí, quái, boss và đòn đặt trong dữ liệu có khuôn (schema), có kiểm tra lỗi khi nạp. Sai kiểu hoặc thiếu trường thì báo rõ, không chạy với giá trị hỏng.
+- [x] Chuyển dần số liệu từ file code sang file JSON trong `src/data/`, mỗi lần chỉ một nhóm. Làm xong nhóm nào thì nhóm đó đọc được từ JSON.
+- [x] Cấu trúc dữ liệu có số phiên bản, để trang admin và bản lưu không bị lệch khi đổi khuôn.
 
 Mục tiêu của đợt này không phải là trang admin. Chỉ là để sau này trang admin đọc ghi được mà không phải sửa lại mỗi lần đổi cấu trúc. Chi tiết lộ trình ở [README.md](README.md), mục "Trang admin chỉnh số liệu".
 
@@ -96,7 +98,7 @@ Mục tiêu của đợt này không phải là trang admin. Chỉ là để sau
 
 ## Cần chốt
 
-Đã chốt: mục 0 đến 7 làm trong một lần ở bản 0.27.1. Mục 8 chưa hẹn lịch.
+Đã chốt: mục 0 đến 7 làm trong một lần ở bản 0.27.1. Mục 8 xong ở bản 0.27.2.
 
 ## Backlog của phase
 

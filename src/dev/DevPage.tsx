@@ -14,6 +14,7 @@ import { useScrollMemory } from './useScrollMemory';
 /** Tên dễ hiểu của từng thư mục, cũng là thứ tự trong cây file. Thư mục chưa có tên thì hiện đường dẫn ở cuối. */
 const FOLDER_NAMES: Readonly<Record<string, string>> = {
   'src/data': 'Số liệu và câu chữ',
+  'src/schema': 'Kiểm tra số liệu',
   'src/engine/character': 'Nhân vật',
   'src/engine/entities': 'Quái, đạn và Linh Thạch',
   'src/engine/systems': 'Luật chơi',
