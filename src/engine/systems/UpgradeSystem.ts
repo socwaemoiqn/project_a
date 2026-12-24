@@ -10,6 +10,7 @@ import {
 import {
   SKILL_IDS, SKILL_SLOTS, SKILLS, SPECIAL_SKILL_IDS, SPECIAL_UNLOCK_LEVELS, STARTING_SKILL, type SkillId, type SpecialSkillId,
 } from '../../data/skills';
+import type { ActiveModifier, StatId } from '../../data/stats';
 import type { ChestOpening } from '../core/EventBus';
 import { fillRecord } from '../core/records';
 import type { DifficultySystem } from './DifficultySystem';
@@ -72,6 +73,10 @@ export class UpgradeSystem {
   }
   get pacts(): readonly PactId[] {
     return this.takenPacts;
+  }
+  /** Chỉ số cuối cùng và từng dòng tạo ra nó, cho bảng chỉ số. */
+  get statReport(): { values: Record<StatId, number>; modifiers: ActiveModifier[] } {
+    return { values: { ...this.stats.values }, modifiers: this.stats.listModifiers() };
   }
   get rerollsLeft(): number {
     return this.rerolls;
@@ -249,8 +254,8 @@ export class UpgradeSystem {
 
   private refreshStats(): void {
     this.stats.set('passives', PASSIVE_IDS.filter((id) => this.passiveLevels[id] > 0).map((id) => (
-      { stat: PASSIVES[id].stat, add: PASSIVES[id].perLevel * this.passiveLevels[id] }
+      { stat: PASSIVES[id].stat, add: PASSIVES[id].perLevel * this.passiveLevels[id], from: id }
     )));
-    this.stats.set('pacts', this.takenPacts.flatMap((id) => PACTS[id]));
+    this.stats.set('pacts', this.takenPacts.flatMap((id) => PACTS[id].map((line) => ({ ...line, from: id }))));
   }
 }

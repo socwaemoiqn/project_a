@@ -11,6 +11,7 @@ import type { ChestCue } from '../../data/chests';
 import type { BossId } from '../../data/enemies';
 import type { Settings } from '../../data/settings';
 import type { StageId } from '../../data/stages';
+import type { ActiveModifier, StatId } from '../../data/stats';
 import type { PactId, PassiveId, UpgradeChoice } from '../../data/upgrades';
 import type { SpriteEffectId } from '../../data/spriteEffects';
 import type { SkillId, SpecialSkillId } from '../../data/skills';
@@ -90,6 +91,8 @@ export interface EngineEvents {
     passives: Readonly<Record<PassiveId, number>>;
     /** Các Thẻ Nghịch Thiên đã lấy. Số thẻ cũng là bậc Thiên Phạt. */
     pacts: readonly PactId[];
+    /** Hệ số cuối cùng của từng chỉ số, và những dòng đã tạo ra nó. */
+    stats: { values: Readonly<Record<StatId, number>>; modifiers: readonly ActiveModifier[] };
   };
   /** Khác null là game đang dừng ở trạng thái LEVEL_UP, chờ `cmd:upgrade` hoặc `cmd:skip`. `turn` tăng sau mỗi lần bốc thẻ. */
   'levelup:change': LevelUpOffer | null;

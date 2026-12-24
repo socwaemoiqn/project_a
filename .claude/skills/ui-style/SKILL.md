@@ -11,12 +11,12 @@ Mẫu chuẩn là màn hình bắt đầu và hộp thoại Ô lưu, Cài đặt
 
 | Vai trò | Giá trị | Ở đâu |
 | --- | --- | --- |
-| Chữ chính, chữ phụ | `--text` `#f6efda`, `--muted` `#cfc6a6` | khối `.start-screen, .battle-bar, .stage-bar, .skill-title, .boss-bar, .levelup, .dialog` |
+| Chữ chính, chữ phụ | `--text` `#f6efda`, `--muted` `#cfc6a6` | khối `.start-screen, .battle-bar, .stage-bar, .skill-title, .boss-bar, .levelup, .jade-panel` |
 | Nhấn, đang chọn, tiêu đề | `--accent` `#f0c763` | như trên |
 | Đường kẻ | `--line` `#6d6237` | như trên |
 | Viền vàng, viền mờ, nền pill | `--gilt`, `--gilt-soft`, `--pill` | như trên |
 | Hạt linh khí, điểm ngọc sáng | `--jade` | như trên |
-| Nền bảng | ngọc sẫm `#1a3f3e` xuống `#0f2829`, viền `--gilt` hai lớp, bốn góc `ModalCloudCorner` | `.dialog`, `.summary` |
+| Nền bảng | ngọc sẫm `#1a3f3e` xuống `#0f2829`, viền `--gilt` hai lớp, bốn góc mây | class `.jade-panel` kèm component `JadeCorners` (`TitleAssets.tsx`). Đang dùng ở `.dialog`, `.summary`, `.pause-card` |
 | Nút thường, đang chọn, chính | `jade.svg`, `jade-lit.svg`, `lacquer.svg` | `src/styles/plaques/` |
 
 ## Quy tắc
@@ -25,6 +25,7 @@ Mẫu chuẩn là màn hình bắt đầu và hộp thoại Ô lưu, Cài đặt
 - [ ] Mỗi màn hình chỉ có một nút chính màu son. Nút xoá trong hộp thoại dùng nền son phẳng (`.danger`).
 - [ ] Nút lớn là biển hai đầu mây. Nút nhỏ trong hàng thì phẳng, viền `--line`. Nhãn trạng thái và nút phụ ở chân menu là pill (`--pill`, `--gilt-soft`). Lựa chọn hai phía dùng cụm liền khối như `.lang`.
 - [ ] Hộp thoại mới dùng `Dialog`, đã có sẵn góc mây, nút ✕, Esc và bấm ra ngoài. Các nhóm bên trong cách nhau bằng đường kẻ của `.setting-group`.
+- [ ] Bảng lên cấp và bảng mở rương cố ý không có khung: chúng là nền tối toàn màn hình với các thẻ nổi lên, và luôn giống nhau.
 - [ ] Hình vẽ nhỏ dùng chung nằm ở `TitleAssets.tsx`. Dự án không dùng Tailwind.
 - [ ] Focus bàn phím phải thấy rõ. Nút hình biển dùng quầng sáng ôm theo dáng, không dùng viền chữ nhật.
 - [ ] Màu mang nghĩa trong trận (máu, cảnh báo đòn, loại thẻ) được giữ để dễ đọc, nhưng khung và chữ quanh nó theo bộ màu chung.
@@ -34,7 +35,7 @@ Mẫu chuẩn là màn hình bắt đầu và hộp thoại Ô lưu, Cài đặt
 
 ## Phần chưa theo phong cách này
 
-Panel góc trái lúc mở ra và bảng tạm dừng vẫn dùng bộ màu xanh tím cũ ở `:root` (`--panel`, `--line`, `--accent`). Khi làm lại phần nào thì xoá phần đó khỏi đoạn này.
+Panel góc trái lúc mở ra vẫn dùng bộ màu xanh tím cũ ở `:root` (`--panel`, `--line`, `--accent`). Khi làm lại phần nào thì xoá phần đó khỏi đoạn này.
 
 ## Kiểm tra
 

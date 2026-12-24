@@ -1,14 +1,15 @@
 /**
  * @file Phần ruột của một thẻ nâng cấp: hình, tên, cấp, mô tả và các chỉ số thay đổi.
- * Dùng chung cho `LevelUpModal` và `ChestModal`. Khung thẻ là `.levelup-card` trong global.css.
+ * Dùng chung cho `LevelUpModal` và `ChestModal`; `StatsDialog` dùng lại cách ghi chỉ số. Khung thẻ là `.levelup-card` trong global.css.
  */
 import type { Strings, SkillStat } from '../data/locale';
 import { SKILLS } from '../data/skills';
-import { PACTS, PASSIVES, type UpgradeChoice } from '../data/upgrades';
+import type { StatId } from '../data/stats';
+import { PACTS, PASSIVES, type PactId, type UpgradeChoice } from '../data/upgrades';
 import { UpgradeIcon } from './upgradeIcons';
 
 /** Một chỉ số trên thẻ. `from` chỉ có khi đang nâng cấp thứ đã có. */
-interface StatLine {
+export interface StatLine {
   label: string;
   from?: string;
   to: string;
@@ -37,23 +38,26 @@ export function UpgradeCardBody({ choice, strings }: { choice: UpgradeChoice; st
   );
 }
 
+/** 0.15 thành `+15%`, -0.2 thành `-20%`. */
+export const formatChange = (ratio: number): string => {
+  const percent = Math.round(ratio * 100);
+  return `${percent > 0 ? '+' : ''}${percent}%`;
+};
+
+/** Thay đổi này là có lợi. Thời gian hồi thì càng ngắn càng tốt. */
+export const isGain = (stat: StatId, change: number): boolean => (stat === 'cooldown' ? change < 0 : change > 0);
+
+/** Phần được và phần mất của một Thẻ Nghịch Thiên. */
+export const pactLines = (id: PactId, strings: Strings): StatLine[] => PACTS[id].map(({ stat, multiply }) => ({
+  label: strings.passiveStats[stat], to: formatChange(multiply - 1), tone: isGain(stat, multiply - 1) ? 'gain' : 'loss',
+}));
+
 /** Các dòng chỉ số thay đổi, đọc thẳng từ dữ liệu nên luôn khớp với game. */
 function describe(choice: UpgradeChoice, strings: Strings): StatLine[] {
-  if (choice.kind === 'pact') {
-    const lines = PACTS[choice.id].map(({ stat, multiply }): StatLine => {
-      const percent = Math.round((multiply - 1) * 100);
-      // Thời gian hồi thì càng ngắn càng tốt.
-      const isGain = stat === 'cooldown' ? percent < 0 : percent > 0;
-      return { label: strings.passiveStats[stat], to: `${percent > 0 ? '+' : ''}${percent}%`, tone: isGain ? 'gain' : 'loss' };
-    });
-    return [...lines, { label: strings.tribulation, to: '+1', tone: 'loss' }];
-  }
+  if (choice.kind === 'pact') return [...pactLines(choice.id, strings), { label: strings.tribulation, to: '+1', tone: 'loss' }];
   if (choice.kind === 'passive') {
     // Các cấp cộng dồn, nên ghi tổng ở cấp cũ và cấp mới.
-    const total = (level: number): string => {
-      const percent = Math.round(PASSIVES[choice.id].perLevel * level * 100);
-      return `${percent > 0 ? '+' : ''}${percent}%`;
-    };
+    const total = (level: number): string => formatChange(PASSIVES[choice.id].perLevel * level);
     const { level } = choice;
     return [{ label: strings.passiveStats[choice.id], from: level > 1 ? total(level - 1) : undefined, to: total(level) }];
   }

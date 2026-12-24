@@ -210,7 +210,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/menuBackgrounds.ts', 'src/components/MenuScreens.tsx'],
   },
   'src/components/TitleAssets.tsx': {
-    summary: 'Hình vẽ nhỏ của menu và hộp thoại: loa, cúp kỷ lục, góc mây và hạt linh khí.',
+    summary: 'Hình vẽ nhỏ của menu và hộp thoại: loa, cúp kỷ lục, bốn góc mây của khung ngọc (JadeCorners) và hạt linh khí.',
     tweaks: ['Số hạt, cỡ, tốc độ và chỗ bay lên: MOTES. Đường bay: spirit-mote trong global.css.'],
     related: ['src/components/MenuScreens.tsx', 'src/components/MenuBackdrop.tsx', 'src/components/Dialog.tsx', 'src/styles/global.css'],
   },
@@ -309,6 +309,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Tên và mô tả thẻ: upgrades trong locale.ts. Nhãn chỉ số: skillStats, passiveStats.',
     ],
     related: ['src/data/upgrades.ts', 'src/components/upgradeIcons.tsx', 'src/data/locale.ts'],
+  },
+  'src/components/StatsDialog.tsx': {
+    summary: 'Bảng chỉ số mở bằng phím Tab hoặc nút trong bảng tạm dừng: gốc, phần cộng thêm theo nguồn, và mọi thứ đang có.',
+    tweaks: ['Hình dáng: các class .stats-* trong global.css.', 'Chữ: các khoá stats* và tribulationPace trong locale.ts.', 'Nguồn chỉ số mới: thêm mã vào StatOrigin trong stats.ts.'],
+    related: ['src/components/PauseOverlay.tsx', 'src/engine/systems/StatSheet.ts', 'src/data/stats.ts'],
   },
   'src/components/PauseOverlay.tsx': {
     summary: 'Nút và bảng tạm dừng. Dừng bằng phím Esc, nút ở mép trên, hoặc tự động khi rời cửa sổ hay đổi tab. Từ đây chơi lại hoặc về màn hình chính được.',
