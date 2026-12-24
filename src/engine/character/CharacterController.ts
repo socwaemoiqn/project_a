@@ -11,10 +11,11 @@ import {
   type PresetId,
   type TriggerAction,
 } from '../../data/characterConfig';
+import { BAGUA_STRIKE } from '../../data/baguaStrike';
 import { DRAGON_PALM } from '../../data/dragonPalm';
 import type { AssetRegistry } from '../core/AssetRegistry';
 import type { CharacterIntent } from '../core/InputManager';
-import { CharacterAnimator } from './CharacterAnimator';
+import { CharacterAnimator, type CastKind } from './CharacterAnimator';
 import { ModularCharacterRig } from './ModularCharacterRig';
 
 /** Va chạm với thế giới, dùng cho mọi thứ biết đi. `ArenaBuilder` triển khai interface này. */
@@ -44,9 +45,15 @@ export interface CharacterModifiers {
 /** Các phản ứng phía game. Engine nối chúng với VFX, âm thanh, camera và UI. */
 export interface CharacterHooks {
   onAttack(step: 0 | 1): void;
+  /** Vừa bắt đầu vận một chiêu. */
+  onCast(kind: CastKind): void;
   onSkill(): void;
   /** Giáng Long Chưởng vừa đẩy ra, theo hướng đã chuẩn hoá trên mặt sàn. */
   onDragonPalm(aimX: number, aimZ: number): void;
+  /** Bát Hoang Lục Hợp đã vận xong: bên ngoài dời nhân vật bằng `blinkTo`, rồi gọi `finishBagua`. */
+  onBaguaStart(): void;
+  /** Vừa nện xuống tâm trận bát quái. */
+  onBaguaBlast(): void;
   /** Vừa bắt đầu lướt. */
   onDash(): void;
   onFootstep(foot: -1 | 1): void;
@@ -95,6 +102,10 @@ export class CharacterController {
   private cooldown = 0;
   private dragonBuffer = 0;
   private dragonRest = 0;
+  private baguaBuffer = 0;
+  private baguaRest = 0;
+  /** Đang dịch chuyển quanh trận bát quái. Không nhận sát thương cho tới `finishBagua`. */
+  private isBlinking = false;
   private dashBuffer = 0;
   /** Số giây còn lại của cú lướt đang diễn ra. */
   private dashTime = 0;
@@ -125,7 +136,18 @@ export class CharacterController {
     this.position = this.rig.root.position;
     this.animator = new CharacterAnimator({
       onHitFrame: (step) => hooks.onAttack(step),
+      onCastHold: () => {
+        this.baguaRest = BAGUA_STRIKE.cooldown * this.modifiers.cooldown;
+        this.isBlinking = true;
+        this.velocity.set(0, 0);
+        this.knockback.set(0, 0);
+        hooks.onBaguaStart();
+      },
       onSkillRelease: (kind) => {
+        if (kind === 'bagua') {
+          hooks.onBaguaBlast();
+          return;
+        }
         if (kind === 'palm') {
           this.releaseDragon();
           return;
@@ -135,6 +157,7 @@ export class CharacterController {
       },
       onFootstep: (foot) => hooks.onFootstep(foot),
       onStateChange: (state, sub, previous) => {
+        if (state !== 'CAST_SKILL') this.isBlinking = false;
         if (state === 'BLOCK' && previous !== 'BLOCK') this.blockAge = this.restTime >= GUARD.perfectRearm ? 0 : Infinity;
         else if (previous === 'BLOCK' && state !== 'BLOCK') this.restTime = 0;
         hooks.onStateChange(state, sub, previous);
@@ -168,7 +191,14 @@ export class CharacterController {
 
   /** Màu của chiêu đang vận. */
   get castColor(): number {
-    return this.animator.castKind === 'palm' ? DRAGON_PALM.color : this.config.weapon.skill.color;
+    switch (this.animator.castKind) {
+      case 'palm':
+        return DRAGON_PALM.color;
+      case 'bagua':
+        return BAGUA_STRIKE.color;
+      case 'slam':
+        return this.config.weapon.skill.color;
+    }
   }
 
   /** Số giây còn lại của hồi chiêu, 0 là sẵn sàng. */
@@ -185,6 +215,21 @@ export class CharacterController {
   }
   get dragonCooldownRatio(): number {
     return Math.min(1, this.dragonRest / (DRAGON_PALM.cooldown * this.modifiers.cooldown));
+  }
+  /** Hồi chiêu của Bát Hoang Lục Hợp: số giây còn lại, và phần còn lại 0..1. */
+  get baguaCooldown(): number {
+    return this.baguaRest;
+  }
+  get baguaCooldownRatio(): number {
+    return Math.min(1, this.baguaRest / (BAGUA_STRIKE.cooldown * this.modifiers.cooldown));
+  }
+  /** Đang thi triển Bát Hoang Lục Hợp, từ lúc vận chiêu tới lúc đứng dậy. */
+  get isCastingBagua(): boolean {
+    return this.animator.state === 'CAST_SKILL' && this.animator.castKind === 'bagua';
+  }
+  /** Đang tung chiêu đặc biệt: trúng đòn vẫn mất máu nhưng không khựng và không bị đẩy lùi. */
+  private get isUnstoppable(): boolean {
+    return this.animator.state === 'CAST_SKILL' && this.animator.castKind !== 'slam';
   }
   /** Số giây còn lại trước khi lướt được lần nữa. */
   get dashCooldown(): number {
@@ -208,7 +253,7 @@ export class CharacterController {
     this.rig.setPreset(preset);
     this.clearForced();
     this.animator.reset();
-    this.cooldown = this.dragonRest = this.dashRest = this.dashTime = 0;
+    this.cooldown = this.dragonRest = this.baguaRest = this.dashRest = this.dashTime = 0;
     this.refillGuard();
     this.lastMaxHp = this.maxHp;
     this.setHp(this.maxHp);
@@ -232,19 +277,36 @@ export class CharacterController {
     return gained;
   }
 
+  /**
+   * Dịch chuyển tức thì tới một điểm trên sàn, quay mặt về phía `lookX`. Rơi vào cột thì bị đẩy ra cạnh cột.
+   */
+  blinkTo(x: number, z: number, lookX: number): void {
+    this.position.set(x, 0, z);
+    this.world.resolveCircle(this.position, this.config.radius);
+    this.face(lookX - x, AIM_DEADZONE);
+  }
+
+  /** Hết phần dịch chuyển của Bát Hoang Lục Hợp: nện xuống ngay tại chỗ đang đứng. */
+  finishBagua(): void {
+    this.isBlinking = false;
+    this.invulnerable = Math.max(this.invulnerable, BAGUA_STRIKE.invulnerable);
+    this.animator.releaseHold();
+  }
+
   /** Áp một đòn đánh lên nhân vật này. Đây là cửa vào duy nhất của mọi sát thương. */
   receiveHit(hit: IncomingHit): HitResult {
-    if (this.invulnerable > 0 || this.isDead) return 'IGNORED';
-    const isBlocked = this.animator.takeHit() === 'BLOCK_IMPACT';
+    if (this.invulnerable > 0 || this.isBlinking || this.isDead) return 'IGNORED';
+    const isArmored = this.isUnstoppable;
+    const isBlocked = !isArmored && this.animator.takeHit() === 'BLOCK_IMPACT';
     const isPerfect = isBlocked && this.blockAge <= GUARD.perfectWindow;
     const result = isPerfect ? 'PERFECT_BLOCK' : isBlocked ? 'BLOCK_IMPACT' : 'HIT';
     const damage = isPerfect ? 0 : isBlocked ? hit.damage * (1 - this.config.blockReduction) : hit.damage;
     const length = Math.hypot(hit.directionX, hit.directionZ) || 1;
-    const push = hit.knockback * (isBlocked ? 0.35 : 1);
+    const push = isArmored ? 0 : hit.knockback * (isBlocked ? 0.35 : 1);
     this.knockback.set((hit.directionX / length) * push, (hit.directionZ / length) * push);
     if (!isBlocked) {
       this.invulnerable = this.config.iFrames;
-      this.attackBuffer = this.skillBuffer = this.dragonBuffer = this.dashBuffer = 0;
+      this.attackBuffer = this.skillBuffer = this.dragonBuffer = this.baguaBuffer = this.dashBuffer = 0;
       this.rig.flash();
     }
     // Mỗi lần dựng trận chỉ có một cú đỡ hoàn hảo.
@@ -253,6 +315,8 @@ export class CharacterController {
     this.setHp(next > 0 ? next : this.isImmortal ? this.maxHp : 0);
     this.hooks.onHit(result, hit, damage);
     if (this.isDead) {
+      // Ngã xuống thì chiêu đang vận cũng phải dừng, để không tung ra sau khi chết.
+      if (isArmored) this.animator.takeHit();
       this.hooks.onDeath();
       return result;
     }
@@ -306,6 +370,7 @@ export class CharacterController {
     this.invulnerable = Math.max(0, this.invulnerable - dt);
     this.cooldown = Math.max(0, this.cooldown - dt);
     this.dragonRest = Math.max(0, this.dragonRest - dt);
+    this.baguaRest = Math.max(0, this.baguaRest - dt);
     this.dashRest = Math.max(0, this.dashRest - dt);
     this.updateGuard(dt);
     this.readActions(dt);
@@ -352,6 +417,7 @@ export class CharacterController {
     if (this.intent.consume('attack')) this.attackBuffer = ANIMATION_TIMING.inputBuffer;
     if (this.intent.consume('skill')) this.skillBuffer = ANIMATION_TIMING.inputBuffer;
     if (this.intent.consume('dragon')) this.dragonBuffer = ANIMATION_TIMING.inputBuffer;
+    if (this.intent.consume('bagua')) this.baguaBuffer = ANIMATION_TIMING.inputBuffer;
     if (this.intent.consume('dash')) this.dashBuffer = ANIMATION_TIMING.inputBuffer;
     if (this.dashBuffer > 0 && this.canDash) this.startDash();
     this.dashBuffer -= dt;
@@ -367,10 +433,16 @@ export class CharacterController {
     if (this.skillBuffer > 0 && this.cooldown === 0 && this.animator.requestCast('slam')) {
       this.skillBuffer = 0;
       this.face(this.intent.moveX, AIM_DEADZONE);
+      this.hooks.onCast('slam');
     }
     if (this.dragonBuffer > 0 && this.dragonRest === 0 && this.animator.requestCast('palm')) {
       this.dragonBuffer = 0;
       this.face(this.intent.moveX, AIM_DEADZONE);
+      this.hooks.onCast('palm');
+    }
+    if (this.baguaBuffer > 0 && this.baguaRest === 0 && this.animator.requestCast('bagua')) {
+      this.baguaBuffer = 0;
+      this.hooks.onCast('bagua');
     }
     if ((this.attackBuffer > 0 || this.intent.attackHeld) && this.animator.requestAttack()) {
       this.attackBuffer = 0;
@@ -378,6 +450,7 @@ export class CharacterController {
     }
     this.skillBuffer -= dt;
     this.dragonBuffer -= dt;
+    this.baguaBuffer -= dt;
     this.attackBuffer -= dt;
   }
 
@@ -477,7 +550,7 @@ export class CharacterController {
 
   private clearForced(): void {
     this.forcedMove = this.forcedBlock = this.attackBuffer = 0;
-    this.skillBuffer = this.dragonBuffer = this.dashBuffer = 0;
+    this.skillBuffer = this.dragonBuffer = this.baguaBuffer = this.dashBuffer = 0;
   }
 
   private setHp(hp: number): void {

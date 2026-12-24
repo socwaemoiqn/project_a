@@ -1,5 +1,5 @@
 /** Hành động một lần, mỗi lần nhấn chỉ được dùng một lần. */
-export type PressAction = 'attack' | 'skill' | 'dragon' | 'dash';
+export type PressAction = 'attack' | 'skill' | 'dragon' | 'bagua' | 'dash';
 
 /**
  * Điều nhân vật muốn làm trong frame này. `InputManager` của người chơi triển khai interface này;
@@ -35,6 +35,7 @@ const PRESS_KEYS: Readonly<Record<string, PressAction>> = {
   KeyL: 'skill',
   Space: 'skill',
   KeyU: 'dragon',
+  KeyO: 'bagua',
   // Có thêm phím I vì nhấn Shift năm lần liền sẽ mở hộp thoại Sticky Keys của Windows.
   ShiftLeft: 'dash',
   ShiftRight: 'dash',

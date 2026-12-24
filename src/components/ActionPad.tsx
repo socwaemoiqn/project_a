@@ -16,6 +16,8 @@ const ICONS = {
   dash: 'M3 5l8 7-8 7v-4l4-3-4-3zM12 5l9 7-9 7v-4l4-3-4-3z',
   // Đầu rồng nhìn nghiêng.
   dragon: 'M3 3l6 3 1-4 3 5 5 1 4 4-1 3-5-1 3 3-3 3-6-3-2 5-2-5-4 1 2-4-3-2 4-1z',
+  // Khung bát quái, một vạch liền và một vạch đứt.
+  bagua: 'M8 1h8l7 7v8l-7 7H8l-7-7V8zM9 3.500L3.500 9v6L9 20.500h6l5.500-5.500V9L15 3.500zM7 8h10v2.500H7zM7 13.500h4V16H7zM13 13.500h4V16h-4z',
   skill: 'M12 1l2.6 7.4L22 11l-7.4 2.6L12 21l-2.6-7.4L2 11l7.4-2.6z',
 } as const;
 
@@ -34,19 +36,23 @@ function showCooldown(element: HTMLElement | null, seconds: number, ratio: numbe
 
 /**
  * Các nút hành động cho cảm ứng và chuột. Phản hồi ngay lúc nhấn xuống (không đợi click), và ghi
- * thẳng vào `InputManager`. Hai nút chiêu và nút lướt có vòng đếm hồi, đọc từ `telemetry`.
+ * thẳng vào `InputManager`. Các nút chiêu và nút lướt có vòng đếm hồi, đọc từ `telemetry`.
  */
 export function ActionPad({ bus, input, strings }: ActionPadProps) {
   const skillTimer = useRef<HTMLSpanElement>(null);
   const dragonTimer = useRef<HTMLSpanElement>(null);
+  const baguaTimer = useRef<HTMLSpanElement>(null);
   const dashTimer = useRef<HTMLSpanElement>(null);
 
   // Dữ liệu liên tục: ghi thẳng vào DOM, không re-render.
   useEffect(
     () =>
-      bus.on('telemetry', ({ skillCooldown, skillCooldownRatio, dragonCooldown, dragonCooldownRatio, dashCooldown, dashCooldownRatio }) => {
+      bus.on('telemetry', (event) => {
+        const { skillCooldown, skillCooldownRatio, dragonCooldown, dragonCooldownRatio } = event;
+        const { baguaCooldown, baguaCooldownRatio, dashCooldown, dashCooldownRatio } = event;
         showCooldown(skillTimer.current, skillCooldown, skillCooldownRatio);
         showCooldown(dragonTimer.current, dragonCooldown, dragonCooldownRatio);
+        showCooldown(baguaTimer.current, baguaCooldown, baguaCooldownRatio);
         showCooldown(dashTimer.current, dashCooldown, dashCooldownRatio);
       }),
     [bus],
@@ -68,13 +74,13 @@ export function ActionPad({ bus, input, strings }: ActionPadProps) {
   };
 
   const labels = {
-    dragon: strings.dragon, skill: strings.states.CAST_SKILL, dash: strings.dash, attack: strings.states.ATTACK,
+    bagua: strings.bagua, dragon: strings.dragon, skill: strings.states.CAST_SKILL, dash: strings.dash, attack: strings.states.ATTACK,
   };
-  const timers = { dragon: dragonTimer, skill: skillTimer, dash: dashTimer };
+  const timers = { bagua: baguaTimer, dragon: dragonTimer, skill: skillTimer, dash: dashTimer };
 
   return (
     <div className="action-pad" onContextMenu={preventMenu}>
-      {(['dragon', 'skill', 'dash', 'attack'] as const).map((action) => (
+      {(['bagua', 'dragon', 'skill', 'dash', 'attack'] as const).map((action) => (
         <button
           key={action}
           type="button"

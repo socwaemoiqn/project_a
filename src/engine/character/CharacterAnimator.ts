@@ -7,12 +7,17 @@ import {
 } from '../../data/characterConfig';
 import { POSE_KEYS, REST_POSE, type Pose } from './ModularCharacterRig';
 
-/** Hai chiêu dùng chung trạng thái CAST_SKILL: `slam` nện vũ khí xuống đất, `palm` đẩy chưởng về phía trước. */
-export type CastKind = 'slam' | 'palm';
+/**
+ * Các chiêu dùng chung trạng thái CAST_SKILL: `slam` nện vũ khí xuống đất, `palm` đẩy chưởng về phía trước, `bagua` giơ
+ * vũ khí và giữ nguyên thế đó cho tới `releaseHold`, rồi mới nện xuống.
+ */
+export type CastKind = 'slam' | 'palm' | 'bagua';
 
 export interface AnimatorEvents {
   /** Cú vung chạm mục tiêu. `step` là 0 với nhát chém xuống và 1 với nhát chém lên. */
   onHitFrame(step: 0 | 1): void;
+  /** `bagua` đã vận xong và bắt đầu giữ thế. */
+  onCastHold(): void;
   onSkillRelease(kind: CastKind): void;
   /** Một bàn chân chạm đất. `foot` là -1 với chân trái và 1 với chân phải. */
   onFootstep(foot: -1 | 1): void;
@@ -69,6 +74,8 @@ const PALM_THRUST: Partial<Pose> = {
 };
 
 const { channelEnd, releaseFrame } = ANIMATION_TIMING.cast;
+/** Tiến trình lúc `bagua` giữ thế. Ngay trước khi vận xong, để trận pháp dưới chân vẫn sáng. */
+const HOLD_AT = channelEnd * 0.97;
 
 /** Các clip keyframe chạy một lần. Thêm một mục ở đây (và một trạng thái) để mở rộng bộ động tác. */
 const CLIPS = {
@@ -165,6 +172,7 @@ export class CharacterAnimator {
   private hasFiredEvent = false;
   private step: 0 | 1 = 1;
   private cast: CastKind = 'slam';
+  private hold: 'NONE' | 'PENDING' | 'HOLDING' = 'NONE';
   private combo = 0;
   private comboTimer = 0;
   private readonly from: Pose = { ...REST_POSE };
@@ -246,7 +254,13 @@ export class CharacterAnimator {
     if (!this.canEnter('CAST_SKILL')) return false;
     this.cast = kind;
     this.enter('CAST_SKILL');
+    if (kind === 'bagua') this.hold = 'PENDING';
     return true;
+  }
+
+  /** Thôi giữ thế, nện xuống. */
+  releaseHold(): void {
+    this.hold = 'NONE';
   }
 
   /** Báo phím đỡ có đang giữ không. Vào BLOCK ngay, hoặc ngay khi trạng thái ưu tiên cao hơn kết thúc. */
@@ -325,6 +339,7 @@ export class CharacterAnimator {
     this.sub = 'NONE';
     this.time = 0;
     this.hasFiredEvent = false;
+    this.hold = 'NONE';
     // Lùi một chút để bước đầu tiên cũng phát sự kiện chạm đất.
     if (this.sheet && next === 'MOVE') this.walkPhase = FOOTFALL_PHASE - 1e-4;
     Object.assign(this.from, this.pose);
@@ -353,6 +368,14 @@ export class CharacterAnimator {
         }
         break;
       case 'CAST_SKILL':
+        if (this.hold !== 'NONE' && this.progress >= HOLD_AT) {
+          this.time = HOLD_AT * cast.duration;
+          if (this.hold === 'PENDING') {
+            this.hold = 'HOLDING';
+            this.events.onCastHold();
+          }
+          return;
+        }
         if (!this.hasFiredEvent && this.progress >= cast.releaseFrame) {
           this.hasFiredEvent = true;
           this.events.onSkillRelease(this.cast);

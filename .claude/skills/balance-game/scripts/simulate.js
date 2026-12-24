@@ -12,7 +12,7 @@ async (page) => {
   /** Bỏ cuộc sau chừng này giây đánh boss. */
   const BOSS_LIMIT = 240;
   const RUNS = 4;
-  /** kite: chạy vòng, tạt qua nhặt Linh Thạch ở gần, chém, tung cả hai chiêu. idle: đứng yên, chỉ có vũ khí tự động. */
+  /** kite: chạy vòng, tạt qua nhặt Linh Thạch ở gần, chém, tung cả ba chiêu. idle: đứng yên, chỉ có vũ khí tự động. */
   const PLANS = [
     { preset: 'phamNhan', mode: 'kite' },
     { preset: 'phamNhan', mode: 'idle' },
@@ -111,6 +111,7 @@ async (page) => {
         if (step % 20 === 0) e.input.press('attack');
         if (player.skillCooldown <= 0) e.input.press('skill');
         if (player.dragonCooldown <= 0) e.input.press('dragon');
+        if (player.baguaCooldown <= 0) e.input.press('bagua');
       }
       e.simulate(dt);
       peak = Math.max(peak, e.enemies.active.length);

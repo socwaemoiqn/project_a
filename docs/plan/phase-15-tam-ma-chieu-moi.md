@@ -68,6 +68,7 @@ Khi thêm kỹ năng mới:
 
 ## Ghi chú
 
+- Bát Hoang Lục Hợp, Duy Ngã Độc Tôn đã làm ở bản 0.25.0 và đang mở sẵn cho mọi nhân vật. Làm mục 1 thì hỏi người dùng có khoá nó theo cảnh giới không.
 - Tâm ma giống người chơi về cách đánh, không mạnh đúng bằng người chơi. Nhờ vậy bộ kỹ năng mạnh không bị phạt.
 - Con số 15% là ví dụ, chốt lại bằng máy chơi thử. Trận có hay không thì phải chơi thử bằng tay.
 - Đây là phần đắt nhất trong các phase cũ 9 và 11. Làm sau khi có nhiều vũ khí thì trận này mới hay.

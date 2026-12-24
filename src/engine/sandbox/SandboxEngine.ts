@@ -14,7 +14,7 @@ import { registerProceduralParts } from '../character/CharacterPartsFactory';
 import { loadCharacterSheets } from '../character/SpriteSheetRig';
 import { AssetRegistry } from '../core/AssetRegistry';
 import { AudioSFX, type SfxName } from '../core/AudioSFX';
-import type { EventBus, FlowPhase, RunSummary } from '../core/EventBus';
+import type { EngineEvents, EventBus, FlowPhase, RunSummary } from '../core/EventBus';
 import { InputManager } from '../core/InputManager';
 import { ObjectPool } from '../core/ObjectPool';
 import { SaveStore } from '../core/SaveStore';
@@ -22,6 +22,7 @@ import { SpatialHashGrid } from '../core/SpatialHashGrid';
 import { Enemy } from '../entities/Enemy';
 import { registerEnemyArt } from '../entities/enemyArt';
 import { EnemyRenderer } from '../entities/EnemyRenderer';
+import { BaguaSystem } from '../systems/BaguaSystem';
 import { BossSystem } from '../systems/BossSystem';
 import { CombatSystem, type CombatTarget, type Strike } from '../systems/CombatSystem';
 import { DifficultySystem, xpOf } from '../systems/DifficultySystem';
@@ -58,6 +59,8 @@ const SOUND_GAP = 0.06;
 const WEAPON_SOUNDS: Readonly<Record<WeaponId, SfxName>> = {
   ngu_kiem: 'flyingSword', kiem_tran: 'flyingSword', thanh_lien: 'lotus', thien_loi: 'thunder', phong_luan: 'fireWheel',
 };
+/** Tên chiêu hiện ở độ cao này, ngay trên đầu nhân vật. */
+const TITLE_HEIGHT = 3;
 const DUMMY_SPAWN = { x: 3.6, z: 0 } as const;
 /** Cạnh ô của lưới tìm hàng xóm, bằng đường kính của quái cỡ vừa. */
 const GRID_CELL = ENEMIES.yeu_lang.radius * 2;
@@ -100,6 +103,7 @@ export class SandboxEngine {
   private readonly upgrades: UpgradeSystem;
   private readonly weapons: WeaponSystem;
   private readonly dragon: DragonSystem;
+  private readonly bagua: BaguaSystem;
   private readonly pickups: PickupSystem;
   private readonly items: ItemSystem;
   private phase: FlowPhase = 'MENU';
@@ -141,6 +145,7 @@ export class SandboxEngine {
   private isCompiled = false;
   private readonly focus = new THREE.Vector3();
   private readonly weaponTip = new THREE.Vector3();
+  private readonly headPoint = new THREE.Vector3();
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -162,8 +167,17 @@ export class SandboxEngine {
     this.upgrades = new UpgradeSystem(preset, this.difficulty);
     this.player = new CharacterController(this.assets, preset, this.input, this.arena, {
       onAttack: (step) => this.onAttack(step),
+      onCast: (kind) => {
+        // Bát Hoang Lục Hợp chỉ hiện tên khi bắt đầu dịch chuyển.
+        if (kind !== 'bagua') this.announceSkill(kind);
+      },
       onSkill: () => this.onSkill(),
       onDragonPalm: (aimX, aimZ) => this.onDragonPalm(aimX, aimZ),
+      onBaguaStart: () => {
+        this.announceSkill('bagua');
+        this.bagua.begin(this.upgrades.stats.damage);
+      },
+      onBaguaBlast: () => this.onBaguaBlast(),
       onDash: () => this.onDash(),
       onFootstep: (foot) => this.onFootstep(foot),
       onStateChange: (state, subState, previous) => {
@@ -253,6 +267,11 @@ export class SandboxEngine {
         this.shake(0.8);
         this.hitStop = 0.07;
       },
+    });
+    this.bagua = new BaguaSystem({
+      player, vfx,
+      combat: this.combat,
+      onBlink: () => this.audio.play('blink'),
     });
     this.bullets = new EnemyBulletSystem({ player, arena, vfx, combat: this.combat });
     this.enemyAttacks = new EnemyAttackSystem({
@@ -432,6 +451,7 @@ export class SandboxEngine {
     if (this.phase === 'PLAYING' && !this.player.isDead) {
       this.weapons.update(dt, this.camera);
       this.dragon.update(dt, this.camera);
+      this.bagua.update(dt);
     }
     this.pickups.update(dt, this.player.position, XP_ORB.magnetRadius * this.upgrades.stats.magnet, billboard);
     this.items.update(dt, this.player.position, billboard);
@@ -574,7 +594,7 @@ export class SandboxEngine {
 
     this.scene.add(
       this.arena.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
-      this.weapons.group, this.dragon.group, this.bullets.mesh, this.pickups.mesh, this.items.group, this.numbers.mesh,
+      this.weapons.group, this.dragon.group, this.bagua.group, this.bullets.mesh, this.pickups.mesh, this.items.group, this.numbers.mesh,
     );
     this.updateCamera(1);
   }
@@ -582,7 +602,7 @@ export class SandboxEngine {
   private updateCamera(dt: number): void {
     const { followSpeed } = this.cameraSettings;
     const { lerp } = THREE.MathUtils;
-    this.focus.lerp(this.player.position, 1 - Math.exp(-followSpeed * dt));
+    this.focus.lerp(this.bagua.isHoldingCamera ? this.bagua.center : this.player.position, 1 - Math.exp(-followSpeed * dt));
     this.menuBlend = lerp(this.menuBlend, this.phase === 'MENU' ? 1 : 0, 1 - Math.exp(-MENU_CAMERA.blendSpeed * dt));
     const { aspect } = this.camera;
     // Ở màn hình dọc, lùi camera ra để vẫn thấy hai bên đấu trường. Menu nằm bên dưới nên nhân vật được đẩy lên trên.
@@ -667,6 +687,22 @@ export class SandboxEngine {
     this.vfx.mistRing(position.x, position.z, 0.4, 8);
     this.audio.play('dragon');
     this.shake(0.35);
+  }
+
+  private onBaguaBlast(): void {
+    this.announceSkill('baguaBlast');
+    this.audio.play('baguaBlast');
+    this.shake(1);
+    this.hitStop = 0.1;
+    // Gây sát thương sau cùng, vì đòn này có thể hạ boss và kết thúc ván.
+    this.bagua.explode();
+  }
+
+  /** Báo cho UI tên chiêu đang thi triển, kèm vị trí trên đầu nhân vật. */
+  private announceSkill(title: EngineEvents['skill:title']['title']): void {
+    const { position, preset } = this.player;
+    const { x, y } = this.headPoint.set(position.x, TITLE_HEIGHT, position.z).project(this.camera);
+    this.bus.emit('skill:title', { title, preset: preset.id, x: (x + 1) / 2, y: (1 - y) / 2 });
   }
 
   /** @returns true nếu trúng ít nhất một mục tiêu */
@@ -799,6 +835,7 @@ export class SandboxEngine {
     this.combat.ledger.track(this.upgrades.weaponLevels, 0);
     this.weapons.reset();
     this.dragon.reset();
+    this.bagua.reset();
     this.pickups.clear();
     this.items.clear();
     this.spawner.restart();
@@ -866,6 +903,7 @@ export class SandboxEngine {
     // Vũ khí ngừng cập nhật khi người chơi đã ngã xuống, nên phải cất đi cùng lúc.
     this.player.rig.root.visible = this.weapons.group.visible = false;
     this.dragon.reset();
+    this.bagua.reset();
     this.finish('GAME_OVER');
   }
 
@@ -954,6 +992,8 @@ export class SandboxEngine {
       skillCooldownRatio: this.player.skillCooldownRatio,
       dragonCooldown: this.player.dragonCooldown,
       dragonCooldownRatio: this.player.dragonCooldownRatio,
+      baguaCooldown: this.player.baguaCooldown,
+      baguaCooldownRatio: this.player.baguaCooldownRatio,
       dashCooldown: this.player.dashCooldown,
       dashCooldownRatio: this.player.dashCooldown / DASH.cooldown,
       guard: this.player.guardRatio,
