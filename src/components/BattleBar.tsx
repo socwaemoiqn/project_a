@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { LOW_HP_RATIO, type PresetId } from '../data/characterConfig';
+import { DASH, GUARD, LOW_HP_RATIO, type PresetId } from '../data/characterConfig';
 import type { Strings } from '../data/locale';
 import { SKILL_IDS, SKILL_SLOTS, SKILLS, SPECIAL_UNLOCK_LEVELS, type SkillId, type SpecialSkillId } from '../data/skills';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
@@ -74,6 +74,8 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
         showCooldown('dragon', event.dragonCooldown, event.dragonCooldownRatio);
         showCooldown('bagua', event.baguaCooldown, event.baguaCooldownRatio);
         showCooldown('dash', event.dashCooldown, event.dashCooldownRatio);
+        const dashSlot = actionSlots.current.dash;
+        if (dashSlot) dashSlot.dataset.starved = String(guard * GUARD.max < DASH.cost);
         for (const id of SKILL_IDS) sweep(skillSlots.current[id], skillCooldowns[id]);
       }),
     ];

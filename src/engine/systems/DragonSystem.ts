@@ -5,7 +5,7 @@ import {
 } from '../entities/dragonArt';
 import { Projectile } from '../entities/Projectile';
 import { ARENA_HALF_SIZE } from '../sandbox/ArenaBuilder';
-import type { VFXManager } from '../sandbox/VFXManager';
+import { Telegraph, type VFXManager } from '../sandbox/VFXManager';
 import type { CombatSystem } from './CombatSystem';
 import type { FrameContext, GameSystem } from './GameSystem';
 
@@ -28,6 +28,8 @@ const SCALE_LENGTH = 1.1;
 const LEGS = [0.2, 0.27, 0.6, 0.67] as const;
 const FLY_HEIGHT = 1.05;
 const TRAIL_INTERVAL = 0.018;
+/** Độ đậm của vệt chỉ hướng. Phải mờ hơn hẳn cảnh báo đòn của quái. */
+const AIM_LANE_STRENGTH = 0.32;
 
 type PartMesh = THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
 
@@ -37,6 +39,8 @@ type PartMesh = THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
  */
 export class DragonSystem implements GameSystem {
   readonly group = new THREE.Group();
+  /** Vệt chỉ hướng trên sàn trong lúc vận chưởng. Nằm ngoài `group` vì hiện khi chưa có rồng. */
+  readonly aimLane = new Telegraph(DRAGON_PALM.color, false, AIM_LANE_STRENGTH);
   private readonly body: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   private readonly glow: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   private readonly head = createPart(paintDragonHead());
@@ -104,14 +108,25 @@ export class DragonSystem implements GameSystem {
     this.fang.directionZ = aimZ;
     this.fang.hitsLeft = Infinity;
     this.travelled = 0;
-    this.distance = Math.max(DRAGON_PALM.minDistance, Math.min(DRAGON_PALM.distance, distanceToWall(x, z, aimX, aimZ)));
+    this.distance = flightDistance(x, z, aimX, aimZ);
     this.fang.struck.length = 0;
     this.hasBlasted = false;
     this.isFlying = this.group.visible = true;
   }
 
-  /** Cất rồng đang bay. */
+  /**
+   * Hiện vệt chỉ hướng bay.
+   * @param aimX,aimZ hướng bay, đã chuẩn hoá
+   * @param progress phần đã vận xong, 0..1
+   */
+  showAim(x: number, z: number, aimX: number, aimZ: number, progress: number): void {
+    this.aimLane.showLane(x, z, aimX, aimZ, flightDistance(x, z, aimX, aimZ), DRAGON_PALM.pierce.radius * 2);
+    this.aimLane.setProgress(progress);
+  }
+
+  /** Cất rồng đang bay và vệt chỉ hướng. */
   reset(): void {
+    this.aimLane.hide();
     this.isFlying = this.group.visible = false;
   }
 
@@ -239,6 +254,11 @@ function widthAt(part: number): number {
   const neck = 0.78 + 0.22 * Math.min(1, part / 0.18);
   const tail = Math.min(1, (1 - part) / 0.62);
   return neck * (0.2 + 0.8 * Math.sqrt(tail));
+}
+
+/** Quãng rồng bay được từ một điểm: gặp mép sân thì ngắn lại. */
+function flightDistance(x: number, z: number, aimX: number, aimZ: number): number {
+  return Math.max(DRAGON_PALM.minDistance, Math.min(DRAGON_PALM.distance, distanceToWall(x, z, aimX, aimZ)));
 }
 
 function distanceToWall(x: number, z: number, aimX: number, aimZ: number): number {

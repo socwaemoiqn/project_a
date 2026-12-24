@@ -1,6 +1,6 @@
 /**
- * Giáng Long Chưởng: chiêu thứ hai, dùng chung cho mọi nhân vật. Rồng bay uốn lượn theo hướng đang đi (đứng yên thì
- * theo hướng mặt), xuyên qua quái rồi nổ ở cuối đường. Khoảng cách theo đơn vị world, thời gian tính bằng giây.
+ * Giáng Long Chưởng: chiêu thứ hai, dùng chung cho mọi nhân vật. Rồng bay uốn lượn về phía con trỏ chuột (không
+ * ngắm bằng chuột thì theo hướng đang đi, đứng yên thì theo hướng mặt), xuyên qua quái rồi nổ ở cuối đường. Khoảng cách theo đơn vị world, thời gian tính bằng giây.
  */
 export const DRAGON_PALM = {
   /** Tính từ lúc rồng bay ra. */

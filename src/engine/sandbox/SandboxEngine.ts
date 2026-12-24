@@ -151,7 +151,7 @@ export class SandboxEngine {
     loadCharacterSheets(this.assets);
     this.upgrades = new UpgradeSystem(preset, this.difficulty, this.statSheet);
     this.player = new CharacterController(this.assets, preset, this.input, this.arena, {
-      onAttack: (step) => this.actions.attack(step),
+      onAttack: (step, aimX, aimZ) => this.actions.attack(step, aimX, aimZ),
       onCast: (kind) => {
         // Bát Hoang Lục Hợp chỉ hiện tên khi bắt đầu dịch chuyển.
         if (kind !== 'bagua') this.actions.announce(kind);
@@ -468,6 +468,7 @@ export class SandboxEngine {
   /** Một bước của toàn bộ gameplay. Không được gọi khi game đang dừng. */
   private simulate(dt: number): void {
     const { camera } = this.view;
+    this.input.updateAim(camera);
     this.player.update(dt, camera);
     if (this.removeDummy) this.separatePlayer();
     for (const system of this.systems) system.update(dt, this.frameContext);
@@ -503,7 +504,7 @@ export class SandboxEngine {
 
     this.scene.add(
       this.arena.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
-      this.skills.object, this.dragon.group, this.bagua.group, this.bullets.mesh, this.pickups.mesh, this.items.group, this.numbers.mesh,
+      this.skills.object, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.bullets.mesh, this.pickups.mesh, this.items.group, this.numbers.mesh,
     );
     this.updateCamera(1);
   }

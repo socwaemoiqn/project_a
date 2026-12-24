@@ -159,15 +159,18 @@ const FLASH_POOL = 5;
 export class Telegraph {
   readonly mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
 
-  /** @param isOverlay vẽ đè lên mọi thứ, để vẫn thấy cảnh báo khi quái đứng kín sàn */
-  constructor(color: number, isOverlay = false) {
+  /**
+   * @param isOverlay vẽ đè lên mọi thứ, để vẫn thấy cảnh báo khi quái đứng kín sàn
+   * @param strength độ đậm, 0..1
+   */
+  constructor(color: number, isOverlay = false, strength = isOverlay ? 0.6 : 1) {
     const material = new THREE.ShaderMaterial({
       uniforms: {
         uColor: { value: new THREE.Color(color) },
         uProgress: { value: 0 },
         uSize: { value: new THREE.Vector2(1, 1) },
         uIsCircle: { value: 1 },
-        uStrength: { value: isOverlay ? 0.6 : 1 },
+        uStrength: { value: strength },
       },
       vertexShader: /* glsl */ `
         uniform vec2 uSize;
@@ -394,19 +397,29 @@ export class VFXManager {
     );
   }
 
-  /** Kiếm khí hình trăng khuyết trong mặt phẳng của nhân vật, bay tới trước một đoạn ngắn. `step` 0 quét xuống, 1 quét lên. */
-  slash(origin: THREE.Vector3, billboard: THREE.Quaternion, facing: 1 | -1, step: 0 | 1, reach: number, color: number): void {
+  /**
+   * Kiếm khí hình trăng khuyết trong mặt phẳng `billboard`, xoay theo hướng chém và bay tới trước một đoạn ngắn.
+   * @param aimX,aimZ hướng chém trên mặt sàn, đã chuẩn hoá
+   * @param step 0 quét xuống, 1 quét lên
+   */
+  slash(origin: THREE.Vector3, billboard: THREE.Quaternion, aimX: number, aimZ: number, step: 0 | 1, reach: number, color: number): void {
     const fx = this.slashes[this.nextSlash];
     const drift = this.slashDrift[this.nextSlash];
     this.nextSlash = (this.nextSlash + 1) % SLASH_POOL;
-    fx.mesh.quaternion.copy(billboard);
-    drift.set((facing * SLASH_TRAVEL) / SLASH_TIME, 0, 0).applyQuaternion(billboard);
+    // Hướng chém nhìn trên màn hình.
+    const { quaternion } = fx.mesh;
+    drift.set(aimX, 0, aimZ).applyQuaternion(quaternion.copy(billboard).invert());
+    const angle = Math.atan2(drift.y, drift.x);
+    quaternion.copy(billboard);
+    fx.mesh.rotateZ(angle);
+    drift.set(SLASH_TRAVEL / SLASH_TIME, 0, 0).applyQuaternion(quaternion);
     // Lùi lại nửa quãng bay, để vầng kiếm khí nằm quanh đúng tầm đánh thật.
-    fx.mesh.position.set(-facing * SLASH_TRAVEL * 0.5, 0, 0.3).applyQuaternion(billboard);
+    fx.mesh.position.set(-SLASH_TRAVEL * 0.5, 0, 0.3).applyQuaternion(quaternion);
     fx.mesh.position.add(origin);
     fx.mesh.position.y += 0.95;
     const scale = reach / 1.6;
-    fx.mesh.scale.set(facing * scale, (step === 0 ? 1 : -1) * scale, 1);
+    // Chém sang trái thì hình đã xoay nửa vòng, nên lật lại để nhát chém xuống vẫn quét từ trên xuống.
+    fx.mesh.scale.set(scale, (aimX < 0 ? -1 : 1) * (step === 0 ? 1 : -1) * scale, 1);
     this.start(fx, color);
   }
 

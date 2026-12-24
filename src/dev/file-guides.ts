@@ -443,6 +443,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Đổi phím di chuyển: MOVE_KEYS.',
       'Đổi phím đánh, chiêu, lướt, thử trúng đòn: PRESS_KEYS.',
       'Đổi phím đỡ: BLOCK_KEY.',
+      'Phím nào tung chiêu theo con trỏ chuột: AIMED_KEYS.',
       'Đổi phím thì sửa cả controlList trong locale.ts và ACTION_SLOTS trong BattleBar.tsx.',
     ],
     related: ['src/data/locale.ts', 'src/components/ActionPad.tsx', 'src/components/VirtualJoystick.tsx'],
@@ -462,6 +463,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Vẽ cả bầy quái, mỗi loại một InstancedMesh, kèm bóng đổ đúng dáng và bóng tiếp xúc.',
     tweaks: ['Độ đậm bóng dưới chân: BLOB_OPACITY.', 'Kiểu tan biến khi chết: FRAGMENT_DISSOLVE.'],
     related: ['src/engine/entities/Enemy.ts', 'src/engine/entities/enemyArt.ts'],
+  },
+  'src/engine/entities/EnemyHealthBars.ts': {
+    summary: 'Thanh máu nhỏ trên đầu quái vừa trúng đòn, cả bầy vẽ bằng một InstancedMesh. EnemyRenderer sở hữu và cập nhật nó.',
+    tweaks: ['Hiện bao lâu, to bao nhiêu: ENEMY_HEALTH_BAR trong enemies.ts.', 'Màu thanh: COLORS. Cách đỉnh đầu bao xa: GAP.'],
+    related: ['src/engine/entities/EnemyRenderer.ts', 'src/engine/entities/Enemy.ts', 'src/data/enemies.ts'],
   },
   'src/engine/entities/enemyArt.ts': {
     summary: 'Vẽ pixel art bốn frame di chuyển cho từng loại quái rồi đưa vào AssetRegistry với key enemy/<id>.',
@@ -545,7 +551,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/engine/systems/DragonSystem.ts': {
     summary: 'Giáng Long Chưởng: cho rồng bay uốn lượn, gây sát thương khi xuyên qua quái và nổ ở cuối đường.',
-    tweaks: ['Chỉ số nằm ở DRAGON_PALM trong dragonPalm.ts.', 'Cỡ rồng: PIXEL, HALF_WIDTH. Quầng sáng: GLOW_WIDTH. Vị trí chân: LEGS.', 'Hiệu ứng nổ: VFXManager.dragonBlast.'],
+    tweaks: ['Chỉ số nằm ở DRAGON_PALM trong dragonPalm.ts.', 'Cỡ rồng: PIXEL, HALF_WIDTH. Quầng sáng: GLOW_WIDTH. Vị trí chân: LEGS.', 'Vệt chỉ hướng đậm hay mờ: AIM_LANE_STRENGTH.', 'Hiệu ứng nổ: VFXManager.dragonBlast.'],
     related: ['src/data/dragonPalm.ts', 'src/engine/entities/dragonArt.ts', 'src/engine/systems/CombatSystem.ts'],
   },
   'src/engine/systems/BaguaSystem.ts': {

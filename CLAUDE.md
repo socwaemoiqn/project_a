@@ -55,7 +55,7 @@ src/engine/      TypeScript + Three.js thuần. Không bao giờ import React ha
                  SaveStore (cài đặt, ô lưu, kỷ lục), bagua (hoạ tiết Bát Quái)
   character/     CharacterPartsFactory, ModularCharacterRig, SpriteSheetRig, CharacterAnimator,
                  CharacterController
-  entities/      Enemy (trạng thái một con quái), EnemyRenderer (vẽ cả bầy), enemyArt, dragonArt,
+  entities/      Enemy (trạng thái một con quái), EnemyRenderer (vẽ cả bầy), EnemyHealthBars (thanh máu trên đầu quái), enemyArt, dragonArt,
                  Projectile (phi kiếm), XPOrb (Linh Thạch), SpriteBatch (vẽ hai loại này)
   systems/       SpawnSystem (đợt quái, di chuyển, tách bầy), CombatSystem (sát thương hai chiều),
                  DamageLedger (sát thương theo nguồn), EnemyAttackSystem (đòn riêng có cảnh báo), EnemyBulletSystem (đạn của quái),
@@ -104,7 +104,9 @@ Ba chiêu dùng chung trạng thái CAST_SKILL, phân biệt bằng `CastKind`: 
 
 `bagua` giữ thế vận chiêu trong lúc `BaguaSystem` dời nhân vật bằng `blinkTo`, cho tới khi hệ thống gọi `finishBagua`. Trong lúc đó nhân vật bất tử và camera đứng yên ở tâm trận.
 
-Lướt né không phải một trạng thái: `CharacterController` tự dời nhân vật, còn animator chạy MOVE.
+Lướt né không phải một trạng thái: `CharacterController` tự dời nhân vật, còn animator chạy MOVE. Lướt dùng chung linh lực với trận hộ thân nhưng không bao giờ làm vỡ trận.
+
+Hướng của đòn chém và Giáng Long Chưởng lấy từ `CharacterController.resolveAim`: con trỏ chuột nếu lần nhấn đó có ngắm (`InputManager.readAim`: chuột trái và các phím trong `AIMED_KEYS`), không thì hướng đang đi, rồi tới hướng mặt. Chiêu định hướng mới cũng đi qua đó.
 
 Ưu tiên: `HIT > CAST_SKILL > BLOCK > ATTACK > MOVE > IDLE` (`STATE_PRIORITY`). Chỉ trạng thái có ưu tiên cao hơn hẳn mới được ngắt. Riêng Giáng Long Chưởng và Bát Hoang Lục Hợp không bị đòn đánh ngắt: trúng đòn vẫn mất máu nhưng không vào HIT, trừ khi cạn máu. `BLOCK_IMPACT` là sub-state của BLOCK, không phải một trạng thái riêng. Đòn đánh hoặc chiêu đã bị huỷ không được phát sự kiện trúng đòn hay tung chiêu.
 

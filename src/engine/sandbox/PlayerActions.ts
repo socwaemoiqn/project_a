@@ -39,9 +39,11 @@ export class PlayerActions implements GameSystem {
 
   constructor(private readonly context: PlayerActionsContext) {}
 
-  /** Vệt sáng dọc thân người trong lúc lướt. */
+  /** Vệt chỉ hướng lúc vận Giáng Long Chưởng, và vệt sáng dọc thân người trong lúc lướt. */
   update(): void {
-    const { player: { position, preset, isDashing }, vfx } = this.context;
+    const { player: { position, preset, isDashing, dragonAim, animator }, dragon, vfx } = this.context;
+    if (dragonAim) dragon.showAim(position.x, position.z, dragonAim.x, dragonAim.y, animator.channel);
+    else dragon.aimLane.hide();
     if (!isDashing) return;
     for (let y = 0.3; y < 1.9; y += 0.4) vfx.trail(position.x, y, position.z, preset.guardColor);
   }
@@ -49,12 +51,15 @@ export class PlayerActions implements GameSystem {
   /** Không giữ trạng thái nào của ván. */
   reset(): void {}
 
-  attack(step: 0 | 1): void {
-    const { player, vfx, audio, combat, stats, shake, freeze } = this.context;
+  /** @param aimX,aimZ hướng chém, đã chuẩn hoá */
+  attack(step: 0 | 1, aimX: number, aimZ: number): void {
+    const { player, camera, vfx, audio, combat, stats, shake, freeze } = this.context;
     const { reach, halfArc, damage, slashColor } = player.preset.weapon;
-    vfx.slash(player.position, player.rig.billboard.quaternion, player.facing, step, reach, slashColor);
+    // Đối diện hẳn camera, không ngả theo tấm phẳng của nhân vật, để góc chéo trên màn hình khớp với hướng trên sàn.
+    vfx.slash(player.position, camera.quaternion, aimX, aimZ, step, reach, slashColor);
     audio.play('swing');
-    if (combat.strike({ reach, halfArc, damage: damage * stats.damage, knockback: 4, color: slashColor, source: 'slash' }) === 0) return;
+    const arc = { halfAngle: halfArc, aimX, aimZ };
+    if (combat.strike({ reach, arc, damage: damage * stats.damage, knockback: 4, color: slashColor, source: 'slash' }) === 0) return;
     audio.play('impact');
     shake(0.22);
     freeze(0.05);
@@ -67,7 +72,7 @@ export class PlayerActions implements GameSystem {
     vfx.skillRelease(player.position, radius, color);
     audio.play('slam');
     shake(0.75);
-    const hits = combat.strike({ reach: radius, halfArc: Math.PI, damage: damage * stats.damage, knockback: 8, color, source: 'slam' });
+    const hits = combat.strike({ reach: radius, damage: damage * stats.damage, knockback: 8, color, source: 'slam' });
     if (hits > 0) freeze(0.08);
   }
 

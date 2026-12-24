@@ -1,3 +1,5 @@
+import * as THREE from 'three';
+
 /** Hành động một lần, mỗi lần nhấn chỉ được dùng một lần. */
 export type PressAction = 'attack' | 'slam' | 'dragon' | 'bagua' | 'dash';
 
@@ -12,8 +14,15 @@ export interface CharacterIntent {
   readonly blockHeld: boolean;
   /** Đang giữ nút đánh: chém tiếp ngay khi nhát trước cho phép. */
   readonly attackHeld: boolean;
+  /** Đang giữ phím lướt: cú lướt kéo dài thêm. */
+  readonly dashHeld: boolean;
   /** Trả về true đúng một lần cho mỗi lần nhấn. */
   consume(action: PressAction): boolean;
+  /**
+   * Hướng ngắm bằng con trỏ của một hành động, tính từ `from` trên mặt sàn và đã chuẩn hoá.
+   * @returns false khi hành động không được ngắm bằng con trỏ; `out` giữ nguyên
+   */
+  readAim(action: PressAction, from: Readonly<THREE.Vector3>, out: THREE.Vector2): boolean;
 }
 
 const MOVE_KEYS: Readonly<Record<string, readonly [x: number, z: number]>> = {
@@ -46,6 +55,19 @@ const PRESS_KEYS: Readonly<Record<string, PressAction>> = {
   KeyI: 'dash',
 };
 
+/**
+ * Phím đi cùng tay cầm chuột: chiêu bay về phía con trỏ. Phím khác, nút trên màn hình và cảm ứng thì theo hướng đang đi,
+ * vì khi đó con trỏ nằm ở chỗ không liên quan.
+ */
+const AIMED_KEYS: ReadonlySet<string> = new Set(['KeyE']);
+const DASH_KEYS = Object.keys(PRESS_KEYS).filter((code) => PRESS_KEYS[code] === 'dash');
+/** Con trỏ được chiếu xuống mặt phẳng ở ngang thân, để trỏ vào mình quái là trúng con đó dù camera nhìn chéo. */
+const AIM_HEIGHT = 0.6;
+/** Con trỏ gần nhân vật hơn mức này thì không ra hướng nào rõ ràng. */
+const AIM_MIN_DISTANCE = 0.25;
+/** Tia nhìn gần như nằm ngang thì coi như trỏ tới một điểm xa chừng này. */
+const AIM_FAR = 200;
+
 const BLOCK_KEY = 'KeyK';
 const MOUSE_ATTACK = 'Mouse0';
 const TOUCH_ATTACK = 'TouchAttack';
@@ -62,14 +84,21 @@ const UI_KEYS = new Set(['Space', 'Enter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 
 export class InputManager implements CharacterIntent {
   private readonly held = new Set<string>();
   private readonly pressed = new Set<PressAction>();
+  /** Những hành động mà lần nhấn gần nhất là nhấn có ngắm. */
+  private readonly aimed = new Set<PressAction>();
   private readonly abort = new AbortController();
+  /** Vị trí con trỏ theo toạ độ chuẩn hoá của canvas, -1..1. */
+  private readonly pointer = new THREE.Vector2();
+  private hasPointer = false;
+  private readonly aimPoint = new THREE.Vector3();
+  private readonly ray = new THREE.Vector3();
   private virtualX = 0;
   private virtualZ = 0;
   private x = 0;
   private z = 0;
   private isEnabled = true;
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(private readonly canvas: HTMLCanvasElement) {
     const { signal } = this.abort;
     window.addEventListener('keydown', this.onKeyDown, { signal });
     window.addEventListener('keyup', (e) => this.release(e.code), { signal });
@@ -78,6 +107,7 @@ export class InputManager implements CharacterIntent {
     // Dùng mouse event thay vì pointer event: khi một nút đang giữ, nhấn thêm nút thứ hai
     // không phát thêm `pointerdown`.
     canvas.addEventListener('mousedown', this.onMouseDown, { signal });
+    window.addEventListener('pointermove', this.onPointerMove, { signal });
     window.addEventListener('mouseup', (e) => this.release(`Mouse${e.button}`), { signal });
     // Chặn sự kiện chuột giả lập sau khi chạm, để chạm vào sân không thành một đòn tấn công.
     canvas.addEventListener('touchend', (e) => e.preventDefault(), { signal, passive: false });
@@ -98,8 +128,34 @@ export class InputManager implements CharacterIntent {
     return this.held.has(ATTACK_KEY) || this.held.has(MOUSE_ATTACK) || this.held.has(TOUCH_ATTACK);
   }
 
+  get dashHeld(): boolean {
+    for (const code of DASH_KEYS) if (this.held.has(code)) return true;
+    return false;
+  }
+
   consume(action: PressAction): boolean {
     return this.pressed.delete(action);
+  }
+
+  readAim(action: PressAction, from: Readonly<THREE.Vector3>, out: THREE.Vector2): boolean {
+    const isAimed = this.aimed.has(action) || (action === 'attack' && this.held.has(MOUSE_ATTACK));
+    if (!isAimed || !this.hasPointer) return false;
+    const x = this.aimPoint.x - from.x;
+    const z = this.aimPoint.z - from.z;
+    const length = Math.hypot(x, z);
+    if (length < AIM_MIN_DISTANCE) return false;
+    out.set(x / length, z / length);
+    return true;
+  }
+
+  /** Tính lại điểm trên sàn mà con trỏ đang chỉ. Gọi mỗi frame, vì camera trôi thì điểm đó đổi dù chuột đứng yên. */
+  updateAim(camera: THREE.Camera): void {
+    if (!this.hasPointer) return;
+    const { ray, aimPoint } = this;
+    aimPoint.setFromMatrixPosition(camera.matrixWorld);
+    ray.set(this.pointer.x, this.pointer.y, 0.5).unproject(camera).sub(aimPoint).normalize();
+    const distance = ray.y < -0.01 ? (AIM_HEIGHT - aimPoint.y) / ray.y : AIM_FAR;
+    aimPoint.addScaledVector(ray, distance);
   }
 
   /**
@@ -112,9 +168,9 @@ export class InputManager implements CharacterIntent {
     this.releaseAll();
   }
 
-  /** Xếp hàng một lần nhấn, ví dụ từ nút trên màn hình. */
+  /** Xếp hàng một lần nhấn không ngắm, ví dụ từ nút trên màn hình. */
   press(action: PressAction): void {
-    if (this.isEnabled) this.pressed.add(action);
+    if (this.isEnabled) this.queue(action, false);
   }
 
   /** Bỏ các lần nhấn đang chờ nhưng giữ nguyên phím đang giữ, dùng khi game chạy tiếp sau lúc tạm dừng. */
@@ -142,6 +198,7 @@ export class InputManager implements CharacterIntent {
   releaseAll(): void {
     this.held.clear();
     this.pressed.clear();
+    this.aimed.clear();
     this.setVirtualMove(0, 0);
   }
 
@@ -158,18 +215,32 @@ export class InputManager implements CharacterIntent {
     e.preventDefault(); // Space và phím mũi tên sẽ làm cuộn trang.
     if (e.repeat) return;
     this.held.add(e.code);
-    if (press) this.pressed.add(press);
+    if (press) this.queue(press, AIMED_KEYS.has(e.code));
     this.refreshMove();
   };
 
   private readonly onMouseDown = (e: MouseEvent): void => {
     if (!this.isEnabled) return;
     if (e.button === 0) {
-      this.pressed.add('attack');
+      this.queue('attack', true);
       this.held.add(MOUSE_ATTACK);
     }
     if (e.button === 2) this.held.add(MOUSE_BLOCK);
   };
+
+  private readonly onPointerMove = (e: PointerEvent): void => {
+    if (e.pointerType !== 'mouse') return;
+    const { left, top, width, height } = this.canvas.getBoundingClientRect();
+    if (width === 0 || height === 0) return;
+    this.pointer.set(((e.clientX - left) / width) * 2 - 1, 1 - ((e.clientY - top) / height) * 2);
+    this.hasPointer = true;
+  };
+
+  private queue(action: PressAction, isAimed: boolean): void {
+    this.pressed.add(action);
+    if (isAimed) this.aimed.add(action);
+    else this.aimed.delete(action);
+  }
 
   private setVirtualHeld(code: string, isHeld: boolean): void {
     if (isHeld && this.isEnabled) this.held.add(code);

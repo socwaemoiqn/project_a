@@ -23,8 +23,8 @@ export interface CameraRange {
 
 /** Giá trị mặc định và khoảng cho phép. `pitch` phải nhỏ hơn 90 để camera không bị lật. */
 export const CAMERA_RANGES: Readonly<Record<CameraSettingKey, CameraRange>> = {
-  distance: { min: 6, max: 30, step: 0.1, default: 30 },
-  pitch: { min: 15, max: 80, step: 0.1, default: 53.3 },
+  distance: { min: 6, max: 30, step: 0.1, default: 26 },
+  pitch: { min: 15, max: 80, step: 0.1, default: 56.3 },
   fov: { min: 20, max: 70, step: 1, default: 36 },
   lookHeight: { min: 0, max: 3, step: 0.1, default: 3 },
   followSpeed: { min: 1, max: 20, step: 0.5, default: 6 },
