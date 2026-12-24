@@ -4,6 +4,21 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.42.2 - 2026-12-25 01:54 - Vào trận là thấy sân mới ngay
+
+- [Sửa lỗi] Vào trận không còn hiện sân cũ rồi khựng một nhịp để đổi sang sân mới. Sân được tải và dựng xong ngay lúc còn ở menu.
+- [Giao diện] Bấm Bắt đầu khi sân chưa tải xong thì nút hiện "Đang tải..." và tự vào trận khi xong. Chờ quá 15 giây hoặc tải lỗi thì chơi với sân cũ.
+
+## 0.42.1 - 2026-12-25 01:44 - Bóng cây không còn hiện thất thường
+
+- [Sửa lỗi] Mọi cây trúc, đá, cột và tường trên sân luôn có bóng, không còn cây có cây không hay bóng hiện ra đột ngột khi nhân vật di chuyển.
+
+## 0.42.0 - 2026-12-25 01:27 - Sân luyện kiếm ở hậu sơn
+
+- [Tính năng] Sân đấu mới dựng bằng Blender: sàn đá cổ nứt phủ rêu, bia khắc kiếm, hai đèn đá sáng, cột nguyên và cột gãy, tường đá, quanh sân là rừng trúc và đá núi.
+- [Tính năng] Kích thước sân, vị trí cột và va chạm giữ nguyên nên độ khó không đổi. Thiếu file thì game tự dùng sân cũ.
+- [Công cụ dev] Script Blender dựng sân nằm ở `scripts/blender/`.
+
 ## 0.41.0 - 2026-12-25 00:46 - Yêu Vương tung Cửu U Diệt Thế hai lần
 
 - [Tính năng] Cửu U Diệt Thế ra hai lần, ở 50% và 25% máu, mỗi lần 5 giây thay vì một lần 3 giây. Xong mỗi lượt boss vẫn kiệt sức 2 giây.

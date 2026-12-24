@@ -42,6 +42,7 @@ Người dùng chốt ngày 2026-12-24. Dùng đúng các từ này trong code, 
 | `npm run trace` | Chơi bốn trận có seed cố định và so vết với mốc trên máy. Trước khi refactor engine thì lưu mốc bằng `-- --save`, sửa xong chạy lại: phải trùng khớp, hoặc giải thích được vì sao lệch |
 | `npm run music` | Tạo lại nhạc nền trong `public/assets/music/` sau khi sửa `scripts/music/` |
 | `npm run sprites:enemy -- <ảnh>` | Xoá nền xanh lá của bảng 4x4 vẽ quái hoặc boss và xuất ra `public/assets/enemies/`. Ô nào là dáng nào khai báo ở `src/data/enemySprites.ts` |
+| `blender -b --factory-startup -P scripts/blender/props.py -- <thư mục>` | Dựng lại cột, tường, trúc của sân thành `props.glb` và bóng bake sẵn `shadow.jpg`. Mặt sàn: `floor.py -- tile <thư mục> 1024 16`, trận đồ: `floor.py -- medallion <thư mục> 640 16`. Chép kết quả vào `public/assets/arenas/hau_son/`, không commit file `.blend` |
 | `py build_spritesheet.py <ảnh>` | Xoá nền ảnh 4x4 và xuất ra `public/assets/characters/<tên ảnh>/` |
 
 **Sau mỗi lần sửa code, bắt buộc chạy cả `npx tsc --noEmit` và `npm run build`. Cả hai phải không có lỗi thì mới được báo là xong.** Hai lệnh này không kiểm tra hình ảnh: khi sửa phần render, animation hoặc input, hãy chạy thêm dev server và xem kết quả. Nói rõ những gì chưa kiểm tra được.
@@ -65,7 +66,7 @@ src/engine/      TypeScript + Three.js thuần. Không bao giờ import React ha
                  enemySpecials (từng kiểu đòn của quái), StatSheet (chỉ số gộp từ nhiều nguồn), ItemEffects (tác dụng vật phẩm),
                  SkillSystem (kỹ năng thường) và skills/ (từng kiểu kỹ năng), DragonSystem (Giáng Long Chưởng), BaguaSystem (Bát Hoang Lục Hợp), PickupSystem (Linh Thạch), ItemSystem (vật phẩm rơi), UpgradeSystem (XP, bốc thẻ)
   sandbox/       SandboxEngine (nơi lắp ráp và vòng lặp), RunFlow (luồng của ván), CameraRig (camera, sương, rung),
-                 PlayerActions (hành động của người chơi thành đòn và phản hồi), runFeedback, ArenaBuilder, TrainingDummy,
+                 PlayerActions (hành động của người chơi thành đòn và phản hồi), runFeedback, ArenaBuilder (va chạm, sân dự phòng), arenaModel (sân hậu sơn từ Blender), TrainingDummy,
                  VFXManager, SpriteEffects (hiệu ứng sprite sheet, đang thử), DamageNumbers
 src/dev/         Trang dev #/dev (tra thông số, mô tả file, kế hoạch, nhật ký). Có cả trên host, nạp riêng khi mở; mã nguồn và `docs/` hiện ở đó là công khai.
 src/components/  UI React. Chỉ import từ engine những gì cần để mount và dùng bus.

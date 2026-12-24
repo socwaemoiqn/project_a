@@ -1,0 +1,76 @@
+"""Hàm dựng hình dùng chung: gom đỉnh, mặt, màu rồi tạo mesh. Toạ độ viết theo game (x, y lên, z về phía camera)."""
+import bpy, math, random
+def lin(h, k=1.0):
+    h = h.lstrip('#'); c = [int(h[i:i+2], 16)/255 for i in (0, 2, 4)]
+    return tuple(min(1, (v/12.92 if v <= .04045 else ((v+.055)/1.055)**2.4)*k) for v in c)
+class Mesh:
+    def __init__(s, ground=False): s.v=[]; s.f=[]; s.c=[]; s.ground=ground
+    def poly(s, pts, col):
+        n=len(s.v); s.v+=[(x,-z,y) for x,y,z in pts]; s.f.append(tuple(range(n,n+len(pts))))
+        for _,y,_ in pts:
+            k = .55+.45*min(1,max(0,y)/.7) if s.ground else 1   # tối dần ở chân, thay cho bake khe
+            s.c.append((col[0]*k,col[1]*k,col[2]*k,1))
+    def loft(s, rings, col, cap=True, jit=0, rnd=random):
+        """Nối các vòng điểm từ dưới lên. col là màu hoặc hàm(tầng)->màu."""
+        g = col if callable(col) else (lambda i: col)
+        n=len(rings[0])
+        for i in range(len(rings)-1):
+            a,b=rings[i],rings[i+1]
+            for j in range(n):
+                k=1+rnd.uniform(-jit,jit); c=tuple(v*k for v in g(i)); m=(j+1)%n
+                s.poly([a[j],b[j],b[m],a[m]],c)
+        if cap: s.poly(rings[-1][::-1], g(len(rings)-1)); 
+    def make(s, name, mat):
+        me=bpy.data.meshes.new(name); me.from_pydata(s.v,[],s.f)
+        a=me.color_attributes.new('Col','BYTE_COLOR','CORNER')
+        a.data.foreach_set('color',[x for c in s.c for x in c]); me.color_attributes.active_color=a
+        me.materials.append(mat); o=bpy.data.objects.new(name,me); bpy.context.collection.objects.link(o)
+        print(name,'tris',sum(len(f)-2 for f in s.f)); return o
+def sq(x,y,z,w,d=None,ch=.12,rot=0):
+    """Vòng chữ nhật vát góc, ngược chiều kim đồng hồ nhìn từ trên."""
+    d=d or w; a,b=w/2,d/2; e=min(a,b)*ch*2
+    p=[(a,b-e),(a-e,b),(-a+e,b),(-a,b-e),(-a,-b+e),(-a+e,-b),(a-e,-b),(a,-b+e)]
+    c,t=math.cos(rot),math.sin(rot)
+    return [(x+u*c-v*t,y,z+u*t+v*c) for u,v in p]
+def ring(x,y,z,r,n,rot=0): return [(x+math.cos(rot+i*math.tau/n)*r,y,z+math.sin(rot+i*math.tau/n)*r) for i in range(n)]
+def clear():
+    for o in list(bpy.data.objects): bpy.data.objects.remove(o)
+def material(name, noise=0, moss=None, tile=0):
+    m=bpy.data.materials.new(name); m.use_nodes=True; nt=m.node_tree; N=nt.nodes; L=nt.links
+    b=next(n for n in N if n.type=='BSDF_PRINCIPLED'); b.inputs['Roughness'].default_value=1
+    b.inputs['Specular IOR Level'].default_value=0
+    a=N.new('ShaderNodeVertexColor'); a.layer_name='Col'; out=a.outputs['Color']
+    if noise:
+        g=N.new('ShaderNodeNewGeometry')
+        def torus():
+            x=N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Position'],x.inputs[0]); r=[]
+            for axis in 'XY':
+                for op in ('COSINE','SINE'):
+                    a=N.new('ShaderNodeMath'); a.operation='MULTIPLY'; a.inputs[1].default_value=math.tau/tile; L.new(x.outputs[axis],a.inputs[0])
+                    b=N.new('ShaderNodeMath'); b.operation=op; L.new(a.outputs[0],b.inputs[0])
+                    c=N.new('ShaderNodeMath'); c.operation='MULTIPLY'; c.inputs[1].default_value=tile/math.tau; L.new(b.outputs[0],c.inputs[0]); r.append(c.outputs[0])
+            v=N.new('ShaderNodeCombineXYZ')
+            for i in range(3): L.new(r[i],v.inputs[i])
+            return v.outputs[0],r[3]
+        wrap=torus() if tile else None
+        def tex(scale,detail=6):
+            t=N.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value=scale; t.inputs['Detail'].default_value=detail
+            
+            if wrap: t.noise_dimensions='4D'; L.new(wrap[0],t.inputs['Vector']); L.new(wrap[1],t.inputs['W'])
+            else: L.new(g.outputs['Position'],t.inputs['Vector'])
+            return t.outputs[0]
+        def mapr(src,a0,a1,b0,b1):
+            r=N.new('ShaderNodeMapRange'); L.new(src,r.inputs[0])
+            for i,v in enumerate((a0,a1,b0,b1),1): r.inputs[i].default_value=v
+            return r.outputs[0]
+        def mul(col,fac):
+            v=N.new('ShaderNodeVectorMath'); v.operation='SCALE'; L.new(col,v.inputs[0]); L.new(fac,v.inputs['Scale']); return v.outputs[0]
+        out=mul(out,mapr(tex(1.3),.3,.7,1-noise,1+noise)); out=mul(out,mapr(tex(14,8),.35,.65,1-noise*.7,1+noise*.7))
+        if moss:
+            mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'
+            ins=[i for i in mx.inputs if i.type=='RGBA']
+            mm=N.new('ShaderNodeMath'); mm.operation='MULTIPLY'
+            L.new(mapr(tex(.55,3),.55,.68,0,1),mm.inputs[0]); L.new(mapr(tex(7,9),.44,.56,0,.8),mm.inputs[1])
+            L.new(mm.outputs[0],mx.inputs[0]); L.new(out,ins[0]); ins[1].default_value=(*moss,1)
+            out=next(o for o in mx.outputs if o.type=='RGBA')
+    L.new(out,b.inputs['Base Color']); return m

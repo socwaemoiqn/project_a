@@ -26,5 +26,9 @@ export default defineConfig({
   // Dùng URL tương đối để dist/ chạy được cả trong WebView2 (virtual host) và Capacitor.
   base: './',
   plugins: [checkGameData(), react()],
+  // Hai module này chỉ được nạp lúc chạy (sân đấu). Không khai báo thì lần mở dev server đầu tiên phải tải lại giữa chừng.
+  optimizeDeps: {
+    include: ['three/examples/jsm/loaders/GLTFLoader.js', 'three/examples/jsm/libs/meshopt_decoder.module.js'],
+  },
   build: { outDir: 'dist', chunkSizeWarningLimit: 1000 },
 });

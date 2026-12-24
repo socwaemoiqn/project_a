@@ -47,6 +47,7 @@ const ACTIONS = 'src/engine/sandbox/PlayerActions.ts';
 const CAMERA_RIG = 'src/engine/sandbox/CameraRig.ts';
 const STATS = 'src/data/stats.ts';
 const ARENA = 'src/engine/sandbox/ArenaBuilder.ts';
+const ARENA_MODEL = 'src/engine/sandbox/arenaModel.ts';
 const DUMMY = 'src/engine/sandbox/TrainingDummy.ts';
 const VFX = 'src/engine/sandbox/VFXManager.ts';
 const SPRAY_FILE = 'src/engine/sandbox/HitSpray.ts';
@@ -287,10 +288,12 @@ export const TUNING: readonly TuningEntry[] = [
     note: 'Nhân với thanh âm lượng trong cài đặt.',
   },
 
-  { group: 'Đấu trường', goal: 'Kích thước sân', file: ARENA, symbols: ['ARENA_HALF_SIZE'], note: 'Tăng nhiều thì tăng cả khung bóng đổ và sương mù trong buildScene.' },
-  { group: 'Đấu trường', goal: 'Vị trí và cỡ các cột', file: ARENA, symbols: ['PILLARS'] },
-  { group: 'Đấu trường', goal: 'Màu rêu và nét khắc đá', file: ARENA, symbols: ['MOSS', 'CARVE_DARK', 'CARVE_LIGHT'] },
+  { group: 'Đấu trường', goal: 'Kích thước sân', file: ARENA, symbols: ['ARENA_HALF_SIZE'], note: 'Phải sửa cả H trong scripts/blender/props.py rồi xuất lại. Tăng nhiều thì tăng cả khung bóng đổ và sương mù.' },
+  { group: 'Đấu trường', goal: 'Vị trí và cỡ các cột', file: ARENA, symbols: ['PILLARS'], note: 'Đây là va chạm. Hình cột nằm ở scripts/blender/props.py, phải sửa kèm.' },
+  { group: 'Đấu trường', goal: 'Màu rêu và nét khắc đá của sân dự phòng', file: ARENA, symbols: ['MOSS', 'CARVE_DARK', 'CARVE_LIGHT'] },
   { group: 'Đấu trường', goal: 'Cỡ trận đồ giữa sân', file: ARENA, symbols: ['MEDALLION_RADIUS'], note: 'Chỉ để trang trí.' },
+  { group: 'Đấu trường', goal: 'Bóng của cây, đá, cột đậm bao nhiêu', file: ARENA_MODEL, symbols: ['SHADOW_OPACITY'], note: 'Bóng bake sẵn. Hướng nắng đổi ở SUN_OFFSET thì phải chạy lại scripts/blender/props.py.' },
+  { group: 'Đấu trường', goal: 'Sàn đá loang đậm nhạt', file: ARENA_MODEL, symbols: ['TINT_STRENGTH'], note: '0 là tắt, khi đó dễ thấy ô sàn lặp lại.' },
 
   { group: 'Điều khiển và giao diện', goal: 'Góc máy lúc vừa vào ván', file: CAMERA, symbols: ['MENU_CAMERA'] },
   { group: 'Điều khiển và giao diện', goal: 'Hình nền của menu và thời gian đổi hình', file: MENU_BG, symbols: ['MENU_BACKGROUNDS', 'MENU_BACKGROUND_SECONDS'] },

@@ -1,0 +1,145 @@
+/**
+ * @file Phần nhìn của sân hậu sơn, dựng bằng Blender (script ở scripts/blender/): cột, bia kiếm, đèn đá, tường, rừng trúc,
+ * cùng ô sàn đá lặp lại, trận đồ và nền đất. Chỉ có hình, không có va chạm. `ArenaBuilder` nạp riêng file này lúc chạy.
+ */
+import * as THREE from 'three';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { publicUrl } from '../core/AssetRegistry';
+
+/** Thư mục trong `public/` chứa `props.glb`, `tile.jpg`, `medallion.jpg` và `shadow.jpg`. */
+const FOLDER = '/assets/arenas/hau_son/';
+/** Một ô sàn trong `tile.jpg` phủ chừng này đơn vị world. Phải bằng T trong floor.py. */
+const TILE_SIZE = 11;
+/** Sàn được chia lưới để tô đậm nhạt từng vùng, cho đỡ lộ hoạ tiết lặp. */
+const TINT_CELLS = 24;
+/** Vùng sáng nhất và tối nhất lệch bao nhiêu so với màu gốc. */
+const TINT_STRENGTH = 0.13;
+/** Nền đất: một ô hoạ tiết phủ chừng này đơn vị world. */
+const SOIL_SIZE = 13;
+
+/** Lá và cỏ là tấm mỏng, phải thấy được từ hai mặt. */
+const THIN_PARTS = ['leaves', 'grass'];
+/** Cạnh vùng mà `shadow.jpg` phủ, tâm ở giữa sân. Phải bằng AREA trong props.py. */
+const SHADOW_AREA = 68;
+/** Bóng bake sẵn đậm bao nhiêu, 0..1. Chọn cho khớp với bóng mặt trời của nhân vật và quái. */
+const SHADOW_OPACITY = 0.3;
+
+export interface ArenaModelSize {
+  halfSize: number;
+  medallionRadius: number;
+  groundSize: number;
+}
+
+async function loadTexture(name: string): Promise<THREE.Texture> {
+  const texture = await new THREE.TextureLoader().loadAsync(publicUrl(FOLDER + name));
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.anisotropy = 8; // Sàn nhìn chếch, thiếu lọc này thì phía xa bị nhoè.
+  return texture;
+}
+
+/** Tải và dựng cả sân. Reject nếu thiếu bất kỳ file nào, khi đó `ArenaBuilder` giữ sân vẽ bằng code. */
+export async function loadArenaModel({ halfSize, medallionRadius, groundSize }: ArenaModelSize): Promise<THREE.Group> {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const [props, tile, medallion, shadow] = await Promise.all([
+    loader.loadAsync(publicUrl(`${FOLDER}props.glb`)), loadTexture('tile.jpg'), loadTexture('medallion.jpg'), loadTexture('shadow.jpg'),
+  ]);
+  const group = new THREE.Group();
+  group.name = 'hau_son';
+
+  const size = halfSize * 2;
+  tile.repeat.setScalar(size / TILE_SIZE);
+  const floor = tintFloor(new THREE.PlaneGeometry(size, size, TINT_CELLS, TINT_CELLS));
+  addGround(group, floor, new THREE.MeshLambertMaterial({ map: tile, vertexColors: true }), 0);
+  addGround(group, new THREE.CircleGeometry(medallionRadius, 64), new THREE.MeshLambertMaterial({ map: medallion }), 0.006);
+  const soil = new THREE.CanvasTexture(paintSoil());
+  soil.colorSpace = THREE.SRGBColorSpace;
+  soil.wrapS = soil.wrapT = THREE.RepeatWrapping;
+  soil.anisotropy = 8;
+  soil.repeat.setScalar(groundSize / SOIL_SIZE);
+  addGround(group, new THREE.PlaneGeometry(groundSize, groundSize), new THREE.MeshLambertMaterial({ map: soil }), -0.03);
+
+  // Khung bóng của mặt trời chỉ phủ quanh nhân vật và dời theo từng bước, nên cây ở rìa khung sẽ mất bóng rồi hiện lại đột
+  // ngột. Vật đứng yên vì vậy dùng bóng bake sẵn phủ cả sân; bóng động chỉ còn của nhân vật và quái.
+  shadow.colorSpace = THREE.NoColorSpace;
+  shadow.wrapS = shadow.wrapT = THREE.ClampToEdgeWrapping;
+  const shade = new THREE.MeshBasicMaterial({
+    color: 0x000000, alphaMap: shadow, opacity: SHADOW_OPACITY, transparent: true, depthWrite: false,
+  });
+  addGround(group, new THREE.PlaneGeometry(SHADOW_AREA, SHADOW_AREA), shade, 0.009); // Trên trận đồ, dưới bóng tiếp xúc.
+
+  props.scene.traverse((object) => {
+    if (!(object instanceof THREE.Mesh)) return;
+    (object.material as THREE.Material).dispose(); // Material PBR của file không dùng tới.
+    object.material = object.name === 'glow'
+      ? new THREE.MeshBasicMaterial({ vertexColors: true })
+      : new THREE.MeshLambertMaterial({
+        vertexColors: true, flatShading: true, side: THIN_PARTS.includes(object.name) ? THREE.DoubleSide : THREE.FrontSide,
+      });
+    object.receiveShadow = true;
+  });
+  group.add(props.scene);
+  return group;
+}
+
+function addGround(group: THREE.Group, geometry: THREE.BufferGeometry, material: THREE.Material, y: number): void {
+  const mesh = new THREE.Mesh(geometry.rotateX(-Math.PI / 2), material);
+  mesh.position.y = y;
+  mesh.receiveShadow = true;
+  group.add(mesh);
+}
+
+/** Tô màu đỉnh loang đậm nhạt theo vùng. Các chu kỳ lệch nhau nên không trùng với nhịp lặp của ô sàn. */
+function tintFloor(geometry: THREE.PlaneGeometry): THREE.PlaneGeometry {
+  const { position } = geometry.attributes;
+  const colors = new Float32Array(position.count * 3);
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i);
+    const y = position.getY(i);
+    const wave = Math.sin(x * 0.41 + 1.3) * Math.cos(y * 0.53 - 0.7) + 0.6 * Math.sin(x * 0.83 - y * 0.67 + 2.1);
+    const shade = 1 + (wave / 1.6) * TINT_STRENGTH;
+    colors.set([shade, shade, shade * 0.98], i * 3);
+  }
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  return geometry;
+}
+
+/** Đất rừng loang rêu, rải lá khô. Lặp được theo mọi phía. */
+function paintSoil(): HTMLCanvasElement {
+  const size = 1024;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return canvas;
+  let state = 9;
+  const random = (): number => (state = (state * 16807) % 2147483647) / 2147483647;
+  ctx.fillStyle = '#33492f';
+  ctx.fillRect(0, 0, size, size);
+  const patches = ['#3d5635', '#2b4030', '#46603a', '#4a4a33', '#2f4a35'];
+  for (let i = 0; i < 900; i++) {
+    const x = random() * size;
+    const y = random() * size;
+    const radius = 14 + random() * 70;
+    ctx.globalAlpha = 0.1 + random() * 0.15;
+    ctx.fillStyle = patches[i % patches.length];
+    for (const dx of [-size, 0, size]) {
+      for (const dy of [-size, 0, size]) {
+        ctx.beginPath();
+        ctx.ellipse(x + dx, y + dy, radius, radius * 0.6, i, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+  const leaves = ['#6b7a3f', '#7d6f3c', '#3f5f38', '#25382b'];
+  ctx.globalAlpha = 0.8;
+  for (let i = 0; i < 1500; i++) {
+    ctx.save();
+    ctx.translate(random() * size, random() * size);
+    ctx.rotate(random() * Math.PI * 2);
+    ctx.fillStyle = leaves[i % leaves.length];
+    ctx.fillRect(-5, -1, 10, 2.4);
+    ctx.restore();
+  }
+  return canvas;
+}
