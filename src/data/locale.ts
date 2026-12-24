@@ -41,6 +41,11 @@ export interface Strings {
   /** Nhãn của nút lướt. */
   dash: string;
   dragon: string;
+  /** Tên chiêu riêng của từng nhân vật, hiện lên lúc tung chiêu. */
+  slams: Record<PresetId, string>;
+  /** Tên ngắn của Bát Hoang Lục Hợp, và hai vế hiện lên lúc dịch chuyển và lúc nổ. */
+  bagua: string;
+  baguaVerses: readonly [blink: string, blast: string];
   guardBroken: string;
   combo: string;
   progress: string;
@@ -158,6 +163,11 @@ const vi: Strings = {
   guard: 'Linh lực',
   dash: 'Lướt né',
   dragon: 'Giáng Long Chưởng',
+  slams: {
+    swordCultivator: 'Kiếm Khí Trấn Sơn', spellCultivator: 'Liệt Diễm Phù Trận', phamNhan: 'Phá Thạch Quyền', bachBao: 'Bạch Liên Chấn Địa',
+  },
+  bagua: 'Bát Hoang Lục Hợp',
+  baguaVerses: ['Bát Hoang Lục Hợp', 'Duy Ngã Độc Tôn'],
   guardBroken: 'Trận vỡ',
   combo: 'Liên kích',
   progress: 'Tiến trình',
@@ -175,6 +185,7 @@ const vi: Strings = {
     ['K / chuột phải (giữ)', 'Đỡ đòn, đúng lúc thì choáng mạnh'],
     ['Space / L', 'Tung chiêu'],
     ['U', 'Giáng Long Chưởng'],
+    ['O', 'Bát Hoang Lục Hợp'],
     ['Shift / I', 'Lướt né (Khinh Công)'],
     ['Esc', 'Tạm dừng'],
   ],
@@ -299,6 +310,11 @@ const en: Strings = {
   guard: 'Spirit',
   dash: 'Dash',
   dragon: 'Dragon Palm',
+  slams: {
+    swordCultivator: 'Mountain Sealing Sword', spellCultivator: 'Blazing Talisman Array', phamNhan: 'Stone Breaking Fist', bachBao: 'White Lotus Quake',
+  },
+  bagua: 'Eight Desolations',
+  baguaVerses: ['Eight Desolations, Six Harmonies', 'I Alone Am Supreme'],
   guardBroken: 'Guard broken',
   combo: 'Combo',
   progress: 'Progress',
@@ -316,6 +332,7 @@ const en: Strings = {
     ['K / right click (hold)', 'Block, time it for a big stun'],
     ['Space / L', 'Cast skill'],
     ['U', 'Dragon Palm'],
+    ['O', 'Eight Desolations'],
     ['Shift / I', 'Dash'],
     ['Esc', 'Pause'],
   ],

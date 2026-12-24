@@ -105,6 +105,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Bay xa, nhanh, uốn rộng: distance, speed, sway, wavelength.', 'Sát thương khi xuyên và khi nổ: pierce, blast.', 'Hồi chiêu: cooldown.'],
     related: ['src/engine/systems/DragonSystem.ts', 'src/engine/entities/dragonArt.ts'],
   },
+  'src/data/baguaStrike.ts': {
+    summary: 'Chỉ số của Bát Hoang Lục Hợp, Duy Ngã Độc Tôn, chiêu dịch chuyển tám góc dùng chung cho mọi nhân vật (phím O).',
+    tweaks: ['Trận to nhỏ: radius.', 'Nhịp dịch chuyển, nối trận và tan: blinkInterval, linkTime, fadeTime.', 'Sát thương và tầm nổ: blast.', 'Hồi chiêu: cooldown.'],
+    related: ['src/engine/systems/BaguaSystem.ts', 'src/engine/character/CharacterController.ts'],
+  },
   'src/data/spriteEffects.ts': {
     summary: 'Bảng khai báo các hiệu ứng sprite sheet lấy từ pixelfx: ảnh, lưới frame, tốc độ, cỡ. Đang thử nghiệm.',
     tweaks: ['To nhỏ, nhanh chậm: pixelSize, fps trong SPRITE_EFFECTS.', 'Bật sẵn hay không: DEFAULT_SPRITE_EFFECTS_ENABLED.', 'Xuất lại ảnh: public/assets/effects/pixelfx/README.md.'],
@@ -245,9 +250,14 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/components/ProgressHUD.tsx', 'src/components/LevelUpModal.tsx'],
   },
   'src/components/ActionPad.tsx': {
-    summary: 'Bốn nút đánh, đỡ, lướt và tung chiêu cho cảm ứng và chuột, kèm vòng đếm hồi chiêu. Ghi thẳng vào InputManager.',
+    summary: 'Các nút đánh, đỡ, lướt và ba chiêu cho cảm ứng và chuột, kèm vòng đếm hồi chiêu. Ghi thẳng vào InputManager.',
     tweaks: ['Hình trên nút: ICONS.', 'Kích thước, vị trí và màu nút: các class .pad-* trong global.css.'],
     related: ['src/engine/core/InputManager.ts', 'src/styles/global.css'],
+  },
+  'src/components/SkillTitles.tsx': {
+    summary: 'Tên chiêu lúc thi triển: chiêu thường hiện trên đầu nhân vật, Bát Hoang Lục Hợp hiện chữ lớn.',
+    tweaks: ['Tên chiêu: slams, dragon, baguaVerses trong locale.ts.', 'Màu, cỡ chữ, vị trí và thời gian hiện: .skill-title, .skill-verse trong global.css.', 'Độ cao so với nhân vật: TITLE_HEIGHT trong SandboxEngine.ts.'],
+    related: ['src/engine/sandbox/SandboxEngine.ts', 'src/data/locale.ts', 'src/styles/global.css'],
   },
   'src/components/VirtualJoystick.tsx': {
     summary: 'Cần điều khiển di chuyển cho cảm ứng và chuột. Ghi thẳng vào InputManager.',
@@ -457,6 +467,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Giáng Long Chưởng: cho rồng bay uốn lượn, gây sát thương khi xuyên qua quái và nổ ở cuối đường.',
     tweaks: ['Chỉ số nằm ở DRAGON_PALM trong dragonPalm.ts.', 'Cỡ rồng: PIXEL, HALF_WIDTH. Quầng sáng: GLOW_WIDTH. Vị trí chân: LEGS.', 'Hiệu ứng nổ: VFXManager.dragonBlast.'],
     related: ['src/data/dragonPalm.ts', 'src/engine/entities/dragonArt.ts', 'src/engine/systems/CombatSystem.ts'],
+  },
+  'src/engine/systems/BaguaSystem.ts': {
+    summary: 'Bát Hoang Lục Hợp: dời nhân vật qua tám góc, vẽ cột sáng và trận bát quái, rồi gây sát thương lúc nổ.',
+    tweaks: ['Chỉ số nằm ở BAGUA_STRIKE trong baguaStrike.ts.', 'Cỡ cột sáng: COLUMN. Bức màn nối các cột: WALL_HEIGHT.', 'Hình trận trên sàn: createSealTexture.', 'Hiệu ứng nổ: VFXManager.baguaBlast.'],
+    related: ['src/data/baguaStrike.ts', 'src/engine/character/CharacterController.ts', 'src/engine/systems/CombatSystem.ts'],
   },
   'src/engine/systems/PickupSystem.ts': {
     summary: 'Linh Thạch trên sân: rơi ra khi quái chết, hút về và báo XP cho engine.',

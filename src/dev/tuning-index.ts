@@ -17,6 +17,7 @@ const WEAPON_DATA = 'src/data/weapons.ts';
 const UPGRADE_DATA = 'src/data/upgrades.ts';
 const ITEM_DATA = 'src/data/items.ts';
 const DRAGON = 'src/data/dragonPalm.ts';
+const BAGUA = 'src/data/baguaStrike.ts';
 const SPRITE_FX = 'src/data/spriteEffects.ts';
 const MENU_BG = 'src/data/menuBackgrounds.ts';
 const MUSIC_DATA = 'src/data/music.ts';
@@ -92,6 +93,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Vũ khí và chiêu', goal: 'Bán kính chiêu', file: CONFIG, symbols: perPreset('weapon.skill.radius') },
   { group: 'Vũ khí và chiêu', goal: 'Chiêu hồi bao lâu', file: CONFIG, symbols: perPreset('weapon.skill.cooldown'), note: 'Giây, tính từ lúc chiêu nổ. Phải lớn hơn 0.' },
   { group: 'Vũ khí và chiêu', goal: 'Giáng Long Chưởng: tầm bay, sát thương, hồi chiêu', file: DRAGON, symbols: ['DRAGON_PALM'], note: 'Dùng chung cho mọi nhân vật. Đổi xong thì chạy máy chơi thử của skill balance-game.' },
+  { group: 'Vũ khí và chiêu', goal: 'Bát Hoang Lục Hợp: cỡ trận, nhịp dịch chuyển, sát thương, hồi chiêu', file: BAGUA, symbols: ['BAGUA_STRIKE'], note: 'Dùng chung cho mọi nhân vật. Đổi xong thì chạy máy chơi thử của skill balance-game.' },
   { group: 'Vũ khí và chiêu', goal: 'Màu chiêu', file: CONFIG, symbols: perPreset('weapon.skill.color'), note: 'Hiệu ứng cộng sáng lên sàn xanh nên màu vàng phải chọn ngả cam.' },
 
   {

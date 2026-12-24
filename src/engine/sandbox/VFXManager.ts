@@ -524,6 +524,25 @@ export class VFXManager {
     if (!this.isSpriteEnabled || !this.sprites.play('dragonBlast', x, z, true)) this.impact(x, 1, z, 0, color, 3.2);
   }
 
+  /** Trận của Bát Hoang Lục Hợp nổ. Vòng sóng ngoài cùng cho biết đúng bán kính nổ. */
+  baguaBlast(x: number, z: number, radius: number, color: number): void {
+    this.shockwave(x, z, radius, color);
+    this.shockwave(x, z, radius * 0.7, 0xffffff);
+    this.shockwave(x, z, radius * 0.4, color);
+    this.mistRing(x, z, radius * 0.5, 24);
+    this.impact(x, 1.2, z, 0, color, 4.5);
+    this.flashLight(x, 2, z, color, 20);
+    for (let i = 0; i < 48; i++) {
+      const angle = random(0, Math.PI * 2);
+      const speed = random(4, 11);
+      this.sparks.spawn(
+        x, 0.3, z,
+        Math.cos(angle) * speed, random(2, 7), Math.sin(angle) * speed,
+        random(0.4, 0.8), random(0.08, 0.2), 10, i % 3 === 0 ? 0xffffff : color,
+      );
+    }
+  }
+
   /** Boss chạm đất, hoặc tan biến khi bị diệt: cột khói đen và hai vòng sóng. */
   bossBlast(x: number, z: number, radius: number, color: number): void {
     this.shockwave(x, z, radius, color);

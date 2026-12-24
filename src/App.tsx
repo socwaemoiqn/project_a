@@ -9,6 +9,7 @@ import { LevelUpModal } from './components/LevelUpModal';
 import { MenuScreens } from './components/MenuScreens';
 import { PauseOverlay } from './components/PauseOverlay';
 import { ProgressHUD } from './components/ProgressHUD';
+import { SkillTitles } from './components/SkillTitles';
 import { VirtualJoystick } from './components/VirtualJoystick';
 import { useSettings } from './components/useSettings';
 import { LOCALES } from './data/locale';
@@ -36,6 +37,7 @@ export function App() {
       {flow.phase !== 'MENU' && (
         <>
           <CombatOverlay bus={bus} strings={strings} />
+          <SkillTitles bus={bus} strings={strings} />
           <ProgressHUD bus={bus} strings={strings} />
           <BossHUD bus={bus} strings={strings} />
           <GameHUD bus={bus} strings={strings} lang={lang} />

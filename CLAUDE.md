@@ -12,7 +12,7 @@ React + TypeScript + Vite + Three.js. Đây là nền móng cho một game Survi
 ## Quy tắc làm việc
 
 - Không commit hoặc push khi người dùng chưa yêu cầu.
-- Đã làm: nhân vật, animation, `TrainingDummy`, VFX, điều khiển cảm ứng, bầy quái và các đợt quái, linh lực và lướt né, vũ khí tự động, Linh Thạch và lên cấp, vật phẩm rơi, tạm dừng, boss Cửu U Yêu Vương, màn hình bắt đầu, thắng và thua, ô lưu, cài đặt, kỷ lục, bảng sát thương và nhạc nền. Chỉ bắt đầu phần tiếp theo khi người dùng yêu cầu.
+- Đã làm: nhân vật, animation, ba chiêu và tên chiêu, `TrainingDummy`, VFX, điều khiển cảm ứng, bầy quái và các đợt quái, linh lực và lướt né, vũ khí tự động, Linh Thạch và lên cấp, vật phẩm rơi, tạm dừng, boss Cửu U Yêu Vương, màn hình bắt đầu, thắng và thua, ô lưu, cài đặt, kỷ lục, bảng sát thương và nhạc nền. Chỉ bắt đầu phần tiếp theo khi người dùng yêu cầu.
 - **Mỗi lần sửa code hoặc asset đều phải tăng version**, vì số này hiện trên HUD để người dùng biết đang chạy bản nào. Chạy `npm version patch --no-git-tag-version` khi sửa lỗi hoặc tinh chỉnh, `minor` khi thêm tính năng hoặc nhân vật, rồi thêm mục cùng số lên đầu `CHANGELOG.md` theo mẫu `## <version> - <ngày> <giờ> - <tiêu đề>` (giờ Việt Nam), mỗi gạch đầu dòng mở bằng một thẻ như `[Tính năng]` hoặc `[Sửa lỗi]` (danh sách ở `src/dev/changelog.ts`). Mỗi yêu cầu tăng một lần, và nêu số version trong báo cáo.
 - **Làm cho web trên máy tính trước.** Chưa thiết kế, tinh chỉnh hay kiểm tra riêng cho điện thoại (màn hình dọc, cảm ứng) cho tới khi người dùng yêu cầu; việc đó để tối ưu sau. Giữ nguyên phần mobile đã có, không xoá. Quy tắc này thắng các mục về điện thoại trong skill và trong file phase.
 - **Phong cách UI phải đồng nhất trong cả game.** Trước khi thêm hoặc sửa bất kỳ phần UI nào, đọc skill `ui-style` và dùng lại màu, khung, nút ở đó.
@@ -48,7 +48,7 @@ src/engine/      TypeScript + Three.js thuần. Không bao giờ import React ha
                  DamageLedger (sát thương theo nguồn), EnemyAttackSystem (đòn riêng có cảnh báo), EnemyBulletSystem (đạn của quái),
                  BossSystem (cảnh báo, giáng lâm), OffscreenTracker (hướng quái ngoài khung hình),
                  DifficultySystem (độ khó và XP theo thời gian của màn),
-                 WeaponSystem (vũ khí tự động), DragonSystem (Giáng Long Chưởng), PickupSystem (Linh Thạch), ItemSystem (vật phẩm rơi), UpgradeSystem (XP, bốc thẻ)
+                 WeaponSystem (vũ khí tự động), DragonSystem (Giáng Long Chưởng), BaguaSystem (Bát Hoang Lục Hợp), PickupSystem (Linh Thạch), ItemSystem (vật phẩm rơi), UpgradeSystem (XP, bốc thẻ)
   sandbox/       SandboxEngine (nơi lắp ráp và vòng lặp), ArenaBuilder, TrainingDummy,
                  VFXManager, SpriteEffects (hiệu ứng sprite sheet, đang thử), DamageNumbers
 src/dev/         Trang dev #/dev (tra thông số, mô tả file, kế hoạch, nhật ký). Có cả trên host, nạp riêng khi mở; mã nguồn và `docs/` hiện ở đó là công khai.
@@ -80,11 +80,13 @@ src/components/  UI React. Chỉ import từ engine những gì cần để moun
 
 ### Trạng thái animation
 
-Hai chiêu dùng chung trạng thái CAST_SKILL, phân biệt bằng `CastKind`: `slam` là chiêu riêng của từng nhân vật, `palm` là Giáng Long Chưởng. Mỗi chiêu có hồi chiêu riêng.
+Ba chiêu dùng chung trạng thái CAST_SKILL, phân biệt bằng `CastKind`: `slam` là chiêu riêng của từng nhân vật, `palm` là Giáng Long Chưởng, `bagua` là Bát Hoang Lục Hợp. Mỗi chiêu có hồi chiêu riêng. Chiêu mới phải phát `skill:title` để hiện tên.
+
+`bagua` giữ thế vận chiêu trong lúc `BaguaSystem` dời nhân vật bằng `blinkTo`, cho tới khi hệ thống gọi `finishBagua`. Trong lúc đó nhân vật bất tử và camera đứng yên ở tâm trận.
 
 Lướt né không phải một trạng thái: `CharacterController` tự dời nhân vật, còn animator chạy MOVE.
 
-Ưu tiên: `HIT > CAST_SKILL > BLOCK > ATTACK > MOVE > IDLE` (`STATE_PRIORITY`). Chỉ trạng thái có ưu tiên cao hơn hẳn mới được ngắt. `BLOCK_IMPACT` là sub-state của BLOCK, không phải một trạng thái riêng. Đòn đánh hoặc chiêu đã bị huỷ không được phát sự kiện trúng đòn hay tung chiêu.
+Ưu tiên: `HIT > CAST_SKILL > BLOCK > ATTACK > MOVE > IDLE` (`STATE_PRIORITY`). Chỉ trạng thái có ưu tiên cao hơn hẳn mới được ngắt. Riêng Giáng Long Chưởng và Bát Hoang Lục Hợp không bị đòn đánh ngắt: trúng đòn vẫn mất máu nhưng không vào HIT, trừ khi cạn máu. `BLOCK_IMPACT` là sub-state của BLOCK, không phải một trạng thái riêng. Đòn đánh hoặc chiêu đã bị huỷ không được phát sự kiện trúng đòn hay tung chiêu.
 
 ## Quy tắc render 2.5D
 

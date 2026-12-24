@@ -11,7 +11,7 @@ Mẫu chuẩn là màn hình bắt đầu và hộp thoại Ô lưu, Cài đặt
 
 | Vai trò | Giá trị | Ở đâu |
 | --- | --- | --- |
-| Chữ chính, chữ phụ | `--text` `#f6efda`, `--muted` `#cfc6a6` | khối `.start-screen, .dialog` |
+| Chữ chính, chữ phụ | `--text` `#f6efda`, `--muted` `#cfc6a6` | khối `.start-screen, .skill-title, .dialog` |
 | Nhấn, đang chọn, tiêu đề | `--accent` `#f0c763` | như trên |
 | Đường kẻ | `--line` `#6d6237` | như trên |
 | Viền vàng, viền mờ, nền pill | `--gilt`, `--gilt-soft`, `--pill` | như trên |

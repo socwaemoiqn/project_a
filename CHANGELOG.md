@@ -4,6 +4,17 @@ Số version hiện ở panel bên trái của game, đọc từ `package.json`.
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.25.1 - 2026-12-24 13:20 - Chiêu đặc biệt không bị ngắt
+
+- [Tính năng] Giáng Long Chưởng và Bát Hoang Lục Hợp không còn bị ngắt. Trúng đòn lúc đang vận chiêu vẫn mất máu, nhưng không khựng và không bị đẩy lùi.
+- [Cân bằng] Bát Hoang Lục Hợp hồi trong 10 giây thay vì 30 giây.
+
+## 0.25.0 - 2026-12-24 13:05 - Bát Hoang Lục Hợp, Duy Ngã Độc Tôn
+
+- [Tính năng] Chiêu mới Bát Hoang Lục Hợp (phím O), mọi nhân vật đều dùng được. Nhân vật dịch chuyển qua tám góc, mỗi góc để lại một cột sáng, rồi tám cột nối thành trận bát quái và nổ trên diện rộng. Không nhận sát thương từ lúc dịch chuyển tới khi nổ xong.
+- [Tính năng] Tung chiêu thì hiện tên chiêu. Chiêu riêng của từng nhân vật giờ có tên: Kiếm Khí Trấn Sơn, Liệt Diễm Phù Trận, Phá Thạch Quyền và Bạch Liên Chấn Địa.
+- [Giao diện] Thêm nút và vòng đếm hồi chiêu cho chiêu mới, và một dòng riêng trong bảng sát thương.
+
 ## 0.24.0 - 2026-12-24 12:36 - Nâng cấp menu và cài đặt
 
 - [Sửa lỗi] Thanh Rung màn hình ở 100% giờ nằm đúng cuối thanh. Mức cao nhất là 100%, ai đang để cao hơn sẽ về 100%.

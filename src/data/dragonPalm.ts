@@ -3,7 +3,7 @@
  * theo hướng mặt), xuyên qua quái rồi nổ ở cuối đường. Khoảng cách theo đơn vị world, thời gian tính bằng giây.
  */
 export const DRAGON_PALM = {
-  /** Tính từ lúc rồng bay ra. Bị ngắt khi còn đang vận chưởng thì không phải hồi. */
+  /** Tính từ lúc rồng bay ra. */
   cooldown: 12,
   /** Quãng bay thẳng về phía trước. Gặp mép sân thì nổ sớm hơn. */
   distance: 10,

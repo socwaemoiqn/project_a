@@ -1,4 +1,5 @@
 import type { CameraSettings } from '../../data/cameraConfig';
+import type { CastKind } from '../character/CharacterAnimator';
 import type { Indicators } from '../systems/OffscreenTracker';
 import type { CharacterState, CharacterSubState, PresetId, TriggerAction } from '../../data/characterConfig';
 import type { BossId } from '../../data/enemies';
@@ -45,6 +46,11 @@ export interface EngineEvents {
   'state:change': { state: CharacterState; subState: CharacterSubState; previous: CharacterState };
   'hp:change': { hp: number; maxHp: number };
   'combo:change': { count: number };
+  /**
+   * Tên chiêu cần hiện lên. `x`, `y` là vị trí ngay trên đầu nhân vật, tính theo phần của khung hình từ góc trên bên trái.
+   * `bagua` phát lúc bắt đầu dịch chuyển, `baguaBlast` phát lúc nổ.
+   */
+  'skill:title': { title: CastKind | 'baguaBlast'; preset: PresetId; x: number; y: number };
   'preset:change': { preset: PresetId };
   'settings:change': Readonly<Settings>;
   /** `slot` là ô đang dùng, đếm từ 0. Ô trống là null. `isPersistent` bằng false là trình duyệt không cho lưu. */
@@ -88,6 +94,9 @@ export interface EngineEvents {
     /** Hồi chiêu của Giáng Long Chưởng. */
     dragonCooldown: number;
     dragonCooldownRatio: number;
+    /** Hồi chiêu của Bát Hoang Lục Hợp. */
+    baguaCooldown: number;
+    baguaCooldownRatio: number;
     dashCooldown: number;
     dashCooldownRatio: number;
     /** Linh lực của trận hộ thân, 0..1. */

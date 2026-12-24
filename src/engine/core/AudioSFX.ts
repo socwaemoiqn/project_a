@@ -2,7 +2,7 @@ import type { MusicId } from '../../data/music';
 import { MusicPlayer } from './MusicPlayer';
 
 export type SfxName = 'swing' | 'hurt' | 'clang' | 'step' | 'slam' | 'impact' | 'shoot' | 'warning' | 'slay' | 'wave' | 'perfect' | 'guardBreak' | 'dash' | 'pounce' | 'quake' | 'flyingSword' | 'lotus'
-  | 'gem' | 'levelUp' | 'heal' | 'talisman' | 'thunder' | 'fireWheel' | 'dragon'
+  | 'gem' | 'levelUp' | 'heal' | 'talisman' | 'thunder' | 'fireWheel' | 'dragon' | 'blink' | 'baguaBlast'
   | 'bossWarning' | 'bossRoar' | 'bossDash' | 'bloodShot' | 'victory' | 'defeat';
 
 /** Độ to khi mọi thanh âm lượng ở mức cao nhất. */
@@ -171,6 +171,17 @@ export class AudioSFX {
         this.playTone({ type: 'sawtooth', from: 250, to: 82, duration: 0.6, gain: 0.22, delay: 0.32 });
         this.playTone({ type: 'square', from: 118, to: 52, duration: 0.75, gain: 0.1, delay: 0.1 });
         this.playNoise({ filter: 'bandpass', from: 350, to: 1900, duration: 0.5, gain: 0.45 });
+        break;
+      case 'blink':
+        this.playNoise({ filter: 'bandpass', from: 900, to: 3600, duration: 0.1, gain: 0.3 });
+        this.playTone({ type: 'triangle', from: 620, to: 1240, duration: 0.14, gain: 0.14 });
+        break;
+      case 'baguaBlast':
+        // Tiếng nổ trầm, theo sau là tiếng chuông ngân của trận pháp.
+        this.playTone({ type: 'sine', from: 120, to: 26, duration: 0.95, gain: 1 });
+        this.playNoise({ filter: 'lowpass', from: 3200, to: 90, duration: 0.8, gain: 0.8 });
+        this.playTone({ type: 'triangle', from: 523, to: 518, duration: 1.1, gain: 0.16, delay: 0.05 });
+        this.playTone({ type: 'triangle', from: 784, to: 778, duration: 0.9, gain: 0.1, delay: 0.05 });
         break;
       case 'bossWarning':
         // Ba hồi tù và trầm dồn dập, đủ dài để người chơi kịp dọn chỗ đứng.

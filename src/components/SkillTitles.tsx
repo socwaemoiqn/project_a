@@ -1,0 +1,56 @@
+import { useEffect, useRef, useState } from 'react';
+import type { Strings } from '../data/locale';
+import type { EngineEvents, EventBus } from '../engine/core/EventBus';
+
+interface SkillTitlesProps {
+  bus: EventBus;
+  strings: Strings;
+}
+
+type Title = EngineEvents['skill:title'] & { turn: number };
+
+function textOf({ title, preset }: Title, strings: Strings): string {
+  switch (title) {
+    case 'slam':
+      return strings.slams[preset];
+    case 'palm':
+      return strings.dragon;
+    case 'bagua':
+      return strings.baguaVerses[0];
+    case 'baguaBlast':
+      return strings.baguaVerses[1];
+  }
+}
+
+/** Tên chiêu lúc thi triển: chiêu thường hiện trên đầu nhân vật, Bát Hoang Lục Hợp hiện chữ lớn giữa màn hình. */
+export function SkillTitles({ bus, strings }: SkillTitlesProps) {
+  const [title, setTitle] = useState<Title | null>(null);
+  const turn = useRef(0);
+
+  useEffect(() => {
+    const subscriptions = [
+      bus.on('skill:title', (event) => setTitle({ ...event, turn: ++turn.current })),
+      // Chiêu bị ngắt khi còn đang vận thì cất tên đi.
+      bus.on('state:change', ({ state, previous }) => {
+        if (state === 'HIT' && previous === 'CAST_SKILL') setTitle(null);
+      }),
+      bus.on('flow:change', () => setTitle(null)),
+    ];
+    return () => subscriptions.forEach((unsubscribe) => unsubscribe());
+  }, [bus]);
+
+  if (!title) return null;
+  const isVerse = title.title === 'bagua' || title.title === 'baguaBlast';
+  return (
+    <div className="combat-overlay" aria-hidden="true">
+      {/* `key` đổi theo lượt nên animation chạy lại từ đầu, kể cả khi tung lại cùng một chiêu. */}
+      <p
+        key={title.turn}
+        className={isVerse ? 'skill-title skill-verse' : 'skill-title'}
+        style={isVerse ? undefined : { left: `${title.x * 100}%`, top: `${title.y * 100}%` }}
+      >
+        {textOf(title, strings)}
+      </p>
+    </div>
+  );
+}

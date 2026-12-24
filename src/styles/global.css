@@ -115,6 +115,59 @@ body,
   }
 }
 
+.skill-title {
+  position: absolute;
+  margin: 0;
+  white-space: nowrap;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  text-shadow: 0 0 12px rgb(201 165 82 / 70%), 0 2px 0 #0f2829, 0 0 4px #0f2829;
+  transform: translate(-50%, -100%);
+  animation: skill-title 1.1s ease-out forwards;
+}
+
+@keyframes skill-title {
+  0% { opacity: 0; transform: translate(-50%, -60%) scale(1.35); }
+  15% { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+  70% { opacity: 1; transform: translate(-50%, -110%); }
+  100% { opacity: 0; transform: translate(-50%, -150%); visibility: hidden; }
+}
+
+/* Hai vế của Bát Hoang Lục Hợp: chữ lớn ở phần dưới màn hình, để không che trận và không đè chữ báo đợt. */
+.skill-verse {
+  top: 79%;
+  left: 0;
+  width: 100%;
+  padding: 10px 16px;
+  text-align: center;
+  font-size: clamp(32px, 5vw, 64px);
+  letter-spacing: 0.1em;
+  background: linear-gradient(90deg, transparent, rgb(15 40 41 / 78%) 28% 72%, transparent);
+  transform: none;
+  animation: skill-verse 1.5s ease-out forwards;
+}
+
+@keyframes skill-verse {
+  0% { opacity: 0; transform: scale(1.4); }
+  12% { opacity: 1; transform: scale(1); }
+  75% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.03); visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes skill-title {
+    0%, 100% { opacity: 0; }
+    15%, 70% { opacity: 1; }
+  }
+
+  @keyframes skill-verse {
+    0%, 100% { opacity: 0; }
+    12%, 75% { opacity: 1; }
+  }
+}
+
 .progress-hud {
   position: fixed;
   top: calc(var(--gap) + var(--safe-top));
@@ -295,8 +348,9 @@ body,
   background: #d9a336;
 }
 
-/* Ngọc sẫm, vàng thếp và son sơn mài, lấy màu từ mái cung điện trong hình nền. Dùng chung cho menu và hộp thoại. */
+/* Ngọc sẫm, vàng thếp và son sơn mài, lấy màu từ mái cung điện trong hình nền. Dùng chung cho menu, hộp thoại và tên chiêu. */
 .start-screen,
+.skill-title,
 .dialog {
   --text: #f6efda;
   --muted: #cfc6a6;
@@ -1517,6 +1571,14 @@ input[type='range'] {
   --pad: #5ff0be;
   top: 30px;
   left: -18px;
+  width: 56px;
+  height: 56px;
+}
+
+.pad-bagua {
+  --pad: #f0c763;
+  top: -64px;
+  left: 54px;
   width: 56px;
   height: 56px;
 }

@@ -211,7 +211,10 @@ test('thắng: bảng sát thương khớp với máu quái đã mất, có kỷ
       const near = [...enemies.active].sort((a, b) => gap(a) - gap(b))[0];
       const length = near ? gap(near) || 1 : 1;
       if (near) input.setVirtualMove((near.position.x - player.position.x) / length, (near.position.z - player.position.z) / length);
-      input.press(player.dragonCooldown <= 0 ? 'dragon' : player.skillCooldown <= 0 ? 'skill' : 'attack');
+      // Có quái ở gần mới tung chiêu. Bát Hoang Lục Hợp nổ sau hơn một giây, nên phải đủ đông để còn con mà trúng.
+      const isCrowded = enemies.active.filter((enemy) => gap(enemy) < 5).length >= 3;
+      if (!near || length > 3) input.press('attack');
+      else input.press(player.baguaCooldown <= 0 && isCrowded ? 'bagua' : player.dragonCooldown <= 0 ? 'dragon' : player.skillCooldown <= 0 ? 'skill' : 'attack');
       window.drive(0.5);
     }
   });
@@ -220,7 +223,7 @@ test('thắng: bảng sát thương khớp với máu quái đã mất, có kỷ
   assert.equal(outcome, 'VICTORY');
   const total = summary.damage.reduce((sum, { amount }) => sum + amount, 0);
   assert.ok(Math.abs(total - hpLost) < 0.01, `bảng ghi ${total}, quái mất ${hpLost}`);
-  for (const source of ['slash', 'skill', 'dragon']) {
+  for (const source of ['slash', 'skill', 'dragon', 'bagua']) {
     assert.ok(summary.damage.some((entry) => entry.source === source), `thiếu ${source}`);
   }
   assert.equal(summary.isAssisted, false);
@@ -275,6 +278,88 @@ test('đạn: trúng thì mất máu, đỡ thì giảm, lướt thì xuyên qua
   assert.equal(lost.hit, 12);
   assert.ok(lost.blocked > 0 && lost.blocked < 12, `đỡ vẫn mất ${lost.blocked}`);
   assert.equal(lost.dashed, 0);
+});
+
+test('bát quái: qua đủ tám góc, bất tử, nổ một lần rồi về tâm, và hiện tên từng chiêu', async (page) => {
+  await start(page);
+  const run = await page.evaluate(() => {
+    engine.bus.emit('cmd:horde', { isEnabled: false });
+    const { player, bagua, input, combat } = engine;
+    const titles = [];
+    engine.bus.on('skill:title', ({ title }) => titles.push(title));
+    let blasts = 0;
+    const explode = bagua.explode;
+    bagua.explode = function () { blasts++; explode.call(this); };
+    const corners = new Set();
+    let hits = 0;
+    const cast = (x, z) => {
+      player.position.set(x, 0, z);
+      input.press('bagua');
+      for (let i = 0; i < 150; i++) {
+        window.drive(1 / 60);
+        if (bagua.phase !== 'BLINK' && bagua.phase !== 'LINK') continue;
+        corners.add(bagua.visited);
+        player.invulnerable = 0;
+        if (combat.hitPlayer({ damage: 10, knockback: 5, directionX: 1, directionZ: 0 }) !== 'IGNORED') hits++;
+      }
+    };
+    cast(0, 0);
+    const open = { corners: corners.size, hits, blasts, gap: player.position.length(), rest: player.baguaCooldown, phase: bagua.phase };
+    // Ở góc sân, trận phải dời vào trong.
+    player.baguaRest = 0;
+    cast(10.5, 10.5);
+    const edge = Math.max(Math.abs(bagua.center.x), Math.abs(bagua.center.z));
+    // Bỏ chiêu giữa chừng thì không được nổ.
+    player.baguaRest = 0;
+    input.press('bagua');
+    window.drive(0.8);
+    const wasActive = bagua.phase !== 'IDLE';
+    player.trigger('IDLE');
+    window.drive(2);
+    const cancelled = { wasActive, blasts, phase: bagua.phase, isVisible: bagua.group.visible };
+    input.press('skill');
+    window.drive(1.2);
+    input.press('dragon');
+    window.drive(1.2);
+    return { open, edge, cancelled, titles };
+  });
+  const { gap, rest, ...open } = run.open;
+  assert.deepEqual(open, { corners: 8, hits: 0, blasts: 1, phase: 'IDLE' });
+  assert.ok(gap < 0.01 && rest > 5, `lệch tâm ${gap}, còn hồi ${rest}`);
+  assert.ok(run.edge < 6, `tâm trận ở ${run.edge}`);
+  assert.deepEqual(run.cancelled, { wasActive: true, blasts: 2, phase: 'IDLE', isVisible: false });
+  assert.deepEqual(run.titles, ['bagua', 'baguaBlast', 'bagua', 'baguaBlast', 'bagua', 'slam', 'palm']);
+  await page.waitForFunction(() => document.querySelector('.skill-title')?.textContent === 'Giáng Long Chưởng');
+});
+
+test('chiêu đặc biệt: trúng đòn vẫn mất máu nhưng không bị ngắt, chiêu riêng thì bị ngắt, chết thì thôi', async (page) => {
+  await start(page);
+  const run = await page.evaluate(() => {
+    engine.bus.emit('cmd:horde', { isEnabled: false });
+    const { player, input, combat } = engine;
+    const released = [];
+    const { hooks } = player;
+    for (const name of ['onSkill', 'onDragonPalm', 'onBaguaBlast']) {
+      const original = hooks[name];
+      hooks[name] = (...args) => { released.push(name); original(...args); };
+    }
+    const cast = (action, damage) => {
+      player.setPreset('phamNhan');
+      input.press(action);
+      window.drive(0.2);
+      player.invulnerable = 0;
+      const before = player.currentHp;
+      combat.hitPlayer({ damage, knockback: 8, directionX: 1, directionZ: 0 });
+      const result = { lost: before - player.currentHp, state: player.animator.state, push: player.knockback.length() };
+      window.drive(2);
+      return result;
+    };
+    return { skill: cast('skill', 10), dragon: cast('dragon', 10), bagua: cast('bagua', 10), dead: cast('dragon', 1000).state, released };
+  });
+  assert.deepEqual([run.skill.lost, run.skill.state], [10, 'HIT']);
+  for (const id of ['dragon', 'bagua']) assert.deepEqual(run[id], { lost: 10, state: 'CAST_SKILL', push: 0 }, id);
+  assert.equal(run.dead, 'HIT');
+  assert.deepEqual(run.released, ['onDragonPalm', 'onBaguaBlast']);
 });
 
 test('lưu: tải lại trang vẫn giữ cài đặt, màn đã chọn và kỷ lục', async (page) => {
