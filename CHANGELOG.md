@@ -4,6 +4,12 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.32.3 - 2026-12-24 21:21 - Bảng tổng kết gọn và dễ đọc hơn
+
+- [Giao diện] Bảng tổng kết nằm trong khung ngọc sẫm viền vàng như hộp thoại Cài đặt, nên nhân vật phía sau không còn lộ qua số liệu. Hai nút dùng hình biển như menu.
+- [Giao diện] Mỗi dòng của bảng sát thương có thanh nền dài bằng tỉ lệ của nguồn đó. Nguồn gây nhiều sát thương nhất có màu vàng.
+- [Sửa lỗi] Thanh máu boss, thanh tiến trình và các phần HUD khác ẩn đi khi bảng tổng kết hiện ra.
+
 ## 0.32.2 - 2026-12-24 21:16 - Mô tả đầu file cho toàn bộ code
 
 - [Tài liệu] Mọi file code trong `src/`, `scripts/` và file cấu hình đều có vài dòng mô tả ở đầu: mục đích, nội dung chính và liên quan tới phần nào. Chỉ thêm và sửa comment, trò chơi không đổi.

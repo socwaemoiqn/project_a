@@ -1,5 +1,5 @@
 /**
- * @file Bảng sát thương theo nguồn trong màn hình tổng kết cuối ván.
+ * @file Bảng sát thương theo nguồn trong màn hình tổng kết cuối ván. Sau mỗi dòng có thanh nền dài bằng tỉ lệ của nguồn đó.
  * Số liệu do `DamageLedger` của engine gom; tên nguồn lấy từ locale.ts.
  */
 import type { Lang, Strings } from '../data/locale';
@@ -33,14 +33,18 @@ export function DamageTable({ strings, lang, damage }: DamageTableProps) {
         </tr>
       </thead>
       <tbody>
-        {damage.map(({ source, amount, perSecond }) => (
-          <tr key={source} data-source={source}>
-            <th scope="row">{nameOf(source, strings)}</th>
-            <td>{format(amount)}</td>
-            <td>{Math.round((amount / total) * 100)}%</td>
-            <td>{format(perSecond)}</td>
-          </tr>
-        ))}
+        {damage.map(({ source, amount, perSecond }) => {
+          const share = `${Math.round((amount / total) * 100)}%`;
+          return (
+            // Thanh nền vẽ bằng CSS, ở đây chỉ đặt độ dài.
+            <tr key={source} data-source={source} style={{ backgroundSize: `${share} 84%` }}>
+              <th scope="row">{nameOf(source, strings)}</th>
+              <td>{format(amount)}</td>
+              <td>{share}</td>
+              <td>{format(perSecond)}</td>
+            </tr>
+          );
+        })}
       </tbody>
       <tfoot>
         <tr>

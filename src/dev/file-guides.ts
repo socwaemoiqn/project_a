@@ -19,7 +19,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/App.tsx': {
     summary: 'Lắp ráp giao diện game: tạo EventBus, giữ giai đoạn của ván (menu, đang chơi, kết quả), và nối InputManager với điều khiển cảm ứng.',
-    tweaks: ['Thêm một panel mới lên màn hình: đặt component trong App.'],
+    tweaks: ['Thêm một panel mới lên màn hình: đặt component trong App. HUD của trận nằm trong nhóm isPlaying để tự ẩn khi thắng, thua hoặc ở menu.'],
     related: ['src/components/GameCanvas.tsx', 'src/data/locale.ts'],
   },
 
@@ -221,8 +221,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/core/SaveStore.ts', 'src/components/Dialog.tsx', 'src/components/MenuScreens.tsx'],
   },
   'src/components/DamageTable.tsx': {
-    summary: 'Bảng sát thương theo nguồn trong bảng tổng kết: tổng, tỉ lệ và mỗi giây.',
-    tweaks: ['Hình dáng bảng: .damage-table trong global.css.'],
+    summary: 'Bảng sát thương theo nguồn trong bảng tổng kết: tổng, tỉ lệ và mỗi giây, kèm thanh nền dài bằng tỉ lệ.',
+    tweaks: ['Hình dáng bảng và màu thanh tỉ lệ: .damage-table trong global.css.'],
     related: ['src/engine/systems/DamageLedger.ts', 'src/components/MenuScreens.tsx', 'src/data/locale.ts'],
   },
   'src/components/useSettings.ts': {

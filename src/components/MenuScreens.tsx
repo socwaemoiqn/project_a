@@ -15,7 +15,7 @@ import { formatTime } from './formatTime';
 import { MenuBackdrop } from './MenuBackdrop';
 import { SaveSlotsDialog } from './SaveSlotsDialog';
 import { SettingsDialog } from './SettingsDialog';
-import { RecordTrophyIcon } from './TitleAssets';
+import { ModalCloudCorner, RecordTrophyIcon } from './TitleAssets';
 import { TitleMark } from './TitleMark';
 
 interface MenuScreensProps {
@@ -138,24 +138,30 @@ function SummaryScreen({ bus, strings, lang, isVictory, summary }: SummaryScreen
   return (
     <div className="summary-backdrop" data-victory={isVictory}>
       <div ref={dialog} className="summary" role="dialog" aria-modal="true" aria-labelledby="summary-title" tabIndex={-1}>
-        <h1 id="summary-title">{isVictory ? strings.victory : strings.gameOver}</h1>
-        <p>{isVictory ? strings.victoryText : strings.gameOverText}</p>
-        <dl>
-          <div><dt>{strings.time}</dt><dd>{formatTime(summary.seconds)}</dd></div>
-          <div><dt>{strings.kills}</dt><dd>{summary.kills}</dd></div>
-          <div><dt>{strings.level}</dt><dd>{summary.level}</dd></div>
-        </dl>
-        {summary.newRecords.length > 0 && (
-          <p className="new-record">
-            {strings.newRecord} {summary.newRecords.map((kind) => strings.recordKinds[kind]).join(', ')}
-          </p>
-        )}
-        {summary.isAssisted && <p>{strings.assisted}</p>}
-        <DamageTable strings={strings} lang={lang} damage={summary.damage} />
-        <div className="summary-actions">
-          <button type="button" className="primary" onClick={afterDelay(() => bus.emit('cmd:restart', {}))}>{strings.playAgain}</button>
-          <button type="button" onClick={afterDelay(() => bus.emit('cmd:menu', {}))}>{strings.toMenu}</button>
+        <div className="summary-body">
+          <h1 id="summary-title">{isVictory ? strings.victory : strings.gameOver}</h1>
+          <p>{isVictory ? strings.victoryText : strings.gameOverText}</p>
+          <dl>
+            <div><dt>{strings.time}</dt><dd>{formatTime(summary.seconds)}</dd></div>
+            <div><dt>{strings.kills}</dt><dd>{summary.kills}</dd></div>
+            <div><dt>{strings.level}</dt><dd>{summary.level}</dd></div>
+          </dl>
+          {summary.newRecords.length > 0 && (
+            <p className="new-record">
+              {strings.newRecord} {summary.newRecords.map((kind) => strings.recordKinds[kind]).join(', ')}
+            </p>
+          )}
+          {summary.isAssisted && <p>{strings.assisted}</p>}
+          <DamageTable strings={strings} lang={lang} damage={summary.damage} />
+          <div className="summary-actions">
+            <button type="button" className="primary" onClick={afterDelay(() => bus.emit('cmd:restart', {}))}>{strings.playAgain}</button>
+            <button type="button" onClick={afterDelay(() => bus.emit('cmd:menu', {}))}>{strings.toMenu}</button>
+          </div>
         </div>
+        <ModalCloudCorner position="tl" />
+        <ModalCloudCorner position="tr" />
+        <ModalCloudCorner position="bl" />
+        <ModalCloudCorner position="br" />
       </div>
     </div>
   );

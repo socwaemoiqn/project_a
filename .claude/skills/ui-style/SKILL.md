@@ -16,7 +16,7 @@ Mẫu chuẩn là màn hình bắt đầu và hộp thoại Ô lưu, Cài đặt
 | Đường kẻ | `--line` `#6d6237` | như trên |
 | Viền vàng, viền mờ, nền pill | `--gilt`, `--gilt-soft`, `--pill` | như trên |
 | Hạt linh khí, điểm ngọc sáng | `--jade` | như trên |
-| Nền bảng | ngọc sẫm `#1a3f3e` xuống `#0f2829`, viền `--gilt` hai lớp, bốn góc `ModalCloudCorner` | `.dialog` |
+| Nền bảng | ngọc sẫm `#1a3f3e` xuống `#0f2829`, viền `--gilt` hai lớp, bốn góc `ModalCloudCorner` | `.dialog`, `.summary` |
 | Nút thường, đang chọn, chính | `jade.svg`, `jade-lit.svg`, `lacquer.svg` | `src/styles/plaques/` |
 
 ## Quy tắc
@@ -34,7 +34,7 @@ Mẫu chuẩn là màn hình bắt đầu và hộp thoại Ô lưu, Cài đặt
 
 ## Phần chưa theo phong cách này
 
-Panel góc trái lúc mở ra, bảng tạm dừng và tổng kết vẫn dùng bộ màu xanh tím cũ ở `:root` (`--panel`, `--line`, `--accent`). Khi làm lại phần nào thì xoá phần đó khỏi đoạn này.
+Panel góc trái lúc mở ra và bảng tạm dừng vẫn dùng bộ màu xanh tím cũ ở `:root` (`--panel`, `--line`, `--accent`). Khi làm lại phần nào thì xoá phần đó khỏi đoạn này.
 
 ## Kiểm tra
 
