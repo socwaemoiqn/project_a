@@ -11,7 +11,7 @@ import type { ChestCue } from '../../data/chests';
 import type { BossId } from '../../data/enemies';
 import type { Settings } from '../../data/settings';
 import type { StageId } from '../../data/stages';
-import type { PassiveId, UpgradeChoice } from '../../data/upgrades';
+import type { PactId, PassiveId, UpgradeChoice } from '../../data/upgrades';
 import type { SpriteEffectId } from '../../data/spriteEffects';
 import type { SkillId, SpecialSkillId } from '../../data/skills';
 import type { DamageEntry } from '../systems/DamageLedger';
@@ -49,6 +49,8 @@ export interface RunSummary {
   seconds: number;
   kills: number;
   level: number;
+  /** Số Thẻ Nghịch Thiên đã lấy. */
+  pacts: number;
   /** Sát thương thật lên quái theo nguồn, nhiều nhất đứng trước. */
   damage: readonly DamageEntry[];
   /** Kỷ lục vừa bị phá trong ván này. */
@@ -86,6 +88,8 @@ export interface EngineEvents {
     skills: Readonly<Record<SkillId, number>>;
     /** Cấp 0 là chưa có tu vi đó. */
     passives: Readonly<Record<PassiveId, number>>;
+    /** Các Thẻ Nghịch Thiên đã lấy. Số thẻ cũng là bậc Thiên Phạt. */
+    pacts: readonly PactId[];
   };
   /** Khác null là game đang dừng ở trạng thái LEVEL_UP, chờ `cmd:upgrade` hoặc `cmd:skip`. `turn` tăng sau mỗi lần bốc thẻ. */
   'levelup:change': LevelUpOffer | null;
@@ -178,6 +182,8 @@ export interface EngineEvents {
   'cmd:boss': Record<string, never>;
   /** Gọi ngay một tinh anh, dùng để thử. */
   'cmd:champion': Record<string, never>;
+  /** Lấy ngay một Thẻ Nghịch Thiên, dùng để thử. */
+  'cmd:pact': Record<string, never>;
   /** Cạn máu thì đầy lại chứ không thua, dùng để thử. */
   'cmd:immortal': { isImmortal: boolean };
   /** Cộng đủ XP để lên một cấp, dùng để thử. */

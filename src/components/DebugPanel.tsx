@@ -83,6 +83,9 @@ function RunTools({ bus, strings }: DebugPanelProps) {
       <button type="button" onMouseDown={keepGameFocus} onClick={() => bus.emit('cmd:champion', {})}>
         {strings.summonChampion}
       </button>
+      <button type="button" onMouseDown={keepGameFocus} onClick={() => bus.emit('cmd:pact', {})}>
+        {strings.takePact}
+      </button>
       <label className="toggle" onMouseDown={keepGameFocus}>
         <input
           type="checkbox"

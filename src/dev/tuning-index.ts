@@ -17,6 +17,7 @@ const CAMERA = 'src/data/cameraConfig.ts';
 const ENEMY_DATA = 'src/data/enemies.ts';
 const CHAMPION_NUMBERS = 'src/data/champions.json';
 const CHEST_DATA = 'src/data/chests.ts';
+const TRIBULATION_DATA = 'src/data/tribulation.ts';
 const ENEMY_NUMBERS = 'src/data/enemies.json';
 const DIFFICULTY = 'src/data/difficulty.ts';
 const STAGE_DATA = 'src/data/stages.ts';
@@ -183,6 +184,9 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Kỹ năng thường và lên cấp', goal: 'Tu vi bị động tăng bao nhiêu mỗi cấp', file: UPGRADE_DATA, symbols: ['PASSIVES', 'PASSIVE_IDS'], note: 'cooldown là số âm vì càng thấp càng nhanh.' },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Những chỉ số tu vi và trang bị thay đổi được', file: STATS, symbols: ['STAT_IDS'], note: 'Thứ tự tính cộng và nhân ghi ở StatModifier.' },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Thẻ nào hay ra, mỗi lần mấy thẻ', file: UPGRADE_DATA, symbols: ['SKILL_WEIGHT', 'PASSIVES', 'CHOICE_COUNT'] },
+  { group: 'Kỹ năng thường và lên cấp', goal: 'Phần được và phần mất của Thẻ Nghịch Thiên', file: UPGRADE_DATA, symbols: ['PACTS', 'PACT_IDS'] },
+  { group: 'Kỹ năng thường và lên cấp', goal: 'Thẻ Nghịch Thiên ra từ cấp mấy, tỉ lệ bao nhiêu', file: UPGRADE_DATA, symbols: ['PACT_OFFER'] },
+  { group: 'Kỹ năng thường và lên cấp', goal: 'Thiên lôi của Thiên Phạt: nhịp, số tia, sát thương', file: TRIBULATION_DATA, symbols: ['TRIBULATION'] },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Hồi máu khi đã học hết', file: UPGRADE_DATA, symbols: ['MAXED_HEAL'] },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Tầm hút và tốc độ bay của Linh Thạch', file: UPGRADE_DATA, symbols: ['XP_ORB'] },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Màu và cỡ Linh Thạch', file: UPGRADE_DATA, symbols: ['ORB_TIERS'] },

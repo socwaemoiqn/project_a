@@ -9,12 +9,13 @@ Cập nhật: 2026-12-24. Đây là mục lục và thứ tự làm. Mỗi phase
 | 1-4 | Nhân vật, chiến đấu, bầy quái, kỹ năng, lên cấp, boss, vòng chơi | | | Xong. Phase 4 đã commit ở bản 0.16.1 |
 | [5](phase-05-luu-tru-cai-dat-am-thanh.md) | Lưu dữ liệu, kỷ lục, cài đặt, nhạc nền, bảng tổng kết chi tiết, bài chơi thử tự động | Vừa | 4 | Xong. Bản 0.24.0 |
 | [5B](phase-05b-nen-mo-rong.md) | Nền mở rộng: gỡ những chỗ đang viết cứng trước khi thêm tính năng | Vừa | 5 | Xong, bản 0.27.1 và 0.27.2 |
-| [6](phase-06-boss-giai-doan-2-tinh-anh.md) | Boss giai đoạn 2, tinh anh, rương thưởng, Phản đạn, Thẻ Nghịch Thiên, hình boss mới | Lớn | 5B | Đang làm. Xong đợt 1 (boss giai đoạn 2, Phản đạn) ở bản 0.32.0, đợt 2 (tinh anh, rương) ở bản 0.33.0 |
+| [6](phase-06-boss-giai-doan-2-tinh-anh.md) | Boss giai đoạn 2, tinh anh, rương thưởng, Phản đạn, Thẻ Nghịch Thiên, hình boss mới | Lớn | 5B | Đang làm. Xong đợt 1 (boss giai đoạn 2, Phản đạn) ở bản 0.32.0, đợt 2 (tinh anh, rương) ở bản 0.33.0, đợt 3 (Thẻ Nghịch Thiên) ở bản 0.35.0. Còn hình boss mới |
 | [6B](phase-06b-kho-ky-nang.md) | Kho kỹ năng mở dần, chọn bộ kỹ năng trước màn, chiêu mới từng đợt | Lớn | 6 | Chưa làm |
 | [8](phase-08-chon-map-loading.md) | Chọn map, thông tin map, màn hình loading, cảnh boss xuất hiện | Lớn | 5, 6 | Chưa làm |
 | [8B](phase-08b-chuong-1-ban-nho.md) | Bản nhỏ của Chương 1 để thử xem có vui không | Vừa | 8 | Chưa làm |
 | [9A](phase-09a-tien-tu-luyen.md) | Tiền, tu luyện, cảnh giới Ngưng Khí, Thiên Nghịch Châu, mở khoá nhân vật và skin | Vừa | 5, 5B, 8B | Chưa làm |
 | [9B](phase-09b-trang-bi.md) | Trang bị, túi trữ vật, đồ rơi, lực chiến | Lớn | 6, 8, 9A | Chưa làm |
+| [9C](phase-09c-cay-bi-dong.md) | Ba cây bị động: Thể Tu, Thần Thông, Đạo Tâm | Lớn | 9A, nên sau 9B | Chưa làm |
 | [10](phase-10-thon-npc-hoi-thoai.md) | Thôn đi lại được, NPC, hội thoại, bản đầy đủ | Lớn | 8, 8B, 9B | Chưa làm |
 | [11](phase-11-nhiem-vu-shop.md) | Nhiệm vụ và shop | Vừa | 9B, 10 | Chưa làm |
 | [12](phase-12-chuong-1.md) | Chương 1 hoàn chỉnh, có trận độ kiếp né sét | Lớn | 6, 8 đến 11 | Chưa làm |
@@ -55,6 +56,7 @@ File đi kèm:
 | Boss giai đoạn 2 (đề xuất 2) | 6 |
 | Tinh anh giữa màn, rương thưởng (đề xuất 3) | 6 |
 | Nâng cấp vĩnh viễn (đề xuất 4) | 9A |
+| Cây kỹ năng bị động, hào quang và danh hiệu khi đầy cây | 9C |
 | Nhạc nền và thanh âm lượng (đề xuất 5) | 5 |
 | Bảng tổng kết chi tiết (đề xuất 6) | 5 |
 | Menu, Save, Load, Setting | 5 |
@@ -92,6 +94,7 @@ File đi kèm:
 - Ngày 2026-12-24: dời Đổ thạch và Tâm ma ra sau Chương 1. Độ kiếp của Chương 1 chỉ né sét. Chương 1 chưa có cường hoá trang bị.
 - Ngày 2026-12-24: hiện chỉ có một nhân vật là Phàm Nhân, các nhân vật khác tạm ẩn. Nhân vật và skin mới mở theo tiến trình chơi.
 - Ngày 2026-12-24: có kho kỹ năng mở dần theo tiến trình. Trước màn chọn 2 kỹ năng đặc biệt (E, R) và tối đa 6 kỹ năng thường, trong ván học được tối đa 4. Làm sau Phase 6, bảng chọn làm trước nhưng phát hành cùng nhóm chiêu mới đầu tiên ([Phase 6B](phase-06b-kho-ky-nang.md)).
+- Ngày 2026-12-24: có ba cây bị động Thể Tu, Thần Thông, Đạo Tâm, mỗi cây 12 đến 15 nút và một nút lớn đổi cách chơi ở cuối. Điểm từ đột phá và hạ boss, giữ vĩnh viễn, tẩy miễn phí. Đầy cây chủ yếu thưởng hình ảnh và danh hiệu ([Phase 9C](phase-09c-cay-bi-dong.md)).
 
 ## Điều cần chốt sớm
 
@@ -100,6 +103,7 @@ Chi tiết nằm trong từng phase. Các câu dưới đây ảnh hưởng tớ
 | Câu hỏi | Gợi ý | Cần trước phase |
 | --- | --- | --- |
 | Tiền tên gì? "Linh Thạch" đang là tên viên XP. | Đổi viên XP thành "Linh Khí", để Linh Thạch làm tiền | 9A |
+| Đã có ba cây bị động thì tu luyện còn cho chọn hướng ở mỗi tầng không? | Không, tu luyện chỉ tăng đều chỉ số | 9A |
 | Kiếm Tu, Pháp Tu và Bạch Bào mở khi nào? | Bạch Bào là skin, mở khi đột phá Trúc Cơ. Kiếm Tu và Pháp Tu cho chế độ chơi tự do | 9A |
 | Cửu U Yêu Vương nằm ở đâu trong cốt truyện? | Giữ ở Màn 1 chơi tự do, Chương 1 có boss riêng | 12 |
 

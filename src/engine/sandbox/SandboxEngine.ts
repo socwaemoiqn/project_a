@@ -39,8 +39,10 @@ import type { FrameContext, GameSystem } from '../systems/GameSystem';
 import { ItemSystem } from '../systems/ItemSystem';
 import { OffscreenTracker } from '../systems/OffscreenTracker';
 import { PickupSystem } from '../systems/PickupSystem';
+import { SkyStrikes } from '../systems/SkyStrikes';
 import { SpawnSystem } from '../systems/SpawnSystem';
 import { StatSheet } from '../systems/StatSheet';
+import { TribulationSystem } from '../systems/TribulationSystem';
 import { UpgradeSystem } from '../systems/UpgradeSystem';
 import { SkillSystem } from '../systems/SkillSystem';
 import { ArenaBuilder } from './ArenaBuilder';
@@ -98,6 +100,7 @@ export class SandboxEngine {
   private readonly boss: BossSystem;
   private readonly champions: ChampionSystem;
   private readonly chests: ChestSystem;
+  private readonly tribulation: TribulationSystem;
   private readonly difficulty: DifficultySystem;
   private readonly statSheet = new StatSheet();
   private readonly stats = this.statSheet.values;
@@ -237,10 +240,19 @@ export class SandboxEngine {
       onBlink: () => this.audio.play('blink'),
     });
     this.bullets = new EnemyBulletSystem({ player, arena, vfx, stats, combat: this.combat });
+    const strikes = new SkyStrikes({
+      player, vfx,
+      combat: this.combat,
+      onStrike: () => {
+        audio.play('thunder');
+        shake(0.3);
+      },
+    });
     this.enemyAttacks = new EnemyAttackSystem({
       player, enemies, vfx,
       combat: this.combat,
       bullets: this.bullets,
+      isFloorBusy: () => strikes.isActive,
       onWarning: ({ isMajor }) => {
         if (isMajor) this.audio.play('warning');
       },
@@ -249,6 +261,12 @@ export class SandboxEngine {
         if (special.shake) shake(special.shake);
       },
     });
+    this.tribulation = new TribulationSystem({
+      player, difficulty, strikes,
+      rank: () => upgrades.pacts.length,
+      isBlocked: () => this.enemyAttacks.isExclusiveActive,
+      onWarning: () => audio.play('warning'),
+    });
     this.actions = new PlayerActions({
       bus, audio, player, camera, vfx, numbers, stats, shake, freeze,
       combat: this.combat,
@@ -256,7 +274,7 @@ export class SandboxEngine {
       bagua: this.bagua,
     });
     this.systems = [
-      this.spawner, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.bullets, this.combat, this.actions,
+      this.spawner, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.tribulation, this.bullets, this.combat, this.actions,
       this.skills, this.dragon, this.bagua, this.pickups, this.items, this.chests,
     ];
     this.run = new RunFlow({
@@ -301,6 +319,7 @@ export class SandboxEngine {
         this.run.markAssisted();
         this.champions.summon();
       }),
+      bus.on('cmd:pact', () => this.run.takePact()),
       bus.on('cmd:immortal', ({ isImmortal }) => {
         this.player.isImmortal = isImmortal;
         if (isImmortal) this.run.markAssisted();
@@ -480,10 +499,12 @@ export class SandboxEngine {
     events.on('enemy:phase', (enemy) => {
       // Tiếng gầm thổi tan đạn đang bay, để người chơi không bị đẩy vào đạn.
       this.bullets.reset();
+      this.tribulation.interrupt();
       if (enemy.isBoss) this.emitBoss(enemy);
     });
     events.on('run:ended', (outcome) => {
       this.bullets.reset();
+      this.tribulation.reset();
       if (outcome === 'VICTORY') for (const enemy of this.enemies.active) enemy.vanish();
     });
     events.on('phase:changed', (phase) => {

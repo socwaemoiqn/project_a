@@ -145,6 +145,7 @@ function SummaryScreen({ bus, strings, lang, isVictory, summary }: SummaryScreen
             <div><dt>{strings.time}</dt><dd>{formatTime(summary.seconds)}</dd></div>
             <div><dt>{strings.kills}</dt><dd>{summary.kills}</dd></div>
             <div><dt>{strings.level}</dt><dd>{summary.level}</dd></div>
+            {summary.pacts > 0 && <div><dt>{strings.pact}</dt><dd>{summary.pacts}</dd></div>}
           </dl>
           {summary.newRecords.length > 0 && (
             <p className="new-record">

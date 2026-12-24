@@ -4,7 +4,7 @@
  */
 import type { Strings, SkillStat } from '../data/locale';
 import { SKILLS } from '../data/skills';
-import { PASSIVES, type UpgradeChoice } from '../data/upgrades';
+import { PACTS, PASSIVES, type UpgradeChoice } from '../data/upgrades';
 import { UpgradeIcon } from './upgradeIcons';
 
 /** Một chỉ số trên thẻ. `from` chỉ có khi đang nâng cấp thứ đã có. */
@@ -12,6 +12,8 @@ interface StatLine {
   label: string;
   from?: string;
   to: string;
+  /** Chỉ có ở Thẻ Nghịch Thiên, để tô phần được và phần mất khác màu. */
+  tone?: 'gain' | 'loss';
 }
 
 export const isUltimateChoice = (choice: UpgradeChoice): boolean =>
@@ -24,11 +26,11 @@ export function UpgradeCardBody({ choice, strings }: { choice: UpgradeChoice; st
     <>
       <UpgradeIcon id={choice.id} />
       <strong>{name}</strong>
-      <em>{isUltimate ? strings.ultimate : choice.level === 1 ? strings.newUpgrade : `${strings.level} ${choice.level - 1} → ${choice.level}`}</em>
+      <em>{choice.kind === 'pact' ? strings.pact : isUltimate ? strings.ultimate : choice.level === 1 ? strings.newUpgrade : `${strings.level} ${choice.level - 1} → ${choice.level}`}</em>
       <span>{text}</span>
       <ul>
-        {describe(choice, strings).map(({ label, from, to }) => (
-          <li key={label}>{label} <b>{from !== undefined && <i>{from} → </i>}{to}</b></li>
+        {describe(choice, strings).map(({ label, from, to, tone }) => (
+          <li key={label} data-tone={tone}>{label} <b>{from !== undefined && <i>{from} → </i>}{to}</b></li>
         ))}
       </ul>
     </>
@@ -37,6 +39,15 @@ export function UpgradeCardBody({ choice, strings }: { choice: UpgradeChoice; st
 
 /** Các dòng chỉ số thay đổi, đọc thẳng từ dữ liệu nên luôn khớp với game. */
 function describe(choice: UpgradeChoice, strings: Strings): StatLine[] {
+  if (choice.kind === 'pact') {
+    const lines = PACTS[choice.id].map(({ stat, multiply }): StatLine => {
+      const percent = Math.round((multiply - 1) * 100);
+      // Thời gian hồi thì càng ngắn càng tốt.
+      const isGain = stat === 'cooldown' ? percent < 0 : percent > 0;
+      return { label: strings.passiveStats[stat], to: `${percent > 0 ? '+' : ''}${percent}%`, tone: isGain ? 'gain' : 'loss' };
+    });
+    return [...lines, { label: strings.tribulation, to: '+1', tone: 'loss' }];
+  }
   if (choice.kind === 'passive') {
     // Các cấp cộng dồn, nên ghi tổng ở cấp cũ và cấp mới.
     const total = (level: number): string => {

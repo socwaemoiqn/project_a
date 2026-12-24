@@ -10,7 +10,7 @@ import type { BossId } from './enemies';
 import type { SettingSlider } from './settings';
 import type { SpriteEffectId } from './spriteEffects';
 import type { StageId } from './stages';
-import type { PassiveId } from './upgrades';
+import type { PactId, PassiveId } from './upgrades';
 import type { SkillId } from './skills';
 
 export type Lang = 'vi' | 'en';
@@ -53,6 +53,7 @@ export interface Strings {
   debug: string;
   summonBoss: string;
   summonChampion: string;
+  takePact: string;
   immortal: string;
   states: Record<TriggerAction, string>;
   presets: Record<PresetId, string>;
@@ -105,6 +106,11 @@ export interface Strings {
   /** Theo sau là số cấp. */
   unlocksAt: string;
   newUpgrade: string;
+  /** Nhãn của Thẻ Nghịch Thiên, cũng dùng trong bảng tổng kết. */
+  pact: string;
+  tribulation: string;
+  /** Hiện khi rê chuột vào bậc Thiên Phạt. */
+  tribulationHint: string;
   /** Nhãn của thẻ tối thượng. */
   ultimate: string;
   /** Đứng trước tên tu vi hoặc kỹ năng cần có để lên tối thượng. */
@@ -117,7 +123,7 @@ export interface Strings {
   pause: string;
   paused: string;
   resume: string;
-  upgrades: Record<SkillId | PassiveId, { name: string; text: string }>;
+  upgrades: Record<SkillId | PassiveId | PactId, { name: string; text: string }>;
   /** Dạng tối thượng của từng kỹ năng. */
   ultimates: Record<SkillId, { name: string; text: string }>;
   skillStats: Record<SkillStat, string>;
@@ -194,6 +200,7 @@ const vi: Strings = {
   debug: 'Debug',
   summonBoss: 'Gọi boss ngay',
   summonChampion: 'Gọi tinh anh',
+  takePact: 'Lấy Thẻ Nghịch Thiên',
   immortal: 'Bất tử',
   states: {
     IDLE: 'Đứng yên',
@@ -256,6 +263,9 @@ const vi: Strings = {
   specialUnlocked: 'Đã mở kỹ năng đặc biệt:',
   unlocksAt: 'mở ở cấp',
   newUpgrade: 'Mới',
+  pact: 'Nghịch Thiên',
+  tribulation: 'Thiên Phạt',
+  tribulationHint: 'Thiên lôi đánh xuống chỗ bạn, bậc càng cao càng dày. Nhìn vòng đỏ mà né.',
   ultimate: 'Tối thượng',
   ultimateWith: 'Tối thượng cùng',
   reroll: 'Đổi thẻ (C), còn',
@@ -276,6 +286,11 @@ const vi: Strings = {
     maxHp: { name: 'Kim Thân', text: 'Tăng máu tối đa và hồi phần vừa tăng.' },
     magnet: { name: 'Tụ Linh Quyết', text: 'Hút Linh Thạch từ xa hơn.' },
     cooldown: { name: 'Tĩnh Tâm Quyết', text: 'Mọi kỹ năng hồi nhanh hơn.' },
+    huyet_te: { name: 'Huyết Tế', text: 'Hiến máu mình cho kiếm.' },
+    cuong_tam: { name: 'Cuồng Tâm Quyết', text: 'Ra chiêu dồn dập, bước chân nặng nề.' },
+    ma_khu: { name: 'Ma Khu', text: 'Thân thể hoá ma, chiêu thức chậm lại.' },
+    pha_khong: { name: 'Phá Không Bộ', text: 'Nhanh như gió và mong manh như gió.' },
+    nghich_menh: { name: 'Nghịch Mệnh', text: 'Sức mạnh cướp từ trời, linh khí lánh xa.' },
   },
   ultimates: {
     ngu_kiem: { name: 'Vạn Kiếm Quy Tông', text: 'Mười hai phi kiếm toả ra mọi hướng cùng lúc.' },
@@ -361,6 +376,7 @@ const en: Strings = {
   debug: 'Debug',
   summonBoss: 'Summon the boss now',
   summonChampion: 'Summon a champion',
+  takePact: 'Take a Defiance card',
   immortal: 'Immortal',
   states: {
     IDLE: 'Idle',
@@ -423,6 +439,9 @@ const en: Strings = {
   specialUnlocked: 'Special skill unlocked:',
   unlocksAt: 'unlocks at level',
   newUpgrade: 'New',
+  pact: 'Defiance',
+  tribulation: 'Tribulation',
+  tribulationHint: 'Heavenly lightning strikes where you stand, more often at higher ranks. Leave the red circles.',
   ultimate: 'Ultimate',
   ultimateWith: 'Ultimate with',
   reroll: 'Reroll (C), left:',
@@ -443,6 +462,11 @@ const en: Strings = {
     maxHp: { name: 'Golden Body', text: 'Raises maximum HP and heals the amount gained.' },
     magnet: { name: 'Spirit Gathering', text: 'Pulls Spirit Stones from farther away.' },
     cooldown: { name: 'Tranquil Mind', text: 'All your skills recover faster.' },
+    huyet_te: { name: 'Blood Offering', text: 'Feed your own blood to the blade.' },
+    cuong_tam: { name: 'Frenzied Heart', text: 'Arts come faster, steps grow heavy.' },
+    ma_khu: { name: 'Demon Body', text: 'A demonic body with slower arts.' },
+    pha_khong: { name: 'Void Step', text: 'Swift as wind, and as fragile.' },
+    nghich_menh: { name: 'Defy Fate', text: 'Power stolen from heaven; spirit stones keep away.' },
   },
   ultimates: {
     ngu_kiem: { name: 'Ten Thousand Swords', text: 'Twelve swords fly out in every direction at once.' },

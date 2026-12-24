@@ -12,6 +12,8 @@ import type { GameSystem } from './GameSystem';
 
 export interface EnemyAttackContext extends SpecialContext {
   enemies: ObjectPool<Enemy>;
+  /** Có thứ khác ngoài đòn của quái đang phủ sàn, như thiên lôi, nên chưa được ra đòn `isExclusive`. */
+  isFloorBusy(): boolean;
 }
 
 const WARNING_COLOR = 0xff2a1f;
@@ -122,7 +124,7 @@ export class EnemyAttackSystem implements GameSystem {
   private chooseAttacker(): Enemy | null {
     const { player, enemies } = this.context;
     const { active } = enemies;
-    const isBlocked = this.isExclusiveBlocked;
+    const isBlocked = this.isExclusiveActive || this.context.isFloorBusy();
     let chosen: Enemy | null = null;
     let major: Enemy | null = null;
     const offset = Math.floor(Math.random() * active.length);
@@ -140,8 +142,8 @@ export class EnemyAttackSystem implements GameSystem {
     return major ?? chosen;
   }
 
-  /** Còn đạn đang bay hoặc một đòn `isExclusive` đang diễn ra, nên chưa được ra thêm đòn loại đó. */
-  private get isExclusiveBlocked(): boolean {
+  /** Còn đạn đang bay hoặc một đòn `isExclusive` đang diễn ra, nên chưa được ra thêm thứ gì phủ rộng. */
+  get isExclusiveActive(): boolean {
     if (this.context.bullets.isThreatening) return true;
     for (const { enemy } of this.slots) if (enemy?.special?.isExclusive) return true;
     return false;

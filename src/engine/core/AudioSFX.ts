@@ -9,7 +9,7 @@ import { MusicPlayer } from './MusicPlayer';
 export type SfxName = 'swing' | 'hurt' | 'clang' | 'step' | 'slam' | 'impact' | 'shoot' | 'warning' | 'slay' | 'wave' | 'perfect' | 'guardBreak' | 'dash' | 'pounce' | 'quake' | 'flyingSword' | 'lotus'
   | 'gem' | 'levelUp' | 'heal' | 'talisman' | 'thunder' | 'fireWheel' | 'dragon' | 'blink' | 'baguaBlast'
   | 'bossWarning' | 'bossRoar' | 'bossDash' | 'bloodShot' | 'victory' | 'defeat'
-  | 'champion';
+  | 'champion' | 'pact';
 
 /** Độ to khi mọi thanh âm lượng ở mức cao nhất. */
 const MASTER_GAIN = 0.5;
@@ -226,6 +226,11 @@ export class AudioSFX {
       case 'champion':
         this.playTone({ type: 'sawtooth', from: 98, to: 62, duration: 0.7, gain: 0.24 });
         this.playTone({ type: 'triangle', from: 196, to: 147, duration: 0.6, gain: 0.2, delay: 0.1 });
+        break;
+      case 'pact':
+        this.playTone({ type: 'sawtooth', from: 73, to: 37, duration: 1, gain: 0.26 });
+        this.playTone({ type: 'triangle', from: 311, to: 155, duration: 0.8, gain: 0.2 });
+        this.playNoise({ filter: 'lowpass', from: 1800, to: 90, duration: 0.7, gain: 0.4 });
         break;
       case 'gem':
         this.playTone({ type: 'sine', from: 1050, to: 1400, duration: 0.09, gain: 0.09 });

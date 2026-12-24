@@ -4,7 +4,7 @@
 
 **Cần có trước:** Phase 5 (nơi lưu), Phase 5B (bảng chỉ số, sự kiện trong ván), Phase 8B (biết chắc hướng cốt truyện vui). Phase này gồm cả phần nâng cấp vĩnh viễn, trước đây là Phase 7. **Cỡ:** vừa.
 
-**Không làm ở đây:** trang bị (9B), trận độ kiếp (12), chiêu mới và Tâm ma (15), các cảnh giới sau Trúc Cơ (theo từng chương).
+**Không làm ở đây:** trang bị (9B), ba cây bị động (9C), trận độ kiếp (12), chiêu mới và Tâm ma (15), các cảnh giới sau Trúc Cơ (theo từng chương).
 
 ## Thảo luận trước khi sửa code
 
@@ -106,6 +106,7 @@ Mỗi cảnh giới có một ngân sách cho từng chỉ số, và mọi ngu�
 
 ## Ghi chú
 
+- [Phase 9C](phase-09c-cay-bi-dong.md) thêm ba cây bị động. Trước khi làm mục 4, chốt hai điều ở đó: tu luyện còn cho chọn hướng không, và có đặt phần của tu luyện ở 20% thay vì 30% không.
 - Người dùng đã đồng ý gộp nâng cấp vĩnh viễn vào cảnh giới, để bớt một lớp chỉ số. Cách này khớp với 5 chương vì mỗi chương ứng với một cảnh giới.
 - Làm mục 1 và 2 trước mọi thứ khác. Chỉ số và giao dịch nằm rải rác thì về sau rất khó cân bằng.
 - Tiền của ván được ghi một lần lúc kết thúc ván. Đóng tab giữa ván thì mất phần của ván đó, giống quyết định không lưu giữa ván ở Phase 5.

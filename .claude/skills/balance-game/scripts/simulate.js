@@ -13,9 +13,11 @@ async (page) => {
   const BOSS_LIMIT = 240;
   const RUNS = 4;
   /** kite: chạy vòng, tạt qua nhặt Linh Thạch ở gần, chém, tung cả ba chiêu. idle: đứng yên, chỉ có kỹ năng thường. */
+  /** pacts: 'none' là không bao giờ lấy Thẻ Nghịch Thiên, 'all' là thấy thì lấy. */
   const PLANS = [
-    { preset: 'phamNhan', mode: 'kite' },
-    { preset: 'phamNhan', mode: 'idle' },
+    { preset: 'phamNhan', mode: 'kite', pacts: 'none' },
+    { preset: 'phamNhan', mode: 'kite', pacts: 'all' },
+    { preset: 'phamNhan', mode: 'idle', pacts: 'none' },
   ];
   /**
    * Mục tiêu [thấp nhất, cao nhất], tính trên trung bình các ván. Mốc thời gian là phần trăm độ dài màn, `level*` là
@@ -23,6 +25,8 @@ async (page) => {
    */
   const TARGETS = {
     kite: { levelAt10: [0.05, 0.15], levelAt50: [0.38, 0.58], levelAt100: [0.72, 0.92], deathsBy30: [0, 2], deathsBy100: [3, 14], maxedAt: [0.45, 1], bossSeconds: [35, 80] },
+    // Lấy hết Thẻ Nghịch Thiên: hạ boss nhanh hơn và chết nhiều hơn hàng `kite` cùng lần đo, nhưng không tới mức vô vọng.
+    pacts: { deathsBy100: [6, 28], bossSeconds: [35, 80] },
     idle: { deathsBy30: [2, 12], deathsBy100: [15, 80] },
   };
 
@@ -38,7 +42,7 @@ async (page) => {
   });
   await page.waitForFunction(() => window.__engine);
 
-  const play = (plan) => page.evaluate(({ preset, mode, stageId, stage, bossLimit }) => {
+  const play = (plan) => page.evaluate(({ preset, mode, pacts, stageId, stage, bossLimit }) => {
     const e = window.__engine;
     e.bus.emit('cmd:settings', { isMuted: true });
     // Bất tử: hết máu thì đầy lại, nên đếm số lần đó là số lần chết.
@@ -80,8 +84,11 @@ async (page) => {
         if (!e.run.isLevelingUp) e.run.offerUpgrades();
         if (!e.run.isLevelingUp) continue;
         // Người chơi thật chọn khá ngẫu nhiên nhưng nghiêng về kỹ năng.
+        // Thẻ Nghịch Thiên luôn đứng cuối, nên bỏ nó ra là bớt ô cuối.
+        const pact = upgrades.offered.findIndex((choice) => choice.kind === 'pact');
+        const usual = pact >= 0 ? upgrades.offered.length - 1 : upgrades.offered.length;
         const skill = upgrades.offered.findIndex((choice) => choice.kind === 'skill');
-        const index = skill >= 0 && Math.random() < 0.65 ? skill : Math.floor(Math.random() * upgrades.offered.length);
+        const index = pact >= 0 && pacts === 'all' ? pact : skill >= 0 && Math.random() < 0.65 ? skill : Math.floor(Math.random() * usual);
         e.bus.emit('cmd:upgrade', { index });
       }
       // Mở rương vừa nhặt. Lên cấp đã chọn xong ở trên, nên ở đây chỉ còn rương.
@@ -137,6 +144,13 @@ async (page) => {
             }
           }
         }
+        // Thiên lôi: thấy vòng đỏ dưới chân thì chạy ra, sau một nhịp phản xạ như người chơi thật.
+        const bolt = e.tribulation.context.strikes.strikes.find(({ shape, x, z, time }) => shape && time > 0.25
+          && Math.hypot(x - player.position.x, z - player.position.z) < shape.radius + 0.4);
+        if (bolt) {
+          dx = player.position.x - bolt.x || 1;
+          dz = player.position.z - bolt.z;
+        }
         const length = Math.hypot(dx, dz) || 1;
         e.input.setVirtualMove(dx / length, dz / length);
         if (step % 20 === 0) e.input.press('attack');
@@ -165,7 +179,7 @@ async (page) => {
     const bossSeconds = e.run.outcome === 'VICTORY' ? (e.difficulty.time - minutes * 60) : bossLimit;
     bossDeaths = deaths - bossDeaths;
     const ultimates = Object.values(upgrades.skillLevels).filter((level) => level > 5).length;
-    return { chests, championSeconds, rows, marks, maxedAt, minutes, ultimates, bossSeconds, bossDeaths, skills: { ...upgrades.skillLevels } };
+    return { pacts: upgrades.pacts.length, chests, championSeconds, rows, marks, maxedAt, minutes, ultimates, bossSeconds, bossDeaths, skills: { ...upgrades.skillLevels } };
   }, { ...plan, stageId: STAGE_ID, stage: STAGE, bossLimit: BOSS_LIMIT });
 
   const report = [];
@@ -179,13 +193,13 @@ async (page) => {
       maxedAt: mean((r) => r.maxedAt ?? 1),
       ultimates: mean((r) => r.ultimates),
       bossSeconds: mean((r) => r.bossSeconds), bossDeaths: mean((r) => r.bossDeaths),
-      chests: mean((r) => r.chests),
+      chests: mean((r) => r.chests), pacts: mean((r) => r.pacts),
     };
-    const misses = Object.entries(TARGETS[plan.mode])
+    const misses = Object.entries(TARGETS[plan.pacts === 'all' ? 'pacts' : plan.mode])
       .filter(([key, [low, high]]) => measured[key] < low || measured[key] > high)
       .map(([key, [low, high]]) => `${key} = ${measured[key]}, cần ${low}..${high}`);
     report.push({
-      plan: `${plan.preset} ${plan.mode}`, isBalanced: misses.length === 0, misses, measured, championSeconds: runs.map((r) => r.championSeconds), skills: runs.map((r) => Object.entries(r.skills).filter(([, level]) => level > 0).map(([id, level]) => `${id} ${level}`).join(', ')),
+      plan: `${plan.preset} ${plan.mode}, nghịch thiên ${plan.pacts}`, isBalanced: misses.length === 0, misses, measured, championSeconds: runs.map((r) => r.championSeconds), skills: runs.map((r) => Object.entries(r.skills).filter(([, level]) => level > 0).map(([id, level]) => `${id} ${level}`).join(', ')),
       minutes: runs[0].rows.map((r) => `${r.minute}: cấp ${r.level}, đợt ${r.wave}, diệt ${r.kills}, dps ${r.dps}, đông nhất ${r.peak}, chết ${r.deaths}, đá ${r.orbs}`),
     });
   }
