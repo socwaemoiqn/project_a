@@ -1,3 +1,8 @@
+/**
+ * @file Vật phẩm hiếm rơi từ quái: Đan Dược hồi máu và Tụ Linh Phù hút hết Linh Thạch, cùng tầm nhặt và số lượng tối đa.
+ * `ItemSystem` cho rơi và nhặt, `ItemEffects` xử lý tác dụng.
+ */
+
 /** `dan_duoc` là Đan Dược hồi máu, `tu_linh_phu` là Tụ Linh Phù hút hết Linh Thạch trên sân. */
 export type ItemId = 'dan_duoc' | 'tu_linh_phu';
 

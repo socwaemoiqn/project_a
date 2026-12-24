@@ -1,3 +1,7 @@
+/**
+ * @file Luật lên cấp: cộng XP, bốc và đổi thẻ, bỏ qua, giữ cấp của kỹ năng và tu vi, mở kỹ năng đặc biệt theo cấp.
+ * Không biết Three.js hay UI. `RunFlow` gọi khi có XP hoặc người chơi chọn thẻ; số liệu ở upgrades.ts và skills.json.
+ */
 import type { PresetId } from '../../data/characterConfig';
 import {
   CHOICE_COUNT, ULTIMATE_PASSIVE_LEVEL, PASSIVE_IDS, PASSIVES, REROLLS, SKIPS, SKILL_WEIGHT, type PassiveId, type UpgradeChoice,

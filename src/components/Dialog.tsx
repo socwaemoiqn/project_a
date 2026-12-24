@@ -1,3 +1,7 @@
+/**
+ * @file Khung hộp thoại dùng chung: tiêu đề, bốn góc mây, đóng bằng nút, phím Esc hoặc bấm ra ngoài.
+ * Chặn mọi thứ phía sau và không để phím lọt xuống game. Dùng bởi `SettingsDialog` và `SaveSlotsDialog`.
+ */
 import { useEffect, useRef, type ReactNode } from 'react';
 import { ModalCloudCorner } from './TitleAssets';
 

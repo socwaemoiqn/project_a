@@ -1,3 +1,7 @@
+/**
+ * @file Mọi hiệu ứng hình ảnh dùng pool: kiếm khí, tia lửa, sóng xung kích, trận hộ thân, trận pháp, và vùng cảnh báo `Telegraph`.
+ * Các hệ thống chiến đấu, `PlayerActions` và `runFeedback` gọi. Không chứa luật chơi. Hiệu ứng sprite sheet giao cho `SpriteEffects`.
+ */
 import * as THREE from 'three';
 import { ANIMATION_TIMING } from '../../data/characterConfig';
 import { DEFAULT_SPRITE_EFFECTS_ENABLED } from '../../data/spriteEffects';

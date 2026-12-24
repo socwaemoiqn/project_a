@@ -1,3 +1,7 @@
+/**
+ * @file Bát Hoang Lục Hợp: dời nhân vật qua tám góc, vẽ cột sáng và trận bát quái, rồi gây sát thương lúc nổ.
+ * `PlayerActions` khởi động; tư thế, bất tử và hồi chiêu nằm ở `CharacterController`. Số liệu ở src/data/baguaStrike.ts.
+ */
 import * as THREE from 'three';
 import { BAGUA_STRIKE } from '../../data/baguaStrike';
 import type { CharacterController } from '../character/CharacterController';

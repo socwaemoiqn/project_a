@@ -1,3 +1,7 @@
+/**
+ * @file Camera bám theo nhân vật, góc máy của menu, sương mù, mặt trời đổ bóng và rung màn hình.
+ * `SandboxEngine` cập nhật mỗi frame. Số liệu ở src/data/cameraConfig.ts, chỉnh trực tiếp bằng `CameraPanel`.
+ */
 import * as THREE from 'three';
 import { CAMERA_RANGES, DEFAULT_CAMERA, DEFAULT_FOG_ENABLED, MENU_CAMERA, type CameraSettingKey, type CameraSettings } from '../../data/cameraConfig';
 

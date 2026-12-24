@@ -1,3 +1,7 @@
+/**
+ * @file Hình nền luân phiên của màn hình bắt đầu, hình mới hiện dần đè lên hình cũ.
+ * Danh sách hình và thời gian ở src/data/menuBackgrounds.ts. Dùng bởi `MenuScreens`.
+ */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { MENU_BACKGROUND_SECONDS, MENU_BACKGROUNDS } from '../data/menuBackgrounds';
 import { TitleSpiritMotes } from './TitleAssets';

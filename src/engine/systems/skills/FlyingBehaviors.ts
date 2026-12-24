@@ -1,3 +1,7 @@
+/**
+ * @file Hai kiểu kỹ năng bắn ra: bay thẳng (`ProjectileBehavior`) và bay ra rồi quay về (`BoomerangBehavior`).
+ * `SkillSystem` tạo, mỗi viên là một `Projectile`, sát thương đi qua `CombatSystem`. Số liệu ở skills.json.
+ */
 import type * as THREE from 'three';
 import type {
   BoomerangLevel, BoomerangSkill, ProjectileLevel, ProjectileSkill, SkillBase, SkillId, SkillSprite,

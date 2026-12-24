@@ -1,3 +1,7 @@
+/**
+ * @file Ba bản nhạc nền viết bằng nốt: menu, trong màn và boss (`MUSIC_TRACKS`).
+ * Dùng nhạc cụ của synth.ts, được render.ts tính thành file. Sửa xong thì chạy `npm run music`; độ dài phải khớp src/data/music.ts.
+ */
 import type { MusicId } from '../../src/data/music';
 import type { MusicSynth } from './synth';
 

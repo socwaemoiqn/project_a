@@ -1,3 +1,7 @@
+/**
+ * @file Panel kiểm tra animation: tốc độ thời gian, kích hoạt từng trạng thái, bật tắt bầy quái, hình nộm và hiệu ứng sprite sheet.
+ * Nằm trong `DebugPanel`. Mọi nút đều gửi lệnh `cmd:*` cho `SandboxEngine`.
+ */
 import { useEffect, useState, type ChangeEvent } from 'react';
 import { TIME_SCALE, type TriggerAction } from '../data/characterConfig';
 import { HORDE } from '../data/enemies';

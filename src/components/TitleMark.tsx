@@ -1,3 +1,8 @@
+/**
+ * @file Tên game trên màn hình bắt đầu, vẽ bằng những nhát kiếm SVG thay cho font chữ.
+ * Mỗi chữ cái là một danh sách nhát kiếm (`Cut`). Dùng bởi `MenuScreens`.
+ */
+
 /** Một nhát kiếm: điểm đầu, điểm kéo cong, điểm cuối, và bề dày chỗ lớn nhất. Chữ hoa cao 100, trục y đi xuống. */
 type Cut = readonly [x0: number, y0: number, cx: number, cy: number, x1: number, y1: number, width: number];
 

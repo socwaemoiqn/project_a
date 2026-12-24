@@ -1,3 +1,7 @@
+/**
+ * @file Vật phẩm hiếm trên sân: rơi khi quái chết, nằm chờ và biến mất khi người chơi đi tới nhặt.
+ * Nghe `enemy:killed`, phát `item:used`. Tác dụng ở ItemEffects.ts, số liệu ở src/data/items.ts.
+ */
 import * as THREE from 'three';
 import { ITEM_IDS, ITEM_REACH, ITEMS, MAX_ITEMS, type ItemId } from '../../data/items';
 import { ObjectPool, type Poolable } from '../core/ObjectPool';

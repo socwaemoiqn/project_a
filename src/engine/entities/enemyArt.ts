@@ -1,3 +1,7 @@
+/**
+ * @file Vẽ pixel art các frame di chuyển cho từng loại quái và boss, rồi đưa vào `AssetRegistry` với key `enemy/<id>`.
+ * `EnemyRenderer` lấy hình từ đó. Thêm quái mới trong enemies.json thì thêm hình ở đây.
+ */
 import * as THREE from 'three';
 import type { EnemyId } from '../../data/enemies';
 import { addOutline, PIXEL } from '../character/CharacterPartsFactory';

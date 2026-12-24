@@ -1,3 +1,7 @@
+/**
+ * @file Cầu nối giữa React và engine: tạo `SandboxEngine` trên thẻ canvas và dispose nó khi unmount.
+ * Trả `InputManager` ra cho `App`, và hiện thông báo lỗi khi máy không chạy được WebGL.
+ */
 import { useEffect, useRef, useState } from 'react';
 import type { EventBus } from '../engine/core/EventBus';
 import type { InputManager } from '../engine/core/InputManager';

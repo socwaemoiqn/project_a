@@ -1,3 +1,7 @@
+/**
+ * @file Sinh các đợt quái ngoài tầm nhìn, lái cả bầy về phía người chơi, tách các con chồng nhau và xử lý cột, tường.
+ * Dựng lại `SpatialHashGrid` mỗi frame và là nơi duy nhất trả quái về pool. Số con và nhịp lấy từ `DifficultySystem`; hết giờ thì báo `boss:due`.
+ */
 import * as THREE from 'three';
 import { WAVE_RULES } from '../../data/difficulty';
 import { ENEMIES, ENEMY_IDS, HORDE, MAX_ENEMY_RADIUS, type EnemyId } from '../../data/enemies';

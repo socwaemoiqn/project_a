@@ -1,3 +1,7 @@
+/**
+ * @file Tính bản nhạc theo từng đoạn ngắn, trộn, chỉnh độ to rồi nén thành AAC.
+ * Chạy trong trình duyệt, do scripts/render-music.mjs gọi. Nốt lấy từ tracks.ts, nhạc cụ từ synth.ts, độ dài từ src/data/music.ts.
+ */
 import { MUSIC, MUSIC_OVERLAP, type MusicId } from '../../src/data/music';
 import { createRandom, MusicSynth, SoundBank } from './synth';
 import { MUSIC_TRACKS, type Orchestra } from './tracks';

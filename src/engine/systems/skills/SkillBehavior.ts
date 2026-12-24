@@ -1,3 +1,7 @@
+/**
+ * @file Lớp gốc của mọi kiểu kỹ năng thường: hồi chiêu, chỉ số và màu theo cấp, và những gì lớp con được dùng.
+ * Các file `*Behavior` cùng thư mục kế thừa, `SkillSystem` chạy. Lớp con không được nhắc tới mã của một kỹ năng cụ thể.
+ */
 import type * as THREE from 'three';
 import type { StatId } from '../../../data/stats';
 import type { SkillBase, SkillId } from '../../../data/skills';

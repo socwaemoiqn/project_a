@@ -1,3 +1,7 @@
+/**
+ * @file Luồng của một ván: menu, chơi, tạm dừng, chọn thẻ lên cấp, thắng, thua, kỷ lục và chơi lại.
+ * `SandboxEngine` gọi theo lệnh từ UI và hỏi `isFrozen` để dừng mô phỏng. Báo ra UI qua `EventBus`, lưu kỷ lục qua `SaveStore`.
+ */
 import { DEFAULT_PRESET, SELECTABLE_PRESETS, type PresetId } from '../../data/characterConfig';
 import { BOSS_FLOW, DEFAULT_STAGE, STAGES, type StageId } from '../../data/stages';
 import { MAXED_HEAL, SKIP_HEAL, type UpgradeChoice } from '../../data/upgrades';

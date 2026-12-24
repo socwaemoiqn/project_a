@@ -1,3 +1,7 @@
+/**
+ * @file Hình trang trí nhỏ của menu và hộp thoại: loa, cúp kỷ lục, góc mây và hạt linh khí.
+ * Chỉ vẽ bằng SVG và CSS, không có trạng thái. Dùng bởi `Dialog`, `GameHUD`, `MenuBackdrop` và `MenuScreens`.
+ */
 import type { CSSProperties } from 'react';
 
 /** Loa của nút bật và tắt tiếng. */

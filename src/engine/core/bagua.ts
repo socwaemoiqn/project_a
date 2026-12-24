@@ -1,6 +1,6 @@
 /**
- * Hoạ tiết Bát Quái dùng chung cho trận pháp (VFX), sàn đấu và khiên. Chỉ vẽ lên canvas 2D, tâm đặt
- * tại gốc toạ độ của context và dùng `fillStyle` do bên gọi đặt sẵn.
+ * @file Hoạ tiết Bát Quái: tám quẻ và Thái Cực đồ. Chỉ vẽ lên canvas 2D, tâm đặt tại gốc toạ độ của context và dùng `fillStyle`
+ * do bên gọi đặt sẵn. Dùng chung cho `VFXManager`, `BaguaSystem`, `ArenaBuilder` và `CharacterPartsFactory`.
  */
 
 /**

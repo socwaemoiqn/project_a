@@ -1,3 +1,7 @@
+/**
+ * @file Đổi mã như `phamNhan` hay `yeu_lang` thành tên tiếng Việt để bảng thông số dễ đọc.
+ * Lấy tên từ locale.ts và skills.ts, quái thường thì khai báo ngay tại đây. Dùng bởi `HomeView`.
+ */
 import type { BossId, EnemyId } from '../data/enemies';
 import { LOCALES } from '../data/locale';
 import { SKILLS } from '../data/skills';

@@ -1,3 +1,7 @@
+/**
+ * @file Trạng thái của một vật đang bay: phi kiếm, bánh xe lửa hoặc đạn của quái. Không sở hữu mesh.
+ * Dùng bởi `FlyingBehaviors`, `EnemyBulletSystem` và `DragonSystem`; bên dùng tự di chuyển, xét trúng và vẽ.
+ */
 import * as THREE from 'three';
 import type { Poolable } from '../core/ObjectPool';
 import type { CombatTarget, PiercingHit } from '../systems/CombatSystem';

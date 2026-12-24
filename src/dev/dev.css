@@ -1,3 +1,8 @@
+/*
+ * Kiểu dáng của trang dev `#/dev`, chỉ được nạp cùng trang đó.
+ * Dùng bởi các component trong src/dev/. Giao diện của game nằm ở src/styles/global.css.
+ */
+
 /* Trang dev là trang để đọc, nên bật lại cuộn và chọn chữ mà global.css đã tắt cho game. */
 .dev-page {
   --dev-bg: #1b1e2e;

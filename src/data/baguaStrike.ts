@@ -1,4 +1,9 @@
 /**
+ * @file Chỉ số của Bát Hoang Lục Hợp, Duy Ngã Độc Tôn: hồi chiêu, bán kính trận, nhịp dịch chuyển và sát thương.
+ * `BaguaSystem` chạy chiêu, `CharacterController` giữ thế vận chiêu và hồi chiêu.
+ */
+
+/**
  * Bát Hoang Lục Hợp, Duy Ngã Độc Tôn: chiêu thứ ba, dùng chung cho mọi nhân vật. Nhân vật dịch chuyển qua tám góc của
  * một trận bát quái, mỗi góc để lại một cột sáng. Đủ tám góc thì các cột nối thành trận rồi nổ. Khoảng cách theo đơn vị
  * world, thời gian tính bằng giây.

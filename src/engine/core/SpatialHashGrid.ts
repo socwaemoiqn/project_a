@@ -1,4 +1,9 @@
 /**
+ * @file Lưới băm trên mặt sàn để tìm nhanh những con quái ở gần một điểm.
+ * `SpawnSystem` dựng lại mỗi frame, `CombatSystem` tìm mục tiêu qua lưới. Chỉ số trong lưới là chỉ số của `pool.active`.
+ */
+
+/**
  * Lưới băm trên mặt sàn XZ, để tìm hàng xóm mà không phải so từng cặp. Dựng lại mỗi bước:
  * `clear` rồi `insert` từng phần tử. Mọi bộ nhớ được cấp phát một lần trong constructor.
  *

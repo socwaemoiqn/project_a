@@ -1,6 +1,6 @@
 /**
- * Đọc mã nguồn dạng chuỗi để tìm số dòng, giá trị và JSDoc của một ký hiệu. Dùng chung cho trang dev
- * và `scripts/check-dev-docs.mjs`, nên file này không được import gì lúc chạy.
+ * @file Đọc mã nguồn dạng chuỗi để tìm số dòng, giá trị và JSDoc của một ký hiệu.
+ * Dùng chung cho trang dev và scripts/check-dev-docs.mjs, nên file này không được import gì lúc chạy.
  */
 
 export interface SymbolInfo {

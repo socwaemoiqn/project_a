@@ -1,3 +1,8 @@
+/**
+ * @file Các bản nhạc nền: file, độ dài vòng lặp và độ to.
+ * `MusicPlayer` và `AudioSFX` phát nhạc theo bảng này. File do `npm run music` tạo từ scripts/music/.
+ */
+
 /** Nhạc nền: màn hình bắt đầu, trong màn, và lúc đánh boss. */
 export type MusicId = 'menu' | 'stage' | 'boss';
 

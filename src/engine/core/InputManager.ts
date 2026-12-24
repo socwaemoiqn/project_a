@@ -1,3 +1,7 @@
+/**
+ * @file Gộp bàn phím, chuột và cảm ứng thành `CharacterIntent`, tức điều nhân vật muốn làm trong frame này.
+ * `CharacterController` đọc. `ActionPad` và `VirtualJoystick` ghi trực tiếp vào đây. Đổi phím chiêu thì sửa cả `ACTION_SLOTS` trong `BattleBar`.
+ */
 import * as THREE from 'three';
 
 /** Hành động một lần, mỗi lần nhấn chỉ được dùng một lần. */

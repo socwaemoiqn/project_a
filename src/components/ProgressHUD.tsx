@@ -1,3 +1,7 @@
+/**
+ * @file Cấp độ, thanh XP, đồng hồ và các ô kỹ năng thường cho màn hình cảm ứng.
+ * Máy có chuột thì ẩn, vì đã có `StageBar` và `BattleBar`. Số liệu lấy từ `progress:change` và `telemetry`.
+ */
 import { useEffect, useRef, useState } from 'react';
 import type { Strings } from '../data/locale';
 import { SKILL_IDS, SKILL_SLOTS, SKILLS } from '../data/skills';

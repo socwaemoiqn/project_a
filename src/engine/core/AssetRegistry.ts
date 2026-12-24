@@ -1,3 +1,8 @@
+/**
+ * @file Sở hữu texture của các part và sprite sheet theo key, cho phép thay hình bằng PNG khi đang chạy.
+ * Có các hàm cấu hình texture dùng chung (`configurePixelTexture`, `configureSheetTexture`) và `publicUrl`.
+ * Dùng bởi các rig, `EnemyRenderer`, `ArenaBuilder` và phần vẽ hình của engine.
+ */
 import * as THREE from 'three';
 import { DEFAULT_SPRITE_SHEET, type CharacterState, type SpriteClip, type SpriteSheetData } from '../../data/characterConfig';
 

@@ -1,3 +1,7 @@
+/**
+ * @file Vẽ Markdown cho kế hoạch, nhật ký và JSDoc trong trang dev.
+ * Chỉ hiểu cú pháp mà tài liệu của dự án đang dùng. Dùng bởi `FileView`, `HomeView` và `ChangelogView`.
+ */
 import type { ReactNode } from 'react';
 import { linkTo } from './links';
 

@@ -1,3 +1,7 @@
+/**
+ * @file Panel Camera: thanh trượt chỉnh camera khi đang chạy, công tắc sương mù và nút về mặc định.
+ * Nằm trong `DebugPanel`. Khoảng cho phép lấy từ src/data/cameraConfig.ts, thay đổi gửi qua `cmd:camera` và `cmd:fog`.
+ */
 import { useEffect, useState } from 'react';
 import { CAMERA_RANGES, DEFAULT_CAMERA, DEFAULT_FOG_ENABLED, type CameraSettingKey, type CameraSettings } from '../data/cameraConfig';
 import type { Strings } from '../data/locale';

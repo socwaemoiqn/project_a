@@ -1,3 +1,7 @@
+/**
+ * @file Thanh tiến trình của màn ở giữa mép trên: đợt, số yêu ma, đồng hồ, số đã diệt và mốc boss giáng lâm.
+ * Chỉ hiện trên máy có chuột; cảm ứng dùng `ProgressHUD`. Số liệu lấy từ `horde:change` và `telemetry`, thời lượng từ src/data/stages.ts.
+ */
 import { useEffect, useRef, useState } from 'react';
 import type { Strings } from '../data/locale';
 import { STAGES, type StageId } from '../data/stages';

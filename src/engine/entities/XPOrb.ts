@@ -1,3 +1,7 @@
+/**
+ * @file Trạng thái của một viên Linh Thạch: nảy ra, bị hút về người chơi và gộp XP. Không sở hữu mesh.
+ * `PickupSystem` giữ pool và vẽ. Số liệu ở `XP_ORB` trong src/data/upgrades.ts.
+ */
 import * as THREE from 'three';
 import { ORB_TIERS, XP_ORB } from '../../data/upgrades';
 import type { Poolable } from '../core/ObjectPool';

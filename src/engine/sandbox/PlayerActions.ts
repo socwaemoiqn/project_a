@@ -1,3 +1,7 @@
+/**
+ * @file Biến đòn chém, chiêu, lướt, đỡ và trúng đòn của người chơi thành sát thương, hình ảnh, âm thanh, rung và khựng.
+ * `SandboxEngine` nối các hook của `CharacterController` vào đây; sát thương đi qua `CombatSystem`, `DragonSystem` và `BaguaSystem`.
+ */
 import * as THREE from 'three';
 import { DRAGON_PALM } from '../../data/dragonPalm';
 import type { StatId } from '../../data/stats';

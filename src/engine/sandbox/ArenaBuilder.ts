@@ -1,3 +1,7 @@
+/**
+ * @file Dựng sân đấu: sàn đá, trận đồ, tường, cột và nền đất ngoài sân.
+ * Trả lời các truy vấn va chạm với tường và cột cho nhân vật, quái, đạn và chiêu. `SandboxEngine` tạo ra nó.
+ */
 import * as THREE from 'three';
 import type { CollisionWorld } from '../character/CharacterController';
 import { configurePixelTexture } from '../core/AssetRegistry';

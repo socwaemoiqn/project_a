@@ -1,3 +1,7 @@
+/**
+ * @file Cài đặt của người chơi: kiểu, giá trị mặc định, khoảng của các thanh trượt, và số ô lưu.
+ * `SaveStore` lưu và kiểm tra, `SettingsDialog` cho chỉnh, `useSettings` đọc.
+ */
 import { DEFAULT_LANG, type Lang } from './locale';
 
 /** Cài đặt của người chơi. Lưu riêng với tiến độ và dùng chung cho mọi ô lưu. */

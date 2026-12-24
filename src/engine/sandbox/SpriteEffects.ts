@@ -1,3 +1,7 @@
+/**
+ * @file Phát hiệu ứng từ sprite sheet bằng pool cố định, luôn quay về phía camera. Đang thử nghiệm.
+ * `VFXManager` sở hữu, và dùng hiệu ứng shader khi ảnh chưa tải xong. Khai báo ở src/data/spriteEffects.ts.
+ */
 import * as THREE from 'three';
 import { SPRITE_EFFECTS, SPRITE_EFFECT_IDS, type SpriteEffectDefinition, type SpriteEffectId } from '../../data/spriteEffects';
 import { configurePixelTexture, publicUrl } from '../core/AssetRegistry';

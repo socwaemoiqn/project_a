@@ -1,3 +1,7 @@
+/**
+ * @file Hộp thoại cài đặt: âm lượng, rung màn hình, tắt tiếng và ngôn ngữ.
+ * Mở từ `MenuScreens` và `PauseOverlay`. Khoảng của thanh trượt ở src/data/settings.ts, thay đổi gửi qua `cmd:settings`.
+ */
 import type { Strings } from '../data/locale';
 import { SETTING_RANGES, type SettingSlider } from '../data/settings';
 import type { EventBus } from '../engine/core/EventBus';

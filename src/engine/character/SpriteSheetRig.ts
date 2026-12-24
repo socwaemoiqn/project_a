@@ -1,3 +1,7 @@
+/**
+ * @file Hiện nhân vật bằng một tấm phẳng, mỗi frame là một ô của sprite sheet, và tải sẵn sheet của mọi preset.
+ * `ModularCharacterRig` bật nó thay cho búp bê giấy. Ảnh và JSON do build_spritesheet.py tạo, `AssetRegistry` tải.
+ */
 import * as THREE from 'three';
 import {
   CHARACTER_PRESETS,

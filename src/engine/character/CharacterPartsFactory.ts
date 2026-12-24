@@ -1,3 +1,7 @@
+/**
+ * @file Vẽ pixel art từng bộ phận của nhân vật và hình nộm bằng code, rồi tạo mesh, material, depth material và bóng khi bị quái che.
+ * Đưa hình vào `AssetRegistry`. Dùng bởi các rig và `TrainingDummy`; `EnemyRenderer` và enemyArt.ts dùng lại vài hàm và hằng số.
+ */
 import * as THREE from 'three';
 import type { PresetId } from '../../data/characterConfig';
 import { configurePixelTexture, type AssetRegistry, type PartAsset } from '../core/AssetRegistry';

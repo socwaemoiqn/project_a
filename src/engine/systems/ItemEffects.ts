@@ -1,3 +1,7 @@
+/**
+ * @file Tác dụng của vật phẩm khi nhặt, mỗi kiểu một bộ xử lý: hồi máu, hút Linh Thạch.
+ * `ItemSystem` gọi. Kiểu tác dụng khai báo ở `ItemEffect` trong src/data/items.ts.
+ */
 import { ITEMS, type ItemEffect, type ItemId } from '../../data/items';
 import type { CharacterController } from '../character/CharacterController';
 import type { DamageNumbers } from '../sandbox/DamageNumbers';

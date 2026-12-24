@@ -1,3 +1,7 @@
+/**
+ * @file Hook lo việc cuộn của trang dev: giữ chỗ đang đọc khi bấm Back, và tới đúng dòng khi mở link.
+ * Dùng bởi `DevPage`; địa chỉ đọc qua links.ts.
+ */
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 import type { Location } from './links';
 

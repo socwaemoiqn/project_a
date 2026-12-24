@@ -1,3 +1,7 @@
+/**
+ * @file Nạp mã nguồn, kế hoạch trong docs/ và CHANGELOG.md dưới dạng chuỗi cho trang dev.
+ * Dùng bởi `DevPage`, `FileView` và `HomeView`. Phạm vi file phải giống scripts/check-dev-docs.mjs.
+ */
 import self from './sources.ts?raw';
 
 // Giữ hai mẫu này giống với scripts/check-dev-docs.mjs.

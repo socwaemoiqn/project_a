@@ -1,6 +1,7 @@
 /**
- * Toàn bộ dữ liệu nhân vật có thể tinh chỉnh. Engine đọc số từ đây và không bao giờ hard-code
- * cân bằng game, nên nhân vật, quái hay vũ khí mới chỉ cần thêm dưới dạng dữ liệu.
+ * @file Toàn bộ dữ liệu nhân vật có thể tinh chỉnh: preset, vũ khí, thời lượng animation, linh lực, lướt né và hình nộm.
+ * Engine đọc số từ đây và không hard-code cân bằng game, nên nhân vật mới chỉ cần thêm dưới dạng dữ liệu.
+ * Dùng nhiều nhất ở `CharacterController`, `CharacterAnimator`, các rig và `TrainingDummy`.
  */
 
 export type CharacterState = 'IDLE' | 'MOVE' | 'ATTACK' | 'BLOCK' | 'HIT' | 'CAST_SKILL';

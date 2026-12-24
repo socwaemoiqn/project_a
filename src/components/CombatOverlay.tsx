@@ -1,3 +1,7 @@
+/**
+ * @file Báo hiệu trong trận: chữ báo đợt mới, mũi tên chỉ hướng quái ngoài khung hình và viền đỏ khi máu thấp.
+ * Hướng quái do `OffscreenTracker` gom và gửi qua sự kiện `indicators`; số mũi tên phải bằng `INDICATOR_SECTORS` ở đó.
+ */
 import { useEffect, useRef, useState } from 'react';
 import { LOW_HP_RATIO } from '../data/characterConfig';
 import type { Strings } from '../data/locale';

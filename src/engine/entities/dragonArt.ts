@@ -1,3 +1,7 @@
+/**
+ * @file Vẽ pixel art con rồng của Giáng Long Chưởng: đầu, đốt thân lặp lại, chân, đuôi và quầng sáng.
+ * Chỉ tạo hình; `DragonSystem` ghép lại và cho rồng bay.
+ */
 import * as THREE from 'three';
 import { configurePixelTexture } from '../core/AssetRegistry';
 

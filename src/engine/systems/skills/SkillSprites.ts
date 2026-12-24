@@ -1,3 +1,7 @@
+/**
+ * @file Hình thanh kiếm và bánh xe lửa của kỹ năng thường, mỗi loại hình một `SpriteBatch` dùng chung.
+ * `SkillSystem` sở hữu, các lớp `SkillBehavior` thêm tấm cần vẽ mỗi frame.
+ */
 import * as THREE from 'three';
 import type { SkillSprite } from '../../../data/skills';
 import { paintPixels, SpriteBatch } from '../../entities/SpriteBatch';

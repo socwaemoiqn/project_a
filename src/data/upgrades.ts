@@ -1,3 +1,7 @@
+/**
+ * @file Dữ liệu lên cấp: tu vi bị động, trọng số bốc thẻ, lượt đổi thẻ và bỏ qua, và Linh Thạch.
+ * `UpgradeSystem` bốc thẻ, `PickupSystem` và `XPOrb` dùng phần Linh Thạch, `LevelUpModal` hiển thị.
+ */
 import type { StatId } from './stats';
 import type { SkillId } from './skills';
 

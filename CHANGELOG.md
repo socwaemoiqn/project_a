@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.32.2 - 2026-12-24 21:16 - Mô tả đầu file cho toàn bộ code
+
+- [Tài liệu] Mọi file code trong `src/`, `scripts/` và file cấu hình đều có vài dòng mô tả ở đầu: mục đích, nội dung chính và liên quan tới phần nào. Chỉ thêm và sửa comment, trò chơi không đổi.
+
 ## 0.32.1 - 2026-12-24 21:03 - Giai đoạn nổi giận dùng chung cho mọi boss
 
 - [Công cụ dev] Mỗi boss hoặc quái có thể có nhiều giai đoạn nổi giận, khai báo ở `phases` trong `enemies.json`. Trường nào bỏ trống thì lấy từ bộ số chung, kể cả độ to, ánh đỏ và lửa bốc. Lối chơi của Yêu Vương không đổi.

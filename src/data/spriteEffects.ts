@@ -1,3 +1,8 @@
+/**
+ * @file Bảng khai báo các hiệu ứng vẽ bằng sprite sheet: ảnh, lưới frame, tốc độ và cỡ. Đang thử nghiệm.
+ * `SpriteEffects` phát, `VFXManager` chọn giữa chúng và hiệu ứng shader, `AnimationInspector` có công tắc bật tắt.
+ */
+
 /** Hiệu ứng vẽ sẵn thành sprite sheet, lấy từ thư viện pixelfx (MIT). Nguồn và cách xuất lại: public/assets/effects/pixelfx/README.md. */
 export type SpriteEffectId = 'lightning' | 'groundSlam' | 'darkExplosion' | 'dragonBlast';
 

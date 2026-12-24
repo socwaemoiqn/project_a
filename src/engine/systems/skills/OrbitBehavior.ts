@@ -1,3 +1,7 @@
+/**
+ * @file Kiểu kỹ năng bay vòng quanh người chơi và đánh liên tục, không có hồi chiêu.
+ * `SkillSystem` tạo, hình vẽ qua `SkillSprites`, sát thương đi qua `CombatSystem`. Số liệu ở skills.json.
+ */
 import * as THREE from 'three';
 import type { OrbitLevel, OrbitSkill } from '../../../data/skills';
 import type { CombatTarget } from '../CombatSystem';

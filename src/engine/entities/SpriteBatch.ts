@@ -1,3 +1,7 @@
+/**
+ * @file Vẽ nhiều tấm pixel art cùng hình bằng một `InstancedMesh`, và hàm `paintPixels` vẽ hình từ các dòng chữ.
+ * Dùng cho kỹ năng thường (`SkillSprites`), đạn của quái, Linh Thạch và vật phẩm.
+ */
 import * as THREE from 'three';
 import { configurePixelTexture } from '../core/AssetRegistry';
 

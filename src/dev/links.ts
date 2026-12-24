@@ -1,4 +1,7 @@
-/** Địa chỉ và cách khớp chữ dùng chung cho mọi phần của trang dev. */
+/**
+ * @file Địa chỉ của từng trang trong `#/dev`, và cách khớp từ khoá khi tìm kiếm, kể cả gõ không dấu.
+ * Dùng chung cho mọi phần của trang dev.
+ */
 
 export const HOME = '#/dev';
 export const PLAN = 'docs/plan/README.md';

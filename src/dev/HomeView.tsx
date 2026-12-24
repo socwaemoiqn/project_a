@@ -1,3 +1,7 @@
+/**
+ * @file Trang đầu của trang dev: bảng tra thông số theo nhóm, và kết quả tìm trong toàn dự án.
+ * Danh sách thông số ở tuning-index.ts, giá trị đọc trực tiếp từ code qua source-index.ts. Nằm trong `DevPage`.
+ */
 import type { ReactNode } from 'react';
 import { GUIDES } from './file-guides';
 import { linkTo, search, searchable } from './links';
