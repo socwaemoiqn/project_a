@@ -337,6 +337,8 @@ export class Enemy implements CombatTarget, Poolable {
     const { roar, specials, frenzy } = phase;
     if (this.specialPhase !== 'NONE') this.endSpecial();
     this.phaseIndex++;
+    // Gầm lên là hết choáng, kể cả lúc đang kiệt sức sau tuyệt kỹ trước.
+    this.stunTime = 0;
     this.roarTime = roar;
     this.pendingFrenzy = frenzy ?? null;
     if (specials) this.specialIndex = this.specials.length;
