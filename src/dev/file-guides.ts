@@ -261,11 +261,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/components/upgradeIcons.tsx', 'src/engine/core/EventBus.ts', 'src/styles/global.css'],
   },
   'src/components/LevelUpModal.tsx': {
-    summary: 'Bảng chọn 1 trong 3 công pháp khi lên cấp, bằng chuột hoặc phím 1, 2, 3. Game đứng yên trong lúc chọn.',
+    summary: 'Bảng chọn 1 trong 3 công pháp khi lên cấp, bằng chuột hoặc phím 1, 2, 3. Có hàng kỹ năng và tu vi đang có. Game đứng yên trong lúc chọn.',
     tweaks: [
       'Chờ bao lâu mới nhận lựa chọn, để không bấm nhầm: INPUT_DELAY.',
-      'Hình dáng thẻ: .levelup-card trong global.css.',
-      'Tên và mô tả thẻ: upgrades trong locale.ts.',
+      'Hình dáng thẻ và hàng đang có: .levelup-card, .levelup-owned trong global.css.',
+      'Tên và mô tả thẻ: upgrades trong locale.ts. Nhãn chỉ số: skillStats, passiveStats.',
     ],
     related: ['src/data/upgrades.ts', 'src/components/upgradeIcons.tsx', 'src/data/locale.ts'],
   },
@@ -287,7 +287,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   'src/components/BattleBar.tsx': {
     summary: 'HUD ở giữa mép dưới, theo bố cục Grim Dawn: cầu máu, cầu linh lực, cấp độ, thanh XP, ô kỹ năng đặc biệt và ô kỹ năng thường có vòng quét hồi chiêu. Chỉ hiện trên máy có chuột.',
     tweaks: [
-      'Thứ tự ô và chữ in trên ô: SKILL_SLOTS.',
+      'Thứ tự ô và chữ in trên ô: ACTION_SLOTS.', 'Quầng đỏ của cầu máu khi máu thấp: .orb-hp[data-low] trong global.css.',
       'Kích thước và màu: .orb, .battle-deck, .battle-xp, .battle-slot trong global.css.',
       'Vòng quét và loé sáng khi hồi xong: .slot-sweep, slot-ready trong global.css.',
     ],
@@ -443,7 +443,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Đổi phím di chuyển: MOVE_KEYS.',
       'Đổi phím đánh, chiêu, lướt, thử trúng đòn: PRESS_KEYS.',
       'Đổi phím đỡ: BLOCK_KEY.',
-      'Đổi phím thì sửa cả controlList trong locale.ts và SKILL_SLOTS trong BattleBar.tsx.',
+      'Đổi phím thì sửa cả controlList trong locale.ts và ACTION_SLOTS trong BattleBar.tsx.',
     ],
     related: ['src/data/locale.ts', 'src/components/ActionPad.tsx', 'src/components/VirtualJoystick.tsx'],
   },

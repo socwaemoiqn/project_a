@@ -5,7 +5,7 @@ import type { CharacterState, CharacterSubState, PresetId, TriggerAction } from 
 import type { BossId } from '../../data/enemies';
 import type { Settings } from '../../data/settings';
 import type { StageId } from '../../data/stages';
-import type { UpgradeChoice } from '../../data/upgrades';
+import type { PassiveId, UpgradeChoice } from '../../data/upgrades';
 import type { SpriteEffectId } from '../../data/spriteEffects';
 import type { SkillId, SpecialSkillId } from '../../data/skills';
 import type { DamageEntry } from '../systems/DamageLedger';
@@ -62,7 +62,13 @@ export interface EngineEvents {
   /** `wave` đếm từ 1; bằng 0 là chưa có đợt nào. */
   'horde:change': { isEnabled: boolean; wave: number };
   /** Cấp 0 là chưa có kỹ năng đó, quá cấp cuối là đã lên tối thượng. `isMaxLevel` là đã đạt cấp tối đa của màn. */
-  'progress:change': { level: number; isMaxLevel: boolean; skills: Readonly<Record<SkillId, number>> };
+  'progress:change': {
+    level: number;
+    isMaxLevel: boolean;
+    skills: Readonly<Record<SkillId, number>>;
+    /** Cấp 0 là chưa có tu vi đó. */
+    passives: Readonly<Record<PassiveId, number>>;
+  };
   /** Khác null là game đang dừng ở trạng thái LEVEL_UP, chờ `cmd:upgrade` hoặc `cmd:skip`. `turn` tăng sau mỗi lần bốc thẻ. */
   'levelup:change': LevelUpOffer | null;
   'pause:change': { isPaused: boolean };

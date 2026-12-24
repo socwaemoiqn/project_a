@@ -11,7 +11,7 @@ Mẫu chuẩn là màn hình bắt đầu và hộp thoại Ô lưu, Cài đặt
 
 | Vai trò | Giá trị | Ở đâu |
 | --- | --- | --- |
-| Chữ chính, chữ phụ | `--text` `#f6efda`, `--muted` `#cfc6a6` | khối `.start-screen, .battle-bar, .stage-bar, .skill-title, .dialog` |
+| Chữ chính, chữ phụ | `--text` `#f6efda`, `--muted` `#cfc6a6` | khối `.start-screen, .battle-bar, .stage-bar, .skill-title, .boss-bar, .levelup, .dialog` |
 | Nhấn, đang chọn, tiêu đề | `--accent` `#f0c763` | như trên |
 | Đường kẻ | `--line` `#6d6237` | như trên |
 | Viền vàng, viền mờ, nền pill | `--gilt`, `--gilt-soft`, `--pill` | như trên |
@@ -34,7 +34,7 @@ Mẫu chuẩn là màn hình bắt đầu và hộp thoại Ô lưu, Cài đặt
 
 ## Phần chưa theo phong cách này
 
-Panel góc trái lúc mở ra, thanh máu boss, bảng tạm dừng, chọn thẻ lên cấp và tổng kết vẫn dùng bộ màu xanh tím cũ ở `:root` (`--panel`, `--line`, `--accent`). Khi làm lại phần nào thì xoá phần đó khỏi đoạn này.
+Panel góc trái lúc mở ra, bảng tạm dừng và tổng kết vẫn dùng bộ màu xanh tím cũ ở `:root` (`--panel`, `--line`, `--accent`). Khi làm lại phần nào thì xoá phần đó khỏi đoạn này.
 
 ## Kiểm tra
 

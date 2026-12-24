@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import type { PresetId } from '../data/characterConfig';
+import { LOW_HP_RATIO, type PresetId } from '../data/characterConfig';
 import type { Strings } from '../data/locale';
 import { SKILL_IDS, SKILL_SLOTS, SKILLS, SPECIAL_UNLOCK_LEVELS, type SkillId, type SpecialSkillId } from '../data/skills';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
@@ -16,12 +16,12 @@ interface BattleBarProps {
 
 type BarAction = SpecialSkillId | 'dash';
 
-/** Phím in trên ô. Đổi phím thì sửa cả `PRESS_KEYS` trong `InputManager` và `controlList` trong `locale.ts`. */
-const ACTION_SLOTS: readonly { action: BarAction; keys: string }[] = [
-  { action: 'slam', keys: 'Q · L' },
-  { action: 'dragon', keys: 'E · U' },
-  { action: 'bagua', keys: 'R · O' },
-  { action: 'dash', keys: 'Shift' },
+/** `label` in trên ô, `keys` là mọi phím dùng được và hiện khi rê chuột. Đổi phím thì sửa cả `PRESS_KEYS` trong `InputManager` và `controlList` trong `locale.ts`. */
+const ACTION_SLOTS: readonly { action: BarAction; label: string; keys: string }[] = [
+  { action: 'slam', label: 'Q', keys: 'Q / Space / L' },
+  { action: 'dragon', label: 'E', keys: 'E / U' },
+  { action: 'bagua', label: 'R', keys: 'R / O' },
+  { action: 'dash', label: 'Shift', keys: 'Shift / I' },
 ];
 
 /** Quét phần tối theo hồi chiêu còn lại. Bước giữa hai lần `telemetry` do transition của `--sweep` làm mượt. */
@@ -92,11 +92,11 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
 
   return (
     <section className="battle-bar" aria-label={strings.battleBar}>
-      <div className="orb orb-hp">
+      <div className="orb orb-hp" data-low={health.hp / health.maxHp <= LOW_HP_RATIO || undefined}>
         <div className="orb-glass">
           <div className="orb-fill" style={{ transform: `translateY(${(1 - health.hp / health.maxHp) * 100}%)` }} />
         </div>
-        <span className="orb-text"><small>{strings.hp}</small>{Number(health.hp.toFixed(1))}/{health.maxHp}</span>
+        <span className="orb-text"><small>{strings.hp}</small>{Math.ceil(health.hp)}/{health.maxHp}</span>
       </div>
 
       <div className="battle-deck">
@@ -107,7 +107,7 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
         </div>
         <div ref={xpBar} className="battle-xp"><div ref={xpFill} className="battle-xp-fill" /></div>
         <div className="battle-slots">
-          {ACTION_SLOTS.map(({ action, keys }) => {
+          {ACTION_SLOTS.map(({ action, label, keys }) => {
             const unlockLevel = action === 'dash' ? 1 : SPECIAL_UNLOCK_LEVELS[action];
             const isLocked = level < unlockLevel;
             return (
@@ -129,7 +129,7 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
                 <ActionIcon id={action} />
                 <span className="slot-sweep" />
                 <span ref={(element) => { actionTexts.current[action] = element; }} className="slot-seconds" aria-hidden="true" />
-                <kbd>{isLocked ? `${strings.level} ${unlockLevel}` : keys}</kbd>
+                <kbd>{isLocked ? `${strings.level} ${unlockLevel}` : label}</kbd>
               </button>
             );
           })}

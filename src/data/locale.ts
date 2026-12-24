@@ -100,6 +100,11 @@ export interface Strings {
   /** Dạng tối thượng của từng kỹ năng. */
   ultimates: Record<SkillId, { name: string; text: string }>;
   skillStats: Record<SkillStat, string>;
+  passiveStats: Record<PassiveId, string>;
+  /** Hàng kỹ năng và tu vi đang có trong bảng lên cấp. */
+  owned: string;
+  /** Đứng sau tên món đi kèm khi người chơi đã có nó. */
+  partnerOwned: string;
   camera: string;
   cameraSettings: Record<CameraSettingKey, string>;
   cameraReset: string;
@@ -250,6 +255,11 @@ const vi: Strings = {
     damage: 'Sát thương', cooldown: 'Hồi (giây)', count: 'Số lượng', pierce: 'Xuyên thêm', radius: 'Bán kính',
     rings: 'Số vòng', echoes: 'Nở thêm', chain: 'Sét nhảy thêm',
   },
+  passiveStats: {
+    damage: 'Sát thương', moveSpeed: 'Tốc độ chạy', maxHp: 'Máu tối đa', magnet: 'Tầm hút', cooldown: 'Thời gian hồi',
+  },
+  owned: 'Đang có',
+  partnerOwned: 'đã có',
   camera: 'Camera',
   cameraSettings: {
     distance: 'Khoảng cách',
@@ -401,6 +411,11 @@ const en: Strings = {
     damage: 'Damage', cooldown: 'Cooldown (s)', count: 'Count', pierce: 'Extra pierce', radius: 'Radius',
     rings: 'Rings', echoes: 'Extra blooms', chain: 'Extra leaps',
   },
+  passiveStats: {
+    damage: 'Damage', moveSpeed: 'Move speed', maxHp: 'Max HP', magnet: 'Pull range', cooldown: 'Cooldown',
+  },
+  owned: 'Owned',
+  partnerOwned: 'owned',
   camera: 'Camera',
   cameraSettings: {
     distance: 'Distance',
