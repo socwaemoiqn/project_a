@@ -6,8 +6,7 @@
 
 ## Hiện trạng
 
-- Boss lặp hai đòn trong mảng `specials` cho tới hết trận.
-- `EnemyAttackSystem` có 4 chỗ ra đòn, mỗi chỗ một `Telegraph`. Đòn cần nhiều vùng cảnh báo cùng lúc thì chưa làm được.
+- Đợt 1 xong ở bản 0.32.0: boss giai đoạn 2 và Phản đạn. Tinh anh, rương và Thẻ Nghịch Thiên chưa làm.
 - Hạng `elite` đang dùng cho Thạch Ma, là quái thường ra theo đợt. Tinh anh giữa màn cần tên khác trong code, ví dụ `champion`, để không lẫn.
 - `ItemSystem` không rơi thêm khi sân đã có 8 vật phẩm. Rương không được mất vì giới hạn này.
 
@@ -26,19 +25,27 @@
 | Kỹ năng mạnh đánh một phát qua mốc 50% máu | Boss chết trước khi kịp đổi giai đoạn | Có chặn sát thương tại mốc 50% không |
 | Mở rương trùng lúc lên cấp hoặc lúc thắng, thua | Hai bảng chồng nhau, hoặc mất thưởng | Thứ tự hiện bảng |
 
-Đề xuất của Claude ngày 2026-12-24, chờ người dùng đồng ý: chia ba đợt, mỗi đợt một bản và cân bằng riêng. Đợt 1: boss giai đoạn 2 và Phản đạn. Đợt 2: tinh anh và rương. Đợt 3: Thẻ Nghịch Thiên. Hình boss làm riêng, vì cần khoá API của người dùng.
+Người dùng đồng ý ngày 2026-12-24: chia ba đợt, mỗi đợt một bản và cân bằng riêng. Đợt 1: boss giai đoạn 2 và Phản đạn. Đợt 2: tinh anh và rương. Đợt 3: Thẻ Nghịch Thiên. Hình boss làm riêng, vì cần khoá API của người dùng.
 
-- [ ] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
+Cách xử lý rủi ro đã đồng ý:
+
+- Máu boss dừng ở mốc 50% tới khi gầm xong.
+- Đạn phản chỉ gây sát thương, không ngắt đòn của boss.
+- Huyết Trận, đạn toả tròn và sét không ra cùng lúc.
+- Rương làm nửa sau màn dễ đi thì tăng sức quái để bù, và đo bằng máy chơi thử.
+- Đo riêng ván lấy hết và ván không lấy Thẻ Nghịch Thiên.
+
+- [x] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
 
 ## Checklist theo thứ tự
 
 ### 1. Boss giai đoạn 2
-- [ ] Thêm dữ liệu giai đoạn vào `EnemyDefinition`: ngưỡng máu, danh sách đòn mới, hệ số thời gian nghỉ và tốc độ.
-- [ ] Xuống dưới 50% máu: boss ngắt đòn đang ra, gầm lên, đẩy lùi người chơi và miễn sát thương khoảng 1 giây.
-- [ ] Đánh dấu mốc 50% trên thanh máu, đổi màu thanh khi nổi giận.
-- [ ] Rút ngắn thời gian nghỉ giữa các đòn. Giữ cảnh báo 1 giây lúc đầu, chỉ rút khi chơi thử thấy quá dễ.
-- [ ] Đòn thứ ba. Gợi ý tên Cửu U Huyết Trận: 4 đến 6 vòng đỏ hiện lần lượt quanh người chơi rồi nổ.
-- [ ] Đỡ hoàn hảo vẫn ngắt được đòn như hiện tại.
+- [x] Thêm dữ liệu giai đoạn vào `EnemyDefinition` (mảng `phases`, từ bản 0.32.1 nhận nhiều giai đoạn và dùng chung cho mọi boss): ngưỡng máu, danh sách đòn mới, hệ số thời gian nghỉ và tốc độ.
+- [x] Xuống dưới 50% máu: boss ngắt đòn đang ra, gầm lên, đẩy lùi người chơi và miễn sát thương khoảng 1 giây.
+- [x] Đánh dấu mốc 50% trên thanh máu, đổi màu thanh khi nổi giận.
+- [x] Rút ngắn thời gian nghỉ giữa các đòn. Giữ cảnh báo 1 giây lúc đầu, chỉ rút khi chơi thử thấy quá dễ.
+- [x] Đòn thứ ba, Cửu U Huyết Trận (`barrage`): 5 vòng đỏ hiện lần lượt quanh người chơi rồi nổ.
+- [x] Đỡ hoàn hảo vẫn ngắt được đòn như hiện tại.
 
 ### 2. Tinh anh
 - [ ] Thêm lịch tinh anh vào `STAGES`, tính theo phần thời gian của màn. Gợi ý: Màn 1 ở phút 2,5, 5 và 7,5, Màn thử ở giây 45.
@@ -54,9 +61,9 @@
 - [ ] Bảng mở rương dừng game giống lúc lên cấp. Có âm thanh và hiệu ứng riêng.
 
 ### 4. Phản đạn
-- [ ] Đỡ hoàn hảo một viên đạn thì nó bay ngược về con đã bắn, đổi màu theo khiên của người chơi. Đỡ thường thì đạn biến mất như hiện tại.
-- [ ] Đạn phản gây sát thương qua `CombatSystem.hurt` và được tính là một nguồn riêng trong bảng tổng kết.
-- [ ] Đạn phản trúng boss làm ngắn thời gian nổi giận hoặc ngắt đòn. Chọn một sau khi chơi thử.
+- [x] Đỡ hoàn hảo một viên đạn thì nó bay ngược về con đã bắn, đổi màu theo khiên của người chơi. Đỡ thường thì đạn biến mất như hiện tại.
+- [x] Đạn phản gây sát thương qua `CombatSystem.hurt` và được tính là một nguồn riêng trong bảng tổng kết.
+- [x] Đạn phản trúng boss chỉ gây sát thương, theo quyết định ở trên.
 
 ### 5. Thẻ Nghịch Thiên
 - [ ] Loại thẻ mới khi lên cấp: rất mạnh nhưng có giá. Ví dụ thêm 50% sát thương và mất 20% máu tối đa.
@@ -71,7 +78,8 @@
 - [ ] Đặt cạnh hình vẽ bằng code hiện tại để người dùng so và chọn. Giữ hình cũ làm phương án dự phòng khi thiếu ảnh.
 
 ### 7. Cân bằng
-- [ ] Dạy máy chơi thử né vòng nổ, né thiên lôi và nhặt rương.
+- [x] Dạy máy chơi thử né vòng nổ.
+- [ ] Dạy máy chơi thử né thiên lôi và nhặt rương.
 - [ ] Đo riêng hai cách chơi: không lấy và lấy hết Thẻ Nghịch Thiên. Lấy hết phải mạnh hơn nhưng chết nhiều hơn.
 - [ ] Chạy lại cả hai màn với nhiều ván hơn. Lần đo ở 0.16.1 chỉ có 2 ván mỗi màn.
 

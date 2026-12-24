@@ -50,6 +50,20 @@ export const listOf = <T>(field: Field<T>): Field<[T, ...T[]]> => (value, path, 
   return value.map((entry, index) => field(entry, `${path}[${index}]`, problems)) as [T, ...T[]];
 };
 
+/** Danh sách có trường số `key` giảm dần từ đầu tới cuối. */
+export const descendingBy = <K extends string, T extends Record<K, number>>(key: K, field: Field<T>): Field<[T, ...T[]]> => {
+  const list = listOf(field);
+  return (value, path, problems) => {
+    const before = problems.length;
+    const entries = list(value, path, problems);
+    if (problems.length > before) return entries;
+    for (let i = 1; i < entries.length; i++) {
+      if (entries[i][key] >= entries[i - 1][key]) problems.push(`${path}[${i}].${key}: expected less than ${entries[i - 1][key]}, the value of the entry before`);
+    }
+    return entries;
+  };
+};
+
 /** Object có đúng các trường đã khai báo. Trường lạ cũng là lỗi, vì thường là gõ sai tên. */
 export const object = <T extends object>(shape: Shape<T>): Field<T> => (value, path, problems) => {
   if (!isObject(value)) return reject(value, path, 'an object', problems);

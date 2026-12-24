@@ -1,3 +1,7 @@
+/**
+ * @file Bộ điều khiển nhân vật: di chuyển, lướt né, đòn chém, chiêu, đỡ đòn, linh lực và cửa nhận sát thương duy nhất (`receiveHit`).
+ * Điều khiển `CharacterAnimator` và rig; nhận ý định từ `InputManager`, chỉ số từ `StatSheet`, và bị `CombatSystem` gọi khi trúng đòn.
+ */
 import * as THREE from 'three';
 import {
   ANIMATION_TIMING,
@@ -314,6 +318,13 @@ export class CharacterController {
     this.isBlinking = false;
     this.invulnerable = Math.max(this.invulnerable, BAGUA_STRIKE.invulnerable);
     this.animator.releaseHold();
+  }
+
+  /** Đẩy lùi mà không gây sát thương và không ngắt động tác. Đang tung chiêu đặc biệt hoặc đang lướt thì đứng vững. */
+  pushBack(directionX: number, directionZ: number, force: number): void {
+    if (this.isBlinking || this.isDead || this.isDashing || this.isUnstoppable) return;
+    const length = Math.hypot(directionX, directionZ) || 1;
+    this.knockback.set((directionX / length) * force, (directionZ / length) * force);
   }
 
   /** Áp một đòn đánh lên nhân vật này. Đây là cửa vào duy nhất của mọi sát thương. */

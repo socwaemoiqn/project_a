@@ -1,3 +1,7 @@
+/**
+ * @file Bảng tra "muốn chỉnh gì thì sửa ở đâu" cho trang dev #/dev, mỗi mục trỏ tới một hằng số hoặc trường dữ liệu.
+ * `npm run check:docs` kiểm tra mọi mục còn trỏ đúng chỗ không.
+ */
 export interface TuningEntry {
   group: string;
   /** Viết theo cách người chỉnh game nghĩ, không theo tên hằng số. */
@@ -154,6 +158,9 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Boss', goal: 'Boss ra lúc nào, trâu hơn ở từng màn', file: STAGE_DATA, symbols: ['STAGES'], note: 'durationMinutes là lúc boss ra, bossHp nhân với máu boss.' },
   { group: 'Boss', goal: 'Máu, tốc độ và sát thương chạm của Yêu Vương', file: ENEMY_NUMBERS, symbols: ['enemies.cuu_u_yeu_vuong'] },
   { group: 'Boss', goal: 'Cú lao và loạt đạn: cảnh báo, tầm, số viên, sát thương', file: ENEMY_NUMBERS, symbols: ['enemies.cuu_u_yeu_vuong.specials'], note: 'windup là thời gian cảnh báo, cooldown là khoảng nghỉ trước đòn kế.' },
+  { group: 'Boss', goal: 'Bộ số chung khi nổi giận: gầm bao lâu, đẩy lùi, nhanh hơn, to và đỏ thêm, lửa bốc', file: ENEMY_DATA, symbols: ['PHASE_DEFAULTS'], note: 'Dùng cho mọi boss. Boss nào muốn khác thì ghi đè trong phases của nó.' },
+  { group: 'Boss', goal: 'Yêu Vương nổi giận ở mốc máu nào, và Cửu U Huyết Trận', file: ENEMY_NUMBERS, symbols: ['enemies.cuu_u_yeu_vuong.phases'], note: 'Thêm phần tử là thêm giai đoạn, hpRatio giảm dần. Huyết Trận chạy bộ né được khi quãng đi trong fuse giây lớn hơn scatter + radius.' },
+  { group: 'Boss', goal: 'Phản đạn mạnh, nhanh và xuyên bao nhiêu con', file: ENEMY_DATA, symbols: ['HORDE_COMBAT.reflect'], note: 'damage và speed nhân với chỉ số gốc của viên đạn.' },
   { group: 'Boss', goal: 'Chữ cảnh báo bao lâu, rơi cách bao xa, kết thúc chậm bao lâu', file: STAGE_DATA, symbols: ['BOSS_FLOW'] },
   { group: 'Boss', goal: 'Hình vẽ của Yêu Vương', file: ENEMY_ART, symbols: ['CUU_U_YEU_VUONG'] },
   { group: 'Bầy quái', goal: 'Hình vẽ của quái', file: ENEMY_ART, symbols: ['AM_HON', 'YEU_LANG', 'THACH_MA'] },

@@ -1,3 +1,7 @@
+/**
+ * @file Phản hồi hình ảnh, âm thanh và rung màn hình cho các sự kiện của ván: quái chết, boss giáng lâm, gầm, nhặt đồ, lên cấp.
+ * Nghe `RunEvents`, gọi `VFXManager`, `AudioSFX` và `CameraRig`. Không chứa luật chơi.
+ */
 import { ITEMS } from '../../data/items';
 import { BOSS_FLOW } from '../../data/stages';
 import type { AudioSFX, SfxName } from '../core/AudioSFX';
@@ -29,8 +33,8 @@ export function connectRunFeedback(events: RunEvents, { audio, vfx, shake, now }
   };
   const playSlay = throttled('slay');
   const playGem = throttled('gem');
-  const roar = ({ position, definition }: Enemy): void => {
-    vfx.bossBlast(position.x, position.z, BOSS_FLOW.arriveRadius, definition.color);
+  const roar = ({ position, definition }: Enemy, radius: number = BOSS_FLOW.arriveRadius): void => {
+    vfx.bossBlast(position.x, position.z, radius, definition.color);
     audio.play('bossRoar');
     shake(1);
   };
@@ -46,5 +50,7 @@ export function connectRunFeedback(events: RunEvents, { audio, vfx, shake, now }
     audio.play('bossWarning');
     audio.playMusic('boss');
   });
-  events.on('boss:landed', roar);
+  events.on('boss:landed', (boss) => roar(boss));
+  // Vòng sóng rộng đúng bằng tầm đẩy lùi của tiếng gầm.
+  events.on('enemy:phase', (enemy) => roar(enemy, enemy.currentPhase?.pushRadius));
 }

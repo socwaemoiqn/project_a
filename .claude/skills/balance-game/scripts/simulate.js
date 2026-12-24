@@ -105,6 +105,16 @@ async (page) => {
           const isNear = Math.hypot(dx, dz) < 2.6;
           if (isNear && step % 60 < 40) [dx, dz] = [-dz, dx];
           if (boss.specialPhase === 'WINDUP' && boss.specialTime > 0.75 && player.dashCooldown <= 0) e.input.press('dash');
+          // Huyết Trận: ra khỏi vòng sắp nổ mà mình đang đứng trong, như người chơi thật.
+          const slot = e.enemyAttacks.slots.find(({ enemy }) => enemy === boss);
+          if (boss.special?.kind === 'barrage' && slot) {
+            const ring = slot.warnings.find(({ mesh }) => mesh.visible
+              && Math.hypot(mesh.position.x - player.position.x, mesh.position.z - player.position.z) < boss.special.radius + 0.4);
+            if (ring) {
+              dx = player.position.x - ring.mesh.position.x || 1;
+              dz = player.position.z - ring.mesh.position.z;
+            }
+          }
         }
         const length = Math.hypot(dx, dz) || 1;
         e.input.setVirtualMove(dx / length, dz / length);

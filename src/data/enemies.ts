@@ -1,7 +1,11 @@
+/**
+ * @file Kiểu dữ liệu và khuôn kiểm tra của quái và boss, cùng các hằng số chung của bầy (`HORDE`, `HORDE_COMBAT`, `PHASE_DEFAULTS`).
+ * Số liệu từng con nằm ở enemies.json. Được dùng bởi `Enemy`, `SpawnSystem`, `EnemyAttackSystem`, `BossSystem` và `DifficultySystem`.
+ */
 import { RANK_GROWTH, type EnemyRank } from './difficulty';
 import raw from './enemies.json';
 import {
-  atLeastZero, color, count, flag, listOf, loadData, object, oneOf, optional, positive, ratio, variants,
+  atLeastZero, color, count, descendingBy, flag, listOf, loadData, object, oneOf, optional, positive, ratio, variants,
 } from '../schema/dataSchema';
 
 /**
@@ -40,6 +44,11 @@ interface SpecialBase {
   breakStun: number;
   /** Đòn lớn: được ưu tiên lượt ra đòn, và có tiếng báo trước. */
   isMajor?: boolean;
+  /**
+   * Hai đòn có cờ này không bao giờ chồng lên nhau, kể cả của hai con khác nhau, tính cả đạn còn đang bay. Dành cho đòn phủ
+   * rộng, để người chơi luôn còn chỗ né. Phải chờ thì con quái cứ áp sát, tới lúc trống mới ra đòn.
+   */
+  isExclusive?: boolean;
   sound: AttackSound;
   /** Màn hình rung bao nhiêu khi tung đòn, 0..1. Bỏ trống là không rung. */
   shake?: number;
@@ -74,9 +83,59 @@ interface NovaShape {
   bulletRadius: number;
 }
 
-/** Đòn riêng của một loại quái: `pounce` lao thẳng theo làn, `slam` dậm đất quanh mình, `nova` bắn đạn toả tròn. */
-export type EnemySpecial = SpecialBase & (PounceShape | SlamShape | NovaShape);
+/**
+ * Các vòng hiện lần lượt quanh người chơi rồi nổ, vòng đầu ngay dưới chân. Luôn chạy bộ né được khi quãng người chơi đi
+ * trong `fuse` giây lớn hơn `scatter + radius`.
+ */
+interface BarrageShape {
+  kind: 'barrage';
+  /** Số vòng, cách nhau `interval` giây. */
+  count: number;
+  interval: number;
+  /** Mỗi vòng cảnh báo trên sàn bao lâu rồi nổ. `windup` chỉ là lúc quái vận công, chưa có vòng nào. */
+  fuse: number;
+  radius: number;
+  /** Từ vòng thứ hai, tâm lệch khỏi chỗ người chơi đang đứng tối đa chừng này. */
+  scatter: number;
+}
+
+/**
+ * Đòn riêng của một loại quái: `pounce` lao thẳng theo làn, `slam` dậm đất quanh mình, `nova` bắn đạn toả tròn, `barrage`
+ * cho nổ các vòng quanh người chơi.
+ */
+export type EnemySpecial = SpecialBase & (PounceShape | SlamShape | NovaShape | BarrageShape);
 export type SpecialKind = EnemySpecial['kind'];
+
+/**
+ * Một giai đoạn sau của trận đấu: tụt xuống ngưỡng máu thì gầm lên rồi đánh dữ hơn, cho tới giai đoạn kế hoặc tới chết.
+ * Trong JSON chỉ bắt buộc có `hpRatio`; trường nào vắng thì lấy từ `PHASE_DEFAULTS`.
+ */
+export interface EnemyPhase {
+  /** Ngưỡng, là phần của máu tối đa. Không đòn nào đưa máu xuống dưới ngưỡng trước khi gầm xong. */
+  hpRatio: number;
+  /** Gầm bao lâu. Trong lúc đó đứng yên và không nhận sát thương. */
+  roar: number;
+  /** Tiếng gầm đẩy lùi người chơi đứng trong bán kính này, không gây sát thương. */
+  pushRadius: number;
+  push: number;
+  /** Nhân với `moveSpeed` gốc, không cộng dồn với giai đoạn trước. */
+  speed: number;
+  /** Nhân với `cooldown` gốc của mọi đòn riêng, không cộng dồn với giai đoạn trước. */
+  cooldown: number;
+  /** Hình to thêm bao nhiêu so với lúc đầu. Vùng va chạm không đổi. */
+  growth: number;
+  /** Ửng đỏ bao nhiêu, 0..1. */
+  glow: number;
+  /** Số hạt lửa bốc lên mỗi giây, lấy màu `color` của con quái. */
+  embers: number;
+  /** Các đòn thêm vào sau những đòn đã có. Đòn đầu tiên ở đây được ra ngay sau tiếng gầm. */
+  specials?: readonly EnemySpecial[];
+}
+
+/** Bộ số chung của mọi giai đoạn nổi giận. Boss nào muốn khác thì ghi đè từng trường trong `phases` của nó. */
+export const PHASE_DEFAULTS: Readonly<Omit<EnemyPhase, 'hpRatio' | 'specials'>> = {
+  roar: 1.2, pushRadius: 7, push: 14, speed: 1.2, cooldown: 0.65, growth: 0.14, glow: 0.2, embers: 20,
+};
 
 export interface EnemyDefinition {
   maxHp: number;
@@ -115,12 +174,14 @@ export interface EnemyDefinition {
   color: number;
   /** Các đòn riêng, dùng lần lượt rồi quay lại từ đầu. Bỏ trống thì chỉ gây sát thương khi chạm vào người. */
   specials?: readonly EnemySpecial[];
+  /** Các giai đoạn sau, ngưỡng máu giảm dần. Bỏ trống là chỉ có một giai đoạn. Con nào cũng dùng được, không riêng boss. */
+  phases?: readonly EnemyPhase[];
 }
 
 /** Các trường mọi kiểu đòn đều có. */
 const base = {
   minRange: atLeastZero, maxRange: optional(positive, Infinity), windup: positive, damage: positive, knockback: atLeastZero,
-  cooldown: positive, breakStun: atLeastZero, isMajor: optional(flag), sound: oneOf(...SOUNDS), shake: optional(ratio),
+  cooldown: positive, breakStun: atLeastZero, isMajor: optional(flag), isExclusive: optional(flag), sound: oneOf(...SOUNDS), shake: optional(ratio),
 };
 
 const SPECIAL = variants<EnemySpecial, 'kind'>('kind', {
@@ -132,6 +193,17 @@ const SPECIAL = variants<EnemySpecial, 'kind'>('kind', {
     ...base, kind: oneOf('nova'), radius: positive, count, volleys: count, volleyGap: positive, speed: positive,
     range: positive, bulletRadius: positive,
   }),
+  barrage: object<SpecialBase & BarrageShape>({
+    ...base, kind: oneOf('barrage'), count, interval: positive, fuse: positive, radius: positive, scatter: atLeastZero,
+  }),
+});
+
+const PHASE = object<EnemyPhase>({
+  hpRatio: ratio, roar: optional(positive, PHASE_DEFAULTS.roar), pushRadius: optional(atLeastZero, PHASE_DEFAULTS.pushRadius),
+  push: optional(atLeastZero, PHASE_DEFAULTS.push), speed: optional(positive, PHASE_DEFAULTS.speed),
+  cooldown: optional(positive, PHASE_DEFAULTS.cooldown), growth: optional(atLeastZero, PHASE_DEFAULTS.growth),
+  glow: optional(ratio, PHASE_DEFAULTS.glow), embers: optional(atLeastZero, PHASE_DEFAULTS.embers),
+  specials: optional(listOf(SPECIAL)),
 });
 
 const ENEMY = object<EnemyDefinition>({
@@ -139,11 +211,11 @@ const ENEMY = object<EnemyDefinition>({
   spawn: optional(object<NonNullable<EnemyDefinition['spawn']>>({ from: atLeastZero, share: positive })),
   contactDamage: positive, contactKnockback: atLeastZero, attackInterval: positive, knockbackResistance: ratio,
   isSteadfast: optional(flag), mass: positive, hover: atLeastZero, glow: ratio, animationFps: positive, color,
-  specials: optional(listOf(SPECIAL)),
+  specials: optional(listOf(SPECIAL)), phases: optional(descendingBy('hpRatio', PHASE)),
 });
 
 /** Đọc từ `enemies.json`. Sai khuôn thì ném lỗi ngay khi nạp, nên engine không bao giờ thấy số liệu hỏng. */
-export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = loadData('enemies.json', raw, 1, 'enemies', ENEMY);
+export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = loadData('enemies.json', raw, 2, 'enemies', ENEMY);
 
 export const ENEMY_IDS = Object.keys(ENEMIES) as EnemyId[];
 
@@ -200,4 +272,9 @@ export const HORDE_COMBAT = {
   parry: { radius: 1.7, knockback: 9, stun: 0.7 },
   /** Như trên, khi đỡ hoàn hảo. */
   perfectParry: { radius: 2.4, knockback: 13, stun: 1.5 },
+  /**
+   * Phản đạn: đỡ hoàn hảo một viên đạn thì nó bay ngược về con đã bắn. `damage` và `speed` nhân với chỉ số gốc của viên
+   * đạn, `hits` là trúng được bao nhiêu con dọc đường. Chỉ gây sát thương, không ngắt đòn.
+   */
+  reflect: { damage: 8, speed: 2.5, range: 24, hits: 3 },
 } as const;

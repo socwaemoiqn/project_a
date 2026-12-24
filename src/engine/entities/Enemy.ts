@@ -1,5 +1,9 @@
+/**
+ * @file Trạng thái của một con quái hoặc boss: máu, di chuyển, khựng, đòn riêng, các giai đoạn nổi giận và tư thế.
+ * Nằm trong `ObjectPool`. `SpawnSystem` cập nhật, `CombatSystem` gây sát thương, `EnemyAttackSystem` cho ra đòn, `EnemyRenderer` vẽ. Số liệu ở enemies.json.
+ */
 import * as THREE from 'three';
-import { ENEMIES, ENEMY_HEALTH_BAR, HORDE, HORDE_COMBAT, type EnemyDefinition, type EnemyId, type EnemySpecial } from '../../data/enemies';
+import { ENEMIES, ENEMY_HEALTH_BAR, HORDE, HORDE_COMBAT, type EnemyDefinition, type EnemyId, type EnemyPhase, type EnemySpecial } from '../../data/enemies';
 import type { IncomingHit } from '../character/CharacterController';
 import type { Poolable } from '../core/ObjectPool';
 import type { CombatTarget } from '../systems/CombatSystem';
@@ -15,6 +19,9 @@ const FACING_DEADZONE = 0.2;
 const STEER_RESPONSE = 7;
 /** Boss rơi từ độ cao này xuống trong chừng này giây. */
 const DROP = { height: 9, time: 0.55 } as const;
+/** Nghỉ chừng này giây sau tiếng gầm rồi mới ra đòn. */
+const ROAR_REST = 0.4;
+const NO_SPECIALS: readonly EnemySpecial[] = [];
 /** Độ nháy trắng khi trúng đòn. Con đứng vững bị đánh liên tục, nên chỉ nháy nhẹ để vẫn thấy rõ hình. */
 const HIT_FLASH = { normal: 0.85, steadfast: 0.22 } as const;
 
@@ -52,6 +59,8 @@ export class Enemy implements CombatTarget, Poolable {
   flash = 0;
   /** Phần hình đã tan biến, 0..1. */
   dissolve = 0;
+  /** Hình to gấp mấy lần bình thường. */
+  size = 1;
   /** Số giây thanh máu trên đầu còn hiện, 0 là ẩn. */
   healthBarTime = 0;
 
@@ -69,10 +78,21 @@ export class Enemy implements CombatTarget, Poolable {
   /** Nhân với mọi sát thương con này gây ra. Khoá từ lúc sinh ra. */
   damageScale = 1;
 
+  /** Tăng sau mỗi lần `spawn`, để nơi giữ tham chiếu biết đây có còn là con cũ không. */
+  life = 0;
+  /** Số giai đoạn trong `EnemyDefinition.phases` đã bước vào. 0 là còn ở giai đoạn đầu. */
+  phaseIndex = 0;
+  /** Đếm nhịp bốc lửa, do `EnemyAuraSystem` dùng. */
+  emberTime = 0;
+
+  private specials = NO_SPECIALS;
+  /** Số giây còn lại của tiếng gầm lúc nổi giận. */
+  private roarTime = 0;
   private pose: SpecialPose | null = null;
   /** Tốc độ của cú lao đang diễn ra, 0 là không lao. */
   private chargeSpeed = 0;
   private specialIndex = 0;
+  /** Âm là đã sẵn sàng và đang chờ tới lượt. */
   private specialCooldown = 0;
   private hp = 0;
   private fullHp = 0;
@@ -118,12 +138,24 @@ export class Enemy implements CombatTarget, Poolable {
   get isDropping(): boolean {
     return this.dropTime > 0;
   }
+  /** Đã sẵn sàng ra đòn riêng được bao lâu, tính bằng giây. */
+  get specialWait(): number {
+    return Math.max(0, -this.specialCooldown);
+  }
+  /** Giai đoạn nổi giận đang diễn ra, undefined khi còn ở giai đoạn đầu. */
+  get currentPhase(): EnemyPhase | undefined {
+    return this.definition.phases?.[this.phaseIndex - 1];
+  }
+  /** Đang gầm lúc nổi giận: đứng yên, không ra đòn và không nhận sát thương. */
+  get isRoaring(): boolean {
+    return this.roarTime > 0;
+  }
   /** Đòn riêng sẽ dùng, hoặc đang dùng. */
   get special(): EnemySpecial | undefined {
-    return this.definition.specials?.[this.specialIndex];
+    return this.specials[this.specialIndex];
   }
   get canAttack(): boolean {
-    return this.isAlive && !this.isDropping && this.stunTime <= 0 && this.attackCooldown <= 0 && this.specialPhase === 'NONE';
+    return this.isAlive && !this.isDropping && !this.isRoaring && this.stunTime <= 0 && this.attackCooldown <= 0 && this.specialPhase === 'NONE';
   }
   get canUseSpecial(): boolean {
     return this.canAttack && this.isInside && this.specialCooldown <= 0;
@@ -145,7 +177,11 @@ export class Enemy implements CombatTarget, Poolable {
     this.lift = this.definition.hover;
     this.roll = this.squash = this.flash = this.dissolve = 0;
     this.hp = this.fullHp = this.definition.maxHp * scale.hp;
-    this.dropTime = 0;
+    this.dropTime = this.roarTime = 0;
+    this.life++;
+    this.size = 1;
+    this.phaseIndex = this.emberTime = 0;
+    this.specials = this.definition.specials ?? NO_SPECIALS;
     this.damageScale = scale.damage;
     this.stunTime = this.attackCooldown = this.flashTime = this.lungeTime = this.healthBarTime = 0;
     this.deathTime = -1;
@@ -167,8 +203,14 @@ export class Enemy implements CombatTarget, Poolable {
   }
 
   receiveHit(hit: IncomingHit): boolean {
-    if (!this.isAlive || this.isDropping) return false;
+    if (!this.isAlive || this.isDropping || this.isRoaring) return false;
     this.hp -= hit.damage;
+    const next = this.definition.phases?.[this.phaseIndex];
+    if (next && this.hp <= this.fullHp * next.hpRatio) {
+      // Một đòn quá mạnh cũng không được bỏ qua giai đoạn nào.
+      this.hp = this.fullHp * next.hpRatio;
+      this.enterPhase(next);
+    }
     this.flashTime = FLASH_TIME;
     // Cú choáng của đỡ hoàn hảo không gây sát thương, nên không hiện thanh máu.
     if (hit.damage > 0 && !this.isBoss) this.healthBarTime = ENEMY_HEALTH_BAR.time;
@@ -229,8 +271,20 @@ export class Enemy implements CombatTarget, Poolable {
   endSpecial(): void {
     this.specialPhase = 'NONE';
     this.specialTime = this.chargeSpeed = 0;
-    this.specialCooldown = this.special?.cooldown ?? 0;
-    this.specialIndex = (this.specialIndex + 1) % (this.definition.specials?.length || 1);
+    this.specialCooldown = (this.special?.cooldown ?? 0) * (this.currentPhase?.cooldown ?? 1);
+    this.specialIndex = (this.specialIndex + 1) % (this.specials.length || 1);
+  }
+
+  /** Bỏ đòn đang ra và gầm lên. Đòn mới của giai đoạn này, nếu có, được dùng trước. */
+  private enterPhase({ roar, specials }: EnemyPhase): void {
+    if (this.specialPhase !== 'NONE') this.endSpecial();
+    this.phaseIndex++;
+    this.roarTime = roar;
+    if (specials) {
+      this.specialIndex = this.specials.length;
+      this.specials = [...this.specials, ...specials];
+    }
+    this.specialCooldown = roar + ROAR_REST;
   }
 
   /** Tan biến, dù còn máu hay không. */
@@ -251,12 +305,13 @@ export class Enemy implements CombatTarget, Poolable {
   steer(dt: number, targetX: number, targetZ: number, reach: number): void {
     this.stunTime = Math.max(0, this.stunTime - dt);
     this.attackCooldown = Math.max(0, this.attackCooldown - dt);
-    this.specialCooldown = Math.max(0, this.specialCooldown - dt);
+    this.specialCooldown -= dt;
     this.dropTime = Math.max(0, this.dropTime - dt);
+    this.roarTime = Math.max(0, this.roarTime - dt);
     const dx = targetX - this.position.x;
     const dz = targetZ - this.position.z;
     const distance = Math.hypot(dx, dz);
-    const canMove = this.isAlive && !this.isDropping && this.stunTime <= 0 && this.specialPhase === 'NONE';
+    const canMove = this.isAlive && !this.isDropping && !this.isRoaring && this.stunTime <= 0 && this.specialPhase === 'NONE';
     if (this.isAlive && this.isCharging) {
       this.velocity.set(this.aimX * this.chargeSpeed, this.aimZ * this.chargeSpeed);
       this.position.x += this.velocity.x * dt;
@@ -268,6 +323,7 @@ export class Enemy implements CombatTarget, Poolable {
     let speed = 0;
     if (canMove && distance > reach) {
       speed = this.definition.moveSpeed * (this.isInside ? 1 : HORDE.approachBoost);
+      speed *= this.currentPhase?.speed ?? 1;
       speed *= 1 - HORDE.queueSlowdown * this.crowding;
     }
     const response = 1 - Math.exp(-STEER_RESPONSE * dt);
@@ -308,6 +364,17 @@ export class Enemy implements CombatTarget, Poolable {
     this.pose?.(this, special, t);
   }
 
+  /** To dần lên trong lúc gầm, và giữ ánh đỏ cho tới chết. */
+  private posePhase({ growth, glow }: EnemyPhase, dt: number): void {
+    this.size += (1 + growth - this.size) * (1 - Math.exp(-5 * dt));
+    if (this.flash === 0) this.flash = -glow;
+    if (!this.isRoaring) return;
+    const tremble = Math.sin(this.roarTime * 45);
+    this.flash = -0.45 - 0.2 * tremble;
+    this.roll = -0.1 + tremble * 0.025;
+    this.squash = -0.1;
+  }
+
   /** @param ground độ cao quái phải nhấc chân lên, ví dụ khi nhảy qua tường */
   updateVisuals(dt: number, ground: number): void {
     const { hover, moveSpeed, animationFps } = this.definition;
@@ -326,7 +393,8 @@ export class Enemy implements CombatTarget, Poolable {
     this.flash = this.flashTime > 0 ? HIT_FLASH[this.isSteadfast ? 'steadfast' : 'normal'] : 0;
     // Bình phương để rơi càng lúc càng nhanh.
     if (this.isDropping) this.lift += DROP.height * (1 - (1 - this.dropTime / DROP.time) ** 2);
-    const { special } = this;
+    const { special, currentPhase } = this;
+    if (currentPhase) this.posePhase(currentPhase, dt);
     if (this.isAlive && special && this.specialPhase !== 'NONE') this.poseSpecial(special);
     if (!this.isAlive) {
       this.deathTime += dt;

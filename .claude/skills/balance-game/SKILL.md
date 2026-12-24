@@ -33,7 +33,7 @@ Thêm một loại quái không làm cả đợt khó lên: ngân sách giữ ng
 2. Gọi `browser_run_code_unsafe` của Playwright MCP với `filename: .claude/skills/balance-game/scripts/simulate.js`.
 3. Kết quả có `isBalanced`, `misses` (chỉ số lệch mục tiêu) và diễn biến từng phút của ván đầu.
 
-Mục tiêu nằm trong `TARGETS` đầu script. Mốc thời gian là phần trăm độ dài màn, nên dùng chung cho mọi màn. Máy tạt qua nhặt Linh Thạch, chỉ biết lướt khi boss lấy đà và không đỡ, nên người chơi thật sẽ chết ít hơn. Kết quả có tính ngẫu nhiên: lệch dưới khoảng 15% là nhiễu, chạy lại trước khi sửa số. **Không nới mục tiêu cho vừa kết quả**; chỉ đổi khi người dùng muốn trải nghiệm khác.
+Mục tiêu nằm trong `TARGETS` đầu script. Mốc thời gian là phần trăm độ dài màn, nên dùng chung cho mọi màn. Máy tạt qua nhặt Linh Thạch, chỉ biết lướt khi boss lấy đà, chạy khỏi vòng Huyết Trận, và không đỡ, nên người chơi thật sẽ chết ít hơn. Kết quả có tính ngẫu nhiên: lệch dưới khoảng 15% là nhiễu, chạy lại trước khi sửa số. **Không nới mục tiêu cho vừa kết quả**; chỉ đổi khi người dùng muốn trải nghiệm khác.
 
 ## Lệch thì sửa ở đâu
 

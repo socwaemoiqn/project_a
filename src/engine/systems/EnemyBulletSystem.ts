@@ -1,8 +1,14 @@
+/**
+ * @file Đạn của quái: bay, trúng người chơi, bị đỡ, và Phản đạn (đỡ hoàn hảo thì đạn quay về chủ).
+ * enemySpecials.ts bắn đạn qua đây; trúng đòn thì gọi `CombatSystem`. Số liệu phản đạn ở `HORDE_COMBAT.reflect`.
+ */
 import * as THREE from 'three';
-import type { EnemySpecial } from '../../data/enemies';
+import { HORDE_COMBAT, type EnemySpecial } from '../../data/enemies';
+import type { StatId } from '../../data/stats';
 import type { CharacterController } from '../character/CharacterController';
 import { ObjectPool } from '../core/ObjectPool';
 import { Projectile, type Shot } from '../entities/Projectile';
+import type { Enemy } from '../entities/Enemy';
 import { paintPixels, SpriteBatch } from '../entities/SpriteBatch';
 import type { ArenaBuilder } from '../sandbox/ArenaBuilder';
 import type { VFXManager } from '../sandbox/VFXManager';
@@ -14,6 +20,7 @@ export interface BulletContext {
   combat: CombatSystem;
   arena: ArenaBuilder;
   vfx: VFXManager;
+  stats: Readonly<Record<StatId, number>>;
 }
 
 const MAX_BULLETS = 96;
@@ -39,30 +46,52 @@ const BULLET = [
   '...oooo...',
 ];
 const BULLET_COLORS = { o: '#4a0614', r: '#b00f2b', l: '#ff4a4a', w: '#ffd9b8' };
+/** Đạn đã phản lại: cùng hình, màu xám trắng để nhuộm theo màu khiên của người chơi. */
+const REFLECTED_COLORS = { o: '#6a6a6a', r: '#b4b4b4', l: '#e6e6e6', w: '#ffffff' };
+
+class EnemyBullet extends Projectile {
+  /** Con đã bắn. Object nằm trong pool nên chỉ còn là con đó khi `life` khớp với `ownerLife`. */
+  owner: Enemy | null = null;
+  ownerLife = 0;
+  /** Đã bị đỡ hoàn hảo và đang bay ngược về: chỉ trúng quái, không trúng người chơi. */
+  isReflected = false;
+}
 
 /**
  * Đạn của quái và boss. Lướt xuyên qua được, đỡ được, và bị cột đá chặn lại. Trúng đòn đi qua
- * `CombatSystem.hitPlayer` như mọi đòn khác của bầy.
+ * `CombatSystem.hitPlayer` như mọi đòn khác của bầy. Đỡ hoàn hảo thì viên đạn bay ngược về con đã bắn, xem
+ * `HORDE_COMBAT.reflect`.
  */
 export class EnemyBulletSystem implements GameSystem {
-  readonly mesh: THREE.Object3D;
-  private readonly bullets = new ObjectPool(MAX_BULLETS, () => new Projectile());
+  readonly mesh = new THREE.Group();
+  private readonly bullets = new ObjectPool(MAX_BULLETS, () => new EnemyBullet());
   /** Tấm rộng 2, nên `scale` chính là bán kính. */
   private readonly batch = new SpriteBatch('enemyBullets', paintPixels(BULLET, BULLET_COLORS), 2, 2, MAX_BULLETS);
+  private readonly reflectedBatch = new SpriteBatch('reflectedBullets', paintPixels(BULLET, REFLECTED_COLORS), 2, 2, MAX_BULLETS);
   private readonly probe = new THREE.Vector3();
   /** Dùng lại cho mọi loạt đạn. */
   private readonly shot: Shot = { speed: 0, range: 0, radius: 0, knockback: 0, hits: 1 };
   private clock = 0;
 
   constructor(private readonly context: BulletContext) {
-    this.mesh = this.batch.mesh;
+    this.mesh.add(this.batch.mesh, this.reflectedBatch.mesh);
+  }
+
+  /** Còn viên nào đang bay mà trúng được người chơi. */
+  get isThreatening(): boolean {
+    for (const bullet of this.bullets.active) if (!bullet.isReflected) return true;
+    return false;
   }
 
   /**
    * Bắn một loạt toả đều quanh (x, z).
    * @param turn xoay cả loạt đi chừng này phần của khe giữa hai viên, 0..1
+   * @param owner con đã bắn, để đạn bị phản biết bay về đâu
    */
-  fireRing(x: number, z: number, shape: Extract<EnemySpecial, { kind: 'nova' }>, damage: number, startRadius: number, turn: number): void {
+  fireRing(
+    x: number, z: number, shape: Extract<EnemySpecial, { kind: 'nova' }>, damage: number, startRadius: number, turn: number,
+    owner: Enemy | null = null,
+  ): void {
     const { shot } = this;
     shot.speed = shape.speed;
     shot.range = shape.range;
@@ -71,7 +100,12 @@ export class EnemyBulletSystem implements GameSystem {
     const gap = (Math.PI * 2) / shape.count;
     for (let i = 0; i < shape.count; i++) {
       const angle = (i + turn) * gap;
-      this.bullets.acquire()?.launch(
+      const bullet = this.bullets.acquire();
+      if (!bullet) return;
+      bullet.owner = owner;
+      bullet.ownerLife = owner?.life ?? 0;
+      bullet.isReflected = false;
+      bullet.launch(
         x + Math.cos(angle) * startRadius, FLY_HEIGHT, z + Math.sin(angle) * startRadius,
         angle, damage, shot,
       );
@@ -85,28 +119,35 @@ export class EnemyBulletSystem implements GameSystem {
 
   update(dt: number, { billboard }: FrameContext): void {
     this.clock += dt;
-    const { vfx } = this.context;
+    const { vfx, player } = this.context;
     const { active } = this.bullets;
     const pulse = 1 + Math.sin(this.clock * PULSE) * 0.12;
     this.batch.begin();
+    this.reflectedBatch.begin();
     // Duyệt ngược vì release đưa phần tử cuối vào chỗ trống.
     for (let i = active.length - 1; i >= 0; i--) {
+      // Viên vừa xét có thể kết thúc ván hoặc làm boss nổi giận, và cả hai đều cất hết đạn.
+      if (i >= active.length) continue;
       const bullet = active[i];
       const { position } = bullet;
+      if (bullet.isReflected) this.steerHome(bullet);
       bullet.advance(dt);
-      if (bullet.distanceLeft <= 0 || this.hitsArena(bullet) || this.hitsPlayer(bullet)) {
-        vfx.sparkBurst(position.x, FLY_HEIGHT, position.z, 0, 4, COLOR);
+      if (bullet.distanceLeft <= 0 || this.hitsArena(bullet) || (bullet.isReflected ? this.hitsEnemy(bullet) : this.hitsPlayer(bullet))) {
+        vfx.sparkBurst(position.x, FLY_HEIGHT, position.z, 0, 4, bullet.isReflected ? player.preset.guardColor : COLOR);
         this.bullets.release(bullet);
         continue;
       }
       bullet.trailTime -= dt;
       if (bullet.trailTime <= 0) {
         bullet.trailTime = TRAIL_INTERVAL;
-        vfx.trail(position.x, FLY_HEIGHT, position.z, COLOR);
+        vfx.trail(position.x, FLY_HEIGHT, position.z, bullet.isReflected ? player.preset.guardColor : COLOR);
       }
-      this.batch.add(position, billboard, bullet.radius * VISUAL_SCALE * pulse, 0xffffff);
+      const scale = bullet.radius * VISUAL_SCALE * pulse;
+      if (bullet.isReflected) this.reflectedBatch.add(position, billboard, scale, player.preset.guardColor);
+      else this.batch.add(position, billboard, scale, 0xffffff);
     }
     this.batch.end();
+    this.reflectedBatch.end();
   }
 
   private hitsArena({ position, radius }: Projectile): boolean {
@@ -119,11 +160,44 @@ export class EnemyBulletSystem implements GameSystem {
   }
 
   /** Người chơi đang bất tử, ví dụ đang lướt, thì đạn bay xuyên qua. */
-  private hitsPlayer(bullet: Projectile): boolean {
+  private hitsPlayer(bullet: EnemyBullet): boolean {
     const { player, combat } = this.context;
     const { position, radius } = bullet;
     const distance = Math.hypot(player.position.x - position.x, player.position.z - position.z);
     if (distance > radius + player.preset.radius) return false;
-    return combat.hitPlayer(bullet) !== 'IGNORED';
+    const result = combat.hitPlayer(bullet);
+    if (result === 'PERFECT_BLOCK') this.reflect(bullet);
+    return result !== 'IGNORED' && !bullet.isReflected;
+  }
+
+  /** Quay viên đạn ngược lại. Con đã bắn không còn thì bay về hướng nó đã tới. */
+  private reflect(bullet: EnemyBullet): void {
+    const { damage, speed, range, hits } = HORDE_COMBAT.reflect;
+    bullet.isReflected = true;
+    bullet.directionX *= -1;
+    bullet.directionZ *= -1;
+    bullet.damage *= damage * this.context.stats.damage;
+    bullet.speed *= speed;
+    bullet.distanceLeft = range;
+    bullet.hitsLeft = hits;
+  }
+
+  /** Luôn bay thẳng về chỗ con đã bắn đang đứng, dù nó đã đi chỗ khác. */
+  private steerHome(bullet: EnemyBullet): void {
+    const { owner, position } = bullet;
+    if (!owner?.isAlive || owner.life !== bullet.ownerLife) return;
+    const dx = owner.position.x - position.x;
+    const dz = owner.position.z - position.z;
+    const distance = Math.hypot(dx, dz);
+    if (distance < 0.01) return;
+    bullet.directionX = dx / distance;
+    bullet.directionZ = dz / distance;
+  }
+
+  /** Đạn đã phản lại xuyên qua vài con dọc đường, và dừng ở con đã bắn. */
+  private hitsEnemy(bullet: EnemyBullet): boolean {
+    const { combat, player } = this.context;
+    combat.pierce(bullet, player.preset.guardColor, 'reflect', 'special');
+    return bullet.hitsLeft <= 0 || (bullet.owner !== null && bullet.struck.includes(bullet.owner));
   }
 }

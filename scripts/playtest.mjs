@@ -80,15 +80,17 @@ const lose = async (page) => {
   });
   await page.waitForSelector('.summary');
 };
-/** Gọi boss thẳng qua engine, nên ván vẫn được tính kỷ lục, rồi hạ boss bằng một đòn chém. */
+/** Gọi boss thẳng qua engine, nên ván vẫn được tính kỷ lục, rồi hạ boss bằng hai đòn chém, vì đòn đầu dừng ở mốc nổi giận. */
 const win = async (page) => {
   await page.evaluate(() => {
     const { engine } = window;
     engine.spawner.startBossPhase();
     engine.player.invulnerable = 1e6;
     window.drive(6);
-    const boss = engine.boss.current;
-    engine.combat.hurt(boss, { damage: 1e6, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash');
+    const slay = () => engine.combat.hurt(engine.boss.current, { damage: 1e6, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash');
+    slay();
+    window.drive(1.5);
+    slay();
   });
   await page.waitForSelector('.summary');
 };
@@ -191,6 +193,218 @@ test('boss: chỉ ra khi hết giờ của màn', async (page) => {
   assert.equal(await look(page, () => engine.boss.current), null);
   await page.evaluate(() => window.drive(8));
   assert.equal(await look(page, () => engine.boss.current?.isBoss), true);
+});
+
+test('boss giai đoạn 2: máu dừng ở nửa, gầm thì không mất máu và đẩy lùi, rồi ra Huyết Trận', async (page) => {
+  await start(page);
+  const run = await page.evaluate(() => {
+    const { player, combat, skills, bullets, input } = engine;
+    skills.update = () => {};
+    engine.spawner.startBossPhase();
+    player.invulnerable = 1e6;
+    window.drive(6);
+    const boss = engine.boss.current;
+    const hit = () => combat.hurt(boss, { damage: 1e6, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash');
+    // Mốc này tới giữa lúc boss đang ra đòn và đạn đang bay.
+    bullets.fireRing(boss.position.x, boss.position.z, { count: 8, speed: 1, range: 16, bulletRadius: 0.3, knockback: 0 }, 1, 0, 0, boss);
+    player.position.set(boss.position.x + 2, 0, boss.position.z);
+    player.velocity.set(0, 0);
+    hit();
+    const atRoar = {
+      ratio: boss.currentHp / boss.maxHp, isAlive: boss.isAlive, isRoaring: boss.isRoaring, phase: boss.specialPhase,
+      bullets: bullets.bullets.active.length, isIgnored: !hit(),
+    };
+    const from = player.position.distanceTo(boss.position);
+    window.drive(1);
+    const pushed = player.position.distanceTo(boss.position) - from;
+    const kinds = [];
+    const begin = boss.beginSpecial;
+    boss.beginSpecial = function (...args) { kinds.push([this.special.kind, bullets.isThreatening]); begin.apply(this, args); };
+    window.drive(20);
+    delete boss.beginSpecial;
+    // Đo riêng một lượt Huyết Trận: đứng yên thì trúng, chạy bộ quanh boss thì không. Vòng chạy nằm giữa các cột.
+    const barrage = (isWalking) => {
+      let hits = 0;
+      const receive = player.receiveHit;
+      player.receiveHit = () => { hits++; return 'IGNORED'; };
+      for (let turn = 0; turn < 12; turn++) {
+        engine.enemyAttacks.reset();
+        bullets.reset();
+        if (boss.specialPhase !== 'NONE') boss.endSpecial();
+        boss.specialIndex = boss.specials.findIndex(({ kind }) => kind === 'barrage');
+        boss.specialCooldown = boss.stunTime = 0;
+        boss.position.set(0, 0, 0);
+        const heading = turn * 0.5;
+        player.position.set(Math.cos(heading) * 3.2, 0, Math.sin(heading) * 3.2);
+        for (let i = 0; i < 260 && (i < 5 || boss.specialPhase !== 'NONE'); i++) {
+          const angle = Math.atan2(player.position.z, player.position.x);
+          input.setVirtualMove(isWalking ? -Math.sin(angle) : 0, isWalking ? Math.cos(angle) : 0);
+          window.drive(1 / 60);
+        }
+      }
+      input.setVirtualMove(0, 0);
+      player.receiveHit = receive;
+      return hits;
+    };
+    return { atRoar, pushed, kinds, still: barrage(false), walking: barrage(true) };
+  });
+  assert.deepEqual(run.atRoar, { ratio: 0.5, isAlive: true, isRoaring: true, phase: 'NONE', bullets: 0, isIgnored: true });
+  assert.ok(run.pushed > 1, `chỉ bị đẩy ${run.pushed}`);
+  assert.deepEqual(run.kinds.slice(0, 3).map(([kind]) => kind), ['barrage', 'pounce', 'nova']);
+  assert.ok(run.kinds.every(([kind, isThreatening]) => kind !== 'barrage' || !isThreatening), JSON.stringify(run.kinds));
+  assert.ok(run.still >= 12, `đứng yên chỉ trúng ${run.still} lần`);
+  assert.equal(run.walking, 0);
+  await page.waitForSelector('.boss-bar[data-enraged="true"]');
+  assert.equal(await page.locator('.boss-mark').count(), 0);
+});
+
+test('nhiều giai đoạn: dừng ở từng mốc, trường bỏ trống lấy mặc định, quái thường cũng nổi giận được', async (page) => {
+  await start(page);
+  const run = await page.evaluate(() => {
+    const { player, combat, skills, enemies, spawner } = engine;
+    skills.update = () => {};
+    spawner.startBossPhase();
+    player.invulnerable = 1e6;
+    window.drive(3.5);
+    const boss = engine.boss.current;
+    const [rage] = boss.definition.phases;
+    const { specials, ...defaults } = rage;
+    // Thêm giai đoạn cho lượt chơi này: mốc 70% không có đòn mới, mốc 30% có Huyết Trận và chạy nhanh gấp đôi.
+    const phases = [{ ...defaults, hpRatio: 0.7 }, { ...rage, hpRatio: 0.3, speed: 2, growth: 0.5 }];
+    boss.definition = { ...boss.definition, phases };
+    engine.emitBoss(boss);
+    window.drive(2);
+    const hit = (enemy) => combat.hurt(enemy, { damage: 1e6, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash');
+    const steps = [];
+    for (let i = 0; i < 3; i++) {
+      hit(boss);
+      steps.push({ ratio: Math.round((boss.currentHp / boss.maxHp) * 100) / 100, phase: boss.phaseIndex, next: boss.special.kind, isAlive: boss.isAlive });
+      if (boss.isAlive) window.drive(1.25);
+    }
+    return { defaults, steps, size: boss.size };
+  });
+  assert.deepEqual(run.defaults, { hpRatio: 0.5, roar: 1.2, pushRadius: 7, push: 14, speed: 1.2, cooldown: 0.65, growth: 0.14, glow: 0.2, embers: 20 });
+  assert.deepEqual(run.steps.map(({ ratio, phase, isAlive }) => [ratio, phase, isAlive]), [[0.7, 1, true], [0.3, 2, true], [0, 2, false]]);
+  assert.equal(run.steps[1].next, 'barrage');
+  assert.ok(run.size > 1.4, `hình chỉ to ${run.size}`);
+});
+
+test('nổi giận: vạch trên thanh máu theo số giai đoạn, quái thường cũng dùng được', async (page) => {
+  await start(page);
+  const marks = () => page.locator('.boss-mark').count();
+  await page.evaluate(() => {
+    engine.skills.update = () => {};
+    engine.player.invulnerable = 1e6;
+    engine.spawner.startBossPhase();
+    window.drive(6);
+    const boss = engine.boss.current;
+    const [rage] = boss.definition.phases;
+    boss.definition = { ...boss.definition, phases: [{ ...rage, hpRatio: 0.7 }, { ...rage, hpRatio: 0.3 }] };
+    engine.emitBoss(boss);
+  });
+  await page.waitForFunction(() => document.querySelectorAll('.boss-mark').length === 2);
+  const wolf = await page.evaluate(() => {
+    const { boss, enemies, combat } = engine;
+    const hurt = (enemy, damage) => combat.hurt(enemy, { damage, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash');
+    hurt(boss.current, 1e6);
+    const enemy = enemies.acquire();
+    enemy.spawn('yeu_lang', 5, 5, { hp: 1, damage: 1 });
+    enemy.definition = { ...enemy.definition, phases: boss.current.definition.phases };
+    hurt(enemy, 1e6);
+    const result = { hp: Math.round(enemy.currentHp / enemy.maxHp * 10) / 10, isRoaring: enemy.isRoaring, kinds: enemy.specials.map(({ kind }) => kind) };
+    enemy.vanish();
+    return result;
+  });
+  assert.deepEqual(wolf, { hp: 0.7, isRoaring: true, kinds: ['pounce', 'barrage'] });
+  await page.waitForFunction(() => document.querySelectorAll('.boss-mark').length === 1);
+  assert.equal(await marks(), 1);
+});
+
+test('không chồng đòn: hai con cùng có đòn phủ rộng thì chờ nhau, và chờ đạn bay hết', async (page) => {
+  await start(page);
+  const run = await page.evaluate(() => {
+    const { player, skills, enemies, enemyAttacks, bullets, spawner } = engine;
+    skills.update = () => {};
+    player.isImmortal = true;
+    spawner.startBossPhase();
+    window.drive(6);
+    const boss = engine.boss.current;
+    const [rage] = boss.definition.phases;
+    const twin = enemies.acquire();
+    twin.spawn(boss.id, 5, 5, { hp: 1, damage: 1 });
+    twin.isInside = true;
+    // Cả hai chỉ còn đòn phủ rộng: một con Huyết Trận, một con xả đạn.
+    boss.specials = rage.specials;
+    twin.specials = boss.definition.specials.filter(({ kind }) => kind === 'nova');
+    boss.specialIndex = twin.specialIndex = 0;
+    let overlaps = 0;
+    const started = { barrage: 0, nova: 0 };
+    let last = [];
+    for (let i = 0; i < 60 * 40; i++) {
+      // Chạy vòng tròn. Đứng yên thì boss áp sát và đánh thường liên tục, không tới lượt đòn riêng.
+      engine.input.setVirtualMove(Math.cos(i / 40), Math.sin(i / 40));
+      window.drive(1 / 60);
+      const active = enemyAttacks.slots.filter(({ enemy }) => enemy?.special?.isExclusive).map(({ enemy }) => enemy);
+      if (active.length > 1 || (active.includes(boss) && bullets.isThreatening)) overlaps++;
+      for (const enemy of active) if (!last.includes(enemy)) started[enemy.special.kind]++;
+      last = active;
+    }
+    return { overlaps, started };
+  });
+  assert.equal(run.overlaps, 0);
+  assert.ok(run.started.barrage >= 2 && run.started.nova >= 2, JSON.stringify(run.started));
+});
+
+test('phản đạn: đỡ hoàn hảo thì đạn bay về boss, không ngắt đòn, đỡ thường thì đạn mất', async (page) => {
+  await start(page);
+  const run = await page.evaluate(() => {
+    const { player, combat, skills, bullets, input, enemyAttacks } = engine;
+    skills.update = () => {};
+    engine.spawner.startBossPhase();
+    player.invulnerable = 1e6;
+    window.drive(6);
+    const boss = engine.boss.current;
+    const shape = { count: 1, speed: 6, range: 16, bulletRadius: 0.32, knockback: 0 };
+    /** Bắn một viên từ boss, giơ khiên trước khi trúng chừng này giây. */
+    const shoot = (lead, count = 1) => {
+      enemyAttacks.reset();
+      bullets.reset();
+      player.setPreset('phamNhan');
+      if (boss.specialPhase !== 'NONE') boss.endSpecial();
+      boss.position.set(-3, 0, 6);
+      player.position.set(3, 0, 6);
+      input.setVirtualBlock(false);
+      window.drive(1 / 60);
+      boss.specialCooldown = 100;
+      // Đặt boss vào giữa một đòn, để thấy đạn phản có ngắt nó không.
+      boss.beginSpecial(3, 6, 11, 0, null);
+      const before = { hp: boss.currentHp, dealt: combat.ledger.report(1).find(({ source }) => source === 'reflect')?.amount ?? 0 };
+      for (let i = 0; i < count; i++) bullets.fireRing(boss.position.x, boss.position.z, shape, 12, i * 0.05, 0, boss);
+      for (let i = 0; i < 150; i++) {
+        const isNear = ({ isReflected, position }) => !isReflected && player.position.x - position.x < 0.7 + lead * 6;
+        if (bullets.bullets.active.some(isNear)) input.setVirtualBlock(true);
+        boss.specialTime = 0;
+        window.drive(1 / 60);
+      }
+      input.setVirtualBlock(false);
+      const dealt = (combat.ledger.report(1).find(({ source }) => source === 'reflect')?.amount ?? 0) - before.dealt;
+      return { lost: Math.round(before.hp - boss.currentHp), dealt: Math.round(dealt), phase: boss.specialPhase, left: bullets.bullets.active.length };
+    };
+    const perfect = shoot(0.03);
+    const normal = shoot(0.5);
+    // Viên phản làm boss nổi giận, hoặc viên thường hạ người chơi, đúng lúc còn nhiều viên khác đang bay.
+    boss.hp = boss.maxHp * 0.5 + 1;
+    const last = shoot(0.03, 6);
+    const isEnraged = boss.phaseIndex > 0;
+    player.setPreset('phamNhan');
+    player.setHp(1);
+    for (let i = 0; i < 6; i++) bullets.fireRing(player.position.x - 1, player.position.z, shape, 12, i * 0.05, 0, boss);
+    window.drive(1);
+    return { perfect, normal, isEnraged, left: last.left, outcome: engine.run.outcome };
+  });
+  assert.deepEqual(run.perfect, { lost: 96, dealt: 96, phase: 'WINDUP', left: 0 });
+  assert.deepEqual(run.normal, { lost: 0, dealt: 0, phase: 'WINDUP', left: 0 });
+  assert.deepEqual([run.isEnraged, run.left, run.outcome], [true, 0, 'GAME_OVER']);
 });
 
 test('nhạc: đổi bản theo menu, trong màn và boss, nhỏ lại khi tạm dừng, dừng khi thua', async (page) => {

@@ -1,7 +1,12 @@
+/**
+ * @file Cách chạy của từng kiểu đòn riêng: vồ, dậm, toả đạn, Huyết Trận. Mỗi kiểu lo vùng cảnh báo, lúc tung đòn và tư thế.
+ * `EnemyAttackSystem` gọi tới; số liệu ở `specials` trong enemies.json. Kiểu đòn mới thì thêm một behavior ở đây.
+ */
 import type { EnemySpecial, SpecialKind } from '../../data/enemies';
 import type { CharacterController } from '../character/CharacterController';
 import type { Enemy, SpecialPose } from '../entities/Enemy';
-import type { VFXManager } from '../sandbox/VFXManager';
+import { ARENA_HALF_SIZE } from '../sandbox/ArenaBuilder';
+import type { Telegraph, VFXManager } from '../sandbox/VFXManager';
 import type { CombatSystem } from './CombatSystem';
 import type { EnemyBulletSystem } from './EnemyBulletSystem';
 
@@ -21,9 +26,11 @@ export interface EnemyAttack {
   readonly enemy: Enemy;
   /** Đòn này đã trúng người chơi, nên không trúng thêm lần nữa. */
   hasHit: boolean;
-  /** Số loạt đạn đã bắn. */
+  /** Số loạt đạn đã bắn, hoặc số vòng đã nổ. */
   volleys: number;
-  /** Thêm một vùng cảnh báo đỏ. Gọi được nhiều lần cho một đòn; mọi vùng tự ẩn khi lấy đà xong. */
+  /** Các vùng cảnh báo đã hiện, theo thứ tự hiện. */
+  readonly warnings: readonly Telegraph[];
+  /** Thêm một vùng cảnh báo đỏ. Gọi được nhiều lần cho một đòn; mọi vùng tự ẩn khi lấy đà xong và khi đòn kết thúc. */
   warnCircle(x: number, z: number, radius: number): void;
   warnLane(x: number, z: number, directionX: number, directionZ: number, length: number, width: number): void;
 }
@@ -139,7 +146,7 @@ const nova: SpecialBehavior<SpecialOf<'nova'>> = {
     const { enemy } = attack;
     while (attack.volleys < special.volleys && enemy.specialTime >= attack.volleys * special.volleyGap) {
       const { x, z } = enemy.position;
-      bullets.fireRing(x, z, special, special.damage * enemy.damageScale, enemy.radius, (attack.volleys % 2) / 2);
+      bullets.fireRing(x, z, special, special.damage * enemy.damageScale, enemy.radius, (attack.volleys % 2) / 2, enemy);
       vfx.shockwave(x, z, special.radius, enemy.definition.color);
       onStrike(special);
       attack.volleys++;
@@ -159,7 +166,54 @@ const nova: SpecialBehavior<SpecialOf<'nova'>> = {
   },
 };
 
+/** Cho nổ lần lượt các vòng quanh người chơi. Bị ngắt giữa chừng thì những vòng chưa nổ mất luôn. */
+const barrage: SpecialBehavior<SpecialOf<'barrage'>> = {
+  // Lúc vận công chưa có vòng nào; các vòng hiện dần trong `advance`.
+  warn() {},
+  strike({ enemy }) {
+    enemy.launch();
+    return false;
+  },
+  advance(attack, special, { player, combat, vfx, onStrike }) {
+    const { enemy, warnings } = attack;
+    const { count, interval, fuse, radius, scatter, damage, knockback } = special;
+    while (warnings.length < count && enemy.specialTime >= warnings.length * interval) {
+      const angle = Math.random() * Math.PI * 2;
+      const offset = warnings.length === 0 ? 0 : scatter * Math.random();
+      attack.warnCircle(
+        clampToArena(player.position.x + Math.cos(angle) * offset), clampToArena(player.position.z + Math.sin(angle) * offset), radius,
+      );
+    }
+    for (let i = attack.volleys; i < warnings.length; i++) warnings[i].setProgress((enemy.specialTime - i * interval) / fuse);
+    while (attack.volleys < warnings.length && enemy.specialTime >= attack.volleys * interval + fuse) {
+      const warning = warnings[attack.volleys++];
+      warning.hide();
+      const { x, z } = warning.mesh.position;
+      vfx.groundSlam(x, z, radius, enemy.definition.color);
+      onStrike(special);
+      const dx = player.position.x - x;
+      const dz = player.position.z - z;
+      if (Math.hypot(dx, dz) > radius + player.preset.radius * 0.5) continue;
+      combat.hitPlayer({ damage: damage * enemy.damageScale, knockback, directionX: dx || enemy.facing * 0.01, directionZ: dz });
+      // Vừa bị đỡ hoàn hảo và choáng thì đòn đã kết thúc.
+      if (enemy.specialPhase === 'NONE') return true;
+    }
+    if (attack.volleys < count) return false;
+    enemy.endSpecial();
+    return true;
+  },
+  pose(enemy, _, t) {
+    // Vươn người lên vận công, rồi rung nhẹ khi các vòng đang nổ.
+    enemy.squash -= 0.12 * Math.min(1, t * 2);
+    if (enemy.specialPhase === 'WINDUP') return;
+    enemy.roll += Math.sin(enemy.specialTime * 40) * 0.02;
+    enemy.flash = -0.35;
+  },
+};
+
+const clampToArena = (value: number): number => Math.min(ARENA_HALF_SIZE, Math.max(-ARENA_HALF_SIZE, value));
+
 /** Kiểu đòn mới cần một mục ở đây, thiếu thì TypeScript báo lỗi. */
-const BEHAVIORS: { readonly [K in SpecialKind]: SpecialBehavior<SpecialOf<K>> } = { pounce, slam, nova };
+const BEHAVIORS: { readonly [K in SpecialKind]: SpecialBehavior<SpecialOf<K>> } = { pounce, slam, nova, barrage };
 
 export const behaviorOf = (special: EnemySpecial): SpecialBehavior => BEHAVIORS[special.kind] as SpecialBehavior;

@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "enemies": {
     "am_hon": {
       "maxHp": 10,
@@ -115,6 +115,7 @@
         {
           "kind": "nova",
           "isMajor": true,
+          "isExclusive": true,
           "sound": "bloodShot",
           "shake": 0.35,
           "minRange": 0,
@@ -130,6 +131,31 @@
           "knockback": 5,
           "cooldown": 2.4,
           "breakStun": 1
+        }
+      ],
+      "phases": [
+        {
+          "hpRatio": 0.5,
+          "specials": [
+            {
+              "kind": "barrage",
+              "isMajor": true,
+              "isExclusive": true,
+              "sound": "quake",
+              "shake": 0.3,
+              "minRange": 0,
+              "windup": 0.7,
+              "count": 5,
+              "interval": 0.35,
+              "fuse": 1,
+              "radius": 1.7,
+              "scatter": 1.3,
+              "damage": 20,
+              "knockback": 6,
+              "cooldown": 2.4,
+              "breakStun": 1
+            }
+          ]
         }
       ]
     }

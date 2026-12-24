@@ -1,3 +1,7 @@
+/**
+ * @file Nơi lắp ráp engine: tạo renderer, nhân vật và mọi hệ thống, giữ vòng lặp khung hình duy nhất, nối `EventBus` với `RunEvents`.
+ * `GameCanvas` tạo và dispose lớp này. Hệ thống gameplay mới thêm vào danh sách `systems`.
+ */
 import * as THREE from 'three';
 import type { CameraSettings } from '../../data/cameraConfig';
 import { DASH, TIME_SCALE, TRAINING_DUMMY } from '../../data/characterConfig';
@@ -27,6 +31,7 @@ import { CombatSystem, type CombatTarget } from '../systems/CombatSystem';
 import { DifficultySystem } from '../systems/DifficultySystem';
 import { DragonSystem } from '../systems/DragonSystem';
 import { EnemyAttackSystem } from '../systems/EnemyAttackSystem';
+import { EnemyAuraSystem } from '../systems/EnemyAuraSystem';
 import { EnemyBulletSystem } from '../systems/EnemyBulletSystem';
 import type { FrameContext, GameSystem } from '../systems/GameSystem';
 import { ItemSystem } from '../systems/ItemSystem';
@@ -225,7 +230,7 @@ export class SandboxEngine {
       combat: this.combat,
       onBlink: () => this.audio.play('blink'),
     });
-    this.bullets = new EnemyBulletSystem({ player, arena, vfx, combat: this.combat });
+    this.bullets = new EnemyBulletSystem({ player, arena, vfx, stats, combat: this.combat });
     this.enemyAttacks = new EnemyAttackSystem({
       player, enemies, vfx,
       combat: this.combat,
@@ -245,7 +250,7 @@ export class SandboxEngine {
       bagua: this.bagua,
     });
     this.systems = [
-      this.spawner, this.boss, this.enemyAttacks, this.bullets, this.combat, this.actions,
+      this.spawner, this.boss, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.bullets, this.combat, this.actions,
       this.skills, this.dragon, this.bagua, this.pickups, this.items,
     ];
     this.run = new RunFlow({
@@ -454,7 +459,12 @@ export class SandboxEngine {
     });
     events.on('boss:due', () => this.boss.summon(this.difficulty.boss));
     events.on('boss:warned', (id) => bus.emit('boss:warning', { id }));
-    events.on('boss:appeared', ({ id, maxHp }) => bus.emit('boss:change', { id: id as BossId, maxHp }));
+    events.on('boss:appeared', (boss) => this.emitBoss(boss));
+    events.on('enemy:phase', (enemy) => {
+      // Tiếng gầm thổi tan đạn đang bay, để người chơi không bị đẩy vào đạn.
+      this.bullets.reset();
+      if (enemy.isBoss) this.emitBoss(enemy);
+    });
     events.on('run:ended', (outcome) => {
       this.bullets.reset();
       if (outcome === 'VICTORY') for (const enemy of this.enemies.active) enemy.vanish();
@@ -566,6 +576,10 @@ export class SandboxEngine {
 
   private emitDummy(): void {
     this.bus.emit('dummy:change', { isActive: this.removeDummy !== null, isAttackEnabled: this.isDummyAttackEnabled });
+  }
+
+  private emitBoss({ id, maxHp, phaseIndex, definition }: Enemy): void {
+    this.bus.emit('boss:change', { id: id as BossId, maxHp, phase: phaseIndex, phaseMarks: definition.phases?.map(({ hpRatio }) => hpRatio) ?? [] });
   }
 
   private emitHorde(): void {

@@ -1,3 +1,7 @@
+/**
+ * @file Sự kiện nội bộ của ván: quái chết, đổi giai đoạn, boss, nhặt đồ, lên cấp, kết thúc.
+ * Các hệ thống trong src/engine/systems/ phát, `SandboxEngine` và `runFeedback` nghe. Không dùng cho UI, việc đó thuộc `EventBus`.
+ */
 import type { BossId } from '../../data/enemies';
 import type { ItemId } from '../../data/items';
 import type { Enemy } from '../entities/Enemy';
@@ -19,6 +23,8 @@ export interface RunEventMap {
   'boss:appeared': Enemy;
   /** Boss vừa chạm đất và bắt đầu đánh. */
   'boss:landed': Enemy;
+  /** Một con vừa tụt xuống ngưỡng máu của một giai đoạn trong `phases` và bắt đầu gầm. */
+  'enemy:phase': Enemy;
   'xp:collected': number;
   /** Vật phẩm đã được nhặt và có tác dụng. */
   'item:used': ItemId;
