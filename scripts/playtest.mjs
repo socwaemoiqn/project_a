@@ -35,17 +35,17 @@ async function openGame(page) {
     Enemy.prototype.receiveHit = function (hit) {
       const before = this.currentHp;
       const isHit = receive.call(this, hit);
-      if (window.engine?.isRunning) window.hpLost += before - this.currentHp;
+      if (window.engine?.run.isRunning) window.hpLost += before - this.currentHp;
       return isHit;
     };
     /** Chạy nhanh game chừng này giây mà không vẽ, rồi trả lại vòng lặp. Lên cấp thì chọn thẻ đầu tiên. */
     window.drive = (seconds) => {
       const { engine } = window;
       cancelAnimationFrame(engine.frame);
-      for (let step = 0; step < seconds * 60 && !engine.outcome; step++) {
-        while (engine.phase === 'PLAYING' && engine.upgrades.hasPending) {
-          if (!engine.isLevelingUp) engine.offerUpgrades();
-          if (engine.isLevelingUp) engine.bus.emit('cmd:upgrade', { index: 0 });
+      for (let step = 0; step < seconds * 60 && !engine.run.outcome; step++) {
+        while (engine.run.phase === 'PLAYING' && engine.upgrades.hasPending) {
+          if (!engine.run.isLevelingUp) engine.run.offerUpgrades();
+          if (engine.run.isLevelingUp) engine.bus.emit('cmd:upgrade', { index: 0 });
         }
         engine.simulate(1 / 60);
       }
@@ -58,7 +58,7 @@ async function openGame(page) {
 
 const start = async (page) => {
   await page.click('.start-menu .primary');
-  await page.waitForFunction(() => window.engine.phase === 'PLAYING');
+  await page.waitForFunction(() => window.engine.run.phase === 'PLAYING');
 };
 const look = (page, pick) => page.evaluate(pick);
 const menuButton = (page, index) => page.locator('.menu-links button').nth(index);
@@ -91,7 +91,7 @@ const win = async (page) => {
 test('menu: không ra quái, chỉ có một vòng lặp', async (page) => {
   await page.evaluate(() => window.drive(20));
   const { phase, enemies, loops } = await look(page, () => ({
-    phase: engine.phase, enemies: engine.enemies.active.length, loops: engine.constructor.activeLoops,
+    phase: engine.run.phase, enemies: engine.enemies.active.length, loops: engine.constructor.activeLoops,
   }));
   assert.deepEqual({ phase, enemies, loops }, { phase: 'MENU', enemies: 0, loops: 1 });
 });
@@ -147,9 +147,34 @@ test('tạm dừng: đồng hồ đứng yên, cài đặt không làm game ch�
   await page.waitForSelector('.dialog', { state: 'detached' });
   await page.waitForTimeout(300);
   assert.equal(await look(page, () => engine.difficulty.time), time);
-  assert.equal(await look(page, () => engine.isPaused), true);
+  assert.equal(await look(page, () => engine.run.isPaused), true);
   await page.keyboard.press('Escape');
   await page.waitForFunction((before) => engine.difficulty.time > before, time);
+});
+
+test('tạm dừng: sân ngừng vẽ, mất hình thì tự tạm dừng và chơi tiếp được', async (page) => {
+  await start(page);
+  await page.evaluate(() => { engine.player.invulnerable = 1e6; window.drive(2); engine.bus.emit('cmd:pause', { isPaused: true }); });
+  // Chờ camera trôi từ góc máy của menu về chỗ xong.
+  await page.waitForFunction(() => engine.sinceRender > 0.2);
+  const drawn = await page.evaluate(async () => {
+    const before = engine.renderer.info.render.frame;
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    return engine.renderer.info.render.frame - before;
+  });
+  assert.ok(drawn >= 1 && drawn <= 4, `vẽ ${drawn} lần trong một giây`);
+  await page.evaluate(() => engine.bus.emit('cmd:pause', { isPaused: false }));
+  const before = await look(page, () => engine.renderer.info.render.frame);
+  await page.waitForFunction((frame) => engine.renderer.info.render.frame > frame + 10, before);
+
+  await page.evaluate(() => { window.gpu = engine.renderer.getContext().getExtension('WEBGL_lose_context'); window.gpu.loseContext(); });
+  await page.waitForSelector('.pause-card');
+  const time = await look(page, () => engine.difficulty.time);
+  await page.evaluate(() => window.gpu.restoreContext());
+  await page.waitForFunction(() => !engine.renderer.getContext().isContextLost());
+  assert.equal(await look(page, () => engine.difficulty.time), time);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction((paused) => engine.difficulty.time > paused, time);
 });
 
 test('boss: chỉ ra khi hết giờ của màn', async (page) => {
@@ -219,7 +244,7 @@ test('thắng: bảng sát thương khớp với máu quái đã mất, có kỷ
     }
   });
   await win(page);
-  const { summary, hpLost, outcome } = await look(page, () => ({ summary: engine.summary, hpLost, outcome: engine.outcome }));
+  const { summary, hpLost, outcome } = await look(page, () => ({ summary: engine.run.summary, hpLost, outcome: engine.run.outcome }));
   assert.equal(outcome, 'VICTORY');
   const total = summary.damage.reduce((sum, { amount }) => sum + amount, 0);
   assert.ok(Math.abs(total - hpLost) < 0.01, `bảng ghi ${total}, quái mất ${hpLost}`);
@@ -238,16 +263,24 @@ test('thua rồi chơi lại: mọi thứ của ván được đặt lại', asy
   await page.evaluate(() => { engine.player.invulnerable = 1e6; window.drive(30); });
   assert.ok(await look(page, () => engine.combat.kills > 0));
   await lose(page);
-  assert.equal(await look(page, () => engine.outcome), 'GAME_OVER');
+  assert.equal(await look(page, () => engine.run.outcome), 'GAME_OVER');
+  await page.evaluate(() => {
+    const { player, combat, enemyAttacks } = engine;
+    combat.grace = enemyAttacks.gap = player.invulnerable = 100;
+    player.knockback.set(5, 0);
+    player.velocity.set(3, 0);
+  });
   await page.waitForTimeout(450);
   await page.click('.summary .primary');
-  await page.waitForFunction(() => engine.phase === 'PLAYING');
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING');
   const run = await look(page, () => ({
     kills: engine.combat.kills, level: engine.upgrades.level, damage: engine.combat.ledger.report(1).length,
     orbs: engine.pickups.orbs.active.length, isFresh: engine.difficulty.time < 2, isFull: engine.player.currentHp === engine.player.maxHp,
-    boss: engine.boss.current, outcome: engine.outcome,
+    boss: engine.boss.current, outcome: engine.run.outcome,
+    hasLeftovers: Math.max(engine.combat.grace, engine.enemyAttacks.gap, engine.player.invulnerable) > 10
+      || engine.player.knockback.length() + engine.player.velocity.length() > 0.01,
   }));
-  assert.deepEqual(run, { kills: 0, level: 1, damage: 0, orbs: 0, isFresh: true, isFull: true, boss: null, outcome: null });
+  assert.deepEqual(run, { kills: 0, level: 1, damage: 0, orbs: 0, isFresh: true, isFull: true, boss: null, outcome: null, hasLeftovers: false });
 });
 
 test('đạn: trúng thì mất máu, đỡ thì giảm, lướt thì xuyên qua', async (page) => {
@@ -262,7 +295,7 @@ test('đạn: trúng thì mất máu, đỡ thì giảm, lướt thì xuyên qua
       player.invulnerable = 0;
       prepare();
       const before = player.currentHp;
-      bullets.clear();
+      bullets.reset();
       bullets.fireRing(player.position.x - distance, player.position.z, shape, 12, 0, 0);
       window.drive(0.7);
       input.releaseAll();
@@ -351,7 +384,7 @@ test('HUD: Q, E, R và bấm ô đều tung chiêu, ô quét hồi chiêu, R kh�
   // Quét lùi dần rồi tắt hẳn.
   await page.waitForSelector('.battle-skill[data-skill="dash"][data-cooling="false"]');
   assert.equal(await page.locator('.action-pad').isVisible(), false);
-  await page.evaluate(() => engine.collectXp(engine.upgrades.xpNeeded));
+  await page.evaluate(() => engine.events.emit('xp:collected', engine.upgrades.xpNeeded));
   await page.waitForSelector('.levelup');
   await page.waitForTimeout(500);
   const before = await look(page, () => engine.upgrades.rerollsLeft);
@@ -433,13 +466,13 @@ test('lưu: ván dùng công cụ Debug không tính kỷ lục', async (page) =
     window.drive(3);
   });
   await lose(page);
-  assert.equal(await look(page, () => engine.summary.isAssisted), true);
+  assert.equal(await look(page, () => engine.run.summary.isAssisted), true);
   assert.deepEqual((await saved(page, 'slot-1')).data.records, {});
   const isAssisted = await page.evaluate(() => {
     engine.bus.emit('cmd:restart', {});
-    const before = engine.isAssisted;
+    const before = engine.run.isAssisted;
     engine.bus.emit('cmd:trigger', { action: 'CAST_SKILL' });
-    return [before, engine.isAssisted];
+    return [before, engine.run.isAssisted];
   });
   assert.deepEqual(isAssisted, [false, true]);
 });
@@ -487,7 +520,7 @@ test('lưu: bản lưu hỏng vẫn mở được game và được giữ bản 
     }, [PREFIX, text]);
     await page.reload();
     await openGame(page);
-    assert.equal(await look(page, () => engine.phase), 'MENU', text);
+    assert.equal(await look(page, () => engine.run.phase), 'MENU', text);
     assert.equal(await page.evaluate((key) => localStorage.getItem(key), `${PREFIX}slot-1.backup`), text);
   }
   // Chỉ vài trường hỏng thì giữ các trường còn lại.
@@ -497,7 +530,7 @@ test('lưu: bản lưu hỏng vẫn mở được game và được giữ bản 
   }, PREFIX);
   await page.reload();
   await openGame(page);
-  const { settings, stage, slot } = await look(page, () => ({ settings: engine.settings, stage: engine.stage, slot: engine.saves.loadSlot(0) }));
+  const { settings, stage, slot } = await look(page, () => ({ settings: engine.settings, stage: engine.run.currentStage, slot: engine.saves.loadSlot(0) }));
   assert.deepEqual(settings, { lang: 'vi', isMuted: false, volume: 1, music: 1, sfx: 1, shake: 0.5 });
   assert.equal(stage, 'stage_1');
   assert.deepEqual(slot.records.trial.phamNhan, { wins: 2, fastestWin: null, longestRun: 0, mostKills: 0 });

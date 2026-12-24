@@ -2,11 +2,12 @@ import * as THREE from 'three';
 import type { EnemySpecial } from '../../data/enemies';
 import type { CharacterController } from '../character/CharacterController';
 import { ObjectPool } from '../core/ObjectPool';
-import { Projectile } from '../entities/Projectile';
+import { Projectile, type Shot } from '../entities/Projectile';
 import { paintPixels, SpriteBatch } from '../entities/SpriteBatch';
 import type { ArenaBuilder } from '../sandbox/ArenaBuilder';
 import type { VFXManager } from '../sandbox/VFXManager';
 import type { CombatSystem } from './CombatSystem';
+import type { FrameContext, GameSystem } from './GameSystem';
 
 export interface BulletContext {
   player: CharacterController;
@@ -43,14 +44,14 @@ const BULLET_COLORS = { o: '#4a0614', r: '#b00f2b', l: '#ff4a4a', w: '#ffd9b8' }
  * Đạn của quái và boss. Lướt xuyên qua được, đỡ được, và bị cột đá chặn lại. Trúng đòn đi qua
  * `CombatSystem.hitPlayer` như mọi đòn khác của bầy.
  */
-export class EnemyBulletSystem {
+export class EnemyBulletSystem implements GameSystem {
   readonly mesh: THREE.Object3D;
   private readonly bullets = new ObjectPool(MAX_BULLETS, () => new Projectile());
   /** Tấm rộng 2, nên `scale` chính là bán kính. */
   private readonly batch = new SpriteBatch('enemyBullets', paintPixels(BULLET, BULLET_COLORS), 2, 2, MAX_BULLETS);
   private readonly probe = new THREE.Vector3();
-  /** Lực đẩy của loạt đạn gần nhất. */
-  private knockback = 0;
+  /** Dùng lại cho mọi loạt đạn. */
+  private readonly shot: Shot = { speed: 0, range: 0, radius: 0, knockback: 0, hits: 1 };
   private clock = 0;
 
   constructor(private readonly context: BulletContext) {
@@ -62,23 +63,27 @@ export class EnemyBulletSystem {
    * @param turn xoay cả loạt đi chừng này phần của khe giữa hai viên, 0..1
    */
   fireRing(x: number, z: number, shape: Extract<EnemySpecial, { kind: 'nova' }>, damage: number, startRadius: number, turn: number): void {
+    const { shot } = this;
+    shot.speed = shape.speed;
+    shot.range = shape.range;
+    shot.radius = shape.bulletRadius;
+    shot.knockback = shape.knockback;
     const gap = (Math.PI * 2) / shape.count;
     for (let i = 0; i < shape.count; i++) {
       const angle = (i + turn) * gap;
       this.bullets.acquire()?.launch(
         x + Math.cos(angle) * startRadius, FLY_HEIGHT, z + Math.sin(angle) * startRadius,
-        angle, shape.speed, shape.range, shape.bulletRadius, damage, 1,
+        angle, damage, shot,
       );
     }
-    this.knockback = shape.knockback;
   }
 
-  clear(): void {
-    const { active } = this.bullets;
-    for (let i = active.length - 1; i >= 0; i--) this.bullets.release(active[i]);
+  /** Cất hết đạn đang bay. */
+  reset(): void {
+    this.bullets.releaseAll();
   }
 
-  update(dt: number, billboard: THREE.Quaternion): void {
+  update(dt: number, { billboard }: FrameContext): void {
     this.clock += dt;
     const { vfx } = this.context;
     const { active } = this.bullets;
@@ -114,10 +119,11 @@ export class EnemyBulletSystem {
   }
 
   /** Người chơi đang bất tử, ví dụ đang lướt, thì đạn bay xuyên qua. */
-  private hitsPlayer({ position, radius, damage, directionX, directionZ }: Projectile): boolean {
+  private hitsPlayer(bullet: Projectile): boolean {
     const { player, combat } = this.context;
+    const { position, radius } = bullet;
     const distance = Math.hypot(player.position.x - position.x, player.position.z - position.z);
     if (distance > radius + player.preset.radius) return false;
-    return combat.hitPlayer({ damage, knockback: this.knockback, directionX, directionZ }) !== 'IGNORED';
+    return combat.hitPlayer(bullet) !== 'IGNORED';
   }
 }

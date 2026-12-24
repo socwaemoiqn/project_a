@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Strings, WeaponStat } from '../data/locale';
 import { PASSIVES, type PassiveId, type UpgradeChoice } from '../data/upgrades';
-import { WEAPONS, type WeaponId } from '../data/weapons';
+import { WEAPON_IDS, WEAPONS, type WeaponId } from '../data/weapons';
 import type { EventBus, LevelUpOffer } from '../engine/core/EventBus';
 import { UpgradeIcon } from './weaponIcons';
 
@@ -16,7 +16,6 @@ const CHOICE_KEYS: Readonly<Record<string, number>> = {
   Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2,
 };
 
-const WEAPON_IDS = Object.keys(WEAPONS) as WeaponId[];
 
 /** Bảng chọn công pháp khi lên cấp. Game đứng yên cho tới khi gửi `cmd:upgrade` hoặc `cmd:skip`. */
 export function LevelUpModal({ bus, strings }: LevelUpModalProps) {

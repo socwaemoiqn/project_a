@@ -1,10 +1,9 @@
 import {
   LEVEL_PACE, POWER_CURVE, PRESSURE, RANK_GROWTH, THREAT, WAVE_RULES, type Curve, type EnemyRank,
 } from '../../data/difficulty';
-import { ENEMIES, HORDE, type BossId, type EnemyDefinition, type EnemyId } from '../../data/enemies';
+import { ENEMIES, ENEMY_IDS, HORDE, type BossId, type EnemyDefinition, type EnemyId } from '../../data/enemies';
 import type { StageDefinition } from '../../data/stages';
 
-export const ENEMY_IDS = Object.keys(ENEMIES) as EnemyId[];
 /** Số bước khi cộng dồn XP của cả màn. */
 const XP_STEPS = 600;
 const RANKS = Object.keys(RANK_GROWTH) as EnemyRank[];

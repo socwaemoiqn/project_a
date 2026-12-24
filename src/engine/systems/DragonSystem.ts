@@ -3,9 +3,11 @@ import { DRAGON_PALM } from '../../data/dragonPalm';
 import {
   paintDragonBody, paintDragonGlow, paintDragonHead, paintDragonLeg, paintDragonTail, type DragonPart,
 } from '../entities/dragonArt';
+import { Projectile } from '../entities/Projectile';
 import { ARENA_HALF_SIZE } from '../sandbox/ArenaBuilder';
 import type { VFXManager } from '../sandbox/VFXManager';
-import type { CombatSystem, CombatTarget } from './CombatSystem';
+import type { CombatSystem } from './CombatSystem';
+import type { FrameContext, GameSystem } from './GameSystem';
 
 export interface DragonContext {
   vfx: VFXManager;
@@ -26,8 +28,6 @@ const SCALE_LENGTH = 1.1;
 const LEGS = [0.2, 0.27, 0.6, 0.67] as const;
 const FLY_HEIGHT = 1.05;
 const TRAIL_INTERVAL = 0.018;
-/** Số mục tiêu mỗi lượt được vẽ chớp trúng đòn đầy đủ. */
-const FULL_IMPACTS = 4;
 
 type PartMesh = THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
 
@@ -35,7 +35,7 @@ type PartMesh = THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
  * Rồng của Giáng Long Chưởng. Thân là một dải lưới uốn theo đường bay và luôn quay về phía camera; đầu, chân, đuôi là
  * các tấm phẳng gắn lên dải đó. Mỗi lúc chỉ có một con, vì hồi chiêu dài hơn cả chuyến bay.
  */
-export class DragonSystem {
+export class DragonSystem implements GameSystem {
   readonly group = new THREE.Group();
   private readonly body: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   private readonly glow: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
@@ -53,8 +53,8 @@ export class DragonSystem {
   private clock = 0;
   /** 1 nếu rồng bay sang phải, -1 nếu sang trái, để lưng luôn ở phía trên. */
   private upright: 1 | -1 = 1;
-  private readonly struck: CombatTarget[] = [];
-  private readonly near: CombatTarget[] = [];
+  /** Đầu rồng: xuyên qua mọi thứ, mỗi con trúng một lần. */
+  private readonly fang = new Projectile();
 
   private readonly origin = new THREE.Vector3();
   private readonly aim = new THREE.Vector3(1, 0, 0);
@@ -96,9 +96,16 @@ export class DragonSystem {
     this.aim.set(aimX, 0, aimZ);
     this.upright = aimX < 0 ? -1 : 1;
     this.damage = power;
+    const { damage, radius, knockback } = DRAGON_PALM.pierce;
+    this.fang.damage = damage * power;
+    this.fang.radius = radius;
+    this.fang.knockback = knockback;
+    this.fang.directionX = aimX;
+    this.fang.directionZ = aimZ;
+    this.fang.hitsLeft = Infinity;
     this.travelled = 0;
     this.distance = Math.max(DRAGON_PALM.minDistance, Math.min(DRAGON_PALM.distance, distanceToWall(x, z, aimX, aimZ)));
-    this.struck.length = 0;
+    this.fang.struck.length = 0;
     this.hasBlasted = false;
     this.isFlying = this.group.visible = true;
   }
@@ -108,7 +115,8 @@ export class DragonSystem {
     this.isFlying = this.group.visible = false;
   }
 
-  update(dt: number, camera: THREE.Camera): void {
+  update(dt: number, { camera, canFight }: FrameContext): void {
+    if (!canFight) return;
     if (!this.isFlying) return;
     this.clock += dt;
     this.travelled += DRAGON_PALM.speed * dt;
@@ -139,18 +147,8 @@ export class DragonSystem {
   }
 
   private pierce(): void {
-    const { combat } = this.context;
-    const { damage, radius, knockback } = DRAGON_PALM.pierce;
-    const { x, z } = this.pathAt(this.travelled, this.point);
-    const count = combat.findTargets(x, z, radius, this.near);
-    for (let i = 0; i < count; i++) {
-      const target = this.near[i];
-      if (this.struck.includes(target)) continue;
-      const hit = { damage: damage * this.damage, knockback, directionX: this.aim.x, directionZ: this.aim.z };
-      if (combat.hurt(target, hit, DRAGON_PALM.color, 'dragon', this.struck.length < FULL_IMPACTS ? 'full' : 'light')) {
-        this.struck.push(target);
-      }
-    }
+    this.pathAt(this.travelled, this.fang.position);
+    this.context.combat.pierce(this.fang, DRAGON_PALM.color, 'dragon', 'skill');
   }
 
   private explode(): void {
@@ -159,16 +157,8 @@ export class DragonSystem {
     const { damage, radius, knockback } = DRAGON_PALM.blast;
     const { x, z } = this.pathAt(this.distance, this.point);
     vfx.dragonBlast(x, z, radius, DRAGON_PALM.color);
-    const count = combat.findTargets(x, z, radius, this.near);
-    for (let i = 0; i < count; i++) {
-      const target = this.near[i];
-      const directionX = target.position.x - x || this.aim.x * 0.01;
-      const directionZ = target.position.z - z;
-      combat.hurt(
-        target, { damage: damage * this.damage, knockback, directionX, directionZ }, DRAGON_PALM.color,
-        'dragon', i < FULL_IMPACTS ? 'full' : 'light',
-      );
-    }
+    const blast = { x, z, radius, damage: damage * this.damage, knockback };
+    combat.blast(blast, DRAGON_PALM.color, 'dragon', 'skill', this.aim.x * 0.01);
     this.context.onBlast();
   }
 

@@ -1,4 +1,5 @@
-import type { DamageSource, WeaponId } from '../../data/weapons';
+import { WEAPON_IDS, type DamageSource, type WeaponId } from '../../data/weapons';
+import { fillRecord } from '../core/records';
 
 /** Một dòng của bảng sát thương. */
 export interface DamageEntry {
@@ -11,7 +12,7 @@ export interface DamageEntry {
 /** Cộng dồn sát thương thật của ván theo nguồn. Mọi ô có sẵn từ đầu, nên cộng thêm không tốn bộ nhớ. */
 export class DamageLedger {
   private readonly amounts: Record<DamageSource, number> = {
-    slash: 0, skill: 0, dragon: 0, bagua: 0, ngu_kiem: 0, kiem_tran: 0, thanh_lien: 0, thien_loi: 0, phong_luan: 0,
+    slash: 0, skill: 0, dragon: 0, bagua: 0, ...fillRecord(WEAPON_IDS, 0),
   };
   /** Thời điểm nhận từng vũ khí. Nguồn không có ở đây thì có từ đầu ván. */
   private readonly ownedSince = new Map<DamageSource, number>();
@@ -23,7 +24,7 @@ export class DamageLedger {
 
   /** Ghi thời điểm nhận những vũ khí vừa có thêm. Gọi lại nhiều lần không đổi thời điểm cũ. */
   track(levels: Readonly<Record<WeaponId, number>>, time: number): void {
-    for (const id of Object.keys(levels) as WeaponId[]) {
+    for (const id of WEAPON_IDS) {
       if (levels[id] > 0 && !this.ownedSince.has(id)) this.ownedSince.set(id, time);
     }
   }

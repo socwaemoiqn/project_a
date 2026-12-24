@@ -4,6 +4,15 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.27.1 - 2026-12-24 14:30 - Dọn lại nền của engine
+
+- [Sửa lỗi] Chơi lại thì mọi thứ của ván cũ được xoá hết. Trước đây đà bị đẩy lùi, thời gian bất tử và nhịp ra đòn của quái còn sót sang ván mới.
+- [Sửa lỗi] Card đồ hoạ bị khởi động lại giữa ván thì game tự tạm dừng, thay vì chạy tiếp trong lúc không thấy hình.
+- [Tính năng] Lúc tạm dừng, chọn thẻ và xem bảng tổng kết, sân không còn được vẽ lại liên tục, nên card đồ hoạ gần như được nghỉ.
+- [Công cụ dev] Vũ khí, đòn của quái và vật phẩm chia theo kiểu hoạt động. Thêm một món thuộc kiểu có sẵn chỉ cần thêm dữ liệu, hình và chữ.
+- [Công cụ dev] Chỉ số của người chơi gộp được từ nhiều nguồn, để sau này thêm trang bị và cảnh giới. Các sự kiện trong ván đi qua một kênh chung.
+- [Công cụ dev] Lệnh npm run trace so từng khung hình của bốn trận mẫu với mốc đã lưu, để biết một lần sửa có làm lệch trận đấu không.
+
 ## 0.27.0 - 2026-12-24 06:45 - Thanh tiến trình của màn
 
 - [Giao diện] Thanh tiến trình mới ở giữa mép trên: đợt, số yêu ma, đồng hồ, số đã diệt, và mốc boss giáng lâm ở cuối thanh.

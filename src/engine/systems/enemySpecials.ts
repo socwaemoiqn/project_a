@@ -1,0 +1,165 @@
+import type { EnemySpecial, SpecialKind } from '../../data/enemies';
+import type { CharacterController } from '../character/CharacterController';
+import type { Enemy, SpecialPose } from '../entities/Enemy';
+import type { VFXManager } from '../sandbox/VFXManager';
+import type { CombatSystem } from './CombatSystem';
+import type { EnemyBulletSystem } from './EnemyBulletSystem';
+
+export interface SpecialContext {
+  player: CharacterController;
+  combat: CombatSystem;
+  vfx: VFXManager;
+  bullets: EnemyBulletSystem;
+  /** Một con vừa bắt đầu lấy đà. */
+  onWarning(special: EnemySpecial): void;
+  /** Đòn vừa tung ra: bật nhảy, dậm xuống, hoặc xả một loạt đạn. */
+  onStrike(special: EnemySpecial): void;
+}
+
+/** Một đòn đang diễn ra. */
+export interface EnemyAttack {
+  readonly enemy: Enemy;
+  /** Đòn này đã trúng người chơi, nên không trúng thêm lần nữa. */
+  hasHit: boolean;
+  /** Số loạt đạn đã bắn. */
+  volleys: number;
+  /** Thêm một vùng cảnh báo đỏ. Gọi được nhiều lần cho một đòn; mọi vùng tự ẩn khi lấy đà xong. */
+  warnCircle(x: number, z: number, radius: number): void;
+  warnLane(x: number, z: number, directionX: number, directionZ: number, length: number, width: number): void;
+}
+
+type SpecialOf<K extends SpecialKind> = Extract<EnemySpecial, { kind: K }>;
+
+/** Toàn bộ những gì riêng của một kiểu đòn. Chỉ số nằm ở `specials` trong `enemies.ts`. */
+export interface SpecialBehavior<S extends EnemySpecial = EnemySpecial> {
+  /** Quãng lao, để chốt chỗ dừng ngay lúc nhắm. Bỏ trống là đứng yên tại chỗ. */
+  reach?(special: S): number;
+  /** Hiện các vùng nguy hiểm. Hướng và gốc của đòn đã khoá ở `enemy.aim*`. */
+  warn(attack: EnemyAttack, special: S): void;
+  /** Vừa lấy đà xong. @returns true nếu đòn kết thúc luôn, và khi đó đã gọi `enemy.endSpecial` */
+  strike(attack: EnemyAttack, special: S, context: SpecialContext): boolean;
+  /** Mỗi frame sau `strike`. @returns như `strike` */
+  advance?(attack: EnemyAttack, special: S, context: SpecialContext): boolean;
+  /** Dáng của quái, cộng thêm vào dáng thường mỗi frame. */
+  pose: SpecialPose;
+}
+
+/** Yêu Lang cách người chơi thêm chừng này khi lao qua thì vẫn tính là trúng. */
+const POUNCE_MARGIN = 0.12;
+/** Từ phần này của thời gian lấy đà, con dậm đất nhảy lên. Chạm đất đúng lúc đòn nổ. */
+const SLAM_JUMP = 0.72;
+/** Vệt sáng khi lao trải lên tới độ cao này: cú vồ chỉ ở ngang thân, cú húc của con to thì dọc cả người. */
+const TRAIL_TOP = { leap: 0.5, charge: 3.2 } as const;
+
+/** Thu mình lấy đà. `t` là phần đã qua của thời gian lấy đà, 0..1. */
+function crouch(enemy: Enemy, t: number): void {
+  enemy.squash += 0.16 * Math.min(1, t * 3);
+  enemy.roll -= 0.12 * Math.min(1, t * 3);
+}
+
+/** Lao thẳng theo làn đã cảnh báo. */
+const pounce: SpecialBehavior<SpecialOf<'pounce'>> = {
+  reach: ({ distance }) => distance,
+  warn(attack) {
+    const { enemy } = attack;
+    // Kéo dài thêm một bán kính, vì mép trước của quái chạm tới đó.
+    attack.warnLane(enemy.position.x, enemy.position.z, enemy.aimX, enemy.aimZ, enemy.aimDistance + enemy.radius, enemy.radius * 2);
+  },
+  strike({ enemy }, special, { vfx, onStrike }) {
+    onStrike(special);
+    enemy.launch(special.speed);
+    if (special.style === 'charge') vfx.mistRing(enemy.position.x, enemy.position.z, enemy.radius, 12);
+    return false;
+  },
+  advance(attack, special, { player, combat, vfx }) {
+    const { enemy } = attack;
+    const { x, z } = enemy.position;
+    for (let y = 0.45; y < TRAIL_TOP[special.style]; y += 0.7) vfx.trail(x, y, z, enemy.definition.color);
+    const gap = Math.hypot(player.position.x - x, player.position.z - z);
+    if (!attack.hasHit && gap <= enemy.radius + player.preset.radius + POUNCE_MARGIN) {
+      // Người chơi đang bất tử thì quái lao xuyên qua, và không trúng lại khi hết bất tử.
+      attack.hasHit = true;
+      const { damage, knockback } = special;
+      combat.hitPlayer({ damage: damage * enemy.damageScale, knockback, directionX: enemy.aimX, directionZ: enemy.aimZ });
+    }
+    // Đòn vừa bị đỡ hoàn hảo thì đã kết thúc rồi.
+    if (!enemy.isCharging || enemy.specialTime < enemy.aimDistance / special.speed) return false;
+    enemy.endSpecial();
+    return true;
+  },
+  pose(enemy, special, t) {
+    if (special.kind !== 'pounce') return;
+    if (enemy.specialPhase === 'WINDUP') {
+      crouch(enemy, t);
+    } else if (special.style === 'charge') {
+      enemy.roll += 0.28;
+    } else {
+      const flown = Math.min(1, (enemy.specialTime * special.speed) / Math.max(0.01, enemy.aimDistance));
+      enemy.lift += Math.sin(flown * Math.PI) * 0.5;
+      enemy.roll += 0.3 * (1 - flown * 2);
+    }
+  },
+};
+
+/** Dậm đất quanh mình. */
+const slam: SpecialBehavior<SpecialOf<'slam'>> = {
+  warn(attack, { radius }) {
+    attack.warnCircle(attack.enemy.position.x, attack.enemy.position.z, radius);
+  },
+  strike({ enemy }, special, { player, combat, vfx, onStrike }) {
+    onStrike(special);
+    // Kết thúc trước khi gây sát thương: nếu bị đỡ thì cú choáng phải còn nguyên tác dụng.
+    enemy.endSpecial();
+    const { aimOriginX: x, aimOriginZ: z } = enemy;
+    const { damage, knockback, radius } = special;
+    vfx.groundSlam(x, z, radius, enemy.definition.color);
+    const dx = player.position.x - x;
+    const dz = player.position.z - z;
+    if (Math.hypot(dx, dz) <= radius + player.preset.radius * 0.5) {
+      combat.hitPlayer({ damage: damage * enemy.damageScale, knockback, directionX: dx || enemy.facing * 0.01, directionZ: dz });
+    }
+    return true;
+  },
+  pose(enemy, _, t) {
+    if (t > SLAM_JUMP) enemy.lift += Math.sin(((t - SLAM_JUMP) / (1 - SLAM_JUMP)) * Math.PI) * 0.7;
+    else crouch(enemy, t);
+  },
+};
+
+/** Xả đạn toả tròn, từng loạt theo nhịp. Bị giết hoặc bị choáng mạnh giữa chừng thì các loạt còn lại không bắn nữa. */
+const nova: SpecialBehavior<SpecialOf<'nova'>> = {
+  warn(attack, { radius }) {
+    attack.warnCircle(attack.enemy.position.x, attack.enemy.position.z, radius);
+  },
+  strike({ enemy }) {
+    enemy.launch();
+    return false;
+  },
+  advance(attack, special, { bullets, vfx, onStrike }) {
+    const { enemy } = attack;
+    while (attack.volleys < special.volleys && enemy.specialTime >= attack.volleys * special.volleyGap) {
+      const { x, z } = enemy.position;
+      bullets.fireRing(x, z, special, special.damage * enemy.damageScale, enemy.radius, (attack.volleys % 2) / 2);
+      vfx.shockwave(x, z, special.radius, enemy.definition.color);
+      onStrike(special);
+      attack.volleys++;
+    }
+    if (attack.volleys < special.volleys) return false;
+    enemy.endSpecial();
+    return true;
+  },
+  pose(enemy, _, t) {
+    // Vươn người lên khi vận đạn.
+    if (enemy.specialPhase === 'WINDUP') {
+      enemy.squash -= 0.1 * Math.min(1, t * 3);
+      return;
+    }
+    enemy.squash -= 0.08;
+    enemy.flash = -0.35;
+  },
+};
+
+/** Kiểu đòn mới cần một mục ở đây, thiếu thì TypeScript báo lỗi. */
+const BEHAVIORS: { readonly [K in SpecialKind]: SpecialBehavior<SpecialOf<K>> } = { pounce, slam, nova };
+
+export const behaviorOf = (special: EnemySpecial): SpecialBehavior => BEHAVIORS[special.kind] as SpecialBehavior;

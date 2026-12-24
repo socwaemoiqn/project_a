@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Strings } from '../data/locale';
-import { WEAPON_SLOTS, WEAPONS, type WeaponId } from '../data/weapons';
+import { WEAPON_IDS, WEAPON_SLOTS, WEAPONS } from '../data/weapons';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import { formatTime } from './formatTime';
 import { UpgradeIcon } from './weaponIcons';
@@ -10,7 +10,6 @@ interface ProgressHUDProps {
   strings: Strings;
 }
 
-const WEAPON_IDS = Object.keys(WEAPONS) as WeaponId[];
 
 /** Cấp độ, thanh XP, đồng hồ và ô vũ khí cho màn hình cảm ứng. Máy tính ẩn cụm này, vì đã có `StageBar` và `BattleBar`. */
 export function ProgressHUD({ bus, strings }: ProgressHUDProps) {

@@ -34,6 +34,9 @@ const ENEMY = 'src/engine/entities/Enemy.ts';
 const ENEMY_ART = 'src/engine/entities/enemyArt.ts';
 const SPAWN = 'src/engine/systems/SpawnSystem.ts';
 const ENGINE = 'src/engine/sandbox/SandboxEngine.ts';
+const ACTIONS = 'src/engine/sandbox/PlayerActions.ts';
+const CAMERA_RIG = 'src/engine/sandbox/CameraRig.ts';
+const STATS = 'src/data/stats.ts';
 const ARENA = 'src/engine/sandbox/ArenaBuilder.ts';
 const DUMMY = 'src/engine/sandbox/TrainingDummy.ts';
 const VFX = 'src/engine/sandbox/VFXManager.ts';
@@ -128,10 +131,10 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Độ khó', goal: 'Quái trâu và đau hơn nhanh hay chậm', file: DIFFICULTY, symbols: ['POWER_CURVE', 'RANK_GROWTH'], note: 'Đổi xong thì chạy máy chơi thử của skill balance-game.' },
   { group: 'Độ khó', goal: 'Mỗi đợt đông bao nhiêu, dài bao lâu, ra nhanh hay chậm', file: DIFFICULTY, symbols: ['WAVE_RULES'] },
   { group: 'Độ khó', goal: 'Loại quái nào ra sớm hay muộn, nhiều hay ít', file: ENEMY_DATA, symbols: perEnemy('spawn') },
-  { group: 'Độ khó', goal: 'Màn dài bao nhiêu phút, cấp tối đa bao nhiêu', file: STAGE_DATA, symbols: ['STAGES', 'DEFAULT_STAGE'], note: 'durationMinutes và maxLevel. Độ khó và XP tự co giãn; đổi xong thì chạy máy chơi thử để xác nhận.' },
+  { group: 'Độ khó', goal: 'Màn dài bao nhiêu phút, cấp tối đa bao nhiêu', file: STAGE_DATA, symbols: ['STAGES', 'DEFAULT_STAGE', 'STAGE_IDS'], note: 'durationMinutes và maxLevel. Độ khó và XP tự co giãn; đổi xong thì chạy máy chơi thử để xác nhận.' },
   { group: 'Độ khó', goal: 'Cả màn khó hơn hoặc đông hơn', file: STAGE_DATA, symbols: ['STAGES'], note: 'power và budget.' },
   { group: 'Độ khó', goal: 'Cuối màn khó đến đâu, khó dồn về đầu hay cuối', file: DIFFICULTY, symbols: ['PRESSURE'] },
-  { group: 'Bầy quái', goal: 'Số quái tối đa cùng lúc', file: ENEMY_DATA, symbols: ['HORDE.maxAlive'] },
+  { group: 'Bầy quái', goal: 'Số quái tối đa cùng lúc', file: ENEMY_DATA, symbols: ['HORDE.maxAlive', 'ENEMY_IDS', 'MAX_ENEMY_RADIUS'], note: 'ENEMY_IDS và MAX_ENEMY_RADIUS tự tính từ ENEMIES, không cần sửa.' },
   { group: 'Bầy quái', goal: 'Quái ra dồn dập hay thưa', file: ENEMY_DATA, symbols: ['HORDE.packSize', 'HORDE.breather'], note: 'Nhịp giữa hai tốp tự tính từ WAVE_RULES trong difficulty.ts.' },
   { group: 'Bầy quái', goal: 'Bầy giãn ra hay chen chúc', file: ENEMY_DATA, symbols: ['HORDE.separation', 'HORDE.queueSlowdown'] },
   { group: 'Bầy quái', goal: 'Bị vây thì bao lâu mới mất máu tiếp', file: ENEMY_DATA, symbols: ['HORDE_COMBAT.hitGrace', 'HORDE_COMBAT.blockGrace'] },
@@ -156,21 +159,22 @@ export const TUNING: readonly TuningEntry[] = [
     symbols: ['WEAPONS.ngu_kiem', 'WEAPONS.kiem_tran', 'WEAPONS.thanh_lien', 'WEAPONS.thien_loi', 'WEAPONS.phong_luan'],
     note: 'Thêm một dòng vào levels là thêm một cấp. Dạng tiến hoá ở trường evolution.',
   },
-  { group: 'Vũ khí tự động và lên cấp', goal: 'Mang được mấy vũ khí', file: WEAPON_DATA, symbols: ['WEAPON_SLOTS'] },
+  { group: 'Vũ khí tự động và lên cấp', goal: 'Mang được mấy vũ khí', file: WEAPON_DATA, symbols: ['WEAPON_SLOTS', 'WEAPON_IDS'], note: 'WEAPON_IDS tự lấy theo WEAPONS.' },
   { group: 'Vũ khí tự động và lên cấp', goal: 'Tiến hoá cần tu vi cấp mấy', file: UPGRADE_DATA, symbols: ['EVOLUTION_PASSIVE_LEVEL'] },
   { group: 'Vũ khí tự động và lên cấp', goal: 'Số lượt đổi thẻ và bỏ qua', file: UPGRADE_DATA, symbols: ['REROLLS', 'SKIPS', 'SKIP_HEAL'] },
   { group: 'Vũ khí tự động và lên cấp', goal: 'Số sát thương của vũ khí tự động nhỏ và mờ đến đâu', file: 'src/engine/sandbox/DamageNumbers.ts', symbols: ['MINOR_STYLE'] },
   { group: 'Vũ khí tự động và lên cấp', goal: 'Vũ khí có sẵn của từng nhân vật', file: WEAPON_DATA, symbols: ['STARTING_WEAPON'] },
   { group: 'Vũ khí tự động và lên cấp', goal: 'Lên cấp nhanh hay chậm', file: DIFFICULTY, symbols: ['LEVEL_PACE'], note: 'XP từng cấp tự tính từ lượng quái của màn, rồi nhân với demand.' },
   { group: 'Vũ khí tự động và lên cấp', goal: 'Mỗi loại quái cho bao nhiêu XP', file: DIFFICULTY, symbols: ['THREAT'], note: 'Tự tính từ máu và sát thương chạm của quái.' },
-  { group: 'Vũ khí tự động và lên cấp', goal: 'Tu vi bị động tăng bao nhiêu mỗi cấp', file: UPGRADE_DATA, symbols: ['PASSIVES'], note: 'cooldown là số âm vì càng thấp càng nhanh.' },
+  { group: 'Vũ khí tự động và lên cấp', goal: 'Tu vi bị động tăng bao nhiêu mỗi cấp', file: UPGRADE_DATA, symbols: ['PASSIVES', 'PASSIVE_IDS'], note: 'cooldown là số âm vì càng thấp càng nhanh.' },
+  { group: 'Vũ khí tự động và lên cấp', goal: 'Những chỉ số tu vi và trang bị thay đổi được', file: STATS, symbols: ['STAT_IDS'], note: 'Thứ tự tính cộng và nhân ghi ở StatModifier.' },
   { group: 'Vũ khí tự động và lên cấp', goal: 'Thẻ nào hay ra, mỗi lần mấy thẻ', file: UPGRADE_DATA, symbols: ['WEAPON_WEIGHT', 'PASSIVES', 'CHOICE_COUNT'] },
   { group: 'Vũ khí tự động và lên cấp', goal: 'Hồi máu khi đã học hết', file: UPGRADE_DATA, symbols: ['MAXED_HEAL'] },
   { group: 'Vũ khí tự động và lên cấp', goal: 'Tầm hút và tốc độ bay của Linh Thạch', file: UPGRADE_DATA, symbols: ['XP_ORB'] },
   { group: 'Vũ khí tự động và lên cấp', goal: 'Màu và cỡ Linh Thạch', file: UPGRADE_DATA, symbols: ['ORB_TIERS'] },
 
   { group: 'Vật phẩm', goal: 'Vật phẩm rơi nhiều hay hiếm', file: ITEM_DATA, symbols: ['ITEMS', 'MAX_ITEMS'], note: 'dropCooldown quyết định số lượng về sau, khi diệt quái rất nhanh.' },
-  { group: 'Vật phẩm', goal: 'Đan Dược hồi bao nhiêu máu', file: ITEM_DATA, symbols: ['PILL_HEAL'], note: 'Tỉ lệ 0..1 của máu tối đa.' },
+  { group: 'Vật phẩm', goal: 'Đan Dược hồi bao nhiêu máu, vật phẩm có tác dụng gì', file: ITEM_DATA, symbols: ['ITEMS', 'ITEM_IDS'], note: 'Trường effect. ratio là tỉ lệ 0..1 của máu tối đa.' },
   { group: 'Vật phẩm', goal: 'Lại gần bao nhiêu thì nhặt được', file: ITEM_DATA, symbols: ['ITEM_REACH'] },
 
   { group: 'Hình nộm', goal: 'Máu hình nộm', file: CONFIG, symbols: ['TRAINING_DUMMY.maxHp'] },
@@ -188,18 +192,20 @@ export const TUNING: readonly TuningEntry[] = [
     note: 'Sửa trường default trong CAMERA_RANGES; DEFAULT_CAMERA tự lấy theo. Thử trước bằng panel Camera trong game.',
   },
   {
-    group: 'Camera và cảm giác va chạm', goal: 'Khựng hình khi đánh trúng', file: ENGINE,
-    symbols: ['HIT_STOP_SCALE', 'SandboxEngine.onAttack', 'SandboxEngine.onSkill', 'SandboxEngine.onPlayerHit'],
-    note: 'Thời gian khựng là các dòng gán hitStop trong ba hàm này.',
+    group: 'Camera và cảm giác va chạm', goal: 'Khựng hình bao lâu khi đánh trúng', file: ACTIONS,
+    symbols: ['PlayerActions.attack', 'PlayerActions.skill', 'PlayerActions.hit'],
+    note: 'Thời gian khựng là số truyền vào freeze trong ba hàm này.',
   },
+  { group: 'Camera và cảm giác va chạm', goal: 'Lúc khựng thì game chậm lại đến đâu', file: ENGINE, symbols: ['HIT_STOP_SCALE'] },
   {
-    group: 'Camera và cảm giác va chạm', goal: 'Rung màn hình', file: ENGINE,
-    symbols: ['SandboxEngine.shake', 'SandboxEngine.updateCamera'],
-    note: 'Mức rung của từng đòn là số truyền vào shake. Biên độ và tốc độ tắt nằm trong updateCamera. Hệ số chung là thanh Rung màn hình trong cài đặt.',
+    group: 'Camera và cảm giác va chạm', goal: 'Rung màn hình', file: CAMERA_RIG,
+    symbols: ['CameraRig.shake', 'CameraRig.update'],
+    note: 'Mức rung của từng đòn là số truyền vào shake, ở PlayerActions.ts và trường shake của specials. Biên độ và tốc độ tắt nằm trong update. Hệ số chung là thanh Rung màn hình trong cài đặt.',
   },
   { group: 'Camera và cảm giác va chạm', goal: 'Nhân vật nháy sáng khi trúng đòn', file: CONFIG, symbols: ['ANIMATION_TIMING.hitFlash'] },
   { group: 'Camera và cảm giác va chạm', goal: 'Sương mù bật hay tắt khi mở game', file: CAMERA, symbols: ['DEFAULT_FOG_ENABLED'], note: 'Trong game có công tắc ở panel Camera.' },
-  { group: 'Camera và cảm giác va chạm', goal: 'Ánh sáng, sương mù và bóng đổ', file: ENGINE, symbols: ['FOG_COLOR', 'FOG_RANGE', 'SandboxEngine.buildScene'] },
+  { group: 'Camera và cảm giác va chạm', goal: 'Sương mù, hướng nắng và bóng đổ', file: CAMERA_RIG, symbols: ['FOG_COLOR', 'FOG_RANGE', 'SUN_OFFSET'] },
+  { group: 'Camera và cảm giác va chạm', goal: 'Ánh sáng nền', file: ENGINE, symbols: ['SandboxEngine.buildScene'] },
 
   { group: 'Animation', goal: 'Dáng đòn chém, chiêu và trúng đòn', file: ANIMATOR, symbols: ['CLIPS.slashDown', 'CLIPS.slashUp', 'CLIPS.cast', 'CLIPS.hit'] },
   { group: 'Animation', goal: 'Dáng đỡ đòn', file: ANIMATOR, symbols: ['BLOCK_POSE'] },

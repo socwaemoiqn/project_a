@@ -61,7 +61,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/data/items.ts': {
     summary: 'Vật phẩm hiếm rơi từ quái: Đan Dược hồi máu và Tụ Linh Phù hút hết Linh Thạch.',
-    tweaks: ['Tỉ lệ rơi và thời gian chờ giữa hai lần rơi: ITEMS.', 'Lượng máu hồi: PILL_HEAL.', 'Tầm nhặt: ITEM_REACH.'],
+    tweaks: ['Tỉ lệ rơi và thời gian chờ giữa hai lần rơi: ITEMS.', 'Tác dụng và lượng máu hồi: trường effect trong ITEMS.', 'Tầm nhặt: ITEM_REACH.'],
     related: ['src/engine/systems/ItemSystem.ts', 'src/engine/sandbox/SandboxEngine.ts'],
   },
   'src/data/difficulty.ts': {
@@ -114,6 +114,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Bảng khai báo các hiệu ứng sprite sheet lấy từ pixelfx: ảnh, lưới frame, tốc độ, cỡ. Đang thử nghiệm.',
     tweaks: ['To nhỏ, nhanh chậm: pixelSize, fps trong SPRITE_EFFECTS.', 'Bật sẵn hay không: DEFAULT_SPRITE_EFFECTS_ENABLED.', 'Xuất lại ảnh: public/assets/effects/pixelfx/README.md.'],
     related: ['src/engine/sandbox/SpriteEffects.ts', 'src/engine/sandbox/VFXManager.ts'],
+  },
+  'src/data/stats.ts': {
+    summary: 'Danh sách chỉ số mà tu vi, và sau này là trang bị, thay đổi được, cùng cách khai báo một dòng cộng hoặc nhân.',
+    tweaks: ['Thêm chỉ số: thêm vào StatId, STAT_IDS và giá trị gốc trong StatSheet.ts.'],
+    related: ['src/engine/systems/StatSheet.ts', 'src/data/upgrades.ts'],
   },
   'src/data/weapons.ts': {
     summary: 'Chỉ số từng cấp và dạng tiến hoá của các vũ khí tự động, số ô vũ khí và vũ khí khởi đầu của mỗi nhân vật.',
@@ -404,6 +409,15 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Thêm thông điệp: khai báo trong EngineEvents rồi làm theo skill engine-command.'],
     related: ['src/engine/sandbox/SandboxEngine.ts', 'src/components/GameHUD.tsx'],
   },
+  'src/engine/core/RunEvents.ts': {
+    summary: 'Kênh sự kiện nội bộ của engine trong một ván: quái chết, boss, nhặt đồ, lên cấp, kết thúc ván. Nhiều nơi cùng nghe được.',
+    tweaks: ['Thêm sự kiện: khai báo trong RunEventMap rồi emit ở hệ thống phát ra nó.'],
+    related: ['src/engine/sandbox/SandboxEngine.ts', 'src/engine/sandbox/runFeedback.ts', 'src/engine/core/EventBus.ts'],
+  },
+  'src/engine/core/records.ts': {
+    summary: 'Tạo bảng có đủ mọi mã với cùng một giá trị ban đầu.',
+    related: ['src/engine/systems/UpgradeSystem.ts'],
+  },
   'src/engine/core/InputManager.ts': {
     summary: 'Gộp bàn phím, chuột và cảm ứng thành một ý định điều khiển nhân vật.',
     tweaks: [
@@ -441,9 +455,9 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/systems/DragonSystem.ts'],
   },
   'src/engine/entities/Projectile.ts': {
-    summary: 'Trạng thái của một thanh phi kiếm hoặc bánh Phong Hoả Luân đang bay, nằm trong ObjectPool.',
+    summary: 'Trạng thái của một thanh phi kiếm, bánh xe lửa hoặc viên đạn của quái đang bay, nằm trong ObjectPool.',
     tweaks: ['Tốc độ, tầm bay và sức xuyên không nằm ở đây mà ở WEAPONS trong weapons.ts.'],
-    related: ['src/engine/systems/WeaponSystem.ts', 'src/data/weapons.ts'],
+    related: ['src/engine/systems/weapons/FlyingBehaviors.ts', 'src/engine/systems/EnemyBulletSystem.ts', 'src/data/weapons.ts'],
   },
   'src/engine/entities/XPOrb.ts': {
     summary: 'Một viên Linh Thạch: nảy ra, bị hút về người chơi và gộp XP.',
@@ -452,7 +466,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/engine/entities/SpriteBatch.ts': {
     summary: 'Vẽ nhiều tấm pixel art giống nhau bằng một InstancedMesh, dùng cho phi kiếm, bánh xe lửa và Linh Thạch.',
-    tweaks: ['Hình vẽ không nằm ở đây mà ở SWORD và WHEEL trong WeaponSystem.ts và GEM trong PickupSystem.ts.'],
+    tweaks: ['Hình vẽ không nằm ở đây mà ở SWORD và WHEEL trong WeaponSprites.ts và GEM trong PickupSystem.ts.'],
     related: ['src/engine/systems/WeaponSystem.ts', 'src/engine/systems/PickupSystem.ts'],
   },
   'src/engine/systems/DifficultySystem.ts': {
@@ -475,13 +489,40 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/enemies.ts', 'src/engine/systems/EnemyAttackSystem.ts', 'src/engine/entities/Projectile.ts', 'src/engine/entities/SpriteBatch.ts'],
   },
   'src/engine/systems/WeaponSystem.ts': {
-    summary: 'Chạy các vũ khí tự động và dạng tiến hoá: phi kiếm, kiếm trận xoay quanh thân, sóng sen, sét giáng và bánh xe lửa.',
+    summary: 'Giữ danh sách vũ khí tự động và chạy từng cái theo kiểu hoạt động khai báo trong weapons.ts.',
     tweaks: [
       'Chỉ số không nằm ở đây mà ở WEAPONS trong weapons.ts.',
-      'Hình thanh kiếm và bánh xe: SWORD, SWORD_COLORS, WHEEL, WHEEL_COLORS.',
-      'Độ cao kiếm bay và độ dày vệt sáng: FLY_HEIGHT, TRAIL_INTERVAL.',
+      'Cách hoạt động của từng kiểu nằm trong thư mục weapons/.',
     ],
-    related: ['src/data/weapons.ts', 'src/engine/systems/CombatSystem.ts', 'src/engine/sandbox/VFXManager.ts'],
+    related: ['src/data/weapons.ts', 'src/engine/systems/weapons/WeaponBehavior.ts', 'src/engine/systems/weapons/WeaponSprites.ts', 'src/engine/systems/CombatSystem.ts'],
+  },
+  'src/engine/systems/weapons/WeaponBehavior.ts': {
+    summary: 'Lớp gốc của mọi kiểu vũ khí: hồi chiêu, chỉ số và màu theo cấp.',
+    tweaks: ['Độ cao của kiếm và tia sét: FLY_HEIGHT.', 'Thêm kiểu mới: viết một lớp con, thêm kiểu vào weapons.ts và một nhánh trong createBehavior của WeaponSystem.ts.'],
+    related: ['src/engine/systems/WeaponSystem.ts', 'src/data/weapons.ts'],
+  },
+  'src/engine/systems/weapons/FlyingBehaviors.ts': {
+    summary: 'Hai kiểu vũ khí bắn ra: bay thẳng (phi kiếm) và bay ra rồi quay về (bánh xe lửa).',
+    tweaks: ['Số viên bay cùng lúc: MAX_FLYING.', 'Độ dày vệt sáng: TRAIL_INTERVAL.'],
+    related: ['src/engine/systems/weapons/WeaponBehavior.ts', 'src/engine/entities/Projectile.ts'],
+  },
+  'src/engine/systems/weapons/OrbitBehavior.ts': {
+    summary: 'Kiểu vũ khí bay vòng quanh người chơi và đánh liên tục (kiếm trận).',
+    tweaks: ['Vòng trong nhỏ hơn vòng ngoài bao nhiêu: INNER_RING.'],
+    related: ['src/engine/systems/weapons/WeaponBehavior.ts'],
+  },
+  'src/engine/systems/weapons/PulseBehavior.ts': {
+    summary: 'Kiểu vũ khí nổ quanh người chơi theo nhịp (sóng sen).',
+    related: ['src/engine/systems/weapons/WeaponBehavior.ts'],
+  },
+  'src/engine/systems/weapons/LightningBehavior.ts': {
+    summary: 'Kiểu vũ khí đánh thẳng xuống mục tiêu ngẫu nhiên và truyền sang con gần đó (sét giáng).',
+    related: ['src/engine/systems/weapons/WeaponBehavior.ts'],
+  },
+  'src/engine/systems/weapons/WeaponSprites.ts': {
+    summary: 'Hình thanh kiếm và bánh xe của vũ khí tự động, mỗi loại hình vẽ bằng một batch dùng chung.',
+    tweaks: ['Hình và màu gốc: SWORD, SWORD_COLORS, WHEEL, WHEEL_COLORS.', 'Bánh xe quay nhanh chậm: WHEEL_SPIN.', 'Thêm loại hình: thêm tên vào WeaponSprite trong weapons.ts rồi thêm mục vào ART.'],
+    related: ['src/engine/entities/SpriteBatch.ts', 'src/data/weapons.ts'],
   },
   'src/engine/systems/DragonSystem.ts': {
     summary: 'Giáng Long Chưởng: cho rồng bay uốn lượn, gây sát thương khi xuyên qua quái và nổ ở cuối đường.',
@@ -503,12 +544,26 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: [
       'Hình từng vật phẩm: ART.',
       'Nảy, độ cao và nhịp lấp lánh: POP_TIME, REST_HEIGHT, SPARKLE_INTERVAL.',
-      'Tác dụng khi nhặt không nằm ở đây mà ở useItem trong SandboxEngine.ts.',
+      'Tác dụng khi nhặt không nằm ở đây mà ở ItemEffects.ts.',
     ],
-    related: ['src/data/items.ts', 'src/engine/entities/SpriteBatch.ts', 'src/engine/sandbox/SandboxEngine.ts'],
+    related: ['src/data/items.ts', 'src/engine/entities/SpriteBatch.ts', 'src/engine/systems/ItemEffects.ts'],
+  },
+  'src/engine/systems/ItemEffects.ts': {
+    summary: 'Tác dụng của vật phẩm khi nhặt, mỗi kiểu một bộ xử lý: hồi máu, hút Linh Thạch.',
+    tweaks: ['Lượng hồi không nằm ở đây mà ở trường effect của ITEMS trong items.ts.', 'Thêm kiểu tác dụng: thêm vào ItemEffect trong items.ts rồi thêm mục vào HANDLERS.'],
+    related: ['src/data/items.ts', 'src/engine/systems/ItemSystem.ts'],
+  },
+  'src/engine/systems/StatSheet.ts': {
+    summary: 'Chỉ số cuối cùng của người chơi, gộp từ nhiều nguồn: hiện có tu vi, sau này là trang bị và cảnh giới.',
+    tweaks: ['Thứ tự tính cộng và nhân: xem StatModifier trong stats.ts.'],
+    related: ['src/data/stats.ts', 'src/engine/systems/UpgradeSystem.ts'],
+  },
+  'src/engine/systems/GameSystem.ts': {
+    summary: 'Giao diện chung của mọi hệ thống gameplay: update, reset và dispose.',
+    related: ['src/engine/sandbox/SandboxEngine.ts'],
   },
   'src/engine/systems/UpgradeSystem.ts': {
-    summary: 'Luật lên cấp: cộng XP, bốc thẻ theo trọng số, đổi thẻ, bỏ qua, mở thẻ tiến hoá, giữ cấp của vũ khí và hệ số tu vi.',
+    summary: 'Luật lên cấp: cộng XP, bốc thẻ theo trọng số, đổi thẻ, bỏ qua, mở thẻ tiến hoá, giữ cấp của vũ khí và tu vi.',
     tweaks: ['Mọi con số nằm trong upgrades.ts và weapons.ts.'],
     related: ['src/data/upgrades.ts', 'src/data/weapons.ts', 'src/engine/sandbox/SandboxEngine.ts'],
   },
@@ -522,13 +577,18 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/enemies.ts', 'src/engine/core/SpatialHashGrid.ts', 'src/engine/sandbox/ArenaBuilder.ts'],
   },
   'src/engine/systems/EnemyAttackSystem.ts': {
-    summary: 'Đòn riêng của quái: chọn con ra đòn, hiện cảnh báo đỏ trên sàn, rồi cho quái lao tới, dậm đất hoặc xả đạn. Boss được ưu tiên.',
+    summary: 'Đòn riêng của quái: chọn con ra đòn, hiện cảnh báo đỏ trên sàn, rồi chuyển cho bộ xử lý của từng kiểu đòn. Đòn lớn được ưu tiên.',
     tweaks: [
       'Tầm, sát thương, thời gian cảnh báo không nằm ở đây mà ở mảng specials trong enemies.ts.',
       'Số đòn cùng lúc: HORDE_COMBAT.maxSpecials và specialGap.',
-      'Lao sượt qua bao xa vẫn trúng: POUNCE_MARGIN.',
+      'Cách hoạt động và dáng của từng kiểu đòn nằm ở enemySpecials.ts.',
     ],
-    related: ['src/data/enemies.ts', 'src/engine/entities/Enemy.ts', 'src/engine/systems/CombatSystem.ts'],
+    related: ['src/data/enemies.ts', 'src/engine/systems/enemySpecials.ts', 'src/engine/entities/Enemy.ts', 'src/engine/systems/CombatSystem.ts'],
+  },
+  'src/engine/systems/enemySpecials.ts': {
+    summary: 'Từng kiểu đòn riêng của quái: vùng cảnh báo, lúc tung đòn, dáng của quái. Hiện có lao tới, dậm đất và xả đạn.',
+    tweaks: ['Lao sượt qua bao xa vẫn trúng: POUNCE_MARGIN.', 'Con dậm đất nhảy lên lúc nào: SLAM_JUMP.', 'Thêm kiểu đòn: thêm vào EnemySpecial trong enemies.ts rồi thêm mục vào BEHAVIORS.'],
+    related: ['src/data/enemies.ts', 'src/engine/systems/EnemyAttackSystem.ts', 'src/engine/entities/Enemy.ts'],
   },
   'src/engine/systems/OffscreenTracker.ts': {
     summary: 'Gom quái ngoài khung hình theo tám hướng, để CombatOverlay vẽ mũi tên.',
@@ -549,16 +609,35 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
 
   'src/engine/sandbox/SandboxEngine.ts': {
-    summary: 'Nơi lắp ráp phía game: renderer, camera, ánh sáng, vòng lặp, luồng menu, thắng, thua và chơi lại, phản hồi khi trúng đòn, dọn dẹp khi đóng.',
+    summary: 'Nơi lắp ráp phía game: renderer, danh sách hệ thống, vòng lặp, các lệnh từ giao diện và dọn dẹp khi đóng.',
     tweaks: [
       'Góc và khoảng cách camera không nằm ở đây mà ở CAMERA_RANGES trong cameraConfig.ts.',
-      'Khựng khi đánh trúng: HIT_STOP_SCALE, và thời gian khựng trong onAttack, onSkill, onPlayerHit.',
-      'Rung màn hình: các lời gọi shake.',
-      'Ánh sáng, sương mù, bóng đổ: buildScene. Màu sương: FOG_COLOR, khoảng sương: FOG_RANGE.',
+      'Khựng khi đánh trúng chậm đến đâu: HIT_STOP_SCALE. Khựng bao lâu nằm ở PlayerActions.ts.',
+      'Ánh sáng nền: buildScene. Sân đứng yên thì vẽ lại bao lâu một lần: FROZEN_RENDER_INTERVAL.',
       'Chỗ đứng của hình nộm: DUMMY_SPAWN.',
-      'Hệ thống mới có trạng thái riêng phải được đặt lại trong resetRun.',
+      'Thêm hệ thống mới: viết theo GameSystem rồi thêm vào danh sách systems, đúng thứ tự cần chạy.',
     ],
-    related: ['src/data/cameraConfig.ts', 'src/engine/core/EventBus.ts', 'src/engine/sandbox/VFXManager.ts', 'src/engine/core/AudioSFX.ts'],
+    related: ['src/engine/systems/GameSystem.ts', 'src/engine/sandbox/RunFlow.ts', 'src/engine/sandbox/CameraRig.ts', 'src/engine/sandbox/PlayerActions.ts', 'src/engine/core/EventBus.ts'],
+  },
+  'src/engine/sandbox/RunFlow.ts': {
+    summary: 'Luồng của một ván: menu, chơi, tạm dừng, chọn thẻ, thắng, thua, kỷ lục và chơi lại.',
+    tweaks: ['Hiện bảng tổng kết sau bao lâu: BOSS_FLOW trong stages.ts.', 'Hồi máu khi bỏ qua hoặc hết thẻ: SKIP_HEAL, MAXED_HEAL trong upgrades.ts.'],
+    related: ['src/engine/sandbox/SandboxEngine.ts', 'src/engine/core/SaveStore.ts', 'src/engine/systems/UpgradeSystem.ts'],
+  },
+  'src/engine/sandbox/CameraRig.ts': {
+    summary: 'Camera bám theo nhân vật, góc máy của menu, sương mù, mặt trời đổ bóng và rung màn hình.',
+    tweaks: ['Khoảng cách và góc nhìn không nằm ở đây mà ở CAMERA_RANGES trong cameraConfig.ts.', 'Màu sương: FOG_COLOR, khoảng sương: FOG_RANGE.', 'Hướng nắng: SUN_OFFSET.'],
+    related: ['src/data/cameraConfig.ts', 'src/engine/sandbox/SandboxEngine.ts'],
+  },
+  'src/engine/sandbox/PlayerActions.ts': {
+    summary: 'Biến đòn chém, chiêu, lướt, đỡ và trúng đòn của người chơi thành sát thương, hình ảnh, âm thanh, rung và khựng.',
+    tweaks: ['Khựng bao lâu: các lời gọi freeze. Rung mạnh bao nhiêu: các lời gọi shake.', 'Tên chiêu hiện cao bao nhiêu: TITLE_HEIGHT.'],
+    related: ['src/engine/character/CharacterController.ts', 'src/engine/sandbox/VFXManager.ts', 'src/engine/core/AudioSFX.ts'],
+  },
+  'src/engine/sandbox/runFeedback.ts': {
+    summary: 'Âm thanh, hình ảnh và rung cho những việc chung của ván: diệt quái, nhặt đồ, đợt mới, boss.',
+    tweaks: ['Tiếng diệt quái và nhặt Linh Thạch dày đến đâu: SOUND_GAP.'],
+    related: ['src/engine/core/RunEvents.ts', 'src/engine/sandbox/SandboxEngine.ts'],
   },
   'src/engine/sandbox/ArenaBuilder.ts': {
     summary: 'Dựng sân đá Đạo gia phủ rêu: sàn, trận đồ, tường, cột, nền đất ngoài sân và xử lý va chạm với chúng.',
@@ -685,9 +764,14 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Thêm một bài: gọi test với tên và hàm nhận page.', 'Số bài chạy cùng lúc: WORKERS.'],
     related: ['src/engine/sandbox/SandboxEngine.ts', 'src/engine/core/SaveStore.ts', 'scripts/browser.mjs'],
   },
+  'scripts/battle-trace.mjs': {
+    summary: 'Lệnh npm run trace: chơi bốn trận có seed cố định và so vết với mốc đã lưu, để biết một lần refactor có làm lệch trận đấu không.',
+    tweaks: ['Lưu mốc mới: npm run trace -- --save. Chỉ lưu khi đã biết vì sao vết thay đổi.'],
+    related: ['scripts/playtest.mjs', 'scripts/browser.mjs'],
+  },
   'scripts/browser.mjs': {
     summary: 'Mở dev server tạm và Edge hoặc Chrome có sẵn, dùng chung cho playtest và music.',
-    related: ['scripts/playtest.mjs', 'scripts/render-music.mjs'],
+    related: ['scripts/playtest.mjs', 'scripts/battle-trace.mjs', 'scripts/render-music.mjs'],
   },
   'scripts/render-music.mjs': {
     summary: 'Lệnh npm run music: tạo lại các file nhạc trong public/assets/music/.',

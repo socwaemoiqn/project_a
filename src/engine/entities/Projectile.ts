@@ -1,9 +1,20 @@
 import * as THREE from 'three';
 import type { Poolable } from '../core/ObjectPool';
-import type { CombatTarget } from '../systems/CombatSystem';
+import type { CombatTarget, PiercingHit } from '../systems/CombatSystem';
 
-/** Một thanh phi kiếm hoặc một bánh Phong Hoả Luân đang bay. Không sở hữu mesh; `WeaponSystem` di chuyển, xét trúng và vẽ cả loạt. */
-export class Projectile implements Poolable {
+/** Phần giống nhau của mọi viên trong một loạt. Bên bắn giữ một object và dùng lại cho mọi loạt. */
+export interface Shot {
+  speed: number;
+  range: number;
+  /** Bán kính va chạm. */
+  radius: number;
+  knockback: number;
+  /** Trúng được bao nhiêu mục tiêu. */
+  hits: number;
+}
+
+/** Một thanh phi kiếm, bánh xe lửa hoặc viên đạn đang bay. Không sở hữu mesh; hệ thống giữ pool di chuyển, xét trúng và vẽ cả loạt. */
+export class Projectile implements Poolable, PiercingHit {
   poolIndex = -1;
   readonly position = new THREE.Vector3();
   /** Vector đơn vị trên mặt sàn. */
@@ -11,6 +22,7 @@ export class Projectile implements Poolable {
   directionZ = 0;
   speed = 0;
   damage = 0;
+  knockback = 0;
   /** Quãng đường còn bay được. */
   distanceLeft = 0;
   /** Số mục tiêu còn được trúng. Về 0 thì biến mất. */
@@ -24,19 +36,17 @@ export class Projectile implements Poolable {
   /** Những mục tiêu đã trúng, để kiếm xuyên qua không trúng lại cùng một con. */
   readonly struck: CombatTarget[] = [];
 
-  launch(
-    x: number, y: number, z: number, angle: number, speed: number, range: number, radius: number, damage: number,
-    hits: number,
-  ): void {
+  launch(x: number, y: number, z: number, angle: number, damage: number, shot: Readonly<Shot>): void {
     this.position.set(x, y, z);
     this.directionX = Math.cos(angle);
     this.directionZ = Math.sin(angle);
-    this.speed = speed;
-    this.distanceLeft = range;
-    this.radius = radius;
+    this.speed = shot.speed;
+    this.distanceLeft = shot.range;
+    this.radius = shot.radius;
+    this.knockback = shot.knockback;
     this.isReturning = false;
     this.damage = damage;
-    this.hitsLeft = hits;
+    this.hitsLeft = shot.hits;
     this.trailTime = 0;
     this.struck.length = 0;
   }

@@ -1,12 +1,12 @@
 import type { PresetId } from '../../data/characterConfig';
 import {
-  CHOICE_COUNT, EVOLUTION_PASSIVE_LEVEL, PASSIVES, REROLLS, SKIPS, WEAPON_WEIGHT, type PassiveId, type UpgradeChoice,
+  CHOICE_COUNT, EVOLUTION_PASSIVE_LEVEL, PASSIVE_IDS, PASSIVES, REROLLS, SKIPS, WEAPON_WEIGHT, type PassiveId, type UpgradeChoice,
 } from '../../data/upgrades';
-import { STARTING_WEAPON, WEAPON_SLOTS, WEAPONS, type WeaponId } from '../../data/weapons';
+import { STARTING_WEAPON, WEAPON_IDS, WEAPON_SLOTS, WEAPONS, type WeaponId } from '../../data/weapons';
+import { fillRecord } from '../core/records';
 import type { DifficultySystem } from './DifficultySystem';
+import type { StatSheet } from './StatSheet';
 
-const WEAPON_IDS = Object.keys(WEAPONS) as WeaponId[];
-const PASSIVE_IDS = Object.keys(PASSIVES) as PassiveId[];
 
 interface Card {
   choice: UpgradeChoice;
@@ -29,15 +29,9 @@ function pickCards(pool: Card[], count: number): UpgradeChoice[] {
  * hay UI; `SandboxEngine` dừng game và hỏi người chơi khi `hasPending`.
  */
 export class UpgradeSystem {
-  /** Hệ số nhân của từng tu vi, gốc là 1. Cùng một object suốt vòng đời, nên nơi khác giữ tham chiếu được. */
-  readonly stats: Record<PassiveId, number> = { damage: 1, moveSpeed: 1, maxHp: 1, magnet: 1, cooldown: 1 };
-  readonly weaponLevels: Record<WeaponId, number> = {
-    ngu_kiem: 0, kiem_tran: 0, thanh_lien: 0, thien_loi: 0, phong_luan: 0,
-  };
+  readonly weaponLevels: Record<WeaponId, number> = fillRecord(WEAPON_IDS, 0);
 
-  private readonly passiveLevels: Record<PassiveId, number> = {
-    damage: 0, moveSpeed: 0, maxHp: 0, magnet: 0, cooldown: 0,
-  };
+  private readonly passiveLevels: Record<PassiveId, number> = fillRecord(PASSIVE_IDS, 0);
   private currentLevel = 1;
   private currentXp = 0;
   private pending = 0;
@@ -47,7 +41,8 @@ export class UpgradeSystem {
   /** Còn thẻ nào khác ngoài các thẻ đang đưa ra không. Không còn thì đổi thẻ là vô ích. */
   private hasOtherCards = false;
 
-  constructor(preset: PresetId, private readonly difficulty: DifficultySystem) {
+  /** @param stats tu vi là một nguồn của bảng này, tên là `passives` */
+  constructor(preset: PresetId, private readonly difficulty: DifficultySystem, private readonly stats: StatSheet) {
     this.reset(preset);
   }
 
@@ -176,6 +171,8 @@ export class UpgradeSystem {
   }
 
   private refreshStats(): void {
-    for (const id of PASSIVE_IDS) this.stats[id] = 1 + PASSIVES[id].perLevel * this.passiveLevels[id];
+    this.stats.set('passives', PASSIVE_IDS.filter((id) => this.passiveLevels[id] > 0).map((id) => (
+      { stat: PASSIVES[id].stat, add: PASSIVES[id].perLevel * this.passiveLevels[id] }
+    )));
   }
 }

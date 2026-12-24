@@ -1,9 +1,12 @@
+import type { StatId } from './stats';
 import type { WeaponId } from './weapons';
 
 /** Tu vi bị động: sát thương, tốc độ, máu tối đa, tầm hút Linh Thạch và hồi chiêu. */
 export type PassiveId = 'damage' | 'moveSpeed' | 'maxHp' | 'magnet' | 'cooldown';
 
 export interface PassiveDefinition {
+  /** Chỉ số được tăng. */
+  stat: StatId;
   /** Mỗi cấp cộng thêm chừng này vào hệ số gốc là 1. Âm là giảm. */
   perLevel: number;
   maxLevel: number;
@@ -12,12 +15,14 @@ export interface PassiveDefinition {
 }
 
 export const PASSIVES: Readonly<Record<PassiveId, PassiveDefinition>> = {
-  damage: { perLevel: 0.12, maxLevel: 5, weight: 6 },
-  moveSpeed: { perLevel: 0.06, maxLevel: 5, weight: 5 },
-  maxHp: { perLevel: 0.15, maxLevel: 5, weight: 5 },
-  magnet: { perLevel: 0.3, maxLevel: 5, weight: 4 },
-  cooldown: { perLevel: -0.06, maxLevel: 5, weight: 5 },
+  damage: { stat: 'damage', perLevel: 0.12, maxLevel: 5, weight: 6 },
+  moveSpeed: { stat: 'moveSpeed', perLevel: 0.06, maxLevel: 5, weight: 5 },
+  maxHp: { stat: 'maxHp', perLevel: 0.15, maxLevel: 5, weight: 5 },
+  magnet: { stat: 'magnet', perLevel: 0.3, maxLevel: 5, weight: 4 },
+  cooldown: { stat: 'cooldown', perLevel: -0.06, maxLevel: 5, weight: 5 },
 };
+
+export const PASSIVE_IDS = Object.keys(PASSIVES) as PassiveId[];
 
 /** Trọng số của thẻ vũ khí: nhận vũ khí mới, nâng vũ khí đang có, và tiến hoá. */
 export const WEAPON_WEIGHT = { unlock: 6, upgrade: 9, evolve: 40 } as const;

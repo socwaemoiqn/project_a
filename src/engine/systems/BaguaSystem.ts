@@ -4,7 +4,8 @@ import type { CharacterController } from '../character/CharacterController';
 import { drawTaijiYang, drawTrigrams } from '../core/bagua';
 import { ARENA_HALF_SIZE } from '../sandbox/ArenaBuilder';
 import type { VFXManager } from '../sandbox/VFXManager';
-import type { CombatSystem, CombatTarget } from './CombatSystem';
+import type { CombatSystem } from './CombatSystem';
+import type { FrameContext, GameSystem } from './GameSystem';
 
 export interface BaguaContext {
   player: CharacterController;
@@ -30,8 +31,6 @@ const EXTENT = BAGUA_STRIKE.radius * Math.cos(FIRST_ANGLE);
 /** Bán kính trận trên ảnh, tính bằng pixel. Ảnh rộng hơn một chút để nét ngoài không bị cắt. */
 const SEAL_PIXELS = 480;
 const SEAL_SIZE = 1024;
-/** Số mục tiêu được vẽ chớp trúng đòn đầy đủ. */
-const FULL_IMPACTS = 4;
 
 type GlowMaterial = THREE.ShaderMaterial & {
   uniforms: { uColor: THREE.IUniform<THREE.Color>; uAlpha: THREE.IUniform<number>; uReveal: THREE.IUniform<number> };
@@ -41,7 +40,7 @@ type GlowMaterial = THREE.ShaderMaterial & {
  * Bát Hoang Lục Hợp, Duy Ngã Độc Tôn. Hệ thống dời nhân vật qua tám góc, vẽ trận và gây sát thương lúc nổ; tư thế, bất
  * tử và hồi chiêu nằm ở `CharacterController`. Mỗi lúc chỉ có một trận, vì hồi chiêu dài hơn cả chiêu.
  */
-export class BaguaSystem {
+export class BaguaSystem implements GameSystem {
   readonly group = new THREE.Group();
   /** Tâm trận trên sàn. Camera nhìn vào đây khi {@link isHoldingCamera}. */
   readonly center = new THREE.Vector3();
@@ -50,7 +49,6 @@ export class BaguaSystem {
   private readonly columnGlow: GlowMaterial;
   private readonly wall: THREE.Mesh<THREE.CylinderGeometry, GlowMaterial>;
   private readonly seal: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
-  private readonly near: CombatTarget[] = [];
 
   private phase: Phase = 'IDLE';
   /** Số giây từ khi trận bắt đầu, và từ khi giai đoạn hiện tại bắt đầu. */
@@ -130,7 +128,8 @@ export class BaguaSystem {
     this.group.visible = false;
   }
 
-  update(dt: number): void {
+  update(dt: number, { canFight }: FrameContext): void {
+    if (!canFight) return;
     if (this.phase === 'IDLE') return;
     // Chiêu bị bỏ giữa chừng, ví dụ do nút của trang Debug, thì trận không được nổ.
     if (this.phase !== 'FADE' && !this.context.player.isCastingBagua) {
@@ -159,21 +158,9 @@ export class BaguaSystem {
     const { x, z } = this.center;
     this.enter('FADE');
     vfx.baguaBlast(x, z, blast.radius, color);
-    const count = combat.findTargets(x, z, blast.radius, this.near);
-    for (let i = 0; i < count; i++) {
-      const target = this.near[i];
-      combat.hurt(
-        target,
-        {
-          damage: blast.damage * this.damage,
-          knockback: blast.knockback,
-          directionX: target.position.x - x || 0.01,
-          directionZ: target.position.z - z,
-        },
-        color, 'bagua', i < FULL_IMPACTS ? 'full' : 'light',
-      );
-    }
-    this.near.length = 0;
+    combat.blast(
+      { x, z, radius: blast.radius, damage: blast.damage * this.damage, knockback: blast.knockback }, color, 'bagua', 'skill', 0.01,
+    );
   }
 
   private enter(phase: Phase): void {

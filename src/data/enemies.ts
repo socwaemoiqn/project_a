@@ -10,6 +10,9 @@ export type BossId = 'cuu_u_yeu_vuong';
 /** `am_hon` là Âm Hồn, `yeu_lang` là Yêu Lang, `thach_ma` là Thạch Ma. */
 export type EnemyId = 'am_hon' | 'yeu_lang' | 'thach_ma' | BossId;
 
+/** Tiếng khi tung đòn, là tên trong `AudioSFX`. */
+export type AttackSound = 'pounce' | 'quake' | 'bossDash' | 'bloodShot';
+
 interface SpecialBase {
   /** Khoảng cách tới người chơi để bắt đầu ra đòn. */
   minRange: number;
@@ -23,6 +26,19 @@ interface SpecialBase {
   cooldown: number;
   /** Bị choáng từ chừng này giây trở lên thì đòn bị ngắt. */
   breakStun: number;
+  /** Đòn lớn: được ưu tiên lượt ra đòn, và có tiếng báo trước. */
+  isMajor?: boolean;
+  sound: AttackSound;
+  /** Màn hình rung bao nhiêu khi tung đòn, 0..1. Bỏ trống là không rung. */
+  shake?: number;
+}
+
+/** Lao thẳng. `leap` là bật nhảy vồ tới, `charge` là húc sát đất, cuốn theo bụi. */
+interface PounceShape {
+  kind: 'pounce';
+  style: 'leap' | 'charge';
+  speed: number;
+  distance: number;
 }
 
 /** Đạn toả đều ra mọi hướng, `volleys` loạt cách nhau `volleyGap` giây. Loạt sau xen vào khe của loạt trước. */
@@ -42,7 +58,8 @@ interface NovaShape {
 
 /** Đòn riêng của một loại quái: `pounce` lao thẳng theo làn, `slam` dậm đất quanh mình, `nova` bắn đạn toả tròn. */
 export type EnemySpecial = SpecialBase &
-  ({ kind: 'pounce'; speed: number; distance: number } | { kind: 'slam'; radius: number } | NovaShape);
+  (PounceShape | { kind: 'slam'; radius: number } | NovaShape);
+export type SpecialKind = EnemySpecial['kind'];
 
 export interface EnemyDefinition {
   maxHp: number;
@@ -64,6 +81,11 @@ export interface EnemyDefinition {
   attackInterval: number;
   /** 0 là bị đẩy lùi hoàn toàn, 1 là không thể bị đẩy. */
   knockbackResistance: number;
+  /**
+   * Đứng vững: trúng đòn không khựng và chỉ nháy nhẹ, và người chơi mới là bên bị đẩy ra khi chen vào nhau. Dành cho con
+   * bị đánh liên tục, vì vũ khí tự động đánh dày hơn thời gian khựng nên nếu không nó sẽ đứng im cả trận.
+   */
+  isSteadfast?: boolean;
   /** Khi chen nhau, con nặng hơn đẩy con nhẹ ra. */
   mass: number;
   /** Độ cao bay lơ lửng so với mặt sàn. 0 là đi bộ. */
@@ -111,7 +133,7 @@ export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = {
     animationFps: 9,
     color: 0xff4b3a,
     specials: [{
-      kind: 'pounce', minRange: 1.8, maxRange: 4.4, windup: 0.6, speed: 12, distance: 5,
+      kind: 'pounce', style: 'leap', sound: 'pounce', minRange: 1.8, maxRange: 4.4, windup: 0.6, speed: 12, distance: 5,
       damage: 14, knockback: 7, cooldown: 4, breakStun: 0.1,
     }],
   },
@@ -132,7 +154,7 @@ export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = {
     color: 0xffa53a,
     // Chém thường chỉ làm khựng 0.16 giây nên không ngắt được; phải đỡ trúng đòn hoặc giết.
     specials: [{
-      kind: 'slam', minRange: 0, maxRange: 2, windup: 1, radius: 2.3,
+      kind: 'slam', isMajor: true, sound: 'quake', shake: 0.35, minRange: 0, maxRange: 2, windup: 1, radius: 2.3,
       damage: 24, knockback: 11, cooldown: 5, breakStun: 0.5,
     }],
   },
@@ -145,6 +167,7 @@ export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = {
     contactKnockback: 9,
     attackInterval: 1.4,
     knockbackResistance: 1,
+    isSteadfast: true,
     mass: 60,
     hover: 0,
     glow: 0.3,
@@ -154,18 +177,23 @@ export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = {
     specials: [
       // Ma Trảo Xung Kích
       {
-        kind: 'pounce', minRange: 0, maxRange: Infinity, windup: 1, speed: 17, distance: 11,
+        kind: 'pounce', style: 'charge', isMajor: true, sound: 'bossDash', shake: 0.35, minRange: 0, maxRange: Infinity, windup: 1, speed: 17, distance: 11,
         damage: 26, knockback: 12, cooldown: 2.4, breakStun: 1,
       },
       // Huyết Ma Đạn
       {
-        kind: 'nova', minRange: 0, maxRange: Infinity, windup: 1, radius: 2.6,
+        kind: 'nova', isMajor: true, sound: 'bloodShot', shake: 0.35, minRange: 0, maxRange: Infinity, windup: 1, radius: 2.6,
         count: 14, volleys: 2, volleyGap: 0.45, speed: 6, range: 16, bulletRadius: 0.32,
         damage: 12, knockback: 5, cooldown: 2.4, breakStun: 1,
       },
     ],
   },
 };
+
+export const ENEMY_IDS = Object.keys(ENEMIES) as EnemyId[];
+
+/** Bán kính của con to nhất, để tìm trong lưới không bỏ sót con nào. */
+export const MAX_ENEMY_RADIUS = Math.max(...ENEMY_IDS.map((id) => ENEMIES[id].radius));
 
 /** Giới hạn và cách di chuyển của cả bầy. */
 export const HORDE = {

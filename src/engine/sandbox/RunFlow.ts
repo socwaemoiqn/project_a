@@ -1,0 +1,303 @@
+import { DEFAULT_PRESET, SELECTABLE_PRESETS, type PresetId } from '../../data/characterConfig';
+import { BOSS_FLOW, DEFAULT_STAGE, STAGES, type StageId } from '../../data/stages';
+import { MAXED_HEAL, SKIP_HEAL, type UpgradeChoice } from '../../data/upgrades';
+import type { CharacterController } from '../character/CharacterController';
+import type { AudioSFX } from '../core/AudioSFX';
+import type { EventBus, FlowPhase, RunSummary } from '../core/EventBus';
+import type { InputManager } from '../core/InputManager';
+import type { RunEvents } from '../core/RunEvents';
+import type { SaveStore } from '../core/SaveStore';
+import type { CombatSystem } from '../systems/CombatSystem';
+import type { DifficultySystem } from '../systems/DifficultySystem';
+import type { UpgradeSystem } from '../systems/UpgradeSystem';
+
+export interface RunFlowContext {
+  bus: EventBus;
+  events: RunEvents;
+  audio: AudioSFX;
+  input: InputManager;
+  saves: SaveStore;
+  player: CharacterController;
+  combat: CombatSystem;
+  upgrades: UpgradeSystem;
+  difficulty: DifficultySystem;
+  /** Đưa mọi hệ thống gameplay về đầu ván. */
+  resetSystems(): void;
+  /** Có tuỳ chọn Debug nào đang làm ván dễ đi không. Chúng còn hiệu lực từ ván trước. */
+  hasDebugAdvantage(): boolean;
+}
+
+export interface RunChoice {
+  preset: PresetId;
+  stage: StageId;
+}
+
+/** Nhân vật và màn của ô đang dùng. Nhân vật đang bị ẩn thì về mặc định. */
+export function loadChoice(saves: SaveStore): RunChoice {
+  const save = saves.loadSlot(saves.activeSlot);
+  return {
+    preset: save && SELECTABLE_PRESETS.includes(save.preset) ? save.preset : DEFAULT_PRESET,
+    stage: save?.stage ?? DEFAULT_STAGE,
+  };
+}
+
+/**
+ * Luồng của một ván: menu, chơi, tạm dừng, chọn thẻ khi lên cấp, có kết quả, tổng kết, chơi lại. Không biết gì về cảnh vẽ
+ * và cách từng hệ thống hoạt động; `SandboxEngine` đọc các cờ ở đây để biết frame này có chạy gameplay không.
+ */
+export class RunFlow {
+  private currentPhase: FlowPhase = 'MENU';
+  private currentStage: StageId;
+  /** Ván đã có kết quả. Trong `BOSS_FLOW.ending` giây đầu, `phase` vẫn là PLAYING và game chạy chậm lại. */
+  private result: 'VICTORY' | 'GAME_OVER' | null = null;
+  private endingTime = 0;
+  /** Chốt lúc có kết quả, nên những gì xảy ra trong lúc chạy chậm không được tính. */
+  private summary: RunSummary | null = null;
+  /** Ván này đã dùng công cụ Debug làm dễ đi, nên không được tính kỷ lục. */
+  private isAssisted = false;
+  private paused = false;
+  private levelingUp = false;
+  private levelUpTurn = 0;
+
+  constructor(private readonly context: RunFlowContext, stage: StageId) {
+    this.currentStage = stage;
+    context.events.on('xp:collected', (xp) => this.addXp(xp));
+  }
+
+  get phase(): FlowPhase {
+    return this.currentPhase;
+  }
+  get outcome(): 'VICTORY' | 'GAME_OVER' | null {
+    return this.result;
+  }
+  /** Đang trong ván và chưa có kết quả. */
+  get isRunning(): boolean {
+    return this.currentPhase === 'PLAYING' && !this.result;
+  }
+  /** Người chơi đang tạm dừng. Khác với `isLevelingUp`, là lúc chờ chọn thẻ. */
+  get isPaused(): boolean {
+    return this.paused;
+  }
+  /** Đang chờ người chơi chọn thẻ. */
+  get isLevelingUp(): boolean {
+    return this.levelingUp;
+  }
+  /** Mọi hệ thống đứng yên: đang tạm dừng, đang chọn thẻ, hoặc bảng tổng kết đang mở. */
+  get isFrozen(): boolean {
+    return this.paused || this.levelingUp || this.currentPhase === 'VICTORY' || this.currentPhase === 'GAME_OVER';
+  }
+
+  /** Bắt đầu ván mới ở màn này. Đang chơi dở thì bỏ ván cũ. */
+  start(stage: StageId = this.currentStage): void {
+    const { saves, player, difficulty } = this.context;
+    const preset = player.preset.id;
+    this.currentStage = stage;
+    saves.rememberChoice(saves.activeSlot, preset, stage);
+    this.emitSave();
+    difficulty.load(STAGES[stage]);
+    this.reset(preset);
+    this.setPhase('PLAYING');
+  }
+
+  openMenu(): void {
+    this.reset(this.context.player.preset.id);
+    this.setPhase('MENU');
+  }
+
+  /** Đổi nhân vật. Mỗi nhân vật có vũ khí khởi đầu riêng, nên đang chơi thì ván phải bắt đầu lại. */
+  changePreset(preset: PresetId): void {
+    this.reset(preset);
+    if (this.currentPhase !== 'MENU') this.setPhase('PLAYING');
+  }
+
+  /** Chỉ đổi ô lưu được ở menu. */
+  selectSlot(slot: number): void {
+    if (this.currentPhase === 'MENU' && this.context.saves.selectSlot(slot)) this.openSlot();
+  }
+
+  deleteSlot(slot: number): void {
+    const { saves } = this.context;
+    if (this.currentPhase !== 'MENU') return;
+    saves.deleteSlot(slot);
+    if (slot === saves.activeSlot) this.openSlot();
+    else this.emitSave();
+  }
+
+  /** Từ đây ván này không được tính kỷ lục. */
+  markAssisted(): void {
+    this.isAssisted = true;
+  }
+
+  setPaused(isPaused: boolean): void {
+    const { audio, input, bus } = this.context;
+    if (isPaused === this.paused || (isPaused && (this.levelingUp || !this.isRunning))) return;
+    this.paused = isPaused;
+    if (isPaused) audio.stopChannel();
+    // Phím nhấn trong lúc dừng không được thành đòn khi chạy tiếp.
+    else input.clearPresses();
+    audio.setMusicDucked(isPaused);
+    bus.emit('pause:change', { isPaused });
+  }
+
+  /** Dừng game và đưa ra các thẻ, nếu có lần lên cấp đang chờ. Gọi ở đầu frame, khi mọi hệ thống đã xong lượt trước. */
+  offerPending(): void {
+    if (this.isRunning && this.context.upgrades.hasPending && !this.levelingUp) this.offerUpgrades();
+  }
+
+  rerollUpgrades(): void {
+    const choices = this.levelingUp ? this.context.upgrades.reroll() : null;
+    if (!choices) return;
+    this.context.audio.play('gem');
+    this.emitOffer(choices);
+  }
+
+  skipUpgrade(): void {
+    if (!this.levelingUp || !this.context.upgrades.skip()) return;
+    this.context.player.heal(SKIP_HEAL);
+    this.continueAfterChoice();
+  }
+
+  chooseUpgrade(index: number): void {
+    const { upgrades, combat, difficulty, player } = this.context;
+    if (!this.levelingUp || !upgrades.choose(index)) return;
+    combat.ledger.track(upgrades.weaponLevels, difficulty.time);
+    player.refreshModifiers();
+    this.emitProgress();
+    this.continueAfterChoice();
+  }
+
+  /** Ván vừa có kết quả. Kết quả đến trước được giữ, nên không thể vừa thắng vừa thua. */
+  finish(outcome: 'VICTORY' | 'GAME_OVER'): void {
+    if (!this.isRunning) return;
+    const { input, audio, events } = this.context;
+    this.result = outcome;
+    this.endingTime = BOSS_FLOW.ending;
+    this.summary = this.closeRun(outcome === 'VICTORY');
+    input.setEnabled(false);
+    audio.stopChannel();
+    // Nhường chỗ cho tiếng báo thắng hoặc thua.
+    audio.playMusic(null);
+    events.emit('run:ended', outcome);
+  }
+
+  /**
+   * Đếm lùi tới lúc hiện bảng tổng kết.
+   * @param dt thời gian thực
+   */
+  advanceEnding(dt: number): void {
+    if (!this.result) return;
+    this.endingTime -= dt;
+    if (this.endingTime > 0) return;
+    this.currentPhase = this.result;
+    this.context.audio.play(this.result === 'VICTORY' ? 'victory' : 'defeat');
+    this.emitFlow();
+  }
+
+  emitProgress(): void {
+    const { level, isMaxLevel, weaponLevels } = this.context.upgrades;
+    this.context.bus.emit('progress:change', { level, isMaxLevel, weapons: { ...weaponLevels } });
+  }
+
+  emitSave(): void {
+    const { saves, bus } = this.context;
+    bus.emit('save:change', { slot: saves.activeSlot, slots: saves.loadSlots(), isPersistent: saves.isPersistent });
+  }
+
+  emitFlow(): void {
+    const { currentPhase: phase, currentStage: stage } = this;
+    this.context.bus.emit('flow:change', { phase, stage, summary: phase === this.result ? this.summary : null });
+  }
+
+  /** Đưa lựa chọn của ô đang dùng ra màn hình bắt đầu. */
+  private openSlot(): void {
+    const { preset, stage } = loadChoice(this.context.saves);
+    this.currentStage = stage;
+    this.reset(preset);
+    this.emitSave();
+    this.emitFlow();
+  }
+
+  private setPhase(phase: FlowPhase): void {
+    const { audio, input, events } = this.context;
+    this.currentPhase = phase;
+    audio.playMusic(phase === 'MENU' ? 'menu' : 'stage');
+    input.setEnabled(phase === 'PLAYING');
+    events.emit('phase:changed', phase);
+    this.emitFlow();
+  }
+
+  /** Đưa mọi thứ về đầu ván. */
+  private reset(preset: PresetId): void {
+    const { bus, player, combat, upgrades, resetSystems, hasDebugAdvantage } = this.context;
+    this.result = this.summary = null;
+    upgrades.reset(preset);
+    resetSystems();
+    combat.ledger.track(upgrades.weaponLevels, 0);
+    this.isAssisted = hasDebugAdvantage();
+    player.setPreset(preset);
+    player.position.set(0, 0, 0);
+    player.rig.root.visible = true;
+    bus.emit('preset:change', { preset });
+    this.emitProgress();
+    if (this.levelingUp) this.resume();
+    this.setPaused(false);
+  }
+
+  /** Ghi kỷ lục và lập bảng tổng kết. */
+  private closeRun(isVictory: boolean): RunSummary {
+    const { isAssisted, currentStage: stage } = this;
+    const { saves, player, combat, difficulty, upgrades } = this.context;
+    const seconds = difficulty.time;
+    const { kills, ledger } = combat;
+    const newRecords = isAssisted
+      ? []
+      : saves.recordRun(saves.activeSlot, { stage, preset: player.preset.id, isVictory, seconds, kills });
+    this.emitSave();
+    return { seconds, kills, level: upgrades.level, damage: ledger.report(seconds), newRecords, isAssisted };
+  }
+
+  private addXp(xp: number): void {
+    const { upgrades, events } = this.context;
+    const { level } = upgrades;
+    upgrades.addXp(xp);
+    if (upgrades.level === level) return;
+    this.emitProgress();
+    events.emit('level:up', upgrades.level);
+  }
+
+  /** Mọi thứ đã tối đa thì chỉ hồi máu và chạy tiếp. */
+  private offerUpgrades(): void {
+    const { upgrades, audio, player } = this.context;
+    const choices = upgrades.roll();
+    audio.play('levelUp');
+    if (choices.length === 0) {
+      player.heal(MAXED_HEAL);
+      return;
+    }
+    this.levelingUp = true;
+    audio.stopChannel();
+    audio.setMusicDucked(true);
+    this.emitOffer(choices);
+  }
+
+  private emitOffer(choices: readonly UpgradeChoice[]): void {
+    const { level, rerollsLeft, canReroll, skipsLeft } = this.context.upgrades;
+    this.context.bus.emit('levelup:change', {
+      level, turn: ++this.levelUpTurn, choices, rerolls: rerollsLeft, canReroll, skips: skipsLeft,
+    });
+  }
+
+  private continueAfterChoice(): void {
+    this.levelingUp = false;
+    // Lên nhiều cấp một lúc thì bốc tiếp ngay, không để game chạy xen giữa.
+    if (this.context.upgrades.hasPending) this.offerUpgrades();
+    if (!this.levelingUp) this.resume();
+  }
+
+  private resume(): void {
+    this.levelingUp = false;
+    this.context.audio.setMusicDucked(false);
+    this.context.input.clearPresses();
+    this.context.bus.emit('levelup:change', null);
+  }
+}

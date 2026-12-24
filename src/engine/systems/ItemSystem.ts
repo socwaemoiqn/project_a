@@ -1,8 +1,11 @@
 import * as THREE from 'three';
-import { ITEM_REACH, ITEMS, MAX_ITEMS, type ItemId } from '../../data/items';
+import { ITEM_IDS, ITEM_REACH, ITEMS, MAX_ITEMS, type ItemId } from '../../data/items';
 import { ObjectPool, type Poolable } from '../core/ObjectPool';
+import { fillRecord } from '../core/records';
+import type { RunEvents } from '../core/RunEvents';
 import { paintPixels, SpriteBatch } from '../entities/SpriteBatch';
-import type { VFXManager } from '../sandbox/VFXManager';
+import type { FrameContext, GameSystem } from './GameSystem';
+import { applyItem, type ItemEffectContext } from './ItemEffects';
 
 interface Item extends Poolable {
   id: ItemId;
@@ -11,13 +14,10 @@ interface Item extends Poolable {
   readonly position: THREE.Vector3;
 }
 
-export interface ItemContext {
-  vfx: VFXManager;
-  /** @returns false nếu lúc này chưa cần, ví dụ máu đang đầy. Vật phẩm sẽ nằm lại trên sân. */
-  onPick(id: ItemId): boolean;
+export interface ItemContext extends ItemEffectContext {
+  events: RunEvents;
 }
 
-const ITEM_IDS = Object.keys(ITEMS) as ItemId[];
 const POP_TIME = 0.4;
 const REST_HEIGHT = 0.5;
 const SPARKLE_INTERVAL = 0.18;
@@ -63,14 +63,14 @@ const ART: Readonly<Record<ItemId, { rows: readonly string[]; palette: Readonly<
 };
 
 /** Vật phẩm hiếm rơi từ quái, phải tự đi tới nhặt. */
-export class ItemSystem {
+export class ItemSystem implements GameSystem {
   readonly group = new THREE.Group();
   private readonly items = new ObjectPool<Item>(MAX_ITEMS, () => ({
     poolIndex: -1, id: 'dan_duoc', age: 0, sparkleTime: 0, position: new THREE.Vector3(),
   }));
   private readonly batches: Readonly<Record<ItemId, SpriteBatch>>;
   /** Số giây còn lại trước khi mỗi loại được rơi tiếp. */
-  private readonly cooldowns: Record<ItemId, number> = { dan_duoc: 0, tu_linh_phu: 0 };
+  private readonly cooldowns: Record<ItemId, number> = fillRecord(ITEM_IDS, 0);
 
   constructor(private readonly context: ItemContext) {
     const createBatch = (id: ItemId): SpriteBatch => {
@@ -79,7 +79,10 @@ export class ItemSystem {
       this.group.add(batch.mesh);
       return batch;
     };
-    this.batches = { dan_duoc: createBatch('dan_duoc'), tu_linh_phu: createBatch('tu_linh_phu') };
+    this.batches = Object.fromEntries(ITEM_IDS.map((id) => [id, createBatch(id)])) as Record<ItemId, SpriteBatch>;
+    context.events.on('enemy:killed', ({ position, isBoss }) => {
+      if (!isBoss) this.roll(position.x, position.z);
+    });
   }
 
   /** Gọi mỗi khi diệt một con quái. Mỗi con rơi nhiều nhất một vật phẩm. */
@@ -96,14 +99,13 @@ export class ItemSystem {
     }
   }
 
-  clear(): void {
-    const { active } = this.items;
-    for (let i = active.length - 1; i >= 0; i--) this.items.release(active[i]);
+  reset(): void {
+    this.items.releaseAll();
     for (const id of ITEM_IDS) this.cooldowns[id] = 0;
   }
 
-  update(dt: number, target: THREE.Vector3, billboard: THREE.Quaternion): void {
-    const { vfx, onPick } = this.context;
+  update(dt: number, { billboard }: FrameContext): void {
+    const { vfx, events, player: { position: target } } = this.context;
     const { active } = this.items;
     for (const id of ITEM_IDS) {
       this.cooldowns[id] = Math.max(0, this.cooldowns[id] - dt);
@@ -115,8 +117,9 @@ export class ItemSystem {
       const { position } = item;
       item.age += dt;
       const isNear = Math.hypot(target.x - position.x, target.z - position.z) <= ITEM_REACH;
-      if (isNear && item.age >= POP_TIME && onPick(item.id)) {
+      if (isNear && item.age >= POP_TIME && applyItem(item.id, this.context)) {
         this.items.release(item);
+        events.emit('item:used', item.id);
         continue;
       }
       const pop = Math.sin(Math.min(1, item.age / POP_TIME) * Math.PI) * 0.8;

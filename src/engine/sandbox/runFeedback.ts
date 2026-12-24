@@ -1,0 +1,50 @@
+import { ITEMS } from '../../data/items';
+import { BOSS_FLOW } from '../../data/stages';
+import type { AudioSFX, SfxName } from '../core/AudioSFX';
+import type { RunEvents } from '../core/RunEvents';
+import type { Enemy } from '../entities/Enemy';
+import type { VFXManager } from './VFXManager';
+
+export interface RunFeedbackContext {
+  audio: AudioSFX;
+  vfx: VFXManager;
+  shake(amount: number): void;
+  /** Đồng hồ thực, tính bằng giây. */
+  now(): number;
+}
+
+/** Các tiếng lặp dày không được phát sát nhau hơn mức này, tính bằng giây thực. */
+const SOUND_GAP = 0.06;
+
+/** Hình ảnh, âm thanh và rung cho những việc chung của ván. Phản hồi cho hành động của nhân vật nằm ở `PlayerActions`. */
+export function connectRunFeedback(events: RunEvents, { audio, vfx, shake, now }: RunFeedbackContext): void {
+  /** Phát tiếng này nếu lần trước đã đủ lâu. */
+  const throttled = (name: SfxName): (() => void) => {
+    let playedAt = 0;
+    return () => {
+      if (now() - playedAt < SOUND_GAP) return;
+      playedAt = now();
+      audio.play(name);
+    };
+  };
+  const playSlay = throttled('slay');
+  const playGem = throttled('gem');
+  const roar = ({ position, definition }: Enemy): void => {
+    vfx.bossBlast(position.x, position.z, BOSS_FLOW.arriveRadius, definition.color);
+    audio.play('bossRoar');
+    shake(1);
+  };
+
+  events.on('enemy:killed', (enemy) => {
+    if (enemy.isBoss) roar(enemy);
+    else playSlay();
+  });
+  events.on('xp:collected', playGem);
+  events.on('item:used', (id) => audio.play(ITEMS[id].sound));
+  events.on('wave:started', () => audio.play('wave'));
+  events.on('boss:warned', () => {
+    audio.play('bossWarning');
+    audio.playMusic('boss');
+  });
+  events.on('boss:landed', roar);
+}

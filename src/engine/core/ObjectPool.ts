@@ -43,4 +43,9 @@ export class ObjectPool<T extends Poolable> {
     item.poolIndex = -1;
     this.free.push(item);
   }
+
+  /** Trả hết các phần tử đang dùng. */
+  releaseAll(): void {
+    for (let i = this.used.length - 1; i >= 0; i--) this.release(this.used[i]);
+  }
 }

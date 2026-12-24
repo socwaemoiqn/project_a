@@ -28,6 +28,7 @@ React + TypeScript + Vite + Three.js. Đây là nền móng cho một game Survi
 | `npm run build` | Kiểm tra kiểu và build production |
 | `npm run check:docs` | Kiểm tra trang dev `#/dev` có khớp với code và version có khớp `CHANGELOG.md` không |
 | `npm run playtest` | Tự chơi thử các tình huống chính bằng Edge hoặc Chrome có sẵn, khoảng một phút. Thêm `-- <tên bài>` để chạy riêng |
+| `npm run trace` | Chơi bốn trận có seed cố định và so vết với mốc trên máy. Trước khi refactor engine thì lưu mốc bằng `-- --save`, sửa xong chạy lại: phải trùng khớp, hoặc giải thích được vì sao lệch |
 | `npm run music` | Tạo lại nhạc nền trong `public/assets/music/` sau khi sửa `scripts/music/` |
 | `py build_spritesheet.py <ảnh>` | Xoá nền ảnh 4x4 và xuất ra `public/assets/characters/<tên ảnh>/` |
 
@@ -38,7 +39,7 @@ React + TypeScript + Vite + Three.js. Đây là nền móng cho một game Survi
 ```
 src/data/        Dữ liệu tinh chỉnh và chữ UI. Không có logic, không có Three.js.
 src/engine/      TypeScript + Three.js thuần. Không bao giờ import React hay src/components/.
-  core/          EventBus, InputManager, AudioSFX, MusicPlayer, AssetRegistry, ObjectPool, SpatialHashGrid,
+  core/          EventBus, RunEvents (sự kiện nội bộ của ván), InputManager, AudioSFX, MusicPlayer, AssetRegistry, ObjectPool, SpatialHashGrid,
                  SaveStore (cài đặt, ô lưu, kỷ lục), bagua (hoạ tiết Bát Quái)
   character/     CharacterPartsFactory, ModularCharacterRig, SpriteSheetRig, CharacterAnimator,
                  CharacterController
@@ -47,9 +48,11 @@ src/engine/      TypeScript + Three.js thuần. Không bao giờ import React ha
   systems/       SpawnSystem (đợt quái, di chuyển, tách bầy), CombatSystem (sát thương hai chiều),
                  DamageLedger (sát thương theo nguồn), EnemyAttackSystem (đòn riêng có cảnh báo), EnemyBulletSystem (đạn của quái),
                  BossSystem (cảnh báo, giáng lâm), OffscreenTracker (hướng quái ngoài khung hình),
-                 DifficultySystem (độ khó và XP theo thời gian của màn),
-                 WeaponSystem (vũ khí tự động), DragonSystem (Giáng Long Chưởng), BaguaSystem (Bát Hoang Lục Hợp), PickupSystem (Linh Thạch), ItemSystem (vật phẩm rơi), UpgradeSystem (XP, bốc thẻ)
-  sandbox/       SandboxEngine (nơi lắp ráp và vòng lặp), ArenaBuilder, TrainingDummy,
+                 DifficultySystem (độ khó và XP theo thời gian của màn), GameSystem (interface chung),
+                 enemySpecials (từng kiểu đòn của quái), StatSheet (chỉ số gộp từ nhiều nguồn), ItemEffects (tác dụng vật phẩm),
+                 WeaponSystem (vũ khí tự động) và weapons/ (từng kiểu vũ khí), DragonSystem (Giáng Long Chưởng), BaguaSystem (Bát Hoang Lục Hợp), PickupSystem (Linh Thạch), ItemSystem (vật phẩm rơi), UpgradeSystem (XP, bốc thẻ)
+  sandbox/       SandboxEngine (nơi lắp ráp và vòng lặp), RunFlow (luồng của ván), CameraRig (camera, sương, rung),
+                 PlayerActions (hành động của người chơi thành đòn và phản hồi), runFeedback, ArenaBuilder, TrainingDummy,
                  VFXManager, SpriteEffects (hiệu ứng sprite sheet, đang thử), DamageNumbers
 src/dev/         Trang dev #/dev (tra thông số, mô tả file, kế hoạch, nhật ký). Có cả trên host, nạp riêng khi mở; mã nguồn và `docs/` hiện ở đó là công khai.
 src/components/  UI React. Chỉ import từ engine những gì cần để mount và dùng bus.
@@ -64,19 +67,21 @@ src/components/  UI React. Chỉ import từ engine những gì cần để moun
 - Phụ thuộc trong module nhân vật đi một chiều: `CharacterController` điều khiển `CharacterAnimator` (trạng thái và tư thế, không có Three.js) và `ModularCharacterRig` (mesh, không có luật chơi). Bất kỳ `CharacterIntent` nào cũng điều khiển được controller: hiện tại là `InputManager` của người chơi, sau này là AI.
 - Mỗi nhân vật chỉ có một cửa nhận sát thương: `CharacterController.receiveHit`. Những thứ người chơi đánh trúng được thì triển khai `CombatTarget`. Mục tiêu lẻ đăng ký qua `SandboxEngine.addTarget`; `TrainingDummy` là ví dụ mẫu, gồm cả cách báo trước đòn đánh bằng `Telegraph`.
 - Quái trong bầy không đăng ký từng con: `Enemy` nằm trong `ObjectPool`, `SpawnSystem` dựng lại `SpatialHashGrid` mỗi frame và `CombatSystem` tìm mục tiêu qua lưới. Chỉ số trong lưới là chỉ số của `pool.active`, nên chỉ được `release` trong `SpawnSystem.update`, trước khi dựng lưới.
-- Đòn riêng của quái khai báo ở mảng `specials` trong `src/data/enemies.ts` (nhiều đòn thì luân phiên) và chạy qua `EnemyAttackSystem`. Mọi đòn của bầy lên người chơi đi qua `CombatSystem.hitPlayer`, nơi gọi `receiveHit` rồi xử lý đỡ đòn và thời gian nghỉ của bầy.
+- Đòn riêng của quái khai báo ở mảng `specials` trong `src/data/enemies.ts` (nhiều đòn thì luân phiên) và chạy qua `EnemyAttackSystem`. Phần riêng của mỗi kiểu đòn (vùng cảnh báo, lúc tung đòn, dáng) nằm ở `enemySpecials.ts`; khác biệt giữa boss và quái thường là dữ liệu (`isMajor`, `isSteadfast`, `sound`, `shake`), không hỏi `isBoss`. Mọi đòn của bầy lên người chơi đi qua `CombatSystem.hitPlayer`, nơi gọi `receiveHit` rồi xử lý đỡ đòn và thời gian nghỉ của bầy.
 - Độ khó chỉ có một nơi: đường cong trong `src/data/difficulty.ts`, áp dụng bởi `DifficultySystem`. Độ khó đi theo phần thời gian đã qua của màn (`PRESSURE`), không theo số đợt. Chỉ số trong `enemies.ts` là chỉ số lúc mở màn; số con mỗi đợt, máu, sát thương và XP cần cho từng cấp đều tự tính từ `durationMinutes` và `maxLevel` trong `STAGES`. Quái, boss hay màn mới phải đi qua đó, và kiểm tra bằng skill `balance-game`.
-- Màn khai báo ở `STAGES` trong `src/data/stages.ts`. Hết `durationMinutes` thì `SpawnSystem` ngừng ra đợt và `BossSystem` gọi boss. Boss là một `Enemy` trong pool chung với `rank: 'boss'`, không khựng khi trúng đòn, chỉ cú choáng của đỡ hoàn hảo mới ngắt được đòn.
-- Vòng chơi nằm ở `SandboxEngine.phase` (`MENU`, `PLAYING`, `VICTORY`, `GAME_OVER`), phát qua `flow:change`. `finish` chốt kết quả, rồi `BOSS_FLOW.ending` giây sau bảng tổng kết mới hiện. Hệ thống mới có trạng thái của ván phải được đặt lại trong `resetRun`.
-- Vũ khí tự động khai báo trong `src/data/weapons.ts` và chạy qua `WeaponSystem`. Chúng gây sát thương bằng `CombatSystem.hurt`, cửa chung với đòn chém và chiêu (tham số `style` quyết định hiệu ứng), nên quái chết kiểu nào cũng rơi Linh Thạch qua `onKill`.
+- Màn khai báo ở `STAGES` trong `src/data/stages.ts`. Hết `durationMinutes` thì `SpawnSystem` ngừng ra đợt và `BossSystem` gọi boss. Boss là một `Enemy` trong pool chung với `rank: 'boss'` và `isSteadfast`: không khựng khi trúng đòn, chỉ cú choáng của đỡ hoàn hảo mới ngắt được đòn.
+- Vòng chơi nằm ở `RunFlow.phase` (`MENU`, `PLAYING`, `VICTORY`, `GAME_OVER`), phát qua `flow:change`. `finish` chốt kết quả, rồi `BOSS_FLOW.ending` giây sau bảng tổng kết mới hiện.
+- Hệ thống gameplay mới triển khai `GameSystem` và thêm vào danh sách `systems` của `SandboxEngine`, đúng thứ tự cần chạy. Vậy là đủ để được cập nhật, dừng khi tạm dừng và đặt lại đầu ván; `reset` phải xoá mọi trạng thái của ván.
+- Việc nhiều nơi trong engine cùng quan tâm (quái chết, boss, nhặt đồ, lên cấp, kết thúc ván) đi qua `RunEvents`, không thêm callback mới vào `SandboxEngine`. `EventBus` chỉ dành cho ranh giới engine/UI. Object trong sự kiện nằm trong pool, nên chỉ đọc ngay lúc nhận.
+- Vũ khí tự động khai báo trong `src/data/weapons.ts` và chạy qua `WeaponSystem`. Trường `type` chọn lớp trong `systems/weapons/`, mỗi vũ khí một instance giữ trạng thái riêng, và lớp đó không được nhắc tới mã của một vũ khí cụ thể. Chúng gây sát thương bằng `CombatSystem.hurt`, `blast` (nổ tròn) hoặc `pierce` (bay xuyên), cửa chung với đòn chém và chiêu (tham số `style` quyết định hiệu ứng), nên quái chết kiểu nào cũng rơi Linh Thạch qua sự kiện `enemy:killed`. Không giữ kết quả tìm mục tiêu trong mảng dùng chung khi đang gây sát thương.
 - Mọi lời gọi `CombatSystem.hurt` và mọi `Strike` phải khai báo `source`, để `DamageLedger` tính công đúng trong bảng tổng kết. Nguồn mới thì thêm vào `DamageSource`.
 - Chỉ `SaveStore` được chạm vào `localStorage`. Dữ liệu lưu dùng mã ổn định; đổi mã hoặc cấu trúc thì thêm bước vào cuối `SLOT_MIGRATIONS` hoặc `SETTINGS_MIGRATIONS`. Không ghi theo từng frame.
 - HUD trong trận có hai bản, chọn bằng media query trong `global.css`: máy có chuột dùng `BattleBar` và `StageBar`, cảm ứng dùng `ActionPad`, `VirtualJoystick`, `ProgressHUD` và số liệu trong `GameHUD`. Phím chiêu đổi ở `InputManager` thì sửa cả `SKILL_SLOTS` trong `BattleBar`.
-- Lệnh Debug nào làm ván dễ đi phải đặt `isAssisted` trong `SandboxEngine`, để ván đó không tính kỷ lục.
+- Lệnh Debug nào làm ván dễ đi phải gọi `RunFlow.markAssisted`, để ván đó không tính kỷ lục.
 - Nhạc nền là file AAC tạo sẵn, không tổng hợp lúc chơi vì quá nặng. Engine chỉ gọi `AudioSFX.playMusic` và `setMusicDucked`.
 - Mỗi ván mang tối đa `WEAPON_SLOTS` vũ khí. Dạng tiến hoá là cấp kế sau cấp cuối của `levels`, khai báo ở `evolution`.
-- Tu vi là các hệ số nhân trong `UpgradeSystem.stats`. `CharacterController` nhận chúng qua `CharacterModifiers`; không sửa trực tiếp preset.
-- Trạng thái LEVEL_UP: `SandboxEngine` ngừng gọi `simulate` nhưng vẫn vẽ, cho tới khi nhận `cmd:upgrade` hoặc `cmd:skip`. Tạm dừng (`cmd:pause`) cũng theo cách này. Hệ thống gameplay mới phải được gọi trong `simulate` để dừng theo.
+- Hệ số chỉ số của người chơi nằm ở `StatSheet.values`, gộp từ nhiều nguồn có tên; tu vi là nguồn `passives`. Nguồn mới (trang bị, thẻ bùa, cảnh giới) gọi `StatSheet.set` rồi `CharacterController.refreshModifiers`, không sửa vũ khí, chiêu hay preset.
+- Trạng thái LEVEL_UP: `SandboxEngine` ngừng gọi `simulate` cho tới khi nhận `cmd:upgrade` hoặc `cmd:skip`. Tạm dừng (`cmd:pause`) và bảng tổng kết cũng theo cách này (`RunFlow.isFrozen`). Lúc đó sân không được vẽ lại, trừ khi camera còn trôi; đổi thứ gì nhìn thấy được từ ngoài `simulate` thì gọi `requestRender`. Mất WebGL context giữa ván thì tự tạm dừng.
 - Quái không dùng rig nhiều part. `EnemyRenderer` vẽ mỗi loại bằng một `InstancedMesh`, vẫn theo quy tắc billboard, `alphaTest` và `customDepthMaterial`.
 
 ### Trạng thái animation

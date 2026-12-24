@@ -4,7 +4,7 @@
 
 **Cần có trước:** Phase 5. **Phải xong trước:** Phase 6. **Cỡ:** vừa.
 
-## Kết quả rà code (bản 0.16.1)
+## Kết quả rà code (bản 0.16.1, trước khi làm phase này)
 
 ### Đã mở rộng tốt, giữ nguyên
 
@@ -38,45 +38,47 @@
 | Người chơi không thấy gì mới sau phase này | Mất thời gian trước khi có tính năng | Có dời mục 6 ra sau Phase 6 không |
 | Dễ làm khung quá tổng quát | Code khó hiểu hơn trước | Danh sách kiểu tối thiểu thật sự cần cho Phase 6 |
 
-- [ ] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
+- [x] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
+
+Quyết định ngày 2026-12-24: làm mục 0 đến 7 trong một lần, chia thành bảy bước, mỗi bước so với vết trận đấu có seed cố định (`npm run trace`) và chạy lại bài chơi thử. Thêm hai thay đổi nhìn thấy được: ngừng vẽ lại sân khi game đứng yên, và tự tạm dừng khi mất WebGL context. Mục 8 để riêng cho đợt sau.
 
 ## Checklist theo thứ tự
 
 ### 0. Chốt mốc so sánh
-- [ ] Chạy bài chơi thử của Phase 5 và ghi kết quả máy chơi thử trước khi sửa.
+- [x] Chạy bài chơi thử của Phase 5 và lưu vết của bốn trận có seed cố định trước khi sửa. Sửa xong, máy chơi thử chạy cùng seed trọn màn 10 phút trên bản cũ và bản mới ra kết quả giống hệt.
 
 ### 1. Bảng chỉ số có nhiều nguồn
-- [ ] Một lớp giữ chỉ số cuối cùng, nhận nhiều nguồn: nhân vật, tu vi, Thẻ Nghịch Thiên, sau này là cảnh giới và trang bị.
-- [ ] Mỗi nguồn khai báo dạng dữ liệu: chỉ số nào, cộng hay nhân, bao nhiêu. Ghi rõ thứ tự tính.
-- [ ] Chỉ tính lại khi có nguồn thay đổi, không tính theo từng frame.
-- [ ] Mọi nơi đang nhân sát thương và hồi chiêu đọc từ đây.
+- [x] Một lớp giữ chỉ số cuối cùng, nhận nhiều nguồn: nhân vật, tu vi, Thẻ Nghịch Thiên, sau này là cảnh giới và trang bị.
+- [x] Mỗi nguồn khai báo dạng dữ liệu: chỉ số nào, cộng hay nhân, bao nhiêu. Ghi rõ thứ tự tính.
+- [x] Chỉ tính lại khi có nguồn thay đổi, không tính theo từng frame.
+- [x] Mọi nơi đang nhân sát thương và hồi chiêu đọc từ đây.
 
 ### 2. Vũ khí theo kiểu hoạt động
-- [ ] Mỗi vũ khí trong dữ liệu có trường kiểu: bắn thẳng, bay quanh, nổ theo nhịp, sét, bay ra rồi về.
-- [ ] `WeaponSystem` có một bộ xử lý cho mỗi kiểu, và trạng thái riêng cho từng vũ khí. Hai vũ khí cùng kiểu chạy được cùng lúc.
-- [ ] Âm thanh và hình đạn cũng khai báo trong dữ liệu.
-- [ ] Thử bằng một vũ khí tạm chỉ thêm bằng dữ liệu, rồi bỏ đi.
+- [x] Mỗi vũ khí trong dữ liệu có trường kiểu: bắn thẳng, bay quanh, nổ theo nhịp, sét, bay ra rồi về.
+- [x] `WeaponSystem` có một bộ xử lý cho mỗi kiểu, và trạng thái riêng cho từng vũ khí. Hai vũ khí cùng kiểu chạy được cùng lúc.
+- [x] Âm thanh và hình đạn cũng khai báo trong dữ liệu.
+- [x] Thử bằng một vũ khí tạm chỉ thêm bằng dữ liệu, rồi bỏ đi.
 
 ### 3. Đòn của quái theo kiểu
-- [ ] Mỗi kiểu đòn là một bộ xử lý riêng, gồm cảnh báo, lúc tung đòn, lúc kết thúc, dáng của quái và âm thanh.
-- [ ] Một đòn dùng được nhiều vùng cảnh báo, lấy từ pool chung.
-- [ ] Khác biệt giữa boss và quái thường nằm trong dữ liệu, ví dụ có bị khựng không, thay vì hỏi `isBoss`.
+- [x] Mỗi kiểu đòn là một bộ xử lý riêng, gồm cảnh báo, lúc tung đòn, lúc kết thúc, dáng của quái và âm thanh.
+- [x] Một đòn dùng được nhiều vùng cảnh báo, lấy từ pool chung.
+- [x] Khác biệt giữa boss và quái thường nằm trong dữ liệu, ví dụ có bị khựng không, thay vì hỏi `isBoss`.
 
 ### 4. Hiệu ứng của vật phẩm
-- [ ] Vật phẩm khai báo hiệu ứng trong dữ liệu: hồi máu, hút linh khí, mở rương.
-- [ ] Thiếu bộ xử lý thì TypeScript báo lỗi, không rơi vào nhánh mặc định.
+- [x] Vật phẩm khai báo hiệu ứng trong dữ liệu: hồi máu, hút linh khí. Mở rương thêm cùng Phase 6.
+- [x] Thiếu bộ xử lý thì TypeScript báo lỗi, không rơi vào nhánh mặc định.
 
 ### 5. Sự kiện trong ván
-- [ ] Kênh sự kiện nội bộ của engine: quái chết, boss xuất hiện, nhặt đồ, lên cấp, kết thúc ván.
-- [ ] Tách khỏi `EventBus` của UI. Không cấp phát object mới khi quái chết, vì có lúc chết hàng chục con một giây.
+- [x] Kênh sự kiện nội bộ của engine: quái chết, boss xuất hiện, nhặt đồ, lên cấp, kết thúc ván.
+- [x] Tách khỏi `EventBus` của UI. Không cấp phát object mới khi quái chết, vì có lúc chết hàng chục con một giây.
 
 ### 6. Gọn lại SandboxEngine
-- [ ] Các hệ thống của ván theo một interface chung có `update`, `reset` và `dispose`, đăng ký vào một danh sách có thứ tự.
-- [ ] Tách phần điều khiển ván (bắt đầu, thắng, thua, đặt lại) thành lớp riêng, để Phase 8B thêm chế độ thôn bên cạnh.
-- [ ] Giữ một vòng `requestAnimationFrame` duy nhất và quy tắc dispose hiện có.
+- [x] Các hệ thống của ván theo một interface chung có `update`, `reset` và `dispose`, đăng ký vào một danh sách có thứ tự.
+- [x] Tách phần điều khiển ván (bắt đầu, thắng, thua, đặt lại) thành lớp riêng, để Phase 8B thêm chế độ thôn bên cạnh.
+- [x] Giữ một vòng `requestAnimationFrame` duy nhất và quy tắc dispose hiện có.
 
 ### 7. Cập nhật tài liệu
-- [ ] Sửa `CLAUDE.md`, trang `#/dev` và skill `add-game-content` theo cách làm mới.
+- [x] Sửa `CLAUDE.md`, trang `#/dev` và skill `add-game-content` theo cách làm mới.
 
 ### 8. Chuẩn bị cho trang admin
 - [ ] Số liệu của vũ khí, quái, boss và đòn đặt trong dữ liệu có khuôn (schema), có kiểm tra lỗi khi nạp. Sai kiểu hoặc thiếu trường thì báo rõ, không chạy với giá trị hỏng.
@@ -94,9 +96,7 @@ Mục tiêu của đợt này không phải là trang admin. Chỉ là để sau
 
 ## Cần chốt
 
-| Câu hỏi | Gợi ý |
-| --- | --- |
-| Làm hết một lần hay chia theo phase cần dùng | Làm mục 0 đến 5 trước Phase 6. Mục 6 có thể dời tới trước Phase 8 nếu muốn thấy tính năng mới sớm |
+Đã chốt: mục 0 đến 7 làm trong một lần ở bản 0.27.1. Mục 8 chưa hẹn lịch.
 
 ## Backlog của phase
 

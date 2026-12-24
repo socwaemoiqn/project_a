@@ -1,6 +1,13 @@
 /** `dan_duoc` là Đan Dược hồi máu, `tu_linh_phu` là Tụ Linh Phù hút hết Linh Thạch trên sân. */
 export type ItemId = 'dan_duoc' | 'tu_linh_phu';
 
+/** Tác dụng khi nhặt. Kiểu mới cần một bộ xử lý cùng tên trong `ItemEffects`, thiếu thì TypeScript báo lỗi. */
+export type ItemEffect =
+  /** Hồi chừng này phần máu tối đa. Máu đang đầy thì không nhặt, để dành lại trên sân. */
+  | { kind: 'heal'; ratio: number }
+  /** Hút hết Linh Thạch trên sân. */
+  | { kind: 'attract' };
+
 export interface ItemDefinition {
   /** Tỉ lệ rơi mỗi khi diệt một con quái bất kỳ, 0..1. */
   dropChance: number;
@@ -11,15 +18,17 @@ export interface ItemDefinition {
   dropCooldown: number;
   /** Màu tia sáng quanh vật phẩm. */
   color: number;
+  /** Tiếng khi nhặt, là tên trong `AudioSFX`. */
+  sound: 'heal' | 'talisman';
+  effect: ItemEffect;
 }
 
 export const ITEMS: Readonly<Record<ItemId, ItemDefinition>> = {
-  dan_duoc: { dropChance: 0.04, dropCooldown: 25, color: 0xff6a5a },
-  tu_linh_phu: { dropChance: 0.015, dropCooldown: 50, color: 0xffd75a },
+  dan_duoc: { dropChance: 0.04, dropCooldown: 25, color: 0xff6a5a, sound: 'heal', effect: { kind: 'heal', ratio: 0.25 } },
+  tu_linh_phu: { dropChance: 0.015, dropCooldown: 50, color: 0xffd75a, sound: 'talisman', effect: { kind: 'attract' } },
 };
 
-/** Đan Dược hồi chừng này phần máu tối đa. Máu đang đầy thì không nhặt, để dành lại trên sân. */
-export const PILL_HEAL = 0.25;
+export const ITEM_IDS = Object.keys(ITEMS) as ItemId[];
 
 /** Số vật phẩm tối đa nằm trên sân. Đầy thì không rơi thêm. */
 export const MAX_ITEMS = 8;

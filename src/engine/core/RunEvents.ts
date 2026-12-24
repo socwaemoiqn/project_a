@@ -1,0 +1,56 @@
+import type { BossId } from '../../data/enemies';
+import type { ItemId } from '../../data/items';
+import type { Enemy } from '../entities/Enemy';
+import type { FlowPhase } from './EventBus';
+
+/** Những việc xảy ra trong ván mà nhiều nơi trong engine cùng quan tâm. Không đi ra UI; việc đó của `EventBus`. */
+export interface RunEventMap {
+  /** Object nằm trong pool, chỉ đọc ngay lúc nhận chứ không giữ lại. */
+  'enemy:killed': Enemy;
+  /** Đợt mới bắt đầu, đếm từ 1. */
+  'wave:started': number;
+  /** Cả bầy vừa tan biến và đợt quái về từ đầu. */
+  'horde:restarted': null;
+  /** Hết giờ của màn, tới lượt boss. */
+  'boss:due': null;
+  /** Còn `BOSS_FLOW.warning` giây nữa boss mới xuất hiện. */
+  'boss:warned': BossId;
+  /** Boss vừa vào sân và đang rơi xuống. */
+  'boss:appeared': Enemy;
+  /** Boss vừa chạm đất và bắt đầu đánh. */
+  'boss:landed': Enemy;
+  'xp:collected': number;
+  /** Vật phẩm đã được nhặt và có tác dụng. */
+  'item:used': ItemId;
+  /** Cấp mới. Thẻ được đưa ra ở đầu frame sau. */
+  'level:up': number;
+  /** Ván vừa có kết quả. Kỷ lục và bảng tổng kết đã chốt xong. */
+  'run:ended': 'VICTORY' | 'GAME_OVER';
+  'phase:changed': FlowPhase;
+}
+
+type Handler<K extends keyof RunEventMap> = (payload: RunEventMap[K]) => void;
+
+/**
+ * Kênh sự kiện nội bộ của engine. Người nghe được gọi ngay, theo đúng thứ tự đăng ký. Phát sự kiện không cấp phát bộ nhớ,
+ * nên gọi được cả trăm lần trong một frame. Mọi đăng ký sống cùng engine, nên không cần huỷ từng cái.
+ */
+export class RunEvents {
+  private readonly handlers = new Map<keyof RunEventMap, Handler<never>[]>();
+
+  on<K extends keyof RunEventMap>(name: K, handler: Handler<K>): void {
+    const list = this.handlers.get(name);
+    if (list) list.push(handler as Handler<never>);
+    else this.handlers.set(name, [handler as Handler<never>]);
+  }
+
+  emit<K extends keyof RunEventMap>(name: K, payload: RunEventMap[K]): void {
+    const list = this.handlers.get(name);
+    if (!list) return;
+    for (const handler of list) (handler as Handler<K>)(payload);
+  }
+
+  dispose(): void {
+    this.handlers.clear();
+  }
+}

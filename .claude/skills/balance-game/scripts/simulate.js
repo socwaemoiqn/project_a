@@ -73,10 +73,10 @@ async (page) => {
     };
     const steps = minutes * 3600;
     let bossStep = null, bossDeaths = 0;
-    for (let step = 1; step <= steps + bossLimit * 60 && !e.outcome; step++) {
+    for (let step = 1; step <= steps + bossLimit * 60 && !e.run.outcome; step++) {
       while (upgrades.hasPending) {
-        if (!e.isLevelingUp) e.offerUpgrades();
-        if (!e.isLevelingUp) continue;
+        if (!e.run.isLevelingUp) e.run.offerUpgrades();
+        if (!e.run.isLevelingUp) continue;
         // Người chơi thật chọn khá ngẫu nhiên nhưng nghiêng về vũ khí.
         const weapon = upgrades.offered.findIndex((choice) => choice.kind === 'weapon');
         const index = weapon >= 0 && Math.random() < 0.65 ? weapon : Math.floor(Math.random() * upgrades.offered.length);
@@ -131,7 +131,7 @@ async (page) => {
     delete player.receiveHit;
     delete combat.hurt;
     e.input.setVirtualMove(0, 0);
-    const bossSeconds = e.outcome === 'VICTORY' ? (e.difficulty.time - minutes * 60) : bossLimit;
+    const bossSeconds = e.run.outcome === 'VICTORY' ? (e.difficulty.time - minutes * 60) : bossLimit;
     bossDeaths = deaths - bossDeaths;
     const evolved = Object.values(upgrades.weaponLevels).filter((level) => level > 5).length;
     return { rows, marks, maxedAt, minutes, evolved, bossSeconds, bossDeaths, weapons: { ...upgrades.weaponLevels } };

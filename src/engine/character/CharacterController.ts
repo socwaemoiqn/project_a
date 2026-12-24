@@ -35,7 +35,7 @@ export interface IncomingHit {
 /** `PERFECT_BLOCK` là đỡ đúng lúc vừa dựng trận; animation vẫn là BLOCK_IMPACT. */
 export type HitResult = 'HIT' | 'BLOCK_IMPACT' | 'PERFECT_BLOCK' | 'IGNORED';
 
-/** Hệ số nhân từ tu vi, gốc là 1. Bên ngoài giữ object này và gọi `refreshModifiers` sau khi đổi. */
+/** Hệ số nhân lấy từ `StatSheet`, gốc là 1. Bên ngoài giữ object này và gọi `refreshModifiers` sau khi đổi. */
 export interface CharacterModifiers {
   readonly moveSpeed: number;
   readonly maxHp: number;
@@ -247,19 +247,23 @@ export class CharacterController {
     return this.isBroken;
   }
 
-  /** Đổi ngoại hình và chỉ số. Hồi đầy HP, linh lực và chiêu, rồi về IDLE. */
+  /** Đổi ngoại hình và chỉ số. Hồi đầy HP, linh lực và chiêu, bỏ mọi đà đang có, rồi về IDLE. */
   setPreset(preset: PresetId): void {
     this.config = CHARACTER_PRESETS[preset];
     this.rig.setPreset(preset);
     this.clearForced();
     this.animator.reset();
     this.cooldown = this.dragonRest = this.baguaRest = this.dashRest = this.dashTime = 0;
+    this.invulnerable = 0;
+    this.isBlinking = false;
+    this.velocity.set(0, 0);
+    this.knockback.set(0, 0);
     this.refillGuard();
     this.lastMaxHp = this.maxHp;
     this.setHp(this.maxHp);
   }
 
-  /** Gọi sau khi đổi hệ số tu vi. HP tối đa tăng bao nhiêu thì hồi bấy nhiêu. */
+  /** Gọi sau khi đổi một nguồn chỉ số. HP tối đa tăng bao nhiêu thì hồi bấy nhiêu. */
   refreshModifiers(): void {
     const gained = this.maxHp - this.lastMaxHp;
     this.lastMaxHp = this.maxHp;

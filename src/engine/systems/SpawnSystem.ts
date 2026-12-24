@@ -1,12 +1,15 @@
 import * as THREE from 'three';
 import { WAVE_RULES } from '../../data/difficulty';
-import { ENEMIES, HORDE, type EnemyId } from '../../data/enemies';
+import { ENEMIES, ENEMY_IDS, HORDE, MAX_ENEMY_RADIUS, type EnemyId } from '../../data/enemies';
 import type { CharacterController } from '../character/CharacterController';
 import type { ObjectPool } from '../core/ObjectPool';
+import { fillRecord } from '../core/records';
+import type { RunEvents } from '../core/RunEvents';
 import type { SpatialHashGrid } from '../core/SpatialHashGrid';
 import type { Enemy } from '../entities/Enemy';
 import type { ArenaBuilder } from '../sandbox/ArenaBuilder';
-import { ENEMY_IDS, type DifficultySystem } from './DifficultySystem';
+import type { DifficultySystem } from './DifficultySystem';
+import type { FrameContext, GameSystem } from './GameSystem';
 
 export interface SpawnContext {
   player: CharacterController;
@@ -17,13 +20,9 @@ export interface SpawnContext {
   camera: THREE.PerspectiveCamera;
   /** Quái ở xa hơn `fog.far` thì chìm hẳn trong sương, nên tính là ngoài tầm nhìn. */
   fog: THREE.Fog;
-  /** Đợt mới bắt đầu. Bằng 0 là ván vừa được đặt lại từ đầu. */
-  onWave(wave: number): void;
-  /** Hết giờ của màn: không còn đợt mới, tới lượt boss. */
-  onBossTime(): void;
+  events: RunEvents;
 }
 
-const MAX_ENEMY_RADIUS = Math.max(...ENEMY_IDS.map((id) => ENEMIES[id].radius));
 /** Dò điểm xuất hiện từ người chơi ra xa, theo đơn vị world. */
 const SEARCH = { from: 6, to: 48, step: 1.5, attempts: 12 } as const;
 /** Mép màn hình là 1. Phần dư chừa chỗ cho bề ngang và chiều cao của quái. */
@@ -39,7 +38,7 @@ const QUEUE_OVERLAP = 0.35;
  * pool, thả quái mới, di chuyển, dựng lưới, tách các con chồng nhau, rồi xử lý cột và tường. Lưới dựng ở đây
  * được `CombatSystem` dùng tiếp, và chỉ số trong lưới còn đúng cho đến lần `update` sau.
  */
-export class SpawnSystem {
+export class SpawnSystem implements GameSystem {
   private enabled = true;
   /** Đợt hiện tại, đếm từ 1. Bằng 0 là chưa bắt đầu. */
   private wave = 0;
@@ -50,7 +49,7 @@ export class SpawnSystem {
   private packInterval = 0;
   private breather: number = HORDE.breather;
   /** Số quái của mỗi loại còn chờ ra. */
-  private readonly queue = Object.fromEntries(ENEMY_IDS.map((id) => [id, 0])) as Record<EnemyId, number>;
+  private readonly queue = fillRecord(ENEMY_IDS, 0);
   private readonly neighbors: Int32Array;
   private readonly point = new THREE.Vector3();
   private readonly probe = new THREE.Vector3();
@@ -70,18 +69,18 @@ export class SpawnSystem {
   setEnabled(isEnabled: boolean): void {
     if (this.enabled === isEnabled) return;
     this.enabled = isEnabled;
-    this.restart();
+    this.reset();
   }
 
   /** Cả bầy tan biến và bắt đầu lại từ đợt 1, nếu đang bật. */
-  restart(): void {
+  reset(): void {
     this.wave = this.waveTime = this.packTime = 0;
     this.isBossPhase = false;
     this.breather = HORDE.breather;
     this.context.difficulty.restart();
     for (const id of ENEMY_IDS) this.queue[id] = 0;
     for (const enemy of this.context.enemies.active) enemy.vanish();
-    this.context.onWave(0);
+    this.context.events.emit('horde:restarted', null);
   }
 
   /** Thả ngay một lượng lớn quái, theo tỉ lệ của `WAVE_RULES.burstPressure`. Dùng để thử tải; quá sức chứa thì phần dư bị bỏ. */
@@ -104,11 +103,11 @@ export class SpawnSystem {
     this.isBossPhase = true;
     for (const id of ENEMY_IDS) this.queue[id] = 0;
     this.context.difficulty.beginWave();
-    this.context.onBossTime();
+    this.context.events.emit('boss:due', null);
   }
 
-  /** @param isRunning False thì đồng hồ của màn đứng yên và không ra quái mới, ví dụ ở màn hình bắt đầu */
-  update(dt: number, isRunning: boolean): void {
+  /** Ngoài ván thì đồng hồ của màn đứng yên và không ra quái mới, nhưng bầy còn lại vẫn cử động. */
+  update(dt: number, { isRunning }: FrameContext): void {
     const { enemies, grid, player, arena } = this.context;
     const { active } = enemies;
     // Duyệt ngược vì release đưa phần tử cuối vào chỗ trống.
@@ -128,7 +127,7 @@ export class SpawnSystem {
     for (let i = 0; i < active.length; i++) {
       const enemy = active[i];
       // Đang lướt thì người chơi xuyên qua bầy; lướt xong quái mới bị đẩy ra.
-      if (enemy.isAlive && !enemy.isPouncing && !player.isDashing) this.keepOutOfPlayer(enemy);
+      if (enemy.isAlive && !enemy.isCharging && !player.isDashing) this.keepOutOfPlayer(enemy);
       this.collide(enemy, dt);
       enemy.updateVisuals(dt, enemy.isInside ? 0 : arena.wallHop(enemy.position.x, enemy.position.z, enemy.radius));
     }
@@ -170,7 +169,7 @@ export class SpawnSystem {
     difficulty.beginWave();
     difficulty.composeWave(this.queue);
     this.packInterval = difficulty.packIntervalOf(this.countQueue());
-    this.context.onWave(wave);
+    this.context.events.emit('wave:started', wave);
   }
 
   private countQueue(): number {
@@ -241,13 +240,13 @@ export class SpawnSystem {
     for (let i = 0; i < active.length; i++) active[i].crowding = 0;
     for (let i = 0; i < active.length; i++) {
       const a = active[i];
-      if (!a.isAlive || a.isPouncing) continue;
+      if (!a.isAlive || a.isCharging) continue;
       const count = grid.query(a.position.x, a.position.z, a.radius + MAX_ENEMY_RADIUS, this.neighbors);
       for (let n = 0; n < count; n++) {
         const j = this.neighbors[n];
         if (j <= i) continue; // Mỗi cặp chỉ xét một lần.
         const b = active[j];
-        if (b.isPouncing) continue;
+        if (b.isCharging) continue;
         let dx = b.position.x - a.position.x;
         let dz = b.position.z - a.position.z;
         const minimum = a.radius + b.radius;
@@ -284,8 +283,8 @@ export class SpawnSystem {
     const distance = Math.hypot(dx, dz);
     const minimum = player.preset.radius + enemy.radius;
     if (distance >= minimum) return;
-    if (enemy.isBoss) {
-      // Không xô được boss: người chơi mới là bên bị đẩy ra.
+    if (enemy.isSteadfast) {
+      // Không xô được con này: người chơi mới là bên bị đẩy ra.
       const shove = distance < 1e-4 ? 0 : (minimum - distance) / distance;
       player.position.x -= shove > 0 ? dx * shove : enemy.facing * minimum;
       player.position.z -= dz * shove;
