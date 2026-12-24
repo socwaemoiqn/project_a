@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Strings, SkillStat } from '../data/locale';
 import { PASSIVES, type PassiveId, type UpgradeChoice } from '../data/upgrades';
+import type { PresetId } from '../data/characterConfig';
 import { SKILL_IDS, SKILLS, type SkillId } from '../data/skills';
 import type { EventBus, LevelUpOffer } from '../engine/core/EventBus';
+import { ActionIcon } from './actionIcons';
 import { UpgradeIcon } from './upgradeIcons';
 
 interface LevelUpModalProps {
@@ -20,10 +22,12 @@ const CHOICE_KEYS: Readonly<Record<string, number>> = {
 /** Bảng chọn công pháp khi lên cấp. Game đứng yên cho tới khi gửi `cmd:upgrade` hoặc `cmd:skip`. */
 export function LevelUpModal({ bus, strings }: LevelUpModalProps) {
   const [offer, setOffer] = useState<LevelUpOffer | null>(null);
+  const [preset, setPreset] = useState<PresetId>('phamNhan');
   const dialog = useRef<HTMLDivElement>(null);
   const openedAt = useRef(0);
 
   useEffect(() => bus.on('levelup:change', setOffer, { replay: true }), [bus]);
+  useEffect(() => bus.on('preset:change', (event) => setPreset(event.preset), { replay: true }), [bus]);
 
   useEffect(() => {
     if (!offer) return;
@@ -53,6 +57,12 @@ export function LevelUpModal({ bus, strings }: LevelUpModalProps) {
       <div ref={dialog} className="levelup" role="dialog" aria-modal="true" aria-labelledby="levelup-title" tabIndex={-1}>
         <h1 id="levelup-title">{strings.levelUp}</h1>
         <p className="levelup-hint">{strings.level} {offer.level} · {strings.levelUpHint}</p>
+        {offer.unlocked.map((id) => (
+          <p key={id} className="levelup-unlocked" data-action={id}>
+            <ActionIcon id={id} />
+            {strings.specialUnlocked} <strong>{id === 'slam' ? strings.slams[preset] : strings[id]}</strong>
+          </p>
+        ))}
         {/* `key` theo lượt, nên lên hai cấp liền thì thẻ mới hiện lại từ đầu. */}
         <div key={offer.turn} className="levelup-cards">
           {offer.choices.map((choice, index) => {

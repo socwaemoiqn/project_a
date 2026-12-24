@@ -141,7 +141,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/data/skills.ts': {
     summary: 'Ý nghĩa từng trường và khuôn kiểm tra của skills.json, số ô kỹ năng và kỹ năng khởi đầu của mỗi nhân vật.',
-    tweaks: ['Chỉ số không nằm ở đây mà ở skills.json.', 'Thêm trường mới: khai báo trong interface, rồi thêm vào khuôn SKILL.', 'Số kỹ năng mang theo: SKILL_SLOTS.', 'Kỹ năng có sẵn lúc đầu: STARTING_SKILL.'],
+    tweaks: ['Chỉ số không nằm ở đây mà ở skills.json.', 'Thêm trường mới: khai báo trong interface, rồi thêm vào khuôn SKILL.', 'Số kỹ năng mang theo: SKILL_SLOTS.', 'Kỹ năng đặc biệt mở ở cấp mấy: SPECIAL_UNLOCK_LEVELS.', 'Kỹ năng có sẵn lúc đầu: STARTING_SKILL.'],
     related: ['src/data/skills.json', 'src/schema/dataSchema.ts', 'src/engine/systems/SkillSystem.ts', 'src/engine/systems/UpgradeSystem.ts', 'src/data/locale.ts'],
   },
   'src/data/upgrades.ts': {
@@ -582,7 +582,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/sandbox/SandboxEngine.ts'],
   },
   'src/engine/systems/UpgradeSystem.ts': {
-    summary: 'Luật lên cấp: cộng XP, bốc thẻ theo trọng số, đổi thẻ, bỏ qua, mở thẻ tối thượng, giữ cấp của kỹ năng và tu vi.',
+    summary: 'Luật lên cấp: cộng XP, bốc thẻ theo trọng số, đổi thẻ, bỏ qua, mở thẻ tối thượng, giữ cấp của kỹ năng và tu vi, mở kỹ năng đặc biệt theo cấp.',
     tweaks: ['Mọi con số nằm trong upgrades.ts và skills.ts.'],
     related: ['src/data/upgrades.ts', 'src/data/skills.ts', 'src/engine/sandbox/SandboxEngine.ts'],
   },

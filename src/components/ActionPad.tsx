@@ -1,5 +1,6 @@
-import { useEffect, useRef, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import type { Strings } from '../data/locale';
+import { SPECIAL_UNLOCK_LEVELS, type SpecialSkillId } from '../data/skills';
 import type { EventBus } from '../engine/core/EventBus';
 import type { InputManager, PressAction } from '../engine/core/InputManager';
 import { keepGameFocus } from './GameHUD';
@@ -28,6 +29,9 @@ export function ActionPad({ bus, input, strings }: ActionPadProps) {
   const dragonTimer = useRef<HTMLSpanElement>(null);
   const baguaTimer = useRef<HTMLSpanElement>(null);
   const dashTimer = useRef<HTMLSpanElement>(null);
+  const [level, setLevel] = useState(1);
+
+  useEffect(() => bus.on('progress:change', (event) => setLevel(event.level), { replay: true }), [bus]);
 
   // Dữ liệu liên tục: ghi thẳng vào DOM, không re-render.
   useEffect(
@@ -70,6 +74,7 @@ export function ActionPad({ bus, input, strings }: ActionPadProps) {
           key={action}
           type="button"
           className={`pad-button pad-${action}`}
+          data-locked={(action in SPECIAL_UNLOCK_LEVELS && level < SPECIAL_UNLOCK_LEVELS[action as SpecialSkillId]) || undefined}
           aria-label={labels[action]}
           onMouseDown={keepGameFocus}
           onPointerDown={(event) => pressAction(action, event)}

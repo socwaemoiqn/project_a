@@ -60,6 +60,11 @@ const start = async (page) => {
   await page.click('.start-menu .primary');
   await page.waitForFunction(() => window.engine.run.phase === 'PLAYING');
 };
+/** Lên thẳng cấp mở đủ kỹ năng đặc biệt, không qua chọn thẻ. */
+const unlockSpecials = (page) => page.evaluate(() => {
+  engine.upgrades.currentLevel = engine.upgrades.settledLevel = 5;
+  engine.run.emitProgress();
+});
 const look = (page, pick) => page.evaluate(pick);
 const menuButton = (page, index) => page.locator('.menu-links button').nth(index);
 const saved = (page, key) => page.evaluate((name) => JSON.parse(localStorage.getItem(name)), PREFIX + key);
@@ -227,6 +232,7 @@ test('nhạc: đổi bản theo menu, trong màn và boss, nhỏ lại khi tạm
 
 test('thắng: bảng sát thương khớp với máu quái đã mất, có kỷ lục', async (page) => {
   await start(page);
+  await unlockSpecials(page);
   await page.evaluate(() => {
     engine.player.invulnerable = 1e6;
     const { player, input, enemies } = engine;
@@ -315,6 +321,7 @@ test('đạn: trúng thì mất máu, đỡ thì giảm, lướt thì xuyên qua
 
 test('bát quái: qua đủ tám góc, bất tử, nổ một lần rồi về tâm, và hiện tên từng chiêu', async (page) => {
   await start(page);
+  await unlockSpecials(page);
   const run = await page.evaluate(() => {
     engine.bus.emit('cmd:horde', { isEnabled: false });
     const { player, bagua, input, combat } = engine;
@@ -365,8 +372,53 @@ test('bát quái: qua đủ tám góc, bất tử, nổ một lần rồi về t
   await page.waitForFunction(() => document.querySelector('.skill-title')?.textContent === 'Giáng Long Chưởng');
 });
 
+test('mở kỹ năng đặc biệt: rồng ở cấp 3, bát quái ở cấp 5, báo đúng một lần, chơi lại thì khoá lại', async (page) => {
+  await start(page);
+  await page.evaluate(() => { engine.bus.emit('cmd:horde', { isEnabled: false }); });
+  const locked = () => page.locator('.battle-action[data-locked]').evaluateAll((slots) => slots.map((slot) => slot.dataset.action));
+  /** Bấm cả hai phím, trả về những chiêu đã vào hồi. */
+  const tryCast = () => page.evaluate(() => ['dragon', 'bagua'].filter((action) => {
+    engine.input.press(action);
+    window.drive(3);
+    return engine.player[`${action}Cooldown`] > 0;
+  }));
+  /** Lên thêm chừng này cấp cùng lúc, trả về dòng báo mở ở từng lần chọn thẻ. */
+  const levelUp = async (count) => {
+    const notes = [];
+    await page.evaluate((levels) => {
+      const { upgrades, events } = engine;
+      let xp = 0;
+      for (let i = 0; i < levels; i++) xp += engine.difficulty.xpNeeded(upgrades.level + i);
+      events.emit('xp:collected', xp - upgrades.xp);
+    }, count);
+    for (let i = 0; i < count; i++) {
+      await page.waitForFunction(() => engine.run.isLevelingUp && document.querySelector('.levelup'));
+      await page.waitForTimeout(500);
+      notes.push(await page.locator('.levelup-unlocked strong').allTextContents());
+      await page.keyboard.press('1');
+      await page.waitForTimeout(50);
+    }
+    await page.waitForFunction(() => !engine.run.isLevelingUp);
+    return notes;
+  };
+  assert.deepEqual(await locked(), ['dragon', 'bagua']);
+  assert.deepEqual(await tryCast(), []);
+  assert.deepEqual(await levelUp(1), [[]]);
+  assert.deepEqual(await levelUp(1), [['Giáng Long Chưởng']]);
+  assert.deepEqual(await locked(), ['bagua']);
+  assert.deepEqual(await tryCast(), ['dragon']);
+  // Lên hai cấp một lúc: chỉ báo ở lần chọn đầu.
+  assert.deepEqual(await levelUp(2), [['Bát Hoang Lục Hợp'], []]);
+  assert.deepEqual(await locked(), []);
+  assert.ok((await tryCast()).includes('bagua'));
+  await page.evaluate(() => engine.bus.emit('cmd:start', { stage: 'trial' }));
+  await page.waitForFunction(() => document.querySelectorAll('.battle-action[data-locked]').length === 2);
+  assert.deepEqual(await tryCast(), []);
+});
+
 test('HUD: Q, E, R và bấm ô đều tung chiêu, ô quét hồi chiêu, R không đổi thẻ lúc lên cấp', async (page) => {
   await start(page);
+  await unlockSpecials(page);
   const cooling = (action) => page.waitForSelector(`.battle-action[data-action="${action}"][data-cooling="true"]`);
   const idle = () => page.waitForFunction(() => ['IDLE', 'MOVE'].includes(engine.player.animator.state));
   await page.evaluate(() => { engine.player.invulnerable = 1e6; });
@@ -412,6 +464,7 @@ test('thanh tiến trình: khớp với đồng hồ, đầy khi tới boss, pan
 
 test('chiêu đặc biệt: trúng đòn vẫn mất máu nhưng không bị ngắt, chiêu riêng thì bị ngắt, chết thì thôi', async (page) => {
   await start(page);
+  await unlockSpecials(page);
   const run = await page.evaluate(() => {
     engine.bus.emit('cmd:horde', { isEnabled: false });
     const { player, input, combat } = engine;

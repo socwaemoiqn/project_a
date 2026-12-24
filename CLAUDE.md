@@ -93,6 +93,7 @@ src/components/  UI React. Chỉ import từ engine những gì cần để moun
 - Lệnh Debug nào làm ván dễ đi phải gọi `RunFlow.markAssisted`, để ván đó không tính kỷ lục.
 - Nhạc nền là file AAC tạo sẵn, không tổng hợp lúc chơi vì quá nặng. Engine chỉ gọi `AudioSFX.playMusic` và `setMusicDucked`.
 - Mỗi ván mang tối đa `SKILL_SLOTS` kỹ năng thường. Dạng tối thượng là cấp kế sau cấp cuối của `levels`, khai báo ở `ultimate`.
+- Kỹ năng đặc biệt tự mở khi đạt cấp trong `SPECIAL_UNLOCK_LEVELS`. `UpgradeSystem.isUnlocked` giữ luật, `CharacterController` bỏ qua phím của chiêu còn khoá, HUD tự tính ô khoá từ cấp trong `progress:change`.
 - Hệ số chỉ số của người chơi nằm ở `StatSheet.values`, gộp từ nhiều nguồn có tên; tu vi là nguồn `passives`. Nguồn mới (trang bị, thẻ bùa, cảnh giới) gọi `StatSheet.set` rồi `CharacterController.refreshModifiers`, không sửa kỹ năng, chiêu hay preset.
 - Trạng thái LEVEL_UP: `SandboxEngine` ngừng gọi `simulate` cho tới khi nhận `cmd:upgrade` hoặc `cmd:skip`. Tạm dừng (`cmd:pause`) và bảng tổng kết cũng theo cách này (`RunFlow.isFrozen`). Lúc đó sân không được vẽ lại, trừ khi camera còn trôi; đổi thứ gì nhìn thấy được từ ngoài `simulate` thì gọi `requestRender`. Mất WebGL context giữa ván thì tự tạm dừng.
 - Quái không dùng rig nhiều part. `EnemyRenderer` vẽ mỗi loại bằng một `InstancedMesh`, vẫn theo quy tắc billboard, `alphaTest` và `customDepthMaterial`.

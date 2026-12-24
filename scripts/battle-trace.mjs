@@ -96,6 +96,9 @@ function play(name) {
   const start = () => bus.emit('cmd:start', { stage: 'trial' });
 
   start();
+  // Trừ trận lên cấp tự nhiên, các trận khác mở sẵn kỹ năng đặc biệt để vết có đủ mọi chiêu.
+  const unlock = () => { upgrades.currentLevel = upgrades.settledLevel = 5; };
+  if (name !== 'trial') unlock();
   if (name === 'trial') run(130, survive);
   if (name === 'boss') {
     setSkills(3);
@@ -115,12 +118,14 @@ function play(name) {
   if (name === 'restart') {
     for (const preset of ['phamNhan', 'spellCultivator']) {
       bus.emit('cmd:preset', { preset });
+      unlock();
       run(12, survive);
       bus.emit('cmd:horde-burst', { count: 120 });
       // Không né, không hồi máu: chết thật rồi chơi lại.
       run(30);
       outcomes.push(engine.run.outcome);
       start();
+      unlock();
       run(15);
     }
   }

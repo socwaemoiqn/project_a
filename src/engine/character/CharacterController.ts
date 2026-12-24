@@ -13,6 +13,7 @@ import {
 } from '../../data/characterConfig';
 import { BAGUA_STRIKE } from '../../data/baguaStrike';
 import { DRAGON_PALM } from '../../data/dragonPalm';
+import type { SpecialSkillId } from '../../data/skills';
 import type { AssetRegistry } from '../core/AssetRegistry';
 import type { CharacterIntent } from '../core/InputManager';
 import { CharacterAnimator, type CastKind } from './CharacterAnimator';
@@ -129,6 +130,8 @@ export class CharacterController {
     private readonly world: CollisionWorld,
     private readonly hooks: CharacterHooks,
     private readonly modifiers: CharacterModifiers,
+    /** False thì bấm phím của kỹ năng đặc biệt đó không có tác dụng. */
+    private readonly canUse: (id: SpecialSkillId) => boolean,
   ) {
     this.config = CHARACTER_PRESETS[preset];
     this.hp = this.lastMaxHp = this.maxHp;
@@ -419,9 +422,9 @@ export class CharacterController {
 
   private readActions(dt: number): void {
     if (this.intent.consume('attack')) this.attackBuffer = ANIMATION_TIMING.inputBuffer;
-    if (this.intent.consume('slam')) this.slamBuffer = ANIMATION_TIMING.inputBuffer;
-    if (this.intent.consume('dragon')) this.dragonBuffer = ANIMATION_TIMING.inputBuffer;
-    if (this.intent.consume('bagua')) this.baguaBuffer = ANIMATION_TIMING.inputBuffer;
+    if (this.intent.consume('slam') && this.canUse('slam')) this.slamBuffer = ANIMATION_TIMING.inputBuffer;
+    if (this.intent.consume('dragon') && this.canUse('dragon')) this.dragonBuffer = ANIMATION_TIMING.inputBuffer;
+    if (this.intent.consume('bagua') && this.canUse('bagua')) this.baguaBuffer = ANIMATION_TIMING.inputBuffer;
     if (this.intent.consume('dash')) this.dashBuffer = ANIMATION_TIMING.inputBuffer;
     if (this.dashBuffer > 0 && this.canDash) this.startDash();
     this.dashBuffer -= dt;
