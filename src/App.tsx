@@ -30,6 +30,7 @@ export function App() {
   const [input, setInput] = useState<InputManager | null>(null);
   const [flow, setFlow] = useState<EngineEvents['flow:change']>({ phase: 'MENU', stage: DEFAULT_STAGE, summary: null });
   const strings = LOCALES[lang];
+  const isPlaying = flow.phase === 'PLAYING';
 
   useEffect(() => bus.on('flow:change', setFlow, { replay: true }), [bus]);
 
@@ -41,7 +42,8 @@ export function App() {
   return (
     <>
       <GameCanvas bus={bus} errorText={strings.webglError} label={strings.title} onInputChange={setInput} />
-      {flow.phase !== 'MENU' && (
+      {/* HUD chỉ có trong trận, để không lộ ra sau bảng tổng kết. */}
+      {isPlaying && (
         <>
           <CombatOverlay bus={bus} strings={strings} />
           <SkillTitles bus={bus} strings={strings} />
@@ -49,13 +51,13 @@ export function App() {
           <ProgressHUD bus={bus} strings={strings} />
           <BossHUD bus={bus} strings={strings} />
           <GameHUD bus={bus} strings={strings} lang={lang} />
-          <DebugPanel bus={bus} strings={strings} />
           <VirtualJoystick input={input} label={strings.joystick} />
           <BattleBar bus={bus} input={input} strings={strings} />
           <ActionPad bus={bus} input={input} strings={strings} />
         </>
       )}
-      {flow.phase === 'PLAYING' && <PauseOverlay bus={bus} strings={strings} />}
+      {flow.phase !== 'MENU' && <DebugPanel bus={bus} strings={strings} />}
+      {isPlaying && <PauseOverlay bus={bus} strings={strings} />}
       <LevelUpModal bus={bus} strings={strings} />
       <MenuScreens bus={bus} strings={strings} lang={lang} flow={flow} />
     </>
