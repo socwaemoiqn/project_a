@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "enemies": {
+    "am_hon": {
+      "maxHp": 10,
+      "moveSpeed": 3.3,
+      "radius": 0.32,
+      "rank": "minion",
+      "spawn": { "from": 0, "share": 3 },
+      "contactDamage": 5,
+      "contactKnockback": 3.5,
+      "attackInterval": 0.9,
+      "knockbackResistance": 0,
+      "mass": 1,
+      "hover": 0.22,
+      "glow": 0.55,
+      "animationFps": 7,
+      "color": "#b06bff"
+    },
+    "yeu_lang": {
+      "maxHp": 28,
+      "moveSpeed": 2.5,
+      "radius": 0.45,
+      "rank": "minion",
+      "spawn": { "from": 1, "share": 4 },
+      "contactDamage": 9,
+      "contactKnockback": 5,
+      "attackInterval": 1.1,
+      "knockbackResistance": 0.25,
+      "mass": 2.5,
+      "hover": 0,
+      "glow": 0.18,
+      "animationFps": 9,
+      "color": "#ff4b3a",
+      "specials": [
+        {
+          "kind": "pounce",
+          "style": "leap",
+          "sound": "pounce",
+          "minRange": 1.8,
+          "maxRange": 4.4,
+          "windup": 0.6,
+          "speed": 12,
+          "distance": 5,
+          "damage": 14,
+          "knockback": 7,
+          "cooldown": 4,
+          "breakStun": 0.1
+        }
+      ]
+    },
+    "thach_ma": {
+      "maxHp": 130,
+      "moveSpeed": 1.25,
+      "radius": 0.75,
+      "rank": "elite",
+      "spawn": { "from": 2, "share": 3 },
+      "contactDamage": 18,
+      "contactKnockback": 8,
+      "attackInterval": 1.6,
+      "knockbackResistance": 0.85,
+      "mass": 12,
+      "hover": 0,
+      "glow": 0.12,
+      "animationFps": 5,
+      "color": "#ffa53a",
+      "specials": [
+        {
+          "kind": "slam",
+          "isMajor": true,
+          "sound": "quake",
+          "shake": 0.35,
+          "minRange": 0,
+          "maxRange": 2,
+          "windup": 1,
+          "radius": 2.3,
+          "damage": 24,
+          "knockback": 11,
+          "cooldown": 5,
+          "breakStun": 0.5
+        }
+      ]
+    },
+    "cuu_u_yeu_vuong": {
+      "maxHp": 1500,
+      "moveSpeed": 2.1,
+      "radius": 1.05,
+      "rank": "boss",
+      "contactDamage": 15,
+      "contactKnockback": 9,
+      "attackInterval": 1.4,
+      "knockbackResistance": 1,
+      "isSteadfast": true,
+      "mass": 60,
+      "hover": 0,
+      "glow": 0.3,
+      "animationFps": 5,
+      "color": "#ff2d4a",
+      "specials": [
+        {
+          "kind": "pounce",
+          "style": "charge",
+          "isMajor": true,
+          "sound": "bossDash",
+          "shake": 0.35,
+          "minRange": 0,
+          "windup": 1,
+          "speed": 17,
+          "distance": 11,
+          "damage": 26,
+          "knockback": 12,
+          "cooldown": 2.4,
+          "breakStun": 1
+        },
+        {
+          "kind": "nova",
+          "isMajor": true,
+          "sound": "bloodShot",
+          "shake": 0.35,
+          "minRange": 0,
+          "windup": 1,
+          "radius": 2.6,
+          "count": 14,
+          "volleys": 2,
+          "volleyGap": 0.45,
+          "speed": 6,
+          "range": 16,
+          "bulletRadius": 0.32,
+          "damage": 12,
+          "knockback": 5,
+          "cooldown": 2.4,
+          "breakStun": 1
+        }
+      ]
+    }
+  }
+}

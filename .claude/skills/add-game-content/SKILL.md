@@ -13,11 +13,11 @@ Nội dung là dữ liệu có kiểu trong `src/data/`. Engine đọc dữ li�
 | --- | --- | --- |
 | Preset trang bị hoặc nhân vật | `CHARACTER_PRESETS` trong `src/data/characterConfig.ts`, cùng hình vẽ | Có |
 | Chỉ số vũ khí của một preset | trường `weapon` của preset (`WeaponPreset`) | Có |
-| Quái | `ENEMIES` trong `src/data/enemies.ts`, cùng hình vẽ | Có |
+| Quái | `src/data/enemies.json`, cùng hình vẽ | Có |
 | Đợt quái, độ khó | `WAVE_RULES`, `POWER_CURVE` trong `src/data/difficulty.ts` | Có, xem skill `balance-game` |
 | Màn | `STAGES` trong `src/data/stages.ts`, tên trong `stages` của `locale.ts` | Có |
-| Boss | `BossId` và `ENEMIES` trong `src/data/enemies.ts`, gắn vào màn ở `STAGES[id].boss` | Có, chưa có phase |
-| Vũ khí tự động | `WEAPONS` trong `src/data/weapons.ts` | Có |
+| Boss | `src/data/enemies.json` và `BossId` trong `enemies.ts`, gắn vào màn ở `STAGES[id].boss` | Có, chưa có phase |
+| Vũ khí tự động | `src/data/weapons.json` | Có |
 | Tu vi bị động | `PASSIVES` trong `src/data/upgrades.ts` | Có |
 | Vật phẩm rơi | `ITEMS` trong `src/data/items.ts`, hình trong `ItemSystem.ts`. Tác dụng là trường `effect`; kiểu tác dụng mới cần một bộ xử lý trong `ItemEffects.ts` | Có |
 
@@ -29,9 +29,10 @@ Nếu người dùng không cho chỉ số, chọn giá trị dựa theo các m�
 
 Quy tắc chung:
 
-- [ ] Id viết lower camelCase (riêng `EnemyId` và `WeaponId` dùng snake_case theo yêu cầu của người dùng, ví dụ `am_hon`) và thuộc một union các string literal.
+- [ ] Id viết lower camelCase (riêng `EnemyId` và `WeaponId` dùng snake_case theo yêu cầu của người dùng, ví dụ `am_hon`) và thuộc một union các string literal. Hai kiểu này tự lấy từ key trong JSON.
 - [ ] Bảng có kiểu `Readonly<Record<Id, Definition>>`, để mục bị thiếu hoặc sai tên không biên dịch được.
-- [ ] Ghi rõ đơn vị trong comment tiếng Việt: giây, đơn vị world, radian, tỉ lệ 0..1. Màu là số `0xrrggbb`.
+- [ ] Ghi rõ đơn vị trong comment tiếng Việt: giây, đơn vị world, radian, tỉ lệ 0..1. Màu là số `0xrrggbb`, trong JSON là chuỗi `"#rrggbb"`.
+- [ ] JSON không có comment: ý nghĩa của trường ghi ở interface trong file `.ts` cùng tên. Trường mới thêm vào cả interface và khuôn (`WEAPON`, `ENEMY`, `SPECIAL`).
 - [ ] File dữ liệu không import Three.js, không chứa hàm hay tên hiển thị.
 - [ ] Không dùng `any`, ép kiểu `as` hay `@ts-ignore` để nhét dữ liệu cho vừa. Hãy sửa kiểu.
 
@@ -53,16 +54,16 @@ Quy tắc chung:
 
 ### Quái hoặc boss
 
-- [ ] Mọi đòn trong `specials` có `windup` đủ để người chơi kịp phản ứng (boss: 1 giây). Kiểu đòn có sẵn (`pounce`, `slam`, `nova`) chỉ cần dữ liệu; kiểu mới thêm vào `EnemySpecial` và một mục trong `BEHAVIORS` của `enemySpecials.ts`.
-- [ ] Quái thường: thêm id vào `EnemyId` và `ENEMIES`, gồm `rank` và `spawn`. Số con mỗi đợt, XP và độ khó theo màn tự tính. Thêm hình vào `ART` trong `src/engine/entities/enemyArt.ts` (một hàng frame, quay mặt sang phải, trục giữa là trục lật). `EnemyRenderer` tự tạo batch.
-- [ ] Boss: thêm id vào `BossId`, mục trong `ENEMIES` với `rank: 'boss'`, không có `spawn`, `knockbackResistance: 1`, `isSteadfast: true`, và hình trong `ART`. Thêm tên và câu cảnh báo vào `bosses` ở cả `vi` và `en`. `BossSystem` lấy boss từ pool chung và nhân `DifficultySystem.scaleFor('boss')`, không dùng `addTarget`.
+- [ ] Mọi đòn trong `specials` có `windup` đủ để người chơi kịp phản ứng (boss: 1 giây). Kiểu đòn có sẵn (`pounce`, `slam`, `nova`) chỉ cần dữ liệu; kiểu mới thêm vào `EnemySpecial`, khuôn `SPECIAL` và một mục trong `BEHAVIORS` của `enemySpecials.ts`.
+- [ ] Quái thường: thêm một mục vào `enemies.json`, gồm `rank` và `spawn`. Số con mỗi đợt, XP và độ khó theo màn tự tính. Thêm hình vào `ART` trong `src/engine/entities/enemyArt.ts` (một hàng frame, quay mặt sang phải, trục giữa là trục lật). `EnemyRenderer` tự tạo batch.
+- [ ] Boss: thêm một mục vào `enemies.json` và id vào `BossId`, với `rank: 'boss'`, không có `spawn`, `knockbackResistance: 1`, `isSteadfast: true`, và hình trong `ART`. Thêm tên và câu cảnh báo vào `bosses` ở cả `vi` và `en`. `BossSystem` lấy boss từ pool chung và nhân `DifficultySystem.scaleFor('boss')`, không dùng `addTarget`.
 - [ ] Chạy máy chơi thử theo skill `balance-game`.
 
 ### Vũ khí tự động và tu vi
 
-- [ ] Thêm id vào `WeaponId` hoặc `PassiveId`, rồi mục trong `WEAPONS` hoặc `PASSIVES`. Trình biên dịch chỉ ra các bảng còn thiếu: hình trong `weaponIcons.tsx`, chữ trong `locale.ts` (`upgrades` và `evolutions`).
+- [ ] Vũ khí: thêm một mục vào `weapons.json`. Tu vi: thêm id vào `PassiveId` và mục trong `PASSIVES`. Trình biên dịch chỉ ra các bảng còn thiếu: hình trong `weaponIcons.tsx`, chữ trong `locale.ts` (`upgrades` và `evolutions`).
 - [ ] Vũ khí phải có `evolution` gắn với một tu vi chưa vũ khí nào dùng, vì thẻ tu vi chỉ hiện một vũ khí đi kèm. Chỉ số mới muốn hiện trên thẻ thì thêm vào `WeaponStat`.
-- [ ] Vũ khí thuộc kiểu có sẵn (`type`: `projectile`, `orbit`, `pulse`, `lightning`, `boomerang`) không cần sửa `src/engine/`. Kiểu mới cần một lớp con của `WeaponBehavior` trong `systems/weapons/` và một nhánh trong `createBehavior`.
+- [ ] Vũ khí thuộc kiểu có sẵn (`type`: `projectile`, `orbit`, `pulse`, `lightning`, `boomerang`) không cần sửa `src/engine/`. Kiểu mới cần khai báo trong `weapons.ts` (interface và khuôn), một lớp con của `WeaponBehavior` trong `systems/weapons/` và một nhánh trong `createBehavior`.
 - [ ] Thêm màu `[data-weapon='...']` trong `global.css`. **Trình biên dịch không phát hiện nếu bạn quên bước này.**
 - [ ] Tu vi chọn chỉ số bằng trường `stat`. Chỉ số mới thêm vào `src/data/stats.ts`.
 
@@ -72,7 +73,7 @@ Quy tắc chung:
 - [ ] `npx tsc --noEmit` đạt.
 - [ ] `npm run build` đạt.
 - [ ] Cập nhật trang dev theo skill `dev-docs-sync`; `npm run check:docs` đạt.
-- [ ] Chứng minh kiểu dữ liệu bảo vệ được mục mới: tạm xoá một trường bắt buộc, xác nhận `npx tsc --noEmit` báo lỗi, rồi khôi phục và chạy lại.
+- [ ] Chứng minh kiểu dữ liệu bảo vệ được mục mới: tạm xoá một trường bắt buộc, xác nhận `npx tsc --noEmit` báo lỗi (với JSON là `npm run build`), rồi khôi phục và chạy lại.
 - [ ] Nếu nội dung nhìn thấy được, chạy `npm run dev` và kiểm tra mọi trạng thái ở 0.1x trong inspector, quay mặt cả hai hướng. Kiểm tra bóng đổ theo đúng dáng và tên hiện đúng ở cả VI và EN.
 
 ## 4. Báo cáo

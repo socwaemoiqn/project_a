@@ -31,22 +31,29 @@ interface ObjectEntry {
 const DECLARATION = /^(?:export )?(const|class|interface|type|function) ([A-Za-z_$][\w$]*)/gm;
 const MAX_VALUE_LENGTH = 90;
 
-/** Mọi khai báo cấp cao nhất của một file, theo thứ tự xuất hiện. */
+/** File JSON là một object duy nhất, không có khai báo nào. */
+const isJson = (source: string): boolean => source.startsWith('{');
+
+/** Mọi khai báo cấp cao nhất của một file, theo thứ tự xuất hiện. Với JSON là các key ngoài cùng. */
 export function listDeclarations(source: string): Declaration[] {
+  if (isJson(source)) {
+    return [...objectEntries(source, 0)].map(({ key, start, valueStart }) => ({
+      name: key, kind: 'json', keys: listKeys(source, valueStart), ...describe(source, start, valueStart),
+    }));
+  }
   return [...source.matchAll(DECLARATION)].map((match) => {
     const [, kind, name] = match;
     const valueStart = kind === 'const' ? constValueStart(source, match.index) : -1;
-    const keys = [...objectEntries(source, valueStart)].map((entry) => ({
-      name: entry.key,
-      ...describe(source, entry.start, entry.valueStart),
-    }));
-    return { name, kind, keys, ...describe(source, match.index, valueStart) };
+    return { name, kind, keys: listKeys(source, valueStart), ...describe(source, match.index, valueStart) };
   });
 }
 
+const listKeys = (source: string, open: number): NamedSymbol[] =>
+  [...objectEntries(source, open)].map(({ key, start, valueStart }) => ({ name: key, ...describe(source, start, valueStart) }));
+
 /**
  * Tìm ký hiệu theo đường dẫn: `HIT_STOP_SCALE`, `TRAINING_DUMMY.slash.damage`, `AudioSFX.play`
- * (thành viên của class hoặc interface), hoặc `--accent` (biến CSS).
+ * (thành viên của class hoặc interface), `--accent` (biến CSS), hoặc `weapons.ngu_kiem` (key trong JSON).
  */
 export function findSymbol(source: string, path: string): SymbolInfo | null {
   if (path.startsWith('--')) {
@@ -54,13 +61,18 @@ export function findSymbol(source: string, path: string): SymbolInfo | null {
     return match && describe(source, match.index + match[0].indexOf('--'), match.index + match[0].length);
   }
 
+  if (isJson(source)) return findKey(source, path.split('.'), 0, 0);
+
   const [name, ...keys] = path.split('.');
   const declaration = [...source.matchAll(DECLARATION)].find((match) => match[2] === name);
   if (!declaration) return null;
   if (declaration[1] !== 'const') return keys.length > 1 ? null : findMember(source, declaration.index, keys[0]);
 
-  let start = declaration.index;
-  let valueStart = constValueStart(source, start);
+  return findKey(source, keys, declaration.index, constValueStart(source, declaration.index));
+}
+
+/** Đi theo từng key vào trong object bắt đầu tại `valueStart`. */
+function findKey(source: string, keys: readonly string[], start: number, valueStart: number): SymbolInfo | null {
   for (const key of keys) {
     const entry = [...objectEntries(source, valueStart)].find((item) => item.key === key);
     if (!entry) return null;
@@ -88,16 +100,11 @@ function constValueStart(source: string, start: number): number {
 /** Các cặp `key: value` ở cấp ngoài cùng của object literal bắt đầu tại `open`. Rỗng nếu ở đó không phải object. */
 function* objectEntries(source: string, open: number): Generator<ObjectEntry> {
   if (source[open] !== '{') return;
-  const property = /([\w$]+)\s*:\s*/y;
+  // Key trong JSON có dấu nháy kép.
+  const property = /"?([\w$]+)"?\s*:\s*/y;
   let isKeyExpected = true;
   let i = open + 1;
   while (i < source.length) {
-    const next = skipToken(source, i);
-    if (next > i) {
-      i = next;
-      continue;
-    }
-    if (source[i] === '}') return;
     property.lastIndex = i;
     const match = isKeyExpected ? property.exec(source) : null;
     if (match) {
@@ -107,6 +114,12 @@ function* objectEntries(source: string, open: number): Generator<ObjectEntry> {
       isKeyExpected = false;
       continue;
     }
+    const next = skipToken(source, i);
+    if (next > i) {
+      i = next;
+      continue;
+    }
+    if (source[i] === '}') return;
     if (source[i] === ',') isKeyExpected = true;
     i = '{[('.includes(source[i]) ? skipBrackets(source, i) : i + 1;
   }

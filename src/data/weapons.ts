@@ -1,13 +1,19 @@
 import type { PresetId } from './characterConfig';
-import type { PassiveId } from './upgrades';
+import {
+  atLeastZero, color, count, listOf, loadData, object, oneOf, optional, positive, variants, wholeNumber, type Field,
+} from '../schema/dataSchema';
+import { PASSIVE_IDS, type PassiveId } from './upgrades';
+import raw from './weapons.json';
 
 /**
  * Vũ khí tự động. Mỗi phần tử của `levels` là chỉ số trọn vẹn của một cấp, cấp 1 đứng đầu. Dạng tiến hoá là cấp kế
  * sau cấp cuối của `levels`. Thời gian tính bằng giây, khoảng cách theo đơn vị world.
+ *
+ * Số liệu nằm trong `weapons.json`. File này khai báo ý nghĩa từng trường và khuôn để kiểm tra số liệu lúc nạp.
  */
 
-/** Ngự Kiếm Thuật, Hộ Thân Kiếm Trận, Thanh Liên Trận, Thiên Lôi Phù và Phong Hoả Luân. */
-export type WeaponId = 'ngu_kiem' | 'kiem_tran' | 'thanh_lien' | 'thien_loi' | 'phong_luan';
+/** Mã của từng vũ khí, lấy từ `weapons.json`. Tên hiển thị nằm trong `locale.ts`. */
+export type WeaponId = keyof typeof raw.weapons;
 
 /** Nguồn sát thương của người chơi: từng vũ khí tự động, đòn chém, chiêu riêng, Giáng Long Chưởng và Bát Hoang Lục Hợp. */
 export type DamageSource = WeaponId | 'slash' | 'skill' | 'dragon' | 'bagua';
@@ -20,7 +26,7 @@ export interface ProjectileLevel {
   count: number;
   /** Số mục tiêu xuyên qua thêm sau mục tiêu đầu tiên. */
   pierce: number;
-  /** Góc giữa hai kiếm liền nhau, radian. Bỏ trống thì dùng `spread` của vũ khí. */
+  /** Góc giữa hai kiếm liền nhau, radian. Bỏ trống thì dùng `spread` của vũ khí. Bằng 2π / `count` thì toả đều cả vòng. */
   spread?: number;
 }
 
@@ -72,10 +78,13 @@ export interface Evolution<T> {
   stats: T;
 }
 
+const SOUNDS = ['flyingSword', 'lotus', 'thunder', 'fireWheel'] as const;
+const SPRITES = ['sword', 'wheel'] as const;
+
 /** Tiếng khi ra đòn, là tên trong `AudioSFX`. */
-export type WeaponSound = 'flyingSword' | 'lotus' | 'thunder' | 'fireWheel';
+export type WeaponSound = (typeof SOUNDS)[number];
 /** Hình của thứ bay hoặc xoay quanh người, vẽ trong `WeaponSprites`. */
-export type WeaponSprite = 'sword' | 'wheel';
+export type WeaponSprite = (typeof SPRITES)[number];
 
 export interface WeaponBase<T> {
   color: number;
@@ -143,79 +152,47 @@ export const WEAPON_SLOTS = 3;
 /** `type` chọn bộ xử lý trong `WeaponSystem`. Vũ khí mới thuộc kiểu có sẵn chỉ cần thêm dữ liệu, chữ và biểu tượng. */
 export type WeaponDefinition = ProjectileWeapon | OrbitWeapon | PulseWeapon | LightningWeapon | BoomerangWeapon;
 
-export const WEAPONS: Readonly<Record<WeaponId, WeaponDefinition>> = {
-  ngu_kiem: {
-    type: 'projectile', sprite: 'sword', sound: 'flyingSword',
-    color: 0x5cecff, knockback: 2, speed: 13, range: 9, hitRadius: 0.35, spread: 0.2,
-    levels: [
-      { damage: 10, cooldown: 0.9, count: 1, pierce: 0 },
-      { damage: 10, cooldown: 0.85, count: 2, pierce: 0 },
-      { damage: 13, cooldown: 0.8, count: 2, pierce: 1 },
-      { damage: 15, cooldown: 0.75, count: 3, pierce: 1 },
-      { damage: 18, cooldown: 0.65, count: 4, pierce: 2 },
-    ],
-    // Vạn Kiếm Quy Tông: kiếm toả đều cả vòng tròn, 12 * 0.5236 = 2 * PI.
-    evolution: {
-      passive: 'damage', color: 0xc9f6ff, stats: { damage: 22, cooldown: 0.6, count: 12, pierce: 3, spread: 0.5236 },
-    },
-  },
-  kiem_tran: {
-    type: 'orbit', sprite: 'sword',
-    color: 0xffd36a, knockback: 2.5, spin: 2.8, hitRadius: 0.4, hitInterval: 0.5,
-    levels: [
-      { damage: 7, count: 2, radius: 1.7 },
-      { damage: 8, count: 3, radius: 1.8 },
-      { damage: 10, count: 4, radius: 1.9 },
-      { damage: 13, count: 5, radius: 2.1 },
-      { damage: 16, count: 6, radius: 2.3 },
-    ],
-    // Kim Cang Kiếm Vực.
-    evolution: { passive: 'maxHp', color: 0xff9d3a, stats: { damage: 24, count: 7, radius: 3, rings: 2 } },
-  },
-  thanh_lien: {
-    type: 'pulse', sound: 'lotus',
-    color: 0x6dffb5, knockback: 3, echoDelay: 0.25, echoGrowth: 1.2,
-    levels: [
-      { damage: 10, cooldown: 2.4, radius: 2.4 },
-      { damage: 13, cooldown: 2.3, radius: 2.7 },
-      { damage: 17, cooldown: 2.1, radius: 3 },
-      { damage: 22, cooldown: 1.9, radius: 3.3 },
-      { damage: 28, cooldown: 1.7, radius: 3.7 },
-    ],
-    // Vạn Liên Tịnh Thế.
-    evolution: { passive: 'cooldown', color: 0xff9be0, stats: { damage: 28, cooldown: 1.6, radius: 3.7, echoes: 2 } },
-  },
-  thien_loi: {
-    type: 'lightning', sound: 'thunder',
-    color: 0xb9a2ff, knockback: 1.5, range: 7.5, chainRange: 2.8,
-    levels: [
-      { damage: 16, cooldown: 1.5, count: 1, radius: 0.8 },
-      { damage: 18, cooldown: 1.4, count: 2, radius: 0.8 },
-      { damage: 22, cooldown: 1.35, count: 2, radius: 1 },
-      { damage: 26, cooldown: 1.25, count: 3, radius: 1.1 },
-      { damage: 32, cooldown: 1.15, count: 4, radius: 1.2 },
-    ],
-    // Cửu Thiên Huyền Lôi.
-    evolution: {
-      passive: 'magnet', color: 0xe6dcff, stats: { damage: 38, cooldown: 1, count: 5, radius: 1.3, chain: 3 },
-    },
-  },
-  phong_luan: {
-    type: 'boomerang', sprite: 'wheel', sound: 'fireWheel',
-    color: 0xff8a4d, knockback: 2, speed: 9, range: 5.5, spread: 0.6,
-    levels: [
-      { damage: 9, cooldown: 1.9, count: 1, radius: 0.45 },
-      { damage: 12, cooldown: 1.8, count: 1, radius: 0.5 },
-      { damage: 14, cooldown: 1.7, count: 2, radius: 0.5 },
-      { damage: 17, cooldown: 1.6, count: 2, radius: 0.6 },
-      { damage: 21, cooldown: 1.5, count: 3, radius: 0.65 },
-    ],
-    // Phần Thiên Thần Luân: năm bánh toả đều, 5 * 1.2566 = 2 * PI.
-    evolution: {
-      passive: 'moveSpeed', color: 0xffd04d, stats: { damage: 26, cooldown: 1.4, count: 5, radius: 0.9, spread: 1.2566 },
-    },
-  },
-};
+/** Các trường mọi kiểu vũ khí đều có. `stats` là khuôn của một cấp. */
+const base = <T>(stats: Field<T>) => ({
+  color,
+  knockback: atLeastZero,
+  levels: listOf(stats),
+  evolution: object<Evolution<T>>({ passive: oneOf(...PASSIVE_IDS), color, stats }),
+});
+const sound = oneOf(...SOUNDS);
+const sprite = oneOf(...SPRITES);
+
+const WEAPON = variants<WeaponDefinition, 'type'>('type', {
+  projectile: object<ProjectileWeapon>({
+    type: oneOf('projectile'), sprite, sound, speed: positive, range: positive, hitRadius: positive, spread: atLeastZero,
+    ...base(object<ProjectileLevel>({
+      damage: positive, cooldown: positive, count, pierce: wholeNumber, spread: optional(atLeastZero),
+    })),
+  }),
+  orbit: object<OrbitWeapon>({
+    type: oneOf('orbit'), sprite, spin: positive, hitRadius: positive, hitInterval: positive,
+    ...base(object<OrbitLevel>({ damage: positive, count, radius: positive, rings: optional(count) })),
+  }),
+  pulse: object<PulseWeapon>({
+    type: oneOf('pulse'), sound, echoDelay: positive, echoGrowth: positive,
+    ...base(object<PulseLevel>({ damage: positive, cooldown: positive, radius: positive, echoes: optional(wholeNumber) })),
+  }),
+  lightning: object<LightningWeapon>({
+    type: oneOf('lightning'), sound, range: positive, chainRange: positive,
+    ...base(object<LightningLevel>({
+      damage: positive, cooldown: positive, count, radius: positive, chain: optional(wholeNumber),
+    })),
+  }),
+  boomerang: object<BoomerangWeapon>({
+    type: oneOf('boomerang'), sprite, sound, speed: positive, range: positive, spread: atLeastZero,
+    ...base(object<BoomerangLevel>({
+      damage: positive, cooldown: positive, count, radius: positive, spread: optional(atLeastZero),
+    })),
+  }),
+});
+
+/** Đọc từ `weapons.json`. Sai khuôn thì ném lỗi ngay khi nạp, nên engine không bao giờ thấy số liệu hỏng. */
+export const WEAPONS: Readonly<Record<WeaponId, WeaponDefinition>> = loadData('weapons.json', raw, 1, 'weapons', WEAPON);
 
 /** Mọi vũ khí, theo thứ tự khai báo. Đây cũng là thứ tự chạy trong mỗi frame. */
 export const WEAPON_IDS = Object.keys(WEAPONS) as WeaponId[];

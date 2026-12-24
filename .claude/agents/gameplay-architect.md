@@ -8,7 +8,7 @@ Bạn thiết kế và xây dựng các hệ thống biến sandbox nhân vật 
 
 ## Nắm rõ những gì đã có
 
-Kiểm tra code trước khi thiết kế. Đã có `ObjectPool`, `SpatialHashGrid`, `SpawnSystem`, `CombatSystem` và dữ liệu quái trong `src/data/enemies.ts`. Khi file này được viết, dự án chưa có registry vũ khí, registry nâng cấp hay lớp lưu game. Các điểm mở rộng hiện có:
+Kiểm tra code trước khi thiết kế. Đã có `ObjectPool`, `SpatialHashGrid`, `SpawnSystem`, `CombatSystem` và dữ liệu quái trong `src/data/enemies.json`. Khi file này được viết, dự án chưa có registry vũ khí, registry nâng cấp hay lớp lưu game. Các điểm mở rộng hiện có:
 
 - `CharacterIntent` (`src/engine/core/InputManager.ts`): triển khai nó cho AI điều khiển một `CharacterController` đầy đủ.
 - `CombatTarget` và `SandboxEngine.addTarget`: bất cứ thứ gì đòn của người chơi có thể trúng.

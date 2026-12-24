@@ -1,21 +1,30 @@
-import type { EnemyRank } from './difficulty';
+import { RANK_GROWTH, type EnemyRank } from './difficulty';
+import raw from './enemies.json';
+import {
+  atLeastZero, color, count, flag, listOf, loadData, object, oneOf, optional, positive, ratio, variants,
+} from '../schema/dataSchema';
 
 /**
  * Chỉ số gốc của Yêu Ma và luật chiến đấu của bầy. Độ khó theo đợt nằm ở `difficulty.ts`. Thời gian tính bằng giây, khoảng cách
  * theo đơn vị world.
+ *
+ * Số liệu từng con nằm trong `enemies.json`. File này khai báo ý nghĩa từng trường và khuôn để kiểm tra lúc nạp.
  */
 
-/** `cuu_u_yeu_vuong` là Cửu U Yêu Vương. Boss không ra theo đợt mà do `BossSystem` thả, xem `STAGES`. */
-export type BossId = 'cuu_u_yeu_vuong';
-/** `am_hon` là Âm Hồn, `yeu_lang` là Yêu Lang, `thach_ma` là Thạch Ma. */
-export type EnemyId = 'am_hon' | 'yeu_lang' | 'thach_ma' | BossId;
+/** Mã của từng loại Yêu Ma, lấy từ `enemies.json`: Âm Hồn, Yêu Lang, Thạch Ma và Cửu U Yêu Vương. */
+export type EnemyId = keyof typeof raw.enemies;
+/** Boss không ra theo đợt mà do `BossSystem` thả, xem `STAGES`. */
+export type BossId = Extract<EnemyId, 'cuu_u_yeu_vuong'>;
+
+const SOUNDS = ['pounce', 'quake', 'bossDash', 'bloodShot'] as const;
 
 /** Tiếng khi tung đòn, là tên trong `AudioSFX`. */
-export type AttackSound = 'pounce' | 'quake' | 'bossDash' | 'bloodShot';
+export type AttackSound = (typeof SOUNDS)[number];
 
 interface SpecialBase {
   /** Khoảng cách tới người chơi để bắt đầu ra đòn. */
   minRange: number;
+  /** Trong JSON bỏ trống là ở đâu cũng ra đòn được. */
   maxRange: number;
   /** Thời gian lấy đà, cũng là thời gian cảnh báo đỏ trên sàn. */
   windup: number;
@@ -24,7 +33,10 @@ interface SpecialBase {
   knockback: number;
   /** Nghỉ bao lâu giữa hai lần ra đòn của cùng một con. */
   cooldown: number;
-  /** Bị choáng từ chừng này giây trở lên thì đòn bị ngắt. */
+  /**
+   * Bị choáng từ chừng này giây trở lên thì đòn bị ngắt. Chém thường chỉ làm khựng `HORDE_COMBAT.stagger` giây, nên
+   * lớn hơn mức đó thì phải đỡ đòn mới ngắt được, và từ 1 trở lên thì phải đỡ hoàn hảo.
+   */
   breakStun: number;
   /** Đòn lớn: được ưu tiên lượt ra đòn, và có tiếng báo trước. */
   isMajor?: boolean;
@@ -39,6 +51,12 @@ interface PounceShape {
   style: 'leap' | 'charge';
   speed: number;
   distance: number;
+}
+
+/** Dậm đất quanh mình. */
+interface SlamShape {
+  kind: 'slam';
+  radius: number;
 }
 
 /** Đạn toả đều ra mọi hướng, `volleys` loạt cách nhau `volleyGap` giây. Loạt sau xen vào khe của loạt trước. */
@@ -57,8 +75,7 @@ interface NovaShape {
 }
 
 /** Đòn riêng của một loại quái: `pounce` lao thẳng theo làn, `slam` dậm đất quanh mình, `nova` bắn đạn toả tròn. */
-export type EnemySpecial = SpecialBase &
-  (PounceShape | { kind: 'slam'; radius: number } | NovaShape);
+export type EnemySpecial = SpecialBase & (PounceShape | SlamShape | NovaShape);
 export type SpecialKind = EnemySpecial['kind'];
 
 export interface EnemyDefinition {
@@ -100,95 +117,33 @@ export interface EnemyDefinition {
   specials?: readonly EnemySpecial[];
 }
 
-export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = {
-  am_hon: {
-    maxHp: 10,
-    moveSpeed: 3.3,
-    radius: 0.32,
-    rank: 'minion',
-    spawn: { from: 0, share: 3 },
-    contactDamage: 5,
-    contactKnockback: 3.5,
-    attackInterval: 0.9,
-    knockbackResistance: 0,
-    mass: 1,
-    hover: 0.22,
-    glow: 0.55,
-    animationFps: 7,
-    color: 0xb06bff,
-  },
-  yeu_lang: {
-    maxHp: 28,
-    moveSpeed: 2.5,
-    radius: 0.45,
-    rank: 'minion',
-    spawn: { from: 1, share: 4 },
-    contactDamage: 9,
-    contactKnockback: 5,
-    attackInterval: 1.1,
-    knockbackResistance: 0.25,
-    mass: 2.5,
-    hover: 0,
-    glow: 0.18,
-    animationFps: 9,
-    color: 0xff4b3a,
-    specials: [{
-      kind: 'pounce', style: 'leap', sound: 'pounce', minRange: 1.8, maxRange: 4.4, windup: 0.6, speed: 12, distance: 5,
-      damage: 14, knockback: 7, cooldown: 4, breakStun: 0.1,
-    }],
-  },
-  thach_ma: {
-    maxHp: 130,
-    moveSpeed: 1.25,
-    radius: 0.75,
-    rank: 'elite',
-    spawn: { from: 2, share: 3 },
-    contactDamage: 18,
-    contactKnockback: 8,
-    attackInterval: 1.6,
-    knockbackResistance: 0.85,
-    mass: 12,
-    hover: 0,
-    glow: 0.12,
-    animationFps: 5,
-    color: 0xffa53a,
-    // Chém thường chỉ làm khựng 0.16 giây nên không ngắt được; phải đỡ trúng đòn hoặc giết.
-    specials: [{
-      kind: 'slam', isMajor: true, sound: 'quake', shake: 0.35, minRange: 0, maxRange: 2, windup: 1, radius: 2.3,
-      damage: 24, knockback: 11, cooldown: 5, breakStun: 0.5,
-    }],
-  },
-  cuu_u_yeu_vuong: {
-    maxHp: 1500,
-    moveSpeed: 2.1,
-    radius: 1.05,
-    rank: 'boss',
-    contactDamage: 15,
-    contactKnockback: 9,
-    attackInterval: 1.4,
-    knockbackResistance: 1,
-    isSteadfast: true,
-    mass: 60,
-    hover: 0,
-    glow: 0.3,
-    animationFps: 5,
-    color: 0xff2d4a,
-    // Hai đòn luân phiên và không cần khoảng cách nhất định. Chỉ cú choáng của đỡ hoàn hảo mới ngắt được.
-    specials: [
-      // Ma Trảo Xung Kích
-      {
-        kind: 'pounce', style: 'charge', isMajor: true, sound: 'bossDash', shake: 0.35, minRange: 0, maxRange: Infinity, windup: 1, speed: 17, distance: 11,
-        damage: 26, knockback: 12, cooldown: 2.4, breakStun: 1,
-      },
-      // Huyết Ma Đạn
-      {
-        kind: 'nova', isMajor: true, sound: 'bloodShot', shake: 0.35, minRange: 0, maxRange: Infinity, windup: 1, radius: 2.6,
-        count: 14, volleys: 2, volleyGap: 0.45, speed: 6, range: 16, bulletRadius: 0.32,
-        damage: 12, knockback: 5, cooldown: 2.4, breakStun: 1,
-      },
-    ],
-  },
+/** Các trường mọi kiểu đòn đều có. */
+const base = {
+  minRange: atLeastZero, maxRange: optional(positive, Infinity), windup: positive, damage: positive, knockback: atLeastZero,
+  cooldown: positive, breakStun: atLeastZero, isMajor: optional(flag), sound: oneOf(...SOUNDS), shake: optional(ratio),
 };
+
+const SPECIAL = variants<EnemySpecial, 'kind'>('kind', {
+  pounce: object<SpecialBase & PounceShape>({
+    ...base, kind: oneOf('pounce'), style: oneOf('leap', 'charge'), speed: positive, distance: positive,
+  }),
+  slam: object<SpecialBase & SlamShape>({ ...base, kind: oneOf('slam'), radius: positive }),
+  nova: object<SpecialBase & NovaShape>({
+    ...base, kind: oneOf('nova'), radius: positive, count, volleys: count, volleyGap: positive, speed: positive,
+    range: positive, bulletRadius: positive,
+  }),
+});
+
+const ENEMY = object<EnemyDefinition>({
+  maxHp: positive, moveSpeed: positive, radius: positive, rank: oneOf(...(Object.keys(RANK_GROWTH) as EnemyRank[])),
+  spawn: optional(object<NonNullable<EnemyDefinition['spawn']>>({ from: atLeastZero, share: positive })),
+  contactDamage: positive, contactKnockback: atLeastZero, attackInterval: positive, knockbackResistance: ratio,
+  isSteadfast: optional(flag), mass: positive, hover: atLeastZero, glow: ratio, animationFps: positive, color,
+  specials: optional(listOf(SPECIAL)),
+});
+
+/** Đọc từ `enemies.json`. Sai khuôn thì ném lỗi ngay khi nạp, nên engine không bao giờ thấy số liệu hỏng. */
+export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = loadData('enemies.json', raw, 1, 'enemies', ENEMY);
 
 export const ENEMY_IDS = Object.keys(ENEMIES) as EnemyId[];
 

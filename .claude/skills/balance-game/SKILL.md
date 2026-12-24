@@ -11,7 +11,7 @@ description: Cân bằng độ khó bằng hệ thống chung (src/data/difficul
 
 | Khai báo | Hệ thống tự tính |
 | --- | --- |
-| `maxHp`, `contactDamage` trong `ENEMIES` (chỉ số lúc mở màn) | Độ nguy hiểm (`threatOf`), XP rơi ra, số con mỗi đợt |
+| `maxHp`, `contactDamage` trong `enemies.json` (chỉ số lúc mở màn) | Độ nguy hiểm (`threatOf`), XP rơi ra, số con mỗi đợt |
 | `rank` | Máu và sát thương tăng nhanh hay chậm |
 | `spawn: { from, share }` | Xuất hiện từ mức áp lực nào (0 là mở màn, 21 là cuối màn 1), chiếm bao nhiêu ngân sách của đợt |
 | Sát thương của các đòn trong `specials` | Nhân cùng hệ số với đòn chạm |

@@ -21,6 +21,12 @@
 | Đòn nhiều vòng, thiên lôi và đạn của boss có thể xuất hiện cùng lúc | Có lúc không còn chỗ để né | Đòn nào không được chồng lên nhau |
 | Thẻ Nghịch Thiên có thể quá mạnh hoặc thành bẫy | Người chơi luôn lấy, hoặc không bao giờ lấy | Mức được và mất của từng thẻ |
 | Hình boss bằng công cụ bên thứ ba | Giới hạn miễn phí, phong cách không khớp | Khi nào thì dừng và giữ hình cũ |
+| Rương cho thêm nâng cấp ngoài thẻ lên cấp (rà lại ở 0.27.2): 3 tinh anh ở Màn 1 cho thêm 3 đến 9 cấp | Vũ khí đầy cấp sớm, nửa sau màn quá dễ và thẻ lên cấp mất giá | Bù bằng quái mạnh hơn hay lên cấp chậm hơn |
+| Phản đạn ngắt được đòn của boss, trong khi đỡ hoàn hảo đã choáng 1,5 giây | Đỡ giỏi thì boss gần như không ra được đòn | Đạn phản chỉ gây sát thương, hay có cả ngắt đòn |
+| Vũ khí mạnh đánh một phát qua mốc 50% máu | Boss chết trước khi kịp đổi giai đoạn | Có chặn sát thương tại mốc 50% không |
+| Mở rương trùng lúc lên cấp hoặc lúc thắng, thua | Hai bảng chồng nhau, hoặc mất thưởng | Thứ tự hiện bảng |
+
+Đề xuất của Claude ngày 2026-12-24, chờ người dùng đồng ý: chia ba đợt, mỗi đợt một bản và cân bằng riêng. Đợt 1: boss giai đoạn 2 và Phản đạn. Đợt 2: tinh anh và rương. Đợt 3: Thẻ Nghịch Thiên. Hình boss làm riêng, vì cần khoá API của người dùng.
 
 - [ ] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
 
