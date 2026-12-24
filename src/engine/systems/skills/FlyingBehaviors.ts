@@ -1,35 +1,35 @@
 import type * as THREE from 'three';
 import type {
-  BoomerangLevel, BoomerangWeapon, ProjectileLevel, ProjectileWeapon, WeaponBase, WeaponId, WeaponSprite,
-} from '../../../data/weapons';
+  BoomerangLevel, BoomerangSkill, ProjectileLevel, ProjectileSkill, SkillBase, SkillId, SkillSprite,
+} from '../../../data/skills';
 import { ObjectPool } from '../../core/ObjectPool';
 import { Projectile, type Shot } from '../../entities/Projectile';
 import type { CombatTarget } from '../CombatSystem';
-import { FLY_HEIGHT, WeaponBehavior, type WeaponBehaviorContext } from './WeaponBehavior';
+import { FLY_HEIGHT, SkillBehavior, type SkillBehaviorContext } from './SkillBehavior';
 
-/** Số viên tối đa đang bay của mỗi vũ khí. */
+/** Số viên tối đa đang bay của mỗi kỹ năng. */
 export const MAX_FLYING = { projectile: 96, boomerang: 24 } as const;
 const TRAIL_INTERVAL = 0.035;
 /** Về tới gần người chơi chừng này thì biến mất. */
 const CATCH_DISTANCE = 0.5;
 
-interface FlyingWeapon<L> extends WeaponBase<L> {
+interface FlyingSkill<L> extends SkillBase<L> {
   type: keyof typeof MAX_FLYING;
-  sprite: WeaponSprite;
+  sprite: SkillSprite;
   speed: number;
   range: number;
   spread: number;
 }
 
-/** Phần chung của mọi vũ khí bắn ra thứ gì đó. */
-abstract class FlyingBehavior<L extends ProjectileLevel | BoomerangLevel, W extends FlyingWeapon<L>> extends WeaponBehavior<L, W> {
+/** Phần chung của mọi kỹ năng bắn ra thứ gì đó. */
+abstract class FlyingBehavior<L extends ProjectileLevel | BoomerangLevel, S extends FlyingSkill<L>> extends SkillBehavior<L, S> {
   protected readonly pool: ObjectPool<Projectile>;
   /** Dùng lại cho mọi loạt bắn. */
   private readonly shot: Shot = { speed: 0, range: 0, radius: 0, knockback: 0, hits: 0 };
 
-  constructor(id: WeaponId, weapon: W, context: WeaponBehaviorContext) {
-    super(id, weapon, context);
-    this.pool = new ObjectPool(MAX_FLYING[weapon.type], () => new Projectile());
+  constructor(id: SkillId, skill: S, context: SkillBehaviorContext) {
+    super(id, skill, context);
+    this.pool = new ObjectPool(MAX_FLYING[skill.type], () => new Projectile());
   }
 
   override reset(): void {
@@ -38,13 +38,13 @@ abstract class FlyingBehavior<L extends ProjectileLevel | BoomerangLevel, W exte
   }
 
   /** Bắn một loạt xoè hình quạt về phía mục tiêu. */
-  protected fire(target: CombatTarget, { damage, count, cooldown, spread = this.weapon.spread }: L, radius: number, hits: number): void {
+  protected fire(target: CombatTarget, { damage, count, cooldown, spread = this.skill.spread }: L, radius: number, hits: number): void {
     const { player, stats } = this.context;
     const { x, z } = player.position;
     const { shot } = this;
-    shot.speed = this.weapon.speed;
-    shot.range = this.weapon.range;
-    shot.knockback = this.weapon.knockback;
+    shot.speed = this.skill.speed;
+    shot.range = this.skill.range;
+    shot.knockback = this.skill.knockback;
     shot.radius = radius;
     shot.hits = hits;
     const aim = Math.atan2(target.position.z - z, target.position.x - x);
@@ -62,12 +62,12 @@ abstract class FlyingBehavior<L extends ProjectileLevel | BoomerangLevel, W exte
   }
 
   protected draw({ position, directionX, directionZ }: Projectile, scale: number, color: number): void {
-    this.context.sprites.add(this.weapon.sprite, position, directionX, directionZ, scale, color);
+    this.context.sprites.add(this.skill.sprite, position, directionX, directionZ, scale, color);
   }
 }
 
 /** Bắn thẳng vào mục tiêu gần nhất, biến mất khi hết sức xuyên hoặc hết tầm. */
-export class ProjectileBehavior extends FlyingBehavior<ProjectileLevel, ProjectileWeapon> {
+export class ProjectileBehavior extends FlyingBehavior<ProjectileLevel, ProjectileSkill> {
   update(dt: number, level: number): void {
     const { player, combat } = this.context;
     const color = this.colorAt(level);
@@ -87,15 +87,15 @@ export class ProjectileBehavior extends FlyingBehavior<ProjectileLevel, Projecti
 
     if (!this.isReady(dt, level)) return;
     // Không có mục tiêu trong tầm thì giữ kiếm sẵn sàng.
-    const target = combat.findNearest(player.position.x, player.position.z, this.weapon.range);
+    const target = combat.findNearest(player.position.x, player.position.z, this.skill.range);
     if (!target) return;
     const stats = this.statsAt(level);
-    this.fire(target, stats, this.weapon.hitRadius, stats.pierce + 1);
+    this.fire(target, stats, this.skill.hitRadius, stats.pierce + 1);
   }
 }
 
 /** Bay ra rồi quay về người chơi, xuyên qua mọi thứ và trúng lại ở lượt về. */
-export class BoomerangBehavior extends FlyingBehavior<BoomerangLevel, BoomerangWeapon> {
+export class BoomerangBehavior extends FlyingBehavior<BoomerangLevel, BoomerangSkill> {
   update(dt: number, level: number): void {
     const { player, combat } = this.context;
     const color = this.colorAt(level);
@@ -119,7 +119,7 @@ export class BoomerangBehavior extends FlyingBehavior<BoomerangLevel, BoomerangW
     }
 
     if (!this.isReady(dt, level)) return;
-    const target = combat.findNearest(player.position.x, player.position.z, this.weapon.range + 1);
+    const target = combat.findNearest(player.position.x, player.position.z, this.skill.range + 1);
     if (!target) return;
     const stats = this.statsAt(level);
     this.fire(target, stats, stats.radius, Infinity);

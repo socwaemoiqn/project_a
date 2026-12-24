@@ -138,7 +138,7 @@ export class TrainingDummy implements CombatTarget {
     this.position.copy(this.home);
   }
 
-  /** Đang gục thì vũ khí tự động không nhắm vào. */
+  /** Đang gục thì kỹ năng thường không nhắm vào. */
   get isTargetable(): boolean {
     return this.phase !== 'DOWN';
   }

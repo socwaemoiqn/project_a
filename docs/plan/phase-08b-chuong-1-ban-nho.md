@@ -13,7 +13,7 @@
 | Rủi ro hoặc phần phức tạp | Ảnh hưởng nếu làm sai | Cần bàn |
 | --- | --- | --- |
 | Làm quá tay so với mục đích thử | Mất công cho phần có thể bị bỏ | Phạm vi nhỏ nhất đủ trả lời ba câu hỏi ở cuối phase |
-| Chế độ thôn thêm một trạng thái vào vòng chơi | Vũ khí, đồng hồ hoặc quái vẫn chạy trong thôn | Hệ thống nào dừng, hệ thống nào chạy tiếp |
+| Chế độ thôn thêm một trạng thái vào vòng chơi | Kỹ năng, đồng hồ hoặc quái vẫn chạy trong thôn | Hệ thống nào dừng, hệ thống nào chạy tiếp |
 | Kịch bản viết theo trí nhớ | Sai so với truyện | Người dùng soát kịch bản trước khi viết code |
 
 - [ ] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.

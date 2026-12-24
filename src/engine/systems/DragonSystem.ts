@@ -148,7 +148,7 @@ export class DragonSystem implements GameSystem {
 
   private pierce(): void {
     this.pathAt(this.travelled, this.fang.position);
-    this.context.combat.pierce(this.fang, DRAGON_PALM.color, 'dragon', 'skill');
+    this.context.combat.pierce(this.fang, DRAGON_PALM.color, 'dragon', 'special');
   }
 
   private explode(): void {
@@ -158,7 +158,7 @@ export class DragonSystem implements GameSystem {
     const { x, z } = this.pathAt(this.distance, this.point);
     vfx.dragonBlast(x, z, radius, DRAGON_PALM.color);
     const blast = { x, z, radius, damage: damage * this.damage, knockback };
-    combat.blast(blast, DRAGON_PALM.color, 'dragon', 'skill', this.aim.x * 0.01);
+    combat.blast(blast, DRAGON_PALM.color, 'dragon', 'special', this.aim.x * 0.01);
     this.context.onBlast();
   }
 

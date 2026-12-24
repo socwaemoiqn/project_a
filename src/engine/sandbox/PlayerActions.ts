@@ -61,13 +61,13 @@ export class PlayerActions implements GameSystem {
   }
 
   /** Chiêu riêng của từng nhân vật. */
-  skill(): void {
+  slam(): void {
     const { player, vfx, audio, combat, stats, shake, freeze } = this.context;
-    const { radius, color, damage } = player.preset.weapon.skill;
+    const { radius, color, damage } = player.preset.weapon.slam;
     vfx.skillRelease(player.position, radius, color);
     audio.play('slam');
     shake(0.75);
-    const hits = combat.strike({ reach: radius, halfArc: Math.PI, damage: damage * stats.damage, knockback: 8, color, source: 'skill' });
+    const hits = combat.strike({ reach: radius, halfArc: Math.PI, damage: damage * stats.damage, knockback: 8, color, source: 'slam' });
     if (hits > 0) freeze(0.08);
   }
 

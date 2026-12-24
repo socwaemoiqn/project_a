@@ -1,9 +1,9 @@
-import type { PulseLevel, PulseWeapon } from '../../../data/weapons';
+import type { PulseLevel, PulseSkill } from '../../../data/skills';
 import type { CombatTarget } from '../CombatSystem';
-import { WeaponBehavior } from './WeaponBehavior';
+import { SkillBehavior } from './SkillBehavior';
 
-/** Nổ quanh người chơi theo nhịp. Dạng tiến hoá nở thêm vài lần nữa, mỗi lần rộng hơn. */
-export class PulseBehavior extends WeaponBehavior<PulseLevel, PulseWeapon> {
+/** Nổ quanh người chơi theo nhịp. Dạng tối thượng nở thêm vài lần nữa, mỗi lần rộng hơn. */
+export class PulseBehavior extends SkillBehavior<PulseLevel, PulseSkill> {
   /** Số lần còn phải nở thêm, thời gian chờ và bán kính của lần kế. */
   private echoesLeft = 0;
   private echoTime = 0;
@@ -17,7 +17,7 @@ export class PulseBehavior extends WeaponBehavior<PulseLevel, PulseWeapon> {
 
   update(dt: number, level: number): void {
     const { player, combat } = this.context;
-    const { echoDelay, echoGrowth } = this.weapon;
+    const { echoDelay, echoGrowth } = this.skill;
     if (this.echoesLeft > 0) {
       this.echoTime -= dt;
       if (this.echoTime <= 0) {
@@ -43,7 +43,7 @@ export class PulseBehavior extends WeaponBehavior<PulseLevel, PulseWeapon> {
     const { x, z } = player.position;
     const color = this.colorAt(level);
     const damage = this.statsAt(level).damage * stats.damage;
-    combat.blast({ x, z, radius, damage, knockback: this.weapon.knockback }, color, this.id, 'auto');
+    combat.blast({ x, z, radius, damage, knockback: this.skill.knockback }, color, this.id, 'auto');
     vfx.lotusPulse(x, z, radius, color);
   }
 }

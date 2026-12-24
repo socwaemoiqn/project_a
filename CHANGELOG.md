@@ -4,6 +4,11 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.27.3 - 2026-12-24 19:28 - Đổi "vũ khí tự động" thành kỹ năng
+
+- [Giao diện] "Vũ khí tự động" nay gọi là kỹ năng thường, và dạng "Tiến hoá" gọi là Tối thượng, ở HUD, bảng chọn thẻ và trang dev. Từ "vũ khí" để dành cho trang bị sau này. Lối chơi không đổi.
+- [Công cụ dev] Đổi tên theo trong code, dữ liệu và tài liệu: `skills.json`, `SkillSystem`, `SKILLS`. Chiêu riêng của nhân vật có mã `slam`. Bản lưu cũ không bị ảnh hưởng vì không ghi tên kỹ năng.
+
 ## 0.27.2 - 2026-12-24 14:41 - Số liệu tách ra file JSON
 
 - [Công cụ dev] Số liệu của vũ khí, quái, boss và các đòn nằm trong file JSON riêng, để sau này trang admin đọc và ghi được. Chỉ số không đổi.

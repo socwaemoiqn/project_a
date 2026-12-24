@@ -1,7 +1,7 @@
 import { STAT_IDS, type StatId, type StatModifier } from '../../data/stats';
 
 /**
- * Bảng chỉ số cuối cùng của người chơi, gộp từ nhiều nguồn có tên. Vũ khí, chiêu và nhân vật chỉ đọc `values`, nên thêm
+ * Bảng chỉ số cuối cùng của người chơi, gộp từ nhiều nguồn có tên. Kỹ năng, chiêu và nhân vật chỉ đọc `values`, nên thêm
  * một nguồn mới không phải sửa chúng. Chỉ tính lại khi có nguồn thay đổi, không theo từng frame.
  *
  * Đổi nguồn giữa ván xong thì gọi `CharacterController.refreshModifiers`, để máu tối đa mới có hiệu lực.

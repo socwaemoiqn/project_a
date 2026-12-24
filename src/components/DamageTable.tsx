@@ -1,5 +1,5 @@
 import type { Lang, Strings } from '../data/locale';
-import type { DamageSource } from '../data/weapons';
+import type { DamageSource } from '../data/skills';
 import type { DamageEntry } from '../engine/systems/DamageLedger';
 
 interface DamageTableProps {
@@ -9,7 +9,7 @@ interface DamageTableProps {
 }
 
 function nameOf(source: DamageSource, strings: Strings): string {
-  if (source === 'slash' || source === 'skill' || source === 'dragon' || source === 'bagua') return strings[source];
+  if (source === 'slash' || source === 'slam' || source === 'dragon' || source === 'bagua') return strings[source];
   return strings.upgrades[source].name;
 }
 

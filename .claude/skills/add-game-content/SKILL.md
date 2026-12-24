@@ -1,6 +1,6 @@
 ---
 name: add-game-content
-description: Checklist từng bước để thêm nội dung game vào dự án - vũ khí (weapon), quái (enemy), boss, hoặc preset nhân vật/trang bị (equipment preset) - dưới dạng dữ liệu có kiểu trong src/data/, nối hình vẽ và chữ UI, rồi kiểm tra kiểu TypeScript. Dùng khi người dùng muốn thêm hoặc cân bằng lại vũ khí, quái, boss, nhân vật, skin hay bộ trang bị.
+description: Checklist từng bước để thêm nội dung game vào dự án - kỹ năng (skill), quái (enemy), boss, hoặc preset nhân vật/trang bị (equipment preset) - dưới dạng dữ liệu có kiểu trong src/data/, nối hình vẽ và chữ UI, rồi kiểm tra kiểu TypeScript. Dùng khi người dùng muốn thêm hoặc cân bằng lại kỹ năng, quái, boss, nhân vật, skin hay bộ trang bị.
 ---
 
 # Thêm nội dung game
@@ -12,12 +12,12 @@ Nội dung là dữ liệu có kiểu trong `src/data/`. Engine đọc dữ li�
 | Nội dung | Nơi đặt | Đã có chưa? |
 | --- | --- | --- |
 | Preset trang bị hoặc nhân vật | `CHARACTER_PRESETS` trong `src/data/characterConfig.ts`, cùng hình vẽ | Có |
-| Chỉ số vũ khí của một preset | trường `weapon` của preset (`WeaponPreset`) | Có |
+| Chỉ số vũ khí cầm tay và chiêu riêng của một preset | trường `weapon` của preset (`WeaponPreset`) | Có |
 | Quái | `src/data/enemies.json`, cùng hình vẽ | Có |
 | Đợt quái, độ khó | `WAVE_RULES`, `POWER_CURVE` trong `src/data/difficulty.ts` | Có, xem skill `balance-game` |
 | Màn | `STAGES` trong `src/data/stages.ts`, tên trong `stages` của `locale.ts` | Có |
 | Boss | `src/data/enemies.json` và `BossId` trong `enemies.ts`, gắn vào màn ở `STAGES[id].boss` | Có, chưa có phase |
-| Vũ khí tự động | `src/data/weapons.json` | Có |
+| Kỹ năng thường | `src/data/skills.json` | Có |
 | Tu vi bị động | `PASSIVES` trong `src/data/upgrades.ts` | Có |
 | Vật phẩm rơi | `ITEMS` trong `src/data/items.ts`, hình trong `ItemSystem.ts`. Tác dụng là trường `effect`; kiểu tác dụng mới cần một bộ xử lý trong `ItemEffects.ts` | Có |
 
@@ -29,23 +29,23 @@ Nếu người dùng không cho chỉ số, chọn giá trị dựa theo các m�
 
 Quy tắc chung:
 
-- [ ] Id viết lower camelCase (riêng `EnemyId` và `WeaponId` dùng snake_case theo yêu cầu của người dùng, ví dụ `am_hon`) và thuộc một union các string literal. Hai kiểu này tự lấy từ key trong JSON.
+- [ ] Id viết lower camelCase (riêng `EnemyId` và `SkillId` dùng snake_case theo yêu cầu của người dùng, ví dụ `am_hon`) và thuộc một union các string literal. Hai kiểu này tự lấy từ key trong JSON.
 - [ ] Bảng có kiểu `Readonly<Record<Id, Definition>>`, để mục bị thiếu hoặc sai tên không biên dịch được.
 - [ ] Ghi rõ đơn vị trong comment tiếng Việt: giây, đơn vị world, radian, tỉ lệ 0..1. Màu là số `0xrrggbb`, trong JSON là chuỗi `"#rrggbb"`.
-- [ ] JSON không có comment: ý nghĩa của trường ghi ở interface trong file `.ts` cùng tên. Trường mới thêm vào cả interface và khuôn (`WEAPON`, `ENEMY`, `SPECIAL`).
+- [ ] JSON không có comment: ý nghĩa của trường ghi ở interface trong file `.ts` cùng tên. Trường mới thêm vào cả interface và khuôn (`SKILL`, `ENEMY`, `SPECIAL`).
 - [ ] File dữ liệu không import Three.js, không chứa hàm hay tên hiển thị.
 - [ ] Không dùng `any`, ép kiểu `as` hay `@ts-ignore` để nhét dữ liệu cho vừa. Hãy sửa kiểu.
 
 ### Preset trang bị hoặc nhân vật
 
 - [ ] Thêm id vào `PresetId` trong `src/data/characterConfig.ts`.
-- [ ] Thêm mục đầy đủ vào `CHARACTER_PRESETS`, gồm cả `weapon` và `weapon.skill`. `id` của mục phải trùng với key.
+- [ ] Thêm mục đầy đủ vào `CHARACTER_PRESETS`, gồm cả `weapon` và `weapon.slam`. `id` của mục phải trùng với key.
 - [ ] Muốn nhân vật hiện ở màn hình bắt đầu thì thêm id vào `SELECTABLE_PRESETS`. Không thêm thì chỉ chọn được trong Debug.
 - [ ] Thêm tên vào `presets` ở cả `vi` và `en` trong `src/data/locale.ts`.
 - [ ] Thêm hình vẽ cho mọi `PartId` vào `ART` trong `src/engine/character/CharacterPartsFactory.ts`: quay mặt sang phải, chừa viền trống 1 px cho nét viền, pivot đặt ở khớp. Part không đổi có thể dùng lại hình của preset khác.
 - [ ] Nhân vật dùng sprite sheet toàn thân: làm theo skill `add-sprite-character`. Vẫn cần mục trong `ART` làm hình dự phòng khi thiếu ảnh.
 
-### Chỉ số vũ khí
+### Chỉ số vũ khí cầm tay
 
 - [ ] `reach` đo từ tâm nhân vật. Chỉnh cho khớp với chiều dài vũ khí được vẽ.
 - [ ] `halfArc` là nửa góc hình nón, tính bằng radian; `Math.PI` là đánh trúng cả vòng quanh.
@@ -59,12 +59,12 @@ Quy tắc chung:
 - [ ] Boss: thêm một mục vào `enemies.json` và id vào `BossId`, với `rank: 'boss'`, không có `spawn`, `knockbackResistance: 1`, `isSteadfast: true`, và hình trong `ART`. Thêm tên và câu cảnh báo vào `bosses` ở cả `vi` và `en`. `BossSystem` lấy boss từ pool chung và nhân `DifficultySystem.scaleFor('boss')`, không dùng `addTarget`.
 - [ ] Chạy máy chơi thử theo skill `balance-game`.
 
-### Vũ khí tự động và tu vi
+### Kỹ năng thường và tu vi
 
-- [ ] Vũ khí: thêm một mục vào `weapons.json`. Tu vi: thêm id vào `PassiveId` và mục trong `PASSIVES`. Trình biên dịch chỉ ra các bảng còn thiếu: hình trong `weaponIcons.tsx`, chữ trong `locale.ts` (`upgrades` và `evolutions`).
-- [ ] Vũ khí phải có `evolution` gắn với một tu vi chưa vũ khí nào dùng, vì thẻ tu vi chỉ hiện một vũ khí đi kèm. Chỉ số mới muốn hiện trên thẻ thì thêm vào `WeaponStat`.
-- [ ] Vũ khí thuộc kiểu có sẵn (`type`: `projectile`, `orbit`, `pulse`, `lightning`, `boomerang`) không cần sửa `src/engine/`. Kiểu mới cần khai báo trong `weapons.ts` (interface và khuôn), một lớp con của `WeaponBehavior` trong `systems/weapons/` và một nhánh trong `createBehavior`.
-- [ ] Thêm màu `[data-weapon='...']` trong `global.css`. **Trình biên dịch không phát hiện nếu bạn quên bước này.**
+- [ ] Kỹ năng: thêm một mục vào `skills.json`. Tu vi: thêm id vào `PassiveId` và mục trong `PASSIVES`. Trình biên dịch chỉ ra các bảng còn thiếu: hình trong `upgradeIcons.tsx`, chữ trong `locale.ts` (`upgrades` và `ultimates`).
+- [ ] Kỹ năng phải có `ultimate` gắn với một tu vi chưa kỹ năng nào dùng, vì thẻ tu vi chỉ hiện một kỹ năng đi kèm. Chỉ số mới muốn hiện trên thẻ thì thêm vào `SkillStat`.
+- [ ] Kỹ năng thuộc kiểu có sẵn (`type`: `projectile`, `orbit`, `pulse`, `lightning`, `boomerang`) không cần sửa `src/engine/`. Kiểu mới cần khai báo trong `skills.ts` (interface và khuôn), một lớp con của `SkillBehavior` trong `systems/skills/` và một nhánh trong `createBehavior`.
+- [ ] Thêm màu `[data-skill='...']` trong `global.css`. **Trình biên dịch không phát hiện nếu bạn quên bước này.**
 - [ ] Tu vi chọn chỉ số bằng trường `stat`. Chỉ số mới thêm vào `src/data/stats.ts`.
 
 ## 3. Kiểm tra

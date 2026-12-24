@@ -53,7 +53,7 @@ const listKeys = (source: string, open: number): NamedSymbol[] =>
 
 /**
  * Tìm ký hiệu theo đường dẫn: `HIT_STOP_SCALE`, `TRAINING_DUMMY.slash.damage`, `AudioSFX.play`
- * (thành viên của class hoặc interface), `--accent` (biến CSS), hoặc `weapons.ngu_kiem` (key trong JSON).
+ * (thành viên của class hoặc interface), `--accent` (biến CSS), hoặc `skills.ngu_kiem` (key trong JSON).
  */
 export function findSymbol(source: string, path: string): SymbolInfo | null {
   if (path.startsWith('--')) {

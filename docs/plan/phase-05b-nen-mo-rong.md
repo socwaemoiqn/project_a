@@ -1,6 +1,6 @@
 # Phase 5B: Nền mở rộng
 
-**Mục tiêu:** thêm vũ khí, quái, đòn, vật phẩm hoặc nguồn chỉ số mới chủ yếu bằng dữ liệu, không phải sửa nhiều nơi trong engine. Người chơi không thấy gì thay đổi sau phase này.
+**Mục tiêu:** thêm kỹ năng, quái, đòn, vật phẩm hoặc nguồn chỉ số mới chủ yếu bằng dữ liệu, không phải sửa nhiều nơi trong engine. Người chơi không thấy gì thay đổi sau phase này.
 
 **Cần có trước:** Phase 5. **Phải xong trước:** Phase 6. **Cỡ:** vừa.
 
@@ -18,7 +18,7 @@
 
 | Chỗ | Vấn đề | Phase bị vướng |
 | --- | --- | --- |
-| `WeaponSystem` | Mỗi vũ khí là một hàm riêng gọi thẳng mã của nó, ví dụ `WEAPONS.ngu_kiem`. Thêm một loại phi kiếm thứ hai phải viết lại gần như cả hàm | 9B, 14, 15 |
+| `SkillSystem` | Mỗi kỹ năng là một hàm riêng gọi thẳng mã của nó, ví dụ `SKILLS.ngu_kiem`. Thêm một loại phi kiếm thứ hai phải viết lại gần như cả hàm | 9B, 14, 15 |
 | `EnemyAttackSystem`, `Enemy`, `SandboxEngine` | Một kiểu đòn bị rẽ nhánh `if` ở cả ba file. Mỗi đòn chỉ có một vùng cảnh báo | 6 |
 | `UpgradeSystem.stats` | Chỉ có 5 hệ số và chỉ tính từ tu vi. Phép nhân sát thương nằm rải ở nhiều nơi | 6, 9A, 9B |
 | `SandboxEngine.useItem` | Vật phẩm nào không phải Đan Dược đều được xử lý như Tụ Linh Phù, nên vật phẩm mới sẽ chạy sai mà không báo lỗi | 6 |
@@ -34,7 +34,7 @@
 
 | Rủi ro hoặc phần phức tạp | Ảnh hưởng nếu làm sai | Cần bàn |
 | --- | --- | --- |
-| Viết lại phần lõi đang chạy tốt: vũ khí, đòn quái, chỉ số, `SandboxEngine` | Lỗi hoặc lệch cân bằng ở chỗ người chơi không thấy ngay | Làm hết một lần hay chia nhỏ, và mốc so sánh nào đủ tin |
+| Viết lại phần lõi đang chạy tốt: kỹ năng, đòn quái, chỉ số, `SandboxEngine` | Lỗi hoặc lệch cân bằng ở chỗ người chơi không thấy ngay | Làm hết một lần hay chia nhỏ, và mốc so sánh nào đủ tin |
 | Người chơi không thấy gì mới sau phase này | Mất thời gian trước khi có tính năng | Có dời mục 6 ra sau Phase 6 không |
 | Dễ làm khung quá tổng quát | Code khó hiểu hơn trước | Danh sách kiểu tối thiểu thật sự cần cho Phase 6 |
 
@@ -42,7 +42,7 @@
 
 Quyết định ngày 2026-12-24: làm mục 0 đến 7 trong một lần, chia thành bảy bước, mỗi bước so với vết trận đấu có seed cố định (`npm run trace`) và chạy lại bài chơi thử. Thêm hai thay đổi nhìn thấy được: ngừng vẽ lại sân khi game đứng yên, và tự tạm dừng khi mất WebGL context. Mục 8 để riêng cho đợt sau.
 
-Cùng ngày, người dùng bảo làm nốt mục 8 trước khi sang Phase 6. Đã xong ở bản 0.27.2 với `weapons.json` và `enemies.json`; màn, vật phẩm và tu vi vẫn ở file `.ts`, chuyển khi trang admin cần tới.
+Cùng ngày, người dùng bảo làm nốt mục 8 trước khi sang Phase 6. Đã xong ở bản 0.27.2 với `skills.json` và `enemies.json`; màn, vật phẩm và tu vi vẫn ở file `.ts`, chuyển khi trang admin cần tới.
 
 ## Checklist theo thứ tự
 
@@ -55,11 +55,11 @@ Cùng ngày, người dùng bảo làm nốt mục 8 trước khi sang Phase 6. 
 - [x] Chỉ tính lại khi có nguồn thay đổi, không tính theo từng frame.
 - [x] Mọi nơi đang nhân sát thương và hồi chiêu đọc từ đây.
 
-### 2. Vũ khí theo kiểu hoạt động
-- [x] Mỗi vũ khí trong dữ liệu có trường kiểu: bắn thẳng, bay quanh, nổ theo nhịp, sét, bay ra rồi về.
-- [x] `WeaponSystem` có một bộ xử lý cho mỗi kiểu, và trạng thái riêng cho từng vũ khí. Hai vũ khí cùng kiểu chạy được cùng lúc.
+### 2. Kỹ năng theo kiểu hoạt động
+- [x] Mỗi kỹ năng trong dữ liệu có trường kiểu: bắn thẳng, bay quanh, nổ theo nhịp, sét, bay ra rồi về.
+- [x] `SkillSystem` có một bộ xử lý cho mỗi kiểu, và trạng thái riêng cho từng kỹ năng. Hai kỹ năng cùng kiểu chạy được cùng lúc.
 - [x] Âm thanh và hình đạn cũng khai báo trong dữ liệu.
-- [x] Thử bằng một vũ khí tạm chỉ thêm bằng dữ liệu, rồi bỏ đi.
+- [x] Thử bằng một kỹ năng tạm chỉ thêm bằng dữ liệu, rồi bỏ đi.
 
 ### 3. Đòn của quái theo kiểu
 - [x] Mỗi kiểu đòn là một bộ xử lý riêng, gồm cảnh báo, lúc tung đòn, lúc kết thúc, dáng của quái và âm thanh.
@@ -83,7 +83,7 @@ Cùng ngày, người dùng bảo làm nốt mục 8 trước khi sang Phase 6. 
 - [x] Sửa `CLAUDE.md`, trang `#/dev` và skill `add-game-content` theo cách làm mới.
 
 ### 8. Chuẩn bị cho trang admin
-- [x] Số liệu của vũ khí, quái, boss và đòn đặt trong dữ liệu có khuôn (schema), có kiểm tra lỗi khi nạp. Sai kiểu hoặc thiếu trường thì báo rõ, không chạy với giá trị hỏng.
+- [x] Số liệu của kỹ năng, quái, boss và đòn đặt trong dữ liệu có khuôn (schema), có kiểm tra lỗi khi nạp. Sai kiểu hoặc thiếu trường thì báo rõ, không chạy với giá trị hỏng.
 - [x] Chuyển dần số liệu từ file code sang file JSON trong `src/data/`, mỗi lần chỉ một nhóm. Làm xong nhóm nào thì nhóm đó đọc được từ JSON.
 - [x] Cấu trúc dữ liệu có số phiên bản, để trang admin và bản lưu không bị lệch khi đổi khuôn.
 
@@ -92,8 +92,8 @@ Mục tiêu của đợt này không phải là trang admin. Chỉ là để sau
 ## Tiêu chí xong
 
 - Mọi bài chơi thử đạt. Kết quả máy chơi thử không lệch so với mốc ở mục 0, tính cả dao động ngẫu nhiên.
-- Thêm vũ khí thuộc kiểu có sẵn mà không sửa file nào trong `src/engine/`.
-- Thêm một nguồn chỉ số mà không sửa vũ khí, chiêu hoặc nhân vật.
+- Thêm kỹ năng thuộc kiểu có sẵn mà không sửa file nào trong `src/engine/`.
+- Thêm một nguồn chỉ số mà không sửa kỹ năng, chiêu hoặc nhân vật.
 - FPS lúc sân đông không giảm.
 
 ## Cần chốt

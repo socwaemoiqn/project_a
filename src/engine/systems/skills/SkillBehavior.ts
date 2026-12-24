@@ -1,40 +1,40 @@
 import type * as THREE from 'three';
 import type { StatId } from '../../../data/stats';
-import type { WeaponBase, WeaponId } from '../../../data/weapons';
+import type { SkillBase, SkillId } from '../../../data/skills';
 import type { CharacterController } from '../../character/CharacterController';
 import type { VFXManager } from '../../sandbox/VFXManager';
 import type { CombatSystem } from '../CombatSystem';
-import type { WeaponSprites } from './WeaponSprites';
+import type { SkillSprites } from './SkillSprites';
 
-export interface WeaponBehaviorContext {
+export interface SkillBehaviorContext {
   player: CharacterController;
   combat: CombatSystem;
   vfx: VFXManager;
   stats: Readonly<Record<StatId, number>>;
-  sprites: WeaponSprites;
-  onFire(id: WeaponId): void;
+  sprites: SkillSprites;
+  onFire(id: SkillId): void;
 }
 
 /** Độ cao của kiếm và tia sét, ngang ngực nhân vật. */
 export const FLY_HEIGHT = 0.95;
 
 /**
- * Cách hoạt động của một kiểu vũ khí. Mỗi vũ khí có một instance riêng giữ trạng thái riêng, nên hai vũ khí cùng kiểu
- * chạy được cùng lúc. Lớp con chỉ đọc chỉ số từ `weapon`, không được nhắc tới mã của một vũ khí cụ thể.
+ * Cách hoạt động của một kiểu kỹ năng. Mỗi kỹ năng có một instance riêng giữ trạng thái riêng, nên hai kỹ năng cùng kiểu
+ * chạy được cùng lúc. Lớp con chỉ đọc chỉ số từ `skill`, không được nhắc tới mã của một kỹ năng cụ thể.
  */
-export abstract class WeaponBehavior<L = unknown, W extends WeaponBase<L> = WeaponBase<L>> {
+export abstract class SkillBehavior<L = unknown, S extends SkillBase<L> = SkillBase<L>> {
   /** Số giây còn lại trước lần ra đòn kế tiếp. */
   private timer = 0;
   /** Hồi chiêu đầy đủ của lần ra đòn gần nhất, để tính phần còn lại cho HUD. */
   private duration = 1;
 
   constructor(
-    protected readonly id: WeaponId,
-    protected readonly weapon: W,
-    protected readonly context: WeaponBehaviorContext,
+    protected readonly id: SkillId,
+    protected readonly skill: S,
+    protected readonly context: SkillBehaviorContext,
   ) {}
 
-  /** Phần hồi chiêu còn lại, 0..1. Vũ khí đánh liên tục thì luôn bằng 0. */
+  /** Phần hồi chiêu còn lại, 0..1. Kỹ năng đánh liên tục thì luôn bằng 0. */
   get cooldownRatio(): number {
     return this.timer / this.duration;
   }
@@ -47,18 +47,18 @@ export abstract class WeaponBehavior<L = unknown, W extends WeaponBase<L> = Weap
     this.timer = 0;
   }
 
-  /** Chỉ số ở cấp `level`. Quá cấp cuối là dạng tiến hoá. */
+  /** Chỉ số ở cấp `level`. Quá cấp cuối là dạng tối thượng. */
   protected statsAt(level: number): L {
-    const { levels, evolution } = this.weapon;
-    return level > levels.length ? evolution.stats : levels[level - 1];
+    const { levels, ultimate } = this.skill;
+    return level > levels.length ? ultimate.stats : levels[level - 1];
   }
 
   protected colorAt(level: number): number {
-    const { color, levels, evolution } = this.weapon;
-    return level > levels.length ? evolution.color : color;
+    const { color, levels, ultimate } = this.skill;
+    return level > levels.length ? ultimate.color : color;
   }
 
-  /** Đếm ngược hồi chiêu. Trả về true khi đã có vũ khí và sẵn sàng ra đòn. */
+  /** Đếm ngược hồi chiêu. Trả về true khi đã có kỹ năng và sẵn sàng ra đòn. */
   protected isReady(dt: number, level: number): boolean {
     this.timer = Math.max(0, this.timer - dt);
     return this.timer === 0 && level > 0;

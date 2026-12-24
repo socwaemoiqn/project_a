@@ -5,7 +5,7 @@ import { ENEMIES, HORDE, type BossId } from '../../data/enemies';
 import { SPRITE_EFFECT_PREVIEW_DISTANCE, type SpriteEffectId } from '../../data/spriteEffects';
 import type { Settings } from '../../data/settings';
 import { BOSS_FLOW, STAGES } from '../../data/stages';
-import { WEAPON_IDS, WEAPONS, type WeaponId } from '../../data/weapons';
+import { SKILL_IDS, SKILLS, type SkillId } from '../../data/skills';
 import { CharacterController } from '../character/CharacterController';
 import { registerProceduralParts } from '../character/CharacterPartsFactory';
 import { loadCharacterSheets } from '../character/SpriteSheetRig';
@@ -35,7 +35,7 @@ import { PickupSystem } from '../systems/PickupSystem';
 import { SpawnSystem } from '../systems/SpawnSystem';
 import { StatSheet } from '../systems/StatSheet';
 import { UpgradeSystem } from '../systems/UpgradeSystem';
-import { WeaponSystem } from '../systems/WeaponSystem';
+import { SkillSystem } from '../systems/SkillSystem';
 import { ArenaBuilder } from './ArenaBuilder';
 import { CameraRig, FOG_COLOR } from './CameraRig';
 import { DamageNumbers } from './DamageNumbers';
@@ -93,7 +93,7 @@ export class SandboxEngine {
   private readonly statSheet = new StatSheet();
   private readonly stats = this.statSheet.values;
   private readonly upgrades: UpgradeSystem;
-  private readonly weapons: WeaponSystem;
+  private readonly skills: SkillSystem;
   private readonly dragon: DragonSystem;
   private readonly bagua: BaguaSystem;
   private readonly pickups: PickupSystem;
@@ -119,7 +119,7 @@ export class SandboxEngine {
   private timeScale: number = TIME_SCALE.default;
   private telemetryTime = 0;
   /** Gửi kèm `telemetry`, cập nhật tại chỗ. */
-  private readonly weaponCooldowns: Record<WeaponId, number> = fillRecord(WEAPON_IDS, 0);
+  private readonly skillCooldowns: Record<SkillId, number> = fillRecord(SKILL_IDS, 0);
   private telemetryFrames = 0;
   /** Số giây thực còn lại của cú khựng khi đánh trúng. */
   private hitStop = 0;
@@ -156,7 +156,7 @@ export class SandboxEngine {
         // Bát Hoang Lục Hợp chỉ hiện tên khi bắt đầu dịch chuyển.
         if (kind !== 'bagua') this.actions.announce(kind);
       },
-      onSkill: () => this.actions.skill(),
+      onSlam: () => this.actions.slam(),
       onDragonPalm: (aimX, aimZ) => this.actions.dragonPalm(aimX, aimZ),
       onBaguaStart: () => this.actions.baguaStart(),
       onBaguaBlast: () => this.actions.baguaBlast(),
@@ -201,14 +201,14 @@ export class SandboxEngine {
     this.pickups = new PickupSystem({ player, stats, events });
     this.items = new ItemSystem({ player, pickups: this.pickups, vfx, numbers, events });
     this.combat = new CombatSystem({ player, enemies, grid, vfx, numbers, events });
-    this.weapons = new WeaponSystem({
+    this.skills = new SkillSystem({
       player, vfx,
       combat: this.combat,
       stats,
-      levels: upgrades.weaponLevels,
+      levels: upgrades.skillLevels,
       onFire: (id) => {
-        const weapon = WEAPONS[id];
-        if ('sound' in weapon) audio.play(weapon.sound);
+        const skill = SKILLS[id];
+        if ('sound' in skill) audio.play(skill.sound);
       },
     });
     this.dragon = new DragonSystem({
@@ -246,7 +246,7 @@ export class SandboxEngine {
     });
     this.systems = [
       this.spawner, this.boss, this.enemyAttacks, this.bullets, this.combat, this.actions,
-      this.weapons, this.dragon, this.bagua, this.pickups, this.items,
+      this.skills, this.dragon, this.bagua, this.pickups, this.items,
     ];
     this.run = new RunFlow({
       bus, events, audio, player, upgrades, difficulty,
@@ -460,7 +460,7 @@ export class SandboxEngine {
       if (outcome === 'VICTORY') for (const enemy of this.enemies.active) enemy.vanish();
     });
     events.on('phase:changed', (phase) => {
-      this.weapons.object.visible = phase === 'PLAYING';
+      this.skills.object.visible = phase === 'PLAYING';
       this.requestRender();
     });
   }
@@ -503,7 +503,7 @@ export class SandboxEngine {
 
     this.scene.add(
       this.arena.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
-      this.weapons.object, this.dragon.group, this.bagua.group, this.bullets.mesh, this.pickups.mesh, this.items.group, this.numbers.mesh,
+      this.skills.object, this.dragon.group, this.bagua.group, this.bullets.mesh, this.pickups.mesh, this.items.group, this.numbers.mesh,
     );
     this.updateCamera(1);
   }
@@ -542,8 +542,8 @@ export class SandboxEngine {
   private onPlayerDeath(): void {
     if (!this.run.isRunning) return;
     this.actions.death();
-    // Vũ khí ngừng cập nhật khi người chơi đã ngã xuống, nên phải cất đi cùng lúc.
-    this.player.rig.root.visible = this.weapons.object.visible = false;
+    // Kỹ năng ngừng cập nhật khi người chơi đã ngã xuống, nên phải cất đi cùng lúc.
+    this.player.rig.root.visible = this.skills.object.visible = false;
     this.dragon.reset();
     this.bagua.reset();
     this.run.finish('GAME_OVER');
@@ -610,7 +610,7 @@ export class SandboxEngine {
     this.telemetryTime += realDt;
     this.telemetryFrames++;
     if (this.telemetryTime < TELEMETRY_INTERVAL) return;
-    for (const id of WEAPON_IDS) this.weaponCooldowns[id] = this.weapons.cooldownRatio(id);
+    for (const id of SKILL_IDS) this.skillCooldowns[id] = this.skills.cooldownRatio(id);
     this.bus.emit('telemetry', {
       progress: this.player.animator.progress,
       fps: this.telemetryFrames / this.telemetryTime,
@@ -622,15 +622,15 @@ export class SandboxEngine {
       bossHp: this.boss.current?.currentHp ?? 0,
       xp: this.upgrades.xp,
       xpNeeded: this.upgrades.xpNeeded,
-      skillCooldown: this.player.skillCooldown,
-      skillCooldownRatio: this.player.skillCooldownRatio,
+      slamCooldown: this.player.slamCooldown,
+      slamCooldownRatio: this.player.slamCooldownRatio,
       dragonCooldown: this.player.dragonCooldown,
       dragonCooldownRatio: this.player.dragonCooldownRatio,
       baguaCooldown: this.player.baguaCooldown,
       baguaCooldownRatio: this.player.baguaCooldownRatio,
       dashCooldown: this.player.dashCooldown,
       dashCooldownRatio: this.player.dashCooldown / DASH.cooldown,
-      weaponCooldowns: this.weaponCooldowns,
+      skillCooldowns: this.skillCooldowns,
       guard: this.player.guardRatio,
       isGuardBroken: this.player.isGuardBroken,
     });

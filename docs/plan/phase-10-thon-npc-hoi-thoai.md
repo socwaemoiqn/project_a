@@ -27,7 +27,7 @@ Phase 8B đã làm bản đơn giản của phần 1, 3 và 4. Phase này mở r
 ## Checklist theo thứ tự
 
 ### 1. Chế độ thôn trong engine
-- [ ] Thêm phase thôn: di chuyển, camera và hiệu ứng chạy như thường, còn quái, vũ khí tự động, XP và đồng hồ thì dừng.
+- [ ] Thêm phase thôn: di chuyển, camera và hiệu ứng chạy như thường, còn quái, kỹ năng thường, XP và đồng hồ thì dừng.
 - [ ] HUD chiến đấu ẩn đi, thay bằng HUD thôn: tiền, cảnh giới, nút túi đồ và cài đặt.
 - [ ] Đi từ thôn ra map và từ map về thôn qua màn hình loading của Phase 8.
 - [ ] Từ Phase 10, thắng, thua hoặc bỏ ván đều về thôn khi chơi cốt truyện.

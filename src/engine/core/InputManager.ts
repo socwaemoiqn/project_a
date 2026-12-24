@@ -1,5 +1,5 @@
 /** Hành động một lần, mỗi lần nhấn chỉ được dùng một lần. */
-export type PressAction = 'attack' | 'skill' | 'dragon' | 'bagua' | 'dash';
+export type PressAction = 'attack' | 'slam' | 'dragon' | 'bagua' | 'dash';
 
 /**
  * Điều nhân vật muốn làm trong frame này. `InputManager` của người chơi triển khai interface này;
@@ -32,12 +32,12 @@ const ATTACK_KEY = 'KeyJ';
 
 const PRESS_KEYS: Readonly<Record<string, PressAction>> = {
   [ATTACK_KEY]: 'attack',
-  KeyL: 'skill',
-  Space: 'skill',
+  KeyL: 'slam',
+  Space: 'slam',
   KeyU: 'dragon',
   KeyO: 'bagua',
   // Q, E, R cho tay trái, khi tay phải đang giữ chuột. Các ô trong `BattleBar` in cả hai bộ phím.
-  KeyQ: 'skill',
+  KeyQ: 'slam',
   KeyE: 'dragon',
   KeyR: 'bagua',
   // Có thêm phím I vì nhấn Shift năm lần liền sẽ mở hộp thoại Sticky Keys của Windows.

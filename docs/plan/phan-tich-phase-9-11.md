@@ -17,7 +17,7 @@ Hai phase có 64 mục, trong khi Chương 1 chỉ cần khoảng 40 mục. 24 m
 | 1. Bảng chỉ số | 2 | Thấp | Cần | Nền đã làm ở Phase 5B |
 | 2. Tiền | 4 | Thấp | Cần | Nghe sự kiện quái chết của Phase 5B |
 | 3. Tu luyện, cảnh giới | 9 | Vừa | Cần 6 | Chương 1 chỉ dùng Ngưng Khí và một lần đột phá. Hệ thống chiêu mới và hiệu ứng theo cảnh giới để sau được |
-| 4. Độ kiếp, Tâm ma | 4 | Rất cao | Cần 1 | Tâm ma cần bản dành cho địch của từng kiểu vũ khí. Đây là phần đắt nhất của cả hai phase |
+| 4. Độ kiếp, Tâm ma | 4 | Rất cao | Cần 1 | Tâm ma cần bản dành cho địch của từng kiểu kỹ năng. Đây là phần đắt nhất của cả hai phase |
 | 5. Thiên Nghịch Châu | 4 | Vừa | Cần | Là bảo vật chính của Chương 1 |
 | 6. Trang bị | 5 | Cao | Cần 4 | Túi trữ vật là màn hình phức tạp nhất. Bộ trang bị để sau được |
 | 7. Đồ rơi | 4 | Vừa | Cần 3 | Nguyên liệu chưa có chỗ dùng cho tới Phase 11 |
@@ -40,7 +40,7 @@ Hai phase có 64 mục, trong khi Chương 1 chỉ cần khoảng 40 mục. 24 m
 
 1. **Nhiều lớp sức mạnh cùng lúc:** cảnh giới, trang bị, dòng thuộc tính, bộ, cường hoá, đan dược, pháp bảo. Mỗi lớp thêm vào phải đo lại mọi map.
 2. **Nhiều màn hình mới:** Phase 9 cần nhân vật, tu luyện và túi trữ vật. Phase 11 cần sổ nhiệm vụ, shop, rèn, công thức và Đổ thạch. Mỗi màn hình phải chạy được với chuột, bàn phím, cảm ứng, màn hình ngang và dọc.
-3. **Bản lưu phình ra:** tiền, cảnh giới, túi đồ, bộ vũ khí gần nhất, nhiệm vụ, hàng trong shop, lượt bảo hiểm.
+3. **Bản lưu phình ra:** tiền, cảnh giới, túi đồ, bộ kỹ năng gần nhất, nhiệm vụ, hàng trong shop, lượt bảo hiểm.
 
 ## Chỗ chưa khớp và cách sửa
 

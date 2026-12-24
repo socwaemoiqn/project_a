@@ -3,7 +3,7 @@ import type { Strings } from '../data/locale';
 import type { EventBus } from '../engine/core/EventBus';
 import type { InputManager, PressAction } from '../engine/core/InputManager';
 import { keepGameFocus } from './GameHUD';
-import { SkillIcon } from './skillIcons';
+import { ActionIcon } from './actionIcons';
 
 interface ActionPadProps {
   bus: EventBus;
@@ -24,7 +24,7 @@ function showCooldown(element: HTMLElement | null, seconds: number, ratio: numbe
  * đọc từ `telemetry`.
  */
 export function ActionPad({ bus, input, strings }: ActionPadProps) {
-  const skillTimer = useRef<HTMLSpanElement>(null);
+  const slamTimer = useRef<HTMLSpanElement>(null);
   const dragonTimer = useRef<HTMLSpanElement>(null);
   const baguaTimer = useRef<HTMLSpanElement>(null);
   const dashTimer = useRef<HTMLSpanElement>(null);
@@ -33,9 +33,9 @@ export function ActionPad({ bus, input, strings }: ActionPadProps) {
   useEffect(
     () =>
       bus.on('telemetry', (event) => {
-        const { skillCooldown, skillCooldownRatio, dragonCooldown, dragonCooldownRatio } = event;
+        const { slamCooldown, slamCooldownRatio, dragonCooldown, dragonCooldownRatio } = event;
         const { baguaCooldown, baguaCooldownRatio, dashCooldown, dashCooldownRatio } = event;
-        showCooldown(skillTimer.current, skillCooldown, skillCooldownRatio);
+        showCooldown(slamTimer.current, slamCooldown, slamCooldownRatio);
         showCooldown(dragonTimer.current, dragonCooldown, dragonCooldownRatio);
         showCooldown(baguaTimer.current, baguaCooldown, baguaCooldownRatio);
         showCooldown(dashTimer.current, dashCooldown, dashCooldownRatio);
@@ -59,13 +59,13 @@ export function ActionPad({ bus, input, strings }: ActionPadProps) {
   };
 
   const labels = {
-    bagua: strings.bagua, dragon: strings.dragon, skill: strings.states.CAST_SKILL, dash: strings.dash, attack: strings.states.ATTACK,
+    bagua: strings.bagua, dragon: strings.dragon, slam: strings.states.CAST_SKILL, dash: strings.dash, attack: strings.states.ATTACK,
   };
-  const timers = { bagua: baguaTimer, dragon: dragonTimer, skill: skillTimer, dash: dashTimer };
+  const timers = { bagua: baguaTimer, dragon: dragonTimer, slam: slamTimer, dash: dashTimer };
 
   return (
     <div className="action-pad" onContextMenu={preventMenu}>
-      {(['bagua', 'dragon', 'skill', 'dash', 'attack'] as const).map((action) => (
+      {(['bagua', 'dragon', 'slam', 'dash', 'attack'] as const).map((action) => (
         <button
           key={action}
           type="button"
@@ -79,7 +79,7 @@ export function ActionPad({ bus, input, strings }: ActionPadProps) {
           // detail = 0 là click từ bàn phím hoặc trình đọc màn hình, không có pointerdown đi trước.
           onClick={(event) => event.detail === 0 && input?.press(action)}
         >
-          <SkillIcon id={action} />
+          <ActionIcon id={action} />
           {action !== 'attack' && (
             <span
               ref={timers[action]}
@@ -100,7 +100,7 @@ export function ActionPad({ bus, input, strings }: ActionPadProps) {
         onPointerCancel={releaseBlock}
         onLostPointerCapture={releaseBlock}
       >
-        <SkillIcon id="block" />
+        <ActionIcon id="block" />
       </button>
     </div>
   );

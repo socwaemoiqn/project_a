@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import type { PresetId } from '../data/characterConfig';
 import type { Strings } from '../data/locale';
-import { WEAPON_IDS, WEAPON_SLOTS, WEAPONS, type WeaponId } from '../data/weapons';
+import { SKILL_IDS, SKILL_SLOTS, SKILLS, type SkillId } from '../data/skills';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { InputManager } from '../engine/core/InputManager';
 import { keepGameFocus } from './GameHUD';
-import { SkillIcon } from './skillIcons';
-import { UpgradeIcon } from './weaponIcons';
+import { ActionIcon } from './actionIcons';
+import { UpgradeIcon } from './upgradeIcons';
 
 interface BattleBarProps {
   bus: EventBus;
@@ -14,11 +14,11 @@ interface BattleBarProps {
   strings: Strings;
 }
 
-type SkillAction = 'skill' | 'dragon' | 'bagua' | 'dash';
+type BarAction = 'slam' | 'dragon' | 'bagua' | 'dash';
 
 /** Phím in trên ô. Đổi phím thì sửa cả `PRESS_KEYS` trong `InputManager` và `controlList` trong `locale.ts`. */
-const SKILL_SLOTS: readonly { action: SkillAction; keys: string }[] = [
-  { action: 'skill', keys: 'Q · L' },
+const ACTION_SLOTS: readonly { action: BarAction; keys: string }[] = [
+  { action: 'slam', keys: 'Q · L' },
   { action: 'dragon', keys: 'E · U' },
   { action: 'bagua', keys: 'R · O' },
   { action: 'dash', keys: 'Shift' },
@@ -33,8 +33,8 @@ function sweep(slot: HTMLElement | null | undefined, ratio: number): void {
 }
 
 /**
- * Cụm HUD ở giữa mép dưới, theo bố cục của Grim Dawn: cầu máu và cầu linh lực hai bên, cấp độ và thanh XP ở trên, ô chiêu
- * và pháp bảo ở dưới. Màn hình cảm ứng ẩn cụm này bằng CSS và dùng `ActionPad`.
+ * Cụm HUD ở giữa mép dưới, theo bố cục của Grim Dawn: cầu máu và cầu linh lực hai bên, cấp độ và thanh XP ở trên, ô kỹ năng
+ * đặc biệt và ô kỹ năng thường ở dưới. Màn hình cảm ứng ẩn cụm này bằng CSS và dùng `ActionPad`.
  */
 export function BattleBar({ bus, input, strings }: BattleBarProps) {
   const [health, setHealth] = useState({ hp: 1, maxHp: 1 });
@@ -44,15 +44,15 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
   const guardText = useRef<HTMLSpanElement>(null);
   const xpBar = useRef<HTMLDivElement>(null);
   const xpFill = useRef<HTMLDivElement>(null);
-  const skillSlots = useRef<Partial<Record<SkillAction, HTMLButtonElement | null>>>({});
-  const skillTexts = useRef<Partial<Record<SkillAction, HTMLSpanElement | null>>>({});
-  const weaponSlots = useRef<Partial<Record<WeaponId, HTMLLIElement | null>>>({});
+  const actionSlots = useRef<Partial<Record<BarAction, HTMLButtonElement | null>>>({});
+  const actionTexts = useRef<Partial<Record<BarAction, HTMLSpanElement | null>>>({});
+  const skillSlots = useRef<Partial<Record<SkillId, HTMLLIElement | null>>>({});
 
   useEffect(() => {
     const replay = { replay: true };
-    const showSkill = (action: SkillAction, seconds: number, ratio: number): void => {
-      sweep(skillSlots.current[action], ratio);
-      const text = skillTexts.current[action];
+    const showCooldown = (action: BarAction, seconds: number, ratio: number): void => {
+      sweep(actionSlots.current[action], ratio);
+      const text = actionTexts.current[action];
       if (text) text.textContent = seconds <= 0 ? '' : seconds >= 1 ? String(Math.ceil(seconds)) : seconds.toFixed(1);
     };
     const subscriptions = [
@@ -61,7 +61,7 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
       bus.on('preset:change', (event) => setPreset(event.preset), replay),
       // Dữ liệu liên tục: ghi thẳng vào DOM, không re-render.
       bus.on('telemetry', (event) => {
-        const { guard, isGuardBroken, xp, xpNeeded, weaponCooldowns } = event;
+        const { guard, isGuardBroken, xp, xpNeeded, skillCooldowns } = event;
         if (guardFill.current) {
           guardFill.current.style.transform = `translateY(${((1 - guard) * 100).toFixed(1)}%)`;
           guardFill.current.dataset.broken = String(isGuardBroken);
@@ -70,24 +70,24 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
         // `xpNeeded` bằng 0 là đã đạt cấp tối đa: thanh đầy.
         if (xpFill.current) xpFill.current.style.transform = `scaleX(${xpNeeded > 0 ? (xp / xpNeeded).toFixed(3) : 1})`;
         if (xpBar.current) xpBar.current.title = xpNeeded > 0 ? `XP ${xp} / ${xpNeeded}` : strings.maxLevel;
-        showSkill('skill', event.skillCooldown, event.skillCooldownRatio);
-        showSkill('dragon', event.dragonCooldown, event.dragonCooldownRatio);
-        showSkill('bagua', event.baguaCooldown, event.baguaCooldownRatio);
-        showSkill('dash', event.dashCooldown, event.dashCooldownRatio);
-        for (const id of WEAPON_IDS) sweep(weaponSlots.current[id], weaponCooldowns[id]);
+        showCooldown('slam', event.slamCooldown, event.slamCooldownRatio);
+        showCooldown('dragon', event.dragonCooldown, event.dragonCooldownRatio);
+        showCooldown('bagua', event.baguaCooldown, event.baguaCooldownRatio);
+        showCooldown('dash', event.dashCooldown, event.dashCooldownRatio);
+        for (const id of SKILL_IDS) sweep(skillSlots.current[id], skillCooldowns[id]);
       }),
     ];
     return () => subscriptions.forEach((unsubscribe) => unsubscribe());
   }, [bus, strings]);
 
-  const press = (action: SkillAction, event: PointerEvent): void => {
+  const press = (action: BarAction, event: PointerEvent): void => {
     if (event.button === 0) input?.press(action);
   };
-  const names: Readonly<Record<SkillAction, string>> = {
-    skill: strings.slams[preset], dragon: strings.dragon, bagua: strings.bagua, dash: strings.dash,
+  const names: Readonly<Record<BarAction, string>> = {
+    slam: strings.slams[preset], dragon: strings.dragon, bagua: strings.bagua, dash: strings.dash,
   };
-  // Vũ khí có trước đứng trước, ô chưa có để trống.
-  const owned = progress ? WEAPON_IDS.filter((id) => progress.weapons[id] > 0) : [];
+  // Kỹ năng có trước đứng trước, ô chưa có để trống.
+  const owned = progress ? SKILL_IDS.filter((id) => progress.skills[id] > 0) : [];
 
   return (
     <section className="battle-bar" aria-label={strings.battleBar}>
@@ -106,13 +106,13 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
         </div>
         <div ref={xpBar} className="battle-xp"><div ref={xpFill} className="battle-xp-fill" /></div>
         <div className="battle-slots">
-          {SKILL_SLOTS.map(({ action, keys }) => (
+          {ACTION_SLOTS.map(({ action, keys }) => (
             <button
               key={action}
-              ref={(element) => { skillSlots.current[action] = element; }}
+              ref={(element) => { actionSlots.current[action] = element; }}
               type="button"
-              className="battle-slot battle-skill"
-              data-skill={action}
+              className="battle-slot battle-action"
+              data-action={action}
               title={`${names[action]} (${keys})`}
               aria-label={names[action]}
               onMouseDown={keepGameFocus}
@@ -120,30 +120,30 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
               // detail = 0 là click từ bàn phím hoặc trình đọc màn hình, không có pointerdown đi trước.
               onClick={(event) => event.detail === 0 && input?.press(action)}
             >
-              <SkillIcon id={action} />
+              <ActionIcon id={action} />
               <span className="slot-sweep" />
-              <span ref={(element) => { skillTexts.current[action] = element; }} className="slot-seconds" aria-hidden="true" />
+              <span ref={(element) => { actionTexts.current[action] = element; }} className="slot-seconds" aria-hidden="true" />
               <kbd>{keys}</kbd>
             </button>
           ))}
           <span className="battle-divider" />
-          <ul aria-label={strings.weaponSlots}>
-            {Array.from({ length: WEAPON_SLOTS }, (_, index) => {
+          <ul aria-label={strings.skillSlots}>
+            {Array.from({ length: SKILL_SLOTS }, (_, index) => {
               const id = owned[index];
               if (!id || !progress) return <li key={index} className="battle-slot" />;
-              const isEvolved = progress.weapons[id] > WEAPONS[id].levels.length;
+              const isUltimate = progress.skills[id] > SKILLS[id].levels.length;
               return (
                 <li
                   key={id}
-                  ref={(element) => { weaponSlots.current[id] = element; }}
+                  ref={(element) => { skillSlots.current[id] = element; }}
                   className="battle-slot"
-                  data-weapon={id}
-                  data-evolved={isEvolved || undefined}
-                  title={(isEvolved ? strings.evolutions[id] : strings.upgrades[id]).name}
+                  data-skill={id}
+                  data-ultimate={isUltimate || undefined}
+                  title={(isUltimate ? strings.ultimates[id] : strings.upgrades[id]).name}
                 >
                   <UpgradeIcon id={id} />
                   <span className="slot-sweep" />
-                  <span className="slot-level">{isEvolved ? '★' : progress.weapons[id]}</span>
+                  <span className="slot-level">{isUltimate ? '★' : progress.skills[id]}</span>
                 </li>
               );
             })}

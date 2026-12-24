@@ -6,7 +6,7 @@ Cập nhật: 2026-12-24. Đây là mục lục và thứ tự làm. Mỗi phase
 
 | Phase | Nội dung | Cỡ | Cần có trước | Trạng thái |
 | --- | --- | --- | --- | --- |
-| 1-4 | Nhân vật, chiến đấu, bầy quái, vũ khí, lên cấp, boss, vòng chơi | | | Xong. Phase 4 đã commit ở bản 0.16.1 |
+| 1-4 | Nhân vật, chiến đấu, bầy quái, kỹ năng, lên cấp, boss, vòng chơi | | | Xong. Phase 4 đã commit ở bản 0.16.1 |
 | [5](phase-05-luu-tru-cai-dat-am-thanh.md) | Lưu dữ liệu, kỷ lục, cài đặt, nhạc nền, bảng tổng kết chi tiết, bài chơi thử tự động | Vừa | 4 | Xong. Bản 0.24.0 |
 | [5B](phase-05b-nen-mo-rong.md) | Nền mở rộng: gỡ những chỗ đang viết cứng trước khi thêm tính năng | Vừa | 5 | Xong, bản 0.27.1 và 0.27.2 |
 | [6](phase-06-boss-giai-doan-2-tinh-anh.md) | Boss giai đoạn 2, tinh anh, rương thưởng, Phản đạn, Thẻ Nghịch Thiên, hình boss mới | Lớn | 5B | Chưa làm |
@@ -71,7 +71,7 @@ File đi kèm:
 | Bài chơi thử tự động | 5 |
 | Rương nhiều tầng | 6 |
 | Đổ thạch | 13 |
-| Cộng hưởng vũ khí, gacha Cơ Duyên | [backlog](backlog.md) |
+| Cộng hưởng kỹ năng, gacha Cơ Duyên | [backlog](backlog.md) |
 | Nhiệm vụ, giao dịch, shop | 11 |
 | Nâng cấp trang bị | 13 |
 | Hình Yêu Vương bằng nb3-pixel-character-craft | 6 |
@@ -104,7 +104,7 @@ Chi tiết nằm trong từng phase. Các câu dưới đây ảnh hưởng tớ
 
 Người dùng yêu cầu ngày 2026-12-24, và được tư vấn đưa vào lộ trình. Làm từng bước, không làm ngay.
 
-1. **Phase 5B: chuẩn bị nền (xong ở 0.27.2 cho vũ khí, quái, boss và đòn).** Đưa số liệu sang JSON có khuôn và kiểm tra lỗi khi nạp, có số phiên bản. Đây là điều kiện để admin đọc ghi được.
+1. **Phase 5B: chuẩn bị nền (xong ở 0.27.2 cho kỹ năng, quái, boss và đòn).** Đưa số liệu sang JSON có khuôn và kiểm tra lỗi khi nạp, có số phiên bản. Đây là điều kiện để admin đọc ghi được.
 2. **Sau 5B: trang dev chỉnh số.** Thêm chế độ chỉnh số của skill, quái và boss trên trang `#/dev`, có nút chạy máy chơi thử để thấy ảnh hưởng ngay. Chạy local trên máy của người phát triển.
 3. **Sau 9B và 11: thêm mới vật phẩm, phần thưởng, shop.** Lúc đó các loại này mới tồn tại trong code.
 

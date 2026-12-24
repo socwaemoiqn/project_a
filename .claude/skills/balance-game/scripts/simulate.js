@@ -12,7 +12,7 @@ async (page) => {
   /** Bỏ cuộc sau chừng này giây đánh boss. */
   const BOSS_LIMIT = 240;
   const RUNS = 4;
-  /** kite: chạy vòng, tạt qua nhặt Linh Thạch ở gần, chém, tung cả ba chiêu. idle: đứng yên, chỉ có vũ khí tự động. */
+  /** kite: chạy vòng, tạt qua nhặt Linh Thạch ở gần, chém, tung cả ba chiêu. idle: đứng yên, chỉ có kỹ năng thường. */
   const PLANS = [
     { preset: 'phamNhan', mode: 'kite' },
     { preset: 'phamNhan', mode: 'idle' },
@@ -50,7 +50,7 @@ async (page) => {
     cancelAnimationFrame(e.frame);
     const { player, combat, upgrades } = e;
     const isMaxed = () => {
-      const owned = Object.values(upgrades.weaponLevels).filter((level) => level > 0);
+      const owned = Object.values(upgrades.skillLevels).filter((level) => level > 0);
       return owned.length === 3 && owned.every((level) => level >= 5);
     };
     const dt = 1 / 60;
@@ -77,9 +77,9 @@ async (page) => {
       while (upgrades.hasPending) {
         if (!e.run.isLevelingUp) e.run.offerUpgrades();
         if (!e.run.isLevelingUp) continue;
-        // Người chơi thật chọn khá ngẫu nhiên nhưng nghiêng về vũ khí.
-        const weapon = upgrades.offered.findIndex((choice) => choice.kind === 'weapon');
-        const index = weapon >= 0 && Math.random() < 0.65 ? weapon : Math.floor(Math.random() * upgrades.offered.length);
+        // Người chơi thật chọn khá ngẫu nhiên nhưng nghiêng về kỹ năng.
+        const skill = upgrades.offered.findIndex((choice) => choice.kind === 'skill');
+        const index = skill >= 0 && Math.random() < 0.65 ? skill : Math.floor(Math.random() * upgrades.offered.length);
         e.bus.emit('cmd:upgrade', { index });
       }
       if (mode === 'kite') {
@@ -109,7 +109,7 @@ async (page) => {
         const length = Math.hypot(dx, dz) || 1;
         e.input.setVirtualMove(dx / length, dz / length);
         if (step % 20 === 0) e.input.press('attack');
-        if (player.skillCooldown <= 0) e.input.press('skill');
+        if (player.slamCooldown <= 0) e.input.press('slam');
         if (player.dragonCooldown <= 0) e.input.press('dragon');
         if (player.baguaCooldown <= 0) e.input.press('bagua');
       }
@@ -133,8 +133,8 @@ async (page) => {
     e.input.setVirtualMove(0, 0);
     const bossSeconds = e.run.outcome === 'VICTORY' ? (e.difficulty.time - minutes * 60) : bossLimit;
     bossDeaths = deaths - bossDeaths;
-    const evolved = Object.values(upgrades.weaponLevels).filter((level) => level > 5).length;
-    return { rows, marks, maxedAt, minutes, evolved, bossSeconds, bossDeaths, weapons: { ...upgrades.weaponLevels } };
+    const ultimates = Object.values(upgrades.skillLevels).filter((level) => level > 5).length;
+    return { rows, marks, maxedAt, minutes, ultimates, bossSeconds, bossDeaths, skills: { ...upgrades.skillLevels } };
   }, { ...plan, stageId: STAGE_ID, stage: STAGE, bossLimit: BOSS_LIMIT });
 
   const report = [];
@@ -146,14 +146,14 @@ async (page) => {
       levelAt10: mean((r) => r.marks[0].level), levelAt50: mean((r) => r.marks[4].level), levelAt100: mean((r) => r.marks[9].level),
       deathsBy30: mean((r) => (r.marks[2].deaths * 10) / r.minutes), deathsBy100: mean((r) => (r.marks[9].deaths * 10) / r.minutes),
       maxedAt: mean((r) => r.maxedAt ?? 1),
-      evolved: mean((r) => r.evolved),
+      ultimates: mean((r) => r.ultimates),
       bossSeconds: mean((r) => r.bossSeconds), bossDeaths: mean((r) => r.bossDeaths),
     };
     const misses = Object.entries(TARGETS[plan.mode])
       .filter(([key, [low, high]]) => measured[key] < low || measured[key] > high)
       .map(([key, [low, high]]) => `${key} = ${measured[key]}, cần ${low}..${high}`);
     report.push({
-      plan: `${plan.preset} ${plan.mode}`, isBalanced: misses.length === 0, misses, measured, weapons: runs.map((r) => Object.entries(r.weapons).filter(([, level]) => level > 0).map(([id, level]) => `${id} ${level}`).join(', ')),
+      plan: `${plan.preset} ${plan.mode}`, isBalanced: misses.length === 0, misses, measured, skills: runs.map((r) => Object.entries(r.skills).filter(([, level]) => level > 0).map(([id, level]) => `${id} ${level}`).join(', ')),
       minutes: runs[0].rows.map((r) => `${r.minute}: cấp ${r.level}, đợt ${r.wave}, diệt ${r.kills}, dps ${r.dps}, đông nhất ${r.peak}, chết ${r.deaths}, đá ${r.orbs}`),
     });
   }

@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 
 const MAX_NUMBERS = 96;
-/** Các ô đầu dành riêng cho số nổi bật, để số của vũ khí tự động không đẩy chúng đi. */
+/** Các ô đầu dành riêng cho số nổi bật, để số của kỹ năng thường không đẩy chúng đi. */
 const MAIN_NUMBERS = 32;
-/** Số của vũ khí tự động nhỏ và mờ hơn, để đòn chém tay nổi bật. */
+/** Số của kỹ năng thường nhỏ và mờ hơn, để đòn chém tay nổi bật. */
 const MINOR_STYLE = { scale: 0.62, alpha: 0.5 } as const;
 const MAX_DIGITS = 4;
 const CELL_WIDTH = 40;

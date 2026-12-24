@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "weapons": {
+  "version": 2,
+  "skills": {
     "ngu_kiem": {
       "type": "projectile",
       "sprite": "sword",
@@ -18,7 +18,7 @@
         { "damage": 15, "cooldown": 0.75, "count": 3, "pierce": 1 },
         { "damage": 18, "cooldown": 0.65, "count": 4, "pierce": 2 }
       ],
-      "evolution": {
+      "ultimate": {
         "passive": "damage",
         "color": "#c9f6ff",
         "stats": { "damage": 22, "cooldown": 0.6, "count": 12, "pierce": 3, "spread": 0.5236 }
@@ -39,7 +39,7 @@
         { "damage": 13, "count": 5, "radius": 2.1 },
         { "damage": 16, "count": 6, "radius": 2.3 }
       ],
-      "evolution": {
+      "ultimate": {
         "passive": "maxHp",
         "color": "#ff9d3a",
         "stats": { "damage": 24, "count": 7, "radius": 3, "rings": 2 }
@@ -59,7 +59,7 @@
         { "damage": 22, "cooldown": 1.9, "radius": 3.3 },
         { "damage": 28, "cooldown": 1.7, "radius": 3.7 }
       ],
-      "evolution": {
+      "ultimate": {
         "passive": "cooldown",
         "color": "#ff9be0",
         "stats": { "damage": 28, "cooldown": 1.6, "radius": 3.7, "echoes": 2 }
@@ -79,7 +79,7 @@
         { "damage": 26, "cooldown": 1.25, "count": 3, "radius": 1.1 },
         { "damage": 32, "cooldown": 1.15, "count": 4, "radius": 1.2 }
       ],
-      "evolution": {
+      "ultimate": {
         "passive": "magnet",
         "color": "#e6dcff",
         "stats": { "damage": 38, "cooldown": 1, "count": 5, "radius": 1.3, "chain": 3 }
@@ -101,7 +101,7 @@
         { "damage": 17, "cooldown": 1.6, "count": 2, "radius": 0.6 },
         { "damage": 21, "cooldown": 1.5, "count": 3, "radius": 0.65 }
       ],
-      "evolution": {
+      "ultimate": {
         "passive": "moveSpeed",
         "color": "#ffd04d",
         "stats": { "damage": 26, "cooldown": 1.4, "count": 5, "radius": 0.9, "spread": 1.2566 }

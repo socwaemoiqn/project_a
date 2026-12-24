@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Strings } from '../data/locale';
-import { WEAPON_IDS, WEAPON_SLOTS, WEAPONS } from '../data/weapons';
+import { SKILL_IDS, SKILL_SLOTS, SKILLS } from '../data/skills';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import { formatTime } from './formatTime';
-import { UpgradeIcon } from './weaponIcons';
+import { UpgradeIcon } from './upgradeIcons';
 
 interface ProgressHUDProps {
   bus: EventBus;
@@ -11,7 +11,7 @@ interface ProgressHUDProps {
 }
 
 
-/** Cấp độ, thanh XP, đồng hồ và ô vũ khí cho màn hình cảm ứng. Máy tính ẩn cụm này, vì đã có `StageBar` và `BattleBar`. */
+/** Cấp độ, thanh XP, đồng hồ và ô kỹ năng cho màn hình cảm ứng. Máy tính ẩn cụm này, vì đã có `StageBar` và `BattleBar`. */
 export function ProgressHUD({ bus, strings }: ProgressHUDProps) {
   const [progress, setProgress] = useState<EngineEvents['progress:change'] | null>(null);
   const bar = useRef<HTMLDivElement>(null);
@@ -32,8 +32,8 @@ export function ProgressHUD({ bus, strings }: ProgressHUDProps) {
     return () => subscriptions.forEach((unsubscribe) => unsubscribe());
   }, [bus]);
 
-  // Vũ khí có trước đứng trước, ô chưa có để trống.
-  const owned = progress ? WEAPON_IDS.filter((id) => progress.weapons[id] > 0) : [];
+  // Kỹ năng có trước đứng trước, ô chưa có để trống.
+  const owned = progress ? SKILL_IDS.filter((id) => progress.skills[id] > 0) : [];
   return (
     <section className="progress-hud">
       <div className="xp-row">
@@ -45,16 +45,16 @@ export function ProgressHUD({ bus, strings }: ProgressHUDProps) {
         </div>
       </div>
       <span className="stage-timer" role="timer" aria-label={strings.time}><span ref={clock}>0:00</span></span>
-      <ul className="weapon-slots" aria-label={strings.weaponSlots}>
-        {Array.from({ length: WEAPON_SLOTS }, (_, slot) => {
+      <ul className="skill-slots" aria-label={strings.skillSlots}>
+        {Array.from({ length: SKILL_SLOTS }, (_, slot) => {
           const id = owned[slot];
-          if (!id || !progress) return <li key={slot} className="weapon-slot" />;
-          const isEvolved = progress.weapons[id] > WEAPONS[id].levels.length;
-          const { name } = isEvolved ? strings.evolutions[id] : strings.upgrades[id];
+          if (!id || !progress) return <li key={slot} className="skill-slot" />;
+          const isUltimate = progress.skills[id] > SKILLS[id].levels.length;
+          const { name } = isUltimate ? strings.ultimates[id] : strings.upgrades[id];
           return (
-            <li key={slot} className="weapon-slot" data-weapon={id} data-evolved={isEvolved || undefined} title={name}>
+            <li key={slot} className="skill-slot" data-skill={id} data-ultimate={isUltimate || undefined} title={name}>
               <UpgradeIcon id={id} />
-              <span>{isEvolved ? '★' : progress.weapons[id]}</span>
+              <span>{isUltimate ? '★' : progress.skills[id]}</span>
             </li>
           );
         })}

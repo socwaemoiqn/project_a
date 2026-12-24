@@ -1,10 +1,10 @@
 import type * as THREE from 'three';
-import type { LightningLevel, LightningWeapon } from '../../../data/weapons';
+import type { LightningLevel, LightningSkill } from '../../../data/skills';
 import type { CombatTarget } from '../CombatSystem';
-import { FLY_HEIGHT, WeaponBehavior } from './WeaponBehavior';
+import { FLY_HEIGHT, SkillBehavior } from './SkillBehavior';
 
-/** Đánh thẳng xuống các mục tiêu ngẫu nhiên trong tầm. Dạng tiến hoá truyền tiếp sang con gần đó. */
-export class LightningBehavior extends WeaponBehavior<LightningLevel, LightningWeapon> {
+/** Đánh thẳng xuống các mục tiêu ngẫu nhiên trong tầm. Dạng tối thượng truyền tiếp sang con gần đó. */
+export class LightningBehavior extends SkillBehavior<LightningLevel, LightningSkill> {
   private readonly near: CombatTarget[] = [];
   private readonly nextTo: CombatTarget[] = [];
   /** Các mục tiêu đã dính sét trong lượt này. */
@@ -13,7 +13,7 @@ export class LightningBehavior extends WeaponBehavior<LightningLevel, LightningW
   update(dt: number, level: number, camera: THREE.Camera): void {
     if (!this.isReady(dt, level)) return;
     const { player, combat, stats, vfx } = this.context;
-    const found = combat.findTargets(player.position.x, player.position.z, this.weapon.range, this.near);
+    const found = combat.findTargets(player.position.x, player.position.z, this.skill.range, this.near);
     if (found === 0) return;
     const { damage, cooldown, count, radius, chain = 0 } = this.statsAt(level);
     const color = this.colorAt(level);
@@ -27,7 +27,7 @@ export class LightningBehavior extends WeaponBehavior<LightningLevel, LightningW
       this.near[i] = target;
       const { x, z } = target.position;
       this.shocked.push(target);
-      combat.blast({ x, z, radius, damage: power, knockback: this.weapon.knockback }, color, this.id, 'auto');
+      combat.blast({ x, z, radius, damage: power, knockback: this.skill.knockback }, color, this.id, 'auto');
       vfx.lightningStrike(x, z, radius, camera.quaternion, color);
       if (chain > 0) this.chainFrom(target, chain, power, color, camera);
     }
@@ -37,7 +37,7 @@ export class LightningBehavior extends WeaponBehavior<LightningLevel, LightningW
   /** Sét nhảy tiếp sang mục tiêu gần nhất chưa dính, tối đa `jumps` lần. */
   private chainFrom(source: CombatTarget, jumps: number, damage: number, color: number, camera: THREE.Camera): void {
     const { combat, vfx } = this.context;
-    const { chainRange, knockback } = this.weapon;
+    const { chainRange, knockback } = this.skill;
     let current = source;
     for (let jump = 0; jump < jumps; jump++) {
       const { x, z } = current.position;

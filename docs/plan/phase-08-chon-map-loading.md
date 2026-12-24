@@ -17,7 +17,7 @@
 | Rủi ro hoặc phần phức tạp | Ảnh hưởng nếu làm sai | Cần bàn |
 | --- | --- | --- |
 | Đổi nhiều code nhất: sân, đợt quái, vẽ quái, va chạm | Hỏng phần đang chạy, rò rỉ bộ nhớ GPU khi đổi map | Làm và kiểm tra riêng mục 1 trước khi đi tiếp |
-| Sân rộng hơn | Lệch cách boss lao, tầm vũ khí, mật độ quái và cân bằng | Kích thước sân, có giữ sân hiện tại làm mốc không |
+| Sân rộng hơn | Lệch cách boss lao, tầm kỹ năng, mật độ quái và cân bằng | Kích thước sân, có giữ sân hiện tại làm mốc không |
 | Mỗi map cần quái mới | Phần hình vẽ tốn công hơn phần code | Số quái mới tối thiểu cho map thứ hai |
 
 - [ ] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
