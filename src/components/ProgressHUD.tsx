@@ -12,7 +12,7 @@ interface ProgressHUDProps {
 
 const WEAPON_IDS = Object.keys(WEAPONS) as WeaponId[];
 
-/** Cấp độ, thanh XP, đồng hồ của màn và các ô vũ khí tự động ở giữa mép trên màn hình. */
+/** Cấp độ, thanh XP, đồng hồ và ô vũ khí cho màn hình cảm ứng. Máy tính ẩn cụm này, vì đã có `StageBar` và `BattleBar`. */
 export function ProgressHUD({ bus, strings }: ProgressHUDProps) {
   const [progress, setProgress] = useState<EngineEvents['progress:change'] | null>(null);
   const bar = useRef<HTMLDivElement>(null);

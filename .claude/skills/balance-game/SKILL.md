@@ -39,7 +39,7 @@ Mục tiêu nằm trong `TARGETS` đầu script. Mốc thời gian là phần tr
 
 | Triệu chứng | Sửa |
 | --- | --- |
-| `levelAt*` cao hoặc thấp | `LEVEL_PACE`: `collected` cho cả màn, `exponent` cho đầu hay cuối màn |
+| `levelAt*` cao hoặc thấp | `LEVEL_PACE`: `demand` cho cả màn, `exponent` cho đầu hay cuối màn |
 | `deathsBy30` cao | `WAVE_RULES.budget.linear`; giữ `POWER_CURVE.hp.linear` thấp để Âm Hồn còn chết trong một đòn ở vài đợt đầu |
 | `deathsBy100` cao hoặc thấp | Phần `quadratic` của `POWER_CURVE.hp` và `WAVE_RULES.budget` |
 | `đông nhất` chạm 220 quá lâu | Giảm ngân sách và tăng máu, vì sân đã đầy |

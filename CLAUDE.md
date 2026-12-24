@@ -71,6 +71,7 @@ src/components/  UI React. Chỉ import từ engine những gì cần để moun
 - Vũ khí tự động khai báo trong `src/data/weapons.ts` và chạy qua `WeaponSystem`. Chúng gây sát thương bằng `CombatSystem.hurt`, cửa chung với đòn chém và chiêu (tham số `style` quyết định hiệu ứng), nên quái chết kiểu nào cũng rơi Linh Thạch qua `onKill`.
 - Mọi lời gọi `CombatSystem.hurt` và mọi `Strike` phải khai báo `source`, để `DamageLedger` tính công đúng trong bảng tổng kết. Nguồn mới thì thêm vào `DamageSource`.
 - Chỉ `SaveStore` được chạm vào `localStorage`. Dữ liệu lưu dùng mã ổn định; đổi mã hoặc cấu trúc thì thêm bước vào cuối `SLOT_MIGRATIONS` hoặc `SETTINGS_MIGRATIONS`. Không ghi theo từng frame.
+- HUD trong trận có hai bản, chọn bằng media query trong `global.css`: máy có chuột dùng `BattleBar` và `StageBar`, cảm ứng dùng `ActionPad`, `VirtualJoystick`, `ProgressHUD` và số liệu trong `GameHUD`. Phím chiêu đổi ở `InputManager` thì sửa cả `SKILL_SLOTS` trong `BattleBar`.
 - Lệnh Debug nào làm ván dễ đi phải đặt `isAssisted` trong `SandboxEngine`, để ván đó không tính kỷ lục.
 - Nhạc nền là file AAC tạo sẵn, không tổng hợp lúc chơi vì quá nặng. Engine chỉ gọi `AudioSFX.playMusic` và `setMusicDucked`.
 - Mỗi ván mang tối đa `WEAPON_SLOTS` vũ khí. Dạng tiến hoá là cấp kế sau cấp cuối của `levels`, khai báo ở `evolution`.

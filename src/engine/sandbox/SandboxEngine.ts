@@ -8,7 +8,7 @@ import { MAXED_HEAL, SKIP_HEAL, XP_ORB, type UpgradeChoice } from '../../data/up
 import { SPRITE_EFFECT_PREVIEW_DISTANCE, type SpriteEffectId } from '../../data/spriteEffects';
 import type { Settings } from '../../data/settings';
 import { BOSS_FLOW, DEFAULT_STAGE, STAGES, type StageId } from '../../data/stages';
-import type { WeaponId } from '../../data/weapons';
+import { WEAPONS, type WeaponId } from '../../data/weapons';
 import { CharacterController, type HitResult, type IncomingHit } from '../character/CharacterController';
 import { registerProceduralParts } from '../character/CharacterPartsFactory';
 import { loadCharacterSheets } from '../character/SpriteSheetRig';
@@ -59,6 +59,7 @@ const SOUND_GAP = 0.06;
 const WEAPON_SOUNDS: Readonly<Record<WeaponId, SfxName>> = {
   ngu_kiem: 'flyingSword', kiem_tran: 'flyingSword', thanh_lien: 'lotus', thien_loi: 'thunder', phong_luan: 'fireWheel',
 };
+const WEAPON_IDS = Object.keys(WEAPONS) as WeaponId[];
 /** Tên chiêu hiện ở độ cao này, ngay trên đầu nhân vật. */
 const TITLE_HEIGHT = 3;
 const DUMMY_SPAWN = { x: 3.6, z: 0 } as const;
@@ -137,6 +138,10 @@ export class SandboxEngine {
   private elapsed = 0;
   private timeScale: number = TIME_SCALE.default;
   private telemetryTime = 0;
+  /** Gửi kèm `telemetry`, cập nhật tại chỗ. */
+  private readonly weaponCooldowns: Record<WeaponId, number> = {
+    ngu_kiem: 0, kiem_tran: 0, thanh_lien: 0, thien_loi: 0, phong_luan: 0,
+  };
   private telemetryFrames = 0;
   private trauma = 0;
   /** Số giây thực còn lại của cú khựng khi đánh trúng. */
@@ -977,6 +982,7 @@ export class SandboxEngine {
     this.telemetryTime += realDt;
     this.telemetryFrames++;
     if (this.telemetryTime < TELEMETRY_INTERVAL) return;
+    for (const id of WEAPON_IDS) this.weaponCooldowns[id] = this.weapons.cooldownRatio(id);
     this.bus.emit('telemetry', {
       progress: this.player.animator.progress,
       fps: this.telemetryFrames / this.telemetryTime,
@@ -996,6 +1002,7 @@ export class SandboxEngine {
       baguaCooldownRatio: this.player.baguaCooldownRatio,
       dashCooldown: this.player.dashCooldown,
       dashCooldownRatio: this.player.dashCooldown / DASH.cooldown,
+      weaponCooldowns: this.weaponCooldowns,
       guard: this.player.guardRatio,
       isGuardBroken: this.player.isGuardBroken,
     });

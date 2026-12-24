@@ -1,8 +1,22 @@
 # Nhật ký thay đổi
 
-Số version hiện ở panel bên trái của game, đọc từ `package.json`. Mục mới nhất nằm trên cùng.
+Số version hiện ở nút góc trên bên trái của game, đọc từ `package.json`. Mục mới nhất nằm trên cùng.
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
+
+## 0.27.0 - 2026-12-24 06:45 - Thanh tiến trình của màn
+
+- [Giao diện] Thanh tiến trình mới ở giữa mép trên: đợt, số yêu ma, đồng hồ, số đã diệt, và mốc boss giáng lâm ở cuối thanh.
+- [Giao diện] Panel góc trái mặc định thu gọn thành một nút nhỏ có số version. Bấm vào thì mở tắt tiếng, ngôn ngữ và bảng phím.
+
+## 0.26.0 - 2026-12-24 13:36 - HUD mới ở mép dưới và lên cấp chậm lại
+
+- [Giao diện] HUD mới ở giữa mép dưới, theo bố cục của Grim Dawn: cầu máu bên trái, cầu linh lực bên phải, cấp độ và thanh XP ở giữa, bên dưới là ô chiêu có in phím và ba ô pháp bảo.
+- [Giao diện] Hồi chiêu hiện bằng vòng quét tròn mượt, có số giây ở các chiêu và loé sáng khi hồi xong. Pháp bảo cũng có vòng quét.
+- [Giao diện] Trên máy tính, cụm nút tròn, cần điều khiển, thanh máu và thanh XP cũ được ẩn. Màn hình cảm ứng giữ như trước.
+- [Tính năng] Thêm phím Q, E, R cho ba chiêu. Phím cũ vẫn dùng được. Phím đổi thẻ lúc lên cấp chuyển từ R sang C.
+- [Cân bằng] Mỗi cấp cần nhiều XP hơn khoảng 90%, nên lên cấp chậm lại ở mọi màn.
+- [Cân bằng] Boss của màn 10 phút bớt 25% máu, vì người chơi tới trận boss với ít thẻ hơn.
 
 ## 0.25.1 - 2026-12-24 13:20 - Chiêu đặc biệt không bị ngắt
 

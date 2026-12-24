@@ -87,6 +87,10 @@ export class WeaponSystem {
   private readonly timers: Record<WeaponId, number> = {
     ngu_kiem: 0, kiem_tran: 0, thanh_lien: 0, thien_loi: 0, phong_luan: 0,
   };
+  /** Hồi chiêu đầy đủ của lần ra đòn gần nhất, để tính phần còn lại cho HUD. */
+  private readonly durations: Record<WeaponId, number> = {
+    ngu_kiem: 1, kiem_tran: 1, thanh_lien: 1, thien_loi: 1, phong_luan: 1,
+  };
   private orbitAngle = 0;
   private clock = 0;
   /** Số lần sen còn phải nở thêm, thời gian chờ và bán kính của lần kế. */
@@ -121,6 +125,11 @@ export class WeaponSystem {
     this.orbitReadyAt.clear();
   }
 
+  /** Phần hồi chiêu còn lại, 0..1. Kiếm Trận đánh liên tục nên luôn bằng 0. */
+  cooldownRatio(id: WeaponId): number {
+    return this.timers[id] / this.durations[id];
+  }
+
   update(dt: number, camera: THREE.Camera): void {
     this.clock += dt;
     this.inverseCamera.copy(camera.quaternion).invert();
@@ -142,7 +151,7 @@ export class WeaponSystem {
   }
 
   private startCooldown(id: WeaponId, cooldown: number): void {
-    this.timers[id] = cooldown * this.context.upgrades.stats.cooldown;
+    this.timers[id] = this.durations[id] = cooldown * this.context.upgrades.stats.cooldown;
     this.context.onFire(id);
   }
 

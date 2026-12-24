@@ -35,7 +35,8 @@ export function LevelUpModal({ bus, strings }: LevelUpModalProps) {
       if (event.repeat || performance.now() - openedAt.current < INPUT_DELAY) return;
       const index = CHOICE_KEYS[event.code];
       if (index !== undefined) bus.emit('cmd:upgrade', { index });
-      else if (event.code === 'KeyR') bus.emit('cmd:reroll', {});
+      // Không dùng R, vì đó là phím chiêu và người chơi có thể đang bấm liên tục lúc bảng hiện ra.
+      else if (event.code === 'KeyC') bus.emit('cmd:reroll', {});
       else if (event.code === 'KeyX') bus.emit('cmd:skip', {});
       else return;
       event.preventDefault();

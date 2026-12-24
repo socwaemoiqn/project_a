@@ -99,6 +99,8 @@ export interface EngineEvents {
     baguaCooldownRatio: number;
     dashCooldown: number;
     dashCooldownRatio: number;
+    /** Phần hồi chiêu còn lại của từng vũ khí tự động, 0..1. Engine dùng lại cùng một object, nên đọc ngay chứ đừng giữ. */
+    weaponCooldowns: Readonly<Record<WeaponId, number>>;
     /** Linh lực của trận hộ thân, 0..1. */
     guard: number;
     isGuardBroken: boolean;
