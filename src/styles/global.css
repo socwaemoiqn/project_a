@@ -289,11 +289,16 @@ body,
 }
 
 .boss-bar h2 {
-  margin: 0 0 4px;
-  text-align: center;
-  font-size: 17px;
-  color: #ffb3a6;
-  text-shadow: 0 0 10px rgb(212 31 56 / 90%), 0 2px 0 #14172a;
+  width: fit-content;
+  margin: 0 auto 5px;
+  padding: 1px 16px 3px;
+  font-size: 18px;
+  letter-spacing: 0.03em;
+  color: #fff3d0;
+  text-shadow: 0 1px 2px #000, 0 0 6px #000;
+  background: var(--pill);
+  border: 1px solid var(--gilt);
+  border-radius: 999px;
 }
 
 .boss-meter {
@@ -301,7 +306,7 @@ body,
   height: 20px;
   overflow: hidden;
   background: #1c0710;
-  border: 2px solid #c98a3a;
+  border: 2px solid var(--gilt);
   border-radius: 4px;
 }
 
@@ -355,6 +360,8 @@ body,
 .hud-toggle,
 .pause-button,
 .skill-title,
+.boss-bar,
+.levelup,
 .dialog {
   --text: #f6efda;
   --muted: #cfc6a6;
@@ -782,12 +789,14 @@ body,
   touch-action: pan-y;
 }
 
-.dialog button {
+.dialog button,
+.levelup-actions button {
   background: rgb(8 28 28 / 55%);
   border-color: var(--line);
 }
 
-.dialog button:hover {
+.dialog button:hover,
+.levelup-actions button:hover:not(:disabled) {
   background: #28605a;
 }
 
@@ -974,12 +983,13 @@ body,
   place-items: center;
   overflow-y: auto;
   padding: 16px;
-  background: radial-gradient(ellipse at center, rgb(16 34 32 / 72%), rgb(8 10 20 / 90%));
+  background: radial-gradient(ellipse at center, rgb(12 30 29 / 88%), rgb(8 10 20 / 92%));
   touch-action: pan-y;
 }
 
 .levelup {
   text-align: center;
+  color: var(--text);
 }
 
 /* Khung chỉ nhận focus tạm thời, viền focus dành cho thẻ. */
@@ -990,8 +1000,8 @@ body,
 .levelup h1 {
   margin: 0;
   font-size: clamp(28px, 4vw, 44px);
-  color: #ffe59a;
-  text-shadow: 0 0 18px rgb(237 187 78 / 60%);
+  color: var(--accent);
+  text-shadow: 0 0 18px rgb(201 165 82 / 60%);
 }
 
 .levelup-hint {
@@ -1001,15 +1011,12 @@ body,
 
 .levelup-unlocked {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 4px 14px;
   margin: -8px 0 18px;
   font-size: 17px;
-}
-
-.levelup-unlocked + .levelup-unlocked {
-  margin-top: -10px;
 }
 
 .levelup-unlocked svg {
@@ -1018,6 +1025,9 @@ body,
 }
 
 .levelup-unlocked strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   color: var(--icon);
 }
 
@@ -1035,39 +1045,49 @@ body,
   align-items: center;
   gap: 8px;
   width: 220px;
-  padding: 24px 16px 18px;
+  padding: 24px 13px 18px;
   color: var(--text);
-  background: linear-gradient(#24304a, #161b30);
+  background: linear-gradient(#1a3f3e, #0f2829);
   border: 2px solid var(--card);
-  border-radius: 10px;
-  box-shadow: inset 0 0 0 4px #161b30, inset 0 0 0 5px color-mix(in srgb, var(--card) 45%, transparent);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 4px #0f2829, inset 0 0 0 5px color-mix(in srgb, var(--card) 45%, transparent);
   animation: card-in 0.35s ease-out backwards;
 }
 
 .levelup-card[data-kind='skill'] {
-  --card: #edbb4e;
+  --card: var(--accent);
 }
 
 .levelup-card[data-kind='ultimate'] {
   --card: #ff8fd8;
-  box-shadow: inset 0 0 0 4px #161b30, inset 0 0 0 5px var(--card), 0 0 26px rgb(255 143 216 / 45%);
+  box-shadow: inset 0 0 0 4px #0f2829, inset 0 0 0 5px var(--card), 0 0 26px rgb(255 143 216 / 45%);
 }
 .levelup-card small {
+  font-size: 12px;
   color: var(--muted);
 }
+
+/* Đã có món đi kèm để lên tối thượng. */
+.levelup-card small[data-owned] {
+  font-weight: 700;
+  color: #ffd84f;
+  text-shadow: 0 0 9px rgb(255 205 70 / 60%);
+}
+
 .levelup-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 10px;
-  margin-top: 18px;
+  margin-top: 14px;
 }
+
 .levelup-card:nth-child(2) { animation-delay: 0.06s; }
 .levelup-card:nth-child(3) { animation-delay: 0.12s; }
 
 .levelup-card:hover,
 .levelup-card:focus-visible {
-  background: linear-gradient(#33446a, #1e2644);
+  background: linear-gradient(#28605a, #163b3a);
   transform: translateY(-4px);
 }
 
@@ -1090,9 +1110,14 @@ body,
 }
 
 .levelup-card em {
+  padding: 1px 12px 2px;
+  font-size: 13px;
   font-style: normal;
   font-weight: 700;
   color: var(--card);
+  background: var(--pill);
+  border: 1px solid var(--card);
+  border-radius: 999px;
 }
 
 .levelup-card > span {
@@ -1100,10 +1125,89 @@ body,
 }
 
 .levelup-card ul {
+  display: grid;
+  gap: 4px;
+  align-self: stretch;
   margin: auto 0 0;
   padding: 0;
   list-style: none;
   font-variant-numeric: tabular-nums;
+}
+
+.levelup-card li {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 3px 8px 4px;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--muted);
+  background: rgb(4 16 16 / 55%);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.levelup-card b {
+  color: var(--text);
+}
+
+.levelup-card i {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* Chỉ dành cho trình đọc màn hình. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.levelup-owned,
+.levelup-owned ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.levelup-owned {
+  gap: 6px 10px;
+  margin-top: 16px;
+  color: var(--muted);
+}
+
+.levelup-owned ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.levelup-owned li {
+  --card: #7dffd9;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 7px;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--pill);
+  border: 1px solid var(--card);
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.levelup-owned li[data-kind='skill'] { --card: var(--accent); }
+.levelup-owned li[data-kind='ultimate'] { --card: #ff8fd8; }
+
+.levelup-owned svg {
+  width: 18px;
+  fill: var(--card);
 }
 
 @keyframes card-in {
@@ -1653,6 +1757,17 @@ input[type='range'] {
 .orb-hp { margin-right: -14px; }
 .orb-guard { margin-left: -14px; }
 
+/* Máu thấp: quầng đỏ quanh cầu máu, cùng nhịp với viền đỏ của màn hình. */
+.orb-hp[data-low]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 24px 7px rgb(255 48 36 / 90%);
+  pointer-events: none;
+  animation: low-hp-pulse 1.1s ease-in-out infinite;
+}
+
 .orb-glass {
   position: relative;
   width: 100%;
@@ -1751,12 +1866,13 @@ input[type='range'] {
 /* Vạch chia tám phần như thanh XP của Grim Dawn. */
 .battle-xp {
   position: relative;
-  height: 11px;
+  height: 15px;
   margin: 0 -12px;
   overflow: hidden;
   background: #061415;
   border: solid var(--gilt);
   border-width: 2px 0 1px;
+  box-shadow: 0 0 12px rgb(255 205 70 / 45%);
   pointer-events: auto;
 }
 
@@ -1769,7 +1885,7 @@ input[type='range'] {
 
 .battle-xp-fill {
   height: 100%;
-  background: linear-gradient(#ffe9a0, #d99a26);
+  background: linear-gradient(#fff7cf, #ffd24a 45%, #f0a01e);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.12s linear;
@@ -2137,7 +2253,7 @@ li.battle-slot:not([data-skill]) {
   }
 
   .boss-bar {
-    top: 88px;
+    top: 96px;
   }
 
   .skill-verse {
@@ -2147,6 +2263,7 @@ li.battle-slot:not([data-skill]) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .orb-hp[data-low]::before,
   .battle-action[data-cooling='false']::after {
     animation: none;
   }

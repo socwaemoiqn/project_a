@@ -194,8 +194,8 @@ export class RunFlow {
   }
 
   emitProgress(): void {
-    const { level, isMaxLevel, skillLevels } = this.context.upgrades;
-    this.context.bus.emit('progress:change', { level, isMaxLevel, skills: { ...skillLevels } });
+    const { level, isMaxLevel, skillLevels, passiveLevels } = this.context.upgrades;
+    this.context.bus.emit('progress:change', { level, isMaxLevel, skills: { ...skillLevels }, passives: { ...passiveLevels } });
   }
 
   emitSave(): void {

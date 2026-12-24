@@ -72,7 +72,7 @@ export function GameHUD({ bus, strings, lang }: GameHUDProps) {
         <div className="touch-meters">
           <div className="meter-label">
             <span>{strings.hp}</span>
-            <span>{Number(health.hp.toFixed(1))} / {health.maxHp}</span>
+            <span>{Math.ceil(health.hp)} / {health.maxHp}</span>
           </div>
           <div className="meter meter-hp">
             <div className="meter-fill hp" style={{ transform: `scaleX(${health.hp / health.maxHp})` }} />

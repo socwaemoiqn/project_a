@@ -446,6 +446,41 @@ test('HUD: Q, E, R và bấm ô đều tung chiêu, ô quét hồi chiêu, R kh�
   assert.equal(await look(page, () => engine.upgrades.rerollsLeft), before - 1);
 });
 
+test('bảng lên cấp: hàng đang có, chỉ số cộng dồn, dòng Tối thượng sáng khi đã có món đi kèm', async (page) => {
+  await start(page);
+  /** Mở bảng với đúng các thẻ này, trả về chữ trên từng thẻ. */
+  const offer = async (choices) => {
+    await page.evaluate((cards) => {
+      const { run, upgrades } = engine;
+      run.emitProgress();
+      run.levelingUp = true;
+      upgrades.offered = cards;
+      run.emitOffer(cards);
+    }, choices);
+    await page.waitForFunction((count) => document.querySelectorAll('.levelup-card').length === count, choices.length);
+    return page.locator('.levelup-card').evaluateAll((cards) => cards.map((card) => ({
+      pill: card.querySelector('em').textContent,
+      stats: [...card.querySelectorAll('li')].map((line) => line.textContent),
+      partner: card.querySelector('small')?.textContent ?? null,
+      isLit: card.querySelector('small')?.dataset.owned === 'true',
+    })));
+  };
+  const cards = await page.evaluate(() => {
+    engine.bus.emit('cmd:horde', { isEnabled: false });
+    Object.assign(engine.upgrades.skillLevels, { ngu_kiem: 1, kiem_tran: 0, thanh_lien: 0, thien_loi: 0, phong_luan: 0 });
+    engine.upgrades.passiveLevels.damage = 1;
+    return [{ kind: 'skill', id: 'ngu_kiem', level: 2 }, { kind: 'passive', id: 'damage', level: 2 }, { kind: 'passive', id: 'maxHp', level: 1 }];
+  });
+  const [skill, owned, fresh] = await offer(cards);
+  assert.deepEqual([skill.pill, skill.partner, skill.isLit], ['Cấp 1 → 2', 'Tối thượng cùng Kiếm Ý (đã có)', true]);
+  assert.deepEqual(owned, { pill: 'Cấp 1 → 2', stats: ['Sát thương +12% → +24%'], partner: 'Tối thượng cùng Ngự Kiếm Thuật (đã có)', isLit: true });
+  assert.deepEqual([fresh.pill, fresh.stats, fresh.isLit], ['Mới', ['Máu tối đa +15%'], false]);
+  assert.deepEqual(await page.locator('.levelup-owned li').evaluateAll((items) => items.map((item) => item.title)), ['Ngự Kiếm Thuật', 'Kiếm Ý']);
+  // Kỹ năng đã lên tối thượng thì tu vi đi kèm không còn gì để nhắc.
+  await page.evaluate(() => { engine.upgrades.skillLevels.ngu_kiem = 99; });
+  assert.equal((await offer(cards.slice(1)))[0].partner, null);
+});
+
 test('thanh tiến trình: khớp với đồng hồ, đầy khi tới boss, panel trái mặc định thu gọn', async (page) => {
   await start(page);
   assert.equal(await page.locator('.controls').isVisible(), false);

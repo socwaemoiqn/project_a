@@ -4,6 +4,13 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.29.0 - 2026-12-24 19:57 - HUD và bảng lên cấp dễ đọc hơn
+
+- [Tính năng] Bảng lên cấp có hàng kỹ năng và tu vi đang có. Dòng "Tối thượng cùng" sáng vàng khi bạn đã có món đi kèm, và ẩn đi khi kỹ năng đó đã lên tối thượng.
+- [Giao diện] Thẻ lên cấp ghi từng chỉ số trong ô riêng. Thẻ tu vi ghi tổng cộng dồn ở cấp cũ và cấp mới. Nhãn "Mới" và "Cấp 1 → 2" có khung.
+- [Giao diện] Bảng lên cấp và thanh máu boss đổi sang màu ngọc sẫm và vàng như menu. Tên boss có nền tối và cách thanh tiến trình xa hơn.
+- [Giao diện] Máu hiện số nguyên. Thanh XP dày và sáng hơn. Ô chiêu chỉ ghi phím chính Q, E, R. Cầu máu có quầng đỏ khi còn từ 30% máu trở xuống.
+
 ## 0.28.0 - 2026-12-24 19:41 - Mở dần kỹ năng đặc biệt
 
 - [Tính năng] Kỹ năng đặc biệt mở dần khi lên cấp trong ván, không tốn lượt chọn thẻ: chiêu riêng có sẵn, Giáng Long Chưởng mở ở cấp 3, Bát Hoang Lục Hợp mở ở cấp 5. Ván mới thì khoá lại từ đầu.

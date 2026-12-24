@@ -33,7 +33,7 @@ function pickCards(pool: Card[], count: number): UpgradeChoice[] {
 export class UpgradeSystem {
   readonly skillLevels: Record<SkillId, number> = fillRecord(SKILL_IDS, 0);
 
-  private readonly passiveLevels: Record<PassiveId, number> = fillRecord(PASSIVE_IDS, 0);
+  readonly passiveLevels: Record<PassiveId, number> = fillRecord(PASSIVE_IDS, 0);
   private currentLevel = 1;
   private currentXp = 0;
   private pending = 0;
