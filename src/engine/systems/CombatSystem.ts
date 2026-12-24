@@ -1,12 +1,14 @@
 import type * as THREE from 'three';
 import { ANIMATION_TIMING } from '../../data/characterConfig';
 import { ENEMIES, HORDE_COMBAT } from '../../data/enemies';
+import type { DamageSource } from '../../data/weapons';
 import type { CharacterController, HitResult, IncomingHit } from '../character/CharacterController';
 import type { ObjectPool } from '../core/ObjectPool';
 import type { SpatialHashGrid } from '../core/SpatialHashGrid';
 import { Enemy } from '../entities/Enemy';
 import type { DamageNumbers } from '../sandbox/DamageNumbers';
 import type { VFXManager } from '../sandbox/VFXManager';
+import { DamageLedger } from './DamageLedger';
 
 /**
  * Bất cứ thứ gì người chơi có thể gây sát thương. Quái trong bầy được tìm qua lưới; mục tiêu lẻ như hình nộm thì
@@ -37,6 +39,8 @@ export interface Strike {
   damage: number;
   knockback: number;
   color: number;
+  /** Null với cú đẩy không gây sát thương. */
+  source: DamageSource | null;
   /** Làm choáng quái trúng đòn trong chừng này giây. */
   stun?: number;
 }
@@ -68,6 +72,8 @@ function isTouching({ position, radius }: CombatTarget, x: number, z: number, re
 export class CombatSystem {
   /** Số quái đã diệt trong ván này. `SandboxEngine` đặt lại khi bắt đầu ván mới. */
   kills = 0;
+  /** Sát thương thật lên quái trong ván này, theo nguồn. Cũng do `SandboxEngine` đặt lại. */
+  readonly ledger = new DamageLedger();
 
   private readonly targets = new Set<CombatTarget>();
   private readonly found: Int32Array;
@@ -155,10 +161,15 @@ export class CombatSystem {
 
   /**
    * Gây sát thương lên một mục tiêu, kèm số, tia lửa và việc tính quái bị diệt.
+   * @param source nơi được tính công trong bảng tổng kết
    * @returns false nếu đòn không có tác dụng
    */
-  hurt(target: CombatTarget, hit: IncomingHit, color: number, style: HitStyle = 'auto'): boolean {
+  hurt(target: CombatTarget, hit: IncomingHit, color: number, source: DamageSource | null, style: HitStyle = 'auto'): boolean {
+    const enemy = target instanceof Enemy ? target : null;
+    const hpBefore = enemy?.currentHp ?? 0;
     if (!target.receiveHit(hit)) return false;
+    // Tính theo máu đã mất, nên phần dư của đòn kết liễu không được cộng. Phải cộng trước `onKill`, vì diệt boss là chốt sổ.
+    if (enemy && source) this.ledger.add(source, hpBefore - enemy.currentHp);
     const { vfx, numbers } = this.context;
     const { damage } = hit;
     const { x, z } = target.position;
@@ -170,7 +181,7 @@ export class CombatSystem {
     if (damage > 0) {
       numbers.spawn(x, 1.75, z + 0.3, damage, isHeavy ? 0xffb52e : 0xffffff, isHeavy ? 1.35 : 1, style === 'auto');
     }
-    if (target instanceof Enemy && !target.isAlive) this.onKill(target);
+    if (enemy && !enemy.isAlive) this.onKill(enemy);
     return true;
   }
 
@@ -192,12 +203,12 @@ export class CombatSystem {
   /** @param order đây là mục tiêu thứ mấy của đòn, để giới hạn số hiệu ứng */
   private hit(target: CombatTarget, strike: Strike, order: number): boolean {
     const { player } = this.context;
-    const { damage, knockback, color } = strike;
+    const { damage, knockback, color, source } = strike;
     const dx = target.position.x - player.position.x;
     const dz = target.position.z - player.position.z;
     if (Math.hypot(dx, dz) > strike.reach + target.radius) return false;
     if (Math.abs(Math.atan2(dz, dx * player.facing)) > strike.halfArc) return false;
-    return this.hurt(target, { damage, directionX: dx, directionZ: dz, knockback }, color, order < FULL_IMPACTS ? 'full' : 'light');
+    return this.hurt(target, { damage, directionX: dx, directionZ: dz, knockback }, color, source, order < FULL_IMPACTS ? 'full' : 'light');
   }
 
   private onKill(enemy: Enemy): void {
@@ -251,6 +262,7 @@ export class CombatSystem {
       damage: 0,
       knockback: parry.knockback,
       color: player.preset.guardColor,
+      source: null,
       stun: parry.stun,
     });
     return result;

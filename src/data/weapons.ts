@@ -9,6 +9,9 @@ import type { PassiveId } from './upgrades';
 /** Ngự Kiếm Thuật, Hộ Thân Kiếm Trận, Thanh Liên Trận, Thiên Lôi Phù và Phong Hoả Luân. */
 export type WeaponId = 'ngu_kiem' | 'kiem_tran' | 'thanh_lien' | 'thien_loi' | 'phong_luan';
 
+/** Nguồn sát thương của người chơi: từng vũ khí tự động, đòn chém, chiêu riêng và Giáng Long Chưởng. */
+export type DamageSource = WeaponId | 'slash' | 'skill' | 'dragon';
+
 /** Phi kiếm bắn vào mục tiêu gần nhất. */
 export interface ProjectileLevel {
   damage: number;

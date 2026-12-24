@@ -2,10 +2,13 @@ import type { CameraSettings } from '../../data/cameraConfig';
 import type { Indicators } from '../systems/OffscreenTracker';
 import type { CharacterState, CharacterSubState, PresetId, TriggerAction } from '../../data/characterConfig';
 import type { BossId } from '../../data/enemies';
+import type { Settings } from '../../data/settings';
 import type { StageId } from '../../data/stages';
 import type { UpgradeChoice } from '../../data/upgrades';
 import type { SpriteEffectId } from '../../data/spriteEffects';
 import type { WeaponId } from '../../data/weapons';
+import type { DamageEntry } from '../systems/DamageLedger';
+import type { RecordKind, SaveData } from './SaveStore';
 
 /** Các thẻ đang chờ chọn, cùng số lượt đổi thẻ và bỏ qua còn lại trong ván. */
 export interface LevelUpOffer {
@@ -25,6 +28,12 @@ export interface RunSummary {
   seconds: number;
   kills: number;
   level: number;
+  /** Sát thương thật lên quái theo nguồn, nhiều nhất đứng trước. */
+  damage: readonly DamageEntry[];
+  /** Kỷ lục vừa bị phá trong ván này. */
+  newRecords: readonly RecordKind[];
+  /** Ván đã dùng công cụ Debug làm dễ đi, nên không được tính kỷ lục. */
+  isAssisted: boolean;
 }
 
 /**
@@ -37,7 +46,9 @@ export interface EngineEvents {
   'hp:change': { hp: number; maxHp: number };
   'combo:change': { count: number };
   'preset:change': { preset: PresetId };
-  'mute:change': { muted: boolean };
+  'settings:change': Readonly<Settings>;
+  /** `slot` là ô đang dùng, đếm từ 0. Ô trống là null. `isPersistent` bằng false là trình duyệt không cho lưu. */
+  'save:change': { slot: number; slots: readonly (SaveData | null)[]; isPersistent: boolean };
   'timescale:change': { value: number };
   'dummy:change': { isActive: boolean; isAttackEnabled: boolean };
   /** `wave` đếm từ 1; bằng 0 là chưa có đợt nào. */
@@ -90,7 +101,12 @@ export interface EngineEvents {
   'cmd:trigger': { action: TriggerAction };
   /** Đổi nhân vật. Đang chơi thì ván bắt đầu lại từ đầu. */
   'cmd:preset': { preset: PresetId };
-  'cmd:mute': { muted: boolean };
+  /** Chỉ cần gửi phần muốn đổi. Tự lưu. */
+  'cmd:settings': Partial<Settings>;
+  /** Chuyển sang ô lưu khác. Chỉ có tác dụng ở màn hình bắt đầu. */
+  'cmd:slot': { slot: number };
+  /** Xoá hẳn một ô lưu, không hoàn tác được. Chỉ có tác dụng ở màn hình bắt đầu. */
+  'cmd:slot-delete': { slot: number };
   'cmd:timescale': { value: number };
   /** Chỉ cần gửi phần muốn đổi. */
   'cmd:dummy': { isActive?: boolean; isAttackEnabled?: boolean };

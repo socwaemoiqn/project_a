@@ -1,6 +1,22 @@
+import type { MusicId } from '../../data/music';
+import { MusicPlayer } from './MusicPlayer';
+
 export type SfxName = 'swing' | 'hurt' | 'clang' | 'step' | 'slam' | 'impact' | 'shoot' | 'warning' | 'slay' | 'wave' | 'perfect' | 'guardBreak' | 'dash' | 'pounce' | 'quake' | 'flyingSword' | 'lotus'
   | 'gem' | 'levelUp' | 'heal' | 'talisman' | 'thunder' | 'fireWheel' | 'dragon'
   | 'bossWarning' | 'bossRoar' | 'bossDash' | 'bloodShot' | 'victory' | 'defeat';
+
+/** Độ to khi mọi thanh âm lượng ở mức cao nhất. */
+const MASTER_GAIN = 0.5;
+/** Độ dốc khi đổi âm lượng, tính bằng giây, để không có tiếng lụp bụp. */
+const VOLUME_RAMP = 0.01;
+
+export interface AudioLevels {
+  isMuted: boolean;
+  /** Âm lượng tổng, của nhạc và của hiệu ứng, 0..1. */
+  volume: number;
+  music: number;
+  sfx: number;
+}
 
 interface ToneOptions {
   type: OscillatorType;
@@ -20,16 +36,22 @@ interface NoiseOptions {
 }
 
 /**
- * Hiệu ứng âm thanh tổng hợp (không dùng file âm thanh). `AudioContext` được tạo ở thao tác đầu
+ * Hiệu ứng âm thanh tổng hợp (không dùng file âm thanh), và cửa vào của nhạc nền. `AudioContext` được tạo ở thao tác đầu
  * tiên của người dùng, theo yêu cầu của trình duyệt, và được `dispose()` đóng lại.
  */
 export class AudioSFX {
   private context: AudioContext | null = null;
   private master: GainNode | null = null;
+  /** Nhánh của mọi hiệu ứng, nối vào `master`. */
+  private effects: GainNode | null = null;
+  private music: MusicPlayer | null = null;
+  /** Bản nhạc đang cần, giữ lại cho tới khi trình duyệt cho phép phát. */
+  private track: MusicId | null = null;
+  private isDucked = false;
   private noise: AudioBuffer | null = null;
   private stopChannelSound: (() => void) | null = null;
   private readonly abort = new AbortController();
-  private isMuted = false;
+  private levels: AudioLevels = { isMuted: false, volume: 1, music: 1, sfx: 1 };
 
   constructor() {
     const options = { signal: this.abort.signal, capture: true };
@@ -37,17 +59,41 @@ export class AudioSFX {
     // Với cảm ứng, trình duyệt chỉ coi lúc nhấc tay là thao tác của người dùng.
     window.addEventListener('pointerup', this.unlock, options);
     window.addEventListener('keydown', this.unlock, options);
+    // Tab bị ẩn thì mọi âm thanh dừng lại tại chỗ.
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) void this.context?.suspend();
+      else void this.context?.resume();
+    }, { signal: this.abort.signal });
   }
 
-  get muted(): boolean {
-    return this.isMuted;
+  setLevels({ isMuted, volume, music, sfx }: AudioLevels): void {
+    this.levels = { isMuted, volume, music, sfx };
+    this.music?.setVolume(music);
+    if (!this.context || !this.master || !this.effects) return;
+    const { currentTime } = this.context;
+    this.master.gain.setTargetAtTime(this.masterGain, currentTime, VOLUME_RAMP);
+    this.effects.gain.setTargetAtTime(sfx, currentTime, VOLUME_RAMP);
   }
 
-  setMuted(muted: boolean): void {
-    this.isMuted = muted;
-    if (this.master && this.context) {
-      this.master.gain.setTargetAtTime(muted ? 0 : 0.5, this.context.currentTime, 0.01);
-    }
+  /** Chuyển sang bản nhạc khác. Null là im lặng. */
+  playMusic(track: MusicId | null): void {
+    this.track = track;
+    this.music?.play(track);
+  }
+
+  /** Cho nhạc nhỏ lại khi game đứng yên. */
+  setMusicDucked(isDucked: boolean): void {
+    this.isDucked = isDucked;
+    this.music?.setDucked(isDucked);
+  }
+
+  private get masterGain(): number {
+    return this.levels.isMuted ? 0 : MASTER_GAIN * this.levels.volume;
+  }
+
+  /** Không nghe được gì thì khỏi tạo nốt. */
+  private get isSilent(): boolean {
+    return this.levels.isMuted || this.levels.volume === 0 || this.levels.sfx === 0;
   }
 
   play(name: SfxName): void {
@@ -194,17 +240,26 @@ export class AudioSFX {
   dispose(): void {
     this.abort.abort();
     this.stopChannel();
+    this.music?.dispose();
+    this.music = null;
     void this.context?.close();
     this.context = null;
-    this.master = null;
+    this.master = this.effects = null;
   }
 
   private readonly unlock = (): void => {
     if (!this.context) {
       this.context = new AudioContext();
       this.master = this.context.createGain();
-      this.master.gain.value = this.isMuted ? 0 : 0.5;
+      this.master.gain.value = this.masterGain;
       this.master.connect(this.context.destination);
+      this.effects = this.context.createGain();
+      this.effects.gain.value = this.levels.sfx;
+      this.effects.connect(this.master);
+      this.music = new MusicPlayer(this.context, this.master);
+      this.music.setVolume(this.levels.music);
+      this.music.setDucked(this.isDucked);
+      this.music.play(this.track);
       const length = this.context.sampleRate / 2;
       this.noise = this.context.createBuffer(1, length, this.context.sampleRate);
       const samples = this.noise.getChannelData(0);
@@ -214,17 +269,17 @@ export class AudioSFX {
   };
 
   private envelope(gain: number, start: number, duration: number): GainNode | null {
-    if (!this.context || !this.master) return null;
+    if (!this.context || !this.effects) return null;
     const node = this.context.createGain();
     node.gain.setValueAtTime(0.0001, start);
     node.gain.exponentialRampToValueAtTime(gain, start + Math.min(0.01, duration * 0.2));
     node.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-    node.connect(this.master);
+    node.connect(this.effects);
     return node;
   }
 
   private playTone(o: ToneOptions): (() => void) | null {
-    if (!this.context || this.isMuted) return null;
+    if (!this.context || this.isSilent) return null;
     const start = this.context.currentTime + (o.delay ?? 0);
     const envelope = this.envelope(o.gain, start, o.duration);
     if (!envelope) return null;
@@ -240,7 +295,7 @@ export class AudioSFX {
   }
 
   private playNoise(o: NoiseOptions): void {
-    if (!this.context || !this.noise || this.isMuted) return;
+    if (!this.context || !this.noise || this.isSilent) return;
     const start = this.context.currentTime;
     const envelope = this.envelope(o.gain, start, o.duration);
     if (!envelope) return;

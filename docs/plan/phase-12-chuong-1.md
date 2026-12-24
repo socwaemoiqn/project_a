@@ -64,7 +64,7 @@
 | --- | --- |
 | Boss chương là ai | Yêu thú giữ núi, vì dễ vẽ và hợp hậu sơn. Đồng môn chèn ép làm tinh anh |
 | Cửu U Yêu Vương ở đâu | Giữ ở Màn 1 chơi tự do |
-| Tên game | "Trảm Yêu Trừ Ma" là tên tạm, nên chốt trước khi viết đoạn mở đầu |
+| Tên game | Đã chốt: Nghịch Trần Giới |
 
 ## Backlog của phase
 

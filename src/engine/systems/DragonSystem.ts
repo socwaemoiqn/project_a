@@ -147,7 +147,7 @@ export class DragonSystem {
       const target = this.near[i];
       if (this.struck.includes(target)) continue;
       const hit = { damage: damage * this.damage, knockback, directionX: this.aim.x, directionZ: this.aim.z };
-      if (combat.hurt(target, hit, DRAGON_PALM.color, this.struck.length < FULL_IMPACTS ? 'full' : 'light')) {
+      if (combat.hurt(target, hit, DRAGON_PALM.color, 'dragon', this.struck.length < FULL_IMPACTS ? 'full' : 'light')) {
         this.struck.push(target);
       }
     }
@@ -166,7 +166,7 @@ export class DragonSystem {
       const directionZ = target.position.z - z;
       combat.hurt(
         target, { damage: damage * this.damage, knockback, directionX, directionZ }, DRAGON_PALM.color,
-        i < FULL_IMPACTS ? 'full' : 'light',
+        'dragon', i < FULL_IMPACTS ? 'full' : 'light',
       );
     }
     this.context.onBlast();

@@ -12,8 +12,10 @@ React + TypeScript + Vite + Three.js. Đây là nền móng cho một game Survi
 ## Quy tắc làm việc
 
 - Không commit hoặc push khi người dùng chưa yêu cầu.
-- Đã làm: nhân vật, animation, `TrainingDummy`, VFX, điều khiển cảm ứng, bầy quái và các đợt quái, linh lực và lướt né, vũ khí tự động, Linh Thạch và lên cấp, vật phẩm rơi, tạm dừng, boss Cửu U Yêu Vương, màn hình bắt đầu, thắng và thua. Chỉ bắt đầu phần tiếp theo khi người dùng yêu cầu.
+- Đã làm: nhân vật, animation, `TrainingDummy`, VFX, điều khiển cảm ứng, bầy quái và các đợt quái, linh lực và lướt né, vũ khí tự động, Linh Thạch và lên cấp, vật phẩm rơi, tạm dừng, boss Cửu U Yêu Vương, màn hình bắt đầu, thắng và thua, ô lưu, cài đặt, kỷ lục, bảng sát thương và nhạc nền. Chỉ bắt đầu phần tiếp theo khi người dùng yêu cầu.
 - **Mỗi lần sửa code hoặc asset đều phải tăng version**, vì số này hiện trên HUD để người dùng biết đang chạy bản nào. Chạy `npm version patch --no-git-tag-version` khi sửa lỗi hoặc tinh chỉnh, `minor` khi thêm tính năng hoặc nhân vật, rồi thêm mục cùng số lên đầu `CHANGELOG.md` theo mẫu `## <version> - <ngày> <giờ> - <tiêu đề>` (giờ Việt Nam), mỗi gạch đầu dòng mở bằng một thẻ như `[Tính năng]` hoặc `[Sửa lỗi]` (danh sách ở `src/dev/changelog.ts`). Mỗi yêu cầu tăng một lần, và nêu số version trong báo cáo.
+- **Làm cho web trên máy tính trước.** Chưa thiết kế, tinh chỉnh hay kiểm tra riêng cho điện thoại (màn hình dọc, cảm ứng) cho tới khi người dùng yêu cầu; việc đó để tối ưu sau. Giữ nguyên phần mobile đã có, không xoá. Quy tắc này thắng các mục về điện thoại trong skill và trong file phase.
+- **Phong cách UI phải đồng nhất trong cả game.** Trước khi thêm hoặc sửa bất kỳ phần UI nào, đọc skill `ui-style` và dùng lại màu, khung, nút ở đó.
 - Hỏi trước khi xoá file không phải do bạn tạo.
 - Kế hoạch các phase nằm ở `docs/plan/README.md`. Làm phase nào thì đọc file phase đó trước, và đánh dấu checklist khi xong.
 
@@ -25,6 +27,8 @@ React + TypeScript + Vite + Three.js. Đây là nền móng cho một game Survi
 | `npx tsc --noEmit` | Kiểm tra kiểu |
 | `npm run build` | Kiểm tra kiểu và build production |
 | `npm run check:docs` | Kiểm tra trang dev `#/dev` có khớp với code và version có khớp `CHANGELOG.md` không |
+| `npm run playtest` | Tự chơi thử các tình huống chính bằng Edge hoặc Chrome có sẵn, khoảng một phút. Thêm `-- <tên bài>` để chạy riêng |
+| `npm run music` | Tạo lại nhạc nền trong `public/assets/music/` sau khi sửa `scripts/music/` |
 | `py build_spritesheet.py <ảnh>` | Xoá nền ảnh 4x4 và xuất ra `public/assets/characters/<tên ảnh>/` |
 
 **Sau mỗi lần sửa code, bắt buộc chạy cả `npx tsc --noEmit` và `npm run build`. Cả hai phải không có lỗi thì mới được báo là xong.** Hai lệnh này không kiểm tra hình ảnh: khi sửa phần render, animation hoặc input, hãy chạy thêm dev server và xem kết quả. Nói rõ những gì chưa kiểm tra được.
@@ -34,14 +38,14 @@ React + TypeScript + Vite + Three.js. Đây là nền móng cho một game Survi
 ```
 src/data/        Dữ liệu tinh chỉnh và chữ UI. Không có logic, không có Three.js.
 src/engine/      TypeScript + Three.js thuần. Không bao giờ import React hay src/components/.
-  core/          EventBus, InputManager, AudioSFX, AssetRegistry, ObjectPool, SpatialHashGrid,
-                 bagua (hoạ tiết Bát Quái)
+  core/          EventBus, InputManager, AudioSFX, MusicPlayer, AssetRegistry, ObjectPool, SpatialHashGrid,
+                 SaveStore (cài đặt, ô lưu, kỷ lục), bagua (hoạ tiết Bát Quái)
   character/     CharacterPartsFactory, ModularCharacterRig, SpriteSheetRig, CharacterAnimator,
                  CharacterController
   entities/      Enemy (trạng thái một con quái), EnemyRenderer (vẽ cả bầy), enemyArt, dragonArt,
                  Projectile (phi kiếm), XPOrb (Linh Thạch), SpriteBatch (vẽ hai loại này)
   systems/       SpawnSystem (đợt quái, di chuyển, tách bầy), CombatSystem (sát thương hai chiều),
-                 EnemyAttackSystem (đòn riêng có cảnh báo), EnemyBulletSystem (đạn của quái),
+                 DamageLedger (sát thương theo nguồn), EnemyAttackSystem (đòn riêng có cảnh báo), EnemyBulletSystem (đạn của quái),
                  BossSystem (cảnh báo, giáng lâm), OffscreenTracker (hướng quái ngoài khung hình),
                  DifficultySystem (độ khó và XP theo thời gian của màn),
                  WeaponSystem (vũ khí tự động), DragonSystem (Giáng Long Chưởng), PickupSystem (Linh Thạch), ItemSystem (vật phẩm rơi), UpgradeSystem (XP, bốc thẻ)
@@ -65,6 +69,10 @@ src/components/  UI React. Chỉ import từ engine những gì cần để moun
 - Màn khai báo ở `STAGES` trong `src/data/stages.ts`. Hết `durationMinutes` thì `SpawnSystem` ngừng ra đợt và `BossSystem` gọi boss. Boss là một `Enemy` trong pool chung với `rank: 'boss'`, không khựng khi trúng đòn, chỉ cú choáng của đỡ hoàn hảo mới ngắt được đòn.
 - Vòng chơi nằm ở `SandboxEngine.phase` (`MENU`, `PLAYING`, `VICTORY`, `GAME_OVER`), phát qua `flow:change`. `finish` chốt kết quả, rồi `BOSS_FLOW.ending` giây sau bảng tổng kết mới hiện. Hệ thống mới có trạng thái của ván phải được đặt lại trong `resetRun`.
 - Vũ khí tự động khai báo trong `src/data/weapons.ts` và chạy qua `WeaponSystem`. Chúng gây sát thương bằng `CombatSystem.hurt`, cửa chung với đòn chém và chiêu (tham số `style` quyết định hiệu ứng), nên quái chết kiểu nào cũng rơi Linh Thạch qua `onKill`.
+- Mọi lời gọi `CombatSystem.hurt` và mọi `Strike` phải khai báo `source`, để `DamageLedger` tính công đúng trong bảng tổng kết. Nguồn mới thì thêm vào `DamageSource`.
+- Chỉ `SaveStore` được chạm vào `localStorage`. Dữ liệu lưu dùng mã ổn định; đổi mã hoặc cấu trúc thì thêm bước vào cuối `SLOT_MIGRATIONS` hoặc `SETTINGS_MIGRATIONS`. Không ghi theo từng frame.
+- Lệnh Debug nào làm ván dễ đi phải đặt `isAssisted` trong `SandboxEngine`, để ván đó không tính kỷ lục.
+- Nhạc nền là file AAC tạo sẵn, không tổng hợp lúc chơi vì quá nặng. Engine chỉ gọi `AudioSFX.playMusic` và `setMusicDucked`.
 - Mỗi ván mang tối đa `WEAPON_SLOTS` vũ khí. Dạng tiến hoá là cấp kế sau cấp cuối của `levels`, khai báo ở `evolution`.
 - Tu vi là các hệ số nhân trong `UpgradeSystem.stats`. `CharacterController` nhận chúng qua `CharacterModifiers`; không sửa trực tiếp preset.
 - Trạng thái LEVEL_UP: `SandboxEngine` ngừng gọi `simulate` nhưng vẫn vẽ, cho tới khi nhận `cmd:upgrade` hoặc `cmd:skip`. Tạm dừng (`cmd:pause`) cũng theo cách này. Hệ thống gameplay mới phải được gọi trong `simulate` để dừng theo.
@@ -124,6 +132,7 @@ Các skill này viết bằng tiếng Việt, theo code của dự án. Khi đ�
 | `add-sprite-character` | Có ảnh nhân vật 4x4 mới: xoá nền, tạo sprite sheet và gắn vào nhân vật |
 | `balance-game` | Chọn chỉ số cho nội dung mới, chỉnh độ khó và nhịp lên cấp bằng máy chơi thử |
 | `engine-command` | Thêm nút, tuỳ chọn hoặc phím điều khiển engine |
+| `ui-style` | Thêm hoặc sửa bất kỳ phần UI nào, để giao diện đồng nhất cả game |
 | `ui-fonts` | Đổi font hoặc kiểu chữ, kể cả chữ vẽ trên canvas |
 | `dev-docs-sync` | Thêm, đổi tên, xoá file hoặc hằng số tinh chỉnh; giữ trang `#/dev` khớp với code |
 | `review-after-coding` | Sau mỗi lần sửa code trong `src/`, trước khi báo xong |

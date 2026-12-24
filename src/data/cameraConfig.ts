@@ -10,8 +10,6 @@ export interface CameraSettings {
   lookHeight: number;
   /** Tốc độ bám theo nhân vật. Càng lớn càng bám sát. */
   followSpeed: number;
-  /** Hệ số rung màn hình khi va chạm. 0 là tắt. */
-  shake: number;
 }
 
 export type CameraSettingKey = keyof CameraSettings;
@@ -30,12 +28,11 @@ export const CAMERA_RANGES: Readonly<Record<CameraSettingKey, CameraRange>> = {
   fov: { min: 20, max: 70, step: 1, default: 36 },
   lookHeight: { min: 0, max: 3, step: 0.1, default: 3 },
   followSpeed: { min: 1, max: 20, step: 0.5, default: 6 },
-  shake: { min: 0, max: 2, step: 0.1, default: 1 },
 };
 
 /**
- * Góc máy ở màn hình bắt đầu, gần và thấp hơn khi chơi để thấy rõ nhân vật đang chọn. `side` dời điểm nhìn sang phải ở
- * màn hình ngang, chừa nửa bên phải cho menu. `blendSpeed` là tốc độ chuyển sang góc máy khi chơi.
+ * Góc máy lúc vừa rời màn hình bắt đầu, gần và thấp hơn khi chơi để thấy rõ nhân vật. `side` dời điểm nhìn sang phải ở
+ * màn hình ngang. `blendSpeed` là tốc độ chuyển sang góc máy khi chơi.
  */
 export const MENU_CAMERA = { distance: 9.5, pitch: 26, lookHeight: 1.1, side: 1.9, portraitLookHeight: -0.6, blendSpeed: 3.2 } as const;
 
@@ -48,5 +45,4 @@ export const DEFAULT_CAMERA: Readonly<CameraSettings> = {
   fov: CAMERA_RANGES.fov.default,
   lookHeight: CAMERA_RANGES.lookHeight.default,
   followSpeed: CAMERA_RANGES.followSpeed.default,
-  shake: CAMERA_RANGES.shake.default,
 };

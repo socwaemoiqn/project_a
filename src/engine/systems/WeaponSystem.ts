@@ -156,7 +156,7 @@ export class WeaponSystem {
     for (let i = active.length - 1; i >= 0; i--) {
       const sword = active[i];
       sword.advance(dt);
-      this.strikeAlongPath(sword, weapon.knockback, color);
+      this.strikeAlongPath(sword, weapon.knockback, color, 'ngu_kiem');
       if (sword.hitsLeft <= 0 || sword.distanceLeft <= 0) {
         this.swords.release(sword);
         continue;
@@ -181,14 +181,14 @@ export class WeaponSystem {
     this.startCooldown('ngu_kiem', cooldown);
   }
 
-  private strikeAlongPath(projectile: Projectile, knockback: number, color: number): void {
+  private strikeAlongPath(projectile: Projectile, knockback: number, color: number, source: WeaponId): void {
     const { combat } = this.context;
     const { position, directionX, directionZ, damage, struck } = projectile;
     const count = combat.findTargets(position.x, position.z, projectile.radius, this.near);
     for (let i = 0; i < count && projectile.hitsLeft > 0; i++) {
       const target = this.near[i];
       if (struck.includes(target)) continue;
-      if (!combat.hurt(target, { damage, knockback, directionX, directionZ }, color)) continue;
+      if (!combat.hurt(target, { damage, knockback, directionX, directionZ }, color, source)) continue;
       struck.push(target);
       projectile.hitsLeft--;
     }
@@ -231,7 +231,7 @@ export class WeaponSystem {
       const target = this.near[n];
       if ((this.orbitReadyAt.get(target) ?? 0) > this.clock) continue;
       // Hồi chiêu ngắn hơn thì mỗi con cũng trúng dày hơn.
-      if (combat.hurt(target, { damage: damage * upgrades.stats.damage, knockback, directionX, directionZ }, color)) {
+      if (combat.hurt(target, { damage: damage * upgrades.stats.damage, knockback, directionX, directionZ }, color, 'kiem_tran')) {
         this.orbitReadyAt.set(target, this.clock + hitInterval * upgrades.stats.cooldown);
       }
     }
@@ -267,19 +267,21 @@ export class WeaponSystem {
     const weapon = WEAPONS.thanh_lien;
     const { x, z } = player.position;
     const color = colorAt(weapon, level);
-    this.explode(x, z, radius, statsAt(weapon, level).damage * upgrades.stats.damage, weapon.knockback, color);
+    this.explode(x, z, radius, statsAt(weapon, level).damage * upgrades.stats.damage, weapon.knockback, color, 'thanh_lien');
     vfx.lotusPulse(x, z, radius, color);
   }
 
   /** Gây sát thương lên mọi mục tiêu trong hình tròn và đẩy chúng ra xa tâm. */
-  private explode(x: number, z: number, radius: number, damage: number, knockback: number, color: number): void {
+  private explode(
+    x: number, z: number, radius: number, damage: number, knockback: number, color: number, source: WeaponId,
+  ): void {
     const { combat } = this.context;
     const count = combat.findTargets(x, z, radius, this.blast);
     for (let i = 0; i < count; i++) {
       const target = this.blast[i];
       const directionX = target.position.x - x;
       const directionZ = target.position.z - z;
-      combat.hurt(target, { damage, knockback, directionX, directionZ }, color);
+      combat.hurt(target, { damage, knockback, directionX, directionZ }, color, source);
     }
   }
 
@@ -302,7 +304,7 @@ export class WeaponSystem {
       this.near[i] = target;
       const { x, z } = target.position;
       this.shocked.push(target);
-      this.explode(x, z, radius, power, weapon.knockback, color);
+      this.explode(x, z, radius, power, weapon.knockback, color, 'thien_loi');
       vfx.lightningStrike(x, z, radius, camera.quaternion, color);
       if (chain > 0) this.chainFrom(target, chain, power, color, camera);
     }
@@ -329,7 +331,7 @@ export class WeaponSystem {
       if (!next) return;
       const { position } = next;
       vfx.bolt(x, FLY_HEIGHT, z, position.x, FLY_HEIGHT, position.z, camera.quaternion, color);
-      combat.hurt(next, { damage, knockback, directionX: position.x - x, directionZ: position.z - z }, color);
+      combat.hurt(next, { damage, knockback, directionX: position.x - x, directionZ: position.z - z }, color, 'thien_loi');
       this.shocked.push(next);
       current = next;
     }
@@ -351,7 +353,7 @@ export class WeaponSystem {
         continue;
       }
       wheel.advance(dt);
-      this.strikeAlongPath(wheel, weapon.knockback, color);
+      this.strikeAlongPath(wheel, weapon.knockback, color, 'phong_luan');
       if (!wheel.isReturning && wheel.distanceLeft <= 0) {
         wheel.isReturning = true;
         wheel.distanceLeft = Infinity;

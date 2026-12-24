@@ -40,7 +40,7 @@ async (page) => {
 
   const play = (plan) => page.evaluate(({ preset, mode, stageId, stage, bossLimit }) => {
     const e = window.__engine;
-    e.bus.emit('cmd:mute', { muted: true });
+    e.bus.emit('cmd:settings', { isMuted: true });
     // Bất tử: hết máu thì đầy lại, nên đếm số lần đó là số lần chết.
     e.bus.emit('cmd:immortal', { isImmortal: true });
     e.bus.emit('cmd:preset', { preset });

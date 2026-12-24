@@ -1,14 +1,16 @@
 {
   "name": "project-a",
   "private": true,
-  "version": "0.19.0",
+  "version": "0.24.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "check:docs": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/check-dev-docs.mjs",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "playtest": "node scripts/playtest.mjs",
+    "music": "node scripts/render-music.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -20,6 +22,7 @@
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.188.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "playwright-core": "^1.66.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.5"
   }

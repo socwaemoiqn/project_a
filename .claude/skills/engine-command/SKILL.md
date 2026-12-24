@@ -13,7 +13,8 @@ Luồng: `component -> bus.emit('cmd:...') -> SandboxEngine -> hệ thống xử
 | --- | --- | --- |
 | Tuỳ chọn hoặc công cụ (preset, tắt tiếng, tốc độ, hình nộm) | `cmd:*` qua `EventBus` | `cmd:dummy` |
 | Điều khiển nhân vật (đi, đánh, đỡ, tung chiêu) | `InputManager`: phím, `press`, `setVirtualMove`, `setVirtualBlock` | `ActionPad.tsx` |
-| Chỉ ảnh hưởng UI (ngôn ngữ, đóng mở panel) | React state, không qua engine | `onLangChange` |
+| Cài đặt được lưu lại (ngôn ngữ, âm lượng, rung) | Trường trong `Settings`, gửi bằng `cmd:settings` | `SettingsDialog.tsx` |
+| Chỉ ảnh hưởng UI (đóng mở panel) | React state, không qua engine | `DebugPanel.tsx` |
 
 Không gọi thẳng phương thức của `SandboxEngine` từ component và không thêm đường giao tiếp thứ ba.
 
@@ -43,5 +44,5 @@ Không gọi thẳng phương thức của `SandboxEngine` từ component và kh
 
 - [ ] `npx tsc --noEmit` và `npm run build` đạt.
 - [ ] Trong dev server: bấm nút rồi dùng ngay WASD, nhân vật vẫn di chuyển. Đổi ngôn ngữ và tải lại trang, giá trị hiển thị vẫn đúng.
-- [ ] HUD vẫn báo `1 loop`.
+- [ ] HUD vẫn báo `1 loop`, và `npm run playtest` đạt.
 - [ ] Làm bước `review-after-coding`.

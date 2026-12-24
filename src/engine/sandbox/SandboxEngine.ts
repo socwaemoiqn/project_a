@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { CAMERA_RANGES, DEFAULT_CAMERA, DEFAULT_FOG_ENABLED, MENU_CAMERA, type CameraSettingKey, type CameraSettings } from '../../data/cameraConfig';
-import { DASH, DEFAULT_PRESET, TIME_SCALE, TRAINING_DUMMY, type PresetId } from '../../data/characterConfig';
+import { DASH, DEFAULT_PRESET, SELECTABLE_PRESETS, TIME_SCALE, TRAINING_DUMMY, type PresetId } from '../../data/characterConfig';
 import { DRAGON_PALM } from '../../data/dragonPalm';
 import { ENEMIES, HORDE } from '../../data/enemies';
 import { PILL_HEAL, type ItemId } from '../../data/items';
 import { MAXED_HEAL, SKIP_HEAL, XP_ORB, type UpgradeChoice } from '../../data/upgrades';
 import { SPRITE_EFFECT_PREVIEW_DISTANCE, type SpriteEffectId } from '../../data/spriteEffects';
+import type { Settings } from '../../data/settings';
 import { BOSS_FLOW, DEFAULT_STAGE, STAGES, type StageId } from '../../data/stages';
 import type { WeaponId } from '../../data/weapons';
 import { CharacterController, type HitResult, type IncomingHit } from '../character/CharacterController';
@@ -16,6 +17,7 @@ import { AudioSFX, type SfxName } from '../core/AudioSFX';
 import type { EventBus, FlowPhase, RunSummary } from '../core/EventBus';
 import { InputManager } from '../core/InputManager';
 import { ObjectPool } from '../core/ObjectPool';
+import { SaveStore } from '../core/SaveStore';
 import { SpatialHashGrid } from '../core/SpatialHashGrid';
 import { Enemy } from '../entities/Enemy';
 import { registerEnemyArt } from '../entities/enemyArt';
@@ -49,6 +51,8 @@ const FOG_COLOR = 0x1b4038;
 const FOG_RANGE = { near: -6.6, far: 11.4 } as const;
 /** Khi tắt, sương bị đẩy ra xa chừng này chứ không gỡ khỏi scene, để shader không phải compile lại. */
 const FOG_OFF = 1e5;
+/** Sân vẫn được vẽ sau menu trong chừng này giây đầu. */
+const MENU_WARM_UP = 2;
 /** Các tiếng lặp dày không được phát sát nhau hơn mức này, tính bằng giây thực. */
 const SOUND_GAP = 0.06;
 const WEAPON_SOUNDS: Readonly<Record<WeaponId, SfxName>> = {
@@ -82,6 +86,8 @@ export class SandboxEngine {
   private readonly numbers = new DamageNumbers();
   private readonly dummy: TrainingDummy;
   private readonly audio = new AudioSFX();
+  private readonly saves = new SaveStore();
+  private settings: Settings = this.saves.loadSettings();
   private readonly enemies = new ObjectPool(HORDE.maxAlive, () => new Enemy());
   private readonly grid = new SpatialHashGrid(GRID_CELL, HORDE.maxAlive);
   private readonly enemyRenderer: EnemyRenderer;
@@ -98,6 +104,8 @@ export class SandboxEngine {
   private readonly items: ItemSystem;
   private phase: FlowPhase = 'MENU';
   private stage: StageId = DEFAULT_STAGE;
+  /** Ván này đã dùng công cụ Debug làm dễ đi, nên không được tính kỷ lục. */
+  private isAssisted = false;
   /** Ván đã có kết quả. Trong `BOSS_FLOW.ending` giây đầu, `phase` vẫn là PLAYING và game chạy chậm lại. */
   private outcome: 'VICTORY' | 'GAME_OVER' | null = null;
   private endingTime = 0;
@@ -137,7 +145,6 @@ export class SandboxEngine {
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly bus: EventBus,
-    preset: PresetId = DEFAULT_PRESET,
   ) {
     // Tạo renderer trước: đây là bước dễ thất bại nhất (máy không có WebGL). Stencil dùng cho bóng nhân vật sau bầy quái.
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true });
@@ -145,6 +152,9 @@ export class SandboxEngine {
     // Three.js 0.188 đã bỏ PCFSoftShadowMap và tự chuyển sang PCFShadowMap.
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
 
+    const preset = this.loadChoice();
+    this.audio.setLevels(this.settings);
+    this.audio.playMusic('menu');
     this.input = new InputManager(canvas);
     registerProceduralParts(this.assets);
     registerEnemyArt(this.assets);
@@ -200,6 +210,7 @@ export class SandboxEngine {
       difficulty: this.difficulty,
       onWarning: (id) => {
         this.audio.play('bossWarning');
+        this.audio.playMusic('boss');
         bus.emit('boss:warning', { id });
       },
       onAppear: (id, { maxHp }) => bus.emit('boss:change', { id, maxHp }),
@@ -266,33 +277,53 @@ export class SandboxEngine {
     this.buildScene();
     this.subscriptions = [
       bus.on('cmd:trigger', ({ action }) => {
-        if (this.isRunning) this.player.trigger(action);
+        if (!this.isRunning) return;
+        // Lệnh này bỏ qua hồi chiêu và nạp đầy linh lực.
+        this.isAssisted = true;
+        this.player.trigger(action);
       }),
       bus.on('cmd:preset', ({ preset: id }) => this.setPreset(id)),
       bus.on('cmd:start', ({ stage }) => this.startRun(stage)),
       bus.on('cmd:restart', () => this.startRun(this.stage)),
       bus.on('cmd:menu', () => this.openMenu()),
       bus.on('cmd:boss', () => {
-        if (this.isRunning) this.spawner.startBossPhase();
+        if (!this.isRunning) return;
+        this.isAssisted = true;
+        this.spawner.startBossPhase();
       }),
       bus.on('cmd:immortal', ({ isImmortal }) => {
         this.player.isImmortal = isImmortal;
+        if (isImmortal) this.isAssisted = true;
         bus.emit('immortal:change', { isImmortal });
       }),
-      bus.on('cmd:mute', ({ muted }) => {
-        this.audio.setMuted(muted);
-        bus.emit('mute:change', { muted });
+      bus.on('cmd:settings', (settings) => this.setSettings(settings)),
+      bus.on('cmd:slot', ({ slot }) => {
+        if (this.phase === 'MENU' && this.saves.selectSlot(slot)) this.openSlot();
+      }),
+      bus.on('cmd:slot-delete', ({ slot }) => {
+        if (this.phase !== 'MENU') return;
+        this.saves.deleteSlot(slot);
+        if (slot === this.saves.activeSlot) this.openSlot();
+        else this.emitSave();
       }),
       bus.on('cmd:timescale', ({ value }) => this.setTimeScale(value)),
       bus.on('cmd:dummy', (options) => this.setDummy(options)),
-      bus.on('cmd:horde', ({ isEnabled }) => this.spawner.setEnabled(isEnabled)),
-      bus.on('cmd:horde-burst', ({ count }) => this.spawner.burst(Math.min(HORDE.maxAlive, Math.max(0, count)))),
+      bus.on('cmd:horde', ({ isEnabled }) => {
+        if (!isEnabled) this.isAssisted = true;
+        this.spawner.setEnabled(isEnabled);
+      }),
+      bus.on('cmd:horde-burst', ({ count }) => {
+        this.isAssisted = true;
+        this.spawner.burst(Math.min(HORDE.maxAlive, Math.max(0, count)));
+      }),
       bus.on('cmd:upgrade', ({ index }) => this.chooseUpgrade(index)),
       bus.on('cmd:reroll', () => this.rerollUpgrades()),
       bus.on('cmd:skip', () => this.skipUpgrade()),
       bus.on('cmd:pause', ({ isPaused }) => this.setPaused(isPaused)),
       bus.on('cmd:level-up', () => {
-        if (this.isRunning) this.collectXp(this.upgrades.xpNeeded - this.upgrades.xp);
+        if (!this.isRunning) return;
+        this.isAssisted = true;
+        this.collectXp(this.upgrades.xpNeeded - this.upgrades.xp);
       }),
       bus.on('cmd:camera', (settings) => this.setCamera(settings)),
       bus.on('cmd:fog', ({ isEnabled }) => {
@@ -377,7 +408,8 @@ export class SandboxEngine {
       if (this.outcome) this.advanceEnding(cameraDt);
     }
     this.updateCamera(cameraDt);
-    this.renderer.render(this.scene, this.camera);
+    // Hình nền của menu che kín sân, nên chỉ vẽ lúc đầu để compile shader và nạp texture.
+    if (this.phase !== 'MENU' || this.elapsed < MENU_WARM_UP) this.renderer.render(this.scene, this.camera);
     this.reportTelemetry(realDt);
   };
 
@@ -458,6 +490,7 @@ export class SandboxEngine {
     if (isPaused) this.audio.stopChannel();
     // Phím nhấn trong lúc dừng không được thành đòn khi chạy tiếp.
     else this.input.clearPresses();
+    this.audio.setMusicDucked(isPaused);
     this.bus.emit('pause:change', { isPaused });
   }
 
@@ -471,6 +504,7 @@ export class SandboxEngine {
     }
     this.isLevelingUp = true;
     this.audio.stopChannel();
+    this.audio.setMusicDucked(true);
     this.emitOffer(choices);
   }
 
@@ -496,6 +530,7 @@ export class SandboxEngine {
 
   private chooseUpgrade(index: number): void {
     if (!this.isLevelingUp || !this.upgrades.choose(index)) return;
+    this.combat.ledger.track(this.upgrades.weaponLevels, this.difficulty.time);
     this.player.refreshModifiers();
     this.emitProgress();
     this.continueAfterChoice();
@@ -510,6 +545,7 @@ export class SandboxEngine {
 
   private resume(): void {
     this.isLevelingUp = false;
+    this.audio.setMusicDucked(false);
     this.input.clearPresses();
     this.bus.emit('levelup:change', null);
   }
@@ -544,7 +580,7 @@ export class SandboxEngine {
   }
 
   private updateCamera(dt: number): void {
-    const { followSpeed, shake } = this.cameraSettings;
+    const { followSpeed } = this.cameraSettings;
     const { lerp } = THREE.MathUtils;
     this.focus.lerp(this.player.position, 1 - Math.exp(-followSpeed * dt));
     this.menuBlend = lerp(this.menuBlend, this.phase === 'MENU' ? 1 : 0, 1 - Math.exp(-MENU_CAMERA.blendSpeed * dt));
@@ -571,7 +607,7 @@ export class SandboxEngine {
 
     this.trauma = Math.max(0, this.trauma - dt * 2.2);
     if (this.trauma > 0) {
-      const strength = this.trauma * this.trauma * shake;
+      const strength = this.trauma * this.trauma * this.settings.shake;
       const t = this.elapsed * 60;
       this.camera.position.x += Math.sin(t * 1.1) * 0.22 * strength;
       this.camera.position.y += Math.sin(t * 1.37 + 1) * 0.22 * strength;
@@ -594,7 +630,7 @@ export class SandboxEngine {
     const { reach, halfArc, damage, slashColor } = player.preset.weapon;
     this.vfx.slash(player.position, player.rig.billboard.quaternion, player.facing, step, reach, slashColor);
     this.audio.play('swing');
-    if (this.strike({ reach, halfArc, damage: damage * this.upgrades.stats.damage, knockback: 4, color: slashColor })) {
+    if (this.strike({ reach, halfArc, damage: damage * this.upgrades.stats.damage, knockback: 4, color: slashColor, source: 'slash' })) {
       this.audio.play('impact');
       this.shake(0.22);
       this.hitStop = 0.05;
@@ -621,7 +657,7 @@ export class SandboxEngine {
     this.shake(0.75);
     const { radius, color } = skill;
     const damage = skill.damage * this.upgrades.stats.damage;
-    if (this.strike({ reach: radius, halfArc: Math.PI, damage, knockback: 8, color })) this.hitStop = 0.08;
+    if (this.strike({ reach: radius, halfArc: Math.PI, damage, knockback: 8, color, source: 'skill' })) this.hitStop = 0.08;
   }
 
   private onDragonPalm(aimX: number, aimZ: number): void {
@@ -699,9 +735,12 @@ export class SandboxEngine {
 
   /** Bắt đầu ván mới ở màn này. Đang chơi dở thì bỏ ván cũ. */
   private startRun(stage: StageId): void {
+    const preset = this.player.preset.id;
     this.stage = stage;
+    this.saves.rememberChoice(this.saves.activeSlot, preset, stage);
+    this.emitSave();
     this.difficulty.load(STAGES[stage]);
-    this.resetRun(this.player.preset.id);
+    this.resetRun(preset);
     this.setPhase('PLAYING');
   }
 
@@ -709,6 +748,31 @@ export class SandboxEngine {
     this.setDummy({ isActive: false });
     this.resetRun(this.player.preset.id);
     this.setPhase('MENU');
+  }
+
+  /** Đọc màn của ô đang dùng vào `stage`, và trả về nhân vật. Nhân vật đang bị ẩn thì về mặc định. */
+  private loadChoice(): PresetId {
+    const save = this.saves.loadSlot(this.saves.activeSlot);
+    this.stage = save?.stage ?? DEFAULT_STAGE;
+    return save && SELECTABLE_PRESETS.includes(save.preset) ? save.preset : DEFAULT_PRESET;
+  }
+
+  /** Đưa lựa chọn của ô đang dùng ra màn hình bắt đầu. */
+  private openSlot(): void {
+    this.resetRun(this.loadChoice());
+    this.emitSave();
+    this.emitFlow();
+  }
+
+  private setSettings(changes: Partial<Settings>): void {
+    this.settings = this.saves.changeSettings(changes);
+    this.audio.setLevels(this.settings);
+    this.bus.emit('settings:change', this.settings);
+  }
+
+  private emitSave(): void {
+    const { activeSlot: slot, isPersistent } = this.saves;
+    this.bus.emit('save:change', { slot, slots: this.saves.loadSlots(), isPersistent });
   }
 
   /** Đổi nhân vật. Mỗi nhân vật có vũ khí khởi đầu riêng, nên đang chơi thì ván phải bắt đầu lại. */
@@ -719,6 +783,7 @@ export class SandboxEngine {
 
   private setPhase(phase: FlowPhase): void {
     this.phase = phase;
+    this.audio.playMusic(phase === 'MENU' ? 'menu' : 'stage');
     this.weapons.group.visible = phase === 'PLAYING';
     this.input.setEnabled(phase === 'PLAYING');
     this.emitFlow();
@@ -730,11 +795,15 @@ export class SandboxEngine {
     this.hitStop = 0;
     this.combat.kills = 0;
     this.upgrades.reset(preset);
+    this.combat.ledger.reset();
+    this.combat.ledger.track(this.upgrades.weaponLevels, 0);
     this.weapons.reset();
     this.dragon.reset();
     this.pickups.clear();
     this.items.clear();
     this.spawner.restart();
+    // Các tuỳ chọn Debug này còn hiệu lực từ ván trước.
+    this.isAssisted = this.player.isImmortal || this.timeScale !== TIME_SCALE.default || !this.spawner.isEnabled;
     this.player.setPreset(preset);
     this.player.position.set(0, 0, 0);
     this.player.rig.root.visible = true;
@@ -747,6 +816,7 @@ export class SandboxEngine {
   private clearBoss(): void {
     this.boss.reset();
     this.bullets.clear();
+    if (this.isRunning) this.audio.playMusic('stage');
     this.bus.emit('boss:change', null);
   }
 
@@ -755,11 +825,25 @@ export class SandboxEngine {
     if (!this.isRunning) return;
     this.outcome = outcome;
     this.endingTime = BOSS_FLOW.ending;
-    this.summary = { seconds: this.difficulty.time, kills: this.combat.kills, level: this.upgrades.level };
+    this.summary = this.closeRun(outcome === 'VICTORY');
     this.input.setEnabled(false);
     this.audio.stopChannel();
+    // Nhường chỗ cho tiếng báo thắng hoặc thua.
+    this.audio.playMusic(null);
     this.bullets.clear();
     if (outcome === 'VICTORY') for (const enemy of this.enemies.active) enemy.vanish();
+  }
+
+  /** Ghi kỷ lục và lập bảng tổng kết. */
+  private closeRun(isVictory: boolean): RunSummary {
+    const { isAssisted, stage } = this;
+    const seconds = this.difficulty.time;
+    const { kills, ledger } = this.combat;
+    const newRecords = isAssisted
+      ? []
+      : this.saves.recordRun(this.saves.activeSlot, { stage, preset: this.player.preset.id, isVictory, seconds, kills });
+    this.emitSave();
+    return { seconds, kills, level: this.upgrades.level, damage: ledger.report(seconds), newRecords, isAssisted };
   }
 
   /** @param dt thời gian thực */
@@ -812,6 +896,7 @@ export class SandboxEngine {
 
   private setTimeScale(value: number): void {
     this.timeScale = Math.min(TIME_SCALE.max, Math.max(TIME_SCALE.min, value));
+    if (this.timeScale !== TIME_SCALE.default) this.isAssisted = true;
     this.bus.emit('timescale:change', { value: this.timeScale });
   }
 
@@ -834,7 +919,8 @@ export class SandboxEngine {
     this.bus.emit('combo:change', { count: 0 });
     this.bus.emit('hp:change', { hp: this.player.currentHp, maxHp: this.player.maxHp });
     this.bus.emit('preset:change', { preset: this.player.preset.id });
-    this.bus.emit('mute:change', { muted: this.audio.muted });
+    this.bus.emit('settings:change', this.settings);
+    this.emitSave();
     this.bus.emit('timescale:change', { value: this.timeScale });
     this.emitDummy();
     this.emitHorde();

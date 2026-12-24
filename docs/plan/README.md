@@ -7,7 +7,7 @@ Cập nhật: 2026-12-24. Đây là mục lục và thứ tự làm. Mỗi phase
 | Phase | Nội dung | Cỡ | Cần có trước | Trạng thái |
 | --- | --- | --- | --- | --- |
 | 1-4 | Nhân vật, chiến đấu, bầy quái, vũ khí, lên cấp, boss, vòng chơi | | | Xong. Phase 4 đã commit ở bản 0.16.1 |
-| [5](phase-05-luu-tru-cai-dat-am-thanh.md) | Lưu dữ liệu, kỷ lục, cài đặt, nhạc nền, bảng tổng kết chi tiết, bài chơi thử tự động | Vừa | 4 | Tiếp theo |
+| [5](phase-05-luu-tru-cai-dat-am-thanh.md) | Lưu dữ liệu, kỷ lục, cài đặt, nhạc nền, bảng tổng kết chi tiết, bài chơi thử tự động | Vừa | 4 | Xong. Bản 0.24.0 |
 | [5B](phase-05b-nen-mo-rong.md) | Nền mở rộng: gỡ những chỗ đang viết cứng trước khi thêm tính năng | Vừa | 5 | Chưa làm |
 | [6](phase-06-boss-giai-doan-2-tinh-anh.md) | Boss giai đoạn 2, tinh anh, rương thưởng, Phản đạn, Thẻ Nghịch Thiên, hình boss mới | Lớn | 5B | Chưa làm |
 | [8](phase-08-chon-map-loading.md) | Chọn map, thông tin map, màn hình loading, cảnh boss xuất hiện | Lớn | 5, 6 | Chưa làm |
@@ -23,6 +23,8 @@ Cập nhật: 2026-12-24. Đây là mục lục và thứ tự làm. Mỗi phase
 | Sau đó | Chương 2 đến 5, mỗi chương một phase | | 12 | Mới có dàn ý |
 
 Phase 7 (nâng cấp vĩnh viễn) đã gộp vào Phase 9A, nên không còn số 7.
+
+Người dùng chốt ngày 2026-12-24: làm cho web trên máy tính trước, mobile tối ưu sau. Các mục về điện thoại, màn hình dọc và cảm ứng trong mọi file phase tạm gác, không tính vào tiêu chí xong.
 
 Phase 13, 14 và 15 độc lập với nhau, nên chọn làm cái nào trước cũng được, kể cả xen giữa các chương sau.
 
@@ -94,7 +96,6 @@ Chi tiết nằm trong từng phase. Các câu dưới đây ảnh hưởng tớ
 
 | Câu hỏi | Gợi ý | Cần trước phase |
 | --- | --- | --- |
-| Lưu một hồ sơ tự động hay nhiều ô lưu? | 3 ô, mỗi ô tự lưu | 5 |
 | Tiền tên gì? "Linh Thạch" đang là tên viên XP. | Đổi viên XP thành "Linh Khí", để Linh Thạch làm tiền | 9A |
 | Kiếm Tu, Pháp Tu và Bạch Bào mở khi nào? | Bạch Bào là skin, mở khi đột phá Trúc Cơ. Kiếm Tu và Pháp Tu cho chế độ chơi tự do | 9A |
 | Cửu U Yêu Vương nằm ở đâu trong cốt truyện? | Giữ ở Màn 1 chơi tự do, Chương 1 có boss riêng | 12 |

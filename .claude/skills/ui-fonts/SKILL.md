@@ -37,5 +37,5 @@ Hỏi người dùng trước, vì việc này thêm dependency và dung lượn
 ## Kiểm tra
 
 - [ ] `npx tsc --noEmit` và `npm run build` đạt.
-- [ ] Trong dev server, xem HUD ở cả VI và EN, ở khổ điện thoại, và đánh hình nộm để xem số sát thương.
+- [ ] Trong dev server, xem HUD ở cả VI và EN, và đánh hình nộm để xem số sát thương.
 - [ ] Tab Network không có yêu cầu font nào ra ngoài.

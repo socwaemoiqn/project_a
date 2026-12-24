@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Strings } from '../data/locale';
 import type { EventBus } from '../engine/core/EventBus';
 import { keepGameFocus } from './GameHUD';
+import { SettingsDialog } from './SettingsDialog';
 
 interface PauseOverlayProps {
   bus: EventBus;
@@ -14,6 +15,7 @@ interface PauseOverlayProps {
  */
 export function PauseOverlay({ bus, strings }: PauseOverlayProps) {
   const [isPaused, setIsPaused] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   useEffect(() => bus.on('pause:change', (event) => setIsPaused(event.isPaused), { replay: true }), [bus]);
 
@@ -51,9 +53,11 @@ export function PauseOverlay({ bus, strings }: PauseOverlayProps) {
           <section className="pause-card" role="dialog" aria-labelledby="pause-title">
             <h1 id="pause-title">{strings.paused}</h1>
             <button type="button" className="primary" autoFocus onClick={toggle}>{strings.resume}</button>
+            <button type="button" onClick={() => setIsSettingsOpen(true)}>{strings.settings}</button>
             <button type="button" onClick={() => bus.emit('cmd:restart', {})}>{strings.playAgain}</button>
             <button type="button" onClick={() => bus.emit('cmd:menu', {})}>{strings.toMenu}</button>
           </section>
+          {isSettingsOpen && <SettingsDialog bus={bus} strings={strings} onClose={() => setIsSettingsOpen(false)} />}
         </div>
       )}
     </>
