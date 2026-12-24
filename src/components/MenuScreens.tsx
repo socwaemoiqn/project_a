@@ -15,7 +15,7 @@ import { formatTime } from './formatTime';
 import { MenuBackdrop } from './MenuBackdrop';
 import { SaveSlotsDialog } from './SaveSlotsDialog';
 import { SettingsDialog } from './SettingsDialog';
-import { ModalCloudCorner, RecordTrophyIcon } from './TitleAssets';
+import { JadeCorners, RecordTrophyIcon } from './TitleAssets';
 import { TitleMark } from './TitleMark';
 
 interface MenuScreensProps {
@@ -137,7 +137,7 @@ function SummaryScreen({ bus, strings, lang, isVictory, summary }: SummaryScreen
   };
   return (
     <div className="summary-backdrop" data-victory={isVictory}>
-      <div ref={dialog} className="summary" role="dialog" aria-modal="true" aria-labelledby="summary-title" tabIndex={-1}>
+      <div ref={dialog} className="summary jade-panel" role="dialog" aria-modal="true" aria-labelledby="summary-title" tabIndex={-1}>
         <div className="summary-body">
           <h1 id="summary-title">{isVictory ? strings.victory : strings.gameOver}</h1>
           <p>{isVictory ? strings.victoryText : strings.gameOverText}</p>
@@ -159,10 +159,7 @@ function SummaryScreen({ bus, strings, lang, isVictory, summary }: SummaryScreen
             <button type="button" onClick={afterDelay(() => bus.emit('cmd:menu', {}))}>{strings.toMenu}</button>
           </div>
         </div>
-        <ModalCloudCorner position="tl" />
-        <ModalCloudCorner position="tr" />
-        <ModalCloudCorner position="bl" />
-        <ModalCloudCorner position="br" />
+        <JadeCorners />
       </div>
     </div>
   );

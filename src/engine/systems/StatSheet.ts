@@ -2,7 +2,7 @@
  * @file Bảng chỉ số cuối cùng của người chơi, gộp từ nhiều nguồn có tên. Tu vi là nguồn `passives`, Thẻ Nghịch Thiên là `pacts`.
  * `UpgradeSystem` ghi vào; kỹ năng, chiêu và nhân vật chỉ đọc `values`. Kiểu chỉ số ở src/data/stats.ts.
  */
-import { STAT_IDS, type StatId, type StatModifier } from '../../data/stats';
+import { STAT_IDS, type ActiveModifier, type StatId } from '../../data/stats';
 
 /**
  * Bảng chỉ số cuối cùng của người chơi, gộp từ nhiều nguồn có tên. Kỹ năng, chiêu và nhân vật chỉ đọc `values`, nên thêm
@@ -15,17 +15,22 @@ export class StatSheet {
   readonly values: Readonly<Record<StatId, number>>;
 
   private readonly totals: Record<StatId, number> = { damage: 1, moveSpeed: 1, maxHp: 1, magnet: 1, cooldown: 1 };
-  private readonly sources = new Map<string, readonly StatModifier[]>();
+  private readonly sources = new Map<string, readonly ActiveModifier[]>();
 
   constructor() {
     this.values = this.totals;
   }
 
   /** Đặt, hoặc thay hẳn, mọi dòng của một nguồn. Mảng rỗng là bỏ nguồn đó. */
-  set(source: string, modifiers: readonly StatModifier[]): void {
+  set(source: string, modifiers: readonly ActiveModifier[]): void {
     if (modifiers.length > 0) this.sources.set(source, modifiers);
     else this.sources.delete(source);
     this.recalculate();
+  }
+
+  /** Mọi dòng đang có hiệu lực, theo thứ tự nguồn. Chỉ dùng cho bảng chỉ số. */
+  listModifiers(): ActiveModifier[] {
+    return [...this.sources.values()].flat();
   }
 
   private recalculate(): void {

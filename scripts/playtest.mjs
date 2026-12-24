@@ -149,7 +149,7 @@ test('tạm dừng: đồng hồ đứng yên, cài đặt không làm game ch�
   await page.waitForSelector('.pause-card');
   const time = await look(page, () => engine.difficulty.time);
   assert.ok(time >= 4.9);
-  await page.locator('.pause-card button').nth(1).click();
+  await page.locator('.pause-card button').nth(2).click();
   await page.focus('#setting-volume');
   await page.keyboard.press('ArrowLeft');
   assert.equal(await look(page, () => engine.settings.volume), 0.95);
@@ -160,6 +160,62 @@ test('tạm dừng: đồng hồ đứng yên, cài đặt không làm game ch�
   assert.equal(await look(page, () => engine.run.isPaused), true);
   await page.keyboard.press('Escape');
   await page.waitForFunction((before) => engine.difficulty.time > before, time);
+});
+
+test('bảng chỉ số: Tab mở và đóng, số khớp với engine, ghi rõ nguồn, không mở lúc chọn thẻ', async (page) => {
+  await start(page);
+  await page.evaluate(() => {
+    engine.player.invulnerable = 1e6;
+    Object.assign(engine.upgrades.passiveLevels, { maxHp: 1, damage: 2 });
+    engine.bus.emit('cmd:pact', {});
+    window.drive(1);
+  });
+  await page.keyboard.press('Tab');
+  await page.waitForSelector('.dialog[data-wide]');
+  assert.equal(await page.locator('.pause-card').count(), 0);
+  const time = await look(page, () => engine.difficulty.time);
+  const state = await look(page, () => ({ maxHp: engine.player.maxHp, damage: Math.round(engine.statSheet.values.damage * 100) }));
+  const hp = page.locator('[data-stat="maxHp"]');
+  assert.equal(await hp.locator('.stats-value b').innerText(), String(state.maxHp));
+  assert.deepEqual(await hp.locator('.stats-pill b').allInnerTexts(), ['+15%', '-20%']);
+  assert.equal(await page.locator('[data-stat="damage"] .stats-value b').innerText(), `${state.damage}%`);
+  assert.equal(await page.locator('.stats-list [data-kind="pact"]').count(), 1);
+  assert.match(await page.locator('.stats-section > .stats-origins').innerText(), /Cấp 2\/5 · \+24%/);
+  // Ma Khu làm hồi chiêu lâu hơn nên phải đỏ, còn sát thương tăng thì xanh.
+  await page.evaluate(() => { for (let i = 0; i < 2; i++) engine.bus.emit('cmd:pact', {}); engine.statSheet.set('pacts', [{ stat: 'cooldown', multiply: 1.2, from: 'ma_khu' }]); engine.run.emitProgress(); });
+  const slam = page.locator('.stats-list li', { hasText: 'Phá Thạch Quyền' });
+  await slam.locator('[data-tone="loss"]').waitFor();
+  assert.equal(await slam.locator('[data-tone="gain"]').count(), 1);
+  assert.match(await page.locator('.stats-tribulation').innerText(), /9 giây.*7 giây/s);
+  // Giữ phím từ lúc mở thì không tự đóng.
+  await page.evaluate(() => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { code: 'Tab', repeat: true, bubbles: true })));
+  assert.equal(await page.locator('.dialog[data-wide]').count(), 1);
+  assert.equal(await look(page, () => engine.difficulty.time), time);
+  await page.keyboard.press('Tab');
+  await page.waitForFunction((before) => engine.difficulty.time > before, time);
+  assert.equal(await page.locator('.dialog').count(), 0);
+
+  // Esc cũng đóng và chơi tiếp luôn, không để lại bảng tạm dừng.
+  await page.keyboard.press('Tab');
+  await page.waitForSelector('.dialog[data-wide]');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !engine.run.isPaused && !document.querySelector('.pause-card, .dialog'));
+
+  // Mở từ bảng tạm dừng thì đóng lại vẫn đang dừng.
+  await page.keyboard.press('Escape');
+  await page.locator('.pause-card button').nth(1).click();
+  await page.waitForSelector('.dialog[data-wide]');
+  await page.keyboard.press('Tab');
+  await page.waitForSelector('.dialog', { state: 'detached' });
+  assert.equal(await look(page, () => engine.run.isPaused), true);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !engine.run.isPaused);
+
+  await page.evaluate(() => engine.events.emit('xp:collected', engine.upgrades.xpNeeded));
+  await page.waitForSelector('.levelup');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.locator('.dialog').count(), 0);
+  assert.equal(await look(page, () => engine.run.isPaused), false);
 });
 
 test('tạm dừng: sân ngừng vẽ, mất hình thì tự tạm dừng và chơi tiếp được', async (page) => {

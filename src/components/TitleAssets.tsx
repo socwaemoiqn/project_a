@@ -27,7 +27,7 @@ export function RecordTrophyIcon({ hasRecord }: { hasRecord: boolean }) {
 }
 
 /** Góc mây xoắn của hộp thoại. Nét ngoài nằm trùng với viền trong của khung, nên hai đường không chồng lệch nhau. */
-export function ModalCloudCorner({ position }: { position: 'tl' | 'tr' | 'bl' | 'br' }) {
+function CloudCorner({ position }: { position: 'tl' | 'tr' | 'bl' | 'br' }) {
   return (
     <svg className="cloud-corner" data-position={position} viewBox="0 0 28 28" fill="none" stroke="var(--gilt)" aria-hidden="true">
       <path d="M2 22V2H22" strokeWidth="2.4" />
@@ -38,6 +38,11 @@ export function ModalCloudCorner({ position }: { position: 'tl' | 'tr' | 'bl' | 
       />
     </svg>
   );
+}
+
+/** Bốn góc mây của khung ngọc viền vàng. Đặt trong phần tử có class `jade-panel` và có `position`. */
+export function JadeCorners() {
+  return (['tl', 'tr', 'bl', 'br'] as const).map((position) => <CloudCorner key={position} position={position} />);
 }
 
 interface Mote {

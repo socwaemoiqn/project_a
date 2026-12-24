@@ -111,6 +111,19 @@ export interface Strings {
   tribulation: string;
   /** Hiện khi rê chuột vào bậc Thiên Phạt. */
   tribulationHint: string;
+  /** `{interval}` là số giây giữa hai loạt sét, `{count}` là số tia mỗi loạt. */
+  tribulationPace: string;
+  /** Đứng trước nhịp của bậc kế tiếp. */
+  tribulationNext: string;
+  /** Tên bảng chỉ số, cũng là nhãn nút trong bảng tạm dừng. */
+  stats: string;
+  statsBase: string;
+  /** Giải thích cách gộp các dòng cộng thêm. */
+  statsNote: string;
+  statsSkills: string;
+  statsSpecials: string;
+  statsPassives: string;
+  statsNone: string;
   /** Nhãn của thẻ tối thượng. */
   ultimate: string;
   /** Đứng trước tên tu vi hoặc kỹ năng cần có để lên tối thượng. */
@@ -240,6 +253,7 @@ const vi: Strings = {
     ['E / U', 'Giáng Long Chưởng. E bay về phía con trỏ, U theo hướng đang đi'],
     ['R / O', 'Bát Hoang Lục Hợp'],
     ['Shift / I', 'Lướt né (Khinh Công), giữ để lướt xa hơn. Tốn linh lực'],
+    ['Tab', 'Xem chỉ số và những gì đang có'],
     ['Esc', 'Tạm dừng'],
   ],
   language: 'Ngôn ngữ',
@@ -266,6 +280,15 @@ const vi: Strings = {
   pact: 'Nghịch Thiên',
   tribulation: 'Thiên Phạt',
   tribulationHint: 'Thiên lôi đánh xuống chỗ bạn, bậc càng cao càng dày. Nhìn vòng đỏ mà né.',
+  tribulationPace: 'cứ {interval} giây một loạt, {count} tia',
+  tribulationNext: 'Bậc sau:',
+  stats: 'Chỉ số',
+  statsBase: 'Chỉ số cơ bản',
+  statsNote: 'Tu vi được cộng dồn trước, rồi nhân với phần của Thẻ Nghịch Thiên.',
+  statsSkills: 'Kỹ năng thường',
+  statsSpecials: 'Kỹ năng đặc biệt',
+  statsPassives: 'Tu vi',
+  statsNone: 'Chưa có',
   ultimate: 'Tối thượng',
   ultimateWith: 'Tối thượng cùng',
   reroll: 'Đổi thẻ (C), còn',
@@ -416,6 +439,7 @@ const en: Strings = {
     ['E / U', 'Dragon Palm. E flies toward the cursor, U along your movement'],
     ['R / O', 'Eight Desolations'],
     ['Shift / I', 'Dash, hold to go farther. Costs spirit'],
+    ['Tab', 'View stats and everything you own'],
     ['Esc', 'Pause'],
   ],
   language: 'Language',
@@ -442,6 +466,15 @@ const en: Strings = {
   pact: 'Defiance',
   tribulation: 'Tribulation',
   tribulationHint: 'Heavenly lightning strikes where you stand, more often at higher ranks. Leave the red circles.',
+  tribulationPace: 'every {interval} seconds, bolts: {count}',
+  tribulationNext: 'Next rank:',
+  stats: 'Stats',
+  statsBase: 'Base stats',
+  statsNote: 'Passives add up first, then Defiance cards multiply the total.',
+  statsSkills: 'Skills',
+  statsSpecials: 'Special skills',
+  statsPassives: 'Passives',
+  statsNone: 'None yet',
   ultimate: 'Ultimate',
   ultimateWith: 'Ultimate with',
   reroll: 'Reroll (C), left:',

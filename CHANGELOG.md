@@ -4,6 +4,19 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.36.1 - 2026-12-24 22:58 - Bảng chỉ số rõ hơn, bảng tạm dừng cùng khung
+
+- [Giao diện] Tu vi trong bảng chỉ số ghi cấp hiện tại trên cấp tối đa và phần đang cộng, ví dụ `Cấp 2/5 · +24%`.
+- [Giao diện] Sát thương và thời gian hồi của kỹ năng tô xanh khi tốt hơn gốc, đỏ khi tệ hơn.
+- [Giao diện] Tiêu đề hộp thoại đứng yên khi cuộn, bảng chỉ số có gợi ý phím Tab / Esc, màn hình hẹp thì gom còn một cột.
+- [Giao diện] Bảng tạm dừng đổi sang khung ngọc viền vàng và nút hình biển như các bảng khác.
+
+## 0.36.0 - 2026-12-24 22:45 - Bảng chỉ số bằng phím TAB
+
+- [Tính năng] Nhấn Tab trong trận để xem bảng chỉ số, nhấn Tab hoặc Esc để đóng và chơi tiếp. Game dừng trong lúc xem. Bảng tạm dừng cũng có nút Chỉ số.
+- [Giao diện] Mỗi chỉ số ghi gốc, kết quả và từng phần cộng thêm đến từ tu vi hay Thẻ Nghịch Thiên nào.
+- [Giao diện] Bảng liệt kê kỹ năng thường kèm sát thương và thời gian hồi thật, kỹ năng đặc biệt, tu vi, Thẻ Nghịch Thiên, nhịp Thiên Phạt hiện tại và của bậc sau.
+
 ## 0.35.0 - 2026-12-24 22:30 - Thẻ Nghịch Thiên và Thiên Phạt
 
 - [Tính năng] Từ cấp 4, bảng lên cấp đôi khi có một Thẻ Nghịch Thiên: rất mạnh nhưng có giá. Có năm thẻ, mỗi thẻ lấy được một lần, và luôn còn thẻ thường để chọn.
