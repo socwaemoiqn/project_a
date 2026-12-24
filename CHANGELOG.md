@@ -4,6 +4,11 @@ Số version hiện ở panel bên trái của game, đọc từ `package.json`.
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.19.0 - 2026-12-24 10:24 - Trang dev xem được trên host
+
+- [Công cụ dev] Mở được `#/dev` trên bản đưa lên host, không chỉ khi chạy trên máy. Trang dev được tải riêng nên người chơi không phải tải theo.
+- [Công cụ dev] Nút "Mở trong editor" chỉ hiện khi chạy trên máy.
+
 ## 0.18.1 - 2026-12-24 00:54 - Sửa các lỗi nhỏ của trang dev
 
 - [Sửa lỗi] Bấm Back ở trang dev thì về đúng chỗ đang đọc, và bấm lại link của dòng đang mở thì cuộn tới dòng đó.

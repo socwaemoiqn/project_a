@@ -7,7 +7,7 @@ description: Giữ trang dev `#/dev` (tra "muốn chỉnh gì thì sửa ở đ�
 
 Trang `#/dev` cho người chỉnh game biết muốn đổi một thứ thì sửa file nào, dòng nào. Số dòng, giá trị và cột "Ý nghĩa" (JSDoc) tự đọc từ code. Mô tả file và chỉ mục thì **viết tay**, nên phải sửa cùng lúc với code.
 
-Trang chỉ có khi chạy `npm run dev`: mở `http://localhost:5173/#/dev`. Bản build production không chứa trang này.
+Chạy `npm run dev` rồi mở `http://localhost:5173/#/dev`. Bản build cũng mang theo trang này (nạp riêng khi mở), nên nó xem được trên host và ai có link đều đọc được. Đừng để khoá hay mật khẩu trong `src/`, `scripts/`, `docs/` hay `CHANGELOG.md`.
 
 ## Khi nào phải cập nhật
 
@@ -29,7 +29,7 @@ Không cần cập nhật khi chỉ đổi giá trị của một con số, ho�
 - `note` ghi đơn vị, ràng buộc với số khác, hoặc nơi phải sửa kèm. Không chép giá trị hiện tại vào lời văn vì nó sẽ lỗi thời.
 - `tweaks` nêu tên hằng số hoặc hàm cụ thể.
 - Chỉ viết điều đã đọc thấy trong code.
-- Chữ của trang dev viết thẳng tiếng Việt, không qua `locale.ts`. Không đặt dữ liệu hay luật chơi vào `src/dev/`, và không để code game import `src/dev/` (trừ nhánh `import.meta.env.DEV` trong `main.tsx`).
+- Chữ của trang dev viết thẳng tiếng Việt, không qua `locale.ts`. Không đặt dữ liệu hay luật chơi vào `src/dev/`, và không để code game import `src/dev/` (trừ chỗ nạp riêng trong `main.tsx`).
 
 ## Kiểm tra
 

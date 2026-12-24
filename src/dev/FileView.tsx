@@ -49,7 +49,8 @@ function FileBar({ file, line }: FileViewProps) {
     <div className="dev-bar">
       <strong>{path}</strong>
       <CopyButton key={path} text={path} />
-      <button type="button" onClick={open}>Mở trong editor</button>
+      {/* Chỉ dev server trên máy mới mở được editor; trên host thì ẩn. */}
+      {import.meta.env.DEV && <button type="button" onClick={open}>Mở trong editor</button>}
     </div>
   );
 }
