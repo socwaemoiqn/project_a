@@ -348,8 +348,12 @@ body,
   background: #d9a336;
 }
 
-/* Ngọc sẫm, vàng thếp và son sơn mài, lấy màu từ mái cung điện trong hình nền. Dùng chung cho menu, hộp thoại và tên chiêu. */
+/* Ngọc sẫm, vàng thếp và son sơn mài, lấy màu từ mái cung điện trong hình nền. Dùng chung cho menu, hộp thoại, tên chiêu và HUD trong trận. */
 .start-screen,
+.battle-bar,
+.stage-bar,
+.hud-toggle,
+.pause-button,
 .skill-title,
 .dialog {
   --text: #f6efda;
@@ -1587,6 +1591,524 @@ input[type='range'] {
   --pad: #c4a4ff;
   top: 0;
   left: 48px;
+}
+
+/* HUD ở giữa mép dưới, theo bố cục của Grim Dawn. Chỉ hiện trên máy có chuột, xem khối media ngay sau. */
+@property --sweep {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.battle-bar {
+  position: fixed;
+  bottom: 8px;
+  left: 50%;
+  display: none;
+  align-items: flex-end;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.orb {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  width: 118px;
+  height: 118px;
+  padding: 7px;
+  background: conic-gradient(from 20deg, #8a6c2c, #f3dc96 12%, #9c7b35 26%, #6b5222 48%, #e6c878 62%, #8a6c2c 78%, #d9b965 90%, #8a6c2c);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #0f2829, 0 4px 14px rgb(0 0 0 / 60%);
+}
+
+.orb-hp { margin-right: -14px; }
+.orb-guard { margin-left: -14px; }
+
+.orb-glass {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, #12302f, #061415);
+  border-radius: 50%;
+}
+
+/* Bóng kính phía trên chất lỏng. */
+.orb-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 34% at 50% 14%, rgb(255 255 255 / 42%), transparent);
+  border-radius: 50%;
+  box-shadow: inset 0 0 14px 4px rgb(0 0 0 / 62%);
+}
+
+.orb-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--liquid);
+  border-top: 2px solid var(--surface);
+  transition: transform 0.18s ease-out;
+}
+
+.orb-hp .orb-fill {
+  --surface: #ff9c84;
+  --liquid: radial-gradient(circle at 36% 62%, #e8433c, transparent 42%), radial-gradient(circle at 70% 78%, #c8642c, transparent 46%), #8f1420;
+}
+
+.orb-guard .orb-fill {
+  --surface: #b8ffe4;
+  --liquid: radial-gradient(circle at 36% 62%, #37cfa0, transparent 42%), radial-gradient(circle at 70% 78%, #2a9fae, transparent 46%), #0f6b57;
+}
+
+.orb-guard .orb-fill[data-broken='true'] {
+  filter: grayscale(0.9);
+}
+
+.orb-text {
+  position: absolute;
+  inset: 0 14px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-shadow: 0 1px 2px #000, 0 0 6px #000;
+}
+
+.orb-text small {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.battle-deck {
+  padding: 0 22px 7px;
+  background: linear-gradient(transparent 28px, #1a3f3e 28px, #0f2829);
+  border-bottom: 2px solid var(--gilt);
+}
+
+.battle-level {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 28px;
+  color: var(--gilt);
+}
+
+.battle-level svg {
+  width: 120px;
+  filter: drop-shadow(0 1px 1px #000);
+}
+
+.battle-level svg:last-child {
+  transform: scaleX(-1);
+}
+
+.battle-level strong {
+  min-width: 52px;
+  height: 28px;
+  text-align: center;
+  font-size: 20px;
+  line-height: 25px;
+  color: var(--accent);
+  background: linear-gradient(#1a3f3e, #0f2829);
+  border: 2px solid var(--gilt);
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+  pointer-events: auto;
+}
+
+/* Vạch chia tám phần như thanh XP của Grim Dawn. */
+.battle-xp {
+  position: relative;
+  height: 11px;
+  margin: 0 -12px;
+  overflow: hidden;
+  background: #061415;
+  border: solid var(--gilt);
+  border-width: 2px 0 1px;
+  pointer-events: auto;
+}
+
+.battle-xp::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(12.5% - 2px), var(--gilt) calc(12.5% - 2px) 12.5%);
+}
+
+.battle-xp-fill {
+  height: 100%;
+  background: linear-gradient(#ffe9a0, #d99a26);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.12s linear;
+}
+
+.battle-slots,
+.battle-slots ul {
+  display: flex;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.battle-slots {
+  padding-top: 7px;
+}
+
+.battle-divider {
+  width: 2px;
+  margin: 4px 5px;
+  background: linear-gradient(transparent, var(--gilt), transparent);
+}
+
+.battle-slot {
+  --icon: var(--weapon, var(--line));
+  --sweep: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  color: var(--icon);
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--icon) 26%, #0b2021), #071718);
+  border: 1px solid var(--gilt);
+  border-radius: 4px;
+  box-shadow: inset 0 0 8px rgb(0 0 0 / 70%);
+  transition: --sweep 0.09s linear;
+  pointer-events: auto;
+}
+
+/* Ô pháp bảo còn trống. */
+li.battle-slot:not([data-weapon]) {
+  background: #071718;
+  border-color: var(--line);
+}
+
+[data-skill='skill'] { --icon: #c4a4ff; }
+[data-skill='dragon'] { --icon: #5ff0be; }
+[data-skill='bagua'] { --icon: #f0c763; }
+[data-skill='dash'] { --icon: #8fdcff; }
+
+.battle-skill:hover {
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--icon) 44%, #0b2021), #0d2627);
+}
+
+.battle-skill:active {
+  transform: translateY(1px);
+}
+
+.battle-slot[data-evolved] {
+  border-color: var(--weapon);
+  box-shadow: 0 0 9px var(--weapon), inset 0 0 8px rgb(0 0 0 / 70%);
+}
+
+.battle-slot svg {
+  width: 30px;
+  fill: currentColor;
+}
+
+.battle-skill svg {
+  margin-bottom: 9px;
+}
+
+.battle-slot[data-cooling='true'] svg {
+  opacity: 0.85;
+}
+
+/* Phần tối lùi dần theo chiều kim đồng hồ, với một vạch sáng ở mép quét. */
+.slot-sweep {
+  --edge: calc((1 - var(--sweep)) * 1turn);
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  background: conic-gradient(transparent calc(var(--edge) - 0.012turn), #ffe9a0 var(--edge), rgb(3 12 13 / 68%) var(--edge));
+}
+
+.battle-slot[data-cooling='true'] .slot-sweep {
+  visibility: visible;
+}
+
+/* Vừa hồi xong thì loé sáng. Chỉ dành cho chiêu, vì pháp bảo hồi liên tục. */
+.battle-skill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(circle, #fff, var(--icon));
+  pointer-events: none;
+}
+
+.battle-skill[data-cooling='false']::after {
+  animation: slot-ready 0.45s ease-out;
+}
+
+@keyframes slot-ready {
+  from { opacity: 0.85; }
+}
+
+.slot-seconds {
+  position: absolute;
+  inset: 0 0 11px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 0 4px #000, 0 1px 2px #000;
+}
+
+.battle-slot kbd {
+  position: absolute;
+  inset: auto 0 0;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 15px;
+  text-align: center;
+  color: var(--text);
+  background: rgb(4 16 16 / 78%);
+}
+
+.slot-level {
+  position: absolute;
+  right: 4px;
+  bottom: 1px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  text-shadow: 0 1px 2px #000;
+}
+
+/* Thanh tiến trình của màn ở giữa mép trên. Cũng chỉ hiện trên máy có chuột. */
+.stage-bar {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  display: none;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  width: 460px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.stage-bar p {
+  margin: 0;
+}
+
+.stage-stat {
+  padding: 2px 16px;
+  text-align: right;
+  color: var(--muted);
+  background: linear-gradient(270deg, var(--pill), transparent);
+}
+
+.stage-clock + .stage-stat {
+  text-align: left;
+  background: linear-gradient(90deg, var(--pill), transparent);
+}
+
+.stage-stat b {
+  display: inline-block;
+  min-width: 3ch;
+  margin-left: 4px;
+  font-size: 18px;
+  color: var(--text);
+}
+
+.stage-clock {
+  min-width: 92px;
+  padding: 0 14px;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 34px;
+  color: var(--accent);
+  background: linear-gradient(#1a3f3e, #0f2829);
+  border: 2px solid var(--gilt);
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+}
+
+.stage-track {
+  --progress: 0;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+}
+
+.stage-line {
+  position: relative;
+  flex: 1;
+  height: 12px;
+  margin: 0 -4px;
+  background: #061415;
+  border: 2px solid var(--gilt);
+}
+
+/* Bốn chặng của màn. */
+.stage-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), var(--gilt-soft) calc(25% - 1px) 25%);
+}
+
+.stage-fill {
+  height: 100%;
+  background: linear-gradient(#8fe0c2, #2f8f78);
+  transform: scaleX(var(--progress));
+  transform-origin: left;
+}
+
+.stage-head {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--progress) * 100%);
+  z-index: 1;
+  width: 12px;
+  height: 12px;
+  background: #fff0b8;
+  border: 2px solid var(--gilt);
+  box-shadow: 0 0 8px var(--accent);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.stage-wave,
+.stage-boss {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  height: 34px;
+  background: linear-gradient(#1a3f3e, #0f2829);
+  border: 2px solid var(--gilt);
+}
+
+.stage-wave {
+  grid-auto-flow: column;
+  gap: 5px;
+  min-width: 78px;
+  padding: 0 12px;
+  border-radius: 17px;
+}
+
+.stage-wave b {
+  font-size: 18px;
+  color: var(--accent);
+}
+
+.stage-boss {
+  width: 34px;
+  color: var(--muted);
+  border-radius: 50%;
+  pointer-events: auto;
+}
+
+.stage-boss svg {
+  width: 20px;
+  fill: currentColor;
+}
+
+/* Hết giờ, boss giáng lâm. */
+.stage-track[data-boss='true'] .stage-boss {
+  color: #ffd2c4;
+  background: #8f1420;
+  box-shadow: 0 0 12px #ff2d4a;
+}
+
+.stage-track[data-boss='true'] .stage-head {
+  visibility: hidden;
+}
+
+.hud-toggle {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 721px) {
+  .battle-bar {
+    display: flex;
+  }
+
+  .stage-bar {
+    display: grid;
+  }
+
+  /* Bản cảm ứng của những thứ đã có trong `BattleBar` và `StageBar`. */
+  .touch-meters,
+  .horde,
+  .hud .version,
+  .progress-hud,
+  .joystick,
+  .action-pad {
+    display: none;
+  }
+
+  /* Nút nhỏ ở góc trái và nút tạm dừng cạnh thanh tiến trình, cùng một kiểu. */
+  .hud-toggle,
+  .pause-button {
+    color: var(--text);
+    background: var(--pill);
+    border-color: var(--gilt);
+  }
+
+  .hud-toggle:hover,
+  .pause-button:hover {
+    background: #1a3f3e;
+  }
+
+  .hud-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-self: start;
+    font-weight: 700;
+  }
+
+  .hud-toggle svg {
+    width: 16px;
+    fill: currentColor;
+  }
+
+  .left-column[data-open='false'] .panel {
+    display: none;
+  }
+
+  /* Đã bấm mở thì hiện bảng phím cả trên cửa sổ thấp. */
+  .left-column[data-open='true'] .controls {
+    display: block;
+  }
+
+  .pause-button {
+    top: 26px;
+    left: calc(50% + 242px);
+  }
+
+  .boss-bar {
+    top: 88px;
+  }
+
+  .skill-verse {
+    top: auto;
+    bottom: 140px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .battle-skill[data-cooling='false']::after {
+    animation: none;
+  }
 }
 
 @media (max-width: 720px), (max-height: 640px) {

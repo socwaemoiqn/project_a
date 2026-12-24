@@ -36,6 +36,10 @@ const PRESS_KEYS: Readonly<Record<string, PressAction>> = {
   Space: 'skill',
   KeyU: 'dragon',
   KeyO: 'bagua',
+  // Q, E, R cho tay trái, khi tay phải đang giữ chuột. Các ô trong `BattleBar` in cả hai bộ phím.
+  KeyQ: 'skill',
+  KeyE: 'dragon',
+  KeyR: 'bagua',
   // Có thêm phím I vì nhấn Shift năm lần liền sẽ mở hộp thoại Sticky Keys của Windows.
   ShiftLeft: 'dash',
   ShiftRight: 'dash',

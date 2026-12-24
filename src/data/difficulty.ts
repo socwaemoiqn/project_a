@@ -59,10 +59,12 @@ export const THREAT = { hpUnit: 10, damageUnit: 5, hpWeight: 0.8 } as const;
 export const PRESSURE = { full: 21, fullAtLevel: 25, levelExponent: 0.8, exponent: 0.8 } as const;
 
 /**
- * Nhịp lên cấp. XP cần cho từng cấp tự tính từ lượng XP mà quái của màn mang theo, để người chơi đạt `maxLevel` khi
- * màn đã qua `finishAt`.
+ * Nhịp lên cấp. XP cần cho từng cấp tự tính từ lượng XP mà quái của màn mang theo: với `demand` bằng 1, người chơi đạt
+ * `maxLevel` khi màn đã qua `finishAt`. Rồi mọi cấp được nhân với `demand`.
  */
 export const LEVEL_PACE = {
+  /** Lớn hơn 1 thì mọi cấp đều chậm lại, và phần lớn ván kết thúc trước khi đạt `maxLevel`. */
+  demand: 1.9,
   finishAt: 0.97,
   /** Lớn hơn 1 thì các cấp đầu lên nhanh, các cấp sau chậm dần. */
   exponent: 1.28,

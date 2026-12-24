@@ -16,11 +16,15 @@ const LANGS: readonly Lang[] = ['vi', 'en'];
 /** Giữ focus bàn phím trong game sau khi bấm chuột. Focus bằng phím Tab vẫn hoạt động. */
 export const keepGameFocus = (event: MouseEvent): void => event.preventDefault();
 
-/** Máu, linh lực và số liệu của ván ở góc trên bên trái. Đồng hồ và thanh XP nằm ở `ProgressHUD`. */
+/**
+ * Góc trên bên trái. Máy tính chỉ hiện một nút, bấm vào mới mở phần tiếng, ngôn ngữ và bảng phím. Cảm ứng luôn mở, và có thêm
+ * máu, linh lực và số liệu của ván, vì ở đó không có `BattleBar` và `StageBar`.
+ */
 export function GameHUD({ bus, strings, lang }: GameHUDProps) {
   const [health, setHealth] = useState({ hp: 1, maxHp: 1 });
   const [combo, setCombo] = useState(0);
   const [wave, setWave] = useState(0);
+  const [isOpen, setIsOpen] = useState(false);
   const guardBar = useRef<HTMLDivElement>(null);
   const guardText = useRef<HTMLSpanElement>(null);
   const enemyText = useRef<HTMLSpanElement>(null);
@@ -49,20 +53,36 @@ export function GameHUD({ bus, strings, lang }: GameHUDProps) {
   }, [bus, strings]);
 
   return (
-    <div className="left-column">
+    <div className="left-column" data-open={isOpen}>
+      <button
+        type="button"
+        className="hud-toggle"
+        aria-expanded={isOpen}
+        aria-label={strings.controls}
+        title={strings.controls}
+        onMouseDown={keepGameFocus}
+        onClick={() => setIsOpen(!isOpen)}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d={isOpen ? 'M5 7l2-2 5 5 5-5 2 2-5 5 5 5-2 2-5-5-5 5-2-2 5-5z' : 'M3 5h18v3H3zM3 10.500h18v3H3zM3 16h18v3H3z'} />
+        </svg>
+        v{version}
+      </button>
       <section className="panel hud">
-        <div className="meter-label">
-          <span>{strings.hp}</span>
-          <span>{Number(health.hp.toFixed(1))} / {health.maxHp}</span>
+        <div className="touch-meters">
+          <div className="meter-label">
+            <span>{strings.hp}</span>
+            <span>{Number(health.hp.toFixed(1))} / {health.maxHp}</span>
+          </div>
+          <div className="meter meter-hp">
+            <div className="meter-fill hp" style={{ transform: `scaleX(${health.hp / health.maxHp})` }} />
+          </div>
+          <div className="meter-label">
+            <span>{strings.guard}</span>
+            <span ref={guardText}>100%</span>
+          </div>
+          <div className="meter"><div ref={guardBar} className="meter-fill guard" /></div>
         </div>
-        <div className="meter meter-hp">
-          <div className="meter-fill hp" style={{ transform: `scaleX(${health.hp / health.maxHp})` }} />
-        </div>
-        <div className="meter-label">
-          <span>{strings.guard}</span>
-          <span ref={guardText}>100%</span>
-        </div>
-        <div className="meter"><div ref={guardBar} className="meter-fill guard" /></div>
         <dl className="horde">
           <div><dt>{strings.wave}</dt><dd>{wave || '-'}</dd></div>
           <div><dt>{strings.enemies}</dt><dd><span ref={enemyText}>0</span></dd></div>

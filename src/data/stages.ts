@@ -21,7 +21,7 @@ export interface StageDefinition {
 /** Độ khó suy ra từ bảng này bằng các đường cong trong `difficulty.ts`. */
 export const STAGES: Readonly<Record<StageId, StageDefinition>> = {
   trial: { durationMinutes: 1.5, maxLevel: 8, power: 1, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1 },
-  stage_1: { durationMinutes: 10, maxLevel: 25, power: 1, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 2 },
+  stage_1: { durationMinutes: 10, maxLevel: 25, power: 1, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1.5 },
 };
 
 /** Màn được chọn sẵn ở màn hình bắt đầu. */

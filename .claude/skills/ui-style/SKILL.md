@@ -11,7 +11,7 @@ Mẫu chuẩn là màn hình bắt đầu và hộp thoại Ô lưu, Cài đặt
 
 | Vai trò | Giá trị | Ở đâu |
 | --- | --- | --- |
-| Chữ chính, chữ phụ | `--text` `#f6efda`, `--muted` `#cfc6a6` | khối `.start-screen, .skill-title, .dialog` |
+| Chữ chính, chữ phụ | `--text` `#f6efda`, `--muted` `#cfc6a6` | khối `.start-screen, .battle-bar, .stage-bar, .skill-title, .dialog` |
 | Nhấn, đang chọn, tiêu đề | `--accent` `#f0c763` | như trên |
 | Đường kẻ | `--line` `#6d6237` | như trên |
 | Viền vàng, viền mờ, nền pill | `--gilt`, `--gilt-soft`, `--pill` | như trên |
@@ -29,11 +29,12 @@ Mẫu chuẩn là màn hình bắt đầu và hộp thoại Ô lưu, Cài đặt
 - [ ] Focus bàn phím phải thấy rõ. Nút hình biển dùng quầng sáng ôm theo dáng, không dùng viền chữ nhật.
 - [ ] Màu mang nghĩa trong trận (máu, cảnh báo đòn, loại thẻ) được giữ để dễ đọc, nhưng khung và chữ quanh nó theo bộ màu chung.
 - [ ] Kiểu chữ theo skill `ui-fonts`. Không thêm bảng màu, kiểu bo góc hay kiểu nút thứ hai.
+- [ ] HUD mép dưới (`BattleBar.tsx`) theo bố cục Grim Dawn: hai cầu viền vàng, ô vuông viền `--gilt`, hồi chiêu quét tròn bằng `--sweep`. Ô mới dùng lại `.battle-slot`.
 - [ ] Muốn đổi phong cách thì đổi ở nơi dùng chung cho cả game và cập nhật skill này, không đổi riêng một màn hình.
 
 ## Phần chưa theo phong cách này
 
-HUD trong trận, bảng tạm dừng, chọn thẻ lên cấp và tổng kết vẫn dùng bộ màu xanh tím cũ ở `:root` (`--panel`, `--line`, `--accent`). Khi làm lại phần nào thì xoá phần đó khỏi đoạn này.
+Panel góc trái lúc mở ra, thanh máu boss, bảng tạm dừng, chọn thẻ lên cấp và tổng kết vẫn dùng bộ màu xanh tím cũ ở `:root` (`--panel`, `--line`, `--accent`). Khi làm lại phần nào thì xoá phần đó khỏi đoạn này.
 
 ## Kiểm tra
 

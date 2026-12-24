@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ActionPad } from './components/ActionPad';
+import { BattleBar } from './components/BattleBar';
 import { BossHUD } from './components/BossHUD';
 import { CombatOverlay } from './components/CombatOverlay';
 import { DebugPanel } from './components/DebugPanel';
@@ -10,6 +11,7 @@ import { MenuScreens } from './components/MenuScreens';
 import { PauseOverlay } from './components/PauseOverlay';
 import { ProgressHUD } from './components/ProgressHUD';
 import { SkillTitles } from './components/SkillTitles';
+import { StageBar } from './components/StageBar';
 import { VirtualJoystick } from './components/VirtualJoystick';
 import { useSettings } from './components/useSettings';
 import { LOCALES } from './data/locale';
@@ -38,11 +40,13 @@ export function App() {
         <>
           <CombatOverlay bus={bus} strings={strings} />
           <SkillTitles bus={bus} strings={strings} />
+          <StageBar bus={bus} strings={strings} stage={flow.stage} />
           <ProgressHUD bus={bus} strings={strings} />
           <BossHUD bus={bus} strings={strings} />
           <GameHUD bus={bus} strings={strings} lang={lang} />
           <DebugPanel bus={bus} strings={strings} />
           <VirtualJoystick input={input} label={strings.joystick} />
+          <BattleBar bus={bus} input={input} strings={strings} />
           <ActionPad bus={bus} input={input} strings={strings} />
         </>
       )}

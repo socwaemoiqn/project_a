@@ -73,6 +73,10 @@ export interface Strings {
   kills: string;
   level: string;
   weaponSlots: string;
+  /** Nhãn cho trình đọc màn hình của cụm HUD ở mép dưới. */
+  battleBar: string;
+  /** Nhãn cho trình đọc màn hình của thanh tiến trình ở mép trên. */
+  stageProgress: string;
   levelUp: string;
   levelUpHint: string;
   newUpgrade: string;
@@ -183,9 +187,9 @@ const vi: Strings = {
     ['WASD / mũi tên', 'Di chuyển'],
     ['J / chuột trái', 'Tấn công, giữ để chém liên tục'],
     ['K / chuột phải (giữ)', 'Đỡ đòn, đúng lúc thì choáng mạnh'],
-    ['Space / L', 'Tung chiêu'],
-    ['U', 'Giáng Long Chưởng'],
-    ['O', 'Bát Hoang Lục Hợp'],
+    ['Q / Space / L', 'Tung chiêu'],
+    ['E / U', 'Giáng Long Chưởng'],
+    ['R / O', 'Bát Hoang Lục Hợp'],
     ['Shift / I', 'Lướt né (Khinh Công)'],
     ['Esc', 'Tạm dừng'],
   ],
@@ -203,12 +207,14 @@ const vi: Strings = {
   kills: 'Đã diệt',
   level: 'Cấp',
   weaponSlots: 'Vũ khí tự động',
+  battleBar: 'Chiêu và pháp bảo',
+  stageProgress: 'Tiến trình của màn',
   levelUp: 'Đột phá cảnh giới',
   levelUpHint: 'Chọn một công pháp (phím 1, 2, 3)',
   newUpgrade: 'Mới',
   evolution: 'Tiến hoá',
   evolvesWith: 'Tiến hoá cùng',
-  reroll: 'Đổi thẻ (R), còn',
+  reroll: 'Đổi thẻ (C), còn',
   skip: 'Bỏ qua để hồi máu (X), còn',
   maxLevel: 'Cấp tối đa',
   addLevel: 'Lên một cấp',
@@ -330,9 +336,9 @@ const en: Strings = {
     ['WASD / arrows', 'Move'],
     ['J / left click', 'Attack, hold to keep slashing'],
     ['K / right click (hold)', 'Block, time it for a big stun'],
-    ['Space / L', 'Cast skill'],
-    ['U', 'Dragon Palm'],
-    ['O', 'Eight Desolations'],
+    ['Q / Space / L', 'Cast skill'],
+    ['E / U', 'Dragon Palm'],
+    ['R / O', 'Eight Desolations'],
     ['Shift / I', 'Dash'],
     ['Esc', 'Pause'],
   ],
@@ -350,12 +356,14 @@ const en: Strings = {
   kills: 'Slain',
   level: 'Level',
   weaponSlots: 'Auto-weapons',
+  battleBar: 'Skills and weapons',
+  stageProgress: 'Stage progress',
   levelUp: 'Breakthrough',
   levelUpHint: 'Choose a technique (keys 1, 2, 3)',
   newUpgrade: 'New',
   evolution: 'Evolution',
   evolvesWith: 'Evolves with',
-  reroll: 'Reroll (R), left:',
+  reroll: 'Reroll (C), left:',
   skip: 'Skip and heal (X), left:',
   maxLevel: 'Max level',
   addLevel: 'Gain a level',

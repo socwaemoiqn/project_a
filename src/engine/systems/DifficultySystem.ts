@@ -148,7 +148,7 @@ function shareAt(id: EnemyId, pressure: number): number {
  * cũng là độ nguy hiểm, nên ngân sách mỗi giây chính là XP mỗi giây.
  */
 function planXp({ durationMinutes, maxLevel, budget }: StageDefinition): number[] {
-  const { finishAt, exponent, collected, minXp } = LEVEL_PACE;
+  const { demand, finishAt, exponent, collected, minXp } = LEVEL_PACE;
   const stepSeconds = (durationMinutes * 60) / XP_STEPS;
   const earned = [0];
   for (let i = 0; i < XP_STEPS; i++) {
@@ -160,5 +160,5 @@ function planXp({ durationMinutes, maxLevel, budget }: StageDefinition): number[
     const index = Math.min(XP_STEPS - 1, Math.floor(step));
     return earned[index] + (earned[index + 1] - earned[index]) * (step - index);
   };
-  return Array.from({ length: maxLevel - 1 }, (_, i) => Math.max(minXp, Math.round(earnedBy(i + 2) - earnedBy(i + 1))));
+  return Array.from({ length: maxLevel - 1 }, (_, i) => Math.max(minXp, Math.round(demand * (earnedBy(i + 2) - earnedBy(i + 1)))));
 }

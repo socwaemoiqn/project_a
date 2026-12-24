@@ -10,8 +10,8 @@ interface CombatOverlayProps {
 
 /** Bằng `INDICATOR_SECTORS` của engine. */
 const ARROWS = [0, 1, 2, 3, 4, 5, 6, 7] as const;
-/** Mũi tên nằm trên một elip quanh giữa màn hình, đủ hẹp để không bị các panel che. */
-const ORBIT = { x: 33, y: 38 } as const;
+/** Mũi tên nằm trên một elip quanh giữa màn hình, đủ hẹp để không bị các panel che. Nửa dưới thấp hơn vì có `BattleBar`. */
+const ORBIT = { x: 33, up: 38, down: 24 } as const;
 /** Đông chừng này con thì mũi tên to hết cỡ. */
 const FULL_COUNT = 20;
 
@@ -34,7 +34,8 @@ export function CombatOverlay({ bus, strings }: CombatOverlayProps) {
           arrow.style.opacity = count > 0 ? '1' : '0';
           if (count === 0) return;
           const x = (Math.cos(angles[i]) * ORBIT.x).toFixed(2);
-          const y = (Math.sin(angles[i]) * ORBIT.y).toFixed(2);
+          const sin = Math.sin(angles[i]);
+          const y = (sin * (sin > 0 ? ORBIT.down : ORBIT.up)).toFixed(2);
           const scale = (0.7 + 0.6 * Math.min(1, count / FULL_COUNT)).toFixed(2);
           arrow.style.transform = `translate(${x}vw, ${y}vh) rotate(${angles[i].toFixed(3)}rad) scale(${scale})`;
         });

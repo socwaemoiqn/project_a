@@ -22,7 +22,7 @@ async (page) => {
    * phần đường đã đi từ cấp 1 đến cấp tối đa, số lần chết quy về mỗi 10 phút. Nhờ vậy dùng chung cho mọi màn.
    */
   const TARGETS = {
-    kite: { levelAt10: [0.08, 0.2], levelAt50: [0.5, 0.75], levelAt100: [0.88, 1], deathsBy30: [0, 2], deathsBy100: [3, 14], maxedAt: [0.45, 1], bossSeconds: [35, 80] },
+    kite: { levelAt10: [0.05, 0.15], levelAt50: [0.38, 0.58], levelAt100: [0.72, 0.92], deathsBy30: [0, 2], deathsBy100: [3, 14], maxedAt: [0.45, 1], bossSeconds: [35, 80] },
     idle: { deathsBy30: [2, 12], deathsBy100: [15, 80] },
   };
 

@@ -68,7 +68,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Luật cân bằng chung: quái mạnh lên theo thời gian của màn, cách tạo ra mỗi đợt, nhịp lên cấp, và độ khó của từng hạng quái.',
     tweaks: [
       'Độ khó dồn về đầu hay cuối màn: PRESSURE.',
-      'Lên cấp nhanh hay chậm: LEVEL_PACE.',
+      'Lên cấp nhanh hay chậm: LEVEL_PACE, chỉnh demand trước.',
       'Máu và sát thương tăng dần: POWER_CURVE, RANK_GROWTH.',
       'Đợt đông hay thưa, dài hay ngắn: WAVE_RULES.',
       'Cách tính độ nguy hiểm và XP: THREAT.',
@@ -145,7 +145,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/sandbox/SandboxEngine.ts'],
   },
   'src/components/GameHUD.tsx': {
-    summary: 'Panel bên trái khi đang chơi: máu, linh lực, đợt quái, số quái và số đã diệt, combo, tắt tiếng, ngôn ngữ, số version (đọc từ package.json) và bảng phím.',
+    summary: 'Góc trên bên trái: nút nhỏ có số version (đọc từ package.json), bấm vào mới mở tắt tiếng, ngôn ngữ và bảng phím. Kèm chữ combo. Trên cảm ứng luôn mở, có thêm máu, linh lực và số liệu của ván.',
+    tweaks: ['Mở sẵn hay thu gọn: giá trị đầu của isOpen.', 'Hình dáng nút: .hud-toggle trong global.css.'],
     related: ['src/data/locale.ts', 'src/engine/core/EventBus.ts', 'src/styles/global.css'],
   },
   'src/components/BossHUD.tsx': {
@@ -225,8 +226,13 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     ],
     related: ['src/engine/systems/OffscreenTracker.ts', 'src/engine/core/EventBus.ts', 'src/styles/global.css'],
   },
+  'src/components/StageBar.tsx': {
+    summary: 'Thanh tiến trình của màn ở giữa mép trên: đợt, số yêu ma, đồng hồ, số đã diệt và mốc boss giáng lâm. Chỉ hiện trên máy có chuột.',
+    tweaks: ['Kích thước và màu: .stage-bar, .stage-clock, .stage-line, .stage-wave, .stage-boss trong global.css.', 'Độ dài của màn: durationMinutes trong stages.ts.'],
+    related: ['src/data/stages.ts', 'src/engine/core/EventBus.ts', 'src/styles/global.css'],
+  },
   'src/components/ProgressHUD.tsx': {
-    summary: 'Cấp độ, thanh XP, đồng hồ của màn và các ô vũ khí tự động ở giữa mép trên màn hình.',
+    summary: 'Bản cảm ứng của cấp độ, thanh XP, đồng hồ và các ô vũ khí tự động. Trên máy tính thì ẩn.',
     tweaks: ['Vị trí, màu và cỡ: .progress-hud, .xp-meter, .stage-timer, .weapon-slot trong global.css.'],
     related: ['src/components/weaponIcons.tsx', 'src/engine/core/EventBus.ts', 'src/styles/global.css'],
   },
@@ -247,12 +253,26 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   'src/components/weaponIcons.tsx': {
     summary: 'Hình SVG của vũ khí và tu vi, dùng chung cho HUD và bảng chọn.',
     tweaks: ['Hình từng loại: PATHS.'],
-    related: ['src/components/ProgressHUD.tsx', 'src/components/LevelUpModal.tsx'],
+    related: ['src/components/BattleBar.tsx', 'src/components/ProgressHUD.tsx', 'src/components/LevelUpModal.tsx'],
   },
   'src/components/ActionPad.tsx': {
-    summary: 'Các nút đánh, đỡ, lướt và ba chiêu cho cảm ứng và chuột, kèm vòng đếm hồi chiêu. Ghi thẳng vào InputManager.',
-    tweaks: ['Hình trên nút: ICONS.', 'Kích thước, vị trí và màu nút: các class .pad-* trong global.css.'],
-    related: ['src/engine/core/InputManager.ts', 'src/styles/global.css'],
+    summary: 'Các nút đánh, đỡ, lướt và ba chiêu cho cảm ứng, kèm vòng đếm hồi chiêu. Ghi thẳng vào InputManager. Trên máy tính thì ẩn.',
+    tweaks: ['Kích thước, vị trí và màu nút: các class .pad-* trong global.css.'],
+    related: ['src/components/skillIcons.tsx', 'src/engine/core/InputManager.ts', 'src/styles/global.css'],
+  },
+  'src/components/BattleBar.tsx': {
+    summary: 'HUD ở giữa mép dưới, theo bố cục Grim Dawn: cầu máu, cầu linh lực, cấp độ, thanh XP, ô chiêu và ô pháp bảo có vòng quét hồi chiêu. Chỉ hiện trên máy có chuột.',
+    tweaks: [
+      'Thứ tự ô và chữ in trên ô: SKILL_SLOTS.',
+      'Kích thước và màu: .orb, .battle-deck, .battle-xp, .battle-slot trong global.css.',
+      'Vòng quét và loé sáng khi hồi xong: .slot-sweep, slot-ready trong global.css.',
+    ],
+    related: ['src/engine/core/InputManager.ts', 'src/components/skillIcons.tsx', 'src/components/weaponIcons.tsx', 'src/styles/global.css'],
+  },
+  'src/components/skillIcons.tsx': {
+    summary: 'Hình SVG của đòn đánh, đỡ, lướt và ba chiêu, dùng chung cho HUD mép dưới và cụm nút cảm ứng.',
+    tweaks: ['Hình từng nút: PATHS.'],
+    related: ['src/components/BattleBar.tsx', 'src/components/ActionPad.tsx'],
   },
   'src/components/SkillTitles.tsx': {
     summary: 'Tên chiêu lúc thi triển: chiêu thường hiện trên đầu nhân vật, Bát Hoang Lục Hợp hiện chữ lớn.',
@@ -390,7 +410,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Đổi phím di chuyển: MOVE_KEYS.',
       'Đổi phím đánh, chiêu, lướt, thử trúng đòn: PRESS_KEYS.',
       'Đổi phím đỡ: BLOCK_KEY.',
-      'Đổi phím thì sửa cả controlList trong locale.ts.',
+      'Đổi phím thì sửa cả controlList trong locale.ts và SKILL_SLOTS trong BattleBar.tsx.',
     ],
     related: ['src/data/locale.ts', 'src/components/ActionPad.tsx', 'src/components/VirtualJoystick.tsx'],
   },

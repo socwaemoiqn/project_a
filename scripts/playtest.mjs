@@ -332,6 +332,51 @@ test('bát quái: qua đủ tám góc, bất tử, nổ một lần rồi về t
   await page.waitForFunction(() => document.querySelector('.skill-title')?.textContent === 'Giáng Long Chưởng');
 });
 
+test('HUD: Q, E, R và bấm ô đều tung chiêu, ô quét hồi chiêu, R không đổi thẻ lúc lên cấp', async (page) => {
+  await start(page);
+  const cooling = (skill) => page.waitForSelector(`.battle-skill[data-skill="${skill}"][data-cooling="true"]`);
+  const idle = () => page.waitForFunction(() => ['IDLE', 'MOVE'].includes(engine.player.animator.state));
+  await page.evaluate(() => { engine.player.invulnerable = 1e6; });
+  await page.keyboard.press('KeyQ');
+  await cooling('skill');
+  await idle();
+  await page.keyboard.press('KeyE');
+  await cooling('dragon');
+  await idle();
+  await page.keyboard.press('KeyR');
+  await cooling('bagua');
+  await idle();
+  await page.locator('.battle-skill[data-skill="dash"]').click();
+  await cooling('dash');
+  // Quét lùi dần rồi tắt hẳn.
+  await page.waitForSelector('.battle-skill[data-skill="dash"][data-cooling="false"]');
+  assert.equal(await page.locator('.action-pad').isVisible(), false);
+  await page.evaluate(() => engine.collectXp(engine.upgrades.xpNeeded));
+  await page.waitForSelector('.levelup');
+  await page.waitForTimeout(500);
+  const before = await look(page, () => engine.upgrades.rerollsLeft);
+  await page.keyboard.press('KeyR');
+  assert.equal(await look(page, () => engine.upgrades.rerollsLeft), before);
+  await page.keyboard.press('KeyC');
+  assert.equal(await look(page, () => engine.upgrades.rerollsLeft), before - 1);
+});
+
+test('thanh tiến trình: khớp với đồng hồ, đầy khi tới boss, panel trái mặc định thu gọn', async (page) => {
+  await start(page);
+  assert.equal(await page.locator('.controls').isVisible(), false);
+  await page.locator('.hud-toggle').click();
+  assert.equal(await page.locator('.controls').isVisible(), true);
+  await page.locator('.hud-toggle').click();
+  assert.equal(await page.locator('.hud').isVisible(), false);
+  const progress = () => page.locator('.stage-track').evaluate((track) => Number(track.style.getPropertyValue('--progress')));
+  await page.evaluate((seconds) => { engine.player.invulnerable = 1e6; window.drive(seconds); }, STAGE_SECONDS / 2);
+  await page.waitForFunction(() => Number(document.querySelector('.stage-track').style.getPropertyValue('--progress')) >= 0.5);
+  assert.ok((await progress()) < 0.56);
+  await page.evaluate((seconds) => window.drive(seconds), STAGE_SECONDS / 2);
+  await page.waitForSelector('.stage-track[data-boss="true"]');
+  assert.equal(await progress(), 1);
+});
+
 test('chiêu đặc biệt: trúng đòn vẫn mất máu nhưng không bị ngắt, chiêu riêng thì bị ngắt, chết thì thôi', async (page) => {
   await start(page);
   const run = await page.evaluate(() => {
