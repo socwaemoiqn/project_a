@@ -136,6 +136,7 @@
       "phases": [
         {
           "hpRatio": 0.5,
+          "frenzy": { "duration": 5, "beat": 0.5, "damage": 0.8, "rest": 2 },
           "specials": [
             {
               "kind": "barrage",
@@ -159,7 +160,7 @@
         },
         {
           "hpRatio": 0.25,
-          "frenzy": { "duration": 3, "beat": 0.5, "damage": 0.8, "rest": 2 }
+          "frenzy": { "duration": 5, "beat": 0.5, "damage": 0.8, "rest": 2 }
         }
       ]
     }

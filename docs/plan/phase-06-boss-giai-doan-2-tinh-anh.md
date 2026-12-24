@@ -47,6 +47,7 @@ Cách xử lý rủi ro đã đồng ý:
 - [x] Đòn thứ ba, Cửu U Huyết Trận (`barrage`): 5 vòng đỏ hiện lần lượt quanh người chơi rồi nổ.
 - [x] Đỡ hoàn hảo vẫn ngắt được đòn như hiện tại, trừ lúc tung tuyệt kỹ.
 - [x] Bản 0.38.0, theo yêu cầu của người dùng: nổi giận thì nhanh hơn 50%, và còn 25% máu thì tung Cửu U Diệt Thế trong 3 giây rồi kiệt sức 2 giây.
+- [x] Bản 0.41.0, theo yêu cầu của người dùng: Cửu U Diệt Thế ra hai lần, ở 50% và 25% máu, mỗi lần 5 giây, lao tối đa hai lần mỗi lượt. Kiệt sức vẫn 2 giây.
 
 ### 2. Tinh anh
 - [x] Thêm lịch tinh anh vào `STAGES`, tính theo phần thời gian của màn. Màn 1 ở 25%, 50% và 75%, Màn thử ở 50%, nên đổi thời lượng màn thì lịch tự dời theo.

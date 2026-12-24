@@ -4,6 +4,13 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.41.0 - 2026-12-25 00:46 - Yêu Vương tung Cửu U Diệt Thế hai lần
+
+- [Tính năng] Cửu U Diệt Thế ra hai lần, ở 50% và 25% máu, mỗi lần 5 giây thay vì một lần 3 giây. Xong mỗi lượt boss vẫn kiệt sức 2 giây.
+- [Tính năng] Trong mỗi lượt, Yêu Vương lao tối đa hai lần thay vì một.
+- [Giao diện] Ở mốc 50% máu hiện tên chiêu Cửu U Diệt Thế thay cho chữ Yêu Vương Nổi Giận.
+- [Tính năng] Đánh boss tụt tới 25% máu khi lượt đầu chưa xong hoặc lúc boss đang kiệt sức thì boss bỏ dở, gầm lên rồi tung trọn lượt hai.
+
 ## 0.40.0 - 2026-12-25 00:17 - Đánh trúng quái có nháy sáng và tia văng
 
 - [Tính năng] Quái trúng đòn thì có tia và giọt văng ra sau lưng, theo hướng đòn đánh, mang màu của từng loại quái. Sét đánh từ trên xuống thì văng toả quanh.

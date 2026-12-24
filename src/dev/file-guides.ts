@@ -695,7 +695,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/engine/systems/FrenzySystem.ts': {
     summary: 'Tuyệt kỹ tối thượng của boss: sau tiếng gầm thì tung liên tục các đòn ngẫu nhiên chồng lên nhau, rồi kiệt sức.',
-    tweaks: ['Bao lâu, nhịp ra đòn, sát thương, kiệt sức: frenzy trong phases của enemies.json.', 'Số đòn chồng nhau tối đa: MAX_CASTS.'],
+    tweaks: ['Bao lâu, nhịp ra đòn, sát thương, kiệt sức: frenzy trong phases của enemies.json.', 'Số đòn chồng nhau tối đa: MAX_CASTS. Số cú lao mỗi lượt: MAX_CHARGES.'],
     related: ['src/data/enemies.json', 'src/engine/systems/AttackSlot.ts', 'src/engine/entities/Enemy.ts'],
   },
   'src/engine/systems/EnemyAttackSystem.ts': {

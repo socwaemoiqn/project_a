@@ -256,7 +256,7 @@ test('boss: chỉ ra khi hết giờ của màn', async (page) => {
   assert.equal(await look(page, () => engine.boss.current?.isBoss), true);
 });
 
-test('boss giai đoạn 2: máu dừng ở nửa, gầm thì không mất máu và đẩy lùi, rồi ra Huyết Trận', async (page) => {
+test('boss giai đoạn 2: máu dừng ở nửa, gầm thì không mất máu và đẩy lùi, sau tuyệt kỹ thì có thêm Huyết Trận', async (page) => {
   await start(page);
   const run = await page.evaluate(() => {
     const { player, combat, skills, bullets, input } = engine;
@@ -278,6 +278,10 @@ test('boss giai đoạn 2: máu dừng ở nửa, gầm thì không mất máu v
     const from = player.position.distanceTo(boss.position);
     window.drive(1);
     const pushed = player.position.distanceTo(boss.position) - from;
+    // Giai đoạn này mở đầu bằng tuyệt kỹ, nên chờ nó xong hẳn rồi mới xem thứ tự đòn thường.
+    const frenzy = engine.systems.find((system) => 'echoes' in system);
+    window.drive(0.5);
+    for (let i = 0; i < 60 * 12 && (frenzy.isActive || boss.isStunned); i++) window.drive(1 / 60);
     const kinds = [];
     const begin = boss.beginSpecial;
     boss.beginSpecial = function (...args) { kinds.push([this.special.kind, bullets.isThreatening]); begin.apply(this, args); };
@@ -311,7 +315,7 @@ test('boss giai đoạn 2: máu dừng ở nửa, gầm thì không mất máu v
   });
   assert.deepEqual(run.atRoar, { ratio: 0.5, isAlive: true, isRoaring: true, phase: 'NONE', bullets: 0, isIgnored: true });
   assert.ok(run.pushed > 1, `chỉ bị đẩy ${run.pushed}`);
-  assert.deepEqual(run.kinds.slice(0, 3).map(([kind]) => kind), ['barrage', 'pounce', 'nova']);
+  assert.deepEqual(run.kinds.slice(0, 3).map(([kind]) => kind).sort(), ['barrage', 'nova', 'pounce']);
   assert.ok(run.kinds.every(([kind, isThreatening]) => kind !== 'barrage' || !isThreatening), JSON.stringify(run.kinds));
   assert.ok(run.still >= 12, `đứng yên chỉ trúng ${run.still} lần`);
   assert.equal(run.walking, 0);
@@ -319,10 +323,10 @@ test('boss giai đoạn 2: máu dừng ở nửa, gầm thì không mất máu v
   assert.equal(await page.locator('.boss-mark').count(), 1);
 });
 
-test('tuyệt kỹ tối thượng: ở mốc 25% tung đòn liên tục 3 giây, không choáng, xong thì kiệt sức, chỉ một lần', async (page) => {
+test('tuyệt kỹ tối thượng: ở mốc 50% và 25% tung đòn liên tục 5 giây, không choáng, xong thì kiệt sức', async (page) => {
   await start(page);
   const run = await page.evaluate(() => {
-    const { player, combat, skills, bullets, tribulation } = engine;
+    const { player, combat, skills, tribulation } = engine;
     const frenzy = engine.systems.find((system) => 'echoes' in system);
     skills.update = () => {};
     engine.spawner.startBossPhase();
@@ -331,54 +335,104 @@ test('tuyệt kỹ tối thượng: ở mốc 25% tung đòn liên tục 3 giây
     const boss = engine.boss.current;
     const slow = boss.specials.map(({ kind, windup, speed, count }) => ({ kind, windup, speed, count }));
     const hit = () => combat.hurt(boss, { damage: 1e6, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash');
-    hit();
-    const fast = boss.specials.map(({ kind, windup, speed, count, fuse }) => ({ kind, windup, speed, count, fuse }));
-    window.drive(1.5);
-    const isEarly = frenzy.isActive;
-    hit();
-    const ratio = boss.currentHp / boss.maxHp;
-    const kinds = [];
+    const scale = boss.damageScale;
+    let kinds = [];
     const cast = frenzy.cast;
     frenzy.cast = function (...args) { cast.apply(this, args); kinds.push(this.previous.kind); };
-    const scale = boss.damageScale;
-    window.drive(1.3);
-    boss.stun(1.5);
-    const during = { isFrenzied: boss.isFrenzied, isStunned: boss.isStunned, damage: boss.damageScale / scale, isBlocked: tribulation.context.isBlocked() };
-    // Đo tới lúc boss gượng dậy.
-    let casting = 0;
-    let rest = 0;
-    let most = 0;
-    for (let i = 0; i < 60 * 12 && frenzy.isActive; i++) {
-      window.drive(1 / 60);
-      if (boss.isFrenzied) casting += 1 / 60;
-      most = Math.max(most, frenzy.slots.filter(({ enemy }) => enemy).length);
+    const rounds = [];
+    let fast;
+    for (let round = 0; round < 2; round++) {
+      kinds = [];
+      hit();
+      fast ??= boss.specials.map(({ kind, windup, speed, count, fuse }) => ({ kind, windup, speed, count, fuse }));
+      const ratio = boss.currentHp / boss.maxHp;
+      const isEarly = frenzy.isActive;
+      window.drive(1.3);
+      boss.stun(1.5);
+      const during = { isFrenzied: boss.isFrenzied, isStunned: boss.isStunned, damage: boss.damageScale / scale, isBlocked: tribulation.context.isBlocked() };
+      // Đo tới lúc boss gượng dậy.
+      let casting = 0;
+      let rest = 0;
+      let most = 0;
+      for (let i = 0; i < 60 * 12 && frenzy.isActive; i++) {
+        window.drive(1 / 60);
+        if (boss.isFrenzied) casting += 1 / 60;
+        most = Math.max(most, frenzy.slots.filter(({ enemy }) => enemy).length);
+      }
+      while (boss.isStunned && rest < 5) {
+        window.drive(1 / 60);
+        rest += 1 / 60;
+      }
+      const after = boss.damageScale / scale;
+      window.drive(8);
+      rounds.push({ ratio, isEarly, during, casting, rest, most, after, isActive: frenzy.isActive, kinds: [...kinds] });
     }
-    while (boss.isStunned && rest < 5) {
-      window.drive(1 / 60);
-      rest += 1 / 60;
-    }
-    const after = { damage: boss.damageScale / scale, isActive: frenzy.isActive };
-    window.drive(8);
-    const seen = [...kinds];
     // Đặt lại ván ngay giữa tuyệt kỹ.
     boss.pendingFrenzy = boss.definition.phases[1].frenzy;
     window.drive(1);
     const wasActive = frenzy.isActive;
     frenzy.reset();
-    return { slow, fast, isEarly, ratio, kinds: seen, during, casting, rest, most, after, wasActive, left: frenzy.slots.filter(({ enemy }) => enemy).length };
+    return { slow, fast, rounds, wasActive, left: frenzy.slots.filter(({ enemy }) => enemy).length };
   });
   const [lunge, ring, quake] = run.fast;
   assert.deepEqual([lunge.speed, ring.speed, ring.count], [run.slow[0].speed * 1.5, run.slow[1].speed * 1.5, run.slow[1].count]);
   assert.ok(Math.abs(lunge.windup - run.slow[0].windup / 1.5) < 1e-6 && quake.fuse === 0.8, JSON.stringify(run.fast));
-  assert.deepEqual([run.isEarly, run.ratio, run.kinds.length], [false, 0.25, 6]);
-  assert.ok(run.kinds.every((kind, i) => kind !== run.kinds[i - 1]), run.kinds.join());
-  assert.ok(run.kinds.filter((kind) => kind === 'pounce').length <= 1, run.kinds.join());
-  assert.deepEqual([run.during.isFrenzied, run.during.isStunned, run.during.isBlocked], [true, false, true]);
-  assert.ok(Math.abs(run.during.damage - 0.8) < 1e-6 && Math.abs(run.after.damage - 1) < 1e-6, JSON.stringify([run.during, run.after]));
-  assert.ok(run.casting > 2.5 && run.casting < 4.5, `tung đòn ${run.casting} giây`);
-  assert.ok(run.rest > 1.8 && run.rest < 2.1, `kiệt sức ${run.rest} giây`);
-  assert.ok(run.most >= 2, `chỉ chồng ${run.most} đòn`);
+  assert.deepEqual(run.rounds.map(({ ratio }) => ratio), [0.5, 0.25]);
+  for (const { isEarly, during, casting, rest, most, after, isActive, kinds } of run.rounds) {
+    assert.deepEqual([isEarly, isActive, kinds.length], [false, false, 10]);
+    assert.ok(kinds.every((kind, i) => kind !== kinds[i - 1]), kinds.join());
+    assert.ok(kinds.filter((kind) => kind === 'pounce').length <= 2, kinds.join());
+    assert.deepEqual([during.isFrenzied, during.isStunned, during.isBlocked], [true, false, true]);
+    assert.ok(Math.abs(during.damage - 0.8) < 1e-6 && Math.abs(after - 1) < 1e-6, JSON.stringify([during, after]));
+    assert.ok(casting > 4.5 && casting < 6.5, `tung đòn ${casting} giây`);
+    assert.ok(rest > 1.8 && rest < 2.1, `kiệt sức ${rest} giây`);
+    assert.ok(most >= 2, `chỉ chồng ${most} đòn`);
+  }
   assert.deepEqual([run.wasActive, run.left], [true, 0]);
+});
+
+test('tuyệt kỹ tối thượng: tới mốc 25% giữa lượt đầu hoặc lúc đang kiệt sức thì gầm rồi tung lượt hai trọn vẹn', async (page) => {
+  await start(page);
+  // 3 giây là giữa lượt đầu, 'rest' là lúc vừa kiệt sức.
+  for (const moment of [3, 'rest']) {
+    const run = await page.evaluate((moment) => {
+      const { player, combat, skills, enemies } = engine;
+      const frenzy = engine.systems.find((system) => 'echoes' in system);
+      skills.update = () => {};
+      player.invulnerable = 1e6;
+      for (const enemy of [...enemies.active]) enemy.vanish();
+      window.drive(1);
+      const boss = enemies.acquire();
+      boss.spawn('cuu_u_yeu_vuong', 3, 3, { hp: 1, damage: 1 });
+      boss.isInside = true;
+      const hit = () => combat.hurt(boss, { damage: 1e6, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash');
+      hit();
+      window.drive(1.3);
+      if (moment === 'rest') while (boss.isFrenzied) window.drive(1 / 60);
+      else window.drive(moment);
+      const before = { isFrenzied: boss.isFrenzied, isStunned: boss.isStunned };
+      hit();
+      window.drive(0.5);
+      const roaring = { isRoaring: boss.isRoaring, isFrenzied: boss.isFrenzied, isStunned: boss.isStunned, damage: boss.damageScale, slots: frenzy.slots.filter(({ enemy }) => enemy).length };
+      let casts = 0;
+      const cast = frenzy.cast;
+      frenzy.cast = function (...args) { casts++; cast.apply(this, args); };
+      window.drive(1);
+      const second = { isFrenzied: boss.isFrenzied, isStunned: boss.isStunned, damage: boss.damageScale };
+      while (frenzy.isActive) window.drive(1 / 60);
+      delete frenzy.cast;
+      const end = { damage: boss.damageScale, isStunned: boss.isStunned, casts };
+      boss.vanish();
+      window.drive(1);
+      return { before, roaring, second, end };
+    }, moment);
+    assert.deepEqual(run, {
+      before: { isFrenzied: moment === 3, isStunned: moment !== 3 },
+      roaring: { isRoaring: true, isFrenzied: false, isStunned: false, damage: 1, slots: 0 },
+      second: { isFrenzied: true, isStunned: false, damage: 0.8 },
+      end: { damage: 1, isStunned: true, casts: 10 },
+    });
+  }
 });
 
 test('nhiều giai đoạn: dừng ở từng mốc, trường bỏ trống lấy mặc định, quái thường cũng nổi giận được', async (page) => {
@@ -391,9 +445,9 @@ test('nhiều giai đoạn: dừng ở từng mốc, trường bỏ trống lấ
     window.drive(3.5);
     const boss = engine.boss.current;
     const [rage] = boss.definition.phases;
-    const { specials, ...defaults } = rage;
+    const { specials, frenzy, ...defaults } = rage;
     // Thêm giai đoạn cho lượt chơi này: mốc 70% không có đòn mới, mốc 30% có Huyết Trận và chạy nhanh gấp đôi.
-    const phases = [{ ...defaults, hpRatio: 0.7 }, { ...rage, hpRatio: 0.3, speed: 2, growth: 0.5 }];
+    const phases = [{ ...defaults, hpRatio: 0.7 }, { ...defaults, specials, hpRatio: 0.3, speed: 2, growth: 0.5 }];
     boss.definition = { ...boss.definition, phases };
     engine.emitBoss(boss);
     window.drive(2);
