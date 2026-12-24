@@ -79,6 +79,10 @@ export interface Strings {
   stageProgress: string;
   levelUp: string;
   levelUpHint: string;
+  /** Theo sau là tên các kỹ năng đặc biệt vừa mở. */
+  specialUnlocked: string;
+  /** Theo sau là số cấp. */
+  unlocksAt: string;
   newUpgrade: string;
   /** Nhãn của thẻ tối thượng. */
   ultimate: string;
@@ -211,6 +215,8 @@ const vi: Strings = {
   stageProgress: 'Tiến trình của màn',
   levelUp: 'Đột phá cảnh giới',
   levelUpHint: 'Chọn một công pháp (phím 1, 2, 3)',
+  specialUnlocked: 'Đã mở kỹ năng đặc biệt:',
+  unlocksAt: 'mở ở cấp',
   newUpgrade: 'Mới',
   ultimate: 'Tối thượng',
   ultimateWith: 'Tối thượng cùng',
@@ -360,6 +366,8 @@ const en: Strings = {
   stageProgress: 'Stage progress',
   levelUp: 'Breakthrough',
   levelUpHint: 'Choose a technique (keys 1, 2, 3)',
+  specialUnlocked: 'Special skill unlocked:',
+  unlocksAt: 'unlocks at level',
   newUpgrade: 'New',
   ultimate: 'Ultimate',
   ultimateWith: 'Ultimate with',

@@ -16,7 +16,15 @@ import raw from './skills.json';
 export type SkillId = keyof typeof raw.skills;
 
 /** Nguồn sát thương của người chơi: từng kỹ năng thường, đòn chém, chiêu riêng, Giáng Long Chưởng và Bát Hoang Lục Hợp. */
-export type DamageSource = SkillId | 'slash' | 'slam' | 'dragon' | 'bagua';
+export type DamageSource = SkillId | SpecialSkillId | 'slash';
+
+/** Kỹ năng đặc biệt, bấm phím để tung: chiêu riêng của nhân vật, Giáng Long Chưởng và Bát Hoang Lục Hợp. */
+export type SpecialSkillId = 'slam' | 'dragon' | 'bagua';
+
+/** Đạt cấp này trong ván thì kỹ năng đặc biệt tự mở, không tốn lượt chọn thẻ. Cấp 1 là có sẵn từ đầu. */
+export const SPECIAL_UNLOCK_LEVELS: Readonly<Record<SpecialSkillId, number>> = { slam: 1, dragon: 3, bagua: 5 };
+
+export const SPECIAL_SKILL_IDS = Object.keys(SPECIAL_UNLOCK_LEVELS) as SpecialSkillId[];
 
 /** Phi kiếm bắn vào mục tiêu gần nhất. */
 export interface ProjectileLevel {

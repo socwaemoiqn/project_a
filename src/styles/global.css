@@ -999,6 +999,28 @@ body,
   color: var(--muted);
 }
 
+.levelup-unlocked {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: -8px 0 18px;
+  font-size: 17px;
+}
+
+.levelup-unlocked + .levelup-unlocked {
+  margin-top: -10px;
+}
+
+.levelup-unlocked svg {
+  width: 24px;
+  fill: var(--icon);
+}
+
+.levelup-unlocked strong {
+  color: var(--icon);
+}
+
 .levelup-cards {
   display: flex;
   justify-content: center;
@@ -1526,6 +1548,10 @@ input[type='range'] {
   background: var(--pad);
 }
 
+.pad-button[data-locked] {
+  opacity: 0.4;
+}
+
 .pad-button svg {
   width: 46%;
   fill: currentColor;
@@ -1799,11 +1825,26 @@ li.battle-slot:not([data-skill]) {
 [data-action='bagua'] { --icon: #f0c763; }
 [data-action='dash'] { --icon: #8fdcff; }
 
-.battle-action:hover {
+/* Kỹ năng đặc biệt chưa đủ cấp: hình xám, dòng phím đổi thành cấp sẽ mở. Đặt sau màu của từng ô để thắng chúng. */
+.battle-action[data-locked] {
+  --icon: #6f7f74;
+  border-color: var(--line);
+  cursor: default;
+}
+
+.battle-action[data-locked] svg {
+  opacity: 0.45;
+}
+
+.battle-action[data-locked] kbd {
+  color: var(--muted);
+}
+
+.battle-action:not([data-locked]):hover {
   background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--icon) 44%, #0b2021), #0d2627);
 }
 
-.battle-action:active {
+.battle-action:not([data-locked]):active {
   transform: translateY(1px);
 }
 

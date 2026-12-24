@@ -4,6 +4,11 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.28.0 - 2026-12-24 19:41 - Mở dần kỹ năng đặc biệt
+
+- [Tính năng] Kỹ năng đặc biệt mở dần khi lên cấp trong ván, không tốn lượt chọn thẻ: chiêu riêng có sẵn, Giáng Long Chưởng mở ở cấp 3, Bát Hoang Lục Hợp mở ở cấp 5. Ván mới thì khoá lại từ đầu.
+- [Giao diện] Ô chiêu còn khoá hiện màu xám và ghi cấp sẽ mở. Bảng chọn thẻ báo chiêu vừa mở.
+
 ## 0.27.3 - 2026-12-24 19:28 - Đổi "vũ khí tự động" thành kỹ năng
 
 - [Giao diện] "Vũ khí tự động" nay gọi là kỹ năng thường, và dạng "Tiến hoá" gọi là Tối thượng, ở HUD, bảng chọn thẻ và trang dev. Từ "vũ khí" để dành cho trang bị sau này. Lối chơi không đổi.

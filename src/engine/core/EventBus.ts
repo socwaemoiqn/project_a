@@ -7,7 +7,7 @@ import type { Settings } from '../../data/settings';
 import type { StageId } from '../../data/stages';
 import type { UpgradeChoice } from '../../data/upgrades';
 import type { SpriteEffectId } from '../../data/spriteEffects';
-import type { SkillId } from '../../data/skills';
+import type { SkillId, SpecialSkillId } from '../../data/skills';
 import type { DamageEntry } from '../systems/DamageLedger';
 import type { RecordKind, SaveData } from './SaveStore';
 
@@ -20,6 +20,8 @@ export interface LevelUpOffer {
   /** False khi hết lượt, hoặc không còn thẻ nào khác để đổi. */
   canReroll: boolean;
   skips: number;
+  /** Kỹ năng đặc biệt vừa tự mở ở lần lên cấp này. */
+  unlocked: readonly SpecialSkillId[];
 }
 
 /** `MENU` là màn hình bắt đầu. `VICTORY` và `GAME_OVER` bắt đầu từ lúc bảng tổng kết hiện ra. */

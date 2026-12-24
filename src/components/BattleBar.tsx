@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import type { PresetId } from '../data/characterConfig';
 import type { Strings } from '../data/locale';
-import { SKILL_IDS, SKILL_SLOTS, SKILLS, type SkillId } from '../data/skills';
+import { SKILL_IDS, SKILL_SLOTS, SKILLS, SPECIAL_UNLOCK_LEVELS, type SkillId, type SpecialSkillId } from '../data/skills';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { InputManager } from '../engine/core/InputManager';
 import { keepGameFocus } from './GameHUD';
@@ -14,7 +14,7 @@ interface BattleBarProps {
   strings: Strings;
 }
 
-type BarAction = 'slam' | 'dragon' | 'bagua' | 'dash';
+type BarAction = SpecialSkillId | 'dash';
 
 /** Phím in trên ô. Đổi phím thì sửa cả `PRESS_KEYS` trong `InputManager` và `controlList` trong `locale.ts`. */
 const ACTION_SLOTS: readonly { action: BarAction; keys: string }[] = [
@@ -86,6 +86,7 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
   const names: Readonly<Record<BarAction, string>> = {
     slam: strings.slams[preset], dragon: strings.dragon, bagua: strings.bagua, dash: strings.dash,
   };
+  const level = progress?.level ?? 1;
   // Kỹ năng có trước đứng trước, ô chưa có để trống.
   const owned = progress ? SKILL_IDS.filter((id) => progress.skills[id] > 0) : [];
 
@@ -101,31 +102,37 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
       <div className="battle-deck">
         <div className="battle-level">
           <CloudScroll />
-          <strong title={strings.level}>{progress?.level ?? 1}</strong>
+          <strong title={strings.level}>{level}</strong>
           <CloudScroll />
         </div>
         <div ref={xpBar} className="battle-xp"><div ref={xpFill} className="battle-xp-fill" /></div>
         <div className="battle-slots">
-          {ACTION_SLOTS.map(({ action, keys }) => (
-            <button
-              key={action}
-              ref={(element) => { actionSlots.current[action] = element; }}
-              type="button"
-              className="battle-slot battle-action"
-              data-action={action}
-              title={`${names[action]} (${keys})`}
-              aria-label={names[action]}
-              onMouseDown={keepGameFocus}
-              onPointerDown={(event) => press(action, event)}
-              // detail = 0 là click từ bàn phím hoặc trình đọc màn hình, không có pointerdown đi trước.
-              onClick={(event) => event.detail === 0 && input?.press(action)}
-            >
-              <ActionIcon id={action} />
-              <span className="slot-sweep" />
-              <span ref={(element) => { actionTexts.current[action] = element; }} className="slot-seconds" aria-hidden="true" />
-              <kbd>{keys}</kbd>
-            </button>
-          ))}
+          {ACTION_SLOTS.map(({ action, keys }) => {
+            const unlockLevel = action === 'dash' ? 1 : SPECIAL_UNLOCK_LEVELS[action];
+            const isLocked = level < unlockLevel;
+            return (
+              <button
+                key={action}
+                ref={(element) => { actionSlots.current[action] = element; }}
+                type="button"
+                className="battle-slot battle-action"
+                data-action={action}
+                data-locked={isLocked || undefined}
+                aria-disabled={isLocked}
+                title={`${names[action]} (${isLocked ? `${strings.unlocksAt} ${unlockLevel}` : keys})`}
+                aria-label={isLocked ? `${names[action]}, ${strings.unlocksAt} ${unlockLevel}` : names[action]}
+                onMouseDown={keepGameFocus}
+                onPointerDown={(event) => press(action, event)}
+                // detail = 0 là click từ bàn phím hoặc trình đọc màn hình, không có pointerdown đi trước.
+                onClick={(event) => event.detail === 0 && input?.press(action)}
+              >
+                <ActionIcon id={action} />
+                <span className="slot-sweep" />
+                <span ref={(element) => { actionTexts.current[action] = element; }} className="slot-seconds" aria-hidden="true" />
+                <kbd>{isLocked ? `${strings.level} ${unlockLevel}` : keys}</kbd>
+              </button>
+            );
+          })}
           <span className="battle-divider" />
           <ul aria-label={strings.skillSlots}>
             {Array.from({ length: SKILL_SLOTS }, (_, index) => {

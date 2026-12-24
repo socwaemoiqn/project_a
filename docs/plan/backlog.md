@@ -6,7 +6,7 @@ Những việc chưa xếp vào phase nào. Backlog riêng của từng phase n�
 
 - [ ] **Nhân vật khác nhau rõ hơn.** Hiện chỉ có Phàm Nhân, các nhân vật khác đang ẩn. Ba trong bốn nhân vật đang bắt đầu với Ngự Kiếm Thuật. Mỗi người nên có kỹ năng khởi đầu và nội tại riêng. Hợp làm cùng Phase 15, lúc nhân vật đổi được chiêu.
 - [ ] **Cộng hưởng kỹ năng.** Mang đúng một cặp thì có hiệu ứng mới, ví dụ phi kiếm dẫn sét khi có Thiên Lôi Phù. Bắt đầu với 3 cặp. Hợp làm cùng việc thêm kỹ năng.
-- [ ] **Mở dần kỹ năng đặc biệt khi lên cấp.** Người dùng chọn hướng này ngày 2026-12-24. Chờ chốt mốc cấp của từng chiêu rồi mới làm.
+- [x] **Mở dần kỹ năng đặc biệt khi lên cấp.** Người dùng chốt ngày 2026-12-24, xong ở bản 0.28.0: chiêu riêng có sẵn, Giáng Long Chưởng ở cấp 3, Bát Hoang Lục Hợp ở cấp 5.
 - [ ] **Tối ưu và tạo thêm kỹ năng.** Người dùng đã hẹn làm ở giai đoạn sau.
 - [ ] **Tối ưu cho điện thoại**, làm khi người dùng yêu cầu: bố cục màn hình dọc, nút cảm ứng, thu gọn ảnh hiệu ứng, và các mục về điện thoại đang tạm gác trong từng file phase.
 - [ ] **Đưa HUD, bảng tạm dừng, chọn thẻ và tổng kết về phong cách chung** (skill `ui-style`).

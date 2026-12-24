@@ -2,7 +2,9 @@ import type { PresetId } from '../../data/characterConfig';
 import {
   CHOICE_COUNT, ULTIMATE_PASSIVE_LEVEL, PASSIVE_IDS, PASSIVES, REROLLS, SKIPS, SKILL_WEIGHT, type PassiveId, type UpgradeChoice,
 } from '../../data/upgrades';
-import { STARTING_SKILL, SKILL_IDS, SKILL_SLOTS, SKILLS, type SkillId } from '../../data/skills';
+import {
+  SKILL_IDS, SKILL_SLOTS, SKILLS, SPECIAL_SKILL_IDS, SPECIAL_UNLOCK_LEVELS, STARTING_SKILL, type SkillId, type SpecialSkillId,
+} from '../../data/skills';
 import { fillRecord } from '../core/records';
 import type { DifficultySystem } from './DifficultySystem';
 import type { StatSheet } from './StatSheet';
@@ -40,6 +42,8 @@ export class UpgradeSystem {
   private skips = 0;
   /** Còn thẻ nào khác ngoài các thẻ đang đưa ra không. Không còn thì đổi thẻ là vô ích. */
   private hasOtherCards = false;
+  /** Cấp ở lần chọn thẻ gần nhất, để biết kỹ năng đặc biệt nào vừa mở thêm. */
+  private settledLevel = 1;
 
   /** @param stats tu vi là một nguồn của bảng này, tên là `passives` */
   constructor(preset: PresetId, private readonly difficulty: DifficultySystem, private readonly stats: StatSheet) {
@@ -68,14 +72,23 @@ export class UpgradeSystem {
   get canReroll(): boolean {
     return this.rerolls > 0 && this.hasOtherCards;
   }
+  /** Kỹ năng đặc biệt vừa mở kể từ lần chọn thẻ trước. */
+  get newSpecials(): readonly SpecialSkillId[] {
+    return SPECIAL_SKILL_IDS.filter((id) => SPECIAL_UNLOCK_LEVELS[id] > this.settledLevel && this.isUnlocked(id));
+  }
   /** Còn lần lên cấp chưa chọn thẻ. */
   get hasPending(): boolean {
     return this.pending > 0;
   }
 
+  /** Đã đủ cấp để dùng kỹ năng đặc biệt này chưa. */
+  isUnlocked(id: SpecialSkillId): boolean {
+    return this.currentLevel >= SPECIAL_UNLOCK_LEVELS[id];
+  }
+
   /** Tu luyện lại từ đầu với kỹ năng khởi đầu của nhân vật. */
   reset(preset: PresetId): void {
-    this.currentLevel = 1;
+    this.currentLevel = this.settledLevel = 1;
     this.currentXp = this.pending = 0;
     this.offered = [];
     this.rerolls = REROLLS;
@@ -101,7 +114,7 @@ export class UpgradeSystem {
   /** Bốc các thẻ khác nhau theo trọng số. Trả về mảng rỗng, và bỏ lần chọn này, khi mọi thứ đã đạt cấp tối đa. */
   roll(): readonly UpgradeChoice[] {
     this.offered = this.draw([]);
-    if (this.offered.length === 0) this.pending--;
+    if (this.offered.length === 0) this.settle();
     return this.offered;
   }
 
@@ -118,7 +131,7 @@ export class UpgradeSystem {
     if (this.offered.length === 0 || this.skips === 0) return false;
     this.skips--;
     this.offered = [];
-    this.pending--;
+    this.settle();
     return true;
   }
 
@@ -165,9 +178,15 @@ export class UpgradeSystem {
     if (choice.kind === 'skill') this.skillLevels[choice.id] = choice.level;
     else this.passiveLevels[choice.id] = choice.level;
     this.offered = [];
-    this.pending--;
+    this.settle();
     this.refreshStats();
     return true;
+  }
+
+  /** Xong một lần chọn thẻ. */
+  private settle(): void {
+    this.pending--;
+    this.settledLevel = this.currentLevel;
   }
 
   private refreshStats(): void {

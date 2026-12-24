@@ -281,9 +281,9 @@ export class RunFlow {
   }
 
   private emitOffer(choices: readonly UpgradeChoice[]): void {
-    const { level, rerollsLeft, canReroll, skipsLeft } = this.context.upgrades;
+    const { level, rerollsLeft, canReroll, skipsLeft, newSpecials } = this.context.upgrades;
     this.context.bus.emit('levelup:change', {
-      level, turn: ++this.levelUpTurn, choices, rerolls: rerollsLeft, canReroll, skips: skipsLeft,
+      level, turn: ++this.levelUpTurn, choices, rerolls: rerollsLeft, canReroll, skips: skipsLeft, unlocked: newSpecials,
     });
   }
 

@@ -172,7 +172,7 @@ export class SandboxEngine {
       onHit: (result, hit, damage) => this.actions.hit(result, hit, damage),
       onGuardBreak: () => this.actions.guardBreak(),
       onDeath: () => this.onPlayerDeath(),
-    }, this.stats);
+    }, this.stats, (id) => this.upgrades.isUnlocked(id));
     this.dummy = new TrainingDummy(
       {
         assets: this.assets,
