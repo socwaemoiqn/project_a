@@ -1,6 +1,7 @@
 import type { CameraSettingKey } from './cameraConfig';
 import type { PresetId, TriggerAction } from './characterConfig';
 import type { BossId } from './enemies';
+import type { SettingSlider } from './settings';
 import type { SpriteEffectId } from './spriteEffects';
 import type { StageId } from './stages';
 import type { PassiveId } from './upgrades';
@@ -13,6 +14,8 @@ export type WeaponStat = 'damage' | 'cooldown' | 'count' | 'pierce' | 'radius' |
 
 export interface Strings {
   title: string;
+  /** Tên game viết hoa, chia dòng cho `TitleMark` vẽ. */
+  titleLines: readonly string[];
   /** Dòng giới thiệu dưới tên game ở màn hình bắt đầu. */
   tagline: string;
   start: string;
@@ -90,10 +93,42 @@ export interface Strings {
   fog: string;
   joystick: string;
   webglError: string;
+  settings: string;
+  settingGroups: Record<'sound' | 'experience', string>;
+  settingSliders: Record<SettingSlider, string>;
+  close: string;
+  slots: string;
+  /** Theo sau là số thứ tự của ô. */
+  slot: string;
+  slotEmpty: string;
+  slotActive: string;
+  slotUse: string;
+  slotDelete: string;
+  slotConfirm: string;
+  cancel: string;
+  /** Theo sau là ngày. */
+  lastPlayed: string;
+  notPersistent: string;
+  records: string;
+  noRecords: string;
+  recordKinds: Record<'fastestWin' | 'longestRun' | 'mostKills', string>;
+  wins: string;
+  /** Theo sau là tên các kỷ lục. */
+  newRecord: string;
+  /** Hiện khi ván đã dùng công cụ Debug. */
+  assisted: string;
+  damageTitle: string;
+  damageShare: string;
+  damagePerSecond: string;
+  damageTotal: string;
+  /** Tên của đòn chém và chiêu riêng trong bảng sát thương. */
+  slash: string;
+  skill: string;
 }
 
 const vi: Strings = {
-  title: 'Trảm Yêu Trừ Ma',
+  title: 'Nghịch Trần Giới',
+  titleLines: ['NGHỊCH', 'TRẦN GIỚI'],
   tagline: 'Trụ vững trước bầy yêu ma, rồi diệt Yêu Vương.',
   start: 'Bắt đầu',
   stage: 'Màn chơi',
@@ -199,16 +234,42 @@ const vi: Strings = {
     fov: 'Góc mở ống kính',
     lookHeight: 'Độ cao điểm nhìn',
     followSpeed: 'Tốc độ bám theo',
-    shake: 'Rung màn hình',
   },
   cameraReset: 'Về mặc định',
   fog: 'Sương mù',
   joystick: 'Cần điều khiển di chuyển',
   webglError: 'Không khởi tạo được WebGL. Hãy bật tăng tốc phần cứng rồi tải lại trang.',
+  settings: 'Cài đặt',
+  settingGroups: { sound: 'Âm thanh', experience: 'Trải nghiệm và ngôn ngữ' },
+  settingSliders: { volume: 'Âm lượng tổng', music: 'Nhạc nền', sfx: 'Hiệu ứng', shake: 'Rung màn hình' },
+  close: 'Đóng',
+  slots: 'Ô lưu',
+  slot: 'Ô',
+  slotEmpty: 'Trống',
+  slotActive: 'Đang dùng',
+  slotUse: 'Dùng ô này',
+  slotDelete: 'Xoá',
+  slotConfirm: 'Xoá hẳn',
+  cancel: 'Giữ lại',
+  lastPlayed: 'Chơi lần cuối',
+  notPersistent: 'Trình duyệt đang chặn việc lưu. Kỷ lục và cài đặt sẽ mất khi đóng trang.',
+  records: 'Kỷ lục',
+  noRecords: 'Chưa có kỷ lục ở màn này.',
+  recordKinds: { fastestWin: 'Thắng nhanh nhất', longestRun: 'Sống lâu nhất', mostKills: 'Diệt nhiều nhất' },
+  wins: 'Số lần thắng',
+  newRecord: 'Kỷ lục mới:',
+  assisted: 'Ván này đã dùng công cụ Debug nên không tính kỷ lục.',
+  damageTitle: 'Sát thương',
+  damageShare: 'Tỉ lệ',
+  damagePerSecond: 'Mỗi giây',
+  damageTotal: 'Tổng',
+  slash: 'Đòn chém',
+  skill: 'Chiêu riêng',
 };
 
 const en: Strings = {
-  title: 'Slay the Demon King',
+  title: 'Defy the Mortal Realm',
+  titleLines: ['DEFY THE', 'MORTAL REALM'],
   tagline: 'Survive the horde, then bring down the Demon King.',
   start: 'Start',
   stage: 'Stage',
@@ -314,12 +375,37 @@ const en: Strings = {
     fov: 'Field of view',
     lookHeight: 'Look-at height',
     followSpeed: 'Follow speed',
-    shake: 'Screen shake',
   },
   cameraReset: 'Reset to default',
   fog: 'Fog',
   joystick: 'Movement joystick',
   webglError: 'WebGL could not start. Turn on hardware acceleration and reload the page.',
+  settings: 'Settings',
+  settingGroups: { sound: 'Sound', experience: 'Experience and language' },
+  settingSliders: { volume: 'Master volume', music: 'Music', sfx: 'Effects', shake: 'Screen shake' },
+  close: 'Close',
+  slots: 'Save slots',
+  slot: 'Slot',
+  slotEmpty: 'Empty',
+  slotActive: 'In use',
+  slotUse: 'Use this slot',
+  slotDelete: 'Delete',
+  slotConfirm: 'Delete for good',
+  cancel: 'Keep it',
+  lastPlayed: 'Last played',
+  notPersistent: 'Your browser is blocking saves. Records and settings will be lost when you close the page.',
+  records: 'Records',
+  noRecords: 'No records on this stage yet.',
+  recordKinds: { fastestWin: 'Fastest win', longestRun: 'Longest run', mostKills: 'Most slain' },
+  wins: 'Wins',
+  newRecord: 'New record:',
+  assisted: 'Debug tools were used, so this run does not count for records.',
+  damageTitle: 'Damage',
+  damageShare: 'Share',
+  damagePerSecond: 'Per second',
+  damageTotal: 'Total',
+  slash: 'Slash',
+  skill: 'Skill',
 };
 
 export const DEFAULT_LANG: Lang = 'vi';

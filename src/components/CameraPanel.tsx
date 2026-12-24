@@ -16,7 +16,6 @@ const SLIDERS: readonly { key: CameraSettingKey; digits: number; unit: string }[
   { key: 'fov', digits: 0, unit: '°' },
   { key: 'lookHeight', digits: 1, unit: '' },
   { key: 'followSpeed', digits: 1, unit: '' },
-  { key: 'shake', digits: 1, unit: 'x' },
 ];
 
 export function CameraPanel({ bus, strings }: CameraPanelProps) {

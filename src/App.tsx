@@ -10,14 +10,15 @@ import { MenuScreens } from './components/MenuScreens';
 import { PauseOverlay } from './components/PauseOverlay';
 import { ProgressHUD } from './components/ProgressHUD';
 import { VirtualJoystick } from './components/VirtualJoystick';
-import { DEFAULT_LANG, LOCALES, type Lang } from './data/locale';
+import { useSettings } from './components/useSettings';
+import { LOCALES } from './data/locale';
 import { DEFAULT_STAGE } from './data/stages';
 import { EventBus, type EngineEvents } from './engine/core/EventBus';
 import type { InputManager } from './engine/core/InputManager';
 
 export function App() {
   const [bus] = useState(() => new EventBus());
-  const [lang, setLang] = useState<Lang>(DEFAULT_LANG);
+  const { lang } = useSettings(bus);
   const [input, setInput] = useState<InputManager | null>(null);
   const [flow, setFlow] = useState<EngineEvents['flow:change']>({ phase: 'MENU', stage: DEFAULT_STAGE, summary: null });
   const strings = LOCALES[lang];
@@ -37,7 +38,7 @@ export function App() {
           <CombatOverlay bus={bus} strings={strings} />
           <ProgressHUD bus={bus} strings={strings} />
           <BossHUD bus={bus} strings={strings} />
-          <GameHUD bus={bus} strings={strings} lang={lang} onLangChange={setLang} />
+          <GameHUD bus={bus} strings={strings} lang={lang} />
           <DebugPanel bus={bus} strings={strings} />
           <VirtualJoystick input={input} label={strings.joystick} />
           <ActionPad bus={bus} input={input} strings={strings} />
@@ -45,7 +46,7 @@ export function App() {
       )}
       {flow.phase === 'PLAYING' && <PauseOverlay bus={bus} strings={strings} />}
       <LevelUpModal bus={bus} strings={strings} />
-      <MenuScreens bus={bus} strings={strings} lang={lang} onLangChange={setLang} flow={flow} />
+      <MenuScreens bus={bus} strings={strings} lang={lang} flow={flow} />
     </>
   );
 }

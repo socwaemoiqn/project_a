@@ -1,0 +1,80 @@
+import type { CSSProperties } from 'react';
+
+/** Loa của nút bật và tắt tiếng. */
+export function TitleSpeakerIcon({ muted }: { muted: boolean }) {
+  return (
+    <svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+      <path d="M11 5L6 9H3V15H6L11 19V5Z" strokeLinejoin="round" />
+      {muted
+        ? <path d="M16 9.5L21 14.5M21 9.5L16 14.5" stroke="#ff8274" />
+        : <path d="M15.5 8.5C16.8 9.8 16.8 14.2 15.5 15.5M18.2 6.5C20.5 9.2 20.5 14.8 18.2 17.5" />}
+    </svg>
+  );
+}
+
+/** Cúp cạnh kỷ lục, có màu vàng khi màn này đã có kỷ lục. */
+export function RecordTrophyIcon({ hasRecord }: { hasRecord: boolean }) {
+  return (
+    <svg className="icon" viewBox="0 0 24 24" fill="none" stroke={hasRecord ? 'var(--accent)' : 'currentColor'} strokeWidth="1.7" aria-hidden="true">
+      <path d="M8 21H16M12 16V21M7 4H17V9.5C17 12.3 14.8 14.5 12 14.5C9.2 14.5 7 12.3 7 9.5V4Z" strokeLinejoin="round" />
+      <path d="M7 6H4.5V8.5C4.5 9.9 5.6 11 7 11M17 6H19.5V8.5C19.5 9.9 18.4 11 17 11" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Góc mây xoắn của hộp thoại. Nét ngoài nằm trùng với viền trong của khung, nên hai đường không chồng lệch nhau. */
+export function ModalCloudCorner({ position }: { position: 'tl' | 'tr' | 'bl' | 'br' }) {
+  return (
+    <svg className="cloud-corner" data-position={position} viewBox="0 0 28 28" fill="none" stroke="var(--gilt)" aria-hidden="true">
+      <path d="M2 22V2H22" strokeWidth="2.4" />
+      <path
+        d="M6 14C6 9 9 6 14 6C16.5 6 18 7.5 18 9.5C18 11.2 16.6 12.2 15.2 12.2C14 12.2 13.2 11.2 13.5 10"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+interface Mote {
+  /** Chỗ bắt đầu bay lên, tính bằng phần trăm màn hình. */
+  left: number;
+  top: number;
+  /** Đường kính, tính bằng pixel. */
+  size: number;
+  /** Số giây của một lượt bay, và số giây đã bay sẵn khi menu mở. */
+  seconds: number;
+  head: number;
+  color: 'accent' | 'jade';
+}
+
+const MOTES: readonly Mote[] = [
+  { left: 12, top: 75, size: 6, seconds: 11, head: 3, color: 'accent' },
+  { left: 28, top: 85, size: 5, seconds: 13, head: 8, color: 'jade' },
+  { left: 36, top: 55, size: 5, seconds: 11, head: 0, color: 'accent' },
+  { left: 46, top: 70, size: 7, seconds: 10, head: 5, color: 'accent' },
+  { left: 62, top: 82, size: 5, seconds: 14, head: 2, color: 'jade' },
+  { left: 78, top: 65, size: 6, seconds: 12, head: 7, color: 'accent' },
+  { left: 88, top: 78, size: 5, seconds: 15, head: 11, color: 'jade' },
+];
+
+/** Hạt linh khí trôi chậm trên hình nền của menu. Chỉ dùng CSS. */
+export function TitleSpiritMotes() {
+  return (
+    <div className="spirit-motes" aria-hidden="true">
+      {MOTES.map(({ left, top, size, seconds, head, color }) => (
+        <span
+          key={left}
+          style={{
+            left: `${left}%`,
+            top: `${top}%`,
+            animationDuration: `${seconds}s`,
+            animationDelay: `${-head}s`,
+            '--size': `${size}px`,
+            '--mote': `var(--${color})`,
+          } as CSSProperties}
+        />
+      ))}
+    </div>
+  );
+}

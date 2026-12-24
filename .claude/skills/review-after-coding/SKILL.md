@@ -5,13 +5,13 @@ description: Tự review diff đúng một lượt sau khi viết hoặc sửa c
 
 # Review sau khi viết code
 
-Đọc lại thay đổi bằng con mắt khác với lúc viết. Dự án chưa có test tự động hay lint, nên bước này là lớp kiểm tra chính ngoài TypeScript. Quy tắc gốc nằm trong `CLAUDE.md`; checklist dưới đây chỉ nhắc những chỗ dễ sót.
+Đọc lại thay đổi bằng con mắt khác với lúc viết. Dự án chưa có lint, còn `npm run playtest` chỉ thử các tình huống chính, nên bước này là lớp kiểm tra chính ngoài TypeScript. Quy tắc gốc nằm trong `CLAUDE.md`; checklist dưới đây chỉ nhắc những chỗ dễ sót.
 
 Bỏ qua khi chỉ sửa tài liệu hoặc comment.
 
 ## Cách làm
 
-1. `npx tsc --noEmit` và `npm run build` phải đạt trước.
+1. `npx tsc --noEmit` và `npm run build` phải đạt trước. Sửa luật chơi, menu hoặc bản lưu thì chạy cả `npm run playtest`.
 2. Lấy phạm vi bằng `git status --short`, `git diff` và `git diff --cached`. Đọc cả file mới chưa được track. Nếu có phiên khác đang sửa cùng thư mục, chỉ review và sửa file bạn đã đổi.
 3. Đọc lại từng file đã đổi, không dựa vào trí nhớ. Đi qua checklist và ghi phát hiện kèm `file:line`.
 4. Sửa lỗi thuộc phạm vi việc đang làm. Lỗi có sẵn hoặc ngoài phạm vi thì báo cho người dùng, không tự sửa.
@@ -49,6 +49,7 @@ Khi thay đổi lớn trong vòng lặp hoặc vòng đời engine, có thể đ
 
 **UI và chữ**
 
+- [ ] Phần UI mới hoặc vừa sửa theo đúng skill `ui-style`: dùng lại màu, khung và nút chung, không có kiểu riêng.
 - [ ] Chữ hiển thị nằm trong `src/data/locale.ts`, có đủ `vi` và `en`, kể cả `aria-label`.
 - [ ] Nút mới có `type="button"` và `onMouseDown={keepGameFocus}` để bàn phím vẫn điều khiển game sau khi bấm.
 

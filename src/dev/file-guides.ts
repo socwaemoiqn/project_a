@@ -14,7 +14,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/App.tsx', 'src/dev/DevPage.tsx'],
   },
   'src/App.tsx': {
-    summary: 'Lắp ráp giao diện game: tạo EventBus, giữ ngôn ngữ và giai đoạn của ván (menu, đang chơi, kết quả), và nối InputManager với điều khiển cảm ứng.',
+    summary: 'Lắp ráp giao diện game: tạo EventBus, giữ giai đoạn của ván (menu, đang chơi, kết quả), và nối InputManager với điều khiển cảm ứng.',
     tweaks: ['Thêm một panel mới lên màn hình: đặt component trong App.'],
     related: ['src/components/GameCanvas.tsx', 'src/data/locale.ts'],
   },
@@ -85,6 +85,21 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     ],
     related: ['src/data/difficulty.ts', 'src/engine/systems/BossSystem.ts', 'src/data/locale.ts', 'src/components/MenuScreens.tsx'],
   },
+  'src/data/menuBackgrounds.ts': {
+    summary: 'Các hình nền của màn hình bắt đầu và thời gian đứng lại của mỗi hình.',
+    tweaks: ['Thêm, bớt hoặc đổi thứ tự hình: MENU_BACKGROUNDS. File đặt trong public/assets/menu/.', 'Đổi hình nhanh hay chậm: MENU_BACKGROUND_SECONDS.'],
+    related: ['src/components/MenuBackdrop.tsx'],
+  },
+  'src/data/music.ts': {
+    summary: 'Các bản nhạc nền: file nào, dài bao lâu, và độ to của nhạc trong game.',
+    tweaks: ['Nhạc to nhỏ, mức khi tạm dừng, chuyển bản nhanh chậm: MUSIC_MIX.', 'Thay bằng file khác: đổi file và seconds trong MUSIC. File phải có thêm MUSIC_OVERLAP giây đầu bản ở cuối.'],
+    related: ['src/engine/core/MusicPlayer.ts', 'scripts/music/tracks.ts', 'scripts/render-music.mjs'],
+  },
+  'src/data/settings.ts': {
+    summary: 'Cài đặt của người chơi: ngôn ngữ, âm lượng, rung màn hình, và số ô lưu.',
+    tweaks: ['Mức mặc định và khoảng của thanh trượt: SETTING_RANGES.', 'Số ô lưu: SAVE_SLOTS.', 'Thêm một cài đặt: thêm vào Settings, DEFAULT_SETTINGS, rồi sanitizeSettings trong SaveStore.ts.'],
+    related: ['src/engine/core/SaveStore.ts', 'src/components/SettingsDialog.tsx', 'src/data/locale.ts'],
+  },
   'src/data/dragonPalm.ts': {
     summary: 'Chỉ số của Giáng Long Chưởng, chiêu rồng dùng chung cho mọi nhân vật (phím U).',
     tweaks: ['Bay xa, nhanh, uốn rộng: distance, speed, sway, wavelength.', 'Sát thương khi xuyên và khi nổ: pierce, blast.', 'Hồi chiêu: cooldown.'],
@@ -133,14 +148,50 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Vị trí, màu, nhịp nháy: .boss-warning, .boss-bar, .boss-meter trong global.css.', 'Tên boss và câu cảnh báo: bosses trong locale.ts.'],
     related: ['src/engine/systems/BossSystem.ts', 'src/engine/core/EventBus.ts', 'src/data/locale.ts', 'src/styles/global.css'],
   },
+  'src/components/MenuBackdrop.tsx': {
+    summary: 'Hình nền luân phiên sau menu, hình mới hiện dần đè lên hình cũ.',
+    tweaks: ['Chuyển cảnh nhanh chậm: menu-fade trong global.css. Độ phóng chậm của hình: menu-drift.'],
+    related: ['src/data/menuBackgrounds.ts', 'src/components/MenuScreens.tsx'],
+  },
+  'src/components/TitleAssets.tsx': {
+    summary: 'Hình vẽ nhỏ của menu và hộp thoại: loa, cúp kỷ lục, góc mây và hạt linh khí.',
+    tweaks: ['Số hạt, cỡ, tốc độ và chỗ bay lên: MOTES. Đường bay: spirit-mote trong global.css.'],
+    related: ['src/components/MenuScreens.tsx', 'src/components/MenuBackdrop.tsx', 'src/components/Dialog.tsx', 'src/styles/global.css'],
+  },
+  'src/components/TitleMark.tsx': {
+    summary: 'Tên game trên menu, vẽ bằng những nhát kiếm thay cho font chữ.',
+    tweaks: ['Độ đậm của nét: WEIGHT.', 'Dáng từng chữ: GLYPHS và MARKS. Đổi tên game trong titleLines thì thêm chữ còn thiếu vào đây.'],
+    related: ['src/components/MenuScreens.tsx', 'src/data/locale.ts'],
+  },
   'src/components/MenuScreens.tsx': {
-    summary: 'Màn hình bắt đầu (chọn nhân vật và màn), và bảng tổng kết khi thắng hoặc thua.',
+    summary: 'Màn hình bắt đầu (chọn nhân vật và màn, xem kỷ lục, mở ô lưu và cài đặt), và bảng tổng kết khi thắng hoặc thua.',
     tweaks: [
       'Chờ bao lâu bảng tổng kết mới nhận bấm: INPUT_DELAY.',
       'Tên game và câu chữ: title, tagline, victory, gameOver trong locale.ts.',
       'Góc máy sau menu: MENU_CAMERA trong cameraConfig.ts.',
     ],
     related: ['src/data/stages.ts', 'src/data/characterConfig.ts', 'src/data/locale.ts', 'src/engine/core/EventBus.ts', 'src/styles/global.css'],
+  },
+  'src/components/Dialog.tsx': {
+    summary: 'Khung hộp thoại dùng chung: có bốn góc mây, chặn phía sau, đóng bằng nút, Esc hoặc bấm ra ngoài, và không để phím lọt xuống game.',
+    related: ['src/components/SettingsDialog.tsx', 'src/components/SaveSlotsDialog.tsx', 'src/styles/global.css'],
+  },
+  'src/components/SettingsDialog.tsx': {
+    summary: 'Màn hình cài đặt, mở từ màn hình bắt đầu và bảng tạm dừng: âm lượng, rung màn hình, tắt tiếng và ngôn ngữ.',
+    related: ['src/data/settings.ts', 'src/components/useSettings.ts', 'src/components/Dialog.tsx'],
+  },
+  'src/components/SaveSlotsDialog.tsx': {
+    summary: 'Đổi hoặc xoá ô lưu, có hỏi lại trước khi xoá.',
+    related: ['src/engine/core/SaveStore.ts', 'src/components/Dialog.tsx', 'src/components/MenuScreens.tsx'],
+  },
+  'src/components/DamageTable.tsx': {
+    summary: 'Bảng sát thương theo nguồn trong bảng tổng kết: tổng, tỉ lệ và mỗi giây.',
+    tweaks: ['Hình dáng bảng: .damage-table trong global.css.'],
+    related: ['src/engine/systems/DamageLedger.ts', 'src/components/MenuScreens.tsx', 'src/data/locale.ts'],
+  },
+  'src/components/useSettings.ts': {
+    summary: 'Hook đọc cài đặt đang dùng từ engine.',
+    related: ['src/data/settings.ts', 'src/engine/core/EventBus.ts'],
   },
   'src/components/DebugPanel.tsx': {
     summary: 'Nút Debug ở góc trên bên phải, mở ra công cụ thử: trạng thái, FPS, gọi boss, bất tử, đổi nhân vật, tốc độ thời gian và camera.',
@@ -295,14 +346,28 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     ],
   },
   'src/engine/core/AudioSFX.ts': {
-    summary: 'Âm thanh tổng hợp bằng Web Audio, không dùng file âm thanh.',
+    summary: 'Hiệu ứng âm thanh tổng hợp bằng Web Audio, không dùng file. Cũng là cửa vào của nhạc nền, và dừng mọi âm thanh khi tab bị ẩn.',
     tweaks: [
       'Âm của từng hiệu ứng (cao độ, độ dài, độ to): các case trong AudioSFX.play.',
       'Tiếng ngân khi niệm chiêu: AudioSFX.startChannel.',
-      'Âm lượng chung: giá trị gain của master trong unlock và setMuted, phải sửa cả hai nơi.',
+      'Độ to tối đa: MASTER_GAIN. Mức người chơi chọn nằm trong cài đặt.',
       'Thêm hiệu ứng: thêm tên vào SfxName rồi thêm case.',
     ],
     related: ['src/engine/sandbox/SandboxEngine.ts'],
+  },
+  'src/engine/core/MusicPlayer.ts': {
+    summary: 'Tải và phát nhạc nền: lặp liền mạch, mờ dần khi chuyển bản, nhỏ lại khi tạm dừng.',
+    tweaks: ['Độ to và thời gian mờ dần nằm ở MUSIC_MIX trong music.ts.', 'Lúc nào phát bản nào: các lời gọi playMusic trong SandboxEngine.'],
+    related: ['src/data/music.ts', 'src/engine/core/AudioSFX.ts', 'src/engine/sandbox/SandboxEngine.ts'],
+  },
+  'src/engine/core/SaveStore.ts': {
+    summary: 'Nơi duy nhất đọc ghi localStorage: cài đặt, các ô lưu và kỷ lục. Có số phiên bản, và giữ bản sao khi gặp dữ liệu hỏng.',
+    tweaks: [
+      'Đổi cấu trúc hoặc đổi mã đã lưu: thêm một bước nâng cấp vào cuối SLOT_MIGRATIONS hoặc SETTINGS_MIGRATIONS.',
+      'Thêm dữ liệu vào ô lưu: thêm vào SaveData và readSave, có giá trị mặc định cho bản lưu cũ.',
+      'Đổi nơi lưu khi đóng gói app: viết lớp khác theo KeyValueStorage.',
+    ],
+    related: ['src/data/settings.ts', 'src/engine/sandbox/SandboxEngine.ts', 'src/components/SaveSlotsDialog.tsx', 'scripts/playtest.mjs'],
   },
   'src/engine/core/EventBus.ts': {
     summary: 'Kênh thông điệp có kiểu giữa engine và giao diện. cmd:* đi từ giao diện sang engine, còn lại đi ngược lại.',
@@ -434,6 +499,10 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Gom quái ngoài khung hình theo tám hướng, để CombatOverlay vẽ mũi tên.',
     tweaks: ['Số hướng: INDICATOR_SECTORS. Đổi thì sửa cả ARROWS trong CombatOverlay.tsx.'],
     related: ['src/components/CombatOverlay.tsx', 'src/engine/sandbox/SandboxEngine.ts'],
+  },
+  'src/engine/systems/DamageLedger.ts': {
+    summary: 'Cộng dồn sát thương thật của ván theo nguồn, cho bảng tổng kết.',
+    related: ['src/engine/systems/CombatSystem.ts', 'src/data/weapons.ts', 'src/components/DamageTable.tsx'],
   },
   'src/engine/systems/CombatSystem.ts': {
     summary: 'Kiểm tra trúng đòn: đòn của người chơi lên quái và hình nộm, quái chạm vào người chơi, và cú dội khi đỡ đòn.',
@@ -575,6 +644,32 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   'src/dev/sources.ts': {
     summary: 'Nạp mã nguồn, kế hoạch trong docs/ và CHANGELOG.md dưới dạng chuỗi cho trang dev.',
     related: ['scripts/check-dev-docs.mjs'],
+  },
+  'scripts/playtest.mjs': {
+    summary: 'Lệnh npm run playtest: tự mở game bằng Edge hoặc Chrome có sẵn và thử menu, tạm dừng, boss, thắng, thua, chơi lại, đạn và bản lưu.',
+    tweaks: ['Thêm một bài: gọi test với tên và hàm nhận page.', 'Số bài chạy cùng lúc: WORKERS.'],
+    related: ['src/engine/sandbox/SandboxEngine.ts', 'src/engine/core/SaveStore.ts', 'scripts/browser.mjs'],
+  },
+  'scripts/browser.mjs': {
+    summary: 'Mở dev server tạm và Edge hoặc Chrome có sẵn, dùng chung cho playtest và music.',
+    related: ['scripts/playtest.mjs', 'scripts/render-music.mjs'],
+  },
+  'scripts/render-music.mjs': {
+    summary: 'Lệnh npm run music: tạo lại các file nhạc trong public/assets/music/.',
+    related: ['scripts/music/render.ts', 'scripts/browser.mjs'],
+  },
+  'scripts/music/tracks.ts': {
+    summary: 'Ba bản nhạc nền viết bằng nốt: menu, trong màn và boss. Sửa xong thì chạy npm run music.',
+    tweaks: ['Nhanh chậm, dài ngắn: bpm và bars trong MUSIC_TRACKS. Đổi thì sửa cả seconds trong music.ts.', 'Giai điệu: MENU_ASK, MENU_REPLY, STAGE_THEME, STAGE_RISE, BOSS_THEME.', 'Nhịp trống: WAR_BEAT, BOSS_BEAT.'],
+    related: ['scripts/music/synth.ts', 'src/data/music.ts'],
+  },
+  'scripts/music/synth.ts': {
+    summary: 'Các nhạc cụ tổng hợp: đàn tranh, sáo trúc, kèn đồng, dàn dây, hợp xướng, trống trận, chũm choẹ.',
+    related: ['scripts/music/tracks.ts', 'scripts/music/render.ts'],
+  },
+  'scripts/music/render.ts': {
+    summary: 'Chạy trong trình duyệt để tính bản nhạc theo từng đoạn, trộn, chỉnh độ to và nén thành AAC.',
+    related: ['scripts/render-music.mjs', 'scripts/music/synth.ts'],
   },
   'scripts/check-dev-docs.mjs': {
     summary: 'Lệnh npm run check:docs: báo lỗi nếu tài liệu trang dev không khớp với code, hoặc version trong package.json không khớp mục đầu của CHANGELOG.md.',

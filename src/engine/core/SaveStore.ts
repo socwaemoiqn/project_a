@@ -1,0 +1,273 @@
+import { DEFAULT_PRESET, PRESET_IDS, type PresetId } from '../../data/characterConfig';
+import { LOCALES, type Lang } from '../../data/locale';
+import { DEFAULT_SETTINGS, SAVE_SLOTS, SETTING_RANGES, type Settings, type SettingSlider } from '../../data/settings';
+import { DEFAULT_STAGE, STAGES, type StageId } from '../../data/stages';
+
+/** Nơi cất chuỗi theo khoá. Bản đóng gói Capacitor hoặc WebView2 chỉ cần thay lớp này. */
+export interface KeyValueStorage {
+  /** False khi có thứ chỉ giữ được trong bộ nhớ, và sẽ mất khi tải lại trang. */
+  readonly isPersistent: boolean;
+  get(key: string): string | null;
+  set(key: string, text: string): void;
+  remove(key: string): void;
+}
+
+/** Kỷ lục ở một màn với một nhân vật. */
+export interface RunRecord {
+  wins: number;
+  /** Số giây của lần thắng nhanh nhất. Null là chưa thắng lần nào. */
+  fastestWin: number | null;
+  longestRun: number;
+  mostKills: number;
+}
+
+export type RecordKind = 'fastestWin' | 'longestRun' | 'mostKills';
+
+export interface SaveData {
+  /** Nhân vật và màn của ván gần nhất. */
+  preset: PresetId;
+  stage: StageId;
+  /** Thời điểm chơi gần nhất, tính bằng mili giây như `Date.now()`. */
+  playedAt: number;
+  records: Partial<Record<StageId, Partial<Record<PresetId, RunRecord>>>>;
+}
+
+export interface RunResult {
+  stage: StageId;
+  preset: PresetId;
+  isVictory: boolean;
+  seconds: number;
+  kills: number;
+}
+
+type Fields = Record<string, unknown>;
+/** Đưa dữ liệu lên phiên bản kế tiếp. */
+type Migration = (data: Fields) => Fields;
+
+const PREFIX = 'tram-yeu.';
+const SETTINGS_KEY = `${PREFIX}settings`;
+const ACTIVE_KEY = `${PREFIX}active-slot`;
+/** Thêm vào sau khoá để giữ bản gốc của dữ liệu không đọc được. */
+const BACKUP_SUFFIX = '.backup';
+const STAGE_IDS = Object.keys(STAGES) as StageId[];
+
+/**
+ * Phần tử thứ i nâng dữ liệu từ phiên bản i + 1 lên i + 2, nên phiên bản hiện tại là số phần tử cộng 1. Đổi tên hoặc đổi
+ * nghĩa một trường, hay đổi một mã trong `src/data/`, thì thêm vào cuối. Không sửa hoặc xoá phần tử đã phát hành.
+ */
+const SLOT_MIGRATIONS: readonly Migration[] = [];
+const SETTINGS_MIGRATIONS: readonly Migration[] = [];
+
+const slotKey = (slot: number): string => `${PREFIX}slot-${slot + 1}`;
+
+const isFields = (value: unknown): value is Fields => typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const readNumber = (value: unknown, fallback: number, min = 0, max = Infinity): number =>
+  typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+
+const readId = <T extends string>(value: unknown, ids: readonly T[], fallback: T): T =>
+  ids.find((id) => id === value) ?? fallback;
+
+/** Từng trường hỏng thì về mặc định, các trường khác vẫn giữ. Cũng dùng để giới hạn giá trị do UI gửi. */
+function sanitizeSettings(data: Fields): Settings {
+  const slider = (key: SettingSlider): number =>
+    readNumber(data[key], DEFAULT_SETTINGS[key], SETTING_RANGES[key].min, SETTING_RANGES[key].max);
+  return {
+    lang: readId(data.lang, Object.keys(LOCALES) as Lang[], DEFAULT_SETTINGS.lang),
+    isMuted: typeof data.isMuted === 'boolean' ? data.isMuted : DEFAULT_SETTINGS.isMuted,
+    volume: slider('volume'),
+    music: slider('music'),
+    sfx: slider('sfx'),
+    shake: slider('shake'),
+  };
+}
+
+function readRecord(data: Fields): RunRecord {
+  return {
+    wins: Math.floor(readNumber(data.wins, 0)),
+    fastestWin: typeof data.fastestWin === 'number' ? readNumber(data.fastestWin, 0) : null,
+    longestRun: readNumber(data.longestRun, 0),
+    mostKills: Math.floor(readNumber(data.mostKills, 0)),
+  };
+}
+
+function readSave(data: Fields): SaveData {
+  const records: SaveData['records'] = {};
+  const stages = isFields(data.records) ? data.records : {};
+  for (const stage of STAGE_IDS) {
+    const presets = stages[stage];
+    if (!isFields(presets)) continue;
+    const byPreset: Partial<Record<PresetId, RunRecord>> = (records[stage] = {});
+    for (const preset of PRESET_IDS) {
+      const record = presets[preset];
+      if (isFields(record)) byPreset[preset] = readRecord(record);
+    }
+  }
+  return {
+    preset: readId(data.preset, PRESET_IDS, DEFAULT_PRESET),
+    stage: readId(data.stage, STAGE_IDS, DEFAULT_STAGE),
+    playedAt: readNumber(data.playedAt, 0),
+    records,
+  };
+}
+
+/** `localStorage`. Bị chặn hoặc hết chỗ thì giữ tạm trong bộ nhớ, để game vẫn chạy tới khi đóng trang. */
+class BrowserStorage implements KeyValueStorage {
+  private isBlocked = false;
+  /** Những khoá không ghi được xuống trình duyệt. Null là đã xoá. */
+  private readonly held = new Map<string, string | null>();
+
+  get isPersistent(): boolean {
+    return !this.isBlocked && this.held.size === 0;
+  }
+
+  get(key: string): string | null {
+    const held = this.held.get(key);
+    if (held !== undefined) return held;
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      this.isBlocked = true;
+      return null;
+    }
+  }
+
+  set(key: string, text: string): void {
+    this.write(key, text, () => localStorage.setItem(key, text));
+  }
+
+  remove(key: string): void {
+    this.write(key, null, () => localStorage.removeItem(key));
+  }
+
+  private write(key: string, value: string | null, action: () => void): void {
+    try {
+      action();
+      this.held.delete(key);
+    } catch {
+      this.held.set(key, value);
+    }
+  }
+}
+
+/**
+ * Nơi duy nhất đọc và ghi dữ liệu của người chơi. Mỗi lần dùng đều đọc lại từ nơi lưu, nên hai tab cùng mở không ghi đè
+ * kỷ lục và cài đặt của nhau. Riêng ô đang dùng thì mỗi tab giữ của mình, để ván đang chơi không ghi sang ô tab khác vừa chọn. Chỉ gọi khi có việc rời rạc như kết thúc ván hay đổi cài đặt, không gọi theo frame.
+ */
+export class SaveStore {
+  private slot: number;
+
+  constructor(private readonly storage: KeyValueStorage = new BrowserStorage()) {
+    const slot = Number(storage.get(ACTIVE_KEY));
+    this.slot = this.isSlot(slot) ? slot : 0;
+  }
+
+  get isPersistent(): boolean {
+    return this.storage.isPersistent;
+  }
+
+  loadSettings(): Settings {
+    return this.read(SETTINGS_KEY, SETTINGS_MIGRATIONS, sanitizeSettings) ?? { ...DEFAULT_SETTINGS };
+  }
+
+  /** Ghi phần muốn đổi vào cài đặt đang lưu. Trả về cài đặt đầy đủ sau khi đổi. */
+  changeSettings(changes: Partial<Settings>): Settings {
+    const settings = sanitizeSettings({ ...this.loadSettings(), ...changes });
+    this.write(SETTINGS_KEY, SETTINGS_MIGRATIONS, settings);
+    return settings;
+  }
+
+  /** Ô đang dùng, đếm từ 0. */
+  get activeSlot(): number {
+    return this.slot;
+  }
+
+  /** @returns false nếu không có ô đó */
+  selectSlot(slot: number): boolean {
+    if (!this.isSlot(slot)) return false;
+    this.slot = slot;
+    this.storage.set(ACTIVE_KEY, String(slot));
+    return true;
+  }
+
+  /** Null là ô trống. */
+  loadSlot(slot: number): SaveData | null {
+    return this.read(slotKey(slot), SLOT_MIGRATIONS, readSave);
+  }
+
+  loadSlots(): (SaveData | null)[] {
+    return Array.from({ length: SAVE_SLOTS }, (_, slot) => this.loadSlot(slot));
+  }
+
+  /** Xoá hẳn một ô, kể cả bản sao của dữ liệu hỏng. Cài đặt không bị ảnh hưởng. */
+  deleteSlot(slot: number): void {
+    if (!this.isSlot(slot)) return;
+    this.storage.remove(slotKey(slot));
+    this.storage.remove(slotKey(slot) + BACKUP_SUFFIX);
+  }
+
+  /** Nhớ nhân vật và màn vừa chọn. Ô trống thì được tạo ở đây. */
+  rememberChoice(slot: number, preset: PresetId, stage: StageId): void {
+    const records = this.loadSlot(slot)?.records ?? {};
+    this.writeSlot(slot, { preset, stage, playedAt: Date.now(), records });
+  }
+
+  /** Ghi kết quả một ván. Trả về những kỷ lục vừa bị phá. */
+  recordRun(slot: number, { stage, preset, isVictory, seconds, kills }: RunResult): RecordKind[] {
+    const save = this.loadSlot(slot) ?? { preset, stage, playedAt: 0, records: {} };
+    const old = save.records[stage]?.[preset] ?? { wins: 0, fastestWin: null, longestRun: 0, mostKills: 0 };
+    const broken: RecordKind[] = [];
+    const next = { ...old };
+    if (isVictory) {
+      next.wins++;
+      if (old.fastestWin === null || seconds < old.fastestWin) {
+        next.fastestWin = seconds;
+        broken.push('fastestWin');
+      }
+    }
+    if (seconds > old.longestRun) {
+      next.longestRun = seconds;
+      // Thắng thì điều đáng khoe là nhanh, không phải lâu.
+      if (!isVictory) broken.push('longestRun');
+    }
+    if (kills > old.mostKills) {
+      next.mostKills = kills;
+      broken.push('mostKills');
+    }
+    save.records[stage] = { ...save.records[stage], [preset]: next };
+    save.playedAt = Date.now();
+    this.writeSlot(slot, save);
+    return broken;
+  }
+
+  private isSlot(slot: number): boolean {
+    return Number.isInteger(slot) && slot >= 0 && slot < SAVE_SLOTS;
+  }
+
+  private writeSlot(slot: number, save: SaveData): void {
+    this.write(slotKey(slot), SLOT_MIGRATIONS, save);
+  }
+
+  private write(key: string, migrations: readonly Migration[], data: object): void {
+    this.storage.set(key, JSON.stringify({ version: migrations.length + 1, data }));
+  }
+
+  /** Dữ liệu hỏng, hoặc do bản game mới hơn ghi, thì cất một bản sao rồi coi như chưa có gì. */
+  private read<T>(key: string, migrations: readonly Migration[], parse: (data: Fields) => T): T | null {
+    const text = this.storage.get(key);
+    if (text === null) return null;
+    try {
+      const saved: unknown = JSON.parse(text);
+      if (!isFields(saved) || !isFields(saved.data)) throw new Error('Unexpected save format');
+      const { version } = saved;
+      if (typeof version !== 'number' || !Number.isInteger(version) || version < 1 || version > migrations.length + 1) {
+        throw new Error(`Unsupported save version: ${String(version)}`);
+      }
+      return parse(migrations.slice(version - 1).reduce((data, migrate) => migrate(data), saved.data));
+    } catch (error) {
+      console.warn(`Could not read ${key}, keeping a copy in ${key}${BACKUP_SUFFIX}`, error);
+      this.storage.set(key + BACKUP_SUFFIX, text);
+      return null;
+    }
+  }
+}

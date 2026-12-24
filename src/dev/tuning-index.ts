@@ -18,6 +18,9 @@ const UPGRADE_DATA = 'src/data/upgrades.ts';
 const ITEM_DATA = 'src/data/items.ts';
 const DRAGON = 'src/data/dragonPalm.ts';
 const SPRITE_FX = 'src/data/spriteEffects.ts';
+const MENU_BG = 'src/data/menuBackgrounds.ts';
+const MUSIC_DATA = 'src/data/music.ts';
+const SETTINGS = 'src/data/settings.ts';
 const LOCALE = 'src/data/locale.ts';
 const ANIMATOR = 'src/engine/character/CharacterAnimator.ts';
 const CONTROLLER = 'src/engine/character/CharacterController.ts';
@@ -190,7 +193,7 @@ export const TUNING: readonly TuningEntry[] = [
   {
     group: 'Camera và cảm giác va chạm', goal: 'Rung màn hình', file: ENGINE,
     symbols: ['SandboxEngine.shake', 'SandboxEngine.updateCamera'],
-    note: 'Mức rung của từng đòn là số truyền vào shake. Biên độ và tốc độ tắt nằm trong updateCamera. Hệ số chung là shake trong CAMERA_RANGES.',
+    note: 'Mức rung của từng đòn là số truyền vào shake. Biên độ và tốc độ tắt nằm trong updateCamera. Hệ số chung là thanh Rung màn hình trong cài đặt.',
   },
   { group: 'Camera và cảm giác va chạm', goal: 'Nhân vật nháy sáng khi trúng đòn', file: CONFIG, symbols: ['ANIMATION_TIMING.hitFlash'] },
   { group: 'Camera và cảm giác va chạm', goal: 'Sương mù bật hay tắt khi mở game', file: CAMERA, symbols: ['DEFAULT_FOG_ENABLED'], note: 'Trong game có công tắc ở panel Camera.' },
@@ -236,9 +239,14 @@ export const TUNING: readonly TuningEntry[] = [
 
   { group: 'Âm thanh', goal: 'Âm của từng hiệu ứng', file: AUDIO, symbols: ['AudioSFX.play'] },
   { group: 'Âm thanh', goal: 'Tiếng ngân khi niệm chiêu', file: AUDIO, symbols: ['AudioSFX.startChannel'] },
+  { group: 'Âm thanh', goal: 'Nhạc nền to nhỏ, và chuyển bản nhanh chậm', file: MUSIC_DATA, symbols: ['MUSIC_MIX'] },
   {
-    group: 'Âm thanh', goal: 'Âm lượng chung', file: AUDIO, symbols: ['AudioSFX.unlock', 'AudioSFX.setMuted'],
-    note: 'Cùng một con số nằm ở cả hai hàm, phải sửa cả hai.',
+    group: 'Âm thanh', goal: 'Bản nhạc nào ở đâu', file: MUSIC_DATA, symbols: ['MUSIC', 'MUSIC_OVERLAP'],
+    note: 'Giai điệu nằm trong scripts/music/tracks.ts, sửa xong chạy npm run music.',
+  },
+  {
+    group: 'Âm thanh', goal: 'Độ to tối đa', file: AUDIO, symbols: ['MASTER_GAIN'],
+    note: 'Nhân với thanh âm lượng trong cài đặt.',
   },
 
   { group: 'Đấu trường', goal: 'Kích thước sân', file: ARENA, symbols: ['ARENA_HALF_SIZE'], note: 'Tăng nhiều thì tăng cả khung bóng đổ và sương mù trong buildScene.' },
@@ -246,7 +254,10 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Đấu trường', goal: 'Màu rêu và nét khắc đá', file: ARENA, symbols: ['MOSS', 'CARVE_DARK', 'CARVE_LIGHT'] },
   { group: 'Đấu trường', goal: 'Cỡ trận đồ giữa sân', file: ARENA, symbols: ['MEDALLION_RADIUS'], note: 'Chỉ để trang trí.' },
 
-  { group: 'Điều khiển và giao diện', goal: 'Góc máy ở màn hình bắt đầu', file: CAMERA, symbols: ['MENU_CAMERA'] },
+  { group: 'Điều khiển và giao diện', goal: 'Góc máy lúc vừa vào ván', file: CAMERA, symbols: ['MENU_CAMERA'] },
+  { group: 'Điều khiển và giao diện', goal: 'Hình nền của menu và thời gian đổi hình', file: MENU_BG, symbols: ['MENU_BACKGROUNDS', 'MENU_BACKGROUND_SECONDS'] },
+  { group: 'Điều khiển và giao diện', goal: 'Mức mặc định và khoảng của các thanh trong cài đặt', file: SETTINGS, symbols: ['SETTING_RANGES', 'DEFAULT_SETTINGS'] },
+  { group: 'Điều khiển và giao diện', goal: 'Số ô lưu', file: SETTINGS, symbols: ['SAVE_SLOTS'], note: 'Giảm đi thì ô thừa bị ẩn, dữ liệu vẫn còn.' },
   { group: 'Điều khiển và giao diện', goal: 'Đổi phím', file: INPUT, symbols: ['MOVE_KEYS', 'ATTACK_KEY', 'PRESS_KEYS', 'BLOCK_KEY'], note: 'Sửa cả controlList trong locale.ts.' },
   { group: 'Điều khiển và giao diện', goal: 'Độ nhạy cần điều khiển cảm ứng', file: JOYSTICK, symbols: ['TRAVEL', 'DEAD_ZONE'] },
   { group: 'Điều khiển và giao diện', goal: 'Câu chữ trong game', file: LOCALE, symbols: ['vi', 'en', 'LOCALES'] },

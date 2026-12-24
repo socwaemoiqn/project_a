@@ -2,12 +2,13 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { version } from '../../package.json';
 import type { Lang, Strings } from '../data/locale';
 import type { EventBus } from '../engine/core/EventBus';
+import { TitleSpeakerIcon } from './TitleAssets';
+import { useSettings } from './useSettings';
 
 interface GameHUDProps {
   bus: EventBus;
   strings: Strings;
   lang: Lang;
-  onLangChange: (lang: Lang) => void;
 }
 
 const LANGS: readonly Lang[] = ['vi', 'en'];
@@ -16,7 +17,7 @@ const LANGS: readonly Lang[] = ['vi', 'en'];
 export const keepGameFocus = (event: MouseEvent): void => event.preventDefault();
 
 /** Máu, linh lực và số liệu của ván ở góc trên bên trái. Đồng hồ và thanh XP nằm ở `ProgressHUD`. */
-export function GameHUD({ bus, strings, lang, onLangChange }: GameHUDProps) {
+export function GameHUD({ bus, strings, lang }: GameHUDProps) {
   const [health, setHealth] = useState({ hp: 1, maxHp: 1 });
   const [combo, setCombo] = useState(0);
   const [wave, setWave] = useState(0);
@@ -67,7 +68,7 @@ export function GameHUD({ bus, strings, lang, onLangChange }: GameHUDProps) {
           <div><dt>{strings.enemies}</dt><dd><span ref={enemyText}>0</span></dd></div>
           <div><dt>{strings.kills}</dt><dd><span ref={killText}>0</span></dd></div>
         </dl>
-        <OptionsRow bus={bus} strings={strings} lang={lang} onLangChange={onLangChange} />
+        <OptionsRow bus={bus} strings={strings} lang={lang} />
         <p className="version">v{version}</p>
       </section>
 
@@ -89,27 +90,33 @@ export function GameHUD({ bus, strings, lang, onLangChange }: GameHUDProps) {
 }
 
 /** Tắt tiếng và đổi ngôn ngữ, dùng chung cho HUD và màn hình bắt đầu. */
-export function OptionsRow({ bus, strings, lang, onLangChange }: GameHUDProps) {
-  const [isMuted, setIsMuted] = useState(false);
-  useEffect(() => bus.on('mute:change', ({ muted }) => setIsMuted(muted), { replay: true }), [bus]);
+export function OptionsRow({ bus, strings, lang }: GameHUDProps) {
+  const { isMuted } = useSettings(bus);
   return (
     <div className="row">
-      <button type="button" onMouseDown={keepGameFocus} onClick={() => bus.emit('cmd:mute', { muted: !isMuted })}>
+      <button type="button" onMouseDown={keepGameFocus} onClick={() => bus.emit('cmd:settings', { isMuted: !isMuted })}>
+        <TitleSpeakerIcon muted={isMuted} />
         {isMuted ? strings.unmute : strings.mute}
       </button>
-      <div className="lang" role="group" aria-label={strings.language}>
-        {LANGS.map((id) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={lang === id}
-            onMouseDown={keepGameFocus}
-            onClick={() => onLangChange(id)}
-          >
-            {id.toUpperCase()}
-          </button>
-        ))}
-      </div>
+      <LangButtons bus={bus} strings={strings} lang={lang} />
+    </div>
+  );
+}
+
+export function LangButtons({ bus, strings, lang }: GameHUDProps) {
+  return (
+    <div className="lang" role="group" aria-label={strings.language}>
+      {LANGS.map((id) => (
+        <button
+          key={id}
+          type="button"
+          aria-pressed={lang === id}
+          onMouseDown={keepGameFocus}
+          onClick={() => bus.emit('cmd:settings', { lang: id })}
+        >
+          {id.toUpperCase()}
+        </button>
+      ))}
     </div>
   );
 }

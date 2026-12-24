@@ -4,38 +4,61 @@ import { DEFAULT_PRESET, SELECTABLE_PRESETS, type PresetId } from '../data/chara
 import type { Lang, Strings } from '../data/locale';
 import { STAGES, type StageId } from '../data/stages';
 import type { EngineEvents, EventBus, RunSummary } from '../engine/core/EventBus';
+import type { RecordKind, RunRecord } from '../engine/core/SaveStore';
+import { DamageTable } from './DamageTable';
 import { OptionsRow } from './GameHUD';
 import { formatTime } from './formatTime';
+import { MenuBackdrop } from './MenuBackdrop';
+import { SaveSlotsDialog } from './SaveSlotsDialog';
+import { SettingsDialog } from './SettingsDialog';
+import { RecordTrophyIcon } from './TitleAssets';
+import { TitleMark } from './TitleMark';
 
 interface MenuScreensProps {
   bus: EventBus;
   strings: Strings;
   lang: Lang;
-  onLangChange: (lang: Lang) => void;
   flow: EngineEvents['flow:change'];
 }
 
 const STAGE_IDS = Object.keys(STAGES) as StageId[];
 /** Bỏ qua mọi lần bấm trong khoảng này sau khi bảng tổng kết hiện ra, vì người chơi thường đang bấm chuột liên tục. */
 const INPUT_DELAY = 400;
+const RECORD_KINDS: readonly RecordKind[] = ['fastestWin', 'longestRun', 'mostKills'];
+
+/** Diệt nhiều nhất là số con, hai kỷ lục kia là số giây. */
+function formatRecord(kind: RecordKind, record: RunRecord): string {
+  const value = record[kind];
+  if (value === null) return '-';
+  return kind === 'mostKills' ? String(value) : formatTime(value);
+}
 
 /** Các màn hình ngoài ván: bắt đầu, thắng và thua. Màn hình tạm dừng nằm ở `PauseOverlay`. */
 export function MenuScreens(props: MenuScreensProps) {
-  const { bus, strings, flow } = props;
+  const { bus, strings, lang, flow } = props;
   if (flow.phase === 'MENU') return <StartScreen {...props} />;
   if (!flow.summary) return null;
-  return <SummaryScreen bus={bus} strings={strings} isVictory={flow.phase === 'VICTORY'} summary={flow.summary} />;
+  return <SummaryScreen bus={bus} strings={strings} lang={lang} isVictory={flow.phase === 'VICTORY'} summary={flow.summary} />;
 }
 
-/** Nhân vật đang chọn đứng trong sân phía sau menu, nên đổi lựa chọn là thấy ngay. */
-function StartScreen({ bus, strings, lang, onLangChange, flow }: MenuScreensProps) {
+/** Menu nằm bên trái, trên hình nền luân phiên. */
+function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
   const [preset, setPreset] = useState<PresetId>(DEFAULT_PRESET);
   const [stage, setStage] = useState<StageId>(flow.stage);
+  const [save, setSave] = useState<EngineEvents['save:change'] | null>(null);
+  const [dialog, setDialog] = useState<'slots' | 'settings' | null>(null);
+  const record = save?.slots[save.slot]?.records[stage]?.[preset];
 
   useEffect(() => bus.on('preset:change', (event) => setPreset(event.preset), { replay: true }), [bus]);
 
+  useEffect(() => bus.on('save:change', setSave, { replay: true }), [bus]);
+
+  // Đổi ô lưu thì engine báo lại màn đã chọn lần trước của ô đó.
+  useEffect(() => setStage(flow.stage), [flow]);
+
   return (
     <main className="start-screen">
+      <MenuBackdrop />
       <form
         className="start-menu"
         onSubmit={(event) => {
@@ -43,32 +66,47 @@ function StartScreen({ bus, strings, lang, onLangChange, flow }: MenuScreensProp
           bus.emit('cmd:start', { stage });
         }}
       >
-        <h1>{strings.title}</h1>
+        <TitleMark title={strings.title} lines={strings.titleLines} />
         <p className="start-tagline">{strings.tagline}</p>
         {SELECTABLE_PRESETS.length > 1 && (
-          <>
-            <h2 id="start-character">{strings.character}</h2>
-            <div className="choice-grid" role="group" aria-labelledby="start-character">
-              {SELECTABLE_PRESETS.map((id) => (
-                <button key={id} type="button" aria-pressed={preset === id} onClick={() => bus.emit('cmd:preset', { preset: id })}>
-                  {strings.presets[id]}
-                </button>
-              ))}
-            </div>
-          </>
+          <div className="choice-grid" role="group" aria-label={strings.character}>
+            {SELECTABLE_PRESETS.map((id) => (
+              <button key={id} type="button" aria-pressed={preset === id} onClick={() => bus.emit('cmd:preset', { preset: id })}>
+                {strings.presets[id]}
+              </button>
+            ))}
+          </div>
         )}
-        <h2 id="start-stage">{strings.stage}</h2>
-        <div className="choice-grid" role="group" aria-labelledby="start-stage">
+        <div className="choice-grid" role="group" aria-label={strings.stage}>
           {STAGE_IDS.map((id) => (
             <button key={id} type="button" aria-pressed={stage === id} onClick={() => setStage(id)}>
               {strings.stages[id]} <small>{formatTime(STAGES[id].durationMinutes * 60)}</small>
             </button>
           ))}
         </div>
+        {record ? (
+          <div className="record-box">
+            <RecordTrophyIcon hasRecord />
+            <dl className="record-list" aria-label={strings.records}>
+              {RECORD_KINDS.map((kind) => (
+                <div key={kind}><dt>{strings.recordKinds[kind]}</dt><dd>{formatRecord(kind, record)}</dd></div>
+              ))}
+              <div><dt>{strings.wins}</dt><dd>{record.wins}</dd></div>
+            </dl>
+          </div>
+        ) : <p className="no-records"><RecordTrophyIcon hasRecord={false} />{strings.noRecords}</p>}
         <button type="submit" className="primary" autoFocus>{strings.start}</button>
-        <OptionsRow bus={bus} strings={strings} lang={lang} onLangChange={onLangChange} />
+        <div className="menu-links">
+          <button type="button" onClick={() => setDialog('slots')}>{strings.slots}{save && ` ${save.slot + 1}`}</button>
+          <button type="button" onClick={() => setDialog('settings')}>{strings.settings}</button>
+        </div>
+        <OptionsRow bus={bus} strings={strings} lang={lang} />
         <p className="version">v{version}</p>
       </form>
+      {dialog === 'slots' && save && (
+        <SaveSlotsDialog bus={bus} strings={strings} lang={lang} save={save} onClose={() => setDialog(null)} />
+      )}
+      {dialog === 'settings' && <SettingsDialog bus={bus} strings={strings} onClose={() => setDialog(null)} />}
     </main>
   );
 }
@@ -76,11 +114,12 @@ function StartScreen({ bus, strings, lang, onLangChange, flow }: MenuScreensProp
 interface SummaryScreenProps {
   bus: EventBus;
   strings: Strings;
+  lang: Lang;
   isVictory: boolean;
   summary: RunSummary;
 }
 
-function SummaryScreen({ bus, strings, isVictory, summary }: SummaryScreenProps) {
+function SummaryScreen({ bus, strings, lang, isVictory, summary }: SummaryScreenProps) {
   const dialog = useRef<HTMLDivElement>(null);
   const openedAt = useRef(0);
 
@@ -103,6 +142,13 @@ function SummaryScreen({ bus, strings, isVictory, summary }: SummaryScreenProps)
           <div><dt>{strings.kills}</dt><dd>{summary.kills}</dd></div>
           <div><dt>{strings.level}</dt><dd>{summary.level}</dd></div>
         </dl>
+        {summary.newRecords.length > 0 && (
+          <p className="new-record">
+            {strings.newRecord} {summary.newRecords.map((kind) => strings.recordKinds[kind]).join(', ')}
+          </p>
+        )}
+        {summary.isAssisted && <p>{strings.assisted}</p>}
+        <DamageTable strings={strings} lang={lang} damage={summary.damage} />
         <div className="summary-actions">
           <button type="button" className="primary" onClick={afterDelay(() => bus.emit('cmd:restart', {}))}>{strings.playAgain}</button>
           <button type="button" onClick={afterDelay(() => bus.emit('cmd:menu', {}))}>{strings.toMenu}</button>

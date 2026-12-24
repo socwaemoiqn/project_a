@@ -4,6 +4,46 @@ Số version hiện ở panel bên trái của game, đọc từ `package.json`.
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.24.0 - 2026-12-24 12:36 - Nâng cấp menu và cài đặt
+
+- [Sửa lỗi] Thanh Rung màn hình ở 100% giờ nằm đúng cuối thanh. Mức cao nhất là 100%, ai đang để cao hơn sẽ về 100%.
+- [Giao diện] Hộp thoại có bốn góc mây và nút ✕. Cài đặt chia hai nhóm, và ba thanh âm lượng mờ đi khi tắt tiếng.
+- [Giao diện] Menu có hạt linh khí trôi, vệt sáng lướt qua nút Bắt đầu, khung kỷ lục có hình cúp, nút tiếng có hình loa và nút đổi ngôn ngữ liền khối.
+- [Giao diện] Lớp tối sau menu ôm theo bề rộng menu, để chữ dễ đọc mà cảnh bên phải vẫn sáng.
+
+## 0.23.0 - 2026-12-24 12:19 - Nghịch Trần Giới
+
+- [Tính năng] Game có tên mới là Nghịch Trần Giới. Bản lưu cũ vẫn dùng được.
+- [Giao diện] Màn hình bắt đầu có ba hình nền thay nhau hiện dần, mỗi hình 9 giây.
+- [Giao diện] Các nút menu là biển ngọc và biển sơn son viền vàng, hai đầu hình mây. Hộp thoại Ô lưu và Cài đặt đổi theo.
+- [Giao diện] Ở menu, game không còn vẽ sân đấu phía sau hình nền, nên máy đỡ nóng hơn.
+
+## 0.22.0 - 2026-12-24 11:28 - Menu mới hình lá bùa
+
+- [Giao diện] Màn hình bắt đầu là một lá bùa giấy vàng treo từ mép trên. Tên game vẽ bằng nét kiếm, màn đang chọn được khoanh son.
+- [Giao diện] Ô lưu, Cài đặt, tắt tiếng và ngôn ngữ gom về một thanh nhỏ ở góc. Hai hộp thoại Ô lưu và Cài đặt cũng theo kiểu giấy bùa.
+- [Giao diện] Trên điện thoại cầm dọc, camera hạ thấp để thấy trọn nhân vật phía trên lá bùa. Cầm ngang thì menu vừa một màn hình, không phải cuộn.
+
+## 0.21.1 - 2026-12-24 11:19 - Sửa lỗi sau khi review phần lưu và nhạc
+
+- [Sửa lỗi] Chuyển bản nhạc ngay lúc nhạc đang to dần không còn tiếng bụp.
+- [Save] Mở game ở hai tab không còn làm mất cài đặt của nhau, và kỷ lục không bị ghi sang ô mà tab kia vừa chọn.
+- [Sửa lỗi] Ván dùng nút thử trạng thái trong Debug không còn được tính kỷ lục, vì nút đó bỏ qua hồi chiêu.
+
+## 0.21.0 - 2026-12-24 11:04 - Nhạc nền
+
+- [Tính năng] Có nhạc nền ở menu, trong màn và lúc đánh boss. Nhạc chuyển bản bằng cách mờ dần, nhỏ lại khi tạm dừng hoặc lên cấp, và dừng khi tab bị ẩn.
+- [Giao diện] Thêm thanh âm lượng nhạc trong cài đặt.
+- [Công cụ dev] Lệnh `npm run music` tạo lại nhạc từ bản nhạc trong `scripts/music/`.
+
+## 0.20.0 - 2026-12-24 10:49 - Ô lưu, cài đặt, kỷ lục và bảng sát thương
+
+- [Save] Có 3 ô lưu, tự lưu. Tải lại trang vẫn giữ cài đặt, màn đã chọn và kỷ lục. Bản lưu hỏng không làm game lỗi, và được giữ một bản sao.
+- [Tính năng] Kỷ lục theo từng màn và nhân vật: thắng nhanh nhất, sống lâu nhất, diệt nhiều nhất, số lần thắng. Ván dùng công cụ Debug không được tính.
+- [Tính năng] Bảng tổng kết cho biết từng vũ khí và chiêu gây bao nhiêu sát thương, tỉ lệ và mỗi giây.
+- [Giao diện] Màn hình cài đặt mở từ menu và lúc tạm dừng: âm lượng tổng, hiệu ứng, rung màn hình, tắt tiếng, ngôn ngữ. Thanh rung chuyển từ Debug sang đây.
+- [Công cụ dev] Lệnh `npm run playtest` tự chơi thử các tình huống chính.
+
 ## 0.19.0 - 2026-12-24 10:24 - Trang dev xem được trên host
 
 - [Công cụ dev] Mở được `#/dev` trên bản đưa lên host, không chỉ khi chạy trên máy. Trang dev được tải riêng nên người chơi không phải tải theo.

@@ -1,7 +1,7 @@
 import self from './sources.ts?raw';
 
 // Giữ hai mẫu này giống với scripts/check-dev-docs.mjs.
-const modules = import.meta.glob<string>(['/src/**/*.{ts,tsx,css}', '/scripts/**/*.mjs'], {
+const modules = import.meta.glob<string>(['/src/**/*.{ts,tsx,css}', '/scripts/**/*.{mjs,ts}'], {
   query: '?raw',
   import: 'default',
   eager: true,

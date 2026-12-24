@@ -1,0 +1,65 @@
+import type { Strings } from '../data/locale';
+import { SETTING_RANGES, type SettingSlider } from '../data/settings';
+import type { EventBus } from '../engine/core/EventBus';
+import { Dialog } from './Dialog';
+import { LangButtons } from './GameHUD';
+import { useSettings } from './useSettings';
+
+interface SettingsDialogProps {
+  bus: EventBus;
+  strings: Strings;
+  onClose: () => void;
+}
+
+const VOLUME_SLIDERS: readonly SettingSlider[] = ['volume', 'music', 'sfx'];
+
+/** Màn hình cài đặt, mở từ màn hình bắt đầu và bảng tạm dừng. Mọi thay đổi có tác dụng và được lưu ngay. */
+export function SettingsDialog({ bus, strings, onClose }: SettingsDialogProps) {
+  const settings = useSettings(bus);
+
+  const slider = (key: SettingSlider) => {
+    const id = `setting-${key}`;
+    const { min, max, step } = SETTING_RANGES[key];
+    return (
+      <div key={key}>
+        <label className="meter-label" htmlFor={id}>
+          <span>{strings.settingSliders[key]}</span>
+          <output htmlFor={id}>{Math.round(settings[key] * 100)}%</output>
+        </label>
+        <input
+          id={id}
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={settings[key]}
+          onChange={(event) => bus.emit('cmd:settings', { [key]: Number(event.target.value) })}
+        />
+      </div>
+    );
+  };
+
+  return (
+    <Dialog title={strings.settings} closeLabel={strings.close} onClose={onClose}>
+      <div className="setting-group" role="group" aria-label={strings.settingGroups.sound}>
+        {/* Chỉ làm mờ, vẫn kéo được, để chỉnh sẵn âm lượng trước khi bật tiếng lại. */}
+        <div className="volume-sliders" data-muted={settings.isMuted}>{VOLUME_SLIDERS.map(slider)}</div>
+        <label className="toggle">
+          <input
+            type="checkbox"
+            checked={settings.isMuted}
+            onChange={(event) => bus.emit('cmd:settings', { isMuted: event.target.checked })}
+          />
+          {strings.mute}
+        </label>
+      </div>
+      <div className="setting-group" role="group" aria-label={strings.settingGroups.experience}>
+        {slider('shake')}
+        <div className="row">
+          <span>{strings.language}</span>
+          <LangButtons bus={bus} strings={strings} lang={settings.lang} />
+        </div>
+      </div>
+    </Dialog>
+  );
+}
