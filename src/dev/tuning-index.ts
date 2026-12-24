@@ -190,7 +190,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Kỹ năng thường và lên cấp', goal: 'Thẻ Nghịch Thiên ra từ cấp mấy, tỉ lệ bao nhiêu', file: UPGRADE_DATA, symbols: ['PACT_OFFER'] },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Thiên lôi của Thiên Phạt: nhịp, số tia, sát thương', file: TRIBULATION_DATA, symbols: ['TRIBULATION'] },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Hồi máu khi đã học hết', file: UPGRADE_DATA, symbols: ['MAXED_HEAL'] },
-  { group: 'Kỹ năng thường và lên cấp', goal: 'Tầm hút và tốc độ bay của Linh Thạch', file: UPGRADE_DATA, symbols: ['XP_ORB'] },
+  { group: 'Kỹ năng thường và lên cấp', goal: 'Tầm hút, tốc độ và đường bay cong của Linh Thạch', file: UPGRADE_DATA, symbols: ['XP_ORB'] },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Màu và cỡ Linh Thạch', file: UPGRADE_DATA, symbols: ['ORB_TIERS'] },
 
   { group: 'Tinh anh và rương', goal: 'Tinh anh nào ra, ở phút mấy', file: STAGE_DATA, symbols: ['STAGES'], note: 'Trường champions. at là phần thời gian đã qua của màn, 0..1.' },

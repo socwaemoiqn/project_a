@@ -541,9 +541,14 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/systems/skills/FlyingBehaviors.ts', 'src/engine/systems/EnemyBulletSystem.ts', 'src/data/skills.ts'],
   },
   'src/engine/entities/XPOrb.ts': {
-    summary: 'Một viên Linh Thạch: nảy ra, bị hút về người chơi và gộp XP.',
-    tweaks: ['Nảy bao lâu, nằm cao bao nhiêu: POP_TIME, REST_HEIGHT.', 'Màu và cỡ theo bậc: ORB_TIERS trong upgrades.ts.'],
+    summary: 'Một viên Linh Thạch: văng ra từ quái, nằm lấp lánh, lượn cong về người chơi và gộp XP.',
+    tweaks: ['Văng ra bao lâu, cao bao nhiêu: POP_TIME, FIRST_HOP_HEIGHT, SECOND_HOP_HEIGHT.', 'Nhấp nhô khi nằm: BOB_HEIGHT, BOB_SPEED.', 'Ánh sao lóe bao lâu một lần: TWINKLE_GAP, TWINKLE_TIME.', 'Đường cong và tốc độ khi bay: XP_ORB trong upgrades.ts.', 'Màu và cỡ theo bậc: ORB_TIERS trong upgrades.ts.'],
     related: ['src/engine/systems/PickupSystem.ts', 'src/data/upgrades.ts'],
+  },
+  'src/engine/entities/GlowBatch.ts': {
+    summary: 'Vẽ nhiều quầng sáng cùng hình bằng một InstancedMesh: ánh sao, vệt bay và quầng chớp của Linh Thạch.',
+    tweaks: ['Hình vẽ: paintStreak, paintStar, paintHalo.', 'Cỡ và độ sáng không nằm ở đây mà ở STAR, STREAK, FLASH trong PickupSystem.ts.'],
+    related: ['src/engine/systems/PickupSystem.ts', 'src/engine/entities/SpriteBatch.ts'],
   },
   'src/engine/entities/SpriteBatch.ts': {
     summary: 'Vẽ nhiều tấm pixel art giống nhau bằng một InstancedMesh, dùng cho phi kiếm, bánh xe lửa và Linh Thạch.',
@@ -642,9 +647,9 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/baguaStrike.ts', 'src/engine/character/CharacterController.ts', 'src/engine/systems/CombatSystem.ts'],
   },
   'src/engine/systems/PickupSystem.ts': {
-    summary: 'Linh Thạch trên sân: rơi ra khi quái chết, hút về và báo XP cho engine.',
-    tweaks: ['Hình viên đá: GEM, GEM_COLORS.', 'Lực hút và tầm hút: XP_ORB trong upgrades.ts.'],
-    related: ['src/engine/entities/XPOrb.ts', 'src/data/upgrades.ts'],
+    summary: 'Linh Thạch trên sân: rơi ra khi quái chết, hút về và báo XP cho engine. Vẽ cả ánh sao, vệt bay và quầng chớp khi nhặt.',
+    tweaks: ['Hình viên đá: GEM, GEM_COLORS.', 'Ánh sao, vệt bay, quầng chớp quanh người: STAR, STREAK, FLASH.', 'Lực hút và tầm hút: XP_ORB trong upgrades.ts.'],
+    related: ['src/engine/entities/XPOrb.ts', 'src/engine/entities/GlowBatch.ts', 'src/data/upgrades.ts'],
   },
   'src/engine/systems/ItemSystem.ts': {
     summary: 'Vật phẩm hiếm trên sân: rơi khi quái chết, nằm chờ và biến mất khi người chơi đi tới nhặt.',

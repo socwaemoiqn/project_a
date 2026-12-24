@@ -69,11 +69,18 @@ export const XP_ORB = {
   /** Bán kính hút gốc, đo từ tâm người chơi. */
   magnetRadius: 2.2,
   collectRadius: 0.5,
-  /** Viên bị hút tăng tốc dần cho tới `maxSpeed`. */
-  acceleration: 34,
+  /** Viên bị hút tăng tốc dần cho tới `maxSpeed`. Gia tốc lúc đầu, và phần tăng thêm sau mỗi giây bay. */
+  acceleration: 10,
+  accelerationGain: 80,
   maxSpeed: 17,
-  /** Rơi lệch khỏi chỗ quái chết tối đa chừng này. */
-  scatter: 0.35,
+  /** Góc lệch khỏi người chơi lúc bắt đầu bay, tính bằng radian. Trên π/2 thì viên đá bật ra ngoài một chút. */
+  curveAngle: 2.2,
+  /** Góc lệch về 0 sau chừng này giây, cộng thêm theo mỗi đơn vị khoảng cách để viên ở xa cũng lượn. */
+  curveTime: 0.45,
+  curveTimePerUnit: 0.02,
+  /** Văng khỏi chỗ quái chết một khoảng ngẫu nhiên giữa hai số này. */
+  scatterMin: 0.35,
+  scatterMax: 0.8,
 } as const;
 
 /** Màu và cỡ theo lượng XP của viên, xếp từ thấp đến cao: lam, ngọc, kim. */

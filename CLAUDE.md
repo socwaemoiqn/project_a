@@ -57,7 +57,7 @@ src/engine/      TypeScript + Three.js thuần. Không bao giờ import React ha
   character/     CharacterPartsFactory, ModularCharacterRig, SpriteSheetRig, CharacterAnimator,
                  CharacterController
   entities/      Enemy (trạng thái một con quái), EnemyRenderer (vẽ cả bầy), EnemyHealthBars (thanh máu trên đầu quái), enemyArt, enemyPose (chọn dáng trong ảnh vẽ), dragonArt,
-                 Projectile (phi kiếm), XPOrb (Linh Thạch), SpriteBatch (vẽ hai loại này)
+                 Projectile (phi kiếm), XPOrb (Linh Thạch), SpriteBatch (vẽ hai loại này), GlowBatch (quầng sáng, vệt bay)
   systems/       SpawnSystem (đợt quái, di chuyển, tách bầy), CombatSystem (sát thương hai chiều),
                  DamageLedger (sát thương theo nguồn), EnemyAttackSystem (đòn riêng có cảnh báo), AttackSlot (một chỗ ra đòn), FrenzySystem (tuyệt kỹ tối thượng của boss), EnemyBulletSystem (đạn của quái),
                  BossSystem (cảnh báo, giáng lâm), ChampionSystem (tinh anh theo lịch của màn), ChestSystem (rương trên sân), SkyStrikes (thiên lôi có cảnh báo, dùng lại được), TribulationSystem (nhịp Thiên Phạt), EnemyAuraSystem (lửa quanh con đang nổi giận), OffscreenTracker (hướng quái ngoài khung hình),
