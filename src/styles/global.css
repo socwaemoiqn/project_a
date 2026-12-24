@@ -1956,6 +1956,13 @@ li.battle-slot:not([data-skill]) {
   color: var(--muted);
 }
 
+/* Thiếu linh lực để lướt. */
+.battle-action[data-starved='true'] {
+  --icon: #ff7a66;
+  border-color: #c8412f;
+  box-shadow: 0 0 8px rgb(232 67 60 / 60%), inset 0 0 8px rgb(0 0 0 / 70%);
+}
+
 .battle-action:not([data-locked]):hover {
   background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--icon) 44%, #0b2021), #0d2627);
 }

@@ -268,8 +268,8 @@ export class TrainingDummy implements CombatTarget {
       this.projectileTravel = 0;
       return;
     }
-    vfx.slash(this.aimOrigin, billboard, this.facing, 0, slash.radius, STRIKE_COLOR);
-    vfx.slash(this.aimOrigin, billboard, this.facing === 1 ? -1 : 1, 1, slash.radius, STRIKE_COLOR);
+    vfx.slash(this.aimOrigin, billboard, this.facing, 0, 0, slash.radius, STRIKE_COLOR);
+    vfx.slash(this.aimOrigin, billboard, -this.facing, 0, 1, slash.radius, STRIKE_COLOR);
     vfx.shockwave(this.aimOrigin.x, this.aimOrigin.z, slash.radius, STRIKE_COLOR);
     vfx.mistRing(this.aimOrigin.x, this.aimOrigin.z, slash.radius * 0.6, 10);
     const dx = playerPosition.x - this.aimOrigin.x;

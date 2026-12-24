@@ -40,19 +40,25 @@ export const DASH = {
   /** Bất tử tính từ lúc bắt đầu lướt. Dài hơn `duration` một chút để kịp đứng vững. */
   invulnerable: 0.28,
   cooldown: 1.4,
+  /** Giữ phím thì lướt thêm tối đa chừng này phần của `distance`, cùng tốc độ. Thời gian bất tử dài thêm theo. */
+  stretch: 0.5,
+  /** Linh lực cần có và tiêu hao cho một cú lướt ngắn. Mỗi cú lướt cũng ngừng hồi linh lực trong `GUARD.regenDelay` giây. */
+  cost: 25,
+  /** Linh lực tốn thêm khi lướt hết phần kéo dài. Lướt thêm nửa chừng thì tốn theo tỉ lệ. */
+  stretchCost: 10,
 } as const;
 
 /** Máu còn từ tỉ lệ này trở xuống thì màn hình hiện viền đỏ. */
 export const LOW_HP_RATIO = 0.3;
 
-/** Linh lực của trận hộ thân, dùng chung cho mọi nhân vật. Cạn thì trận vỡ và không đỡ được một lúc. */
+/** Linh lực, dùng cho trận hộ thân và lướt né, chung cho mọi nhân vật. Đỡ đến cạn thì trận vỡ và không đỡ được một lúc. */
 export const GUARD = {
   max: 100,
   /** Tiêu hao mỗi giây khi giữ đỡ, và mỗi lần đỡ trúng đòn: phần cố định cộng với sát thương gốc nhân hệ số. */
   holdCost: 9,
   hitCost: 8,
   hitCostPerDamage: 0.8,
-  /** Hồi bao nhiêu mỗi giây, sau khi đã hạ trận được chừng này giây. */
+  /** Hồi bao nhiêu mỗi giây, sau khi đã hạ trận hoặc bắt đầu lướt được chừng này giây. */
   regen: 24,
   regenDelay: 0.6,
   /** Trận vỡ phải hồi đến mức này mới dựng lại được. */
@@ -66,7 +72,7 @@ export const GUARD = {
 export interface WeaponPreset {
   /** Tầm đánh cận chiến theo đơn vị world, đo từ tâm nhân vật. */
   reach: number;
-  /** Nửa góc (radian) của hình nón tấn công quanh hướng quay mặt. */
+  /** Nửa góc (radian) của hình quạt tấn công quanh hướng chém. */
   halfArc: number;
   damage: number;
   slashColor: number;

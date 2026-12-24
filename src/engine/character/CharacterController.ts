@@ -45,7 +45,8 @@ export interface CharacterModifiers {
 
 /** Các phản ứng phía game. Engine nối chúng với VFX, âm thanh, camera và UI. */
 export interface CharacterHooks {
-  onAttack(step: 0 | 1): void;
+  /** Nhát chém vừa tới lúc trúng đòn, theo hướng đã chuẩn hoá trên mặt sàn. */
+  onAttack(step: 0 | 1, aimX: number, aimZ: number): void;
   /** Vừa bắt đầu vận một chiêu. */
   onCast(kind: CastKind): void;
   onSlam(): void;
@@ -111,13 +112,21 @@ export class CharacterController {
   /** Số giây còn lại của cú lướt đang diễn ra. */
   private dashTime = 0;
   private dashRest = 0;
+  /** Số giây cú lướt còn kéo dài thêm được nếu vẫn giữ phím. */
+  private dashStretch = 0;
   private readonly dashDirection = new THREE.Vector2();
+  /** Hướng ngắm của `resolveAim` gần nhất, đã chuẩn hoá. */
+  private readonly aim = new THREE.Vector2(1, 0);
+  /** Hướng của nhát chém đang diễn ra, chốt lúc bắt đầu vung. */
+  private readonly attackAim = new THREE.Vector2(1, 0);
   private spirit: number = GUARD.max;
   private isBroken = false;
   /** Số giây kể từ lúc dựng trận. Infinity khi lần dựng này không được tính đỡ hoàn hảo. */
   private blockAge = Infinity;
   /** Số giây kể từ lúc hạ trận. */
   private restTime = Infinity;
+  /** Số giây linh lực còn ngừng hồi vì vừa lướt. */
+  private spiritPause = 0;
   private forcedMove = 0;
   private forcedBlock = 0;
   private readonly velocity = new THREE.Vector2();
@@ -138,7 +147,7 @@ export class CharacterController {
     this.rig = new ModularCharacterRig(assets, preset);
     this.position = this.rig.root.position;
     this.animator = new CharacterAnimator({
-      onHitFrame: (step) => hooks.onAttack(step),
+      onHitFrame: (step) => hooks.onAttack(step, this.attackAim.x, this.attackAim.y),
       onCastHold: () => {
         this.baguaRest = BAGUA_STRIKE.cooldown * this.modifiers.cooldown;
         this.isBlinking = true;
@@ -241,7 +250,14 @@ export class CharacterController {
   get isDashing(): boolean {
     return this.dashTime > 0;
   }
-  /** Linh lực còn lại của trận hộ thân, 0..1. */
+  /** Hướng rồng sẽ bay nếu đẩy chưởng ra lúc này. Null khi không vận Giáng Long Chưởng. */
+  get dragonAim(): Readonly<THREE.Vector2> | null {
+    return this.isAimingDragon ? this.aim : null;
+  }
+  private get isAimingDragon(): boolean {
+    return this.animator.castKind === 'palm' && this.animator.channel > 0;
+  }
+  /** Linh lực còn lại, 0..1. */
   get guardRatio(): number {
     return this.spirit / GUARD.max;
   }
@@ -256,7 +272,7 @@ export class CharacterController {
     this.rig.setPreset(preset);
     this.clearForced();
     this.animator.reset();
-    this.cooldown = this.dragonRest = this.baguaRest = this.dashRest = this.dashTime = 0;
+    this.cooldown = this.dragonRest = this.baguaRest = this.dashRest = this.dashTime = this.dashStretch = this.spiritPause = 0;
     this.invulnerable = 0;
     this.isBlinking = false;
     this.velocity.set(0, 0);
@@ -392,6 +408,7 @@ export class CharacterController {
     const { state } = this.animator;
     const isTurnLocked = state === 'ATTACK' || state === 'HIT' || state === 'CAST_SKILL';
     if (!isTurnLocked) this.face(moveX, FACING_DEADZONE);
+    if (this.isAimingDragon) this.face(this.resolveAim('dragon').x, AIM_DEADZONE);
 
     if (this.dashTime > 0) {
       this.advanceDash(dt);
@@ -444,7 +461,7 @@ export class CharacterController {
     }
     if (this.dragonBuffer > 0 && this.dragonRest === 0 && this.animator.requestCast('palm')) {
       this.dragonBuffer = 0;
-      this.face(this.intent.moveX, AIM_DEADZONE);
+      this.face(this.resolveAim('dragon').x, AIM_DEADZONE);
       this.hooks.onCast('palm');
     }
     if (this.baguaBuffer > 0 && this.baguaRest === 0 && this.animator.requestCast('bagua')) {
@@ -453,7 +470,7 @@ export class CharacterController {
     }
     if ((this.attackBuffer > 0 || this.intent.attackHeld) && this.animator.requestAttack()) {
       this.attackBuffer = 0;
-      this.face(this.intent.moveX, AIM_DEADZONE);
+      this.face(this.attackAim.copy(this.resolveAim('attack')).x, AIM_DEADZONE);
     }
     this.slamBuffer -= dt;
     this.dragonBuffer -= dt;
@@ -461,20 +478,27 @@ export class CharacterController {
     this.attackBuffer -= dt;
   }
 
-  /** Hướng chưởng chốt đúng lúc đẩy ra: theo hướng đang đi, hoặc theo hướng mặt khi đứng yên. */
-  private releaseDragon(): void {
-    this.dragonRest = DRAGON_PALM.cooldown * this.modifiers.cooldown;
-    const { moveX, moveZ } = this.intent;
+  /** Hướng của một đòn: về phía con trỏ nếu ngắm bằng chuột, không thì theo hướng đang đi, đứng yên thì theo hướng mặt. */
+  private resolveAim(action: 'attack' | 'dragon'): THREE.Vector2 {
+    const { intent, aim } = this;
+    if (intent.readAim(action, this.position, aim)) return aim;
+    const { moveX, moveZ } = intent;
     const length = Math.hypot(moveX, moveZ);
-    this.face(moveX, AIM_DEADZONE);
-    if (length > 0.01) this.hooks.onDragonPalm(moveX / length, moveZ / length);
-    else this.hooks.onDragonPalm(this.facing, 0);
+    return length > 0.01 ? aim.set(moveX / length, moveZ / length) : aim.set(this.facing, 0);
   }
 
-  /** Lướt ngắt được đòn chém và thế đỡ, nhưng không ngắt được chiêu và lúc đang trúng đòn. */
+  /** Hướng chưởng chốt đúng lúc đẩy ra. */
+  private releaseDragon(): void {
+    this.dragonRest = DRAGON_PALM.cooldown * this.modifiers.cooldown;
+    const { x, y } = this.resolveAim('dragon');
+    this.face(x, AIM_DEADZONE);
+    this.hooks.onDragonPalm(x, y);
+  }
+
+  /** Lướt ngắt được đòn chém và thế đỡ, nhưng không ngắt được chiêu và lúc đang trúng đòn. Trận vỡ vẫn lướt được nếu đủ linh lực. */
   private get canDash(): boolean {
     const { state } = this.animator;
-    return this.dashRest === 0 && state !== 'HIT' && state !== 'CAST_SKILL';
+    return this.dashRest === 0 && this.spirit >= DASH.cost && state !== 'HIT' && state !== 'CAST_SKILL';
   }
 
   /** Lướt theo hướng đang đi, hoặc theo hướng mặt khi đứng yên. */
@@ -487,13 +511,29 @@ export class CharacterController {
     this.clearForced();
     this.face(this.dashDirection.x, AIM_DEADZONE);
     this.dashTime = DASH.duration;
+    this.dashStretch = DASH.duration * DASH.stretch;
     this.dashRest = DASH.cooldown;
+    this.spirit -= DASH.cost;
+    this.spiritPause = GUARD.regenDelay;
     this.invulnerable = Math.max(this.invulnerable, DASH.invulnerable);
     this.knockback.set(0, 0);
     this.hooks.onDash();
   }
 
+  /** Hết quãng lướt ngắn mà vẫn giữ phím thì lướt tiếp, tới khi thả phím, hết phần kéo dài hoặc hết linh lực. */
+  private stretchDash(seconds: number): void {
+    const costPerSecond = DASH.stretchCost / (DASH.duration * DASH.stretch);
+    const time = Math.min(seconds, this.dashStretch, this.spirit / costPerSecond);
+    this.dashStretch -= time;
+    this.dashTime += time;
+    this.invulnerable += time;
+    this.spirit = Math.max(0, this.spirit - time * costPerSecond);
+  }
+
   private advanceDash(dt: number): void {
+    if (!this.intent.dashHeld) this.dashStretch = 0;
+    // Kéo dài trước một frame, để cú lướt không bị ngắt giữa chừng.
+    if (this.dashTime <= dt) this.stretchDash(dt);
     const time = Math.min(dt, this.dashTime);
     this.dashTime -= time;
     const distance = (DASH.distance / DASH.duration) * time;
@@ -508,13 +548,14 @@ export class CharacterController {
   }
 
   private updateGuard(dt: number): void {
+    this.spiritPause = Math.max(0, this.spiritPause - dt);
     if (this.animator.state === 'BLOCK') {
       this.blockAge += dt;
       this.drainGuard(GUARD.holdCost * dt);
       return;
     }
     this.restTime += dt;
-    if (this.restTime < GUARD.regenDelay) return;
+    if (this.restTime < GUARD.regenDelay || this.spiritPause > 0) return;
     this.spirit = Math.min(GUARD.max, this.spirit + GUARD.regen * dt);
     if (this.spirit >= GUARD.recoverAt) this.isBroken = false;
   }

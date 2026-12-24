@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ENEMIES, HORDE, HORDE_COMBAT, type EnemyDefinition, type EnemyId, type EnemySpecial } from '../../data/enemies';
+import { ENEMIES, ENEMY_HEALTH_BAR, HORDE, HORDE_COMBAT, type EnemyDefinition, type EnemyId, type EnemySpecial } from '../../data/enemies';
 import type { IncomingHit } from '../character/CharacterController';
 import type { Poolable } from '../core/ObjectPool';
 import type { CombatTarget } from '../systems/CombatSystem';
@@ -52,6 +52,8 @@ export class Enemy implements CombatTarget, Poolable {
   flash = 0;
   /** Phần hình đã tan biến, 0..1. */
   dissolve = 0;
+  /** Số giây thanh máu trên đầu còn hiện, 0 là ẩn. */
+  healthBarTime = 0;
 
   /** Đòn riêng đang ở bước nào. `EnemyAttackSystem` điều khiển, xem `EnemyDefinition.specials`. */
   specialPhase: 'NONE' | 'WINDUP' | 'ACTIVE' = 'NONE';
@@ -145,7 +147,7 @@ export class Enemy implements CombatTarget, Poolable {
     this.hp = this.fullHp = this.definition.maxHp * scale.hp;
     this.dropTime = 0;
     this.damageScale = scale.damage;
-    this.stunTime = this.attackCooldown = this.flashTime = this.lungeTime = 0;
+    this.stunTime = this.attackCooldown = this.flashTime = this.lungeTime = this.healthBarTime = 0;
     this.deathTime = -1;
     this.specialPhase = 'NONE';
     this.specialTime = this.specialIndex = this.chargeSpeed = 0;
@@ -168,6 +170,8 @@ export class Enemy implements CombatTarget, Poolable {
     if (!this.isAlive || this.isDropping) return false;
     this.hp -= hit.damage;
     this.flashTime = FLASH_TIME;
+    // Cú choáng của đỡ hoàn hảo không gây sát thương, nên không hiện thanh máu.
+    if (hit.damage > 0 && !this.isBoss) this.healthBarTime = ENEMY_HEALTH_BAR.time;
     if (!this.isSteadfast) this.stun(HORDE_COMBAT.stagger);
     const length = Math.hypot(hit.directionX, hit.directionZ);
     const push = hit.knockback * (1 - this.definition.knockbackResistance);
@@ -231,7 +235,7 @@ export class Enemy implements CombatTarget, Poolable {
 
   /** Tan biến, dù còn máu hay không. */
   vanish(): void {
-    if (this.isAlive) this.deathTime = 0;
+    if (this.isAlive) this.deathTime = this.healthBarTime = 0;
   }
 
   /** Vừa chạm trúng người chơi: chồm tới và bắt đầu nghỉ. */
@@ -312,6 +316,7 @@ export class Enemy implements CombatTarget, Poolable {
     this.phase += dt * 3;
     this.flashTime = Math.max(0, this.flashTime - dt);
     this.lungeTime = Math.max(0, this.lungeTime - dt);
+    this.healthBarTime = Math.max(0, this.healthBarTime - dt);
 
     const lunge = Math.sin((this.lungeTime / LUNGE_TIME) * Math.PI);
     const recoil = this.isSteadfast ? 0 : Math.min(1, this.flashTime / FLASH_TIME);

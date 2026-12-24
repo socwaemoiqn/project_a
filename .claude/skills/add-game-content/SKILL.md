@@ -48,7 +48,7 @@ Quy tắc chung:
 ### Chỉ số vũ khí cầm tay
 
 - [ ] `reach` đo từ tâm nhân vật. Chỉnh cho khớp với chiều dài vũ khí được vẽ.
-- [ ] `halfArc` là nửa góc hình nón, tính bằng radian; `Math.PI` là đánh trúng cả vòng quanh.
+- [ ] `halfArc` là nửa góc hình quạt quanh hướng chém, tính bằng radian; `Math.PI` là đánh trúng cả vòng quanh.
 - [ ] Nếu vũ khí cần trường mới, thêm vào `WeaponPreset`, điền cho mọi preset và dùng nó trong engine.
 - [ ] Mọi vũ khí dùng chung timing trong `ANIMATION_TIMING`. Nếu vũ khí này cần timing riêng, hỏi người dùng trước khi đổi giá trị chung.
 

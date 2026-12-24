@@ -4,6 +4,19 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.31.0 - 2026-12-24 20:26 - Chém được mọi hướng
+
+- [Tính năng] Đòn chém trúng theo đủ mọi hướng, không chỉ trái và phải. Chuột trái chém đúng về phía con trỏ, phím J chém theo hướng đang đi, đứng yên thì theo hướng mặt. Vệt kiếm khí xoay theo hướng chém. Sát thương, tầm và độ rộng của nhát chém không đổi.
+- [Giao diện] Camera mặc định gần hơn (khoảng cách 30 xuống 26) và nhìn từ trên xuống nhiều hơn (góc 53,3 lên 56,3).
+
+## 0.30.0 - 2026-12-24 20:19 - Ngắm bằng chuột, lướt tốn linh lực, thanh máu quái
+
+- [Tính năng] Giáng Long Chưởng bấm bằng phím E bay về phía con trỏ chuột, có vệt mờ trên sàn chỉ hướng trong lúc vận chiêu. Hướng chốt lúc đẩy chưởng ra. Phím U và nút trên màn hình vẫn theo hướng đang đi.
+- [Tính năng] Chém bằng chuột trái thì quay mặt về phía con trỏ. Phím J vẫn theo hướng đang đi.
+- [Tính năng] Giữ Shift để lướt xa hơn, tối đa thêm 50%. Thời gian bất tử dài thêm theo.
+- [Cân bằng] Lướt tốn 25 linh lực, lướt hết cỡ tốn 35, và linh lực ngừng hồi 0,6 giây kể từ lúc lướt. Thiếu linh lực thì không lướt được và ô lướt có viền đỏ. Lướt không làm vỡ trận hộ thân.
+- [Giao diện] Quái thường và tinh anh hiện thanh máu nhỏ trên đầu trong 2 giây sau khi trúng đòn. Thanh của tinh anh to hơn và có viền vàng.
+
 ## 0.29.0 - 2026-12-24 19:57 - HUD và bảng lên cấp dễ đọc hơn
 
 - [Tính năng] Bảng lên cấp có hàng kỹ năng và tu vi đang có. Dòng "Tối thượng cùng" sáng vàng khi bạn đã có món đi kèm, và ẩn đi khi kỹ năng đó đã lên tối thượng.

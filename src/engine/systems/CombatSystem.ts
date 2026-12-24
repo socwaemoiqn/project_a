@@ -57,8 +57,8 @@ export interface Blast {
 /** Một đòn quét quanh người chơi. */
 export interface Strike {
   reach: number;
-  /** Nửa góc quanh hướng quay mặt, radian. Bằng PI là cả vòng tròn. */
-  halfArc: number;
+  /** Hình quạt trúng đòn: nửa góc tính bằng radian, quanh một hướng trên mặt sàn. Bỏ trống là cả vòng tròn. */
+  arc?: { readonly halfAngle: number; readonly aimX: number; readonly aimZ: number };
   damage: number;
   knockback: number;
   color: number;
@@ -282,11 +282,11 @@ export class CombatSystem implements GameSystem {
   /** @param order đây là mục tiêu thứ mấy của đòn, để giới hạn số hiệu ứng */
   private hit(target: CombatTarget, strike: Strike, order: number): boolean {
     const { player } = this.context;
-    const { damage, knockback, color, source } = strike;
+    const { arc, damage, knockback, color, source } = strike;
     const dx = target.position.x - player.position.x;
     const dz = target.position.z - player.position.z;
     if (Math.hypot(dx, dz) > strike.reach + target.radius) return false;
-    if (Math.abs(Math.atan2(dz, dx * player.facing)) > strike.halfArc) return false;
+    if (arc && Math.abs(Math.atan2(arc.aimX * dz - arc.aimZ * dx, arc.aimX * dx + arc.aimZ * dz)) > arc.halfAngle) return false;
     return this.hurt(target, { damage, directionX: dx, directionZ: dz, knockback }, color, source, styleOf('special', order));
   }
 
@@ -337,7 +337,6 @@ export class CombatSystem implements GameSystem {
     const parry = result === 'PERFECT_BLOCK' ? HORDE_COMBAT.perfectParry : HORDE_COMBAT.parry;
     this.strike({
       reach: parry.radius,
-      halfArc: Math.PI,
       damage: 0,
       knockback: parry.knockback,
       color: player.preset.guardColor,

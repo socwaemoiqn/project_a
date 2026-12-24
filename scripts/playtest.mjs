@@ -319,6 +319,198 @@ test('đạn: trúng thì mất máu, đỡ thì giảm, lướt thì xuyên qua
   assert.equal(lost.dashed, 0);
 });
 
+test('ngắm: E và chuột trái theo con trỏ, U và J theo hướng đi, có vệt chỉ hướng lúc vận chưởng', async (page) => {
+  await start(page);
+  await unlockSpecials(page);
+  await page.evaluate(() => { engine.bus.emit('cmd:horde', { isEnabled: false }); });
+  /** Trỏ chuột vào một điểm trên sàn cách nhân vật chừng này, tính bằng đúng camera của game. */
+  const pointAt = async (x, z) => {
+    const spot = await page.evaluate(([dx, dz]) => {
+      const { player, view, canvas } = engine;
+      const point = player.position.clone();
+      point.x += dx; point.z += dz; point.y = 0.6;
+      point.project(view.camera);
+      const { left, top, width, height } = canvas.getBoundingClientRect();
+      return { x: left + ((point.x + 1) / 2) * width, y: top + ((1 - point.y) / 2) * height };
+    }, [x, z]);
+    await page.mouse.move(spot.x, spot.y);
+  };
+  /** Bấm phím chiêu trong lúc đang đi sang phải, trả về hướng rồng bay. */
+  const cast = async (key) => {
+    await page.evaluate(() => {
+      const { player, dragon, input } = engine;
+      player.setPreset('phamNhan');
+      player.position.set(0, 0, 0);
+      input.setVirtualMove(1, 0);
+      dragon.reset();
+    });
+    await page.keyboard.press(key);
+    return page.evaluate(() => {
+      window.drive(0.2);
+      const isLaneShown = engine.dragon.aimLane.mesh.visible;
+      window.drive(0.4);
+      engine.input.releaseAll();
+      const { x, z } = engine.dragon.aim;
+      return { x, z, isLaneShown, isLaneLeft: engine.dragon.aimLane.mesh.visible, facing: engine.player.facing };
+    });
+  };
+  // Đợi camera đứng yên, để điểm trỏ không trôi.
+  await page.waitForFunction(() => engine.view.menuBlend < 0.001);
+  await page.evaluate(() => { engine.player.position.set(0, 0, 0); });
+  await page.waitForTimeout(1200);
+  await pointAt(-3, -4);
+  const aimed = await cast('KeyE');
+  assert.ok(Math.abs(aimed.x + 0.6) < 0.06 && Math.abs(aimed.z + 0.8) < 0.06, `rồng bay về ${aimed.x}, ${aimed.z}`);
+  assert.deepEqual([aimed.isLaneShown, aimed.isLaneLeft, aimed.facing], [true, false, -1]);
+  const moving = await cast('KeyU');
+  assert.deepEqual([moving.x, moving.z, moving.facing], [1, 0, 1]);
+
+  /** Giữ nút chém khi đang chạy sang phải, trả về các hướng mặt lúc ra đòn. */
+  const slash = () => page.evaluate(() => {
+    const { player, input, actions } = engine;
+    const sides = new Set();
+    // Bỏ nhát chém còn dở từ lúc trang tự chạy.
+    player.animator.reset();
+    const attack = actions.attack;
+    actions.attack = function (...args) { sides.add(player.facing); attack.apply(this, args); };
+    input.setVirtualMove(1, 0);
+    window.drive(1.5);
+    delete actions.attack;
+    return [...sides];
+  });
+  await pointAt(-4, 0);
+  await page.mouse.down();
+  assert.deepEqual(await slash(), [-1]);
+  await page.mouse.up();
+  await page.waitForTimeout(100);
+  await page.keyboard.down('KeyJ');
+  assert.deepEqual(await slash(), [1]);
+  await page.keyboard.up('KeyJ');
+});
+
+test('chém: trúng đúng hướng ngắm ở cả tám hướng, không trúng phía sau, vệt kiếm khí xoay theo', async (page) => {
+  await start(page);
+  const wrong = await page.evaluate(() => {
+    const { player, input, combat, vfx, view, skills } = engine;
+    engine.bus.emit('cmd:horde', { isEnabled: false });
+    skills.update = () => {};
+    const targets = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
+      const angle = (i / 8) * Math.PI * 2;
+      const position = player.position.clone().set(Math.cos(angle) * 1.5, 0, Math.sin(angle) * 1.5);
+      return { position, radius: 0.1, isHit: false, receiveHit() { this.isHit = true; return true; } };
+    });
+    for (const target of targets) combat.addTarget(target);
+    const problems = [];
+    // Tám hướng chỉ cần nhìn thẳng vào trạng thái, nên lái bằng hướng đi như phím J.
+    targets.forEach(({ position }, i) => {
+      player.setPreset('phamNhan');
+      player.position.set(0, 0, 0);
+      player.config = { ...player.config, moveSpeed: 0.001 };
+      for (const target of targets) target.isHit = false;
+      input.setVirtualMove(position.x / 1.5, position.z / 1.5);
+      input.press('attack');
+      const { nextSlash } = vfx;
+      for (let step = 0; step < 60 && vfx.nextSlash === nextSlash; step++) window.drive(1 / 60);
+      input.releaseAll();
+      const hits = targets.flatMap((target, at) => (target.isHit ? [(at - i + 8) % 8] : [])).sort();
+      if (hits.join() !== '0,1,7') problems.push(`hướng ${i} trúng ${hits}`);
+      const drift = vfx.slashDrift[nextSlash].clone().applyQuaternion(view.camera.quaternion.clone().invert());
+      const shown = position.clone().applyQuaternion(view.camera.quaternion.clone().invert());
+      const gap = Math.abs(Math.atan2(drift.x * shown.y - drift.y * shown.x, drift.x * shown.x + drift.y * shown.y));
+      if (gap > 0.05) problems.push(`vệt ở hướng ${i} lệch ${gap}`);
+    });
+    return problems;
+  });
+  assert.deepEqual(wrong, []);
+});
+
+test('lướt: tốn linh lực, giữ phím thì xa thêm 50%, thiếu linh lực thì không lướt và không vỡ trận', async (page) => {
+  await start(page);
+  const run = await page.evaluate(() => {
+    engine.bus.emit('cmd:horde', { isEnabled: false });
+    const { player, input } = engine;
+    const hold = (isHeld) => (isHeld ? input.held.add('ShiftLeft') : input.held.delete('ShiftLeft'));
+    /** Lướt một cú rồi trả về quãng đường và linh lực đã tốn. */
+    const dash = (heldSeconds, spirit = 100) => {
+      player.setPreset('phamNhan');
+      player.position.set(-4, 0, 0);
+      player.spirit = spirit;
+      hold(heldSeconds > 0);
+      input.press('dash');
+      let time = 0;
+      do {
+        if (time >= heldSeconds) hold(false);
+        window.drive(1 / 60);
+        time += 1 / 60;
+      } while (player.isDashing);
+      hold(false);
+      const distance = player.position.x + 4;
+      return { distance: Math.round(distance * 100) / 100, spent: Math.round(spirit - player.spirit) || 0, isBroken: player.isGuardBroken };
+    };
+    const tap = dash(0);
+    const half = dash(0.22);
+    const full = dash(1);
+    const short = dash(1, 30);
+    const refused = dash(1, 24);
+    /** Lướt liên tục mỗi khi hồi xong, đếm số cú trước lần đầu bị từ chối. */
+    const chain = (isHeld) => {
+      player.setPreset('phamNhan');
+      let count = 0;
+      for (; count < 50; count++) {
+        while (player.dashCooldown > 0) window.drive(1 / 60);
+        player.position.set(0, 0, 0);
+        hold(isHeld);
+        input.press('dash');
+        window.drive(1 / 60);
+        if (!player.isDashing) break;
+        window.drive(0.4);
+        hold(false);
+      }
+      hold(false);
+      return count;
+    };
+    return { tap, half, full, short, refused, taps: chain(false), holds: chain(true) };
+  });
+  const { tap, half, full, short, refused } = run;
+  assert.deepEqual(tap, { distance: 3.6, spent: 25, isBroken: false });
+  assert.ok(half.distance > 3.8 && half.distance < 5.2, `giữ nửa chừng đi được ${half.distance}`);
+  assert.deepEqual(full, { distance: 5.4, spent: 35, isBroken: false });
+  assert.ok(short.distance > 3.6 && short.distance < 5.4 && short.spent === 30 && !short.isBroken, JSON.stringify(short));
+  assert.deepEqual(refused, { distance: 0, spent: 0, isBroken: false });
+  // Ngưỡng rộng, chỉ để biết khi chi phí hay tốc độ hồi bị đổi quá tay.
+  assert.ok(run.taps >= 11 && run.taps <= 18 && run.holds >= 4 && run.holds <= 7, `lướt liên tục được ${run.taps} và ${run.holds} cú`);
+  await page.evaluate(() => { engine.player.spirit = 5; });
+  await page.waitForSelector('.battle-action[data-action="dash"][data-starved="true"]');
+});
+
+test('thanh máu quái: hiện khi trúng đòn mà còn sống, tự ẩn, boss không có', async (page) => {
+  await start(page);
+  const shown = await page.evaluate(() => {
+    const { combat, spawner, player, enemyRenderer, enemies, skills } = engine;
+    spawner.burst(20);
+    skills.update = () => {};
+    player.isImmortal = true;
+    const bars = () => enemyRenderer.healthBars.mesh.count;
+    const hurt = (enemy, damage) => combat.hurt(enemy, { damage, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash');
+    const [first, second] = enemies.active;
+    window.drive(1 / 60);
+    const before = bars();
+    hurt(first, first.maxHp / 2);
+    hurt(second, 1e6);
+    window.drive(1 / 60);
+    const ratio = enemyRenderer.healthBars.bars.getX(0);
+    const after = bars();
+    window.drive(2.1);
+    const later = bars();
+    engine.boss.summon(engine.difficulty.boss);
+    window.drive(6);
+    hurt(engine.boss.current, 10);
+    window.drive(1 / 60);
+    return { before, after, ratio, later, boss: engine.boss.current.healthBarTime };
+  });
+  assert.deepEqual(shown, { before: 0, after: 1, ratio: 0.5, later: 0, boss: 0 });
+});
+
 test('bát quái: qua đủ tám góc, bất tử, nổ một lần rồi về tâm, và hiện tên từng chiêu', async (page) => {
   await start(page);
   await unlockSpecials(page);

@@ -170,6 +170,16 @@ export const HORDE = {
   burst: 150,
 } as const;
 
+/** Thanh máu nhỏ trên đầu quái, hiện khi trúng đòn mà còn sống. Boss dùng thanh lớn trên HUD. */
+export const ENEMY_HEALTH_BAR = {
+  /** Hiện bao nhiêu giây sau lần trúng đòn gần nhất, tính cả `fade` giây mờ dần ở cuối. */
+  time: 2,
+  fade: 0.5,
+  /** Bề rộng và bề cao theo đơn vị world. */
+  minion: { width: 0.85, height: 0.13 },
+  elite: { width: 1.4, height: 0.18 },
+} as const;
+
 /** Luật va chạm giữa bầy quái và người chơi. */
 export const HORDE_COMBAT = {
   /** Số đòn riêng (lao tới, dậm đất) diễn ra cùng lúc, và khoảng cách tối thiểu giữa hai lần bắt đầu. */

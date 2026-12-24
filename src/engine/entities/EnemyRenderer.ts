@@ -3,6 +3,7 @@ import { ENEMIES, ENEMY_IDS, type EnemyId } from '../../data/enemies';
 import { ENEMY_STENCIL } from '../character/CharacterPartsFactory';
 import type { AssetRegistry } from '../core/AssetRegistry';
 import type { Enemy } from './Enemy';
+import { EnemyHealthBars } from './EnemyHealthBars';
 import { enemyKey } from './enemyArt';
 
 /** Độ đậm của bóng tiếp xúc dưới chân. */
@@ -39,6 +40,8 @@ interface Batch {
   sprite: THREE.InstancedBufferAttribute;
   columns: THREE.IUniform<number>;
   count: number;
+  /** Đỉnh hình cách bàn chân bao xa, để đặt thanh máu. */
+  top: number;
 }
 
 /**
@@ -51,6 +54,7 @@ export class EnemyRenderer {
 
   private readonly batches: Record<EnemyId, Batch>;
   private readonly blobs: THREE.InstancedMesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+  private readonly healthBars: EnemyHealthBars;
   private readonly stopListening: () => void;
   private readonly matrix = new THREE.Matrix4();
   private readonly position = new THREE.Vector3();
@@ -73,7 +77,8 @@ export class EnemyRenderer {
     this.blobs.name = 'enemyBlobs';
     this.blobs.frustumCulled = false;
     this.blobs.count = 0;
-    this.group.add(this.blobs);
+    this.healthBars = new EnemyHealthBars(capacity);
+    this.group.add(this.blobs, this.healthBars.mesh);
     this.stopListening = assets.onChange((key) => {
       for (const id of ENEMY_IDS) if (enemyKey(id) === key) this.applyAsset(id);
     });
@@ -82,6 +87,7 @@ export class EnemyRenderer {
   /** Chép trạng thái hiển thị của mọi con vào instance buffer. Gọi mỗi frame. */
   update(enemies: readonly Enemy[], billboard: THREE.Quaternion): void {
     for (const id of ENEMY_IDS) this.batches[id].count = 0;
+    this.healthBars.begin();
     for (let i = 0; i < enemies.length; i++) {
       const enemy = enemies[i];
       const batch = this.batches[enemy.id];
@@ -95,6 +101,8 @@ export class EnemyRenderer {
       const frame = Math.floor(enemy.frameTime) % batch.columns.value;
       batch.sprite.setXYZW(slot, frame, enemy.facing, enemy.flash, enemy.dissolve);
 
+      if (enemy.healthBarTime > 0) this.healthBars.add(enemy, batch.top, billboard);
+
       const size = enemy.radius * 2.7 * (1 - enemy.dissolve);
       this.position.set(x, 0.014, z);
       this.scale.set(size, 1, size * 0.6);
@@ -106,6 +114,7 @@ export class EnemyRenderer {
       mesh.instanceMatrix.needsUpdate = true;
       sprite.needsUpdate = true;
     }
+    this.healthBars.end();
     this.blobs.count = enemies.length;
     this.blobs.instanceMatrix.needsUpdate = true;
   }
@@ -121,6 +130,7 @@ export class EnemyRenderer {
       mesh.material.dispose();
       mesh.customDepthMaterial.dispose();
     }
+    this.healthBars.dispose();
     this.blobs.dispose();
     this.blobs.geometry.dispose();
     this.blobs.material.map?.dispose();
@@ -167,29 +177,34 @@ export class EnemyRenderer {
     // Bounding sphere của InstancedMesh không tự cập nhật khi quái di chuyển.
     mesh.frustumCulled = false;
     mesh.count = 0;
-    this.placeGeometry(mesh, id);
+    const top = this.placeGeometry(mesh, id);
     this.group.add(mesh);
-    return { mesh, sprite, columns, count: 0 };
+    return { mesh, sprite, columns, count: 0, top };
   }
 
   /** Thay hình khi registry có asset mới, ví dụ PNG vừa tải xong. */
   private applyAsset(id: EnemyId): void {
-    const { mesh, columns } = this.batches[id];
+    const batch = this.batches[id];
+    const { mesh, columns } = batch;
     const asset = this.assets.get(enemyKey(id));
     mesh.material.map = asset.texture;
     mesh.customDepthMaterial.map = asset.texture;
     columns.value = asset.columns;
-    this.placeGeometry(mesh, id);
+    batch.top = this.placeGeometry(mesh, id);
   }
 
-  /** Đặt bốn đỉnh sao cho pivot của hình nằm đúng gốc toạ độ. */
-  private placeGeometry(mesh: EnemyMesh, id: EnemyId): void {
+  /**
+   * Đặt bốn đỉnh sao cho pivot của hình nằm đúng gốc toạ độ.
+   * @returns độ cao của cạnh trên
+   */
+  private placeGeometry(mesh: EnemyMesh, id: EnemyId): number {
     const { width, height, pivotX, pivotY } = this.assets.get(enemyKey(id));
     const { position, uv } = mesh.geometry.attributes;
     for (let i = 0; i < position.count; i++) {
       position.setXY(i, (uv.getX(i) - pivotX) * width, (uv.getY(i) - pivotY) * height);
     }
     position.needsUpdate = true;
+    return (1 - pivotY) * height;
   }
 }
 
