@@ -4,11 +4,13 @@
  */
 import * as THREE from 'three';
 import { ENEMIES, ENEMY_IDS, type EnemyId } from '../../data/enemies';
+import type { EnemySprite } from '../../data/enemySprites';
 import { ENEMY_STENCIL } from '../character/CharacterPartsFactory';
 import type { AssetRegistry } from '../core/AssetRegistry';
 import type { Enemy } from './Enemy';
 import { EnemyHealthBars } from './EnemyHealthBars';
 import { enemyKey } from './enemyArt';
+import { poseFrame } from './enemyPose';
 
 /** Độ đậm của bóng tiếp xúc dưới chân. */
 const BLOB_OPACITY = 0.42;
@@ -16,14 +18,16 @@ const BLOB_OPACITY = 0.42;
 /** Mỗi con một vec4: frame, hướng mặt (1 hoặc -1), nháy sáng (âm là ánh đỏ), phần đã tan biến. */
 const VERTEX_PARS = /* glsl */ `
   attribute vec4 aSprite;
-  uniform float uColumns;
+  uniform vec2 uGrid;
   varying vec4 vSprite;
   varying vec2 vCell;
 `;
 const VERTEX_UV = /* glsl */ `
   vSprite = aSprite;
   vCell = vec2(aSprite.y > 0.0 ? uv.x : 1.0 - uv.x, uv.y);
-  vMapUv = vec2((vCell.x + aSprite.x) / uColumns, vCell.y);
+  // V của texture đi từ dưới lên, còn hàng của ảnh đếm từ trên xuống.
+  float row = floor((aSprite.x + 0.5) / uGrid.x); // +0.5 để sai số của phép chia không làm lệch hàng
+  vMapUv = vec2(vCell.x + aSprite.x - row * uGrid.x, vCell.y + uGrid.y - 1.0 - row) / uGrid;
 `;
 const FRAGMENT_PARS = /* glsl */ `
   varying vec4 vSprite;
@@ -58,7 +62,10 @@ interface Batch {
   sprite: THREE.InstancedBufferAttribute;
   /** 1 là có viền sáng. */
   rim: THREE.InstancedBufferAttribute;
-  columns: THREE.IUniform<number>;
+  /** Số cột và số hàng của ảnh. */
+  grid: THREE.IUniform<THREE.Vector2>;
+  /** Bảng dáng của ảnh vẽ. Hình pixel không có, nên chỉ lặp qua các ô. */
+  sheet: EnemySprite | undefined;
   count: number;
   /** Đỉnh hình cách bàn chân bao xa, để đặt thanh máu. */
   top: number;
@@ -114,12 +121,14 @@ export class EnemyRenderer {
       const slot = batch.count++;
       const { x, z } = enemy.position;
       this.position.set(x, enemy.lift, z);
-      this.tilt.setFromAxisAngle(EnemyRenderer.FORWARD, -enemy.roll * enemy.facing);
+      const { sheet } = batch;
+      this.tilt.setFromAxisAngle(EnemyRenderer.FORWARD, -enemy.roll * enemy.facing * (sheet?.sway ?? 1));
       this.rotation.copy(billboard).multiply(this.tilt);
       this.scale.set((1 + enemy.squash) * enemy.size, (1 - enemy.squash) * enemy.size, 1);
       batch.mesh.setMatrixAt(slot, this.matrix.compose(this.position, this.rotation, this.scale));
-      const frame = Math.floor(enemy.frameTime) % batch.columns.value;
-      batch.sprite.setXYZW(slot, frame, enemy.facing, enemy.flash, enemy.dissolve);
+      const frame = sheet ? poseFrame(enemy, sheet) : Math.floor(enemy.frameTime) % batch.grid.value.x;
+      const flash = sheet && enemy.flash < 0 ? enemy.flash * sheet.redGlow : enemy.flash;
+      batch.sprite.setXYZW(slot, frame, enemy.facing, flash, enemy.dissolve);
       batch.rim.setX(slot, enemy.championId ? 1 : 0);
 
       const hasBar = enemy.healthBarTime > 0 || (enemy.championId !== null && enemy.isAlive);
@@ -163,7 +172,7 @@ export class EnemyRenderer {
 
   private createBatch(id: EnemyId, capacity: number): Batch {
     const asset = this.assets.get(enemyKey(id));
-    const columns: THREE.IUniform<number> = { value: asset.columns };
+    const grid = { value: new THREE.Vector2(asset.columns, asset.rows) };
     const { glow } = ENEMIES[id];
     const material = new THREE.MeshLambertMaterial({
       map: asset.texture, side: THREE.DoubleSide, alphaTest: 0.5, transparent: false,
@@ -171,7 +180,7 @@ export class EnemyRenderer {
       stencilWrite: true, stencilRef: ENEMY_STENCIL, stencilZPass: THREE.ReplaceStencilOp,
     });
     material.onBeforeCompile = (shader) => {
-      shader.uniforms.uColumns = columns;
+      shader.uniforms.uGrid = grid;
       shader.uniforms.uGlow = { value: glow };
       shader.uniforms.uRim = { value: new THREE.Color(RIM_COLOR) };
       injectSprite(shader);
@@ -189,7 +198,7 @@ export class EnemyRenderer {
       map: asset.texture, depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide, alphaTest: 0.5,
     });
     depth.onBeforeCompile = (shader) => {
-      shader.uniforms.uColumns = columns;
+      shader.uniforms.uGrid = grid;
       injectSprite(shader);
     };
 
@@ -209,17 +218,18 @@ export class EnemyRenderer {
     mesh.count = 0;
     const top = this.placeGeometry(mesh, id);
     this.group.add(mesh);
-    return { mesh, sprite, rim, columns, count: 0, top };
+    return { mesh, sprite, rim, grid, sheet: asset.sprite, count: 0, top };
   }
 
   /** Thay hình khi registry có asset mới, ví dụ PNG vừa tải xong. */
   private applyAsset(id: EnemyId): void {
     const batch = this.batches[id];
-    const { mesh, columns } = batch;
+    const { mesh, grid } = batch;
     const asset = this.assets.get(enemyKey(id));
     mesh.material.map = asset.texture;
     mesh.customDepthMaterial.map = asset.texture;
-    columns.value = asset.columns;
+    grid.value.set(asset.columns, asset.rows);
+    batch.sheet = asset.sprite;
     batch.top = this.placeGeometry(mesh, id);
   }
 

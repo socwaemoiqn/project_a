@@ -108,8 +108,9 @@ export interface EngineEvents {
   /**
    * Boss vừa vào sân, hoặc vừa sang giai đoạn mới. Null là không có boss, kể cả khi ván vừa được đặt lại. Máu hiện tại nằm trong
    * `telemetry`. `phase` là số giai đoạn nổi giận đã qua, 0 là giai đoạn đầu. `phaseMarks` là phần máu lúc đổi từng giai đoạn.
+   * `isUltimate` là giai đoạn này mở đầu bằng tuyệt kỹ tối thượng.
    */
-  'boss:change': { id: BossId; maxHp: number; phase: number; phaseMarks: readonly number[] } | null;
+  'boss:change': { id: BossId; maxHp: number; phase: number; isUltimate: boolean; phaseMarks: readonly number[] } | null;
   'immortal:change': { isImmortal: boolean };
   'camera:change': CameraSettings;
   'fog:change': { isEnabled: boolean };

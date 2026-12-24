@@ -79,6 +79,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     ],
     related: ['src/data/enemies.json', 'src/schema/dataSchema.ts', 'src/engine/entities/enemyArt.ts', 'src/engine/systems/SpawnSystem.ts', 'src/engine/systems/CombatSystem.ts'],
   },
+  'src/data/enemySprites.ts': {
+    summary: 'Ảnh vẽ thay cho hình pixel của quái và boss: ảnh nào, to bao nhiêu, ô nào là dáng nào.',
+    tweaks: ['To nhỏ: size.', 'Ô của từng dáng: poses, và enraged từ lúc nổi giận.', 'Đỏ lên khi lấy đà: redGlow. Nghiêng người: sway.', 'Thêm ảnh cho con khác: chạy npm run sprites:enemy rồi thêm một mục.'],
+    related: ['src/engine/entities/enemyPose.ts', 'src/engine/entities/enemyArt.ts', 'scripts/build-enemy-sheet.mjs'],
+  },
   'src/data/champions.json': {
     summary: 'Chỉ số của từng tinh anh: mượn hình con quái nào, to gấp mấy lần, máu và đòn riêng thêm vào.',
     tweaks: ['Trâu hay yếu: maxHp, là máu lúc mở màn.', 'Trường nào không ghi thì lấy của con gốc trong enemies.json.', 'Đòn riêng: specials, cùng khuôn với enemies.json.'],
@@ -505,6 +510,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     ],
     related: ['src/data/enemies.ts', 'src/engine/entities/EnemyRenderer.ts', 'src/engine/systems/SpawnSystem.ts'],
   },
+  'src/engine/entities/enemyPose.ts': {
+    summary: 'Chọn ô trong ảnh vẽ theo việc con quái đang làm: đi, lấy đà, lao, vận chiêu, choáng, gầm.',
+    tweaks: ['Thứ tự ưu tiên giữa các dáng: hàm poseFrame.'],
+    related: ['src/data/enemySprites.ts', 'src/engine/entities/EnemyRenderer.ts', 'src/engine/entities/Enemy.ts'],
+  },
   'src/engine/entities/EnemyRenderer.ts': {
     summary: 'Vẽ cả bầy quái, mỗi loại một InstancedMesh, kèm bóng đổ đúng dáng và bóng tiếp xúc.',
     tweaks: ['Độ đậm bóng dưới chân: BLOB_OPACITY.', 'Kiểu tan biến khi chết: FRAGMENT_DISSOLVE.'],
@@ -672,6 +682,16 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Lún bao nhiêu thì coi như bị con trước chắn: QUEUE_OVERLAP.',
     ],
     related: ['src/data/enemies.ts', 'src/engine/core/SpatialHashGrid.ts', 'src/engine/sandbox/ArenaBuilder.ts'],
+  },
+  'src/engine/systems/AttackSlot.ts': {
+    summary: 'Một chỗ ra đòn của quái: lấy đà, vùng cảnh báo đỏ, tung đòn, kết thúc. Đòn thường và tuyệt kỹ dùng chung.',
+    tweaks: ['Màu vùng cảnh báo: WARNING_COLOR.'],
+    related: ['src/engine/systems/EnemyAttackSystem.ts', 'src/engine/systems/FrenzySystem.ts', 'src/engine/systems/enemySpecials.ts'],
+  },
+  'src/engine/systems/FrenzySystem.ts': {
+    summary: 'Tuyệt kỹ tối thượng của boss: sau tiếng gầm thì tung liên tục các đòn ngẫu nhiên chồng lên nhau, rồi kiệt sức.',
+    tweaks: ['Bao lâu, nhịp ra đòn, sát thương, kiệt sức: frenzy trong phases của enemies.json.', 'Số đòn chồng nhau tối đa: MAX_CASTS.'],
+    related: ['src/data/enemies.json', 'src/engine/systems/AttackSlot.ts', 'src/engine/entities/Enemy.ts'],
   },
   'src/engine/systems/EnemyAttackSystem.ts': {
     summary: 'Đòn riêng của quái: chọn con ra đòn, hiện cảnh báo đỏ trên sàn, rồi chuyển cho bộ xử lý của từng kiểu đòn. Đòn lớn được ưu tiên.',
@@ -869,6 +889,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   'scripts/browser.mjs': {
     summary: 'Mở dev server tạm và Edge hoặc Chrome có sẵn, dùng chung cho playtest và music.',
     related: ['scripts/playtest.mjs', 'scripts/battle-trace.mjs', 'scripts/render-music.mjs'],
+  },
+  'scripts/build-enemy-sheet.mjs': {
+    summary: 'Xoá nền xanh lá của bảng 4x4 vẽ quái và xuất ảnh vào public/assets/enemies/.',
+    tweaks: ['Độ nét của ảnh xuất ra: CELL.', 'Bỏ một ô hỏng: thêm --skip và số ô, đếm từ 0.'],
+    related: ['src/data/enemySprites.ts', 'scripts/browser.mjs'],
   },
   'scripts/render-music.mjs': {
     summary: 'Lệnh npm run music: tạo lại các file nhạc trong public/assets/music/.',

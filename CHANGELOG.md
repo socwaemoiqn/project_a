@@ -4,6 +4,18 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.38.0 - 2026-12-24 23:25 - Yêu Vương nổi giận nhanh hơn, tuyệt kỹ Cửu U Diệt Thế
+
+- [Tính năng] Yêu Vương còn 25% máu thì tung Cửu U Diệt Thế: 3 giây liên tục ra đòn ngẫu nhiên chồng lên nhau, mỗi đòn 80% sát thương, giữ nguyên số đạn. Không choáng được trong lúc này, xong thì kiệt sức 2 giây.
+- [Cân bằng] Lúc nổi giận, boss di chuyển, thi triển, bắn đạn và lao nhanh hơn 50% so với lúc đầu. Hồi chiêu nhanh hơn 20% so với bản trước.
+- [Cân bằng] Vòng nổ của Huyết Trận lúc nổi giận cảnh báo 0,8 giây thay vì 1 giây, vẫn chạy bộ né được.
+
+## 0.37.0 - 2026-12-24 23:05 - Hình vẽ mới cho Cửu U Yêu Vương
+
+- [Tính năng] Cửu U Yêu Vương có hình vẽ mới, đổi dáng theo việc đang làm: đi, lấy đà, lao, vận chiêu, choáng. Nổi giận thì giáp nứt lửa và tóc ửng đỏ.
+- [Tính năng] Không tải được ảnh thì boss tự về hình pixel cũ.
+- [Công cụ dev] `npm run sprites:enemy` xoá nền xanh lá của bảng 4x4 và xuất ảnh cho quái hoặc boss bất kỳ.
+
 ## 0.36.1 - 2026-12-24 22:58 - Bảng chỉ số rõ hơn, bảng tạm dừng cùng khung
 
 - [Giao diện] Tu vi trong bảng chỉ số ghi cấp hiện tại trên cấp tối đa và phần đang cộng, ví dụ `Cấp 2/5 · +24%`.

@@ -83,7 +83,7 @@ const lose = async (page) => {
   });
   await page.waitForSelector('.summary');
 };
-/** Gọi boss thẳng qua engine, nên ván vẫn được tính kỷ lục, rồi hạ boss bằng hai đòn chém, vì đòn đầu dừng ở mốc nổi giận. */
+/** Gọi boss thẳng qua engine, nên ván vẫn được tính kỷ lục, rồi hạ boss bằng ba đòn chém, vì hai đòn đầu dừng ở hai mốc nổi giận. */
 const win = async (page) => {
   await page.evaluate(() => {
     const { engine } = window;
@@ -91,6 +91,8 @@ const win = async (page) => {
     engine.player.invulnerable = 1e6;
     window.drive(6);
     const slay = () => engine.combat.hurt(engine.boss.current, { damage: 1e6, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash');
+    slay();
+    window.drive(1.5);
     slay();
     window.drive(1.5);
     slay();
@@ -314,7 +316,69 @@ test('boss giai đoạn 2: máu dừng ở nửa, gầm thì không mất máu v
   assert.ok(run.still >= 12, `đứng yên chỉ trúng ${run.still} lần`);
   assert.equal(run.walking, 0);
   await page.waitForSelector('.boss-bar[data-enraged="true"]');
-  assert.equal(await page.locator('.boss-mark').count(), 0);
+  assert.equal(await page.locator('.boss-mark').count(), 1);
+});
+
+test('tuyệt kỹ tối thượng: ở mốc 25% tung đòn liên tục 3 giây, không choáng, xong thì kiệt sức, chỉ một lần', async (page) => {
+  await start(page);
+  const run = await page.evaluate(() => {
+    const { player, combat, skills, bullets, tribulation } = engine;
+    const frenzy = engine.systems.find((system) => 'echoes' in system);
+    skills.update = () => {};
+    engine.spawner.startBossPhase();
+    player.invulnerable = 1e6;
+    window.drive(6);
+    const boss = engine.boss.current;
+    const slow = boss.specials.map(({ kind, windup, speed, count }) => ({ kind, windup, speed, count }));
+    const hit = () => combat.hurt(boss, { damage: 1e6, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash');
+    hit();
+    const fast = boss.specials.map(({ kind, windup, speed, count, fuse }) => ({ kind, windup, speed, count, fuse }));
+    window.drive(1.5);
+    const isEarly = frenzy.isActive;
+    hit();
+    const ratio = boss.currentHp / boss.maxHp;
+    const kinds = [];
+    const cast = frenzy.cast;
+    frenzy.cast = function (...args) { cast.apply(this, args); kinds.push(this.previous.kind); };
+    const scale = boss.damageScale;
+    window.drive(1.3);
+    boss.stun(1.5);
+    const during = { isFrenzied: boss.isFrenzied, isStunned: boss.isStunned, damage: boss.damageScale / scale, isBlocked: tribulation.context.isBlocked() };
+    // Đo tới lúc boss gượng dậy.
+    let casting = 0;
+    let rest = 0;
+    let most = 0;
+    for (let i = 0; i < 60 * 12 && frenzy.isActive; i++) {
+      window.drive(1 / 60);
+      if (boss.isFrenzied) casting += 1 / 60;
+      most = Math.max(most, frenzy.slots.filter(({ enemy }) => enemy).length);
+    }
+    while (boss.isStunned && rest < 5) {
+      window.drive(1 / 60);
+      rest += 1 / 60;
+    }
+    const after = { damage: boss.damageScale / scale, isActive: frenzy.isActive };
+    window.drive(8);
+    const seen = [...kinds];
+    // Đặt lại ván ngay giữa tuyệt kỹ.
+    boss.pendingFrenzy = boss.definition.phases[1].frenzy;
+    window.drive(1);
+    const wasActive = frenzy.isActive;
+    frenzy.reset();
+    return { slow, fast, isEarly, ratio, kinds: seen, during, casting, rest, most, after, wasActive, left: frenzy.slots.filter(({ enemy }) => enemy).length };
+  });
+  const [lunge, ring, quake] = run.fast;
+  assert.deepEqual([lunge.speed, ring.speed, ring.count], [run.slow[0].speed * 1.5, run.slow[1].speed * 1.5, run.slow[1].count]);
+  assert.ok(Math.abs(lunge.windup - run.slow[0].windup / 1.5) < 1e-6 && quake.fuse === 0.8, JSON.stringify(run.fast));
+  assert.deepEqual([run.isEarly, run.ratio, run.kinds.length], [false, 0.25, 6]);
+  assert.ok(run.kinds.every((kind, i) => kind !== run.kinds[i - 1]), run.kinds.join());
+  assert.ok(run.kinds.filter((kind) => kind === 'pounce').length <= 1, run.kinds.join());
+  assert.deepEqual([run.during.isFrenzied, run.during.isStunned, run.during.isBlocked], [true, false, true]);
+  assert.ok(Math.abs(run.during.damage - 0.8) < 1e-6 && Math.abs(run.after.damage - 1) < 1e-6, JSON.stringify([run.during, run.after]));
+  assert.ok(run.casting > 2.5 && run.casting < 4.5, `tung đòn ${run.casting} giây`);
+  assert.ok(run.rest > 1.8 && run.rest < 2.1, `kiệt sức ${run.rest} giây`);
+  assert.ok(run.most >= 2, `chỉ chồng ${run.most} đòn`);
+  assert.deepEqual([run.wasActive, run.left], [true, 0]);
 });
 
 test('nhiều giai đoạn: dừng ở từng mốc, trường bỏ trống lấy mặc định, quái thường cũng nổi giận được', async (page) => {
@@ -342,7 +406,7 @@ test('nhiều giai đoạn: dừng ở từng mốc, trường bỏ trống lấ
     }
     return { defaults, steps, size: boss.size };
   });
-  assert.deepEqual(run.defaults, { hpRatio: 0.5, roar: 1.2, pushRadius: 7, push: 14, speed: 1.2, cooldown: 0.65, growth: 0.14, glow: 0.2, embers: 20 });
+  assert.deepEqual(run.defaults, { hpRatio: 0.5, roar: 1.2, pushRadius: 7, push: 14, speed: 1.5, cooldown: 0.54, tempo: 1.5, flight: 1.5, growth: 0.14, glow: 0.2, embers: 20 });
   assert.deepEqual(run.steps.map(({ ratio, phase, isAlive }) => [ratio, phase, isAlive]), [[0.7, 1, true], [0.3, 2, true], [0, 2, false]]);
   assert.equal(run.steps[1].next, 'barrage');
   assert.ok(run.size > 1.4, `hình chỉ to ${run.size}`);

@@ -106,6 +106,18 @@ interface BarrageShape {
 export type EnemySpecial = SpecialBase & (PounceShape | SlamShape | NovaShape | BarrageShape);
 export type SpecialKind = EnemySpecial['kind'];
 
+/** Tuyệt kỹ tối thượng: ngay sau tiếng gầm, tung liên tục các đòn đang có, chọn ngẫu nhiên và cho chồng lên nhau. */
+export interface EnemyFrenzy {
+  /** Tung đòn trong bao lâu. Đòn ra sát lúc cuối vẫn diễn cho hết. */
+  duration: number;
+  /** Cứ chừng này giây ra một đòn. */
+  beat: number;
+  /** Nhân với sát thương của con quái trong lúc này, kể cả khi chạm vào người. */
+  damage: number;
+  /** Kiệt sức đứng yên bao lâu, tính từ lúc đòn cuối cùng kết thúc. */
+  rest: number;
+}
+
 /**
  * Một giai đoạn sau của trận đấu: tụt xuống ngưỡng máu thì gầm lên rồi đánh dữ hơn, cho tới giai đoạn kế hoặc tới chết.
  * Trong JSON chỉ bắt buộc có `hpRatio`; trường nào vắng thì lấy từ `PHASE_DEFAULTS`.
@@ -122,6 +134,10 @@ export interface EnemyPhase {
   speed: number;
   /** Nhân với `cooldown` gốc của mọi đòn riêng, không cộng dồn với giai đoạn trước. */
   cooldown: number;
+  /** Thi triển nhanh gấp mấy lần: lấy đà, nhịp giữa các loạt đạn và các vòng nổ. Vòng nổ không ngắn hơn `MIN_FUSE`. */
+  tempo: number;
+  /** Đạn và cú lao bay nhanh gấp mấy lần. */
+  flight: number;
   /** Hình to thêm bao nhiêu so với lúc đầu. Vùng va chạm không đổi. */
   growth: number;
   /** Ửng đỏ bao nhiêu, 0..1. */
@@ -130,12 +146,17 @@ export interface EnemyPhase {
   embers: number;
   /** Các đòn thêm vào sau những đòn đã có. Đòn đầu tiên ở đây được ra ngay sau tiếng gầm. */
   specials?: readonly EnemySpecial[];
+  /** Có thì mở đầu giai đoạn này bằng tuyệt kỹ tối thượng. */
+  frenzy?: EnemyFrenzy;
 }
 
 /** Bộ số chung của mọi giai đoạn nổi giận. Boss nào muốn khác thì ghi đè từng trường trong `phases` của nó. */
-export const PHASE_DEFAULTS: Readonly<Omit<EnemyPhase, 'hpRatio' | 'specials'>> = {
-  roar: 1.2, pushRadius: 7, push: 14, speed: 1.2, cooldown: 0.65, growth: 0.14, glow: 0.2, embers: 20,
+export const PHASE_DEFAULTS: Readonly<Omit<EnemyPhase, 'hpRatio' | 'specials' | 'frenzy'>> = {
+  roar: 1.2, pushRadius: 7, push: 14, speed: 1.5, cooldown: 0.54, tempo: 1.5, flight: 1.5, growth: 0.14, glow: 0.2, embers: 20,
 };
+
+/** Dù thi triển nhanh đến đâu, vòng nổ của `barrage` vẫn cảnh báo ít nhất chừng này giây, để người chậm nhất chạy bộ kịp ra ngoài. */
+export const MIN_FUSE = 0.8;
 
 export interface EnemyDefinition {
   maxHp: number;
@@ -204,7 +225,8 @@ const PHASE = object<EnemyPhase>({
   push: optional(atLeastZero, PHASE_DEFAULTS.push), speed: optional(positive, PHASE_DEFAULTS.speed),
   cooldown: optional(positive, PHASE_DEFAULTS.cooldown), growth: optional(atLeastZero, PHASE_DEFAULTS.growth),
   glow: optional(ratio, PHASE_DEFAULTS.glow), embers: optional(atLeastZero, PHASE_DEFAULTS.embers),
-  specials: optional(listOf(SPECIAL)),
+  specials: optional(listOf(SPECIAL)), tempo: optional(positive, PHASE_DEFAULTS.tempo), flight: optional(positive, PHASE_DEFAULTS.flight),
+  frenzy: optional(object<EnemyFrenzy>({ duration: positive, beat: positive, damage: positive, rest: atLeastZero })),
 });
 
 const ENEMY = object<EnemyDefinition>({

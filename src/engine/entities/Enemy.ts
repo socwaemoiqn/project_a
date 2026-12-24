@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 import { CHAMPIONS, type ChampionId } from '../../data/champions';
-import { ENEMIES, ENEMY_HEALTH_BAR, HORDE, HORDE_COMBAT, type EnemyDefinition, type EnemyId, type EnemyPhase, type EnemySpecial } from '../../data/enemies';
+import { ENEMIES, ENEMY_HEALTH_BAR, HORDE, HORDE_COMBAT, MIN_FUSE, type EnemyDefinition, type EnemyFrenzy, type EnemyId, type EnemyPhase, type EnemySpecial } from '../../data/enemies';
 import type { IncomingHit } from '../character/CharacterController';
 import type { ObjectPool, Poolable } from '../core/ObjectPool';
 import type { CombatTarget } from '../systems/CombatSystem';
@@ -88,8 +88,14 @@ export class Enemy implements CombatTarget, Poolable {
   /** Đếm nhịp bốc lửa, do `EnemyAuraSystem` dùng. */
   emberTime = 0;
 
+  /** Tuyệt kỹ tối thượng đang chờ ra sau tiếng gầm. `FrenzySystem` nhận rồi xoá. */
+  pendingFrenzy: EnemyFrenzy | null = null;
+  /** Đang tung tuyệt kỹ: đứng tại chỗ, không bị choáng, và chỉ `FrenzySystem` cho ra đòn. */
+  isFrenzied = false;
+
   /** `size` lúc mới sinh ra. */
   private baseSize = 1;
+  /** Các đòn đang có. Lúc nổi giận là bản đã tăng tốc, xem `hasten`. */
   private specials = NO_SPECIALS;
   /** Số giây còn lại của tiếng gầm lúc nổi giận. */
   private roarTime = 0;
@@ -155,6 +161,9 @@ export class Enemy implements CombatTarget, Poolable {
   get isRoaring(): boolean {
     return this.roarTime > 0;
   }
+  get specialList(): readonly EnemySpecial[] {
+    return this.specials;
+  }
   /** Đòn riêng sẽ dùng, hoặc đang dùng. */
   get special(): EnemySpecial | undefined {
     return this.specials[this.specialIndex];
@@ -163,7 +172,14 @@ export class Enemy implements CombatTarget, Poolable {
     return this.isAlive && !this.isDropping && !this.isRoaring && this.stunTime <= 0 && this.attackCooldown <= 0 && this.specialPhase === 'NONE';
   }
   get canUseSpecial(): boolean {
-    return this.canAttack && this.isInside && this.specialCooldown <= 0;
+    return this.canAttack && this.isInside && this.specialCooldown <= 0 && !this.isFrenzied && !this.pendingFrenzy;
+  }
+  get isStunned(): boolean {
+    return this.stunTime > 0;
+  }
+  /** Gần như đứng yên, nên không diễn bước chân. */
+  get isStill(): boolean {
+    return this.velocity.lengthSq() < 0.05;
   }
   /** Đang lao tới: không chen với đồng loại và không bị người chơi đẩy ra. */
   get isCharging(): boolean {
@@ -197,6 +213,8 @@ export class Enemy implements CombatTarget, Poolable {
     this.phaseIndex = this.emberTime = 0;
     this.specials = this.definition.specials ?? NO_SPECIALS;
     this.damageScale = scale.damage;
+    this.pendingFrenzy = null;
+    this.isFrenzied = false;
     this.stunTime = this.attackCooldown = this.flashTime = this.lungeTime = this.healthBarTime = 0;
     this.deathTime = -1;
     this.specialPhase = 'NONE';
@@ -206,6 +224,22 @@ export class Enemy implements CombatTarget, Poolable {
     this.velocity.set(0, 0);
     this.knockback.set(0, 0);
     this.detour = Math.random() < 0.5 ? 1 : -1;
+  }
+
+  /**
+   * Biến con này thành cái bóng ra đòn thay cho `source` ngay tại chỗ nó đang đứng, để một con tung được nhiều đòn cùng lúc.
+   * Cái bóng không nằm trong pool: không hiện hình, không di chuyển và không trúng đòn.
+   */
+  echo(source: Enemy, special: EnemySpecial): void {
+    const { x, z } = source.position;
+    this.spawn(source.id, x, z, { hp: 1, damage: source.damageScale }, source.definition);
+    this.facing = source.facing;
+    this.specials = [special];
+  }
+
+  /** Chọn đòn kế tiếp trong những đòn đang có. */
+  selectSpecial(special: EnemySpecial): void {
+    this.specialIndex = Math.max(0, this.specials.indexOf(special));
   }
 
   /** Bắt đầu rơi từ trên trời xuống chỗ đang đứng. Gọi ngay sau `spawn`. */
@@ -242,6 +276,7 @@ export class Enemy implements CombatTarget, Poolable {
 
   /** Làm choáng ít nhất `seconds` giây: đứng khựng và không gây sát thương. */
   stun(seconds: number): void {
+    if (this.isFrenzied) return;
     this.stunTime = Math.max(this.stunTime, seconds);
     const { special } = this;
     if (special && this.specialPhase !== 'NONE' && seconds >= special.breakStun) this.endSpecial();
@@ -289,15 +324,17 @@ export class Enemy implements CombatTarget, Poolable {
     this.specialIndex = (this.specialIndex + 1) % (this.specials.length || 1);
   }
 
-  /** Bỏ đòn đang ra và gầm lên. Đòn mới của giai đoạn này, nếu có, được dùng trước. */
-  private enterPhase({ roar, specials }: EnemyPhase): void {
+  /** Bỏ đòn đang ra và gầm lên. Đòn mới của giai đoạn này, nếu có, được dùng trước. Đòn cũ cũng nhanh lên theo giai đoạn. */
+  private enterPhase(phase: EnemyPhase): void {
+    const { roar, specials, frenzy } = phase;
     if (this.specialPhase !== 'NONE') this.endSpecial();
     this.phaseIndex++;
     this.roarTime = roar;
-    if (specials) {
-      this.specialIndex = this.specials.length;
-      this.specials = [...this.specials, ...specials];
-    }
+    this.pendingFrenzy = frenzy ?? null;
+    if (specials) this.specialIndex = this.specials.length;
+    const { specials: first = NO_SPECIALS, phases = [] } = this.definition;
+    const added = phases.slice(0, this.phaseIndex).flatMap((entered) => entered.specials ?? NO_SPECIALS);
+    this.specials = [...first, ...added].map((special) => hasten(special, phase));
     this.specialCooldown = roar + ROAR_REST;
   }
 
@@ -325,7 +362,7 @@ export class Enemy implements CombatTarget, Poolable {
     const dx = targetX - this.position.x;
     const dz = targetZ - this.position.z;
     const distance = Math.hypot(dx, dz);
-    const canMove = this.isAlive && !this.isDropping && !this.isRoaring && this.stunTime <= 0 && this.specialPhase === 'NONE';
+    const canMove = this.isAlive && !this.isDropping && !this.isRoaring && this.stunTime <= 0 && this.specialPhase === 'NONE' && !this.isFrenzied;
     if (this.isAlive && this.isCharging) {
       this.velocity.set(this.aimX * this.chargeSpeed, this.aimZ * this.chargeSpeed);
       this.position.x += this.velocity.x * dt;
@@ -389,6 +426,13 @@ export class Enemy implements CombatTarget, Poolable {
     this.squash = -0.1;
   }
 
+  /** Vươn người và rung lên trong lúc tung tuyệt kỹ. */
+  private poseFrenzy(): void {
+    this.flash = -0.45;
+    this.squash = -0.1;
+    this.roll = Math.sin(this.phase * 14) * 0.03;
+  }
+
   /** @param ground độ cao quái phải nhấc chân lên, ví dụ khi nhảy qua tường */
   updateVisuals(dt: number, ground: number): void {
     const { hover, moveSpeed, animationFps } = this.definition;
@@ -410,6 +454,7 @@ export class Enemy implements CombatTarget, Poolable {
     const { special, currentPhase } = this;
     if (currentPhase) this.posePhase(currentPhase, dt);
     if (this.isAlive && special && this.specialPhase !== 'NONE') this.poseSpecial(special);
+    else if (this.isAlive && this.isFrenzied) this.poseFrenzy();
     if (!this.isAlive) {
       this.deathTime += dt;
       const t = Math.min(1, this.deathTime / DEATH_TIME);
@@ -423,6 +468,23 @@ export class Enemy implements CombatTarget, Poolable {
 /** Pool đã kín thì cho một con quái thường tan biến, để boss hoặc tinh anh có chỗ. Phải chờ nó tan xong rồi thử lại. */
 export function makeRoom({ active }: ObjectPool<Enemy>): void {
   if (active.every((enemy) => enemy.isAlive)) active.find((enemy) => !enemy.isBoss && !enemy.championId)?.vanish();
+}
+
+/** Bản nhanh hơn của một đòn, theo `tempo` và `flight` của giai đoạn. Không đổi số đạn, tầm hay sát thương. */
+function hasten(special: EnemySpecial, { tempo, flight }: EnemyPhase): EnemySpecial {
+  const windup = special.windup / tempo;
+  switch (special.kind) {
+    case 'pounce':
+      return { ...special, windup, speed: special.speed * flight };
+    case 'nova':
+      return { ...special, windup, speed: special.speed * flight, volleyGap: special.volleyGap / tempo };
+    case 'barrage':
+      return {
+        ...special, windup, interval: special.interval / tempo, fuse: Math.max(Math.min(special.fuse, MIN_FUSE), special.fuse / tempo),
+      };
+    case 'slam':
+      return { ...special, windup };
+  }
 }
 
 /** Đi theo `direction` thì còn bao xa tới cạnh sân `limit`, trên một trục. */

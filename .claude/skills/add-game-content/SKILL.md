@@ -54,8 +54,8 @@ Quy tắc chung:
 
 ### Quái hoặc boss
 
-- [ ] Mọi đòn trong `specials` có `windup` đủ để người chơi kịp phản ứng (boss: 1 giây). Kiểu đòn có sẵn (`pounce`, `slam`, `nova`, `barrage`) chỉ cần dữ liệu; kiểu mới thêm vào `EnemySpecial`, khuôn `SPECIAL` và một mục trong `BEHAVIORS` của `enemySpecials.ts`. Đòn phủ rộng thì bật `isExclusive`. Muốn nổi giận thì khai báo `phases`: mỗi phần tử chỉ cần `hpRatio` và đòn mới, còn lại lấy từ `PHASE_DEFAULTS`.
-- [ ] Quái thường: thêm một mục vào `enemies.json`, gồm `rank` và `spawn`. Số con mỗi đợt, XP và độ khó theo màn tự tính. Thêm hình vào `ART` trong `src/engine/entities/enemyArt.ts` (một hàng frame, quay mặt sang phải, trục giữa là trục lật). `EnemyRenderer` tự tạo batch.
+- [ ] Mọi đòn trong `specials` có `windup` đủ để người chơi kịp phản ứng (boss: 1 giây). Kiểu đòn có sẵn (`pounce`, `slam`, `nova`, `barrage`) chỉ cần dữ liệu; kiểu mới thêm vào `EnemySpecial`, khuôn `SPECIAL` và một mục trong `BEHAVIORS` của `enemySpecials.ts`. Đòn phủ rộng thì bật `isExclusive`. Muốn nổi giận thì khai báo `phases`: mỗi phần tử chỉ cần `hpRatio` và đòn mới, còn lại lấy từ `PHASE_DEFAULTS`. Muốn có tuyệt kỹ tối thượng thì thêm `frenzy` vào một phần tử, và tên chiêu vào `bosses.<id>.ultimate` trong `locale.ts`.
+- [ ] Quái thường: thêm một mục vào `enemies.json`, gồm `rank` và `spawn`. Số con mỗi đợt, XP và độ khó theo màn tự tính. Thêm hình vào `ART` trong `src/engine/entities/enemyArt.ts` (một hàng frame, quay mặt sang phải, trục giữa là trục lật). `EnemyRenderer` tự tạo batch. Có ảnh vẽ 4x4 nền xanh lá thì chạy `npm run sprites:enemy` rồi khai báo trong `src/data/enemySprites.ts`; hình trong `ART` vẫn cần, làm dự phòng.
 - [ ] Boss: thêm một mục vào `enemies.json` và id vào `BossId`, với `rank: 'boss'`, không có `spawn`, `knockbackResistance: 1`, `isSteadfast: true`, và hình trong `ART`. Thêm tên và câu cảnh báo vào `bosses` ở cả `vi` và `en`. `BossSystem` lấy boss từ pool chung và nhân `DifficultySystem.scaleFor('boss')`, không dùng `addTarget`.
 - [ ] Chạy máy chơi thử theo skill `balance-game`.
 

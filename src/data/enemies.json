@@ -156,6 +156,10 @@
               "breakStun": 1
             }
           ]
+        },
+        {
+          "hpRatio": 0.25,
+          "frenzy": { "duration": 3, "beat": 0.5, "damage": 0.8, "rest": 2 }
         }
       ]
     }

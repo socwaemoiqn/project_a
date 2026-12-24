@@ -1,9 +1,10 @@
 /**
  * @file Vẽ pixel art các frame di chuyển cho từng loại quái và boss, rồi đưa vào `AssetRegistry` với key `enemy/<id>`.
- * `EnemyRenderer` lấy hình từ đó. Thêm quái mới trong enemies.json thì thêm hình ở đây.
+ * `EnemyRenderer` lấy hình từ đó. Thêm quái mới trong enemies.json thì thêm hình ở đây. Con có ảnh vẽ trong enemySprites.ts thì hình ở đây là dự phòng.
  */
 import * as THREE from 'three';
 import type { EnemyId } from '../../data/enemies';
+import { ENEMY_SPRITES } from '../../data/enemySprites';
 import { addOutline, PIXEL } from '../character/CharacterPartsFactory';
 import { configurePixelTexture, type AssetRegistry } from '../core/AssetRegistry';
 
@@ -348,10 +349,12 @@ const ART: Readonly<Record<EnemyId, EnemyArt>> = {
   am_hon: AM_HON, yeu_lang: YEU_LANG, thach_ma: THACH_MA, cuu_u_yeu_vuong: CUU_U_YEU_VUONG,
 };
 
-/**
- * Vẽ sprite sheet một hàng cho mỗi loại quái rồi đưa vào registry với key `enemy/<id>`. Có thể thay bằng PNG qua
- * `AssetRegistry.loadSpriteSheet`, miễn là ảnh chỉ có một hàng và quay mặt sang phải.
- */
+/** Bắt đầu tải ảnh vẽ của những con có khai báo. Hình pixel hiện cho tới khi tải xong, và ở lại nếu không tải được. */
+export function loadEnemySprites(assets: AssetRegistry): void {
+  for (const [id, sprite] of Object.entries(ENEMY_SPRITES)) void assets.loadEnemySprite(enemyKey(id as EnemyId), sprite);
+}
+
+/** Vẽ sprite sheet một hàng cho mỗi loại quái rồi đưa vào registry với key `enemy/<id>`. Hình phải quay mặt sang phải. */
 export function registerEnemyArt(assets: AssetRegistry): void {
   for (const id of Object.keys(ART) as EnemyId[]) {
     const { w, h, foot, draw } = ART[id];

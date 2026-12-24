@@ -23,7 +23,7 @@ import { RunEvents } from '../core/RunEvents';
 import { SaveStore } from '../core/SaveStore';
 import { SpatialHashGrid } from '../core/SpatialHashGrid';
 import { Enemy } from '../entities/Enemy';
-import { registerEnemyArt } from '../entities/enemyArt';
+import { loadEnemySprites, registerEnemyArt } from '../entities/enemyArt';
 import { EnemyRenderer } from '../entities/EnemyRenderer';
 import { BaguaSystem } from '../systems/BaguaSystem';
 import { BossSystem } from '../systems/BossSystem';
@@ -35,6 +35,8 @@ import { DragonSystem } from '../systems/DragonSystem';
 import { EnemyAttackSystem } from '../systems/EnemyAttackSystem';
 import { EnemyAuraSystem } from '../systems/EnemyAuraSystem';
 import { EnemyBulletSystem } from '../systems/EnemyBulletSystem';
+import type { SpecialContext } from '../systems/enemySpecials';
+import { FrenzySystem } from '../systems/FrenzySystem';
 import type { FrameContext, GameSystem } from '../systems/GameSystem';
 import { ItemSystem } from '../systems/ItemSystem';
 import { OffscreenTracker } from '../systems/OffscreenTracker';
@@ -160,6 +162,7 @@ export class SandboxEngine {
     this.input = new InputManager(canvas);
     registerProceduralParts(this.assets);
     registerEnemyArt(this.assets);
+    loadEnemySprites(this.assets);
     loadCharacterSheets(this.assets);
     this.upgrades = new UpgradeSystem(preset, this.difficulty, this.statSheet);
     this.player = new CharacterController(this.assets, preset, this.input, this.arena, {
@@ -248,11 +251,10 @@ export class SandboxEngine {
         shake(0.3);
       },
     });
-    this.enemyAttacks = new EnemyAttackSystem({
-      player, enemies, vfx,
+    const special: SpecialContext = {
+      player, vfx,
       combat: this.combat,
       bullets: this.bullets,
-      isFloorBusy: () => strikes.isActive,
       onWarning: ({ isMajor }) => {
         if (isMajor) this.audio.play('warning');
       },
@@ -260,11 +262,13 @@ export class SandboxEngine {
         audio.play(special.sound);
         if (special.shake) shake(special.shake);
       },
-    });
+    };
+    const frenzy = new FrenzySystem({ ...special, enemies });
+    this.enemyAttacks = new EnemyAttackSystem({ ...special, enemies, isFloorBusy: () => strikes.isActive || frenzy.isActive });
     this.tribulation = new TribulationSystem({
       player, difficulty, strikes,
       rank: () => upgrades.pacts.length,
-      isBlocked: () => this.enemyAttacks.isExclusiveActive,
+      isBlocked: () => this.enemyAttacks.isExclusiveActive || frenzy.isActive,
       onWarning: () => audio.play('warning'),
     });
     this.actions = new PlayerActions({
@@ -274,7 +278,7 @@ export class SandboxEngine {
       bagua: this.bagua,
     });
     this.systems = [
-      this.spawner, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.tribulation, this.bullets, this.combat, this.actions,
+      this.spawner, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, frenzy, this.tribulation, this.bullets, this.combat, this.actions,
       this.skills, this.dragon, this.bagua, this.pickups, this.items, this.chests,
     ];
     this.run = new RunFlow({
@@ -616,8 +620,11 @@ export class SandboxEngine {
     this.bus.emit('dummy:change', { isActive: this.removeDummy !== null, isAttackEnabled: this.isDummyAttackEnabled });
   }
 
-  private emitBoss({ id, maxHp, phaseIndex, definition }: Enemy): void {
-    this.bus.emit('boss:change', { id: id as BossId, maxHp, phase: phaseIndex, phaseMarks: definition.phases?.map(({ hpRatio }) => hpRatio) ?? [] });
+  private emitBoss({ id, maxHp, phaseIndex, currentPhase, definition }: Enemy): void {
+    this.bus.emit('boss:change', {
+      id: id as BossId, maxHp, phase: phaseIndex, isUltimate: currentPhase?.frenzy !== undefined,
+      phaseMarks: definition.phases?.map(({ hpRatio }) => hpRatio) ?? [],
+    });
   }
 
   private emitHorde(): void {

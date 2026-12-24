@@ -12,8 +12,8 @@ interface BossHUDProps {
   strings: Strings;
 }
 
-/** Chữ báo boss sang giai đoạn mới hiện chừng này mili giây. */
-const PHASE_NOTICE = 1800;
+/** Chữ báo boss sang giai đoạn mới hiện chừng này mili giây. Tên tuyệt kỹ tắt ngay khi hết tiếng gầm, để không che các đòn đang ra. */
+const PHASE_NOTICE = { enraged: 1800, ultimate: 1200 };
 
 /** Chữ báo boss giáng lâm hoặc nổi giận, và thanh máu của boss ở giữa mép trên. */
 export function BossHUD({ bus, strings }: BossHUDProps) {
@@ -21,6 +21,7 @@ export function BossHUD({ bus, strings }: BossHUDProps) {
   const [boss, setBoss] = useState<EngineEvents['boss:change']>(null);
   const [isNoticeShown, setIsNoticeShown] = useState(false);
   const phase = boss?.phase ?? 0;
+  const notice = boss?.isUltimate ? 'ultimate' : 'enraged';
   const bar = useRef<HTMLDivElement>(null);
   const text = useRef<HTMLSpanElement>(null);
 
@@ -38,9 +39,9 @@ export function BossHUD({ bus, strings }: BossHUDProps) {
   useEffect(() => {
     setIsNoticeShown(phase > 0);
     if (phase === 0) return;
-    const timer = setTimeout(() => setIsNoticeShown(false), PHASE_NOTICE);
+    const timer = setTimeout(() => setIsNoticeShown(false), PHASE_NOTICE[notice]);
     return () => clearTimeout(timer);
-  }, [phase]);
+  }, [phase, notice]);
 
   // Dữ liệu liên tục: ghi thẳng vào DOM, không re-render.
   useEffect(() => {
@@ -55,7 +56,7 @@ export function BossHUD({ bus, strings }: BossHUDProps) {
     <>
       <div role="alert">
         {warning && <p className="boss-warning">{strings.bosses[warning].warning}</p>}
-        {boss && isNoticeShown && <p className="boss-warning">{strings.bosses[boss.id].enraged}</p>}
+        {boss && isNoticeShown && <p className="boss-warning">{strings.bosses[boss.id][notice]}</p>}
       </div>
       {boss && (
         <section className="boss-bar" data-enraged={phase > 0} aria-label={strings.bosses[boss.id].name}>
