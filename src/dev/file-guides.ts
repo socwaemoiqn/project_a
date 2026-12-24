@@ -504,8 +504,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Một con quái: đuổi theo người chơi, nhận đòn, choáng, bị đẩy lùi và tan biến. Không giữ mesh.',
     tweaks: [
       'Máu, tốc độ, sát thương không nằm ở đây mà ở enemies.json.',
-      'Nháy sáng, tan biến, chồm tới bao lâu: FLASH_TIME, DEATH_TIME, LUNGE_TIME.',
-      'Boss rơi từ độ cao nào, trong bao lâu: DROP. Boss nháy sáng mạnh hay nhẹ: BOSS_FLASH.',
+      'Nháy sáng, tan biến, chồm tới bao lâu: FLASH_TIME, DEATH_TIME, LUNGE_TIME. Nghỉ giữa hai lần nháy: FLASH_GAP.',
+      'Boss rơi từ độ cao nào, trong bao lâu: DROP. Quái và boss nháy sáng mạnh hay nhẹ: HIT_FLASH.',
       'Độ nghiêng, ép dẹt, bay lơ lửng: Enemy.updateVisuals.',
     ],
     related: ['src/data/enemies.ts', 'src/engine/entities/EnemyRenderer.ts', 'src/engine/systems/SpawnSystem.ts'],
@@ -546,9 +546,9 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/systems/PickupSystem.ts', 'src/data/upgrades.ts'],
   },
   'src/engine/entities/GlowBatch.ts': {
-    summary: 'Vẽ nhiều quầng sáng cùng hình bằng một InstancedMesh: ánh sao, vệt bay và quầng chớp của Linh Thạch.',
+    summary: 'Vẽ nhiều quầng sáng cùng hình bằng một InstancedMesh: ánh sao, vệt bay và quầng chớp của Linh Thạch, tia văng khi quái trúng đòn.',
     tweaks: ['Hình vẽ: paintStreak, paintStar, paintHalo.', 'Cỡ và độ sáng không nằm ở đây mà ở STAR, STREAK, FLASH trong PickupSystem.ts.'],
-    related: ['src/engine/systems/PickupSystem.ts', 'src/engine/entities/SpriteBatch.ts'],
+    related: ['src/engine/systems/PickupSystem.ts', 'src/engine/sandbox/HitSpray.ts', 'src/engine/entities/SpriteBatch.ts'],
   },
   'src/engine/entities/SpriteBatch.ts': {
     summary: 'Vẽ nhiều tấm pixel art giống nhau bằng một InstancedMesh, dùng cho phi kiếm, bánh xe lửa và Linh Thạch.',
@@ -779,6 +779,16 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Phát hiệu ứng từ sprite sheet bằng pool cố định, luôn quay về phía camera. Ảnh chưa tải xong thì VFXManager dùng hiệu ứng shader.',
     tweaks: ['Mọi thông số nằm ở SPRITE_EFFECTS trong spriteEffects.ts.'],
     related: ['src/data/spriteEffects.ts', 'src/engine/sandbox/VFXManager.ts'],
+  },
+  'src/engine/sandbox/HitSpray.ts': {
+    summary: 'Tia và giọt văng ra sau lưng quái khi trúng đòn, theo hướng đòn đánh. Pool cố định, vẽ bằng một GlowBatch.',
+    tweaks: [
+      'Số tia và độ mạnh theo loại đòn: SPRAY.',
+      'Hình nón, tốc độ, trọng lực, thời gian sống, cỡ: SHAPE.',
+      'Giới hạn để không rối mắt: CAPACITY, FRAME_BUDGET.',
+      'Màu theo loại quái: color trong enemies.json.',
+    ],
+    related: ['src/engine/sandbox/VFXManager.ts', 'src/engine/systems/CombatSystem.ts', 'src/engine/entities/GlowBatch.ts'],
   },
   'src/engine/sandbox/VFXManager.ts': {
     summary: 'Mọi hiệu ứng hình ảnh: kiếm khí, tia lửa, sương khinh công, sóng xung kích, trận bát quái hộ thân, kim liên và vùng cảnh báo.',
