@@ -1,8 +1,8 @@
 /**
- * @file Dữ liệu lên cấp: tu vi bị động, trọng số bốc thẻ, lượt đổi thẻ và bỏ qua, và Linh Thạch.
+ * @file Dữ liệu lên cấp: tu vi bị động, Thẻ Nghịch Thiên, trọng số bốc thẻ, lượt đổi thẻ và bỏ qua, và Linh Thạch.
  * `UpgradeSystem` bốc thẻ, `PickupSystem` và `XPOrb` dùng phần Linh Thạch, `LevelUpModal` hiển thị.
  */
-import type { StatId } from './stats';
+import type { StatId, StatModifier } from './stats';
 import type { SkillId } from './skills';
 
 /** Tu vi bị động: sát thương, tốc độ, máu tối đa, tầm hút Linh Thạch và hồi chiêu. */
@@ -30,6 +30,23 @@ export const PASSIVE_IDS = Object.keys(PASSIVES) as PassiveId[];
 
 /** Trọng số của thẻ kỹ năng: nhận kỹ năng mới, nâng kỹ năng đang có, và lên tối thượng. */
 export const SKILL_WEIGHT = { unlock: 6, upgrade: 9, ultimate: 40 } as const;
+
+/** Thẻ Nghịch Thiên: rất mạnh nhưng có giá, mỗi thẻ lấy được một lần và cộng một bậc Thiên Phạt (tribulation.ts). */
+export type PactId = 'huyet_te' | 'cuong_tam' | 'ma_khu' | 'pha_khong' | 'nghich_menh';
+
+/** Mọi dòng đều nhân sau tu vi, nên phần được và phần mất luôn đúng như ghi trên thẻ. */
+export const PACTS: Readonly<Record<PactId, readonly (StatModifier & { multiply: number })[]>> = {
+  huyet_te: [{ stat: 'damage', multiply: 1.5 }, { stat: 'maxHp', multiply: 0.8 }],
+  cuong_tam: [{ stat: 'cooldown', multiply: 0.75 }, { stat: 'moveSpeed', multiply: 0.85 }],
+  ma_khu: [{ stat: 'maxHp', multiply: 1.6 }, { stat: 'cooldown', multiply: 1.2 }],
+  pha_khong: [{ stat: 'moveSpeed', multiply: 1.3 }, { stat: 'cooldown', multiply: 0.85 }, { stat: 'maxHp', multiply: 0.75 }],
+  nghich_menh: [{ stat: 'damage', multiply: 1.25 }, { stat: 'magnet', multiply: 0.4 }],
+};
+
+export const PACT_IDS = Object.keys(PACTS) as PactId[];
+
+/** Từ cấp này, mỗi lần bốc thẻ có chừng này xác suất một thẻ thường được thay bằng Thẻ Nghịch Thiên. */
+export const PACT_OFFER = { minLevel: 4, chance: 0.35 } as const;
 
 /** Số thẻ mỗi lần lên cấp. */
 export const CHOICE_COUNT = 3;
@@ -69,4 +86,5 @@ export const ORB_TIERS = [
 /** Một thẻ để chọn khi lên cấp. `level` là cấp sẽ đạt được; kỹ năng ở cấp 1 là kỹ năng mới, quá cấp cuối là tối thượng. */
 export type UpgradeChoice =
   | { kind: 'skill'; id: SkillId; level: number }
-  | { kind: 'passive'; id: PassiveId; level: number };
+  | { kind: 'passive'; id: PassiveId; level: number }
+  | { kind: 'pact'; id: PactId; level: 1 };

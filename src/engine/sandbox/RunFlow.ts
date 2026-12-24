@@ -188,11 +188,23 @@ export class RunFlow {
 
   chooseUpgrade(index: number): void {
     const { upgrades, combat, difficulty, player } = this.context;
-    if (!this.levelingUp || !upgrades.choose(index)) return;
+    const choice = this.levelingUp ? upgrades.choose(index) : null;
+    if (!choice) return;
+    if (choice.kind === 'pact') this.context.audio.play('pact');
     combat.ledger.track(upgrades.skillLevels, difficulty.time);
     player.refreshModifiers();
     this.emitProgress();
     this.continueAfterChoice();
+  }
+
+  /** Nút Debug: lấy ngay một Thẻ Nghịch Thiên. */
+  takePact(): void {
+    const { upgrades, player, audio } = this.context;
+    if (!this.isRunning || !upgrades.takeNextPact()) return;
+    this.markAssisted();
+    audio.play('pact');
+    player.refreshModifiers();
+    this.emitProgress();
   }
 
   /** Ván vừa có kết quả. Kết quả đến trước được giữ, nên không thể vừa thắng vừa thua. */
@@ -223,8 +235,8 @@ export class RunFlow {
   }
 
   emitProgress(): void {
-    const { level, isMaxLevel, skillLevels, passiveLevels } = this.context.upgrades;
-    this.context.bus.emit('progress:change', { level, isMaxLevel, skills: { ...skillLevels }, passives: { ...passiveLevels } });
+    const { level, isMaxLevel, skillLevels, passiveLevels, pacts } = this.context.upgrades;
+    this.context.bus.emit('progress:change', { level, isMaxLevel, skills: { ...skillLevels }, passives: { ...passiveLevels }, pacts: [...pacts] });
   }
 
   emitSave(): void {
@@ -284,7 +296,7 @@ export class RunFlow {
       ? []
       : saves.recordRun(saves.activeSlot, { stage, preset: player.preset.id, isVictory, seconds, kills });
     this.emitSave();
-    return { seconds, kills, level: upgrades.level, damage: ledger.report(seconds), newRecords, isAssisted };
+    return { seconds, kills, level: upgrades.level, pacts: upgrades.pacts.length, damage: ledger.report(seconds), newRecords, isAssisted };
   }
 
   private addXp(xp: number): void {

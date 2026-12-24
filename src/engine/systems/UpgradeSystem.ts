@@ -1,10 +1,11 @@
 /**
- * @file Luật lên cấp: cộng XP, bốc và đổi thẻ, bỏ qua, giữ cấp của kỹ năng và tu vi, mở kỹ năng đặc biệt theo cấp.
+ * @file Luật lên cấp: cộng XP, bốc và đổi thẻ, bỏ qua, giữ cấp của kỹ năng, tu vi và Thẻ Nghịch Thiên, mở kỹ năng đặc biệt theo cấp.
  * Không biết Three.js hay UI. `RunFlow` gọi khi có XP hoặc người chơi chọn thẻ; số liệu ở upgrades.ts và skills.json.
  */
 import type { PresetId } from '../../data/characterConfig';
 import {
-  CHOICE_COUNT, ULTIMATE_PASSIVE_LEVEL, PASSIVE_IDS, PASSIVES, REROLLS, SKIPS, SKILL_WEIGHT, type PassiveId, type UpgradeChoice,
+  CHOICE_COUNT, ULTIMATE_PASSIVE_LEVEL, PACT_IDS, PACT_OFFER, PACTS, PASSIVE_IDS, PASSIVES, REROLLS, SKIPS, SKILL_WEIGHT,
+  type PactId, type PassiveId, type UpgradeChoice,
 } from '../../data/upgrades';
 import {
   SKILL_IDS, SKILL_SLOTS, SKILLS, SPECIAL_SKILL_IDS, SPECIAL_UNLOCK_LEVELS, STARTING_SKILL, type SkillId, type SpecialSkillId,
@@ -38,6 +39,8 @@ export class UpgradeSystem {
   readonly skillLevels: Record<SkillId, number> = fillRecord(SKILL_IDS, 0);
 
   readonly passiveLevels: Record<PassiveId, number> = fillRecord(PASSIVE_IDS, 0);
+  /** Các Thẻ Nghịch Thiên đã lấy, theo thứ tự. Số thẻ cũng là bậc Thiên Phạt. */
+  private readonly takenPacts: PactId[] = [];
   private currentLevel = 1;
   private currentXp = 0;
   private pending = 0;
@@ -66,6 +69,9 @@ export class UpgradeSystem {
   }
   get isMaxLevel(): boolean {
     return this.currentLevel >= this.difficulty.maxLevel;
+  }
+  get pacts(): readonly PactId[] {
+    return this.takenPacts;
   }
   get rerollsLeft(): number {
     return this.rerolls;
@@ -99,6 +105,7 @@ export class UpgradeSystem {
     this.skips = SKIPS;
     for (const id of SKILL_IDS) this.skillLevels[id] = 0;
     for (const id of PASSIVE_IDS) this.passiveLevels[id] = 0;
+    this.takenPacts.length = 0;
     this.skillLevels[STARTING_SKILL[preset]] = 1;
     this.refreshStats();
   }
@@ -146,8 +153,20 @@ export class UpgradeSystem {
     const fresh = pool.filter((card) => !isAvoided(card));
     const choices = pickCards(fresh, CHOICE_COUNT);
     choices.push(...pickCards(pool.filter(isAvoided), CHOICE_COUNT - choices.length));
-    this.hasOtherCards = pool.length > choices.length;
+    const pact = this.drawPact(avoid);
+    // Thay thẻ cuối chứ không chiếm cả lượt, nên luôn còn thẻ thường để chọn.
+    if (pact && choices.length > 0) {
+      if (choices.length === CHOICE_COUNT) choices.pop();
+      choices.push(pact);
+    }
+    this.hasOtherCards = pool.length > choices.filter(({ kind }) => kind !== 'pact').length;
     return choices;
+  }
+
+  private drawPact(avoid: readonly UpgradeChoice[]): UpgradeChoice | null {
+    if (this.currentLevel < PACT_OFFER.minLevel || Math.random() >= PACT_OFFER.chance) return null;
+    const left = PACT_IDS.filter((id) => !this.takenPacts.includes(id) && !avoid.some((choice) => choice.id === id));
+    return left.length > 0 ? { kind: 'pact', id: left[Math.floor(Math.random() * left.length)], level: 1 } : null;
   }
 
   /** Mọi thẻ có thể ra lúc này, kèm trọng số. */
@@ -175,13 +194,22 @@ export class UpgradeSystem {
     return cards;
   }
 
-  /** Nhận thẻ thứ `index` trong lần bốc gần nhất. Trả về false nếu không có thẻ đó. */
-  choose(index: number): boolean {
+  /** Nhận thẻ thứ `index` trong lần bốc gần nhất. Trả về thẻ đó, hoặc null nếu không có. */
+  choose(index: number): UpgradeChoice | null {
     const choice = this.offered[index];
-    if (!choice) return false;
+    if (!choice) return null;
     this.apply(choice);
     this.offered = [];
     this.settle();
+    this.refreshStats();
+    return choice;
+  }
+
+  /** Lấy ngay Thẻ Nghịch Thiên kế tiếp chưa có, dùng để thử. Trả về false khi đã lấy hết. */
+  takeNextPact(): boolean {
+    const id = PACT_IDS.find((candidate) => !this.takenPacts.includes(candidate));
+    if (!id) return false;
+    this.takenPacts.push(id);
     this.refreshStats();
     return true;
   }
@@ -209,7 +237,8 @@ export class UpgradeSystem {
 
   private apply(choice: UpgradeChoice): void {
     if (choice.kind === 'skill') this.skillLevels[choice.id] = choice.level;
-    else this.passiveLevels[choice.id] = choice.level;
+    else if (choice.kind === 'passive') this.passiveLevels[choice.id] = choice.level;
+    else this.takenPacts.push(choice.id);
   }
 
   /** Xong một lần chọn thẻ. */
@@ -222,5 +251,6 @@ export class UpgradeSystem {
     this.stats.set('passives', PASSIVE_IDS.filter((id) => this.passiveLevels[id] > 0).map((id) => (
       { stat: PASSIVES[id].stat, add: PASSIVES[id].perLevel * this.passiveLevels[id] }
     )));
+    this.stats.set('pacts', this.takenPacts.flatMap((id) => PACTS[id]));
   }
 }

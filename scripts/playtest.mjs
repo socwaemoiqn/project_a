@@ -523,6 +523,94 @@ test('rương: mọi thứ tối đa thì hồi máu, tự bật nắp, và chơ
   assert.equal(await look(page, () => engine.run.isFrozen), false);
 });
 
+test('thẻ Nghịch Thiên: tối đa một thẻ mỗi lần, luôn còn thẻ thường, lấy rồi không ra lại, chơi lại thì mất', async (page) => {
+  await start(page);
+  const run = await page.evaluate(() => {
+    const { upgrades, player, bus } = engine;
+    const { values } = engine.statSheet;
+    const roll = () => { upgrades.pending = 1; return upgrades.roll(); };
+    const count = (choices) => choices.filter(({ kind }) => kind === 'pact').length;
+    let early = 0, most = 0, seen = 0, onlyPacts = 0;
+    for (let i = 0; i < 200; i++) early += count(roll());
+    upgrades.currentLevel = 10;
+    for (let i = 0; i < 400; i++) {
+      const choices = roll();
+      most = Math.max(most, count(choices));
+      seen += count(choices);
+      if (count(choices) === choices.length || choices.length !== 3) onlyPacts++;
+    }
+    const before = { damage: values.damage, maxHp: player.maxHp };
+    upgrades.offered = [{ kind: 'pact', id: 'huyet_te', level: 1 }];
+    upgrades.pending = 1;
+    engine.run.levelingUp = true;
+    bus.emit('cmd:upgrade', { index: 0 });
+    const after = { damage: values.damage / before.damage, maxHp: player.maxHp / before.maxHp, hp: player.currentHp <= player.maxHp };
+    let again = 0;
+    for (let i = 0; i < 400; i++) again += roll().filter(({ id }) => id === 'huyet_te').length;
+    // Mọi thứ khác đã tối đa thì không đưa ra một mình thẻ này.
+    Object.assign(upgrades.skillLevels, { ngu_kiem: 6, kiem_tran: 6, thanh_lien: 6 });
+    for (const id of Object.keys(upgrades.passiveLevels)) upgrades.passiveLevels[id] = 5;
+    let maxed = 0;
+    for (let i = 0; i < 100; i++) maxed += roll().length;
+    upgrades.pending = 0;
+    upgrades.offered = [];
+    bus.emit('cmd:restart', {});
+    return { early, most, rate: seen / 400, onlyPacts, after, again, maxed, left: upgrades.pacts.length, damage: values.damage };
+  });
+  assert.ok(run.rate > 0.25 && run.rate < 0.45, `tỉ lệ ra thẻ ${run.rate}`);
+  delete run.rate;
+  assert.deepEqual(run, {
+    early: 0, most: 1, onlyPacts: 0, after: { damage: 1.5, maxHp: 0.8, hp: true }, again: 0, maxed: 0, left: 0, damage: 1,
+  });
+});
+
+test('Thiên Phạt: sét có cảnh báo và né được, không ra cùng đòn phủ rộng, HUD hiện bậc, chơi lại thì hết', async (page) => {
+  await start(page);
+  const run = await page.evaluate(() => {
+    const { player, skills, spawner, tribulation, combat, bus, enemyAttacks } = engine;
+    const { strikes } = tribulation.context;
+    const pending = () => strikes.strikes.filter(({ shape }) => shape);
+    skills.update = () => {};
+    spawner.setEnabled(false);
+    spawner.update = () => {};
+    combat.update = () => {};
+    window.drive(20);
+    const none = strikes.isActive;
+    bus.emit('cmd:pact', {});
+    // Nhịp của bậc 1.
+    const interval = 15;
+    window.drive(interval + 0.1);
+    const [first] = pending();
+    const warned = { count: pending().length, isVisible: first.telegraph.mesh.visible, gap: Math.hypot(first.x - player.position.x, first.z - player.position.z) };
+    const full = player.currentHp;
+    // Đứng yên thì trúng.
+    window.drive(1.2);
+    const lost = full - player.currentHp;
+    // Bước ra khỏi vòng thì không.
+    window.drive(interval - 1);
+    const [second] = pending();
+    const hp = player.currentHp;
+    player.position.set(second.x > 0 ? second.x - 3 : second.x + 3, 0, second.z);
+    window.drive(1.3);
+    const dodged = player.currentHp === hp;
+    // Đang có đòn phủ rộng thì chờ.
+    Object.defineProperty(enemyAttacks, 'isExclusiveActive', { get: () => true, configurable: true });
+    window.drive(interval * 2);
+    const blocked = strikes.isActive;
+    delete enemyAttacks.isExclusiveActive;
+    window.drive(0.1);
+    const resumed = strikes.isActive;
+    for (let i = 0; i < 6; i++) bus.emit('cmd:pact', {});
+    const rank = engine.upgrades.pacts.length;
+    return { none, warned, lost, dodged, blocked, resumed, rank };
+  });
+  assert.deepEqual(run, { none: false, warned: { count: 1, isVisible: true, gap: 0 }, lost: 14, dodged: true, blocked: false, resumed: true, rank: 5 });
+  assert.match(await page.locator('.stage-bar .tribulation').innerText(), /5/);
+  await page.evaluate(() => engine.bus.emit('cmd:restart', {}));
+  await page.waitForFunction(() => !document.querySelector('.tribulation'));
+  assert.equal(await look(page, () => engine.tribulation.context.strikes.isActive), false);
+});
+
 test('phản đạn: đỡ hoàn hảo thì đạn bay về boss, không ngắt đòn, đỡ thường thì đạn mất', async (page) => {
   await start(page);
   const run = await page.evaluate(() => {

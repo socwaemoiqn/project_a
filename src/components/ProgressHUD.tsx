@@ -7,6 +7,7 @@ import type { Strings } from '../data/locale';
 import { SKILL_IDS, SKILL_SLOTS, SKILLS } from '../data/skills';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import { formatTime } from './formatTime';
+import { TribulationBadge } from './TribulationBadge';
 import { UpgradeIcon } from './upgradeIcons';
 
 interface ProgressHUDProps {
@@ -42,6 +43,7 @@ export function ProgressHUD({ bus, strings }: ProgressHUDProps) {
     <section className="progress-hud">
       <div className="xp-row">
         <span className="level-badge">{strings.level} {progress?.level ?? 1}</span>
+        <TribulationBadge rank={progress?.pacts.length ?? 0} strings={strings} />
         <div className="xp-meter">
           <div ref={bar} className="xp-fill" />
           <span ref={text} className="xp-text" />

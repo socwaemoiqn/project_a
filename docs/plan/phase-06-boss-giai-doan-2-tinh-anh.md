@@ -66,11 +66,11 @@ Cách xử lý rủi ro đã đồng ý:
 - [x] Đạn phản trúng boss chỉ gây sát thương, theo quyết định ở trên.
 
 ### 5. Thẻ Nghịch Thiên
-- [ ] Loại thẻ mới khi lên cấp: rất mạnh nhưng có giá. Ví dụ thêm 50% sát thương và mất 20% máu tối đa.
-- [ ] Bắt đầu với 5 thẻ, khai báo trong `src/data/upgrades.ts`. Mỗi lần lên cấp có tối đa một thẻ loại này, và luôn còn thẻ thường để chọn.
-- [ ] Mỗi thẻ đã lấy cộng một bậc Thiên Phạt. Bậc càng cao thì thiên lôi càng hay đánh xuống chỗ người chơi, luôn có cảnh báo trên sàn và né được.
-- [ ] Thẻ có khung và màu riêng, ghi rõ cả phần được và phần mất. HUD hiện bậc Thiên Phạt.
-- [ ] Đặt lại trong `reset` của hệ thống giữ chúng. Bảng tổng kết hiện số thẻ đã lấy.
+- [x] Loại thẻ mới khi lên cấp: rất mạnh nhưng có giá. Ví dụ thêm 50% sát thương và mất 20% máu tối đa.
+- [x] Bắt đầu với 5 thẻ, khai báo trong `src/data/upgrades.ts`. Mỗi lần lên cấp có tối đa một thẻ loại này, và luôn còn thẻ thường để chọn.
+- [x] Mỗi thẻ đã lấy cộng một bậc Thiên Phạt. Bậc càng cao thì thiên lôi càng hay đánh xuống chỗ người chơi, luôn có cảnh báo trên sàn và né được.
+- [x] Thẻ có khung và màu riêng, ghi rõ cả phần được và phần mất. HUD hiện bậc Thiên Phạt.
+- [x] Đặt lại trong `reset` của hệ thống giữ chúng. Bảng tổng kết hiện số thẻ đã lấy.
 
 ### 6. Hình Yêu Vương bằng nb3
 - [ ] Thử nb3-pixel-character-craft ở chế độ Gemini miễn phí, chỉ cho Cửu U Yêu Vương.
@@ -80,9 +80,9 @@ Cách xử lý rủi ro đã đồng ý:
 ### 7. Cân bằng
 - [x] Dạy máy chơi thử né vòng nổ.
 - [x] Dạy máy chơi thử nhặt rương và đánh tinh anh.
-- [ ] Dạy máy chơi thử né thiên lôi.
-- [ ] Đo riêng hai cách chơi: không lấy và lấy hết Thẻ Nghịch Thiên. Lấy hết phải mạnh hơn nhưng chết nhiều hơn.
-- [ ] Chạy lại cả hai màn với nhiều ván hơn. Lần đo ở 0.16.1 chỉ có 2 ván mỗi màn.
+- [x] Dạy máy chơi thử né thiên lôi.
+- [x] Đo riêng hai cách chơi: không lấy và lấy hết Thẻ Nghịch Thiên. Lấy hết phải mạnh hơn nhưng chết nhiều hơn.
+- [x] Chạy lại cả hai màn với nhiều ván hơn. Lần đo ở 0.16.1 chỉ có 2 ván mỗi màn.
 
 ## Tiêu chí xong
 

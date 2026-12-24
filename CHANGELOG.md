@@ -4,6 +4,13 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.35.0 - 2026-12-24 22:30 - Thẻ Nghịch Thiên và Thiên Phạt
+
+- [Tính năng] Từ cấp 4, bảng lên cấp đôi khi có một Thẻ Nghịch Thiên: rất mạnh nhưng có giá. Có năm thẻ, mỗi thẻ lấy được một lần, và luôn còn thẻ thường để chọn.
+- [Tính năng] Mỗi thẻ đã lấy cộng một bậc Thiên Phạt: thiên lôi đánh xuống chỗ bạn, bậc càng cao càng dày. Luôn có vòng đỏ báo trước, né hoặc đỡ được, và không ra cùng lúc với đòn phủ rộng của boss.
+- [Giao diện] Thẻ Nghịch Thiên có khung đỏ, phần được màu xanh và phần mất màu đỏ. HUD hiện bậc Thiên Phạt, bảng tổng kết ghi số thẻ đã lấy.
+- [Công cụ dev] Panel Debug có nút lấy Thẻ Nghịch Thiên. Máy chơi thử biết né thiên lôi và đo riêng hai cách chơi: không lấy và lấy hết thẻ.
+
 ## 0.34.1 - 2026-12-24 22:12 - Bảng mở rương gọn và rõ hơn
 
 - [Giao diện] Rương đóng nắp, rung và phát sáng theo màu bậc suốt lúc quay, quay xong mới bật nắp kèm chùm sáng.

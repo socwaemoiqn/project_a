@@ -114,7 +114,7 @@ export function LevelUpModal({ bus, strings }: LevelUpModalProps) {
   );
 }
 
-/** Kỹ năng thường và tu vi đang có, kèm cấp. */
+/** Kỹ năng thường và tu vi đang có, kèm cấp, và các Thẻ Nghịch Thiên đã lấy. */
 function OwnedRow({ progress, strings }: { progress: Progress; strings: Strings }) {
   const skills = SKILL_IDS.filter((id) => progress.skills[id] > 0).map((id) => {
     const isUltimate = progress.skills[id] > SKILLS[id].levels.length;
@@ -123,11 +123,12 @@ function OwnedRow({ progress, strings }: { progress: Progress; strings: Strings 
   });
   const passives = PASSIVE_IDS.filter((id) => progress.passives[id] > 0)
     .map((id) => ({ id, kind: 'passive', name: strings.upgrades[id].name, level: progress.passives[id] }));
+  const pacts = progress.pacts.map((id) => ({ id, kind: 'pact', name: strings.upgrades[id].name, level: '' }));
   return (
     <div className="levelup-owned">
       <span id="levelup-owned">{strings.owned}</span>
       <ul aria-labelledby="levelup-owned">
-        {[...skills, ...passives].map(({ id, kind, name, level }) => (
+        {[...skills, ...passives, ...pacts].map(({ id, kind, name, level }) => (
           <li key={id} data-kind={kind} title={name}>
             <UpgradeIcon id={id} />
             <span className="visually-hidden">{name}</span>
@@ -141,6 +142,7 @@ function OwnedRow({ progress, strings }: { progress: Progress; strings: Strings 
 
 /** Tu vi mà kỹ năng cần để lên tối thượng, hoặc kỹ năng lên tối thượng được nhờ tu vi này. Null khi kỹ năng đó đã lên rồi. */
 function ultimatePartner(choice: UpgradeChoice, { skills, passives }: Progress): { id: SkillId | PassiveId; isOwned: boolean } | null {
+  if (choice.kind === 'pact') return null;
   if (choice.kind === 'skill') {
     const id = SKILLS[choice.id].ultimate.passive;
     return { id, isOwned: passives[id] >= ULTIMATE_PASSIVE_LEVEL };

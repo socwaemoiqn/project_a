@@ -7,6 +7,7 @@ import type { Strings } from '../data/locale';
 import { STAGES, type StageId } from '../data/stages';
 import type { EventBus } from '../engine/core/EventBus';
 import { formatTime } from './formatTime';
+import { TribulationBadge } from './TribulationBadge';
 
 interface StageBarProps {
   bus: EventBus;
@@ -20,6 +21,7 @@ interface StageBarProps {
  */
 export function StageBar({ bus, strings, stage }: StageBarProps) {
   const [wave, setWave] = useState(0);
+  const [tribulation, setTribulation] = useState(0);
   const enemyText = useRef<HTMLElement>(null);
   const killText = useRef<HTMLElement>(null);
   const clock = useRef<HTMLSpanElement>(null);
@@ -29,6 +31,7 @@ export function StageBar({ bus, strings, stage }: StageBarProps) {
   useEffect(() => {
     const subscriptions = [
       bus.on('horde:change', (event) => setWave(event.wave), { replay: true }),
+      bus.on('progress:change', ({ pacts }) => setTribulation(pacts.length), { replay: true }),
       // Dữ liệu liên tục: ghi thẳng vào DOM, không re-render.
       bus.on('telemetry', ({ enemies, kills, stageTime }) => {
         if (enemyText.current) enemyText.current.textContent = String(enemies);
@@ -46,6 +49,7 @@ export function StageBar({ bus, strings, stage }: StageBarProps) {
 
   return (
     <section className="stage-bar" aria-label={strings.stageProgress}>
+      <TribulationBadge rank={tribulation} strings={strings} />
       <p className="stage-stat"><span>{strings.enemies}</span> <b ref={enemyText}>0</b></p>
       <p className="stage-clock" role="timer" aria-label={strings.time}><span ref={clock}>0:00</span></p>
       <p className="stage-stat"><span>{strings.kills}</span> <b ref={killText}>0</b></p>

@@ -94,6 +94,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Tỉ lệ và phần thưởng: CHEST_TIERS, các chance cộng lại bằng 1.', 'Mở nhanh hay chậm: CHEST_STEP.', 'Vòng quay lâu mau, mấy vòng: CHEST_WHEEL.', 'Lại gần bao nhiêu thì mở: CHEST_REACH.'],
     related: ['src/engine/systems/ChestSystem.ts', 'src/engine/sandbox/RunFlow.ts', 'src/components/ChestModal.tsx'],
   },
+  'src/data/tribulation.ts': {
+    summary: 'Thiên Phạt: sức mạnh một tia thiên lôi và nhịp đánh theo từng bậc.',
+    tweaks: ['Báo trước bao lâu, vòng rộng, sát thương: TRIBULATION.strike.', 'Bao lâu một loạt, mấy tia: TRIBULATION.ranks.'],
+    related: ['src/engine/systems/TribulationSystem.ts', 'src/engine/systems/SkyStrikes.ts', 'src/data/upgrades.ts'],
+  },
   'src/data/items.ts': {
     summary: 'Vật phẩm hiếm rơi từ quái: Đan Dược hồi máu và Tụ Linh Phù hút hết Linh Thạch.',
     tweaks: ['Tỉ lệ rơi và thời gian chờ giữa hai lần rơi: ITEMS.', 'Tác dụng và lượng máu hồi: trường effect trong ITEMS.', 'Tầm nhặt: ITEM_REACH.'],
@@ -285,6 +290,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Bảng mở rương: rương đóng đổi màu qua từng bậc, vòng quay dừng ở từng phần thưởng, rồi rương bật nắp và hiện thẻ. Game đứng yên trong lúc mở.',
     tweaks: ['Nhịp nhảy bậc: CHEST_STEP trong chests.ts.', 'Vòng quay: CHEST_WHEEL trong chests.ts.', 'Tiếng: playChest trong AudioSFX.ts.', 'Hình dáng: các class .chest-* trong global.css.', 'Chờ bao lâu mới nhận phím: INPUT_DELAY.'],
     related: ['src/data/chests.ts', 'src/components/UpgradeCardBody.tsx', 'src/engine/sandbox/RunFlow.ts'],
+  },
+  'src/components/TribulationBadge.tsx': {
+    summary: 'Nhãn bậc Thiên Phạt trên HUD, chỉ hiện khi đã lấy Thẻ Nghịch Thiên.',
+    tweaks: ['Màu và vị trí: .tribulation trong global.css.', 'Chữ: tribulation, tribulationHint trong locale.ts.'],
+    related: ['src/components/StageBar.tsx', 'src/components/ProgressHUD.tsx'],
   },
   'src/components/UpgradeCardBody.tsx': {
     summary: 'Phần ruột của một thẻ nâng cấp, dùng chung cho bảng lên cấp và bảng mở rương.',
@@ -544,6 +554,16 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Rương trên sân: tinh anh chết thì rơi, nằm chờ tới khi người chơi chạm vào.',
     tweaks: ['Hình rương trên sân: ART, PALETTE.', 'Bậc và tỉ lệ không nằm ở đây mà ở chests.ts.'],
     related: ['src/data/chests.ts', 'src/engine/sandbox/RunFlow.ts', 'src/components/ChestModal.tsx'],
+  },
+  'src/engine/systems/SkyStrikes.ts': {
+    summary: 'Thiên lôi đánh xuống sàn: vòng cảnh báo rồi sét. Trận nào cần sét cũng gọi được.',
+    tweaks: ['Màu vòng cảnh báo: WARNING_COLOR.', 'Sức mạnh và nhịp nằm ở tribulation.ts.'],
+    related: ['src/engine/systems/TribulationSystem.ts', 'src/engine/systems/CombatSystem.ts', 'src/engine/sandbox/VFXManager.ts'],
+  },
+  'src/engine/systems/TribulationSystem.ts': {
+    summary: 'Gọi từng loạt thiên lôi xuống chỗ người chơi theo bậc Thiên Phạt, và chờ khi quái đang ra đòn phủ rộng.',
+    tweaks: ['Nhịp và số tia: TRIBULATION trong tribulation.ts.'],
+    related: ['src/data/tribulation.ts', 'src/engine/systems/SkyStrikes.ts', 'src/engine/systems/UpgradeSystem.ts'],
   },
   'src/engine/systems/EnemyAuraSystem.ts': {
     summary: 'Lửa bốc quanh những con quái và boss đang ở giai đoạn nổi giận.',
