@@ -71,7 +71,7 @@ export interface WeaponPreset {
   damage: number;
   slashColor: number;
   /** `cooldown` tính bằng giây từ lúc chiêu nổ. Chiêu bị ngắt khi còn đang niệm thì không phải hồi. */
-  skill: { radius: number; damage: number; cooldown: number; color: number };
+  slam: { radius: number; damage: number; cooldown: number; color: number };
 }
 
 /** Chuỗi frame của một trạng thái. Frame đánh số theo từng hàng, bắt đầu từ 0 ở góc trên bên trái. */
@@ -153,7 +153,7 @@ export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
       halfArc: 1.15,
       damage: 14,
       slashColor: 0x5cecff,
-      skill: { radius: 3.2, damage: 40, cooldown: 4.5, color: 0xffb23a },
+      slam: { radius: 3.2, damage: 40, cooldown: 4.5, color: 0xffb23a },
     },
   },
   spellCultivator: {
@@ -171,7 +171,7 @@ export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
       halfArc: 1.0,
       damage: 12,
       slashColor: 0x9348ff,
-      skill: { radius: 3.8, damage: 55, cooldown: 5, color: 0xff9f2e },
+      slam: { radius: 3.8, damage: 55, cooldown: 5, color: 0xff9f2e },
     },
   },
   phamNhan: {
@@ -189,7 +189,7 @@ export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
       halfArc: 1.1,
       damage: 11,
       slashColor: 0xa8dcff,
-      skill: { radius: 2.8, damage: 32, cooldown: 4, color: 0xffb23a },
+      slam: { radius: 2.8, damage: 32, cooldown: 4, color: 0xffb23a },
     },
     spriteSheet: {
       image: '/assets/characters/vuong_lam_pham_nhan/spritesheet.png',
@@ -212,7 +212,7 @@ export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
       halfArc: 1.1,
       damage: 15,
       slashColor: 0x7dffd9,
-      skill: { radius: 3.4, damage: 46, cooldown: 4.5, color: 0xffb23a },
+      slam: { radius: 3.4, damage: 46, cooldown: 4.5, color: 0xffb23a },
     },
     spriteSheet: {
       image: '/assets/characters/vuong_lam_bach_bao/spritesheet.png',

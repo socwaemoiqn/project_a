@@ -6,11 +6,11 @@ const PATHS = {
   dragon: 'M3 3l6 3 1-4 3 5 5 1 4 4-1 3-5-1 3 3-3 3-6-3-2 5-2-5-4 1 2-4-3-2 4-1z',
   // Khung bát quái, một vạch liền và một vạch đứt.
   bagua: 'M8 1h8l7 7v8l-7 7H8l-7-7V8zM9 3.500L3.500 9v6L9 20.500h6l5.500-5.500V9L15 3.500zM7 8h10v2.500H7zM7 13.500h4V16H7zM13 13.500h4V16h-4z',
-  skill: 'M12 1l2.6 7.4L22 11l-7.4 2.6L12 21l-2.6-7.4L2 11l7.4-2.6z',
+  slam: 'M12 1l2.6 7.4L22 11l-7.4 2.6L12 21l-2.6-7.4L2 11l7.4-2.6z',
 } as const;
 
 /** Hình của đòn đánh, đỡ, lướt và ba chiêu, dùng chung cho `BattleBar` và `ActionPad`. */
-export const SkillIcon = ({ id }: { id: keyof typeof PATHS }) => (
+export const ActionIcon = ({ id }: { id: keyof typeof PATHS }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d={PATHS[id]} />
   </svg>

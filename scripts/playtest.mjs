@@ -239,7 +239,7 @@ test('thắng: bảng sát thương khớp với máu quái đã mất, có kỷ
       // Có quái ở gần mới tung chiêu. Bát Hoang Lục Hợp nổ sau hơn một giây, nên phải đủ đông để còn con mà trúng.
       const isCrowded = enemies.active.filter((enemy) => gap(enemy) < 5).length >= 3;
       if (!near || length > 3) input.press('attack');
-      else input.press(player.baguaCooldown <= 0 && isCrowded ? 'bagua' : player.dragonCooldown <= 0 ? 'dragon' : player.skillCooldown <= 0 ? 'skill' : 'attack');
+      else input.press(player.baguaCooldown <= 0 && isCrowded ? 'bagua' : player.dragonCooldown <= 0 ? 'dragon' : player.slamCooldown <= 0 ? 'slam' : 'attack');
       window.drive(0.5);
     }
   });
@@ -248,7 +248,7 @@ test('thắng: bảng sát thương khớp với máu quái đã mất, có kỷ
   assert.equal(outcome, 'VICTORY');
   const total = summary.damage.reduce((sum, { amount }) => sum + amount, 0);
   assert.ok(Math.abs(total - hpLost) < 0.01, `bảng ghi ${total}, quái mất ${hpLost}`);
-  for (const source of ['slash', 'skill', 'dragon', 'bagua']) {
+  for (const source of ['slash', 'slam', 'dragon', 'bagua']) {
     assert.ok(summary.damage.some((entry) => entry.source === source), `thiếu ${source}`);
   }
   assert.equal(summary.isAssisted, false);
@@ -350,7 +350,7 @@ test('bát quái: qua đủ tám góc, bất tử, nổ một lần rồi về t
     player.trigger('IDLE');
     window.drive(2);
     const cancelled = { wasActive, blasts, phase: bagua.phase, isVisible: bagua.group.visible };
-    input.press('skill');
+    input.press('slam');
     window.drive(1.2);
     input.press('dragon');
     window.drive(1.2);
@@ -367,11 +367,11 @@ test('bát quái: qua đủ tám góc, bất tử, nổ một lần rồi về t
 
 test('HUD: Q, E, R và bấm ô đều tung chiêu, ô quét hồi chiêu, R không đổi thẻ lúc lên cấp', async (page) => {
   await start(page);
-  const cooling = (skill) => page.waitForSelector(`.battle-skill[data-skill="${skill}"][data-cooling="true"]`);
+  const cooling = (action) => page.waitForSelector(`.battle-action[data-action="${action}"][data-cooling="true"]`);
   const idle = () => page.waitForFunction(() => ['IDLE', 'MOVE'].includes(engine.player.animator.state));
   await page.evaluate(() => { engine.player.invulnerable = 1e6; });
   await page.keyboard.press('KeyQ');
-  await cooling('skill');
+  await cooling('slam');
   await idle();
   await page.keyboard.press('KeyE');
   await cooling('dragon');
@@ -379,10 +379,10 @@ test('HUD: Q, E, R và bấm ô đều tung chiêu, ô quét hồi chiêu, R kh�
   await page.keyboard.press('KeyR');
   await cooling('bagua');
   await idle();
-  await page.locator('.battle-skill[data-skill="dash"]').click();
+  await page.locator('.battle-action[data-action="dash"]').click();
   await cooling('dash');
   // Quét lùi dần rồi tắt hẳn.
-  await page.waitForSelector('.battle-skill[data-skill="dash"][data-cooling="false"]');
+  await page.waitForSelector('.battle-action[data-action="dash"][data-cooling="false"]');
   assert.equal(await page.locator('.action-pad').isVisible(), false);
   await page.evaluate(() => engine.events.emit('xp:collected', engine.upgrades.xpNeeded));
   await page.waitForSelector('.levelup');
@@ -417,7 +417,7 @@ test('chiêu đặc biệt: trúng đòn vẫn mất máu nhưng không bị ng�
     const { player, input, combat } = engine;
     const released = [];
     const { hooks } = player;
-    for (const name of ['onSkill', 'onDragonPalm', 'onBaguaBlast']) {
+    for (const name of ['onSlam', 'onDragonPalm', 'onBaguaBlast']) {
       const original = hooks[name];
       hooks[name] = (...args) => { released.push(name); original(...args); };
     }
@@ -432,9 +432,9 @@ test('chiêu đặc biệt: trúng đòn vẫn mất máu nhưng không bị ng�
       window.drive(2);
       return result;
     };
-    return { skill: cast('skill', 10), dragon: cast('dragon', 10), bagua: cast('bagua', 10), dead: cast('dragon', 1000).state, released };
+    return { slam: cast('slam', 10), dragon: cast('dragon', 10), bagua: cast('bagua', 10), dead: cast('dragon', 1000).state, released };
   });
-  assert.deepEqual([run.skill.lost, run.skill.state], [10, 'HIT']);
+  assert.deepEqual([run.slam.lost, run.slam.state], [10, 'HIT']);
   for (const id of ['dragon', 'bagua']) assert.deepEqual(run[id], { lost: 10, state: 'CAST_SKILL', push: 0 }, id);
   assert.equal(run.dead, 'HIT');
   assert.deepEqual(run.released, ['onDragonPalm', 'onBaguaBlast']);

@@ -221,7 +221,7 @@ body,
   font-variant-numeric: tabular-nums;
 }
 
-.weapon-slots {
+.skill-slots {
   display: flex;
   justify-content: center;
   gap: 6px;
@@ -230,24 +230,24 @@ body,
   list-style: none;
 }
 
-.weapon-slot {
+.skill-slot {
   position: relative;
   display: grid;
   place-items: center;
   width: 42px;
   height: 42px;
-  color: var(--weapon, var(--line));
+  color: var(--skill, var(--line));
   background: rgb(20 23 40 / 72%);
-  border: 1px solid var(--weapon, var(--line));
+  border: 1px solid var(--skill, var(--line));
   border-radius: 6px;
 }
 
-.weapon-slot svg {
+.skill-slot svg {
   width: 24px;
   fill: currentColor;
 }
 
-.weapon-slot span {
+.skill-slot span {
   position: absolute;
   right: 3px;
   bottom: 0;
@@ -256,17 +256,17 @@ body,
   color: var(--text);
 }
 
-[data-weapon='ngu_kiem'] { --weapon: #5cecff; }
-[data-weapon='kiem_tran'] { --weapon: #ffd36a; }
-[data-weapon='thanh_lien'] { --weapon: #6dffb5; }
-[data-weapon='thien_loi'] { --weapon: #b9a2ff; }
-[data-weapon='phong_luan'] { --weapon: #ff8a4d; }
-.weapon-slot[data-evolved] {
+[data-skill='ngu_kiem'] { --skill: #5cecff; }
+[data-skill='kiem_tran'] { --skill: #ffd36a; }
+[data-skill='thanh_lien'] { --skill: #6dffb5; }
+[data-skill='thien_loi'] { --skill: #b9a2ff; }
+[data-skill='phong_luan'] { --skill: #ff8a4d; }
+.skill-slot[data-ultimate] {
   border-width: 2px;
-  box-shadow: 0 0 10px var(--weapon);
+  box-shadow: 0 0 10px var(--skill);
 }
 
-/* Bên trái hàng ô vũ khí, đối xứng với nút tạm dừng ở bên phải. */
+/* Bên trái hàng ô kỹ năng, đối xứng với nút tạm dừng ở bên phải. */
 .stage-timer {
   position: absolute;
   top: 34px;
@@ -1022,11 +1022,11 @@ body,
   animation: card-in 0.35s ease-out backwards;
 }
 
-.levelup-card[data-kind='weapon'] {
+.levelup-card[data-kind='skill'] {
   --card: #edbb4e;
 }
 
-.levelup-card[data-kind='evolution'] {
+.levelup-card[data-kind='ultimate'] {
   --card: #ff8fd8;
   box-shadow: inset 0 0 0 4px #161b30, inset 0 0 0 5px var(--card), 0 0 26px rgb(255 143 216 / 45%);
 }
@@ -1101,7 +1101,7 @@ body,
     bottom: calc(196px + var(--safe-bottom));
   }
 
-  /* Nằm trên cụm XP và ô vũ khí. */
+  /* Nằm trên cụm XP và ô kỹ năng. */
   .boss-bar {
     top: auto;
     bottom: calc(284px + var(--safe-bottom));
@@ -1587,7 +1587,7 @@ input[type='range'] {
   height: 56px;
 }
 
-.pad-skill {
+.pad-slam {
   --pad: #c4a4ff;
   top: 0;
   left: 48px;
@@ -1769,7 +1769,7 @@ input[type='range'] {
 }
 
 .battle-slot {
-  --icon: var(--weapon, var(--line));
+  --icon: var(--skill, var(--line));
   --sweep: 0;
   position: relative;
   display: grid;
@@ -1788,28 +1788,28 @@ input[type='range'] {
   pointer-events: auto;
 }
 
-/* Ô pháp bảo còn trống. */
-li.battle-slot:not([data-weapon]) {
+/* Ô kỹ năng còn trống. */
+li.battle-slot:not([data-skill]) {
   background: #071718;
   border-color: var(--line);
 }
 
-[data-skill='skill'] { --icon: #c4a4ff; }
-[data-skill='dragon'] { --icon: #5ff0be; }
-[data-skill='bagua'] { --icon: #f0c763; }
-[data-skill='dash'] { --icon: #8fdcff; }
+[data-action='slam'] { --icon: #c4a4ff; }
+[data-action='dragon'] { --icon: #5ff0be; }
+[data-action='bagua'] { --icon: #f0c763; }
+[data-action='dash'] { --icon: #8fdcff; }
 
-.battle-skill:hover {
+.battle-action:hover {
   background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--icon) 44%, #0b2021), #0d2627);
 }
 
-.battle-skill:active {
+.battle-action:active {
   transform: translateY(1px);
 }
 
-.battle-slot[data-evolved] {
-  border-color: var(--weapon);
-  box-shadow: 0 0 9px var(--weapon), inset 0 0 8px rgb(0 0 0 / 70%);
+.battle-slot[data-ultimate] {
+  border-color: var(--skill);
+  box-shadow: 0 0 9px var(--skill), inset 0 0 8px rgb(0 0 0 / 70%);
 }
 
 .battle-slot svg {
@@ -1817,7 +1817,7 @@ li.battle-slot:not([data-weapon]) {
   fill: currentColor;
 }
 
-.battle-skill svg {
+.battle-action svg {
   margin-bottom: 9px;
 }
 
@@ -1838,8 +1838,8 @@ li.battle-slot:not([data-weapon]) {
   visibility: visible;
 }
 
-/* Vừa hồi xong thì loé sáng. Chỉ dành cho chiêu, vì pháp bảo hồi liên tục. */
-.battle-skill::after {
+/* Vừa hồi xong thì loé sáng. Chỉ dành cho chiêu, vì kỹ năng thường hồi liên tục. */
+.battle-action::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -1848,7 +1848,7 @@ li.battle-slot:not([data-weapon]) {
   pointer-events: none;
 }
 
-.battle-skill[data-cooling='false']::after {
+.battle-action[data-cooling='false']::after {
   animation: slot-ready 0.45s ease-out;
 }
 
@@ -2106,7 +2106,7 @@ li.battle-slot:not([data-weapon]) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .battle-skill[data-cooling='false']::after {
+  .battle-action[data-cooling='false']::after {
     animation: none;
   }
 }

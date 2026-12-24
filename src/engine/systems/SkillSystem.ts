@@ -1,0 +1,78 @@
+import type * as THREE from 'three';
+import { SKILL_IDS, SKILLS, type SkillId, type SkillSprite } from '../../data/skills';
+import type { FrameContext, GameSystem } from './GameSystem';
+import { BoomerangBehavior, MAX_FLYING, ProjectileBehavior } from './skills/FlyingBehaviors';
+import { LightningBehavior } from './skills/LightningBehavior';
+import { OrbitBehavior, orbitCapacity } from './skills/OrbitBehavior';
+import { PulseBehavior } from './skills/PulseBehavior';
+import type { SkillBehavior, SkillBehaviorContext } from './skills/SkillBehavior';
+import { SkillSprites } from './skills/SkillSprites';
+
+export interface SkillContext extends Omit<SkillBehaviorContext, 'sprites'> {
+  /** Cấp hiện tại của từng kỹ năng, 0 là chưa có. */
+  levels: Readonly<Record<SkillId, number>>;
+}
+
+interface Entry {
+  readonly id: SkillId;
+  readonly behavior: SkillBehavior;
+}
+
+/** Các kỹ năng thường. Chạy ở mọi trạng thái của nhân vật, nên không ảnh hưởng đến chém, đỡ và chiêu. */
+export class SkillSystem implements GameSystem {
+  readonly object: THREE.Object3D;
+  private readonly sprites = new SkillSprites(countSprites());
+  private readonly entries: readonly Entry[];
+  private readonly behaviors: Readonly<Record<SkillId, SkillBehavior>>;
+
+  constructor(private readonly context: SkillContext) {
+    this.object = this.sprites.object;
+    this.entries = SKILL_IDS.map((id) => ({ id, behavior: createBehavior(id, { ...context, sprites: this.sprites }) }));
+    this.behaviors = Object.fromEntries(this.entries.map(({ id, behavior }) => [id, behavior])) as Record<SkillId, SkillBehavior>;
+  }
+
+  /** Cất hết những gì đang bay và ra đòn lại từ đầu. */
+  reset(): void {
+    for (const { behavior } of this.entries) behavior.reset();
+  }
+
+  /** Phần hồi chiêu còn lại, 0..1. */
+  cooldownRatio(id: SkillId): number {
+    return this.behaviors[id].cooldownRatio;
+  }
+
+  update(dt: number, { camera, canFight }: FrameContext): void {
+    if (!canFight) return;
+    this.sprites.begin(dt, camera);
+    for (const { id, behavior } of this.entries) behavior.update(dt, this.context.levels[id], camera);
+    this.sprites.end();
+  }
+}
+
+/** Kiểu kỹ năng mới cần một nhánh ở đây, thiếu thì TypeScript báo lỗi. */
+function createBehavior(id: SkillId, context: SkillBehaviorContext): SkillBehavior {
+  const skill = SKILLS[id];
+  switch (skill.type) {
+    case 'projectile':
+      return new ProjectileBehavior(id, skill, context);
+    case 'orbit':
+      return new OrbitBehavior(id, skill, context);
+    case 'pulse':
+      return new PulseBehavior(id, skill, context);
+    case 'lightning':
+      return new LightningBehavior(id, skill, context);
+    case 'boomerang':
+      return new BoomerangBehavior(id, skill, context);
+  }
+}
+
+/** Mỗi loại hình cần đủ chỗ cho mọi kỹ năng dùng nó. */
+function countSprites(): Record<SkillSprite, number> {
+  const total: Record<SkillSprite, number> = { sword: 0, wheel: 0 };
+  for (const id of SKILL_IDS) {
+    const skill = SKILLS[id];
+    if (skill.type === 'orbit') total[skill.sprite] += orbitCapacity(skill);
+    else if (skill.type === 'projectile' || skill.type === 'boomerang') total[skill.sprite] += MAX_FLYING[skill.type];
+  }
+  return total;
+}

@@ -1,11 +1,11 @@
 import * as THREE from 'three';
-import type { WeaponSprite } from '../../../data/weapons';
+import type { SkillSprite } from '../../../data/skills';
 import { paintPixels, SpriteBatch } from '../../entities/SpriteBatch';
 
 /** Các hình tròn tự quay, radian mỗi giây. */
 const WHEEL_SPIN = 16;
 
-/** Phi kiếm trắng quay mũi sang phải, nhuộm màu theo vũ khí bằng instance color. */
+/** Phi kiếm trắng quay mũi sang phải, nhuộm màu theo kỹ năng bằng instance color. */
 const SWORD = [
   '...o..............',
   '..oho.oooooooooo..',
@@ -45,18 +45,18 @@ interface SpriteArt {
   isSpinning?: boolean;
 }
 
-const ART: Readonly<Record<WeaponSprite, SpriteArt>> = {
+const ART: Readonly<Record<SkillSprite, SpriteArt>> = {
   sword: { rows: SWORD, palette: SWORD_COLORS, width: 1, height: SWORD.length / SWORD[0].length },
   // Tấm rộng 2, nên `scale` chính là bán kính.
   wheel: { rows: WHEEL, palette: WHEEL_COLORS, width: 2, height: 2, isSpinning: true },
 };
-const SPRITES = Object.keys(ART) as WeaponSprite[];
+const SPRITES = Object.keys(ART) as SkillSprite[];
 const FORWARD = new THREE.Vector3(0, 0, 1);
 
-/** Vẽ mọi thanh kiếm và bánh xe của vũ khí tự động, mỗi loại hình một batch dùng chung cho các vũ khí. */
-export class WeaponSprites {
+/** Vẽ mọi thanh kiếm và bánh xe của kỹ năng thường, mỗi loại hình một batch dùng chung cho các kỹ năng. */
+export class SkillSprites {
   readonly object = new THREE.Group();
-  private readonly batches: Readonly<Record<WeaponSprite, SpriteBatch>>;
+  private readonly batches: Readonly<Record<SkillSprite, SpriteBatch>>;
   private clock = 0;
   private readonly camera = new THREE.Quaternion();
   private readonly inverseCamera = new THREE.Quaternion();
@@ -66,14 +66,14 @@ export class WeaponSprites {
   private readonly direction = new THREE.Vector3();
 
   /** @param capacity số tấm nhiều nhất cùng lúc của mỗi loại hình */
-  constructor(capacity: Readonly<Record<WeaponSprite, number>>) {
-    this.object.name = 'autoWeapons';
+  constructor(capacity: Readonly<Record<SkillSprite, number>>) {
+    this.object.name = 'autoSkills';
     this.batches = Object.fromEntries(SPRITES.map((id) => {
       const { rows, palette, width, height } = ART[id];
-      const batch = new SpriteBatch(`weapon-${id}`, paintPixels(rows, palette), width, height, Math.max(1, capacity[id]));
+      const batch = new SpriteBatch(`skill-${id}`, paintPixels(rows, palette), width, height, Math.max(1, capacity[id]));
       this.object.add(batch.mesh);
       return [id, batch];
-    })) as Record<WeaponSprite, SpriteBatch>;
+    })) as Record<SkillSprite, SpriteBatch>;
   }
 
   begin(dt: number, camera: THREE.Camera): void {
@@ -86,7 +86,7 @@ export class WeaponSprites {
   }
 
   /** Tấm phẳng luôn quay về camera, chỉ xoay trong mặt phẳng màn hình để mũi chỉ đúng hướng bay. */
-  add(sprite: WeaponSprite, position: THREE.Vector3, directionX: number, directionZ: number, scale: number, color: number): void {
+  add(sprite: SkillSprite, position: THREE.Vector3, directionX: number, directionZ: number, scale: number, color: number): void {
     if (ART[sprite].isSpinning) {
       this.batches[sprite].add(position, this.spin, scale, color);
       return;

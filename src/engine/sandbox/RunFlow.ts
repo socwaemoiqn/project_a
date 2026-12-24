@@ -104,7 +104,7 @@ export class RunFlow {
     this.setPhase('MENU');
   }
 
-  /** Đổi nhân vật. Mỗi nhân vật có vũ khí khởi đầu riêng, nên đang chơi thì ván phải bắt đầu lại. */
+  /** Đổi nhân vật. Mỗi nhân vật có kỹ năng khởi đầu riêng, nên đang chơi thì ván phải bắt đầu lại. */
   changePreset(preset: PresetId): void {
     this.reset(preset);
     if (this.currentPhase !== 'MENU') this.setPhase('PLAYING');
@@ -160,7 +160,7 @@ export class RunFlow {
   chooseUpgrade(index: number): void {
     const { upgrades, combat, difficulty, player } = this.context;
     if (!this.levelingUp || !upgrades.choose(index)) return;
-    combat.ledger.track(upgrades.weaponLevels, difficulty.time);
+    combat.ledger.track(upgrades.skillLevels, difficulty.time);
     player.refreshModifiers();
     this.emitProgress();
     this.continueAfterChoice();
@@ -194,8 +194,8 @@ export class RunFlow {
   }
 
   emitProgress(): void {
-    const { level, isMaxLevel, weaponLevels } = this.context.upgrades;
-    this.context.bus.emit('progress:change', { level, isMaxLevel, weapons: { ...weaponLevels } });
+    const { level, isMaxLevel, skillLevels } = this.context.upgrades;
+    this.context.bus.emit('progress:change', { level, isMaxLevel, skills: { ...skillLevels } });
   }
 
   emitSave(): void {
@@ -232,7 +232,7 @@ export class RunFlow {
     this.result = this.summary = null;
     upgrades.reset(preset);
     resetSystems();
-    combat.ledger.track(upgrades.weaponLevels, 0);
+    combat.ledger.track(upgrades.skillLevels, 0);
     this.isAssisted = hasDebugAdvantage();
     player.setPreset(preset);
     player.position.set(0, 0, 0);

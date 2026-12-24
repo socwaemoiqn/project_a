@@ -9,10 +9,21 @@ React + TypeScript + Vite + Three.js. Đây là nền móng cho một game Survi
 - Tên biến, hàm, kiểu, file và thông báo lỗi dành cho lập trình viên viết bằng tiếng Anh.
 - Chữ hiển thị trên UI nằm trong `src/data/locale.ts` (mặc định `vi`, đổi được sang `en`). Ngoại lệ: trang dev trong `src/dev/` chỉ có tiếng Việt và viết chữ tại chỗ.
 
+## Cách gọi kỹ năng và vũ khí
+
+Người dùng chốt ngày 2026-12-24. Dùng đúng các từ này trong code, UI và tài liệu.
+
+| Từ | Nghĩa | Trong code |
+| --- | --- | --- |
+| Kỹ năng thường | Tự đánh, học và nâng khi lên cấp | `SkillId`, `SKILLS`, `skills.json` |
+| Kỹ năng tối thượng | Bản cuối của một kỹ năng thường đã đạt cấp tối đa | trường `ultimate` |
+| Kỹ năng đặc biệt, gọi tắt là chiêu | Bấm phím để tung: chiêu riêng của nhân vật, Giáng Long Chưởng, Bát Hoang Lục Hợp | `slam`, `dragon`, `bagua` |
+| Vũ khí | Thứ nhân vật cầm và trang bị (Phase 9B), không bao giờ chỉ kỹ năng | `WeaponPreset`, `weaponArm` |
+
 ## Quy tắc làm việc
 
 - Không commit hoặc push khi người dùng chưa yêu cầu.
-- Đã làm: nhân vật, animation, ba chiêu và tên chiêu, `TrainingDummy`, VFX, điều khiển cảm ứng, bầy quái và các đợt quái, linh lực và lướt né, vũ khí tự động, Linh Thạch và lên cấp, vật phẩm rơi, tạm dừng, boss Cửu U Yêu Vương, màn hình bắt đầu, thắng và thua, ô lưu, cài đặt, kỷ lục, bảng sát thương và nhạc nền. Chỉ bắt đầu phần tiếp theo khi người dùng yêu cầu.
+- Đã làm: nhân vật, animation, ba chiêu và tên chiêu, `TrainingDummy`, VFX, điều khiển cảm ứng, bầy quái và các đợt quái, linh lực và lướt né, kỹ năng thường và dạng tối thượng, Linh Thạch và lên cấp, vật phẩm rơi, tạm dừng, boss Cửu U Yêu Vương, màn hình bắt đầu, thắng và thua, ô lưu, cài đặt, kỷ lục, bảng sát thương và nhạc nền. Chỉ bắt đầu phần tiếp theo khi người dùng yêu cầu.
 - **Mỗi lần sửa code hoặc asset đều phải tăng version**, vì số này hiện trên HUD để người dùng biết đang chạy bản nào. Chạy `npm version patch --no-git-tag-version` khi sửa lỗi hoặc tinh chỉnh, `minor` khi thêm tính năng hoặc nhân vật, rồi thêm mục cùng số lên đầu `CHANGELOG.md` theo mẫu `## <version> - <ngày> <giờ> - <tiêu đề>` (giờ Việt Nam), mỗi gạch đầu dòng mở bằng một thẻ như `[Tính năng]` hoặc `[Sửa lỗi]` (danh sách ở `src/dev/changelog.ts`). Mỗi yêu cầu tăng một lần, và nêu số version trong báo cáo.
 - **Làm cho web trên máy tính trước.** Chưa thiết kế, tinh chỉnh hay kiểm tra riêng cho điện thoại (màn hình dọc, cảm ứng) cho tới khi người dùng yêu cầu; việc đó để tối ưu sau. Giữ nguyên phần mobile đã có, không xoá. Quy tắc này thắng các mục về điện thoại trong skill và trong file phase.
 - **Phong cách UI phải đồng nhất trong cả game.** Trước khi thêm hoặc sửa bất kỳ phần UI nào, đọc skill `ui-style` và dùng lại màu, khung, nút ở đó.
@@ -37,7 +48,7 @@ React + TypeScript + Vite + Three.js. Đây là nền móng cho một game Survi
 ## Kiến trúc: tách rời engine và UI
 
 ```
-src/data/        Dữ liệu tinh chỉnh và chữ UI. Không có logic, không có Three.js. Số liệu vũ khí và quái nằm trong JSON, file `.ts` cùng tên giữ kiểu và khuôn.
+src/data/        Dữ liệu tinh chỉnh và chữ UI. Không có logic, không có Three.js. Số liệu kỹ năng thường và quái nằm trong JSON, file `.ts` cùng tên giữ kiểu và khuôn.
 src/schema/      dataSchema: bộ kiểm tra các file JSON trong src/data/.
 src/engine/      TypeScript + Three.js thuần. Không bao giờ import React hay src/components/.
   core/          EventBus, RunEvents (sự kiện nội bộ của ván), InputManager, AudioSFX, MusicPlayer, AssetRegistry, ObjectPool, SpatialHashGrid,
@@ -51,7 +62,7 @@ src/engine/      TypeScript + Three.js thuần. Không bao giờ import React ha
                  BossSystem (cảnh báo, giáng lâm), OffscreenTracker (hướng quái ngoài khung hình),
                  DifficultySystem (độ khó và XP theo thời gian của màn), GameSystem (interface chung),
                  enemySpecials (từng kiểu đòn của quái), StatSheet (chỉ số gộp từ nhiều nguồn), ItemEffects (tác dụng vật phẩm),
-                 WeaponSystem (vũ khí tự động) và weapons/ (từng kiểu vũ khí), DragonSystem (Giáng Long Chưởng), BaguaSystem (Bát Hoang Lục Hợp), PickupSystem (Linh Thạch), ItemSystem (vật phẩm rơi), UpgradeSystem (XP, bốc thẻ)
+                 SkillSystem (kỹ năng thường) và skills/ (từng kiểu kỹ năng), DragonSystem (Giáng Long Chưởng), BaguaSystem (Bát Hoang Lục Hợp), PickupSystem (Linh Thạch), ItemSystem (vật phẩm rơi), UpgradeSystem (XP, bốc thẻ)
   sandbox/       SandboxEngine (nơi lắp ráp và vòng lặp), RunFlow (luồng của ván), CameraRig (camera, sương, rung),
                  PlayerActions (hành động của người chơi thành đòn và phản hồi), runFeedback, ArenaBuilder, TrainingDummy,
                  VFXManager, SpriteEffects (hiệu ứng sprite sheet, đang thử), DamageNumbers
@@ -75,14 +86,14 @@ src/components/  UI React. Chỉ import từ engine những gì cần để moun
 - Hệ thống gameplay mới triển khai `GameSystem` và thêm vào danh sách `systems` của `SandboxEngine`, đúng thứ tự cần chạy. Vậy là đủ để được cập nhật, dừng khi tạm dừng và đặt lại đầu ván; `reset` phải xoá mọi trạng thái của ván.
 - Việc nhiều nơi trong engine cùng quan tâm (quái chết, boss, nhặt đồ, lên cấp, kết thúc ván) đi qua `RunEvents`, không thêm callback mới vào `SandboxEngine`. `EventBus` chỉ dành cho ranh giới engine/UI. Object trong sự kiện nằm trong pool, nên chỉ đọc ngay lúc nhận.
 - File JSON trong `src/data/` đi qua `loadData` lúc nạp; plugin `check-game-data` trong `vite.config.ts` chạy cùng phép kiểm tra đó khi build. Trường mới phải có trong cả interface lẫn khuôn (thiếu thì TypeScript báo). Đổi tên, xoá hoặc đổi nghĩa một trường thì tăng `version` ở cả hai nơi. Màu trong JSON viết `"#rrggbb"`.
-- Vũ khí tự động khai báo trong `src/data/weapons.json` và chạy qua `WeaponSystem`. Trường `type` chọn lớp trong `systems/weapons/`, mỗi vũ khí một instance giữ trạng thái riêng, và lớp đó không được nhắc tới mã của một vũ khí cụ thể. Chúng gây sát thương bằng `CombatSystem.hurt`, `blast` (nổ tròn) hoặc `pierce` (bay xuyên), cửa chung với đòn chém và chiêu (tham số `style` quyết định hiệu ứng), nên quái chết kiểu nào cũng rơi Linh Thạch qua sự kiện `enemy:killed`. Không giữ kết quả tìm mục tiêu trong mảng dùng chung khi đang gây sát thương.
+- Kỹ năng thường khai báo trong `src/data/skills.json` và chạy qua `SkillSystem`. Trường `type` chọn lớp trong `systems/skills/`, mỗi kỹ năng một instance giữ trạng thái riêng, và lớp đó không được nhắc tới mã của một kỹ năng cụ thể. Chúng gây sát thương bằng `CombatSystem.hurt`, `blast` (nổ tròn) hoặc `pierce` (bay xuyên), cửa chung với đòn chém và chiêu (tham số `style` quyết định hiệu ứng), nên quái chết kiểu nào cũng rơi Linh Thạch qua sự kiện `enemy:killed`. Không giữ kết quả tìm mục tiêu trong mảng dùng chung khi đang gây sát thương.
 - Mọi lời gọi `CombatSystem.hurt` và mọi `Strike` phải khai báo `source`, để `DamageLedger` tính công đúng trong bảng tổng kết. Nguồn mới thì thêm vào `DamageSource`.
 - Chỉ `SaveStore` được chạm vào `localStorage`. Dữ liệu lưu dùng mã ổn định; đổi mã hoặc cấu trúc thì thêm bước vào cuối `SLOT_MIGRATIONS` hoặc `SETTINGS_MIGRATIONS`. Không ghi theo từng frame.
-- HUD trong trận có hai bản, chọn bằng media query trong `global.css`: máy có chuột dùng `BattleBar` và `StageBar`, cảm ứng dùng `ActionPad`, `VirtualJoystick`, `ProgressHUD` và số liệu trong `GameHUD`. Phím chiêu đổi ở `InputManager` thì sửa cả `SKILL_SLOTS` trong `BattleBar`.
+- HUD trong trận có hai bản, chọn bằng media query trong `global.css`: máy có chuột dùng `BattleBar` và `StageBar`, cảm ứng dùng `ActionPad`, `VirtualJoystick`, `ProgressHUD` và số liệu trong `GameHUD`. Phím chiêu đổi ở `InputManager` thì sửa cả `ACTION_SLOTS` trong `BattleBar`.
 - Lệnh Debug nào làm ván dễ đi phải gọi `RunFlow.markAssisted`, để ván đó không tính kỷ lục.
 - Nhạc nền là file AAC tạo sẵn, không tổng hợp lúc chơi vì quá nặng. Engine chỉ gọi `AudioSFX.playMusic` và `setMusicDucked`.
-- Mỗi ván mang tối đa `WEAPON_SLOTS` vũ khí. Dạng tiến hoá là cấp kế sau cấp cuối của `levels`, khai báo ở `evolution`.
-- Hệ số chỉ số của người chơi nằm ở `StatSheet.values`, gộp từ nhiều nguồn có tên; tu vi là nguồn `passives`. Nguồn mới (trang bị, thẻ bùa, cảnh giới) gọi `StatSheet.set` rồi `CharacterController.refreshModifiers`, không sửa vũ khí, chiêu hay preset.
+- Mỗi ván mang tối đa `SKILL_SLOTS` kỹ năng thường. Dạng tối thượng là cấp kế sau cấp cuối của `levels`, khai báo ở `ultimate`.
+- Hệ số chỉ số của người chơi nằm ở `StatSheet.values`, gộp từ nhiều nguồn có tên; tu vi là nguồn `passives`. Nguồn mới (trang bị, thẻ bùa, cảnh giới) gọi `StatSheet.set` rồi `CharacterController.refreshModifiers`, không sửa kỹ năng, chiêu hay preset.
 - Trạng thái LEVEL_UP: `SandboxEngine` ngừng gọi `simulate` cho tới khi nhận `cmd:upgrade` hoặc `cmd:skip`. Tạm dừng (`cmd:pause`) và bảng tổng kết cũng theo cách này (`RunFlow.isFrozen`). Lúc đó sân không được vẽ lại, trừ khi camera còn trôi; đổi thứ gì nhìn thấy được từ ngoài `simulate` thì gọi `requestRender`. Mất WebGL context giữa ván thì tự tạm dừng.
 - Quái không dùng rig nhiều part. `EnemyRenderer` vẽ mỗi loại bằng một `InstancedMesh`, vẫn theo quy tắc billboard, `alphaTest` và `customDepthMaterial`.
 
@@ -138,7 +149,7 @@ Các skill này viết bằng tiếng Việt, theo code của dự án. Khi đ�
 
 | Skill | Dùng khi |
 | --- | --- |
-| `add-game-content` | Thêm vũ khí, quái, boss hoặc preset trang bị |
+| `add-game-content` | Thêm kỹ năng, quái, boss hoặc preset trang bị |
 | `add-sprite-character` | Có ảnh nhân vật 4x4 mới: xoá nền, tạo sprite sheet và gắn vào nhân vật |
 | `balance-game` | Chọn chỉ số cho nội dung mới, chỉnh độ khó và nhịp lên cấp bằng máy chơi thử |
 | `engine-command` | Thêm nút, tuỳ chọn hoặc phím điều khiển engine |

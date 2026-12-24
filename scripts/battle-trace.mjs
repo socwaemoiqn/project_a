@@ -62,7 +62,7 @@ function play(name) {
   let now = 0;
   engine.lastTime = engine.elapsed = 0;
   const outcomes = [];
-  const setWeapons = (level) => { for (const id of Object.keys(upgrades.weaponLevels)) upgrades.weaponLevels[id] = level; };
+  const setSkills = (level) => { for (const id of Object.keys(upgrades.skillLevels)) upgrades.skillLevels[id] = level; };
   const marks = [];
   /** @param each gọi trước mỗi bước, để điều khiển và ép tình huống */
   const run = (seconds, each) => {
@@ -71,7 +71,7 @@ function play(name) {
       const angle = i / 110;
       input.setVirtualMove(Math.cos(angle), Math.sin(angle));
       if (i % 20 === 0) input.press('attack');
-      if (i % 300 === 0) input.press('skill');
+      if (i % 300 === 0) input.press('slam');
       if (i % 420 === 0) input.press('dragon');
       if (i % 900 === 0) input.press('bagua');
       if (i % 200 === 0) input.press('dash');
@@ -98,18 +98,18 @@ function play(name) {
   start();
   if (name === 'trial') run(130, survive);
   if (name === 'boss') {
-    setWeapons(3);
+    setSkills(3);
     run(8, survive);
     bus.emit('cmd:boss', {});
     run(70, survive);
     outcomes.push(engine.run.outcome);
   }
   if (name === 'crowd') {
-    setWeapons(6);
+    setSkills(6);
     run(40, (i) => {
       survive(i);
       if (i % 120 === 0) bus.emit('cmd:horde-burst', { count: 220 });
-      if (i % 240 === 0) setWeapons(1 + ((i / 240) % 6));
+      if (i % 240 === 0) setSkills(1 + ((i / 240) % 6));
     });
   }
   if (name === 'restart') {

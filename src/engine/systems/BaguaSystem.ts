@@ -159,7 +159,7 @@ export class BaguaSystem implements GameSystem {
     this.enter('FADE');
     vfx.baguaBlast(x, z, blast.radius, color);
     combat.blast(
-      { x, z, radius: blast.radius, damage: blast.damage * this.damage, knockback: blast.knockback }, color, 'bagua', 'skill', 0.01,
+      { x, z, radius: blast.radius, damage: blast.damage * this.damage, knockback: blast.knockback }, color, 'bagua', 'special', 0.01,
     );
   }
 

@@ -7,7 +7,7 @@ import type { Settings } from '../../data/settings';
 import type { StageId } from '../../data/stages';
 import type { UpgradeChoice } from '../../data/upgrades';
 import type { SpriteEffectId } from '../../data/spriteEffects';
-import type { WeaponId } from '../../data/weapons';
+import type { SkillId } from '../../data/skills';
 import type { DamageEntry } from '../systems/DamageLedger';
 import type { RecordKind, SaveData } from './SaveStore';
 
@@ -59,8 +59,8 @@ export interface EngineEvents {
   'dummy:change': { isActive: boolean; isAttackEnabled: boolean };
   /** `wave` đếm từ 1; bằng 0 là chưa có đợt nào. */
   'horde:change': { isEnabled: boolean; wave: number };
-  /** Cấp 0 là chưa có vũ khí đó, quá cấp cuối là đã tiến hoá. `isMaxLevel` là đã đạt cấp tối đa của màn. */
-  'progress:change': { level: number; isMaxLevel: boolean; weapons: Readonly<Record<WeaponId, number>> };
+  /** Cấp 0 là chưa có kỹ năng đó, quá cấp cuối là đã lên tối thượng. `isMaxLevel` là đã đạt cấp tối đa của màn. */
+  'progress:change': { level: number; isMaxLevel: boolean; skills: Readonly<Record<SkillId, number>> };
   /** Khác null là game đang dừng ở trạng thái LEVEL_UP, chờ `cmd:upgrade` hoặc `cmd:skip`. `turn` tăng sau mỗi lần bốc thẻ. */
   'levelup:change': LevelUpOffer | null;
   'pause:change': { isPaused: boolean };
@@ -89,8 +89,8 @@ export interface EngineEvents {
     xp: number;
     xpNeeded: number;
     /** Hồi chiêu: số giây còn lại, và phần còn lại 0..1. */
-    skillCooldown: number;
-    skillCooldownRatio: number;
+    slamCooldown: number;
+    slamCooldownRatio: number;
     /** Hồi chiêu của Giáng Long Chưởng. */
     dragonCooldown: number;
     dragonCooldownRatio: number;
@@ -99,8 +99,8 @@ export interface EngineEvents {
     baguaCooldownRatio: number;
     dashCooldown: number;
     dashCooldownRatio: number;
-    /** Phần hồi chiêu còn lại của từng vũ khí tự động, 0..1. Engine dùng lại cùng một object, nên đọc ngay chứ đừng giữ. */
-    weaponCooldowns: Readonly<Record<WeaponId, number>>;
+    /** Phần hồi chiêu còn lại của từng kỹ năng thường, 0..1. Engine dùng lại cùng một object, nên đọc ngay chứ đừng giữ. */
+    skillCooldowns: Readonly<Record<SkillId, number>>;
     /** Linh lực của trận hộ thân, 0..1. */
     guard: number;
     isGuardBroken: boolean;

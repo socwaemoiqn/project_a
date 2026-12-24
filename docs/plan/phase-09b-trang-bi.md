@@ -79,7 +79,7 @@ Dùng cho: rương nhiều tầng (6), đồ rơi (9B), hàng trong shop (11), �
 | --- | --- |
 | Số ô trang bị | 3 ô trước, thêm sau khi thấy vui |
 | Trang bị có đổi hình nhân vật không | Chưa. Vương Lâm đang dùng sprite sheet nguyên người, nên đổi từng món phải vẽ lại cả bộ ảnh |
-| Trang bị pháp kiếm có đổi vũ khí khởi đầu không | Có, đây là cách rẻ để mỗi ván khác nhau |
+| Trang bị pháp kiếm có đổi kỹ năng khởi đầu không | Có, đây là cách rẻ để mỗi ván khác nhau |
 | Túi đầy lúc kết thúc ván thì sao | Bảng tổng kết cho đổi lấy món trong túi. Món không lấy thì tự bán, để không mất trắng |
 
 ## Backlog của phase

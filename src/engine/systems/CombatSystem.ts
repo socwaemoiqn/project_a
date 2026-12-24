@@ -1,7 +1,7 @@
 import type * as THREE from 'three';
 import { ANIMATION_TIMING } from '../../data/characterConfig';
 import { HORDE_COMBAT, MAX_ENEMY_RADIUS } from '../../data/enemies';
-import type { DamageSource } from '../../data/weapons';
+import type { DamageSource } from '../../data/skills';
 import type { CharacterController, HitResult, IncomingHit } from '../character/CharacterController';
 import type { ObjectPool } from '../core/ObjectPool';
 import type { RunEvents } from '../core/RunEvents';
@@ -19,7 +19,7 @@ import type { GameSystem } from './GameSystem';
 export interface CombatTarget {
   readonly position: THREE.Vector3;
   readonly radius: number;
-  /** False thì vũ khí tự động bỏ qua mục tiêu này. Bỏ trống là luôn nhắm được. */
+  /** False thì kỹ năng thường bỏ qua mục tiêu này. Bỏ trống là luôn nhắm được. */
   readonly isTargetable?: boolean;
   /** Trả về false nếu đòn không có tác dụng (ví dụ mục tiêu đã gục), để không hiện hiệu ứng. */
   receiveHit(hit: IncomingHit): boolean;
@@ -29,12 +29,12 @@ export interface CombatTarget {
 
 /**
  * Mức hiệu ứng của một lần trúng đòn. `full` có chớp trúng đòn, `light` chỉ có tia lửa, `auto` như `light` nhưng số sát
- * thương nhỏ và mờ, dành cho vũ khí tự động.
+ * thương nhỏ và mờ, dành cho kỹ năng thường.
  */
 export type HitStyle = 'full' | 'light' | 'auto';
 
-/** Hiệu ứng của cả một đòn trúng nhiều mục tiêu. `skill`: vài con đầu chớp đầy đủ, còn lại chỉ có tia lửa. */
-export type ImpactStyle = 'skill' | 'auto';
+/** Hiệu ứng của cả một đòn trúng nhiều mục tiêu. `special`: vài con đầu chớp đầy đủ, còn lại chỉ có tia lửa. */
+export type ImpactStyle = 'special' | 'auto';
 
 /** Thứ bay xuyên qua nhiều mục tiêu, mỗi mục tiêu trúng một lần. */
 export interface PiercingHit extends IncomingHit {
@@ -287,7 +287,7 @@ export class CombatSystem implements GameSystem {
     const dz = target.position.z - player.position.z;
     if (Math.hypot(dx, dz) > strike.reach + target.radius) return false;
     if (Math.abs(Math.atan2(dz, dx * player.facing)) > strike.halfArc) return false;
-    return this.hurt(target, { damage, directionX: dx, directionZ: dz, knockback }, color, source, styleOf('skill', order));
+    return this.hurt(target, { damage, directionX: dx, directionZ: dz, knockback }, color, source, styleOf('special', order));
   }
 
   private onKill(enemy: Enemy): void {

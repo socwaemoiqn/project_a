@@ -10,7 +10,7 @@ const checkGameData = (): Plugin => ({
   async transform(_code, id) {
     if (!/\/src\/data\/\w+\.json$/.test(id)) return;
     try {
-      // `weapons.json` được đọc và kiểm tra bởi `weapons.ts` nằm cạnh nó.
+      // `skills.json` được đọc và kiểm tra bởi `skills.ts` nằm cạnh nó.
       await runnerImport(id.replace(/json$/, 'ts'));
     } catch (error) {
       this.error(error instanceof Error ? error.message : String(error));

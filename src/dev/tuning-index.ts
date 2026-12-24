@@ -14,8 +14,8 @@ const ENEMY_DATA = 'src/data/enemies.ts';
 const ENEMY_NUMBERS = 'src/data/enemies.json';
 const DIFFICULTY = 'src/data/difficulty.ts';
 const STAGE_DATA = 'src/data/stages.ts';
-const WEAPON_DATA = 'src/data/weapons.ts';
-const WEAPON_NUMBERS = 'src/data/weapons.json';
+const SKILL_DATA = 'src/data/skills.ts';
+const SKILL_NUMBERS = 'src/data/skills.json';
 const UPGRADE_DATA = 'src/data/upgrades.ts';
 const ITEM_DATA = 'src/data/items.ts';
 const DRAGON = 'src/data/dragonPalm.ts';
@@ -87,19 +87,19 @@ export const TUNING: readonly TuningEntry[] = [
   },
   { group: 'Nhân vật', goal: 'Cỡ của mọi nhân vật và hình nộm', file: PARTS, symbols: ['PIXEL'], note: 'Tầm đánh và bán kính va chạm không tự đổi theo.' },
 
-  { group: 'Vũ khí và chiêu', goal: 'Sát thương đòn thường', file: CONFIG, symbols: perPreset('weapon.damage') },
-  { group: 'Vũ khí và chiêu', goal: 'Tầm đánh', file: CONFIG, symbols: perPreset('weapon.reach'), note: 'Đo từ tâm nhân vật. Kiếm khí tự to theo.' },
+  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Sát thương đòn thường', file: CONFIG, symbols: perPreset('weapon.damage') },
+  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Tầm đánh', file: CONFIG, symbols: perPreset('weapon.reach'), note: 'Đo từ tâm nhân vật. Kiếm khí tự to theo.' },
   {
-    group: 'Vũ khí và chiêu', goal: 'Góc đánh rộng hay hẹp', file: CONFIG, symbols: perPreset('weapon.halfArc'),
+    group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Góc đánh rộng hay hẹp', file: CONFIG, symbols: perPreset('weapon.halfArc'),
     note: 'Nửa góc, tính bằng radian. Khoảng 3.14 là đánh trúng cả phía sau.',
   },
-  { group: 'Vũ khí và chiêu', goal: 'Màu kiếm khí', file: CONFIG, symbols: perPreset('weapon.slashColor') },
-  { group: 'Vũ khí và chiêu', goal: 'Sát thương chiêu', file: CONFIG, symbols: perPreset('weapon.skill.damage') },
-  { group: 'Vũ khí và chiêu', goal: 'Bán kính chiêu', file: CONFIG, symbols: perPreset('weapon.skill.radius') },
-  { group: 'Vũ khí và chiêu', goal: 'Chiêu hồi bao lâu', file: CONFIG, symbols: perPreset('weapon.skill.cooldown'), note: 'Giây, tính từ lúc chiêu nổ. Phải lớn hơn 0.' },
-  { group: 'Vũ khí và chiêu', goal: 'Giáng Long Chưởng: tầm bay, sát thương, hồi chiêu', file: DRAGON, symbols: ['DRAGON_PALM'], note: 'Dùng chung cho mọi nhân vật. Đổi xong thì chạy máy chơi thử của skill balance-game.' },
-  { group: 'Vũ khí và chiêu', goal: 'Bát Hoang Lục Hợp: cỡ trận, nhịp dịch chuyển, sát thương, hồi chiêu', file: BAGUA, symbols: ['BAGUA_STRIKE'], note: 'Dùng chung cho mọi nhân vật. Đổi xong thì chạy máy chơi thử của skill balance-game.' },
-  { group: 'Vũ khí và chiêu', goal: 'Màu chiêu', file: CONFIG, symbols: perPreset('weapon.skill.color'), note: 'Hiệu ứng cộng sáng lên sàn xanh nên màu vàng phải chọn ngả cam.' },
+  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Màu kiếm khí', file: CONFIG, symbols: perPreset('weapon.slashColor') },
+  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Sát thương chiêu', file: CONFIG, symbols: perPreset('weapon.slam.damage') },
+  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Bán kính chiêu', file: CONFIG, symbols: perPreset('weapon.slam.radius') },
+  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Chiêu hồi bao lâu', file: CONFIG, symbols: perPreset('weapon.slam.cooldown'), note: 'Giây, tính từ lúc chiêu nổ. Phải lớn hơn 0.' },
+  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Giáng Long Chưởng: tầm bay, sát thương, hồi chiêu', file: DRAGON, symbols: ['DRAGON_PALM'], note: 'Dùng chung cho mọi nhân vật. Đổi xong thì chạy máy chơi thử của skill balance-game.' },
+  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Bát Hoang Lục Hợp: cỡ trận, nhịp dịch chuyển, sát thương, hồi chiêu', file: BAGUA, symbols: ['BAGUA_STRIKE'], note: 'Dùng chung cho mọi nhân vật. Đổi xong thì chạy máy chơi thử của skill balance-game.' },
+  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Màu chiêu', file: CONFIG, symbols: perPreset('weapon.slam.color'), note: 'Hiệu ứng cộng sáng lên sàn xanh nên màu vàng phải chọn ngả cam.' },
 
   {
     group: 'Nhịp chiến đấu', goal: 'Đòn thường nhanh hay chậm, trúng lúc nào', file: CONFIG,
@@ -157,23 +157,23 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Bầy quái', goal: 'Quái nháy sáng và tan biến bao lâu', file: ENEMY, symbols: ['FLASH_TIME', 'DEATH_TIME'] },
 
   {
-    group: 'Vũ khí tự động và lên cấp', goal: 'Sức mạnh từng cấp của vũ khí tự động', file: WEAPON_NUMBERS,
-    symbols: ['weapons.ngu_kiem', 'weapons.kiem_tran', 'weapons.thanh_lien', 'weapons.thien_loi', 'weapons.phong_luan'],
-    note: 'Thêm một dòng vào levels là thêm một cấp. Dạng tiến hoá ở trường evolution.',
+    group: 'Kỹ năng thường và lên cấp', goal: 'Sức mạnh từng cấp của kỹ năng thường', file: SKILL_NUMBERS,
+    symbols: ['skills.ngu_kiem', 'skills.kiem_tran', 'skills.thanh_lien', 'skills.thien_loi', 'skills.phong_luan'],
+    note: 'Thêm một dòng vào levels là thêm một cấp. Dạng tối thượng ở trường ultimate.',
   },
-  { group: 'Vũ khí tự động và lên cấp', goal: 'Mang được mấy vũ khí', file: WEAPON_DATA, symbols: ['WEAPON_SLOTS', 'WEAPONS', 'WEAPON_IDS'], note: 'WEAPONS và WEAPON_IDS tự lấy từ weapons.json.' },
-  { group: 'Vũ khí tự động và lên cấp', goal: 'Tiến hoá cần tu vi cấp mấy', file: UPGRADE_DATA, symbols: ['EVOLUTION_PASSIVE_LEVEL'] },
-  { group: 'Vũ khí tự động và lên cấp', goal: 'Số lượt đổi thẻ và bỏ qua', file: UPGRADE_DATA, symbols: ['REROLLS', 'SKIPS', 'SKIP_HEAL'] },
-  { group: 'Vũ khí tự động và lên cấp', goal: 'Số sát thương của vũ khí tự động nhỏ và mờ đến đâu', file: 'src/engine/sandbox/DamageNumbers.ts', symbols: ['MINOR_STYLE'] },
-  { group: 'Vũ khí tự động và lên cấp', goal: 'Vũ khí có sẵn của từng nhân vật', file: WEAPON_DATA, symbols: ['STARTING_WEAPON'] },
-  { group: 'Vũ khí tự động và lên cấp', goal: 'Lên cấp nhanh hay chậm', file: DIFFICULTY, symbols: ['LEVEL_PACE'], note: 'XP từng cấp tự tính từ lượng quái của màn, rồi nhân với demand.' },
-  { group: 'Vũ khí tự động và lên cấp', goal: 'Mỗi loại quái cho bao nhiêu XP', file: DIFFICULTY, symbols: ['THREAT'], note: 'Tự tính từ máu và sát thương chạm của quái.' },
-  { group: 'Vũ khí tự động và lên cấp', goal: 'Tu vi bị động tăng bao nhiêu mỗi cấp', file: UPGRADE_DATA, symbols: ['PASSIVES', 'PASSIVE_IDS'], note: 'cooldown là số âm vì càng thấp càng nhanh.' },
-  { group: 'Vũ khí tự động và lên cấp', goal: 'Những chỉ số tu vi và trang bị thay đổi được', file: STATS, symbols: ['STAT_IDS'], note: 'Thứ tự tính cộng và nhân ghi ở StatModifier.' },
-  { group: 'Vũ khí tự động và lên cấp', goal: 'Thẻ nào hay ra, mỗi lần mấy thẻ', file: UPGRADE_DATA, symbols: ['WEAPON_WEIGHT', 'PASSIVES', 'CHOICE_COUNT'] },
-  { group: 'Vũ khí tự động và lên cấp', goal: 'Hồi máu khi đã học hết', file: UPGRADE_DATA, symbols: ['MAXED_HEAL'] },
-  { group: 'Vũ khí tự động và lên cấp', goal: 'Tầm hút và tốc độ bay của Linh Thạch', file: UPGRADE_DATA, symbols: ['XP_ORB'] },
-  { group: 'Vũ khí tự động và lên cấp', goal: 'Màu và cỡ Linh Thạch', file: UPGRADE_DATA, symbols: ['ORB_TIERS'] },
+  { group: 'Kỹ năng thường và lên cấp', goal: 'Mang được mấy kỹ năng', file: SKILL_DATA, symbols: ['SKILL_SLOTS', 'SKILLS', 'SKILL_IDS'], note: 'SKILLS và SKILL_IDS tự lấy từ skills.json.' },
+  { group: 'Kỹ năng thường và lên cấp', goal: 'Tối thượng cần tu vi cấp mấy', file: UPGRADE_DATA, symbols: ['ULTIMATE_PASSIVE_LEVEL'] },
+  { group: 'Kỹ năng thường và lên cấp', goal: 'Số lượt đổi thẻ và bỏ qua', file: UPGRADE_DATA, symbols: ['REROLLS', 'SKIPS', 'SKIP_HEAL'] },
+  { group: 'Kỹ năng thường và lên cấp', goal: 'Số sát thương của kỹ năng thường nhỏ và mờ đến đâu', file: 'src/engine/sandbox/DamageNumbers.ts', symbols: ['MINOR_STYLE'] },
+  { group: 'Kỹ năng thường và lên cấp', goal: 'Kỹ năng có sẵn của từng nhân vật', file: SKILL_DATA, symbols: ['STARTING_SKILL'] },
+  { group: 'Kỹ năng thường và lên cấp', goal: 'Lên cấp nhanh hay chậm', file: DIFFICULTY, symbols: ['LEVEL_PACE'], note: 'XP từng cấp tự tính từ lượng quái của màn, rồi nhân với demand.' },
+  { group: 'Kỹ năng thường và lên cấp', goal: 'Mỗi loại quái cho bao nhiêu XP', file: DIFFICULTY, symbols: ['THREAT'], note: 'Tự tính từ máu và sát thương chạm của quái.' },
+  { group: 'Kỹ năng thường và lên cấp', goal: 'Tu vi bị động tăng bao nhiêu mỗi cấp', file: UPGRADE_DATA, symbols: ['PASSIVES', 'PASSIVE_IDS'], note: 'cooldown là số âm vì càng thấp càng nhanh.' },
+  { group: 'Kỹ năng thường và lên cấp', goal: 'Những chỉ số tu vi và trang bị thay đổi được', file: STATS, symbols: ['STAT_IDS'], note: 'Thứ tự tính cộng và nhân ghi ở StatModifier.' },
+  { group: 'Kỹ năng thường và lên cấp', goal: 'Thẻ nào hay ra, mỗi lần mấy thẻ', file: UPGRADE_DATA, symbols: ['SKILL_WEIGHT', 'PASSIVES', 'CHOICE_COUNT'] },
+  { group: 'Kỹ năng thường và lên cấp', goal: 'Hồi máu khi đã học hết', file: UPGRADE_DATA, symbols: ['MAXED_HEAL'] },
+  { group: 'Kỹ năng thường và lên cấp', goal: 'Tầm hút và tốc độ bay của Linh Thạch', file: UPGRADE_DATA, symbols: ['XP_ORB'] },
+  { group: 'Kỹ năng thường và lên cấp', goal: 'Màu và cỡ Linh Thạch', file: UPGRADE_DATA, symbols: ['ORB_TIERS'] },
 
   { group: 'Vật phẩm', goal: 'Vật phẩm rơi nhiều hay hiếm', file: ITEM_DATA, symbols: ['ITEMS', 'MAX_ITEMS'], note: 'dropCooldown quyết định số lượng về sau, khi diệt quái rất nhanh.' },
   { group: 'Vật phẩm', goal: 'Đan Dược hồi bao nhiêu máu, vật phẩm có tác dụng gì', file: ITEM_DATA, symbols: ['ITEMS', 'ITEM_IDS'], note: 'Trường effect. ratio là tỉ lệ 0..1 của máu tối đa.' },
@@ -195,7 +195,7 @@ export const TUNING: readonly TuningEntry[] = [
   },
   {
     group: 'Camera và cảm giác va chạm', goal: 'Khựng hình bao lâu khi đánh trúng', file: ACTIONS,
-    symbols: ['PlayerActions.attack', 'PlayerActions.skill', 'PlayerActions.hit'],
+    symbols: ['PlayerActions.attack', 'PlayerActions.slam', 'PlayerActions.hit'],
     note: 'Thời gian khựng là số truyền vào freeze trong ba hàm này.',
   },
   { group: 'Camera và cảm giác va chạm', goal: 'Lúc khựng thì game chậm lại đến đâu', file: ENGINE, symbols: ['HIT_STOP_SCALE'] },

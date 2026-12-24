@@ -1,17 +1,17 @@
 import * as THREE from 'three';
-import type { OrbitLevel, OrbitWeapon } from '../../../data/weapons';
+import type { OrbitLevel, OrbitSkill } from '../../../data/skills';
 import type { CombatTarget } from '../CombatSystem';
-import { FLY_HEIGHT, WeaponBehavior } from './WeaponBehavior';
+import { FLY_HEIGHT, SkillBehavior } from './SkillBehavior';
 
 /** Mỗi vòng phía trong nhỏ bằng chừng này vòng ngoài nó. */
 const INNER_RING = 0.58;
 
-/** Số tấm nhiều nhất mà một vũ khí kiểu này vẽ cùng lúc. */
-export const orbitCapacity = ({ levels, evolution }: OrbitWeapon): number =>
-  Math.max(...[...levels, evolution.stats].map(({ count, rings = 1 }) => count * rings));
+/** Số tấm nhiều nhất mà một kỹ năng kiểu này vẽ cùng lúc. */
+export const orbitCapacity = ({ levels, ultimate }: OrbitSkill): number =>
+  Math.max(...[...levels, ultimate.stats].map(({ count, rings = 1 }) => count * rings));
 
 /** Bay vòng quanh người chơi và đánh liên tục, nên không có hồi chiêu. */
-export class OrbitBehavior extends WeaponBehavior<OrbitLevel, OrbitWeapon> {
+export class OrbitBehavior extends SkillBehavior<OrbitLevel, OrbitSkill> {
   private angle = 0;
   private clock = 0;
   /** Thời điểm mỗi mục tiêu được phép trúng lần nữa. Số khoá không vượt quá số quái trong pool. */
@@ -30,7 +30,7 @@ export class OrbitBehavior extends WeaponBehavior<OrbitLevel, OrbitWeapon> {
     if (level === 0) return;
     const { damage, count, radius, rings = 1 } = this.statsAt(level);
     const color = this.colorAt(level);
-    this.angle = (this.angle + this.weapon.spin * dt) % (Math.PI * 2);
+    this.angle = (this.angle + this.skill.spin * dt) % (Math.PI * 2);
     for (let ring = 0; ring < rings; ring++) {
       const spin = ring % 2 === 0 ? 1 : -1;
       const reach = radius * INNER_RING ** ring;
@@ -42,7 +42,7 @@ export class OrbitBehavior extends WeaponBehavior<OrbitLevel, OrbitWeapon> {
 
   private swing(angle: number, spin: number, reach: number, damage: number, color: number): void {
     const { player, combat, stats, sprites } = this.context;
-    const { hitRadius, knockback, hitInterval, sprite } = this.weapon;
+    const { hitRadius, knockback, hitInterval, sprite } = this.skill;
     const directionX = Math.cos(angle);
     const directionZ = Math.sin(angle);
     this.position.set(player.position.x + directionX * reach, FLY_HEIGHT, player.position.z + directionZ * reach);

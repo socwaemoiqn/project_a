@@ -21,9 +21,9 @@
 | Đòn nhiều vòng, thiên lôi và đạn của boss có thể xuất hiện cùng lúc | Có lúc không còn chỗ để né | Đòn nào không được chồng lên nhau |
 | Thẻ Nghịch Thiên có thể quá mạnh hoặc thành bẫy | Người chơi luôn lấy, hoặc không bao giờ lấy | Mức được và mất của từng thẻ |
 | Hình boss bằng công cụ bên thứ ba | Giới hạn miễn phí, phong cách không khớp | Khi nào thì dừng và giữ hình cũ |
-| Rương cho thêm nâng cấp ngoài thẻ lên cấp (rà lại ở 0.27.2): 3 tinh anh ở Màn 1 cho thêm 3 đến 9 cấp | Vũ khí đầy cấp sớm, nửa sau màn quá dễ và thẻ lên cấp mất giá | Bù bằng quái mạnh hơn hay lên cấp chậm hơn |
+| Rương cho thêm nâng cấp ngoài thẻ lên cấp (rà lại ở 0.27.2): 3 tinh anh ở Màn 1 cho thêm 3 đến 9 cấp | Kỹ năng đầy cấp sớm, nửa sau màn quá dễ và thẻ lên cấp mất giá | Bù bằng quái mạnh hơn hay lên cấp chậm hơn |
 | Phản đạn ngắt được đòn của boss, trong khi đỡ hoàn hảo đã choáng 1,5 giây | Đỡ giỏi thì boss gần như không ra được đòn | Đạn phản chỉ gây sát thương, hay có cả ngắt đòn |
-| Vũ khí mạnh đánh một phát qua mốc 50% máu | Boss chết trước khi kịp đổi giai đoạn | Có chặn sát thương tại mốc 50% không |
+| Kỹ năng mạnh đánh một phát qua mốc 50% máu | Boss chết trước khi kịp đổi giai đoạn | Có chặn sát thương tại mốc 50% không |
 | Mở rương trùng lúc lên cấp hoặc lúc thắng, thua | Hai bảng chồng nhau, hoặc mất thưởng | Thứ tự hiện bảng |
 
 Đề xuất của Claude ngày 2026-12-24, chờ người dùng đồng ý: chia ba đợt, mỗi đợt một bản và cân bằng riêng. Đợt 1: boss giai đoạn 2 và Phản đạn. Đợt 2: tinh anh và rương. Đợt 3: Thẻ Nghịch Thiên. Hình boss làm riêng, vì cần khoá API của người dùng.
@@ -48,7 +48,7 @@
 
 ### 3. Rương thưởng
 - [ ] Tinh anh chết thì chắc chắn rơi một rương. Rương không bị giới hạn vật phẩm chặn và không biến mất.
-- [ ] Mở rương: nhận 1 đến 3 nâng cấp cho những gì đang có, ưu tiên tiến hoá nếu đã đủ điều kiện.
+- [ ] Mở rương: nhận 1 đến 3 nâng cấp cho những gì đang có, ưu tiên lên tối thượng nếu đã đủ điều kiện.
 - [ ] Rương nhiều tầng: rương đổi màu dần khi mở, thỉnh thoảng nhảy lên hẳn một bậc và cho nhiều nâng cấp hơn. Bậc và tỉ lệ khai báo trong `src/data/`, xem được tỉ lệ ngay trên bảng mở rương.
 - [ ] Kết quả chốt trước khi chạy hiệu ứng, nên bấm bỏ qua không làm đổi phần thưởng.
 - [ ] Bảng mở rương dừng game giống lúc lên cấp. Có âm thanh và hiệu ứng riêng.
@@ -87,7 +87,7 @@
 | Câu hỏi | Gợi ý |
 | --- | --- |
 | Đòn thứ ba là gì | Vòng nổ quanh người chơi, vì hai đòn cũ là lao thẳng và đạn toả tròn |
-| Rương cho gì | Nâng cấp cho vũ khí và tu vi đang có. Phase 9A thêm tiền, Phase 9B thêm trang bị |
+| Rương cho gì | Nâng cấp cho kỹ năng và tu vi đang có. Phase 9A thêm tiền, Phase 9B thêm trang bị |
 
 ## Backlog của phase
 
@@ -97,7 +97,7 @@
 
 ## Ghi chú
 
-- Boss không bị khựng khi trúng đòn, vì vũ khí tự động đánh dày sẽ làm nó đứng im cả trận. Tinh anh cần cân nhắc điều tương tự.
+- Boss không bị khựng khi trúng đòn, vì kỹ năng thường đánh dày sẽ làm nó đứng im cả trận. Tinh anh cần cân nhắc điều tương tự.
 - Bảng tỉ lệ của rương sẽ được Phase 9B tách thành bộ bốc thưởng dùng chung. Ở đây chỉ cần tỉ lệ nằm trong dữ liệu và hàm bốc đứng riêng.
 - Thiên lôi của Thiên Phạt được Phase 12 dùng lại cho trận độ kiếp, nên phần đánh sét không gắn chặt với Thẻ Nghịch Thiên.
 - Công cụ nb3 là bên thứ ba. Kiểm tra lại giới hạn miễn phí và điều khoản lúc làm. Khoá API do người dùng tự nhập, không đưa vào repo.

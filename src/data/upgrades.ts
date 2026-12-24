@@ -1,5 +1,5 @@
 import type { StatId } from './stats';
-import type { WeaponId } from './weapons';
+import type { SkillId } from './skills';
 
 /** Tu vi bị động: sát thương, tốc độ, máu tối đa, tầm hút Linh Thạch và hồi chiêu. */
 export type PassiveId = 'damage' | 'moveSpeed' | 'maxHp' | 'magnet' | 'cooldown';
@@ -24,14 +24,14 @@ export const PASSIVES: Readonly<Record<PassiveId, PassiveDefinition>> = {
 
 export const PASSIVE_IDS = Object.keys(PASSIVES) as PassiveId[];
 
-/** Trọng số của thẻ vũ khí: nhận vũ khí mới, nâng vũ khí đang có, và tiến hoá. */
-export const WEAPON_WEIGHT = { unlock: 6, upgrade: 9, evolve: 40 } as const;
+/** Trọng số của thẻ kỹ năng: nhận kỹ năng mới, nâng kỹ năng đang có, và lên tối thượng. */
+export const SKILL_WEIGHT = { unlock: 6, upgrade: 9, ultimate: 40 } as const;
 
 /** Số thẻ mỗi lần lên cấp. */
 export const CHOICE_COUNT = 3;
 
-/** Tu vi đi kèm phải đạt cấp này thì vũ khí ở cấp tối đa mới tiến hoá được. */
-export const EVOLUTION_PASSIVE_LEVEL = 1;
+/** Tu vi đi kèm phải đạt cấp này thì kỹ năng ở cấp tối đa mới lên tối thượng được. */
+export const ULTIMATE_PASSIVE_LEVEL = 1;
 
 /** Số lượt đổi thẻ và bỏ qua trong một ván. Bỏ qua thì hồi `SKIP_HEAL` phần máu. */
 export const REROLLS = 3;
@@ -62,7 +62,7 @@ export const ORB_TIERS = [
   { minXp: 10, color: 0xffc93d, size: 0.54 },
 ] as const;
 
-/** Một thẻ để chọn khi lên cấp. `level` là cấp sẽ đạt được; vũ khí ở cấp 1 là vũ khí mới, quá cấp cuối là tiến hoá. */
+/** Một thẻ để chọn khi lên cấp. `level` là cấp sẽ đạt được; kỹ năng ở cấp 1 là kỹ năng mới, quá cấp cuối là tối thượng. */
 export type UpgradeChoice =
-  | { kind: 'weapon'; id: WeaponId; level: number }
+  | { kind: 'skill'; id: SkillId; level: number }
   | { kind: 'passive'; id: PassiveId; level: number };

@@ -14,7 +14,7 @@ export interface StageDefinition {
   budget: number;
   /** Boss cuối màn. Diệt được thì thắng. */
   boss: BossId;
-  /** Nhân riêng với máu boss. Màn dài thì người chơi mang vũ khí mạnh hơn hẳn, nên boss phải trâu hơn. */
+  /** Nhân riêng với máu boss. Màn dài thì người chơi mang kỹ năng mạnh hơn hẳn, nên boss phải trâu hơn. */
   bossHp: number;
 }
 

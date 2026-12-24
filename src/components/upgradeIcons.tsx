@@ -1,7 +1,7 @@
 import type { PassiveId } from '../data/upgrades';
-import type { WeaponId } from '../data/weapons';
+import type { SkillId } from '../data/skills';
 
-const PATHS: Readonly<Record<WeaponId | PassiveId, string>> = {
+const PATHS: Readonly<Record<SkillId | PassiveId, string>> = {
   ngu_kiem: 'M21 3l-1 5-9 9-4-4 9-9zM6 14l4 4-2 1-1 3-5-5 3-1z',
   kiem_tran: 'M12 1l2 4-2 5-2-5zM12 23l-2-4 2-5 2 5zM1 12l4-2 5 2-5 2zM23 12l-4 2-5-2 5-2z',
   thanh_lien: 'M12 3c3 4 3 9 0 14-3-5-3-10 0-14zM3 8c5 1 7 5 8 10-5-1-8-4-8-10zM21 8c0 6-3 9-8 10 1-5 3-9 8-10zM5 19h14v2H5z',
@@ -14,8 +14,8 @@ const PATHS: Readonly<Record<WeaponId | PassiveId, string>> = {
   cooldown: 'M12 2a10 10 0 100 20 10 10 0 000-20zm0 3a7 7 0 110 14 7 7 0 010-14zm-1 2h2v5l4 2-1 2-5-3z',
 };
 
-/** Hình của vũ khí và tu vi, dùng chung cho HUD và bảng chọn công pháp. */
-export const UpgradeIcon = ({ id }: { id: WeaponId | PassiveId }) => (
+/** Hình của kỹ năng và tu vi, dùng chung cho HUD và bảng chọn công pháp. */
+export const UpgradeIcon = ({ id }: { id: SkillId | PassiveId }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d={PATHS[id]} fillRule="evenodd" />
   </svg>

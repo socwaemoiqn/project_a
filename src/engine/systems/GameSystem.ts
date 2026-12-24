@@ -7,7 +7,7 @@ export interface FrameContext {
   readonly billboard: THREE.Quaternion;
   /** Đang trong ván và chưa có kết quả. False thì đồng hồ của màn đứng yên. */
   readonly isRunning: boolean;
-  /** Vũ khí và chiêu còn hoạt động: đang trong ván và người chơi còn sống. */
+  /** Kỹ năng và chiêu còn hoạt động: đang trong ván và người chơi còn sống. */
   readonly canFight: boolean;
 }
 

@@ -1,4 +1,4 @@
-import { WEAPON_IDS, type DamageSource, type WeaponId } from '../../data/weapons';
+import { SKILL_IDS, type DamageSource, type SkillId } from '../../data/skills';
 import { fillRecord } from '../core/records';
 
 /** Một dòng của bảng sát thương. */
@@ -12,9 +12,9 @@ export interface DamageEntry {
 /** Cộng dồn sát thương thật của ván theo nguồn. Mọi ô có sẵn từ đầu, nên cộng thêm không tốn bộ nhớ. */
 export class DamageLedger {
   private readonly amounts: Record<DamageSource, number> = {
-    slash: 0, skill: 0, dragon: 0, bagua: 0, ...fillRecord(WEAPON_IDS, 0),
+    slash: 0, slam: 0, dragon: 0, bagua: 0, ...fillRecord(SKILL_IDS, 0),
   };
-  /** Thời điểm nhận từng vũ khí. Nguồn không có ở đây thì có từ đầu ván. */
+  /** Thời điểm nhận từng kỹ năng. Nguồn không có ở đây thì có từ đầu ván. */
   private readonly ownedSince = new Map<DamageSource, number>();
 
   reset(): void {
@@ -22,9 +22,9 @@ export class DamageLedger {
     this.ownedSince.clear();
   }
 
-  /** Ghi thời điểm nhận những vũ khí vừa có thêm. Gọi lại nhiều lần không đổi thời điểm cũ. */
-  track(levels: Readonly<Record<WeaponId, number>>, time: number): void {
-    for (const id of WEAPON_IDS) {
+  /** Ghi thời điểm nhận những kỹ năng vừa có thêm. Gọi lại nhiều lần không đổi thời điểm cũ. */
+  track(levels: Readonly<Record<SkillId, number>>, time: number): void {
+    for (const id of SKILL_IDS) {
       if (levels[id] > 0 && !this.ownedSince.has(id)) this.ownedSince.set(id, time);
     }
   }
@@ -40,7 +40,7 @@ export class DamageLedger {
       .map((source) => ({
         source,
         amount: this.amounts[source],
-        // Ít nhất một giây, để vũ khí vừa nhận không ra con số vô lý.
+        // Ít nhất một giây, để kỹ năng vừa nhận không ra con số vô lý.
         perSecond: this.amounts[source] / Math.max(1, time - (this.ownedSince.get(source) ?? 0)),
       }))
       .sort((a, b) => b.amount - a.amount);

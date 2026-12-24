@@ -1,6 +1,6 @@
 # Phase 5: Lưu dữ liệu, cài đặt và âm thanh
 
-**Mục tiêu:** tải lại trang không mất gì, người chơi có kỷ lục để vượt, có nhạc nền, và biết vũ khí nào mạnh.
+**Mục tiêu:** tải lại trang không mất gì, người chơi có kỷ lục để vượt, có nhạc nền, và biết kỹ năng nào mạnh.
 
 **Cần có trước:** Phase 4. **Cỡ:** vừa.
 
@@ -9,7 +9,7 @@
 - Chưa có gì được lưu. Ngôn ngữ là state trong `App.tsx`, tắt tiếng nằm trong `AudioSFX`.
 - `AudioSFX` tự tổng hợp mọi âm thanh, chỉ có một `master` gain và nút tắt tiếng.
 - `RunSummary` chỉ có thời gian, số quái đã diệt và cấp.
-- `CombatSystem.hurt` chưa biết đòn đến từ vũ khí nào.
+- `CombatSystem.hurt` chưa biết đòn đến từ kỹ năng nào.
 
 ## Thảo luận trước khi sửa code
 
@@ -66,9 +66,9 @@
 - [x] `dispose()` dừng mọi nốt và timer của nhạc.
 
 ### 6. Bảng tổng kết chi tiết
-- [x] Thêm nguồn sát thương vào `CombatSystem.hurt`: từng vũ khí, đòn chém, chiêu riêng, Giáng Long Chưởng.
+- [x] Thêm nguồn sát thương vào `CombatSystem.hurt`: từng kỹ năng, đòn chém, chiêu riêng, Giáng Long Chưởng.
 - [x] Cộng dồn sát thương thật (không tính phần dư khi quái đã hết máu) và đặt lại trong `resetRun`.
-- [x] Hiện tổng, tỉ lệ phần trăm và sát thương mỗi giây tính từ lúc nhận vũ khí.
+- [x] Hiện tổng, tỉ lệ phần trăm và sát thương mỗi giây tính từ lúc nhận kỹ năng.
 
 ### 7. Bài chơi thử tự động
 - [x] Đưa bài chơi thử vào `scripts/` và thêm lệnh npm để phase nào cũng chạy lại được.

@@ -1,6 +1,6 @@
 ---
 name: balance-game
-description: Cân bằng độ khó bằng hệ thống chung (src/data/difficulty.ts, DifficultySystem) và máy chơi thử tự động trọn màn. Dùng sau khi thêm hoặc sửa quái, boss, màn, vũ khí, tu vi hay nhân vật, khi người dùng nói game quá dễ, quá khó, lên cấp quá nhanh hoặc chậm, và khi cần chọn chỉ số cho nội dung mới.
+description: Cân bằng độ khó bằng hệ thống chung (src/data/difficulty.ts, DifficultySystem) và máy chơi thử tự động trọn màn. Dùng sau khi thêm hoặc sửa quái, boss, màn, kỹ năng, tu vi hay nhân vật, khi người dùng nói game quá dễ, quá khó, lên cấp quá nhanh hoặc chậm, và khi cần chọn chỉ số cho nội dung mới.
 ---
 
 # Cân bằng game
@@ -25,7 +25,7 @@ Thêm một loại quái không làm cả đợt khó lên: ngân sách giữ ng
 - **Quái:** làm theo skill `add-game-content`, rồi chọn `rank` và `spawn`. `threatOf` chỉ nhìn máu và sát thương chạm; con nào nguy hiểm vì tốc độ hoặc đòn riêng thì giảm `share`.
 - **Boss:** `rank: 'boss'`, bỏ trống `spawn` để không lẫn vào đợt. Chọn máu theo thời gian hạ mong muốn: lấy `dps` ở phút boss xuất hiện trong báo cáo của máy chơi thử, nhân với số giây (gợi ý 45 đến 60), nhân 0.5 vì `dps` đó tính trên cả bầy, rồi chia cho `scaleFor('boss').hp` ở phút đó. Máy chơi thử đánh luôn trận boss và báo `bossSeconds`; lệch thì chỉnh `maxHp` nếu mọi màn đều lệch, `bossHp` nếu chỉ một màn lệch.
 - **Màn:** thêm id vào `StageId` và mục trong `STAGES`. Màn hình bắt đầu tự có nút cho màn mới. Đổi `STAGE_ID` ở đầu script máy chơi thử để chơi thử màn đó, hoặc đặt `STAGE` để thử trước khi thêm. Màn ngắn như `trial` có `levelAt10` chỉ vài giây nên không đáng tin. Đã thử 5 phút cấp 15 và 20 phút cấp 40: nhịp lên cấp khớp, màn 20 phút hơi dễ nên cần tăng `power` hoặc `budget`.
-- **Vũ khí, tu vi, nhân vật:** không có đường cong riêng. Chạy máy chơi thử và so với mục tiêu.
+- **Kỹ năng, tu vi, nhân vật:** không có đường cong riêng. Chạy máy chơi thử và so với mục tiêu.
 
 ## Chạy máy chơi thử
 
@@ -43,7 +43,7 @@ Mục tiêu nằm trong `TARGETS` đầu script. Mốc thời gian là phần tr
 | `deathsBy30` cao | `WAVE_RULES.budget.linear`; giữ `POWER_CURVE.hp.linear` thấp để Âm Hồn còn chết trong một đòn ở vài đợt đầu |
 | `deathsBy100` cao hoặc thấp | Phần `quadratic` của `POWER_CURVE.hp` và `WAVE_RULES.budget` |
 | `đông nhất` chạm 220 quá lâu | Giảm ngân sách và tăng máu, vì sân đã đầy |
-| `maxedAt` quá sớm | Giảm `maxLevel`, hoặc thêm cấp vũ khí |
+| `maxedAt` quá sớm | Giảm `maxLevel`, hoặc thêm cấp kỹ năng |
 | Chỉ một nhân vật lệch | Chỉ số của preset đó, không đụng đường cong |
 
 Mỗi lần chỉ sửa một nhóm số rồi chạy lại. Sau cùng làm theo `dev-docs-sync` và `review-after-coding`. Trong báo cáo, nêu số trước và sau, và mục tiêu nào còn lệch.

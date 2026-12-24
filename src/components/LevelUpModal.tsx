@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Strings, WeaponStat } from '../data/locale';
+import type { Strings, SkillStat } from '../data/locale';
 import { PASSIVES, type PassiveId, type UpgradeChoice } from '../data/upgrades';
-import { WEAPON_IDS, WEAPONS, type WeaponId } from '../data/weapons';
+import { SKILL_IDS, SKILLS, type SkillId } from '../data/skills';
 import type { EventBus, LevelUpOffer } from '../engine/core/EventBus';
-import { UpgradeIcon } from './weaponIcons';
+import { UpgradeIcon } from './upgradeIcons';
 
 interface LevelUpModalProps {
   bus: EventBus;
@@ -56,24 +56,24 @@ export function LevelUpModal({ bus, strings }: LevelUpModalProps) {
         {/* `key` theo lượt, nên lên hai cấp liền thì thẻ mới hiện lại từ đầu. */}
         <div key={offer.turn} className="levelup-cards">
           {offer.choices.map((choice, index) => {
-            const isEvolution = choice.kind === 'weapon' && choice.level > WEAPONS[choice.id].levels.length;
-            const { name, text } = isEvolution ? strings.evolutions[choice.id] : strings.upgrades[choice.id];
-            const partner = isEvolution ? null : evolutionPartner(choice);
+            const isUltimate = choice.kind === 'skill' && choice.level > SKILLS[choice.id].levels.length;
+            const { name, text } = isUltimate ? strings.ultimates[choice.id] : strings.upgrades[choice.id];
+            const partner = isUltimate ? null : ultimatePartner(choice);
             return (
               <button
                 key={choice.id}
                 type="button"
                 className="levelup-card"
-                data-kind={isEvolution ? 'evolution' : choice.kind}
+                data-kind={isUltimate ? 'ultimate' : choice.kind}
                 onClick={afterDelay(() => bus.emit('cmd:upgrade', { index }))}
               >
                 <kbd>{index + 1}</kbd>
                 <UpgradeIcon id={choice.id} />
                 <strong>{name}</strong>
-                <em>{isEvolution ? strings.evolution : choice.level === 1 ? strings.newUpgrade : `${strings.level} ${choice.level}`}</em>
+                <em>{isUltimate ? strings.ultimate : choice.level === 1 ? strings.newUpgrade : `${strings.level} ${choice.level}`}</em>
                 <span>{text}</span>
                 <ul>{describe(choice, strings).map((line) => <li key={line}>{line}</li>)}</ul>
-                {partner && <small>{strings.evolvesWith} {strings.upgrades[partner].name}</small>}
+                {partner && <small>{strings.ultimateWith} {strings.upgrades[partner].name}</small>}
               </button>
             );
           })}
@@ -91,10 +91,10 @@ export function LevelUpModal({ bus, strings }: LevelUpModalProps) {
   );
 }
 
-/** Tu vi mà vũ khí cần để tiến hoá, hoặc vũ khí tiến hoá được nhờ tu vi này. */
-function evolutionPartner(choice: UpgradeChoice): WeaponId | PassiveId | null {
-  if (choice.kind === 'weapon') return WEAPONS[choice.id].evolution.passive;
-  return WEAPON_IDS.find((id) => WEAPONS[id].evolution.passive === choice.id) ?? null;
+/** Tu vi mà kỹ năng cần để lên tối thượng, hoặc kỹ năng lên tối thượng được nhờ tu vi này. */
+function ultimatePartner(choice: UpgradeChoice): SkillId | PassiveId | null {
+  if (choice.kind === 'skill') return SKILLS[choice.id].ultimate.passive;
+  return SKILL_IDS.find((id) => SKILLS[id].ultimate.passive === choice.id) ?? null;
 }
 
 /** Các dòng chỉ số thay đổi, đọc thẳng từ dữ liệu nên luôn khớp với game. */
@@ -103,13 +103,13 @@ function describe(choice: UpgradeChoice, strings: Strings): string[] {
     const percent = Math.round(PASSIVES[choice.id].perLevel * 100);
     return [`${percent > 0 ? '+' : ''}${percent}%`];
   }
-  const { levels: normal, evolution } = WEAPONS[choice.id];
-  const levels: readonly Partial<Record<WeaponStat, number>>[] = [...normal, evolution.stats];
+  const { levels: normal, ultimate } = SKILLS[choice.id];
+  const levels: readonly Partial<Record<SkillStat, number>>[] = [...normal, ultimate.stats];
   const next = levels[choice.level - 1];
   const previous = levels[choice.level - 2];
-  return (Object.keys(next) as WeaponStat[])
+  return (Object.keys(next) as SkillStat[])
     // Chỉ số không có nhãn, như góc xoè, thì không cần cho người chơi biết.
-    .filter((stat) => stat in strings.weaponStats)
+    .filter((stat) => stat in strings.skillStats)
     .filter((stat) => !previous || previous[stat] !== next[stat])
-    .map((stat) => `${strings.weaponStats[stat]}: ${previous?.[stat] !== undefined ? `${previous[stat]} → ` : ''}${next[stat]}`);
+    .map((stat) => `${strings.skillStats[stat]}: ${previous?.[stat] !== undefined ? `${previous[stat]} → ` : ''}${next[stat]}`);
 }

@@ -20,7 +20,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
 
   'src/data/characterConfig.ts': {
-    summary: 'Toàn bộ số cân bằng của nhân vật, vũ khí, chiêu, hình nộm và thời lượng đòn đánh.',
+    summary: 'Toàn bộ số cân bằng của nhân vật, đòn chém, chiêu riêng, hình nộm và thời lượng đòn đánh.',
     tweaks: [
       'Máu, tốc độ, đỡ đòn, bất tử sau khi trúng đòn: CHARACTER_PRESETS.',
       'Tầm đánh, góc đánh, sát thương, chiêu: trường weapon của từng preset.',
@@ -50,7 +50,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   'src/schema/dataSchema.ts': {
     summary: 'Khuôn kiểm tra cho file JSON trong src/data/: đủ trường, đúng kiểu, đúng khoảng, đúng phiên bản. Sai thì liệt kê mọi chỗ sai rồi dừng.',
     tweaks: ['Thêm loại giá trị mới: viết một Field.', 'Đổi tên, xoá hoặc đổi nghĩa một trường: tăng version ở lời gọi loadData và trong file JSON.'],
-    related: ['src/data/weapons.ts', 'src/data/enemies.ts'],
+    related: ['src/data/skills.ts', 'src/data/enemies.ts'],
   },
   'src/data/enemies.json': {
     summary: 'Chỉ số gốc của từng loại Yêu Ma và boss, gồm cả các đòn riêng.',
@@ -134,22 +134,22 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Thêm chỉ số: thêm vào StatId, STAT_IDS và giá trị gốc trong StatSheet.ts.'],
     related: ['src/engine/systems/StatSheet.ts', 'src/data/upgrades.ts'],
   },
-  'src/data/weapons.json': {
-    summary: 'Chỉ số từng cấp và dạng tiến hoá của các vũ khí tự động.',
-    tweaks: ['Sát thương, hồi chiêu, số kiếm, bán kính: levels.', 'Tiến hoá cần tu vi nào, mạnh ra sao: evolution.', 'Ý nghĩa và đơn vị của từng trường: các interface trong weapons.ts.'],
-    related: ['src/data/weapons.ts', 'src/data/locale.ts', 'src/components/weaponIcons.tsx'],
+  'src/data/skills.json': {
+    summary: 'Chỉ số từng cấp và dạng tối thượng của các kỹ năng thường.',
+    tweaks: ['Sát thương, hồi chiêu, số kiếm, bán kính: levels.', 'Tối thượng cần tu vi nào, mạnh ra sao: ultimate.', 'Ý nghĩa và đơn vị của từng trường: các interface trong skills.ts.'],
+    related: ['src/data/skills.ts', 'src/data/locale.ts', 'src/components/upgradeIcons.tsx'],
   },
-  'src/data/weapons.ts': {
-    summary: 'Ý nghĩa từng trường và khuôn kiểm tra của weapons.json, số ô vũ khí và vũ khí khởi đầu của mỗi nhân vật.',
-    tweaks: ['Chỉ số không nằm ở đây mà ở weapons.json.', 'Thêm trường mới: khai báo trong interface, rồi thêm vào khuôn WEAPON.', 'Số vũ khí mang theo: WEAPON_SLOTS.', 'Vũ khí có sẵn lúc đầu: STARTING_WEAPON.'],
-    related: ['src/data/weapons.json', 'src/schema/dataSchema.ts', 'src/engine/systems/WeaponSystem.ts', 'src/engine/systems/UpgradeSystem.ts', 'src/data/locale.ts'],
+  'src/data/skills.ts': {
+    summary: 'Ý nghĩa từng trường và khuôn kiểm tra của skills.json, số ô kỹ năng và kỹ năng khởi đầu của mỗi nhân vật.',
+    tweaks: ['Chỉ số không nằm ở đây mà ở skills.json.', 'Thêm trường mới: khai báo trong interface, rồi thêm vào khuôn SKILL.', 'Số kỹ năng mang theo: SKILL_SLOTS.', 'Kỹ năng có sẵn lúc đầu: STARTING_SKILL.'],
+    related: ['src/data/skills.json', 'src/schema/dataSchema.ts', 'src/engine/systems/SkillSystem.ts', 'src/engine/systems/UpgradeSystem.ts', 'src/data/locale.ts'],
   },
   'src/data/upgrades.ts': {
     summary: 'Tu vi bị động, trọng số bốc thẻ, lượt đổi thẻ và bỏ qua, và Linh Thạch.',
     tweaks: [
       'Mỗi cấp tu vi tăng bao nhiêu: PASSIVES.',
       'Số lượt đổi thẻ, bỏ qua và máu hồi khi bỏ qua: REROLLS, SKIPS, SKIP_HEAL.',
-      'Thẻ nào hay ra: weight trong PASSIVES và WEAPON_WEIGHT.',
+      'Thẻ nào hay ra: weight trong PASSIVES và SKILL_WEIGHT.',
       'Tầm hút Linh Thạch: XP_ORB.magnetRadius.',
     ],
     related: ['src/engine/systems/UpgradeSystem.ts', 'src/engine/systems/PickupSystem.ts', 'src/components/LevelUpModal.tsx'],
@@ -256,9 +256,9 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/stages.ts', 'src/engine/core/EventBus.ts', 'src/styles/global.css'],
   },
   'src/components/ProgressHUD.tsx': {
-    summary: 'Bản cảm ứng của cấp độ, thanh XP, đồng hồ và các ô vũ khí tự động. Trên máy tính thì ẩn.',
-    tweaks: ['Vị trí, màu và cỡ: .progress-hud, .xp-meter, .stage-timer, .weapon-slot trong global.css.'],
-    related: ['src/components/weaponIcons.tsx', 'src/engine/core/EventBus.ts', 'src/styles/global.css'],
+    summary: 'Bản cảm ứng của cấp độ, thanh XP, đồng hồ và các ô kỹ năng thường. Trên máy tính thì ẩn.',
+    tweaks: ['Vị trí, màu và cỡ: .progress-hud, .xp-meter, .stage-timer, .skill-slot trong global.css.'],
+    related: ['src/components/upgradeIcons.tsx', 'src/engine/core/EventBus.ts', 'src/styles/global.css'],
   },
   'src/components/LevelUpModal.tsx': {
     summary: 'Bảng chọn 1 trong 3 công pháp khi lên cấp, bằng chuột hoặc phím 1, 2, 3. Game đứng yên trong lúc chọn.',
@@ -267,33 +267,33 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Hình dáng thẻ: .levelup-card trong global.css.',
       'Tên và mô tả thẻ: upgrades trong locale.ts.',
     ],
-    related: ['src/data/upgrades.ts', 'src/components/weaponIcons.tsx', 'src/data/locale.ts'],
+    related: ['src/data/upgrades.ts', 'src/components/upgradeIcons.tsx', 'src/data/locale.ts'],
   },
   'src/components/PauseOverlay.tsx': {
     summary: 'Nút và bảng tạm dừng. Dừng bằng phím Esc, nút ở mép trên, hoặc tự động khi rời cửa sổ hay đổi tab. Từ đây chơi lại hoặc về màn hình chính được.',
     tweaks: ['Vị trí nút và hình dáng bảng: .pause-button, .pause-overlay, .pause-card trong global.css.'],
     related: ['src/engine/core/EventBus.ts', 'src/engine/sandbox/SandboxEngine.ts', 'src/data/locale.ts'],
   },
-  'src/components/weaponIcons.tsx': {
-    summary: 'Hình SVG của vũ khí và tu vi, dùng chung cho HUD và bảng chọn.',
+  'src/components/upgradeIcons.tsx': {
+    summary: 'Hình SVG của kỹ năng và tu vi, dùng chung cho HUD và bảng chọn.',
     tweaks: ['Hình từng loại: PATHS.'],
     related: ['src/components/BattleBar.tsx', 'src/components/ProgressHUD.tsx', 'src/components/LevelUpModal.tsx'],
   },
   'src/components/ActionPad.tsx': {
     summary: 'Các nút đánh, đỡ, lướt và ba chiêu cho cảm ứng, kèm vòng đếm hồi chiêu. Ghi thẳng vào InputManager. Trên máy tính thì ẩn.',
     tweaks: ['Kích thước, vị trí và màu nút: các class .pad-* trong global.css.'],
-    related: ['src/components/skillIcons.tsx', 'src/engine/core/InputManager.ts', 'src/styles/global.css'],
+    related: ['src/components/actionIcons.tsx', 'src/engine/core/InputManager.ts', 'src/styles/global.css'],
   },
   'src/components/BattleBar.tsx': {
-    summary: 'HUD ở giữa mép dưới, theo bố cục Grim Dawn: cầu máu, cầu linh lực, cấp độ, thanh XP, ô chiêu và ô pháp bảo có vòng quét hồi chiêu. Chỉ hiện trên máy có chuột.',
+    summary: 'HUD ở giữa mép dưới, theo bố cục Grim Dawn: cầu máu, cầu linh lực, cấp độ, thanh XP, ô kỹ năng đặc biệt và ô kỹ năng thường có vòng quét hồi chiêu. Chỉ hiện trên máy có chuột.',
     tweaks: [
       'Thứ tự ô và chữ in trên ô: SKILL_SLOTS.',
       'Kích thước và màu: .orb, .battle-deck, .battle-xp, .battle-slot trong global.css.',
       'Vòng quét và loé sáng khi hồi xong: .slot-sweep, slot-ready trong global.css.',
     ],
-    related: ['src/engine/core/InputManager.ts', 'src/components/skillIcons.tsx', 'src/components/weaponIcons.tsx', 'src/styles/global.css'],
+    related: ['src/engine/core/InputManager.ts', 'src/components/actionIcons.tsx', 'src/components/upgradeIcons.tsx', 'src/styles/global.css'],
   },
-  'src/components/skillIcons.tsx': {
+  'src/components/actionIcons.tsx': {
     summary: 'Hình SVG của đòn đánh, đỡ, lướt và ba chiêu, dùng chung cho HUD mép dưới và cụm nút cảm ứng.',
     tweaks: ['Hình từng nút: PATHS.'],
     related: ['src/components/BattleBar.tsx', 'src/components/ActionPad.tsx'],
@@ -475,8 +475,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/engine/entities/Projectile.ts': {
     summary: 'Trạng thái của một thanh phi kiếm, bánh xe lửa hoặc viên đạn của quái đang bay, nằm trong ObjectPool.',
-    tweaks: ['Tốc độ, tầm bay và sức xuyên không nằm ở đây mà ở weapons.json.'],
-    related: ['src/engine/systems/weapons/FlyingBehaviors.ts', 'src/engine/systems/EnemyBulletSystem.ts', 'src/data/weapons.ts'],
+    tweaks: ['Tốc độ, tầm bay và sức xuyên không nằm ở đây mà ở skills.json.'],
+    related: ['src/engine/systems/skills/FlyingBehaviors.ts', 'src/engine/systems/EnemyBulletSystem.ts', 'src/data/skills.ts'],
   },
   'src/engine/entities/XPOrb.ts': {
     summary: 'Một viên Linh Thạch: nảy ra, bị hút về người chơi và gộp XP.',
@@ -485,8 +485,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/engine/entities/SpriteBatch.ts': {
     summary: 'Vẽ nhiều tấm pixel art giống nhau bằng một InstancedMesh, dùng cho phi kiếm, bánh xe lửa và Linh Thạch.',
-    tweaks: ['Hình vẽ không nằm ở đây mà ở SWORD và WHEEL trong WeaponSprites.ts và GEM trong PickupSystem.ts.'],
-    related: ['src/engine/systems/WeaponSystem.ts', 'src/engine/systems/PickupSystem.ts'],
+    tweaks: ['Hình vẽ không nằm ở đây mà ở SWORD và WHEEL trong SkillSprites.ts và GEM trong PickupSystem.ts.'],
+    related: ['src/engine/systems/SkillSystem.ts', 'src/engine/systems/PickupSystem.ts'],
   },
   'src/engine/systems/DifficultySystem.ts': {
     summary: 'Biến thời gian đã qua của màn thành độ khó: hệ số máu và sát thương, thành phần và nhịp của mỗi đợt, XP cho từng cấp.',
@@ -507,41 +507,41 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     ],
     related: ['src/data/enemies.ts', 'src/engine/systems/EnemyAttackSystem.ts', 'src/engine/entities/Projectile.ts', 'src/engine/entities/SpriteBatch.ts'],
   },
-  'src/engine/systems/WeaponSystem.ts': {
-    summary: 'Giữ danh sách vũ khí tự động và chạy từng cái theo kiểu hoạt động khai báo trong weapons.json.',
+  'src/engine/systems/SkillSystem.ts': {
+    summary: 'Giữ danh sách kỹ năng thường và chạy từng cái theo kiểu hoạt động khai báo trong skills.json.',
     tweaks: [
-      'Chỉ số không nằm ở đây mà ở weapons.json.',
-      'Cách hoạt động của từng kiểu nằm trong thư mục weapons/.',
+      'Chỉ số không nằm ở đây mà ở skills.json.',
+      'Cách hoạt động của từng kiểu nằm trong thư mục skills/.',
     ],
-    related: ['src/data/weapons.ts', 'src/engine/systems/weapons/WeaponBehavior.ts', 'src/engine/systems/weapons/WeaponSprites.ts', 'src/engine/systems/CombatSystem.ts'],
+    related: ['src/data/skills.ts', 'src/engine/systems/skills/SkillBehavior.ts', 'src/engine/systems/skills/SkillSprites.ts', 'src/engine/systems/CombatSystem.ts'],
   },
-  'src/engine/systems/weapons/WeaponBehavior.ts': {
-    summary: 'Lớp gốc của mọi kiểu vũ khí: hồi chiêu, chỉ số và màu theo cấp.',
-    tweaks: ['Độ cao của kiếm và tia sét: FLY_HEIGHT.', 'Thêm kiểu mới: viết một lớp con, thêm kiểu vào weapons.ts và một nhánh trong createBehavior của WeaponSystem.ts.'],
-    related: ['src/engine/systems/WeaponSystem.ts', 'src/data/weapons.ts'],
+  'src/engine/systems/skills/SkillBehavior.ts': {
+    summary: 'Lớp gốc của mọi kiểu kỹ năng: hồi chiêu, chỉ số và màu theo cấp.',
+    tweaks: ['Độ cao của kiếm và tia sét: FLY_HEIGHT.', 'Thêm kiểu mới: viết một lớp con, thêm kiểu vào skills.ts và một nhánh trong createBehavior của SkillSystem.ts.'],
+    related: ['src/engine/systems/SkillSystem.ts', 'src/data/skills.ts'],
   },
-  'src/engine/systems/weapons/FlyingBehaviors.ts': {
-    summary: 'Hai kiểu vũ khí bắn ra: bay thẳng (phi kiếm) và bay ra rồi quay về (bánh xe lửa).',
+  'src/engine/systems/skills/FlyingBehaviors.ts': {
+    summary: 'Hai kiểu kỹ năng bắn ra: bay thẳng (phi kiếm) và bay ra rồi quay về (bánh xe lửa).',
     tweaks: ['Số viên bay cùng lúc: MAX_FLYING.', 'Độ dày vệt sáng: TRAIL_INTERVAL.'],
-    related: ['src/engine/systems/weapons/WeaponBehavior.ts', 'src/engine/entities/Projectile.ts'],
+    related: ['src/engine/systems/skills/SkillBehavior.ts', 'src/engine/entities/Projectile.ts'],
   },
-  'src/engine/systems/weapons/OrbitBehavior.ts': {
-    summary: 'Kiểu vũ khí bay vòng quanh người chơi và đánh liên tục (kiếm trận).',
+  'src/engine/systems/skills/OrbitBehavior.ts': {
+    summary: 'Kiểu kỹ năng bay vòng quanh người chơi và đánh liên tục (kiếm trận).',
     tweaks: ['Vòng trong nhỏ hơn vòng ngoài bao nhiêu: INNER_RING.'],
-    related: ['src/engine/systems/weapons/WeaponBehavior.ts'],
+    related: ['src/engine/systems/skills/SkillBehavior.ts'],
   },
-  'src/engine/systems/weapons/PulseBehavior.ts': {
-    summary: 'Kiểu vũ khí nổ quanh người chơi theo nhịp (sóng sen).',
-    related: ['src/engine/systems/weapons/WeaponBehavior.ts'],
+  'src/engine/systems/skills/PulseBehavior.ts': {
+    summary: 'Kiểu kỹ năng nổ quanh người chơi theo nhịp (sóng sen).',
+    related: ['src/engine/systems/skills/SkillBehavior.ts'],
   },
-  'src/engine/systems/weapons/LightningBehavior.ts': {
-    summary: 'Kiểu vũ khí đánh thẳng xuống mục tiêu ngẫu nhiên và truyền sang con gần đó (sét giáng).',
-    related: ['src/engine/systems/weapons/WeaponBehavior.ts'],
+  'src/engine/systems/skills/LightningBehavior.ts': {
+    summary: 'Kiểu kỹ năng đánh thẳng xuống mục tiêu ngẫu nhiên và truyền sang con gần đó (sét giáng).',
+    related: ['src/engine/systems/skills/SkillBehavior.ts'],
   },
-  'src/engine/systems/weapons/WeaponSprites.ts': {
-    summary: 'Hình thanh kiếm và bánh xe của vũ khí tự động, mỗi loại hình vẽ bằng một batch dùng chung.',
-    tweaks: ['Hình và màu gốc: SWORD, SWORD_COLORS, WHEEL, WHEEL_COLORS.', 'Bánh xe quay nhanh chậm: WHEEL_SPIN.', 'Thêm loại hình: thêm tên vào WeaponSprite trong weapons.ts rồi thêm mục vào ART.'],
-    related: ['src/engine/entities/SpriteBatch.ts', 'src/data/weapons.ts'],
+  'src/engine/systems/skills/SkillSprites.ts': {
+    summary: 'Hình thanh kiếm và bánh xe của kỹ năng thường, mỗi loại hình vẽ bằng một batch dùng chung.',
+    tweaks: ['Hình và màu gốc: SWORD, SWORD_COLORS, WHEEL, WHEEL_COLORS.', 'Bánh xe quay nhanh chậm: WHEEL_SPIN.', 'Thêm loại hình: thêm tên vào SkillSprite trong skills.ts rồi thêm mục vào ART.'],
+    related: ['src/engine/entities/SpriteBatch.ts', 'src/data/skills.ts'],
   },
   'src/engine/systems/DragonSystem.ts': {
     summary: 'Giáng Long Chưởng: cho rồng bay uốn lượn, gây sát thương khi xuyên qua quái và nổ ở cuối đường.',
@@ -582,9 +582,9 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/sandbox/SandboxEngine.ts'],
   },
   'src/engine/systems/UpgradeSystem.ts': {
-    summary: 'Luật lên cấp: cộng XP, bốc thẻ theo trọng số, đổi thẻ, bỏ qua, mở thẻ tiến hoá, giữ cấp của vũ khí và tu vi.',
-    tweaks: ['Mọi con số nằm trong upgrades.ts và weapons.ts.'],
-    related: ['src/data/upgrades.ts', 'src/data/weapons.ts', 'src/engine/sandbox/SandboxEngine.ts'],
+    summary: 'Luật lên cấp: cộng XP, bốc thẻ theo trọng số, đổi thẻ, bỏ qua, mở thẻ tối thượng, giữ cấp của kỹ năng và tu vi.',
+    tweaks: ['Mọi con số nằm trong upgrades.ts và skills.ts.'],
+    related: ['src/data/upgrades.ts', 'src/data/skills.ts', 'src/engine/sandbox/SandboxEngine.ts'],
   },
   'src/engine/systems/SpawnSystem.ts': {
     summary: 'Sinh các đợt quái ngoài tầm nhìn, báo tới giờ boss, lái cả bầy về phía người chơi, tách các con chồng nhau và xử lý cột, tường.',
@@ -616,7 +616,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/engine/systems/DamageLedger.ts': {
     summary: 'Cộng dồn sát thương thật của ván theo nguồn, cho bảng tổng kết.',
-    related: ['src/engine/systems/CombatSystem.ts', 'src/data/weapons.ts', 'src/components/DamageTable.tsx'],
+    related: ['src/engine/systems/CombatSystem.ts', 'src/data/skills.ts', 'src/components/DamageTable.tsx'],
   },
   'src/engine/systems/CombatSystem.ts': {
     summary: 'Kiểm tra trúng đòn: đòn của người chơi lên quái và hình nộm, quái chạm vào người chơi, và cú dội khi đỡ đòn.',
@@ -734,7 +734,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/dev/names.ts': {
     summary: 'Đổi id như phamNhan hay yeu_lang thành tên tiếng Việt để bảng thông số dễ đọc.',
-    tweaks: ['Tên nhân vật, boss và vũ khí tự lấy từ locale.ts. Quái thường thêm tay vào NAMES.'],
+    tweaks: ['Tên nhân vật, boss và kỹ năng tự lấy từ locale.ts. Quái thường thêm tay vào NAMES.'],
     related: ['src/data/locale.ts', 'src/data/enemies.ts', 'src/dev/HomeView.tsx'],
   },
   'src/dev/changelog.ts': {

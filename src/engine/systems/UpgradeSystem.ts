@@ -1,8 +1,8 @@
 import type { PresetId } from '../../data/characterConfig';
 import {
-  CHOICE_COUNT, EVOLUTION_PASSIVE_LEVEL, PASSIVE_IDS, PASSIVES, REROLLS, SKIPS, WEAPON_WEIGHT, type PassiveId, type UpgradeChoice,
+  CHOICE_COUNT, ULTIMATE_PASSIVE_LEVEL, PASSIVE_IDS, PASSIVES, REROLLS, SKIPS, SKILL_WEIGHT, type PassiveId, type UpgradeChoice,
 } from '../../data/upgrades';
-import { STARTING_WEAPON, WEAPON_IDS, WEAPON_SLOTS, WEAPONS, type WeaponId } from '../../data/weapons';
+import { STARTING_SKILL, SKILL_IDS, SKILL_SLOTS, SKILLS, type SkillId } from '../../data/skills';
 import { fillRecord } from '../core/records';
 import type { DifficultySystem } from './DifficultySystem';
 import type { StatSheet } from './StatSheet';
@@ -25,11 +25,11 @@ function pickCards(pool: Card[], count: number): UpgradeChoice[] {
 }
 
 /**
- * Tiến trình tu luyện: XP, cấp độ, cấp của từng vũ khí và tu vi bị động. Chỉ có luật, không biết gì về Three.js
+ * Tiến trình tu luyện: XP, cấp độ, cấp của từng kỹ năng và tu vi bị động. Chỉ có luật, không biết gì về Three.js
  * hay UI; `SandboxEngine` dừng game và hỏi người chơi khi `hasPending`.
  */
 export class UpgradeSystem {
-  readonly weaponLevels: Record<WeaponId, number> = fillRecord(WEAPON_IDS, 0);
+  readonly skillLevels: Record<SkillId, number> = fillRecord(SKILL_IDS, 0);
 
   private readonly passiveLevels: Record<PassiveId, number> = fillRecord(PASSIVE_IDS, 0);
   private currentLevel = 1;
@@ -73,16 +73,16 @@ export class UpgradeSystem {
     return this.pending > 0;
   }
 
-  /** Tu luyện lại từ đầu với vũ khí khởi đầu của nhân vật. */
+  /** Tu luyện lại từ đầu với kỹ năng khởi đầu của nhân vật. */
   reset(preset: PresetId): void {
     this.currentLevel = 1;
     this.currentXp = this.pending = 0;
     this.offered = [];
     this.rerolls = REROLLS;
     this.skips = SKIPS;
-    for (const id of WEAPON_IDS) this.weaponLevels[id] = 0;
+    for (const id of SKILL_IDS) this.skillLevels[id] = 0;
     for (const id of PASSIVE_IDS) this.passiveLevels[id] = 0;
-    this.weaponLevels[STARTING_WEAPON[preset]] = 1;
+    this.skillLevels[STARTING_SKILL[preset]] = 1;
     this.refreshStats();
   }
 
@@ -136,17 +136,17 @@ export class UpgradeSystem {
   /** Mọi thẻ có thể ra lúc này, kèm trọng số. */
   private listCards(): Card[] {
     const cards: Card[] = [];
-    const hasFreeSlot = WEAPON_IDS.filter((id) => this.weaponLevels[id] > 0).length < WEAPON_SLOTS;
-    for (const id of WEAPON_IDS) {
-      const level = this.weaponLevels[id];
-      const { levels, evolution } = WEAPONS[id];
-      const choice: UpgradeChoice = { kind: 'weapon', id, level: level + 1 };
+    const hasFreeSlot = SKILL_IDS.filter((id) => this.skillLevels[id] > 0).length < SKILL_SLOTS;
+    for (const id of SKILL_IDS) {
+      const level = this.skillLevels[id];
+      const { levels, ultimate } = SKILLS[id];
+      const choice: UpgradeChoice = { kind: 'skill', id, level: level + 1 };
       if (level === 0) {
-        if (hasFreeSlot) cards.push({ choice, weight: WEAPON_WEIGHT.unlock });
+        if (hasFreeSlot) cards.push({ choice, weight: SKILL_WEIGHT.unlock });
       } else if (level < levels.length) {
-        cards.push({ choice, weight: WEAPON_WEIGHT.upgrade });
-      } else if (level === levels.length && this.passiveLevels[evolution.passive] >= EVOLUTION_PASSIVE_LEVEL) {
-        cards.push({ choice, weight: WEAPON_WEIGHT.evolve });
+        cards.push({ choice, weight: SKILL_WEIGHT.upgrade });
+      } else if (level === levels.length && this.passiveLevels[ultimate.passive] >= ULTIMATE_PASSIVE_LEVEL) {
+        cards.push({ choice, weight: SKILL_WEIGHT.ultimate });
       }
     }
     for (const id of PASSIVE_IDS) {
@@ -162,7 +162,7 @@ export class UpgradeSystem {
   choose(index: number): boolean {
     const choice = this.offered[index];
     if (!choice) return false;
-    if (choice.kind === 'weapon') this.weaponLevels[choice.id] = choice.level;
+    if (choice.kind === 'skill') this.skillLevels[choice.id] = choice.level;
     else this.passiveLevels[choice.id] = choice.level;
     this.offered = [];
     this.pending--;

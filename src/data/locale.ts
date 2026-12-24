@@ -5,12 +5,12 @@ import type { SettingSlider } from './settings';
 import type { SpriteEffectId } from './spriteEffects';
 import type { StageId } from './stages';
 import type { PassiveId } from './upgrades';
-import type { WeaponId } from './weapons';
+import type { SkillId } from './skills';
 
 export type Lang = 'vi' | 'en';
 
-/** Các chỉ số theo cấp của vũ khí tự động, xem `weapons.ts`. */
-export type WeaponStat = 'damage' | 'cooldown' | 'count' | 'pierce' | 'radius' | 'rings' | 'echoes' | 'chain';
+/** Các chỉ số theo cấp của kỹ năng thường, xem `skills.ts`. */
+export type SkillStat = 'damage' | 'cooldown' | 'count' | 'pierce' | 'radius' | 'rings' | 'echoes' | 'chain';
 
 export interface Strings {
   title: string;
@@ -72,7 +72,7 @@ export interface Strings {
   enemies: string;
   kills: string;
   level: string;
-  weaponSlots: string;
+  skillSlots: string;
   /** Nhãn cho trình đọc màn hình của cụm HUD ở mép dưới. */
   battleBar: string;
   /** Nhãn cho trình đọc màn hình của thanh tiến trình ở mép trên. */
@@ -80,10 +80,10 @@ export interface Strings {
   levelUp: string;
   levelUpHint: string;
   newUpgrade: string;
-  /** Nhãn của thẻ tiến hoá. */
-  evolution: string;
-  /** Đứng trước tên tu vi hoặc vũ khí cần có để tiến hoá. */
-  evolvesWith: string;
+  /** Nhãn của thẻ tối thượng. */
+  ultimate: string;
+  /** Đứng trước tên tu vi hoặc kỹ năng cần có để lên tối thượng. */
+  ultimateWith: string;
   /** Theo sau là số lượt còn lại. */
   reroll: string;
   skip: string;
@@ -92,10 +92,10 @@ export interface Strings {
   pause: string;
   paused: string;
   resume: string;
-  upgrades: Record<WeaponId | PassiveId, { name: string; text: string }>;
-  /** Dạng tiến hoá của từng vũ khí. */
-  evolutions: Record<WeaponId, { name: string; text: string }>;
-  weaponStats: Record<WeaponStat, string>;
+  upgrades: Record<SkillId | PassiveId, { name: string; text: string }>;
+  /** Dạng tối thượng của từng kỹ năng. */
+  ultimates: Record<SkillId, { name: string; text: string }>;
+  skillStats: Record<SkillStat, string>;
   camera: string;
   cameraSettings: Record<CameraSettingKey, string>;
   cameraReset: string;
@@ -132,7 +132,7 @@ export interface Strings {
   damageTotal: string;
   /** Tên của đòn chém và chiêu riêng trong bảng sát thương. */
   slash: string;
-  skill: string;
+  slam: string;
 }
 
 const vi: Strings = {
@@ -206,14 +206,14 @@ const vi: Strings = {
   enemies: 'Yêu Ma',
   kills: 'Đã diệt',
   level: 'Cấp',
-  weaponSlots: 'Vũ khí tự động',
-  battleBar: 'Chiêu và pháp bảo',
+  skillSlots: 'Kỹ năng thường',
+  battleBar: 'Kỹ năng',
   stageProgress: 'Tiến trình của màn',
   levelUp: 'Đột phá cảnh giới',
   levelUpHint: 'Chọn một công pháp (phím 1, 2, 3)',
   newUpgrade: 'Mới',
-  evolution: 'Tiến hoá',
-  evolvesWith: 'Tiến hoá cùng',
+  ultimate: 'Tối thượng',
+  ultimateWith: 'Tối thượng cùng',
   reroll: 'Đổi thẻ (C), còn',
   skip: 'Bỏ qua để hồi máu (X), còn',
   maxLevel: 'Cấp tối đa',
@@ -231,16 +231,16 @@ const vi: Strings = {
     moveSpeed: { name: 'Khinh Thân Quyết', text: 'Tăng tốc độ di chuyển.' },
     maxHp: { name: 'Kim Thân', text: 'Tăng máu tối đa và hồi phần vừa tăng.' },
     magnet: { name: 'Tụ Linh Quyết', text: 'Hút Linh Thạch từ xa hơn.' },
-    cooldown: { name: 'Tĩnh Tâm Quyết', text: 'Chiêu và vũ khí tự động hồi nhanh hơn.' },
+    cooldown: { name: 'Tĩnh Tâm Quyết', text: 'Mọi kỹ năng hồi nhanh hơn.' },
   },
-  evolutions: {
+  ultimates: {
     ngu_kiem: { name: 'Vạn Kiếm Quy Tông', text: 'Mười hai phi kiếm toả ra mọi hướng cùng lúc.' },
     kiem_tran: { name: 'Kim Cang Kiếm Vực', text: 'Hai vòng linh kiếm quay ngược chiều nhau.' },
     thanh_lien: { name: 'Vạn Liên Tịnh Thế', text: 'Sen nở liền ba lần, lần sau rộng hơn lần trước.' },
     thien_loi: { name: 'Cửu Thiên Huyền Lôi', text: 'Mỗi tia sét còn nhảy tiếp sang yêu ma ở gần.' },
     phong_luan: { name: 'Phần Thiên Thần Luân', text: 'Năm bánh xe lửa lớn bay ra mọi hướng.' },
   },
-  weaponStats: {
+  skillStats: {
     damage: 'Sát thương', cooldown: 'Hồi (giây)', count: 'Số lượng', pierce: 'Xuyên thêm', radius: 'Bán kính',
     rings: 'Số vòng', echoes: 'Nở thêm', chain: 'Sét nhảy thêm',
   },
@@ -281,7 +281,7 @@ const vi: Strings = {
   damagePerSecond: 'Mỗi giây',
   damageTotal: 'Tổng',
   slash: 'Đòn chém',
-  skill: 'Chiêu riêng',
+  slam: 'Chiêu riêng',
 };
 
 const en: Strings = {
@@ -355,14 +355,14 @@ const en: Strings = {
   enemies: 'Demons',
   kills: 'Slain',
   level: 'Level',
-  weaponSlots: 'Auto-weapons',
-  battleBar: 'Skills and weapons',
+  skillSlots: 'Normal skills',
+  battleBar: 'Skills',
   stageProgress: 'Stage progress',
   levelUp: 'Breakthrough',
   levelUpHint: 'Choose a technique (keys 1, 2, 3)',
   newUpgrade: 'New',
-  evolution: 'Evolution',
-  evolvesWith: 'Evolves with',
+  ultimate: 'Ultimate',
+  ultimateWith: 'Ultimate with',
   reroll: 'Reroll (C), left:',
   skip: 'Skip and heal (X), left:',
   maxLevel: 'Max level',
@@ -380,16 +380,16 @@ const en: Strings = {
     moveSpeed: { name: 'Light Body Art', text: 'You move faster.' },
     maxHp: { name: 'Golden Body', text: 'Raises maximum HP and heals the amount gained.' },
     magnet: { name: 'Spirit Gathering', text: 'Pulls Spirit Stones from farther away.' },
-    cooldown: { name: 'Tranquil Mind', text: 'Your skill and auto-weapons recover faster.' },
+    cooldown: { name: 'Tranquil Mind', text: 'All your skills recover faster.' },
   },
-  evolutions: {
+  ultimates: {
     ngu_kiem: { name: 'Ten Thousand Swords', text: 'Twelve swords fly out in every direction at once.' },
     kiem_tran: { name: 'Vajra Sword Domain', text: 'Two rings of blades spin in opposite directions.' },
     thanh_lien: { name: 'Myriad Lotus Purge', text: 'The lotus blooms three times, wider each time.' },
     thien_loi: { name: 'Ninefold Dark Thunder', text: 'Every bolt also leaps to nearby demons.' },
     phong_luan: { name: 'Sky Burning Wheels', text: 'Five great wheels fly out in every direction.' },
   },
-  weaponStats: {
+  skillStats: {
     damage: 'Damage', cooldown: 'Cooldown (s)', count: 'Count', pierce: 'Extra pierce', radius: 'Radius',
     rings: 'Rings', echoes: 'Extra blooms', chain: 'Extra leaps',
   },
@@ -430,7 +430,7 @@ const en: Strings = {
   damagePerSecond: 'Per second',
   damageTotal: 'Total',
   slash: 'Slash',
-  skill: 'Skill',
+  slam: 'Signature move',
 };
 
 export const DEFAULT_LANG: Lang = 'vi';

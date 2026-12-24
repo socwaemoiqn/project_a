@@ -100,7 +100,7 @@ export interface EnemyDefinition {
   knockbackResistance: number;
   /**
    * Đứng vững: trúng đòn không khựng và chỉ nháy nhẹ, và người chơi mới là bên bị đẩy ra khi chen vào nhau. Dành cho con
-   * bị đánh liên tục, vì vũ khí tự động đánh dày hơn thời gian khựng nên nếu không nó sẽ đứng im cả trận.
+   * bị đánh liên tục, vì kỹ năng thường đánh dày hơn thời gian khựng nên nếu không nó sẽ đứng im cả trận.
    */
   isSteadfast?: boolean;
   /** Khi chen nhau, con nặng hơn đẩy con nhẹ ra. */

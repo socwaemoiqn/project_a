@@ -1,6 +1,6 @@
 import type { BossId, EnemyId } from '../data/enemies';
 import { LOCALES } from '../data/locale';
-import { WEAPONS } from '../data/weapons';
+import { SKILLS } from '../data/skills';
 
 const { presets, bosses, upgrades } = LOCALES.vi;
 
@@ -15,7 +15,7 @@ const NAMES = new Map<string, string>([
   ...Object.entries(presets),
   ...Object.entries(ENEMY_NAMES),
   ...Object.entries(bosses).map(([id, { name }]) => [id, name] as const),
-  ...Object.entries(upgrades).filter(([id]) => id in WEAPONS).map(([id, { name }]) => [id, name] as const),
+  ...Object.entries(upgrades).filter(([id]) => id in SKILLS).map(([id, { name }]) => [id, name] as const),
 ]);
 
 /** Tên tiếng Việt của một id, hoặc chính id đó nếu không có tên. */
