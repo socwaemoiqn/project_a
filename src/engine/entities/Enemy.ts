@@ -11,7 +11,10 @@ import type { CombatTarget } from '../systems/CombatSystem';
 import type { PowerScale } from '../systems/DifficultySystem';
 
 const KNOCKBACK_DAMPING = 7;
-const FLASH_TIME = 0.12;
+/** Nháy sáng khi trúng đòn, tắt dần trong chừng này giây. */
+const FLASH_TIME = 0.15;
+/** Nghỉ chừng này giây rồi mới nháy tiếp, để bị đánh dồn dập vẫn thấy từng nhịp. Đòn kết liễu thì luôn nháy. */
+const FLASH_GAP = 0.05;
 const DEATH_TIME = 0.38;
 const LUNGE_TIME = 0.28;
 /** Khoảng cách ngang tối thiểu để đổi hướng mặt, tránh lật qua lật lại khi đứng thẳng trên dưới người chơi. */
@@ -23,8 +26,8 @@ const DROP = { height: 9, time: 0.55 } as const;
 /** Nghỉ chừng này giây sau tiếng gầm rồi mới ra đòn. */
 const ROAR_REST = 0.4;
 const NO_SPECIALS: readonly EnemySpecial[] = [];
-/** Độ nháy trắng khi trúng đòn. Con đứng vững bị đánh liên tục, nên chỉ nháy nhẹ để vẫn thấy rõ hình. */
-const HIT_FLASH = { normal: 0.85, steadfast: 0.22 } as const;
+/** Độ nháy trắng lúc vừa trúng đòn. Con đứng vững bị đánh liên tục, nên nháy nhẹ hơn để vẫn thấy rõ hình. */
+const HIT_FLASH = { normal: 0.8, steadfast: 0.42 } as const;
 
 /**
  * Dáng của một kiểu đòn riêng, cộng thêm vào `lift`, `roll`, `squash`, `flash` mỗi frame.
@@ -112,6 +115,8 @@ export class Enemy implements CombatTarget, Poolable {
   private stunTime = 0;
   private attackCooldown = 0;
   private flashTime = 0;
+  /** Còn chừng này giây mới được nháy tiếp. */
+  private flashWait = 0;
   private lungeTime = 0;
   /** Âm khi còn sống, ngược lại là số giây kể từ lúc chết. */
   private deathTime = -1;
@@ -215,7 +220,7 @@ export class Enemy implements CombatTarget, Poolable {
     this.damageScale = scale.damage;
     this.pendingFrenzy = null;
     this.isFrenzied = false;
-    this.stunTime = this.attackCooldown = this.flashTime = this.lungeTime = this.healthBarTime = 0;
+    this.stunTime = this.attackCooldown = this.flashTime = this.flashWait = this.lungeTime = this.healthBarTime = 0;
     this.deathTime = -1;
     this.specialPhase = 'NONE';
     this.specialTime = this.specialIndex = this.chargeSpeed = 0;
@@ -259,7 +264,10 @@ export class Enemy implements CombatTarget, Poolable {
       this.hp = this.fullHp * next.hpRatio;
       this.enterPhase(next);
     }
-    this.flashTime = FLASH_TIME;
+    if (this.flashWait === 0 || this.hp <= 0) {
+      this.flashTime = FLASH_TIME;
+      this.flashWait = FLASH_TIME + FLASH_GAP;
+    }
     // Cú choáng của đỡ hoàn hảo không gây sát thương, nên không hiện thanh máu.
     if (hit.damage > 0 && !this.isBoss) this.healthBarTime = ENEMY_HEALTH_BAR.time;
     if (!this.isSteadfast) this.stun(HORDE_COMBAT.stagger);
@@ -440,15 +448,17 @@ export class Enemy implements CombatTarget, Poolable {
     this.frameTime += dt * animationFps * (this.isAlive ? 0.35 + 0.65 * pace : 0);
     this.phase += dt * 3;
     this.flashTime = Math.max(0, this.flashTime - dt);
+    this.flashWait = Math.max(0, this.flashWait - dt);
     this.lungeTime = Math.max(0, this.lungeTime - dt);
     this.healthBarTime = Math.max(0, this.healthBarTime - dt);
 
     const lunge = Math.sin((this.lungeTime / LUNGE_TIME) * Math.PI);
-    const recoil = this.isSteadfast ? 0 : Math.min(1, this.flashTime / FLASH_TIME);
+    const flash = this.flashTime / FLASH_TIME;
+    const recoil = this.isSteadfast ? 0 : flash;
     this.lift = ground + (hover > 0 ? hover + Math.sin(this.phase) * 0.07 : 0) + lunge * 0.12;
     this.roll = lunge * 0.35 - recoil * 0.22;
     this.squash = recoil * 0.18;
-    this.flash = this.flashTime > 0 ? HIT_FLASH[this.isSteadfast ? 'steadfast' : 'normal'] : 0;
+    this.flash = flash * HIT_FLASH[this.isSteadfast ? 'steadfast' : 'normal'];
     // Bình phương để rơi càng lúc càng nhanh.
     if (this.isDropping) this.lift += DROP.height * (1 - (1 - this.dropTime / DROP.time) ** 2);
     const { special, currentPhase } = this;

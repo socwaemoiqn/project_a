@@ -49,6 +49,7 @@ const STATS = 'src/data/stats.ts';
 const ARENA = 'src/engine/sandbox/ArenaBuilder.ts';
 const DUMMY = 'src/engine/sandbox/TrainingDummy.ts';
 const VFX = 'src/engine/sandbox/VFXManager.ts';
+const SPRAY_FILE = 'src/engine/sandbox/HitSpray.ts';
 const NUMBERS = 'src/engine/sandbox/DamageNumbers.ts';
 const JOYSTICK = 'src/components/VirtualJoystick.tsx';
 const STYLES = 'src/styles/global.css';
@@ -169,7 +170,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Boss', goal: 'Ảnh vẽ của boss: to nhỏ, ô nào là dáng nào, đỏ lên bao nhiêu khi nổi giận', file: 'src/data/enemySprites.ts', symbols: ['ENEMY_SPRITES'], note: 'Xoá mục của một con thì nó về hình pixel.' },
   { group: 'Boss', goal: 'Hình pixel dự phòng của Yêu Vương', file: ENEMY_ART, symbols: ['CUU_U_YEU_VUONG'] },
   { group: 'Bầy quái', goal: 'Hình vẽ của quái', file: ENEMY_ART, symbols: ['AM_HON', 'YEU_LANG', 'THACH_MA'] },
-  { group: 'Bầy quái', goal: 'Quái nháy sáng và tan biến bao lâu', file: ENEMY, symbols: ['FLASH_TIME', 'DEATH_TIME'] },
+  { group: 'Bầy quái', goal: 'Quái nháy sáng và tan biến bao lâu', file: ENEMY, symbols: ['FLASH_TIME', 'FLASH_GAP', 'HIT_FLASH', 'DEATH_TIME'] },
 
   {
     group: 'Kỹ năng thường và lên cấp', goal: 'Sức mạnh từng cấp của kỹ năng thường', file: SKILL_NUMBERS,
@@ -271,6 +272,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Hình vẽ và hiệu ứng', goal: 'Hiệu ứng tung chiêu', file: VFX, symbols: ['VFXManager.skillRelease'] },
   { group: 'Hình vẽ và hiệu ứng', goal: 'Hiệu ứng pixelfx: cỡ, tốc độ, bật sẵn', file: SPRITE_FX, symbols: ['SPRITE_EFFECTS', 'SPRITE_EFFECT_IDS', 'DEFAULT_SPRITE_EFFECTS_ENABLED', 'SPRITE_EFFECT_PREVIEW_DISTANCE'], note: 'Đang thử nghiệm.' },
   { group: 'Hình vẽ và hiệu ứng', goal: 'Hiệu ứng trúng đòn', file: VFX, symbols: ['VFXManager.impact', 'VFXManager.sparkBurst'] },
+  { group: 'Hình vẽ và hiệu ứng', goal: 'Tia văng ra từ quái khi trúng đòn', file: SPRAY_FILE, symbols: ['SPRAY', 'SHAPE', 'CAPACITY', 'FRAME_BUDGET'], note: 'Màu theo từng loại quái, sửa ở color trong enemies.json.' },
   { group: 'Hình vẽ và hiệu ứng', goal: 'Số sát thương hiện bao lâu', file: NUMBERS, symbols: ['LIFETIME'] },
 
   { group: 'Âm thanh', goal: 'Âm của từng hiệu ứng', file: AUDIO, symbols: ['AudioSFX.play'] },

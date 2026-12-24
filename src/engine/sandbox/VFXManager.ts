@@ -1,11 +1,12 @@
 /**
  * @file Mọi hiệu ứng hình ảnh dùng pool: kiếm khí, tia lửa, sóng xung kích, trận hộ thân, trận pháp, và vùng cảnh báo `Telegraph`.
- * Các hệ thống chiến đấu, `PlayerActions` và `runFeedback` gọi. Không chứa luật chơi. Hiệu ứng sprite sheet giao cho `SpriteEffects`.
+ * Các hệ thống chiến đấu, `PlayerActions` và `runFeedback` gọi. Không chứa luật chơi. Hiệu ứng sprite sheet giao cho `SpriteEffects`, tia văng khi quái trúng đòn giao cho `HitSpray`.
  */
 import * as THREE from 'three';
 import { ANIMATION_TIMING } from '../../data/characterConfig';
 import { DEFAULT_SPRITE_EFFECTS_ENABLED } from '../../data/spriteEffects';
 import { drawTaijiYang, drawTrigrams } from '../core/bagua';
+import { HitSpray, type SprayPower } from './HitSpray';
 import { SpriteEffects } from './SpriteEffects';
 
 const VERTEX = /* glsl */ `
@@ -259,6 +260,7 @@ export class VFXManager {
     320,
     new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }),
   );
+  private readonly spray = new HitSpray();
   private readonly slashes: TimedFx[] = [];
   /** Vận tốc bay của từng kiếm khí, cùng chỉ số với `slashes`. */
   private readonly slashDrift = Array.from({ length: SLASH_POOL }, () => new THREE.Vector3());
@@ -396,7 +398,7 @@ export class VFXManager {
 
     this.light.position.y = 1;
     this.group.add(
-      this.light, this.mist.mesh, this.sparks.mesh, this.guard, this.guardSeal, this.magic, this.tipGlow,
+      this.light, this.mist.mesh, this.sparks.mesh, this.spray.mesh, this.guard, this.guardSeal, this.magic, this.tipGlow,
       this.pulse, this.sprites.group,
     );
   }
@@ -447,6 +449,11 @@ export class VFXManager {
         random(0.18, 0.45), random(0.05, 0.12), 11, i % 3 === 0 ? 0xffffff : color,
       );
     }
+  }
+
+  /** Tia và giọt văng ra sau lưng mục tiêu. Xem {@link HitSpray.burst}. */
+  hitSpray(x: number, z: number, radius: number, directionX: number, directionZ: number, color: number, power: SprayPower): void {
+    this.spray.burst(x, z, radius, directionX, directionZ, color, power);
   }
 
   /** Vòng sóng lan trên sàn tới bán kính `radius`. */
@@ -685,6 +692,7 @@ export class VFXManager {
     this.sprites.update(dt, camera);
     this.mist.update(dt, camera.quaternion);
     this.sparks.update(dt, camera.quaternion);
+    this.spray.update(dt, camera.quaternion);
     for (let i = 0; i < SLASH_POOL; i++) {
       const fx = this.slashes[i];
       if (fx.mesh.visible) fx.mesh.position.addScaledVector(this.slashDrift[i], dt);

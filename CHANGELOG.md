@@ -4,6 +4,12 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.40.0 - 2026-12-25 00:17 - Đánh trúng quái có nháy sáng và tia văng
+
+- [Tính năng] Quái trúng đòn thì có tia và giọt văng ra sau lưng, theo hướng đòn đánh, mang màu của từng loại quái. Sét đánh từ trên xuống thì văng toả quanh.
+- [Tính năng] Kỹ năng thường văng ít, đòn chém và chiêu văng nhiều, đòn kết liễu văng mạnh nhất. Số tia có giới hạn để không che sân.
+- [Tính năng] Quái trúng đòn nháy sáng rồi tắt dần, bị đánh dồn dập vẫn thấy từng nhịp. Boss nháy rõ hơn trước.
+
 ## 0.39.0 - 2026-12-24 23:50 - Linh Thạch văng ra, lấp lánh và bay cong
 
 - [Tính năng] Quái chết thì Linh Thạch văng ra từ thân quái theo vòng cung, chạm sàn rồi nảy thêm một nhịp.

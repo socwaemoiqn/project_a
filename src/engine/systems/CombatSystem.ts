@@ -230,7 +230,7 @@ export class CombatSystem implements GameSystem {
   }
 
   /**
-   * Gây sát thương lên một mục tiêu, kèm số, tia lửa và việc tính quái bị diệt.
+   * Gây sát thương lên một mục tiêu, kèm số, tia lửa, tia văng và việc tính quái bị diệt.
    * @param source nơi được tính công trong bảng tổng kết
    * @returns false nếu đòn không có tác dụng
    */
@@ -250,6 +250,8 @@ export class CombatSystem implements GameSystem {
     if (style === 'full') vfx.impact(x - side * 0.2, 1, z + 0.3, side, color, isHeavy ? 1.3 : 0.9);
     else vfx.sparkBurst(x, 0.8, z + 0.3, side, 3, color);
     if (damage > 0) {
+      const power = enemy && !enemy.isAlive ? 'kill' : style;
+      vfx.hitSpray(x, z, target.radius, hit.directionX, hit.directionZ, enemy?.definition.color ?? color, power);
       numbers.spawn(x, 1.75, z + 0.3, damage, isHeavy ? 0xffb52e : 0xffffff, isHeavy ? 1.35 : 1, style === 'auto');
     }
     if (enemy && !enemy.isAlive) this.onKill(enemy);
