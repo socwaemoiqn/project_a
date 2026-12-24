@@ -50,11 +50,21 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
   const [stage, setStage] = useState<StageId>(flow.stage);
   const [save, setSave] = useState<EngineEvents['save:change'] | null>(null);
   const [dialog, setDialog] = useState<'slots' | 'settings' | null>(null);
+  const [isArenaReady, setIsArenaReady] = useState(false);
+  /** Đã bấm bắt đầu nhưng sân chưa nạp xong. */
+  const [isWaiting, setIsWaiting] = useState(false);
   const record = save?.slots[save.slot]?.records[stage]?.[preset];
 
   useEffect(() => bus.on('preset:change', (event) => setPreset(event.preset), { replay: true }), [bus]);
 
   useEffect(() => bus.on('save:change', setSave, { replay: true }), [bus]);
+
+  useEffect(() => bus.on('arena:ready', () => setIsArenaReady(true), { replay: true }), [bus]);
+
+  // Sân vừa nạp xong thì vào ván ngay, người chơi không phải bấm lại.
+  useEffect(() => {
+    if (isWaiting && isArenaReady) bus.emit('cmd:start', { stage });
+  }, [bus, isWaiting, isArenaReady, stage]);
 
   // Đổi ô lưu thì engine báo lại màn đã chọn lần trước của ô đó.
   useEffect(() => setStage(flow.stage), [flow]);
@@ -66,7 +76,7 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
         className="start-menu"
         onSubmit={(event) => {
           event.preventDefault();
-          bus.emit('cmd:start', { stage });
+          setIsWaiting(true);
         }}
       >
         <TitleMark title={strings.title} lines={strings.titleLines} />
@@ -98,7 +108,7 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
             </dl>
           </div>
         ) : <p className="no-records"><RecordTrophyIcon hasRecord={false} />{strings.noRecords}</p>}
-        <button type="submit" className="primary" autoFocus>{strings.start}</button>
+        <button type="submit" className="primary" aria-busy={isWaiting} autoFocus>{isWaiting ? strings.loading : strings.start}</button>
         <div className="menu-links">
           <button type="button" onClick={() => setDialog('slots')}>{strings.slots}{save && ` ${save.slot + 1}`}</button>
           <button type="button" onClick={() => setDialog('settings')}>{strings.settings}</button>

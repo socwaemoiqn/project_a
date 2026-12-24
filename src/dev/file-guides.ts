@@ -432,6 +432,10 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     ],
     related: ['src/engine/character/CharacterPartsFactory.ts'],
   },
+  'src/engine/core/disposeObject.ts': {
+    summary: 'Giải phóng geometry, material và texture của cả một nhánh scene.',
+    related: ['src/engine/sandbox/SandboxEngine.ts', 'src/engine/sandbox/ArenaBuilder.ts'],
+  },
   'src/engine/core/ObjectPool.ts': {
     summary: 'Pool có sức chứa cố định, dùng lại object thay vì tạo mới khi đang chơi. Danh sách đang dùng nằm trong active.',
     related: ['src/engine/entities/Enemy.ts', 'src/engine/systems/SpawnSystem.ts'],
@@ -762,9 +766,18 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/core/RunEvents.ts', 'src/engine/sandbox/SandboxEngine.ts'],
   },
   'src/engine/sandbox/ArenaBuilder.ts': {
-    summary: 'Dựng sân đá Đạo gia phủ rêu: sàn, trận đồ, tường, cột, nền đất ngoài sân và xử lý va chạm với chúng.',
-    tweaks: ['Kích thước sân: ARENA_HALF_SIZE.', 'Vị trí và cỡ cột: PILLARS.', 'Hoạ tiết sàn: paintFloor. Trận đồ giữa sân: paintMedallion. Đá của tường và cột: paintMossyStone.', 'Nền đất ngoài sân: GROUND_SIZE, paintGround. Quái nhảy qua tường cao bao nhiêu: WALL_HOP_HEIGHT.'],
-    related: ['src/engine/sandbox/SandboxEngine.ts'],
+    summary: 'Xử lý va chạm với tường và cột, nạp sân hậu sơn, và vẽ sân đá bằng code để dùng lúc chưa tải xong hoặc thiếu file.',
+    tweaks: ['Kích thước sân: ARENA_HALF_SIZE.', 'Vị trí và cỡ cột: PILLARS.', 'Hoạ tiết của sân dự phòng. Sàn: paintFloor. Trận đồ giữa sân: paintMedallion. Đá của tường và cột: paintMossyStone.', 'Nền đất ngoài sân: GROUND_SIZE, paintGround. Quái nhảy qua tường cao bao nhiêu: WALL_HOP_HEIGHT.', 'Chờ sân hậu sơn tải tối đa bao lâu: LOAD_TIMEOUT.'],
+    related: ['src/engine/sandbox/arenaModel.ts', 'src/engine/sandbox/SandboxEngine.ts'],
+  },
+  'src/engine/sandbox/arenaModel.ts': {
+    summary: 'Phần nhìn của sân hậu sơn, dựng bằng Blender: cột, bia kiếm, đèn đá, tường, rừng trúc, ô sàn lặp lại và nền đất.',
+    tweaks: [
+      'Bóng của cây, đá, cột đậm bao nhiêu: SHADOW_OPACITY. Đổi hướng nắng thì phải bake lại shadow.jpg.',
+      'Sàn loang đậm nhạt bao nhiêu: TINT_STRENGTH. Hoạ tiết đất ngoài sân: paintSoil, SOIL_SIZE.',
+      'Hình cột, trúc, đá sửa trong scripts/blender/props.py; ô sàn và trận đồ trong scripts/blender/floor.py, rồi xuất lại bằng Blender.',
+    ],
+    related: ['src/engine/sandbox/ArenaBuilder.ts'],
   },
   'src/engine/sandbox/TrainingDummy.ts': {
     summary: 'Hình nộm tập luyện, mặc định được cất, bật trong panel Kiểm tra animation: nhận đòn, cảnh báo rồi phản công, gục và đứng dậy.',

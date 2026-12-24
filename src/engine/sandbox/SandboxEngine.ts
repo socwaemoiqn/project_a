@@ -15,6 +15,7 @@ import { registerProceduralParts } from '../character/CharacterPartsFactory';
 import { loadCharacterSheets } from '../character/SpriteSheetRig';
 import { AssetRegistry } from '../core/AssetRegistry';
 import { AudioSFX } from '../core/AudioSFX';
+import { disposeObject } from '../core/disposeObject';
 import type { EventBus } from '../core/EventBus';
 import { InputManager } from '../core/InputManager';
 import { ObjectPool } from '../core/ObjectPool';
@@ -407,6 +408,7 @@ export class SandboxEngine {
     this.input.dispose();
     this.audio.dispose();
     this.vfx.sprites.dispose();
+    this.arena.dispose();
     this.enemyRenderer.dispose();
     this.player.dispose();
     this.dummy.dispose();
@@ -427,6 +429,12 @@ export class SandboxEngine {
       this.isCompiled = true;
       this.renderer.compile(this.scene, this.view.camera);
       this.vfx.sprites.load((texture) => this.renderer.initTexture(texture));
+      // Vẽ một lần ngay khi biết dùng sân nào, để compile shader và đưa texture lên GPU lúc còn ở menu. Menu chờ
+      // `arena:ready` rồi mới bắt đầu ván, nên người chơi không thấy sân đổi giữa chừng.
+      this.arena.load(() => {
+        this.renderer.render(this.scene, this.view.camera);
+        this.bus.emit('arena:ready', {});
+      });
     }
     // Timestamp của rAF có thể sớm hơn một chút so với performance.now() lấy trong start().
     const realDt = Math.max(0, (now - this.lastTime) / 1000);
@@ -709,23 +717,4 @@ export class SandboxEngine {
     // Đổi kích thước thì canvas bị xoá trắng.
     this.requestRender();
   }
-}
-
-/** Dispose geometry, material và texture của material nằm dưới `root`. */
-function disposeObject(root: THREE.Object3D): void {
-  root.traverse((object) => {
-    if (!(object instanceof THREE.Mesh)) return;
-    if (object instanceof THREE.InstancedMesh) object.dispose();
-    (object.geometry as THREE.BufferGeometry).dispose();
-    const materials: THREE.Material[] = Array.isArray(object.material) ? object.material : [object.material];
-    for (const material of materials) {
-      for (const value of Object.values(material)) if (value instanceof THREE.Texture) value.dispose();
-      // Texture của ShaderMaterial nằm trong uniforms, không phải thuộc tính trực tiếp của material.
-      if (material instanceof THREE.ShaderMaterial) {
-        for (const { value } of Object.values(material.uniforms)) if (value instanceof THREE.Texture) value.dispose();
-      }
-      material.dispose();
-    }
-  });
-  root.clear();
 }

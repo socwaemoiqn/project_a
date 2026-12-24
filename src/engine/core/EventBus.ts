@@ -101,6 +101,8 @@ export interface EngineEvents {
   /** Tinh anh vừa ra. */
   'champion:appeared': { id: ChampionId };
   'pause:change': { isPaused: boolean };
+  /** Sân đấu đã nạp xong, hoặc nạp lỗi và giữ sân dự phòng. Phát một lần, từ đó bắt đầu ván được ngay. */
+  'arena:ready': Record<string, never>;
   /** `summary` chỉ khác null ở `VICTORY` và `GAME_OVER`. `stage` là màn đang chơi, hoặc màn vừa chơi khi ở menu. */
   'flow:change': { phase: FlowPhase; stage: StageId; summary: RunSummary | null };
   /** Boss sắp xuất hiện, còn `BOSS_FLOW.warning` giây nữa. */

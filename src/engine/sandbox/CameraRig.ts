@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { CAMERA_RANGES, DEFAULT_CAMERA, DEFAULT_FOG_ENABLED, MENU_CAMERA, type CameraSettingKey, type CameraSettings } from '../../data/cameraConfig';
 
+/** Hướng nắng. Bóng của sân hậu sơn đã bake theo hướng này, nên đổi thì sửa cả `SUN` trong scripts/blender/props.py. */
 const SUN_OFFSET = new THREE.Vector3(-5, 10, 5.5);
 /** Màu nền và sương mù của sân đấu. */
 export const FOG_COLOR = 0x1b4038;

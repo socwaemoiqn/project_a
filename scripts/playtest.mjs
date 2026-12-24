@@ -118,6 +118,45 @@ test('menu: hình nền tự đổi, hình cũ còn nguyên bên dưới, và s�
   await page.waitForFunction((before) => engine.renderer.info.render.frame > before, frame);
 });
 
+test('sân: nạp được sân hậu sơn, file hỏng thì giữ sân vẽ bằng code', async (page) => {
+  const arena = () => look(page, () => engine.arena.group.children.map(({ name, children }) => ({ name, parts: children.length })));
+  await page.waitForFunction(() => engine.arena.group.getObjectByName('hau_son'));
+  // Sân cũ phải được gỡ hẳn, còn lại sàn, trận đồ, nền đất, bóng bake sẵn và một nhóm vật thể.
+  assert.deepEqual(await arena(), [{ name: 'hau_son', parts: 5 }]);
+  const names = await look(page, () => ['stone', 'bamboo', 'leaves', 'grass', 'glow'].filter((name) => !engine.arena.group.getObjectByName(name)));
+  assert.deepEqual(names, []);
+
+  // File hỏng chứ không chặn hẳn, vì lỗi mạng sẽ tự hiện trong console.
+  await page.route('**/props.glb', (route) => route.fulfill({ body: 'broken' }));
+  let isWarned = false;
+  page.on('console', (message) => { isWarned ||= message.text().includes('keeping the drawn arena'); });
+  await openGame(page);
+  for (let i = 0; i < 150 && !isWarned; i++) await page.waitForTimeout(100);
+  assert.ok(isWarned, 'không thấy cảnh báo giữ sân cũ');
+  assert.ok((await arena())[0].parts > 20);
+  await start(page); // Vẫn chơi được với sân cũ.
+});
+
+test('sân: bấm Bắt đầu khi sân chưa tải xong thì chờ, vào ván là thấy sân mới ngay', async (page) => {
+  let release;
+  const held = new Promise((resolve) => { release = resolve; });
+  await page.route('**/props.glb', async (route) => { await held; await route.continue(); });
+  await openGame(page);
+  const button = page.locator('.start-menu .primary');
+  await button.click();
+  await page.waitForFunction(() => document.querySelector('.start-menu .primary').getAttribute('aria-busy') === 'true');
+  await button.click(); // Bấm thêm lần nữa cũng không vào ván sớm.
+  await page.waitForTimeout(500);
+  assert.equal(await look(page, () => engine.run.phase), 'MENU');
+  // Ghi lại sân đang hiện đúng lúc ván bắt đầu.
+  await page.evaluate(() => engine.bus.on('flow:change', ({ phase }) => {
+    window.arenaAtStart ??= phase === 'PLAYING' ? engine.arena.group.children.map(({ name }) => name) : undefined;
+  }));
+  release();
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING');
+  assert.deepEqual(await look(page, () => window.arenaAtStart), ['hau_son']);
+});
+
 test('cài đặt: con trượt khớp số phần trăm, tắt tiếng làm mờ âm lượng, đóng được bằng cả bốn cách', async (page) => {
   const open = () => page.locator('.menu-links button').nth(1).click();
   const closed = () => page.waitForSelector('.dialog', { state: 'detached' });

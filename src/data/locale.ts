@@ -25,6 +25,8 @@ export interface Strings {
   /** Dòng giới thiệu dưới tên game ở màn hình bắt đầu. */
   tagline: string;
   start: string;
+  /** Hiện trên nút bắt đầu khi đã bấm mà sân chưa tải xong. */
+  loading: string;
   stage: string;
   stages: Record<StageId, string>;
   playAgain: string;
@@ -191,6 +193,7 @@ const vi: Strings = {
   titleLines: ['NGHỊCH', 'TRẦN GIỚI'],
   tagline: 'Trụ vững trước bầy yêu ma, rồi diệt Yêu Vương.',
   start: 'Bắt đầu',
+  loading: 'Đang tải...',
   stage: 'Màn chơi',
   stages: { trial: 'Màn thử', stage_1: 'Màn 1' },
   playAgain: 'Chơi lại',
@@ -377,6 +380,7 @@ const en: Strings = {
   titleLines: ['DEFY THE', 'MORTAL REALM'],
   tagline: 'Survive the horde, then bring down the Demon King.',
   start: 'Start',
+  loading: 'Loading...',
   stage: 'Stage',
   stages: { trial: 'Trial', stage_1: 'Stage 1' },
   playAgain: 'Play again',

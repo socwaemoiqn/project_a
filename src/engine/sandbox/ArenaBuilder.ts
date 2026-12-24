@@ -1,10 +1,12 @@
 /**
- * @file Dựng sân đấu: sàn đá, trận đồ, tường, cột và nền đất ngoài sân.
+ * @file Dựng sân đấu: sàn đá, trận đồ, tường, cột và nền đất ngoài sân. Hình vẽ bằng code ở đây hiện sau menu lúc sân hậu sơn trong
+ * `arenaModel` còn đang tải; thiếu file hoặc tải quá lâu thì hình này ở lại.
  * Trả lời các truy vấn va chạm với tường và cột cho nhân vật, quái, đạn và chiêu. `SandboxEngine` tạo ra nó.
  */
 import * as THREE from 'three';
 import type { CollisionWorld } from '../character/CharacterController';
 import { configurePixelTexture } from '../core/AssetRegistry';
+import { disposeObject } from '../core/disposeObject';
 import { drawTaijiYang, drawTrigrams } from '../core/bagua';
 
 /** Hộp song song với trục toạ độ trên mặt sàn. */
@@ -15,9 +17,10 @@ interface Aabb {
   maxZ: number;
 }
 
-/** Nửa cạnh của khu vực hình vuông có thể đi lại. */
+/** Nửa cạnh của khu vực hình vuông có thể đi lại. Đổi thì sửa cả `H` trong scripts/blender/props.py rồi xuất lại. */
 export const ARENA_HALF_SIZE = 11;
 
+/** Vị trí và cỡ cột, dùng cho va chạm. Hình của sân hậu sơn đặt theo đúng các số này trong scripts/blender/props.py. */
 const PILLARS: readonly (readonly [x: number, z: number, size: number, height: number])[] = [
   [-4.5, -3, 1.3, 2.5],
   [4.5, -3, 1.3, 2.5],
@@ -38,6 +41,9 @@ const GROUND_SIZE = 130;
 /** Bán kính trận đồ Bát Quái khắc giữa sân. Chỉ để trang trí, không ảnh hưởng va chạm. */
 const MEDALLION_RADIUS = 3.2;
 
+/** Chờ sân hậu sơn tối đa chừng này giây rồi chơi luôn với sân vẽ bằng code. */
+const LOAD_TIMEOUT = 15;
+
 const MOSS = ['#3c6f33', '#4c8639', '#64a047'] as const;
 const CARVE_DARK = '#27433d';
 const CARVE_LIGHT = '#5f867a';
@@ -46,13 +52,55 @@ const CARVE_LIGHT = '#5f867a';
 export class ArenaBuilder implements CollisionWorld {
   readonly group = new THREE.Group();
   private readonly boxes: Aabb[] = [];
+  /** Sân vẽ bằng code. Bị thay bằng sân hậu sơn khi tải xong. */
+  private readonly drawn = new THREE.Group();
+  private isLoading = false;
+  private loadTimer = 0;
+  private isDisposed = false;
 
   constructor() {
     this.group.name = 'arena';
+    this.group.add(this.drawn);
     this.addGround();
     this.addFloor();
     this.addWalls();
     this.addPillars();
+  }
+
+  /**
+   * Tải sân hậu sơn rồi thay cho sân vẽ bằng code. Chỉ đổi phần nhìn, va chạm giữ nguyên. Gọi nhiều lần vẫn chỉ tải một lần.
+   * Lỗi hoặc quá `LOAD_TIMEOUT` thì giữ sân cũ hẳn, không đổi giữa ván nữa.
+   * @param onSettled gọi đúng một lần, khi đã biết sẽ dùng sân nào
+   */
+  load(onSettled: () => void): void {
+    if (this.isLoading || this.isDisposed) return;
+    this.isLoading = true;
+    let isSettled = false;
+    const settle = (model: THREE.Group | null): void => {
+      if (isSettled || this.isDisposed) {
+        if (model) disposeObject(model); // Tải xong quá muộn.
+        return;
+      }
+      isSettled = true;
+      window.clearTimeout(this.loadTimer);
+      if (model) {
+        disposeObject(this.drawn);
+        this.drawn.removeFromParent();
+        this.group.add(model);
+      } else {
+        console.warn('ArenaBuilder: could not load the arena model, keeping the drawn arena');
+      }
+      onSettled();
+    };
+    this.loadTimer = window.setTimeout(() => settle(null), LOAD_TIMEOUT * 1000);
+    const size = { halfSize: ARENA_HALF_SIZE, medallionRadius: MEDALLION_RADIUS, groundSize: GROUND_SIZE };
+    import('./arenaModel').then(({ loadArenaModel }) => loadArenaModel(size)).then(settle, () => settle(null));
+  }
+
+  /** Bỏ sân đang tải dở. Phần đã nằm trong scene do `SandboxEngine` giải phóng. */
+  dispose(): void {
+    this.isDisposed = true;
+    window.clearTimeout(this.loadTimer);
   }
 
   /**
@@ -122,7 +170,7 @@ export class ArenaBuilder implements CollisionWorld {
     );
     ground.position.y = -0.03; // Dưới sàn đấu, để hai mặt không tranh nhau độ sâu.
     ground.receiveShadow = true;
-    this.group.add(ground);
+    this.drawn.add(ground);
   }
 
   private addFloor(): void {
@@ -135,7 +183,7 @@ export class ArenaBuilder implements CollisionWorld {
       new THREE.MeshLambertMaterial({ map: texture }),
     );
     floor.receiveShadow = true;
-    this.group.add(floor);
+    this.drawn.add(floor);
 
     const medallion = new THREE.Mesh(
       new THREE.CircleGeometry(MEDALLION_RADIUS, 64).rotateX(-Math.PI / 2),
@@ -143,7 +191,7 @@ export class ArenaBuilder implements CollisionWorld {
     );
     medallion.position.y = 0.006; // Trên sàn, dưới bóng tiếp xúc và vùng cảnh báo.
     medallion.receiveShadow = true;
-    this.group.add(medallion);
+    this.drawn.add(medallion);
   }
 
   private addWalls(): void {
@@ -160,7 +208,7 @@ export class ArenaBuilder implements CollisionWorld {
       const wall = new THREE.Mesh(geometry, material);
       wall.position.set(x, 0.25, z);
       wall.castShadow = wall.receiveShadow = true;
-      this.group.add(wall);
+      this.drawn.add(wall);
     };
     add(alongX, 0, -offset);
     add(alongX, 0, offset);
@@ -178,7 +226,7 @@ export class ArenaBuilder implements CollisionWorld {
       mesh.position.set(x, y + h / 2, z);
       mesh.scale.set(w, h, w);
       mesh.castShadow = mesh.receiveShadow = true;
-      this.group.add(mesh);
+      this.drawn.add(mesh);
     };
     for (const [x, z, size, height] of PILLARS) {
       add(trim, x, 0, z, size, 0.3);
