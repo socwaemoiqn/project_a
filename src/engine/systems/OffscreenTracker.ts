@@ -1,5 +1,5 @@
 /**
- * @file Gom quái ngoài khung hình theo tám hướng quanh người chơi.
+ * @file Gom quái ngoài khung hình theo tám hướng quanh người chơi, và tìm hướng của tinh anh, rương gần nhất.
  * `SandboxEngine` gọi theo nhịp telemetry và phát sự kiện `indicators`; `CombatOverlay` vẽ mũi tên.
  */
 import * as THREE from 'three';
@@ -17,6 +17,9 @@ export interface Indicators {
   readonly angles: Float32Array;
   /** Số quái ngoài khung hình ở từng hướng. Bằng 0 thì ẩn mũi tên. */
   readonly counts: Uint16Array;
+  /** Góc tới tinh anh và rương gần nhất đang ở ngoài khung hình. NaN là không có. */
+  championAngle: number;
+  chestAngle: number;
 }
 
 /** Gom quái ngoài khung hình theo hướng, để UI vẽ mũi tên. Gọi theo nhịp telemetry, không phải mỗi frame. */
@@ -24,20 +27,38 @@ export class OffscreenTracker {
   readonly indicators: Indicators = {
     angles: new Float32Array(INDICATOR_SECTORS),
     counts: new Uint16Array(INDICATOR_SECTORS),
+    championAngle: NaN,
+    chestAngle: NaN,
   };
   private readonly probe = new THREE.Vector3();
 
-  update(enemies: ObjectPool<Enemy>, center: THREE.Vector3, camera: THREE.PerspectiveCamera, fogFar: number): Indicators {
+  /** @param chests các rương chưa mở */
+  update(
+    enemies: ObjectPool<Enemy>, chests: readonly { position: THREE.Vector3 }[], center: THREE.Vector3, camera: THREE.PerspectiveCamera, fogFar: number,
+  ): Indicators {
     const { angles, counts } = this.indicators;
     const { active } = enemies;
     const width = (Math.PI * 2) / INDICATOR_SECTORS;
     angles.fill(0);
     counts.fill(0);
+    let nearest = Infinity;
+    this.indicators.championAngle = this.indicators.chestAngle = NaN;
+    for (const { position } of chests) {
+      const distance = position.distanceToSquared(center);
+      if (distance >= nearest || this.isVisible(position, camera, fogFar)) continue;
+      nearest = distance;
+      this.indicators.chestAngle = Math.atan2(position.z - center.z, position.x - center.x);
+    }
+    nearest = Infinity;
     for (let i = 0; i < active.length; i++) {
-      const { position, isAlive } = active[i];
+      const { position, isAlive, championId } = active[i];
       if (!isAlive || this.isVisible(position, camera, fogFar)) continue;
       // Camera không xoay ngang, nên +x là bên phải và +z là phía dưới màn hình.
       const angle = Math.atan2(position.z - center.z, position.x - center.x);
+      if (championId && position.distanceToSquared(center) < nearest) {
+        nearest = position.distanceToSquared(center);
+        this.indicators.championAngle = angle;
+      }
       const sector = Math.round(angle / width);
       const index = (sector + INDICATOR_SECTORS) % INDICATOR_SECTORS;
       // Cộng độ lệch so với giữa hướng, để trung bình không sai ở chỗ góc nhảy từ PI sang -PI.

@@ -27,6 +27,8 @@ import { registerEnemyArt } from '../entities/enemyArt';
 import { EnemyRenderer } from '../entities/EnemyRenderer';
 import { BaguaSystem } from '../systems/BaguaSystem';
 import { BossSystem } from '../systems/BossSystem';
+import { ChampionSystem } from '../systems/ChampionSystem';
+import { ChestSystem } from '../systems/ChestSystem';
 import { CombatSystem, type CombatTarget } from '../systems/CombatSystem';
 import { DifficultySystem } from '../systems/DifficultySystem';
 import { DragonSystem } from '../systems/DragonSystem';
@@ -94,6 +96,8 @@ export class SandboxEngine {
   private readonly enemyAttacks: EnemyAttackSystem;
   private readonly bullets: EnemyBulletSystem;
   private readonly boss: BossSystem;
+  private readonly champions: ChampionSystem;
+  private readonly chests: ChestSystem;
   private readonly difficulty: DifficultySystem;
   private readonly statSheet = new StatSheet();
   private readonly stats = this.statSheet.values;
@@ -203,6 +207,8 @@ export class SandboxEngine {
     };
     this.spawner = new SpawnSystem({ player, enemies, grid, arena, camera, fog, difficulty, events });
     this.boss = new BossSystem({ player, enemies, arena, difficulty, events });
+    this.champions = new ChampionSystem({ enemies, difficulty, spawner: this.spawner, events });
+    this.chests = new ChestSystem({ player, arena, vfx, events });
     this.pickups = new PickupSystem({ player, stats, events });
     this.items = new ItemSystem({ player, pickups: this.pickups, vfx, numbers, events });
     this.combat = new CombatSystem({ player, enemies, grid, vfx, numbers, events });
@@ -250,8 +256,8 @@ export class SandboxEngine {
       bagua: this.bagua,
     });
     this.systems = [
-      this.spawner, this.boss, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.bullets, this.combat, this.actions,
-      this.skills, this.dragon, this.bagua, this.pickups, this.items,
+      this.spawner, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.bullets, this.combat, this.actions,
+      this.skills, this.dragon, this.bagua, this.pickups, this.items, this.chests,
     ];
     this.run = new RunFlow({
       bus, events, audio, player, upgrades, difficulty,
@@ -290,6 +296,11 @@ export class SandboxEngine {
         this.run.markAssisted();
         this.spawner.startBossPhase();
       }),
+      bus.on('cmd:champion', () => {
+        if (!this.run.isRunning) return;
+        this.run.markAssisted();
+        this.champions.summon();
+      }),
       bus.on('cmd:immortal', ({ isImmortal }) => {
         this.player.isImmortal = isImmortal;
         if (isImmortal) this.run.markAssisted();
@@ -311,6 +322,10 @@ export class SandboxEngine {
       bus.on('cmd:upgrade', ({ index }) => this.run.chooseUpgrade(index)),
       bus.on('cmd:reroll', () => this.run.rerollUpgrades()),
       bus.on('cmd:skip', () => this.run.skipUpgrade()),
+      bus.on('cmd:chest-cue', (cue) => {
+        if (this.run.isOpeningChest) this.audio.playChest(cue);
+      }),
+      bus.on('cmd:chest-close', () => this.run.closeChest()),
       bus.on('cmd:pause', ({ isPaused }) => this.run.setPaused(isPaused)),
       bus.on('cmd:level-up', () => {
         if (!this.run.isRunning) return;
@@ -452,11 +467,13 @@ export class SandboxEngine {
     events.on('wave:started', () => this.emitHorde());
     events.on('horde:restarted', () => {
       this.boss.reset();
+      this.champions.reset();
       this.bullets.reset();
       if (run.isRunning) audio.playMusic('stage');
       bus.emit('boss:change', null);
       this.emitHorde();
     });
+    events.on('champion:appeared', (id) => bus.emit('champion:appeared', { id }));
     events.on('boss:due', () => this.boss.summon(this.difficulty.boss));
     events.on('boss:warned', (id) => bus.emit('boss:warning', { id }));
     events.on('boss:appeared', (boss) => this.emitBoss(boss));
@@ -514,7 +531,7 @@ export class SandboxEngine {
 
     this.scene.add(
       this.arena.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
-      this.skills.object, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.bullets.mesh, this.pickups.mesh, this.items.group, this.numbers.mesh,
+      this.skills.object, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.bullets.mesh, this.pickups.mesh, this.items.group, this.chests.mesh, this.numbers.mesh,
     );
     this.updateCamera(1);
   }
@@ -612,6 +629,7 @@ export class SandboxEngine {
     this.emitHorde();
     this.run.emitProgress();
     this.bus.emit('levelup:change', null);
+    this.bus.emit('chest:change', null);
     this.bus.emit('pause:change', { isPaused: this.run.isPaused });
     this.bus.emit('boss:change', null);
     this.bus.emit('immortal:change', { isImmortal: this.player.isImmortal });
@@ -649,7 +667,7 @@ export class SandboxEngine {
       guard: this.player.guardRatio,
       isGuardBroken: this.player.isGuardBroken,
     });
-    this.bus.emit('indicators', this.offscreen.update(this.enemies, this.player.position, this.view.camera, this.view.fog.far));
+    this.bus.emit('indicators', this.offscreen.update(this.enemies, this.chests.active, this.player.position, this.view.camera, this.view.fog.far));
     this.telemetryTime = 0;
     this.telemetryFrames = 0;
   }

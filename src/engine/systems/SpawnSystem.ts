@@ -212,7 +212,7 @@ export class SpawnSystem implements GameSystem {
    * Chọn một hướng ngẫu nhiên quanh người chơi rồi đi ra xa đến khi khuất khỏi camera. Khi tắt sương, phía xa có thể
    * vẫn trong tầm nhìn ở mọi khoảng cách, nên thử hướng khác.
    */
-  private findHiddenPoint(out: THREE.Vector3): void {
+  findHiddenPoint(out: THREE.Vector3): void {
     const { x, z } = this.context.player.position;
     for (let attempt = 0; attempt < SEARCH.attempts; attempt++) {
       const angle = Math.random() * Math.PI * 2;

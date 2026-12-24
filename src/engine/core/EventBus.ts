@@ -6,6 +6,8 @@ import type { CameraSettings } from '../../data/cameraConfig';
 import type { CastKind } from '../character/CharacterAnimator';
 import type { Indicators } from '../systems/OffscreenTracker';
 import type { CharacterState, CharacterSubState, PresetId, TriggerAction } from '../../data/characterConfig';
+import type { ChampionId } from '../../data/champions';
+import type { ChestCue } from '../../data/chests';
 import type { BossId } from '../../data/enemies';
 import type { Settings } from '../../data/settings';
 import type { StageId } from '../../data/stages';
@@ -26,6 +28,18 @@ export interface LevelUpOffer {
   skips: number;
   /** Kỹ năng đặc biệt vừa tự mở ở lần lên cấp này. */
   unlocked: readonly SpecialSkillId[];
+}
+
+/** Rương vừa mở. Phần thưởng đã nhận xong trước khi bảng hiện ra, nên bỏ qua hiệu ứng không làm đổi gì. */
+export interface ChestOpening {
+  /** Tăng sau mỗi rương. */
+  turn: number;
+  /** Vị trí của bậc trong `CHEST_TIERS`. */
+  tier: number;
+  /** Các nâng cấp đã nhận, theo thứ tự. Rỗng là mọi thứ đã tối đa, và rương hồi máu thay vào đó. */
+  rewards: readonly UpgradeChoice[];
+  /** Mọi thứ rương này bốc trong đó, mỗi mã một mục, gồm cả `rewards`. Dùng để xếp vòng quay. */
+  candidates: readonly UpgradeChoice[];
 }
 
 /** `MENU` là màn hình bắt đầu. `VICTORY` và `GAME_OVER` bắt đầu từ lúc bảng tổng kết hiện ra. */
@@ -75,6 +89,10 @@ export interface EngineEvents {
   };
   /** Khác null là game đang dừng ở trạng thái LEVEL_UP, chờ `cmd:upgrade` hoặc `cmd:skip`. `turn` tăng sau mỗi lần bốc thẻ. */
   'levelup:change': LevelUpOffer | null;
+  /** Khác null là game đang dừng để mở rương, chờ `cmd:chest-close`. */
+  'chest:change': ChestOpening | null;
+  /** Tinh anh vừa ra. */
+  'champion:appeared': { id: ChampionId };
   'pause:change': { isPaused: boolean };
   /** `summary` chỉ khác null ở `VICTORY` và `GAME_OVER`. `stage` là màn đang chơi, hoặc màn vừa chơi khi ở menu. */
   'flow:change': { phase: FlowPhase; stage: StageId; summary: RunSummary | null };
@@ -144,7 +162,11 @@ export interface EngineEvents {
   /** Đổi cả ba thẻ, hoặc bỏ lần chọn này để hồi máu. Hết lượt thì không có tác dụng. */
   'cmd:reroll': Record<string, never>;
   'cmd:skip': Record<string, never>;
-  /** Tạm dừng hoặc chạy tiếp. Đang chọn thẻ lên cấp thì lệnh dừng không có tác dụng. */
+  /** Đóng bảng mở rương và chơi tiếp. */
+  'cmd:chest-close': Record<string, never>;
+  /** Bảng mở rương vừa sang một nhịp, để phát tiếng đúng lúc. */
+  'cmd:chest-cue': ChestCue;
+  /** Tạm dừng hoặc chạy tiếp. Đang chọn thẻ lên cấp hoặc mở rương thì lệnh dừng không có tác dụng. */
   'cmd:pause': { isPaused: boolean };
   /** Bắt đầu ván mới ở màn này, với nhân vật đang chọn. */
   'cmd:start': { stage: StageId };
@@ -154,6 +176,8 @@ export interface EngineEvents {
   'cmd:menu': Record<string, never>;
   /** Gọi boss ngay, không chờ hết giờ, dùng để thử. */
   'cmd:boss': Record<string, never>;
+  /** Gọi ngay một tinh anh, dùng để thử. */
+  'cmd:champion': Record<string, never>;
   /** Cạn máu thì đầy lại chứ không thua, dùng để thử. */
   'cmd:immortal': { isImmortal: boolean };
   /** Cộng đủ XP để lên một cấp, dùng để thử. */

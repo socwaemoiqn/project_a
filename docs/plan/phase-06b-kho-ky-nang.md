@@ -1,0 +1,111 @@
+# Phase 6B: Kho kỹ năng và chọn bộ trước màn
+
+**Mục tiêu:** mỗi lần chơi lại một khác, nhờ người chơi tự chọn bộ kỹ năng trước khi vào màn và mở thêm kỹ năng theo tiến trình.
+
+**Cần có trước:** Phase 6. **Cỡ:** lớn, chia nhiều đợt.
+
+Người dùng đồng ý hướng này ngày 2026-12-24. Danh sách chiêu mới, hình và âm thanh mới là đề xuất, chưa duyệt từng chiêu.
+
+## Đã chốt
+
+- **Kho kỹ năng** mở dần theo tiến trình: thắng màn, qua chương, hạ boss. Giáng Long Chưởng và Bát Hoang Lục Hợp có sẵn trong kho.
+- **Trước màn chọn** 2 kỹ năng đặc biệt cho phím E và R, và tối đa 6 kỹ năng thường. Phím Q giữ chiêu riêng của nhân vật.
+- **Trong màn**, thẻ lên cấp chỉ ra kỹ năng thường đã chọn, và mỗi ván học được tối đa 4 trong số đó (hiện là 3). Ô E mở ở cấp 3, ô R mở ở cấp 5, dù đặt chiêu nào vào ô đó.
+- **Kỹ năng tối thượng** đi theo kỹ năng thường, không chọn riêng.
+- Game **nhớ bộ đã chọn**.
+- Làm bảng chọn với các kỹ năng hiện có trước, nhưng phát hành cùng nhóm chiêu mới đầu tiên. Sau đó thêm chiêu mới từng đợt 2 đến 3 chiêu để người dùng duyệt hình.
+- Chiêu mới là thêm vào, không thay chiêu hiện có.
+
+## Hiện trạng
+
+- Có 5 kỹ năng thường và 2 kỹ năng đặc biệt cho E và R. Kho phải có từ 7 kỹ năng thường thì 6 ô mới bắt người chơi phải chọn, nên nhóm chiêu mới đầu tiên cần ít nhất 2 kỹ năng thường.
+- `SKILL_SLOTS` là 3: mỗi ván mang tối đa 3 kỹ năng thường, bốc từ cả 5 kỹ năng.
+- `SPECIAL_UNLOCK_LEVELS` gắn cấp mở với từng chiêu (`dragon` 3, `bagua` 5), chưa gắn với ô phím.
+- Phím E và R gắn cứng với `dragon` và `bagua` trong `InputManager`, `BattleBar` và `ActionPad`. Chỉ phím E được ngắm bằng chuột (`AIMED_KEYS`).
+- Mỗi nhân vật có một kỹ năng khởi đầu cố định (`STARTING_SKILL`).
+- Bản lưu có nhân vật, màn và kỷ lục, chưa có kho kỹ năng.
+
+## Thảo luận trước khi sửa code
+
+> **Dừng ở đây trước khi sửa code.** Bàn với người dùng từng rủi ro dưới đây cùng mục "Cần chốt", và chỉ bắt đầu khi người dùng đồng ý. Cách làm nằm ở "Thảo luận rủi ro trước khi sửa code" trong [README.md](README.md).
+
+| Rủi ro hoặc phần phức tạp | Ảnh hưởng nếu làm sai | Cần bàn |
+| --- | --- | --- |
+| Bản lưu có thêm kho kỹ năng và bộ đã chọn | Người chơi cũ mất kỷ lục, hoặc mất chiêu đang có | Bản cũ giữ đủ 7 kỹ năng hiện có, màn đã thắng thì mở luôn phần thưởng tương ứng |
+| Nhiều chiêu thì nhiều cách ghép | Có bộ quá mạnh hoặc quá yếu, khó cân bằng | Máy chơi thử đo những bộ nào, mức lệch chấp nhận được |
+| Tách chiêu khỏi phím đụng tới nhân vật và animation | Hỏng chiêu đang chạy, đòn đã huỷ vẫn trúng | Làm riêng, chạy `npm run trace` để so trước và sau |
+| Mỗi ván học 4 kỹ năng thay vì 3 | Người chơi mạnh hơn về cuối màn, hoặc cấp bị chia mỏng nên khó lên tối thượng | Đo lại độ khó và nhịp lên cấp bằng máy chơi thử |
+| Khoá bớt kỹ năng đang có | Người chơi mới ít lựa chọn, màn đầu khó hơn | Giữ cả 5 kỹ năng thường hiện có là mở sẵn |
+
+- [ ] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
+
+## Checklist theo thứ tự
+
+### 1. Tách chiêu khỏi phím
+- [ ] Phím E và R trỏ tới ô, ô trỏ tới chiêu đang chọn. Cấp mở tính theo ô.
+- [ ] Việc ngắm bằng chuột do chiêu quyết định, không do phím.
+- [ ] HUD, thông báo mở chiêu và bảng sát thương đọc theo bộ đang chọn.
+- [ ] Tách kỹ năng đặc biệt theo kiểu, để chiêu mới cùng kiểu chỉ cần dữ liệu. Phần này lấy từ mục 1 của [Phase 15](phase-15-tam-ma-chieu-moi.md).
+
+### 2. Kho kỹ năng và bản lưu
+- [ ] Tăng `SKILL_SLOTS` từ 3 lên 4, HUD hiện đủ 4 ô, rồi đo lại cân bằng (skill `balance-game`).
+- [ ] Khai báo trong dữ liệu cách mở của từng kỹ năng: có sẵn, thắng màn, hạ boss, qua chương. Điều kiện qua chương chỉ dùng được khi đã có chương (Phase 8B và 12).
+- [ ] Lưu kho kỹ năng và bộ đã chọn bằng mã ổn định trong `SaveStore`, có bước chuyển đổi bản cũ.
+- [ ] Mã không còn tồn tại hoặc chưa mở thì bỏ khỏi bộ và điền kỹ năng mặc định.
+- [ ] Mở kỹ năng mới thì báo ở bảng tổng kết. Ván có dùng lệnh Debug không mở được.
+
+### 3. Bảng chọn trước màn
+- [ ] Đọc skill `ui-style`. Bảng có 2 ô đặc biệt, 6 ô thường và danh sách kho. Kho chưa đủ 6 thì để trống ô vẫn vào màn được.
+- [ ] Mỗi kỹ năng hiện hình, mô tả ngắn, dạng tối thượng. Kỹ năng còn khoá hiện cách mở.
+- [ ] Mở ra là có sẵn bộ lần trước, bấm một nút là vào màn.
+- [ ] Thẻ lên cấp chỉ bốc trong bộ đã chọn.
+- [ ] Bài chơi thử tự động đi qua được bảng chọn.
+
+### 4. Đợt chiêu mới đầu tiên
+- [ ] Người dùng duyệt danh sách và cách đánh của từng chiêu ở mục "Chiêu mới đề xuất".
+- [ ] Làm từng nhóm 2 đến 3 chiêu, cho người dùng xem hình rồi mới làm nhóm sau.
+- [ ] Mỗi nhóm: chạy máy chơi thử (skill `balance-game`) với nhiều bộ khác nhau.
+
+## Chiêu mới đề xuất
+
+Chưa duyệt. Cách đánh của từng chiêu sẽ viết và bàn khi bắt đầu mục 4.
+
+| Loại | Chiêu | Dạng tối thượng |
+| --- | --- | --- |
+| Đặc biệt | Định Thân | |
+| Đặc biệt | Tàn Dạ | |
+| Đặc biệt | Lưu Nguyệt | |
+| Thường | Tịch Diệt Chỉ | Hoàng Tuyền |
+| Thường | Hoán Vũ | Hô Phong Hoán Vũ |
+| Thường | Địa Liệt | Sơn Băng |
+
+**Hình:** dùng pixelfx cho nổ, khói và tia. Hình đặc thù của từng chiêu vẽ bằng code.
+
+**Âm thanh:** kỹ năng đặc biệt và tối thượng có tiếng riêng. Kỹ năng thường dùng chung tiếng theo nhóm, âm nhỏ, vì chúng tự đánh liên tục.
+
+## Tiêu chí xong
+
+- Bản lưu cũ mở được, giữ nguyên kỷ lục và mọi kỹ năng đang có.
+- Đặt chiêu nào vào E hoặc R cũng chạy đúng, kể cả khi đổi chỗ hai chiêu.
+- Thẻ lên cấp không bao giờ ra kỹ năng ngoài bộ đã chọn.
+- Vào màn với bộ cũ chỉ tốn một lần bấm.
+- Các bộ được đo đều đạt mục tiêu của máy chơi thử.
+
+## Cần chốt
+
+| Câu hỏi | Gợi ý |
+| --- | --- |
+| Kỹ năng khởi đầu của nhân vật có bắt buộc nằm trong bộ không | Có, chiếm 1 trong 6 ô, để mỗi nhân vật vẫn khác nhau |
+| Kỹ năng nào mở bằng việc gì | Chốt sau khi duyệt danh sách chiêu |
+
+## Backlog của phase
+
+- Lưu nhiều bộ và đặt tên cho từng bộ.
+- Cộng hưởng kỹ năng, xem [backlog](backlog.md).
+
+## Ghi chú
+
+- Phase 8 thêm màn hình chọn map. Bảng chọn bộ kỹ năng nằm sau bước chọn map, nên giữ nó tách rời màn hình bắt đầu.
+- Phase 9A mở nhân vật và skin theo tiến trình, nên dùng chung cách khai báo điều kiện mở.
+- Phase 15 mở chiêu khi đột phá: thêm "đột phá" thành một cách mở kho, không làm hệ thống mở khoá thứ hai.
+- Kiểu kỹ năng mới cần một bản cho Tâm ma ở Phase 15.

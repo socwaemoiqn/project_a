@@ -3,9 +3,10 @@
  * Nằm trong `ObjectPool`. `SpawnSystem` cập nhật, `CombatSystem` gây sát thương, `EnemyAttackSystem` cho ra đòn, `EnemyRenderer` vẽ. Số liệu ở enemies.json.
  */
 import * as THREE from 'three';
+import { CHAMPIONS, type ChampionId } from '../../data/champions';
 import { ENEMIES, ENEMY_HEALTH_BAR, HORDE, HORDE_COMBAT, type EnemyDefinition, type EnemyId, type EnemyPhase, type EnemySpecial } from '../../data/enemies';
 import type { IncomingHit } from '../character/CharacterController';
-import type { Poolable } from '../core/ObjectPool';
+import type { ObjectPool, Poolable } from '../core/ObjectPool';
 import type { CombatTarget } from '../systems/CombatSystem';
 import type { PowerScale } from '../systems/DifficultySystem';
 
@@ -59,8 +60,10 @@ export class Enemy implements CombatTarget, Poolable {
   flash = 0;
   /** Phần hình đã tan biến, 0..1. */
   dissolve = 0;
-  /** Hình to gấp mấy lần bình thường. */
+  /** Hình to gấp mấy lần bình thường, tính cả tinh anh và lúc nổi giận. */
   size = 1;
+  /** Khác null thì con này là tinh anh: có viền sáng, thanh máu luôn hiện và rơi rương. */
+  championId: ChampionId | null = null;
   /** Số giây thanh máu trên đầu còn hiện, 0 là ẩn. */
   healthBarTime = 0;
 
@@ -85,6 +88,8 @@ export class Enemy implements CombatTarget, Poolable {
   /** Đếm nhịp bốc lửa, do `EnemyAuraSystem` dùng. */
   emberTime = 0;
 
+  /** `size` lúc mới sinh ra. */
+  private baseSize = 1;
   private specials = NO_SPECIALS;
   /** Số giây còn lại của tiếng gầm lúc nổi giận. */
   private roarTime = 0;
@@ -165,9 +170,18 @@ export class Enemy implements CombatTarget, Poolable {
     return this.chargeSpeed > 0;
   }
 
-  spawn(id: EnemyId, x: number, z: number, scale: Readonly<PowerScale>): void {
+  /** Sinh ra một tinh anh, bằng hình của con quái gốc. */
+  spawnChampion(id: ChampionId, x: number, z: number, scale: Readonly<PowerScale>): void {
+    const { base, size, enemy } = CHAMPIONS[id];
+    this.spawn(base, x, z, scale, enemy);
+    this.championId = id;
+    this.size = this.baseSize = size;
+  }
+
+  spawn(id: EnemyId, x: number, z: number, scale: Readonly<PowerScale>, definition = ENEMIES[id]): void {
     this.id = id;
-    this.definition = ENEMIES[id];
+    this.definition = definition;
+    this.championId = null;
     this.position.set(x, 0, z);
     this.isInside = false;
     this.crowding = 0;
@@ -179,7 +193,7 @@ export class Enemy implements CombatTarget, Poolable {
     this.hp = this.fullHp = this.definition.maxHp * scale.hp;
     this.dropTime = this.roarTime = 0;
     this.life++;
-    this.size = 1;
+    this.size = this.baseSize = 1;
     this.phaseIndex = this.emberTime = 0;
     this.specials = this.definition.specials ?? NO_SPECIALS;
     this.damageScale = scale.damage;
@@ -366,7 +380,7 @@ export class Enemy implements CombatTarget, Poolable {
 
   /** To dần lên trong lúc gầm, và giữ ánh đỏ cho tới chết. */
   private posePhase({ growth, glow }: EnemyPhase, dt: number): void {
-    this.size += (1 + growth - this.size) * (1 - Math.exp(-5 * dt));
+    this.size += (this.baseSize * (1 + growth) - this.size) * (1 - Math.exp(-5 * dt));
     if (this.flash === 0) this.flash = -glow;
     if (!this.isRoaring) return;
     const tremble = Math.sin(this.roarTime * 45);
@@ -404,6 +418,11 @@ export class Enemy implements CombatTarget, Poolable {
       this.squash = -t * 0.2; // Kéo dài lên khi tan thành khói.
     }
   }
+}
+
+/** Pool đã kín thì cho một con quái thường tan biến, để boss hoặc tinh anh có chỗ. Phải chờ nó tan xong rồi thử lại. */
+export function makeRoom({ active }: ObjectPool<Enemy>): void {
+  if (active.every((enemy) => enemy.isAlive)) active.find((enemy) => !enemy.isBoss && !enemy.championId)?.vanish();
 }
 
 /** Đi theo `direction` thì còn bao xa tới cạnh sân `limit`, trên một trục. */

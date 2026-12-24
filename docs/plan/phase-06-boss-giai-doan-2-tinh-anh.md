@@ -6,7 +6,7 @@
 
 ## Hiện trạng
 
-- Đợt 1 xong ở bản 0.32.0: boss giai đoạn 2 và Phản đạn. Tinh anh, rương và Thẻ Nghịch Thiên chưa làm.
+- Đợt 1 xong ở bản 0.32.0: boss giai đoạn 2 và Phản đạn. Đợt 2 xong ở bản 0.33.0: tinh anh và rương. Thẻ Nghịch Thiên chưa làm.
 - Hạng `elite` đang dùng cho Thạch Ma, là quái thường ra theo đợt. Tinh anh giữa màn cần tên khác trong code, ví dụ `champion`, để không lẫn.
 - `ItemSystem` không rơi thêm khi sân đã có 8 vật phẩm. Rương không được mất vì giới hạn này.
 
@@ -48,17 +48,17 @@ Cách xử lý rủi ro đã đồng ý:
 - [x] Đỡ hoàn hảo vẫn ngắt được đòn như hiện tại.
 
 ### 2. Tinh anh
-- [ ] Thêm lịch tinh anh vào `STAGES`, tính theo phần thời gian của màn. Gợi ý: Màn 1 ở phút 2,5, 5 và 7,5, Màn thử ở giây 45.
-- [ ] Tinh anh là quái sẵn có được phóng to, có viền sáng, nhiều máu và thêm một đòn riêng.
-- [ ] Có thông báo ngắn khi xuất hiện, thanh máu nhỏ trên đầu và mũi tên riêng khi ở ngoài khung hình.
-- [ ] Chỉ số đi qua `DifficultySystem`, không viết cứng.
+- [x] Thêm lịch tinh anh vào `STAGES`, tính theo phần thời gian của màn. Màn 1 ở 25%, 50% và 75%, Màn thử ở 50%, nên đổi thời lượng màn thì lịch tự dời theo.
+- [x] Tinh anh là quái sẵn có được phóng to, có viền sáng, nhiều máu và thêm một đòn riêng.
+- [x] Có thông báo ngắn khi xuất hiện, thanh máu nhỏ trên đầu và mũi tên riêng khi ở ngoài khung hình.
+- [x] Chỉ số đi qua `DifficultySystem`, không viết cứng.
 
 ### 3. Rương thưởng
-- [ ] Tinh anh chết thì chắc chắn rơi một rương. Rương không bị giới hạn vật phẩm chặn và không biến mất.
-- [ ] Mở rương: nhận 1 đến 3 nâng cấp cho những gì đang có, ưu tiên lên tối thượng nếu đã đủ điều kiện.
-- [ ] Rương nhiều tầng: rương đổi màu dần khi mở, thỉnh thoảng nhảy lên hẳn một bậc và cho nhiều nâng cấp hơn. Bậc và tỉ lệ khai báo trong `src/data/`, xem được tỉ lệ ngay trên bảng mở rương.
-- [ ] Kết quả chốt trước khi chạy hiệu ứng, nên bấm bỏ qua không làm đổi phần thưởng.
-- [ ] Bảng mở rương dừng game giống lúc lên cấp. Có âm thanh và hiệu ứng riêng.
+- [x] Tinh anh chết thì chắc chắn rơi một rương. Rương không bị giới hạn vật phẩm chặn và không biến mất.
+- [x] Mở rương: nhận 1 đến 3 nâng cấp cho những gì đang có, ưu tiên lên tối thượng nếu đã đủ điều kiện.
+- [x] Rương nhiều tầng: rương đổi màu dần khi mở, thỉnh thoảng nhảy lên hẳn một bậc và cho nhiều nâng cấp hơn. Bậc và tỉ lệ khai báo trong `src/data/`, xem được tỉ lệ ngay trên bảng mở rương.
+- [x] Kết quả chốt trước khi chạy hiệu ứng, nên bấm bỏ qua không làm đổi phần thưởng.
+- [x] Bảng mở rương dừng game giống lúc lên cấp. Có âm thanh và hiệu ứng riêng.
 
 ### 4. Phản đạn
 - [x] Đỡ hoàn hảo một viên đạn thì nó bay ngược về con đã bắn, đổi màu theo khiên của người chơi. Đỡ thường thì đạn biến mất như hiện tại.
@@ -79,7 +79,8 @@ Cách xử lý rủi ro đã đồng ý:
 
 ### 7. Cân bằng
 - [x] Dạy máy chơi thử né vòng nổ.
-- [ ] Dạy máy chơi thử né thiên lôi và nhặt rương.
+- [x] Dạy máy chơi thử nhặt rương và đánh tinh anh.
+- [ ] Dạy máy chơi thử né thiên lôi.
 - [ ] Đo riêng hai cách chơi: không lấy và lấy hết Thẻ Nghịch Thiên. Lấy hết phải mạnh hơn nhưng chết nhiều hơn.
 - [ ] Chạy lại cả hai màn với nhiều ván hơn. Lần đo ở 0.16.1 chỉ có 2 ván mỗi màn.
 

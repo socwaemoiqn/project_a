@@ -4,6 +4,8 @@
  */
 import type { CameraSettingKey } from './cameraConfig';
 import type { PresetId, TriggerAction } from './characterConfig';
+import type { ChampionId } from './champions';
+import type { ChestTierId } from './chests';
 import type { BossId } from './enemies';
 import type { SettingSlider } from './settings';
 import type { SpriteEffectId } from './spriteEffects';
@@ -35,8 +37,22 @@ export interface Strings {
   time: string;
   /** `enraged` hiện lúc boss gầm lên và sang mỗi giai đoạn sau. */
   bosses: Record<BossId, { name: string; warning: string; enraged: string }>;
+  champions: Record<ChampionId, string>;
+  /** Đứng sau tên tinh anh. */
+  championAppears: string;
+  chestOpening: string;
+  chestTiers: Record<ChestTierId, string>;
+  /** Hiện khi mọi thứ đã tối đa, nên rương hồi máu. */
+  chestMaxed: string;
+  /** Nhãn cho trình đọc màn hình của hàng tỉ lệ. */
+  chestOdds: string;
+  /** Đứng sau số nâng cấp của một bậc. */
+  chestUpgrades: string;
+  chestTake: string;
+  chestSkip: string;
   debug: string;
   summonBoss: string;
+  summonChampion: string;
   immortal: string;
   states: Record<TriggerAction, string>;
   presets: Record<PresetId, string>;
@@ -166,8 +182,18 @@ const vi: Strings = {
   gameOverText: 'Bạn đã ngã xuống trước bầy yêu ma.',
   time: 'Thời gian',
   bosses: { cuu_u_yeu_vuong: { name: 'Cửu U Yêu Vương', warning: 'Yêu Vương Giáng Lâm!', enraged: 'Yêu Vương Nổi Giận!' } },
+  champions: { lang_vuong: 'Huyết Lang Vương', thach_vuong: 'Thạch Ma Vương', hon_vuong: 'U Hồn Vương' },
+  championAppears: 'xuất hiện!',
+  chestOpening: 'Đang mở rương...',
+  chestTiers: { wood: 'Rương Gỗ', jade: 'Rương Ngọc', gold: 'Rương Kim' },
+  chestMaxed: 'Mọi công pháp đã viên mãn. Rương hồi máu cho bạn.',
+  chestOdds: 'Tỉ lệ từng bậc',
+  chestUpgrades: 'nâng cấp',
+  chestTake: 'Nhận (Enter)',
+  chestSkip: 'Mở ngay (Enter)',
   debug: 'Debug',
   summonBoss: 'Gọi boss ngay',
+  summonChampion: 'Gọi tinh anh',
   immortal: 'Bất tử',
   states: {
     IDLE: 'Đứng yên',
@@ -323,8 +349,18 @@ const en: Strings = {
   gameOverText: 'You fell before the horde.',
   time: 'Time',
   bosses: { cuu_u_yeu_vuong: { name: 'Nine Nether Demon King', warning: 'The Demon King descends!', enraged: 'The Demon King is enraged!' } },
+  champions: { lang_vuong: 'Blood Wolf King', thach_vuong: 'Stone Fiend King', hon_vuong: 'Wraith King' },
+  championAppears: 'appears!',
+  chestOpening: 'Opening the chest...',
+  chestTiers: { wood: 'Wooden Chest', jade: 'Jade Chest', gold: 'Golden Chest' },
+  chestMaxed: 'Every art is already mastered. The chest heals you instead.',
+  chestOdds: 'Odds of each tier',
+  chestUpgrades: 'upgrades',
+  chestTake: 'Take (Enter)',
+  chestSkip: 'Open now (Enter)',
   debug: 'Debug',
   summonBoss: 'Summon the boss now',
+  summonChampion: 'Summon a champion',
   immortal: 'Immortal',
   states: {
     IDLE: 'Idle',

@@ -87,6 +87,18 @@ body,
   transition: transform 0.12s linear, opacity 0.2s;
 }
 
+/* Mũi tên riêng của tinh anh và rương. */
+.enemy-arrow[data-mark] {
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  background: #ffc93d;
+}
+
+.enemy-arrow[data-mark='chest'] {
+  background: #5fe0b0;
+}
+
 .wave-banner {
   position: absolute;
   top: 20%;
@@ -99,6 +111,15 @@ body,
   color: #ffe59a;
   text-shadow: 0 0 18px rgb(237 187 78 / 70%), 0 3px 0 #14172a;
   animation: wave-banner 2.2s ease-out forwards;
+}
+
+/* Nằm dưới chữ báo đợt, vì hai thứ có thể hiện cùng lúc. */
+.champion-banner {
+  top: 34%;
+  font-size: clamp(24px, 3.6vw, 44px);
+  color: #ffd2a0;
+  text-shadow: 0 0 16px rgb(255 120 40 / 75%), 0 3px 0 #2a0610;
+  animation-duration: 3s;
 }
 
 @keyframes wave-banner {
@@ -406,6 +427,7 @@ body,
 /* Biển ngọc: hai đầu hình mây như ý giữ nguyên dáng, chỉ phần giữa giãn theo chữ. */
 .start-menu button:not(.row button),
 .summary .summary-actions button,
+.chest .levelup-actions button,
 .dialog-body > .primary {
   --end: 34px;
   min-height: 50px;
@@ -423,6 +445,7 @@ body,
 
 .start-menu button:not(.row button):hover,
 .summary .summary-actions button:hover,
+.chest .levelup-actions button:hover,
 .dialog-body > .primary:hover {
   filter: brightness(1.22);
 }
@@ -430,6 +453,7 @@ body,
 /* Viền focus hình chữ nhật không hợp dáng biển, nên thay bằng quầng sáng ôm theo dáng. */
 .start-menu button:not(.row button):focus-visible,
 .summary .summary-actions button:focus-visible,
+.chest .levelup-actions button:focus-visible,
 .dialog-body > .primary:focus-visible {
   outline: none;
   filter: drop-shadow(0 0 1px #fff0b8) drop-shadow(0 0 7px #f0c763);
@@ -437,6 +461,7 @@ body,
 
 .start-menu button:not(.row button):active,
 .summary .summary-actions button:active,
+.chest .levelup-actions button:active,
 .dialog-body > .primary:active {
   transform: translateY(2px);
 }
@@ -577,6 +602,7 @@ body,
 
 .start-menu button.primary:not(.row button),
 .summary .summary-actions .primary,
+.chest .levelup-actions .primary,
 .dialog-body > .primary {
   border-image-source: url('./plaques/lacquer.svg');
 }
@@ -1090,8 +1116,13 @@ body,
   gap: 16px;
 }
 
-.levelup-card {
+/* Màu theo loại thẻ, dùng chung cho thẻ và ô trên vòng quay mở rương. */
+.levelup-card,
+.chest-slot {
   --card: #7dffd9;
+}
+
+.levelup-card {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -1107,12 +1138,15 @@ body,
   animation: card-in 0.35s ease-out backwards;
 }
 
-.levelup-card[data-kind='skill'] {
+:is(.levelup-card, .chest-slot)[data-kind='skill'] {
   --card: var(--accent);
 }
 
-.levelup-card[data-kind='ultimate'] {
+:is(.levelup-card, .chest-slot)[data-kind='ultimate'] {
   --card: #ff8fd8;
+}
+
+.levelup-card[data-kind='ultimate'] {
   box-shadow: inset 0 0 0 4px #0f2829, inset 0 0 0 5px var(--card), 0 0 26px rgb(255 143 216 / 45%);
 }
 .levelup-card small {
@@ -1208,6 +1242,242 @@ body,
   font-style: normal;
   font-weight: 400;
   color: var(--muted);
+}
+
+/* Mở rương thì ẩn HUD của trận, để không lộ ra sau vòng quay và nút. Dùng opacity để hiệu ứng trong HUD không chạy lại từ đầu. */
+:root:has(.chest) :is(.battle-hud, .pause-button) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chest-backdrop {
+  background: rgb(8 28 28 / 88%);
+  backdrop-filter: blur(8px);
+}
+
+/* Bảng mở rương, dùng khung và thẻ của bảng lên cấp. `--tier` là màu của bậc. Cỡ theo chiều cao màn hình để luôn vừa. */
+.chest {
+  --wheel: min(340px, 50dvh, 100vw - 48px);
+}
+
+.chest h1 {
+  color: var(--tier);
+}
+
+.chest-stage {
+  /* Chừa chỗ cho nắp bật lên. */
+  margin: clamp(6px, 4.4dvh, 34px) 0 clamp(8px, 2dvh, 16px);
+  filter: drop-shadow(0 0 22px var(--tier));
+}
+
+.chest-icon {
+  width: clamp(54px, 18dvh, 132px);
+  overflow: visible;
+  animation: chest-bump 0.7s ease-out;
+}
+
+/* Còn đóng thì rung nhẹ, sau cú nảy lúc nhảy bậc. */
+.chest-stage[data-open='false'] .chest-icon {
+  animation: chest-bump 0.7s ease-out, chest-shake 0.55s 0.7s ease-in-out infinite;
+}
+
+.chest-body,
+.chest-lid {
+  fill: color-mix(in srgb, var(--tier) 45%, #2a1410);
+  stroke: #1c0d08;
+  stroke-width: 2;
+}
+
+.chest-lid {
+  transform-origin: 6px 24px;
+  transition: transform 0.3s ease-out;
+}
+
+.chest-trim {
+  fill: var(--tier);
+}
+
+.chest-stage[data-open='true'] .chest-lid {
+  transform: rotate(-28deg);
+}
+
+/* Quầng sáng theo màu bậc: thở nhẹ khi còn đóng, toả ra lúc bật nắp rồi giữ lại một chút. */
+.chest-stage {
+  position: relative;
+}
+
+.chest-stage::before {
+  content: '';
+  position: absolute;
+  inset: -70px 0;
+  background: radial-gradient(circle closest-side, var(--tier), transparent);
+  opacity: 0.22;
+  animation: chest-glow 1.1s ease-in-out infinite alternate;
+}
+
+.chest-stage[data-open='true']::before {
+  animation: chest-burst 0.8s ease-out;
+}
+
+.chest-stage .chest-icon {
+  position: relative;
+}
+
+/* Vòng quay phần thưởng. Đường cong này đúng bằng `1 - (1 - t)^3`, khớp với tiếng tách trong AudioSFX.playWheel. */
+.chest-wheel {
+  --ease: cubic-bezier(0.3333, 1, 0.6667, 1);
+  position: relative;
+  width: var(--wheel);
+  height: var(--wheel);
+  background: radial-gradient(circle, rgb(4 16 16 / 20%) 38%, rgb(4 16 16 / 62%) 40%);
+  border: 2px solid var(--gilt);
+  border-radius: 50%;
+  box-shadow: 0 0 26px color-mix(in srgb, var(--tier) 45%, transparent);
+}
+
+/* Kim chỉ ở đỉnh vòng. */
+.chest-wheel::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -11px;
+  left: calc(50% - 12px);
+  width: 24px;
+  height: 20px;
+  background: var(--tier);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.chest-ring {
+  position: absolute;
+  inset: 0;
+  transform: rotate(var(--angle));
+  transition: transform var(--spin) var(--ease);
+}
+
+.chest-slot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  --size: calc(var(--wheel) * 0.155);
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  transform: rotate(var(--slot)) translateY(calc(var(--wheel) * -0.38));
+}
+
+/* Quay ngược lại đúng bằng vòng, nên hình luôn đứng thẳng. */
+.chest-slot > span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  background: linear-gradient(#1a3f3e, #0f2829);
+  border: 2px solid var(--card);
+  border-radius: 4px;
+  transform: rotate(calc(-1 * var(--slot) - var(--angle)));
+  transition: transform var(--spin) var(--ease);
+}
+
+.chest-slot svg {
+  width: 60%;
+  fill: var(--card);
+}
+
+.chest-slot[data-won='true'] > span {
+  box-shadow: 0 0 18px 3px var(--card);
+}
+
+.chest-slot[data-landed='true'] {
+  z-index: 1;
+  animation: chest-land 0.4s ease-out;
+}
+
+@keyframes chest-burst {
+  0% { opacity: 0.95; transform: scale(0.4); }
+  60% { opacity: 0.5; transform: scale(1.8); }
+  100% { opacity: 0.22; transform: none; }
+}
+
+@keyframes chest-glow {
+  from { opacity: 0.12; }
+  to { opacity: 0.38; }
+}
+
+@keyframes chest-shake {
+  0%, 60%, 100% { transform: none; }
+  15% { transform: translateX(-2px) rotate(-2deg); }
+  30% { transform: translateX(2px) rotate(2deg); }
+  45% { transform: translateX(-1px) rotate(-1deg); }
+}
+
+@keyframes chest-land {
+  40% { scale: 1.35; }
+}
+
+/* Chừa sẵn chỗ cho thẻ, để rương không nhảy lên lúc bật nắp. */
+.chest-rewards {
+  display: grid;
+  place-items: center;
+  min-height: var(--wheel);
+}
+
+.chest .levelup-cards {
+  flex-wrap: wrap;
+}
+
+.chest .levelup-card:hover {
+  background: linear-gradient(#1a3f3e, #0f2829);
+  transform: none;
+}
+
+.chest-odds {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: clamp(6px, 2dvh, 14px) 0 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Vẫn giữ chỗ, để bảng không nhảy lúc bật nắp. */
+.chest-odds[data-hidden='true'] {
+  visibility: hidden;
+}
+
+.chest-odds li {
+  padding: 3px 12px 4px;
+  color: var(--muted);
+  background: var(--pill);
+  border: 1px solid var(--gilt-soft);
+  border-radius: 999px;
+}
+
+.chest-odds b {
+  color: var(--tier);
+}
+
+@keyframes chest-bump {
+  0% { transform: scale(0.8); }
+  35% { transform: scale(1.14) rotate(-3deg); }
+  55% { transform: scale(1.04) rotate(3deg); }
+  100% { transform: none; }
+}
+
+.chest .levelup-actions {
+  margin-top: clamp(6px, 2dvh, 14px);
+}
+
+.chest .levelup-actions button {
+  min-width: 250px;
+  font-size: 18px;
+  color: #ffeebb;
+}
+
+/* Biển son không có nền chữ nhật khi rê chuột. */
+.chest .levelup-actions button:hover:not(:disabled) {
+  background: none;
 }
 
 /* Chỉ dành cho trình đọc màn hình. */
@@ -1349,8 +1619,67 @@ body,
   }
 }
 
+/* Điện thoại nhỏ cầm ngang: ba thẻ vẫn nằm cạnh nhau. */
+@media (max-height: 560px) and (min-width: 560px) {
+  .chest .levelup-cards {
+    flex-flow: row nowrap;
+    gap: 12px;
+  }
+
+  .chest .levelup-card {
+    width: min(220px, (100vw - 56px) / 3);
+  }
+}
+
+/* Màn hình thấp, như điện thoại cầm ngang: thẻ hiện ra thì cất rương, và thẻ bỏ dòng mô tả. */
+@media (max-height: 560px) {
+  .chest-backdrop {
+    padding: 6px 16px;
+  }
+
+  .chest {
+    --wheel: min(46dvh, 100vw - 48px);
+  }
+
+  .chest-icon {
+    display: block;
+    width: 50px;
+    margin: 0 auto;
+  }
+
+  .chest h1 {
+    font-size: 24px;
+    line-height: 1.2;
+  }
+
+  .chest .levelup-actions button {
+    min-height: 44px;
+  }
+
+  .chest[data-done='true'] :is(.chest-stage, .chest-odds),
+  .chest .levelup-card > span {
+    display: none;
+  }
+
+  .chest[data-done='true'] .chest-rewards {
+    margin-top: 8px;
+  }
+
+  .chest .levelup-card {
+    gap: 5px;
+    padding: 12px 11px 11px;
+  }
+
+  .chest .levelup-card svg {
+    width: 34px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .levelup-card,
+  .chest-stage[data-open] .chest-icon,
+  .chest-stage[data-open]::before,
+  .chest-icon,
   .boss-warning,
   .menu-backdrop img,
   .spirit-motes span,

@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { ActionPad } from './components/ActionPad';
 import { BattleBar } from './components/BattleBar';
 import { BossHUD } from './components/BossHUD';
+import { ChestModal } from './components/ChestModal';
 import { CombatOverlay } from './components/CombatOverlay';
 import { DebugPanel } from './components/DebugPanel';
 import { GameCanvas } from './components/GameCanvas';
@@ -44,7 +45,7 @@ export function App() {
       <GameCanvas bus={bus} errorText={strings.webglError} label={strings.title} onInputChange={setInput} />
       {/* HUD chỉ có trong trận, để không lộ ra sau bảng tổng kết. */}
       {isPlaying && (
-        <>
+        <div className="battle-hud">
           <CombatOverlay bus={bus} strings={strings} />
           <SkillTitles bus={bus} strings={strings} />
           <StageBar bus={bus} strings={strings} stage={flow.stage} />
@@ -54,11 +55,12 @@ export function App() {
           <VirtualJoystick input={input} label={strings.joystick} />
           <BattleBar bus={bus} input={input} strings={strings} />
           <ActionPad bus={bus} input={input} strings={strings} />
-        </>
+        </div>
       )}
       {flow.phase !== 'MENU' && <DebugPanel bus={bus} strings={strings} />}
       {isPlaying && <PauseOverlay bus={bus} strings={strings} />}
       <LevelUpModal bus={bus} strings={strings} />
+      <ChestModal bus={bus} strings={strings} />
       <MenuScreens bus={bus} strings={strings} lang={lang} flow={flow} />
     </>
   );

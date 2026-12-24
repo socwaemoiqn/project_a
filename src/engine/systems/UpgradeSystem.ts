@@ -9,10 +9,10 @@ import {
 import {
   SKILL_IDS, SKILL_SLOTS, SKILLS, SPECIAL_SKILL_IDS, SPECIAL_UNLOCK_LEVELS, STARTING_SKILL, type SkillId, type SpecialSkillId,
 } from '../../data/skills';
+import type { ChestOpening } from '../core/EventBus';
 import { fillRecord } from '../core/records';
 import type { DifficultySystem } from './DifficultySystem';
 import type { StatSheet } from './StatSheet';
-
 
 interface Card {
   choice: UpgradeChoice;
@@ -179,12 +179,37 @@ export class UpgradeSystem {
   choose(index: number): boolean {
     const choice = this.offered[index];
     if (!choice) return false;
-    if (choice.kind === 'skill') this.skillLevels[choice.id] = choice.level;
-    else this.passiveLevels[choice.id] = choice.level;
+    this.apply(choice);
     this.offered = [];
     this.settle();
     this.refreshStats();
     return true;
+  }
+
+  /**
+   * Phần thưởng của rương: nâng ngay tối đa `count` cấp cho những gì đang có. Kỹ năng nào đủ điều kiện lên tối thượng thì
+   * được chọn trước. Không tính là một lần chọn thẻ. `rewards` ít hơn, hoặc rỗng, khi không còn gì để nâng;
+   * `candidates` là mọi thứ đã được đưa vào bốc.
+   */
+  grant(count: number): Pick<ChestOpening, 'rewards' | 'candidates'> {
+    const rewards: UpgradeChoice[] = [];
+    const candidates = new Map<UpgradeChoice['id'], UpgradeChoice>();
+    while (rewards.length < count) {
+      const owned = this.listCards().filter(({ choice }) => choice.level > 1);
+      for (const { choice } of owned) candidates.set(choice.id, choice);
+      const ultimates = owned.filter(({ choice }) => choice.kind === 'skill' && choice.level > SKILLS[choice.id].levels.length);
+      const [choice] = pickCards(ultimates.length > 0 ? ultimates : owned, 1);
+      if (!choice) break;
+      this.apply(choice);
+      rewards.push(choice);
+    }
+    this.refreshStats();
+    return { rewards, candidates: [...candidates.values()] };
+  }
+
+  private apply(choice: UpgradeChoice): void {
+    if (choice.kind === 'skill') this.skillLevels[choice.id] = choice.level;
+    else this.passiveLevels[choice.id] = choice.level;
   }
 
   /** Xong một lần chọn thẻ. */

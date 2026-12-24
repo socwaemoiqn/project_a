@@ -1,5 +1,5 @@
 /**
- * @file Nút Debug và các công cụ thử: trạng thái, FPS, gọi boss, bất tử, đổi nhân vật.
+ * @file Nút Debug và các công cụ thử: trạng thái, FPS, gọi boss và tinh anh, bất tử, đổi nhân vật.
  * Chứa `AnimationInspector` và `CameraPanel`. Gửi lệnh `cmd:*` cho engine; lệnh làm ván dễ đi thì ván đó không tính kỷ lục.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -79,6 +79,9 @@ function RunTools({ bus, strings }: DebugPanelProps) {
       <p ref={telemetryText} className="telemetry" />
       <button type="button" onMouseDown={keepGameFocus} onClick={() => bus.emit('cmd:boss', {})}>
         {strings.summonBoss}
+      </button>
+      <button type="button" onMouseDown={keepGameFocus} onClick={() => bus.emit('cmd:champion', {})}>
+        {strings.summonChampion}
       </button>
       <label className="toggle" onMouseDown={keepGameFocus}>
         <input

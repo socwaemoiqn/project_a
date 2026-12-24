@@ -7,7 +7,7 @@ async (page) => {
   const URL = 'http://localhost:5173/';
   /** Màn trong `STAGES`. */
   const STAGE_ID = 'stage_1';
-  /** Thử một màn chưa có trong game, ví dụ { durationMinutes: 5, maxLevel: 15, power: 1, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1 }. Null là dùng `STAGE_ID`. */
+  /** Thử một màn chưa có trong game, ví dụ { durationMinutes: 5, maxLevel: 15, power: 1, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1, champions: [] }. Null là dùng `STAGE_ID`. */
   const STAGE = null;
   /** Bỏ cuộc sau chừng này giây đánh boss. */
   const BOSS_LIMIT = 240;
@@ -72,7 +72,9 @@ async (page) => {
       return isHit;
     };
     const steps = minutes * 3600;
-    let bossStep = null, bossDeaths = 0;
+    let bossStep = null, bossDeaths = 0, chests = 0, championStep = 0, lastChampion = 0;
+    /** Mỗi tinh anh sống bao lâu kể từ lúc vào sân. */
+    const championSeconds = [];
     for (let step = 1; step <= steps + bossLimit * 60 && !e.run.outcome; step++) {
       while (upgrades.hasPending) {
         if (!e.run.isLevelingUp) e.run.offerUpgrades();
@@ -81,6 +83,19 @@ async (page) => {
         const skill = upgrades.offered.findIndex((choice) => choice.kind === 'skill');
         const index = skill >= 0 && Math.random() < 0.65 ? skill : Math.floor(Math.random() * upgrades.offered.length);
         e.bus.emit('cmd:upgrade', { index });
+      }
+      // Mở rương vừa nhặt. Lên cấp đã chọn xong ở trên, nên ở đây chỉ còn rương.
+      e.run.offerPending();
+      if (e.run.isOpeningChest) {
+        chests++;
+        e.bus.emit('cmd:chest-close', {});
+      }
+      const champion = e.enemies.active.find((enemy) => enemy.championId && enemy.isAlive) ?? null;
+      if (champion && !champion.isInside) championStep = step;
+      if (champion) lastChampion = step;
+      else if (lastChampion) {
+        championSeconds.push(Math.round((lastChampion - championStep) / 6) / 10);
+        lastChampion = 0;
       }
       if (mode === 'kite') {
         const angle = step * dt * 0.55;
@@ -97,14 +112,20 @@ async (page) => {
         const isGathering = gem && step % 360 < 240;
         let dx = (isGathering ? gem.x : Math.cos(angle) * 6) - player.position.x;
         let dz = (isGathering ? gem.z : Math.sin(angle) * 5) - player.position.z;
-        const boss = e.boss.current;
-        if (boss) {
+        // Rương thì ưu tiên hơn Linh Thạch, còn tinh anh thì đánh như đánh boss.
+        const [chest] = e.chests.active;
+        if (chest) {
+          dx = chest.position.x - player.position.x;
+          dz = chest.position.z - player.position.z;
+        }
+        const boss = e.boss.current ?? (champion?.isInside ? champion : null);
+        if (boss && !chest) {
           // Áp sát để chém, và chạy ngang quanh boss khi đã đủ gần. Boss lấy đà thì lướt sang bên.
           dx = boss.position.x - player.position.x;
           dz = boss.position.z - player.position.z;
           const isNear = Math.hypot(dx, dz) < 2.6;
           if (isNear && step % 60 < 40) [dx, dz] = [-dz, dx];
-          if (boss.specialPhase === 'WINDUP' && boss.specialTime > 0.75 && player.dashCooldown <= 0) e.input.press('dash');
+          if (boss.specialPhase === 'WINDUP' && boss.specialTime > boss.special.windup - 0.25 && player.dashCooldown <= 0) e.input.press('dash');
           // Huyết Trận: ra khỏi vòng sắp nổ mà mình đang đứng trong, như người chơi thật.
           const slot = e.enemyAttacks.slots.find(({ enemy }) => enemy === boss);
           if (boss.special?.kind === 'barrage' && slot) {
@@ -144,7 +165,7 @@ async (page) => {
     const bossSeconds = e.run.outcome === 'VICTORY' ? (e.difficulty.time - minutes * 60) : bossLimit;
     bossDeaths = deaths - bossDeaths;
     const ultimates = Object.values(upgrades.skillLevels).filter((level) => level > 5).length;
-    return { rows, marks, maxedAt, minutes, ultimates, bossSeconds, bossDeaths, skills: { ...upgrades.skillLevels } };
+    return { chests, championSeconds, rows, marks, maxedAt, minutes, ultimates, bossSeconds, bossDeaths, skills: { ...upgrades.skillLevels } };
   }, { ...plan, stageId: STAGE_ID, stage: STAGE, bossLimit: BOSS_LIMIT });
 
   const report = [];
@@ -158,12 +179,13 @@ async (page) => {
       maxedAt: mean((r) => r.maxedAt ?? 1),
       ultimates: mean((r) => r.ultimates),
       bossSeconds: mean((r) => r.bossSeconds), bossDeaths: mean((r) => r.bossDeaths),
+      chests: mean((r) => r.chests),
     };
     const misses = Object.entries(TARGETS[plan.mode])
       .filter(([key, [low, high]]) => measured[key] < low || measured[key] > high)
       .map(([key, [low, high]]) => `${key} = ${measured[key]}, cần ${low}..${high}`);
     report.push({
-      plan: `${plan.preset} ${plan.mode}`, isBalanced: misses.length === 0, misses, measured, skills: runs.map((r) => Object.entries(r.skills).filter(([, level]) => level > 0).map(([id, level]) => `${id} ${level}`).join(', ')),
+      plan: `${plan.preset} ${plan.mode}`, isBalanced: misses.length === 0, misses, measured, championSeconds: runs.map((r) => r.championSeconds), skills: runs.map((r) => Object.entries(r.skills).filter(([, level]) => level > 0).map(([id, level]) => `${id} ${level}`).join(', ')),
       minutes: runs[0].rows.map((r) => `${r.minute}: cấp ${r.level}, đợt ${r.wave}, diệt ${r.kills}, dps ${r.dps}, đông nhất ${r.peak}, chết ${r.deaths}, đá ${r.orbs}`),
     });
   }

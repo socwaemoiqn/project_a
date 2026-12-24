@@ -12,7 +12,7 @@ const GAP = 0.12;
 const BORDER = 0.03;
 const COLORS = { fill: 0xe8433c, empty: 0x1a0d0f, border: 0x05100f, eliteBorder: 0xc9a552 } as const;
 
-/** Mỗi con một vec4: phần máu còn lại, độ mờ, bề rộng, bề cao. Bề cao âm là tinh anh, viền vàng. */
+/** Mỗi con một vec4: phần máu còn lại, độ mờ, bề rộng, bề cao. Bề cao âm là quái to hoặc tinh anh, viền vàng. */
 const VERTEX = /* glsl */ `
   attribute vec4 aBar;
   varying vec4 vBar;
@@ -88,14 +88,14 @@ export class EnemyHealthBars {
 
   /** @param top độ cao của đỉnh hình quái so với bàn chân */
   add(enemy: Enemy, top: number, billboard: THREE.Quaternion): void {
-    const isElite = enemy.definition.rank === 'elite';
-    const { width, height } = ENEMY_HEALTH_BAR[isElite ? 'elite' : 'minion'];
+    const { rank } = enemy.definition;
+    const { width, height } = ENEMY_HEALTH_BAR[rank === 'boss' ? 'champion' : rank];
     // Dịch theo trục đứng của tấm phẳng, không phải trục y, vì hình quái ngả theo camera.
     this.up.set(0, 1, 0).applyQuaternion(billboard);
     this.position.set(enemy.position.x, enemy.lift, enemy.position.z).addScaledVector(this.up, top + GAP + height / 2);
     this.mesh.setMatrixAt(this.count, this.matrix.compose(this.position, billboard, this.scale.set(width, height, 1)));
-    const opacity = Math.min(1, enemy.healthBarTime / ENEMY_HEALTH_BAR.fade);
-    this.bars.setXYZW(this.count, enemy.currentHp / enemy.maxHp, opacity, width, isElite ? -height : height);
+    const opacity = enemy.championId ? 1 : Math.min(1, enemy.healthBarTime / ENEMY_HEALTH_BAR.fade);
+    this.bars.setXYZW(this.count, enemy.currentHp / enemy.maxHp, opacity, width, rank === 'minion' ? height : -height);
     this.count++;
   }
 

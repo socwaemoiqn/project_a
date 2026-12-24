@@ -79,6 +79,7 @@ function play(name) {
       engine.tick(now);
       if (engine.run.isLevelingUp) bus.emit('cmd:upgrade', { index: i % 3 });
       if (engine.run.isLevelingUp) bus.emit('cmd:upgrade', { index: 0 });
+      if (engine.run.isOpeningChest) bus.emit('cmd:chest-close', {});
       mix(player.position.x); mix(player.position.z); mix(player.currentHp);
       mix(engine.combat.kills); mix(upgrades.xp); mix(upgrades.level); mix(seed);
       for (const enemy of enemies.active) {

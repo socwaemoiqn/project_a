@@ -19,6 +19,8 @@ export interface RunFeedbackContext {
 
 /** Các tiếng lặp dày không được phát sát nhau hơn mức này, tính bằng giây thực. */
 const SOUND_GAP = 0.06;
+/** Bán kính vòng nổ khi tinh anh chết. Chỉ là hình ảnh. */
+const CHAMPION_BLAST = 2.5;
 
 /** Hình ảnh, âm thanh và rung cho những việc chung của ván. Phản hồi cho hành động của nhân vật nằm ở `PlayerActions`. */
 export function connectRunFeedback(events: RunEvents, { audio, vfx, shake, now }: RunFeedbackContext): void {
@@ -40,9 +42,16 @@ export function connectRunFeedback(events: RunEvents, { audio, vfx, shake, now }
   };
 
   events.on('enemy:killed', (enemy) => {
-    if (enemy.isBoss) roar(enemy);
-    else playSlay();
+    if (enemy.isBoss) {
+      roar(enemy);
+      return;
+    }
+    playSlay();
+    if (!enemy.championId) return;
+    vfx.bossBlast(enemy.position.x, enemy.position.z, CHAMPION_BLAST, enemy.definition.color);
+    shake(0.5);
   });
+  events.on('champion:appeared', () => audio.play('champion'));
   events.on('xp:collected', playGem);
   events.on('item:used', (id) => audio.play(ITEMS[id].sound));
   events.on('wave:started', () => audio.play('wave'));

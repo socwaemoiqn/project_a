@@ -47,6 +47,9 @@ async function openGame(page) {
           if (!engine.run.isLevelingUp) engine.run.offerUpgrades();
           if (engine.run.isLevelingUp) engine.bus.emit('cmd:upgrade', { index: 0 });
         }
+        // Rương mở và đóng ngay, vì ở đây không có ai bấm.
+        engine.run.offerPending();
+        engine.run.closeChest();
         engine.simulate(1 / 60);
       }
       engine.lastTime = performance.now();
@@ -353,6 +356,171 @@ test('không chồng đòn: hai con cùng có đòn phủ rộng thì chờ nhau
   });
   assert.equal(run.overlaps, 0);
   assert.ok(run.started.barrage >= 2 && run.started.nova >= 2, JSON.stringify(run.started));
+});
+
+test('tinh anh: ra đúng lịch, viền sáng, chết thì rơi rương cả khi sân đầy vật phẩm hay còn ở ngoài tường', async (page) => {
+  await start(page);
+  const run = await page.evaluate(() => {
+    const { player, skills, enemies, chests, items, difficulty, combat } = engine;
+    skills.update = () => {};
+    player.isImmortal = true;
+    const alive = () => enemies.active.filter((enemy) => enemy.championId && enemy.isAlive);
+    window.drive(44);
+    const early = alive().length;
+    window.drive(2);
+    const [champion] = alive();
+    const minion = enemies.active.find((enemy) => !enemy.championId);
+    const seen = {
+      early, count: alive().length, id: champion.championId, kinds: champion.specials.map(({ kind }) => kind), size: champion.size,
+      hp: champion.maxHp / difficulty.scaleFor('champion').hp, minion: [minion?.championId ?? null, minion?.size ?? 1],
+    };
+    // Sân đã đủ vật phẩm, và tinh anh chết ở ngoài tường.
+    while (items.items.acquire()) { /* lấp đầy */ }
+    champion.position.set(40, 0, -40);
+    combat.hurt(champion, { damage: 1e6, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash', 'slash');
+    const [chest] = chests.active;
+    // Đứng ở góc đối diện thì rương mới nằm ngoài khung hình.
+    player.position.set(-9, 0, 9);
+    return { ...seen, chests: chests.active.length, isInside: engine.arena.isInside(chest.position, 0.5) };
+  });
+  assert.deepEqual(run, {
+    early: 0, count: 1, id: 'lang_vuong', kinds: ['pounce', 'pounce'], size: 1.6, hp: 220, minion: [null, 1], chests: 1, isInside: true,
+  });
+  await page.waitForFunction(() => engine.offscreen.indicators.chestAngle < 0);
+  await page.waitForFunction(() => document.querySelector('.enemy-arrow[data-mark="chest"]').style.opacity === '1');
+});
+
+test('tinh anh: sân kín quái vẫn có chỗ, boss tới thì con chưa ra bị bỏ, chơi lại thì lịch về đầu', async (page) => {
+  await start(page);
+  const run = await page.evaluate(() => {
+    const { player, skills, enemies, spawner, champions, bus } = engine;
+    skills.update = () => {};
+    player.isImmortal = true;
+    const alive = () => enemies.active.filter((enemy) => enemy.championId && enemy.isAlive).length;
+    window.drive(3);
+    spawner.burst(500);
+    const isFull = enemies.active.length === enemies.capacity;
+    bus.emit('cmd:champion', {});
+    window.drive(1);
+    const summoned = alive();
+    spawner.startBossPhase();
+    window.drive(6);
+    engine.difficulty.advance(60);
+    window.drive(1);
+    const afterBoss = alive();
+    bus.emit('cmd:restart', {});
+    return { isFull, summoned, hasBoss: afterBoss === 1, next: champions.next, waiting: champions.waiting.length, chests: engine.chests.active.length };
+  });
+  assert.deepEqual(run, { isFull: true, summoned: 1, hasBoss: true, next: 0, waiting: 0, chests: 0 });
+});
+
+test('rương: chỉ nâng thứ đang có, tối thượng trước, thẻ lên cấp đi trước, bỏ qua hiệu ứng không đổi thưởng', async (page) => {
+  await start(page);
+  await page.evaluate(() => {
+    const { upgrades, chests, player, events, bus } = engine;
+    engine.spawner.setEnabled(false);
+    for (const id of Object.keys(upgrades.skillLevels)) upgrades.skillLevels[id] = 0;
+    upgrades.skillLevels.ngu_kiem = 5;
+    upgrades.skillLevels.thien_loi = 2;
+    for (const id of Object.keys(upgrades.passiveLevels)) upgrades.passiveLevels[id] = 1;
+    window.random = Math.random;
+    // Số lớn nhất là bậc cao nhất.
+    Math.random = () => 0.999;
+    window.offers = [];
+    bus.on('chest:change', (event) => event && window.offers.push(event));
+    chests.drop(player.position.x, player.position.z);
+    // Chạm rương đúng lúc lên cấp.
+    window.setTimeout(() => events.emit('xp:collected', upgrades.xpNeeded), 0);
+  });
+  await page.waitForSelector('.levelup-card kbd');
+  assert.equal(await page.locator('.chest').count(), 0);
+  await page.waitForTimeout(450);
+  await page.keyboard.press('Digit1');
+  await page.waitForSelector('.chest');
+  const opened = await look(page, () => ({
+    time: engine.difficulty.time, frozen: engine.run.isFrozen, offer: window.offers[0], levels: { ...engine.upgrades.skillLevels, ...engine.upgrades.passiveLevels },
+  }));
+  assert.equal(opened.frozen, true);
+  assert.equal(opened.offer.tier, 2);
+  assert.equal(opened.offer.rewards.length, 3);
+  assert.deepEqual(opened.offer.rewards[0], { kind: 'skill', id: 'ngu_kiem', level: 6 });
+  assert.ok(opened.offer.rewards.every(({ level }) => level > 1));
+  assert.equal(await page.locator('.chest .levelup-card').count(), 0);
+  // Tạm dừng không được chen vào.
+  await page.keyboard.press('Escape');
+  assert.equal(await look(page, () => engine.run.isPaused), false);
+  await page.waitForTimeout(450);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.querySelectorAll('.chest .levelup-card').length === 3);
+  const levels = await look(page, () => ({ ...engine.upgrades.skillLevels, ...engine.upgrades.passiveLevels }));
+  assert.deepEqual(levels, opened.levels);
+  await page.waitForTimeout(450);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => !document.querySelector('.chest') && !engine.run.isFrozen);
+  assert.equal(await look(page, () => window.offers.length), 1);
+});
+
+test('rương: vòng quay chỉ gồm thứ có thể trúng, dừng đúng phần thưởng, tiếng theo từng nhịp', async (page) => {
+  await start(page);
+  await page.evaluate(() => {
+    const { upgrades, chests, player, bus } = engine;
+    engine.spawner.setEnabled(false);
+    for (const id of Object.keys(upgrades.skillLevels)) upgrades.skillLevels[id] = 0;
+    upgrades.skillLevels.ngu_kiem = 2;
+    upgrades.skillLevels.thien_loi = 2;
+    for (const id of Object.keys(upgrades.passiveLevels)) upgrades.passiveLevels[id] = 0;
+    upgrades.passiveLevels.maxHp = 1;
+    // Bậc Ngọc, hai phần thưởng.
+    Math.random = () => 0.8;
+    window.cues = [];
+    window.landed = [];
+    bus.on('chest:change', (event) => { if (event) window.offer = event; });
+    bus.on('cmd:chest-cue', (cue) => {
+      window.cues.push(cue.kind);
+      if (cue.kind !== 'land') return;
+      // Ô nằm cao nhất trên màn hình là ô kim đang chỉ.
+      const slots = [...document.querySelectorAll('.chest-slot')].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+      window.landed.push([slots[0].dataset.landed, slots[0].querySelector('path').getAttribute('d')]);
+    });
+    chests.drop(player.position.x, player.position.z);
+  });
+  await page.waitForSelector('.chest-wheel');
+  assert.equal(await page.locator('.chest-slot').count(), 6);
+  // Đang quay thì rương còn đóng, HUD của trận ẩn đi và tỉ lệ đang hiện.
+  const state = () => page.evaluate(() => [
+    document.querySelector('.chest-stage').dataset.open, getComputedStyle(document.querySelector('.battle-hud')).opacity,
+    getComputedStyle(document.querySelector('.chest-odds')).visibility,
+  ]);
+  assert.deepEqual(await state(), ['false', '0', 'visible']);
+  await page.waitForFunction(() => document.querySelectorAll('.chest .levelup-card').length === 2, null, { timeout: 15000 });
+  const run = await look(page, () => ({
+    cues: window.cues, ids: window.offer.candidates.map(({ id }) => id).sort(), landed: window.landed,
+    won: [...document.querySelectorAll('.chest .levelup-card svg path')].map((path) => path.getAttribute('d')),
+  }));
+  assert.deepEqual(await state(), ['true', '0', 'hidden']);
+  assert.deepEqual(run.cues, ['tier', 'tier', 'spin', 'land', 'spin', 'land', 'lid']);
+  assert.deepEqual(run.ids, ['maxHp', 'ngu_kiem', 'thien_loi']);
+  assert.deepEqual(run.landed, run.won.map((path) => ['true', path]));
+});
+
+test('rương: mọi thứ tối đa thì hồi máu, tự bật nắp, và chơi lại giữa lúc mở thì đóng bảng', async (page) => {
+  await start(page);
+  await page.evaluate(() => {
+    const { upgrades, chests, player } = engine;
+    engine.spawner.setEnabled(false);
+    for (const id of Object.keys(upgrades.skillLevels)) upgrades.skillLevels[id] = upgrades.skillLevels[id] > 0 ? 6 : 0;
+    for (const id of Object.keys(upgrades.passiveLevels)) upgrades.passiveLevels[id] = 5;
+    player.refreshModifiers();
+    player.receiveHit({ damage: 60, knockback: 0, directionX: 1, directionZ: 0 });
+    window.hpBefore = player.currentHp;
+    chests.drop(player.position.x, player.position.z);
+  });
+  await page.waitForSelector('.chest');
+  await page.waitForSelector('.chest .levelup-hint');
+  assert.ok(await look(page, () => engine.player.currentHp > window.hpBefore));
+  await page.evaluate(() => engine.bus.emit('cmd:restart', {}));
+  await page.waitForFunction(() => !document.querySelector('.chest'));
+  assert.equal(await look(page, () => engine.run.isFrozen), false);
 });
 
 test('phản đạn: đỡ hoàn hảo thì đạn bay về boss, không ngắt đòn, đỡ thường thì đạn mất', async (page) => {

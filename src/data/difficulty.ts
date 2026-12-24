@@ -10,12 +10,12 @@ export interface Curve {
   quadratic: number;
 }
 
-/** `minion` là quái thường, `elite` là quái to và ít, `boss` đứng một mình. */
-export type EnemyRank = 'minion' | 'elite' | 'boss';
+/** `minion` là quái thường, `elite` là quái to và ít, `champion` là tinh anh ra theo lịch của màn, `boss` đứng một mình. */
+export type EnemyRank = 'minion' | 'elite' | 'champion' | 'boss';
 
 /** Hệ số nhân máu và sát thương của quái theo mức áp lực. */
 export const POWER_CURVE: Readonly<Record<'hp' | 'damage', Curve>> = {
-  hp: { base: 1, linear: 0, quadratic: 0.0095 },
+  hp: { base: 1, linear: 0, quadratic: 0.0108 },
   damage: { base: 1, linear: 0.01, quadratic: 0 },
 };
 
@@ -23,6 +23,8 @@ export const POWER_CURVE: Readonly<Record<'hp' | 'damage', Curve>> = {
 export const RANK_GROWTH: Readonly<Record<EnemyRank, Readonly<Record<'hp' | 'damage', number>>>> = {
   minion: { hp: 1, damage: 1 },
   elite: { hp: 1.15, damage: 1 },
+  // Tinh anh bị cả bộ kỹ năng dồn vào, mà sát thương của người chơi tăng nhanh hơn máu quái thường nhiều.
+  champion: { hp: 6, damage: 0.8 },
   // Boss dùng lại ở đợt sau phải trâu hơn hẳn, nhưng không được giết người chơi bằng một đòn.
   boss: { hp: 1.3, damage: 0.7 },
 };

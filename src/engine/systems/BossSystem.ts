@@ -8,7 +8,7 @@ import { BOSS_FLOW } from '../../data/stages';
 import type { CharacterController } from '../character/CharacterController';
 import type { ObjectPool } from '../core/ObjectPool';
 import type { RunEvents } from '../core/RunEvents';
-import type { Enemy } from '../entities/Enemy';
+import { makeRoom, type Enemy } from '../entities/Enemy';
 import type { ArenaBuilder } from '../sandbox/ArenaBuilder';
 import type { DifficultySystem } from './DifficultySystem';
 import type { FrameContext, GameSystem } from './GameSystem';
@@ -69,8 +69,7 @@ export class BossSystem implements GameSystem {
     const { enemies } = this.context;
     const boss = enemies.acquire();
     if (!boss) {
-      // Sân đã kín: dọn một con cho boss có chỗ, rồi thử lại khi nó tan biến xong.
-      if (enemies.active.every((enemy) => enemy.isAlive)) enemies.active[0]?.vanish();
+      makeRoom(enemies);
       return;
     }
     this.place(boss, id);

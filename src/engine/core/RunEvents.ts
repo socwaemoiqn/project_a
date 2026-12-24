@@ -1,9 +1,10 @@
 /**
- * @file Sự kiện nội bộ của ván: quái chết, đổi giai đoạn, boss, nhặt đồ, lên cấp, kết thúc.
+ * @file Sự kiện nội bộ của ván: quái chết, đổi giai đoạn, tinh anh, boss, nhặt đồ và rương, lên cấp, kết thúc.
  * Các hệ thống trong src/engine/systems/ và `RunFlow` phát; `SandboxEngine`, `RunFlow`, `runFeedback`, `ItemSystem` và `PickupSystem` nghe.
  * Không dùng cho UI, việc đó thuộc `EventBus`.
  */
 import type { BossId } from '../../data/enemies';
+import type { ChampionId } from '../../data/champions';
 import type { ItemId } from '../../data/items';
 import type { Enemy } from '../entities/Enemy';
 import type { FlowPhase } from './EventBus';
@@ -26,6 +27,10 @@ export interface RunEventMap {
   'boss:landed': Enemy;
   /** Một con vừa tụt xuống ngưỡng máu của một giai đoạn trong `phases` và bắt đầu gầm. */
   'enemy:phase': Enemy;
+  /** Tinh anh vừa ra, còn ở ngoài tầm nhìn. */
+  'champion:appeared': ChampionId;
+  /** Người chơi vừa chạm vào một rương. `RunFlow` mở nó ở đầu frame sau. */
+  'chest:collected': null;
   'xp:collected': number;
   /** Vật phẩm đã được nhặt và có tác dụng. */
   'item:used': ItemId;

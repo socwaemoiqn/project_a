@@ -79,6 +79,21 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     ],
     related: ['src/data/enemies.json', 'src/schema/dataSchema.ts', 'src/engine/entities/enemyArt.ts', 'src/engine/systems/SpawnSystem.ts', 'src/engine/systems/CombatSystem.ts'],
   },
+  'src/data/champions.json': {
+    summary: 'Chỉ số của từng tinh anh: mượn hình con quái nào, to gấp mấy lần, máu và đòn riêng thêm vào.',
+    tweaks: ['Trâu hay yếu: maxHp, là máu lúc mở màn.', 'Trường nào không ghi thì lấy của con gốc trong enemies.json.', 'Đòn riêng: specials, cùng khuôn với enemies.json.'],
+    related: ['src/data/champions.ts', 'src/data/enemies.json', 'src/data/stages.ts'],
+  },
+  'src/data/champions.ts': {
+    summary: 'Khuôn của champions.json và chỗ ghép số liệu tinh anh với con quái gốc.',
+    tweaks: ['Tinh anh nặng và đứng vững tới đâu: hàm build.'],
+    related: ['src/data/champions.json', 'src/data/enemies.ts', 'src/engine/systems/ChampionSystem.ts', 'src/engine/entities/Enemy.ts'],
+  },
+  'src/data/chests.ts': {
+    summary: 'Các bậc rương, tỉ lệ ra, số nâng cấp mỗi bậc, nhịp mở và tầm chạm.',
+    tweaks: ['Tỉ lệ và phần thưởng: CHEST_TIERS, các chance cộng lại bằng 1.', 'Mở nhanh hay chậm: CHEST_STEP.', 'Vòng quay lâu mau, mấy vòng: CHEST_WHEEL.', 'Lại gần bao nhiêu thì mở: CHEST_REACH.'],
+    related: ['src/engine/systems/ChestSystem.ts', 'src/engine/sandbox/RunFlow.ts', 'src/components/ChestModal.tsx'],
+  },
   'src/data/items.ts': {
     summary: 'Vật phẩm hiếm rơi từ quái: Đan Dược hồi máu và Tụ Linh Phù hút hết Linh Thạch.',
     tweaks: ['Tỉ lệ rơi và thời gian chờ giữa hai lần rơi: ITEMS.', 'Tác dụng và lượng máu hồi: trường effect trong ITEMS.', 'Tầm nhặt: ITEM_REACH.'],
@@ -265,6 +280,16 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Bản cảm ứng của cấp độ, thanh XP, đồng hồ và các ô kỹ năng thường. Trên máy tính thì ẩn.',
     tweaks: ['Vị trí, màu và cỡ: .progress-hud, .xp-meter, .stage-timer, .skill-slot trong global.css.'],
     related: ['src/components/upgradeIcons.tsx', 'src/engine/core/EventBus.ts', 'src/styles/global.css'],
+  },
+  'src/components/ChestModal.tsx': {
+    summary: 'Bảng mở rương: rương đóng đổi màu qua từng bậc, vòng quay dừng ở từng phần thưởng, rồi rương bật nắp và hiện thẻ. Game đứng yên trong lúc mở.',
+    tweaks: ['Nhịp nhảy bậc: CHEST_STEP trong chests.ts.', 'Vòng quay: CHEST_WHEEL trong chests.ts.', 'Tiếng: playChest trong AudioSFX.ts.', 'Hình dáng: các class .chest-* trong global.css.', 'Chờ bao lâu mới nhận phím: INPUT_DELAY.'],
+    related: ['src/data/chests.ts', 'src/components/UpgradeCardBody.tsx', 'src/engine/sandbox/RunFlow.ts'],
+  },
+  'src/components/UpgradeCardBody.tsx': {
+    summary: 'Phần ruột của một thẻ nâng cấp, dùng chung cho bảng lên cấp và bảng mở rương.',
+    tweaks: ['Tên và mô tả: upgrades và ultimates trong locale.ts.', 'Nhãn chỉ số: skillStats, passiveStats trong locale.ts.'],
+    related: ['src/components/LevelUpModal.tsx', 'src/components/ChestModal.tsx'],
   },
   'src/components/LevelUpModal.tsx': {
     summary: 'Bảng chọn 1 trong 3 công pháp khi lên cấp, bằng chuột hoặc phím 1, 2, 3. Có hàng kỹ năng và tu vi đang có. Game đứng yên trong lúc chọn.',
@@ -509,6 +534,16 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Vòng đời của boss: cảnh báo, giáng lâm cạnh người chơi, rồi giao chiến. Boss dùng chung pool với bầy quái.',
     tweaks: ['Thời gian cảnh báo và chỗ rơi: BOSS_FLOW trong stages.ts.', 'Máu, đòn đánh: enemies.json.'],
     related: ['src/data/stages.ts', 'src/data/enemies.ts', 'src/engine/systems/SpawnSystem.ts', 'src/engine/systems/EnemyAttackSystem.ts'],
+  },
+  'src/engine/systems/ChampionSystem.ts': {
+    summary: 'Thả tinh anh theo lịch của màn, ngoài tầm nhìn.',
+    tweaks: ['Ra lúc nào, con nào: champions trong STAGES.', 'Máu và đòn đánh: champions.json.'],
+    related: ['src/data/stages.ts', 'src/data/champions.ts', 'src/engine/systems/SpawnSystem.ts', 'src/engine/systems/ChestSystem.ts'],
+  },
+  'src/engine/systems/ChestSystem.ts': {
+    summary: 'Rương trên sân: tinh anh chết thì rơi, nằm chờ tới khi người chơi chạm vào.',
+    tweaks: ['Hình rương trên sân: ART, PALETTE.', 'Bậc và tỉ lệ không nằm ở đây mà ở chests.ts.'],
+    related: ['src/data/chests.ts', 'src/engine/sandbox/RunFlow.ts', 'src/components/ChestModal.tsx'],
   },
   'src/engine/systems/EnemyAuraSystem.ts': {
     summary: 'Lửa bốc quanh những con quái và boss đang ở giai đoạn nổi giận.',

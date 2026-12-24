@@ -3,12 +3,13 @@
  * Thẻ do `UpgradeSystem` bốc và gửi qua `levelup:change`. Game đứng yên cho tới khi bảng gửi `cmd:upgrade` hoặc `cmd:skip`.
  */
 import { useEffect, useRef, useState } from 'react';
-import type { Strings, SkillStat } from '../data/locale';
-import { PASSIVE_IDS, PASSIVES, ULTIMATE_PASSIVE_LEVEL, type PassiveId, type UpgradeChoice } from '../data/upgrades';
+import type { Strings } from '../data/locale';
+import { PASSIVE_IDS, ULTIMATE_PASSIVE_LEVEL, type PassiveId, type UpgradeChoice } from '../data/upgrades';
 import type { PresetId } from '../data/characterConfig';
 import { SKILL_IDS, SKILLS, type SkillId } from '../data/skills';
 import type { EngineEvents, EventBus, LevelUpOffer } from '../engine/core/EventBus';
 import { ActionIcon } from './actionIcons';
+import { isUltimateChoice, UpgradeCardBody } from './UpgradeCardBody';
 import { UpgradeIcon } from './upgradeIcons';
 
 interface LevelUpModalProps {
@@ -23,13 +24,6 @@ const CHOICE_KEYS: Readonly<Record<string, number>> = {
 };
 
 type Progress = EngineEvents['progress:change'];
-
-/** Một chỉ số trên thẻ. `from` chỉ có khi đang nâng cấp thứ đã có. */
-interface StatLine {
-  label: string;
-  from?: string;
-  to: string;
-}
 
 /** Bảng chọn công pháp khi lên cấp. Game đứng yên cho tới khi gửi `cmd:upgrade` hoặc `cmd:skip`. */
 export function LevelUpModal({ bus, strings }: LevelUpModalProps) {
@@ -85,8 +79,7 @@ export function LevelUpModal({ bus, strings }: LevelUpModalProps) {
         {/* `key` theo lượt, nên lên hai cấp liền thì thẻ mới hiện lại từ đầu. */}
         <div key={offer.turn} className="levelup-cards">
           {offer.choices.map((choice, index) => {
-            const isUltimate = choice.kind === 'skill' && choice.level > SKILLS[choice.id].levels.length;
-            const { name, text } = isUltimate ? strings.ultimates[choice.id] : strings.upgrades[choice.id];
+            const isUltimate = isUltimateChoice(choice);
             const partner = isUltimate ? null : ultimatePartner(choice, progress);
             return (
               <button
@@ -97,15 +90,7 @@ export function LevelUpModal({ bus, strings }: LevelUpModalProps) {
                 onClick={afterDelay(() => bus.emit('cmd:upgrade', { index }))}
               >
                 <kbd>{index + 1}</kbd>
-                <UpgradeIcon id={choice.id} />
-                <strong>{name}</strong>
-                <em>{isUltimate ? strings.ultimate : choice.level === 1 ? strings.newUpgrade : `${strings.level} ${choice.level - 1} → ${choice.level}`}</em>
-                <span>{text}</span>
-                <ul>
-                  {describe(choice, strings).map(({ label, from, to }) => (
-                    <li key={label}>{label} <b>{from !== undefined && <i>{from} → </i>}{to}</b></li>
-                  ))}
-                </ul>
+                <UpgradeCardBody choice={choice} strings={strings} />
                 {partner && (
                   <small data-owned={partner.isOwned || undefined}>
                     {strings.ultimateWith} {strings.upgrades[partner.id].name}{partner.isOwned && ` (${strings.partnerOwned})`}
@@ -162,26 +147,4 @@ function ultimatePartner(choice: UpgradeChoice, { skills, passives }: Progress):
   }
   const id = SKILL_IDS.find((skill) => SKILLS[skill].ultimate.passive === choice.id);
   return id && skills[id] <= SKILLS[id].levels.length ? { id, isOwned: skills[id] > 0 } : null;
-}
-
-/** Các dòng chỉ số thay đổi, đọc thẳng từ dữ liệu nên luôn khớp với game. */
-function describe(choice: UpgradeChoice, strings: Strings): StatLine[] {
-  if (choice.kind === 'passive') {
-    // Các cấp cộng dồn, nên ghi tổng ở cấp cũ và cấp mới.
-    const total = (level: number): string => {
-      const percent = Math.round(PASSIVES[choice.id].perLevel * level * 100);
-      return `${percent > 0 ? '+' : ''}${percent}%`;
-    };
-    const { level } = choice;
-    return [{ label: strings.passiveStats[choice.id], from: level > 1 ? total(level - 1) : undefined, to: total(level) }];
-  }
-  const { levels: normal, ultimate } = SKILLS[choice.id];
-  const levels: readonly Partial<Record<SkillStat, number>>[] = [...normal, ultimate.stats];
-  const next = levels[choice.level - 1];
-  const previous = levels[choice.level - 2];
-  return (Object.keys(next) as SkillStat[])
-    // Chỉ số không có nhãn, như góc xoè, thì không cần cho người chơi biết.
-    .filter((stat) => stat in strings.skillStats)
-    .filter((stat) => !previous || previous[stat] !== next[stat])
-    .map((stat) => ({ label: strings.skillStats[stat], from: previous?.[stat]?.toString(), to: String(next[stat]) }));
 }
