@@ -1,3 +1,7 @@
+/**
+ * @file Toàn bộ chữ hiển thị trên UI, bằng tiếng Việt (mặc định) và tiếng Anh.
+ * Các component trong src/components/ đọc chữ từ đây. Thêm chữ mới thì khai báo trong `Strings` rồi viết đủ cả hai ngôn ngữ.
+ */
 import type { CameraSettingKey } from './cameraConfig';
 import type { PresetId, TriggerAction } from './characterConfig';
 import type { BossId } from './enemies';
@@ -29,7 +33,8 @@ export interface Strings {
   gameOverText: string;
   /** Nhãn của đồng hồ màn, trong ván và ở bảng tổng kết. */
   time: string;
-  bosses: Record<BossId, { name: string; warning: string }>;
+  /** `enraged` hiện lúc boss gầm lên và sang mỗi giai đoạn sau. */
+  bosses: Record<BossId, { name: string; warning: string; enraged: string }>;
   debug: string;
   summonBoss: string;
   immortal: string;
@@ -142,6 +147,8 @@ export interface Strings {
   /** Tên của đòn chém và chiêu riêng trong bảng sát thương. */
   slash: string;
   slam: string;
+  /** Đạn bay ngược về nhờ đỡ hoàn hảo, trong bảng sát thương. */
+  reflect: string;
 }
 
 const vi: Strings = {
@@ -158,7 +165,7 @@ const vi: Strings = {
   gameOver: 'Bại trận',
   gameOverText: 'Bạn đã ngã xuống trước bầy yêu ma.',
   time: 'Thời gian',
-  bosses: { cuu_u_yeu_vuong: { name: 'Cửu U Yêu Vương', warning: 'Yêu Vương Giáng Lâm!' } },
+  bosses: { cuu_u_yeu_vuong: { name: 'Cửu U Yêu Vương', warning: 'Yêu Vương Giáng Lâm!', enraged: 'Yêu Vương Nổi Giận!' } },
   debug: 'Debug',
   summonBoss: 'Gọi boss ngay',
   immortal: 'Bất tử',
@@ -298,6 +305,7 @@ const vi: Strings = {
   damageTotal: 'Tổng',
   slash: 'Đòn chém',
   slam: 'Chiêu riêng',
+  reflect: 'Phản đạn',
 };
 
 const en: Strings = {
@@ -314,7 +322,7 @@ const en: Strings = {
   gameOver: 'Defeated',
   gameOverText: 'You fell before the horde.',
   time: 'Time',
-  bosses: { cuu_u_yeu_vuong: { name: 'Nine Nether Demon King', warning: 'The Demon King descends!' } },
+  bosses: { cuu_u_yeu_vuong: { name: 'Nine Nether Demon King', warning: 'The Demon King descends!', enraged: 'The Demon King is enraged!' } },
   debug: 'Debug',
   summonBoss: 'Summon the boss now',
   immortal: 'Immortal',
@@ -454,6 +462,7 @@ const en: Strings = {
   damageTotal: 'Total',
   slash: 'Slash',
   slam: 'Signature move',
+  reflect: 'Reflected shots',
 };
 
 export const DEFAULT_LANG: Lang = 'vi';

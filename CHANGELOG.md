@@ -4,6 +4,20 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.32.1 - 2026-12-24 21:03 - Giai đoạn nổi giận dùng chung cho mọi boss
+
+- [Công cụ dev] Mỗi boss hoặc quái có thể có nhiều giai đoạn nổi giận, khai báo ở `phases` trong `enemies.json`. Trường nào bỏ trống thì lấy từ bộ số chung, kể cả độ to, ánh đỏ và lửa bốc. Lối chơi của Yêu Vương không đổi.
+- [Công cụ dev] Đòn phủ rộng có cờ `isExclusive` để không bao giờ chồng lên nhau, kể cả khi sân có hai boss. Con chờ lâu nhất được ra đòn trước.
+- [Giao diện] Thanh máu boss hiện một vạch cho mỗi giai đoạn còn lại.
+
+## 0.32.0 - 2026-12-24 20:56 - Yêu Vương nổi giận và Phản đạn
+
+- [Tính năng] Cửu U Yêu Vương có giai đoạn 2. Còn 50% máu thì nó gầm lên 1,2 giây, đẩy lùi người chơi và thổi tan đạn đang bay, rồi chạy nhanh hơn và nghỉ giữa các đòn ngắn hơn. Máu dừng ở mốc 50% cho tới khi gầm xong, nên không đòn nào bỏ qua được giai đoạn này.
+- [Tính năng] Đòn mới Cửu U Huyết Trận: năm vòng đỏ hiện lần lượt quanh người chơi rồi nổ, mỗi vòng báo trước 1 giây. Chạy bộ liên tục là né được. Đòn này không ra khi đạn của Yêu Vương còn đang bay.
+- [Tính năng] Phản đạn: đỡ hoàn hảo một viên đạn thì nó bay ngược về Yêu Vương và gây sát thương, không ngắt đòn. Bảng tổng kết có dòng riêng.
+- [Giao diện] Thanh máu boss có vạch ở mốc 50%, và đổi sang màu lửa khi nổi giận. Yêu Vương to hơn, ửng đỏ và bốc lửa.
+- [Sửa lỗi] Bị một viên đạn hạ gục khi nhiều viên khác còn đang bay không còn gây lỗi trong khung hình đó.
+
 ## 0.31.0 - 2026-12-24 20:26 - Chém được mọi hướng
 
 - [Tính năng] Đòn chém trúng theo đủ mọi hướng, không chỉ trái và phải. Chuột trái chém đúng về phía con trỏ, phím J chém theo hướng đang đi, đứng yên thì theo hướng mặt. Vệt kiếm khí xoay theo hướng chém. Sát thương, tầm và độ rộng của nhát chém không đổi.

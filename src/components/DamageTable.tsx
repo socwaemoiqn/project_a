@@ -1,3 +1,7 @@
+/**
+ * @file Bảng sát thương theo nguồn trong màn hình tổng kết cuối ván.
+ * Số liệu do `DamageLedger` của engine gom; tên nguồn lấy từ locale.ts.
+ */
 import type { Lang, Strings } from '../data/locale';
 import type { DamageSource } from '../data/skills';
 import type { DamageEntry } from '../engine/systems/DamageLedger';
@@ -9,7 +13,7 @@ interface DamageTableProps {
 }
 
 function nameOf(source: DamageSource, strings: Strings): string {
-  if (source === 'slash' || source === 'slam' || source === 'dragon' || source === 'bagua') return strings[source];
+  if (source === 'slash' || source === 'reflect' || source === 'slam' || source === 'dragon' || source === 'bagua') return strings[source];
   return strings.upgrades[source].name;
 }
 

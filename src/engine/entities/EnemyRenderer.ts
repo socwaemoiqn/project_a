@@ -1,3 +1,7 @@
+/**
+ * @file Vẽ cả bầy quái và boss, mỗi loại một `InstancedMesh`, cùng bóng tiếp xúc dưới chân.
+ * Chỉ đọc trạng thái từ `Enemy`. Hình lấy từ enemyArt; stencil phối hợp với `CharacterPartsFactory` để hiện bóng người chơi bị che.
+ */
 import * as THREE from 'three';
 import { ENEMIES, ENEMY_IDS, type EnemyId } from '../../data/enemies';
 import { ENEMY_STENCIL } from '../character/CharacterPartsFactory';
@@ -96,14 +100,14 @@ export class EnemyRenderer {
       this.position.set(x, enemy.lift, z);
       this.tilt.setFromAxisAngle(EnemyRenderer.FORWARD, -enemy.roll * enemy.facing);
       this.rotation.copy(billboard).multiply(this.tilt);
-      this.scale.set(1 + enemy.squash, 1 - enemy.squash, 1);
+      this.scale.set((1 + enemy.squash) * enemy.size, (1 - enemy.squash) * enemy.size, 1);
       batch.mesh.setMatrixAt(slot, this.matrix.compose(this.position, this.rotation, this.scale));
       const frame = Math.floor(enemy.frameTime) % batch.columns.value;
       batch.sprite.setXYZW(slot, frame, enemy.facing, enemy.flash, enemy.dissolve);
 
       if (enemy.healthBarTime > 0) this.healthBars.add(enemy, batch.top, billboard);
 
-      const size = enemy.radius * 2.7 * (1 - enemy.dissolve);
+      const size = enemy.radius * 2.7 * enemy.size * (1 - enemy.dissolve);
       this.position.set(x, 0.014, z);
       this.scale.set(size, 1, size * 0.6);
       this.blobs.setMatrixAt(i, this.matrix.compose(this.position, this.identity, this.scale));

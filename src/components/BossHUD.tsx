@@ -1,3 +1,7 @@
+/**
+ * @file Phần HUD của boss: chữ cảnh báo giáng lâm, thanh máu, vạch đánh dấu từng giai đoạn và chữ báo nổi giận.
+ * Nghe `boss:warning`, `boss:change` và `telemetry` từ engine. Kiểu dáng nằm ở nhóm `.boss-*` trong global.css.
+ */
 import { useEffect, useRef, useState } from 'react';
 import type { BossId } from '../data/enemies';
 import type { Strings } from '../data/locale';
@@ -8,10 +12,15 @@ interface BossHUDProps {
   strings: Strings;
 }
 
-/** Chữ báo boss giáng lâm, rồi thanh máu của boss ở giữa mép trên. */
+/** Chữ báo boss sang giai đoạn mới hiện chừng này mili giây. */
+const PHASE_NOTICE = 1800;
+
+/** Chữ báo boss giáng lâm hoặc nổi giận, và thanh máu của boss ở giữa mép trên. */
 export function BossHUD({ bus, strings }: BossHUDProps) {
   const [warning, setWarning] = useState<BossId | null>(null);
   const [boss, setBoss] = useState<EngineEvents['boss:change']>(null);
+  const [isNoticeShown, setIsNoticeShown] = useState(false);
+  const phase = boss?.phase ?? 0;
   const bar = useRef<HTMLDivElement>(null);
   const text = useRef<HTMLSpanElement>(null);
 
@@ -26,6 +35,13 @@ export function BossHUD({ bus, strings }: BossHUDProps) {
     return () => subscriptions.forEach((unsubscribe) => unsubscribe());
   }, [bus]);
 
+  useEffect(() => {
+    setIsNoticeShown(phase > 0);
+    if (phase === 0) return;
+    const timer = setTimeout(() => setIsNoticeShown(false), PHASE_NOTICE);
+    return () => clearTimeout(timer);
+  }, [phase]);
+
   // Dữ liệu liên tục: ghi thẳng vào DOM, không re-render.
   useEffect(() => {
     if (!boss) return;
@@ -39,12 +55,14 @@ export function BossHUD({ bus, strings }: BossHUDProps) {
     <>
       <div role="alert">
         {warning && <p className="boss-warning">{strings.bosses[warning].warning}</p>}
+        {boss && isNoticeShown && <p className="boss-warning">{strings.bosses[boss.id].enraged}</p>}
       </div>
       {boss && (
-        <section className="boss-bar" aria-label={strings.bosses[boss.id].name}>
+        <section className="boss-bar" data-enraged={phase > 0} aria-label={strings.bosses[boss.id].name}>
           <h2>{strings.bosses[boss.id].name}</h2>
           <div className="boss-meter">
             <div ref={bar} className="boss-fill" />
+            {boss.phaseMarks.slice(phase).map((mark) => <i key={mark} className="boss-mark" style={{ left: `${mark * 100}%` }} />)}
             <span ref={text} className="xp-text" />
           </div>
         </section>

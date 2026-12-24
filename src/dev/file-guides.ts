@@ -1,3 +1,7 @@
+/**
+ * @file Mô tả từng file trong dự án cho trang dev #/dev: file làm gì, chỉnh được gì, liên quan tới file nào.
+ * `npm run check:docs` kiểm tra danh sách này có khớp với các file thật không.
+ */
 export interface FileGuide {
   /** File làm gì. */
   summary: string;
@@ -57,7 +61,9 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: [
       'Máu, tốc độ, sát thương của từng loại quái: maxHp, moveSpeed, contactDamage.',
       'Ra từ đợt nào, nhiều hay ít: trường spawn. Tăng sức nhanh hay chậm: trường rank.',
-      'Đòn lao, đòn dậm đất, đòn xả đạn: mảng specials. Nhiều đòn thì dùng luân phiên.',
+      'Giai đoạn nổi giận: mảng phases, trường nào vắng thì lấy từ PHASE_DEFAULTS trong enemies.ts.',
+      'Đòn phủ rộng không được chồng lên nhau: isExclusive.',
+      'Đòn lao, đòn dậm đất, đòn xả đạn, vòng nổ quanh người chơi: mảng specials. Nhiều đòn thì dùng luân phiên.',
       'Boss: mục có rank boss, không có spawn.',
       'Ý nghĩa và đơn vị của từng trường: EnemyDefinition và EnemySpecial trong enemies.ts.',
     ],
@@ -174,8 +180,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/locale.ts', 'src/engine/core/EventBus.ts', 'src/styles/global.css'],
   },
   'src/components/BossHUD.tsx': {
-    summary: 'Chữ cảnh báo boss giáng lâm và thanh máu của boss.',
-    tweaks: ['Vị trí, màu, nhịp nháy: .boss-warning, .boss-bar, .boss-meter trong global.css.', 'Tên boss và câu cảnh báo: bosses trong locale.ts.'],
+    summary: 'Chữ báo boss giáng lâm và nổi giận, và thanh máu của boss có vạch đổi giai đoạn.',
+    tweaks: ['Chữ nổi giận hiện bao lâu: PHASE_NOTICE.', 'Vị trí, màu, nhịp nháy: .boss-warning, .boss-bar, .boss-meter, .boss-mark trong global.css.', 'Tên boss và câu cảnh báo: bosses trong locale.ts.'],
     related: ['src/engine/systems/BossSystem.ts', 'src/engine/core/EventBus.ts', 'src/data/locale.ts', 'src/styles/global.css'],
   },
   'src/components/MenuBackdrop.tsx': {
@@ -504,11 +510,17 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Thời gian cảnh báo và chỗ rơi: BOSS_FLOW trong stages.ts.', 'Máu, đòn đánh: enemies.json.'],
     related: ['src/data/stages.ts', 'src/data/enemies.ts', 'src/engine/systems/SpawnSystem.ts', 'src/engine/systems/EnemyAttackSystem.ts'],
   },
+  'src/engine/systems/EnemyAuraSystem.ts': {
+    summary: 'Lửa bốc quanh những con quái và boss đang ở giai đoạn nổi giận.',
+    tweaks: ['Dày hay thưa: embers trong PHASE_DEFAULTS hoặc trong phases của từng con.', 'Bốc cao tới đâu: FLAME.'],
+    related: ['src/data/enemies.ts', 'src/engine/entities/Enemy.ts', 'src/engine/sandbox/VFXManager.ts'],
+  },
   'src/engine/systems/EnemyBulletSystem.ts': {
-    summary: 'Đạn của quái và boss: bay thẳng, bị cột chặn, đỡ được và lướt xuyên qua được.',
+    summary: 'Đạn của quái và boss: bay thẳng, bị cột chặn, đỡ được và lướt xuyên qua được. Đỡ hoàn hảo thì đạn bay ngược về con đã bắn.',
     tweaks: [
       'Số viên, tốc độ, sát thương không nằm ở đây mà ở đòn nova trong enemies.json.',
-      'Hình và màu viên đạn: BULLET, BULLET_COLORS, VISUAL_SCALE.',
+      'Hình và màu viên đạn: BULLET, BULLET_COLORS, VISUAL_SCALE. Đạn phản lại nhuộm theo guardColor của nhân vật.',
+      'Sức mạnh của đạn phản lại: HORDE_COMBAT.reflect trong enemies.ts.',
       'Số đạn tối đa cùng lúc: MAX_BULLETS.',
     ],
     related: ['src/data/enemies.ts', 'src/engine/systems/EnemyAttackSystem.ts', 'src/engine/entities/Projectile.ts', 'src/engine/entities/SpriteBatch.ts'],
@@ -611,7 +623,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/enemies.ts', 'src/engine/systems/enemySpecials.ts', 'src/engine/entities/Enemy.ts', 'src/engine/systems/CombatSystem.ts'],
   },
   'src/engine/systems/enemySpecials.ts': {
-    summary: 'Từng kiểu đòn riêng của quái: vùng cảnh báo, lúc tung đòn, dáng của quái. Hiện có lao tới, dậm đất và xả đạn.',
+    summary: 'Từng kiểu đòn riêng của quái: vùng cảnh báo, lúc tung đòn, dáng của quái. Hiện có lao tới, dậm đất, xả đạn và các vòng nổ quanh người chơi.',
     tweaks: ['Lao sượt qua bao xa vẫn trúng: POUNCE_MARGIN.', 'Con dậm đất nhảy lên lúc nào: SLAM_JUMP.', 'Thêm kiểu đòn: thêm vào EnemySpecial trong enemies.ts rồi thêm mục vào BEHAVIORS.'],
     related: ['src/data/enemies.ts', 'src/engine/systems/EnemyAttackSystem.ts', 'src/engine/entities/Enemy.ts'],
   },

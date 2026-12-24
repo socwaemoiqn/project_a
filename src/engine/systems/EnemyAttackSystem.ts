@@ -1,3 +1,7 @@
+/**
+ * @file Chọn con quái được ra đòn riêng, giữ nhịp chung, vùng cảnh báo, và luật không chồng đòn phủ rộng (`isExclusive`).
+ * Phần riêng của từng kiểu đòn ở enemySpecials.ts, số liệu ở `specials` trong enemies.json.
+ */
 import { HORDE_COMBAT } from '../../data/enemies';
 import type { ObjectPool } from '../core/ObjectPool';
 import type { Enemy } from '../entities/Enemy';
@@ -11,13 +15,16 @@ export interface EnemyAttackContext extends SpecialContext {
 }
 
 const WARNING_COLOR = 0xff2a1f;
+/** Số vùng cảnh báo tạo sẵn, đủ cho một đòn nhiều vòng cùng vài đòn thường. Thiếu thì tự tạo thêm. */
+const IDLE_WARNINGS = 8;
 
 /** Một chỗ ra đòn, dùng lại cho nhiều đòn nối tiếp. `enemy` là null khi chỗ này trống. */
 class AttackSlot {
   enemy: Enemy | null = null;
   hasHit = false;
   volleys = 0;
-  private readonly telegraphs: Telegraph[] = [];
+  /** Các vùng cảnh báo đã hiện, theo thứ tự hiện. */
+  readonly warnings: Telegraph[] = [];
 
   /** @param idle các vùng cảnh báo đang rảnh, dùng chung cho mọi chỗ */
   constructor(private readonly idle: Telegraph[], private readonly createTelegraph: () => Telegraph) {}
@@ -37,15 +44,15 @@ class AttackSlot {
   }
 
   setProgress(progress: number): void {
-    for (const telegraph of this.telegraphs) telegraph.setProgress(progress);
+    for (const telegraph of this.warnings) telegraph.setProgress(progress);
   }
 
   hideWarnings(): void {
-    for (const telegraph of this.telegraphs) {
+    for (const telegraph of this.warnings) {
       telegraph.hide();
       this.idle.push(telegraph);
     }
-    this.telegraphs.length = 0;
+    this.warnings.length = 0;
   }
 
   release(): void {
@@ -56,7 +63,7 @@ class AttackSlot {
   /** Hết vùng rảnh thì tạo thêm, vì không bao giờ được ra đòn mà thiếu cảnh báo. */
   private takeTelegraph(): Telegraph {
     const telegraph = this.idle.pop() ?? this.createTelegraph();
-    this.telegraphs.push(telegraph);
+    this.warnings.push(telegraph);
     return telegraph;
   }
 }
@@ -74,7 +81,7 @@ export class EnemyAttackSystem implements GameSystem {
 
   constructor(private readonly context: EnemyAttackContext) {
     const create = (): Telegraph => context.vfx.createTelegraph(WARNING_COLOR, true);
-    const idle = Array.from({ length: HORDE_COMBAT.maxSpecials }, create);
+    const idle = Array.from({ length: IDLE_WARNINGS }, create);
     this.slots = Array.from({ length: HORDE_COMBAT.maxSpecials }, () => new AttackSlot(idle, create));
   }
 
@@ -109,12 +116,15 @@ export class EnemyAttackSystem implements GameSystem {
 
   /**
    * Bắt đầu tìm từ một chỗ ngẫu nhiên, để không phải lúc nào cũng là con đứng đầu danh sách. Đòn lớn được ưu tiên, nếu
-   * không số đông Yêu Lang luôn giành hết lượt.
+   * không số đông Yêu Lang luôn giành hết lượt; nhiều đòn lớn cùng sẵn sàng thì con chờ lâu nhất đi trước, để hai boss
+   * không giành lượt của nhau.
    */
   private chooseAttacker(): Enemy | null {
     const { player, enemies } = this.context;
     const { active } = enemies;
+    const isBlocked = this.isExclusiveBlocked;
     let chosen: Enemy | null = null;
+    let major: Enemy | null = null;
     const offset = Math.floor(Math.random() * active.length);
     for (let i = 0; i < active.length; i++) {
       const enemy = active[(i + offset) % active.length];
@@ -123,10 +133,18 @@ export class EnemyAttackSystem implements GameSystem {
       const { x, z } = enemy.position;
       const distance = Math.hypot(player.position.x - x, player.position.z - z);
       if (distance < special.minRange || distance > special.maxRange) continue;
-      if (special.isMajor) return enemy;
-      chosen ??= enemy;
+      if (special.isExclusive && isBlocked) continue;
+      if (!special.isMajor) chosen ??= enemy;
+      else if (!major || enemy.specialWait > major.specialWait) major = enemy;
     }
-    return chosen;
+    return major ?? chosen;
+  }
+
+  /** Còn đạn đang bay hoặc một đòn `isExclusive` đang diễn ra, nên chưa được ra thêm đòn loại đó. */
+  private get isExclusiveBlocked(): boolean {
+    if (this.context.bullets.isThreatening) return true;
+    for (const { enemy } of this.slots) if (enemy?.special?.isExclusive) return true;
+    return false;
   }
 
   private advance(slot: AttackSlot, enemy: Enemy, dt: number): void {

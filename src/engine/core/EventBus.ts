@@ -1,3 +1,7 @@
+/**
+ * @file Kênh sự kiện có kiểu giữa engine và UI React. `EngineEvents` khai báo mọi thông điệp.
+ * `cmd:*` đi từ UI sang engine, còn lại đi từ engine sang UI. Sự kiện nội bộ của engine thì dùng `RunEvents`.
+ */
 import type { CameraSettings } from '../../data/cameraConfig';
 import type { CastKind } from '../character/CharacterAnimator';
 import type { Indicators } from '../systems/OffscreenTracker';
@@ -76,8 +80,11 @@ export interface EngineEvents {
   'flow:change': { phase: FlowPhase; stage: StageId; summary: RunSummary | null };
   /** Boss sắp xuất hiện, còn `BOSS_FLOW.warning` giây nữa. */
   'boss:warning': { id: BossId };
-  /** Boss vừa vào sân. Null là không có boss, kể cả khi ván vừa được đặt lại. Máu hiện tại nằm trong `telemetry`. */
-  'boss:change': { id: BossId; maxHp: number } | null;
+  /**
+   * Boss vừa vào sân, hoặc vừa sang giai đoạn mới. Null là không có boss, kể cả khi ván vừa được đặt lại. Máu hiện tại nằm trong
+   * `telemetry`. `phase` là số giai đoạn nổi giận đã qua, 0 là giai đoạn đầu. `phaseMarks` là phần máu lúc đổi từng giai đoạn.
+   */
+  'boss:change': { id: BossId; maxHp: number; phase: number; phaseMarks: readonly number[] } | null;
   'immortal:change': { isImmortal: boolean };
   'camera:change': CameraSettings;
   'fog:change': { isEnabled: boolean };

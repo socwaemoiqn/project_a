@@ -1,3 +1,7 @@
+/**
+ * @file Kiểu dữ liệu và khuôn kiểm tra của kỹ năng thường, cùng danh sách nguồn sát thương (`DamageSource`).
+ * Số liệu nằm ở skills.json. Được dùng bởi `SkillSystem`, `UpgradeSystem`, `DamageLedger` và bảng lên cấp.
+ */
 import type { PresetId } from './characterConfig';
 import {
   atLeastZero, color, count, listOf, loadData, object, oneOf, optional, positive, variants, wholeNumber, type Field,
@@ -15,8 +19,8 @@ import raw from './skills.json';
 /** Mã của từng kỹ năng, lấy từ `skills.json`. Tên hiển thị nằm trong `locale.ts`. */
 export type SkillId = keyof typeof raw.skills;
 
-/** Nguồn sát thương của người chơi: từng kỹ năng thường, đòn chém, chiêu riêng, Giáng Long Chưởng và Bát Hoang Lục Hợp. */
-export type DamageSource = SkillId | SpecialSkillId | 'slash';
+/** Nguồn sát thương của người chơi: từng kỹ năng thường, đòn chém, đạn phản lại, chiêu riêng, Giáng Long Chưởng và Bát Hoang Lục Hợp. */
+export type DamageSource = SkillId | SpecialSkillId | 'slash' | 'reflect';
 
 /** Kỹ năng đặc biệt, bấm phím để tung: chiêu riêng của nhân vật, Giáng Long Chưởng và Bát Hoang Lục Hợp. */
 export type SpecialSkillId = 'slam' | 'dragon' | 'bagua';

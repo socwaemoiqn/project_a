@@ -1,3 +1,7 @@
+/**
+ * @file Sát thương hai chiều giữa người chơi và bầy quái: tìm mục tiêu, gây sát thương, đẩy lùi, đỡ đòn, đổi giai đoạn.
+ * Mọi kỹ năng, chiêu và đạn đều đi qua `hurt`, `blast`, `pierce` hoặc `hitPlayer`. Ghi công vào `DamageLedger`, phát sự kiện qua `RunEvents`.
+ */
 import type * as THREE from 'three';
 import { ANIMATION_TIMING } from '../../data/characterConfig';
 import { HORDE_COMBAT, MAX_ENEMY_RADIUS } from '../../data/enemies';
@@ -233,6 +237,7 @@ export class CombatSystem implements GameSystem {
   hurt(target: CombatTarget, hit: IncomingHit, color: number, source: DamageSource | null, style: HitStyle = 'auto'): boolean {
     const enemy = target instanceof Enemy ? target : null;
     const hpBefore = enemy?.currentHp ?? 0;
+    const phaseBefore = enemy?.phaseIndex;
     if (!target.receiveHit(hit)) return false;
     // Tính theo máu đã mất, nên phần dư của đòn kết liễu không được cộng. Phải cộng trước khi báo `enemy:killed`, vì diệt boss là chốt sổ.
     if (enemy && source) this.ledger.add(source, hpBefore - enemy.currentHp);
@@ -248,6 +253,7 @@ export class CombatSystem implements GameSystem {
       numbers.spawn(x, 1.75, z + 0.3, damage, isHeavy ? 0xffb52e : 0xffffff, isHeavy ? 1.35 : 1, style === 'auto');
     }
     if (enemy && !enemy.isAlive) this.onKill(enemy);
+    else if (enemy && enemy.phaseIndex !== phaseBefore) this.onPhase(enemy);
     return true;
   }
 
@@ -294,6 +300,18 @@ export class CombatSystem implements GameSystem {
     this.kills++;
     this.context.vfx.sparkBurst(enemy.position.x, 0.6, enemy.position.z, 0, DEATH_SPARKS, enemy.definition.color);
     this.context.events.emit('enemy:killed', enemy);
+  }
+
+  /** Tiếng gầm đẩy người chơi ra xa, để kịp thấy con quái đổi giai đoạn. */
+  private onPhase(enemy: Enemy): void {
+    const { player, events } = this.context;
+    const { currentPhase } = enemy;
+    const dx = player.position.x - enemy.position.x;
+    const dz = player.position.z - enemy.position.z;
+    if (currentPhase && Math.hypot(dx, dz) <= currentPhase.pushRadius) {
+      player.pushBack(dx || enemy.facing * 0.01, dz, currentPhase.push);
+    }
+    events.emit('enemy:phase', enemy);
   }
 
   /** Con gần nhất đang chạm vào người chơi và đã nghỉ xong thì gây sát thương. */

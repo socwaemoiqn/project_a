@@ -1,3 +1,7 @@
+/*
+ * Toàn bộ kiểu dáng của giao diện: biến màu, menu, HUD trong trận, thanh máu boss, hộp thoại, bảng tổng kết.
+ * Dùng bởi mọi component trong src/components/. Đọc skill ui-style trước khi thêm hoặc sửa.
+ */
 :root {
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
@@ -315,6 +319,25 @@ body,
   background: linear-gradient(#ff5a5f, #a30f2b);
   transform-origin: left;
   transition: transform 0.12s linear;
+}
+
+/* Mốc máu mà boss đổi giai đoạn. */
+.boss-mark {
+  position: absolute;
+  inset: 0 auto;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px #1c0710;
+}
+
+.boss-bar[data-enraged='true'] .boss-fill {
+  background: linear-gradient(#ffc24a, #e0361a 55%, #8d0f14);
+}
+
+.boss-bar[data-enraged='true'] .boss-meter {
+  border-color: #ff6a3c;
+  box-shadow: 0 0 12px rgb(255 70 30 / 70%);
 }
 
 .boss-warning {

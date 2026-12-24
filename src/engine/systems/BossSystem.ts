@@ -1,3 +1,7 @@
+/**
+ * @file Vòng đời của boss: cảnh báo, giáng lâm, giao chiến.
+ * `SpawnSystem` gọi boss khi hết giờ của màn. Đòn đánh do `EnemyAttackSystem` lo, các giai đoạn do `Enemy` lo; thời gian ở `BOSS_FLOW` trong stages.ts.
+ */
 import * as THREE from 'three';
 import type { BossId } from '../../data/enemies';
 import { BOSS_FLOW } from '../../data/stages';
