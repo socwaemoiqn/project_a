@@ -9,7 +9,8 @@ Cập nhật: 2026-12-24. Đây là mục lục và thứ tự làm. Mỗi phase
 | 1-4 | Nhân vật, chiến đấu, bầy quái, kỹ năng, lên cấp, boss, vòng chơi | | | Xong. Phase 4 đã commit ở bản 0.16.1 |
 | [5](phase-05-luu-tru-cai-dat-am-thanh.md) | Lưu dữ liệu, kỷ lục, cài đặt, nhạc nền, bảng tổng kết chi tiết, bài chơi thử tự động | Vừa | 4 | Xong. Bản 0.24.0 |
 | [5B](phase-05b-nen-mo-rong.md) | Nền mở rộng: gỡ những chỗ đang viết cứng trước khi thêm tính năng | Vừa | 5 | Xong, bản 0.27.1 và 0.27.2 |
-| [6](phase-06-boss-giai-doan-2-tinh-anh.md) | Boss giai đoạn 2, tinh anh, rương thưởng, Phản đạn, Thẻ Nghịch Thiên, hình boss mới | Lớn | 5B | Đang làm. Xong đợt 1 (boss giai đoạn 2, Phản đạn) ở bản 0.32.0 |
+| [6](phase-06-boss-giai-doan-2-tinh-anh.md) | Boss giai đoạn 2, tinh anh, rương thưởng, Phản đạn, Thẻ Nghịch Thiên, hình boss mới | Lớn | 5B | Đang làm. Xong đợt 1 (boss giai đoạn 2, Phản đạn) ở bản 0.32.0, đợt 2 (tinh anh, rương) ở bản 0.33.0 |
+| [6B](phase-06b-kho-ky-nang.md) | Kho kỹ năng mở dần, chọn bộ kỹ năng trước màn, chiêu mới từng đợt | Lớn | 6 | Chưa làm |
 | [8](phase-08-chon-map-loading.md) | Chọn map, thông tin map, màn hình loading, cảnh boss xuất hiện | Lớn | 5, 6 | Chưa làm |
 | [8B](phase-08b-chuong-1-ban-nho.md) | Bản nhỏ của Chương 1 để thử xem có vui không | Vừa | 8 | Chưa làm |
 | [9A](phase-09a-tien-tu-luyen.md) | Tiền, tu luyện, cảnh giới Ngưng Khí, Thiên Nghịch Châu, mở khoá nhân vật và skin | Vừa | 5, 5B, 8B | Chưa làm |
@@ -68,6 +69,7 @@ File đi kèm:
 | Thiên Nghịch Châu | 9A |
 | Nhân vật và skin mở theo tiến trình | 9A |
 | Tâm ma, chiêu mới theo cảnh giới | 15 |
+| Kho kỹ năng, chọn bộ trước màn, chiêu mới từng đợt | 6B |
 | Bài chơi thử tự động | 5 |
 | Rương nhiều tầng | 6 |
 | Đổ thạch | 13 |
@@ -89,6 +91,7 @@ File đi kèm:
 - Ngày 2026-12-24: gacha chỉ dùng tiền kiếm trong game. Rương nhiều tầng ở Phase 6, Cơ Duyên để backlog. Đổ thạch ban đầu ở Phase 11, nay ở Phase 13.
 - Ngày 2026-12-24: dời Đổ thạch và Tâm ma ra sau Chương 1. Độ kiếp của Chương 1 chỉ né sét. Chương 1 chưa có cường hoá trang bị.
 - Ngày 2026-12-24: hiện chỉ có một nhân vật là Phàm Nhân, các nhân vật khác tạm ẩn. Nhân vật và skin mới mở theo tiến trình chơi.
+- Ngày 2026-12-24: có kho kỹ năng mở dần theo tiến trình. Trước màn chọn 2 kỹ năng đặc biệt (E, R) và tối đa 6 kỹ năng thường, trong ván học được tối đa 4. Làm sau Phase 6, bảng chọn làm trước nhưng phát hành cùng nhóm chiêu mới đầu tiên ([Phase 6B](phase-06b-kho-ky-nang.md)).
 
 ## Điều cần chốt sớm
 

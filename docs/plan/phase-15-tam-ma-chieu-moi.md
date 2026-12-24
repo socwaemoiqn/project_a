@@ -20,8 +20,8 @@
 ## Checklist theo thứ tự
 
 ### 1. Chiêu theo cảnh giới
-- [ ] Tách chiêu theo kiểu giống kỹ năng ở Phase 5B, để chiêu mới là dữ liệu và nhân vật đổi được chiêu.
-- [ ] Đột phá mở chiêu mới, bên cạnh vùng mới đã có từ Phase 9A.
+- [ ] Tách chiêu theo kiểu giống kỹ năng ở Phase 5B, để chiêu mới là dữ liệu và nhân vật đổi được chiêu. Đã chuyển lên [Phase 6B](phase-06b-kho-ky-nang.md), ở đây chỉ làm phần còn thiếu.
+- [ ] Đột phá mở chiêu mới, bên cạnh vùng mới đã có từ Phase 9A. Đây là một cách mở của kho kỹ năng.
 - [ ] Đổi hiệu ứng quanh nhân vật theo cảnh giới.
 
 ### 2. Tâm ma

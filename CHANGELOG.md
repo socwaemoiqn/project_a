@@ -4,6 +4,28 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.34.1 - 2026-12-24 22:12 - Bảng mở rương gọn và rõ hơn
+
+- [Giao diện] Rương đóng nắp, rung và phát sáng theo màu bậc suốt lúc quay, quay xong mới bật nắp kèm chùm sáng.
+- [Giao diện] Lúc mở rương, HUD của trận ẩn đi và nền tối, mờ hơn. Hàng tỉ lệ chỉ hiện khi đang quay.
+- [Giao diện] Nút Mở ngay và Nhận dùng biển son như nút chính của bảng Chiến thắng.
+- [Giao diện] Vòng quay, rương và thẻ tự co theo chiều cao màn hình, vừa cả điện thoại cầm ngang.
+
+## 0.34.0 - 2026-12-24 22:02 - Vòng quay mở rương
+
+- [Tính năng] Rương bật nắp xong thì các kỹ năng và tu vi có thể trúng xếp thành vòng, quay nhanh rồi chậm dần và dừng ở phần thưởng. Rương nhiều phần thưởng quay thêm lượt ngắn cho từng món.
+- [Tính năng] Âm thanh riêng khi mở rương: nắp bật, tiếng tách theo từng món chạy qua kim, tiếng chuông khi dừng, và tiếng lớn hơn khi trúng tối thượng.
+- [Giao diện] Bấm Enter vẫn bỏ qua được cả vòng quay mà không đổi phần thưởng. Máy bật giảm chuyển động thì thấy kết quả ngay.
+
+## 0.33.0 - 2026-12-24 21:34 - Tinh anh và rương thưởng
+
+- [Tính năng] Màn 1 có ba tinh anh, ra khi màn trôi qua 25%, 50% và 75%: Huyết Lang Vương, Thạch Ma Vương và U Hồn Vương. Màn thử có một con ở 50%. Chúng to hơn, có viền vàng, thanh máu luôn hiện và thêm một đòn riêng.
+- [Tính năng] Tinh anh chết luôn rơi một rương. Rương nằm trên sân cho tới khi được mở, và cho 1 đến 3 nâng cấp cho kỹ năng, tu vi đang có, ưu tiên lên tối thượng.
+- [Giao diện] Bảng mở rương nhảy dần qua ba bậc Gỗ, Ngọc, Kim, ghi rõ tỉ lệ từng bậc. Bấm mở ngay không làm đổi phần thưởng.
+- [Giao diện] Mũi tên vàng chỉ hướng tinh anh, mũi tên ngọc chỉ hướng rương khi chúng ở ngoài khung hình.
+- [Cân bằng] Máu quái tăng nhanh hơn một chút về cuối màn, để bù phần mạnh thêm nhờ rương.
+- [Công cụ dev] Panel Debug có nút gọi tinh anh.
+
 ## 0.32.3 - 2026-12-24 21:21 - Bảng tổng kết gọn và dễ đọc hơn
 
 - [Giao diện] Bảng tổng kết nằm trong khung ngọc sẫm viền vàng như hộp thoại Cài đặt, nên nhân vật phía sau không còn lộ qua số liệu. Hai nút dùng hình biển như menu.

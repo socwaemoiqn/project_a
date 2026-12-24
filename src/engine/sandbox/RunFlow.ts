@@ -1,8 +1,9 @@
 /**
- * @file Luồng của một ván: menu, chơi, tạm dừng, chọn thẻ lên cấp, thắng, thua, kỷ lục và chơi lại.
+ * @file Luồng của một ván: menu, chơi, tạm dừng, chọn thẻ lên cấp, mở rương, thắng, thua, kỷ lục và chơi lại.
  * `SandboxEngine` gọi theo lệnh từ UI và hỏi `isFrozen` để dừng mô phỏng. Báo ra UI qua `EventBus`, lưu kỷ lục qua `SaveStore`.
  */
 import { DEFAULT_PRESET, SELECTABLE_PRESETS, type PresetId } from '../../data/characterConfig';
+import { CHEST_TIERS, rollChestTier } from '../../data/chests';
 import { BOSS_FLOW, DEFAULT_STAGE, STAGES, type StageId } from '../../data/stages';
 import { MAXED_HEAL, SKIP_HEAL, type UpgradeChoice } from '../../data/upgrades';
 import type { CharacterController } from '../character/CharacterController';
@@ -62,10 +63,15 @@ export class RunFlow {
   private paused = false;
   private levelingUp = false;
   private levelUpTurn = 0;
+  /** Số rương đã chạm vào mà chưa mở. */
+  private waitingChests = 0;
+  private openingChest = false;
+  private chestTurn = 0;
 
   constructor(private readonly context: RunFlowContext, stage: StageId) {
     this.currentStage = stage;
     context.events.on('xp:collected', (xp) => this.addXp(xp));
+    context.events.on('chest:collected', () => { this.waitingChests++; });
   }
 
   get phase(): FlowPhase {
@@ -86,9 +92,13 @@ export class RunFlow {
   get isLevelingUp(): boolean {
     return this.levelingUp;
   }
-  /** Mọi hệ thống đứng yên: đang tạm dừng, đang chọn thẻ, hoặc bảng tổng kết đang mở. */
+  /** Đang chờ người chơi đóng bảng mở rương. */
+  get isOpeningChest(): boolean {
+    return this.openingChest;
+  }
+  /** Mọi hệ thống đứng yên: đang tạm dừng, đang chọn thẻ, đang mở rương, hoặc bảng tổng kết đang mở. */
   get isFrozen(): boolean {
-    return this.paused || this.levelingUp || this.currentPhase === 'VICTORY' || this.currentPhase === 'GAME_OVER';
+    return this.paused || this.levelingUp || this.openingChest || this.currentPhase === 'VICTORY' || this.currentPhase === 'GAME_OVER';
   }
 
   /** Bắt đầu ván mới ở màn này. Đang chơi dở thì bỏ ván cũ. */
@@ -134,7 +144,7 @@ export class RunFlow {
 
   setPaused(isPaused: boolean): void {
     const { audio, input, bus } = this.context;
-    if (isPaused === this.paused || (isPaused && (this.levelingUp || !this.isRunning))) return;
+    if (isPaused === this.paused || (isPaused && (this.levelingUp || this.openingChest || !this.isRunning))) return;
     this.paused = isPaused;
     if (isPaused) audio.stopChannel();
     // Phím nhấn trong lúc dừng không được thành đòn khi chạy tiếp.
@@ -143,9 +153,24 @@ export class RunFlow {
     bus.emit('pause:change', { isPaused });
   }
 
-  /** Dừng game và đưa ra các thẻ, nếu có lần lên cấp đang chờ. Gọi ở đầu frame, khi mọi hệ thống đã xong lượt trước. */
+  /**
+   * Dừng game để chọn thẻ hoặc mở rương, nếu có thứ đang chờ. Mỗi lúc chỉ một bảng, thẻ lên cấp đi trước. Gọi ở đầu
+   * frame, khi mọi hệ thống đã xong lượt trước.
+   */
   offerPending(): void {
-    if (this.isRunning && this.context.upgrades.hasPending && !this.levelingUp) this.offerUpgrades();
+    if (!this.isRunning || this.levelingUp || this.openingChest) return;
+    if (this.context.upgrades.hasPending) this.offerUpgrades();
+    else if (this.waitingChests > 0) this.openChest();
+  }
+
+  closeChest(): void {
+    if (!this.openingChest) return;
+    const { audio, input, bus } = this.context;
+    this.openingChest = false;
+    audio.stopWheel();
+    audio.setMusicDucked(false);
+    input.clearPresses();
+    bus.emit('chest:change', null);
   }
 
   rerollUpgrades(): void {
@@ -244,6 +269,8 @@ export class RunFlow {
     bus.emit('preset:change', { preset });
     this.emitProgress();
     if (this.levelingUp) this.resume();
+    this.waitingChests = 0;
+    this.closeChest();
     this.setPaused(false);
   }
 
@@ -282,6 +309,22 @@ export class RunFlow {
     audio.stopChannel();
     audio.setMusicDucked(true);
     this.emitOffer(choices);
+  }
+
+  /** Chốt và trao thưởng xong rồi mới báo cho UI chạy hiệu ứng. */
+  private openChest(): void {
+    const { upgrades, combat, difficulty, player, audio, bus } = this.context;
+    this.waitingChests--;
+    const tier = rollChestTier(Math.random());
+    const { rewards, candidates } = upgrades.grant(CHEST_TIERS[tier].upgrades);
+    combat.ledger.track(upgrades.skillLevels, difficulty.time);
+    player.refreshModifiers();
+    if (rewards.length === 0) player.heal(MAXED_HEAL);
+    this.emitProgress();
+    this.openingChest = true;
+    audio.stopChannel();
+    audio.setMusicDucked(true);
+    bus.emit('chest:change', { turn: ++this.chestTurn, tier, rewards, candidates });
   }
 
   private emitOffer(choices: readonly UpgradeChoice[]): void {

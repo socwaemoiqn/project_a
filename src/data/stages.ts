@@ -2,6 +2,7 @@
  * @file Các màn chơi (`STAGES`): thời lượng, cấp tối đa, boss cuối màn; và nhịp của trận boss (`BOSS_FLOW`).
  * `DifficultySystem` suy ra độ khó từ đây, `BossSystem` và `RunFlow` dùng nhịp boss, `MenuScreens` cho chọn màn.
  */
+import type { ChampionId } from './champions';
 import type { BossId } from './enemies';
 
 /** `trial` là Màn thử, ngắn để kiểm tra nhanh trọn một ván. `stage_1` là màn chính. */
@@ -16,6 +17,8 @@ export interface StageDefinition {
   power: number;
   /** Nhân với ngân sách của mọi đợt. */
   budget: number;
+  /** Tinh anh của màn, xếp theo thứ tự ra. `at` là phần thời gian đã qua của màn, 0..1. Mỗi con rơi một rương. */
+  champions: readonly { at: number; id: ChampionId }[];
   /** Boss cuối màn. Diệt được thì thắng. */
   boss: BossId;
   /** Nhân riêng với máu boss. Màn dài thì người chơi mang kỹ năng mạnh hơn hẳn, nên boss phải trâu hơn. */
@@ -24,8 +27,14 @@ export interface StageDefinition {
 
 /** Độ khó suy ra từ bảng này bằng các đường cong trong `difficulty.ts`. */
 export const STAGES: Readonly<Record<StageId, StageDefinition>> = {
-  trial: { durationMinutes: 1.5, maxLevel: 8, power: 1, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1 },
-  stage_1: { durationMinutes: 10, maxLevel: 25, power: 1, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1.5 },
+  trial: {
+    durationMinutes: 1.5, maxLevel: 8, power: 1, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1,
+    champions: [{ at: 0.5, id: 'lang_vuong' }],
+  },
+  stage_1: {
+    durationMinutes: 10, maxLevel: 25, power: 1, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1.5,
+    champions: [{ at: 0.25, id: 'lang_vuong' }, { at: 0.5, id: 'thach_vuong' }, { at: 0.75, id: 'hon_vuong' }],
+  },
 };
 
 export const STAGE_IDS = Object.keys(STAGES) as StageId[];

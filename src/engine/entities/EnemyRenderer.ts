@@ -35,6 +35,20 @@ const FRAGMENT_DISSOLVE = /* glsl */ `
   if (fract(sin(dot(grain, vec2(12.9898, 78.233))) * 43758.5453) < vSprite.w) discard;
 `;
 
+/** Tinh anh có viền sáng: nét viền tối ngoài cùng của hình được tô thành màu này. */
+const RIM_COLOR = 0xffc93d;
+/** Điểm ảnh đặc có ít nhất một bên trong suốt là nét viền. Hình pixel art chừa viền trống nên không chạm sang frame bên. */
+const FRAGMENT_RIM = /* glsl */ `
+  if (vRim > 0.5) {
+    vec2 texel = 1.0 / vec2(textureSize(map, 0));
+    float inner = min(
+      min(texture2D(map, vMapUv + vec2(texel.x, 0.0)).a, texture2D(map, vMapUv - vec2(texel.x, 0.0)).a),
+      min(texture2D(map, vMapUv + vec2(0.0, texel.y)).a, texture2D(map, vMapUv - vec2(0.0, texel.y)).a)
+    );
+    if (inner < 0.5) totalEmissiveRadiance = uRim;
+  }
+`;
+
 type EnemyMesh = THREE.InstancedMesh<THREE.PlaneGeometry, THREE.MeshLambertMaterial> & {
   customDepthMaterial: THREE.MeshDepthMaterial;
 };
@@ -42,6 +56,8 @@ type EnemyMesh = THREE.InstancedMesh<THREE.PlaneGeometry, THREE.MeshLambertMater
 interface Batch {
   mesh: EnemyMesh;
   sprite: THREE.InstancedBufferAttribute;
+  /** 1 là có viền sáng. */
+  rim: THREE.InstancedBufferAttribute;
   columns: THREE.IUniform<number>;
   count: number;
   /** Đỉnh hình cách bàn chân bao xa, để đặt thanh máu. */
@@ -104,19 +120,23 @@ export class EnemyRenderer {
       batch.mesh.setMatrixAt(slot, this.matrix.compose(this.position, this.rotation, this.scale));
       const frame = Math.floor(enemy.frameTime) % batch.columns.value;
       batch.sprite.setXYZW(slot, frame, enemy.facing, enemy.flash, enemy.dissolve);
+      batch.rim.setX(slot, enemy.championId ? 1 : 0);
 
-      if (enemy.healthBarTime > 0) this.healthBars.add(enemy, batch.top, billboard);
+      const hasBar = enemy.healthBarTime > 0 || (enemy.championId !== null && enemy.isAlive);
+      if (hasBar) this.healthBars.add(enemy, batch.top * enemy.size, billboard);
 
-      const size = enemy.radius * 2.7 * enemy.size * (1 - enemy.dissolve);
+      // `radius` của tinh anh đã nhân với cỡ của nó.
+      const growth = enemy.championId ? 1 : enemy.size;
+      const size = enemy.radius * 2.7 * growth * (1 - enemy.dissolve);
       this.position.set(x, 0.014, z);
       this.scale.set(size, 1, size * 0.6);
       this.blobs.setMatrixAt(i, this.matrix.compose(this.position, this.identity, this.scale));
     }
     for (const id of ENEMY_IDS) {
-      const { mesh, sprite, count } = this.batches[id];
+      const { mesh, sprite, rim, count } = this.batches[id];
       mesh.count = count;
       mesh.instanceMatrix.needsUpdate = true;
-      sprite.needsUpdate = true;
+      sprite.needsUpdate = rim.needsUpdate = true;
     }
     this.healthBars.end();
     this.blobs.count = enemies.length;
@@ -153,12 +173,16 @@ export class EnemyRenderer {
     material.onBeforeCompile = (shader) => {
       shader.uniforms.uColumns = columns;
       shader.uniforms.uGlow = { value: glow };
+      shader.uniforms.uRim = { value: new THREE.Color(RIM_COLOR) };
       injectSprite(shader);
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nattribute float aRim;\nvarying float vRim;')
+        .replace('#include <uv_vertex>', '#include <uv_vertex>\nvRim = aRim;');
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform float uGlow;')
+        .replace('#include <common>', '#include <common>\nuniform float uGlow;\nuniform vec3 uRim;\nvarying float vRim;')
         .replace(
           '#include <emissivemap_fragment>',
-          '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * uGlow + (vSprite.z < 0.0 ? vec3(-vSprite.z, 0.0, 0.0) : vec3(vSprite.z));',
+          `#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * uGlow + (vSprite.z < 0.0 ? vec3(-vSprite.z, 0.0, 0.0) : vec3(vSprite.z));${FRAGMENT_RIM}`,
         );
     };
     const depth = new THREE.MeshDepthMaterial({
@@ -173,6 +197,8 @@ export class EnemyRenderer {
     const sprite = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
     sprite.setUsage(THREE.DynamicDrawUsage);
     geometry.setAttribute('aSprite', sprite);
+    const rim = new THREE.InstancedBufferAttribute(new Float32Array(capacity), 1).setUsage(THREE.DynamicDrawUsage);
+    geometry.setAttribute('aRim', rim);
     const mesh = new THREE.InstancedMesh(geometry, material, capacity) as EnemyMesh;
     mesh.name = enemyKey(id);
     mesh.customDepthMaterial = depth;
@@ -183,7 +209,7 @@ export class EnemyRenderer {
     mesh.count = 0;
     const top = this.placeGeometry(mesh, id);
     this.group.add(mesh);
-    return { mesh, sprite, columns, count: 0, top };
+    return { mesh, sprite, rim, columns, count: 0, top };
   }
 
   /** Thay hình khi registry có asset mới, ví dụ PNG vừa tải xong. */

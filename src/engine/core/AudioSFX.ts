@@ -2,17 +2,21 @@
  * @file Hiệu ứng âm thanh tổng hợp bằng Web Audio, không dùng file, và cửa vào của nhạc nền.
  * `PlayerActions`, `runFeedback`, `RunFlow` và `SandboxEngine` gọi; phần phát nhạc giao cho `MusicPlayer`.
  */
+import type { ChestCue } from '../../data/chests';
 import type { MusicId } from '../../data/music';
 import { MusicPlayer } from './MusicPlayer';
 
 export type SfxName = 'swing' | 'hurt' | 'clang' | 'step' | 'slam' | 'impact' | 'shoot' | 'warning' | 'slay' | 'wave' | 'perfect' | 'guardBreak' | 'dash' | 'pounce' | 'quake' | 'flyingSword' | 'lotus'
   | 'gem' | 'levelUp' | 'heal' | 'talisman' | 'thunder' | 'fireWheel' | 'dragon' | 'blink' | 'baguaBlast'
-  | 'bossWarning' | 'bossRoar' | 'bossDash' | 'bloodShot' | 'victory' | 'defeat';
+  | 'bossWarning' | 'bossRoar' | 'bossDash' | 'bloodShot' | 'victory' | 'defeat'
+  | 'champion';
 
 /** Độ to khi mọi thanh âm lượng ở mức cao nhất. */
 const MASTER_GAIN = 0.5;
 /** Độ dốc khi đổi âm lượng, tính bằng giây, để không có tiếng lụp bụp. */
 const VOLUME_RAMP = 0.01;
+/** Hai tiếng tách của vòng quay cách nhau ít nhất chừng này giây, để lúc quay nhanh không thành tiếng rè. */
+const TICK_GAP = 0.045;
 
 export interface AudioLevels {
   isMuted: boolean;
@@ -54,6 +58,8 @@ export class AudioSFX {
   private isDucked = false;
   private noise: AudioBuffer | null = null;
   private stopChannelSound: (() => void) | null = null;
+  /** Hàm dừng của từng tiếng tách trong lượt quay hiện tại. */
+  private readonly wheelStops: (() => void)[] = [];
   private readonly abort = new AbortController();
   private levels: AudioLevels = { isMuted: false, volume: 1, music: 1, sfx: 1 };
 
@@ -217,6 +223,10 @@ export class AudioSFX {
           this.playTone({ type: 'triangle', from: frequency, to: frequency * 0.96, duration: 0.9, gain: 0.24, delay });
         }
         break;
+      case 'champion':
+        this.playTone({ type: 'sawtooth', from: 98, to: 62, duration: 0.7, gain: 0.24 });
+        this.playTone({ type: 'triangle', from: 196, to: 147, duration: 0.6, gain: 0.2, delay: 0.1 });
+        break;
       case 'gem':
         this.playTone({ type: 'sine', from: 1050, to: 1400, duration: 0.09, gain: 0.09 });
         break;
@@ -241,6 +251,60 @@ export class AudioSFX {
     }
   }
 
+  /** Tiếng của bảng mở rương, mỗi nhịp một kiểu. Nhịp mới cắt những tiếng tách còn lại của vòng quay. */
+  playChest(cue: ChestCue): void {
+    this.stopWheel();
+    switch (cue.kind) {
+      case 'tier': {
+        const from = 294 * 1.26 ** cue.tier;
+        this.playTone({ type: 'triangle', from, to: from * 1.5, duration: 0.4, gain: 0.24 });
+        break;
+      }
+      case 'lid':
+        // Bản lề kêu, nắp bật, rồi chùm sáng toả lên.
+        this.playTone({ type: 'sawtooth', from: 90, to: 210, duration: 0.16, gain: 0.12 });
+        this.playTone({ type: 'sine', from: 170, to: 55, duration: 0.25, gain: 0.5, delay: 0.1 });
+        this.playNoise({ filter: 'bandpass', from: 700, to: 6000, duration: 0.5, gain: 0.22 });
+        for (const [index, frequency] of [1047, 1319, 1568, 2093].entries()) {
+          this.playTone({ type: 'sine', from: frequency, to: frequency, duration: 0.4, gain: 0.08, delay: 0.14 + index * 0.05 });
+        }
+        break;
+      case 'spin':
+        this.playWheel(cue.duration, cue.steps);
+        break;
+      case 'land':
+        this.playTone({ type: 'sine', from: 1568, to: 1568, duration: 0.9, gain: 0.2 });
+        this.playTone({ type: 'sine', from: 2349, to: 2349, duration: 0.6, gain: 0.1, delay: 0.04 });
+        if (!cue.isUltimate) break;
+        // Tối thượng: thêm hồi trống trầm và hợp âm đi lên.
+        this.playTone({ type: 'sine', from: 130, to: 40, duration: 0.7, gain: 0.6 });
+        for (const [index, frequency] of [523, 659, 784, 1047, 1319].entries()) {
+          this.playTone({ type: 'triangle', from: frequency, to: frequency, duration: 0.9, gain: 0.18, delay: 0.06 + index * 0.08 });
+        }
+        break;
+    }
+  }
+
+  /** Mỗi món chạy qua kim là một tiếng tách, thưa dần theo đúng đà quay `1 - (1 - t)^3` của `ChestModal`. */
+  private playWheel(duration: number, steps: number): void {
+    let last = -Infinity;
+    for (let i = 0; i < steps; i++) {
+      // Món kế tới kim khi vòng đi được nửa ô.
+      const delay = duration * (1 - (1 - (i + 0.5) / steps) ** (1 / 3));
+      if (delay - last < TICK_GAP) continue;
+      last = delay;
+      const from = 1500 + 500 * (i / steps);
+      const stop = this.playTone({ type: 'square', from, to: from * 0.6, duration: 0.035, gain: 0.1, delay });
+      if (stop) this.wheelStops.push(stop);
+    }
+  }
+
+  /** Cắt các tiếng tách chưa kêu, khi bỏ qua vòng quay hoặc đóng bảng. */
+  stopWheel(): void {
+    for (const stop of this.wheelStops) stop();
+    this.wheelStops.length = 0;
+  }
+
   /** Tiếng ngân tăng dần khi niệm chiêu. Tự kết thúc, hoặc dừng sớm bằng `stopChannel`. */
   startChannel(duration: number): void {
     this.stopChannel();
@@ -255,6 +319,7 @@ export class AudioSFX {
   dispose(): void {
     this.abort.abort();
     this.stopChannel();
+    this.stopWheel();
     this.music?.dispose();
     this.music = null;
     void this.context?.close();

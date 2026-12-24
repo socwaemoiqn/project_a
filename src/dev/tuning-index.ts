@@ -15,6 +15,8 @@ export interface TuningEntry {
 const CONFIG = 'src/data/characterConfig.ts';
 const CAMERA = 'src/data/cameraConfig.ts';
 const ENEMY_DATA = 'src/data/enemies.ts';
+const CHAMPION_NUMBERS = 'src/data/champions.json';
+const CHEST_DATA = 'src/data/chests.ts';
 const ENEMY_NUMBERS = 'src/data/enemies.json';
 const DIFFICULTY = 'src/data/difficulty.ts';
 const STAGE_DATA = 'src/data/stages.ts';
@@ -185,6 +187,14 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Kỹ năng thường và lên cấp', goal: 'Tầm hút và tốc độ bay của Linh Thạch', file: UPGRADE_DATA, symbols: ['XP_ORB'] },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Màu và cỡ Linh Thạch', file: UPGRADE_DATA, symbols: ['ORB_TIERS'] },
 
+  { group: 'Tinh anh và rương', goal: 'Tinh anh nào ra, ở phút mấy', file: STAGE_DATA, symbols: ['STAGES'], note: 'Trường champions. at là phần thời gian đã qua của màn, 0..1.' },
+  { group: 'Tinh anh và rương', goal: 'Máu, cỡ và đòn riêng của từng tinh anh', file: CHAMPION_NUMBERS, symbols: ['champions.lang_vuong', 'champions.thach_vuong', 'champions.hon_vuong'] },
+  { group: 'Tinh anh và rương', goal: 'Tinh anh ghép với con quái gốc thế nào, và khuôn của một đòn riêng', file: 'src/data/champions.ts', symbols: ['CHAMPIONS', 'CHAMPION_IDS'], note: 'Đòn riêng dùng chung khuôn SPECIAL trong enemies.ts.' },
+  { group: 'Bầy quái', goal: 'Mỗi kiểu đòn riêng có những trường nào', file: ENEMY_DATA, symbols: ['SPECIAL'], note: 'Dùng chung cho enemies.json và champions.json.' },
+  { group: 'Tinh anh và rương', goal: 'Tinh anh trâu lên nhanh hay chậm theo màn', file: DIFFICULTY, symbols: ['RANK_GROWTH'], note: 'Mục champion.' },
+  { group: 'Tinh anh và rương', goal: 'Bậc rương, tỉ lệ và số nâng cấp', file: CHEST_DATA, symbols: ['CHEST_TIERS'], note: 'chance cộng lại phải bằng 1, và được hiện nguyên trên bảng.' },
+  { group: 'Tinh anh và rương', goal: 'Mở rương nhanh hay chậm, lại gần bao nhiêu thì mở', file: CHEST_DATA, symbols: ['CHEST_STEP', 'CHEST_REACH'] },
+  { group: 'Tinh anh và rương', goal: 'Vòng quay phần thưởng lâu mau, mấy vòng', file: CHEST_DATA, symbols: ['CHEST_WHEEL'], note: 'Đà chậm dần nằm ở .chest-wheel trong global.css và AudioSFX.playWheel, đổi thì đổi cả hai.' },
   { group: 'Vật phẩm', goal: 'Vật phẩm rơi nhiều hay hiếm', file: ITEM_DATA, symbols: ['ITEMS', 'MAX_ITEMS'], note: 'dropCooldown quyết định số lượng về sau, khi diệt quái rất nhanh.' },
   { group: 'Vật phẩm', goal: 'Đan Dược hồi bao nhiêu máu, vật phẩm có tác dụng gì', file: ITEM_DATA, symbols: ['ITEMS', 'ITEM_IDS'], note: 'Trường effect. ratio là tỉ lệ 0..1 của máu tối đa.' },
   { group: 'Vật phẩm', goal: 'Lại gần bao nhiêu thì nhặt được', file: ITEM_DATA, symbols: ['ITEM_REACH'] },

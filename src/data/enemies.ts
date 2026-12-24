@@ -184,7 +184,8 @@ const base = {
   cooldown: positive, breakStun: atLeastZero, isMajor: optional(flag), isExclusive: optional(flag), sound: oneOf(...SOUNDS), shake: optional(ratio),
 };
 
-const SPECIAL = variants<EnemySpecial, 'kind'>('kind', {
+/** Khuôn của một đòn riêng, dùng chung với champions.json. */
+export const SPECIAL = variants<EnemySpecial, 'kind'>('kind', {
   pounce: object<SpecialBase & PounceShape>({
     ...base, kind: oneOf('pounce'), style: oneOf('leap', 'charge'), speed: positive, distance: positive,
   }),
@@ -250,6 +251,8 @@ export const ENEMY_HEALTH_BAR = {
   /** Bề rộng và bề cao theo đơn vị world. */
   minion: { width: 0.85, height: 0.13 },
   elite: { width: 1.4, height: 0.18 },
+  /** Thanh của tinh anh luôn hiện. */
+  champion: { width: 2.1, height: 0.24 },
 } as const;
 
 /** Luật va chạm giữa bầy quái và người chơi. */

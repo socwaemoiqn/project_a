@@ -36,7 +36,7 @@ export const xpOf = (definition: EnemyDefinition): number => Math.max(1, Math.ro
 export class DifficultySystem {
   /** Cập nhật tại chỗ mỗi khi sang đợt. */
   private readonly scales: Readonly<Record<EnemyRank, PowerScale>> = {
-    minion: { hp: 1, damage: 1 }, elite: { hp: 1, damage: 1 }, boss: { hp: 1, damage: 1 },
+    minion: { hp: 1, damage: 1 }, elite: { hp: 1, damage: 1 }, champion: { hp: 1, damage: 1 }, boss: { hp: 1, damage: 1 },
   };
   /** XP để lên từ cấp `i + 1` sang cấp kế. */
   private xpTable: readonly number[] = [];
@@ -62,6 +62,14 @@ export class DifficultySystem {
   get time(): number {
     return this.elapsed;
   }
+  /** Phần đã qua của màn, quá 1 là đang đánh boss. */
+  get progress(): number {
+    return this.elapsed / (this.stage.durationMinutes * 60);
+  }
+  /** Lịch tinh anh của màn. */
+  get champions(): StageDefinition['champions'] {
+    return this.stage.champions;
+  }
   /** Đã hết phần đánh quái, tới lượt boss. */
   get isBossTime(): boolean {
     return this.elapsed >= this.stage.durationMinutes * 60;
@@ -86,7 +94,7 @@ export class DifficultySystem {
 
   /** Chốt độ khó cho đợt sắp ra. Con đang sống giữ nguyên chỉ số. */
   beginWave(): void {
-    this.pressure = pressureAt(this.elapsed / (this.stage.durationMinutes * 60), this.stage.maxLevel);
+    this.pressure = pressureAt(this.progress, this.stage.maxLevel);
     const { hp, damage } = POWER_CURVE;
     for (const rank of RANKS) {
       const growth = RANK_GROWTH[rank];
