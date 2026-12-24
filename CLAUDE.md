@@ -47,7 +47,7 @@ src/engine/      TypeScript + Three.js thuần. Không bao giờ import React ha
                  WeaponSystem (vũ khí tự động), DragonSystem (Giáng Long Chưởng), PickupSystem (Linh Thạch), ItemSystem (vật phẩm rơi), UpgradeSystem (XP, bốc thẻ)
   sandbox/       SandboxEngine (nơi lắp ráp và vòng lặp), ArenaBuilder, TrainingDummy,
                  VFXManager, SpriteEffects (hiệu ứng sprite sheet, đang thử), DamageNumbers
-src/dev/         Trang dev #/dev (tra thông số, mô tả file, kế hoạch, nhật ký). Chỉ có trong dev server, không vào bản build.
+src/dev/         Trang dev #/dev (tra thông số, mô tả file, kế hoạch, nhật ký). Có cả trên host, nạp riêng khi mở; mã nguồn và `docs/` hiện ở đó là công khai.
 src/components/  UI React. Chỉ import từ engine những gì cần để mount và dùng bus.
 ```
 

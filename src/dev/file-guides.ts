@@ -10,7 +10,7 @@ export interface FileGuide {
 /** Mô tả từng file, hiện ở trang `#/dev`. Cập nhật theo skill `dev-docs-sync`. */
 export const GUIDES: Readonly<Record<string, FileGuide>> = {
   'src/main.tsx': {
-    summary: 'Điểm vào của ứng dụng. Mở game, hoặc mở trang dev khi địa chỉ bắt đầu bằng #/dev (chỉ có trong dev server).',
+    summary: 'Điểm vào của ứng dụng. Mở game, hoặc mở trang dev khi địa chỉ bắt đầu bằng #/dev, cả trên host.',
     related: ['src/App.tsx', 'src/dev/DevPage.tsx'],
   },
   'src/App.tsx': {
@@ -515,7 +515,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/dev/tuning-index.ts', 'src/dev/links.ts'],
   },
   'src/dev/FileView.tsx': {
-    summary: 'Xem một file: mô tả, bảng khai báo, mã nguồn, nút chép đường dẫn và mở trong editor. File .md thì hiện như tài liệu.',
+    summary: 'Xem một file: mô tả, bảng khai báo, mã nguồn, nút chép đường dẫn, và mở trong editor khi chạy trên máy. File .md thì hiện như tài liệu.',
     related: ['src/dev/file-guides.ts', 'src/dev/source-index.ts', 'src/dev/Markdown.tsx'],
   },
   'src/dev/Markdown.tsx': {

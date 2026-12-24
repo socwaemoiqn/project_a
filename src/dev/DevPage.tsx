@@ -50,7 +50,7 @@ const DOCUMENT_LIST = Object.entries(DOCUMENTS)
   }))
   .sort((a, b) => documentRank(a.file) - documentRank(b.file));
 
-/** Trang dev `#/dev`: tra thông số, tìm trong toàn dự án, đọc kế hoạch và nhật ký. Chỉ có trong dev server. */
+/** Trang dev `#/dev`: tra thông số, tìm trong toàn dự án, đọc kế hoạch và nhật ký. Có cả trên host. */
 export function DevPage() {
   const [location, setLocation] = useState(readLocation);
   const [query, setQuery] = useState('');
