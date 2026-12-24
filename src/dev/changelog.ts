@@ -1,6 +1,6 @@
 /**
- * Đọc `CHANGELOG.md` thành từng phiên bản. Dùng chung cho trang dev và `scripts/check-dev-docs.mjs`,
- * nên file này không được import gì lúc chạy.
+ * @file Đọc CHANGELOG.md thành từng phiên bản và thẻ phân loại, và báo những dòng sai mẫu.
+ * Dùng chung cho trang dev và scripts/check-dev-docs.mjs, nên file này không được import gì lúc chạy.
  */
 
 export const CHANGE_TAGS = ['Tính năng', 'Sửa lỗi', 'Cân bằng', 'Save', 'Giao diện', 'Công cụ dev', 'Tài liệu'] as const;

@@ -1,3 +1,7 @@
+/**
+ * @file Giữ các kỹ năng thường đang có và chạy từng cái theo trường `type` trong skills.json.
+ * Mỗi kiểu là một lớp trong systems/skills/. Cấp kỹ năng do `UpgradeSystem` quyết định; kiểu mới thì đăng ký ở đây.
+ */
 import type * as THREE from 'three';
 import { SKILL_IDS, SKILLS, type SkillId, type SkillSprite } from '../../data/skills';
 import type { FrameContext, GameSystem } from './GameSystem';

@@ -1,3 +1,7 @@
+/**
+ * @file Xem một file trong trang dev: mô tả, bảng khai báo và mã nguồn; tài liệu Markdown và nhật ký thì hiện dạng đọc.
+ * Mô tả lấy từ file-guides.ts, mã nguồn từ sources.ts, khai báo từ source-index.ts.
+ */
 import { useMemo, useState } from 'react';
 import { ChangelogView } from './ChangelogView';
 import { GUIDES } from './file-guides';

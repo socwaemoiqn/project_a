@@ -1,3 +1,7 @@
+/**
+ * @file Trang Nhật ký của trang dev: mỗi phiên bản một thẻ, lọc được theo loại thay đổi.
+ * CHANGELOG.md được đọc bằng changelog.ts. Hiện bên trong `FileView`.
+ */
 import { useMemo, useState } from 'react';
 import { CHANGE_TAGS, parseChangelog, type ChangeTag } from './changelog';
 import { CHANGELOG } from './links';

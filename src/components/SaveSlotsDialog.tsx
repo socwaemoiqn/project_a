@@ -1,3 +1,7 @@
+/**
+ * @file Hộp thoại đổi hoặc xoá ô lưu, có hỏi lại trước khi xoá.
+ * Mở từ `MenuScreens`. Gửi `cmd:slot` và `cmd:slot-delete`; việc đọc ghi do `SaveStore` của engine lo.
+ */
 import { useState } from 'react';
 import type { Lang, Strings } from '../data/locale';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';

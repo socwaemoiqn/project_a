@@ -1,3 +1,7 @@
+/**
+ * @file Cụm nút đánh, đỡ, lướt và ba chiêu cho màn hình cảm ứng, kèm vòng đếm hồi chiêu.
+ * Ghi thẳng vào `InputManager`, đọc hồi chiêu từ `telemetry`. Máy có chuột thì ẩn cụm này và dùng `BattleBar`.
+ */
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import type { Strings } from '../data/locale';
 import { SPECIAL_UNLOCK_LEVELS, type SpecialSkillId } from '../data/skills';

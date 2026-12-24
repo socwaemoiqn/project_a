@@ -1,3 +1,7 @@
+/**
+ * @file Tải và phát nhạc nền: lặp liền mạch, mờ dần khi chuyển bản, nhỏ lại khi tạm dừng.
+ * `AudioSFX` sở hữu và điều khiển. Danh sách bản nhạc ở src/data/music.ts.
+ */
 import { MUSIC, MUSIC_MIX, MUSIC_OVERLAP, type MusicId } from '../../data/music';
 
 /** Độ dốc khi đổi âm lượng, tính bằng giây. */

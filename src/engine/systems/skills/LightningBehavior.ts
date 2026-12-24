@@ -1,3 +1,7 @@
+/**
+ * @file Kiểu kỹ năng đánh thẳng xuống mục tiêu ngẫu nhiên; dạng tối thượng truyền sang con gần đó.
+ * `SkillSystem` tạo, sát thương đi qua `CombatSystem`. Số liệu ở skills.json.
+ */
 import type * as THREE from 'three';
 import type { LightningLevel, LightningSkill } from '../../../data/skills';
 import type { CombatTarget } from '../CombatSystem';

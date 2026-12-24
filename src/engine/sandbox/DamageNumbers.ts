@@ -1,3 +1,7 @@
+/**
+ * @file Số sát thương bay lên, mọi chữ số vẽ chung một draw call từ một ảnh 0-9.
+ * Gọi từ `CombatSystem`, `PlayerActions` và `ItemEffects`. Kiểu chữ theo skill ui-fonts.
+ */
 import * as THREE from 'three';
 
 const MAX_NUMBERS = 96;

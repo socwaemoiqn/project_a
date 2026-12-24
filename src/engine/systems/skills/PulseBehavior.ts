@@ -1,3 +1,7 @@
+/**
+ * @file Kiểu kỹ năng nổ quanh người chơi theo nhịp; dạng tối thượng nở thêm vài lần, mỗi lần rộng hơn.
+ * `SkillSystem` tạo, sát thương đi qua `CombatSystem`. Số liệu ở skills.json.
+ */
 import type { PulseLevel, PulseSkill } from '../../../data/skills';
 import type { CombatTarget } from '../CombatSystem';
 import { SkillBehavior } from './SkillBehavior';

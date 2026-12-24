@@ -1,3 +1,8 @@
+/**
+ * @file Các hình nền của màn hình bắt đầu và thời gian đứng lại của mỗi hình.
+ * Dùng bởi `MenuBackdrop`. File ảnh nằm trong public/assets/menu/.
+ */
+
 export interface MenuBackground {
   file: string;
   /** Phần trăm từ mép trái tới chỗ đáng xem nhất. Màn hình dọc chỉ thấy một dải hẹp quanh điểm này. */

@@ -1,3 +1,7 @@
+/**
+ * @file Gom quái ngoài khung hình theo tám hướng quanh người chơi.
+ * `SandboxEngine` gọi theo nhịp telemetry và phát sự kiện `indicators`; `CombatOverlay` vẽ mũi tên.
+ */
 import * as THREE from 'three';
 import type { ObjectPool } from '../core/ObjectPool';
 import type { Enemy } from '../entities/Enemy';

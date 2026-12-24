@@ -1,4 +1,9 @@
 /**
+ * @file Chỉ số của Giáng Long Chưởng: hồi chiêu, quãng bay, tốc độ và sát thương của rồng.
+ * `DragonSystem` cho rồng bay và gây sát thương, `CharacterController` giữ hồi chiêu.
+ */
+
+/**
  * Giáng Long Chưởng: chiêu thứ hai, dùng chung cho mọi nhân vật. Rồng bay uốn lượn về phía con trỏ chuột (không
  * ngắm bằng chuột thì theo hướng đang đi, đứng yên thì theo hướng mặt), xuyên qua quái rồi nổ ở cuối đường. Khoảng cách theo đơn vị world, thời gian tính bằng giây.
  */

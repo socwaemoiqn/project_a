@@ -1,3 +1,7 @@
+/**
+ * @file Giáng Long Chưởng: cho rồng bay uốn lượn, gây sát thương khi xuyên qua quái và nổ ở cuối đường.
+ * `PlayerActions` khởi động, sát thương đi qua `CombatSystem`. Hình ở dragonArt.ts, số liệu ở src/data/dragonPalm.ts.
+ */
 import * as THREE from 'three';
 import { DRAGON_PALM } from '../../data/dragonPalm';
 import {

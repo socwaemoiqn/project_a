@@ -1,3 +1,8 @@
+/**
+ * @file Hình SVG của đòn đánh, đỡ, lướt và ba chiêu.
+ * Dùng chung cho `BattleBar`, `ActionPad` và `LevelUpModal`. Hình của kỹ năng thường và tu vi nằm ở upgradeIcons.tsx.
+ */
+
 const PATHS = {
   attack: 'M19 3h2v2L10 16l2 2-2 2-3-3-3 3-2-2 3-3-3-3 2-2 2 2z',
   block: 'M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5z',

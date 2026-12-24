@@ -1,3 +1,8 @@
+/**
+ * @file Thông số camera: giá trị mặc định, khoảng cho phép, góc máy của menu và công tắc sương mù.
+ * `CameraRig` áp dụng, `CameraPanel` cho chỉnh khi đang chạy.
+ */
+
 /** Thông số camera của sandbox. Panel Camera trên màn hình chỉnh trực tiếp các giá trị này khi đang chạy. */
 export interface CameraSettings {
   /** Khoảng cách từ điểm nhìn đến camera, theo đơn vị world. Màn hình dọc được lùi thêm. */

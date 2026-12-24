@@ -1,3 +1,7 @@
+/**
+ * @file Nhân vật kiểu búp bê giấy: ghép các part và áp `Pose` lên chúng. Chỉ lo hiển thị, không biết luật chơi.
+ * Nhận tư thế từ `CharacterAnimator` qua `CharacterController`. Preset có `spriteSheet` thì chuyển sang `SpriteSheetRig`.
+ */
 import * as THREE from 'three';
 import { ANIMATION_TIMING, CHARACTER_PRESETS, type PresetId, type SpriteSheetData } from '../../data/characterConfig';
 import type { AssetRegistry } from '../core/AssetRegistry';

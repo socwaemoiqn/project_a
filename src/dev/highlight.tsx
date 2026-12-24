@@ -1,3 +1,7 @@
+/**
+ * @file Tô màu comment, chuỗi, từ khoá và số trong mã nguồn hiện ở trang dev, bằng regex.
+ * Dùng bởi `FileView` và `Value`. Màu nằm trong dev.css.
+ */
 import type { ReactNode } from 'react';
 
 const KEYWORDS =

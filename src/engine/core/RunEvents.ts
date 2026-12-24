@@ -1,6 +1,7 @@
 /**
  * @file Sự kiện nội bộ của ván: quái chết, đổi giai đoạn, boss, nhặt đồ, lên cấp, kết thúc.
- * Các hệ thống trong src/engine/systems/ phát, `SandboxEngine` và `runFeedback` nghe. Không dùng cho UI, việc đó thuộc `EventBus`.
+ * Các hệ thống trong src/engine/systems/ và `RunFlow` phát; `SandboxEngine`, `RunFlow`, `runFeedback`, `ItemSystem` và `PickupSystem` nghe.
+ * Không dùng cho UI, việc đó thuộc `EventBus`.
  */
 import type { BossId } from '../../data/enemies';
 import type { ItemId } from '../../data/items';

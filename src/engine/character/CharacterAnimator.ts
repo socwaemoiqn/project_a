@@ -1,3 +1,7 @@
+/**
+ * @file State machine của nhân vật: chọn trạng thái theo `STATE_PRIORITY`, đếm thời gian, phát sự kiện trúng đòn và tạo `Pose` từng frame.
+ * Không có Three.js. `CharacterController` điều khiển, `ModularCharacterRig` áp tư thế; thời lượng ở characterConfig.ts.
+ */
 import {
   ANIMATION_TIMING,
   STATE_PRIORITY,

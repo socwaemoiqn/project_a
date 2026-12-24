@@ -1,3 +1,7 @@
+/**
+ * @file HUD ở giữa mép dưới: cầu máu, cầu linh lực, cấp độ, thanh XP, ô kỹ năng đặc biệt và ô kỹ năng thường.
+ * Chỉ hiện trên máy có chuột; cảm ứng dùng `ActionPad` và `ProgressHUD`. Phím chiêu đổi ở `InputManager` thì sửa cả `ACTION_SLOTS`.
+ */
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { DASH, GUARD, LOW_HP_RATIO, type PresetId } from '../data/characterConfig';
 import type { Strings } from '../data/locale';

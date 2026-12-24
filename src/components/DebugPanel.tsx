@@ -1,3 +1,7 @@
+/**
+ * @file Nút Debug và các công cụ thử: trạng thái, FPS, gọi boss, bất tử, đổi nhân vật.
+ * Chứa `AnimationInspector` và `CameraPanel`. Gửi lệnh `cmd:*` cho engine; lệnh làm ván dễ đi thì ván đó không tính kỷ lục.
+ */
 import { useEffect, useRef, useState } from 'react';
 import { DEFAULT_PRESET, PRESET_IDS, type PresetId } from '../data/characterConfig';
 import type { Strings } from '../data/locale';

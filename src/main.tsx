@@ -1,3 +1,7 @@
+/**
+ * @file Điểm vào của ứng dụng: mở game (`App`), hoặc trang dev khi địa chỉ bắt đầu bằng `#/dev`.
+ * Bọc mọi thứ trong StrictMode và nạp global.css. Trang dev (src/dev/DevPage.tsx) được nạp riêng khi mở.
+ */
 import { StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';

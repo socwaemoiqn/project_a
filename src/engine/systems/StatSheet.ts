@@ -1,3 +1,7 @@
+/**
+ * @file Bảng chỉ số cuối cùng của người chơi, gộp từ nhiều nguồn có tên. Tu vi là nguồn `passives`.
+ * `UpgradeSystem` ghi vào; kỹ năng, chiêu và nhân vật chỉ đọc `values`. Kiểu chỉ số ở src/data/stats.ts.
+ */
 import { STAT_IDS, type StatId, type StatModifier } from '../../data/stats';
 
 /**

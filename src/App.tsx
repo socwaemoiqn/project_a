@@ -1,3 +1,8 @@
+/**
+ * @file Lắp ráp giao diện game: tạo `EventBus`, giữ giai đoạn của ván và chọn những phần UI cần hiện.
+ * Đặt `GameCanvas`, HUD, menu và các bảng lên màn hình, và chuyển `InputManager` của engine cho điều khiển cảm ứng.
+ * Panel mới trên màn hình thì thêm ở đây.
+ */
 import { useEffect, useState } from 'react';
 import { ActionPad } from './components/ActionPad';
 import { BattleBar } from './components/BattleBar';

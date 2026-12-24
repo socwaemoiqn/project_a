@@ -1,3 +1,7 @@
+/**
+ * @file Bảng chọn thẻ khi lên cấp, bằng chuột hoặc phím số, kèm nút đổi thẻ, bỏ qua và hàng kỹ năng, tu vi đang có.
+ * Thẻ do `UpgradeSystem` bốc và gửi qua `levelup:change`. Game đứng yên cho tới khi bảng gửi `cmd:upgrade` hoặc `cmd:skip`.
+ */
 import { useEffect, useRef, useState } from 'react';
 import type { Strings, SkillStat } from '../data/locale';
 import { PASSIVE_IDS, PASSIVES, ULTIMATE_PASSIVE_LEVEL, type PassiveId, type UpgradeChoice } from '../data/upgrades';

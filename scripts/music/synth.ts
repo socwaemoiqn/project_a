@@ -1,3 +1,8 @@
+/**
+ * @file Các nhạc cụ tổng hợp bằng Web Audio: đàn tranh, sáo trúc, kèn đồng, dàn dây, hợp xướng, trống trận, chũm choẹ.
+ * `SoundBank` giữ mẫu âm tính sẵn, `MusicSynth` xếp từng nốt. tracks.ts viết nhạc bằng các nhạc cụ này, render.ts chạy chúng.
+ */
+
 /** Nốt D3. Cao độ trong `tracks.ts` tính bằng số nửa cung so với nốt này. */
 const BASE_FREQUENCY = 146.83;
 const REVERB_SECONDS = 2.2;

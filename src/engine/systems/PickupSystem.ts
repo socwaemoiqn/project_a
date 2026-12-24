@@ -1,3 +1,7 @@
+/**
+ * @file Linh Thạch trên sân: rơi ra khi quái chết, bị hút về người chơi và báo XP.
+ * Nghe `enemy:killed`, phát `xp:collected` cho `RunFlow`. Mỗi viên là một `XPOrb`, số liệu ở src/data/upgrades.ts.
+ */
 import type * as THREE from 'three';
 import { XP_ORB } from '../../data/upgrades';
 import type { StatId } from '../../data/stats';

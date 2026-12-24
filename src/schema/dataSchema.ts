@@ -1,7 +1,9 @@
 /**
- * Bộ kiểm tra cho các file JSON trong `src/data/`. Mỗi `Field` đọc một giá trị chưa tin được, ghi mọi chỗ sai vào
- * `problems` kèm đường dẫn, và trả về giá trị đúng kiểu.
+ * @file Bộ kiểm tra cho các file JSON trong src/data/: đủ trường, đúng kiểu, đúng khoảng, đúng phiên bản.
+ * skills.ts và enemies.ts ghép khuôn từ các hàm ở đây rồi gọi `loadData`; plugin trong vite.config.ts chạy lại lúc build.
  */
+
+/** Đọc một giá trị chưa tin được, ghi mọi chỗ sai vào `problems` kèm đường dẫn, và trả về giá trị đúng kiểu. */
 export type Field<T> = (value: unknown, path: string, problems: string[]) => T;
 
 /** Mọi trường của `T`, không sót trường nào. Trường tuỳ chọn phải dùng `optional`. */

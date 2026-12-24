@@ -1,3 +1,7 @@
+/**
+ * @file Hiện một giá trị đọc từ code, tô màu theo loại và kèm ô màu nếu là mã màu.
+ * Dùng bởi `HomeView` và `FileView`; phần tô màu do highlight.tsx lo.
+ */
 import { highlight } from './highlight';
 
 const COLOR = /^(?:0x|['"]?#)([0-9a-f]{6})['"]?$/i;

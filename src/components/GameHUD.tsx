@@ -1,3 +1,7 @@
+/**
+ * @file HUD góc trên bên trái: số version, tắt tiếng, ngôn ngữ, bảng phím và chữ combo. Cảm ứng có thêm máu, linh lực và số liệu của ván.
+ * Còn chứa `OptionsRow`, `LangButtons` và `keepGameFocus` dùng chung cho menu, hộp thoại và các HUD khác.
+ */
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { version } from '../../package.json';
 import type { Lang, Strings } from '../data/locale';

@@ -1,4 +1,5 @@
 // Kiểm tra tài liệu trang dev (#/dev) có khớp với code không, và version có khớp CHANGELOG.md không. Chạy bằng `npm run check:docs`.
+// Phép so nằm ở src/dev/check-docs.ts; mô tả file ở src/dev/file-guides.ts, bảng thông số ở src/dev/tuning-index.ts.
 import { globSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseChangelog } from '../src/dev/changelog.ts';

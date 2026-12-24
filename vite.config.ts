@@ -1,3 +1,7 @@
+/**
+ * @file Cấu hình Vite: plugin React, đường dẫn tương đối và thư mục build.
+ * Plugin `check-game-data` chạy khuôn trong src/schema/dataSchema.ts trên các file JSON của src/data/, sai thì dừng build.
+ */
 import react from '@vitejs/plugin-react';
 import { defineConfig, runnerImport, type Plugin } from 'vite';
 

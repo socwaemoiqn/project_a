@@ -1,3 +1,7 @@
+/**
+ * @file So mô tả file, bảng thông số và nhật ký với code thật để tìm chỗ thiếu hoặc trỏ sai.
+ * Dùng chung cho `DevPage` và scripts/check-dev-docs.mjs, nên chỉ import kiểu; dữ liệu do bên gọi đưa vào.
+ */
 import type { parseChangelog } from './changelog';
 import type { FileGuide } from './file-guides';
 import type { findSymbol, listDeclarations } from './source-index';

@@ -1,3 +1,7 @@
+/**
+ * @file Tên chiêu hiện lúc thi triển: trên đầu nhân vật, riêng Bát Hoang Lục Hợp hiện chữ lớn giữa màn hình.
+ * Nghe `skill:title` do `PlayerActions` phát. Tên chiêu nằm trong src/data/locale.ts.
+ */
 import { useEffect, useRef, useState } from 'react';
 import type { Strings } from '../data/locale';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';

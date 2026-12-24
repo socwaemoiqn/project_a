@@ -1,3 +1,7 @@
+/**
+ * @file Các màn chơi (`STAGES`): thời lượng, cấp tối đa, boss cuối màn; và nhịp của trận boss (`BOSS_FLOW`).
+ * `DifficultySystem` suy ra độ khó từ đây, `BossSystem` và `RunFlow` dùng nhịp boss, `MenuScreens` cho chọn màn.
+ */
 import type { BossId } from './enemies';
 
 /** `trial` là Màn thử, ngắn để kiểm tra nhanh trọn một ván. `stage_1` là màn chính. */

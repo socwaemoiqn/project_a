@@ -1,3 +1,7 @@
+/**
+ * @file Nút và bảng tạm dừng: tiếp tục, chơi lại, về màn hình chính, mở cài đặt. Tự dừng khi rời cửa sổ hoặc đổi tab.
+ * Gửi `cmd:pause` cho engine và hiện theo `pause:change`; luật tạm dừng nằm ở `RunFlow`.
+ */
 import { useEffect, useState } from 'react';
 import type { Strings } from '../data/locale';
 import type { EventBus } from '../engine/core/EventBus';

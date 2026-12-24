@@ -1,3 +1,7 @@
+/**
+ * @file Nơi duy nhất biến thời gian đã qua của màn thành độ khó: sức mạnh quái, thành phần và nhịp mỗi đợt, XP cho từng cấp.
+ * `SpawnSystem`, `BossSystem`, `PickupSystem` và `UpgradeSystem` hỏi nó. Đường cong ở difficulty.ts, thời lượng màn ở stages.ts.
+ */
 import {
   LEVEL_PACE, POWER_CURVE, PRESSURE, RANK_GROWTH, THREAT, WAVE_RULES, type Curve, type EnemyRank,
 } from '../../data/difficulty';

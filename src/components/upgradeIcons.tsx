@@ -1,3 +1,7 @@
+/**
+ * @file Hình SVG của kỹ năng thường và tu vi, mỗi mã một hình.
+ * Dùng chung cho `BattleBar`, `ProgressHUD` và `LevelUpModal`. Thêm kỹ năng hoặc tu vi mới thì thêm hình ở đây.
+ */
 import type { PassiveId } from '../data/upgrades';
 import type { SkillId } from '../data/skills';
 

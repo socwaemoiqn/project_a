@@ -1,4 +1,5 @@
-// Mở dev server tạm và trình duyệt có sẵn trên máy. Dùng chung cho các lệnh cần trình duyệt.
+// Mở dev server tạm và Edge hoặc Chrome có sẵn trên máy, và trả về hàm đóng cả hai.
+// Dùng chung cho các lệnh cần trình duyệt: playtest.mjs, battle-trace.mjs và render-music.mjs.
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { createServer } from 'vite';

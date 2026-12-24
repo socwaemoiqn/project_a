@@ -1,3 +1,7 @@
+/**
+ * @file Thanh máu nhỏ trên đầu quái vừa trúng đòn, cả bầy vẽ bằng một `InstancedMesh`.
+ * `EnemyRenderer` sở hữu và cập nhật mỗi frame. Thanh máu lớn của boss là phần UI, nằm ở `BossHUD`.
+ */
 import * as THREE from 'three';
 import { ENEMY_HEALTH_BAR } from '../../data/enemies';
 import type { Enemy } from './Enemy';

@@ -1,3 +1,7 @@
+/**
+ * @file Hình nộm tập luyện: nhận đòn, bị đẩy lùi, cảnh báo rồi phản công, gục và đứng dậy. Mặc định được cất.
+ * Là ví dụ mẫu cho một `CombatTarget` đứng riêng và cách dùng `Telegraph`. Bật trong `AnimationInspector`; số liệu ở `TRAINING_DUMMY`.
+ */
 import * as THREE from 'three';
 import { TRAINING_DUMMY } from '../../data/characterConfig';
 import type { CollisionWorld, HitResult, IncomingHit } from '../character/CharacterController';

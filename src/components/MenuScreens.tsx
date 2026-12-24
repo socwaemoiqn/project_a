@@ -1,3 +1,7 @@
+/**
+ * @file Các màn hình ngoài ván: bắt đầu (chọn nhân vật và màn, kỷ lục, ô lưu, cài đặt) và bảng tổng kết khi thắng hoặc thua.
+ * Hiện theo giai đoạn của `RunFlow`, gửi `cmd:start`, `cmd:restart`, `cmd:menu`. Bảng tạm dừng nằm ở `PauseOverlay`.
+ */
 import { useEffect, useRef, useState } from 'react';
 import { version } from '../../package.json';
 import { DEFAULT_PRESET, SELECTABLE_PRESETS, type PresetId } from '../data/characterConfig';

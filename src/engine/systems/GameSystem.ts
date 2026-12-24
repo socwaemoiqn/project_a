@@ -1,3 +1,7 @@
+/**
+ * @file Interface chung của mọi hệ thống gameplay (`GameSystem`) và thông tin mỗi frame (`FrameContext`).
+ * Hệ thống mới triển khai interface này rồi thêm vào danh sách `systems` của `SandboxEngine`.
+ */
 import type * as THREE from 'three';
 
 /** Những gì mọi hệ thống cần biết trong một frame. Cùng một object suốt vòng đời, và luôn đọc ra giá trị mới nhất. */

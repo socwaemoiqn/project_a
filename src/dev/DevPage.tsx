@@ -1,3 +1,7 @@
+/**
+ * @file Khung của trang dev `#/dev`: thanh đầu trang có ô tìm kiếm, cây file, danh sách tài liệu và phần nội dung.
+ * Nạp từ src/main.tsx. Nội dung do `HomeView` hoặc `FileView` vẽ; lỗi tài liệu lấy từ check-docs.ts.
+ */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { parseChangelog } from './changelog';
 import { checkDocs } from './check-docs';

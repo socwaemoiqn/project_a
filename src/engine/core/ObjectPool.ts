@@ -1,3 +1,8 @@
+/**
+ * @file Pool có sức chứa cố định, dùng lại object thay vì cấp phát khi đang chơi.
+ * Dùng cho `Enemy`, `Projectile` và `XPOrb`; các hệ thống duyệt phần tử đang dùng qua `active`.
+ */
+
 /** Phần tử dùng được với {@link ObjectPool}. */
 export interface Poolable {
   /** Vị trí trong `pool.active`; -1 khi đang rảnh. Chỉ `ObjectPool` được ghi. */

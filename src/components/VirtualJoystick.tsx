@@ -1,3 +1,7 @@
+/**
+ * @file Cần điều khiển ảo để di chuyển, cho màn hình cảm ứng.
+ * Ghi thẳng vào `InputManager.setVirtualMove` và dời núm qua ref để không re-render. Đi cùng `ActionPad`.
+ */
 import { useEffect, useRef, type PointerEvent } from 'react';
 import type { InputManager } from '../engine/core/InputManager';
 

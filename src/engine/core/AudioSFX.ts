@@ -1,3 +1,7 @@
+/**
+ * @file Hiệu ứng âm thanh tổng hợp bằng Web Audio, không dùng file, và cửa vào của nhạc nền.
+ * `PlayerActions`, `runFeedback`, `RunFlow` và `SandboxEngine` gọi; phần phát nhạc giao cho `MusicPlayer`.
+ */
 import type { MusicId } from '../../data/music';
 import { MusicPlayer } from './MusicPlayer';
 
