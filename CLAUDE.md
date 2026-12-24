@@ -41,6 +41,7 @@ Người dùng chốt ngày 2026-12-24. Dùng đúng các từ này trong code, 
 | `npm run playtest` | Tự chơi thử các tình huống chính bằng Edge hoặc Chrome có sẵn, khoảng một phút. Thêm `-- <tên bài>` để chạy riêng |
 | `npm run trace` | Chơi bốn trận có seed cố định và so vết với mốc trên máy. Trước khi refactor engine thì lưu mốc bằng `-- --save`, sửa xong chạy lại: phải trùng khớp, hoặc giải thích được vì sao lệch |
 | `npm run music` | Tạo lại nhạc nền trong `public/assets/music/` sau khi sửa `scripts/music/` |
+| `npm run sprites:enemy -- <ảnh>` | Xoá nền xanh lá của bảng 4x4 vẽ quái hoặc boss và xuất ra `public/assets/enemies/`. Ô nào là dáng nào khai báo ở `src/data/enemySprites.ts` |
 | `py build_spritesheet.py <ảnh>` | Xoá nền ảnh 4x4 và xuất ra `public/assets/characters/<tên ảnh>/` |
 
 **Sau mỗi lần sửa code, bắt buộc chạy cả `npx tsc --noEmit` và `npm run build`. Cả hai phải không có lỗi thì mới được báo là xong.** Hai lệnh này không kiểm tra hình ảnh: khi sửa phần render, animation hoặc input, hãy chạy thêm dev server và xem kết quả. Nói rõ những gì chưa kiểm tra được.
@@ -55,10 +56,10 @@ src/engine/      TypeScript + Three.js thuần. Không bao giờ import React ha
                  SaveStore (cài đặt, ô lưu, kỷ lục), bagua (hoạ tiết Bát Quái)
   character/     CharacterPartsFactory, ModularCharacterRig, SpriteSheetRig, CharacterAnimator,
                  CharacterController
-  entities/      Enemy (trạng thái một con quái), EnemyRenderer (vẽ cả bầy), EnemyHealthBars (thanh máu trên đầu quái), enemyArt, dragonArt,
+  entities/      Enemy (trạng thái một con quái), EnemyRenderer (vẽ cả bầy), EnemyHealthBars (thanh máu trên đầu quái), enemyArt, enemyPose (chọn dáng trong ảnh vẽ), dragonArt,
                  Projectile (phi kiếm), XPOrb (Linh Thạch), SpriteBatch (vẽ hai loại này)
   systems/       SpawnSystem (đợt quái, di chuyển, tách bầy), CombatSystem (sát thương hai chiều),
-                 DamageLedger (sát thương theo nguồn), EnemyAttackSystem (đòn riêng có cảnh báo), EnemyBulletSystem (đạn của quái),
+                 DamageLedger (sát thương theo nguồn), EnemyAttackSystem (đòn riêng có cảnh báo), AttackSlot (một chỗ ra đòn), FrenzySystem (tuyệt kỹ tối thượng của boss), EnemyBulletSystem (đạn của quái),
                  BossSystem (cảnh báo, giáng lâm), ChampionSystem (tinh anh theo lịch của màn), ChestSystem (rương trên sân), SkyStrikes (thiên lôi có cảnh báo, dùng lại được), TribulationSystem (nhịp Thiên Phạt), EnemyAuraSystem (lửa quanh con đang nổi giận), OffscreenTracker (hướng quái ngoài khung hình),
                  DifficultySystem (độ khó và XP theo thời gian của màn), GameSystem (interface chung),
                  enemySpecials (từng kiểu đòn của quái), StatSheet (chỉ số gộp từ nhiều nguồn), ItemEffects (tác dụng vật phẩm),
@@ -81,7 +82,7 @@ src/components/  UI React. Chỉ import từ engine những gì cần để moun
 - Quái trong bầy không đăng ký từng con: `Enemy` nằm trong `ObjectPool`, `SpawnSystem` dựng lại `SpatialHashGrid` mỗi frame và `CombatSystem` tìm mục tiêu qua lưới. Chỉ số trong lưới là chỉ số của `pool.active`, nên chỉ được `release` trong `SpawnSystem.update`, trước khi dựng lưới.
 - Đòn riêng của quái khai báo ở mảng `specials` trong `src/data/enemies.json` (nhiều đòn thì luân phiên) và chạy qua `EnemyAttackSystem`. Phần riêng của mỗi kiểu đòn (vùng cảnh báo, lúc tung đòn, dáng) nằm ở `enemySpecials.ts`; đòn phủ rộng thì khai báo `isExclusive` để không chồng lên nhau; khác biệt giữa boss và quái thường là dữ liệu (`isMajor`, `isSteadfast`, `sound`, `shake`), không hỏi `isBoss`. Mọi đòn của bầy lên người chơi đi qua `CombatSystem.hitPlayer`, nơi gọi `receiveHit` rồi xử lý đỡ đòn và thời gian nghỉ của bầy.
 - Độ khó chỉ có một nơi: đường cong trong `src/data/difficulty.ts`, áp dụng bởi `DifficultySystem`. Độ khó đi theo phần thời gian đã qua của màn (`PRESSURE`), không theo số đợt. Chỉ số trong `enemies.json` là chỉ số lúc mở màn; số con mỗi đợt, máu, sát thương và XP cần cho từng cấp đều tự tính từ `durationMinutes` và `maxLevel` trong `STAGES`. Quái, boss hay màn mới phải đi qua đó, và kiểm tra bằng skill `balance-game`.
-- Màn khai báo ở `STAGES` trong `src/data/stages.ts`. Hết `durationMinutes` thì `SpawnSystem` ngừng ra đợt và `BossSystem` gọi boss. Boss là một `Enemy` trong pool chung với `rank: 'boss'` và `isSteadfast`: không khựng khi trúng đòn, chỉ cú choáng của đỡ hoàn hảo mới ngắt được đòn. Các giai đoạn sau khai báo ở mảng `phases` trong `enemies.json`, dùng được cho mọi quái; chỉ ghi chỗ khác `PHASE_DEFAULTS`. Tới ngưỡng thì máu dừng lại, `Enemy` gầm (`isRoaring`) rồi nối thêm đòn mới, và `CombatSystem` phát `enemy:phase`.
+- Màn khai báo ở `STAGES` trong `src/data/stages.ts`. Hết `durationMinutes` thì `SpawnSystem` ngừng ra đợt và `BossSystem` gọi boss. Boss là một `Enemy` trong pool chung với `rank: 'boss'` và `isSteadfast`: không khựng khi trúng đòn, chỉ cú choáng của đỡ hoàn hảo mới ngắt được đòn. Các giai đoạn sau khai báo ở mảng `phases` trong `enemies.json`, dùng được cho mọi quái; chỉ ghi chỗ khác `PHASE_DEFAULTS`. Tới ngưỡng thì máu dừng lại, `Enemy` gầm (`isRoaring`) rồi nối thêm đòn mới, và `CombatSystem` phát `enemy:phase`. Mọi đòn lúc đó là bản đã tăng tốc theo `tempo` và `flight`. Giai đoạn có `frenzy` mở đầu bằng tuyệt kỹ tối thượng: `FrenzySystem` cho đòn chồng lên nhau bằng các cái bóng (`Enemy.echo`), và trong lúc đó không thứ gì khác được phủ sàn.
 - Tinh anh (`champion` trong code, khác hạng `elite` của Thạch Ma) là quái có sẵn được ghép thêm số liệu từ `champions.json`; lịch ra ở `champions` trong `STAGES`. Nhận biết bằng `Enemy.championId`. Nó chết thì `ChestSystem` thả rương, không bao giờ được làm mất rương. Phần thưởng chốt trong `RunFlow` (`UpgradeSystem.grant`) trước khi bảng hiện, UI chỉ chạy hiệu ứng. Mỗi lúc chỉ một bảng: thẻ lên cấp trước, rồi tới rương.
 - Thẻ Nghịch Thiên (`pact` trong code) khai báo ở `PACTS` trong `upgrades.ts`, là nguồn `pacts` của `StatSheet`. Số thẻ đã lấy cũng là bậc Thiên Phạt, nhịp ở `tribulation.ts`. Thẻ này không bao giờ ra từ rương và luôn đi kèm thẻ thường. Thiên lôi và đòn `isExclusive` của quái chờ nhau.
 - Vòng chơi nằm ở `RunFlow.phase` (`MENU`, `PLAYING`, `VICTORY`, `GAME_OVER`), phát qua `flow:change`. `finish` chốt kết quả, rồi `BOSS_FLOW.ending` giây sau bảng tổng kết mới hiện.
@@ -98,7 +99,7 @@ src/components/  UI React. Chỉ import từ engine những gì cần để moun
 - Kỹ năng đặc biệt tự mở khi đạt cấp trong `SPECIAL_UNLOCK_LEVELS`. `UpgradeSystem.isUnlocked` giữ luật, `CharacterController` bỏ qua phím của chiêu còn khoá, HUD tự tính ô khoá từ cấp trong `progress:change`.
 - Hệ số chỉ số của người chơi nằm ở `StatSheet.values`, gộp từ nhiều nguồn có tên; tu vi là nguồn `passives`. Nguồn mới (trang bị, thẻ bùa, cảnh giới) gọi `StatSheet.set` (mỗi dòng ghi `from` để `StatsDialog` hiện được nguồn) rồi `CharacterController.refreshModifiers`, không sửa kỹ năng, chiêu hay preset.
 - Trạng thái LEVEL_UP: `SandboxEngine` ngừng gọi `simulate` cho tới khi nhận `cmd:upgrade` hoặc `cmd:skip`. Mở rương (`cmd:chest-close`), tạm dừng (`cmd:pause`) và bảng tổng kết cũng theo cách này (`RunFlow.isFrozen`). Lúc đó sân không được vẽ lại, trừ khi camera còn trôi; đổi thứ gì nhìn thấy được từ ngoài `simulate` thì gọi `requestRender`. Mất WebGL context giữa ván thì tự tạm dừng.
-- Quái không dùng rig nhiều part. `EnemyRenderer` vẽ mỗi loại bằng một `InstancedMesh`, vẫn theo quy tắc billboard, `alphaTest` và `customDepthMaterial`.
+- Quái không dùng rig nhiều part. `EnemyRenderer` vẽ mỗi loại bằng một `InstancedMesh`, vẫn theo quy tắc billboard, `alphaTest` và `customDepthMaterial`. Con có mục trong `ENEMY_SPRITES` (`src/data/enemySprites.ts`) dùng ảnh vẽ nhiều dáng, thiếu ảnh thì về hình pixel của `enemyArt`.
 
 ### Trạng thái animation
 

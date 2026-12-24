@@ -45,7 +45,8 @@ Cách xử lý rủi ro đã đồng ý:
 - [x] Đánh dấu mốc 50% trên thanh máu, đổi màu thanh khi nổi giận.
 - [x] Rút ngắn thời gian nghỉ giữa các đòn. Giữ cảnh báo 1 giây lúc đầu, chỉ rút khi chơi thử thấy quá dễ.
 - [x] Đòn thứ ba, Cửu U Huyết Trận (`barrage`): 5 vòng đỏ hiện lần lượt quanh người chơi rồi nổ.
-- [x] Đỡ hoàn hảo vẫn ngắt được đòn như hiện tại.
+- [x] Đỡ hoàn hảo vẫn ngắt được đòn như hiện tại, trừ lúc tung tuyệt kỹ.
+- [x] Bản 0.38.0, theo yêu cầu của người dùng: nổi giận thì nhanh hơn 50%, và còn 25% máu thì tung Cửu U Diệt Thế trong 3 giây rồi kiệt sức 2 giây.
 
 ### 2. Tinh anh
 - [x] Thêm lịch tinh anh vào `STAGES`, tính theo phần thời gian của màn. Màn 1 ở 25%, 50% và 75%, Màn thử ở 50%, nên đổi thời lượng màn thì lịch tự dời theo.
@@ -73,9 +74,9 @@ Cách xử lý rủi ro đã đồng ý:
 - [x] Đặt lại trong `reset` của hệ thống giữ chúng. Bảng tổng kết hiện số thẻ đã lấy.
 
 ### 6. Hình Yêu Vương bằng nb3
-- [ ] Thử nb3-pixel-character-craft ở chế độ Gemini miễn phí, chỉ cho Cửu U Yêu Vương.
-- [ ] Tạo hai dáng: bình thường và nổi giận.
-- [ ] Đặt cạnh hình vẽ bằng code hiện tại để người dùng so và chọn. Giữ hình cũ làm phương án dự phòng khi thiếu ảnh.
+- [x] Không dùng nb3 vì cần khoá API. Người dùng tạo ảnh bằng ứng dụng Gemini theo `.prompt/create-boss-cuu-u-yeu-vuong.md`.
+- [x] Tạo hai dáng: bình thường và nổi giận.
+- [x] Đặt cạnh hình vẽ bằng code hiện tại để người dùng so và chọn. Đang dùng hình mới. Giữ hình cũ làm phương án dự phòng khi thiếu ảnh.
 
 ### 7. Cân bằng
 - [x] Dạy máy chơi thử né vòng nổ.

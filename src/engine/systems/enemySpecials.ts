@@ -24,6 +24,8 @@ export interface SpecialContext {
 /** Một đòn đang diễn ra. */
 export interface EnemyAttack {
   readonly enemy: Enemy;
+  /** Con quái thật đứng sau đòn, để đạn bị phản biết bay về đâu. Thường chính là `enemy`. */
+  readonly owner: Enemy;
   /** Đòn này đã trúng người chơi, nên không trúng thêm lần nữa. */
   hasHit: boolean;
   /** Số loạt đạn đã bắn, hoặc số vòng đã nổ. */
@@ -143,10 +145,10 @@ const nova: SpecialBehavior<SpecialOf<'nova'>> = {
     return false;
   },
   advance(attack, special, { bullets, vfx, onStrike }) {
-    const { enemy } = attack;
+    const { enemy, owner } = attack;
     while (attack.volleys < special.volleys && enemy.specialTime >= attack.volleys * special.volleyGap) {
       const { x, z } = enemy.position;
-      bullets.fireRing(x, z, special, special.damage * enemy.damageScale, enemy.radius, (attack.volleys % 2) / 2, enemy);
+      bullets.fireRing(x, z, special, special.damage * enemy.damageScale, enemy.radius, (attack.volleys % 2) / 2, owner);
       vfx.shockwave(x, z, special.radius, enemy.definition.color);
       onStrike(special);
       attack.volleys++;

@@ -4,6 +4,7 @@
  * Dùng bởi các rig, `EnemyRenderer`, `ArenaBuilder` và phần vẽ hình của engine.
  */
 import * as THREE from 'three';
+import type { EnemySprite } from '../../data/enemySprites';
 import { DEFAULT_SPRITE_SHEET, type CharacterState, type SpriteClip, type SpriteSheetData } from '../../data/characterConfig';
 
 /** Một tấm phẳng có texture cho một part của búp bê giấy. Kích thước theo đơn vị world. */
@@ -17,6 +18,8 @@ export interface PartAsset {
   /** Lưới của sprite sheet. 1 x 1 nếu là ảnh đơn. */
   columns: number;
   rows: number;
+  /** Ảnh có nhiều dáng thì đây là bảng dáng, còn không thì mọi ô là một vòng lặp. */
+  sprite?: EnemySprite;
 }
 
 /** Sprite sheet của cả nhân vật, mỗi ô là một frame toàn thân. */
@@ -207,6 +210,21 @@ export class AssetRegistry {
       pivotX: options.pivotX ?? current.pivotX,
       pivotY: options.pivotY ?? current.pivotY,
     });
+  }
+
+  /** Thay hình của một loại quái bằng ảnh vẽ. Không bao giờ reject: thiếu ảnh thì giữ hình đang có. */
+  async loadEnemySprite(key: string, sprite: EnemySprite): Promise<void> {
+    const texture = await new THREE.TextureLoader().loadAsync(publicUrl(sprite.image)).catch(() => null);
+    if (this.isDisposed) {
+      texture?.dispose();
+      return;
+    }
+    if (!texture) {
+      console.warn(`AssetRegistry: could not load "${sprite.image}", keeping the pixel art`);
+      return;
+    }
+    const { columns, rows, size, pivotX, pivotY } = sprite;
+    this.register(key, { texture: configureSheetTexture(texture), width: size, height: size, pivotX, pivotY, columns, rows, sprite });
   }
 
   /**
