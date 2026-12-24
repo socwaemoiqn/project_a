@@ -24,6 +24,8 @@ export const STAGES: Readonly<Record<StageId, StageDefinition>> = {
   stage_1: { durationMinutes: 10, maxLevel: 25, power: 1, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1.5 },
 };
 
+export const STAGE_IDS = Object.keys(STAGES) as StageId[];
+
 /** Màn được chọn sẵn ở màn hình bắt đầu. */
 export const DEFAULT_STAGE: StageId = 'trial';
 

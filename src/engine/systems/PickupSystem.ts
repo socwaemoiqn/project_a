@@ -1,8 +1,19 @@
-import * as THREE from 'three';
+import type * as THREE from 'three';
 import { XP_ORB } from '../../data/upgrades';
+import type { StatId } from '../../data/stats';
+import type { CharacterController } from '../character/CharacterController';
 import { ObjectPool } from '../core/ObjectPool';
+import type { RunEvents } from '../core/RunEvents';
 import { paintPixels, SpriteBatch } from '../entities/SpriteBatch';
 import { XPOrb } from '../entities/XPOrb';
+import { xpOf } from './DifficultySystem';
+import type { FrameContext, GameSystem } from './GameSystem';
+
+export interface PickupContext {
+  player: CharacterController;
+  stats: Readonly<Record<StatId, number>>;
+  events: RunEvents;
+}
 
 /** Tinh thể trắng xám, nhuộm màu theo bậc bằng instance color. */
 const GEM = [
@@ -19,13 +30,16 @@ const GEM = [
 const GEM_COLORS = { o: '#2a2f45', w: '#ffffff', g: '#d9d9d9', d: '#9a9a9a' };
 
 /** Linh Thạch trên sân: rơi ra khi quái chết, bị hút về và cộng XP khi chạm vào người chơi. */
-export class PickupSystem {
+export class PickupSystem implements GameSystem {
   readonly mesh: THREE.Object3D;
   private readonly orbs = new ObjectPool(XP_ORB.maxAlive, () => new XPOrb());
   private readonly batch = new SpriteBatch('xpOrbs', paintPixels(GEM, GEM_COLORS), 0.89, 1, XP_ORB.maxAlive);
 
-  constructor(private readonly onCollect: (xp: number) => void) {
+  constructor(private readonly context: PickupContext) {
     this.mesh = this.batch.mesh;
+    context.events.on('enemy:killed', ({ position, definition, isBoss }) => {
+      if (!isBoss) this.drop(position.x, position.z, xpOf(definition));
+    });
   }
 
   drop(x: number, z: number, xp: number): void {
@@ -44,19 +58,20 @@ export class PickupSystem {
     for (const orb of this.orbs.active) orb.attract();
   }
 
-  clear(): void {
-    const { active } = this.orbs;
-    for (let i = active.length - 1; i >= 0; i--) this.orbs.release(active[i]);
+  reset(): void {
+    this.orbs.releaseAll();
   }
 
-  update(dt: number, target: THREE.Vector3, magnetRadius: number, billboard: THREE.Quaternion): void {
+  update(dt: number, { billboard }: FrameContext): void {
+    const { player, stats, events } = this.context;
+    const magnetRadius = XP_ORB.magnetRadius * stats.magnet;
     const { active } = this.orbs;
     // Duyệt ngược vì release đưa phần tử cuối vào chỗ trống.
     for (let i = active.length - 1; i >= 0; i--) {
       const orb = active[i];
-      if (!orb.update(dt, target, magnetRadius)) continue;
+      if (!orb.update(dt, player.position, magnetRadius)) continue;
       this.orbs.release(orb);
-      this.onCollect(orb.xp);
+      events.emit('xp:collected', orb.xp);
     }
     this.batch.begin();
     for (const orb of active) this.batch.add(orb.position, billboard, orb.size, orb.color);

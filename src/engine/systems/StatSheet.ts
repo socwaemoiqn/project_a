@@ -1,0 +1,41 @@
+import { STAT_IDS, type StatId, type StatModifier } from '../../data/stats';
+
+/**
+ * Bảng chỉ số cuối cùng của người chơi, gộp từ nhiều nguồn có tên. Vũ khí, chiêu và nhân vật chỉ đọc `values`, nên thêm
+ * một nguồn mới không phải sửa chúng. Chỉ tính lại khi có nguồn thay đổi, không theo từng frame.
+ *
+ * Đổi nguồn giữa ván xong thì gọi `CharacterController.refreshModifiers`, để máu tối đa mới có hiệu lực.
+ */
+export class StatSheet {
+  /** Cùng một object suốt vòng đời, nên nơi khác giữ tham chiếu được. */
+  readonly values: Readonly<Record<StatId, number>>;
+
+  private readonly totals: Record<StatId, number> = { damage: 1, moveSpeed: 1, maxHp: 1, magnet: 1, cooldown: 1 };
+  private readonly sources = new Map<string, readonly StatModifier[]>();
+
+  constructor() {
+    this.values = this.totals;
+  }
+
+  /** Đặt, hoặc thay hẳn, mọi dòng của một nguồn. Mảng rỗng là bỏ nguồn đó. */
+  set(source: string, modifiers: readonly StatModifier[]): void {
+    if (modifiers.length > 0) this.sources.set(source, modifiers);
+    else this.sources.delete(source);
+    this.recalculate();
+  }
+
+  private recalculate(): void {
+    for (const id of STAT_IDS) {
+      let sum = 0;
+      let product = 1;
+      for (const modifiers of this.sources.values()) {
+        for (const { stat, add = 0, multiply = 1 } of modifiers) {
+          if (stat !== id) continue;
+          sum += add;
+          product *= multiply;
+        }
+      }
+      this.totals[id] = (1 + sum) * product;
+    }
+  }
+}

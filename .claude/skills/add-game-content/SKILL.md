@@ -19,7 +19,7 @@ Nội dung là dữ liệu có kiểu trong `src/data/`. Engine đọc dữ li�
 | Boss | `BossId` và `ENEMIES` trong `src/data/enemies.ts`, gắn vào màn ở `STAGES[id].boss` | Có, chưa có phase |
 | Vũ khí tự động | `WEAPONS` trong `src/data/weapons.ts` | Có |
 | Tu vi bị động | `PASSIVES` trong `src/data/upgrades.ts` | Có |
-| Vật phẩm rơi | `ITEMS` trong `src/data/items.ts`, hình trong `ItemSystem.ts`, tác dụng trong `SandboxEngine.useItem` | Có |
+| Vật phẩm rơi | `ITEMS` trong `src/data/items.ts`, hình trong `ItemSystem.ts`. Tác dụng là trường `effect`; kiểu tác dụng mới cần một bộ xử lý trong `ItemEffects.ts` | Có |
 
 Kiểm tra file trước, vì bảng này có thể đã cũ. Nếu engine chưa có hệ thống dùng nội dung đó (ví dụ chưa có bộ spawn quái), hãy báo cho người dùng: chỉ thêm dữ liệu thì nội dung chưa xuất hiện trong game. Không tự ý xây hệ thống còn thiếu, và tôn trọng mốc duyệt phase trong `CLAUDE.md`.
 
@@ -53,16 +53,18 @@ Quy tắc chung:
 
 ### Quái hoặc boss
 
-- [ ] Mọi đòn trong `specials` có `windup` đủ để người chơi kịp phản ứng (boss: 1 giây).
+- [ ] Mọi đòn trong `specials` có `windup` đủ để người chơi kịp phản ứng (boss: 1 giây). Kiểu đòn có sẵn (`pounce`, `slam`, `nova`) chỉ cần dữ liệu; kiểu mới thêm vào `EnemySpecial` và một mục trong `BEHAVIORS` của `enemySpecials.ts`.
 - [ ] Quái thường: thêm id vào `EnemyId` và `ENEMIES`, gồm `rank` và `spawn`. Số con mỗi đợt, XP và độ khó theo màn tự tính. Thêm hình vào `ART` trong `src/engine/entities/enemyArt.ts` (một hàng frame, quay mặt sang phải, trục giữa là trục lật). `EnemyRenderer` tự tạo batch.
-- [ ] Boss: thêm id vào `BossId`, mục trong `ENEMIES` với `rank: 'boss'`, không có `spawn`, `knockbackResistance: 1`, và hình trong `ART`. Thêm tên và câu cảnh báo vào `bosses` ở cả `vi` và `en`. `BossSystem` lấy boss từ pool chung và nhân `DifficultySystem.scaleFor('boss')`, không dùng `addTarget`.
+- [ ] Boss: thêm id vào `BossId`, mục trong `ENEMIES` với `rank: 'boss'`, không có `spawn`, `knockbackResistance: 1`, `isSteadfast: true`, và hình trong `ART`. Thêm tên và câu cảnh báo vào `bosses` ở cả `vi` và `en`. `BossSystem` lấy boss từ pool chung và nhân `DifficultySystem.scaleFor('boss')`, không dùng `addTarget`.
 - [ ] Chạy máy chơi thử theo skill `balance-game`.
 
 ### Vũ khí tự động và tu vi
 
-- [ ] Thêm id vào `WeaponId` hoặc `PassiveId`, rồi mục trong `WEAPONS` hoặc `PASSIVES`. Trình biên dịch chỉ ra các bảng còn thiếu: cấp ban đầu trong `UpgradeSystem`, hồi chiêu trong `WeaponSystem`, tiếng trong `WEAPON_SOUNDS`, hình trong `weaponIcons.tsx`, chữ trong `locale.ts` (`upgrades` và `evolutions`).
+- [ ] Thêm id vào `WeaponId` hoặc `PassiveId`, rồi mục trong `WEAPONS` hoặc `PASSIVES`. Trình biên dịch chỉ ra các bảng còn thiếu: hình trong `weaponIcons.tsx`, chữ trong `locale.ts` (`upgrades` và `evolutions`).
 - [ ] Vũ khí phải có `evolution` gắn với một tu vi chưa vũ khí nào dùng, vì thẻ tu vi chỉ hiện một vũ khí đi kèm. Chỉ số mới muốn hiện trên thẻ thì thêm vào `WeaponStat`.
-- [ ] Vũ khí mới cần phần chạy riêng trong `WeaponSystem.update`, gây sát thương qua `CombatSystem.hurt`, và màu `[data-weapon='...']` trong `global.css`. **Trình biên dịch không phát hiện nếu bạn quên bước này.**
+- [ ] Vũ khí thuộc kiểu có sẵn (`type`: `projectile`, `orbit`, `pulse`, `lightning`, `boomerang`) không cần sửa `src/engine/`. Kiểu mới cần một lớp con của `WeaponBehavior` trong `systems/weapons/` và một nhánh trong `createBehavior`.
+- [ ] Thêm màu `[data-weapon='...']` trong `global.css`. **Trình biên dịch không phát hiện nếu bạn quên bước này.**
+- [ ] Tu vi chọn chỉ số bằng trường `stat`. Chỉ số mới thêm vào `src/data/stats.ts`.
 
 ## 3. Kiểm tra
 

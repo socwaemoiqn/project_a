@@ -3,28 +3,25 @@ import type { BossId } from '../../data/enemies';
 import { BOSS_FLOW } from '../../data/stages';
 import type { CharacterController } from '../character/CharacterController';
 import type { ObjectPool } from '../core/ObjectPool';
+import type { RunEvents } from '../core/RunEvents';
 import type { Enemy } from '../entities/Enemy';
 import type { ArenaBuilder } from '../sandbox/ArenaBuilder';
 import type { DifficultySystem } from './DifficultySystem';
+import type { FrameContext, GameSystem } from './GameSystem';
 
 export interface BossContext {
   player: CharacterController;
   enemies: ObjectPool<Enemy>;
   arena: ArenaBuilder;
   difficulty: DifficultySystem;
-  /** Bắt đầu cảnh báo, còn `BOSS_FLOW.warning` giây nữa boss mới xuất hiện. */
-  onWarning(id: BossId): void;
-  /** Boss vừa vào sân và đang rơi xuống. */
-  onAppear(id: BossId, boss: Enemy): void;
-  /** Boss vừa chạm đất và bắt đầu đánh. */
-  onLand(boss: Enemy): void;
+  events: RunEvents;
 }
 
 /**
  * Vòng đời của boss: cảnh báo, giáng lâm, giao chiến. Boss là một `Enemy` trong pool chung, nên trúng đòn, ra đòn và vẽ
  * như mọi con khác. Gọi `update` sau `SpawnSystem.update`.
  */
-export class BossSystem {
+export class BossSystem implements GameSystem {
   private id: BossId | null = null;
   private warningTime = 0;
   private boss: Enemy | null = null;
@@ -43,7 +40,7 @@ export class BossSystem {
     if (this.id) return;
     this.id = id;
     this.warningTime = BOSS_FLOW.warning;
-    this.context.onWarning(id);
+    this.context.events.emit('boss:warned', id);
   }
 
   /** Quên boss hiện tại. Việc làm nó tan biến thuộc về bên gọi. */
@@ -52,12 +49,12 @@ export class BossSystem {
     this.isLanded = false;
   }
 
-  update(dt: number): void {
-    if (!this.id) return;
+  update(dt: number, { isRunning }: FrameContext): void {
+    if (!this.id || !isRunning) return;
     if (this.boss) {
       if (this.isLanded || this.boss.isDropping) return;
       this.isLanded = true;
-      this.context.onLand(this.boss);
+      this.context.events.emit('boss:landed', this.boss);
       return;
     }
     this.warningTime -= dt;
@@ -75,7 +72,7 @@ export class BossSystem {
     this.place(boss, id);
     boss.dropIn();
     this.boss = boss;
-    this.context.onAppear(id, boss);
+    this.context.events.emit('boss:appeared', boss);
   }
 
   private place(boss: Enemy, id: BossId): void {

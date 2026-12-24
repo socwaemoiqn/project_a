@@ -57,7 +57,7 @@
 - [ ] Bắt đầu với 5 thẻ, khai báo trong `src/data/upgrades.ts`. Mỗi lần lên cấp có tối đa một thẻ loại này, và luôn còn thẻ thường để chọn.
 - [ ] Mỗi thẻ đã lấy cộng một bậc Thiên Phạt. Bậc càng cao thì thiên lôi càng hay đánh xuống chỗ người chơi, luôn có cảnh báo trên sàn và né được.
 - [ ] Thẻ có khung và màu riêng, ghi rõ cả phần được và phần mất. HUD hiện bậc Thiên Phạt.
-- [ ] Đặt lại trong `resetRun`. Bảng tổng kết hiện số thẻ đã lấy.
+- [ ] Đặt lại trong `reset` của hệ thống giữ chúng. Bảng tổng kết hiện số thẻ đã lấy.
 
 ### 6. Hình Yêu Vương bằng nb3
 - [ ] Thử nb3-pixel-character-craft ở chế độ Gemini miễn phí, chỉ cho Cửu U Yêu Vương.

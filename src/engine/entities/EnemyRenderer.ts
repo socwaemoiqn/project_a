@@ -1,11 +1,10 @@
 import * as THREE from 'three';
-import { ENEMIES, type EnemyId } from '../../data/enemies';
+import { ENEMIES, ENEMY_IDS, type EnemyId } from '../../data/enemies';
 import { ENEMY_STENCIL } from '../character/CharacterPartsFactory';
 import type { AssetRegistry } from '../core/AssetRegistry';
 import type { Enemy } from './Enemy';
 import { enemyKey } from './enemyArt';
 
-const ENEMY_IDS = Object.keys(ENEMIES) as EnemyId[];
 /** Độ đậm của bóng tiếp xúc dưới chân. */
 const BLOB_OPACITY = 0.42;
 

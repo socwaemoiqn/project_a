@@ -1,60 +1,92 @@
-import { HORDE_COMBAT, type EnemySpecial } from '../../data/enemies';
-import type { CharacterController } from '../character/CharacterController';
+import { HORDE_COMBAT } from '../../data/enemies';
 import type { ObjectPool } from '../core/ObjectPool';
 import type { Enemy } from '../entities/Enemy';
 import { ARENA_HALF_SIZE } from '../sandbox/ArenaBuilder';
-import type { Telegraph, VFXManager } from '../sandbox/VFXManager';
-import type { CombatSystem } from './CombatSystem';
-import type { EnemyBulletSystem } from './EnemyBulletSystem';
+import type { Telegraph } from '../sandbox/VFXManager';
+import { behaviorOf, type EnemyAttack, type SpecialContext } from './enemySpecials';
+import type { GameSystem } from './GameSystem';
 
-export interface EnemyAttackContext {
-  player: CharacterController;
+export interface EnemyAttackContext extends SpecialContext {
   enemies: ObjectPool<Enemy>;
-  combat: CombatSystem;
-  vfx: VFXManager;
-  bullets: EnemyBulletSystem;
-  /** Một con vừa bắt đầu lấy đà. */
-  onWarning(kind: EnemySpecial['kind'], isBoss: boolean): void;
-  /** Đòn vừa tung ra: bật nhảy, dậm xuống, hoặc xả một loạt đạn. */
-  onStrike(kind: EnemySpecial['kind'], isBoss: boolean): void;
-}
-
-/** Một đòn đang diễn ra. `enemy` là null khi chỗ này trống. */
-interface Slot {
-  readonly telegraph: Telegraph;
-  enemy: Enemy | null;
-  /** Đòn này đã trúng người chơi, nên không trúng thêm lần nữa. */
-  hasHit: boolean;
-  /** Số loạt đạn đã bắn. */
-  volleys: number;
 }
 
 const WARNING_COLOR = 0xff2a1f;
-/** Yêu Lang cách người chơi thêm chừng này khi lao qua thì vẫn tính là trúng. */
-const POUNCE_MARGIN = 0.12;
+
+/** Một chỗ ra đòn, dùng lại cho nhiều đòn nối tiếp. `enemy` là null khi chỗ này trống. */
+class AttackSlot {
+  enemy: Enemy | null = null;
+  hasHit = false;
+  volleys = 0;
+  private readonly telegraphs: Telegraph[] = [];
+
+  /** @param idle các vùng cảnh báo đang rảnh, dùng chung cho mọi chỗ */
+  constructor(private readonly idle: Telegraph[], private readonly createTelegraph: () => Telegraph) {}
+
+  begin(enemy: Enemy): void {
+    this.enemy = enemy;
+    this.hasHit = false;
+    this.volleys = 0;
+  }
+
+  warnCircle(x: number, z: number, radius: number): void {
+    this.takeTelegraph().showCircle(x, z, radius);
+  }
+
+  warnLane(x: number, z: number, directionX: number, directionZ: number, length: number, width: number): void {
+    this.takeTelegraph().showLane(x, z, directionX, directionZ, length, width);
+  }
+
+  setProgress(progress: number): void {
+    for (const telegraph of this.telegraphs) telegraph.setProgress(progress);
+  }
+
+  hideWarnings(): void {
+    for (const telegraph of this.telegraphs) {
+      telegraph.hide();
+      this.idle.push(telegraph);
+    }
+    this.telegraphs.length = 0;
+  }
+
+  release(): void {
+    this.enemy = null;
+    this.hideWarnings();
+  }
+
+  /** Hết vùng rảnh thì tạo thêm, vì không bao giờ được ra đòn mà thiếu cảnh báo. */
+  private takeTelegraph(): Telegraph {
+    const telegraph = this.idle.pop() ?? this.createTelegraph();
+    this.telegraphs.push(telegraph);
+    return telegraph;
+  }
+}
 
 /**
  * Đòn riêng của từng loại quái, luôn có cảnh báo đỏ trên sàn. Vùng nguy hiểm khoá ngay khi bắt đầu lấy đà nên
- * người chơi luôn né được. Số đòn cùng lúc bị giới hạn bằng số `Telegraph`, để cả bầy không ra đòn một lượt.
+ * người chơi luôn né được. Số đòn cùng lúc bị giới hạn bằng số chỗ ra đòn, để cả bầy không ra đòn một lượt.
+ * Hệ thống này chỉ lo chọn con ra đòn và nhịp chung; phần riêng của mỗi kiểu nằm ở `enemySpecials.ts`.
  * Gọi sau `SpawnSystem.update`, khi vị trí quái trong frame đã xong.
  */
-export class EnemyAttackSystem {
-  private readonly slots: readonly Slot[];
+export class EnemyAttackSystem implements GameSystem {
+  private readonly slots: readonly AttackSlot[];
   /** Thời gian còn lại trước khi con tiếp theo được lấy đà. */
   private gap = 0;
 
   constructor(private readonly context: EnemyAttackContext) {
-    this.slots = Array.from({ length: HORDE_COMBAT.maxSpecials }, () => ({
-      telegraph: context.vfx.createTelegraph(WARNING_COLOR, true),
-      enemy: null,
-      hasHit: false,
-      volleys: 0,
-    }));
+    const create = (): Telegraph => context.vfx.createTelegraph(WARNING_COLOR, true);
+    const idle = Array.from({ length: HORDE_COMBAT.maxSpecials }, create);
+    this.slots = Array.from({ length: HORDE_COMBAT.maxSpecials }, () => new AttackSlot(idle, create));
+  }
+
+  /** Bỏ mọi đòn đang diễn ra. */
+  reset(): void {
+    this.gap = 0;
+    for (const slot of this.slots) slot.release();
   }
 
   update(dt: number): void {
     this.gap = Math.max(0, this.gap - dt);
-    let free: Slot | null = null;
+    let free: AttackSlot | null = null;
     for (const slot of this.slots) {
       if (slot.enemy) this.advance(slot, slot.enemy, dt);
       if (!slot.enemy) free ??= slot;
@@ -62,12 +94,25 @@ export class EnemyAttackSystem {
     if (free && this.gap === 0) this.startNext(free);
   }
 
+  private startNext(slot: AttackSlot): void {
+    const enemy = this.chooseAttacker();
+    const special = enemy?.special;
+    if (!enemy || !special) return;
+    const behavior = behaviorOf(special);
+    const { position } = this.context.player;
+    enemy.beginSpecial(position.x, position.z, ARENA_HALF_SIZE - enemy.radius, behavior.reach?.(special) ?? 0, behavior.pose);
+    slot.begin(enemy);
+    behavior.warn(slot as EnemyAttack, special);
+    this.gap = HORDE_COMBAT.specialGap;
+    this.context.onWarning(special);
+  }
+
   /**
-   * Bắt đầu tìm từ một chỗ ngẫu nhiên, để không phải lúc nào cũng là con đứng đầu danh sách. Boss và dậm đất được ưu
-   * tiên, nếu không số đông Yêu Lang luôn giành hết lượt.
+   * Bắt đầu tìm từ một chỗ ngẫu nhiên, để không phải lúc nào cũng là con đứng đầu danh sách. Đòn lớn được ưu tiên, nếu
+   * không số đông Yêu Lang luôn giành hết lượt.
    */
-  private startNext(slot: Slot): void {
-    const { player, enemies, onWarning } = this.context;
+  private chooseAttacker(): Enemy | null {
+    const { player, enemies } = this.context;
     const { active } = enemies;
     let chosen: Enemy | null = null;
     const offset = Math.floor(Math.random() * active.length);
@@ -78,108 +123,31 @@ export class EnemyAttackSystem {
       const { x, z } = enemy.position;
       const distance = Math.hypot(player.position.x - x, player.position.z - z);
       if (distance < special.minRange || distance > special.maxRange) continue;
-
+      if (special.isMajor) return enemy;
       chosen ??= enemy;
-      if (special.kind !== 'slam' && !enemy.isBoss) continue;
-      chosen = enemy;
-      break;
     }
-    const special = chosen?.special;
-    if (!chosen || !special) return;
-
-    const { x, z } = chosen.position;
-    chosen.beginSpecial(player.position.x, player.position.z, ARENA_HALF_SIZE - chosen.radius);
-    slot.enemy = chosen;
-    slot.hasHit = false;
-    slot.volleys = 0;
-    if (special.kind !== 'pounce') slot.telegraph.showCircle(x, z, special.radius);
-    // Kéo dài thêm một bán kính, vì mép trước của quái chạm tới đó.
-    else slot.telegraph.showLane(x, z, chosen.aimX, chosen.aimZ, chosen.aimDistance + chosen.radius, chosen.radius * 2);
-    this.gap = HORDE_COMBAT.specialGap;
-    onWarning(special.kind, chosen.isBoss);
+    return chosen;
   }
 
-  private advance(slot: Slot, enemy: Enemy, dt: number): void {
+  private advance(slot: AttackSlot, enemy: Enemy, dt: number): void {
     const { special } = enemy;
     // Bị giết hoặc bị choáng giữa chừng thì đòn mất luôn.
     if (!special || !enemy.isAlive || enemy.specialPhase === 'NONE') {
-      this.release(slot);
+      slot.release();
       return;
     }
+    const behavior = behaviorOf(special);
+    const attack = slot as EnemyAttack;
     enemy.specialTime += dt;
+    let isDone: boolean;
     if (enemy.specialPhase === 'WINDUP') {
-      slot.telegraph.setProgress(enemy.specialTime / special.windup);
+      slot.setProgress(enemy.specialTime / special.windup);
       if (enemy.specialTime < special.windup) return;
-      slot.telegraph.hide();
-      if (special.kind === 'nova') {
-        enemy.launch();
-        return;
-      }
-      this.context.onStrike(special.kind, enemy.isBoss);
-      if (special.kind === 'pounce') {
-        enemy.launch();
-        if (enemy.isBoss) this.context.vfx.mistRing(enemy.position.x, enemy.position.z, enemy.radius, 12);
-        return;
-      }
-      // Kết thúc trước khi gây sát thương: nếu bị đỡ thì cú choáng phải còn nguyên tác dụng.
-      enemy.endSpecial();
-      this.release(slot);
-      this.slam(enemy, special);
-      return;
+      slot.hideWarnings();
+      isDone = behavior.strike(attack, special, this.context);
+    } else {
+      isDone = behavior.advance?.(attack, special, this.context) ?? true;
     }
-    if (special.kind === 'nova') {
-      this.advanceNova(slot, enemy, special);
-      return;
-    }
-    if (special.kind !== 'pounce') return;
-    const { x, z } = enemy.position;
-    // Boss cao gần bốn đơn vị nên vệt sáng trải dọc cả thân.
-    const top = enemy.isBoss ? 3.2 : 0.5;
-    for (let y = 0.45; y < top; y += 0.7) this.context.vfx.trail(x, y, z, enemy.definition.color);
-    if (!slot.hasHit) this.pounce(slot, enemy, special);
-    // Đòn vừa bị đỡ hoàn hảo thì đã kết thúc rồi.
-    if (enemy.isPouncing && enemy.specialTime >= enemy.aimDistance / special.speed) {
-      enemy.endSpecial();
-      this.release(slot);
-    }
-  }
-
-  /** Bắn từng loạt theo nhịp. Bị giết hoặc bị choáng mạnh giữa chừng thì các loạt còn lại không bắn nữa. */
-  private advanceNova(slot: Slot, enemy: Enemy, special: Extract<EnemySpecial, { kind: 'nova' }>): void {
-    while (slot.volleys < special.volleys && enemy.specialTime >= slot.volleys * special.volleyGap) {
-      const { x, z } = enemy.position;
-      this.context.bullets.fireRing(x, z, special, special.damage * enemy.damageScale, enemy.radius, (slot.volleys % 2) / 2);
-      this.context.vfx.shockwave(x, z, special.radius, enemy.definition.color);
-      this.context.onStrike('nova', enemy.isBoss);
-      slot.volleys++;
-    }
-    if (slot.volleys < special.volleys) return;
-    enemy.endSpecial();
-    this.release(slot);
-  }
-
-  private pounce(slot: Slot, enemy: Enemy, { damage, knockback }: EnemySpecial): void {
-    const { player, combat } = this.context;
-    const dx = player.position.x - enemy.position.x;
-    const dz = player.position.z - enemy.position.z;
-    if (Math.hypot(dx, dz) > enemy.radius + player.preset.radius + POUNCE_MARGIN) return;
-    // Người chơi đang bất tử thì Yêu Lang lao xuyên qua, và không trúng lại khi hết bất tử.
-    slot.hasHit = true;
-    combat.hitPlayer({ damage: damage * enemy.damageScale, knockback, directionX: enemy.aimX, directionZ: enemy.aimZ });
-  }
-
-  private slam(enemy: Enemy, { damage, knockback, radius }: Extract<EnemySpecial, { kind: 'slam' }>): void {
-    const { player, combat, vfx } = this.context;
-    const { aimOriginX: x, aimOriginZ: z } = enemy;
-    vfx.groundSlam(x, z, radius, enemy.definition.color);
-    const dx = player.position.x - x;
-    const dz = player.position.z - z;
-    if (Math.hypot(dx, dz) > radius + player.preset.radius * 0.5) return;
-    combat.hitPlayer({ damage: damage * enemy.damageScale, knockback, directionX: dx || enemy.facing * 0.01, directionZ: dz });
-  }
-
-  private release(slot: Slot): void {
-    slot.enemy = null;
-    slot.telegraph.hide();
+    if (isDone) slot.release();
   }
 }

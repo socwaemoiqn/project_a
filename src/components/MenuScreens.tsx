@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { version } from '../../package.json';
 import { DEFAULT_PRESET, SELECTABLE_PRESETS, type PresetId } from '../data/characterConfig';
 import type { Lang, Strings } from '../data/locale';
-import { STAGES, type StageId } from '../data/stages';
+import { STAGE_IDS, STAGES, type StageId } from '../data/stages';
 import type { EngineEvents, EventBus, RunSummary } from '../engine/core/EventBus';
 import type { RecordKind, RunRecord } from '../engine/core/SaveStore';
 import { DamageTable } from './DamageTable';
@@ -21,7 +21,6 @@ interface MenuScreensProps {
   flow: EngineEvents['flow:change'];
 }
 
-const STAGE_IDS = Object.keys(STAGES) as StageId[];
 /** Bỏ qua mọi lần bấm trong khoảng này sau khi bảng tổng kết hiện ra, vì người chơi thường đang bấm chuột liên tục. */
 const INPUT_DELAY = 400;
 const RECORD_KINDS: readonly RecordKind[] = ['fastestWin', 'longestRun', 'mostKills'];

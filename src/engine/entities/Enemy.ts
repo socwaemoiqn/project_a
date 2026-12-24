@@ -9,16 +9,20 @@ const KNOCKBACK_DAMPING = 7;
 const FLASH_TIME = 0.12;
 const DEATH_TIME = 0.38;
 const LUNGE_TIME = 0.28;
-/** Từ phần này của thời gian lấy đà, Thạch Ma nhảy lên. Chạm đất đúng lúc đòn nổ. */
-const SLAM_JUMP = 0.72;
 /** Khoảng cách ngang tối thiểu để đổi hướng mặt, tránh lật qua lật lại khi đứng thẳng trên dưới người chơi. */
 const FACING_DEADZONE = 0.2;
 /** Tốc độ bẻ lái. Lớn hơn thì đổi hướng gắt hơn. */
 const STEER_RESPONSE = 7;
 /** Boss rơi từ độ cao này xuống trong chừng này giây. */
 const DROP = { height: 9, time: 0.55 } as const;
-/** Boss trúng đòn liên tục từ vũ khí tự động, nên chỉ nháy nhẹ để vẫn thấy rõ hình. */
-const BOSS_FLASH = 0.22;
+/** Độ nháy trắng khi trúng đòn. Con đứng vững bị đánh liên tục, nên chỉ nháy nhẹ để vẫn thấy rõ hình. */
+const HIT_FLASH = { normal: 0.85, steadfast: 0.22 } as const;
+
+/**
+ * Dáng của một kiểu đòn riêng, cộng thêm vào `lift`, `roll`, `squash`, `flash` mỗi frame.
+ * `t` là phần đã qua của thời gian lấy đà, 0..1.
+ */
+export type SpecialPose = (enemy: Enemy, special: EnemySpecial, t: number) => void;
 
 /**
  * Một con quái trong bầy: di chuyển, nhận đòn và chết. Không sở hữu mesh; `EnemyRenderer` đọc các trường
@@ -63,6 +67,9 @@ export class Enemy implements CombatTarget, Poolable {
   /** Nhân với mọi sát thương con này gây ra. Khoá từ lúc sinh ra. */
   damageScale = 1;
 
+  private pose: SpecialPose | null = null;
+  /** Tốc độ của cú lao đang diễn ra, 0 là không lao. */
+  private chargeSpeed = 0;
   private specialIndex = 0;
   private specialCooldown = 0;
   private hp = 0;
@@ -101,6 +108,10 @@ export class Enemy implements CombatTarget, Poolable {
   get isBoss(): boolean {
     return this.definition.rank === 'boss';
   }
+  /** Xem `EnemyDefinition.isSteadfast`. */
+  get isSteadfast(): boolean {
+    return this.definition.isSteadfast === true;
+  }
   /** Còn đang rơi từ trên trời xuống: chưa trúng đòn và chưa ra đòn. */
   get isDropping(): boolean {
     return this.dropTime > 0;
@@ -115,9 +126,9 @@ export class Enemy implements CombatTarget, Poolable {
   get canUseSpecial(): boolean {
     return this.canAttack && this.isInside && this.specialCooldown <= 0;
   }
-  /** Đang lao trên không: không chen với đồng loại và không bị người chơi đẩy ra. */
-  get isPouncing(): boolean {
-    return this.specialPhase === 'ACTIVE' && this.special?.kind === 'pounce';
+  /** Đang lao tới: không chen với đồng loại và không bị người chơi đẩy ra. */
+  get isCharging(): boolean {
+    return this.chargeSpeed > 0;
   }
 
   spawn(id: EnemyId, x: number, z: number, scale: Readonly<PowerScale>): void {
@@ -137,7 +148,7 @@ export class Enemy implements CombatTarget, Poolable {
     this.stunTime = this.attackCooldown = this.flashTime = this.lungeTime = 0;
     this.deathTime = -1;
     this.specialPhase = 'NONE';
-    this.specialTime = this.specialIndex = 0;
+    this.specialTime = this.specialIndex = this.chargeSpeed = 0;
     // Lệch nhau ngẫu nhiên, để cả tốp không sẵn sàng cùng lúc.
     this.specialCooldown = (this.special?.cooldown ?? 0) * Math.random();
     this.velocity.set(0, 0);
@@ -157,8 +168,7 @@ export class Enemy implements CombatTarget, Poolable {
     if (!this.isAlive || this.isDropping) return false;
     this.hp -= hit.damage;
     this.flashTime = FLASH_TIME;
-    // Vũ khí tự động đánh dày hơn thời gian khựng, nên boss mà khựng thì sẽ đứng im cả trận.
-    if (!this.isBoss) this.stun(HORDE_COMBAT.stagger);
+    if (!this.isSteadfast) this.stun(HORDE_COMBAT.stagger);
     const length = Math.hypot(hit.directionX, hit.directionZ);
     const push = hit.knockback * (1 - this.definition.knockbackResistance);
     // Trùng vị trí với nguồn đòn thì không có hướng; văng về phía sau lưng.
@@ -180,8 +190,9 @@ export class Enemy implements CombatTarget, Poolable {
   /**
    * Bắt đầu lấy đà. Hướng và gốc của đòn khoá từ đây.
    * @param limit đòn lao dừng lại ở cạnh này của sân, tính theo toạ độ tâm quái
+   * @param reach quãng lao tối đa, 0 là đứng yên
    */
-  beginSpecial(targetX: number, targetZ: number, limit: number): void {
+  beginSpecial(targetX: number, targetZ: number, limit: number, reach: number, pose: SpecialPose): void {
     // Người chơi nhỏ hơn nên đứng sát tường hơn được. Nhắm vào chỗ gần nhất mà quái tới được, nếu không con đang ở sát
     // tường sẽ thấy đường lao dài bằng 0.
     const dx = Math.min(limit, Math.max(-limit, targetX)) - this.position.x;
@@ -192,16 +203,20 @@ export class Enemy implements CombatTarget, Poolable {
     this.aimOriginX = this.position.x;
     this.aimOriginZ = this.position.z;
     if (Math.abs(dx) > FACING_DEADZONE) this.facing = dx > 0 ? 1 : -1;
-    const { special } = this;
-    this.aimDistance = special?.kind === 'pounce'
-      ? Math.min(special.distance, distanceToEdge(this.position.x, this.aimX, limit), distanceToEdge(this.position.z, this.aimZ, limit))
-      : 0;
+    this.aimDistance = Math.min(
+      reach, distanceToEdge(this.position.x, this.aimX, limit), distanceToEdge(this.position.z, this.aimZ, limit),
+    );
+    this.pose = pose;
     this.specialPhase = 'WINDUP';
     this.specialTime = 0;
   }
 
-  /** Lấy đà xong, bắt đầu lao tới hoặc xả đạn. */
-  launch(): void {
+  /**
+   * Lấy đà xong, bắt đầu lao tới hoặc xả đạn.
+   * @param chargeSpeed tốc độ lao theo hướng đã nhắm, 0 là đứng tại chỗ
+   */
+  launch(chargeSpeed = 0): void {
+    this.chargeSpeed = chargeSpeed;
     this.specialPhase = 'ACTIVE';
     this.specialTime = 0;
   }
@@ -209,7 +224,7 @@ export class Enemy implements CombatTarget, Poolable {
   /** Kết thúc hoặc ngắt đòn riêng, bắt đầu hồi và chuyển sang đòn kế. */
   endSpecial(): void {
     this.specialPhase = 'NONE';
-    this.specialTime = 0;
+    this.specialTime = this.chargeSpeed = 0;
     this.specialCooldown = this.special?.cooldown ?? 0;
     this.specialIndex = (this.specialIndex + 1) % (this.definition.specials?.length || 1);
   }
@@ -238,9 +253,8 @@ export class Enemy implements CombatTarget, Poolable {
     const dz = targetZ - this.position.z;
     const distance = Math.hypot(dx, dz);
     const canMove = this.isAlive && !this.isDropping && this.stunTime <= 0 && this.specialPhase === 'NONE';
-    const { special } = this;
-    if (this.isAlive && this.isPouncing && special?.kind === 'pounce') {
-      this.velocity.set(this.aimX * special.speed, this.aimZ * special.speed);
+    if (this.isAlive && this.isCharging) {
+      this.velocity.set(this.aimX * this.chargeSpeed, this.aimZ * this.chargeSpeed);
       this.position.x += this.velocity.x * dt;
       this.position.z += this.velocity.y * dt;
       this.knockback.set(0, 0);
@@ -280,39 +294,14 @@ export class Enemy implements CombatTarget, Poolable {
     this.position.z += tangentZ * step;
   }
 
-  /**
-   * Lấy đà thì thu mình và ửng đỏ. Yêu Lang bật lên khi lao, Thạch Ma nhảy lên ngay trước khi dậm xuống. Boss lao sát
-   * đất, và vươn người lên khi vận đạn.
-   */
+  /** Lấy đà thì ửng đỏ dần. Phần dáng riêng của từng kiểu đòn nằm ở `pose`. */
   private poseSpecial(special: EnemySpecial): void {
-    if (this.specialPhase === 'ACTIVE') {
-      if (special.kind !== 'pounce') {
-        this.squash -= 0.08;
-        this.flash = -0.35;
-        return;
-      }
-      const t = Math.min(1, (this.specialTime * special.speed) / Math.max(0.01, this.aimDistance));
-      if (this.isBoss) {
-        this.roll += 0.28;
-        return;
-      }
-      this.lift += Math.sin(t * Math.PI) * 0.5;
-      this.roll += 0.3 * (1 - t * 2);
-      return;
-    }
     const t = Math.min(1, this.specialTime / special.windup);
-    if (this.isBoss) this.flash = -0.1 - 0.25 * t;
-    else if (this.flash === 0) this.flash = -0.25 - 0.35 * t;
-    if (special.kind === 'nova') {
-      this.squash -= 0.1 * Math.min(1, t * 3);
-      return;
+    if (this.specialPhase === 'WINDUP') {
+      if (this.isSteadfast) this.flash = -0.1 - 0.25 * t;
+      else if (this.flash === 0) this.flash = -0.25 - 0.35 * t;
     }
-    if (special.kind === 'slam' && t > SLAM_JUMP) {
-      this.lift += Math.sin(((t - SLAM_JUMP) / (1 - SLAM_JUMP)) * Math.PI) * 0.7;
-      return;
-    }
-    this.squash += 0.16 * Math.min(1, t * 3);
-    this.roll -= 0.12 * Math.min(1, t * 3);
+    this.pose?.(this, special, t);
   }
 
   /** @param ground độ cao quái phải nhấc chân lên, ví dụ khi nhảy qua tường */
@@ -325,11 +314,11 @@ export class Enemy implements CombatTarget, Poolable {
     this.lungeTime = Math.max(0, this.lungeTime - dt);
 
     const lunge = Math.sin((this.lungeTime / LUNGE_TIME) * Math.PI);
-    const recoil = this.isBoss ? 0 : Math.min(1, this.flashTime / FLASH_TIME);
+    const recoil = this.isSteadfast ? 0 : Math.min(1, this.flashTime / FLASH_TIME);
     this.lift = ground + (hover > 0 ? hover + Math.sin(this.phase) * 0.07 : 0) + lunge * 0.12;
     this.roll = lunge * 0.35 - recoil * 0.22;
     this.squash = recoil * 0.18;
-    this.flash = this.flashTime > 0 ? (this.isBoss ? BOSS_FLASH : 0.85) : 0;
+    this.flash = this.flashTime > 0 ? HIT_FLASH[this.isSteadfast ? 'steadfast' : 'normal'] : 0;
     // Bình phương để rơi càng lúc càng nhanh.
     if (this.isDropping) this.lift += DROP.height * (1 - (1 - this.dropTime / DROP.time) ** 2);
     const { special } = this;

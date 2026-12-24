@@ -1,7 +1,7 @@
 import { DEFAULT_PRESET, PRESET_IDS, type PresetId } from '../../data/characterConfig';
 import { LOCALES, type Lang } from '../../data/locale';
 import { DEFAULT_SETTINGS, SAVE_SLOTS, SETTING_RANGES, type Settings, type SettingSlider } from '../../data/settings';
-import { DEFAULT_STAGE, STAGES, type StageId } from '../../data/stages';
+import { DEFAULT_STAGE, STAGE_IDS, type StageId } from '../../data/stages';
 
 /** Nơi cất chuỗi theo khoá. Bản đóng gói Capacitor hoặc WebView2 chỉ cần thay lớp này. */
 export interface KeyValueStorage {
@@ -49,7 +49,6 @@ const SETTINGS_KEY = `${PREFIX}settings`;
 const ACTIVE_KEY = `${PREFIX}active-slot`;
 /** Thêm vào sau khoá để giữ bản gốc của dữ liệu không đọc được. */
 const BACKUP_SUFFIX = '.backup';
-const STAGE_IDS = Object.keys(STAGES) as StageId[];
 
 /**
  * Phần tử thứ i nâng dữ liệu từ phiên bản i + 1 lên i + 2, nên phiên bản hiện tại là số phần tử cộng 1. Đổi tên hoặc đổi

@@ -6,7 +6,7 @@
 
 ## Hiện trạng
 
-- `SandboxEngine.phase` có `MENU`, `PLAYING`, `VICTORY` và `GAME_OVER`. Thôn cần thêm một phase riêng.
+- `RunFlow.phase` có `MENU`, `PLAYING`, `VICTORY` và `GAME_OVER`. Thôn cần thêm một phase riêng.
 - Nhân vật duy nhất đang mở là Phàm Nhân. Phàm Nhân và Bạch Bào (đang ẩn) dùng ảnh Vương Lâm (`vuong_lam_pham_nhan`, `vuong_lam_bach_bao`).
 - Thứ tự dùng phím và nút cảm ứng hiện chỉ có chiến đấu, chưa có nút tương tác.
 

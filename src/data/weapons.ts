@@ -72,14 +72,23 @@ export interface Evolution<T> {
   stats: T;
 }
 
-interface WeaponBase<T> {
+/** Tiếng khi ra đòn, là tên trong `AudioSFX`. */
+export type WeaponSound = 'flyingSword' | 'lotus' | 'thunder' | 'fireWheel';
+/** Hình của thứ bay hoặc xoay quanh người, vẽ trong `WeaponSprites`. */
+export type WeaponSprite = 'sword' | 'wheel';
+
+export interface WeaponBase<T> {
   color: number;
   knockback: number;
   levels: readonly [T, ...T[]];
   evolution: Evolution<T>;
 }
 
+/** Bắn thẳng vào mục tiêu gần nhất. */
 export interface ProjectileWeapon extends WeaponBase<ProjectileLevel> {
+  type: 'projectile';
+  sprite: WeaponSprite;
+  sound: WeaponSound;
   speed: number;
   /** Tầm tìm mục tiêu, cũng là quãng bay tối đa. */
   range: number;
@@ -88,7 +97,10 @@ export interface ProjectileWeapon extends WeaponBase<ProjectileLevel> {
   spread: number;
 }
 
+/** Bay quanh người chơi và đánh liên tục, nên không có hồi chiêu và không có tiếng ra đòn. */
 export interface OrbitWeapon extends WeaponBase<OrbitLevel> {
+  type: 'orbit';
+  sprite: WeaponSprite;
   /** Tốc độ quay, radian mỗi giây. */
   spin: number;
   hitRadius: number;
@@ -96,19 +108,29 @@ export interface OrbitWeapon extends WeaponBase<OrbitLevel> {
   hitInterval: number;
 }
 
+/** Nổ quanh người chơi theo nhịp. */
 export interface PulseWeapon extends WeaponBase<PulseLevel> {
+  type: 'pulse';
+  sound: WeaponSound;
   /** Số giây giữa hai lần nở thêm, và mỗi lần rộng gấp bao nhiêu lần trước. */
   echoDelay: number;
   echoGrowth: number;
 }
 
+/** Đánh thẳng xuống các mục tiêu ngẫu nhiên. */
 export interface LightningWeapon extends WeaponBase<LightningLevel> {
+  type: 'lightning';
+  sound: WeaponSound;
   range: number;
   /** Sét truyền được sang mục tiêu cách tối đa chừng này. */
   chainRange: number;
 }
 
+/** Bay ra rồi quay về người chơi. */
 export interface BoomerangWeapon extends WeaponBase<BoomerangLevel> {
+  type: 'boomerang';
+  sprite: WeaponSprite;
+  sound: WeaponSound;
   speed: number;
   /** Bay xa chừng này rồi quay về. */
   range: number;
@@ -118,16 +140,12 @@ export interface BoomerangWeapon extends WeaponBase<BoomerangLevel> {
 /** Số vũ khí tối đa mang theo trong một ván. Ít hơn số vũ khí trong `WEAPONS`, để mỗi ván một khác. */
 export const WEAPON_SLOTS = 3;
 
-export interface WeaponTable {
-  ngu_kiem: ProjectileWeapon;
-  kiem_tran: OrbitWeapon;
-  thanh_lien: PulseWeapon;
-  thien_loi: LightningWeapon;
-  phong_luan: BoomerangWeapon;
-}
+/** `type` chọn bộ xử lý trong `WeaponSystem`. Vũ khí mới thuộc kiểu có sẵn chỉ cần thêm dữ liệu, chữ và biểu tượng. */
+export type WeaponDefinition = ProjectileWeapon | OrbitWeapon | PulseWeapon | LightningWeapon | BoomerangWeapon;
 
-export const WEAPONS: Readonly<WeaponTable> = {
+export const WEAPONS: Readonly<Record<WeaponId, WeaponDefinition>> = {
   ngu_kiem: {
+    type: 'projectile', sprite: 'sword', sound: 'flyingSword',
     color: 0x5cecff, knockback: 2, speed: 13, range: 9, hitRadius: 0.35, spread: 0.2,
     levels: [
       { damage: 10, cooldown: 0.9, count: 1, pierce: 0 },
@@ -142,6 +160,7 @@ export const WEAPONS: Readonly<WeaponTable> = {
     },
   },
   kiem_tran: {
+    type: 'orbit', sprite: 'sword',
     color: 0xffd36a, knockback: 2.5, spin: 2.8, hitRadius: 0.4, hitInterval: 0.5,
     levels: [
       { damage: 7, count: 2, radius: 1.7 },
@@ -154,6 +173,7 @@ export const WEAPONS: Readonly<WeaponTable> = {
     evolution: { passive: 'maxHp', color: 0xff9d3a, stats: { damage: 24, count: 7, radius: 3, rings: 2 } },
   },
   thanh_lien: {
+    type: 'pulse', sound: 'lotus',
     color: 0x6dffb5, knockback: 3, echoDelay: 0.25, echoGrowth: 1.2,
     levels: [
       { damage: 10, cooldown: 2.4, radius: 2.4 },
@@ -166,6 +186,7 @@ export const WEAPONS: Readonly<WeaponTable> = {
     evolution: { passive: 'cooldown', color: 0xff9be0, stats: { damage: 28, cooldown: 1.6, radius: 3.7, echoes: 2 } },
   },
   thien_loi: {
+    type: 'lightning', sound: 'thunder',
     color: 0xb9a2ff, knockback: 1.5, range: 7.5, chainRange: 2.8,
     levels: [
       { damage: 16, cooldown: 1.5, count: 1, radius: 0.8 },
@@ -180,6 +201,7 @@ export const WEAPONS: Readonly<WeaponTable> = {
     },
   },
   phong_luan: {
+    type: 'boomerang', sprite: 'wheel', sound: 'fireWheel',
     color: 0xff8a4d, knockback: 2, speed: 9, range: 5.5, spread: 0.6,
     levels: [
       { damage: 9, cooldown: 1.9, count: 1, radius: 0.45 },
@@ -194,6 +216,9 @@ export const WEAPONS: Readonly<WeaponTable> = {
     },
   },
 };
+
+/** Mọi vũ khí, theo thứ tự khai báo. Đây cũng là thứ tự chạy trong mỗi frame. */
+export const WEAPON_IDS = Object.keys(WEAPONS) as WeaponId[];
 
 /** Vũ khí có sẵn khi bắt đầu tu luyện. */
 export const STARTING_WEAPON: Readonly<Record<PresetId, WeaponId>> = {

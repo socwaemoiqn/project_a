@@ -1,0 +1,160 @@
+import * as THREE from 'three';
+import { DRAGON_PALM } from '../../data/dragonPalm';
+import type { StatId } from '../../data/stats';
+import type { CharacterController, HitResult, IncomingHit } from '../character/CharacterController';
+import type { AudioSFX } from '../core/AudioSFX';
+import type { EngineEvents, EventBus } from '../core/EventBus';
+import type { BaguaSystem } from '../systems/BaguaSystem';
+import type { CombatSystem } from '../systems/CombatSystem';
+import type { DragonSystem } from '../systems/DragonSystem';
+import type { GameSystem } from '../systems/GameSystem';
+import type { DamageNumbers } from './DamageNumbers';
+import type { VFXManager } from './VFXManager';
+
+export interface PlayerActionsContext {
+  bus: EventBus;
+  audio: AudioSFX;
+  player: CharacterController;
+  camera: THREE.Camera;
+  combat: CombatSystem;
+  dragon: DragonSystem;
+  bagua: BaguaSystem;
+  vfx: VFXManager;
+  numbers: DamageNumbers;
+  stats: Readonly<Record<StatId, number>>;
+  shake(amount: number): void;
+  /** Khựng game lại chừng này giây thực. */
+  freeze(seconds: number): void;
+}
+
+/** Tên chiêu hiện ở độ cao này, ngay trên đầu nhân vật. */
+const TITLE_HEIGHT = 3;
+
+/**
+ * Biến hành động của nhân vật thành đòn đánh, hình ảnh, âm thanh, rung và khựng. `SandboxEngine` nối các hook của
+ * `CharacterController` vào đây. Đòn chém và chiêu lấy chỉ số từ preset, rồi nhân với hệ số trong `StatSheet`.
+ */
+export class PlayerActions implements GameSystem {
+  private readonly headPoint = new THREE.Vector3();
+
+  constructor(private readonly context: PlayerActionsContext) {}
+
+  /** Vệt sáng dọc thân người trong lúc lướt. */
+  update(): void {
+    const { player: { position, preset, isDashing }, vfx } = this.context;
+    if (!isDashing) return;
+    for (let y = 0.3; y < 1.9; y += 0.4) vfx.trail(position.x, y, position.z, preset.guardColor);
+  }
+
+  /** Không giữ trạng thái nào của ván. */
+  reset(): void {}
+
+  attack(step: 0 | 1): void {
+    const { player, vfx, audio, combat, stats, shake, freeze } = this.context;
+    const { reach, halfArc, damage, slashColor } = player.preset.weapon;
+    vfx.slash(player.position, player.rig.billboard.quaternion, player.facing, step, reach, slashColor);
+    audio.play('swing');
+    if (combat.strike({ reach, halfArc, damage: damage * stats.damage, knockback: 4, color: slashColor, source: 'slash' }) === 0) return;
+    audio.play('impact');
+    shake(0.22);
+    freeze(0.05);
+  }
+
+  /** Chiêu riêng của từng nhân vật. */
+  skill(): void {
+    const { player, vfx, audio, combat, stats, shake, freeze } = this.context;
+    const { radius, color, damage } = player.preset.weapon.skill;
+    vfx.skillRelease(player.position, radius, color);
+    audio.play('slam');
+    shake(0.75);
+    const hits = combat.strike({ reach: radius, halfArc: Math.PI, damage: damage * stats.damage, knockback: 8, color, source: 'skill' });
+    if (hits > 0) freeze(0.08);
+  }
+
+  dragonPalm(aimX: number, aimZ: number): void {
+    const { player: { position, facing }, dragon, vfx, audio, stats, shake } = this.context;
+    dragon.launch(position.x + aimX * 0.5, position.z + aimZ * 0.5, aimX, aimZ, stats.damage);
+    vfx.impact(position.x + facing * 0.6, 1, position.z + 0.2, facing, DRAGON_PALM.color, 1.8);
+    vfx.mistRing(position.x, position.z, 0.4, 8);
+    audio.play('dragon');
+    shake(0.35);
+  }
+
+  baguaStart(): void {
+    this.announce('bagua');
+    this.context.bagua.begin(this.context.stats.damage);
+  }
+
+  baguaBlast(): void {
+    const { audio, bagua, shake, freeze } = this.context;
+    this.announce('baguaBlast');
+    audio.play('baguaBlast');
+    shake(1);
+    freeze(0.1);
+    // Gây sát thương sau cùng, vì đòn này có thể hạ boss và kết thúc ván.
+    bagua.explode();
+  }
+
+  dash(): void {
+    const { player: { position, facing }, vfx, audio } = this.context;
+    vfx.mistPuff(position.x, position.z, facing);
+    vfx.mistRing(position.x, position.z, 0.25, 6);
+    audio.play('dash');
+  }
+
+  footstep(foot: -1 | 1): void {
+    const { player: { position, facing, animator }, vfx, audio } = this.context;
+    audio.play('step');
+    if (animator.state === 'MOVE') vfx.mistPuff(position.x + foot * 0.12, position.z, facing);
+  }
+
+  guardBreak(): void {
+    const { player: { position, preset }, vfx, audio, shake } = this.context;
+    vfx.sparkBurst(position.x, 1, position.z + 0.2, 0, 26, preset.guardColor);
+    audio.play('guardBreak');
+    shake(0.5);
+  }
+
+  hit(result: Exclude<HitResult, 'IGNORED'>, hit: IncomingHit, damage: number): void {
+    const { player: { position, facing }, vfx, numbers, audio, shake, freeze } = this.context;
+    const from = -Math.sign(hit.directionX) || facing;
+    if (result === 'PERFECT_BLOCK') {
+      vfx.sparkBurst(position.x + from * 0.6, 1, position.z + 0.2, 0, 34, 0xffe9a8);
+      vfx.impact(position.x + from * 0.6, 1, position.z + 0.3, from, 0xffe9a8, 1.9);
+      vfx.guardImpact();
+      freeze(0.09);
+      audio.play('clang');
+      audio.play('perfect');
+      shake(0.4);
+    } else if (result === 'BLOCK_IMPACT') {
+      vfx.sparkBurst(position.x + from * 0.6, 0.9, position.z + 0.2, from, 22, 0xffc93d);
+      vfx.impact(position.x + from * 0.6, 0.9, position.z + 0.3, from, 0xffc93d, 1.1);
+      numbers.spawn(position.x, 1.9, position.z + 0.3, damage, 0x9fd4ff, 0.85);
+      freeze(0.05);
+      vfx.guardImpact();
+      audio.play('clang');
+      shake(0.3);
+    } else {
+      vfx.sparkBurst(position.x + from * 0.25, 1, position.z + 0.2, -from, 10, 0xff5a4a);
+      numbers.spawn(position.x, 1.9, position.z + 0.3, damage, 0xff5a4a);
+      audio.play('hurt');
+      shake(0.45);
+    }
+  }
+
+  death(): void {
+    const { player: { position, preset }, vfx, audio, shake } = this.context;
+    vfx.sparkBurst(position.x, 1, position.z, 0, 40, preset.guardColor);
+    vfx.mistRing(position.x, position.z, 0.5, 14);
+    vfx.flashLight(position.x, 1.2, position.z, preset.guardColor, 12);
+    audio.play('guardBreak');
+    shake(0.8);
+  }
+
+  /** Báo cho UI tên chiêu đang thi triển, kèm vị trí trên đầu nhân vật. */
+  announce(title: EngineEvents['skill:title']['title']): void {
+    const { player: { position, preset }, camera, bus } = this.context;
+    const { x, y } = this.headPoint.set(position.x, TITLE_HEIGHT, position.z).project(camera);
+    bus.emit('skill:title', { title, preset: preset.id, x: (x + 1) / 2, y: (1 - y) / 2 });
+  }
+}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import type { PresetId } from '../data/characterConfig';
 import type { Strings } from '../data/locale';
-import { WEAPON_SLOTS, WEAPONS, type WeaponId } from '../data/weapons';
+import { WEAPON_IDS, WEAPON_SLOTS, WEAPONS, type WeaponId } from '../data/weapons';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { InputManager } from '../engine/core/InputManager';
 import { keepGameFocus } from './GameHUD';
@@ -23,7 +23,6 @@ const SKILL_SLOTS: readonly { action: SkillAction; keys: string }[] = [
   { action: 'bagua', keys: 'R · O' },
   { action: 'dash', keys: 'Shift' },
 ];
-const WEAPON_IDS = Object.keys(WEAPONS) as WeaponId[];
 
 /** Quét phần tối theo hồi chiêu còn lại. Bước giữa hai lần `telemetry` do transition của `--sweep` làm mượt. */
 function sweep(slot: HTMLElement | null | undefined, ratio: number): void {

@@ -1,14 +1,16 @@
 import type * as THREE from 'three';
 import { ANIMATION_TIMING } from '../../data/characterConfig';
-import { ENEMIES, HORDE_COMBAT } from '../../data/enemies';
+import { HORDE_COMBAT, MAX_ENEMY_RADIUS } from '../../data/enemies';
 import type { DamageSource } from '../../data/weapons';
 import type { CharacterController, HitResult, IncomingHit } from '../character/CharacterController';
 import type { ObjectPool } from '../core/ObjectPool';
+import type { RunEvents } from '../core/RunEvents';
 import type { SpatialHashGrid } from '../core/SpatialHashGrid';
 import { Enemy } from '../entities/Enemy';
 import type { DamageNumbers } from '../sandbox/DamageNumbers';
 import type { VFXManager } from '../sandbox/VFXManager';
 import { DamageLedger } from './DamageLedger';
+import type { GameSystem } from './GameSystem';
 
 /**
  * Bất cứ thứ gì người chơi có thể gây sát thương. Quái trong bầy được tìm qua lưới; mục tiêu lẻ như hình nộm thì
@@ -31,6 +33,27 @@ export interface CombatTarget {
  */
 export type HitStyle = 'full' | 'light' | 'auto';
 
+/** Hiệu ứng của cả một đòn trúng nhiều mục tiêu. `skill`: vài con đầu chớp đầy đủ, còn lại chỉ có tia lửa. */
+export type ImpactStyle = 'skill' | 'auto';
+
+/** Thứ bay xuyên qua nhiều mục tiêu, mỗi mục tiêu trúng một lần. */
+export interface PiercingHit extends IncomingHit {
+  readonly position: THREE.Vector3;
+  readonly radius: number;
+  /** Những mục tiêu đã trúng. {@link CombatSystem.pierce} ghi thêm vào đây. */
+  readonly struck: CombatTarget[];
+  hitsLeft: number;
+}
+
+/** Một vụ nổ tròn trên mặt sàn. */
+export interface Blast {
+  x: number;
+  z: number;
+  radius: number;
+  damage: number;
+  knockback: number;
+}
+
 /** Một đòn quét quanh người chơi. */
 export interface Strike {
   reach: number;
@@ -52,8 +75,7 @@ export interface CombatContext {
   grid: SpatialHashGrid;
   vfx: VFXManager;
   numbers: DamageNumbers;
-  /** Một con quái vừa bị tiêu diệt, bằng bất kỳ cách nào. */
-  onKill(enemy: Enemy): void;
+  events: RunEvents;
 }
 
 /** Số mục tiêu mỗi đòn được vẽ chớp trúng đòn đầy đủ. Các mục tiêu còn lại chỉ có vài tia lửa. */
@@ -62,21 +84,32 @@ const FULL_IMPACTS = 4;
 const DEATH_SPARKS = 5;
 const HEAVY_DAMAGE = 30;
 
-const MAX_ENEMY_RADIUS = Math.max(...Object.values(ENEMIES).map((enemy) => enemy.radius));
-
 function isTouching({ position, radius }: CombatTarget, x: number, z: number, reach: number): boolean {
   return Math.hypot(position.x - x, position.z - z) <= reach + radius;
 }
 
+/** @param order đây là mục tiêu thứ mấy của đòn, để giới hạn số hiệu ứng */
+function styleOf(style: ImpactStyle, order: number): HitStyle {
+  if (style === 'auto') return 'auto';
+  return order < FULL_IMPACTS ? 'full' : 'light';
+}
+
 /** Mọi va chạm gây sát thương giữa người chơi và các mục tiêu, theo cả hai chiều. */
-export class CombatSystem {
-  /** Số quái đã diệt trong ván này. `SandboxEngine` đặt lại khi bắt đầu ván mới. */
+export class CombatSystem implements GameSystem {
+  /** Số quái đã diệt trong ván này. */
   kills = 0;
-  /** Sát thương thật lên quái trong ván này, theo nguồn. Cũng do `SandboxEngine` đặt lại. */
+  /** Sát thương thật lên quái trong ván này, theo nguồn. */
   readonly ledger = new DamageLedger();
 
   private readonly targets = new Set<CombatTarget>();
+  /** Kết quả tìm trong lưới. Bị ghi đè ở lần tìm kế, nên không được giữ trong lúc gây sát thương. */
   private readonly found: Int32Array;
+  /**
+   * Danh sách mục tiêu của các đòn đang gây sát thương, mỗi tầng một mảng. Đòn có thể làm quái chết, và quái chết có thể
+   * gây ra đòn khác ngay lúc đó, nên hai đòn không được dùng chung một mảng.
+   */
+  private readonly buffers: CombatTarget[][] = [];
+  private depth = 0;
   /** Thời gian còn lại mà cả bầy chưa được gây sát thương tiếp. */
   private grace = 0;
 
@@ -107,16 +140,49 @@ export class CombatSystem {
    */
   strike(strike: Strike): number {
     const { enemies } = this.context;
-    let hits = 0;
+    const targets = this.openBuffer();
     const count = this.queryNear(strike.reach);
-    for (let i = 0; i < count; i++) {
-      const enemy = enemies.active[this.found[i]];
-      if (!this.hit(enemy, strike, hits)) continue;
+    for (let i = 0; i < count; i++) targets.push(enemies.active[this.found[i]]);
+    for (const target of this.targets) targets.push(target);
+    let hits = 0;
+    for (const target of targets) {
+      if (!this.hit(target, strike, hits)) continue;
       hits++;
-      if (strike.stun) enemy.stun(strike.stun);
+      if (strike.stun && target instanceof Enemy) target.stun(strike.stun);
     }
-    for (const target of this.targets) if (this.hit(target, strike, hits)) hits++;
+    this.depth--;
     return hits;
+  }
+
+  /**
+   * Gây sát thương lên mọi mục tiêu trong vụ nổ và đẩy chúng ra xa tâm.
+   * @param fallbackX hướng đẩy theo trục x cho con đứng thẳng hàng với tâm
+   */
+  blast(
+    { x, z, radius, damage, knockback }: Readonly<Blast>, color: number, source: DamageSource, style: ImpactStyle, fallbackX = 0,
+  ): void {
+    const targets = this.openBuffer();
+    this.findTargets(x, z, radius, targets);
+    for (let i = 0; i < targets.length; i++) {
+      const { position } = targets[i];
+      const hit = { damage, knockback, directionX: position.x - x || fallbackX, directionZ: position.z - z };
+      this.hurt(targets[i], hit, color, source, styleOf(style, i));
+    }
+    this.depth--;
+  }
+
+  /** Gây sát thương lên những mục tiêu đang chạm vào `hit` mà chưa trúng nó lần nào. */
+  pierce(hit: PiercingHit, color: number, source: DamageSource, style: ImpactStyle): void {
+    const targets = this.openBuffer();
+    this.findTargets(hit.position.x, hit.position.z, hit.radius, targets);
+    for (let i = 0; i < targets.length && hit.hitsLeft > 0; i++) {
+      const target = targets[i];
+      if (hit.struck.includes(target)) continue;
+      if (!this.hurt(target, hit, color, source, styleOf(style, hit.struck.length))) continue;
+      hit.struck.push(target);
+      hit.hitsLeft--;
+    }
+    this.depth--;
   }
 
   /** Mục tiêu gần nhất còn đánh được trong bán kính `range`, hoặc null. */
@@ -168,7 +234,7 @@ export class CombatSystem {
     const enemy = target instanceof Enemy ? target : null;
     const hpBefore = enemy?.currentHp ?? 0;
     if (!target.receiveHit(hit)) return false;
-    // Tính theo máu đã mất, nên phần dư của đòn kết liễu không được cộng. Phải cộng trước `onKill`, vì diệt boss là chốt sổ.
+    // Tính theo máu đã mất, nên phần dư của đòn kết liễu không được cộng. Phải cộng trước khi báo `enemy:killed`, vì diệt boss là chốt sổ.
     if (enemy && source) this.ledger.add(source, hpBefore - enemy.currentHp);
     const { vfx, numbers } = this.context;
     const { damage } = hit;
@@ -185,8 +251,21 @@ export class CombatSystem {
     return true;
   }
 
+  /** Về đầu ván. Mục tiêu lẻ vẫn được giữ. */
+  reset(): void {
+    this.kills = this.grace = 0;
+    this.ledger.reset();
+  }
+
   dispose(): void {
     this.targets.clear();
+  }
+
+  /** Mượn một mảng rỗng cho đòn đang xử lý. Dùng xong thì giảm `depth`. */
+  private openBuffer(): CombatTarget[] {
+    const buffer = (this.buffers[this.depth++] ??= []);
+    buffer.length = 0;
+    return buffer;
   }
 
   /** Từ lúc bắt đầu niệm đến đúng lúc chiêu nổ. Không dùng `channel` vì nó về 0 sớm hơn, ở `channelEnd`. */
@@ -208,13 +287,13 @@ export class CombatSystem {
     const dz = target.position.z - player.position.z;
     if (Math.hypot(dx, dz) > strike.reach + target.radius) return false;
     if (Math.abs(Math.atan2(dz, dx * player.facing)) > strike.halfArc) return false;
-    return this.hurt(target, { damage, directionX: dx, directionZ: dz, knockback }, color, source, order < FULL_IMPACTS ? 'full' : 'light');
+    return this.hurt(target, { damage, directionX: dx, directionZ: dz, knockback }, color, source, styleOf('skill', order));
   }
 
   private onKill(enemy: Enemy): void {
     this.kills++;
     this.context.vfx.sparkBurst(enemy.position.x, 0.6, enemy.position.z, 0, DEATH_SPARKS, enemy.definition.color);
-    this.context.onKill(enemy);
+    this.context.events.emit('enemy:killed', enemy);
   }
 
   /** Con gần nhất đang chạm vào người chơi và đã nghỉ xong thì gây sát thương. */
