@@ -556,7 +556,7 @@ export class SandboxEngine {
 
     this.scene.add(
       this.arena.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
-      this.skills.object, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.bullets.mesh, this.pickups.mesh, this.items.group, this.chests.mesh, this.numbers.mesh,
+      this.skills.object, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.bullets.mesh, this.pickups.group, this.items.group, this.chests.mesh, this.numbers.mesh,
     );
     this.updateCamera(1);
   }

@@ -4,6 +4,14 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.39.0 - 2026-12-24 23:50 - Linh Thạch văng ra, lấp lánh và bay cong
+
+- [Tính năng] Quái chết thì Linh Thạch văng ra từ thân quái theo vòng cung, chạm sàn rồi nảy thêm một nhịp.
+- [Tính năng] Linh Thạch nằm trên sàn nhấp nhô nhẹ, thỉnh thoảng lóe ánh sao bốn cánh, mỗi viên một nhịp riêng.
+- [Tính năng] Khi bị hút, Linh Thạch lượn cong sang trái hoặc phải rồi lao nhanh dần vào người, kéo theo một vệt sáng cùng màu.
+- [Tính năng] Linh Thạch chạm người thì lóe một quầng sáng nhỏ quanh thân. Nhiều viên tới cùng lúc gộp vào một quầng.
+- [Cân bằng] Linh Thạch bay hết tầm hút trong khoảng 0,5 giây thay vì 0,3 giây. Lượng XP và tầm hút không đổi.
+
 ## 0.38.0 - 2026-12-24 23:25 - Yêu Vương nổi giận nhanh hơn, tuyệt kỹ Cửu U Diệt Thế
 
 - [Tính năng] Yêu Vương còn 25% máu thì tung Cửu U Diệt Thế: 3 giây liên tục ra đòn ngẫu nhiên chồng lên nhau, mỗi đòn 80% sát thương, giữ nguyên số đạn. Không choáng được trong lúc này, xong thì kiệt sức 2 giây.
