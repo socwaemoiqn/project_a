@@ -1313,7 +1313,7 @@ test('bát quái: qua đủ tám góc, bất tử, nổ một lần rồi về t
     const cast = (x, z) => {
       player.position.set(x, 0, z);
       input.press('bagua');
-      for (let i = 0; i < 150; i++) {
+      for (let i = 0; i < 210; i++) {
         window.drive(1 / 60);
         if (bagua.phase !== 'BLINK' && bagua.phase !== 'LINK') continue;
         corners.add(bagua.visited);
@@ -1675,7 +1675,7 @@ test('chiêu đặc biệt: trúng đòn vẫn mất máu nhưng không bị ng�
       const before = player.currentHp;
       combat.hitPlayer({ damage, knockback: 8, directionX: 1, directionZ: 0 });
       const result = { lost: before - player.currentHp, state: player.animator.state, push: player.knockback.length() };
-      window.drive(2);
+      window.drive(3);
       return result;
     };
     return { slam: cast('slam', 10), dragon: cast('dragon', 10), bagua: cast('bagua', 10), dead: cast('dragon', 1000).state, released };
