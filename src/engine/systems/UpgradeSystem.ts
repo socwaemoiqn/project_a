@@ -1,5 +1,5 @@
 /**
- * @file Luật lên cấp: cộng XP, bốc và đổi thẻ, bỏ qua, giữ cấp của kỹ năng, tu vi và Thẻ Nghịch Thiên, mở kỹ năng đặc biệt theo cấp.
+ * @file Luật lên cấp: cộng XP, bốc và đổi thẻ, bỏ qua, giữ cấp của kỹ năng, tu vi và Thẻ Nghịch Thiên, mở hai ô kỹ năng đặc biệt theo cấp.
  * Không biết Three.js hay UI. `RunFlow` gọi khi có XP hoặc người chơi chọn thẻ; số liệu ở upgrades.ts và skills.json.
  */
 import type { PresetId } from '../../data/characterConfig';
@@ -8,7 +8,8 @@ import {
   type PactId, type PassiveId, type UpgradeChoice,
 } from '../../data/upgrades';
 import {
-  SKILL_IDS, SKILL_SLOTS, SKILLS, SPECIAL_SKILL_IDS, SPECIAL_UNLOCK_LEVELS, STARTING_SKILL, type SkillId, type SpecialSkillId,
+  DEFAULT_LOADOUT, SKILL_IDS, SKILL_SLOTS, SKILLS, SPECIAL_SLOT_LEVELS, STARTING_SKILL,
+  type SkillId, type SpecialLoadout, type SpecialSkillId,
 } from '../../data/skills';
 import type { ActiveModifier, StatId } from '../../data/stats';
 import type { ChestOpening } from '../core/EventBus';
@@ -52,6 +53,8 @@ export class UpgradeSystem {
   private hasOtherCards = false;
   /** Cấp ở lần chọn thẻ gần nhất, để biết kỹ năng đặc biệt nào vừa mở thêm. */
   private settledLevel = 1;
+  /** Hai chiêu mang theo. Là lựa chọn của người chơi chứ không phải trạng thái của ván, nên `reset` không đụng tới. */
+  loadout: SpecialLoadout = DEFAULT_LOADOUT;
 
   /** @param stats tu vi là một nguồn của bảng này, tên là `passives` */
   constructor(preset: PresetId, private readonly difficulty: DifficultySystem, private readonly stats: StatSheet) {
@@ -89,16 +92,18 @@ export class UpgradeSystem {
   }
   /** Kỹ năng đặc biệt vừa mở kể từ lần chọn thẻ trước. */
   get newSpecials(): readonly SpecialSkillId[] {
-    return SPECIAL_SKILL_IDS.filter((id) => SPECIAL_UNLOCK_LEVELS[id] > this.settledLevel && this.isUnlocked(id));
+    return this.loadout.filter((id, slot) => SPECIAL_SLOT_LEVELS[slot] > this.settledLevel && this.isUnlocked(id));
   }
   /** Còn lần lên cấp chưa chọn thẻ. */
   get hasPending(): boolean {
     return this.pending > 0;
   }
 
-  /** Đã đủ cấp để dùng kỹ năng đặc biệt này chưa. */
+  /** Dùng được kỹ năng đặc biệt này chưa: chiêu riêng luôn được, chiêu khác phải đang mang theo và ô của nó đã mở. */
   isUnlocked(id: SpecialSkillId): boolean {
-    return this.currentLevel >= SPECIAL_UNLOCK_LEVELS[id];
+    if (id === 'slam') return true;
+    const slot = this.loadout.indexOf(id);
+    return slot >= 0 && this.currentLevel >= SPECIAL_SLOT_LEVELS[slot];
   }
 
   /** Tu luyện lại từ đầu với kỹ năng khởi đầu của nhân vật. */

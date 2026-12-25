@@ -1,6 +1,6 @@
 /**
- * @file Hình SVG của đòn đánh, đỡ, lướt và ba chiêu.
- * Dùng chung cho `BattleBar`, `ActionPad` và `LevelUpModal`. Hình của kỹ năng thường và tu vi nằm ở upgradeIcons.tsx.
+ * @file Hình SVG của đòn đánh, đỡ, lướt và các kỹ năng đặc biệt.
+ * Dùng chung cho `BattleBar`, `ActionPad`, `LevelUpModal`, `LoadoutDialog` và `StatsDialog`. Hình của kỹ năng thường và tu vi nằm ở upgradeIcons.tsx.
  */
 
 const PATHS = {
@@ -11,10 +11,14 @@ const PATHS = {
   dragon: 'M3 3l6 3 1-4 3 5 5 1 4 4-1 3-5-1 3 3-3 3-6-3-2 5-2-5-4 1 2-4-3-2 4-1z',
   // Khung bát quái, một vạch liền và một vạch đứt.
   bagua: 'M8 1h8l7 7v8l-7 7H8l-7-7V8zM9 3.500L3.500 9v6L9 20.500h6l5.500-5.500V9L15 3.500zM7 8h10v2.500H7zM7 13.500h4V16H7zM13 13.500h4V16h-4z',
+  // Vòng khí bao quanh một dấu ấn đứng yên.
+  freeze: 'M12 1a11 11 0 1 0 0 22a11 11 0 1 0 0-22zM12 3.500a8.500 8.500 0 1 1 0 17a8.500 8.500 0 1 1 0-17zM10.700 6h2.600v3.700l3.200-1.800l1.300 2.200L14.600 12l3.200 1.900l-1.300 2.200l-3.200-1.800V18h-2.600v-3.700l-3.200 1.800l-1.300-2.200L9.400 12L6.200 10.100l1.300-2.200l3.200 1.800z',
+  // Mây và ba hạt mưa xiên.
+  rain: 'M7 14a5 5 0 0 1-.500-9.900A6.500 6.500 0 0 1 18.800 6A4 4 0 0 1 18.500 14zM8 16h2.400l-2.200 6H5.800zM13 16h2.400l-2.200 6h-2.400zM18 16h2.400l-2.200 6h-2.400z',
   slam: 'M12 1l2.6 7.4L22 11l-7.4 2.6L12 21l-2.6-7.4L2 11l7.4-2.6z',
 } as const;
 
-/** Hình của đòn đánh, đỡ, lướt và ba chiêu, dùng chung cho `BattleBar` và `ActionPad`. */
+/** Hình của một hành động, tô bằng màu chữ của phần tử chứa nó. */
 export const ActionIcon = ({ id }: { id: keyof typeof PATHS }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d={PATHS[id]} />

@@ -1027,7 +1027,7 @@ test('thắng: bảng sát thương khớp với máu quái đã mất, có kỷ
       // Có quái ở gần mới tung chiêu. Bát Hoang Lục Hợp nổ sau hơn một giây, nên phải đủ đông để còn con mà trúng.
       const isCrowded = enemies.active.filter((enemy) => gap(enemy) < 5).length >= 3;
       if (!near || length > 3) input.press('attack');
-      else input.press(player.baguaCooldown <= 0 && isCrowded ? 'bagua' : player.dragonCooldown <= 0 ? 'dragon' : player.slamCooldown <= 0 ? 'slam' : 'attack');
+      else input.press(player.cooldownOf('bagua') <= 0 && isCrowded ? 'bagua' : player.cooldownOf('dragon') <= 0 ? 'dragon' : player.cooldownOf('slam') <= 0 ? 'slam' : 'attack');
       window.drive(0.5);
     }
   });
@@ -1321,13 +1321,13 @@ test('bát quái: qua đủ tám góc, bất tử, nổ một lần rồi về t
       }
     };
     cast(0, 0);
-    const open = { corners: corners.size, hits, blasts, gap: player.position.length(), rest: player.baguaCooldown, phase: bagua.phase };
+    const open = { corners: corners.size, hits, blasts, gap: player.position.length(), rest: player.cooldownOf('bagua'), phase: bagua.phase };
     // Ở góc sân, trận phải dời vào trong.
-    player.baguaRest = 0;
+    player.refreshSpecials();
     cast(16, 16);
     const edge = Math.max(Math.abs(bagua.center.x), Math.abs(bagua.center.z));
     // Bỏ chiêu giữa chừng thì không được nổ.
-    player.baguaRest = 0;
+    player.refreshSpecials();
     input.press('bagua');
     window.drive(0.8);
     const wasActive = bagua.phase !== 'IDLE';
@@ -1357,7 +1357,7 @@ test('mở kỹ năng đặc biệt: rồng ở cấp 3, bát quái ở cấp 5,
   const tryCast = () => page.evaluate(() => ['dragon', 'bagua'].filter((action) => {
     engine.input.press(action);
     window.drive(3);
-    return engine.player[`${action}Cooldown`] > 0;
+    return engine.player.cooldownOf(action) > 0;
   }));
   /** Lên thêm chừng này cấp cùng lúc, trả về dòng báo mở ở từng lần chọn thẻ. */
   const levelUp = async (count) => {
@@ -1444,7 +1444,7 @@ test('bảng lên cấp: hàng đang có, chỉ số cộng dồn, dòng Tối t
   };
   const cards = await page.evaluate(() => {
     engine.bus.emit('cmd:horde', { isEnabled: false });
-    Object.assign(engine.upgrades.skillLevels, { ngu_kiem: 1, kiem_tran: 0, thanh_lien: 0, thien_loi: 0, phong_luan: 0 });
+    Object.assign(engine.upgrades.skillLevels, { ngu_kiem: 1, kiem_tran: 0, thanh_lien: 0, thien_loi: 0, phong_luan: 0, tich_diet_chi: 0, dia_liet: 0, hoa_cau: 0, pha_diet_cam: 0, luyen_hon: 0 });
     engine.upgrades.passiveLevels.damage = 1;
     return [{ kind: 'skill', id: 'ngu_kiem', level: 2 }, { kind: 'passive', id: 'damage', level: 2 }, { kind: 'passive', id: 'maxHp', level: 1 }];
   });
@@ -1452,9 +1452,15 @@ test('bảng lên cấp: hàng đang có, chỉ số cộng dồn, dòng Tối t
   assert.deepEqual([skill.pill, skill.partner, skill.isLit], ['Cấp 1 → 2', 'Tối thượng cùng Kiếm Ý (đã có)', true]);
   assert.deepEqual(owned, { pill: 'Cấp 1 → 2', stats: ['Sát thương +12% → +24%'], partner: 'Tối thượng cùng Ngự Kiếm Thuật (đã có)', isLit: true });
   assert.deepEqual([fresh.pill, fresh.stats, fresh.isLit], ['Mới', ['Máu tối đa +15%'], false]);
+  // Hai kỹ năng cùng cần Kim Thân: chưa có cái nào thì nhắc cả hai, đang có cái nào thì chỉ nhắc cái đó.
+  assert.equal(fresh.partner, 'Tối thượng cùng Hộ Thân Kiếm Trận, Địa Liệt');
+  await page.evaluate(() => { engine.upgrades.skillLevels.dia_liet = 1; });
+  assert.equal((await offer(cards))[2].partner, 'Tối thượng cùng Địa Liệt (đã có)');
+  await page.evaluate(() => { engine.upgrades.skillLevels.dia_liet = 0; });
+  await offer(cards);
   assert.deepEqual(await page.locator('.levelup-owned li').evaluateAll((items) => items.map((item) => item.title)), ['Ngự Kiếm Thuật', 'Kiếm Ý']);
-  // Kỹ năng đã lên tối thượng thì tu vi đi kèm không còn gì để nhắc.
-  await page.evaluate(() => { engine.upgrades.skillLevels.ngu_kiem = 99; });
+  // Mọi kỹ năng cần Kiếm Ý đã lên tối thượng thì tu vi này không còn gì để nhắc.
+  await page.evaluate(() => { engine.upgrades.skillLevels.ngu_kiem = engine.upgrades.skillLevels.hoa_cau = 99; });
   assert.equal((await offer(cards.slice(1)))[0].partner, null);
 });
 
@@ -1624,6 +1630,313 @@ test('lưu: đổi ô, xoá ô, cài đặt còn nguyên', async (page) => {
   await remove.nth(0).click();
   assert.equal(await saved(page, 'slot-1'), null);
   assert.equal((await saved(page, 'settings')).data.volume, 0.5);
+});
+
+/** Vào ván với hai chiêu này ở E và R, đã mở cả hai. */
+const startWith = async (page, loadout) => {
+  await page.evaluate((pair) => engine.bus.emit('cmd:loadout', { loadout: pair }), loadout);
+  await start(page);
+  await unlockSpecials(page);
+};
+
+test('chọn chiêu: đổi ở menu, hai ô không trùng, vào ván đúng phím, tải lại vẫn nhớ, ô lưu cũ dùng bộ mặc định', async (page) => {
+  const row = () => page.locator('.loadout-row button').evaluateAll((slots) => slots.map((slot) => slot.dataset.action));
+  assert.deepEqual(await row(), ['dragon', 'bagua']);
+  await page.locator('.loadout-row button').first().click();
+  // Bấm chiêu đang ở ô kia thì hai ô đổi chỗ.
+  await page.locator('.loadout-list [data-action="bagua"]').click();
+  assert.deepEqual(await row(), ['bagua', 'dragon']);
+  await page.locator('.loadout-list [data-action="freeze"]').click();
+  await page.locator('.loadout-slots button').nth(1).click();
+  await page.locator('.loadout-list [data-action="rain"]').click();
+  assert.deepEqual(await row(), ['freeze', 'rain']);
+  await page.keyboard.press('Escape');
+  await start(page);
+  await unlockSpecials(page);
+  await page.evaluate(() => { engine.player.invulnerable = 1e6; });
+  await page.keyboard.press('KeyE');
+  await page.waitForSelector('.battle-action[data-action="freeze"][data-cooling="true"]');
+  await page.waitForFunction(() => ['IDLE', 'MOVE'].includes(engine.player.animator.state));
+  await page.keyboard.press('KeyR');
+  await page.waitForSelector('.battle-action[data-action="rain"][data-cooling="true"]');
+  // Chiêu không mang theo thì bấm cũng không ra.
+  assert.equal(await page.evaluate(() => {
+    engine.input.press('dragon');
+    window.drive(2);
+    return engine.player.cooldownOf('dragon');
+  }), 0);
+  await page.reload();
+  await openGame(page);
+  assert.deepEqual(await row(), ['freeze', 'rain']);
+  await page.evaluate((key) => {
+    const slot = JSON.parse(localStorage.getItem(key));
+    delete slot.data.loadout;
+    localStorage.setItem(key, JSON.stringify(slot));
+  }, `${PREFIX}slot-1`);
+  await page.reload();
+  await openGame(page);
+  assert.deepEqual(await row(), ['dragon', 'bagua']);
+});
+
+test('Định Thân Thuật: giữ quái 3 giây và boss 1,5 giây, hết giờ mất đúng phần máu, boss đang tung tuyệt kỹ thì không giữ được', async (page) => {
+  await startWith(page, ['freeze', 'rain']);
+  const run = await page.evaluate(() => {
+    const { player, enemies, spawner, input } = engine;
+    engine.skills.update = () => {};
+    engine.spawner.startBossPhase();
+    player.invulnerable = 1e6;
+    window.drive(6);
+    const boss = engine.boss.current;
+    spawner.burst(12);
+    const minion = enemies.active.find((enemy) => enemy.definition.rank === 'minion');
+    const place = () => {
+      player.position.set(0, 0, 0);
+      minion.position.set(3, 0, 0);
+      boss.position.set(-4, 0, 0);
+      minion.dropTime = 0;
+    };
+    // Đủ máu để biết chắc mất bao nhiêu.
+    minion.fullHp = minion.hp = 100;
+    const bossHp = boss.currentHp;
+    player.refreshSpecials();
+    place();
+    input.press('freeze');
+    const held = { minion: 0, boss: 0 };
+    let drift = 0, from = null;
+    for (let i = 0; i < 360; i++) {
+      player.invulnerable = 1e6;
+      if (!minion.isFrozen && held.minion === 0) place();
+      window.drive(1 / 60);
+      if (minion.isFrozen) {
+        held.minion += 1 / 60;
+        from ??= minion.position.clone();
+        drift = Math.max(drift, minion.position.distanceTo(from));
+      }
+      if (boss.isFrozen) held.boss += 1 / 60;
+    }
+    const lost = { minion: 100 - minion.currentHp, boss: (bossHp - boss.currentHp) / bossHp };
+    Object.defineProperty(boss, 'isFrenzied', { get: () => true, configurable: true });
+    const isRefused = !boss.freeze(1);
+    delete boss.isFrenzied;
+    return { held, lost, drift, isRefused, left: engine.freezeSpell.count, credited: engine.combat.ledger.report(1).some(({ source }) => source === 'freeze') };
+  });
+  assert.ok(Math.abs(run.held.minion - 3) < 0.05, `quái đứng yên ${run.held.minion}`);
+  assert.ok(Math.abs(run.held.boss - 1.5) < 0.05, `boss đứng yên ${run.held.boss}`);
+  assert.ok(Math.abs(run.lost.minion - 30) < 0.01, `quái mất ${run.lost.minion}`);
+  assert.ok(Math.abs(run.lost.boss - 0.2) < 0.005, `boss mất ${run.lost.boss}`);
+  assert.ok(run.drift < 0.01, `quái xê dịch ${run.drift}`);
+  assert.deepEqual([run.isRefused, run.left, run.credited], [true, 0, true]);
+});
+
+test('Định Thân Thuật: vòng khí từ góc sân tới được góc đối diện, mỗi con bị giữ một lần, theo sân đã thu nhỏ', async (page) => {
+  await startWith(page, ['freeze', 'rain']);
+  const run = await page.evaluate(() => {
+    const { player, enemies, spawner, freezeSpell, arena } = engine;
+    engine.skills.update = () => {};
+    const half = arena.halfSize - 1;
+    spawner.burst(3);
+    const far = enemies.active[0];
+    far.fullHp = far.hp = 100;
+    far.dropTime = 0;
+    player.position.set(-half, 0, -half);
+    far.position.set(half, 0, half);
+    freezeSpell.cast();
+    let held = 0, times = 0;
+    for (let i = 0; i < 330; i++) {
+      player.invulnerable = 1e6;
+      const before = far.isFrozen;
+      window.drive(1 / 60);
+      if (far.isFrozen && !before) times++;
+      if (far.isFrozen) held += 1 / 60;
+    }
+    const wide = freezeSpell.range;
+    arena.confine(8);
+    player.position.set(0, 0, 0);
+    freezeSpell.cast();
+    const narrow = freezeSpell.range;
+    arena.confine();
+    return { held, times, hp: far.currentHp, wide: wide >= 2 * half * Math.SQRT2, narrow };
+  });
+  assert.ok(Math.abs(run.held - 3) < 0.05, `đứng yên ${run.held}`);
+  assert.deepEqual([run.times, Math.round(run.hp), run.wide, Math.round(run.narrow * 100)], [1, 70, true, Math.round(8 * Math.SQRT2 * 100)]);
+});
+
+/** Đặt quái đứng yên ở `spots`, cho riêng một kỹ năng ra đòn một lần, trả về máu mỗi con đã mất. */
+const strikeOnce = (page, id, level, spots) => page.evaluate(([id, level, spots]) => {
+  const { player, enemies, spawner, skills, upgrades } = engine;
+  for (const key of Object.keys(upgrades.skillLevels)) upgrades.skillLevels[key] = 0;
+  skills.reset();
+  if (enemies.active.length < spots.length) spawner.burst(spots.length);
+  player.position.set(0, 0, 0);
+  player.invulnerable = 1e6;
+  enemies.active.forEach((enemy, i) => {
+    const [x, z] = spots[i] ?? [15, 15];
+    enemy.dropTime = 0;
+    enemy.fullHp = enemy.hp = 1000;
+    enemy.position.set(x, 0, z);
+    enemy.freeze(30);
+  });
+  const targets = enemies.active.slice(0, spots.length);
+  // Một khung hình cho lưới biết chỗ đứng mới của quái.
+  window.drive(1 / 60);
+  upgrades.skillLevels[id] = level;
+  window.drive(1 / 60);
+  // Đòn vừa ra thì khoá hồi chiêu, để không có lần thứ hai.
+  const behavior = skills.behaviors[id];
+  const hasFired = behavior.cooldownRatio > 0;
+  behavior.timer = 1e6;
+  const first = targets.map((enemy) => 1000 - enemy.currentHp);
+  window.drive(1.6);
+  return { hasFired, first, lost: targets.map((enemy) => 1000 - enemy.currentHp) };
+}, [id, level, spots]);
+
+test('Tịch Diệt Chỉ: xuyên cả hàng ngay lúc bắn, tối thượng quét rộng, mỗi con trúng một lần', async (page) => {
+  await start(page);
+  const line = await strikeOnce(page, 'tich_diet_chi', 1, [[2, 0], [5, 0], [8, 0], [5, 2], [-4, 0]]);
+  assert.deepEqual(line, { hasFired: true, first: [14, 14, 14, 0, 0], lost: [14, 14, 14, 0, 0] });
+  // Ba tia chồng nhau ở sát người vẫn chỉ tính một lần.
+  const fan = await strikeOnce(page, 'tich_diet_chi', 5, [[0.8, 0], [6 * Math.cos(0.45), 6 * Math.sin(0.45)], [6 * Math.cos(0.45), -6 * Math.sin(0.45)]]);
+  assert.deepEqual(fan.lost, [32, 32, 32]);
+  const at = (angle, distance) => [Math.cos(angle) * distance, Math.sin(angle) * distance];
+  const river = await strikeOnce(page, 'tich_diet_chi', 6, [at(0, 2), at(1, 6), at(-1, 6), at(2.4, 6)]);
+  assert.deepEqual(river.lost, [50, 50, 50, 0]);
+  assert.equal(river.first[1], 0, 'sông phải quét tới nơi mới trúng');
+});
+
+test('Địa Liệt: gai trồi lần lượt từ gần ra xa, tối thượng nứt sáu hướng và đá rơi ở cuối, chơi lại thì hết', async (page) => {
+  await start(page);
+  const single = await strikeOnce(page, 'dia_liet', 1, [[1.5, 0], [6, 0], [-4, 0]]);
+  assert.deepEqual([single.hasFired, single.first[1], single.lost], [true, 0, [17, 17, 0]]);
+  const at = (index, distance) => [Math.cos(index * Math.PI / 3) * distance, Math.sin(index * Math.PI / 3) * distance];
+  const peak = await strikeOnce(page, 'dia_liet', 6, [at(0, 3), at(1, 4), at(2, 4), at(3, 4), at(4, 4), at(5, 4), at(3, 7.2)]);
+  // Con ở cuối vết nứt trúng gai rồi trúng thêm đá tảng.
+  assert.deepEqual(peak.lost, [40, 40, 40, 40, 40, 40, 80]);
+  const left = await page.evaluate(() => {
+    const behavior = engine.skills.behaviors.dia_liet;
+    behavior.timer = 0;
+    window.drive(0.2);
+    const running = behavior.cracks.active.length;
+    engine.bus.emit('cmd:restart', {});
+    return { running, after: behavior.cracks.active.length, spikes: behavior.art.spikes.count };
+  });
+  assert.deepEqual(left, { running: 6, after: 0, spikes: 0 });
+});
+
+test('Hoả Cầu Thuật: rơi vào chỗ đông rồi đốt tiếp, tối thượng rải tám quả ra nhiều chỗ, chơi lại thì hết', async (page) => {
+  await start(page);
+  const single = await strikeOnce(page, 'hoa_cau', 1, [[4, 0], [4.4, 0.3], [-5, 0]]);
+  assert.deepEqual([single.hasFired, single.first], [true, [0, 0, 0]]);
+  // Nổ 16, rồi hai lần đốt 4 trong khoảng thời gian còn lại.
+  assert.deepEqual(single.lost, [24, 24, 0]);
+  const rain = await strikeOnce(page, 'hoa_cau', 6, [[3, 0], [-4, 0], [0, 4], [0, -5]]);
+  assert.ok(rain.lost.every((lost) => lost >= 34), `mỗi chỗ phải có một quả: ${rain.lost}`);
+  const left = await page.evaluate(() => {
+    const behavior = engine.skills.behaviors.hoa_cau;
+    behavior.reset();
+    window.drive(0.1);
+    const running = behavior.meteors.active.length;
+    engine.bus.emit('cmd:restart', {});
+    return { running, after: behavior.meteors.active.length, fires: behavior.art.ground.mesh.count };
+  });
+  assert.deepEqual(left, { running: 8, after: 0, fires: 0 });
+});
+
+test('Phá Diệt Cấm: khắc xong mới nổ, tối thượng nổ lan sang ấn ở gần, không có quái thì ấn nằm chờ', async (page) => {
+  await start(page);
+  // Ấn đầu tiên của ván luôn nằm cách người 1,6 về bên phải.
+  const single = await strikeOnce(page, 'pha_diet_cam', 1, [[1.6, 0], [6, 6]]);
+  assert.deepEqual(single, { hasFired: true, first: [0, 0], lost: [22, 0] });
+  // Con thứ hai đứng ở mép ấn thứ tư, chưa đủ gần để tự kích: nó chỉ trúng nhờ ấn đầu nổ lan sang. Ấn của con thứ ba ở quá xa để lan tới.
+  const rim = (index, extra) => {
+    const distance = 1.6 + 2.6 * ((index * 0.618) % 1) + extra;
+    return [Math.cos(index * 2.39996) * distance, Math.sin(index * 2.39996) * distance];
+  };
+  const chain = await strikeOnce(page, 'pha_diet_cam', 6, [[1.6, 0], rim(3, 1.9), rim(1, 1.9)]);
+  assert.deepEqual(chain.lost, [52, 52, 0]);
+  assert.equal(await page.evaluate(() => engine.skills.behaviors.pha_diet_cam.seals.active.length), 1);
+});
+
+test('Luyện Hồn: hồn tự rẽ theo quái, tối thượng trói con chạm phải rồi nổ, tinh anh không bị khựng', async (page) => {
+  await start(page);
+  const single = await strikeOnce(page, 'luyen_hon', 1, [[3, 0], [3, 3], [-8, 0]]);
+  assert.deepEqual([single.hasFired, single.lost], [true, [10, 10, 0]]);
+  const run = await page.evaluate(() => {
+    const { player, enemies, skills, upgrades } = engine;
+    const behavior = skills.behaviors.luyen_hon;
+    /** Thả hồn vào một con đứng một mình, trả về lúc bị trói và máu đã mất. */
+    const bind = (rank) => {
+      skills.reset();
+      const target = enemies.active[0];
+      const { definition } = target;
+      if (rank) target.definition = { ...definition, rank };
+      enemies.active.forEach((enemy, i) => {
+        enemy.position.set(i === 0 ? 3 : 15, 0, i === 0 ? 0 : 15);
+        enemy.frozenTime = enemy.stunTime = 0;
+        enemy.fullHp = enemy.hp = 1000;
+      });
+      player.invulnerable = 1e6;
+      upgrades.skillLevels.luyen_hon = 6;
+      for (let i = 0; i < 120 && behavior.binds.active.length === 0; i++) {
+        window.drive(1 / 60);
+        if (behavior.cooldownRatio > 0) behavior.timer = 1e6;
+      }
+      const result = { binds: behavior.binds.active.length, isStunned: target.stunTime > 0.5, before: 1000 - target.currentHp };
+      window.drive(0.75);
+      result.after = 1000 - target.currentHp;
+      target.definition = definition;
+      return result;
+    };
+    return { minion: bind(), champion: bind('champion') };
+  });
+  assert.deepEqual(run.minion, { binds: 1, isStunned: true, before: 0, after: 40 });
+  assert.deepEqual(run.champion, { binds: 1, isStunned: false, before: 0, after: 40 });
+});
+
+test('Hoán Vũ: mưa 10 giây, nhân vật nhanh hơn, quái chậm lại và đau hơn, tạnh rồi mới hồi chiêu, chơi lại thì hết mưa', async (page) => {
+  await startWith(page, ['rain', 'freeze']);
+  const run = await page.evaluate(() => {
+    const { player, rain, horde, statSheet, input, combat, enemies, spawner } = engine;
+    engine.skills.update = () => {};
+    const sun = engine.view.sun.intensity;
+    const state = () => [statSheet.values.moveSpeed, horde.pace.minion, horde.pace.boss, horde.damageTaken];
+    const before = state();
+    player.invulnerable = 1e6;
+    input.press('rain');
+    while (!rain.isRaining) window.drive(1 / 60);
+    const cooldown = player.cooldownOf('rain');
+    let seconds = 0;
+    window.drive(1);
+    seconds += 1;
+    const during = state();
+    const isDark = engine.view.sun.intensity < sun;
+    spawner.burst(5);
+    const enemy = enemies.active[0];
+    enemy.fullHp = enemy.hp = 100;
+    const hit = { damage: 10, knockback: 0, directionX: 1, directionZ: 0 };
+    combat.hurt(enemy, hit, 0xffffff, 'slash');
+    const wet = 100 - enemy.currentHp;
+    combat.hurt(enemy, { ...hit, isFixed: true }, 0xffffff, 'freeze');
+    const fixed = 100 - wet - enemy.currentHp;
+    while (rain.isRaining && seconds < 20) { player.invulnerable = 1e6; window.drive(1 / 60); seconds += 1 / 60; }
+    const rest = player.cooldownOf('rain');
+    window.drive(1);
+    const after = state();
+    const isBright = engine.view.sun.intensity === sun;
+    player.refreshSpecials();
+    input.press('rain');
+    window.drive(1.5);
+    const isRaining = rain.isRaining;
+    engine.bus.emit('cmd:start', { stage: 'trial' });
+    return { before, during, after, isDark, isBright, wet, fixed, seconds, cooldown, rest, isRaining, again: state(), level: rain.level, light: engine.view.sun.intensity === sun };
+  });
+  assert.deepEqual(run.before, [1, 1, 1, 1]);
+  assert.deepEqual(run.during, [1.4, 0.65, 0.85, 1.25]);
+  assert.deepEqual(run.after, [1, 1, 1, 1]);
+  assert.deepEqual(run.again, [1, 1, 1, 1]);
+  assert.deepEqual([run.isDark, run.isBright, run.isRaining, run.level, run.light], [true, true, true, 0, true]);
+  assert.ok(Math.abs(run.wet - 12.5) < 1e-6 && Math.abs(run.fixed - 10) < 1e-6, `mất ${run.wet} và ${run.fixed}`);
+  assert.ok(Math.abs(run.seconds - 10) < 0.1, `mưa ${run.seconds} giây`);
+  assert.ok(Math.abs(run.cooldown - 25) < 0.1 && Math.abs(run.rest - 15) < 0.1, `hồi ${run.cooldown}, lúc tạnh còn ${run.rest}`);
 });
 
 test('lưu: bản lưu hỏng vẫn mở được game và được giữ bản sao', async (page) => {

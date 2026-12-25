@@ -1,18 +1,21 @@
 /**
- * @file Các màn hình ngoài ván: bắt đầu (chọn nhân vật và màn, kỷ lục, ô lưu, cài đặt, nhật ký thay đổi) và bảng tổng kết khi thắng hoặc thua.
+ * @file Các màn hình ngoài ván: bắt đầu (chọn nhân vật, màn và hai chiêu mang theo, kỷ lục, ô lưu, cài đặt, nhật ký thay đổi) và bảng tổng kết khi thắng hoặc thua.
  * Hiện theo giai đoạn của `RunFlow`, gửi `cmd:start`, `cmd:restart`, `cmd:menu`. Bảng tạm dừng nằm ở `PauseOverlay`.
  */
 import { useEffect, useRef, useState } from 'react';
 import { version } from '../../package.json';
 import { DEFAULT_PRESET, SELECTABLE_PRESETS, type PresetId } from '../data/characterConfig';
 import type { Lang, Strings } from '../data/locale';
+import { DEFAULT_LOADOUT, type SpecialLoadout } from '../data/skills';
 import { STAGE_IDS, STAGES, type StageId } from '../data/stages';
 import type { EngineEvents, EventBus, RunSummary } from '../engine/core/EventBus';
 import type { RecordKind, RunRecord } from '../engine/core/SaveStore';
+import { ActionIcon } from './actionIcons';
 import { ChangelogDialog } from './ChangelogDialog';
 import { DamageTable } from './DamageTable';
 import { OptionsRow } from './GameHUD';
 import { formatTime } from './formatTime';
+import { LoadoutDialog, SLOT_LABELS } from './LoadoutDialog';
 import { MenuBackdrop } from './MenuBackdrop';
 import { SaveSlotsDialog } from './SaveSlotsDialog';
 import { SettingsDialog } from './SettingsDialog';
@@ -51,12 +54,17 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
   const [stage, setStage] = useState<StageId>(flow.stage);
   const [save, setSave] = useState<EngineEvents['save:change'] | null>(null);
   const [dialog, setDialog] = useState<'slots' | 'settings' | 'changelog' | null>(null);
+  const [loadout, setLoadout] = useState<SpecialLoadout>(DEFAULT_LOADOUT);
+  /** Ô chiêu đang mở để chọn, null là hộp thoại đang đóng. */
+  const [openSlot, setOpenSlot] = useState<0 | 1 | null>(null);
   const [isArenaReady, setIsArenaReady] = useState(false);
   /** Đã bấm bắt đầu nhưng sân chưa nạp xong. */
   const [isWaiting, setIsWaiting] = useState(false);
   const record = save?.slots[save.slot]?.records[stage]?.[preset];
 
   useEffect(() => bus.on('preset:change', (event) => setPreset(event.preset), { replay: true }), [bus]);
+
+  useEffect(() => bus.on('loadout:change', (event) => setLoadout(event.loadout), { replay: true }), [bus]);
 
   useEffect(() => bus.on('save:change', setSave, { replay: true }), [bus]);
 
@@ -98,6 +106,13 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
             </button>
           ))}
         </div>
+        <div className="row loadout-row" role="group" aria-label={strings.loadout}>
+          {loadout.map((id, slot) => (
+            <button key={slot} type="button" data-action={id} title={strings.loadout} onClick={() => setOpenSlot(slot === 0 ? 0 : 1)}>
+              <kbd>{SLOT_LABELS[slot]}</kbd><ActionIcon id={id} />{strings[id]}
+            </button>
+          ))}
+        </div>
         {record ? (
           <div className="record-box">
             <RecordTrophyIcon hasRecord />
@@ -120,6 +135,9 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
       </form>
       {dialog === 'slots' && save && (
         <SaveSlotsDialog bus={bus} strings={strings} lang={lang} save={save} onClose={() => setDialog(null)} />
+      )}
+      {openSlot !== null && (
+        <LoadoutDialog bus={bus} strings={strings} loadout={loadout} initialSlot={openSlot} onClose={() => setOpenSlot(null)} />
       )}
       {dialog === 'settings' && <SettingsDialog bus={bus} strings={strings} onClose={() => setDialog(null)} />}
       {dialog === 'changelog' && <ChangelogDialog strings={strings} lang={lang} onClose={() => setDialog(null)} />}

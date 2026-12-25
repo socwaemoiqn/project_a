@@ -11,13 +11,13 @@ import type { SettingSlider } from './settings';
 import type { SpriteEffectId } from './spriteEffects';
 import type { StageId } from './stages';
 import type { PactId, PassiveId } from './upgrades';
-import type { SkillId } from './skills';
+import type { SkillId, SlottedSpecialId } from './skills';
 import type { ChangeTag } from '../schema/changelog';
 
 export type Lang = 'vi' | 'en';
 
 /** Các chỉ số theo cấp của kỹ năng thường, xem `skills.ts`. */
-export type SkillStat = 'damage' | 'cooldown' | 'count' | 'pierce' | 'radius' | 'rings' | 'echoes' | 'chain';
+export type SkillStat = 'damage' | 'cooldown' | 'count' | 'pierce' | 'radius' | 'width' | 'burn' | 'rings' | 'echoes' | 'chain';
 
 export interface Strings {
   title: string;
@@ -71,6 +71,14 @@ export interface Strings {
   /** Tên ngắn của Bát Hoang Lục Hợp, và hai vế hiện lên lúc dịch chuyển và lúc nổ. */
   bagua: string;
   baguaVerses: readonly [blink: string, blast: string];
+  freeze: string;
+  rain: string;
+  /** Mô tả trong bảng chọn chiêu. Số trong `{...}` do `specialInfo.ts` điền từ dữ liệu. */
+  specialTexts: Readonly<Record<SlottedSpecialId, string>>;
+  /** Tiêu đề bảng chọn chiêu, nhãn của hai ô, và nhãn của danh sách với `{key}` là phím của ô đang chọn. */
+  loadout: string;
+  loadoutSlots: string;
+  loadoutHint: string;
   guardBroken: string;
   combo: string;
   progress: string;
@@ -250,6 +258,17 @@ const vi: Strings = {
   },
   bagua: 'Bát Hoang Lục Hợp',
   baguaVerses: ['Bát Hoang Lục Hợp', 'Duy Ngã Độc Tôn'],
+  freeze: 'Định Thân Thuật',
+  rain: 'Hoán Vũ',
+  specialTexts: {
+    dragon: 'Rồng xoay quanh người rồi lao theo hướng ngắm, xuyên qua yêu ma và nổ ở cuối đường.',
+    bagua: 'Dịch chuyển qua tám góc trận bát quái rồi nện xuống, nổ tung cả trận. Bất tử trong lúc dịch chuyển.',
+    freeze: 'Vòng khí toả khắp sân, chạm yêu ma nào thì con đó đứng yên {seconds} giây rồi mất {damage} máu tối đa. Boss và tinh anh đứng yên {bossSeconds} giây, mất {bossDamage} máu hiện tại.',
+    rain: 'Mưa phủ cả sân trong {seconds} giây: bạn chạy nhanh hơn {speed}, yêu ma chậm đi {slow} và nhận thêm {damage} sát thương. Hồi chiêu tính từ lúc mưa tạnh.',
+  },
+  loadout: 'Chiêu mang theo',
+  loadoutSlots: 'Ô chiêu',
+  loadoutHint: 'Chọn chiêu cho phím {key}',
   guardBroken: 'Trận vỡ',
   combo: 'Liên kích',
   progress: 'Tiến trình',
@@ -267,8 +286,8 @@ const vi: Strings = {
     ['J / chuột trái', 'Tấn công, giữ để chém liên tục. Chuột trái chém về phía con trỏ'],
     ['K / chuột phải (giữ)', 'Đỡ đòn, đúng lúc thì choáng mạnh'],
     ['Q / Space / L', 'Tung chiêu'],
-    ['E / U', 'Giáng Long Chưởng. E bay về phía con trỏ, U theo hướng đang đi'],
-    ['R / O', 'Bát Hoang Lục Hợp'],
+    ['E / U', 'Chiêu thứ nhất, chọn ở màn hình chính'],
+    ['R / O', 'Chiêu thứ hai. Giáng Long Chưởng bay về phía con trỏ khi bấm E hoặc R, theo hướng đang đi khi bấm U hoặc O'],
     ['Shift / I', 'Lướt né (Khinh Công), giữ để lướt xa hơn. Tốn linh lực'],
     ['Tab', 'Xem chỉ số và những gì đang có'],
     ['Esc', 'Tạm dừng'],
@@ -321,6 +340,11 @@ const vi: Strings = {
     thanh_lien: { name: 'Thanh Liên Trận', text: 'Sen xanh nở quanh thân theo từng nhịp, đẩy lùi yêu ma.' },
     thien_loi: { name: 'Thiên Lôi Phù', text: 'Sét giáng xuống yêu ma ngẫu nhiên quanh bạn.' },
     phong_luan: { name: 'Phong Hoả Luân', text: 'Bánh xe lửa bay ra rồi quay về, xuyên qua cả bầy.' },
+    tich_diet_chi: { name: 'Tịch Diệt Chỉ', text: 'Chỉ kình xám bắn thẳng, xuyên cả hàng yêu ma.' },
+    dia_liet: { name: 'Địa Liệt', text: 'Mặt đất nứt về phía yêu ma, đá nhọn trồi lên từng mũi.' },
+    hoa_cau: { name: 'Hoả Cầu Thuật', text: 'Cầu lửa rơi vào chỗ yêu ma đông nhất, để lại vùng cháy.' },
+    pha_diet_cam: { name: 'Phá Diệt Cấm', text: 'Đặt ấn cấm chế quanh bạn, yêu ma giẫm vào thì nổ.' },
+    luyen_hon: { name: 'Luyện Hồn', text: 'Hồn phách tự đuổi theo yêu ma, mỗi hồn một con.' },
     damage: { name: 'Kiếm Ý', text: 'Tăng sát thương của mọi đòn đánh.' },
     moveSpeed: { name: 'Khinh Thân Quyết', text: 'Tăng tốc độ di chuyển.' },
     maxHp: { name: 'Kim Thân', text: 'Tăng máu tối đa và hồi phần vừa tăng.' },
@@ -338,9 +362,14 @@ const vi: Strings = {
     thanh_lien: { name: 'Vạn Liên Tịnh Thế', text: 'Sen nở liền ba lần, lần sau rộng hơn lần trước.' },
     thien_loi: { name: 'Cửu Thiên Huyền Lôi', text: 'Mỗi tia sét còn nhảy tiếp sang yêu ma ở gần.' },
     phong_luan: { name: 'Phần Thiên Thần Luân', text: 'Năm bánh xe lửa lớn bay ra mọi hướng.' },
+    tich_diet_chi: { name: 'Hoàng Tuyền Chỉ', text: 'Dòng Hoàng Tuyền tuôn ra từ đầu ngón tay, quét rộng trước mặt.' },
+    dia_liet: { name: 'Sơn Băng', text: 'Sáu vết nứt toả mọi hướng, cuối mỗi vết có đá tảng đổ xuống.' },
+    hoa_cau: { name: 'Phần Thiên Hoả Vũ', text: 'Tám cầu lửa trút xuống liên tiếp, đốt cháy cả bầy.' },
+    pha_diet_cam: { name: 'Sinh Tử Cấm', text: 'Các ấn nối với nhau, một ấn nổ thì cả chuỗi nổ theo.' },
+    luyen_hon: { name: 'Toả Hồn', text: 'Hồn phách trói yêu ma lại rồi nổ. Boss và tinh anh vẫn cử động được.' },
   },
   skillStats: {
-    damage: 'Sát thương', cooldown: 'Hồi (giây)', count: 'Số lượng', pierce: 'Xuyên thêm', radius: 'Bán kính',
+    damage: 'Sát thương', cooldown: 'Hồi (giây)', count: 'Số lượng', pierce: 'Xuyên thêm', radius: 'Bán kính', width: 'Bề rộng', burn: 'Thiêu đốt',
     rings: 'Số vòng', echoes: 'Nở thêm', chain: 'Sét nhảy thêm',
   },
   passiveStats: {
@@ -448,6 +477,17 @@ const en: Strings = {
   },
   bagua: 'Eight Desolations',
   baguaVerses: ['Eight Desolations, Six Harmonies', 'I Alone Am Supreme'],
+  freeze: 'Body Binding',
+  rain: 'Rain Calling',
+  specialTexts: {
+    dragon: 'A dragon circles you, then charges where you aim, piercing demons and exploding at the end of its path.',
+    bagua: 'Blink through the eight corners of a bagua seal, then crash down and blow it up. Untouchable while blinking.',
+    freeze: 'A ring of qi sweeps the whole arena. Demons it touches stand still for {seconds} seconds, then lose {damage} of max HP. Bosses and champions: {bossSeconds} seconds and {bossDamage} of current HP.',
+    rain: 'Rain covers the arena for {seconds} seconds: you run {speed} faster, demons slow down by {slow} and take {damage} more damage. The cooldown starts when the rain stops.',
+  },
+  loadout: 'Skills to bring',
+  loadoutSlots: 'Skill slots',
+  loadoutHint: 'Choose a skill for key {key}',
   guardBroken: 'Guard broken',
   combo: 'Combo',
   progress: 'Progress',
@@ -465,8 +505,8 @@ const en: Strings = {
     ['J / left click', 'Attack, hold to keep slashing. Left click slashes toward the cursor'],
     ['K / right click (hold)', 'Block, time it for a big stun'],
     ['Q / Space / L', 'Cast skill'],
-    ['E / U', 'Dragon Palm. E flies toward the cursor, U along your movement'],
-    ['R / O', 'Eight Desolations'],
+    ['E / U', 'First skill, chosen on the main menu'],
+    ['R / O', 'Second skill. Dragon Palm flies toward the cursor with E or R, along your movement with U or O'],
     ['Shift / I', 'Dash, hold to go farther. Costs spirit'],
     ['Tab', 'View stats and everything you own'],
     ['Esc', 'Pause'],
@@ -519,6 +559,11 @@ const en: Strings = {
     thanh_lien: { name: 'Azure Lotus Array', text: 'A jade lotus blooms around you in pulses, pushing demons back.' },
     thien_loi: { name: 'Heavenly Thunder Talisman', text: 'Lightning strikes random demons around you.' },
     phong_luan: { name: 'Wind Fire Wheel', text: 'A burning wheel flies out and returns, cutting through the horde.' },
+    tich_diet_chi: { name: 'Finger of Annihilation', text: 'A grey finger force pierces a whole line of demons.' },
+    dia_liet: { name: 'Earth Rend', text: 'The ground splits toward demons and stone spikes burst out one by one.' },
+    hoa_cau: { name: 'Fireball Art', text: 'A fireball drops where demons are thickest and leaves the ground burning.' },
+    pha_diet_cam: { name: 'Ruin Seal', text: 'Lays seals around you that explode when a demon steps on them.' },
+    luyen_hon: { name: 'Soul Refining', text: 'Spirits hunt demons on their own, each after a different one.' },
     damage: { name: 'Sword Intent', text: 'All your attacks deal more damage.' },
     moveSpeed: { name: 'Light Body Art', text: 'You move faster.' },
     maxHp: { name: 'Golden Body', text: 'Raises maximum HP and heals the amount gained.' },
@@ -536,9 +581,14 @@ const en: Strings = {
     thanh_lien: { name: 'Myriad Lotus Purge', text: 'The lotus blooms three times, wider each time.' },
     thien_loi: { name: 'Ninefold Dark Thunder', text: 'Every bolt also leaps to nearby demons.' },
     phong_luan: { name: 'Sky Burning Wheels', text: 'Five great wheels fly out in every direction.' },
+    tich_diet_chi: { name: 'Finger of the Yellow Springs', text: 'The Yellow River pours from your fingertip and sweeps the ground ahead.' },
+    dia_liet: { name: 'Mountain Collapse', text: 'Six rifts tear outward, and a boulder crashes down at the end of each.' },
+    hoa_cau: { name: 'Heaven Burning Rain', text: 'Eight fireballs pour down in a row and set the horde ablaze.' },
+    pha_diet_cam: { name: 'Life and Death Seal', text: 'Seals are linked. When one explodes, the whole chain follows.' },
+    luyen_hon: { name: 'Soul Lock', text: 'Spirits bind demons, then explode. Bosses and champions can still move.' },
   },
   skillStats: {
-    damage: 'Damage', cooldown: 'Cooldown (s)', count: 'Count', pierce: 'Extra pierce', radius: 'Radius',
+    damage: 'Damage', cooldown: 'Cooldown (s)', count: 'Count', pierce: 'Extra pierce', radius: 'Radius', width: 'Width', burn: 'Burn',
     rings: 'Rings', echoes: 'Extra blooms', chain: 'Extra leaps',
   },
   passiveStats: {

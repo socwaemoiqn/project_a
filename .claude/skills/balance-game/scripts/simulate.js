@@ -9,10 +9,12 @@ async (page) => {
   const STAGE_ID = 'stage_1';
   /** Thử một màn chưa có trong game, ví dụ { durationMinutes: 5, maxLevel: 15, power: 1, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1, champions: [] }. Null là dùng `STAGE_ID`. */
   const STAGE = null;
+  /** Hai chiêu mang theo cho phím E và R, mã ở `SLOTTED_SPECIAL_IDS`. */
+  const LOADOUT = ['dragon', 'bagua'];
   /** Bỏ cuộc sau chừng này giây đánh boss. */
   const BOSS_LIMIT = 240;
   const RUNS = 4;
-  /** kite: chạy vòng, tạt qua nhặt Linh Thạch ở gần, chém, tung cả ba chiêu. idle: đứng yên, chỉ có kỹ năng thường. */
+  /** kite: chạy vòng, tạt qua nhặt Linh Thạch ở gần, chém, tung chiêu riêng và hai chiêu trong `LOADOUT`. idle: đứng yên, chỉ có kỹ năng thường. */
   /** pacts: 'none' là không bao giờ lấy Thẻ Nghịch Thiên, 'all' là thấy thì lấy. */
   const PLANS = [
     { preset: 'phamNhan', mode: 'kite', pacts: 'none' },
@@ -42,12 +44,13 @@ async (page) => {
   });
   await page.waitForFunction(() => window.__engine);
 
-  const play = (plan) => page.evaluate(({ preset, mode, pacts, stageId, stage, bossLimit }) => {
+  const play = (plan) => page.evaluate(({ preset, mode, pacts, LOADOUT, stageId, stage, bossLimit }) => {
     const e = window.__engine;
     e.bus.emit('cmd:settings', { isMuted: true });
     // Bất tử: hết máu thì đầy lại, nên đếm số lần đó là số lần chết.
     e.bus.emit('cmd:immortal', { isImmortal: true });
     e.bus.emit('cmd:preset', { preset });
+    e.bus.emit('cmd:loadout', { loadout: LOADOUT });
     e.bus.emit('cmd:start', { stage: stageId });
     if (stage) e.difficulty.load(stage);
     const minutes = e.difficulty.durationMinutes;
@@ -154,9 +157,7 @@ async (page) => {
         const length = Math.hypot(dx, dz) || 1;
         e.input.setVirtualMove(dx / length, dz / length);
         if (step % 20 === 0) e.input.press('attack');
-        if (player.slamCooldown <= 0) e.input.press('slam');
-        if (player.dragonCooldown <= 0) e.input.press('dragon');
-        if (player.baguaCooldown <= 0) e.input.press('bagua');
+        for (const id of ['slam', ...LOADOUT]) if (player.cooldownOf(id) <= 0) e.input.press(id);
       }
       e.simulate(dt);
       peak = Math.max(peak, e.enemies.active.length);
@@ -180,7 +181,7 @@ async (page) => {
     bossDeaths = deaths - bossDeaths;
     const ultimates = Object.values(upgrades.skillLevels).filter((level) => level > 5).length;
     return { pacts: upgrades.pacts.length, chests, championSeconds, rows, marks, maxedAt, minutes, ultimates, bossSeconds, bossDeaths, skills: { ...upgrades.skillLevels } };
-  }, { ...plan, stageId: STAGE_ID, stage: STAGE, bossLimit: BOSS_LIMIT });
+  }, { ...plan, LOADOUT, stageId: STAGE_ID, stage: STAGE, bossLimit: BOSS_LIMIT });
 
   const report = [];
   for (const plan of PLANS) {

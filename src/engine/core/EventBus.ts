@@ -14,7 +14,7 @@ import type { StageId } from '../../data/stages';
 import type { ActiveModifier, StatId } from '../../data/stats';
 import type { PactId, PassiveId, UpgradeChoice } from '../../data/upgrades';
 import type { SpriteEffectId } from '../../data/spriteEffects';
-import type { SkillId, SpecialSkillId } from '../../data/skills';
+import type { SkillId, SpecialLoadout, SpecialSkillId } from '../../data/skills';
 import type { DamageEntry } from '../systems/DamageLedger';
 import type { RecordKind, SaveData } from './SaveStore';
 
@@ -75,6 +75,8 @@ export interface EngineEvents {
    */
   'skill:title': { title: CastKind | 'baguaBlast'; preset: PresetId; x: number; y: number };
   'preset:change': { preset: PresetId };
+  /** Hai chiêu đang gắn vào phím E và R. */
+  'loadout:change': { loadout: SpecialLoadout };
   'settings:change': Readonly<Settings>;
   /** `slot` là ô đang dùng, đếm từ 0. Ô trống là null. `isPersistent` bằng false là trình duyệt không cho lưu. */
   'save:change': { slot: number; slots: readonly (SaveData | null)[]; isPersistent: boolean };
@@ -133,15 +135,9 @@ export interface EngineEvents {
     bossHp: number;
     xp: number;
     xpNeeded: number;
-    /** Hồi chiêu: số giây còn lại, và phần còn lại 0..1. */
-    slamCooldown: number;
-    slamCooldownRatio: number;
-    /** Hồi chiêu của Giáng Long Chưởng. */
-    dragonCooldown: number;
-    dragonCooldownRatio: number;
-    /** Hồi chiêu của Bát Hoang Lục Hợp. */
-    baguaCooldown: number;
-    baguaCooldownRatio: number;
+    /** Hồi chiêu của từng kỹ năng đặc biệt: số giây còn lại, và phần còn lại 0..1. Engine dùng lại cùng hai object, nên đọc ngay chứ đừng giữ. */
+    specialCooldowns: Readonly<Record<SpecialSkillId, number>>;
+    specialCooldownRatios: Readonly<Record<SpecialSkillId, number>>;
     dashCooldown: number;
     dashCooldownRatio: number;
     /** Phần hồi chiêu còn lại của từng kỹ năng thường, 0..1. Engine dùng lại cùng một object, nên đọc ngay chứ đừng giữ. */
@@ -157,6 +153,8 @@ export interface EngineEvents {
   'cmd:trigger': { action: TriggerAction };
   /** Đổi nhân vật. Đang chơi thì ván bắt đầu lại từ đầu. */
   'cmd:preset': { preset: PresetId };
+  /** Chọn hai chiêu mang theo. Chỉ có tác dụng ở màn hình bắt đầu, và được lưu khi vào ván. */
+  'cmd:loadout': { loadout: SpecialLoadout };
   /** Chỉ cần gửi phần muốn đổi. Tự lưu. */
   'cmd:settings': Partial<Settings>;
   /** Chuyển sang ô lưu khác. Chỉ có tác dụng ở màn hình bắt đầu. */

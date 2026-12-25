@@ -4,6 +4,29 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.49.0 - 2026-12-25 13:43 - Hoả Cầu Thuật, Phá Diệt Cấm và Luyện Hồn
+
+- [Tính năng] Kỹ năng thường mới Hoả Cầu Thuật: cầu lửa rơi vào chỗ yêu ma đông nhất và để lại vùng cháy. Lên tối thượng cùng Kiếm Ý thành Phần Thiên Hoả Vũ, tám cầu lửa trút xuống liên tiếp.
+- [Tính năng] Kỹ năng thường mới Phá Diệt Cấm: ấn cấm chế nằm chờ quanh bạn, yêu ma giẫm vào thì nổ. Lên tối thượng cùng Khinh Thân Quyết thành Sinh Tử Cấm, các ấn ở gần nối với nhau và nổ dây chuyền.
+- [Tính năng] Kỹ năng thường mới Luyện Hồn: hồn phách tự đuổi theo yêu ma. Lên tối thượng cùng Tụ Linh Quyết thành Toả Hồn, hồn trói yêu ma lại rồi nổ. Boss và tinh anh vẫn cử động được khi bị trói.
+
+## 0.48.0 - 2026-12-25 13:02 - Tịch Diệt Chỉ, Địa Liệt và Định Thân phủ cả sân
+
+- [Tính năng] Kỹ năng thường mới Tịch Diệt Chỉ: chỉ kình xám xuyên cả hàng yêu ma. Lên tối thượng cùng Tĩnh Tâm Quyết thành Hoàng Tuyền Chỉ, một dòng sông vàng quét rộng trước mặt.
+- [Tính năng] Kỹ năng thường mới Địa Liệt: mặt đất nứt về phía yêu ma, đá nhọn trồi lên từng mũi. Lên tối thượng cùng Kim Thân thành Sơn Băng, nứt sáu hướng và có đá tảng đổ xuống ở cuối mỗi vết.
+- [Cân bằng] Định Thân Thuật hồi 15 giây thay vì 20, và vòng khí toả ra khắp phần sân đi lại được.
+- [Giao diện] Thẻ tu vi nhắc đúng kỹ năng bạn đang có, vì một tu vi nay mở được tối thượng cho hai kỹ năng.
+
+## 0.47.0 - 2026-12-25 12:40 - Định Thân Thuật, Hoán Vũ và chọn chiêu trước màn
+
+- [Tính năng] Chọn 2 trong 4 chiêu cho phím E và R ngay ở menu. Game nhớ lựa chọn theo ô lưu. Ô E mở ở cấp 3, ô R mở ở cấp 5, dù đặt chiêu nào.
+- [Tính năng] Chiêu mới Định Thân Thuật: vòng khí toả ra, chạm yêu ma nào thì con đó đứng yên 3 giây rồi mất 30% máu tối đa. Boss và tinh anh đứng yên 1,5 giây, mất 20% máu hiện tại. Boss đang tung tuyệt kỹ thì không giữ được. Hồi 20 giây.
+- [Tính năng] Chiêu mới Hoán Vũ: mưa rào phủ cả sân 10 giây, bạn chạy nhanh hơn 40%, yêu ma chậm đi 35% (boss 15%) và nhận thêm 25% sát thương. Hồi 15 giây, tính từ lúc mưa tạnh.
+- [Cân bằng] Yêu ma đông hơn 20% ở mọi màn. Nhịp lên cấp giữ như cũ.
+- [Giao diện] Menu gọn lại trên màn hình thấp để mọi nút nằm trong một màn.
+- [Save] Ô lưu cũ dùng tiếp được, với Giáng Long Chưởng và Bát Hoang Lục Hợp gắn sẵn.
+- [Công cụ dev] Số lượng quái chỉnh bằng một số: `WAVE_RULES.quantity` trong `difficulty.ts`.
+
 ## 0.46.1 - 2026-12-25 11:16 - Rồng xoay rộng và chậm hơn
 
 - [Cân bằng] Giáng Long Chưởng xoay quanh người với vòng rộng thêm hơn một nửa, đánh tới quái ở xa hơn. Rồng bay chậm lại cả lúc xoay lẫn lúc lao đi.

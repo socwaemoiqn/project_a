@@ -39,11 +39,17 @@ const FRAGMENT_DISSOLVE = /* glsl */ `
   if (fract(sin(dot(grain, vec2(12.9898, 78.233))) * 43758.5453) < vSprite.w) discard;
 `;
 
+/** Con đang bị định thân thì bạc màu và ngả sang màu này. */
+const FROZEN_COLOR = 0x8fe8d4;
+const FRAGMENT_FROZEN = /* glsl */ `
+  if (vRim > 1.5) diffuseColor.rgb = uFrozen * (0.1 + 1.5 * dot(diffuseColor.rgb, vec3(0.3, 0.45, 0.25)));
+`;
+
 /** Tinh anh có viền sáng: nét viền tối ngoài cùng của hình được tô thành màu này. */
 const RIM_COLOR = 0xffc93d;
 /** Điểm ảnh đặc có ít nhất một bên trong suốt là nét viền. Hình pixel art chừa viền trống nên không chạm sang frame bên. */
 const FRAGMENT_RIM = /* glsl */ `
-  if (vRim > 0.5) {
+  if (mod(vRim, 2.0) > 0.5) {
     vec2 texel = 1.0 / vec2(textureSize(map, 0));
     float inner = min(
       min(texture2D(map, vMapUv + vec2(texel.x, 0.0)).a, texture2D(map, vMapUv - vec2(texel.x, 0.0)).a),
@@ -60,7 +66,7 @@ type EnemyMesh = THREE.InstancedMesh<THREE.PlaneGeometry, THREE.MeshLambertMater
 interface Batch {
   mesh: EnemyMesh;
   sprite: THREE.InstancedBufferAttribute;
-  /** 1 là có viền sáng. */
+  /** Cờ cộng dồn: 1 là có viền sáng, 2 là đang bị định thân. */
   rim: THREE.InstancedBufferAttribute;
   /** Số cột và số hàng của ảnh. */
   grid: THREE.IUniform<THREE.Vector2>;
@@ -129,7 +135,7 @@ export class EnemyRenderer {
       const frame = sheet ? poseFrame(enemy, sheet) : Math.floor(enemy.frameTime) % batch.grid.value.x;
       const flash = sheet && enemy.flash < 0 ? enemy.flash * sheet.redGlow : enemy.flash;
       batch.sprite.setXYZW(slot, frame, enemy.facing, flash, enemy.dissolve);
-      batch.rim.setX(slot, enemy.championId ? 1 : 0);
+      batch.rim.setX(slot, (enemy.championId ? 1 : 0) + (enemy.isFrozen && enemy.isAlive ? 2 : 0));
 
       const hasBar = enemy.healthBarTime > 0 || (enemy.championId !== null && enemy.isAlive);
       if (hasBar) this.healthBars.add(enemy, batch.top * enemy.size, billboard);
@@ -183,12 +189,14 @@ export class EnemyRenderer {
       shader.uniforms.uGrid = grid;
       shader.uniforms.uGlow = { value: glow };
       shader.uniforms.uRim = { value: new THREE.Color(RIM_COLOR) };
+      shader.uniforms.uFrozen = { value: new THREE.Color(FROZEN_COLOR) };
       injectSprite(shader);
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nattribute float aRim;\nvarying float vRim;')
         .replace('#include <uv_vertex>', '#include <uv_vertex>\nvRim = aRim;');
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform float uGlow;\nuniform vec3 uRim;\nvarying float vRim;')
+        .replace('#include <common>', '#include <common>\nuniform float uGlow;\nuniform vec3 uRim;\nuniform vec3 uFrozen;\nvarying float vRim;')
+        .replace('#include <alphatest_fragment>', `#include <alphatest_fragment>${FRAGMENT_FROZEN}`)
         .replace(
           '#include <emissivemap_fragment>',
           `#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * uGlow + (vSprite.z < 0.0 ? vec3(-vSprite.z, 0.0, 0.0) : vec3(vSprite.z));${FRAGMENT_RIM}`,

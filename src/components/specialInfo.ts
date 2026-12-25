@@ -1,0 +1,38 @@
+/**
+ * @file Hồi chiêu, sát thương và lời mô tả của từng chiêu tự chọn, lấy số thẳng từ các file dữ liệu nên luôn khớp với game.
+ * Dùng chung cho `LoadoutDialog` và `StatsDialog`. Câu chữ nằm ở `specialTexts` trong locale.ts.
+ */
+import { BAGUA_STRIKE } from '../data/baguaStrike';
+import { DRAGON_PALM } from '../data/dragonPalm';
+import { FREEZE_SPELL } from '../data/freezeSpell';
+import type { Strings } from '../data/locale';
+import { RAIN_SPELL } from '../data/rainSpell';
+import type { SlottedSpecialId } from '../data/skills';
+
+/** `damage` bỏ trống với chiêu không gây một lượng sát thương cố định. */
+export const SPECIAL_NUMBERS: Readonly<Record<SlottedSpecialId, { cooldown: number; damage?: number }>> = {
+  // Ghi đòn nổ ở cuối đường bay, là phần mạnh nhất.
+  dragon: { cooldown: DRAGON_PALM.cooldown, damage: DRAGON_PALM.blast.damage },
+  bagua: { cooldown: BAGUA_STRIKE.cooldown, damage: BAGUA_STRIKE.blast.damage },
+  freeze: { cooldown: FREEZE_SPELL.cooldown },
+  rain: { cooldown: RAIN_SPELL.cooldown },
+};
+
+const percent = (ratio: number): string => `${Math.round(ratio * 100)}%`;
+
+/** Số điền vào các chỗ `{...}` trong lời mô tả. */
+const VALUES: Readonly<Record<SlottedSpecialId, Readonly<Record<string, string>>>> = {
+  dragon: {},
+  bagua: {},
+  freeze: {
+    seconds: String(FREEZE_SPELL.effects.minion.seconds), damage: percent(FREEZE_SPELL.effects.minion.damageRatio),
+    bossSeconds: String(FREEZE_SPELL.effects.boss.seconds), bossDamage: percent(FREEZE_SPELL.effects.boss.damageRatio),
+  },
+  rain: {
+    seconds: String(RAIN_SPELL.duration), speed: percent(RAIN_SPELL.moveSpeed - 1),
+    slow: percent(1 - RAIN_SPELL.enemyPace.minion), damage: percent(RAIN_SPELL.damageTaken - 1),
+  },
+};
+
+export const describeSpecial = (id: SlottedSpecialId, strings: Strings): string =>
+  strings.specialTexts[id].replace(/\{(\w+)\}/g, (hole, key: string) => VALUES[id][key] ?? hole);

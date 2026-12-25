@@ -15,6 +15,7 @@ import type { DamageNumbers } from '../sandbox/DamageNumbers';
 import type { VFXManager } from '../sandbox/VFXManager';
 import { DamageLedger } from './DamageLedger';
 import type { GameSystem } from './GameSystem';
+import type { HordeCondition } from './HordeCondition';
 
 /**
  * Bất cứ thứ gì người chơi có thể gây sát thương. Quái trong bầy được tìm qua lưới; mục tiêu lẻ như hình nộm thì
@@ -80,6 +81,8 @@ export interface CombatContext {
   vfx: VFXManager;
   numbers: DamageNumbers;
   events: RunEvents;
+  /** Cả bầy đang nhận thêm bao nhiêu sát thương. */
+  horde: HordeCondition;
 }
 
 /** Số mục tiêu mỗi đòn được vẽ chớp trúng đòn đầy đủ. Các mục tiêu còn lại chỉ có vài tia lửa. */
@@ -116,6 +119,8 @@ export class CombatSystem implements GameSystem {
   private depth = 0;
   /** Thời gian còn lại mà cả bầy chưa được gây sát thương tiếp. */
   private grace = 0;
+  /** Bản đã nhân sát thương của đòn đang xử lý. Chỉ dùng trong lúc gọi `receiveHit`. */
+  private readonly scaledHit: IncomingHit = { damage: 0, directionX: 0, directionZ: 0, knockback: 0 };
 
   constructor(private readonly context: CombatContext) {
     this.found = new Int32Array(context.enemies.capacity);
@@ -238,11 +243,11 @@ export class CombatSystem implements GameSystem {
     const enemy = target instanceof Enemy ? target : null;
     const hpBefore = enemy?.currentHp ?? 0;
     const phaseBefore = enemy?.phaseIndex;
-    if (!target.receiveHit(hit)) return false;
+    const { vfx, numbers, horde } = this.context;
+    const damage = enemy && !hit.isFixed ? hit.damage * horde.damageTaken : hit.damage;
+    if (!target.receiveHit(damage === hit.damage ? hit : this.scale(hit, damage))) return false;
     // Tính theo máu đã mất, nên phần dư của đòn kết liễu không được cộng. Phải cộng trước khi báo `enemy:killed`, vì diệt boss là chốt sổ.
     if (enemy && source) this.ledger.add(source, hpBefore - enemy.currentHp);
-    const { vfx, numbers } = this.context;
-    const { damage } = hit;
     const { x, z } = target.position;
     const side = Math.sign(hit.directionX);
     // Đòn tự động mạnh đến đâu cũng không tô vàng, để màu vàng luôn là của đòn chém tay và chiêu.
@@ -267,6 +272,15 @@ export class CombatSystem implements GameSystem {
 
   dispose(): void {
     this.targets.clear();
+  }
+
+  private scale({ directionX, directionZ, knockback }: IncomingHit, damage: number): IncomingHit {
+    const { scaledHit } = this;
+    scaledHit.damage = damage;
+    scaledHit.directionX = directionX;
+    scaledHit.directionZ = directionZ;
+    scaledHit.knockback = knockback;
+    return scaledHit;
   }
 
   /** Mượn một mảng rỗng cho đòn đang xử lý. Dùng xong thì giảm `depth`. */

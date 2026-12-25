@@ -19,6 +19,10 @@ function textOf({ title, preset }: Title, strings: Strings): string {
       return strings.slams[preset];
     case 'palm':
       return strings.dragon;
+    case 'freeze':
+      return strings.freeze;
+    case 'rain':
+      return strings.rain;
     case 'bagua':
       return strings.baguaVerses[0];
     case 'baguaBlast':

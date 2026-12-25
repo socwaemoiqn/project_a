@@ -1,10 +1,10 @@
 /**
- * @file Cụm nút đánh, đỡ, lướt và ba chiêu cho màn hình cảm ứng, kèm vòng đếm hồi chiêu.
+ * @file Cụm nút đánh, đỡ, lướt, chiêu riêng và hai chiêu mang theo cho màn hình cảm ứng, kèm vòng đếm hồi chiêu.
  * Ghi thẳng vào `InputManager`, đọc hồi chiêu từ `telemetry`. Máy có chuột thì ẩn cụm này và dùng `BattleBar`.
  */
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import type { Strings } from '../data/locale';
-import { SPECIAL_UNLOCK_LEVELS, type SpecialSkillId } from '../data/skills';
+import { DEFAULT_LOADOUT, SPECIAL_SKILL_IDS, SPECIAL_SLOT_LEVELS, type SpecialLoadout } from '../data/skills';
 import type { EventBus } from '../engine/core/EventBus';
 import type { InputManager, PressAction } from '../engine/core/InputManager';
 import { keepGameFocus } from './GameHUD';
@@ -16,7 +16,7 @@ interface ActionPadProps {
   strings: Strings;
 }
 
-function showCooldown(element: HTMLElement | null, seconds: number, ratio: number): void {
+function showCooldown(element: HTMLElement | null | undefined, seconds: number, ratio: number): void {
   if (!element) return;
   element.hidden = seconds <= 0;
   element.style.setProperty('--cooldown', ratio.toFixed(3));
@@ -29,24 +29,20 @@ function showCooldown(element: HTMLElement | null, seconds: number, ratio: numbe
  * đọc từ `telemetry`.
  */
 export function ActionPad({ bus, input, strings }: ActionPadProps) {
-  const slamTimer = useRef<HTMLSpanElement>(null);
-  const dragonTimer = useRef<HTMLSpanElement>(null);
-  const baguaTimer = useRef<HTMLSpanElement>(null);
-  const dashTimer = useRef<HTMLSpanElement>(null);
+  const timers = useRef<Partial<Record<PressAction, HTMLSpanElement | null>>>({});
   const [level, setLevel] = useState(1);
+  const [[first, second], setLoadout] = useState<SpecialLoadout>(DEFAULT_LOADOUT);
 
   useEffect(() => bus.on('progress:change', (event) => setLevel(event.level), { replay: true }), [bus]);
+
+  useEffect(() => bus.on('loadout:change', (event) => setLoadout(event.loadout), { replay: true }), [bus]);
 
   // Dữ liệu liên tục: ghi thẳng vào DOM, không re-render.
   useEffect(
     () =>
       bus.on('telemetry', (event) => {
-        const { slamCooldown, slamCooldownRatio, dragonCooldown, dragonCooldownRatio } = event;
-        const { baguaCooldown, baguaCooldownRatio, dashCooldown, dashCooldownRatio } = event;
-        showCooldown(slamTimer.current, slamCooldown, slamCooldownRatio);
-        showCooldown(dragonTimer.current, dragonCooldown, dragonCooldownRatio);
-        showCooldown(baguaTimer.current, baguaCooldown, baguaCooldownRatio);
-        showCooldown(dashTimer.current, dashCooldown, dashCooldownRatio);
+        for (const id of SPECIAL_SKILL_IDS) showCooldown(timers.current[id], event.specialCooldowns[id], event.specialCooldownRatios[id]);
+        showCooldown(timers.current.dash, event.dashCooldown, event.dashCooldownRatio);
       }),
     [bus],
   );
@@ -66,20 +62,25 @@ export function ActionPad({ bus, input, strings }: ActionPadProps) {
     input?.setVirtualBlock(true);
   };
 
-  const labels = {
-    bagua: strings.bagua, dragon: strings.dragon, slam: strings.states.CAST_SKILL, dash: strings.dash, attack: strings.states.ATTACK,
-  };
-  const timers = { bagua: baguaTimer, dragon: dragonTimer, slam: slamTimer, dash: dashTimer };
+  // `place` là chỗ của nút trong cụm, đặt bằng CSS.
+  const buttons: readonly { action: PressAction; place: string; label: string; unlockLevel: number }[] = [
+    { action: second, place: 'second', label: strings[second], unlockLevel: SPECIAL_SLOT_LEVELS[1] },
+    { action: first, place: 'first', label: strings[first], unlockLevel: SPECIAL_SLOT_LEVELS[0] },
+    { action: 'slam', place: 'slam', label: strings.states.CAST_SKILL, unlockLevel: 1 },
+    { action: 'dash', place: 'dash', label: strings.dash, unlockLevel: 1 },
+    { action: 'attack', place: 'attack', label: strings.states.ATTACK, unlockLevel: 1 },
+  ];
 
   return (
     <div className="action-pad" onContextMenu={preventMenu}>
-      {(['bagua', 'dragon', 'slam', 'dash', 'attack'] as const).map((action) => (
+      {buttons.map(({ action, place, label, unlockLevel }) => (
         <button
           key={action}
           type="button"
-          className={`pad-button pad-${action}`}
-          data-locked={(action in SPECIAL_UNLOCK_LEVELS && level < SPECIAL_UNLOCK_LEVELS[action as SpecialSkillId]) || undefined}
-          aria-label={labels[action]}
+          className={`pad-button pad-${place}`}
+          data-action={action}
+          data-locked={level < unlockLevel || undefined}
+          aria-label={label}
           onMouseDown={keepGameFocus}
           onPointerDown={(event) => pressAction(action, event)}
           onPointerUp={action === 'attack' ? releaseAttack : undefined}
@@ -91,7 +92,7 @@ export function ActionPad({ bus, input, strings }: ActionPadProps) {
           <ActionIcon id={action} />
           {action !== 'attack' && (
             <span
-              ref={timers[action]}
+              ref={(element) => { timers.current[action] = element; }}
               className="pad-cooldown"
               aria-hidden="true"
               hidden

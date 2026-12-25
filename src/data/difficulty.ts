@@ -34,6 +34,11 @@ export const RANK_GROWTH: Readonly<Record<EnemyRank, Readonly<Record<'hp' | 'dam
  * nguy hiểm của nó (`threatOf`), nên quái mạnh tự ra ít con.
  */
 export const WAVE_RULES = {
+  /**
+   * Số lượng quái của mọi màn, 1.2 là nhiều hơn mức gốc 20%. Muốn đông hay thưa hơn thì chỉ sửa số này: mỗi đợt, giới hạn
+   * `HORDE.maxAlive` và XP cần cho từng cấp đều tự tính theo, nên nhịp lên cấp giữ nguyên.
+   */
+  quantity: 1.2,
   budget: { base: 10, linear: 10, quadratic: 1.15 },
   /** Loại quái mới tăng dần tới đủ `share` trong chừng này mức áp lực. */
   ramp: 3,

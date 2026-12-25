@@ -93,7 +93,7 @@ export function LevelUpModal({ bus, strings }: LevelUpModalProps) {
                 <UpgradeCardBody choice={choice} strings={strings} />
                 {partner && (
                   <small data-owned={partner.isOwned || undefined}>
-                    {strings.ultimateWith} {strings.upgrades[partner.id].name}{partner.isOwned && ` (${strings.partnerOwned})`}
+                    {strings.ultimateWith} {partner.ids.map((id) => strings.upgrades[id].name).join(', ')}{partner.isOwned && ` (${strings.partnerOwned})`}
                   </small>
                 )}
               </button>
@@ -140,13 +140,18 @@ function OwnedRow({ progress, strings }: { progress: Progress; strings: Strings 
   );
 }
 
-/** Tu vi mà kỹ năng cần để lên tối thượng, hoặc kỹ năng lên tối thượng được nhờ tu vi này. Null khi kỹ năng đó đã lên rồi. */
-function ultimatePartner(choice: UpgradeChoice, { skills, passives }: Progress): { id: SkillId | PassiveId; isOwned: boolean } | null {
+/**
+ * Tu vi mà kỹ năng cần để lên tối thượng, hoặc các kỹ năng lên tối thượng được nhờ tu vi này: đang có kỹ năng nào thì chỉ
+ * nhắc kỹ năng đó. Null khi mọi kỹ năng đi kèm đã lên rồi.
+ */
+function ultimatePartner(choice: UpgradeChoice, { skills, passives }: Progress): { ids: (SkillId | PassiveId)[]; isOwned: boolean } | null {
   if (choice.kind === 'pact') return null;
   if (choice.kind === 'skill') {
     const id = SKILLS[choice.id].ultimate.passive;
-    return { id, isOwned: passives[id] >= ULTIMATE_PASSIVE_LEVEL };
+    return { ids: [id], isOwned: passives[id] >= ULTIMATE_PASSIVE_LEVEL };
   }
-  const id = SKILL_IDS.find((skill) => SKILLS[skill].ultimate.passive === choice.id);
-  return id && skills[id] <= SKILLS[id].levels.length ? { id, isOwned: skills[id] > 0 } : null;
+  const partners = SKILL_IDS.filter((id) => SKILLS[id].ultimate.passive === choice.id && skills[id] <= SKILLS[id].levels.length);
+  const owned = partners.filter((id) => skills[id] > 0);
+  if (partners.length === 0) return null;
+  return owned.length > 0 ? { ids: owned, isOwned: true } : { ids: partners, isOwned: false };
 }

@@ -7,14 +7,19 @@ import type { MusicId } from '../../data/music';
 import { MusicPlayer } from './MusicPlayer';
 
 export type SfxName = 'swing' | 'hurt' | 'clang' | 'step' | 'slam' | 'impact' | 'shoot' | 'warning' | 'slay' | 'wave' | 'perfect' | 'guardBreak' | 'dash' | 'pounce' | 'quake' | 'flyingSword' | 'lotus'
-  | 'gem' | 'levelUp' | 'heal' | 'talisman' | 'thunder' | 'fireWheel' | 'dragon' | 'blink' | 'baguaBlast'
+  | 'gem' | 'levelUp' | 'heal' | 'talisman' | 'thunder' | 'fireWheel' | 'finger' | 'fissure' | 'fireball' | 'seal' | 'soul' | 'dragon' | 'blink' | 'baguaBlast'
   | 'bossWarning' | 'bossRoar' | 'bossDash' | 'bloodShot' | 'victory' | 'defeat'
-  | 'champion' | 'pact';
+  | 'champion' | 'pact' | 'freeze' | 'freezeBurst' | 'rain';
 
 /** Độ to khi mọi thanh âm lượng ở mức cao nhất. */
 const MASTER_GAIN = 0.5;
 /** Độ dốc khi đổi âm lượng, tính bằng giây, để không có tiếng lụp bụp. */
 const VOLUME_RAMP = 0.01;
+/** Tiếng mưa: độ to, và vòng lặp đủ dài để không nghe ra chỗ nối. */
+const RAIN_GAIN = 0.16;
+const RAIN_LOOP_SECONDS = 3;
+/** Độ to của tiếng mưa đổi ít hơn mức này thì thôi, để không đặt lại mỗi frame. */
+const RAIN_STEP = 0.04;
 /** Hai tiếng tách của vòng quay cách nhau ít nhất chừng này giây, để lúc quay nhanh không thành tiếng rè. */
 const TICK_GAP = 0.045;
 
@@ -58,6 +63,10 @@ export class AudioSFX {
   private isDucked = false;
   private noise: AudioBuffer | null = null;
   private stopChannelSound: (() => void) | null = null;
+  /** Tiếng mưa đang lặp, null là đang tạnh. */
+  private rain: { source: AudioBufferSourceNode; gain: GainNode } | null = null;
+  private rainBuffer: AudioBuffer | null = null;
+  private rainLevel = 0;
   /** Hàm dừng của từng tiếng tách trong lượt quay hiện tại. */
   private readonly wheelStops: (() => void)[] = [];
   private readonly abort = new AbortController();
@@ -175,6 +184,26 @@ export class AudioSFX {
       case 'fireWheel':
         this.playNoise({ filter: 'bandpass', from: 500, to: 1300, duration: 0.2, gain: 0.14 });
         break;
+      case 'finger':
+        this.playTone({ type: 'sine', from: 1250, to: 190, duration: 0.2, gain: 0.12 });
+        this.playNoise({ filter: 'bandpass', from: 2600, to: 700, duration: 0.16, gain: 0.14 });
+        break;
+      case 'fissure':
+        this.playTone({ type: 'sine', from: 95, to: 42, duration: 0.3, gain: 0.22 });
+        this.playNoise({ filter: 'lowpass', from: 700, to: 160, duration: 0.4, gain: 0.24 });
+        break;
+      case 'fireball':
+        this.playTone({ type: 'sine', from: 130, to: 48, duration: 0.22, gain: 0.2 });
+        this.playNoise({ filter: 'lowpass', from: 1500, to: 220, duration: 0.3, gain: 0.2 });
+        break;
+      case 'seal':
+        this.playTone({ type: 'triangle', from: 620, to: 150, duration: 0.2, gain: 0.13 });
+        this.playNoise({ filter: 'bandpass', from: 1900, to: 420, duration: 0.18, gain: 0.18 });
+        break;
+      case 'soul':
+        this.playTone({ type: 'sine', from: 520, to: 780, duration: 0.3, gain: 0.07 });
+        this.playTone({ type: 'sine', from: 545, to: 800, duration: 0.34, gain: 0.06, delay: 0.04 });
+        break;
       case 'dragon':
         // Tiếng gầm: hai giọng trầm lệch nhau vút lên rồi hạ xuống, trên nền gió.
         this.playTone({ type: 'sawtooth', from: 75, to: 240, duration: 0.45, gain: 0.26 });
@@ -231,6 +260,24 @@ export class AudioSFX {
         this.playTone({ type: 'sawtooth', from: 73, to: 37, duration: 1, gain: 0.26 });
         this.playTone({ type: 'triangle', from: 311, to: 155, duration: 0.8, gain: 0.2 });
         this.playNoise({ filter: 'lowpass', from: 1800, to: 90, duration: 0.7, gain: 0.4 });
+        break;
+      case 'freeze':
+        // Tiếng chuông trong lan ra, trên nền một luồng gió.
+        this.playNoise({ filter: 'bandpass', from: 500, to: 3200, duration: 0.5, gain: 0.4 });
+        for (const [frequency, delay] of [[587, 0], [880, 0.06], [1175, 0.14]] as const) {
+          this.playTone({ type: 'sine', from: frequency, to: frequency * 0.985, duration: 1, gain: 0.17, delay });
+        }
+        break;
+      case 'freezeBurst':
+        this.playNoise({ filter: 'highpass', from: 2400, to: 6500, duration: 0.22, gain: 0.4 });
+        this.playTone({ type: 'triangle', from: 1480, to: 370, duration: 0.3, gain: 0.2 });
+        this.playTone({ type: 'sine', from: 160, to: 50, duration: 0.3, gain: 0.5 });
+        break;
+      case 'rain':
+        // Sấm rền xa. Tiếng mưa rơi do `setRain` giữ.
+        this.playNoise({ filter: 'lowpass', from: 700, to: 60, duration: 0.5, gain: 0.8 });
+        this.playTone({ type: 'sine', from: 82, to: 30, duration: 1.1, gain: 0.55 });
+        this.playTone({ type: 'triangle', from: 330, to: 660, duration: 0.6, gain: 0.12, delay: 0.05 });
         break;
       case 'gem':
         this.playTone({ type: 'sine', from: 1050, to: 1400, duration: 0.09, gain: 0.09 });
@@ -321,8 +368,43 @@ export class AudioSFX {
     this.stopChannelSound = null;
   }
 
+  /**
+   * Tiếng mưa rơi. Gọi được mỗi frame, chỉ làm việc khi độ to đổi đáng kể.
+   * @param level 0..1, 0 là tạnh hoặc game đang dừng
+   */
+  setRain(level: number): void {
+    if (!this.context || !this.effects) return;
+    if (level === this.rainLevel || (level > 0 && level < 1 && Math.abs(level - this.rainLevel) < RAIN_STEP)) return;
+    this.rainLevel = level;
+    if (level === 0) {
+      this.rain?.source.stop();
+      this.rain?.gain.disconnect();
+      this.rain = null;
+      return;
+    }
+    this.rain ??= this.startRain(this.context, this.effects);
+    this.rain.gain.gain.setTargetAtTime(RAIN_GAIN * level, this.context.currentTime, 0.05);
+  }
+
+  private startRain(context: AudioContext, output: GainNode): { source: AudioBufferSourceNode; gain: GainNode } {
+    this.rainBuffer ??= createNoise(context, RAIN_LOOP_SECONDS);
+    const source = context.createBufferSource();
+    source.buffer = this.rainBuffer;
+    source.loop = true;
+    const filter = context.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 2600;
+    filter.Q.value = 0.35;
+    const gain = context.createGain();
+    gain.gain.value = 0;
+    source.connect(filter).connect(gain).connect(output);
+    source.start();
+    return { source, gain };
+  }
+
   dispose(): void {
     this.abort.abort();
+    this.setRain(0);
     this.stopChannel();
     this.stopWheel();
     this.music?.dispose();
@@ -345,10 +427,7 @@ export class AudioSFX {
       this.music.setVolume(this.levels.music);
       this.music.setDucked(this.isDucked);
       this.music.play(this.track);
-      const length = this.context.sampleRate / 2;
-      this.noise = this.context.createBuffer(1, length, this.context.sampleRate);
-      const samples = this.noise.getChannelData(0);
-      for (let i = 0; i < length; i++) samples[i] = Math.random() * 2 - 1;
+      this.noise = createNoise(this.context, 0.5);
     }
     if (this.context.state === 'suspended') void this.context.resume();
   };
@@ -394,4 +473,11 @@ export class AudioSFX {
     source.start(start, Math.random() * 0.2, o.duration);
     source.onended = () => envelope.disconnect();
   }
+}
+
+function createNoise(context: AudioContext, seconds: number): AudioBuffer {
+  const buffer = context.createBuffer(1, Math.floor(context.sampleRate * seconds), context.sampleRate);
+  const samples = buffer.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+  return buffer;
 }

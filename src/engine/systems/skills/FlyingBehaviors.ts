@@ -1,10 +1,10 @@
 /**
- * @file Hai kiểu kỹ năng bắn ra: bay thẳng (`ProjectileBehavior`) và bay ra rồi quay về (`BoomerangBehavior`).
+ * @file Hai kiểu kỹ năng bắn ra: bay thẳng (`ProjectileBehavior`) và bay ra rồi quay về (`BoomerangBehavior`), và phần chung mà `HomingBehavior` kế thừa.
  * `SkillSystem` tạo, mỗi viên là một `Projectile`, sát thương đi qua `CombatSystem`. Số liệu ở skills.json.
  */
 import type * as THREE from 'three';
 import type {
-  BoomerangLevel, BoomerangSkill, ProjectileLevel, ProjectileSkill, SkillBase, SkillId, SkillSprite,
+  BoomerangLevel, BoomerangSkill, HomingLevel, ProjectileLevel, ProjectileSkill, SkillBase, SkillId, SkillSprite,
 } from '../../../data/skills';
 import { ObjectPool } from '../../core/ObjectPool';
 import { Projectile, type Shot } from '../../entities/Projectile';
@@ -12,7 +12,7 @@ import type { CombatTarget } from '../CombatSystem';
 import { FLY_HEIGHT, SkillBehavior, type SkillBehaviorContext } from './SkillBehavior';
 
 /** Số viên tối đa đang bay của mỗi kỹ năng. */
-export const MAX_FLYING = { projectile: 96, boomerang: 24 } as const;
+export const MAX_FLYING = { projectile: 96, boomerang: 24, homing: 48 } as const;
 const TRAIL_INTERVAL = 0.035;
 /** Về tới gần người chơi chừng này thì biến mất. */
 const CATCH_DISTANCE = 0.5;
@@ -26,7 +26,7 @@ interface FlyingSkill<L> extends SkillBase<L> {
 }
 
 /** Phần chung của mọi kỹ năng bắn ra thứ gì đó. */
-abstract class FlyingBehavior<L extends ProjectileLevel | BoomerangLevel, S extends FlyingSkill<L>> extends SkillBehavior<L, S> {
+export abstract class FlyingBehavior<L extends ProjectileLevel | BoomerangLevel | HomingLevel, S extends FlyingSkill<L>> extends SkillBehavior<L, S> {
   protected readonly pool: ObjectPool<Projectile>;
   /** Dùng lại cho mọi loạt bắn. */
   private readonly shot: Shot = { speed: 0, range: 0, radius: 0, knockback: 0, hits: 0 };
@@ -42,7 +42,7 @@ abstract class FlyingBehavior<L extends ProjectileLevel | BoomerangLevel, S exte
   }
 
   /** Bắn một loạt xoè hình quạt về phía mục tiêu. */
-  protected fire(target: CombatTarget, { damage, count, cooldown, spread = this.skill.spread }: L, radius: number, hits: number): void {
+  protected fire(target: CombatTarget, { damage, count, cooldown, spread = this.skill.spread }: L & { spread?: number }, radius: number, hits: number): void {
     const { player, stats } = this.context;
     const { x, z } = player.position;
     const { shot } = this;

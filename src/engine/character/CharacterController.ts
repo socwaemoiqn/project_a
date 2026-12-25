@@ -17,9 +17,12 @@ import {
 } from '../../data/characterConfig';
 import { BAGUA_STRIKE } from '../../data/baguaStrike';
 import { DRAGON_PALM } from '../../data/dragonPalm';
-import type { SpecialSkillId } from '../../data/skills';
+import { FREEZE_SPELL } from '../../data/freezeSpell';
+import { RAIN_SPELL } from '../../data/rainSpell';
+import { SPECIAL_SKILL_IDS, type SpecialSkillId } from '../../data/skills';
 import type { AssetRegistry } from '../core/AssetRegistry';
 import type { CharacterIntent } from '../core/InputManager';
+import { fillRecord } from '../core/records';
 import { CharacterAnimator, type CastKind } from './CharacterAnimator';
 import { ModularCharacterRig } from './ModularCharacterRig';
 
@@ -35,6 +38,8 @@ export interface IncomingHit {
   directionX: number;
   directionZ: number;
   knockback: number;
+  /** Sát thương đã chốt, như phần trăm máu: không nhân thêm khi quái đang nhận thêm sát thương. */
+  isFixed?: boolean;
 }
 
 /** `PERFECT_BLOCK` là đỡ đúng lúc vừa dựng trận; animation vẫn là BLOCK_IMPACT. */
@@ -60,6 +65,10 @@ export interface CharacterHooks {
   onBaguaStart(): void;
   /** Vừa nện xuống tâm trận bát quái. */
   onBaguaBlast(): void;
+  /** Định Thân Thuật vừa tung ra. */
+  onFreeze(): void;
+  /** Hoán Vũ vừa tung ra. */
+  onRain(): void;
   /** Vừa bắt đầu lướt. */
   onDash(): void;
   onFootstep(foot: -1 | 1): void;
@@ -73,6 +82,11 @@ export interface CharacterHooks {
   /** Vừa cạn máu. Từ đây không nhận sát thương và không hồi máu nữa, cho tới khi `setPreset`. */
   onDeath(): void;
 }
+
+/** Động tác của từng kỹ năng đặc biệt. */
+const CAST_KINDS: Readonly<Record<SpecialSkillId, CastKind>> = {
+  slam: 'slam', dragon: 'palm', bagua: 'bagua', freeze: 'freeze', rain: 'rain',
+};
 
 /** Thời gian nút MOVE và BLOCK của inspector giữ trạng thái, tính bằng giây. */
 const FORCED_MOVE_TIME = 1.2;
@@ -103,13 +117,11 @@ export class CharacterController {
   private lastMaxHp: number;
   private invulnerable = 0;
   private attackBuffer = 0;
-  private slamBuffer = 0;
-  /** Số giây còn lại trước khi tung chiêu được lần nữa. */
-  private cooldown = 0;
-  private dragonBuffer = 0;
-  private dragonRest = 0;
-  private baguaBuffer = 0;
-  private baguaRest = 0;
+  /** Lần nhấn phím chiêu còn được nhớ trong chừng này giây. */
+  private readonly castBuffers: Record<SpecialSkillId, number> = fillRecord(SPECIAL_SKILL_IDS, 0);
+  /** Số giây còn lại trước khi tung được từng chiêu lần nữa, và cả quãng hồi của lần tung gần nhất. */
+  private readonly rests: Record<SpecialSkillId, number> = fillRecord(SPECIAL_SKILL_IDS, 0);
+  private readonly fullRests: Record<SpecialSkillId, number> = fillRecord(SPECIAL_SKILL_IDS, 1);
   /** Đang dịch chuyển quanh trận bát quái. Không nhận sát thương cho tới `finishBagua`. */
   private isBlinking = false;
   private dashBuffer = 0;
@@ -153,23 +165,34 @@ export class CharacterController {
     this.animator = new CharacterAnimator({
       onHitFrame: (step) => hooks.onAttack(step, this.attackAim.x, this.attackAim.y),
       onCastHold: () => {
-        this.baguaRest = BAGUA_STRIKE.cooldown * this.modifiers.cooldown;
+        this.startRest('bagua', BAGUA_STRIKE.cooldown);
         this.isBlinking = true;
         this.velocity.set(0, 0);
         this.knockback.set(0, 0);
         hooks.onBaguaStart();
       },
       onSkillRelease: (kind) => {
-        if (kind === 'bagua') {
-          hooks.onBaguaBlast();
-          return;
+        switch (kind) {
+          case 'slam':
+            this.startRest('slam', this.config.weapon.slam.cooldown);
+            hooks.onSlam();
+            break;
+          case 'palm':
+            this.releaseDragon();
+            break;
+          case 'bagua':
+            hooks.onBaguaBlast();
+            break;
+          case 'freeze':
+            this.startRest('freeze', FREEZE_SPELL.cooldown);
+            hooks.onFreeze();
+            break;
+          case 'rain':
+            // Hồi chiêu chỉ bắt đầu khi mưa tạnh, và tu vi không rút ngắn cơn mưa.
+            this.startRest('rain', RAIN_SPELL.cooldown, RAIN_SPELL.duration);
+            hooks.onRain();
+            break;
         }
-        if (kind === 'palm') {
-          this.releaseDragon();
-          return;
-        }
-        this.cooldown = this.slamDuration;
-        hooks.onSlam();
       },
       onFootstep: (foot) => hooks.onFootstep(foot),
       onStateChange: (state, sub, previous) => {
@@ -201,9 +224,6 @@ export class CharacterController {
   private get topSpeed(): number {
     return this.config.moveSpeed * this.modifiers.moveSpeed;
   }
-  private get slamDuration(): number {
-    return this.config.weapon.slam.cooldown * this.modifiers.cooldown;
-  }
 
   /** Màu của chiêu đang vận. */
   get castColor(): number {
@@ -214,30 +234,20 @@ export class CharacterController {
         return BAGUA_STRIKE.color;
       case 'slam':
         return this.config.weapon.slam.color;
+      case 'freeze':
+        return FREEZE_SPELL.color;
+      case 'rain':
+        return RAIN_SPELL.color;
     }
   }
 
-  /** Số giây còn lại của hồi chiêu, 0 là sẵn sàng. */
-  get slamCooldown(): number {
-    return this.cooldown;
+  /** Hồi chiêu của một kỹ năng đặc biệt: số giây còn lại, 0 là sẵn sàng. */
+  cooldownOf(id: SpecialSkillId): number {
+    return this.rests[id];
   }
   /** Phần hồi chiêu còn lại, 0..1. */
-  get slamCooldownRatio(): number {
-    return Math.min(1, this.cooldown / this.slamDuration);
-  }
-  /** Hồi chiêu của Giáng Long Chưởng: số giây còn lại, và phần còn lại 0..1. */
-  get dragonCooldown(): number {
-    return this.dragonRest;
-  }
-  get dragonCooldownRatio(): number {
-    return Math.min(1, this.dragonRest / (DRAGON_PALM.cooldown * this.modifiers.cooldown));
-  }
-  /** Hồi chiêu của Bát Hoang Lục Hợp: số giây còn lại, và phần còn lại 0..1. */
-  get baguaCooldown(): number {
-    return this.baguaRest;
-  }
-  get baguaCooldownRatio(): number {
-    return Math.min(1, this.baguaRest / (BAGUA_STRIKE.cooldown * this.modifiers.cooldown));
+  cooldownRatioOf(id: SpecialSkillId): number {
+    return this.rests[id] / this.fullRests[id];
   }
   /** Đang thi triển Bát Hoang Lục Hợp, từ lúc vận chiêu tới lúc đứng dậy. */
   get isCastingBagua(): boolean {
@@ -280,7 +290,8 @@ export class CharacterController {
     this.rig.setPreset(preset);
     this.clearForced();
     this.animator.reset();
-    this.cooldown = this.dragonRest = this.baguaRest = this.dashRest = this.dashTime = this.dashStretch = this.spiritPause = 0;
+    this.refreshSpecials();
+    this.dashRest = this.dashTime = this.dashStretch = this.spiritPause = 0;
     this.invulnerable = 0;
     this.isBlinking = false;
     this.velocity.set(0, 0);
@@ -288,6 +299,11 @@ export class CharacterController {
     this.refillGuard();
     this.lastMaxHp = this.maxHp;
     this.setHp(this.maxHp);
+  }
+
+  /** Mọi kỹ năng đặc biệt hồi xong ngay. */
+  refreshSpecials(): void {
+    for (const id of SPECIAL_SKILL_IDS) this.rests[id] = 0;
   }
 
   /** Gọi sau khi đổi một nguồn chỉ số. HP tối đa tăng bao nhiêu thì hồi bấy nhiêu. */
@@ -344,7 +360,7 @@ export class CharacterController {
     this.knockback.set((hit.directionX / length) * push, (hit.directionZ / length) * push);
     if (!isBlocked) {
       this.invulnerable = this.config.iFrames;
-      this.attackBuffer = this.slamBuffer = this.dragonBuffer = this.baguaBuffer = this.dashBuffer = 0;
+      this.clearBuffers();
       this.rig.flash();
     }
     // Mỗi lần dựng trận chỉ có một cú đỡ hoàn hảo.
@@ -379,8 +395,8 @@ export class CharacterController {
         this.attackBuffer = ANIMATION_TIMING.inputBuffer;
         break;
       case 'CAST_SKILL':
-        this.cooldown = 0;
-        this.slamBuffer = ANIMATION_TIMING.inputBuffer;
+        this.rests.slam = 0;
+        this.castBuffers.slam = ANIMATION_TIMING.inputBuffer;
         break;
       case 'BLOCK':
         this.refillGuard();
@@ -406,9 +422,7 @@ export class CharacterController {
 
   update(dt: number, camera: THREE.Camera): void {
     this.invulnerable = Math.max(0, this.invulnerable - dt);
-    this.cooldown = Math.max(0, this.cooldown - dt);
-    this.dragonRest = Math.max(0, this.dragonRest - dt);
-    this.baguaRest = Math.max(0, this.baguaRest - dt);
+    for (const id of SPECIAL_SKILL_IDS) this.rests[id] = Math.max(0, this.rests[id] - dt);
     this.dashRest = Math.max(0, this.dashRest - dt);
     this.updateGuard(dt);
     this.readActions(dt);
@@ -454,9 +468,9 @@ export class CharacterController {
 
   private readActions(dt: number): void {
     if (this.intent.consume('attack')) this.attackBuffer = ANIMATION_TIMING.inputBuffer;
-    if (this.intent.consume('slam') && this.canUse('slam')) this.slamBuffer = ANIMATION_TIMING.inputBuffer;
-    if (this.intent.consume('dragon') && this.canUse('dragon')) this.dragonBuffer = ANIMATION_TIMING.inputBuffer;
-    if (this.intent.consume('bagua') && this.canUse('bagua')) this.baguaBuffer = ANIMATION_TIMING.inputBuffer;
+    for (const id of SPECIAL_SKILL_IDS) {
+      if (this.intent.consume(id) && this.canUse(id)) this.castBuffers[id] = ANIMATION_TIMING.inputBuffer;
+    }
     if (this.intent.consume('dash')) this.dashBuffer = ANIMATION_TIMING.inputBuffer;
     if (this.dashBuffer > 0 && this.canDash) this.startDash();
     this.dashBuffer -= dt;
@@ -469,28 +483,27 @@ export class CharacterController {
     }
     this.animator.setBlocking(!this.isBroken && (this.intent.blockHeld || this.forcedBlock > 0));
 
-    if (this.slamBuffer > 0 && this.cooldown === 0 && this.animator.requestCast('slam')) {
-      this.slamBuffer = 0;
-      this.face(this.intent.moveX, AIM_DEADZONE);
-      this.hooks.onCast('slam');
-    }
-    if (this.dragonBuffer > 0 && this.dragonRest === 0 && this.animator.requestCast('palm')) {
-      this.dragonBuffer = 0;
-      this.face(this.resolveAim('dragon').x, AIM_DEADZONE);
-      this.hooks.onCast('palm');
-    }
-    if (this.baguaBuffer > 0 && this.baguaRest === 0 && this.animator.requestCast('bagua')) {
-      this.baguaBuffer = 0;
-      this.hooks.onCast('bagua');
-    }
+    for (const id of SPECIAL_SKILL_IDS) this.tryCast(id);
     if ((this.attackBuffer > 0 || this.intent.attackHeld) && this.animator.requestAttack()) {
       this.attackBuffer = 0;
       this.face(this.attackAim.copy(this.resolveAim('attack')).x, AIM_DEADZONE);
     }
-    this.slamBuffer -= dt;
-    this.dragonBuffer -= dt;
-    this.baguaBuffer -= dt;
+    for (const id of SPECIAL_SKILL_IDS) this.castBuffers[id] -= dt;
     this.attackBuffer -= dt;
+  }
+
+  /** Bắt đầu vận chiêu nếu vừa bấm phím, đã hồi xong và không bận động tác khác. */
+  private tryCast(id: SpecialSkillId): void {
+    if (this.castBuffers[id] <= 0 || this.rests[id] > 0 || !this.animator.requestCast(CAST_KINDS[id])) return;
+    this.castBuffers[id] = 0;
+    if (id === 'slam') this.face(this.intent.moveX, AIM_DEADZONE);
+    else if (id === 'dragon') this.face(this.resolveAim('dragon').x, AIM_DEADZONE);
+    this.hooks.onCast(CAST_KINDS[id]);
+  }
+
+  /** @param delay số giây cộng thêm trước quãng hồi, không bị tu vi rút ngắn */
+  private startRest(id: SpecialSkillId, cooldown: number, delay = 0): void {
+    this.rests[id] = this.fullRests[id] = delay + cooldown * this.modifiers.cooldown;
   }
 
   /** Hướng của một đòn: về phía con trỏ nếu ngắm bằng chuột, không thì theo hướng đang đi, đứng yên thì theo hướng mặt. */
@@ -504,7 +517,7 @@ export class CharacterController {
 
   /** Hướng chưởng chốt đúng lúc đẩy ra. */
   private releaseDragon(): void {
-    this.dragonRest = DRAGON_PALM.cooldown * this.modifiers.cooldown;
+    this.startRest('dragon', DRAGON_PALM.cooldown);
     const { x, y } = this.resolveAim('dragon');
     this.face(x, AIM_DEADZONE);
     this.hooks.onDragonPalm(x, y);
@@ -612,8 +625,14 @@ export class CharacterController {
   }
 
   private clearForced(): void {
-    this.forcedMove = this.forcedBlock = this.attackBuffer = 0;
-    this.slamBuffer = this.dragonBuffer = this.baguaBuffer = this.dashBuffer = 0;
+    this.forcedMove = this.forcedBlock = 0;
+    this.clearBuffers();
+  }
+
+  /** Quên mọi lần nhấn đang chờ. */
+  private clearBuffers(): void {
+    this.attackBuffer = this.dashBuffer = 0;
+    for (const id of SPECIAL_SKILL_IDS) this.castBuffers[id] = 0;
   }
 
   private setHp(hp: number): void {
