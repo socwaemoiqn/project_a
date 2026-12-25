@@ -118,6 +118,20 @@ test('menu: hình nền tự đổi, hình cũ còn nguyên bên dưới, và s�
   await page.waitForFunction((before) => engine.renderer.info.render.frame > before, frame);
 });
 
+test('nhật ký: mở từ số version, không có dòng nội bộ, xem thêm được, đóng bằng Esc', async (page) => {
+  await page.locator('.start-menu .version').click();
+  await page.waitForSelector('.dialog .release');
+  const releases = page.locator('.dialog .release');
+  assert.equal(await releases.count(), 10);
+  assert.equal(await page.locator('.dialog .release-now').count(), 1);
+  while (await page.locator('.changelog-more').count()) await page.locator('.changelog-more').click();
+  assert.ok(await releases.count() > 10);
+  assert.equal(await page.locator('.dialog :is(.tag-dev, .tag-docs)').count(), 0);
+  assert.ok(await page.locator('.dialog .tag-feature').count() > 0);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.dialog', { state: 'detached' });
+});
+
 test('skin: chọn Hắc Bào ở menu, đủ ảnh, chỉ số giống Phàm Nhân, tải lại vẫn nhớ', async (page) => {
   const read = () => page.evaluate(() => {
     const { preset } = window.engine.player;

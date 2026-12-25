@@ -1,25 +1,12 @@
 /**
  * @file Trang Nhật ký của trang dev: mỗi phiên bản một thẻ, lọc được theo loại thay đổi.
- * CHANGELOG.md được đọc bằng changelog.ts. Hiện bên trong `FileView`.
+ * CHANGELOG.md được đọc bằng src/schema/changelog.ts, danh sách vẽ bằng `ReleaseList` dùng chung với game. Hiện bên trong `FileView`.
  */
 import { useMemo, useState } from 'react';
-import { CHANGE_TAGS, parseChangelog, type ChangeTag } from './changelog';
+import { ReleaseList, TAG_CLASSES } from '../components/ReleaseList';
+import { CHANGE_TAGS, parseChangelog, type ChangeTag } from '../schema/changelog';
 import { CHANGELOG } from './links';
 import { inline, Markdown } from './Markdown';
-
-/** Màu của từng thẻ, xem `.dev-tag` trong dev.css. */
-const TAG_CLASSES: Record<ChangeTag, string> = {
-  'Tính năng': 'dev-tag-feature',
-  'Sửa lỗi': 'dev-tag-fix',
-  'Cân bằng': 'dev-tag-balance',
-  Save: 'dev-tag-save',
-  'Giao diện': 'dev-tag-ui',
-  'Công cụ dev': 'dev-tag-dev',
-  'Tài liệu': 'dev-tag-docs',
-};
-
-/** `2026-12-24` thành `24/12/2026`; cắt chuỗi nên không bị đổi múi giờ. */
-const formatDate = (date: string): string => date.split('-').reverse().join('/');
 
 /** Nhật ký thay đổi: mỗi phiên bản một thẻ, lọc được theo loại thay đổi. */
 export function ChangelogView({ text, line }: { text: string; line: number }) {
@@ -44,24 +31,15 @@ export function ChangelogView({ text, line }: { text: string; line: number }) {
           </button>
         ))}
       </div>
-      {shown.map((release) => (
-        <article key={release.version} className="dev-card dev-release" aria-current={release.line === line || undefined}>
-          <header>
-            <h2>v{release.version}</h2>
-            {release.version === releases[0].version && <span className="dev-now">hiện tại</span>}
-            <time dateTime={`${release.date}T${release.time}+07:00`}>{formatDate(release.date)} {release.time}</time>
-            <h3>{release.title}</h3>
-          </header>
-          <ul>
-            {release.changes.map((change) => (
-              <li key={change.line} aria-current={change.line === line || undefined}>
-                <span className={`dev-tag ${TAG_CLASSES[change.tag]}`}>{change.tag}</span>
-                <span>{inline(change.text, CHANGELOG)}</span>
-              </li>
-            ))}
-          </ul>
-        </article>
-      ))}
+      <ReleaseList
+        releases={shown}
+        current={releases[0]?.version}
+        currentLabel="hiện tại"
+        tagLabel={(tag) => tag}
+        renderText={(change) => inline(change, CHANGELOG)}
+        cardClass="dev-card"
+        line={line}
+      />
       {shown.length === 0 && <p>Chưa có thay đổi nào thuộc loại này.</p>}
     </>
   );

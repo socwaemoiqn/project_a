@@ -12,6 +12,7 @@ import type { SpriteEffectId } from './spriteEffects';
 import type { StageId } from './stages';
 import type { PactId, PassiveId } from './upgrades';
 import type { SkillId } from './skills';
+import type { ChangeTag } from '../schema/changelog';
 
 export type Lang = 'vi' | 'en';
 
@@ -157,6 +158,15 @@ export interface Strings {
   settingGroups: Record<'sound' | 'experience', string>;
   settingSliders: Record<SettingSlider, string>;
   close: string;
+  /** Tên hộp thoại nhật ký thay đổi, cũng là nhãn nút cạnh số version ở menu. */
+  changelog: string;
+  /** Ghi chú ở đầu hộp thoại, để trống thì không hiện. */
+  changelogNote: string;
+  changelogError: string;
+  /** Nhãn của phiên bản đang chạy. */
+  changelogCurrent: string;
+  changelogMore: string;
+  changeTags: Record<ChangeTag, string>;
   slots: string;
   /** Theo sau là số thứ tự của ô. */
   slot: string;
@@ -351,6 +361,15 @@ const vi: Strings = {
   settingGroups: { sound: 'Âm thanh', experience: 'Trải nghiệm và ngôn ngữ' },
   settingSliders: { volume: 'Âm lượng tổng', music: 'Nhạc nền', sfx: 'Hiệu ứng', shake: 'Rung màn hình' },
   close: 'Đóng',
+  changelog: 'Có gì mới',
+  changelogNote: '',
+  changelogError: 'Không tải được nhật ký. Hãy kiểm tra mạng rồi tải lại trang.',
+  changelogCurrent: 'đang chơi',
+  changelogMore: 'Xem thêm',
+  changeTags: {
+    'Tính năng': 'Tính năng', 'Sửa lỗi': 'Sửa lỗi', 'Cân bằng': 'Cân bằng', Save: 'Ô lưu', 'Giao diện': 'Giao diện',
+    'Công cụ dev': 'Công cụ dev', 'Tài liệu': 'Tài liệu',
+  },
   slots: 'Ô lưu',
   slot: 'Ô',
   slotEmpty: 'Trống',
@@ -539,6 +558,15 @@ const en: Strings = {
   settingGroups: { sound: 'Sound', experience: 'Experience and language' },
   settingSliders: { volume: 'Master volume', music: 'Music', sfx: 'Effects', shake: 'Screen shake' },
   close: 'Close',
+  changelog: "What's new",
+  changelogNote: 'Update notes are only available in Vietnamese.',
+  changelogError: 'Could not load the update notes. Check your connection and reload the page.',
+  changelogCurrent: 'current',
+  changelogMore: 'Show more',
+  changeTags: {
+    'Tính năng': 'Feature', 'Sửa lỗi': 'Fix', 'Cân bằng': 'Balance', Save: 'Save', 'Giao diện': 'Interface',
+    'Công cụ dev': 'Dev tools', 'Tài liệu': 'Docs',
+  },
   slots: 'Save slots',
   slot: 'Slot',
   slotEmpty: 'Empty',
