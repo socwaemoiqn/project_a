@@ -180,6 +180,68 @@ test('sân: bấm Bắt đầu khi sân chưa tải xong thì chờ, vào ván l
   assert.deepEqual(await look(page, () => window.arenaAtStart), ['hau_son']);
 });
 
+test('rào trận pháp: khép lại khi boss chạm đất, đẩy người và rương vào trong, chặn ở mép và mở ra khi boss chết', async (page) => {
+  await openGame(page);
+  await start(page);
+  const result = await look(page, () => {
+    const { player, chests, arena, barrier, bus } = engine;
+    cancelAnimationFrame(engine.frame);
+    player.isImmortal = true;
+    engine.spawner.breather = Infinity;
+    const run = (seconds) => { for (let i = 0; i < seconds * 60; i++) engine.simulate(1 / 60); };
+    const full = arena.halfSize;
+    player.position.set(15, 0, 9.5);
+    chests.drop(-15, -3);
+    bus.emit('cmd:boss', {});
+    run(2);
+    const marking = { phase: barrier.phase, half: arena.halfSize, x: player.position.x };
+    run(3);
+    const boss = engine.boss.current;
+    const closed = {
+      phase: barrier.phase, half: arena.halfSize, isPlayerIn: arena.isInside(player.position, player.preset.radius - 0.01),
+      isChestIn: arena.isInside(chests.active[0].position, 0.5), isBossIn: arena.isInside(boss.position, boss.radius - 0.01),
+    };
+    player.position.set(0, 0, 10);
+    engine.input.setVirtualMove(0, 1);
+    run(1);
+    engine.input.setVirtualMove(0, 0);
+    const pushedOut = player.position.z;
+    boss.definition = { ...boss.definition, phases: undefined };
+    engine.combat.hurt(boss, { damage: 1e9, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash');
+    run(2);
+    return { full, marking, closed, pushedOut, radius: player.preset.radius, after: { half: arena.halfSize, isVisible: barrier.group.visible } };
+  });
+  assert.deepEqual(result.marking, { phase: 'MARKING', half: result.full, x: 15 });
+  assert.deepEqual(result.closed, { phase: 'STANDING', half: 11, isPlayerIn: true, isChestIn: true, isBossIn: true });
+  assert.ok(result.pushedOut <= 11 - result.radius + 0.001, `đi xuyên rào tới ${result.pushedOut}`);
+  assert.deepEqual(result.after, { half: result.full, isVisible: false });
+});
+
+test('nhà cửa: quái sinh sau nhà thì vòng qua và vào được sân', async (page) => {
+  await openGame(page);
+  await start(page);
+  const slow = await look(page, () => {
+    cancelAnimationFrame(engine.frame);
+    engine.player.isImmortal = true;
+    const late = [];
+    for (const [x, z] of [[0, -30], [-30, -6], [30, -6], [-13.2, -28], [13.2, -28], [0, -21.7]]) {
+      for (const playerX of [-9, 0, 9]) {
+        engine.spawner.breather = Infinity;
+        engine.difficulty.restart(); // Chạy lâu hơn một màn, không để boss ra giữa chừng.
+        engine.player.position.set(playerX, 0, 0);
+        const enemy = engine.enemies.acquire();
+        enemy.spawn('thach_ma', x, z, { hp: 1e6, damage: 0 });
+        let time = 0;
+        for (; time < 12 && !enemy.isInside; time += 1 / 60) engine.simulate(1 / 60);
+        if (!enemy.isInside) late.push([x, z, playerX]);
+        enemy.vanish();
+      }
+    }
+    return late;
+  });
+  assert.deepEqual(slow, []);
+});
+
 test('cài đặt: con trượt khớp số phần trăm, tắt tiếng làm mờ âm lượng, đóng được bằng cả bốn cách', async (page) => {
   const open = () => page.locator('.menu-links button').nth(1).click();
   const closed = () => page.waitForSelector('.dialog', { state: 'detached' });
@@ -1245,7 +1307,7 @@ test('bát quái: qua đủ tám góc, bất tử, nổ một lần rồi về t
     const open = { corners: corners.size, hits, blasts, gap: player.position.length(), rest: player.baguaCooldown, phase: bagua.phase };
     // Ở góc sân, trận phải dời vào trong.
     player.baguaRest = 0;
-    cast(10.5, 10.5);
+    cast(16, 16);
     const edge = Math.max(Math.abs(bagua.center.x), Math.abs(bagua.center.z));
     // Bỏ chiêu giữa chừng thì không được nổ.
     player.baguaRest = 0;
@@ -1264,7 +1326,7 @@ test('bát quái: qua đủ tám góc, bất tử, nổ một lần rồi về t
   const { gap, rest, ...open } = run.open;
   assert.deepEqual(open, { corners: 8, hits: 0, blasts: 1, phase: 'IDLE' });
   assert.ok(gap < 0.01 && rest > 5, `lệch tâm ${gap}, còn hồi ${rest}`);
-  assert.ok(run.edge < 6, `tâm trận ở ${run.edge}`);
+  assert.ok(run.edge < 11.5, `tâm trận ở ${run.edge}`);
   assert.deepEqual(run.cancelled, { wasActive: true, blasts: 2, phase: 'IDLE', isVisible: false });
   assert.deepEqual(run.titles, ['bagua', 'baguaBlast', 'bagua', 'baguaBlast', 'bagua', 'slam', 'palm']);
   await page.waitForFunction(() => document.querySelector('.skill-title')?.textContent === 'Giáng Long Chưởng');

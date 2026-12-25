@@ -127,6 +127,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Cả màn khó hơn, đông hơn, hoặc boss trâu hơn: power, budget, bossHp.',
       'Màn chọn sẵn: DEFAULT_STAGE.',
       'Cảnh báo bao lâu, chạy chậm bao lâu khi kết thúc: BOSS_FLOW.',
+      'Rào trận pháp rộng bao nhiêu, màu gì: BOSS_BARRIER.',
     ],
     related: ['src/data/difficulty.ts', 'src/engine/systems/BossSystem.ts', 'src/data/locale.ts', 'src/components/MenuScreens.tsx'],
   },
@@ -569,6 +570,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Thời gian cảnh báo và chỗ rơi: BOSS_FLOW trong stages.ts.', 'Máu, đòn đánh: enemies.json.'],
     related: ['src/data/stages.ts', 'src/data/enemies.ts', 'src/engine/systems/SpawnSystem.ts', 'src/engine/systems/EnemyAttackSystem.ts'],
   },
+  'src/engine/systems/BossBarrierSystem.ts': {
+    summary: 'Rào trận pháp của trận boss: phù văn hiện trên sàn lúc cảnh báo, boss chạm đất thì khép lại và thu hẹp sân, boss chết thì tan.',
+    tweaks: ['Cỡ, màu, chiều cao, thời gian: BOSS_BARRIER trong stages.ts.', 'Dải phù văn trên sàn rộng bao nhiêu: BAND_WIDTH. Tám quẻ thưa hay dày: RUNE_SPAN.'],
+    related: ['src/data/stages.ts', 'src/engine/sandbox/ArenaBuilder.ts', 'src/engine/systems/BossSystem.ts'],
+  },
   'src/engine/systems/ChampionSystem.ts': {
     summary: 'Thả tinh anh theo lịch của màn, ngoài tầm nhìn.',
     tweaks: ['Ra lúc nào, con nào: champions trong STAGES.', 'Máu và đòn đánh: champions.json.'],
@@ -766,16 +772,16 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/core/RunEvents.ts', 'src/engine/sandbox/SandboxEngine.ts'],
   },
   'src/engine/sandbox/ArenaBuilder.ts': {
-    summary: 'Xử lý va chạm với tường và cột, nạp sân hậu sơn, và vẽ sân đá bằng code để dùng lúc chưa tải xong hoặc thiếu file.',
-    tweaks: ['Kích thước sân: ARENA_HALF_SIZE.', 'Vị trí và cỡ cột: PILLARS.', 'Hoạ tiết của sân dự phòng. Sàn: paintFloor. Trận đồ giữa sân: paintMedallion. Đá của tường và cột: paintMossyStone.', 'Nền đất ngoài sân: GROUND_SIZE, paintGround. Quái nhảy qua tường cao bao nhiêu: WALL_HOP_HEIGHT.', 'Chờ sân hậu sơn tải tối đa bao lâu: LOAD_TIMEOUT.'],
+    summary: 'Xử lý va chạm với tường, cột, nhà và rào trận pháp, nạp sân hậu sơn, và vẽ sân đá bằng code để dùng lúc chưa tải xong hoặc thiếu file.',
+    tweaks: ['Kích thước sân: ARENA_HALF_SIZE.', 'Vị trí và cỡ cột: PILLARS. Nhà ngoài tường: BUILDINGS.', 'Hoạ tiết của sân dự phòng. Sàn: paintFloor. Trận đồ giữa sân: paintMedallion. Đá của tường và cột: paintMossyStone.', 'Nền đất ngoài sân: GROUND_SIZE, paintGround. Quái nhảy qua tường cao bao nhiêu: WALL_HOP_HEIGHT.', 'Chờ sân hậu sơn tải tối đa bao lâu: LOAD_TIMEOUT.'],
     related: ['src/engine/sandbox/arenaModel.ts', 'src/engine/sandbox/SandboxEngine.ts'],
   },
   'src/engine/sandbox/arenaModel.ts': {
-    summary: 'Phần nhìn của sân hậu sơn, dựng bằng Blender: cột, bia kiếm, đèn đá, tường, rừng trúc, ô sàn lặp lại và nền đất.',
+    summary: 'Phần nhìn của sân hậu sơn, dựng bằng Blender: cột, bia kiếm, đèn đá, tường, nhà cửa, rừng trúc, ô sàn lặp lại và nền đất.',
     tweaks: [
       'Bóng của cây, đá, cột đậm bao nhiêu: SHADOW_OPACITY. Đổi hướng nắng thì phải bake lại shadow.jpg.',
       'Sàn loang đậm nhạt bao nhiêu: TINT_STRENGTH. Hoạ tiết đất ngoài sân: paintSoil, SOIL_SIZE.',
-      'Hình cột, trúc, đá sửa trong scripts/blender/props.py; ô sàn và trận đồ trong scripts/blender/floor.py, rồi xuất lại bằng Blender.',
+      'Hình cột, trúc, đá sửa trong scripts/blender/props.py, nhà cửa trong buildings.py; ô sàn và trận đồ trong scripts/blender/floor.py, rồi xuất lại bằng Blender.',
     ],
     related: ['src/engine/sandbox/ArenaBuilder.ts'],
   },

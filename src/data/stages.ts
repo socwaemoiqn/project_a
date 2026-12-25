@@ -1,5 +1,5 @@
 /**
- * @file Các màn chơi (`STAGES`): thời lượng, cấp tối đa, boss cuối màn; và nhịp của trận boss (`BOSS_FLOW`).
+ * @file Các màn chơi (`STAGES`): thời lượng, cấp tối đa, boss cuối màn; nhịp của trận boss (`BOSS_FLOW`) và rào trận pháp (`BOSS_BARRIER`).
  * `DifficultySystem` suy ra độ khó từ đây, `BossSystem` và `RunFlow` dùng nhịp boss, `MenuScreens` cho chọn màn.
  */
 import type { ChampionId } from './champions';
@@ -41,6 +41,18 @@ export const STAGE_IDS = Object.keys(STAGES) as StageId[];
 
 /** Màn được chọn sẵn ở màn hình bắt đầu. */
 export const DEFAULT_STAGE: StageId = 'trial';
+
+/** Rào trận pháp nhốt người chơi trong trận boss. Hình vuông, tâm ở giữa sân. `BossBarrierSystem` dựng. */
+export const BOSS_BARRIER = {
+  /** Nửa cạnh. Trận boss được cân bằng theo cỡ này. */
+  halfSize: 11,
+  /** Boss chạm đất thì rào quét từ tường sân vào chỗ trong chừng này giây, đẩy mọi thứ vào theo. */
+  closeTime: 0.6,
+  /** Boss chết hoặc hết ván thì rào tan trong chừng này giây. */
+  fadeTime: 0.8,
+  height: 2.4,
+  color: 0xf0963a,
+} as const;
 
 /** Nhịp của trận boss và lúc kết thúc ván. Thời gian tính bằng giây. */
 export const BOSS_FLOW = {

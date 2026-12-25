@@ -1,7 +1,7 @@
 /**
  * @file Dựng sân đấu: sàn đá, trận đồ, tường, cột và nền đất ngoài sân. Hình vẽ bằng code ở đây hiện sau menu lúc sân hậu sơn trong
  * `arenaModel` còn đang tải; thiếu file hoặc tải quá lâu thì hình này ở lại.
- * Trả lời các truy vấn va chạm với tường và cột cho nhân vật, quái, đạn và chiêu. `SandboxEngine` tạo ra nó.
+ * Trả lời các truy vấn va chạm với tường, cột, nhà và rào trận pháp cho nhân vật, quái, đạn và chiêu. `SandboxEngine` tạo ra nó.
  */
 import * as THREE from 'three';
 import type { CollisionWorld } from '../character/CharacterController';
@@ -18,18 +18,31 @@ interface Aabb {
 }
 
 /** Nửa cạnh của khu vực hình vuông có thể đi lại. Đổi thì sửa cả `H` trong scripts/blender/props.py rồi xuất lại. */
-export const ARENA_HALF_SIZE = 11;
+export const ARENA_HALF_SIZE = 16.5;
 
 /** Vị trí và cỡ cột, dùng cho va chạm. Hình của sân hậu sơn đặt theo đúng các số này trong scripts/blender/props.py. */
 const PILLARS: readonly (readonly [x: number, z: number, size: number, height: number])[] = [
-  [-4.5, -3, 1.3, 2.5],
-  [4.5, -3, 1.3, 2.5],
-  [-4.5, 4, 1.3, 1.5],
-  [4.5, 4, 1.3, 1.5],
-  [0, -6.5, 1.8, 3],
-  [-8.5, 0.5, 1.2, 2],
-  [8.5, 0.5, 1.2, 2],
+  [-7.5, -7, 1.3, 2.5],
+  [7.5, -7, 1.3, 2.5],
+  [-7.5, 7, 1.3, 1.5],
+  [7.5, 7, 1.3, 1.5],
+  [0, -13.5, 1.8, 3],
+  [-13.5, -11.5, 1.2, 2],
+  [13.5, -11.5, 1.2, 2],
+  [-13.5, 11.5, 1.2, 2],
+  [13.5, 11.5, 1.2, 2],
 ];
+
+/** Nền của các toà nhà ngoài tường, để quái vòng qua thay vì đi xuyên. Hình dựng ở `build` trong scripts/blender/buildings.py. */
+const BUILDINGS: readonly (readonly [x: number, z: number, width: number, depth: number])[] = [
+  [0, -21.7, 11.6, 6.6],
+  [-21.4, -6, 5.6, 9.6],
+  [21.4, -6, 5.6, 9.6],
+  [-13.2, -21.3, 4.6, 4.6],
+  [13.2, -21.3, 5, 5],
+];
+/** Chiều cao khối nhà của sân dự phòng. */
+const BUILDING_HEIGHT = 3;
 
 /** Bề dày tường bao, dùng để tính cú nhảy của quái. */
 const WALL_THICKNESS = 0.5;
@@ -54,6 +67,8 @@ export class ArenaBuilder implements CollisionWorld {
   private readonly boxes: Aabb[] = [];
   /** Sân vẽ bằng code. Bị thay bằng sân hậu sơn khi tải xong. */
   private readonly drawn = new THREE.Group();
+  /** Nửa cạnh vùng đang được đi lại. Nhỏ hơn `ARENA_HALF_SIZE` khi rào trận pháp đã dựng. */
+  private bound = ARENA_HALF_SIZE;
   private isLoading = false;
   private loadTimer = 0;
   private isDisposed = false;
@@ -65,6 +80,21 @@ export class ArenaBuilder implements CollisionWorld {
     this.addFloor();
     this.addWalls();
     this.addPillars();
+    this.addBuildings();
+  }
+
+  /** Nửa cạnh vùng đang được đi lại. Mọi đòn và chiêu cần biết mép sân thì đọc ở đây. */
+  get halfSize(): number {
+    return this.bound;
+  }
+  /** Rào trận pháp đang thu hẹp sân. */
+  get isConfined(): boolean {
+    return this.bound < ARENA_HALF_SIZE;
+  }
+
+  /** Thu hẹp vùng đi lại còn hình vuông có nửa cạnh này, hoặc mở lại cả sân. */
+  confine(halfSize: number = ARENA_HALF_SIZE): void {
+    this.bound = Math.min(ARENA_HALF_SIZE, halfSize);
   }
 
   /**
@@ -112,7 +142,7 @@ export class ArenaBuilder implements CollisionWorld {
     this.clampInside(position, radius);
   }
 
-  /** Chỉ va chạm với cột. Quái còn ở ngoài sân dùng hàm này để tràn qua tường vào trong. */
+  /** Chỉ va chạm với cột và nhà. Quái còn ở ngoài sân dùng hàm này để tràn qua tường vào trong. */
   resolvePillars(position: THREE.Vector3, radius: number): void {
     for (const box of this.boxes) {
       const nearestX = Math.min(box.maxX, Math.max(box.minX, position.x));
@@ -141,15 +171,15 @@ export class ArenaBuilder implements CollisionWorld {
     }
   }
 
-  /** Giữ một hình tròn ở phía trong bốn bức tường. */
+  /** Giữ một hình tròn ở phía trong bốn bức tường, hoặc trong rào trận pháp nếu đang có. */
   clampInside(position: THREE.Vector3, radius: number): void {
-    const limit = ARENA_HALF_SIZE - radius;
+    const limit = this.bound - radius;
     position.x = Math.min(limit, Math.max(-limit, position.x));
     position.z = Math.min(limit, Math.max(-limit, position.z));
   }
 
   isInside(position: THREE.Vector3, radius: number): boolean {
-    return Math.max(Math.abs(position.x), Math.abs(position.z)) <= ARENA_HALF_SIZE - radius;
+    return Math.max(Math.abs(position.x), Math.abs(position.z)) <= this.bound - radius;
   }
 
   /** Độ cao phải nhấc chân để nhảy qua tường khi đi từ ngoài vào. Bằng 0 khi ở xa tường. */
@@ -232,9 +262,22 @@ export class ArenaBuilder implements CollisionWorld {
       add(trim, x, 0, z, size, 0.3);
       add(stone, x, 0.3, z, size * 0.78, height - 0.55);
       add(trim, x, height - 0.25, z, size * 0.94, 0.25);
-      const half = size / 2;
-      this.boxes.push({ minX: x - half, maxX: x + half, minZ: z - half, maxZ: z + half });
+      this.addBox(x, z, size, size);
     }
+  }
+
+  private addBuildings(): void {
+    const stone = new THREE.MeshLambertMaterial({ map: configurePixelTexture(new THREE.CanvasTexture(paintMossyStone())), color: 0x8fb3a8 });
+    for (const [x, z, width, depth] of BUILDINGS) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, BUILDING_HEIGHT, depth), stone);
+      mesh.position.set(x, BUILDING_HEIGHT / 2, z);
+      this.drawn.add(mesh);
+      this.addBox(x, z, width, depth);
+    }
+  }
+
+  private addBox(x: number, z: number, width: number, depth: number): void {
+    this.boxes.push({ minX: x - width / 2, maxX: x + width / 2, minZ: z - depth / 2, maxZ: z + depth / 2 });
   }
 }
 

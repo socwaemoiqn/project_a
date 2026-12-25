@@ -5,13 +5,14 @@
 import type { EnemySpecial, SpecialKind } from '../../data/enemies';
 import type { CharacterController } from '../character/CharacterController';
 import type { Enemy, SpecialPose } from '../entities/Enemy';
-import { ARENA_HALF_SIZE } from '../sandbox/ArenaBuilder';
+import type { ArenaBuilder } from '../sandbox/ArenaBuilder';
 import type { Telegraph, VFXManager } from '../sandbox/VFXManager';
 import type { CombatSystem } from './CombatSystem';
 import type { EnemyBulletSystem } from './EnemyBulletSystem';
 
 export interface SpecialContext {
   player: CharacterController;
+  arena: ArenaBuilder;
   combat: CombatSystem;
   vfx: VFXManager;
   bullets: EnemyBulletSystem;
@@ -176,14 +177,14 @@ const barrage: SpecialBehavior<SpecialOf<'barrage'>> = {
     enemy.launch();
     return false;
   },
-  advance(attack, special, { player, combat, vfx, onStrike }) {
+  advance(attack, special, { player, arena, combat, vfx, onStrike }) {
     const { enemy, warnings } = attack;
     const { count, interval, fuse, radius, scatter, damage, knockback } = special;
     while (warnings.length < count && enemy.specialTime >= warnings.length * interval) {
       const angle = Math.random() * Math.PI * 2;
       const offset = warnings.length === 0 ? 0 : scatter * Math.random();
       attack.warnCircle(
-        clampToArena(player.position.x + Math.cos(angle) * offset), clampToArena(player.position.z + Math.sin(angle) * offset), radius,
+        clampTo(arena.halfSize, player.position.x + Math.cos(angle) * offset), clampTo(arena.halfSize, player.position.z + Math.sin(angle) * offset), radius,
       );
     }
     for (let i = attack.volleys; i < warnings.length; i++) warnings[i].setProgress((enemy.specialTime - i * interval) / fuse);
@@ -213,7 +214,7 @@ const barrage: SpecialBehavior<SpecialOf<'barrage'>> = {
   },
 };
 
-const clampToArena = (value: number): number => Math.min(ARENA_HALF_SIZE, Math.max(-ARENA_HALF_SIZE, value));
+const clampTo = (limit: number, value: number): number => Math.min(limit, Math.max(-limit, value));
 
 /** Kiểu đòn mới cần một mục ở đây, thiếu thì TypeScript báo lỗi. */
 const BEHAVIORS: { readonly [K in SpecialKind]: SpecialBehavior<SpecialOf<K>> } = { pounce, slam, nova, barrage };

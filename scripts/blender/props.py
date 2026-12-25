@@ -1,11 +1,12 @@
-"""Dựng cột, bia, đèn đá, tường, rừng trúc, đá núi và cỏ, rồi xuất props.glb và shadow.jpg
+"""Dựng cột, bia, đèn đá, tường, nhà cửa (buildings.py), rừng trúc, đá núi và cỏ, rồi xuất props.glb và shadow.jpg
 (bóng nắng bake sẵn của mọi vật đứng yên). Tham số cuối: thư mục ra."""
 import bpy, sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
+import buildings
 out=os.path.abspath(sys.argv[-1]); clear(); R=random.Random(5)
 ST=Mesh(True); BA=Mesh(True); LE=Mesh(); GR=Mesh(); GL=Mesh()
-H=11   # nửa cạnh sân, phải bằng ARENA_HALF_SIZE của game
+H=16.5   # nửa cạnh sân, phải bằng ARENA_HALF_SIZE của game
 LANE=2.6   # nửa bề rộng lối trống ở giữa mỗi cạnh, cho quái chạy vào
 A,B,C,MOSS=lin('#7f978a'),lin('#93aa9c'),lin('#66807a'),lin('#5c8344')
 def block(x,y,z,w,h,col,d=None,ch=.12,top=None,rot=0,bev=.05,lean=(0,0)):
@@ -24,7 +25,7 @@ def rock(x,z,r,h,col=None,sides=7):
         rs.append([(x+ox*yy+math.cos(ph+i*math.tau/sides)*r*s*j[i]*R.uniform(.9,1.1),h*yy*R.uniform(.92,1.05),z+oz*yy+math.sin(ph+i*math.tau/sides)*r*s*j[i]*R.uniform(.9,1.1)) for i in range(sides)])
     ST.loft(rs,lambda i:MOSS if i>=3 else tuple(v*(.85+.12*i) for v in col),jit=.12,rnd=R)
 # Bốn cột: hai cột sau còn nguyên, hai cột trước đã gãy
-for x,z,s,h in ((-4.5,-3,1.3,2.5),(4.5,-3,1.3,2.5),(-4.5,4,1.3,1.5),(4.5,4,1.3,1.5)):
+for x,z,s,h in ((-7.5,-7,1.3,2.5),(7.5,-7,1.3,2.5),(-7.5,7,1.3,1.5),(7.5,7,1.3,1.5)):
     block(x,0,z,s,.28,A); block(x,.28,z,s*.84,.14,B)
     if h>2:
         block(x,.42,z,s*.66,h-1.0,A,ch=.25,top=.93); block(x,1.2,z,s*.72,.12,B,ch=.25)
@@ -34,15 +35,15 @@ for x,z,s,h in ((-4.5,-3,1.3,2.5),(4.5,-3,1.3,2.5),(-4.5,4,1.3,1.5),(4.5,4,1.3,1
         ST.loft([base,mid,[(a,.95+R.uniform(0,.5),b) for a,_,b in ring(x,0,z,s*.33,n)]],A,jit=.1,rnd=R)
         rock(x+s*.42,z+s*.3,.17,.2,A); rock(x-s*.4,z+s*.38,.12,.14,B); moss(x,.42,z,s*.8)
 # Bia đá có hình kiếm khắc
-x,z=0,-6.5
+x,z=0,-13.5
 block(x,0,z,1.8,.3,A,d=1.7); block(x,.3,z,1.45,.25,C,d=1.1); block(x,.55,z,1.15,1.95,A,d=.5,ch=.08,top=.94); block(x,2.5,z,1.5,.16,B,d=.85); block(x,2.66,z,1.1,.26,C,d=.6,top=.6); moss(x,2.92,z,.6,.3); moss(x,.3,z,1.6,1.5)
 f=z+.262; ink=lin('#24403a')
 def carve(p,c=ink): ST.poly([(a,b,f) for a,b in p],c)
 carve([(-.4,.75),(.4,.75),(.4,2.3),(-.4,2.3)],lin('#6c857a')); f+=.006
 carve([(-.045,1.75),(-.045,1.05),(0,.85),(.045,1.05),(.045,1.75)]); carve([(-.2,1.75),(.2,1.75),(.16,1.84),(-.16,1.84)]); carve([(-.03,1.84),(.03,1.84),(.03,2.14),(-.03,2.14)])
-# Hai đèn đá
-for x in (-8.5,8.5):
-    z=.5; block(x,0,z,1.2,.22,A); block(x,.22,z,.8,.14,B); block(x,.36,z,.36,.62,C,ch=.25,top=.85); block(x,.98,z,.78,.14,B)
+# Bốn đèn đá
+for x,z in ((-13.5,-11.5),(13.5,-11.5),(-13.5,11.5),(13.5,11.5)):
+    block(x,0,z,1.2,.22,A); block(x,.22,z,.8,.14,B); block(x,.36,z,.36,.62,C,ch=.25,top=.85); block(x,.98,z,.78,.14,B)
     for a in (-1,1):
         for b in (-1,1): block(x+a*.25,1.12,z+b*.25,.12,.4,A,bev=.01)
     GL.loft([sq(x,1.12,z,.46),sq(x,1.58,z,.46)],(1,.62,.25))
@@ -73,32 +74,34 @@ def bamboo(x,z,h):
         t=R.uniform(.42,1.02); p=pos(t); b=R.uniform(0,6.28); d=R.uniform(.05,.75)*(1.25-t*.6); y=p[1]+R.uniform(-.1,.2); cx,cz=p[0]+math.cos(b)*d,p[2]+math.sin(b)*d
         L=R.uniform(.36,.64); b+=R.uniform(-.8,.8); ux,uz=math.cos(b),math.sin(b); w=.085; dr=R.uniform(.1,.35); c=R.choice(LEAF); k=.65+.45*t; c=tuple(v*k for v in c)
         LE.poly([(cx,y,cz),(cx+ux*L*.4-uz*w,y-dr*.3,cz+uz*L*.4+ux*w),(cx+ux*L,y-dr,cz+uz*L),(cx+ux*L*.4+uz*w,y-dr*.3,cz+uz*L*.4-ux*w)],c)
+buildings.build(ST,GL)
 def clump(x,z,n,lo,hi,s=1.1):
+    if not buildings.is_free(x,z,1.2): return
     for _ in range(n): bamboo(x+R.gauss(0,s*.5),z+R.gauss(0,s*.5),R.uniform(lo,hi))
 E=H+4
-for x in range(-24,25,4):
+for x in range(-32,33,4):
     if abs(x)>LANE: clump(x+R.uniform(-.8,.8),-E-.4+R.uniform(-1,.6),R.randint(4,6),4,6.2)
     if abs(x+2)>LANE+1: clump(x+2+R.uniform(-1,1),-E-4.6+R.uniform(-1,1),R.randint(3,5),5,7.5)
-for z in (-H,-6.5,-3.6,3.8,8):
+for z in (-H,-12,-6,-1,4,8.5,13):
     for s in (-1,1): clump(s*(E+R.uniform(.3,1.6)),z+R.uniform(-.5,.5),R.randint(3,5),3.2,4.8,.9); clump(s*(E+5+R.uniform(0,1.5)),z+(2 if z>0 else -2),R.randint(3,5),4,6)
-for x,z,r,h in ((-13,-13.2,1.3,1.9),(-11.6,-13.8,.8,1.0),(12.9,-13.5,1.5,2.3),(14.3,-12.4,.9,1.2),(6,-13.6,.8,.8),(-5.5,-13.4,.7,.6),(-13.4,5.5,.8,.8),(13.6,-4.5,.9,1.0),(-14,-3.8,.7,.7),(13.2,10.5,.9,.7),(-13.3,12.8,1.0,.8),(6,13.5,.7,.45),(-4,14,.8,.5),(17,14,1.2,.8),(-18,13,1.2,.9),(-9,-22,3,4.5),(8,-23,3.5,5.5),(22,-14,2.5,4),(-23,-13,2.5,4.2)): rock(x,z,r,h)
+for x,z,r,h in ((-8.4,-18.3,.8,1.1),(-7.7,-18.0,.4,.5),(8.4,-18.4,.8,1.2),(-19,2.5,.9,1.0),(18.9,1.5,.8,.8),(19.2,14.5,1.1,.9),(-19,15,1.2,1.0),(7,19,.7,.45),(-6,19.4,.8,.5),(-19.4,-15.5,1.2,1.8),(19.6,-15.5,1.3,2.0),(-9.5,-32,3,4.5),(9.5,-33,3.5,5.5),(30,-17,2.5,4),(-31,-16,2.5,4.2)): rock(x,z,r,h)
 def tuft(x,z,y=0,k=1):
     c=R.choice(LEAF[:4])
     for _ in range(R.randint(4,7)):
         b=R.uniform(0,6.28); h=R.uniform(.12,.34)*k; u,v=math.cos(b),math.sin(b); w=.03
         GR.poly([(x-v*w,y,z+u*w),(x+v*w,y,z-u*w),(x+u*h*.6,y+h,z+v*h*.6)],tuple(q*R.uniform(.8,1.2) for q in c))
-for _ in range(1100):
-    x,z=R.uniform(-30,30),R.uniform(-26,20)
-    if max(abs(x),abs(z))>11.75: tuft(x,z,k=1.3)
-for _ in range(90):   # cỏ mọc sát chân tường phía trong
-    t=R.uniform(-10.8,10.8); e=R.uniform(10.7,10.95)*R.choice((-1,1)); tuft(*((t,e) if R.random()<.5 else (e,t)),k=.7)
-for px,pz,s in ((-4.5,-3,.7),(4.5,-3,.7),(-4.5,4,.7),(4.5,4,.7),(0,-6.5,.95),(-8.5,.5,.65),(8.5,.5,.65)):
+for _ in range(1500):
+    x,z=R.uniform(-37,37),R.uniform(-33,27)
+    if max(abs(x),abs(z))>17.25 and buildings.is_free(x,z,.2): tuft(x,z,k=1.3)
+for _ in range(130):   # cỏ mọc sát chân tường phía trong
+    t=R.uniform(-H+.2,H-.2); e=R.uniform(H-.3,H-.05)*R.choice((-1,1)); tuft(*((t,e) if R.random()<.5 else (e,t)),k=.7)
+for px,pz,s in ((-7.5,-7,.7),(7.5,-7,.7),(-7.5,7,.7),(7.5,7,.7),(0,-13.5,.95),(-13.5,-11.5,.65),(13.5,-11.5,.65),(-13.5,11.5,.65),(13.5,11.5,.65)):
     for _ in range(9):
         k=R.uniform(-s,s); e=(s+.03)*R.choice((-1,1)); tuft(*((px+k,pz+e) if R.random()<.5 else (px+e,pz+k)),k=.6)
 for m,n in ((ST,'stone'),(BA,'bamboo'),(LE,'leaves'),(GR,'grass'),(GL,'glow')): m.make(n,material(n))
 bpy.ops.export_scene.gltf(filepath=os.path.join(out,'props.glb'),export_format='GLB',export_vertex_color='ACTIVE',export_yup=True,export_texcoords=False,export_normals=False,export_meshopt_compression_enable=True)
 # Bóng nắng: ép mọi đỉnh xuống sàn theo hướng nắng (SUN_OFFSET trong CameraRig.ts) rồi chụp từ trên xuống, trắng là bóng
-AREA=68   # cạnh vùng được phủ, phải bằng SHADOW_AREA trong arenaModel.ts
+AREA=84   # cạnh vùng được phủ, phải bằng SHADOW_AREA trong arenaModel.ts
 SUN=(-5,10,5.5)
 flat=Mesh()
 for m in (ST,BA,LE,GL):

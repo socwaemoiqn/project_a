@@ -47,6 +47,7 @@ const ACTIONS = 'src/engine/sandbox/PlayerActions.ts';
 const CAMERA_RIG = 'src/engine/sandbox/CameraRig.ts';
 const STATS = 'src/data/stats.ts';
 const ARENA = 'src/engine/sandbox/ArenaBuilder.ts';
+const BUILDER_NOTE = 'Đây là va chạm. Hình nằm ở scripts/blender/buildings.py, phải sửa kèm rồi xuất lại.';
 const ARENA_MODEL = 'src/engine/sandbox/arenaModel.ts';
 const DUMMY = 'src/engine/sandbox/TrainingDummy.ts';
 const VFX = 'src/engine/sandbox/VFXManager.ts';
@@ -291,6 +292,8 @@ export const TUNING: readonly TuningEntry[] = [
 
   { group: 'Đấu trường', goal: 'Kích thước sân', file: ARENA, symbols: ['ARENA_HALF_SIZE'], note: 'Phải sửa cả H trong scripts/blender/props.py rồi xuất lại. Tăng nhiều thì tăng cả khung bóng đổ và sương mù.' },
   { group: 'Đấu trường', goal: 'Vị trí và cỡ các cột', file: ARENA, symbols: ['PILLARS'], note: 'Đây là va chạm. Hình cột nằm ở scripts/blender/props.py, phải sửa kèm.' },
+  { group: 'Đấu trường', goal: 'Vị trí và cỡ các toà nhà ngoài tường', file: ARENA, symbols: ['BUILDINGS'], note: BUILDER_NOTE },
+  { group: 'Đấu trường', goal: 'Rào trận pháp khi đánh boss: cỡ, màu, khép nhanh chậm', file: 'src/data/stages.ts', symbols: ['BOSS_BARRIER'], note: 'Cỡ này quyết định khoảng né của trận boss, đổi thì chạy lại máy chơi thử.' },
   { group: 'Đấu trường', goal: 'Màu rêu và nét khắc đá của sân dự phòng', file: ARENA, symbols: ['MOSS', 'CARVE_DARK', 'CARVE_LIGHT'] },
   { group: 'Đấu trường', goal: 'Cỡ trận đồ giữa sân', file: ARENA, symbols: ['MEDALLION_RADIUS'], note: 'Chỉ để trang trí.' },
   { group: 'Đấu trường', goal: 'Bóng của cây, đá, cột đậm bao nhiêu', file: ARENA_MODEL, symbols: ['SHADOW_OPACITY'], note: 'Bóng bake sẵn. Hướng nắng đổi ở SUN_OFFSET thì phải chạy lại scripts/blender/props.py.' },

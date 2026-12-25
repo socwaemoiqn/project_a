@@ -8,6 +8,7 @@ import { ObjectPool, type Poolable } from '../core/ObjectPool';
 import { fillRecord } from '../core/records';
 import type { RunEvents } from '../core/RunEvents';
 import { paintPixels, SpriteBatch } from '../entities/SpriteBatch';
+import type { ArenaBuilder } from '../sandbox/ArenaBuilder';
 import type { FrameContext, GameSystem } from './GameSystem';
 import { applyItem, type ItemEffectContext } from './ItemEffects';
 
@@ -19,11 +20,14 @@ interface Item extends Poolable {
 }
 
 export interface ItemContext extends ItemEffectContext {
+  arena: ArenaBuilder;
   events: RunEvents;
 }
 
 const POP_TIME = 0.4;
 const REST_HEIGHT = 0.5;
+/** Vật phẩm cách tường hoặc rào ít nhất chừng này. */
+const EDGE_MARGIN = 0.5;
 const SPARKLE_INTERVAL = 0.18;
 
 /** Hình pixel của từng vật phẩm: bình hồ lô đỏ và lá bùa vàng. */
@@ -109,7 +113,7 @@ export class ItemSystem implements GameSystem {
   }
 
   update(dt: number, { billboard }: FrameContext): void {
-    const { vfx, events, player: { position: target } } = this.context;
+    const { arena, vfx, events, player: { position: target } } = this.context;
     const { active } = this.items;
     for (const id of ITEM_IDS) {
       this.cooldowns[id] = Math.max(0, this.cooldowns[id] - dt);
@@ -120,6 +124,7 @@ export class ItemSystem implements GameSystem {
       const item = active[i];
       const { position } = item;
       item.age += dt;
+      arena.clampInside(position, EDGE_MARGIN); // Quái chết ngoài sân, hoặc rào trận pháp khép lại, thì vẫn nhặt được.
       const isNear = Math.hypot(target.x - position.x, target.z - position.z) <= ITEM_REACH;
       if (isNear && item.age >= POP_TIME && applyItem(item.id, this.context)) {
         this.items.release(item);

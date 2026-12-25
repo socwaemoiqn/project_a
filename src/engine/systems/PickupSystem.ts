@@ -12,11 +12,13 @@ import type { RunEvents } from '../core/RunEvents';
 import { GlowBatch, paintHalo, paintStar, paintStreak } from '../entities/GlowBatch';
 import { paintPixels, SpriteBatch } from '../entities/SpriteBatch';
 import { XPOrb } from '../entities/XPOrb';
+import type { ArenaBuilder } from '../sandbox/ArenaBuilder';
 import { xpOf } from './DifficultySystem';
 import type { FrameContext, GameSystem } from './GameSystem';
 
 export interface PickupContext {
   player: CharacterController;
+  arena: ArenaBuilder;
   stats: Readonly<Record<StatId, number>>;
   events: RunEvents;
 }
@@ -87,13 +89,15 @@ export class PickupSystem implements GameSystem {
   }
 
   update(dt: number, { billboard }: FrameContext): void {
-    const { player, stats, events } = this.context;
+    const { player, arena, stats, events } = this.context;
     const magnetRadius = XP_ORB.magnetRadius * stats.magnet;
     const { active } = this.orbs;
     this.flashLevel = Math.max(0, this.flashLevel - dt / FLASH.seconds);
     // Duyệt ngược vì release đưa phần tử cuối vào chỗ trống.
     for (let i = active.length - 1; i >= 0; i--) {
       const orb = active[i];
+      // Viên nằm ngoài rào trận pháp thì không đi tới được, nên tự bay về.
+      if (arena.isConfined && !arena.isInside(orb.position, 0)) orb.attract();
       if (!orb.update(dt, player.position, magnetRadius)) continue;
       this.orbs.release(orb);
       this.flashLevel = Math.min(1, this.flashLevel + FLASH.perOrb);

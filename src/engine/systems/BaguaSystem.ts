@@ -6,13 +6,14 @@ import * as THREE from 'three';
 import { BAGUA_STRIKE } from '../../data/baguaStrike';
 import type { CharacterController } from '../character/CharacterController';
 import { drawTaijiYang, drawTrigrams } from '../core/bagua';
-import { ARENA_HALF_SIZE } from '../sandbox/ArenaBuilder';
+import type { ArenaBuilder } from '../sandbox/ArenaBuilder';
 import type { VFXManager } from '../sandbox/VFXManager';
 import type { CombatSystem } from './CombatSystem';
 import type { FrameContext, GameSystem } from './GameSystem';
 
 export interface BaguaContext {
   player: CharacterController;
+  arena: ArenaBuilder;
   vfx: VFXManager;
   combat: CombatSystem;
   /** Nhân vật vừa hiện ra ở một góc của trận. */
@@ -113,7 +114,7 @@ export class BaguaSystem implements GameSystem {
    */
   begin(power: number): void {
     const { x, z } = this.context.player.position;
-    const limit = ARENA_HALF_SIZE - WALL_MARGIN - EXTENT;
+    const limit = this.context.arena.halfSize - WALL_MARGIN - EXTENT;
     this.center.set(THREE.MathUtils.clamp(x, -limit, limit), 0, THREE.MathUtils.clamp(z, -limit, limit));
     this.group.position.copy(this.center);
     this.damage = power;
