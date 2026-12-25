@@ -85,6 +85,8 @@ export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
     skyColor: 0x24594d,
     sun: { color: 0xeaf6dc, intensity: 2.2, from: [-5, 10, 5.5] },
     ambient: { sky: 0xb4ecd8, ground: 0x3f6a62, intensity: 1.25 },
+    ground: { floor: 'stone', medallion: 'stone', soil: 'grass', hasPaths: false },
+    motes: { color: 0x9df7d8, count: 80, size: 0.32 },
   },
   /**
    * Trảng trống trong rừng gần thôn nhà. Hình dựng bằng scripts/blender/forest.py theo đúng các số này, đổi thì sửa cả hai rồi xuất lại.
@@ -111,6 +113,8 @@ export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
     skyColor: 0x24382a,
     sun: { color: 0xffe2b0, intensity: 2.7, from: [-5, 10, 5.5] },
     ambient: { sky: 0xe6f2d2, ground: 0x5c6142, intensity: 1.6 },
+    ground: { floor: 'grass', medallion: 'stone', soil: 'grass', hasPaths: false },
+    motes: { color: 0xb9f0b0, count: 60, size: 0.3 },
   },
   /**
    * Thôn nhà Vương Lâm, không có trận đánh nào. Hình dựng bằng scripts/blender/village.py theo đúng các số này. Nhà xoay lệch vài độ,

@@ -21,7 +21,7 @@ interface PauseOverlayProps {
 type OpenDialog = 'settings' | 'stats' | 'quickStats' | null;
 
 /**
- * Tạm dừng bằng phím Esc, nút ở mép trên, hoặc tự động khi rời cửa sổ. Lúc đang chọn công pháp thì engine bỏ qua
+ * Tạm dừng bằng phím Esc, nút ở góc phải trên, hoặc tự động khi rời cửa sổ. Lúc đang chọn công pháp thì engine bỏ qua
  * lệnh dừng, vì game đã đứng yên. Chỉ mount khi đang trong ván hoặc ở thôn. Các panel bên cạnh vẫn bấm được khi đang dừng.
  */
 export function PauseOverlay({ bus, strings, isInVillage }: PauseOverlayProps) {

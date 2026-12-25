@@ -335,6 +335,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Đấu trường', goal: 'Cỏ, lau và cây lay mạnh nhẹ, nhanh chậm', file: SURFACE_DATA, symbols: ['WIND'] },
   { group: 'Đấu trường', goal: 'Đèn lồng sáng bao nhiêu, nhấp nháy bao nhiêu', file: SURFACE_DATA, symbols: ['LANTERN'], note: 'Chỗ đặt đèn ở scripts/blender/village.py, cột đèn phải có trong pillars của thon_que.' },
   { group: 'Đấu trường', goal: 'Thôn ban đêm: màu trời, trăng, cảnh vật tối bao nhiêu, đèn lồng sáng bao nhiêu', file: ARENA_DATA, symbols: ['ARENAS'], note: 'Trường night của thon_que. Nhân vật sáng tối theo sun và ambient, cảnh vật tối thêm theo scenery.' },
+  { group: 'Đấu trường', goal: 'Mũi tên chỉ đường trong thôn: cỡ, khoảng cách, lúc nào mờ', file: 'src/data/story.ts', symbols: ['GOAL_ARROW'] },
   { group: 'Đấu trường', goal: 'Thôn tối từ đoạn nào của cốt truyện', file: 'src/data/story.ts', symbols: ['NIGHT_FLAG', 'VILLAGE_TIMES'] },
   { group: 'Đấu trường', goal: 'Đom đóm, bụi nắng: màu, số lượng, cỡ', file: ARENA_DATA, symbols: ['ARENAS'], note: 'Trường motes của từng sân.' },
   { group: 'Đấu trường', goal: 'Sàn đá loang đậm nhạt', file: ARENA_MODEL, symbols: ['TINT_STRENGTH'], note: '0 là tắt, khi đó dễ thấy ô sàn lặp lại.' },

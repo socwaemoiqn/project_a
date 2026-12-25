@@ -4699,7 +4699,7 @@ li.battle-slot:not([data-skill]) {
     display: none;
   }
 
-  /* Nút nhỏ ở góc trái và nút tạm dừng cạnh thanh tiến trình, cùng một kiểu. */
+  /* Nút nhỏ ở góc trái và nút tạm dừng ở góc phải, cùng một kiểu. */
   .hud-toggle,
   .pause-button {
     color: var(--text);
@@ -4735,8 +4735,14 @@ li.battle-slot:not([data-skill]) {
   }
 
   .pause-button {
-    top: 26px;
-    left: calc(50% + 242px);
+    top: 14px;
+    right: 14px;
+    left: auto;
+  }
+
+  /* Nút Debug nằm dưới nút tạm dừng. */
+  .right-column {
+    top: calc(14px + 54px * var(--hud-scale, 1));
   }
 
   .boss-bar {

@@ -46,13 +46,12 @@ Rừng gần thôn giữ tông tối riêng. Đóng gói cho Android và iOS đ�
 - Không làm ngày đêm chuyển dần theo thời gian: bóng đã tính sẵn theo một hướng nắng.
 - Sân đấu ban đêm để sau, khi người dùng yêu cầu. Phải thử kỹ vùng cảnh báo đỏ.
 
-### Đợt 3: sân đấu và chỉ đường
+### Đợt 3: sân đấu và chỉ đường (bản 0.61.0)
 
-- [ ] Vật liệu mới và hạt linh khí cho các sân.
-- [ ] Mũi tên quanh chân chỉ tới cha, mờ dần khi tới gần.
-- [ ] Nút tạm dừng ở góc phải trên, nút Debug dời chỗ.
-
-- [ ] Bật vân nổi cho hai sân (`ground` trong `ARENAS`), xuất lại mô hình với loại vân ở kênh alpha.
+- [x] Vật liệu mới và hạt linh khí cho các sân.
+- [x] Mũi tên quanh chân chỉ tới cha, mờ dần khi tới gần. Nói chuyện xong thì chỉ ra cổng thôn.
+- [x] Nút tạm dừng ở góc phải trên, nút Debug dời xuống dưới nó.
+- [x] Bật vân nổi cho hai sân (`ground` trong `ARENAS`), xuất lại mô hình với loại vân ở kênh alpha.
 
 ## Tiêu chí xong
 

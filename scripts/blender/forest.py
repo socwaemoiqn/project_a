@@ -85,4 +85,5 @@ for _ in range(90):   # viền nền đá cổ
 for x,z,w,d in [(x,z,s,s) for x,z,s,_ in TREES+ROCKS]+list(LOGS):
     for _ in range(12):
         a=R.uniform(0,6.28); tuft(x+math.cos(a)*(w/2+.12)*1.1,z+math.sin(a)*(d/2+.12)*1.1,.8)
+tag(ST,[('stone',s) for s in STONE]+[('grass',MOSS)]); tag(WO,[('wood',b) for b in BARK]+[('grass',MOSS)]); tag(CA,'leaf')
 export_props(out,((ST,'stone'),(WO,'wood'),(CA,'canopy'),(LE,'leaves'),(GR,'grass')),shade=(ST,WO,CA,LE))

@@ -329,10 +329,9 @@ for _ in range(1100):
     x,z=R.uniform(-43,43),R.uniform(-43,43)
     if max(abs(x),abs(z))>H+.6 and (abs(x)>2.6 or z>0): tuft(x,z,1.2)
 TONES=[(k,col) for k,cols in (('thatch',STRAW),('plaster',[MUD]+[c(s[3]) for s in STALLS]),('wood',TIMBER+BARK),('dirt',EARTH+[SOIL]),('stone',GREY+[c('#4a5056'),c('#626a70')]),('leaf',GREEN)) for col in cols]
-hue=lambda q:[v/(sum(q[:3]) or 1) for v in q[:3]]
 def kind(name,q):
     """Vân bề mặt của một mặt. Mesh có nhiều loại thì đoán theo sắc màu, vì màu gốc chỉ bị nhân sáng tối."""
-    if name in ('house','path'): return layer(min(TONES,key=lambda t:sum((a-b)**2 for a,b in zip(hue(t[1]),hue(q))))[0])
+    if name in ('house','path'): return nearest(TONES,q)
     return {'stone':layer('stone'),'wood':layer('wood'),'canopy':layer('leaf')}.get(name,1)
 def tiles(parts,size=22):
     """Chia mỗi mesh theo ô vuông, để camera chỉ vẽ phần thôn đang thấy."""

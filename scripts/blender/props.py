@@ -98,4 +98,6 @@ for _ in range(130):   # cỏ mọc sát chân tường phía trong
 for px,pz,s in ((-7.5,-7,.7),(7.5,-7,.7),(-7.5,7,.7),(7.5,7,.7),(0,-13.5,.95),(-13.5,-11.5,.65),(13.5,-11.5,.65),(-13.5,11.5,.65),(13.5,11.5,.65)):
     for _ in range(9):
         k=R.uniform(-s,s); e=(s+.03)*R.choice((-1,1)); tuft(*((px+k,pz+e) if R.random()<.5 else (px+e,pz+k)),k=.6)
+B_=buildings
+tag(ST,[('stone',A),('stone',B),('stone',C),('stone',B_.TILE),('stone',B_.TILE2),('stone',B_.RIDGE),('leaf',MOSS),('wood',B_.WOOD),('wood',B_.WOOD2),('plaster',B_.WALL),(None,B_.GOLD)])
 export_props(out,((ST,'stone'),(BA,'bamboo'),(LE,'leaves'),(GR,'grass'),(GL,'glow')),shade=(ST,BA,LE,GL))

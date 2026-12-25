@@ -1,11 +1,12 @@
 /**
- * @file Người trong thôn: vẽ người cha bằng bảng dáng, dấu vàng trên đầu khi có chuyện mới, và không cho người chơi đứng chồng lên.
+ * @file Người trong thôn: vẽ người cha bằng bảng dáng, dấu vàng trên đầu khi có chuyện mới, mũi tên chỉ tới ông hoặc cổng thôn, và không cho người chơi đứng chồng lên.
  * Chỉ có hình và khoảng cách, không có luật truyện. `StoryFlow` cập nhật; vị trí và bảng dáng ở `NPCS` trong src/data/story.ts.
  */
 import * as THREE from 'three';
-import { NPCS } from '../../data/story';
+import { NPCS, VILLAGE } from '../../data/story';
 import { createPartMesh, setCellUv, type Facing } from '../character/CharacterPartsFactory';
 import { configureSheetTexture, publicUrl } from '../core/AssetRegistry';
+import { GoalArrow } from './GoalArrow';
 
 /** Dấu báo có chuyện mới: cao bao nhiêu trên mặt sàn, cỡ, và nhịp nhấp nhô. */
 const MARK = { height: 2.95, size: 0.62, bob: 0.09, speed: 3.2 } as const;
@@ -16,7 +17,7 @@ const TURN_THRESHOLD = 0.4;
 
 export class VillageScene {
   readonly group = new THREE.Group();
-  /** Hiện dấu vàng trên đầu người cha. */
+  /** Cha có chuyện mới: hiện dấu vàng trên đầu ông và mũi tên chỉ tới ông. Không thì mũi tên chỉ ra cổng. */
   hasNews = false;
 
   private readonly npc = NPCS.father;
@@ -24,6 +25,7 @@ export class VillageScene {
   private readonly billboard = new THREE.Group();
   private readonly mesh = createPartMesh('father');
   private readonly mark: THREE.Mesh;
+  private readonly arrow = new GoalArrow();
   private facing: Facing = -1;
   private time = 0;
 
@@ -46,7 +48,7 @@ export class VillageScene {
     this.billboard.add(this.mesh, this.mark);
     this.root.add(shadow, this.billboard);
     this.root.position.set(position.x, 0, position.z);
-    this.group.add(this.root);
+    this.group.add(this.root, this.arrow.mesh);
   }
 
   /** Tải bảng dáng. Hỏng thì trả về false, và người cha chỉ còn dấu trên đầu cùng cái bóng. */
@@ -87,6 +89,7 @@ export class VillageScene {
   update(dt: number, player: Readonly<THREE.Vector3>, orientation: THREE.Quaternion): void {
     this.time += dt;
     this.billboard.quaternion.copy(orientation);
+    this.arrow.update(dt, player, this.hasNews ? this.root.position : VILLAGE.gate);
     const isNear = this.isNear(player);
     // Tới gần thì đã có nút nói chuyện, dấu chỉ che mất người chơi đứng phía sau.
     this.mark.visible = this.hasNews && !isNear;

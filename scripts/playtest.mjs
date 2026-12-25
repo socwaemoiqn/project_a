@@ -1168,6 +1168,47 @@ test('cốt truyện: đi trọn một vòng thôn, thoại, cổng, rừng, thu
   assert.equal(await isNight(page), false);
 });
 
+test('thôn: mũi tên chỉ tới cha, mờ rồi ẩn khi tới gần, nghe xong thì chỉ ra cổng; nút tạm dừng ở góc phải trên và không đè nút Debug', async (page) => {
+  await enterVillage(page);
+  /** Mũi tên lệch bao nhiêu radian so với hướng tới đích, null là đang ẩn. */
+  const arrow = (goal) => page.evaluate(({ x, z }) => {
+    const { mesh } = engine.village.arrow;
+    if (!mesh.visible) return null;
+    const { position } = engine.player;
+    const pointing = Math.atan2(mesh.position.x - position.x, mesh.position.z - position.z);
+    const nose = Math.atan2(-Math.sin(mesh.rotation.y), -Math.cos(mesh.rotation.y));
+    const wanted = Math.atan2(x - position.x, z - position.z);
+    return { off: Math.max(Math.abs(pointing - wanted), Math.abs(nose - wanted)), opacity: mesh.material.opacity };
+  }, goal);
+  const stand = async (x, z) => {
+    await page.evaluate(([x, z]) => engine.player.position.set(x, 0, z), [x, z]);
+    await page.waitForTimeout(150);
+  };
+  const father = { x: -17.4, z: -10.2 };
+  await stand(5, 4);
+  const far = await arrow(father);
+  assert.ok(far.off < 0.01 && far.opacity > 0.9, JSON.stringify(far));
+  await stand(-13, -9);
+  assert.ok((await arrow(father)).opacity < 0.6);
+  await talkToFather(page);
+  assert.equal(await arrow(father), null);
+  await hearAll(page);
+  await stand(5, 4);
+  assert.ok((await arrow({ x: 0, z: -31 })).off < 0.01);
+  const box = await page.locator('.pause-button').boundingBox();
+  const { width } = page.viewportSize();
+  assert.ok(box.y < 30 && width - box.x - box.width < 30, JSON.stringify(box));
+  await page.evaluate(() => engine.bus.emit('cmd:start', { stage: 'rung_thon' }));
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING');
+  for (const hudScale of [0.7, 1.3]) {
+    await page.evaluate((hudScale) => engine.bus.emit('cmd:settings', { hudScale }), hudScale);
+    await page.waitForTimeout(150);
+    const pause = await page.locator('.pause-button').boundingBox();
+    const debug = await page.locator('.debug-toggle').boundingBox();
+    assert.ok(debug.y >= pause.y + pause.height, JSON.stringify({ hudScale, pause, debug }));
+  }
+});
+
 test('thôn: đổi ngày đêm trong cài đặt có tác dụng ngay, được lưu, và không theo vào ải', async (page) => {
   await enterVillage(page);
   await page.waitForSelector('.pause-button');

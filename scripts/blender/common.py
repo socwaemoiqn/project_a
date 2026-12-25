@@ -78,6 +78,16 @@ def material(name, noise=0, moss=None, tile=0):
 # Vân bề mặt: thứ tự phải trùng SURFACES trong src/data/surfaces.ts. Alpha 1 là không có vân.
 SURFACES=('stone','wood','thatch','dirt','grass','leaf','plaster','water')
 def layer(name): return SURFACES.index(name)/8
+def hue(q): return [v/(sum(q[:3]) or 1) for v in q[:3]]
+def nearest(tones,q):
+    """Alpha loại vân của màu q, đoán theo sắc màu gần nhất trong tones [(loại, màu)], vì màu gốc chỉ bị nhân sáng tối. Loại None là không có vân."""
+    k=min(tones,key=lambda t:sum((a-b)**2 for a,b in zip(hue(t[1]),hue(q))))[0]; return layer(k) if k else 1
+def tag(m,tones):
+    """Ghi loại vân cho từng mặt của mesh. tones là tên một loại, hoặc danh sách cho nearest."""
+    at=0
+    for f in m.f:
+        k=layer(tones) if isinstance(tones,str) else nearest(tones,m.c[at])
+        m.c[at:at+len(f)]=[(*q[:3],k) for q in m.c[at:at+len(f)]]; at+=len(f)
 AREA=84   # cạnh vùng bóng phủ, phải bằng SHADOW_AREA trong arenaModel.ts
 SUN=(-5,10,5.5)   # hướng nắng mặc định, phải bằng sun.from của sân trong arenas.ts
 def cpu(sc,samples):

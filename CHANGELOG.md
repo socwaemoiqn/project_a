@@ -4,6 +4,12 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.61.0 - 2026-12-26 01:18 - Sân đấu có chất liệu, mũi tên chỉ đường
+
+- [Giao diện] Đá, gỗ, mái ngói, cỏ và cây ở Hậu sơn và Rừng gần thôn có vân nổi, cỏ và cây lay theo gió. Linh khí bay lơ lửng quanh nhân vật.
+- [Tính năng] Trong thôn có mũi tên vàng quanh chân chỉ tới cha, hoặc ra cổng thôn khi đã nói chuyện xong. Tới gần thì mờ dần.
+- [Giao diện] Nút tạm dừng dời lên góc phải trên, nút Debug nằm ngay dưới.
+
 ## 0.60.0 - 2026-12-26 01:06 - Thôn ban đêm
 
 - [Tính năng] Thắng Rừng gần thôn rồi trở về thì trời đã tối: trăng xanh, đèn lồng và cửa sổ sáng rõ, đom đóm, ao phản chiếu ánh trăng.

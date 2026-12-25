@@ -1066,6 +1066,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Số liệu không nằm ở đây mà ở surfaces.ts.', 'Hướng lấp lánh trên nước: GLINT trong createWaterMaterial.'],
     related: ['src/data/surfaces.ts', 'src/engine/sandbox/arenaModel.ts'],
   },
+  'src/engine/sandbox/GoalArrow.ts': {
+    summary: 'Mũi tên vàng quanh chân người chơi trong thôn, chỉ tới cha hoặc cổng thôn.',
+    tweaks: ['Cỡ, khoảng cách, nhấp nhô, lúc nào mờ: GOAL_ARROW trong story.ts.', 'Hình mũi tên: paintArrow.'],
+    related: ['src/data/story.ts', 'src/engine/sandbox/VillageScene.ts'],
+  },
   'src/engine/sandbox/ArenaAmbience.ts': {
     summary: 'Đèn lồng (quầng sáng và vài đèn thật dời theo người chơi), đom đóm và bụi nắng của sân.',
     tweaks: ['Màu và độ sáng của đèn: LANTERN trong surfaces.ts. Số đèn thật: lamps trong graphics.ts.', 'Vùng hạt bay quanh người chơi: FIELD.'],

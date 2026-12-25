@@ -35,6 +35,15 @@ export const VILLAGE: VillageDefinition = {
   stage: 'rung_thon',
 };
 
+/** Mũi tên quanh chân người chơi chỉ tới việc cần làm. Khoảng cách tính theo đơn vị world. */
+export const GOAL_ARROW = {
+  size: 1.15, height: 0.07, opacity: 0.95,
+  /** Cách người chơi bao xa, nhấp nhô bao nhiêu và nhanh chậm. */
+  radius: 1.7, bob: 0.12, speed: 4.5,
+  /** Còn cách đích `full` thì bắt đầu mờ, tới `gone` thì ẩn hẳn. */
+  fade: { full: 7, gone: 3 },
+} as const;
+
 export type NpcId = 'father';
 
 export interface NpcDefinition {
