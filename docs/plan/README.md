@@ -9,8 +9,8 @@ Cập nhật: 2026-12-25. Đây là mục lục và thứ tự làm. Mỗi phase
 | 1-4 | Nhân vật, chiến đấu, bầy quái, kỹ năng, lên cấp, boss, vòng chơi | | | Xong. Phase 4 đã commit ở bản 0.16.1 |
 | [5](phase-05-luu-tru-cai-dat-am-thanh.md) | Lưu dữ liệu, kỷ lục, cài đặt, nhạc nền, bảng tổng kết chi tiết, bài chơi thử tự động | Vừa | 4 | Xong. Bản 0.24.0 |
 | [5B](phase-05b-nen-mo-rong.md) | Nền mở rộng: gỡ những chỗ đang viết cứng trước khi thêm tính năng | Vừa | 5 | Xong, bản 0.27.1 và 0.27.2 |
-| [6](phase-06-boss-giai-doan-2-tinh-anh.md) | Boss giai đoạn 2, tinh anh, rương thưởng, Phản đạn, Thẻ Nghịch Thiên, hình boss mới | Lớn | 5B | Đang làm. Xong đợt 1 (boss giai đoạn 2, Phản đạn) ở bản 0.32.0, đợt 2 (tinh anh, rương) ở bản 0.33.0, đợt 3 (Thẻ Nghịch Thiên) ở bản 0.35.0. Hình boss mới ở bản 0.37.0, tuyệt kỹ của boss ở bản 0.38.0 |
-| [6B](phase-06b-kho-ky-nang.md) | Kho kỹ năng mở dần, chọn bộ kỹ năng trước màn, chiêu mới từng đợt | Lớn | 6 | Chưa làm |
+| [6](phase-06-boss-giai-doan-2-tinh-anh.md) | Boss giai đoạn 2, tinh anh, rương thưởng, Phản đạn, Thẻ Nghịch Thiên, hình boss mới | Lớn | 5B | Xong. Đợt 1 (boss giai đoạn 2, Phản đạn) ở bản 0.32.0, đợt 2 (tinh anh, rương) ở bản 0.33.0, đợt 3 (Thẻ Nghịch Thiên) ở bản 0.35.0. Hình boss mới ở bản 0.37.0, tuyệt kỹ của boss ở bản 0.38.0 và 0.41.0 |
+| [6B](phase-06b-kho-ky-nang.md) | Kho kỹ năng mở dần, chọn bộ kỹ năng trước màn, chiêu mới từng đợt | Lớn | 6 | Đang làm. Xong chọn hai chiêu cho E và R cùng bảy chiêu mới (0.47.0 đến 0.49.0), bốn ô mỗi ván (0.50.0). Còn kho mở dần, chọn 6 kỹ năng thường trước màn |
 | [8](phase-08-chon-map-loading.md) | Chọn map, thông tin map, màn hình loading, cảnh boss xuất hiện | Lớn | 5, 6 | Chưa làm |
 | [8B](phase-08b-chuong-1-ban-nho.md) | Bản nhỏ của Chương 1 để thử xem có vui không | Vừa | 8 | Chưa làm |
 | [9A](phase-09a-tien-tu-luyen.md) | Tiền, tu luyện, cảnh giới Ngưng Khí, Thiên Nghịch Châu, mở khoá nhân vật và skin | Vừa | 5, 5B, 8B | Chưa làm |
@@ -98,6 +98,7 @@ File đi kèm:
 - Ngày 2026-12-24: có kho kỹ năng mở dần theo tiến trình. Trước màn chọn 2 kỹ năng đặc biệt (E, R) và tối đa 6 kỹ năng thường, trong ván học được tối đa 4. Làm sau Phase 6, bảng chọn làm trước nhưng phát hành cùng nhóm chiêu mới đầu tiên ([Phase 6B](phase-06b-kho-ky-nang.md)).
 - Ngày 2026-12-24: có ba cây bị động Thể Tu, Thần Thông, Đạo Tâm, mỗi cây 12 đến 15 nút và một nút lớn đổi cách chơi ở cuối. Điểm từ đột phá và hạ boss, giữ vĩnh viễn, tẩy miễn phí. Đầy cây chủ yếu thưởng hình ảnh và danh hiệu ([Phase 9C](phase-09c-cay-bi-dong.md)).
 - Ngày 2026-12-25: có co-op 2 người theo phòng, làm sau Phase 8 và Chương 1, bắt đầu bằng bản thử hai người chạy và đánh chung một sân. Một người làm chủ phòng, hai máy nối thẳng. Lên cấp không dừng game, XP chung, đồ rơi riêng, gục thì đồng đội cứu ([Phase 16](phase-16-co-op-2-nguoi.md)).
+- Ngày 2026-12-25: giữ nguyên độ khó của bản 0.51.1, dù máy chơi thử chết nhiều hơn và hạ boss chậm hơn mục tiêu. Số đo ở [backlog](backlog.md).
 
 ## Điều cần chốt sớm
 

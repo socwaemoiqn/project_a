@@ -1,12 +1,12 @@
 # Phase 6: Boss giai đoạn 2, tinh anh và Thẻ Nghịch Thiên
 
-**Mục tiêu:** trận boss có cao trào, và 10 phút của Màn 1 có các mốc đáng chờ thay vì chỉ là đợt quái đông dần.
+**Mục tiêu:** trận boss có cao trào, và Màn 1 (8 phút từ bản 0.50.0) có các mốc đáng chờ thay vì chỉ là đợt quái đông dần.
 
 **Cần có trước:** Phase 5B, vì đòn nhiều vùng cảnh báo, Thẻ Nghịch Thiên và rương đều dùng phần nền ở đó. **Cỡ:** lớn.
 
 ## Hiện trạng
 
-- Đợt 1 xong ở bản 0.32.0: boss giai đoạn 2 và Phản đạn. Đợt 2 xong ở bản 0.33.0: tinh anh và rương. Thẻ Nghịch Thiên chưa làm.
+- Đợt 1 xong ở bản 0.32.0: boss giai đoạn 2 và Phản đạn. Đợt 2 xong ở bản 0.33.0: tinh anh và rương. Đợt 3 xong ở bản 0.35.0: Thẻ Nghịch Thiên. Cả phase đã xong.
 - Hạng `elite` đang dùng cho Thạch Ma, là quái thường ra theo đợt. Tinh anh giữa màn cần tên khác trong code, ví dụ `champion`, để không lẫn.
 - `ItemSystem` không rơi thêm khi sân đã có 8 vật phẩm. Rương không được mất vì giới hạn này.
 

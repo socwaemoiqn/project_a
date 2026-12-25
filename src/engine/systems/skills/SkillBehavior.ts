@@ -6,12 +6,14 @@ import type * as THREE from 'three';
 import type { StatId } from '../../../data/stats';
 import type { SkillBase, SkillId } from '../../../data/skills';
 import type { CharacterController } from '../../character/CharacterController';
+import type { ArenaBuilder } from '../../sandbox/ArenaBuilder';
 import type { VFXManager } from '../../sandbox/VFXManager';
 import type { CombatSystem } from '../CombatSystem';
 import type { SkillSprites } from './SkillSprites';
 
 export interface SkillBehaviorContext {
   player: CharacterController;
+  arena: ArenaBuilder;
   combat: CombatSystem;
   vfx: VFXManager;
   stats: Readonly<Record<StatId, number>>;

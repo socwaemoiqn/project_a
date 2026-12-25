@@ -10,7 +10,7 @@ Người dùng đồng ý hướng này ngày 2026-12-24. Danh sách chiêu mớ
 
 - **Kho kỹ năng** mở dần theo tiến trình: thắng màn, qua chương, hạ boss. Giáng Long Chưởng và Bát Hoang Lục Hợp có sẵn trong kho.
 - **Trước màn chọn** 2 kỹ năng đặc biệt cho phím E và R, và tối đa 6 kỹ năng thường. Phím Q giữ chiêu riêng của nhân vật.
-- **Trong màn**, thẻ lên cấp chỉ ra kỹ năng thường đã chọn, và mỗi ván học được tối đa 4 trong số đó (hiện là 3). Ô E mở ở cấp 3, ô R mở ở cấp 5, dù đặt chiêu nào vào ô đó.
+- **Trong màn**, thẻ lên cấp chỉ ra kỹ năng thường đã chọn, và mỗi ván học được tối đa 4 trong số đó (đã có từ 0.50.0). Ô E mở ở cấp 3, ô R mở ở cấp 5, dù đặt chiêu nào vào ô đó.
 - **Kỹ năng tối thượng** đi theo kỹ năng thường, không chọn riêng.
 - Game **nhớ bộ đã chọn**.
 - Làm bảng chọn với các kỹ năng hiện có trước, nhưng phát hành cùng nhóm chiêu mới đầu tiên. Sau đó thêm chiêu mới từng đợt 2 đến 3 chiêu để người dùng duyệt hình.
@@ -69,6 +69,9 @@ Người dùng đồng ý hướng này ngày 2026-12-24. Danh sách chiêu mớ
 - [ ] Bài chơi thử tự động đi qua được bảng chọn.
 
 ### 4. Đợt chiêu mới đầu tiên
+
+Định Thân Thuật, Hoán Vũ và năm kỹ năng thường mới đã xong ở 0.47.0 đến 0.49.0. Các ô dưới đây tính cho Tàn Dạ và Lưu Nguyệt.
+
 - [ ] Người dùng duyệt danh sách và cách đánh của từng chiêu ở mục "Chiêu mới đề xuất".
 - [ ] Làm từng nhóm 2 đến 3 chiêu, cho người dùng xem hình rồi mới làm nhóm sau.
 - [ ] Mỗi nhóm: chạy máy chơi thử (skill `balance-game`) với nhiều bộ khác nhau.

@@ -728,7 +728,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/systems/skills/MeteorBehavior.ts', 'src/engine/systems/skills/GroundDiscs.ts'],
   },
   'src/engine/systems/skills/SealBehavior.ts': {
-    summary: 'Kiểu kỹ năng đặt ấn quanh người, quái giẫm vào thì nổ (Phá Diệt Cấm), dạng tối thượng nổ dây chuyền.',
+    summary: 'Kiểu kỹ năng đặt ấn quanh người, luôn trong sân, quái giẫm vào thì nổ (Phá Diệt Cấm), dạng tối thượng nổ dây chuyền.',
     tweaks: ['Quái vào sâu bao nhiêu thì nổ: TRIGGER.', 'Số ấn, thời gian nằm lại và khoảng cách đặt nằm ở skills.json.'],
     related: ['src/engine/systems/skills/SkillBehavior.ts', 'src/engine/systems/skills/SealArt.ts', 'src/engine/systems/CombatSystem.ts'],
   },

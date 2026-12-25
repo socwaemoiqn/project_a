@@ -1,5 +1,6 @@
 /**
  * @file Kiểu kỹ năng đặt ấn: rải ấn cấm chế quanh nhân vật, quái giẫm vào thì nổ; dạng tối thượng nối các ấn để nổ dây chuyền.
+ * Ấn luôn nằm trong phần sân đi lại được (`ArenaBuilder.halfSize`), kể cả lúc rào của boss thu hẹp sân.
  * `SkillSystem` tạo, hình vẽ ở `SealArt`, sát thương đi qua `CombatSystem.blast`. Số liệu ở skills.json.
  */
 import type * as THREE from 'three';
@@ -13,6 +14,12 @@ import { SkillBehavior, type SkillBehaviorContext } from './SkillBehavior';
 const TRIGGER = 0.5;
 /** Góc giữa hai ấn đặt liền nhau. Góc vàng thì các ấn trải đều quanh người. */
 const GOLDEN_ANGLE = 2.39996;
+
+/** Toạ độ vượt mép sân thì dội ngược vào trong, để các ấn không dồn thành hàng ở mép. */
+const bounceInside = (value: number, limit: number): number => {
+  const excess = Math.abs(value) - limit;
+  return excess > 0 ? Math.sign(value) * (limit - excess) : value;
+};
 
 /** Một ấn đang nằm trên sàn. */
 class Seal implements Poolable {
@@ -64,17 +71,18 @@ export class SealBehavior extends SkillBehavior<SealLevel, SealSkill> {
   }
 
   private place(level: number): void {
-    const { player, stats } = this.context;
+    const { player, stats, arena } = this.context;
     const { minDistance, maxDistance } = this.skill;
     const { damage, cooldown, count, radius, link = 0 } = this.statsAt(level);
+    const limit = arena.halfSize - radius * TRIGGER;
     for (let i = 0; i < count; i++) {
       const seal = this.seals.acquire();
       if (!seal) break;
       const angle = this.placed * GOLDEN_ANGLE;
       const distance = minDistance + (maxDistance - minDistance) * ((this.placed * 0.618) % 1);
       this.placed++;
-      seal.x = player.position.x + Math.cos(angle) * distance;
-      seal.z = player.position.z + Math.sin(angle) * distance;
+      seal.x = bounceInside(player.position.x + Math.cos(angle) * distance, limit);
+      seal.z = bounceInside(player.position.z + Math.sin(angle) * distance, limit);
       seal.age = 0;
       seal.damage = damage * stats.damage;
       seal.radius = radius;
@@ -85,11 +93,11 @@ export class SealBehavior extends SkillBehavior<SealLevel, SealSkill> {
     this.startCooldown(cooldown, true);
   }
 
-  /** Trả về true khi ấn đã nổ hoặc hết hạn. */
+  /** Trả về true khi ấn đã nổ, hết hạn, hoặc nằm ngoài rào vừa khép lại. */
   private advance(seal: Seal, dt: number): boolean {
     seal.age += dt;
     seal.fuse -= dt;
-    if (seal.age >= this.skill.life) return true;
+    if (seal.age >= this.skill.life || Math.max(Math.abs(seal.x), Math.abs(seal.z)) > this.context.arena.halfSize) return true;
     const isTripped = seal.age >= this.skill.armTime
       && this.context.combat.findTargets(seal.x, seal.z, seal.radius * TRIGGER, this.near) > 0;
     if (!isTripped && seal.fuse > 0) return false;

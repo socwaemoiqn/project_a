@@ -2033,6 +2033,49 @@ test('Phá Diệt Cấm: khắc xong mới nổ, tối thượng nổ lan sang �
   assert.equal(await page.evaluate(() => engine.skills.behaviors.pha_diet_cam.seals.active.length), 1);
 });
 
+test('Phá Diệt Cấm: đứng sát góc sân thì ấn vẫn nằm trong sân, rào của boss khép lại thì ấn ngoài rào bị bỏ', async (page) => {
+  await start(page);
+  const run = await page.evaluate(() => {
+    const { player, arena, skills } = engine;
+    const behavior = skills.behaviors.pha_diet_cam;
+    cancelAnimationFrame(engine.frame);
+    const reach = () => Math.max(...behavior.seals.active.map(({ x, z }) => Math.max(Math.abs(x), Math.abs(z))));
+    const fill = (half) => {
+      behavior.reset();
+      player.position.set(half - 0.4, 0, half - 0.4);
+      while (behavior.seals.active.length < behavior.skill.limit) behavior.place(5);
+      return reach();
+    };
+    const half = arena.halfSize;
+    const wide = fill(half);
+    arena.confine(11);
+    for (const seal of [...behavior.seals.active]) if (behavior.advance(seal, 0)) behavior.seals.release(seal);
+    const left = behavior.seals.active.length > 0 ? reach() : 0;
+    const narrow = fill(11);
+    arena.confine();
+    return { half, wide, left, narrow };
+  });
+  assert.ok(run.wide <= run.half, `ấn ở ${run.wide}, mép sân ${run.half}`);
+  assert.ok(run.left <= 11 && run.narrow <= 11, JSON.stringify(run));
+});
+
+test('lực đẩy: đòn nhẹ trúng sau không xoá lực đẩy của đòn mạnh, đòn mạnh thì thay được đòn nhẹ', async (page) => {
+  await start(page);
+  const run = await page.evaluate(() => {
+    engine.spawner.burst(1);
+    const [enemy] = engine.enemies.active;
+    cancelAnimationFrame(engine.frame);
+    const push = (...hits) => {
+      enemy.spawn('am_hon', 0, 0, { hp: 1000, damage: 1, speed: 1 });
+      for (const [directionX, knockback] of hits) enemy.receiveHit({ damage: 1, directionX, directionZ: 0, knockback });
+      return enemy.knockback.x;
+    };
+    return { strong: push([1, 8]), burnAfter: push([1, 8], [1, 0]), weakAfter: push([1, 8], [-1, 2]), strongAfter: push([1, 2], [-1, 8]) };
+  });
+  assert.ok(run.strong > 0);
+  assert.deepEqual([run.burnAfter, run.weakAfter, run.strongAfter], [run.strong, run.strong, -run.strong]);
+});
+
 test('Luyện Hồn: hồn tự rẽ theo quái, tối thượng trói con chạm phải rồi nổ, tinh anh không bị khựng', async (page) => {
   await start(page);
   const single = await strikeOnce(page, 'luyen_hon', 1, [[3, 0], [3, 3], [-8, 0]]);

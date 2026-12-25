@@ -235,7 +235,7 @@ export class SandboxEngine {
     this.items = new ItemSystem({ player, arena, pickups: this.pickups, vfx, numbers, events });
     this.combat = new CombatSystem({ player, enemies, grid, vfx, numbers, events, horde });
     this.skills = new SkillSystem({
-      player, vfx,
+      player, arena, vfx,
       combat: this.combat,
       stats,
       levels: upgrades.skillLevels,

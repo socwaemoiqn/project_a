@@ -89,7 +89,7 @@
 | --- | --- |
 | Số ô lưu | 3 ô, mỗi ô tự lưu |
 | Nhạc lấy từ đâu | Tự tổng hợp theo thang ngũ cung: không lo bản quyền và không tăng dung lượng. Nghe không ưng thì đổi sang file nhạc có giấy phép CC0 |
-| Có lưu giữa ván không | Chưa. Mỗi ván tối đa khoảng 10 phút, còn lưu giữa ván phải ghi cả bầy quái |
+| Có lưu giữa ván không | Chưa. Mỗi ván tối đa khoảng 10 phút, tính cả trận boss, còn lưu giữa ván phải ghi cả bầy quái |
 
 ## Backlog của phase
 

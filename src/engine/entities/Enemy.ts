@@ -298,11 +298,14 @@ export class Enemy implements CombatTarget, Poolable {
     if (!this.isSteadfast) this.stun(HORDE_COMBAT.stagger);
     const length = Math.hypot(hit.directionX, hit.directionZ);
     const push = hit.knockback * (1 - this.definition.knockbackResistance);
-    // Trùng vị trí với nguồn đòn thì không có hướng; văng về phía sau lưng.
-    this.knockback.set(
-      length > 0.001 ? (hit.directionX / length) * push : -this.facing * push,
-      length > 0.001 ? (hit.directionZ / length) * push : 0,
-    );
+    // Đòn nhẹ, như vết cháy, không được xoá lực đẩy còn lại của đòn mạnh vừa trúng.
+    if (push >= this.knockback.length()) {
+      // Trùng vị trí với nguồn đòn thì không có hướng; văng về phía sau lưng.
+      this.knockback.set(
+        length > 0.001 ? (hit.directionX / length) * push : -this.facing * push,
+        length > 0.001 ? (hit.directionZ / length) * push : 0,
+      );
+    }
     if (this.hp <= 0) this.vanish();
     return true;
   }
