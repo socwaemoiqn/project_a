@@ -10,6 +10,7 @@ import { DRAGON_PALM, DRAGON_TURNS } from '../../data/dragonPalm';
 import { ENEMIES, HORDE, type BossId } from '../../data/enemies';
 import { GRAPHICS } from '../../data/graphics';
 import { PROLOGUE } from '../../data/prologue';
+import { NIGHT_FLAG } from '../../data/story';
 import { SPRITE_EFFECT_PREVIEW_DISTANCE, type SpriteEffectId } from '../../data/spriteEffects';
 import type { Settings } from '../../data/settings';
 import { BOSS_FLOW, STAGES } from '../../data/stages';
@@ -367,8 +368,10 @@ export class SandboxEngine {
       warmUp: () => this.graphics.render(this.scene, camera),
       onSharedReady: () => bus.emit('portraits:change', drawEnemyPortraits(this.assets)),
       begin: (id) => {
-        if (id === 'village') this.story.enter();
-        else this.run.start(id);
+        if (id === 'village') {
+          this.refreshNight(); // Sân có thể đã tải sẵn từ trước khi đổi ô lưu.
+          this.story.enter();
+        } else this.run.start(id);
       },
     });
     this.frameContext = this.createFrameContext();
@@ -570,14 +573,30 @@ export class SandboxEngine {
     this.reportTelemetry(realDt);
   };
 
-  /** Màu trời, sương và ánh sáng của sân. */
-  private applyAtmosphere({ skyColor, sun, ambient }: ArenaDefinition): void {
+  /** Trời đang tối: người chơi chọn trong cài đặt, hoặc theo cốt truyện của ô lưu đang dùng. */
+  private get isNight(): boolean {
+    const { villageTime } = this.settings;
+    if (villageTime !== 'story') return villageTime === 'night';
+    return this.saves.loadSlot(this.saves.activeSlot)?.story.includes(NIGHT_FLAG) ?? false;
+  }
+
+  /** Áp dụng lại ngày hoặc đêm. Sân không có ban đêm thì bỏ qua, để không động tới mưa đang rơi trong ván. */
+  private refreshNight(): void {
+    if (this.arena.current.night) this.applyAtmosphere(this.arena.current);
+    this.requestRender();
+  }
+
+  /** Màu trời, sương và ánh sáng của sân, theo ngày hoặc đêm. */
+  private applyAtmosphere(definition: ArenaDefinition): void {
+    const night = definition.night && this.isNight ? definition.night : null;
+    const { skyColor, sun, ambient } = night ?? definition;
+    this.arena.setNight(night);
     this.rain.reset(); // Mưa đang làm tối đèn thì phải trả lại trước.
     this.background.set(skyColor);
     this.view.fog.color.set(skyColor);
     this.view.sun.color.set(sun.color);
     this.view.sun.intensity = sun.intensity;
-    this.view.sunOffset.fromArray(sun.from);
+    this.view.sunOffset.fromArray(definition.sun.from);
     this.skyLight.color.set(ambient.sky);
     this.skyLight.groundColor.set(ambient.ground);
     this.skyLight.intensity = ambient.intensity;
@@ -772,8 +791,9 @@ export class SandboxEngine {
   }
 
   private setSettings(changes: Partial<Settings>): void {
-    const { graphics } = this.settings;
+    const { graphics, villageTime } = this.settings;
     this.settings = this.saves.changeSettings(changes);
+    if (this.settings.villageTime !== villageTime) this.refreshNight();
     if (this.settings.graphics !== graphics) {
       this.applyGraphics();
       this.resize();

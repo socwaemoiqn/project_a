@@ -9,6 +9,7 @@ import type { ChestTierId } from './chests';
 import type { BossId, MinionId } from './enemies';
 import type { RegionId } from './regions';
 import type { GraphicsId } from './graphics';
+import type { VillageTime } from './story';
 import type { SettingSlider } from './settings';
 import type { SpriteEffectId } from './spriteEffects';
 import type { StageId } from './stages';
@@ -253,6 +254,8 @@ export interface Strings {
   settingSliders: Record<SettingSlider, string>;
   graphics: string;
   graphicsLevels: Record<GraphicsId, string>;
+  villageTime: string;
+  villageTimes: Record<VillageTime, string>;
   close: string;
   /** Tên hộp thoại nhật ký thay đổi, cũng là nhãn nút cạnh số version ở menu. */
   changelog: string;
@@ -580,6 +583,8 @@ const vi: Strings = {
   settingSliders: { volume: 'Âm lượng tổng', music: 'Nhạc nền', sfx: 'Hiệu ứng', voice: 'Giọng nói', shake: 'Rung màn hình', hudScale: 'Cỡ HUD trong trận' },
   graphics: 'Đồ hoạ',
   graphicsLevels: { high: 'Cao', balanced: 'Cân bằng' },
+  villageTime: 'Trời ở thôn',
+  villageTimes: { story: 'Theo truyện', day: 'Ngày', night: 'Đêm' },
   close: 'Đóng',
   changelog: 'Có gì mới',
   changelogNote: '',
@@ -899,6 +904,8 @@ const en: Strings = {
   settingSliders: { volume: 'Master volume', music: 'Music', sfx: 'Effects', voice: 'Voices', shake: 'Screen shake', hudScale: 'Battle HUD size' },
   graphics: 'Graphics',
   graphicsLevels: { high: 'High', balanced: 'Balanced' },
+  villageTime: 'Village time',
+  villageTimes: { story: 'Story', day: 'Day', night: 'Night' },
   close: 'Close',
   changelog: "What's new",
   changelogNote: 'Update notes are only available in Vietnamese.',

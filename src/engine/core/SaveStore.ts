@@ -9,7 +9,7 @@ import { GRAPHICS_IDS, type GraphicsId } from '../../data/graphics';
 import { DEFAULT_SETTINGS, SAVE_SLOTS, SETTING_RANGES, type Settings, type SettingSlider } from '../../data/settings';
 import { DEFAULT_LOADOUT, SKILL_IDS, SLOTTED_SPECIAL_IDS, type SkillId, type SpecialLoadout } from '../../data/skills';
 import { DEFAULT_STAGE, STAGE_IDS, type StageId } from '../../data/stages';
-import { STORY_FLAGS, type StoryFlag } from '../../data/story';
+import { STORY_FLAGS, VILLAGE_TIMES, type StoryFlag } from '../../data/story';
 import { MILESTONE_IDS, type MilestoneId } from '../../data/unlocks';
 
 /** Nơi cất chuỗi theo khoá. Bản đóng gói Capacitor hoặc WebView2 chỉ cần thay lớp này. */
@@ -118,6 +118,7 @@ function sanitizeSettings(data: Fields): Settings {
     isInfoEnabled: typeof data.isInfoEnabled === 'boolean' ? data.isInfoEnabled : DEFAULT_SETTINGS.isInfoEnabled,
     hudScale: slider('hudScale'),
     graphics: readId(data.graphics, GRAPHICS_IDS, defaultGraphics()),
+    villageTime: readId(data.villageTime, VILLAGE_TIMES, DEFAULT_SETTINGS.villageTime),
   };
 }
 

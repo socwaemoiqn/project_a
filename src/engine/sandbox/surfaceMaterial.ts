@@ -121,7 +121,7 @@ export class SurfaceMaterial extends THREE.MeshStandardMaterial {
           vec3 dirt = texture(uDetail, vec3(vPlace.zx * SCALE[3], 3.0)).xyz * 2.0 - 1.0;
           // Cỏ nhô cao thì lấn ra đất, nên mép đường lởm chởm như thật thay vì một đường viền.
           float mask = smoothstep(0.36, 0.6, worn + detail.z * 0.24 - dirt.z * 0.1);
-          vec3 earth = mix(vec3(${color(PATH.rim)}), vec3(${color(PATH.color)}), smoothstep(0.4, 0.95, worn));
+          vec3 earth = mix(vec3(${color(PATH.rim)}), vec3(${color(PATH.color)}), smoothstep(0.4, 0.95, worn)) * diffuse; // Cùng màu nhuộm với cả sân, để đêm tối đều.
           #ifdef USE_COLOR
             earth *= vColor.rgb;
           #endif
@@ -138,8 +138,14 @@ export class SurfaceMaterial extends THREE.MeshStandardMaterial {
   }
 }
 
+/** Màu nắng hoặc trăng, và độ sáng của mặt nước. Dùng chung cho mọi mặt nước của sân, đổi được khi trời tối. */
+export interface WaterLight {
+  sun: { value: THREE.Color };
+  tint: { value: THREE.Color };
+}
+
 /** Mặt nước. Kênh đỏ của màu đỉnh là độ sâu: 0 ở mép, 1 ở giữa. */
-export function createWaterMaterial(detail: THREE.DataArrayTexture, clock: SurfaceClock, sun: { color: number; from: readonly [number, number, number] }): THREE.ShaderMaterial {
+export function createWaterMaterial(detail: THREE.DataArrayTexture, clock: SurfaceClock, sunFrom: readonly [number, number, number], light: WaterLight): THREE.ShaderMaterial {
   const { sparkle, drift } = WATER;
   const material = new THREE.ShaderMaterial({
     uniforms: THREE.UniformsUtils.clone(THREE.UniformsLib.fog),
@@ -164,6 +170,7 @@ export function createWaterMaterial(detail: THREE.DataArrayTexture, clock: Surfa
       uniform float uTime;
       uniform vec3 uSun;
       uniform vec3 uSunColor;
+      uniform vec3 uTint;
       varying vec3 vPlace;
       // Nắng thật chiếu từ phía sau camera nên không phản chiếu vào mắt. Lấp lánh dùng hướng riêng, từ phía xa.
       const vec3 GLINT = vec3(-0.25, 0.79, -0.56);
@@ -182,6 +189,7 @@ export function createWaterMaterial(detail: THREE.DataArrayTexture, clock: Surfa
         // Bọt ở mép, nhấp nhô ra vào.
         float edge = depth + b.z * 0.05 + sin(uTime * 0.9 + vPlace.x * 1.3) * 0.012;
         color = mix(color, vec3(${color(WATER.foam)}), smoothstep(0.06, 0.02, edge) * 0.6);
+        color *= uTint;
         float glint = pow(max(0.0, dot(reflect(-GLINT, normal), view)), ${sparkle.sharpness.toFixed(1)});
         gl_FragColor = vec4(color, 1.0);
         #include <tonemapping_fragment>
@@ -193,7 +201,8 @@ export function createWaterMaterial(detail: THREE.DataArrayTexture, clock: Surfa
   });
   material.uniforms.uDetail = { value: detail };
   material.uniforms.uTime = clock;
-  material.uniforms.uSun = { value: new THREE.Vector3(...sun.from).normalize() };
-  material.uniforms.uSunColor = { value: new THREE.Color(sun.color) };
+  material.uniforms.uSun = { value: new THREE.Vector3(...sunFrom).normalize() };
+  material.uniforms.uSunColor = light.sun;
+  material.uniforms.uTint = light.tint;
   return material;
 }

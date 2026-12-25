@@ -3,6 +3,7 @@
  * `arenaModel` tạo cùng sân, `ArenaBuilder` cập nhật mỗi frame. Số liệu ở src/data/surfaces.ts.
  */
 import * as THREE from 'three';
+import type { NightDefinition } from '../../data/arenas';
 import { LANTERN, type MoteField } from '../../data/surfaces';
 import type { SurfaceClock } from './surfaceMaterial';
 
@@ -21,8 +22,12 @@ export class ArenaAmbience {
   private readonly levels: number[] = [];
   private readonly nearest: number[] = [];
   private readonly center = new THREE.Vector2();
+  /** Đèn lồng sáng gấp bao nhiêu lần lúc trời còn sáng. */
+  private power = 1;
+  private readonly haloPower = { value: 1 };
+  private readonly moteColor = new THREE.Color();
 
-  constructor(private readonly lanterns: readonly THREE.Vector3[], motes: MoteField | undefined, private readonly clock: SurfaceClock) {
+  constructor(private readonly lanterns: readonly THREE.Vector3[], private readonly motes: MoteField | undefined, private readonly clock: SurfaceClock) {
     this.group.name = 'ambience';
     if (lanterns.length > 0) {
       this.group.add(this.createHalos());
@@ -35,6 +40,14 @@ export class ArenaAmbience {
       }
     }
     if (motes) this.group.add(this.createMotes(motes));
+  }
+
+  /** Trời tối thì đèn lồng sáng và chiếu xa hơn, đom đóm đổi màu. Null là ban ngày. */
+  setNight(night: NightDefinition | null): void {
+    this.power = night?.lanterns.power ?? 1;
+    this.haloPower.value = night?.lanterns.halo ?? 1;
+    for (const lamp of this.lamps) lamp.distance = LANTERN.distance * (night?.lanterns.reach ?? 1);
+    if (this.motes) this.moteColor.set(night?.motes ?? this.motes.color);
   }
 
   /** Mức đồ hoạ thấp thì ít đèn thật hơn. */
@@ -54,7 +67,7 @@ export class ArenaAmbience {
       if (!isKept && this.levels[i] === 0) this.seats[i] = this.findFreeLantern();
       const current = this.seats[i];
       if (current >= 0) this.lamps[i].position.copy(this.lanterns[current]);
-      this.lamps[i].intensity = LANTERN.intensity * this.levels[i] * flicker(time, current);
+      this.lamps[i].intensity = LANTERN.intensity * this.power * this.levels[i] * flicker(time, current);
     }
   }
 
@@ -89,7 +102,7 @@ export class ArenaAmbience {
     return this.createSprites('halos', seeds, new THREE.Color(LANTERN.color), /* glsl */ `
       vec3 center = aSeed.xyz;
       float size = ${size.toFixed(2)};
-      vStrength = ${strength.toFixed(2)} * (1.0 + ${LANTERN.flicker.toFixed(2)} * (sin(uTime * 7.3 + aSeed.w * 2.1) * 0.6 + sin(uTime * 17.1 + aSeed.w * 5.7) * 0.4));
+      vStrength = ${strength.toFixed(2)} * uPower * (1.0 + ${LANTERN.flicker.toFixed(2)} * (sin(uTime * 7.3 + aSeed.w * 2.1) * 0.6 + sin(uTime * 17.1 + aSeed.w * 5.7) * 0.4));
       // Kéo về phía camera để vỏ đèn không cắt quầng sáng.
       center += normalize(cameraPosition - center) * 0.4;
     `, 'pow(max(0.0, 1.0 - length(vUv)), 2.4)');
@@ -100,7 +113,7 @@ export class ArenaAmbience {
     // Dãy số vô tỉ cho các hạt trải đều mà không cần số ngẫu nhiên.
     for (let i = 0; i < seeds.length; i++) seeds[i] = (Math.floor(i / 4) * STEPS[i % 4] + 0.5) % 1;
     const area = FIELD.size.toFixed(1);
-    return this.createSprites('motes', seeds, new THREE.Color(color), /* glsl */ `
+    return this.createSprites('motes', seeds, this.moteColor.set(color), /* glsl */ `
       vec2 flat2 = aSeed.xy * ${area} + vec2(sin(uTime * 0.31 + aSeed.z * 40.0), cos(uTime * 0.27 + aSeed.w * 40.0)) * 1.4 + uTime * vec2(0.18, 0.05);
       flat2 = mod(flat2 - uCenter, ${area}) - ${(FIELD.size / 2).toFixed(1)} + uCenter;
       vec3 center = vec3(flat2.x, 0.35 + aSeed.z * ${FIELD.height.toFixed(1)} + sin(uTime * 0.8 + aSeed.w * 30.0) * 0.25, flat2.y);
@@ -124,10 +137,11 @@ export class ArenaAmbience {
     geometry.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seeds, 4));
     geometry.instanceCount = seeds.length / 4;
     const mesh = new THREE.Mesh(geometry, new THREE.ShaderMaterial({
-      uniforms: { uTime: this.clock, uCenter: { value: this.center }, uColor: { value: color } },
+      uniforms: { uTime: this.clock, uPower: this.haloPower, uCenter: { value: this.center }, uColor: { value: color } },
       vertexShader: /* glsl */ `
         attribute vec4 aSeed;
         uniform float uTime;
+        uniform float uPower;
         uniform vec2 uCenter;
         varying vec2 vUv;
         varying float vStrength;

@@ -4,6 +4,11 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.60.0 - 2026-12-26 01:06 - Thôn ban đêm
+
+- [Tính năng] Thắng Rừng gần thôn rồi trở về thì trời đã tối: trăng xanh, đèn lồng và cửa sổ sáng rõ, đom đóm, ao phản chiếu ánh trăng.
+- [Tính năng] Cài đặt có mục Trời ở thôn: Theo truyện, Ngày hoặc Đêm. Đổi được ngay khi đang ở trong thôn.
+
 ## 0.59.0 - 2026-12-26 00:37 - Thôn có chất liệu, nước và đèn lồng
 
 - [Giao diện] Đá, gỗ, mái rơm, vách đất, cỏ và lá trong thôn có vân nổi. Đường đất hoà vào cỏ, không còn mép cắt.

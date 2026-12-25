@@ -13,6 +13,23 @@ export type Pillar = readonly [x: number, z: number, size: number, height: numbe
 /** Vật cản chữ nhật (nhà ngoài tường, thân cây đổ trong sân): tâm, bề ngang theo x và bề sâu theo z. */
 export type Building = readonly [x: number, z: number, width: number, depth: number];
 
+/** Ánh sáng ban đêm. Trăng chiếu cùng hướng với nắng của sân, vì bóng của vật đứng yên đã tính sẵn. */
+export interface NightDefinition {
+  skyColor: number;
+  sun: { color: number; intensity: number };
+  ambient: { sky: number; ground: number; intensity: number };
+  /** Màu nhân vào cảnh vật. Đèn của cảnh để khá sáng cho dễ thấy nhân vật, còn cảnh vật tối đi nhờ màu này. */
+  scenery: number;
+  /** Phản chiếu môi trường còn bao nhiêu phần so với ban ngày. */
+  environment: number;
+  /** Màu nhân vào mặt nước, vì nước không nhận đèn của cảnh. */
+  water: number;
+  /** Đèn lồng gấp bao nhiêu lần ban ngày: độ sáng của đèn thật, tầm chiếu, và quầng sáng. */
+  lanterns: { power: number; reach: number; halo: number };
+  /** Màu của hạt bay. */
+  motes: number;
+}
+
 export interface ArenaDefinition {
   /** Nửa cạnh của khu vực hình vuông có thể đi lại, theo đơn vị world. */
   halfSize: number;
@@ -34,6 +51,8 @@ export interface ArenaDefinition {
   motes?: MoteField;
   /** Ánh sáng chung: màu hắt từ trời xuống và từ đất lên. */
   ambient: { sky: number; ground: number; intensity: number };
+  /** Có thì sân này có ban đêm. Khi nào là đêm do `SandboxEngine` quyết. */
+  night?: NightDefinition;
 }
 
 export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
@@ -126,5 +145,15 @@ export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
     ambient: { sky: 0xc4c4dc, ground: 0x6a5a40, intensity: 1.4 },
     ground: { floor: 'grass', medallion: 'stone', soil: 'dirt', hasPaths: true },
     motes: { color: 0xffd27a, count: 80, size: 0.24 },
+    night: {
+      skyColor: 0x18213a,
+      sun: { color: 0xb4c8ff, intensity: 2.6 },
+      ambient: { sky: 0xa4b0dc, ground: 0x50526c, intensity: 2.1 },
+      scenery: 0xa6aecf,
+      environment: 0.4,
+      water: 0x5a6c9c,
+      lanterns: { power: 4.4, reach: 1.6, halo: 2.4 },
+      motes: 0xd6ff7a,
+    },
   },
 };

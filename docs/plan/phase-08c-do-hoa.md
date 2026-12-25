@@ -39,6 +39,13 @@ Rừng gần thôn giữ tông tối riêng. Đóng gói cho Android và iOS đ�
 - [x] Bờ ao tự nhiên, nước động, đống rơm, dốc hai đầu cầu.
 - [x] Đèn lồng nhấp nháy, cây và lau lay gió, đom đóm. Nước giếng tách khỏi nhóm vật phát sáng.
 
+### Thôn ban đêm (bản 0.60.0)
+
+- [x] Bộ ánh sáng đêm (`night` trong `ARENAS`). Trăng cùng hướng với nắng để dùng lại bóng có sẵn.
+- [x] Tự tối theo cốt truyện sau khi thắng Rừng gần thôn, và chọn được trong Cài đặt.
+- Không làm ngày đêm chuyển dần theo thời gian: bóng đã tính sẵn theo một hướng nắng.
+- Sân đấu ban đêm để sau, khi người dùng yêu cầu. Phải thử kỹ vùng cảnh báo đỏ.
+
 ### Đợt 3: sân đấu và chỉ đường
 
 - [ ] Vật liệu mới và hạt linh khí cho các sân.

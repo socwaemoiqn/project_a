@@ -5,13 +5,13 @@
 import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import type { ArenaDefinition } from '../../data/arenas';
+import type { ArenaDefinition, NightDefinition } from '../../data/arenas';
 import { ENVIRONMENT } from '../../data/graphics';
 import type { SurfaceId } from '../../data/surfaces';
 import { ENEMY_STENCIL } from '../character/CharacterPartsFactory';
 import { publicUrl } from '../core/AssetRegistry';
 import { ArenaAmbience } from './ArenaAmbience';
-import { createWaterMaterial, loadSurfaces, SurfaceMaterial, type Sway } from './surfaceMaterial';
+import { createWaterMaterial, loadSurfaces, SurfaceMaterial, type Sway, type WaterLight } from './surfaceMaterial';
 
 /** Một ô sàn trong `tile.jpg` phủ chừng này đơn vị world. Phải bằng T trong floor.py. */
 const TILE_SIZE = 11;
@@ -49,6 +49,8 @@ const IMAGES = ['tile.jpg', 'medallion.jpg', 'shadow.jpg'];
 export interface ArenaModel {
   group: THREE.Group;
   ambience: ArenaAmbience;
+  /** Đổi giữa ban đêm và ban ngày (null). Chỉ đổi số và màu, không compile lại shader. */
+  setNight: (night: NightDefinition | null) => void;
 }
 
 async function loadTexture(path: string): Promise<THREE.Texture> {
@@ -120,6 +122,7 @@ export async function loadArenaModel({ definition, groundSize, onProgress }: Are
   });
   addGround(group, new THREE.PlaneGeometry(SHADOW_AREA, SHADOW_AREA), shade, 0.009); // Trên trận đồ, dưới bóng tiếp xúc.
 
+  const water: WaterLight = { sun: { value: new THREE.Color(sun.color) }, tint: { value: new THREE.Color(0xffffff) } };
   const lanterns: THREE.Vector3[] = [];
   props.scene.updateMatrixWorld(true);
   props.scene.traverse((object) => {
@@ -128,7 +131,7 @@ export async function loadArenaModel({ definition, groundSize, onProgress }: Are
     (object.material as THREE.Material).dispose(); // Material PBR của file không dùng tới.
     const part = partOf(object);
     if (part === 'water') {
-      object.material = createWaterMaterial(detail, clock, sun);
+      object.material = createWaterMaterial(detail, clock, sun.from, water);
       return;
     }
     object.material = part === 'glow'
@@ -143,7 +146,18 @@ export async function loadArenaModel({ definition, groundSize, onProgress }: Are
   const ambience = new ArenaAmbience(lanterns, motes, clock);
   props.scene.add(ambience.group);
   group.add(props.scene);
-  return { group, ambience };
+  const setNight = (night: NightDefinition | null): void => {
+    water.sun.value.set((night ?? definition).sun.color);
+    water.tint.value.set(night?.water ?? 0xffffff);
+    ambience.setNight(night);
+    group.traverse((object) => {
+      const { material } = object as THREE.Mesh;
+      if (!(material instanceof SurfaceMaterial)) return;
+      material.envMapIntensity = ENVIRONMENT.intensity * (night?.environment ?? 1);
+      material.color.set(night?.scenery ?? 0xffffff);
+    });
+  };
+  return { group, ambience, setNight };
 }
 
 function addGround(group: THREE.Group, geometry: THREE.BufferGeometry, material: THREE.Material, y: number): void {

@@ -1,10 +1,11 @@
 /**
- * @file Hộp thoại cài đặt: âm lượng, mức đồ hoạ, rung màn hình, cỡ HUD, tắt tiếng, mẹo chơi, mô tả kỹ năng và ngôn ngữ.
+ * @file Hộp thoại cài đặt: âm lượng, mức đồ hoạ, ngày đêm ở thôn, rung màn hình, cỡ HUD, tắt tiếng, mẹo chơi, mô tả kỹ năng và ngôn ngữ.
  * Mở từ `MenuScreens` và `PauseOverlay`. Khoảng của thanh trượt ở src/data/settings.ts, thay đổi gửi qua `cmd:settings`.
  */
 import { GRAPHICS_IDS } from '../data/graphics';
 import type { Strings } from '../data/locale';
 import { SETTING_RANGES, type SettingSlider } from '../data/settings';
+import { VILLAGE_TIMES } from '../data/story';
 import type { EventBus } from '../engine/core/EventBus';
 import { Dialog } from './Dialog';
 import { LangButtons } from './GameHUD';
@@ -88,6 +89,16 @@ export function SettingsDialog({ bus, strings, onClose }: SettingsDialogProps) {
             {GRAPHICS_IDS.map((id) => (
               <button key={id} type="button" aria-pressed={settings.graphics === id} onClick={() => bus.emit('cmd:settings', { graphics: id })}>
                 {strings.graphicsLevels[id]}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="row">
+          <span>{strings.villageTime}</span>
+          <div className="lang" role="group" aria-label={strings.villageTime}>
+            {VILLAGE_TIMES.map((id) => (
+              <button key={id} type="button" aria-pressed={settings.villageTime === id} onClick={() => bus.emit('cmd:settings', { villageTime: id })}>
+                {strings.villageTimes[id]}
               </button>
             ))}
           </div>

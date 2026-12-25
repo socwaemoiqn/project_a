@@ -4,6 +4,7 @@
  */
 import type { GraphicsId } from './graphics';
 import { DEFAULT_LANG, type Lang } from './locale';
+import type { VillageTime } from './story';
 
 /** Cài đặt của người chơi. Lưu riêng với tiến độ và dùng chung cho mọi ô lưu. */
 export interface Settings {
@@ -25,6 +26,8 @@ export interface Settings {
   hudScale: number;
   /** Mức đồ hoạ. Chưa chọn thì máy cảm ứng dùng mức nhẹ, xem `SaveStore`. */
   graphics: GraphicsId;
+  /** Thôn là ngày, là đêm, hay theo cốt truyện. */
+  villageTime: VillageTime;
 }
 
 export type SettingSlider = 'volume' | 'music' | 'sfx' | 'voice' | 'shake' | 'hudScale';
@@ -59,6 +62,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   isInfoEnabled: false,
   hudScale: SETTING_RANGES.hudScale.default,
   graphics: 'high',
+  villageTime: 'story',
 };
 
 /** Bề ngang của `BattleBar` ở cỡ gốc, cộng chút lề (px). HUD không phóng to quá mức làm thanh này tràn màn hình. */

@@ -13,6 +13,11 @@ export type Destination = StageId | 'village';
 export const STORY_FLAGS = ['prologue', 'father_intro', 'forest_won', 'father_won'] as const;
 export type StoryFlag = (typeof STORY_FLAGS)[number];
 
+/** Người chơi chọn thôn là ngày hay đêm. `story`: chiều lúc mới vào truyện, tối sau khi có `NIGHT_FLAG`. */
+export const VILLAGE_TIMES = ['story', 'day', 'night'] as const;
+export type VillageTime = (typeof VILLAGE_TIMES)[number];
+export const NIGHT_FLAG: StoryFlag = 'forest_won';
+
 export interface VillageDefinition {
   arena: ArenaId;
   /** Chỗ người chơi xuất hiện, trước cửa nhà. */
