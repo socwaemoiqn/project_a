@@ -4,6 +4,24 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.43.3 - 2026-12-25 02:25 - Hắc Bào chạy hai chân luân phiên
+
+- [Giao diện] Dáng chạy của Hắc Bào đổi chân trước ở mỗi bước, thay vì lặp lại cùng một chân.
+
+## 0.43.2 - 2026-12-25 02:20 - Hắc Bào chạy khớp tốc độ
+
+- [Sửa lỗi] Nhịp chân của Hắc Bào chậm lại khoảng một phần ba, để bước chân khớp với quãng đường đi được và không còn trượt trên sàn. Tốc độ di chuyển không đổi.
+
+## 0.43.1 - 2026-12-25 02:09 - Hắc Bào chạy và đánh mượt hơn
+
+- [Giao diện] Dáng chạy của Hắc Bào có 8 frame thay vì 4, cờ không còn rời khỏi cán.
+- [Giao diện] Đòn đánh của Hắc Bào có 5 dáng mới: lấy đà, giơ cao, đâm, theo đà và thu về. Dáng đâm hiện đúng lúc đòn trúng, thời gian ra đòn không đổi.
+
+## 0.43.0 - 2026-12-25 02:02 - Skin Hắc Bào
+
+- [Tính năng] Thêm skin Hắc Bào: tóc trắng, áo choàng đen đỏ, cầm cờ. Chọn được ngay ở màn hình bắt đầu, chỉ số giống hệt Phàm Nhân. Chiêu riêng tên là Hắc Kỳ Trấn Địa.
+- [Giao diện] Màn hình bắt đầu hiện lại phần chọn nhân vật, vì đã có hai lựa chọn. Kỷ lục của mỗi skin tính riêng.
+
 ## 0.42.2 - 2026-12-25 01:54 - Vào trận là thấy sân mới ngay
 
 - [Sửa lỗi] Vào trận không còn hiện sân cũ rồi khựng một nhịp để đổi sang sân mới. Sân được tải và dựng xong ngay lúc còn ở menu.

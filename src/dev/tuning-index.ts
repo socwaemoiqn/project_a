@@ -61,6 +61,7 @@ const perPreset = (path: string): string[] => [
   `CHARACTER_PRESETS.spellCultivator.${path}`,
   `CHARACTER_PRESETS.phamNhan.${path}`,
   `CHARACTER_PRESETS.bachBao.${path}`,
+  `CHARACTER_PRESETS.hacBao.${path}`,
 ];
 
 /** Cùng một chỉ số của mọi loại quái trong bầy. Boss có nhóm riêng. */
@@ -253,7 +254,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Hình vẽ và hiệu ứng', goal: 'Hình vẽ nhân vật', file: PARTS, symbols: ['SWORD_CULTIVATOR', 'SPELL_CULTIVATOR', 'PHAM_NHAN'], note: 'PHAM_NHAN chỉ là hình dự phòng khi thiếu sprite sheet.' },
   {
     group: 'Hình vẽ và hiệu ứng', goal: 'Ảnh và cỡ của nhân vật dùng sprite sheet', file: CONFIG,
-    symbols: ['CHARACTER_PRESETS.phamNhan.spriteSheet', 'CHARACTER_PRESETS.bachBao.spriteSheet'],
+    symbols: ['CHARACTER_PRESETS.phamNhan.spriteSheet', 'CHARACTER_PRESETS.bachBao.spriteSheet', 'CHARACTER_PRESETS.hacBao.spriteSheet'],
     note: 'scale là chiều cao cả ô, gồm phần trống. Vị trí bàn chân tự đo từ ảnh khi tải.',
   },
   {

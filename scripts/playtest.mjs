@@ -118,6 +118,29 @@ test('menu: hình nền tự đổi, hình cũ còn nguyên bên dưới, và s�
   await page.waitForFunction((before) => engine.renderer.info.render.frame > before, frame);
 });
 
+test('skin: chọn Hắc Bào ở menu, đủ ảnh, chỉ số giống Phàm Nhân, tải lại vẫn nhớ', async (page) => {
+  const read = () => page.evaluate(() => {
+    const { preset } = window.engine.player;
+    const { id, guardColor, spriteSheet, weapon: { slashColor, slam: { color, ...slam }, ...weapon }, ...stats } = preset;
+    return { id, numbers: { ...stats, weapon, slam } };
+  });
+  const mortal = await read();
+  assert.equal(mortal.id, 'phamNhan');
+  await page.getByRole('button', { name: 'Hắc Bào' }).click();
+  await page.waitForFunction(() => window.engine.player.preset.id === 'hacBao');
+  assert.deepEqual((await read()).numbers, mortal.numbers);
+  await page.waitForFunction(() => window.engine.player.rig.sheet.data?.animations.MOVE.frames.length === 8);
+  // Dáng đâm (ô 14) phải hiện đúng lúc đòn trúng, không sớm hay muộn hơn.
+  assert.equal(await page.evaluate(() => {
+    const { animator } = window.engine.player;
+    const { frames } = animator.sheet.animations.ATTACK;
+    return frames[Math.floor(0.35 * frames.length)];
+  }), 14);
+  await start(page);
+  await openGame(page);
+  assert.equal((await read()).id, 'hacBao');
+});
+
 test('sân: nạp được sân hậu sơn, file hỏng thì giữ sân vẽ bằng code', async (page) => {
   const arena = () => look(page, () => engine.arena.group.children.map(({ name, children }) => ({ name, parts: children.length })));
   await page.waitForFunction(() => engine.arena.group.getObjectByName('hau_son'));

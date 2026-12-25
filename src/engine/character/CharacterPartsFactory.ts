@@ -470,6 +470,8 @@ const ART: Readonly<Record<PresetId, Record<PartId, PartArt>>> = {
   phamNhan: PHAM_NHAN,
   // Bạch Bào cũng chỉ cần hình dự phòng; Kiếm Tu áo trắng là gần giống nhất.
   bachBao: SWORD_CULTIVATOR,
+  // Hắc Bào là skin của Phàm Nhân nên dùng chung hình dự phòng.
+  hacBao: PHAM_NHAN,
 };
 
 /** Các part của hình nộm: đế gỗ đứng yên, thân rơm lắc được, tay cầm chuỳ. */
