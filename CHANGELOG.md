@@ -4,6 +4,13 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.53.0 - 2026-12-25 20:23 - Làm lại bảng chọn bộ kỹ năng
+
+- [Giao diện] Bảng chọn bộ kỹ năng gọn hơn: một thanh ghi hai chiêu E, R và 6 ô kỹ năng thường, lưới thẻ chỉ có hình và tên, mô tả nằm trong một khung chi tiết bên phải. Rê chuột để xem thử, bấm để trang bị hoặc gỡ.
+- [Giao diện] Khung chi tiết ghi hồi chiêu, tu vi cần có để lên dạng tối thượng, và cách mở kỹ năng còn khoá. Chấm ngọc trên thẻ báo kỹ năng dùng chung tu vi với một kỹ năng khác trong bộ.
+- [Tính năng] Nút Tự điền lấp các ô còn trống, nút Đặt lại chỉ giữ kỹ năng khởi đầu.
+- [Giao diện] Mọi hộp thoại mở ra mượt hơn, có vệt vàng quét qua một lần và thanh cuộn mảnh. Máy bật chế độ giảm chuyển động thì tắt hết.
+
 ## 0.52.0 - 2026-12-25 19:49 - Kho kỹ năng và chọn bộ trước màn
 
 - [Tính năng] Kho kỹ năng mở dần: hạ từng tinh anh, thắng Màn thử và thắng Màn 1 để mở năm kỹ năng thường, Định Thân Thuật và Hoán Vũ. Hạ tinh anh rồi thua ván vẫn được mở, và bảng tổng kết báo kỹ năng vừa mở.
