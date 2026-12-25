@@ -24,7 +24,7 @@ Người dùng chốt ngày 2026-12-24. Dùng đúng các từ này trong code, 
 
 - Không commit hoặc push khi người dùng chưa yêu cầu.
 - Đã làm: nhân vật, animation, ba chiêu và tên chiêu, `TrainingDummy`, VFX, điều khiển cảm ứng, bầy quái và các đợt quái, linh lực và lướt né, kỹ năng thường và dạng tối thượng, Linh Thạch và lên cấp, vật phẩm rơi, tạm dừng, boss Cửu U Yêu Vương, màn hình bắt đầu, thắng và thua, ô lưu, cài đặt, kỷ lục, bảng sát thương, nhạc nền, boss giai đoạn 2, Phản đạn, tinh anh và rương thưởng, Thẻ Nghịch Thiên và Thiên Phạt, bảng chỉ số (Tab). Chỉ bắt đầu phần tiếp theo khi người dùng yêu cầu.
-- **Mỗi lần sửa code hoặc asset đều phải tăng version**, vì số này hiện trên HUD để người dùng biết đang chạy bản nào. Chạy `npm version patch --no-git-tag-version` khi sửa lỗi hoặc tinh chỉnh, `minor` khi thêm tính năng hoặc nhân vật, rồi thêm mục cùng số lên đầu `CHANGELOG.md` theo mẫu `## <version> - <ngày> <giờ> - <tiêu đề>` (giờ Việt Nam), mỗi gạch đầu dòng mở bằng một thẻ như `[Tính năng]` hoặc `[Sửa lỗi]` (danh sách ở `src/dev/changelog.ts`). Mỗi yêu cầu tăng một lần, và nêu số version trong báo cáo.
+- **Mỗi lần sửa code hoặc asset đều phải tăng version**, vì số này hiện trên HUD để người dùng biết đang chạy bản nào. Chạy `npm version patch --no-git-tag-version` khi sửa lỗi hoặc tinh chỉnh, `minor` khi thêm tính năng hoặc nhân vật, rồi thêm mục cùng số lên đầu `CHANGELOG.md` theo mẫu `## <version> - <ngày> <giờ> - <tiêu đề>` (giờ Việt Nam), mỗi gạch đầu dòng mở bằng một thẻ như `[Tính năng]` hoặc `[Sửa lỗi]` (danh sách ở `src/schema/changelog.ts`; `[Công cụ dev]` và `[Tài liệu]` không hiện cho người chơi). Mỗi yêu cầu tăng một lần, và nêu số version trong báo cáo.
 - **Làm cho web trên máy tính trước.** Chưa thiết kế, tinh chỉnh hay kiểm tra riêng cho điện thoại (màn hình dọc, cảm ứng) cho tới khi người dùng yêu cầu; việc đó để tối ưu sau. Giữ nguyên phần mobile đã có, không xoá. Quy tắc này thắng các mục về điện thoại trong skill và trong file phase.
 - **Phong cách UI phải đồng nhất trong cả game.** Trước khi thêm hoặc sửa bất kỳ phần UI nào, đọc skill `ui-style` và dùng lại màu, khung, nút ở đó.
 - Hỏi trước khi xoá file không phải do bạn tạo.
@@ -51,7 +51,7 @@ Người dùng chốt ngày 2026-12-24. Dùng đúng các từ này trong code, 
 
 ```
 src/data/        Dữ liệu tinh chỉnh và chữ UI. Không có logic, không có Three.js. Số liệu kỹ năng thường và quái nằm trong JSON, file `.ts` cùng tên giữ kiểu và khuôn.
-src/schema/      dataSchema: bộ kiểm tra các file JSON trong src/data/.
+src/schema/      dataSchema: bộ kiểm tra các file JSON trong src/data/. changelog: đọc CHANGELOG.md cho game và trang dev.
 src/engine/      TypeScript + Three.js thuần. Không bao giờ import React hay src/components/.
   core/          EventBus, RunEvents (sự kiện nội bộ của ván), InputManager, AudioSFX, MusicPlayer, AssetRegistry, ObjectPool, SpatialHashGrid,
                  SaveStore (cài đặt, ô lưu, kỷ lục), bagua (hoạ tiết Bát Quái)

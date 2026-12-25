@@ -51,6 +51,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     ],
     related: ['src/components/CameraPanel.tsx', 'src/engine/sandbox/SandboxEngine.ts', 'src/data/locale.ts'],
   },
+  'src/schema/changelog.ts': {
+    summary: 'Đọc CHANGELOG.md thành từng phiên bản và thẻ phân loại, báo dòng sai mẫu, và lọc bỏ những dòng không dành cho người chơi.',
+    tweaks: ['Thêm hoặc đổi thẻ: CHANGE_TAGS, rồi thêm màu trong ReleaseList.tsx, global.css và tên trong locale.ts.', 'Loại nào không hiện trong game: INTERNAL_TAGS.'],
+    related: ['src/components/ChangelogDialog.tsx', 'src/dev/ChangelogView.tsx', 'src/dev/check-docs.ts'],
+  },
   'src/schema/dataSchema.ts': {
     summary: 'Khuôn kiểm tra cho file JSON trong src/data/: đủ trường, đúng kiểu, đúng khoảng, đúng phiên bản. Sai thì liệt kê mọi chỗ sai rồi dừng.',
     tweaks: ['Thêm loại giá trị mới: viết một Field.', 'Đổi tên, xoá hoặc đổi nghĩa một trường: tăng version ở lời gọi loadData và trong file JSON.'],
@@ -226,7 +231,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/components/MenuScreens.tsx', 'src/data/locale.ts'],
   },
   'src/components/MenuScreens.tsx': {
-    summary: 'Màn hình bắt đầu (chọn nhân vật và màn, xem kỷ lục, mở ô lưu và cài đặt), và bảng tổng kết khi thắng hoặc thua.',
+    summary: 'Màn hình bắt đầu (chọn nhân vật và màn, xem kỷ lục, mở ô lưu, cài đặt và nhật ký thay đổi), và bảng tổng kết khi thắng hoặc thua.',
     tweaks: [
       'Chờ bao lâu bảng tổng kết mới nhận bấm: INPUT_DELAY.',
       'Tên game và câu chữ: title, tagline, victory, gameOver trong locale.ts.',
@@ -241,6 +246,16 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   'src/components/SettingsDialog.tsx': {
     summary: 'Màn hình cài đặt, mở từ màn hình bắt đầu và bảng tạm dừng: âm lượng, rung màn hình, tắt tiếng và ngôn ngữ.',
     related: ['src/data/settings.ts', 'src/components/useSettings.ts', 'src/components/Dialog.tsx'],
+  },
+  'src/components/ChangelogDialog.tsx': {
+    summary: 'Hộp thoại "Có gì mới" mở từ số version ở menu: nhật ký thay đổi, bỏ các dòng Công cụ dev và Tài liệu. CHANGELOG.md chỉ tải khi mở.',
+    tweaks: ['Số phiên bản hiện mỗi lượt: PAGE_SIZE.', 'Ẩn loại nào: INTERNAL_TAGS trong src/schema/changelog.ts.'],
+    related: ['src/schema/changelog.ts', 'src/components/ReleaseList.tsx', 'src/components/Dialog.tsx', 'src/components/MenuScreens.tsx'],
+  },
+  'src/components/ReleaseList.tsx': {
+    summary: 'Danh sách phiên bản và thay đổi kèm thẻ màu, dùng chung cho hộp thoại "Có gì mới" và trang Nhật ký của trang dev.',
+    tweaks: ['Màu từng thẻ: TAG_CLASSES và .tag-* trong global.css.'],
+    related: ['src/components/ChangelogDialog.tsx', 'src/dev/ChangelogView.tsx', 'src/styles/global.css'],
   },
   'src/components/SaveSlotsDialog.tsx': {
     summary: 'Đổi hoặc xoá ô lưu, có hỏi lại trước khi xoá.',
@@ -869,14 +884,9 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Tên nhân vật, boss và kỹ năng tự lấy từ locale.ts. Quái thường thêm tay vào NAMES.'],
     related: ['src/data/locale.ts', 'src/data/enemies.ts', 'src/dev/HomeView.tsx'],
   },
-  'src/dev/changelog.ts': {
-    summary: 'Đọc CHANGELOG.md thành từng phiên bản và thẻ phân loại, và báo dòng sai mẫu.',
-    tweaks: ['Thêm hoặc đổi thẻ: CHANGE_TAGS, rồi thêm màu trong ChangelogView.tsx và dev.css.'],
-    related: ['src/dev/ChangelogView.tsx', 'src/dev/check-docs.ts'],
-  },
   'src/dev/ChangelogView.tsx': {
     summary: 'Trang Nhật ký: mỗi phiên bản một thẻ có ngày giờ, tiêu đề, thẻ phân loại và nút lọc.',
-    related: ['src/dev/changelog.ts', 'src/dev/dev.css'],
+    related: ['src/schema/changelog.ts', 'src/components/ReleaseList.tsx', 'src/dev/dev.css'],
   },
   'src/dev/useScrollMemory.ts': {
     summary: 'Cuộn trang dev: giữ chỗ đang đọc khi bấm Back, và tới đúng dòng khi mở link.',

@@ -2,7 +2,7 @@
 // Phép so nằm ở src/dev/check-docs.ts; mô tả file ở src/dev/file-guides.ts, bảng thông số ở src/dev/tuning-index.ts.
 import { globSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { parseChangelog } from '../src/dev/changelog.ts';
+import { parseChangelog } from '../src/schema/changelog.ts';
 import { checkDocs } from '../src/dev/check-docs.ts';
 import { GUIDES } from '../src/dev/file-guides.ts';
 import * as parser from '../src/dev/source-index.ts';

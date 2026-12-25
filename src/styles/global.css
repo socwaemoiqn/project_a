@@ -689,12 +689,9 @@ body,
 }
 
 .start-menu .version {
-  position: absolute;
-  bottom: 10px;
-  left: 16px;
   margin: 0;
-  font-weight: 400;
-  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
 }
 
 .summary-backdrop {
@@ -999,6 +996,112 @@ body,
 
 .dialog[data-wide] {
   width: min(940px, 100vw - 24px);
+}
+
+/* Nhật ký thay đổi: dùng chung cho hộp thoại "Có gì mới" và trang dev. */
+.tag-feature {
+  --tag: #5fd6b4;
+}
+
+.tag-fix {
+  --tag: #ff8a80;
+}
+
+.tag-balance {
+  --tag: #f2c65a;
+}
+
+.tag-save {
+  --tag: #d7a878;
+}
+
+.tag-ui {
+  --tag: #d3d8ee;
+}
+
+.tag-dev {
+  --tag: #84c5ff;
+}
+
+.tag-docs {
+  --tag: #c6a9f5;
+}
+
+.release header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  justify-content: flex-start;
+  margin-bottom: 10px;
+}
+
+.release h2 {
+  margin: 0;
+  font-size: 20px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.release h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.release time {
+  font-size: 14px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.release-now {
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1c1405;
+  background: var(--accent);
+  border-radius: 6px;
+}
+
+.release ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.release li {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 4px 0;
+}
+
+.change-tag {
+  padding: 0 6px;
+  margin-top: 2px;
+  font-size: 12px;
+  text-align: center;
+  color: var(--tag);
+  border: 1px solid currentColor;
+  border-radius: 6px;
+}
+
+.dialog .release + .release {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--gilt-soft);
+}
+
+.changelog-note {
+  margin: 0 0 14px;
+  color: var(--muted);
+}
+
+.changelog-more {
+  display: block;
+  margin: 18px auto 4px;
+  padding: 4px 24px;
 }
 
 /* Bảng chỉ số: chỉ số bên trái, những gì đang có bên phải. */
@@ -1807,10 +1910,6 @@ body,
     grid-template-columns: 1fr 1fr;
     column-gap: 16px;
     font-size: 13px;
-  }
-
-  .start-menu .version {
-    position: static;
   }
 
   .levelup-cards {
@@ -2951,12 +3050,6 @@ li.battle-slot:not([data-skill]) {
   .record-box,
   .no-records {
     grid-area: 4 / 1 / 6 / 2;
-  }
-
-  .start-menu .version {
-    position: static;
-    grid-column: 2;
-    margin-top: -8px;
   }
 }
 

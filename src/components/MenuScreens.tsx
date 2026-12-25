@@ -1,5 +1,5 @@
 /**
- * @file Các màn hình ngoài ván: bắt đầu (chọn nhân vật và màn, kỷ lục, ô lưu, cài đặt) và bảng tổng kết khi thắng hoặc thua.
+ * @file Các màn hình ngoài ván: bắt đầu (chọn nhân vật và màn, kỷ lục, ô lưu, cài đặt, nhật ký thay đổi) và bảng tổng kết khi thắng hoặc thua.
  * Hiện theo giai đoạn của `RunFlow`, gửi `cmd:start`, `cmd:restart`, `cmd:menu`. Bảng tạm dừng nằm ở `PauseOverlay`.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -9,6 +9,7 @@ import type { Lang, Strings } from '../data/locale';
 import { STAGE_IDS, STAGES, type StageId } from '../data/stages';
 import type { EngineEvents, EventBus, RunSummary } from '../engine/core/EventBus';
 import type { RecordKind, RunRecord } from '../engine/core/SaveStore';
+import { ChangelogDialog } from './ChangelogDialog';
 import { DamageTable } from './DamageTable';
 import { OptionsRow } from './GameHUD';
 import { formatTime } from './formatTime';
@@ -49,7 +50,7 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
   const [preset, setPreset] = useState<PresetId>(DEFAULT_PRESET);
   const [stage, setStage] = useState<StageId>(flow.stage);
   const [save, setSave] = useState<EngineEvents['save:change'] | null>(null);
-  const [dialog, setDialog] = useState<'slots' | 'settings' | null>(null);
+  const [dialog, setDialog] = useState<'slots' | 'settings' | 'changelog' | null>(null);
   const [isArenaReady, setIsArenaReady] = useState(false);
   /** Đã bấm bắt đầu nhưng sân chưa nạp xong. */
   const [isWaiting, setIsWaiting] = useState(false);
@@ -113,13 +114,15 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
           <button type="button" onClick={() => setDialog('slots')}>{strings.slots}{save && ` ${save.slot + 1}`}</button>
           <button type="button" onClick={() => setDialog('settings')}>{strings.settings}</button>
         </div>
-        <OptionsRow bus={bus} strings={strings} lang={lang} />
-        <p className="version">v{version}</p>
+        <OptionsRow bus={bus} strings={strings} lang={lang}>
+          <button type="button" className="version" onClick={() => setDialog('changelog')}>v{version} · {strings.changelog}</button>
+        </OptionsRow>
       </form>
       {dialog === 'slots' && save && (
         <SaveSlotsDialog bus={bus} strings={strings} lang={lang} save={save} onClose={() => setDialog(null)} />
       )}
       {dialog === 'settings' && <SettingsDialog bus={bus} strings={strings} onClose={() => setDialog(null)} />}
+      {dialog === 'changelog' && <ChangelogDialog strings={strings} lang={lang} onClose={() => setDialog(null)} />}
     </main>
   );
 }

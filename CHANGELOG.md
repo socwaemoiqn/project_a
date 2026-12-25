@@ -4,6 +4,11 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.45.0 - 2026-12-25 10:32 - Xem nhật ký thay đổi ngay ở menu
+
+- [Tính năng] Số version ở menu nay là nút "Có gì mới", mở nhật ký thay đổi của từng phiên bản. Hiện 10 bản mới nhất, bấm Xem thêm để đọc bản cũ hơn.
+- [Công cụ dev] Trang Nhật ký của trang dev dùng chung phần vẽ danh sách với game. Dòng Công cụ dev và Tài liệu không hiện cho người chơi.
+
 ## 0.44.0 - 2026-12-25 10:01 - Sân rộng hơn và rào trận pháp khi đánh boss
 
 - [Tính năng] Sân đấu rộng 33 x 33, gấp hơn hai lần trước. Các cột giãn ra xa trận đồ nên giữa sân thoáng hơn hẳn.
@@ -260,9 +265,9 @@ Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt N
 
 ## 0.18.1 - 2026-12-24 00:54 - Sửa các lỗi nhỏ của trang dev
 
-- [Sửa lỗi] Bấm Back ở trang dev thì về đúng chỗ đang đọc, và bấm lại link của dòng đang mở thì cuộn tới dòng đó.
-- [Sửa lỗi] Địa chỉ gõ hỏng không còn làm trang dev báo lỗi.
-- [Sửa lỗi] Trang Nhật ký hiện lại phần mở đầu của file.
+- [Công cụ dev] Bấm Back ở trang dev thì về đúng chỗ đang đọc, và bấm lại link của dòng đang mở thì cuộn tới dòng đó.
+- [Công cụ dev] Địa chỉ gõ hỏng không còn làm trang dev báo lỗi.
+- [Công cụ dev] Trang Nhật ký hiện lại phần mở đầu của file.
 - [Công cụ dev] Ô tìm kiếm chỉ tìm từ 2 ký tự nên không còn khựng ở ký tự đầu.
 - [Công cụ dev] Trên điện thoại có nút nhảy tới danh sách file.
 

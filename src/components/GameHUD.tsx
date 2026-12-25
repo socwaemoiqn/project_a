@@ -2,7 +2,7 @@
  * @file HUD góc trên bên trái: số version, tắt tiếng, ngôn ngữ, bảng phím và chữ combo. Cảm ứng có thêm máu, linh lực và số liệu của ván.
  * Còn chứa `OptionsRow`, `LangButtons` và `keepGameFocus` dùng chung cho menu, hộp thoại và các HUD khác.
  */
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { version } from '../../package.json';
 import type { Lang, Strings } from '../data/locale';
 import type { EventBus } from '../engine/core/EventBus';
@@ -113,8 +113,8 @@ export function GameHUD({ bus, strings, lang }: GameHUDProps) {
   );
 }
 
-/** Tắt tiếng và đổi ngôn ngữ, dùng chung cho HUD và màn hình bắt đầu. */
-export function OptionsRow({ bus, strings, lang }: GameHUDProps) {
+/** Tắt tiếng và đổi ngôn ngữ, dùng chung cho HUD và màn hình bắt đầu. `children` nằm ở giữa hàng. */
+export function OptionsRow({ bus, strings, lang, children }: GameHUDProps & { children?: ReactNode }) {
   const { isMuted } = useSettings(bus);
   return (
     <div className="row">
@@ -122,6 +122,7 @@ export function OptionsRow({ bus, strings, lang }: GameHUDProps) {
         <TitleSpeakerIcon muted={isMuted} />
         {isMuted ? strings.unmute : strings.mute}
       </button>
+      {children}
       <LangButtons bus={bus} strings={strings} lang={lang} />
     </div>
   );
