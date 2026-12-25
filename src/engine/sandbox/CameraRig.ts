@@ -101,8 +101,9 @@ export class CameraRig {
       current.lookHeight, isPortrait ? MENU_CAMERA.portraitLookHeight : MENU_CAMERA.lookHeight, this.menuBlend,
     );
     const focusX = focus.x + (isPortrait ? 0 : MENU_CAMERA.side * this.menuBlend);
-    camera.position.set(focusX, lookHeight + Math.sin(angle) * distance, focus.z + Math.cos(angle) * distance);
-    camera.lookAt(focusX, lookHeight, focus.z);
+    const focusZ = focus.z + BOSS_FLOW.introDrop * this.closeUp;
+    camera.position.set(focusX, lookHeight + Math.sin(angle) * distance, focusZ + Math.cos(angle) * distance);
+    camera.lookAt(focusX, lookHeight, focusZ);
     // Dời sương theo camera, nếu không thì lùi ra xa là cả nhân vật chìm trong sương.
     const fogStart = this.isFogEnabled ? distance : FOG_OFF;
     this.fog.near = fogStart + FOG_RANGE.near;

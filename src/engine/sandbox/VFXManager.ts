@@ -1,12 +1,14 @@
 /**
  * @file Mọi hiệu ứng hình ảnh dùng pool: kiếm khí, tia lửa, sóng xung kích, trận hộ thân, trận pháp, và vùng cảnh báo `Telegraph`.
- * Các hệ thống chiến đấu, `PlayerActions` và `runFeedback` gọi. Không chứa luật chơi. Hiệu ứng sprite sheet giao cho `SpriteEffects`, tia văng khi quái trúng đòn giao cho `HitSpray`.
+ * Các hệ thống chiến đấu, `PlayerActions` và `runFeedback` gọi. Không chứa luật chơi. Hiệu ứng sprite sheet giao cho `SpriteEffects`, tia văng khi quái trúng đòn giao cho `HitSpray`, yêu khí của boss giao cho `MiasmaBurst`.
  */
 import * as THREE from 'three';
 import { ANIMATION_TIMING } from '../../data/characterConfig';
 import { DEFAULT_SPRITE_EFFECTS_ENABLED } from '../../data/spriteEffects';
+import { BOSS_FLOW } from '../../data/stages';
 import { drawTaijiYang, drawTrigrams } from '../core/bagua';
 import { HitSpray, type SprayPower } from './HitSpray';
+import { MiasmaBurst } from './MiasmaBurst';
 import { SpriteEffects } from './SpriteEffects';
 
 const VERTEX = /* glsl */ `
@@ -261,6 +263,7 @@ export class VFXManager {
     new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }),
   );
   private readonly spray = new HitSpray();
+  private readonly miasma = new MiasmaBurst();
   private readonly slashes: TimedFx[] = [];
   /** Vận tốc bay của từng kiếm khí, cùng chỉ số với `slashes`. */
   private readonly slashDrift = Array.from({ length: SLASH_POOL }, () => new THREE.Vector3());
@@ -399,7 +402,7 @@ export class VFXManager {
     this.light.position.y = 1;
     this.group.add(
       this.light, this.mist.mesh, this.sparks.mesh, this.spray.mesh, this.guard, this.guardSeal, this.magic, this.tipGlow,
-      this.pulse, this.sprites.group,
+      this.pulse, this.sprites.group, this.miasma.group,
     );
   }
 
@@ -567,14 +570,14 @@ export class VFXManager {
     }
   }
 
-  /** Boss chạm đất, hoặc tan biến khi bị diệt: cột khói đen và hai vòng sóng. */
+  /** Boss chạm đất, hoặc tan biến khi bị diệt: trận triệu hồi và yêu khí bùng lên cùng hai vòng sóng. */
   bossBlast(x: number, z: number, radius: number, color: number): void {
     this.shockwave(x, z, radius, color);
     this.shockwave(x, z, radius * 0.55, 0xffd46a);
     this.mistRing(x, z, radius * 0.5, 20);
     this.flashLight(x, 1.8, z, color, 16);
     this.sparkBurst(x, 1.4, z, 0, 40, color);
-    if (!this.isSpriteEnabled || !this.sprites.play('darkExplosion', x, z, true, 1.3)) this.impact(x, 1.4, z, 0, color, 3.6);
+    this.miasma.play(x, z, THREE.MathUtils.clamp(radius / BOSS_FLOW.arriveRadius, 0.65, 1.25));
   }
 
   /** Một hạt đuôi phía sau vật thể đang bay. */
@@ -690,6 +693,7 @@ export class VFXManager {
 
   update(dt: number, camera: THREE.Camera): void {
     this.sprites.update(dt, camera);
+    this.miasma.update(dt);
     this.mist.update(dt, camera.quaternion);
     this.sparks.update(dt, camera.quaternion);
     this.spray.update(dt, camera.quaternion);

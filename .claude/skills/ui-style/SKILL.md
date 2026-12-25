@@ -12,6 +12,7 @@ Mẫu chuẩn là màn hình bắt đầu và hộp thoại Ô lưu, Cài đặt
 | Vai trò | Giá trị | Ở đâu |
 | --- | --- | --- |
 | Chữ chính, chữ phụ | `--text` `#f6efda`, `--muted` `#cfc6a6` | khối `.start-screen, .battle-bar, .stage-bar, .skill-title, .boss-bar, .levelup, .jade-panel` |
+| Tên boss, lời cảnh báo boss | `--boss-title` vàng cổ, `--boss-title-shadow` viền sẫm và quầng đỏ máu | khai báo ở `:root` |
 | Nhấn, đang chọn, tiêu đề | `--accent` `#f0c763` | như trên |
 | Đường kẻ | `--line` `#6d6237` | như trên |
 | Viền vàng, viền mờ, nền pill | `--gilt`, `--gilt-soft`, `--pill` | như trên |

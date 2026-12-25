@@ -69,7 +69,7 @@ src/engine/      TypeScript + Three.js thuần. Không bao giờ import React ha
                  SkillSystem (kỹ năng thường) và skills/ (từng kiểu kỹ năng), SkillCollection (kho kỹ năng và bộ mang theo), DragonSystem (Giáng Long Chưởng), BaguaSystem (Bát Hoang Lục Hợp), FreezeSystem (Định Thân Thuật), RainSystem (Hoán Vũ), HordeCondition (cả bầy chậm lại, nhận thêm sát thương), PickupSystem (Linh Thạch), ItemSystem (vật phẩm rơi), UpgradeSystem (XP, bốc thẻ)
   sandbox/       SandboxEngine (nơi lắp ráp và vòng lặp), RunFlow (luồng của ván), LoadingFlow (tải lúc mở game và vào map), BossIntro (cảnh boss xuất hiện), CameraRig (camera, sương, rung),
                  PlayerActions (hành động của người chơi thành đòn và phản hồi), runFeedback, ArenaBuilder (dựng và đổi sân, va chạm, sân dự phòng), arenaModel (hình sân từ Blender), TrainingDummy,
-                 VFXManager, SpriteEffects (hiệu ứng sprite sheet, đang thử), DamageNumbers
+                 VFXManager, MiasmaBurst (yêu khí và trận triệu hồi của boss), SpriteEffects (hiệu ứng sprite sheet, đang thử), DamageNumbers
 src/dev/         Trang dev #/dev (tra thông số, mô tả file, kế hoạch, nhật ký). Có cả trên host, nạp riêng khi mở; mã nguồn và `docs/` hiện ở đó là công khai.
 src/components/  UI React. Chỉ import từ engine những gì cần để mount và dùng bus.
 ```

@@ -4,6 +4,17 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.56.2 - 2026-12-25 22:21 - Lời chú phần thưởng không bị cắt
+
+- [Sửa lỗi] Trong bảng Chọn Ải, lời chú khi trỏ vào thẻ phần thưởng đầu tiên không còn bị mép bảng cắt mất chữ.
+
+## 0.56.1 - 2026-12-25 22:12 - Cảnh boss xuất hiện gọn và rõ hơn
+
+- [Sửa lỗi] Boss giáng lâm không còn bị một đĩa đen cắt ngang người và không còn vụn tím dưới chân. Cả hai nằm trong ảnh vụ nổ cũ, nay thay bằng trận triệu hồi xoay trên sàn và khói đen tím mềm phía sau boss.
+- [Giao diện] Lúc boss gầm đổi giai đoạn, boss chết và tinh anh chết cũng dùng yêu khí mới.
+- [Giao diện] Tên boss và lời cảnh báo boss đổi sang chữ vàng cổ, quầng đỏ máu. Camera nhìn lệch xuống một chút để dải tên không che chân boss.
+- [Giao diện] Lời nhắc trong cảnh boss là "Nhấn hoặc chạm để bỏ qua".
+
 ## 0.56.0 - 2026-12-25 21:42 - Bảng Chọn Ải mới
 
 - [Giao diện] Bảng chọn map đổi tên thành Chọn Ải và gọn hơn: chương chưa ra mắt có ổ khoá, phần thưởng thành các thẻ nhỏ, trỏ vào để xem cách mở.

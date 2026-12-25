@@ -37,7 +37,6 @@ export class SpriteEffects {
     this.sheets = {
       lightning: this.createSheet(SPRITE_EFFECTS.lightning),
       groundSlam: this.createSheet(SPRITE_EFFECTS.groundSlam),
-      darkExplosion: this.createSheet(SPRITE_EFFECTS.darkExplosion),
       dragonBlast: this.createSheet(SPRITE_EFFECTS.dragonBlast),
     };
   }

@@ -1,11 +1,11 @@
 # Hiệu ứng pixelfx
 
-Bốn sprite sheet xuất từ [patch-gg/pixelfx](https://github.com/patch-gg/pixelfx) 0.3.1, commit `5294518`, giấy phép MIT (xem `LICENSE`, phải giữ kèm ảnh). Không dùng font của repo đó.
+Ba sprite sheet xuất từ [patch-gg/pixelfx](https://github.com/patch-gg/pixelfx) 0.3.1, commit `5294518`, giấy phép MIT (xem `LICENSE`, phải giữ kèm ảnh). Không dùng font của repo đó.
 
 Xuất lại, chạy trong bản clone của pixelfx:
 
 ```
-node tools/render.mjs lightning/lightning-strike shadow/dark-explosion impacts/ground-slam --sheet --no-actor
+node tools/render.mjs lightning/lightning-strike impacts/ground-slam --sheet --no-actor
 ```
 
 `dragon-blast.png` là `explosions/plasma-explosion` đổi màu, thêm:

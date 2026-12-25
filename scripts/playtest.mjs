@@ -2101,6 +2101,7 @@ test('cảnh boss: khoảng hai giây, camera tới boss, trận đứng yên, k
       if (intro.isPlaying) {
         seen.states.add([player.currentHp, difficulty.time, player.position.x].join());
         seen.closest = Math.min(seen.closest, view.focus.distanceTo(boss.current.position));
+        seen.hasMiasma ||= engine.vfx.miasma.bursts.some(({ group }) => group.visible);
         if (!seen.from && document.querySelector('.boss-intro')) {
           seen.from = performance.now();
           seen.text = document.querySelector('.boss-intro').innerText;
@@ -2122,6 +2123,7 @@ test('cảnh boss: khoảng hai giây, camera tới boss, trận đứng yên, k
   assert.match(seen.text, /Kẻ phá phong ấn Cửu U[\s\S]*Cửu U Yêu Vương/);
   assert.equal(seen.states.length, 1, `máu, giờ hoặc chỗ đứng đã đổi: ${seen.states.join(' | ')}`);
   assert.ok(seen.closest < 0.5, 'camera chưa tới boss');
+  assert.ok(seen.hasMiasma, 'không thấy trận triệu hồi');
   const seconds = (seen.to - seen.from) / 1000;
   assert.ok(seconds > 1.6 && seconds < 3.5, `cảnh dài ${seconds} giây`);
   // Hết cảnh thì phím lại điều khiển được nhân vật.

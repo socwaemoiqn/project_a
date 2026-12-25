@@ -13,6 +13,9 @@
   --text: #edf0fb;
   --muted: #b1b9d6;
   --accent: #edbb4e;
+  /* Tên boss và lời cảnh báo boss: chữ vàng cổ, viền sẫm, quầng đỏ máu. */
+  --boss-title: #f0cf82;
+  --boss-title-shadow: 0 1px 0 #7d5418, 0 3px 0 #2b0508, 0 0 14px rgb(158 12 22 / 95%), 0 0 34px rgb(120 6 16 / 85%);
   color-scheme: dark;
   font-family: 'Segoe UI', system-ui, sans-serif;
   font-size: 14px;
@@ -376,8 +379,8 @@ body,
   text-align: center;
   font-size: clamp(30px, 6vw, 68px);
   font-weight: 700;
-  color: #ffd2c4;
-  text-shadow: 0 0 20px #ff2d4a, 0 3px 0 #2a0610;
+  color: var(--boss-title);
+  text-shadow: var(--boss-title-shadow);
   background: linear-gradient(90deg, transparent, rgb(94 6 24 / 82%) 25% 75%, transparent);
   pointer-events: none;
   animation: boss-warning 0.75s ease-out infinite alternate;
@@ -1513,6 +1516,16 @@ svg.skill-badge {
   border-color: var(--line);
 }
 
+/* Thẻ đầu nằm sát mép trái của phần cuộn, nên lời chú canh theo mép trái của thẻ thay vì ở giữa. */
+.reward-chips .hint {
+  left: -1px;
+  transform: translateY(4px);
+}
+
+.reward-chips li:is(:hover, :focus-visible) > .hint {
+  transform: none;
+}
+
 /* Danh sách của ải vừa rời nằm chồng lên danh sách mới và mờ đi. */
 .stage-body > .skill-inspector {
   padding: 11px;
@@ -1875,8 +1888,8 @@ svg.skill-badge {
   margin: 0;
   font-size: clamp(34px, 5.5vw, 62px);
   line-height: 1.2;
-  color: #ffd2c4;
-  text-shadow: 0 0 20px #ff2d4a, 0 3px 0 #2a0610;
+  color: var(--boss-title);
+  text-shadow: var(--boss-title-shadow);
 }
 
 .boss-intro-name p {

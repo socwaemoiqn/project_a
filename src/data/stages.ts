@@ -81,6 +81,8 @@ export const BOSS_FLOW = {
   introReturn: 0.35,
   /** Trong lúc đó camera tiến gần thêm phần này của khoảng cách. */
   introZoom: 0.3,
+  /** Và nhìn lệch xuống dưới chừng này đơn vị world, để dải tên không che chân boss và trận triệu hồi. */
+  introDrop: 1.3,
   /** Boss chạm đất cách người chơi chừng này, nếu sân còn chỗ. */
   arriveDistance: 6,
   /** Bán kính vòng sóng khi chạm đất. Chỉ là hình ảnh, không gây sát thương. */

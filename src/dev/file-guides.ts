@@ -1021,6 +1021,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     ],
     related: ['src/engine/sandbox/VFXManager.ts', 'src/engine/systems/CombatSystem.ts', 'src/engine/entities/GlowBatch.ts'],
   },
+  'src/engine/sandbox/MiasmaBurst.ts': {
+    summary: 'Yêu khí bùng lên khi boss giáng lâm, gầm, chết hoặc tinh anh chết: trận triệu hồi trên sàn, khói phía sau và làn khói mỏng phía trước.',
+    tweaks: ['Lâu mau, to nhỏ, đậm nhạt, số cụm khói: MIASMA.', 'Hình trận: sealMaterial. Màu và đường bay của khói: puffMaterial.'],
+    related: ['src/engine/sandbox/VFXManager.ts', 'src/engine/sandbox/runFeedback.ts', 'src/data/stages.ts'],
+  },
   'src/engine/sandbox/VFXManager.ts': {
     summary: 'Mọi hiệu ứng hình ảnh: kiếm khí, tia lửa, sương khinh công, sóng xung kích, trận bát quái hộ thân, kim liên và vùng cảnh báo.',
     tweaks: [
