@@ -7,8 +7,6 @@ import { CAMERA_RANGES, DEFAULT_CAMERA, DEFAULT_FOG_ENABLED, MENU_CAMERA, type C
 
 /** Hướng nắng. Bóng của sân hậu sơn đã bake theo hướng này, nên đổi thì sửa cả `SUN` trong scripts/blender/props.py. */
 const SUN_OFFSET = new THREE.Vector3(-5, 10, 5.5);
-/** Màu nền và sương mù của sân đấu. */
-export const FOG_COLOR = 0x1b4038;
 /** Sương bắt đầu và đặc hẳn cách điểm nhìn bao xa. Âm là phía gần camera hơn. Camera lùi hay tiến thì sương dời theo. */
 const FOG_RANGE = { near: -6.6, far: 11.4 } as const;
 /** Khi tắt, sương bị đẩy ra xa chừng này chứ không gỡ khỏi scene, để shader không phải compile lại. */
@@ -19,8 +17,9 @@ const MOVE_EPSILON = 0.002;
 /** Camera bám theo nhân vật, cùng những thứ dời theo nó: sương mù, khung bóng đổ của mặt trời và rung màn hình. */
 export class CameraRig {
   readonly camera = new THREE.PerspectiveCamera(DEFAULT_CAMERA.fov, 1, 0.5, 160);
-  readonly fog = new THREE.Fog(FOG_COLOR);
-  readonly sun = new THREE.DirectionalLight(0xfff1d6, 2.6);
+  /** Màu của sương và nắng theo từng sân, do `SandboxEngine` đặt. */
+  readonly fog = new THREE.Fog(0x000000);
+  readonly sun = new THREE.DirectionalLight();
   isFogEnabled = DEFAULT_FOG_ENABLED;
   /** Hệ số rung người chơi chọn trong cài đặt, 0..1. */
   shakeScale = 1;

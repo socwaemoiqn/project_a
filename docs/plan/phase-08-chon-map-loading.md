@@ -6,8 +6,7 @@
 
 ## Hiện trạng
 
-- `ArenaBuilder` dựng một sân từ hằng số: nửa cạnh `ARENA_HALF_SIZE` là 11 và 7 cột ở vị trí cố định. `ARENA_HALF_SIZE` còn được `EnemyAttackSystem` dùng trực tiếp.
-- `StageDefinition` có thời lượng, cấp tối đa, độ khó và boss, nhưng chưa có danh sách quái. Mọi màn dùng chung mọi loại quái theo `spawn.from`.
+- Từ bản 0.53.1, sân là dữ liệu trong `src/data/arenas.ts` và mỗi màn có danh sách quái riêng. Mới có một sân là hậu sơn.
 - Mới có 3 loại quái và 1 boss, nên map mới cần thêm quái để khác nhau thật sự.
 
 ## Thảo luận trước khi sửa code
@@ -20,20 +19,30 @@
 | Sân rộng hơn | Lệch cách boss lao, tầm kỹ năng, mật độ quái và cân bằng | Kích thước sân, có giữ sân hiện tại làm mốc không |
 | Mỗi map cần quái mới | Phần hình vẽ tốn công hơn phần code | Số quái mới tối thiểu cho map thứ hai |
 
-- [ ] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
+- [x] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
+
+### Quyết định ngày 2026-12-25
+
+- Làm ba đợt, mỗi đợt là một bản chơi được: đợt 1 là mục 1 và danh sách quái theo màn, đợt 2 là map rừng, đợt 3 là chọn map, thông tin map, loading và cảnh boss.
+- Bản đồ đi theo cốt truyện. Bản đồ lớn là 5 chương, phase này chỉ mở Chương 1, các chương sau hiện ở dạng khoá.
+- Chương 1 có hai map: **Rừng gần thôn nhà** rồi **Hậu sơn Hằng Nhạc phái**. Hậu sơn là Màn 1 hiện tại, giữ mã `stage_1`, sân, độ khó và kỷ lục.
+- Rừng ngắn và dễ hơn Hậu sơn, có một loại quái mới đánh từ xa. Boss là Lang Vương, nâng từ tinh anh thành boss nhỏ. Hậu sơn tạm giữ Cửu U Yêu Vương tới Phase 12.
+- Rừng mở sẵn, thắng Rừng mới mở Hậu sơn. Ai đã thắng Màn 1 thì Hậu sơn vẫn mở. Dùng lại các mốc thắng màn đã lưu.
+- Màn thử tách khỏi cốt truyện thành mục Luyện tập, hiện cho mọi người, vì thắng nó mở Tịch Diệt Chỉ và Định Thân Thuật.
+- Map rừng cùng cỡ với sân hậu sơn, cây và đá dựng bằng code. Hình dựng bằng Blender để sau.
 
 ## Checklist theo thứ tự
 
 ### 1. Biến sân thành dữ liệu
-- [ ] Tạo kiểu dữ liệu cho sân: kích thước, vật cản, màu nền, màu sương, ánh sáng, vật trang trí.
-- [ ] `ArenaBuilder` dựng từ dữ liệu, có hàm `dispose` và dựng lại được khi đổi map.
-- [ ] Bỏ mọi chỗ dùng thẳng `ARENA_HALF_SIZE`, thay bằng kích thước của sân hiện tại.
-- [ ] Chuyển sân hiện có sang dữ liệu. Hình ảnh và va chạm phải y như cũ.
+- [x] Tạo kiểu dữ liệu cho sân: kích thước, vật cản, màu nền, màu sương, ánh sáng, thư mục hình.
+- [x] `ArenaBuilder` dựng từ dữ liệu, có hàm `dispose` và dựng lại được khi đổi map.
+- [x] Bỏ mọi chỗ dùng thẳng `ARENA_HALF_SIZE`, thay bằng kích thước của sân hiện tại.
+- [x] Chuyển sân hiện có sang dữ liệu. Hình ảnh và va chạm phải y như cũ.
 
 ### 2. Map và vùng
 - [ ] Thêm dữ liệu vùng (map lớn) và map nhỏ, mỗi map trỏ tới một sân và một màn.
-- [ ] `StageDefinition` có danh sách quái riêng. `DifficultySystem` chia đợt và tính XP theo đúng danh sách đó.
-- [ ] `EnemyRenderer` chỉ tạo chỗ vẽ cho loại quái có trong map, và giải phóng khi đổi map.
+- [x] `StageDefinition` có danh sách quái riêng. `DifficultySystem` chia đợt và tính XP theo đúng danh sách đó.
+- [ ] `EnemyRenderer` chỉ tạo chỗ vẽ cho loại quái có trong map. Chưa làm: mới có 4 loại, mỗi loại chỉ tốn vài chục KB. Làm khi số loại quái nhiều hơn hẳn.
 - [ ] Điều kiện mở khoá: thắng map trước. Lưu vào bản lưu.
 
 ### 3. Màn hình chọn map
@@ -70,8 +79,8 @@
 
 | Câu hỏi | Gợi ý |
 | --- | --- |
-| Sân giới hạn hay chạy vô tận | Giữ sân giới hạn nhưng cho rộng hơn. Vô tận phải làm lại tường, cột và cách boss lao |
-| Màn thử còn hiện không | Chỉ hiện khi bật Debug |
+| Sân giới hạn hay chạy vô tận | Đã chốt: sân giới hạn, cùng cỡ sân hậu sơn |
+| Màn thử còn hiện không | Đã chốt: hiện cho mọi người, thành mục Luyện tập |
 
 ## Backlog của phase
 

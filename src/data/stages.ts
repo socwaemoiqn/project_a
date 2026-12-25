@@ -1,14 +1,19 @@
 /**
- * @file Các màn chơi (`STAGES`): thời lượng, cấp tối đa, boss cuối màn; nhịp của trận boss (`BOSS_FLOW`) và rào trận pháp (`BOSS_BARRIER`).
+ * @file Các màn chơi (`STAGES`): sân, các loại quái, thời lượng, cấp tối đa, boss cuối màn; nhịp của trận boss (`BOSS_FLOW`) và rào trận pháp (`BOSS_BARRIER`).
  * `DifficultySystem` suy ra độ khó từ đây, `BossSystem` và `RunFlow` dùng nhịp boss, `MenuScreens` cho chọn màn.
  */
 import type { ChampionId } from './champions';
-import type { BossId } from './enemies';
+import type { ArenaId } from './arenas';
+import type { BossId, MinionId } from './enemies';
 
 /** `trial` là Màn thử, ngắn để kiểm tra nhanh trọn một ván. `stage_1` là màn chính. */
 export type StageId = 'trial' | 'stage_1';
 
 export interface StageDefinition {
+  /** Sân đấu, xem `ARENAS`. */
+  arena: ArenaId;
+  /** Các loại quái ra theo đợt. Lúc nào ra và chiếm bao nhiêu là ở `spawn` của từng con; phải có ít nhất một con ra từ đầu màn. */
+  enemies: readonly MinionId[];
   /** Quái ra theo đợt trong chừng này phút, rồi boss giáng lâm. Độ khó và nhịp lên cấp tự co giãn theo. */
   durationMinutes: number;
   /** Cấp cao nhất trong màn. Mỗi cấp sau cấp 1 là một lần chọn thẻ. */
@@ -28,10 +33,12 @@ export interface StageDefinition {
 /** Độ khó suy ra từ bảng này bằng các đường cong trong `difficulty.ts`. */
 export const STAGES: Readonly<Record<StageId, StageDefinition>> = {
   trial: {
+    arena: 'hau_son', enemies: ['am_hon', 'yeu_lang', 'thach_ma'],
     durationMinutes: 1.5, maxLevel: 8, power: 1, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1,
     champions: [{ at: 0.5, id: 'lang_vuong' }],
   },
   stage_1: {
+    arena: 'hau_son', enemies: ['am_hon', 'yeu_lang', 'thach_ma'],
     durationMinutes: 8, maxLevel: 25, power: 1, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1.5,
     champions: [{ at: 0.25, id: 'lang_vuong' }, { at: 0.5, id: 'thach_vuong' }, { at: 0.75, id: 'hon_vuong' }],
   },

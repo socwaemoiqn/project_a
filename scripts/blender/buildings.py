@@ -1,5 +1,5 @@
 """Nhà cửa quanh sân: chính điện, hai dãy nhà bên, đình nghỉ và lầu chuông. Mỗi toà dựng quay mặt về +z rồi xoay vào chỗ.
-props.py gọi tới. Dời hoặc đổi cỡ một toà thì sửa cả BUILDINGS trong ArenaBuilder.ts, vì quái vòng qua theo số ở đó."""
+props.py gọi tới. Dời hoặc đổi cỡ một toà thì sửa cả buildings của hau_son trong src/data/arenas.ts, vì quái vòng qua theo số ở đó."""
 import math, random
 from common import *
 R=random.Random(11)

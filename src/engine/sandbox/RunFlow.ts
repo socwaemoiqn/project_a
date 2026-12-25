@@ -102,6 +102,10 @@ export class RunFlow {
   get phase(): FlowPhase {
     return this.currentPhase;
   }
+  /** Màn đang chơi, hoặc màn vừa chơi khi ở menu. */
+  get stage(): StageId {
+    return this.currentStage;
+  }
   get outcome(): 'VICTORY' | 'GAME_OVER' | null {
     return this.result;
   }

@@ -21,6 +21,7 @@ const TRIBULATION_DATA = 'src/data/tribulation.ts';
 const ENEMY_NUMBERS = 'src/data/enemies.json';
 const DIFFICULTY = 'src/data/difficulty.ts';
 const STAGE_DATA = 'src/data/stages.ts';
+const ARENA_DATA = 'src/data/arenas.ts';
 const SKILL_DATA = 'src/data/skills.ts';
 const SKILL_NUMBERS = 'src/data/skills.json';
 const UPGRADE_DATA = 'src/data/upgrades.ts';
@@ -49,7 +50,7 @@ const ACTIONS = 'src/engine/sandbox/PlayerActions.ts';
 const CAMERA_RIG = 'src/engine/sandbox/CameraRig.ts';
 const STATS = 'src/data/stats.ts';
 const ARENA = 'src/engine/sandbox/ArenaBuilder.ts';
-const BUILDER_NOTE = 'Đây là va chạm. Hình nằm ở scripts/blender/buildings.py, phải sửa kèm rồi xuất lại.';
+const BUILDER_NOTE = 'Trường buildings. Đây là va chạm. Hình nằm ở scripts/blender/buildings.py, phải sửa kèm rồi xuất lại.';
 const ARENA_MODEL = 'src/engine/sandbox/arenaModel.ts';
 const DUMMY = 'src/engine/sandbox/TrainingDummy.ts';
 const VFX = 'src/engine/sandbox/VFXManager.ts';
@@ -247,7 +248,7 @@ export const TUNING: readonly TuningEntry[] = [
   },
   { group: 'Camera và cảm giác va chạm', goal: 'Nhân vật nháy sáng khi trúng đòn', file: CONFIG, symbols: ['ANIMATION_TIMING.hitFlash'] },
   { group: 'Camera và cảm giác va chạm', goal: 'Sương mù bật hay tắt khi mở game', file: CAMERA, symbols: ['DEFAULT_FOG_ENABLED'], note: 'Trong game có công tắc ở panel Camera.' },
-  { group: 'Camera và cảm giác va chạm', goal: 'Sương mù, hướng nắng và bóng đổ', file: CAMERA_RIG, symbols: ['FOG_COLOR', 'FOG_RANGE', 'SUN_OFFSET'] },
+  { group: 'Camera và cảm giác va chạm', goal: 'Khoảng sương mù, hướng nắng', file: CAMERA_RIG, symbols: ['FOG_RANGE', 'SUN_OFFSET'], note: 'Màu sương và độ sáng của nắng theo từng sân, ở ARENAS.' },
   { group: 'Camera và cảm giác va chạm', goal: 'Ánh sáng nền', file: ENGINE, symbols: ['SandboxEngine.buildScene'] },
 
   { group: 'Animation', goal: 'Dáng đòn chém, chiêu và trúng đòn', file: ANIMATOR, symbols: ['CLIPS.slashDown', 'CLIPS.slashUp', 'CLIPS.cast', 'CLIPS.hit'] },
@@ -301,12 +302,14 @@ export const TUNING: readonly TuningEntry[] = [
     note: 'Nhân với thanh âm lượng trong cài đặt.',
   },
 
-  { group: 'Đấu trường', goal: 'Kích thước sân', file: ARENA, symbols: ['ARENA_HALF_SIZE'], note: 'Phải sửa cả H trong scripts/blender/props.py rồi xuất lại. Tăng nhiều thì tăng cả khung bóng đổ và sương mù.' },
-  { group: 'Đấu trường', goal: 'Vị trí và cỡ các cột', file: ARENA, symbols: ['PILLARS'], note: 'Đây là va chạm. Hình cột nằm ở scripts/blender/props.py, phải sửa kèm.' },
-  { group: 'Đấu trường', goal: 'Vị trí và cỡ các toà nhà ngoài tường', file: ARENA, symbols: ['BUILDINGS'], note: BUILDER_NOTE },
+  { group: 'Đấu trường', goal: 'Kích thước sân', file: ARENA_DATA, symbols: ['ARENAS'], note: 'Trường halfSize. Phải sửa cả H trong scripts/blender/props.py rồi xuất lại. Tăng nhiều thì tăng cả khung bóng đổ và sương mù.' },
+  { group: 'Đấu trường', goal: 'Vị trí và cỡ các cột', file: ARENA_DATA, symbols: ['ARENAS'], note: 'Trường pillars. Đây là va chạm. Hình cột nằm ở scripts/blender/props.py, phải sửa kèm.' },
+  { group: 'Đấu trường', goal: 'Vị trí và cỡ các toà nhà ngoài tường', file: ARENA_DATA, symbols: ['ARENAS'], note: BUILDER_NOTE },
+  { group: 'Đấu trường', goal: 'Màu trời, sương, nắng và ánh sáng chung của từng sân', file: ARENA_DATA, symbols: ['ARENAS'], note: 'Trường skyColor, sun và ambient.' },
+  { group: 'Đấu trường', goal: 'Màn nào đánh ở sân nào, có những quái nào', file: STAGE_DATA, symbols: ['STAGES'], note: 'Trường arena và enemies.' },
   { group: 'Đấu trường', goal: 'Rào trận pháp khi đánh boss: cỡ, màu, khép nhanh chậm', file: 'src/data/stages.ts', symbols: ['BOSS_BARRIER'], note: 'Cỡ này quyết định khoảng né của trận boss, đổi thì chạy lại máy chơi thử.' },
   { group: 'Đấu trường', goal: 'Màu rêu và nét khắc đá của sân dự phòng', file: ARENA, symbols: ['MOSS', 'CARVE_DARK', 'CARVE_LIGHT'] },
-  { group: 'Đấu trường', goal: 'Cỡ trận đồ giữa sân', file: ARENA, symbols: ['MEDALLION_RADIUS'], note: 'Chỉ để trang trí.' },
+  { group: 'Đấu trường', goal: 'Cỡ trận đồ giữa sân', file: ARENA_DATA, symbols: ['ARENAS'], note: 'Trường medallionRadius. Chỉ để trang trí.' },
   { group: 'Đấu trường', goal: 'Bóng của cây, đá, cột đậm bao nhiêu', file: ARENA_MODEL, symbols: ['SHADOW_OPACITY'], note: 'Bóng bake sẵn. Hướng nắng đổi ở SUN_OFFSET thì phải chạy lại scripts/blender/props.py.' },
   { group: 'Đấu trường', goal: 'Sàn đá loang đậm nhạt', file: ARENA_MODEL, symbols: ['TINT_STRENGTH'], note: '0 là tắt, khi đó dễ thấy ô sàn lặp lại.' },
 

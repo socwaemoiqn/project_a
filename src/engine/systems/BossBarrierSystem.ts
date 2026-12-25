@@ -8,7 +8,7 @@ import { BOSS_BARRIER, BOSS_FLOW } from '../../data/stages';
 import type { CharacterController } from '../character/CharacterController';
 import { TRIGRAMS } from '../core/bagua';
 import type { RunEvents } from '../core/RunEvents';
-import { ARENA_HALF_SIZE, type ArenaBuilder } from '../sandbox/ArenaBuilder';
+import type { ArenaBuilder } from '../sandbox/ArenaBuilder';
 import type { FrameContext, GameSystem } from './GameSystem';
 
 export interface BossBarrierContext {
@@ -118,7 +118,7 @@ export class BossBarrierSystem implements GameSystem {
       band.uReveal.value = 1;
       const t = Math.min(1, this.time / BOSS_BARRIER.closeTime);
       // Vận tốc nhỏ dần khi tới chỗ, để người bị đẩy vào không bị hất.
-      const half = ARENA_HALF_SIZE + (BOSS_BARRIER.halfSize - ARENA_HALF_SIZE) * (1 - (1 - t) ** 2);
+      const half = arena.wallHalfSize + (BOSS_BARRIER.halfSize - arena.wallHalfSize) * (1 - (1 - t) ** 2);
       arena.confine(half);
       wall.uHalf.value = half;
       wall.uAlpha.value = t;

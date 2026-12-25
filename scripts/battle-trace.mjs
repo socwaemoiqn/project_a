@@ -152,7 +152,8 @@ const trace = async (name) => {
       return report.call(this, dt);
     };
   });
-  await page.waitForFunction(() => window.engine);
+  // Lệnh bắt đầu chỉ vào ván ngay khi sân đã nạp xong.
+  await page.waitForFunction(() => window.engine?.arena.status === 'READY');
   const result = await page.evaluate(play, name);
   await context.close();
   if (errors.length > 0) throw new Error(`${name}: ${errors.join('; ')}`);

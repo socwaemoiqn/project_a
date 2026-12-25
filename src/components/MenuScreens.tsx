@@ -59,8 +59,7 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
   const [kit, setKit] = useState<EngineEvents['loadout:change']>({ loadout: DEFAULT_LOADOUT, skills: [], unlocked: [] });
   /** Bảng chọn bộ kỹ năng đang mở ở phần này, null là đang đóng. */
   const [loadoutFocus, setLoadoutFocus] = useState<LoadoutFocus | null>(null);
-  const [isArenaReady, setIsArenaReady] = useState(false);
-  /** Đã bấm bắt đầu nhưng sân chưa nạp xong. */
+  /** Đã bấm bắt đầu. Engine vào ván ngay khi nạp xong sân của màn. */
   const [isWaiting, setIsWaiting] = useState(false);
   const record = save?.slots[save.slot]?.records[stage]?.[preset];
 
@@ -70,12 +69,10 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
 
   useEffect(() => bus.on('save:change', setSave, { replay: true }), [bus]);
 
-  useEffect(() => bus.on('arena:ready', () => setIsArenaReady(true), { replay: true }), [bus]);
-
-  // Sân vừa nạp xong thì vào ván ngay, người chơi không phải bấm lại.
+  // Đổi màn trong lúc chờ thì engine chuyển sang nạp sân của màn mới.
   useEffect(() => {
-    if (isWaiting && isArenaReady) bus.emit('cmd:start', { stage });
-  }, [bus, isWaiting, isArenaReady, stage]);
+    if (isWaiting) bus.emit('cmd:start', { stage });
+  }, [bus, isWaiting, stage]);
 
   // Đổi ô lưu thì engine báo lại màn đã chọn lần trước của ô đó.
   useEffect(() => setStage(flow.stage), [flow]);

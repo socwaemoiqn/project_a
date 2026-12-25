@@ -1,14 +1,12 @@
 /**
- * @file Phần nhìn của sân hậu sơn, dựng bằng Blender (script ở scripts/blender/): cột, bia kiếm, đèn đá, tường, nhà cửa, rừng trúc,
- * cùng ô sàn đá lặp lại, trận đồ và nền đất. Chỉ có hình, không có va chạm. `ArenaBuilder` nạp riêng file này lúc chạy.
+ * @file Phần nhìn của một sân dựng bằng Blender (script ở scripts/blender/), như hậu sơn: cột, bia kiếm, đèn đá, tường, nhà cửa,
+ * rừng trúc, cùng ô sàn đá lặp lại, trận đồ và nền đất. Thư mục hình ghi ở `model` trong arenas.ts. Chỉ có hình, không có va chạm. `ArenaBuilder` nạp riêng file này lúc chạy.
  */
 import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { publicUrl } from '../core/AssetRegistry';
 
-/** Thư mục trong `public/` chứa `props.glb`, `tile.jpg`, `medallion.jpg` và `shadow.jpg`. */
-const FOLDER = '/assets/arenas/hau_son/';
 /** Một ô sàn trong `tile.jpg` phủ chừng này đơn vị world. Phải bằng T trong floor.py. */
 const TILE_SIZE = 11;
 /** Sàn được chia lưới để tô đậm nhạt từng vùng, cho đỡ lộ hoạ tiết lặp. */
@@ -25,14 +23,16 @@ const SHADOW_AREA = 84;
 /** Bóng bake sẵn đậm bao nhiêu, 0..1. Chọn cho khớp với bóng mặt trời của nhân vật và quái. */
 const SHADOW_OPACITY = 0.3;
 
-export interface ArenaModelSize {
+export interface ArenaModelOptions {
+  /** Thư mục trong `public/`, kết thúc bằng dấu gạch chéo. */
+  folder: string;
   halfSize: number;
   medallionRadius: number;
   groundSize: number;
 }
 
-async function loadTexture(name: string): Promise<THREE.Texture> {
-  const texture = await new THREE.TextureLoader().loadAsync(publicUrl(FOLDER + name));
+async function loadTexture(path: string): Promise<THREE.Texture> {
+  const texture = await new THREE.TextureLoader().loadAsync(publicUrl(path));
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
   texture.anisotropy = 8; // Sàn nhìn chếch, thiếu lọc này thì phía xa bị nhoè.
@@ -40,13 +40,13 @@ async function loadTexture(name: string): Promise<THREE.Texture> {
 }
 
 /** Tải và dựng cả sân. Reject nếu thiếu bất kỳ file nào, khi đó `ArenaBuilder` giữ sân vẽ bằng code. */
-export async function loadArenaModel({ halfSize, medallionRadius, groundSize }: ArenaModelSize): Promise<THREE.Group> {
+export async function loadArenaModel({ folder, halfSize, medallionRadius, groundSize }: ArenaModelOptions): Promise<THREE.Group> {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const [props, tile, medallion, shadow] = await Promise.all([
-    loader.loadAsync(publicUrl(`${FOLDER}props.glb`)), loadTexture('tile.jpg'), loadTexture('medallion.jpg'), loadTexture('shadow.jpg'),
+    loader.loadAsync(publicUrl(`${folder}props.glb`)), ...['tile.jpg', 'medallion.jpg', 'shadow.jpg'].map((name) => loadTexture(folder + name)),
   ]);
   const group = new THREE.Group();
-  group.name = 'hau_son';
+  group.name = 'arenaModel';
 
   const size = halfSize * 2;
   tile.repeat.setScalar(size / TILE_SIZE);

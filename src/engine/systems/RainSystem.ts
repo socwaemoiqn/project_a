@@ -36,8 +36,9 @@ export class RainSystem implements GameSystem {
     uCenter: { value: new THREE.Vector2() }, uTime: { value: 0 }, uAlpha: { value: 0 },
     uColor: { value: new THREE.Color(RAIN_SPELL.color) },
   };
-  private readonly brightness: readonly number[];
-  private readonly clearSkies: readonly THREE.Color[];
+  /** Độ sáng của đèn và màu nền lúc trời quang. */
+  private readonly brightness: number[] = [];
+  private readonly clearSkies: THREE.Color[] = [];
   private remaining = 0;
   /** Độ nặng hạt 0..1, đi trước lúc bắt đầu và theo sau lúc tạnh. */
   private strength = 0;
@@ -45,8 +46,7 @@ export class RainSystem implements GameSystem {
   constructor(private readonly context: RainContext) {
     this.group.name = 'rainSpell';
     this.group.visible = false;
-    this.brightness = context.lights.map(({ intensity }) => intensity);
-    this.clearSkies = context.skies.map((color) => color.clone());
+    this.rememberClearSky();
     this.group.add(this.createDrops(), this.createRipples());
   }
 
@@ -56,6 +56,13 @@ export class RainSystem implements GameSystem {
   }
   get isRaining(): boolean {
     return this.remaining > 0;
+  }
+
+  /** Lấy đèn và màu nền hiện tại làm mốc lúc trời quang. Gọi sau khi đổi sân, lúc không mưa. */
+  rememberClearSky(): void {
+    const { lights, skies } = this.context;
+    for (let i = 0; i < lights.length; i++) this.brightness[i] = lights[i].intensity;
+    for (let i = 0; i < skies.length; i++) this.clearSkies[i] = skies[i].clone();
   }
 
   cast(): void {

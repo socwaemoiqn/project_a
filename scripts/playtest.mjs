@@ -2,6 +2,7 @@
 // Thêm một phần tên để chỉ chạy các bài khớp, ví dụ `npm run playtest -- lưu`. Đọc thẳng trường private của SandboxEngine,
 // nên đổi tên trường trong engine thì phải sửa ở đây.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { openBrowser } from './browser.mjs';
 
 /** Số bài chạy cùng lúc. Mỗi bài có bộ nhớ trình duyệt riêng nên không ảnh hưởng nhau. */
@@ -123,7 +124,10 @@ test('nhật ký: mở từ số version, không có dòng nội bộ, xem thêm
   await page.waitForSelector('.dialog .release');
   const releases = page.locator('.dialog .release');
   assert.equal(await releases.count(), 10);
-  assert.equal(await page.locator('.dialog .release-now').count(), 1);
+  // Bản mới nhất chỉ có dòng nội bộ thì không hiện, nên cũng không có nhãn bản đang chạy.
+  const [, latest] = readFileSync(new URL('../CHANGELOG.md', import.meta.url), 'utf8').split(/^## /m);
+  const isShown = /^- \[(?!Công cụ dev|Tài liệu)/m.test(latest);
+  assert.equal(await page.locator('.dialog .release-now').count(), isShown ? 1 : 0);
   while (await page.locator('.changelog-more').count()) await page.locator('.changelog-more').click();
   assert.ok(await releases.count() > 10);
   assert.equal(await page.locator('.dialog :is(.tag-dev, .tag-docs)').count(), 0);
@@ -157,9 +161,9 @@ test('skin: chọn Hắc Bào ở menu, đủ ảnh, chỉ số giống Phàm Nh
 
 test('sân: nạp được sân hậu sơn, file hỏng thì giữ sân vẽ bằng code', async (page) => {
   const arena = () => look(page, () => engine.arena.group.children.map(({ name, children }) => ({ name, parts: children.length })));
-  await page.waitForFunction(() => engine.arena.group.getObjectByName('hau_son'));
+  await page.waitForFunction(() => engine.arena.group.getObjectByName('arenaModel'));
   // Sân cũ phải được gỡ hẳn, còn lại sàn, trận đồ, nền đất, bóng bake sẵn và một nhóm vật thể.
-  assert.deepEqual(await arena(), [{ name: 'hau_son', parts: 5 }]);
+  assert.deepEqual(await arena(), [{ name: 'arenaModel', parts: 5 }]);
   const names = await look(page, () => ['stone', 'bamboo', 'leaves', 'grass', 'glow'].filter((name) => !engine.arena.group.getObjectByName(name)));
   assert.deepEqual(names, []);
 
@@ -191,7 +195,44 @@ test('sân: bấm Bắt đầu khi sân chưa tải xong thì chờ, vào ván l
   }));
   release();
   await page.waitForFunction(() => engine.run.phase === 'PLAYING');
-  assert.deepEqual(await look(page, () => window.arenaAtStart), ['hau_son']);
+  assert.deepEqual(await look(page, () => window.arenaAtStart), ['arenaModel']);
+});
+
+test('sân: đổi qua lại giữa hai sân, đúng cỡ và vật cản, bộ nhớ GPU không tăng', async (page) => {
+  // Mượn màn 1 cho một sân thử nhỏ hơn, không có cột, trời khác màu, và chỉ có Âm Hồn.
+  await page.evaluate(async () => {
+    const find = (name) => performance.getEntriesByType('resource').map((entry) => entry.name).find((url) => url.includes(name));
+    const { ARENAS } = await import(find('/data/arenas.ts'));
+    const { STAGES } = await import(find('/data/stages.ts'));
+    ARENAS.small = { ...ARENAS.hau_son, halfSize: 14, pillars: [], buildings: [], skyColor: 0x402010 };
+    Object.assign(STAGES.stage_1, { arena: 'small', enemies: ['am_hon'] });
+  });
+  const play = async (stage) => {
+    await page.evaluate((id) => engine.bus.emit('cmd:start', { stage: id }), stage);
+    await page.waitForFunction((id) => engine.run.phase === 'PLAYING' && engine.run.stage === id, stage);
+    await page.waitForTimeout(150); // Vài khung hình, để mọi thứ của sân mới lên GPU.
+    const seen = await look(page, () => {
+      const { arena, difficulty, spawner, renderer, background } = engine;
+      const counts = { ...spawner.queue };
+      difficulty.composeWave(counts, 20);
+      return {
+        half: arena.halfSize, boxes: arena.boxes.length, children: arena.group.children.map(({ name }) => name), sky: background.getHex(),
+        kinds: Object.keys(counts).filter((id) => counts[id] > 0), geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
+      };
+    });
+    await page.evaluate(() => engine.bus.emit('cmd:menu', {}));
+    return seen;
+  };
+  const rounds = [];
+  for (let i = 0; i < 6; i++) rounds.push([await play('trial'), await play('stage_1')]);
+  const shape = ({ geometries, textures, ...rest }) => rest;
+  for (const [large, small] of rounds) {
+    assert.deepEqual(shape(large), { half: 16.5, boxes: 14, children: ['arenaModel'], sky: 0x1b4038, kinds: ['am_hon', 'yeu_lang', 'thach_ma'] });
+    assert.deepEqual(shape(small), { half: 14, boxes: 0, children: ['arenaModel'], sky: 0x402010, kinds: ['am_hon'] });
+  }
+  // Hai lượt đầu còn nạp những thứ chỉ hiện lúc chơi, nên so từ lượt thứ ba.
+  const memory = rounds.map((pair) => pair.map(({ geometries, textures }) => [geometries, textures]));
+  assert.deepEqual(memory[5], memory[2], JSON.stringify(memory));
 });
 
 test('rào trận pháp: khép lại khi boss chạm đất, đẩy người và rương vào trong, chặn ở mép và mở ra khi boss chết', async (page) => {

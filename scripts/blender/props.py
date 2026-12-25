@@ -6,7 +6,7 @@ from common import *
 import buildings
 out=os.path.abspath(sys.argv[-1]); clear(); R=random.Random(5)
 ST=Mesh(True); BA=Mesh(True); LE=Mesh(); GR=Mesh(); GL=Mesh()
-H=16.5   # nửa cạnh sân, phải bằng ARENA_HALF_SIZE của game
+H=16.5   # nửa cạnh sân, phải bằng halfSize của hau_son trong src/data/arenas.ts
 LANE=2.6   # nửa bề rộng lối trống ở giữa mỗi cạnh, cho quái chạy vào
 A,B,C,MOSS=lin('#7f978a'),lin('#93aa9c'),lin('#66807a'),lin('#5c8344')
 def block(x,y,z,w,h,col,d=None,ch=.12,top=None,rot=0,bev=.05,lean=(0,0)):

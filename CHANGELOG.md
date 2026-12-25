@@ -4,6 +4,11 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.53.1 - 2026-12-25 20:41 - Sân đấu và danh sách quái thành dữ liệu
+
+- [Công cụ dev] Sân đấu khai báo trong src/data/arenas.ts và đổi được khi vào màn. Mỗi màn chọn sân và danh sách quái riêng. Lối chơi và hình ảnh giữ nguyên.
+- [Tài liệu] Ghi các quyết định của Phase 8: map đi theo cốt truyện, Chương 1 gồm Rừng và Hậu sơn.
+
 ## 0.53.0 - 2026-12-25 20:23 - Làm lại bảng chọn bộ kỹ năng
 
 - [Giao diện] Bảng chọn bộ kỹ năng gọn hơn: một thanh ghi hai chiêu E, R và 6 ô kỹ năng thường, lưới thẻ chỉ có hình và tên, mô tả nằm trong một khung chi tiết bên phải. Rê chuột để xem thử, bấm để trang bị hoặc gỡ.

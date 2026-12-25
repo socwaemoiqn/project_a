@@ -3,13 +3,14 @@
  * `GameCanvas` tạo và dispose lớp này. Hệ thống gameplay mới thêm vào danh sách `systems`.
  */
 import * as THREE from 'three';
+import { ARENAS, type ArenaDefinition } from '../../data/arenas';
 import type { CameraSettings } from '../../data/cameraConfig';
 import { DASH, TIME_SCALE, TRAINING_DUMMY } from '../../data/characterConfig';
 import { DRAGON_PALM, DRAGON_TURNS } from '../../data/dragonPalm';
 import { ENEMIES, HORDE, type BossId } from '../../data/enemies';
 import { SPRITE_EFFECT_PREVIEW_DISTANCE, type SpriteEffectId } from '../../data/spriteEffects';
 import type { Settings } from '../../data/settings';
-import { BOSS_FLOW, STAGES } from '../../data/stages';
+import { BOSS_FLOW, STAGES, type StageId } from '../../data/stages';
 import { SKILL_IDS, SKILLS, SPECIAL_SKILL_IDS, type SkillId, type SpecialSkillId } from '../../data/skills';
 import { CharacterController } from '../character/CharacterController';
 import { registerProceduralParts } from '../character/CharacterPartsFactory';
@@ -54,7 +55,7 @@ import { TribulationSystem } from '../systems/TribulationSystem';
 import { UpgradeSystem } from '../systems/UpgradeSystem';
 import { SkillSystem } from '../systems/SkillSystem';
 import { ArenaBuilder } from './ArenaBuilder';
-import { CameraRig, FOG_COLOR } from './CameraRig';
+import { CameraRig } from './CameraRig';
 import { DamageNumbers } from './DamageNumbers';
 import { PlayerActions } from './PlayerActions';
 import { connectRunFeedback } from './runFeedback';
@@ -91,7 +92,7 @@ export class SandboxEngine {
   private readonly scene = new THREE.Scene();
   private readonly view = new CameraRig();
   private readonly events = new RunEvents();
-  private readonly arena = new ArenaBuilder();
+  private readonly arena: ArenaBuilder;
   private readonly vfx = new VFXManager();
   private readonly numbers = new DamageNumbers();
   private readonly dummy: TrainingDummy;
@@ -120,7 +121,8 @@ export class SandboxEngine {
   private readonly freezeSpell: FreezeSystem;
   private readonly rain: RainSystem;
   private readonly horde = new HordeCondition();
-  private readonly skyLight = new THREE.HemisphereLight(0xd9f5ea, 0x55706a, 1.7);
+  private readonly skyLight = new THREE.HemisphereLight();
+  private readonly background = new THREE.Color();
   private readonly pickups: PickupSystem;
   private readonly items: ItemSystem;
   private readonly actions: PlayerActions;
@@ -155,6 +157,8 @@ export class SandboxEngine {
   private readonly abort = new AbortController();
   private isDisposed = false;
   private isCompiled = false;
+  /** Màn người chơi đã bấm bắt đầu nhưng còn chờ sân của nó. */
+  private pendingStart: StageId | null = null;
   private readonly weaponTip = new THREE.Vector3();
 
   constructor(
@@ -170,6 +174,7 @@ export class SandboxEngine {
     const choice = loadChoice(this.saves);
     const { preset, stage } = choice;
     this.difficulty = new DifficultySystem(STAGES[stage]);
+    this.arena = new ArenaBuilder(ARENAS[STAGES[stage].arena]);
     this.view.shakeScale = this.settings.shake;
     this.audio.setLevels(this.settings);
     this.audio.playMusic('menu');
@@ -271,15 +276,15 @@ export class SandboxEngine {
         shake(0.35);
       },
     });
-    const background = new THREE.Color(FOG_COLOR);
-    this.scene.background = background;
+    this.scene.background = this.background;
     this.rain = new RainSystem({
       player, horde,
       stats: this.statSheet,
       lights: [this.view.sun, this.skyLight],
-      skies: [background, fog.color],
+      skies: [this.background, fog.color],
       onChange: () => this.run.emitProgress(),
     });
+    this.applyAtmosphere(ARENAS[STAGES[stage].arena]);
     this.bullets = new EnemyBulletSystem({ player, arena, vfx, stats, combat: this.combat });
     const strikes = new SkyStrikes({
       player, arena, vfx,
@@ -350,7 +355,7 @@ export class SandboxEngine {
       bus.on('cmd:preset', ({ preset: id }) => this.run.changePreset(id)),
       bus.on('cmd:loadout', ({ loadout }) => this.run.setLoadout(loadout)),
       bus.on('cmd:skills', ({ skills }) => this.run.setSkills(skills)),
-      bus.on('cmd:start', ({ stage: id }) => this.run.start(id)),
+      bus.on('cmd:start', ({ stage: id }) => this.requestStart(id)),
       bus.on('cmd:restart', () => this.run.start()),
       bus.on('cmd:menu', () => {
         this.setDummy({ isActive: false });
@@ -473,12 +478,7 @@ export class SandboxEngine {
       this.isCompiled = true;
       this.renderer.compile(this.scene, this.view.camera);
       this.vfx.sprites.load((texture) => this.renderer.initTexture(texture));
-      // Vẽ một lần ngay khi biết dùng sân nào, để compile shader và đưa texture lên GPU lúc còn ở menu. Menu chờ
-      // `arena:ready` rồi mới bắt đầu ván, nên người chơi không thấy sân đổi giữa chừng.
-      this.arena.load(() => {
-        this.renderer.render(this.scene, this.view.camera);
-        this.bus.emit('arena:ready', {});
-      });
+      this.prepareArena(this.pendingStart ?? this.run.stage);
     }
     // Timestamp của rAF có thể sớm hơn một chút so với performance.now() lấy trong start().
     const realDt = Math.max(0, (now - this.lastTime) / 1000);
@@ -506,6 +506,43 @@ export class SandboxEngine {
     }
     this.reportTelemetry(realDt);
   };
+
+  /** Vào ván ngay nếu sân của màn đã sẵn sàng, không thì chờ nạp xong, nên người chơi không thấy sân đổi giữa chừng. */
+  private requestStart(stage: StageId): void {
+    if (this.arena.isReady(ARENAS[STAGES[stage].arena])) {
+      this.pendingStart = null;
+      this.run.start(stage);
+      return;
+    }
+    this.pendingStart = stage;
+    this.prepareArena(stage);
+  }
+
+  /** Dựng và nạp sân của màn này, rồi bắt đầu ván nếu người chơi đang chờ. */
+  private prepareArena(stage: StageId): void {
+    const arena = ARENAS[STAGES[stage].arena];
+    this.applyAtmosphere(arena);
+    this.arena.prepare(arena, () => {
+      // Vẽ một lần ngay, để compile shader và đưa texture lên GPU lúc còn ở menu.
+      this.renderer.render(this.scene, this.view.camera);
+      const { pendingStart } = this;
+      this.pendingStart = null;
+      if (pendingStart) this.run.start(pendingStart);
+    });
+  }
+
+  /** Màu trời, sương và ánh sáng của sân. */
+  private applyAtmosphere({ skyColor, sun, ambient }: ArenaDefinition): void {
+    this.rain.reset(); // Mưa đang làm tối đèn thì phải trả lại trước.
+    this.background.set(skyColor);
+    this.view.fog.color.set(skyColor);
+    this.view.sun.color.set(sun.color);
+    this.view.sun.intensity = sun.intensity;
+    this.skyLight.color.set(ambient.sky);
+    this.skyLight.groundColor.set(ambient.ground);
+    this.skyLight.intensity = ambient.intensity;
+    this.rain.rememberClearSky();
+  }
 
   /**
    * Hình nền của menu che kín sân, nên chỉ vẽ lúc đầu để compile shader và nạp texture. Trong ván, sân đứng yên thì hình

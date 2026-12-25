@@ -98,7 +98,7 @@ export class SpawnSystem implements GameSystem {
     const total = ENEMY_IDS.reduce((sum, id) => sum + counts[id], 0);
     for (let i = 0; i < count; i++) {
       let pick = Math.random() * total;
-      const id = ENEMY_IDS.find((candidate) => (pick -= counts[candidate]) < 0) ?? 'am_hon';
+      const id = ENEMY_IDS.find((candidate) => (pick -= counts[candidate]) < 0) ?? this.context.difficulty.roster[0];
       if (i % HORDE.packSize === 0) this.findHiddenPoint(this.point);
       if (!this.spawn(id)) return;
     }

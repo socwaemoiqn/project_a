@@ -19,6 +19,8 @@ import {
 export type EnemyId = keyof typeof raw.enemies;
 /** Boss không ra theo đợt mà do `BossSystem` thả, xem `STAGES`. */
 export type BossId = Extract<EnemyId, 'cuu_u_yeu_vuong'>;
+/** Quái ra theo đợt. Màn nào có con nào thì khai báo ở `enemies` trong `STAGES`. */
+export type MinionId = Exclude<EnemyId, BossId>;
 
 const SOUNDS = ['pounce', 'quake', 'bossDash', 'bloodShot'] as const;
 
