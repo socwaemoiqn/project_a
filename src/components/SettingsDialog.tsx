@@ -1,7 +1,8 @@
 /**
- * @file Hộp thoại cài đặt: âm lượng, rung màn hình, cỡ HUD, tắt tiếng, mẹo chơi, mô tả kỹ năng và ngôn ngữ.
+ * @file Hộp thoại cài đặt: âm lượng, mức đồ hoạ, rung màn hình, cỡ HUD, tắt tiếng, mẹo chơi, mô tả kỹ năng và ngôn ngữ.
  * Mở từ `MenuScreens` và `PauseOverlay`. Khoảng của thanh trượt ở src/data/settings.ts, thay đổi gửi qua `cmd:settings`.
  */
+import { GRAPHICS_IDS } from '../data/graphics';
 import type { Strings } from '../data/locale';
 import { SETTING_RANGES, type SettingSlider } from '../data/settings';
 import type { EventBus } from '../engine/core/EventBus';
@@ -81,6 +82,16 @@ export function SettingsDialog({ bus, strings, onClose }: SettingsDialogProps) {
           />
           {strings.infoToggle}
         </label>
+        <div className="row">
+          <span>{strings.graphics}</span>
+          <div className="lang" role="group" aria-label={strings.graphics}>
+            {GRAPHICS_IDS.map((id) => (
+              <button key={id} type="button" aria-pressed={settings.graphics === id} onClick={() => bus.emit('cmd:settings', { graphics: id })}>
+                {strings.graphicsLevels[id]}
+              </button>
+            ))}
+          </div>
+        </div>
         <div className="row">
           <span>{strings.language}</span>
           <LangButtons bus={bus} strings={strings} lang={settings.lang} />

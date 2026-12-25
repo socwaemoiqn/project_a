@@ -75,10 +75,10 @@ def material(name, noise=0, moss=None, tile=0):
             out=next(o for o in mx.outputs if o.type=='RGBA')
     L.new(out,b.inputs['Base Color']); return m
 AREA=84   # cạnh vùng bóng phủ, phải bằng SHADOW_AREA trong arenaModel.ts
-SUN=(-5,10,5.5)   # phải bằng SUN_OFFSET trong CameraRig.ts
+SUN=(-5,10,5.5)   # hướng nắng mặc định, phải bằng sun.from của sân trong arenas.ts
 def cpu(sc,samples):
     sc.render.engine='CYCLES'; sc.cycles.device='CPU'; sc.cycles.samples=samples; sc.render.threads_mode='FIXED'; sc.render.threads=8
-def export_props(out, parts, shade):
+def export_props(out, parts, shade, SUN=SUN):
     """Xuất props.glb từ các cặp (mesh, tên), rồi chụp bóng nắng của các mesh trong `shade` thành shadow.jpg."""
     for m,n in parts: m.make(n,material(n))
     bpy.ops.export_scene.gltf(filepath=os.path.join(out,'props.glb'),export_format='GLB',export_vertex_color='ACTIVE',export_yup=True,export_texcoords=False,export_normals=False,export_meshopt_compression_enable=True)

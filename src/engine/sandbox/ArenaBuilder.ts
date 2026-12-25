@@ -47,6 +47,7 @@ export class ArenaBuilder implements CollisionWorld {
   /** `DRAWN` là mới có sân vẽ bằng code, `READY` là đã thay bằng hình thật, `FAILED` là tải hỏng và còn giữ sân vẽ bằng code. */
   private status: 'DRAWN' | 'LOADING' | 'READY' | 'FAILED' = 'DRAWN';
   private loadedRatio = 0;
+  private environment: THREE.Texture | null = null;
   /** Tăng mỗi lần đổi sân hoặc tải hỏng, để hình tải xong muộn thì bị bỏ. */
   private version = 0;
   private loadTimer = 0;
@@ -150,6 +151,7 @@ export class ArenaBuilder implements CollisionWorld {
       if (model) {
         disposeObject(this.group);
         this.group.add(model);
+        if (this.environment) this.setEnvironment(this.environment);
         this.status = 'READY';
         this.loadedRatio = 1;
       } else {
@@ -168,6 +170,15 @@ export class ArenaBuilder implements CollisionWorld {
     import('./arenaModel')
       .then(({ loadArenaModel }) => loadArenaModel({ folder, halfSize, medallionRadius, groundSize: GROUND_SIZE, onProgress }))
       .then(settle, () => settle(null));
+  }
+
+  /** Ảnh môi trường cho vật liệu của sân, áp dụng cả cho sân đang hiện. */
+  setEnvironment(environment: THREE.Texture): void {
+    this.environment = environment;
+    this.group.traverse((object) => {
+      const { material } = object as THREE.Mesh;
+      if (material instanceof THREE.MeshStandardMaterial) material.envMap = environment;
+    });
   }
 
   /**

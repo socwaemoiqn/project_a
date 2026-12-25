@@ -34,6 +34,7 @@ const SPRITE_FX = 'src/data/spriteEffects.ts';
 const MENU_BG = 'src/data/menuBackgrounds.ts';
 const STORY_DATA = 'src/data/story.ts';
 const MUSIC_DATA = 'src/data/music.ts';
+const GRAPHICS_DATA = 'src/data/graphics.ts';
 const SETTINGS = 'src/data/settings.ts';
 const LOCALE = 'src/data/locale.ts';
 const ANIMATOR = 'src/engine/character/CharacterAnimator.ts';
@@ -252,7 +253,11 @@ export const TUNING: readonly TuningEntry[] = [
   },
   { group: 'Camera và cảm giác va chạm', goal: 'Nhân vật nháy sáng khi trúng đòn', file: CONFIG, symbols: ['ANIMATION_TIMING.hitFlash'] },
   { group: 'Camera và cảm giác va chạm', goal: 'Sương mù bật hay tắt khi mở game', file: CAMERA, symbols: ['DEFAULT_FOG_ENABLED'], note: 'Trong game có công tắc ở panel Camera.' },
-  { group: 'Camera và cảm giác va chạm', goal: 'Khoảng sương mù, hướng nắng', file: CAMERA_RIG, symbols: ['FOG_RANGE', 'SUN_OFFSET'], note: 'Màu sương và độ sáng của nắng theo từng sân, ở ARENAS.' },
+  { group: 'Camera và cảm giác va chạm', goal: 'Khoảng sương mù', file: CAMERA_RIG, symbols: ['FOG_RANGE'], note: 'Màu sương, hướng và độ sáng của nắng theo từng sân, ở ARENAS.' },
+  { group: 'Camera và cảm giác va chạm', goal: 'Hai mức đồ hoạ khác nhau những gì', file: GRAPHICS_DATA, symbols: ['GRAPHICS', 'GRAPHICS_IDS'], note: 'Cỡ bản đồ bóng, mật độ điểm ảnh, quầng sáng.' },
+  { group: 'Camera và cảm giác va chạm', goal: 'Độ sáng và kiểu màu của cảnh vật', file: GRAPHICS_DATA, symbols: ['TONE'], note: 'Không ảnh hưởng nhân vật, quái và chiêu.' },
+  { group: 'Camera và cảm giác va chạm', goal: 'Quầng sáng quanh đèn và chiêu', file: GRAPHICS_DATA, symbols: ['BLOOM'], note: 'Đèn sáng bao nhiêu là emitters trong ENVIRONMENT.' },
+  { group: 'Đấu trường', goal: 'Đá, gỗ, sàn bóng hay nhám', file: GRAPHICS_DATA, symbols: ['ENVIRONMENT'], note: 'Trường roughness, 0 là bóng như gương.' },
   { group: 'Camera và cảm giác va chạm', goal: 'Ánh sáng nền', file: ENGINE, symbols: ['SandboxEngine.buildScene'] },
 
   { group: 'Animation', goal: 'Dáng đòn chém, chiêu và trúng đòn', file: ANIMATOR, symbols: ['CLIPS.slashDown', 'CLIPS.slashUp', 'CLIPS.cast', 'CLIPS.hit'] },
@@ -322,7 +327,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Đấu trường', goal: 'Rào trận pháp khi đánh boss: cỡ, màu, khép nhanh chậm', file: 'src/data/stages.ts', symbols: ['BOSS_BARRIER'], note: 'Cỡ này quyết định khoảng né của trận boss, đổi thì chạy lại máy chơi thử.' },
   { group: 'Đấu trường', goal: 'Màu rêu và nét khắc đá của sân dự phòng', file: ARENA, symbols: ['MOSS', 'CARVE_DARK', 'CARVE_LIGHT'] },
   { group: 'Đấu trường', goal: 'Cỡ trận đồ giữa sân', file: ARENA_DATA, symbols: ['ARENAS'], note: 'Trường medallionRadius. Chỉ để trang trí.' },
-  { group: 'Đấu trường', goal: 'Bóng của cây, đá, cột đậm bao nhiêu', file: ARENA_MODEL, symbols: ['SHADOW_OPACITY'], note: 'Bóng bake sẵn. Hướng nắng đổi ở SUN_OFFSET thì phải chạy lại scripts/blender/props.py và forest.py.' },
+  { group: 'Đấu trường', goal: 'Bóng của cây, đá, cột đậm bao nhiêu', file: ARENA_MODEL, symbols: ['SHADOW_OPACITY'], note: 'Bóng bake sẵn. Đổi hướng nắng của sân (sun.from) thì sửa SUN trong script Blender của sân đó rồi chạy lại.' },
   { group: 'Đấu trường', goal: 'Sàn đá loang đậm nhạt', file: ARENA_MODEL, symbols: ['TINT_STRENGTH'], note: '0 là tắt, khi đó dễ thấy ô sàn lặp lại.' },
 
   { group: 'Điều khiển và giao diện', goal: 'Góc máy lúc vừa vào ván', file: CAMERA, symbols: ['MENU_CAMERA'] },

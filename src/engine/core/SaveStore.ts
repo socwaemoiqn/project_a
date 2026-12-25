@@ -5,6 +5,7 @@
  */
 import { DEFAULT_PRESET, PRESET_IDS, type PresetId } from '../../data/characterConfig';
 import { LOCALES, type Lang } from '../../data/locale';
+import { GRAPHICS_IDS, type GraphicsId } from '../../data/graphics';
 import { DEFAULT_SETTINGS, SAVE_SLOTS, SETTING_RANGES, type Settings, type SettingSlider } from '../../data/settings';
 import { DEFAULT_LOADOUT, SKILL_IDS, SLOTTED_SPECIAL_IDS, type SkillId, type SpecialLoadout } from '../../data/skills';
 import { DEFAULT_STAGE, STAGE_IDS, type StageId } from '../../data/stages';
@@ -98,6 +99,9 @@ function readLoadout(value: unknown): SpecialLoadout {
   return first && second && first !== second ? [first, second] : DEFAULT_LOADOUT;
 }
 
+/** Điện thoại và máy tính bảng mặc định dùng mức nhẹ. */
+const defaultGraphics = (): GraphicsId => (window.matchMedia('(pointer: coarse)').matches ? 'balanced' : DEFAULT_SETTINGS.graphics);
+
 /** Từng trường hỏng thì về mặc định, các trường khác vẫn giữ. Cũng dùng để giới hạn giá trị do UI gửi. */
 function sanitizeSettings(data: Fields): Settings {
   const slider = (key: SettingSlider): number =>
@@ -113,6 +117,7 @@ function sanitizeSettings(data: Fields): Settings {
     isTipsEnabled: typeof data.isTipsEnabled === 'boolean' ? data.isTipsEnabled : DEFAULT_SETTINGS.isTipsEnabled,
     isInfoEnabled: typeof data.isInfoEnabled === 'boolean' ? data.isInfoEnabled : DEFAULT_SETTINGS.isInfoEnabled,
     hudScale: slider('hudScale'),
+    graphics: readId(data.graphics, GRAPHICS_IDS, defaultGraphics()),
   };
 }
 
@@ -207,7 +212,7 @@ export class SaveStore {
   }
 
   loadSettings(): Settings {
-    return this.read(SETTINGS_KEY, SETTINGS_MIGRATIONS, sanitizeSettings) ?? { ...DEFAULT_SETTINGS };
+    return this.read(SETTINGS_KEY, SETTINGS_MIGRATIONS, sanitizeSettings) ?? sanitizeSettings({});
   }
 
   /** Ghi phần muốn đổi vào cài đặt đang lưu. Trả về cài đặt đầy đủ sau khi đổi. */

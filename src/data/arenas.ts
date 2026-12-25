@@ -24,7 +24,8 @@ export interface ArenaDefinition {
   model: string;
   /** Màu nền trời, cũng là màu sương. */
   skyColor: number;
-  sun: { color: number; intensity: number };
+  /** `from` là vị trí mặt trời so với điểm nhìn. Bóng bake sẵn theo hướng này, nên đổi thì sửa cả script Blender của sân rồi xuất lại. */
+  sun: { color: number; intensity: number; from: readonly [x: number, y: number, z: number] };
   /** Ánh sáng chung: màu hắt từ trời xuống và từ đất lên. */
   ambient: { sky: number; ground: number; intensity: number };
 }
@@ -56,9 +57,9 @@ export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
       [13.2, -21.3, 5, 5],
     ],
     model: '/assets/arenas/hau_son/',
-    skyColor: 0x1b4038,
-    sun: { color: 0xfff1d6, intensity: 2.6 },
-    ambient: { sky: 0xd9f5ea, ground: 0x55706a, intensity: 1.7 },
+    skyColor: 0x24594d,
+    sun: { color: 0xeaf6dc, intensity: 2.2, from: [-5, 10, 5.5] },
+    ambient: { sky: 0xb4ecd8, ground: 0x3f6a62, intensity: 1.25 },
   },
   /**
    * Trảng trống trong rừng gần thôn nhà. Hình dựng bằng scripts/blender/forest.py theo đúng các số này, đổi thì sửa cả hai rồi xuất lại.
@@ -83,7 +84,7 @@ export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
     ],
     model: '/assets/arenas/rung_thon/',
     skyColor: 0x24382a,
-    sun: { color: 0xffe2b0, intensity: 2.7 },
+    sun: { color: 0xffe2b0, intensity: 2.7, from: [-5, 10, 5.5] },
     ambient: { sky: 0xe6f2d2, ground: 0x5c6142, intensity: 1.6 },
   },
   /**
@@ -112,8 +113,8 @@ export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
       [-21.2, 3, 16.4, 0.3], [-4.2, 17.5, 0.3, 6.2], [-4.6, 27, 0.3, 6], // Rào ruộng
     ],
     model: '/assets/arenas/thon_que/',
-    skyColor: 0x3a5a4a,
-    sun: { color: 0xffe9c4, intensity: 2.8 },
-    ambient: { sky: 0xf0f6e4, ground: 0x6b6a48, intensity: 1.75 },
+    skyColor: 0x5a4a52,
+    sun: { color: 0xffc888, intensity: 3.1, from: [-9, 8, 5] },
+    ambient: { sky: 0xc4c4dc, ground: 0x6a5a40, intensity: 1.4 },
   },
 };

@@ -149,7 +149,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Các sân đấu và thôn: cỡ sân, cột và nhà cản đường, màu trời và ánh sáng, thư mục hình.',
     tweaks: [
       'Cỡ sân, vật cản: halfSize, pillars, buildings. Sân dựng bằng Blender thì phải sửa kèm script rồi xuất lại.',
-      'Màu trời và sương, nắng, ánh sáng chung: skyColor, sun, ambient.',
+      'Màu trời và sương, nắng, ánh sáng chung: skyColor, sun, ambient. Đổi hướng nắng (sun.from) thì sửa cả SUN trong script Blender rồi xuất lại bóng.',
       'Sân mới: thêm mã vào ArenaId và mục trong ARENAS, rồi trỏ tới từ arena của một màn trong stages.ts.',
     ],
     related: ['src/data/stages.ts', 'src/engine/sandbox/ArenaBuilder.ts', 'src/engine/sandbox/arenaModel.ts'],
@@ -187,8 +187,13 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Hiện bao lâu, cách nhau bao lâu, từ lúc nào: TIP_RULES.', 'Thêm mẹo: thêm vào TIP_IDS, viết lời ở tips trong locale.ts, rồi thêm điều kiện ở match trong GameTips.tsx.'],
     related: ['src/components/GameTips.tsx', 'src/data/locale.ts'],
   },
+  'src/data/graphics.ts': {
+    summary: 'Hai mức đồ hoạ Cao và Cân bằng, tone mapping, quầng sáng và phản chiếu môi trường.',
+    tweaks: ['Mỗi mức có gì: GRAPHICS.', 'Độ sáng và kiểu màu của cảnh: TONE.', 'Quầng sáng mạnh, rộng bao nhiêu: BLOOM.', 'Đá, gỗ bóng hay nhám, đèn sáng bao nhiêu: ENVIRONMENT.'],
+    related: ['src/engine/sandbox/GraphicsPipeline.ts', 'src/engine/sandbox/arenaModel.ts', 'src/components/SettingsDialog.tsx'],
+  },
   'src/data/settings.ts': {
-    summary: 'Cài đặt của người chơi: ngôn ngữ, âm lượng, rung màn hình, cỡ HUD, mẹo chơi, mô tả kỹ năng, và số ô lưu.',
+    summary: 'Cài đặt của người chơi: ngôn ngữ, âm lượng, mức đồ hoạ, rung màn hình, cỡ HUD, mẹo chơi, mô tả kỹ năng, và số ô lưu.',
     tweaks: ['Mức mặc định và khoảng của thanh trượt: SETTING_RANGES.', 'Số ô lưu: SAVE_SLOTS.', 'Đổi bề ngang của BattleBar thì sửa HUD_WIDTH theo.', 'Thêm một cài đặt: thêm vào Settings, DEFAULT_SETTINGS, rồi sanitizeSettings trong SaveStore.ts.'],
     related: ['src/engine/core/SaveStore.ts', 'src/components/SettingsDialog.tsx', 'src/data/locale.ts'],
   },
@@ -997,8 +1002,13 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/engine/sandbox/CameraRig.ts': {
     summary: 'Camera bám theo nhân vật, góc máy của menu, sương mù, mặt trời đổ bóng và rung màn hình.',
-    tweaks: ['Khoảng cách và góc nhìn không nằm ở đây mà ở CAMERA_RANGES trong cameraConfig.ts.', 'Khoảng sương: FOG_RANGE. Màu sương theo từng sân: skyColor trong arenas.ts.', 'Hướng nắng: SUN_OFFSET.'],
+    tweaks: ['Khoảng cách và góc nhìn không nằm ở đây mà ở CAMERA_RANGES trong cameraConfig.ts.', 'Khoảng sương: FOG_RANGE. Màu sương theo từng sân: skyColor trong arenas.ts.', 'Hướng nắng không nằm ở đây mà ở sun.from trong arenas.ts.'],
     related: ['src/data/cameraConfig.ts', 'src/engine/sandbox/SandboxEngine.ts'],
+  },
+  'src/engine/sandbox/GraphicsPipeline.ts': {
+    summary: 'Đường vẽ của cả game: vẽ cảnh vào ảnh đệm khử răng cưa, thêm quầng sáng, đưa ra màn hình. Giữ mức đồ hoạ và ảnh phản chiếu.',
+    tweaks: ['Số liệu không nằm ở đây mà ở graphics.ts.', 'Số mẫu khử răng cưa: SAMPLES.', 'Nâng phiên bản Three.js thì kiểm tra lại cờ isXRRenderTarget, lý do ghi trong file.'],
+    related: ['src/data/graphics.ts', 'src/engine/sandbox/SandboxEngine.ts', 'src/engine/sandbox/CameraRig.ts'],
   },
   'src/engine/sandbox/PlayerActions.ts': {
     summary: 'Biến đòn chém, chiêu, lướt, đỡ và trúng đòn của người chơi thành sát thương, hình ảnh, âm thanh, rung và khựng.',

@@ -4,6 +4,13 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.58.0 - 2026-12-26 00:03 - Ánh sáng mới
+
+- [Tính năng] Cài đặt có mục Đồ hoạ với hai mức. Cao có quầng sáng và bóng nét hơn, Cân bằng nhẹ hơn cho máy yếu. Đổi được ngay giữa ván.
+- [Giao diện] Thôn có nắng chiều vàng, bóng đổ dài. Hậu sơn ngả màu ngọc.
+- [Giao diện] Đèn đá, cửa sổ và rào trận pháp có quầng sáng. Đá và gỗ có độ bóng nhẹ.
+- [Giao diện] Nhân vật, quái và chiêu giữ nguyên màu vẽ, không bị ánh sáng mới làm nhạt đi.
+
 ## 0.57.0 - 2026-12-25 23:12 - Cốt truyện: thôn, người cha và phim mở đầu
 
 - [Tính năng] Menu có nút Cốt truyện. Lần đầu bấm vào sẽ xem phim mở đầu năm cảnh có giọng đọc và phụ đề, bấm để sang cảnh, bỏ qua được và xem lại được từ menu.

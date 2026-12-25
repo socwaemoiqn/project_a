@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { ENVIRONMENT } from '../../data/graphics';
 import { ENEMY_STENCIL } from '../character/CharacterPartsFactory';
 import { publicUrl } from '../core/AssetRegistry';
 
@@ -77,18 +78,21 @@ export async function loadArenaModel({ folder, halfSize, medallionRadius, ground
   ]);
   const group = new THREE.Group();
   group.name = 'arenaModel';
+  const surface = (roughness: number, parameters: THREE.MeshStandardMaterialParameters): THREE.MeshStandardMaterial =>
+    new THREE.MeshStandardMaterial({ roughness, metalness: 0, envMapIntensity: ENVIRONMENT.intensity, ...parameters });
+  const { roughness } = ENVIRONMENT;
 
   const size = halfSize * 2;
   tile.repeat.setScalar(size / TILE_SIZE);
   const floor = tintFloor(new THREE.PlaneGeometry(size, size, TINT_CELLS, TINT_CELLS));
-  addGround(group, floor, new THREE.MeshLambertMaterial({ map: tile, vertexColors: true }), 0);
-  addGround(group, new THREE.CircleGeometry(medallionRadius, 64), new THREE.MeshLambertMaterial({ map: medallion }), 0.006);
+  addGround(group, floor, surface(roughness.floor, { map: tile, vertexColors: true }), 0);
+  addGround(group, new THREE.CircleGeometry(medallionRadius, 64), surface(roughness.stone, { map: medallion }), 0.006);
   const soil = new THREE.CanvasTexture(paintSoil());
   soil.colorSpace = THREE.SRGBColorSpace;
   soil.wrapS = soil.wrapT = THREE.RepeatWrapping;
   soil.anisotropy = 8;
   soil.repeat.setScalar(groundSize / SOIL_SIZE);
-  addGround(group, new THREE.PlaneGeometry(groundSize, groundSize), new THREE.MeshLambertMaterial({ map: soil }), -0.03);
+  addGround(group, new THREE.PlaneGeometry(groundSize, groundSize), surface(roughness.default, { map: soil }), -0.03);
 
   // Khung bóng của mặt trời chỉ phủ quanh nhân vật và dời theo từng bước, nên cây ở rìa khung sẽ mất bóng rồi hiện lại đột
   // ngột. Vật đứng yên vì vậy dùng bóng bake sẵn phủ cả sân; bóng động chỉ còn của nhân vật và quái.
@@ -104,8 +108,8 @@ export async function loadArenaModel({ folder, halfSize, medallionRadius, ground
     (object.material as THREE.Material).dispose(); // Material PBR của file không dùng tới.
     const part = partOf(object);
     object.material = part === 'glow'
-      ? new THREE.MeshBasicMaterial({ vertexColors: true })
-      : new THREE.MeshLambertMaterial({
+      ? new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color().setScalar(ENVIRONMENT.emitters), toneMapped: false })
+      : surface(part in roughness ? roughness[part as keyof typeof roughness] : roughness.default, {
         vertexColors: true, flatShading: true, side: THIN_PARTS.includes(part) ? THREE.DoubleSide : THREE.FrontSide,
         ...(COVER_PARTS.includes(part) && { stencilWrite: true, stencilRef: ENEMY_STENCIL, stencilZPass: THREE.ReplaceStencilOp }),
       });

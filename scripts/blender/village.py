@@ -298,4 +298,4 @@ def tiles(parts,size=22):
             g.v+=p; g.c+=m.c[at:at+len(f)]; g.f.append(tuple(range(n,n+len(f)))); at+=len(f)
         res+=[(g,f'{name}_{i}') for i,(_,g) in enumerate(sorted(groups.items()))]
     return res
-export_props(out,tiles(((ST,'stone'),(WO,'wood'),(HO,'house'),(GL,'glow'),(PA,'path'),(CA,'canopy'),(LE,'leaves'),(GR,'grass'))),shade=(ST,WO,HO,CA,LE))
+export_props(out,tiles(((ST,'stone'),(WO,'wood'),(HO,'house'),(GL,'glow'),(PA,'path'),(CA,'canopy'),(LE,'leaves'),(GR,'grass'))),shade=(ST,WO,HO,CA,LE),SUN=(-9,8,5))   # nắng chiều, phải bằng sun.from của thon_que

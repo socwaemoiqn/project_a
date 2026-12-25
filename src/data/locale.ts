@@ -8,6 +8,7 @@ import type { ChampionId } from './champions';
 import type { ChestTierId } from './chests';
 import type { BossId, MinionId } from './enemies';
 import type { RegionId } from './regions';
+import type { GraphicsId } from './graphics';
 import type { SettingSlider } from './settings';
 import type { SpriteEffectId } from './spriteEffects';
 import type { StageId } from './stages';
@@ -250,6 +251,8 @@ export interface Strings {
   settings: string;
   settingGroups: Record<'sound' | 'experience', string>;
   settingSliders: Record<SettingSlider, string>;
+  graphics: string;
+  graphicsLevels: Record<GraphicsId, string>;
   close: string;
   /** Tên hộp thoại nhật ký thay đổi, cũng là nhãn nút cạnh số version ở menu. */
   changelog: string;
@@ -575,6 +578,8 @@ const vi: Strings = {
   settings: 'Cài đặt',
   settingGroups: { sound: 'Âm thanh', experience: 'Trải nghiệm và ngôn ngữ' },
   settingSliders: { volume: 'Âm lượng tổng', music: 'Nhạc nền', sfx: 'Hiệu ứng', voice: 'Giọng nói', shake: 'Rung màn hình', hudScale: 'Cỡ HUD trong trận' },
+  graphics: 'Đồ hoạ',
+  graphicsLevels: { high: 'Cao', balanced: 'Cân bằng' },
   close: 'Đóng',
   changelog: 'Có gì mới',
   changelogNote: '',
@@ -892,6 +897,8 @@ const en: Strings = {
   settings: 'Settings',
   settingGroups: { sound: 'Sound', experience: 'Experience and language' },
   settingSliders: { volume: 'Master volume', music: 'Music', sfx: 'Effects', voice: 'Voices', shake: 'Screen shake', hudScale: 'Battle HUD size' },
+  graphics: 'Graphics',
+  graphicsLevels: { high: 'High', balanced: 'Balanced' },
   close: 'Close',
   changelog: "What's new",
   changelogNote: 'Update notes are only available in Vietnamese.',

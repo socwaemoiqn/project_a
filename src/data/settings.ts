@@ -2,6 +2,7 @@
  * @file Cài đặt của người chơi: kiểu, giá trị mặc định, khoảng của các thanh trượt, bề ngang của HUD, và số ô lưu.
  * `SaveStore` lưu và kiểm tra, `SettingsDialog` cho chỉnh, `useSettings` đọc.
  */
+import type { GraphicsId } from './graphics';
 import { DEFAULT_LANG, type Lang } from './locale';
 
 /** Cài đặt của người chơi. Lưu riêng với tiến độ và dùng chung cho mọi ô lưu. */
@@ -22,6 +23,8 @@ export interface Settings {
   isInfoEnabled: boolean;
   /** Cỡ của HUD trong trận trên máy có chuột, 1 là cỡ gốc. Màn hình hẹp thì bị giới hạn bởi `HUD_WIDTH`. */
   hudScale: number;
+  /** Mức đồ hoạ. Chưa chọn thì máy cảm ứng dùng mức nhẹ, xem `SaveStore`. */
+  graphics: GraphicsId;
 }
 
 export type SettingSlider = 'volume' | 'music' | 'sfx' | 'voice' | 'shake' | 'hudScale';
@@ -55,6 +58,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   isTipsEnabled: true,
   isInfoEnabled: false,
   hudScale: SETTING_RANGES.hudScale.default,
+  graphics: 'high',
 };
 
 /** Bề ngang của `BattleBar` ở cỡ gốc, cộng chút lề (px). HUD không phóng to quá mức làm thanh này tràn màn hình. */

@@ -263,7 +263,7 @@ test('sân: đổi qua lại giữa hai sân, đúng cỡ và vật cản, bộ 
   for (let i = 0; i < 6; i++) rounds.push([await play('trial'), await play('stage_1')]);
   const shape = ({ geometries, textures, ...rest }) => rest;
   for (const [large, small] of rounds) {
-    assert.deepEqual(shape(large), { half: 16.5, boxes: 14, children: ['arenaModel'], sky: 0x1b4038, kinds: ['am_hon', 'yeu_lang', 'thach_ma'] });
+    assert.deepEqual(shape(large), { half: 16.5, boxes: 14, children: ['arenaModel'], sky: 0x24594d, kinds: ['am_hon', 'yeu_lang', 'thach_ma'] });
     assert.deepEqual(shape(small), { half: 14, boxes: 0, children: ['arenaModel'], sky: 0x402010, kinds: ['am_hon'] });
   }
   // Hai lượt đầu còn nạp những thứ chỉ hiện lúc chơi, nên so từ lượt thứ ba.
@@ -360,6 +360,41 @@ test('cài đặt: con trượt khớp số phần trăm, tắt tiếng làm m�
   await closed();
 });
 
+test('đồ hoạ: đổi mức ngay trong ván và được lưu, chỉ cảnh vật đi qua tone mapping, bóng nhân vật sau quái còn stencil', async (page) => {
+  await start(page);
+  const state = () => look(page, () => ({
+    shadow: engine.view.sun.shadow.mapSize.x, bloom: engine.graphics.bloom.renderTargetBright.width > 2, stencil: engine.graphics.target.stencilBuffer,
+  }));
+  assert.deepEqual(await state(), { shadow: 2048, bloom: true, stencil: true });
+  await page.keyboard.press('Escape');
+  await page.locator('.pause-card button').nth(2).click();
+  await page.locator('.dialog button', { hasText: 'Cân bằng' }).click();
+  assert.deepEqual(await state(), { shadow: 1024, bloom: false, stencil: true });
+  assert.equal((await saved(page, 'settings')).data.graphics, 'balanced');
+  await page.locator('.dialog button', { hasText: 'Cao' }).click();
+  assert.deepEqual(await state(), { shadow: 2048, bloom: true, stencil: true });
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.dialog', { state: 'detached' });
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => { engine.player.invulnerable = 1e6; engine.bus.emit('cmd:horde-burst', { count: 30 }); window.drive(3); engine.bus.emit('cmd:boss', {}); window.drive(6); });
+  const { toned, lit } = await look(page, () => {
+    const toned = [];
+    let lit = 0;
+    engine.scene.traverse((object) => {
+      for (const material of [object.material].flat()) {
+        if (!material) continue;
+        let top = object;
+        while (top.parent !== engine.scene) top = top.parent;
+        if (top !== engine.arena.group && material.toneMapped) toned.push(object.name || material.type);
+        if (top === engine.arena.group && material.envMap === engine.graphics.environmentMap) lit++;
+      }
+    });
+    return { toned, lit };
+  });
+  assert.deepEqual(toned, []);
+  assert.ok(lit > 3, `chỉ ${lit} vật liệu của sân có phản chiếu môi trường`);
+});
+
 test('tạm dừng: đồng hồ đứng yên, cài đặt không làm game chạy tiếp', async (page) => {
   await start(page);
   await page.evaluate(() => window.drive(5));
@@ -442,14 +477,17 @@ test('tạm dừng: sân ngừng vẽ, mất hình thì tự tạm dừng và ch
   // Chờ camera trôi từ góc máy của menu về chỗ xong.
   await page.waitForFunction(() => engine.sinceRender > 0.2);
   const drawn = await page.evaluate(async () => {
-    const before = engine.renderer.info.render.frame;
+    // Mỗi khung hình gồm nhiều lượt vẽ của renderer, nên đếm ở đường vẽ.
+    window.drawn = 0;
+    const { render } = engine.graphics;
+    engine.graphics.render = function (...args) { window.drawn++; return render.apply(this, args); };
     await new Promise((resolve) => setTimeout(resolve, 1000));
-    return engine.renderer.info.render.frame - before;
+    return window.drawn;
   });
   assert.ok(drawn >= 1 && drawn <= 4, `vẽ ${drawn} lần trong một giây`);
   await page.evaluate(() => engine.bus.emit('cmd:pause', { isPaused: false }));
-  const before = await look(page, () => engine.renderer.info.render.frame);
-  await page.waitForFunction((frame) => engine.renderer.info.render.frame > frame + 10, before);
+  const before = await look(page, () => window.drawn);
+  await page.waitForFunction((count) => window.drawn > count + 10, before);
 
   await page.evaluate(() => { window.gpu = engine.renderer.getContext().getExtension('WEBGL_lose_context'); window.gpu.loseContext(); });
   await page.waitForSelector('.pause-card');
@@ -2002,7 +2040,7 @@ test('Giáng Long Chưởng: rồng xoay đúng số vòng quanh người, đi t
 
 test('lưu: tải lại trang vẫn giữ cài đặt, màn đã chọn và kỷ lục', async (page) => {
   await menuButton(page, 1).click();
-  await page.locator('.dialog .lang button').nth(1).click();
+  await page.locator('.dialog .lang button').last().click();
   await page.locator('#setting-sfx').fill('0.4');
   await page.locator('#setting-shake').fill('0');
   await page.keyboard.press('Escape');
@@ -2797,7 +2835,7 @@ test('lưu: bản lưu hỏng vẫn mở được game và được giữ bản 
   await page.reload();
   await openGame(page);
   const { settings, stage, slot } = await look(page, () => ({ settings: engine.settings, stage: engine.run.currentStage, slot: engine.saves.loadSlot(0) }));
-  assert.deepEqual(settings, { lang: 'vi', isMuted: false, volume: 1, music: 1, sfx: 1, voice: 1, shake: 0.5, isTipsEnabled: true, isInfoEnabled: false, hudScale: 1 });
+  assert.deepEqual(settings, { lang: 'vi', isMuted: false, volume: 1, music: 1, sfx: 1, voice: 1, shake: 0.5, isTipsEnabled: true, isInfoEnabled: false, hudScale: 1, graphics: 'high' });
   assert.equal(stage, 'stage_1');
   assert.deepEqual(slot.records.trial.phamNhan, { wins: 2, fastestWin: null, longestRun: 0, mostKills: 0 });
   await start(page);

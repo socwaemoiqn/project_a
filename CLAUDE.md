@@ -24,7 +24,7 @@ Người dùng chốt ngày 2026-12-24. Dùng đúng các từ này trong code, 
 ## Quy tắc làm việc
 
 - Không commit hoặc push khi người dùng chưa yêu cầu.
-- Đã làm: nhân vật, animation, năm chiêu và tên chiêu, chọn hai chiêu mang theo cho E và R, kho kỹ năng mở dần và bộ 6 kỹ năng thường chọn trước màn, `TrainingDummy`, VFX, điều khiển cảm ứng, bầy quái và các đợt quái, linh lực và lướt né, kỹ năng thường và dạng tối thượng, Linh Thạch và lên cấp, vật phẩm rơi, tạm dừng, boss Cửu U Yêu Vương, màn hình bắt đầu, thắng và thua, ô lưu, cài đặt, kỷ lục, bảng sát thương, nhạc nền, boss giai đoạn 2, Phản đạn, tinh anh và rương thưởng, Thẻ Nghịch Thiên và Thiên Phạt, bảng chỉ số (Tab), gom thẻ và phím F, mẹo chơi, hai map của Chương 1 và bản đồ chọn map, màn hình loading, cảnh boss xuất hiện, bản nhỏ của Chương 1 (thôn, thoại với cha, phim mở đầu có lồng tiếng). Chỉ bắt đầu phần tiếp theo khi người dùng yêu cầu.
+- Đã làm: nhân vật, animation, năm chiêu và tên chiêu, chọn hai chiêu mang theo cho E và R, kho kỹ năng mở dần và bộ 6 kỹ năng thường chọn trước màn, `TrainingDummy`, VFX, điều khiển cảm ứng, bầy quái và các đợt quái, linh lực và lướt né, kỹ năng thường và dạng tối thượng, Linh Thạch và lên cấp, vật phẩm rơi, tạm dừng, boss Cửu U Yêu Vương, màn hình bắt đầu, thắng và thua, ô lưu, cài đặt, kỷ lục, bảng sát thương, nhạc nền, boss giai đoạn 2, Phản đạn, tinh anh và rương thưởng, Thẻ Nghịch Thiên và Thiên Phạt, bảng chỉ số (Tab), gom thẻ và phím F, mẹo chơi, hai map của Chương 1 và bản đồ chọn map, màn hình loading, cảnh boss xuất hiện, bản nhỏ của Chương 1 (thôn, thoại với cha, phim mở đầu có lồng tiếng), đợt 1 của đại tu đồ hoạ (ánh sáng, hai mức đồ hoạ). Chỉ bắt đầu phần tiếp theo khi người dùng yêu cầu.
 - **Mỗi lần sửa code hoặc asset đều phải tăng version**, vì số này hiện trên HUD để người dùng biết đang chạy bản nào. Chạy `npm version patch --no-git-tag-version` khi sửa lỗi hoặc tinh chỉnh, `minor` khi thêm tính năng hoặc nhân vật, rồi thêm mục cùng số lên đầu `CHANGELOG.md` theo mẫu `## <version> - <ngày> <giờ> - <tiêu đề>` (giờ Việt Nam), mỗi gạch đầu dòng mở bằng một thẻ như `[Tính năng]` hoặc `[Sửa lỗi]` (danh sách ở `src/schema/changelog.ts`; `[Công cụ dev]` và `[Tài liệu]` không hiện cho người chơi). Mỗi yêu cầu tăng một lần, và nêu số version trong báo cáo.
 - **Làm cho web trên máy tính trước.** Chưa thiết kế, tinh chỉnh hay kiểm tra riêng cho điện thoại (màn hình dọc, cảm ứng) cho tới khi người dùng yêu cầu; việc đó để tối ưu sau. Giữ nguyên phần mobile đã có, không xoá. Quy tắc này thắng các mục về điện thoại trong skill và trong file phase.
 - **Phong cách UI phải đồng nhất trong cả game.** Trước khi thêm hoặc sửa bất kỳ phần UI nào, đọc skill `ui-style` và dùng lại màu, khung, nút ở đó.
@@ -70,7 +70,7 @@ src/engine/      TypeScript + Three.js thuần. Không bao giờ import React ha
                  DifficultySystem (độ khó và XP theo thời gian của màn), GameSystem (interface chung),
                  enemySpecials (từng kiểu đòn của quái), StatSheet (chỉ số gộp từ nhiều nguồn), ItemEffects (tác dụng vật phẩm),
                  SkillSystem (kỹ năng thường) và skills/ (từng kiểu kỹ năng), SkillCollection (kho kỹ năng và bộ mang theo), DragonSystem (Giáng Long Chưởng), BaguaSystem (Bát Hoang Lục Hợp), FreezeSystem (Định Thân Thuật), RainSystem (Hoán Vũ), HordeCondition (cả bầy chậm lại, nhận thêm sát thương), PickupSystem (Linh Thạch), ItemSystem (vật phẩm rơi), UpgradeSystem (XP, bốc thẻ)
-  sandbox/       SandboxEngine (nơi lắp ráp và vòng lặp), RunFlow (luồng của ván), LoadingFlow (tải lúc mở game và vào map), StoryFlow (luật cốt truyện), VillageScene (người trong thôn), BossIntro (cảnh boss xuất hiện), CameraRig (camera, sương, rung),
+  sandbox/       SandboxEngine (nơi lắp ráp và vòng lặp), RunFlow (luồng của ván), LoadingFlow (tải lúc mở game và vào map), StoryFlow (luật cốt truyện), VillageScene (người trong thôn), BossIntro (cảnh boss xuất hiện), GraphicsPipeline (đường vẽ, quầng sáng, mức đồ hoạ), CameraRig (camera, sương, rung),
                  PlayerActions (hành động của người chơi thành đòn và phản hồi), runFeedback, ArenaBuilder (dựng và đổi sân, va chạm, sân dự phòng), arenaModel (hình sân từ Blender), TrainingDummy,
                  VFXManager, MiasmaBurst (yêu khí và trận triệu hồi của boss), SpriteEffects (hiệu ứng sprite sheet, đang thử), DamageNumbers
 src/dev/         Trang dev #/dev (tra thông số, mô tả file, kế hoạch, nhật ký). Có cả trên host, nạp riêng khi mở; mã nguồn và `docs/` hiện ở đó là công khai.
@@ -144,6 +144,11 @@ Hướng của đòn chém và Giáng Long Chưởng lấy từ `CharacterContro
 - Nhân vật đổi hướng mặt tức thì bằng UV (`setCellUv`), không dùng `scale.x` âm và không lerp `scale.x` qua 0. Vị trí x và góc xoay của part nhân với hướng mặt. `Pose` luôn viết cho hướng quay phải. Riêng `TrainingDummy` vẫn lật tức thì bằng `scale.x` âm.
 - Dùng `THREE.PCFShadowMap`. Bản Three.js đang cài (0.188) đã bỏ `PCFSoftShadowMap` và chuyển sang `PCFShadowMap` kèm cảnh báo.
 - Không cấp phát bộ nhớ theo từng frame trong hot path. Dùng lại vector, và dùng các pool trong `VFXManager` cho hiệu ứng.
+
+- Mọi lần vẽ đi qua `GraphicsPipeline.render`, không gọi thẳng `renderer.render`. Tone mapping chỉ dành cho hình của sân: `keepColors` tắt `toneMapped` cho mọi thứ khác ở tick đầu, nên material tạo sau đó mà không thuộc sân phải tự đặt `toneMapped: false`.
+- Vật liệu của sân là `MeshStandardMaterial` có `envMap` riêng. Không đặt `scene.environment`, vì nó làm sáng cả nhân vật và quái. Vật phát sáng của sân nhân màu với `ENVIRONMENT.emitters` để vượt ngưỡng `BLOOM`.
+- Hướng nắng ở `sun.from` của từng sân trong `ARENAS`, phải trùng `SUN` trong script Blender của sân đó, vì bóng của vật đứng yên đã tính sẵn.
+- Thứ gì nặng thêm cho hình thì gắn với mức đồ hoạ trong `GRAPHICS` (`src/data/graphics.ts`).
 
 ## Vòng đời an toàn với StrictMode
 

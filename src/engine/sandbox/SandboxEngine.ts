@@ -8,6 +8,7 @@ import type { CameraSettings } from '../../data/cameraConfig';
 import { DASH, TIME_SCALE, TRAINING_DUMMY } from '../../data/characterConfig';
 import { DRAGON_PALM, DRAGON_TURNS } from '../../data/dragonPalm';
 import { ENEMIES, HORDE, type BossId } from '../../data/enemies';
+import { GRAPHICS } from '../../data/graphics';
 import { PROLOGUE } from '../../data/prologue';
 import { SPRITE_EFFECT_PREVIEW_DISTANCE, type SpriteEffectId } from '../../data/spriteEffects';
 import type { Settings } from '../../data/settings';
@@ -61,6 +62,7 @@ import { ArenaBuilder } from './ArenaBuilder';
 import { BossIntro } from './BossIntro';
 import { CameraRig } from './CameraRig';
 import { DamageNumbers } from './DamageNumbers';
+import { GraphicsPipeline } from './GraphicsPipeline';
 import { LoadingFlow } from './LoadingFlow';
 import { PlayerActions } from './PlayerActions';
 import { connectRunFeedback } from './runFeedback';
@@ -96,6 +98,7 @@ export class SandboxEngine {
   readonly player: CharacterController;
 
   private readonly renderer: THREE.WebGLRenderer;
+  private readonly graphics: GraphicsPipeline;
   private readonly scene = new THREE.Scene();
   private readonly view = new CameraRig();
   private readonly events = new RunEvents();
@@ -174,8 +177,9 @@ export class SandboxEngine {
     private readonly canvas: HTMLCanvasElement,
     private readonly bus: EventBus,
   ) {
-    // Tạo renderer trước: đây là bước dễ thất bại nhất (máy không có WebGL). Stencil dùng cho bóng nhân vật sau bầy quái.
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true });
+    // Tạo renderer trước: đây là bước dễ thất bại nhất (máy không có WebGL). Khử răng cưa và stencil nằm ở ảnh đệm của `GraphicsPipeline`.
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
+    this.graphics = new GraphicsPipeline(this.renderer);
     this.renderer.shadowMap.enabled = true;
     // Three.js 0.188 đã bỏ PCFSoftShadowMap và tự chuyển sang PCFShadowMap.
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -185,6 +189,8 @@ export class SandboxEngine {
     this.difficulty = new DifficultySystem(STAGES[stage]);
     this.arena = new ArenaBuilder(ARENAS[STAGES[stage].arena]);
     this.view.shakeScale = this.settings.shake;
+    this.graphics.setQuality(this.settings.graphics);
+    this.view.setShadowSize(GRAPHICS[this.settings.graphics].shadowMap);
     this.audio.setLevels(this.settings);
     this.audio.playMusic('menu');
     this.input = new InputManager(canvas);
@@ -359,7 +365,7 @@ export class SandboxEngine {
       bus, arena,
       shared: new LoadTracker([...characterSheetTasks(this.assets), ...enemySpriteTasks(this.assets), this.village.load]),
       applyAtmosphere: (definition) => this.applyAtmosphere(definition),
-      warmUp: () => this.renderer.render(this.scene, camera),
+      warmUp: () => this.graphics.render(this.scene, camera),
       onSharedReady: () => bus.emit('portraits:change', drawEnemyPortraits(this.assets)),
       begin: (id) => {
         if (id === 'village') this.story.enter();
@@ -471,7 +477,10 @@ export class SandboxEngine {
     const { signal } = this.abort;
     // Mất hình (driver đồ hoạ khởi động lại) thì dừng ván, để người chơi không chết trong lúc không thấy gì.
     canvas.addEventListener('webglcontextlost', () => this.run.setPaused(true), { signal });
-    canvas.addEventListener('webglcontextrestored', () => this.requestRender(), { signal });
+    canvas.addEventListener('webglcontextrestored', () => {
+      this.arena.setEnvironment(this.graphics.bakeEnvironment());
+      this.requestRender();
+    }, { signal });
     this.resize();
     this.emitSnapshot();
   }
@@ -513,6 +522,7 @@ export class SandboxEngine {
     disposeObject(this.scene);
     this.view.sun.dispose();
     this.assets.dispose();
+    this.graphics.dispose();
     this.renderer.dispose();
     // StrictMode dùng lại cùng canvas, và context đã mất thì không khôi phục được, nên chỉ trả
     // context khi canvas thật sự đã rời khỏi trang.
@@ -525,7 +535,9 @@ export class SandboxEngine {
       // Compile trước các VFX đang ẩn để tránh khựng ở lần dùng đầu. Làm ở đây chứ không ở
       // constructor, để instance bị StrictMode bỏ đi không phải compile gì.
       this.isCompiled = true;
-      this.renderer.compile(this.scene, this.view.camera);
+      this.graphics.keepColors(this.scene, this.arena.group);
+      this.arena.setEnvironment(this.graphics.bakeEnvironment());
+      this.graphics.compile(this.scene, this.view.camera);
       this.vfx.sprites.load((texture) => this.renderer.initTexture(texture));
       this.loading.preload(this.run.stage);
     }
@@ -553,7 +565,7 @@ export class SandboxEngine {
     this.updateCamera(cameraDt);
     this.sinceRender += realDt;
     if (this.needsRender(isFrozen)) {
-      this.renderer.render(this.scene, this.view.camera);
+      this.graphics.render(this.scene, this.view.camera);
       this.sinceRender = 0;
     }
     this.reportTelemetry(realDt);
@@ -566,6 +578,7 @@ export class SandboxEngine {
     this.view.fog.color.set(skyColor);
     this.view.sun.color.set(sun.color);
     this.view.sun.intensity = sun.intensity;
+    this.view.sunOffset.fromArray(sun.from);
     this.skyLight.color.set(ambient.sky);
     this.skyLight.groundColor.set(ambient.ground);
     this.skyLight.intensity = ambient.intensity;
@@ -750,7 +763,13 @@ export class SandboxEngine {
   }
 
   private setSettings(changes: Partial<Settings>): void {
+    const { graphics } = this.settings;
     this.settings = this.saves.changeSettings(changes);
+    if (this.settings.graphics !== graphics) {
+      this.graphics.setQuality(this.settings.graphics);
+      this.view.setShadowSize(GRAPHICS[this.settings.graphics].shadowMap);
+      this.resize();
+    }
     this.audio.setLevels(this.settings);
     this.view.shakeScale = this.settings.shake;
     this.bus.emit('settings:change', this.settings);
@@ -879,8 +898,7 @@ export class SandboxEngine {
   private resize(): void {
     const { clientWidth, clientHeight } = this.canvas;
     if (clientWidth === 0 || clientHeight === 0) return;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.renderer.setSize(clientWidth, clientHeight, false);
+    this.graphics.setSize(clientWidth, clientHeight);
     this.view.setAspect(clientWidth / clientHeight);
     // Đổi kích thước thì canvas bị xoá trắng.
     this.requestRender();
