@@ -47,7 +47,8 @@ export class PlayerActions implements GameSystem {
   update(): void {
     const { player: { position, preset, isDashing, dragonAim, animator }, dragon, vfx } = this.context;
     if (dragonAim) dragon.showAim(position.x, position.z, dragonAim.x, dragonAim.y, animator.channel);
-    else dragon.aimLane.hide();
+    // Rồng còn xoay quanh người thì `DragonSystem` giữ vệt này.
+    else if (!dragon.isOrbiting) dragon.aimLane.hide();
     if (!isDashing) return;
     for (let y = 0.3; y < 1.9; y += 0.4) vfx.trail(position.x, y, position.z, preset.guardColor);
   }
@@ -82,7 +83,7 @@ export class PlayerActions implements GameSystem {
 
   dragonPalm(aimX: number, aimZ: number): void {
     const { player: { position, facing }, dragon, vfx, audio, stats, shake } = this.context;
-    dragon.launch(position.x + aimX * 0.5, position.z + aimZ * 0.5, aimX, aimZ, stats.damage);
+    dragon.launch(aimX, aimZ, stats.damage);
     vfx.impact(position.x + facing * 0.6, 1, position.z + 0.2, facing, DRAGON_PALM.color, 1.8);
     vfx.mistRing(position.x, position.z, 0.4, 8);
     audio.play('dragon');

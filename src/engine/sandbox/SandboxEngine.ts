@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import type { CameraSettings } from '../../data/cameraConfig';
 import { DASH, TIME_SCALE, TRAINING_DUMMY } from '../../data/characterConfig';
+import { DRAGON_PALM, DRAGON_TURNS } from '../../data/dragonPalm';
 import { ENEMIES, HORDE, type BossId } from '../../data/enemies';
 import { SPRITE_EFFECT_PREVIEW_DISTANCE, type SpriteEffectId } from '../../data/spriteEffects';
 import type { Settings } from '../../data/settings';
@@ -233,8 +234,12 @@ export class SandboxEngine {
       },
     });
     this.dragon = new DragonSystem({
-      arena, vfx,
+      player, arena, vfx,
       combat: this.combat,
+      onDepart: () => {
+        audio.play('dash');
+        shake(0.35);
+      },
       onBlast: () => {
         audio.play('slam');
         shake(0.8);
@@ -294,7 +299,8 @@ export class SandboxEngine {
         this.hitStop = 0;
         for (const system of this.systems) system.reset();
       },
-      hasDebugAdvantage: () => player.isImmortal || this.timeScale !== TIME_SCALE.default || !this.spawner.isEnabled,
+      hasDebugAdvantage: () => player.isImmortal || this.timeScale !== TIME_SCALE.default || !this.spawner.isEnabled
+        || this.dragon.turns !== DRAGON_PALM.orbit.turns,
     }, stage);
     this.frameContext = this.createFrameContext();
     // Người nghe được gọi theo thứ tự đăng ký: phản hồi trước, rồi mới tới phần kết thúc ván.
@@ -337,6 +343,7 @@ export class SandboxEngine {
       bus.on('cmd:slot', ({ slot }) => this.run.selectSlot(slot)),
       bus.on('cmd:slot-delete', ({ slot }) => this.run.deleteSlot(slot)),
       bus.on('cmd:timescale', ({ value }) => this.setTimeScale(value)),
+      bus.on('cmd:dragon-turns', ({ turns }) => this.setDragonTurns(turns)),
       bus.on('cmd:dummy', (options) => this.setDummy(options)),
       bus.on('cmd:horde', ({ isEnabled }) => {
         if (!isEnabled) this.run.markAssisted();
@@ -649,6 +656,12 @@ export class SandboxEngine {
     this.bus.emit('timescale:change', { value: this.timeScale });
   }
 
+  private setDragonTurns(turns: number): void {
+    this.dragon.turns = Math.min(DRAGON_TURNS.max, Math.max(DRAGON_TURNS.min, turns));
+    if (this.dragon.turns !== DRAGON_PALM.orbit.turns) this.run.markAssisted();
+    this.bus.emit('dragon-turns:change', { turns: this.dragon.turns });
+  }
+
   private setCamera(settings: Partial<CameraSettings>): void {
     this.view.configure(settings);
     this.requestRender();
@@ -665,6 +678,7 @@ export class SandboxEngine {
     this.bus.emit('settings:change', this.settings);
     this.run.emitSave();
     this.bus.emit('timescale:change', { value: this.timeScale });
+    this.bus.emit('dragon-turns:change', { turns: this.dragon.turns });
     this.emitDummy();
     this.emitHorde();
     this.run.emitProgress();

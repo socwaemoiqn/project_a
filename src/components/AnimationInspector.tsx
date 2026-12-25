@@ -1,9 +1,10 @@
 /**
- * @file Panel kiểm tra animation: tốc độ thời gian, kích hoạt từng trạng thái, bật tắt bầy quái, hình nộm và hiệu ứng sprite sheet.
+ * @file Panel kiểm tra animation: tốc độ thời gian, số vòng rồng xoay, kích hoạt từng trạng thái, bật tắt bầy quái, hình nộm và hiệu ứng sprite sheet.
  * Nằm trong `DebugPanel`. Mọi nút đều gửi lệnh `cmd:*` cho `SandboxEngine`.
  */
 import { useEffect, useState, type ChangeEvent } from 'react';
 import { TIME_SCALE, type TriggerAction } from '../data/characterConfig';
+import { DRAGON_PALM, DRAGON_TURNS } from '../data/dragonPalm';
 import { HORDE } from '../data/enemies';
 import { DEFAULT_SPRITE_EFFECTS_ENABLED, SPRITE_EFFECT_IDS } from '../data/spriteEffects';
 import type { Strings } from '../data/locale';
@@ -22,11 +23,14 @@ const releaseFocus = (event: ChangeEvent<HTMLInputElement>): void => event.curre
 
 export function AnimationInspector({ bus, strings }: AnimationInspectorProps) {
   const [timeScale, setTimeScale] = useState<number>(TIME_SCALE.default);
+  const [dragonTurns, setDragonTurns] = useState<number>(DRAGON_PALM.orbit.turns);
   const [dummy, setDummy] = useState({ isActive: false, isAttackEnabled: true });
   const [isHordeEnabled, setIsHordeEnabled] = useState(true);
   const [isSpriteEnabled, setIsSpriteEnabled] = useState(DEFAULT_SPRITE_EFFECTS_ENABLED);
 
   useEffect(() => bus.on('timescale:change', ({ value }) => setTimeScale(value), { replay: true }), [bus]);
+
+  useEffect(() => bus.on('dragon-turns:change', ({ turns }) => setDragonTurns(turns), { replay: true }), [bus]);
 
   useEffect(() => bus.on('dummy:change', setDummy, { replay: true }), [bus]);
 
@@ -58,6 +62,20 @@ export function AnimationInspector({ bus, strings }: AnimationInspectorProps) {
       >
         {strings.reset}
       </button>
+      <label className="meter-label" htmlFor="dragon-turns">
+        <span>{strings.dragonTurns}</span>
+        <output htmlFor="dragon-turns">{dragonTurns.toFixed(1)}</output>
+      </label>
+      <input
+        id="dragon-turns"
+        type="range"
+        min={DRAGON_TURNS.min}
+        max={DRAGON_TURNS.max}
+        step={DRAGON_TURNS.step}
+        value={dragonTurns}
+        onChange={(e) => bus.emit('cmd:dragon-turns', { turns: Number(e.target.value) })}
+        onPointerUp={(e) => e.currentTarget.blur()}
+      />
       <h2>{strings.trigger}</h2>
       <div className="trigger-grid">
         {ACTIONS.map((action) => (

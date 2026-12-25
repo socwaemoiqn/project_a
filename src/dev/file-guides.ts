@@ -152,8 +152,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/core/SaveStore.ts', 'src/components/SettingsDialog.tsx', 'src/data/locale.ts'],
   },
   'src/data/dragonPalm.ts': {
-    summary: 'Chỉ số của Giáng Long Chưởng, chiêu rồng dùng chung cho mọi nhân vật (phím U).',
-    tweaks: ['Bay xa, nhanh, uốn rộng: distance, speed, sway, wavelength.', 'Sát thương khi xuyên và khi nổ: pierce, blast.', 'Hồi chiêu: cooldown.'],
+    summary: 'Chỉ số của Giáng Long Chưởng, chiêu rồng dùng chung cho mọi nhân vật (phím E hoặc U).',
+    tweaks: ['Số vòng xoay quanh nhân vật, bán kính, tốc độ và sát thương lúc xoay: orbit. Thử nhanh bằng thanh kéo trong bảng Debug, khoảng kéo ở DRAGON_TURNS.', 'Bay xa, nhanh, uốn rộng: distance, speed, sway, wavelength.', 'Sát thương khi xuyên và khi nổ: pierce, blast.', 'Hồi chiêu: cooldown.'],
     related: ['src/engine/systems/DragonSystem.ts', 'src/engine/entities/dragonArt.ts'],
   },
   'src/data/baguaStrike.ts': {
@@ -279,7 +279,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/components/ProgressHUD.tsx', 'src/components/MenuScreens.tsx'],
   },
   'src/components/AnimationInspector.tsx': {
-    summary: 'Nằm trong nút Debug: chỉnh tốc độ thời gian, kích hoạt từng trạng thái, bật tắt bầy quái, thả thêm quái và bật tắt hình nộm.',
+    summary: 'Nằm trong nút Debug: chỉnh tốc độ thời gian và số vòng rồng xoay, kích hoạt từng trạng thái, bật tắt bầy quái, thả thêm quái và bật tắt hình nộm.',
     tweaks: ['Thêm nút kích hoạt trạng thái: mảng ACTIONS.'],
     related: ['src/data/characterConfig.ts', 'src/engine/core/EventBus.ts'],
   },
@@ -662,8 +662,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/entities/SpriteBatch.ts', 'src/data/skills.ts'],
   },
   'src/engine/systems/DragonSystem.ts': {
-    summary: 'Giáng Long Chưởng: cho rồng bay uốn lượn, gây sát thương khi xuyên qua quái và nổ ở cuối đường.',
-    tweaks: ['Chỉ số nằm ở DRAGON_PALM trong dragonPalm.ts.', 'Cỡ rồng: PIXEL, HALF_WIDTH. Quầng sáng: GLOW_WIDTH. Vị trí chân: LEGS.', 'Vệt chỉ hướng đậm hay mờ: AIM_LANE_STRENGTH.', 'Hiệu ứng nổ: VFXManager.dragonBlast.'],
+    summary: 'Giáng Long Chưởng: cho rồng xoắn từ thân người ra, xoay quanh nhân vật rồi bay uốn lượn, gây sát thương khi xuyên qua quái và nổ ở cuối đường.',
+    tweaks: ['Chỉ số nằm ở DRAGON_PALM trong dragonPalm.ts.', 'Cỡ rồng: PIXEL, HALF_WIDTH. Quầng sáng: GLOW_WIDTH. Vị trí chân: LEGS.', 'Vệt chỉ hướng đậm hay mờ: AIM_LANE_STRENGTH.', 'Đoạn xoắn ra và đoạn nhập vào đường ngắm: SPIRAL_ANGLE, MERGE_DISTANCE.', 'Hiệu ứng nổ: VFXManager.dragonBlast.'],
     related: ['src/data/dragonPalm.ts', 'src/engine/entities/dragonArt.ts', 'src/engine/systems/CombatSystem.ts'],
   },
   'src/engine/systems/BaguaSystem.ts': {

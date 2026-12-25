@@ -4,6 +4,17 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.46.1 - 2026-12-25 11:16 - Rồng xoay rộng và chậm hơn
+
+- [Cân bằng] Giáng Long Chưởng xoay quanh người với vòng rộng thêm hơn một nửa, đánh tới quái ở xa hơn. Rồng bay chậm lại cả lúc xoay lẫn lúc lao đi.
+- [Sửa lỗi] Tung chiêu sát tường thì rồng vẫn nổ đúng trên đường ngắm.
+
+## 0.46.0 - 2026-12-25 11:07 - Giáng Long Chưởng xoay quanh người rồi mới lao đi
+
+- [Tính năng] Rồng của Giáng Long Chưởng xoắn từ thân người ra, bay một vòng quanh nhân vật rồi mới lao theo hướng đã ngắm và nổ. Vòng xoay đi theo khi bạn chạy hoặc lướt.
+- [Cân bằng] Lúc xoay, rồng đánh trúng mỗi con quái ở gần một lần và hất ra xa. Sát thương lúc lao đi, lúc nổ và hồi chiêu giữ nguyên.
+- [Công cụ dev] Bảng Debug có thanh kéo số vòng xoay, từ 0 đến 3. Để 0 thì rồng bay thẳng như trước.
+
 ## 0.45.0 - 2026-12-25 10:32 - Xem nhật ký thay đổi ngay ở menu
 
 - [Tính năng] Số version ở menu nay là nút "Có gì mới", mở nhật ký thay đổi của từng phiên bản. Hiện 10 bản mới nhất, bấm Xem thêm để đọc bản cũ hơn.
