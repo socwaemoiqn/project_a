@@ -1,6 +1,6 @@
 # Kế hoạch phát triển
 
-Cập nhật: 2026-12-24. Đây là mục lục và thứ tự làm. Mỗi phase có một file riêng, gồm rủi ro cần thảo luận, checklist, tiêu chí xong, những điều cần chốt, backlog và ghi chú.
+Cập nhật: 2026-12-25. Đây là mục lục và thứ tự làm. Mỗi phase có một file riêng, gồm rủi ro cần thảo luận, checklist, tiêu chí xong, những điều cần chốt, backlog và ghi chú.
 
 ## Thứ tự làm
 
@@ -22,13 +22,14 @@ Cập nhật: 2026-12-24. Đây là mục lục và thứ tự làm. Mỗi phase
 | [13](phase-13-ren-do-thach.md) | Rèn và Đổ thạch | Lớn | 11, 12 | Chưa làm |
 | [14](phase-14-luyen-dan-phap-bao.md) | Luyện đan, pháp bảo, bộ trang bị | Vừa | 11, 12 | Chưa làm |
 | [15](phase-15-tam-ma-chieu-moi.md) | Tâm ma và chiêu mới theo cảnh giới | Lớn | 12 | Chưa làm |
+| [16](phase-16-co-op-2-nguoi.md) | Co-op 2 người: tạo phòng, vào bằng mã, đánh chung một map | Rất lớn | 8, 12 | Chưa làm |
 | Sau đó | Chương 2 đến 5, mỗi chương một phase | | 12 | Mới có dàn ý |
 
 Phase 7 (nâng cấp vĩnh viễn) đã gộp vào Phase 9A, nên không còn số 7.
 
 Người dùng chốt ngày 2026-12-24: làm cho web trên máy tính trước, mobile tối ưu sau. Các mục về điện thoại, màn hình dọc và cảm ứng trong mọi file phase tạm gác, không tính vào tiêu chí xong.
 
-Phase 13, 14 và 15 độc lập với nhau, nên chọn làm cái nào trước cũng được, kể cả xen giữa các chương sau.
+Phase 13, 14, 15 và 16 độc lập với nhau, nên chọn làm cái nào trước cũng được, kể cả xen giữa các chương sau.
 
 File đi kèm:
 
@@ -76,6 +77,7 @@ File đi kèm:
 | Rương nhiều tầng | 6 |
 | Đổ thạch | 13 |
 | Cộng hưởng kỹ năng, gacha Cơ Duyên | [backlog](backlog.md) |
+| Co-op 2 người theo phòng | 16 |
 | Nhiệm vụ, giao dịch, shop | 11 |
 | Nâng cấp trang bị | 13 |
 | Hình Yêu Vương bằng nb3-pixel-character-craft | 6 |
@@ -95,6 +97,7 @@ File đi kèm:
 - Ngày 2026-12-24: hiện chỉ có một nhân vật là Phàm Nhân, các nhân vật khác tạm ẩn. Nhân vật và skin mới mở theo tiến trình chơi.
 - Ngày 2026-12-24: có kho kỹ năng mở dần theo tiến trình. Trước màn chọn 2 kỹ năng đặc biệt (E, R) và tối đa 6 kỹ năng thường, trong ván học được tối đa 4. Làm sau Phase 6, bảng chọn làm trước nhưng phát hành cùng nhóm chiêu mới đầu tiên ([Phase 6B](phase-06b-kho-ky-nang.md)).
 - Ngày 2026-12-24: có ba cây bị động Thể Tu, Thần Thông, Đạo Tâm, mỗi cây 12 đến 15 nút và một nút lớn đổi cách chơi ở cuối. Điểm từ đột phá và hạ boss, giữ vĩnh viễn, tẩy miễn phí. Đầy cây chủ yếu thưởng hình ảnh và danh hiệu ([Phase 9C](phase-09c-cay-bi-dong.md)).
+- Ngày 2026-12-25: có co-op 2 người theo phòng, làm sau Phase 8 và Chương 1, bắt đầu bằng bản thử hai người chạy và đánh chung một sân. Một người làm chủ phòng, hai máy nối thẳng. Lên cấp không dừng game, XP chung, đồ rơi riêng, gục thì đồng đội cứu ([Phase 16](phase-16-co-op-2-nguoi.md)).
 
 ## Điều cần chốt sớm
 
