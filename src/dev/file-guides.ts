@@ -285,8 +285,18 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/components/LoadoutDialog.tsx': {
     summary: 'Bảng chọn bộ kỹ năng trước màn, mở từ màn hình bắt đầu: hai chiêu cho phím E và R, và bộ kỹ năng thường. Kỹ năng còn khoá thì hiện cách mở.',
-    tweaks: ['Hình dáng: các class .loadout-* và .bag-* trong global.css.', 'Mô tả từng chiêu: specialTexts trong locale.ts.', 'Số ô kỹ năng thường: SKILL_BAG_SIZE trong skills.ts.', 'Kỹ năng nào mở bằng gì: SKILL_UNLOCKS trong unlocks.ts.'],
-    related: ['src/data/unlocks.ts', 'src/components/milestoneText.ts', 'src/components/MenuScreens.tsx', 'src/components/specialInfo.ts', 'src/data/skills.ts', 'src/engine/sandbox/RunFlow.ts'],
+    tweaks: ['Hình dáng và hiệu ứng: các class .loadout-*, .skill-grid và .skill-card trong global.css.', 'Mô tả từng chiêu: specialTexts trong locale.ts.', 'Số ô kỹ năng thường: SKILL_BAG_SIZE trong skills.ts.', 'Kỹ năng nào mở bằng gì: SKILL_UNLOCKS trong unlocks.ts.'],
+    related: ['src/data/unlocks.ts', 'src/components/SkillInspector.tsx', 'src/components/Tabs.tsx', 'src/components/MenuScreens.tsx', 'src/data/skills.ts', 'src/engine/sandbox/RunFlow.ts'],
+  },
+  'src/components/SkillInspector.tsx': {
+    summary: 'Khung chi tiết bên phải bảng chọn bộ kỹ năng: hồi chiêu, mô tả, công thức tối thượng, cách mở và nút trang bị.',
+    tweaks: ['Hình dáng: các class .skill-inspector*, .skill-synergy và .skill-equip trong global.css.', 'Câu chữ: upgrades, ultimates và specialTexts trong locale.ts.'],
+    related: ['src/components/LoadoutDialog.tsx', 'src/components/milestoneText.ts', 'src/components/specialInfo.ts', 'src/data/skills.ts'],
+  },
+  'src/components/Tabs.tsx': {
+    summary: 'Hàng tab dùng chung cho các bảng, có vạch vàng trượt dưới tab đang mở và đổi được bằng phím mũi tên.',
+    tweaks: ['Hình dáng: .tabs trong global.css.'],
+    related: ['src/components/LoadoutDialog.tsx', 'src/styles/global.css'],
   },
   'src/components/specialInfo.ts': {
     summary: 'Hồi chiêu, sát thương và lời mô tả của các chiêu tự chọn, lấy số thẳng từ file dữ liệu. Dùng cho bảng chọn chiêu và bảng chỉ số.',

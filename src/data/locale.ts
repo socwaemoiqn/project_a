@@ -79,14 +79,23 @@ export interface Strings {
   specialTexts: Readonly<Record<SlottedSpecialId, string>>;
   slamText: string;
   dashText: string;
-  /** Tiêu đề bảng chọn bộ kỹ năng, nhãn của hai ô, và nhãn của danh sách với `{key}` là phím của ô đang chọn. */
+  /** Tiêu đề bảng chọn bộ kỹ năng, và lời nhắc ở tab kỹ năng đặc biệt với `{key}` là phím của ô đang chọn. */
   loadout: string;
-  loadoutSlots: string;
   loadoutHint: string;
   /** Nhãn của kỹ năng khởi đầu, không bỏ ra khỏi bộ được. */
   startingSkill: string;
   bagHint: string;
   bagFull: string;
+  autoFill: string;
+  resetBag: string;
+  equip: string;
+  unequip: string;
+  /** `{key}` là phím của ô chiêu. */
+  equipTo: string;
+  equippedAt: string;
+  locked: string;
+  /** Theo sau là tên các kỹ năng trong bộ cần cùng một tu vi để lên tối thượng. */
+  sharedPassive: string;
   /** Cách mở một kỹ năng còn khoá, `{name}` là tên màn hoặc tinh anh. */
   milestones: Record<MilestoneKind, string>;
   guardBroken: string;
@@ -295,11 +304,18 @@ const vi: Strings = {
   slamText: 'Nện xuống đất, đánh và đẩy lùi mọi yêu ma quanh bạn.',
   dashText: 'Lướt nhanh theo hướng đang đi, bất tử trong lúc lướt. Giữ phím để lướt xa hơn. Tốn linh lực.',
   loadout: 'Bộ kỹ năng',
-  loadoutSlots: 'Ô chiêu',
   loadoutHint: 'Chọn chiêu cho phím {key}',
   startingSkill: 'Khởi đầu',
   bagHint: 'Thẻ lên cấp chỉ ra kỹ năng trong bộ này. Để trống ô vẫn vào màn được.',
   bagFull: 'Bộ đã đầy. Bỏ bớt một kỹ năng để đổi.',
+  autoFill: 'Tự điền',
+  resetBag: 'Đặt lại',
+  equip: 'Trang bị',
+  unequip: 'Gỡ bỏ',
+  equipTo: 'Đặt vào ô {key}',
+  equippedAt: 'Đang ở ô {key}',
+  locked: 'Chưa mở',
+  sharedPassive: 'Dùng chung tu vi với',
   milestones: { stage: 'Thắng {name} để mở', champion: 'Hạ {name} để mở' },
   guardBroken: 'Trận vỡ',
   combo: 'Liên kích',
@@ -542,11 +558,18 @@ const en: Strings = {
   slamText: 'Smash the ground, hitting and pushing back every demon around you.',
   dashText: 'Dash along your movement, untouchable while dashing. Hold the key to go farther. Costs spirit.',
   loadout: 'Skill set',
-  loadoutSlots: 'Skill slots',
   loadoutHint: 'Choose a skill for key {key}',
   startingSkill: 'Starting',
   bagHint: 'Level-up cards only offer skills from this set. You can start with empty slots.',
   bagFull: 'The set is full. Remove a skill to swap.',
+  autoFill: 'Auto-fill',
+  resetBag: 'Reset',
+  equip: 'Equip',
+  unequip: 'Remove',
+  equipTo: 'Put in slot {key}',
+  equippedAt: 'In slot {key}',
+  locked: 'Locked',
+  sharedPassive: 'Shares its passive with',
   milestones: { stage: 'Win {name} to unlock', champion: 'Defeat {name} to unlock' },
   guardBroken: 'Guard broken',
   combo: 'Combo',

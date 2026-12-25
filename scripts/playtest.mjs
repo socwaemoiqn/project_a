@@ -1830,11 +1830,11 @@ test('chọn chiêu: đổi ở menu, hai ô không trùng, vào ván đúng ph�
   assert.deepEqual(await row(), ['dragon', 'bagua']);
   await page.locator('.loadout-row button').first().click();
   // Bấm chiêu đang ở ô kia thì hai ô đổi chỗ.
-  await page.locator('.loadout-list [data-action="bagua"]').click();
+  await page.locator('.skill-grid [data-action="bagua"]').click();
   assert.deepEqual(await row(), ['bagua', 'dragon']);
-  await page.locator('.loadout-list [data-action="freeze"]').click();
-  await page.locator('.loadout-slots button').nth(1).click();
-  await page.locator('.loadout-list [data-action="rain"]').click();
+  await page.locator('.skill-grid [data-action="freeze"]').click();
+  await page.locator('.loadout-tiles').first().locator('button').nth(1).click();
+  await page.locator('.skill-grid [data-action="rain"]').click();
   assert.deepEqual(await row(), ['freeze', 'rain']);
   await page.keyboard.press('Escape');
   await start(page);
@@ -1868,10 +1868,14 @@ test('kho kỹ năng: người mới còn khoá, hạ tinh anh và thắng màn 
   const kit = () => look(page, () => ({ bag: [...engine.upgrades.bag], milestones: [...engine.run.milestones] }));
   assert.deepEqual(await kit(), { bag: ['ngu_kiem', 'kiem_tran', 'thanh_lien', 'thien_loi', 'phong_luan'], milestones: [] });
   await page.locator('.bag-button').click();
-  assert.equal(await page.locator('.loadout-lock').count(), 7);
+  const locked = page.locator('.skill-card[data-locked]');
+  assert.equal(await locked.count(), 5);
   // Bấm thứ còn khoá không có tác dụng, và engine cũng không nhận.
-  await page.locator('.loadout-list [data-action="freeze"]').click({ force: true });
-  await page.locator('.loadout-list [data-skill="hoa_cau"]').click({ force: true });
+  await page.locator('.skill-grid [data-skill="hoa_cau"]').click();
+  assert.equal(await page.locator('.skill-lock').innerText(), 'Hạ Huyết Lang Vương để mở');
+  await page.locator('[data-tab="special"]').click();
+  assert.equal(await locked.count(), 2);
+  await page.locator('.skill-grid [data-action="freeze"]').click();
   await page.evaluate(() => {
     engine.bus.emit('cmd:loadout', { loadout: ['freeze', 'rain'] });
     engine.bus.emit('cmd:skills', { skills: ['ngu_kiem', 'kiem_tran', 'thanh_lien', 'thien_loi', 'phong_luan', 'hoa_cau'] });
@@ -1924,16 +1928,19 @@ test('kho kỹ năng: ván dùng Debug không mở, ô lưu cũ giữ đủ kỹ
   const old = await look(page, () => ({ slot: engine.saves.loadSlot(0), loadout: [...engine.upgrades.loadout], bag: engine.upgrades.bag.length }));
   assert.deepEqual([old.loadout, old.bag, old.slot.milestones.length, old.slot.records.trial.phamNhan.wins], [['freeze', 'rain'], 6, 5, 1]);
   await page.locator('.bag-button').click();
-  assert.equal(await page.locator('.loadout-lock').count(), 0);
+  assert.equal(await page.locator('.skill-card[data-locked]').count(), 0);
 });
 
 test('bộ kỹ năng thường: đầy thì phải bỏ bớt, không bỏ được kỹ năng khởi đầu, thẻ chỉ bốc trong bộ, tải lại vẫn nhớ', async (page) => {
   await openCollection(page);
   const bag = () => look(page, () => [...engine.upgrades.bag]);
-  const card = (id) => page.locator(`.bag-list [data-skill="${id}"]`);
+  const card = (id) => page.locator(`.skill-grid [data-skill="${id}"]`);
   await page.locator('.bag-button').click();
-  await card('hoa_cau').click({ force: true });
-  await card('ngu_kiem').click({ force: true });
+  // Bộ đã đầy thì số đếm rung, và bấm kỹ năng khởi đầu không gỡ được nó.
+  assert.equal(await page.locator('.loadout-count[data-refused]').count(), 0);
+  await card('hoa_cau').click();
+  assert.equal(await page.locator('.loadout-count[data-refused]').count(), 1);
+  await card('ngu_kiem').click();
   assert.deepEqual(await bag(), ['ngu_kiem', 'kiem_tran', 'thanh_lien', 'thien_loi', 'phong_luan', 'tich_diet_chi']);
   for (const id of ['kiem_tran', 'thanh_lien', 'thien_loi', 'phong_luan', 'tich_diet_chi']) await card(id).click();
   await card('hoa_cau').click();
@@ -1958,6 +1965,42 @@ test('bộ kỹ năng thường: đầy thì phải bỏ bớt, không bỏ đư
   await page.reload();
   await openGame(page);
   assert.deepEqual(await bag(), chosen);
+});
+
+test('bảng bộ kỹ năng: rê chuột chỉ xem thử, nút gỡ, Đặt lại, Tự điền và nút trong khung chi tiết', async (page) => {
+  await openCollection(page);
+  const bag = () => look(page, () => [...engine.upgrades.bag]);
+  const title = () => page.locator('.skill-inspector h2').innerText();
+  await page.locator('.bag-button').click();
+  assert.equal(await title(), 'Ngự Kiếm Thuật');
+  await page.locator('.skill-grid [data-skill="hoa_cau"]').hover();
+  assert.equal(await title(), 'Hoả Cầu Thuật');
+  await page.locator('.dialog h1').hover();
+  assert.equal(await title(), 'Ngự Kiếm Thuật');
+  assert.equal((await bag()).length, 6);
+
+  // Kỹ năng khởi đầu không có nút gỡ.
+  assert.equal(await page.locator('.loadout-remove').count(), 5);
+  await page.locator('.loadout-tile', { has: page.locator('[aria-label="Thiên Lôi Phù"]') }).hover();
+  await page.locator('[aria-label="Gỡ bỏ Thiên Lôi Phù"]').click();
+  assert.equal((await bag()).includes('thien_loi'), false);
+  await page.getByRole('button', { name: 'Đặt lại' }).click();
+  assert.deepEqual(await bag(), ['ngu_kiem']);
+  await page.getByRole('button', { name: 'Tự điền' }).click();
+  assert.equal((await bag()).length, 6);
+
+  // Bấm hình trên thanh là chọn để xem, nút trong khung mới gỡ.
+  await page.locator('.loadout-tile [aria-label="Hộ Thân Kiếm Trận"]').click();
+  assert.equal((await bag()).length, 6);
+  await page.locator('.skill-equip').click();
+  assert.equal((await bag()).includes('kiem_tran'), false);
+  await page.locator('.skill-equip').click();
+  assert.equal((await bag()).includes('kiem_tran'), true);
+
+  await page.keyboard.press('Escape');
+  await page.locator('.loadout-row button[data-action]').nth(1).click();
+  assert.equal(await page.locator('.loadout-tile[data-focused] kbd').innerText(), 'R');
+  assert.equal(await page.locator('.skill-equip').getAttribute('aria-disabled'), 'true');
 });
 
 test('Định Thân Thuật: giữ quái 3 giây và boss 1,5 giây, hết giờ mất đúng phần máu, boss đang tung tuyệt kỹ thì không giữ được', async (page) => {

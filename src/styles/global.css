@@ -678,18 +678,14 @@ body,
   white-space: nowrap;
 }
 
-.loadout-row svg,
-.loadout-slots svg,
-.loadout-list svg {
+.loadout-row svg {
   flex-shrink: 0;
   width: 18px;
   height: 18px;
   fill: var(--icon, var(--accent));
 }
 
-.loadout-row kbd,
-.loadout-slots kbd,
-.loadout-list kbd {
+.loadout-row kbd {
   padding: 0 6px;
   font: inherit;
   font-size: 12px;
@@ -699,150 +695,480 @@ body,
   border-radius: 4px;
 }
 
-.loadout-slots {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 14px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--gilt-soft);
-}
-
-.loadout-slots button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  text-align: left;
-}
-
-.loadout-slots button > span {
-  display: grid;
-}
-
-.loadout-slots small {
-  color: var(--muted);
-}
-
-/* Ô đang chọn nền vàng, nên chữ và hình bên trong theo màu chữ tối của nút. */
-.loadout-slots button[aria-pressed='true'] :is(kbd, small) {
-  color: inherit;
-  border-color: currentColor;
-}
-
-.loadout-slots button[aria-pressed='true'] svg {
-  fill: currentColor;
-}
-
-.loadout-list {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.loadout-list button {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 4px 10px;
-  width: 100%;
-  padding: 10px 12px;
-  text-align: left;
-}
-
-/* Chiêu đang mang có viền vàng. Không tô nền vàng như nút đang chọn khác, vì bên trong có cả đoạn mô tả. */
-.dialog .loadout-list button[aria-pressed='true'] {
-  color: var(--text);
-  background: #28605a;
-}
-
-.dialog .loadout-list button[data-equipped] {
-  border-color: var(--accent);
-}
-
-.loadout-list strong kbd {
-  margin-left: 8px;
-}
-
-.loadout-list small,
-.loadout-list p {
-  color: var(--muted);
-}
-
-.loadout-list p {
-  grid-column: 1 / -1;
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.4;
-}
-
-/* Bộ kỹ năng thường: một hàng hình ở menu, và các ô cùng danh sách trong bảng chọn. */
 .bag-button > span {
   display: flex;
   gap: 5px;
 }
 
-.loadout-columns {
+/* Hàng tab dùng chung (Tabs.tsx). Vạch vàng trượt bằng transform nên các tab phải rộng bằng nhau. */
+.tabs {
+  position: relative;
   display: grid;
-  grid-template-columns: 4fr 7fr;
-  gap: 16px 28px;
+  grid-template-columns: repeat(var(--tab-count), 1fr);
+  border-bottom: 1px solid var(--gilt-soft);
 }
 
-.loadout-columns h2 {
-  display: flex;
-  justify-content: space-between;
-  margin: 0 0 10px;
-  font-size: 16px;
+.tabs > button[role='tab'] {
+  padding: 8px 6px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 6px 6px 0 0;
+}
+
+.tabs > button[role='tab']:hover {
+  color: var(--text);
+  background: rgb(240 199 99 / 8%);
+}
+
+.tabs > button[role='tab'][aria-selected='true'] {
+  font-weight: 700;
   color: var(--accent);
 }
 
-.loadout-columns .bag-slots {
-  grid-template-columns: repeat(3, 1fr);
+.tabs::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: calc(100% / var(--tab-count));
+  height: 2px;
+  background: var(--accent);
+  transform: translateX(calc(100% * var(--tab-index)));
+  transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.bag-slots > span {
-  min-height: 44px;
+/* Bảng chọn bộ kỹ năng (LoadoutDialog.tsx): thanh ô, lưới thẻ, khung chi tiết. */
+.loadout-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-bottom: 12px;
+  /* Chỗ cho nút gỡ và vòng sáng nhô ra khỏi ô, vì phần cuộn cắt mọi thứ ở mép. */
+  padding: 8px 4px 0;
+}
+
+.loadout-tiles {
+  display: flex;
+  gap: 8px;
+}
+
+.loadout-tiles + .loadout-tiles {
+  padding-left: 14px;
+  border-left: 1px solid var(--gilt-soft);
+}
+
+.loadout-tile {
+  position: relative;
+  width: 48px;
+  height: 48px;
+}
+
+.loadout-tile[data-empty] {
   border: 1px dashed var(--line);
   border-radius: 8px;
 }
 
-.bag-list {
-  grid-template-columns: 1fr 1fr;
-}
-
-.bag-list li,
-.bag-list button {
+.dialog .loadout-tile > button:first-child {
+  display: grid;
+  place-items: center;
+  width: 100%;
   height: 100%;
+  min-height: 0;
+  padding: 0;
+  border-color: var(--gilt);
+  border-radius: 8px;
 }
 
-.bag-list button {
-  align-content: start;
+.loadout-tile svg {
+  width: 24px;
+  height: 24px;
+  fill: var(--icon, var(--accent));
 }
 
-.loadout-list button[aria-disabled='true'] {
-  cursor: default;
-}
-
-.loadout-list button[aria-disabled='true']:not([data-equipped]) {
-  opacity: 0.6;
-}
-
-.loadout-list .loadout-lock {
+.loadout-tile :is(kbd, i) {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
   color: var(--accent);
 }
 
-.bag-note {
-  margin: 0 0 10px;
+/* Chỉ ô đang chờ đổi chiêu mới sáng viền. */
+.dialog .loadout-tile[data-focused] > button:first-child {
+  border-color: #ffe7a0;
+  box-shadow: 0 0 0 1px #ffe7a0, 0 0 12px rgb(240 199 99 / 65%);
+}
+
+.dialog .loadout-remove {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  min-width: 0;
+  height: 20px;
+  min-height: 0;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1;
+  background: #0f2829;
+  border-color: var(--gilt);
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.14s;
+}
+
+.loadout-tile:is(:hover, :focus-within) .loadout-remove {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .dialog .loadout-remove {
+    opacity: 1;
+  }
+}
+
+.loadout-count {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.loadout-count[data-refused] {
+  animation: loadout-shake 0.32s ease-in-out;
+}
+
+.loadout-tools {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.dialog .loadout-tools button {
+  min-height: 32px;
+  padding: 4px 12px;
+  font-size: 14px;
+}
+
+.dialog .loadout-tools button:disabled {
+  opacity: 0.45;
+}
+
+.loadout-body {
+  display: grid;
+  grid-template-columns: 62fr 38fr;
+  gap: 20px;
+}
+
+/* Chừa đủ bốn hàng, để đổi tab thì bảng không co lại. */
+.skill-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 84px;
+  align-content: start;
+  gap: 8px;
+  min-height: 360px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skill-grid li {
+  animation: skill-card-in 0.13s ease-out backwards;
+  animation-delay: calc(var(--i) * 8ms);
+}
+
+.dialog .skill-card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 6px 8px;
+  color: var(--text);
+  border-radius: 8px;
+  transition: transform 0.14s ease-out;
+}
+
+.dialog .skill-card[aria-pressed='true'] {
+  color: var(--text);
+  background: #1f514d;
+  border-color: var(--gilt);
+}
+
+.dialog .skill-card[data-shown] {
+  border-color: var(--accent);
+}
+
+.skill-card > svg:first-child {
+  width: 30px;
+  height: 30px;
+  fill: var(--icon, var(--accent));
+  transition: transform 0.14s ease-out;
+}
+
+.skill-card > span {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skill-card:is(:hover, :focus-visible) {
+  transform: translateY(-3px);
+}
+
+.skill-card:is(:hover, :focus-visible) > svg:first-child {
+  transform: scale(1.08);
+}
+
+.skill-card[data-locked] > :is(svg:first-child, span) {
+  opacity: 0.45;
+}
+
+.skill-badge {
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  font-size: 13px;
+  font-style: normal;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.skill-badge[data-side='left'] {
+  right: auto;
+  left: 7px;
+}
+
+svg.skill-badge {
+  width: 14px;
+  height: 14px;
+  fill: var(--muted);
+}
+
+/* Kỹ năng này dùng chung tu vi tối thượng với một kỹ năng khác trong bộ. */
+.skill-dot {
+  position: absolute;
+  bottom: 7px;
+  right: 8px;
+  width: 7px;
+  height: 7px;
+  background: var(--jade);
+  border-radius: 50%;
+}
+
+.loadout-hint {
+  margin: 10px 0 0;
   font-size: 14px;
   color: var(--muted);
 }
 
+.skill-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: rgb(8 28 28 / 45%);
+  border: 1px solid var(--gilt-soft);
+  border-radius: 10px;
+}
+
+.skill-inspector-body {
+  flex: 1;
+  font-size: 15px;
+  line-height: 1.45;
+  animation: skill-inspect 0.14s ease-out;
+}
+
+.skill-inspector-body p {
+  margin: 0 0 10px;
+}
+
+.skill-inspector-body b {
+  color: var(--accent);
+}
+
+.skill-inspector-body small {
+  color: var(--muted);
+}
+
+.dialog .skill-inspector-body header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.skill-inspector h2 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.25;
+  color: var(--accent);
+}
+
+.skill-inspector-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  background: var(--pill);
+  border: 1px solid var(--gilt);
+  border-radius: 10px;
+}
+
+.skill-inspector-icon svg {
+  width: 38px;
+  height: 38px;
+  fill: var(--icon, var(--accent));
+}
+
+.skill-inspector-body .skill-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.skill-pills span {
+  padding: 1px 10px 2px;
+  font-size: 14px;
+  color: var(--muted);
+  background: var(--pill);
+  border: 1px solid var(--gilt-soft);
+  border-radius: 999px;
+}
+
+.skill-synergy {
+  padding: 10px 12px;
+  background: var(--pill);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.skill-synergy[data-shared] {
+  border-color: var(--jade);
+}
+
+.skill-synergy h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.skill-synergy p {
+  margin-bottom: 4px;
+}
+
+.skill-formula span {
+  white-space: nowrap;
+}
+
+.skill-formula svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+  vertical-align: -2px;
+}
+
+.skill-formula i {
+  font-style: normal;
+  color: var(--muted);
+}
+
+.skill-formula strong {
+  color: #ff8fd8;
+}
+
+.skill-inspector-body .skill-lock {
+  margin: 10px 0 0;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.dialog .skill-equip {
+  min-height: 42px;
+  font-weight: 700;
+  color: var(--accent);
+  border-color: var(--gilt);
+}
+
+.dialog .skill-equip[aria-disabled='true'] {
+  color: var(--muted);
+  cursor: default;
+  background: none;
+  border-color: var(--line);
+}
+
+/* Ô vừa nhận kỹ năng: nảy lên và toả một vòng sáng. */
+.loadout-tile[data-fresh] > button:first-child {
+  animation: loadout-pop 0.34s ease-out;
+}
+
+.loadout-tile[data-fresh]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 2px solid var(--jade);
+  border-radius: 8px;
+  opacity: 0;
+  animation: loadout-ring 0.5s ease-out;
+}
+
+@keyframes loadout-pop {
+  0% { transform: scale(0.85); }
+  55% { transform: scale(1.12); }
+}
+
+@keyframes loadout-ring {
+  0% { opacity: 0.9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+
+@keyframes loadout-shake {
+  20%, 60% { transform: translateX(-4px); }
+  40%, 80% { transform: translateX(4px); }
+}
+
+@keyframes skill-card-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+@keyframes skill-inspect {
+  from { opacity: 0; }
+}
+
 @media (max-width: 768px) {
-  .loadout-columns,
-  .bag-list {
+  .loadout-body {
     grid-template-columns: 1fr;
+  }
+
+  .loadout-tiles {
+    flex-wrap: wrap;
+  }
+
+  .loadout-tiles + .loadout-tiles {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .skill-grid {
+    min-height: 0;
+  }
+
+  .skill-card > span {
+    white-space: normal;
   }
 }
 
@@ -1105,6 +1431,61 @@ body,
 
 .dialog-content:focus-visible {
   outline: none;
+}
+
+/* Mọi hộp thoại mở ra cùng một kiểu: nở nhẹ, rồi một vệt vàng quét qua khung đúng một lần. */
+.dialog[open] {
+  animation: dialog-in 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dialog::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 40%, rgb(255 231 160 / 20%) 50%, transparent 60%);
+  transform: translateX(100%);
+  animation: dialog-shimmer 0.8s 0.1s ease-out backwards;
+}
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: scale(0.95); }
+}
+
+@keyframes dialog-shimmer {
+  from { transform: translateX(-100%); }
+}
+
+/* Thanh cuộn mảnh. Trình duyệt không có ::-webkit-scrollbar thì dùng bản mảnh sẵn có. */
+.dialog-content::-webkit-scrollbar {
+  width: 4px;
+}
+
+.dialog-content::-webkit-scrollbar-thumb {
+  background: rgb(201 165 82 / 50%);
+  border-radius: 2px;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .dialog-content {
+    scrollbar-color: rgb(201 165 82 / 50%) transparent;
+    scrollbar-width: thin;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog[open],
+  .dialog::after,
+  .dialog :is(.loadout-bar, .loadout-body) *,
+  .dialog :is(.loadout-bar, .loadout-body) *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .dialog .skill-card,
+  .dialog .skill-card > svg:first-child {
+    transform: none !important;
+  }
 }
 
 .dialog header {
