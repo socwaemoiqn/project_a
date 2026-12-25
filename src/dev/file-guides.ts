@@ -592,7 +592,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/engine/entities/SpriteBatch.ts': {
     summary: 'Vẽ nhiều tấm pixel art giống nhau bằng một InstancedMesh, dùng cho phi kiếm, bánh xe lửa và Linh Thạch.',
-    tweaks: ['Hình vẽ không nằm ở đây mà ở SWORD và WHEEL trong SkillSprites.ts và GEM trong PickupSystem.ts.'],
+    tweaks: ['Hình vẽ không nằm ở đây mà ở SWORD, WHEEL và SOUL trong SkillSprites.ts và GEM trong PickupSystem.ts.'],
     related: ['src/engine/systems/SkillSystem.ts', 'src/engine/systems/PickupSystem.ts'],
   },
   'src/engine/systems/DifficultySystem.ts': {
@@ -661,7 +661,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   'src/engine/systems/skills/FlyingBehaviors.ts': {
     summary: 'Hai kiểu kỹ năng bắn ra: bay thẳng (phi kiếm) và bay ra rồi quay về (bánh xe lửa).',
     tweaks: ['Số viên bay cùng lúc: MAX_FLYING.', 'Độ dày vệt sáng: TRAIL_INTERVAL.'],
-    related: ['src/engine/systems/skills/SkillBehavior.ts', 'src/engine/entities/Projectile.ts'],
+    related: ['src/engine/systems/skills/SkillBehavior.ts', 'src/engine/systems/skills/HomingBehavior.ts', 'src/engine/entities/Projectile.ts'],
   },
   'src/engine/systems/skills/OrbitBehavior.ts': {
     summary: 'Kiểu kỹ năng bay vòng quanh người chơi và đánh liên tục (kiếm trận).',
@@ -696,9 +696,44 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Gai trồi, đứng và lún: RISE_END, SINK_START, LIFE.', 'Gai cao thấp, to nhỏ: SPIKE_HEIGHT, SIZES.', 'Màu đá: ROCK_DARK, ROCK_LIGHT, ROCK_TINT. Hình đường nứt: CRACK.'],
     related: ['src/engine/systems/skills/FissureBehavior.ts'],
   },
+  'src/engine/systems/skills/MeteorBehavior.ts': {
+    summary: 'Kiểu kỹ năng cầu lửa rơi vào chỗ quái đông nhất, để lại vùng cháy (Hoả Cầu Thuật).',
+    tweaks: ['Nhắm lệch về phía người: LEAD.', 'Các quả cùng lượt cách nhau: SPACING, SCATTER.', 'Thời gian rơi, thời gian cháy và nhịp đốt nằm ở skills.json.'],
+    related: ['src/engine/systems/skills/SkillBehavior.ts', 'src/engine/systems/skills/FireArt.ts', 'src/engine/systems/CombatSystem.ts'],
+  },
+  'src/engine/systems/skills/FireArt.ts': {
+    summary: 'Hình cầu lửa kéo đuôi, chớp nổ, đất cháy sém và các ngọn lửa pixel.',
+    tweaks: ['Rơi từ hướng nào, cao bao nhiêu: FROM_X, FROM_Y, FROM_Z.', 'Số ngọn lửa và nhịp cháy: FLAMES, FLAME_FPS.', 'Hình và màu: BALL, FLAME_A, FLAME_B, FIRE_COLORS. Đất cháy: SCORCH.'],
+    related: ['src/engine/systems/skills/MeteorBehavior.ts', 'src/engine/systems/skills/GroundDiscs.ts'],
+  },
+  'src/engine/systems/skills/SealBehavior.ts': {
+    summary: 'Kiểu kỹ năng đặt ấn quanh người, quái giẫm vào thì nổ (Phá Diệt Cấm), dạng tối thượng nổ dây chuyền.',
+    tweaks: ['Quái vào sâu bao nhiêu thì nổ: TRIGGER.', 'Số ấn, thời gian nằm lại và khoảng cách đặt nằm ở skills.json.'],
+    related: ['src/engine/systems/skills/SkillBehavior.ts', 'src/engine/systems/skills/SealArt.ts', 'src/engine/systems/CombatSystem.ts'],
+  },
+  'src/engine/systems/skills/SealArt.ts': {
+    summary: 'Hình ấn xoay trên sàn, lá bùa lơ lửng, xích nối các ấn và cột sáng lúc nổ.',
+    tweaks: ['Hình lá bùa: TALISMAN, TALISMAN_COLORS.', 'Cột sáng bao lâu: BURST_TIME.', 'Nét khắc của ấn: đoạn GLSL SEAL.'],
+    related: ['src/engine/systems/skills/SealBehavior.ts', 'src/engine/systems/skills/GroundDiscs.ts'],
+  },
+  'src/engine/systems/skills/GroundDiscs.ts': {
+    summary: 'Vẽ nhiều hình tròn trên sàn bằng một InstancedMesh, dùng chung cho vùng cháy và ấn cấm chế.',
+    tweaks: ['Cao hơn mặt sàn bao nhiêu: GROUND_Y.'],
+    related: ['src/engine/systems/skills/FireArt.ts', 'src/engine/systems/skills/SealArt.ts'],
+  },
+  'src/engine/systems/skills/HomingBehavior.ts': {
+    summary: 'Kiểu kỹ năng hồn phách tự lượn đuổi theo quái (Luyện Hồn), dạng tối thượng trói quái lại rồi nổ.',
+    tweaks: ['Bao lâu tìm con gần nhất một lần: LOOK_INTERVAL.', 'Tránh dồn vào một con: CLAIMED_PENALTY.', 'Hồn xoay quanh con bị trói: BIND_SPIN, BIND_SOULS.', 'Tốc độ bay và rẽ nằm ở skills.json.'],
+    related: ['src/engine/systems/skills/FlyingBehaviors.ts', 'src/engine/systems/skills/SoulArt.ts', 'src/engine/systems/skills/SkillSprites.ts'],
+  },
+  'src/engine/systems/skills/SoulArt.ts': {
+    summary: 'Hình xích, quầng sáng quanh con bị trói và chớp sáng lúc hồn nổ.',
+    tweaks: ['Chớp sáng bao lâu: BURST_TIME.', 'Xích dày và cao bao nhiêu: CHAIN_WIDTH, HEIGHT.'],
+    related: ['src/engine/systems/skills/HomingBehavior.ts', 'src/engine/entities/GlowBatch.ts'],
+  },
   'src/engine/systems/skills/SkillSprites.ts': {
-    summary: 'Hình thanh kiếm và bánh xe của kỹ năng thường, mỗi loại hình vẽ bằng một batch dùng chung.',
-    tweaks: ['Hình và màu gốc: SWORD, SWORD_COLORS, WHEEL, WHEEL_COLORS.', 'Bánh xe quay nhanh chậm: WHEEL_SPIN.', 'Thêm loại hình: thêm tên vào SkillSprite trong skills.ts rồi thêm mục vào ART.'],
+    summary: 'Hình thanh kiếm, bánh xe và hồn phách của kỹ năng thường, mỗi loại hình vẽ bằng một batch dùng chung.',
+    tweaks: ['Hình và màu gốc: SWORD, SWORD_COLORS, WHEEL, WHEEL_COLORS, SOUL, SOUL_COLORS.', 'Bánh xe quay nhanh chậm: WHEEL_SPIN.', 'Thêm loại hình: thêm tên vào SkillSprite trong skills.ts rồi thêm mục vào ART.'],
     related: ['src/engine/entities/SpriteBatch.ts', 'src/data/skills.ts'],
   },
   'src/engine/systems/DragonSystem.ts': {

@@ -7,7 +7,7 @@ import type { MusicId } from '../../data/music';
 import { MusicPlayer } from './MusicPlayer';
 
 export type SfxName = 'swing' | 'hurt' | 'clang' | 'step' | 'slam' | 'impact' | 'shoot' | 'warning' | 'slay' | 'wave' | 'perfect' | 'guardBreak' | 'dash' | 'pounce' | 'quake' | 'flyingSword' | 'lotus'
-  | 'gem' | 'levelUp' | 'heal' | 'talisman' | 'thunder' | 'fireWheel' | 'finger' | 'fissure' | 'dragon' | 'blink' | 'baguaBlast'
+  | 'gem' | 'levelUp' | 'heal' | 'talisman' | 'thunder' | 'fireWheel' | 'finger' | 'fissure' | 'fireball' | 'seal' | 'soul' | 'dragon' | 'blink' | 'baguaBlast'
   | 'bossWarning' | 'bossRoar' | 'bossDash' | 'bloodShot' | 'victory' | 'defeat'
   | 'champion' | 'pact' | 'freeze' | 'freezeBurst' | 'rain';
 
@@ -191,6 +191,18 @@ export class AudioSFX {
       case 'fissure':
         this.playTone({ type: 'sine', from: 95, to: 42, duration: 0.3, gain: 0.22 });
         this.playNoise({ filter: 'lowpass', from: 700, to: 160, duration: 0.4, gain: 0.24 });
+        break;
+      case 'fireball':
+        this.playTone({ type: 'sine', from: 130, to: 48, duration: 0.22, gain: 0.2 });
+        this.playNoise({ filter: 'lowpass', from: 1500, to: 220, duration: 0.3, gain: 0.2 });
+        break;
+      case 'seal':
+        this.playTone({ type: 'triangle', from: 620, to: 150, duration: 0.2, gain: 0.13 });
+        this.playNoise({ filter: 'bandpass', from: 1900, to: 420, duration: 0.18, gain: 0.18 });
+        break;
+      case 'soul':
+        this.playTone({ type: 'sine', from: 520, to: 780, duration: 0.3, gain: 0.07 });
+        this.playTone({ type: 'sine', from: 545, to: 800, duration: 0.34, gain: 0.06, delay: 0.04 });
         break;
       case 'dragon':
         // Tiếng gầm: hai giọng trầm lệch nhau vút lên rồi hạ xuống, trên nền gió.

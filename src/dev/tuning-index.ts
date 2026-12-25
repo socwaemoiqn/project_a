@@ -182,7 +182,7 @@ export const TUNING: readonly TuningEntry[] = [
 
   {
     group: 'Kỹ năng thường và lên cấp', goal: 'Sức mạnh từng cấp của kỹ năng thường', file: SKILL_NUMBERS,
-    symbols: ['skills.ngu_kiem', 'skills.kiem_tran', 'skills.thanh_lien', 'skills.thien_loi', 'skills.phong_luan', 'skills.tich_diet_chi', 'skills.dia_liet'],
+    symbols: ['skills.ngu_kiem', 'skills.kiem_tran', 'skills.thanh_lien', 'skills.thien_loi', 'skills.phong_luan', 'skills.tich_diet_chi', 'skills.dia_liet', 'skills.hoa_cau', 'skills.pha_diet_cam', 'skills.luyen_hon'],
     note: 'Thêm một dòng vào levels là thêm một cấp. Dạng tối thượng ở trường ultimate.',
   },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Mang được mấy kỹ năng', file: SKILL_DATA, symbols: ['SKILL_SLOTS', 'SKILLS', 'SKILL_IDS'], note: 'SKILLS và SKILL_IDS tự lấy từ skills.json.' },

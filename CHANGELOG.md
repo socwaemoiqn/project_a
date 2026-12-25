@@ -4,6 +4,12 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.49.0 - 2026-12-25 13:43 - Hoả Cầu Thuật, Phá Diệt Cấm và Luyện Hồn
+
+- [Tính năng] Kỹ năng thường mới Hoả Cầu Thuật: cầu lửa rơi vào chỗ yêu ma đông nhất và để lại vùng cháy. Lên tối thượng cùng Kiếm Ý thành Phần Thiên Hoả Vũ, tám cầu lửa trút xuống liên tiếp.
+- [Tính năng] Kỹ năng thường mới Phá Diệt Cấm: ấn cấm chế nằm chờ quanh bạn, yêu ma giẫm vào thì nổ. Lên tối thượng cùng Khinh Thân Quyết thành Sinh Tử Cấm, các ấn ở gần nối với nhau và nổ dây chuyền.
+- [Tính năng] Kỹ năng thường mới Luyện Hồn: hồn phách tự đuổi theo yêu ma. Lên tối thượng cùng Tụ Linh Quyết thành Toả Hồn, hồn trói yêu ma lại rồi nổ. Boss và tinh anh vẫn cử động được khi bị trói.
+
 ## 0.48.0 - 2026-12-25 13:02 - Tịch Diệt Chỉ, Địa Liệt và Định Thân phủ cả sân
 
 - [Tính năng] Kỹ năng thường mới Tịch Diệt Chỉ: chỉ kình xám xuyên cả hàng yêu ma. Lên tối thượng cùng Tĩnh Tâm Quyết thành Hoàng Tuyền Chỉ, một dòng sông vàng quét rộng trước mặt.

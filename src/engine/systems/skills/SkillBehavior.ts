@@ -21,6 +21,8 @@ export interface SkillBehaviorContext {
 
 /** Độ cao của kiếm và tia sét, ngang ngực nhân vật. */
 export const FLY_HEIGHT = 0.95;
+/** Hai tiếng nổ của cùng một kỹ năng cách nhau ít nhất chừng này giây. */
+const SOUND_GAP = 0.12;
 
 /** Đòn đầu nhắm thẳng mục tiêu, các đòn sau xoè đều sang hai bên: 0, 1, -1, 2, -2... */
 export const fanOffset = (index: number): number => (index % 2 === 0 ? -index / 2 : (index + 1) / 2);
@@ -36,6 +38,8 @@ export abstract class SkillBehavior<L = unknown, S extends SkillBase<L> = SkillB
   private timer = 0;
   /** Hồi chiêu đầy đủ của lần ra đòn gần nhất, để tính phần còn lại cho HUD. */
   private duration = 1;
+  /** Số giây còn phải im trước khi được kêu tiếng kế tiếp. */
+  private quiet = 0;
 
   constructor(
     protected readonly id: SkillId,
@@ -53,7 +57,7 @@ export abstract class SkillBehavior<L = unknown, S extends SkillBase<L> = SkillB
 
   /** Cất hết những gì đang bay và ra đòn lại từ đầu. */
   reset(): void {
-    this.timer = 0;
+    this.timer = this.quiet = 0;
   }
 
   /** Chỉ số ở cấp `level`. Quá cấp cuối là dạng tối thượng. */
@@ -70,11 +74,20 @@ export abstract class SkillBehavior<L = unknown, S extends SkillBase<L> = SkillB
   /** Đếm ngược hồi chiêu. Trả về true khi đã có kỹ năng và sẵn sàng ra đòn. */
   protected isReady(dt: number, level: number): boolean {
     this.timer = Math.max(0, this.timer - dt);
+    this.quiet = Math.max(0, this.quiet - dt);
     return this.timer === 0 && level > 0;
   }
 
-  protected startCooldown(cooldown: number): void {
+  /** @param isSilent không kêu lúc ra đòn, dành cho kiểu gọi `announce` lúc nổ */
+  protected startCooldown(cooldown: number, isSilent = false): void {
     this.timer = this.duration = cooldown * this.context.stats.cooldown;
+    if (!isSilent) this.context.onFire(this.id);
+  }
+
+  /** Kêu tiếng của kỹ năng. Nhiều vụ nổ sát nhau chỉ kêu một lần. */
+  protected announce(): void {
+    if (this.quiet > 0) return;
+    this.quiet = SOUND_GAP;
     this.context.onFire(this.id);
   }
 }

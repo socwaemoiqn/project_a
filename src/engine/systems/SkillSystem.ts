@@ -9,6 +9,9 @@ import { BeamBehavior } from './skills/BeamBehavior';
 import { FissureBehavior } from './skills/FissureBehavior';
 import { BoomerangBehavior, MAX_FLYING, ProjectileBehavior } from './skills/FlyingBehaviors';
 import { LightningBehavior } from './skills/LightningBehavior';
+import { BIND_SPRITES, HomingBehavior } from './skills/HomingBehavior';
+import { MeteorBehavior } from './skills/MeteorBehavior';
+import { SealBehavior } from './skills/SealBehavior';
 import { OrbitBehavior, orbitCapacity } from './skills/OrbitBehavior';
 import { PulseBehavior } from './skills/PulseBehavior';
 import type { SkillBehavior, SkillBehaviorContext } from './skills/SkillBehavior';
@@ -74,16 +77,23 @@ function createBehavior(id: SkillId, context: SkillBehaviorContext): SkillBehavi
       return new BeamBehavior(id, skill, context);
     case 'fissure':
       return new FissureBehavior(id, skill, context);
+    case 'meteor':
+      return new MeteorBehavior(id, skill, context);
+    case 'seal':
+      return new SealBehavior(id, skill, context);
+    case 'homing':
+      return new HomingBehavior(id, skill, context);
   }
 }
 
 /** Mỗi loại hình cần đủ chỗ cho mọi kỹ năng dùng nó. */
 function countSprites(): Record<SkillSprite, number> {
-  const total: Record<SkillSprite, number> = { sword: 0, wheel: 0 };
+  const total: Record<SkillSprite, number> = { sword: 0, wheel: 0, soul: 0 };
   for (const id of SKILL_IDS) {
     const skill = SKILLS[id];
     if (skill.type === 'orbit') total[skill.sprite] += orbitCapacity(skill);
     else if (skill.type === 'projectile' || skill.type === 'boomerang') total[skill.sprite] += MAX_FLYING[skill.type];
+    else if (skill.type === 'homing') total[skill.sprite] += MAX_FLYING.homing + BIND_SPRITES;
   }
   return total;
 }

@@ -17,7 +17,7 @@ import type { ChangeTag } from '../schema/changelog';
 export type Lang = 'vi' | 'en';
 
 /** Các chỉ số theo cấp của kỹ năng thường, xem `skills.ts`. */
-export type SkillStat = 'damage' | 'cooldown' | 'count' | 'pierce' | 'radius' | 'width' | 'rings' | 'echoes' | 'chain';
+export type SkillStat = 'damage' | 'cooldown' | 'count' | 'pierce' | 'radius' | 'width' | 'burn' | 'rings' | 'echoes' | 'chain';
 
 export interface Strings {
   title: string;
@@ -342,6 +342,9 @@ const vi: Strings = {
     phong_luan: { name: 'Phong Hoả Luân', text: 'Bánh xe lửa bay ra rồi quay về, xuyên qua cả bầy.' },
     tich_diet_chi: { name: 'Tịch Diệt Chỉ', text: 'Chỉ kình xám bắn thẳng, xuyên cả hàng yêu ma.' },
     dia_liet: { name: 'Địa Liệt', text: 'Mặt đất nứt về phía yêu ma, đá nhọn trồi lên từng mũi.' },
+    hoa_cau: { name: 'Hoả Cầu Thuật', text: 'Cầu lửa rơi vào chỗ yêu ma đông nhất, để lại vùng cháy.' },
+    pha_diet_cam: { name: 'Phá Diệt Cấm', text: 'Đặt ấn cấm chế quanh bạn, yêu ma giẫm vào thì nổ.' },
+    luyen_hon: { name: 'Luyện Hồn', text: 'Hồn phách tự đuổi theo yêu ma, mỗi hồn một con.' },
     damage: { name: 'Kiếm Ý', text: 'Tăng sát thương của mọi đòn đánh.' },
     moveSpeed: { name: 'Khinh Thân Quyết', text: 'Tăng tốc độ di chuyển.' },
     maxHp: { name: 'Kim Thân', text: 'Tăng máu tối đa và hồi phần vừa tăng.' },
@@ -361,9 +364,12 @@ const vi: Strings = {
     phong_luan: { name: 'Phần Thiên Thần Luân', text: 'Năm bánh xe lửa lớn bay ra mọi hướng.' },
     tich_diet_chi: { name: 'Hoàng Tuyền Chỉ', text: 'Dòng Hoàng Tuyền tuôn ra từ đầu ngón tay, quét rộng trước mặt.' },
     dia_liet: { name: 'Sơn Băng', text: 'Sáu vết nứt toả mọi hướng, cuối mỗi vết có đá tảng đổ xuống.' },
+    hoa_cau: { name: 'Phần Thiên Hoả Vũ', text: 'Tám cầu lửa trút xuống liên tiếp, đốt cháy cả bầy.' },
+    pha_diet_cam: { name: 'Sinh Tử Cấm', text: 'Các ấn nối với nhau, một ấn nổ thì cả chuỗi nổ theo.' },
+    luyen_hon: { name: 'Toả Hồn', text: 'Hồn phách trói yêu ma lại rồi nổ. Boss và tinh anh vẫn cử động được.' },
   },
   skillStats: {
-    damage: 'Sát thương', cooldown: 'Hồi (giây)', count: 'Số lượng', pierce: 'Xuyên thêm', radius: 'Bán kính', width: 'Bề rộng',
+    damage: 'Sát thương', cooldown: 'Hồi (giây)', count: 'Số lượng', pierce: 'Xuyên thêm', radius: 'Bán kính', width: 'Bề rộng', burn: 'Thiêu đốt',
     rings: 'Số vòng', echoes: 'Nở thêm', chain: 'Sét nhảy thêm',
   },
   passiveStats: {
@@ -555,6 +561,9 @@ const en: Strings = {
     phong_luan: { name: 'Wind Fire Wheel', text: 'A burning wheel flies out and returns, cutting through the horde.' },
     tich_diet_chi: { name: 'Finger of Annihilation', text: 'A grey finger force pierces a whole line of demons.' },
     dia_liet: { name: 'Earth Rend', text: 'The ground splits toward demons and stone spikes burst out one by one.' },
+    hoa_cau: { name: 'Fireball Art', text: 'A fireball drops where demons are thickest and leaves the ground burning.' },
+    pha_diet_cam: { name: 'Ruin Seal', text: 'Lays seals around you that explode when a demon steps on them.' },
+    luyen_hon: { name: 'Soul Refining', text: 'Spirits hunt demons on their own, each after a different one.' },
     damage: { name: 'Sword Intent', text: 'All your attacks deal more damage.' },
     moveSpeed: { name: 'Light Body Art', text: 'You move faster.' },
     maxHp: { name: 'Golden Body', text: 'Raises maximum HP and heals the amount gained.' },
@@ -574,9 +583,12 @@ const en: Strings = {
     phong_luan: { name: 'Sky Burning Wheels', text: 'Five great wheels fly out in every direction.' },
     tich_diet_chi: { name: 'Finger of the Yellow Springs', text: 'The Yellow River pours from your fingertip and sweeps the ground ahead.' },
     dia_liet: { name: 'Mountain Collapse', text: 'Six rifts tear outward, and a boulder crashes down at the end of each.' },
+    hoa_cau: { name: 'Heaven Burning Rain', text: 'Eight fireballs pour down in a row and set the horde ablaze.' },
+    pha_diet_cam: { name: 'Life and Death Seal', text: 'Seals are linked. When one explodes, the whole chain follows.' },
+    luyen_hon: { name: 'Soul Lock', text: 'Spirits bind demons, then explode. Bosses and champions can still move.' },
   },
   skillStats: {
-    damage: 'Damage', cooldown: 'Cooldown (s)', count: 'Count', pierce: 'Extra pierce', radius: 'Radius', width: 'Width',
+    damage: 'Damage', cooldown: 'Cooldown (s)', count: 'Count', pierce: 'Extra pierce', radius: 'Radius', width: 'Width', burn: 'Burn',
     rings: 'Rings', echoes: 'Extra blooms', chain: 'Extra leaps',
   },
   passiveStats: {

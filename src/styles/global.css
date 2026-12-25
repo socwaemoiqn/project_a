@@ -288,6 +288,9 @@ body,
 [data-skill='phong_luan'] { --skill: #ff8a4d; }
 [data-skill='tich_diet_chi'] { --skill: #b9bfd0; }
 [data-skill='dia_liet'] { --skill: #d08a4e; }
+[data-skill='hoa_cau'] { --skill: #ff6a2b; }
+[data-skill='pha_diet_cam'] { --skill: #4fa8ff; }
+[data-skill='luyen_hon'] { --skill: #7dffe0; }
 .skill-slot[data-ultimate] {
   border-width: 2px;
   box-shadow: 0 0 10px var(--skill);

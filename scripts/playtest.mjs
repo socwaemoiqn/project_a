@@ -1444,7 +1444,7 @@ test('bảng lên cấp: hàng đang có, chỉ số cộng dồn, dòng Tối t
   };
   const cards = await page.evaluate(() => {
     engine.bus.emit('cmd:horde', { isEnabled: false });
-    Object.assign(engine.upgrades.skillLevels, { ngu_kiem: 1, kiem_tran: 0, thanh_lien: 0, thien_loi: 0, phong_luan: 0, tich_diet_chi: 0, dia_liet: 0 });
+    Object.assign(engine.upgrades.skillLevels, { ngu_kiem: 1, kiem_tran: 0, thanh_lien: 0, thien_loi: 0, phong_luan: 0, tich_diet_chi: 0, dia_liet: 0, hoa_cau: 0, pha_diet_cam: 0, luyen_hon: 0 });
     engine.upgrades.passiveLevels.damage = 1;
     return [{ kind: 'skill', id: 'ngu_kiem', level: 2 }, { kind: 'passive', id: 'damage', level: 2 }, { kind: 'passive', id: 'maxHp', level: 1 }];
   });
@@ -1459,8 +1459,8 @@ test('bảng lên cấp: hàng đang có, chỉ số cộng dồn, dòng Tối t
   await page.evaluate(() => { engine.upgrades.skillLevels.dia_liet = 0; });
   await offer(cards);
   assert.deepEqual(await page.locator('.levelup-owned li').evaluateAll((items) => items.map((item) => item.title)), ['Ngự Kiếm Thuật', 'Kiếm Ý']);
-  // Kỹ năng đã lên tối thượng thì tu vi đi kèm không còn gì để nhắc.
-  await page.evaluate(() => { engine.upgrades.skillLevels.ngu_kiem = 99; });
+  // Mọi kỹ năng cần Kiếm Ý đã lên tối thượng thì tu vi này không còn gì để nhắc.
+  await page.evaluate(() => { engine.upgrades.skillLevels.ngu_kiem = engine.upgrades.skillLevels.hoa_cau = 99; });
   assert.equal((await offer(cards.slice(1)))[0].partner, null);
 });
 
@@ -1820,6 +1820,76 @@ test('Địa Liệt: gai trồi lần lượt từ gần ra xa, tối thượng 
     return { running, after: behavior.cracks.active.length, spikes: behavior.art.spikes.count };
   });
   assert.deepEqual(left, { running: 6, after: 0, spikes: 0 });
+});
+
+test('Hoả Cầu Thuật: rơi vào chỗ đông rồi đốt tiếp, tối thượng rải tám quả ra nhiều chỗ, chơi lại thì hết', async (page) => {
+  await start(page);
+  const single = await strikeOnce(page, 'hoa_cau', 1, [[4, 0], [4.4, 0.3], [-5, 0]]);
+  assert.deepEqual([single.hasFired, single.first], [true, [0, 0, 0]]);
+  // Nổ 16, rồi hai lần đốt 4 trong khoảng thời gian còn lại.
+  assert.deepEqual(single.lost, [24, 24, 0]);
+  const rain = await strikeOnce(page, 'hoa_cau', 6, [[3, 0], [-4, 0], [0, 4], [0, -5]]);
+  assert.ok(rain.lost.every((lost) => lost >= 34), `mỗi chỗ phải có một quả: ${rain.lost}`);
+  const left = await page.evaluate(() => {
+    const behavior = engine.skills.behaviors.hoa_cau;
+    behavior.reset();
+    window.drive(0.1);
+    const running = behavior.meteors.active.length;
+    engine.bus.emit('cmd:restart', {});
+    return { running, after: behavior.meteors.active.length, fires: behavior.art.ground.mesh.count };
+  });
+  assert.deepEqual(left, { running: 8, after: 0, fires: 0 });
+});
+
+test('Phá Diệt Cấm: khắc xong mới nổ, tối thượng nổ lan sang ấn ở gần, không có quái thì ấn nằm chờ', async (page) => {
+  await start(page);
+  // Ấn đầu tiên của ván luôn nằm cách người 1,6 về bên phải.
+  const single = await strikeOnce(page, 'pha_diet_cam', 1, [[1.6, 0], [6, 6]]);
+  assert.deepEqual(single, { hasFired: true, first: [0, 0], lost: [22, 0] });
+  // Con thứ hai đứng ở mép ấn thứ tư, chưa đủ gần để tự kích: nó chỉ trúng nhờ ấn đầu nổ lan sang. Ấn của con thứ ba ở quá xa để lan tới.
+  const rim = (index, extra) => {
+    const distance = 1.6 + 2.6 * ((index * 0.618) % 1) + extra;
+    return [Math.cos(index * 2.39996) * distance, Math.sin(index * 2.39996) * distance];
+  };
+  const chain = await strikeOnce(page, 'pha_diet_cam', 6, [[1.6, 0], rim(3, 1.9), rim(1, 1.9)]);
+  assert.deepEqual(chain.lost, [52, 52, 0]);
+  assert.equal(await page.evaluate(() => engine.skills.behaviors.pha_diet_cam.seals.active.length), 1);
+});
+
+test('Luyện Hồn: hồn tự rẽ theo quái, tối thượng trói con chạm phải rồi nổ, tinh anh không bị khựng', async (page) => {
+  await start(page);
+  const single = await strikeOnce(page, 'luyen_hon', 1, [[3, 0], [3, 3], [-8, 0]]);
+  assert.deepEqual([single.hasFired, single.lost], [true, [10, 10, 0]]);
+  const run = await page.evaluate(() => {
+    const { player, enemies, skills, upgrades } = engine;
+    const behavior = skills.behaviors.luyen_hon;
+    /** Thả hồn vào một con đứng một mình, trả về lúc bị trói và máu đã mất. */
+    const bind = (rank) => {
+      skills.reset();
+      const target = enemies.active[0];
+      const { definition } = target;
+      if (rank) target.definition = { ...definition, rank };
+      enemies.active.forEach((enemy, i) => {
+        enemy.position.set(i === 0 ? 3 : 15, 0, i === 0 ? 0 : 15);
+        enemy.frozenTime = enemy.stunTime = 0;
+        enemy.fullHp = enemy.hp = 1000;
+      });
+      player.invulnerable = 1e6;
+      upgrades.skillLevels.luyen_hon = 6;
+      for (let i = 0; i < 120 && behavior.binds.active.length === 0; i++) {
+        window.drive(1 / 60);
+        if (behavior.cooldownRatio > 0) behavior.timer = 1e6;
+      }
+      const result = { binds: behavior.binds.active.length, isStunned: target.stunTime > 0.5, before: 1000 - target.currentHp };
+      window.drive(0.75);
+      result.after = 1000 - target.currentHp;
+      target.definition = definition;
+      return result;
+    };
+    return { minion: bind(), champion: bind('champion') };
+  });
+  assert.deepEqual(run.minion, { binds: 1, isStunned: true, before: 0, after: 40 });
+  assert.deepEqual(run.champion, { binds: 1, isStunned: false, before: 0, after: 40 });
 });
 
 test('Hoán Vũ: mưa 10 giây, nhân vật nhanh hơn, quái chậm lại và đau hơn, tạnh rồi mới hồi chiêu, chơi lại thì hết mưa', async (page) => {

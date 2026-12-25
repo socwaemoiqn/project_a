@@ -1,5 +1,5 @@
 /**
- * @file Hình thanh kiếm và bánh xe lửa của kỹ năng thường, mỗi loại hình một `SpriteBatch` dùng chung.
+ * @file Hình thanh kiếm, bánh xe lửa và hồn phách của kỹ năng thường, mỗi loại hình một `SpriteBatch` dùng chung.
  * `SkillSystem` sở hữu, các lớp `SkillBehavior` thêm tấm cần vẽ mỗi frame.
  */
 import * as THREE from 'three';
@@ -39,6 +39,20 @@ const WHEEL = [
 ];
 const WHEEL_COLORS = { o: '#5a3a34', w: '#ffffff', g: '#dcd2cc' };
 
+/** Hồn phách bay sang phải: đầu lâu nhỏ, đuôi khói kéo về sau. */
+const SOUL = [
+  '..........www...',
+  '....g..ggwwwwww.',
+  '..gg.gggwwwwwwww',
+  'g..ggggwwwkkwkkw',
+  '.gg.ggggwwkkwkkw',
+  'g..gggggwwwwwkww',
+  '..gg.gggwwwwwww.',
+  '.g..g.ggwwkwkw..',
+  '......g..wwww...',
+];
+const SOUL_COLORS = { w: '#ffffff', g: '#9fb8b4', k: '#12282a' };
+
 interface SpriteArt {
   rows: readonly string[];
   palette: Readonly<Record<string, string>>;
@@ -53,6 +67,7 @@ const ART: Readonly<Record<SkillSprite, SpriteArt>> = {
   sword: { rows: SWORD, palette: SWORD_COLORS, width: 1, height: SWORD.length / SWORD[0].length },
   // Tấm rộng 2, nên `scale` chính là bán kính.
   wheel: { rows: WHEEL, palette: WHEEL_COLORS, width: 2, height: 2, isSpinning: true },
+  soul: { rows: SOUL, palette: SOUL_COLORS, width: 0.95, height: 0.95 * (SOUL.length / SOUL[0].length) },
 };
 const SPRITES = Object.keys(ART) as SkillSprite[];
 const FORWARD = new THREE.Vector3(0, 0, 1);
