@@ -16,7 +16,7 @@ interface SettingsDialogProps {
   onClose: () => void;
 }
 
-const VOLUME_SLIDERS: readonly SettingSlider[] = ['volume', 'music', 'sfx'];
+const VOLUME_SLIDERS: readonly SettingSlider[] = ['volume', 'music', 'sfx', 'voice'];
 
 /** Màn hình cài đặt, mở từ màn hình bắt đầu và bảng tạm dừng. Mọi thay đổi có tác dụng và được lưu ngay. */
 export function SettingsDialog({ bus, strings, onClose }: SettingsDialogProps) {

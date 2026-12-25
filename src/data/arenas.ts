@@ -1,10 +1,10 @@
 /**
- * @file Các sân đấu (`ARENAS`): cỡ sân, cột và nhà cản đường, màu trời, sương và ánh sáng, thư mục hình.
- * Màn trong stages.ts trỏ tới một sân ở đây. `ArenaBuilder` dựng sân, `SandboxEngine` đổi màu trời và đèn theo sân.
+ * @file Các sân đấu và thôn (`ARENAS`): cỡ sân, cột và nhà cản đường, màu trời, sương và ánh sáng, thư mục hình.
+ * Màn trong stages.ts và thôn trong story.ts trỏ tới một sân ở đây. `ArenaBuilder` dựng sân, `SandboxEngine` đổi màu trời và đèn theo sân.
  */
 
 /** Tên sân, cũng là tên thư mục hình trong `public/assets/arenas/`. */
-export type ArenaId = 'hau_son' | 'rung_thon';
+export type ArenaId = 'hau_son' | 'rung_thon' | 'thon_que';
 
 /** Vật cản đứng (cột, tảng đá, gốc cây): tâm trên mặt sàn, cạnh của đế vuông và chiều cao. */
 export type Pillar = readonly [x: number, z: number, size: number, height: number];
@@ -85,5 +85,35 @@ export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
     skyColor: 0x24382a,
     sun: { color: 0xffe2b0, intensity: 2.7 },
     ambient: { sky: 0xe6f2d2, ground: 0x5c6142, intensity: 1.6 },
+  },
+  /**
+   * Thôn nhà Vương Lâm, không có trận đánh nào. Hình dựng bằng scripts/blender/village.py theo đúng các số này. Nhà xoay lệch vài độ,
+   * nên va chạm là hình chữ nhật thẳng bao quanh. Nhà, sạp, cổng đá chưa vào được, để dành cho các phase sau.
+   */
+  thon_que: {
+    halfSize: 32,
+    medallionRadius: 8,
+    pillars: [
+      [0, -0.5, 2.4, 2.4], // Giếng
+      [5.6, -5.6, 1.7, 5], // Cây cổ thụ
+      [-28.2, 22.5, 2.3, 2.5], [-25, 26.6, 2.6, 2.8], [-28.6, 29, 2.1, 2.3], // Đống rơm
+      [-29.4, -28, 0.7, 3], [-9.6, -28.4, 0.7, 3], [13.8, -29, 0.7, 3], [29.4, 5.6, 0.7, 3], [6.6, -29.4, 0.6, 3], // Cây
+      [-24.9, -10.4, 1.9, 1], // Đống củi
+      [-13, -15.5, 1.1, 0.8], [-21.4, -15.2, 0.8, 0.7], // Chum và thùng trước nhà
+    ],
+    buildings: [
+      [-18.5, -18.4, 9.2, 5.8], [-23.9, -18.1, 2.2, 2.6], [-20.5, -9.8, 2, 2.6], // Nhà cha, chái củi, bàn
+      [8.6, 14.3, 6.9, 5.8], [20.5, 10.8, 7.5, 5.8], [11.5, 25.8, 6.9, 5.8], [24.5, 24.3, 7.1, 5.8], [29, 15.5, 3.3, 2.8], [18.6, 28.6, 2.9, 2.6], // Xóm nhỏ
+      [9.5, -21.4, 3.6, 2.1], [17.6, -19.9, 3.6, 2.1], [13.6, -12.3, 3.6, 2.1], [18.4, -5.5, 3.6, 2.1], // Sạp chợ
+      [26, -15.5, 4.4, 3.6], [27.4, -5.8, 4, 4], [24.5, -28.4, 9, 5.8], // Lò rèn, tiệm thuốc, cổng đá phong ấn
+      [-22.3, 17.2, 3.5, 7.2], [-25.4, 17.2, 2.8, 5.4], [-27.1, 17.2, 0.9, 2.6], // Ao, bên trái cầu
+      [-15.7, 17.2, 3.5, 7.2], [-12.6, 17.2, 2.8, 5.4], [-10.9, 17.2, 0.9, 2.6], // Ao, bên phải cầu
+      [-18.5, -24, 20.2, 0.3], [-28.6, -15.1, 0.3, 17.8], [-18.5, -6.2, 20.2, 0.3], [-8.4, -20, 0.3, 8], [-8.4, -8.9, 0.3, 5.4], // Rào quanh nhà cha
+      [-21.2, 3, 16.4, 0.3], [-4.2, 17.5, 0.3, 6.2], [-4.6, 27, 0.3, 6], // Rào ruộng
+    ],
+    model: '/assets/arenas/thon_que/',
+    skyColor: 0x3a5a4a,
+    sun: { color: 0xffe9c4, intensity: 2.8 },
+    ambient: { sky: 0xf0f6e4, ground: 0x6b6a48, intensity: 1.75 },
   },
 };

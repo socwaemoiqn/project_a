@@ -13,6 +13,8 @@ import { JadeCorners } from './TitleAssets';
 interface PauseOverlayProps {
   bus: EventBus;
   strings: Strings;
+  /** Ở thôn không có ván nào, nên không có bảng chỉ số và nút chơi lại. */
+  isInVillage: boolean;
 }
 
 /** Hộp thoại đang mở. `quickStats` là bảng chỉ số mở thẳng từ trận bằng Tab, đóng lại thì chơi tiếp luôn. */
@@ -20,9 +22,9 @@ type OpenDialog = 'settings' | 'stats' | 'quickStats' | null;
 
 /**
  * Tạm dừng bằng phím Esc, nút ở mép trên, hoặc tự động khi rời cửa sổ. Lúc đang chọn công pháp thì engine bỏ qua
- * lệnh dừng, vì game đã đứng yên. Chỉ mount khi đang trong ván. Các panel bên cạnh vẫn bấm được khi đang dừng.
+ * lệnh dừng, vì game đã đứng yên. Chỉ mount khi đang trong ván hoặc ở thôn. Các panel bên cạnh vẫn bấm được khi đang dừng.
  */
-export function PauseOverlay({ bus, strings }: PauseOverlayProps) {
+export function PauseOverlay({ bus, strings, isInVillage }: PauseOverlayProps) {
   const [isPaused, setIsPaused] = useState(false);
   const [dialog, setDialog] = useState<OpenDialog>(null);
   const closeStats = useCallback(() => {
@@ -52,7 +54,7 @@ export function PauseOverlay({ bus, strings }: PauseOverlayProps) {
       setDialog('quickStats');
     };
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.code === 'Tab') openStats(event);
+      if (event.code === 'Tab' && !isInVillage) openStats(event);
       if (event.code !== 'Escape' || event.repeat) return;
       event.preventDefault();
       bus.emit('cmd:pause', { isPaused: !isPaused });
@@ -61,7 +63,7 @@ export function PauseOverlay({ bus, strings }: PauseOverlayProps) {
     window.addEventListener('blur', pause, { signal });
     document.addEventListener('visibilitychange', () => document.hidden && pause(), { signal });
     return () => abort.abort();
-  }, [bus, isPaused]);
+  }, [bus, isPaused, isInVillage]);
 
   const toggle = (): void => bus.emit('cmd:pause', { isPaused: !isPaused });
   return (
@@ -83,9 +85,9 @@ export function PauseOverlay({ bus, strings }: PauseOverlayProps) {
           <section className="pause-card jade-panel" role="dialog" aria-labelledby="pause-title">
             <h1 id="pause-title">{strings.paused}</h1>
             <button type="button" className="primary" autoFocus onClick={toggle}>{strings.resume}</button>
-            <button type="button" onClick={() => setDialog('stats')}>{strings.stats}</button>
+            {!isInVillage && <button type="button" onClick={() => setDialog('stats')}>{strings.stats}</button>}
             <button type="button" onClick={() => setDialog('settings')}>{strings.settings}</button>
-            <button type="button" onClick={() => bus.emit('cmd:restart', {})}>{strings.playAgain}</button>
+            {!isInVillage && <button type="button" onClick={() => bus.emit('cmd:restart', {})}>{strings.playAgain}</button>}
             <button type="button" onClick={() => bus.emit('cmd:menu', {})}>{strings.toMenu}</button>
             <JadeCorners />
           </section>

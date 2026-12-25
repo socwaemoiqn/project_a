@@ -1,0 +1,113 @@
+/**
+ * @file Cốt truyện đi lại được: thôn nhà Vương Lâm (`VILLAGE`), người trong thôn (`NPCS`) và mọi đoạn thoại (`DIALOGUES`, đủ tiếng Việt và tiếng Anh).
+ * `StoryFlow` chọn đoạn thoại và gửi đi, `VillageScene` vẽ người, `DialogueBox` hiện chữ. Phim mở đầu nằm ở prologue.ts.
+ */
+import type { ArenaId } from './arenas';
+import type { Lang } from './locale';
+import type { StageId } from './stages';
+
+/** Nơi có thể tới: một ải, hoặc thôn. */
+export type Destination = StageId | 'village';
+
+/** Những gì đã trải qua trong cốt truyện, lưu trong ô lưu. Đổi mã thì phải thêm bước nâng cấp ở `SaveStore`. */
+export const STORY_FLAGS = ['prologue', 'father_intro', 'forest_won', 'father_won'] as const;
+export type StoryFlag = (typeof STORY_FLAGS)[number];
+
+export interface VillageDefinition {
+  arena: ArenaId;
+  /** Chỗ người chơi xuất hiện, trước cửa nhà. */
+  spawn: { x: number; z: number };
+  /** Bước qua vạch này ở giữa lối đi là ra khỏi thôn. */
+  gate: { x: number; z: number; halfWidth: number };
+  /** Ải nằm sau cổng thôn. */
+  stage: StageId;
+}
+
+export const VILLAGE: VillageDefinition = {
+  arena: 'thon_que',
+  spawn: { x: -18, z: -14.2 },
+  gate: { x: 0, z: -31, halfWidth: 2.6 },
+  stage: 'rung_thon',
+};
+
+export type NpcId = 'father';
+
+export interface NpcDefinition {
+  /** Bảng dáng do scripts/build-story-art.mjs tạo: mỗi hàng bốn ô. */
+  sheet: string;
+  rows: number;
+  /** Bề cao của một ô theo đơn vị world, và phần ô nằm dưới bàn chân. */
+  scale: number;
+  ground: number;
+  position: { x: number; z: number };
+  /** Người chơi không đứng gần hơn mức này. */
+  radius: number;
+  /** Trong tầm này thì nói chuyện được. */
+  talkRange: number;
+  /** Các ô chạy lúc có người đứng gần, và lúc đang làm việc một mình. */
+  idle: { frames: readonly number[]; seconds: number };
+  work: { frames: readonly number[]; seconds: number };
+}
+
+export const NPCS: Readonly<Record<NpcId, NpcDefinition>> = {
+  father: {
+    sheet: 'assets/npcs/cha.webp', rows: 2,
+    scale: 2.6, ground: 0.024,
+    position: { x: -17.4, z: -10.2 }, radius: 0.45, talkRange: 2.6,
+    idle: { frames: [0, 1, 2, 3], seconds: 0.45 },
+    work: { frames: [4, 5, 6, 7], seconds: 0.32 },
+  },
+};
+
+export type SpeakerId = NpcId | 'wang_lin';
+
+export const SPEAKERS: Readonly<Record<SpeakerId, { name: Readonly<Record<Lang, string>>; portrait: string }>> = {
+  father: { name: { vi: 'Vương Thiên Thủy', en: 'Wang Tianshui' }, portrait: 'assets/npcs/cha-portrait.webp' },
+  wang_lin: { name: { vi: 'Vương Lâm', en: 'Wang Lin' }, portrait: 'assets/npcs/vuong_lam-portrait.webp' },
+};
+
+export type DialogueId = 'father_intro' | 'father_waiting' | 'father_lost' | 'father_won' | 'father_after';
+
+export interface DialogueLine extends Readonly<Record<Lang, string>> {
+  who: SpeakerId;
+}
+
+export interface Dialogue {
+  /** Ghi lại khi nghe xong hoặc bỏ qua, để không phát lại. */
+  flag?: StoryFlag;
+  lines: readonly DialogueLine[];
+}
+
+export const DIALOGUES: Readonly<Record<DialogueId, Dialogue>> = {
+  father_intro: {
+    flag: 'father_intro',
+    lines: [
+      { who: 'father', vi: 'Thiết Trụ, dậy sớm thế con? Tứ thúc đã xin cho con một suất dự tuyển ở Hằng Nhạc phái rồi.', en: 'Tie Zhu, up so early? Fourth Uncle has won you a place in the Heng Yue Sect trials.' },
+      { who: 'wang_lin', vi: 'Con sẽ không để cha mẹ thất vọng.', en: 'I will not let you and Mother down.' },
+      { who: 'father', vi: 'Đường lên núi phải qua rừng. Mấy đêm nay bầy sói không tru tiếng nào, lạ lắm.', en: 'The road up the mountain runs through the forest. The wolves have not howled for nights now. It is strange.' },
+      { who: 'wang_lin', vi: 'Để con đi xem thử.', en: 'Let me go and see.' },
+      { who: 'father', vi: 'Không qua được thì quay về. Nhà mình không thiếu bát cơm của con.', en: 'If you cannot get through, come home. There will always be a bowl of rice for you here.' },
+    ],
+  },
+  father_waiting: {
+    lines: [{ who: 'father', vi: 'Cổng thôn ở phía trên kia. Cẩn thận nghe con.', en: 'The village gate is up that way. Be careful, son.' }],
+  },
+  father_lost: {
+    lines: [
+      { who: 'father', vi: 'Về được là tốt rồi. Ngồi xuống, để cha xem vết thương.', en: 'You made it back, that is what matters. Sit down, let me see that wound.' },
+      { who: 'wang_lin', vi: 'Con chưa chịu thua đâu.', en: 'I am not beaten yet.' },
+      { who: 'father', vi: 'Con đầu đàn hay lao thẳng. Đợi nó lao rồi hãy né sang bên.', en: 'The pack leader charges in a straight line. Wait for the charge, then step aside.' },
+    ],
+  },
+  father_won: {
+    flag: 'father_won',
+    lines: [
+      { who: 'father', vi: 'Cả thôn nghe tiếng nó gục. Đường lên núi thông rồi.', en: 'The whole village heard it fall. The road up the mountain is open.' },
+      { who: 'wang_lin', vi: 'Vậy con đi đây, thưa cha.', en: 'Then I will be going, Father.' },
+      { who: 'father', vi: 'Đi đi. Nhớ viết thư cho mẹ con.', en: 'Go on. And remember to write to your mother.' },
+    ],
+  },
+  father_after: {
+    lines: [{ who: 'father', vi: 'Nghe nói hậu sơn của môn phái cũng không yên. Giữ mình nhé con.', en: 'They say the back mountain of the sect is restless too. Look after yourself, son.' }],
+  },
+};

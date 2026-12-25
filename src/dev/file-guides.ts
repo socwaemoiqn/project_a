@@ -125,8 +125,28 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     ],
     related: ['src/engine/systems/DifficultySystem.ts', 'src/data/stages.ts', 'src/data/enemies.ts', 'src/data/upgrades.ts'],
   },
+  'src/data/story.ts': {
+    summary: 'Cốt truyện đi lại được: thôn, người trong thôn, và mọi đoạn thoại bằng tiếng Việt và tiếng Anh.',
+    tweaks: [
+      'Lời thoại: DIALOGUES. Tên và chân dung người nói: SPEAKERS.',
+      'Chỗ xuất hiện, cổng thôn, ải sau cổng: VILLAGE.',
+      'Người cha đứng đâu, to nhỏ, nhịp cử động, đứng xa bao nhiêu thì nói chuyện được: NPCS.',
+      'Khi nào nói đoạn nào không nằm ở đây mà ở StoryFlow.ts. Đổi mã trong STORY_FLAGS thì phải nâng cấp bản lưu.',
+    ],
+    related: ['src/engine/sandbox/StoryFlow.ts', 'src/engine/sandbox/VillageScene.ts', 'src/components/DialogueBox.tsx', 'src/engine/core/SaveStore.ts'],
+  },
+  'src/data/prologue.json': {
+    summary: 'Năm cảnh của phim mở đầu: lời dẫn hai thứ tiếng, giọng đọc và hướng trôi của hình.',
+    tweaks: ['Đổi lời dẫn tiếng Việt, rate hoặc pitch: chạy lại scripts/voice/generate_intro_voices.py. seconds do script tự ghi.', 'Hình phóng vào hay thu ra, quanh điểm nào: zoom, focusX, focusY.'],
+    related: ['src/data/prologue.ts', 'src/components/Prologue.tsx'],
+  },
+  'src/data/prologue.ts': {
+    summary: 'Khuôn kiểm tra của prologue.json, đường dẫn hình và tiếng của từng cảnh, và nhịp chung của phim.',
+    tweaks: ['Lặng bao lâu trước và sau giọng đọc, tối lại và sáng lên nhanh chậm: PROLOGUE_TIMING.'],
+    related: ['src/data/prologue.json', 'src/components/Prologue.tsx'],
+  },
   'src/data/arenas.ts': {
-    summary: 'Các sân đấu: cỡ sân, cột và nhà cản đường, màu trời và ánh sáng, thư mục hình.',
+    summary: 'Các sân đấu và thôn: cỡ sân, cột và nhà cản đường, màu trời và ánh sáng, thư mục hình.',
     tweaks: [
       'Cỡ sân, vật cản: halfSize, pillars, buildings. Sân dựng bằng Blender thì phải sửa kèm script rồi xuất lại.',
       'Màu trời và sương, nắng, ánh sáng chung: skyColor, sun, ambient.',
@@ -158,8 +178,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/components/MenuBackdrop.tsx'],
   },
   'src/data/music.ts': {
-    summary: 'Các bản nhạc nền: file nào, dài bao lâu, và độ to của nhạc trong game.',
-    tweaks: ['Nhạc to nhỏ, mức khi tạm dừng, chuyển bản nhanh chậm: MUSIC_MIX.', 'Thay bằng file khác: đổi file và seconds trong MUSIC. File phải có thêm MUSIC_OVERLAP giây đầu bản ở cuối.'],
+    summary: 'Các bản nhạc nền: file nào, dài bao lâu, độ to của nhạc trong game, và mức của giọng nói.',
+    tweaks: ['Giọng nói to nhỏ, tiếng hô cách nhau bao lâu, nhạc nhỏ lại bao nhiêu khi có thoại: VOICE_MIX.', 'Nhạc to nhỏ, mức khi tạm dừng, chuyển bản nhanh chậm: MUSIC_MIX.', 'Thay bằng file khác: đổi file và seconds trong MUSIC. File phải có thêm MUSIC_OVERLAP giây đầu bản ở cuối.'],
     related: ['src/engine/core/MusicPlayer.ts', 'scripts/music/tracks.ts', 'scripts/render-music.mjs'],
   },
   'src/data/tips.ts': {
@@ -271,6 +291,19 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Suy ra thông tin của một map từ dữ liệu: danh sách quái, độ khó, phần thưởng, đã thắng chưa, ải kế tiếp.',
     tweaks: ['Cách tính độ khó hiện trên bảng: rateStage. Chỉ để hiển thị, không đổi trận đấu.'],
     related: ['src/data/stages.ts', 'src/data/unlocks.ts', 'src/components/StageDialog.tsx'],
+  },
+  'src/components/Prologue.tsx': {
+    summary: 'Phim mở đầu: tranh trôi chậm, phụ đề, sang cảnh, bỏ qua, rồi tối lại và sáng dần khi vào thôn.',
+    tweaks: ['Nhịp phim nằm ở PROLOGUE_TIMING trong prologue.ts. Kiểu dáng: các class prologue trong global.css.'],
+    related: ['src/data/prologue.ts', 'src/App.tsx', 'src/styles/global.css'],
+  },
+  'src/components/VillageHUD.tsx': {
+    summary: 'Giao diện ở thôn: dòng nhắc việc cần làm, nút nói chuyện (phím F) và khung thoại.',
+    related: ['src/engine/sandbox/StoryFlow.ts', 'src/components/DialogueBox.tsx', 'src/data/locale.ts'],
+  },
+  'src/components/DialogueBox.tsx': {
+    summary: 'Khung thoại: chân dung, tên, câu đang nói, sang câu bằng F, Space, Enter hoặc chuột, Esc bỏ qua.',
+    related: ['src/data/story.ts', 'src/components/VillageHUD.tsx', 'src/styles/global.css'],
   },
   'src/components/LoadingScreen.tsx': {
     summary: 'Màn hình loading lúc mở game và lúc vào map: thanh tiến độ, mẹo hoặc câu dẫn, nút thử lại khi tải hỏng.',
@@ -585,6 +618,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Thêm hiệu ứng: thêm tên vào SfxName rồi thêm case.',
     ],
     related: ['src/engine/sandbox/SandboxEngine.ts'],
+  },
+  'src/engine/core/VoicePlayer.ts': {
+    summary: 'Phát giọng nói từ file, mỗi lúc một giọng: thoại cốt truyện ngắt giọng khác, tiếng hô thì nhường.',
+    tweaks: ['Các con số nằm ở VOICE_MIX trong music.ts.'],
+    related: ['src/data/music.ts', 'src/engine/core/AudioSFX.ts', 'src/engine/core/MusicPlayer.ts'],
   },
   'src/engine/core/MusicPlayer.ts': {
     summary: 'Tải và phát nhạc nền: lặp liền mạch, mờ dần khi chuyển bản, nhỏ lại khi tạm dừng.',
@@ -977,6 +1015,16 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Cỡ sân, cột, nhà, cỡ trận đồ không nằm ở đây mà ở arenas.ts.', 'Hoạ tiết của sân dự phòng. Sàn: paintFloor. Trận đồ giữa sân: paintMedallion. Đá của tường và cột: paintMossyStone.', 'Nền đất ngoài sân: GROUND_SIZE, paintGround. Quái nhảy qua tường cao bao nhiêu: WALL_HOP_HEIGHT.', 'Mạng đứng bao lâu thì coi như tải hỏng: LOAD_TIMEOUT.'],
     related: ['src/data/arenas.ts', 'src/engine/sandbox/arenaModel.ts', 'src/engine/sandbox/SandboxEngine.ts'],
   },
+  'src/engine/sandbox/StoryFlow.ts': {
+    summary: 'Luật của phần cốt truyện: cha nói đoạn nào, đoạn nào đã nghe, và khi nào bước qua cổng thôn.',
+    tweaks: ['Thứ tự chọn đoạn thoại: news và talk.'],
+    related: ['src/data/story.ts', 'src/engine/sandbox/VillageScene.ts', 'src/engine/sandbox/RunFlow.ts', 'src/engine/core/SaveStore.ts'],
+  },
+  'src/engine/sandbox/VillageScene.ts': {
+    summary: 'Vẽ người cha bằng bảng dáng, dấu vàng trên đầu khi có chuyện mới, và không cho người chơi đứng chồng lên.',
+    tweaks: ['Dấu vàng to nhỏ, cao thấp, nhấp nhô: MARK. Vị trí và nhịp cử động nằm ở NPCS trong story.ts.'],
+    related: ['src/data/story.ts', 'src/engine/sandbox/StoryFlow.ts', 'src/engine/character/CharacterPartsFactory.ts'],
+  },
   'src/engine/sandbox/LoadingFlow.ts': {
     summary: 'Luồng tải lúc mở game và vào map: chờ ảnh chung và sân, compile shader rồi mới vào ván, báo tiến độ thật, tải lại hoặc chơi luôn khi hỏng.',
     tweaks: ['Phần thanh tiến độ dành cho việc tải file: FILE_SHARE.'],
@@ -993,7 +1041,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Bóng của cây, đá, cột đậm bao nhiêu: SHADOW_OPACITY. Đổi hướng nắng thì phải bake lại shadow.jpg.',
       'Sàn loang đậm nhạt bao nhiêu: TINT_STRENGTH. Hoạ tiết đất ngoài sân: paintSoil, SOIL_SIZE.',
       'Hậu sơn: cột, trúc, đá sửa trong scripts/blender/props.py, nhà cửa trong buildings.py; ô sàn và trận đồ trong scripts/blender/floor.py, rồi xuất lại bằng Blender.',
-      'Rừng gần thôn: tất cả nằm trong scripts/blender/forest.py.',
+      'Rừng gần thôn: scripts/blender/forest.py. Thôn: village.py. Cây và đá dùng chung cho cả hai: nature.py.',
+      'Đứng sau thứ gì thì vẫn thấy bóng nhân vật: COVER_PARTS.',
     ],
     related: ['src/engine/sandbox/ArenaBuilder.ts'],
   },
@@ -1140,6 +1189,10 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Xoá nền xanh lá của bảng 4x4 vẽ quái và xuất ảnh vào public/assets/enemies/.',
     tweaks: ['Độ nét của ảnh xuất ra: CELL.', 'Bỏ một ô hỏng: thêm --skip và số ô, đếm từ 0.'],
     related: ['src/data/enemySprites.ts', 'scripts/browser.mjs'],
+  },
+  'scripts/build-story-art.mjs': {
+    summary: 'Xử lý ảnh truyện: cảnh phim, chân dung và bảng dáng NPC thành webp trong public/assets/.',
+    related: ['src/data/story.ts', 'src/data/prologue.ts', 'scripts/browser.mjs'],
   },
   'scripts/render-music.mjs': {
     summary: 'Lệnh npm run music: tạo lại các file nhạc trong public/assets/music/.',

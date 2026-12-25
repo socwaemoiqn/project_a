@@ -1,10 +1,11 @@
 /**
- * @file Hiệu ứng âm thanh tổng hợp bằng Web Audio, không dùng file, và cửa vào của nhạc nền.
- * `PlayerActions`, `runFeedback`, `RunFlow` và `SandboxEngine` gọi; phần phát nhạc giao cho `MusicPlayer`.
+ * @file Hiệu ứng âm thanh tổng hợp bằng Web Audio, không dùng file, và cửa vào của nhạc nền cùng giọng nói.
+ * `PlayerActions`, `runFeedback`, `RunFlow` và `SandboxEngine` gọi; phần phát nhạc giao cho `MusicPlayer`, giọng nói giao cho `VoicePlayer`.
  */
 import type { ChestCue } from '../../data/chests';
 import type { MusicId } from '../../data/music';
 import { MusicPlayer } from './MusicPlayer';
+import { VoicePlayer, type VoiceKind } from './VoicePlayer';
 
 export type SfxName = 'swing' | 'hurt' | 'clang' | 'step' | 'slam' | 'impact' | 'shoot' | 'warning' | 'slay' | 'wave' | 'perfect' | 'guardBreak' | 'dash' | 'pounce' | 'quake' | 'flyingSword' | 'lotus'
   | 'gem' | 'levelUp' | 'heal' | 'talisman' | 'thunder' | 'fireWheel' | 'finger' | 'fissure' | 'fireball' | 'seal' | 'soul' | 'dragon' | 'blink' | 'baguaBlast'
@@ -25,10 +26,11 @@ const TICK_GAP = 0.045;
 
 export interface AudioLevels {
   isMuted: boolean;
-  /** Âm lượng tổng, của nhạc và của hiệu ứng, 0..1. */
+  /** Âm lượng tổng, của nhạc, của hiệu ứng và của giọng nói, 0..1. */
   volume: number;
   music: number;
   sfx: number;
+  voice: number;
 }
 
 interface ToneOptions {
@@ -58,6 +60,10 @@ export class AudioSFX {
   /** Nhánh của mọi hiệu ứng, nối vào `master`. */
   private effects: GainNode | null = null;
   private music: MusicPlayer | null = null;
+  private voice: VoicePlayer | null = null;
+  /** Đang có thoại cốt truyện, và đang trong phim: cả hai đều giữ nhạc nền nhỏ. */
+  private isStorySpeaking = false;
+  private isNarrating = false;
   /** Bản nhạc đang cần, giữ lại cho tới khi trình duyệt cho phép phát. */
   private track: MusicId | null = null;
   private isDucked = false;
@@ -70,7 +76,7 @@ export class AudioSFX {
   /** Hàm dừng của từng tiếng tách trong lượt quay hiện tại. */
   private readonly wheelStops: (() => void)[] = [];
   private readonly abort = new AbortController();
-  private levels: AudioLevels = { isMuted: false, volume: 1, music: 1, sfx: 1 };
+  private levels: AudioLevels = { isMuted: false, volume: 1, music: 1, sfx: 1, voice: 1 };
 
   constructor() {
     const options = { signal: this.abort.signal, capture: true };
@@ -85,9 +91,10 @@ export class AudioSFX {
     }, { signal: this.abort.signal });
   }
 
-  setLevels({ isMuted, volume, music, sfx }: AudioLevels): void {
-    this.levels = { isMuted, volume, music, sfx };
+  setLevels({ isMuted, volume, music, sfx, voice }: AudioLevels): void {
+    this.levels = { isMuted, volume, music, sfx, voice };
     this.music?.setVolume(music);
+    this.voice?.setVolume(voice);
     if (!this.context || !this.master || !this.effects) return;
     const { currentTime } = this.context;
     this.master.gain.setTargetAtTime(this.masterGain, currentTime, VOLUME_RAMP);
@@ -104,6 +111,32 @@ export class AudioSFX {
   setMusicDucked(isDucked: boolean): void {
     this.isDucked = isDucked;
     this.music?.setDucked(isDucked);
+  }
+
+  /**
+   * Phát một file giọng nói. Mỗi lúc chỉ một giọng, luật ở `VoicePlayer`.
+   * @returns false nếu bị bỏ qua, hoặc trình duyệt chưa cho phát tiếng
+   */
+  playVoice(file: string, kind: VoiceKind): boolean {
+    return this.voice?.play(file, kind) ?? false;
+  }
+
+  preloadVoice(file: string): void {
+    this.voice?.preload(file);
+  }
+
+  stopVoice(): void {
+    this.voice?.stop();
+  }
+
+  /** Giữ nhạc nhỏ suốt phim, để nó không phập phồng ở quãng nghỉ giữa hai câu. */
+  setNarrating(isNarrating: boolean): void {
+    this.isNarrating = isNarrating;
+    this.duckUnderVoice();
+  }
+
+  private duckUnderVoice(): void {
+    this.music?.setUnderVoice(this.isNarrating || this.isStorySpeaking);
   }
 
   private get masterGain(): number {
@@ -411,7 +444,9 @@ export class AudioSFX {
     this.setRain(0);
     this.stopChannel();
     this.stopWheel();
+    this.voice?.dispose();
     this.music?.dispose();
+    this.voice = null;
     this.music = null;
     void this.context?.close();
     this.context = null;
@@ -431,6 +466,12 @@ export class AudioSFX {
       this.music.setVolume(this.levels.music);
       this.music.setDucked(this.isDucked);
       this.music.play(this.track);
+      this.voice = new VoicePlayer(this.context, this.master, (isSpeaking) => {
+        this.isStorySpeaking = isSpeaking;
+        this.duckUnderVoice();
+      });
+      this.voice.setVolume(this.levels.voice);
+      this.duckUnderVoice();
       this.noise = createNoise(this.context, 0.5);
     }
     if (this.context.state === 'suspended') void this.context.resume();

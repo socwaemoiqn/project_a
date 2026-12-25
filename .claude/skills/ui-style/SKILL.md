@@ -17,7 +17,7 @@ Mẫu chuẩn là màn hình bắt đầu và hộp thoại Ô lưu, Cài đặt
 | Đường kẻ | `--line` `#6d6237` | như trên |
 | Viền vàng, viền mờ, nền pill | `--gilt`, `--gilt-soft`, `--pill` | như trên |
 | Hạt linh khí, điểm ngọc sáng | `--jade` | như trên |
-| Nền bảng | ngọc sẫm `#1a3f3e` xuống `#0f2829`, viền `--gilt` hai lớp, bốn góc mây | class `.jade-panel` kèm component `JadeCorners` (`TitleAssets.tsx`). Đang dùng ở `.dialog`, `.summary`, `.pause-card` |
+| Nền bảng | ngọc sẫm `#1a3f3e` xuống `#0f2829`, viền `--gilt` hai lớp, bốn góc mây | class `.jade-panel` kèm component `JadeCorners` (`TitleAssets.tsx`). Đang dùng ở `.dialog`, `.summary`, `.pause-card`, `.dialogue` (khung thoại) |
 | Nút thường, đang chọn, chính | `jade.svg`, `jade-lit.svg`, `lacquer.svg` | `src/styles/plaques/` |
 
 ## Quy tắc

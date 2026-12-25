@@ -1,10 +1,11 @@
 /**
- * @file Màn hình loading lúc mở game và lúc vào map: thanh tiến độ thật, mẹo chơi hoặc câu dẫn của map, và nút tải lại khi có file hỏng.
+ * @file Màn hình loading lúc mở game và lúc vào map hoặc vào thôn: thanh tiến độ thật, mẹo chơi hoặc câu dẫn của map, và nút tải lại khi có file hỏng.
  * Nghe `load:change` do `LoadingFlow` phát, gửi `cmd:load-retry` và `cmd:load-skip`.
  */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { Strings } from '../data/locale';
 import { STAGES } from '../data/stages';
+import { VILLAGE } from '../data/story';
 import { TIP_IDS } from '../data/tips';
 import type { EventBus, LoadState } from '../engine/core/EventBus';
 import { TitleSpiritMotes } from './TitleAssets';
@@ -42,14 +43,17 @@ export function LoadingScreen({ bus, strings }: LoadingScreenProps) {
   if (!screen) return null;
   const { stage, isFailed } = screen;
   // Khu Luyện tập không phải một chương, và tên vùng trùng tên map.
-  const region = stage && STAGES[stage].region !== 'practice' ? strings.regions[STAGES[stage].region] : null;
+  const isVillage = stage === 'village';
+  const regionId = stage && STAGES[isVillage ? VILLAGE.stage : stage].region;
+  const region = regionId && regionId !== 'practice' ? strings.regions[regionId] : null;
+  const place = isVillage ? strings.village : stage && { name: strings.stages[stage], text: strings.stageTexts[stage] };
   return (
     <LoadingDialog label={strings.loading} isMap={stage !== null}>
       <TitleSpiritMotes />
       <div className="loading-body">
         {region && <small>{region.name}</small>}
-        <h1>{stage ? strings.stages[stage] : strings.title}</h1>
-        {stage ? <p>{strings.stageTexts[stage]}</p> : <LoadingTip strings={strings} />}
+        <h1>{place ? place.name : strings.title}</h1>
+        {place ? <p>{place.text}</p> : <LoadingTip strings={strings} />}
         <div className="loading-bar" role="progressbar" aria-label={strings.loading} aria-valuemin={0} aria-valuemax={100}><div ref={bar} /></div>
         {isFailed ? (
           <div role="alert">

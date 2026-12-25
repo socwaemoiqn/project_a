@@ -8,6 +8,7 @@ import type { CameraSettings } from '../../data/cameraConfig';
 import { DASH, TIME_SCALE, TRAINING_DUMMY } from '../../data/characterConfig';
 import { DRAGON_PALM, DRAGON_TURNS } from '../../data/dragonPalm';
 import { ENEMIES, HORDE, type BossId } from '../../data/enemies';
+import { PROLOGUE } from '../../data/prologue';
 import { SPRITE_EFFECT_PREVIEW_DISTANCE, type SpriteEffectId } from '../../data/spriteEffects';
 import type { Settings } from '../../data/settings';
 import { BOSS_FLOW, STAGES } from '../../data/stages';
@@ -64,8 +65,10 @@ import { LoadingFlow } from './LoadingFlow';
 import { PlayerActions } from './PlayerActions';
 import { connectRunFeedback } from './runFeedback';
 import { loadChoice, RunFlow } from './RunFlow';
+import { StoryFlow } from './StoryFlow';
 import { TrainingDummy, type DummyAttack } from './TrainingDummy';
 import { CHANNEL_SECONDS, VFXManager } from './VFXManager';
+import { VillageScene } from './VillageScene';
 
 const TELEMETRY_INTERVAL = 1 / 12;
 /** Bước mô phỏng dài nhất, để tab bị khựng không làm nhân vật xuyên qua cột. */
@@ -133,6 +136,8 @@ export class SandboxEngine {
   private readonly run: RunFlow;
   private readonly loading: LoadingFlow;
   private readonly intro: BossIntro;
+  private readonly village = new VillageScene();
+  private readonly story: StoryFlow;
   /**
    * Mọi hệ thống gameplay, theo thứ tự chạy trong một frame. Thứ tự có ý nghĩa: `SpawnSystem` dựng lưới tìm hàng xóm
    * cho các hệ thống sau, và mọi đòn phải xong trước khi xét nhặt đồ. Hệ thống mới chỉ cần thêm vào đây.
@@ -342,13 +347,24 @@ export class SandboxEngine {
       hasDebugAdvantage: () => player.isImmortal || this.timeScale !== TIME_SCALE.default || !this.spawner.isEnabled
         || this.dragon.turns !== DRAGON_PALM.orbit.turns,
     }, choice);
+    this.story = new StoryFlow({
+      bus, events, player,
+      input: this.input,
+      saves: this.saves,
+      run: this.run,
+      scene: this.village,
+      travel: (destination) => this.loading.requestStart(destination),
+    });
     this.loading = new LoadingFlow({
       bus, arena,
-      shared: new LoadTracker([...characterSheetTasks(this.assets), ...enemySpriteTasks(this.assets)]),
+      shared: new LoadTracker([...characterSheetTasks(this.assets), ...enemySpriteTasks(this.assets), this.village.load]),
       applyAtmosphere: (definition) => this.applyAtmosphere(definition),
       warmUp: () => this.renderer.render(this.scene, camera),
       onSharedReady: () => bus.emit('portraits:change', drawEnemyPortraits(this.assets)),
-      begin: (id) => this.run.start(id),
+      begin: (id) => {
+        if (id === 'village') this.story.enter();
+        else this.run.start(id);
+      },
     });
     this.frameContext = this.createFrameContext();
     // Người nghe được gọi theo thứ tự đăng ký: phản hồi trước, rồi mới tới phần kết thúc ván.
@@ -371,12 +387,22 @@ export class SandboxEngine {
         // Màn còn khoá thì bỏ qua.
         if (this.run.isOpen(id)) this.loading.requestStart(id);
       }),
+      bus.on('cmd:village', () => {
+        this.setDummy({ isActive: false });
+        this.loading.requestStart('village');
+      }),
+      bus.on('cmd:village-preload', () => this.loading.preload('village')),
+      bus.on('cmd:prologue', ({ scene }) => this.narrate(scene)),
+      bus.on('cmd:talk', () => this.story.talk()),
+      bus.on('cmd:dialogue-end', () => this.story.endDialogue()),
       bus.on('cmd:load-retry', () => this.loading.retry()),
       bus.on('cmd:load-skip', () => this.loading.skip()),
       bus.on('cmd:intro-skip', () => {
         if (!this.run.isFrozen) this.intro.skip();
       }),
-      bus.on('cmd:restart', () => this.run.start()),
+      bus.on('cmd:restart', () => {
+        if (this.run.phase !== 'VILLAGE') this.run.start();
+      }),
       bus.on('cmd:menu', () => {
         this.setDummy({ isActive: false });
         this.run.openMenu();
@@ -419,7 +445,10 @@ export class SandboxEngine {
         if (this.run.isOpeningChest) this.audio.playChest(cue);
       }),
       bus.on('cmd:chest-close', () => this.run.closeChest()),
-      bus.on('cmd:pause', ({ isPaused }) => this.run.setPaused(isPaused)),
+      bus.on('cmd:pause', ({ isPaused }) => {
+        // Đang nghe thoại thì nhân vật đã đứng yên, và phím thuộc về khung thoại.
+        if (!this.story.isTalking) this.run.setPaused(isPaused);
+      }),
       bus.on('cmd:level-up', () => {
         if (!this.run.isRunning) return;
         this.run.markAssisted();
@@ -514,7 +543,8 @@ export class SandboxEngine {
     if (!this.run.isFrozen && !this.intro.isPlaying) this.run.offerPending();
     const isFrozen = this.run.isFrozen;
     if (!isFrozen) {
-      if (this.intro.isPlaying) this.playIntro(cameraDt);
+      if (this.run.phase === 'VILLAGE') this.simulateVillage(dt);
+      else if (this.intro.isPlaying) this.playIntro(cameraDt);
       else this.simulate(dt);
       this.run.advanceEnding(cameraDt);
     }
@@ -607,6 +637,9 @@ export class SandboxEngine {
     });
     events.on('phase:changed', (phase) => {
       this.skills.object.visible = phase === 'PLAYING';
+      this.player.rig.setFootRingVisible(phase !== 'VILLAGE');
+      // Trong thôn không ai vẽ lại bầy quái, nên phải xoá hình của ván trước ở đây.
+      if (phase === 'VILLAGE') this.enemyRenderer.update(this.enemies.active, this.frameContext.billboard);
       this.requestRender();
     });
   }
@@ -619,7 +652,21 @@ export class SandboxEngine {
     if (this.removeDummy) this.separatePlayer();
     for (const system of this.systems) system.update(dt, this.frameContext);
     this.enemyRenderer.update(this.enemies.active, this.frameContext.billboard);
+    this.followPlayer(dt);
+    this.numbers.update(dt, camera.quaternion);
+  }
 
+  /** Một bước ở thôn: chỉ người chơi, người trong thôn và hiệu ứng. Đang chờ tải sân kế tiếp thì đứng yên. */
+  private simulateVillage(dt: number): void {
+    if (this.loading.isWaiting) return;
+    this.player.update(dt, this.view.camera);
+    this.followPlayer(dt);
+    this.story.update(dt);
+  }
+
+  /** Hiệu ứng gắn với người chơi: vệt vũ khí, trận hộ thân, quầng sáng vận chiêu. */
+  private followPlayer(dt: number): void {
+    const { camera } = this.view;
     const { guardColor } = this.player.preset;
     this.player.rig.root.updateMatrixWorld(true);
     this.vfx.follow(
@@ -633,7 +680,19 @@ export class SandboxEngine {
       this.player.castColor,
     );
     this.vfx.update(dt, camera);
-    this.numbers.update(dt, camera.quaternion);
+  }
+
+  /** Giọng đọc của phim mở đầu. Sang cảnh khác thì giọng cũ bị ngắt. */
+  private narrate(scene: number | null): void {
+    const current = scene === null ? undefined : PROLOGUE[scene];
+    this.audio.setNarrating(current !== undefined);
+    if (!current) {
+      this.audio.stopVoice();
+      return;
+    }
+    this.audio.playVoice(current.sound, 'story');
+    const next = PROLOGUE[(scene ?? 0) + 1];
+    if (next) this.audio.preloadVoice(next.sound);
   }
 
   /** Một bước của cảnh boss xuất hiện: chỉ boss, rào trận pháp và hiệu ứng cử động, còn người chơi và bầy quái đứng yên. */
@@ -658,7 +717,7 @@ export class SandboxEngine {
     this.scene.add(this.skyLight, this.view.sun, this.view.sun.target);
 
     this.scene.add(
-      this.arena.group, this.barrier.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
+      this.arena.group, this.village.group, this.barrier.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
       this.skills.object, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.bullets.mesh, this.pickups.group, this.items.group, this.chests.mesh, this.numbers.mesh,
     );
     this.updateCamera(1);
@@ -775,6 +834,8 @@ export class SandboxEngine {
     this.bus.emit('pause:change', { isPaused: this.run.isPaused });
     this.bus.emit('boss:change', null);
     this.bus.emit('boss:intro', null);
+    this.bus.emit('village:change', null);
+    this.bus.emit('dialogue:change', null);
     this.bus.emit('immortal:change', { isImmortal: this.player.isImmortal });
     this.run.emitFlow();
     this.bus.emit('fog:change', { isEnabled: this.view.isFogEnabled });

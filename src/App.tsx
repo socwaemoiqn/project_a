@@ -3,7 +3,7 @@
  * Đặt `GameCanvas`, HUD, menu và các bảng lên màn hình, và chuyển `InputManager` của engine cho điều khiển cảm ứng.
  * Panel mới trên màn hình thì thêm ở đây.
  */
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ActionPad } from './components/ActionPad';
 import { BattleBar } from './components/BattleBar';
 import { BossHUD } from './components/BossHUD';
@@ -19,8 +19,10 @@ import { LoadingScreen } from './components/LoadingScreen';
 import { MenuScreens } from './components/MenuScreens';
 import { PauseOverlay } from './components/PauseOverlay';
 import { ProgressHUD } from './components/ProgressHUD';
+import { Prologue } from './components/Prologue';
 import { SkillTitles } from './components/SkillTitles';
 import { StageBar } from './components/StageBar';
+import { VillageHUD } from './components/VillageHUD';
 import { VirtualJoystick } from './components/VirtualJoystick';
 import { useHudScale } from './components/useHudScale';
 import { useSettings } from './components/useSettings';
@@ -34,9 +36,13 @@ export function App() {
   const { lang, hudScale } = useSettings(bus);
   const { scale } = useHudScale(hudScale);
   const [input, setInput] = useState<InputManager | null>(null);
-  const [flow, setFlow] = useState<EngineEvents['flow:change']>({ phase: 'MENU', stage: DEFAULT_STAGE, summary: null });
+  const [flow, setFlow] = useState<EngineEvents['flow:change']>({ phase: 'MENU', stage: DEFAULT_STAGE, summary: null, isStory: false });
+  /** Phim mở đầu đang chiếu: lần đầu thì hết phim là vào thôn, xem lại thì về menu. */
+  const [film, setFilm] = useState<'first' | 'replay' | null>(null);
+  const closeFilm = useCallback(() => setFilm(null), []);
   const strings = LOCALES[lang];
   const isPlaying = flow.phase === 'PLAYING';
+  const isInVillage = flow.phase === 'VILLAGE';
 
   useEffect(() => bus.on('flow:change', setFlow, { replay: true }), [bus]);
 
@@ -65,12 +71,19 @@ export function App() {
           <ActionPad bus={bus} input={input} strings={strings} />
         </div>
       )}
-      {flow.phase !== 'MENU' && <DebugPanel bus={bus} strings={strings} />}
+      {isInVillage && (
+        <>
+          <VillageHUD bus={bus} strings={strings} lang={lang} />
+          <VirtualJoystick input={input} label={strings.joystick} />
+        </>
+      )}
+      {flow.phase !== 'MENU' && !isInVillage && <DebugPanel bus={bus} strings={strings} />}
       {isPlaying && <BossIntro bus={bus} strings={strings} />}
-      {isPlaying && <PauseOverlay bus={bus} strings={strings} />}
+      {(isPlaying || isInVillage) && <PauseOverlay bus={bus} strings={strings} isInVillage={isInVillage} />}
       <LevelUpModal bus={bus} strings={strings} />
       <ChestModal bus={bus} strings={strings} />
-      <MenuScreens bus={bus} strings={strings} lang={lang} flow={flow} />
+      <MenuScreens bus={bus} strings={strings} lang={lang} flow={flow} onPrologue={setFilm} />
+      {film && <Prologue bus={bus} strings={strings} lang={lang} isReplay={film === 'replay'} hasArrived={isInVillage} onEnd={closeFilm} />}
       <LoadingScreen bus={bus} strings={strings} />
     </>
   );

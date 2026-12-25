@@ -1,10 +1,11 @@
 /**
- * @file Luồng tải lúc mở game và lúc vào map: chờ ảnh chung, chờ sân, làm nóng shader rồi mới cho vào ván. Báo tiến độ thật qua
+ * @file Luồng tải lúc mở game và lúc vào map hoặc vào thôn: chờ ảnh chung, chờ sân, làm nóng shader rồi mới cho vào ván. Báo tiến độ thật qua
  * `load:change` cho `LoadingScreen`, xử lý tải hỏng (`retry`, `skip`). `SandboxEngine` gọi `update` mỗi frame; việc tải do `LoadTracker` và `ArenaBuilder` làm.
  */
 import type { ArenaDefinition } from '../../data/arenas';
 import { ARENAS } from '../../data/arenas';
-import { STAGES, type StageId } from '../../data/stages';
+import { STAGES } from '../../data/stages';
+import { VILLAGE, type Destination } from '../../data/story';
 import type { EventBus, LoadState } from '../core/EventBus';
 import type { LoadTracker } from '../core/LoadTracker';
 import type { ArenaBuilder } from './ArenaBuilder';
@@ -25,14 +26,14 @@ export interface LoadingContext {
   warmUp: () => void;
   /** Ảnh dùng chung đã tải xong, hoặc người chơi chọn chơi luôn khi có ảnh hỏng. */
   onSharedReady: () => void;
-  begin: (stage: StageId) => void;
+  begin: (stage: Destination) => void;
 }
 
-const arenaOf = (stage: StageId): ArenaDefinition => ARENAS[STAGES[stage].arena];
+const arenaOf = (stage: Destination): ArenaDefinition => ARENAS[stage === 'village' ? VILLAGE.arena : STAGES[stage].arena];
 
 export class LoadingFlow {
   /** Màn người chơi đã bấm bắt đầu nhưng còn chờ sân của nó. */
-  private pending: StageId | null = null;
+  private pending: Destination | null = null;
   private isSharedDone = false;
   /** Sân đã tải xong, đợi một frame cho thanh tiến độ kịp hiện rồi mới compile, vì compile làm đứng hình. */
   private isSettled = false;
@@ -43,13 +44,18 @@ export class LoadingFlow {
 
   constructor(private readonly context: LoadingContext) {}
 
+  /** Người chơi đã bấm vào một nơi và đang chờ sân của nó. */
+  get isWaiting(): boolean {
+    return this.pending !== null;
+  }
+
   /** Tải trước sân của màn này lúc mở game. Người chơi đã kịp bấm vào map khác thì giữ map đó. */
-  preload(stage: StageId): void {
+  preload(stage: Destination): void {
     this.prepare(this.pending ?? stage);
   }
 
   /** Đổi sang sân của màn này nếu cần và tải nó. Sân đang tải hoặc đã xong thì giữ nguyên. */
-  private prepare(stage: StageId): void {
+  private prepare(stage: Destination): void {
     const { arena, applyAtmosphere } = this.context;
     const definition = arenaOf(stage);
     if (!arena.isReady(definition)) this.isWarm = this.isSettled = false;
@@ -58,7 +64,7 @@ export class LoadingFlow {
   }
 
   /** Vào ván ngay nếu sân đã sẵn sàng, không thì chờ, nên người chơi không thấy sân đổi giữa chừng. */
-  requestStart(stage: StageId): void {
+  requestStart(stage: Destination): void {
     if (this.isWarm && this.isSharedDone && this.context.arena.isReady(arenaOf(stage))) {
       this.enter(stage);
       return;
@@ -99,7 +105,7 @@ export class LoadingFlow {
     this.report();
   }
 
-  private enter(stage: StageId): void {
+  private enter(stage: Destination): void {
     this.pending = null;
     this.context.begin(stage);
     this.report();

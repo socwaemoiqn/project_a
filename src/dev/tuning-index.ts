@@ -32,6 +32,7 @@ const FREEZE = 'src/data/freezeSpell.ts';
 const RAIN = 'src/data/rainSpell.ts';
 const SPRITE_FX = 'src/data/spriteEffects.ts';
 const MENU_BG = 'src/data/menuBackgrounds.ts';
+const STORY_DATA = 'src/data/story.ts';
 const MUSIC_DATA = 'src/data/music.ts';
 const SETTINGS = 'src/data/settings.ts';
 const LOCALE = 'src/data/locale.ts';
@@ -296,6 +297,7 @@ export const TUNING: readonly TuningEntry[] = [
 
   { group: 'Âm thanh', goal: 'Âm của từng hiệu ứng', file: AUDIO, symbols: ['AudioSFX.play'] },
   { group: 'Âm thanh', goal: 'Tiếng ngân khi niệm chiêu', file: AUDIO, symbols: ['AudioSFX.startChannel'] },
+  { group: 'Âm thanh', goal: 'Giọng nói to nhỏ, tiếng hô cách nhau bao lâu, nhạc nhỏ lại bao nhiêu khi có thoại', file: MUSIC_DATA, symbols: ['VOICE_MIX'] },
   { group: 'Âm thanh', goal: 'Nhạc nền to nhỏ, và chuyển bản nhanh chậm', file: MUSIC_DATA, symbols: ['MUSIC_MIX'] },
   {
     group: 'Âm thanh', goal: 'Bản nhạc nào ở đâu', file: MUSIC_DATA, symbols: ['MUSIC', 'MUSIC_OVERLAP'],
@@ -305,6 +307,12 @@ export const TUNING: readonly TuningEntry[] = [
     group: 'Âm thanh', goal: 'Độ to tối đa', file: AUDIO, symbols: ['MASTER_GAIN'],
     note: 'Nhân với thanh âm lượng trong cài đặt.',
   },
+
+  { group: 'Cốt truyện', goal: 'Lời thoại, tên và chân dung người nói', file: STORY_DATA, symbols: ['DIALOGUES', 'SPEAKERS'], note: 'Khi nào nói đoạn nào nằm ở StoryFlow.ts.' },
+  { group: 'Cốt truyện', goal: 'Chỗ xuất hiện trong thôn, cổng thôn, ải sau cổng', file: STORY_DATA, symbols: ['VILLAGE'] },
+  { group: 'Cốt truyện', goal: 'Những việc được nhớ trong ô lưu', file: STORY_DATA, symbols: ['STORY_FLAGS'], note: 'Đổi mã thì phải thêm bước nâng cấp bản lưu trong SaveStore.ts.' },
+  { group: 'Cốt truyện', goal: 'Người cha đứng đâu, to nhỏ, tầm nói chuyện', file: STORY_DATA, symbols: ['NPCS'] },
+  { group: 'Cốt truyện', goal: 'Nhịp của phim mở đầu', file: 'src/data/prologue.ts', symbols: ['PROLOGUE_TIMING', 'PROLOGUE'], note: 'Lời dẫn và giọng đọc nằm trong prologue.json, đổi lời thì chạy lại scripts/voice/generate_intro_voices.py.' },
 
   { group: 'Đấu trường', goal: 'Kích thước sân', file: ARENA_DATA, symbols: ['ARENAS'], note: 'Trường halfSize. Phải sửa cả H trong scripts/blender/props.py (rừng là forest.py) rồi xuất lại. Tăng nhiều thì tăng cả khung bóng đổ và sương mù.' },
   { group: 'Đấu trường', goal: 'Vị trí và cỡ các cột', file: ARENA_DATA, symbols: ['ARENAS'], note: 'Trường pillars. Đây là va chạm. Hình cột nằm ở scripts/blender/props.py (rừng là forest.py), phải sửa kèm.' },

@@ -4,6 +4,17 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.57.0 - 2026-12-25 23:12 - Cốt truyện: thôn, người cha và phim mở đầu
+
+- [Tính năng] Menu có nút Cốt truyện. Lần đầu bấm vào sẽ xem phim mở đầu năm cảnh có giọng đọc và phụ đề, bấm để sang cảnh, bỏ qua được và xem lại được từ menu.
+- [Tính năng] Thôn dưới núi rộng 64 x 64, đi lại tự do: nhà của Vương Lâm, chợ, lò rèn, tiệm thuốc, xóm nhỏ, ruộng, ao có cầu và cổng đá phong ấn. Trong thôn không có quái và không đánh nhau.
+- [Tính năng] Nói chuyện với cha bằng phím F. Lời của ông đổi theo việc vừa xảy ra, và những đoạn đã nghe được nhớ trong ô lưu.
+- [Tính năng] Cổng thôn phía bắc dẫn vào Rừng gần thôn. Thắng hay thua đều có nút Về thôn.
+- [Giao diện] Mỗi lúc chỉ có một giọng nói. Khi có lời dẫn, nhạc nền tự nhỏ lại còn 30% rồi to lại.
+- [Tính năng] Cài đặt có thêm thanh âm lượng Giọng nói.
+- [Giao diện] Đứng sau nhà trong thôn thì vẫn thấy bóng nhân vật.
+- [Công cụ dev] Script tạo giọng đọc (scripts/voice/), xử lý ảnh truyện (scripts/build-story-art.mjs) và dựng thôn (scripts/blender/village.py).
+
 ## 0.56.2 - 2026-12-25 22:21 - Lời chú phần thưởng không bị cắt
 
 - [Sửa lỗi] Trong bảng Chọn Ải, lời chú khi trỏ vào thẻ phần thưởng đầu tiên không còn bị mép bảng cắt mất chữ.

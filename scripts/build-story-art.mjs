@@ -1,0 +1,107 @@
+// Chuẩn bị ảnh cho phần cốt truyện: ảnh gốc PNG vào, webp ra.
+//   node scripts/build-story-art.mjs scene <ảnh> <tên>            ảnh nền 16:9 của phim, ra public/assets/story/<tên>.webp
+//   node scripts/build-story-art.mjs portrait <ảnh> <tên> <x,y,cạnh>  chân dung: xoá nền trắng, cắt ô vuông (0..1 theo bề ngang ảnh)
+//   node scripts/build-story-art.mjs sheet <ảnh> <tên> <hàng,hàng>    bảng 4x4 nền trắng: xoá nền, chỉ giữ các hàng này
+// Chân dung và bảng dáng ra public/assets/npcs/. Bảng dáng khai báo ở NPCS trong src/data/story.ts. Chạy bằng Edge hoặc Chrome có sẵn.
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { openBrowser } from './browser.mjs';
+
+const [kind, source, name, option = ''] = process.argv.slice(2);
+if (!['scene', 'portrait', 'sheet'].includes(kind) || !name) throw new Error('Usage: build-story-art.mjs scene|portrait|sheet <image> <name> [option]');
+
+const { browser, close } = await openBrowser();
+try {
+  const page = await browser.newPage();
+  const image = `data:image/png;base64,${(await readFile(source)).toString('base64')}`;
+  const url = await page.evaluate(convert, { image, kind, numbers: option.split(',').map(Number) });
+  const folder = new URL(`../public/assets/${kind === 'scene' ? 'story' : 'npcs'}/`, import.meta.url);
+  await mkdir(folder, { recursive: true });
+  const file = `${name}${kind === 'portrait' ? '-portrait' : ''}.webp`;
+  const bytes = Buffer.from(url.split(',')[1], 'base64');
+  await writeFile(new URL(file, folder), bytes);
+  console.log(`Đã ghi ${file}, ${Math.round(bytes.length / 1024)} KB`);
+} finally {
+  await close();
+}
+
+/** Chạy trong trình duyệt. */
+async function convert({ image, kind, numbers }) {
+  const picture = new Image();
+  picture.src = image;
+  await picture.decode();
+  const { naturalWidth: width, naturalHeight: height } = picture;
+  const make = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+  const draw = (target, from, area, to) => {
+    const brush = target.getContext('2d');
+    brush.imageSmoothingQuality = 'high';
+    brush.drawImage(from, ...area, ...to);
+  };
+  if (kind === 'scene') {
+    const output = make(1920, 1080);
+    draw(output, picture, [0, 0, width, height], [0, 0, 1920, 1080]);
+    return output.toDataURL('image/webp', 0.84);
+  }
+  const canvas = make(width, height);
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(picture, 0, 0);
+  const pixels = ctx.getImageData(0, 0, width, height);
+  clearWhite(pixels.data, width, height);
+  ctx.putImageData(pixels, 0, 0);
+  if (kind === 'portrait') {
+    const [x, y, side] = numbers.map((value) => value * width);
+    const output = make(512, 512);
+    draw(output, canvas, [x, y, side, side], [0, 0, 512, 512]);
+    return output.toDataURL('image/webp', 0.9);
+  }
+  const CELL = 384;
+  const step = width / 4;
+  const output = make(CELL * 4, CELL * numbers.length);
+  numbers.forEach((row, index) => draw(output, canvas, [0, row * step, width, step], [0, index * CELL, CELL * 4, CELL]));
+  return output.toDataURL('image/webp', 0.9);
+
+  /** Loang từ mép ảnh qua vùng gần trắng, rồi xoá cả những khe trắng đủ lớn bị nhân vật bao kín. Viền được trả lại độ trong. */
+  function clearWhite(data, w, h) {
+    const lightness = (i) => Math.min(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]);
+    const state = new Uint8Array(w * h); // 1 là nền
+    const flood = (starts, limit) => {
+      const region = [...starts];
+      for (const i of region) {
+        const x = i % w;
+        for (const next of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) {
+          if (next < 0 || next >= w * h || state[next] || lightness(next) < limit) continue;
+          state[next] = 1;
+          region.push(next);
+        }
+      }
+      return region;
+    };
+    const border = [];
+    for (let x = 0; x < w; x++) border.push(x, (h - 1) * w + x);
+    for (let y = 0; y < h; y++) border.push(y * w, y * w + w - 1);
+    for (const i of border) state[i] = 1;
+    flood(border, 232);
+    const minimum = w * h * 0.000003;
+    for (let i = 0; i < w * h; i++) {
+      if (state[i] || lightness(i) < 248) continue;
+      state[i] = 1;
+      const region = flood([i], 240);
+      if (region.length < minimum) for (const pixel of region) state[pixel] = 2;
+    }
+    for (let i = 0; i < w * h; i++) {
+      if (state[i] === 1) data[i * 4 + 3] = 0;
+    }
+    // Hai lớp điểm ảnh sát nền là nét mực pha với trắng: tính lại độ trong từ độ sáng.
+    const edge = new Set();
+    for (let y = 2; y < h - 2; y++) {
+      for (let x = 2; x < w - 2; x++) {
+        const i = y * w + x;
+        if (state[i] !== 1 && [1, -1, w, -w, 2, -2, 2 * w, -2 * w].some((offset) => state[i + offset] === 1)) edge.add(i);
+      }
+    }
+    for (const i of edge) {
+      const alpha = Math.min(1, (255 - lightness(i)) / 170);
+      for (let c = 0; c < 3; c++) data[i * 4 + c] = Math.max(0, 255 - (255 - data[i * 4 + c]) / Math.max(alpha, 0.05));
+      data[i * 4 + 3] = Math.round(alpha * 255);
+    }
+  }
+}

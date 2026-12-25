@@ -27,3 +27,17 @@ export const MUSIC_MIX = {
   /** Số giây mờ dần khi chuyển bản. */
   fade: 1.2,
 } as const;
+
+/** Giọng nói: lời dẫn phim, thoại, tiếng hô khi tung chiêu. Luật mỗi lúc một giọng nằm ở `VoicePlayer`. */
+export const VOICE_MIX = {
+  /** Độ to của giọng so với hiệu ứng khi hai thanh âm lượng bằng nhau. */
+  gain: 1.7,
+  /** Tiếng hô phải cách giọng trước đó ít nhất chừng này giây, không thì bỏ qua. Thoại cốt truyện không bị chặn. */
+  cooldown: 2.5,
+  /** Số giây tắt dần khi một giọng bị ngắt. */
+  cut: 0.1,
+  /** Lúc có thoại cốt truyện, nhạc nền còn chừng này, và số giây để nhỏ xuống rồi to lại. */
+  music: 0.3,
+  musicDown: 0.2,
+  musicUp: 0.8,
+} as const;

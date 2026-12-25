@@ -10,9 +10,10 @@ export interface Settings {
   isMuted: boolean;
   /** Âm lượng tổng, 0..1. */
   volume: number;
-  /** Âm lượng nhạc và hiệu ứng, 0..1. Nhân với âm lượng tổng. */
+  /** Âm lượng nhạc, hiệu ứng và giọng nói, 0..1. Nhân với âm lượng tổng. */
   music: number;
   sfx: number;
+  voice: number;
   /** Hệ số rung màn hình khi va chạm, 0..1. 0 là tắt. */
   shake: number;
   /** Thỉnh thoảng hiện mẹo chơi trong trận. */
@@ -23,7 +24,7 @@ export interface Settings {
   hudScale: number;
 }
 
-export type SettingSlider = 'volume' | 'music' | 'sfx' | 'shake' | 'hudScale';
+export type SettingSlider = 'volume' | 'music' | 'sfx' | 'voice' | 'shake' | 'hudScale';
 
 export interface SettingRange {
   min: number;
@@ -37,6 +38,7 @@ export const SETTING_RANGES: Readonly<Record<SettingSlider, SettingRange>> = {
   volume: { min: 0, max: 1, step: 0.05, default: 1 },
   music: { min: 0, max: 1, step: 0.05, default: 1 },
   sfx: { min: 0, max: 1, step: 0.05, default: 1 },
+  voice: { min: 0, max: 1, step: 0.05, default: 1 },
   shake: { min: 0, max: 1, step: 0.05, default: 1 },
   hudScale: { min: 0.7, max: 1.3, step: 0.05, default: 1 },
 };
@@ -48,6 +50,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   volume: SETTING_RANGES.volume.default,
   music: SETTING_RANGES.music.default,
   sfx: SETTING_RANGES.sfx.default,
+  voice: SETTING_RANGES.voice.default,
   shake: SETTING_RANGES.shake.default,
   isTipsEnabled: true,
   isInfoEnabled: false,

@@ -30,6 +30,9 @@ export const wholeNumber = numberWhere('a whole number, 0 or more', (value) => N
 export const flag: Field<boolean> = (value, path, problems) =>
   typeof value === 'boolean' ? value : reject(value, path, 'true or false', problems);
 
+export const text: Field<string> = (value, path, problems) =>
+  typeof value === 'string' && value.trim() !== '' ? value : reject(value, path, 'a text that is not empty', problems);
+
 /** Màu viết `"#rrggbb"` trong JSON, đổi sang số cho Three.js. */
 export const color: Field<number> = (value, path, problems) =>
   typeof value === 'string' && /^#[\da-f]{6}$/i.test(value)

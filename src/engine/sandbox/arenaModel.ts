@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { ENEMY_STENCIL } from '../character/CharacterPartsFactory';
 import { publicUrl } from '../core/AssetRegistry';
 
 /** Một ô sàn trong `tile.jpg` phủ chừng này đơn vị world. Phải bằng T trong floor.py. */
@@ -18,6 +19,10 @@ const SOIL_SIZE = 13;
 
 /** Lá và cỏ là tấm mỏng, phải thấy được từ hai mặt. */
 const THIN_PARTS = ['leaves', 'grass'];
+/** Nhà cao che được người chơi, nên ghi dấu như quái để bóng nhân vật hiện xuyên qua mái. */
+const COVER_PARTS = ['house'];
+/** Sân to chia mỗi mesh thành nhiều ô, tên có thêm số ở sau, ví dụ `house_3`. */
+const partOf = (object: THREE.Object3D): string => object.name.split('_')[0];
 /** Cạnh vùng mà `shadow.jpg` phủ, tâm ở giữa sân. Phải bằng AREA trong props.py. */
 const SHADOW_AREA = 84;
 /** Bóng bake sẵn đậm bao nhiêu, 0..1. Chọn cho khớp với bóng mặt trời của nhân vật và quái. */
@@ -97,10 +102,12 @@ export async function loadArenaModel({ folder, halfSize, medallionRadius, ground
   props.scene.traverse((object) => {
     if (!(object instanceof THREE.Mesh)) return;
     (object.material as THREE.Material).dispose(); // Material PBR của file không dùng tới.
-    object.material = object.name === 'glow'
+    const part = partOf(object);
+    object.material = part === 'glow'
       ? new THREE.MeshBasicMaterial({ vertexColors: true })
       : new THREE.MeshLambertMaterial({
-        vertexColors: true, flatShading: true, side: THIN_PARTS.includes(object.name) ? THREE.DoubleSide : THREE.FrontSide,
+        vertexColors: true, flatShading: true, side: THIN_PARTS.includes(part) ? THREE.DoubleSide : THREE.FrontSide,
+        ...(COVER_PARTS.includes(part) && { stencilWrite: true, stencilRef: ENEMY_STENCIL, stencilZPass: THREE.ReplaceStencilOp }),
       });
     object.receiveShadow = true;
   });
