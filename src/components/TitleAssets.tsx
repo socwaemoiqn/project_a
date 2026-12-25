@@ -1,6 +1,6 @@
 /**
  * @file Hình trang trí nhỏ của menu và hộp thoại: loa, cúp kỷ lục, ổ khoá, bản đồ, góc mây và hạt linh khí.
- * Chỉ vẽ bằng SVG và CSS, không có trạng thái. Dùng bởi `Dialog`, `GameHUD`, `MenuBackdrop`, `MenuScreens`, `StageDialog` và `LoadingScreen`.
+ * Chỉ vẽ bằng SVG và CSS, không có trạng thái. Dùng bởi `Dialog`, `GameHUD`, `MenuBackdrop`, `MenuScreens`, `StageDialog`, `WorldMap` và `LoadingScreen`.
  */
 import type { CSSProperties } from 'react';
 
@@ -33,7 +33,7 @@ export const LockIcon = ({ label }: { label: string }) => (
   </svg>
 );
 
-/** Cuộn bản đồ trên nút chọn map. */
+/** Cuộn bản đồ trên nút chọn ải và thẻ phần thưởng. */
 export const MapIcon = () => (
   <svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
     <path d="M3 6.500 9 4l6 2.500L21 4v13.500L15 20l-6-2.500L3 20zM9 4v13.500M15 6.500V20" />

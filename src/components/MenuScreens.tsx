@@ -1,5 +1,5 @@
 /**
- * @file Các màn hình ngoài ván: bắt đầu (chọn nhân vật, bộ kỹ năng, mở bảng chọn map, kỷ lục, ô lưu, cài đặt, nhật ký thay đổi) và bảng tổng kết khi thắng hoặc thua.
+ * @file Các màn hình ngoài ván: bắt đầu (chọn nhân vật, bộ kỹ năng, mở bảng Chọn Ải, kỷ lục, ô lưu, cài đặt, nhật ký thay đổi) và bảng tổng kết khi thắng (có nút sang ải tiếp theo) hoặc thua.
  * Hiện theo giai đoạn của `RunFlow`, gửi `cmd:start`, `cmd:restart`, `cmd:menu`. Bảng tạm dừng nằm ở `PauseOverlay`.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -21,6 +21,7 @@ import { SaveSlotsDialog } from './SaveSlotsDialog';
 import { SettingsDialog } from './SettingsDialog';
 import { nameOfSkill } from './SkillInspector';
 import { StageDialog } from './StageDialog';
+import { nextStage } from './stageInfo';
 import { JadeCorners, MapIcon, RecordTrophyIcon } from './TitleAssets';
 import { TitleMark } from './TitleMark';
 import { UpgradeIcon } from './upgradeIcons';
@@ -135,7 +136,7 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
       {dialog === 'stages' && (
         <StageDialog
           bus={bus} strings={strings} stage={stage} open={kit.stages} unlocked={kit.unlocked} save={save?.slots[save.slot] ?? null}
-          onSelect={setStage} onStart={start} onClose={() => setDialog(null)}
+          onStart={start} onClose={() => setDialog(null)}
         />
       )}
       {dialog === 'slots' && save && (
@@ -162,6 +163,9 @@ interface SummaryScreenProps {
 function SummaryScreen({ bus, strings, lang, stage, isVictory, summary }: SummaryScreenProps) {
   const dialog = useRef<HTMLDivElement>(null);
   const openedAt = useRef(0);
+  const [open, setOpen] = useState<readonly StageId[]>([]);
+  useEffect(() => bus.on('loadout:change', ({ stages }) => setOpen(stages), { replay: true }), [bus]);
+  const next = isVictory ? nextStage(stage, [...open, ...summary.openedStages]) : null; // Ải vừa mở chưa có trong `loadout:change`.
 
   useEffect(() => {
     openedAt.current = performance.now();
@@ -202,7 +206,10 @@ function SummaryScreen({ bus, strings, lang, stage, isVictory, summary }: Summar
           {summary.isAssisted && <p>{strings.assisted}</p>}
           <DamageTable strings={strings} lang={lang} damage={summary.damage} />
           <div className="summary-actions">
-            <button type="button" className="primary" onClick={afterDelay(() => bus.emit('cmd:restart', {}))}>{strings.playAgain}</button>
+            {next && (
+              <button type="button" className="primary" title={strings.stages[next]} onClick={afterDelay(() => bus.emit('cmd:start', { stage: next }))}>{strings.nextStage}</button>
+            )}
+            <button type="button" className={next ? undefined : 'primary'} onClick={afterDelay(() => bus.emit('cmd:restart', {}))}>{strings.playAgain}</button>
             <button type="button" onClick={afterDelay(() => bus.emit('cmd:menu', {}))}>{strings.toMenu}</button>
           </div>
         </div>

@@ -1,13 +1,27 @@
 /**
- * @file Suy ra thông tin của một map từ dữ liệu có sẵn: các loại quái, độ khó đề xuất, phần thưởng và đã thắng chưa.
- * Map mới không phải khai báo gì thêm ở đây. `StageDialog` hiển thị kết quả.
+ * @file Suy ra thông tin của một map từ dữ liệu có sẵn: các loại quái, độ khó đề xuất, phần thưởng, đã thắng chưa và ải kế tiếp.
+ * Map mới không phải khai báo gì thêm ở đây. `StageDialog` và bảng thắng trong `MenuScreens` dùng.
  */
 import { CHAMPIONS, type ChampionId } from '../data/champions';
 import type { BossId, EnemyId, MinionId } from '../data/enemies';
 import type { Strings } from '../data/locale';
+import { stagesIn } from '../data/regions';
 import { STAGE_IDS, STAGES, type StageId } from '../data/stages';
 import { SKILL_UNLOCKS, STAGE_UNLOCKS, type CollectibleId, type MilestoneId } from '../data/unlocks';
 import type { SaveData } from '../engine/core/SaveStore';
+
+/** Ải kế trong cùng chương, để chơi tiếp sau khi thắng. Null khi đây là ải cuối hoặc ải kế còn khoá. */
+export function nextStage(stage: StageId, open: readonly StageId[]): StageId | null {
+  const stages = stagesIn(STAGES[stage].region);
+  const next = stages[stages.indexOf(stage) + 1];
+  return next && open.includes(next) ? next : null;
+}
+
+/** Số giây của lần thắng nhanh nhất bằng bất kỳ nhân vật nào. Null là chưa có. */
+export function fastestWin(stage: StageId, save: SaveData | null): number | null {
+  const times = Object.values(save?.records[stage] ?? {}).flatMap(({ fastestWin: time }) => (time === null ? [] : [time]));
+  return times.length > 0 ? Math.min(...times) : null;
+}
 
 export const MAX_DIFFICULTY = 5;
 

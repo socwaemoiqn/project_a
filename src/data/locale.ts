@@ -36,22 +36,27 @@ export interface Strings {
   retry: string;
   /** Chơi luôn với hình thay thế khi có file không tải được. */
   playAnyway: string;
-  /** Tên bảng chọn map, cũng là nhãn của nút mở nó ở menu. */
+  /** Tên bảng chọn ải, cũng là nhãn của nút mở nó ở menu. */
   chooseStage: string;
   /** Nhãn cho trình đọc màn hình của bản đồ lớn. */
   worldMap: string;
   regions: Record<RegionId, { name: string; text: string }>;
   comingSoon: string;
   stageStates: Record<'locked' | 'new' | 'won', string>;
-  /** Câu dẫn truyện của từng map, hiện ở bảng chọn map và màn hình loading. */
+  /** Câu dẫn truyện của từng ải, hiện ở màn hình loading. */
   stageTexts: Record<StageId, string>;
+  /** Bản một câu của `stageTexts`, hiện ở bảng chọn ải. */
+  stageLines: Record<StageId, string>;
   enterStage: string;
   duration: string;
   difficulty: string;
   rewards: string;
-  /** `{count}` là số tinh anh của map. */
+  /** `{count}` là số tinh anh của ải. */
   rewardChests: string;
-  gearLater: string;
+  /** Cách nhận rương, hiện khi trỏ vào. */
+  rewardChestsHow: string;
+  /** `{name}` là tên ải mở được. */
+  rewardStage: string;
   foeKinds: Record<'champion' | 'boss', string>;
   /** Mô tả ngắn: đánh thế nào, sợ gì. */
   minions: Record<MinionId, { name: string; text: string }>;
@@ -60,6 +65,8 @@ export interface Strings {
   skipIntro: string;
   stages: Record<StageId, string>;
   playAgain: string;
+  /** Nút ở bảng thắng, vào thẳng ải kế trong chương. */
+  nextStage: string;
   toMenu: string;
   victory: string;
   victoryText: string;
@@ -280,10 +287,10 @@ const vi: Strings = {
   start: 'Bắt đầu',
   loading: 'Đang tải...',
   loadFailedShared: 'Không tải được một số hình nhân vật và yêu ma. Hãy kiểm tra mạng rồi thử lại.',
-  loadFailedStage: 'Không tải được hình của map này. Hãy kiểm tra mạng rồi thử lại.',
+  loadFailedStage: 'Không tải được hình của ải này. Hãy kiểm tra mạng rồi thử lại.',
   retry: 'Thử lại',
   playAnyway: 'Chơi với hình đơn giản',
-  chooseStage: 'Chọn map',
+  chooseStage: 'Chọn Ải',
   worldMap: 'Bản đồ các chương',
   regions: {
     chapter_1: { name: 'Phàm nhân cầu đạo', text: 'Một thiếu niên thôn quê bước vào con đường tu tiên.' },
@@ -293,19 +300,25 @@ const vi: Strings = {
     chapter_5: { name: 'Trở về', text: 'Trở lại Chu Tước quốc để đòi món nợ năm xưa.' },
     practice: { name: 'Luyện tập', text: 'Trận ngắn để làm quen, nằm ngoài cốt truyện.' },
   },
-  comingSoon: 'Sắp có',
+  comingSoon: 'Sắp ra mắt',
   stageStates: { locked: 'Chưa mở', new: 'Chưa thắng', won: 'Đã thắng' },
   stageTexts: {
     rung_thon: 'Đường tới tiên môn đi qua cánh rừng cạnh thôn. Đêm nay bầy sói không tru, chúng đang chờ.',
     stage_1: 'Hậu sơn Hằng Nhạc phái bị phong từ lâu. Phong ấn đã nứt, yêu khí tràn ra khắp sân đá.',
     trial: 'Ảo trận của môn phái. Yêu ma trong đây là giả, nhưng đòn đánh vẫn rất đau.',
   },
-  enterStage: 'Vào map',
+  stageLines: {
+    rung_thon: 'Đêm nay bầy sói không tru, chúng đang chờ.',
+    stage_1: 'Phong ấn đã nứt, yêu khí tràn khắp sân đá.',
+    trial: 'Yêu ma là ảo ảnh, nhưng đòn đánh vẫn rất đau.',
+  },
+  enterStage: 'Vào Ải',
   duration: 'Thời lượng',
   difficulty: 'Độ khó',
   rewards: 'Phần thưởng',
-  rewardChests: '{count} rương từ tinh anh',
-  gearLater: 'Đồ rơi và lực chiến đề xuất: sắp có',
+  rewardChests: '{count} Rương Tinh Anh',
+  rewardChestsHow: 'Hạ tinh anh để nhận rương',
+  rewardStage: 'Mở khoá: {name}',
   foeKinds: { champion: 'Tinh anh', boss: 'Boss' },
   minions: {
     am_hon: { name: 'Âm Hồn', text: 'Yếu nhưng đông và nhanh. Đừng để bị vây.' },
@@ -322,6 +335,7 @@ const vi: Strings = {
   skipIntro: 'Nhấn phím bất kỳ để bỏ qua',
   stages: { rung_thon: 'Rừng gần thôn', stage_1: 'Hậu sơn', trial: 'Luyện tập' },
   playAgain: 'Chơi lại',
+  nextStage: 'Ải tiếp theo',
   toMenu: 'Về màn hình chính',
   victory: 'Chiến thắng',
   victoryText: '{name} đã bị tiêu diệt.',
@@ -379,7 +393,7 @@ const vi: Strings = {
   loadout: 'Bộ kỹ năng',
   loadoutHint: 'Chọn chiêu cho phím {key}',
   startingSkill: 'Khởi đầu',
-  bagHint: 'Thẻ lên cấp chỉ ra kỹ năng trong bộ này. Để trống ô vẫn vào màn được.',
+  bagHint: 'Thẻ lên cấp chỉ ra kỹ năng trong bộ này. Để trống ô vẫn vào ải được.',
   bagFull: 'Bộ đã đầy. Bỏ bớt một kỹ năng để đổi.',
   autoFill: 'Tự điền',
   resetBag: 'Đặt lại',
@@ -555,13 +569,13 @@ const vi: Strings = {
   lastPlayed: 'Chơi lần cuối',
   notPersistent: 'Trình duyệt đang chặn việc lưu. Kỷ lục và cài đặt sẽ mất khi đóng trang.',
   records: 'Kỷ lục',
-  noRecords: 'Chưa có kỷ lục ở màn này.',
+  noRecords: 'Chưa có kỷ lục ở ải này.',
   recordKinds: { fastestWin: 'Thắng nhanh nhất', longestRun: 'Sống lâu nhất', mostKills: 'Diệt nhiều nhất' },
   wins: 'Số lần thắng',
   newRecord: 'Kỷ lục mới:',
   newSkills: 'Kỹ năng vừa mở:',
-  newStages: 'Map vừa mở:',
-  assisted: 'Ván này đã dùng công cụ Debug nên không tính kỷ lục và không mở kỹ năng hay map.',
+  newStages: 'Ải vừa mở:',
+  assisted: 'Ván này đã dùng công cụ Debug nên không tính kỷ lục và không mở kỹ năng hay ải.',
   damageTitle: 'Sát thương',
   damageShare: 'Tỉ lệ',
   damagePerSecond: 'Mỗi giây',
@@ -578,10 +592,10 @@ const en: Strings = {
   start: 'Start',
   loading: 'Loading...',
   loadFailedShared: 'Some character and demon art could not be loaded. Check your connection and try again.',
-  loadFailedStage: 'The art for this map could not be loaded. Check your connection and try again.',
+  loadFailedStage: 'The art for this stage could not be loaded. Check your connection and try again.',
   retry: 'Try again',
   playAnyway: 'Play with simple art',
-  chooseStage: 'Choose a map',
+  chooseStage: 'Choose a Stage',
   worldMap: 'Map of the chapters',
   regions: {
     chapter_1: { name: 'A Mortal Seeks the Dao', text: 'A village boy takes his first step on the path of cultivation.' },
@@ -598,12 +612,18 @@ const en: Strings = {
     stage_1: 'The back mountain of the Heng Yue Sect was sealed long ago. The seal has cracked, and demonic energy floods the court.',
     trial: 'An illusion array of the sect. The demons here are not real, but their blows still hurt.',
   },
-  enterStage: 'Enter',
+  stageLines: {
+    rung_thon: 'Tonight the wolves do not howl. They are waiting.',
+    stage_1: 'The seal has cracked, and demonic energy floods the court.',
+    trial: 'The demons are illusions, but their blows still hurt.',
+  },
+  enterStage: 'Enter Stage',
   duration: 'Length',
   difficulty: 'Difficulty',
   rewards: 'Rewards',
-  rewardChests: 'Champion chests: {count}',
-  gearLater: 'Gear drops and suggested power: coming soon',
+  rewardChests: 'Champion Chest ×{count}',
+  rewardChestsHow: 'Defeat champions to earn chests',
+  rewardStage: 'Unlocks: {name}',
   foeKinds: { champion: 'Champion', boss: 'Boss' },
   minions: {
     am_hon: { name: 'Wraith', text: 'Weak, but fast and many. Do not get surrounded.' },
@@ -620,6 +640,7 @@ const en: Strings = {
   skipIntro: 'Press any key to skip',
   stages: { rung_thon: 'Village Woods', stage_1: 'Back Mountain', trial: 'Training' },
   playAgain: 'Play again',
+  nextStage: 'Next stage',
   toMenu: 'Main menu',
   victory: 'Victory',
   victoryText: '{name} has fallen.',
@@ -858,7 +879,7 @@ const en: Strings = {
   wins: 'Wins',
   newRecord: 'New record:',
   newSkills: 'Skills unlocked:',
-  newStages: 'Map unlocked:',
+  newStages: 'Stage unlocked:',
   assisted: 'Debug tools were used, so this run does not count for records or unlock skills or maps.',
   damageTitle: 'Damage',
   damageShare: 'Share',

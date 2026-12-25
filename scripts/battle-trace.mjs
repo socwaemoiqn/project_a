@@ -146,6 +146,9 @@ const trace = async (name) => {
   await page.evaluate(async () => {
     const url = performance.getEntriesByType('resource').map((entry) => entry.name).find((entry) => entry.includes('SandboxEngine.ts'));
     const { SandboxEngine } = await import(url);
+    // Giữ boss ba giai đoạn ở Luyện tập, để vết boss so được với mốc cũ.
+    const { STAGES } = await import(performance.getEntriesByType('resource').map((entry) => entry.name).find((entry) => entry.includes('/data/stages.ts')));
+    STAGES.trial.boss = 'cuu_u_yeu_vuong';
     const report = SandboxEngine.prototype.reportTelemetry;
     SandboxEngine.prototype.reportTelemetry = function (dt) {
       window.engine = this;

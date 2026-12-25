@@ -258,12 +258,17 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/sandbox/BossIntro.ts', 'src/data/locale.ts', 'src/styles/global.css'],
   },
   'src/components/StageDialog.tsx': {
-    summary: 'Bảng chọn map: bản đồ các chương, thẻ từng map, câu dẫn, độ khó, phần thưởng, và danh sách quái kèm hình.',
-    tweaks: ['Hình núi và mây trên bản đồ: WorldArt.', 'Cỡ bản đồ, huy hiệu, ô hình quái: .world-map, .world-region, .foe-portrait trong global.css.'],
-    related: ['src/data/regions.ts', 'src/components/stageInfo.ts', 'src/data/locale.ts', 'src/components/MenuScreens.tsx'],
+    summary: 'Bảng Chọn Ải: thẻ từng ải, câu dẫn, độ khó, thẻ phần thưởng, danh sách quái kèm hình và nút Vào Ải.',
+    tweaks: ['Màu nhãn tinh anh, boss và ô hình quái: .foe-list, .foe-portrait trong global.css.', 'Vệt sáng trên nút Vào Ải: .stage-sheen trong global.css.', 'Câu dẫn ngắn: stageLines trong locale.ts.'],
+    related: ['src/components/WorldMap.tsx', 'src/data/regions.ts', 'src/components/stageInfo.ts', 'src/data/locale.ts', 'src/components/MenuScreens.tsx'],
+  },
+  'src/components/WorldMap.tsx': {
+    summary: 'Bản đồ năm chương trong bảng Chọn Ải: núi, đường đi, đốm sáng, ổ khoá của chương chưa ra mắt.',
+    tweaks: ['Núi lệch theo chuột bao nhiêu: PARALLAX.', 'Số đốm sáng và tốc độ: MOTE_COUNT, MOTE_SECONDS.', 'Vòng sáng ở chương đang xem: region-pulse trong global.css.'],
+    related: ['src/data/regions.ts', 'src/components/StageDialog.tsx', 'src/styles/global.css'],
   },
   'src/components/stageInfo.ts': {
-    summary: 'Suy ra thông tin của một map từ dữ liệu: danh sách quái, độ khó, phần thưởng, đã thắng chưa.',
+    summary: 'Suy ra thông tin của một map từ dữ liệu: danh sách quái, độ khó, phần thưởng, đã thắng chưa, ải kế tiếp.',
     tweaks: ['Cách tính độ khó hiện trên bảng: rateStage. Chỉ để hiển thị, không đổi trận đấu.'],
     related: ['src/data/stages.ts', 'src/data/unlocks.ts', 'src/components/StageDialog.tsx'],
   },
@@ -288,7 +293,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/components/MenuScreens.tsx', 'src/data/locale.ts'],
   },
   'src/components/MenuScreens.tsx': {
-    summary: 'Màn hình bắt đầu (chọn nhân vật và bộ kỹ năng, mở bảng chọn map, xem kỷ lục, mở ô lưu, cài đặt và nhật ký thay đổi), và bảng tổng kết khi thắng hoặc thua.',
+    summary: 'Màn hình bắt đầu (chọn nhân vật và bộ kỹ năng, mở bảng Chọn Ải, xem kỷ lục, mở ô lưu, cài đặt và nhật ký thay đổi), và bảng tổng kết khi thắng hoặc thua.',
     tweaks: [
       'Chờ bao lâu bảng tổng kết mới nhận bấm: INPUT_DELAY.',
       'Tên game và câu chữ: title, tagline, victory, gameOver trong locale.ts.',

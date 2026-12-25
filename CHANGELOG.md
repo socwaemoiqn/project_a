@@ -4,6 +4,15 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.56.0 - 2026-12-25 21:42 - Bảng Chọn Ải mới
+
+- [Giao diện] Bảng chọn map đổi tên thành Chọn Ải và gọn hơn: chương chưa ra mắt có ổ khoá, phần thưởng thành các thẻ nhỏ, trỏ vào để xem cách mở.
+- [Giao diện] Tinh anh có nhãn vàng, boss có nhãn và nền đỏ. Nút Vào Ải là biển son lớn như nút Bắt đầu.
+- [Giao diện] Bản đồ có đốm sáng trôi dọc đường đi, vòng sáng ở chương đang xem và núi lệch nhẹ theo chuột. Đổi ải thì danh sách quái trượt vào lần lượt.
+- [Tính năng] Thắng một ải thì có nút Ải tiếp theo để đi thẳng vào ải kế.
+- [Giao diện] Xem ải khác trong bảng không còn làm đổi ải đang chọn ở menu. Ải đã thắng ghi thời gian thắng nhanh nhất.
+- [Cân bằng] Boss của Luyện tập là Yêu Lang Vương thay cho Cửu U Yêu Vương.
+
 ## 0.55.0 - 2026-12-25 21:22 - Bản đồ chọn map, màn hình loading và cảnh boss
 
 - [Tính năng] Chọn map trên bản đồ lớn có năm chương. Chương 1 "Phàm nhân cầu đạo" đã mở với Rừng gần thôn và Hậu sơn, các chương sau ghi "Sắp có". Luyện tập có chỗ riêng.

@@ -81,11 +81,17 @@ Máy chơi thử, Phàm Nhân, bộ kỹ năng của người mới, 4 ván mỗ
 - Trong cảnh boss cả trận đứng yên, nên người chơi không thể mất máu. Phím bấm trong nửa giây đầu không tính là bỏ qua, vì người chơi đang đánh dở.
 - Câu thoại của boss để ở `quote` trong `locale.ts`, hiện chưa điền.
 
+### Chỉnh sau đợt 3 (0.56.0)
+
+- Bảng chọn map đổi tên thành Chọn Ải, ít chữ hơn. Bỏ dòng giữ chỗ cho lực chiến và đồ rơi, Phase 9B thêm lại khi có số thật.
+- Thắng ải thì có nút sang ải kế. Luyện tập dùng Yêu Lang Vương, để boss Hậu sơn không bị gặp sớm.
+- Người dùng quyết định giữ nguyên độ khó Hậu sơn.
+
 ## Tiêu chí xong
 
 - Đổi qua lại giữa hai map nhiều lần, bộ nhớ GPU không tăng dần.
 - Thêm map mới chỉ cần thêm dữ liệu và chữ, không sửa engine.
-- Cả hai map đạt mục tiêu của máy chơi thử. **Chưa đạt ở Hậu sơn:** 3 ván mỗi kiểu, người chạy và đánh chết 34 lần mỗi 10 phút (mục tiêu 3 đến 14), hạ boss 108 giây (mục tiêu 35 đến 80). Bản 0.54.0 cũng vậy (31 lần, 138 giây), nên không phải do đợt 3. Chờ người dùng quyết định có giảm độ khó không.
+- Cả hai map đạt mục tiêu của máy chơi thử. **Chưa đạt ở Hậu sơn:** 3 ván mỗi kiểu, người chạy và đánh chết 34 lần mỗi 10 phút (mục tiêu 3 đến 14), hạ boss 108 giây (mục tiêu 35 đến 80). Bản 0.54.0 cũng vậy (31 lần, 138 giây), nên không phải do đợt 3. Người dùng quyết định giữ nguyên.
 
 ## Cần chốt
 

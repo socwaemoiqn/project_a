@@ -25,6 +25,10 @@ async function openGame(page) {
     while (!find('SandboxEngine.ts') || !find('Enemy.ts')) await new Promise((resolve) => setTimeout(resolve, 20));
     const { SandboxEngine } = await import(find('SandboxEngine.ts'));
     const { Enemy } = await import(find('/Enemy.ts'));
+    // Luyện tập dùng boss nhỏ, còn các bài ở đây cần boss đủ ba giai đoạn.
+    const { STAGES } = await import(find('/data/stages.ts'));
+    window.trialBoss = STAGES.trial.boss;
+    STAGES.trial.boss = 'cuu_u_yeu_vuong';
     const report = SandboxEngine.prototype.reportTelemetry;
     SandboxEngine.prototype.reportTelemetry = function (dt) {
       window.engine = this;
@@ -74,7 +78,7 @@ const pressStart = async (page) => {
   await page.click('.start-menu .primary');
   await page.waitForFunction(() => window.engine.run.phase === 'PLAYING');
 };
-/** Mở bảng chọn map rồi bấm vào một vùng, và một map trong vùng đó nếu có. */
+/** Mở bảng Chọn Ải rồi bấm vào một vùng, và một ải trong vùng đó nếu có. */
 const chooseStage = async (page, region, stage) => {
   await page.click('.stage-button');
   await page.click(`[data-region="${region}"]`);
@@ -1199,6 +1203,7 @@ test('ngắm: E và chuột trái theo con trỏ, U và J theo hướng đi, có
       player.position.set(0, 0, 0);
       input.setVirtualMove(1, 0);
       dragon.reset();
+      cancelAnimationFrame(engine.frame); // `drive` chạy tiếp, nên máy bận cũng không làm trận đi trước lúc đo.
     });
     await page.keyboard.press(key);
     return page.evaluate(() => {
@@ -1820,8 +1825,8 @@ test('lưu: tải lại trang vẫn giữ cài đặt, màn đã chọn và kỷ
   await page.locator('#setting-shake').fill('0');
   await page.keyboard.press('Escape');
   await chooseStage(page, 'practice');
-  await page.keyboard.press('Escape');
-  await pressStart(page);
+  await page.click('.stage-enter');
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING');
   await page.evaluate(() => { engine.player.invulnerable = 1e6; window.drive(20); });
   await lose(page);
   await page.reload();
@@ -1991,8 +1996,9 @@ test('mở map: người mới chỉ vào được Rừng và Luyện tập, th�
   assert.deepEqual(await states(), ['rung_thon:new', 'stage_1:locked']);
   assert.match(await page.locator('.stage-enter').textContent(), /Thắng Rừng gần thôn để mở/);
   await page.click('.stage-enter', { force: true });
+  await page.click('[data-region="practice"]');
   await page.keyboard.press('Escape');
-  assert.match(await page.locator('.stage-button').textContent(), /Rừng gần thôn/, 'xem map còn khoá không làm đổi map đang chọn');
+  assert.match(await page.locator('.stage-button').textContent(), /Rừng gần thôn/, 'chỉ xem thì không đổi ải đang chọn');
   await page.evaluate(() => engine.bus.emit('cmd:start', { stage: 'stage_1' }));
   await page.waitForTimeout(400);
   assert.equal(await look(page, () => engine.run.phase), 'MENU', 'màn còn khoá thì engine cũng không cho vào');
@@ -2001,11 +2007,27 @@ test('mở map: người mới chỉ vào được Rừng và Luyện tập, th�
   await win(page);
   const summary = await page.locator('.summary').textContent();
   assert.match(summary, /Yêu Lang Vương đã bị tiêu diệt/);
-  assert.match(summary, /Map vừa mở: Hậu sơn/);
+  assert.match(summary, /Ải vừa mở: Hậu sơn/);
+  assert.deepEqual(await page.locator('.summary-actions button').allTextContents(), ['Ải tiếp theo', 'Chơi lại', 'Về màn hình chính']);
+  await page.waitForTimeout(450);
+  await page.click('.summary-actions .primary');
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.run.stage === 'stage_1');
+  assert.equal(await look(page, () => engine.arena.group.children[0].name), 'arenaModel');
+  assert.equal(await page.locator('.summary').count(), 0);
+  await win(page);
+  assert.equal(await page.locator('.summary-actions button').count(), 2, 'ải cuối thì không có nút ải tiếp theo');
+  await page.evaluate(() => {
+    const key = Object.keys(localStorage).find((name) => name.endsWith('slot-1'));
+    const save = JSON.parse(localStorage.getItem(key));
+    save.data.milestones = save.data.milestones.filter((id) => id !== 'stage:stage_1');
+    delete save.data.records.stage_1;
+    localStorage.setItem(key, JSON.stringify(save));
+  });
   await page.reload();
   await openGame(page);
   await chooseStage(page, 'chapter_1');
   assert.deepEqual(await states(), ['rung_thon:won', 'stage_1:new']);
+  assert.match(await page.locator('[data-stage="rung_thon"]').innerText(), /Đã thắng · \d+:\d\d/);
   await page.click('.stage-enter'); // Bấm vào chương là chọn sẵn map cần đánh tiếp.
   await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.run.stage === 'stage_1');
 });
@@ -2019,7 +2041,7 @@ test('mở map: ô lưu cũ đã thắng Hậu sơn thì không bị khoá lại
   assert.equal(await page.locator('.stage-card[data-state="locked"]').count(), 0);
 });
 
-test('chọn map: đủ sáu vùng, chương chưa có map thì báo sắp có, map có hình và mô tả của mọi quái', async (page) => {
+test('chọn ải: đủ sáu vùng, chương chưa có ải thì khoá, ải có hình và mô tả của mọi quái, lời chú hiện khi trỏ vào', async (page) => {
   await page.click('.stage-button');
   assert.equal(await page.locator('.world-region').count(), 6);
   assert.equal(await page.locator('.world-region[data-empty]').count(), 4);
@@ -2028,6 +2050,16 @@ test('chọn map: đủ sáu vùng, chương chưa có map thì báo sắp có, 
     ['minion', 'Âm Hồn', true], ['minion', 'Yêu Lang', true], ['minion', 'Độc Chu', true],
     ['champion', 'Độc Chu Vương', true], ['boss', 'Yêu Lang Vương', true],
   ]);
+  const isHinted = (selector) => page.waitForFunction((css) => getComputedStyle(document.querySelector(css)).opacity === '1', `${selector} > .hint`);
+  await page.focus('.reward-chips li:nth-child(1)');
+  await page.keyboard.press('Tab');
+  await isHinted('.reward-chips li:nth-child(2)');
+  await page.hover('[data-region="chapter_2"]');
+  await isHinted('[data-region="chapter_2"]');
+  // Danh sách cũ mờ đi rồi phải biến mất hẳn.
+  await page.click('[data-stage="stage_1"]');
+  await page.waitForFunction(() => document.querySelectorAll('.foe-list').length === 1 && document.querySelectorAll('.foe-list li').length === 7);
+  assert.equal(await look(page, () => window.trialBoss), 'yeu_lang_vuong');
   await page.click('[data-region="chapter_2"]');
   assert.deepEqual([await page.locator('.stage-enter').count(), await page.locator('.stage-card').count()], [0, 0]);
   // Dùng được bằng bàn phím.
@@ -2061,20 +2093,40 @@ const summonBoss = async (page) => {
 };
 
 test('cảnh boss: khoảng hai giây, camera tới boss, trận đứng yên, không mất máu, rồi trả điều khiển', async (page) => {
+  // Ghi từ trong trang theo từng frame, để máy bận cũng không làm lệch lúc đo.
+  await page.evaluate(() => {
+    const seen = window.seen = { states: new Set(), closest: Infinity, from: 0, to: 0 };
+    const watch = () => {
+      const { intro, player, difficulty, view, boss } = engine;
+      if (intro.isPlaying) {
+        seen.states.add([player.currentHp, difficulty.time, player.position.x].join());
+        seen.closest = Math.min(seen.closest, view.focus.distanceTo(boss.current.position));
+        if (!seen.from && document.querySelector('.boss-intro')) {
+          seen.from = performance.now();
+          seen.text = document.querySelector('.boss-intro').innerText;
+          // Bấm ngay lúc đầu không được tính là bỏ qua.
+          window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyD', key: 'd', bubbles: true }));
+        }
+      } else if (seen.from) {
+        seen.to = performance.now();
+        seen.x = player.position.x;
+        return;
+      }
+      requestAnimationFrame(watch);
+    };
+    requestAnimationFrame(watch);
+  });
   await summonBoss(page);
-  assert.match(await page.locator('.boss-intro').innerText(), /Kẻ phá phong ấn Cửu U[\s\S]*Cửu U Yêu Vương/);
-  const read = () => look(page, () => ({ hp: engine.player.currentHp, time: engine.difficulty.time, x: engine.player.position.x, isPlaying: engine.intro.isPlaying }));
-  const before = await read();
-  const from = Date.now();
-  await page.keyboard.down('d'); // Bấm ngay lúc đầu không được tính là bỏ qua.
-  await page.waitForTimeout(1200);
-  const during = await read();
-  assert.deepEqual(during, { ...before, isPlaying: true });
-  assert.ok(await look(page, () => engine.view.focus.distanceTo(engine.boss.current.position) < 0.5), 'camera chưa tới boss');
-  await page.waitForFunction(() => !engine.intro.isPlaying);
-  const seconds = (Date.now() - from) / 1000;
+  await page.waitForFunction(() => window.seen.to > 0);
+  const seen = await page.evaluate(() => ({ ...window.seen, states: [...window.seen.states] }));
+  assert.match(seen.text, /Kẻ phá phong ấn Cửu U[\s\S]*Cửu U Yêu Vương/);
+  assert.equal(seen.states.length, 1, `máu, giờ hoặc chỗ đứng đã đổi: ${seen.states.join(' | ')}`);
+  assert.ok(seen.closest < 0.5, 'camera chưa tới boss');
+  const seconds = (seen.to - seen.from) / 1000;
   assert.ok(seconds > 1.6 && seconds < 3.5, `cảnh dài ${seconds} giây`);
-  await page.waitForFunction((x) => engine.player.position.x > x + 0.3, before.x);
+  // Hết cảnh thì phím lại điều khiển được nhân vật.
+  await page.keyboard.down('d');
+  await page.waitForFunction((x) => engine.player.position.x > x + 0.3, seen.x);
   assert.equal(await page.locator('.boss-intro').count(), 0);
 });
 
