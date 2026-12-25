@@ -4,6 +4,12 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.51.1 - 2026-12-25 17:07 - Bát Hoang Lục Hợp chậm và rộng hơn
+
+- [Cân bằng] Bát Hoang Lục Hợp hồi chiêu 20 giây thay vì 10, sát thương nổ 120 thay vì 150.
+- [Cân bằng] Trận Bát Hoang Lục Hợp rộng hơn, bán kính 6 thay vì 5. Nhịp dịch chuyển và lúc nối trận chậm lại.
+- [Cân bằng] Yêu ma khựng 0,1 giây khi trúng đòn thay vì 0,16 giây.
+
 ## 0.51.0 - 2026-12-25 16:27 - Chỉnh cỡ HUD và tắt mở mô tả kỹ năng
 
 - [Tính năng] Cài đặt có thêm thanh trượt cỡ HUD trong trận, từ 70% đến 130%. Màn hình hẹp thì tự dừng ở mức còn vừa.

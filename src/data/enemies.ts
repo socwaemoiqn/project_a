@@ -292,7 +292,7 @@ export const HORDE_COMBAT = {
   /** Như trên, nhưng sau một lần đỡ thành công. */
   blockGrace: 0.35,
   /** Quái khựng lại bao lâu khi trúng đòn của người chơi. */
-  stagger: 0.16,
+  stagger: 0.10,
   /** Đỡ trúng đòn hất văng và làm choáng quái đứng quanh, nhưng không gây sát thương. */
   parry: { radius: 1.7, knockback: 9, stun: 0.7 },
   /** Như trên, khi đỡ hoàn hảo. */

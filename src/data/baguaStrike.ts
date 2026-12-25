@@ -10,17 +10,17 @@
  */
 export const BAGUA_STRIKE = {
   /** Tính từ lúc bắt đầu dịch chuyển. */
-  cooldown: 10,
+  cooldown: 20,
   /** Từ tâm trận tới mỗi góc. */
-  radius: 5,
+  radius: 6,
   /** Khoảng nghỉ giữa hai lần dịch chuyển. */
-  blinkInterval: 0.11,
+  blinkInterval: 0.2,
   /** Thời gian các cột nối lại thành trận, tính từ lúc tới góc cuối. */
-  linkTime: 0.32,
+  linkTime: 0.5,
   /** Trận tan trong chừng này giây sau khi nổ. */
   fadeTime: 0.6,
   /** Bất tử thêm chừng này giây kể từ lúc về tâm trận. Trong lúc dịch chuyển thì luôn bất tử. */
   invulnerable: 0.5,
-  blast: { damage: 150, radius: 6, knockback: 11 },
+  blast: { damage: 120, radius: 6, knockback: 11 },
   color: 0xffb23a,
 } as const;
