@@ -193,8 +193,13 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/data/skills.ts': {
     summary: 'Ý nghĩa từng trường và khuôn kiểm tra của skills.json, số ô kỹ năng và kỹ năng khởi đầu của mỗi nhân vật.',
-    tweaks: ['Chỉ số không nằm ở đây mà ở skills.json.', 'Thêm trường mới: khai báo trong interface, rồi thêm vào khuôn SKILL.', 'Số kỹ năng mang theo: SKILL_SLOTS.', 'Ô E và R mở ở cấp mấy: SPECIAL_SLOT_LEVELS. Hai chiêu mặc định: DEFAULT_LOADOUT.', 'Kỹ năng có sẵn lúc đầu: STARTING_SKILL.'],
+    tweaks: ['Chỉ số không nằm ở đây mà ở skills.json.', 'Thêm trường mới: khai báo trong interface, rồi thêm vào khuôn SKILL.', 'Số kỹ năng học được trong một ván: SKILL_SLOTS. Số kỹ năng chọn trước màn: SKILL_BAG_SIZE.', 'Ô E và R mở ở cấp mấy: SPECIAL_SLOT_LEVELS. Hai chiêu mặc định: DEFAULT_LOADOUT.', 'Kỹ năng có sẵn lúc đầu: STARTING_SKILL.'],
     related: ['src/data/skills.json', 'src/schema/dataSchema.ts', 'src/engine/systems/SkillSystem.ts', 'src/engine/systems/UpgradeSystem.ts', 'src/data/locale.ts'],
+  },
+  'src/data/unlocks.ts': {
+    summary: 'Các mốc người chơi đạt được, và kỹ năng nào mở ở mốc nào.',
+    tweaks: ['Đổi cách mở một kỹ năng: SKILL_UNLOCKS, null là có sẵn từ đầu.', 'Thêm loại mốc: MILESTONES, rồi gọi RunFlow.reach lúc đạt và thêm câu chữ trong milestoneText.ts, locale.ts.'],
+    related: ['src/engine/systems/SkillCollection.ts', 'src/engine/sandbox/RunFlow.ts', 'src/engine/core/SaveStore.ts', 'src/components/LoadoutDialog.tsx'],
   },
   'src/data/upgrades.ts': {
     summary: 'Tu vi bị động, trọng số bốc thẻ, lượt đổi thẻ và bỏ qua, và Linh Thạch.',
@@ -247,7 +252,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/components/MenuScreens.tsx', 'src/data/locale.ts'],
   },
   'src/components/MenuScreens.tsx': {
-    summary: 'Màn hình bắt đầu (chọn nhân vật và màn, xem kỷ lục, mở ô lưu, cài đặt và nhật ký thay đổi), và bảng tổng kết khi thắng hoặc thua.',
+    summary: 'Màn hình bắt đầu (chọn nhân vật, màn và bộ kỹ năng, xem kỷ lục, mở ô lưu, cài đặt và nhật ký thay đổi), và bảng tổng kết khi thắng hoặc thua.',
     tweaks: [
       'Chờ bao lâu bảng tổng kết mới nhận bấm: INPUT_DELAY.',
       'Tên game và câu chữ: title, tagline, victory, gameOver trong locale.ts.',
@@ -273,10 +278,15 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Màu từng thẻ: TAG_CLASSES và .tag-* trong global.css.'],
     related: ['src/components/ChangelogDialog.tsx', 'src/dev/ChangelogView.tsx', 'src/styles/global.css'],
   },
+  'src/components/milestoneText.ts': {
+    summary: 'Viết một mốc mở kỹ năng thành lời, ví dụ "Hạ Huyết Lang Vương để mở".',
+    tweaks: ['Câu chữ: milestones trong locale.ts.', 'Loại mốc mới: thêm nơi lấy tên vào NAMES.'],
+    related: ['src/data/unlocks.ts', 'src/components/LoadoutDialog.tsx', 'src/data/locale.ts'],
+  },
   'src/components/LoadoutDialog.tsx': {
-    summary: 'Bảng chọn hai chiêu mang theo cho phím E và R, mở từ màn hình bắt đầu. Bấm chiêu đang ở ô kia thì hai ô đổi chỗ.',
-    tweaks: ['Hình dáng: các class .loadout-* trong global.css.', 'Mô tả từng chiêu: specialTexts trong locale.ts.'],
-    related: ['src/components/MenuScreens.tsx', 'src/components/specialInfo.ts', 'src/data/skills.ts', 'src/engine/sandbox/RunFlow.ts'],
+    summary: 'Bảng chọn bộ kỹ năng trước màn, mở từ màn hình bắt đầu: hai chiêu cho phím E và R, và bộ kỹ năng thường. Kỹ năng còn khoá thì hiện cách mở.',
+    tweaks: ['Hình dáng: các class .loadout-* và .bag-* trong global.css.', 'Mô tả từng chiêu: specialTexts trong locale.ts.', 'Số ô kỹ năng thường: SKILL_BAG_SIZE trong skills.ts.', 'Kỹ năng nào mở bằng gì: SKILL_UNLOCKS trong unlocks.ts.'],
+    related: ['src/data/unlocks.ts', 'src/components/milestoneText.ts', 'src/components/MenuScreens.tsx', 'src/components/specialInfo.ts', 'src/data/skills.ts', 'src/engine/sandbox/RunFlow.ts'],
   },
   'src/components/specialInfo.ts': {
     summary: 'Hồi chiêu, sát thương và lời mô tả của các chiêu tự chọn, lấy số thẳng từ file dữ liệu. Dùng cho bảng chọn chiêu và bảng chỉ số.',
@@ -527,7 +537,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/music.ts', 'src/engine/core/AudioSFX.ts', 'src/engine/sandbox/SandboxEngine.ts'],
   },
   'src/engine/core/SaveStore.ts': {
-    summary: 'Nơi duy nhất đọc ghi localStorage: cài đặt, các ô lưu và kỷ lục. Có số phiên bản, và giữ bản sao khi gặp dữ liệu hỏng.',
+    summary: 'Nơi duy nhất đọc ghi localStorage: cài đặt, các ô lưu, kỷ lục, bộ kỹ năng và các mốc đã đạt. Có số phiên bản, và giữ bản sao khi gặp dữ liệu hỏng.',
     tweaks: [
       'Đổi cấu trúc hoặc đổi mã đã lưu: thêm một bước nâng cấp vào cuối SLOT_MIGRATIONS hoặc SETTINGS_MIGRATIONS.',
       'Thêm dữ liệu vào ô lưu: thêm vào SaveData và readSave, có giá trị mặc định cho bản lưu cũ.',
@@ -810,6 +820,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Giao diện chung của mọi hệ thống gameplay: update, reset và dispose.',
     related: ['src/engine/sandbox/SandboxEngine.ts'],
   },
+  'src/engine/systems/SkillCollection.ts': {
+    summary: 'Luật của kho kỹ năng: từ các mốc đã đạt suy ra kỹ năng đã mở, và chỉnh bộ mang vào ván cho hợp lệ.',
+    tweaks: ['Cách mở từng kỹ năng nằm ở unlocks.ts, số ô và bộ mặc định nằm ở skills.ts.'],
+    related: ['src/data/unlocks.ts', 'src/data/skills.ts', 'src/engine/sandbox/RunFlow.ts'],
+  },
   'src/engine/systems/UpgradeSystem.ts': {
     summary: 'Luật lên cấp: cộng XP, bốc thẻ theo trọng số, đổi thẻ, bỏ qua, mở thẻ tối thượng, giữ cấp của kỹ năng và tu vi, mở kỹ năng đặc biệt theo cấp.',
     tweaks: ['Mọi con số nằm trong upgrades.ts và skills.ts.'],
@@ -878,8 +893,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/systems/GameSystem.ts', 'src/engine/sandbox/RunFlow.ts', 'src/engine/sandbox/CameraRig.ts', 'src/engine/sandbox/PlayerActions.ts', 'src/engine/core/EventBus.ts'],
   },
   'src/engine/sandbox/RunFlow.ts': {
-    summary: 'Luồng của một ván: menu, chơi, tạm dừng, chọn thẻ, thắng, thua, kỷ lục và chơi lại.',
-    tweaks: ['Hiện bảng tổng kết sau bao lâu: BOSS_FLOW trong stages.ts.', 'Hồi máu khi bỏ qua hoặc hết thẻ: SKIP_HEAL, MAXED_HEAL trong upgrades.ts.'],
+    summary: 'Luồng của một ván: menu, chơi, tạm dừng, chọn thẻ, thắng, thua, kỷ lục, mốc mở kỹ năng và chơi lại.',
+    tweaks: ['Lúc nào thì đạt một mốc: các chỗ gọi reach.', 'Hiện bảng tổng kết sau bao lâu: BOSS_FLOW trong stages.ts.', 'Hồi máu khi bỏ qua hoặc hết thẻ: SKIP_HEAL, MAXED_HEAL trong upgrades.ts.'],
     related: ['src/engine/sandbox/SandboxEngine.ts', 'src/engine/core/SaveStore.ts', 'src/engine/systems/UpgradeSystem.ts'],
   },
   'src/engine/sandbox/CameraRig.ts': {

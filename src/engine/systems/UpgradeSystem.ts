@@ -55,6 +55,8 @@ export class UpgradeSystem {
   private settledLevel = 1;
   /** Hai chiêu mang theo. Là lựa chọn của người chơi chứ không phải trạng thái của ván, nên `reset` không đụng tới. */
   loadout: SpecialLoadout = DEFAULT_LOADOUT;
+  /** Bộ kỹ năng thường mang vào màn: kỹ năng mới chỉ bốc trong đây. Cũng là lựa chọn của người chơi như `loadout`. */
+  bag: readonly SkillId[] = SKILL_IDS;
 
   /** @param stats tu vi là một nguồn của bảng này, tên là `passives` */
   constructor(preset: PresetId, private readonly difficulty: DifficultySystem, private readonly stats: StatSheet) {
@@ -197,7 +199,7 @@ export class UpgradeSystem {
       const { levels, ultimate } = SKILLS[id];
       const choice: UpgradeChoice = { kind: 'skill', id, level: level + 1 };
       if (level === 0) {
-        if (hasFreeSlot) cards.push({ choice, weight: SKILL_WEIGHT.unlock });
+        if (hasFreeSlot && this.bag.includes(id)) cards.push({ choice, weight: SKILL_WEIGHT.unlock });
       } else if (level < levels.length) {
         cards.push({ choice, weight: SKILL_WEIGHT.upgrade });
       } else if (level === levels.length && this.passiveLevels[ultimate.passive] >= ULTIMATE_PASSIVE_LEVEL) {

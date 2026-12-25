@@ -1,11 +1,12 @@
 /**
- * @file Luồng của một ván: menu, chơi, tạm dừng, chọn thẻ lên cấp, mở rương, thắng, thua, kỷ lục và chơi lại.
+ * @file Luồng của một ván: menu, chơi, tạm dừng, chọn thẻ lên cấp, mở rương, thắng, thua, kỷ lục, mốc mở kỹ năng và chơi lại.
  * `SandboxEngine` gọi theo lệnh từ UI và hỏi `isFrozen` để dừng mô phỏng. Báo ra UI qua `EventBus`, lưu kỷ lục qua `SaveStore`.
  */
 import { DEFAULT_PRESET, SELECTABLE_PRESETS, type PresetId } from '../../data/characterConfig';
 import { CHEST_TIERS, rollChestTier } from '../../data/chests';
-import { DEFAULT_LOADOUT, type SpecialLoadout } from '../../data/skills';
+import { DEFAULT_LOADOUT, type SkillId, type SpecialLoadout } from '../../data/skills';
 import { BOSS_FLOW, DEFAULT_STAGE, STAGES, type StageId } from '../../data/stages';
+import { SKILL_UNLOCKS, type CollectibleId, type MilestoneId } from '../../data/unlocks';
 import { MAXED_HEAL, SKIP_HEAL, type UpgradeChoice } from '../../data/upgrades';
 import type { CharacterController } from '../character/CharacterController';
 import type { AudioSFX } from '../core/AudioSFX';
@@ -15,6 +16,7 @@ import type { RunEvents } from '../core/RunEvents';
 import type { SaveStore } from '../core/SaveStore';
 import type { CombatSystem } from '../systems/CombatSystem';
 import type { DifficultySystem } from '../systems/DifficultySystem';
+import { fitLoadout, fitSkills, listUnlocked } from '../systems/SkillCollection';
 import type { UpgradeSystem } from '../systems/UpgradeSystem';
 
 export interface RunFlowContext {
@@ -37,15 +39,20 @@ export interface RunChoice {
   preset: PresetId;
   stage: StageId;
   loadout: SpecialLoadout;
+  /** Null là chưa tự chọn. */
+  skills: readonly SkillId[] | null;
+  milestones: readonly MilestoneId[];
 }
 
-/** Nhân vật, màn và hai chiêu của ô đang dùng. Nhân vật đang bị ẩn thì về mặc định. */
+/** Nhân vật, màn, bộ kỹ năng và các mốc của ô đang dùng. Nhân vật đang bị ẩn thì về mặc định. */
 export function loadChoice(saves: SaveStore): RunChoice {
   const save = saves.loadSlot(saves.activeSlot);
   return {
     preset: save && SELECTABLE_PRESETS.includes(save.preset) ? save.preset : DEFAULT_PRESET,
     stage: save?.stage ?? DEFAULT_STAGE,
     loadout: save?.loadout ?? DEFAULT_LOADOUT,
+    skills: save?.skills ?? null,
+    milestones: save?.milestones ?? [],
   };
 }
 
@@ -72,14 +79,24 @@ export class RunFlow {
   private waitingChests = 0;
   private openingChest = false;
   private chestTurn = 0;
+  /** Bộ kỹ năng thường đúng như người chơi chọn. Bộ thật sự mang vào ván là `UpgradeSystem.bag`. */
+  private chosenSkills: readonly SkillId[] | null;
+  private milestones: readonly MilestoneId[];
+  /** Mở được trong ván này, để bảng tổng kết báo. */
+  private newlyUnlocked: CollectibleId[] = [];
 
-  constructor(private readonly context: RunFlowContext, { stage, loadout }: Pick<RunChoice, 'stage' | 'loadout'>) {
+  constructor(private readonly context: RunFlowContext, { stage, loadout, skills, milestones }: RunChoice) {
     this.currentStage = stage;
+    this.chosenSkills = skills;
+    this.milestones = milestones;
     this.applyLoadout(loadout);
     context.events.on('xp:collected', (xp) => this.addXp(xp));
     // Trận boss dài, nên thẻ lẻ phải được dùng trước khi vào trận.
     context.events.on('boss:warned', () => { this.cardsRequested = context.upgrades.hasPending; });
     context.events.on('chest:collected', () => { this.waitingChests++; });
+    context.events.on('enemy:killed', ({ championId }) => {
+      if (championId && this.isRunning) this.reach(`champion:${championId}`);
+    });
   }
 
   get phase(): FlowPhase {
@@ -111,10 +128,11 @@ export class RunFlow {
 
   /** Bắt đầu ván mới ở màn này. Đang chơi dở thì bỏ ván cũ. */
   start(stage: StageId = this.currentStage): void {
-    const { saves, player, difficulty, upgrades: { loadout } } = this.context;
+    const { saves, player, difficulty, upgrades } = this.context;
     const preset = player.preset.id;
     this.currentStage = stage;
-    saves.rememberChoice(saves.activeSlot, { preset, stage, loadout });
+    this.refreshLoadout();
+    saves.rememberChoice(saves.activeSlot, { preset, stage, loadout: upgrades.loadout, skills: this.chosenSkills });
     this.emitSave();
     difficulty.load(STAGES[stage]);
     this.reset(preset);
@@ -123,20 +141,29 @@ export class RunFlow {
 
   openMenu(): void {
     this.reset(this.context.player.preset.id);
+    this.refreshLoadout();
     this.setPhase('MENU');
   }
 
   /** Đổi nhân vật. Mỗi nhân vật có kỹ năng khởi đầu riêng, nên đang chơi thì ván phải bắt đầu lại. */
   changePreset(preset: PresetId): void {
     this.reset(preset);
+    this.refreshLoadout();
     if (this.currentPhase !== 'MENU') this.setPhase('PLAYING');
   }
 
   /** Chỉ đổi chiêu mang theo được ở menu. Được lưu khi vào ván, như nhân vật và màn. */
   setLoadout(loadout: SpecialLoadout): void {
-    if (this.currentPhase !== 'MENU' || loadout[0] === loadout[1]) return;
+    if (this.currentPhase !== 'MENU' || fitLoadout(loadout, listUnlocked(this.milestones)) !== loadout) return;
     this.applyLoadout(loadout);
     this.emitLoadout();
+  }
+
+  /** Chọn bộ kỹ năng thường, cùng luật với `setLoadout`. */
+  setSkills(skills: readonly SkillId[]): void {
+    if (this.currentPhase !== 'MENU') return;
+    this.chosenSkills = fitSkills(skills, this.context.player.preset.id, listUnlocked(this.milestones));
+    this.refreshLoadout();
   }
 
   /** Chỉ đổi ô lưu được ở menu. */
@@ -269,7 +296,8 @@ export class RunFlow {
   }
 
   emitLoadout(): void {
-    this.context.bus.emit('loadout:change', { loadout: this.context.upgrades.loadout });
+    const { loadout, bag } = this.context.upgrades;
+    this.context.bus.emit('loadout:change', { loadout, skills: bag, unlocked: listUnlocked(this.milestones) });
   }
 
   emitFlow(): void {
@@ -279,19 +307,40 @@ export class RunFlow {
 
   /** Đưa lựa chọn của ô đang dùng ra màn hình bắt đầu. */
   private openSlot(): void {
-    const { preset, stage, loadout } = loadChoice(this.context.saves);
+    const { preset, stage, loadout, skills, milestones } = loadChoice(this.context.saves);
     this.currentStage = stage;
-    this.applyLoadout(loadout);
+    this.chosenSkills = skills;
+    this.milestones = milestones;
     this.reset(preset);
+    this.applyLoadout(loadout);
     this.emitLoadout();
     this.emitSave();
     this.emitFlow();
   }
 
-  /** Phím bấm và luật mở khoá phải luôn dùng chung một bộ. */
-  private applyLoadout(loadout: SpecialLoadout): void {
-    this.context.upgrades.loadout = loadout;
-    this.context.input.setLoadout(loadout);
+  /** Bỏ những gì còn khoá, rồi đưa bộ vào ván. Phím bấm và luật mở khoá phải luôn dùng chung một bộ. */
+  private applyLoadout(wanted: SpecialLoadout): void {
+    const { upgrades, input, player } = this.context;
+    const unlocked = listUnlocked(this.milestones);
+    const loadout = fitLoadout(wanted, unlocked);
+    upgrades.loadout = loadout;
+    upgrades.bag = fitSkills(this.chosenSkills, player.preset.id, unlocked);
+    input.setLoadout(loadout);
+  }
+
+  /** Nhân vật, bộ đã chọn hoặc kho vừa đổi. Không gọi giữa ván, để bộ mang theo không đổi lúc đang chơi. */
+  private refreshLoadout(): void {
+    this.applyLoadout(this.context.upgrades.loadout);
+    this.emitLoadout();
+  }
+
+  /** Ghi ngay mốc vừa đạt, nên bỏ ván giữa chừng vẫn giữ. Ván có dùng Debug thì không tính. */
+  private reach(milestone: MilestoneId): void {
+    const { saves } = this.context;
+    if (this.isAssisted || this.milestones.includes(milestone)) return;
+    this.milestones = [...this.milestones, milestone];
+    saves.addMilestones(saves.activeSlot, [milestone]);
+    this.newlyUnlocked.push(...listUnlocked(this.milestones).filter((id) => SKILL_UNLOCKS[id] === milestone));
   }
 
   private setPhase(phase: FlowPhase): void {
@@ -307,6 +356,7 @@ export class RunFlow {
   private reset(preset: PresetId): void {
     const { bus, player, combat, upgrades, resetSystems, hasDebugAdvantage } = this.context;
     this.result = this.summary = null;
+    this.newlyUnlocked = [];
     upgrades.reset(preset);
     resetSystems();
     combat.ledger.track(upgrades.skillLevels, 0);
@@ -332,8 +382,9 @@ export class RunFlow {
     const newRecords = isAssisted
       ? []
       : saves.recordRun(saves.activeSlot, { stage, preset: player.preset.id, isVictory, seconds, kills });
+    if (isVictory) this.reach(`stage:${stage}`);
     this.emitSave();
-    return { seconds, kills, level: upgrades.level, pacts: upgrades.pacts.length, damage: ledger.report(seconds), newRecords, isAssisted };
+    return { seconds, kills, level: upgrades.level, pacts: upgrades.pacts.length, damage: ledger.report(seconds), newRecords, unlocked: this.newlyUnlocked, isAssisted };
   }
 
   private addXp(xp: number): void {

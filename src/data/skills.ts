@@ -302,6 +302,9 @@ export interface HomingSkill extends SkillBase<HomingLevel> {
 /** Số kỹ năng tối đa mang theo trong một ván. Ít hơn số kỹ năng trong `SKILLS`, để mỗi ván một khác. */
 export const SKILL_SLOTS = 4;
 
+/** Số kỹ năng thường chọn mang vào màn, tính cả kỹ năng khởi đầu. Thẻ lên cấp chỉ bốc trong bộ này. Bảng chọn tự vẽ đủ số ô. */
+export const SKILL_BAG_SIZE = 6;
+
 /** `type` chọn bộ xử lý trong `SkillSystem`. Kỹ năng mới thuộc kiểu có sẵn chỉ cần thêm dữ liệu, chữ và biểu tượng. */
 export type SkillDefinition =
   | ProjectileSkill | OrbitSkill | PulseSkill | LightningSkill | BoomerangSkill

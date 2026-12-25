@@ -13,6 +13,7 @@ import type { StageId } from './stages';
 import type { TipId } from './tips';
 import type { PactId, PassiveId } from './upgrades';
 import type { SkillId, SlottedSpecialId } from './skills';
+import type { MilestoneKind } from './unlocks';
 import type { ChangeTag } from '../schema/changelog';
 
 export type Lang = 'vi' | 'en';
@@ -78,10 +79,16 @@ export interface Strings {
   specialTexts: Readonly<Record<SlottedSpecialId, string>>;
   slamText: string;
   dashText: string;
-  /** Tiêu đề bảng chọn chiêu, nhãn của hai ô, và nhãn của danh sách với `{key}` là phím của ô đang chọn. */
+  /** Tiêu đề bảng chọn bộ kỹ năng, nhãn của hai ô, và nhãn của danh sách với `{key}` là phím của ô đang chọn. */
   loadout: string;
   loadoutSlots: string;
   loadoutHint: string;
+  /** Nhãn của kỹ năng khởi đầu, không bỏ ra khỏi bộ được. */
+  startingSkill: string;
+  bagHint: string;
+  bagFull: string;
+  /** Cách mở một kỹ năng còn khoá, `{name}` là tên màn hoặc tinh anh. */
+  milestones: Record<MilestoneKind, string>;
   guardBroken: string;
   combo: string;
   progress: string;
@@ -212,6 +219,8 @@ export interface Strings {
   wins: string;
   /** Theo sau là tên các kỷ lục. */
   newRecord: string;
+  /** Theo sau là tên các kỹ năng. */
+  newSkills: string;
   /** Hiện khi ván đã dùng công cụ Debug. */
   assisted: string;
   damageTitle: string;
@@ -285,9 +294,13 @@ const vi: Strings = {
   },
   slamText: 'Nện xuống đất, đánh và đẩy lùi mọi yêu ma quanh bạn.',
   dashText: 'Lướt nhanh theo hướng đang đi, bất tử trong lúc lướt. Giữ phím để lướt xa hơn. Tốn linh lực.',
-  loadout: 'Chiêu mang theo',
+  loadout: 'Bộ kỹ năng',
   loadoutSlots: 'Ô chiêu',
   loadoutHint: 'Chọn chiêu cho phím {key}',
+  startingSkill: 'Khởi đầu',
+  bagHint: 'Thẻ lên cấp chỉ ra kỹ năng trong bộ này. Để trống ô vẫn vào màn được.',
+  bagFull: 'Bộ đã đầy. Bỏ bớt một kỹ năng để đổi.',
+  milestones: { stage: 'Thắng {name} để mở', champion: 'Hạ {name} để mở' },
   guardBroken: 'Trận vỡ',
   combo: 'Liên kích',
   progress: 'Tiến trình',
@@ -457,7 +470,8 @@ const vi: Strings = {
   recordKinds: { fastestWin: 'Thắng nhanh nhất', longestRun: 'Sống lâu nhất', mostKills: 'Diệt nhiều nhất' },
   wins: 'Số lần thắng',
   newRecord: 'Kỷ lục mới:',
-  assisted: 'Ván này đã dùng công cụ Debug nên không tính kỷ lục.',
+  newSkills: 'Kỹ năng vừa mở:',
+  assisted: 'Ván này đã dùng công cụ Debug nên không tính kỷ lục và không mở kỹ năng.',
   damageTitle: 'Sát thương',
   damageShare: 'Tỉ lệ',
   damagePerSecond: 'Mỗi giây',
@@ -527,9 +541,13 @@ const en: Strings = {
   },
   slamText: 'Smash the ground, hitting and pushing back every demon around you.',
   dashText: 'Dash along your movement, untouchable while dashing. Hold the key to go farther. Costs spirit.',
-  loadout: 'Skills to bring',
+  loadout: 'Skill set',
   loadoutSlots: 'Skill slots',
   loadoutHint: 'Choose a skill for key {key}',
+  startingSkill: 'Starting',
+  bagHint: 'Level-up cards only offer skills from this set. You can start with empty slots.',
+  bagFull: 'The set is full. Remove a skill to swap.',
+  milestones: { stage: 'Win {name} to unlock', champion: 'Defeat {name} to unlock' },
   guardBroken: 'Guard broken',
   combo: 'Combo',
   progress: 'Progress',
@@ -699,7 +717,8 @@ const en: Strings = {
   recordKinds: { fastestWin: 'Fastest win', longestRun: 'Longest run', mostKills: 'Most slain' },
   wins: 'Wins',
   newRecord: 'New record:',
-  assisted: 'Debug tools were used, so this run does not count for records.',
+  newSkills: 'Skills unlocked:',
+  assisted: 'Debug tools were used, so this run does not count for records or unlock skills.',
   damageTitle: 'Damage',
   damageShare: 'Share',
   damagePerSecond: 'Per second',

@@ -167,7 +167,8 @@ export class SandboxEngine {
     // Three.js 0.188 đã bỏ PCFSoftShadowMap và tự chuyển sang PCFShadowMap.
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
 
-    const { preset, stage, loadout } = loadChoice(this.saves);
+    const choice = loadChoice(this.saves);
+    const { preset, stage } = choice;
     this.difficulty = new DifficultySystem(STAGES[stage]);
     this.view.shakeScale = this.settings.shake;
     this.audio.setLevels(this.settings);
@@ -331,7 +332,7 @@ export class SandboxEngine {
       },
       hasDebugAdvantage: () => player.isImmortal || this.timeScale !== TIME_SCALE.default || !this.spawner.isEnabled
         || this.dragon.turns !== DRAGON_PALM.orbit.turns,
-    }, { stage, loadout });
+    }, choice);
     this.frameContext = this.createFrameContext();
     // Người nghe được gọi theo thứ tự đăng ký: phản hồi trước, rồi mới tới phần kết thúc ván.
     connectRunFeedback(events, { audio, vfx, shake, now: () => this.elapsed });
@@ -348,6 +349,7 @@ export class SandboxEngine {
       }),
       bus.on('cmd:preset', ({ preset: id }) => this.run.changePreset(id)),
       bus.on('cmd:loadout', ({ loadout }) => this.run.setLoadout(loadout)),
+      bus.on('cmd:skills', ({ skills }) => this.run.setSkills(skills)),
       bus.on('cmd:start', ({ stage: id }) => this.run.start(id)),
       bus.on('cmd:restart', () => this.run.start()),
       bus.on('cmd:menu', () => {
