@@ -3,6 +3,7 @@
  * Dùng chung cho `LevelUpModal` và `ChestModal`; `StatsDialog` dùng lại cách ghi chỉ số. Khung thẻ là `.levelup-card` trong global.css.
  */
 import type { Strings, SkillStat } from '../data/locale';
+import { HP_REGEN } from '../data/characterConfig';
 import { SKILLS } from '../data/skills';
 import type { StatId } from '../data/stats';
 import { PACTS, PASSIVES, type PactId, type UpgradeChoice } from '../data/upgrades';
@@ -44,12 +45,19 @@ export const formatChange = (ratio: number): string => {
   return `${percent > 0 ? '+' : ''}${percent}%`;
 };
 
+/** Thay đổi của một chỉ số. Hồi máu ghi theo số máu mỗi giây, các chỉ số khác ghi phần trăm. */
+export const formatStatChange = (stat: StatId, change: number): string =>
+  stat === 'regen' ? `${change > 0 ? '+' : ''}${formatRegen(change)}` : formatChange(change);
+
+/** @param ratio hệ số nhân với `HP_REGEN` */
+export const formatRegen = (ratio: number): string => `${Math.round(HP_REGEN * ratio * 100) / 100}/s`;
+
 /** Thay đổi này là có lợi. Thời gian hồi thì càng ngắn càng tốt. */
 export const isGain = (stat: StatId, change: number): boolean => (stat === 'cooldown' ? change < 0 : change > 0);
 
 /** Phần được và phần mất của một Thẻ Nghịch Thiên. */
 export const pactLines = (id: PactId, strings: Strings): StatLine[] => PACTS[id].map(({ stat, multiply }) => ({
-  label: strings.passiveStats[stat], to: formatChange(multiply - 1), tone: isGain(stat, multiply - 1) ? 'gain' : 'loss',
+  label: strings.passiveStats[stat], to: formatStatChange(stat, multiply - 1), tone: isGain(stat, multiply - 1) ? 'gain' : 'loss',
 }));
 
 /** Các dòng chỉ số thay đổi, đọc thẳng từ dữ liệu nên luôn khớp với game. */
@@ -57,7 +65,8 @@ function describe(choice: UpgradeChoice, strings: Strings): StatLine[] {
   if (choice.kind === 'pact') return [...pactLines(choice.id, strings), { label: strings.tribulation, to: '+1', tone: 'loss' }];
   if (choice.kind === 'passive') {
     // Các cấp cộng dồn, nên ghi tổng ở cấp cũ và cấp mới.
-    const total = (level: number): string => formatChange(PASSIVES[choice.id].perLevel * level);
+    const { stat, perLevel } = PASSIVES[choice.id];
+    const total = (level: number): string => formatStatChange(stat, perLevel * level);
     const { level } = choice;
     return [{ label: strings.passiveStats[choice.id], from: level > 1 ? total(level - 1) : undefined, to: total(level) }];
   }

@@ -30,15 +30,21 @@ export const RANK_GROWTH: Readonly<Record<EnemyRank, Readonly<Record<'hp' | 'dam
 };
 
 /**
+ * Nhân máu, mọi sát thương và tốc độ chạy theo hạng, ở mọi thời điểm của mọi màn. Không đụng tới nhịp ra đòn, tốc độ đạn và
+ * thời gian báo trước của đòn. XP và số con mỗi đợt cũng không đổi theo.
+ */
+export const RANK_BOOST: Readonly<Record<EnemyRank, number>> = { minion: 1, elite: 1, champion: 1.3, boss: 1.3 };
+
+/**
  * Cách tạo ra một đợt. Mỗi đợt có một ngân sách, và chia cho các loại quái theo `spawn.share`; mỗi con tốn đúng độ
  * nguy hiểm của nó (`threatOf`), nên quái mạnh tự ra ít con.
  */
 export const WAVE_RULES = {
   /**
-   * Số lượng quái của mọi màn, 1.2 là nhiều hơn mức gốc 20%. Muốn đông hay thưa hơn thì chỉ sửa số này: mỗi đợt, giới hạn
+   * Số lượng quái của mọi màn, 1 là mức gốc. Muốn đông hay thưa hơn thì chỉ sửa số này: mỗi đợt, giới hạn
    * `HORDE.maxAlive` và XP cần cho từng cấp đều tự tính theo, nên nhịp lên cấp giữ nguyên.
    */
-  quantity: 1.2,
+  quantity: 1.32,
   budget: { base: 10, linear: 10, quadratic: 1.15 },
   /** Loại quái mới tăng dần tới đủ `share` trong chừng này mức áp lực. */
   ramp: 3,

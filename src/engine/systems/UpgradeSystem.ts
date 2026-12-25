@@ -4,7 +4,7 @@
  */
 import type { PresetId } from '../../data/characterConfig';
 import {
-  CHOICE_COUNT, ULTIMATE_PASSIVE_LEVEL, PACT_IDS, PACT_OFFER, PACTS, PASSIVE_IDS, PASSIVES, REROLLS, SKIPS, SKILL_WEIGHT,
+  CARD_BATCH, CHOICE_COUNT, ULTIMATE_PASSIVE_LEVEL, PACT_IDS, PACT_OFFER, PACTS, PASSIVE_IDS, PASSIVES, REROLLS, SKIPS, SKILL_WEIGHT,
   type PactId, type PassiveId, type UpgradeChoice,
 } from '../../data/upgrades';
 import {
@@ -97,6 +97,15 @@ export class UpgradeSystem {
   /** Còn lần lên cấp chưa chọn thẻ. */
   get hasPending(): boolean {
     return this.pending > 0;
+  }
+
+  /** Số lần chọn thẻ đang chờ. */
+  get pendingCount(): number {
+    return this.pending;
+  }
+  /** Đã tới lúc bảng thẻ tự mở, xem `CARD_BATCH`. */
+  get isDue(): boolean {
+    return this.hasPending && (this.currentLevel <= CARD_BATCH.fromLevel || this.pending >= CARD_BATCH.size || this.isMaxLevel);
   }
 
   /** Dùng được kỹ năng đặc biệt này chưa: chiêu riêng luôn được, chiêu khác phải đang mang theo và ô của nó đã mở. */

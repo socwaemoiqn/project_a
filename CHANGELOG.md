@@ -4,6 +4,29 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.51.0 - 2026-12-25 16:27 - Chỉnh cỡ HUD và tắt mở mô tả kỹ năng
+
+- [Tính năng] Cài đặt có thêm thanh trượt cỡ HUD trong trận, từ 70% đến 130%. Màn hình hẹp thì tự dừng ở mức còn vừa.
+- [Tính năng] Cài đặt có thêm nút hiện mô tả kỹ năng khi rê chuột và khi chiêu vừa mở. Mặc định tắt.
+- [Sửa lỗi] Lời nhắc hiện lúc đang đánh boss không còn đè lên tên boss.
+
+## 0.50.1 - 2026-12-25 15:55 - Khung mô tả gọn hơn
+
+- [Giao diện] Khung mô tả kỹ năng và thẻ giới thiệu chiêu vừa mở nhỏ lại, đỡ che sân.
+- [Sửa lỗi] Mẹo nhắc phím không còn nhắc tới chiêu đã đổi ra ở menu.
+- [Sửa lỗi] Chơi lại lúc đang rê chuột vào một kỹ năng thì không còn sót khung trống.
+- [Sửa lỗi] Tắt rồi bật lại mẹo chơi giữa ván thì mẹo đã xem không hiện lại.
+
+## 0.50.0 - 2026-12-25 15:09 - Màn 8 phút, bốn ô kỹ năng, gom thẻ và mẹo chơi
+
+- [Cân bằng] Màn 1 còn 8 phút thay vì 10. Yêu ma đông hơn 10% ở mọi màn.
+- [Cân bằng] Boss và tinh anh tăng 30% máu, sát thương và tốc độ chạy. Nhịp ra đòn và thời gian báo trước giữ nguyên.
+- [Tính năng] Mang được 4 kỹ năng thường mỗi ván thay vì 3.
+- [Tính năng] Máu tự hồi 0,2 mỗi giây. Tu vi mới Hồi Xuân Quyết cộng thêm 0,2 mỗi giây cho mỗi cấp.
+- [Tính năng] Sau cấp 5, cứ 2 cấp bảng chọn thẻ mới mở một lần. Ô thẻ mới trên thanh kỹ năng cho biết đang có mấy thẻ, nhấn F để chọn sớm. Trước khi boss ra, thẻ còn chờ tự mở.
+- [Giao diện] Rê chuột vào ô kỹ năng thì hiện tác dụng, sát thương và thời gian hồi. Chiêu E và R vừa mở thì có thẻ giới thiệu ngắn.
+- [Giao diện] Mẹo chơi hiện đúng lúc trong trận, tắt được trong Cài đặt.
+
 ## 0.49.0 - 2026-12-25 13:43 - Hoả Cầu Thuật, Phá Diệt Cấm và Luyện Hồn
 
 - [Tính năng] Kỹ năng thường mới Hoả Cầu Thuật: cầu lửa rơi vào chỗ yêu ma đông nhất và để lại vùng cháy. Lên tối thượng cùng Kiếm Ý thành Phần Thiên Hoả Vũ, tám cầu lửa trút xuống liên tiếp.

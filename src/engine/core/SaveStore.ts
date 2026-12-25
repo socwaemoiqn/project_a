@@ -92,6 +92,9 @@ function sanitizeSettings(data: Fields): Settings {
     music: slider('music'),
     sfx: slider('sfx'),
     shake: slider('shake'),
+    isTipsEnabled: typeof data.isTipsEnabled === 'boolean' ? data.isTipsEnabled : DEFAULT_SETTINGS.isTipsEnabled,
+    isInfoEnabled: typeof data.isInfoEnabled === 'boolean' ? data.isInfoEnabled : DEFAULT_SETTINGS.isInfoEnabled,
+    hudScale: slider('hudScale'),
   };
 }
 

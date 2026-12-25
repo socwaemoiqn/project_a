@@ -12,7 +12,7 @@ description: Cân bằng độ khó bằng hệ thống chung (src/data/difficul
 | Khai báo | Hệ thống tự tính |
 | --- | --- |
 | `maxHp`, `contactDamage` trong `enemies.json` (chỉ số lúc mở màn) | Độ nguy hiểm (`threatOf`), XP rơi ra, số con mỗi đợt |
-| `rank` | Máu và sát thương tăng nhanh hay chậm |
+| `rank` | Máu và sát thương tăng nhanh hay chậm (`RANK_GROWTH`), và hệ số cố định cho máu, sát thương, tốc độ chạy (`RANK_BOOST`) |
 | `spawn: { from, share }` | Xuất hiện từ mức áp lực nào (0 là mở màn, 21 là cuối màn 1), chiếm bao nhiêu ngân sách của đợt |
 | Sát thương của các đòn trong `specials` | Nhân cùng hệ số với đòn chạm |
 | `durationMinutes`, `maxLevel` trong `STAGES[id]` | Nhịp tăng độ khó, mức khó cuối màn, XP cần cho từng cấp |
@@ -43,7 +43,7 @@ Mục tiêu nằm trong `TARGETS` đầu script. Mốc thời gian là phần tr
 | `levelAt*` cao hoặc thấp | `LEVEL_PACE`: `demand` cho cả màn, `exponent` cho đầu hay cuối màn |
 | `deathsBy30` cao | `WAVE_RULES.budget.linear`; giữ `POWER_CURVE.hp.linear` thấp để Âm Hồn còn chết trong một đòn ở vài đợt đầu |
 | `deathsBy100` cao hoặc thấp | Phần `quadratic` của `POWER_CURVE.hp` và `WAVE_RULES.budget` |
-| `đông nhất` chạm `HORDE.maxAlive` (264) quá lâu | Giảm ngân sách và tăng máu, vì sân đã đầy |
+| `đông nhất` chạm `HORDE.maxAlive` (290) quá lâu | Giảm ngân sách và tăng máu, vì sân đã đầy |
 | `maxedAt` quá sớm | Giảm `maxLevel`, hoặc thêm cấp kỹ năng |
 | Chỉ một nhân vật lệch | Chỉ số của preset đó, không đụng đường cong |
 

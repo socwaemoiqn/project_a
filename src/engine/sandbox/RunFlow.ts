@@ -66,6 +66,8 @@ export class RunFlow {
   private paused = false;
   private levelingUp = false;
   private levelUpTurn = 0;
+  /** Mở bảng thẻ ở frame tới dù chưa đủ thẻ: người chơi vừa xin, hoặc boss sắp ra. */
+  private cardsRequested = false;
   /** Số rương đã chạm vào mà chưa mở. */
   private waitingChests = 0;
   private openingChest = false;
@@ -75,6 +77,8 @@ export class RunFlow {
     this.currentStage = stage;
     this.applyLoadout(loadout);
     context.events.on('xp:collected', (xp) => this.addXp(xp));
+    // Trận boss dài, nên thẻ lẻ phải được dùng trước khi vào trận.
+    context.events.on('boss:warned', () => { this.cardsRequested = context.upgrades.hasPending; });
     context.events.on('chest:collected', () => { this.waitingChests++; });
   }
 
@@ -170,8 +174,14 @@ export class RunFlow {
    */
   offerPending(): void {
     if (!this.isRunning || this.levelingUp || this.openingChest) return;
-    if (this.context.upgrades.hasPending) this.offerUpgrades();
+    const { upgrades } = this.context;
+    if (upgrades.isDue || (this.cardsRequested && upgrades.hasPending)) this.offerUpgrades();
     else if (this.waitingChests > 0) this.openChest();
+  }
+
+  /** Người chơi muốn dùng ngay các thẻ đang chờ. Không có thẻ nào thì không có tác dụng. */
+  requestCards(): void {
+    if (this.isRunning && !this.isFrozen) this.cardsRequested = this.context.upgrades.hasPending;
   }
 
   closeChest(): void {
@@ -194,6 +204,7 @@ export class RunFlow {
   skipUpgrade(): void {
     if (!this.levelingUp || !this.context.upgrades.skip()) return;
     this.context.player.heal(SKIP_HEAL);
+    this.emitProgress();
     this.continueAfterChoice();
   }
 
@@ -246,9 +257,9 @@ export class RunFlow {
   }
 
   emitProgress(): void {
-    const { level, isMaxLevel, skillLevels, passiveLevels, pacts, statReport } = this.context.upgrades;
+    const { level, isMaxLevel, skillLevels, passiveLevels, pacts, statReport, pendingCount } = this.context.upgrades;
     this.context.bus.emit('progress:change', {
-      level, isMaxLevel, skills: { ...skillLevels }, passives: { ...passiveLevels }, pacts: [...pacts], stats: statReport,
+      level, isMaxLevel, skills: { ...skillLevels }, passives: { ...passiveLevels }, pacts: [...pacts], stats: statReport, pendingCards: pendingCount,
     });
   }
 
@@ -305,6 +316,7 @@ export class RunFlow {
     player.rig.root.visible = true;
     bus.emit('preset:change', { preset });
     this.emitProgress();
+    this.cardsRequested = false;
     if (this.levelingUp) this.resume();
     this.waitingChests = 0;
     this.closeChest();
@@ -330,16 +342,20 @@ export class RunFlow {
     upgrades.addXp(xp);
     if (upgrades.level === level) return;
     this.emitProgress();
+    // Thẻ còn phải chờ thì bảng chưa mở, nên báo lên cấp bằng tiếng ở đây.
+    if (!upgrades.isDue) this.context.audio.play('levelUp');
     events.emit('level:up', upgrades.level);
   }
 
   /** Mọi thứ đã tối đa thì chỉ hồi máu và chạy tiếp. */
   private offerUpgrades(): void {
     const { upgrades, audio, player } = this.context;
+    this.cardsRequested = false;
     const choices = upgrades.roll();
     audio.play('levelUp');
     if (choices.length === 0) {
       player.heal(MAXED_HEAL);
+      this.emitProgress();
       return;
     }
     this.levelingUp = true;
@@ -365,9 +381,9 @@ export class RunFlow {
   }
 
   private emitOffer(choices: readonly UpgradeChoice[]): void {
-    const { level, rerollsLeft, canReroll, skipsLeft, newSpecials } = this.context.upgrades;
+    const { level, rerollsLeft, canReroll, skipsLeft, newSpecials, pendingCount } = this.context.upgrades;
     this.context.bus.emit('levelup:change', {
-      level, turn: ++this.levelUpTurn, choices, rerolls: rerollsLeft, canReroll, skips: skipsLeft, unlocked: newSpecials,
+      level, turn: ++this.levelUpTurn, choices, rerolls: rerollsLeft, canReroll, skips: skipsLeft, unlocked: newSpecials, remaining: pendingCount - 1,
     });
   }
 

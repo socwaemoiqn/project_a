@@ -52,6 +52,9 @@ export const DASH = {
 /** Máu còn từ tỉ lệ này trở xuống thì màn hình hiện viền đỏ. */
 export const LOW_HP_RATIO = 0.3;
 
+/** Máu tự hồi mỗi giây trong trận, chung cho mọi nhân vật. Nhân với chỉ số `regen`. */
+export const HP_REGEN = 0.2;
+
 /** Linh lực, dùng cho trận hộ thân và lướt né, chung cho mọi nhân vật. Đỡ đến cạn thì trận vỡ và không đỡ được một lúc. */
 export const GUARD = {
   max: 100,

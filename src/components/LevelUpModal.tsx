@@ -64,7 +64,7 @@ export function LevelUpModal({ bus, strings }: LevelUpModalProps) {
     <div className="levelup-backdrop">
       <div ref={dialog} className="levelup" role="dialog" aria-modal="true" aria-labelledby="levelup-title" tabIndex={-1}>
         <h1 id="levelup-title">{strings.levelUp}</h1>
-        <p className="levelup-hint">{strings.level} {offer.level} · {strings.levelUpHint}</p>
+        <p className="levelup-hint">{strings.level} {offer.level} · {strings.levelUpHint}{offer.remaining > 0 && ` · ${strings.cardsRemaining} ${offer.remaining}`}</p>
         {offer.unlocked.length > 0 && (
           <p className="levelup-unlocked">
             {strings.specialUnlocked}

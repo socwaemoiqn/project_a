@@ -58,7 +58,7 @@ async (page) => {
     const { player, combat, upgrades } = e;
     const isMaxed = () => {
       const owned = Object.values(upgrades.skillLevels).filter((level) => level > 0);
-      return owned.length === 3 && owned.every((level) => level >= 5);
+      return owned.length === 4 && owned.every((level) => level >= 5);
     };
     const dt = 1 / 60;
     let deaths = 0, damage = 0, damageMark = 0, killMark = combat.kills, maxedAt = null, peak = 0;
@@ -83,7 +83,8 @@ async (page) => {
     /** Mỗi tinh anh sống bao lâu kể từ lúc vào sân. */
     const championSeconds = [];
     for (let step = 1; step <= steps + bossLimit * 60 && !e.run.outcome; step++) {
-      while (upgrades.hasPending) {
+      // Thẻ được gom theo `CARD_BATCH`: tới lượt mới chọn, và chọn hết các thẻ đang chờ.
+      while (upgrades.isDue || (upgrades.hasPending && (e.run.isLevelingUp || e.run.cardsRequested))) {
         if (!e.run.isLevelingUp) e.run.offerUpgrades();
         if (!e.run.isLevelingUp) continue;
         // Người chơi thật chọn khá ngẫu nhiên nhưng nghiêng về kỹ năng.

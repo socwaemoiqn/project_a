@@ -5,8 +5,8 @@
 import type { StatId, StatModifier } from './stats';
 import type { SkillId } from './skills';
 
-/** Tu vi bị động: sát thương, tốc độ, máu tối đa, tầm hút Linh Thạch và hồi chiêu. */
-export type PassiveId = 'damage' | 'moveSpeed' | 'maxHp' | 'magnet' | 'cooldown';
+/** Tu vi bị động: sát thương, tốc độ, máu tối đa, tầm hút Linh Thạch, hồi chiêu và hồi máu. */
+export type PassiveId = 'damage' | 'moveSpeed' | 'maxHp' | 'magnet' | 'cooldown' | 'regen';
 
 export interface PassiveDefinition {
   /** Chỉ số được tăng. */
@@ -24,6 +24,8 @@ export const PASSIVES: Readonly<Record<PassiveId, PassiveDefinition>> = {
   maxHp: { stat: 'maxHp', perLevel: 0.15, maxLevel: 5, weight: 5 },
   magnet: { stat: 'magnet', perLevel: 0.3, maxLevel: 5, weight: 4 },
   cooldown: { stat: 'cooldown', perLevel: -0.06, maxLevel: 5, weight: 5 },
+  // Nhân với `HP_REGEN`: mỗi cấp cộng thêm đúng bằng mức hồi máu gốc.
+  regen: { stat: 'regen', perLevel: 1, maxLevel: 5, weight: 5 },
 };
 
 export const PASSIVE_IDS = Object.keys(PASSIVES) as PassiveId[];
@@ -53,6 +55,12 @@ export const CHOICE_COUNT = 3;
 
 /** Tu vi đi kèm phải đạt cấp này thì kỹ năng ở cấp tối đa mới lên tối thượng được. */
 export const ULTIMATE_PASSIVE_LEVEL = 1;
+
+/**
+ * Tới `fromLevel` thì mỗi cấp mở bảng thẻ một lần. Sau đó đủ `size` thẻ chờ bảng mới tự mở, để đỡ ngắt nhịp. Người chơi mở sớm
+ * được bằng phím F; boss sắp ra hoặc đã đạt cấp tối đa thì bảng mở dù chưa đủ thẻ.
+ */
+export const CARD_BATCH = { fromLevel: 5, size: 2 } as const;
 
 /** Số lượt đổi thẻ và bỏ qua trong một ván. Bỏ qua thì hồi `SKIP_HEAL` phần máu. */
 export const REROLLS = 3;

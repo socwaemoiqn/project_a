@@ -406,6 +406,7 @@ body,
 .start-screen,
 .battle-bar,
 .stage-bar,
+.game-tips,
 .hud-toggle,
 .pause-button,
 .skill-title,
@@ -1334,11 +1335,11 @@ body,
   margin-top: 8px;
 }
 
-.stats-columns [data-tone='gain'] b {
+:is(.stats-columns, .skill-info) [data-tone='gain'] b {
   color: #7dffb0;
 }
 
-.stats-columns [data-tone='loss'] b {
+:is(.stats-columns, .skill-info) [data-tone='loss'] b {
   color: #ff8a78;
 }
 
@@ -2712,6 +2713,131 @@ input[type='range'] {
   padding-top: 7px;
 }
 
+/* Ô thẻ chờ: mờ khi chưa có thẻ, sáng nhịp khi bấm được. */
+.battle-cards {
+  --icon: #f0c763;
+}
+
+.battle-cards svg {
+  margin-bottom: 9px;
+}
+
+.battle-cards:not([data-ready]) {
+  --icon: #6f7f74;
+  border-color: var(--line);
+  cursor: default;
+}
+
+.battle-cards[data-ready] {
+  animation: cards-ready 1.4s ease-in-out infinite;
+}
+
+.battle-cards .slot-level {
+  top: 1px;
+  bottom: auto;
+}
+
+@keyframes cards-ready {
+  50% { box-shadow: 0 0 12px 2px var(--accent), inset 0 0 8px rgb(0 0 0 / 70%); }
+}
+
+/* Khung mô tả một kỹ năng: hiện trên ô đang rê chuột, và dưới thanh tiến trình khi chiêu vừa mở. */
+.skill-info {
+  box-sizing: border-box;
+  width: 250px;
+  padding: 11px 14px 12px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--text);
+  /* Khung nhỏ nên viền trong của .jade-panel nằm sát mép hơn. */
+  outline-offset: -6px;
+  pointer-events: none;
+}
+
+.skill-info p {
+  margin: 0;
+}
+
+.skill-info-name {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.skill-info-name strong {
+  font-size: 15px;
+  color: var(--accent);
+}
+
+.skill-info-name span,
+.skill-info-numbers {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.skill-info-numbers b {
+  color: var(--text);
+}
+
+.skill-info .skill-info-numbers {
+  margin-bottom: 2px;
+}
+
+/* Hiện chậm một nhịp, để con trỏ lướt ngang lúc đang đánh không làm nháy khung. */
+.slot-info {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  z-index: 2;
+  transform: translateX(-50%);
+  animation: info-in 0.12s 0.2s ease-out backwards;
+}
+
+@keyframes info-in {
+  from { opacity: 0; }
+}
+
+.game-tips {
+  position: fixed;
+  top: 96px;
+  left: 50%;
+  display: none;
+  justify-content: center;
+  width: min(640px, 100vw - 32px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.game-tip {
+  margin: 0;
+  padding: 6px 18px 7px;
+  font-size: 16px;
+  text-align: center;
+  color: var(--text);
+  background: var(--pill);
+  border: 1px solid var(--gilt);
+  border-radius: 999px;
+  animation: info-in 0.3s ease-out;
+}
+
+.game-tip b {
+  color: var(--accent);
+}
+
+.skill-unlock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(320px, 100%);
+  animation: info-in 0.3s ease-out;
+}
+
+.skill-unlock > svg {
+  flex-shrink: 0;
+  width: 28px;
+  fill: var(--icon);
+}
+
 .battle-divider {
   width: 2px;
   margin: 4px 5px;
@@ -3042,12 +3168,31 @@ li.battle-slot:not([data-skill]) {
 }
 
 @media (hover: hover) and (pointer: fine) and (min-width: 721px) {
+  /* Cỡ HUD trong Cài đặt, xem useHudScale.ts. Mỗi phần tự phóng nên vẫn bám đúng mép của nó. */
+  .battle-bar,
+  .stage-bar,
+  .boss-bar,
+  .game-tips,
+  .left-column,
+  .pause-button {
+    zoom: var(--hud-scale, 1);
+  }
+
   .battle-bar {
     display: flex;
   }
 
   .stage-bar {
     display: grid;
+  }
+
+  .game-tips {
+    display: flex;
+  }
+
+  /* Nhường chỗ cho tên và thanh máu của boss. */
+  .battle-hud:has(.boss-bar) .game-tips {
+    top: 160px;
   }
 
   /* Bản cảm ứng của những thứ đã có trong `BattleBar` và `StageBar`. */
@@ -3106,7 +3251,7 @@ li.battle-slot:not([data-skill]) {
 
   .skill-verse {
     top: auto;
-    bottom: 140px;
+    bottom: calc(140px * var(--hud-scale, 1));
   }
 }
 

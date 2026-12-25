@@ -12,6 +12,7 @@ import { CombatOverlay } from './components/CombatOverlay';
 import { DebugPanel } from './components/DebugPanel';
 import { GameCanvas } from './components/GameCanvas';
 import { GameHUD } from './components/GameHUD';
+import { GameTips } from './components/GameTips';
 import { LevelUpModal } from './components/LevelUpModal';
 import { MenuScreens } from './components/MenuScreens';
 import { PauseOverlay } from './components/PauseOverlay';
@@ -19,6 +20,7 @@ import { ProgressHUD } from './components/ProgressHUD';
 import { SkillTitles } from './components/SkillTitles';
 import { StageBar } from './components/StageBar';
 import { VirtualJoystick } from './components/VirtualJoystick';
+import { useHudScale } from './components/useHudScale';
 import { useSettings } from './components/useSettings';
 import { LOCALES } from './data/locale';
 import { DEFAULT_STAGE } from './data/stages';
@@ -27,13 +29,16 @@ import type { InputManager } from './engine/core/InputManager';
 
 export function App() {
   const [bus] = useState(() => new EventBus());
-  const { lang } = useSettings(bus);
+  const { lang, hudScale } = useSettings(bus);
+  const { scale } = useHudScale(hudScale);
   const [input, setInput] = useState<InputManager | null>(null);
   const [flow, setFlow] = useState<EngineEvents['flow:change']>({ phase: 'MENU', stage: DEFAULT_STAGE, summary: null });
   const strings = LOCALES[lang];
   const isPlaying = flow.phase === 'PLAYING';
 
   useEffect(() => bus.on('flow:change', setFlow, { replay: true }), [bus]);
+
+  useEffect(() => document.documentElement.style.setProperty('--hud-scale', String(scale)), [scale]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -50,6 +55,7 @@ export function App() {
           <SkillTitles bus={bus} strings={strings} />
           <StageBar bus={bus} strings={strings} stage={flow.stage} />
           <ProgressHUD bus={bus} strings={strings} />
+          <GameTips bus={bus} strings={strings} />
           <BossHUD bus={bus} strings={strings} />
           <GameHUD bus={bus} strings={strings} lang={lang} />
           <VirtualJoystick input={input} label={strings.joystick} />

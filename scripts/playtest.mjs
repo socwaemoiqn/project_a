@@ -244,7 +244,7 @@ test('nhà cửa: quái sinh sau nhà thì vòng qua và vào được sân', as
         engine.difficulty.restart(); // Chạy lâu hơn một màn, không để boss ra giữa chừng.
         engine.player.position.set(playerX, 0, 0);
         const enemy = engine.enemies.acquire();
-        enemy.spawn('thach_ma', x, z, { hp: 1e6, damage: 0 });
+        enemy.spawn('thach_ma', x, z, { hp: 1e6, damage: 0, speed: 1 });
         let time = 0;
         for (; time < 12 && !enemy.isInside; time += 1 / 60) engine.simulate(1 / 60);
         if (!enemy.isInside) late.push([x, z, playerX]);
@@ -264,8 +264,9 @@ test('cài đặt: con trượt khớp số phần trăm, tắt tiếng làm m�
     Math.round(((input.value - input.min) / (input.max - input.min)) * 100),
     parseInt(input.parentElement.querySelector('output').textContent, 10),
   ]));
-  assert.deepEqual(sliders, [[100, 100], [100, 100], [100, 100], [100, 100]]);
-  await page.locator('.dialog .toggle input').check();
+  // Thanh cuối là cỡ HUD, từ 70% nên vị trí con trượt không trùng số ghi. Cửa sổ thử rộng 960px chỉ cho tới 115%.
+  assert.deepEqual(sliders, [[100, 100], [100, 100], [100, 100], [100, 100], [67, 100]]);
+  await page.locator('.dialog .toggle input').first().check();
   await page.waitForFunction(() => getComputedStyle(document.querySelector('.volume-sliders')).opacity === '0.45');
   await page.locator('#setting-music').fill('0.5');
   assert.equal(await look(page, () => engine.settings.music), 0.5);
@@ -541,7 +542,7 @@ test('tuyệt kỹ tối thượng: tới mốc 25% giữa lượt đầu hoặc
       for (const enemy of [...enemies.active]) enemy.vanish();
       window.drive(1);
       const boss = enemies.acquire();
-      boss.spawn('cuu_u_yeu_vuong', 3, 3, { hp: 1, damage: 1 });
+      boss.spawn('cuu_u_yeu_vuong', 3, 3, { hp: 1, damage: 1, speed: 1 });
       boss.isInside = true;
       const hit = () => combat.hurt(boss, { damage: 1e6, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash');
       hit();
@@ -623,7 +624,7 @@ test('nổi giận: vạch trên thanh máu theo số giai đoạn, quái thư�
     const hurt = (enemy, damage) => combat.hurt(enemy, { damage, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash');
     hurt(boss.current, 1e6);
     const enemy = enemies.acquire();
-    enemy.spawn('yeu_lang', 5, 5, { hp: 1, damage: 1 });
+    enemy.spawn('yeu_lang', 5, 5, { hp: 1, damage: 1, speed: 1 });
     enemy.definition = { ...enemy.definition, phases: boss.current.definition.phases };
     hurt(enemy, 1e6);
     const result = { hp: Math.round(enemy.currentHp / enemy.maxHp * 10) / 10, isRoaring: enemy.isRoaring, kinds: enemy.specials.map(({ kind }) => kind) };
@@ -646,7 +647,7 @@ test('không chồng đòn: hai con cùng có đòn phủ rộng thì chờ nhau
     const boss = engine.boss.current;
     const [rage] = boss.definition.phases;
     const twin = enemies.acquire();
-    twin.spawn(boss.id, 5, 5, { hp: 1, damage: 1 });
+    twin.spawn(boss.id, 5, 5, { hp: 1, damage: 1, speed: 1 });
     twin.isInside = true;
     // Cả hai chỉ còn đòn phủ rộng: một con Huyết Trận, một con xả đạn.
     boss.specials = rage.specials;
@@ -684,7 +685,7 @@ test('tinh anh: ra đúng lịch, viền sáng, chết thì rơi rương cả kh
     const minion = enemies.active.find((enemy) => !enemy.championId);
     const seen = {
       early, count: alive().length, id: champion.championId, kinds: champion.specials.map(({ kind }) => kind), size: champion.size,
-      hp: champion.maxHp / difficulty.scaleFor('champion').hp, minion: [minion?.championId ?? null, minion?.size ?? 1],
+      hp: Math.round(champion.maxHp / difficulty.scaleFor('champion').hp), minion: [minion?.championId ?? null, minion?.size ?? 1],
     };
     // Sân đã đủ vật phẩm, và tinh anh chết ở ngoài tường.
     while (items.items.acquire()) { /* lấp đầy */ }
@@ -860,7 +861,7 @@ test('thẻ Nghịch Thiên: tối đa một thẻ mỗi lần, luôn còn thẻ
     let again = 0;
     for (let i = 0; i < 400; i++) again += roll().filter(({ id }) => id === 'huyet_te').length;
     // Mọi thứ khác đã tối đa thì không đưa ra một mình thẻ này.
-    Object.assign(upgrades.skillLevels, { ngu_kiem: 6, kiem_tran: 6, thanh_lien: 6 });
+    Object.assign(upgrades.skillLevels, { ngu_kiem: 6, kiem_tran: 6, thanh_lien: 6, hoa_cau: 6 });
     for (const id of Object.keys(upgrades.passiveLevels)) upgrades.passiveLevels[id] = 5;
     let maxed = 0;
     for (let i = 0; i < 100; i++) maxed += roll().length;
@@ -904,7 +905,7 @@ test('Thiên Phạt: sét có cảnh báo và né được, không ra cùng đò
     const hp = player.currentHp;
     player.position.set(second.x > 0 ? second.x - 3 : second.x + 3, 0, second.z);
     window.drive(1.3);
-    const dodged = player.currentHp === hp;
+    const dodged = player.currentHp >= hp; // Máu tự hồi nên có thể nhích lên.
     // Đang có đòn phủ rộng thì chờ.
     Object.defineProperty(enemyAttacks, 'isExclusiveActive', { get: () => true, configurable: true });
     window.drive(interval * 2);
@@ -1413,7 +1414,10 @@ test('HUD: Q, E, R và bấm ô đều tung chiêu, ô quét hồi chiêu, R kh�
   // Quét lùi dần rồi tắt hẳn.
   await page.waitForSelector('.battle-action[data-action="dash"][data-cooling="false"]');
   assert.equal(await page.locator('.action-pad').isVisible(), false);
-  await page.evaluate(() => engine.events.emit('xp:collected', engine.upgrades.xpNeeded));
+  // Sau cấp 5 thẻ được gom, nên lên hai cấp thì bảng mới tự mở.
+  await page.evaluate(() => {
+    for (let i = 0; i < 2; i++) engine.events.emit('xp:collected', engine.upgrades.xpNeeded);
+  });
   await page.waitForSelector('.levelup');
   await page.waitForTimeout(500);
   const before = await look(page, () => engine.upgrades.rerollsLeft);
@@ -1421,6 +1425,177 @@ test('HUD: Q, E, R và bấm ô đều tung chiêu, ô quét hồi chiêu, R kh�
   assert.equal(await look(page, () => engine.upgrades.rerollsLeft), before);
   await page.keyboard.press('KeyC');
   assert.equal(await look(page, () => engine.upgrades.rerollsLeft), before - 1);
+});
+
+test('gom thẻ: sau cấp 5 đủ hai thẻ mới tự mở, F mở sớm, boss sắp ra thì mở thẻ lẻ', async (page) => {
+  await start(page);
+  await page.evaluate(() => { engine.bus.emit('cmd:horde', { isEnabled: false }); engine.player.invulnerable = 1e6; });
+  const gain = () => page.evaluate(() => engine.events.emit('xp:collected', engine.upgrades.xpNeeded - engine.upgrades.xp));
+  const pick = async () => {
+    await page.waitForFunction(() => engine.run.isLevelingUp && document.querySelector('.levelup'));
+    await page.waitForTimeout(500);
+    await page.keyboard.press('1');
+    await page.waitForTimeout(50);
+  };
+  const count = () => page.locator('.battle-cards .slot-level').textContent();
+  assert.equal(await page.locator('.battle-cards kbd').textContent(), 'Cấp 5');
+  for (let level = 2; level <= 5; level++) {
+    await gain();
+    await pick();
+  }
+  assert.equal(await count(), '0/2');
+  // Chưa có thẻ thì F không làm gì.
+  await page.keyboard.press('KeyF');
+  await gain();
+  await page.waitForTimeout(300);
+  assert.deepEqual([await look(page, () => engine.run.isLevelingUp), await count()], [false, '1/2']);
+  await page.keyboard.press('KeyF');
+  await pick();
+  assert.deepEqual([await look(page, () => engine.run.isLevelingUp), await count()], [false, '0/2']);
+  // Thẻ lẻ của cấp 7 phải chờ, cho tới khi boss sắp ra.
+  await gain();
+  await page.waitForTimeout(300);
+  assert.equal(await look(page, () => engine.run.isLevelingUp), false);
+  await page.evaluate(() => {
+    engine.bus.emit('cmd:horde', { isEnabled: true });
+    engine.bus.emit('cmd:boss', {});
+  });
+  await pick();
+  assert.equal(await look(page, () => engine.upgrades.pendingCount), 0);
+});
+
+test('gom thẻ: đủ hai thẻ thì chọn liền hai lần', async (page) => {
+  await start(page);
+  await page.evaluate(() => { engine.bus.emit('cmd:horde', { isEnabled: false }); engine.upgrades.currentLevel = 5; });
+  await page.evaluate(() => {
+    for (let i = 0; i < 2; i++) engine.events.emit('xp:collected', engine.upgrades.xpNeeded - engine.upgrades.xp);
+  });
+  await page.waitForSelector('.levelup');
+  assert.match(await page.locator('.levelup-hint').first().textContent(), /Còn lượt chọn sau: 1/);
+  await page.waitForTimeout(500);
+  await page.keyboard.press('1');
+  await page.waitForFunction(() => engine.run.isLevelingUp && engine.upgrades.pendingCount === 1);
+  await page.waitForTimeout(500);
+  await page.keyboard.press('1');
+  await page.waitForFunction(() => !engine.run.isLevelingUp);
+});
+
+test('hồi máu: 0,2 máu mỗi giây, tu vi cộng thêm, đầy thì dừng', async (page) => {
+  await start(page);
+  const healed = await page.evaluate(() => {
+    engine.bus.emit('cmd:horde', { isEnabled: false });
+    const { player, upgrades } = engine;
+    const measure = () => {
+      player.setHp(50);
+      window.drive(20.1);
+      return player.currentHp - 50;
+    };
+    const base = measure();
+    upgrades.passiveLevels.regen = 5;
+    upgrades.refreshStats();
+    const full = measure();
+    player.setHp(player.maxHp - 1);
+    window.drive(5);
+    return [base, full, player.currentHp === player.maxHp];
+  });
+  assert.deepEqual(healed, [4, 24, true]);
+});
+
+test('mô tả và mẹo chơi: rê chuột hiện mô tả, chiêu vừa mở có thẻ giới thiệu, mẹo tắt được', async (page) => {
+  await start(page);
+  await page.evaluate(() => { engine.player.invulnerable = 1e6; engine.spawner.burst = () => {}; });
+  // Mặc định tắt.
+  await page.locator('.battle-action[data-action="dragon"]').hover();
+  await page.waitForTimeout(100);
+  assert.equal(await page.locator('.slot-info').count(), 0);
+  await page.evaluate(() => engine.bus.emit('cmd:settings', { isInfoEnabled: true }));
+  assert.match(await page.locator('.slot-info').innerText(), /Giáng Long Chưởng[\s\S]*mở ở cấp 3[\s\S]*Sát thương/);
+  await page.locator('.battle-cards').hover();
+  assert.match(await page.locator('.slot-info').innerText(), /Thẻ đang chờ/);
+  await page.mouse.move(400, 200);
+  await page.waitForSelector('.slot-info', { state: 'detached' });
+  // Chơi lại thì khung mô tả đóng, dù con trỏ chưa rời ô.
+  await page.locator('.battle-slots [data-skill]').first().hover();
+  await page.waitForSelector('.slot-info');
+  await page.evaluate(() => engine.bus.emit('cmd:restart', {}));
+  await page.waitForSelector('.slot-info', { state: 'detached' });
+  await page.mouse.move(400, 200);
+  await page.evaluate(() => { engine.player.invulnerable = 1e6; });
+  await page.evaluate(() => {
+    engine.events.emit('xp:collected', engine.upgrades.xpNeeded + engine.difficulty.xpNeeded(2));
+    window.drive(0.1);
+  });
+  await page.waitForSelector('.skill-unlock[data-action="dragon"]');
+  assert.match(await page.locator('.skill-unlock').innerText(), /Vừa mở · Phím E/);
+  await page.evaluate(() => window.drive(6));
+  await page.waitForSelector('.skill-unlock', { state: 'detached' });
+  await page.evaluate(() => window.drive(45));
+  await page.waitForSelector('.game-tip');
+  await page.evaluate(() => engine.bus.emit('cmd:settings', { isTipsEnabled: false }));
+  await page.waitForSelector('.game-tip', { state: 'detached' });
+  assert.equal((await saved(page, 'settings')).data.isTipsEnabled, false);
+});
+
+test('cỡ HUD: mọi phần phóng theo, bám đúng mép, không tràn màn hình, mô tả nằm đúng trên ô', async (page) => {
+  await start(page);
+  await page.evaluate(() => engine.bus.emit('cmd:settings', { isInfoEnabled: true }));
+  const measure = async (hudScale, width) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.evaluate((value) => engine.bus.emit('cmd:settings', { hudScale: value }), hudScale);
+    await page.mouse.move(400, 300);
+    await page.waitForTimeout(150);
+    await page.locator('.battle-cards').hover();
+    await page.waitForSelector('.slot-info');
+    return page.evaluate(() => {
+      const box = (query) => document.querySelector(query).getBoundingClientRect();
+      const bar = box('.battle-bar'), stage = box('.stage-bar'), info = box('.slot-info'), slot = box('.battle-cards');
+      const middle = (rect) => rect.left + rect.width / 2;
+      return {
+        width: Math.round(bar.width), isInside: bar.left >= 0 && bar.right <= innerWidth && bar.bottom <= innerHeight,
+        offCenter: Math.round(Math.abs(middle(bar) - innerWidth / 2) + Math.abs(middle(stage) - innerWidth / 2)),
+        infoOffset: Math.round(Math.abs(middle(info) - middle(slot))), stage: Math.round(stage.width),
+      };
+    });
+  };
+  const base = await measure(1, 1600);
+  assert.deepEqual([base.isInside, base.offCenter, base.infoOffset], [true, 0, 0]);
+  const large = await measure(1.3, 1600);
+  // Cho lệch vài px vì trình duyệt làm tròn từng ô.
+  const isNear = (size, wanted) => Math.abs(size - wanted) <= 3;
+  assert.deepEqual([large.isInside, large.offCenter, large.infoOffset], [true, 0, 0]);
+  assert.ok(isNear(large.width, base.width * 1.3) && isNear(large.stage, base.stage * 1.3), JSON.stringify({ base, large }));
+  const small = await measure(0.7, 1600);
+  assert.ok(isNear(small.width, base.width * 0.7));
+  // Cửa sổ hẹp thì dừng ở mức vừa, nhưng vẫn nhớ mức đã chọn.
+  const narrow = await measure(1.3, 960);
+  assert.deepEqual([narrow.isInside, isNear(narrow.width, base.width * 1.15)], [true, true]);
+  assert.equal((await saved(page, 'settings')).data.hudScale, 1.3);
+});
+
+test('mẹo chơi: đổi chiêu ở menu thì chỉ nhắc chiêu đang mang, bật tắt giữa ván không hiện lại mẹo cũ', async (page) => {
+  await page.waitForTimeout(500);
+  await page.evaluate(() => engine.bus.emit('cmd:loadout', { loadout: ['freeze', 'rain'] }));
+  await page.evaluate(() => engine.bus.emit('cmd:start', { stage: 'stage_1' })); // Màn thử quá ngắn để hiện vài mẹo.
+  await page.evaluate(() => {
+    engine.player.invulnerable = 1e6;
+    window.tips = [];
+    new MutationObserver(() => {
+      const text = document.querySelector('.game-tip')?.textContent;
+      if (text && window.tips.at(-1) !== text) window.tips.push(text);
+    }).observe(document.querySelector('.game-tips'), { childList: true, subtree: true, characterData: true });
+  });
+  for (let i = 0; i < 30; i++) {
+    await page.evaluate(() => window.drive(6));
+    await page.waitForTimeout(120);
+    if (i === 8) for (const isTipsEnabled of [false, true]) {
+      await page.evaluate((value) => engine.bus.emit('cmd:settings', { isTipsEnabled: value }), isTipsEnabled);
+      await page.waitForTimeout(100);
+    }
+  }
+  const tips = await look(page, () => window.tips);
+  assert.ok(tips.length >= 2, tips.join(' | '));
+  assert.equal(new Set(tips).size, tips.length, tips.join(' | '));
+  assert.ok(!tips.some((text) => /Giáng Long|Bát Hoang/.test(text)), tips.join(' | '));
 });
 
 test('bảng lên cấp: hàng đang có, chỉ số cộng dồn, dòng Tối thượng sáng khi đã có món đi kèm', async (page) => {
@@ -1771,6 +1946,8 @@ const strikeOnce = (page, id, level, spots) => page.evaluate(([id, level, spots]
   player.invulnerable = 1e6;
   enemies.active.forEach((enemy, i) => {
     const [x, z] = spots[i] ?? [15, 15];
+    // Luôn là con nhỏ: Thạch Ma to nên đứng một chỗ mà trúng hai vùng nổ.
+    enemy.spawn('am_hon', x, z, { hp: 1, damage: 1, speed: 1 });
     enemy.dropTime = 0;
     enemy.fullHp = enemy.hp = 1000;
     enemy.position.set(x, 0, z);
@@ -1960,7 +2137,7 @@ test('lưu: bản lưu hỏng vẫn mở được game và được giữ bản 
   await page.reload();
   await openGame(page);
   const { settings, stage, slot } = await look(page, () => ({ settings: engine.settings, stage: engine.run.currentStage, slot: engine.saves.loadSlot(0) }));
-  assert.deepEqual(settings, { lang: 'vi', isMuted: false, volume: 1, music: 1, sfx: 1, shake: 0.5 });
+  assert.deepEqual(settings, { lang: 'vi', isMuted: false, volume: 1, music: 1, sfx: 1, shake: 0.5, isTipsEnabled: true, isInfoEnabled: false, hudScale: 1 });
   assert.equal(stage, 'stage_1');
   assert.deepEqual(slot.records.trial.phamNhan, { wins: 2, fastestWin: null, longestRun: 0, mostKills: 0 });
   await start(page);

@@ -146,9 +146,14 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Nhạc to nhỏ, mức khi tạm dừng, chuyển bản nhanh chậm: MUSIC_MIX.', 'Thay bằng file khác: đổi file và seconds trong MUSIC. File phải có thêm MUSIC_OVERLAP giây đầu bản ở cuối.'],
     related: ['src/engine/core/MusicPlayer.ts', 'scripts/music/tracks.ts', 'scripts/render-music.mjs'],
   },
+  'src/data/tips.ts': {
+    summary: 'Danh sách mẹo chơi trong trận, thứ tự ưu tiên, nhịp hiện và các ngưỡng để hiện.',
+    tweaks: ['Hiện bao lâu, cách nhau bao lâu, từ lúc nào: TIP_RULES.', 'Thêm mẹo: thêm vào TIP_IDS, viết lời ở tips trong locale.ts, rồi thêm điều kiện ở match trong GameTips.tsx.'],
+    related: ['src/components/GameTips.tsx', 'src/data/locale.ts'],
+  },
   'src/data/settings.ts': {
-    summary: 'Cài đặt của người chơi: ngôn ngữ, âm lượng, rung màn hình, và số ô lưu.',
-    tweaks: ['Mức mặc định và khoảng của thanh trượt: SETTING_RANGES.', 'Số ô lưu: SAVE_SLOTS.', 'Thêm một cài đặt: thêm vào Settings, DEFAULT_SETTINGS, rồi sanitizeSettings trong SaveStore.ts.'],
+    summary: 'Cài đặt của người chơi: ngôn ngữ, âm lượng, rung màn hình, cỡ HUD, mẹo chơi, mô tả kỹ năng, và số ô lưu.',
+    tweaks: ['Mức mặc định và khoảng của thanh trượt: SETTING_RANGES.', 'Số ô lưu: SAVE_SLOTS.', 'Đổi bề ngang của BattleBar thì sửa HUD_WIDTH theo.', 'Thêm một cài đặt: thêm vào Settings, DEFAULT_SETTINGS, rồi sanitizeSettings trong SaveStore.ts.'],
     related: ['src/engine/core/SaveStore.ts', 'src/components/SettingsDialog.tsx', 'src/data/locale.ts'],
   },
   'src/data/dragonPalm.ts': {
@@ -195,6 +200,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Tu vi bị động, trọng số bốc thẻ, lượt đổi thẻ và bỏ qua, và Linh Thạch.',
     tweaks: [
       'Mỗi cấp tu vi tăng bao nhiêu: PASSIVES.',
+      'Gom thẻ từ cấp mấy, mấy thẻ mở bảng một lần: CARD_BATCH.',
       'Số lượt đổi thẻ, bỏ qua và máu hồi khi bỏ qua: REROLLS, SKIPS, SKIP_HEAL.',
       'Thẻ nào hay ra: weight trong PASSIVES và SKILL_WEIGHT.',
       'Tầm hút Linh Thạch: XP_ORB.magnetRadius.',
@@ -254,8 +260,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/components/SettingsDialog.tsx', 'src/components/SaveSlotsDialog.tsx', 'src/styles/global.css'],
   },
   'src/components/SettingsDialog.tsx': {
-    summary: 'Màn hình cài đặt, mở từ màn hình bắt đầu và bảng tạm dừng: âm lượng, rung màn hình, tắt tiếng và ngôn ngữ.',
-    related: ['src/data/settings.ts', 'src/components/useSettings.ts', 'src/components/Dialog.tsx'],
+    summary: 'Màn hình cài đặt, mở từ màn hình bắt đầu và bảng tạm dừng: âm lượng, rung màn hình, cỡ HUD, tắt tiếng, mẹo chơi, mô tả kỹ năng và ngôn ngữ.',
+    related: ['src/data/settings.ts', 'src/components/useSettings.ts', 'src/components/useHudScale.ts', 'src/components/Dialog.tsx'],
   },
   'src/components/ChangelogDialog.tsx': {
     summary: 'Hộp thoại "Có gì mới" mở từ số version ở menu: nhật ký thay đổi, bỏ các dòng Công cụ dev và Tài liệu. CHANGELOG.md chỉ tải khi mở.',
@@ -289,6 +295,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   'src/components/useSettings.ts': {
     summary: 'Hook đọc cài đặt đang dùng từ engine.',
     related: ['src/data/settings.ts', 'src/engine/core/EventBus.ts'],
+  },
+  'src/components/useHudScale.ts': {
+    summary: 'Hook tính cỡ HUD đang dùng: cỡ chọn trong Cài đặt, nhưng không quá mức vừa bề ngang màn hình. App ghi ra biến CSS --hud-scale.',
+    tweaks: ['Bề ngang dùng để tính giới hạn: HUD_WIDTH trong settings.ts.', 'Phần nào phóng theo: nhóm có zoom trong global.css.'],
+    related: ['src/App.tsx', 'src/components/SettingsDialog.tsx', 'src/data/settings.ts', 'src/styles/global.css'],
   },
   'src/components/DebugPanel.tsx': {
     summary: 'Nút Debug ở góc trên bên phải, mở ra công cụ thử: trạng thái, FPS, gọi boss, bất tử, đổi nhân vật, tốc độ thời gian và camera.',
@@ -371,8 +382,18 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Kích thước, vị trí và màu nút: các class .pad-* trong global.css.'],
     related: ['src/components/actionIcons.tsx', 'src/engine/core/InputManager.ts', 'src/styles/global.css'],
   },
+  'src/components/SkillInfo.tsx': {
+    summary: 'Khung mô tả một chiêu, kỹ năng thường hoặc ô thẻ chờ: tên, phím, sát thương và hồi chiêu thật, tác dụng. Hiện khi rê chuột vào ô và khi chiêu vừa mở.',
+    tweaks: ['Kích thước và màu: .skill-info, .slot-info trong global.css.', 'Lời mô tả: slamText, dashText, specialTexts trong locale.ts.'],
+    related: ['src/components/BattleBar.tsx', 'src/components/GameTips.tsx', 'src/components/StatsDialog.tsx', 'src/components/specialInfo.ts'],
+  },
+  'src/components/GameTips.tsx': {
+    summary: 'Lời nhắc dưới thanh tiến trình: mẹo chơi hiện đúng lúc, và thẻ giới thiệu khi ô E hoặc R vừa mở. Không hiện mẹo khi máu thấp hoặc đang đánh boss. Chỉ hiện trên máy có chuột.',
+    tweaks: ['Điều kiện của từng mẹo: match.', 'Nhịp: TIP_RULES trong tips.ts.', 'Kiểu dáng: .game-tip, .skill-unlock trong global.css.'],
+    related: ['src/data/tips.ts', 'src/data/locale.ts', 'src/components/SkillInfo.tsx', 'src/components/SettingsDialog.tsx'],
+  },
   'src/components/BattleBar.tsx': {
-    summary: 'HUD ở giữa mép dưới, theo bố cục Grim Dawn: cầu máu, cầu linh lực, cấp độ, thanh XP, ô kỹ năng đặc biệt và ô kỹ năng thường có vòng quét hồi chiêu. Chỉ hiện trên máy có chuột.',
+    summary: 'HUD ở giữa mép dưới, theo bố cục Grim Dawn: cầu máu, cầu linh lực, cấp độ, thanh XP, ô kỹ năng đặc biệt, ô kỹ năng thường có vòng quét hồi chiêu và ô thẻ chờ (phím F). Rê chuột vào ô thì hiện mô tả, nếu bật trong Cài đặt. Chỉ hiện trên máy có chuột.',
     tweaks: [
       'Thứ tự ô và chữ in trên ô: listSlots.', 'Quầng đỏ của cầu máu khi máu thấp: .orb-hp[data-low] trong global.css.',
       'Kích thước và màu: .orb, .battle-deck, .battle-xp, .battle-slot trong global.css.',

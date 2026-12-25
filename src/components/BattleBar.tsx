@@ -1,19 +1,22 @@
 /**
- * @file HUD ở giữa mép dưới: cầu máu, cầu linh lực, cấp độ, thanh XP, ô kỹ năng đặc biệt và ô kỹ năng thường.
+ * @file HUD ở giữa mép dưới: cầu máu, cầu linh lực, cấp độ, thanh XP, ô kỹ năng đặc biệt, ô kỹ năng thường và ô thẻ chờ (phím F).
  * Chỉ hiện trên máy có chuột; cảm ứng dùng `ActionPad` và `ProgressHUD`. Phím chiêu đổi ở `InputManager` thì sửa cả `listSlots`.
- * Ô E và R hiện hai chiêu người chơi mang theo, lấy từ `loadout:change`.
+ * Ô E và R hiện hai chiêu người chơi mang theo, lấy từ `loadout:change`. Rê chuột vào ô thì hiện mô tả bằng `SkillInfo`, nếu bật trong Cài đặt.
  */
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent, type SyntheticEvent } from 'react';
 import { DASH, GUARD, LOW_HP_RATIO, type PresetId } from '../data/characterConfig';
 import type { Strings } from '../data/locale';
 import {
-  DEFAULT_LOADOUT, SKILL_IDS, SKILL_SLOTS, SKILLS, SPECIAL_SKILL_IDS, SPECIAL_SLOT_LEVELS, type SkillId, type SpecialLoadout, type SpecialSkillId,
+  DEFAULT_LOADOUT, SKILL_IDS, SKILL_SLOTS, SKILLS, SPECIAL_SKILL_IDS, SPECIAL_SLOT_LEVELS, type SkillId, type SpecialLoadout,
 } from '../data/skills';
+import { CARD_BATCH } from '../data/upgrades';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { InputManager } from '../engine/core/InputManager';
 import { keepGameFocus } from './GameHUD';
 import { ActionIcon } from './actionIcons';
+import { ActionInfo, InfoBody, nameOfAction, SkillInfo, type BarAction } from './SkillInfo';
 import { UpgradeIcon } from './upgradeIcons';
+import { useSettings } from './useSettings';
 
 interface BattleBarProps {
   bus: EventBus;
@@ -21,7 +24,9 @@ interface BattleBarProps {
   strings: Strings;
 }
 
-type BarAction = SpecialSkillId | 'dash';
+/** Ô đang được rê chuột vào hoặc focus. `x` là giữa ô, tính bằng phần trăm bề ngang của cả cụm để không phụ thuộc cỡ HUD. */
+type Hovered = { x: number } & HoverTarget;
+type HoverTarget = { kind: 'action'; id: BarAction } | { kind: 'skill'; id: SkillId } | { kind: 'cards' };
 
 interface ActionSlot {
   action: BarAction;
@@ -58,6 +63,8 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
   const [progress, setProgress] = useState<EngineEvents['progress:change'] | null>(null);
   const [preset, setPreset] = useState<PresetId>('phamNhan');
   const [loadout, setLoadout] = useState<SpecialLoadout>(DEFAULT_LOADOUT);
+  const { isInfoEnabled } = useSettings(bus);
+  const [hovered, setHovered] = useState<Hovered | null>(null);
   const guardFill = useRef<HTMLDivElement>(null);
   const guardText = useRef<HTMLSpanElement>(null);
   const xpBar = useRef<HTMLDivElement>(null);
@@ -100,14 +107,39 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
     return () => subscriptions.forEach((unsubscribe) => unsubscribe());
   }, [bus, strings]);
 
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.code !== 'KeyF' || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+      bus.emit('cmd:cards', {});
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [bus]);
+
+  // Ô đang rê có thể biến mất khi ván được đặt lại, lúc đó trình duyệt không báo con trỏ đã rời đi.
+  useEffect(() => bus.on('preset:change', () => setHovered(null)), [bus]);
+
+  const hoverProps = (target: HoverTarget) => {
+    const enter = ({ currentTarget }: SyntheticEvent<HTMLElement>): void => {
+      const bar = currentTarget.closest('.battle-bar');
+      if (!bar) return;
+      const slot = currentTarget.getBoundingClientRect();
+      const { left, width } = bar.getBoundingClientRect();
+      setHovered({ ...target, x: ((slot.left + slot.width / 2 - left) / width) * 100 });
+    };
+    const leave = (): void => setHovered(null);
+    return { onPointerEnter: enter, onPointerLeave: leave, onFocus: enter, onBlur: leave };
+  };
   const press = (action: BarAction, event: PointerEvent): void => {
     if (event.button === 0) input?.press(action);
   };
-  const names: Readonly<Record<BarAction, string>> = {
-    slam: strings.slams[preset], dragon: strings.dragon, bagua: strings.bagua, freeze: strings.freeze, rain: strings.rain, dash: strings.dash,
-  };
   const level = progress?.level ?? 1;
   // Kỹ năng có trước đứng trước, ô chưa có để trống.
+  const slots = listSlots(loadout);
+  const cards = progress?.pendingCards ?? 0;
+  const isBatching = level >= CARD_BATCH.fromLevel;
+  const cardsText = strings.cardsText.replace('{level}', String(CARD_BATCH.fromLevel)).replace('{size}', String(CARD_BATCH.size));
+  const hoveredSlot = hovered?.kind === 'action' ? slots.find(({ action }) => action === hovered.id) : undefined;
   const owned = progress ? SKILL_IDS.filter((id) => progress.skills[id] > 0) : [];
 
   return (
@@ -127,8 +159,9 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
         </div>
         <div ref={xpBar} className="battle-xp"><div ref={xpFill} className="battle-xp-fill" /></div>
         <div className="battle-slots">
-          {listSlots(loadout).map(({ action, label, keys, unlockLevel }) => {
+          {slots.map(({ action, label, keys, unlockLevel }) => {
             const isLocked = level < unlockLevel;
+            const name = nameOfAction(action, preset, strings);
             return (
               <button
                 key={action}
@@ -138,8 +171,8 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
                 data-action={action}
                 data-locked={isLocked || undefined}
                 aria-disabled={isLocked}
-                title={`${names[action]} (${isLocked ? `${strings.unlocksAt} ${unlockLevel}` : keys})`}
-                aria-label={isLocked ? `${names[action]}, ${strings.unlocksAt} ${unlockLevel}` : names[action]}
+                aria-label={isLocked ? `${name}, ${strings.unlocksAt} ${unlockLevel}` : `${name} (${keys})`}
+                {...hoverProps({ kind: 'action', id: action })}
                 onMouseDown={keepGameFocus}
                 onPointerDown={(event) => press(action, event)}
                 // detail = 0 là click từ bàn phím hoặc trình đọc màn hình, không có pointerdown đi trước.
@@ -165,7 +198,8 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
                   className="battle-slot"
                   data-skill={id}
                   data-ultimate={isUltimate || undefined}
-                  title={(isUltimate ? strings.ultimates[id] : strings.upgrades[id]).name}
+                  aria-label={(isUltimate ? strings.ultimates[id] : strings.upgrades[id]).name}
+                  {...hoverProps({ kind: 'skill', id })}
                 >
                   <UpgradeIcon id={id} />
                   <span className="slot-sweep" />
@@ -174,6 +208,21 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
               );
             })}
           </ul>
+          <span className="battle-divider" />
+          <button
+            type="button"
+            className="battle-slot battle-cards"
+            data-ready={cards > 0 || undefined}
+            aria-disabled={cards === 0}
+            aria-label={`${strings.cards} ${cards}/${CARD_BATCH.size} (F)`}
+            {...hoverProps({ kind: 'cards' })}
+            onMouseDown={keepGameFocus}
+            onClick={() => bus.emit('cmd:cards', {})}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h12v16H8zM4 6h2v14h10v2H4zM14 5l-3 5 3 5 3-5z" fillRule="evenodd" /></svg>
+            {isBatching && <span className="slot-level">{cards}/{CARD_BATCH.size}</span>}
+            <kbd>{isBatching ? 'F' : `${strings.level} ${CARD_BATCH.fromLevel}`}</kbd>
+          </button>
         </div>
       </div>
 
@@ -181,6 +230,22 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
         <div className="orb-glass"><div ref={guardFill} className="orb-fill" /></div>
         <span className="orb-text"><small>{strings.guard}</small><span ref={guardText}>100%</span></span>
       </div>
+
+      {isInfoEnabled && hovered && progress && (
+        <div className="skill-info slot-info jade-panel" role="tooltip" style={{ left: `${hovered.x}%` }}>
+          {hoveredSlot && (
+            <ActionInfo
+              action={hoveredSlot.action}
+              preset={preset}
+              values={progress.stats.values}
+              strings={strings}
+              note={level < hoveredSlot.unlockLevel ? `${strings.unlocksAt} ${hoveredSlot.unlockLevel}` : hoveredSlot.keys}
+            />
+          )}
+          {hovered.kind === 'skill' && progress.skills[hovered.id] > 0 && <SkillInfo id={hovered.id} progress={progress} strings={strings} />}
+          {hovered.kind === 'cards' && <InfoBody name={strings.cards} note={`${cards}/${CARD_BATCH.size}`} text={cardsText} />}
+        </div>
+      )}
     </section>
   );
 }

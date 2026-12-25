@@ -10,6 +10,7 @@ import type { BossId } from './enemies';
 import type { SettingSlider } from './settings';
 import type { SpriteEffectId } from './spriteEffects';
 import type { StageId } from './stages';
+import type { TipId } from './tips';
 import type { PactId, PassiveId } from './upgrades';
 import type { SkillId, SlottedSpecialId } from './skills';
 import type { ChangeTag } from '../schema/changelog';
@@ -75,6 +76,8 @@ export interface Strings {
   rain: string;
   /** Mô tả trong bảng chọn chiêu. Số trong `{...}` do `specialInfo.ts` điền từ dữ liệu. */
   specialTexts: Readonly<Record<SlottedSpecialId, string>>;
+  slamText: string;
+  dashText: string;
   /** Tiêu đề bảng chọn chiêu, nhãn của hai ô, và nhãn của danh sách với `{key}` là phím của ô đang chọn. */
   loadout: string;
   loadoutSlots: string;
@@ -118,6 +121,20 @@ export interface Strings {
   specialUnlocked: string;
   /** Theo sau là số cấp. */
   unlocksAt: string;
+  /** Nhãn trên thẻ giới thiệu chiêu vừa mở, và chữ đứng trước tên phím. */
+  justUnlocked: string;
+  key: string;
+  /** Ô thẻ chờ trên HUD. `{level}` là cấp bắt đầu gom, `{size}` là số thẻ để bảng tự mở. */
+  cards: string;
+  cardsText: string;
+  /** Theo sau là số lần chọn thẻ còn lại. */
+  cardsRemaining: string;
+  /** Đứng trước mẹo chơi. */
+  tip: string;
+  tips: Readonly<Record<TipId, string>>;
+  /** Nhãn của công tắc trong Cài đặt. */
+  tipsToggle: string;
+  infoToggle: string;
   newUpgrade: string;
   /** Nhãn của Thẻ Nghịch Thiên, cũng dùng trong bảng tổng kết. */
   pact: string;
@@ -266,6 +283,8 @@ const vi: Strings = {
     freeze: 'Vòng khí toả khắp sân, chạm yêu ma nào thì con đó đứng yên {seconds} giây rồi mất {damage} máu tối đa. Boss và tinh anh đứng yên {bossSeconds} giây, mất {bossDamage} máu hiện tại.',
     rain: 'Mưa phủ cả sân trong {seconds} giây: bạn chạy nhanh hơn {speed}, yêu ma chậm đi {slow} và nhận thêm {damage} sát thương. Hồi chiêu tính từ lúc mưa tạnh.',
   },
+  slamText: 'Nện xuống đất, đánh và đẩy lùi mọi yêu ma quanh bạn.',
+  dashText: 'Lướt nhanh theo hướng đang đi, bất tử trong lúc lướt. Giữ phím để lướt xa hơn. Tốn linh lực.',
   loadout: 'Chiêu mang theo',
   loadoutSlots: 'Ô chiêu',
   loadoutHint: 'Chọn chiêu cho phím {key}',
@@ -289,6 +308,7 @@ const vi: Strings = {
     ['E / U', 'Chiêu thứ nhất, chọn ở màn hình chính'],
     ['R / O', 'Chiêu thứ hai. Giáng Long Chưởng bay về phía con trỏ khi bấm E hoặc R, theo hướng đang đi khi bấm U hoặc O'],
     ['Shift / I', 'Lướt né (Khinh Công), giữ để lướt xa hơn. Tốn linh lực'],
+    ['F', 'Chọn sớm các thẻ đang chờ'],
     ['Tab', 'Xem chỉ số và những gì đang có'],
     ['Esc', 'Tạm dừng'],
   ],
@@ -312,6 +332,25 @@ const vi: Strings = {
   levelUpHint: 'Chọn một công pháp (phím 1, 2, 3)',
   specialUnlocked: 'Đã mở kỹ năng đặc biệt:',
   unlocksAt: 'mở ở cấp',
+  justUnlocked: 'Vừa mở',
+  key: 'Phím',
+  cards: 'Thẻ đang chờ',
+  cardsText: 'Sau cấp {level}, đủ {size} thẻ thì bảng chọn tự mở. Nhấn F để chọn sớm khi đã có thẻ.',
+  cardsRemaining: 'Còn lượt chọn sau:',
+  tip: 'Mẹo:',
+  tips: {
+    cards: 'Từ giờ cứ {size} cấp mở bảng thẻ một lần. Nhấn F để chọn sớm.',
+    guard: 'Linh lực dùng cho cả lướt và đỡ đòn. Ngừng một lúc thì nó tự hồi.',
+    champion: 'Diệt tinh anh thì rơi rương. Chạm vào rương để nhận nâng cấp.',
+    tribulation: 'Thiên lôi đánh vào vòng đỏ dưới chân bạn. Thấy vòng thì chạy ra ngay.',
+    ultimate: '{name} đã đủ cấp. Lấy tu vi {passive} để mở dạng tối thượng.',
+    special: '{name} đã hồi xong. Nhấn {key} để tung.',
+    dash: 'Nhấn Shift để lướt né. Trong lúc lướt bạn không mất máu.',
+    block: 'Giữ chuột phải để đỡ. Đỡ đúng lúc đòn tới thì không mất máu và làm yêu ma choáng.',
+    stats: 'Nhấn Tab để xem chỉ số và mọi kỹ năng đang có.',
+  },
+  tipsToggle: 'Hiện mẹo chơi trong trận',
+  infoToggle: 'Hiện mô tả kỹ năng',
   newUpgrade: 'Mới',
   pact: 'Nghịch Thiên',
   tribulation: 'Thiên Phạt',
@@ -350,6 +389,7 @@ const vi: Strings = {
     maxHp: { name: 'Kim Thân', text: 'Tăng máu tối đa và hồi phần vừa tăng.' },
     magnet: { name: 'Tụ Linh Quyết', text: 'Hút Linh Thạch từ xa hơn.' },
     cooldown: { name: 'Tĩnh Tâm Quyết', text: 'Mọi kỹ năng hồi nhanh hơn.' },
+    regen: { name: 'Hồi Xuân Quyết', text: 'Máu tự hồi nhanh hơn.' },
     huyet_te: { name: 'Huyết Tế', text: 'Hiến máu mình cho kiếm.' },
     cuong_tam: { name: 'Cuồng Tâm Quyết', text: 'Ra chiêu dồn dập, bước chân nặng nề.' },
     ma_khu: { name: 'Ma Khu', text: 'Thân thể hoá ma, chiêu thức chậm lại.' },
@@ -373,7 +413,7 @@ const vi: Strings = {
     rings: 'Số vòng', echoes: 'Nở thêm', chain: 'Sét nhảy thêm',
   },
   passiveStats: {
-    damage: 'Sát thương', moveSpeed: 'Tốc độ chạy', maxHp: 'Máu tối đa', magnet: 'Tầm hút', cooldown: 'Thời gian hồi',
+    damage: 'Sát thương', moveSpeed: 'Tốc độ chạy', maxHp: 'Máu tối đa', magnet: 'Tầm hút', cooldown: 'Thời gian hồi', regen: 'Hồi máu',
   },
   owned: 'Đang có',
   partnerOwned: 'đã có',
@@ -391,7 +431,7 @@ const vi: Strings = {
   webglError: 'Không khởi tạo được WebGL. Hãy bật tăng tốc phần cứng rồi tải lại trang.',
   settings: 'Cài đặt',
   settingGroups: { sound: 'Âm thanh', experience: 'Trải nghiệm và ngôn ngữ' },
-  settingSliders: { volume: 'Âm lượng tổng', music: 'Nhạc nền', sfx: 'Hiệu ứng', shake: 'Rung màn hình' },
+  settingSliders: { volume: 'Âm lượng tổng', music: 'Nhạc nền', sfx: 'Hiệu ứng', shake: 'Rung màn hình', hudScale: 'Cỡ HUD trong trận' },
   close: 'Đóng',
   changelog: 'Có gì mới',
   changelogNote: '',
@@ -485,6 +525,8 @@ const en: Strings = {
     freeze: 'A ring of qi sweeps the whole arena. Demons it touches stand still for {seconds} seconds, then lose {damage} of max HP. Bosses and champions: {bossSeconds} seconds and {bossDamage} of current HP.',
     rain: 'Rain covers the arena for {seconds} seconds: you run {speed} faster, demons slow down by {slow} and take {damage} more damage. The cooldown starts when the rain stops.',
   },
+  slamText: 'Smash the ground, hitting and pushing back every demon around you.',
+  dashText: 'Dash along your movement, untouchable while dashing. Hold the key to go farther. Costs spirit.',
   loadout: 'Skills to bring',
   loadoutSlots: 'Skill slots',
   loadoutHint: 'Choose a skill for key {key}',
@@ -508,6 +550,7 @@ const en: Strings = {
     ['E / U', 'First skill, chosen on the main menu'],
     ['R / O', 'Second skill. Dragon Palm flies toward the cursor with E or R, along your movement with U or O'],
     ['Shift / I', 'Dash, hold to go farther. Costs spirit'],
+    ['F', 'Pick waiting cards early'],
     ['Tab', 'View stats and everything you own'],
     ['Esc', 'Pause'],
   ],
@@ -531,6 +574,25 @@ const en: Strings = {
   levelUpHint: 'Choose a technique (keys 1, 2, 3)',
   specialUnlocked: 'Special skill unlocked:',
   unlocksAt: 'unlocks at level',
+  justUnlocked: 'Just unlocked',
+  key: 'Key',
+  cards: 'Waiting cards',
+  cardsText: 'After level {level}, the card screen opens once {size} cards are waiting. Press F to pick early when you have one.',
+  cardsRemaining: 'Picks left after this:',
+  tip: 'Tip:',
+  tips: {
+    cards: 'From now on the card screen opens every {size} levels. Press F to pick early.',
+    guard: 'Dashing and blocking share your spirit. Rest for a moment and it refills.',
+    champion: 'Champions drop a chest. Touch the chest to get upgrades.',
+    tribulation: 'Heavenly lightning strikes the red circle under you. Leave it right away.',
+    ultimate: '{name} is fully leveled. Take {passive} to unlock its ultimate form.',
+    special: '{name} is ready. Press {key} to cast it.',
+    dash: 'Press Shift to dash. You take no damage while dashing.',
+    block: 'Hold right click to block. Block just as a hit lands to take no damage and stun demons.',
+    stats: 'Press Tab to see your stats and every skill you own.',
+  },
+  tipsToggle: 'Show tips during battle',
+  infoToggle: 'Show skill descriptions',
   newUpgrade: 'New',
   pact: 'Defiance',
   tribulation: 'Tribulation',
@@ -569,6 +631,7 @@ const en: Strings = {
     maxHp: { name: 'Golden Body', text: 'Raises maximum HP and heals the amount gained.' },
     magnet: { name: 'Spirit Gathering', text: 'Pulls Spirit Stones from farther away.' },
     cooldown: { name: 'Tranquil Mind', text: 'All your skills recover faster.' },
+    regen: { name: 'Evergreen Art', text: 'Your HP regenerates faster.' },
     huyet_te: { name: 'Blood Offering', text: 'Feed your own blood to the blade.' },
     cuong_tam: { name: 'Frenzied Heart', text: 'Arts come faster, steps grow heavy.' },
     ma_khu: { name: 'Demon Body', text: 'A demonic body with slower arts.' },
@@ -592,7 +655,7 @@ const en: Strings = {
     rings: 'Rings', echoes: 'Extra blooms', chain: 'Extra leaps',
   },
   passiveStats: {
-    damage: 'Damage', moveSpeed: 'Move speed', maxHp: 'Max HP', magnet: 'Pull range', cooldown: 'Cooldown',
+    damage: 'Damage', moveSpeed: 'Move speed', maxHp: 'Max HP', magnet: 'Pull range', cooldown: 'Cooldown', regen: 'HP regen',
   },
   owned: 'Owned',
   partnerOwned: 'owned',
@@ -610,7 +673,7 @@ const en: Strings = {
   webglError: 'WebGL could not start. Turn on hardware acceleration and reload the page.',
   settings: 'Settings',
   settingGroups: { sound: 'Sound', experience: 'Experience and language' },
-  settingSliders: { volume: 'Master volume', music: 'Music', sfx: 'Effects', shake: 'Screen shake' },
+  settingSliders: { volume: 'Master volume', music: 'Music', sfx: 'Effects', shake: 'Screen shake', hudScale: 'Battle HUD size' },
   close: 'Close',
   changelog: "What's new",
   changelogNote: 'Update notes are only available in Vietnamese.',

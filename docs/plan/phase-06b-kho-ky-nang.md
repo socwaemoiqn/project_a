@@ -27,7 +27,7 @@ Người dùng đồng ý hướng này ngày 2026-12-24. Danh sách chiêu mớ
 ## Hiện trạng
 
 - Có 10 kỹ năng thường và 4 kỹ năng đặc biệt, chọn 2 cho E và R. Kho phải có từ 7 kỹ năng thường thì 6 ô mới bắt người chơi phải chọn, và từ 0.48.0 đã đủ.
-- `SKILL_SLOTS` là 3: mỗi ván mang tối đa 3 kỹ năng thường, bốc từ cả 10 kỹ năng.
+- `SKILL_SLOTS` là 4 (từ 0.50.0): mỗi ván mang tối đa 4 kỹ năng thường, bốc từ cả 10 kỹ năng.
 - Phím E và R trỏ tới ô, ô trỏ tới chiêu. Cấp mở tính theo ô (`SPECIAL_SLOT_LEVELS`). Hai chiêu đã chọn lưu trong ô lưu (`SaveData.loadout`).
 - Mỗi nhân vật có một kỹ năng khởi đầu cố định (`STARTING_SKILL`).
 - Bản lưu có nhân vật, màn, hai chiêu mang theo và kỷ lục, chưa có kho kỹ năng.
@@ -55,7 +55,7 @@ Người dùng đồng ý hướng này ngày 2026-12-24. Danh sách chiêu mớ
 - [ ] Tách kỹ năng đặc biệt theo kiểu, để chiêu mới cùng kiểu chỉ cần dữ liệu. Phần này lấy từ mục 1 của [Phase 15](phase-15-tam-ma-chieu-moi.md).
 
 ### 2. Kho kỹ năng và bản lưu
-- [ ] Tăng `SKILL_SLOTS` từ 3 lên 4, HUD hiện đủ 4 ô, rồi đo lại cân bằng (skill `balance-game`).
+- [x] Tăng `SKILL_SLOTS` từ 3 lên 4, HUD hiện đủ 4 ô, rồi đo lại cân bằng (skill `balance-game`).
 - [ ] Khai báo trong dữ liệu cách mở của từng kỹ năng: có sẵn, thắng màn, hạ boss, qua chương. Điều kiện qua chương chỉ dùng được khi đã có chương (Phase 8B và 12).
 - [ ] Lưu kho kỹ năng và bộ đã chọn bằng mã ổn định trong `SaveStore`, có bước chuyển đổi bản cũ.
 - [ ] Mã không còn tồn tại hoặc chưa mở thì bỏ khỏi bộ và điền kỹ năng mặc định.

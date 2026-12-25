@@ -13,7 +13,8 @@ import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import { ActionIcon } from './actionIcons';
 import { Dialog } from './Dialog';
 import { SPECIAL_NUMBERS, describeSpecial } from './specialInfo';
-import { formatChange, isGain, pactLines } from './UpgradeCardBody';
+import { Numbers, round, toneOf } from './SkillInfo';
+import { formatRegen, formatStatChange, isGain, pactLines } from './UpgradeCardBody';
 import { UpgradeIcon } from './upgradeIcons';
 
 interface StatsDialogProps {
@@ -23,7 +24,6 @@ interface StatsDialogProps {
 }
 
 type Progress = EngineEvents['progress:change'];
-type Values = Progress['stats']['values'];
 
 /** Bảng chỉ số. Game phải đang tạm dừng, nên số liệu đứng yên trong lúc đọc. */
 export function StatsDialog({ bus, strings, onClose }: StatsDialogProps) {
@@ -64,7 +64,7 @@ export function StatsDialog({ bus, strings, onClose }: StatsDialogProps) {
             <div className="stats-origins">
               {passives.map((id) => (
                 <span key={id} className="stats-pill" data-tone="gain">
-                  {strings.upgrades[id].name} · {strings.level} {progress.passives[id]}/{PASSIVES[id].maxLevel} · <b>{formatChange(PASSIVES[id].perLevel * progress.passives[id])}</b>
+                  {strings.upgrades[id].name} · {strings.level} {progress.passives[id]}/{PASSIVES[id].maxLevel} · <b>{formatStatChange(PASSIVES[id].stat, PASSIVES[id].perLevel * progress.passives[id])}</b>
                 </span>
               ))}
             </div>
@@ -140,10 +140,11 @@ function StatRow({ stat, character, progress, strings }: { stat: StatId; charact
   const { values, modifiers } = progress.stats;
   const value = values[stat];
   const lines = modifiers.filter((line) => line.stat === stat);
-  // Máu và tốc độ có gốc cụ thể theo nhân vật. Các chỉ số khác nhân vào từng kỹ năng, nên ghi phần trăm.
+  // Máu, tốc độ và hồi máu có gốc cụ thể. Các chỉ số khác nhân vào từng kỹ năng, nên ghi phần trăm.
   const show = (ratio: number): string => {
     if (stat === 'maxHp') return String(Math.round(character.maxHp * ratio));
     if (stat === 'moveSpeed') return String(round(character.moveSpeed * ratio, 2));
+    if (stat === 'regen') return formatRegen(ratio);
     return `${Math.round(ratio * 100)}%`;
   };
   const isChanged = show(value) !== show(1);
@@ -159,7 +160,7 @@ function StatRow({ stat, character, progress, strings }: { stat: StatId; charact
             const change = add || multiply - 1;
             return (
               <span key={from} className="stats-pill" data-tone={isGain(stat, change) ? 'gain' : 'loss'}>
-                {from === 'rain' ? strings.rain : strings.upgrades[from].name} <b>{formatChange(change)}</b>
+                {from === 'rain' ? strings.rain : strings.upgrades[from].name} <b>{formatStatChange(stat, change)}</b>
               </span>
             );
           })}
@@ -191,24 +192,6 @@ function SkillRow({ id, progress, strings }: { id: SkillId; progress: Progress; 
   );
 }
 
-/**
- * Sát thương và thời gian hồi thật, đã nhân chỉ số của người chơi. Kiếm bay quanh người đánh liên tục nên không có hồi; Định
- * Thân Thuật và Hoán Vũ không có lượng sát thương cố định.
- */
-function Numbers({ damage, cooldown, values, strings }: { damage?: number; cooldown?: number; values: Values; strings: Strings }) {
-  return (
-    <>
-      {damage !== undefined && (
-        <>{strings.skillStats.damage} <span data-tone={toneOf('damage', values.damage)}><b>{round(damage * values.damage, 1)}</b></span></>
-      )}
-      {damage !== undefined && cooldown !== undefined && ' · '}
-      {cooldown !== undefined && (
-        <>{strings.skillStats.cooldown} <span data-tone={toneOf('cooldown', values.cooldown)}><b>{round(cooldown * values.cooldown, 2)}</b></span></>
-      )}
-    </>
-  );
-}
-
 function TribulationInfo({ rank, strings }: { rank: number; strings: Strings }) {
   const { ranks } = TRIBULATION;
   const describe = (index: number): string => {
@@ -222,15 +205,4 @@ function TribulationInfo({ rank, strings }: { rank: number; strings: Strings }) 
       {index + 1 < ranks.length && <span> {strings.tribulationNext} {describe(index + 1)}.</span>}
     </p>
   );
-}
-
-/** Tốt hơn gốc thì xanh, tệ hơn thì đỏ, bằng gốc thì giữ màu thường. So có dung sai vì hệ số là số thực. */
-function toneOf(stat: StatId, value: number): 'gain' | 'loss' | undefined {
-  if (Math.abs(value - 1) < 0.001) return undefined;
-  return isGain(stat, value - 1) ? 'gain' : 'loss';
-}
-
-function round(value: number, digits: number): number {
-  const scale = 10 ** digits;
-  return Math.round(value * scale) / scale;
 }
