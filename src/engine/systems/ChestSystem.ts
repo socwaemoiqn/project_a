@@ -93,6 +93,7 @@ export class ChestSystem implements GameSystem {
       const chest = active[i];
       const { position } = chest;
       chest.age += dt;
+      this.context.arena.clampInside(position, CHEST_RADIUS); // Rào trận pháp khép lại thì đẩy rương vào theo.
       const isNear = Math.hypot(target.x - position.x, target.z - position.z) <= CHEST_REACH;
       if (isRunning && isNear && chest.age >= POP_TIME) {
         this.chests.release(chest);

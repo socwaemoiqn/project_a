@@ -4,6 +4,13 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.44.0 - 2026-12-25 10:01 - Sân rộng hơn và rào trận pháp khi đánh boss
+
+- [Tính năng] Sân đấu rộng 33 x 33, gấp hơn hai lần trước. Các cột giãn ra xa trận đồ nên giữa sân thoáng hơn hẳn.
+- [Tính năng] Quanh sân có chính điện hai tầng mái, lầu chuông, đình nghỉ và hai dãy nhà. Quái chạy từ ngoài vào biết vòng qua nhà.
+- [Tính năng] Khi boss sắp ra, phù văn hiện dần trên sàn. Boss chạm đất thì rào trận pháp khép lại, đẩy người chơi và đồ rơi vào trong; boss chết thì rào tan.
+- [Sửa lỗi] Vật phẩm rơi từ quái chết ngoài tường được đưa vào mép sân, không còn nằm ở chỗ không nhặt được.
+
 ## 0.43.3 - 2026-12-25 02:25 - Hắc Bào chạy hai chân luân phiên
 
 - [Giao diện] Dáng chạy của Hắc Bào đổi chân trước ở mỗi bước, thay vì lặp lại cùng một chân.

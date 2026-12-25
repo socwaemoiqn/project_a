@@ -3,7 +3,6 @@
  * `EnemyAttackSystem` và `FrenzySystem` giữ các chỗ này; phần riêng của từng kiểu đòn ở enemySpecials.ts.
  */
 import type { Enemy } from '../entities/Enemy';
-import { ARENA_HALF_SIZE } from '../sandbox/ArenaBuilder';
 import type { Telegraph, VFXManager } from '../sandbox/VFXManager';
 import { behaviorOf, type EnemyAttack, type SpecialContext } from './enemySpecials';
 
@@ -35,7 +34,7 @@ export class AttackSlot {
     if (!special) return;
     const behavior = behaviorOf(special);
     const { position } = context.player;
-    enemy.beginSpecial(position.x, position.z, ARENA_HALF_SIZE - enemy.radius, behavior.reach?.(special) ?? 0, behavior.pose);
+    enemy.beginSpecial(position.x, position.z, context.arena.halfSize - enemy.radius, behavior.reach?.(special) ?? 0, behavior.pose);
     this.enemy = enemy;
     this.owner = owner;
     this.hasHit = false;

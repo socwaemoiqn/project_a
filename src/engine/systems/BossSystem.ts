@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 import type { BossId } from '../../data/enemies';
-import { BOSS_FLOW } from '../../data/stages';
+import { BOSS_BARRIER, BOSS_FLOW } from '../../data/stages';
 import type { CharacterController } from '../character/CharacterController';
 import type { ObjectPool } from '../core/ObjectPool';
 import type { RunEvents } from '../core/RunEvents';
@@ -89,5 +89,8 @@ export class BossSystem implements GameSystem {
     this.point.set(x + directionX * arriveDistance, 0, z + directionZ * arriveDistance);
     boss.spawn(id, this.point.x, this.point.z, difficulty.scaleFor('boss'));
     arena.resolveCircle(boss.position, boss.radius);
+    // Người chơi có thể đang đứng xa giữa sân, nhưng boss phải rơi trong chỗ rào trận pháp sắp dựng.
+    const limit = BOSS_BARRIER.halfSize - boss.radius;
+    boss.position.clampScalar(-limit, limit);
   }
 }

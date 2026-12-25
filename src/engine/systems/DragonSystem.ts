@@ -8,12 +8,13 @@ import {
   paintDragonBody, paintDragonGlow, paintDragonHead, paintDragonLeg, paintDragonTail, type DragonPart,
 } from '../entities/dragonArt';
 import { Projectile } from '../entities/Projectile';
-import { ARENA_HALF_SIZE } from '../sandbox/ArenaBuilder';
+import type { ArenaBuilder } from '../sandbox/ArenaBuilder';
 import { Telegraph, type VFXManager } from '../sandbox/VFXManager';
 import type { CombatSystem } from './CombatSystem';
 import type { FrameContext, GameSystem } from './GameSystem';
 
 export interface DragonContext {
+  arena: ArenaBuilder;
   vfx: VFXManager;
   combat: CombatSystem;
   /** Rồng vừa nổ ở cuối đường bay. */
@@ -112,7 +113,7 @@ export class DragonSystem implements GameSystem {
     this.fang.directionZ = aimZ;
     this.fang.hitsLeft = Infinity;
     this.travelled = 0;
-    this.distance = flightDistance(x, z, aimX, aimZ);
+    this.distance = flightDistance(this.context.arena.halfSize, x, z, aimX, aimZ);
     this.fang.struck.length = 0;
     this.hasBlasted = false;
     this.isFlying = this.group.visible = true;
@@ -124,7 +125,7 @@ export class DragonSystem implements GameSystem {
    * @param progress phần đã vận xong, 0..1
    */
   showAim(x: number, z: number, aimX: number, aimZ: number, progress: number): void {
-    this.aimLane.showLane(x, z, aimX, aimZ, flightDistance(x, z, aimX, aimZ), DRAGON_PALM.pierce.radius * 2);
+    this.aimLane.showLane(x, z, aimX, aimZ, flightDistance(this.context.arena.halfSize, x, z, aimX, aimZ), DRAGON_PALM.pierce.radius * 2);
     this.aimLane.setProgress(progress);
   }
 
@@ -261,12 +262,12 @@ function widthAt(part: number): number {
 }
 
 /** Quãng rồng bay được từ một điểm: gặp mép sân thì ngắn lại. */
-function flightDistance(x: number, z: number, aimX: number, aimZ: number): number {
-  return Math.max(DRAGON_PALM.minDistance, Math.min(DRAGON_PALM.distance, distanceToWall(x, z, aimX, aimZ)));
+function flightDistance(halfSize: number, x: number, z: number, aimX: number, aimZ: number): number {
+  return Math.max(DRAGON_PALM.minDistance, Math.min(DRAGON_PALM.distance, distanceToWall(halfSize, x, z, aimX, aimZ)));
 }
 
-function distanceToWall(x: number, z: number, aimX: number, aimZ: number): number {
-  const edge = ARENA_HALF_SIZE - 0.6;
+function distanceToWall(halfSize: number, x: number, z: number, aimX: number, aimZ: number): number {
+  const edge = halfSize - 0.6;
   const alongX = Math.abs(aimX) < 1e-4 ? Infinity : (Math.sign(aimX) * edge - x) / aimX;
   const alongZ = Math.abs(aimZ) < 1e-4 ? Infinity : (Math.sign(aimZ) * edge - z) / aimZ;
   return Math.min(alongX, alongZ);

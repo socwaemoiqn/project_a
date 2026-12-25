@@ -5,12 +5,13 @@
 import type * as THREE from 'three';
 import type { SkyStrikeShape } from '../../data/tribulation';
 import type { CharacterController } from '../character/CharacterController';
-import { ARENA_HALF_SIZE } from '../sandbox/ArenaBuilder';
+import type { ArenaBuilder } from '../sandbox/ArenaBuilder';
 import type { Telegraph, VFXManager } from '../sandbox/VFXManager';
 import type { CombatSystem } from './CombatSystem';
 
 export interface SkyStrikeContext {
   player: CharacterController;
+  arena: ArenaBuilder;
   combat: CombatSystem;
   vfx: VFXManager;
   /** Một tia vừa đánh xuống. */
@@ -47,8 +48,9 @@ export class SkyStrikes {
   cast(x: number, z: number, shape: SkyStrikeShape, damage: number): void {
     const strike = this.strikes.find((candidate) => !candidate.shape) ?? this.create();
     strike.shape = shape;
-    strike.x = clampToArena(x);
-    strike.z = clampToArena(z);
+    const { halfSize } = this.context.arena;
+    strike.x = Math.min(halfSize, Math.max(-halfSize, x));
+    strike.z = Math.min(halfSize, Math.max(-halfSize, z));
     strike.damage = damage;
     strike.time = 0;
     strike.telegraph.showCircle(strike.x, strike.z, shape.radius);
@@ -88,5 +90,3 @@ export class SkyStrikes {
     return strike;
   }
 }
-
-const clampToArena = (value: number): number => Math.min(ARENA_HALF_SIZE, Math.max(-ARENA_HALF_SIZE, value));

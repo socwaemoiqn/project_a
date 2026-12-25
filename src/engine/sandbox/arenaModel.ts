@@ -1,5 +1,5 @@
 /**
- * @file Phần nhìn của sân hậu sơn, dựng bằng Blender (script ở scripts/blender/): cột, bia kiếm, đèn đá, tường, rừng trúc,
+ * @file Phần nhìn của sân hậu sơn, dựng bằng Blender (script ở scripts/blender/): cột, bia kiếm, đèn đá, tường, nhà cửa, rừng trúc,
  * cùng ô sàn đá lặp lại, trận đồ và nền đất. Chỉ có hình, không có va chạm. `ArenaBuilder` nạp riêng file này lúc chạy.
  */
 import * as THREE from 'three';
@@ -12,7 +12,7 @@ const FOLDER = '/assets/arenas/hau_son/';
 /** Một ô sàn trong `tile.jpg` phủ chừng này đơn vị world. Phải bằng T trong floor.py. */
 const TILE_SIZE = 11;
 /** Sàn được chia lưới để tô đậm nhạt từng vùng, cho đỡ lộ hoạ tiết lặp. */
-const TINT_CELLS = 24;
+const TINT_CELLS = 36;
 /** Vùng sáng nhất và tối nhất lệch bao nhiêu so với màu gốc. */
 const TINT_STRENGTH = 0.13;
 /** Nền đất: một ô hoạ tiết phủ chừng này đơn vị world. */
@@ -21,7 +21,7 @@ const SOIL_SIZE = 13;
 /** Lá và cỏ là tấm mỏng, phải thấy được từ hai mặt. */
 const THIN_PARTS = ['leaves', 'grass'];
 /** Cạnh vùng mà `shadow.jpg` phủ, tâm ở giữa sân. Phải bằng AREA trong props.py. */
-const SHADOW_AREA = 68;
+const SHADOW_AREA = 84;
 /** Bóng bake sẵn đậm bao nhiêu, 0..1. Chọn cho khớp với bóng mặt trời của nhân vật và quái. */
 const SHADOW_OPACITY = 0.3;
 

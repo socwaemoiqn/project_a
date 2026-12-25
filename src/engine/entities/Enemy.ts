@@ -23,6 +23,11 @@ const FACING_DEADZONE = 0.2;
 const STEER_RESPONSE = 7;
 /** Boss rơi từ độ cao này xuống trong chừng này giây. */
 const DROP = { height: 9, time: 0.55 } as const;
+/**
+ * Quái ngoài sân đổi phía lách khi bị kéo ngược mạnh hơn phần này của tốc độ. Vừa chạm nhà thì chọn ngay phía gần đích; đang
+ * vòng dở thì phải bị kéo rất mạnh mới đổi, vì nhà rộng nên qua khỏi giữa là đích kéo ngược lại.
+ */
+const DETOUR = { choose: 0.05, change: 0.7, memory: 0.3 } as const;
 /** Nghỉ chừng này giây sau tiếng gầm rồi mới ra đòn. */
 const ROAR_REST = 0.4;
 const NO_SPECIALS: readonly EnemySpecial[] = [];
@@ -125,6 +130,8 @@ export class Enemy implements CombatTarget, Poolable {
   private readonly knockback = new THREE.Vector2();
   /** Hướng lách khi bị cột chặn chính diện. */
   private detour: 1 | -1 = 1;
+  /** Số giây kể từ lần cuối phải lách. */
+  private sinceDetour: number = DETOUR.memory;
 
   get radius(): number {
     return this.definition.radius;
@@ -229,6 +236,7 @@ export class Enemy implements CombatTarget, Poolable {
     this.velocity.set(0, 0);
     this.knockback.set(0, 0);
     this.detour = Math.random() < 0.5 ? 1 : -1;
+    this.sinceDetour = DETOUR.memory;
   }
 
   /**
@@ -368,6 +376,7 @@ export class Enemy implements CombatTarget, Poolable {
     this.attackCooldown = Math.max(0, this.attackCooldown - dt);
     this.specialCooldown -= dt;
     this.dropTime = Math.max(0, this.dropTime - dt);
+    this.sinceDetour += dt;
     this.roarTime = Math.max(0, this.roarTime - dt);
     const dx = targetX - this.position.x;
     const dz = targetZ - this.position.z;
@@ -399,7 +408,7 @@ export class Enemy implements CombatTarget, Poolable {
   }
 
   /**
-   * Lách dọc theo mặt vật cản vừa đẩy quái ra, để không kẹt sau cột.
+   * Lách dọc theo mặt vật cản vừa đẩy quái ra, để không kẹt sau cột hoặc nhà.
    * @param normalX,normalZ vector đẩy ra khỏi vật cản, độ dài bất kỳ
    */
   slideAlong(dt: number, normalX: number, normalZ: number): void {
@@ -409,8 +418,11 @@ export class Enemy implements CombatTarget, Poolable {
     const tangentZ = normalX / length;
     const along = tangentX * this.velocity.x + tangentZ * this.velocity.y;
     // Đang trượt rõ về một phía thì giữ phía đó; đâm thẳng vào cột thì theo hướng lách đã chọn.
-    if (Math.abs(along) > this.definition.moveSpeed * 0.3) this.detour = along > 0 ? 1 : -1;
-    const step = this.definition.moveSpeed * dt * this.detour;
+    const speed = this.definition.moveSpeed * (this.isInside ? 1 : HORDE.approachBoost);
+    const threshold = this.isInside ? 0.3 : this.sinceDetour < DETOUR.memory ? DETOUR.change : DETOUR.choose;
+    if (Math.abs(along) > speed * threshold) this.detour = along > 0 ? 1 : -1;
+    this.sinceDetour = 0;
+    const step = speed * dt * this.detour;
     this.position.x += tangentX * step;
     this.position.z += tangentZ * step;
   }

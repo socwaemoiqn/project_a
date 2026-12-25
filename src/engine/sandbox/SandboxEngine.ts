@@ -27,6 +27,7 @@ import { Enemy } from '../entities/Enemy';
 import { loadEnemySprites, registerEnemyArt } from '../entities/enemyArt';
 import { EnemyRenderer } from '../entities/EnemyRenderer';
 import { BaguaSystem } from '../systems/BaguaSystem';
+import { BossBarrierSystem } from '../systems/BossBarrierSystem';
 import { BossSystem } from '../systems/BossSystem';
 import { ChampionSystem } from '../systems/ChampionSystem';
 import { ChestSystem } from '../systems/ChestSystem';
@@ -101,6 +102,7 @@ export class SandboxEngine {
   private readonly enemyAttacks: EnemyAttackSystem;
   private readonly bullets: EnemyBulletSystem;
   private readonly boss: BossSystem;
+  private readonly barrier: BossBarrierSystem;
   private readonly champions: ChampionSystem;
   private readonly chests: ChestSystem;
   private readonly tribulation: TribulationSystem;
@@ -214,10 +216,11 @@ export class SandboxEngine {
     };
     this.spawner = new SpawnSystem({ player, enemies, grid, arena, camera, fog, difficulty, events });
     this.boss = new BossSystem({ player, enemies, arena, difficulty, events });
+    this.barrier = new BossBarrierSystem({ player, arena, events });
     this.champions = new ChampionSystem({ enemies, difficulty, spawner: this.spawner, events });
     this.chests = new ChestSystem({ player, arena, vfx, events });
-    this.pickups = new PickupSystem({ player, stats, events });
-    this.items = new ItemSystem({ player, pickups: this.pickups, vfx, numbers, events });
+    this.pickups = new PickupSystem({ player, arena, stats, events });
+    this.items = new ItemSystem({ player, arena, pickups: this.pickups, vfx, numbers, events });
     this.combat = new CombatSystem({ player, enemies, grid, vfx, numbers, events });
     this.skills = new SkillSystem({
       player, vfx,
@@ -230,7 +233,7 @@ export class SandboxEngine {
       },
     });
     this.dragon = new DragonSystem({
-      vfx,
+      arena, vfx,
       combat: this.combat,
       onBlast: () => {
         audio.play('slam');
@@ -239,13 +242,13 @@ export class SandboxEngine {
       },
     });
     this.bagua = new BaguaSystem({
-      player, vfx,
+      player, arena, vfx,
       combat: this.combat,
       onBlink: () => this.audio.play('blink'),
     });
     this.bullets = new EnemyBulletSystem({ player, arena, vfx, stats, combat: this.combat });
     const strikes = new SkyStrikes({
-      player, vfx,
+      player, arena, vfx,
       combat: this.combat,
       onStrike: () => {
         audio.play('thunder');
@@ -253,7 +256,7 @@ export class SandboxEngine {
       },
     });
     const special: SpecialContext = {
-      player, vfx,
+      player, arena, vfx,
       combat: this.combat,
       bullets: this.bullets,
       onWarning: ({ isMajor }) => {
@@ -279,7 +282,7 @@ export class SandboxEngine {
       bagua: this.bagua,
     });
     this.systems = [
-      this.spawner, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, frenzy, this.tribulation, this.bullets, this.combat, this.actions,
+      this.barrier, this.spawner, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, frenzy, this.tribulation, this.bullets, this.combat, this.actions,
       this.skills, this.dragon, this.bagua, this.pickups, this.items, this.chests,
     ];
     this.run = new RunFlow({
@@ -498,6 +501,7 @@ export class SandboxEngine {
     events.on('wave:started', () => this.emitHorde());
     events.on('horde:restarted', () => {
       this.boss.reset();
+      this.barrier.reset();
       this.champions.reset();
       this.bullets.reset();
       if (run.isRunning) audio.playMusic('stage');
@@ -563,7 +567,7 @@ export class SandboxEngine {
     this.scene.add(this.view.sun, this.view.sun.target);
 
     this.scene.add(
-      this.arena.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
+      this.arena.group, this.barrier.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
       this.skills.object, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.bullets.mesh, this.pickups.group, this.items.group, this.chests.mesh, this.numbers.mesh,
     );
     this.updateCamera(1);
