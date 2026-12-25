@@ -286,6 +286,8 @@ body,
 [data-skill='thanh_lien'] { --skill: #6dffb5; }
 [data-skill='thien_loi'] { --skill: #b9a2ff; }
 [data-skill='phong_luan'] { --skill: #ff8a4d; }
+[data-skill='tich_diet_chi'] { --skill: #b9bfd0; }
+[data-skill='dia_liet'] { --skill: #d08a4e; }
 .skill-slot[data-ultimate] {
   border-width: 2px;
   box-shadow: 0 0 10px var(--skill);
@@ -660,6 +662,116 @@ body,
 
 .start-menu .row button:hover {
   color: var(--accent);
+}
+
+/* Hai chiêu mang theo: mỗi ô một viên, bấm vào để đổi. */
+.start-menu .loadout-row button {
+  flex: 1;
+  justify-content: center;
+  min-width: 0;
+  padding: 4px 8px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.loadout-row svg,
+.loadout-slots svg,
+.loadout-list svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  fill: var(--icon);
+}
+
+.loadout-row kbd,
+.loadout-slots kbd,
+.loadout-list kbd {
+  padding: 0 6px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  border: 1px solid var(--gilt-soft);
+  border-radius: 4px;
+}
+
+.loadout-slots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--gilt-soft);
+}
+
+.loadout-slots button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  text-align: left;
+}
+
+.loadout-slots button > span {
+  display: grid;
+}
+
+.loadout-slots small {
+  color: var(--muted);
+}
+
+/* Ô đang chọn nền vàng, nên chữ và hình bên trong theo màu chữ tối của nút. */
+.loadout-slots button[aria-pressed='true'] :is(kbd, small) {
+  color: inherit;
+  border-color: currentColor;
+}
+
+.loadout-slots button[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+
+.loadout-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.loadout-list button {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 4px 10px;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: left;
+}
+
+/* Chiêu đang mang có viền vàng. Không tô nền vàng như nút đang chọn khác, vì bên trong có cả đoạn mô tả. */
+.dialog .loadout-list button[aria-pressed='true'] {
+  color: var(--text);
+  background: #28605a;
+}
+
+.dialog .loadout-list button[data-equipped] {
+  border-color: var(--accent);
+}
+
+.loadout-list strong kbd {
+  margin-left: 8px;
+}
+
+.loadout-list small,
+.loadout-list p {
+  color: var(--muted);
+}
+
+.loadout-list p {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
 }
 
 /* Đổi ngôn ngữ: hai nửa của một viên liền khối, giống nhau ở menu và cài đặt. */
@@ -2393,16 +2505,17 @@ input[type='range'] {
   height: 56px;
 }
 
-.pad-dragon {
-  --pad: #5ff0be;
+/* Hai chiêu mang theo lấy màu của chiêu đang gắn. */
+.pad-first {
+  --pad: var(--icon);
   top: 30px;
   left: -18px;
   width: 56px;
   height: 56px;
 }
 
-.pad-bagua {
-  --pad: #f0c763;
+.pad-second {
+  --pad: var(--icon);
   top: -64px;
   left: 54px;
   width: 56px;
@@ -2631,6 +2744,8 @@ li.battle-slot:not([data-skill]) {
 [data-action='slam'] { --icon: #c4a4ff; }
 [data-action='dragon'] { --icon: #5ff0be; }
 [data-action='bagua'] { --icon: #f0c763; }
+[data-action='freeze'] { --icon: #a6ffe6; }
+[data-action='rain'] { --icon: #7fb4ff; }
 [data-action='dash'] { --icon: #8fdcff; }
 
 /* Kỹ năng đặc biệt chưa đủ cấp: hình xám, dòng phím đổi thành cấp sẽ mở. Đặt sau màu của từng ô để thắng chúng. */
@@ -3006,6 +3121,25 @@ li.battle-slot:not([data-skill]) {
 
   .left-column {
     width: 190px;
+  }
+}
+
+/* Màn hình máy tính thấp: thu tên game và khoảng cách để mọi nút nằm gọn trong một màn. */
+@media (min-width: 721px) and (min-height: 561px) and (max-height: 780px) {
+  .start-screen {
+    padding-block: 14px;
+  }
+
+  .start-menu {
+    gap: 10px;
+  }
+
+  .title-mark {
+    padding: 0 10%;
+  }
+
+  .start-menu button.primary:not(.row button) {
+    min-height: 62px;
   }
 }
 

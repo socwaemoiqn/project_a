@@ -22,11 +22,16 @@ export interface SkillBehaviorContext {
 /** Độ cao của kiếm và tia sét, ngang ngực nhân vật. */
 export const FLY_HEIGHT = 0.95;
 
+/** Đòn đầu nhắm thẳng mục tiêu, các đòn sau xoè đều sang hai bên: 0, 1, -1, 2, -2... */
+export const fanOffset = (index: number): number => (index % 2 === 0 ? -index / 2 : (index + 1) / 2);
+
 /**
  * Cách hoạt động của một kiểu kỹ năng. Mỗi kỹ năng có một instance riêng giữ trạng thái riêng, nên hai kỹ năng cùng kiểu
  * chạy được cùng lúc. Lớp con chỉ đọc chỉ số từ `skill`, không được nhắc tới mã của một kỹ năng cụ thể.
  */
 export abstract class SkillBehavior<L = unknown, S extends SkillBase<L> = SkillBase<L>> {
+  /** Hình riêng của kiểu này, `SkillSystem` đưa vào scene. Null khi chỉ dùng hình chung (`SkillSprites`, `VFXManager`). */
+  readonly object: THREE.Object3D | null = null;
   /** Số giây còn lại trước lần ra đòn kế tiếp. */
   private timer = 0;
   /** Hồi chiêu đầy đủ của lần ra đòn gần nhất, để tính phần còn lại cho HUD. */

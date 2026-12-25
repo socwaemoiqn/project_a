@@ -1,11 +1,14 @@
 /**
  * @file HUD ở giữa mép dưới: cầu máu, cầu linh lực, cấp độ, thanh XP, ô kỹ năng đặc biệt và ô kỹ năng thường.
- * Chỉ hiện trên máy có chuột; cảm ứng dùng `ActionPad` và `ProgressHUD`. Phím chiêu đổi ở `InputManager` thì sửa cả `ACTION_SLOTS`.
+ * Chỉ hiện trên máy có chuột; cảm ứng dùng `ActionPad` và `ProgressHUD`. Phím chiêu đổi ở `InputManager` thì sửa cả `listSlots`.
+ * Ô E và R hiện hai chiêu người chơi mang theo, lấy từ `loadout:change`.
  */
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { DASH, GUARD, LOW_HP_RATIO, type PresetId } from '../data/characterConfig';
 import type { Strings } from '../data/locale';
-import { SKILL_IDS, SKILL_SLOTS, SKILLS, SPECIAL_UNLOCK_LEVELS, type SkillId, type SpecialSkillId } from '../data/skills';
+import {
+  DEFAULT_LOADOUT, SKILL_IDS, SKILL_SLOTS, SKILLS, SPECIAL_SKILL_IDS, SPECIAL_SLOT_LEVELS, type SkillId, type SpecialLoadout, type SpecialSkillId,
+} from '../data/skills';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { InputManager } from '../engine/core/InputManager';
 import { keepGameFocus } from './GameHUD';
@@ -20,12 +23,22 @@ interface BattleBarProps {
 
 type BarAction = SpecialSkillId | 'dash';
 
-/** `label` in trên ô, `keys` là mọi phím dùng được và hiện khi rê chuột. Đổi phím thì sửa cả `PRESS_KEYS` trong `InputManager` và `controlList` trong `locale.ts`. */
-const ACTION_SLOTS: readonly { action: BarAction; label: string; keys: string }[] = [
-  { action: 'slam', label: 'Q', keys: 'Q / Space / L' },
-  { action: 'dragon', label: 'E', keys: 'E / U' },
-  { action: 'bagua', label: 'R', keys: 'R / O' },
-  { action: 'dash', label: 'Shift', keys: 'Shift / I' },
+interface ActionSlot {
+  action: BarAction;
+  /** In trên ô. */
+  label: string;
+  /** Mọi phím dùng được, hiện khi rê chuột. */
+  keys: string;
+  /** Đạt cấp này thì dùng được. */
+  unlockLevel: number;
+}
+
+/** Đổi phím thì sửa cả `PRESS_KEYS` và `SLOT_KEYS` trong `InputManager`, và `controlList` trong `locale.ts`. */
+const listSlots = ([first, second]: SpecialLoadout): readonly ActionSlot[] => [
+  { action: 'slam', label: 'Q', keys: 'Q / Space / L', unlockLevel: 1 },
+  { action: first, label: 'E', keys: 'E / U', unlockLevel: SPECIAL_SLOT_LEVELS[0] },
+  { action: second, label: 'R', keys: 'R / O', unlockLevel: SPECIAL_SLOT_LEVELS[1] },
+  { action: 'dash', label: 'Shift', keys: 'Shift / I', unlockLevel: 1 },
 ];
 
 /** Quét phần tối theo hồi chiêu còn lại. Bước giữa hai lần `telemetry` do transition của `--sweep` làm mượt. */
@@ -44,6 +57,7 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
   const [health, setHealth] = useState({ hp: 1, maxHp: 1 });
   const [progress, setProgress] = useState<EngineEvents['progress:change'] | null>(null);
   const [preset, setPreset] = useState<PresetId>('phamNhan');
+  const [loadout, setLoadout] = useState<SpecialLoadout>(DEFAULT_LOADOUT);
   const guardFill = useRef<HTMLDivElement>(null);
   const guardText = useRef<HTMLSpanElement>(null);
   const xpBar = useRef<HTMLDivElement>(null);
@@ -63,6 +77,7 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
       bus.on('hp:change', setHealth, replay),
       bus.on('progress:change', setProgress, replay),
       bus.on('preset:change', (event) => setPreset(event.preset), replay),
+      bus.on('loadout:change', (event) => setLoadout(event.loadout), replay),
       // Dữ liệu liên tục: ghi thẳng vào DOM, không re-render.
       bus.on('telemetry', (event) => {
         const { guard, isGuardBroken, xp, xpNeeded, skillCooldowns } = event;
@@ -74,9 +89,8 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
         // `xpNeeded` bằng 0 là đã đạt cấp tối đa: thanh đầy.
         if (xpFill.current) xpFill.current.style.transform = `scaleX(${xpNeeded > 0 ? (xp / xpNeeded).toFixed(3) : 1})`;
         if (xpBar.current) xpBar.current.title = xpNeeded > 0 ? `XP ${xp} / ${xpNeeded}` : strings.maxLevel;
-        showCooldown('slam', event.slamCooldown, event.slamCooldownRatio);
-        showCooldown('dragon', event.dragonCooldown, event.dragonCooldownRatio);
-        showCooldown('bagua', event.baguaCooldown, event.baguaCooldownRatio);
+        // Chiêu không mang theo thì không có ô, và `showCooldown` bỏ qua.
+        for (const id of SPECIAL_SKILL_IDS) showCooldown(id, event.specialCooldowns[id], event.specialCooldownRatios[id]);
         showCooldown('dash', event.dashCooldown, event.dashCooldownRatio);
         const dashSlot = actionSlots.current.dash;
         if (dashSlot) dashSlot.dataset.starved = String(guard * GUARD.max < DASH.cost);
@@ -90,7 +104,7 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
     if (event.button === 0) input?.press(action);
   };
   const names: Readonly<Record<BarAction, string>> = {
-    slam: strings.slams[preset], dragon: strings.dragon, bagua: strings.bagua, dash: strings.dash,
+    slam: strings.slams[preset], dragon: strings.dragon, bagua: strings.bagua, freeze: strings.freeze, rain: strings.rain, dash: strings.dash,
   };
   const level = progress?.level ?? 1;
   // Kỹ năng có trước đứng trước, ô chưa có để trống.
@@ -113,8 +127,7 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
         </div>
         <div ref={xpBar} className="battle-xp"><div ref={xpFill} className="battle-xp-fill" /></div>
         <div className="battle-slots">
-          {ACTION_SLOTS.map(({ action, label, keys }) => {
-            const unlockLevel = action === 'dash' ? 1 : SPECIAL_UNLOCK_LEVELS[action];
+          {listSlots(loadout).map(({ action, label, keys, unlockLevel }) => {
             const isLocked = level < unlockLevel;
             return (
               <button

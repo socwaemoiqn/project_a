@@ -11,6 +11,8 @@ const PATHS: Readonly<Record<SkillId | PassiveId | PactId, string>> = {
   thanh_lien: 'M12 3c3 4 3 9 0 14-3-5-3-10 0-14zM3 8c5 1 7 5 8 10-5-1-8-4-8-10zM21 8c0 6-3 9-8 10 1-5 3-9 8-10zM5 19h14v2H5z',
   thien_loi: 'M5 2h14v3h-4l-2 5h5L8 23l2-9H5l4-9H5z',
   phong_luan: 'M12 4a8 8 0 100 16 8 8 0 000-16zm0 4a4 4 0 110 8 4 4 0 010-8zM12 0l4 4h-5zM24 12l-4 4v-5zM12 24l-4-4h5zM0 12l4-4v5z',
+  tich_diet_chi: 'M9 23l-4-7 3-2V4a2.5 2.5 0 015 0v7l6 2-1 10zM10 3.5h1.5V6H10zM15 2h7v2h-7zM16 6h5v2h-5z',
+  dia_liet: 'M1 22l4-9 3 5 4-16 4 14 3-6 4 12zM11 12l-1 7h4z',
   damage: 'M13 1L4 14h6l-1 9 10-14h-7z',
   moveSpeed: 'M3 5l8 7-8 7v-4l4-3-4-3zM12 5l9 7-9 7v-4l4-3-4-3z',
   maxHp: 'M12 21C5 16 2 12 2 8a5 5 0 0110-2 5 5 0 0110 2c0 4-3 8-10 13z',

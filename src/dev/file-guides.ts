@@ -152,14 +152,24 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/core/SaveStore.ts', 'src/components/SettingsDialog.tsx', 'src/data/locale.ts'],
   },
   'src/data/dragonPalm.ts': {
-    summary: 'Chỉ số của Giáng Long Chưởng, chiêu rồng dùng chung cho mọi nhân vật (phím E hoặc U).',
+    summary: 'Chỉ số của Giáng Long Chưởng, chiêu rồng dùng chung cho mọi nhân vật, là một trong bốn chiêu chọn được cho phím E và R.',
     tweaks: ['Số vòng xoay quanh nhân vật, bán kính, tốc độ và sát thương lúc xoay: orbit. Thử nhanh bằng thanh kéo trong bảng Debug, khoảng kéo ở DRAGON_TURNS.', 'Bay xa, nhanh, uốn rộng: distance, speed, sway, wavelength.', 'Sát thương khi xuyên và khi nổ: pierce, blast.', 'Hồi chiêu: cooldown.'],
     related: ['src/engine/systems/DragonSystem.ts', 'src/engine/entities/dragonArt.ts'],
   },
   'src/data/baguaStrike.ts': {
-    summary: 'Chỉ số của Bát Hoang Lục Hợp, Duy Ngã Độc Tôn, chiêu dịch chuyển tám góc dùng chung cho mọi nhân vật (phím O).',
+    summary: 'Chỉ số của Bát Hoang Lục Hợp, Duy Ngã Độc Tôn, chiêu dịch chuyển tám góc, một trong bốn chiêu chọn được cho phím E và R.',
     tweaks: ['Trận to nhỏ: radius.', 'Nhịp dịch chuyển, nối trận và tan: blinkInterval, linkTime, fadeTime.', 'Sát thương và tầm nổ: blast.', 'Hồi chiêu: cooldown.'],
     related: ['src/engine/systems/BaguaSystem.ts', 'src/engine/character/CharacterController.ts'],
+  },
+  'src/data/freezeSpell.ts': {
+    summary: 'Chỉ số của Định Thân Thuật: vòng khí giữ yên quái rồi trừ máu theo phần trăm.',
+    tweaks: ['Vòng khí lan nhanh chậm: speed. Tầm luôn là cả sân đang đi được.', 'Đứng yên bao lâu, mất bao nhiêu máu, theo từng hạng quái: effects.', 'Hồi chiêu: cooldown.'],
+    related: ['src/engine/systems/FreezeSystem.ts', 'src/engine/entities/Enemy.ts', 'src/components/specialInfo.ts'],
+  },
+  'src/data/rainSpell.ts': {
+    summary: 'Chỉ số của Hoán Vũ: mưa bao lâu, nhân vật nhanh hơn, quái chậm và chịu thêm sát thương bao nhiêu.',
+    tweaks: ['Mưa bao lâu: duration.', 'Hồi chiêu, tính từ lúc tạnh: cooldown.', 'Tốc độ nhân vật và quái: moveSpeed, enemyPace.', 'Quái nhận thêm sát thương: damageTaken.'],
+    related: ['src/engine/systems/RainSystem.ts', 'src/engine/systems/HordeCondition.ts', 'src/components/specialInfo.ts'],
   },
   'src/data/spriteEffects.ts': {
     summary: 'Bảng khai báo các hiệu ứng sprite sheet lấy từ pixelfx: ảnh, lưới frame, tốc độ, cỡ. Đang thử nghiệm.',
@@ -178,7 +188,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/data/skills.ts': {
     summary: 'Ý nghĩa từng trường và khuôn kiểm tra của skills.json, số ô kỹ năng và kỹ năng khởi đầu của mỗi nhân vật.',
-    tweaks: ['Chỉ số không nằm ở đây mà ở skills.json.', 'Thêm trường mới: khai báo trong interface, rồi thêm vào khuôn SKILL.', 'Số kỹ năng mang theo: SKILL_SLOTS.', 'Kỹ năng đặc biệt mở ở cấp mấy: SPECIAL_UNLOCK_LEVELS.', 'Kỹ năng có sẵn lúc đầu: STARTING_SKILL.'],
+    tweaks: ['Chỉ số không nằm ở đây mà ở skills.json.', 'Thêm trường mới: khai báo trong interface, rồi thêm vào khuôn SKILL.', 'Số kỹ năng mang theo: SKILL_SLOTS.', 'Ô E và R mở ở cấp mấy: SPECIAL_SLOT_LEVELS. Hai chiêu mặc định: DEFAULT_LOADOUT.', 'Kỹ năng có sẵn lúc đầu: STARTING_SKILL.'],
     related: ['src/data/skills.json', 'src/schema/dataSchema.ts', 'src/engine/systems/SkillSystem.ts', 'src/engine/systems/UpgradeSystem.ts', 'src/data/locale.ts'],
   },
   'src/data/upgrades.ts': {
@@ -256,6 +266,16 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Danh sách phiên bản và thay đổi kèm thẻ màu, dùng chung cho hộp thoại "Có gì mới" và trang Nhật ký của trang dev.',
     tweaks: ['Màu từng thẻ: TAG_CLASSES và .tag-* trong global.css.'],
     related: ['src/components/ChangelogDialog.tsx', 'src/dev/ChangelogView.tsx', 'src/styles/global.css'],
+  },
+  'src/components/LoadoutDialog.tsx': {
+    summary: 'Bảng chọn hai chiêu mang theo cho phím E và R, mở từ màn hình bắt đầu. Bấm chiêu đang ở ô kia thì hai ô đổi chỗ.',
+    tweaks: ['Hình dáng: các class .loadout-* trong global.css.', 'Mô tả từng chiêu: specialTexts trong locale.ts.'],
+    related: ['src/components/MenuScreens.tsx', 'src/components/specialInfo.ts', 'src/data/skills.ts', 'src/engine/sandbox/RunFlow.ts'],
+  },
+  'src/components/specialInfo.ts': {
+    summary: 'Hồi chiêu, sát thương và lời mô tả của các chiêu tự chọn, lấy số thẳng từ file dữ liệu. Dùng cho bảng chọn chiêu và bảng chỉ số.',
+    tweaks: ['Chiêu mới: thêm vào SPECIAL_NUMBERS và VALUES.'],
+    related: ['src/components/LoadoutDialog.tsx', 'src/components/StatsDialog.tsx', 'src/data/locale.ts'],
   },
   'src/components/SaveSlotsDialog.tsx': {
     summary: 'Đổi hoặc xoá ô lưu, có hỏi lại trước khi xoá.',
@@ -347,21 +367,21 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/components/BattleBar.tsx', 'src/components/ProgressHUD.tsx', 'src/components/LevelUpModal.tsx'],
   },
   'src/components/ActionPad.tsx': {
-    summary: 'Các nút đánh, đỡ, lướt và ba chiêu cho cảm ứng, kèm vòng đếm hồi chiêu. Ghi thẳng vào InputManager. Trên máy tính thì ẩn.',
+    summary: 'Các nút đánh, đỡ, lướt, chiêu riêng và hai chiêu mang theo cho cảm ứng, kèm vòng đếm hồi chiêu. Ghi thẳng vào InputManager. Trên máy tính thì ẩn.',
     tweaks: ['Kích thước, vị trí và màu nút: các class .pad-* trong global.css.'],
     related: ['src/components/actionIcons.tsx', 'src/engine/core/InputManager.ts', 'src/styles/global.css'],
   },
   'src/components/BattleBar.tsx': {
     summary: 'HUD ở giữa mép dưới, theo bố cục Grim Dawn: cầu máu, cầu linh lực, cấp độ, thanh XP, ô kỹ năng đặc biệt và ô kỹ năng thường có vòng quét hồi chiêu. Chỉ hiện trên máy có chuột.',
     tweaks: [
-      'Thứ tự ô và chữ in trên ô: ACTION_SLOTS.', 'Quầng đỏ của cầu máu khi máu thấp: .orb-hp[data-low] trong global.css.',
+      'Thứ tự ô và chữ in trên ô: listSlots.', 'Quầng đỏ của cầu máu khi máu thấp: .orb-hp[data-low] trong global.css.',
       'Kích thước và màu: .orb, .battle-deck, .battle-xp, .battle-slot trong global.css.',
       'Vòng quét và loé sáng khi hồi xong: .slot-sweep, slot-ready trong global.css.',
     ],
     related: ['src/engine/core/InputManager.ts', 'src/components/actionIcons.tsx', 'src/components/upgradeIcons.tsx', 'src/styles/global.css'],
   },
   'src/components/actionIcons.tsx': {
-    summary: 'Hình SVG của đòn đánh, đỡ, lướt và ba chiêu, dùng chung cho HUD mép dưới và cụm nút cảm ứng.',
+    summary: 'Hình SVG của đòn đánh, đỡ, lướt và các chiêu, dùng chung cho HUD mép dưới và cụm nút cảm ứng.',
     tweaks: ['Hình từng nút: PATHS.'],
     related: ['src/components/BattleBar.tsx', 'src/components/ActionPad.tsx'],
   },
@@ -512,10 +532,10 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Gộp bàn phím, chuột và cảm ứng thành một ý định điều khiển nhân vật.',
     tweaks: [
       'Đổi phím di chuyển: MOVE_KEYS.',
-      'Đổi phím đánh, chiêu, lướt, thử trúng đòn: PRESS_KEYS.',
+      'Đổi phím đánh, chiêu riêng, lướt, thử trúng đòn: PRESS_KEYS. Phím của hai chiêu mang theo: SLOT_KEYS.',
       'Đổi phím đỡ: BLOCK_KEY.',
       'Phím nào tung chiêu theo con trỏ chuột: AIMED_KEYS.',
-      'Đổi phím thì sửa cả controlList trong locale.ts và ACTION_SLOTS trong BattleBar.tsx.',
+      'Đổi phím thì sửa cả controlList trong locale.ts và listSlots trong BattleBar.tsx.',
     ],
     related: ['src/data/locale.ts', 'src/components/ActionPad.tsx', 'src/components/VirtualJoystick.tsx'],
   },
@@ -656,6 +676,26 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Kiểu kỹ năng đánh thẳng xuống mục tiêu ngẫu nhiên và truyền sang con gần đó (sét giáng).',
     related: ['src/engine/systems/skills/SkillBehavior.ts'],
   },
+  'src/engine/systems/skills/BeamBehavior.ts': {
+    summary: 'Kiểu kỹ năng tia thẳng xuyên cả hàng (Tịch Diệt Chỉ), dạng tối thượng là dòng sông quét ngang.',
+    tweaks: ['Tia bắt đầu cách người bao xa: MUZZLE.', 'Tầm, bề rộng, góc quét nằm ở skills.json.'],
+    related: ['src/engine/systems/skills/SkillBehavior.ts', 'src/engine/systems/skills/BeamArt.ts'],
+  },
+  'src/engine/systems/skills/BeamArt.ts': {
+    summary: 'Hình chỉ kình xám có đầu ngón tay, và dòng sông vàng của Hoàng Tuyền Chỉ, vẽ bằng shader.',
+    tweaks: ['Tia lao và tan nhanh chậm: SHOOT_TIME, SHOOT_FADE.', 'Khói quanh tia rộng bao nhiêu: SMOKE_MARGIN.', 'Sông cao thấp, vươn ra và tan: RIVER_Y, FLOW_REACH, FLOW_FADE.', 'Hình tia và sông: hai đoạn GLSL FINGER, RIVER.'],
+    related: ['src/engine/systems/skills/BeamBehavior.ts'],
+  },
+  'src/engine/systems/skills/FissureBehavior.ts': {
+    summary: 'Kiểu kỹ năng vết nứt chạy trên đất, đá nhọn trồi lần lượt (Địa Liệt), dạng tối thượng có đá tảng rơi ở cuối.',
+    tweaks: ['Số vết nứt cùng lúc: MAX_CRACKS.', 'Gai đầu cách người, gai lệch hai bên: FIRST_SPIKE, STAGGER.', 'Đá tảng rơi từ đâu, bao lâu: FALL_HEIGHT, FALL_TIME.'],
+    related: ['src/engine/systems/skills/SkillBehavior.ts', 'src/engine/systems/skills/RockArt.ts', 'src/engine/systems/CombatSystem.ts'],
+  },
+  'src/engine/systems/skills/RockArt.ts': {
+    summary: 'Hình đá nhọn, đường nứt trên sàn và đá tảng rơi, vẽ bằng ba InstancedMesh.',
+    tweaks: ['Gai trồi, đứng và lún: RISE_END, SINK_START, LIFE.', 'Gai cao thấp, to nhỏ: SPIKE_HEIGHT, SIZES.', 'Màu đá: ROCK_DARK, ROCK_LIGHT, ROCK_TINT. Hình đường nứt: CRACK.'],
+    related: ['src/engine/systems/skills/FissureBehavior.ts'],
+  },
   'src/engine/systems/skills/SkillSprites.ts': {
     summary: 'Hình thanh kiếm và bánh xe của kỹ năng thường, mỗi loại hình vẽ bằng một batch dùng chung.',
     tweaks: ['Hình và màu gốc: SWORD, SWORD_COLORS, WHEEL, WHEEL_COLORS.', 'Bánh xe quay nhanh chậm: WHEEL_SPIN.', 'Thêm loại hình: thêm tên vào SkillSprite trong skills.ts rồi thêm mục vào ART.'],
@@ -665,6 +705,21 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Giáng Long Chưởng: cho rồng xoắn từ thân người ra, xoay quanh nhân vật rồi bay uốn lượn, gây sát thương khi xuyên qua quái và nổ ở cuối đường.',
     tweaks: ['Chỉ số nằm ở DRAGON_PALM trong dragonPalm.ts.', 'Cỡ rồng: PIXEL, HALF_WIDTH. Quầng sáng: GLOW_WIDTH. Vị trí chân: LEGS.', 'Vệt chỉ hướng đậm hay mờ: AIM_LANE_STRENGTH.', 'Đoạn xoắn ra và đoạn nhập vào đường ngắm: SPIRAL_ANGLE, MERGE_DISTANCE.', 'Hiệu ứng nổ: VFXManager.dragonBlast.'],
     related: ['src/data/dragonPalm.ts', 'src/engine/entities/dragonArt.ts', 'src/engine/systems/CombatSystem.ts'],
+  },
+  'src/engine/systems/FreezeSystem.ts': {
+    summary: 'Định Thân Thuật: vòng khí lan ra, danh sách quái đang bị giữ, trừ máu khi hết giờ, và vòng ấn đếm ngược dưới chân chúng.',
+    tweaks: ['Chỉ số nằm ở FREEZE_SPELL trong freezeSpell.ts.', 'Bức màn khí cao bao nhiêu: WALL_HEIGHT.', 'Vòng ấn to nhỏ: SEAL_SCALE, SEAL_MIN.', 'Màu của quái đang đứng yên: FROZEN_COLOR trong EnemyRenderer.ts.'],
+    related: ['src/data/freezeSpell.ts', 'src/engine/entities/Enemy.ts', 'src/engine/systems/CombatSystem.ts', 'src/engine/sandbox/PlayerActions.ts'],
+  },
+  'src/engine/systems/RainSystem.ts': {
+    summary: 'Hoán Vũ: giữ cơn mưa, ghi chỉ số cho nhân vật và cả bầy, vẽ hạt mưa, gợn nước và làm tối sân.',
+    tweaks: ['Chỉ số nằm ở RAIN_SPELL trong rainSpell.ts.', 'Mưa dày hay thưa: DROPS, RIPPLES. Cỡ hạt: DROP.', 'Trời tối bao nhiêu: DIM, STORM_COLOR.', 'Tiếng mưa: RAIN_GAIN trong AudioSFX.ts.'],
+    related: ['src/data/rainSpell.ts', 'src/engine/systems/HordeCondition.ts', 'src/engine/systems/StatSheet.ts', 'src/engine/core/AudioSFX.ts'],
+  },
+  'src/engine/systems/HordeCondition.ts': {
+    summary: 'Trạng thái tạm thời phủ lên cả bầy: đi chậm lại và nhận thêm sát thương. Một nơi ghi, SpawnSystem và CombatSystem đọc.',
+    tweaks: ['Không có số nào ở đây, mức cụ thể do chiêu ghi vào, như RAIN_SPELL.'],
+    related: ['src/engine/systems/RainSystem.ts', 'src/engine/systems/SpawnSystem.ts', 'src/engine/systems/CombatSystem.ts'],
   },
   'src/engine/systems/BaguaSystem.ts': {
     summary: 'Bát Hoang Lục Hợp: dời nhân vật qua tám góc, vẽ cột sáng và trận bát quái, rồi gây sát thương lúc nổ.',

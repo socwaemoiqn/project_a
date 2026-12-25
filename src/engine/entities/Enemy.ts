@@ -1,5 +1,5 @@
 /**
- * @file Trạng thái của một con quái hoặc boss: máu, di chuyển, khựng, đòn riêng, các giai đoạn nổi giận và tư thế.
+ * @file Trạng thái của một con quái hoặc boss: máu, di chuyển, khựng, bị định thân, đòn riêng, các giai đoạn nổi giận và tư thế.
  * Nằm trong `ObjectPool`. `SpawnSystem` cập nhật, `CombatSystem` gây sát thương, `EnemyAttackSystem` cho ra đòn, `EnemyRenderer` vẽ. Số liệu ở enemies.json.
  */
 import * as THREE from 'three';
@@ -55,6 +55,8 @@ export class Enemy implements CombatTarget, Poolable {
 
   /** Bị đồng loại phía trước chắn đến mức nào, 0..1. `SpawnSystem` tính lại mỗi frame, dùng cho bước sau. */
   crowding = 0;
+  /** Nhân với tốc độ đi, không tính đòn lao. `SpawnSystem` ghi mỗi frame theo `HordeCondition`. */
+  pace = 1;
 
   facing: 1 | -1 = 1;
   frameTime = 0;
@@ -118,6 +120,9 @@ export class Enemy implements CombatTarget, Poolable {
   /** Số giây còn lại trước khi chạm đất. Chỉ boss mới rơi từ trên trời xuống. */
   private dropTime = 0;
   private stunTime = 0;
+  /** Số giây còn bị định thân, và cả quãng lúc bắt đầu. */
+  private frozenTime = 0;
+  private frozenFor = 1;
   private attackCooldown = 0;
   private flashTime = 0;
   /** Còn chừng này giây mới được nháy tiếp. */
@@ -181,13 +186,21 @@ export class Enemy implements CombatTarget, Poolable {
     return this.specials[this.specialIndex];
   }
   get canAttack(): boolean {
-    return this.isAlive && !this.isDropping && !this.isRoaring && this.stunTime <= 0 && this.attackCooldown <= 0 && this.specialPhase === 'NONE';
+    return this.isAlive && !this.isDropping && !this.isRoaring && !this.isFrozen && this.stunTime <= 0 && this.attackCooldown <= 0 && this.specialPhase === 'NONE';
   }
   get canUseSpecial(): boolean {
     return this.canAttack && this.isInside && this.specialCooldown <= 0 && !this.isFrenzied && !this.pendingFrenzy;
   }
   get isStunned(): boolean {
     return this.stunTime > 0;
+  }
+  /** Đang bị Định Thân Thuật giữ: đứng yên hẳn, không ra đòn và không bị đẩy lùi. */
+  get isFrozen(): boolean {
+    return this.frozenTime > 0;
+  }
+  /** Phần thời gian định thân còn lại, 0..1. */
+  get frozenRatio(): number {
+    return this.frozenTime / this.frozenFor;
   }
   /** Gần như đứng yên, nên không diễn bước chân. */
   get isStill(): boolean {
@@ -227,7 +240,8 @@ export class Enemy implements CombatTarget, Poolable {
     this.damageScale = scale.damage;
     this.pendingFrenzy = null;
     this.isFrenzied = false;
-    this.stunTime = this.attackCooldown = this.flashTime = this.flashWait = this.lungeTime = this.healthBarTime = 0;
+    this.pace = 1;
+    this.frozenTime = this.stunTime = this.attackCooldown = this.flashTime = this.flashWait = this.lungeTime = this.healthBarTime = 0;
     this.deathTime = -1;
     this.specialPhase = 'NONE';
     this.specialTime = this.specialIndex = this.chargeSpeed = 0;
@@ -299,6 +313,24 @@ export class Enemy implements CombatTarget, Poolable {
   }
 
   /**
+   * Đứng yên hẳn trong `seconds` giây và bỏ đòn đang ra, kể cả con đứng vững. Con đang rơi xuống, đang gầm hay đang tung
+   * tuyệt kỹ thì không giữ được.
+   * @returns false nếu không giữ được
+   */
+  freeze(seconds: number): boolean {
+    if (!this.isAlive || this.isDropping || this.isRoaring || this.isFrenzied || this.pendingFrenzy) return false;
+    if (this.specialPhase !== 'NONE') this.endSpecial();
+    this.frozenTime = this.frozenFor = seconds;
+    this.velocity.set(0, 0);
+    this.knockback.set(0, 0);
+    return true;
+  }
+
+  unfreeze(): void {
+    this.frozenTime = 0;
+  }
+
+  /**
    * Bắt đầu lấy đà. Hướng và gốc của đòn khoá từ đây.
    * @param limit đòn lao dừng lại ở cạnh này của sân, tính theo toạ độ tâm quái
    * @param reach quãng lao tối đa, 0 là đứng yên
@@ -345,8 +377,8 @@ export class Enemy implements CombatTarget, Poolable {
     const { roar, specials, frenzy } = phase;
     if (this.specialPhase !== 'NONE') this.endSpecial();
     this.phaseIndex++;
-    // Gầm lên là hết choáng, kể cả lúc đang kiệt sức sau tuyệt kỹ trước.
-    this.stunTime = 0;
+    // Gầm lên là hết choáng và thoát định thân, kể cả lúc đang kiệt sức sau tuyệt kỹ trước.
+    this.stunTime = this.frozenTime = 0;
     this.roarTime = roar;
     this.pendingFrenzy = frenzy ?? null;
     if (specials) this.specialIndex = this.specials.length;
@@ -372,6 +404,12 @@ export class Enemy implements CombatTarget, Poolable {
    * @param reach khoảng cách tâm đến tâm mà quái dừng lại
    */
   steer(dt: number, targetX: number, targetZ: number, reach: number): void {
+    if (this.isAlive && this.isFrozen) {
+      // Mọi đồng hồ của con này cũng dừng theo.
+      this.frozenTime = Math.max(0, this.frozenTime - dt);
+      this.knockback.set(0, 0);
+      return;
+    }
     this.stunTime = Math.max(0, this.stunTime - dt);
     this.attackCooldown = Math.max(0, this.attackCooldown - dt);
     this.specialCooldown -= dt;
@@ -392,7 +430,7 @@ export class Enemy implements CombatTarget, Poolable {
 
     let speed = 0;
     if (canMove && distance > reach) {
-      speed = this.definition.moveSpeed * (this.isInside ? 1 : HORDE.approachBoost);
+      speed = this.definition.moveSpeed * this.pace * (this.isInside ? 1 : HORDE.approachBoost);
       speed *= this.currentPhase?.speed ?? 1;
       speed *= 1 - HORDE.queueSlowdown * this.crowding;
     }
@@ -413,12 +451,12 @@ export class Enemy implements CombatTarget, Poolable {
    */
   slideAlong(dt: number, normalX: number, normalZ: number): void {
     const length = Math.hypot(normalX, normalZ);
-    if (length < 1e-5 || this.stunTime > 0 || this.specialPhase !== 'NONE') return;
+    if (length < 1e-5 || this.isFrozen || this.stunTime > 0 || this.specialPhase !== 'NONE') return;
     const tangentX = -normalZ / length;
     const tangentZ = normalX / length;
     const along = tangentX * this.velocity.x + tangentZ * this.velocity.y;
     // Đang trượt rõ về một phía thì giữ phía đó; đâm thẳng vào cột thì theo hướng lách đã chọn.
-    const speed = this.definition.moveSpeed * (this.isInside ? 1 : HORDE.approachBoost);
+    const speed = this.definition.moveSpeed * this.pace * (this.isInside ? 1 : HORDE.approachBoost);
     const threshold = this.isInside ? 0.3 : this.sinceDetour < DETOUR.memory ? DETOUR.change : DETOUR.choose;
     if (Math.abs(along) > speed * threshold) this.detour = along > 0 ? 1 : -1;
     this.sinceDetour = 0;
@@ -457,10 +495,11 @@ export class Enemy implements CombatTarget, Poolable {
 
   /** @param ground độ cao quái phải nhấc chân lên, ví dụ khi nhảy qua tường */
   updateVisuals(dt: number, ground: number): void {
+    const isHeld = this.isAlive && this.isFrozen;
     const { hover, moveSpeed, animationFps } = this.definition;
     const pace = Math.min(1.6, this.velocity.length() / moveSpeed);
-    this.frameTime += dt * animationFps * (this.isAlive ? 0.35 + 0.65 * pace : 0);
-    this.phase += dt * 3;
+    this.frameTime += dt * animationFps * (this.isAlive && !isHeld ? 0.35 + 0.65 * pace : 0);
+    if (!isHeld) this.phase += dt * 3;
     this.flashTime = Math.max(0, this.flashTime - dt);
     this.flashWait = Math.max(0, this.flashWait - dt);
     this.lungeTime = Math.max(0, this.lungeTime - dt);
@@ -468,7 +507,7 @@ export class Enemy implements CombatTarget, Poolable {
 
     const lunge = Math.sin((this.lungeTime / LUNGE_TIME) * Math.PI);
     const flash = this.flashTime / FLASH_TIME;
-    const recoil = this.isSteadfast ? 0 : flash;
+    const recoil = this.isSteadfast || isHeld ? 0 : flash;
     this.lift = ground + (hover > 0 ? hover + Math.sin(this.phase) * 0.07 : 0) + lunge * 0.12;
     this.roll = lunge * 0.35 - recoil * 0.22;
     this.squash = recoil * 0.18;

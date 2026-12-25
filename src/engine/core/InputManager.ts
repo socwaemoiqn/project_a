@@ -1,11 +1,13 @@
 /**
  * @file Gộp bàn phím, chuột và cảm ứng thành `CharacterIntent`, tức điều nhân vật muốn làm trong frame này.
- * `CharacterController` đọc. `ActionPad` và `VirtualJoystick` ghi trực tiếp vào đây. Đổi phím chiêu thì sửa cả `ACTION_SLOTS` trong `BattleBar`.
+ * `CharacterController` đọc. `ActionPad` và `VirtualJoystick` ghi trực tiếp vào đây. Đổi phím chiêu thì sửa cả `BattleBar`.
+ * Phím E và R tung chiêu nào là theo bộ chiêu mà `RunFlow` đưa vào bằng `setLoadout`.
  */
 import * as THREE from 'three';
+import { DEFAULT_LOADOUT, type SpecialLoadout, type SpecialSkillId } from '../../data/skills';
 
 /** Hành động một lần, mỗi lần nhấn chỉ được dùng một lần. */
-export type PressAction = 'attack' | 'slam' | 'dragon' | 'bagua' | 'dash';
+export type PressAction = 'attack' | 'dash' | SpecialSkillId;
 
 /**
  * Điều nhân vật muốn làm trong frame này. `InputManager` của người chơi triển khai interface này;
@@ -47,23 +49,22 @@ const PRESS_KEYS: Readonly<Record<string, PressAction>> = {
   [ATTACK_KEY]: 'attack',
   KeyL: 'slam',
   Space: 'slam',
-  KeyU: 'dragon',
-  KeyO: 'bagua',
   // Q, E, R cho tay trái, khi tay phải đang giữ chuột. Các ô trong `BattleBar` in cả hai bộ phím.
   KeyQ: 'slam',
-  KeyE: 'dragon',
-  KeyR: 'bagua',
   // Có thêm phím I vì nhấn Shift năm lần liền sẽ mở hộp thoại Sticky Keys của Windows.
   ShiftLeft: 'dash',
   ShiftRight: 'dash',
   KeyI: 'dash',
 };
 
+/** Phím của hai ô chiêu tự chọn: giá trị là vị trí trong `SpecialLoadout`. */
+const SLOT_KEYS: Readonly<Record<string, 0 | 1>> = { KeyE: 0, KeyU: 0, KeyR: 1, KeyO: 1 };
+
 /**
- * Phím đi cùng tay cầm chuột: chiêu bay về phía con trỏ. Phím khác, nút trên màn hình và cảm ứng thì theo hướng đang đi,
- * vì khi đó con trỏ nằm ở chỗ không liên quan.
+ * Phím đi cùng tay cầm chuột: chiêu có hướng thì bay về phía con trỏ. Phím khác, nút trên màn hình và cảm ứng thì theo
+ * hướng đang đi, vì khi đó con trỏ nằm ở chỗ không liên quan.
  */
-const AIMED_KEYS: ReadonlySet<string> = new Set(['KeyE']);
+const AIMED_KEYS: ReadonlySet<string> = new Set(['KeyE', 'KeyR']);
 const DASH_KEYS = Object.keys(PRESS_KEYS).filter((code) => PRESS_KEYS[code] === 'dash');
 /** Con trỏ được chiếu xuống mặt phẳng ở ngang thân, để trỏ vào mình quái là trúng con đó dù camera nhìn chéo. */
 const AIM_HEIGHT = 0.6;
@@ -101,6 +102,7 @@ export class InputManager implements CharacterIntent {
   private x = 0;
   private z = 0;
   private isEnabled = true;
+  private loadout: SpecialLoadout = DEFAULT_LOADOUT;
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     const { signal } = this.abort;
@@ -172,6 +174,11 @@ export class InputManager implements CharacterIntent {
     this.releaseAll();
   }
 
+  /** Gắn hai chiêu đang mang vào phím E và R. */
+  setLoadout(loadout: SpecialLoadout): void {
+    this.loadout = loadout;
+  }
+
   /** Xếp hàng một lần nhấn không ngắm, ví dụ từ nút trên màn hình. */
   press(action: PressAction): void {
     if (this.isEnabled) this.queue(action, false);
@@ -214,7 +221,8 @@ export class InputManager implements CharacterIntent {
   private readonly onKeyDown = (e: KeyboardEvent): void => {
     if (!this.isEnabled || e.ctrlKey || e.metaKey || e.altKey) return;
     if (UI_KEYS.has(e.code) && e.target instanceof Element && e.target.closest('button, input, summary')) return;
-    const press = PRESS_KEYS[e.code];
+    const slot = SLOT_KEYS[e.code];
+    const press = slot === undefined ? PRESS_KEYS[e.code] : this.loadout[slot];
     if (!press && !MOVE_KEYS[e.code] && e.code !== BLOCK_KEY) return;
     e.preventDefault(); // Space và phím mũi tên sẽ làm cuộn trang.
     if (e.repeat) return;

@@ -27,6 +27,8 @@ const UPGRADE_DATA = 'src/data/upgrades.ts';
 const ITEM_DATA = 'src/data/items.ts';
 const DRAGON = 'src/data/dragonPalm.ts';
 const BAGUA = 'src/data/baguaStrike.ts';
+const FREEZE = 'src/data/freezeSpell.ts';
+const RAIN = 'src/data/rainSpell.ts';
 const SPRITE_FX = 'src/data/spriteEffects.ts';
 const MENU_BG = 'src/data/menuBackgrounds.ts';
 const MUSIC_DATA = 'src/data/music.ts';
@@ -110,7 +112,9 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Chiêu hồi bao lâu', file: CONFIG, symbols: perPreset('weapon.slam.cooldown'), note: 'Giây, tính từ lúc chiêu nổ. Phải lớn hơn 0.' },
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Giáng Long Chưởng: số vòng xoay, tầm bay, sát thương, hồi chiêu', file: DRAGON, symbols: ['DRAGON_PALM', 'DRAGON_TURNS'], note: 'orbit.turns là số vòng rồng bay quanh nhân vật. Dùng chung cho mọi nhân vật. Đổi xong thì chạy máy chơi thử của skill balance-game.' },
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Bát Hoang Lục Hợp: cỡ trận, nhịp dịch chuyển, sát thương, hồi chiêu', file: BAGUA, symbols: ['BAGUA_STRIKE'], note: 'Dùng chung cho mọi nhân vật. Đổi xong thì chạy máy chơi thử của skill balance-game.' },
-  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Kỹ năng đặc biệt mở ở cấp mấy', file: SKILL_DATA, symbols: ['SPECIAL_UNLOCK_LEVELS', 'SPECIAL_SKILL_IDS'], note: 'Cấp 1 là có sẵn. Màn thử chỉ tới cấp 8 và thường kết thúc ở cấp 5 hoặc 6.' },
+  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Định Thân Thuật: tốc độ lan, đứng yên bao lâu, mất bao nhiêu máu, hồi chiêu', file: FREEZE, symbols: ['FREEZE_SPELL'], note: 'effects chia theo hạng quái. Đổi xong thì chạy máy chơi thử của skill balance-game.' },
+  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Hoán Vũ: mưa bao lâu, nhanh chậm, thêm sát thương, hồi chiêu', file: RAIN, symbols: ['RAIN_SPELL'], note: 'Hồi chiêu tính từ lúc mưa tạnh.' },
+  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Ô chiêu E và R mở ở cấp mấy, hai chiêu mặc định', file: SKILL_DATA, symbols: ['SPECIAL_SLOT_LEVELS', 'DEFAULT_LOADOUT', 'SLOTTED_SPECIAL_IDS', 'SPECIAL_SKILL_IDS'], note: 'Cấp tính theo ô, dù đặt chiêu nào. Màn thử chỉ tới cấp 8 và thường kết thúc ở cấp 5 hoặc 6.' },
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Màu chiêu', file: CONFIG, symbols: perPreset('weapon.slam.color'), note: 'Hiệu ứng cộng sáng lên sàn xanh nên màu vàng phải chọn ngả cam.' },
 
   {
@@ -145,6 +149,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Bầy quái', goal: 'Cỡ va chạm của quái', file: ENEMY_NUMBERS, symbols: perEnemy('radius'), note: 'Lớn hơn thì bầy giãn rộng hơn. Hình vẽ không tự to theo.' },
   { group: 'Bầy quái', goal: 'Thanh máu trên đầu quái hiện bao lâu, to bao nhiêu', file: ENEMY_DATA, symbols: ['ENEMY_HEALTH_BAR'], note: 'Boss dùng thanh lớn trên HUD.' },
   { group: 'Độ khó', goal: 'Quái trâu và đau hơn nhanh hay chậm', file: DIFFICULTY, symbols: ['POWER_CURVE', 'RANK_GROWTH'], note: 'Đổi xong thì chạy máy chơi thử của skill balance-game.' },
+  { group: 'Độ khó', goal: 'Quái nhiều hay ít trong mọi màn', file: DIFFICULTY, symbols: ['WAVE_RULES.quantity'], note: '1.2 là nhiều hơn mức gốc 20%. Số quái tối đa cùng lúc và XP mỗi cấp tự tính theo.' },
   { group: 'Độ khó', goal: 'Mỗi đợt đông bao nhiêu, dài bao lâu, ra nhanh hay chậm', file: DIFFICULTY, symbols: ['WAVE_RULES'] },
   { group: 'Độ khó', goal: 'Loại quái nào ra sớm hay muộn, nhiều hay ít', file: ENEMY_NUMBERS, symbols: perEnemy('spawn') },
   { group: 'Độ khó', goal: 'Màn dài bao nhiêu phút, cấp tối đa bao nhiêu', file: STAGE_DATA, symbols: ['STAGES', 'DEFAULT_STAGE', 'STAGE_IDS'], note: 'durationMinutes và maxLevel. Độ khó và XP tự co giãn; đổi xong thì chạy máy chơi thử để xác nhận.' },
@@ -177,7 +182,7 @@ export const TUNING: readonly TuningEntry[] = [
 
   {
     group: 'Kỹ năng thường và lên cấp', goal: 'Sức mạnh từng cấp của kỹ năng thường', file: SKILL_NUMBERS,
-    symbols: ['skills.ngu_kiem', 'skills.kiem_tran', 'skills.thanh_lien', 'skills.thien_loi', 'skills.phong_luan'],
+    symbols: ['skills.ngu_kiem', 'skills.kiem_tran', 'skills.thanh_lien', 'skills.thien_loi', 'skills.phong_luan', 'skills.tich_diet_chi', 'skills.dia_liet'],
     note: 'Thêm một dòng vào levels là thêm một cấp. Dạng tối thượng ở trường ultimate.',
   },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Mang được mấy kỹ năng', file: SKILL_DATA, symbols: ['SKILL_SLOTS', 'SKILLS', 'SKILL_IDS'], note: 'SKILLS và SKILL_IDS tự lấy từ skills.json.' },
@@ -303,7 +308,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Điều khiển và giao diện', goal: 'Hình nền của menu và thời gian đổi hình', file: MENU_BG, symbols: ['MENU_BACKGROUNDS', 'MENU_BACKGROUND_SECONDS'] },
   { group: 'Điều khiển và giao diện', goal: 'Mức mặc định và khoảng của các thanh trong cài đặt', file: SETTINGS, symbols: ['SETTING_RANGES', 'DEFAULT_SETTINGS'] },
   { group: 'Điều khiển và giao diện', goal: 'Số ô lưu', file: SETTINGS, symbols: ['SAVE_SLOTS'], note: 'Giảm đi thì ô thừa bị ẩn, dữ liệu vẫn còn.' },
-  { group: 'Điều khiển và giao diện', goal: 'Đổi phím', file: INPUT, symbols: ['MOVE_KEYS', 'ATTACK_KEY', 'PRESS_KEYS', 'BLOCK_KEY'], note: 'Sửa cả controlList trong locale.ts và SKILL_SLOTS trong BattleBar.tsx.' },
+  { group: 'Điều khiển và giao diện', goal: 'Đổi phím', file: INPUT, symbols: ['MOVE_KEYS', 'ATTACK_KEY', 'PRESS_KEYS', 'SLOT_KEYS', 'BLOCK_KEY'], note: 'Sửa cả controlList trong locale.ts và listSlots trong BattleBar.tsx.' },
   { group: 'Điều khiển và giao diện', goal: 'Độ nhạy cần điều khiển cảm ứng', file: JOYSTICK, symbols: ['TRAVEL', 'DEAD_ZONE'] },
   { group: 'Điều khiển và giao diện', goal: 'Câu chữ trong game', file: LOCALE, symbols: ['vi', 'en', 'LOCALES'] },
   { group: 'Điều khiển và giao diện', goal: 'Ngôn ngữ mặc định', file: LOCALE, symbols: ['DEFAULT_LANG'] },

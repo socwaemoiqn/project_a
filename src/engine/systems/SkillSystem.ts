@@ -2,9 +2,11 @@
  * @file Giữ các kỹ năng thường đang có và chạy từng cái theo trường `type` trong skills.json.
  * Mỗi kiểu là một lớp trong systems/skills/. Cấp kỹ năng do `UpgradeSystem` quyết định; kiểu mới thì đăng ký ở đây.
  */
-import type * as THREE from 'three';
+import * as THREE from 'three';
 import { SKILL_IDS, SKILLS, type SkillId, type SkillSprite } from '../../data/skills';
 import type { FrameContext, GameSystem } from './GameSystem';
+import { BeamBehavior } from './skills/BeamBehavior';
+import { FissureBehavior } from './skills/FissureBehavior';
 import { BoomerangBehavior, MAX_FLYING, ProjectileBehavior } from './skills/FlyingBehaviors';
 import { LightningBehavior } from './skills/LightningBehavior';
 import { OrbitBehavior, orbitCapacity } from './skills/OrbitBehavior';
@@ -24,14 +26,15 @@ interface Entry {
 
 /** Các kỹ năng thường. Chạy ở mọi trạng thái của nhân vật, nên không ảnh hưởng đến chém, đỡ và chiêu. */
 export class SkillSystem implements GameSystem {
-  readonly object: THREE.Object3D;
+  readonly object = new THREE.Group();
   private readonly sprites = new SkillSprites(countSprites());
   private readonly entries: readonly Entry[];
   private readonly behaviors: Readonly<Record<SkillId, SkillBehavior>>;
 
   constructor(private readonly context: SkillContext) {
-    this.object = this.sprites.object;
+    this.object.add(this.sprites.object);
     this.entries = SKILL_IDS.map((id) => ({ id, behavior: createBehavior(id, { ...context, sprites: this.sprites }) }));
+    for (const { behavior } of this.entries) if (behavior.object) this.object.add(behavior.object);
     this.behaviors = Object.fromEntries(this.entries.map(({ id, behavior }) => [id, behavior])) as Record<SkillId, SkillBehavior>;
   }
 
@@ -67,6 +70,10 @@ function createBehavior(id: SkillId, context: SkillBehaviorContext): SkillBehavi
       return new LightningBehavior(id, skill, context);
     case 'boomerang':
       return new BoomerangBehavior(id, skill, context);
+    case 'beam':
+      return new BeamBehavior(id, skill, context);
+    case 'fissure':
+      return new FissureBehavior(id, skill, context);
   }
 }
 

@@ -16,14 +16,21 @@ Người dùng đồng ý hướng này ngày 2026-12-24. Danh sách chiêu mớ
 - Làm bảng chọn với các kỹ năng hiện có trước, nhưng phát hành cùng nhóm chiêu mới đầu tiên. Sau đó thêm chiêu mới từng đợt 2 đến 3 chiêu để người dùng duyệt hình.
 - Chiêu mới là thêm vào, không thay chiêu hiện có.
 
+### Chốt ngày 2026-12-25
+
+- Số quái mọi màn tăng 20%, chỉnh bằng một số `WAVE_RULES.quantity`.
+- Thêm 2 chiêu đặc biệt: **Định Thân Thuật** (vòng khí phủ cả sân đi được, giữ quái 3 giây rồi trừ 30% máu tối đa; boss và tinh anh 1,5 giây, 20% máu hiện tại; hồi 15 giây, ban đầu là 20) và **Hoán Vũ** (mưa 10 giây, nhân vật nhanh hơn 40%, quái chậm 35%, boss chậm 15%, quái nhận thêm 25% sát thương; hồi 15 giây từ lúc tạnh). Boss đang tung tuyệt kỹ thì không bị giữ.
+- Thêm 5 kỹ năng thường, mỗi cái có dạng tối thượng: Tịch Diệt Chỉ (Hoàng Tuyền Chỉ), Địa Liệt (Sơn Băng), Hoả Cầu Thuật (Phần Thiên Hoả Vũ), Phá Diệt Cấm (Sinh Tử Cấm), Luyện Hồn (Toả Hồn). Tát Đậu Thành Binh để sau.
+- Làm ba đợt, người dùng xem hình xong mới sang đợt sau: đợt 1 là quái, bảng chọn chiêu và hai chiêu đặc biệt (**xong ở 0.47.0**); đợt 2 là Tịch Diệt Chỉ và Địa Liệt (**xong ở 0.48.0**, tối thượng đi cùng Tĩnh Tâm Quyết và Kim Thân); đợt 3 là ba kỹ năng còn lại.
+- Mở khoá dần, chọn 6 kỹ năng thường và học 4 mỗi ván làm sau ba đợt này. Trước mắt cả bốn chiêu đặc biệt đều mở sẵn.
+
 ## Hiện trạng
 
-- Có 5 kỹ năng thường và 2 kỹ năng đặc biệt cho E và R. Kho phải có từ 7 kỹ năng thường thì 6 ô mới bắt người chơi phải chọn, nên nhóm chiêu mới đầu tiên cần ít nhất 2 kỹ năng thường.
-- `SKILL_SLOTS` là 3: mỗi ván mang tối đa 3 kỹ năng thường, bốc từ cả 5 kỹ năng.
-- `SPECIAL_UNLOCK_LEVELS` gắn cấp mở với từng chiêu (`dragon` 3, `bagua` 5), chưa gắn với ô phím.
-- Phím E và R gắn cứng với `dragon` và `bagua` trong `InputManager`, `BattleBar` và `ActionPad`. Chỉ phím E được ngắm bằng chuột (`AIMED_KEYS`).
+- Có 7 kỹ năng thường và 4 kỹ năng đặc biệt, chọn 2 cho E và R. Kho phải có từ 7 kỹ năng thường thì 6 ô mới bắt người chơi phải chọn, và từ 0.48.0 đã đủ.
+- `SKILL_SLOTS` là 3: mỗi ván mang tối đa 3 kỹ năng thường, bốc từ cả 7 kỹ năng.
+- Phím E và R trỏ tới ô, ô trỏ tới chiêu. Cấp mở tính theo ô (`SPECIAL_SLOT_LEVELS`). Hai chiêu đã chọn lưu trong ô lưu (`SaveData.loadout`).
 - Mỗi nhân vật có một kỹ năng khởi đầu cố định (`STARTING_SKILL`).
-- Bản lưu có nhân vật, màn và kỷ lục, chưa có kho kỹ năng.
+- Bản lưu có nhân vật, màn, hai chiêu mang theo và kỷ lục, chưa có kho kỹ năng.
 
 ## Thảo luận trước khi sửa code
 
@@ -42,9 +49,9 @@ Người dùng đồng ý hướng này ngày 2026-12-24. Danh sách chiêu mớ
 ## Checklist theo thứ tự
 
 ### 1. Tách chiêu khỏi phím
-- [ ] Phím E và R trỏ tới ô, ô trỏ tới chiêu đang chọn. Cấp mở tính theo ô.
-- [ ] Việc ngắm bằng chuột do chiêu quyết định, không do phím.
-- [ ] HUD, thông báo mở chiêu và bảng sát thương đọc theo bộ đang chọn.
+- [x] Phím E và R trỏ tới ô, ô trỏ tới chiêu đang chọn. Cấp mở tính theo ô.
+- [x] Việc ngắm bằng chuột do chiêu quyết định, không do phím.
+- [x] HUD, thông báo mở chiêu và bảng sát thương đọc theo bộ đang chọn.
 - [ ] Tách kỹ năng đặc biệt theo kiểu, để chiêu mới cùng kiểu chỉ cần dữ liệu. Phần này lấy từ mục 1 của [Phase 15](phase-15-tam-ma-chieu-moi.md).
 
 ### 2. Kho kỹ năng và bản lưu
@@ -72,12 +79,8 @@ Chưa duyệt. Cách đánh của từng chiêu sẽ viết và bàn khi bắt �
 
 | Loại | Chiêu | Dạng tối thượng |
 | --- | --- | --- |
-| Đặc biệt | Định Thân | |
 | Đặc biệt | Tàn Dạ | |
 | Đặc biệt | Lưu Nguyệt | |
-| Thường | Tịch Diệt Chỉ | Hoàng Tuyền |
-| Thường | Hoán Vũ | Hô Phong Hoán Vũ |
-| Thường | Địa Liệt | Sơn Băng |
 
 **Hình:** dùng pixelfx cho nổ, khói và tia. Hình đặc thù của từng chiêu vẽ bằng code.
 

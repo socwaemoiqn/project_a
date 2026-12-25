@@ -3,17 +3,16 @@
  * Mở từ `PauseOverlay` bằng phím Tab hoặc nút trong bảng tạm dừng. Số liệu lấy từ `progress:change` và các file trong src/data/.
  */
 import { useEffect, useState, type ReactNode } from 'react';
-import { BAGUA_STRIKE } from '../data/baguaStrike';
 import { CHARACTER_PRESETS, type CharacterPreset, type PresetId } from '../data/characterConfig';
-import { DRAGON_PALM } from '../data/dragonPalm';
 import type { Strings } from '../data/locale';
-import { SKILL_IDS, SKILLS, SPECIAL_SKILL_IDS, SPECIAL_UNLOCK_LEVELS, type SkillId, type SpecialSkillId } from '../data/skills';
+import { DEFAULT_LOADOUT, SKILL_IDS, SKILLS, SPECIAL_SLOT_LEVELS, type SkillId, type SpecialLoadout } from '../data/skills';
 import { STAT_IDS, type StatId } from '../data/stats';
 import { TRIBULATION } from '../data/tribulation';
 import { PASSIVE_IDS, PASSIVES, ULTIMATE_PASSIVE_LEVEL } from '../data/upgrades';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import { ActionIcon } from './actionIcons';
 import { Dialog } from './Dialog';
+import { SPECIAL_NUMBERS, describeSpecial } from './specialInfo';
 import { formatChange, isGain, pactLines } from './UpgradeCardBody';
 import { UpgradeIcon } from './upgradeIcons';
 
@@ -30,9 +29,11 @@ type Values = Progress['stats']['values'];
 export function StatsDialog({ bus, strings, onClose }: StatsDialogProps) {
   const [progress, setProgress] = useState<Progress | null>(null);
   const [preset, setPreset] = useState<PresetId | null>(null);
+  const [loadout, setLoadout] = useState<SpecialLoadout>(DEFAULT_LOADOUT);
 
   useEffect(() => bus.on('progress:change', setProgress, { replay: true }), [bus]);
   useEffect(() => bus.on('preset:change', (event) => setPreset(event.preset), { replay: true }), [bus]);
+  useEffect(() => bus.on('loadout:change', (event) => setLoadout(event.loadout), { replay: true }), [bus]);
   useEffect(() => {
     // Bắt ở pha capture, vì `Dialog` không cho phím nào đi tiếp ra ngoài.
     const onKeyDown = (event: KeyboardEvent): void => {
@@ -81,15 +82,20 @@ export function StatsDialog({ bus, strings, onClose }: StatsDialogProps) {
           </Section>
           <Section title={strings.statsSpecials}>
             <ul className="stats-list">
-              {SPECIAL_SKILL_IDS.map((id) => {
-                const { damage, cooldown } = specialNumbers(id, character);
-                const isLocked = progress.level < SPECIAL_UNLOCK_LEVELS[id];
+              <li>
+                <ActionIcon id="slam" />
+                <strong>{strings.slams[character.id]}</strong>
+                <span><Numbers {...character.weapon.slam} values={values} strings={strings} /></span>
+              </li>
+              {loadout.map((id, slot) => {
+                const unlockLevel = SPECIAL_SLOT_LEVELS[slot];
+                const isLocked = progress.level < unlockLevel;
                 return (
-                  <li key={id} data-locked={isLocked || undefined}>
+                  <li key={id} data-locked={isLocked || undefined} title={describeSpecial(id, strings)}>
                     <ActionIcon id={id} />
-                    <strong>{id === 'slam' ? strings.slams[character.id] : strings[id]}</strong>
+                    <strong>{strings[id]}</strong>
                     <span>
-                      {isLocked ? `${strings.unlocksAt} ${SPECIAL_UNLOCK_LEVELS[id]}` : <Numbers damage={damage} cooldown={cooldown} values={values} strings={strings} />}
+                      {isLocked ? `${strings.unlocksAt} ${unlockLevel}` : <Numbers {...SPECIAL_NUMBERS[id]} values={values} strings={strings} />}
                     </span>
                   </li>
                 );
@@ -153,7 +159,7 @@ function StatRow({ stat, character, progress, strings }: { stat: StatId; charact
             const change = add || multiply - 1;
             return (
               <span key={from} className="stats-pill" data-tone={isGain(stat, change) ? 'gain' : 'loss'}>
-                {strings.upgrades[from].name} <b>{formatChange(change)}</b>
+                {from === 'rain' ? strings.rain : strings.upgrades[from].name} <b>{formatChange(change)}</b>
               </span>
             );
           })}
@@ -185,13 +191,19 @@ function SkillRow({ id, progress, strings }: { id: SkillId; progress: Progress; 
   );
 }
 
-/** Sát thương và thời gian hồi thật, đã nhân chỉ số của người chơi. Kiếm bay quanh người đánh liên tục nên không có hồi. */
-function Numbers({ damage, cooldown, values, strings }: { damage: number; cooldown?: number; values: Values; strings: Strings }) {
+/**
+ * Sát thương và thời gian hồi thật, đã nhân chỉ số của người chơi. Kiếm bay quanh người đánh liên tục nên không có hồi; Định
+ * Thân Thuật và Hoán Vũ không có lượng sát thương cố định.
+ */
+function Numbers({ damage, cooldown, values, strings }: { damage?: number; cooldown?: number; values: Values; strings: Strings }) {
   return (
     <>
-      {strings.skillStats.damage} <span data-tone={toneOf('damage', values.damage)}><b>{round(damage * values.damage, 1)}</b></span>
+      {damage !== undefined && (
+        <>{strings.skillStats.damage} <span data-tone={toneOf('damage', values.damage)}><b>{round(damage * values.damage, 1)}</b></span></>
+      )}
+      {damage !== undefined && cooldown !== undefined && ' · '}
       {cooldown !== undefined && (
-        <> · {strings.skillStats.cooldown} <span data-tone={toneOf('cooldown', values.cooldown)}><b>{round(cooldown * values.cooldown, 2)}</b></span></>
+        <>{strings.skillStats.cooldown} <span data-tone={toneOf('cooldown', values.cooldown)}><b>{round(cooldown * values.cooldown, 2)}</b></span></>
       )}
     </>
   );
@@ -216,13 +228,6 @@ function TribulationInfo({ rank, strings }: { rank: number; strings: Strings }) 
 function toneOf(stat: StatId, value: number): 'gain' | 'loss' | undefined {
   if (Math.abs(value - 1) < 0.001) return undefined;
   return isGain(stat, value - 1) ? 'gain' : 'loss';
-}
-
-/** Giáng Long Chưởng ghi đòn nổ ở cuối đường bay, là phần mạnh nhất. */
-function specialNumbers(id: SpecialSkillId, character: CharacterPreset): { damage: number; cooldown: number } {
-  if (id === 'slam') return character.weapon.slam;
-  const { blast, cooldown } = id === 'dragon' ? DRAGON_PALM : BAGUA_STRIKE;
-  return { damage: blast.damage, cooldown };
 }
 
 function round(value: number, digits: number): number {

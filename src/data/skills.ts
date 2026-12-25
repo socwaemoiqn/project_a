@@ -19,16 +19,27 @@ import raw from './skills.json';
 /** Mã của từng kỹ năng, lấy từ `skills.json`. Tên hiển thị nằm trong `locale.ts`. */
 export type SkillId = keyof typeof raw.skills;
 
-/** Nguồn sát thương của người chơi: từng kỹ năng thường, đòn chém, đạn phản lại, chiêu riêng, Giáng Long Chưởng và Bát Hoang Lục Hợp. */
-export type DamageSource = SkillId | SpecialSkillId | 'slash' | 'reflect';
+/** Nguồn sát thương của người chơi: từng kỹ năng thường, đòn chém, đạn phản lại và kỹ năng đặc biệt. Hoán Vũ không tự gây sát thương. */
+export type DamageSource = SkillId | Exclude<SpecialSkillId, 'rain'> | 'slash' | 'reflect';
 
-/** Kỹ năng đặc biệt, bấm phím để tung: chiêu riêng của nhân vật, Giáng Long Chưởng và Bát Hoang Lục Hợp. */
-export type SpecialSkillId = 'slam' | 'dragon' | 'bagua';
+/**
+ * Kỹ năng đặc biệt, bấm phím để tung: `slam` là chiêu riêng của nhân vật và luôn có, còn lại là Giáng Long Chưởng,
+ * Bát Hoang Lục Hợp, Định Thân Thuật và Hoán Vũ.
+ */
+export const SPECIAL_SKILL_IDS = ['slam', 'dragon', 'bagua', 'freeze', 'rain'] as const;
+export type SpecialSkillId = (typeof SPECIAL_SKILL_IDS)[number];
 
-/** Đạt cấp này trong ván thì kỹ năng đặc biệt tự mở, không tốn lượt chọn thẻ. Cấp 1 là có sẵn từ đầu. */
-export const SPECIAL_UNLOCK_LEVELS: Readonly<Record<SpecialSkillId, number>> = { slam: 1, dragon: 3, bagua: 5 };
+/** Những chiêu người chơi chọn mang theo ở màn hình bắt đầu. */
+export const SLOTTED_SPECIAL_IDS = ['dragon', 'bagua', 'freeze', 'rain'] as const satisfies readonly SpecialSkillId[];
+export type SlottedSpecialId = (typeof SLOTTED_SPECIAL_IDS)[number];
 
-export const SPECIAL_SKILL_IDS = Object.keys(SPECIAL_UNLOCK_LEVELS) as SpecialSkillId[];
+/** Hai chiêu mang vào ván: ô thứ nhất là phím E, ô thứ hai là phím R. Không được trùng nhau. */
+export type SpecialLoadout = readonly [first: SlottedSpecialId, second: SlottedSpecialId];
+
+export const DEFAULT_LOADOUT: SpecialLoadout = ['dragon', 'bagua'];
+
+/** Đạt cấp này trong ván thì ô E và ô R tự mở, dù đặt chiêu nào. Không tốn lượt chọn thẻ. */
+export const SPECIAL_SLOT_LEVELS = [3, 5] as const;
 
 /** Phi kiếm bắn vào mục tiêu gần nhất. */
 export interface ProjectileLevel {
@@ -83,6 +94,31 @@ export interface BoomerangLevel {
   spread?: number;
 }
 
+/** Tia thẳng xuyên mọi con trên làn. */
+export interface BeamLevel {
+  damage: number;
+  cooldown: number;
+  /** Số tia mỗi lần. Một con chỉ trúng một lần dù đứng trong nhiều tia. */
+  count: number;
+  /** Bề rộng của làn trúng đòn. */
+  width: number;
+  /** Tia quét ngang một góc chừng này, radian, và đi theo nhân vật. Bỏ trống thì đánh ngay rồi tan. */
+  sweep?: number;
+}
+
+/** Vết nứt chạy trên đất, đá nhọn trồi lên lần lượt. */
+export interface FissureLevel {
+  damage: number;
+  cooldown: number;
+  /** Số vết nứt mỗi lần. Một con chỉ trúng gai một lần dù đứng gần nhiều vết. */
+  count: number;
+  /** Bán kính trúng đòn của mỗi gai đá, hình vẽ to theo. */
+  radius: number;
+  spread?: number;
+  /** Đá tảng rơi ở cuối mỗi vết nứt và nổ với bán kính này. Mặc định không có. */
+  collapse?: number;
+}
+
 /** Dạng cuối của kỹ năng: cần kỹ năng ở cấp tối đa và tu vi `passive`. */
 export interface Ultimate<T> {
   passive: PassiveId;
@@ -90,7 +126,7 @@ export interface Ultimate<T> {
   stats: T;
 }
 
-const SOUNDS = ['flyingSword', 'lotus', 'thunder', 'fireWheel'] as const;
+const SOUNDS = ['flyingSword', 'lotus', 'thunder', 'fireWheel', 'finger', 'fissure'] as const;
 const SPRITES = ['sword', 'wheel'] as const;
 
 /** Tiếng khi ra đòn, là tên trong `AudioSFX`. */
@@ -158,11 +194,33 @@ export interface BoomerangSkill extends SkillBase<BoomerangLevel> {
   spread: number;
 }
 
+/** Bắn tia xuyên thẳng về phía mục tiêu gần nhất. */
+export interface BeamSkill extends SkillBase<BeamLevel> {
+  type: 'beam';
+  sound: SkillSound;
+  range: number;
+  spread: number;
+  /** Số giây của một lượt quét, chỉ dùng ở cấp có `sweep`. */
+  sweepTime: number;
+}
+
+/** Nứt đất về phía mục tiêu gần nhất. */
+export interface FissureSkill extends SkillBase<FissureLevel> {
+  type: 'fissure';
+  sound: SkillSound;
+  /** Vết nứt chạy nhanh và xa chừng này. */
+  speed: number;
+  range: number;
+  /** Khoảng cách giữa hai gai đá liền nhau. */
+  spacing: number;
+  spread: number;
+}
+
 /** Số kỹ năng tối đa mang theo trong một ván. Ít hơn số kỹ năng trong `SKILLS`, để mỗi ván một khác. */
 export const SKILL_SLOTS = 3;
 
 /** `type` chọn bộ xử lý trong `SkillSystem`. Kỹ năng mới thuộc kiểu có sẵn chỉ cần thêm dữ liệu, chữ và biểu tượng. */
-export type SkillDefinition = ProjectileSkill | OrbitSkill | PulseSkill | LightningSkill | BoomerangSkill;
+export type SkillDefinition = ProjectileSkill | OrbitSkill | PulseSkill | LightningSkill | BoomerangSkill | BeamSkill | FissureSkill;
 
 /** Các trường mọi kiểu kỹ năng đều có. `stats` là khuôn của một cấp. */
 const base = <T>(stats: Field<T>) => ({
@@ -199,6 +257,16 @@ const SKILL = variants<SkillDefinition, 'type'>('type', {
     type: oneOf('boomerang'), sprite, sound, speed: positive, range: positive, spread: atLeastZero,
     ...base(object<BoomerangLevel>({
       damage: positive, cooldown: positive, count, radius: positive, spread: optional(atLeastZero),
+    })),
+  }),
+  beam: object<BeamSkill>({
+    type: oneOf('beam'), sound, range: positive, spread: atLeastZero, sweepTime: positive,
+    ...base(object<BeamLevel>({ damage: positive, cooldown: positive, count, width: positive, sweep: optional(positive) })),
+  }),
+  fissure: object<FissureSkill>({
+    type: oneOf('fissure'), sound, speed: positive, range: positive, spacing: positive, spread: atLeastZero,
+    ...base(object<FissureLevel>({
+      damage: positive, cooldown: positive, count, radius: positive, spread: optional(atLeastZero), collapse: optional(positive),
     })),
   }),
 });

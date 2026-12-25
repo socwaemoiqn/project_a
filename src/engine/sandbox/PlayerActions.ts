@@ -1,9 +1,12 @@
 /**
  * @file Biến đòn chém, chiêu, lướt, đỡ và trúng đòn của người chơi thành sát thương, hình ảnh, âm thanh, rung và khựng.
- * `SandboxEngine` nối các hook của `CharacterController` vào đây; sát thương đi qua `CombatSystem`, `DragonSystem` và `BaguaSystem`.
+ * `SandboxEngine` nối các hook của `CharacterController` vào đây; sát thương đi qua `CombatSystem`,
+ * `DragonSystem`, `BaguaSystem` và `FreezeSystem`; `RainSystem` giữ cơn mưa.
  */
 import * as THREE from 'three';
 import { DRAGON_PALM } from '../../data/dragonPalm';
+import { FREEZE_SPELL } from '../../data/freezeSpell';
+import { RAIN_SPELL } from '../../data/rainSpell';
 import type { StatId } from '../../data/stats';
 import type { CharacterController, HitResult, IncomingHit } from '../character/CharacterController';
 import type { AudioSFX } from '../core/AudioSFX';
@@ -11,7 +14,9 @@ import type { EngineEvents, EventBus } from '../core/EventBus';
 import type { BaguaSystem } from '../systems/BaguaSystem';
 import type { CombatSystem } from '../systems/CombatSystem';
 import type { DragonSystem } from '../systems/DragonSystem';
+import type { FreezeSystem } from '../systems/FreezeSystem';
 import type { GameSystem } from '../systems/GameSystem';
+import type { RainSystem } from '../systems/RainSystem';
 import type { DamageNumbers } from './DamageNumbers';
 import type { VFXManager } from './VFXManager';
 
@@ -23,6 +28,8 @@ export interface PlayerActionsContext {
   combat: CombatSystem;
   dragon: DragonSystem;
   bagua: BaguaSystem;
+  freezeSpell: FreezeSystem;
+  rain: RainSystem;
   vfx: VFXManager;
   numbers: DamageNumbers;
   stats: Readonly<Record<StatId, number>>;
@@ -103,6 +110,24 @@ export class PlayerActions implements GameSystem {
     freeze(0.1);
     // Gây sát thương sau cùng, vì đòn này có thể hạ boss và kết thúc ván.
     bagua.explode();
+  }
+
+  freezeSpell(): void {
+    const { player: { position }, freezeSpell, vfx, audio, shake } = this.context;
+    freezeSpell.cast();
+    vfx.flashLight(position.x, 1.2, position.z, FREEZE_SPELL.color, 10);
+    vfx.mistRing(position.x, position.z, 0.5, 12);
+    audio.play('freeze');
+    shake(0.4);
+  }
+
+  rain(): void {
+    const { player: { position }, rain, vfx, audio, shake } = this.context;
+    rain.cast();
+    vfx.shockwave(position.x, position.z, 3, RAIN_SPELL.color);
+    vfx.flashLight(position.x, 1.5, position.z, RAIN_SPELL.color, 10);
+    audio.play('rain');
+    shake(0.3);
   }
 
   dash(): void {

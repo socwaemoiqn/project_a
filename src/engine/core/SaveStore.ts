@@ -6,6 +6,7 @@
 import { DEFAULT_PRESET, PRESET_IDS, type PresetId } from '../../data/characterConfig';
 import { LOCALES, type Lang } from '../../data/locale';
 import { DEFAULT_SETTINGS, SAVE_SLOTS, SETTING_RANGES, type Settings, type SettingSlider } from '../../data/settings';
+import { DEFAULT_LOADOUT, SLOTTED_SPECIAL_IDS, type SpecialLoadout } from '../../data/skills';
 import { DEFAULT_STAGE, STAGE_IDS, type StageId } from '../../data/stages';
 
 /** Nơi cất chuỗi theo khoá. Bản đóng gói Capacitor hoặc WebView2 chỉ cần thay lớp này. */
@@ -29,9 +30,10 @@ export interface RunRecord {
 export type RecordKind = 'fastestWin' | 'longestRun' | 'mostKills';
 
 export interface SaveData {
-  /** Nhân vật và màn của ván gần nhất. */
+  /** Nhân vật, màn và hai chiêu của ván gần nhất. */
   preset: PresetId;
   stage: StageId;
+  loadout: SpecialLoadout;
   /** Thời điểm chơi gần nhất, tính bằng mili giây như `Date.now()`. */
   playedAt: number;
   records: Partial<Record<StageId, Partial<Record<PresetId, RunRecord>>>>;
@@ -72,6 +74,13 @@ const readNumber = (value: unknown, fallback: number, min = 0, max = Infinity): 
 const readId = <T extends string>(value: unknown, ids: readonly T[], fallback: T): T =>
   ids.find((id) => id === value) ?? fallback;
 
+/** Ô lưu cũ chưa có bộ chiêu, hoặc có mã lạ hay hai chiêu trùng nhau, thì về bộ mặc định. */
+function readLoadout(value: unknown): SpecialLoadout {
+  if (!Array.isArray(value)) return DEFAULT_LOADOUT;
+  const [first, second] = [value[0], value[1]].map((entry: unknown) => SLOTTED_SPECIAL_IDS.find((id) => id === entry));
+  return first && second && first !== second ? [first, second] : DEFAULT_LOADOUT;
+}
+
 /** Từng trường hỏng thì về mặc định, các trường khác vẫn giữ. Cũng dùng để giới hạn giá trị do UI gửi. */
 function sanitizeSettings(data: Fields): Settings {
   const slider = (key: SettingSlider): number =>
@@ -110,6 +119,7 @@ function readSave(data: Fields): SaveData {
   return {
     preset: readId(data.preset, PRESET_IDS, DEFAULT_PRESET),
     stage: readId(data.stage, STAGE_IDS, DEFAULT_STAGE),
+    loadout: readLoadout(data.loadout),
     playedAt: readNumber(data.playedAt, 0),
     records,
   };
@@ -210,15 +220,15 @@ export class SaveStore {
     this.storage.remove(slotKey(slot) + BACKUP_SUFFIX);
   }
 
-  /** Nhớ nhân vật và màn vừa chọn. Ô trống thì được tạo ở đây. */
-  rememberChoice(slot: number, preset: PresetId, stage: StageId): void {
+  /** Nhớ nhân vật, màn và hai chiêu vừa chọn. Ô trống thì được tạo ở đây. */
+  rememberChoice(slot: number, choice: Pick<SaveData, 'preset' | 'stage' | 'loadout'>): void {
     const records = this.loadSlot(slot)?.records ?? {};
-    this.writeSlot(slot, { preset, stage, playedAt: Date.now(), records });
+    this.writeSlot(slot, { ...choice, playedAt: Date.now(), records });
   }
 
   /** Ghi kết quả một ván. Trả về những kỷ lục vừa bị phá. */
   recordRun(slot: number, { stage, preset, isVictory, seconds, kills }: RunResult): RecordKind[] {
-    const save = this.loadSlot(slot) ?? { preset, stage, playedAt: 0, records: {} };
+    const save = this.loadSlot(slot) ?? { preset, stage, loadout: DEFAULT_LOADOUT, playedAt: 0, records: {} };
     const old = save.records[stage]?.[preset] ?? { wins: 0, fastestWin: null, longestRun: 0, mostKills: 0 };
     const broken: RecordKind[] = [];
     const next = { ...old };

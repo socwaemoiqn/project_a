@@ -13,9 +13,9 @@ import { POSE_KEYS, REST_POSE, type Pose } from './ModularCharacterRig';
 
 /**
  * Các chiêu dùng chung trạng thái CAST_SKILL: `slam` nện vũ khí xuống đất, `palm` đẩy chưởng về phía trước, `bagua` giơ
- * vũ khí và giữ nguyên thế đó cho tới `releaseHold`, rồi mới nện xuống.
+ * vũ khí và giữ nguyên thế đó cho tới `releaseHold`, rồi mới nện xuống, `freeze` và `rain` dùng chung động tác với `slam`.
  */
-export type CastKind = 'slam' | 'palm' | 'bagua';
+export type CastKind = 'slam' | 'palm' | 'bagua' | 'freeze' | 'rain';
 
 export interface AnimatorEvents {
   /** Cú vung chạm mục tiêu. `step` là 0 với nhát chém xuống và 1 với nhát chém lên. */

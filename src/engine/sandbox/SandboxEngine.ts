@@ -10,7 +10,7 @@ import { ENEMIES, HORDE, type BossId } from '../../data/enemies';
 import { SPRITE_EFFECT_PREVIEW_DISTANCE, type SpriteEffectId } from '../../data/spriteEffects';
 import type { Settings } from '../../data/settings';
 import { BOSS_FLOW, STAGES } from '../../data/stages';
-import { SKILL_IDS, SKILLS, type SkillId } from '../../data/skills';
+import { SKILL_IDS, SKILLS, SPECIAL_SKILL_IDS, type SkillId, type SpecialSkillId } from '../../data/skills';
 import { CharacterController } from '../character/CharacterController';
 import { registerProceduralParts } from '../character/CharacterPartsFactory';
 import { loadCharacterSheets } from '../character/SpriteSheetRig';
@@ -39,11 +39,14 @@ import { EnemyAttackSystem } from '../systems/EnemyAttackSystem';
 import { EnemyAuraSystem } from '../systems/EnemyAuraSystem';
 import { EnemyBulletSystem } from '../systems/EnemyBulletSystem';
 import type { SpecialContext } from '../systems/enemySpecials';
+import { FreezeSystem } from '../systems/FreezeSystem';
 import { FrenzySystem } from '../systems/FrenzySystem';
 import type { FrameContext, GameSystem } from '../systems/GameSystem';
+import { HordeCondition } from '../systems/HordeCondition';
 import { ItemSystem } from '../systems/ItemSystem';
 import { OffscreenTracker } from '../systems/OffscreenTracker';
 import { PickupSystem } from '../systems/PickupSystem';
+import { RainSystem } from '../systems/RainSystem';
 import { SkyStrikes } from '../systems/SkyStrikes';
 import { SpawnSystem } from '../systems/SpawnSystem';
 import { StatSheet } from '../systems/StatSheet';
@@ -114,6 +117,10 @@ export class SandboxEngine {
   private readonly skills: SkillSystem;
   private readonly dragon: DragonSystem;
   private readonly bagua: BaguaSystem;
+  private readonly freezeSpell: FreezeSystem;
+  private readonly rain: RainSystem;
+  private readonly horde = new HordeCondition();
+  private readonly skyLight = new THREE.HemisphereLight(0xd9f5ea, 0x55706a, 1.7);
   private readonly pickups: PickupSystem;
   private readonly items: ItemSystem;
   private readonly actions: PlayerActions;
@@ -138,6 +145,8 @@ export class SandboxEngine {
   private telemetryTime = 0;
   /** Gửi kèm `telemetry`, cập nhật tại chỗ. */
   private readonly skillCooldowns: Record<SkillId, number> = fillRecord(SKILL_IDS, 0);
+  private readonly specialCooldowns: Record<SpecialSkillId, number> = fillRecord(SPECIAL_SKILL_IDS, 0);
+  private readonly specialCooldownRatios: Record<SpecialSkillId, number> = fillRecord(SPECIAL_SKILL_IDS, 0);
   private telemetryFrames = 0;
   /** Số giây thực còn lại của cú khựng khi đánh trúng. */
   private hitStop = 0;
@@ -158,7 +167,7 @@ export class SandboxEngine {
     // Three.js 0.188 đã bỏ PCFSoftShadowMap và tự chuyển sang PCFShadowMap.
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
 
-    const { preset, stage } = loadChoice(this.saves);
+    const { preset, stage, loadout } = loadChoice(this.saves);
     this.difficulty = new DifficultySystem(STAGES[stage]);
     this.view.shakeScale = this.settings.shake;
     this.audio.setLevels(this.settings);
@@ -179,6 +188,8 @@ export class SandboxEngine {
       onDragonPalm: (aimX, aimZ) => this.actions.dragonPalm(aimX, aimZ),
       onBaguaStart: () => this.actions.baguaStart(),
       onBaguaBlast: () => this.actions.baguaBlast(),
+      onFreeze: () => this.actions.freezeSpell(),
+      onRain: () => this.actions.rain(),
       onDash: () => this.actions.dash(),
       onFootstep: (foot) => this.actions.footstep(foot),
       onStateChange: (state, subState, previous) => {
@@ -209,20 +220,20 @@ export class SandboxEngine {
     );
     this.dummy.setActive(false);
     this.enemyRenderer = new EnemyRenderer(this.assets, HORDE.maxAlive);
-    const { player, enemies, grid, arena, vfx, numbers, events, audio, stats, difficulty, upgrades } = this;
+    const { player, enemies, grid, arena, vfx, numbers, events, audio, stats, difficulty, upgrades, horde } = this;
     const { camera, fog } = this.view;
     const shake = (amount: number): void => this.view.shake(amount);
     const freeze = (seconds: number): void => {
       this.hitStop = seconds;
     };
-    this.spawner = new SpawnSystem({ player, enemies, grid, arena, camera, fog, difficulty, events });
+    this.spawner = new SpawnSystem({ player, enemies, grid, arena, camera, fog, difficulty, events, horde });
     this.boss = new BossSystem({ player, enemies, arena, difficulty, events });
     this.barrier = new BossBarrierSystem({ player, arena, events });
     this.champions = new ChampionSystem({ enemies, difficulty, spawner: this.spawner, events });
     this.chests = new ChestSystem({ player, arena, vfx, events });
     this.pickups = new PickupSystem({ player, arena, stats, events });
     this.items = new ItemSystem({ player, arena, pickups: this.pickups, vfx, numbers, events });
-    this.combat = new CombatSystem({ player, enemies, grid, vfx, numbers, events });
+    this.combat = new CombatSystem({ player, enemies, grid, vfx, numbers, events, horde });
     this.skills = new SkillSystem({
       player, vfx,
       combat: this.combat,
@@ -250,6 +261,23 @@ export class SandboxEngine {
       player, arena, vfx,
       combat: this.combat,
       onBlink: () => this.audio.play('blink'),
+    });
+    this.freezeSpell = new FreezeSystem({
+      player, arena, enemies, vfx,
+      combat: this.combat,
+      onBurst: () => {
+        audio.play('freezeBurst');
+        shake(0.35);
+      },
+    });
+    const background = new THREE.Color(FOG_COLOR);
+    this.scene.background = background;
+    this.rain = new RainSystem({
+      player, horde,
+      stats: this.statSheet,
+      lights: [this.view.sun, this.skyLight],
+      skies: [background, fog.color],
+      onChange: () => this.run.emitProgress(),
     });
     this.bullets = new EnemyBulletSystem({ player, arena, vfx, stats, combat: this.combat });
     const strikes = new SkyStrikes({
@@ -285,10 +313,12 @@ export class SandboxEngine {
       combat: this.combat,
       dragon: this.dragon,
       bagua: this.bagua,
+      freezeSpell: this.freezeSpell,
+      rain: this.rain,
     });
     this.systems = [
       this.barrier, this.spawner, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, frenzy, this.tribulation, this.bullets, this.combat, this.actions,
-      this.skills, this.dragon, this.bagua, this.pickups, this.items, this.chests,
+      this.skills, this.dragon, this.bagua, this.freezeSpell, this.rain, this.pickups, this.items, this.chests,
     ];
     this.run = new RunFlow({
       bus, events, audio, player, upgrades, difficulty,
@@ -301,7 +331,7 @@ export class SandboxEngine {
       },
       hasDebugAdvantage: () => player.isImmortal || this.timeScale !== TIME_SCALE.default || !this.spawner.isEnabled
         || this.dragon.turns !== DRAGON_PALM.orbit.turns,
-    }, stage);
+    }, { stage, loadout });
     this.frameContext = this.createFrameContext();
     // Người nghe được gọi theo thứ tự đăng ký: phản hồi trước, rồi mới tới phần kết thúc ván.
     connectRunFeedback(events, { audio, vfx, shake, now: () => this.elapsed });
@@ -317,6 +347,7 @@ export class SandboxEngine {
         this.player.trigger(action);
       }),
       bus.on('cmd:preset', ({ preset: id }) => this.run.changePreset(id)),
+      bus.on('cmd:loadout', ({ loadout }) => this.run.setLoadout(loadout)),
       bus.on('cmd:start', ({ stage: id }) => this.run.start(id)),
       bus.on('cmd:restart', () => this.run.start()),
       bus.on('cmd:menu', () => {
@@ -462,6 +493,8 @@ export class SandboxEngine {
       this.simulate(dt);
       this.run.advanceEnding(cameraDt);
     }
+    // Dừng game thì tiếng mưa cũng im.
+    this.audio.setRain(isFrozen ? 0 : this.rain.level);
     this.updateCamera(cameraDt);
     this.sinceRender += realDt;
     if (this.needsRender(isFrozen)) {
@@ -568,14 +601,12 @@ export class SandboxEngine {
 
   private buildScene(): void {
     // Sương lục nhạt: bắt đầu ngay sau nhân vật nên mép sân chìm dần vào nền.
-    this.scene.background = new THREE.Color(FOG_COLOR);
     this.scene.fog = this.view.fog;
-    this.scene.add(new THREE.HemisphereLight(0xd9f5ea, 0x55706a, 1.7));
-    this.scene.add(this.view.sun, this.view.sun.target);
+    this.scene.add(this.skyLight, this.view.sun, this.view.sun.target);
 
     this.scene.add(
       this.arena.group, this.barrier.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
-      this.skills.object, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.bullets.mesh, this.pickups.group, this.items.group, this.chests.mesh, this.numbers.mesh,
+      this.skills.object, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.bullets.mesh, this.pickups.group, this.items.group, this.chests.mesh, this.numbers.mesh,
     );
     this.updateCamera(1);
   }
@@ -618,6 +649,7 @@ export class SandboxEngine {
     this.player.rig.root.visible = this.skills.object.visible = false;
     this.dragon.reset();
     this.bagua.reset();
+    this.freezeSpell.reset();
     this.run.finish('GAME_OVER');
   }
 
@@ -675,6 +707,7 @@ export class SandboxEngine {
     this.bus.emit('combo:change', { count: 0 });
     this.bus.emit('hp:change', { hp: this.player.currentHp, maxHp: this.player.maxHp });
     this.bus.emit('preset:change', { preset: this.player.preset.id });
+    this.run.emitLoadout();
     this.bus.emit('settings:change', this.settings);
     this.run.emitSave();
     this.bus.emit('timescale:change', { value: this.timeScale });
@@ -698,6 +731,10 @@ export class SandboxEngine {
     this.telemetryFrames++;
     if (this.telemetryTime < TELEMETRY_INTERVAL) return;
     for (const id of SKILL_IDS) this.skillCooldowns[id] = this.skills.cooldownRatio(id);
+    for (const id of SPECIAL_SKILL_IDS) {
+      this.specialCooldowns[id] = this.player.cooldownOf(id);
+      this.specialCooldownRatios[id] = this.player.cooldownRatioOf(id);
+    }
     this.bus.emit('telemetry', {
       progress: this.player.animator.progress,
       fps: this.telemetryFrames / this.telemetryTime,
@@ -709,12 +746,8 @@ export class SandboxEngine {
       bossHp: this.boss.current?.currentHp ?? 0,
       xp: this.upgrades.xp,
       xpNeeded: this.upgrades.xpNeeded,
-      slamCooldown: this.player.slamCooldown,
-      slamCooldownRatio: this.player.slamCooldownRatio,
-      dragonCooldown: this.player.dragonCooldown,
-      dragonCooldownRatio: this.player.dragonCooldownRatio,
-      baguaCooldown: this.player.baguaCooldown,
-      baguaCooldownRatio: this.player.baguaCooldownRatio,
+      specialCooldowns: this.specialCooldowns,
+      specialCooldownRatios: this.specialCooldownRatios,
       dashCooldown: this.player.dashCooldown,
       dashCooldownRatio: this.player.dashCooldown / DASH.cooldown,
       skillCooldowns: this.skillCooldowns,

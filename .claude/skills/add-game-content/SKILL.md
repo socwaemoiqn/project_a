@@ -62,8 +62,8 @@ Quy tắc chung:
 ### Kỹ năng thường và tu vi
 
 - [ ] Kỹ năng: thêm một mục vào `skills.json`. Tu vi: thêm id vào `PassiveId` và mục trong `PASSIVES`. Trình biên dịch chỉ ra các bảng còn thiếu: hình trong `upgradeIcons.tsx`, chữ trong `locale.ts` (`upgrades` và `ultimates`).
-- [ ] Kỹ năng phải có `ultimate` gắn với một tu vi chưa kỹ năng nào dùng, vì thẻ tu vi chỉ hiện một kỹ năng đi kèm. Chỉ số mới muốn hiện trên thẻ thì thêm vào `SkillStat`.
-- [ ] Kỹ năng thuộc kiểu có sẵn (`type`: `projectile`, `orbit`, `pulse`, `lightning`, `boomerang`) không cần sửa `src/engine/`. Kiểu mới cần khai báo trong `skills.ts` (interface và khuôn), một lớp con của `SkillBehavior` trong `systems/skills/` và một nhánh trong `createBehavior`.
+- [ ] Kỹ năng phải có `ultimate` gắn với một tu vi. Nhiều kỹ năng dùng chung một tu vi được (thẻ tu vi nhắc kỹ năng đang có, chưa có cái nào thì nhắc hết), nhưng hãy chia đều cho các tu vi. Chỉ số mới muốn hiện trên thẻ thì thêm vào `SkillStat`.
+- [ ] Kỹ năng thuộc kiểu có sẵn (`type`: `projectile`, `orbit`, `pulse`, `lightning`, `boomerang`, `beam`, `fissure`) không cần sửa `src/engine/`. Kiểu mới cần khai báo trong `skills.ts` (interface và khuôn), một lớp con của `SkillBehavior` trong `systems/skills/` và một nhánh trong `createBehavior`; kiểu có hình riêng thì đưa hình vào `object` của lớp đó.
 - [ ] Thêm màu `[data-skill='...']` trong `global.css`. **Trình biên dịch không phát hiện nếu bạn quên bước này.**
 - [ ] Tu vi chọn chỉ số bằng trường `stat`. Chỉ số mới thêm vào `src/data/stats.ts`.
 

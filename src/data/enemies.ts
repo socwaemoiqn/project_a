@@ -2,7 +2,7 @@
  * @file Kiểu dữ liệu và khuôn kiểm tra của quái và boss, cùng các hằng số chung của bầy (`HORDE`, `HORDE_COMBAT`, `PHASE_DEFAULTS`).
  * Số liệu từng con nằm ở enemies.json. Được dùng bởi `Enemy`, `SpawnSystem`, `EnemyAttackSystem`, `BossSystem` và `DifficultySystem`.
  */
-import { RANK_GROWTH, type EnemyRank } from './difficulty';
+import { RANK_GROWTH, WAVE_RULES, type EnemyRank } from './difficulty';
 import raw from './enemies.json';
 import {
   atLeastZero, color, count, descendingBy, flag, listOf, loadData, object, oneOf, optional, positive, ratio, variants,
@@ -248,7 +248,7 @@ export const MAX_ENEMY_RADIUS = Math.max(...ENEMY_IDS.map((id) => ENEMIES[id].ra
 /** Giới hạn và cách di chuyển của cả bầy. */
 export const HORDE = {
   /** Số quái tối đa cùng lúc. Đầy thì đợt quái chờ có chỗ mới ra tiếp. */
-  maxAlive: 220,
+  maxAlive: Math.round(220 * WAVE_RULES.quantity),
   /** Quái ra theo tốp, mỗi tốp tối đa chừng này con. Nhịp ra tốp do `WAVE_RULES` quyết định. */
   packSize: 5,
   /** Các con trong tốp toả ra quanh điểm xuất hiện trong bán kính này. */

@@ -18,6 +18,9 @@ export interface PowerScale {
   damage: number;
 }
 
+/** Ngân sách một đợt ở mức áp lực `n`, chưa nhân `budget` của màn. */
+const waveBudget = (n: number): number => WAVE_RULES.quantity * evaluate(WAVE_RULES.budget, n);
+
 const evaluate = (curve: Curve, n: number): number => curve.base + curve.linear * n + curve.quadratic * n * n;
 
 /** Độ nguy hiểm của một con lúc mở màn, xem `THREAT`. Luôn từ 1 trở lên sau khi làm tròn. */
@@ -111,7 +114,7 @@ export class DifficultySystem {
 
   /** Ghi số con mỗi loại của một đợt vào `out`. Loại không có `spawn`, như boss, luôn bằng 0. */
   composeWave(out: Record<EnemyId, number>, pressure = this.pressure): void {
-    const budget = this.stage.budget * evaluate(WAVE_RULES.budget, pressure);
+    const budget = this.stage.budget * waveBudget(pressure);
     let total = 0;
     for (const id of ENEMY_IDS) total += shareAt(id, pressure);
     for (const id of ENEMY_IDS) {
@@ -164,7 +167,7 @@ function planXp({ durationMinutes, maxLevel, budget }: StageDefinition): number[
   const earned = [0];
   for (let i = 0; i < XP_STEPS; i++) {
     const pressure = pressureAt((i + 0.5) / XP_STEPS, maxLevel);
-    earned.push(earned[i] + (budget * evaluate(WAVE_RULES.budget, pressure) * collected * stepSeconds) / durationAt(pressure));
+    earned.push(earned[i] + (budget * waveBudget(pressure) * collected * stepSeconds) / durationAt(pressure));
   }
   const earnedBy = (level: number): number => {
     const step = finishAt * ((level - 1) / (maxLevel - 1)) ** exponent * XP_STEPS;

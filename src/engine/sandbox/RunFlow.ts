@@ -4,6 +4,7 @@
  */
 import { DEFAULT_PRESET, SELECTABLE_PRESETS, type PresetId } from '../../data/characterConfig';
 import { CHEST_TIERS, rollChestTier } from '../../data/chests';
+import { DEFAULT_LOADOUT, type SpecialLoadout } from '../../data/skills';
 import { BOSS_FLOW, DEFAULT_STAGE, STAGES, type StageId } from '../../data/stages';
 import { MAXED_HEAL, SKIP_HEAL, type UpgradeChoice } from '../../data/upgrades';
 import type { CharacterController } from '../character/CharacterController';
@@ -35,14 +36,16 @@ export interface RunFlowContext {
 export interface RunChoice {
   preset: PresetId;
   stage: StageId;
+  loadout: SpecialLoadout;
 }
 
-/** Nhân vật và màn của ô đang dùng. Nhân vật đang bị ẩn thì về mặc định. */
+/** Nhân vật, màn và hai chiêu của ô đang dùng. Nhân vật đang bị ẩn thì về mặc định. */
 export function loadChoice(saves: SaveStore): RunChoice {
   const save = saves.loadSlot(saves.activeSlot);
   return {
     preset: save && SELECTABLE_PRESETS.includes(save.preset) ? save.preset : DEFAULT_PRESET,
     stage: save?.stage ?? DEFAULT_STAGE,
+    loadout: save?.loadout ?? DEFAULT_LOADOUT,
   };
 }
 
@@ -68,8 +71,9 @@ export class RunFlow {
   private openingChest = false;
   private chestTurn = 0;
 
-  constructor(private readonly context: RunFlowContext, stage: StageId) {
+  constructor(private readonly context: RunFlowContext, { stage, loadout }: Pick<RunChoice, 'stage' | 'loadout'>) {
     this.currentStage = stage;
+    this.applyLoadout(loadout);
     context.events.on('xp:collected', (xp) => this.addXp(xp));
     context.events.on('chest:collected', () => { this.waitingChests++; });
   }
@@ -103,10 +107,10 @@ export class RunFlow {
 
   /** Bắt đầu ván mới ở màn này. Đang chơi dở thì bỏ ván cũ. */
   start(stage: StageId = this.currentStage): void {
-    const { saves, player, difficulty } = this.context;
+    const { saves, player, difficulty, upgrades: { loadout } } = this.context;
     const preset = player.preset.id;
     this.currentStage = stage;
-    saves.rememberChoice(saves.activeSlot, preset, stage);
+    saves.rememberChoice(saves.activeSlot, { preset, stage, loadout });
     this.emitSave();
     difficulty.load(STAGES[stage]);
     this.reset(preset);
@@ -122,6 +126,13 @@ export class RunFlow {
   changePreset(preset: PresetId): void {
     this.reset(preset);
     if (this.currentPhase !== 'MENU') this.setPhase('PLAYING');
+  }
+
+  /** Chỉ đổi chiêu mang theo được ở menu. Được lưu khi vào ván, như nhân vật và màn. */
+  setLoadout(loadout: SpecialLoadout): void {
+    if (this.currentPhase !== 'MENU' || loadout[0] === loadout[1]) return;
+    this.applyLoadout(loadout);
+    this.emitLoadout();
   }
 
   /** Chỉ đổi ô lưu được ở menu. */
@@ -246,6 +257,10 @@ export class RunFlow {
     bus.emit('save:change', { slot: saves.activeSlot, slots: saves.loadSlots(), isPersistent: saves.isPersistent });
   }
 
+  emitLoadout(): void {
+    this.context.bus.emit('loadout:change', { loadout: this.context.upgrades.loadout });
+  }
+
   emitFlow(): void {
     const { currentPhase: phase, currentStage: stage } = this;
     this.context.bus.emit('flow:change', { phase, stage, summary: phase === this.result ? this.summary : null });
@@ -253,11 +268,19 @@ export class RunFlow {
 
   /** Đưa lựa chọn của ô đang dùng ra màn hình bắt đầu. */
   private openSlot(): void {
-    const { preset, stage } = loadChoice(this.context.saves);
+    const { preset, stage, loadout } = loadChoice(this.context.saves);
     this.currentStage = stage;
+    this.applyLoadout(loadout);
     this.reset(preset);
+    this.emitLoadout();
     this.emitSave();
     this.emitFlow();
+  }
+
+  /** Phím bấm và luật mở khoá phải luôn dùng chung một bộ. */
+  private applyLoadout(loadout: SpecialLoadout): void {
+    this.context.upgrades.loadout = loadout;
+    this.context.input.setLoadout(loadout);
   }
 
   private setPhase(phase: FlowPhase): void {
