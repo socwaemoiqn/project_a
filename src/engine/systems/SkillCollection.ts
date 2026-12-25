@@ -1,15 +1,23 @@
 /**
- * @file Luật của kho kỹ năng: từ các mốc đã đạt suy ra kỹ năng đã mở, và chỉnh bộ mang vào ván cho hợp lệ.
+ * @file Luật của kho kỹ năng và thứ tự mở màn: từ các mốc đã đạt suy ra kỹ năng và màn đã mở, và chỉnh bộ mang vào ván cho hợp lệ.
  * Chỉ có hàm thuần. `RunFlow` gọi mỗi khi đổi ô lưu, đổi nhân vật, đổi bộ hoặc vào ván; dữ liệu ở unlocks.ts và skills.ts.
  */
 import type { PresetId } from '../../data/characterConfig';
 import { DEFAULT_LOADOUT, SKILL_BAG_SIZE, SKILL_IDS, STARTING_SKILL, type SkillId, type SpecialLoadout } from '../../data/skills';
-import { SKILL_UNLOCKS, type CollectibleId, type MilestoneId } from '../../data/unlocks';
+import { STAGE_IDS, type StageId } from '../../data/stages';
+import { SKILL_UNLOCKS, STAGE_UNLOCKS, type CollectibleId, type MilestoneId } from '../../data/unlocks';
 
 export const listUnlocked = (milestones: readonly MilestoneId[]): CollectibleId[] =>
   (Object.keys(SKILL_UNLOCKS) as CollectibleId[]).filter((id) => {
     const milestone = SKILL_UNLOCKS[id];
     return milestone === null || milestones.includes(milestone);
+  });
+
+/** Các màn vào được, theo thứ tự trong `STAGES`. */
+export const listOpenStages = (milestones: readonly MilestoneId[]): StageId[] =>
+  STAGE_IDS.filter((id) => {
+    const milestone = STAGE_UNLOCKS[id];
+    return milestone === null || milestones.includes(milestone) || milestones.includes(`stage:${id}`);
   });
 
 /**

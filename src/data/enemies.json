@@ -81,6 +81,115 @@
         }
       ]
     },
+    "doc_chu": {
+      "maxHp": 20,
+      "moveSpeed": 2.3,
+      "keepDistance": 6,
+      "radius": 0.42,
+      "rank": "minion",
+      "spawn": { "from": 1.5, "share": 2 },
+      "contactDamage": 6,
+      "contactKnockback": 3.5,
+      "attackInterval": 1.1,
+      "knockbackResistance": 0.1,
+      "mass": 1.8,
+      "hover": 0,
+      "glow": 0.3,
+      "animationFps": 9,
+      "color": "#a6e04a",
+      "specials": [
+        {
+          "kind": "bolt",
+          "sound": "spit",
+          "minRange": 0,
+          "maxRange": 8,
+          "windup": 0.8,
+          "count": 1,
+          "spread": 0,
+          "speed": 7,
+          "range": 11,
+          "bulletRadius": 0.28,
+          "damage": 9,
+          "knockback": 3,
+          "cooldown": 3.5,
+          "breakStun": 0.1
+        }
+      ]
+    },
+    "yeu_lang_vuong": {
+      "maxHp": 1300,
+      "moveSpeed": 2.4,
+      "radius": 0.9,
+      "rank": "boss",
+      "contactDamage": 12,
+      "contactKnockback": 8,
+      "attackInterval": 1.4,
+      "knockbackResistance": 1,
+      "isSteadfast": true,
+      "mass": 50,
+      "hover": 0,
+      "glow": 0.3,
+      "animationFps": 8,
+      "color": "#ff5a3a",
+      "specials": [
+        {
+          "kind": "pounce",
+          "style": "charge",
+          "isMajor": true,
+          "sound": "bossDash",
+          "shake": 0.3,
+          "minRange": 0,
+          "windup": 1,
+          "speed": 16,
+          "distance": 10,
+          "damage": 22,
+          "knockback": 10,
+          "cooldown": 2.2,
+          "breakStun": 1
+        },
+        {
+          "kind": "slam",
+          "isMajor": true,
+          "sound": "quake",
+          "shake": 0.3,
+          "minRange": 0,
+          "maxRange": 4,
+          "windup": 1,
+          "radius": 3,
+          "damage": 20,
+          "knockback": 10,
+          "cooldown": 2.2,
+          "breakStun": 1
+        }
+      ],
+      "phases": [
+        {
+          "hpRatio": 0.5,
+          "specials": [
+            {
+              "kind": "nova",
+              "isMajor": true,
+              "isExclusive": true,
+              "sound": "bloodShot",
+              "shake": 0.3,
+              "minRange": 0,
+              "windup": 1.2,
+              "radius": 2.2,
+              "count": 12,
+              "volleys": 1,
+              "volleyGap": 0.4,
+              "speed": 4.5,
+              "range": 14,
+              "bulletRadius": 0.32,
+              "damage": 12,
+              "knockback": 5,
+              "cooldown": 2.4,
+              "breakStun": 1
+            }
+          ]
+        }
+      ]
+    },
     "cuu_u_yeu_vuong": {
       "maxHp": 1500,
       "moveSpeed": 2.1,

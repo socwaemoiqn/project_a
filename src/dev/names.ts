@@ -13,6 +13,7 @@ const ENEMY_NAMES: Record<Exclude<EnemyId, BossId>, string> = {
   am_hon: 'Âm Hồn',
   yeu_lang: 'Yêu Lang',
   thach_ma: 'Thạch Ma',
+  doc_chu: 'Độc Chu',
 };
 
 const NAMES = new Map<string, string>([

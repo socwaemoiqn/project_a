@@ -596,6 +596,17 @@ body,
   white-space: nowrap;
 }
 
+/* Luyện tập nằm ngoài cốt truyện: đứng một mình ở hàng cuối. */
+.choice-grid button:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.stage-lock {
+  justify-self: center;
+  margin: 0;
+  font-size: 14px;
+}
+
 .start-menu .choice-grid button[aria-pressed='true'] {
   color: #fffbe9;
   border-image-source: url('./plaques/jade-lit.svg');
@@ -3772,6 +3783,7 @@ li.battle-slot:not([data-skill]) {
   }
 
   .start-menu .choice-grid,
+  .stage-lock,
   .start-menu .primary,
   .menu-links,
   .start-menu .row {

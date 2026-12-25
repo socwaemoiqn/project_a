@@ -545,6 +545,8 @@ function hasten(special: EnemySpecial, { tempo, flight }: EnemyPhase): EnemySpec
   switch (special.kind) {
     case 'pounce':
       return { ...special, windup, speed: special.speed * flight };
+    case 'bolt':
+      return { ...special, windup, speed: special.speed * flight };
     case 'nova':
       return { ...special, windup, speed: special.speed * flight, volleyGap: special.volleyGap / tempo };
     case 'barrage':

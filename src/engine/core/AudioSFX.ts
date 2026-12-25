@@ -8,7 +8,7 @@ import { MusicPlayer } from './MusicPlayer';
 
 export type SfxName = 'swing' | 'hurt' | 'clang' | 'step' | 'slam' | 'impact' | 'shoot' | 'warning' | 'slay' | 'wave' | 'perfect' | 'guardBreak' | 'dash' | 'pounce' | 'quake' | 'flyingSword' | 'lotus'
   | 'gem' | 'levelUp' | 'heal' | 'talisman' | 'thunder' | 'fireWheel' | 'finger' | 'fissure' | 'fireball' | 'seal' | 'soul' | 'dragon' | 'blink' | 'baguaBlast'
-  | 'bossWarning' | 'bossRoar' | 'bossDash' | 'bloodShot' | 'victory' | 'defeat'
+  | 'bossWarning' | 'bossRoar' | 'bossDash' | 'bloodShot' | 'spit' | 'victory' | 'defeat'
   | 'champion' | 'pact' | 'freeze' | 'freezeBurst' | 'rain';
 
 /** Độ to khi mọi thanh âm lượng ở mức cao nhất. */
@@ -241,6 +241,10 @@ export class AudioSFX {
       case 'bloodShot':
         this.playTone({ type: 'square', from: 340, to: 70, duration: 0.3, gain: 0.16 });
         this.playNoise({ filter: 'bandpass', from: 1500, to: 300, duration: 0.28, gain: 0.4 });
+        break;
+      case 'spit':
+        this.playTone({ type: 'sine', from: 420, to: 150, duration: 0.12, gain: 0.16 });
+        this.playNoise({ filter: 'bandpass', from: 2200, to: 700, duration: 0.12, gain: 0.2 });
         break;
       case 'victory':
         for (const [frequency, delay] of [[392, 0], [523, 0.16], [659, 0.32], [784, 0.48], [1047, 0.7]] as const) {

@@ -50,7 +50,7 @@ const ACTIONS = 'src/engine/sandbox/PlayerActions.ts';
 const CAMERA_RIG = 'src/engine/sandbox/CameraRig.ts';
 const STATS = 'src/data/stats.ts';
 const ARENA = 'src/engine/sandbox/ArenaBuilder.ts';
-const BUILDER_NOTE = 'Trường buildings. Đây là va chạm. Hình nằm ở scripts/blender/buildings.py, phải sửa kèm rồi xuất lại.';
+const BUILDER_NOTE = 'Trường buildings. Đây là va chạm. Hình nằm ở scripts/blender/buildings.py (rừng là forest.py), phải sửa kèm rồi xuất lại.';
 const ARENA_MODEL = 'src/engine/sandbox/arenaModel.ts';
 const DUMMY = 'src/engine/sandbox/TrainingDummy.ts';
 const VFX = 'src/engine/sandbox/VFXManager.ts';
@@ -116,7 +116,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Bát Hoang Lục Hợp: cỡ trận, nhịp dịch chuyển, sát thương, hồi chiêu', file: BAGUA, symbols: ['BAGUA_STRIKE'], note: 'Dùng chung cho mọi nhân vật. Đổi xong thì chạy máy chơi thử của skill balance-game.' },
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Định Thân Thuật: tốc độ lan, đứng yên bao lâu, mất bao nhiêu máu, hồi chiêu', file: FREEZE, symbols: ['FREEZE_SPELL'], note: 'effects chia theo hạng quái. Đổi xong thì chạy máy chơi thử của skill balance-game.' },
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Hoán Vũ: mưa bao lâu, nhanh chậm, thêm sát thương, hồi chiêu', file: RAIN, symbols: ['RAIN_SPELL'], note: 'Hồi chiêu tính từ lúc mưa tạnh.' },
-  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Ô chiêu E và R mở ở cấp mấy, hai chiêu mặc định', file: SKILL_DATA, symbols: ['SPECIAL_SLOT_LEVELS', 'DEFAULT_LOADOUT', 'SLOTTED_SPECIAL_IDS', 'SPECIAL_SKILL_IDS'], note: 'Cấp tính theo ô, dù đặt chiêu nào. Màn thử chỉ tới cấp 8 và thường kết thúc ở cấp 5 hoặc 6.' },
+  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Ô chiêu E và R mở ở cấp mấy, hai chiêu mặc định', file: SKILL_DATA, symbols: ['SPECIAL_SLOT_LEVELS', 'DEFAULT_LOADOUT', 'SLOTTED_SPECIAL_IDS', 'SPECIAL_SKILL_IDS'], note: 'Cấp tính theo ô, dù đặt chiêu nào. Luyện tập chỉ tới cấp 8 và thường kết thúc ở cấp 5 hoặc 6.' },
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Màu chiêu', file: CONFIG, symbols: perPreset('weapon.slam.color'), note: 'Hiệu ứng cộng sáng lên sàn xanh nên màu vàng phải chọn ngả cam.' },
 
   {
@@ -190,7 +190,8 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Kỹ năng thường và lên cấp', goal: 'Mang được mấy kỹ năng', file: SKILL_DATA, symbols: ['SKILL_SLOTS', 'SKILLS', 'SKILL_IDS'], note: 'SKILLS và SKILL_IDS tự lấy từ skills.json.' },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Chọn mấy kỹ năng thường trước màn', file: SKILL_DATA, symbols: ['SKILL_BAG_SIZE'], note: 'Bảng chọn tự vẽ đủ số ô.' },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Kỹ năng và chiêu nào mở bằng việc gì', file: 'src/data/unlocks.ts', symbols: ['SKILL_UNLOCKS'], note: 'null là có sẵn từ đầu.' },
-  { group: 'Kỹ năng thường và lên cấp', goal: 'Có những loại mốc nào để mở kỹ năng', file: 'src/data/unlocks.ts', symbols: ['MILESTONES', 'MILESTONE_IDS'], note: 'Mã mốc nằm trong bản lưu, đổi thì phải thêm bước nâng cấp.' },
+  { group: 'Đấu trường', goal: 'Thắng màn nào thì mở màn nào', file: 'src/data/unlocks.ts', symbols: ['STAGE_UNLOCKS'], note: 'null là mở sẵn. Màn đã từng thắng thì luôn mở.' },
+  { group: 'Kỹ năng thường và lên cấp', goal: 'Có những loại mốc nào để mở kỹ năng và màn', file: 'src/data/unlocks.ts', symbols: ['MILESTONES', 'MILESTONE_IDS'], note: 'Mã mốc nằm trong bản lưu, đổi thì phải thêm bước nâng cấp.' },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Tối thượng cần tu vi cấp mấy', file: UPGRADE_DATA, symbols: ['ULTIMATE_PASSIVE_LEVEL'] },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Số lượt đổi thẻ và bỏ qua', file: UPGRADE_DATA, symbols: ['REROLLS', 'SKIPS', 'SKIP_HEAL'] },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Từ cấp mấy thì gom thẻ, mấy thẻ mở bảng một lần', file: UPGRADE_DATA, symbols: ['CARD_BATCH'], note: 'Phím F mở sớm. Đổi thì chạy lại máy chơi thử.' },
@@ -302,15 +303,15 @@ export const TUNING: readonly TuningEntry[] = [
     note: 'Nhân với thanh âm lượng trong cài đặt.',
   },
 
-  { group: 'Đấu trường', goal: 'Kích thước sân', file: ARENA_DATA, symbols: ['ARENAS'], note: 'Trường halfSize. Phải sửa cả H trong scripts/blender/props.py rồi xuất lại. Tăng nhiều thì tăng cả khung bóng đổ và sương mù.' },
-  { group: 'Đấu trường', goal: 'Vị trí và cỡ các cột', file: ARENA_DATA, symbols: ['ARENAS'], note: 'Trường pillars. Đây là va chạm. Hình cột nằm ở scripts/blender/props.py, phải sửa kèm.' },
+  { group: 'Đấu trường', goal: 'Kích thước sân', file: ARENA_DATA, symbols: ['ARENAS'], note: 'Trường halfSize. Phải sửa cả H trong scripts/blender/props.py (rừng là forest.py) rồi xuất lại. Tăng nhiều thì tăng cả khung bóng đổ và sương mù.' },
+  { group: 'Đấu trường', goal: 'Vị trí và cỡ các cột', file: ARENA_DATA, symbols: ['ARENAS'], note: 'Trường pillars. Đây là va chạm. Hình cột nằm ở scripts/blender/props.py (rừng là forest.py), phải sửa kèm.' },
   { group: 'Đấu trường', goal: 'Vị trí và cỡ các toà nhà ngoài tường', file: ARENA_DATA, symbols: ['ARENAS'], note: BUILDER_NOTE },
   { group: 'Đấu trường', goal: 'Màu trời, sương, nắng và ánh sáng chung của từng sân', file: ARENA_DATA, symbols: ['ARENAS'], note: 'Trường skyColor, sun và ambient.' },
   { group: 'Đấu trường', goal: 'Màn nào đánh ở sân nào, có những quái nào', file: STAGE_DATA, symbols: ['STAGES'], note: 'Trường arena và enemies.' },
   { group: 'Đấu trường', goal: 'Rào trận pháp khi đánh boss: cỡ, màu, khép nhanh chậm', file: 'src/data/stages.ts', symbols: ['BOSS_BARRIER'], note: 'Cỡ này quyết định khoảng né của trận boss, đổi thì chạy lại máy chơi thử.' },
   { group: 'Đấu trường', goal: 'Màu rêu và nét khắc đá của sân dự phòng', file: ARENA, symbols: ['MOSS', 'CARVE_DARK', 'CARVE_LIGHT'] },
   { group: 'Đấu trường', goal: 'Cỡ trận đồ giữa sân', file: ARENA_DATA, symbols: ['ARENAS'], note: 'Trường medallionRadius. Chỉ để trang trí.' },
-  { group: 'Đấu trường', goal: 'Bóng của cây, đá, cột đậm bao nhiêu', file: ARENA_MODEL, symbols: ['SHADOW_OPACITY'], note: 'Bóng bake sẵn. Hướng nắng đổi ở SUN_OFFSET thì phải chạy lại scripts/blender/props.py.' },
+  { group: 'Đấu trường', goal: 'Bóng của cây, đá, cột đậm bao nhiêu', file: ARENA_MODEL, symbols: ['SHADOW_OPACITY'], note: 'Bóng bake sẵn. Hướng nắng đổi ở SUN_OFFSET thì phải chạy lại scripts/blender/props.py và forest.py.' },
   { group: 'Đấu trường', goal: 'Sàn đá loang đậm nhạt', file: ARENA_MODEL, symbols: ['TINT_STRENGTH'], note: '0 là tắt, khi đó dễ thấy ô sàn lặp lại.' },
 
   { group: 'Điều khiển và giao diện', goal: 'Góc máy lúc vừa vào ván', file: CAMERA, symbols: ['MENU_CAMERA'] },

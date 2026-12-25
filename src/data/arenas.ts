@@ -4,21 +4,21 @@
  */
 
 /** Tên sân, cũng là tên thư mục hình trong `public/assets/arenas/`. */
-export type ArenaId = 'hau_son';
+export type ArenaId = 'hau_son' | 'rung_thon';
 
-/** Cột đứng: tâm trên mặt sàn, cạnh của đế vuông và chiều cao. */
+/** Vật cản đứng (cột, tảng đá, gốc cây): tâm trên mặt sàn, cạnh của đế vuông và chiều cao. */
 export type Pillar = readonly [x: number, z: number, size: number, height: number];
-/** Nền của một toà nhà ngoài tường: tâm, bề ngang theo x và bề sâu theo z. */
+/** Vật cản chữ nhật (nhà ngoài tường, thân cây đổ trong sân): tâm, bề ngang theo x và bề sâu theo z. */
 export type Building = readonly [x: number, z: number, width: number, depth: number];
 
 export interface ArenaDefinition {
   /** Nửa cạnh của khu vực hình vuông có thể đi lại, theo đơn vị world. */
   halfSize: number;
-  /** Bán kính trận đồ khắc giữa sân. Chỉ để trang trí, không ảnh hưởng va chạm. */
+  /** Bán kính trận đồ, hoặc nền đá cổ, ở giữa sân. Chỉ để trang trí, không ảnh hưởng va chạm. */
   medallionRadius: number;
-  /** Cột trong sân, chặn cả người lẫn quái. */
+  /** Vật cản trong sân, chặn cả người lẫn quái. */
   pillars: readonly Pillar[];
-  /** Nhà ngoài tường, để quái vòng qua thay vì đi xuyên. */
+  /** Nhà ngoài tường, để quái vòng qua thay vì đi xuyên. Trong rừng là thân cây đổ trong sân. */
   buildings: readonly Building[];
   /** Thư mục trong `public/` chứa `props.glb`, `tile.jpg`, `medallion.jpg` và `shadow.jpg`. */
   model: string;
@@ -59,5 +59,31 @@ export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
     skyColor: 0x1b4038,
     sun: { color: 0xfff1d6, intensity: 2.6 },
     ambient: { sky: 0xd9f5ea, ground: 0x55706a, intensity: 1.7 },
+  },
+  /**
+   * Trảng trống trong rừng gần thôn nhà. Hình dựng bằng scripts/blender/forest.py theo đúng các số này, đổi thì sửa cả hai rồi xuất lại.
+   * Vật cản lệch nhau chứ không đối xứng như hậu sơn. Cây cao chỉ đặt ở mép phía bắc: camera nhìn
+   * từ phía nam xuống, nên cây ở chỗ khác sẽ che mất người chơi.
+   */
+  rung_thon: {
+    halfSize: 16.5,
+    medallionRadius: 3.4,
+    pillars: [
+      [-4.5, -14, 1.5, 5.2],
+      [9.5, -14.2, 1.3, 4.6],
+      [-10, -5.5, 2, 1.5],
+      [6.5, -8, 1.5, 1.1],
+      [12.5, 2.5, 1.9, 1.6],
+      [-6, 9.5, 1.6, 1.2],
+      [4.5, 12, 1.4, 1],
+    ],
+    buildings: [
+      [-11.8, 3.2, 1, 4.6],
+      [8.6, 7.4, 4.8, 1],
+    ],
+    model: '/assets/arenas/rung_thon/',
+    skyColor: 0x24382a,
+    sun: { color: 0xffe2b0, intensity: 2.7 },
+    ambient: { sky: 0xe6f2d2, ground: 0x5c6142, intensity: 1.6 },
   },
 };

@@ -61,7 +61,9 @@ export interface RunSummary {
   newRecords: readonly RecordKind[];
   /** Kỹ năng vừa mở trong ván này. */
   unlocked: readonly CollectibleId[];
-  /** Ván đã dùng công cụ Debug làm dễ đi, nên không được tính kỷ lục và không mở kỹ năng. */
+  /** Màn vừa mở trong ván này. */
+  openedStages: readonly StageId[];
+  /** Ván đã dùng công cụ Debug làm dễ đi, nên không được tính kỷ lục và không mở kỹ năng hay màn. */
   isAssisted: boolean;
 }
 
@@ -80,8 +82,8 @@ export interface EngineEvents {
    */
   'skill:title': { title: CastKind | 'baguaBlast'; preset: PresetId; x: number; y: number };
   'preset:change': { preset: PresetId };
-  /** Hai chiêu đang gắn vào phím E và R, bộ kỹ năng thường mang vào màn (kỹ năng khởi đầu đứng đầu), và mọi thứ đã mở trong kho. */
-  'loadout:change': { loadout: SpecialLoadout; skills: readonly SkillId[]; unlocked: readonly CollectibleId[] };
+  /** Hai chiêu đang gắn vào phím E và R, bộ kỹ năng thường mang vào màn (kỹ năng khởi đầu đứng đầu), mọi thứ đã mở trong kho, và các màn đã mở. */
+  'loadout:change': { loadout: SpecialLoadout; skills: readonly SkillId[]; unlocked: readonly CollectibleId[]; stages: readonly StageId[] };
   'settings:change': Readonly<Settings>;
   /** `slot` là ô đang dùng, đếm từ 0. Ô trống là null. `isPersistent` bằng false là trình duyệt không cho lưu. */
   'save:change': { slot: number; slots: readonly (SaveData | null)[]; isPersistent: boolean };

@@ -53,6 +53,8 @@ class EnemyBullet extends Projectile {
   /** Con đã bắn. Object nằm trong pool nên chỉ còn là con đó khi `life` khớp với `ownerLife`. */
   owner: Enemy | null = null;
   ownerLife = 0;
+  /** Thuộc một loạt phủ rộng, xem `isThreatening`. */
+  isWide = false;
   /** Đã bị đỡ hoàn hảo và đang bay ngược về: chỉ trúng quái, không trúng người chơi. */
   isReflected = false;
 }
@@ -77,9 +79,12 @@ export class EnemyBulletSystem implements GameSystem {
     this.mesh.add(this.batch.mesh, this.reflectedBatch.mesh);
   }
 
-  /** Còn viên nào đang bay mà trúng được người chơi. */
+  /**
+   * Còn viên nào của một loạt phủ rộng đang bay mà trúng được người chơi. Đạn bắn thẳng không tính, nếu không vài con bắn từ xa sẽ
+   * làm boss và Thiên Phạt chờ mãi.
+   */
   get isThreatening(): boolean {
-    for (const bullet of this.bullets.active) if (!bullet.isReflected) return true;
+    for (const bullet of this.bullets.active) if (bullet.isWide && !bullet.isReflected) return true;
     return false;
   }
 
@@ -92,24 +97,31 @@ export class EnemyBulletSystem implements GameSystem {
     x: number, z: number, shape: Extract<EnemySpecial, { kind: 'nova' }>, damage: number, startRadius: number, turn: number,
     owner: Enemy | null = null,
   ): void {
+    const gap = (Math.PI * 2) / shape.count;
+    for (let i = 0; i < shape.count; i++) this.fire(x, z, (i + turn) * gap, shape, damage, startRadius, true, owner);
+  }
+
+  /**
+   * Bắn một viên từ (x, z). Hết chỗ trong pool thì bỏ viên này.
+   * @param angle hướng bay trên mặt sàn, radian, 0 là theo trục x
+   * @param isWide thuộc một loạt phủ rộng, xem `isThreatening`
+   */
+  fire(
+    x: number, z: number, angle: number, shape: Extract<EnemySpecial, { kind: 'nova' | 'bolt' }>, damage: number, startRadius: number,
+    isWide: boolean, owner: Enemy | null = null,
+  ): void {
+    const bullet = this.bullets.acquire();
+    if (!bullet) return;
     const { shot } = this;
     shot.speed = shape.speed;
     shot.range = shape.range;
     shot.radius = shape.bulletRadius;
     shot.knockback = shape.knockback;
-    const gap = (Math.PI * 2) / shape.count;
-    for (let i = 0; i < shape.count; i++) {
-      const angle = (i + turn) * gap;
-      const bullet = this.bullets.acquire();
-      if (!bullet) return;
-      bullet.owner = owner;
-      bullet.ownerLife = owner?.life ?? 0;
-      bullet.isReflected = false;
-      bullet.launch(
-        x + Math.cos(angle) * startRadius, FLY_HEIGHT, z + Math.sin(angle) * startRadius,
-        angle, damage, shot,
-      );
-    }
+    bullet.owner = owner;
+    bullet.ownerLife = owner?.life ?? 0;
+    bullet.isWide = isWide;
+    bullet.isReflected = false;
+    bullet.launch(x + Math.cos(angle) * startRadius, FLY_HEIGHT, z + Math.sin(angle) * startRadius, angle, damage, shot);
   }
 
   /** Cất hết đạn đang bay. */

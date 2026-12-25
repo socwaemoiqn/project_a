@@ -46,18 +46,23 @@ async (page) => {
   });
   await page.waitForFunction(() => window.__engine);
 
-  const play = (plan) => page.evaluate(({ preset, mode, pacts, LOADOUT, SKILLS, stageId, stage, bossLimit }) => {
+  const play = (plan) => page.evaluate(async ({ preset, mode, pacts, LOADOUT, SKILLS, stageId, stage, bossLimit }) => {
     const e = window.__engine;
     e.bus.emit('cmd:settings', { isMuted: true });
     // Bất tử: hết máu thì đầy lại, nên đếm số lần đó là số lần chết.
     e.bus.emit('cmd:immortal', { isImmortal: true });
     e.bus.emit('cmd:preset', { preset });
-    e.saves.addMilestones(e.saves.activeSlot, ['stage:trial', 'stage:stage_1', 'champion:lang_vuong', 'champion:thach_vuong', 'champion:hon_vuong']);
+    e.saves.addMilestones(e.saves.activeSlot, ['stage:trial', 'stage:rung_thon', 'stage:stage_1', 'champion:lang_vuong', 'champion:thach_vuong', 'champion:hon_vuong']);
     e.run.openSlot();
     e.bus.emit('cmd:preset', { preset });
     e.bus.emit('cmd:loadout', { loadout: LOADOUT });
     e.bus.emit('cmd:skills', { skills: SKILLS });
     e.bus.emit('cmd:start', { stage: stageId });
+    // Sân của màn này có thể còn đang nạp.
+    for (let wait = 0; e.run.phase !== 'PLAYING'; wait++) {
+      if (wait > 200) throw new Error(`Stage did not start: ${stageId}`);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
     if (stage) e.difficulty.load(stage);
     const minutes = e.difficulty.durationMinutes;
     cancelAnimationFrame(e.frame);

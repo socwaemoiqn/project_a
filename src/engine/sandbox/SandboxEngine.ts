@@ -507,8 +507,9 @@ export class SandboxEngine {
     this.reportTelemetry(realDt);
   };
 
-  /** Vào ván ngay nếu sân của màn đã sẵn sàng, không thì chờ nạp xong, nên người chơi không thấy sân đổi giữa chừng. */
+  /** Vào ván ngay nếu sân của màn đã sẵn sàng, không thì chờ nạp xong, nên người chơi không thấy sân đổi giữa chừng. Màn còn khoá thì bỏ qua. */
   private requestStart(stage: StageId): void {
+    if (!this.run.isOpen(stage)) return;
     if (this.arena.isReady(ARENAS[STAGES[stage].arena])) {
       this.pendingStart = null;
       this.run.start(stage);

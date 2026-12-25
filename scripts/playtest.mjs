@@ -9,7 +9,7 @@ import { openBrowser } from './browser.mjs';
 const WORKERS = 3;
 const VIEWPORT = { width: 960, height: 540 };
 const PREFIX = 'tram-yeu.';
-/** Mã của Màn thử trong `STAGES`, và thời lượng tính bằng giây. */
+/** Mã của màn Luyện tập trong `STAGES`, và thời lượng tính bằng giây. */
 const STAGE = 'trial';
 const STAGE_SECONDS = 90;
 
@@ -207,6 +207,7 @@ test('sân: đổi qua lại giữa hai sân, đúng cỡ và vật cản, bộ 
     ARENAS.small = { ...ARENAS.hau_son, halfSize: 14, pillars: [], buildings: [], skyColor: 0x402010 };
     Object.assign(STAGES.stage_1, { arena: 'small', enemies: ['am_hon'] });
   });
+  await openCollection(page);
   const play = async (stage) => {
     await page.evaluate((id) => engine.bus.emit('cmd:start', { stage: id }), stage);
     await page.waitForFunction((id) => engine.run.phase === 'PLAYING' && engine.run.stage === id, stage);
@@ -1619,7 +1620,7 @@ test('mẹo chơi: đổi chiêu ở menu thì chỉ nhắc chiêu đang mang, b
   await page.waitForTimeout(500);
   await openCollection(page);
   await page.evaluate(() => engine.bus.emit('cmd:loadout', { loadout: ['freeze', 'rain'] }));
-  await page.evaluate(() => engine.bus.emit('cmd:start', { stage: 'stage_1' })); // Màn thử quá ngắn để hiện vài mẹo.
+  await page.evaluate(() => engine.bus.emit('cmd:start', { stage: 'stage_1' })); // Luyện tập quá ngắn để hiện vài mẹo.
   await page.evaluate(() => {
     engine.player.invulnerable = 1e6;
     window.tips = [];
@@ -1948,6 +1949,78 @@ test('kho kỹ năng: người mới còn khoá, hạ tinh anh và thắng màn 
   await win(page);
   assert.match(await page.locator('.summary').innerText(), /Tịch Diệt Chỉ, Định Thân Thuật/);
   assert.deepEqual((await saved(page, 'slot-1')).data.milestones, ['champion:lang_vuong', 'stage:trial']);
+});
+
+/** Vào màn này rồi đợi sân nạp xong. */
+const startStage = async (page, stage) => {
+  await page.evaluate((id) => engine.bus.emit('cmd:start', { stage: id }), stage);
+  await page.waitForFunction((id) => engine.run.phase === 'PLAYING' && engine.run.stage === id, stage);
+};
+
+test('mở map: người mới chỉ vào được Rừng và Luyện tập, thắng Rừng mới mở Hậu sơn, tải lại vẫn mở', async (page) => {
+  const locked = () => page.locator('.start-menu .choice-grid button:disabled').allTextContents();
+  assert.match((await locked()).join(), /Hậu sơn/);
+  assert.match(await page.locator('.stage-lock').textContent(), /Hậu sơn.*Rừng gần thôn/);
+  await page.evaluate(() => engine.bus.emit('cmd:start', { stage: 'stage_1' }));
+  await page.waitForTimeout(400);
+  assert.equal(await look(page, () => engine.run.phase), 'MENU', 'màn còn khoá thì engine cũng không cho vào');
+  await startStage(page, 'rung_thon');
+  assert.deepEqual(await look(page, () => [engine.arena.halfSize, engine.arena.boxes.length, engine.arena.group.children.map(({ name }) => name)]), [16.5, 9, ['arenaModel']]);
+  await win(page);
+  const summary = await page.locator('.summary').textContent();
+  assert.match(summary, /Yêu Lang Vương đã bị tiêu diệt/);
+  assert.match(summary, /Map vừa mở: Hậu sơn/);
+  await page.reload();
+  await openGame(page);
+  assert.deepEqual([await locked(), await page.locator('.stage-lock').count()], [[], 0]);
+  await startStage(page, 'stage_1');
+});
+
+test('mở map: ô lưu cũ đã thắng Hậu sơn thì không bị khoá lại', async (page) => {
+  await page.evaluate(() => {
+    engine.saves.addMilestones(0, ['stage:stage_1']);
+    engine.run.openSlot();
+  });
+  assert.equal(await page.locator('.start-menu .choice-grid button:disabled').count(), 0);
+});
+
+test('Độc Chu: đứng xa bắn một viên có báo trước, không cản boss, bản tinh anh bắn năm viên', async (page) => {
+  await startStage(page, 'rung_thon');
+  const result = await look(page, () => {
+    const { enemies, player, bullets, champions, spawner } = engine;
+    cancelAnimationFrame(engine.frame);
+    player.isImmortal = true;
+    spawner.breather = Infinity;
+    const run = (seconds, each) => { for (let i = 0; i < seconds * 60; i++) { engine.simulate(1 / 60); each?.(); } };
+    const clear = () => { for (const enemy of enemies.active) enemy.position.set(500, 0, 500); };
+    clear();
+    const spider = enemies.acquire();
+    spider.spawn('doc_chu', 11, 0, { hp: 50, damage: 1, speed: 1 });
+    const watch = (enemy, seconds) => {
+      const seen = { closest: Infinity, bullets: 0, warned: 0, isThreatening: false, hits: 0 };
+      const receive = player.receiveHit;
+      player.receiveHit = function (hit) { const result = receive.call(this, hit); if (result === 'HIT') seen.hits++; return result; };
+      run(seconds, () => {
+        if (enemy.isInside) seen.closest = Math.min(seen.closest, Math.hypot(enemy.position.x - player.position.x, enemy.position.z - player.position.z));
+        seen.bullets = Math.max(seen.bullets, bullets.bullets.active.length);
+        seen.warned = Math.max(seen.warned, engine.enemyAttacks.slots.find((slot) => slot.enemy === enemy)?.warnings.length ?? 0);
+        seen.isThreatening ||= bullets.isThreatening;
+      });
+      delete player.receiveHit;
+      return seen;
+    };
+    const small = watch(spider, 8);
+    spider.position.set(500, 0, 500);
+    bullets.reset();
+    champions.waiting.push('chu_vuong');
+    run(0.1);
+    const big = watch(enemies.active.find((enemy) => enemy.championId === 'chu_vuong'), 9);
+    return { small, big };
+  });
+  assert.ok(result.small.closest > 5 && result.small.closest < 7, JSON.stringify(result));
+  assert.deepEqual([result.small.bullets, result.small.warned, result.small.isThreatening], [1, 1, false], JSON.stringify(result));
+  assert.ok(result.small.hits > 0, JSON.stringify(result));
+  assert.deepEqual([result.big.bullets, result.big.warned], [5, 5], JSON.stringify(result));
 });
 
 test('kho kỹ năng: ván dùng Debug không mở, ô lưu cũ giữ đủ kỹ năng và kỷ lục', async (page) => {
@@ -2366,7 +2439,7 @@ test('lưu: bản lưu hỏng vẫn mở được game và được giữ bản 
   // Chỉ vài trường hỏng thì giữ các trường còn lại.
   await page.evaluate((prefix) => {
     localStorage.setItem(`${prefix}settings`, '{"version":1,"data":{"lang":"xx","volume":"to","sfx":7,"shake":0.5}}');
-    localStorage.setItem(`${prefix}slot-1`, '{"version":1,"data":{"preset":"khong_co","stage":"stage_1","records":{"trial":{"phamNhan":{"wins":2,"mostKills":-5}}}}}');
+    localStorage.setItem(`${prefix}slot-1`, '{"version":1,"data":{"preset":"khong_co","stage":"stage_1","milestones":["stage:rung_thon"],"records":{"trial":{"phamNhan":{"wins":2,"mostKills":-5}}}}}');
   }, PREFIX);
   await page.reload();
   await openGame(page);

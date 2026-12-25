@@ -41,7 +41,8 @@ export interface Strings {
   /** Nhãn của đồng hồ màn, trong ván và ở bảng tổng kết. */
   time: string;
   /** `enraged` hiện lúc boss gầm lên và sang mỗi giai đoạn sau, `ultimate` hiện thay vào khi giai đoạn đó mở đầu bằng tuyệt kỹ. */
-  bosses: Record<BossId, { name: string; warning: string; enraged: string; ultimate: string }>;
+  /** `ultimate` là tên tuyệt kỹ, chỉ cần khi boss có `frenzy`. */
+  bosses: Record<BossId, { name: string; warning: string; enraged: string; ultimate?: string }>;
   champions: Record<ChampionId, string>;
   /** Đứng sau tên tinh anh. */
   championAppears: string;
@@ -230,6 +231,8 @@ export interface Strings {
   newRecord: string;
   /** Theo sau là tên các kỹ năng. */
   newSkills: string;
+  /** Theo sau là tên các màn. */
+  newStages: string;
   /** Hiện khi ván đã dùng công cụ Debug. */
   assisted: string;
   damageTitle: string;
@@ -250,16 +253,19 @@ const vi: Strings = {
   start: 'Bắt đầu',
   loading: 'Đang tải...',
   stage: 'Màn chơi',
-  stages: { trial: 'Màn thử', stage_1: 'Màn 1' },
+  stages: { rung_thon: 'Rừng gần thôn', stage_1: 'Hậu sơn', trial: 'Luyện tập' },
   playAgain: 'Chơi lại',
   toMenu: 'Về màn hình chính',
   victory: 'Chiến thắng',
-  victoryText: 'Yêu Vương đã bị tiêu diệt.',
+  victoryText: '{name} đã bị tiêu diệt.',
   gameOver: 'Bại trận',
   gameOverText: 'Bạn đã ngã xuống trước bầy yêu ma.',
   time: 'Thời gian',
-  bosses: { cuu_u_yeu_vuong: { name: 'Cửu U Yêu Vương', warning: 'Yêu Vương Giáng Lâm!', enraged: 'Yêu Vương Nổi Giận!', ultimate: 'Cửu U Diệt Thế!' } },
-  champions: { lang_vuong: 'Huyết Lang Vương', thach_vuong: 'Thạch Ma Vương', hon_vuong: 'U Hồn Vương' },
+  bosses: {
+    yeu_lang_vuong: { name: 'Yêu Lang Vương', warning: 'Lang Vương Xuất Hiện!', enraged: 'Lang Vương Nổi Giận!' },
+    cuu_u_yeu_vuong: { name: 'Cửu U Yêu Vương', warning: 'Yêu Vương Giáng Lâm!', enraged: 'Yêu Vương Nổi Giận!', ultimate: 'Cửu U Diệt Thế!' },
+  },
+  champions: { lang_vuong: 'Huyết Lang Vương', thach_vuong: 'Thạch Ma Vương', chu_vuong: 'Độc Chu Vương', hon_vuong: 'U Hồn Vương' },
   championAppears: 'xuất hiện!',
   chestOpening: 'Đang mở rương...',
   chestTiers: { wood: 'Rương Gỗ', jade: 'Rương Ngọc', gold: 'Rương Kim' },
@@ -487,7 +493,8 @@ const vi: Strings = {
   wins: 'Số lần thắng',
   newRecord: 'Kỷ lục mới:',
   newSkills: 'Kỹ năng vừa mở:',
-  assisted: 'Ván này đã dùng công cụ Debug nên không tính kỷ lục và không mở kỹ năng.',
+  newStages: 'Map vừa mở:',
+  assisted: 'Ván này đã dùng công cụ Debug nên không tính kỷ lục và không mở kỹ năng hay map.',
   damageTitle: 'Sát thương',
   damageShare: 'Tỉ lệ',
   damagePerSecond: 'Mỗi giây',
@@ -504,16 +511,19 @@ const en: Strings = {
   start: 'Start',
   loading: 'Loading...',
   stage: 'Stage',
-  stages: { trial: 'Trial', stage_1: 'Stage 1' },
+  stages: { rung_thon: 'Village Woods', stage_1: 'Back Mountain', trial: 'Training' },
   playAgain: 'Play again',
   toMenu: 'Main menu',
   victory: 'Victory',
-  victoryText: 'The Demon King has fallen.',
+  victoryText: '{name} has fallen.',
   gameOver: 'Defeated',
   gameOverText: 'You fell before the horde.',
   time: 'Time',
-  bosses: { cuu_u_yeu_vuong: { name: 'Nine Nether Demon King', warning: 'The Demon King descends!', enraged: 'The Demon King is enraged!', ultimate: 'Nine Nether Cataclysm!' } },
-  champions: { lang_vuong: 'Blood Wolf King', thach_vuong: 'Stone Fiend King', hon_vuong: 'Wraith King' },
+  bosses: {
+    yeu_lang_vuong: { name: 'Demon Wolf King', warning: 'The Wolf King appears!', enraged: 'The Wolf King is enraged!' },
+    cuu_u_yeu_vuong: { name: 'Nine Nether Demon King', warning: 'The Demon King descends!', enraged: 'The Demon King is enraged!', ultimate: 'Nine Nether Cataclysm!' },
+  },
+  champions: { lang_vuong: 'Blood Wolf King', thach_vuong: 'Stone Fiend King', chu_vuong: 'Venom Spider King', hon_vuong: 'Wraith King' },
   championAppears: 'appears!',
   chestOpening: 'Opening the chest...',
   chestTiers: { wood: 'Wooden Chest', jade: 'Jade Chest', gold: 'Golden Chest' },
@@ -741,7 +751,8 @@ const en: Strings = {
   wins: 'Wins',
   newRecord: 'New record:',
   newSkills: 'Skills unlocked:',
-  assisted: 'Debug tools were used, so this run does not count for records or unlock skills.',
+  newStages: 'Map unlocked:',
+  assisted: 'Debug tools were used, so this run does not count for records or unlock skills or maps.',
   damageTitle: 'Damage',
   damageShare: 'Share',
   damagePerSecond: 'Per second',

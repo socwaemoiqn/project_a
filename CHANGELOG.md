@@ -4,6 +4,16 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.54.0 - 2026-12-25 21:06 - Map mới: Rừng gần thôn
+
+- [Tính năng] Map đầu tiên của Chương 1: Rừng gần thôn, dài 5 phút, dễ hơn Hậu sơn. Trảng cỏ có cây cổ thụ, đá, thân cây đổ và một nền đá cổ phủ rêu.
+- [Tính năng] Quái mới Độc Chu: nhện rừng đứng từ xa phun độc theo một làn báo trước. Bản tinh anh Độc Chu Vương phun năm tia một lúc.
+- [Tính năng] Boss mới Yêu Lang Vương ở cuối Rừng, còn nửa máu thì nổi giận và toả thêm đạn.
+- [Tính năng] Thắng Rừng gần thôn mới mở Hậu sơn, tức Màn 1 trước đây. Ô lưu đã thắng Màn 1 thì Hậu sơn vẫn mở, kỷ lục giữ nguyên.
+- [Giao diện] Màn thử đổi tên thành Luyện tập. Bảng tổng kết ghi đúng tên boss vừa hạ và báo map vừa mở.
+- [Sửa lỗi] Biểu ngữ báo đợt quái và báo tinh anh không còn làm nhau hiện sai khi ra cùng lúc.
+- [Công cụ dev] Script Blender dựng rừng ở scripts/blender/forest.py, phần xuất file và bake bóng dùng chung với hậu sơn. Kiểu đòn bắn thẳng bolt và trường keepDistance dùng được cho mọi quái. Máy chơi thử chờ sân nạp xong mới chơi.
+
 ## 0.53.1 - 2026-12-25 20:41 - Sân đấu và danh sách quái thành dữ liệu
 
 - [Công cụ dev] Sân đấu khai báo trong src/data/arenas.ts và đổi được khi vào màn. Mỗi màn chọn sân và danh sách quái riêng. Lối chơi và hình ảnh giữ nguyên.

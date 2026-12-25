@@ -207,8 +207,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/skills.json', 'src/schema/dataSchema.ts', 'src/engine/systems/SkillSystem.ts', 'src/engine/systems/UpgradeSystem.ts', 'src/data/locale.ts'],
   },
   'src/data/unlocks.ts': {
-    summary: 'Các mốc người chơi đạt được, và kỹ năng nào mở ở mốc nào.',
-    tweaks: ['Đổi cách mở một kỹ năng: SKILL_UNLOCKS, null là có sẵn từ đầu.', 'Thêm loại mốc: MILESTONES, rồi gọi RunFlow.reach lúc đạt và thêm câu chữ trong milestoneText.ts, locale.ts.'],
+    summary: 'Các mốc người chơi đạt được, và kỹ năng nào, màn nào mở ở mốc nào.',
+    tweaks: ['Đổi thứ tự mở màn: STAGE_UNLOCKS, null là mở sẵn.', 'Đổi cách mở một kỹ năng: SKILL_UNLOCKS, null là có sẵn từ đầu.', 'Thêm loại mốc: MILESTONES, rồi gọi RunFlow.reach lúc đạt và thêm câu chữ trong milestoneText.ts, locale.ts.'],
     related: ['src/engine/systems/SkillCollection.ts', 'src/engine/sandbox/RunFlow.ts', 'src/engine/core/SaveStore.ts', 'src/components/LoadoutDialog.tsx'],
   },
   'src/data/upgrades.ts': {
@@ -618,7 +618,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/engine/entities/enemyArt.ts': {
     summary: 'Vẽ pixel art bốn frame di chuyển cho từng loại quái rồi đưa vào AssetRegistry với key enemy/<id>.',
-    tweaks: ['Hình của từng loại: AM_HON, YEU_LANG, THACH_MA, CUU_U_YEU_VUONG.', 'Thay bằng ảnh PNG: AssetRegistry.loadSpriteSheet, ảnh một hàng và quay mặt sang phải.'],
+    tweaks: ['Hình của từng loại: AM_HON, DOC_CHU, THACH_MA, CUU_U_YEU_VUONG. Yêu Lang và Yêu Lang Vương chung hàm drawWolf, khác bảng màu và scale.', 'Thay bằng ảnh PNG: AssetRegistry.loadSpriteSheet, ảnh một hàng và quay mặt sang phải.'],
     related: ['src/data/enemies.ts', 'src/engine/core/AssetRegistry.ts', 'src/engine/character/CharacterPartsFactory.ts'],
   },
   'src/engine/entities/dragonArt.ts': {
@@ -689,7 +689,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   'src/engine/systems/EnemyBulletSystem.ts': {
     summary: 'Đạn của quái và boss: bay thẳng, bị cột chặn, đỡ được và lướt xuyên qua được. Đỡ hoàn hảo thì đạn bay ngược về con đã bắn.',
     tweaks: [
-      'Số viên, tốc độ, sát thương không nằm ở đây mà ở đòn nova trong enemies.json.',
+      'Số viên, tốc độ, sát thương không nằm ở đây mà ở đòn nova và bolt trong enemies.json.',
       'Hình và màu viên đạn: BULLET, BULLET_COLORS, VISUAL_SCALE. Đạn phản lại nhuộm theo guardColor của nhân vật.',
       'Sức mạnh của đạn phản lại: HORDE_COMBAT.reflect trong enemies.ts.',
       'Số đạn tối đa cùng lúc: MAX_BULLETS.',
@@ -879,7 +879,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/enemies.ts', 'src/engine/systems/enemySpecials.ts', 'src/engine/entities/Enemy.ts', 'src/engine/systems/CombatSystem.ts'],
   },
   'src/engine/systems/enemySpecials.ts': {
-    summary: 'Từng kiểu đòn riêng của quái: vùng cảnh báo, lúc tung đòn, dáng của quái. Hiện có lao tới, dậm đất, xả đạn và các vòng nổ quanh người chơi.',
+    summary: 'Từng kiểu đòn riêng của quái: vùng cảnh báo, lúc tung đòn, dáng của quái. Hiện có lao tới, dậm đất, xả đạn, bắn thẳng và các vòng nổ quanh người chơi.',
     tweaks: ['Lao sượt qua bao xa vẫn trúng: POUNCE_MARGIN.', 'Con dậm đất nhảy lên lúc nào: SLAM_JUMP.', 'Thêm kiểu đòn: thêm vào EnemySpecial trong enemies.ts rồi thêm mục vào BEHAVIORS.'],
     related: ['src/data/enemies.ts', 'src/engine/systems/EnemyAttackSystem.ts', 'src/engine/entities/Enemy.ts'],
   },
@@ -938,11 +938,12 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/arenas.ts', 'src/engine/sandbox/arenaModel.ts', 'src/engine/sandbox/SandboxEngine.ts'],
   },
   'src/engine/sandbox/arenaModel.ts': {
-    summary: 'Phần nhìn của một sân dựng bằng Blender, như hậu sơn: cột, bia kiếm, đèn đá, tường, nhà cửa, rừng trúc, ô sàn lặp lại và nền đất.',
+    summary: 'Phần nhìn của một sân dựng bằng Blender, như hậu sơn và rừng gần thôn: mọi vật đứng yên, ô sàn lặp lại, nền giữa sân, bóng bake sẵn và nền đất ngoài sân.',
     tweaks: [
       'Bóng của cây, đá, cột đậm bao nhiêu: SHADOW_OPACITY. Đổi hướng nắng thì phải bake lại shadow.jpg.',
       'Sàn loang đậm nhạt bao nhiêu: TINT_STRENGTH. Hoạ tiết đất ngoài sân: paintSoil, SOIL_SIZE.',
-      'Hình cột, trúc, đá sửa trong scripts/blender/props.py, nhà cửa trong buildings.py; ô sàn và trận đồ trong scripts/blender/floor.py, rồi xuất lại bằng Blender.',
+      'Hậu sơn: cột, trúc, đá sửa trong scripts/blender/props.py, nhà cửa trong buildings.py; ô sàn và trận đồ trong scripts/blender/floor.py, rồi xuất lại bằng Blender.',
+      'Rừng gần thôn: tất cả nằm trong scripts/blender/forest.py.',
     ],
     related: ['src/engine/sandbox/ArenaBuilder.ts'],
   },

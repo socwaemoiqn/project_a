@@ -10,6 +10,7 @@ import { DEFAULT_LOADOUT, SKILL_BAG_SIZE } from '../data/skills';
 import { STAGE_IDS, STAGES, type StageId } from '../data/stages';
 import type { EngineEvents, EventBus, RunSummary } from '../engine/core/EventBus';
 import type { RecordKind, RunRecord } from '../engine/core/SaveStore';
+import { STAGE_UNLOCKS } from '../data/unlocks';
 import { ActionIcon } from './actionIcons';
 import { ChangelogDialog } from './ChangelogDialog';
 import { DamageTable } from './DamageTable';
@@ -17,6 +18,7 @@ import { OptionsRow } from './GameHUD';
 import { formatTime } from './formatTime';
 import { LoadoutDialog, SLOT_LABELS, type LoadoutFocus } from './LoadoutDialog';
 import { MenuBackdrop } from './MenuBackdrop';
+import { describeMilestone } from './milestoneText';
 import { SaveSlotsDialog } from './SaveSlotsDialog';
 import { SettingsDialog } from './SettingsDialog';
 import { nameOfSkill } from './SkillInspector';
@@ -47,7 +49,7 @@ export function MenuScreens(props: MenuScreensProps) {
   const { bus, strings, lang, flow } = props;
   if (flow.phase === 'MENU') return <StartScreen {...props} />;
   if (!flow.summary) return null;
-  return <SummaryScreen bus={bus} strings={strings} lang={lang} isVictory={flow.phase === 'VICTORY'} summary={flow.summary} />;
+  return <SummaryScreen bus={bus} strings={strings} lang={lang} stage={flow.stage} isVictory={flow.phase === 'VICTORY'} summary={flow.summary} />;
 }
 
 /** Menu nằm bên trái, trên hình nền luân phiên. */
@@ -56,7 +58,7 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
   const [stage, setStage] = useState<StageId>(flow.stage);
   const [save, setSave] = useState<EngineEvents['save:change'] | null>(null);
   const [dialog, setDialog] = useState<'slots' | 'settings' | 'changelog' | null>(null);
-  const [kit, setKit] = useState<EngineEvents['loadout:change']>({ loadout: DEFAULT_LOADOUT, skills: [], unlocked: [] });
+  const [kit, setKit] = useState<EngineEvents['loadout:change']>({ loadout: DEFAULT_LOADOUT, skills: [], unlocked: [], stages: [] });
   /** Bảng chọn bộ kỹ năng đang mở ở phần này, null là đang đóng. */
   const [loadoutFocus, setLoadoutFocus] = useState<LoadoutFocus | null>(null);
   /** Đã bấm bắt đầu. Engine vào ván ngay khi nạp xong sân của màn. */
@@ -100,11 +102,16 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
         )}
         <div className="choice-grid" role="group" aria-label={strings.stage}>
           {STAGE_IDS.map((id) => (
-            <button key={id} type="button" aria-pressed={stage === id} onClick={() => setStage(id)}>
+            <button key={id} type="button" aria-pressed={stage === id} disabled={!kit.stages.includes(id)} onClick={() => setStage(id)}>
               {strings.stages[id]} <small>{formatTime(STAGES[id].durationMinutes * 60)}</small>
             </button>
           ))}
         </div>
+        {STAGE_IDS.map((id) => {
+          const milestone = STAGE_UNLOCKS[id];
+          if (!milestone || kit.stages.length === 0 || kit.stages.includes(id)) return null;
+          return <p key={id} className="stage-lock">{strings.stages[id]}: {describeMilestone(milestone, strings)}</p>;
+        })}
         <div className="row loadout-row" role="group" aria-label={strings.loadout}>
           {kit.loadout.map((id, slot) => (
             <button key={slot} type="button" data-action={id} title={strings.loadout} onClick={() => setLoadoutFocus(slot === 0 ? 0 : 1)}>
@@ -155,11 +162,12 @@ interface SummaryScreenProps {
   bus: EventBus;
   strings: Strings;
   lang: Lang;
+  stage: StageId;
   isVictory: boolean;
   summary: RunSummary;
 }
 
-function SummaryScreen({ bus, strings, lang, isVictory, summary }: SummaryScreenProps) {
+function SummaryScreen({ bus, strings, lang, stage, isVictory, summary }: SummaryScreenProps) {
   const dialog = useRef<HTMLDivElement>(null);
   const openedAt = useRef(0);
 
@@ -177,7 +185,7 @@ function SummaryScreen({ bus, strings, lang, isVictory, summary }: SummaryScreen
       <div ref={dialog} className="summary jade-panel" role="dialog" aria-modal="true" aria-labelledby="summary-title" tabIndex={-1}>
         <div className="summary-body">
           <h1 id="summary-title">{isVictory ? strings.victory : strings.gameOver}</h1>
-          <p>{isVictory ? strings.victoryText : strings.gameOverText}</p>
+          <p>{isVictory ? strings.victoryText.replace('{name}', strings.bosses[STAGES[stage].boss].name) : strings.gameOverText}</p>
           <dl>
             <div><dt>{strings.time}</dt><dd>{formatTime(summary.seconds)}</dd></div>
             <div><dt>{strings.kills}</dt><dd>{summary.kills}</dd></div>
@@ -192,6 +200,11 @@ function SummaryScreen({ bus, strings, lang, isVictory, summary }: SummaryScreen
           {summary.unlocked.length > 0 && (
             <p className="new-record">
               {strings.newSkills} {summary.unlocked.map((id) => nameOfSkill(id, strings)).join(', ')}
+            </p>
+          )}
+          {summary.openedStages.length > 0 && (
+            <p className="new-record">
+              {strings.newStages} {summary.openedStages.map((id) => strings.stages[id]).join(', ')}
             </p>
           )}
           {summary.isAssisted && <p>{strings.assisted}</p>}

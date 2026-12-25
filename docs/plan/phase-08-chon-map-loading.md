@@ -6,8 +6,8 @@
 
 ## Hiện trạng
 
-- Từ bản 0.53.1, sân là dữ liệu trong `src/data/arenas.ts` và mỗi màn có danh sách quái riêng. Mới có một sân là hậu sơn.
-- Mới có 3 loại quái và 1 boss, nên map mới cần thêm quái để khác nhau thật sự.
+- Từ bản 0.53.1, sân là dữ liệu trong `src/data/arenas.ts` và mỗi màn có danh sách quái riêng.
+- Từ bản 0.54.0 có hai map: Rừng gần thôn và Hậu sơn, với 4 loại quái và 2 boss. Menu vẫn là hàng nút, chưa có bản đồ.
 
 ## Thảo luận trước khi sửa code
 
@@ -29,7 +29,7 @@
 - Rừng ngắn và dễ hơn Hậu sơn, có một loại quái mới đánh từ xa. Boss là Lang Vương, nâng từ tinh anh thành boss nhỏ. Hậu sơn tạm giữ Cửu U Yêu Vương tới Phase 12.
 - Rừng mở sẵn, thắng Rừng mới mở Hậu sơn. Ai đã thắng Màn 1 thì Hậu sơn vẫn mở. Dùng lại các mốc thắng màn đã lưu.
 - Màn thử tách khỏi cốt truyện thành mục Luyện tập, hiện cho mọi người, vì thắng nó mở Tịch Diệt Chỉ và Định Thân Thuật.
-- Map rừng cùng cỡ với sân hậu sơn, cây và đá dựng bằng code. Hình dựng bằng Blender để sau.
+- Map rừng cùng cỡ với sân hậu sơn. Hình dựng bằng Blender (`scripts/blender/forest.py`), vì người dùng đã cài Blender; ý định dựng bằng code đã bỏ.
 
 ## Checklist theo thứ tự
 
@@ -43,7 +43,7 @@
 - [ ] Thêm dữ liệu vùng (map lớn) và map nhỏ, mỗi map trỏ tới một sân và một màn.
 - [x] `StageDefinition` có danh sách quái riêng. `DifficultySystem` chia đợt và tính XP theo đúng danh sách đó.
 - [ ] `EnemyRenderer` chỉ tạo chỗ vẽ cho loại quái có trong map. Chưa làm: mới có 4 loại, mỗi loại chỉ tốn vài chục KB. Làm khi số loại quái nhiều hơn hẳn.
-- [ ] Điều kiện mở khoá: thắng map trước. Lưu vào bản lưu.
+- [x] Điều kiện mở khoá: thắng map trước (`STAGE_UNLOCKS`), dùng lại mốc trong bản lưu.
 
 ### 3. Màn hình chọn map
 - [ ] Bản đồ lớn hiện các vùng. Bấm vào vùng thì hiện các map nhỏ.
@@ -67,7 +67,11 @@
 - [ ] Chừa chỗ cho câu thoại của boss, dùng hệ thống hội thoại của Phase 8B và Phase 10.
 
 ### 7. Nội dung để thử
-- [ ] Một map thứ hai khác hẳn về sân và quái, có ít nhất 1 loại quái mới. Chọn thứ Chương 1 dùng lại được, ví dụ rừng.
+- [x] Một map thứ hai khác hẳn về sân và quái, có ít nhất 1 loại quái mới. Chọn thứ Chương 1 dùng lại được, ví dụ rừng.
+
+### Số đo của Rừng gần thôn (0.54.0)
+
+Máy chơi thử, Phàm Nhân, bộ kỹ năng của người mới, 4 ván mỗi kiểu, cả ba kiểu đạt mục tiêu. Chạy và đánh: chết 11,5 lần mỗi 10 phút (mục tiêu 3 đến 14), hạ boss 53 giây (mục tiêu 35 đến 80), cuối màn ở cấp 12 trên 15.
 
 ## Tiêu chí xong
 

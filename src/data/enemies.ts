@@ -15,14 +15,14 @@ import {
  * Số liệu từng con nằm trong `enemies.json`. File này khai báo ý nghĩa từng trường và khuôn để kiểm tra lúc nạp.
  */
 
-/** Mã của từng loại Yêu Ma, lấy từ `enemies.json`: Âm Hồn, Yêu Lang, Thạch Ma và Cửu U Yêu Vương. */
+/** Mã của từng loại Yêu Ma, lấy từ `enemies.json`: Âm Hồn, Yêu Lang, Thạch Ma, Độc Chu, Yêu Lang Vương và Cửu U Yêu Vương. */
 export type EnemyId = keyof typeof raw.enemies;
 /** Boss không ra theo đợt mà do `BossSystem` thả, xem `STAGES`. */
-export type BossId = Extract<EnemyId, 'cuu_u_yeu_vuong'>;
+export type BossId = Extract<EnemyId, 'yeu_lang_vuong' | 'cuu_u_yeu_vuong'>;
 /** Quái ra theo đợt. Màn nào có con nào thì khai báo ở `enemies` trong `STAGES`. */
 export type MinionId = Exclude<EnemyId, BossId>;
 
-const SOUNDS = ['pounce', 'quake', 'bossDash', 'bloodShot'] as const;
+const SOUNDS = ['pounce', 'quake', 'bossDash', 'bloodShot', 'spit'] as const;
 
 /** Tiếng khi tung đòn, là tên trong `AudioSFX`. */
 export type AttackSound = (typeof SOUNDS)[number];
@@ -34,7 +34,7 @@ interface SpecialBase {
   maxRange: number;
   /** Thời gian lấy đà, cũng là thời gian cảnh báo đỏ trên sàn. */
   windup: number;
-  /** Của mỗi lần trúng; với `nova` là của mỗi viên đạn. */
+  /** Của mỗi lần trúng; với `nova` và `bolt` là của mỗi viên đạn. */
   damage: number;
   knockback: number;
   /** Nghỉ bao lâu giữa hai lần ra đòn của cùng một con. */
@@ -85,6 +85,18 @@ interface NovaShape {
   bulletRadius: number;
 }
 
+/** Bắn thẳng về phía người chơi, từ xa. Đường đạn được cảnh báo trước. Nhiều viên thì xoè thành hình quạt. */
+interface BoltShape {
+  kind: 'bolt';
+  count: number;
+  /** Góc của cả hình quạt, radian. Bỏ qua khi chỉ có một viên. */
+  spread: number;
+  speed: number;
+  range: number;
+  /** Bán kính va chạm của một viên. */
+  bulletRadius: number;
+}
+
 /**
  * Các vòng hiện lần lượt quanh người chơi rồi nổ, vòng đầu ngay dưới chân. Luôn chạy bộ né được khi quãng người chơi đi
  * trong `fuse` giây lớn hơn `scatter + radius`.
@@ -102,10 +114,10 @@ interface BarrageShape {
 }
 
 /**
- * Đòn riêng của một loại quái: `pounce` lao thẳng theo làn, `slam` dậm đất quanh mình, `nova` bắn đạn toả tròn, `barrage`
- * cho nổ các vòng quanh người chơi.
+ * Đòn riêng của một loại quái: `pounce` lao thẳng theo làn, `slam` dậm đất quanh mình, `nova` bắn đạn toả tròn, `bolt` bắn
+ * thẳng về phía người chơi, `barrage` cho nổ các vòng quanh người chơi.
  */
-export type EnemySpecial = SpecialBase & (PounceShape | SlamShape | NovaShape | BarrageShape);
+export type EnemySpecial = SpecialBase & (PounceShape | SlamShape | NovaShape | BoltShape | BarrageShape);
 export type SpecialKind = EnemySpecial['kind'];
 
 /** Tuyệt kỹ tối thượng: ngay sau tiếng gầm, tung liên tục các đòn đang có, chọn ngẫu nhiên và cho chồng lên nhau. */
@@ -164,6 +176,8 @@ export interface EnemyDefinition {
   maxHp: number;
   /** Đơn vị world mỗi giây. Tốc độ của người chơi là 4 đến 4.6. */
   moveSpeed: number;
+  /** Dừng lại khi còn cách người chơi chừng này, để đánh từ xa. Bỏ trống là áp sát. Bị áp sát thì không lùi. */
+  keepDistance?: number;
   /** Bán kính va chạm trên mặt sàn. */
   radius: number;
   /** Hạng quyết định máu và sát thương tăng nhanh hay chậm theo đợt. */
@@ -217,6 +231,9 @@ export const SPECIAL = variants<EnemySpecial, 'kind'>('kind', {
     ...base, kind: oneOf('nova'), radius: positive, count, volleys: count, volleyGap: positive, speed: positive,
     range: positive, bulletRadius: positive,
   }),
+  bolt: object<SpecialBase & BoltShape>({
+    ...base, kind: oneOf('bolt'), count, spread: atLeastZero, speed: positive, range: positive, bulletRadius: positive,
+  }),
   barrage: object<SpecialBase & BarrageShape>({
     ...base, kind: oneOf('barrage'), count, interval: positive, fuse: positive, radius: positive, scatter: atLeastZero,
   }),
@@ -232,7 +249,7 @@ const PHASE = object<EnemyPhase>({
 });
 
 const ENEMY = object<EnemyDefinition>({
-  maxHp: positive, moveSpeed: positive, radius: positive, rank: oneOf(...(Object.keys(RANK_GROWTH) as EnemyRank[])),
+  maxHp: positive, moveSpeed: positive, keepDistance: optional(positive), radius: positive, rank: oneOf(...(Object.keys(RANK_GROWTH) as EnemyRank[])),
   spawn: optional(object<NonNullable<EnemyDefinition['spawn']>>({ from: atLeastZero, share: positive })),
   contactDamage: positive, contactKnockback: atLeastZero, attackInterval: positive, knockbackResistance: ratio,
   isSteadfast: optional(flag), mass: positive, hover: atLeastZero, glow: ratio, animationFps: positive, color,

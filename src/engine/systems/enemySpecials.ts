@@ -1,5 +1,5 @@
 /**
- * @file Cách chạy của từng kiểu đòn riêng: vồ, dậm, toả đạn, Huyết Trận. Mỗi kiểu lo vùng cảnh báo, lúc tung đòn và tư thế.
+ * @file Cách chạy của từng kiểu đòn riêng: vồ, dậm, toả đạn, bắn thẳng, Huyết Trận. Mỗi kiểu lo vùng cảnh báo, lúc tung đòn và tư thế.
  * `EnemyAttackSystem` gọi tới; số liệu ở `specials` trong enemies.json. Kiểu đòn mới thì thêm một behavior ở đây.
  */
 import type { EnemySpecial, SpecialKind } from '../../data/enemies';
@@ -169,6 +169,33 @@ const nova: SpecialBehavior<SpecialOf<'nova'>> = {
   },
 };
 
+/** Bắn thẳng theo hướng đã khoá lúc nhắm. Mỗi viên có làn cảnh báo riêng. */
+const bolt: SpecialBehavior<SpecialOf<'bolt'>> = {
+  warn(attack, special) {
+    const { aimOriginX: x, aimOriginZ: z, radius } = attack.enemy;
+    for (let i = 0; i < special.count; i++) {
+      const angle = boltAngle(attack.enemy, special, i);
+      attack.warnLane(x, z, Math.cos(angle), Math.sin(angle), radius + special.range, special.bulletRadius * 2);
+    }
+  },
+  strike({ enemy, owner }, special, { bullets, onStrike }) {
+    onStrike(special);
+    const { aimOriginX: x, aimOriginZ: z } = enemy;
+    const damage = special.damage * enemy.damageScale;
+    for (let i = 0; i < special.count; i++) bullets.fire(x, z, boltAngle(enemy, special, i), special, damage, enemy.radius, false, owner);
+    enemy.endSpecial();
+    return true;
+  },
+  pose(enemy, _, t) {
+    crouch(enemy, t);
+  },
+};
+
+/** Hướng của viên thứ `index`, xoè đều hai bên hướng nhắm. */
+function boltAngle({ aimX, aimZ }: Enemy, { count, spread }: SpecialOf<'bolt'>, index: number): number {
+  return Math.atan2(aimZ, aimX) + (count > 1 ? (index / (count - 1) - 0.5) * spread : 0);
+}
+
 /** Cho nổ lần lượt các vòng quanh người chơi. Bị ngắt giữa chừng thì những vòng chưa nổ mất luôn. */
 const barrage: SpecialBehavior<SpecialOf<'barrage'>> = {
   // Lúc vận công chưa có vòng nào; các vòng hiện dần trong `advance`.
@@ -217,6 +244,6 @@ const barrage: SpecialBehavior<SpecialOf<'barrage'>> = {
 const clampTo = (limit: number, value: number): number => Math.min(limit, Math.max(-limit, value));
 
 /** Kiểu đòn mới cần một mục ở đây, thiếu thì TypeScript báo lỗi. */
-const BEHAVIORS: { readonly [K in SpecialKind]: SpecialBehavior<SpecialOf<K>> } = { pounce, slam, nova, barrage };
+const BEHAVIORS: { readonly [K in SpecialKind]: SpecialBehavior<SpecialOf<K>> } = { pounce, slam, nova, bolt, barrage };
 
 export const behaviorOf = (special: EnemySpecial): SpecialBehavior => BEHAVIORS[special.kind] as SpecialBehavior;

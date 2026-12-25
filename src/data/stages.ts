@@ -6,8 +6,11 @@ import type { ChampionId } from './champions';
 import type { ArenaId } from './arenas';
 import type { BossId, MinionId } from './enemies';
 
-/** `trial` là Màn thử, ngắn để kiểm tra nhanh trọn một ván. `stage_1` là màn chính. */
-export type StageId = 'trial' | 'stage_1';
+/**
+ * `rung_thon` và `stage_1` (Hậu sơn) là hai map của Chương 1, theo thứ tự truyện. `trial` là Luyện tập, ngắn và nằm ngoài cốt truyện.
+ * Màn nào mở khi nào thì ở `STAGE_UNLOCKS` trong unlocks.ts.
+ */
+export type StageId = 'rung_thon' | 'stage_1' | 'trial';
 
 export interface StageDefinition {
   /** Sân đấu, xem `ARENAS`. */
@@ -32,15 +35,20 @@ export interface StageDefinition {
 
 /** Độ khó suy ra từ bảng này bằng các đường cong trong `difficulty.ts`. */
 export const STAGES: Readonly<Record<StageId, StageDefinition>> = {
-  trial: {
-    arena: 'hau_son', enemies: ['am_hon', 'yeu_lang', 'thach_ma'],
-    durationMinutes: 1.5, maxLevel: 8, power: 1, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1,
-    champions: [{ at: 0.5, id: 'lang_vuong' }],
+  rung_thon: {
+    arena: 'rung_thon', enemies: ['am_hon', 'yeu_lang', 'doc_chu'],
+    durationMinutes: 5, maxLevel: 15, power: 0.85, budget: 0.9, boss: 'yeu_lang_vuong', bossHp: 1,
+    champions: [{ at: 0.5, id: 'chu_vuong' }],
   },
   stage_1: {
     arena: 'hau_son', enemies: ['am_hon', 'yeu_lang', 'thach_ma'],
     durationMinutes: 8, maxLevel: 25, power: 1, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1.5,
     champions: [{ at: 0.25, id: 'lang_vuong' }, { at: 0.5, id: 'thach_vuong' }, { at: 0.75, id: 'hon_vuong' }],
+  },
+  trial: {
+    arena: 'hau_son', enemies: ['am_hon', 'yeu_lang', 'thach_ma'],
+    durationMinutes: 1.5, maxLevel: 8, power: 1, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1,
+    champions: [{ at: 0.5, id: 'lang_vuong' }],
   },
 };
 
