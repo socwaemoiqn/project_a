@@ -1,0 +1,199 @@
+/**
+ * @file Vật liệu của sân: đá, gỗ, rơm, cỏ có vân nổi (`SurfaceMaterial`) và mặt nước (`createWaterMaterial`).
+ * Mô hình không có UV, nên vân chiếu theo toạ độ world. `arenaModel` dùng, số liệu ở src/data/surfaces.ts.
+ */
+import * as THREE from 'three';
+import { ENVIRONMENT } from '../../data/graphics';
+import { PATH, SURFACE_IDS, SURFACES, WATER, WIND, type SurfaceId } from '../../data/surfaces';
+import { publicUrl } from '../core/AssetRegistry';
+
+/** Đồng hồ chung của gió và nước trong một sân. */
+export interface SurfaceClock {
+  value: number;
+}
+
+/** Cây cỏ lay kiểu nào: `blade` cong từ gốc, `crown` đong đưa cả tán. */
+export type Sway = 'blade' | 'crown';
+
+interface SurfaceOptions {
+  /** Các ô vân, từ `loadSurfaces`. */
+  detail: THREE.DataArrayTexture;
+  clock: SurfaceClock;
+  /** Vân của cả mesh. Bỏ trống thì lấy theo alpha của màu đỉnh, và alpha 1 là không có vân. */
+  surface?: SurfaceId;
+  sway?: Sway;
+  /** Ảnh xám của đường đất phủ vùng vuông cạnh `size`, tâm ở giữa sân. */
+  paths?: { map: THREE.Texture; size: number };
+}
+
+const COUNT = SURFACE_IDS.length;
+
+/** Tải dải ảnh vân và xếp thành texture nhiều lớp. */
+export async function loadSurfaces(): Promise<THREE.DataArrayTexture> {
+  const image = await new THREE.ImageLoader().loadAsync(publicUrl('/assets/surfaces.webp'));
+  const canvas = document.createElement('canvas');
+  const size = (canvas.width = image.width);
+  canvas.height = image.height;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) throw new Error('surfaceMaterial: 2D canvas is not available');
+  ctx.drawImage(image, 0, 0);
+  const texture = new THREE.DataArrayTexture(ctx.getImageData(0, 0, size, size * COUNT).data, size, size, COUNT);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.anisotropy = 4;
+  texture.generateMipmaps = true;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+const list = (key: 'scale' | 'bump' | 'tone'): string => SURFACE_IDS.map((id) => SURFACES[id][key].toFixed(3)).join(', ');
+const color = (hex: number): string => new THREE.Color(hex).toArray().map((value) => value.toFixed(4)).join(', ');
+
+export class SurfaceMaterial extends THREE.MeshStandardMaterial {
+  /** Là thuộc tính của material để `disposeObject` dọn cùng sân. */
+  readonly detail: THREE.DataArrayTexture;
+  readonly paths: THREE.Texture | null;
+  private readonly options: SurfaceOptions;
+
+  constructor(options: SurfaceOptions, parameters: THREE.MeshStandardMaterialParameters) {
+    super({ metalness: 0, envMapIntensity: ENVIRONMENT.intensity, ...parameters });
+    this.options = options;
+    this.detail = options.detail;
+    this.paths = options.paths?.map ?? null;
+  }
+
+  override customProgramCacheKey(): string {
+    const { surface, sway, paths } = this.options;
+    return `surface:${surface}:${sway}:${paths?.size}`;
+  }
+
+  override onBeforeCompile(shader: THREE.WebGLProgramParametersWithUniforms): void {
+    const { surface, sway, paths, clock } = this.options;
+    shader.uniforms.uDetail = { value: this.detail };
+    shader.uniforms.uTime = clock;
+    if (paths) shader.uniforms.uPaths = { value: paths.map };
+    // Gió: hai nhịp lệch nhau theo vị trí, nên cả vùng không lay đều tăm tắp.
+    const wind = sway && /* glsl */ `
+      float gust = sin(uTime * ${WIND.speed.toFixed(2)} + place.x * 0.35 + place.z * 0.22) + 0.45 * sin(uTime * ${(WIND.speed * 2.7).toFixed(2)} + place.x * 1.7 + place.z * 1.3);
+      transformed.xz += vec2(1.0, 0.35) * gust * ${sway === 'blade' ? `${WIND.blade.toFixed(3)} * min(place.y * place.y, 2.0)` : WIND.crown.toFixed(3)};`;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\nuniform float uTime;\nvarying vec3 vPlace;`)
+      .replace('#include <begin_vertex>', /* glsl */ `#include <begin_vertex>
+        vec3 place = (modelMatrix * vec4(transformed, 1.0)).xyz;
+        ${wind ?? ''}
+        vPlace = place;`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', /* glsl */ `#include <common>
+        uniform mediump sampler2DArray uDetail;
+        ${paths ? 'uniform sampler2D uPaths;' : ''}
+        varying vec3 vPlace;
+        const float SCALE[${COUNT}] = float[](${list('scale')});
+        const float BUMP[${COUNT}] = float[](${list('bump')});
+        const float TONE[${COUNT}] = float[](${list('tone')});
+        /** Chiếu theo trục mà mặt phẳng quay về nhiều nhất. Mặt phẳng hẳn nên không cần trộn ba hướng. */
+        vec2 project(vec3 facing, int layer, out vec3 along, out vec3 across) {
+          if (facing.y > facing.x && facing.y > facing.z) {
+            // Thớ gỗ của mặt nằm ngang chạy theo x, sợi rơm trên mái chạy xuôi theo z.
+            if (layer == 2) { along = vec3(1.0, 0.0, 0.0); across = vec3(0.0, 0.0, 1.0); return vPlace.xz; }
+            along = vec3(0.0, 0.0, 1.0); across = vec3(1.0, 0.0, 0.0); return vPlace.zx;
+          }
+          across = vec3(0.0, 1.0, 0.0);
+          if (facing.x > facing.z) { along = vec3(0.0, 0.0, 1.0); return vPlace.zy; }
+          along = vec3(1.0, 0.0, 0.0); return vPlace.xy;
+        }`)
+      .replace('#include <color_fragment>', /* glsl */ `#include <color_fragment>
+        ${surface ? `int layer = ${SURFACE_IDS.indexOf(surface)};` : /* glsl */ `
+        int layer = ${COUNT};
+        #ifdef USE_COLOR_ALPHA
+          layer = int(vColor.a * ${COUNT}.0 + 0.5);
+        #endif`}
+        bool isPlain = layer >= ${COUNT};
+        int cell = isPlain ? 0 : layer;
+        vec3 along, across;
+        vec2 spot = project(abs(cross(dFdx(vPlace), dFdy(vPlace))), cell, along, across);
+        vec3 detail = texture(uDetail, vec3(spot * SCALE[cell], float(cell))).xyz * 2.0 - 1.0;
+        float bump = isPlain ? 0.0 : BUMP[cell];
+        float tone = isPlain ? 0.0 : TONE[cell] * detail.z;
+        ${paths ? /* glsl */ `
+        float worn = texture2D(uPaths, vec2(vPlace.x, -vPlace.z) / ${paths.size.toFixed(1)} + 0.5).r;
+        if (worn > 0.02) {
+          vec3 dirt = texture(uDetail, vec3(vPlace.zx * SCALE[3], 3.0)).xyz * 2.0 - 1.0;
+          // Cỏ nhô cao thì lấn ra đất, nên mép đường lởm chởm như thật thay vì một đường viền.
+          float mask = smoothstep(0.36, 0.6, worn + detail.z * 0.24 - dirt.z * 0.1);
+          vec3 earth = mix(vec3(${color(PATH.rim)}), vec3(${color(PATH.color)}), smoothstep(0.4, 0.95, worn));
+          #ifdef USE_COLOR
+            earth *= vColor.rgb;
+          #endif
+          diffuseColor.rgb = mix(diffuseColor.rgb, earth, mask);
+          detail.xy = mix(detail.xy, dirt.xy, mask);
+          bump = mix(bump, BUMP[3], mask);
+          tone = mix(tone, TONE[3] * dirt.z, mask);
+        }` : ''}
+        diffuseColor.rgb *= 1.0 + tone;`)
+      // Chỗ lõm giữ bụi nên nhám hơn chỗ lồi.
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor - tone * 0.35, 0.3, 1.0);`)
+      .replace('#include <normal_fragment_maps>', /* glsl */ `#include <normal_fragment_maps>
+        normal = normalize(normal + mat3(viewMatrix) * (along * detail.x + across * detail.y) * bump);`);
+  }
+}
+
+/** Mặt nước. Kênh đỏ của màu đỉnh là độ sâu: 0 ở mép, 1 ở giữa. */
+export function createWaterMaterial(detail: THREE.DataArrayTexture, clock: SurfaceClock, sun: { color: number; from: readonly [number, number, number] }): THREE.ShaderMaterial {
+  const { sparkle, drift } = WATER;
+  const material = new THREE.ShaderMaterial({
+    uniforms: THREE.UniformsUtils.clone(THREE.UniformsLib.fog),
+    vertexColors: true, fog: true,
+    vertexShader: /* glsl */ `
+      #include <color_pars_vertex>
+      #include <fog_pars_vertex>
+      varying vec3 vPlace;
+      void main() {
+        #include <color_vertex>
+        vec4 place = modelMatrix * vec4(position, 1.0);
+        vPlace = place.xyz;
+        vec4 mvPosition = viewMatrix * place;
+        gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+      }`,
+    fragmentShader: /* glsl */ `
+      #include <common>
+      #include <color_pars_fragment>
+      #include <fog_pars_fragment>
+      uniform mediump sampler2DArray uDetail;
+      uniform float uTime;
+      uniform vec3 uSun;
+      uniform vec3 uSunColor;
+      varying vec3 vPlace;
+      // Nắng thật chiếu từ phía sau camera nên không phản chiếu vào mắt. Lấp lánh dùng hướng riêng, từ phía xa.
+      const vec3 GLINT = vec3(-0.25, 0.79, -0.56);
+      vec3 ripple(vec2 at) { return texture(uDetail, vec3(at, 7.0)).xyz * 2.0 - 1.0; }
+      void main() {
+        float depth = vColor.r;
+        vec3 a = ripple(vPlace.xz * ${SURFACES.water.scale.toFixed(3)} + uTime * vec2(${drift[0]}, ${drift[1]}));
+        vec3 b = ripple(vPlace.zx * ${(SURFACES.water.scale * 1.9).toFixed(3)} + uTime * vec2(${drift[1]}, ${drift[0]}) * 1.7);
+        vec2 slope = (a.xy + b.xy) * ${(SURFACES.water.bump * 0.32).toFixed(3)};
+        vec3 normal = normalize(vec3(slope.x, 1.0, slope.y));
+        vec3 view = normalize(cameraPosition - vPlace);
+        vec3 color = mix(vec3(${color(WATER.shallow)}), vec3(${color(WATER.deep)}), smoothstep(0.05, 0.95, depth + a.z * 0.12));
+        color *= 0.85 + 0.35 * max(0.0, dot(normal, uSun)) + (a.z + b.z) * 0.09;
+        // Nhìn càng xiên càng thấy trời ấm hắt lên.
+        color = mix(color, uSunColor * 0.55, pow(1.0 - max(0.0, dot(normal, view)), 4.0));
+        // Bọt ở mép, nhấp nhô ra vào.
+        float edge = depth + b.z * 0.05 + sin(uTime * 0.9 + vPlace.x * 1.3) * 0.012;
+        color = mix(color, vec3(${color(WATER.foam)}), smoothstep(0.06, 0.02, edge) * 0.6);
+        float glint = pow(max(0.0, dot(reflect(-GLINT, normal), view)), ${sparkle.sharpness.toFixed(1)});
+        gl_FragColor = vec4(color, 1.0);
+        #include <tonemapping_fragment>
+        // Cộng sau tone mapping, để đốm nắng vượt mức 1 và có quầng sáng.
+        gl_FragColor.rgb += uSunColor * glint * ${sparkle.strength.toFixed(2)};
+        #include <colorspace_fragment>
+        #include <fog_fragment>
+      }`,
+  });
+  material.uniforms.uDetail = { value: detail };
+  material.uniforms.uTime = clock;
+  material.uniforms.uSun = { value: new THREE.Vector3(...sun.from).normalize() };
+  material.uniforms.uSunColor = { value: new THREE.Color(sun.color) };
+  return material;
+}

@@ -154,6 +154,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     ],
     related: ['src/data/stages.ts', 'src/engine/sandbox/ArenaBuilder.ts', 'src/engine/sandbox/arenaModel.ts'],
   },
+  'src/data/surfaces.ts': {
+    summary: 'Vân nổi của đá, gỗ, rơm, đất, cỏ; màu đường đất, mặt nước, gió, đèn lồng và hạt bay.',
+    tweaks: ['Vân to nhỏ, nổi, đậm: SURFACES.', 'Màu đường đất: PATH.', 'Màu nước, gợn, lấp lánh: WATER.', 'Cỏ và cây lay mạnh nhẹ: WIND.', 'Đèn lồng sáng, nhấp nháy: LANTERN. Hạt bay của từng sân: motes trong arenas.ts.'],
+    related: ['src/engine/sandbox/surfaceMaterial.ts', 'src/engine/sandbox/ArenaAmbience.ts', 'scripts/build-surface-art.mjs'],
+  },
   'src/data/stages.ts': {
     summary: 'Các màn chơi: đánh ở sân nào, có những quái nào, dài bao lâu, boss nào ở cuối, và nhịp của trận boss.',
     tweaks: [
@@ -1056,6 +1061,16 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     ],
     related: ['src/engine/sandbox/ArenaBuilder.ts'],
   },
+  'src/engine/sandbox/surfaceMaterial.ts': {
+    summary: 'Shader vật liệu của sân: vân nổi chiếu theo toạ độ world, đường đất trộn vào cỏ, cây lay gió, và mặt nước.',
+    tweaks: ['Số liệu không nằm ở đây mà ở surfaces.ts.', 'Hướng lấp lánh trên nước: GLINT trong createWaterMaterial.'],
+    related: ['src/data/surfaces.ts', 'src/engine/sandbox/arenaModel.ts'],
+  },
+  'src/engine/sandbox/ArenaAmbience.ts': {
+    summary: 'Đèn lồng (quầng sáng và vài đèn thật dời theo người chơi), đom đóm và bụi nắng của sân.',
+    tweaks: ['Màu và độ sáng của đèn: LANTERN trong surfaces.ts. Số đèn thật: lamps trong graphics.ts.', 'Vùng hạt bay quanh người chơi: FIELD.'],
+    related: ['src/data/surfaces.ts', 'src/engine/sandbox/arenaModel.ts', 'src/engine/sandbox/ArenaBuilder.ts'],
+  },
   'src/engine/sandbox/TrainingDummy.ts': {
     summary: 'Hình nộm tập luyện, mặc định được cất, bật trong panel Kiểm tra animation: nhận đòn, cảnh báo rồi phản công, gục và đứng dậy.',
     tweaks: [
@@ -1203,6 +1218,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   'scripts/build-story-art.mjs': {
     summary: 'Xử lý ảnh truyện: cảnh phim, chân dung và bảng dáng NPC thành webp trong public/assets/.',
     related: ['src/data/story.ts', 'src/data/prologue.ts', 'scripts/browser.mjs'],
+  },
+  'scripts/build-surface-art.mjs': {
+    summary: 'Tạo các vân bề mặt lặp được thành public/assets/surfaces.webp.',
+    tweaks: ['Dáng của từng vân: HEIGHTS.'],
+    related: ['src/data/surfaces.ts', 'src/engine/sandbox/surfaceMaterial.ts', 'scripts/browser.mjs'],
   },
   'scripts/render-music.mjs': {
     summary: 'Lệnh npm run music: tạo lại các file nhạc trong public/assets/music/.',

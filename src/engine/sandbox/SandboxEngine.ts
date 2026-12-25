@@ -189,8 +189,7 @@ export class SandboxEngine {
     this.difficulty = new DifficultySystem(STAGES[stage]);
     this.arena = new ArenaBuilder(ARENAS[STAGES[stage].arena]);
     this.view.shakeScale = this.settings.shake;
-    this.graphics.setQuality(this.settings.graphics);
-    this.view.setShadowSize(GRAPHICS[this.settings.graphics].shadowMap);
+    this.applyGraphics();
     this.audio.setLevels(this.settings);
     this.audio.playMusic('menu');
     this.input = new InputManager(canvas);
@@ -665,6 +664,7 @@ export class SandboxEngine {
     if (this.removeDummy) this.separatePlayer();
     for (const system of this.systems) system.update(dt, this.frameContext);
     this.enemyRenderer.update(this.enemies.active, this.frameContext.billboard);
+    this.arena.update(dt, this.player.position);
     this.followPlayer(dt);
     this.numbers.update(dt, camera.quaternion);
   }
@@ -675,6 +675,7 @@ export class SandboxEngine {
     this.player.update(dt, this.view.camera);
     this.followPlayer(dt);
     this.story.update(dt);
+    this.arena.update(dt, this.player.position);
   }
 
   /** Hiệu ứng gắn với người chơi: vệt vũ khí, trận hộ thân, quầng sáng vận chiêu. */
@@ -762,12 +763,19 @@ export class SandboxEngine {
     this.arena.resolveCircle(position, preset.radius);
   }
 
+  /** Áp dụng mức đồ hoạ. Đổi giữa chừng thì gọi `resize` sau đó để ảnh đệm đổi cỡ. */
+  private applyGraphics(): void {
+    const { graphics } = this.settings;
+    this.graphics.setQuality(graphics);
+    this.view.setShadowSize(GRAPHICS[graphics].shadowMap);
+    this.arena.setLampCount(GRAPHICS[graphics].lamps);
+  }
+
   private setSettings(changes: Partial<Settings>): void {
     const { graphics } = this.settings;
     this.settings = this.saves.changeSettings(changes);
     if (this.settings.graphics !== graphics) {
-      this.graphics.setQuality(this.settings.graphics);
-      this.view.setShadowSize(GRAPHICS[this.settings.graphics].shadowMap);
+      this.applyGraphics();
       this.resize();
     }
     this.audio.setLevels(this.settings);

@@ -34,6 +34,7 @@ const SPRITE_FX = 'src/data/spriteEffects.ts';
 const MENU_BG = 'src/data/menuBackgrounds.ts';
 const STORY_DATA = 'src/data/story.ts';
 const MUSIC_DATA = 'src/data/music.ts';
+const SURFACE_DATA = 'src/data/surfaces.ts';
 const GRAPHICS_DATA = 'src/data/graphics.ts';
 const SETTINGS = 'src/data/settings.ts';
 const LOCALE = 'src/data/locale.ts';
@@ -328,6 +329,12 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Đấu trường', goal: 'Màu rêu và nét khắc đá của sân dự phòng', file: ARENA, symbols: ['MOSS', 'CARVE_DARK', 'CARVE_LIGHT'] },
   { group: 'Đấu trường', goal: 'Cỡ trận đồ giữa sân', file: ARENA_DATA, symbols: ['ARENAS'], note: 'Trường medallionRadius. Chỉ để trang trí.' },
   { group: 'Đấu trường', goal: 'Bóng của cây, đá, cột đậm bao nhiêu', file: ARENA_MODEL, symbols: ['SHADOW_OPACITY'], note: 'Bóng bake sẵn. Đổi hướng nắng của sân (sun.from) thì sửa SUN trong script Blender của sân đó rồi chạy lại.' },
+  { group: 'Đấu trường', goal: 'Vân đá, gỗ, rơm, đất, cỏ to nhỏ và nổi bao nhiêu', file: SURFACE_DATA, symbols: ['SURFACES', 'SURFACE_IDS'], note: 'Dáng vân sửa ở scripts/build-surface-art.mjs. Sân nào có vân ở mặt sàn: ground trong ARENAS.' },
+  { group: 'Đấu trường', goal: 'Màu đường đất trong thôn', file: SURFACE_DATA, symbols: ['PATH'], note: 'Đường chạy ở đâu: road và worn trong scripts/blender/village.py.' },
+  { group: 'Đấu trường', goal: 'Màu nước ao, gợn sóng, lấp lánh', file: SURFACE_DATA, symbols: ['WATER'] },
+  { group: 'Đấu trường', goal: 'Cỏ, lau và cây lay mạnh nhẹ, nhanh chậm', file: SURFACE_DATA, symbols: ['WIND'] },
+  { group: 'Đấu trường', goal: 'Đèn lồng sáng bao nhiêu, nhấp nháy bao nhiêu', file: SURFACE_DATA, symbols: ['LANTERN'], note: 'Chỗ đặt đèn ở scripts/blender/village.py, cột đèn phải có trong pillars của thon_que.' },
+  { group: 'Đấu trường', goal: 'Đom đóm, bụi nắng: màu, số lượng, cỡ', file: ARENA_DATA, symbols: ['ARENAS'], note: 'Trường motes của từng sân.' },
   { group: 'Đấu trường', goal: 'Sàn đá loang đậm nhạt', file: ARENA_MODEL, symbols: ['TINT_STRENGTH'], note: '0 là tắt, khi đó dễ thấy ô sàn lặp lại.' },
 
   { group: 'Điều khiển và giao diện', goal: 'Góc máy lúc vừa vào ván', file: CAMERA, symbols: ['MENU_CAMERA'] },

@@ -12,11 +12,13 @@ export interface GraphicsQuality {
   pixelRatio: number;
   /** Quầng sáng quanh vật phát sáng. */
   hasBloom: boolean;
+  /** Số đèn thật quanh người chơi ở sân có đèn lồng. */
+  lamps: number;
 }
 
 export const GRAPHICS: Readonly<Record<GraphicsId, GraphicsQuality>> = {
-  high: { shadowMap: 2048, pixelRatio: 2, hasBloom: true },
-  balanced: { shadowMap: 1024, pixelRatio: 1.5, hasBloom: false },
+  high: { shadowMap: 2048, pixelRatio: 2, hasBloom: true, lamps: 4 },
+  balanced: { shadowMap: 1024, pixelRatio: 1.5, hasBloom: false, lamps: 2 },
 };
 
 /** Chỉ áp dụng cho sân và cảnh vật. Nhân vật, quái và chiêu giữ nguyên màu gốc. */

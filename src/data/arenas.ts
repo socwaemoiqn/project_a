@@ -3,6 +3,8 @@
  * Màn trong stages.ts và thôn trong story.ts trỏ tới một sân ở đây. `ArenaBuilder` dựng sân, `SandboxEngine` đổi màu trời và đèn theo sân.
  */
 
+import type { MoteField, SurfaceId } from './surfaces';
+
 /** Tên sân, cũng là tên thư mục hình trong `public/assets/arenas/`. */
 export type ArenaId = 'hau_son' | 'rung_thon' | 'thon_que';
 
@@ -26,6 +28,10 @@ export interface ArenaDefinition {
   skyColor: number;
   /** `from` là vị trí mặt trời so với điểm nhìn. Bóng bake sẵn theo hướng này, nên đổi thì sửa cả script Blender của sân rồi xuất lại. */
   sun: { color: number; intensity: number; from: readonly [x: number, y: number, z: number] };
+  /** Vân nổi của mặt sàn, trận đồ và nền đất. `hasPaths`: có đường đất trong `path.jpg`. Bỏ trống thì mặt sàn chỉ có ảnh. */
+  ground?: { floor: SurfaceId; medallion: SurfaceId; soil: SurfaceId; hasPaths: boolean };
+  /** Đom đóm, bụi nắng hoặc linh khí bay quanh người chơi. */
+  motes?: MoteField;
   /** Ánh sáng chung: màu hắt từ trời xuống và từ đất lên. */
   ambient: { sky: number; ground: number; intensity: number };
 }
@@ -101,6 +107,8 @@ export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
       [-29.4, -28, 0.7, 3], [-9.6, -28.4, 0.7, 3], [13.8, -29, 0.7, 3], [29.4, 5.6, 0.7, 3], [6.6, -29.4, 0.6, 3], // Cây
       [-24.9, -10.4, 1.9, 1], // Đống củi
       [-13, -15.5, 1.1, 0.8], [-21.4, -15.2, 0.8, 0.7], // Chum và thùng trước nhà
+      [-16.8, 12.4, 0.4, 2.5], [-21.2, 22, 0.4, 2.5], [-10.4, -2.5, 0.4, 2.5], [10.4, 2.5, 0.4, 2.5], // Cột đèn lồng
+      [-2.7, -18.4, 0.4, 2.5], [-14.6, -11.2, 0.4, 2.5], [15.6, -9.4, 0.4, 2.5], [17.6, 20.3, 0.4, 2.5],
     ],
     buildings: [
       [-18.5, -18.4, 9.2, 5.8], [-23.9, -18.1, 2.2, 2.6], [-20.5, -9.8, 2, 2.6], // Nhà cha, chái củi, bàn
@@ -116,5 +124,7 @@ export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
     skyColor: 0x5a4a52,
     sun: { color: 0xffc888, intensity: 3.1, from: [-9, 8, 5] },
     ambient: { sky: 0xc4c4dc, ground: 0x6a5a40, intensity: 1.4 },
+    ground: { floor: 'grass', medallion: 'stone', soil: 'dirt', hasPaths: true },
+    motes: { color: 0xffd27a, count: 80, size: 0.24 },
   },
 };

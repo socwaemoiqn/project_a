@@ -1183,6 +1183,34 @@ test('thôn: không đánh, không tung chiêu, lướt được, không có qu�
   assert.ok(await look(page, () => engine.player.position.z > -15.6));
 });
 
+test('thôn: đèn thật dời theo người chơi, mức nhẹ còn hai đèn, tạm dừng thì gió và nước đứng yên, đổi sân thì bỏ hết', async (page) => {
+  await enterVillage(page);
+  const lit = () => look(page, () => engine.arena.ambience.lamps.filter((lamp) => lamp.visible && lamp.intensity > 1).map(({ position }) => [position.x, position.z]));
+  const near = (lamps, x, z) => lamps.some((lamp) => Math.hypot(lamp[0] - x, lamp[1] - z) < 1);
+  await page.evaluate(() => engine.player.position.set(-14.6, 0, 12));
+  await page.waitForTimeout(1500);
+  const bridge = await lit();
+  assert.equal(bridge.length, 4);
+  assert.ok(near(bridge, -17.3, 12.4), JSON.stringify(bridge));
+  await page.evaluate(() => engine.player.position.set(14, 0, -8));
+  await page.waitForTimeout(1500);
+  assert.ok(near(await lit(), 16.1, -9.4));
+  await page.evaluate(() => engine.bus.emit('cmd:settings', { graphics: 'balanced' }));
+  assert.equal((await lit()).length, 2);
+  // Mọi cột đèn trong mô hình đều có va chạm.
+  const open = await look(page, () => engine.arena.ambience.lanterns.filter(({ x, y, z }) => y < 1.9 && !engine.arena.boxes.some((box) => Math.hypot((box.minX + box.maxX) / 2 - x, (box.minZ + box.maxZ) / 2 - z) < 0.7)).length);
+  assert.equal(open, 0);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.pause-card');
+  const time = await look(page, () => engine.arena.ambience.clock.value);
+  await page.waitForTimeout(300);
+  assert.equal(await look(page, () => engine.arena.ambience.clock.value), time);
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => engine.bus.emit('cmd:start', { stage: 'rung_thon' }));
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING');
+  assert.equal(await look(page, () => engine.arena.ambience.lamps.length), 0);
+});
+
 test('thôn: ra cổng khi chưa chào cha thì nghe thoại trước, đang nghe thì đứng yên và không tạm dừng, Esc bỏ qua rồi đi luôn', async (page) => {
   await enterVillage(page);
   await page.evaluate(() => engine.player.position.set(0, 0, -30.5));

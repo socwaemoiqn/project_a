@@ -4,6 +4,14 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.59.0 - 2026-12-26 00:37 - Thôn có chất liệu, nước và đèn lồng
+
+- [Giao diện] Đá, gỗ, mái rơm, vách đất, cỏ và lá trong thôn có vân nổi. Đường đất hoà vào cỏ, không còn mép cắt.
+- [Giao diện] Ao có nước gợn, đậm dần ra giữa, lấp lánh nắng và viền bọt. Quanh bờ có cụm đá và lau sậy.
+- [Giao diện] Đèn lồng giấy ở đầu cầu, ngã đường, chợ và sân nhà, có lửa nhấp nháy. Đom đóm bay quanh người chơi.
+- [Giao diện] Cỏ, lau và tán cây lay theo gió. Đống rơm tròn có cọc giữa, hai đầu cầu có dốc đất.
+- [Công cụ dev] Script tạo vân bề mặt (scripts/build-surface-art.mjs).
+
 ## 0.58.0 - 2026-12-26 00:03 - Ánh sáng mới
 
 - [Tính năng] Cài đặt có mục Đồ hoạ với hai mức. Cao có quầng sáng và bóng nét hơn, Cân bằng nhẹ hơn cho máy yếu. Đổi được ngay giữa ván.

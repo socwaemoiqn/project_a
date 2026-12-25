@@ -33,17 +33,19 @@ Rừng gần thôn giữ tông tối riêng. Đóng gói cho Android và iOS đ�
 - [x] Nhân vật, quái và chiêu giữ nguyên màu, có bài chơi thử canh việc này.
 - [x] Dùng Neutral. Người dùng đã xem ảnh so sánh và cho làm tiếp, đổi ở `TONE.curve` nếu muốn thử lại ACES.
 
-### Đợt 2: thôn
+### Đợt 2: thôn (bản 0.59.0)
 
-- [ ] Vân đá, gỗ, đất, cỏ (màu, nổi, nhám).
-- [ ] Bờ ao tự nhiên, nước động, đống rơm, dốc hai đầu cầu.
-- [ ] Đèn lồng nhấp nháy, cây và lau lay gió, đom đóm. Nước giếng tách khỏi nhóm vật phát sáng.
+- [x] Vân đá, gỗ, đất, cỏ (màu, nổi, nhám).
+- [x] Bờ ao tự nhiên, nước động, đống rơm, dốc hai đầu cầu.
+- [x] Đèn lồng nhấp nháy, cây và lau lay gió, đom đóm. Nước giếng tách khỏi nhóm vật phát sáng.
 
 ### Đợt 3: sân đấu và chỉ đường
 
 - [ ] Vật liệu mới và hạt linh khí cho các sân.
 - [ ] Mũi tên quanh chân chỉ tới cha, mờ dần khi tới gần.
 - [ ] Nút tạm dừng ở góc phải trên, nút Debug dời chỗ.
+
+- [ ] Bật vân nổi cho hai sân (`ground` trong `ARENAS`), xuất lại mô hình với loại vân ở kênh alpha.
 
 ## Tiêu chí xong
 
@@ -53,5 +55,8 @@ Rừng gần thôn giữ tông tối riêng. Đóng gói cho Android và iOS đ�
 
 ## Ghi chú
 
+- Mô hình không có UV. Vân chiếu theo toạ độ world, loại vân của từng mặt nằm ở kênh alpha của màu đỉnh, nên cả nhà chỉ tốn một material và một lần vẽ.
+- Đường đất là ảnh xám `path.jpg` chụp từ Blender, shader trộn với cỏ theo vân nên mép tự nhiên mà không cần thêm hình.
+- Đo đợt 2 trên RX 6600, thôn ở 1920x1080: Cao 4,6 ms, Cân bằng 4,1 ms.
 - Đo đợt 1 trên RX 6600, thời gian một lần vẽ trung vị ở 1920x1080: bản cũ 3 ms, Cao 4,7 đến 5,9 ms, Cân bằng 3,4 đến 5 ms. Khung hình 60 lần một giây có 16,7 ms.
 - Ảnh đệm khử răng cưa phải tắt `resolveDepthBuffer` và `resolveStencilBuffer`. Để mặc định thì mỗi khung hình trên Windows mất tới 17 ms.
