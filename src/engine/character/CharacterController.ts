@@ -254,6 +254,10 @@ export class CharacterController {
   get isDashing(): boolean {
     return this.dashTime > 0;
   }
+  /** Đang bị Bát Hoang Lục Hợp dời qua các góc của trận. */
+  get isTeleporting(): boolean {
+    return this.isBlinking;
+  }
   /** Hướng rồng sẽ bay nếu đẩy chưởng ra lúc này. Null khi không vận Giáng Long Chưởng. */
   get dragonAim(): Readonly<THREE.Vector2> | null {
     return this.isAimingDragon ? this.aim : null;

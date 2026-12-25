@@ -1132,8 +1132,11 @@ test('ngắm: E và chuột trái theo con trỏ, U và J theo hướng đi, có
       const isLaneShown = engine.dragon.aimLane.mesh.visible;
       window.drive(0.4);
       engine.input.releaseAll();
+      // Vệt chỉ hướng còn hiện trong lúc rồng xoay, và tắt khi rồng lao đi.
+      const isLaneHeld = engine.dragon.isOrbiting && engine.dragon.aimLane.mesh.visible;
+      window.drive(2);
       const { x, z } = engine.dragon.aim;
-      return { x, z, isLaneShown, isLaneLeft: engine.dragon.aimLane.mesh.visible, facing: engine.player.facing };
+      return { x, z, isLaneShown, isLaneHeld, isLaneLeft: engine.dragon.aimLane.mesh.visible, facing: engine.player.facing };
     });
   };
   // Đợi camera đứng yên, để điểm trỏ không trôi.
@@ -1143,7 +1146,7 @@ test('ngắm: E và chuột trái theo con trỏ, U và J theo hướng đi, có
   await pointAt(-3, -4);
   const aimed = await cast('KeyE');
   assert.ok(Math.abs(aimed.x + 0.6) < 0.06 && Math.abs(aimed.z + 0.8) < 0.06, `rồng bay về ${aimed.x}, ${aimed.z}`);
-  assert.deepEqual([aimed.isLaneShown, aimed.isLaneLeft, aimed.facing], [true, false, -1]);
+  assert.deepEqual([aimed.isLaneShown, aimed.isLaneHeld, aimed.isLaneLeft, aimed.facing], [true, true, false, -1]);
   const moving = await cast('KeyU');
   assert.deepEqual([moving.x, moving.z, moving.facing], [1, 0, 1]);
 
@@ -1500,6 +1503,57 @@ test('chiêu đặc biệt: trúng đòn vẫn mất máu nhưng không bị ng�
   for (const id of ['dragon', 'bagua']) assert.deepEqual(run[id], { lost: 10, state: 'CAST_SKILL', push: 0 }, id);
   assert.equal(run.dead, 'HIT');
   assert.deepEqual(run.released, ['onDragonPalm', 'onBaguaBlast']);
+});
+
+test('Giáng Long Chưởng: rồng xoay đúng số vòng quanh người, đi theo người, rồi lao ra và nổ', async (page) => {
+  await start(page);
+  await unlockSpecials(page);
+  const fly = (turns) => page.evaluate((count) => {
+    const { bus, player, dragon, input, combat } = engine;
+    bus.emit('cmd:horde', { isEnabled: false });
+    bus.emit('cmd:dragon-turns', { turns: count });
+    player.setPreset('phamNhan');
+    player.position.set(-14, 0, 0);
+    player.animator.reset();
+    dragon.reset();
+    const blasts = [];
+    const blast = combat.blast;
+    combat.blast = function (hit, ...rest) { blasts.push({ x: hit.x, z: hit.z }); return blast.call(this, hit, ...rest); };
+    input.press('dragon');
+    const head = player.position.clone();
+    let angle = 0, last = null, farthest = 0, step = 0, jump = 0;
+    const before = head.clone();
+    for (let i = 0; i < 480 && blasts.length === 0; i++) {
+      // Chạy sang phải khi rồng đã ra, để thấy vòng xoay đi theo.
+      input.setVirtualMove(dragon.isOrbiting ? 1 : 0, 0);
+      window.drive(1 / 60);
+      if (!dragon.isFlying) continue;
+      dragon.pathAt(dragon.travelled, head);
+      if (step++ > 0) jump = Math.max(jump, head.distanceTo(before));
+      before.copy(head);
+      if (!dragon.isOrbiting) continue;
+      const x = head.x - player.position.x, z = head.z - player.position.z;
+      farthest = Math.max(farthest, Math.hypot(x, z));
+      const now = Math.atan2(z, x);
+      if (last !== null) angle += Math.atan2(Math.sin(now - last), Math.cos(now - last));
+      last = now;
+    }
+    delete combat.blast;
+    input.releaseAll();
+    return { turned: angle / (Math.PI * 2), farthest, jump, blast: blasts[0], x: player.position.x };
+  }, turns);
+  const [none, one, two] = [await fly(0), await fly(1), await fly(2)];
+  assert.equal(none.turned, 0);
+  // Đoạn xoắn ra thêm một phần tư vòng; frame đầu và cuối làm lệch một chút.
+  assert.ok(Math.abs(one.turned - 1.25) < 0.1, `xoay ${one.turned} vòng`);
+  assert.ok(Math.abs(two.turned - 2.25) < 0.1, `xoay ${two.turned} vòng`);
+  for (const run of [one, two]) {
+    assert.ok(Math.abs(run.farthest - 2.6) < 0.05, `cách người ${run.farthest}`);
+    assert.ok(run.x > -13, 'người chơi chạy được khi rồng xoay');
+    assert.ok(run.blast.x > run.x + 5 && Math.abs(run.blast.z) < 1.5, `nổ ở ${run.blast.x}, ${run.blast.z}`);
+  }
+  // Rồng không nhảy cóc lúc xoắn ra hay lúc rời vòng.
+  for (const run of [none, one, two]) assert.ok(run.jump < 0.5, `nhảy ${run.jump}`);
 });
 
 test('lưu: tải lại trang vẫn giữ cài đặt, màn đã chọn và kỷ lục', async (page) => {

@@ -114,6 +114,8 @@ export interface EngineEvents {
    */
   'boss:change': { id: BossId; maxHp: number; phase: number; isUltimate: boolean; phaseMarks: readonly number[] } | null;
   'immortal:change': { isImmortal: boolean };
+  /** Số vòng rồng của Giáng Long Chưởng bay quanh nhân vật. */
+  'dragon-turns:change': { turns: number };
   'camera:change': CameraSettings;
   'fog:change': { isEnabled: boolean };
   'sprite-effects:change': { isEnabled: boolean };
@@ -194,6 +196,8 @@ export interface EngineEvents {
   'cmd:immortal': { isImmortal: boolean };
   /** Cộng đủ XP để lên một cấp, dùng để thử. */
   'cmd:level-up': Record<string, never>;
+  /** Đổi số vòng rồng bay quanh nhân vật từ lần tung chiêu sau, dùng để thử. */
+  'cmd:dragon-turns': { turns: number };
   /** Chỉ cần gửi những thông số muốn đổi. */
   'cmd:camera': Partial<CameraSettings>;
   'cmd:fog': { isEnabled: boolean };

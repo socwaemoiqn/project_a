@@ -108,7 +108,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Sát thương chiêu', file: CONFIG, symbols: perPreset('weapon.slam.damage') },
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Bán kính chiêu', file: CONFIG, symbols: perPreset('weapon.slam.radius') },
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Chiêu hồi bao lâu', file: CONFIG, symbols: perPreset('weapon.slam.cooldown'), note: 'Giây, tính từ lúc chiêu nổ. Phải lớn hơn 0.' },
-  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Giáng Long Chưởng: tầm bay, sát thương, hồi chiêu', file: DRAGON, symbols: ['DRAGON_PALM'], note: 'Dùng chung cho mọi nhân vật. Đổi xong thì chạy máy chơi thử của skill balance-game.' },
+  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Giáng Long Chưởng: số vòng xoay, tầm bay, sát thương, hồi chiêu', file: DRAGON, symbols: ['DRAGON_PALM', 'DRAGON_TURNS'], note: 'orbit.turns là số vòng rồng bay quanh nhân vật. Dùng chung cho mọi nhân vật. Đổi xong thì chạy máy chơi thử của skill balance-game.' },
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Bát Hoang Lục Hợp: cỡ trận, nhịp dịch chuyển, sát thương, hồi chiêu', file: BAGUA, symbols: ['BAGUA_STRIKE'], note: 'Dùng chung cho mọi nhân vật. Đổi xong thì chạy máy chơi thử của skill balance-game.' },
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Kỹ năng đặc biệt mở ở cấp mấy', file: SKILL_DATA, symbols: ['SPECIAL_UNLOCK_LEVELS', 'SPECIAL_SKILL_IDS'], note: 'Cấp 1 là có sẵn. Màn thử chỉ tới cấp 8 và thường kết thúc ở cấp 5 hoặc 6.' },
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Màu chiêu', file: CONFIG, symbols: perPreset('weapon.slam.color'), note: 'Hiệu ứng cộng sáng lên sàn xanh nên màu vàng phải chọn ngả cam.' },

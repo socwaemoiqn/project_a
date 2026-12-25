@@ -79,6 +79,8 @@ export interface Strings {
   unmute: string;
   inspector: string;
   timeScale: string;
+  /** Thanh kéo số vòng xoay của Giáng Long Chưởng trong bảng Debug. */
+  dragonTurns: string;
   trigger: string;
   reset: string;
   controls: string;
@@ -256,6 +258,7 @@ const vi: Strings = {
   unmute: 'Bật tiếng',
   inspector: 'Kiểm tra animation',
   timeScale: 'Tốc độ thời gian',
+  dragonTurns: 'Số vòng rồng xoay',
   trigger: 'Kích hoạt trạng thái',
   reset: 'Về 1x',
   controls: 'Điều khiển',
@@ -453,6 +456,7 @@ const en: Strings = {
   unmute: 'Unmute',
   inspector: 'Animation inspector',
   timeScale: 'Time scale',
+  dragonTurns: 'Dragon orbit turns',
   trigger: 'Trigger a state',
   reset: 'Reset to 1x',
   controls: 'Controls',

@@ -1,9 +1,11 @@
 /**
- * @file Giáng Long Chưởng: cho rồng bay uốn lượn, gây sát thương khi xuyên qua quái và nổ ở cuối đường.
+ * @file Giáng Long Chưởng: cho rồng xoắn từ thân người ra, xoay quanh nhân vật, rồi bay uốn lượn, gây sát thương khi xuyên qua
+ * quái và nổ ở cuối đường.
  * `PlayerActions` khởi động, sát thương đi qua `CombatSystem`. Hình ở dragonArt.ts, số liệu ở src/data/dragonPalm.ts.
  */
 import * as THREE from 'three';
 import { DRAGON_PALM } from '../../data/dragonPalm';
+import type { CharacterController } from '../character/CharacterController';
 import {
   paintDragonBody, paintDragonGlow, paintDragonHead, paintDragonLeg, paintDragonTail, type DragonPart,
 } from '../entities/dragonArt';
@@ -14,9 +16,12 @@ import type { CombatSystem } from './CombatSystem';
 import type { FrameContext, GameSystem } from './GameSystem';
 
 export interface DragonContext {
+  player: CharacterController;
   arena: ArenaBuilder;
   vfx: VFXManager;
   combat: CombatSystem;
+  /** Rồng vừa rời vòng xoay để lao đi. Không gọi khi rồng bay thẳng ra ngay. */
+  onDepart(): void;
   /** Rồng vừa nổ ở cuối đường bay. */
   onBlast(): void;
 }
@@ -35,6 +40,14 @@ const FLY_HEIGHT = 1.05;
 const TRAIL_INTERVAL = 0.018;
 /** Độ đậm của vệt chỉ hướng. Phải mờ hơn hẳn cảnh báo đòn của quái. */
 const AIM_LANE_STRENGTH = 0.32;
+/** Góc xoắn từ thân người ra tới vòng xoay, và độ dài đoạn xoắn đó so với bán kính vòng. */
+const SPIRAL_ANGLE = Math.PI / 2;
+const SPIRAL_LENGTH = 1.66;
+/** Rời vòng xoay thì rồng ở lệch một bên người, nên nhập dần vào đường ngắm trong chừng này đơn vị world. Đường bay
+ * ngắn hơn thì nhập xong đúng lúc nổ, để tâm nổ luôn nằm trên đường ngắm. */
+const MERGE_DISTANCE = 5;
+/** Rồng bay thẳng ra ngay thì xuất phát trước người chừng này. */
+const HAND_REACH = 0.5;
 
 type PartMesh = THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
 
@@ -54,8 +67,17 @@ export class DragonSystem implements GameSystem {
 
   private isFlying = false;
   private hasBlasted = false;
+  /** Số vòng xoay quanh nhân vật của lần tung chiêu sau. */
+  turns: number = DRAGON_PALM.orbit.turns;
+  private orbiting = false;
+  /** Vòng xoay đã đứng lại, không đi theo nhân vật nữa. */
+  private isAnchored = false;
+  /** Góc và độ dài của cả đoạn xoắn ra lẫn các vòng xoay. Bằng 0 khi rồng bay thẳng ra ngay. */
+  private orbitAngle = 0;
+  private orbitLength = 0;
   /** Quãng đường đầu rồng đã bay, tiếp tục tăng sau khi nổ để thân lao nốt vào tâm nổ. */
   private travelled = 0;
+  /** Độ dài cả đường bay, tính cả lúc xoay. */
   private distance = 0;
   private damage = 1;
   private trailTime = 0;
@@ -65,6 +87,7 @@ export class DragonSystem implements GameSystem {
   /** Đầu rồng: xuyên qua mọi thứ, mỗi con trúng một lần. */
   private readonly fang = new Projectile();
 
+  /** Tâm vòng xoay, cũng là nơi đường ngắm bắt đầu. Đi theo nhân vật cho tới khi rồng rời vòng. */
   private readonly origin = new THREE.Vector3();
   private readonly aim = new THREE.Vector3(1, 0, 0);
   private readonly point = new THREE.Vector3();
@@ -95,28 +118,78 @@ export class DragonSystem implements GameSystem {
     this.group.add(this.glow, this.body, this.tail, ...this.legs, this.head);
   }
 
+  /** Rồng còn xoay quanh nhân vật, chưa lao đi. */
+  get isOrbiting(): boolean {
+    return this.orbiting;
+  }
+
   /**
-   * Thả rồng từ một điểm trên sàn.
-   * @param aimX,aimZ hướng bay, đã chuẩn hoá
+   * Thả rồng từ thân nhân vật.
+   * @param aimX,aimZ hướng lao đi sau khi xoay, đã chuẩn hoá
    * @param power hệ số sát thương từ tu vi
    */
-  launch(x: number, z: number, aimX: number, aimZ: number, power: number): void {
-    this.origin.set(x, 0, z);
+  launch(aimX: number, aimZ: number, power: number): void {
+    const { radius } = DRAGON_PALM.orbit;
     this.aim.set(aimX, 0, aimZ);
     this.upright = aimX < 0 ? -1 : 1;
     this.damage = power;
-    const { damage, radius, knockback } = DRAGON_PALM.pierce;
-    this.fang.damage = damage * power;
-    this.fang.radius = radius;
-    this.fang.knockback = knockback;
-    this.fang.directionX = aimX;
-    this.fang.directionZ = aimZ;
     this.fang.hitsLeft = Infinity;
     this.travelled = 0;
-    this.distance = flightDistance(this.context.arena.halfSize, x, z, aimX, aimZ);
-    this.fang.struck.length = 0;
     this.hasBlasted = false;
     this.isFlying = this.group.visible = true;
+    this.orbiting = this.turns > 0;
+    this.isAnchored = false;
+    const circle = this.turns * Math.PI * 2;
+    this.orbitAngle = this.orbiting ? SPIRAL_ANGLE + circle : 0;
+    this.orbitLength = this.orbiting ? (SPIRAL_LENGTH + circle) * radius : 0;
+    this.origin.copy(this.context.player.position).setY(0);
+    if (this.orbiting) {
+      this.arm(DRAGON_PALM.orbit.damage, DRAGON_PALM.orbit.hitRadius, DRAGON_PALM.orbit.knockback);
+      this.measure();
+    } else {
+      this.origin.addScaledVector(this.aim, HAND_REACH);
+      this.depart();
+    }
+  }
+
+  /** Nạp đòn mới cho đầu rồng. Quái đã trúng đòn trước vẫn trúng được đòn này. */
+  private arm(damage: number, radius: number, knockback: number): void {
+    this.fang.damage = damage * this.damage;
+    this.fang.radius = radius;
+    this.fang.knockback = knockback;
+    this.fang.struck.length = 0;
+  }
+
+  /** Bắt đầu lao đi theo đường ngắm, từ chỗ tâm vòng xoay đang đứng. */
+  private depart(): void {
+    this.orbiting = false;
+    const { damage, radius, knockback } = DRAGON_PALM.pierce;
+    this.arm(damage, radius, knockback);
+    this.fang.directionX = this.aim.x;
+    this.fang.directionZ = this.aim.z;
+    this.measure();
+  }
+
+  /** Tính lại độ dài đường bay, vì mép sân gần hay xa tuỳ chỗ tâm vòng xoay. */
+  private measure(): void {
+    const { origin, aim } = this;
+    this.distance = this.orbitLength + flightDistance(this.context.arena.halfSize, origin.x, origin.z, aim.x, aim.z);
+  }
+
+  /** Dời vòng xoay theo nhân vật và giữ vệt chỉ hướng, rồi thả rồng lao đi khi đã xoay đủ. */
+  private orbit(): void {
+    const { player } = this.context;
+    // Nhân vật dịch chuyển qua các góc trận thì vòng xoay đứng lại luôn, vì tâm trận có thể nằm xa chỗ cũ khi ở sát tường.
+    this.isAnchored ||= player.isTeleporting;
+    if (!this.isAnchored) this.origin.copy(player.position).setY(0);
+    if (this.travelled < this.orbitLength) {
+      this.measure();
+      this.showAim(this.origin.x, this.origin.z, this.aim.x, this.aim.z, 1);
+      return;
+    }
+    this.aimLane.hide();
+    this.depart();
+    this.context.onDepart();
   }
 
   /**
@@ -132,14 +205,15 @@ export class DragonSystem implements GameSystem {
   /** Cất rồng đang bay và vệt chỉ hướng. */
   reset(): void {
     this.aimLane.hide();
-    this.isFlying = this.group.visible = false;
+    this.isFlying = this.orbiting = this.group.visible = false;
   }
 
   update(dt: number, { camera, canFight }: FrameContext): void {
     if (!canFight) return;
     if (!this.isFlying) return;
     this.clock += dt;
-    this.travelled += DRAGON_PALM.speed * dt;
+    this.travelled += (this.orbiting ? DRAGON_PALM.orbit.speed : DRAGON_PALM.speed) * dt;
+    if (this.orbiting) this.orbit();
     if (!this.hasBlasted) {
       this.pierce();
       this.dropTrail(dt);
@@ -154,21 +228,49 @@ export class DragonSystem implements GameSystem {
 
   /** Điểm trên đường bay cách nơi xuất phát `s`. Ngoài hai đầu đường bay thì dồn về đầu gần nhất. */
   private pathAt(s: number, out: THREE.Vector3): THREE.Vector3 {
-    const { sway, wavelength } = DRAGON_PALM;
-    const t = Math.min(this.distance, Math.max(0, s));
-    const phase = (t / wavelength) * Math.PI * 2;
-    // Ra khỏi lòng bàn tay thì đi thẳng, rồi mới uốn rộng dần.
-    const offset = Math.sin(phase) * sway * Math.min(1, t / 2);
-    out.copy(this.origin).addScaledVector(this.aim, t);
-    out.x -= this.aim.z * offset;
-    out.z += this.aim.x * offset;
+    const { sway, wavelength, orbit } = DRAGON_PALM;
+    const { aim, upright, orbitLength } = this;
+    // Phần đường đã đi kể từ lúc rời vòng xoay; âm là còn đang xoay.
+    const t = Math.min(this.distance, Math.max(0, s)) - orbitLength;
+    const flown = Math.max(0, t);
+    const phase = (flown / wavelength) * Math.PI * 2;
+    out.copy(this.origin);
     out.y = FLY_HEIGHT + Math.sin(phase * 0.5 + 0.6) * 0.18;
+    let along = flown;
+    // Phía lưng rồng: vòng xoay nằm lệch về phía này của đường ngắm, nên lưng luôn quay ra ngoài vòng.
+    let outward = 0;
+    if (t < 0) {
+      const spiral = SPIRAL_LENGTH * orbit.radius;
+      const inSpiral = Math.min(1, (t + orbitLength) / spiral);
+      const angle = inSpiral < 1
+        ? this.orbitAngle - inSpiral * SPIRAL_ANGLE
+        : -t / orbit.radius;
+      const reach = orbit.radius * (1 - (1 - inSpiral) ** 2);
+      along = -Math.sin(angle) * reach;
+      outward = Math.cos(angle) * reach;
+    } else if (orbitLength > 0) {
+      outward = orbit.radius * (1 - THREE.MathUtils.smoothstep(flown, 0, Math.min(MERGE_DISTANCE, this.distance - orbitLength)));
+    }
+    // Vừa rời người thì đi thẳng, rồi mới uốn rộng dần.
+    const offset = Math.sin(phase) * sway * Math.min(1, flown / 2) - outward * upright;
+    out.addScaledVector(aim, along);
+    out.x -= aim.z * offset;
+    out.z += aim.x * offset;
     return out;
   }
 
   private pierce(): void {
-    this.pathAt(this.travelled, this.fang.position);
-    this.context.combat.pierce(this.fang, DRAGON_PALM.color, 'dragon', 'special');
+    const { fang, origin } = this;
+    this.pathAt(this.travelled, fang.position);
+    if (this.orbiting) {
+      // Lúc xoay thì hất quái ra xa nhân vật.
+      const x = fang.position.x - origin.x;
+      const z = fang.position.z - origin.z;
+      const length = Math.hypot(x, z);
+      fang.directionX = length > 0.001 ? x / length : this.aim.x;
+      fang.directionZ = length > 0.001 ? z / length : this.aim.z;
+    }
+    this.context.combat.pierce(fang, DRAGON_PALM.color, 'dragon', 'special');
   }
 
   private explode(): void {
@@ -240,7 +342,7 @@ export class DragonSystem implements GameSystem {
    * @param lift dời về phía camera, để xếp lớp trước sau thân
    */
   private place(mesh: PartMesh, s: number, drop: number, lift: number, scale: number, turn = 0): void {
-    // Phần chưa ra khỏi lòng bàn tay, hoặc đã lao vào tâm nổ, thì ẩn.
+    // Phần chưa ra khỏi thân người, hoặc đã lao vào tâm nổ, thì ẩn.
     mesh.visible = s > 0 && s < this.distance;
     if (!mesh.visible) return;
     this.frameAt(s);
