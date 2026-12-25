@@ -90,6 +90,8 @@ export class Enemy implements CombatTarget, Poolable {
 
   /** Nhân với mọi sát thương con này gây ra. Khoá từ lúc sinh ra. */
   damageScale = 1;
+  /** Tốc độ chạy của con này, đã nhân hệ số của hạng. */
+  private moveSpeed = 1;
 
   /** Tăng sau mỗi lần `spawn`, để nơi giữ tham chiếu biết đây có còn là con cũ không. */
   life = 0;
@@ -238,6 +240,7 @@ export class Enemy implements CombatTarget, Poolable {
     this.phaseIndex = this.emberTime = 0;
     this.specials = this.definition.specials ?? NO_SPECIALS;
     this.damageScale = scale.damage;
+    this.moveSpeed = this.definition.moveSpeed * scale.speed;
     this.pendingFrenzy = null;
     this.isFrenzied = false;
     this.pace = 1;
@@ -259,7 +262,7 @@ export class Enemy implements CombatTarget, Poolable {
    */
   echo(source: Enemy, special: EnemySpecial): void {
     const { x, z } = source.position;
-    this.spawn(source.id, x, z, { hp: 1, damage: source.damageScale }, source.definition);
+    this.spawn(source.id, x, z, { hp: 1, damage: source.damageScale, speed: 1 }, source.definition);
     this.facing = source.facing;
     this.specials = [special];
   }
@@ -430,7 +433,7 @@ export class Enemy implements CombatTarget, Poolable {
 
     let speed = 0;
     if (canMove && distance > reach) {
-      speed = this.definition.moveSpeed * this.pace * (this.isInside ? 1 : HORDE.approachBoost);
+      speed = this.moveSpeed * this.pace * (this.isInside ? 1 : HORDE.approachBoost);
       speed *= this.currentPhase?.speed ?? 1;
       speed *= 1 - HORDE.queueSlowdown * this.crowding;
     }
@@ -456,7 +459,7 @@ export class Enemy implements CombatTarget, Poolable {
     const tangentZ = normalX / length;
     const along = tangentX * this.velocity.x + tangentZ * this.velocity.y;
     // Đang trượt rõ về một phía thì giữ phía đó; đâm thẳng vào cột thì theo hướng lách đã chọn.
-    const speed = this.definition.moveSpeed * this.pace * (this.isInside ? 1 : HORDE.approachBoost);
+    const speed = this.moveSpeed * this.pace * (this.isInside ? 1 : HORDE.approachBoost);
     const threshold = this.isInside ? 0.3 : this.sinceDetour < DETOUR.memory ? DETOUR.change : DETOUR.choose;
     if (Math.abs(along) > speed * threshold) this.detour = along > 0 ? 1 : -1;
     this.sinceDetour = 0;
@@ -496,8 +499,8 @@ export class Enemy implements CombatTarget, Poolable {
   /** @param ground độ cao quái phải nhấc chân lên, ví dụ khi nhảy qua tường */
   updateVisuals(dt: number, ground: number): void {
     const isHeld = this.isAlive && this.isFrozen;
-    const { hover, moveSpeed, animationFps } = this.definition;
-    const pace = Math.min(1.6, this.velocity.length() / moveSpeed);
+    const { hover, animationFps } = this.definition;
+    const pace = Math.min(1.6, this.velocity.length() / this.moveSpeed);
     this.frameTime += dt * animationFps * (this.isAlive && !isHeld ? 0.35 + 0.65 * pace : 0);
     if (!isHeld) this.phase += dt * 3;
     this.flashTime = Math.max(0, this.flashTime - dt);

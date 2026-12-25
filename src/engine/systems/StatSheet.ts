@@ -14,7 +14,7 @@ export class StatSheet {
   /** Cùng một object suốt vòng đời, nên nơi khác giữ tham chiếu được. */
   readonly values: Readonly<Record<StatId, number>>;
 
-  private readonly totals: Record<StatId, number> = { damage: 1, moveSpeed: 1, maxHp: 1, magnet: 1, cooldown: 1 };
+  private readonly totals: Record<StatId, number> = { damage: 1, moveSpeed: 1, maxHp: 1, magnet: 1, cooldown: 1, regen: 1 };
   private readonly sources = new Map<string, readonly ActiveModifier[]>();
 
   constructor() {

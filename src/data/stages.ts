@@ -32,7 +32,7 @@ export const STAGES: Readonly<Record<StageId, StageDefinition>> = {
     champions: [{ at: 0.5, id: 'lang_vuong' }],
   },
   stage_1: {
-    durationMinutes: 10, maxLevel: 25, power: 1, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1.5,
+    durationMinutes: 8, maxLevel: 25, power: 1, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1.5,
     champions: [{ at: 0.25, id: 'lang_vuong' }, { at: 0.5, id: 'thach_vuong' }, { at: 0.75, id: 'hon_vuong' }],
   },
 };

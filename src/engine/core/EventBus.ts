@@ -29,6 +29,8 @@ export interface LevelUpOffer {
   skips: number;
   /** Kỹ năng đặc biệt vừa tự mở ở lần lên cấp này. */
   unlocked: readonly SpecialSkillId[];
+  /** Sau lần này còn chừng này lần chọn nữa, ra liền nhau. */
+  remaining: number;
 }
 
 /** Rương vừa mở. Phần thưởng đã nhận xong trước khi bảng hiện ra, nên bỏ qua hiệu ứng không làm đổi gì. */
@@ -95,6 +97,8 @@ export interface EngineEvents {
     pacts: readonly PactId[];
     /** Hệ số cuối cùng của từng chỉ số, và những dòng đã tạo ra nó. */
     stats: { values: Readonly<Record<StatId, number>>; modifiers: readonly ActiveModifier[] };
+    /** Số lần chọn thẻ đang chờ, xem `CARD_BATCH`. */
+    pendingCards: number;
   };
   /** Khác null là game đang dừng ở trạng thái LEVEL_UP, chờ `cmd:upgrade` hoặc `cmd:skip`. `turn` tăng sau mỗi lần bốc thẻ. */
   'levelup:change': LevelUpOffer | null;
@@ -169,6 +173,8 @@ export interface EngineEvents {
   'cmd:horde-burst': { count: number };
   /** Chọn thẻ thứ `index`, đếm từ 0. Không có tác dụng khi game không chờ chọn. */
   'cmd:upgrade': { index: number };
+  /** Mở bảng thẻ ngay, không chờ đủ số thẻ. Không có thẻ nào đang chờ thì không có tác dụng. */
+  'cmd:cards': Record<string, never>;
   /** Đổi cả ba thẻ, hoặc bỏ lần chọn này để hồi máu. Hết lượt thì không có tác dụng. */
   'cmd:reroll': Record<string, never>;
   'cmd:skip': Record<string, never>;

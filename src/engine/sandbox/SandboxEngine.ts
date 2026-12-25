@@ -385,6 +385,7 @@ export class SandboxEngine {
         this.spawner.burst(Math.min(HORDE.maxAlive, Math.max(0, count)));
       }),
       bus.on('cmd:upgrade', ({ index }) => this.run.chooseUpgrade(index)),
+      bus.on('cmd:cards', () => this.run.requestCards()),
       bus.on('cmd:reroll', () => this.run.rerollUpgrades()),
       bus.on('cmd:skip', () => this.run.skipUpgrade()),
       bus.on('cmd:chest-cue', (cue) => {

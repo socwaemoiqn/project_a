@@ -9,6 +9,7 @@ import {
   DASH,
   DEBUG_HIT,
   GUARD,
+  HP_REGEN,
   type CharacterPreset,
   type CharacterState,
   type CharacterSubState,
@@ -50,6 +51,7 @@ export interface CharacterModifiers {
   readonly moveSpeed: number;
   readonly maxHp: number;
   readonly cooldown: number;
+  readonly regen: number;
 }
 
 /** Các phản ứng phía game. Engine nối chúng với VFX, âm thanh, camera và UI. */
@@ -115,6 +117,8 @@ export class CharacterController {
   private hp: number;
   /** HP tối đa ở lần `refreshModifiers` trước, để biết vừa tăng bao nhiêu. */
   private lastMaxHp: number;
+  /** Phần máu tự hồi chưa đủ 1, để máu chỉ đổi theo từng điểm chứ không theo từng frame. */
+  private regenerated = 0;
   private invulnerable = 0;
   private attackBuffer = 0;
   /** Lần nhấn phím chiêu còn được nhớ trong chừng này giây. */
@@ -297,6 +301,7 @@ export class CharacterController {
     this.velocity.set(0, 0);
     this.knockback.set(0, 0);
     this.refillGuard();
+    this.regenerated = 0;
     this.lastMaxHp = this.maxHp;
     this.setHp(this.maxHp);
   }
@@ -424,6 +429,7 @@ export class CharacterController {
     this.invulnerable = Math.max(0, this.invulnerable - dt);
     for (const id of SPECIAL_SKILL_IDS) this.rests[id] = Math.max(0, this.rests[id] - dt);
     this.dashRest = Math.max(0, this.dashRest - dt);
+    this.regenerate(dt);
     this.updateGuard(dt);
     this.readActions(dt);
 
@@ -573,6 +579,18 @@ export class CharacterController {
     }
     // Lướt xong thì chạy tiếp ngay ở tốc độ tối đa.
     this.velocity.copy(this.dashDirection).multiplyScalar(this.topSpeed);
+  }
+
+  private regenerate(dt: number): void {
+    if (this.isDead || this.hp >= this.maxHp) {
+      this.regenerated = 0;
+      return;
+    }
+    this.regenerated += HP_REGEN * this.modifiers.regen * dt;
+    if (this.regenerated < 1) return;
+    const gained = Math.floor(this.regenerated);
+    this.regenerated -= gained;
+    this.setHp(Math.min(this.maxHp, this.hp + gained));
   }
 
   private updateGuard(dt: number): void {

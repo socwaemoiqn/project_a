@@ -1,5 +1,5 @@
 /**
- * @file Cài đặt của người chơi: kiểu, giá trị mặc định, khoảng của các thanh trượt, và số ô lưu.
+ * @file Cài đặt của người chơi: kiểu, giá trị mặc định, khoảng của các thanh trượt, bề ngang của HUD, và số ô lưu.
  * `SaveStore` lưu và kiểm tra, `SettingsDialog` cho chỉnh, `useSettings` đọc.
  */
 import { DEFAULT_LANG, type Lang } from './locale';
@@ -15,9 +15,15 @@ export interface Settings {
   sfx: number;
   /** Hệ số rung màn hình khi va chạm, 0..1. 0 là tắt. */
   shake: number;
+  /** Thỉnh thoảng hiện mẹo chơi trong trận. */
+  isTipsEnabled: boolean;
+  /** Hiện khung mô tả khi rê chuột vào ô kỹ năng, và thẻ giới thiệu khi một chiêu vừa mở. */
+  isInfoEnabled: boolean;
+  /** Cỡ của HUD trong trận trên máy có chuột, 1 là cỡ gốc. Màn hình hẹp thì bị giới hạn bởi `HUD_WIDTH`. */
+  hudScale: number;
 }
 
-export type SettingSlider = 'volume' | 'music' | 'sfx' | 'shake';
+export type SettingSlider = 'volume' | 'music' | 'sfx' | 'shake' | 'hudScale';
 
 export interface SettingRange {
   min: number;
@@ -32,6 +38,7 @@ export const SETTING_RANGES: Readonly<Record<SettingSlider, SettingRange>> = {
   music: { min: 0, max: 1, step: 0.05, default: 1 },
   sfx: { min: 0, max: 1, step: 0.05, default: 1 },
   shake: { min: 0, max: 1, step: 0.05, default: 1 },
+  hudScale: { min: 0.7, max: 1.3, step: 0.05, default: 1 },
 };
 
 /** Dùng khi chưa lưu gì, hoặc khi giá trị đã lưu bị hỏng. */
@@ -42,7 +49,13 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   music: SETTING_RANGES.music.default,
   sfx: SETTING_RANGES.sfx.default,
   shake: SETTING_RANGES.shake.default,
+  isTipsEnabled: true,
+  isInfoEnabled: false,
+  hudScale: SETTING_RANGES.hudScale.default,
 };
+
+/** Bề ngang của `BattleBar` ở cỡ gốc, cộng chút lề (px). HUD không phóng to quá mức làm thanh này tràn màn hình. */
+export const HUD_WIDTH = 830;
 
 /** Số ô lưu. Giảm đi thì các ô thừa bị ẩn chứ không bị xoá. */
 export const SAVE_SLOTS = 3;

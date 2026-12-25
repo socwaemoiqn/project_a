@@ -1,5 +1,5 @@
 /**
- * @file Hộp thoại cài đặt: âm lượng, rung màn hình, tắt tiếng và ngôn ngữ.
+ * @file Hộp thoại cài đặt: âm lượng, rung màn hình, cỡ HUD, tắt tiếng, mẹo chơi, mô tả kỹ năng và ngôn ngữ.
  * Mở từ `MenuScreens` và `PauseOverlay`. Khoảng của thanh trượt ở src/data/settings.ts, thay đổi gửi qua `cmd:settings`.
  */
 import type { Strings } from '../data/locale';
@@ -7,6 +7,7 @@ import { SETTING_RANGES, type SettingSlider } from '../data/settings';
 import type { EventBus } from '../engine/core/EventBus';
 import { Dialog } from './Dialog';
 import { LangButtons } from './GameHUD';
+import { useHudScale } from './useHudScale';
 import { useSettings } from './useSettings';
 
 interface SettingsDialogProps {
@@ -20,23 +21,27 @@ const VOLUME_SLIDERS: readonly SettingSlider[] = ['volume', 'music', 'sfx'];
 /** Màn hình cài đặt, mở từ màn hình bắt đầu và bảng tạm dừng. Mọi thay đổi có tác dụng và được lưu ngay. */
 export function SettingsDialog({ bus, strings, onClose }: SettingsDialogProps) {
   const settings = useSettings(bus);
+  const { scale, limit } = useHudScale(settings.hudScale);
 
   const slider = (key: SettingSlider) => {
     const id = `setting-${key}`;
     const { min, max, step } = SETTING_RANGES[key];
+    // HUD dừng ở mức vừa màn hình, nên thanh trượt cũng dừng ở đó.
+    const isHud = key === 'hudScale';
+    const value = isHud ? scale : settings[key];
     return (
       <div key={key}>
         <label className="meter-label" htmlFor={id}>
           <span>{strings.settingSliders[key]}</span>
-          <output htmlFor={id}>{Math.round(settings[key] * 100)}%</output>
+          <output htmlFor={id}>{Math.round(value * 100)}%</output>
         </label>
         <input
           id={id}
           type="range"
           min={min}
-          max={max}
+          max={isHud ? Math.max(min, limit) : max}
           step={step}
-          value={settings[key]}
+          value={value}
           onChange={(event) => bus.emit('cmd:settings', { [key]: Number(event.target.value) })}
         />
       </div>
@@ -59,6 +64,23 @@ export function SettingsDialog({ bus, strings, onClose }: SettingsDialogProps) {
       </div>
       <div className="setting-group" role="group" aria-label={strings.settingGroups.experience}>
         {slider('shake')}
+        {slider('hudScale')}
+        <label className="toggle">
+          <input
+            type="checkbox"
+            checked={settings.isTipsEnabled}
+            onChange={(event) => bus.emit('cmd:settings', { isTipsEnabled: event.target.checked })}
+          />
+          {strings.tipsToggle}
+        </label>
+        <label className="toggle">
+          <input
+            type="checkbox"
+            checked={settings.isInfoEnabled}
+            onChange={(event) => bus.emit('cmd:settings', { isInfoEnabled: event.target.checked })}
+          />
+          {strings.infoToggle}
+        </label>
         <div className="row">
           <span>{strings.language}</span>
           <LangButtons bus={bus} strings={strings} lang={settings.lang} />

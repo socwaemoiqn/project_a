@@ -3,7 +3,7 @@
  * `SpawnSystem`, `BossSystem`, `PickupSystem` và `UpgradeSystem` hỏi nó. Đường cong ở difficulty.ts, thời lượng màn ở stages.ts.
  */
 import {
-  LEVEL_PACE, POWER_CURVE, PRESSURE, RANK_GROWTH, THREAT, WAVE_RULES, type Curve, type EnemyRank,
+  LEVEL_PACE, POWER_CURVE, PRESSURE, RANK_BOOST, RANK_GROWTH, THREAT, WAVE_RULES, type Curve, type EnemyRank,
 } from '../../data/difficulty';
 import { ENEMIES, ENEMY_IDS, HORDE, type BossId, type EnemyDefinition, type EnemyId } from '../../data/enemies';
 import type { StageDefinition } from '../../data/stages';
@@ -16,6 +16,8 @@ const RANKS = Object.keys(RANK_GROWTH) as EnemyRank[];
 export interface PowerScale {
   hp: number;
   damage: number;
+  /** Tốc độ chạy. */
+  speed: number;
 }
 
 /** Ngân sách một đợt ở mức áp lực `n`, chưa nhân `budget` của màn. */
@@ -39,7 +41,8 @@ export const xpOf = (definition: EnemyDefinition): number => Math.max(1, Math.ro
 export class DifficultySystem {
   /** Cập nhật tại chỗ mỗi khi sang đợt. */
   private readonly scales: Readonly<Record<EnemyRank, PowerScale>> = {
-    minion: { hp: 1, damage: 1 }, elite: { hp: 1, damage: 1 }, champion: { hp: 1, damage: 1 }, boss: { hp: 1, damage: 1 },
+    minion: { hp: 1, damage: 1, speed: 1 }, elite: { hp: 1, damage: 1, speed: 1 },
+    champion: { hp: 1, damage: 1, speed: 1 }, boss: { hp: 1, damage: 1, speed: 1 },
   };
   /** XP để lên từ cấp `i + 1` sang cấp kế. */
   private xpTable: readonly number[] = [];
@@ -101,9 +104,12 @@ export class DifficultySystem {
     const { hp, damage } = POWER_CURVE;
     for (const rank of RANKS) {
       const growth = RANK_GROWTH[rank];
-      this.scales[rank].hp = this.stage.power * (hp.base + (evaluate(hp, this.pressure) - hp.base) * growth.hp);
+      const boost = RANK_BOOST[rank];
+      const power = this.stage.power * boost;
+      this.scales[rank].speed = boost;
+      this.scales[rank].hp = power * (hp.base + (evaluate(hp, this.pressure) - hp.base) * growth.hp);
       this.scales[rank].damage =
-        this.stage.power * (damage.base + (evaluate(damage, this.pressure) - damage.base) * growth.damage);
+        power * (damage.base + (evaluate(damage, this.pressure) - damage.base) * growth.damage);
     }
     this.scales.boss.hp *= this.stage.bossHp;
   }
