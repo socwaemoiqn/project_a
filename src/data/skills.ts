@@ -215,4 +215,5 @@ export const STARTING_SKILL: Readonly<Record<PresetId, SkillId>> = {
   spellCultivator: 'thanh_lien',
   phamNhan: 'ngu_kiem',
   bachBao: 'ngu_kiem',
+  hacBao: 'ngu_kiem',
 };

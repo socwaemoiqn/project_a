@@ -8,8 +8,8 @@ export type CharacterState = 'IDLE' | 'MOVE' | 'ATTACK' | 'BLOCK' | 'HIT' | 'CAS
 export type CharacterSubState = 'NONE' | 'BLOCK_IMPACT';
 /** Mọi thứ inspector có thể kích hoạt: tất cả trạng thái, cộng thêm sub-state của BLOCK. */
 export type TriggerAction = CharacterState | 'BLOCK_IMPACT';
-/** `swordCultivator` là Kiếm Tu, `spellCultivator` là Pháp Tu, `phamNhan` là Phàm Nhân, `bachBao` là Bạch Bào (hai nhân vật sau dùng sprite sheet). */
-export type PresetId = 'swordCultivator' | 'spellCultivator' | 'phamNhan' | 'bachBao';
+/** `swordCultivator` là Kiếm Tu, `spellCultivator` là Pháp Tu, `phamNhan` là Phàm Nhân, `bachBao` là Bạch Bào, `hacBao` là Hắc Bào (ba nhân vật sau dùng sprite sheet). */
+export type PresetId = 'swordCultivator' | 'spellCultivator' | 'phamNhan' | 'bachBao' | 'hacBao';
 
 /** Số lớn hơn thắng. Một trạng thái chỉ bị ngắt bởi trạng thái có ưu tiên cao hơn hẳn. */
 export const STATE_PRIORITY: Readonly<Record<CharacterState, number>> = {
@@ -227,13 +227,37 @@ export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
       scale: 2.5,
     },
   },
+  // Skin của Phàm Nhân: mọi chỉ số ảnh hưởng tới cân bằng phải giống hệt `phamNhan`, chỉ khác hình và màu.
+  hacBao: {
+    id: 'hacBao',
+    maxHp: 100,
+    moveSpeed: 4,
+    radius: 0.36,
+    attackMoveFactor: 0.35,
+    blockMoveFactor: 0.4,
+    blockReduction: 0.85,
+    iFrames: 0.6,
+    guardColor: 0xb4b8ff, // Không dùng đỏ, vì đỏ là màu vùng cảnh báo của quái
+    weapon: {
+      reach: 1.8,
+      halfArc: 1.1,
+      damage: 11,
+      slashColor: 0xc9ccff,
+      slam: { radius: 2.8, damage: 32, cooldown: 4, color: 0x8f8cff },
+    },
+    spriteSheet: {
+      image: '/assets/characters/vuong_lam_hac_bao/spritesheet.png',
+      data: '/assets/characters/vuong_lam_hac_bao/spritesheet.json',
+      scale: 2.65, // Ô chứa cả ngọn cờ cao hơn đầu, nên phải to hơn để người cao bằng Phàm Nhân
+    },
+  },
 };
 
 /** Nhân vật khi mở game. Phải nằm trong `SELECTABLE_PRESETS`. */
 export const DEFAULT_PRESET: PresetId = 'phamNhan';
 
 /** Nhân vật chọn được ở màn hình bắt đầu, theo thứ tự hiện. Chỉ còn một thì menu ẩn phần chọn. */
-export const SELECTABLE_PRESETS: readonly PresetId[] = ['phamNhan'];
+export const SELECTABLE_PRESETS: readonly PresetId[] = ['phamNhan', 'hacBao'];
 
 /** Mọi nhân vật, kể cả nhân vật đang ẩn. Chỉ dùng cho công cụ Debug. */
 export const PRESET_IDS = Object.keys(CHARACTER_PRESETS) as PresetId[];

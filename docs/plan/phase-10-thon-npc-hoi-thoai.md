@@ -7,7 +7,7 @@
 ## Hiện trạng
 
 - `RunFlow.phase` có `MENU`, `PLAYING`, `VICTORY` và `GAME_OVER`. Thôn cần thêm một phase riêng.
-- Nhân vật duy nhất đang mở là Phàm Nhân. Phàm Nhân và Bạch Bào (đang ẩn) dùng ảnh Vương Lâm (`vuong_lam_pham_nhan`, `vuong_lam_bach_bao`).
+- Đang mở Phàm Nhân và skin Hắc Bào (cùng chỉ số). Phàm Nhân, Hắc Bào và Bạch Bào (đang ẩn) dùng ảnh Vương Lâm (`vuong_lam_pham_nhan`, `vuong_lam_hac_bao`, `vuong_lam_bach_bao`).
 - Thứ tự dùng phím và nút cảm ứng hiện chỉ có chiến đấu, chưa có nút tương tác.
 
 Phase 8B đã làm bản đơn giản của phần 1, 3 và 4. Phase này mở rộng, không làm lại. Mục nào đã xong thì đánh dấu.
