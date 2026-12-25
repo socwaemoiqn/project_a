@@ -4,7 +4,7 @@ Những việc chưa xếp vào phase nào. Backlog riêng của từng phase n�
 
 ## Đã muốn làm, chưa xếp lịch
 
-- [ ] **Nhân vật khác nhau rõ hơn.** Hiện chỉ có Phàm Nhân, các nhân vật khác đang ẩn. Ba trong bốn nhân vật đang bắt đầu với Ngự Kiếm Thuật. Mỗi người nên có kỹ năng khởi đầu và nội tại riêng. Hợp làm cùng Phase 15, lúc nhân vật đổi được chiêu.
+- [ ] **Nhân vật khác nhau rõ hơn.** Hiện chỉ có Phàm Nhân và skin Hắc Bào, các nhân vật khác đang ẩn. Ba trong bốn nhân vật đang bắt đầu với Ngự Kiếm Thuật. Mỗi người nên có kỹ năng khởi đầu và nội tại riêng. Hợp làm cùng Phase 15, lúc nhân vật đổi được chiêu.
 - [ ] **Cộng hưởng kỹ năng.** Mang đúng một cặp thì có hiệu ứng mới, ví dụ phi kiếm dẫn sét khi có Thiên Lôi Phù. Bắt đầu với 3 cặp. Hợp làm cùng việc thêm kỹ năng.
 - [x] **Mở dần kỹ năng đặc biệt khi lên cấp.** Người dùng chốt ngày 2026-12-24, xong ở bản 0.28.0: chiêu riêng có sẵn, Giáng Long Chưởng ở cấp 3, Bát Hoang Lục Hợp ở cấp 5.
 - [ ] **Tối ưu và tạo thêm kỹ năng.** Phần tạo thêm đã chuyển vào [Phase 6B](phase-06b-kho-ky-nang.md). Phần tối ưu làm ở giai đoạn sau.
@@ -40,14 +40,14 @@ Máy chơi thử không làm được những việc này:
 
 - [ ] Nghe thử toàn bộ âm thanh, nhất là tiếng boss, thắng và thua của Phase 4.
 - [ ] Chơi trên điện thoại thật: độ mượt, nút bấm, phần tai thỏ che màn hình.
-- [ ] Một người chơi trọn Màn 1 dài 10 phút.
+- [ ] Một người chơi trọn Màn 1 dài 8 phút.
 
 ## Kỹ thuật
 
-- [ ] Đo cân bằng với nhiều ván hơn. Các số ở 0.16.1 lấy từ 2 ván mỗi màn nên còn dao động nhiều.
-- [ ] Theo dõi dung lượng. File JavaScript của bản build hiện khoảng 970 KB trước khi nén. Khi thêm truyện và map thì tải riêng từng phần.
+- [ ] Đo cân bằng với nhiều ván hơn. Ở 0.51.1, 12 ván Màn 1 với Phàm Nhân, Giáng Long Chưởng và Bát Hoang Lục Hợp: chết 27,8 lần mỗi 10 phút (mục tiêu 3 đến 14), hạ boss 95 giây (mục tiêu 35 đến 80). Người dùng chốt ngày 2026-12-25 là giữ độ khó này, nên lệch mức đó không phải lỗi.
+- [ ] Theo dõi dung lượng. File JavaScript của bản build hiện khoảng 1,2 MB trước khi nén (bản 0.51.1). Khi thêm truyện và map thì tải riêng từng phần.
 - [ ] Cho Playwright MCP dùng Edge (`--browser msedge` trong `.mcp.json`), vì máy đang dùng không tìm thấy Chrome.
-- [ ] Cân nhắc test tự động cho phần không cần hình ảnh: bản lưu, chỉ số, bảng rơi, nhiệm vụ. Hiện dự án chưa có test.
+- [ ] Cân nhắc test tự động cho phần không cần hình ảnh: bản lưu, chỉ số, bảng rơi, nhiệm vụ. Hiện chỉ có bài chơi thử qua trình duyệt (`npm run playtest`).
 
 ## Ghi chú
 

@@ -4,6 +4,12 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.51.2 - 2026-12-25 19:29 - Ấn cấm chế ở trong sân, lực đẩy không bị mất
+
+- [Sửa lỗi] Phá Diệt Cấm không còn đặt ấn ra ngoài sân khi bạn đứng gần mép, hoặc ra ngoài rào trận pháp lúc đánh boss.
+- [Sửa lỗi] Đòn nhẹ, như vết cháy của Hoả Cầu Thuật, không còn làm mất lực đẩy của đòn mạnh vừa trúng.
+- [Tài liệu] Cập nhật mục lục kế hoạch, backlog, Phase 5, 6 và 6B cho đúng với bản hiện tại.
+
 ## 0.51.1 - 2026-12-25 17:07 - Bát Hoang Lục Hợp chậm và rộng hơn
 
 - [Cân bằng] Bát Hoang Lục Hợp hồi chiêu 20 giây thay vì 10, sát thương nổ 120 thay vì 150.
