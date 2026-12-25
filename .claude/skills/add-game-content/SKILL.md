@@ -61,7 +61,7 @@ Quy tắc chung:
 
 ### Kỹ năng thường và tu vi
 
-- [ ] Kỹ năng: thêm một mục vào `skills.json`. Tu vi: thêm id vào `PassiveId` và mục trong `PASSIVES`. Trình biên dịch chỉ ra các bảng còn thiếu: hình trong `upgradeIcons.tsx`, chữ trong `locale.ts` (`upgrades` và `ultimates`).
+- [ ] Kỹ năng: thêm một mục vào `skills.json`. Khai báo cách mở trong `SKILL_UNLOCKS` của `src/data/unlocks.ts` (null là có sẵn). Tu vi: thêm id vào `PassiveId` và mục trong `PASSIVES`. Trình biên dịch chỉ ra các bảng còn thiếu: hình trong `upgradeIcons.tsx`, chữ trong `locale.ts` (`upgrades` và `ultimates`).
 - [ ] Kỹ năng phải có `ultimate` gắn với một tu vi. Nhiều kỹ năng dùng chung một tu vi được (thẻ tu vi nhắc kỹ năng đang có, chưa có cái nào thì nhắc hết), nhưng hãy chia đều cho các tu vi. Chỉ số mới muốn hiện trên thẻ thì thêm vào `SkillStat`.
 - [ ] Kỹ năng thuộc kiểu có sẵn (`type`: `projectile`, `orbit`, `pulse`, `lightning`, `boomerang`, `beam`, `fissure`, `meteor`, `seal`, `homing`) không cần sửa `src/engine/`. Kiểu mới cần khai báo trong `skills.ts` (interface và khuôn), một lớp con của `SkillBehavior` trong `systems/skills/` và một nhánh trong `createBehavior`; kiểu có hình riêng thì đưa hình vào `object` của lớp đó (hình phẳng trên sàn dùng `GroundDiscs`). Đừng tô kỹ năng của người chơi màu đỏ, vì đó là màu vùng báo đòn của quái.
 - [ ] Thêm màu `[data-skill='...']` trong `global.css`. **Trình biên dịch không phát hiện nếu bạn quên bước này.**

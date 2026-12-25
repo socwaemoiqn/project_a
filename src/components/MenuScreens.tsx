@@ -1,13 +1,14 @@
 /**
- * @file Các màn hình ngoài ván: bắt đầu (chọn nhân vật, màn và hai chiêu mang theo, kỷ lục, ô lưu, cài đặt, nhật ký thay đổi) và bảng tổng kết khi thắng hoặc thua.
+ * @file Các màn hình ngoài ván: bắt đầu (chọn nhân vật, màn và bộ kỹ năng, kỷ lục, ô lưu, cài đặt, nhật ký thay đổi) và bảng tổng kết khi thắng hoặc thua.
  * Hiện theo giai đoạn của `RunFlow`, gửi `cmd:start`, `cmd:restart`, `cmd:menu`. Bảng tạm dừng nằm ở `PauseOverlay`.
  */
 import { useEffect, useRef, useState } from 'react';
 import { version } from '../../package.json';
 import { DEFAULT_PRESET, SELECTABLE_PRESETS, type PresetId } from '../data/characterConfig';
 import type { Lang, Strings } from '../data/locale';
-import { DEFAULT_LOADOUT, type SpecialLoadout } from '../data/skills';
+import { DEFAULT_LOADOUT, SKILL_BAG_SIZE, SLOTTED_SPECIAL_IDS } from '../data/skills';
 import { STAGE_IDS, STAGES, type StageId } from '../data/stages';
+import type { CollectibleId } from '../data/unlocks';
 import type { EngineEvents, EventBus, RunSummary } from '../engine/core/EventBus';
 import type { RecordKind, RunRecord } from '../engine/core/SaveStore';
 import { ActionIcon } from './actionIcons';
@@ -21,6 +22,7 @@ import { SaveSlotsDialog } from './SaveSlotsDialog';
 import { SettingsDialog } from './SettingsDialog';
 import { JadeCorners, RecordTrophyIcon } from './TitleAssets';
 import { TitleMark } from './TitleMark';
+import { UpgradeIcon } from './upgradeIcons';
 
 interface MenuScreensProps {
   bus: EventBus;
@@ -54,8 +56,8 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
   const [stage, setStage] = useState<StageId>(flow.stage);
   const [save, setSave] = useState<EngineEvents['save:change'] | null>(null);
   const [dialog, setDialog] = useState<'slots' | 'settings' | 'changelog' | null>(null);
-  const [loadout, setLoadout] = useState<SpecialLoadout>(DEFAULT_LOADOUT);
-  /** Ô chiêu đang mở để chọn, null là hộp thoại đang đóng. */
+  const [kit, setKit] = useState<EngineEvents['loadout:change']>({ loadout: DEFAULT_LOADOUT, skills: [], unlocked: [] });
+  /** Bảng chọn bộ kỹ năng đang mở với ô chiêu này được chọn sẵn, null là đang đóng. */
   const [openSlot, setOpenSlot] = useState<0 | 1 | null>(null);
   const [isArenaReady, setIsArenaReady] = useState(false);
   /** Đã bấm bắt đầu nhưng sân chưa nạp xong. */
@@ -64,7 +66,7 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
 
   useEffect(() => bus.on('preset:change', (event) => setPreset(event.preset), { replay: true }), [bus]);
 
-  useEffect(() => bus.on('loadout:change', (event) => setLoadout(event.loadout), { replay: true }), [bus]);
+  useEffect(() => bus.on('loadout:change', setKit, { replay: true }), [bus]);
 
   useEffect(() => bus.on('save:change', setSave, { replay: true }), [bus]);
 
@@ -107,11 +109,18 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
           ))}
         </div>
         <div className="row loadout-row" role="group" aria-label={strings.loadout}>
-          {loadout.map((id, slot) => (
+          {kit.loadout.map((id, slot) => (
             <button key={slot} type="button" data-action={id} title={strings.loadout} onClick={() => setOpenSlot(slot === 0 ? 0 : 1)}>
               <kbd>{SLOT_LABELS[slot]}</kbd><ActionIcon id={id} />{strings[id]}
             </button>
           ))}
+        </div>
+        <div className="row loadout-row">
+          <button type="button" className="bag-button" title={strings.loadout} onClick={() => setOpenSlot(0)}>
+            {strings.skillSlots}
+            <span>{kit.skills.map((id) => <UpgradeIcon key={id} id={id} />)}</span>
+            {kit.skills.length}/{SKILL_BAG_SIZE}
+          </button>
         </div>
         {record ? (
           <div className="record-box">
@@ -137,13 +146,15 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
         <SaveSlotsDialog bus={bus} strings={strings} lang={lang} save={save} onClose={() => setDialog(null)} />
       )}
       {openSlot !== null && (
-        <LoadoutDialog bus={bus} strings={strings} loadout={loadout} initialSlot={openSlot} onClose={() => setOpenSlot(null)} />
+        <LoadoutDialog bus={bus} strings={strings} kit={kit} initialSlot={openSlot} onClose={() => setOpenSlot(null)} />
       )}
       {dialog === 'settings' && <SettingsDialog bus={bus} strings={strings} onClose={() => setDialog(null)} />}
       {dialog === 'changelog' && <ChangelogDialog strings={strings} lang={lang} onClose={() => setDialog(null)} />}
     </main>
   );
 }
+
+const isSpecial = (id: CollectibleId): id is (typeof SLOTTED_SPECIAL_IDS)[number] => SLOTTED_SPECIAL_IDS.some((special) => special === id);
 
 interface SummaryScreenProps {
   bus: EventBus;
@@ -181,6 +192,11 @@ function SummaryScreen({ bus, strings, lang, isVictory, summary }: SummaryScreen
           {summary.newRecords.length > 0 && (
             <p className="new-record">
               {strings.newRecord} {summary.newRecords.map((kind) => strings.recordKinds[kind]).join(', ')}
+            </p>
+          )}
+          {summary.unlocked.length > 0 && (
+            <p className="new-record">
+              {strings.newSkills} {summary.unlocked.map((id) => (isSpecial(id) ? strings[id] : strings.upgrades[id].name)).join(', ')}
             </p>
           )}
           {summary.isAssisted && <p>{strings.assisted}</p>}

@@ -11,6 +11,8 @@ async (page) => {
   const STAGE = null;
   /** Hai chiêu mang theo cho phím E và R, mã ở `SLOTTED_SPECIAL_IDS`. */
   const LOADOUT = ['dragon', 'bagua'];
+  /** Bộ kỹ năng thường mang vào màn, mã ở `SKILL_IDS`, tối đa `SKILL_BAG_SIZE`. Máy mở sẵn mọi kỹ năng trước khi chọn. */
+  const SKILLS = ['ngu_kiem', 'kiem_tran', 'thanh_lien', 'thien_loi', 'phong_luan', 'tich_diet_chi'];
   /** Bỏ cuộc sau chừng này giây đánh boss. */
   const BOSS_LIMIT = 240;
   const RUNS = 4;
@@ -44,13 +46,17 @@ async (page) => {
   });
   await page.waitForFunction(() => window.__engine);
 
-  const play = (plan) => page.evaluate(({ preset, mode, pacts, LOADOUT, stageId, stage, bossLimit }) => {
+  const play = (plan) => page.evaluate(({ preset, mode, pacts, LOADOUT, SKILLS, stageId, stage, bossLimit }) => {
     const e = window.__engine;
     e.bus.emit('cmd:settings', { isMuted: true });
     // Bất tử: hết máu thì đầy lại, nên đếm số lần đó là số lần chết.
     e.bus.emit('cmd:immortal', { isImmortal: true });
     e.bus.emit('cmd:preset', { preset });
+    e.saves.addMilestones(e.saves.activeSlot, ['stage:trial', 'stage:stage_1', 'champion:lang_vuong', 'champion:thach_vuong', 'champion:hon_vuong']);
+    e.run.openSlot();
+    e.bus.emit('cmd:preset', { preset });
     e.bus.emit('cmd:loadout', { loadout: LOADOUT });
+    e.bus.emit('cmd:skills', { skills: SKILLS });
     e.bus.emit('cmd:start', { stage: stageId });
     if (stage) e.difficulty.load(stage);
     const minutes = e.difficulty.durationMinutes;
@@ -182,7 +188,7 @@ async (page) => {
     bossDeaths = deaths - bossDeaths;
     const ultimates = Object.values(upgrades.skillLevels).filter((level) => level > 5).length;
     return { pacts: upgrades.pacts.length, chests, championSeconds, rows, marks, maxedAt, minutes, ultimates, bossSeconds, bossDeaths, skills: { ...upgrades.skillLevels } };
-  }, { ...plan, LOADOUT, stageId: STAGE_ID, stage: STAGE, bossLimit: BOSS_LIMIT });
+  }, { ...plan, LOADOUT, SKILLS, stageId: STAGE_ID, stage: STAGE, bossLimit: BOSS_LIMIT });
 
   const report = [];
   for (const plan of PLANS) {

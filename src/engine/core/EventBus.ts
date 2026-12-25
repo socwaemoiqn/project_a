@@ -15,6 +15,7 @@ import type { ActiveModifier, StatId } from '../../data/stats';
 import type { PactId, PassiveId, UpgradeChoice } from '../../data/upgrades';
 import type { SpriteEffectId } from '../../data/spriteEffects';
 import type { SkillId, SpecialLoadout, SpecialSkillId } from '../../data/skills';
+import type { CollectibleId } from '../../data/unlocks';
 import type { DamageEntry } from '../systems/DamageLedger';
 import type { RecordKind, SaveData } from './SaveStore';
 
@@ -58,7 +59,9 @@ export interface RunSummary {
   damage: readonly DamageEntry[];
   /** Kỷ lục vừa bị phá trong ván này. */
   newRecords: readonly RecordKind[];
-  /** Ván đã dùng công cụ Debug làm dễ đi, nên không được tính kỷ lục. */
+  /** Kỹ năng vừa mở trong ván này. */
+  unlocked: readonly CollectibleId[];
+  /** Ván đã dùng công cụ Debug làm dễ đi, nên không được tính kỷ lục và không mở kỹ năng. */
   isAssisted: boolean;
 }
 
@@ -77,8 +80,8 @@ export interface EngineEvents {
    */
   'skill:title': { title: CastKind | 'baguaBlast'; preset: PresetId; x: number; y: number };
   'preset:change': { preset: PresetId };
-  /** Hai chiêu đang gắn vào phím E và R. */
-  'loadout:change': { loadout: SpecialLoadout };
+  /** Hai chiêu đang gắn vào phím E và R, bộ kỹ năng thường mang vào màn (kỹ năng khởi đầu đứng đầu), và mọi thứ đã mở trong kho. */
+  'loadout:change': { loadout: SpecialLoadout; skills: readonly SkillId[]; unlocked: readonly CollectibleId[] };
   'settings:change': Readonly<Settings>;
   /** `slot` là ô đang dùng, đếm từ 0. Ô trống là null. `isPersistent` bằng false là trình duyệt không cho lưu. */
   'save:change': { slot: number; slots: readonly (SaveData | null)[]; isPersistent: boolean };
@@ -159,6 +162,8 @@ export interface EngineEvents {
   'cmd:preset': { preset: PresetId };
   /** Chọn hai chiêu mang theo. Chỉ có tác dụng ở màn hình bắt đầu, và được lưu khi vào ván. */
   'cmd:loadout': { loadout: SpecialLoadout };
+  /** Chọn bộ kỹ năng thường, cùng điều kiện với `cmd:loadout`. Engine tự thêm kỹ năng khởi đầu và bỏ thứ còn khoá. */
+  'cmd:skills': { skills: readonly SkillId[] };
   /** Chỉ cần gửi phần muốn đổi. Tự lưu. */
   'cmd:settings': Partial<Settings>;
   /** Chuyển sang ô lưu khác. Chỉ có tác dụng ở màn hình bắt đầu. */

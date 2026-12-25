@@ -22,7 +22,23 @@ Người dùng đồng ý hướng này ngày 2026-12-24. Danh sách chiêu mớ
 - Thêm 2 chiêu đặc biệt: **Định Thân Thuật** (vòng khí phủ cả sân đi được, giữ quái 3 giây rồi trừ 30% máu tối đa; boss và tinh anh 1,5 giây, 20% máu hiện tại; hồi 15 giây, ban đầu là 20) và **Hoán Vũ** (mưa 10 giây, nhân vật nhanh hơn 40%, quái chậm 35%, boss chậm 15%, quái nhận thêm 25% sát thương; hồi 15 giây từ lúc tạnh). Boss đang tung tuyệt kỹ thì không bị giữ.
 - Thêm 5 kỹ năng thường, mỗi cái có dạng tối thượng: Tịch Diệt Chỉ (Hoàng Tuyền Chỉ), Địa Liệt (Sơn Băng), Hoả Cầu Thuật (Phần Thiên Hoả Vũ), Phá Diệt Cấm (Sinh Tử Cấm), Luyện Hồn (Toả Hồn). Tát Đậu Thành Binh để sau.
 - Làm ba đợt, người dùng xem hình xong mới sang đợt sau: đợt 1 là quái, bảng chọn chiêu và hai chiêu đặc biệt (**xong ở 0.47.0**); đợt 2 là Tịch Diệt Chỉ và Địa Liệt (**xong ở 0.48.0**, tối thượng đi cùng Tĩnh Tâm Quyết và Kim Thân); đợt 3 là Hoả Cầu Thuật, Phá Diệt Cấm và Luyện Hồn (**xong ở 0.49.0**, tối thượng đi cùng Kiếm Ý, và hai tu vi tốc độ chạy, tầm nhặt).
-- Mở khoá dần, chọn 6 kỹ năng thường và học 4 mỗi ván làm sau ba đợt này. Trước mắt cả bốn chiêu đặc biệt đều mở sẵn.
+- Học 4 kỹ năng mỗi ván xong ở 0.50.0. Kho mở dần và bảng chọn 6 kỹ năng thường xong ở 0.52.0, theo các quyết định sau:
+
+| Cách mở | Nhận được |
+| --- | --- |
+| Có sẵn | Ngự Kiếm Thuật, Hộ Thân Kiếm Trận, Thanh Liên Trận, Thiên Lôi Phù, Phong Hoả Luân, Giáng Long Chưởng, Bát Hoang Lục Hợp |
+| Hạ Huyết Lang Vương | Hoả Cầu Thuật |
+| Hạ Thạch Ma Vương | Địa Liệt |
+| Hạ U Hồn Vương | Luyện Hồn |
+| Thắng Màn thử | Tịch Diệt Chỉ, Định Thân Thuật |
+| Thắng Màn 1 | Phá Diệt Cấm, Hoán Vũ |
+
+- Hạ tinh anh rồi thua ván vẫn được mở. Ván có dùng lệnh Debug thì không.
+- Ô lưu có từ trước 0.52.0 giữ nguyên kỷ lục và có sẵn mọi kỹ năng.
+- Kỹ năng khởi đầu của nhân vật luôn chiếm 1 trong 6 ô. Để trống ô vẫn vào màn được.
+- Chỉ đo cân bằng của các bộ và báo số, không tự chỉnh độ khó.
+- Người dùng yêu cầu không viết cứng: cách mở là dữ liệu trong `src/data/unlocks.ts`, bản lưu chỉ nhớ mốc đã đạt. Mở map (Phase 8), nhân vật và skin (Phase 9A), chiêu theo đột phá (Phase 15) dùng lại `MILESTONES`.
+- Tàn Dạ, Lưu Nguyệt và việc tách chiêu theo kiểu để lại sau, vì chưa duyệt cách đánh.
 
 ## Hiện trạng
 
@@ -44,7 +60,7 @@ Người dùng đồng ý hướng này ngày 2026-12-24. Danh sách chiêu mớ
 | Mỗi ván học 4 kỹ năng thay vì 3 | Người chơi mạnh hơn về cuối màn, hoặc cấp bị chia mỏng nên khó lên tối thượng | Đo lại độ khó và nhịp lên cấp bằng máy chơi thử |
 | Khoá bớt kỹ năng đang có | Người chơi mới ít lựa chọn, màn đầu khó hơn | Giữ cả 5 kỹ năng thường hiện có là mở sẵn |
 
-- [ ] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
+- [x] Đã thảo luận với người dùng ngày 2026-12-25, quyết định ghi ở "Chốt ngày 2026-12-25". Tàn Dạ và Lưu Nguyệt phải bàn riêng.
 
 ## Checklist theo thứ tự
 
@@ -56,17 +72,17 @@ Người dùng đồng ý hướng này ngày 2026-12-24. Danh sách chiêu mớ
 
 ### 2. Kho kỹ năng và bản lưu
 - [x] Tăng `SKILL_SLOTS` từ 3 lên 4, HUD hiện đủ 4 ô, rồi đo lại cân bằng (skill `balance-game`).
-- [ ] Khai báo trong dữ liệu cách mở của từng kỹ năng: có sẵn, thắng màn, hạ boss, qua chương. Điều kiện qua chương chỉ dùng được khi đã có chương (Phase 8B và 12).
-- [ ] Lưu kho kỹ năng và bộ đã chọn bằng mã ổn định trong `SaveStore`, có bước chuyển đổi bản cũ.
-- [ ] Mã không còn tồn tại hoặc chưa mở thì bỏ khỏi bộ và điền kỹ năng mặc định.
-- [ ] Mở kỹ năng mới thì báo ở bảng tổng kết. Ván có dùng lệnh Debug không mở được.
+- [x] Khai báo trong dữ liệu cách mở của từng kỹ năng: có sẵn, thắng màn, hạ boss, qua chương. Điều kiện qua chương chỉ dùng được khi đã có chương (Phase 8B và 12).
+- [x] Lưu kho kỹ năng (các mốc đã đạt) và bộ đã chọn bằng mã ổn định trong `SaveStore`, có bước chuyển đổi bản cũ.
+- [x] Mã không còn tồn tại hoặc chưa mở thì bỏ khỏi bộ. Hai ô E, R về bộ mặc định, còn ô kỹ năng thường để trống.
+- [x] Mở kỹ năng mới thì báo ở bảng tổng kết. Ván có dùng lệnh Debug không mở được.
 
 ### 3. Bảng chọn trước màn
-- [ ] Đọc skill `ui-style`. Bảng có 2 ô đặc biệt, 6 ô thường và danh sách kho. Kho chưa đủ 6 thì để trống ô vẫn vào màn được.
-- [ ] Mỗi kỹ năng hiện hình, mô tả ngắn, dạng tối thượng. Kỹ năng còn khoá hiện cách mở.
-- [ ] Mở ra là có sẵn bộ lần trước, bấm một nút là vào màn.
-- [ ] Thẻ lên cấp chỉ bốc trong bộ đã chọn.
-- [ ] Bài chơi thử tự động đi qua được bảng chọn.
+- [x] Đọc skill `ui-style`. Bảng có 2 ô đặc biệt, 6 ô thường và danh sách kho. Kho chưa đủ 6 thì để trống ô vẫn vào màn được.
+- [x] Mỗi kỹ năng hiện hình, mô tả ngắn, dạng tối thượng. Kỹ năng còn khoá hiện cách mở.
+- [x] Mở ra là có sẵn bộ lần trước, bấm một nút là vào màn.
+- [x] Thẻ lên cấp chỉ bốc trong bộ đã chọn.
+- [x] Bài chơi thử tự động đi qua được bảng chọn.
 
 ### 4. Đợt chiêu mới đầu tiên
 
@@ -97,12 +113,25 @@ Chưa duyệt. Cách đánh của từng chiêu sẽ viết và bàn khi bắt �
 - Vào màn với bộ cũ chỉ tốn một lần bấm.
 - Các bộ được đo đều đạt mục tiêu của máy chơi thử.
 
+## Đo cân bằng ở 0.52.0
+
+Máy chơi thử, Màn 1, Phàm Nhân, Giáng Long Chưởng và Bát Hoang Lục Hợp. Mục tiêu là chết 3 đến 14 lần mỗi 10 phút và hạ boss trong 35 đến 80 giây. Mỗi bộ chỉ 4 đến 12 ván nên số còn dao động nhiều.
+
+| Bộ kỹ năng thường | Số ván | Chết mỗi 10 phút | Hạ boss (giây) |
+| --- | --- | --- | --- |
+| Trước 0.52.0, bốc từ cả 10 | 12 | 27,8 | 95 |
+| 5 kỹ năng có sẵn | 4 | 22,8 | 86 |
+| 6 kỹ năng tự điền của ô lưu cũ | 12 | 24,3 | 116 |
+| Ngự Kiếm Thuật và 5 kỹ năng mới | 8 | 27,0 | 94 |
+| Chỉ 4: Ngự Kiếm Thuật, Hoả Cầu Thuật, Thiên Lôi Phù, Luyện Hồn | 8 | 15,9 | 85 |
+
+Bộ 5 hoặc 6 kỹ năng khó ngang trước. Bộ gọn 4 kỹ năng dễ hơn rõ, vì thẻ dồn vào ít thứ hơn. Độ khó giữ nguyên theo quyết định của người dùng.
+
 ## Cần chốt
 
 | Câu hỏi | Gợi ý |
 | --- | --- |
-| Kỹ năng khởi đầu của nhân vật có bắt buộc nằm trong bộ không | Có, chiếm 1 trong 6 ô, để mỗi nhân vật vẫn khác nhau |
-| Kỹ năng nào mở bằng việc gì | Chốt sau khi duyệt danh sách chiêu |
+| Tàn Dạ và Lưu Nguyệt đánh thế nào, mở bằng việc gì | Bàn khi bắt đầu mục 4 |
 
 ## Backlog của phase
 

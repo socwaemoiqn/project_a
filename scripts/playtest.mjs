@@ -1520,6 +1520,8 @@ test('mô tả và mẹo chơi: rê chuột hiện mô tả, chiêu vừa mở c
   await page.evaluate(() => engine.bus.emit('cmd:restart', {}));
   await page.waitForSelector('.slot-info', { state: 'detached' });
   await page.mouse.move(400, 200);
+  // `GameTips` nhận ra ván mới ở nhịp telemetry kế tiếp và xoá hàng chờ, nên lên cấp phải sau nhịp đó.
+  await page.waitForFunction(() => engine.difficulty.time > 0.3);
   await page.evaluate(() => { engine.player.invulnerable = 1e6; });
   await page.evaluate(() => {
     engine.events.emit('xp:collected', engine.upgrades.xpNeeded + engine.difficulty.xpNeeded(2));
@@ -1574,6 +1576,7 @@ test('cỡ HUD: mọi phần phóng theo, bám đúng mép, không tràn màn h�
 
 test('mẹo chơi: đổi chiêu ở menu thì chỉ nhắc chiêu đang mang, bật tắt giữa ván không hiện lại mẹo cũ', async (page) => {
   await page.waitForTimeout(500);
+  await openCollection(page);
   await page.evaluate(() => engine.bus.emit('cmd:loadout', { loadout: ['freeze', 'rain'] }));
   await page.evaluate(() => engine.bus.emit('cmd:start', { stage: 'stage_1' })); // Màn thử quá ngắn để hiện vài mẹo.
   await page.evaluate(() => {
@@ -1807,15 +1810,23 @@ test('lưu: đổi ô, xoá ô, cài đặt còn nguyên', async (page) => {
   assert.equal((await saved(page, 'settings')).data.volume, 0.5);
 });
 
+/** Ô lưu đầu tiên đạt mọi mốc, nên mọi kỹ năng trong kho đều mở. */
+const openCollection = (page) => page.evaluate(() => {
+  engine.saves.addMilestones(0, ['stage:trial', 'stage:stage_1', 'champion:lang_vuong', 'champion:thach_vuong', 'champion:hon_vuong']);
+  engine.run.openSlot();
+});
+
 /** Vào ván với hai chiêu này ở E và R, đã mở cả hai. */
 const startWith = async (page, loadout) => {
+  await openCollection(page);
   await page.evaluate((pair) => engine.bus.emit('cmd:loadout', { loadout: pair }), loadout);
   await start(page);
   await unlockSpecials(page);
 };
 
 test('chọn chiêu: đổi ở menu, hai ô không trùng, vào ván đúng phím, tải lại vẫn nhớ, ô lưu cũ dùng bộ mặc định', async (page) => {
-  const row = () => page.locator('.loadout-row button').evaluateAll((slots) => slots.map((slot) => slot.dataset.action));
+  const row = () => page.locator('.loadout-row button[data-action]').evaluateAll((slots) => slots.map((slot) => slot.dataset.action));
+  await openCollection(page);
   assert.deepEqual(await row(), ['dragon', 'bagua']);
   await page.locator('.loadout-row button').first().click();
   // Bấm chiêu đang ở ô kia thì hai ô đổi chỗ.
@@ -1851,6 +1862,102 @@ test('chọn chiêu: đổi ở menu, hai ô không trùng, vào ván đúng ph�
   await page.reload();
   await openGame(page);
   assert.deepEqual(await row(), ['dragon', 'bagua']);
+});
+
+test('kho kỹ năng: người mới còn khoá, hạ tinh anh và thắng màn thì mở, bảng tổng kết báo, tải lại vẫn nhớ', async (page) => {
+  const kit = () => look(page, () => ({ bag: [...engine.upgrades.bag], milestones: [...engine.run.milestones] }));
+  assert.deepEqual(await kit(), { bag: ['ngu_kiem', 'kiem_tran', 'thanh_lien', 'thien_loi', 'phong_luan'], milestones: [] });
+  await page.locator('.bag-button').click();
+  assert.equal(await page.locator('.loadout-lock').count(), 7);
+  // Bấm thứ còn khoá không có tác dụng, và engine cũng không nhận.
+  await page.locator('.loadout-list [data-action="freeze"]').click({ force: true });
+  await page.locator('.loadout-list [data-skill="hoa_cau"]').click({ force: true });
+  await page.evaluate(() => {
+    engine.bus.emit('cmd:loadout', { loadout: ['freeze', 'rain'] });
+    engine.bus.emit('cmd:skills', { skills: ['ngu_kiem', 'kiem_tran', 'thanh_lien', 'thien_loi', 'phong_luan', 'hoa_cau'] });
+  });
+  assert.deepEqual(await look(page, () => [...engine.upgrades.loadout]), ['dragon', 'bagua']);
+  assert.equal((await kit()).bag.length, 5);
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await openGame(page);
+
+  // Hạ Huyết Lang Vương rồi thua: vẫn mở được Hoả Cầu Thuật. Mốc được ghi ngay, không chờ hết ván.
+  await start(page);
+  await page.evaluate(() => {
+    engine.champions.summon();
+    window.drive(1 / 60);
+    const king = engine.enemies.active.find((enemy) => enemy.championId === 'lang_vuong');
+    engine.combat.hurt(king, { damage: 1e6, knockback: 0, directionX: 1, directionZ: 0 }, 'slash');
+    window.drive(1 / 60);
+  });
+  assert.deepEqual((await saved(page, 'slot-1')).data.milestones, ['champion:lang_vuong']);
+  await lose(page);
+  assert.match(await page.locator('.summary').innerText(), /Kỹ năng vừa mở: Hoả Cầu Thuật/);
+  await page.reload();
+  await openGame(page);
+  // Chưa tự chọn bộ lần nào thì kỹ năng mới vào luôn ô còn trống.
+  assert.deepEqual((await kit()).bag, ['ngu_kiem', 'kiem_tran', 'thanh_lien', 'thien_loi', 'phong_luan', 'hoa_cau']);
+
+  await start(page);
+  await win(page);
+  assert.match(await page.locator('.summary').innerText(), /Tịch Diệt Chỉ, Định Thân Thuật/);
+  assert.deepEqual((await saved(page, 'slot-1')).data.milestones, ['champion:lang_vuong', 'stage:trial']);
+});
+
+test('kho kỹ năng: ván dùng Debug không mở, ô lưu cũ giữ đủ kỹ năng và kỷ lục', async (page) => {
+  await start(page);
+  await page.evaluate(() => {
+    engine.bus.emit('cmd:champion', {});
+    window.drive(1 / 60);
+    const king = engine.enemies.active.find((enemy) => enemy.championId);
+    engine.combat.hurt(king, { damage: 1e6, knockback: 0, directionX: 1, directionZ: 0 }, 'slash');
+    window.drive(1 / 60);
+  });
+  assert.deepEqual((await saved(page, 'slot-1')).data.milestones, []);
+  await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ version: 1, data: {
+    preset: 'phamNhan', stage: 'trial', loadout: ['freeze', 'rain'], playedAt: 5,
+    records: { trial: { phamNhan: { wins: 1, fastestWin: 100, longestRun: 100, mostKills: 9 } } },
+  } })), `${PREFIX}slot-1`);
+  await page.reload();
+  await openGame(page);
+  const old = await look(page, () => ({ slot: engine.saves.loadSlot(0), loadout: [...engine.upgrades.loadout], bag: engine.upgrades.bag.length }));
+  assert.deepEqual([old.loadout, old.bag, old.slot.milestones.length, old.slot.records.trial.phamNhan.wins], [['freeze', 'rain'], 6, 5, 1]);
+  await page.locator('.bag-button').click();
+  assert.equal(await page.locator('.loadout-lock').count(), 0);
+});
+
+test('bộ kỹ năng thường: đầy thì phải bỏ bớt, không bỏ được kỹ năng khởi đầu, thẻ chỉ bốc trong bộ, tải lại vẫn nhớ', async (page) => {
+  await openCollection(page);
+  const bag = () => look(page, () => [...engine.upgrades.bag]);
+  const card = (id) => page.locator(`.bag-list [data-skill="${id}"]`);
+  await page.locator('.bag-button').click();
+  await card('hoa_cau').click({ force: true });
+  await card('ngu_kiem').click({ force: true });
+  assert.deepEqual(await bag(), ['ngu_kiem', 'kiem_tran', 'thanh_lien', 'thien_loi', 'phong_luan', 'tich_diet_chi']);
+  for (const id of ['kiem_tran', 'thanh_lien', 'thien_loi', 'phong_luan', 'tich_diet_chi']) await card(id).click();
+  await card('hoa_cau').click();
+  await card('luyen_hon').click();
+  const chosen = ['ngu_kiem', 'hoa_cau', 'luyen_hon'];
+  assert.deepEqual(await bag(), chosen);
+  await page.keyboard.press('Escape');
+  await start(page);
+  const offered = await page.evaluate(() => {
+    const ids = new Set();
+    for (let i = 0; i < 300; i++) {
+      engine.upgrades.pending = 1;
+      for (const { kind, id } of engine.upgrades.roll()) if (kind === 'skill') ids.add(id);
+    }
+    engine.upgrades.pending = 0;
+    return [...ids].sort();
+  });
+  assert.deepEqual(offered, [...chosen].sort());
+  // Giữa ván thì không đổi bộ được.
+  await page.evaluate(() => engine.bus.emit('cmd:skills', { skills: ['kiem_tran'] }));
+  assert.deepEqual(await bag(), chosen);
+  await page.reload();
+  await openGame(page);
+  assert.deepEqual(await bag(), chosen);
 });
 
 test('Định Thân Thuật: giữ quái 3 giây và boss 1,5 giây, hết giờ mất đúng phần máu, boss đang tung tuyệt kỹ thì không giữ được', async (page) => {

@@ -4,6 +4,13 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.52.0 - 2026-12-25 19:49 - Kho kỹ năng và chọn bộ trước màn
+
+- [Tính năng] Kho kỹ năng mở dần: hạ từng tinh anh, thắng Màn thử và thắng Màn 1 để mở năm kỹ năng thường, Định Thân Thuật và Hoán Vũ. Hạ tinh anh rồi thua ván vẫn được mở, và bảng tổng kết báo kỹ năng vừa mở.
+- [Tính năng] Trước màn chọn tối đa 6 kỹ năng thường, kỹ năng khởi đầu luôn có mặt. Thẻ lên cấp chỉ ra kỹ năng trong bộ này, và game nhớ bộ đã chọn.
+- [Tính năng] Ô lưu cũ giữ nguyên kỷ lục và có sẵn mọi kỹ năng. Muốn mở dần từ đầu thì chơi ở ô lưu mới.
+- [Tài liệu] Ghi các quyết định của Phase 6B, và cách khai báo mốc mở kỹ năng.
+
 ## 0.51.2 - 2026-12-25 19:29 - Ấn cấm chế ở trong sân, lực đẩy không bị mất
 
 - [Sửa lỗi] Phá Diệt Cấm không còn đặt ấn ra ngoài sân khi bạn đứng gần mép, hoặc ra ngoài rào trận pháp lúc đánh boss.

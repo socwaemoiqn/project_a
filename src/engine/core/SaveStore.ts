@@ -6,8 +6,9 @@
 import { DEFAULT_PRESET, PRESET_IDS, type PresetId } from '../../data/characterConfig';
 import { LOCALES, type Lang } from '../../data/locale';
 import { DEFAULT_SETTINGS, SAVE_SLOTS, SETTING_RANGES, type Settings, type SettingSlider } from '../../data/settings';
-import { DEFAULT_LOADOUT, SLOTTED_SPECIAL_IDS, type SpecialLoadout } from '../../data/skills';
+import { DEFAULT_LOADOUT, SKILL_IDS, SLOTTED_SPECIAL_IDS, type SkillId, type SpecialLoadout } from '../../data/skills';
 import { DEFAULT_STAGE, STAGE_IDS, type StageId } from '../../data/stages';
+import { MILESTONE_IDS, type MilestoneId } from '../../data/unlocks';
 
 /** Nơi cất chuỗi theo khoá. Bản đóng gói Capacitor hoặc WebView2 chỉ cần thay lớp này. */
 export interface KeyValueStorage {
@@ -34,6 +35,10 @@ export interface SaveData {
   preset: PresetId;
   stage: StageId;
   loadout: SpecialLoadout;
+  /** Bộ kỹ năng thường người chơi đã chọn. Null là chưa tự chọn lần nào, xem `fitSkills`. */
+  skills: readonly SkillId[] | null;
+  /** Các mốc đã đạt. Kỹ năng nào đã mở thì suy ra từ đây, không lưu riêng. */
+  milestones: readonly MilestoneId[];
   /** Thời điểm chơi gần nhất, tính bằng mili giây như `Date.now()`. */
   playedAt: number;
   records: Partial<Record<StageId, Partial<Record<PresetId, RunRecord>>>>;
@@ -61,7 +66,12 @@ const BACKUP_SUFFIX = '.backup';
  * Phần tử thứ i nâng dữ liệu từ phiên bản i + 1 lên i + 2, nên phiên bản hiện tại là số phần tử cộng 1. Đổi tên hoặc đổi
  * nghĩa một trường, hay đổi một mã trong `src/data/`, thì thêm vào cuối. Không sửa hoặc xoá phần tử đã phát hành.
  */
-const SLOT_MIGRATIONS: readonly Migration[] = [];
+const SLOT_MIGRATIONS: readonly Migration[] = [
+  // Trước 0.52.0 mọi kỹ năng đều có sẵn, nên ô lưu cũ được tính là đã đạt mọi mốc lúc đó và không mất kỹ năng nào.
+  (data) => ({
+    ...data, milestones: ['stage:trial', 'stage:stage_1', 'champion:lang_vuong', 'champion:thach_vuong', 'champion:hon_vuong'],
+  }),
+];
 const SETTINGS_MIGRATIONS: readonly Migration[] = [];
 
 const slotKey = (slot: number): string => `${PREFIX}slot-${slot + 1}`;
@@ -73,6 +83,10 @@ const readNumber = (value: unknown, fallback: number, min = 0, max = Infinity): 
 
 const readId = <T extends string>(value: unknown, ids: readonly T[], fallback: T): T =>
   ids.find((id) => id === value) ?? fallback;
+
+/** Giữ những mã còn tồn tại theo đúng thứ tự đã lưu, bỏ mã lạ và mã trùng. */
+const readIds = <T extends string>(value: unknown, ids: readonly T[]): T[] =>
+  (Array.isArray(value) ? [...new Set(value.flatMap((entry: unknown) => ids.find((id) => id === entry) ?? []))] : []);
 
 /** Ô lưu cũ chưa có bộ chiêu, hoặc có mã lạ hay hai chiêu trùng nhau, thì về bộ mặc định. */
 function readLoadout(value: unknown): SpecialLoadout {
@@ -123,10 +137,14 @@ function readSave(data: Fields): SaveData {
     preset: readId(data.preset, PRESET_IDS, DEFAULT_PRESET),
     stage: readId(data.stage, STAGE_IDS, DEFAULT_STAGE),
     loadout: readLoadout(data.loadout),
+    skills: Array.isArray(data.skills) ? readIds(data.skills, SKILL_IDS) : null,
+    milestones: readIds(data.milestones, MILESTONE_IDS),
     playedAt: readNumber(data.playedAt, 0),
     records,
   };
 }
+
+const emptySave = (): SaveData => readSave({});
 
 /** `localStorage`. Bị chặn hoặc hết chỗ thì giữ tạm trong bộ nhớ, để game vẫn chạy tới khi đóng trang. */
 class BrowserStorage implements KeyValueStorage {
@@ -223,15 +241,20 @@ export class SaveStore {
     this.storage.remove(slotKey(slot) + BACKUP_SUFFIX);
   }
 
-  /** Nhớ nhân vật, màn và hai chiêu vừa chọn. Ô trống thì được tạo ở đây. */
-  rememberChoice(slot: number, choice: Pick<SaveData, 'preset' | 'stage' | 'loadout'>): void {
-    const records = this.loadSlot(slot)?.records ?? {};
-    this.writeSlot(slot, { ...choice, playedAt: Date.now(), records });
+  /** Nhớ nhân vật, màn và bộ kỹ năng vừa chọn. Ô trống thì được tạo ở đây. */
+  rememberChoice(slot: number, choice: Pick<SaveData, 'preset' | 'stage' | 'loadout' | 'skills'>): void {
+    this.writeSlot(slot, { ...(this.loadSlot(slot) ?? emptySave()), ...choice, playedAt: Date.now() });
+  }
+
+  /** Ghi thêm các mốc vừa đạt. */
+  addMilestones(slot: number, reached: readonly MilestoneId[]): void {
+    const save = this.loadSlot(slot) ?? emptySave();
+    this.writeSlot(slot, { ...save, milestones: [...new Set([...save.milestones, ...reached])] });
   }
 
   /** Ghi kết quả một ván. Trả về những kỷ lục vừa bị phá. */
   recordRun(slot: number, { stage, preset, isVictory, seconds, kills }: RunResult): RecordKind[] {
-    const save = this.loadSlot(slot) ?? { preset, stage, loadout: DEFAULT_LOADOUT, playedAt: 0, records: {} };
+    const save = this.loadSlot(slot) ?? { ...emptySave(), preset, stage };
     const old = save.records[stage]?.[preset] ?? { wins: 0, fastestWin: null, longestRun: 0, mostKills: 0 };
     const broken: RecordKind[] = [];
     const next = { ...old };

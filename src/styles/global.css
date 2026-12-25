@@ -684,7 +684,7 @@ body,
   flex-shrink: 0;
   width: 18px;
   height: 18px;
-  fill: var(--icon);
+  fill: var(--icon, var(--accent));
 }
 
 .loadout-row kbd,
@@ -776,6 +776,74 @@ body,
   margin: 0;
   font-size: 14px;
   line-height: 1.4;
+}
+
+/* Bộ kỹ năng thường: một hàng hình ở menu, và các ô cùng danh sách trong bảng chọn. */
+.bag-button > span {
+  display: flex;
+  gap: 5px;
+}
+
+.loadout-columns {
+  display: grid;
+  grid-template-columns: 4fr 7fr;
+  gap: 16px 28px;
+}
+
+.loadout-columns h2 {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 10px;
+  font-size: 16px;
+  color: var(--accent);
+}
+
+.loadout-columns .bag-slots {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.bag-slots > span {
+  min-height: 44px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+}
+
+.bag-list {
+  grid-template-columns: 1fr 1fr;
+}
+
+.bag-list li,
+.bag-list button {
+  height: 100%;
+}
+
+.bag-list button {
+  align-content: start;
+}
+
+.loadout-list button[aria-disabled='true'] {
+  cursor: default;
+}
+
+.loadout-list button[aria-disabled='true']:not([data-equipped]) {
+  opacity: 0.6;
+}
+
+.loadout-list .loadout-lock {
+  color: var(--accent);
+}
+
+.bag-note {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+@media (max-width: 768px) {
+  .loadout-columns,
+  .bag-list {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Đổi ngôn ngữ: hai nửa của một viên liền khối, giống nhau ở menu và cài đặt. */
