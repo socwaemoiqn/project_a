@@ -53,6 +53,7 @@ async function openGame(page) {
         engine.run.closeChest();
         engine.simulate(1 / 60);
       }
+      engine.intro.reset(); // `simulate` đã chạy qua cảnh boss xuất hiện.
       engine.lastTime = performance.now();
       engine.frame = requestAnimationFrame(engine.tick);
     };
@@ -60,9 +61,24 @@ async function openGame(page) {
   await page.waitForFunction(() => window.engine);
 }
 
-const start = async (page) => {
+/** Vào màn này rồi đợi sân nạp xong. */
+const startStage = async (page, stage) => {
+  await page.evaluate((id) => engine.bus.emit('cmd:start', { stage: id }), stage);
+  await page.waitForFunction((id) => engine.run.phase === 'PLAYING' && engine.run.stage === id, stage);
+  await page.waitForSelector('.battle-hud', { state: 'attached' });
+};
+/** Phần lớn các bài chạy ở Luyện tập, vì nó ngắn và có đủ loại quái. */
+const start = (page) => startStage(page, STAGE);
+/** Bấm nút Bắt đầu, vào màn đang chọn ở menu. */
+const pressStart = async (page) => {
   await page.click('.start-menu .primary');
   await page.waitForFunction(() => window.engine.run.phase === 'PLAYING');
+};
+/** Mở bảng chọn map rồi bấm vào một vùng, và một map trong vùng đó nếu có. */
+const chooseStage = async (page, region, stage) => {
+  await page.click('.stage-button');
+  await page.click(`[data-region="${region}"]`);
+  if (stage) await page.click(`[data-stage="${stage}"]`);
 };
 /** Lên thẳng cấp mở đủ kỹ năng đặc biệt, không qua chọn thẻ. */
 const unlockSpecials = (page) => page.evaluate(() => {
@@ -159,9 +175,9 @@ test('skin: chọn Hắc Bào ở menu, đủ ảnh, chỉ số giống Phàm Nh
   assert.equal((await read()).id, 'hacBao');
 });
 
-test('sân: nạp được sân hậu sơn, file hỏng thì giữ sân vẽ bằng code', async (page) => {
+test('sân: nạp được sân hậu sơn, file hỏng thì báo, thử lại được, hoặc chơi với sân vẽ bằng code', async (page) => {
   const arena = () => look(page, () => engine.arena.group.children.map(({ name, children }) => ({ name, parts: children.length })));
-  await page.waitForFunction(() => engine.arena.group.getObjectByName('arenaModel'));
+  await start(page);
   // Sân cũ phải được gỡ hẳn, còn lại sàn, trận đồ, nền đất, bóng bake sẵn và một nhóm vật thể.
   assert.deepEqual(await arena(), [{ name: 'arenaModel', parts: 5 }]);
   const names = await look(page, () => ['stone', 'bamboo', 'leaves', 'grass', 'glow'].filter((name) => !engine.arena.group.getObjectByName(name)));
@@ -169,13 +185,22 @@ test('sân: nạp được sân hậu sơn, file hỏng thì giữ sân vẽ b�
 
   // File hỏng chứ không chặn hẳn, vì lỗi mạng sẽ tự hiện trong console.
   await page.route('**/props.glb', (route) => route.fulfill({ body: 'broken' }));
-  let isWarned = false;
-  page.on('console', (message) => { isWarned ||= message.text().includes('keeping the drawn arena'); });
   await openGame(page);
-  for (let i = 0; i < 150 && !isWarned; i++) await page.waitForTimeout(100);
-  assert.ok(isWarned, 'không thấy cảnh báo giữ sân cũ');
+  const enter = () => page.evaluate((stage) => engine.bus.emit('cmd:start', { stage }), STAGE);
+  await enter();
+  await page.click('.loading-actions button:last-child');
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING');
+  assert.equal(await page.locator('.loading-screen').count(), 0);
   assert.ok((await arena())[0].parts > 20);
-  await start(page); // Vẫn chơi được với sân cũ.
+  // Về menu rồi vào lại: hết hỏng thì bấm Thử lại là có sân thật.
+  await page.evaluate(() => engine.bus.emit('cmd:menu', {}));
+  await enter();
+  await page.waitForSelector('.loading-actions');
+  assert.equal(await look(page, () => engine.run.phase), 'MENU');
+  await page.unroute('**/props.glb');
+  await page.click('.loading-actions .primary');
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING');
+  assert.deepEqual(await arena(), [{ name: 'arenaModel', parts: 5 }]);
 });
 
 test('sân: bấm Bắt đầu khi sân chưa tải xong thì chờ, vào ván là thấy sân mới ngay', async (page) => {
@@ -185,9 +210,15 @@ test('sân: bấm Bắt đầu khi sân chưa tải xong thì chờ, vào ván l
   await openGame(page);
   const button = page.locator('.start-menu .primary');
   await button.click();
-  await page.waitForFunction(() => document.querySelector('.start-menu .primary').getAttribute('aria-busy') === 'true');
-  await button.click(); // Bấm thêm lần nữa cũng không vào ván sớm.
+  await page.waitForSelector('.loading-screen[data-map]');
+  assert.match(await page.locator('.loading-body').innerText(), /Rừng gần thôn/);
+  // Phím không đóng được màn hình này và không lọt tới menu.
+  for (const key of ['Escape', 'Escape', 'Enter']) await page.keyboard.press(key);
   await page.waitForTimeout(500);
+  assert.equal(await page.locator('.loading-screen[open]').count(), 1);
+  // Ba ảnh đã xong, file lớn còn bị giữ, nên thanh dừng giữa chừng.
+  const ratio = Number(await page.locator('.loading-bar').getAttribute('aria-valuenow'));
+  assert.ok(ratio > 20 && ratio < 50, `tiến độ ${ratio}`);
   assert.equal(await look(page, () => engine.run.phase), 'MENU');
   // Ghi lại sân đang hiện đúng lúc ván bắt đầu.
   await page.evaluate(() => engine.bus.on('flow:change', ({ phase }) => {
@@ -1620,7 +1651,7 @@ test('mẹo chơi: đổi chiêu ở menu thì chỉ nhắc chiêu đang mang, b
   await page.waitForTimeout(500);
   await openCollection(page);
   await page.evaluate(() => engine.bus.emit('cmd:loadout', { loadout: ['freeze', 'rain'] }));
-  await page.evaluate(() => engine.bus.emit('cmd:start', { stage: 'stage_1' })); // Luyện tập quá ngắn để hiện vài mẹo.
+  await startStage(page, 'stage_1'); // Luyện tập quá ngắn để hiện vài mẹo.
   await page.evaluate(() => {
     engine.player.invulnerable = 1e6;
     window.tips = [];
@@ -1788,8 +1819,9 @@ test('lưu: tải lại trang vẫn giữ cài đặt, màn đã chọn và kỷ
   await page.locator('#setting-sfx').fill('0.4');
   await page.locator('#setting-shake').fill('0');
   await page.keyboard.press('Escape');
-  await page.locator('.choice-grid button').nth(1).click();
-  await start(page);
+  await chooseStage(page, 'practice');
+  await page.keyboard.press('Escape');
+  await pressStart(page);
   await page.evaluate(() => { engine.player.invulnerable = 1e6; window.drive(20); });
   await lose(page);
   await page.reload();
@@ -1797,7 +1829,7 @@ test('lưu: tải lại trang vẫn giữ cài đặt, màn đã chọn và kỷ
   assert.equal(await page.locator('html').getAttribute('lang'), 'en');
   const settings = await look(page, () => engine.settings);
   assert.deepEqual([settings.sfx, settings.shake], [0.4, 0]);
-  assert.equal(await page.locator('.choice-grid button').nth(1).getAttribute('aria-pressed'), 'true');
+  assert.match(await page.locator('.stage-button').textContent(), /Training/);
   assert.match(await page.locator('.record-list').innerText(), /0:2\d/);
 });
 
@@ -1824,6 +1856,8 @@ test('lưu: hai tab cùng mở không ghi đè cài đặt và ô lưu của nha
   await openGame(other);
   await page.evaluate(() => engine.bus.emit('cmd:settings', { music: 0.3 }));
   await other.evaluate(() => engine.bus.emit('cmd:settings', { shake: 0.5 }));
+  // Trình duyệt cần một lúc mới chuyển bản ghi của tab kia sang tab này.
+  await page.waitForFunction((key) => JSON.parse(localStorage.getItem(key)).data.shake === 0.5, `${PREFIX}settings`);
   const { data } = await saved(page, 'settings');
   assert.deepEqual([data.music, data.shake], [0.3, 0.5]);
   await page.bringToFront();
@@ -1951,16 +1985,14 @@ test('kho kỹ năng: người mới còn khoá, hạ tinh anh và thắng màn 
   assert.deepEqual((await saved(page, 'slot-1')).data.milestones, ['champion:lang_vuong', 'stage:trial']);
 });
 
-/** Vào màn này rồi đợi sân nạp xong. */
-const startStage = async (page, stage) => {
-  await page.evaluate((id) => engine.bus.emit('cmd:start', { stage: id }), stage);
-  await page.waitForFunction((id) => engine.run.phase === 'PLAYING' && engine.run.stage === id, stage);
-};
-
 test('mở map: người mới chỉ vào được Rừng và Luyện tập, thắng Rừng mới mở Hậu sơn, tải lại vẫn mở', async (page) => {
-  const locked = () => page.locator('.start-menu .choice-grid button:disabled').allTextContents();
-  assert.match((await locked()).join(), /Hậu sơn/);
-  assert.match(await page.locator('.stage-lock').textContent(), /Hậu sơn.*Rừng gần thôn/);
+  const states = () => page.locator('.stage-card').evaluateAll((cards) => cards.map(({ dataset }) => `${dataset.stage}:${dataset.state}`));
+  await chooseStage(page, 'chapter_1', 'stage_1');
+  assert.deepEqual(await states(), ['rung_thon:new', 'stage_1:locked']);
+  assert.match(await page.locator('.stage-enter').textContent(), /Thắng Rừng gần thôn để mở/);
+  await page.click('.stage-enter', { force: true });
+  await page.keyboard.press('Escape');
+  assert.match(await page.locator('.stage-button').textContent(), /Rừng gần thôn/, 'xem map còn khoá không làm đổi map đang chọn');
   await page.evaluate(() => engine.bus.emit('cmd:start', { stage: 'stage_1' }));
   await page.waitForTimeout(400);
   assert.equal(await look(page, () => engine.run.phase), 'MENU', 'màn còn khoá thì engine cũng không cho vào');
@@ -1972,8 +2004,10 @@ test('mở map: người mới chỉ vào được Rừng và Luyện tập, th�
   assert.match(summary, /Map vừa mở: Hậu sơn/);
   await page.reload();
   await openGame(page);
-  assert.deepEqual([await locked(), await page.locator('.stage-lock').count()], [[], 0]);
-  await startStage(page, 'stage_1');
+  await chooseStage(page, 'chapter_1');
+  assert.deepEqual(await states(), ['rung_thon:won', 'stage_1:new']);
+  await page.click('.stage-enter'); // Bấm vào chương là chọn sẵn map cần đánh tiếp.
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.run.stage === 'stage_1');
 });
 
 test('mở map: ô lưu cũ đã thắng Hậu sơn thì không bị khoá lại', async (page) => {
@@ -1981,7 +2015,86 @@ test('mở map: ô lưu cũ đã thắng Hậu sơn thì không bị khoá lại
     engine.saves.addMilestones(0, ['stage:stage_1']);
     engine.run.openSlot();
   });
-  assert.equal(await page.locator('.start-menu .choice-grid button:disabled').count(), 0);
+  await chooseStage(page, 'chapter_1');
+  assert.equal(await page.locator('.stage-card[data-state="locked"]').count(), 0);
+});
+
+test('chọn map: đủ sáu vùng, chương chưa có map thì báo sắp có, map có hình và mô tả của mọi quái', async (page) => {
+  await page.click('.stage-button');
+  assert.equal(await page.locator('.world-region').count(), 6);
+  assert.equal(await page.locator('.world-region[data-empty]').count(), 4);
+  const foes = await page.locator('.foe-list li').evaluateAll((items) => items.map((item) => [item.dataset.kind, item.querySelector('b').textContent, item.querySelector('img').naturalWidth > 0]));
+  assert.deepEqual(foes, [
+    ['minion', 'Âm Hồn', true], ['minion', 'Yêu Lang', true], ['minion', 'Độc Chu', true],
+    ['champion', 'Độc Chu Vương', true], ['boss', 'Yêu Lang Vương', true],
+  ]);
+  await page.click('[data-region="chapter_2"]');
+  assert.deepEqual([await page.locator('.stage-enter').count(), await page.locator('.stage-card').count()], [0, 0]);
+  // Dùng được bằng bàn phím.
+  await page.focus('[data-region="practice"]');
+  await page.keyboard.press('Enter');
+  await page.focus('.stage-enter');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.run.stage === 'trial');
+});
+
+test('mở game: ảnh nhân vật hỏng thì báo, chơi tiếp được, menu không lóe lên trước', async (page) => {
+  await page.route('**/characters/**/*.png', (route) => route.fulfill({ body: 'broken' }));
+  await openGame(page);
+  await page.waitForSelector('.loading-actions');
+  await page.unroute('**/characters/**/*.png');
+  await page.click('.loading-actions .primary');
+  await page.waitForSelector('.loading-screen', { state: 'detached' });
+  await page.waitForFunction(() => engine.player.rig.sheet.data);
+  await pressStart(page);
+});
+
+/** Gọi boss và đợi tới cảnh xuất hiện, với một con quái đứng sát người chơi. */
+const summonBoss = async (page) => {
+  await start(page);
+  await page.evaluate(() => {
+    engine.spawner.startBossPhase();
+    engine.boss.warningTime = 0.3;
+    engine.enemies.acquire().spawn('am_hon', engine.player.position.x + 0.8, engine.player.position.z, { hp: 1e6, damage: 1, speed: 1 });
+  });
+  await page.waitForSelector('.boss-intro');
+};
+
+test('cảnh boss: khoảng hai giây, camera tới boss, trận đứng yên, không mất máu, rồi trả điều khiển', async (page) => {
+  await summonBoss(page);
+  assert.match(await page.locator('.boss-intro').innerText(), /Kẻ phá phong ấn Cửu U[\s\S]*Cửu U Yêu Vương/);
+  const read = () => look(page, () => ({ hp: engine.player.currentHp, time: engine.difficulty.time, x: engine.player.position.x, isPlaying: engine.intro.isPlaying }));
+  const before = await read();
+  const from = Date.now();
+  await page.keyboard.down('d'); // Bấm ngay lúc đầu không được tính là bỏ qua.
+  await page.waitForTimeout(1200);
+  const during = await read();
+  assert.deepEqual(during, { ...before, isPlaying: true });
+  assert.ok(await look(page, () => engine.view.focus.distanceTo(engine.boss.current.position) < 0.5), 'camera chưa tới boss');
+  await page.waitForFunction(() => !engine.intro.isPlaying);
+  const seconds = (Date.now() - from) / 1000;
+  assert.ok(seconds > 1.6 && seconds < 3.5, `cảnh dài ${seconds} giây`);
+  await page.waitForFunction((x) => engine.player.position.x > x + 0.3, before.x);
+  assert.equal(await page.locator('.boss-intro').count(), 0);
+});
+
+test('cảnh boss: bấm phím để bỏ qua, tạm dừng được, chơi lại giữa chừng thì mất hẳn', async (page) => {
+  await summonBoss(page);
+  await page.waitForTimeout(600);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.pause-card');
+  const time = await look(page, () => engine.intro.time);
+  await page.waitForTimeout(400);
+  assert.equal(await look(page, () => engine.intro.time), time);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('j');
+  await page.waitForSelector('.boss-intro', { state: 'detached' });
+  assert.ok(await look(page, () => engine.boss.current.isAlive));
+  await page.evaluate(() => { engine.run.start(); engine.spawner.startBossPhase(); engine.boss.warningTime = 0.1; });
+  await page.waitForSelector('.boss-intro');
+  await page.evaluate(() => engine.bus.emit('cmd:restart', {}));
+  await page.waitForSelector('.boss-intro', { state: 'detached' });
+  assert.equal(await look(page, () => engine.intro.isPlaying), false);
 });
 
 test('Độc Chu: đứng xa bắn một viên có báo trước, không cản boss, bản tinh anh bắn năm viên', async (page) => {
@@ -1990,6 +2103,7 @@ test('Độc Chu: đứng xa bắn một viên có báo trước, không cản b
     const { enemies, player, bullets, champions, spawner } = engine;
     cancelAnimationFrame(engine.frame);
     player.isImmortal = true;
+    engine.skills.update = () => {}; // Kỹ năng tự đánh có thể ngắt đòn hoặc giết con nhện.
     spawner.breather = Infinity;
     const run = (seconds, each) => { for (let i = 0; i < seconds * 60; i++) { engine.simulate(1 / 60); each?.(); } };
     const clear = () => { for (const enemy of enemies.active) enemy.position.set(500, 0, 500); };
@@ -2009,18 +2123,21 @@ test('Độc Chu: đứng xa bắn một viên có báo trước, không cản b
       delete player.receiveHit;
       return seen;
     };
-    const small = watch(spider, 8);
+    const small = watch(spider, 12);
     spider.position.set(500, 0, 500);
     bullets.reset();
     champions.waiting.push('chu_vuong');
     run(0.1);
-    const big = watch(enemies.active.find((enemy) => enemy.championId === 'chu_vuong'), 9);
+    const king = enemies.active.find((enemy) => enemy.championId === 'chu_vuong');
+    king.position.set(11, 0, 0); // Chỗ ra là ngẫu nhiên, đi từ xa vào thì không kịp ra đòn thứ hai.
+    const big = watch(king, 12);
     return { small, big };
   });
   assert.ok(result.small.closest > 5 && result.small.closest < 7, JSON.stringify(result));
   assert.deepEqual([result.small.bullets, result.small.warned, result.small.isThreatening], [1, 1, false], JSON.stringify(result));
   assert.ok(result.small.hits > 0, JSON.stringify(result));
-  assert.deepEqual([result.big.bullets, result.big.warned], [5, 5], JSON.stringify(result));
+  // Viên lẻ của đòn trước có thể còn đang bay.
+  assert.ok(result.big.warned === 5 && result.big.bullets >= 5, JSON.stringify(result));
 });
 
 test('kho kỹ năng: ván dùng Debug không mở, ô lưu cũ giữ đủ kỹ năng và kỷ lục', async (page) => {

@@ -7,6 +7,7 @@ import type { EnemyId } from '../../data/enemies';
 import { ENEMY_SPRITES } from '../../data/enemySprites';
 import { addOutline, PIXEL } from '../character/CharacterPartsFactory';
 import { configurePixelTexture, type AssetRegistry } from '../core/AssetRegistry';
+import type { LoadTask } from '../core/LoadTracker';
 
 /** Số frame của vòng di chuyển vẽ bằng code. */
 const FRAMES = 4;
@@ -450,10 +451,9 @@ const ART: Readonly<Record<EnemyId, EnemyArt>> = {
   am_hon: AM_HON, yeu_lang: YEU_LANG, thach_ma: THACH_MA, doc_chu: DOC_CHU, yeu_lang_vuong: YEU_LANG_VUONG, cuu_u_yeu_vuong: CUU_U_YEU_VUONG,
 };
 
-/** Bắt đầu tải ảnh vẽ của những con có khai báo. Hình pixel hiện cho tới khi tải xong, và ở lại nếu không tải được. */
-export function loadEnemySprites(assets: AssetRegistry): void {
-  for (const [id, sprite] of Object.entries(ENEMY_SPRITES)) void assets.loadEnemySprite(enemyKey(id as EnemyId), sprite);
-}
+/** Việc tải ảnh vẽ của những con có khai báo. Hình pixel hiện cho tới khi tải xong, và ở lại nếu không tải được. */
+export const enemySpriteTasks = (assets: AssetRegistry): LoadTask[] =>
+  Object.entries(ENEMY_SPRITES).map(([id, sprite]) => () => assets.loadEnemySprite(enemyKey(id as EnemyId), sprite));
 
 /** Vẽ sprite sheet một hàng cho mỗi loại quái rồi đưa vào registry với key `enemy/<id>`. Hình phải quay mặt sang phải. */
 export function registerEnemyArt(assets: AssetRegistry): void {

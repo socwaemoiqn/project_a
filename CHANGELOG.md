@@ -4,6 +4,15 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.55.0 - 2026-12-25 21:22 - Bản đồ chọn map, màn hình loading và cảnh boss
+
+- [Tính năng] Chọn map trên bản đồ lớn có năm chương. Chương 1 "Phàm nhân cầu đạo" đã mở với Rừng gần thôn và Hậu sơn, các chương sau ghi "Sắp có". Luyện tập có chỗ riêng.
+- [Tính năng] Mỗi map cho xem trước quái, tinh anh và boss kèm hình và mô tả ngắn, cùng thời lượng, độ khó và những kỹ năng, map mở được.
+- [Tính năng] Màn hình loading khi mở game và khi vào map, với tiến độ thật, mẹo chơi hoặc câu dẫn truyện. Tải hỏng thì báo rõ, có nút thử lại hoặc chơi với hình đơn giản.
+- [Tính năng] Boss có cảnh xuất hiện khoảng hai giây: camera hướng về boss, hiện tên và danh hiệu. Trận đứng yên nên bạn không mất máu, và nhấn phím bất kỳ để bỏ qua.
+- [Giao diện] Người mới được chọn sẵn Rừng gần thôn thay cho Luyện tập.
+- [Công cụ dev] Bài chơi thử cho bảng chọn map, loading, tải hỏng và cảnh boss. Vết trận đấu trùng mốc cũ khi bỏ cảnh boss.
+
 ## 0.54.0 - 2026-12-25 21:06 - Map mới: Rừng gần thôn
 
 - [Tính năng] Map đầu tiên của Chương 1: Rừng gần thôn, dài 5 phút, dễ hơn Hậu sơn. Trảng cỏ có cây cổ thụ, đá, thân cây đổ và một nền đá cổ phủ rêu.

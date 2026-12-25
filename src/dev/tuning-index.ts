@@ -155,6 +155,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Độ khó', goal: 'Mỗi đợt đông bao nhiêu, dài bao lâu, ra nhanh hay chậm', file: DIFFICULTY, symbols: ['WAVE_RULES'] },
   { group: 'Độ khó', goal: 'Loại quái nào ra sớm hay muộn, nhiều hay ít', file: ENEMY_NUMBERS, symbols: perEnemy('spawn') },
   { group: 'Độ khó', goal: 'Màn dài bao nhiêu phút, cấp tối đa bao nhiêu', file: STAGE_DATA, symbols: ['STAGES', 'DEFAULT_STAGE', 'STAGE_IDS'], note: 'durationMinutes và maxLevel. Độ khó và XP tự co giãn; đổi xong thì chạy máy chơi thử để xác nhận.' },
+  { group: 'Độ khó', goal: 'Dời các chương trên bản đồ chọn map', file: 'src/data/regions.ts', symbols: ['REGIONS', 'REGION_IDS', 'CHAPTER_IDS', 'stagesIn'], note: 'x, y là phần trăm từ góc trên bên trái. Các mục còn lại tự suy từ REGIONS và STAGES.' },
   { group: 'Độ khó', goal: 'Cả màn khó hơn hoặc đông hơn', file: STAGE_DATA, symbols: ['STAGES'], note: 'power và budget.' },
   { group: 'Độ khó', goal: 'Cuối màn khó đến đâu, khó dồn về đầu hay cuối', file: DIFFICULTY, symbols: ['PRESSURE'] },
   { group: 'Bầy quái', goal: 'Số quái tối đa cùng lúc', file: ENEMY_DATA, symbols: ['HORDE.maxAlive', 'ENEMIES', 'ENEMY_IDS', 'MAX_ENEMY_RADIUS'], note: 'ENEMIES, ENEMY_IDS và MAX_ENEMY_RADIUS tự lấy từ enemies.json, không cần sửa.' },

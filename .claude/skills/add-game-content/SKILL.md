@@ -16,7 +16,7 @@ Nội dung là dữ liệu có kiểu trong `src/data/`. Engine đọc dữ li�
 | Quái | `src/data/enemies.json`, cùng hình vẽ | Có |
 | Đợt quái, độ khó | `WAVE_RULES`, `POWER_CURVE` trong `src/data/difficulty.ts` | Có, xem skill `balance-game` |
 | Sân | `ARENAS` trong `src/data/arenas.ts`, hình dựng bằng Blender (mẫu gọn nhất: `scripts/blender/forest.py`) xuất vào `public/assets/arenas/<id>/` | Có |
-| Màn | `STAGES` trong `src/data/stages.ts` (gồm sân và danh sách quái), mở khi nào ở `STAGE_UNLOCKS` trong `unlocks.ts`, tên trong `stages` của `locale.ts` | Có |
+| Màn | `STAGES` trong `src/data/stages.ts` (gồm sân, vùng trên bản đồ và danh sách quái), mở khi nào ở `STAGE_UNLOCKS` trong `unlocks.ts`, tên và câu dẫn trong `stages`, `stageTexts` của `locale.ts`. Vùng mới trên bản đồ: `REGIONS` trong `regions.ts` | Có |
 | Boss | `src/data/enemies.json` và `BossId` trong `enemies.ts`, gắn vào màn ở `STAGES[id].boss` | Có |
 | Kỹ năng thường | `src/data/skills.json` | Có |
 | Tu vi bị động | `PASSIVES` trong `src/data/upgrades.ts` | Có |

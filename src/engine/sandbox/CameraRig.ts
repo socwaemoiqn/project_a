@@ -3,6 +3,7 @@
  * `SandboxEngine` cập nhật mỗi frame. Số liệu ở src/data/cameraConfig.ts, chỉnh trực tiếp bằng `CameraPanel`.
  */
 import * as THREE from 'three';
+import { BOSS_FLOW } from '../../data/stages';
 import { CAMERA_RANGES, DEFAULT_CAMERA, DEFAULT_FOG_ENABLED, MENU_CAMERA, type CameraSettingKey, type CameraSettings } from '../../data/cameraConfig';
 
 /** Hướng nắng. Bóng của sân hậu sơn đã bake theo hướng này, nên đổi thì sửa cả `SUN` trong scripts/blender/props.py. */
@@ -23,10 +24,14 @@ export class CameraRig {
   isFogEnabled = DEFAULT_FOG_ENABLED;
   /** Hệ số rung người chơi chọn trong cài đặt, 0..1. */
   shakeScale = 1;
+  /** Đang quay cận cảnh boss. */
+  isCloseUp = false;
 
   private readonly current: CameraSettings = { ...DEFAULT_CAMERA };
   /** 1 là góc máy của menu, 0 là góc máy khi chơi. */
   private menuBlend = 1;
+  /** 1 là đã tiến hẳn vào cận cảnh. */
+  private closeUp = 0;
   private trauma = 0;
   private readonly focus = new THREE.Vector3();
   private readonly lastPosition = new THREE.Vector3();
@@ -84,11 +89,13 @@ export class CameraRig {
     const { lerp } = THREE.MathUtils;
     focus.lerp(target, 1 - Math.exp(-current.followSpeed * dt));
     this.menuBlend = lerp(this.menuBlend, isMenu ? 1 : 0, 1 - Math.exp(-MENU_CAMERA.blendSpeed * dt));
+    this.closeUp = lerp(this.closeUp, this.isCloseUp ? 1 : 0, 1 - Math.exp(-current.followSpeed * dt));
     const { aspect } = camera;
     // Ở màn hình dọc, lùi camera ra để vẫn thấy hai bên đấu trường. Menu nằm bên dưới nên nhân vật được đẩy lên trên.
     const isPortrait = aspect < 1;
     const portraitScale = Math.max(1, Math.min(1.6, 1.15 / aspect));
-    const distance = lerp(current.distance, MENU_CAMERA.distance, this.menuBlend) * portraitScale;
+    const distance = lerp(current.distance, MENU_CAMERA.distance, this.menuBlend) * portraitScale
+      * (1 - BOSS_FLOW.introZoom * this.closeUp);
     const angle = THREE.MathUtils.degToRad(lerp(current.pitch, MENU_CAMERA.pitch, this.menuBlend));
     const lookHeight = lerp(
       current.lookHeight, isPortrait ? MENU_CAMERA.portraitLookHeight : MENU_CAMERA.lookHeight, this.menuBlend,

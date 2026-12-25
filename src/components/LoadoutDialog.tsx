@@ -11,6 +11,7 @@ import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import { Dialog } from './Dialog';
 import { CollectibleIcon, isSpecial, nameOfSkill, SkillInspector, type InspectorAction } from './SkillInspector';
 import { Tabs } from './Tabs';
+import { LockIcon } from './TitleAssets';
 
 /** Mở bảng ở đâu: ô E, ô R, hoặc bộ kỹ năng thường. */
 export type LoadoutFocus = 0 | 1 | 'bag';
@@ -208,9 +209,3 @@ function Tile({ id, strings, isFresh, isFocused, onPress, onRemove, children }: 
     </span>
   );
 }
-
-const LockIcon = ({ label }: { label: string }) => (
-  <svg className="skill-badge" viewBox="0 0 24 24" role="img" aria-label={label}>
-    <path d="M7 10V7a5 5 0 0 1 10 0v3h2v11H5V10zm2.500 0h5V7a2.500 2.500 0 0 0-5 0z" />
-  </svg>
-);

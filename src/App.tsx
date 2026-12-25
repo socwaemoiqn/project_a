@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { ActionPad } from './components/ActionPad';
 import { BattleBar } from './components/BattleBar';
 import { BossHUD } from './components/BossHUD';
+import { BossIntro } from './components/BossIntro';
 import { ChestModal } from './components/ChestModal';
 import { CombatOverlay } from './components/CombatOverlay';
 import { DebugPanel } from './components/DebugPanel';
@@ -14,6 +15,7 @@ import { GameCanvas } from './components/GameCanvas';
 import { GameHUD } from './components/GameHUD';
 import { GameTips } from './components/GameTips';
 import { LevelUpModal } from './components/LevelUpModal';
+import { LoadingScreen } from './components/LoadingScreen';
 import { MenuScreens } from './components/MenuScreens';
 import { PauseOverlay } from './components/PauseOverlay';
 import { ProgressHUD } from './components/ProgressHUD';
@@ -64,10 +66,12 @@ export function App() {
         </div>
       )}
       {flow.phase !== 'MENU' && <DebugPanel bus={bus} strings={strings} />}
+      {isPlaying && <BossIntro bus={bus} strings={strings} />}
       {isPlaying && <PauseOverlay bus={bus} strings={strings} />}
       <LevelUpModal bus={bus} strings={strings} />
       <ChestModal bus={bus} strings={strings} />
       <MenuScreens bus={bus} strings={strings} lang={lang} flow={flow} />
+      <LoadingScreen bus={bus} strings={strings} />
     </>
   );
 }

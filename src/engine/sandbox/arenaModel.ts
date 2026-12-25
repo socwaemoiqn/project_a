@@ -29,7 +29,13 @@ export interface ArenaModelOptions {
   halfSize: number;
   medallionRadius: number;
   groundSize: number;
+  /** Phần đã tải xong, 0..1. */
+  onProgress: (ratio: number) => void;
 }
+
+/** `props.glb` nặng gấp nhiều lần các ảnh, nên chiếm phần lớn thanh tiến độ. Mỗi ảnh tính là 1. */
+const PROPS_WEIGHT = 5;
+const IMAGES = ['tile.jpg', 'medallion.jpg', 'shadow.jpg'];
 
 async function loadTexture(path: string): Promise<THREE.Texture> {
   const texture = await new THREE.TextureLoader().loadAsync(publicUrl(path));
@@ -40,10 +46,29 @@ async function loadTexture(path: string): Promise<THREE.Texture> {
 }
 
 /** Tải và dựng cả sân. Reject nếu thiếu bất kỳ file nào, khi đó `ArenaBuilder` giữ sân vẽ bằng code. */
-export async function loadArenaModel({ folder, halfSize, medallionRadius, groundSize }: ArenaModelOptions): Promise<THREE.Group> {
+export async function loadArenaModel({ folder, halfSize, medallionRadius, groundSize, onProgress }: ArenaModelOptions): Promise<THREE.Group> {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  let propsRatio = 0;
+  let images = 0;
+  const report = (): void => onProgress((propsRatio * PROPS_WEIGHT + images) / (PROPS_WEIGHT + IMAGES.length));
+  const setProps = (ratio: number): void => {
+    propsRatio = Math.max(propsRatio, ratio);
+    report();
+  };
   const [props, tile, medallion, shadow] = await Promise.all([
-    loader.loadAsync(publicUrl(`${folder}props.glb`)), ...['tile.jpg', 'medallion.jpg', 'shadow.jpg'].map((name) => loadTexture(folder + name)),
+    // Máy chủ nén file thì không biết tổng dung lượng, khi đó phần này chỉ nhảy một lần lúc tải xong.
+    loader.loadAsync(publicUrl(`${folder}props.glb`), ({ lengthComputable, loaded, total }) => {
+      if (lengthComputable) setProps(Math.min(1, loaded / total));
+    }).then((model) => {
+      setProps(1);
+      return model;
+    }),
+    ...IMAGES.map(async (name) => {
+      const texture = await loadTexture(folder + name);
+      images++;
+      report();
+      return texture;
+    }),
   ]);
   const group = new THREE.Group();
   group.name = 'arenaModel';

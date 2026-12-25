@@ -137,14 +137,20 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   'src/data/stages.ts': {
     summary: 'Các màn chơi: đánh ở sân nào, có những quái nào, dài bao lâu, boss nào ở cuối, và nhịp của trận boss.',
     tweaks: [
-      'Sân và các loại quái của màn: arena và enemies trong STAGES.',
+      'Sân, vùng trên bản đồ và các loại quái của màn: arena, region và enemies trong STAGES.',
+      'Cảnh boss xuất hiện dài bao lâu, camera tiến gần bao nhiêu: intro, introReturn, introZoom trong BOSS_FLOW.',
       'Bao lâu thì boss ra, cấp tối đa: durationMinutes và maxLevel trong STAGES.',
       'Cả màn khó hơn, đông hơn, hoặc boss trâu hơn: power, budget, bossHp.',
       'Màn chọn sẵn: DEFAULT_STAGE.',
       'Cảnh báo bao lâu, chạy chậm bao lâu khi kết thúc: BOSS_FLOW.',
       'Rào trận pháp rộng bao nhiêu, màu gì: BOSS_BARRIER.',
     ],
-    related: ['src/data/arenas.ts', 'src/data/difficulty.ts', 'src/engine/systems/BossSystem.ts', 'src/data/locale.ts', 'src/components/MenuScreens.tsx'],
+    related: ['src/data/arenas.ts', 'src/data/difficulty.ts', 'src/engine/systems/BossSystem.ts', 'src/data/locale.ts', 'src/data/regions.ts', 'src/components/StageDialog.tsx'],
+  },
+  'src/data/regions.ts': {
+    summary: 'Bản đồ lớn: năm chương và khu Luyện tập, chỗ đặt của từng vùng trên hình bản đồ.',
+    tweaks: ['Dời một vùng trên bản đồ: x, y trong REGIONS.', 'Vùng mới: thêm mã vào RegionId và mục trong REGIONS, rồi viết tên và câu dẫn ở regions trong locale.ts.'],
+    related: ['src/data/stages.ts', 'src/components/StageDialog.tsx', 'src/data/locale.ts'],
   },
   'src/data/menuBackgrounds.ts': {
     summary: 'Các hình nền của màn hình bắt đầu và thời gian đứng lại của mỗi hình.',
@@ -246,13 +252,33 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Chữ nổi giận hiện bao lâu: PHASE_NOTICE.', 'Vị trí, màu, nhịp nháy: .boss-warning, .boss-bar, .boss-meter, .boss-mark trong global.css.', 'Tên boss và câu cảnh báo: bosses trong locale.ts.'],
     related: ['src/engine/systems/BossSystem.ts', 'src/engine/core/EventBus.ts', 'src/data/locale.ts', 'src/styles/global.css'],
   },
+  'src/components/BossIntro.tsx': {
+    summary: 'Phần chữ của cảnh boss xuất hiện: hai dải tối, danh hiệu, tên boss và lời nhắc bỏ qua.',
+    tweaks: ['Bao lâu mới nhận phím bỏ qua: SKIP_DELAY.', 'Danh hiệu và câu thoại: title, quote của bosses trong locale.ts.', 'Hình dáng: .boss-intro trong global.css.'],
+    related: ['src/engine/sandbox/BossIntro.ts', 'src/data/locale.ts', 'src/styles/global.css'],
+  },
+  'src/components/StageDialog.tsx': {
+    summary: 'Bảng chọn map: bản đồ các chương, thẻ từng map, câu dẫn, độ khó, phần thưởng, và danh sách quái kèm hình.',
+    tweaks: ['Hình núi và mây trên bản đồ: WorldArt.', 'Cỡ bản đồ, huy hiệu, ô hình quái: .world-map, .world-region, .foe-portrait trong global.css.'],
+    related: ['src/data/regions.ts', 'src/components/stageInfo.ts', 'src/data/locale.ts', 'src/components/MenuScreens.tsx'],
+  },
+  'src/components/stageInfo.ts': {
+    summary: 'Suy ra thông tin của một map từ dữ liệu: danh sách quái, độ khó, phần thưởng, đã thắng chưa.',
+    tweaks: ['Cách tính độ khó hiện trên bảng: rateStage. Chỉ để hiển thị, không đổi trận đấu.'],
+    related: ['src/data/stages.ts', 'src/data/unlocks.ts', 'src/components/StageDialog.tsx'],
+  },
+  'src/components/LoadingScreen.tsx': {
+    summary: 'Màn hình loading lúc mở game và lúc vào map: thanh tiến độ, mẹo hoặc câu dẫn, nút thử lại khi tải hỏng.',
+    tweaks: ['Câu dẫn của map: stageTexts trong locale.ts. Mẹo: tips.', 'Hình dáng: .loading-screen, .loading-bar trong global.css.'],
+    related: ['src/engine/sandbox/LoadingFlow.ts', 'src/data/locale.ts', 'src/styles/global.css'],
+  },
   'src/components/MenuBackdrop.tsx': {
     summary: 'Hình nền luân phiên sau menu, hình mới hiện dần đè lên hình cũ.',
     tweaks: ['Chuyển cảnh nhanh chậm: menu-fade trong global.css. Độ phóng chậm của hình: menu-drift.'],
     related: ['src/data/menuBackgrounds.ts', 'src/components/MenuScreens.tsx'],
   },
   'src/components/TitleAssets.tsx': {
-    summary: 'Hình vẽ nhỏ của menu và hộp thoại: loa, cúp kỷ lục, bốn góc mây của khung ngọc (JadeCorners) và hạt linh khí.',
+    summary: 'Hình vẽ nhỏ của menu và hộp thoại: loa, cúp kỷ lục, ổ khoá, bản đồ, bốn góc mây của khung ngọc (JadeCorners) và hạt linh khí.',
     tweaks: ['Số hạt, cỡ, tốc độ và chỗ bay lên: MOTES. Đường bay: spirit-mote trong global.css.'],
     related: ['src/components/MenuScreens.tsx', 'src/components/MenuBackdrop.tsx', 'src/components/Dialog.tsx', 'src/styles/global.css'],
   },
@@ -262,7 +288,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/components/MenuScreens.tsx', 'src/data/locale.ts'],
   },
   'src/components/MenuScreens.tsx': {
-    summary: 'Màn hình bắt đầu (chọn nhân vật, màn và bộ kỹ năng, xem kỷ lục, mở ô lưu, cài đặt và nhật ký thay đổi), và bảng tổng kết khi thắng hoặc thua.',
+    summary: 'Màn hình bắt đầu (chọn nhân vật và bộ kỹ năng, mở bảng chọn map, xem kỷ lục, mở ô lưu, cài đặt và nhật ký thay đổi), và bảng tổng kết khi thắng hoặc thua.',
     tweaks: [
       'Chờ bao lâu bảng tổng kết mới nhận bấm: INPUT_DELAY.',
       'Tên game và câu chữ: title, tagline, victory, gameOver trong locale.ts.',
@@ -511,6 +537,10 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     ],
   },
 
+  'src/engine/core/LoadTracker.ts': {
+    summary: 'Đếm tiến độ của một nhóm việc tải và tải lại đúng những việc hỏng.',
+    related: ['src/engine/sandbox/LoadingFlow.ts', 'src/engine/core/AssetRegistry.ts'],
+  },
   'src/engine/core/AssetRegistry.ts': {
     summary: 'Giữ texture của từng bộ phận theo key như "swordCultivator/body". Cho phép thay hình vẽ bằng PNG hoặc sprite sheet khi đang chạy, và tải sprite sheet toàn thân kèm file JSON.',
     tweaks: [
@@ -615,6 +645,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Thanh máu nhỏ trên đầu quái vừa trúng đòn, cả bầy vẽ bằng một InstancedMesh. EnemyRenderer sở hữu và cập nhật nó.',
     tweaks: ['Hiện bao lâu, to bao nhiêu: ENEMY_HEALTH_BAR trong enemies.ts.', 'Màu thanh: COLORS. Cách đỉnh đầu bao xa: GAP.'],
     related: ['src/engine/entities/EnemyRenderer.ts', 'src/engine/entities/Enemy.ts', 'src/data/enemies.ts'],
+  },
+  'src/engine/entities/enemyPortraits.ts': {
+    summary: 'Cắt hình nhỏ của từng loại quái từ hình dùng trong trận, để bảng chọn map hiện.',
+    tweaks: ['Độ nét của hình: SIZE.'],
+    related: ['src/engine/entities/enemyArt.ts', 'src/components/StageDialog.tsx'],
   },
   'src/engine/entities/enemyArt.ts': {
     summary: 'Vẽ pixel art bốn frame di chuyển cho từng loại quái rồi đưa vào AssetRegistry với key enemy/<id>.',
@@ -934,8 +969,18 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/engine/sandbox/ArenaBuilder.ts': {
     summary: 'Dựng sân từ arenas.ts và đổi sân: xử lý va chạm với tường, cột, nhà và rào trận pháp, nạp hình của sân, và vẽ sân đá bằng code để dùng lúc chưa tải xong hoặc thiếu file.',
-    tweaks: ['Cỡ sân, cột, nhà, cỡ trận đồ không nằm ở đây mà ở arenas.ts.', 'Hoạ tiết của sân dự phòng. Sàn: paintFloor. Trận đồ giữa sân: paintMedallion. Đá của tường và cột: paintMossyStone.', 'Nền đất ngoài sân: GROUND_SIZE, paintGround. Quái nhảy qua tường cao bao nhiêu: WALL_HOP_HEIGHT.', 'Chờ hình của sân tải tối đa bao lâu: LOAD_TIMEOUT.'],
+    tweaks: ['Cỡ sân, cột, nhà, cỡ trận đồ không nằm ở đây mà ở arenas.ts.', 'Hoạ tiết của sân dự phòng. Sàn: paintFloor. Trận đồ giữa sân: paintMedallion. Đá của tường và cột: paintMossyStone.', 'Nền đất ngoài sân: GROUND_SIZE, paintGround. Quái nhảy qua tường cao bao nhiêu: WALL_HOP_HEIGHT.', 'Mạng đứng bao lâu thì coi như tải hỏng: LOAD_TIMEOUT.'],
     related: ['src/data/arenas.ts', 'src/engine/sandbox/arenaModel.ts', 'src/engine/sandbox/SandboxEngine.ts'],
+  },
+  'src/engine/sandbox/LoadingFlow.ts': {
+    summary: 'Luồng tải lúc mở game và vào map: chờ ảnh chung và sân, compile shader rồi mới vào ván, báo tiến độ thật, tải lại hoặc chơi luôn khi hỏng.',
+    tweaks: ['Phần thanh tiến độ dành cho việc tải file: FILE_SHARE.'],
+    related: ['src/engine/core/LoadTracker.ts', 'src/engine/sandbox/ArenaBuilder.ts', 'src/components/LoadingScreen.tsx'],
+  },
+  'src/engine/sandbox/BossIntro.ts': {
+    summary: 'Cảnh boss xuất hiện: camera sang boss, trận đứng yên nên người chơi không mất máu, bỏ qua được.',
+    tweaks: ['Thời gian và độ tiến gần: BOSS_FLOW trong stages.ts.'],
+    related: ['src/data/stages.ts', 'src/engine/sandbox/CameraRig.ts', 'src/engine/systems/BossSystem.ts', 'src/components/BossIntro.tsx'],
   },
   'src/engine/sandbox/arenaModel.ts': {
     summary: 'Phần nhìn của một sân dựng bằng Blender, như hậu sơn và rừng gần thôn: mọi vật đứng yên, ô sàn lặp lại, nền giữa sân, bóng bake sẵn và nền đất ngoài sân.',

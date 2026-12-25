@@ -7,7 +7,8 @@
 ## Hiện trạng
 
 - Từ bản 0.53.1, sân là dữ liệu trong `src/data/arenas.ts` và mỗi màn có danh sách quái riêng.
-- Từ bản 0.54.0 có hai map: Rừng gần thôn và Hậu sơn, với 4 loại quái và 2 boss. Menu vẫn là hàng nút, chưa có bản đồ.
+- Từ bản 0.54.0 có hai map: Rừng gần thôn và Hậu sơn, với 4 loại quái và 2 boss. 
+- Từ bản 0.55.0 có bản đồ năm chương, thông tin map, màn hình loading và cảnh boss xuất hiện.
 
 ## Thảo luận trước khi sửa code
 
@@ -40,31 +41,31 @@
 - [x] Chuyển sân hiện có sang dữ liệu. Hình ảnh và va chạm phải y như cũ.
 
 ### 2. Map và vùng
-- [ ] Thêm dữ liệu vùng (map lớn) và map nhỏ, mỗi map trỏ tới một sân và một màn.
+- [x] Thêm dữ liệu vùng (map lớn) và map nhỏ, mỗi map trỏ tới một sân và một màn.
 - [x] `StageDefinition` có danh sách quái riêng. `DifficultySystem` chia đợt và tính XP theo đúng danh sách đó.
 - [ ] `EnemyRenderer` chỉ tạo chỗ vẽ cho loại quái có trong map. Chưa làm: mới có 4 loại, mỗi loại chỉ tốn vài chục KB. Làm khi số loại quái nhiều hơn hẳn.
 - [x] Điều kiện mở khoá: thắng map trước (`STAGE_UNLOCKS`), dùng lại mốc trong bản lưu.
 
 ### 3. Màn hình chọn map
-- [ ] Bản đồ lớn hiện các vùng. Bấm vào vùng thì hiện các map nhỏ.
-- [ ] Trạng thái: đã khoá, mới mở, đã thắng, kèm kỷ lục từ Phase 5.
-- [ ] Dùng được bằng bàn phím, chuột và cảm ứng.
+- [x] Bản đồ lớn hiện các vùng. Bấm vào vùng thì hiện các map nhỏ.
+- [x] Trạng thái: đã khoá, mới mở, đã thắng, kèm kỷ lục từ Phase 5.
+- [x] Dùng được bằng bàn phím, chuột và cảm ứng.
 
 ### 4. Thông tin map
-- [ ] Hiện quái, tinh anh và boss, kèm hình và mô tả ngắn điểm mạnh, điểm yếu.
-- [ ] Hiện thời lượng, độ khó đề xuất và phần thưởng.
-- [ ] Chừa chỗ cho lực chiến đề xuất và danh sách đồ rơi. Số thật có ở Phase 9B.
-- [ ] Phần nào suy ra được từ dữ liệu thì tự tính, không viết tay hai lần.
+- [x] Hiện quái, tinh anh và boss, kèm hình và mô tả ngắn điểm mạnh, điểm yếu.
+- [x] Hiện thời lượng, độ khó đề xuất và phần thưởng.
+- [x] Chừa chỗ cho lực chiến đề xuất và danh sách đồ rơi. Số thật có ở Phase 9B.
+- [x] Phần nào suy ra được từ dữ liệu thì tự tính, không viết tay hai lần.
 
 ### 5. Loading
-- [ ] Màn hình loading khi vào game và khi vào map, có mẹo chơi hoặc câu dẫn truyện.
-- [ ] Tiến độ là tiến độ thật: tải ảnh, dựng sân, biên dịch shader. Không chờ giả.
-- [ ] Tải lỗi thì báo rõ và có nút thử lại.
+- [x] Màn hình loading khi vào game và khi vào map, có mẹo chơi hoặc câu dẫn truyện.
+- [x] Tiến độ là tiến độ thật: tải ảnh, dựng sân, biên dịch shader. Không chờ giả.
+- [x] Tải lỗi thì báo rõ và có nút thử lại.
 
 ### 6. Cảnh boss xuất hiện
-- [ ] Camera hướng về boss khoảng 2 giây, hiện tên và danh hiệu, rồi trả lại điều khiển.
-- [ ] Người chơi không mất máu trong lúc này. Bấm phím bất kỳ để bỏ qua.
-- [ ] Chừa chỗ cho câu thoại của boss, dùng hệ thống hội thoại của Phase 8B và Phase 10.
+- [x] Camera hướng về boss khoảng 2 giây, hiện tên và danh hiệu, rồi trả lại điều khiển.
+- [x] Người chơi không mất máu trong lúc này. Bấm phím bất kỳ để bỏ qua.
+- [x] Chừa chỗ cho câu thoại của boss, dùng hệ thống hội thoại của Phase 8B và Phase 10.
 
 ### 7. Nội dung để thử
 - [x] Một map thứ hai khác hẳn về sân và quái, có ít nhất 1 loại quái mới. Chọn thứ Chương 1 dùng lại được, ví dụ rừng.
@@ -73,11 +74,18 @@
 
 Máy chơi thử, Phàm Nhân, bộ kỹ năng của người mới, 4 ván mỗi kiểu, cả ba kiểu đạt mục tiêu. Chạy và đánh: chết 11,5 lần mỗi 10 phút (mục tiêu 3 đến 14), hạ boss 53 giây (mục tiêu 35 đến 80), cuối màn ở cấp 12 trên 15.
 
+### Cách làm đợt 3 (0.55.0)
+
+- Vùng trên bản đồ ở `src/data/regions.ts`, mỗi màn ghi `region` trong `STAGES`. Thông tin map suy ra ở `stageInfo.ts`, hình quái cắt từ hình trong trận.
+- `LoadingFlow` giữ luồng tải. Mở game chỉ chờ ảnh nhân vật và quái, sân tải ngầm; bấm vào map mà sân chưa xong thì mới hiện loading.
+- Trong cảnh boss cả trận đứng yên, nên người chơi không thể mất máu. Phím bấm trong nửa giây đầu không tính là bỏ qua, vì người chơi đang đánh dở.
+- Câu thoại của boss để ở `quote` trong `locale.ts`, hiện chưa điền.
+
 ## Tiêu chí xong
 
 - Đổi qua lại giữa hai map nhiều lần, bộ nhớ GPU không tăng dần.
 - Thêm map mới chỉ cần thêm dữ liệu và chữ, không sửa engine.
-- Cả hai map đạt mục tiêu của máy chơi thử.
+- Cả hai map đạt mục tiêu của máy chơi thử. **Chưa đạt ở Hậu sơn:** 3 ván mỗi kiểu, người chạy và đánh chết 34 lần mỗi 10 phút (mục tiêu 3 đến 14), hạ boss 108 giây (mục tiêu 35 đến 80). Bản 0.54.0 cũng vậy (31 lần, 138 giây), nên không phải do đợt 3. Chờ người dùng quyết định có giảm độ khó không.
 
 ## Cần chốt
 

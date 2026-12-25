@@ -153,7 +153,14 @@ const trace = async (name) => {
     };
   });
   // Lệnh bắt đầu chỉ vào ván ngay khi sân đã nạp xong.
-  await page.waitForFunction(() => window.engine?.arena.status === 'READY');
+  await page.waitForFunction(() => window.engine);
+  await page.evaluate(() => {
+    engine.intro.start = () => {}; // Cảnh boss chỉ để xem: trận đứng yên trong lúc đó, nên bỏ qua cho vết khỏi phụ thuộc vào nó.
+    engine.loading.context.begin = () => {}; // Chỉ nạp sân, chưa vào ván.
+    engine.bus.emit('cmd:start', { stage: 'trial' });
+  });
+  await page.waitForFunction(() => engine.loading.isWarm && engine.loading.isSharedDone && !engine.loading.pending);
+  await page.evaluate(() => { engine.loading.context.begin = (stage) => engine.run.start(stage); });
   const result = await page.evaluate(play, name);
   await context.close();
   if (errors.length > 0) throw new Error(`${name}: ${errors.join('; ')}`);

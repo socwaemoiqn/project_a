@@ -1,5 +1,5 @@
 /**
- * @file Các màn hình ngoài ván: bắt đầu (chọn nhân vật, màn và bộ kỹ năng, kỷ lục, ô lưu, cài đặt, nhật ký thay đổi) và bảng tổng kết khi thắng hoặc thua.
+ * @file Các màn hình ngoài ván: bắt đầu (chọn nhân vật, bộ kỹ năng, mở bảng chọn map, kỷ lục, ô lưu, cài đặt, nhật ký thay đổi) và bảng tổng kết khi thắng hoặc thua.
  * Hiện theo giai đoạn của `RunFlow`, gửi `cmd:start`, `cmd:restart`, `cmd:menu`. Bảng tạm dừng nằm ở `PauseOverlay`.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -7,10 +7,9 @@ import { version } from '../../package.json';
 import { DEFAULT_PRESET, SELECTABLE_PRESETS, type PresetId } from '../data/characterConfig';
 import type { Lang, Strings } from '../data/locale';
 import { DEFAULT_LOADOUT, SKILL_BAG_SIZE } from '../data/skills';
-import { STAGE_IDS, STAGES, type StageId } from '../data/stages';
+import { STAGES, type StageId } from '../data/stages';
 import type { EngineEvents, EventBus, RunSummary } from '../engine/core/EventBus';
 import type { RecordKind, RunRecord } from '../engine/core/SaveStore';
-import { STAGE_UNLOCKS } from '../data/unlocks';
 import { ActionIcon } from './actionIcons';
 import { ChangelogDialog } from './ChangelogDialog';
 import { DamageTable } from './DamageTable';
@@ -18,11 +17,11 @@ import { OptionsRow } from './GameHUD';
 import { formatTime } from './formatTime';
 import { LoadoutDialog, SLOT_LABELS, type LoadoutFocus } from './LoadoutDialog';
 import { MenuBackdrop } from './MenuBackdrop';
-import { describeMilestone } from './milestoneText';
 import { SaveSlotsDialog } from './SaveSlotsDialog';
 import { SettingsDialog } from './SettingsDialog';
 import { nameOfSkill } from './SkillInspector';
-import { JadeCorners, RecordTrophyIcon } from './TitleAssets';
+import { StageDialog } from './StageDialog';
+import { JadeCorners, MapIcon, RecordTrophyIcon } from './TitleAssets';
 import { TitleMark } from './TitleMark';
 import { UpgradeIcon } from './upgradeIcons';
 
@@ -57,12 +56,10 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
   const [preset, setPreset] = useState<PresetId>(DEFAULT_PRESET);
   const [stage, setStage] = useState<StageId>(flow.stage);
   const [save, setSave] = useState<EngineEvents['save:change'] | null>(null);
-  const [dialog, setDialog] = useState<'slots' | 'settings' | 'changelog' | null>(null);
+  const [dialog, setDialog] = useState<'stages' | 'slots' | 'settings' | 'changelog' | null>(null);
   const [kit, setKit] = useState<EngineEvents['loadout:change']>({ loadout: DEFAULT_LOADOUT, skills: [], unlocked: [], stages: [] });
   /** Bảng chọn bộ kỹ năng đang mở ở phần này, null là đang đóng. */
   const [loadoutFocus, setLoadoutFocus] = useState<LoadoutFocus | null>(null);
-  /** Đã bấm bắt đầu. Engine vào ván ngay khi nạp xong sân của màn. */
-  const [isWaiting, setIsWaiting] = useState(false);
   const record = save?.slots[save.slot]?.records[stage]?.[preset];
 
   useEffect(() => bus.on('preset:change', (event) => setPreset(event.preset), { replay: true }), [bus]);
@@ -71,13 +68,11 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
 
   useEffect(() => bus.on('save:change', setSave, { replay: true }), [bus]);
 
-  // Đổi màn trong lúc chờ thì engine chuyển sang nạp sân của màn mới.
-  useEffect(() => {
-    if (isWaiting) bus.emit('cmd:start', { stage });
-  }, [bus, isWaiting, stage]);
-
   // Đổi ô lưu thì engine báo lại màn đã chọn lần trước của ô đó.
   useEffect(() => setStage(flow.stage), [flow]);
+
+  /** Sân chưa tải xong thì engine hiện màn hình loading rồi tự vào ván. */
+  const start = (id: StageId): void => bus.emit('cmd:start', { stage: id });
 
   return (
     <main className="start-screen">
@@ -86,7 +81,7 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
         className="start-menu"
         onSubmit={(event) => {
           event.preventDefault();
-          setIsWaiting(true);
+          start(stage);
         }}
       >
         <TitleMark title={strings.title} lines={strings.titleLines} />
@@ -100,18 +95,9 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
             ))}
           </div>
         )}
-        <div className="choice-grid" role="group" aria-label={strings.stage}>
-          {STAGE_IDS.map((id) => (
-            <button key={id} type="button" aria-pressed={stage === id} disabled={!kit.stages.includes(id)} onClick={() => setStage(id)}>
-              {strings.stages[id]} <small>{formatTime(STAGES[id].durationMinutes * 60)}</small>
-            </button>
-          ))}
-        </div>
-        {STAGE_IDS.map((id) => {
-          const milestone = STAGE_UNLOCKS[id];
-          if (!milestone || kit.stages.length === 0 || kit.stages.includes(id)) return null;
-          return <p key={id} className="stage-lock">{strings.stages[id]}: {describeMilestone(milestone, strings)}</p>;
-        })}
+        <button type="button" className="stage-button" title={strings.chooseStage} aria-label={`${strings.chooseStage}: ${strings.stages[stage]}`} onClick={() => setDialog('stages')}>
+          <MapIcon />{strings.stages[stage]} <small>{formatTime(STAGES[stage].durationMinutes * 60)}</small>
+        </button>
         <div className="row loadout-row" role="group" aria-label={strings.loadout}>
           {kit.loadout.map((id, slot) => (
             <button key={slot} type="button" data-action={id} title={strings.loadout} onClick={() => setLoadoutFocus(slot === 0 ? 0 : 1)}>
@@ -137,7 +123,7 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
             </dl>
           </div>
         ) : <p className="no-records"><RecordTrophyIcon hasRecord={false} />{strings.noRecords}</p>}
-        <button type="submit" className="primary" aria-busy={isWaiting} autoFocus>{isWaiting ? strings.loading : strings.start}</button>
+        <button type="submit" className="primary" autoFocus>{strings.start}</button>
         <div className="menu-links">
           <button type="button" onClick={() => setDialog('slots')}>{strings.slots}{save && ` ${save.slot + 1}`}</button>
           <button type="button" onClick={() => setDialog('settings')}>{strings.settings}</button>
@@ -146,6 +132,12 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
           <button type="button" className="version" onClick={() => setDialog('changelog')}>v{version} · {strings.changelog}</button>
         </OptionsRow>
       </form>
+      {dialog === 'stages' && (
+        <StageDialog
+          bus={bus} strings={strings} stage={stage} open={kit.stages} unlocked={kit.unlocked} save={save?.slots[save.slot] ?? null}
+          onSelect={setStage} onStart={start} onClose={() => setDialog(null)}
+        />
+      )}
       {dialog === 'slots' && save && (
         <SaveSlotsDialog bus={bus} strings={strings} lang={lang} save={save} onClose={() => setDialog(null)} />
       )}

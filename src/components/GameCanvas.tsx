@@ -28,6 +28,7 @@ export function GameCanvas({ bus, label, errorText, onInputChange }: GameCanvasP
     } catch (error) {
       console.error(error);
       setHasFailed(true);
+      bus.emit('load:change', null); // Không có engine thì không ai cất màn hình loading.
       return;
     }
     engine.start();

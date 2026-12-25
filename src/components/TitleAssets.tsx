@@ -1,6 +1,6 @@
 /**
- * @file Hình trang trí nhỏ của menu và hộp thoại: loa, cúp kỷ lục, góc mây và hạt linh khí.
- * Chỉ vẽ bằng SVG và CSS, không có trạng thái. Dùng bởi `Dialog`, `GameHUD`, `MenuBackdrop` và `MenuScreens`.
+ * @file Hình trang trí nhỏ của menu và hộp thoại: loa, cúp kỷ lục, ổ khoá, bản đồ, góc mây và hạt linh khí.
+ * Chỉ vẽ bằng SVG và CSS, không có trạng thái. Dùng bởi `Dialog`, `GameHUD`, `MenuBackdrop`, `MenuScreens`, `StageDialog` và `LoadingScreen`.
  */
 import type { CSSProperties } from 'react';
 
@@ -25,6 +25,20 @@ export function RecordTrophyIcon({ hasRecord }: { hasRecord: boolean }) {
     </svg>
   );
 }
+
+/** Ổ khoá ở góc thẻ chưa mở. */
+export const LockIcon = ({ label }: { label: string }) => (
+  <svg className="skill-badge" viewBox="0 0 24 24" role="img" aria-label={label}>
+    <path d="M7 10V7a5 5 0 0 1 10 0v3h2v11H5V10zm2.500 0h5V7a2.500 2.500 0 0 0-5 0z" />
+  </svg>
+);
+
+/** Cuộn bản đồ trên nút chọn map. */
+export const MapIcon = () => (
+  <svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3 6.500 9 4l6 2.500L21 4v13.500L15 20l-6-2.500L3 20zM9 4v13.500M15 6.500V20" />
+  </svg>
+);
 
 /** Góc mây xoắn của hộp thoại. Nét ngoài nằm trùng với viền trong của khung, nên hai đường không chồng lệch nhau. */
 function CloudCorner({ position }: { position: 'tl' | 'tr' | 'bl' | 'br' }) {

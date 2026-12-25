@@ -405,6 +405,14 @@ export class Enemy implements CombatTarget, Poolable {
     this.lungeTime = LUNGE_TIME;
   }
 
+  /** Đứng tại chỗ trong cảnh boss xuất hiện: chỉ rơi xuống và cử động, đồng hồ ra đòn không chạy. */
+  settle(dt: number): void {
+    if (this.isDropping) this.specialCooldown -= dt;
+    this.dropTime = Math.max(0, this.dropTime - dt);
+    this.velocity.set(0, 0);
+    this.updateVisuals(dt, 0);
+  }
+
   /**
    * Đi thẳng tới mục tiêu. Tách bầy và va chạm với sân do `SpawnSystem` xử lý sau bước này.
    * @param reach khoảng cách tâm đến tâm mà quái dừng lại

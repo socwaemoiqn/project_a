@@ -1,6 +1,6 @@
 /**
  * @file Dựng sân đấu từ một mục trong arenas.ts và đổi sang sân khác: sàn đá, trận đồ, tường, cột và nền đất ngoài sân. Hình vẽ bằng
- * code ở đây hiện sau menu lúc hình thật trong `arenaModel` còn đang tải; thiếu file hoặc tải quá lâu thì hình này ở lại.
+ * code ở đây hiện sau menu lúc hình thật trong `arenaModel` còn đang tải; thiếu file hoặc mạng đứng thì `LoadingFlow` hỏi người chơi tải lại hay chơi với hình này.
  * Trả lời các truy vấn va chạm với tường, cột, nhà và rào trận pháp cho nhân vật, quái, đạn và chiêu. `SandboxEngine` tạo ra nó.
  */
 import * as THREE from 'three';
@@ -28,7 +28,7 @@ const WALL_HOP_HEIGHT = 0.8;
 /** Cạnh của nền đất ngoài sân. Phải phủ hết vùng quái xuất hiện. */
 const GROUND_SIZE = 130;
 
-/** Chờ hình của sân tối đa chừng này giây rồi chơi luôn với sân vẽ bằng code. */
+/** Tải sân mà chừng này giây không nhúc nhích thì coi như hỏng. */
 const LOAD_TIMEOUT = 15;
 
 const MOSS = ['#3c6f33', '#4c8639', '#64a047'] as const;
@@ -44,11 +44,11 @@ export class ArenaBuilder implements CollisionWorld {
   private drawn = new THREE.Group();
   /** Nửa cạnh vùng đang được đi lại. Nhỏ hơn cả sân khi rào trận pháp đã dựng. */
   private bound: number;
-  /** `DRAWN` là mới có sân vẽ bằng code, `READY` là đã biết chắc dùng hình nào. */
-  private status: 'DRAWN' | 'LOADING' | 'READY' = 'DRAWN';
-  /** Tăng mỗi lần đổi sân, để hình của sân cũ tải xong muộn thì bị bỏ. */
+  /** `DRAWN` là mới có sân vẽ bằng code, `READY` là đã thay bằng hình thật, `FAILED` là tải hỏng và còn giữ sân vẽ bằng code. */
+  private status: 'DRAWN' | 'LOADING' | 'READY' | 'FAILED' = 'DRAWN';
+  private loadedRatio = 0;
+  /** Tăng mỗi lần đổi sân hoặc tải hỏng, để hình tải xong muộn thì bị bỏ. */
   private version = 0;
-  private onReady: (() => void) | null = null;
   private loadTimer = 0;
   private isDisposed = false;
 
@@ -77,31 +77,35 @@ export class ArenaBuilder implements CollisionWorld {
     this.bound = Math.min(this.definition.halfSize, halfSize);
   }
 
-  /** Sân này đang dựng sẵn và đã biết chắc dùng hình nào, nên vào ván được ngay. */
+  /** Sân này đang dựng sẵn với hình thật. */
   isReady(definition: ArenaDefinition): boolean {
-    return this.definition === definition && this.status === 'READY';
+    return this.definition === definition && this.isLoaded;
+  }
+  /** Sân hiện tại đã có hình thật. */
+  get isLoaded(): boolean {
+    return this.status === 'READY';
+  }
+  get hasFailed(): boolean {
+    return this.status === 'FAILED';
+  }
+  /** Phần hình của sân hiện tại đã tải xong, 0..1. */
+  get progress(): number {
+    return this.loadedRatio;
   }
 
   /**
-   * Đổi sang sân này nếu cần, rồi tải hình của nó thay cho sân vẽ bằng code. Va chạm có ngay, không chờ hình. Lỗi hoặc quá
-   * `LOAD_TIMEOUT` thì giữ sân vẽ bằng code, không đổi giữa ván nữa. Chỉ gọi ngoài ván.
-   * @param onReady gọi khi đã biết chắc dùng hình nào. Gọi `prepare` lần nữa trong lúc đang tải thì chỉ lần sau được báo
+   * Đổi sang sân này nếu cần, rồi tải hình của nó thay cho sân vẽ bằng code. Va chạm có ngay, không chờ hình. Tải hỏng thì giữ
+   * sân vẽ bằng code, không đổi giữa ván nữa; gọi lần nữa là tải lại. Chỉ gọi ngoài ván.
    */
-  prepare(definition: ArenaDefinition, onReady: () => void): void {
+  prepare(definition: ArenaDefinition): void {
     if (this.isDisposed) return;
     if (definition !== this.definition) this.change(definition);
-    if (this.status === 'READY') {
-      onReady();
-      return;
-    }
-    this.onReady = onReady;
-    if (this.status === 'DRAWN') this.load();
+    if (this.status === 'DRAWN' || this.status === 'FAILED') this.load();
   }
 
   /** Bỏ sân đang tải dở. Phần đã nằm trong scene do `SandboxEngine` giải phóng. */
   dispose(): void {
     this.isDisposed = true;
-    this.onReady = null;
     window.clearTimeout(this.loadTimer);
   }
 
@@ -129,28 +133,40 @@ export class ArenaBuilder implements CollisionWorld {
 
   private load(): void {
     this.status = 'LOADING';
+    this.loadedRatio = 0;
     const { version } = this;
+    const isStale = (): boolean => this.isDisposed || version !== this.version;
+    /** Còn nhận được dữ liệu thì cứ chờ, nên mạng chậm không bị coi là hỏng. */
+    const watch = (): void => {
+      window.clearTimeout(this.loadTimer);
+      this.loadTimer = window.setTimeout(() => settle(null), LOAD_TIMEOUT * 1000);
+    };
     const settle = (model: THREE.Group | null): void => {
-      if (this.isDisposed || version !== this.version || this.status === 'READY') {
+      if (isStale()) {
         if (model) disposeObject(model); // Tải xong quá muộn, hoặc đã đổi sang sân khác.
         return;
       }
-      this.status = 'READY';
       window.clearTimeout(this.loadTimer);
       if (model) {
         disposeObject(this.group);
         this.group.add(model);
+        this.status = 'READY';
+        this.loadedRatio = 1;
       } else {
+        this.status = 'FAILED';
+        this.version++;
         console.warn('ArenaBuilder: could not load the arena model, keeping the drawn arena');
       }
-      const { onReady } = this;
-      this.onReady = null;
-      onReady?.();
     };
-    this.loadTimer = window.setTimeout(() => settle(null), LOAD_TIMEOUT * 1000);
+    const onProgress = (ratio: number): void => {
+      if (isStale()) return;
+      this.loadedRatio = ratio;
+      watch();
+    };
+    watch();
     const { model: folder, halfSize, medallionRadius } = this.definition;
     import('./arenaModel')
-      .then(({ loadArenaModel }) => loadArenaModel({ folder, halfSize, medallionRadius, groundSize: GROUND_SIZE }))
+      .then(({ loadArenaModel }) => loadArenaModel({ folder, halfSize, medallionRadius, groundSize: GROUND_SIZE, onProgress }))
       .then(settle, () => settle(null));
   }
 
