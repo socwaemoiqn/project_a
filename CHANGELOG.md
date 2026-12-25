@@ -4,6 +4,50 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.56.2 - 2026-12-25 22:21 - Lời chú phần thưởng không bị cắt
+
+- [Sửa lỗi] Trong bảng Chọn Ải, lời chú khi trỏ vào thẻ phần thưởng đầu tiên không còn bị mép bảng cắt mất chữ.
+
+## 0.56.1 - 2026-12-25 22:12 - Cảnh boss xuất hiện gọn và rõ hơn
+
+- [Sửa lỗi] Boss giáng lâm không còn bị một đĩa đen cắt ngang người và không còn vụn tím dưới chân. Cả hai nằm trong ảnh vụ nổ cũ, nay thay bằng trận triệu hồi xoay trên sàn và khói đen tím mềm phía sau boss.
+- [Giao diện] Lúc boss gầm đổi giai đoạn, boss chết và tinh anh chết cũng dùng yêu khí mới.
+- [Giao diện] Tên boss và lời cảnh báo boss đổi sang chữ vàng cổ, quầng đỏ máu. Camera nhìn lệch xuống một chút để dải tên không che chân boss.
+- [Giao diện] Lời nhắc trong cảnh boss là "Nhấn hoặc chạm để bỏ qua".
+
+## 0.56.0 - 2026-12-25 21:42 - Bảng Chọn Ải mới
+
+- [Giao diện] Bảng chọn map đổi tên thành Chọn Ải và gọn hơn: chương chưa ra mắt có ổ khoá, phần thưởng thành các thẻ nhỏ, trỏ vào để xem cách mở.
+- [Giao diện] Tinh anh có nhãn vàng, boss có nhãn và nền đỏ. Nút Vào Ải là biển son lớn như nút Bắt đầu.
+- [Giao diện] Bản đồ có đốm sáng trôi dọc đường đi, vòng sáng ở chương đang xem và núi lệch nhẹ theo chuột. Đổi ải thì danh sách quái trượt vào lần lượt.
+- [Tính năng] Thắng một ải thì có nút Ải tiếp theo để đi thẳng vào ải kế.
+- [Giao diện] Xem ải khác trong bảng không còn làm đổi ải đang chọn ở menu. Ải đã thắng ghi thời gian thắng nhanh nhất.
+- [Cân bằng] Boss của Luyện tập là Yêu Lang Vương thay cho Cửu U Yêu Vương.
+
+## 0.55.0 - 2026-12-25 21:22 - Bản đồ chọn map, màn hình loading và cảnh boss
+
+- [Tính năng] Chọn map trên bản đồ lớn có năm chương. Chương 1 "Phàm nhân cầu đạo" đã mở với Rừng gần thôn và Hậu sơn, các chương sau ghi "Sắp có". Luyện tập có chỗ riêng.
+- [Tính năng] Mỗi map cho xem trước quái, tinh anh và boss kèm hình và mô tả ngắn, cùng thời lượng, độ khó và những kỹ năng, map mở được.
+- [Tính năng] Màn hình loading khi mở game và khi vào map, với tiến độ thật, mẹo chơi hoặc câu dẫn truyện. Tải hỏng thì báo rõ, có nút thử lại hoặc chơi với hình đơn giản.
+- [Tính năng] Boss có cảnh xuất hiện khoảng hai giây: camera hướng về boss, hiện tên và danh hiệu. Trận đứng yên nên bạn không mất máu, và nhấn phím bất kỳ để bỏ qua.
+- [Giao diện] Người mới được chọn sẵn Rừng gần thôn thay cho Luyện tập.
+- [Công cụ dev] Bài chơi thử cho bảng chọn map, loading, tải hỏng và cảnh boss. Vết trận đấu trùng mốc cũ khi bỏ cảnh boss.
+
+## 0.54.0 - 2026-12-25 21:06 - Map mới: Rừng gần thôn
+
+- [Tính năng] Map đầu tiên của Chương 1: Rừng gần thôn, dài 5 phút, dễ hơn Hậu sơn. Trảng cỏ có cây cổ thụ, đá, thân cây đổ và một nền đá cổ phủ rêu.
+- [Tính năng] Quái mới Độc Chu: nhện rừng đứng từ xa phun độc theo một làn báo trước. Bản tinh anh Độc Chu Vương phun năm tia một lúc.
+- [Tính năng] Boss mới Yêu Lang Vương ở cuối Rừng, còn nửa máu thì nổi giận và toả thêm đạn.
+- [Tính năng] Thắng Rừng gần thôn mới mở Hậu sơn, tức Màn 1 trước đây. Ô lưu đã thắng Màn 1 thì Hậu sơn vẫn mở, kỷ lục giữ nguyên.
+- [Giao diện] Màn thử đổi tên thành Luyện tập. Bảng tổng kết ghi đúng tên boss vừa hạ và báo map vừa mở.
+- [Sửa lỗi] Biểu ngữ báo đợt quái và báo tinh anh không còn làm nhau hiện sai khi ra cùng lúc.
+- [Công cụ dev] Script Blender dựng rừng ở scripts/blender/forest.py, phần xuất file và bake bóng dùng chung với hậu sơn. Kiểu đòn bắn thẳng bolt và trường keepDistance dùng được cho mọi quái. Máy chơi thử chờ sân nạp xong mới chơi.
+
+## 0.53.1 - 2026-12-25 20:41 - Sân đấu và danh sách quái thành dữ liệu
+
+- [Công cụ dev] Sân đấu khai báo trong src/data/arenas.ts và đổi được khi vào màn. Mỗi màn chọn sân và danh sách quái riêng. Lối chơi và hình ảnh giữ nguyên.
+- [Tài liệu] Ghi các quyết định của Phase 8: map đi theo cốt truyện, Chương 1 gồm Rừng và Hậu sơn.
+
 ## 0.53.0 - 2026-12-25 20:23 - Làm lại bảng chọn bộ kỹ năng
 
 - [Giao diện] Bảng chọn bộ kỹ năng gọn hơn: một thanh ghi hai chiêu E, R và 6 ô kỹ năng thường, lưới thẻ chỉ có hình và tên, mô tả nằm trong một khung chi tiết bên phải. Rê chuột để xem thử, bấm để trang bị hoặc gỡ.

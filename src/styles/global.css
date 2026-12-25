@@ -13,6 +13,9 @@
   --text: #edf0fb;
   --muted: #b1b9d6;
   --accent: #edbb4e;
+  /* Tên boss và lời cảnh báo boss: chữ vàng cổ, viền sẫm, quầng đỏ máu. */
+  --boss-title: #f0cf82;
+  --boss-title-shadow: 0 1px 0 #7d5418, 0 3px 0 #2b0508, 0 0 14px rgb(158 12 22 / 95%), 0 0 34px rgb(120 6 16 / 85%);
   color-scheme: dark;
   font-family: 'Segoe UI', system-ui, sans-serif;
   font-size: 14px;
@@ -376,8 +379,8 @@ body,
   text-align: center;
   font-size: clamp(30px, 6vw, 68px);
   font-weight: 700;
-  color: #ffd2c4;
-  text-shadow: 0 0 20px #ff2d4a, 0 3px 0 #2a0610;
+  color: var(--boss-title);
+  text-shadow: var(--boss-title-shadow);
   background: linear-gradient(90deg, transparent, rgb(94 6 24 / 82%) 25% 75%, transparent);
   pointer-events: none;
   animation: boss-warning 0.75s ease-out infinite alternate;
@@ -404,6 +407,8 @@ body,
 
 /* Ngọc sẫm, vàng thếp và son sơn mài, lấy màu từ mái cung điện trong hình nền. Dùng chung cho menu, hộp thoại, tên chiêu và HUD trong trận. */
 .start-screen,
+.loading-screen,
+.boss-intro,
 .battle-bar,
 .stage-bar,
 .game-tips,
@@ -434,6 +439,7 @@ body,
 .summary .summary-actions button,
 .chest .levelup-actions button,
 .pause-card button,
+.loading-actions button,
 .dialog-body > .primary {
   --end: 34px;
   min-height: 50px;
@@ -453,6 +459,7 @@ body,
 .summary .summary-actions button:hover,
 .chest .levelup-actions button:hover,
 .pause-card button:hover,
+.loading-actions button:hover,
 .dialog-body > .primary:hover {
   filter: brightness(1.22);
 }
@@ -462,6 +469,7 @@ body,
 .summary .summary-actions button:focus-visible,
 .chest .levelup-actions button:focus-visible,
 .pause-card button:focus-visible,
+.loading-actions button:focus-visible,
 .dialog-body > .primary:focus-visible {
   outline: none;
   filter: drop-shadow(0 0 1px #fff0b8) drop-shadow(0 0 7px #f0c763);
@@ -471,6 +479,7 @@ body,
 .summary .summary-actions button:active,
 .chest .levelup-actions button:active,
 .pause-card button:active,
+.loading-actions button:active,
 .dialog-body > .primary:active {
   transform: translateY(2px);
 }
@@ -596,12 +605,21 @@ body,
   white-space: nowrap;
 }
 
+/* Map đang chọn, bấm vào để mở bản đồ. */
+.stage-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 17px;
+}
+
 .start-menu .choice-grid button[aria-pressed='true'] {
   color: #fffbe9;
   border-image-source: url('./plaques/jade-lit.svg');
 }
 
-.choice-grid small {
+.stage-button small {
   margin-left: 2px;
   font-size: 13px;
   font-weight: 400;
@@ -613,6 +631,7 @@ body,
 .summary .summary-actions .primary,
 .chest .levelup-actions .primary,
 .pause-card .primary,
+.loading-actions .primary,
 .dialog-body > .primary {
   border-image-source: url('./plaques/lacquer.svg');
 }
@@ -1172,6 +1191,727 @@ svg.skill-badge {
   }
 }
 
+/* Bảng Chọn Ải: bản đồ và thông tin bên trái, quái và boss bên phải. */
+.stage-body {
+  display: grid;
+  grid-template-columns: 56fr 44fr;
+  gap: 18px;
+  /* Đủ cho ải nhiều quái nhất, để đổi ải thì bảng không co giãn. */
+  min-height: 545px;
+}
+
+.stage-body > section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.world-map {
+  position: relative;
+  height: 262px;
+  overflow: hidden;
+  background: linear-gradient(#17403f, #0c2324);
+  border: 1px solid var(--gilt-soft);
+  border-radius: 10px;
+}
+
+.world-map > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Rộng hơn khung một chút, để lệch theo chuột không hở mép. */
+.world-map > .world-layer {
+  inset: -5px;
+  width: calc(100% + 10px);
+  height: calc(100% + 10px);
+  transition: transform 0.3s ease-out;
+}
+
+.world-motes,
+.world-motes i {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Mặc định ẩn: chỉ hiện khi `WorldMap` cho nó chạy. */
+.world-motes i {
+  opacity: 0;
+}
+
+.world-motes i::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  width: 16px;
+  height: 16px;
+  background: radial-gradient(circle, #fff6cf 12%, rgb(240 199 99 / 55%) 30%, transparent 68%);
+}
+
+.world-far {
+  fill: #1d4d49;
+}
+
+.world-near {
+  fill: #143a38;
+}
+
+.world-mist {
+  fill: rgb(207 198 166 / 10%);
+}
+
+.world-route {
+  fill: none;
+  stroke: var(--gilt);
+  stroke-width: 2;
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+}
+
+.dialog .world-region,
+.dialog .world-region:is(:hover, [aria-pressed='true']) {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  width: 132px;
+  padding: 0;
+  color: var(--text);
+  background: none;
+  border: 0;
+  /* Tâm của huy hiệu nằm đúng trên đường đi. */
+  transform: translate(-50%, -19px);
+}
+
+.world-region i {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  font-size: 17px;
+  font-style: normal;
+  font-weight: 700;
+  color: var(--accent);
+  background: #1f514d;
+  border: 2px solid var(--gilt);
+  border-radius: 50%;
+}
+
+.world-region span {
+  font-size: 13px;
+  line-height: 1.2;
+  text-shadow: 0 1px 3px #061616, 0 0 6px #061616;
+}
+
+.world-region .skill-badge {
+  top: -3px;
+  right: calc(50% - 25px);
+  box-sizing: content-box;
+  padding: 3px;
+  background: #10292a;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+
+/* Lời chú hiện khi trỏ vào hoặc focus. Phần tử mẹ phải có `position`. */
+.hint {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 2;
+  padding: 3px 10px 4px;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--text);
+  white-space: nowrap;
+  text-shadow: none;
+  pointer-events: none;
+  background: #0b2324;
+  border: 1px solid var(--gilt);
+  border-radius: 6px;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+:is(:hover, :focus-visible) > .hint {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.world-region:is(:hover, :focus-visible) i {
+  filter: brightness(1.3);
+}
+
+.world-region[aria-pressed='true'] i {
+  color: #ffeebb;
+  background: #7c2a22;
+  border-color: var(--accent);
+  box-shadow: 0 0 12px rgb(240 199 99 / 55%);
+}
+
+/* Vòng sáng toả ra từ chương đang xem. */
+.world-region i {
+  position: relative;
+}
+
+.world-region[aria-pressed='true'] i::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  animation: region-pulse 2.6s ease-out infinite;
+}
+
+@keyframes region-pulse {
+  from { opacity: 0.75; transform: scale(1); }
+  70%, to { opacity: 0; transform: scale(1.9); }
+}
+
+.world-region[data-empty] i {
+  color: var(--muted);
+  background: #10292a;
+  border-color: var(--line);
+}
+
+.dialog[open] .world-region:focus-visible {
+  outline: none;
+}
+
+.world-region:focus-visible i {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.stage-body .stage-lore {
+  margin: 0;
+  font-size: 15px;
+  font-style: italic;
+  color: var(--text);
+}
+
+.stage-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stage-cards li {
+  animation: skill-card-in 0.13s ease-out backwards;
+  animation-delay: calc(var(--i) * 30ms);
+}
+
+.dialog .stage-card {
+  position: relative;
+  display: grid;
+  gap: 1px;
+  width: 100%;
+  padding: 8px 12px;
+  text-align: left;
+  color: var(--text);
+  border-radius: 8px;
+}
+
+.dialog .stage-card[aria-pressed='true'] {
+  color: var(--text);
+  background: #1f514d;
+  border-color: var(--accent);
+}
+
+.stage-card small {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.stage-card[data-state='new'] small {
+  color: var(--accent);
+}
+
+.stage-card[data-state='won'] small {
+  color: var(--jade);
+}
+
+.stage-card[data-state='locked'] b {
+  opacity: 0.6;
+}
+
+.stage-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1.45;
+  animation: skill-inspect 0.2s ease-out;
+}
+
+.stage-facts p {
+  margin: 0;
+}
+
+.stage-facts .skill-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.stage-facts b {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.stage-facts h3 {
+  margin: 0 0 -6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.reward-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reward-chips li {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 11px 4px;
+  color: var(--text);
+  background: var(--pill);
+  border: 1px solid var(--gilt);
+  border-radius: 999px;
+}
+
+.reward-chips li:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.reward-chips svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+  fill: var(--accent);
+}
+
+.reward-chips svg.icon {
+  fill: none;
+}
+
+.reward-chips [data-done] {
+  color: var(--muted);
+  border-color: var(--line);
+}
+
+/* Thẻ đầu nằm sát mép trái của phần cuộn, nên lời chú canh theo mép trái của thẻ thay vì ở giữa. */
+.reward-chips .hint {
+  left: -1px;
+  transform: translateY(4px);
+}
+
+.reward-chips li:is(:hover, :focus-visible) > .hint {
+  transform: none;
+}
+
+/* Danh sách của ải vừa rời nằm chồng lên danh sách mới và mờ đi. */
+.stage-body > .skill-inspector {
+  padding: 11px;
+}
+
+.foe-stack {
+  display: grid;
+  flex: 1;
+}
+
+.foe-list {
+  display: flex;
+  flex-direction: column;
+  grid-area: 1 / 1;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.foe-list[data-leaving] {
+  z-index: 1;
+  pointer-events: none;
+  animation: foe-out 0.16s ease-in forwards;
+}
+
+@keyframes foe-out {
+  to { opacity: 0; }
+}
+
+/* Các hàng tự giãn cho đầy khung, nên ải ít quái không để lại khoảng trống. */
+.foe-list li {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 46px 1fr;
+  align-items: center;
+  gap: 11px;
+  padding: 2px 8px 2px 5px;
+  font-size: 15px;
+  line-height: 1.25;
+  background: rgb(8 28 28 / 35%);
+  border: 1px solid rgb(109 98 55 / 45%);
+  border-radius: 8px;
+}
+
+.foe-list:not([data-leaving]) li {
+  animation: foe-in 0.22s ease-out backwards;
+  animation-delay: calc(var(--i) * 30ms);
+}
+
+@keyframes foe-in {
+  from { opacity: 0; transform: translateX(14px); }
+}
+
+.foe-list b {
+  color: var(--accent);
+}
+
+.foe-list p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.foe-list small {
+  display: inline-block;
+  margin-left: 7px;
+  padding: 0 8px 1px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid;
+  border-radius: 999px;
+}
+
+.foe-portrait {
+  display: grid;
+  place-items: center;
+  height: 46px;
+  padding: 3px;
+  background: var(--pill);
+  border-radius: 7px;
+}
+
+.foe-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Tinh anh vàng, boss đỏ viền vàng, giống màu trong trận. */
+.foe-list [data-kind='champion'] {
+  background: rgb(255 201 61 / 9%);
+  border-color: rgb(255 201 61 / 55%);
+}
+
+.foe-list [data-kind='champion'] small {
+  color: #1c1405;
+  background: #ffc93d;
+  border-color: #ffc93d;
+}
+
+.foe-list li[data-kind='boss'] {
+  flex: 1.5;
+  grid-template-columns: 60px 1fr;
+  background: linear-gradient(100deg, rgb(150 36 28 / 50%), rgb(90 22 20 / 25%));
+  border-color: #d8483a;
+}
+
+.foe-list [data-kind='boss'] .foe-portrait {
+  height: 60px;
+}
+
+.foe-list [data-kind='boss'] b {
+  font-size: 16px;
+}
+
+.foe-list [data-kind='boss'] small {
+  color: #ffeebb;
+  background: #a02a20;
+  border-color: var(--accent);
+}
+
+/* Nút chính của bảng, cùng biển son với nút Bắt đầu. */
+.dialog .stage-enter {
+  --end: 42px;
+  position: relative;
+  min-height: 58px;
+  padding: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffeebb;
+  text-shadow: 0 1px 2px rgb(4 16 16 / 80%);
+  background: none;
+  border: solid transparent;
+  border-width: 0 var(--end);
+  border-radius: 0;
+  border-image: url('./plaques/lacquer.svg') 0 44 fill / 0 var(--end) stretch;
+}
+
+.dialog .stage-enter:hover {
+  filter: brightness(1.15);
+}
+
+.dialog .stage-enter:focus-visible {
+  outline: none;
+  filter: drop-shadow(0 0 1px #fff0b8) drop-shadow(0 0 7px #f0c763);
+}
+
+.dialog .stage-enter:active {
+  transform: translateY(2px);
+}
+
+.dialog .stage-enter[aria-disabled='true'] {
+  font-size: 15px;
+  color: var(--muted);
+  cursor: default;
+  filter: none;
+  border-image-source: url('./plaques/jade.svg');
+  transform: none;
+}
+
+/* Vệt sáng lướt qua biển, theo dáng của lacquer.svg. */
+.stage-sheen {
+  position: absolute;
+  inset: 0 calc(-1 * var(--end));
+  overflow: hidden;
+  pointer-events: none;
+  clip-path: polygon(
+    42px 4%, 26px 15%, 14px 35%, 4px 50%, 14px 65%, 26px 85%, 42px 96%,
+    calc(100% - 42px) 96%, calc(100% - 26px) 85%, calc(100% - 14px) 65%, calc(100% - 4px) 50%, calc(100% - 14px) 35%, calc(100% - 26px) 15%, calc(100% - 42px) 4%
+  );
+}
+
+.stage-sheen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, rgb(255 236 170 / 45%) 50%, transparent 60%);
+  transform: translateX(-70%);
+  animation: stage-sheen 5s ease-out infinite;
+}
+
+.stage-enter:hover .stage-sheen::before {
+  animation: stage-sheen-once 0.9s ease-out;
+}
+
+@keyframes stage-sheen {
+  0%, 78% { transform: translateX(-70%); }
+  to { transform: translateX(70%); }
+}
+
+@keyframes stage-sheen-once {
+  from { transform: translateX(-70%); }
+  to { transform: translateX(70%); }
+}
+
+.stage-soon {
+  margin: auto;
+  font-size: 18px;
+  color: var(--muted);
+}
+
+@media (max-width: 768px) {
+  .stage-body {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .world-region span {
+    font-size: 11px;
+  }
+}
+
+/* Màn hình loading: che kín cả menu, nền ngọc sẫm như khung bảng. */
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 24px;
+  color: var(--text);
+  text-align: center;
+  background: radial-gradient(circle at 50% 42%, #1f4c4a, #0b1f20 72%);
+  border: 0;
+}
+
+.loading-screen[open] {
+  display: grid;
+  place-items: center;
+}
+
+/* Tải xong gần như ngay thì màn hình này không kịp lóe lên. */
+.loading-screen[data-map] {
+  animation: loading-in 0.2s ease-out 0.1s backwards;
+}
+
+.loading-screen::backdrop {
+  background: none;
+}
+
+@keyframes loading-in {
+  from { opacity: 0; }
+}
+
+.loading-body {
+  position: relative;
+  z-index: 4;
+  width: min(520px, 100%);
+}
+
+.loading-body small,
+.loading-body .loading-status {
+  font-size: 16px;
+  color: var(--muted);
+}
+
+.loading-body h1 {
+  margin: 4px 0 10px;
+  font-size: clamp(30px, 5vw, 46px);
+  color: var(--accent);
+  text-shadow: 0 2px 0 #2a1a08;
+}
+
+.loading-body p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.loading-bar {
+  height: 12px;
+  margin: 26px 0 10px;
+  padding: 2px;
+  background: #081a1b;
+  border: 1px solid var(--gilt);
+  border-radius: 999px;
+}
+
+.loading-bar > div {
+  height: 100%;
+  background: linear-gradient(90deg, #a8791f, var(--accent));
+  border-radius: 999px;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.12s linear;
+}
+
+.loading-actions button {
+  min-width: 190px;
+}
+
+.loading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+/* HUD nhường chỗ cho cảnh boss xuất hiện. */
+.battle-hud:has(~ .boss-intro) {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+/* Cảnh boss xuất hiện: hai dải tối ép khung hình lại, tên boss nằm ở phần ba dưới. */
+.boss-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  color: var(--text);
+  text-align: center;
+  pointer-events: none;
+}
+
+.boss-intro::before,
+.boss-intro::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 13%;
+  background: #060f10;
+  animation: boss-bars 0.3s ease-out;
+}
+
+.boss-intro::before {
+  top: 0;
+  --from: -100%;
+}
+
+.boss-intro::after {
+  bottom: 0;
+  --from: 100%;
+}
+
+@keyframes boss-bars {
+  from { transform: translateY(var(--from)); }
+}
+
+.boss-intro-name {
+  position: absolute;
+  right: 0;
+  bottom: 17%;
+  left: 0;
+  padding: 12px 16px;
+  background: linear-gradient(90deg, transparent, rgb(6 15 16 / 82%) 28% 72%, transparent);
+  animation: boss-name 0.45s ease-out 0.25s backwards;
+}
+
+.boss-intro-name small {
+  font-size: 18px;
+  color: var(--accent);
+}
+
+.boss-intro-name h2 {
+  margin: 0;
+  font-size: clamp(34px, 5.5vw, 62px);
+  line-height: 1.2;
+  color: var(--boss-title);
+  text-shadow: var(--boss-title-shadow);
+}
+
+.boss-intro-name p {
+  margin: 4px 0 0;
+  font-size: 18px;
+}
+
+@keyframes boss-name {
+  from { opacity: 0; transform: translateY(16px); }
+}
+
+.boss-intro-skip {
+  position: absolute;
+  right: 0;
+  bottom: 4%;
+  left: 0;
+  z-index: 1;
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+
 /* Đổi ngôn ngữ: hai nửa của một viên liền khối, giống nhau ở menu và cài đặt. */
 .start-menu .lang,
 .dialog .lang {
@@ -1376,7 +2116,7 @@ svg.skill-badge {
 
 .dialog {
   width: min(460px, 100vw - 24px);
-  overflow: hidden;
+  overflow: clip; /* `hidden` vẫn cho trình duyệt cuộn ngang tới vệt sáng nằm ngoài khung. */
   padding: 0;
   /* `.pause-overlay` tắt chuột cho mọi thứ bên trong nó. */
   pointer-events: auto;
@@ -1476,10 +2216,15 @@ svg.skill-badge {
 @media (prefers-reduced-motion: reduce) {
   .dialog[open],
   .dialog::after,
-  .dialog :is(.loadout-bar, .loadout-body) *,
-  .dialog :is(.loadout-bar, .loadout-body) *::after {
+  .dialog :is(.loadout-bar, .loadout-body, .stage-body) *,
+  .dialog :is(.loadout-bar, .loadout-body, .stage-body) *::before,
+  .dialog :is(.loadout-bar, .loadout-body, .stage-body) *::after {
     animation: none !important;
     transition: none !important;
+  }
+
+  .foe-list[data-leaving] {
+    display: none;
   }
 
   .dialog .skill-card,
@@ -1852,6 +2597,11 @@ svg.skill-badge {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: 10px;
+}
+
+/* Có đủ ba nút thì nút chính đứng riêng một hàng. */
+.summary-actions .primary:nth-last-child(3) {
+  grid-column: 1 / -1;
 }
 
 .summary-actions button {
@@ -2556,6 +3306,10 @@ svg.skill-badge {
   .chest-stage[data-open]::before,
   .chest-icon,
   .boss-warning,
+  .boss-intro *,
+  .boss-intro::before,
+  .boss-intro::after,
+  .loading-screen,
   .menu-backdrop img,
   .spirit-motes span,
   .start-menu .primary::before,
@@ -3766,12 +4520,13 @@ li.battle-slot:not([data-skill]) {
     grid-area: 1 / 1 / 4 / 2;
   }
 
-  .start-menu .choice-grid button {
+  .start-menu :is(.choice-grid button, .stage-button) {
     --end: 24px;
     font-size: 15px;
   }
 
   .start-menu .choice-grid,
+  .stage-button,
   .start-menu .primary,
   .menu-links,
   .start-menu .row {

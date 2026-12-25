@@ -1,14 +1,25 @@
 /**
- * @file Các màn chơi (`STAGES`): thời lượng, cấp tối đa, boss cuối màn; nhịp của trận boss (`BOSS_FLOW`) và rào trận pháp (`BOSS_BARRIER`).
- * `DifficultySystem` suy ra độ khó từ đây, `BossSystem` và `RunFlow` dùng nhịp boss, `MenuScreens` cho chọn màn.
+ * @file Các màn chơi (`STAGES`): sân, các loại quái, thời lượng, cấp tối đa, boss cuối màn; nhịp của trận boss (`BOSS_FLOW`) và rào trận pháp (`BOSS_BARRIER`).
+ * `DifficultySystem` suy ra độ khó từ đây, `BossSystem` và `RunFlow` dùng nhịp boss, `StageDialog` cho chọn màn.
  */
 import type { ChampionId } from './champions';
-import type { BossId } from './enemies';
+import type { ArenaId } from './arenas';
+import type { BossId, MinionId } from './enemies';
+import type { RegionId } from './regions';
 
-/** `trial` là Màn thử, ngắn để kiểm tra nhanh trọn một ván. `stage_1` là màn chính. */
-export type StageId = 'trial' | 'stage_1';
+/**
+ * `rung_thon` và `stage_1` (Hậu sơn) là hai map của Chương 1, theo thứ tự truyện. `trial` là Luyện tập, ngắn và nằm ngoài cốt truyện.
+ * Màn nào mở khi nào thì ở `STAGE_UNLOCKS` trong unlocks.ts.
+ */
+export type StageId = 'rung_thon' | 'stage_1' | 'trial';
 
 export interface StageDefinition {
+  /** Vùng trên bản đồ lớn, xem `REGIONS`. */
+  region: RegionId;
+  /** Sân đấu, xem `ARENAS`. */
+  arena: ArenaId;
+  /** Các loại quái ra theo đợt. Lúc nào ra và chiếm bao nhiêu là ở `spawn` của từng con; phải có ít nhất một con ra từ đầu màn. */
+  enemies: readonly MinionId[];
   /** Quái ra theo đợt trong chừng này phút, rồi boss giáng lâm. Độ khó và nhịp lên cấp tự co giãn theo. */
   durationMinutes: number;
   /** Cấp cao nhất trong màn. Mỗi cấp sau cấp 1 là một lần chọn thẻ. */
@@ -27,20 +38,27 @@ export interface StageDefinition {
 
 /** Độ khó suy ra từ bảng này bằng các đường cong trong `difficulty.ts`. */
 export const STAGES: Readonly<Record<StageId, StageDefinition>> = {
-  trial: {
-    durationMinutes: 1.5, maxLevel: 8, power: 1, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1,
-    champions: [{ at: 0.5, id: 'lang_vuong' }],
+  rung_thon: {
+    region: 'chapter_1', arena: 'rung_thon', enemies: ['am_hon', 'yeu_lang', 'doc_chu'],
+    durationMinutes: 5, maxLevel: 15, power: 0.85, budget: 0.9, boss: 'yeu_lang_vuong', bossHp: 1,
+    champions: [{ at: 0.5, id: 'chu_vuong' }],
   },
   stage_1: {
+    region: 'chapter_1', arena: 'hau_son', enemies: ['am_hon', 'yeu_lang', 'thach_ma'],
     durationMinutes: 8, maxLevel: 25, power: 1, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1.5,
     champions: [{ at: 0.25, id: 'lang_vuong' }, { at: 0.5, id: 'thach_vuong' }, { at: 0.75, id: 'hon_vuong' }],
+  },
+  trial: {
+    region: 'practice', arena: 'hau_son', enemies: ['am_hon', 'yeu_lang', 'thach_ma'],
+    durationMinutes: 1.5, maxLevel: 8, power: 1, budget: 1, boss: 'yeu_lang_vuong', bossHp: 1,
+    champions: [{ at: 0.5, id: 'lang_vuong' }],
   },
 };
 
 export const STAGE_IDS = Object.keys(STAGES) as StageId[];
 
 /** Màn được chọn sẵn ở màn hình bắt đầu. */
-export const DEFAULT_STAGE: StageId = 'trial';
+export const DEFAULT_STAGE: StageId = 'rung_thon';
 
 /** Rào trận pháp nhốt người chơi trong trận boss. Hình vuông, tâm ở giữa sân. `BossBarrierSystem` dựng. */
 export const BOSS_BARRIER = {
@@ -58,6 +76,13 @@ export const BOSS_BARRIER = {
 export const BOSS_FLOW = {
   /** Từ lúc hiện chữ cảnh báo đến lúc boss bắt đầu rơi xuống. */
   warning: 3,
+  /** Cảnh boss xuất hiện: camera ở chỗ boss chừng này giây, rồi có thêm `introReturn` giây để về với người chơi. */
+  intro: 2,
+  introReturn: 0.35,
+  /** Trong lúc đó camera tiến gần thêm phần này của khoảng cách. */
+  introZoom: 0.3,
+  /** Và nhìn lệch xuống dưới chừng này đơn vị world, để dải tên không che chân boss và trận triệu hồi. */
+  introDrop: 1.3,
   /** Boss chạm đất cách người chơi chừng này, nếu sân còn chỗ. */
   arriveDistance: 6,
   /** Bán kính vòng sóng khi chạm đất. Chỉ là hình ảnh, không gây sát thương. */

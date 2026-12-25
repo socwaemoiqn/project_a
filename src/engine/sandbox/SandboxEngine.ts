@@ -3,6 +3,7 @@
  * `GameCanvas` tạo và dispose lớp này. Hệ thống gameplay mới thêm vào danh sách `systems`.
  */
 import * as THREE from 'three';
+import { ARENAS, type ArenaDefinition } from '../../data/arenas';
 import type { CameraSettings } from '../../data/cameraConfig';
 import { DASH, TIME_SCALE, TRAINING_DUMMY } from '../../data/characterConfig';
 import { DRAGON_PALM, DRAGON_TURNS } from '../../data/dragonPalm';
@@ -13,19 +14,21 @@ import { BOSS_FLOW, STAGES } from '../../data/stages';
 import { SKILL_IDS, SKILLS, SPECIAL_SKILL_IDS, type SkillId, type SpecialSkillId } from '../../data/skills';
 import { CharacterController } from '../character/CharacterController';
 import { registerProceduralParts } from '../character/CharacterPartsFactory';
-import { loadCharacterSheets } from '../character/SpriteSheetRig';
+import { characterSheetTasks } from '../character/SpriteSheetRig';
 import { AssetRegistry } from '../core/AssetRegistry';
 import { AudioSFX } from '../core/AudioSFX';
 import { disposeObject } from '../core/disposeObject';
 import type { EventBus } from '../core/EventBus';
 import { InputManager } from '../core/InputManager';
+import { LoadTracker } from '../core/LoadTracker';
 import { ObjectPool } from '../core/ObjectPool';
 import { fillRecord } from '../core/records';
 import { RunEvents } from '../core/RunEvents';
 import { SaveStore } from '../core/SaveStore';
 import { SpatialHashGrid } from '../core/SpatialHashGrid';
 import { Enemy } from '../entities/Enemy';
-import { loadEnemySprites, registerEnemyArt } from '../entities/enemyArt';
+import { enemySpriteTasks, registerEnemyArt } from '../entities/enemyArt';
+import { drawEnemyPortraits } from '../entities/enemyPortraits';
 import { EnemyRenderer } from '../entities/EnemyRenderer';
 import { BaguaSystem } from '../systems/BaguaSystem';
 import { BossBarrierSystem } from '../systems/BossBarrierSystem';
@@ -54,8 +57,10 @@ import { TribulationSystem } from '../systems/TribulationSystem';
 import { UpgradeSystem } from '../systems/UpgradeSystem';
 import { SkillSystem } from '../systems/SkillSystem';
 import { ArenaBuilder } from './ArenaBuilder';
-import { CameraRig, FOG_COLOR } from './CameraRig';
+import { BossIntro } from './BossIntro';
+import { CameraRig } from './CameraRig';
 import { DamageNumbers } from './DamageNumbers';
+import { LoadingFlow } from './LoadingFlow';
 import { PlayerActions } from './PlayerActions';
 import { connectRunFeedback } from './runFeedback';
 import { loadChoice, RunFlow } from './RunFlow';
@@ -91,7 +96,7 @@ export class SandboxEngine {
   private readonly scene = new THREE.Scene();
   private readonly view = new CameraRig();
   private readonly events = new RunEvents();
-  private readonly arena = new ArenaBuilder();
+  private readonly arena: ArenaBuilder;
   private readonly vfx = new VFXManager();
   private readonly numbers = new DamageNumbers();
   private readonly dummy: TrainingDummy;
@@ -120,11 +125,14 @@ export class SandboxEngine {
   private readonly freezeSpell: FreezeSystem;
   private readonly rain: RainSystem;
   private readonly horde = new HordeCondition();
-  private readonly skyLight = new THREE.HemisphereLight(0xd9f5ea, 0x55706a, 1.7);
+  private readonly skyLight = new THREE.HemisphereLight();
+  private readonly background = new THREE.Color();
   private readonly pickups: PickupSystem;
   private readonly items: ItemSystem;
   private readonly actions: PlayerActions;
   private readonly run: RunFlow;
+  private readonly loading: LoadingFlow;
+  private readonly intro: BossIntro;
   /**
    * Mọi hệ thống gameplay, theo thứ tự chạy trong một frame. Thứ tự có ý nghĩa: `SpawnSystem` dựng lưới tìm hàng xóm
    * cho các hệ thống sau, và mọi đòn phải xong trước khi xét nhặt đồ. Hệ thống mới chỉ cần thêm vào đây.
@@ -170,14 +178,13 @@ export class SandboxEngine {
     const choice = loadChoice(this.saves);
     const { preset, stage } = choice;
     this.difficulty = new DifficultySystem(STAGES[stage]);
+    this.arena = new ArenaBuilder(ARENAS[STAGES[stage].arena]);
     this.view.shakeScale = this.settings.shake;
     this.audio.setLevels(this.settings);
     this.audio.playMusic('menu');
     this.input = new InputManager(canvas);
     registerProceduralParts(this.assets);
     registerEnemyArt(this.assets);
-    loadEnemySprites(this.assets);
-    loadCharacterSheets(this.assets);
     this.upgrades = new UpgradeSystem(preset, this.difficulty, this.statSheet);
     this.player = new CharacterController(this.assets, preset, this.input, this.arena, {
       onAttack: (step, aimX, aimZ) => this.actions.attack(step, aimX, aimZ),
@@ -271,15 +278,15 @@ export class SandboxEngine {
         shake(0.35);
       },
     });
-    const background = new THREE.Color(FOG_COLOR);
-    this.scene.background = background;
+    this.scene.background = this.background;
     this.rain = new RainSystem({
       player, horde,
       stats: this.statSheet,
       lights: [this.view.sun, this.skyLight],
-      skies: [background, fog.color],
+      skies: [this.background, fog.color],
       onChange: () => this.run.emitProgress(),
     });
+    this.applyAtmosphere(ARENAS[STAGES[stage].arena]);
     this.bullets = new EnemyBulletSystem({ player, arena, vfx, stats, combat: this.combat });
     const strikes = new SkyStrikes({
       player, arena, vfx,
@@ -321,6 +328,7 @@ export class SandboxEngine {
       this.barrier, this.spawner, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, frenzy, this.tribulation, this.bullets, this.combat, this.actions,
       this.skills, this.dragon, this.bagua, this.freezeSpell, this.rain, this.pickups, this.items, this.chests,
     ];
+    this.intro = new BossIntro(bus, () => this.input.clearPresses());
     this.run = new RunFlow({
       bus, events, audio, player, upgrades, difficulty,
       input: this.input,
@@ -328,11 +336,20 @@ export class SandboxEngine {
       combat: this.combat,
       resetSystems: () => {
         this.hitStop = 0;
+        this.intro.reset();
         for (const system of this.systems) system.reset();
       },
       hasDebugAdvantage: () => player.isImmortal || this.timeScale !== TIME_SCALE.default || !this.spawner.isEnabled
         || this.dragon.turns !== DRAGON_PALM.orbit.turns,
     }, choice);
+    this.loading = new LoadingFlow({
+      bus, arena,
+      shared: new LoadTracker([...characterSheetTasks(this.assets), ...enemySpriteTasks(this.assets)]),
+      applyAtmosphere: (definition) => this.applyAtmosphere(definition),
+      warmUp: () => this.renderer.render(this.scene, camera),
+      onSharedReady: () => bus.emit('portraits:change', drawEnemyPortraits(this.assets)),
+      begin: (id) => this.run.start(id),
+    });
     this.frameContext = this.createFrameContext();
     // Người nghe được gọi theo thứ tự đăng ký: phản hồi trước, rồi mới tới phần kết thúc ván.
     connectRunFeedback(events, { audio, vfx, shake, now: () => this.elapsed });
@@ -350,7 +367,15 @@ export class SandboxEngine {
       bus.on('cmd:preset', ({ preset: id }) => this.run.changePreset(id)),
       bus.on('cmd:loadout', ({ loadout }) => this.run.setLoadout(loadout)),
       bus.on('cmd:skills', ({ skills }) => this.run.setSkills(skills)),
-      bus.on('cmd:start', ({ stage: id }) => this.run.start(id)),
+      bus.on('cmd:start', ({ stage: id }) => {
+        // Màn còn khoá thì bỏ qua.
+        if (this.run.isOpen(id)) this.loading.requestStart(id);
+      }),
+      bus.on('cmd:load-retry', () => this.loading.retry()),
+      bus.on('cmd:load-skip', () => this.loading.skip()),
+      bus.on('cmd:intro-skip', () => {
+        if (!this.run.isFrozen) this.intro.skip();
+      }),
       bus.on('cmd:restart', () => this.run.start()),
       bus.on('cmd:menu', () => {
         this.setDummy({ isActive: false });
@@ -473,12 +498,7 @@ export class SandboxEngine {
       this.isCompiled = true;
       this.renderer.compile(this.scene, this.view.camera);
       this.vfx.sprites.load((texture) => this.renderer.initTexture(texture));
-      // Vẽ một lần ngay khi biết dùng sân nào, để compile shader và đưa texture lên GPU lúc còn ở menu. Menu chờ
-      // `arena:ready` rồi mới bắt đầu ván, nên người chơi không thấy sân đổi giữa chừng.
-      this.arena.load(() => {
-        this.renderer.render(this.scene, this.view.camera);
-        this.bus.emit('arena:ready', {});
-      });
+      this.loading.preload(this.run.stage);
     }
     // Timestamp của rAF có thể sớm hơn một chút so với performance.now() lấy trong start().
     const realDt = Math.max(0, (now - this.lastTime) / 1000);
@@ -488,12 +508,14 @@ export class SandboxEngine {
     this.hitStop -= cameraDt;
     const dt = cameraDt * this.timeScale * (isStopped ? HIT_STOP_SCALE : 1) * (this.run.outcome ? BOSS_FLOW.endingTimeScale : 1);
     this.elapsed += cameraDt;
+    this.loading.update(realDt);
 
     // Mở bảng chọn ở đầu frame, khi mọi hệ thống đã xong lượt trước.
-    if (!this.run.isFrozen) this.run.offerPending();
+    if (!this.run.isFrozen && !this.intro.isPlaying) this.run.offerPending();
     const isFrozen = this.run.isFrozen;
     if (!isFrozen) {
-      this.simulate(dt);
+      if (this.intro.isPlaying) this.playIntro(cameraDt);
+      else this.simulate(dt);
       this.run.advanceEnding(cameraDt);
     }
     // Dừng game thì tiếng mưa cũng im.
@@ -506,6 +528,19 @@ export class SandboxEngine {
     }
     this.reportTelemetry(realDt);
   };
+
+  /** Màu trời, sương và ánh sáng của sân. */
+  private applyAtmosphere({ skyColor, sun, ambient }: ArenaDefinition): void {
+    this.rain.reset(); // Mưa đang làm tối đèn thì phải trả lại trước.
+    this.background.set(skyColor);
+    this.view.fog.color.set(skyColor);
+    this.view.sun.color.set(sun.color);
+    this.view.sun.intensity = sun.intensity;
+    this.skyLight.color.set(ambient.sky);
+    this.skyLight.groundColor.set(ambient.ground);
+    this.skyLight.intensity = ambient.intensity;
+    this.rain.rememberClearSky();
+  }
 
   /**
    * Hình nền của menu che kín sân, nên chỉ vẽ lúc đầu để compile shader và nạp texture. Trong ván, sân đứng yên thì hình
@@ -544,6 +579,7 @@ export class SandboxEngine {
     events.on('wave:started', () => this.emitHorde());
     events.on('horde:restarted', () => {
       this.boss.reset();
+      this.intro.reset();
       this.barrier.reset();
       this.champions.reset();
       this.bullets.reset();
@@ -554,7 +590,10 @@ export class SandboxEngine {
     events.on('champion:appeared', (id) => bus.emit('champion:appeared', { id }));
     events.on('boss:due', () => this.boss.summon(this.difficulty.boss));
     events.on('boss:warned', (id) => bus.emit('boss:warning', { id }));
-    events.on('boss:appeared', (boss) => this.emitBoss(boss));
+    events.on('boss:appeared', (boss) => {
+      this.emitBoss(boss);
+      if (!this.run.outcome) this.intro.start(boss); // Vừa gục đúng lúc boss ra thì đi thẳng tới bảng tổng kết.
+    });
     events.on('enemy:phase', (enemy) => {
       // Tiếng gầm thổi tan đạn đang bay, để người chơi không bị đẩy vào đạn.
       this.bullets.reset();
@@ -597,6 +636,17 @@ export class SandboxEngine {
     this.numbers.update(dt, camera.quaternion);
   }
 
+  /** Một bước của cảnh boss xuất hiện: chỉ boss, rào trận pháp và hiệu ứng cử động, còn người chơi và bầy quái đứng yên. */
+  private playIntro(dt: number): void {
+    const { camera } = this.view;
+    this.intro.update(dt);
+    this.boss.update(dt, this.frameContext);
+    this.barrier.update(dt, this.frameContext);
+    this.enemyRenderer.update(this.enemies.active, this.frameContext.billboard);
+    this.vfx.update(dt, camera);
+    this.numbers.update(dt, camera.quaternion);
+  }
+
   private previewSprite(id: SpriteEffectId): void {
     const { position, facing } = this.player;
     this.vfx.sprites.play(id, position.x + facing * SPRITE_EFFECT_PREVIEW_DISTANCE, position.z, false);
@@ -615,7 +665,9 @@ export class SandboxEngine {
   }
 
   private updateCamera(dt: number): void {
-    const target = this.bagua.isHoldingCamera ? this.bagua.center : this.player.position;
+    const { focus } = this.intro;
+    const target = focus ?? (this.bagua.isHoldingCamera ? this.bagua.center : this.player.position);
+    this.view.isCloseUp = focus !== null;
     this.view.update(dt, target, this.run.phase === 'MENU', this.elapsed);
   }
 
@@ -722,6 +774,7 @@ export class SandboxEngine {
     this.bus.emit('chest:change', null);
     this.bus.emit('pause:change', { isPaused: this.run.isPaused });
     this.bus.emit('boss:change', null);
+    this.bus.emit('boss:intro', null);
     this.bus.emit('immortal:change', { isImmortal: this.player.isImmortal });
     this.run.emitFlow();
     this.bus.emit('fog:change', { isEnabled: this.view.isFogEnabled });

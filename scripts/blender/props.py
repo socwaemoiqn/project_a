@@ -6,7 +6,7 @@ from common import *
 import buildings
 out=os.path.abspath(sys.argv[-1]); clear(); R=random.Random(5)
 ST=Mesh(True); BA=Mesh(True); LE=Mesh(); GR=Mesh(); GL=Mesh()
-H=16.5   # nửa cạnh sân, phải bằng ARENA_HALF_SIZE của game
+H=16.5   # nửa cạnh sân, phải bằng halfSize của hau_son trong src/data/arenas.ts
 LANE=2.6   # nửa bề rộng lối trống ở giữa mỗi cạnh, cho quái chạy vào
 A,B,C,MOSS=lin('#7f978a'),lin('#93aa9c'),lin('#66807a'),lin('#5c8344')
 def block(x,y,z,w,h,col,d=None,ch=.12,top=None,rot=0,bev=.05,lean=(0,0)):
@@ -98,22 +98,4 @@ for _ in range(130):   # cỏ mọc sát chân tường phía trong
 for px,pz,s in ((-7.5,-7,.7),(7.5,-7,.7),(-7.5,7,.7),(7.5,7,.7),(0,-13.5,.95),(-13.5,-11.5,.65),(13.5,-11.5,.65),(-13.5,11.5,.65),(13.5,11.5,.65)):
     for _ in range(9):
         k=R.uniform(-s,s); e=(s+.03)*R.choice((-1,1)); tuft(*((px+k,pz+e) if R.random()<.5 else (px+e,pz+k)),k=.6)
-for m,n in ((ST,'stone'),(BA,'bamboo'),(LE,'leaves'),(GR,'grass'),(GL,'glow')): m.make(n,material(n))
-bpy.ops.export_scene.gltf(filepath=os.path.join(out,'props.glb'),export_format='GLB',export_vertex_color='ACTIVE',export_yup=True,export_texcoords=False,export_normals=False,export_meshopt_compression_enable=True)
-# Bóng nắng: ép mọi đỉnh xuống sàn theo hướng nắng (SUN_OFFSET trong CameraRig.ts) rồi chụp từ trên xuống, trắng là bóng
-AREA=84   # cạnh vùng được phủ, phải bằng SHADOW_AREA trong arenaModel.ts
-SUN=(-5,10,5.5)
-flat=Mesh()
-for m in (ST,BA,LE,GL):
-    n=len(flat.v); flat.v+=[(x-h*SUN[0]/SUN[1],y+h*SUN[2]/SUN[1],0) for x,y,h in m.v]; flat.f+=[tuple(n+i for i in f) for f in m.f]; flat.c+=[(1,1,1,1)]*len(m.c)
-for o in list(bpy.data.objects): o.hide_render=True
-white=bpy.data.materials.new('white'); white.use_nodes=True; nt=white.node_tree; nt.nodes.clear(); e=nt.nodes.new('ShaderNodeEmission'); nt.links.new(e.outputs[0],nt.nodes.new('ShaderNodeOutputMaterial').inputs[0])
-flat.make('shadow',white)
-sc=bpy.context.scene; cam=bpy.data.cameras.new('top'); cam.type='ORTHO'; cam.ortho_scale=AREA; top=bpy.data.objects.new('top',cam); top.location=(0,0,10); bpy.context.collection.objects.link(top); sc.camera=top
-sky=bpy.data.worlds.new('dark'); sc.world=sky; sky.use_nodes=True; next(n for n in sky.node_tree.nodes if n.type=='BACKGROUND').inputs[1].default_value=0
-sc.render.engine='CYCLES'; sc.cycles.device='CPU'; sc.cycles.samples=24; sc.cycles.use_denoising=False; sc.cycles.max_bounces=0; sc.cycles.filter_width=2.5
-sc.render.threads_mode='FIXED'; sc.render.threads=8; sc.view_settings.view_transform='Raw'
-sc.render.resolution_x=sc.render.resolution_y=2048; sc.render.resolution_percentage=100
-sc.render.image_settings.file_format='JPEG'; sc.render.image_settings.color_mode='BW'; sc.render.image_settings.quality=85
-sc.render.filepath=os.path.join(out,'shadow.jpg'); bpy.ops.render.render(write_still=True)
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,'props.blend')); print('GLB',os.path.getsize(os.path.join(out,'props.glb')))
+export_props(out,((ST,'stone'),(BA,'bamboo'),(LE,'leaves'),(GR,'grass'),(GL,'glow')),shade=(ST,BA,LE,GL))

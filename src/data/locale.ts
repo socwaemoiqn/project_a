@@ -6,7 +6,8 @@ import type { CameraSettingKey } from './cameraConfig';
 import type { PresetId, TriggerAction } from './characterConfig';
 import type { ChampionId } from './champions';
 import type { ChestTierId } from './chests';
-import type { BossId } from './enemies';
+import type { BossId, MinionId } from './enemies';
+import type { RegionId } from './regions';
 import type { SettingSlider } from './settings';
 import type { SpriteEffectId } from './spriteEffects';
 import type { StageId } from './stages';
@@ -28,11 +29,44 @@ export interface Strings {
   /** Dòng giới thiệu dưới tên game ở màn hình bắt đầu. */
   tagline: string;
   start: string;
-  /** Hiện trên nút bắt đầu khi đã bấm mà sân chưa tải xong. */
+  /** Dưới thanh tiến độ của màn hình loading. */
   loading: string;
-  stage: string;
+  loadFailedShared: string;
+  loadFailedStage: string;
+  retry: string;
+  /** Chơi luôn với hình thay thế khi có file không tải được. */
+  playAnyway: string;
+  /** Tên bảng chọn ải, cũng là nhãn của nút mở nó ở menu. */
+  chooseStage: string;
+  /** Nhãn cho trình đọc màn hình của bản đồ lớn. */
+  worldMap: string;
+  regions: Record<RegionId, { name: string; text: string }>;
+  comingSoon: string;
+  stageStates: Record<'locked' | 'new' | 'won', string>;
+  /** Câu dẫn truyện của từng ải, hiện ở màn hình loading. */
+  stageTexts: Record<StageId, string>;
+  /** Bản một câu của `stageTexts`, hiện ở bảng chọn ải. */
+  stageLines: Record<StageId, string>;
+  enterStage: string;
+  duration: string;
+  difficulty: string;
+  rewards: string;
+  /** `{count}` là số tinh anh của ải. */
+  rewardChests: string;
+  /** Cách nhận rương, hiện khi trỏ vào. */
+  rewardChestsHow: string;
+  /** `{name}` là tên ải mở được. */
+  rewardStage: string;
+  foeKinds: Record<'champion' | 'boss', string>;
+  /** Mô tả ngắn: đánh thế nào, sợ gì. */
+  minions: Record<MinionId, { name: string; text: string }>;
+  championTexts: Record<ChampionId, string>;
+  /** Lời nhắc trong cảnh boss xuất hiện. */
+  skipIntro: string;
   stages: Record<StageId, string>;
   playAgain: string;
+  /** Nút ở bảng thắng, vào thẳng ải kế trong chương. */
+  nextStage: string;
   toMenu: string;
   victory: string;
   victoryText: string;
@@ -41,7 +75,8 @@ export interface Strings {
   /** Nhãn của đồng hồ màn, trong ván và ở bảng tổng kết. */
   time: string;
   /** `enraged` hiện lúc boss gầm lên và sang mỗi giai đoạn sau, `ultimate` hiện thay vào khi giai đoạn đó mở đầu bằng tuyệt kỹ. */
-  bosses: Record<BossId, { name: string; warning: string; enraged: string; ultimate: string }>;
+  /** `ultimate` là tên tuyệt kỹ, chỉ cần khi boss có `frenzy`. `title` là danh hiệu và `quote` là câu thoại trong cảnh xuất hiện. */
+  bosses: Record<BossId, { name: string; title: string; text: string; quote?: string; warning: string; enraged: string; ultimate?: string }>;
   champions: Record<ChampionId, string>;
   /** Đứng sau tên tinh anh. */
   championAppears: string;
@@ -230,6 +265,8 @@ export interface Strings {
   newRecord: string;
   /** Theo sau là tên các kỹ năng. */
   newSkills: string;
+  /** Theo sau là tên các màn. */
+  newStages: string;
   /** Hiện khi ván đã dùng công cụ Debug. */
   assisted: string;
   damageTitle: string;
@@ -249,17 +286,67 @@ const vi: Strings = {
   tagline: 'Trụ vững trước bầy yêu ma, rồi diệt Yêu Vương.',
   start: 'Bắt đầu',
   loading: 'Đang tải...',
-  stage: 'Màn chơi',
-  stages: { trial: 'Màn thử', stage_1: 'Màn 1' },
+  loadFailedShared: 'Không tải được một số hình nhân vật và yêu ma. Hãy kiểm tra mạng rồi thử lại.',
+  loadFailedStage: 'Không tải được hình của ải này. Hãy kiểm tra mạng rồi thử lại.',
+  retry: 'Thử lại',
+  playAnyway: 'Chơi với hình đơn giản',
+  chooseStage: 'Chọn Ải',
+  worldMap: 'Bản đồ các chương',
+  regions: {
+    chapter_1: { name: 'Phàm nhân cầu đạo', text: 'Một thiếu niên thôn quê bước vào con đường tu tiên.' },
+    chapter_2: { name: 'Huyết cừu', text: 'Gia tộc gặp đại nạn, mối thù máu bắt đầu từ đây.' },
+    chapter_3: { name: 'Cổ Thần Chi Địa', text: 'Di tích của Cổ Thần, nơi truyền thừa còn say ngủ.' },
+    chapter_4: { name: 'Tu Ma Hải', text: 'Biển sương vô tận, nơi ma đầu và hải thú ẩn mình.' },
+    chapter_5: { name: 'Trở về', text: 'Trở lại Chu Tước quốc để đòi món nợ năm xưa.' },
+    practice: { name: 'Luyện tập', text: 'Trận ngắn để làm quen, nằm ngoài cốt truyện.' },
+  },
+  comingSoon: 'Sắp ra mắt',
+  stageStates: { locked: 'Chưa mở', new: 'Chưa thắng', won: 'Đã thắng' },
+  stageTexts: {
+    rung_thon: 'Đường tới tiên môn đi qua cánh rừng cạnh thôn. Đêm nay bầy sói không tru, chúng đang chờ.',
+    stage_1: 'Hậu sơn Hằng Nhạc phái bị phong từ lâu. Phong ấn đã nứt, yêu khí tràn ra khắp sân đá.',
+    trial: 'Ảo trận của môn phái. Yêu ma trong đây là giả, nhưng đòn đánh vẫn rất đau.',
+  },
+  stageLines: {
+    rung_thon: 'Đêm nay bầy sói không tru, chúng đang chờ.',
+    stage_1: 'Phong ấn đã nứt, yêu khí tràn khắp sân đá.',
+    trial: 'Yêu ma là ảo ảnh, nhưng đòn đánh vẫn rất đau.',
+  },
+  enterStage: 'Vào Ải',
+  duration: 'Thời lượng',
+  difficulty: 'Độ khó',
+  rewards: 'Phần thưởng',
+  rewardChests: '{count} Rương Tinh Anh',
+  rewardChestsHow: 'Hạ tinh anh để nhận rương',
+  rewardStage: 'Mở khoá: {name}',
+  foeKinds: { champion: 'Tinh anh', boss: 'Boss' },
+  minions: {
+    am_hon: { name: 'Âm Hồn', text: 'Yếu nhưng đông và nhanh. Đừng để bị vây.' },
+    yeu_lang: { name: 'Yêu Lang', text: 'Lấy đà rồi lao thẳng. Né sang ngang là trượt.' },
+    thach_ma: { name: 'Thạch Ma', text: 'Chậm và trâu, nhưng dậm đất rất đau.' },
+    doc_chu: { name: 'Độc Chu', text: 'Đứng xa phun độc. Mỏng máu, áp sát là hạ được.' },
+  },
+  championTexts: {
+    lang_vuong: 'Lao xa và mạnh hơn Yêu Lang thường.',
+    thach_vuong: 'Dậm đất xong toả đạn thành vòng.',
+    chu_vuong: 'Phun một lúc năm viên độc xoè rộng.',
+    hon_vuong: 'Bắn đạn liên tục theo nhiều hướng.',
+  },
+  skipIntro: 'Nhấn hoặc chạm để bỏ qua',
+  stages: { rung_thon: 'Rừng gần thôn', stage_1: 'Hậu sơn', trial: 'Luyện tập' },
   playAgain: 'Chơi lại',
+  nextStage: 'Ải tiếp theo',
   toMenu: 'Về màn hình chính',
   victory: 'Chiến thắng',
-  victoryText: 'Yêu Vương đã bị tiêu diệt.',
+  victoryText: '{name} đã bị tiêu diệt.',
   gameOver: 'Bại trận',
   gameOverText: 'Bạn đã ngã xuống trước bầy yêu ma.',
   time: 'Thời gian',
-  bosses: { cuu_u_yeu_vuong: { name: 'Cửu U Yêu Vương', warning: 'Yêu Vương Giáng Lâm!', enraged: 'Yêu Vương Nổi Giận!', ultimate: 'Cửu U Diệt Thế!' } },
-  champions: { lang_vuong: 'Huyết Lang Vương', thach_vuong: 'Thạch Ma Vương', hon_vuong: 'U Hồn Vương' },
+  bosses: {
+    yeu_lang_vuong: { name: 'Yêu Lang Vương', title: 'Chúa tể rừng đêm', text: 'Lao và vồ rất nhanh. Mất nửa máu thì toả thêm đạn.', warning: 'Lang Vương Xuất Hiện!', enraged: 'Lang Vương Nổi Giận!' },
+    cuu_u_yeu_vuong: { name: 'Cửu U Yêu Vương', title: 'Kẻ phá phong ấn Cửu U', text: 'Lao và toả đạn khắp sân, hai lần tung tuyệt kỹ khi cạn máu.', warning: 'Yêu Vương Giáng Lâm!', enraged: 'Yêu Vương Nổi Giận!', ultimate: 'Cửu U Diệt Thế!' },
+  },
+  champions: { lang_vuong: 'Huyết Lang Vương', thach_vuong: 'Thạch Ma Vương', chu_vuong: 'Độc Chu Vương', hon_vuong: 'U Hồn Vương' },
   championAppears: 'xuất hiện!',
   chestOpening: 'Đang mở rương...',
   chestTiers: { wood: 'Rương Gỗ', jade: 'Rương Ngọc', gold: 'Rương Kim' },
@@ -306,7 +393,7 @@ const vi: Strings = {
   loadout: 'Bộ kỹ năng',
   loadoutHint: 'Chọn chiêu cho phím {key}',
   startingSkill: 'Khởi đầu',
-  bagHint: 'Thẻ lên cấp chỉ ra kỹ năng trong bộ này. Để trống ô vẫn vào màn được.',
+  bagHint: 'Thẻ lên cấp chỉ ra kỹ năng trong bộ này. Để trống ô vẫn vào ải được.',
   bagFull: 'Bộ đã đầy. Bỏ bớt một kỹ năng để đổi.',
   autoFill: 'Tự điền',
   resetBag: 'Đặt lại',
@@ -347,7 +434,7 @@ const vi: Strings = {
   hordeBurst: 'Thả thêm quái:',
   spriteEffects: 'Hiệu ứng pixelfx (thử)',
   spriteToggle: 'Dùng khi chơi',
-  spritePreview: { lightning: 'Sét giáng', groundSlam: 'Dậm đất', darkExplosion: 'Hắc bạo', dragonBlast: 'Long bạo' },
+  spritePreview: { lightning: 'Sét giáng', groundSlam: 'Dậm đất', dragonBlast: 'Long bạo' },
   dummy: 'Hình nộm tập luyện',
   dummyAttacks: 'Hình nộm tấn công',
   wave: 'Đợt',
@@ -482,12 +569,13 @@ const vi: Strings = {
   lastPlayed: 'Chơi lần cuối',
   notPersistent: 'Trình duyệt đang chặn việc lưu. Kỷ lục và cài đặt sẽ mất khi đóng trang.',
   records: 'Kỷ lục',
-  noRecords: 'Chưa có kỷ lục ở màn này.',
+  noRecords: 'Chưa có kỷ lục ở ải này.',
   recordKinds: { fastestWin: 'Thắng nhanh nhất', longestRun: 'Sống lâu nhất', mostKills: 'Diệt nhiều nhất' },
   wins: 'Số lần thắng',
   newRecord: 'Kỷ lục mới:',
   newSkills: 'Kỹ năng vừa mở:',
-  assisted: 'Ván này đã dùng công cụ Debug nên không tính kỷ lục và không mở kỹ năng.',
+  newStages: 'Ải vừa mở:',
+  assisted: 'Ván này đã dùng công cụ Debug nên không tính kỷ lục và không mở kỹ năng hay ải.',
   damageTitle: 'Sát thương',
   damageShare: 'Tỉ lệ',
   damagePerSecond: 'Mỗi giây',
@@ -503,17 +591,67 @@ const en: Strings = {
   tagline: 'Survive the horde, then bring down the Demon King.',
   start: 'Start',
   loading: 'Loading...',
-  stage: 'Stage',
-  stages: { trial: 'Trial', stage_1: 'Stage 1' },
+  loadFailedShared: 'Some character and demon art could not be loaded. Check your connection and try again.',
+  loadFailedStage: 'The art for this stage could not be loaded. Check your connection and try again.',
+  retry: 'Try again',
+  playAnyway: 'Play with simple art',
+  chooseStage: 'Choose a Stage',
+  worldMap: 'Map of the chapters',
+  regions: {
+    chapter_1: { name: 'A Mortal Seeks the Dao', text: 'A village boy takes his first step on the path of cultivation.' },
+    chapter_2: { name: 'Blood Feud', text: 'Disaster strikes the clan, and a blood debt begins.' },
+    chapter_3: { name: 'Land of the Ancient God', text: 'Ruins of an Ancient God, where his legacy still sleeps.' },
+    chapter_4: { name: 'Sea of Devils', text: 'An endless sea of mist that hides devils and beasts.' },
+    chapter_5: { name: 'The Return', text: 'Back to the land of Suzaku to collect an old debt.' },
+    practice: { name: 'Training', text: 'A short battle to learn the ropes, outside the story.' },
+  },
+  comingSoon: 'Coming soon',
+  stageStates: { locked: 'Locked', new: 'Not won yet', won: 'Won' },
+  stageTexts: {
+    rung_thon: 'The road to the sect runs through the woods by the village. Tonight the wolves do not howl. They are waiting.',
+    stage_1: 'The back mountain of the Heng Yue Sect was sealed long ago. The seal has cracked, and demonic energy floods the court.',
+    trial: 'An illusion array of the sect. The demons here are not real, but their blows still hurt.',
+  },
+  stageLines: {
+    rung_thon: 'Tonight the wolves do not howl. They are waiting.',
+    stage_1: 'The seal has cracked, and demonic energy floods the court.',
+    trial: 'The demons are illusions, but their blows still hurt.',
+  },
+  enterStage: 'Enter Stage',
+  duration: 'Length',
+  difficulty: 'Difficulty',
+  rewards: 'Rewards',
+  rewardChests: 'Champion Chest ×{count}',
+  rewardChestsHow: 'Defeat champions to earn chests',
+  rewardStage: 'Unlocks: {name}',
+  foeKinds: { champion: 'Champion', boss: 'Boss' },
+  minions: {
+    am_hon: { name: 'Wraith', text: 'Weak, but fast and many. Do not get surrounded.' },
+    yeu_lang: { name: 'Demon Wolf', text: 'Winds up, then charges straight. Sidestep it.' },
+    thach_ma: { name: 'Stone Fiend', text: 'Slow and tough, with a very painful ground slam.' },
+    doc_chu: { name: 'Venom Spider', text: 'Spits venom from afar. Fragile once you get close.' },
+  },
+  championTexts: {
+    lang_vuong: 'Charges farther and harder than a Demon Wolf.',
+    thach_vuong: 'Slams the ground and throws out a ring of shots.',
+    chu_vuong: 'Spits five venom shots in a wide fan.',
+    hon_vuong: 'Keeps firing shots in many directions.',
+  },
+  skipIntro: 'Press or tap to skip',
+  stages: { rung_thon: 'Village Woods', stage_1: 'Back Mountain', trial: 'Training' },
   playAgain: 'Play again',
+  nextStage: 'Next stage',
   toMenu: 'Main menu',
   victory: 'Victory',
-  victoryText: 'The Demon King has fallen.',
+  victoryText: '{name} has fallen.',
   gameOver: 'Defeated',
   gameOverText: 'You fell before the horde.',
   time: 'Time',
-  bosses: { cuu_u_yeu_vuong: { name: 'Nine Nether Demon King', warning: 'The Demon King descends!', enraged: 'The Demon King is enraged!', ultimate: 'Nine Nether Cataclysm!' } },
-  champions: { lang_vuong: 'Blood Wolf King', thach_vuong: 'Stone Fiend King', hon_vuong: 'Wraith King' },
+  bosses: {
+    yeu_lang_vuong: { name: 'Demon Wolf King', title: 'Lord of the Night Woods', text: 'Pounces fast. Adds rings of shots at half health.', warning: 'The Wolf King appears!', enraged: 'The Wolf King is enraged!' },
+    cuu_u_yeu_vuong: { name: 'Nine Nether Demon King', title: 'Breaker of the Nether Seal', text: 'Charges and floods the arena with shots. Unleashes an ultimate twice when hurt.', warning: 'The Demon King descends!', enraged: 'The Demon King is enraged!', ultimate: 'Nine Nether Cataclysm!' },
+  },
+  champions: { lang_vuong: 'Blood Wolf King', thach_vuong: 'Stone Fiend King', chu_vuong: 'Venom Spider King', hon_vuong: 'Wraith King' },
   championAppears: 'appears!',
   chestOpening: 'Opening the chest...',
   chestTiers: { wood: 'Wooden Chest', jade: 'Jade Chest', gold: 'Golden Chest' },
@@ -601,7 +739,7 @@ const en: Strings = {
   hordeBurst: 'Drop more demons:',
   spriteEffects: 'pixelfx effects (trial)',
   spriteToggle: 'Use in play',
-  spritePreview: { lightning: 'Lightning', groundSlam: 'Ground slam', darkExplosion: 'Dark blast', dragonBlast: 'Dragon blast' },
+  spritePreview: { lightning: 'Lightning', groundSlam: 'Ground slam', dragonBlast: 'Dragon blast' },
   dummy: 'Training dummy',
   dummyAttacks: 'Dummy attacks',
   wave: 'Wave',
@@ -741,7 +879,8 @@ const en: Strings = {
   wins: 'Wins',
   newRecord: 'New record:',
   newSkills: 'Skills unlocked:',
-  assisted: 'Debug tools were used, so this run does not count for records or unlock skills.',
+  newStages: 'Stage unlocked:',
+  assisted: 'Debug tools were used, so this run does not count for records or unlock skills or maps.',
   damageTitle: 'Damage',
   damageShare: 'Share',
   damagePerSecond: 'Per second',

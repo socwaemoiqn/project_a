@@ -1,5 +1,5 @@
 """Hàm dựng hình dùng chung: gom đỉnh, mặt, màu rồi tạo mesh. Toạ độ viết theo game (x, y lên, z về phía camera)."""
-import bpy, math, random
+import bpy, math, os, random
 def lin(h, k=1.0):
     h = h.lstrip('#'); c = [int(h[i:i+2], 16)/255 for i in (0, 2, 4)]
     return tuple(min(1, (v/12.92 if v <= .04045 else ((v+.055)/1.055)**2.4)*k) for v in c)
@@ -74,3 +74,34 @@ def material(name, noise=0, moss=None, tile=0):
             L.new(mm.outputs[0],mx.inputs[0]); L.new(out,ins[0]); ins[1].default_value=(*moss,1)
             out=next(o for o in mx.outputs if o.type=='RGBA')
     L.new(out,b.inputs['Base Color']); return m
+AREA=84   # cạnh vùng bóng phủ, phải bằng SHADOW_AREA trong arenaModel.ts
+SUN=(-5,10,5.5)   # phải bằng SUN_OFFSET trong CameraRig.ts
+def cpu(sc,samples):
+    sc.render.engine='CYCLES'; sc.cycles.device='CPU'; sc.cycles.samples=samples; sc.render.threads_mode='FIXED'; sc.render.threads=8
+def export_props(out, parts, shade):
+    """Xuất props.glb từ các cặp (mesh, tên), rồi chụp bóng nắng của các mesh trong `shade` thành shadow.jpg."""
+    for m,n in parts: m.make(n,material(n))
+    bpy.ops.export_scene.gltf(filepath=os.path.join(out,'props.glb'),export_format='GLB',export_vertex_color='ACTIVE',export_yup=True,export_texcoords=False,export_normals=False,export_meshopt_compression_enable=True)
+    # Bóng nắng: ép mọi đỉnh xuống sàn theo hướng nắng rồi chụp từ trên xuống, trắng là bóng
+    flat=Mesh()
+    for m in shade:
+        n=len(flat.v); flat.v+=[(x-h*SUN[0]/SUN[1],y+h*SUN[2]/SUN[1],0) for x,y,h in m.v]; flat.f+=[tuple(n+i for i in f) for f in m.f]; flat.c+=[(1,1,1,1)]*len(m.c)
+    for o in list(bpy.data.objects): o.hide_render=True
+    white=bpy.data.materials.new('white'); white.use_nodes=True; nt=white.node_tree; nt.nodes.clear(); e=nt.nodes.new('ShaderNodeEmission'); nt.links.new(e.outputs[0],nt.nodes.new('ShaderNodeOutputMaterial').inputs[0])
+    flat.make('shadow',white)
+    sc=bpy.context.scene; cam=bpy.data.cameras.new('top'); cam.type='ORTHO'; cam.ortho_scale=AREA; top=bpy.data.objects.new('top',cam); top.location=(0,0,10); bpy.context.collection.objects.link(top); sc.camera=top
+    sky=bpy.data.worlds.new('dark'); sc.world=sky; sky.use_nodes=True; next(n for n in sky.node_tree.nodes if n.type=='BACKGROUND').inputs[1].default_value=0
+    cpu(sc,24); sc.cycles.use_denoising=False; sc.cycles.max_bounces=0; sc.cycles.filter_width=2.5; sc.view_settings.view_transform='Raw'
+    sc.render.resolution_x=sc.render.resolution_y=2048; sc.render.resolution_percentage=100
+    sc.render.image_settings.file_format='JPEG'; sc.render.image_settings.color_mode='BW'; sc.render.image_settings.quality=85
+    sc.render.filepath=os.path.join(out,'shadow.jpg'); bpy.ops.render.render(write_still=True)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,'props.blend')); print('GLB',os.path.getsize(os.path.join(out,'props.glb')))
+def render_floor(out, name, H, size, samples):
+    """Chụp thẳng từ trên xuống vùng vuông nửa cạnh H thành <name>.jpg."""
+    s=bpy.context.scene; cd=bpy.data.cameras.new('c'); cd.type='ORTHO'; cd.ortho_scale=2*H; c=bpy.data.objects.new('c',cd); c.location=(0,0,10); bpy.context.collection.objects.link(c); s.camera=c
+    w=bpy.data.worlds.new('w'); s.world=w; w.use_nodes=True; bg=next(n for n in w.node_tree.nodes if n.type=='BACKGROUND'); bg.inputs[0].default_value=(1,1,1,1); bg.inputs[1].default_value=.8
+    l=bpy.data.lights.new('l','SUN'); l.energy=1.0; l.use_shadow=False; lo=bpy.data.objects.new('l',l); lo.rotation_euler=(math.radians(-40),math.radians(-35),0); bpy.context.collection.objects.link(lo)
+    cpu(s,samples); s.cycles.use_denoising=True; s.cycles.max_bounces=1
+    s.view_settings.view_transform='Standard'; s.render.resolution_x=s.render.resolution_y=size; s.render.resolution_percentage=100
+    s.render.image_settings.file_format='JPEG'; s.render.image_settings.quality=90; s.render.filepath=os.path.join(out,name+'.jpg'); bpy.ops.render.render(write_still=True)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,name+'.blend'))

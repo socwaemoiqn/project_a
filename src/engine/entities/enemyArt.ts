@@ -7,6 +7,7 @@ import type { EnemyId } from '../../data/enemies';
 import { ENEMY_SPRITES } from '../../data/enemySprites';
 import { addOutline, PIXEL } from '../character/CharacterPartsFactory';
 import { configurePixelTexture, type AssetRegistry } from '../core/AssetRegistry';
+import type { LoadTask } from '../core/LoadTracker';
 
 /** Số frame của vòng di chuyển vẽ bằng code. */
 const FRAMES = 4;
@@ -21,6 +22,8 @@ interface EnemyArt {
   h: number;
   /** Hàng pixel của bàn chân, tính từ trên xuống. */
   foot: number;
+  /** Phóng to cả hình bao nhiêu lần. Bỏ trống là 1. */
+  scale?: number;
   /** Hình vẽ quay mặt sang phải. Chừa viền trống 1 px cho nét viền tự động. */
   draw: (rect: Rect, frame: number) => void;
 }
@@ -66,54 +69,153 @@ const AM_HON: EnemyArt = {
   },
 };
 
-/** Yêu Lang: sói đen bờm dựng, mắt và vệt yêu khí đỏ. */
-const YEU_LANG: EnemyArt = {
+/** Màu của một con sói. Yêu Lang và Yêu Lang Vương dùng chung hình, khác bảng màu. */
+interface WolfColors {
+  /** Chân và lông ở phía khuất. */
+  shade: string;
+  leg: string;
+  tail: string;
+  tailTip: string;
+  belly: string;
+  body: string;
+  chest: string;
+  back: string;
+  head: string;
+  maneDark: string;
+  maneLight: string;
+  /** Yêu văn trên thân và tròng mắt. */
+  rune: string;
+  eye: string;
+}
+
+const YEU_LANG_COLORS: WolfColors = {
+  shade: '#1a1622', leg: '#2f283d', tail: '#2b2436', tailTip: '#b3262b', belly: '#231d2f', body: '#352d44', chest: '#3d3450', back: '#4a3f60',
+  head: '#40364f', maneDark: '#1f1929', maneLight: '#8f1f2c', rune: '#e8372f', eye: '#ff3a2c',
+};
+
+const LANG_VUONG_COLORS: WolfColors = {
+  shade: '#4a4552', leg: '#8d8794', tail: '#a59fae', tailTip: '#e8e2ee', belly: '#6f6978', body: '#a8a2b2', chest: '#c4beca', back: '#dcd6e2',
+  head: '#bdb7c5', maneDark: '#efeaf4', maneLight: '#c22a35', rune: '#d4212c', eye: '#ffb52e',
+};
+
+/** Sói bờm dựng, có vệt yêu khí. */
+function drawWolf(rect: Rect, frame: number, colors: WolfColors): void {
+  const turn = (frame / FRAMES) * Math.PI * 2;
+  const bob = Math.round(Math.sin(turn) * 1.2);
+  const leg = (x: number, phase: number, color: string): void => {
+    const swing = Math.round(Math.sin(turn + phase) * 4);
+    const raise = Math.max(0, Math.round(Math.cos(turn + phase) * 2));
+    rect(x, 20 + bob, 5, 6, color);
+    rect(x + Math.round(swing / 2), 25, 4, 5 - raise, color);
+    rect(x + swing, 29 - raise, 5, 3, color);
+    rect(x + swing + 3, 31 - raise, 3, 1, '#d8c7b8');
+  };
+  leg(14, Math.PI, colors.shade);
+  leg(32, 0.6, colors.shade);
+  // Đuôi
+  for (let i = 0; i < 9; i++) {
+    const y = 15 + bob - Math.round(Math.sin(i * 0.35 + turn * 0.5) * 3) - Math.floor(i / 3);
+    rect(11 - i, y, 2, i < 6 ? 4 : 2, i > 6 ? colors.tailTip : colors.tail);
+  }
+  // Thân và ngực
+  rect(10, 13 + bob, 28, 9, colors.body);
+  rect(12, 21 + bob, 22, 2, colors.belly);
+  rect(27, 11 + bob, 13, 13, colors.chest);
+  rect(10, 12 + bob, 18, 2, colors.back);
+  // Bờm gai
+  for (let i = 0; i < 7; i++) rect(13 + i * 3, 9 + bob - (i % 2) * 2 - Math.floor(i / 3), 2, 5, i % 2 ? colors.maneLight : colors.maneDark);
+  // Yêu văn
+  rect(16, 16 + bob, 5, 1, colors.rune);
+  rect(20, 17 + bob, 1, 3, colors.rune);
+  rect(24, 15 + bob, 1, 4, colors.rune);
+  leg(11, 0, colors.leg);
+  leg(30, Math.PI + 0.6, colors.leg);
+  // Đầu, mõm há
+  rect(33, 5 + bob, 11, 11, colors.head);
+  rect(33, 2 + bob, 3, 5, colors.tail);
+  rect(38, 1 + bob, 3, 5, colors.head);
+  rect(43, 8 + bob, 7, 4, colors.head);
+  rect(48, 8 + bob, 2, 2, '#120e19');
+  rect(41, 12 + bob, 8, 2, '#7a1420');
+  rect(43, 12 + bob, 1, 2, '#f6eadb');
+  rect(47, 12 + bob, 1, 2, '#f6eadb');
+  rect(39, 14 + bob, 8, 2, colors.tail);
+  rect(39, 6 + bob, 4, 2, colors.eye);
+  rect(41, 6 + bob, 1, 1, '#ffe08a');
+}
+
+/** Yêu Lang: sói đen, mắt và yêu văn đỏ. */
+const YEU_LANG: EnemyArt = { w: 52, h: 34, foot: 33, draw: (rect, frame) => drawWolf(rect, frame, YEU_LANG_COLORS) };
+
+/** Yêu Lang Vương: sói bạc khổng lồ, mắt hổ phách, bờm nhuốm máu, nanh dài và sẹo ngang mặt. */
+const YEU_LANG_VUONG: EnemyArt = {
   w: 52,
   h: 34,
   foot: 33,
+  scale: 2.1,
+  draw: (rect, frame) => {
+    drawWolf(rect, frame, LANG_VUONG_COLORS);
+    const bob = Math.round(Math.sin((frame / FRAMES) * Math.PI * 2) * 1.2);
+    // Bờm dày quanh cổ, sẹo và nanh.
+    for (let i = 0; i < 5; i++) rect(28 + i, 5 + bob + i * 4, 3, 4, i % 2 ? '#c22a35' : '#efeaf4');
+    rect(37, 4 + bob, 1, 8, '#7a1420');
+    rect(44, 14 + bob, 1, 3, '#fff6e4');
+    rect(47, 14 + bob, 1, 2, '#fff6e4');
+  },
+};
+
+/** Độc Chu: nhện rừng, bụng tròn tím mang túi độc xanh, tám chân mảnh gấp khúc toả ra hai phía. */
+const DOC_CHU: EnemyArt = {
+  w: 58,
+  h: 40,
+  foot: 39,
   draw: (rect, frame) => {
     const turn = (frame / FRAMES) * Math.PI * 2;
-    const bob = Math.round(Math.sin(turn) * 1.2);
-    const leg = (x: number, phase: number, color: string): void => {
-      const swing = Math.round(Math.sin(turn + phase) * 4);
-      const raise = Math.max(0, Math.round(Math.cos(turn + phase) * 2));
-      rect(x, 20 + bob, 5, 6, color);
-      rect(x + Math.round(swing / 2), 25, 4, 5 - raise, color);
-      rect(x + swing, 29 - raise, 5, 3, color);
-      rect(x + swing + 3, 31 - raise, 3, 1, '#d8c7b8');
+    const bob = Math.round(Math.sin(turn * 2) * 0.8);
+    const line = (x0: number, y0: number, x1: number, y1: number, color: string): void => {
+      const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+      for (let i = 0; i <= steps; i++) rect(Math.round(x0 + ((x1 - x0) * i) / steps), Math.round(y0 + ((y1 - y0) * i) / steps), 2, 2, color);
     };
-    leg(14, Math.PI, '#1a1622');
-    leg(32, 0.6, '#1a1622');
-    // Đuôi
-    for (let i = 0; i < 9; i++) {
-      const y = 15 + bob - Math.round(Math.sin(i * 0.35 + turn * 0.5) * 3) - Math.floor(i / 3);
-      rect(11 - i, y, 2, i < 6 ? 4 : 2, i > 6 ? '#b3262b' : '#2b2436');
-    }
-    // Thân và ngực
-    rect(10, 13 + bob, 28, 9, '#352d44');
-    rect(12, 21 + bob, 22, 2, '#231d2f');
-    rect(27, 11 + bob, 13, 13, '#3d3450');
-    rect(10, 12 + bob, 18, 2, '#4a3f60');
-    // Bờm gai
-    for (let i = 0; i < 7; i++) rect(13 + i * 3, 9 + bob - (i % 2) * 2 - Math.floor(i / 3), 2, 5, i % 2 ? '#8f1f2c' : '#1f1929');
-    // Yêu văn
-    rect(16, 16 + bob, 5, 1, '#e8372f');
-    rect(20, 17 + bob, 1, 3, '#e8372f');
-    rect(24, 15 + bob, 1, 4, '#e8372f');
-    leg(11, 0, '#2f283d');
-    leg(30, Math.PI + 0.6, '#2f283d');
-    // Đầu, mõm há
-    rect(33, 5 + bob, 11, 11, '#40364f');
-    rect(33, 2 + bob, 3, 5, '#2b2436');
-    rect(38, 1 + bob, 3, 5, '#40364f');
-    rect(43, 8 + bob, 7, 4, '#40364f');
-    rect(48, 8 + bob, 2, 2, '#120e19');
-    rect(41, 12 + bob, 8, 2, '#7a1420');
-    rect(43, 12 + bob, 1, 2, '#f6eadb');
-    rect(47, 12 + bob, 1, 2, '#f6eadb');
-    rect(39, 14 + bob, 8, 2, '#2b2436');
-    rect(39, 6 + bob, 4, 2, '#ff3a2c');
-    rect(41, 6 + bob, 1, 1, '#ffe08a');
+    /** Chân gấp khúc: từ ngực vươn lên đầu gối rồi cắm xuống đất. */
+    const leg = (hip: number, knee: number, height: number, foot: number, phase: number, color: string): void => {
+      const swing = Math.round(Math.sin(turn + phase) * 2);
+      const raise = Math.max(0, Math.round(Math.cos(turn + phase) * 2));
+      line(hip, 24 + bob, knee + swing, height + bob, color);
+      line(knee + swing, height + bob, foot + swing, 36 - raise, color);
+    };
+    const ball = (cx: number, cy: number, rx: number, ry: number, light: string, base: string, dark: string): void => {
+      for (let y = -ry; y <= ry; y++) {
+        const half = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y / (ry + 0.5)) ** 2)));
+        rect(cx - half, cy + y + bob, half * 2, 1, y < -ry * 0.45 ? light : y < ry * 0.4 ? base : dark);
+      }
+    };
+    // Chân phía khuất
+    leg(27, 13, 12, 5, 0.8, '#2c1f3a');
+    leg(29, 24, 9, 17, 2.4, '#2c1f3a');
+    leg(32, 40, 9, 45, 4, '#2c1f3a');
+    leg(34, 47, 13, 54, 5.6, '#2c1f3a');
+    // Bụng, túi độc
+    ball(18, 18, 12, 10, '#9468b8', '#6f4794', '#4a2d68');
+    rect(12, 12 + bob, 5, 5, '#8fd23c');
+    rect(13, 12 + bob, 3, 3, '#e6ffb0');
+    rect(20, 14 + bob, 4, 4, '#8fd23c');
+    rect(21, 14 + bob, 2, 2, '#e6ffb0');
+    rect(14, 21 + bob, 3, 3, '#6fae2c');
+    // Đầu
+    ball(35, 22, 7, 6, '#9468b8', '#7d53a3', '#54367a');
+    rect(36, 18 + bob, 3, 4, '#ff4a3a');
+    rect(37, 18 + bob, 1, 2, '#ffe08a');
+    rect(40, 20 + bob, 2, 3, '#ff4a3a');
+    rect(33, 18 + bob, 2, 2, '#ff4a3a');
+    // Nanh nhỏ độc
+    rect(37, 27 + bob, 2, 4, '#f3e6cf');
+    rect(41, 26 + bob, 2, 4, '#f3e6cf');
+    rect(37, 31 + bob, 1, 2, '#a6e04a');
+    // Chân phía gần
+    leg(27, 9, 25, 2, 0, '#5b3c7c');
+    leg(29, 21, 28, 14, 1.6, '#5b3c7c');
+    leg(32, 44, 20, 40, 3.2, '#5b3c7c');
+    leg(34, 50, 18, 55, 4.8, '#5b3c7c');
   },
 };
 
@@ -346,18 +448,17 @@ const CUU_U_YEU_VUONG: EnemyArt = {
 };
 
 const ART: Readonly<Record<EnemyId, EnemyArt>> = {
-  am_hon: AM_HON, yeu_lang: YEU_LANG, thach_ma: THACH_MA, cuu_u_yeu_vuong: CUU_U_YEU_VUONG,
+  am_hon: AM_HON, yeu_lang: YEU_LANG, thach_ma: THACH_MA, doc_chu: DOC_CHU, yeu_lang_vuong: YEU_LANG_VUONG, cuu_u_yeu_vuong: CUU_U_YEU_VUONG,
 };
 
-/** Bắt đầu tải ảnh vẽ của những con có khai báo. Hình pixel hiện cho tới khi tải xong, và ở lại nếu không tải được. */
-export function loadEnemySprites(assets: AssetRegistry): void {
-  for (const [id, sprite] of Object.entries(ENEMY_SPRITES)) void assets.loadEnemySprite(enemyKey(id as EnemyId), sprite);
-}
+/** Việc tải ảnh vẽ của những con có khai báo. Hình pixel hiện cho tới khi tải xong, và ở lại nếu không tải được. */
+export const enemySpriteTasks = (assets: AssetRegistry): LoadTask[] =>
+  Object.entries(ENEMY_SPRITES).map(([id, sprite]) => () => assets.loadEnemySprite(enemyKey(id as EnemyId), sprite));
 
 /** Vẽ sprite sheet một hàng cho mỗi loại quái rồi đưa vào registry với key `enemy/<id>`. Hình phải quay mặt sang phải. */
 export function registerEnemyArt(assets: AssetRegistry): void {
   for (const id of Object.keys(ART) as EnemyId[]) {
-    const { w, h, foot, draw } = ART[id];
+    const { w, h, foot, scale = 1, draw } = ART[id];
     const canvas = document.createElement('canvas');
     canvas.width = w * FRAMES;
     canvas.height = h;
@@ -376,8 +477,8 @@ export function registerEnemyArt(assets: AssetRegistry): void {
     addOutline(ctx, canvas.width, h);
     assets.register(enemyKey(id), {
       texture: configurePixelTexture(new THREE.CanvasTexture(canvas)),
-      width: w * PIXEL,
-      height: h * PIXEL,
+      width: w * PIXEL * scale,
+      height: h * PIXEL * scale,
       pivotX: 0.5,
       pivotY: 1 - foot / h,
       columns: FRAMES,

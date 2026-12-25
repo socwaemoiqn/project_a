@@ -10,6 +10,7 @@ import {
   type SpriteSheetPreset,
 } from '../../data/characterConfig';
 import type { AssetRegistry, CharacterSheetAsset } from '../core/AssetRegistry';
+import type { LoadTask } from '../core/LoadTracker';
 import { createPartMesh, createSilhouette, PIXEL, setCellUv, syncSilhouette, type Facing } from './CharacterPartsFactory';
 import type { Pose } from './ModularCharacterRig';
 
@@ -20,12 +21,10 @@ const CELL_INSET = 0.001;
 
 export const sheetKey = (preset: PresetId): string => `${preset}/spriteSheet`;
 
-/** Bắt đầu tải sprite sheet của mọi preset có khai báo. Rig tự chuyển sang sheet khi tải xong. */
-export function loadCharacterSheets(assets: AssetRegistry): void {
-  for (const { id, spriteSheet } of Object.values(CHARACTER_PRESETS)) {
-    if (spriteSheet) void assets.loadCharacterSheet(sheetKey(id), spriteSheet.image, spriteSheet.data);
-  }
-}
+/** Việc tải sprite sheet của mọi preset có khai báo. Rig tự chuyển sang sheet khi tải xong. */
+export const characterSheetTasks = (assets: AssetRegistry): LoadTask[] =>
+  Object.values(CHARACTER_PRESETS).flatMap(({ id, spriteSheet }) =>
+    spriteSheet ? [() => assets.loadCharacterSheet(sheetKey(id), spriteSheet.image, spriteSheet.data)] : []);
 
 /**
  * Nhân vật vẽ bằng một tấm phẳng duy nhất, mỗi frame là một ô của sprite sheet. Là phần thay thế cho búp bê

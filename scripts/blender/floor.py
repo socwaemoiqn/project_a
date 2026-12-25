@@ -65,11 +65,4 @@ def medallion():
     for zc,c in ((r/2,DARK),(-r/2,LIGHT)): S.poly(ring(0,.32,zc,.15,20)[::-1],c)
 if MODE!='tile': medallion()
 S.make('slabs',material('stone',.16,lin('#4a7038'),T if MODE=='tile' else 0)); G.make('soil',material('soil',.25,None,T if MODE=='tile' else 0))
-s=bpy.context.scene; cd=bpy.data.cameras.new('c'); cd.type='ORTHO'; cd.ortho_scale=2*H; c=bpy.data.objects.new('c',cd); c.location=(0,0,10); bpy.context.collection.objects.link(c); s.camera=c
-w=bpy.data.worlds.new('w'); s.world=w; w.use_nodes=True; bg=next(n for n in w.node_tree.nodes if n.type=='BACKGROUND'); bg.inputs[0].default_value=(1,1,1,1); bg.inputs[1].default_value=.8
-l=bpy.data.lights.new('l','SUN'); l.energy=1.0; l.use_shadow=False; lo=bpy.data.objects.new('l',l); lo.rotation_euler=(math.radians(-40),math.radians(-35),0); bpy.context.collection.objects.link(lo)
-s.render.engine='CYCLES'; s.cycles.device='CPU'; s.cycles.samples=samples; s.cycles.use_denoising=True; s.cycles.max_bounces=1
-s.render.threads_mode='FIXED'; s.render.threads=8
-s.view_settings.view_transform='Standard'; s.render.resolution_x=s.render.resolution_y=size; s.render.resolution_percentage=100
-s.render.image_settings.file_format='JPEG'; s.render.image_settings.quality=90; s.render.filepath=os.path.join(out,MODE+'.jpg'); bpy.ops.render.render(write_still=True)
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,MODE+'.blend'))
+render_floor(out,MODE,H,size,samples)

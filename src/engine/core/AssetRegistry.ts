@@ -212,42 +212,44 @@ export class AssetRegistry {
     });
   }
 
-  /** Thay hình của một loại quái bằng ảnh vẽ. Không bao giờ reject: thiếu ảnh thì giữ hình đang có. */
-  async loadEnemySprite(key: string, sprite: EnemySprite): Promise<void> {
+  /** Thay hình của một loại quái bằng ảnh vẽ. Không bao giờ reject: thiếu ảnh thì giữ hình đang có và trả về false. */
+  async loadEnemySprite(key: string, sprite: EnemySprite): Promise<boolean> {
     const texture = await new THREE.TextureLoader().loadAsync(publicUrl(sprite.image)).catch(() => null);
     if (this.isDisposed) {
       texture?.dispose();
-      return;
+      return true;
     }
     if (!texture) {
       console.warn(`AssetRegistry: could not load "${sprite.image}", keeping the pixel art`);
-      return;
+      return false;
     }
     const { columns, rows, size, pivotX, pivotY } = sprite;
     this.register(key, { texture: configureSheetTexture(texture), width: size, height: size, pivotX, pivotY, columns, rows, sprite });
+    return true;
   }
 
   /**
    * Tải sprite sheet của cả nhân vật. Không bao giờ reject: thiếu ảnh thì không có gì được đăng ký và
-   * rig giữ búp bê giấy; thiếu JSON thì dùng {@link DEFAULT_SPRITE_SHEET}.
+   * rig giữ búp bê giấy và kết quả là false; thiếu JSON thì dùng {@link DEFAULT_SPRITE_SHEET}.
    */
-  async loadCharacterSheet(key: string, imagePath: string, dataPath: string): Promise<void> {
+  async loadCharacterSheet(key: string, imagePath: string, dataPath: string): Promise<boolean> {
     const [texture, data] = await Promise.all([
       new THREE.TextureLoader().loadAsync(publicUrl(imagePath)).catch(() => null),
       this.fetchSheetData(publicUrl(dataPath)),
     ]);
     if (this.isDisposed) {
       texture?.dispose();
-      return;
+      return true;
     }
     if (!texture) {
       console.warn(`AssetRegistry: could not load "${imagePath}", keeping the modular rig`);
-      return;
+      return false;
     }
     const previous = this.sheets.get(key);
     this.sheets.set(key, { texture: configureSheetTexture(texture), data, ...measureFrames(texture.image, data) });
     this.listeners.forEach((listener) => listener(key));
     previous?.texture.dispose();
+    return true;
   }
 
   /** Trả về undefined nếu sheet chưa tải xong hoặc không có. */

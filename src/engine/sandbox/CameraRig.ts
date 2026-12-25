@@ -3,12 +3,11 @@
  * `SandboxEngine` cập nhật mỗi frame. Số liệu ở src/data/cameraConfig.ts, chỉnh trực tiếp bằng `CameraPanel`.
  */
 import * as THREE from 'three';
+import { BOSS_FLOW } from '../../data/stages';
 import { CAMERA_RANGES, DEFAULT_CAMERA, DEFAULT_FOG_ENABLED, MENU_CAMERA, type CameraSettingKey, type CameraSettings } from '../../data/cameraConfig';
 
 /** Hướng nắng. Bóng của sân hậu sơn đã bake theo hướng này, nên đổi thì sửa cả `SUN` trong scripts/blender/props.py. */
 const SUN_OFFSET = new THREE.Vector3(-5, 10, 5.5);
-/** Màu nền và sương mù của sân đấu. */
-export const FOG_COLOR = 0x1b4038;
 /** Sương bắt đầu và đặc hẳn cách điểm nhìn bao xa. Âm là phía gần camera hơn. Camera lùi hay tiến thì sương dời theo. */
 const FOG_RANGE = { near: -6.6, far: 11.4 } as const;
 /** Khi tắt, sương bị đẩy ra xa chừng này chứ không gỡ khỏi scene, để shader không phải compile lại. */
@@ -19,15 +18,20 @@ const MOVE_EPSILON = 0.002;
 /** Camera bám theo nhân vật, cùng những thứ dời theo nó: sương mù, khung bóng đổ của mặt trời và rung màn hình. */
 export class CameraRig {
   readonly camera = new THREE.PerspectiveCamera(DEFAULT_CAMERA.fov, 1, 0.5, 160);
-  readonly fog = new THREE.Fog(FOG_COLOR);
-  readonly sun = new THREE.DirectionalLight(0xfff1d6, 2.6);
+  /** Màu của sương và nắng theo từng sân, do `SandboxEngine` đặt. */
+  readonly fog = new THREE.Fog(0x000000);
+  readonly sun = new THREE.DirectionalLight();
   isFogEnabled = DEFAULT_FOG_ENABLED;
   /** Hệ số rung người chơi chọn trong cài đặt, 0..1. */
   shakeScale = 1;
+  /** Đang quay cận cảnh boss. */
+  isCloseUp = false;
 
   private readonly current: CameraSettings = { ...DEFAULT_CAMERA };
   /** 1 là góc máy của menu, 0 là góc máy khi chơi. */
   private menuBlend = 1;
+  /** 1 là đã tiến hẳn vào cận cảnh. */
+  private closeUp = 0;
   private trauma = 0;
   private readonly focus = new THREE.Vector3();
   private readonly lastPosition = new THREE.Vector3();
@@ -85,18 +89,21 @@ export class CameraRig {
     const { lerp } = THREE.MathUtils;
     focus.lerp(target, 1 - Math.exp(-current.followSpeed * dt));
     this.menuBlend = lerp(this.menuBlend, isMenu ? 1 : 0, 1 - Math.exp(-MENU_CAMERA.blendSpeed * dt));
+    this.closeUp = lerp(this.closeUp, this.isCloseUp ? 1 : 0, 1 - Math.exp(-current.followSpeed * dt));
     const { aspect } = camera;
     // Ở màn hình dọc, lùi camera ra để vẫn thấy hai bên đấu trường. Menu nằm bên dưới nên nhân vật được đẩy lên trên.
     const isPortrait = aspect < 1;
     const portraitScale = Math.max(1, Math.min(1.6, 1.15 / aspect));
-    const distance = lerp(current.distance, MENU_CAMERA.distance, this.menuBlend) * portraitScale;
+    const distance = lerp(current.distance, MENU_CAMERA.distance, this.menuBlend) * portraitScale
+      * (1 - BOSS_FLOW.introZoom * this.closeUp);
     const angle = THREE.MathUtils.degToRad(lerp(current.pitch, MENU_CAMERA.pitch, this.menuBlend));
     const lookHeight = lerp(
       current.lookHeight, isPortrait ? MENU_CAMERA.portraitLookHeight : MENU_CAMERA.lookHeight, this.menuBlend,
     );
     const focusX = focus.x + (isPortrait ? 0 : MENU_CAMERA.side * this.menuBlend);
-    camera.position.set(focusX, lookHeight + Math.sin(angle) * distance, focus.z + Math.cos(angle) * distance);
-    camera.lookAt(focusX, lookHeight, focus.z);
+    const focusZ = focus.z + BOSS_FLOW.introDrop * this.closeUp;
+    camera.position.set(focusX, lookHeight + Math.sin(angle) * distance, focusZ + Math.cos(angle) * distance);
+    camera.lookAt(focusX, lookHeight, focusZ);
     // Dời sương theo camera, nếu không thì lùi ra xa là cả nhân vật chìm trong sương.
     const fogStart = this.isFogEnabled ? distance : FOG_OFF;
     this.fog.near = fogStart + FOG_RANGE.near;

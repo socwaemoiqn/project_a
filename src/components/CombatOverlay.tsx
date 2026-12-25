@@ -84,7 +84,7 @@ export function CombatOverlay({ bus, strings }: CombatOverlayProps) {
       {/* `key` đổi theo đợt nên animation chạy lại từ đầu. */}
       <div role="status">
         {wave > 0 && <p key={wave} className="wave-banner">{strings.wave} {wave}</p>}
-        {champion && <p key={champion.turn} className="wave-banner champion-banner">{strings.champions[champion.id]} {strings.championAppears}</p>}
+        {champion && <p key={`champion-${champion.turn}`} className="wave-banner champion-banner">{strings.champions[champion.id]} {strings.championAppears}</p>}
       </div>
     </div>
   );

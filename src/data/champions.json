@@ -52,6 +52,31 @@
         }
       ]
     },
+    "chu_vuong": {
+      "base": "doc_chu",
+      "size": 1.9,
+      "maxHp": 200,
+      "contactDamage": 12,
+      "specials": [
+        {
+          "kind": "bolt",
+          "isMajor": true,
+          "sound": "spit",
+          "shake": 0.15,
+          "minRange": 0,
+          "windup": 0.9,
+          "count": 5,
+          "spread": 1,
+          "speed": 7,
+          "range": 13,
+          "bulletRadius": 0.32,
+          "damage": 12,
+          "knockback": 4,
+          "cooldown": 3,
+          "breakStun": 0.7
+        }
+      ]
+    },
     "hon_vuong": {
       "base": "am_hon",
       "size": 2,

@@ -8,7 +8,7 @@ import type { Indicators } from '../systems/OffscreenTracker';
 import type { CharacterState, CharacterSubState, PresetId, TriggerAction } from '../../data/characterConfig';
 import type { ChampionId } from '../../data/champions';
 import type { ChestCue } from '../../data/chests';
-import type { BossId } from '../../data/enemies';
+import type { BossId, EnemyId } from '../../data/enemies';
 import type { Settings } from '../../data/settings';
 import type { StageId } from '../../data/stages';
 import type { ActiveModifier, StatId } from '../../data/stats';
@@ -61,8 +61,20 @@ export interface RunSummary {
   newRecords: readonly RecordKind[];
   /** Kỹ năng vừa mở trong ván này. */
   unlocked: readonly CollectibleId[];
-  /** Ván đã dùng công cụ Debug làm dễ đi, nên không được tính kỷ lục và không mở kỹ năng. */
+  /** Màn vừa mở trong ván này. */
+  openedStages: readonly StageId[];
+  /** Ván đã dùng công cụ Debug làm dễ đi, nên không được tính kỷ lục và không mở kỹ năng hay màn. */
   isAssisted: boolean;
+}
+
+/** Màn hình loading đang chờ gì. */
+export interface LoadState {
+  /** Map đang tải, hoặc null khi đang tải ảnh dùng chung lúc mở game. */
+  stage: StageId | null;
+  /** Phần việc đã xong thật, 0..1. */
+  progress: number;
+  /** Có file không tải được. Chờ `cmd:load-retry` hoặc `cmd:load-skip`. */
+  isFailed: boolean;
 }
 
 /**
@@ -80,8 +92,8 @@ export interface EngineEvents {
    */
   'skill:title': { title: CastKind | 'baguaBlast'; preset: PresetId; x: number; y: number };
   'preset:change': { preset: PresetId };
-  /** Hai chiêu đang gắn vào phím E và R, bộ kỹ năng thường mang vào màn (kỹ năng khởi đầu đứng đầu), và mọi thứ đã mở trong kho. */
-  'loadout:change': { loadout: SpecialLoadout; skills: readonly SkillId[]; unlocked: readonly CollectibleId[] };
+  /** Hai chiêu đang gắn vào phím E và R, bộ kỹ năng thường mang vào màn (kỹ năng khởi đầu đứng đầu), mọi thứ đã mở trong kho, và các màn đã mở. */
+  'loadout:change': { loadout: SpecialLoadout; skills: readonly SkillId[]; unlocked: readonly CollectibleId[]; stages: readonly StageId[] };
   'settings:change': Readonly<Settings>;
   /** `slot` là ô đang dùng, đếm từ 0. Ô trống là null. `isPersistent` bằng false là trình duyệt không cho lưu. */
   'save:change': { slot: number; slots: readonly (SaveData | null)[]; isPersistent: boolean };
@@ -110,8 +122,6 @@ export interface EngineEvents {
   /** Tinh anh vừa ra. */
   'champion:appeared': { id: ChampionId };
   'pause:change': { isPaused: boolean };
-  /** Sân đấu đã nạp xong, hoặc nạp lỗi và giữ sân dự phòng. Phát một lần, từ đó bắt đầu ván được ngay. */
-  'arena:ready': Record<string, never>;
   /** `summary` chỉ khác null ở `VICTORY` và `GAME_OVER`. `stage` là màn đang chơi, hoặc màn vừa chơi khi ở menu. */
   'flow:change': { phase: FlowPhase; stage: StageId; summary: RunSummary | null };
   /** Boss sắp xuất hiện, còn `BOSS_FLOW.warning` giây nữa. */
@@ -122,6 +132,12 @@ export interface EngineEvents {
    * `isUltimate` là giai đoạn này mở đầu bằng tuyệt kỹ tối thượng.
    */
   'boss:change': { id: BossId; maxHp: number; phase: number; isUltimate: boolean; phaseMarks: readonly number[] } | null;
+  /** Cảnh boss xuất hiện đang chạy và trận đứng yên. Null là đã xong, bị bỏ qua hoặc ván vừa được đặt lại. */
+  'boss:intro': { id: BossId } | null;
+  /** Khác null là phải che màn hình để chờ tải. Giới hạn khoảng 12 Hz khi chỉ đổi `progress`, nên ghi vào DOM qua ref. */
+  'load:change': LoadState | null;
+  /** Hình nhỏ của từng loại quái, dạng data URL. Gửi một lần khi ảnh đã tải xong. */
+  'portraits:change': Readonly<Record<EnemyId, string>>;
   'immortal:change': { isImmortal: boolean };
   /** Số vòng rồng của Giáng Long Chưởng bay quanh nhân vật. */
   'dragon-turns:change': { turns: number };
@@ -191,6 +207,12 @@ export interface EngineEvents {
   'cmd:pause': { isPaused: boolean };
   /** Bắt đầu ván mới ở màn này, với nhân vật đang chọn. */
   'cmd:start': { stage: StageId };
+  /** Tải lại những file vừa hỏng. */
+  'cmd:load-retry': Record<string, never>;
+  /** Chơi luôn với hình thay thế. Chỉ có tác dụng khi việc tải đã hỏng. */
+  'cmd:load-skip': Record<string, never>;
+  /** Bỏ qua cảnh boss xuất hiện. */
+  'cmd:intro-skip': Record<string, never>;
   /** Chơi lại màn hiện tại từ đầu. */
   'cmd:restart': Record<string, never>;
   /** Bỏ ván hiện tại và về màn hình bắt đầu. */

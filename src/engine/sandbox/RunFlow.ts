@@ -16,7 +16,7 @@ import type { RunEvents } from '../core/RunEvents';
 import type { SaveStore } from '../core/SaveStore';
 import type { CombatSystem } from '../systems/CombatSystem';
 import type { DifficultySystem } from '../systems/DifficultySystem';
-import { fitLoadout, fitSkills, listUnlocked } from '../systems/SkillCollection';
+import { fitLoadout, fitSkills, listOpenStages, listUnlocked } from '../systems/SkillCollection';
 import type { UpgradeSystem } from '../systems/UpgradeSystem';
 
 export interface RunFlowContext {
@@ -44,15 +44,16 @@ export interface RunChoice {
   milestones: readonly MilestoneId[];
 }
 
-/** Nhân vật, màn, bộ kỹ năng và các mốc của ô đang dùng. Nhân vật đang bị ẩn thì về mặc định. */
+/** Nhân vật, màn, bộ kỹ năng và các mốc của ô đang dùng. Nhân vật đang bị ẩn hoặc màn còn khoá thì về mặc định. */
 export function loadChoice(saves: SaveStore): RunChoice {
   const save = saves.loadSlot(saves.activeSlot);
+  const milestones = save?.milestones ?? [];
   return {
     preset: save && SELECTABLE_PRESETS.includes(save.preset) ? save.preset : DEFAULT_PRESET,
-    stage: save?.stage ?? DEFAULT_STAGE,
+    stage: save && listOpenStages(milestones).includes(save.stage) ? save.stage : DEFAULT_STAGE,
     loadout: save?.loadout ?? DEFAULT_LOADOUT,
     skills: save?.skills ?? null,
-    milestones: save?.milestones ?? [],
+    milestones,
   };
 }
 
@@ -84,6 +85,7 @@ export class RunFlow {
   private milestones: readonly MilestoneId[];
   /** Mở được trong ván này, để bảng tổng kết báo. */
   private newlyUnlocked: CollectibleId[] = [];
+  private newlyOpened: StageId[] = [];
 
   constructor(private readonly context: RunFlowContext, { stage, loadout, skills, milestones }: RunChoice) {
     this.currentStage = stage;
@@ -101,6 +103,14 @@ export class RunFlow {
 
   get phase(): FlowPhase {
     return this.currentPhase;
+  }
+  /** Màn đang chơi, hoặc màn vừa chơi khi ở menu. */
+  get stage(): StageId {
+    return this.currentStage;
+  }
+  /** Màn này đã mở với ô lưu đang dùng chưa. */
+  isOpen(stage: StageId): boolean {
+    return listOpenStages(this.milestones).includes(stage);
   }
   get outcome(): 'VICTORY' | 'GAME_OVER' | null {
     return this.result;
@@ -297,7 +307,7 @@ export class RunFlow {
 
   emitLoadout(): void {
     const { loadout, bag } = this.context.upgrades;
-    this.context.bus.emit('loadout:change', { loadout, skills: bag, unlocked: listUnlocked(this.milestones) });
+    this.context.bus.emit('loadout:change', { loadout, skills: bag, unlocked: listUnlocked(this.milestones), stages: listOpenStages(this.milestones) });
   }
 
   emitFlow(): void {
@@ -338,9 +348,11 @@ export class RunFlow {
   private reach(milestone: MilestoneId): void {
     const { saves } = this.context;
     if (this.isAssisted || this.milestones.includes(milestone)) return;
+    const opened = listOpenStages(this.milestones);
     this.milestones = [...this.milestones, milestone];
     saves.addMilestones(saves.activeSlot, [milestone]);
     this.newlyUnlocked.push(...listUnlocked(this.milestones).filter((id) => SKILL_UNLOCKS[id] === milestone));
+    this.newlyOpened.push(...listOpenStages(this.milestones).filter((id) => !opened.includes(id)));
   }
 
   private setPhase(phase: FlowPhase): void {
@@ -357,6 +369,7 @@ export class RunFlow {
     const { bus, player, combat, upgrades, resetSystems, hasDebugAdvantage } = this.context;
     this.result = this.summary = null;
     this.newlyUnlocked = [];
+    this.newlyOpened = [];
     upgrades.reset(preset);
     resetSystems();
     combat.ledger.track(upgrades.skillLevels, 0);
@@ -384,7 +397,10 @@ export class RunFlow {
       : saves.recordRun(saves.activeSlot, { stage, preset: player.preset.id, isVictory, seconds, kills });
     if (isVictory) this.reach(`stage:${stage}`);
     this.emitSave();
-    return { seconds, kills, level: upgrades.level, pacts: upgrades.pacts.length, damage: ledger.report(seconds), newRecords, unlocked: this.newlyUnlocked, isAssisted };
+    return {
+      seconds, kills, level: upgrades.level, pacts: upgrades.pacts.length, damage: ledger.report(seconds), newRecords,
+      unlocked: this.newlyUnlocked, openedStages: this.newlyOpened, isAssisted,
+    };
   }
 
   private addXp(xp: number): void {

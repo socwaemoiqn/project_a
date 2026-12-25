@@ -15,8 +15,9 @@ Nội dung là dữ liệu có kiểu trong `src/data/`. Engine đọc dữ li�
 | Chỉ số vũ khí cầm tay và chiêu riêng của một preset | trường `weapon` của preset (`WeaponPreset`) | Có |
 | Quái | `src/data/enemies.json`, cùng hình vẽ | Có |
 | Đợt quái, độ khó | `WAVE_RULES`, `POWER_CURVE` trong `src/data/difficulty.ts` | Có, xem skill `balance-game` |
-| Màn | `STAGES` trong `src/data/stages.ts`, tên trong `stages` của `locale.ts` | Có |
-| Boss | `src/data/enemies.json` và `BossId` trong `enemies.ts`, gắn vào màn ở `STAGES[id].boss` | Có, chưa có phase |
+| Sân | `ARENAS` trong `src/data/arenas.ts`, hình dựng bằng Blender (mẫu gọn nhất: `scripts/blender/forest.py`) xuất vào `public/assets/arenas/<id>/` | Có |
+| Màn | `STAGES` trong `src/data/stages.ts` (gồm sân, vùng trên bản đồ và danh sách quái), mở khi nào ở `STAGE_UNLOCKS` trong `unlocks.ts`, tên và câu dẫn trong `stages`, `stageTexts` của `locale.ts`. Vùng mới trên bản đồ: `REGIONS` trong `regions.ts` | Có |
+| Boss | `src/data/enemies.json` và `BossId` trong `enemies.ts`, gắn vào màn ở `STAGES[id].boss` | Có |
 | Kỹ năng thường | `src/data/skills.json` | Có |
 | Tu vi bị động | `PASSIVES` trong `src/data/upgrades.ts` | Có |
 | Vật phẩm rơi | `ITEMS` trong `src/data/items.ts`, hình trong `ItemSystem.ts`. Tác dụng là trường `effect`; kiểu tác dụng mới cần một bộ xử lý trong `ItemEffects.ts` | Có |
@@ -54,8 +55,8 @@ Quy tắc chung:
 
 ### Quái hoặc boss
 
-- [ ] Mọi đòn trong `specials` có `windup` đủ để người chơi kịp phản ứng (boss: 1 giây). Kiểu đòn có sẵn (`pounce`, `slam`, `nova`, `barrage`) chỉ cần dữ liệu; kiểu mới thêm vào `EnemySpecial`, khuôn `SPECIAL` và một mục trong `BEHAVIORS` của `enemySpecials.ts`. Đòn phủ rộng thì bật `isExclusive`. Muốn nổi giận thì khai báo `phases`: mỗi phần tử chỉ cần `hpRatio` và đòn mới, còn lại lấy từ `PHASE_DEFAULTS`. Muốn có tuyệt kỹ tối thượng thì thêm `frenzy` vào một phần tử, và tên chiêu vào `bosses.<id>.ultimate` trong `locale.ts`.
-- [ ] Quái thường: thêm một mục vào `enemies.json`, gồm `rank` và `spawn`. Số con mỗi đợt, XP và độ khó theo màn tự tính. Thêm hình vào `ART` trong `src/engine/entities/enemyArt.ts` (một hàng frame, quay mặt sang phải, trục giữa là trục lật). `EnemyRenderer` tự tạo batch. Có ảnh vẽ 4x4 nền xanh lá thì chạy `npm run sprites:enemy` rồi khai báo trong `src/data/enemySprites.ts`; hình trong `ART` vẫn cần, làm dự phòng.
+- [ ] Mọi đòn trong `specials` có `windup` đủ để người chơi kịp phản ứng (boss: 1 giây). Kiểu đòn có sẵn (`pounce`, `slam`, `nova`, `bolt`, `barrage`) chỉ cần dữ liệu; kiểu mới thêm vào `EnemySpecial`, khuôn `SPECIAL` và một mục trong `BEHAVIORS` của `enemySpecials.ts`. Đòn phủ rộng thì bật `isExclusive`. Muốn nổi giận thì khai báo `phases`: mỗi phần tử chỉ cần `hpRatio` và đòn mới, còn lại lấy từ `PHASE_DEFAULTS`. Muốn có tuyệt kỹ tối thượng thì thêm `frenzy` vào một phần tử, và tên chiêu vào `bosses.<id>.ultimate` trong `locale.ts`.
+- [ ] Quái thường: thêm một mục vào `enemies.json`, gồm `rank` và `spawn`, rồi thêm mã vào `enemies` của những màn có nó trong `STAGES`. Số con mỗi đợt, XP và độ khó theo màn tự tính. Con đánh từ xa thì thêm `keepDistance`. Thêm hình vào `ART` trong `src/engine/entities/enemyArt.ts` (một hàng frame, quay mặt sang phải, trục giữa là trục lật). `EnemyRenderer` tự tạo batch. Có ảnh vẽ 4x4 nền xanh lá thì chạy `npm run sprites:enemy` rồi khai báo trong `src/data/enemySprites.ts`; hình trong `ART` vẫn cần, làm dự phòng.
 - [ ] Boss: thêm một mục vào `enemies.json` và id vào `BossId`, với `rank: 'boss'`, không có `spawn`, `knockbackResistance: 1`, `isSteadfast: true`, và hình trong `ART`. Thêm tên và câu cảnh báo vào `bosses` ở cả `vi` và `en`. `BossSystem` lấy boss từ pool chung và nhân `DifficultySystem.scaleFor('boss')`, không dùng `addTarget`.
 - [ ] Chạy máy chơi thử theo skill `balance-game`.
 

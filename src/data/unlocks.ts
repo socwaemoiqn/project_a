@@ -1,10 +1,10 @@
 /**
- * @file Các mốc người chơi đạt được (`MILESTONES`) và kỹ năng nào mở ở mốc nào (`SKILL_UNLOCKS`).
- * `RunFlow` ghi nhận mốc, `SaveStore` lưu mốc vào ô lưu, `SkillCollection` suy ra kho kỹ năng, `LoadoutDialog` hiện cách mở.
+ * @file Các mốc người chơi đạt được (`MILESTONES`), kỹ năng nào (`SKILL_UNLOCKS`) và màn nào (`STAGE_UNLOCKS`) mở ở mốc nào.
+ * `RunFlow` ghi nhận mốc, `SaveStore` lưu mốc vào ô lưu, `SkillCollection` suy ra kho kỹ năng và các màn đã mở, `LoadoutDialog` và `MenuScreens` hiện cách mở.
  */
 import { CHAMPION_IDS } from './champions';
 import type { SkillId, SlottedSpecialId } from './skills';
-import { STAGE_IDS } from './stages';
+import { STAGE_IDS, type StageId } from './stages';
 
 /**
  * Mọi mốc, chia theo loại. `stage` là thắng màn đó, `champion` là hạ tinh anh đó lần đầu, kể cả khi sau đó thua ván.
@@ -40,4 +40,11 @@ export const SKILL_UNLOCKS: Readonly<Record<CollectibleId, MilestoneId | null>> 
   bagua: null,
   freeze: 'stage:trial',
   rain: 'stage:stage_1',
+};
+
+/** Đạt mốc nào thì vào được màn nào, null là mở sẵn. Màn đã từng thắng thì luôn mở, để bản lưu từ trước khi có map mới không bị khoá lại. */
+export const STAGE_UNLOCKS: Readonly<Record<StageId, MilestoneId | null>> = {
+  rung_thon: null,
+  stage_1: 'stage:rung_thon',
+  trial: null,
 };

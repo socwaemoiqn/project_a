@@ -1,5 +1,5 @@
 /**
- * @file Các màn hình ngoài ván: bắt đầu (chọn nhân vật, màn và bộ kỹ năng, kỷ lục, ô lưu, cài đặt, nhật ký thay đổi) và bảng tổng kết khi thắng hoặc thua.
+ * @file Các màn hình ngoài ván: bắt đầu (chọn nhân vật, bộ kỹ năng, mở bảng Chọn Ải, kỷ lục, ô lưu, cài đặt, nhật ký thay đổi) và bảng tổng kết khi thắng (có nút sang ải tiếp theo) hoặc thua.
  * Hiện theo giai đoạn của `RunFlow`, gửi `cmd:start`, `cmd:restart`, `cmd:menu`. Bảng tạm dừng nằm ở `PauseOverlay`.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -7,7 +7,7 @@ import { version } from '../../package.json';
 import { DEFAULT_PRESET, SELECTABLE_PRESETS, type PresetId } from '../data/characterConfig';
 import type { Lang, Strings } from '../data/locale';
 import { DEFAULT_LOADOUT, SKILL_BAG_SIZE } from '../data/skills';
-import { STAGE_IDS, STAGES, type StageId } from '../data/stages';
+import { STAGES, type StageId } from '../data/stages';
 import type { EngineEvents, EventBus, RunSummary } from '../engine/core/EventBus';
 import type { RecordKind, RunRecord } from '../engine/core/SaveStore';
 import { ActionIcon } from './actionIcons';
@@ -20,7 +20,9 @@ import { MenuBackdrop } from './MenuBackdrop';
 import { SaveSlotsDialog } from './SaveSlotsDialog';
 import { SettingsDialog } from './SettingsDialog';
 import { nameOfSkill } from './SkillInspector';
-import { JadeCorners, RecordTrophyIcon } from './TitleAssets';
+import { StageDialog } from './StageDialog';
+import { nextStage } from './stageInfo';
+import { JadeCorners, MapIcon, RecordTrophyIcon } from './TitleAssets';
 import { TitleMark } from './TitleMark';
 import { UpgradeIcon } from './upgradeIcons';
 
@@ -47,7 +49,7 @@ export function MenuScreens(props: MenuScreensProps) {
   const { bus, strings, lang, flow } = props;
   if (flow.phase === 'MENU') return <StartScreen {...props} />;
   if (!flow.summary) return null;
-  return <SummaryScreen bus={bus} strings={strings} lang={lang} isVictory={flow.phase === 'VICTORY'} summary={flow.summary} />;
+  return <SummaryScreen bus={bus} strings={strings} lang={lang} stage={flow.stage} isVictory={flow.phase === 'VICTORY'} summary={flow.summary} />;
 }
 
 /** Menu nằm bên trái, trên hình nền luân phiên. */
@@ -55,13 +57,10 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
   const [preset, setPreset] = useState<PresetId>(DEFAULT_PRESET);
   const [stage, setStage] = useState<StageId>(flow.stage);
   const [save, setSave] = useState<EngineEvents['save:change'] | null>(null);
-  const [dialog, setDialog] = useState<'slots' | 'settings' | 'changelog' | null>(null);
-  const [kit, setKit] = useState<EngineEvents['loadout:change']>({ loadout: DEFAULT_LOADOUT, skills: [], unlocked: [] });
+  const [dialog, setDialog] = useState<'stages' | 'slots' | 'settings' | 'changelog' | null>(null);
+  const [kit, setKit] = useState<EngineEvents['loadout:change']>({ loadout: DEFAULT_LOADOUT, skills: [], unlocked: [], stages: [] });
   /** Bảng chọn bộ kỹ năng đang mở ở phần này, null là đang đóng. */
   const [loadoutFocus, setLoadoutFocus] = useState<LoadoutFocus | null>(null);
-  const [isArenaReady, setIsArenaReady] = useState(false);
-  /** Đã bấm bắt đầu nhưng sân chưa nạp xong. */
-  const [isWaiting, setIsWaiting] = useState(false);
   const record = save?.slots[save.slot]?.records[stage]?.[preset];
 
   useEffect(() => bus.on('preset:change', (event) => setPreset(event.preset), { replay: true }), [bus]);
@@ -70,15 +69,11 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
 
   useEffect(() => bus.on('save:change', setSave, { replay: true }), [bus]);
 
-  useEffect(() => bus.on('arena:ready', () => setIsArenaReady(true), { replay: true }), [bus]);
-
-  // Sân vừa nạp xong thì vào ván ngay, người chơi không phải bấm lại.
-  useEffect(() => {
-    if (isWaiting && isArenaReady) bus.emit('cmd:start', { stage });
-  }, [bus, isWaiting, isArenaReady, stage]);
-
   // Đổi ô lưu thì engine báo lại màn đã chọn lần trước của ô đó.
   useEffect(() => setStage(flow.stage), [flow]);
+
+  /** Sân chưa tải xong thì engine hiện màn hình loading rồi tự vào ván. */
+  const start = (id: StageId): void => bus.emit('cmd:start', { stage: id });
 
   return (
     <main className="start-screen">
@@ -87,7 +82,7 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
         className="start-menu"
         onSubmit={(event) => {
           event.preventDefault();
-          setIsWaiting(true);
+          start(stage);
         }}
       >
         <TitleMark title={strings.title} lines={strings.titleLines} />
@@ -101,13 +96,9 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
             ))}
           </div>
         )}
-        <div className="choice-grid" role="group" aria-label={strings.stage}>
-          {STAGE_IDS.map((id) => (
-            <button key={id} type="button" aria-pressed={stage === id} onClick={() => setStage(id)}>
-              {strings.stages[id]} <small>{formatTime(STAGES[id].durationMinutes * 60)}</small>
-            </button>
-          ))}
-        </div>
+        <button type="button" className="stage-button" title={strings.chooseStage} aria-label={`${strings.chooseStage}: ${strings.stages[stage]}`} onClick={() => setDialog('stages')}>
+          <MapIcon />{strings.stages[stage]} <small>{formatTime(STAGES[stage].durationMinutes * 60)}</small>
+        </button>
         <div className="row loadout-row" role="group" aria-label={strings.loadout}>
           {kit.loadout.map((id, slot) => (
             <button key={slot} type="button" data-action={id} title={strings.loadout} onClick={() => setLoadoutFocus(slot === 0 ? 0 : 1)}>
@@ -133,7 +124,7 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
             </dl>
           </div>
         ) : <p className="no-records"><RecordTrophyIcon hasRecord={false} />{strings.noRecords}</p>}
-        <button type="submit" className="primary" aria-busy={isWaiting} autoFocus>{isWaiting ? strings.loading : strings.start}</button>
+        <button type="submit" className="primary" autoFocus>{strings.start}</button>
         <div className="menu-links">
           <button type="button" onClick={() => setDialog('slots')}>{strings.slots}{save && ` ${save.slot + 1}`}</button>
           <button type="button" onClick={() => setDialog('settings')}>{strings.settings}</button>
@@ -142,6 +133,12 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
           <button type="button" className="version" onClick={() => setDialog('changelog')}>v{version} · {strings.changelog}</button>
         </OptionsRow>
       </form>
+      {dialog === 'stages' && (
+        <StageDialog
+          bus={bus} strings={strings} stage={stage} open={kit.stages} unlocked={kit.unlocked} save={save?.slots[save.slot] ?? null}
+          onStart={start} onClose={() => setDialog(null)}
+        />
+      )}
       {dialog === 'slots' && save && (
         <SaveSlotsDialog bus={bus} strings={strings} lang={lang} save={save} onClose={() => setDialog(null)} />
       )}
@@ -158,13 +155,17 @@ interface SummaryScreenProps {
   bus: EventBus;
   strings: Strings;
   lang: Lang;
+  stage: StageId;
   isVictory: boolean;
   summary: RunSummary;
 }
 
-function SummaryScreen({ bus, strings, lang, isVictory, summary }: SummaryScreenProps) {
+function SummaryScreen({ bus, strings, lang, stage, isVictory, summary }: SummaryScreenProps) {
   const dialog = useRef<HTMLDivElement>(null);
   const openedAt = useRef(0);
+  const [open, setOpen] = useState<readonly StageId[]>([]);
+  useEffect(() => bus.on('loadout:change', ({ stages }) => setOpen(stages), { replay: true }), [bus]);
+  const next = isVictory ? nextStage(stage, [...open, ...summary.openedStages]) : null; // Ải vừa mở chưa có trong `loadout:change`.
 
   useEffect(() => {
     openedAt.current = performance.now();
@@ -180,7 +181,7 @@ function SummaryScreen({ bus, strings, lang, isVictory, summary }: SummaryScreen
       <div ref={dialog} className="summary jade-panel" role="dialog" aria-modal="true" aria-labelledby="summary-title" tabIndex={-1}>
         <div className="summary-body">
           <h1 id="summary-title">{isVictory ? strings.victory : strings.gameOver}</h1>
-          <p>{isVictory ? strings.victoryText : strings.gameOverText}</p>
+          <p>{isVictory ? strings.victoryText.replace('{name}', strings.bosses[STAGES[stage].boss].name) : strings.gameOverText}</p>
           <dl>
             <div><dt>{strings.time}</dt><dd>{formatTime(summary.seconds)}</dd></div>
             <div><dt>{strings.kills}</dt><dd>{summary.kills}</dd></div>
@@ -197,10 +198,18 @@ function SummaryScreen({ bus, strings, lang, isVictory, summary }: SummaryScreen
               {strings.newSkills} {summary.unlocked.map((id) => nameOfSkill(id, strings)).join(', ')}
             </p>
           )}
+          {summary.openedStages.length > 0 && (
+            <p className="new-record">
+              {strings.newStages} {summary.openedStages.map((id) => strings.stages[id]).join(', ')}
+            </p>
+          )}
           {summary.isAssisted && <p>{strings.assisted}</p>}
           <DamageTable strings={strings} lang={lang} damage={summary.damage} />
           <div className="summary-actions">
-            <button type="button" className="primary" onClick={afterDelay(() => bus.emit('cmd:restart', {}))}>{strings.playAgain}</button>
+            {next && (
+              <button type="button" className="primary" title={strings.stages[next]} onClick={afterDelay(() => bus.emit('cmd:start', { stage: next }))}>{strings.nextStage}</button>
+            )}
+            <button type="button" className={next ? undefined : 'primary'} onClick={afterDelay(() => bus.emit('cmd:restart', {}))}>{strings.playAgain}</button>
             <button type="button" onClick={afterDelay(() => bus.emit('cmd:menu', {}))}>{strings.toMenu}</button>
           </div>
         </div>

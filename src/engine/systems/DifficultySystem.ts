@@ -5,7 +5,7 @@
 import {
   LEVEL_PACE, POWER_CURVE, PRESSURE, RANK_BOOST, RANK_GROWTH, THREAT, WAVE_RULES, type Curve, type EnemyRank,
 } from '../../data/difficulty';
-import { ENEMIES, ENEMY_IDS, HORDE, type BossId, type EnemyDefinition, type EnemyId } from '../../data/enemies';
+import { ENEMIES, ENEMY_IDS, HORDE, type BossId, type EnemyDefinition, type EnemyId, type MinionId } from '../../data/enemies';
 import type { StageDefinition } from '../../data/stages';
 
 /** Số bước khi cộng dồn XP của cả màn. */
@@ -72,6 +72,10 @@ export class DifficultySystem {
   get progress(): number {
     return this.elapsed / (this.stage.durationMinutes * 60);
   }
+  /** Các loại quái ra theo đợt ở màn này. */
+  get roster(): readonly MinionId[] {
+    return this.stage.enemies;
+  }
   /** Lịch tinh anh của màn. */
   get champions(): StageDefinition['champions'] {
     return this.stage.champions;
@@ -83,6 +87,8 @@ export class DifficultySystem {
 
   /** Chuyển sang màn khác và bắt đầu lại từ đầu. */
   load(stage: StageDefinition): void {
+    // Không con nào ra được lúc mở màn thì đợt đầu trống và người chơi không có XP.
+    if (!stage.enemies.some((id) => shareAt(id, 0) > 0)) throw new Error('Stage has no enemy that spawns from the start');
     this.stage = stage;
     this.xpTable = planXp(stage);
     this.restart();
@@ -118,12 +124,13 @@ export class DifficultySystem {
     return this.scales[rank];
   }
 
-  /** Ghi số con mỗi loại của một đợt vào `out`. Loại không có `spawn`, như boss, luôn bằng 0. */
+  /** Ghi số con mỗi loại của một đợt vào `out`. Loại không có trong màn, và boss, luôn bằng 0. */
   composeWave(out: Record<EnemyId, number>, pressure = this.pressure): void {
     const budget = this.stage.budget * waveBudget(pressure);
     let total = 0;
-    for (const id of ENEMY_IDS) total += shareAt(id, pressure);
-    for (const id of ENEMY_IDS) {
+    for (const id of ENEMY_IDS) out[id] = 0;
+    for (const id of this.roster) total += shareAt(id, pressure);
+    for (const id of this.roster) {
       const share = shareAt(id, pressure);
       // Loại đã tới lượt thì có ít nhất một con, dù ngân sách còn nhỏ.
       out[id] = share > 0 ? Math.max(1, Math.round((budget * share) / total / threatOf(ENEMIES[id]))) : 0;

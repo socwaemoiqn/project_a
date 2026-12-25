@@ -4,7 +4,7 @@
  */
 
 /** Hiệu ứng vẽ sẵn thành sprite sheet, lấy từ thư viện pixelfx (MIT). Nguồn và cách xuất lại: public/assets/effects/pixelfx/README.md. */
-export type SpriteEffectId = 'lightning' | 'groundSlam' | 'darkExplosion' | 'dragonBlast';
+export type SpriteEffectId = 'lightning' | 'groundSlam' | 'dragonBlast';
 
 export interface SpriteEffectDefinition {
   /** Đường dẫn ảnh trong `public/`. */
@@ -36,11 +36,6 @@ export const SPRITE_EFFECTS: Readonly<Record<SpriteEffectId, SpriteEffectDefinit
     image: 'assets/effects/pixelfx/ground-slam.png',
     frameWidth: 288, frameHeight: 208, columns: 9, frames: 97, pivotX: 144, pivotY: 164,
     fps: 36, impactFrame: 0, pixelSize: 0.024, pool: 4,
-  },
-  darkExplosion: {
-    image: 'assets/effects/pixelfx/dark-explosion.png',
-    frameWidth: 280, frameHeight: 248, columns: 11, frames: 115, pivotX: 140, pivotY: 206,
-    fps: 30, impactFrame: 16, pixelSize: 0.028, pool: 3,
   },
   dragonBlast: {
     image: 'assets/effects/pixelfx/dragon-blast.png',
