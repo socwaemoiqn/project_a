@@ -4,11 +4,12 @@
  * Trả lời các truy vấn va chạm với tường, cột, nhà và rào trận pháp cho nhân vật, quái, đạn và chiêu. `SandboxEngine` tạo ra nó.
  */
 import * as THREE from 'three';
-import type { ArenaDefinition } from '../../data/arenas';
+import type { ArenaDefinition, NightDefinition } from '../../data/arenas';
 import type { CollisionWorld } from '../character/CharacterController';
 import { configurePixelTexture } from '../core/AssetRegistry';
 import { disposeObject } from '../core/disposeObject';
 import { drawTaijiYang, drawTrigrams } from '../core/bagua';
+import type { ArenaModel } from './arenaModel';
 
 /** Hộp song song với trục toạ độ trên mặt sàn. */
 interface Aabb {
@@ -47,6 +48,11 @@ export class ArenaBuilder implements CollisionWorld {
   /** `DRAWN` là mới có sân vẽ bằng code, `READY` là đã thay bằng hình thật, `FAILED` là tải hỏng và còn giữ sân vẽ bằng code. */
   private status: 'DRAWN' | 'LOADING' | 'READY' | 'FAILED' = 'DRAWN';
   private loadedRatio = 0;
+  private environment: THREE.Texture | null = null;
+  /** Hình thật của sân đang hiện, null khi sân còn vẽ bằng code. */
+  private model: ArenaModel | null = null;
+  private night: NightDefinition | null = null;
+  private lampCount = 0;
   /** Tăng mỗi lần đổi sân hoặc tải hỏng, để hình tải xong muộn thì bị bỏ. */
   private version = 0;
   private loadTimer = 0;
@@ -109,11 +115,34 @@ export class ArenaBuilder implements CollisionWorld {
     window.clearTimeout(this.loadTimer);
   }
 
+  /** Gió, nước, đèn lồng và hạt bay. */
+  update(dt: number, player: Readonly<THREE.Vector3>): void {
+    this.model?.ambience.update(dt, player);
+  }
+
+  /** Số đèn thật theo mức đồ hoạ. */
+  setLampCount(count: number): void {
+    this.lampCount = count;
+    this.model?.ambience.setLampCount(count);
+  }
+
+  /** Sân đang dựng. */
+  get current(): ArenaDefinition {
+    return this.definition;
+  }
+
+  /** Đổi hình của sân sang ban đêm, hoặc về ban ngày (null). Mặt trời và màu trời do `SandboxEngine` đổi. */
+  setNight(night: NightDefinition | null): void {
+    this.night = night;
+    this.model?.setNight(night);
+  }
+
   /** Bỏ hẳn sân cũ, trả bộ nhớ GPU, rồi dựng va chạm và hình vẽ bằng code của sân mới. */
   private change(definition: ArenaDefinition): void {
     this.version++;
     window.clearTimeout(this.loadTimer);
     disposeObject(this.group);
+    this.model = null;
     this.definition = definition;
     this.status = 'DRAWN';
     this.confine();
@@ -141,15 +170,19 @@ export class ArenaBuilder implements CollisionWorld {
       window.clearTimeout(this.loadTimer);
       this.loadTimer = window.setTimeout(() => settle(null), LOAD_TIMEOUT * 1000);
     };
-    const settle = (model: THREE.Group | null): void => {
+    const settle = (model: ArenaModel | null): void => {
       if (isStale()) {
-        if (model) disposeObject(model); // Tải xong quá muộn, hoặc đã đổi sang sân khác.
+        if (model) disposeObject(model.group); // Tải xong quá muộn, hoặc đã đổi sang sân khác.
         return;
       }
       window.clearTimeout(this.loadTimer);
       if (model) {
         disposeObject(this.group);
-        this.group.add(model);
+        this.group.add(model.group);
+        this.model = model;
+        model.ambience.setLampCount(this.lampCount);
+        model.setNight(this.night);
+        if (this.environment) this.setEnvironment(this.environment);
         this.status = 'READY';
         this.loadedRatio = 1;
       } else {
@@ -164,10 +197,19 @@ export class ArenaBuilder implements CollisionWorld {
       watch();
     };
     watch();
-    const { model: folder, halfSize, medallionRadius } = this.definition;
+    const { definition } = this;
     import('./arenaModel')
-      .then(({ loadArenaModel }) => loadArenaModel({ folder, halfSize, medallionRadius, groundSize: GROUND_SIZE, onProgress }))
+      .then(({ loadArenaModel }) => loadArenaModel({ definition, groundSize: GROUND_SIZE, onProgress }))
       .then(settle, () => settle(null));
+  }
+
+  /** Ảnh môi trường cho vật liệu của sân, áp dụng cả cho sân đang hiện. */
+  setEnvironment(environment: THREE.Texture): void {
+    this.environment = environment;
+    this.group.traverse((object) => {
+      const { material } = object as THREE.Mesh;
+      if (material instanceof THREE.MeshStandardMaterial) material.envMap = environment;
+    });
   }
 
   /**

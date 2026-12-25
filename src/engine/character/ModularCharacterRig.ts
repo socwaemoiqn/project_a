@@ -223,6 +223,11 @@ export class ModularCharacterRig {
     this.sheet.setFacing(value);
   }
 
+  /** Vòng sáng dưới chân chỉ để dễ tìm nhân vật giữa bầy quái, trong thôn thì tắt. */
+  setFootRingVisible(isVisible: boolean): void {
+    this.footRing.visible = isVisible;
+  }
+
   setPreset(preset: PresetId): void {
     this.preset = preset;
     const { guardColor } = CHARACTER_PRESETS[preset];

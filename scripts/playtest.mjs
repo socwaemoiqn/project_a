@@ -263,7 +263,7 @@ test('sân: đổi qua lại giữa hai sân, đúng cỡ và vật cản, bộ 
   for (let i = 0; i < 6; i++) rounds.push([await play('trial'), await play('stage_1')]);
   const shape = ({ geometries, textures, ...rest }) => rest;
   for (const [large, small] of rounds) {
-    assert.deepEqual(shape(large), { half: 16.5, boxes: 14, children: ['arenaModel'], sky: 0x1b4038, kinds: ['am_hon', 'yeu_lang', 'thach_ma'] });
+    assert.deepEqual(shape(large), { half: 16.5, boxes: 14, children: ['arenaModel'], sky: 0x24594d, kinds: ['am_hon', 'yeu_lang', 'thach_ma'] });
     assert.deepEqual(shape(small), { half: 14, boxes: 0, children: ['arenaModel'], sky: 0x402010, kinds: ['am_hon'] });
   }
   // Hai lượt đầu còn nạp những thứ chỉ hiện lúc chơi, nên so từ lượt thứ ba.
@@ -342,7 +342,7 @@ test('cài đặt: con trượt khớp số phần trăm, tắt tiếng làm m�
     parseInt(input.parentElement.querySelector('output').textContent, 10),
   ]));
   // Thanh cuối là cỡ HUD, từ 70% nên vị trí con trượt không trùng số ghi. Cửa sổ thử rộng 960px chỉ cho tới 115%.
-  assert.deepEqual(sliders, [[100, 100], [100, 100], [100, 100], [100, 100], [67, 100]]);
+  assert.deepEqual(sliders, [[100, 100], [100, 100], [100, 100], [100, 100], [100, 100], [67, 100]]);
   await page.locator('.dialog .toggle input').first().check();
   await page.waitForFunction(() => getComputedStyle(document.querySelector('.volume-sliders')).opacity === '0.45');
   await page.locator('#setting-music').fill('0.5');
@@ -358,6 +358,41 @@ test('cài đặt: con trượt khớp số phần trăm, tắt tiếng làm m�
   await open();
   await page.mouse.click(5, 5);
   await closed();
+});
+
+test('đồ hoạ: đổi mức ngay trong ván và được lưu, chỉ cảnh vật đi qua tone mapping, bóng nhân vật sau quái còn stencil', async (page) => {
+  await start(page);
+  const state = () => look(page, () => ({
+    shadow: engine.view.sun.shadow.mapSize.x, bloom: engine.graphics.bloom.renderTargetBright.width > 2, stencil: engine.graphics.target.stencilBuffer,
+  }));
+  assert.deepEqual(await state(), { shadow: 2048, bloom: true, stencil: true });
+  await page.keyboard.press('Escape');
+  await page.locator('.pause-card button').nth(2).click();
+  await page.locator('.dialog button', { hasText: 'Cân bằng' }).click();
+  assert.deepEqual(await state(), { shadow: 1024, bloom: false, stencil: true });
+  assert.equal((await saved(page, 'settings')).data.graphics, 'balanced');
+  await page.locator('.dialog button', { hasText: 'Cao' }).click();
+  assert.deepEqual(await state(), { shadow: 2048, bloom: true, stencil: true });
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.dialog', { state: 'detached' });
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => { engine.player.invulnerable = 1e6; engine.bus.emit('cmd:horde-burst', { count: 30 }); window.drive(3); engine.bus.emit('cmd:boss', {}); window.drive(6); });
+  const { toned, lit } = await look(page, () => {
+    const toned = [];
+    let lit = 0;
+    engine.scene.traverse((object) => {
+      for (const material of [object.material].flat()) {
+        if (!material) continue;
+        let top = object;
+        while (top.parent !== engine.scene) top = top.parent;
+        if (top !== engine.arena.group && material.toneMapped) toned.push(object.name || material.type);
+        if (top === engine.arena.group && material.envMap === engine.graphics.environmentMap) lit++;
+      }
+    });
+    return { toned, lit };
+  });
+  assert.deepEqual(toned, []);
+  assert.ok(lit > 3, `chỉ ${lit} vật liệu của sân có phản chiếu môi trường`);
 });
 
 test('tạm dừng: đồng hồ đứng yên, cài đặt không làm game chạy tiếp', async (page) => {
@@ -442,14 +477,17 @@ test('tạm dừng: sân ngừng vẽ, mất hình thì tự tạm dừng và ch
   // Chờ camera trôi từ góc máy của menu về chỗ xong.
   await page.waitForFunction(() => engine.sinceRender > 0.2);
   const drawn = await page.evaluate(async () => {
-    const before = engine.renderer.info.render.frame;
+    // Mỗi khung hình gồm nhiều lượt vẽ của renderer, nên đếm ở đường vẽ.
+    window.drawn = 0;
+    const { render } = engine.graphics;
+    engine.graphics.render = function (...args) { window.drawn++; return render.apply(this, args); };
     await new Promise((resolve) => setTimeout(resolve, 1000));
-    return engine.renderer.info.render.frame - before;
+    return window.drawn;
   });
   assert.ok(drawn >= 1 && drawn <= 4, `vẽ ${drawn} lần trong một giây`);
   await page.evaluate(() => engine.bus.emit('cmd:pause', { isPaused: false }));
-  const before = await look(page, () => engine.renderer.info.render.frame);
-  await page.waitForFunction((frame) => engine.renderer.info.render.frame > frame + 10, before);
+  const before = await look(page, () => window.drawn);
+  await page.waitForFunction((count) => window.drawn > count + 10, before);
 
   await page.evaluate(() => { window.gpu = engine.renderer.getContext().getExtension('WEBGL_lose_context'); window.gpu.loseContext(); });
   await page.waitForSelector('.pause-card');
@@ -1051,6 +1089,293 @@ test('phản đạn: đỡ hoàn hảo thì đạn bay về boss, không ngắt 
   assert.deepEqual(run.perfect, { lost: 96, dealt: 96, phase: 'WINDUP', left: 0 });
   assert.deepEqual(run.normal, { lost: 0, dealt: 0, phase: 'WINDUP', left: 0 });
   assert.deepEqual([run.isEnraged, run.left, run.outcome], [true, 0, 'GAME_OVER']);
+});
+
+/** Vào thôn thẳng qua engine, không xem phim. */
+const enterVillage = async (page) => {
+  await page.evaluate(() => engine.bus.emit('cmd:village', {}));
+  await page.waitForFunction(() => engine.run.phase === 'VILLAGE');
+};
+/** Trời ở thôn đang tối: đèn của cảnh và hình của sân phải cùng đổi. */
+const isNight = (page) => look(page, () => {
+  const { night } = engine.arena.current;
+  const flags = [engine.view.sun.color.getHex() === night.sun.color, engine.background.getHex() === night.skyColor, engine.arena.night === night, engine.arena.model.ambience.power > 1];
+  if (new Set(flags).size !== 1) throw new Error('half night: ' + flags);
+  return flags[0];
+});
+/** Đứng cạnh cha rồi bấm F, trả về câu đầu tiên. */
+const talkToFather = async (page) => {
+  await page.evaluate(() => engine.player.position.set(-15.9, 0, -10));
+  await page.waitForSelector('.village-talk');
+  await page.keyboard.press('f');
+  return page.locator('.dialogue p').innerText();
+};
+/** Nghe hết đoạn thoại, trả về số câu. */
+const hearAll = async (page) => {
+  let lines = 0;
+  while (await page.locator('.dialogue').count()) {
+    lines++;
+    await page.keyboard.press('f');
+    await page.waitForTimeout(60);
+  }
+  return lines;
+};
+
+test('cốt truyện: đi trọn một vòng thôn, thoại, cổng, rừng, thua rồi thắng, về thôn nghe câu mới, tải lại vẫn nhớ', async (page) => {
+  await enterVillage(page);
+  assert.equal(await page.locator('.battle-hud').count(), 0);
+  assert.equal(await isNight(page), false);
+  assert.match(await talkToFather(page), /Thiết Trụ/);
+  assert.equal(await hearAll(page), 5);
+  assert.match(await talkToFather(page), /Cổng thôn/);
+  assert.equal(await hearAll(page), 1);
+  const leave = async () => {
+    await page.evaluate(() => engine.player.position.set(0, 0, -30));
+    await page.keyboard.down('w');
+    await page.waitForFunction(() => engine.run.phase === 'PLAYING');
+    await page.keyboard.up('w');
+    assert.equal(await look(page, () => engine.run.stage), 'rung_thon');
+  };
+  const goHome = async () => {
+    await page.waitForTimeout(700); // Các nút của bảng tổng kết chờ một nhịp mới nhận bấm.
+    await page.click('.summary-actions .primary');
+    await page.waitForFunction(() => engine.run.phase === 'VILLAGE');
+  };
+  await leave();
+  await lose(page);
+  await goHome();
+  assert.equal(await look(page, () => engine.enemies.active.length), 0);
+  assert.equal(await isNight(page), false);
+  assert.match(await talkToFather(page), /Về được/);
+  await hearAll(page);
+  assert.match(await talkToFather(page), /Cổng thôn/);
+  await hearAll(page);
+  await leave();
+  await win(page);
+  await goHome();
+  assert.equal(await isNight(page), true);
+  assert.match(await talkToFather(page), /Cả thôn/);
+  await hearAll(page);
+  assert.match(await talkToFather(page), /hậu sơn/);
+  await page.reload();
+  await openGame(page);
+  await enterVillage(page);
+  assert.equal(await isNight(page), true);
+  assert.match(await talkToFather(page), /hậu sơn/);
+  // Ô lưu khác còn ở đầu truyện thì vẫn là chiều, dù thôn đã tải sẵn.
+  await page.evaluate(() => { engine.bus.emit('cmd:menu', {}); engine.bus.emit('cmd:slot', { slot: 1 }); });
+  await enterVillage(page);
+  assert.equal(await isNight(page), false);
+});
+
+test('thôn: mũi tên chỉ tới cha, mờ rồi ẩn khi tới gần, nghe xong thì chỉ ra cổng; nút tạm dừng ở góc phải trên và không đè nút Debug', async (page) => {
+  await enterVillage(page);
+  /** Mũi tên lệch bao nhiêu radian so với hướng tới đích, null là đang ẩn. */
+  const arrow = (goal) => page.evaluate(({ x, z }) => {
+    const { mesh } = engine.village.arrow;
+    if (!mesh.visible) return null;
+    const { position } = engine.player;
+    const pointing = Math.atan2(mesh.position.x - position.x, mesh.position.z - position.z);
+    const nose = Math.atan2(-Math.sin(mesh.rotation.y), -Math.cos(mesh.rotation.y));
+    const wanted = Math.atan2(x - position.x, z - position.z);
+    return { off: Math.max(Math.abs(pointing - wanted), Math.abs(nose - wanted)), opacity: mesh.material.opacity };
+  }, goal);
+  const stand = async (x, z) => {
+    await page.evaluate(([x, z]) => engine.player.position.set(x, 0, z), [x, z]);
+    await page.waitForTimeout(150);
+  };
+  const father = { x: -17.4, z: -10.2 };
+  await stand(5, 4);
+  const far = await arrow(father);
+  assert.ok(far.off < 0.01 && far.opacity > 0.9, JSON.stringify(far));
+  await stand(-13, -9);
+  assert.ok((await arrow(father)).opacity < 0.6);
+  await talkToFather(page);
+  assert.equal(await arrow(father), null);
+  await hearAll(page);
+  await stand(5, 4);
+  assert.ok((await arrow({ x: 0, z: -31 })).off < 0.01);
+  const box = await page.locator('.pause-button').boundingBox();
+  const { width } = page.viewportSize();
+  assert.ok(box.y < 30 && width - box.x - box.width < 30, JSON.stringify(box));
+  await page.evaluate(() => engine.bus.emit('cmd:start', { stage: 'rung_thon' }));
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING');
+  for (const hudScale of [0.7, 1.3]) {
+    await page.evaluate((hudScale) => engine.bus.emit('cmd:settings', { hudScale }), hudScale);
+    await page.waitForTimeout(150);
+    const pause = await page.locator('.pause-button').boundingBox();
+    const debug = await page.locator('.debug-toggle').boundingBox();
+    assert.ok(debug.y >= pause.y + pause.height, JSON.stringify({ hudScale, pause, debug }));
+  }
+});
+
+test('thôn: đổi ngày đêm trong cài đặt có tác dụng ngay, được lưu, và không theo vào ải', async (page) => {
+  await enterVillage(page);
+  await page.waitForSelector('.pause-button');
+  await page.keyboard.press('Escape');
+  await page.locator('.pause-card button', { hasText: 'Cài đặt' }).click();
+  const pick = (name) => page.locator('.dialog .lang button', { hasText: name }).click();
+  await pick('Đêm');
+  assert.equal(await isNight(page), true);
+  await pick('Ngày');
+  assert.equal(await isNight(page), false);
+  await pick('Đêm');
+  await page.reload();
+  await openGame(page);
+  await enterVillage(page);
+  assert.equal(await isNight(page), true);
+  await page.evaluate(() => engine.bus.emit('cmd:start', { stage: 'rung_thon' }));
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING');
+  const { sky, shown } = await look(page, () => ({ sky: engine.arena.current.skyColor, shown: engine.background.getHex() }));
+  assert.equal(shown, sky);
+});
+
+test('thôn: không đánh, không tung chiêu, lướt được, không có quái, tạm dừng được, nhà cửa và rào chặn đường', async (page) => {
+  await enterVillage(page);
+  await page.evaluate(() => engine.player.position.set(0, 0, 5));
+  for (const key of ['j', 'q', 'e', 'r']) {
+    await page.keyboard.press(key);
+    await page.waitForTimeout(80);
+    assert.equal(await look(page, () => engine.player.animator.state), 'IDLE', key);
+  }
+  await page.mouse.click(300, 400);
+  await page.waitForTimeout(80);
+  assert.equal(await look(page, () => engine.player.animator.state), 'IDLE');
+  await page.keyboard.down('d');
+  await page.keyboard.press('Shift');
+  await page.waitForFunction(() => engine.player.position.x > 2);
+  await page.keyboard.up('d');
+  const { enemies, hp } = await look(page, () => ({ enemies: engine.enemies.active.length, hp: engine.player.currentHp === engine.player.maxHp }));
+  assert.deepEqual({ enemies, hp }, { enemies: 0, hp: true });
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.pause-card');
+  assert.equal(await page.locator('.pause-card button').count(), 3);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.pause-card', { state: 'detached' });
+  // Đi thẳng vào nhà của cha từ trước cửa: phải dừng ở tường.
+  await page.evaluate(() => engine.player.position.set(-18, 0, -14.2));
+  await page.keyboard.down('w');
+  await page.waitForTimeout(700);
+  await page.keyboard.up('w');
+  assert.ok(await look(page, () => engine.player.position.z > -15.6));
+});
+
+test('thôn: đèn thật dời theo người chơi, mức nhẹ còn hai đèn, tạm dừng thì gió và nước đứng yên, đổi sân thì bỏ hết', async (page) => {
+  await enterVillage(page);
+  const lit = () => look(page, () => engine.arena.model.ambience.lamps.filter((lamp) => lamp.visible && lamp.intensity > 1).map(({ position }) => [position.x, position.z]));
+  const near = (lamps, x, z) => lamps.some((lamp) => Math.hypot(lamp[0] - x, lamp[1] - z) < 1);
+  await page.evaluate(() => engine.player.position.set(-14.6, 0, 12));
+  await page.waitForTimeout(1500);
+  const bridge = await lit();
+  assert.equal(bridge.length, 4);
+  assert.ok(near(bridge, -17.3, 12.4), JSON.stringify(bridge));
+  await page.evaluate(() => engine.player.position.set(14, 0, -8));
+  await page.waitForTimeout(1500);
+  assert.ok(near(await lit(), 16.1, -9.4));
+  await page.evaluate(() => engine.bus.emit('cmd:settings', { graphics: 'balanced' }));
+  assert.equal((await lit()).length, 2);
+  // Mọi cột đèn trong mô hình đều có va chạm.
+  const open = await look(page, () => engine.arena.model.ambience.lanterns.filter(({ x, y, z }) => y < 1.9 && !engine.arena.boxes.some((box) => Math.hypot((box.minX + box.maxX) / 2 - x, (box.minZ + box.maxZ) / 2 - z) < 0.7)).length);
+  assert.equal(open, 0);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.pause-card');
+  const time = await look(page, () => engine.arena.model.ambience.clock.value);
+  await page.waitForTimeout(300);
+  assert.equal(await look(page, () => engine.arena.model.ambience.clock.value), time);
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => engine.bus.emit('cmd:start', { stage: 'rung_thon' }));
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING');
+  assert.equal(await look(page, () => engine.arena.model.ambience.lamps.length), 0);
+});
+
+test('thôn: ra cổng khi chưa chào cha thì nghe thoại trước, đang nghe thì đứng yên và không tạm dừng, Esc bỏ qua rồi đi luôn', async (page) => {
+  await enterVillage(page);
+  await page.evaluate(() => engine.player.position.set(0, 0, -30.5));
+  await page.keyboard.down('w');
+  await page.waitForSelector('.dialogue');
+  const z = await look(page, () => engine.player.position.z);
+  await page.evaluate(() => engine.bus.emit('cmd:pause', { isPaused: true }));
+  await page.waitForTimeout(200);
+  await page.keyboard.up('w');
+  assert.deepEqual(await look(page, () => [engine.run.isPaused, engine.run.phase]), [false, 'VILLAGE']);
+  assert.ok(Math.abs(await look(page, () => engine.player.position.z) - z) < 0.3);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING');
+  assert.ok((await saved(page, 'slot-1')).data.story.includes('father_intro'));
+});
+
+test('phim mở đầu: phím sang cảnh, giọng đọc đổi theo cảnh, hết phim vào thôn, lần sau vào thẳng, xem lại rồi về menu', async (page) => {
+  const subtitle = () => page.locator('.prologue-lines').innerText();
+  const heard = () => look(page, () => engine.audio.voice?.playing?.source.buffer.duration ?? 0);
+  await page.click('.story-button');
+  const durations = new Set();
+  const lines = new Set();
+  for (let scene = 0; scene < 5; scene++) {
+    await page.waitForFunction((known) => {
+      const seconds = engine.audio.voice?.playing?.source.buffer.duration;
+      return seconds && !known.includes(seconds);
+    }, [...durations]);
+    durations.add(await heard());
+    lines.add(await subtitle());
+    await page.keyboard.press('Space');
+  }
+  assert.equal(durations.size, 5);
+  assert.equal(lines.size, 5);
+  await page.waitForFunction(() => engine.run.phase === 'VILLAGE');
+  await page.waitForSelector('.prologue-dawn', { state: 'detached' });
+  assert.equal(await look(page, () => engine.audio.voice.isSpeaking), false);
+  await page.evaluate(() => engine.bus.emit('cmd:menu', {}));
+  await page.waitForSelector('.story-links button:nth-child(2)');
+  await page.click('.story-links button:nth-child(2)');
+  await page.waitForSelector('.prologue');
+  await page.click('.prologue-skip');
+  await page.waitForSelector('.prologue', { state: 'detached' });
+  assert.equal(await look(page, () => engine.run.phase), 'MENU');
+  await page.click('.story-button');
+  await page.waitForFunction(() => engine.run.phase === 'VILLAGE');
+  assert.equal(await page.locator('.prologue').count(), 0);
+});
+
+test('phim mở đầu: thiếu file tiếng vẫn tự sang cảnh', async (page) => {
+  await page.route('**/audio/intro/**', (route) => route.fulfill({ body: 'broken' }));
+  await page.click('.story-button');
+  const first = await page.locator('.prologue-lines').innerText();
+  await page.waitForFunction((text) => document.querySelector('.prologue-lines').innerText !== text, first, { timeout: 15000 });
+});
+
+test('giọng nói: mỗi lúc một giọng, tiếng hô không chen vào thoại và phải cách nhau, thoại hạ nhạc còn 30% rồi trả lại', async (page) => {
+  await page.mouse.click(5, 5);
+  await page.waitForFunction(() => engine.audio.music?.playing);
+  const files = [1, 2, 3].map((index) => `assets/audio/intro/intro_${index}.mp3`);
+  const say = (file, kind) => page.evaluate(([name, type]) => engine.audio.playVoice(name, type), [file, kind]);
+  const gain = () => look(page, () => engine.audio.music.output.gain.value);
+  const speaking = () => page.waitForFunction(() => engine.audio.voice.playing);
+  await page.waitForTimeout(400);
+  const full = await gain();
+  // Tiếng hô không hạ nhạc, và không chồng lên tiếng hô trước.
+  assert.equal(await say(files[0], 'shout'), true);
+  await speaking();
+  assert.equal(await say(files[1], 'shout'), false);
+  await page.waitForTimeout(300);
+  assert.ok(await gain() > full * 0.95);
+  // Thoại cốt truyện ngắt tiếng hô, và hạ nhạc.
+  const before = await look(page, () => (window.shout = engine.audio.voice.playing).source.buffer.duration);
+  assert.equal(await say(files[1], 'story'), true);
+  await page.waitForFunction((old) => engine.audio.voice.playing && engine.audio.voice.playing.source.buffer.duration !== old, before);
+  await page.waitForTimeout(500);
+  const low = await gain();
+  assert.ok(Math.abs(low / full - 0.3) < 0.03, `nhạc còn ${low / full}`);
+  assert.ok(await look(page, () => window.shout.fade.gain.value) < 0.05);
+  assert.equal(await say(files[2], 'shout'), false);
+  // Tạm dừng cùng lúc thì không nhân chồng hai mức.
+  await page.evaluate(() => engine.audio.setMusicDucked(true));
+  await page.waitForTimeout(400);
+  assert.ok(Math.abs(await gain() / full - 0.3) < 0.03);
+  await page.evaluate(() => { engine.audio.setMusicDucked(false); engine.audio.stopVoice(); });
+  await page.waitForFunction((value) => engine.audio.music.output.gain.value > value * 0.95, full);
+  assert.equal(await say(files[2], 'shout'), false);
+  await page.waitForTimeout(2600);
+  assert.equal(await say(files[2], 'shout'), true);
 });
 
 test('nhạc: đổi bản theo menu, trong màn và boss, nhỏ lại khi tạm dừng, dừng khi thua', async (page) => {
@@ -1820,7 +2145,7 @@ test('Giáng Long Chưởng: rồng xoay đúng số vòng quanh người, đi t
 
 test('lưu: tải lại trang vẫn giữ cài đặt, màn đã chọn và kỷ lục', async (page) => {
   await menuButton(page, 1).click();
-  await page.locator('.dialog .lang button').nth(1).click();
+  await page.locator('.dialog .lang button').last().click();
   await page.locator('#setting-sfx').fill('0.4');
   await page.locator('#setting-shake').fill('0');
   await page.keyboard.press('Escape');
@@ -2615,7 +2940,7 @@ test('lưu: bản lưu hỏng vẫn mở được game và được giữ bản 
   await page.reload();
   await openGame(page);
   const { settings, stage, slot } = await look(page, () => ({ settings: engine.settings, stage: engine.run.currentStage, slot: engine.saves.loadSlot(0) }));
-  assert.deepEqual(settings, { lang: 'vi', isMuted: false, volume: 1, music: 1, sfx: 1, shake: 0.5, isTipsEnabled: true, isInfoEnabled: false, hudScale: 1 });
+  assert.deepEqual(settings, { lang: 'vi', isMuted: false, volume: 1, music: 1, sfx: 1, voice: 1, shake: 0.5, isTipsEnabled: true, isInfoEnabled: false, hudScale: 1, graphics: 'high', villageTime: 'story' });
   assert.equal(stage, 'stage_1');
   assert.deepEqual(slot.records.trial.phamNhan, { wins: 2, fastestWin: null, longestRun: 0, mostKills: 0 });
   await start(page);

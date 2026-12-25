@@ -5,9 +5,11 @@
  */
 import { DEFAULT_PRESET, PRESET_IDS, type PresetId } from '../../data/characterConfig';
 import { LOCALES, type Lang } from '../../data/locale';
+import { GRAPHICS_IDS, type GraphicsId } from '../../data/graphics';
 import { DEFAULT_SETTINGS, SAVE_SLOTS, SETTING_RANGES, type Settings, type SettingSlider } from '../../data/settings';
 import { DEFAULT_LOADOUT, SKILL_IDS, SLOTTED_SPECIAL_IDS, type SkillId, type SpecialLoadout } from '../../data/skills';
 import { DEFAULT_STAGE, STAGE_IDS, type StageId } from '../../data/stages';
+import { STORY_FLAGS, VILLAGE_TIMES, type StoryFlag } from '../../data/story';
 import { MILESTONE_IDS, type MilestoneId } from '../../data/unlocks';
 
 /** Nơi cất chuỗi theo khoá. Bản đóng gói Capacitor hoặc WebView2 chỉ cần thay lớp này. */
@@ -39,6 +41,8 @@ export interface SaveData {
   skills: readonly SkillId[] | null;
   /** Các mốc đã đạt. Kỹ năng nào đã mở thì suy ra từ đây, không lưu riêng. */
   milestones: readonly MilestoneId[];
+  /** Những gì đã trải qua trong cốt truyện. Ô lưu cũ chưa có thì coi như chưa bắt đầu. */
+  story: readonly StoryFlag[];
   /** Thời điểm chơi gần nhất, tính bằng mili giây như `Date.now()`. */
   playedAt: number;
   records: Partial<Record<StageId, Partial<Record<PresetId, RunRecord>>>>;
@@ -95,6 +99,9 @@ function readLoadout(value: unknown): SpecialLoadout {
   return first && second && first !== second ? [first, second] : DEFAULT_LOADOUT;
 }
 
+/** Điện thoại và máy tính bảng mặc định dùng mức nhẹ. */
+const defaultGraphics = (): GraphicsId => (window.matchMedia('(pointer: coarse)').matches ? 'balanced' : DEFAULT_SETTINGS.graphics);
+
 /** Từng trường hỏng thì về mặc định, các trường khác vẫn giữ. Cũng dùng để giới hạn giá trị do UI gửi. */
 function sanitizeSettings(data: Fields): Settings {
   const slider = (key: SettingSlider): number =>
@@ -105,10 +112,13 @@ function sanitizeSettings(data: Fields): Settings {
     volume: slider('volume'),
     music: slider('music'),
     sfx: slider('sfx'),
+    voice: slider('voice'),
     shake: slider('shake'),
     isTipsEnabled: typeof data.isTipsEnabled === 'boolean' ? data.isTipsEnabled : DEFAULT_SETTINGS.isTipsEnabled,
     isInfoEnabled: typeof data.isInfoEnabled === 'boolean' ? data.isInfoEnabled : DEFAULT_SETTINGS.isInfoEnabled,
     hudScale: slider('hudScale'),
+    graphics: readId(data.graphics, GRAPHICS_IDS, defaultGraphics()),
+    villageTime: readId(data.villageTime, VILLAGE_TIMES, DEFAULT_SETTINGS.villageTime),
   };
 }
 
@@ -139,6 +149,7 @@ function readSave(data: Fields): SaveData {
     loadout: readLoadout(data.loadout),
     skills: Array.isArray(data.skills) ? readIds(data.skills, SKILL_IDS) : null,
     milestones: readIds(data.milestones, MILESTONE_IDS),
+    story: readIds(data.story, STORY_FLAGS),
     playedAt: readNumber(data.playedAt, 0),
     records,
   };
@@ -202,7 +213,7 @@ export class SaveStore {
   }
 
   loadSettings(): Settings {
-    return this.read(SETTINGS_KEY, SETTINGS_MIGRATIONS, sanitizeSettings) ?? { ...DEFAULT_SETTINGS };
+    return this.read(SETTINGS_KEY, SETTINGS_MIGRATIONS, sanitizeSettings) ?? sanitizeSettings({});
   }
 
   /** Ghi phần muốn đổi vào cài đặt đang lưu. Trả về cài đặt đầy đủ sau khi đổi. */
@@ -250,6 +261,12 @@ export class SaveStore {
   addMilestones(slot: number, reached: readonly MilestoneId[]): void {
     const save = this.loadSlot(slot) ?? emptySave();
     this.writeSlot(slot, { ...save, milestones: [...new Set([...save.milestones, ...reached])] });
+  }
+
+  /** Ghi thêm một chuyện vừa trải qua. Ô trống thì được tạo ở đây. */
+  addStory(slot: number, flag: StoryFlag): void {
+    const save = this.loadSlot(slot) ?? emptySave();
+    this.writeSlot(slot, { ...save, story: [...new Set([...save.story, flag])], playedAt: Date.now() });
   }
 
   /** Ghi kết quả một ván. Trả về những kỷ lục vừa bị phá. */

@@ -1,6 +1,6 @@
 # Kế hoạch phát triển
 
-Cập nhật: 2026-12-25. Đây là mục lục và thứ tự làm. Mỗi phase có một file riêng, gồm rủi ro cần thảo luận, checklist, tiêu chí xong, những điều cần chốt, backlog và ghi chú.
+Cập nhật: 2026-12-26. Đây là mục lục và thứ tự làm. Mỗi phase có một file riêng, gồm rủi ro cần thảo luận, checklist, tiêu chí xong, những điều cần chốt, backlog và ghi chú.
 
 ## Thứ tự làm
 
@@ -12,7 +12,8 @@ Cập nhật: 2026-12-25. Đây là mục lục và thứ tự làm. Mỗi phase
 | [6](phase-06-boss-giai-doan-2-tinh-anh.md) | Boss giai đoạn 2, tinh anh, rương thưởng, Phản đạn, Thẻ Nghịch Thiên, hình boss mới | Lớn | 5B | Xong. Đợt 1 (boss giai đoạn 2, Phản đạn) ở bản 0.32.0, đợt 2 (tinh anh, rương) ở bản 0.33.0, đợt 3 (Thẻ Nghịch Thiên) ở bản 0.35.0. Hình boss mới ở bản 0.37.0, tuyệt kỹ của boss ở bản 0.38.0 và 0.41.0 |
 | [6B](phase-06b-kho-ky-nang.md) | Kho kỹ năng mở dần, chọn bộ kỹ năng trước màn, chiêu mới từng đợt | Lớn | 6 | Đang làm. Xong chọn hai chiêu cho E và R cùng bảy chiêu mới (0.47.0 đến 0.49.0), bốn ô mỗi ván (0.50.0), kho mở dần và chọn 6 kỹ năng thường trước màn (0.52.0). Còn Tàn Dạ, Lưu Nguyệt và tách chiêu theo kiểu |
 | [8](phase-08-chon-map-loading.md) | Chọn map, thông tin map, màn hình loading, cảnh boss xuất hiện | Lớn | 5, 6 | Đã xong. Đợt 1 (sân thành dữ liệu, quái theo màn) ở bản 0.53.1, đợt 2 (map rừng, thứ tự mở map) ở bản 0.54.0, đợt 3 (chọn map, loading, cảnh boss) ở bản 0.55.0 |
-| [8B](phase-08b-chuong-1-ban-nho.md) | Bản nhỏ của Chương 1 để thử xem có vui không | Vừa | 8 | Chưa làm |
+| [8B](phase-08b-chuong-1-ban-nho.md) | Bản nhỏ của Chương 1 để thử xem có vui không | Vừa | 8 | Đã làm ở bản 0.57.0, kèm thôn 64 x 64 và phim mở đầu có lồng tiếng. Chờ người dùng chơi thử và trả lời ba câu cuối file |
+| [8C](phase-08c-do-hoa.md) | Đại tu đồ hoạ: ánh sáng, chất liệu, nước, đèn, hạt | Lớn | 8, 8B | Xong. Đợt 1 (ánh sáng, hai mức đồ hoạ) ở bản 0.58.0, đợt 2 (thôn) ở bản 0.59.0, thôn ban đêm ở bản 0.60.0. Đợt 3 (sân đấu, chỉ đường) ở bản 0.61.0 |
 | [9A](phase-09a-tien-tu-luyen.md) | Tiền, tu luyện, cảnh giới Ngưng Khí, Thiên Nghịch Châu, mở khoá nhân vật và skin | Vừa | 5, 5B, 8B | Chưa làm |
 | [9B](phase-09b-trang-bi.md) | Trang bị, túi trữ vật, đồ rơi, lực chiến | Lớn | 6, 8, 9A | Chưa làm |
 | [9C](phase-09c-cay-bi-dong.md) | Ba cây bị động: Thể Tu, Thần Thông, Đạo Tâm | Lớn | 9A, nên sau 9B | Chưa làm |

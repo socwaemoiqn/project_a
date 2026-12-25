@@ -1,5 +1,5 @@
 /**
- * @file Luồng của một ván: menu, chơi, tạm dừng, chọn thẻ lên cấp, mở rương, thắng, thua, kỷ lục, mốc mở kỹ năng và chơi lại.
+ * @file Luồng của một ván: menu, thôn, chơi, tạm dừng, chọn thẻ lên cấp, mở rương, thắng, thua, kỷ lục, mốc mở kỹ năng và chơi lại.
  * `SandboxEngine` gọi theo lệnh từ UI và hỏi `isFrozen` để dừng mô phỏng. Báo ra UI qua `EventBus`, lưu kỷ lục qua `SaveStore`.
  */
 import { DEFAULT_PRESET, SELECTABLE_PRESETS, type PresetId } from '../../data/characterConfig';
@@ -8,6 +8,7 @@ import { DEFAULT_LOADOUT, type SkillId, type SpecialLoadout } from '../../data/s
 import { BOSS_FLOW, DEFAULT_STAGE, STAGES, type StageId } from '../../data/stages';
 import { SKILL_UNLOCKS, type CollectibleId, type MilestoneId } from '../../data/unlocks';
 import { MAXED_HEAL, SKIP_HEAL, type UpgradeChoice } from '../../data/upgrades';
+import { VILLAGE } from '../../data/story';
 import type { CharacterController } from '../character/CharacterController';
 import type { AudioSFX } from '../core/AudioSFX';
 import type { EventBus, FlowPhase, RunSummary } from '../core/EventBus';
@@ -64,6 +65,7 @@ export function loadChoice(saves: SaveStore): RunChoice {
 export class RunFlow {
   private currentPhase: FlowPhase = 'MENU';
   private currentStage: StageId;
+  private isInStory = false;
   /** Ván đã có kết quả. Trong `BOSS_FLOW.ending` giây đầu, `phase` vẫn là PLAYING và game chạy chậm lại. */
   private result: 'VICTORY' | 'GAME_OVER' | null = null;
   private endingTime = 0;
@@ -108,6 +110,10 @@ export class RunFlow {
   get stage(): StageId {
     return this.currentStage;
   }
+  /** Đang chơi cốt truyện: ở thôn, hoặc trong ván đi từ thôn. */
+  get isStory(): boolean {
+    return this.isInStory;
+  }
   /** Màn này đã mở với ô lưu đang dùng chưa. */
   isOpen(stage: StageId): boolean {
     return listOpenStages(this.milestones).includes(stage);
@@ -149,7 +155,16 @@ export class RunFlow {
     this.setPhase('PLAYING');
   }
 
+  /** Bỏ ván hiện tại nếu có, và cho nhân vật đứng trước cửa nhà. Ở đây không có hệ thống nào của ván chạy. */
+  enterVillage(): void {
+    this.isInStory = true;
+    this.reset(this.context.player.preset.id);
+    this.context.player.position.set(VILLAGE.spawn.x, 0, VILLAGE.spawn.z);
+    this.setPhase('VILLAGE');
+  }
+
   openMenu(): void {
+    this.isInStory = false;
     this.reset(this.context.player.preset.id);
     this.refreshLoadout();
     this.setPhase('MENU');
@@ -159,7 +174,7 @@ export class RunFlow {
   changePreset(preset: PresetId): void {
     this.reset(preset);
     this.refreshLoadout();
-    if (this.currentPhase !== 'MENU') this.setPhase('PLAYING');
+    if (this.currentPhase !== 'MENU' && this.currentPhase !== 'VILLAGE') this.setPhase('PLAYING');
   }
 
   /** Chỉ đổi chiêu mang theo được ở menu. Được lưu khi vào ván, như nhân vật và màn. */
@@ -196,7 +211,8 @@ export class RunFlow {
 
   setPaused(isPaused: boolean): void {
     const { audio, input, bus } = this.context;
-    if (isPaused === this.paused || (isPaused && (this.levelingUp || this.openingChest || !this.isRunning))) return;
+    const canPause = this.currentPhase === 'VILLAGE' || (this.isRunning && !this.levelingUp && !this.openingChest);
+    if (isPaused === this.paused || (isPaused && !canPause)) return;
     this.paused = isPaused;
     if (isPaused) audio.stopChannel();
     // Phím nhấn trong lúc dừng không được thành đòn khi chạy tiếp.
@@ -311,8 +327,8 @@ export class RunFlow {
   }
 
   emitFlow(): void {
-    const { currentPhase: phase, currentStage: stage } = this;
-    this.context.bus.emit('flow:change', { phase, stage, summary: phase === this.result ? this.summary : null });
+    const { currentPhase: phase, currentStage: stage, isInStory: isStory } = this;
+    this.context.bus.emit('flow:change', { phase, stage, summary: phase === this.result ? this.summary : null, isStory });
   }
 
   /** Đưa lựa chọn của ô đang dùng ra màn hình bắt đầu. */
@@ -358,8 +374,9 @@ export class RunFlow {
   private setPhase(phase: FlowPhase): void {
     const { audio, input, events } = this.context;
     this.currentPhase = phase;
-    audio.playMusic(phase === 'MENU' ? 'menu' : 'stage');
-    input.setEnabled(phase === 'PLAYING');
+    audio.playMusic(phase === 'PLAYING' ? 'stage' : 'menu');
+    input.setPeaceful(phase === 'VILLAGE');
+    input.setEnabled(phase !== 'MENU');
     events.emit('phase:changed', phase);
     this.emitFlow();
   }

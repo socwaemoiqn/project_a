@@ -8,6 +8,8 @@ import type { ChampionId } from './champions';
 import type { ChestTierId } from './chests';
 import type { BossId, MinionId } from './enemies';
 import type { RegionId } from './regions';
+import type { GraphicsId } from './graphics';
+import type { VillageTime } from './story';
 import type { SettingSlider } from './settings';
 import type { SpriteEffectId } from './spriteEffects';
 import type { StageId } from './stages';
@@ -29,6 +31,21 @@ export interface Strings {
   /** Dòng giới thiệu dưới tên game ở màn hình bắt đầu. */
   tagline: string;
   start: string;
+  /** Nút vào phần cốt truyện ở menu. */
+  story: string;
+  prologue: string;
+  prologueNext: string;
+  prologueSkip: string;
+  prologueReplay: string;
+  /** Tên và câu dẫn của thôn ở màn hình loading. Lời thoại thì ở story.ts. */
+  village: { name: string; text: string };
+  /** Việc nên làm tiếp khi đang ở thôn. */
+  villageGoals: Record<'talk' | 'gate', string>;
+  talk: string;
+  dialogueNext: string;
+  dialogueEnd: string;
+  dialogueSkip: string;
+  toVillage: string;
   /** Dưới thanh tiến độ của màn hình loading. */
   loading: string;
   loadFailedShared: string;
@@ -235,6 +252,10 @@ export interface Strings {
   settings: string;
   settingGroups: Record<'sound' | 'experience', string>;
   settingSliders: Record<SettingSlider, string>;
+  graphics: string;
+  graphicsLevels: Record<GraphicsId, string>;
+  villageTime: string;
+  villageTimes: Record<VillageTime, string>;
   close: string;
   /** Tên hộp thoại nhật ký thay đổi, cũng là nhãn nút cạnh số version ở menu. */
   changelog: string;
@@ -285,9 +306,21 @@ const vi: Strings = {
   titleLines: ['NGHỊCH', 'TRẦN GIỚI'],
   tagline: 'Trụ vững trước bầy yêu ma, rồi diệt Yêu Vương.',
   start: 'Bắt đầu',
+  story: 'Cốt truyện',
+  prologue: 'Phim mở đầu',
+  prologueNext: 'Bấm để sang cảnh tiếp theo',
+  prologueSkip: 'Bỏ qua phim',
+  prologueReplay: 'Xem lại phim',
+  village: { name: 'Thôn dưới núi', text: 'Khói bếp vừa lên. Cha đã ngồi trước sân, tay đẽo dở con rối gỗ.' },
+  villageGoals: { talk: 'Tới gặp cha', gate: 'Ra cổng thôn ở phía bắc để vào rừng' },
+  talk: 'Nói chuyện',
+  dialogueNext: 'Tiếp',
+  dialogueEnd: 'Xong',
+  dialogueSkip: 'Bỏ qua',
+  toVillage: 'Về thôn',
   loading: 'Đang tải...',
   loadFailedShared: 'Không tải được một số hình nhân vật và yêu ma. Hãy kiểm tra mạng rồi thử lại.',
-  loadFailedStage: 'Không tải được hình của ải này. Hãy kiểm tra mạng rồi thử lại.',
+  loadFailedStage: 'Không tải được hình của nơi này. Hãy kiểm tra mạng rồi thử lại.',
   retry: 'Thử lại',
   playAnyway: 'Chơi với hình đơn giản',
   chooseStage: 'Chọn Ải',
@@ -547,7 +580,11 @@ const vi: Strings = {
   webglError: 'Không khởi tạo được WebGL. Hãy bật tăng tốc phần cứng rồi tải lại trang.',
   settings: 'Cài đặt',
   settingGroups: { sound: 'Âm thanh', experience: 'Trải nghiệm và ngôn ngữ' },
-  settingSliders: { volume: 'Âm lượng tổng', music: 'Nhạc nền', sfx: 'Hiệu ứng', shake: 'Rung màn hình', hudScale: 'Cỡ HUD trong trận' },
+  settingSliders: { volume: 'Âm lượng tổng', music: 'Nhạc nền', sfx: 'Hiệu ứng', voice: 'Giọng nói', shake: 'Rung màn hình', hudScale: 'Cỡ HUD trong trận' },
+  graphics: 'Đồ hoạ',
+  graphicsLevels: { high: 'Cao', balanced: 'Cân bằng' },
+  villageTime: 'Trời ở thôn',
+  villageTimes: { story: 'Theo truyện', day: 'Ngày', night: 'Đêm' },
   close: 'Đóng',
   changelog: 'Có gì mới',
   changelogNote: '',
@@ -590,9 +627,21 @@ const en: Strings = {
   titleLines: ['DEFY THE', 'MORTAL REALM'],
   tagline: 'Survive the horde, then bring down the Demon King.',
   start: 'Start',
+  story: 'Story',
+  prologue: 'Opening film',
+  prologueNext: 'Press or tap for the next scene',
+  prologueSkip: 'Skip the film',
+  prologueReplay: 'Watch the film again',
+  village: { name: 'The Mountain Village', text: 'Smoke is rising from the kitchens. Father sits in the yard, carving a wooden doll.' },
+  villageGoals: { talk: 'Go and see Father', gate: 'Leave by the north gate to enter the forest' },
+  talk: 'Talk',
+  dialogueNext: 'Next',
+  dialogueEnd: 'Done',
+  dialogueSkip: 'Skip',
+  toVillage: 'Back to the village',
   loading: 'Loading...',
   loadFailedShared: 'Some character and demon art could not be loaded. Check your connection and try again.',
-  loadFailedStage: 'The art for this stage could not be loaded. Check your connection and try again.',
+  loadFailedStage: 'The art for this place could not be loaded. Check your connection and try again.',
   retry: 'Try again',
   playAnyway: 'Play with simple art',
   chooseStage: 'Choose a Stage',
@@ -852,7 +901,11 @@ const en: Strings = {
   webglError: 'WebGL could not start. Turn on hardware acceleration and reload the page.',
   settings: 'Settings',
   settingGroups: { sound: 'Sound', experience: 'Experience and language' },
-  settingSliders: { volume: 'Master volume', music: 'Music', sfx: 'Effects', shake: 'Screen shake', hudScale: 'Battle HUD size' },
+  settingSliders: { volume: 'Master volume', music: 'Music', sfx: 'Effects', voice: 'Voices', shake: 'Screen shake', hudScale: 'Battle HUD size' },
+  graphics: 'Graphics',
+  graphicsLevels: { high: 'High', balanced: 'Balanced' },
+  villageTime: 'Village time',
+  villageTimes: { story: 'Story', day: 'Day', night: 'Night' },
   close: 'Close',
   changelog: "What's new",
   changelogNote: 'Update notes are only available in Vietnamese.',

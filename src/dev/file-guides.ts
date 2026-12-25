@@ -125,14 +125,39 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     ],
     related: ['src/engine/systems/DifficultySystem.ts', 'src/data/stages.ts', 'src/data/enemies.ts', 'src/data/upgrades.ts'],
   },
+  'src/data/story.ts': {
+    summary: 'Cốt truyện đi lại được: thôn, người trong thôn, và mọi đoạn thoại bằng tiếng Việt và tiếng Anh.',
+    tweaks: [
+      'Lời thoại: DIALOGUES. Tên và chân dung người nói: SPEAKERS.',
+      'Chỗ xuất hiện, cổng thôn, ải sau cổng: VILLAGE.',
+      'Người cha đứng đâu, to nhỏ, nhịp cử động, đứng xa bao nhiêu thì nói chuyện được: NPCS.',
+      'Khi nào nói đoạn nào không nằm ở đây mà ở StoryFlow.ts. Đổi mã trong STORY_FLAGS thì phải nâng cấp bản lưu.',
+    ],
+    related: ['src/engine/sandbox/StoryFlow.ts', 'src/engine/sandbox/VillageScene.ts', 'src/components/DialogueBox.tsx', 'src/engine/core/SaveStore.ts'],
+  },
+  'src/data/prologue.json': {
+    summary: 'Năm cảnh của phim mở đầu: lời dẫn hai thứ tiếng, giọng đọc và hướng trôi của hình.',
+    tweaks: ['Đổi lời dẫn tiếng Việt, rate hoặc pitch: chạy lại scripts/voice/generate_intro_voices.py. seconds do script tự ghi.', 'Hình phóng vào hay thu ra, quanh điểm nào: zoom, focusX, focusY.'],
+    related: ['src/data/prologue.ts', 'src/components/Prologue.tsx'],
+  },
+  'src/data/prologue.ts': {
+    summary: 'Khuôn kiểm tra của prologue.json, đường dẫn hình và tiếng của từng cảnh, và nhịp chung của phim.',
+    tweaks: ['Lặng bao lâu trước và sau giọng đọc, tối lại và sáng lên nhanh chậm: PROLOGUE_TIMING.'],
+    related: ['src/data/prologue.json', 'src/components/Prologue.tsx'],
+  },
   'src/data/arenas.ts': {
-    summary: 'Các sân đấu: cỡ sân, cột và nhà cản đường, màu trời và ánh sáng, thư mục hình.',
+    summary: 'Các sân đấu và thôn: cỡ sân, cột và nhà cản đường, màu trời và ánh sáng, thư mục hình.',
     tweaks: [
       'Cỡ sân, vật cản: halfSize, pillars, buildings. Sân dựng bằng Blender thì phải sửa kèm script rồi xuất lại.',
-      'Màu trời và sương, nắng, ánh sáng chung: skyColor, sun, ambient.',
+      'Màu trời và sương, nắng, ánh sáng chung: skyColor, sun, ambient. Đổi hướng nắng (sun.from) thì sửa cả SUN trong script Blender rồi xuất lại bóng.',
       'Sân mới: thêm mã vào ArenaId và mục trong ARENAS, rồi trỏ tới từ arena của một màn trong stages.ts.',
     ],
     related: ['src/data/stages.ts', 'src/engine/sandbox/ArenaBuilder.ts', 'src/engine/sandbox/arenaModel.ts'],
+  },
+  'src/data/surfaces.ts': {
+    summary: 'Vân nổi của đá, gỗ, rơm, đất, cỏ; màu đường đất, mặt nước, gió, đèn lồng và hạt bay.',
+    tweaks: ['Vân to nhỏ, nổi, đậm: SURFACES.', 'Màu đường đất: PATH.', 'Màu nước, gợn, lấp lánh: WATER.', 'Cỏ và cây lay mạnh nhẹ: WIND.', 'Đèn lồng sáng, nhấp nháy: LANTERN. Hạt bay của từng sân: motes trong arenas.ts.'],
+    related: ['src/engine/sandbox/surfaceMaterial.ts', 'src/engine/sandbox/ArenaAmbience.ts', 'scripts/build-surface-art.mjs'],
   },
   'src/data/stages.ts': {
     summary: 'Các màn chơi: đánh ở sân nào, có những quái nào, dài bao lâu, boss nào ở cuối, và nhịp của trận boss.',
@@ -158,8 +183,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/components/MenuBackdrop.tsx'],
   },
   'src/data/music.ts': {
-    summary: 'Các bản nhạc nền: file nào, dài bao lâu, và độ to của nhạc trong game.',
-    tweaks: ['Nhạc to nhỏ, mức khi tạm dừng, chuyển bản nhanh chậm: MUSIC_MIX.', 'Thay bằng file khác: đổi file và seconds trong MUSIC. File phải có thêm MUSIC_OVERLAP giây đầu bản ở cuối.'],
+    summary: 'Các bản nhạc nền: file nào, dài bao lâu, độ to của nhạc trong game, và mức của giọng nói.',
+    tweaks: ['Giọng nói to nhỏ, tiếng hô cách nhau bao lâu, nhạc nhỏ lại bao nhiêu khi có thoại: VOICE_MIX.', 'Nhạc to nhỏ, mức khi tạm dừng, chuyển bản nhanh chậm: MUSIC_MIX.', 'Thay bằng file khác: đổi file và seconds trong MUSIC. File phải có thêm MUSIC_OVERLAP giây đầu bản ở cuối.'],
     related: ['src/engine/core/MusicPlayer.ts', 'scripts/music/tracks.ts', 'scripts/render-music.mjs'],
   },
   'src/data/tips.ts': {
@@ -167,8 +192,13 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Hiện bao lâu, cách nhau bao lâu, từ lúc nào: TIP_RULES.', 'Thêm mẹo: thêm vào TIP_IDS, viết lời ở tips trong locale.ts, rồi thêm điều kiện ở match trong GameTips.tsx.'],
     related: ['src/components/GameTips.tsx', 'src/data/locale.ts'],
   },
+  'src/data/graphics.ts': {
+    summary: 'Hai mức đồ hoạ Cao và Cân bằng, tone mapping, quầng sáng và phản chiếu môi trường.',
+    tweaks: ['Mỗi mức có gì: GRAPHICS.', 'Độ sáng và kiểu màu của cảnh: TONE.', 'Quầng sáng mạnh, rộng bao nhiêu: BLOOM.', 'Đá, gỗ bóng hay nhám, đèn sáng bao nhiêu: ENVIRONMENT.'],
+    related: ['src/engine/sandbox/GraphicsPipeline.ts', 'src/engine/sandbox/arenaModel.ts', 'src/components/SettingsDialog.tsx'],
+  },
   'src/data/settings.ts': {
-    summary: 'Cài đặt của người chơi: ngôn ngữ, âm lượng, rung màn hình, cỡ HUD, mẹo chơi, mô tả kỹ năng, và số ô lưu.',
+    summary: 'Cài đặt của người chơi: ngôn ngữ, âm lượng, mức đồ hoạ, rung màn hình, cỡ HUD, mẹo chơi, mô tả kỹ năng, và số ô lưu.',
     tweaks: ['Mức mặc định và khoảng của thanh trượt: SETTING_RANGES.', 'Số ô lưu: SAVE_SLOTS.', 'Đổi bề ngang của BattleBar thì sửa HUD_WIDTH theo.', 'Thêm một cài đặt: thêm vào Settings, DEFAULT_SETTINGS, rồi sanitizeSettings trong SaveStore.ts.'],
     related: ['src/engine/core/SaveStore.ts', 'src/components/SettingsDialog.tsx', 'src/data/locale.ts'],
   },
@@ -271,6 +301,19 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Suy ra thông tin của một map từ dữ liệu: danh sách quái, độ khó, phần thưởng, đã thắng chưa, ải kế tiếp.',
     tweaks: ['Cách tính độ khó hiện trên bảng: rateStage. Chỉ để hiển thị, không đổi trận đấu.'],
     related: ['src/data/stages.ts', 'src/data/unlocks.ts', 'src/components/StageDialog.tsx'],
+  },
+  'src/components/Prologue.tsx': {
+    summary: 'Phim mở đầu: tranh trôi chậm, phụ đề, sang cảnh, bỏ qua, rồi tối lại và sáng dần khi vào thôn.',
+    tweaks: ['Nhịp phim nằm ở PROLOGUE_TIMING trong prologue.ts. Kiểu dáng: các class prologue trong global.css.'],
+    related: ['src/data/prologue.ts', 'src/App.tsx', 'src/styles/global.css'],
+  },
+  'src/components/VillageHUD.tsx': {
+    summary: 'Giao diện ở thôn: dòng nhắc việc cần làm, nút nói chuyện (phím F) và khung thoại.',
+    related: ['src/engine/sandbox/StoryFlow.ts', 'src/components/DialogueBox.tsx', 'src/data/locale.ts'],
+  },
+  'src/components/DialogueBox.tsx': {
+    summary: 'Khung thoại: chân dung, tên, câu đang nói, sang câu bằng F, Space, Enter hoặc chuột, Esc bỏ qua.',
+    related: ['src/data/story.ts', 'src/components/VillageHUD.tsx', 'src/styles/global.css'],
   },
   'src/components/LoadingScreen.tsx': {
     summary: 'Màn hình loading lúc mở game và lúc vào map: thanh tiến độ, mẹo hoặc câu dẫn, nút thử lại khi tải hỏng.',
@@ -585,6 +628,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Thêm hiệu ứng: thêm tên vào SfxName rồi thêm case.',
     ],
     related: ['src/engine/sandbox/SandboxEngine.ts'],
+  },
+  'src/engine/core/VoicePlayer.ts': {
+    summary: 'Phát giọng nói từ file, mỗi lúc một giọng: thoại cốt truyện ngắt giọng khác, tiếng hô thì nhường.',
+    tweaks: ['Các con số nằm ở VOICE_MIX trong music.ts.'],
+    related: ['src/data/music.ts', 'src/engine/core/AudioSFX.ts', 'src/engine/core/MusicPlayer.ts'],
   },
   'src/engine/core/MusicPlayer.ts': {
     summary: 'Tải và phát nhạc nền: lặp liền mạch, mờ dần khi chuyển bản, nhỏ lại khi tạm dừng.',
@@ -959,8 +1007,13 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/engine/sandbox/CameraRig.ts': {
     summary: 'Camera bám theo nhân vật, góc máy của menu, sương mù, mặt trời đổ bóng và rung màn hình.',
-    tweaks: ['Khoảng cách và góc nhìn không nằm ở đây mà ở CAMERA_RANGES trong cameraConfig.ts.', 'Khoảng sương: FOG_RANGE. Màu sương theo từng sân: skyColor trong arenas.ts.', 'Hướng nắng: SUN_OFFSET.'],
+    tweaks: ['Khoảng cách và góc nhìn không nằm ở đây mà ở CAMERA_RANGES trong cameraConfig.ts.', 'Khoảng sương: FOG_RANGE. Màu sương theo từng sân: skyColor trong arenas.ts.', 'Hướng nắng không nằm ở đây mà ở sun.from trong arenas.ts.'],
     related: ['src/data/cameraConfig.ts', 'src/engine/sandbox/SandboxEngine.ts'],
+  },
+  'src/engine/sandbox/GraphicsPipeline.ts': {
+    summary: 'Đường vẽ của cả game: vẽ cảnh vào ảnh đệm khử răng cưa, thêm quầng sáng, đưa ra màn hình. Giữ mức đồ hoạ và ảnh phản chiếu.',
+    tweaks: ['Số liệu không nằm ở đây mà ở graphics.ts.', 'Số mẫu khử răng cưa: SAMPLES.', 'Nâng phiên bản Three.js thì kiểm tra lại cờ isXRRenderTarget, lý do ghi trong file.'],
+    related: ['src/data/graphics.ts', 'src/engine/sandbox/SandboxEngine.ts', 'src/engine/sandbox/CameraRig.ts'],
   },
   'src/engine/sandbox/PlayerActions.ts': {
     summary: 'Biến đòn chém, chiêu, lướt, đỡ và trúng đòn của người chơi thành sát thương, hình ảnh, âm thanh, rung và khựng.',
@@ -976,6 +1029,16 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Dựng sân từ arenas.ts và đổi sân: xử lý va chạm với tường, cột, nhà và rào trận pháp, nạp hình của sân, và vẽ sân đá bằng code để dùng lúc chưa tải xong hoặc thiếu file.',
     tweaks: ['Cỡ sân, cột, nhà, cỡ trận đồ không nằm ở đây mà ở arenas.ts.', 'Hoạ tiết của sân dự phòng. Sàn: paintFloor. Trận đồ giữa sân: paintMedallion. Đá của tường và cột: paintMossyStone.', 'Nền đất ngoài sân: GROUND_SIZE, paintGround. Quái nhảy qua tường cao bao nhiêu: WALL_HOP_HEIGHT.', 'Mạng đứng bao lâu thì coi như tải hỏng: LOAD_TIMEOUT.'],
     related: ['src/data/arenas.ts', 'src/engine/sandbox/arenaModel.ts', 'src/engine/sandbox/SandboxEngine.ts'],
+  },
+  'src/engine/sandbox/StoryFlow.ts': {
+    summary: 'Luật của phần cốt truyện: cha nói đoạn nào, đoạn nào đã nghe, và khi nào bước qua cổng thôn.',
+    tweaks: ['Thứ tự chọn đoạn thoại: news và talk.'],
+    related: ['src/data/story.ts', 'src/engine/sandbox/VillageScene.ts', 'src/engine/sandbox/RunFlow.ts', 'src/engine/core/SaveStore.ts'],
+  },
+  'src/engine/sandbox/VillageScene.ts': {
+    summary: 'Vẽ người cha bằng bảng dáng, dấu vàng trên đầu khi có chuyện mới, và không cho người chơi đứng chồng lên.',
+    tweaks: ['Dấu vàng to nhỏ, cao thấp, nhấp nhô: MARK. Vị trí và nhịp cử động nằm ở NPCS trong story.ts.'],
+    related: ['src/data/story.ts', 'src/engine/sandbox/StoryFlow.ts', 'src/engine/character/CharacterPartsFactory.ts'],
   },
   'src/engine/sandbox/LoadingFlow.ts': {
     summary: 'Luồng tải lúc mở game và vào map: chờ ảnh chung và sân, compile shader rồi mới vào ván, báo tiến độ thật, tải lại hoặc chơi luôn khi hỏng.',
@@ -993,9 +1056,25 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Bóng của cây, đá, cột đậm bao nhiêu: SHADOW_OPACITY. Đổi hướng nắng thì phải bake lại shadow.jpg.',
       'Sàn loang đậm nhạt bao nhiêu: TINT_STRENGTH. Hoạ tiết đất ngoài sân: paintSoil, SOIL_SIZE.',
       'Hậu sơn: cột, trúc, đá sửa trong scripts/blender/props.py, nhà cửa trong buildings.py; ô sàn và trận đồ trong scripts/blender/floor.py, rồi xuất lại bằng Blender.',
-      'Rừng gần thôn: tất cả nằm trong scripts/blender/forest.py.',
+      'Rừng gần thôn: scripts/blender/forest.py. Thôn: village.py. Cây và đá dùng chung cho cả hai: nature.py.',
+      'Đứng sau thứ gì thì vẫn thấy bóng nhân vật: COVER_PARTS.',
     ],
     related: ['src/engine/sandbox/ArenaBuilder.ts'],
+  },
+  'src/engine/sandbox/surfaceMaterial.ts': {
+    summary: 'Shader vật liệu của sân: vân nổi chiếu theo toạ độ world, đường đất trộn vào cỏ, cây lay gió, và mặt nước.',
+    tweaks: ['Số liệu không nằm ở đây mà ở surfaces.ts.', 'Hướng lấp lánh trên nước: GLINT trong createWaterMaterial.'],
+    related: ['src/data/surfaces.ts', 'src/engine/sandbox/arenaModel.ts'],
+  },
+  'src/engine/sandbox/GoalArrow.ts': {
+    summary: 'Mũi tên vàng quanh chân người chơi trong thôn, chỉ tới cha hoặc cổng thôn.',
+    tweaks: ['Cỡ, khoảng cách, nhấp nhô, lúc nào mờ: GOAL_ARROW trong story.ts.', 'Hình mũi tên: paintArrow.'],
+    related: ['src/data/story.ts', 'src/engine/sandbox/VillageScene.ts'],
+  },
+  'src/engine/sandbox/ArenaAmbience.ts': {
+    summary: 'Đèn lồng (quầng sáng và vài đèn thật dời theo người chơi), đom đóm và bụi nắng của sân.',
+    tweaks: ['Màu và độ sáng của đèn: LANTERN trong surfaces.ts. Số đèn thật: lamps trong graphics.ts.', 'Vùng hạt bay quanh người chơi: FIELD.'],
+    related: ['src/data/surfaces.ts', 'src/engine/sandbox/arenaModel.ts', 'src/engine/sandbox/ArenaBuilder.ts'],
   },
   'src/engine/sandbox/TrainingDummy.ts': {
     summary: 'Hình nộm tập luyện, mặc định được cất, bật trong panel Kiểm tra animation: nhận đòn, cảnh báo rồi phản công, gục và đứng dậy.',
@@ -1140,6 +1219,15 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Xoá nền xanh lá của bảng 4x4 vẽ quái và xuất ảnh vào public/assets/enemies/.',
     tweaks: ['Độ nét của ảnh xuất ra: CELL.', 'Bỏ một ô hỏng: thêm --skip và số ô, đếm từ 0.'],
     related: ['src/data/enemySprites.ts', 'scripts/browser.mjs'],
+  },
+  'scripts/build-story-art.mjs': {
+    summary: 'Xử lý ảnh truyện: cảnh phim, chân dung và bảng dáng NPC thành webp trong public/assets/.',
+    related: ['src/data/story.ts', 'src/data/prologue.ts', 'scripts/browser.mjs'],
+  },
+  'scripts/build-surface-art.mjs': {
+    summary: 'Tạo các vân bề mặt lặp được thành public/assets/surfaces.webp.',
+    tweaks: ['Dáng của từng vân: HEIGHTS.'],
+    related: ['src/data/surfaces.ts', 'src/engine/sandbox/surfaceMaterial.ts', 'scripts/browser.mjs'],
   },
   'scripts/render-music.mjs': {
     summary: 'Lệnh npm run music: tạo lại các file nhạc trong public/assets/music/.',

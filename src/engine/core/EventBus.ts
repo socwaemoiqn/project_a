@@ -11,6 +11,7 @@ import type { ChestCue } from '../../data/chests';
 import type { BossId, EnemyId } from '../../data/enemies';
 import type { Settings } from '../../data/settings';
 import type { StageId } from '../../data/stages';
+import type { Destination, DialogueId } from '../../data/story';
 import type { ActiveModifier, StatId } from '../../data/stats';
 import type { PactId, PassiveId, UpgradeChoice } from '../../data/upgrades';
 import type { SpriteEffectId } from '../../data/spriteEffects';
@@ -46,8 +47,8 @@ export interface ChestOpening {
   candidates: readonly UpgradeChoice[];
 }
 
-/** `MENU` là màn hình bắt đầu. `VICTORY` và `GAME_OVER` bắt đầu từ lúc bảng tổng kết hiện ra. */
-export type FlowPhase = 'MENU' | 'PLAYING' | 'VICTORY' | 'GAME_OVER';
+/** `MENU` là màn hình bắt đầu, `VILLAGE` là đi lại trong thôn. `VICTORY` và `GAME_OVER` bắt đầu từ lúc bảng tổng kết hiện ra. */
+export type FlowPhase = 'MENU' | 'VILLAGE' | 'PLAYING' | 'VICTORY' | 'GAME_OVER';
 
 export interface RunSummary {
   seconds: number;
@@ -70,7 +71,7 @@ export interface RunSummary {
 /** Màn hình loading đang chờ gì. */
 export interface LoadState {
   /** Map đang tải, hoặc null khi đang tải ảnh dùng chung lúc mở game. */
-  stage: StageId | null;
+  stage: Destination | null;
   /** Phần việc đã xong thật, 0..1. */
   progress: number;
   /** Có file không tải được. Chờ `cmd:load-retry` hoặc `cmd:load-skip`. */
@@ -122,8 +123,12 @@ export interface EngineEvents {
   /** Tinh anh vừa ra. */
   'champion:appeared': { id: ChampionId };
   'pause:change': { isPaused: boolean };
-  /** `summary` chỉ khác null ở `VICTORY` và `GAME_OVER`. `stage` là màn đang chơi, hoặc màn vừa chơi khi ở menu. */
-  'flow:change': { phase: FlowPhase; stage: StageId; summary: RunSummary | null };
+  /** `summary` chỉ khác null ở `VICTORY` và `GAME_OVER`. `stage` là màn đang chơi, hoặc màn vừa chơi khi ở menu. `isStory` là đang chơi cốt truyện: ở thôn, hoặc trong ván đi từ thôn. */
+  'flow:change': { phase: FlowPhase; stage: StageId; summary: RunSummary | null; isStory: boolean };
+  /** Ở thôn nên làm gì tiếp: `talk` là cha có chuyện muốn nói, `gate` là ra cổng thôn. `canTalk` là đang đứng đủ gần để nói chuyện. */
+  'village:change': { goal: 'talk' | 'gate'; canTalk: boolean } | null;
+  /** Đoạn thoại đang mở, nhân vật đứng yên chờ `cmd:dialogue-end`. */
+  'dialogue:change': { id: DialogueId } | null;
   /** Boss sắp xuất hiện, còn `BOSS_FLOW.warning` giây nữa. */
   'boss:warning': { id: BossId };
   /**
@@ -207,6 +212,16 @@ export interface EngineEvents {
   'cmd:pause': { isPaused: boolean };
   /** Bắt đầu ván mới ở màn này, với nhân vật đang chọn. */
   'cmd:start': { stage: StageId };
+  /** Vào thôn. Gửi sau phim mở đầu, hoặc ngay khi phim đã xem rồi. */
+  'cmd:village': Record<string, never>;
+  /** Tải trước sân của thôn trong lúc phim đang chạy. */
+  'cmd:village-preload': Record<string, never>;
+  /** Phim mở đầu vừa sang cảnh này, đếm từ 0, để phát giọng đọc. Null là phim đã xong hoặc bị bỏ qua. */
+  'cmd:prologue': { scene: number | null };
+  /** Nói chuyện với người đang đứng gần. */
+  'cmd:talk': Record<string, never>;
+  /** Đoạn thoại đã nghe hết hoặc bị bỏ qua. */
+  'cmd:dialogue-end': Record<string, never>;
   /** Tải lại những file vừa hỏng. */
   'cmd:load-retry': Record<string, never>;
   /** Chơi luôn với hình thay thế. Chỉ có tác dụng khi việc tải đã hỏng. */

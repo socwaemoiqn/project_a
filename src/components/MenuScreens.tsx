@@ -1,6 +1,6 @@
 /**
- * @file Các màn hình ngoài ván: bắt đầu (chọn nhân vật, bộ kỹ năng, mở bảng Chọn Ải, kỷ lục, ô lưu, cài đặt, nhật ký thay đổi) và bảng tổng kết khi thắng (có nút sang ải tiếp theo) hoặc thua.
- * Hiện theo giai đoạn của `RunFlow`, gửi `cmd:start`, `cmd:restart`, `cmd:menu`. Bảng tạm dừng nằm ở `PauseOverlay`.
+ * @file Các màn hình ngoài ván: bắt đầu (chọn nhân vật, bộ kỹ năng, mở bảng Chọn Ải, vào cốt truyện, kỷ lục, ô lưu, cài đặt, nhật ký thay đổi) và bảng tổng kết khi thắng (có nút sang ải tiếp theo) hoặc thua. Ván đi từ thôn thì nút chính là Về thôn.
+ * Hiện theo giai đoạn của `RunFlow`, gửi `cmd:start`, `cmd:village`, `cmd:restart`, `cmd:menu`. Bảng tạm dừng nằm ở `PauseOverlay`.
  */
 import { useEffect, useRef, useState } from 'react';
 import { version } from '../../package.json';
@@ -31,6 +31,7 @@ interface MenuScreensProps {
   strings: Strings;
   lang: Lang;
   flow: EngineEvents['flow:change'];
+  onPrologue: (kind: 'first' | 'replay') => void;
 }
 
 /** Bỏ qua mọi lần bấm trong khoảng này sau khi bảng tổng kết hiện ra, vì người chơi thường đang bấm chuột liên tục. */
@@ -49,11 +50,11 @@ export function MenuScreens(props: MenuScreensProps) {
   const { bus, strings, lang, flow } = props;
   if (flow.phase === 'MENU') return <StartScreen {...props} />;
   if (!flow.summary) return null;
-  return <SummaryScreen bus={bus} strings={strings} lang={lang} stage={flow.stage} isVictory={flow.phase === 'VICTORY'} summary={flow.summary} />;
+  return <SummaryScreen bus={bus} strings={strings} lang={lang} stage={flow.stage} isStory={flow.isStory} isVictory={flow.phase === 'VICTORY'} summary={flow.summary} />;
 }
 
 /** Menu nằm bên trái, trên hình nền luân phiên. */
-function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
+function StartScreen({ bus, strings, lang, flow, onPrologue }: MenuScreensProps) {
   const [preset, setPreset] = useState<PresetId>(DEFAULT_PRESET);
   const [stage, setStage] = useState<StageId>(flow.stage);
   const [save, setSave] = useState<EngineEvents['save:change'] | null>(null);
@@ -61,7 +62,9 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
   const [kit, setKit] = useState<EngineEvents['loadout:change']>({ loadout: DEFAULT_LOADOUT, skills: [], unlocked: [], stages: [] });
   /** Bảng chọn bộ kỹ năng đang mở ở phần này, null là đang đóng. */
   const [loadoutFocus, setLoadoutFocus] = useState<LoadoutFocus | null>(null);
-  const record = save?.slots[save.slot]?.records[stage]?.[preset];
+  const slot = save?.slots[save.slot];
+  const record = slot?.records[stage]?.[preset];
+  const hasSeenPrologue = slot?.story.includes('prologue') ?? false;
 
   useEffect(() => bus.on('preset:change', (event) => setPreset(event.preset), { replay: true }), [bus]);
 
@@ -125,6 +128,10 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
           </div>
         ) : <p className="no-records"><RecordTrophyIcon hasRecord={false} />{strings.noRecords}</p>}
         <button type="submit" className="primary" autoFocus>{strings.start}</button>
+        <div className="story-links">
+          <button type="button" className="story-button" onClick={() => (hasSeenPrologue ? bus.emit('cmd:village', {}) : onPrologue('first'))}>{strings.story}</button>
+          {hasSeenPrologue && <button type="button" onClick={() => onPrologue('replay')}>{strings.prologueReplay}</button>}
+        </div>
         <div className="menu-links">
           <button type="button" onClick={() => setDialog('slots')}>{strings.slots}{save && ` ${save.slot + 1}`}</button>
           <button type="button" onClick={() => setDialog('settings')}>{strings.settings}</button>
@@ -135,7 +142,7 @@ function StartScreen({ bus, strings, lang, flow }: MenuScreensProps) {
       </form>
       {dialog === 'stages' && (
         <StageDialog
-          bus={bus} strings={strings} stage={stage} open={kit.stages} unlocked={kit.unlocked} save={save?.slots[save.slot] ?? null}
+          bus={bus} strings={strings} stage={stage} open={kit.stages} unlocked={kit.unlocked} save={slot ?? null}
           onStart={start} onClose={() => setDialog(null)}
         />
       )}
@@ -156,16 +163,18 @@ interface SummaryScreenProps {
   strings: Strings;
   lang: Lang;
   stage: StageId;
+  /** Ván đi từ thôn. */
+  isStory: boolean;
   isVictory: boolean;
   summary: RunSummary;
 }
 
-function SummaryScreen({ bus, strings, lang, stage, isVictory, summary }: SummaryScreenProps) {
+function SummaryScreen({ bus, strings, lang, stage, isStory, isVictory, summary }: SummaryScreenProps) {
   const dialog = useRef<HTMLDivElement>(null);
   const openedAt = useRef(0);
   const [open, setOpen] = useState<readonly StageId[]>([]);
   useEffect(() => bus.on('loadout:change', ({ stages }) => setOpen(stages), { replay: true }), [bus]);
-  const next = isVictory ? nextStage(stage, [...open, ...summary.openedStages]) : null; // Ải vừa mở chưa có trong `loadout:change`.
+  const next = isVictory && !isStory ? nextStage(stage, [...open, ...summary.openedStages]) : null; // Ải vừa mở chưa có trong `loadout:change`.
 
   useEffect(() => {
     openedAt.current = performance.now();
@@ -209,7 +218,8 @@ function SummaryScreen({ bus, strings, lang, stage, isVictory, summary }: Summar
             {next && (
               <button type="button" className="primary" title={strings.stages[next]} onClick={afterDelay(() => bus.emit('cmd:start', { stage: next }))}>{strings.nextStage}</button>
             )}
-            <button type="button" className={next ? undefined : 'primary'} onClick={afterDelay(() => bus.emit('cmd:restart', {}))}>{strings.playAgain}</button>
+            {isStory && <button type="button" className="primary" onClick={afterDelay(() => bus.emit('cmd:village', {}))}>{strings.toVillage}</button>}
+            <button type="button" className={next || isStory ? undefined : 'primary'} onClick={afterDelay(() => bus.emit('cmd:restart', {}))}>{strings.playAgain}</button>
             <button type="button" onClick={afterDelay(() => bus.emit('cmd:menu', {}))}>{strings.toMenu}</button>
           </div>
         </div>

@@ -8,6 +8,9 @@ import type { CameraSettings } from '../../data/cameraConfig';
 import { DASH, TIME_SCALE, TRAINING_DUMMY } from '../../data/characterConfig';
 import { DRAGON_PALM, DRAGON_TURNS } from '../../data/dragonPalm';
 import { ENEMIES, HORDE, type BossId } from '../../data/enemies';
+import { GRAPHICS } from '../../data/graphics';
+import { PROLOGUE } from '../../data/prologue';
+import { NIGHT_FLAG } from '../../data/story';
 import { SPRITE_EFFECT_PREVIEW_DISTANCE, type SpriteEffectId } from '../../data/spriteEffects';
 import type { Settings } from '../../data/settings';
 import { BOSS_FLOW, STAGES } from '../../data/stages';
@@ -60,12 +63,15 @@ import { ArenaBuilder } from './ArenaBuilder';
 import { BossIntro } from './BossIntro';
 import { CameraRig } from './CameraRig';
 import { DamageNumbers } from './DamageNumbers';
+import { GraphicsPipeline } from './GraphicsPipeline';
 import { LoadingFlow } from './LoadingFlow';
 import { PlayerActions } from './PlayerActions';
 import { connectRunFeedback } from './runFeedback';
 import { loadChoice, RunFlow } from './RunFlow';
+import { StoryFlow } from './StoryFlow';
 import { TrainingDummy, type DummyAttack } from './TrainingDummy';
 import { CHANNEL_SECONDS, VFXManager } from './VFXManager';
+import { VillageScene } from './VillageScene';
 
 const TELEMETRY_INTERVAL = 1 / 12;
 /** Bước mô phỏng dài nhất, để tab bị khựng không làm nhân vật xuyên qua cột. */
@@ -93,6 +99,7 @@ export class SandboxEngine {
   readonly player: CharacterController;
 
   private readonly renderer: THREE.WebGLRenderer;
+  private readonly graphics: GraphicsPipeline;
   private readonly scene = new THREE.Scene();
   private readonly view = new CameraRig();
   private readonly events = new RunEvents();
@@ -133,6 +140,8 @@ export class SandboxEngine {
   private readonly run: RunFlow;
   private readonly loading: LoadingFlow;
   private readonly intro: BossIntro;
+  private readonly village = new VillageScene();
+  private readonly story: StoryFlow;
   /**
    * Mọi hệ thống gameplay, theo thứ tự chạy trong một frame. Thứ tự có ý nghĩa: `SpawnSystem` dựng lưới tìm hàng xóm
    * cho các hệ thống sau, và mọi đòn phải xong trước khi xét nhặt đồ. Hệ thống mới chỉ cần thêm vào đây.
@@ -169,8 +178,9 @@ export class SandboxEngine {
     private readonly canvas: HTMLCanvasElement,
     private readonly bus: EventBus,
   ) {
-    // Tạo renderer trước: đây là bước dễ thất bại nhất (máy không có WebGL). Stencil dùng cho bóng nhân vật sau bầy quái.
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true });
+    // Tạo renderer trước: đây là bước dễ thất bại nhất (máy không có WebGL). Khử răng cưa và stencil nằm ở ảnh đệm của `GraphicsPipeline`.
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
+    this.graphics = new GraphicsPipeline(this.renderer);
     this.renderer.shadowMap.enabled = true;
     // Three.js 0.188 đã bỏ PCFSoftShadowMap và tự chuyển sang PCFShadowMap.
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -180,6 +190,7 @@ export class SandboxEngine {
     this.difficulty = new DifficultySystem(STAGES[stage]);
     this.arena = new ArenaBuilder(ARENAS[STAGES[stage].arena]);
     this.view.shakeScale = this.settings.shake;
+    this.applyGraphics();
     this.audio.setLevels(this.settings);
     this.audio.playMusic('menu');
     this.input = new InputManager(canvas);
@@ -342,13 +353,26 @@ export class SandboxEngine {
       hasDebugAdvantage: () => player.isImmortal || this.timeScale !== TIME_SCALE.default || !this.spawner.isEnabled
         || this.dragon.turns !== DRAGON_PALM.orbit.turns,
     }, choice);
+    this.story = new StoryFlow({
+      bus, events, player,
+      input: this.input,
+      saves: this.saves,
+      run: this.run,
+      scene: this.village,
+      travel: (destination) => this.loading.requestStart(destination),
+    });
     this.loading = new LoadingFlow({
       bus, arena,
-      shared: new LoadTracker([...characterSheetTasks(this.assets), ...enemySpriteTasks(this.assets)]),
+      shared: new LoadTracker([...characterSheetTasks(this.assets), ...enemySpriteTasks(this.assets), this.village.load]),
       applyAtmosphere: (definition) => this.applyAtmosphere(definition),
-      warmUp: () => this.renderer.render(this.scene, camera),
+      warmUp: () => this.graphics.render(this.scene, camera),
       onSharedReady: () => bus.emit('portraits:change', drawEnemyPortraits(this.assets)),
-      begin: (id) => this.run.start(id),
+      begin: (id) => {
+        if (id === 'village') {
+          this.refreshNight(); // Sân có thể đã tải sẵn từ trước khi đổi ô lưu.
+          this.story.enter();
+        } else this.run.start(id);
+      },
     });
     this.frameContext = this.createFrameContext();
     // Người nghe được gọi theo thứ tự đăng ký: phản hồi trước, rồi mới tới phần kết thúc ván.
@@ -371,12 +395,22 @@ export class SandboxEngine {
         // Màn còn khoá thì bỏ qua.
         if (this.run.isOpen(id)) this.loading.requestStart(id);
       }),
+      bus.on('cmd:village', () => {
+        this.setDummy({ isActive: false });
+        this.loading.requestStart('village');
+      }),
+      bus.on('cmd:village-preload', () => this.loading.preload('village')),
+      bus.on('cmd:prologue', ({ scene }) => this.narrate(scene)),
+      bus.on('cmd:talk', () => this.story.talk()),
+      bus.on('cmd:dialogue-end', () => this.story.endDialogue()),
       bus.on('cmd:load-retry', () => this.loading.retry()),
       bus.on('cmd:load-skip', () => this.loading.skip()),
       bus.on('cmd:intro-skip', () => {
         if (!this.run.isFrozen) this.intro.skip();
       }),
-      bus.on('cmd:restart', () => this.run.start()),
+      bus.on('cmd:restart', () => {
+        if (this.run.phase !== 'VILLAGE') this.run.start();
+      }),
       bus.on('cmd:menu', () => {
         this.setDummy({ isActive: false });
         this.run.openMenu();
@@ -419,7 +453,10 @@ export class SandboxEngine {
         if (this.run.isOpeningChest) this.audio.playChest(cue);
       }),
       bus.on('cmd:chest-close', () => this.run.closeChest()),
-      bus.on('cmd:pause', ({ isPaused }) => this.run.setPaused(isPaused)),
+      bus.on('cmd:pause', ({ isPaused }) => {
+        // Đang nghe thoại thì nhân vật đã đứng yên, và phím thuộc về khung thoại.
+        if (!this.story.isTalking) this.run.setPaused(isPaused);
+      }),
       bus.on('cmd:level-up', () => {
         if (!this.run.isRunning) return;
         this.run.markAssisted();
@@ -442,7 +479,10 @@ export class SandboxEngine {
     const { signal } = this.abort;
     // Mất hình (driver đồ hoạ khởi động lại) thì dừng ván, để người chơi không chết trong lúc không thấy gì.
     canvas.addEventListener('webglcontextlost', () => this.run.setPaused(true), { signal });
-    canvas.addEventListener('webglcontextrestored', () => this.requestRender(), { signal });
+    canvas.addEventListener('webglcontextrestored', () => {
+      this.arena.setEnvironment(this.graphics.bakeEnvironment());
+      this.requestRender();
+    }, { signal });
     this.resize();
     this.emitSnapshot();
   }
@@ -484,6 +524,7 @@ export class SandboxEngine {
     disposeObject(this.scene);
     this.view.sun.dispose();
     this.assets.dispose();
+    this.graphics.dispose();
     this.renderer.dispose();
     // StrictMode dùng lại cùng canvas, và context đã mất thì không khôi phục được, nên chỉ trả
     // context khi canvas thật sự đã rời khỏi trang.
@@ -496,7 +537,9 @@ export class SandboxEngine {
       // Compile trước các VFX đang ẩn để tránh khựng ở lần dùng đầu. Làm ở đây chứ không ở
       // constructor, để instance bị StrictMode bỏ đi không phải compile gì.
       this.isCompiled = true;
-      this.renderer.compile(this.scene, this.view.camera);
+      this.graphics.keepColors(this.scene, this.arena.group);
+      this.arena.setEnvironment(this.graphics.bakeEnvironment());
+      this.graphics.compile(this.scene, this.view.camera);
       this.vfx.sprites.load((texture) => this.renderer.initTexture(texture));
       this.loading.preload(this.run.stage);
     }
@@ -514,7 +557,8 @@ export class SandboxEngine {
     if (!this.run.isFrozen && !this.intro.isPlaying) this.run.offerPending();
     const isFrozen = this.run.isFrozen;
     if (!isFrozen) {
-      if (this.intro.isPlaying) this.playIntro(cameraDt);
+      if (this.run.phase === 'VILLAGE') this.simulateVillage(dt);
+      else if (this.intro.isPlaying) this.playIntro(cameraDt);
       else this.simulate(dt);
       this.run.advanceEnding(cameraDt);
     }
@@ -523,19 +567,36 @@ export class SandboxEngine {
     this.updateCamera(cameraDt);
     this.sinceRender += realDt;
     if (this.needsRender(isFrozen)) {
-      this.renderer.render(this.scene, this.view.camera);
+      this.graphics.render(this.scene, this.view.camera);
       this.sinceRender = 0;
     }
     this.reportTelemetry(realDt);
   };
 
-  /** Màu trời, sương và ánh sáng của sân. */
-  private applyAtmosphere({ skyColor, sun, ambient }: ArenaDefinition): void {
+  /** Trời đang tối: người chơi chọn trong cài đặt, hoặc theo cốt truyện của ô lưu đang dùng. */
+  private get isNight(): boolean {
+    const { villageTime } = this.settings;
+    if (villageTime !== 'story') return villageTime === 'night';
+    return this.saves.loadSlot(this.saves.activeSlot)?.story.includes(NIGHT_FLAG) ?? false;
+  }
+
+  /** Áp dụng lại ngày hoặc đêm. Sân không có ban đêm thì bỏ qua, để không động tới mưa đang rơi trong ván. */
+  private refreshNight(): void {
+    if (this.arena.current.night) this.applyAtmosphere(this.arena.current);
+    this.requestRender();
+  }
+
+  /** Màu trời, sương và ánh sáng của sân, theo ngày hoặc đêm. */
+  private applyAtmosphere(definition: ArenaDefinition): void {
+    const night = definition.night && this.isNight ? definition.night : null;
+    const { skyColor, sun, ambient } = night ?? definition;
+    this.arena.setNight(night);
     this.rain.reset(); // Mưa đang làm tối đèn thì phải trả lại trước.
     this.background.set(skyColor);
     this.view.fog.color.set(skyColor);
     this.view.sun.color.set(sun.color);
     this.view.sun.intensity = sun.intensity;
+    this.view.sunOffset.fromArray(definition.sun.from);
     this.skyLight.color.set(ambient.sky);
     this.skyLight.groundColor.set(ambient.ground);
     this.skyLight.intensity = ambient.intensity;
@@ -607,6 +668,9 @@ export class SandboxEngine {
     });
     events.on('phase:changed', (phase) => {
       this.skills.object.visible = phase === 'PLAYING';
+      this.player.rig.setFootRingVisible(phase !== 'VILLAGE');
+      // Trong thôn không ai vẽ lại bầy quái, nên phải xoá hình của ván trước ở đây.
+      if (phase === 'VILLAGE') this.enemyRenderer.update(this.enemies.active, this.frameContext.billboard);
       this.requestRender();
     });
   }
@@ -619,7 +683,23 @@ export class SandboxEngine {
     if (this.removeDummy) this.separatePlayer();
     for (const system of this.systems) system.update(dt, this.frameContext);
     this.enemyRenderer.update(this.enemies.active, this.frameContext.billboard);
+    this.arena.update(dt, this.player.position);
+    this.followPlayer(dt);
+    this.numbers.update(dt, camera.quaternion);
+  }
 
+  /** Một bước ở thôn: chỉ người chơi, người trong thôn và hiệu ứng. Đang chờ tải sân kế tiếp thì đứng yên. */
+  private simulateVillage(dt: number): void {
+    if (this.loading.isWaiting) return;
+    this.player.update(dt, this.view.camera);
+    this.followPlayer(dt);
+    this.story.update(dt);
+    this.arena.update(dt, this.player.position);
+  }
+
+  /** Hiệu ứng gắn với người chơi: vệt vũ khí, trận hộ thân, quầng sáng vận chiêu. */
+  private followPlayer(dt: number): void {
+    const { camera } = this.view;
     const { guardColor } = this.player.preset;
     this.player.rig.root.updateMatrixWorld(true);
     this.vfx.follow(
@@ -633,7 +713,19 @@ export class SandboxEngine {
       this.player.castColor,
     );
     this.vfx.update(dt, camera);
-    this.numbers.update(dt, camera.quaternion);
+  }
+
+  /** Giọng đọc của phim mở đầu. Sang cảnh khác thì giọng cũ bị ngắt. */
+  private narrate(scene: number | null): void {
+    const current = scene === null ? undefined : PROLOGUE[scene];
+    this.audio.setNarrating(current !== undefined);
+    if (!current) {
+      this.audio.stopVoice();
+      return;
+    }
+    this.audio.playVoice(current.sound, 'story');
+    const next = PROLOGUE[(scene ?? 0) + 1];
+    if (next) this.audio.preloadVoice(next.sound);
   }
 
   /** Một bước của cảnh boss xuất hiện: chỉ boss, rào trận pháp và hiệu ứng cử động, còn người chơi và bầy quái đứng yên. */
@@ -658,7 +750,7 @@ export class SandboxEngine {
     this.scene.add(this.skyLight, this.view.sun, this.view.sun.target);
 
     this.scene.add(
-      this.arena.group, this.barrier.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
+      this.arena.group, this.village.group, this.barrier.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
       this.skills.object, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.bullets.mesh, this.pickups.group, this.items.group, this.chests.mesh, this.numbers.mesh,
     );
     this.updateCamera(1);
@@ -690,8 +782,22 @@ export class SandboxEngine {
     this.arena.resolveCircle(position, preset.radius);
   }
 
+  /** Áp dụng mức đồ hoạ. Đổi giữa chừng thì gọi `resize` sau đó để ảnh đệm đổi cỡ. */
+  private applyGraphics(): void {
+    const { graphics } = this.settings;
+    this.graphics.setQuality(graphics);
+    this.view.setShadowSize(GRAPHICS[graphics].shadowMap);
+    this.arena.setLampCount(GRAPHICS[graphics].lamps);
+  }
+
   private setSettings(changes: Partial<Settings>): void {
+    const { graphics, villageTime } = this.settings;
     this.settings = this.saves.changeSettings(changes);
+    if (this.settings.villageTime !== villageTime) this.refreshNight();
+    if (this.settings.graphics !== graphics) {
+      this.applyGraphics();
+      this.resize();
+    }
     this.audio.setLevels(this.settings);
     this.view.shakeScale = this.settings.shake;
     this.bus.emit('settings:change', this.settings);
@@ -775,6 +881,8 @@ export class SandboxEngine {
     this.bus.emit('pause:change', { isPaused: this.run.isPaused });
     this.bus.emit('boss:change', null);
     this.bus.emit('boss:intro', null);
+    this.bus.emit('village:change', null);
+    this.bus.emit('dialogue:change', null);
     this.bus.emit('immortal:change', { isImmortal: this.player.isImmortal });
     this.run.emitFlow();
     this.bus.emit('fog:change', { isEnabled: this.view.isFogEnabled });
@@ -818,8 +926,7 @@ export class SandboxEngine {
   private resize(): void {
     const { clientWidth, clientHeight } = this.canvas;
     if (clientWidth === 0 || clientHeight === 0) return;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.renderer.setSize(clientWidth, clientHeight, false);
+    this.graphics.setSize(clientWidth, clientHeight);
     this.view.setAspect(clientWidth / clientHeight);
     // Đổi kích thước thì canvas bị xoá trắng.
     this.requestRender();

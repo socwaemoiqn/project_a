@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "scenes": {
+    "tien_nhan": {
+      "voice": { "rate": "-10%", "pitch": "-6Hz", "seconds": 9.2 },
+      "zoom": "in", "focusX": 0.62, "focusY": 0.3,
+      "vi": ["Thế gian có người tu tiên, cưỡi kiếm vượt mây, sống qua ngàn năm.", "Với phàm nhân, họ chỉ là một vệt sáng cuối trời."],
+      "en": ["There are those who cultivate immortality, riding swords above the clouds for a thousand years.", "To mortals, they are only a streak of light at the edge of the sky."]
+    },
+    "thon_que": {
+      "voice": { "rate": "-10%", "pitch": "-5Hz", "seconds": 7.9 },
+      "zoom": "out", "focusX": 0.5, "focusY": 0.6,
+      "vi": ["Triệu quốc, một ngôi làng nép dưới chân núi.", "Ở đây, chuyện tiên nhân chỉ để kể bên bếp lửa."],
+      "en": ["The country of Zhao, a village at the foot of the mountains.", "Here, immortals are only tales told beside the fire."]
+    },
+    "den_dau": {
+      "voice": { "rate": "-10%", "pitch": "-5Hz", "seconds": 9.1 },
+      "zoom": "in", "focusX": 0.5, "focusY": 0.5,
+      "vi": ["Vương Lâm lớn lên trong thôn ấy, đêm đêm đọc sách bên ngọn đèn dầu.", "Cha mẹ chỉ mong cậu có ngày bước ra khỏi ngọn núi này."],
+      "en": ["Wang Lin grew up in that village, reading every night by an oil lamp.", "His parents only hoped that one day he would walk out of these mountains."]
+    },
+    "tin_tu_thuc": {
+      "voice": { "rate": "-8%", "pitch": "-5Hz", "seconds": 8.6 },
+      "zoom": "out", "focusX": 0.5, "focusY": 0.5,
+      "vi": ["Một tối, Tứ thúc mang về một tin: Hằng Nhạc phái đang tuyển đệ tử.", "Đêm đó, đèn trong nhà không tắt."],
+      "en": ["One evening, Fourth Uncle brought news: the Heng Yue Sect was taking disciples.", "That night, the lamp in their house never went out."]
+    },
+    "rung_dem": {
+      "voice": { "rate": "-16%", "pitch": "-10Hz", "seconds": 7.3 },
+      "zoom": "in", "focusX": 0.5, "focusY": 0.35,
+      "vi": ["Đường lên núi phải đi qua khu rừng sau thôn.", "Và đêm nay, bầy sói không tru."],
+      "en": ["The road up the mountain runs through the forest behind the village.", "And tonight, the wolves do not howl."]
+    }
+  }
+}

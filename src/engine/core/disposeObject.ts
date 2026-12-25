@@ -12,7 +12,8 @@ export function disposeObject(root: THREE.Object3D): void {
     (object.geometry as THREE.BufferGeometry).dispose();
     const materials: THREE.Material[] = Array.isArray(object.material) ? object.material : [object.material];
     for (const material of materials) {
-      for (const value of Object.values(material)) if (value instanceof THREE.Texture) value.dispose();
+      // Ảnh của một ảnh đệm (như phản chiếu môi trường) dùng chung cho nhiều sân, nơi tạo ra nó tự dọn.
+      for (const value of Object.values(material)) if (value instanceof THREE.Texture && !value.isRenderTargetTexture) value.dispose();
       // Texture của ShaderMaterial nằm trong uniforms, không phải thuộc tính trực tiếp của material.
       if (material instanceof THREE.ShaderMaterial) {
         for (const { value } of Object.values(material.uniforms)) if (value instanceof THREE.Texture) value.dispose();

@@ -1,15 +1,34 @@
 /**
- * @file Các sân đấu (`ARENAS`): cỡ sân, cột và nhà cản đường, màu trời, sương và ánh sáng, thư mục hình.
- * Màn trong stages.ts trỏ tới một sân ở đây. `ArenaBuilder` dựng sân, `SandboxEngine` đổi màu trời và đèn theo sân.
+ * @file Các sân đấu và thôn (`ARENAS`): cỡ sân, cột và nhà cản đường, màu trời, sương và ánh sáng, thư mục hình.
+ * Màn trong stages.ts và thôn trong story.ts trỏ tới một sân ở đây. `ArenaBuilder` dựng sân, `SandboxEngine` đổi màu trời và đèn theo sân.
  */
 
+import type { MoteField, SurfaceId } from './surfaces';
+
 /** Tên sân, cũng là tên thư mục hình trong `public/assets/arenas/`. */
-export type ArenaId = 'hau_son' | 'rung_thon';
+export type ArenaId = 'hau_son' | 'rung_thon' | 'thon_que';
 
 /** Vật cản đứng (cột, tảng đá, gốc cây): tâm trên mặt sàn, cạnh của đế vuông và chiều cao. */
 export type Pillar = readonly [x: number, z: number, size: number, height: number];
 /** Vật cản chữ nhật (nhà ngoài tường, thân cây đổ trong sân): tâm, bề ngang theo x và bề sâu theo z. */
 export type Building = readonly [x: number, z: number, width: number, depth: number];
+
+/** Ánh sáng ban đêm. Trăng chiếu cùng hướng với nắng của sân, vì bóng của vật đứng yên đã tính sẵn. */
+export interface NightDefinition {
+  skyColor: number;
+  sun: { color: number; intensity: number };
+  ambient: { sky: number; ground: number; intensity: number };
+  /** Màu nhân vào cảnh vật. Đèn của cảnh để khá sáng cho dễ thấy nhân vật, còn cảnh vật tối đi nhờ màu này. */
+  scenery: number;
+  /** Phản chiếu môi trường còn bao nhiêu phần so với ban ngày. */
+  environment: number;
+  /** Màu nhân vào mặt nước, vì nước không nhận đèn của cảnh. */
+  water: number;
+  /** Đèn lồng gấp bao nhiêu lần ban ngày: độ sáng của đèn thật, tầm chiếu, và quầng sáng. */
+  lanterns: { power: number; reach: number; halo: number };
+  /** Màu của hạt bay. */
+  motes: number;
+}
 
 export interface ArenaDefinition {
   /** Nửa cạnh của khu vực hình vuông có thể đi lại, theo đơn vị world. */
@@ -24,9 +43,16 @@ export interface ArenaDefinition {
   model: string;
   /** Màu nền trời, cũng là màu sương. */
   skyColor: number;
-  sun: { color: number; intensity: number };
+  /** `from` là vị trí mặt trời so với điểm nhìn. Bóng bake sẵn theo hướng này, nên đổi thì sửa cả script Blender của sân rồi xuất lại. */
+  sun: { color: number; intensity: number; from: readonly [x: number, y: number, z: number] };
+  /** Vân nổi của mặt sàn, trận đồ và nền đất. `hasPaths`: có đường đất trong `path.jpg`. Bỏ trống thì mặt sàn chỉ có ảnh. */
+  ground?: { floor: SurfaceId; medallion: SurfaceId; soil: SurfaceId; hasPaths: boolean };
+  /** Đom đóm, bụi nắng hoặc linh khí bay quanh người chơi. */
+  motes?: MoteField;
   /** Ánh sáng chung: màu hắt từ trời xuống và từ đất lên. */
   ambient: { sky: number; ground: number; intensity: number };
+  /** Có thì sân này có ban đêm. Khi nào là đêm do `SandboxEngine` quyết. */
+  night?: NightDefinition;
 }
 
 export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
@@ -56,9 +82,11 @@ export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
       [13.2, -21.3, 5, 5],
     ],
     model: '/assets/arenas/hau_son/',
-    skyColor: 0x1b4038,
-    sun: { color: 0xfff1d6, intensity: 2.6 },
-    ambient: { sky: 0xd9f5ea, ground: 0x55706a, intensity: 1.7 },
+    skyColor: 0x24594d,
+    sun: { color: 0xeaf6dc, intensity: 2.2, from: [-5, 10, 5.5] },
+    ambient: { sky: 0xb4ecd8, ground: 0x3f6a62, intensity: 1.25 },
+    ground: { floor: 'stone', medallion: 'stone', soil: 'grass', hasPaths: false },
+    motes: { color: 0x9df7d8, count: 80, size: 0.32 },
   },
   /**
    * Trảng trống trong rừng gần thôn nhà. Hình dựng bằng scripts/blender/forest.py theo đúng các số này, đổi thì sửa cả hai rồi xuất lại.
@@ -83,7 +111,53 @@ export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
     ],
     model: '/assets/arenas/rung_thon/',
     skyColor: 0x24382a,
-    sun: { color: 0xffe2b0, intensity: 2.7 },
+    sun: { color: 0xffe2b0, intensity: 2.7, from: [-5, 10, 5.5] },
     ambient: { sky: 0xe6f2d2, ground: 0x5c6142, intensity: 1.6 },
+    ground: { floor: 'grass', medallion: 'stone', soil: 'grass', hasPaths: false },
+    motes: { color: 0xb9f0b0, count: 60, size: 0.3 },
+  },
+  /**
+   * Thôn nhà Vương Lâm, không có trận đánh nào. Hình dựng bằng scripts/blender/village.py theo đúng các số này. Nhà xoay lệch vài độ,
+   * nên va chạm là hình chữ nhật thẳng bao quanh. Nhà, sạp, cổng đá chưa vào được, để dành cho các phase sau.
+   */
+  thon_que: {
+    halfSize: 32,
+    medallionRadius: 8,
+    pillars: [
+      [0, -0.5, 2.4, 2.4], // Giếng
+      [5.6, -5.6, 1.7, 5], // Cây cổ thụ
+      [-28.2, 22.5, 2.3, 2.5], [-25, 26.6, 2.6, 2.8], [-28.6, 29, 2.1, 2.3], // Đống rơm
+      [-29.4, -28, 0.7, 3], [-9.6, -28.4, 0.7, 3], [13.8, -29, 0.7, 3], [29.4, 5.6, 0.7, 3], [6.6, -29.4, 0.6, 3], // Cây
+      [-24.9, -10.4, 1.9, 1], // Đống củi
+      [-13, -15.5, 1.1, 0.8], [-21.4, -15.2, 0.8, 0.7], // Chum và thùng trước nhà
+      [-16.8, 12.4, 0.4, 2.5], [-21.2, 22, 0.4, 2.5], [-10.4, -2.5, 0.4, 2.5], [10.4, 2.5, 0.4, 2.5], // Cột đèn lồng
+      [-2.7, -18.4, 0.4, 2.5], [-14.6, -11.2, 0.4, 2.5], [15.6, -9.4, 0.4, 2.5], [17.6, 20.3, 0.4, 2.5],
+    ],
+    buildings: [
+      [-18.5, -18.4, 9.2, 5.8], [-23.9, -18.1, 2.2, 2.6], [-20.5, -9.8, 2, 2.6], // Nhà cha, chái củi, bàn
+      [8.6, 14.3, 6.9, 5.8], [20.5, 10.8, 7.5, 5.8], [11.5, 25.8, 6.9, 5.8], [24.5, 24.3, 7.1, 5.8], [29, 15.5, 3.3, 2.8], [18.6, 28.6, 2.9, 2.6], // Xóm nhỏ
+      [9.5, -21.4, 3.6, 2.1], [17.6, -19.9, 3.6, 2.1], [13.6, -12.3, 3.6, 2.1], [18.4, -5.5, 3.6, 2.1], // Sạp chợ
+      [26, -15.5, 4.4, 3.6], [27.4, -5.8, 4, 4], [24.5, -28.4, 9, 5.8], // Lò rèn, tiệm thuốc, cổng đá phong ấn
+      [-22.3, 17.2, 3.5, 7.2], [-25.4, 17.2, 2.8, 5.4], [-27.1, 17.2, 0.9, 2.6], // Ao, bên trái cầu
+      [-15.7, 17.2, 3.5, 7.2], [-12.6, 17.2, 2.8, 5.4], [-10.9, 17.2, 0.9, 2.6], // Ao, bên phải cầu
+      [-18.5, -24, 20.2, 0.3], [-28.6, -15.1, 0.3, 17.8], [-18.5, -6.2, 20.2, 0.3], [-8.4, -20, 0.3, 8], [-8.4, -8.9, 0.3, 5.4], // Rào quanh nhà cha
+      [-21.2, 3, 16.4, 0.3], [-4.2, 17.5, 0.3, 6.2], [-4.6, 27, 0.3, 6], // Rào ruộng
+    ],
+    model: '/assets/arenas/thon_que/',
+    skyColor: 0x5a4a52,
+    sun: { color: 0xffc888, intensity: 3.1, from: [-9, 8, 5] },
+    ambient: { sky: 0xc4c4dc, ground: 0x6a5a40, intensity: 1.4 },
+    ground: { floor: 'grass', medallion: 'stone', soil: 'dirt', hasPaths: true },
+    motes: { color: 0xffd27a, count: 80, size: 0.24 },
+    night: {
+      skyColor: 0x18213a,
+      sun: { color: 0xb4c8ff, intensity: 2.6 },
+      ambient: { sky: 0xa4b0dc, ground: 0x50526c, intensity: 2.1 },
+      scenery: 0xa6aecf,
+      environment: 0.4,
+      water: 0x5a6c9c,
+      lanterns: { power: 4.4, reach: 1.6, halo: 2.4 },
+      motes: 0xd6ff7a,
+    },
   },
 };

@@ -1,9 +1,11 @@
 /**
- * @file Hộp thoại cài đặt: âm lượng, rung màn hình, cỡ HUD, tắt tiếng, mẹo chơi, mô tả kỹ năng và ngôn ngữ.
+ * @file Hộp thoại cài đặt: âm lượng, mức đồ hoạ, ngày đêm ở thôn, rung màn hình, cỡ HUD, tắt tiếng, mẹo chơi, mô tả kỹ năng và ngôn ngữ.
  * Mở từ `MenuScreens` và `PauseOverlay`. Khoảng của thanh trượt ở src/data/settings.ts, thay đổi gửi qua `cmd:settings`.
  */
+import { GRAPHICS_IDS } from '../data/graphics';
 import type { Strings } from '../data/locale';
 import { SETTING_RANGES, type SettingSlider } from '../data/settings';
+import { VILLAGE_TIMES } from '../data/story';
 import type { EventBus } from '../engine/core/EventBus';
 import { Dialog } from './Dialog';
 import { LangButtons } from './GameHUD';
@@ -16,7 +18,7 @@ interface SettingsDialogProps {
   onClose: () => void;
 }
 
-const VOLUME_SLIDERS: readonly SettingSlider[] = ['volume', 'music', 'sfx'];
+const VOLUME_SLIDERS: readonly SettingSlider[] = ['volume', 'music', 'sfx', 'voice'];
 
 /** Màn hình cài đặt, mở từ màn hình bắt đầu và bảng tạm dừng. Mọi thay đổi có tác dụng và được lưu ngay. */
 export function SettingsDialog({ bus, strings, onClose }: SettingsDialogProps) {
@@ -81,6 +83,26 @@ export function SettingsDialog({ bus, strings, onClose }: SettingsDialogProps) {
           />
           {strings.infoToggle}
         </label>
+        <div className="row">
+          <span>{strings.graphics}</span>
+          <div className="lang" role="group" aria-label={strings.graphics}>
+            {GRAPHICS_IDS.map((id) => (
+              <button key={id} type="button" aria-pressed={settings.graphics === id} onClick={() => bus.emit('cmd:settings', { graphics: id })}>
+                {strings.graphicsLevels[id]}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="row">
+          <span>{strings.villageTime}</span>
+          <div className="lang" role="group" aria-label={strings.villageTime}>
+            {VILLAGE_TIMES.map((id) => (
+              <button key={id} type="button" aria-pressed={settings.villageTime === id} onClick={() => bus.emit('cmd:settings', { villageTime: id })}>
+                {strings.villageTimes[id]}
+              </button>
+            ))}
+          </div>
+        </div>
         <div className="row">
           <span>{strings.language}</span>
           <LangButtons bus={bus} strings={strings} lang={settings.lang} />

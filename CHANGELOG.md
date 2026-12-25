@@ -4,6 +4,43 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.61.0 - 2026-12-26 01:18 - Sân đấu có chất liệu, mũi tên chỉ đường
+
+- [Giao diện] Đá, gỗ, mái ngói, cỏ và cây ở Hậu sơn và Rừng gần thôn có vân nổi, cỏ và cây lay theo gió. Linh khí bay lơ lửng quanh nhân vật.
+- [Tính năng] Trong thôn có mũi tên vàng quanh chân chỉ tới cha, hoặc ra cổng thôn khi đã nói chuyện xong. Tới gần thì mờ dần.
+- [Giao diện] Nút tạm dừng dời lên góc phải trên, nút Debug nằm ngay dưới.
+
+## 0.60.0 - 2026-12-26 01:06 - Thôn ban đêm
+
+- [Tính năng] Thắng Rừng gần thôn rồi trở về thì trời đã tối: trăng xanh, đèn lồng và cửa sổ sáng rõ, đom đóm, ao phản chiếu ánh trăng.
+- [Tính năng] Cài đặt có mục Trời ở thôn: Theo truyện, Ngày hoặc Đêm. Đổi được ngay khi đang ở trong thôn.
+
+## 0.59.0 - 2026-12-26 00:37 - Thôn có chất liệu, nước và đèn lồng
+
+- [Giao diện] Đá, gỗ, mái rơm, vách đất, cỏ và lá trong thôn có vân nổi. Đường đất hoà vào cỏ, không còn mép cắt.
+- [Giao diện] Ao có nước gợn, đậm dần ra giữa, lấp lánh nắng và viền bọt. Quanh bờ có cụm đá và lau sậy.
+- [Giao diện] Đèn lồng giấy ở đầu cầu, ngã đường, chợ và sân nhà, có lửa nhấp nháy. Đom đóm bay quanh người chơi.
+- [Giao diện] Cỏ, lau và tán cây lay theo gió. Đống rơm tròn có cọc giữa, hai đầu cầu có dốc đất.
+- [Công cụ dev] Script tạo vân bề mặt (scripts/build-surface-art.mjs).
+
+## 0.58.0 - 2026-12-26 00:03 - Ánh sáng mới
+
+- [Tính năng] Cài đặt có mục Đồ hoạ với hai mức. Cao có quầng sáng và bóng nét hơn, Cân bằng nhẹ hơn cho máy yếu. Đổi được ngay giữa ván.
+- [Giao diện] Thôn có nắng chiều vàng, bóng đổ dài. Hậu sơn ngả màu ngọc.
+- [Giao diện] Đèn đá, cửa sổ và rào trận pháp có quầng sáng. Đá và gỗ có độ bóng nhẹ.
+- [Giao diện] Nhân vật, quái và chiêu giữ nguyên màu vẽ, không bị ánh sáng mới làm nhạt đi.
+
+## 0.57.0 - 2026-12-25 23:12 - Cốt truyện: thôn, người cha và phim mở đầu
+
+- [Tính năng] Menu có nút Cốt truyện. Lần đầu bấm vào sẽ xem phim mở đầu năm cảnh có giọng đọc và phụ đề, bấm để sang cảnh, bỏ qua được và xem lại được từ menu.
+- [Tính năng] Thôn dưới núi rộng 64 x 64, đi lại tự do: nhà của Vương Lâm, chợ, lò rèn, tiệm thuốc, xóm nhỏ, ruộng, ao có cầu và cổng đá phong ấn. Trong thôn không có quái và không đánh nhau.
+- [Tính năng] Nói chuyện với cha bằng phím F. Lời của ông đổi theo việc vừa xảy ra, và những đoạn đã nghe được nhớ trong ô lưu.
+- [Tính năng] Cổng thôn phía bắc dẫn vào Rừng gần thôn. Thắng hay thua đều có nút Về thôn.
+- [Giao diện] Mỗi lúc chỉ có một giọng nói. Khi có lời dẫn, nhạc nền tự nhỏ lại còn 30% rồi to lại.
+- [Tính năng] Cài đặt có thêm thanh âm lượng Giọng nói.
+- [Giao diện] Đứng sau nhà trong thôn thì vẫn thấy bóng nhân vật.
+- [Công cụ dev] Script tạo giọng đọc (scripts/voice/), xử lý ảnh truyện (scripts/build-story-art.mjs) và dựng thôn (scripts/blender/village.py).
+
 ## 0.56.2 - 2026-12-25 22:21 - Lời chú phần thưởng không bị cắt
 
 - [Sửa lỗi] Trong bảng Chọn Ải, lời chú khi trỏ vào thẻ phần thưởng đầu tiên không còn bị mép bảng cắt mất chữ.

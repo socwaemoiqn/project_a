@@ -6,8 +6,6 @@ import * as THREE from 'three';
 import { BOSS_FLOW } from '../../data/stages';
 import { CAMERA_RANGES, DEFAULT_CAMERA, DEFAULT_FOG_ENABLED, MENU_CAMERA, type CameraSettingKey, type CameraSettings } from '../../data/cameraConfig';
 
-/** Hướng nắng. Bóng của sân hậu sơn đã bake theo hướng này, nên đổi thì sửa cả `SUN` trong scripts/blender/props.py. */
-const SUN_OFFSET = new THREE.Vector3(-5, 10, 5.5);
 /** Sương bắt đầu và đặc hẳn cách điểm nhìn bao xa. Âm là phía gần camera hơn. Camera lùi hay tiến thì sương dời theo. */
 const FOG_RANGE = { near: -6.6, far: 11.4 } as const;
 /** Khi tắt, sương bị đẩy ra xa chừng này chứ không gỡ khỏi scene, để shader không phải compile lại. */
@@ -21,6 +19,8 @@ export class CameraRig {
   /** Màu của sương và nắng theo từng sân, do `SandboxEngine` đặt. */
   readonly fog = new THREE.Fog(0x000000);
   readonly sun = new THREE.DirectionalLight();
+  /** Vị trí mặt trời so với điểm nhìn, theo từng sân. */
+  readonly sunOffset = new THREE.Vector3(-5, 10, 5.5);
   isFogEnabled = DEFAULT_FOG_ENABLED;
   /** Hệ số rung người chơi chọn trong cài đặt, 0..1. */
   shakeScale = 1;
@@ -40,13 +40,21 @@ export class CameraRig {
   constructor() {
     const { shadow } = this.sun;
     this.sun.castShadow = true;
-    shadow.mapSize.set(2048, 2048);
     shadow.camera.left = shadow.camera.bottom = -16;
     shadow.camera.right = shadow.camera.top = 16;
     shadow.camera.near = 1;
     shadow.camera.far = 40;
-    shadow.bias = -0.0006;
+    shadow.bias = -0.0004;
     shadow.normalBias = 0.02;
+  }
+
+  /** Đổi cỡ bản đồ bóng. Three.js tạo lại bản đồ ở lần vẽ tới. */
+  setShadowSize(size: number): void {
+    const { shadow } = this.sun;
+    if (shadow.mapSize.x === size) return;
+    shadow.mapSize.set(size, size);
+    shadow.map?.dispose();
+    shadow.map = null;
   }
 
   /** Lần `update` gần nhất có làm khung hình dịch đi đủ để nhìn thấy không. */
@@ -124,6 +132,6 @@ export class CameraRig {
 
     // Dời khung bóng đổ theo bước nguyên để mép bóng không bị rung khi di chuyển.
     this.sun.target.position.set(Math.round(focus.x), 0, Math.round(focus.z));
-    this.sun.position.copy(SUN_OFFSET).add(this.sun.target.position);
+    this.sun.position.copy(this.sunOffset).add(this.sun.target.position);
   }
 }

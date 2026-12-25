@@ -1,7 +1,7 @@
 /**
  * @file Gộp bàn phím, chuột và cảm ứng thành `CharacterIntent`, tức điều nhân vật muốn làm trong frame này.
  * `CharacterController` đọc. `ActionPad` và `VirtualJoystick` ghi trực tiếp vào đây. Đổi phím chiêu thì sửa cả `BattleBar`.
- * Phím E và R tung chiêu nào là theo bộ chiêu mà `RunFlow` đưa vào bằng `setLoadout`.
+ * Trong thôn (`setPeaceful`) chỉ còn đi lại và lướt. Phím E và R tung chiêu nào là theo bộ chiêu mà `RunFlow` đưa vào bằng `setLoadout`.
  */
 import * as THREE from 'three';
 import { DEFAULT_LOADOUT, type SpecialLoadout, type SpecialSkillId } from '../../data/skills';
@@ -102,6 +102,7 @@ export class InputManager implements CharacterIntent {
   private x = 0;
   private z = 0;
   private isEnabled = true;
+  private isPeaceful = false;
   private loadout: SpecialLoadout = DEFAULT_LOADOUT;
 
   constructor(private readonly canvas: HTMLCanvasElement) {
@@ -127,11 +128,11 @@ export class InputManager implements CharacterIntent {
     return this.z;
   }
   get blockHeld(): boolean {
-    return this.held.has(BLOCK_KEY) || this.held.has(MOUSE_BLOCK) || this.held.has(TOUCH_BLOCK);
+    return !this.isPeaceful && (this.held.has(BLOCK_KEY) || this.held.has(MOUSE_BLOCK) || this.held.has(TOUCH_BLOCK));
   }
 
   get attackHeld(): boolean {
-    return this.held.has(ATTACK_KEY) || this.held.has(MOUSE_ATTACK) || this.held.has(TOUCH_ATTACK);
+    return !this.isPeaceful && (this.held.has(ATTACK_KEY) || this.held.has(MOUSE_ATTACK) || this.held.has(TOUCH_ATTACK));
   }
 
   get dashHeld(): boolean {
@@ -174,6 +175,13 @@ export class InputManager implements CharacterIntent {
     this.releaseAll();
   }
 
+  /** Trong thôn: chỉ nhận di chuyển và lướt, mọi đòn, chiêu và đỡ đều bị bỏ qua. */
+  setPeaceful(isPeaceful: boolean): void {
+    if (this.isPeaceful === isPeaceful) return;
+    this.isPeaceful = isPeaceful;
+    this.releaseAll();
+  }
+
   /** Gắn hai chiêu đang mang vào phím E và R. */
   setLoadout(loadout: SpecialLoadout): void {
     this.loadout = loadout;
@@ -181,7 +189,7 @@ export class InputManager implements CharacterIntent {
 
   /** Xếp hàng một lần nhấn không ngắm, ví dụ từ nút trên màn hình. */
   press(action: PressAction): void {
-    if (this.isEnabled) this.queue(action, false);
+    if (this.isEnabled && this.accepts(action)) this.queue(action, false);
   }
 
   /** Bỏ các lần nhấn đang chờ nhưng giữ nguyên phím đang giữ, dùng khi game chạy tiếp sau lúc tạm dừng. */
@@ -227,12 +235,12 @@ export class InputManager implements CharacterIntent {
     e.preventDefault(); // Space và phím mũi tên sẽ làm cuộn trang.
     if (e.repeat) return;
     this.held.add(e.code);
-    if (press) this.queue(press, AIMED_KEYS.has(e.code));
+    if (press && this.accepts(press)) this.queue(press, AIMED_KEYS.has(e.code));
     this.refreshMove();
   };
 
   private readonly onMouseDown = (e: MouseEvent): void => {
-    if (!this.isEnabled) return;
+    if (!this.isEnabled || this.isPeaceful) return;
     if (e.button === 0) {
       this.queue('attack', true);
       this.held.add(MOUSE_ATTACK);
@@ -247,6 +255,10 @@ export class InputManager implements CharacterIntent {
     this.pointer.set(((e.clientX - left) / width) * 2 - 1, 1 - ((e.clientY - top) / height) * 2);
     this.hasPointer = true;
   };
+
+  private accepts(action: PressAction): boolean {
+    return !this.isPeaceful || action === 'dash';
+  }
 
   private queue(action: PressAction, isAimed: boolean): void {
     this.pressed.add(action);

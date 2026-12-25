@@ -32,7 +32,10 @@ const FREEZE = 'src/data/freezeSpell.ts';
 const RAIN = 'src/data/rainSpell.ts';
 const SPRITE_FX = 'src/data/spriteEffects.ts';
 const MENU_BG = 'src/data/menuBackgrounds.ts';
+const STORY_DATA = 'src/data/story.ts';
 const MUSIC_DATA = 'src/data/music.ts';
+const SURFACE_DATA = 'src/data/surfaces.ts';
+const GRAPHICS_DATA = 'src/data/graphics.ts';
 const SETTINGS = 'src/data/settings.ts';
 const LOCALE = 'src/data/locale.ts';
 const ANIMATOR = 'src/engine/character/CharacterAnimator.ts';
@@ -251,7 +254,11 @@ export const TUNING: readonly TuningEntry[] = [
   },
   { group: 'Camera và cảm giác va chạm', goal: 'Nhân vật nháy sáng khi trúng đòn', file: CONFIG, symbols: ['ANIMATION_TIMING.hitFlash'] },
   { group: 'Camera và cảm giác va chạm', goal: 'Sương mù bật hay tắt khi mở game', file: CAMERA, symbols: ['DEFAULT_FOG_ENABLED'], note: 'Trong game có công tắc ở panel Camera.' },
-  { group: 'Camera và cảm giác va chạm', goal: 'Khoảng sương mù, hướng nắng', file: CAMERA_RIG, symbols: ['FOG_RANGE', 'SUN_OFFSET'], note: 'Màu sương và độ sáng của nắng theo từng sân, ở ARENAS.' },
+  { group: 'Camera và cảm giác va chạm', goal: 'Khoảng sương mù', file: CAMERA_RIG, symbols: ['FOG_RANGE'], note: 'Màu sương, hướng và độ sáng của nắng theo từng sân, ở ARENAS.' },
+  { group: 'Camera và cảm giác va chạm', goal: 'Hai mức đồ hoạ khác nhau những gì', file: GRAPHICS_DATA, symbols: ['GRAPHICS', 'GRAPHICS_IDS'], note: 'Cỡ bản đồ bóng, mật độ điểm ảnh, quầng sáng.' },
+  { group: 'Camera và cảm giác va chạm', goal: 'Độ sáng và kiểu màu của cảnh vật', file: GRAPHICS_DATA, symbols: ['TONE'], note: 'Không ảnh hưởng nhân vật, quái và chiêu.' },
+  { group: 'Camera và cảm giác va chạm', goal: 'Quầng sáng quanh đèn và chiêu', file: GRAPHICS_DATA, symbols: ['BLOOM'], note: 'Đèn sáng bao nhiêu là emitters trong ENVIRONMENT.' },
+  { group: 'Đấu trường', goal: 'Đá, gỗ, sàn bóng hay nhám', file: GRAPHICS_DATA, symbols: ['ENVIRONMENT'], note: 'Trường roughness, 0 là bóng như gương.' },
   { group: 'Camera và cảm giác va chạm', goal: 'Ánh sáng nền', file: ENGINE, symbols: ['SandboxEngine.buildScene'] },
 
   { group: 'Animation', goal: 'Dáng đòn chém, chiêu và trúng đòn', file: ANIMATOR, symbols: ['CLIPS.slashDown', 'CLIPS.slashUp', 'CLIPS.cast', 'CLIPS.hit'] },
@@ -296,6 +303,7 @@ export const TUNING: readonly TuningEntry[] = [
 
   { group: 'Âm thanh', goal: 'Âm của từng hiệu ứng', file: AUDIO, symbols: ['AudioSFX.play'] },
   { group: 'Âm thanh', goal: 'Tiếng ngân khi niệm chiêu', file: AUDIO, symbols: ['AudioSFX.startChannel'] },
+  { group: 'Âm thanh', goal: 'Giọng nói to nhỏ, tiếng hô cách nhau bao lâu, nhạc nhỏ lại bao nhiêu khi có thoại', file: MUSIC_DATA, symbols: ['VOICE_MIX'] },
   { group: 'Âm thanh', goal: 'Nhạc nền to nhỏ, và chuyển bản nhanh chậm', file: MUSIC_DATA, symbols: ['MUSIC_MIX'] },
   {
     group: 'Âm thanh', goal: 'Bản nhạc nào ở đâu', file: MUSIC_DATA, symbols: ['MUSIC', 'MUSIC_OVERLAP'],
@@ -306,6 +314,12 @@ export const TUNING: readonly TuningEntry[] = [
     note: 'Nhân với thanh âm lượng trong cài đặt.',
   },
 
+  { group: 'Cốt truyện', goal: 'Lời thoại, tên và chân dung người nói', file: STORY_DATA, symbols: ['DIALOGUES', 'SPEAKERS'], note: 'Khi nào nói đoạn nào nằm ở StoryFlow.ts.' },
+  { group: 'Cốt truyện', goal: 'Chỗ xuất hiện trong thôn, cổng thôn, ải sau cổng', file: STORY_DATA, symbols: ['VILLAGE'] },
+  { group: 'Cốt truyện', goal: 'Những việc được nhớ trong ô lưu', file: STORY_DATA, symbols: ['STORY_FLAGS'], note: 'Đổi mã thì phải thêm bước nâng cấp bản lưu trong SaveStore.ts.' },
+  { group: 'Cốt truyện', goal: 'Người cha đứng đâu, to nhỏ, tầm nói chuyện', file: STORY_DATA, symbols: ['NPCS'] },
+  { group: 'Cốt truyện', goal: 'Nhịp của phim mở đầu', file: 'src/data/prologue.ts', symbols: ['PROLOGUE_TIMING', 'PROLOGUE'], note: 'Lời dẫn và giọng đọc nằm trong prologue.json, đổi lời thì chạy lại scripts/voice/generate_intro_voices.py.' },
+
   { group: 'Đấu trường', goal: 'Kích thước sân', file: ARENA_DATA, symbols: ['ARENAS'], note: 'Trường halfSize. Phải sửa cả H trong scripts/blender/props.py (rừng là forest.py) rồi xuất lại. Tăng nhiều thì tăng cả khung bóng đổ và sương mù.' },
   { group: 'Đấu trường', goal: 'Vị trí và cỡ các cột', file: ARENA_DATA, symbols: ['ARENAS'], note: 'Trường pillars. Đây là va chạm. Hình cột nằm ở scripts/blender/props.py (rừng là forest.py), phải sửa kèm.' },
   { group: 'Đấu trường', goal: 'Vị trí và cỡ các toà nhà ngoài tường', file: ARENA_DATA, symbols: ['ARENAS'], note: BUILDER_NOTE },
@@ -314,7 +328,16 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Đấu trường', goal: 'Rào trận pháp khi đánh boss: cỡ, màu, khép nhanh chậm', file: 'src/data/stages.ts', symbols: ['BOSS_BARRIER'], note: 'Cỡ này quyết định khoảng né của trận boss, đổi thì chạy lại máy chơi thử.' },
   { group: 'Đấu trường', goal: 'Màu rêu và nét khắc đá của sân dự phòng', file: ARENA, symbols: ['MOSS', 'CARVE_DARK', 'CARVE_LIGHT'] },
   { group: 'Đấu trường', goal: 'Cỡ trận đồ giữa sân', file: ARENA_DATA, symbols: ['ARENAS'], note: 'Trường medallionRadius. Chỉ để trang trí.' },
-  { group: 'Đấu trường', goal: 'Bóng của cây, đá, cột đậm bao nhiêu', file: ARENA_MODEL, symbols: ['SHADOW_OPACITY'], note: 'Bóng bake sẵn. Hướng nắng đổi ở SUN_OFFSET thì phải chạy lại scripts/blender/props.py và forest.py.' },
+  { group: 'Đấu trường', goal: 'Bóng của cây, đá, cột đậm bao nhiêu', file: ARENA_MODEL, symbols: ['SHADOW_OPACITY'], note: 'Bóng bake sẵn. Đổi hướng nắng của sân (sun.from) thì sửa SUN trong script Blender của sân đó rồi chạy lại.' },
+  { group: 'Đấu trường', goal: 'Vân đá, gỗ, rơm, đất, cỏ to nhỏ và nổi bao nhiêu', file: SURFACE_DATA, symbols: ['SURFACES', 'SURFACE_IDS'], note: 'Dáng vân sửa ở scripts/build-surface-art.mjs. Sân nào có vân ở mặt sàn: ground trong ARENAS.' },
+  { group: 'Đấu trường', goal: 'Màu đường đất trong thôn', file: SURFACE_DATA, symbols: ['PATH'], note: 'Đường chạy ở đâu: road và worn trong scripts/blender/village.py.' },
+  { group: 'Đấu trường', goal: 'Màu nước ao, gợn sóng, lấp lánh', file: SURFACE_DATA, symbols: ['WATER'] },
+  { group: 'Đấu trường', goal: 'Cỏ, lau và cây lay mạnh nhẹ, nhanh chậm', file: SURFACE_DATA, symbols: ['WIND'] },
+  { group: 'Đấu trường', goal: 'Đèn lồng sáng bao nhiêu, nhấp nháy bao nhiêu', file: SURFACE_DATA, symbols: ['LANTERN'], note: 'Chỗ đặt đèn ở scripts/blender/village.py, cột đèn phải có trong pillars của thon_que.' },
+  { group: 'Đấu trường', goal: 'Thôn ban đêm: màu trời, trăng, cảnh vật tối bao nhiêu, đèn lồng sáng bao nhiêu', file: ARENA_DATA, symbols: ['ARENAS'], note: 'Trường night của thon_que. Nhân vật sáng tối theo sun và ambient, cảnh vật tối thêm theo scenery.' },
+  { group: 'Đấu trường', goal: 'Mũi tên chỉ đường trong thôn: cỡ, khoảng cách, lúc nào mờ', file: 'src/data/story.ts', symbols: ['GOAL_ARROW'] },
+  { group: 'Đấu trường', goal: 'Thôn tối từ đoạn nào của cốt truyện', file: 'src/data/story.ts', symbols: ['NIGHT_FLAG', 'VILLAGE_TIMES'] },
+  { group: 'Đấu trường', goal: 'Đom đóm, bụi nắng: màu, số lượng, cỡ', file: ARENA_DATA, symbols: ['ARENAS'], note: 'Trường motes của từng sân.' },
   { group: 'Đấu trường', goal: 'Sàn đá loang đậm nhạt', file: ARENA_MODEL, symbols: ['TINT_STRENGTH'], note: '0 là tắt, khi đó dễ thấy ô sàn lặp lại.' },
 
   { group: 'Điều khiển và giao diện', goal: 'Góc máy lúc vừa vào ván', file: CAMERA, symbols: ['MENU_CAMERA'] },

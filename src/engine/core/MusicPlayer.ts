@@ -1,11 +1,13 @@
 /**
- * @file Tải và phát nhạc nền: lặp liền mạch, mờ dần khi chuyển bản, nhỏ lại khi tạm dừng.
+ * @file Tải và phát nhạc nền: lặp liền mạch, mờ dần khi chuyển bản, nhỏ lại khi tạm dừng hoặc khi có thoại.
  * `AudioSFX` sở hữu và điều khiển. Danh sách bản nhạc ở src/data/music.ts.
  */
-import { MUSIC, MUSIC_MIX, MUSIC_OVERLAP, type MusicId } from '../../data/music';
+import { MUSIC, MUSIC_MIX, MUSIC_OVERLAP, VOICE_MIX, type MusicId } from '../../data/music';
 
 /** Độ dốc khi đổi âm lượng, tính bằng giây. */
 const VOLUME_RAMP = 0.12;
+/** `setTargetAtTime` đi được 95% quãng đường sau ba lần hằng số thời gian. */
+const SETTLE = 3;
 
 /**
  * Phát nhạc nền lặp vô hạn, chuyển bản bằng cách mờ dần. Không dùng timer: mọi thay đổi được xếp lịch trên `context`. Chỉ giữ
@@ -19,6 +21,7 @@ export class MusicPlayer {
   private playing: { source: AudioBufferSourceNode; fade: GainNode } | null = null;
   private volume = 1;
   private isDucked = false;
+  private isUnderVoice = false;
 
   constructor(private readonly context: AudioContext, destination: AudioNode) {
     this.output = context.createGain();
@@ -45,6 +48,13 @@ export class MusicPlayer {
     this.applyGain();
   }
 
+  /** Nhường chỗ cho thoại cốt truyện: nhỏ xuống nhanh, to lại chậm. */
+  setUnderVoice(isUnderVoice: boolean): void {
+    if (this.isUnderVoice === isUnderVoice) return;
+    this.isUnderVoice = isUnderVoice;
+    this.applyGain((isUnderVoice ? VOICE_MIX.musicDown : VOICE_MIX.musicUp) / SETTLE);
+  }
+
   dispose(): void {
     this.abort.abort();
     this.wanted = null;
@@ -53,9 +63,10 @@ export class MusicPlayer {
     this.output.disconnect();
   }
 
-  private applyGain(): void {
-    const gain = MUSIC_MIX.gain * this.volume * (this.isDucked ? MUSIC_MIX.ducked : 1);
-    this.output.gain.setTargetAtTime(gain, this.context.currentTime, VOLUME_RAMP);
+  /** Vừa tạm dừng vừa có thoại thì lấy mức nhỏ hơn, không nhân chồng lên nhau. */
+  private applyGain(ramp = VOLUME_RAMP): void {
+    const level = Math.min(this.isDucked ? MUSIC_MIX.ducked : 1, this.isUnderVoice ? VOICE_MIX.music : 1);
+    this.output.gain.setTargetAtTime(MUSIC_MIX.gain * this.volume * level, this.context.currentTime, ramp);
   }
 
   /** File chỉ tải một lần. Tải hỏng thì lần sau thử lại. */
