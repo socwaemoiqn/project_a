@@ -70,7 +70,7 @@ Người dùng yêu cầu ghi cả sáu mục vào kế hoạch ngày 2026-12-26
 
 ### 4. Thử thách và thành tựu
 - [ ] Khai báo điều kiện trong dữ liệu, ví dụ "thắng mà không lướt".
-- [ ] Thưởng chiêu hoặc skin qua `MILESTONES` trong `unlocks.ts`, không làm hệ thống mở khoá thứ hai. Phần skin cần cách mở nhân vật và skin của [Phase 9A](phase-09a-tien-tu-luyen.md).
+- [ ] Thưởng chiêu hoặc skin qua `MILESTONES` trong `unlocks.ts`, không làm hệ thống mở khoá thứ hai. Phần skin cần cách mở skin của [Phase 9A](phase-09a-tien-tu-luyen.md).
 - [ ] Bảng xem thử thách, tiến độ và phần thưởng. Bảng tổng kết báo khi vừa đạt.
 - [ ] Ván có dùng lệnh Debug không được tính.
 

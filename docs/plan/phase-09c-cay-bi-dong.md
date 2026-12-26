@@ -130,7 +130,7 @@ Theo luật của Phase 9A, hệ thống mới lấy phần từ nguồn đã c�
 
 ## Backlog của phase
 
-- Cây riêng cho từng nhân vật, khi các nhân vật khác nhau rõ hơn.
+- Nút riêng cho từng skin, nếu nội tại của skin chưa đủ khác biệt.
 
 ## Ghi chú
 

@@ -40,6 +40,13 @@ Người dùng đồng ý hướng này ngày 2026-12-24. Danh sách chiêu mớ
 - Người dùng yêu cầu không viết cứng: cách mở là dữ liệu trong `src/data/unlocks.ts`, bản lưu chỉ nhớ mốc đã đạt. Mở map (Phase 8), nhân vật và skin (Phase 9A), chiêu theo đột phá (Phase 15) dùng lại `MILESTONES`.
 - Tàn Dạ, Lưu Nguyệt và việc tách chiêu theo kiểu để lại sau, vì chưa duyệt cách đánh.
 
+### Chốt ngày 2026-12-26
+
+- **Giáng Long Chưởng chỉ mở khi hạ Thanh Mộc Giao Long** (boss của ải Luyện tập). Sau này chỉnh lại chiêu cho phù hợp. Quyết định này thay cho "có sẵn trong kho" ở trên. Chưa làm.
+- **Sẽ có thêm nhiều kỹ năng đặc biệt đơn giản, yếu hơn cho giai đoạn đầu game.** Chưa chốt chiêu nào, gợi ý ở mục "Chiêu đặc biệt đầu game".
+- **Chỉ có một nhân vật chính, chiêu Q là Bất Khuất Quyền,** hợp với thân phận phàm nhân. Chi tiết ở mục "Chiêu Q: Bất Khuất Quyền". Skin làm ở [Phase 9A](phase-09a-tien-tu-luyen.md).
+- Hệ của từng chiêu nằm ở [Phase 6D](phase-06d-ngu-hanh.md).
+
 ## Hiện trạng
 
 - Có 10 kỹ năng thường và 4 kỹ năng đặc biệt, chọn 2 cho E và R. Kho phải có từ 7 kỹ năng thường thì 6 ô mới bắt người chơi phải chọn, và từ 0.48.0 đã đủ.
@@ -92,6 +99,24 @@ Người dùng đồng ý hướng này ngày 2026-12-24. Danh sách chiêu mớ
 - [ ] Làm từng nhóm 2 đến 3 chiêu, cho người dùng xem hình rồi mới làm nhóm sau.
 - [ ] Mỗi nhóm: chạy máy chơi thử (skill `balance-game`) với nhiều bộ khác nhau.
 
+### 4B. Chiêu đặc biệt đầu game, rồi khoá Giáng Long Chưởng
+
+Phải làm theo đúng thứ tự: Giáng Long Chưởng đang là chiêu mặc định của phím E, nên cần có chiêu thay thế trước khi khoá.
+
+- [x] Chiêu có sẵn thay ở phím E là Nhất Kiếm Trảm, người dùng đồng ý ngày 2026-12-26.
+- [ ] Người dùng chốt danh sách các chiêu đầu game còn lại.
+- [ ] Làm chiêu có sẵn đầu tiên, đặt vào `DEFAULT_LOADOUT` thay Giáng Long Chưởng.
+- [ ] Đổi `dragon` trong `SKILL_UNLOCKS` thành `stage:trial`. Ô lưu đã hạ rồng thì giữ chiêu, ô chưa hạ mà đang mang chiêu này thì phím E về chiêu mặc định mới.
+- [ ] Đo lại ải Rừng gần thôn, vì người mới không còn Giáng Long Chưởng.
+- [ ] Làm các chiêu còn lại, rồi chỉnh lại Giáng Long Chưởng.
+
+### 4C. Chiêu Q: Bất Khuất Quyền
+
+- [x] Người dùng chốt chiêu Q ngày 2026-12-26.
+- [ ] Sát thương tăng theo phần máu đã mất, có trần, số liệu nằm trong dữ liệu.
+- [ ] Hình, tiếng, tên và mô tả thay cho Phá Thạch Quyền. Người chơi nhìn ra được đòn đang mạnh hơn khi máu thấp.
+- [ ] Đo lại bằng máy chơi thử, vì chiêu Q có từ đầu ván.
+
 ### 5. Cơ Duyên: thẻ đổi lối chơi trong trận
 
 Người dùng đã duyệt danh sách thẻ, mức bù và tên gọi ngày 2026-12-26. Chưa bắt đầu sửa code, chờ người dùng bảo làm. Thiết kế ở mục "Cơ Duyên" bên dưới.
@@ -111,6 +136,26 @@ Chưa duyệt. Cách đánh của từng chiêu sẽ viết và bàn khi bắt �
 | --- | --- | --- |
 | Đặc biệt | Tàn Dạ | |
 | Đặc biệt | Lưu Nguyệt | |
+
+### Chiêu đặc biệt đầu game
+
+Nhất Kiếm Trảm đã được đồng ý, bốn chiêu còn lại là gợi ý chưa duyệt. Mỗi hệ ngũ hành một chiêu, chỉ một động tác, yếu hơn Giáng Long Chưởng và Bát Hoang Lục Hợp nhưng hồi nhanh hơn.
+
+| Chiêu | Hệ | Cách đánh | Cách mở |
+| --- | --- | --- | --- |
+| Nhất Kiếm Trảm | Kim | Phóng một đường kiếm khí thẳng theo hướng ngắm, xuyên qua quái | Có sẵn, thay Giáng Long Chưởng ở phím E |
+| Hoả Xà Thuật | Hỏa | Phun lửa hình quạt trước mặt | Hạ Độc Chu Vương |
+| Băng Trùy Thuật | Thủy | Gai băng mọc quanh người, làm quái chậm lại | Thắng Rừng gần thôn |
+| Thanh Đằng Thuật | Mộc | Dây leo mọc ở chỗ ngắm, giữ chân và gây độc | Hạ Huyết Lang Vương |
+| Trấn Sơn Ấn | Thổ | Ấn đá rơi xuống chỗ ngắm, làm choáng ngắn | Hạ Thạch Ma Vương |
+
+### Chiêu Q: Bất Khuất Quyền
+
+Người dùng chốt ngày 2026-12-26. Dồn sức đấm xuống đất, hất văng quái quanh người. Máu càng thấp đòn càng mạnh, tối đa thêm 80% khi còn 20% máu. Chiêu dùng sức người nên thuộc hệ Vô.
+
+- Phải có trần, vì chiêu ghép được với các thẻ đổi máu lấy sức mạnh.
+- Con số là mức khởi điểm, chỉnh lại sau khi đo.
+- Hiện chiêu Q là một cú nện quanh người, số liệu ở `weapon.slam` trong `characterConfig.ts`.
 
 **Hình:** dùng pixelfx cho nổ, khói và tia. Hình đặc thù của từng chiêu vẽ bằng code.
 
@@ -208,6 +253,6 @@ Bộ 5 hoặc 6 kỹ năng khó ngang trước. Bộ gọn 4 kỹ năng dễ hơ
 ## Ghi chú
 
 - Phase 8 thêm màn hình chọn map. Bảng chọn bộ kỹ năng nằm sau bước chọn map, nên giữ nó tách rời màn hình bắt đầu.
-- Phase 9A mở nhân vật và skin theo tiến trình, nên dùng chung cách khai báo điều kiện mở.
+- Phase 9A mở skin theo tiến trình, nên dùng chung cách khai báo điều kiện mở.
 - Phase 15 mở chiêu khi đột phá: thêm "đột phá" thành một cách mở kho, không làm hệ thống mở khoá thứ hai.
 - Kiểu kỹ năng mới cần một bản cho Tâm ma ở Phase 15.
