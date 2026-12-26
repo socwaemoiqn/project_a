@@ -12,11 +12,12 @@ Cập nhật: 2026-12-26. Đây là mục lục và thứ tự làm. Mỗi phase
 | [6](phase-06-boss-giai-doan-2-tinh-anh.md) | Boss giai đoạn 2, tinh anh, rương thưởng, Phản đạn, Thẻ Nghịch Thiên, hình boss mới | Lớn | 5B | Xong. Đợt 1 (boss giai đoạn 2, Phản đạn) ở bản 0.32.0, đợt 2 (tinh anh, rương) ở bản 0.33.0, đợt 3 (Thẻ Nghịch Thiên) ở bản 0.35.0. Hình boss mới ở bản 0.37.0, tuyệt kỹ của boss ở bản 0.38.0 và 0.41.0 |
 | [6B](phase-06b-kho-ky-nang.md) | Kho kỹ năng mở dần, chọn bộ kỹ năng trước màn, chiêu mới từng đợt | Lớn | 6 | Đang làm. Xong chọn hai chiêu cho E và R cùng bảy chiêu mới (0.47.0 đến 0.49.0), bốn ô mỗi ván (0.50.0), kho mở dần và chọn 6 kỹ năng thường trước màn (0.52.0). Còn Tàn Dạ, Lưu Nguyệt, tách chiêu theo kiểu, và Cơ Duyên (14 thẻ đổi lối chơi mỗi trận, đã duyệt thiết kế, chưa làm) |
 | [6C](phase-06c-choi-lai.md) | Chơi lại nhiều lần: sự kiện giữa trận, nhiệm vụ nhỏ, cơ chế chiến đấu mới, dị tượng, thử thách, độ khó Thiên Kiếp, thử thách hằng ngày, vô tận | Lớn | Cơ Duyên (6B) | Chưa làm. Đợt 1 là khung sự kiện, hai sự kiện đầu và né hoàn hảo, làm sau đợt 1 của môi trường tương tác |
+| [6D](phase-06d-ngu-hanh.md) | Ngũ hành: mỗi chiêu một hệ, mỗi hệ một hiệu ứng bất lợi, khắc chế nhẹ | Vừa | Đợt 1 của 9A | Chưa làm. Đã đồng ý hướng đi, còn bàn rủi ro và con số trước khi sửa code |
 | [8](phase-08-chon-map-loading.md) | Chọn map, thông tin map, màn hình loading, cảnh boss xuất hiện | Lớn | 5, 6 | Đã xong. Đợt 1 (sân thành dữ liệu, quái theo màn) ở bản 0.53.1, đợt 2 (map rừng, thứ tự mở map) ở bản 0.54.0, đợt 3 (chọn map, loading, cảnh boss) ở bản 0.55.0 |
 | [8B](phase-08b-chuong-1-ban-nho.md) | Bản nhỏ của Chương 1 để thử xem có vui không | Vừa | 8 | Đã làm ở bản 0.57.0, kèm thôn 64 x 64 và phim mở đầu có lồng tiếng. Chờ người dùng chơi thử và trả lời ba câu cuối file |
 | [8C](phase-08c-do-hoa.md) | Đại tu đồ hoạ: ánh sáng, chất liệu, nước, đèn, hạt | Lớn | 8, 8B | Xong. Đợt 1 (ánh sáng, hai mức đồ hoạ) ở bản 0.58.0, đợt 2 (thôn) ở bản 0.59.0, thôn ban đêm ở bản 0.60.0. Đợt 3 (sân đấu, chỉ đường) ở bản 0.61.0 |
 | [8D](phase-08d-moi-truong.md) | Tương tác môi trường: cỏ rạp, đồ vỡ được, vết cháy, thú trong thôn, thùng dầu, nước dẫn điện, linh tuyền, cây đổ | Vừa | 8C | Đợt 1 ở bản 0.69.0, đợt 2 ở bản 0.70.0, đợt 3 ở bản 0.71.0 (còn thiếu ảnh dân làng). Đợt 4 ở bản 0.72.0, chưa cân bằng lại |
-| [9A](phase-09a-tien-tu-luyen.md) | Tiền, tu luyện, cảnh giới Ngưng Khí, Thiên Nghịch Châu, mở khoá nhân vật và skin | Vừa | 5, 5B, 8B | Chưa làm |
+| [9A](phase-09a-tien-tu-luyen.md) | Tiền, tu luyện, cảnh giới Ngưng Khí, Thiên Nghịch Châu, skin có nội tại | Vừa | 5, 5B, 8B | Chưa làm |
 | [9B](phase-09b-trang-bi.md) | Trang bị, túi trữ vật, đồ rơi, lực chiến | Lớn | 6, 8, 9A | Chưa làm |
 | [9C](phase-09c-cay-bi-dong.md) | Ba cây bị động: Thể Tu, Thần Thông, Đạo Tâm | Lớn | 9A, nên sau 9B | Chưa làm |
 | [10](phase-10-thon-npc-hoi-thoai.md) | Thôn đi lại được, NPC, hội thoại, bản đầy đủ | Lớn | 8, 8B, 9B | Chưa làm |
@@ -27,6 +28,15 @@ Cập nhật: 2026-12-26. Đây là mục lục và thứ tự làm. Mỗi phase
 | [15](phase-15-tam-ma-chieu-moi.md) | Tâm ma và chiêu mới theo cảnh giới | Lớn | 12 | Chưa làm |
 | [16](phase-16-co-op-2-nguoi.md) | Co-op 2 người: tạo phòng, vào bằng mã, đánh chung một map | Rất lớn | 8, 12 | Chưa làm |
 | Sau đó | Chương 2 đến 5, mỗi chương một phase | | 12 | Mới có dàn ý |
+
+**Thứ tự các đợt sắp tới,** người dùng chốt ngày 2026-12-26. Mỗi đợt chỉ bắt đầu khi người dùng bảo làm.
+
+1. Chiêu và dọn code: xoá Kiếm Tu và Pháp Tu ([9A](phase-09a-tien-tu-luyen.md), mục 6), Bất Khuất Quyền ([6B](phase-06b-kho-ky-nang.md), mục 4C), Nhất Kiếm Trảm thay ở phím E rồi khoá Giáng Long Chưởng (6B, mục 4B).
+2. Đợt 1 của Phase 9A: tiền và tu luyện.
+3. Ngũ hành đợt 1: khung hiệu ứng, thử với Hỏa và Thủy ([6D](phase-06d-ngu-hanh.md)).
+4. Ngũ hành đợt 2: đủ các hệ, khắc chế, miễn nhiễm, cùng các chiêu đầu game còn lại.
+5. Skin có nội tại (9A, mục 6).
+6. Ngũ hành đợt 3: kết hợp hệ.
 
 Phase 7 (nâng cấp vĩnh viễn) đã gộp vào Phase 9A, nên không còn số 7.
 
@@ -73,7 +83,7 @@ File đi kèm:
 | Thành trấn đi lại được, NPC, hội thoại NPC và boss | 10 |
 | Phản đạn, Thẻ Nghịch Thiên | 6 |
 | Thiên Nghịch Châu | 9A |
-| Nhân vật và skin mở theo tiến trình | 9A |
+| Skin mở theo tiến trình, mỗi skin có nội tại riêng | 9A |
 | Tâm ma, chiêu mới theo cảnh giới | 15 |
 | Kho kỹ năng, chọn bộ trước màn, chiêu mới từng đợt | 6B |
 | Cơ Duyên: thẻ đổi lối chơi trong trận, kiểu lõi ARAM Hỗn Loạn | 6B |
@@ -88,7 +98,8 @@ File đi kèm:
 | Hình Yêu Vương bằng nb3-pixel-character-craft | 6 |
 | Nâng cấp hình các nhân vật và quái còn lại | [backlog](backlog.md) |
 | Trang admin chỉnh số liệu, vật phẩm, phần thưởng, shop | Chuẩn bị ở 5B, chỉnh skill và quái sau 5B, vật phẩm và shop sau 9B và 11 |
-| Ngũ hành, linh thú, đồ giám, nhân vật khác biệt hơn | [backlog](backlog.md) |
+| Ngũ hành tương khắc, hiệu ứng bất lợi (độc, chậm, thiêu đốt, phá giáp, choáng) | 6D |
+| Linh thú, đồ giám | [backlog](backlog.md) |
 
 ## Điều đã chốt
 
@@ -106,6 +117,9 @@ File đi kèm:
 - Ngày 2026-12-25: có co-op 2 người theo phòng, làm sau Phase 8 và Chương 1, bắt đầu bằng bản thử hai người chạy và đánh chung một sân. Một người làm chủ phòng, hai máy nối thẳng. Lên cấp không dừng game, XP chung, đồ rơi riêng, gục thì đồng đội cứu ([Phase 16](phase-16-co-op-2-nguoi.md)).
 - Ngày 2026-12-25: giữ nguyên độ khó của bản 0.51.1, dù máy chơi thử chết nhiều hơn và hạ boss chậm hơn mục tiêu. Số đo ở [backlog](backlog.md).
 - Ngày 2026-12-26: mỗi trận có 3 lần chọn thẻ Cơ Duyên, bản thử 14 thẻ. Quái mạnh lên theo bộ thẻ nhưng chỉ bù khoảng một nửa, và hiện mức bù cho người chơi. Gacha Cơ Duyên đổi tên thành Thiên Cơ ([Phase 6B](phase-06b-kho-ky-nang.md)).
+- Ngày 2026-12-26: đồng ý hướng ngũ hành: năm hệ, mỗi hệ một hiệu ứng, khắc thì +25% và bị khắc thì -15%, boss không bị khống chế cứng. Thêm bốn hệ đặc biệt Lôi, Quang, Ám, Vô không khắc chế nhau; Lôi, Quang, Ám miễn nhiễm chiêu cùng hệ. Làm sau đợt 1 của Phase 9A ([Phase 6D](phase-06d-ngu-hanh.md)).
+- Ngày 2026-12-26: Giáng Long Chưởng chỉ mở khi hạ Thanh Mộc Giao Long, và sẽ có thêm nhiều chiêu đặc biệt đơn giản, yếu hơn cho đầu game. Chiêu Q đổi thành Bất Khuất Quyền ([Phase 6B](phase-06b-kho-ky-nang.md)).
+- Ngày 2026-12-26: **chỉ có một nhân vật chính là Vương Lâm,** không dùng khái niệm nhiều nhân vật nữa. Nội dung mở thêm là skin, mỗi skin có nội tại chỉ số, hình và vài nét đặc thù riêng. Bỏ hẳn Kiếm Tu và Pháp Tu. Quyết định này thay cho các quyết định cũ về nhân vật ([Phase 9A](phase-09a-tien-tu-luyen.md)).
 
 ## Điều cần chốt sớm
 
@@ -115,7 +129,7 @@ Chi tiết nằm trong từng phase. Các câu dưới đây ảnh hưởng tớ
 | --- | --- | --- |
 | Tiền tên gì? "Linh Thạch" đang là tên viên XP. | Đổi viên XP thành "Linh Khí", để Linh Thạch làm tiền | 9A |
 | Đã có ba cây bị động thì tu luyện còn cho chọn hướng ở mỗi tầng không? | Không, tu luyện chỉ tăng đều chỉ số | 9A |
-| Kiếm Tu, Pháp Tu và Bạch Bào mở khi nào? | Bạch Bào là skin, mở khi đột phá Trúc Cơ. Kiếm Tu và Pháp Tu cho chế độ chơi tự do | 9A |
+| Mỗi skin có nội tại gì, mở khi nào? | Được chỉ số này thì mất chỉ số khác, để không skin nào mạnh hẳn. Bạch Bào mở khi đột phá Trúc Cơ | 9A |
 | Cửu U Yêu Vương nằm ở đâu trong cốt truyện? | Giữ ở Màn 1 chơi tự do, Chương 1 có boss riêng | 12 |
 
 ## Trang admin chỉnh số liệu

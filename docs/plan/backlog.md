@@ -4,7 +4,6 @@ Những việc chưa xếp vào phase nào. Backlog riêng của từng phase n�
 
 ## Đã muốn làm, chưa xếp lịch
 
-- [ ] **Nhân vật khác nhau rõ hơn.** Hiện chỉ có Phàm Nhân và skin Hắc Bào, các nhân vật khác đang ẩn. Ba trong bốn nhân vật đang bắt đầu với Ngự Kiếm Thuật. Mỗi người nên có kỹ năng khởi đầu và nội tại riêng. Hợp làm cùng Phase 15, lúc nhân vật đổi được chiêu.
 - [ ] **Cộng hưởng kỹ năng.** Mang đúng một cặp thì có hiệu ứng mới, ví dụ phi kiếm dẫn sét khi có Thiên Lôi Phù. Bắt đầu với 3 cặp. Hợp làm cùng việc thêm kỹ năng.
 - [x] **Mở dần kỹ năng đặc biệt khi lên cấp.** Người dùng chốt ngày 2026-12-24, xong ở bản 0.28.0: chiêu riêng có sẵn, Giáng Long Chưởng ở cấp 3, Bát Hoang Lục Hợp ở cấp 5.
 - [ ] **Tối ưu và tạo thêm kỹ năng.** Phần tạo thêm đã chuyển vào [Phase 6B](phase-06b-kho-ky-nang.md). Phần tối ưu làm ở giai đoạn sau.
@@ -24,7 +23,6 @@ Thứ tự dưới đây là đề xuất của Claude, xếp theo mức hay g�
 - [ ] **Thạch Ma.** Đang là hình pixel. Ra ở Hậu sơn và ải Luyện tập.
 - [ ] **U Hồn Vương, Độc Chu Vương, Thạch Ma Vương.** Ba tinh anh đang mượn hình của con gốc rồi phóng to. Vẽ riêng như Huyết Lang Vương, tiện nhất là làm cùng lượt với con gốc.
 - [ ] **Hắc Bào và Bạch Bào.** Đang dùng bảng 4x4 cũ, ít khung hơn Phàm Nhân. Cần ba ảnh: chạy, đứng và chém, đỡ cùng trúng đòn và tung chiêu. Bạch Bào đang ẩn nên làm sau.
-- [ ] **Kiếm Tu và Pháp Tu.** Đang là búp bê ghép từng phần, chưa có ảnh vẽ. Cả hai đang ẩn, làm khi mở nhân vật ở [Phase 9A](phase-09a-tien-tu-luyen.md).
 - [ ] **Ô hình nhỏ trong bảng Chọn Ải.** Yêu Lang lông sẫm nằm trên nền tối nên khó thấy. Làm sáng nền của ô cho mọi quái.
 - [ ] **Dáng choáng của Yêu Lang và Huyết Lang Vương.** Đang dùng tạm dáng thu mình. Không gấp.
 
@@ -34,7 +32,6 @@ Cách làm: skill `add-sprite-character`, prompt mẫu trong `.prompt/` (bầy q
 
 | Ý tưởng | Mô tả | Hợp với phase |
 | --- | --- | --- |
-| Ngũ hành tương khắc | Kỹ năng và quái có hệ, tạo điểm mạnh yếu thật cho map | Sau 9B |
 | Linh thú | Đi theo và đánh cùng | Sau 12 |
 | Thương nhân lạ giữa ván | Phần còn lại của ý tưởng kỳ ngộ, các sự kiện khác đã chuyển vào [Phase 6C](phase-06c-choi-lai.md) | Sau 11 |
 | Đồ giám | Ghi lại quái, boss, công pháp đã gặp. Thành tựu đã chuyển vào [Phase 6C](phase-06c-choi-lai.md) | Sau 9B |

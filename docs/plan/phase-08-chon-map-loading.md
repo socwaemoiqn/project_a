@@ -109,4 +109,4 @@ Máy chơi thử, Phàm Nhân, bộ kỹ năng của người mới, 4 ván mỗ
 ## Ghi chú
 
 - Đây là phase đổi nhiều code nhất. Làm mục 1 xong thì kiểm tra lại toàn bộ trò chơi trước khi đi tiếp.
-- Điểm mạnh yếu theo ngũ hành mới là đề xuất, nằm trong backlog chung. Ở phase này chỉ mô tả hành vi, ví dụ "chậm nhưng dậm đất rất đau".
+- Điểm mạnh yếu theo ngũ hành làm ở [Phase 6D](phase-06d-ngu-hanh.md). Ở phase này chỉ mô tả hành vi, ví dụ "chậm nhưng dậm đất rất đau".

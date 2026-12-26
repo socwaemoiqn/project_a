@@ -48,9 +48,15 @@
 - [ ] Mở khoá bằng một cờ trong bản lưu. Phase 12 bật cờ này theo cốt truyện, còn ở đây bật khi thắng map đầu tiên. HUD hiện còn hay đã dùng.
 - [ ] Máy chơi thử đo cả khi có và không có Thiên Nghịch Châu.
 
-### 6. Mở khoá nhân vật và skin
-- [ ] Nhân vật và skin có điều kiện mở trong dữ liệu, dùng chung cách kiểm tra với mở khoá map ở Phase 8 và đột phá ở mục 4. Lưu những gì đã mở. Danh sách này thay cho `SELECTABLE_PRESETS`. Bắt đầu chỉ có Phàm Nhân.
-- [ ] Màn hình chọn hiện cả món còn khoá kèm điều kiện mở, và báo khi vừa mở được.
+### 6. Skin
+Chỉ có một nhân vật chính. Thiết kế ở mục "Skin" bên dưới.
+
+- [ ] Làm trước cả phase này, cùng đợt với chiêu Q: xoá Kiếm Tu và Pháp Tu khỏi code. Ô lưu đang chọn một trong hai thì về Phàm Nhân, kỷ lục cũ không làm hỏng ô lưu. Giữ lại búp bê ghép từng phần, vì đó là hình dự phòng khi thiếu ảnh.
+- [ ] Đổi chữ "nhân vật" thành "skin" ở chỗ chọn trên UI và trong tài liệu.
+- [ ] Skin khai báo bằng dữ liệu: hình, nội tại, nét đặc thù, điều kiện mở qua `MILESTONES`. Danh sách này thay cho `SELECTABLE_PRESETS`. Bắt đầu chỉ có Phàm Nhân.
+- [ ] Nội tại là một nguồn của `StatSheet`, hiện trong bảng chỉ số.
+- [ ] Màn hình chọn hiện cả skin còn khoá kèm nội tại và điều kiện mở, và báo khi vừa mở được.
+- [ ] Đo từng skin bằng máy chơi thử.
 
 ### 7. Cân bằng
 - [ ] Máy chơi thử nhận được cảnh giới giả lập. Đo tầng đầu và tầng cuối của Ngưng Khí trên từng map.
@@ -68,6 +74,21 @@ Dùng cho: tu luyện, tán công, thưởng cuối ván (9A), bán đồ (9B), 
 5. Không ghi được vào bộ nhớ thì game vẫn chạy tiếp với dữ liệu trong RAM và báo "chưa lưu được", theo quy tắc của Phase 5.
 
 Chống nhận hai lần nhờ bước 2 và 3: phần thưởng và trạng thái "đã trả" luôn đi cùng nhau.
+
+### Skin
+
+Chốt ngày 2026-12-26: chỉ có một nhân vật chính là Vương Lâm, sau này mở thêm nhiều skin. Skin mang nội tại chỉ số, hình mới và thêm vài thứ đặc thù. Quyết định này thay cho ý cũ "skin chỉ đổi hình".
+
+Đề xuất của Claude, chưa duyệt:
+
+- Nội tại luôn có được và mất, tổng gần bằng không. Nhờ vậy skin là cách chơi khác chứ không phải bậc sức mạnh, không ai bị ép dùng một skin, và không tốn phần nào trong trần sức mạnh.
+- Mọi skin dùng chung Bất Khuất Quyền. Nét đặc thù là màu và hiệu ứng của chiêu, vòng sáng dưới chân, vệt lướt, dáng đứng.
+
+| Skin | Nội tại | Mở khi |
+| --- | --- | --- |
+| Phàm Nhân | Không có, làm mốc cân bằng | Có sẵn |
+| Hắc Bào | Sát thương +8%, máu tối đa -8% | Đang mở sẵn, sau này gắn vào một mốc |
+| Bạch Bào | Hồi chiêu nhanh hơn 8%, sát thương -5% | Đột phá Trúc Cơ |
 
 ### Trần sức mạnh ngoài ván
 
@@ -96,8 +117,7 @@ Mỗi cảnh giới có một ngân sách cho từng chỉ số, và mọi ngu�
 | Câu hỏi | Gợi ý |
 | --- | --- |
 | Tên tiền | Gọi tiền là Linh Thạch vì hợp truyện tu tiên, và đổi viên XP thành Linh Khí |
-| Bạch Bào là skin hay nhân vật riêng | Skin của Vương Lâm, chỉ đổi hình. Mở khi đột phá Trúc Cơ ở cuối Chương 1. Sức mạnh đã có cảnh giới lo |
-| Kiếm Tu và Pháp Tu mở khi nào | Nhân vật riêng cho chế độ chơi tự do: Kiếm Tu khi thắng Màn 1, Pháp Tu khi hết Chương 1 |
+| Nội tại của từng skin | Theo bảng ở mục "Skin", có được có mất |
 | Ngưng Khí có mấy tầng | Người dùng soát theo truyện. Số tầng là dữ liệu nên đổi được sau |
 
 ## Backlog của phase
