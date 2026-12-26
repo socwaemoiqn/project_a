@@ -3,7 +3,7 @@
  * Chỉ lo hình, không có luật chơi. `SerpentAura` lo khói, sét, mắt sáng và bụi; `SerpentPreview` lái; hình ở public/assets/enemies/thanh_moc_giao_long/, số liệu ở serpentDragon.ts.
  */
 import * as THREE from 'three';
-import { SERPENT_ART, SERPENT_AURA, SERPENT_DRAGON } from '../../data/serpentDragon';
+import { SERPENT_ART, SERPENT_AURA, SERPENT_DRAGON, SERPENT_ROAR } from '../../data/serpentDragon';
 import { ENEMY_STENCIL } from '../character/CharacterPartsFactory';
 import { configureSheetTexture, publicUrl } from '../core/AssetRegistry';
 import { disposeObject } from '../core/disposeObject';
@@ -62,8 +62,12 @@ export class SerpentDragon implements SerpentShape {
   private readonly orb: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   private readonly blobs: THREE.InstancedMesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   private readonly aura = new SerpentAura(this);
-  /** Con mắt tính từ gáy, trong hệ toạ độ của đầu. */
+  /** Con mắt và cái miệng tính từ gáy, trong hệ toạ độ của đầu. */
   private readonly eye = new THREE.Vector3();
+  private readonly mouth = new THREE.Vector3();
+  /** Đang ngẩng đầu bao nhiêu và gầm to bao nhiêu, 0..1. */
+  private raise = 0;
+  private voice = 0;
   private readonly cloudGlow = new THREE.Color(SERPENT_AURA.cloud.glow);
   private readonly cloudFlash = new THREE.Color(SERPENT_AURA.cloud.flash);
   private readonly tileLength: number;
@@ -113,9 +117,13 @@ export class SerpentDragon implements SerpentShape {
     this.fin = createPart(createRibbon(2), textures.fin);
     this.body.frustumCulled = this.fin.frustumCulled = false;
 
-    const { headJoint, legJoint, eye } = SERPENT_ART;
+    const { headJoint, legJoint, eye, mouth } = SERPENT_ART;
     const headSize = sizeOf(textures.head);
-    this.eye.set((eye[0] - headJoint[0]) * headSize.width * pixel, (eye[1] - headJoint[1]) * headSize.height * pixel, 0);
+    const fromJoint = ([x, y]: readonly [number, number], out: THREE.Vector3): void => {
+      out.set((x - headJoint[0]) * headSize.width * pixel, (y - headJoint[1]) * headSize.height * pixel, 0);
+    };
+    fromJoint(eye, this.eye);
+    fromJoint(mouth, this.mouth);
     this.head = createPart(createShell(textures.head, pixel, headJoint, HEAD_DEPTH), textures.head);
     this.legs = LEGS.map(() => createPart(createPlane(textures.leg, pixel * LEG_SCALE, legJoint), textures.leg));
     this.clouds = CLOUDS.map(([, scale]) => createPart(createPlane(textures.cloud, pixel * scale, [0.5, 0.5]), textures.cloud));
@@ -139,7 +147,24 @@ export class SerpentDragon implements SerpentShape {
   /** Đặt rồng vào một chỗ mới, thân duỗi thẳng phía sau. Hướng phải được chuẩn hoá. */
   place(x: number, z: number, directionX: number, directionZ: number): void {
     this.trail.reset(x, z, directionX, directionZ);
+    this.raise = this.voice = 0;
     this.aura.reset();
+  }
+
+  /**
+   * Dáng gầm của frame tới.
+   * @param raise ngẩng đầu bao nhiêu, 0..1
+   * @param voice tiếng gầm to bao nhiêu, 0..1
+   */
+  setRoar(raise: number, voice: number): void {
+    this.raise = raise;
+    this.voice = voice;
+    this.aura.setRoar(raise, voice);
+  }
+
+  /** Tiếng gầm bật ra: sóng khí toả từ miệng, gió thổi dạt bụi lá, sét chạy dọc thân. */
+  burst(): void {
+    this.aura.burst();
   }
 
   /** Dời gáy rồng tới đây, thân bám theo, rồi dựng lại hình. */
@@ -162,8 +187,17 @@ export class SerpentDragon implements SerpentShape {
     out.copy(this.point).addScaledVector(this.side, Math.sin(turn) * radius).addScaledVector(this.toCamera, Math.cos(turn) * radius);
   }
 
+  orbAt(out: THREE.Vector3): void {
+    out.copy(this.orb.position);
+  }
+
+  mouthAt(out: THREE.Vector3, direction: THREE.Vector3): void {
+    this.toWorld(this.mouth, out);
+    direction.set(1, 0, 0).applyQuaternion(this.head.quaternion);
+  }
+
   eyeAt(out: THREE.Vector3): number {
-    out.copy(this.eye).applyQuaternion(this.head.quaternion).add(this.head.position).addScaledVector(this.toCamera, HEAD_DEPTH + 0.05);
+    this.toWorld(this.eye, out);
     // Giữa lúc đầu xoay thì sừng che mất mắt.
     return Math.abs(Math.cos(THREE.MathUtils.smootherstep(this.headTurn, 0, 1) * Math.PI));
   }
@@ -174,10 +208,19 @@ export class SerpentDragon implements SerpentShape {
     disposeObject(this.group);
   }
 
+  /** Đổi một điểm trên hình đầu sang toạ độ thế giới, nằm ngay trước mặt đầu. */
+  private toWorld(local: THREE.Vector3, out: THREE.Vector3): void {
+    out.copy(local).multiply(this.head.scale).applyQuaternion(this.head.quaternion).add(this.head.position)
+      .addScaledVector(this.toCamera, HEAD_DEPTH + 0.05);
+  }
+
   private pointAt(distance: number, out: THREE.Vector3): void {
     const { hover, bob } = SERPENT_DRAGON;
     this.trail.sample(distance, out);
     out.y = hover + Math.sin(this.clock * bob.speed - distance * bob.phase) * bob.height;
+    // Dốc nhất ở gáy, nên đầu tự ngửa lên theo.
+    const { height, reach } = SERPENT_ROAR.lift;
+    if (this.raise > 0 && distance < reach) out.y += this.raise * height * (1 - distance / reach) ** 2;
   }
 
   /** Đặt `point`, `tangent` (về phía đầu), `side`, `tilt` và `crest` tại điểm cách gáy `distance`. */
@@ -253,13 +296,18 @@ export class SerpentDragon implements SerpentShape {
     const lift = SERPENT_DRAGON.thickness / 2 + 0.08;
     this.head.position.copy(point).addScaledVector(toCamera, lift);
     this.orient(this.head, 1, 1);
+    // Ngửa lên phía trên màn hình dù đầu đang quay bên nào.
+    const { lift: roarLift, tremble } = SERPENT_ROAR;
+    this.head.rotateZ(roarLift.pitch * this.raise * Math.cos(roll) + Math.sin(this.clock * 53) * tremble * this.voice);
+    this.axisX.set(1, 0, 0).applyQuaternion(this.head.quaternion);
     this.head.rotateX(roll);
+    this.head.scale.setScalar(1 + SERPENT_ROAR.swell * this.voice);
 
-    orb.position.copy(point).addScaledVector(tangent, ORB_REACH).addScaledVector(toCamera, lift + 0.05)
+    orb.position.copy(point).addScaledVector(this.axisX, ORB_REACH).addScaledVector(toCamera, lift + 0.05)
       .addScaledVector(side, -0.25 * Math.cos(roll));
     orb.position.y += Math.sin(this.clock * 3.1) * 0.12;
     orb.quaternion.setFromRotationMatrix(this.basis.makeBasis(this.right, this.axisY.crossVectors(toCamera, this.right), toCamera));
-    orb.scale.setScalar(1 + Math.sin(this.clock * 5) * 0.05);
+    orb.scale.setScalar(1 + Math.sin(this.clock * 5) * 0.05 + SERPENT_ROAR.orb.swell * this.raise);
   }
 
   private drawLegs(): void {

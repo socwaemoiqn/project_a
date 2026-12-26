@@ -4,6 +4,15 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.68.0 - 2026-12-26 13:48 - Rồng gầm và trời nổi giông
+
+- [Công cụ dev] Rồng bay thử lâu lâu ngẩng đầu gầm: sóng khí toả từ miệng, vòng sóng lan trên sàn, bụi lá dạt ra, Long Châu loé sáng và màn hình rung nhẹ.
+- [Công cụ dev] Khi rồng có mặt, sân tối dần và ngả xanh lạnh, lâu lâu có chớp xa kèm tiếng sấm. Rồng đi thì trời quang dần.
+
+## 0.67.0 - 2026-12-26 12:04 - Sét luôn quấn quanh rồng bay thử
+
+- [Công cụ dev] Rồng bay thử lúc nào cũng có các tia sét nhỏ quấn quanh khắp thân. Đợt sét lớn chạy từ đuôi lên đầu vẫn giữ.
+
 ## 0.66.0 - 2026-12-26 11:34 - Vương Lâm đỡ đòn, trúng đòn và tung chiêu mới
 
 - [Giao diện] Phàm Nhân có dáng mới khi đỡ đòn, trúng đòn và tung chiêu: khiên giơ ngang mặt, trúng đòn thì bật ngửa ra sau, tung chiêu thì dựng kiếm vận khí rồi nện xuống. Từ nay mọi động tác cùng một kiểu vẽ.

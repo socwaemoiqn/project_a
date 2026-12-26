@@ -1,17 +1,25 @@
 /**
- * @file Bản bay thử của Thanh Mộc Giao Long: bật từ bảng Debug thì rồng lượn quanh người chơi, thỉnh thoảng lao cắt qua sân.
- * Chỉ để xem dáng bay, không gây và không nhận sát thương. Hình ở `SerpentDragon`, số liệu ở serpentDragon.ts.
+ * @file Bản bay thử của Thanh Mộc Giao Long: bật từ bảng Debug thì rồng lượn quanh người chơi, thỉnh thoảng lao cắt qua sân hoặc ngẩng đầu gầm.
+ * Chỉ để xem, không gây và không nhận sát thương. Hình ở `SerpentDragon`, trời giông ở `SerpentStorm`, số liệu ở serpentDragon.ts.
  */
 import * as THREE from 'three';
-import { SERPENT_DRAGON } from '../../data/serpentDragon';
+import { SERPENT_DRAGON, SERPENT_ROAR } from '../../data/serpentDragon';
 import type { CharacterController } from '../character/CharacterController';
 import { SerpentDragon } from '../entities/SerpentDragon';
 import type { FrameContext, GameSystem } from '../systems/GameSystem';
 import type { ArenaBuilder } from './ArenaBuilder';
+import { SerpentStorm } from './SerpentStorm';
+import type { SkyMood } from './SkyMood';
+import type { VFXManager } from './VFXManager';
 
 export interface SerpentPreviewContext {
   player: CharacterController;
   arena: ArenaBuilder;
+  vfx: VFXManager;
+  sky: SkyMood;
+  shake(amount: number): void;
+  onRoar(): void;
+  onThunder(): void;
   onChange(isActive: boolean): void;
 }
 
@@ -27,6 +35,9 @@ const ORBIT_SHIFT = 1.1;
 /** Còn cách cột hoặc tường chừng này thì bắt đầu bẻ lái tránh, và tránh gắt đến đâu. Chỉ bẻ lái chứ không đẩy vị trí, để thân không bị gãy khúc. */
 const AVOID_RADIUS = 2.6;
 const AVOID_STRENGTH = 1.3;
+/** Chỉ bắt đầu gầm khi đang bay ngang màn hình ít nhất chừng này (1 là ngang hẳn), để thấy rõ mặt rồng. */
+const ROAR_FACING = 0.75;
+const ROAR_TIME = SERPENT_ROAR.windup + SERPENT_ROAR.hold + SERPENT_ROAR.settle;
 
 export class SerpentPreview implements GameSystem {
   readonly group = new THREE.Group();
@@ -44,12 +55,21 @@ export class SerpentPreview implements GameSystem {
   private spin: 1 | -1 = 1;
   private sweeps = 0;
   private isSweeping = false;
+  /** Còn bao lâu tới tiếng gầm kế. */
+  private untilRoar = 0;
+  /** Tiếng gầm đang diễn ra được bao lâu, từ lúc bắt đầu ngẩng đầu. Từ `ROAR_TIME` trở lên là không gầm. */
+  private roarTime = ROAR_TIME;
+  private ringsShown = 0;
+  private readonly storm: SerpentStorm;
+  private readonly orb = new THREE.Vector3();
   private readonly position = new THREE.Vector3();
   private readonly goal = new THREE.Vector3();
   /** Chỗ gần nhất còn cách cột và tường đủ xa. */
   private readonly clear = new THREE.Vector3();
 
-  constructor(private readonly context: SerpentPreviewContext) {}
+  constructor(private readonly context: SerpentPreviewContext) {
+    this.storm = new SerpentStorm(context);
+  }
 
   get isActive(): boolean {
     return this.active;
@@ -67,13 +87,20 @@ export class SerpentPreview implements GameSystem {
 
   reset(): void {
     this.setActive(false);
+    this.storm.reset();
   }
 
   update(dt: number, { camera }: FrameContext): void {
-    if (!this.active || !this.dragon) return;
-    this.clock += dt;
-    this.steer(dt);
-    this.dragon.update(dt, this.position.x, this.position.z, camera);
+    const { dragon } = this;
+    // Rồng đã đi thì trời vẫn còn quang dần.
+    this.storm.update(dt, this.active && dragon !== null);
+    if (!this.active || !dragon) return;
+    const raise = this.advanceRoar(dt, dragon);
+    // Chậm cả nhịp bay lẫn nhịp bẻ lái, nên lúc gầm rồng vẫn đi đúng đường cong cũ.
+    const pace = dt * THREE.MathUtils.lerp(1, SERPENT_ROAR.pace, raise);
+    this.clock += pace;
+    this.steer(pace);
+    dragon.update(dt, this.position.x, this.position.z, camera);
   }
 
   dispose(): void {
@@ -109,8 +136,43 @@ export class SerpentPreview implements GameSystem {
     this.heading = this.turning = this.clock = this.orbitTime = this.sweeps = 0;
     this.spin = 1;
     this.isSweeping = false;
+    this.untilRoar = SERPENT_ROAR.first;
+    this.roarTime = ROAR_TIME;
     this.position.set(x - SERPENT_DRAGON.orbitRadius, 0, z - SERPENT_DRAGON.orbitRadius * 0.6);
     this.dragon?.place(this.position.x, this.position.z, 1, 0);
+  }
+
+  /** Chạy nhịp gầm và phát hiệu ứng đúng lúc. Trả về đầu đang ngẩng bao nhiêu, 0..1. */
+  private advanceRoar(dt: number, dragon: SerpentDragon): number {
+    const { windup, hold, rest, rings, ringGap, shake, rumble, orb } = SERPENT_ROAR;
+    const { vfx, shake: shakeCamera, onRoar } = this.context;
+    if (this.roarTime >= ROAR_TIME) {
+      this.untilRoar -= dt;
+      const heading = this.heading + Math.sin(this.clock * SERPENT_DRAGON.weave.speed) * SERPENT_DRAGON.weave.angle;
+      if (this.untilRoar > 0 || Math.abs(Math.cos(heading)) < ROAR_FACING) return 0;
+      this.roarTime = this.ringsShown = 0;
+      this.untilRoar = rest;
+    }
+    const wasQuiet = this.roarTime < windup;
+    this.roarTime += dt;
+    const { roarTime } = this;
+    const { smoothstep } = THREE.MathUtils;
+    const raise = smoothstep(roarTime, 0, windup) * (1 - smoothstep(roarTime, windup + hold, ROAR_TIME));
+    const voice = roarTime < windup ? 0 : 1 - smoothstep(roarTime, windup + hold * 0.6, windup + hold);
+    dragon.setRoar(raise, voice);
+    if (roarTime < windup) return raise;
+    if (wasQuiet) {
+      dragon.burst();
+      dragon.orbAt(this.orb);
+      vfx.flashLight(this.orb.x, this.orb.y, this.orb.z, orb.color, orb.light);
+      shakeCamera(shake);
+      onRoar();
+    }
+    if (voice > 0) shakeCamera(rumble * voice);
+    if (this.ringsShown < rings.length && roarTime >= windup + this.ringsShown * ringGap) {
+      vfx.shockwave(this.position.x, this.position.z, rings[this.ringsShown++], orb.color);
+    }
+    return raise;
   }
 
   private steer(dt: number): void {

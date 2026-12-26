@@ -67,6 +67,7 @@ import { GraphicsPipeline } from './GraphicsPipeline';
 import { LoadingFlow } from './LoadingFlow';
 import { PlayerActions } from './PlayerActions';
 import { SerpentPreview } from './SerpentPreview';
+import { SkyMood } from './SkyMood';
 import { connectRunFeedback } from './runFeedback';
 import { loadChoice, RunFlow } from './RunFlow';
 import { StoryFlow } from './StoryFlow';
@@ -133,6 +134,7 @@ export class SandboxEngine {
   private readonly freezeSpell: FreezeSystem;
   private readonly rain: RainSystem;
   private readonly serpent: SerpentPreview;
+  private readonly sky: SkyMood;
   private readonly horde = new HordeCondition();
   private readonly skyLight = new THREE.HemisphereLight();
   private readonly background = new THREE.Color();
@@ -292,11 +294,16 @@ export class SandboxEngine {
       },
     });
     this.scene.background = this.background;
+    this.sky = new SkyMood({
+      sun: this.view.sun,
+      skyLight: this.skyLight,
+      skies: [this.background, fog.color],
+      setExposure: (scale) => this.graphics.setExposure(scale),
+    });
     this.rain = new RainSystem({
       player, horde,
+      sky: this.sky,
       stats: this.statSheet,
-      lights: [this.view.sun, this.skyLight],
-      skies: [this.background, fog.color],
       onChange: () => this.run.emitProgress(),
     });
     this.applyAtmosphere(ARENAS[STAGES[stage].arena]);
@@ -337,7 +344,13 @@ export class SandboxEngine {
       freezeSpell: this.freezeSpell,
       rain: this.rain,
     });
-    this.serpent = new SerpentPreview({ player, arena, onChange: (isActive) => bus.emit('serpent:change', { isActive }) });
+    this.serpent = new SerpentPreview({
+      player, arena, vfx, shake,
+      sky: this.sky,
+      onRoar: () => audio.play('serpentRoar'),
+      onThunder: () => audio.play('farThunder'),
+      onChange: (isActive) => bus.emit('serpent:change', { isActive }),
+    });
     this.systems = [
       this.barrier, this.spawner, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, frenzy, this.tribulation, this.bullets, this.combat, this.actions,
       this.skills, this.dragon, this.bagua, this.freezeSpell, this.rain, this.pickups, this.items, this.chests, this.serpent,
@@ -595,7 +608,7 @@ export class SandboxEngine {
     const night = definition.night && this.isNight ? definition.night : null;
     const { skyColor, sun, ambient } = night ?? definition;
     this.arena.setNight(night);
-    this.rain.reset(); // Mưa đang làm tối đèn thì phải trả lại trước.
+    this.rain.reset();
     this.background.set(skyColor);
     this.view.fog.color.set(skyColor);
     this.view.sun.color.set(sun.color);
@@ -604,7 +617,7 @@ export class SandboxEngine {
     this.skyLight.color.set(ambient.sky);
     this.skyLight.groundColor.set(ambient.ground);
     this.skyLight.intensity = ambient.intensity;
-    this.rain.rememberClearSky();
+    this.sky.remember();
   }
 
   /**

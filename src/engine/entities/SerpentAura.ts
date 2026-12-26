@@ -1,9 +1,9 @@
 /**
- * @file Uy áp quanh Thanh Mộc Giao Long: khói giông cuộn quanh thân, lôi điện chạy từ đuôi lên đầu, mắt rực lửa kéo vệt sáng, bụi và lá cuốn dưới sân.
- * `SerpentDragon` tạo, gọi `update` sau khi dựng xong thân và đọc `flashAt` để mây vẽ loé theo sét. Số liệu ở `SERPENT_AURA` trong serpentDragon.ts.
+ * @file Uy áp quanh Thanh Mộc Giao Long: khói giông cuộn quanh thân, tia sét luôn quấn quanh thân, đợt sét lớn chạy từ đuôi lên đầu, mắt rực lửa kéo vệt sáng, bụi và lá cuốn dưới sân, sóng khí và Long Châu loé lúc gầm.
+ * `SerpentDragon` tạo, gọi `update` sau khi dựng xong thân và đọc `flashAt` để mây vẽ loé theo sét. Số liệu ở `SERPENT_AURA` và `SERPENT_ROAR` trong serpentDragon.ts.
  */
 import * as THREE from 'three';
-import { SERPENT_AURA } from '../../data/serpentDragon';
+import { SERPENT_AURA, SERPENT_ROAR } from '../../data/serpentDragon';
 import { GlowBatch, paintHalo } from './GlowBatch';
 import { GlowStrip } from './GlowStrip';
 import { PuffBatch } from './PuffBatch';
@@ -19,12 +19,21 @@ export interface SerpentShape {
   surfaceAt(part: number, turn: number, reach: number, out: THREE.Vector3): void;
   /** Vị trí mắt đang nhìn thấy. Trả về mắt lộ ra bao nhiêu, 0..1. */
   eyeAt(out: THREE.Vector3): number;
+  /** Vị trí miệng, và hướng đầu đang nhìn. */
+  mouthAt(out: THREE.Vector3, direction: THREE.Vector3): void;
+  orbAt(out: THREE.Vector3): void;
 }
 
 const BOLT_POINTS = 22;
 const BRANCHES = 4;
 const BRANCH_POINTS = 5;
 const EYE_POINTS = 16;
+const ARC_POINTS = 12;
+const WAVE_POINTS = 24;
+/** Tổng số điểm của mọi đường sáng trong một frame: đợt sét lớn, các nhánh, tia thường trực, vệt mắt và sóng khí, mỗi đường vẽ hai lớp. */
+const STRIP_POINTS = 2 * (
+  2 * BOLT_POINTS + BRANCHES * BRANCH_POINTS + SERPENT_AURA.arcs.count * ARC_POINTS + EYE_POINTS + SERPENT_ROAR.waves.count * WAVE_POINTS
+);
 /** Bụi hoặc lá bay trong sân. */
 interface Drifter {
   readonly position: THREE.Vector3;
@@ -54,7 +63,7 @@ export class SerpentAura {
   readonly group = new THREE.Group();
 
   private readonly smoke: PuffBatch;
-  private readonly strips = new GlowStrip('serpentLightning', 240);
+  private readonly strips = new GlowStrip('serpentLightning', STRIP_POINTS);
   private readonly glow = new GlowBatch('serpentGlow', paintHalo(), 8);
   private readonly leaves: THREE.InstancedMesh<THREE.BufferGeometry, THREE.MeshLambertMaterial>;
 
@@ -68,6 +77,21 @@ export class SerpentAura {
   private readonly turns = new Float32Array(BOLT_POINTS * 2);
   private readonly branches = Array.from({ length: BRANCHES }, () => ({ points: createPoints(BRANCH_POINTS), from: 0, turn: 0 }));
   private readonly bends = new Float32Array(BRANCHES * BRANCH_POINTS);
+
+  private readonly arcPoints = createPoints(ARC_POINTS);
+  private readonly arcs = Array.from({ length: SERPENT_AURA.arcs.count }, () => ({ age: 0, life: 0, part: 0, span: 0, turn: 0, wrap: 0 }));
+  private readonly arcBends = new Float32Array(SERPENT_AURA.arcs.count * ARC_POINTS);
+
+  /** Đang ngẩng đầu và gầm bao nhiêu, 0..1. */
+  private raise = 0;
+  private voice = 0;
+  /** Đã bao lâu từ lúc tiếng gầm bật ra. */
+  private roarAge = Infinity;
+  private readonly wavePoints = createPoints(WAVE_POINTS);
+  private readonly mouth = new THREE.Vector3();
+  private readonly aim = new THREE.Vector3();
+  private readonly aimSide = new THREE.Vector3();
+  private readonly orb = new THREE.Vector3();
 
   private readonly eyeTrail = createPoints(EYE_POINTS);
   private eyeCount = 0;
@@ -110,11 +134,27 @@ export class SerpentAura {
   /** Rồng vừa được đặt sang chỗ mới: xoá mọi thứ còn lại ở chỗ cũ. */
   reset(): void {
     this.eyeCount = 0;
+    this.raise = this.voice = 0;
+    this.roarAge = Infinity;
     this.surge = SERPENT_AURA.lightning.travel;
     this.surgeGap = SERPENT_AURA.lightning.gap[0] / 2;
     this.jitterAge = SERPENT_AURA.lightning.jitterTime;
     for (const each of this.dust) each.age = each.life = 0;
     for (const each of this.leafs) each.age = each.life = 0;
+  }
+
+  setRoar(raise: number, voice: number): void {
+    this.raise = raise;
+    this.voice = voice;
+  }
+
+  /** Tiếng gầm bật ra: bắt đầu các lớp sóng khí và một đợt sét lớn, hất bụi lá quanh đầu dạt ra mọi phía. */
+  burst(): void {
+    this.roarAge = 0;
+    this.surge = 0;
+    const { dust, leaves } = SERPENT_AURA;
+    for (const each of this.dust) this.blow(each, 0.4, dust.size, dust.life);
+    for (const each of this.leafs) this.blow(each, between(1.5, 3.5), leaves.size, leaves.life);
   }
 
   /** Sét đang rọi sáng chỗ này của thân bao nhiêu, 0..1. */
@@ -134,8 +174,11 @@ export class SerpentAura {
     this.drawDust(dt, camera.quaternion);
     this.drawStorm(camera.quaternion);
     this.drawLeaves(dt);
+    this.drawArcs(dt);
     this.drawLightning();
     this.drawEyes(camera.quaternion);
+    this.drawWaves(dt);
+    this.drawOrbFlare(camera.quaternion);
     this.smoke.end();
     this.strips.end();
     this.glow.end();
@@ -158,6 +201,7 @@ export class SerpentAura {
     this.jitterAge = 0;
     for (let i = 0; i < this.turns.length; i++) this.turns[i] = between(-1, 1);
     for (let i = 0; i < this.bends.length; i++) this.bends[i] = between(-1, 1);
+    for (let i = 0; i < this.arcBends.length; i++) this.arcBends[i] = between(-1, 1);
     for (const branch of this.branches) {
       branch.from = Math.random();
       branch.turn = (Math.random() < 0.5 ? -1 : 1) * between(1, 1.9);
@@ -178,6 +222,34 @@ export class SerpentAura {
       this.color.copy(this.stormColor).lerp(this.crestColor, ((i * 0.755) % 1) ** 2).lerp(this.flashColor, flash * 0.75);
       const fade = Math.sin(breath * Math.PI);
       this.smoke.add(this.point, billboard, size * (0.6 + 0.7 * breath) * (0.75 + part * 0.45), seed * 6.28 + this.clock * 0.3, this.color, opacity * fade);
+    }
+  }
+
+  /** Các tia sét nhỏ quấn chéo quanh thân. Mỗi tia giữ một đoạn thân riêng, nên lúc nào cả thân cũng có sét. */
+  private drawArcs(dt: number): void {
+    const { arcs, lightning } = SERPENT_AURA;
+    for (let k = 0; k < this.arcs.length; k++) {
+      const arc = this.arcs[k];
+      arc.age += dt;
+      if (arc.age >= arc.life) {
+        // Lần đầu thì vào giữa chừng, để các tia không cùng hiện cùng tắt.
+        const isFirst = arc.life === 0;
+        arc.life = between(arcs.life[0], arcs.life[1]);
+        arc.age = isFirst ? Math.random() * arc.life : 0;
+        arc.part = Math.min(0.97, (k + Math.random()) / this.arcs.length);
+        arc.span = between(arcs.span[0], arcs.span[1]);
+        arc.wrap = between(arcs.wrap[0], arcs.wrap[1]) * (Math.random() < 0.5 ? -1 : 1);
+        arc.turn = between(-0.5, 0.5);
+      }
+      for (let i = 0; i < ARC_POINTS; i++) {
+        const along = i / (ARC_POINTS - 1) - 0.5;
+        const bend = this.arcBends[k * ARC_POINTS + i];
+        const part = THREE.MathUtils.clamp(arc.part + along * arc.span + bend * 0.008, 0, 1);
+        this.shape.surfaceAt(part, arc.turn + along * arc.wrap + bend * 0.3, 1.2 + Math.abs(bend) * 0.15, this.arcPoints[i]);
+      }
+      const life = Math.sin((arc.age / arc.life) * Math.PI) ** 0.5 * arcs.strength;
+      this.strips.add(this.arcPoints, ARC_POINTS, this.facing, arcs.width, lightning.color, life * 0.6, taperBoth);
+      this.strips.add(this.arcPoints, ARC_POINTS, this.facing, arcs.width * 0.3, lightning.core, life * 1.3, taperBoth);
     }
   }
 
@@ -217,7 +289,7 @@ export class SerpentAura {
     const { eye, eyeTrail, facing } = this;
     const seen = this.shape.eyeAt(eye);
     // Sét chạy tới đầu thì mắt bừng lên.
-    const flare = 1 + this.flashAt(0) * 0.8;
+    const flare = 1 + Math.max(this.flashAt(0), this.voice) * 0.8;
     const flicker = 0.88 + 0.12 * Math.sin(this.clock * 17) * Math.sin(this.clock * 7.3);
     this.glow.add(eye, billboard, size * flare, color, seen * flicker * 0.75 * flare);
     this.glow.add(eye, billboard, size * 0.32 * flare, core, seen * flicker);
@@ -233,6 +305,40 @@ export class SerpentAura {
     }
     this.strips.add(eyeTrail, EYE_POINTS, facing, trailWidth, color, seen * trailStrength, taperTrail);
     this.strips.add(eyeTrail, EYE_POINTS, facing, trailWidth * 0.35, core, seen * trailStrength, taperTrail);
+  }
+
+  /** Sóng khí của tiếng gầm: các vòng cung toả từ miệng theo hướng đầu, càng xa càng rộng và mờ. */
+  private drawWaves(dt: number): void {
+    const { count, gap, life, reach, spread, width, color, core, strength } = SERPENT_ROAR.waves;
+    if (this.roarAge > count * gap + life) return;
+    this.roarAge += dt;
+    const { mouth, aim, aimSide, facing, wavePoints } = this;
+    this.shape.mouthAt(mouth, aim);
+    aimSide.crossVectors(facing, aim).normalize();
+    for (let k = 0; k < count; k++) {
+      const share = (this.roarAge - k * gap) / life;
+      if (share <= 0 || share >= 1) continue;
+      const radius = 0.35 + (reach - 0.35) * (1 - (1 - share) ** 1.6);
+      for (let i = 0; i < WAVE_POINTS; i++) {
+        const angle = (i / (WAVE_POINTS - 1) - 0.5) * 2 * spread;
+        wavePoints[i].copy(mouth).addScaledVector(aim, Math.cos(angle) * radius).addScaledVector(aimSide, Math.sin(angle) * radius);
+      }
+      const level = Math.min(1, share * 8) * (1 - share) ** 1.3 * strength;
+      const breadth = width * (0.5 + share);
+      this.strips.add(wavePoints, WAVE_POINTS, facing, breadth, color, level, taperBoth);
+      this.strips.add(wavePoints, WAVE_POINTS, facing, breadth * 0.2, core, level, taperBoth);
+    }
+  }
+
+  /** Long Châu sáng dần lúc rồng ngẩng đầu, rực nhất khi tiếng gầm bật ra. */
+  private drawOrbFlare(billboard: THREE.Quaternion): void {
+    const level = this.raise * (0.4 + 0.6 * this.voice);
+    if (level < 0.01) return;
+    const { glow, color, core } = SERPENT_ROAR.orb;
+    const pulse = 1 + Math.sin(this.clock * 31) * 0.08;
+    this.shape.orbAt(this.orb);
+    this.glow.add(this.orb, billboard, glow * (0.5 + 0.5 * level) * pulse, color, level * 0.9);
+    this.glow.add(this.orb, billboard, glow * 0.35 * pulse, core, level);
   }
 
   /** Gió dưới thân hất bụi dạt ra hai bên đường bay. */
@@ -287,6 +393,20 @@ export class SerpentAura {
     }
     this.leafDue = Math.min(this.leafDue, 2);
     this.leaves.instanceMatrix.needsUpdate = true;
+  }
+
+  /** Đặt hạt lên sàn quanh đầu rồng rồi thổi dạt ra xa. */
+  private blow(drifter: Drifter, up: number, size: readonly [number, number], life: readonly [number, number]): void {
+    const angle = Math.random() * Math.PI * 2;
+    const x = Math.cos(angle);
+    const z = Math.sin(angle);
+    this.shape.surfaceAt(0, 0, 0, this.point);
+    drifter.position.set(this.point.x + x * 0.8, 0.08, this.point.z + z * 0.8);
+    drifter.velocity.set(x, 0, z).multiplyScalar(SERPENT_ROAR.gust * between(0.5, 1.2)).setY(up);
+    drifter.age = 0;
+    drifter.life = between(life[0], life[1]);
+    drifter.size = between(size[0], size[1]);
+    drifter.angle = Math.random() * Math.PI * 2;
   }
 
   /** Bắt đầu một hạt trên mặt sân dưới nửa trước của thân, bay ra ngang và theo chiều bay. */

@@ -1,10 +1,11 @@
 /**
  * @file Hoán Vũ: cơn mưa phủ cả sân, nhân vật chạy nhanh hơn, quái chậm lại và nhận thêm sát thương cho tới khi mưa tạnh.
- * `PlayerActions` gọi `cast`. Ghi vào `StatSheet` (nguồn `rain`) và `HordeCondition`; vẽ hạt mưa, gợn nước và làm tối sân. Số liệu ở rainSpell.ts.
+ * `PlayerActions` gọi `cast`. Ghi vào `StatSheet` (nguồn `rain`) và `HordeCondition`; vẽ hạt mưa, gợn nước, và báo `SkyMood` làm tối sân. Số liệu ở rainSpell.ts.
  */
 import * as THREE from 'three';
 import { RAIN_SPELL } from '../../data/rainSpell';
 import type { CharacterController } from '../character/CharacterController';
+import type { SkyMood } from '../sandbox/SkyMood';
 import type { FrameContext, GameSystem } from './GameSystem';
 import type { HordeCondition } from './HordeCondition';
 import type { StatSheet } from './StatSheet';
@@ -13,9 +14,7 @@ export interface RainContext {
   player: CharacterController;
   stats: StatSheet;
   horde: HordeCondition;
-  /** Đèn và màu nền của cảnh, bị làm tối trong lúc mưa. */
-  lights: readonly THREE.Light[];
-  skies: readonly THREE.Color[];
+  sky: SkyMood;
   /** Mưa vừa bắt đầu hoặc vừa tạnh, nên chỉ số của người chơi đã đổi. */
   onChange: () => void;
 }
@@ -25,9 +24,6 @@ const AREA = 34;
 const DROPS = 2200;
 const DROP = { width: 0.034, length: 1.5, height: 13 } as const;
 const RIPPLES = 260;
-/** Đèn còn lại chừng này lúc mưa to nhất, và nền ngả về màu này. */
-const DIM = 0.55;
-const STORM_COLOR = new THREE.Color(0x14262f);
 
 export class RainSystem implements GameSystem {
   readonly group = new THREE.Group();
@@ -36,9 +32,6 @@ export class RainSystem implements GameSystem {
     uCenter: { value: new THREE.Vector2() }, uTime: { value: 0 }, uAlpha: { value: 0 },
     uColor: { value: new THREE.Color(RAIN_SPELL.color) },
   };
-  /** Độ sáng của đèn và màu nền lúc trời quang. */
-  private readonly brightness: number[] = [];
-  private readonly clearSkies: THREE.Color[] = [];
   private remaining = 0;
   /** Độ nặng hạt 0..1, đi trước lúc bắt đầu và theo sau lúc tạnh. */
   private strength = 0;
@@ -46,7 +39,6 @@ export class RainSystem implements GameSystem {
   constructor(private readonly context: RainContext) {
     this.group.name = 'rainSpell';
     this.group.visible = false;
-    this.rememberClearSky();
     this.group.add(this.createDrops(), this.createRipples());
   }
 
@@ -56,13 +48,6 @@ export class RainSystem implements GameSystem {
   }
   get isRaining(): boolean {
     return this.remaining > 0;
-  }
-
-  /** Lấy đèn và màu nền hiện tại làm mốc lúc trời quang. Gọi sau khi đổi sân, lúc không mưa. */
-  rememberClearSky(): void {
-    const { lights, skies } = this.context;
-    for (let i = 0; i < lights.length; i++) this.brightness[i] = lights[i].intensity;
-    for (let i = 0; i < skies.length; i++) this.clearSkies[i] = skies[i].clone();
   }
 
   cast(): void {
@@ -105,11 +90,9 @@ export class RainSystem implements GameSystem {
 
   private applyStrength(): void {
     const { strength } = this;
-    const { lights, skies } = this.context;
     this.group.visible = strength > 0;
     this.uniforms.uAlpha.value = strength;
-    for (let i = 0; i < lights.length; i++) lights[i].intensity = this.brightness[i] * (1 - (1 - DIM) * strength);
-    for (let i = 0; i < skies.length; i++) skies[i].copy(this.clearSkies[i]).lerp(STORM_COLOR, strength * 0.7);
+    this.context.sky.setRain(strength);
   }
 
   private createDrops(): THREE.Mesh {
