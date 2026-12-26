@@ -100,9 +100,10 @@ export class VillageScene {
     this.mark.position.y = MARK.height + Math.sin(this.time * MARK.speed) * MARK.bob;
     const { map } = this.mesh.material;
     if (!map) return;
-    const { frames, seconds } = isNear ? this.npc.idle : this.npc.work;
+    const hasNoticed = this.distanceTo(player) <= this.npc.noticeRange;
+    const { frames, seconds } = hasNoticed ? this.npc.idle : this.npc.work;
     const side = player.x - this.root.position.x;
-    if (isNear && Math.abs(side) > TURN_THRESHOLD) this.facing = side > 0 ? 1 : -1;
+    if (hasNoticed && Math.abs(side) > TURN_THRESHOLD) this.facing = side > 0 ? 1 : -1;
     setCellUv(map, 4, this.npc.rows, frames[Math.floor(this.time / seconds) % frames.length], this.facing, CELL_INSET);
   }
 

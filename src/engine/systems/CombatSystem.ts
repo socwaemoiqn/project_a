@@ -5,6 +5,7 @@
 import type * as THREE from 'three';
 import { ANIMATION_TIMING } from '../../data/characterConfig';
 import { ELEMENT_OF, type DamageElement } from '../../data/elements';
+import { IMPULSES } from '../../data/environment';
 import { HORDE_COMBAT, MAX_ENEMY_RADIUS } from '../../data/enemies';
 import type { DamageSource } from '../../data/skills';
 import type { CharacterController, HitResult, IncomingHit } from '../character/CharacterController';
@@ -16,6 +17,7 @@ import type { Contact, SerpentFlight } from '../entities/SerpentFlight';
 import type { DamageNumbers } from '../sandbox/DamageNumbers';
 import type { VFXManager } from '../sandbox/VFXManager';
 import { DamageLedger } from './DamageLedger';
+import type { EnvironmentSystem } from './EnvironmentSystem';
 import type { GameSystem } from './GameSystem';
 import type { HordeCondition } from './HordeCondition';
 
@@ -87,6 +89,8 @@ export interface CombatContext {
   horde: HordeCondition;
   /** Một đòn vừa chạm vào con quái miễn nhiễm với hệ của nó. */
   onImmune(enemy: Enemy, element: DamageElement): void;
+  /** Mọi đòn quét, nổ và đạn xuyên cũng báo lực cho cỏ và vật trên sân. */
+  environment: EnvironmentSystem;
 }
 
 /** Số mục tiêu mỗi đòn được vẽ chớp trúng đòn đầy đủ. Các mục tiêu còn lại chỉ có vài tia lửa. */
@@ -181,6 +185,9 @@ export class CombatSystem implements GameSystem {
       if (strike.stun && target instanceof Enemy) target.stun(strike.stun);
     }
     this.depth--;
+    const { player: { position }, environment } = this.context;
+    environment.impulse(position.x, position.z, strike.reach, IMPULSES.strike.power, strike.arc);
+    if (strike.source) environment.mark(position.x, position.z, strike.reach, strike.source);
     return hits;
   }
 
@@ -199,6 +206,9 @@ export class CombatSystem implements GameSystem {
       this.hurt(targets[i], hit, color, source, styleOf(style, i));
     }
     this.depth--;
+    const { environment } = this.context;
+    environment.impulse(x, z, radius, (knockback > 0 ? IMPULSES.blast : IMPULSES.burn).power);
+    environment.mark(x, z, radius, source);
   }
 
   /** Gây sát thương lên những mục tiêu đang chạm vào `hit` mà chưa trúng nó lần nào. */
@@ -213,6 +223,9 @@ export class CombatSystem implements GameSystem {
       hit.hitsLeft--;
     }
     this.depth--;
+    // Vật trên sân không phải mục tiêu, nên không tốn lượt xuyên của đạn.
+    const { margin, power } = IMPULSES.pierce;
+    this.context.environment.impulse(hit.position.x, hit.position.z, hit.radius + margin, power);
   }
 
   /** Góc từ (x, z) tới mục tiêu. Con thân dài thì nhắm vào khúc gần nhất, vì cái đầu có thể ở ngoài tầm. */
@@ -260,6 +273,16 @@ export class CombatSystem implements GameSystem {
    * Mọi mục tiêu chạm vào hình tròn, ghi đè lên `out`. Mảng do bên gọi giữ và dùng lại giữa các frame.
    * @returns số mục tiêu
    */
+  /** Như `findTargets`, nhưng tính cả thân con dài (rồng) nằm xa đầu: dùng cho môi trường, để vật trên sân không bỏ sót thân rồng. */
+  findTouching(x: number, z: number, radius: number, out: CombatTarget[]): number {
+    this.findTargets(x, z, radius, out);
+    for (const enemy of this.context.enemies.active) {
+      if (!enemy.serpent || !enemy.isTargetable || out.includes(enemy)) continue;
+      if (isTouching(enemy, x, z, radius)) out.push(enemy);
+    }
+    return out.length;
+  }
+
   findTargets(x: number, z: number, radius: number, out: CombatTarget[]): number {
     const { enemies, grid } = this.context;
     out.length = 0;

@@ -20,7 +20,7 @@ import raw from './skills.json';
 export type SkillId = keyof typeof raw.skills;
 
 /** Nguồn sát thương của người chơi: từng kỹ năng thường, đòn chém, đạn phản lại và kỹ năng đặc biệt. Hoán Vũ không tự gây sát thương. */
-export type DamageSource = SkillId | Exclude<SpecialSkillId, 'rain'> | 'slash' | 'reflect';
+export type DamageSource = SkillId | Exclude<SpecialSkillId, 'rain'> | 'slash' | 'reflect' | 'environment';
 
 /**
  * Kỹ năng đặc biệt, bấm phím để tung: `slam` là chiêu riêng của nhân vật và luôn có, còn lại là Giáng Long Chưởng,

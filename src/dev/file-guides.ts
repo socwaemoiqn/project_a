@@ -168,6 +168,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Vân to nhỏ, nổi, đậm: SURFACES.', 'Màu đường đất: PATH.', 'Màu nước, gợn, lấp lánh: WATER.', 'Cỏ và cây lay mạnh nhẹ: WIND.', 'Đèn lồng sáng, nhấp nháy: LANTERN. Hạt bay của từng sân: motes trong arenas.ts.'],
     related: ['src/engine/sandbox/surfaceMaterial.ts', 'src/engine/sandbox/ArenaAmbience.ts', 'scripts/build-surface-art.mjs'],
   },
+  'src/data/environment.ts': {
+    summary: 'Các loại vật vỡ được trên sân và phản ứng của chúng, lực của từng hành động, cỏ rạp, dấu vết của chiêu, lá bay, đom đóm tản ra, gà chó trong thôn và khói bếp.',
+    tweaks: ['Chiêu nào để lại vết cháy, vết nứt: GROUND_MARKS.', 'Lá và cỏ vụn: LITTER. Đom đóm dạt ra: MOTE_SCATTER.', 'Chum, sọt bền bao nhiêu, vỡ ra gì, rơi gì: PROPS.', 'Bước chân, lướt, chém mạnh bao nhiêu: IMPULSES.', 'Cỏ ngả, đung đưa: GRASS_BEND.', 'Trần số lần rơi Linh Thạch: DROPS_PER_RUN. Mọc lại: PROP_RESPAWN.', 'Đặt vật ở đâu: props trong arenas.ts.'],
+    related: ['src/engine/systems/EnvironmentSystem.ts', 'src/engine/systems/environmentReactions.ts', 'src/engine/entities/propArt.ts', 'src/data/arenas.ts'],
+  },
   'src/data/stages.ts': {
     summary: 'Các màn chơi: đánh ở sân nào, có những quái nào, dài bao lâu, boss nào ở cuối, và nhịp của trận boss.',
     tweaks: [
@@ -942,6 +947,75 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Giáng Long Chưởng: cho rồng xoắn từ thân người ra, xoay quanh nhân vật rồi bay uốn lượn, gây sát thương khi xuyên qua quái và nổ ở cuối đường.',
     tweaks: ['Chỉ số nằm ở DRAGON_PALM trong dragonPalm.ts.', 'Cỡ rồng: PIXEL, HALF_WIDTH. Quầng sáng: GLOW_WIDTH. Vị trí chân: LEGS.', 'Vệt chỉ hướng đậm hay mờ: AIM_LANE_STRENGTH.', 'Đoạn xoắn ra và đoạn nhập vào đường ngắm: SPIRAL_ANGLE, MERGE_DISTANCE.', 'Hiệu ứng nổ: VFXManager.dragonBlast.'],
     related: ['src/data/dragonPalm.ts', 'src/engine/entities/dragonArt.ts', 'src/engine/systems/CombatSystem.ts'],
+  },
+  'src/engine/systems/EnvironmentSystem.ts': {
+    summary: 'Nhận mọi lực trên sân (bước chân, lướt, chém, nổ, đạn xuyên) qua impulse, làm cỏ rạp, cho chum, sọt phản ứng, hất lá, và để lại dấu vết của chiêu.',
+    tweaks: ['Số liệu không nằm ở đây mà ở environment.ts.', 'Nhịp lắc: WOBBLE. Mọc lại nhanh chậm: GROW_TIME. Cây ngã nhanh chậm: TOPPLE. Thùng dầu rung lúc cháy ngòi: FUSE.'],
+    related: ['src/data/environment.ts', 'src/engine/systems/environmentReactions.ts', 'src/engine/sandbox/InfluenceField.ts', 'src/engine/systems/CombatSystem.ts'],
+  },
+  'src/engine/systems/HazardSystem.ts': {
+    summary: 'Những thứ trên sân ảnh hưởng tới trận đánh: thùng dầu nổ, vũng nước dẫn điện, linh tuyền hồi máu, cây đổ đè quái.',
+    tweaks: ['Hồi máu, điện giật: HAZARDS trong environment.ts. Sức nổ, cây đổ: PROPS.', 'Hình mặt nước và linh tuyền: WATER, SPRING. Đốm sáng: SPARKLE.'],
+    related: ['src/data/environment.ts', 'src/engine/systems/EnvironmentSystem.ts', 'src/engine/entities/ExplosionArt.ts', 'src/data/arenas.ts'],
+  },
+  'src/engine/entities/ExplosionArt.ts': {
+    summary: 'Vẽ quầng lửa và khói của vụ nổ thùng dầu.',
+    tweaks: ['Số cụm lửa: PUFFS. Màu lửa: createMaterial.'],
+    related: ['src/engine/systems/HazardSystem.ts'],
+  },
+  'src/engine/entities/debrisArt.ts': {
+    summary: 'Hình của từng loại mảnh vỡ: mảnh sành, vành, nan tre, miếng đan, ván, đai, cành khô.',
+    tweaks: ['Vật nào vỡ ra mảnh gì, mấy mảnh, cỡ và màu: phản ứng debris của PROPS trong environment.ts.'],
+    related: ['src/data/environment.ts', 'src/engine/entities/PropRenderer.ts'],
+  },
+  'src/engine/entities/leafArt.ts': {
+    summary: 'Vẽ các kiểu lá và cỏ vụn có gân lên một ảnh chung.',
+    tweaks: ['Đường viền từng kiểu lá: OUTLINES. Số gân: VEINS.'],
+    related: ['src/data/environment.ts', 'src/engine/entities/Litter.ts'],
+  },
+  'src/engine/systems/environmentReactions.ts': {
+    summary: 'Từng phản ứng ghép được của vật trên sân: lắc lư, văng mảnh, phát tiếng, rơi Linh Thạch, tung lá, nổ, đổ nước. Phản ứng mới thêm ở đây.',
+    related: ['src/data/environment.ts', 'src/engine/systems/EnvironmentSystem.ts'],
+  },
+  'src/engine/entities/PropRenderer.ts': {
+    summary: 'Vẽ chum, sọt, bóng dưới chân và mảnh vỡ, mỗi loại một lần vẽ.',
+    tweaks: ['Số vật và số mảnh nhiều nhất: MAX_PROPS, MAX_PIECES.', 'Mảnh vỡ bay bao lâu, rơi nhanh chậm: PIECE_LIFE, GRAVITY.', 'Bóng đậm nhạt: SHADOW_OPACITY.'],
+    related: ['src/engine/entities/propArt.ts', 'src/engine/systems/EnvironmentSystem.ts'],
+  },
+  'src/engine/entities/GroundMarks.ts': {
+    summary: 'Vết cháy và vết nứt chiêu để lại trên mặt sân, mờ dần rồi mất.',
+    tweaks: ['Chiêu nào để lại gì, rộng và lâu bao nhiêu: GROUND_MARKS trong environment.ts.', 'Số vết nhiều nhất: CAPACITY. Khi nào làm mới vết cũ thay vì vẽ thêm: MERGE.', 'Hình của vết: createMaterial.'],
+    related: ['src/data/environment.ts', 'src/engine/systems/EnvironmentSystem.ts'],
+  },
+  'src/engine/entities/Litter.ts': {
+    summary: 'Lá khô và cỏ vụn bị hất tung rồi chao xuống đất.',
+    tweaks: ['Số lượng, cỡ, bay nhanh chậm: LITTER trong environment.ts. Kiểu và màu lá của từng sân: litter trong arenas.ts.', 'Số mảnh nhiều nhất: CAPACITY. Hình lá: leafArt.ts.'],
+    related: ['src/data/environment.ts', 'src/engine/systems/EnvironmentSystem.ts'],
+  },
+  'src/engine/entities/critterArt.ts': {
+    summary: 'Hình 3D của gà và chó, ghép từ khối nhỏ, mỗi phần cử động được là một mảnh.',
+    tweaks: ['Dáng, cỡ từng phần, màu mỏ và mào: hàm chicken, dog. Màu lông nằm ở coats trong CRITTERS.', 'Loại mới: thêm vào CRITTER_ART.'],
+    related: ['src/data/environment.ts', 'src/engine/systems/CritterHerd.ts'],
+  },
+  'src/engine/entities/CritterRenderer.ts': {
+    summary: 'Vẽ gà và chó: bước chân, mổ thóc, vẫy đuôi và bóng dưới chân.',
+    tweaks: ['Chân bước rộng, đầu cúi sâu, đuôi vẫy mạnh: hàm pose.', 'Số con nhiều nhất mỗi loại: MAX_CRITTERS.'],
+    related: ['src/data/environment.ts', 'src/engine/systems/CritterHerd.ts'],
+  },
+  'src/engine/systems/CritterHerd.ts': {
+    summary: 'Hành vi của gà và chó: đi quanh chỗ của mình, nhìn theo người, bỏ chạy.',
+    tweaks: ['Nhát hay dạn, nhanh hay chậm: CRITTERS trong environment.ts.', 'Quay người và tránh vật cản: TURN, DETOUR.'],
+    related: ['src/data/environment.ts', 'src/data/arenas.ts', 'src/engine/entities/CritterRenderer.ts', 'src/engine/systems/EnvironmentSystem.ts'],
+  },
+  'src/engine/entities/propArt.ts': {
+    summary: 'Hình 3D của các vật trên sân (chum, sọt, thùng dầu, vại, cây khô, linh tuyền), dựng bằng code.',
+    tweaks: ['Dáng và màu của từng loại: PROP_ART.'],
+    related: ['src/data/environment.ts', 'src/engine/entities/PropRenderer.ts'],
+  },
+  'src/engine/sandbox/InfluenceField.ts': {
+    summary: 'Bản đồ lực của cả sân: cỏ ở từng ô đang ngả về đâu, và bật dậy như lò xo.',
+    tweaks: ['Cỏ ngả và đung đưa: GRASS_BEND trong environment.ts.', 'Độ mịn của bản đồ: CELLS.'],
+    related: ['src/data/environment.ts', 'src/engine/sandbox/surfaceMaterial.ts', 'src/engine/sandbox/ArenaBuilder.ts'],
   },
   'src/engine/systems/FreezeSystem.ts': {
     summary: 'Định Thân Thuật: vòng khí lan ra, danh sách quái đang bị giữ, trừ máu khi hết giờ, và vòng ấn đếm ngược dưới chân chúng.',

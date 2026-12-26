@@ -56,9 +56,11 @@ export interface NpcDefinition {
   position: { x: number; z: number };
   /** Người chơi không đứng gần hơn mức này. */
   radius: number;
+  /** Trong tầm này thì ngừng tay, quay lại nhìn người chơi. */
+  noticeRange: number;
   /** Trong tầm này thì nói chuyện được. */
   talkRange: number;
-  /** Các ô chạy lúc có người đứng gần, và lúc đang làm việc một mình. */
+  /** Các ô chạy lúc đang nhìn người chơi, và lúc đang làm việc một mình. */
   idle: { frames: readonly number[]; seconds: number };
   work: { frames: readonly number[]; seconds: number };
 }
@@ -70,7 +72,7 @@ export const NPCS: Readonly<Record<NpcId, NpcDefinition>> = {
   father: {
     sheet: 'assets/npcs/cha.webp', rows: 4,
     scale: 2.6, ground: 0.024,
-    position: { x: -17.4, z: -10.2 }, radius: 0.45, talkRange: 2.6,
+    position: { x: -17.4, z: -10.2 }, radius: 0.45, noticeRange: 5.5, talkRange: 2.6,
     idle: { frames: [0, 1, 2, 3, 4, 5, 6, 7], seconds: 0.28 },
     // Ba nhát rìu, rồi giơ con búp bê lên ngắm. Ô lặp lại là giữ dáng đó lâu hơn.
     work: { frames: [...CHOP, ...CHOP, ...CHOP, 8, 8, ...Array<number>(16).fill(13), 8, 8], seconds: 0.09 },

@@ -11,6 +11,7 @@ import type { SurfaceId } from '../../data/surfaces';
 import { ENEMY_STENCIL } from '../character/CharacterPartsFactory';
 import { publicUrl } from '../core/AssetRegistry';
 import { ArenaAmbience } from './ArenaAmbience';
+import type { BendUniforms } from './InfluenceField';
 import { createWaterMaterial, loadSurfaces, SurfaceMaterial, type Sway, type WaterLight } from './surfaceMaterial';
 
 /** Một ô sàn trong `tile.jpg` phủ chừng này đơn vị world. Phải bằng T trong floor.py. */
@@ -38,6 +39,8 @@ const SHADOW_OPACITY = 0.3;
 export interface ArenaModelOptions {
   definition: ArenaDefinition;
   groundSize: number;
+  /** Bản đồ lực làm cỏ rạp. */
+  bend: BendUniforms;
   /** Phần đã tải xong, 0..1. */
   onProgress: (ratio: number) => void;
 }
@@ -49,6 +52,8 @@ const IMAGES = ['tile.jpg', 'medallion.jpg', 'shadow.jpg'];
 export interface ArenaModel {
   group: THREE.Group;
   ambience: ArenaAmbience;
+  /** Các mesh cỏ, để biết chỗ nào có cỏ cao. */
+  grass: readonly THREE.Mesh[];
   /** Đổi giữa ban đêm và ban ngày (null). Chỉ đổi số và màu, không compile lại shader. */
   setNight: (night: NightDefinition | null) => void;
 }
@@ -62,8 +67,8 @@ async function loadTexture(path: string): Promise<THREE.Texture> {
 }
 
 /** Tải và dựng cả sân. Reject nếu thiếu bất kỳ file nào, khi đó `ArenaBuilder` giữ sân vẽ bằng code. */
-export async function loadArenaModel({ definition, groundSize, onProgress }: ArenaModelOptions): Promise<ArenaModel> {
-  const { model: folder, halfSize, medallionRadius, ground, motes, sun } = definition;
+export async function loadArenaModel({ definition, groundSize, bend, onProgress }: ArenaModelOptions): Promise<ArenaModel> {
+  const { model: folder, halfSize, medallionRadius, ground, motes, smoke, sun } = definition;
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const names = ground?.hasPaths ? [...IMAGES, 'path.jpg'] : IMAGES;
   let propsRatio = 0;
@@ -94,7 +99,7 @@ export async function loadArenaModel({ definition, groundSize, onProgress }: Are
   const clock = { value: 0 };
   /** Mặt sàn: có khai báo vân thì vân nổi, không thì chỉ có ảnh. */
   const flat = (roughness: number, parameters: THREE.MeshStandardMaterialParameters, surface?: SurfaceId, hasPaths = false): THREE.Material =>
-    new SurfaceMaterial({ detail, clock, surface, ...(hasPaths && { paths: { map: paths, size: SHADOW_AREA } }) }, { roughness, ...parameters });
+    new SurfaceMaterial({ detail, clock, bend, surface, ...(hasPaths && { paths: { map: paths, size: SHADOW_AREA } }) }, { roughness, ...parameters });
   if (paths) {
     paths.colorSpace = THREE.NoColorSpace;
     paths.wrapS = paths.wrapT = THREE.ClampToEdgeWrapping;
@@ -124,26 +129,28 @@ export async function loadArenaModel({ definition, groundSize, onProgress }: Are
 
   const water: WaterLight = { sun: { value: new THREE.Color(sun.color) }, tint: { value: new THREE.Color(0xffffff) } };
   const lanterns: THREE.Vector3[] = [];
+  const grass: THREE.Mesh[] = [];
   props.scene.updateMatrixWorld(true);
   props.scene.traverse((object) => {
     if (object.name.startsWith('LIGHT_')) lanterns.push(object.getWorldPosition(new THREE.Vector3()));
     if (!(object instanceof THREE.Mesh)) return;
     (object.material as THREE.Material).dispose(); // Material PBR của file không dùng tới.
     const part = partOf(object);
+    if (part === 'grass') grass.push(object);
     if (part === 'water') {
       object.material = createWaterMaterial(detail, clock, sun.from, water);
       return;
     }
     object.material = part === 'glow'
       ? new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color().setScalar(ENVIRONMENT.emitters), toneMapped: false })
-      : new SurfaceMaterial({ detail, clock, sway: SWAYS[part] }, {
+      : new SurfaceMaterial({ detail, clock, bend, sway: SWAYS[part] }, {
         roughness: part in roughness ? roughness[part as keyof typeof roughness] : roughness.default,
         vertexColors: true, flatShading: true, side: THIN_PARTS.includes(part) ? THREE.DoubleSide : THREE.FrontSide,
         ...(COVER_PARTS.includes(part) && { stencilWrite: true, stencilRef: ENEMY_STENCIL, stencilZPass: THREE.ReplaceStencilOp }),
       });
     object.receiveShadow = true;
   });
-  const ambience = new ArenaAmbience(lanterns, motes, clock);
+  const ambience = new ArenaAmbience(lanterns, motes, smoke, clock);
   props.scene.add(ambience.group);
   group.add(props.scene);
   const setNight = (night: NightDefinition | null): void => {
@@ -157,7 +164,7 @@ export async function loadArenaModel({ definition, groundSize, onProgress }: Are
       material.color.set(night?.scenery ?? 0xffffff);
     });
   };
-  return { group, ambience, setNight };
+  return { group, ambience, grass, setNight };
 }
 
 function addGround(group: THREE.Group, geometry: THREE.BufferGeometry, material: THREE.Material, y: number): void {
