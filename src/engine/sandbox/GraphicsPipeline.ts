@@ -53,6 +53,11 @@ export class GraphicsPipeline {
     this.quality = GRAPHICS[id];
   }
 
+  /** Độ sáng của riêng cảnh vật, so với bình thường. Thứ không đi qua tone mapping thì không đổi. */
+  setExposure(scale: number): void {
+    this.renderer.toneMappingExposure = TONE.exposure * scale;
+  }
+
   /** Vẽ ảnh môi trường. Gọi lại sau khi mất WebGL context, vì ảnh này chỉ nằm trên GPU. */
   bakeEnvironment(): THREE.Texture {
     const generator = new THREE.PMREMGenerator(this.renderer);

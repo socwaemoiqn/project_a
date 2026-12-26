@@ -208,9 +208,9 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/systems/DragonSystem.ts', 'src/engine/entities/dragonArt.ts'],
   },
   'src/data/serpentDragon.ts': {
-    summary: 'Số liệu của bản bay thử Thanh Mộc Giao Long: cỡ rồng, độ uốn, đường bay, hiệu ứng uy áp, và số đo các phần hình. Chưa phải boss.',
-    tweaks: ['Dài và dày: length, thickness.', 'Uốn nhiều hay ít: weave. Vào cua gắt hay mềm: turnRate, turnEase. Nhấp nhô: bob, hover.', 'Đường bay: speed, orbitRadius, orbitTime, sweepAngles.', 'Uy áp trong SERPENT_AURA: khói storm, mây cloud, sét lightning, mắt eyes, bụi dust, lá leaves, màu thân bodyTint.'],
-    related: ['src/engine/entities/SerpentAura.ts', 'src/engine/entities/SerpentDragon.ts', 'src/engine/sandbox/SerpentPreview.ts', 'scripts/build-dragon-art.mjs'],
+    summary: 'Số liệu của bản bay thử Thanh Mộc Giao Long: cỡ rồng, độ uốn, đường bay, hiệu ứng uy áp, tiếng gầm, trời giông, và số đo các phần hình. Chưa phải boss.',
+    tweaks: ['Dài và dày: length, thickness.', 'Uốn nhiều hay ít: weave. Vào cua gắt hay mềm: turnRate, turnEase. Nhấp nhô: bob, hover.', 'Đường bay: speed, orbitRadius, orbitTime, sweepAngles.', 'Uy áp trong SERPENT_AURA: khói storm, mây cloud, đợt sét lớn lightning, sét thường trực arcs, mắt eyes, bụi dust, lá leaves, màu thân bodyTint.', 'Tiếng gầm trong SERPENT_ROAR: bao lâu một lần rest, ngẩng cao lift, sóng khí waves và rings, rung shake, Long Châu orb.', 'Trời giông trong SERPENT_STORM: tối bao nhiêu light và scenery, màu tint và sky, chớp xa flash.'],
+    related: ['src/engine/entities/SerpentAura.ts', 'src/engine/entities/SerpentDragon.ts', 'src/engine/sandbox/SerpentPreview.ts', 'src/engine/sandbox/SerpentStorm.ts', 'scripts/build-dragon-art.mjs'],
   },
   'src/data/baguaStrike.ts': {
     summary: 'Chỉ số của Bát Hoang Lục Hợp, Duy Ngã Độc Tôn, chiêu dịch chuyển tám góc, một trong bốn chiêu chọn được cho phím E và R.',
@@ -725,8 +725,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/entities/SerpentAura.ts', 'src/engine/entities/SerpentTrail.ts', 'src/data/serpentDragon.ts', 'src/engine/sandbox/SerpentPreview.ts'],
   },
   'src/engine/entities/SerpentAura.ts': {
-    summary: 'Uy áp quanh rồng: khói giông, lôi điện chạy từ đuôi lên đầu, mắt rực lửa kéo vệt sáng, bụi và lá cuốn theo đường bay.',
-    tweaks: ['Số liệu nằm ở SERPENT_AURA trong serpentDragon.ts.', 'Tia sét mịn hay thô: BOLT_POINTS, số nhánh BRANCHES.'],
+    summary: 'Uy áp quanh rồng: khói giông, tia sét luôn quấn quanh thân, đợt sét lớn chạy từ đuôi lên đầu, mắt rực lửa kéo vệt sáng, bụi và lá cuốn theo đường bay, sóng khí và Long Châu loé lúc gầm.',
+    tweaks: ['Số liệu nằm ở SERPENT_AURA và SERPENT_ROAR trong serpentDragon.ts.', 'Tia sét mịn hay thô: BOLT_POINTS, số nhánh BRANCHES.'],
     related: ['src/data/serpentDragon.ts', 'src/engine/entities/SerpentDragon.ts', 'src/engine/entities/PuffBatch.ts', 'src/engine/entities/GlowStrip.ts'],
   },
   'src/engine/entities/PuffBatch.ts': {
@@ -917,8 +917,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/engine/systems/RainSystem.ts': {
     summary: 'Hoán Vũ: giữ cơn mưa, ghi chỉ số cho nhân vật và cả bầy, vẽ hạt mưa, gợn nước và làm tối sân.',
-    tweaks: ['Chỉ số nằm ở RAIN_SPELL trong rainSpell.ts.', 'Mưa dày hay thưa: DROPS, RIPPLES. Cỡ hạt: DROP.', 'Trời tối bao nhiêu: DIM, STORM_COLOR.', 'Tiếng mưa: RAIN_GAIN trong AudioSFX.ts.'],
-    related: ['src/data/rainSpell.ts', 'src/engine/systems/HordeCondition.ts', 'src/engine/systems/StatSheet.ts', 'src/engine/core/AudioSFX.ts'],
+    tweaks: ['Chỉ số nằm ở RAIN_SPELL trong rainSpell.ts.', 'Mưa dày hay thưa: DROPS, RIPPLES. Cỡ hạt: DROP.', 'Trời tối bao nhiêu: RAIN_DIM, RAIN_COLOR trong SkyMood.ts.', 'Tiếng mưa: RAIN_GAIN trong AudioSFX.ts.'],
+    related: ['src/data/rainSpell.ts', 'src/engine/sandbox/SkyMood.ts', 'src/engine/systems/HordeCondition.ts', 'src/engine/systems/StatSheet.ts', 'src/engine/core/AudioSFX.ts'],
   },
   'src/engine/systems/HordeCondition.ts': {
     summary: 'Trạng thái tạm thời phủ lên cả bầy: đi chậm lại và nhận thêm sát thương. Một nơi ghi, SpawnSystem và CombatSystem đọc.',
@@ -1061,9 +1061,19 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/arenas.ts', 'src/engine/sandbox/arenaModel.ts', 'src/engine/sandbox/SandboxEngine.ts'],
   },
   'src/engine/sandbox/SerpentPreview.ts': {
-    summary: 'Bản bay thử của Thanh Mộc Giao Long, bật từ bảng Debug: lái rồng lượn quanh người chơi rồi lao cắt qua sân. Không gây và không nhận sát thương.',
-    tweaks: ['Số liệu bay nằm ở SERPENT_DRAGON trong serpentDragon.ts.', 'Vòng bay dẹt và lệch lên trên: ORBIT_DEPTH, ORBIT_SHIFT.', 'Tránh cột: AVOID_RADIUS, AVOID_STRENGTH.'],
-    related: ['src/engine/entities/SerpentDragon.ts', 'src/data/serpentDragon.ts', 'src/components/DebugPanel.tsx'],
+    summary: 'Bản bay thử của Thanh Mộc Giao Long, bật từ bảng Debug: lái rồng lượn quanh người chơi, lao cắt qua sân, lâu lâu ngẩng đầu gầm. Không gây và không nhận sát thương.',
+    tweaks: ['Số liệu bay nằm ở SERPENT_DRAGON trong serpentDragon.ts.', 'Vòng bay dẹt và lệch lên trên: ORBIT_DEPTH, ORBIT_SHIFT.', 'Tránh cột: AVOID_RADIUS, AVOID_STRENGTH.', 'Nhịp gầm: SERPENT_ROAR trong serpentDragon.ts. Chỉ gầm khi bay ngang màn hình: ROAR_FACING.'],
+    related: ['src/engine/entities/SerpentDragon.ts', 'src/engine/sandbox/SerpentStorm.ts', 'src/data/serpentDragon.ts', 'src/components/DebugPanel.tsx'],
+  },
+  'src/engine/sandbox/SerpentStorm.ts': {
+    summary: 'Nhịp của trời giông khi rồng có mặt: tối dần, chớp xa nháy hai nhịp, rồi tiếng sấm tới sau.',
+    tweaks: ['Số liệu nằm ở SERPENT_STORM trong serpentDragon.ts.', 'Kiểu nháy của chớp: PULSES, DECAY.'],
+    related: ['src/engine/sandbox/SkyMood.ts', 'src/engine/sandbox/SerpentPreview.ts', 'src/data/serpentDragon.ts'],
+  },
+  'src/engine/sandbox/SkyMood.ts': {
+    summary: 'Nơi duy nhất làm trời tối giữa ván: gộp mưa của Hoán Vũ và giông của rồng rồi chỉnh đèn, màu trời, sương, độ sáng của sân.',
+    tweaks: ['Trời tối bao nhiêu lúc mưa: RAIN_DIM, RAIN_COLOR.', 'Lúc rồng tới: SERPENT_STORM trong serpentDragon.ts.'],
+    related: ['src/engine/systems/RainSystem.ts', 'src/engine/sandbox/SerpentStorm.ts', 'src/engine/sandbox/GraphicsPipeline.ts', 'src/engine/sandbox/SandboxEngine.ts'],
   },
   'src/engine/sandbox/StoryFlow.ts': {
     summary: 'Luật của phần cốt truyện: cha nói đoạn nào, đoạn nào đã nghe, và khi nào bước qua cổng thôn.',

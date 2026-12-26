@@ -183,6 +183,8 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Boss', goal: 'Tuyệt kỹ Cửu U Diệt Thế: ở mốc máu nào, bao lâu, nhịp ra đòn, sát thương, kiệt sức', file: ENEMY_NUMBERS, symbols: ['enemies.cuu_u_yeu_vuong.phases'], note: 'Trường frenzy của từng giai đoạn: duration, beat, damage, rest. Hiện có ở mốc 50% và 25%. Quái nào có phases cũng thêm được.' },
   { group: 'Boss', goal: 'Rồng bay thử: dài, dày, uốn, đường bay', file: SERPENT, symbols: ['SERPENT_DRAGON', 'SERPENT_ART'], note: 'Bật bằng ô Rồng bay thử trong bảng Debug. Chưa phải boss thật.' },
   { group: 'Boss', goal: 'Uy áp quanh rồng: khói, sét, mắt, bụi, lá', file: SERPENT, symbols: ['SERPENT_AURA'], note: 'Không dùng màu đỏ, vì đỏ là màu báo đòn đánh.' },
+  { group: 'Boss', goal: 'Rồng gầm: bao lâu một lần, ngẩng đầu, sóng khí, rung màn hình, Long Châu loé', file: SERPENT, symbols: ['SERPENT_ROAR'], note: 'Chỉ là hình và tiếng, không gây sát thương.' },
+  { group: 'Boss', goal: 'Trời tối, ám xanh và chớp xa khi rồng có mặt', file: SERPENT, symbols: ['SERPENT_STORM'], note: 'light là nhân vật và quái, scenery là sân. Để light cao hơn cho dễ nhìn.' },
   { group: 'Boss', goal: 'Phản đạn mạnh, nhanh và xuyên bao nhiêu con', file: ENEMY_DATA, symbols: ['HORDE_COMBAT.reflect'], note: 'damage và speed nhân với chỉ số gốc của viên đạn.' },
   { group: 'Boss', goal: 'Chữ cảnh báo bao lâu, rơi cách bao xa, kết thúc chậm bao lâu', file: STAGE_DATA, symbols: ['BOSS_FLOW'] },
   { group: 'Boss', goal: 'Ảnh vẽ của boss: to nhỏ, ô nào là dáng nào, đỏ lên bao nhiêu khi nổi giận', file: 'src/data/enemySprites.ts', symbols: ['ENEMY_SPRITES'], note: 'Xoá mục của một con thì nó về hình pixel.' },

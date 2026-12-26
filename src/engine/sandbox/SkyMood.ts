@@ -1,0 +1,88 @@
+/**
+ * @file Trời tối đi giữa ván: gộp mưa của Hoán Vũ với giông của rồng rồi chỉnh đèn, màu trời, sương và độ sáng của sân ở một chỗ duy nhất.
+ * `RainSystem` và `SerpentStorm` báo mức của mình, `SandboxEngine` gọi `remember` sau khi đổi sân hoặc đổi ngày đêm.
+ */
+import * as THREE from 'three';
+import { SERPENT_STORM } from '../../data/serpentDragon';
+
+export interface SkyMoodContext {
+  sun: THREE.DirectionalLight;
+  skyLight: THREE.HemisphereLight;
+  /** Màu trời và màu sương. */
+  skies: readonly THREE.Color[];
+  /** Độ sáng của riêng cảnh vật so với bình thường. Nhân vật và quái không đổi theo. */
+  setExposure(scale: number): void;
+}
+
+/** Đèn còn lại chừng này lúc mưa to nhất, và nền ngả về màu này. */
+const RAIN_DIM = 0.55;
+const RAIN_COLOR = new THREE.Color(0x14262f);
+
+const { lerp } = THREE.MathUtils;
+
+export class SkyMood {
+  private rain = 0;
+  private gloom = 0;
+  private flash = 0;
+
+  // Mốc lúc trời quang.
+  private sunIntensity = 0;
+  private skyIntensity = 0;
+  private readonly clearSkies: readonly THREE.Color[];
+  /** Màu gốc của các đèn, cùng thứ tự với `lamps`. */
+  private readonly lamps: readonly THREE.Color[];
+  private readonly clearLamps: readonly THREE.Color[];
+
+  private readonly tint = new THREE.Color(SERPENT_STORM.tint);
+  private readonly stormSky = new THREE.Color(SERPENT_STORM.sky);
+  private readonly flashSky = new THREE.Color(SERPENT_STORM.flash.color);
+
+  constructor(private readonly context: SkyMoodContext) {
+    const { sun, skyLight, skies } = context;
+    this.clearSkies = skies.map((color) => color.clone());
+    this.lamps = [sun.color, skyLight.color, skyLight.groundColor];
+    this.clearLamps = this.lamps.map((color) => color.clone());
+  }
+
+  /** Lấy đèn và màu trời vừa đặt làm mốc lúc trời quang, rồi áp lại mưa và giông nếu đang có. */
+  remember(): void {
+    const { sun, skyLight, skies } = this.context;
+    this.sunIntensity = sun.intensity;
+    this.skyIntensity = skyLight.intensity;
+    this.clearSkies.forEach((color, i) => color.copy(skies[i]));
+    this.clearLamps.forEach((color, i) => color.copy(this.lamps[i]));
+    this.apply();
+  }
+
+  /** @param strength mưa nặng hạt bao nhiêu, 0..1 */
+  setRain(strength: number): void {
+    if (this.rain === strength) return;
+    this.rain = strength;
+    this.apply();
+  }
+
+  /**
+   * @param gloom trời tối vì giông bao nhiêu, 0..1
+   * @param flash chớp xa đang sáng bao nhiêu, 0..1
+   */
+  setStorm(gloom: number, flash: number): void {
+    if (this.gloom === gloom && this.flash === flash) return;
+    this.gloom = gloom;
+    this.flash = flash;
+    this.apply();
+  }
+
+  private apply(): void {
+    const { rain, gloom, flash } = this;
+    const { sun, skyLight, skies, setExposure } = this.context;
+    const { light, scenery, tintStrength, flash: bolt } = SERPENT_STORM;
+    const dim = lerp(1, RAIN_DIM, rain) * lerp(1, light, gloom);
+    sun.intensity = this.sunIntensity * (dim + flash * bolt.light);
+    skyLight.intensity = this.skyIntensity * (dim + flash * bolt.light);
+    for (let i = 0; i < this.lamps.length; i++) this.lamps[i].copy(this.clearLamps[i]).lerp(this.tint, gloom * tintStrength);
+    for (let i = 0; i < skies.length; i++) {
+      skies[i].copy(this.clearSkies[i]).lerp(RAIN_COLOR, rain * 0.7).lerp(this.stormSky, gloom).lerp(this.flashSky, flash * bolt.sky);
+    }
+    setExposure(lerp(1, scenery, gloom) + flash * bolt.scenery);
+  }
+}

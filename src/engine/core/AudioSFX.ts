@@ -10,7 +10,7 @@ import { VoicePlayer, type VoiceKind } from './VoicePlayer';
 export type SfxName = 'swing' | 'hurt' | 'clang' | 'step' | 'slam' | 'impact' | 'shoot' | 'warning' | 'slay' | 'wave' | 'perfect' | 'guardBreak' | 'dash' | 'pounce' | 'quake' | 'flyingSword' | 'lotus'
   | 'gem' | 'levelUp' | 'heal' | 'talisman' | 'thunder' | 'fireWheel' | 'finger' | 'fissure' | 'fireball' | 'seal' | 'soul' | 'dragon' | 'blink' | 'baguaBlast'
   | 'bossWarning' | 'bossRoar' | 'bossDash' | 'bloodShot' | 'spit' | 'victory' | 'defeat'
-  | 'champion' | 'pact' | 'freeze' | 'freezeBurst' | 'rain';
+  | 'champion' | 'pact' | 'freeze' | 'freezeBurst' | 'rain' | 'serpentRoar' | 'farThunder';
 
 /** Độ to khi mọi thanh âm lượng ở mức cao nhất. */
 const MASTER_GAIN = 0.5;
@@ -315,6 +315,20 @@ export class AudioSFX {
         this.playNoise({ filter: 'lowpass', from: 700, to: 60, duration: 0.5, gain: 0.8 });
         this.playTone({ type: 'sine', from: 82, to: 30, duration: 1.1, gain: 0.55 });
         this.playTone({ type: 'triangle', from: 330, to: 660, duration: 0.6, gain: 0.12, delay: 0.05 });
+        break;
+      case 'serpentRoar':
+        // Tiếng gầm dài của rồng: giọng trầm vút lên rồi kéo xuống, một giọng lệch cao độ cho gằn, trên nền gió rít.
+        this.playTone({ type: 'sawtooth', from: 62, to: 190, duration: 0.4, gain: 0.22 });
+        this.playTone({ type: 'sawtooth', from: 200, to: 44, duration: 1.35, gain: 0.3, delay: 0.25 });
+        this.playTone({ type: 'square', from: 147, to: 37, duration: 1.4, gain: 0.12, delay: 0.28 });
+        this.playTone({ type: 'sine', from: 70, to: 28, duration: 1.7, gain: 0.5, delay: 0.1 });
+        this.playNoise({ filter: 'bandpass', from: 420, to: 1500, duration: 0.5, gain: 0.5 });
+        break;
+      case 'farThunder':
+        // Sấm vọng từ xa: chỉ còn tiếng rền trầm, nhỏ hơn hẳn sấm của Thiên Phạt.
+        this.playNoise({ filter: 'lowpass', from: 260, to: 50, duration: 0.5, gain: 0.35 });
+        this.playTone({ type: 'sine', from: 58, to: 27, duration: 1.5, gain: 0.28 });
+        this.playTone({ type: 'sine', from: 44, to: 25, duration: 1.2, gain: 0.2, delay: 0.55 });
         break;
       case 'gem':
         this.playTone({ type: 'sine', from: 1050, to: 1400, duration: 0.09, gain: 0.09 });
