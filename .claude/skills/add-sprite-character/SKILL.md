@@ -50,6 +50,24 @@ Cách sửa:
 
 Mục `build` trong `spritesheet.json` ghi lại các tuỳ chọn đã dùng. Khi tạo lại một ảnh cũ, đọc mục này và dùng lại, nếu không những chỗ đã sửa tay sẽ mất.
 
+### Động tác vẽ riêng (tuỳ chọn)
+
+Ba ảnh 4 cột x 2 hàng, nền xanh lá, lưu vào `raw_sprites/`:
+
+| Ảnh | Nội dung | Prompt |
+| --- | --- | --- |
+| `<ten_anh>_chay.png` | 8 khung chạy. Chân phải chạm đất ở ô 1 và 5, vì tiếng bước và bụi chân đi theo hai mốc đó | `.prompt/create-run-8-frames.md` |
+| `<ten_anh>_dung_chem.png` | Ô 1 đứng, ô 2-8 chém. Đòn trúng ở ô 4 (`ANIMATION_TIMING.attack.hitFrame`). Có thể thiếu ảnh này | `.prompt/create-idle-slash.md` |
+| `<ten_anh>_do_trung_chieu.png` | Ô 1 đỡ, ô 2-3 trúng đòn, ô 4-7 niệm chiêu, ô 8 không dùng. Có thể thiếu ảnh này | `.prompt/create-guard-hit-cast.md` |
+
+Chạy sau bước xoá nền:
+
+```
+npm run sprites:actions -- <ten_anh> --run-height 191 --stand-height 210 --guard-height 194
+```
+
+Đủ ba ảnh thì sheet mới thay hẳn sheet 4x4; thiếu thì khung mới nối vào dưới và trạng thái còn thiếu dùng hình cũ. Script tự trỏ từng trạng thái tới khung của nó và ghi tâm người vào `anchors`. Dáng đứng và dáng đỡ chỉ cần một hình, 8 khung thở được uốn từ hình đó. Lúc nện chiêu xuống dùng lại khung chém thấp nhất. `build_spritesheet.py` xuất lại sheet 4x4, nên sau khi chạy nó phải chạy lại lệnh này với số trong mục `actions`.
+
 ## 3. Gắn vào nhân vật
 
 Trong preset ở `src/data/characterConfig.ts`:
@@ -63,7 +81,7 @@ spriteSheet: {
 ```
 
 - `flipDefault: true` nếu hình gốc quay mặt sang trái.
-- Không đo hay nhập toạ độ chân, tâm người, mũi kiếm: `measureFrames` trong `AssetRegistry.ts` tự đo từ ảnh.
+- Không đo hay nhập tay toạ độ chân, tâm người, mũi kiếm: `measureFrames` trong `AssetRegistry.ts` tự đo từ ảnh, trừ những ô `sprites:actions` đã ghi sẵn trong `anchors`.
 - Nhịp frame theo trạng thái đã có trong `CharacterAnimator.spriteFrame`. Không viết animation riêng cho từng ảnh.
 - Giữ lại sheet cũ của nhân vật. Muốn xoá thì hỏi trước.
 

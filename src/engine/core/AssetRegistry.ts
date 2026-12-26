@@ -101,6 +101,9 @@ function parseSheetData(raw: unknown): SpriteSheetData {
     rows,
     frameWidth: size(source.frameWidth, DEFAULT_SPRITE_SHEET.frameWidth),
     frameHeight: size(source.frameHeight, DEFAULT_SPRITE_SHEET.frameHeight),
+    anchors: Array.isArray(source.anchors)
+      ? source.anchors.map((value: unknown) => (typeof value === 'number' && value >= 0 && value <= 1 ? value : null))
+      : undefined,
     animations: {
       IDLE: clip('IDLE'),
       MOVE: clip('MOVE'),
@@ -113,7 +116,7 @@ function parseSheetData(raw: unknown): SpriteSheetData {
 }
 
 /** Đo vị trí nhân vật trong từng ô bằng kênh alpha, nên thay ảnh khác không phải sửa số nào trong code. */
-function measureFrames(image: CanvasImageSource, { cols, rows, frameWidth, frameHeight }: SpriteSheetData) {
+function measureFrames(image: CanvasImageSource, { cols, rows, frameWidth, frameHeight, anchors }: SpriteSheetData) {
   const canvas = document.createElement('canvas');
   canvas.width = cols * frameWidth;
   canvas.height = rows * frameHeight;
@@ -156,7 +159,8 @@ function measureFrames(image: CanvasImageSource, { cols, rows, frameWidth, frame
       }
     }
     frames.push({
-      anchorX: count > 0 ? sum / count / frameWidth : 0.5,
+      // Vũ khí hạ thấp làm lệch số đo, nên sheet có thể ghi sẵn tâm người.
+      anchorX: anchors?.[frame] ?? (count > 0 ? sum / count / frameWidth : 0.5),
       topX: (topX + 0.5) / frameWidth,
       topY: 1 - topY / frameHeight,
     });

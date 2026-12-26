@@ -66,6 +66,7 @@ import { DamageNumbers } from './DamageNumbers';
 import { GraphicsPipeline } from './GraphicsPipeline';
 import { LoadingFlow } from './LoadingFlow';
 import { PlayerActions } from './PlayerActions';
+import { SerpentPreview } from './SerpentPreview';
 import { connectRunFeedback } from './runFeedback';
 import { loadChoice, RunFlow } from './RunFlow';
 import { StoryFlow } from './StoryFlow';
@@ -131,6 +132,7 @@ export class SandboxEngine {
   private readonly bagua: BaguaSystem;
   private readonly freezeSpell: FreezeSystem;
   private readonly rain: RainSystem;
+  private readonly serpent: SerpentPreview;
   private readonly horde = new HordeCondition();
   private readonly skyLight = new THREE.HemisphereLight();
   private readonly background = new THREE.Color();
@@ -335,9 +337,10 @@ export class SandboxEngine {
       freezeSpell: this.freezeSpell,
       rain: this.rain,
     });
+    this.serpent = new SerpentPreview({ player, arena, onChange: (isActive) => bus.emit('serpent:change', { isActive }) });
     this.systems = [
       this.barrier, this.spawner, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, frenzy, this.tribulation, this.bullets, this.combat, this.actions,
-      this.skills, this.dragon, this.bagua, this.freezeSpell, this.rain, this.pickups, this.items, this.chests,
+      this.skills, this.dragon, this.bagua, this.freezeSpell, this.rain, this.pickups, this.items, this.chests, this.serpent,
     ];
     this.intro = new BossIntro(bus, () => this.input.clearPresses());
     this.run = new RunFlow({
@@ -431,6 +434,7 @@ export class SandboxEngine {
         if (isImmortal) this.run.markAssisted();
         bus.emit('immortal:change', { isImmortal });
       }),
+      bus.on('cmd:serpent', ({ isActive }) => this.serpent.setActive(isActive && this.run.isRunning)),
       bus.on('cmd:settings', (settings) => this.setSettings(settings)),
       bus.on('cmd:slot', ({ slot }) => this.run.selectSlot(slot)),
       bus.on('cmd:slot-delete', ({ slot }) => this.run.deleteSlot(slot)),
@@ -751,7 +755,7 @@ export class SandboxEngine {
 
     this.scene.add(
       this.arena.group, this.village.group, this.barrier.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
-      this.skills.object, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.bullets.mesh, this.pickups.group, this.items.group, this.chests.mesh, this.numbers.mesh,
+      this.skills.object, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.bullets.mesh, this.pickups.group, this.items.group, this.chests.mesh, this.numbers.mesh, this.serpent.group,
     );
     this.updateCamera(1);
   }
@@ -884,6 +888,7 @@ export class SandboxEngine {
     this.bus.emit('village:change', null);
     this.bus.emit('dialogue:change', null);
     this.bus.emit('immortal:change', { isImmortal: this.player.isImmortal });
+    this.bus.emit('serpent:change', { isActive: this.serpent.isActive });
     this.run.emitFlow();
     this.bus.emit('fog:change', { isEnabled: this.view.isFogEnabled });
     this.bus.emit('sprite-effects:change', { isEnabled: this.vfx.isSpriteEnabled });

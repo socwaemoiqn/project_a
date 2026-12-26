@@ -4,6 +4,36 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.66.0 - 2026-12-26 11:34 - Vương Lâm đỡ đòn, trúng đòn và tung chiêu mới
+
+- [Giao diện] Phàm Nhân có dáng mới khi đỡ đòn, trúng đòn và tung chiêu: khiên giơ ngang mặt, trúng đòn thì bật ngửa ra sau, tung chiêu thì dựng kiếm vận khí rồi nện xuống. Từ nay mọi động tác cùng một kiểu vẽ.
+- [Công cụ dev] Lệnh npm run sprites:actions ghép thêm ảnh đỡ đòn, trúng đòn và tung chiêu. Đủ ba ảnh thì bỏ các hình 4x4 cũ khỏi sheet.
+
+## 0.65.0 - 2026-12-26 11:30 - Uy áp quanh rồng bay thử
+
+- [Công cụ dev] Rồng bay thử có mắt rực lửa kéo vệt sáng, mây giông quấn quanh thân và lôi điện chạy từ đuôi lên đầu.
+- [Công cụ dev] Bóng rồng đậm và rộng hơn, bụi và lá trên sân bị cuốn theo đường bay.
+
+## 0.64.1 - 2026-12-26 11:20 - Rồng bay thử mượt và uốn mạnh hơn
+
+- [Công cụ dev] Rồng bay thử đổi hướng không còn khựng: đầu xoay dần quanh cổ thay vì lật ngay, thân lăn đều, vào cua mềm và tự bẻ lái tránh cột.
+- [Công cụ dev] Rồng dài 13 thay cho 10 đơn vị, uốn lượn rộng và nhiều khúc hơn.
+
+## 0.64.0 - 2026-12-26 11:18 - Vương Lâm đứng và chém mượt hơn
+
+- [Giao diện] Phàm Nhân có dáng đứng mới, thở nhẹ và dải băng đầu lay. Nhát chém có 7 khung thay cho 4, hai chân trụ vững.
+- [Công cụ dev] Lệnh npm run sprites:actions ghép cả ảnh chạy, đứng và chém, thay cho sprites:run. File spritesheet.json ghi được tâm người của từng ô.
+
+## 0.63.0 - 2026-12-26 11:09 - Rồng Thanh Mộc Giao Long bay thử
+
+- [Công cụ dev] Bảng Debug có ô Rồng bay thử: Thanh Mộc Giao Long lượn quanh người chơi và lao cắt qua sân, thân uốn liền theo đường bay. Chỉ để xem hình, chưa có máu và đòn đánh.
+- [Công cụ dev] Script scripts/build-dragon-art.mjs cắt ảnh rồng thành thân lặp lại được, vây, đầu, chân, mây và Long Châu.
+
+## 0.62.0 - 2026-12-26 10:58 - Vương Lâm chạy mượt hơn
+
+- [Giao diện] Phàm Nhân có động tác chạy mới, 8 khung thay cho 4: hai chân đổi bước rõ ràng, kiếm đưa ra sau lưng.
+- [Công cụ dev] Lệnh npm run sprites:run ghép động tác chạy 8 khung vào sprite sheet của một nhân vật.
+
 ## 0.61.0 - 2026-12-26 01:18 - Sân đấu có chất liệu, mũi tên chỉ đường
 
 - [Giao diện] Đá, gỗ, mái ngói, cỏ và cây ở Hậu sơn và Rừng gần thôn có vân nổi, cỏ và cây lay theo gió. Linh khí bay lơ lửng quanh nhân vật.

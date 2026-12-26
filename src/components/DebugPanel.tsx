@@ -1,5 +1,5 @@
 /**
- * @file Nút Debug và các công cụ thử: trạng thái, FPS, gọi boss và tinh anh, bất tử, đổi nhân vật.
+ * @file Nút Debug và các công cụ thử: trạng thái, FPS, gọi boss và tinh anh, bất tử, rồng bay thử, đổi nhân vật.
  * Chứa `AnimationInspector` và `CameraPanel`. Gửi lệnh `cmd:*` cho engine; lệnh làm ván dễ đi thì ván đó không tính kỷ lục.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -45,6 +45,7 @@ function RunTools({ bus, strings }: DebugPanelProps) {
   const [status, setStatus] = useState<EngineEvents['state:change']>({ state: 'IDLE', subState: 'NONE', previous: 'IDLE' });
   const [preset, setPreset] = useState<PresetId>(DEFAULT_PRESET);
   const [isImmortal, setIsImmortal] = useState(false);
+  const [isSerpentActive, setIsSerpentActive] = useState(false);
   const progressBar = useRef<HTMLDivElement>(null);
   const progressText = useRef<HTMLSpanElement>(null);
   const telemetryText = useRef<HTMLParagraphElement>(null);
@@ -55,6 +56,7 @@ function RunTools({ bus, strings }: DebugPanelProps) {
       bus.on('state:change', setStatus, replay),
       bus.on('preset:change', (event) => setPreset(event.preset), replay),
       bus.on('immortal:change', (event) => setIsImmortal(event.isImmortal), replay),
+      bus.on('serpent:change', (event) => setIsSerpentActive(event.isActive), replay),
       // Dữ liệu liên tục: ghi thẳng vào DOM, không re-render.
       bus.on('telemetry', ({ progress, fps, drawCalls, activeLoops }) => {
         if (progressBar.current) progressBar.current.style.transform = `scaleX(${progress.toFixed(3)})`;
@@ -97,6 +99,17 @@ function RunTools({ bus, strings }: DebugPanelProps) {
           }}
         />
         {strings.immortal}
+      </label>
+      <label className="toggle" onMouseDown={keepGameFocus}>
+        <input
+          type="checkbox"
+          checked={isSerpentActive}
+          onChange={(event) => {
+            bus.emit('cmd:serpent', { isActive: event.target.checked });
+            event.currentTarget.blur();
+          }}
+        />
+        {strings.serpentPreview}
       </label>
       <div className="row presets" role="group" aria-label={strings.character}>
         {PRESET_IDS.map((id) => (
