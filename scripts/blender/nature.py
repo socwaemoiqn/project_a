@@ -1,4 +1,4 @@
-"""Cây, đá, bụi rậm, cỏ và thân cây đổ dùng chung cho các sân ngoài trời (forest.py, village.py).
+"""Cây, đá, bụi rậm, cỏ và thân cây đổ dùng chung cho các sân ngoài trời (forest.py, village.py, spring.py).
 Mọi hàm vẽ vào năm mesh bên dưới và lấy số ngẫu nhiên từ R; sân khác muốn dáng khác thì gọi R.seed."""
 import math, random
 from common import *

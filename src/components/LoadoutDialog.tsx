@@ -1,11 +1,11 @@
 /**
  * @file Bảng chọn bộ kỹ năng trước màn: thanh các ô đang mang ở trên, lưới kỹ năng chia hai tab bên trái, khung chi tiết bên phải.
- * Mở từ `MenuScreens`. Gửi `cmd:loadout` và `cmd:skills`; `RunFlow` giữ lựa chọn, bỏ thứ còn khoá và lưu khi vào ván.
+ * Mở từ `MenuScreens` và `StageDialog`. Ải Luyện tập có bộ riêng (`isPractice`), chọn được cả thứ chưa mở. Gửi `cmd:loadout` và `cmd:skills`; `RunFlow` giữ lựa chọn, bỏ thứ còn khoá và lưu khi vào ván.
  * Rê chuột chỉ để xem thử ở `SkillInspector`; bấm chuột là trang bị hoặc gỡ, chạm tay thì chỉ chọn để xem rồi dùng nút trong khung.
  */
 import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import type { Strings } from '../data/locale';
-import { SKILL_BAG_SIZE, SKILL_IDS, SKILLS, SLOTTED_SPECIAL_IDS, SPECIAL_SLOT_LEVELS, type SkillId, type SlottedSpecialId } from '../data/skills';
+import { PRACTICE_SLOT_LEVELS, SKILL_BAG_SIZE, SKILL_IDS, SKILLS, SLOTTED_SPECIAL_IDS, SPECIAL_SLOT_LEVELS, type SkillId, type SlottedSpecialId } from '../data/skills';
 import type { CollectibleId } from '../data/unlocks';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import { Dialog } from './Dialog';
@@ -20,6 +20,8 @@ interface LoadoutDialogProps {
   bus: EventBus;
   strings: Strings;
   kit: EngineEvents['loadout:change'];
+  /** Đang chọn bộ của ải Luyện tập. */
+  isPractice: boolean;
   initialFocus: LoadoutFocus;
   onClose: () => void;
 }
@@ -28,7 +30,11 @@ interface LoadoutDialogProps {
 export const SLOT_LABELS = ['E', 'R'] as const;
 const PANEL_ID = 'loadout-skills';
 
-export function LoadoutDialog({ bus, strings, kit: { loadout, skills, unlocked }, initialFocus, onClose }: LoadoutDialogProps) {
+export function LoadoutDialog({ bus, strings, kit, isPractice, initialFocus, onClose }: LoadoutDialogProps) {
+  const { loadout, skills } = isPractice ? kit.practice : kit;
+  const bagSize = isPractice ? SKILL_IDS.length : SKILL_BAG_SIZE;
+  const slotLevels = isPractice ? PRACTICE_SLOT_LEVELS : SPECIAL_SLOT_LEVELS;
+  const isUnlocked = (id: CollectibleId): boolean => isPractice || kit.unlocked.includes(id);
   const [tab, setTab] = useState<'bag' | 'special'>(initialFocus === 'bag' ? 'bag' : 'special');
   /** Ô sẽ nhận chiêu được bấm ở tab kỹ năng đặc biệt. */
   const [slot, setSlot] = useState<0 | 1>(initialFocus === 'bag' ? 0 : initialFocus);
@@ -41,20 +47,20 @@ export function LoadoutDialog({ bus, strings, kit: { loadout, skills, unlocked }
   const [isOpened, setIsOpened] = useState(false);
   useEffect(() => setIsOpened(true), []);
 
-  const isFull = skills.length >= SKILL_BAG_SIZE;
-  const spare = SKILL_IDS.filter((id) => unlocked.includes(id) && !skills.includes(id));
-  const setSkills = (next: readonly SkillId[]): void => bus.emit('cmd:skills', { skills: next });
+  const isFull = skills.length >= bagSize;
+  const spare = SKILL_IDS.filter((id) => isUnlocked(id) && !skills.includes(id));
+  const setSkills = (next: readonly SkillId[]): void => bus.emit('cmd:skills', { skills: next, isPractice });
 
   const equipSpecial = (id: SlottedSpecialId): void => {
     const other = loadout[1 - slot];
     // Chiêu đang ở ô kia thì hai ô đổi chỗ, nên không bao giờ trùng nhau.
     const kept = other === id ? loadout[slot] : other;
-    bus.emit('cmd:loadout', { loadout: slot === 0 ? [id, kept] : [kept, id] });
+    bus.emit('cmd:loadout', { loadout: slot === 0 ? [id, kept] : [kept, id], isPractice });
   };
 
   /** Việc làm được với một kỹ năng lúc này, dùng chung cho thẻ trong lưới và nút ở khung chi tiết. */
   const actionOf = (id: CollectibleId): InspectorAction => {
-    if (!unlocked.includes(id)) return { label: strings.locked };
+    if (!isUnlocked(id)) return { label: strings.locked };
     if (isSpecial(id)) {
       const label = (loadout[slot] === id ? strings.equippedAt : strings.equipTo).replace('{key}', SLOT_LABELS[slot]);
       return loadout[slot] === id ? { label } : { label, run: () => equipSpecial(id) };
@@ -82,7 +88,7 @@ export function LoadoutDialog({ bus, strings, kit: { loadout, skills, unlocked }
   const shown = preview ?? selected;
   const shownSlot = isSpecial(shown) ? loadout.indexOf(shown) : -1;
   const list: readonly CollectibleId[] = tab === 'bag' ? SKILL_IDS : SLOTTED_SPECIAL_IDS;
-  const hint = tab === 'special' ? strings.loadoutHint.replace('{key}', SLOT_LABELS[slot]) : isFull ? strings.bagFull : strings.bagHint;
+  const hint = tab === 'special' ? strings.loadoutHint.replace('{key}', SLOT_LABELS[slot]) : isPractice ? strings.practiceBag : isFull ? strings.bagFull : strings.bagHint;
 
   return (
     <Dialog title={strings.loadout} closeLabel={strings.close} onClose={onClose} isWide>
@@ -112,9 +118,9 @@ export function LoadoutDialog({ bus, strings, kit: { loadout, skills, unlocked }
               onRemove={skills.length === 1 ? undefined : () => setSkills(skills.filter((other) => other !== id))}
             />
           ))}
-          {Array.from({ length: SKILL_BAG_SIZE - skills.length }, (_, index) => <span key={index} className="loadout-tile" data-empty />)}
+          {Array.from({ length: bagSize - skills.length }, (_, index) => <span key={index} className="loadout-tile" data-empty />)}
         </div>
-        <span key={refusals} className="loadout-count" data-refused={refusals > 0 || undefined}>{skills.length}/{SKILL_BAG_SIZE}</span>
+        <span key={refusals} className="loadout-count" data-refused={refusals > 0 || undefined}>{skills.length}/{bagSize}</span>
         <div className="loadout-tools">
           <button type="button" disabled={isFull || spare.length === 0} onClick={() => setSkills([...skills, ...spare])}>{strings.autoFill}</button>
           <button type="button" disabled={skills.length === 1} onClick={() => setSkills([])}>{strings.resetBag}</button>
@@ -131,7 +137,7 @@ export function LoadoutDialog({ bus, strings, kit: { loadout, skills, unlocked }
           />
           <ul key={tab} id={PANEL_ID} className="skill-grid" role="tabpanel" aria-label={hint} onPointerLeave={() => setPreview(null)}>
             {list.map((id, index) => {
-              const isLocked = !unlocked.includes(id);
+              const isLocked = !isUnlocked(id);
               const isEquipped = isSpecial(id) ? loadout.includes(id) : skills.includes(id);
               const isShared = !isSpecial(id) && partnersOf(id, skills).length > 0;
               return (
@@ -164,8 +170,8 @@ export function LoadoutDialog({ bus, strings, kit: { loadout, skills, unlocked }
         <SkillInspector
           id={shown}
           strings={strings}
-          isLocked={!unlocked.includes(shown)}
-          note={shownSlot >= 0 ? `${strings.key} ${SLOT_LABELS[shownSlot]} · ${strings.unlocksAt} ${SPECIAL_SLOT_LEVELS[shownSlot]}` : undefined}
+          isLocked={!isUnlocked(shown)}
+          note={shownSlot >= 0 ? `${strings.key} ${SLOT_LABELS[shownSlot]}${slotLevels[shownSlot] > 1 ? ` · ${strings.unlocksAt} ${slotLevels[shownSlot]}` : ''}` : undefined}
           partners={isSpecial(shown) ? [] : partnersOf(shown, skills)}
           action={actionOf(shown)}
         />

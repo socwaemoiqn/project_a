@@ -6,15 +6,19 @@ Dựa theo Tiên Nghịch, nhân vật chính là Vương Lâm. Người dùng �
 
 ## Năm chương
 
-| Chương | Cảnh giới | Chuyện chính | Nơi nghỉ | Nơi đánh | Phản diện và boss |
+| Chương | Cảnh giới theo truyện | Chuyện chính | Nơi nghỉ | Nơi đánh | Phản diện và boss |
 | --- | --- | --- | --- | --- | --- |
-| 1. Phàm nhân cầu đạo | Ngưng Khí | Vào Hằng Nhạc phái, được Thiên Nghịch Châu, gặp Tư Đồ Nam | Thôn nhà, sơn môn | Rừng, hậu sơn | Yêu thú giữ núi, đồng môn chèn ép |
+| 1. Phàm nhân cầu đạo | Ngưng Khí | Vào Hằng Nhạc phái, được Thiên Nghịch Châu, gặp Tư Đồ Nam | Thôn nhà, sơn môn | Rừng, sơn môn, hậu sơn, linh mạch (đề xuất) | Đồng môn chèn ép, Cửu U Yêu Vương, Thanh Mộc Giao Long (đề xuất) |
 | 2. Huyết cừu | Trúc Cơ | Gia tộc bị Đằng gia tàn sát | Phường thị | Vùng truy sát | Cao thủ Đằng gia |
 | 3. Cổ Thần Chi Địa | Kết Đan | Nhận truyền thừa Cổ Thần | Trại tu sĩ | Di tích nhiều tầng | Thủ hộ cổ thú |
 | 4. Tu Ma Hải | Nguyên Anh | Gặp Lý Mộ Uyển | Thành giữa biển sương | Tu Ma Hải | Ma đầu, hải thú |
 | 5. Trở về | Hoá Thần | Về Chu Tước quốc báo thù | Chu Tước quốc | Đất Đằng gia | Đằng Hoá Nguyên |
 
+Cột cảnh giới chỉ để tham khảo. Từ ngày 2026-12-26, trong game cảnh giới tách khỏi cốt truyện: người chơi tự lên, và lời thoại không nói chắc nhân vật đang ở cảnh giới nào.
+
 Phản diện thay đổi theo từng mốc. Không có một kẻ địch chung cho cả truyện.
+
+Mỗi chương có rất nhiều trận đấu (người dùng chốt ngày 2026-12-26). Danh sách ải của Chương 1 ở [kich-ban-chuong-1.md](kich-ban-chuong-1.md).
 
 ## NPC trong thôn và trấn
 

@@ -62,6 +62,7 @@ export function GameTips({ bus, strings }: GameTipsProps) {
     const queue: Notice[] = [];
     const seen = new Set<TipId>();
     let slots: SpecialLoadout = DEFAULT_LOADOUT;
+    let slotLevels = SPECIAL_SLOT_LEVELS;
     /** Lần cuối mỗi chiêu còn đang hồi hoặc còn khoá. */
     const busyAt: Partial<Record<SpecialSkillId, number>> = {};
 
@@ -123,7 +124,7 @@ export function GameTips({ bus, strings }: GameTipsProps) {
     };
 
     const subscriptions = [
-      bus.on('loadout:change', (event) => { slots = event.loadout; }, { replay: true }),
+      bus.on('loadout:change', (event) => { slots = event.loadout; slotLevels = event.slotLevels; }, { replay: true }),
       bus.on('hp:change', ({ hp, maxHp }) => { isLowHp = hp / maxHp <= LOW_HP_RATIO; }, { replay: true }),
       bus.on('champion:appeared', () => { hasChampion = true; }),
       bus.on('boss:crush', () => {
@@ -138,7 +139,7 @@ export function GameTips({ bus, strings }: GameTipsProps) {
         current = event;
         // Ván được đặt lại thì cấp tụt về 1.
         if (event.level < before) restart();
-        SPECIAL_SLOT_LEVELS.forEach((level, slot) => {
+        slotLevels.forEach((level, slot) => {
           if (isEnabled.current.unlock && before < level && event.level >= level) queue.push({ kind: 'unlock', special: slots[slot] });
         });
         if (isEnabled.current.tip && before < CARD_BATCH.fromLevel && event.level >= CARD_BATCH.fromLevel) queue.push({ kind: 'tip', id: 'cards' });
@@ -152,7 +153,7 @@ export function GameTips({ bus, strings }: GameTipsProps) {
         const level = current?.level ?? 1;
         for (const id of ['slam', ...slots] as const) {
           const slot = slots.findIndex((other) => other === id);
-          const isLocked = slot >= 0 && level < SPECIAL_SLOT_LEVELS[slot];
+          const isLocked = slot >= 0 && level < slotLevels[slot];
           if (isLocked || specialCooldowns[id] > 0 || busyAt[id] === undefined) busyAt[id] = now;
         }
         const isTense = isLowHp || hasBoss;

@@ -2,6 +2,8 @@
 
 Ngày 2026-12-24. Người dùng đã chốt cách chia và các file phase đã sửa theo. File này giữ lại lý do và chỗ tra cứu. "Phase 9" và "Phase 11" ở đây là bản cũ, trước khi chia.
 
+> Một phần đã thay đổi ngày 2026-12-26: độ kiếp và bản đầu của Tâm ma nay ở [Phase 9A](phase-09a-tien-tu-luyen.md). Số liệu dưới đây giữ nguyên như lúc phân tích.
+
 ## Kết luận
 
 Hai phase có 64 mục, trong khi Chương 1 chỉ cần khoảng 40 mục. 24 mục còn lại nên làm sau khi Chương 1 chơi được. Cả hai phase được tách nhỏ, vì mỗi phase cũ chứa nhiều hệ thống không phụ thuộc nhau.

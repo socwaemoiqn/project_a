@@ -25,6 +25,7 @@
 - [ ] Bốn phẩm chất, có số dòng thuộc tính tăng dần. Dòng thuộc tính bốc ngẫu nhiên trong khoảng cho trước, và món tốt nhất của cả ba ô không vượt phần trang bị trong trần sức mạnh của Phase 9A.
 - [ ] Mỗi món lưu mã mẫu, phẩm chất, cấp cường hoá và các dòng đã bốc. Cấp cường hoá luôn là 0 cho tới Phase 13, lưu sẵn để khỏi phải nâng cấp bản lưu.
 - [ ] Công thức giá bán tính từ phẩm chất và chỉ số, nằm một chỗ trong dữ liệu. Phase 11 tính giá mua từ chính công thức này.
+- [ ] Chỉ số mới làm dòng thuộc tính: sát thương theo loại đòn, linh lực tối đa, thời gian đỡ hoàn hảo, theo [chi-so-nhan-vat.md](chi-so-nhan-vat.md).
 
 ### 2. Túi trữ vật
 - [ ] Màn hình dạng danh sách dùng chung, theo thiết kế ở dưới.
@@ -79,7 +80,7 @@ Dùng cho: rương nhiều tầng (6), đồ rơi (9B), hàng trong shop (11), �
 | --- | --- |
 | Số ô trang bị | 3 ô trước, thêm sau khi thấy vui |
 | Trang bị có đổi hình nhân vật không | Chưa. Vương Lâm đang dùng sprite sheet nguyên người, nên đổi từng món phải vẽ lại cả bộ ảnh |
-| Trang bị pháp kiếm có đổi kỹ năng khởi đầu không | Có, đây là cách rẻ để mỗi ván khác nhau |
+| Trang bị pháp kiếm có cho sẵn một kỹ năng thường khi vào trận không | Bàn lại. Từ bản 0.85.0 người chơi vào trận không có kỹ năng thường nào |
 | Túi đầy lúc kết thúc ván thì sao | Bảng tổng kết cho đổi lấy món trong túi. Món không lấy thì tự bán, để không mất trắng |
 
 ## Backlog của phase

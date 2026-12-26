@@ -1,6 +1,6 @@
 /**
- * @file Cốt truyện đi lại được: thôn nhà Vương Lâm (`VILLAGE`), người trong thôn (`NPCS`) và mọi đoạn thoại (`DIALOGUES`, đủ tiếng Việt và tiếng Anh).
- * `StoryFlow` chọn đoạn thoại và gửi đi, `VillageScene` vẽ người, `DialogueBox` hiện chữ. Phim mở đầu nằm ở prologue.ts.
+ * @file Cốt truyện đi lại được: thôn nhà Vương Lâm (`VILLAGE`), người trong thôn (`NPCS`, và Tư Đồ Nam trong viên châu ở `PEARL`) và mọi đoạn thoại (`DIALOGUES`, đủ tiếng Việt và tiếng Anh).
+ * `StoryFlow` chọn đoạn thoại và gửi đi, `VillageScene` vẽ người, `DialogueBox` hiện chữ. Các đoạn phim nằm ở films.ts.
  */
 import type { ArenaId } from './arenas';
 import type { Lang } from './locale';
@@ -10,7 +10,7 @@ import type { StageId } from './stages';
 export type Destination = StageId | 'village';
 
 /** Những gì đã trải qua trong cốt truyện, lưu trong ô lưu. Đổi mã thì phải thêm bước nâng cấp ở `SaveStore`. */
-export const STORY_FLAGS = ['prologue', 'father_intro', 'forest_won', 'father_won'] as const;
+export const STORY_FLAGS = ['prologue', 'father_intro', 'forest_won', 'father_won', 'situ_omen', 'film_co_dam', 'situ_dragon'] as const;
 export type StoryFlag = (typeof STORY_FLAGS)[number];
 
 /** Người chơi chọn thôn là ngày hay đêm. `story`: chiều lúc mới vào truyện, tối sau khi có `NIGHT_FLAG`. */
@@ -47,7 +47,9 @@ export const GOAL_ARROW = {
   fade: { full: 7, gone: 3 },
 } as const;
 
-export type NpcId = 'father';
+/** `situ_nan` là Tư Đồ Nam, hiện ra bằng viên châu phát sáng và mở trang Tu luyện. Mã nào có bảng dáng thì nằm ở `SpriteNpcId`. */
+export type NpcId = SpriteNpcId | 'situ_nan';
+export type SpriteNpcId = 'father';
 
 export interface NpcDefinition {
   /** Bảng dáng do `npm run sprites:poses` tạo: mỗi hàng bốn ô. */
@@ -71,7 +73,7 @@ export interface NpcDefinition {
 /** Một nhát rìu: ngắm, giơ cao, bổ xuống, chạm gỗ, nhấc lên. */
 const CHOP = [8, 8, 8, 9, 9, 9, 9, 9, 10, 11, 11, 11, 11, 12, 12];
 
-export const NPCS: Readonly<Record<NpcId, NpcDefinition>> = {
+export const NPCS: Readonly<Record<SpriteNpcId, NpcDefinition>> = {
   father: {
     sheet: 'assets/npcs/cha.webp', rows: 4,
     scale: 2.6, ground: 0.024,
@@ -82,14 +84,48 @@ export const NPCS: Readonly<Record<NpcId, NpcDefinition>> = {
   },
 };
 
+/** Truyền tống trận ở sân giữa thôn: đứng vào thì mở được bảng Chọn Ải. Hình vẽ bằng code ở `TeleportArray`. */
+export const PORTAL = {
+  position: { x: 0, z: 5 },
+  /** Bán kính trận, cũng là tầm mở được bảng. */
+  radius: 2.3,
+  color: 0x7fdcff, opacity: 0.8, spin: 0.22,
+  /** Cột sáng ở giữa: cao bao nhiêu và đậm bao nhiêu. */
+  beam: 3.4, beamOpacity: 0.3,
+} as const;
+
+/** Viên châu của Tư Đồ Nam trong sân nhà. Hình vẽ bằng code ở `SpiritPearl`. Độ dài theo đơn vị world. */
+export const PEARL = {
+  position: { x: -14.2, z: -8.6 },
+  /** Tâm viên châu cao bao nhiêu, to bao nhiêu, và quầng sáng to gấp mấy lần nó. */
+  height: 1.15, size: 0.68, halo: 3.6, haloColor: 0x7ff0dc,
+  /** Nhấp nhô bao nhiêu và nhanh chậm, radian mỗi giây. */
+  bob: 0.1, speed: 1.7,
+  /** Đốm linh khí bay quanh: số đốm, bán kính quỹ đạo, cỡ. */
+  motes: 5, orbit: 0.72, moteSize: 0.13,
+  /** Người chơi không đứng gần hơn `radius`, và trong `talkRange` thì mở được trang Tu luyện. */
+  radius: 0.35, talkRange: 2.2,
+} as const;
+
 export type SpeakerId = NpcId | 'wang_lin';
 
-export const SPEAKERS: Readonly<Record<SpeakerId, { name: Readonly<Record<Lang, string>>; portrait: string }>> = {
-  father: { name: { vi: 'Vương Thiên Thủy', en: 'Wang Tianshui' }, portrait: 'assets/npcs/cha-portrait.webp' },
+export interface Speaker {
+  name: Readonly<Record<Lang, string>>;
+  /** Vai trò, hiện nhỏ cạnh tên. Bỏ trống thì chỉ hiện tên. */
+  role?: Readonly<Record<Lang, string>>;
+  portrait: string;
+}
+
+/** Chữ trong khung thoại chạy ra bao nhiêu ký tự mỗi giây. */
+export const DIALOGUE_SPEED = 60;
+
+export const SPEAKERS: Readonly<Record<SpeakerId, Speaker>> = {
+  father: { name: { vi: 'Vương Thiên Thủy', en: 'Wang Tianshui' }, role: { vi: 'Cha · Thợ mộc trong thôn', en: 'Father · Village carpenter' }, portrait: 'assets/npcs/cha-portrait.webp' },
+  situ_nan: { name: { vi: 'Tư Đồ Nam', en: 'Situ Nan' }, role: { vi: 'Tàn hồn trong viên châu', en: 'Remnant soul in the pearl' }, portrait: 'assets/npcs/tu_do_nam-portrait.svg' },
   wang_lin: { name: { vi: 'Vương Lâm', en: 'Wang Lin' }, portrait: 'assets/npcs/vuong_lam-portrait.webp' },
 };
 
-export type DialogueId = 'father_intro' | 'father_waiting' | 'father_lost' | 'father_won' | 'father_after';
+export type DialogueId = 'father_intro' | 'father_waiting' | 'father_lost' | 'father_won' | 'father_after' | 'situ_omen' | 'situ_dragon';
 
 export interface DialogueLine extends Readonly<Record<Lang, string>> {
   who: SpeakerId;
@@ -128,6 +164,25 @@ export const DIALOGUES: Readonly<Record<DialogueId, Dialogue>> = {
       { who: 'father', vi: 'Cả thôn nghe tiếng nó gục. Đường lên núi thông rồi.', en: 'The whole village heard it fall. The road up the mountain is open.' },
       { who: 'wang_lin', vi: 'Vậy con đi đây, thưa cha.', en: 'Then I will be going, Father.' },
       { who: 'father', vi: 'Đi đi. Nhớ viết thư cho mẹ con.', en: 'Go on. And remember to write to your mother.' },
+    ],
+  },
+  // Sau khi thắng Hậu sơn, dẫn sang ải Linh Mạch Cổ Đàm.
+  situ_omen: {
+    flag: 'situ_omen',
+    lines: [
+      { who: 'situ_nan', vi: 'Tiểu tử, ngươi có nghe thấy không? Dưới núi có thứ gì đang thở.', en: 'Boy, do you hear that? Something is breathing beneath the mountain.' },
+      { who: 'wang_lin', vi: 'Yêu Vương đã chết rồi mà.', en: 'But the Demon King is dead.' },
+      { who: 'situ_nan', vi: 'Nó chết, nhưng yêu khí của nó đã ngấm xuống linh mạch. Thứ ngủ dưới đó sắp tỉnh.', en: 'Dead, yes, but its demonic energy has seeped into the spirit vein. What sleeps down there is about to wake.' },
+      { who: 'wang_lin', vi: 'Là thứ gì?', en: 'What is it?' },
+      { who: 'situ_nan', vi: 'Một con giao long. Lão phu ngày trước gặp nó cũng phải đi đường vòng.', en: 'A flood dragon. In my day, even I took the long way around it.' },
+    ],
+  },
+  situ_dragon: {
+    flag: 'situ_dragon',
+    lines: [
+      { who: 'situ_nan', vi: 'Nó cho ngươi Giáng Long Chưởng? Hừ, lão phu xin nó ba lần nó còn không cho.', en: 'It gave you the Dragon Subduing Palm? Hmph. I asked three times and it refused me.' },
+      { who: 'wang_lin', vi: 'Tiền bối cũng từng thua nó?', en: 'So you lost to it too, senior?' },
+      { who: 'situ_nan', vi: 'Nói nhiều. Đi luyện công đi.', en: 'You talk too much. Go and train.' },
     ],
   },
   father_after: {

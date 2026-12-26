@@ -11,7 +11,7 @@ import { ENEMY_LOOKS, enemyKey } from './enemyArt';
 export type EnemyPortraits = Readonly<Record<EnemyId, string> & Partial<Record<ChampionId, string>>>;
 
 /** Cạnh của hình, tính bằng pixel. */
-const SIZE = 112;
+const SIZE = 224;
 const ALPHA_THRESHOLD = 40;
 
 export function drawEnemyPortraits(assets: AssetRegistry): EnemyPortraits {

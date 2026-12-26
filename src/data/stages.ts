@@ -8,14 +8,21 @@ import type { BossId, MinionId } from './enemies';
 import type { RegionId } from './regions';
 
 /**
- * `rung_thon` và `stage_1` (Hậu sơn) là hai map của Chương 1, theo thứ tự truyện. `trial` là Luyện tập, ngắn và nằm ngoài cốt truyện.
+ * `rung_thon`, `stage_1` (Hậu sơn) và `co_dam` (Linh Mạch Cổ Đàm) là các ải của Chương 1, theo thứ tự truyện. `trial` là Luyện tập, ngắn, nằm ngoài cốt truyện và chỉ để thử (`isPractice`).
  * Màn nào mở khi nào thì ở `STAGE_UNLOCKS` trong unlocks.ts.
  */
-export type StageId = 'rung_thon' | 'stage_1' | 'trial';
+export type StageId = 'rung_thon' | 'stage_1' | 'co_dam' | 'trial';
 
 export interface StageDefinition {
   /** Vùng trên bản đồ lớn, xem `REGIONS`. */
   region: RegionId;
+  /** Độ khó hiện ở bảng Chọn Ải, chỉ để người chơi biết trước, không đổi trận đấu. Chấm theo kết quả của máy chơi thử, vì `power` hay `bossHp` không so được giữa các loại quái và boss. */
+  difficulty: 1 | 2 | 3 | 4 | 5;
+  /**
+   * Ải chỉ để thử: không cho Linh Thạch, kỷ lục hay mốc mở khoá. Bù lại dùng được mọi kỹ năng kể cả chưa mở, và hai chiêu
+   * mang theo dùng được từ cấp 1. Bộ kỹ năng mang vào đây tách riêng với bộ của các ải khác.
+   */
+  isPractice?: true;
   /** Sân đấu, xem `ARENAS`. */
   arena: ArenaId;
   /** Các loại quái ra theo đợt. Lúc nào ra và chiếm bao nhiêu là ở `spawn` của từng con; phải có ít nhất một con ra từ đầu màn. */
@@ -39,17 +46,23 @@ export interface StageDefinition {
 /** Độ khó suy ra từ bảng này bằng các đường cong trong `difficulty.ts`. */
 export const STAGES: Readonly<Record<StageId, StageDefinition>> = {
   rung_thon: {
-    region: 'chapter_1', arena: 'rung_thon', enemies: ['am_hon', 'yeu_lang', 'doc_chu'],
+    region: 'chapter_1', difficulty: 2, arena: 'rung_thon', enemies: ['am_hon', 'yeu_lang', 'doc_chu'],
     durationMinutes: 5, maxLevel: 15, power: 0.85, budget: 0.9, boss: 'yeu_lang_vuong', bossHp: 1,
     champions: [{ at: 0.5, id: 'chu_vuong' }],
   },
   stage_1: {
-    region: 'chapter_1', arena: 'hau_son', enemies: ['am_hon', 'yeu_lang', 'thach_ma'],
+    region: 'chapter_1', difficulty: 3, arena: 'hau_son', enemies: ['am_hon', 'yeu_lang', 'thach_ma'],
     durationMinutes: 8, maxLevel: 25, power: 1, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1.5,
     champions: [{ at: 0.25, id: 'lang_vuong' }, { at: 0.5, id: 'thach_vuong' }, { at: 0.75, id: 'hon_vuong' }],
   },
+  // Độc Chu và Thạch Ma ra cùng nhau, và rồng có lúc bay lên không đánh trúng được, nên các hệ số thấp hơn Hậu sơn mà ải vẫn khó hơn.
+  co_dam: {
+    region: 'chapter_1', difficulty: 4, arena: 'linh_mach', enemies: ['am_hon', 'doc_chu', 'thach_ma'],
+    durationMinutes: 6, maxLevel: 20, power: 0.7, budget: 0.76, boss: 'thanh_moc_giao_long', bossHp: 0.9,
+    champions: [{ at: 0.35, id: 'chu_vuong' }, { at: 0.7, id: 'hon_vuong' }],
+  },
   trial: {
-    region: 'practice', arena: 'hau_son', enemies: ['am_hon', 'yeu_lang', 'thach_ma'],
+    isPractice: true, region: 'practice', difficulty: 3, arena: 'hau_son', enemies: ['am_hon', 'yeu_lang', 'thach_ma'],
     durationMinutes: 5, maxLevel: 15, power: 1, budget: 1, boss: 'thanh_moc_giao_long', bossHp: 1.5,
     champions: [{ at: 0.5, id: 'lang_vuong' }],
   },

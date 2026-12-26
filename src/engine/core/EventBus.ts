@@ -12,13 +12,15 @@ import type { DamageElement } from '../../data/elements';
 import type { BossId } from '../../data/enemies';
 import type { Settings } from '../../data/settings';
 import type { StageId } from '../../data/stages';
-import type { Destination, DialogueId } from '../../data/story';
+import type { FilmId } from '../../data/films';
+import type { Destination, DialogueId, NpcId } from '../../data/story';
 import type { ActiveModifier, StatId } from '../../data/stats';
 import type { PactId, PassiveId, UpgradeChoice } from '../../data/upgrades';
 import type { SpriteEffectId } from '../../data/spriteEffects';
-import type { SkillId, SpecialLoadout, SpecialSkillId } from '../../data/skills';
+import type { SkillId, SlotLevels, SpecialLoadout, SpecialSkillId } from '../../data/skills';
 import type { CollectibleId } from '../../data/unlocks';
 import type { EnemyPortraits } from '../entities/enemyPortraits';
+import type { CultivationState, CultivationStep } from '../systems/Cultivation';
 import type { DamageEntry } from '../systems/DamageLedger';
 import type { RecordKind, SaveData } from './SaveStore';
 
@@ -52,6 +54,12 @@ export interface ChestOpening {
 /** `MENU` là màn hình bắt đầu, `VILLAGE` là đi lại trong thôn. `VICTORY` và `GAME_OVER` bắt đầu từ lúc bảng tổng kết hiện ra. */
 export type FlowPhase = 'MENU' | 'VILLAGE' | 'PLAYING' | 'VICTORY' | 'GAME_OVER';
 
+/** Bộ kỹ năng mang vào ván: hai chiêu cho phím E, R và các kỹ năng thường mà thẻ lên cấp có thể ra. */
+export interface SkillKit {
+  loadout: SpecialLoadout;
+  skills: readonly SkillId[];
+}
+
 export interface RunSummary {
   seconds: number;
   kills: number;
@@ -66,7 +74,9 @@ export interface RunSummary {
   unlocked: readonly CollectibleId[];
   /** Màn vừa mở trong ván này. */
   openedStages: readonly StageId[];
-  /** Ván đã dùng công cụ Debug làm dễ đi, nên không được tính kỷ lục và không mở kỹ năng hay màn. */
+  /** Linh Thạch nhận được trong ván, đã gồm phần thưởng khi thắng, và tổng đang có sau khi nhận. */
+  stones: { earned: number; total: number };
+  /** Ván đã dùng công cụ Debug làm dễ đi, nên không được tính kỷ lục, không có Linh Thạch và không mở kỹ năng hay màn. */
   isAssisted: boolean;
 }
 
@@ -95,8 +105,13 @@ export interface EngineEvents {
    */
   'skill:title': { title: CastKind | 'baguaBlast'; x: number; y: number };
   'preset:change': { preset: PresetId };
-  /** Hai chiêu đang gắn vào phím E và R, bộ kỹ năng thường mang vào màn, mọi thứ đã mở trong kho, và các màn đã mở. */
-  'loadout:change': { loadout: SpecialLoadout; skills: readonly SkillId[]; unlocked: readonly CollectibleId[]; stages: readonly StageId[] };
+  /**
+   * Bộ đang dùng, hai ô chiêu mở ở cấp nào, mọi thứ đã mở trong kho, và các màn đã mở. `practice` là bộ riêng cho ải Luyện tập,
+   * chọn được cả thứ chưa mở; đang ở trong ải đó thì `loadout` và `skills` cũng là bộ này.
+   */
+  'loadout:change': SkillKit & { slotLevels: SlotLevels; unlocked: readonly CollectibleId[]; stages: readonly StageId[]; practice: SkillKit };
+  /** Linh Thạch và cảnh giới của ô đang dùng. `steps` là mọi bậc của cảnh giới kèm giá, không đổi giữa các lần phát. */
+  'cultivation:change': CultivationState & { stones: number; steps: readonly CultivationStep[] };
   'settings:change': Readonly<Settings>;
   /** `slot` là ô đang dùng, đếm từ 0. Ô trống là null. `isPersistent` bằng false là trình duyệt không cho lưu. */
   'save:change': { slot: number; slots: readonly (SaveData | null)[]; isPersistent: boolean };
@@ -127,10 +142,14 @@ export interface EngineEvents {
   'pause:change': { isPaused: boolean };
   /** `summary` chỉ khác null ở `VICTORY` và `GAME_OVER`. `stage` là màn đang chơi, hoặc màn vừa chơi khi ở menu. `isStory` là đang chơi cốt truyện: ở thôn, hoặc trong ván đi từ thôn. */
   'flow:change': { phase: FlowPhase; stage: StageId; summary: RunSummary | null; isStory: boolean };
-  /** Ở thôn nên làm gì tiếp: `talk` là cha có chuyện muốn nói, `gate` là ra cổng thôn, `closed` là cổng đã khoá và không còn việc gì. `canTalk` là đang đứng đủ gần để nói chuyện. */
-  'village:change': { goal: 'talk' | 'gate' | 'closed'; canTalk: boolean } | null;
+  /** Ở thôn nên làm gì tiếp: `talk` là cha có chuyện muốn nói, `pearl` là Tư Đồ Nam có chuyện muốn nói, `gate` là ra cổng thôn, `portal` là tới truyền tống trận vì cổng đã khoá. `near` là người hoặc trận đang đứng đủ gần để bấm F. */
+  'village:change': { goal: 'talk' | 'pearl' | 'gate' | 'portal'; near: NpcId | 'portal' | null } | null;
   /** Đoạn thoại đang mở, nhân vật đứng yên chờ `cmd:dialogue-end`. */
   'dialogue:change': { id: DialogueId } | null;
+  /** Phải chiếu phim này rồi mới vào ải. Chờ `cmd:film-end`. */
+  'film:change': { id: FilmId };
+  /** Trận boss vừa ngã ngũ, để boss nói câu cuối. Chỉ phát khi boss đang ở trên sân. */
+  'boss:farewell': { id: BossId; isDefeated: boolean };
   /** Boss sắp xuất hiện, còn `BOSS_FLOW.warning` giây nữa. */
   'boss:warning': { id: BossId };
   /**
@@ -163,6 +182,8 @@ export interface EngineEvents {
     activeLoops: number;
     enemies: number;
     kills: number;
+    /** Linh Thạch kiếm được trong ván, chưa nhân phần thưởng khi thắng. */
+    stones: number;
     /** Số giây đã qua của ván, tính cả trận boss. */
     stageTime: number;
     /** Bằng 0 khi không có boss. */
@@ -187,10 +208,10 @@ export interface EngineEvents {
   'cmd:trigger': { action: TriggerAction };
   /** Đổi nhân vật. Đang chơi thì ván bắt đầu lại từ đầu. */
   'cmd:preset': { preset: PresetId };
-  /** Chọn hai chiêu mang theo. Chỉ có tác dụng ở màn hình bắt đầu, và được lưu khi vào ván. */
-  'cmd:loadout': { loadout: SpecialLoadout };
+  /** Chọn hai chiêu mang theo. Chỉ có tác dụng ở màn hình bắt đầu và ở thôn, và được lưu khi vào ván. `isPractice` là đổi bộ của ải Luyện tập, không lưu. */
+  'cmd:loadout': { loadout: SpecialLoadout; isPractice?: boolean };
   /** Chọn bộ kỹ năng thường, cùng điều kiện với `cmd:loadout`. Engine bỏ thứ còn khoá và luôn giữ lại ít nhất một kỹ năng. */
-  'cmd:skills': { skills: readonly SkillId[] };
+  'cmd:skills': { skills: readonly SkillId[]; isPractice?: boolean };
   /** Chỉ cần gửi phần muốn đổi. Tự lưu. */
   'cmd:settings': Partial<Settings>;
   /** Chuyển sang ô lưu khác. Chỉ có tác dụng ở màn hình bắt đầu. */
@@ -216,16 +237,22 @@ export interface EngineEvents {
   'cmd:chest-cue': ChestCue;
   /** Tạm dừng hoặc chạy tiếp. Đang chọn thẻ lên cấp hoặc mở rương thì lệnh dừng không có tác dụng. */
   'cmd:pause': { isPaused: boolean };
-  /** Bắt đầu ván mới ở màn này, với nhân vật đang chọn. */
+  /** Bắt đầu ván mới ở màn này, với nhân vật đang chọn. Lần đầu vào ải có phim thì engine phát `film:change` trước. */
   'cmd:start': { stage: StageId };
   /** Vào thôn. Gửi sau phim mở đầu, hoặc ngay khi phim đã xem rồi. */
   'cmd:village': Record<string, never>;
   /** Tải trước sân của thôn trong lúc phim đang chạy. */
   'cmd:village-preload': Record<string, never>;
-  /** Phim mở đầu vừa sang cảnh này, đếm từ 0, để phát giọng đọc. Null là phim đã xong hoặc bị bỏ qua. */
-  'cmd:prologue': { scene: number | null };
+  /** Phim vừa sang cảnh này, đếm từ 0, để phát giọng đọc. Null là phim đã xong hoặc bị bỏ qua. */
+  'cmd:film': { id: FilmId; scene: number } | null;
+  /** Phim giới thiệu của ải đã xong hoặc bị bỏ qua, vào ải. */
+  'cmd:film-end': Record<string, never>;
   /** Nói chuyện với người đang đứng gần. */
   'cmd:talk': Record<string, never>;
+  /** Bảng nhân vật hoặc bảng Chọn Ải vừa mở hoặc đóng ở thôn. Đang mở thì nhân vật đứng yên. */
+  'cmd:village-panel': { isOpen: boolean };
+  /** Trả Linh Thạch để lên một bậc tu luyện. Chỉ có tác dụng ở thôn và khi đủ tiền. */
+  'cmd:cultivate': Record<string, never>;
   /** Đoạn thoại đã nghe hết hoặc bị bỏ qua. */
   'cmd:dialogue-end': Record<string, never>;
   /** Tải lại những file vừa hỏng. */

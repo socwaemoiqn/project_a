@@ -54,7 +54,7 @@ Mỗi hệ có hai kỹ năng thường, trừ Thủy mới có một. Thiên L�
 
 | Hệ | Kỹ năng thường | Kỹ năng đặc biệt |
 | --- | --- | --- |
-| Kim | Ngự Kiếm Thuật, Hộ Thân Kiếm Trận | Bát Hoang Lục Hợp (đã chốt) |
+| Kim | Ngự Kiếm Thuật, Hộ Thân Kiếm Trận | Nhất Kiếm Trảm, Bát Hoang Lục Hợp (đã chốt) |
 | Mộc | Thanh Liên Trận, Luyện Hồn | |
 | Thủy | Tịch Diệt Chỉ (dạng tối thượng là dòng Hoàng Tuyền) | Định Thân Thuật, Hoán Vũ |
 | Hỏa | Hoả Cầu Thuật, Phong Hoả Luân | |
@@ -123,11 +123,14 @@ Luật để không cộng dồn vô hạn:
 - [ ] Trạng thái nằm trên `Enemy`, xoá khi con quái quay lại pool và khi bắt đầu ván mới. Con đang bị Định Thân Thuật giữ thì đồng hồ hiệu ứng cũng dừng.
 - [ ] Sát thương theo nhịp không làm khựng, vẫn ghi đúng `source` cho bảng sát thương.
 - [ ] Thiêu đốt cho Hoả Cầu Thuật và Phong Hoả Luân. Vùng cháy sẵn có của Hoả Cầu Thuật không được tính hai lần.
-- [ ] Làm chậm và đóng băng cho Tịch Diệt Chỉ.
+- [ ] Làm chậm và đóng băng cho Tịch Diệt Chỉ. Trước đó đổi cách mở chiêu này sang hạ Độc Chu Vương ([Phase 6B](phase-06b-kho-ky-nang.md), mục 4B).
 - [ ] Màu và biểu tượng trên quái. Đo khung hình lúc sân đầy.
 - [ ] Người dùng chơi thử, chốt có vui và có rối mắt không rồi mới sang đợt 2.
 
 ### 2. Đủ năm hệ và khắc chế
+
+Các chiêu đầu game còn lại là đợt riêng ngay sau đợt này ([Phase 6B](phase-06b-kho-ky-nang.md), mục 4B).
+
 - [ ] Phá giáp, Độc, Choáng.
 - [ ] Quái có hệ trong `enemies.json`, kiểm tra bằng khuôn dữ liệu và tăng `version` nếu cần.
 - [ ] Quyết Giáng Long Chưởng có dẫn điện qua nước như Thiên Lôi Phù không (`HAZARDS.conductive`).
@@ -135,6 +138,7 @@ Luật để không cộng dồn vô hạn:
 - [ ] Khắc chế +25% và -15%, tính ở một chỗ duy nhất trong `CombatSystem`. Số sát thương đổi màu nhẹ khi khắc.
 - [ ] Hiện hệ ở thẻ lên cấp, bảng chọn kỹ năng, bảng chỉ số và bảng Chọn Ải.
 - [ ] Hiệu ứng lên người chơi, bắt đầu bằng độc của Độc Chu. Lướt thì giải. Có biểu tượng trên HUD.
+- [ ] Hai chỉ số kháng bất lợi và giảm thời gian bất lợi, theo [chi-so-nhan-vat.md](chi-so-nhan-vat.md).
 - [ ] Đo lại mọi ải, gồm cả bộ toàn hệ khắc boss và bộ toàn hệ bị khắc.
 
 ### 3. Kết hợp hệ

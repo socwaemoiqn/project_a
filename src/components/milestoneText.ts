@@ -3,6 +3,7 @@
  * Mốc khai báo ở unlocks.ts, câu chữ ở `milestones` trong locale.ts. Loại mốc mới thì thêm nơi lấy tên vào `NAMES`.
  */
 import type { Strings } from '../data/locale';
+import { STAGES, type StageId } from '../data/stages';
 import type { MilestoneId, MilestoneKind } from '../data/unlocks';
 
 const NAMES: Readonly<Record<MilestoneKind, (strings: Strings) => Readonly<Record<string, string>>>> = {
@@ -12,5 +13,7 @@ const NAMES: Readonly<Record<MilestoneKind, (strings: Strings) => Readonly<Recor
 
 export function describeMilestone(milestone: MilestoneId, strings: Strings): string {
   const [kind, id] = milestone.split(':') as [MilestoneKind, string];
+  // Ải chỉ để thử không cho mốc nào, nên thứ còn gắn với nó thì chưa có đường mở.
+  if (kind === 'stage' && STAGES[id as StageId].isPractice) return strings.practiceOnly;
   return strings.milestones[kind].replace('{name}', NAMES[kind](strings)[id]);
 }

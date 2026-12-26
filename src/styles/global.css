@@ -440,6 +440,7 @@ body,
 .prologue,
 .village-goal,
 .village-talk,
+.village-character,
 .battle-bar,
 .stage-bar,
 .game-tips,
@@ -1147,6 +1148,13 @@ svg.skill-badge {
   color: var(--accent);
 }
 
+.dialog .stage-skills {
+  min-height: 38px;
+  margin-bottom: -4px;
+  color: var(--accent);
+  border-color: var(--gilt);
+}
+
 .dialog .skill-equip {
   min-height: 42px;
   font-weight: 700;
@@ -1223,304 +1231,863 @@ svg.skill-badge {
   }
 }
 
-/* Bảng Chọn Ải: bản đồ và thông tin bên trái, quái và boss bên phải. */
-.stage-body {
-  display: grid;
-  grid-template-columns: 56fr 44fr;
-  gap: 18px;
-  /* Đủ cho ải nhiều quái nhất, để đổi ải thì bảng không co giãn. */
-  min-height: 545px;
-}
-
-.stage-body > section {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  min-width: 0;
-}
-
-.world-map {
-  position: relative;
-  height: 262px;
+/* Hộp thoại kín màn hình: tranh làm nền, tiêu đề và các nút nổi ở trên. */
+dialog.dialog[data-full] {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
   overflow: hidden;
-  background: linear-gradient(#17403f, #0c2324);
-  border: 1px solid var(--gilt-soft);
-  border-radius: 10px;
+  background: #081716;
+  border: 0;
+  outline: none;
 }
 
-.world-map > svg {
+.dialog[data-full][open] {
+  animation: skill-inspect 0.25s ease-out;
+}
+
+.dialog[data-full]::after {
+  content: none;
+}
+
+.dialog[data-full] > .dialog-body {
+  max-height: none;
+  padding: 0;
+}
+
+.dialog[data-full] > .dialog-body > header {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-/* Rộng hơn khung một chút, để lệch theo chuột không hở mép. */
-.world-map > .world-layer {
-  inset: -5px;
-  width: calc(100% + 10px);
-  height: calc(100% + 10px);
-  transition: transform 0.3s ease-out;
-}
-
-.world-motes,
-.world-motes i {
-  position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
+  z-index: 3;
+  gap: 18px;
+  justify-content: flex-start;
+  margin: 0;
+  padding: 24px 32px;
   pointer-events: none;
 }
 
-/* Mặc định ẩn: chỉ hiện khi `WorldMap` cho nó chạy. */
-.world-motes i {
+.dialog[data-full] > .dialog-body > header > * {
+  pointer-events: auto;
+}
+
+.dialog[data-full] > .dialog-body > header > h1 {
+  font-size: clamp(24px, 2.6vw, 40px);
+  line-height: 1.1;
+  text-shadow: 0 2px 14px #000;
+}
+
+.dialog[data-full] > .dialog-body > header > .dialog-close {
+  flex: none;
+  width: 42px;
+  min-height: 42px;
+  margin-left: auto;
+  background: rgb(15 40 41 / 85%);
+  border-color: var(--gilt);
+}
+
+.dialog[data-full] > .dialog-body > header > .dialog-back {
+  min-height: 42px;
+  padding: 0 18px;
+  color: var(--text);
+  white-space: nowrap;
+  background: rgb(15 40 41 / 85%);
+  border-color: var(--gilt);
+  border-radius: 999px;
+  animation: panel-rise 0.4s var(--glide) backwards;
+}
+
+.dialog[data-full] > .dialog-body > header > button:hover {
+  background: #28605a;
+}
+
+.dialog[data-full] > .dialog-body > .dialog-content {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+/* Đường cong chung của các màn hình lớn: nhanh lúc đầu, êm lúc dừng. */
+.dialog[data-full] {
+  --glide: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+@keyframes panel-rise {
+  from { opacity: 0; transform: translateX(-14px); }
+}
+
+/* Bảng Chọn Ải: toàn cảnh các chương, rồi đường đi và khung thông tin của một chương. */
+.stage-body {
+  --panel: 400px;
+  position: absolute;
+  inset: 0;
+}
+
+.stage-body:focus-visible {
+  outline: none;
+}
+
+.world-map,
+.world-layers,
+.world-shade,
+.world-mist {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* Sương và linh khí ở lại sau đường đi và khung thông tin. */
+.world-map {
+  isolation: isolate;
+}
+
+/* Rộng hơn khung một chút, để lệch theo chuột không hở mép. */
+.world-layers {
+  inset: -10px;
+  overflow: visible;
+  transition: transform 0.5s ease-out;
+}
+
+/* Nền vàng thếp lộ ra 1px mỗi bên, thành đường chia giữa các chương. */
+.world-panel {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  background: var(--gilt);
+  transition: clip-path 0.95s var(--glide);
+}
+
+.world-panel > div {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(#17403f, #0c2324);
+  transition: clip-path 0.95s var(--glide);
+}
+
+.world-map[data-open] .world-panel {
+  cursor: default;
+}
+
+.world-panel img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: translate3d(var(--shift), 0, 0) scale(1.02);
+  transition: transform 1.1s var(--glide), filter 0.6s, opacity 0.4s;
+}
+
+.world-panel img[data-loaded] {
+  opacity: 1;
+}
+
+.world-panel[data-soon] img {
+  filter: grayscale(0.6) brightness(0.75);
+}
+
+.world-panel[data-hot] img {
+  filter: none;
+  transform: translate3d(var(--shift), 0, 0) scale(1.08);
+}
+
+.world-shade,
+.world-mist {
+  pointer-events: none;
+}
+
+.world-shade::before,
+.world-shade::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(8 23 22 / 70%), transparent 30%, transparent 46%, rgb(8 23 22 / 92%));
+  transition: opacity 0.6s;
+}
+
+.world-shade::after {
+  background: linear-gradient(rgb(8 23 22 / 72%), rgb(8 23 22 / 12%) 30%, rgb(8 23 22 / 62%));
   opacity: 0;
 }
 
-.world-motes i::before {
-  content: '';
+.world-map[data-open] .world-shade::before {
+  opacity: 0;
+}
+
+.world-map[data-open] .world-shade::after {
+  opacity: 1;
+}
+
+.world-mist i {
   position: absolute;
-  top: -8px;
-  left: -8px;
-  width: 16px;
-  height: 16px;
-  background: radial-gradient(circle, #fff6cf 12%, rgb(240 199 99 / 55%) 30%, transparent 68%);
+  bottom: -12%;
+  left: -30%;
+  width: 160%;
+  height: 46%;
+  background:
+    radial-gradient(closest-side at 22% 60%, rgb(185 216 207 / 25%), transparent),
+    radial-gradient(closest-side at 58% 70%, rgb(185 216 207 / 20%), transparent),
+    radial-gradient(closest-side at 84% 55%, rgb(185 216 207 / 22%), transparent);
+  animation: world-drift 38s ease-in-out infinite alternate;
 }
 
-.world-far {
-  fill: #1d4d49;
+.world-mist i + i {
+  bottom: 6%;
+  opacity: 0.6;
+  animation-duration: 55s;
+  animation-direction: alternate-reverse;
 }
 
-.world-near {
-  fill: #143a38;
+@keyframes world-drift {
+  to { transform: translateX(16%); }
 }
 
-.world-mist {
-  fill: rgb(207 198 166 / 10%);
+.world-map .spirit-motes {
+  pointer-events: none;
 }
 
-.world-route {
-  fill: none;
-  stroke: var(--gilt);
-  stroke-width: 2;
-  stroke-dasharray: 2 7;
-  stroke-linecap: round;
-}
-
-.dialog .world-region,
-.dialog .world-region:is(:hover, [aria-pressed='true']) {
+/* Tên chương ở toàn cảnh, mỗi chương một cột. Luyện tập nằm riêng ở giữa, dưới cùng. */
+.world-regions {
   position: absolute;
+  inset: auto 0 0;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: start;
+  padding-bottom: 26px;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+.world-map[data-open] .world-regions {
+  opacity: 0;
+}
+
+.dialog[data-full] .world-region {
   display: grid;
   justify-items: center;
-  gap: 3px;
-  width: 132px;
-  padding: 0;
+  align-content: start;
+  min-height: 190px;
+  padding: 0 10px;
   color: var(--text);
+  text-shadow: 0 2px 10px rgb(0 0 0 / 80%);
+  pointer-events: auto;
   background: none;
   border: 0;
-  /* Tâm của huy hiệu nằm đúng trên đường đi. */
-  transform: translate(-50%, -19px);
+  transition: transform 0.7s var(--glide);
+  animation: region-in 0.6s calc(var(--i) * 70ms) var(--glide) backwards;
+}
+
+.world-map[data-open] .world-region {
+  pointer-events: none;
+}
+
+@keyframes region-in {
+  from { opacity: 0; transform: translateY(22px); }
+}
+
+/* Chân tranh nghiêng về bên trái, nên tên cũng lệch theo. */
+.dialog[data-full] .world-region:not(:last-child) {
+  left: -1.6vw;
+  position: relative;
 }
 
 .world-region i {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
-  font-size: 17px;
+  width: 52px;
+  height: 52px;
+  margin: 12px 0 22px;
+  font-size: 20px;
   font-style: normal;
   font-weight: 700;
   color: var(--accent);
-  background: #1f514d;
+  background: rgb(15 40 41 / 85%);
   border: 2px solid var(--gilt);
-  border-radius: 50%;
+  transform: rotate(45deg);
+  transition: background 0.3s, color 0.3s;
 }
 
-.world-region span {
-  font-size: 13px;
+.world-region i span {
+  transform: rotate(-45deg);
+}
+
+.world-region b {
+  font-size: clamp(15px, 1.5vw, 27px);
+  line-height: 1.15;
+}
+
+.world-region small {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.world-region .skill-badge,
+.stage-node .skill-badge {
+  position: static;
+}
+
+.world-progress {
+  width: 150px;
+  max-width: 80%;
+  height: 5px;
+  margin-top: 9px;
+  overflow: hidden;
+  background: rgb(0 0 0 / 55%);
+  border-radius: 3px;
+}
+
+.world-progress u {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  animation: world-fill 1.1s 0.5s var(--glide) backwards;
+}
+
+@keyframes world-fill {
+  from { transform: scaleX(0); }
+}
+
+.dialog[data-full] .world-region[data-hot]:not(:last-child) {
+  transform: translateY(-10px);
+}
+
+.world-region[data-hot] i {
+  color: #14302f;
+  background: var(--accent);
+}
+
+.dialog[data-full] .world-region:focus-visible {
+  outline: none;
+}
+
+.world-region:focus-visible i {
+  outline: 2px solid #fff0b8;
+  outline-offset: 4px;
+}
+
+.dialog[data-full] .world-region:last-child {
+  grid-column: 1 / -1;
+  grid-auto-flow: column;
+  align-content: center;
+  align-items: center;
+  justify-self: center;
+  min-height: 46px;
+  gap: 14px;
+  padding: 0 22px 0 18px;
+  background: rgb(15 40 41 / 85%);
+  border: 1px solid var(--gilt);
+  border-radius: 999px;
+}
+
+.world-region:last-child i {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  font-size: 11px;
+  border-width: 1px;
+}
+
+.world-region:last-child b {
+  font-size: 16px;
+}
+
+.world-hint {
+  position: absolute;
+  top: 76px;
+  left: 33px;
+  z-index: 3;
+  margin: 0;
+  color: var(--muted);
+  text-shadow: 0 1px 6px #000;
+  animation: skill-inspect 0.4s ease-out;
+}
+
+/* Dải chương ở đáy, hiện khi đang xem một chương. */
+.world-strip {
+  position: absolute;
+  right: calc(var(--panel) + 32px);
+  bottom: 22px;
+  left: 32px;
+  z-index: 4;
+  display: flex;
+  gap: 8px;
+  visibility: hidden;
+  transform: translateY(150%);
+  transition: transform 0.6s var(--glide), visibility 0s 0.6s;
+}
+
+.world-map[data-open] .world-strip {
+  visibility: visible;
+  transform: none;
+  transition-delay: 0.3s, 0s;
+}
+
+.dialog[data-full] .world-strip button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 50px;
+  padding: 4px 3px;
+  font-size: clamp(13px, 1vw, 15px);
   line-height: 1.2;
-  text-shadow: 0 1px 3px #061616, 0 0 6px #061616;
+  color: var(--text);
+  background: rgb(15 40 41 / 85%);
+  border-color: var(--line);
+  border-radius: 0;
+  transition: background 0.25s, border-color 0.25s, transform 0.25s;
 }
 
-.world-region .skill-badge {
-  top: -3px;
-  right: calc(50% - 25px);
-  box-sizing: content-box;
-  padding: 3px;
-  background: #10292a;
-  border: 1px solid var(--line);
+.dialog[data-full] .world-strip button:hover {
+  border-color: var(--gilt);
+  transform: translateY(-4px);
+}
+
+.dialog[data-full] .world-strip button[aria-pressed='true'] {
+  background: #24605a;
+  border-color: var(--accent);
+}
+
+.dialog[data-full] .world-strip button[data-empty] {
+  color: var(--muted);
+}
+
+.world-strip i {
+  display: block;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* Đường đi qua các ải. */
+.stage-route {
+  position: absolute;
+  inset: 100px calc(var(--panel) + 40px) 110px 40px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.stage-route > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: skill-inspect 0.6s 0.35s ease-out backwards;
+}
+
+.stage-route > svg path {
+  fill: none;
+  stroke: rgb(246 239 218 / 45%);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 2 12;
+  vector-effect: non-scaling-stroke;
+}
+
+.stage-route > .stage-route-done path {
+  stroke: var(--accent);
+  stroke-width: 4;
+  stroke-dasharray: none;
+}
+
+.stage-route ul,
+.stage-info ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stage-route li {
+  position: absolute;
+  width: 68px;
+  height: 68px;
+  margin: -34px;
+  animation: node-pop 0.6s calc(0.4s + var(--i) * 90ms) var(--glide) backwards;
+}
+
+@keyframes node-pop {
+  from { opacity: 0; transform: translateY(26px) scale(0.4); }
+}
+
+.dialog[data-full] .stage-node {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  color: var(--text);
+  pointer-events: auto;
+  background: none;
+  border: 0;
+}
+
+.stage-node > i {
+  position: absolute;
+  inset: 8px;
+  background: #143433;
+  border: 2px solid var(--gilt);
+  transform: rotate(45deg);
+  transition: transform 0.45s var(--glide), background 0.3s, box-shadow 0.3s;
+}
+
+.stage-node em {
+  position: relative;
+  display: grid;
+  font-size: 21px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.stage-node .skill-badge {
+  width: 22px;
+  height: 22px;
+}
+
+.stage-node[data-state='won'] > i {
+  background: #24605a;
+}
+
+.stage-node[data-state='locked'] > i {
+  background: #1c2423;
+  border-color: #77704f;
+}
+
+.stage-node:hover > i {
+  transform: rotate(45deg) scale(1.14);
+}
+
+.stage-node[aria-pressed='true'] > i {
+  background: #a02a20;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 5px rgb(240 199 99 / 25%), 0 0 34px var(--accent);
+  transform: rotate(225deg) scale(1.2);
+}
+
+.stage-node[data-state='locked'][aria-pressed='true'] > i {
+  background: #2c3533;
+}
+
+/* Vòng sáng toả ra từ ải nên đánh tiếp. */
+.stage-node[data-next]::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 2px solid var(--accent);
+  transform: rotate(45deg);
+  animation: node-ping 2.2s ease-out infinite;
+}
+
+@keyframes node-ping {
+  to { opacity: 0; transform: rotate(45deg) scale(1.9); }
+}
+
+.stage-tick {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 22px;
+  height: 22px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 22px;
+  color: #14302f;
+  background: var(--accent);
   border-radius: 50%;
+}
+
+.stage-label {
+  position: absolute;
+  top: calc(100% + 16px);
+  left: 50%;
+  display: grid;
+  padding: 3px 14px 5px;
+  line-height: 1.25;
+  white-space: nowrap;
+  background: rgb(10 28 27 / 82%);
+  border-radius: 999px;
+  transform: translateX(-50%);
+}
+
+.stage-label b {
+  font-size: 17px;
+}
+
+.stage-label small {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.stage-node[data-state='new'] small {
+  color: var(--accent);
+}
+
+.stage-node[data-state='won'] small {
+  color: #8fdcc4;
+}
+
+.stage-node[data-state='locked'] b {
+  color: var(--muted);
+}
+
+/* Khung thông tin bên phải. */
+.stage-panel {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: 2;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: var(--panel);
+  padding: 16px 22px 22px;
+  background: linear-gradient(rgb(26 63 62 / 95%), rgb(15 40 41 / 97%));
+  border-left: 1px solid var(--gilt);
+  box-shadow: inset 5px 0 0 #0f2829, inset 6px 0 0 rgb(201 165 82 / 35%);
+  animation: stage-panel-in 0.75s var(--glide) backwards;
+}
+
+@keyframes stage-panel-in {
+  from { transform: translateX(105%); }
+}
+
+.stage-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  overflow: hidden auto;
+  scrollbar-color: rgb(201 165 82 / 50%) transparent;
+  scrollbar-width: thin;
+}
+
+.stage-info > * {
+  flex: none;
+  animation: stage-rise 0.5s var(--glide) backwards;
+}
+
+.stage-info > :nth-child(2) { animation-delay: 60ms; }
+.stage-info > :nth-child(3) { animation-delay: 120ms; }
+.stage-info > :nth-child(4) { animation-delay: 180ms; }
+.stage-info > :nth-child(n + 5) { animation-delay: 240ms; }
+
+@keyframes stage-rise {
+  from { opacity: 0; transform: translateX(26px); }
+}
+
+/* Hình co lại nhường chỗ cho lời mô tả dài. Chiều cao cố định, để trỏ sang con khác thì hàng hình nhỏ không nhảy chỗ. */
+.stage-hero {
+  display: flex;
+  flex-direction: column;
+  height: clamp(150px, 29vh, 290px);
+  margin: 0;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #3b7a70, #0c2222 72%);
+  border: 1px solid var(--gilt);
+}
+
+.stage-hero[data-kind='champion'] {
+  background: radial-gradient(circle at 50% 45%, #8a6a24, #1b1608 74%);
+}
+
+.stage-hero[data-kind='boss'] {
+  background: radial-gradient(circle at 50% 45%, #8d2a1c, #1a0c0b 74%);
+}
+
+.stage-hero img {
+  flex: 1;
+  min-height: 0;
+  padding-top: 8px;
+  object-fit: contain;
+  animation: stage-loom 0.6s var(--glide);
+}
+
+@keyframes stage-loom {
+  from { opacity: 0; transform: scale(1.2); }
+}
+
+.stage-hero figcaption {
+  padding: 4px 12px 8px;
+  line-height: 1.3;
+  background: rgb(8 20 20 / 80%);
+}
+
+.stage-hero figcaption b {
+  font-size: 17px;
+  color: var(--accent);
+}
+
+.stage-hero figcaption small {
+  margin-left: 8px;
+  padding: 0 8px 1px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffeebb;
+  background: #a02a20;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+}
+
+.stage-hero[data-kind='champion'] figcaption small {
+  color: #1c1405;
+  background: #ffc93d;
+}
+
+.stage-hero figcaption p {
+  margin: 1px 0 0;
+  font-size: 13px;
+}
+
+/* Hàng hình nhỏ của mọi thứ phải đánh. Tinh anh viền vàng, boss viền đỏ, giống màu trong trận. */
+.stage-info .foe-list {
+  display: flex;
+  gap: 6px;
+}
+
+.foe-list li {
+  flex: 0 1 46px;
+  min-width: 0;
+}
+
+.dialog[data-full] .foe-list button {
+  display: grid;
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: 3px;
+  background: var(--pill);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.dialog[data-full] .foe-list [data-kind='champion'] button {
+  border-color: #ffc93d;
+}
+
+.dialog[data-full] .foe-list [data-kind='boss'] button {
+  border-color: #e0584a;
+}
+
+.dialog[data-full] .foe-list button[data-looked] {
+  background: #28605a;
+}
+
+.foe-list img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.stage-info h2 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.15;
+  color: var(--accent);
+}
+
+/* Chương chưa có ải: tên nằm ngang hàng với nút đóng. */
+.stage-info > h2 {
+  margin-top: 14px;
+  padding-right: 60px;
+}
+
+.stage-info .stage-lore,
+.stage-info .stage-note {
+  margin: 5px 0 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.stage-info .stage-lore {
+  font-style: italic;
+}
+
+.stage-info .stage-note {
+  margin: 0;
+  font-size: 14px;
+}
+
+.stage-facts {
+  display: flex;
+  gap: 30px;
+  margin: 0;
+}
+
+.stage-facts dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.stage-facts dd {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.stage-rewards h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.stage-soon {
+  margin: auto;
+  font-size: 18px;
+  color: var(--muted);
 }
 
 /* Lời chú hiện khi trỏ vào hoặc focus. Phần tử mẹ phải có `position`. */
 .hint {
   position: absolute;
   bottom: calc(100% + 6px);
-  left: 50%;
+  left: 0;
   z-index: 2;
+  width: max-content;
+  max-width: 100%;
   padding: 3px 10px 4px;
   font-size: 13px;
   line-height: 1.3;
   color: var(--text);
-  white-space: nowrap;
-  text-shadow: none;
   pointer-events: none;
   background: #0b2324;
   border: 1px solid var(--gilt);
   border-radius: 6px;
   opacity: 0;
-  transform: translate(-50%, 4px);
+  transform: translateY(4px);
   transition: opacity 0.15s, transform 0.15s;
 }
 
 :is(:hover, :focus-visible) > .hint {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: none;
 }
 
-.world-region:is(:hover, :focus-visible) i {
-  filter: brightness(1.3);
-}
-
-.world-region[aria-pressed='true'] i {
-  color: #ffeebb;
-  background: #7c2a22;
-  border-color: var(--accent);
-  box-shadow: 0 0 12px rgb(240 199 99 / 55%);
-}
-
-/* Vòng sáng toả ra từ chương đang xem. */
-.world-region i {
-  position: relative;
-}
-
-.world-region[aria-pressed='true'] i::after {
-  content: '';
-  position: absolute;
-  inset: -2px;
-  border: 2px solid var(--accent);
-  border-radius: 50%;
-  animation: region-pulse 2.6s ease-out infinite;
-}
-
-@keyframes region-pulse {
-  from { opacity: 0.75; transform: scale(1); }
-  70%, to { opacity: 0; transform: scale(1.9); }
-}
-
-.world-region[data-empty] i {
-  color: var(--muted);
-  background: #10292a;
-  border-color: var(--line);
-}
-
-.dialog[open] .world-region:focus-visible {
-  outline: none;
-}
-
-.world-region:focus-visible i {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.stage-body .stage-lore {
-  margin: 0;
-  font-size: 15px;
-  font-style: italic;
-  color: var(--text);
-}
-
-.stage-cards {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.stage-cards li {
-  animation: skill-card-in 0.13s ease-out backwards;
-  animation-delay: calc(var(--i) * 30ms);
-}
-
-.dialog .stage-card {
-  position: relative;
-  display: grid;
-  gap: 1px;
-  width: 100%;
-  padding: 8px 12px;
-  text-align: left;
-  color: var(--text);
-  border-radius: 8px;
-}
-
-.dialog .stage-card[aria-pressed='true'] {
-  color: var(--text);
-  background: #1f514d;
-  border-color: var(--accent);
-}
-
-.stage-card small {
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.stage-card[data-state='new'] small {
-  color: var(--accent);
-}
-
-.stage-card[data-state='won'] small {
-  color: var(--jade);
-}
-
-.stage-card[data-state='locked'] b {
-  opacity: 0.6;
-}
-
-.stage-facts {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  font-size: 14px;
-  line-height: 1.45;
-  animation: skill-inspect 0.2s ease-out;
-}
-
-.stage-facts p {
-  margin: 0;
-}
-
-.stage-facts .skill-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.stage-facts b {
-  font-weight: 600;
-  color: var(--accent);
-}
-
-.stage-facts h3 {
-  margin: 0 0 -6px;
-  font-size: 13px;
-  color: var(--muted);
-}
-
+/* Lời chú bám theo cả hàng chứ không theo từng thẻ, để thẻ sát mép phải không bị cắt chữ. */
 .reward-chips {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 7px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .reward-chips li {
-  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 3px 11px 4px;
+  font-size: 14px;
   color: var(--text);
   background: var(--pill);
   border: 1px solid var(--gilt);
@@ -1529,7 +2096,7 @@ svg.skill-badge {
 
 .reward-chips li:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
 .reward-chips svg {
@@ -1546,137 +2113,6 @@ svg.skill-badge {
 .reward-chips [data-done] {
   color: var(--muted);
   border-color: var(--line);
-}
-
-/* Thẻ đầu nằm sát mép trái của phần cuộn, nên lời chú canh theo mép trái của thẻ thay vì ở giữa. */
-.reward-chips .hint {
-  left: -1px;
-  transform: translateY(4px);
-}
-
-.reward-chips li:is(:hover, :focus-visible) > .hint {
-  transform: none;
-}
-
-/* Danh sách của ải vừa rời nằm chồng lên danh sách mới và mờ đi. */
-.stage-body > .skill-inspector {
-  padding: 11px;
-}
-
-.foe-stack {
-  display: grid;
-  flex: 1;
-}
-
-.foe-list {
-  display: flex;
-  flex-direction: column;
-  grid-area: 1 / 1;
-  gap: 5px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.foe-list[data-leaving] {
-  z-index: 1;
-  pointer-events: none;
-  animation: foe-out 0.16s ease-in forwards;
-}
-
-@keyframes foe-out {
-  to { opacity: 0; }
-}
-
-/* Các hàng tự giãn cho đầy khung, nên ải ít quái không để lại khoảng trống. */
-.foe-list li {
-  display: grid;
-  flex: 1;
-  grid-template-columns: 46px 1fr;
-  align-items: center;
-  gap: 11px;
-  padding: 2px 8px 2px 5px;
-  font-size: 15px;
-  line-height: 1.25;
-  background: rgb(8 28 28 / 35%);
-  border: 1px solid rgb(109 98 55 / 45%);
-  border-radius: 8px;
-}
-
-.foe-list:not([data-leaving]) li {
-  animation: foe-in 0.22s ease-out backwards;
-  animation-delay: calc(var(--i) * 30ms);
-}
-
-@keyframes foe-in {
-  from { opacity: 0; transform: translateX(14px); }
-}
-
-.foe-list b {
-  color: var(--accent);
-}
-
-.foe-list p {
-  margin: 0;
-  font-size: 13px;
-}
-
-.foe-list small {
-  display: inline-block;
-  margin-left: 7px;
-  padding: 0 8px 1px;
-  font-size: 12px;
-  font-weight: 700;
-  border: 1px solid;
-  border-radius: 999px;
-}
-
-.foe-portrait {
-  display: grid;
-  place-items: center;
-  height: 46px;
-  padding: 3px;
-  background: var(--pill);
-  border-radius: 7px;
-}
-
-.foe-portrait img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-/* Tinh anh vàng, boss đỏ viền vàng, giống màu trong trận. */
-.foe-list [data-kind='champion'] {
-  background: rgb(255 201 61 / 9%);
-  border-color: rgb(255 201 61 / 55%);
-}
-
-.foe-list [data-kind='champion'] small {
-  color: #1c1405;
-  background: #ffc93d;
-  border-color: #ffc93d;
-}
-
-.foe-list li[data-kind='boss'] {
-  flex: 1.5;
-  grid-template-columns: 60px 1fr;
-  background: linear-gradient(100deg, rgb(150 36 28 / 50%), rgb(90 22 20 / 25%));
-  border-color: #d8483a;
-}
-
-.foe-list [data-kind='boss'] .foe-portrait {
-  height: 60px;
-}
-
-.foe-list [data-kind='boss'] b {
-  font-size: 16px;
-}
-
-.foe-list [data-kind='boss'] small {
-  color: #ffeebb;
-  background: #a02a20;
-  border-color: var(--accent);
 }
 
 /* Nút chính của bảng, cùng biển son với nút Bắt đầu. */
@@ -1697,6 +2133,7 @@ svg.skill-badge {
 }
 
 .dialog .stage-enter:hover {
+  background: none;
   filter: brightness(1.15);
 }
 
@@ -1753,20 +2190,49 @@ svg.skill-badge {
   to { transform: translateX(70%); }
 }
 
-.stage-soon {
-  margin: auto;
-  font-size: 18px;
-  color: var(--muted);
-}
-
+/* Màn hình hẹp: khung thông tin nằm dưới, đường đi ở trên. */
 @media (max-width: 768px) {
   .stage-body {
-    grid-template-columns: 1fr;
-    min-height: 0;
+    --panel: 0px;
   }
 
-  .world-region span {
-    font-size: 11px;
+  .stage-panel {
+    inset: 44% 0 0;
+    width: auto;
+    padding: 14px 16px;
+    border-top: 1px solid var(--gilt);
+    border-left: 0;
+    box-shadow: none;
+  }
+
+  .stage-route {
+    inset: 90px 24px 62% 24px;
+  }
+
+  .stage-route li {
+    scale: 0.7;
+  }
+
+  .world-strip {
+    display: none;
+  }
+
+  .world-region i {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+  }
+
+  .dialog[data-full] .world-region {
+    padding: 0 3px;
+  }
+
+  .world-region b {
+    font-size: 13px;
+  }
+
+  .world-region small {
+    font-size: 12px;
   }
 }
 
@@ -1892,6 +2358,7 @@ svg.skill-badge {
   height: 100%;
   object-fit: cover;
   opacity: 0;
+  translate: 0 var(--lift-to);
 }
 
 /* Cảnh mới hiện dần đè lên cảnh cũ, cảnh cũ vẫn trôi tiếp bên dưới. */
@@ -1901,11 +2368,11 @@ svg.skill-badge {
 
 .prologue > img[data-state='current'] {
   z-index: 1;
-  animation: prologue-show 1s ease-out, prologue-in var(--scene) linear both;
+  animation: prologue-show 1s ease-out, prologue-in var(--scene) linear both, prologue-lift var(--scene) ease-in-out both;
 }
 
 .prologue > img[data-state='current'][data-zoom='out'] {
-  animation-name: prologue-show, prologue-out;
+  animation-name: prologue-show, prologue-out, prologue-lift;
 }
 
 .prologue > img[data-state='previous'][data-zoom='in'] {
@@ -1914,6 +2381,10 @@ svg.skill-badge {
 
 @keyframes prologue-show {
   from { opacity: 0; }
+}
+
+@keyframes prologue-lift {
+  from { translate: 0 var(--lift-from); }
 }
 
 @keyframes prologue-in {
@@ -1934,6 +2405,15 @@ svg.skill-badge {
   z-index: 2;
   padding: 90px 24px 64px;
   background: linear-gradient(transparent, rgb(4 10 11 / 88%) 62%);
+}
+
+/* Tranh được kéo lên (`lift` trong films.json, tối đa 0.18) thì hở đáy, nên dải này phải kín từ mép dưới của tranh trở xuống. */
+.prologue-lines[data-lifted] {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 27vh;
+  background: linear-gradient(to top, rgb(4 10 11) 18vh, transparent 26vh);
 }
 
 .prologue-lines p {
@@ -2004,9 +2484,10 @@ svg.skill-badge {
   from { opacity: 1; }
 }
 
-/* Ở thôn: việc cần làm nằm ở mép trên, nút nói chuyện ở dưới nhân vật. */
+/* Ở thôn: việc cần làm nằm ở mép trên, nút của người đang đứng gần ở dưới nhân vật, nút bảng nhân vật ở góc phải dưới. */
 .village-goal,
-.village-talk {
+.village-talk,
+.village-character {
   position: fixed;
   left: 50%;
   z-index: 2;
@@ -2026,7 +2507,8 @@ svg.skill-badge {
   pointer-events: none;
 }
 
-.village-talk {
+.village-talk,
+.village-character {
   bottom: 24%;
   display: flex;
   align-items: center;
@@ -2035,18 +2517,587 @@ svg.skill-badge {
   font-size: 18px;
 }
 
-.village-talk:hover {
+.village-character {
+  inset: auto 20px 20px auto;
+  padding: 6px 18px;
+  font-size: 16px;
+  transform: none;
+}
+
+:is(.village-talk, .village-character):hover {
   color: var(--accent);
   background: var(--pill);
 }
 
-:is(.village-talk, .dialogue) kbd {
+:is(.village-talk, .village-character, .dialogue) kbd {
   padding: 1px 8px;
   font: inherit;
   font-size: 14px;
   color: var(--accent);
   border: 1px solid var(--line);
   border-radius: 5px;
+}
+
+@media (hover: none) {
+  :is(.village-talk, .village-character, .dialogue) kbd {
+    display: none;
+  }
+}
+
+/* Bảng Nhân vật (CharacterDialog.tsx): hai trang là hai góc nhìn của một bức tranh. Dùng lại lớp nền và khung bên phải của bảng Chọn Ải. */
+.dialog[data-full] > .dialog-body > header > .tabs {
+  border-bottom: 0;
+}
+
+.dialog[data-full] > .dialog-body > header button[role='tab'] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 18px;
+  text-shadow: 0 1px 6px #000;
+}
+
+.dialog[data-full] > .dialog-body > header button[role='tab']::before {
+  content: '';
+  width: 13px;
+  height: 13px;
+  background: #143433;
+  border: 2px solid var(--gilt);
+  transform: rotate(45deg);
+  transition: transform 0.45s var(--glide), background 0.3s, box-shadow 0.3s;
+}
+
+.dialog[data-full] > .dialog-body > header button[role='tab'][aria-selected='true']::before {
+  background: var(--accent);
+  box-shadow: 0 0 18px var(--accent);
+  transform: rotate(225deg) scale(1.15);
+}
+
+.dialog[data-full] > .dialog-body > header > kbd {
+  margin-left: auto;
+}
+
+.dialog[data-full] > .dialog-body > header > kbd + .dialog-close {
+  margin-left: 0;
+}
+
+/* Tranh luôn đủ khổ 16:9 để các chỗ đứng khớp với sườn núi, và dời sang trái cho đỉnh núi không nằm sau khung bên phải. */
+.realm-world {
+  --width: calc(max(100vw, 177.78vh) * 1.1);
+  --height: calc(var(--width) * 0.5625);
+  --free: calc(100vw - var(--panel));
+  position: absolute;
+  top: calc((100vh - var(--height)) * 0.42);
+  left: min(0px, max(calc(var(--free) - var(--width)), calc(var(--free) * 0.6 - var(--width) * 0.53)));
+  width: var(--width);
+  height: var(--height);
+  transform-origin: 38% 62%;
+  transition: transform 1s var(--glide);
+}
+
+.realm-world > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.character-panel[data-tab='stats'] .realm-world {
+  transform: scale(1.32);
+}
+
+.character-panel[data-tab='stats'] .realm-world > img {
+  filter: blur(2px);
+}
+
+.character-shade,
+.character-shade::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(rgb(8 23 22 / 72%), transparent 24%, transparent 82%, rgb(8 23 22 / 55%));
+}
+
+.character-shade::after {
+  content: '';
+  background: rgb(8 23 22 / 42%);
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.character-panel[data-tab='stats'] .character-shade::after {
+  opacity: 1;
+}
+
+/* Đường leo núi. Hình thoi là `.stage-node` của bảng Chọn Ải. */
+.realm-route,
+.realm-route > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.realm-route > svg path {
+  fill: none;
+  stroke: rgb(246 239 218 / 55%);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 2 12;
+  vector-effect: non-scaling-stroke;
+}
+
+.realm-route > svg .realm-done {
+  stroke: var(--accent);
+  stroke-width: 4;
+  stroke-dasharray: none;
+}
+
+.realm-route ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.realm-route li {
+  position: absolute;
+  top: calc(var(--y) * 1%);
+  left: calc(var(--x) * 1%);
+  width: 62px;
+  height: 62px;
+  margin: -31px;
+  animation: node-pop 0.6s calc(0.15s + var(--i) * 70ms) var(--glide) backwards;
+}
+
+.realm-route li[data-milestone] {
+  width: 74px;
+  height: 74px;
+  margin: -37px;
+}
+
+.realm-route li[data-milestone] .stage-node > i {
+  outline: 1px solid var(--gilt);
+  outline-offset: 3px;
+}
+
+.realm-route li[data-end] {
+  width: 84px;
+  height: 84px;
+  margin: -42px;
+}
+
+.realm-route .stage-node[aria-pressed='true'] > i {
+  background: #2f8176;
+}
+
+.realm-route .stage-node[data-state='locked'][aria-pressed='true'] > i {
+  background: #2c3533;
+}
+
+.realm-route li[data-end] .stage-node:is([data-state], [aria-pressed='true']) > i {
+  background: #5e1a13;
+  border-color: #f3cf78;
+}
+
+.realm-route .stage-node[data-state='locked'] em {
+  color: var(--muted);
+}
+
+.realm-phases,
+.realm-end {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 50%;
+  background: rgb(10 28 27 / 82%);
+  border-radius: 999px;
+  transform: translateX(-50%);
+}
+
+.realm-phases {
+  display: flex;
+  gap: 7px;
+  padding: 5px 9px;
+}
+
+.realm-end {
+  top: calc(100% + 12px);
+  padding: 1px 14px 3px;
+  color: #f0cf82;
+  white-space: nowrap;
+}
+
+:is(.realm-phases, .realm-steps) u {
+  flex: none;
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  background: #0a1c1b;
+  border: 1px solid var(--gilt);
+  transform: rotate(45deg);
+}
+
+.realm-phases u[data-reached],
+.realm-steps [data-reached] u {
+  background: var(--jade);
+  border-color: #d8fff7;
+  box-shadow: 0 0 9px var(--jade);
+}
+
+/* Đi bằng `transform`, nên bước lên tầng mới không phải tính lại bố cục. */
+.realm-walker,
+.realm-raise {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  transform: translate(calc(var(--x) * var(--width) / 100), calc(var(--y) * var(--height) / 100));
+}
+
+.realm-walker {
+  transition: transform 0.9s var(--glide);
+}
+
+.realm-walker > span {
+  position: absolute;
+  bottom: 21px;
+  left: -48px;
+  width: 96px;
+  height: 96px;
+  filter: drop-shadow(0 0 7px var(--jade));
+}
+
+.realm-raise i {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  margin: -30px;
+  border: 3px solid var(--jade);
+  opacity: 0;
+  animation: realm-burst 1s ease-out;
+}
+
+.realm-raise i + i {
+  animation-delay: 0.12s;
+}
+
+.realm-raise u {
+  position: absolute;
+  bottom: 0;
+  left: -45px;
+  display: none;
+  width: 90px;
+  height: 70vh;
+  background: linear-gradient(transparent, rgb(127 240 220 / 53%) 70%, #d8fff7);
+  clip-path: polygon(38% 100%, 62% 100%, 100% 0, 0 0);
+  opacity: 0;
+  transform-origin: bottom;
+  animation: realm-beam 1.1s var(--glide);
+}
+
+.realm-raise[data-layer-up] u {
+  display: block;
+}
+
+@keyframes realm-burst {
+  from { opacity: 1; transform: rotate(45deg) scale(0.4); }
+  to { opacity: 0; transform: rotate(225deg) scale(5); }
+}
+
+@keyframes realm-beam {
+  0% { opacity: 1; transform: scaleY(0); }
+  45% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: scaleX(0.1); }
+}
+
+/* Khung bên phải của hai trang. */
+.character-panel .stage-hero {
+  align-items: center;
+  height: clamp(130px, 23vh, 230px);
+}
+
+.character-panel .stage-hero figcaption {
+  align-self: stretch;
+}
+
+.pearl {
+  flex: none;
+  width: clamp(48px, 9vh, 88px);
+  aspect-ratio: 1;
+  margin: auto;
+  background: radial-gradient(circle at 36% 32%, #f2fffb, #9fe6d8 35%, #3f8f8c 75%, #173f46);
+  border-radius: 50%;
+  box-shadow: 0 0 46px rgb(127 240 220 / 65%);
+}
+
+:is(.sheet-icon svg, .realm-bolt) {
+  width: 84px;
+  height: 84px;
+  margin: auto;
+  fill: var(--accent);
+}
+
+.character-panel .stage-info > h2 {
+  margin-top: 0;
+  padding-right: 0;
+}
+
+.cultivation h2 small {
+  display: block;
+  margin-top: 3px;
+  font-size: 17px;
+  color: var(--text);
+}
+
+.character-panel h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.character-panel .stage-facts dd {
+  font-size: 23px;
+  font-variant-numeric: tabular-nums;
+}
+
+.character-panel [data-tone='gain'],
+.realm-steps b {
+  color: #7dffb0;
+}
+
+.character-panel [data-tone='loss'] {
+  color: #ff8a78;
+}
+
+.realm-bar {
+  height: 7px;
+  margin-top: 8px;
+  overflow: hidden;
+  background: rgb(0 0 0 / 55%);
+  border-radius: 999px;
+}
+
+.realm-bar u {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #2f8176, var(--jade));
+  transform-origin: left;
+  transition: transform 0.8s var(--glide);
+}
+
+.realm-steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+  padding: 0 4px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  border-top: 1px solid rgb(201 165 82 / 25%);
+}
+
+.realm-steps li > span {
+  flex: 1;
+}
+
+.realm-steps li > i {
+  min-width: 74px;
+  font-style: normal;
+  text-align: right;
+}
+
+.realm-steps li[data-next] :is(span, i) {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+:is(.realm-steps, .stones-total, .cultivation .stage-enter) .icon {
+  vertical-align: -3px;
+}
+
+.stones-total {
+  margin: 0;
+  padding: 5px 14px 6px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.cultivation .stones-total {
+  background: var(--pill);
+  border: 1px solid var(--gilt);
+  border-radius: 999px;
+}
+
+.stones-total .icon {
+  margin-right: 6px;
+}
+
+/* Trang Chỉ số: nhân vật đứng giữa hai cột. */
+.character-sheet {
+  position: absolute;
+  inset: 92px var(--panel) 20px 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 1.15fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  padding: 0 clamp(16px, 3vw, 56px);
+}
+
+.sheet-column {
+  display: grid;
+  gap: clamp(14px, 3vh, 30px);
+  width: 100%;
+  max-width: 340px;
+}
+
+.sheet-column[data-side='left'] {
+  justify-self: end;
+}
+
+.sheet-column h2 {
+  margin: 0;
+  padding: 0 6px 5px;
+  font-size: 17px;
+  color: var(--accent);
+  text-shadow: 0 1px 6px #000;
+  border-bottom: 1px solid var(--gilt);
+}
+
+.dialog[data-full] .sheet-stat {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-height: clamp(36px, 6.4vh, 60px);
+  padding: 0 12px 0 0;
+  text-align: left;
+  color: var(--text);
+  background: linear-gradient(90deg, transparent, rgb(8 23 22 / 65%) 20%, transparent);
+  border: 0;
+  border-radius: 0;
+  transition: transform 0.4s var(--glide);
+  animation: stage-rise 0.5s var(--glide) backwards;
+}
+
+.dialog[data-full] .sheet-stat:hover {
+  transform: translateX(5px);
+}
+
+.dialog[data-full] .sheet-stat[aria-pressed='true'] {
+  background: linear-gradient(90deg, transparent, rgb(36 96 90 / 85%) 20%, rgb(36 96 90 / 20%));
+}
+
+.sheet-stat i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 40px;
+}
+
+.sheet-stat i::before {
+  content: '';
+  position: absolute;
+  width: 25px;
+  height: 25px;
+  background: #143433;
+  border: 2px solid var(--gilt);
+  transform: rotate(45deg);
+  transition: transform 0.45s var(--glide), background 0.3s, box-shadow 0.3s;
+}
+
+.sheet-stat[aria-pressed='true'] i::before {
+  background: #24605a;
+  box-shadow: 0 0 18px var(--accent);
+  transform: rotate(225deg) scale(1.12);
+}
+
+.sheet-stat svg {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  fill: var(--text);
+}
+
+.sheet-stat b {
+  font-size: 19px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet-hero {
+  position: relative;
+  align-self: end;
+  justify-self: center;
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  padding-bottom: 3vh;
+}
+
+.sheet-hero figcaption {
+  margin-bottom: 10px;
+  text-align: center;
+  color: var(--accent);
+  white-space: nowrap;
+  text-shadow: 0 2px 10px #000;
+}
+
+.sheet-hero figcaption b {
+  display: block;
+  font-size: 24px;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.sheet-hero img,
+.sheet-hero > span:last-child {
+  position: relative;
+  height: min(66vh, 44vw);
+  transform-origin: bottom;
+  animation: sheet-in 0.7s var(--glide) backwards;
+}
+
+.sheet-hero > span:last-child {
+  aspect-ratio: 1;
+}
+
+.sheet-ring {
+  position: absolute;
+  bottom: -1vh;
+  width: min(48vh, 26vw);
+  aspect-ratio: 3.4;
+  background: radial-gradient(rgb(127 240 220 / 20%), transparent 70%);
+  border: 2px solid rgb(127 240 220 / 67%);
+  border-radius: 50%;
+  box-shadow: 0 0 34px rgb(127 240 220 / 40%), inset 0 0 34px rgb(127 240 220 / 33%);
+}
+
+@keyframes sheet-in {
+  from { opacity: 0; transform: translateY(20px) scale(0.96); }
+}
+
+@media (max-width: 768px) {
+  .character-sheet {
+    inset: 76px 0 56%;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    overflow: auto;
+  }
+
+  .sheet-hero {
+    display: none;
+  }
+
+  .realm-world {
+    --width: 118vw;
+  }
+
+  .realm-route li {
+    scale: 0.6;
+  }
 }
 
 /* Khung thoại ở đáy, bấm chỗ nào cũng sang câu. */
@@ -2067,7 +3118,7 @@ svg.skill-badge {
   align-items: flex-end;
   gap: 22px;
   width: min(860px, 100%);
-  min-height: 176px;
+  min-height: 160px; /* Vừa đủ câu hai dòng, để khung không đổi cỡ giữa các câu. */
   padding: 0 32px;
   color: var(--text);
   animation: boss-name 0.25s ease-out;
@@ -2077,14 +3128,15 @@ svg.skill-badge {
   flex-direction: row-reverse;
 }
 
-/* Chân dung nhô lên khỏi khung, chân ảnh chạm mép dưới. */
+/* Chân dung nhô lên khỏi khung, chân ảnh mờ dần và dừng trong đường viền vàng phía trong. */
 .dialogue > img {
   flex-shrink: 0;
   width: 212px;
   height: 212px;
-  margin-top: -56px;
+  margin: -64px 0 8px;
   object-fit: contain;
   object-position: bottom;
+  mask-image: linear-gradient(#000 85%, transparent);
   filter: drop-shadow(0 4px 8px rgb(0 0 0 / 55%));
   animation: prologue-show 0.25s ease-out;
 }
@@ -2094,20 +3146,34 @@ svg.skill-badge {
   flex: 1;
   flex-direction: column;
   align-self: stretch;
-  padding: 20px 0 18px;
+  padding: 13px 0 12px;
 }
 
 .dialogue h2 {
-  margin: 0 0 6px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+  margin: 0 0 3px;
   font-size: 21px;
+  line-height: 1.25;
   color: var(--accent);
+}
+
+.dialogue h2 small {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--muted);
 }
 
 .dialogue p {
   margin: 0;
   font-size: 19px;
   line-height: 1.5;
-  animation: prologue-show 0.3s ease-out;
+}
+
+.dialogue-rest {
+  color: transparent;
 }
 
 .dialogue-actions {
@@ -2115,7 +3181,7 @@ svg.skill-badge {
   justify-content: flex-end;
   gap: 10px;
   margin-top: auto;
-  padding-top: 12px;
+  padding-top: 7px;
 }
 
 .dialogue-actions button {
@@ -2129,9 +3195,91 @@ svg.skill-badge {
   background: #28605a;
 }
 
+/* Câu hiện hết chữ thì viền nút sáng vàng và mũi tên nhún hai lần. */
+.dialogue-actions .dialogue-next {
+  transition: border-color 0.2s;
+}
+
+.dialogue-actions .dialogue-next[data-ready] {
+  border-color: var(--accent);
+}
+
+.dialogue-next i {
+  display: inline-block;
+  width: 10px;
+  height: 7px;
+  margin-left: 8px;
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  opacity: 0;
+}
+
+.dialogue-next[data-ready] i {
+  opacity: 1;
+  animation: dialogue-nod 0.45s ease-in-out 2;
+}
+
+@keyframes dialogue-nod {
+  50% { transform: translateY(4px); }
+}
+
 /* Đang nghe thoại thì không tạm dừng được. */
 :root:has(.dialogue-layer) .pause-button {
   display: none;
+}
+
+/* Lời nói giữa trận, nằm trên thanh kỹ năng, không chặn chuột. */
+.battle-line {
+  position: fixed;
+  right: 0;
+  bottom: 168px;
+  left: 0;
+  z-index: 2;
+  width: fit-content;
+  max-width: min(760px, 100% - 32px);
+  margin: 0 auto;
+  padding: 10px 64px;
+  font-size: 20px;
+  line-height: 1.45;
+  color: var(--text);
+  text-align: center;
+  text-shadow: 0 2px 4px #000;
+  background: linear-gradient(90deg, transparent, rgb(6 15 16 / 80%) 14% 86%, transparent);
+  pointer-events: none;
+  animation: boss-name 0.35s ease-out;
+}
+
+.battle-line b {
+  display: block;
+  font-size: 16px;
+  color: var(--accent);
+}
+
+/* Câu cuối của boss trong bảng thắng. */
+.boss-farewell {
+  margin: 4px 0 10px;
+  font-size: 18px;
+  font-style: italic;
+  color: var(--boss-title);
+}
+
+/* Chọn phim để xem lại: tranh của cảnh đầu và tên phim. */
+.film-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.film-list button {
+  display: grid;
+  gap: 8px;
+  padding: 8px 8px 10px;
+}
+
+.film-list img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
 }
 
 /* HUD nhường chỗ cho cảnh boss xuất hiện. */
@@ -2310,6 +3458,10 @@ svg.skill-badge {
 /* Có thêm ô số Thẻ Nghịch Thiên. */
 .summary dl:has(> :nth-child(4)) {
   grid-template-columns: repeat(4, 1fr);
+}
+
+.summary dl:has(> :nth-child(5)) {
+  grid-template-columns: repeat(5, auto);
 }
 
 .summary dt {
@@ -2528,10 +3680,6 @@ svg.skill-badge {
   .dialog :is(.loadout-bar, .loadout-body, .stage-body) *::after {
     animation: none !important;
     transition: none !important;
-  }
-
-  .foe-list[data-leaving] {
-    display: none;
   }
 
   .dialog .skill-card,
@@ -4612,6 +5760,20 @@ li.battle-slot:not([data-skill]) {
   pointer-events: auto;
 }
 
+/* Linh Thạch kiếm được trong ván, đối xứng với bậc Thiên Phạt. */
+.stage-bar .stage-stones {
+  position: absolute;
+  top: 2px;
+  left: calc(100% + 12px);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px 4px 8px;
+  background: var(--pill);
+  border: 1px solid var(--gilt-soft);
+  border-radius: 999px;
+}
+
 @keyframes tribulation-up {
   0% { opacity: 0; transform: scale(1.6); }
 }
@@ -4719,6 +5881,7 @@ li.battle-slot:not([data-skill]) {
   .left-column,
   .village-goal,
   .village-talk,
+  .village-character,
   .dialogue,
   .pause-button {
     zoom: var(--hud-scale, 1);

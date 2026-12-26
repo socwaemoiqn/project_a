@@ -9,7 +9,7 @@ import { DASH, TIME_SCALE, TRAINING_DUMMY } from '../../data/characterConfig';
 import { DRAGON_PALM, DRAGON_TURNS } from '../../data/dragonPalm';
 import { ENEMIES, HORDE, type BossId } from '../../data/enemies';
 import { GRAPHICS } from '../../data/graphics';
-import { PROLOGUE } from '../../data/prologue';
+import { FILMS, filmSound } from '../../data/films';
 import { NIGHT_FLAG, VILLAGE } from '../../data/story';
 import { SPRITE_EFFECT_PREVIEW_DISTANCE, type SpriteEffectId } from '../../data/spriteEffects';
 import type { Settings } from '../../data/settings';
@@ -21,7 +21,7 @@ import { characterSheetTasks } from '../character/SpriteSheetRig';
 import { AssetRegistry } from '../core/AssetRegistry';
 import { AudioSFX } from '../core/AudioSFX';
 import { disposeObject } from '../core/disposeObject';
-import type { EventBus } from '../core/EventBus';
+import type { EngineEvents, EventBus } from '../core/EventBus';
 import { InputManager } from '../core/InputManager';
 import { LoadTracker } from '../core/LoadTracker';
 import { ObjectPool } from '../core/ObjectPool';
@@ -381,6 +381,7 @@ export class SandboxEngine {
       bus, events, audio, player, upgrades, difficulty,
       input: this.input,
       saves: this.saves,
+      stats: this.statSheet,
       combat: this.combat,
       resetSystems: () => {
         this.hitStop = 0;
@@ -397,6 +398,7 @@ export class SandboxEngine {
       run: this.run,
       scene: this.village,
       travel: (destination) => this.loading.requestStart(destination),
+      preload: (destination) => this.loading.preload(destination),
     });
     this.loading = new LoadingFlow({
       bus, arena,
@@ -429,19 +431,22 @@ export class SandboxEngine {
         this.player.trigger(action);
       }),
       bus.on('cmd:preset', ({ preset: id }) => this.run.changePreset(id)),
-      bus.on('cmd:loadout', ({ loadout }) => this.run.setLoadout(loadout)),
-      bus.on('cmd:skills', ({ skills }) => this.run.setSkills(skills)),
+      bus.on('cmd:loadout', ({ loadout, isPractice }) => this.run.setLoadout(loadout, isPractice)),
+      bus.on('cmd:skills', ({ skills, isPractice }) => this.run.setSkills(skills, isPractice)),
       bus.on('cmd:start', ({ stage: id }) => {
         // Màn còn khoá thì bỏ qua.
-        if (this.run.isOpen(id)) this.loading.requestStart(id);
+        if (this.run.isOpen(id)) this.story.startStage(id);
       }),
       bus.on('cmd:village', () => {
         this.setDummy({ isActive: false });
         this.loading.requestStart('village');
       }),
       bus.on('cmd:village-preload', () => this.loading.preload('village')),
-      bus.on('cmd:prologue', ({ scene }) => this.narrate(scene)),
+      bus.on('cmd:film', (at) => this.narrate(at)),
+      bus.on('cmd:film-end', () => this.story.endFilm()),
       bus.on('cmd:talk', () => this.story.talk()),
+      bus.on('cmd:village-panel', ({ isOpen }) => this.story.setPanelOpen(isOpen)),
+      bus.on('cmd:cultivate', () => this.run.cultivate()),
       bus.on('cmd:dialogue-end', () => this.story.endDialogue()),
       bus.on('cmd:load-retry', () => this.loading.retry()),
       bus.on('cmd:load-skip', () => this.loading.skip()),
@@ -704,6 +709,8 @@ export class SandboxEngine {
     events.on('run:ended', (outcome) => {
       this.bullets.reset();
       this.tribulation.reset();
+      const boss = this.enemies.active.find(({ isBoss }) => isBoss);
+      if (boss) bus.emit('boss:farewell', { id: boss.id as BossId, isDefeated: outcome === 'VICTORY' });
       if (outcome === 'VICTORY') for (const enemy of this.enemies.active) enemy.vanish();
     });
     events.on('phase:changed', (phase) => {
@@ -727,9 +734,9 @@ export class SandboxEngine {
     this.numbers.update(dt, camera.quaternion);
   }
 
-  /** Một bước ở thôn: chỉ người chơi, người trong thôn và hiệu ứng. Đang chờ tải sân kế tiếp thì đứng yên. */
+  /** Một bước ở thôn: chỉ người chơi, người trong thôn và hiệu ứng. Đang chiếu phim hoặc chờ tải sân kế tiếp thì đứng yên. */
   private simulateVillage(dt: number): void {
-    if (this.loading.isWaiting) return;
+    if (this.loading.isWaiting || this.story.isFilmPlaying) return;
     this.player.update(dt, this.view.camera);
     this.followPlayer(dt);
     this.story.update(dt);
@@ -755,17 +762,16 @@ export class SandboxEngine {
     this.vfx.update(dt, camera);
   }
 
-  /** Giọng đọc của phim mở đầu. Sang cảnh khác thì giọng cũ bị ngắt. */
-  private narrate(scene: number | null): void {
-    const current = scene === null ? undefined : PROLOGUE[scene];
-    this.audio.setNarrating(current !== undefined);
-    if (!current) {
+  /** Giọng đọc của phim. Sang cảnh khác thì giọng cũ bị ngắt. */
+  private narrate(at: EngineEvents['cmd:film']): void {
+    this.audio.setNarrating(at !== null);
+    if (!at) {
       this.audio.stopVoice();
       return;
     }
-    this.audio.playVoice(current.sound, 'story');
-    const next = PROLOGUE[(scene ?? 0) + 1];
-    if (next) this.audio.preloadVoice(next.sound);
+    const { scenes } = FILMS[at.id];
+    this.audio.playVoice(filmSound(scenes[at.scene]), 'story');
+    if (at.scene + 1 < scenes.length) this.audio.preloadVoice(filmSound(scenes[at.scene + 1]));
   }
 
   /** Một bước của cảnh boss xuất hiện: chỉ boss, rào trận pháp và hiệu ứng cử động, còn người chơi và bầy quái đứng yên. */
@@ -952,6 +958,7 @@ export class SandboxEngine {
       activeLoops: SandboxEngine.activeLoops,
       enemies: this.enemies.active.length,
       kills: this.combat.kills,
+      stones: this.run.stones,
       stageTime: this.difficulty.time,
       bossHp: this.boss.current?.currentHp ?? 0,
       xp: this.upgrades.xp,

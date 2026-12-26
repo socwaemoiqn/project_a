@@ -1,6 +1,6 @@
 /**
  * @file Nơi duy nhất đọc ghi `localStorage`: cài đặt, các ô lưu và kỷ lục, kèm số phiên bản và các bước nâng cấp dữ liệu cũ.
- * `SandboxEngine` và `RunFlow` gọi; UI chỉ nhận dữ liệu qua `save:change` và `settings:change`.
+ * Linh Thạch chỉ đổi qua `transact`. `SandboxEngine` và `RunFlow` gọi; UI chỉ nhận dữ liệu qua `save:change` và `settings:change`.
  * Đổi mã hoặc cấu trúc thì thêm bước vào cuối `SLOT_MIGRATIONS` hoặc `SETTINGS_MIGRATIONS`.
  */
 import { DEFAULT_PRESET, PRESET_IDS, type PresetId } from '../../data/characterConfig';
@@ -11,6 +11,8 @@ import { DEFAULT_LOADOUT, SKILL_IDS, SLOTTED_SPECIAL_IDS, type SkillId, type Spe
 import { DEFAULT_STAGE, STAGE_IDS, type StageId } from '../../data/stages';
 import { STORY_FLAGS, VILLAGE_TIMES, type StoryFlag } from '../../data/story';
 import { MILESTONE_IDS, type MilestoneId } from '../../data/unlocks';
+import { CULTIVATION, CULTIVATION_PHASES } from '../../data/cultivation';
+import { settle, type Deal, type DealResult } from './deal';
 
 /** Nơi cất chuỗi theo khoá. Bản đóng gói Capacitor hoặc WebView2 chỉ cần thay lớp này. */
 export interface KeyValueStorage {
@@ -43,6 +45,10 @@ export interface SaveData {
   milestones: readonly MilestoneId[];
   /** Những gì đã trải qua trong cốt truyện. Ô lưu cũ chưa có thì coi như chưa bắt đầu. */
   story: readonly StoryFlag[];
+  /** Linh Thạch đang có. Chỉ đổi qua `SaveStore.transact`. */
+  stones: number;
+  /** Số bậc tu luyện đã lên trong cảnh giới Ngưng Khí, 0 là tầng 1 Sơ kì. */
+  cultivation: number;
   /** Thời điểm chơi gần nhất, tính bằng mili giây như `Date.now()`. */
   playedAt: number;
   records: Partial<Record<StageId, Partial<Record<PresetId, RunRecord>>>>;
@@ -75,6 +81,12 @@ const SLOT_MIGRATIONS: readonly Migration[] = [
   (data) => ({
     ...data, milestones: ['stage:trial', 'stage:stage_1', 'champion:lang_vuong', 'champion:thach_vuong', 'champion:hon_vuong'],
   }),
+  // Từ 0.87.0 Tịch Diệt Chỉ mở bằng Độc Chu Vương thay vì thắng Luyện tập. Ai đã mở rồi thì được tính luôn mốc mới.
+  (data) => {
+    const { milestones } = data;
+    if (!Array.isArray(milestones) || !milestones.includes('stage:trial') || milestones.includes('champion:chu_vuong')) return data;
+    return { ...data, milestones: [...(milestones as unknown[]), 'champion:chu_vuong'] };
+  },
 ];
 const SETTINGS_MIGRATIONS: readonly Migration[] = [];
 
@@ -151,6 +163,9 @@ function readSave(data: Fields): SaveData {
     skills: Array.isArray(data.skills) ? readIds(data.skills, SKILL_IDS) : null,
     milestones: readIds(data.milestones, MILESTONE_IDS),
     story: readIds(data.story, STORY_FLAGS),
+    // Ô lưu từ trước khi có tiền và tu luyện thì bắt đầu từ 0.
+    stones: Math.floor(readNumber(data.stones, 0, 0, Number.MAX_SAFE_INTEGER)),
+    cultivation: Math.floor(readNumber(data.cultivation, 0, 0, CULTIVATION.layers * CULTIVATION_PHASES.length - 1)),
     playedAt: readNumber(data.playedAt, 0),
     records,
   };
@@ -268,6 +283,13 @@ export class SaveStore {
   addStory(slot: number, flag: StoryFlag): void {
     const save = this.loadSlot(slot) ?? emptySave();
     this.writeSlot(slot, { ...save, story: [...new Set([...save.story, flag])], playedAt: Date.now() });
+  }
+
+  /** Mọi việc thêm hoặc bớt Linh Thạch đi qua đây: đọc bản lưu mới nhất, kiểm tra, rồi ghi đúng một lần. Không thành thì không ghi gì. */
+  transact(slot: number, deal: Deal): DealResult {
+    const result = settle(this.loadSlot(slot) ?? emptySave(), deal);
+    if (result.isDone) this.writeSlot(slot, result.save);
+    return result;
   }
 
   /** Ghi kết quả một ván. Trả về những kỷ lục vừa bị phá. */

@@ -62,7 +62,7 @@ export type PropReaction =
   /** Lá của chính vật đó tung ra. */
   | ({ type: 'foliage'; count: number } & Foliage)
   | { type: 'sound'; name: PropSound }
-  /** Có `chance` phần cơ hội rơi `orbs` viên Linh Thạch, mỗi viên `xp`. Cả ván không quá `DROPS_PER_RUN` lần. */
+  /** Có `chance` phần cơ hội rơi `orbs` viên Linh Khí, mỗi viên `xp`. Cả ván không quá `DROPS_PER_RUN` lần. */
   | { type: 'drop'; chance: number; orbs: number; xp: number }
   /** Nổ, đau quái chứ không đau người chơi. Nổ lây sang vật khác vì cũng là một lực. */
   | { type: 'explode'; radius: number; damage: HazardDamage }
@@ -155,7 +155,7 @@ export const HAZARDS = {
   spring: { radius: 1.35, basin: 0.78, share: 0.03, interval: 0.5, total: 0.24, recharge: 45 },
 } as const;
 
-/** Số lần rơi Linh Thạch từ đồ vỡ nhiều nhất trong một ván, để không ai cần đi đập đồ mới đủ cấp. */
+/** Số lần rơi Linh Khí từ đồ vỡ nhiều nhất trong một ván, để không ai cần đi đập đồ mới đủ cấp. */
 export const DROPS_PER_RUN = 12;
 
 /** Vật vỡ mọc lại sau chừng này giây, và chỉ khi người chơi đứng xa hơn `distance`. */

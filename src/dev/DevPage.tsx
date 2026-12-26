@@ -20,7 +20,7 @@ const FOLDER_NAMES: Readonly<Record<string, string>> = {
   'src/data': 'Số liệu và câu chữ',
   'src/schema': 'Kiểm tra số liệu',
   'src/engine/character': 'Nhân vật',
-  'src/engine/entities': 'Quái, đạn và Linh Thạch',
+  'src/engine/entities': 'Quái, đạn và Linh Khí',
   'src/engine/systems': 'Luật chơi',
   'src/engine/sandbox': 'Sân đấu và hiệu ứng',
   'src/engine/core': 'Nền của engine',

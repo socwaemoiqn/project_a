@@ -1,6 +1,6 @@
 /**
  * @file Hàng tab dùng chung cho các bảng, có vạch vàng trượt dưới tab đang mở. Phím mũi tên trái, phải đổi tab.
- * Hiện dùng ở `LoadoutDialog`. Phần nội dung do nơi gọi vẽ, gắn `role="tabpanel"` và `id` bằng `panelId`. Dáng ở `.tabs` trong global.css.
+ * Dùng ở `LoadoutDialog` và `CharacterDialog`. Phần nội dung do nơi gọi vẽ, gắn `role="tabpanel"` và `id` bằng `panelId`. Dáng ở `.tabs` trong global.css.
  */
 import type { CSSProperties, KeyboardEvent } from 'react';
 

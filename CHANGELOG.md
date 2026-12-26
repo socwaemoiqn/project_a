@@ -4,6 +4,74 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.91.2 - 2026-12-27 00:48 - Tranh thật cho phim Linh Mạch Cổ Đàm
+
+- [Giao diện] Phim giới thiệu Linh Mạch Cổ Đàm dùng tranh vẽ thay cho ảnh tạm.
+- [Giao diện] Hai cảnh cuối có máy quay trượt dọc, nên phụ đề không che thôn và Vương Lâm.
+
+## 0.91.1 - 2026-12-27 00:33 - Lồng tiếng phim Linh Mạch Cổ Đàm
+
+- [Tính năng] Phim giới thiệu Linh Mạch Cổ Đàm có giọng đọc cho cả năm cảnh, chuyển cảnh theo giọng.
+
+## 0.91.0 - 2026-12-27 00:27 - Ải Linh Mạch Cổ Đàm
+
+- [Tính năng] Ải thứ ba của Chương 1: Linh Mạch Cổ Đàm, đánh với Thanh Mộc Giao Long. Thắng Hậu sơn thì mở.
+- [Tính năng] Lần đầu vào Linh Mạch Cổ Đàm có phim giới thiệu năm cảnh, bỏ qua được và xem lại được ở màn hình chính. Hình trong phim là ảnh tạm, chưa có lồng tiếng.
+- [Tính năng] Boss nói giữa trận lúc nổi giận, lúc tung tuyệt kỹ và khi trận ngã ngũ. Vương Lâm có một câu lúc vào ải.
+- [Tính năng] Tư Đồ Nam báo trước về rồng khi bạn thắng Hậu sơn, và có chuyện để nói khi bạn hạ được nó.
+- [Cân bằng] Giáng Long Chưởng và Định Thân Thuật giờ mở khi thắng Linh Mạch Cổ Đàm. Ô lưu đã có hai chiêu này thì vẫn giữ.
+- [Giao diện] Độ khó ở bảng Chọn Ải chấm lại theo từng ải.
+- [Công cụ dev] Trình chiếu phim dùng chung cho mọi ải, giọng đọc tạo bằng `scripts/voice/generate_film_voices.py`.
+
+## 0.90.0 - 2026-12-27 00:07 - Bảng Nhân vật kín màn hình
+
+- [Giao diện] Bảng Nhân vật ở thôn (phím C) làm lại, chiếm trọn màn hình như bảng Chọn Ải.
+- [Giao diện] Trang Tu luyện là đường leo núi qua chín tầng Ngưng Khí, trên đỉnh là Trúc Cơ. Bấm vào tầng nào cũng xem được mỗi kì tăng gì và giá bao nhiêu. Nhân vật bước lên khi tu luyện, sang tầng mới có cột sáng.
+- [Giao diện] Trang Chỉ số có hình Vương Lâm vẽ lớn đứng giữa, chỉ số chia nhóm hai bên. Bấm vào chỉ số nào thì biết nó đến từ đâu.
+- [Giao diện] Đi được bằng phím mũi tên, Enter để tu luyện.
+- [Sửa lỗi] Trỏ vào nút Vào Ải không còn hiện khung chữ nhật sau biển son.
+
+## 0.89.0 - 2026-12-27 00:01 - Khung thoại có chữ chạy
+
+- [Tính năng] Lời thoại chạy ra từng chữ. Bấm F hoặc bấm chuột lúc chữ đang chạy thì hiện hết câu, bấm lần nữa mới sang câu.
+- [Giao diện] Khung thoại gọn hơn, chân dung không còn đè lên viền vàng phía dưới, và có dòng vai trò cạnh tên người nói.
+- [Giao diện] Khi câu hiện xong, nút Tiếp sáng viền vàng và mũi tên nhún hai lần. Máy cảm ứng không còn hiện tên phím trong thôn.
+- [Sửa lỗi] Bấm vào khoảng trống cạnh nút trong khung thoại giờ cũng sang câu như bấm chỗ khác.
+
+## 0.88.2 - 2026-12-26 23:56 - Hình sân Linh Mạch Cổ Đàm
+
+- [Công cụ dev] Thêm `scripts/blender/spring.py` dựng sân Linh Mạch Cổ Đàm. Sân chưa gắn vào game, chờ duyệt hình.
+- [Tài liệu] Kịch bản phim giới thiệu Thanh Mộc Giao Long, và ải rồng làm trước Ngũ hành.
+
+## 0.88.1 - 2026-12-26 23:23 - Đứng yên khi mở bảng ở thôn
+
+- [Sửa lỗi] Mở bảng nhân vật hoặc bảng Chọn Ải ở thôn thì nhân vật đứng yên, không còn đi tiếp phía sau bảng hay lọt ra cổng.
+- [Sửa lỗi] Bấm Ctrl+C trong bảng nhân vật không còn làm đóng bảng.
+
+## 0.88.0 - 2026-12-26 23:17 - Bản đồ thiên hạ
+
+- [Giao diện] Bảng Chọn Ải làm lại, chiếm trọn màn hình: năm chương là năm bức tranh cạnh nhau, bấm vào chương nào thì tranh của chương đó mở ra kèm đường đi qua các ải.
+- [Giao diện] Khung bên phải có hình lớn của boss. Trỏ vào con quái nào thì hình lớn và lời mô tả đổi sang con đó.
+- [Giao diện] Đi được bằng phím mũi tên và Enter. Esc lui từ chương ra toàn cảnh, bấm thêm lần nữa thì đóng.
+
+## 0.87.0 - 2026-12-26 22:58 - Linh Thạch và tu luyện
+
+- [Tính năng] Diệt yêu ma, tinh anh và boss thì nhận Linh Thạch. Thua vẫn giữ đủ, thắng được thêm một phần tư. Bỏ ván giữa chừng thì không có.
+- [Tính năng] Tu luyện cảnh giới Ngưng Khí bằng Linh Thạch: 9 tầng, mỗi tầng ba kì, tăng vĩnh viễn sát thương và máu, tới 20% khi viên mãn.
+- [Tính năng] Viên châu của Tư Đồ Nam xuất hiện trong thôn, tới gần bấm F để tu luyện. Phím C ở thôn mở bảng nhân vật với trang Chỉ số và Tu luyện.
+- [Tính năng] Truyền tống trận giữa thôn mở bảng Chọn Ải, và bảng tổng kết luôn có nút Về thôn.
+- [Tính năng] Ải Luyện tập giờ chỉ để thử: dùng được mọi kỹ năng, phím E và R mở ngay từ đầu, nhưng không cho Linh Thạch, kỷ lục hay mở khoá gì.
+- [Cân bằng] Tịch Diệt Chỉ giờ mở khi hạ Độc Chu Vương ở Rừng gần thôn. Giáng Long Chưởng và Định Thân Thuật tạm chưa mở được trong ải thật, chờ Thanh Mộc Giao Long có ải riêng.
+- [Giao diện] Viên kinh nghiệm rơi từ yêu ma đổi tên từ Linh Thạch thành Linh Khí. Bảng Chọn Ải có thêm nút Bộ kỹ năng.
+- [Sửa lỗi] Mở bảng chồng lên bảng khác rồi bấm Esc thì chỉ đóng bảng trên cùng.
+- [Save] Ô lưu cũ bắt đầu với 0 Linh Thạch và Ngưng Khí tầng 1. Kỹ năng đã mở vẫn giữ nguyên.
+- [Công cụ dev] Máy chơi thử đo được Linh Thạch mỗi ván và chạy được với bậc tu luyện bất kỳ.
+
+## 0.86.1 - 2026-12-26 22:32 - Lướt né tốn hơn
+
+- [Cân bằng] Lướt hồi chiêu 1,8 giây thay vì 1,4 giây.
+- [Cân bằng] Lướt ngắn tốn 35 linh lực thay vì 25, giữ phím lướt hết tầm tốn 50 thay vì 35. Đầy linh lực thì lướt hết tầm liền hai lần.
+
 ## 0.86.0 - 2026-12-26 21:59 - Kỹ năng thường chậm và nặng đòn hơn
 
 - [Cân bằng] Kỹ năng thường hồi chiêu lâu hơn khoảng 25%, bù lại mỗi đòn đau hơn khoảng 25%. Hộ Thân Kiếm Trận xoay liên tục nên giữ nguyên.

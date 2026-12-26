@@ -8,7 +8,7 @@ import {
 } from '../../data/upgrades';
 import {
   DEFAULT_LOADOUT, SKILL_IDS, SKILL_SLOTS, SKILLS, SPECIAL_SLOT_LEVELS,
-  type SkillId, type SpecialLoadout, type SpecialSkillId,
+  type SkillId, type SlotLevels, type SpecialLoadout, type SpecialSkillId,
 } from '../../data/skills';
 import type { ActiveModifier, StatId } from '../../data/stats';
 import type { ChestOpening } from '../core/EventBus';
@@ -54,6 +54,8 @@ export class UpgradeSystem {
   private settledLevel = 1;
   /** Hai chiêu mang theo. Là lựa chọn của người chơi chứ không phải trạng thái của ván, nên `reset` không đụng tới. */
   loadout: SpecialLoadout = DEFAULT_LOADOUT;
+  /** Hai ô chiêu mở ở cấp nào. Ải Luyện tập mở ngay từ đầu. */
+  slotLevels: SlotLevels = SPECIAL_SLOT_LEVELS;
   /** Bộ kỹ năng thường mang vào màn: kỹ năng mới chỉ bốc trong đây. Cũng là lựa chọn của người chơi như `loadout`. */
   bag: readonly SkillId[] = SKILL_IDS;
 
@@ -93,7 +95,7 @@ export class UpgradeSystem {
   }
   /** Kỹ năng đặc biệt vừa mở kể từ lần chọn thẻ trước. */
   get newSpecials(): readonly SpecialSkillId[] {
-    return this.loadout.filter((id, slot) => SPECIAL_SLOT_LEVELS[slot] > this.settledLevel && this.isUnlocked(id));
+    return this.loadout.filter((id, slot) => this.slotLevels[slot] > this.settledLevel && this.isUnlocked(id));
   }
   /** Còn lần lên cấp chưa chọn thẻ. */
   get hasPending(): boolean {
@@ -113,7 +115,7 @@ export class UpgradeSystem {
   isUnlocked(id: SpecialSkillId): boolean {
     if (id === 'slam') return true;
     const slot = this.loadout.indexOf(id);
-    return slot >= 0 && this.currentLevel >= SPECIAL_SLOT_LEVELS[slot];
+    return slot >= 0 && this.currentLevel >= this.slotLevels[slot];
   }
 
   /** Tu luyện lại từ đầu, chưa có kỹ năng thường nào. */

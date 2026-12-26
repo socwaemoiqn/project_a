@@ -1,115 +1,125 @@
 /**
- * @file Bản đồ lớn trong bảng Chọn Ải: núi, đường đi qua năm chương, các chương và khu Luyện tập. Chương chưa có ải thì hiện ổ khoá.
- * Chuyển động chỉ dùng `transform` và `opacity`: đốm sáng trôi dọc đường đi, núi lệch nhẹ theo chuột, vòng sáng ở chương đang xem.
- * Chỗ đặt các chương ở regions.ts, hình dáng ở .world-map trong global.css. `StageDialog` dùng nó.
+ * @file Nền của bảng Chọn Ải: năm chương là năm bức tranh nghiêng cạnh nhau. Bấm một chương thì tranh của nó mở ra kín màn hình,
+ * và các chương thu lại thành dải nút ở đáy. Tranh khai báo ở regions.ts, kiểu dáng ở các class `world-` trong global.css. `StageDialog` dùng nó.
  */
-import { useEffect, useRef, type PointerEvent } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 import type { Strings } from '../data/locale';
 import { CHAPTER_IDS, REGION_IDS, REGIONS, stagesIn, type RegionId } from '../data/regions';
-import { LockIcon } from './TitleAssets';
+import type { SaveData } from '../engine/core/SaveStore';
+import { shiftWithPointer } from './parallax';
+import { hasWon } from './stageInfo';
+import { LockIcon, TitleSpiritMotes } from './TitleAssets';
 
 interface WorldMapProps {
   strings: Strings;
+  save: SaveData | null;
+  /** Vùng đang xem, hoặc vừa xem khi đã lui ra toàn cảnh. */
   region: RegionId;
+  /** Đang nhìn toàn cảnh, chưa mở chương nào. */
+  isWorld: boolean;
   onSelect: (region: RegionId) => void;
 }
 
-/** Dãy núi gần lệch tối đa chừng này pixel theo chuột, dãy xa lệch một nửa. */
-const PARALLAX = 4;
-const MOTE_COUNT = 3;
-/** Một đốm sáng đi từ chương đầu tới chương cuối trong chừng này giây. */
-const MOTE_SECONDS = 12;
-/** Số điểm lấy trên mỗi đoạn đường giữa hai chương. */
-const STEPS = 12;
+const NUMERALS = ['I', 'II', 'III', 'IV', 'V'] as const;
+/** Bề ngang một chương ở toàn cảnh, theo phần trăm màn hình. */
+const SLICE = 100 / CHAPTER_IDS.length;
+/** Đường chia nghiêng sang mỗi bên chừng này phần trăm. */
+const SLANT = 3;
+/** Chương đang trỏ vào rộng thêm mỗi bên chừng này phần trăm. */
+const SWELL = 2;
+/** Tranh dời theo chỗ đứng của chương chừng này phần, để mỗi chương vẫn thấy được giữa tranh. */
+const SHIFT = 0.55;
 
-const STOPS = CHAPTER_IDS.map((id) => REGIONS[id]);
+/** Mép trái và phải của một bức tranh, theo phần trăm màn hình. */
+function edgesOf(index: number, open: number, hot: number): [left: number, right: number] {
+  const isPractice = index === CHAPTER_IDS.length;
+  if (index === open) return [-10, 110];
+  if (isPractice) return [50, 50];
+  if (open >= 0) return index < open ? [-20, -10] : [110, 120];
+  const left = index * SLICE + (index === hot ? -SWELL : index - 1 === hot ? SWELL : 0);
+  const right = (index + 1) * SLICE + (index === hot ? SWELL : index + 1 === hot ? -SWELL : 0);
+  return [index === 0 ? -10 : left, index === CHAPTER_IDS.length - 1 ? 110 : right];
+}
 
-/** Đường đi qua các chương, theo hệ toạ độ 0..100 của bản đồ. */
-const ROUTE = STOPS.map(({ x, y }, index) => {
-  if (index === 0) return `M${x} ${y}`;
-  const from = STOPS[index - 1];
-  const middle = (from.x + x) / 2;
-  return `C${middle} ${from.y} ${middle} ${y} ${x} ${y}`;
-}).join('');
+/** @param inset chừa mỗi bên chừng này pixel, để lộ viền vàng bên dưới */
+const slantedClip = ([left, right]: [number, number], inset: number): string =>
+  `polygon(calc(${left + SLANT}% + ${inset}px) 0, calc(${right + SLANT}% - ${inset}px) 0, calc(${right - SLANT}% - ${inset}px) 100%, calc(${left - SLANT}% + ${inset}px) 100%)`;
 
-/** Đường đi của đốm sáng, trùng với `ROUTE`. Đốm sáng nằm trong một lớp to bằng bản đồ, nên phần trăm ở đây là phần trăm của bản đồ. */
-const MOTE_FRAMES: Keyframe[] = STOPS.slice(1).flatMap((to, index) => {
-  const from = STOPS[index];
-  const middle = (from.x + to.x) / 2;
-  return Array.from({ length: index === STOPS.length - 2 ? STEPS + 1 : STEPS }, (_, step) => {
-    const t = step / STEPS;
-    const u = 1 - t;
-    const x = u ** 3 * from.x + 3 * u * t * middle + t ** 3 * to.x;
-    const y = (u ** 3 + 3 * u * u * t) * from.y + (3 * u * t * t + t ** 3) * to.y;
-    return { transform: `translate(${x.toFixed(2)}%, ${y.toFixed(2)}%)` };
-  });
-});
+const markOf = (id: RegionId): string => NUMERALS[CHAPTER_IDS.indexOf(id)] ?? '✦';
 
-const isMotionReduced = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-export function WorldMap({ strings, region, onSelect }: WorldMapProps) {
-  const far = useRef<SVGSVGElement>(null);
-  const near = useRef<SVGSVGElement>(null);
-  const motes = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (isMotionReduced()) return;
-    const timing = { duration: MOTE_SECONDS * 1000, iterations: Infinity };
-    const animations = [...(motes.current?.children ?? [])].flatMap((mote, index) => {
-      const delay = -(index / MOTE_COUNT) * timing.duration;
-      return [
-        mote.animate(MOTE_FRAMES, { ...timing, delay }),
-        mote.animate([{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.92 }, { opacity: 0 }], { ...timing, delay }),
-      ];
-    });
-    return () => animations.forEach((animation) => animation.cancel());
-  }, []);
-
-  /** Ghi thẳng vào DOM, không render lại theo chuột. */
-  const shift = (x: number, y: number): void => {
-    for (const [layer, amount] of [[far, PARALLAX / 2], [near, PARALLAX]] as const) {
-      if (layer.current) layer.current.style.transform = `translate3d(${(x * amount).toFixed(1)}px, ${(y * amount).toFixed(1)}px, 0)`;
-    }
-  };
-  const follow = (event: PointerEvent<HTMLDivElement>): void => {
-    if (event.pointerType !== 'mouse' || isMotionReduced()) return;
-    const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
-    shift(1 - ((event.clientX - left) / width) * 2, 1 - ((event.clientY - top) / height) * 2);
-  };
+export function WorldMap({ strings, save, region, isWorld, onSelect }: WorldMapProps) {
+  const [hot, setHot] = useState<RegionId | null>(null);
+  const layers = useRef<HTMLDivElement>(null);
+  const open = isWorld ? -1 : REGION_IDS.indexOf(region);
+  const hotIndex = isWorld && hot ? REGION_IDS.indexOf(hot) : -2;
 
   return (
-    <div className="world-map" role="group" aria-label={strings.worldMap} onPointerMove={follow} onPointerLeave={() => shift(0, 0)}>
-      <svg ref={far} className="world-layer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <path className="world-far" d="M0 52 9 34 15 44 25 18 34 42 43 26 52 45 62 20 73 44 82 28 90 42 100 24V100H0Z" />
-      </svg>
-      <svg ref={near} className="world-layer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <path className="world-near" d="M0 82 8 66 17 79 27 58 38 80 48 68 59 84 70 60 81 81 90 68 100 80V100H0Z" />
-        <path className="world-mist" d="M0 78C16 70 30 86 50 78S84 70 100 78V88C84 82 68 94 50 88S16 82 0 88Z" />
-      </svg>
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <path className="world-route" d={ROUTE} vectorEffect="non-scaling-stroke" />
-      </svg>
-      <div ref={motes} className="world-motes" aria-hidden="true">{Array.from({ length: MOTE_COUNT }, (_, index) => <i key={index} />)}</div>
-      {REGION_IDS.map((id) => {
-        const isEmpty = stagesIn(id).length === 0;
-        const chapter = CHAPTER_IDS.indexOf(id) + 1;
-        return (
-          <button
-            key={id}
-            type="button"
-            className="world-region"
-            data-region={id}
-            data-empty={isEmpty || undefined}
-            aria-pressed={region === id}
-            style={{ left: `${REGIONS[id].x}%`, top: `${REGIONS[id].y}%` }}
-            onClick={() => onSelect(id)}
-          >
-            <i aria-hidden="true">{chapter > 0 ? chapter : '✦'}</i>
-            <span>{strings.regions[id].name}</span>
-            {isEmpty && <><LockIcon label={strings.comingSoon} /><span className="hint" aria-hidden="true">{strings.comingSoon}</span></>}
+    <div className="world-map" data-open={!isWorld || undefined} onPointerMove={(event) => shiftWithPointer(layers.current, event)} onPointerLeave={() => setHot(null)}>
+      <div ref={layers} className="world-layers" aria-hidden="true">
+        {REGION_IDS.map((id, index) => {
+          const edges = edgesOf(index, open, hotIndex);
+          const shift = isWorld ? ((index + 0.5) * SLICE - 50) * SHIFT : 0;
+          return (
+            <div
+              key={id}
+              className="world-panel"
+              data-soon={stagesIn(id).length === 0 || undefined}
+              data-hot={(isWorld && hot === id) || undefined}
+              style={{ clipPath: slantedClip(edges, 0), zIndex: id === region ? 1 : 0 }}
+              onPointerEnter={() => setHot(id)}
+              onClick={isWorld ? () => onSelect(id) : undefined}
+            >
+              <div style={{ clipPath: slantedClip(edges, 1) }}>
+                <img
+                  src={REGIONS[id].art} alt="" draggable={false}
+                  onLoad={({ currentTarget }) => { currentTarget.dataset.loaded = ''; }}
+                  style={{ '--shift': `${id === 'practice' ? 0 : shift}%` } as CSSProperties}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="world-shade" aria-hidden="true" />
+      <div className="world-mist" aria-hidden="true"><i /><i /></div>
+      <TitleSpiritMotes />
+      <div className="world-regions" role="group" aria-label={strings.worldMap} inert={!isWorld}>
+        {REGION_IDS.map((id, index) => {
+          const stages = stagesIn(id);
+          const won = stages.filter((stage) => hasWon(stage, save)).length;
+          return (
+            <button
+              key={id}
+              type="button"
+              className="world-region"
+              data-region={isWorld ? id : undefined}
+              data-empty={stages.length === 0 || undefined}
+              data-hot={hot === id || undefined}
+              style={{ '--i': index } as CSSProperties}
+              onPointerEnter={() => setHot(id)}
+              onFocus={() => setHot(id)}
+              onClick={() => onSelect(id)}
+            >
+              <i aria-hidden="true"><span>{markOf(id)}</span></i>
+              <b>{strings.regions[id].name}</b>
+              {id !== 'practice' && (
+                <small>
+                  {stages.length === 0 ? <><LockIcon label={strings.locked} />{strings.comingSoon}</>
+                    : strings.chapterProgress.replace('{won}', String(won)).replace('{total}', String(stages.length))}
+                </small>
+              )}
+              {id !== 'practice' && stages.length > 0 && <span className="world-progress" aria-hidden="true"><u style={{ width: `${(won / stages.length) * 100}%` }} /></span>}
+            </button>
+          );
+        })}
+      </div>
+      <nav className="world-strip" aria-label={strings.worldMap} inert={isWorld}>
+        {REGION_IDS.map((id) => (
+          <button key={id} type="button" data-region={isWorld ? undefined : id} data-empty={stagesIn(id).length === 0 || undefined} aria-pressed={id === region} onClick={() => onSelect(id)}>
+            <i aria-hidden="true">{markOf(id)}</i>{strings.regions[id].name}
           </button>
-        );
-      })}
+        ))}
+      </nav>
     </div>
   );
 }

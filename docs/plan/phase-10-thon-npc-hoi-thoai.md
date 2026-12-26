@@ -10,7 +10,7 @@
 - Đang mở Phàm Nhân và skin Hắc Bào (cùng chỉ số). Phàm Nhân, Hắc Bào và Bạch Bào (đang ẩn) dùng ảnh Vương Lâm (`vuong_lam_pham_nhan`, `vuong_lam_hac_bao`, `vuong_lam_bach_bao`).
 - Thứ tự dùng phím và nút cảm ứng hiện chỉ có chiến đấu, chưa có nút tương tác.
 
-Phase 8B đã làm bản đơn giản của phần 1, 3 và 4. Phase này mở rộng, không làm lại. Mục nào đã xong thì đánh dấu.
+Phase 8B đã làm bản đơn giản của phần 1, 3 và 4. Phase 9A thêm phím C, nút Về thôn, truyền tống trận, nơi bế quan và Thương Các. Phase này mở rộng, không làm lại. Mục nào đã xong thì đánh dấu.
 
 ## Thảo luận trước khi sửa code
 
@@ -34,7 +34,7 @@ Phase 8B đã làm bản đơn giản của phần 1, 3 và 4. Phase này mở r
 
 ### 2. Thôn đầu tiên
 - [ ] Dựng một thôn nhỏ từ dữ liệu: nhà, đường, cây, hàng rào, có va chạm.
-- [ ] Cổng thôn mở màn hình chọn map.
+- [ ] Truyền tống trận mở màn hình chọn map (làm từ Phase 9A). Cổng thôn chỉ dẫn tới Rừng gần thôn và khoá sau khi thắng.
 - [ ] Nhạc riêng cho thôn.
 
 ### 3. NPC
@@ -45,7 +45,7 @@ Phase 8B đã làm bản đơn giản của phần 1, 3 và 4. Phase này mở r
 
 ### 4. Hội thoại
 - [ ] Dữ liệu thoại: người nói, câu, lựa chọn, điều kiện hiện và việc xảy ra sau đó.
-- [ ] Khung thoại có chân dung, tên, chữ chạy, bấm để hiện hết câu, nút bỏ qua.
+- [x] Khung thoại có chân dung, tên, vai trò, chữ chạy, bấm để hiện hết câu, nút bỏ qua. Làm trước ở 0.89.0.
 - [ ] Mọi câu có đủ tiếng Việt và tiếng Anh. Kịch bản kiểm tra báo khi thiếu bản dịch hoặc trỏ tới câu không tồn tại.
 - [ ] NPC có thoại mới sau mỗi ván, kể cả khi thua. Chọn theo kết quả ván, boss đã gặp và mốc truyện, hết câu mới thì dùng câu chung.
 - [ ] Lưu những đoạn đã xem và cờ cốt truyện.

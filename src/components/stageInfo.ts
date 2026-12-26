@@ -1,6 +1,6 @@
 /**
- * @file Suy ra thông tin của một map từ dữ liệu có sẵn: các loại quái, độ khó đề xuất, phần thưởng, đã thắng chưa và ải kế tiếp.
- * Map mới không phải khai báo gì thêm ở đây. `StageDialog` và bảng thắng trong `MenuScreens` dùng.
+ * @file Suy ra thông tin của một map từ dữ liệu có sẵn: các loại quái, phần thưởng, đã thắng chưa và ải kế tiếp.
+ * Map mới không phải khai báo gì thêm ở đây. `StageDialog`, `VillageHUD` và bảng thắng trong `MenuScreens` dùng.
  */
 import { CHAMPIONS, type ChampionId } from '../data/champions';
 import type { BossId, EnemyId, MinionId } from '../data/enemies';
@@ -17,19 +17,20 @@ export function nextStage(stage: StageId, open: readonly StageId[]): StageId | n
   return next && open.includes(next) ? next : null;
 }
 
+/** Ải nên đánh tiếp trong các ải này: ải chưa thắng đầu tiên, thắng hết thì ải cuối. Có ải thật thì không gợi ý ải Luyện tập. */
+export function suggestStage(stages: readonly StageId[], save: SaveData | null): StageId {
+  const real = stages.filter((id) => !STAGES[id].isPractice);
+  return real.find((id) => !hasWon(id, save)) ?? real.at(-1) ?? stages[0];
+}
+
 /** Số giây của lần thắng nhanh nhất bằng bất kỳ nhân vật nào. Null là chưa có. */
 export function fastestWin(stage: StageId, save: SaveData | null): number | null {
   const times = Object.values(save?.records[stage] ?? {}).flatMap(({ fastestWin: time }) => (time === null ? [] : [time]));
   return times.length > 0 ? Math.min(...times) : null;
 }
 
+/** Bậc cao nhất của `difficulty` trong `STAGES`. */
 export const MAX_DIFFICULTY = 5;
-
-/** Độ khó đề xuất, 1 tới `MAX_DIFFICULTY`: quái mạnh, đông và boss trâu thì cao. */
-export function rateStage(stage: StageId): number {
-  const { power, budget, bossHp } = STAGES[stage];
-  return Math.min(MAX_DIFFICULTY, Math.max(1, Math.round(power * budget * bossHp * 2)));
-}
 
 export interface Foe {
   key: string;
@@ -58,8 +59,9 @@ export interface Reward {
   stages: readonly StageId[];
 }
 
-/** Kỹ năng và map mở được nhờ thắng map này, hoặc nhờ hạ tinh anh của nó. */
+/** Kỹ năng và map mở được nhờ thắng map này, hoặc nhờ hạ tinh anh của nó. Ải chỉ để thử thì không có gì. */
 export function listRewards(stage: StageId): Reward[] {
+  if (STAGES[stage].isPractice) return [];
   const milestones: MilestoneId[] = [`stage:${stage}`, ...STAGES[stage].champions.map(({ id }) => `champion:${id}` as const)];
   return [...new Set(milestones)]
     .map((milestone) => ({
@@ -69,6 +71,9 @@ export function listRewards(stage: StageId): Reward[] {
     }))
     .filter(({ skills, stages }) => skills.length + stages.length > 0);
 }
+
+/** Tình trạng của một ải với người chơi, quyết định dấu trên đường đi. */
+export type StageState = 'locked' | 'new' | 'won' | 'practice';
 
 /** Đã thắng bằng bất kỳ nhân vật nào. */
 export const hasWon = (stage: StageId, save: SaveData | null): boolean =>

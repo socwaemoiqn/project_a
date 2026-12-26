@@ -1,5 +1,5 @@
 /**
- * @file Hình trang trí nhỏ của menu và hộp thoại: loa, cúp kỷ lục, ổ khoá, bản đồ, góc mây và hạt linh khí.
+ * @file Hình trang trí nhỏ của menu và hộp thoại: loa, cúp kỷ lục, ổ khoá, bản đồ, viên Linh Thạch, góc mây và hạt linh khí.
  * Chỉ vẽ bằng SVG và CSS, không có trạng thái. Dùng bởi `Dialog`, `GameHUD`, `MenuBackdrop`, `MenuScreens`, `StageDialog`, `WorldMap` và `LoadingScreen`.
  */
 import type { CSSProperties } from 'react';
@@ -37,6 +37,14 @@ export const LockIcon = ({ label }: { label: string }) => (
 export const MapIcon = () => (
   <svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
     <path d="M3 6.500 9 4l6 2.500L21 4v13.500L15 20l-6-2.500L3 20zM9 4v13.500M15 6.500V20" />
+  </svg>
+);
+
+/** Viên Linh Thạch, đứng trước mọi số tiền. */
+export const StoneIcon = () => (
+  <svg className="icon stone-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 2l7 6-3 13H8L5 8z" fill="#5fd6c4" />
+    <path d="M12 2l3.500 7L12 21 8.500 9z" fill="#c9fff4" />
   </svg>
 );
 

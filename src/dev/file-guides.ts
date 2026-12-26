@@ -119,7 +119,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/systems/TribulationSystem.ts', 'src/engine/systems/SkyStrikes.ts', 'src/data/upgrades.ts'],
   },
   'src/data/items.ts': {
-    summary: 'Vật phẩm hiếm rơi từ quái: Đan Dược hồi máu và Tụ Linh Phù hút hết Linh Thạch.',
+    summary: 'Vật phẩm hiếm rơi từ quái: Đan Dược hồi máu và Tụ Linh Phù hút hết Linh Khí.',
     tweaks: ['Tỉ lệ rơi và thời gian chờ giữa hai lần rơi: ITEMS.', 'Tác dụng và lượng máu hồi: trường effect trong ITEMS.', 'Tầm nhặt: ITEM_REACH.'],
     related: ['src/engine/systems/ItemSystem.ts', 'src/engine/sandbox/SandboxEngine.ts'],
   },
@@ -137,22 +137,23 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   'src/data/story.ts': {
     summary: 'Cốt truyện đi lại được: thôn, người trong thôn, và mọi đoạn thoại bằng tiếng Việt và tiếng Anh.',
     tweaks: [
-      'Lời thoại: DIALOGUES. Tên và chân dung người nói: SPEAKERS.',
+      'Lời thoại: DIALOGUES. Tên, vai trò và chân dung người nói: SPEAKERS. Tốc độ chữ chạy: DIALOGUE_SPEED.',
       'Chỗ xuất hiện, cổng thôn, ải sau cổng: VILLAGE.',
       'Người cha đứng đâu, to nhỏ, nhịp cử động, đứng xa bao nhiêu thì nói chuyện được: NPCS.',
+      'Viên châu của Tư Đồ Nam và truyền tống trận: PEARL, PORTAL.',
       'Khi nào nói đoạn nào không nằm ở đây mà ở StoryFlow.ts. Đổi mã trong STORY_FLAGS thì phải nâng cấp bản lưu.',
     ],
     related: ['src/engine/sandbox/StoryFlow.ts', 'src/engine/sandbox/VillageScene.ts', 'src/components/DialogueBox.tsx', 'src/engine/core/SaveStore.ts'],
   },
-  'src/data/prologue.json': {
-    summary: 'Năm cảnh của phim mở đầu: lời dẫn hai thứ tiếng, giọng đọc và hướng trôi của hình.',
-    tweaks: ['Đổi lời dẫn tiếng Việt, rate hoặc pitch: chạy lại scripts/voice/generate_intro_voices.py. seconds do script tự ghi.', 'Hình phóng vào hay thu ra, quanh điểm nào: zoom, focusX, focusY.'],
-    related: ['src/data/prologue.ts', 'src/components/Prologue.tsx'],
+  'src/data/films.json': {
+    summary: 'Các cảnh của mọi đoạn phim (phim mở đầu, phim giới thiệu ải): hình, lời dẫn hai thứ tiếng, giọng đọc và hướng trôi của hình.',
+    tweaks: ['Đổi lời dẫn tiếng Việt, rate hoặc pitch: chạy lại scripts/voice/generate_film_voices.py kèm mã phim. seconds do script tự ghi.', 'Hình phóng vào hay thu ra, quanh điểm nào: zoom, focusX, focusY. Trượt dọc để phụ đề không che nhân vật: lift.'],
+    related: ['src/data/films.ts', 'src/components/FilmPlayer.tsx'],
   },
-  'src/data/prologue.ts': {
-    summary: 'Khuôn kiểm tra của prologue.json, đường dẫn hình và tiếng của từng cảnh, và nhịp chung của phim.',
-    tweaks: ['Lặng bao lâu trước và sau giọng đọc, tối lại và sáng lên nhanh chậm: PROLOGUE_TIMING.'],
-    related: ['src/data/prologue.json', 'src/components/Prologue.tsx'],
+  'src/data/films.ts': {
+    summary: 'Khuôn kiểm tra của films.json, phim nào chiếu trước ải nào, đường dẫn hình và tiếng của từng cảnh, và nhịp chung của phim.',
+    tweaks: ['Lặng bao lâu trước và sau giọng đọc, tối lại và sáng lên nhanh chậm: FILM_TIMING.', 'Gắn phim cho ải: STAGE_FILMS, và một mục trong FILM_FLAGS, films.json, films của locale.ts.'],
+    related: ['src/data/films.json', 'src/components/FilmPlayer.tsx', 'src/engine/sandbox/StoryFlow.ts'],
   },
   'src/data/arenas.ts': {
     summary: 'Các sân đấu và thôn: cỡ sân, cột và nhà cản đường, màu trời và ánh sáng, thư mục hình.',
@@ -170,7 +171,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/data/environment.ts': {
     summary: 'Các loại vật vỡ được trên sân và phản ứng của chúng, lực của từng hành động, cỏ rạp, dấu vết của chiêu, lá bay, đom đóm tản ra, gà chó trong thôn và khói bếp.',
-    tweaks: ['Chiêu nào để lại vết cháy, vết nứt: GROUND_MARKS.', 'Lá và cỏ vụn: LITTER. Đom đóm dạt ra: MOTE_SCATTER.', 'Chum, sọt bền bao nhiêu, vỡ ra gì, rơi gì: PROPS.', 'Bước chân, lướt, chém mạnh bao nhiêu: IMPULSES.', 'Cỏ ngả, đung đưa: GRASS_BEND.', 'Trần số lần rơi Linh Thạch: DROPS_PER_RUN. Mọc lại: PROP_RESPAWN.', 'Đặt vật ở đâu: props trong arenas.ts.'],
+    tweaks: ['Chiêu nào để lại vết cháy, vết nứt: GROUND_MARKS.', 'Lá và cỏ vụn: LITTER. Đom đóm dạt ra: MOTE_SCATTER.', 'Chum, sọt bền bao nhiêu, vỡ ra gì, rơi gì: PROPS.', 'Bước chân, lướt, chém mạnh bao nhiêu: IMPULSES.', 'Cỏ ngả, đung đưa: GRASS_BEND.', 'Trần số lần rơi Linh Khí: DROPS_PER_RUN. Mọc lại: PROP_RESPAWN.', 'Đặt vật ở đâu: props trong arenas.ts.'],
     related: ['src/engine/systems/EnvironmentSystem.ts', 'src/engine/systems/environmentReactions.ts', 'src/engine/entities/propArt.ts', 'src/data/arenas.ts'],
   },
   'src/data/stages.ts': {
@@ -187,9 +188,14 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/arenas.ts', 'src/data/difficulty.ts', 'src/engine/systems/BossSystem.ts', 'src/data/locale.ts', 'src/data/regions.ts', 'src/components/StageDialog.tsx'],
   },
   'src/data/regions.ts': {
-    summary: 'Bản đồ lớn: năm chương và khu Luyện tập, chỗ đặt của từng vùng trên hình bản đồ.',
-    tweaks: ['Dời một vùng trên bản đồ: x, y trong REGIONS.', 'Vùng mới: thêm mã vào RegionId và mục trong REGIONS, rồi viết tên và câu dẫn ở regions trong locale.ts.'],
+    summary: 'Bản đồ thiên hạ: năm chương và khu Luyện tập, mỗi vùng một tranh nền.',
+    tweaks: ['Đổi tranh của một chương: art trong REGIONS.', 'Vùng mới: thêm mã vào RegionId và mục trong REGIONS, rồi viết tên và câu dẫn ở regions trong locale.ts.'],
     related: ['src/data/stages.ts', 'src/components/StageDialog.tsx', 'src/data/locale.ts'],
+  },
+  'src/data/characterScreen.ts': {
+    summary: 'Tranh nền của bảng Nhân vật và chỗ đứng của từng tầng trên đường leo núi.',
+    tweaks: ['Đổi tranh: CHARACTER_SCREEN.art, rồi chấm lại route theo sườn núi.', 'Số điểm trong route phải bằng số tầng cộng một, điểm cuối là cảnh giới kế.'],
+    related: ['src/components/CharacterDialog.tsx', 'src/components/RealmRoute.tsx', 'src/data/cultivation.ts'],
   },
   'src/data/menuBackgrounds.ts': {
     summary: 'Các hình nền của màn hình bắt đầu và thời gian đứng lại của mỗi hình.',
@@ -261,9 +267,19 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['To nhỏ, nhanh chậm: pixelSize, fps trong SPRITE_EFFECTS.', 'Bật sẵn hay không: DEFAULT_SPRITE_EFFECTS_ENABLED.', 'Xuất lại ảnh: public/assets/effects/pixelfx/README.md.'],
     related: ['src/engine/sandbox/SpriteEffects.ts', 'src/engine/sandbox/VFXManager.ts'],
   },
+  'src/data/economy.ts': {
+    summary: 'Tiền Linh Thạch: mỗi hạng quái cho bao nhiêu, thắng được thưởng thêm bao nhiêu.',
+    tweaks: ['Tiền theo hạng quái: STONES.perKill.', 'Thưởng khi thắng: STONES.victory.', 'Đổi xong thì chạy máy chơi thử của skill balance-game, dòng stones là số nhặt được mỗi ván.'],
+    related: ['src/data/cultivation.ts', 'src/engine/sandbox/RunFlow.ts', 'src/engine/core/deal.ts'],
+  },
+  'src/data/cultivation.ts': {
+    summary: 'Cảnh giới Ngưng Khí: 9 tầng, mỗi tầng ba kì, mỗi bậc tăng bao nhiêu và giá bao nhiêu Linh Thạch.',
+    tweaks: ['Mỗi bậc tăng bao nhiêu sát thương và máu: CULTIVATION.gain, tổng nên giữ ở 20%.', 'Giá: CULTIVATION.cost.', 'Bản lưu chỉ nhớ số bậc, nên đổi giá hoặc mức tăng không cần nâng cấp bản lưu.'],
+    related: ['src/engine/systems/Cultivation.ts', 'src/components/CultivationPanel.tsx', 'src/data/economy.ts'],
+  },
   'src/data/stats.ts': {
     summary: 'Danh sách chỉ số mà tu vi, và sau này là trang bị, thay đổi được, cùng cách khai báo một dòng cộng hoặc nhân.',
-    tweaks: ['Thêm chỉ số: thêm vào StatId, STAT_IDS và giá trị gốc trong StatSheet.ts.'],
+    tweaks: ['Thêm chỉ số: thêm vào StatId, STAT_IDS, STAT_GROUPS và giá trị gốc trong StatSheet.ts.'],
     related: ['src/engine/systems/StatSheet.ts', 'src/data/upgrades.ts'],
   },
   'src/data/skills.json': {
@@ -282,13 +298,13 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/systems/SkillCollection.ts', 'src/engine/sandbox/RunFlow.ts', 'src/engine/core/SaveStore.ts', 'src/components/LoadoutDialog.tsx'],
   },
   'src/data/upgrades.ts': {
-    summary: 'Tu vi bị động, trọng số bốc thẻ, lượt đổi thẻ và bỏ qua, và Linh Thạch.',
+    summary: 'Tu vi bị động, trọng số bốc thẻ, lượt đổi thẻ và bỏ qua, và Linh Khí.',
     tweaks: [
       'Mỗi cấp tu vi tăng bao nhiêu: PASSIVES.',
       'Gom thẻ từ cấp mấy, mấy thẻ mở bảng một lần: CARD_BATCH.',
       'Số lượt đổi thẻ, bỏ qua và máu hồi khi bỏ qua: REROLLS, SKIPS, SKIP_HEAL.',
       'Thẻ nào hay ra: weight trong PASSIVES và SKILL_WEIGHT.',
-      'Tầm hút Linh Thạch: XP_ORB.magnetRadius.',
+      'Tầm hút Linh Khí: XP_ORB.magnetRadius.',
     ],
     related: ['src/engine/systems/UpgradeSystem.ts', 'src/engine/systems/PickupSystem.ts', 'src/components/LevelUpModal.tsx'],
   },
@@ -322,31 +338,40 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/sandbox/BossIntro.ts', 'src/data/locale.ts', 'src/styles/global.css'],
   },
   'src/components/StageDialog.tsx': {
-    summary: 'Bảng Chọn Ải: thẻ từng ải, câu dẫn, độ khó, thẻ phần thưởng, danh sách quái kèm hình và nút Vào Ải.',
-    tweaks: ['Màu nhãn tinh anh, boss và ô hình quái: .foe-list, .foe-portrait trong global.css.', 'Vệt sáng trên nút Vào Ải: .stage-sheen trong global.css.', 'Câu dẫn ngắn: stageLines trong locale.ts.'],
-    related: ['src/components/WorldMap.tsx', 'src/data/regions.ts', 'src/components/stageInfo.ts', 'src/data/locale.ts', 'src/components/MenuScreens.tsx'],
+    summary: 'Bảng Chọn Ải kín màn hình: hai tầng toàn cảnh và chương, phím mũi tên, khung thông tin bên phải (hình boss, quái, độ khó, phần thưởng, nút Bộ kỹ năng, nút Vào Ải).',
+    tweaks: ['Bề ngang khung thông tin: --panel ở .stage-body trong global.css.', 'Hình lớn và ô hình quái: .stage-hero, .foe-list trong global.css.', 'Vệt sáng trên nút Vào Ải: .stage-sheen trong global.css.', 'Câu dẫn ngắn: stageLines trong locale.ts.'],
+    related: ['src/components/WorldMap.tsx', 'src/components/StageRoute.tsx', 'src/data/regions.ts', 'src/components/stageInfo.ts', 'src/data/locale.ts', 'src/components/MenuScreens.tsx'],
   },
   'src/components/WorldMap.tsx': {
-    summary: 'Bản đồ năm chương trong bảng Chọn Ải: núi, đường đi, đốm sáng, ổ khoá của chương chưa ra mắt.',
-    tweaks: ['Núi lệch theo chuột bao nhiêu: PARALLAX.', 'Số đốm sáng và tốc độ: MOTE_COUNT, MOTE_SECONDS.', 'Vòng sáng ở chương đang xem: region-pulse trong global.css.'],
+    summary: 'Nền của bảng Chọn Ải: năm tranh chương nghiêng cạnh nhau, mở ra kín màn hình khi bấm, và dải chương ở đáy.',
+    tweaks: ['Tranh lệch theo chuột bao nhiêu: REACH trong parallax.ts.', 'Độ nghiêng của đường chia: SLANT. Chương đang trỏ vào rộng thêm: SWELL.', 'Tốc độ mở tranh: .world-panel trong global.css.'],
     related: ['src/data/regions.ts', 'src/components/StageDialog.tsx', 'src/styles/global.css'],
   },
+  'src/components/StageRoute.tsx': {
+    summary: 'Đường đi qua các ải của một chương trong bảng Chọn Ải: hình thoi từng ải, dấu đã thắng, ổ khoá, vòng sáng ở ải nên đánh tiếp.',
+    tweaks: ['Đường đi dốc và lượn bao nhiêu: ROUTE.', 'Màu và cỡ hình thoi: .stage-node trong global.css.'],
+    related: ['src/components/StageDialog.tsx', 'src/components/stageInfo.ts', 'src/styles/global.css'],
+  },
   'src/components/stageInfo.ts': {
-    summary: 'Suy ra thông tin của một map từ dữ liệu: danh sách quái, độ khó, phần thưởng, đã thắng chưa, ải kế tiếp.',
-    tweaks: ['Cách tính độ khó hiện trên bảng: rateStage. Chỉ để hiển thị, không đổi trận đấu.'],
+    summary: 'Suy ra thông tin của một map từ dữ liệu: danh sách quái, phần thưởng, đã thắng chưa, ải kế tiếp.',
     related: ['src/data/stages.ts', 'src/data/unlocks.ts', 'src/components/StageDialog.tsx'],
   },
-  'src/components/Prologue.tsx': {
-    summary: 'Phim mở đầu: tranh trôi chậm, phụ đề, sang cảnh, bỏ qua, rồi tối lại và sáng dần khi vào thôn.',
-    tweaks: ['Nhịp phim nằm ở PROLOGUE_TIMING trong prologue.ts. Kiểu dáng: các class prologue trong global.css.'],
-    related: ['src/data/prologue.ts', 'src/App.tsx', 'src/styles/global.css'],
+  'src/components/BattleLines.tsx': {
+    summary: 'Lời nói giữa trận, không dừng trận: câu của Vương Lâm lúc vào ải, lời boss lúc nổi giận, tung tuyệt kỹ và khi trận ngã ngũ.',
+    tweaks: ['Mỗi câu hiện bao lâu: READING.', 'Lời: stageOpenings, và lines của bosses trong locale.ts. Kiểu dáng: .battle-line trong global.css.'],
+    related: ['src/data/locale.ts', 'src/components/BossHUD.tsx', 'src/App.tsx'],
+  },
+  'src/components/FilmPlayer.tsx': {
+    summary: 'Trình chiếu dùng chung cho mọi đoạn phim: tranh trôi chậm, phụ đề, sang cảnh, bỏ qua, rồi tối lại và sáng dần khi vào thôn hoặc vào trận.',
+    tweaks: ['Nhịp phim nằm ở FILM_TIMING trong films.ts. Kiểu dáng: các class prologue trong global.css.'],
+    related: ['src/data/films.ts', 'src/App.tsx', 'src/styles/global.css'],
   },
   'src/components/VillageHUD.tsx': {
-    summary: 'Giao diện ở thôn: dòng nhắc việc cần làm, nút nói chuyện (phím F) và khung thoại.',
+    summary: 'Giao diện ở thôn: dòng nhắc việc cần làm, nút tương tác (phím F), nút Nhân vật (phím C), khung thoại, và mở bảng nhân vật hoặc bảng Chọn Ải.',
     related: ['src/engine/sandbox/StoryFlow.ts', 'src/components/DialogueBox.tsx', 'src/data/locale.ts'],
   },
   'src/components/DialogueBox.tsx': {
-    summary: 'Khung thoại: chân dung, tên, câu đang nói, sang câu bằng F, Space, Enter hoặc chuột, Esc bỏ qua.',
+    summary: 'Khung thoại: chân dung, tên, vai trò, chữ chạy dần. F, Space, Enter hoặc chuột: hiện hết câu, rồi sang câu. Esc bỏ qua cả đoạn.',
     related: ['src/data/story.ts', 'src/components/VillageHUD.tsx', 'src/styles/global.css'],
   },
   'src/components/LoadingScreen.tsx': {
@@ -379,7 +404,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/stages.ts', 'src/data/characterConfig.ts', 'src/data/locale.ts', 'src/engine/core/EventBus.ts', 'src/styles/global.css'],
   },
   'src/components/Dialog.tsx': {
-    summary: 'Khung hộp thoại dùng chung: có bốn góc mây, chặn phía sau, đóng bằng nút, Esc hoặc bấm ra ngoài, và không để phím lọt xuống game.',
+    summary: 'Khung hộp thoại dùng chung: có bốn góc mây, chặn phía sau, đóng bằng nút, Esc, phím riêng của bảng (closeKey) hoặc bấm ra ngoài, và không để phím lọt xuống game.',
     related: ['src/components/SettingsDialog.tsx', 'src/components/SaveSlotsDialog.tsx', 'src/styles/global.css'],
   },
   'src/components/SettingsDialog.tsx': {
@@ -402,7 +427,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/unlocks.ts', 'src/components/LoadoutDialog.tsx', 'src/data/locale.ts'],
   },
   'src/components/LoadoutDialog.tsx': {
-    summary: 'Bảng chọn bộ kỹ năng trước màn, mở từ màn hình bắt đầu: hai chiêu cho phím E và R, và bộ kỹ năng thường. Kỹ năng còn khoá thì hiện cách mở.',
+    summary: 'Bảng chọn bộ kỹ năng trước màn, mở từ màn hình bắt đầu hoặc bảng Chọn Ải: hai chiêu cho phím E và R, và bộ kỹ năng thường. Kỹ năng còn khoá thì hiện cách mở.',
     tweaks: ['Hình dáng và hiệu ứng: các class .loadout-*, .skill-grid và .skill-card trong global.css.', 'Mô tả từng chiêu: specialTexts trong locale.ts.', 'Số ô kỹ năng thường: SKILL_BAG_SIZE trong skills.ts.', 'Kỹ năng nào mở bằng gì: SKILL_UNLOCKS trong unlocks.ts.'],
     related: ['src/data/unlocks.ts', 'src/components/SkillInspector.tsx', 'src/components/Tabs.tsx', 'src/components/MenuScreens.tsx', 'src/data/skills.ts', 'src/engine/sandbox/RunFlow.ts'],
   },
@@ -467,7 +492,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/systems/OffscreenTracker.ts', 'src/engine/core/EventBus.ts', 'src/styles/global.css'],
   },
   'src/components/StageBar.tsx': {
-    summary: 'Thanh tiến trình của màn ở giữa mép trên: đợt, số yêu ma, đồng hồ, số đã diệt và mốc boss giáng lâm. Chỉ hiện trên máy có chuột.',
+    summary: 'Thanh tiến trình của màn ở giữa mép trên: đợt, số yêu ma, đồng hồ, số đã diệt, Linh Thạch nhặt được và mốc boss giáng lâm. Chỉ hiện trên máy có chuột.',
     tweaks: ['Kích thước và màu: .stage-bar, .stage-clock, .stage-line, .stage-wave, .stage-boss trong global.css.', 'Độ dài của màn: durationMinutes trong stages.ts.'],
     related: ['src/data/stages.ts', 'src/engine/core/EventBus.ts', 'src/styles/global.css'],
   },
@@ -499,6 +524,35 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Tên và mô tả thẻ: upgrades trong locale.ts. Nhãn chỉ số: skillStats, passiveStats.',
     ],
     related: ['src/data/upgrades.ts', 'src/components/upgradeIcons.tsx', 'src/data/locale.ts'],
+  },
+  'src/components/CharacterDialog.tsx': {
+    summary: 'Bảng Nhân vật kín màn hình, mở bằng phím C hoặc viên châu của Tư Đồ Nam, chỉ ở thôn: trang Chỉ số, trang Tu luyện, phím mũi tên và Enter.',
+    tweaks: ['Hình dáng: .character-panel, .realm-world trong global.css.', 'Tranh nền: CHARACTER_SCREEN trong characterScreen.ts.', 'Thêm trang: thêm vào CharacterTab, một tab ở đây và chữ trong locale.ts.'],
+    related: ['src/data/characterScreen.ts', 'src/components/CharacterSheet.tsx', 'src/components/RealmRoute.tsx', 'src/components/CultivationPanel.tsx', 'src/components/VillageHUD.tsx'],
+  },
+  'src/components/CultivationPanel.tsx': {
+    summary: 'Khung bên phải của trang Tu luyện: cảnh giới đang có, ba kì của tầng đang xem tăng gì, giá bao nhiêu, điều kiện lên Trúc Cơ và nút Tu luyện.',
+    tweaks: ['Hình dáng: .cultivation, .realm-steps, .realm-bar trong global.css.', 'Giá và mức tăng không nằm ở đây mà ở cultivation.ts.'],
+    related: ['src/data/cultivation.ts', 'src/engine/systems/Cultivation.ts', 'src/components/CharacterDialog.tsx'],
+  },
+  'src/components/RealmRoute.tsx': {
+    summary: 'Đường leo núi của trang Tu luyện: hình thoi từng tầng, ba kì, nhân vật ở tầng hiện tại, vòng sáng và cột sáng lúc lên bậc.',
+    tweaks: ['Chỗ đứng của từng tầng: CHARACTER_SCREEN.route.', 'Hiệu ứng lên bậc: .realm-raise, realm-burst, realm-beam trong global.css.'],
+    related: ['src/data/characterScreen.ts', 'src/components/CharacterDialog.tsx', 'src/components/IdleSprite.tsx'],
+  },
+  'src/components/CharacterSheet.tsx': {
+    summary: 'Trang Chỉ số ở thôn: nhân vật đứng giữa, chỉ số chia nhóm hai bên, khung bên phải ghi gốc, hiện tại và nguồn.',
+    tweaks: ['Nhóm chỉ số: STAT_GROUPS trong stats.ts.', 'Hình lớn của nhân vật: figure trong characterConfig.ts.', 'Lời giải thích: statLines trong locale.ts.', 'Hình dáng: các class .sheet-* trong global.css.'],
+    related: ['src/data/stats.ts', 'src/data/characterConfig.ts', 'src/components/StatsDialog.tsx', 'src/components/IdleSprite.tsx'],
+  },
+  'src/components/IdleSprite.tsx': {
+    summary: 'Hình nhân vật đứng thở lấy từ sprite sheet, dùng trên giao diện.',
+    related: ['src/data/characterConfig.ts', 'src/components/RealmRoute.tsx', 'src/components/CharacterSheet.tsx'],
+  },
+  'src/components/parallax.ts': {
+    summary: 'Tranh nền của màn hình lớn lệch nhẹ theo chuột.',
+    tweaks: ['Lệch bao nhiêu pixel: REACH.'],
+    related: ['src/components/WorldMap.tsx', 'src/components/CharacterDialog.tsx'],
   },
   'src/components/StatsDialog.tsx': {
     summary: 'Bảng chỉ số mở bằng phím Tab hoặc nút trong bảng tạm dừng: gốc, phần cộng thêm theo nguồn, và mọi thứ đang có.',
@@ -632,6 +686,10 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     ],
     related: ['src/engine/character/CharacterPartsFactory.ts'],
   },
+  'src/engine/core/deal.ts': {
+    summary: 'Một lần giao dịch trên bản lưu: trừ giá, cộng thưởng, thiếu tiền thì không đổi gì. Chỉ SaveStore.transact gọi.',
+    related: ['src/engine/core/SaveStore.ts', 'src/engine/systems/Cultivation.ts', 'src/engine/sandbox/RunFlow.ts'],
+  },
   'src/engine/core/disposeObject.ts': {
     summary: 'Giải phóng geometry, material và texture của cả một nhánh scene.',
     related: ['src/engine/sandbox/SandboxEngine.ts', 'src/engine/sandbox/ArenaBuilder.ts'],
@@ -675,7 +733,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/music.ts', 'src/engine/core/AudioSFX.ts', 'src/engine/sandbox/SandboxEngine.ts'],
   },
   'src/engine/core/SaveStore.ts': {
-    summary: 'Nơi duy nhất đọc ghi localStorage: cài đặt, các ô lưu, kỷ lục, bộ kỹ năng và các mốc đã đạt. Có số phiên bản, và giữ bản sao khi gặp dữ liệu hỏng.',
+    summary: 'Nơi duy nhất đọc ghi localStorage: cài đặt, các ô lưu, kỷ lục, Linh Thạch, bậc tu luyện, bộ kỹ năng và các mốc đã đạt. Có số phiên bản, và giữ bản sao khi gặp dữ liệu hỏng.',
     tweaks: [
       'Đổi cấu trúc hoặc đổi mã đã lưu: thêm một bước nâng cấp vào cuối SLOT_MIGRATIONS hoặc SETTINGS_MIGRATIONS.',
       'Thêm dữ liệu vào ô lưu: thêm vào SaveData và readSave, có giá trị mặc định cho bản lưu cũ.',
@@ -799,17 +857,17 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/systems/skills/FlyingBehaviors.ts', 'src/engine/systems/EnemyBulletSystem.ts', 'src/data/skills.ts'],
   },
   'src/engine/entities/XPOrb.ts': {
-    summary: 'Một viên Linh Thạch: văng ra từ quái, nằm lấp lánh, lượn cong về người chơi và gộp XP.',
+    summary: 'Một viên Linh Khí: văng ra từ quái, nằm lấp lánh, lượn cong về người chơi và gộp XP.',
     tweaks: ['Văng ra bao lâu, cao bao nhiêu: POP_TIME, FIRST_HOP_HEIGHT, SECOND_HOP_HEIGHT.', 'Nhấp nhô khi nằm: BOB_HEIGHT, BOB_SPEED.', 'Ánh sao lóe bao lâu một lần: TWINKLE_GAP, TWINKLE_TIME.', 'Đường cong và tốc độ khi bay: XP_ORB trong upgrades.ts.', 'Màu và cỡ theo bậc: ORB_TIERS trong upgrades.ts.'],
     related: ['src/engine/systems/PickupSystem.ts', 'src/data/upgrades.ts'],
   },
   'src/engine/entities/GlowBatch.ts': {
-    summary: 'Vẽ nhiều quầng sáng cùng hình bằng một InstancedMesh: ánh sao, vệt bay và quầng chớp của Linh Thạch, tia văng khi quái trúng đòn.',
+    summary: 'Vẽ nhiều quầng sáng cùng hình bằng một InstancedMesh: ánh sao, vệt bay và quầng chớp của Linh Khí, tia văng khi quái trúng đòn.',
     tweaks: ['Hình vẽ: paintStreak, paintStar, paintHalo.', 'Cỡ và độ sáng không nằm ở đây mà ở STAR, STREAK, FLASH trong PickupSystem.ts.'],
     related: ['src/engine/systems/PickupSystem.ts', 'src/engine/sandbox/HitSpray.ts', 'src/engine/entities/SpriteBatch.ts'],
   },
   'src/engine/entities/SpriteBatch.ts': {
-    summary: 'Vẽ nhiều tấm pixel art giống nhau bằng một InstancedMesh, dùng cho phi kiếm, bánh xe lửa và Linh Thạch.',
+    summary: 'Vẽ nhiều tấm pixel art giống nhau bằng một InstancedMesh, dùng cho phi kiếm, bánh xe lửa và Linh Khí.',
     tweaks: ['Hình vẽ không nằm ở đây mà ở SWORD, WHEEL và SOUL trong SkillSprites.ts và GEM trong PickupSystem.ts.'],
     related: ['src/engine/systems/SkillSystem.ts', 'src/engine/systems/PickupSystem.ts'],
   },
@@ -990,7 +1048,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/environment.ts', 'src/engine/entities/Litter.ts'],
   },
   'src/engine/systems/environmentReactions.ts': {
-    summary: 'Từng phản ứng ghép được của vật trên sân: lắc lư, văng mảnh, phát tiếng, rơi Linh Thạch, tung lá, nổ, đổ nước. Phản ứng mới thêm ở đây.',
+    summary: 'Từng phản ứng ghép được của vật trên sân: lắc lư, văng mảnh, phát tiếng, rơi Linh Khí, tung lá, nổ, đổ nước. Phản ứng mới thêm ở đây.',
     related: ['src/data/environment.ts', 'src/engine/systems/EnvironmentSystem.ts'],
   },
   'src/engine/entities/PropRenderer.ts': {
@@ -1054,7 +1112,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/baguaStrike.ts', 'src/engine/character/CharacterController.ts', 'src/engine/systems/CombatSystem.ts'],
   },
   'src/engine/systems/PickupSystem.ts': {
-    summary: 'Linh Thạch trên sân: rơi ra khi quái chết, hút về và báo XP cho engine. Vẽ cả ánh sao, vệt bay và quầng chớp khi nhặt.',
+    summary: 'Linh Khí trên sân: rơi ra khi quái chết, hút về và báo XP cho engine. Vẽ cả ánh sao, vệt bay và quầng chớp khi nhặt.',
     tweaks: ['Hình viên đá: GEM, GEM_COLORS.', 'Ánh sao, vệt bay, quầng chớp quanh người: STAR, STREAK, FLASH.', 'Lực hút và tầm hút: XP_ORB trong upgrades.ts.'],
     related: ['src/engine/entities/XPOrb.ts', 'src/engine/entities/GlowBatch.ts', 'src/data/upgrades.ts'],
   },
@@ -1068,7 +1126,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/items.ts', 'src/engine/entities/SpriteBatch.ts', 'src/engine/systems/ItemEffects.ts'],
   },
   'src/engine/systems/ItemEffects.ts': {
-    summary: 'Tác dụng của vật phẩm khi nhặt, mỗi kiểu một bộ xử lý: hồi máu, hút Linh Thạch.',
+    summary: 'Tác dụng của vật phẩm khi nhặt, mỗi kiểu một bộ xử lý: hồi máu, hút Linh Khí.',
     tweaks: ['Lượng hồi không nằm ở đây mà ở trường effect của ITEMS trong items.ts.', 'Thêm kiểu tác dụng: thêm vào ItemEffect trong items.ts rồi thêm mục vào HANDLERS.'],
     related: ['src/data/items.ts', 'src/engine/systems/ItemSystem.ts'],
   },
@@ -1080,6 +1138,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   'src/engine/systems/GameSystem.ts': {
     summary: 'Giao diện chung của mọi hệ thống gameplay: update, reset và dispose.',
     related: ['src/engine/sandbox/SandboxEngine.ts'],
+  },
+  'src/engine/systems/Cultivation.ts': {
+    summary: 'Luật tu luyện: từ số bậc đã lên suy ra tầng, kì, phần chỉ số cộng thêm và giá của bậc kế.',
+    tweaks: ['Mọi con số nằm trong cultivation.ts.'],
+    related: ['src/data/cultivation.ts', 'src/engine/systems/StatSheet.ts', 'src/engine/core/deal.ts', 'src/engine/sandbox/RunFlow.ts'],
   },
   'src/engine/systems/SkillCollection.ts': {
     summary: 'Luật của kho kỹ năng: từ các mốc đã đạt suy ra kỹ năng đã mở, và chỉnh bộ mang vào ván cho hợp lệ.',
@@ -1164,7 +1227,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/systems/GameSystem.ts', 'src/engine/sandbox/RunFlow.ts', 'src/engine/sandbox/CameraRig.ts', 'src/engine/sandbox/PlayerActions.ts', 'src/engine/core/EventBus.ts'],
   },
   'src/engine/sandbox/RunFlow.ts': {
-    summary: 'Luồng của một ván: menu, chơi, tạm dừng, chọn thẻ, thắng, thua, kỷ lục, mốc mở kỹ năng và chơi lại.',
+    summary: 'Luồng của một ván: menu, chơi, tạm dừng, chọn thẻ, thắng, thua, kỷ lục, Linh Thạch, tu luyện, mốc mở kỹ năng và chơi lại. Ải Luyện tập không ghi gì vào bản lưu.',
     tweaks: ['Lúc nào thì đạt một mốc: các chỗ gọi reach.', 'Hiện bảng tổng kết sau bao lâu: BOSS_FLOW trong stages.ts.', 'Hồi máu khi bỏ qua hoặc hết thẻ: SKIP_HEAL, MAXED_HEAL trong upgrades.ts.'],
     related: ['src/engine/sandbox/SandboxEngine.ts', 'src/engine/core/SaveStore.ts', 'src/engine/systems/UpgradeSystem.ts'],
   },
@@ -1185,7 +1248,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/engine/sandbox/runFeedback.ts': {
     summary: 'Âm thanh, hình ảnh và rung cho những việc chung của ván: diệt quái, nhặt đồ, đợt mới, boss.',
-    tweaks: ['Tiếng diệt quái và nhặt Linh Thạch dày đến đâu: SOUND_GAP.'],
+    tweaks: ['Tiếng diệt quái và nhặt Linh Khí dày đến đâu: SOUND_GAP.'],
     related: ['src/engine/core/RunEvents.ts', 'src/engine/sandbox/SandboxEngine.ts'],
   },
   'src/engine/sandbox/ArenaBuilder.ts': {
@@ -1208,8 +1271,18 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Thứ tự chọn đoạn thoại: news và talk.'],
     related: ['src/data/story.ts', 'src/engine/sandbox/VillageScene.ts', 'src/engine/sandbox/RunFlow.ts', 'src/engine/core/SaveStore.ts'],
   },
+  'src/engine/entities/SpiritPearl.ts': {
+    summary: 'Viên châu của Tư Đồ Nam lơ lửng trong thôn: viên châu, quầng sáng và các đốm bay quanh.',
+    tweaks: ['Chỗ đặt, cỡ, quầng sáng: PEARL trong story.ts.'],
+    related: ['src/data/story.ts', 'src/engine/sandbox/VillageScene.ts', 'src/data/footRings.ts'],
+  },
+  'src/engine/entities/TeleportArray.ts': {
+    summary: 'Truyền tống trận giữa thôn: trận đồ xoay trên mặt đất và các đốm sáng bay lên. Tới gần bấm F thì mở bảng Chọn Ải.',
+    tweaks: ['Chỗ đặt và bán kính: PORTAL trong story.ts.'],
+    related: ['src/data/story.ts', 'src/engine/sandbox/VillageScene.ts', 'src/engine/sandbox/StoryFlow.ts'],
+  },
   'src/engine/sandbox/VillageScene.ts': {
-    summary: 'Vẽ người cha bằng bảng dáng, dấu vàng trên đầu khi có chuyện mới, và không cho người chơi đứng chồng lên.',
+    summary: 'Vẽ người cha bằng bảng dáng, viên châu của Tư Đồ Nam, truyền tống trận, dấu vàng trên đầu khi có chuyện mới, và không cho người chơi đứng chồng lên.',
     tweaks: ['Dấu vàng to nhỏ, cao thấp, nhấp nhô: MARK. Vị trí và nhịp cử động nằm ở NPCS trong story.ts.'],
     related: ['src/data/story.ts', 'src/engine/sandbox/StoryFlow.ts', 'src/engine/character/CharacterPartsFactory.ts'],
   },
@@ -1229,7 +1302,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Bóng của cây, đá, cột đậm bao nhiêu: SHADOW_OPACITY. Đổi hướng nắng thì phải bake lại shadow.jpg.',
       'Sàn loang đậm nhạt bao nhiêu: TINT_STRENGTH. Hoạ tiết đất ngoài sân: paintSoil, SOIL_SIZE.',
       'Hậu sơn: cột, trúc, đá sửa trong scripts/blender/props.py, nhà cửa trong buildings.py; ô sàn và trận đồ trong scripts/blender/floor.py, rồi xuất lại bằng Blender.',
-      'Rừng gần thôn: scripts/blender/forest.py. Thôn: village.py. Cây và đá dùng chung cho cả hai: nature.py.',
+      'Rừng gần thôn: scripts/blender/forest.py. Thôn: village.py. Linh Mạch Cổ Đàm: spring.py. Cây và đá dùng chung cho cả ba: nature.py.',
       'Đứng sau thứ gì thì vẫn thấy bóng nhân vật: COVER_PARTS.',
     ],
     related: ['src/engine/sandbox/ArenaBuilder.ts'],
@@ -1413,8 +1486,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['scripts/figure-art.mjs', 'src/data/enemySprites.ts', 'src/data/story.ts'],
   },
   'scripts/build-story-art.mjs': {
-    summary: 'Xử lý ảnh truyện: cảnh phim, chân dung và bảng dáng NPC thành webp trong public/assets/.',
-    related: ['src/data/story.ts', 'src/data/prologue.ts', 'scripts/browser.mjs'],
+    summary: 'Xử lý ảnh truyện: cảnh phim, chân dung, bảng dáng NPC, và hình đứng lớn của nhân vật (figure), thành webp trong public/assets/.',
+    related: ['src/data/story.ts', 'src/data/films.ts', 'scripts/browser.mjs'],
   },
   'scripts/build-surface-art.mjs': {
     summary: 'Tạo các vân bề mặt lặp được thành public/assets/surfaces.webp.',

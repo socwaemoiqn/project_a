@@ -40,13 +40,13 @@ export const DASH = {
   duration: 0.18,
   /** Bất tử tính từ lúc bắt đầu lướt. Dài hơn `duration` một chút để kịp đứng vững. */
   invulnerable: 0.28,
-  cooldown: 1.4,
+  cooldown: 1.8,
   /** Giữ phím thì lướt thêm tối đa chừng này phần của `distance`, cùng tốc độ. Thời gian bất tử dài thêm theo. */
   stretch: 0.5,
   /** Linh lực cần có và tiêu hao cho một cú lướt ngắn. Mỗi cú lướt cũng ngừng hồi linh lực trong `GUARD.regenDelay` giây. */
-  cost: 25,
+  cost: 35,
   /** Linh lực tốn thêm khi lướt hết phần kéo dài. Lướt thêm nửa chừng thì tốn theo tỉ lệ. */
-  stretchCost: 10,
+  stretchCost: 15,
 } as const;
 
 /** Máu còn từ tỉ lệ này trở xuống thì màn hình hiện viền đỏ. */
@@ -147,6 +147,8 @@ export interface CharacterPreset {
   weapon: WeaponPreset;
   /** Bỏ trống thì dùng búp bê giấy. Có mà không tải được ảnh thì cũng quay về búp bê giấy. */
   spriteSheet?: SpriteSheetPreset;
+  /** Hình đứng lớn cho bảng Nhân vật, trong `public/`, tạo bằng `build-story-art.mjs figure`. Bỏ trống thì bảng dùng hình trong sprite sheet. */
+  figure?: string;
 }
 
 export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
@@ -172,6 +174,7 @@ export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
       data: '/assets/characters/vuong_lam_pham_nhan/spritesheet.json',
       scale: 2.5,
     },
+    figure: 'assets/characters/vuong_lam_pham_nhan/figure.webp',
   },
   bachBao: {
     id: 'bachBao',

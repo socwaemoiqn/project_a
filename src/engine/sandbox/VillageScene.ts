@@ -1,17 +1,20 @@
 /**
- * @file Người trong thôn: vẽ người cha bằng bảng dáng, vòng sáng dưới chân ông, dấu vàng trên đầu khi có chuyện mới, mũi tên chỉ tới ông hoặc cổng thôn, và không cho người chơi đứng chồng lên.
+ * @file Người và chỗ bấm được trong thôn: vẽ người cha bằng bảng dáng, vòng sáng dưới chân ông, dấu vàng trên người đang có chuyện mới, mũi tên chỉ tới việc cần làm, và không cho người chơi đứng chồng lên.
+ * Viên châu của Tư Đồ Nam vẽ ở `SpiritPearl`, truyền tống trận ở `TeleportArray`.
  * Chỉ có hình và khoảng cách, không có luật truyện. `StoryFlow` cập nhật; vị trí và bảng dáng ở `NPCS` trong src/data/story.ts.
  */
 import * as THREE from 'three';
 import { NPC_FOOT_RINGS } from '../../data/footRings';
-import { NPCS, VILLAGE } from '../../data/story';
+import { NPCS, PEARL, PORTAL, VILLAGE, type NpcId } from '../../data/story';
 import { createPartMesh, setCellUv, type Facing } from '../character/CharacterPartsFactory';
 import { configureSheetTexture, attemptUrl } from '../core/AssetRegistry';
 import { FootRing } from '../entities/FootRing';
+import { SpiritPearl } from '../entities/SpiritPearl';
+import { TeleportArray } from '../entities/TeleportArray';
 import { GoalArrow } from './GoalArrow';
 
 /** Dấu báo có chuyện mới: cao bao nhiêu trên mặt sàn, cỡ, và nhịp nhấp nhô. */
-const MARK = { height: 2.95, size: 0.62, bob: 0.09, speed: 3.2 } as const;
+const MARK = { height: { father: 2.95, situ_nan: 2.15 }, size: 0.62, bob: 0.09, speed: 3.2 } as const;
 /** Lề cắt vào trong mỗi ô, để không lấy nhầm màu của ô bên cạnh. */
 const CELL_INSET = 0.001;
 /** Hướng mặt chỉ đổi khi người chơi lệch sang bên quá mức này, để không lật qua lật lại lúc đứng ngay trước mặt. */
@@ -19,9 +22,9 @@ const TURN_THRESHOLD = 0.4;
 
 export class VillageScene {
   readonly group = new THREE.Group();
-  /** Cha có chuyện mới: hiện dấu vàng trên đầu ông và mũi tên chỉ tới ông. Không thì mũi tên chỉ ra cổng. */
-  hasNews = false;
-  /** Cổng đã khoá thì mũi tên không còn chỗ nào để chỉ. */
+  /** Người có chuyện mới: hiện dấu vàng trên đầu và mũi tên chỉ tới đó. Null thì mũi tên chỉ ra cổng, hoặc truyền tống trận. */
+  news: NpcId | null = null;
+  /** Cổng đã khoá thì mũi tên chỉ tới truyền tống trận. */
   isGateClosed = false;
 
   private readonly npc = NPCS.father;
@@ -30,7 +33,11 @@ export class VillageScene {
   private readonly mesh = createPartMesh('father');
   private readonly ring = new FootRing(NPC_FOOT_RINGS.father);
   private readonly mark: THREE.Mesh;
+  /** Giữ dấu vàng quay về camera, dời tới người đang có chuyện mới. */
+  private readonly marker = new THREE.Group();
   private readonly arrow = new GoalArrow();
+  private readonly pearl = new SpiritPearl();
+  private readonly portal = new TeleportArray();
   private facing: Facing = -1;
   private time = 0;
 
@@ -50,10 +57,11 @@ export class VillageScene {
       new THREE.PlaneGeometry(MARK.size, MARK.size),
       new THREE.MeshBasicMaterial({ map: paint(128, paintMark), transparent: true, depthWrite: false, fog: false }),
     );
-    this.billboard.add(this.mesh, this.mark);
+    this.billboard.add(this.mesh);
+    this.marker.add(this.mark);
     this.root.add(shadow, this.ring.mesh, this.billboard);
     this.root.position.set(position.x, 0, position.z);
-    this.group.add(this.root, this.arrow.mesh);
+    this.group.add(this.root, this.marker, this.pearl.group, this.portal.group, this.arrow.mesh);
   }
 
   /** Tải bảng dáng. Hỏng thì trả về false, và người cha chỉ còn dấu trên đầu cùng cái bóng. */
@@ -72,47 +80,61 @@ export class VillageScene {
     }
   };
 
-  /** Người chơi đủ gần để nói chuyện. */
-  isNear(player: Readonly<THREE.Vector3>): boolean {
-    return this.distanceTo(player) <= this.npc.talkRange;
+  /** Người hoặc trận mà người chơi đứng đủ gần để bấm F, chọn cái gần nhất. */
+  nearest(player: Readonly<THREE.Vector3>): NpcId | 'portal' | null {
+    const father = distance(player, this.npc.position);
+    const pearl = distance(player, PEARL.position);
+    if (father <= this.npc.talkRange && father <= pearl) return 'father';
+    if (pearl <= PEARL.talkRange) return 'situ_nan';
+    return distance(player, PORTAL.position) <= PORTAL.radius ? 'portal' : null;
   }
 
-  /** Đẩy người chơi ra khỏi chỗ người cha đang đứng. */
+  /** Đẩy người chơi ra khỏi chỗ người cha và viên châu. */
   separate(player: THREE.Vector3, radius: number): void {
-    const { x, z } = this.root.position;
-    const distance = this.distanceTo(player);
-    const minimum = this.npc.radius + radius;
-    if (distance >= minimum) return;
-    if (distance < 0.001) {
-      player.z = z + minimum;
-      return;
-    }
-    const push = minimum / distance;
-    player.x = x + (player.x - x) * push;
-    player.z = z + (player.z - z) * push;
+    pushOut(player, this.npc.position, this.npc.radius + radius);
+    pushOut(player, PEARL.position, PEARL.radius + radius);
   }
 
   update(dt: number, player: Readonly<THREE.Vector3>, orientation: THREE.Quaternion): void {
     this.time += dt;
     this.ring.update(dt);
     this.billboard.quaternion.copy(orientation);
-    this.arrow.update(dt, player, this.hasNews ? this.root.position : this.isGateClosed ? null : VILLAGE.gate);
-    const isNear = this.isNear(player);
+    this.pearl.update(dt);
+    this.portal.update(dt, orientation);
+    const { news } = this;
+    const teller = news && (news === 'situ_nan' ? PEARL.position : this.npc.position);
+    this.arrow.update(dt, player, teller ?? (this.isGateClosed ? PORTAL.position : VILLAGE.gate));
     // Tới gần thì đã có nút nói chuyện, dấu chỉ che mất người chơi đứng phía sau.
-    this.mark.visible = this.hasNews && !isNear;
-    this.mark.position.y = MARK.height + Math.sin(this.time * MARK.speed) * MARK.bob;
+    this.mark.visible = news !== null && this.nearest(player) !== news;
+    if (news && teller) {
+      this.marker.position.set(teller.x, 0, teller.z);
+      this.marker.quaternion.copy(orientation);
+      this.mark.position.y = MARK.height[news] + Math.sin(this.time * MARK.speed) * MARK.bob;
+    }
     const { map } = this.mesh.material;
     if (!map) return;
-    const hasNoticed = this.distanceTo(player) <= this.npc.noticeRange;
+    const hasNoticed = distance(player, this.npc.position) <= this.npc.noticeRange;
     const { frames, seconds } = hasNoticed ? this.npc.idle : this.npc.work;
     const side = player.x - this.root.position.x;
     if (hasNoticed && Math.abs(side) > TURN_THRESHOLD) this.facing = side > 0 ? 1 : -1;
     setCellUv(map, 4, this.npc.rows, frames[Math.floor(this.time / seconds) % frames.length], this.facing, CELL_INSET);
   }
+}
 
-  private distanceTo({ x, z }: Readonly<THREE.Vector3>): number {
-    return Math.hypot(x - this.root.position.x, z - this.root.position.z);
+type Spot = Readonly<{ x: number; z: number }>;
+
+const distance = (a: Spot, b: Spot): number => Math.hypot(a.x - b.x, a.z - b.z);
+
+function pushOut(player: THREE.Vector3, { x, z }: Spot, minimum: number): void {
+  const gap = distance(player, { x, z });
+  if (gap >= minimum) return;
+  if (gap < 0.001) {
+    player.z = z + minimum;
+    return;
   }
+  const push = minimum / gap;
+  player.x = x + (player.x - x) * push;
+  player.z = z + (player.z - z) * push;
 }
 
 function paint(size: number, draw: (ctx: CanvasRenderingContext2D, size: number) => void): THREE.CanvasTexture {

@@ -4,8 +4,8 @@
  */
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import type { Strings } from '../data/locale';
-import { DEFAULT_LOADOUT, SPECIAL_SKILL_IDS, SPECIAL_SLOT_LEVELS, type SpecialLoadout } from '../data/skills';
-import type { EventBus } from '../engine/core/EventBus';
+import { DEFAULT_LOADOUT, SPECIAL_SKILL_IDS, SPECIAL_SLOT_LEVELS } from '../data/skills';
+import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { InputManager, PressAction } from '../engine/core/InputManager';
 import { keepGameFocus } from './GameHUD';
 import { ActionIcon } from './actionIcons';
@@ -31,11 +31,11 @@ function showCooldown(element: HTMLElement | null | undefined, seconds: number, 
 export function ActionPad({ bus, input, strings }: ActionPadProps) {
   const timers = useRef<Partial<Record<PressAction, HTMLSpanElement | null>>>({});
   const [level, setLevel] = useState(1);
-  const [[first, second], setLoadout] = useState<SpecialLoadout>(DEFAULT_LOADOUT);
+  const [{ loadout: [first, second], slotLevels }, setKit] = useState<Pick<EngineEvents['loadout:change'], 'loadout' | 'slotLevels'>>({ loadout: DEFAULT_LOADOUT, slotLevels: SPECIAL_SLOT_LEVELS });
 
   useEffect(() => bus.on('progress:change', (event) => setLevel(event.level), { replay: true }), [bus]);
 
-  useEffect(() => bus.on('loadout:change', (event) => setLoadout(event.loadout), { replay: true }), [bus]);
+  useEffect(() => bus.on('loadout:change', setKit, { replay: true }), [bus]);
 
   // Dữ liệu liên tục: ghi thẳng vào DOM, không re-render.
   useEffect(
@@ -64,8 +64,8 @@ export function ActionPad({ bus, input, strings }: ActionPadProps) {
 
   // `place` là chỗ của nút trong cụm, đặt bằng CSS.
   const buttons: readonly { action: PressAction; place: string; label: string; unlockLevel: number }[] = [
-    { action: second, place: 'second', label: strings[second], unlockLevel: SPECIAL_SLOT_LEVELS[1] },
-    { action: first, place: 'first', label: strings[first], unlockLevel: SPECIAL_SLOT_LEVELS[0] },
+    { action: second, place: 'second', label: strings[second], unlockLevel: slotLevels[1] },
+    { action: first, place: 'first', label: strings[first], unlockLevel: slotLevels[0] },
     { action: 'slam', place: 'slam', label: strings.states.CAST_SKILL, unlockLevel: 1 },
     { action: 'dash', place: 'dash', label: strings.dash, unlockLevel: 1 },
     { action: 'attack', place: 'attack', label: strings.states.ATTACK, unlockLevel: 1 },

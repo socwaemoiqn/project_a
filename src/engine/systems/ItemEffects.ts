@@ -1,5 +1,5 @@
 /**
- * @file Tác dụng của vật phẩm khi nhặt, mỗi kiểu một bộ xử lý: hồi máu, hút Linh Thạch.
+ * @file Tác dụng của vật phẩm khi nhặt, mỗi kiểu một bộ xử lý: hồi máu, hút Linh Khí.
  * `ItemSystem` gọi. Kiểu tác dụng khai báo ở `ItemEffect` trong src/data/items.ts.
  */
 import { ITEMS, type ItemEffect, type ItemId } from '../../data/items';

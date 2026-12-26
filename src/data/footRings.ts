@@ -48,4 +48,5 @@ export const BOSS_FOOT_RINGS: Readonly<Record<BossId, FootRingSpec>> = {
 
 export const NPC_FOOT_RINGS: Readonly<Record<NpcId, FootRingSpec>> = {
   father: { style: 'plain', radius: 0.62, color: 0xffe2a8 },
+  situ_nan: { style: 'plain', radius: 0.5, color: 0x8fe8d8 },
 };

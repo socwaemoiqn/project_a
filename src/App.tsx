@@ -6,11 +6,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ActionPad } from './components/ActionPad';
 import { BattleBar } from './components/BattleBar';
+import { BattleLines } from './components/BattleLines';
 import { BossHUD } from './components/BossHUD';
 import { BossIntro } from './components/BossIntro';
 import { ChestModal } from './components/ChestModal';
 import { CombatOverlay } from './components/CombatOverlay';
 import { DebugPanel } from './components/DebugPanel';
+import { FilmPlayer } from './components/FilmPlayer';
 import { GameCanvas } from './components/GameCanvas';
 import { GameHUD } from './components/GameHUD';
 import { GameTips } from './components/GameTips';
@@ -19,13 +21,13 @@ import { LoadingScreen } from './components/LoadingScreen';
 import { MenuScreens } from './components/MenuScreens';
 import { PauseOverlay } from './components/PauseOverlay';
 import { ProgressHUD } from './components/ProgressHUD';
-import { Prologue } from './components/Prologue';
 import { SkillTitles } from './components/SkillTitles';
 import { StageBar } from './components/StageBar';
 import { VillageHUD } from './components/VillageHUD';
 import { VirtualJoystick } from './components/VirtualJoystick';
 import { useHudScale } from './components/useHudScale';
 import { useSettings } from './components/useSettings';
+import type { FilmId } from './data/films';
 import { LOCALES } from './data/locale';
 import { DEFAULT_STAGE } from './data/stages';
 import { EventBus, type EngineEvents } from './engine/core/EventBus';
@@ -37,14 +39,16 @@ export function App() {
   const { scale } = useHudScale(hudScale);
   const [input, setInput] = useState<InputManager | null>(null);
   const [flow, setFlow] = useState<EngineEvents['flow:change']>({ phase: 'MENU', stage: DEFAULT_STAGE, summary: null, isStory: false });
-  /** Phim mở đầu đang chiếu: lần đầu thì hết phim là vào thôn, xem lại thì về menu. */
-  const [film, setFilm] = useState<'first' | 'replay' | null>(null);
+  /** Phim đang chiếu: lần đầu thì hết phim là vào thôn hoặc vào trận, xem lại thì về menu. */
+  const [film, setFilm] = useState<{ id: FilmId; isReplay: boolean } | null>(null);
   const closeFilm = useCallback(() => setFilm(null), []);
   const strings = LOCALES[lang];
   const isPlaying = flow.phase === 'PLAYING';
   const isInVillage = flow.phase === 'VILLAGE';
 
   useEffect(() => bus.on('flow:change', setFlow, { replay: true }), [bus]);
+
+  useEffect(() => bus.on('film:change', ({ id }) => setFilm({ id, isReplay: false })), [bus]);
 
   useEffect(() => document.documentElement.style.setProperty('--hud-scale', String(scale)), [scale]);
 
@@ -65,6 +69,7 @@ export function App() {
           <ProgressHUD bus={bus} strings={strings} />
           <GameTips bus={bus} strings={strings} />
           <BossHUD bus={bus} strings={strings} />
+          <BattleLines bus={bus} strings={strings} lang={lang} stage={flow.stage} />
           <GameHUD bus={bus} strings={strings} lang={lang} />
           <VirtualJoystick input={input} label={strings.joystick} />
           <BattleBar bus={bus} input={input} strings={strings} />
@@ -82,8 +87,8 @@ export function App() {
       {(isPlaying || isInVillage) && <PauseOverlay bus={bus} strings={strings} isInVillage={isInVillage} />}
       <LevelUpModal bus={bus} strings={strings} />
       <ChestModal bus={bus} strings={strings} />
-      <MenuScreens bus={bus} strings={strings} lang={lang} flow={flow} onPrologue={setFilm} />
-      {film && <Prologue bus={bus} strings={strings} lang={lang} isReplay={film === 'replay'} hasArrived={isInVillage} onEnd={closeFilm} />}
+      <MenuScreens bus={bus} strings={strings} lang={lang} flow={flow} onFilm={(id, isReplay) => setFilm({ id, isReplay })} />
+      {film && <FilmPlayer key={film.id} bus={bus} strings={strings} lang={lang} {...film} hasArrived={film.id === 'prologue' ? isInVillage : isPlaying} onEnd={closeFilm} />}
       <LoadingScreen bus={bus} strings={strings} />
     </>
   );

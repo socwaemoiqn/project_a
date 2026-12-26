@@ -39,9 +39,9 @@ export function UpgradeCardBody({ choice, strings }: { choice: UpgradeChoice; st
   );
 }
 
-/** 0.15 thành `+15%`, -0.2 thành `-20%`. */
+/** 0.15 thành `+15%`, -0.2 thành `-20%`, 0.005 thành `+0.5%`. */
 export const formatChange = (ratio: number): string => {
-  const percent = Math.round(ratio * 100);
+  const percent = Math.round(ratio * 1000) / 10;
   return `${percent > 0 ? '+' : ''}${percent}%`;
 };
 

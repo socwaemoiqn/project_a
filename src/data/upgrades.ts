@@ -1,11 +1,11 @@
 /**
- * @file Dữ liệu lên cấp: tu vi bị động, Thẻ Nghịch Thiên, trọng số bốc thẻ, lượt đổi thẻ và bỏ qua, và Linh Thạch.
- * `UpgradeSystem` bốc thẻ, `PickupSystem` và `XPOrb` dùng phần Linh Thạch, `LevelUpModal` hiển thị.
+ * @file Dữ liệu lên cấp: tu vi bị động, Thẻ Nghịch Thiên, trọng số bốc thẻ, lượt đổi thẻ và bỏ qua, và Linh Khí.
+ * `UpgradeSystem` bốc thẻ, `PickupSystem` và `XPOrb` dùng phần Linh Khí, `LevelUpModal` hiển thị.
  */
 import type { StatId, StatModifier } from './stats';
 import type { SkillId } from './skills';
 
-/** Tu vi bị động: sát thương, tốc độ, máu tối đa, tầm hút Linh Thạch, hồi chiêu và hồi máu. */
+/** Tu vi bị động: sát thương, tốc độ, máu tối đa, tầm hút Linh Khí, hồi chiêu và hồi máu. */
 export type PassiveId = 'damage' | 'moveSpeed' | 'maxHp' | 'magnet' | 'cooldown' | 'regen';
 
 export interface PassiveDefinition {
@@ -70,7 +70,7 @@ export const SKIP_HEAL = 0.2;
 /** Khi mọi thứ đã đạt cấp tối đa thì lên cấp chỉ hồi chừng này phần máu, và game không dừng. */
 export const MAXED_HEAL = 0.25;
 
-/** Linh Thạch rơi ra từ quái. */
+/** Linh Khí rơi ra từ quái. */
 export const XP_ORB = {
   /** Số viên tối đa trên sân. Đầy thì XP dồn vào một viên có sẵn. */
   maxAlive: 240,
