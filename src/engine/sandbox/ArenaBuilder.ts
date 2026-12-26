@@ -10,6 +10,7 @@ import { configurePixelTexture } from '../core/AssetRegistry';
 import { disposeObject } from '../core/disposeObject';
 import { drawTaijiYang, drawTrigrams } from '../core/bagua';
 import type { ArenaModel } from './arenaModel';
+import { InfluenceField } from './InfluenceField';
 
 /** Hộp song song với trục toạ độ trên mặt sàn. */
 interface Aabb {
@@ -39,6 +40,8 @@ const CARVE_LIGHT = '#5f867a';
 /** Dựng sân luận kiếm và trả lời các truy vấn va chạm với nó. */
 export class ArenaBuilder implements CollisionWorld {
   readonly group = new THREE.Group();
+  /** Lực đang đè lên cỏ của sân. */
+  readonly field: InfluenceField;
   private definition: ArenaDefinition;
   private boxes: Aabb[] = [];
   /** Sân vẽ bằng code. Bị thay bằng hình tải từ file khi tải xong. */
@@ -62,6 +65,7 @@ export class ArenaBuilder implements CollisionWorld {
     this.group.name = 'arena';
     this.definition = definition;
     this.bound = definition.halfSize;
+    this.field = new InfluenceField(definition.halfSize);
     this.build();
   }
 
@@ -113,17 +117,29 @@ export class ArenaBuilder implements CollisionWorld {
   dispose(): void {
     this.isDisposed = true;
     window.clearTimeout(this.loadTimer);
+    this.field.dispose();
   }
 
-  /** Gió, nước, đèn lồng và hạt bay. */
+  /** Cỏ bị đè, gió, nước, đèn lồng và hạt bay. */
   update(dt: number, player: Readonly<THREE.Vector3>): void {
+    this.field.update(dt);
     this.model?.ambience.update(dt, player);
+  }
+
+  /** Một vụ nổ thổi dạt đom đóm và bụi nắng quanh đó. */
+  gust(x: number, z: number, radius: number): void {
+    this.model?.ambience.gust(x, z, radius);
   }
 
   /** Số đèn thật theo mức đồ hoạ. */
   setLampCount(count: number): void {
     this.lampCount = count;
     this.model?.ambience.setLampCount(count);
+  }
+
+  /** Màu ban đêm nhân vào cảnh vật, trắng là ban ngày. Vật ngoài mô hình của sân cũng tối đi theo màu này. */
+  get sceneryTint(): number {
+    return this.night?.scenery ?? 0xffffff;
   }
 
   /** Sân đang dựng. */
@@ -145,6 +161,7 @@ export class ArenaBuilder implements CollisionWorld {
     this.model = null;
     this.definition = definition;
     this.status = 'DRAWN';
+    this.field.resize(definition.halfSize);
     this.confine();
     this.build();
   }
@@ -180,6 +197,7 @@ export class ArenaBuilder implements CollisionWorld {
         disposeObject(this.group);
         this.group.add(model.group);
         this.model = model;
+        for (const grass of model.grass) this.field.readCover(grass);
         model.ambience.setLampCount(this.lampCount);
         model.setNight(this.night);
         if (this.environment) this.setEnvironment(this.environment);
@@ -199,7 +217,7 @@ export class ArenaBuilder implements CollisionWorld {
     watch();
     const { definition } = this;
     import('./arenaModel')
-      .then(({ loadArenaModel }) => loadArenaModel({ definition, groundSize: GROUND_SIZE, onProgress }))
+      .then(({ loadArenaModel }) => loadArenaModel({ definition, groundSize: GROUND_SIZE, bend: this.field.uniforms, onProgress }))
       .then(settle, () => settle(null));
   }
 
@@ -219,6 +237,15 @@ export class ArenaBuilder implements CollisionWorld {
   resolveCircle(position: THREE.Vector3, radius: number): void {
     this.resolvePillars(position, radius);
     this.clampInside(position, radius);
+  }
+
+  /** Thêm vật cản tạm trong ván, như thân cây đổ. Trả về hàm gỡ nó đi. */
+  addObstacle(x: number, z: number, width: number, depth: number): () => void {
+    this.addBox(x, z, width, depth);
+    const box = this.boxes[this.boxes.length - 1];
+    return () => {
+      this.boxes = this.boxes.filter((other) => other !== box);
+    };
   }
 
   /** Chỉ va chạm với cột và nhà. Quái còn ở ngoài sân dùng hàm này để tràn qua tường vào trong. */

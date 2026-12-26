@@ -4,6 +4,7 @@
  */
 import type * as THREE from 'three';
 import { ANIMATION_TIMING } from '../../data/characterConfig';
+import { IMPULSES } from '../../data/environment';
 import { HORDE_COMBAT, MAX_ENEMY_RADIUS } from '../../data/enemies';
 import type { DamageSource } from '../../data/skills';
 import type { CharacterController, HitResult, IncomingHit } from '../character/CharacterController';
@@ -14,6 +15,7 @@ import { Enemy } from '../entities/Enemy';
 import type { DamageNumbers } from '../sandbox/DamageNumbers';
 import type { VFXManager } from '../sandbox/VFXManager';
 import { DamageLedger } from './DamageLedger';
+import type { EnvironmentSystem } from './EnvironmentSystem';
 import type { GameSystem } from './GameSystem';
 import type { HordeCondition } from './HordeCondition';
 
@@ -83,6 +85,8 @@ export interface CombatContext {
   events: RunEvents;
   /** Cả bầy đang nhận thêm bao nhiêu sát thương. */
   horde: HordeCondition;
+  /** Mọi đòn quét, nổ và đạn xuyên cũng báo lực cho cỏ và vật trên sân. */
+  environment: EnvironmentSystem;
 }
 
 /** Số mục tiêu mỗi đòn được vẽ chớp trúng đòn đầy đủ. Các mục tiêu còn lại chỉ có vài tia lửa. */
@@ -160,6 +164,9 @@ export class CombatSystem implements GameSystem {
       if (strike.stun && target instanceof Enemy) target.stun(strike.stun);
     }
     this.depth--;
+    const { player: { position }, environment } = this.context;
+    environment.impulse(position.x, position.z, strike.reach, IMPULSES.strike.power, strike.arc);
+    if (strike.source) environment.mark(position.x, position.z, strike.reach, strike.source);
     return hits;
   }
 
@@ -178,6 +185,9 @@ export class CombatSystem implements GameSystem {
       this.hurt(targets[i], hit, color, source, styleOf(style, i));
     }
     this.depth--;
+    const { environment } = this.context;
+    environment.impulse(x, z, radius, (knockback > 0 ? IMPULSES.blast : IMPULSES.burn).power);
+    environment.mark(x, z, radius, source);
   }
 
   /** Gây sát thương lên những mục tiêu đang chạm vào `hit` mà chưa trúng nó lần nào. */
@@ -192,6 +202,9 @@ export class CombatSystem implements GameSystem {
       hit.hitsLeft--;
     }
     this.depth--;
+    // Vật trên sân không phải mục tiêu, nên không tốn lượt xuyên của đạn.
+    const { margin, power } = IMPULSES.pierce;
+    this.context.environment.impulse(hit.position.x, hit.position.z, hit.radius + margin, power);
   }
 
   /** Mục tiêu gần nhất còn đánh được trong bán kính `range`, hoặc null. */

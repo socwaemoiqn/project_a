@@ -3,7 +3,7 @@
 import bpy, sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
-import buildings
+import buildings, nature
 out=os.path.abspath(sys.argv[-1]); clear(); R=random.Random(5)
 ST=Mesh(True); BA=Mesh(True); LE=Mesh(); GR=Mesh(); GL=Mesh()
 H=16.5   # nửa cạnh sân, phải bằng halfSize của hau_son trong src/data/arenas.ts
@@ -98,6 +98,11 @@ for _ in range(130):   # cỏ mọc sát chân tường phía trong
 for px,pz,s in ((-7.5,-7,.7),(7.5,-7,.7),(-7.5,7,.7),(7.5,7,.7),(0,-13.5,.95),(-13.5,-11.5,.65),(13.5,-11.5,.65),(-13.5,11.5,.65),(13.5,11.5,.65)):
     for _ in range(9):
         k=R.uniform(-s,s); e=(s+.03)*R.choice((-1,1)); tuft(*((px+k,pz+e) if R.random()<.5 else (px+e,pz+k)),k=.6)
+# Bụi cỏ cao mọc qua khe đá, rạp xuống khi có người đi qua. Dùng dãy số riêng của nature.py nên mọi thứ ở trên không đổi chỗ
+nature.GR=GR; nature.REED=[lin(h) for h in ('#5c8f4e','#6fa05a','#4d7f48')]
+for cx,cz,r in ((-10.6,-2.6,1.4),(11,-3.2,1.3),(-3.8,-10.2,1.3),(4.6,-10.8,1.1),(-10.2,9.8,1.4),(4.4,9.6,1.2),(12.2,6.4,1.4),(-13,4,1.2),(.6,13.4,1.3)):
+    for _ in range(int(r*r*50)):
+        a,d=nature.R.uniform(0,6.28),r*math.sqrt(nature.R.random()); nature.reed(cx+math.cos(a)*d,cz+math.sin(a)*d*.8,1.1-.4*d/r)
 B_=buildings
 tag(ST,[('stone',A),('stone',B),('stone',C),('stone',B_.TILE),('stone',B_.TILE2),('stone',B_.RIDGE),('leaf',MOSS),('wood',B_.WOOD),('wood',B_.WOOD2),('plaster',B_.WALL),(None,B_.GOLD)])
 export_props(out,((ST,'stone'),(BA,'bamboo'),(LE,'leaves'),(GR,'grass'),(GL,'glow')),shade=(ST,BA,LE,GL))

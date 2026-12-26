@@ -4,8 +4,10 @@
  */
 import * as THREE from 'three';
 import { ENVIRONMENT } from '../../data/graphics';
+import { GRASS_BEND } from '../../data/environment';
 import { PATH, SURFACE_IDS, SURFACES, WATER, WIND, type SurfaceId } from '../../data/surfaces';
 import { publicUrl } from '../core/AssetRegistry';
+import type { BendUniforms } from './InfluenceField';
 
 /** Đồng hồ chung của gió và nước trong một sân. */
 export interface SurfaceClock {
@@ -22,6 +24,8 @@ interface SurfaceOptions {
   /** Vân của cả mesh. Bỏ trống thì lấy theo alpha của màu đỉnh, và alpha 1 là không có vân. */
   surface?: SurfaceId;
   sway?: Sway;
+  /** Bản đồ lực làm cỏ rạp. Chỉ cây lay kiểu `blade` đọc. */
+  bend: BendUniforms;
   /** Ảnh xám của đường đất phủ vùng vuông cạnh `size`, tâm ở giữa sân. */
   paths?: { map: THREE.Texture; size: number };
 }
@@ -69,19 +73,30 @@ export class SurfaceMaterial extends THREE.MeshStandardMaterial {
   }
 
   override onBeforeCompile(shader: THREE.WebGLProgramParametersWithUniforms): void {
-    const { surface, sway, paths, clock } = this.options;
+    const { surface, sway, paths, clock, bend } = this.options;
+    const isBlade = sway === 'blade';
     shader.uniforms.uDetail = { value: this.detail };
     shader.uniforms.uTime = clock;
+    if (isBlade) {
+      shader.uniforms.uBend = bend.map;
+      shader.uniforms.uBendSize = bend.size;
+    }
     if (paths) shader.uniforms.uPaths = { value: paths.map };
     // Gió: hai nhịp lệch nhau theo vị trí, nên cả vùng không lay đều tăm tắp.
     const wind = sway && /* glsl */ `
       float gust = sin(uTime * ${WIND.speed.toFixed(2)} + place.x * 0.35 + place.z * 0.22) + 0.45 * sin(uTime * ${(WIND.speed * 2.7).toFixed(2)} + place.x * 1.7 + place.z * 1.3);
-      transformed.xz += vec2(1.0, 0.35) * gust * ${sway === 'blade' ? `${WIND.blade.toFixed(3)} * min(place.y * place.y, 2.0)` : WIND.crown.toFixed(3)};`;
+      transformed.xz += vec2(1.0, 0.35) * gust * ${isBlade ? `${WIND.blade.toFixed(3)} * min(place.y * place.y, 2.0)` : WIND.crown.toFixed(3)};`;
+    // Người đi qua hoặc đòn đánh đè cỏ ngả ra và thấp xuống. 127 là không bị đẩy, xem InfluenceField.
+    const press = isBlade && /* glsl */ `
+      vec2 push = (texture2D(uBend, place.xz / uBendSize + 0.5).rg * 255.0 - 127.0) / 127.0;
+      transformed.xz += push * place.y * ${GRASS_BEND.lean.toFixed(3)};
+      transformed.y -= length(push) * place.y * ${GRASS_BEND.flatten.toFixed(3)};`;
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>\nuniform float uTime;\nvarying vec3 vPlace;`)
+      .replace('#include <common>', `#include <common>\nuniform float uTime;\nvarying vec3 vPlace;${isBlade ? '\nuniform sampler2D uBend;\nuniform float uBendSize;' : ''}`)
       .replace('#include <begin_vertex>', /* glsl */ `#include <begin_vertex>
         vec3 place = (modelMatrix * vec4(transformed, 1.0)).xyz;
         ${wind ?? ''}
+        ${press || ''}
         vPlace = place;`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', /* glsl */ `#include <common>

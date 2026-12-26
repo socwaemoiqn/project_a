@@ -70,9 +70,9 @@ export class GraphicsPipeline {
   }
 
   /** Mọi thứ đang có trong `scene`, trừ `scenery`, giữ nguyên màu gốc: không đi qua tone mapping. */
-  keepColors(scene: THREE.Scene, scenery: THREE.Object3D): void {
+  keepColors(scene: THREE.Scene, ...scenery: readonly THREE.Object3D[]): void {
     for (const child of scene.children) {
-      if (child === scenery) continue;
+      if (scenery.includes(child)) continue;
       child.traverse((object) => {
         const { material } = object as THREE.Mesh;
         for (const each of Array.isArray(material) ? material : [material]) if (each) each.toneMapped = false;

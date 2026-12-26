@@ -1,9 +1,10 @@
 /**
- * @file Không khí của sân: quầng sáng và đèn thật của đèn lồng (mốc `LIGHT_` trong props.glb), đom đóm và bụi nắng bay quanh người chơi.
+ * @file Không khí của sân: quầng sáng và đèn thật của đèn lồng (mốc `LIGHT_` trong props.glb), đom đóm và bụi nắng bay quanh người chơi, khói bếp trên mái.
  * `arenaModel` tạo cùng sân, `ArenaBuilder` cập nhật mỗi frame. Số liệu ở src/data/surfaces.ts.
  */
 import * as THREE from 'three';
-import type { NightDefinition } from '../../data/arenas';
+import type { ArenaDefinition, NightDefinition } from '../../data/arenas';
+import { MOTE_SCATTER, SMOKE } from '../../data/environment';
 import { LANTERN, type MoteField } from '../../data/surfaces';
 import type { SurfaceClock } from './surfaceMaterial';
 
@@ -13,6 +14,8 @@ const MAX_LAMPS = 4;
 const FIELD = { size: 26, height: 4.2 } as const;
 /** Đèn đổi chỗ sáng dần chừng này mỗi giây, để không loé lên. */
 const FADE = 3;
+/** Vụ nổ đẩy hạt bay ra trong chừng này giây rồi mới lặng dần. */
+const GUST_RISE = 0.18;
 
 export class ArenaAmbience {
   readonly group = new THREE.Group();
@@ -25,9 +28,19 @@ export class ArenaAmbience {
   /** Đèn lồng sáng gấp bao nhiêu lần lúc trời còn sáng. */
   private power = 1;
   private readonly haloPower = { value: 1 };
+  /** Luồng gió của vụ nổ gần nhất: tâm (x, z), bán kính, độ mạnh 0..1. */
+  private readonly wind = new THREE.Vector4(0, 0, 1, 0);
+  private windAge = Infinity;
   private readonly moteColor = new THREE.Color();
+  private readonly nightTint = new THREE.Color();
+  private readonly smokeColor = new THREE.Color(SMOKE.color);
 
-  constructor(private readonly lanterns: readonly THREE.Vector3[], private readonly motes: MoteField | undefined, private readonly clock: SurfaceClock) {
+  constructor(
+    private readonly lanterns: readonly THREE.Vector3[],
+    private readonly motes: MoteField | undefined,
+    smoke: ArenaDefinition['smoke'],
+    private readonly clock: SurfaceClock,
+  ) {
     this.group.name = 'ambience';
     if (lanterns.length > 0) {
       this.group.add(this.createHalos());
@@ -40,6 +53,7 @@ export class ArenaAmbience {
       }
     }
     if (motes) this.group.add(this.createMotes(motes));
+    if (smoke) this.group.add(this.createSmoke(smoke));
   }
 
   /** Trời tối thì đèn lồng sáng và chiếu xa hơn, đom đóm đổi màu. Null là ban ngày. */
@@ -48,6 +62,14 @@ export class ArenaAmbience {
     this.haloPower.value = night?.lanterns.halo ?? 1;
     for (const lamp of this.lamps) lamp.distance = LANTERN.distance * (night?.lanterns.reach ?? 1);
     if (this.motes) this.moteColor.set(night?.motes ?? this.motes.color);
+    this.smokeColor.set(SMOKE.color).multiply(this.nightTint.set(night?.scenery ?? 0xffffff));
+  }
+
+  /** Thổi dạt hạt bay quanh một điểm. Luồng trước chưa lặng thì bỏ qua, nếu không hạt sẽ nhảy chỗ. */
+  gust(x: number, z: number, radius: number): void {
+    if (this.windAge < MOTE_SCATTER.gust.seconds) return;
+    this.wind.set(x, z, radius + MOTE_SCATTER.gust.margin, 0);
+    this.windAge = 0;
   }
 
   /** Mức đồ hoạ thấp thì ít đèn thật hơn. */
@@ -58,6 +80,9 @@ export class ArenaAmbience {
   update(dt: number, { x, z }: Readonly<THREE.Vector3>): void {
     this.clock.value += dt;
     this.center.set(x, z);
+    this.windAge += dt;
+    const settle = (this.windAge - GUST_RISE) / (MOTE_SCATTER.gust.seconds - GUST_RISE);
+    this.wind.w = settle < 0 ? this.windAge / GUST_RISE : Math.max(0, 1 - settle) ** 2;
     this.findNearest(x, z);
     const { value: time } = this.clock;
     for (let i = 0; i < this.lamps.length; i++) {
@@ -117,11 +142,33 @@ export class ArenaAmbience {
       vec2 flat2 = aSeed.xy * ${area} + vec2(sin(uTime * 0.31 + aSeed.z * 40.0), cos(uTime * 0.27 + aSeed.w * 40.0)) * 1.4 + uTime * vec2(0.18, 0.05);
       flat2 = mod(flat2 - uCenter, ${area}) - ${(FIELD.size / 2).toFixed(1)} + uCenter;
       vec3 center = vec3(flat2.x, 0.35 + aSeed.z * ${FIELD.height.toFixed(1)} + sin(uTime * 0.8 + aSeed.w * 30.0) * 0.25, flat2.y);
+      // Dạt khỏi người chơi và khỏi vụ nổ.
+      vec2 away = center.xz - uCenter;
+      float gap = length(away);
+      center.xz += away / max(gap, 0.01) * smoothstep(${MOTE_SCATTER.radius.toFixed(2)}, 0.0, gap) * ${MOTE_SCATTER.push.toFixed(2)};
+      vec2 blown = center.xz - uWind.xy;
+      float shove = smoothstep(uWind.z, 0.0, length(blown)) * uWind.w;
+      center.xz += blown / max(length(blown), 0.01) * shove * ${MOTE_SCATTER.gust.push.toFixed(2)};
+      center.y += shove * 0.8;
       float size = ${size.toFixed(3)} * (0.6 + 0.8 * aSeed.w);
       // Tắt sáng từng con, và mờ dần ở rìa vùng để không hiện ra đột ngột.
       float pulse = 0.5 + 0.5 * sin(uTime * (0.9 + aSeed.w) + aSeed.z * 60.0);
-      vStrength = pulse * pulse * smoothstep(${(FIELD.size / 2).toFixed(1)}, ${(FIELD.size / 2 - 3).toFixed(1)}, max(abs(flat2.x - uCenter.x), abs(flat2.y - uCenter.y)));
+      // Hạt ở đúng chỗ người chơi thì tắt, để lúc đổi phía không thấy nó nhảy.
+      vStrength = pulse * pulse * smoothstep(0.0, 0.4, gap) * smoothstep(${(FIELD.size / 2).toFixed(1)}, ${(FIELD.size / 2 - 3).toFixed(1)}, max(abs(flat2.x - uCenter.x), abs(flat2.y - uCenter.y)));
     `, '(pow(max(0.0, 1.0 - length(vUv)), 2.5) * 0.7 + smoothstep(0.32, 0.12, length(vUv)) * 1.3)');
+  }
+
+  private createSmoke(vents: readonly (readonly [number, number, number])[]): THREE.Mesh {
+    const { puffs, rise, seconds, drift, size, strength } = SMOKE;
+    const seeds = new Float32Array(vents.flatMap(([x, y, z], vent) =>
+      Array.from({ length: puffs }, (_, i) => [x, y, z, i / puffs + vent * 0.37]).flat()));
+    return this.createSprites('smoke', seeds, this.smokeColor, /* glsl */ `
+      float age = fract(uTime / ${seconds.toFixed(1)} + aSeed.w);
+      float sway = sin(uTime * 0.7 + aSeed.w * 37.0) * 0.25 * age;
+      vec3 center = aSeed.xyz + vec3(${drift[0].toFixed(2)} * age * age + sway, ${rise.toFixed(2)} * age, ${drift[1].toFixed(2)} * age * age);
+      float size = mix(${size[0].toFixed(2)}, ${size[1].toFixed(2)}, age);
+      vStrength = ${strength.toFixed(2)} * smoothstep(0.0, 0.15, age) * (1.0 - age) * (1.0 - age * 0.4);
+    `, 'smoothstep(1.0, 0.1, length(vUv))', THREE.NormalBlending);
   }
 
   /**
@@ -129,7 +176,7 @@ export class ArenaAmbience {
    * @param place đoạn GLSL khai báo `vec3 center`, `float size` và gán `vStrength`
    * @param shape biểu thức GLSL cho độ sáng theo `vUv` (-1..1)
    */
-  private createSprites(name: string, seeds: Float32Array, color: THREE.Color, place: string, shape: string): THREE.Mesh {
+  private createSprites(name: string, seeds: Float32Array, color: THREE.Color, place: string, shape: string, blending: THREE.Blending = THREE.AdditiveBlending): THREE.Mesh {
     const plane = new THREE.PlaneGeometry(1, 1);
     const geometry = new THREE.InstancedBufferGeometry();
     geometry.setIndex(plane.index);
@@ -137,12 +184,13 @@ export class ArenaAmbience {
     geometry.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seeds, 4));
     geometry.instanceCount = seeds.length / 4;
     const mesh = new THREE.Mesh(geometry, new THREE.ShaderMaterial({
-      uniforms: { uTime: this.clock, uPower: this.haloPower, uCenter: { value: this.center }, uColor: { value: color } },
+      uniforms: { uTime: this.clock, uPower: this.haloPower, uCenter: { value: this.center }, uWind: { value: this.wind }, uColor: { value: color } },
       vertexShader: /* glsl */ `
         attribute vec4 aSeed;
         uniform float uTime;
         uniform float uPower;
         uniform vec2 uCenter;
+        uniform vec4 uWind;
         varying vec2 vUv;
         varying float vStrength;
         void main() {
@@ -160,7 +208,7 @@ export class ArenaAmbience {
           gl_FragColor = vec4(uColor, clamp(${shape} * vStrength, 0.0, 1.0));
           #include <colorspace_fragment>
         }`,
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+      transparent: true, depthWrite: false, blending, toneMapped: false,
     }));
     mesh.name = name;
     // Vị trí thật do shader đặt, nên khung bao của geometry không dùng được.

@@ -17,8 +17,9 @@ export class GroundDiscs {
   /**
    * @param body đoạn GLSL gán `a` và `color`. Đọc được `p` (-1..1), `r`, `angle`, `uTime`, `vColor`, và hai số `state` của từng hình
    * @param isGlowing cộng màu lên nền, tắt thì phủ màu bình thường
+   * @param height cao bao nhiêu trên mặt sàn. Thứ không được che vùng cảnh báo thì đặt thấp hơn 0.02
    */
-  constructor(name: string, private readonly capacity: number, body: string, isGlowing: boolean) {
+  constructor(name: string, private readonly capacity: number, body: string, isGlowing: boolean, private readonly height: number = GROUND_Y) {
     const geometry = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
     this.states = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 2), 2).setUsage(THREE.DynamicDrawUsage);
     geometry.setAttribute('aState', this.states);
@@ -38,7 +39,7 @@ export class GroundDiscs {
   add(x: number, z: number, radius: number, color: number, stateX: number, stateY: number): void {
     if (this.count >= this.capacity) return;
     // Mỗi hình cao hơn hình trước một chút, để hai hình chồng nhau không tranh độ sâu.
-    this.matrix.makeScale(radius, 1, radius).setPosition(x, GROUND_Y + this.count * 0.0005, z);
+    this.matrix.makeScale(radius, 1, radius).setPosition(x, this.height + this.count * 0.0005, z);
     this.mesh.setMatrixAt(this.count, this.matrix);
     this.mesh.setColorAt(this.count, this.color.setHex(color));
     this.states.setXY(this.count++, stateX, stateY);

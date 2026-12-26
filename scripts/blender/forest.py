@@ -85,5 +85,9 @@ for _ in range(90):   # viền nền đá cổ
 for x,z,w,d in [(x,z,s,s) for x,z,s,_ in TREES+ROCKS]+list(LOGS):
     for _ in range(12):
         a=R.uniform(0,6.28); tuft(x+math.cos(a)*(w/2+.12)*1.1,z+math.sin(a)*(d/2+.12)*1.1,.8)
+# Bụi cỏ cao tới gối trong trảng, rạp xuống khi có người đi qua. Đặt sau cùng để cây, đá ở trên không đổi chỗ
+for cx,cz,r in ((-8,1.2,1.5),(-12.3,-9.3,1.7),(1.6,-10.2,1.6),(10.6,-3.6,1.6),(6.2,3.2,1.3),(-11,9.8,1.7),(-1.2,9.2,1.5),(11.8,11.4,1.8),(-6,-9.8,1.3)):
+    for _ in range(int(r*r*62)):
+        a,d=R.uniform(0,6.28),r*math.sqrt(R.random()); reed(cx+math.cos(a)*d,cz+math.sin(a)*d*.8,1.2-.4*d/r)
 tag(ST,[('stone',s) for s in STONE]+[('grass',MOSS)]); tag(WO,[('wood',b) for b in BARK]+[('grass',MOSS)]); tag(CA,'leaf')
 export_props(out,((ST,'stone'),(WO,'wood'),(CA,'canopy'),(LE,'leaves'),(GR,'grass')),shade=(ST,WO,CA,LE))

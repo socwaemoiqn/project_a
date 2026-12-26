@@ -4,6 +4,38 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.72.1 - 2026-12-26 15:38 - Rà lại tương tác môi trường
+
+- [Sửa lỗi] Vùng cháy của Hoả Cầu Thuật không còn tự đốn cây khô, đập chum và hất lá theo từng nhịp cháy. Cú rơi của cầu lửa vẫn đập vỡ đồ.
+
+## 0.72.0 - 2026-12-26 15:22 - Thùng dầu, nước dẫn điện, linh tuyền và cây đổ
+
+- [Tính năng] Thùng dầu có dải son đỏ: đánh trúng thì xì lửa rồi nổ, làm đau quái đứng gần và nổ lây sang thùng bên cạnh. Vụ nổ không làm bạn mất máu.
+- [Tính năng] Vũng nước dẫn điện: Thiên Lôi đánh vào thì mọi con quái đứng trong vũng, và trong các vũng chạm nhau, đều bị giật. Đập vỡ vại nước để tạo thêm vũng.
+- [Tính năng] Linh tuyền hồi máu khi bạn đứng cạnh. Hồi hết phần của nó thì cạn, một lúc sau đầy lại.
+- [Tính năng] Cây khô chém ba nhát thì đổ theo hướng chém, đè quái và nằm chặn đường một lúc.
+- [Tính năng] Bảng tổng kết có thêm dòng sát thương Môi trường.
+- [Giao diện] Mảnh vỡ và lá bay ít hơn, nhỏ hơn và có hình rõ: mảnh sành cong, nan tre, miếng đan, ván thùng; lá trúc, lá phong có gân.
+
+## 0.71.0 - 2026-12-26 15:05 - Hậu sơn có cỏ và chậu cây, thôn có gà chó
+
+- [Tính năng] Hậu sơn có bụi cỏ cao mọc qua khe đá, rạp khi có người đi qua. Chum, sọt và chậu cây vỡ được, thỉnh thoảng rơi Linh Thạch. Lá trúc bay lên khi chém, lướt và khi có vụ nổ.
+- [Tính năng] Trong thôn có gà mổ thóc và chó đi quanh. Lại gần hoặc lướt qua thì chúng bỏ chạy; chó thấy bạn từ xa thì đứng nhìn và vẫy đuôi.
+- [Tính năng] Cha ngừng tay và quay lại nhìn khi bạn còn ở xa. Vài mái nhà trong thôn có khói bếp.
+
+## 0.70.0 - 2026-12-26 14:52 - Dấu vết của chiêu, lá bay và đom đóm
+
+- [Tính năng] Chiêu riêng, Giáng Long Chưởng và Bát Hoang Lục Hợp để lại vết nứt trên mặt sân. Thiên Lôi, Hoả Cầu Thuật và Phá Diệt Cấm để lại vết cháy còn tàn lửa. Vết mờ dần sau vài giây và luôn nằm dưới vùng cảnh báo.
+- [Tính năng] Chém hoặc tung chiêu vào bụi cỏ cao thì cỏ vụn bay lên. Ở Rừng gần thôn, vụ nổ và cú lướt hất lá khô bay rồi chao xuống đất.
+- [Tính năng] Đom đóm và bụi nắng dạt ra khi bạn lại gần hoặc khi có vụ nổ.
+
+## 0.69.0 - 2026-12-26 14:39 - Cỏ rạp và đồ vỡ được
+
+- [Tính năng] Rừng gần thôn có bụi cỏ cao: rạp xuống khi người và quái đi qua, khi lướt, chém hoặc trúng chiêu, rồi đung đưa bật dậy.
+- [Tính năng] Chum và sọt trong rừng lắc khi chạm vào, vỡ khi bị đánh trúng hoặc lướt qua, thỉnh thoảng rơi Linh Thạch.
+- [Tính năng] Cỏ trong thôn cũng rạp theo bước chân.
+- [Tài liệu] Thêm kế hoạch Phase 8D về tương tác môi trường.
+
 ## 0.68.0 - 2026-12-26 13:48 - Rồng gầm và trời nổi giông
 
 - [Công cụ dev] Rồng bay thử lâu lâu ngẩng đầu gầm: sóng khí toả từ miệng, vòng sóng lan trên sàn, bụi lá dạt ra, Long Châu loé sáng và màn hình rung nhẹ.

@@ -45,6 +45,8 @@ import { EnemyAttackSystem } from '../systems/EnemyAttackSystem';
 import { EnemyAuraSystem } from '../systems/EnemyAuraSystem';
 import { EnemyBulletSystem } from '../systems/EnemyBulletSystem';
 import type { SpecialContext } from '../systems/enemySpecials';
+import { EnvironmentSystem } from '../systems/EnvironmentSystem';
+import { HazardSystem } from '../systems/HazardSystem';
 import { FreezeSystem } from '../systems/FreezeSystem';
 import { FrenzySystem } from '../systems/FrenzySystem';
 import type { FrameContext, GameSystem } from '../systems/GameSystem';
@@ -138,6 +140,8 @@ export class SandboxEngine {
   private readonly horde = new HordeCondition();
   private readonly skyLight = new THREE.HemisphereLight();
   private readonly background = new THREE.Color();
+  private readonly environment: EnvironmentSystem;
+  private readonly hazards: HazardSystem;
   private readonly pickups: PickupSystem;
   private readonly items: ItemSystem;
   private readonly actions: PlayerActions;
@@ -255,8 +259,15 @@ export class SandboxEngine {
     this.champions = new ChampionSystem({ enemies, difficulty, spawner: this.spawner, events });
     this.chests = new ChestSystem({ player, arena, vfx, events });
     this.pickups = new PickupSystem({ player, arena, stats, events });
+    this.environment = new EnvironmentSystem({
+      player, enemies, arena, vfx,
+      playSound: (name) => audio.play(name),
+      dropOrb: (x, z, xp) => this.pickups.drop(x, z, xp),
+      hazards: () => this.hazards,
+    });
     this.items = new ItemSystem({ player, arena, pickups: this.pickups, vfx, numbers, events });
-    this.combat = new CombatSystem({ player, enemies, grid, vfx, numbers, events, horde });
+    this.combat = new CombatSystem({ player, enemies, grid, vfx, numbers, events, horde, environment: this.environment });
+    this.hazards = new HazardSystem({ player, combat: this.combat, vfx, numbers, shake, playSound: (name) => audio.play(name) });
     this.skills = new SkillSystem({
       player, arena, vfx,
       combat: this.combat,
@@ -353,7 +364,7 @@ export class SandboxEngine {
     });
     this.systems = [
       this.barrier, this.spawner, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, frenzy, this.tribulation, this.bullets, this.combat, this.actions,
-      this.skills, this.dragon, this.bagua, this.freezeSpell, this.rain, this.pickups, this.items, this.chests, this.serpent,
+      this.skills, this.dragon, this.bagua, this.freezeSpell, this.rain, this.environment, this.hazards, this.pickups, this.items, this.chests, this.serpent,
     ];
     this.intro = new BossIntro(bus, () => this.input.clearPresses());
     this.run = new RunFlow({
@@ -554,7 +565,7 @@ export class SandboxEngine {
       // Compile trước các VFX đang ẩn để tránh khựng ở lần dùng đầu. Làm ở đây chứ không ở
       // constructor, để instance bị StrictMode bỏ đi không phải compile gì.
       this.isCompiled = true;
-      this.graphics.keepColors(this.scene, this.arena.group);
+      this.graphics.keepColors(this.scene, this.arena.group, this.environment.group);
       this.arena.setEnvironment(this.graphics.bakeEnvironment());
       this.graphics.compile(this.scene, this.view.camera);
       this.vfx.sprites.load((texture) => this.renderer.initTexture(texture));
@@ -711,6 +722,7 @@ export class SandboxEngine {
     this.player.update(dt, this.view.camera);
     this.followPlayer(dt);
     this.story.update(dt);
+    this.environment.update(dt);
     this.arena.update(dt, this.player.position);
   }
 
@@ -767,7 +779,7 @@ export class SandboxEngine {
     this.scene.add(this.skyLight, this.view.sun, this.view.sun.target);
 
     this.scene.add(
-      this.arena.group, this.village.group, this.barrier.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
+      this.arena.group, this.environment.group, this.hazards.group, this.village.group, this.barrier.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
       this.skills.object, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.bullets.mesh, this.pickups.group, this.items.group, this.chests.mesh, this.numbers.mesh, this.serpent.group,
     );
     this.updateCamera(1);

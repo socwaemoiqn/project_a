@@ -479,7 +479,8 @@ export class VFXManager {
   }
 
   /** Sương toả ra thành vòng quanh một điểm. */
-  mistRing(x: number, z: number, radius: number, count: number): void {
+  mistRing(x: number, z: number, radius: number, count: number, roll: () => number = Math.random): void {
+    const random = (min: number, max: number): number => min + roll() * (max - min);
     for (let i = 0; i < count; i++) {
       const angle = (i / count) * Math.PI * 2 + random(-0.2, 0.2);
       const speed = random(1.2, 2.6);

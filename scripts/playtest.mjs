@@ -385,7 +385,7 @@ test('đồ hoạ: đổi mức ngay trong ván và được lưu, chỉ cảnh 
         if (!material) continue;
         let top = object;
         while (top.parent !== engine.scene) top = top.parent;
-        if (top !== engine.arena.group && material.toneMapped) toned.push(object.name || material.type);
+        if (top !== engine.arena.group && top !== engine.environment.group && material.toneMapped) toned.push(object.name || material.type);
         if (top === engine.arena.group && material.envMap === engine.graphics.environmentMap) lit++;
       }
     });
@@ -2959,6 +2959,195 @@ test('lưu: trình duyệt chặn lưu thì vẫn chơi được', async (page) 
   await page.waitForSelector('.record-list');
   await menuButton(page, 0).click();
   await page.waitForSelector('.dialog [role="alert"]');
+});
+
+test('môi trường: chum vỡ và mọc lại, cỏ rạp rồi bật dậy, sân khác không còn vật cũ', async (page) => {
+  await startStage(page, 'rung_thon');
+  const result = await look(page, () => {
+    const { environment, arena, player, combat } = engine;
+    engine.spawner.setEnabled(false);
+    player.isImmortal = true;
+    const [jar] = environment.props;
+    const bend = () => arena.field.bendX.reduce((sum, value) => sum + Math.abs(value), 0);
+    player.position.set(jar.x + 0.9, 0, jar.z);
+    drive(0.2);
+    const touched = { isBroken: jar.isBroken, isWobbling: jar.wobble > 0 };
+    combat.strike({ reach: 2, damage: 1, knockback: 0, color: 0xffffff, source: 'slash' });
+    const isBroken = jar.isBroken;
+    const pressed = bend();
+    player.position.set(12, 0, 12);
+    drive(8);
+    const settled = bend();
+    drive(75);
+    return { touched, isBroken, pressed, settled, isBack: !jar.isBroken };
+  });
+  assert.deepEqual(result.touched, { isBroken: false, isWobbling: true });
+  assert.ok(result.isBroken && result.isBack, 'chum phải vỡ rồi mọc lại');
+  assert.ok(result.pressed > 5 && result.settled < result.pressed / 2, `cỏ rạp ${result.pressed}, sau đó ${result.settled}`);
+  await startStage(page, STAGE);
+  await page.evaluate(() => window.drive(0.1));
+  assert.deepEqual(await look(page, () => engine.environment.props.map((prop) => prop.id)), await look(page, () => engine.arena.current.props.map(([id]) => id)));
+});
+
+test('môi trường đánh trận: thùng dầu nổ lây, nước dẫn sét, linh tuyền hồi máu, cây đổ rồi mục', async (page) => {
+  await startStage(page, 'rung_thon');
+  const result = await look(page, () => {
+    const { environment, hazards, player, combat, arena, enemies } = engine;
+    engine.spawner.updateWaves = () => {};
+    engine.skills.update = () => {};
+    engine.enemyAttacks.update = () => {};
+    engine.champions.update = () => {};
+    const find = (id, n = 0) => environment.props.filter((prop) => prop.id === id)[n];
+    const gather = (x, z, count = 6) => {
+      for (const enemy of enemies.active) enemy.vanish();
+      drive(1);
+      engine.spawner.burst(count);
+      enemies.active.forEach((enemy, i) => enemy.position.set(x + Math.cos(i) * 0.8, 0, z + Math.sin(i) * 0.8));
+      drive(1 / 60);
+    };
+    const dealt = () => combat.ledger.amounts.environment;
+    player.invulnerable = 1e6;
+    // Hai thùng cạnh nhau: đánh một thùng, thùng kia nổ theo.
+    const barrel = find('oilBarrel');
+    player.position.set(barrel.x + 6, 0, barrel.z + 6);
+    gather(barrel.x, barrel.z);
+    const hp = player.hp;
+    environment.impulse(barrel.x, barrel.z, 0.2, 1);
+    const isLit = barrel.fuse > 0 && !barrel.isBroken;
+    drive(0.7);
+    const blast = { isLit, dealt: dealt() > 0, isBroken: barrel.isBroken };
+    drive(1);
+    const chain = { both: find('oilBarrel', 1).isBroken, others: environment.props.filter((prop) => prop.id === 'oilBarrel' && !prop.isBroken).length, hp: player.hp === hp };
+    // Sét chạm vũng nước giật cả con đứng ngoài tầm sét; chiêu khác thì không.
+    const [x, z] = arena.current.pools[0];
+    player.position.set(x + 6, 0, z);
+    gather(x - 0.4, z, 4);
+    let before = dealt();
+    combat.blast({ x: x + 2, z, radius: 0.5, damage: 1, knockback: 0 }, 0xffffff, 'hoa_cau', 'auto');
+    const byFire = dealt() - before;
+    combat.blast({ x: x + 2, z, radius: 0.5, damage: 1, knockback: 0 }, 0xffffff, 'thien_loi', 'auto');
+    const byLightning = dealt() - before;
+    before = dealt();
+    combat.blast({ x: x + 2, z, radius: 0.5, damage: 1, knockback: 0 }, 0xffffff, 'thien_loi', 'auto');
+    const water = { byFire, byLightning: byLightning > 0, again: dealt() - before };
+    for (const enemy of enemies.active) enemy.vanish();
+    // Vại vỡ thành vũng rồi khô.
+    const vat = find('waterVat');
+    const pools = hazards.puddles.length;
+    environment.impulse(vat.x, vat.z, 0.2, 1);
+    const poured = hazards.puddles.length - pools;
+    // Cây đổ thành vật cản.
+    const tree = find('deadTree');
+    const boxes = arena.boxes.length;
+    for (let i = 0; i < 2; i++) environment.impulse(tree.x - 1, tree.z, 1.2, 1);
+    const stands = !tree.topple;
+    environment.impulse(tree.x - 1, tree.z, 1.2, 1);
+    drive(2);
+    const blocked = arena.boxes.length - boxes;
+    drive(27);
+    const cleared = { boxes: arena.boxes.length - boxes, puddles: hazards.puddles.length - pools };
+    // Linh tuyền hồi tới khi cạn.
+    const spring = find('spring');
+    player.position.set(spring.x + 1.1, 0, spring.z);
+    player.hp = 10;
+    drive(10);
+    const healed = Math.round(player.hp - 10);
+    // Chơi lại giữa lúc cây đang nằm thì vật cản cũng mất.
+    const second = find('deadTree', 1);
+    for (let i = 0; i < 3; i++) environment.impulse(second.x - 1, second.z, 1.2, 1);
+    drive(2);
+    const down = arena.boxes.length - boxes;
+    engine.bus.emit('cmd:restart', {});
+    return { blast, chain, water, poured, stands, blocked, cleared, healed, max: player.maxHp, down, restarted: arena.boxes.length - boxes, charge: hazards.springs[0].charge };
+  });
+  const { healed, max, ...rest } = result;
+  assert.ok(healed >= max * 0.2 && healed <= max * 0.3, `linh tuyền hồi ${healed}`);
+  assert.deepEqual(rest, {
+    blast: { isLit: true, dealt: true, isBroken: true }, chain: { both: true, others: 3, hp: true },
+    water: { byFire: 0, byLightning: true, again: 0 }, poured: 1, stands: true, blocked: 1, cleared: { boxes: 0, puddles: 0 }, down: 1, restarted: 0, charge: 1,
+  });
+});
+
+test('môi trường: vùng cháy không đốn cây, đổi sân thì hình vũng nước và linh tuyền bị xoá ngay', async (page) => {
+  await startStage(page, 'rung_thon');
+  const result = await look(page, () => {
+    const { environment, combat, hazards } = engine;
+    drive(0.1);
+    const tree = environment.props.find(({ id }) => id === 'deadTree');
+    const blast = (knockback) => combat.blast({ x: tree.x, z: tree.z, radius: 1, damage: 1, knockback }, 0xffffff, 'hoa_cau', 'auto');
+    for (let i = 0; i < 6; i++) blast(0);
+    const burnt = tree.hitsLeft;
+    blast(3);
+    const hit = tree.hitsLeft;
+    const drawn = () => [hazards.water, hazards.pool, hazards.glow].map(({ mesh }) => mesh.count);
+    const before = drawn();
+    hazards.populate({});
+    return { burnt, hit, isDrawn: before.every((count) => count > 0), after: drawn() };
+  });
+  assert.deepEqual(result, { burnt: 3, hit: 2, isDrawn: true, after: [0, 0, 0] });
+});
+
+test('dấu vết: chiêu để lại vết dưới vùng cảnh báo, không chồng nhau, mờ hết, chơi lại thì sạch', async (page) => {
+  await startStage(page, 'rung_thon');
+  const result = await look(page, () => {
+    const { environment, combat } = engine;
+    engine.spawner.setEnabled(false);
+    const { mesh, marks } = environment.marks;
+    const alive = () => marks.filter((mark) => mark.life > 0).length;
+    const blast = (x, z, source) => combat.blast({ x, z, radius: 1.5, damage: 1, knockback: 1 }, 0xffffff, source, 'auto');
+    blast(-8, 1.2, 'hoa_cau');
+    blast(-7.9, 1.2, 'hoa_cau');
+    blast(5, 5, 'thien_loi');
+    blast(0, 5, 'thanh_lien');
+    const counts = { marks: alive(), litter: environment.litter.leaves.some((leaf) => leaf.life > 0) };
+    drive(12);
+    const faded = { marks: alive(), isVisible: mesh.visible, isLitterVisible: environment.litter.mesh.visible };
+    blast(5, 5, 'dragon');
+    engine.bus.emit('cmd:restart', {});
+    return { counts, faded, restarted: alive(), order: mesh.renderOrder };
+  });
+  assert.deepEqual(result, {
+    counts: { marks: 2, litter: true }, faded: { marks: 0, isVisible: false, isLitterVisible: false }, restarted: 0, order: -1,
+  });
+});
+
+test('vật nuôi: gà chó đi quanh nhà, chó nhìn theo, lại gần thì chạy và không xuyên rào, vào ải thì không còn', async (page) => {
+  await enterVillage(page);
+  const result = await look(page, () => {
+    const { player, environment: { herd } } = engine;
+    const run = (seconds) => { for (let i = 0; i < seconds * 60; i++) engine.simulateVillage(1 / 60); };
+    const isClear = () => herd.critters.every(({ position }) => {
+      const before = position.clone();
+      engine.arena.resolveCircle(position, 0.1);
+      return before.distanceTo(position) < 0.01;
+    });
+    run(20);
+    const strayed = Math.max(...herd.critters.map(({ position, homeX, homeZ }) => Math.hypot(position.x - homeX, position.z - homeZ)));
+    const calm = isClear();
+    const dog = herd.critters.find(({ id }) => id === 'dog');
+    const gap = () => Math.hypot(dog.position.x - player.position.x, dog.position.z - player.position.z);
+    player.position.set(dog.position.x - 4.5, 0, dog.position.z);
+    run(0.1);
+    const seen = dog.mode;
+    player.position.set(dog.position.x - 1, 0, dog.position.z);
+    run(1.2);
+    const fled = gap();
+    let isAlwaysClear = true;
+    for (let i = 0; i < 40; i++) {
+      const target = herd.critters[i % herd.critters.length].position;
+      player.position.set(target.x + 0.6, 0, target.z + 0.3);
+      run(0.4);
+      isAlwaysClear &&= isClear();
+    }
+    return { count: herd.critters.length, strayed, calm, seen, fled, isAlwaysClear };
+  });
+  assert.ok(result.count > 5 && result.strayed < 8, JSON.stringify(result));
+  assert.ok(result.calm && result.isAlwaysClear, 'vật nuôi đứng trong vật cản: ' + JSON.stringify(result));
+  assert.equal(result.seen, 'watch');
+  assert.ok(result.fled > 1.5, 'chó phải chạy ra xa: ' + result.fled);
+  await startStage(page, STAGE);
+  await page.evaluate(() => window.drive(0.1));
+  assert.equal(await look(page, () => engine.environment.herd.critters.length), 0);
 });
 
 const startedAt = performance.now();
