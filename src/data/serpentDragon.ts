@@ -96,9 +96,9 @@ export const SERPENT_AURA = {
    * quấn `wrap` radian, sống `life` giây rồi hiện lại ở chỗ khác gần đó.
    */
   arcs: { count: 9, span: [0.07, 0.13], wrap: [2, 3.2], life: [0.35, 0.8], width: 0.15, strength: 0.9 },
-  /** Tia sét nối đầu rồng với Long Châu trên sân: dày bao nhiêu, và lệch ngẫu nhiên bao nhiêu. */
-  link: { width: 0.55, strength: 1, jitter: 0.32, glow: 1.9 },
-  /** Vệt sét đọng trên sàn sau mỗi lượt lao của tuyệt kỹ. Tắt dần trong `fade` giây cuối. */
+  /** Hai tia sét qua Long Châu trên sân: dày bao nhiêu, và lệch ngẫu nhiên bao nhiêu. Tia đi qua đầu rồng dùng màu của `lightning`, tia quay ngược dùng `color` và `core`. */
+  link: { width: 0.55, strength: 1, jitter: 0.32, glow: 1.9, color: 0x9a5cff, core: 0xf0e2ff },
+  /** Vệt sét đọng trên sàn sau mỗi lượt lao của tuyệt kỹ. Hết đòn thì tắt dần trong `fade` giây. */
   scar: { width: 0.5, strength: 0.9, jitter: 0.3, height: 0.12, fade: 0.3 },
   /**
    * Nổi giận từ nửa máu: vết nứt sáng đỏ cam chạy trên thân, mỗi mảnh vảy rộng `cell`, sáng `strength`, đập theo nhịp `pulse`. Hiện dần trong `fadeTime` giây.

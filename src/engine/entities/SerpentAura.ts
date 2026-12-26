@@ -24,7 +24,7 @@ export interface SerpentShape {
   mouthAt(out: THREE.Vector3, direction: THREE.Vector3): void;
   orbAt(out: THREE.Vector3): void;
   /** Hai đầu tia sét đi qua Long Châu trên sân. Trả về tia mạnh bao nhiêu, 0 là không có. */
-  linkAt(from: THREE.Vector3, to: THREE.Vector3): number;
+  linkAt(beam: number, from: THREE.Vector3, to: THREE.Vector3): number;
   /** Các vệt sét đọng trên sàn, kể cả vệt đã tắt. */
   readonly scars: readonly Scar[];
 }
@@ -37,12 +37,13 @@ const ARC_POINTS = 12;
 const WAVE_POINTS = 24;
 /** Tia sét nối Long Châu: số điểm mỗi nửa, và số sợi xoắn vào nhau. */
 const LINK_POINTS = 22;
+const LINKS = 2;
 const LINK_STRANDS = 2;
 const SCAR_POINTS = 26;
 /** Tổng số điểm của mọi đường sáng trong một frame: đợt sét lớn, các nhánh, tia thường trực, vệt mắt và sóng khí, mỗi đường vẽ hai lớp. */
 const STRIP_POINTS = 2 * (
   2 * BOLT_POINTS + BRANCHES * BRANCH_POINTS + SERPENT_AURA.arcs.count * ARC_POINTS + EYE_POINTS + SERPENT_ROAR.waves.count * WAVE_POINTS
-  + LINK_STRANDS * 2 * LINK_POINTS + SCAR_COUNT * SCAR_POINTS
+  + LINKS * LINK_STRANDS * 2 * LINK_POINTS + SCAR_COUNT * SCAR_POINTS
 );
 /** Bụi hoặc lá bay trong sân. */
 interface Drifter {
@@ -94,7 +95,7 @@ export class SerpentAura {
   private readonly arcBends = new Float32Array(SERPENT_AURA.arcs.count * ARC_POINTS);
 
   private readonly linkPoints = createPoints(LINK_POINTS);
-  private readonly linkBends = new Float32Array(LINK_STRANDS * 2 * LINK_POINTS);
+  private readonly linkBends = new Float32Array(LINKS * LINK_STRANDS * 2 * LINK_POINTS);
   private readonly linkEnds = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] as const;
   private readonly scarPoints = createPoints(SCAR_POINTS);
   private readonly scarBends = new Float32Array(SCAR_COUNT * SCAR_POINTS);
@@ -370,22 +371,28 @@ export class SerpentAura {
   /** Tia sét từ đầu rồng, qua Long Châu, tới đầu kia: hai sợi giật lệch nhau, chụm lại ở Long Châu. */
   private drawLink(billboard: THREE.Quaternion): void {
     const { linkEnds, linkPoints, linkBends, strips, facing } = this;
-    const level = this.shape.linkAt(linkEnds[0], linkEnds[2]);
-    if (level <= 0) return;
     const { width, strength, jitter, glow } = SERPENT_AURA.link;
     const { color, core } = SERPENT_AURA.lightning;
     this.shape.orbAt(linkEnds[1]);
-    for (let half = 0; half < 2; half++) {
-      this.ahead.subVectors(linkEnds[half + 1], linkEnds[half]);
-      this.point.crossVectors(facing, this.ahead).normalize();
-      for (let strand = 0; strand < LINK_STRANDS; strand++) {
-        for (let i = 0; i < LINK_POINTS; i++) {
-          const share = i / (LINK_POINTS - 1);
-          const bend = linkBends[(half * LINK_STRANDS + strand) * LINK_POINTS + i] * jitter * Math.sin(share * Math.PI) ** 0.5;
-          linkPoints[i].lerpVectors(linkEnds[half], linkEnds[half + 1], share).addScaledVector(this.point, bend);
+    let level = 0;
+    for (let beam = 0; beam < LINKS; beam++) {
+      level = this.shape.linkAt(beam, linkEnds[0], linkEnds[2]);
+      if (level <= 0) return;
+      const outer = beam === 0 ? color : SERPENT_AURA.link.color;
+      const inner = beam === 0 ? core : SERPENT_AURA.link.core;
+      for (let half = 0; half < 2; half++) {
+        this.ahead.subVectors(linkEnds[half + 1], linkEnds[half]);
+        this.point.crossVectors(facing, this.ahead).normalize();
+        for (let strand = 0; strand < LINK_STRANDS; strand++) {
+          const row = ((beam * 2 + half) * LINK_STRANDS + strand) * LINK_POINTS;
+          for (let i = 0; i < LINK_POINTS; i++) {
+            const share = i / (LINK_POINTS - 1);
+            const bend = linkBends[row + i] * jitter * Math.sin(share * Math.PI) ** 0.5;
+            linkPoints[i].lerpVectors(linkEnds[half], linkEnds[half + 1], share).addScaledVector(this.point, bend);
+          }
+          strips.add(linkPoints, LINK_POINTS, facing, width * level, outer, level * strength * 0.6, evenly);
+          strips.add(linkPoints, LINK_POINTS, facing, width * 0.22 * level, inner, level * strength, evenly);
         }
-        strips.add(linkPoints, LINK_POINTS, facing, width * level, color, level * strength * 0.6, evenly);
-        strips.add(linkPoints, LINK_POINTS, facing, width * 0.22 * level, core, level * strength, evenly);
       }
     }
     const pulse = 1 + Math.sin(this.clock * 29) * 0.12;

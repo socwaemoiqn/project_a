@@ -4,7 +4,7 @@
  * Số liệu ở `SERPENT_DRAGON` và `SERPENT_MOVES` trong serpentDragon.ts.
  */
 import * as THREE from 'three';
-import { SERPENT_DRAGON, SERPENT_MOVES } from '../../data/serpentDragon';
+import { SERPENT_AURA, SERPENT_DRAGON, SERPENT_MOVES } from '../../data/serpentDragon';
 import { SerpentOrb } from './SerpentOrb';
 import { SerpentScars } from './SerpentScars';
 import { SerpentTrail } from './SerpentTrail';
@@ -320,11 +320,6 @@ export class SerpentFlight {
     this.ringPace = speed;
   }
 
-  /** Quay đầu, bay vòng quanh Long Châu theo chiều ngược lại. */
-  turnBack(): void {
-    this.spin = this.spin === 1 ? -1 : 1;
-  }
-
   /** Bay vút lên khuất vào mây, chờ ở đó tới khi có lượt `strafe`. */
   ascend(): void {
     const { direction } = this;
@@ -390,7 +385,7 @@ export class SerpentFlight {
   /** Bỏ động tác đang làm và bay lượn tiếp từ đúng dáng hiện tại. */
   resume(): void {
     this.orb.recall();
-    this.scars.clear();
+    this.scars.fadeOut(SERPENT_AURA.scar.fade);
     if (!this.isManeuvering) return;
     if (this.mode === 'REAR') {
       this.enter('ORBIT');

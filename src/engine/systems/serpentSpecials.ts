@@ -8,6 +8,7 @@ import { GUARD } from '../../data/characterConfig';
 import type { EnemySpecial } from '../../data/enemies';
 import { SERPENT_MOVES } from '../../data/serpentDragon';
 import { WHIP_REACH } from '../entities/SerpentFlight';
+import type { OrbBeam, SerpentOrb } from '../entities/SerpentOrb';
 import type { Telegraph } from '../sandbox/VFXManager';
 import type { EnemyAttack, SpecialBehavior, SpecialContext, SpecialOf } from './enemySpecials';
 
@@ -25,7 +26,7 @@ const CRUSH_RINGS = [8, 15, 24] as const;
 const ORB_DISTANCE = 3;
 const ORB_EDGE = 5.5;
 /** Mỗi lượt lao sau bay nhanh hơn lượt trước chừng này lần. */
-const RUN_SPEEDUP = 1.08;
+const RUN_SPEEDUP = 1.04;
 /** Các lượt lao quay hướng chừng này so với lượt trước, radian, nên không lượt nào trùng hướng. */
 const RUN_TURN = 2.2;
 
@@ -272,7 +273,7 @@ function showCue(left: number, { player: { position }, vfx }: SpecialContext): v
   vfx.guardCue(position.x, position.z, left, left <= GUARD.perfectWindow);
 }
 
-/** Nhả Long Châu xuống sân, tia sét đi qua nó và đầu rồng quét khắp sân, tới giữa đòn thì quét ngược lại. Né hoặc lướt qua tia sét, và đánh vỡ Long Châu để rồng choáng. Long Châu lâu lâu phóng vòng điện nên phải lùi ra rồi vào lại. */
+/** Nhả Long Châu xuống sân, hai tia sét qua nó quét khắp sân: một tia theo đầu rồng, một tia quay ngược chiều. Né hoặc lướt qua tia sét, và đánh vỡ Long Châu để rồng choáng. Long Châu lâu lâu phóng vòng điện nên phải lùi ra rồi vào lại. */
 export const orbLink: SpecialBehavior<SpecialOf<'orbLink'>> = {
   warn() {},
   prepare(attack, { windup, ring, pace, landRadius }, { player, arena }) {
@@ -300,7 +301,8 @@ export const orbLink: SpecialBehavior<SpecialOf<'orbLink'>> = {
     }
     const { orb } = enemy.serpent;
     enemy.launch();
-    orb.place(enemy.maxHp * special.orbHp);
+    // Trục đối xứng lệch 45 độ so với tia đầu, để lúc bật lên hai tia vuông góc nhau.
+    orb.place(enemy.maxHp * special.orbHp, Math.atan2(orb.position.z - enemy.position.z, orb.position.x - enemy.position.x) + Math.PI / 4);
     burst(attack, special, orb.position.x, orb.position.z, special.landRadius, context);
     if (enemy.specialPhase === 'NONE') return true;
     aimLink(attack, special, context);
@@ -325,18 +327,18 @@ export const orbLink: SpecialBehavior<SpecialOf<'orbLink'>> = {
     }
     serpent.setPace(special.pace * (1 + (special.speedUp - 1) * Math.min(1, specialTime / duration)));
     aimLink(attack, special, context);
-    // `hasHit` ở đòn này nghĩa là đã quay đầu.
-    const turnedFor = specialTime - duration * special.turnAt;
-    if (turnedFor >= 0 && !attack.hasHit) {
-      attack.hasHit = true;
-      serpent.turnBack();
-    }
-    const isTurning = turnedFor >= 0 && turnedFor < special.turnTime;
-    const charge = isTurning ? turnedFor / special.turnTime : specialTime / arm;
+    const charge = specialTime / arm;
     warnings[0].setProgress(charge);
-    orb.link = charge < 1 ? FAINT_LINK * Math.max(0.4, charge) : 1;
-    if (charge >= 1 && specialTime >= attack.since && isOnLink(attack, special, context)) {
-      const across = Math.atan2(orb.tip.z - orb.root.z, orb.tip.x - orb.root.x) + Math.PI / 2;
+    warnings[1].setProgress(charge);
+    orb.link = charge < 1 ? FAINT_LINK * charge : 1;
+    if (charge >= 1) {
+      // Từ đây chạm vào là mất máu chứ không còn là cảnh báo, nên luôn hiện dù người chơi tắt cảnh báo của boss.
+      warnings[0].setBoss(false);
+      warnings[1].setBoss(false);
+    }
+    const beam = charge >= 1 && specialTime >= attack.since ? touchedBeam(orb, special, context) : null;
+    if (beam) {
+      const across = Math.atan2(beam.tip.z - beam.root.z, beam.tip.x - beam.root.x) + Math.PI / 2;
       const side = (player.position.x - x) * Math.cos(across) + (player.position.z - z) * Math.sin(across) < 0 ? -1 : 1;
       const result = combat.hitPlayer({
         damage: special.damage * enemy.damageScale, knockback: special.knockback,
@@ -353,7 +355,7 @@ export const orbLink: SpecialBehavior<SpecialOf<'orbLink'>> = {
       if (until > special.pulseFuse || left - until < fuse) return false;
       warnOrb(attack, x, z, special.pulseRadius, 1 - until / special.pulseFuse);
       if (until > 0) return false;
-      warnings[1].hide();
+      warnings[ORB_WARNING].hide();
       attack.volleys++;
       vfx.shockwave(x, z, special.pulseRadius, enemy.definition.color);
       burst(attack, special, x, z, special.pulseRadius, context);
@@ -368,28 +370,35 @@ export const orbLink: SpecialBehavior<SpecialOf<'orbLink'>> = {
   pose,
 };
 
+/** Hai vùng cảnh báo đầu là của hai tia sét, vùng này là vòng quanh Long Châu. */
+const ORB_WARNING = 2;
+
 /** Vòng đỏ quanh Long Châu, dùng lại một vùng cảnh báo cho mọi lần nổ của nó. */
 function warnOrb(attack: EnemyAttack, x: number, z: number, radius: number, progress: number): void {
-  if (attack.warnings.length === 1) attack.warnCircle(x, z, radius);
-  else attack.warnings[1].showCircle(x, z, radius);
-  attack.warnings[1].setProgress(progress);
+  if (attack.warnings.length === ORB_WARNING) attack.warnCircle(x, z, radius);
+  else attack.warnings[ORB_WARNING].showCircle(x, z, radius);
+  attack.warnings[ORB_WARNING].setProgress(progress);
 }
 
-/** Kéo tia sét và làn đỏ theo đầu rồng: đường thẳng qua đầu và Long Châu, dài từ mép này sang mép kia của sân. */
+/** Kéo hai tia sét và làn đỏ của chúng theo đầu rồng: tia đầu thẳng qua đầu và Long Châu, tia sau đối xứng với nó qua `orb.axis` nên quay ngược chiều. */
 function aimLink(attack: EnemyAttack, { halfWidth }: SpecialOf<'orbLink'>, { arena: { halfSize } }: SpecialContext): void {
   const { position, serpent } = attack.enemy;
   if (!serpent) return;
   const { orb } = serpent;
   const { x, z } = orb.position;
-  const distance = Math.max(0.01, Math.hypot(x - position.x, z - position.z));
-  const dx = (x - position.x) / distance;
-  const dz = (z - position.z) / distance;
-  const back = toEdge(halfSize, x, z, -dx, -dz);
-  const length = back + toEdge(halfSize, x, z, dx, dz);
-  orb.root.set(x - dx * back, 0, z - dz * back);
-  orb.tip.set(orb.root.x + dx * length, 0, orb.root.z + dz * length);
-  if (attack.warnings.length === 0) attack.warnLane(orb.root.x, orb.root.z, dx, dz, length, halfWidth * 2);
-  else attack.warnings[0].showLane(orb.root.x, orb.root.z, dx, dz, length, halfWidth * 2);
+  const angle = Math.atan2(z - position.z, x - position.x);
+  for (let i = 0; i < orb.beams.length; i++) {
+    const { root, tip } = orb.beams[i];
+    const heading = i === 0 ? angle : 2 * orb.axis - angle;
+    const dx = Math.cos(heading);
+    const dz = Math.sin(heading);
+    const back = toEdge(halfSize, x, z, -dx, -dz);
+    const length = back + toEdge(halfSize, x, z, dx, dz);
+    root.set(x - dx * back, 0, z - dz * back);
+    tip.set(root.x + dx * length, 0, root.z + dz * length);
+    if (attack.warnings.length === i) attack.warnLane(root.x, root.z, dx, dz, length, halfWidth * 2);
+    else attack.warnings[i].showLane(root.x, root.z, dx, dz, length, halfWidth * 2);
+  }
 }
 
 /** Từ (x, z) đi theo hướng đơn vị (dx, dz) thì tới mép sân sau bao xa. */
@@ -399,15 +408,18 @@ function toEdge(halfSize: number, x: number, z: number, dx: number, dz: number):
   return Math.max(0, Math.min(alongX, alongZ));
 }
 
-function isOnLink({ enemy: { serpent } }: EnemyAttack, { halfWidth }: SpecialOf<'orbLink'>, { player }: SpecialContext): boolean {
-  if (!serpent) return false;
-  const { root, tip } = serpent.orb;
-  const dx = tip.x - root.x;
-  const dz = tip.z - root.z;
-  const toX = player.position.x - root.x;
-  const toZ = player.position.z - root.z;
-  const along = Math.min(1, Math.max(0, (toX * dx + toZ * dz) / Math.max(0.01, dx * dx + dz * dz)));
-  return Math.hypot(toX - dx * along, toZ - dz * along) <= halfWidth + player.preset.radius * 0.5;
+/** Tia sét đang chạm vào người chơi, hoặc null. */
+function touchedBeam({ beams }: SerpentOrb, { halfWidth }: SpecialOf<'orbLink'>, { player }: SpecialContext): OrbBeam | null {
+  for (const beam of beams) {
+    const { root, tip } = beam;
+    const dx = tip.x - root.x;
+    const dz = tip.z - root.z;
+    const toX = player.position.x - root.x;
+    const toZ = player.position.z - root.z;
+    const along = Math.min(1, Math.max(0, (toX * dx + toZ * dz) / Math.max(0.01, dx * dx + dz * dz)));
+    if (Math.hypot(toX - dx * along, toZ - dz * along) <= halfWidth + player.preset.radius * 0.5) return beam;
+  }
+  return null;
 }
 
 /**
@@ -485,14 +497,14 @@ export const skyFall: SpecialBehavior<SpecialOf<'skyFall'>> = {
 };
 
 /** Đổi làn đỏ vừa lao qua thành vệt sét hẹp nằm giữa làn. */
-function leaveScar({ enemy }: EnemyAttack, { trailTime, trailWidth }: SpecialOf<'skyFall'>, lane: Telegraph): void {
+function leaveScar({ enemy }: EnemyAttack, { trailWidth }: SpecialOf<'skyFall'>, lane: Telegraph): void {
   if (!enemy.serpent) return;
   const { aimX, aimZ } = enemy;
   const { x, z } = lane.mesh.position;
   const { length } = enemy.serpent.lane;
   const fromX = x - (aimX * length) / 2;
   const fromZ = z - (aimZ * length) / 2;
-  enemy.serpent.scars.add(fromX, fromZ, aimX, aimZ, length, trailTime);
+  enemy.serpent.scars.add(fromX, fromZ, aimX, aimZ, length);
   lane.showLane(fromX, fromZ, aimX, aimZ, length, trailWidth);
   // Từ đây là chỗ giẫm vào mất máu chứ không còn là cảnh báo, nên luôn hiện dù người chơi tắt cảnh báo của boss.
   lane.setBoss(false);
@@ -549,6 +561,7 @@ function trackLane(attack: EnemyAttack, special: SpecialOf<'skyFall'>, left: num
   const speed = special.speed * RUN_SPEEDUP ** turn;
   warnings[turn].showLane(fromX, fromZ, aimX, aimZ, length, special.width);
   enemy.serpent.strafe(fromX, fromZ, Math.atan2(aimZ, aimX), length, speed, left, turn + 1 === special.passes);
-  if (left > Math.max(special.lock - back / speed, SERPENT_MOVES.strafe.runUp / speed + LOCK_MARGIN)) return;
+  const lock = special.lock + (special.lastLock - special.lock) * (turn / Math.max(1, special.passes - 1));
+  if (left > Math.max(lock - back / speed, SERPENT_MOVES.strafe.runUp / speed + LOCK_MARGIN)) return;
   attack.lockedAt = left;
 }
