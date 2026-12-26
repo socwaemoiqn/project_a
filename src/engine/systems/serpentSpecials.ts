@@ -494,6 +494,8 @@ function leaveScar({ enemy }: EnemyAttack, { trailTime, trailWidth }: SpecialOf<
   const fromZ = z - (aimZ * length) / 2;
   enemy.serpent.scars.add(fromX, fromZ, aimX, aimZ, length, trailTime);
   lane.showLane(fromX, fromZ, aimX, aimZ, length, trailWidth);
+  // Từ đây là chỗ giẫm vào mất máu chứ không còn là cảnh báo, nên luôn hiện dù người chơi tắt cảnh báo của boss.
+  lane.setBoss(false);
   lane.setProgress(1);
 }
 

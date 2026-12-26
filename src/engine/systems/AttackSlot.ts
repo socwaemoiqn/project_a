@@ -108,6 +108,7 @@ export class AttackSlot {
   /** Hết vùng rảnh thì tạo thêm, vì không bao giờ được ra đòn mà thiếu cảnh báo. */
   private takeTelegraph(): Telegraph {
     const telegraph = this.idle.pop() ?? this.createTelegraph();
+    telegraph.setBoss(this.enemy?.isBoss ?? false);
     this.warnings.push(telegraph);
     return telegraph;
   }

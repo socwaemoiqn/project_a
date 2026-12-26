@@ -1,9 +1,11 @@
 /**
- * @file Mọi hiệu ứng hình ảnh dùng pool: kiếm khí, tia lửa, sóng xung kích, trận hộ thân, trận pháp, và vùng cảnh báo `Telegraph`.
+ * @file Mọi hiệu ứng hình ảnh dùng pool: kiếm khí, tia lửa, sóng xung kích, trận hộ thân, trận pháp, và vùng cảnh báo `Telegraph`
+ * (vùng của boss vẽ theo mức người chơi chọn, `setBossWarning`).
  * Các hệ thống chiến đấu, `PlayerActions` và `runFeedback` gọi. Không chứa luật chơi. Hiệu ứng sprite sheet giao cho `SpriteEffects`, tia văng khi quái trúng đòn giao cho `HitSpray`, yêu khí của boss giao cho `MiasmaBurst`.
  */
 import * as THREE from 'three';
 import { ANIMATION_TIMING } from '../../data/characterConfig';
+import { BOSS_WARNING_IDS, type BossWarningId } from '../../data/settings';
 import { DEFAULT_SPRITE_EFFECTS_ENABLED } from '../../data/spriteEffects';
 import { BOSS_FLOW } from '../../data/stages';
 import { drawTaijiYang, drawTrigrams } from '../core/bagua';
@@ -173,8 +175,9 @@ export class Telegraph {
   /**
    * @param isOverlay vẽ đè lên mọi thứ, để vẫn thấy cảnh báo khi quái đứng kín sàn
    * @param strength độ đậm, 0..1
+   * @param bossStyle mức cảnh báo của boss, một object dùng chung nên đổi một chỗ là mọi vùng đổi theo ngay
    */
-  constructor(color: number, isOverlay = false, strength = isOverlay ? 0.6 : 1) {
+  constructor(color: number, isOverlay = false, strength = isOverlay ? 0.6 : 1, bossStyle: THREE.IUniform<number> = { value: 0 }) {
     const material = new THREE.ShaderMaterial({
       uniforms: {
         uColor: { value: new THREE.Color(color) },
@@ -183,6 +186,8 @@ export class Telegraph {
         uSize: { value: new THREE.Vector2(1, 1) },
         uIsCircle: { value: 1 },
         uStrength: { value: strength },
+        uIsBoss: { value: 0 },
+        uBossStyle: bossStyle,
         // Nửa góc của hình quạt, dấu là chiều tô đầy; 0 là đủ cả vòng. Và bán kính phần chừa trống ở giữa.
         uSector: { value: new THREE.Vector2(0, 0) },
       },
@@ -200,9 +205,14 @@ export class Telegraph {
         uniform float uFlash;
         uniform float uIsCircle;
         uniform float uStrength;
+        uniform float uIsBoss;
+        uniform float uBossStyle;
         uniform vec2 uSector;
         varying vec2 vFloor;
         void main() {
+          // 0 đầy đủ, 1 tối giản, 2 tắt: thứ tự của BOSS_WARNING_IDS.
+          float style = uIsBoss * uBossStyle;
+          if (style > 1.5) discard;
           vec2 box = abs(vFloor) - uSize * 0.5;
           float edge = mix(max(box.x, box.y), length(vFloor) - uSize.x * 0.5, uIsCircle);
           float reach = mix(vFloor.x / uSize.x + 0.5, length(vFloor) / (uSize.x * 0.5), uIsCircle);
@@ -219,7 +229,12 @@ export class Telegraph {
           float pulse = 0.5 + 0.5 * sin(uProgress * uProgress * 40.0);
           float a = inside * (0.2 + filled * (0.3 + 0.12 * pulse)) + border * 0.75;
           a += inside * uFlash * 0.45;
-          gl_FragColor = vec4(mix(uColor, vec3(1.0), uFlash * 0.6), min(a, 0.92) * inside * uStrength);
+          if (style > 0.5) {
+            // Viền mảnh, mờ lúc đầu rồi sáng hẳn khi sắp nổ hoặc khi vùng vừa khoá.
+            float alarm = max(smoothstep(0.55, 0.85, uProgress), uFlash);
+            a = smoothstep(0.06, 0.03, abs(edge + 0.06)) * mix(0.75, 1.5, alarm);
+          }
+          gl_FragColor = vec4(mix(uColor, vec3(1.0), uFlash * 0.6), min(a, style > 0.5 ? 1.5 : 0.92) * inside * uStrength);
           #include <colorspace_fragment>
         }`,
       transparent: true,
@@ -264,6 +279,11 @@ export class Telegraph {
   /** Loé trắng, 0..1: báo là vùng này vừa khoá lại. */
   setFlash(level: number): void {
     this.mesh.material.uniforms.uFlash.value = Math.max(0, level);
+  }
+
+  /** Vùng này là của boss, nên vẽ theo mức người chơi chọn. Giữ nguyên cho tới lần gọi sau, vì vùng được dùng lại. */
+  setBoss(isBoss: boolean): void {
+    this.mesh.material.uniforms.uIsBoss.value = isBoss ? 1 : 0;
   }
 
   hide(): void {
@@ -345,6 +365,8 @@ export class VFXManager {
   private readonly slashDrift = Array.from({ length: SLASH_POOL }, () => new THREE.Vector3());
   private nextSlash = 0;
   private readonly cue = createGuardCue();
+  /** Uniform dùng chung của mọi `Telegraph`: số thứ tự trong `BOSS_WARNING_IDS`. */
+  private readonly bossStyle: THREE.IUniform<number> = { value: 0 };
   /** `guardCue` vừa được gọi từ lần `update` trước. */
   private isCueFresh = false;
   private readonly shockwaves: TimedFx[] = [];
@@ -685,9 +707,14 @@ export class VFXManager {
 
   /** Tạo cảnh báo sàn cho một nguồn tấn công. Tạo một lần khi khởi tạo rồi dùng lại. */
   createTelegraph(color: number, isOverlay = false): Telegraph {
-    const telegraph = new Telegraph(color, isOverlay);
+    const telegraph = new Telegraph(color, isOverlay, undefined, this.bossStyle);
     this.group.add(telegraph.mesh);
     return telegraph;
+  }
+
+  /** Đổi cách vẽ vùng cảnh báo của boss, kể cả những vùng đang hiện. */
+  setBossWarning(id: BossWarningId): void {
+    this.bossStyle.value = BOSS_WARNING_IDS.indexOf(id);
   }
 
   /** Tạo quả cầu năng lượng cho đạn. Bên gọi điều khiển vị trí và việc ẩn hiện. */

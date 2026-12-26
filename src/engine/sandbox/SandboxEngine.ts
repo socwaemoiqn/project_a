@@ -198,6 +198,7 @@ export class SandboxEngine {
     this.difficulty = new DifficultySystem(STAGES[stage]);
     this.arena = new ArenaBuilder(ARENAS[STAGES[stage].arena]);
     this.view.shakeScale = this.settings.shake;
+    this.vfx.setBossWarning(this.settings.bossWarning);
     this.applyGraphics();
     this.audio.setLevels(this.settings);
     this.audio.playMusic('menu');
@@ -823,8 +824,12 @@ export class SandboxEngine {
   }
 
   private setSettings(changes: Partial<Settings>): void {
-    const { graphics, villageTime } = this.settings;
+    const { graphics, villageTime, bossWarning } = this.settings;
     this.settings = this.saves.changeSettings(changes);
+    if (this.settings.bossWarning !== bossWarning) {
+      this.vfx.setBossWarning(this.settings.bossWarning);
+      this.requestRender(); // Đang tạm dừng thì vẫn thấy ngay vùng đang hiện đổi kiểu.
+    }
     if (this.settings.villageTime !== villageTime) this.refreshNight();
     if (this.settings.graphics !== graphics) {
       this.applyGraphics();

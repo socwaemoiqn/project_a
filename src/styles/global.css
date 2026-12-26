@@ -2596,6 +2596,12 @@ svg.skill-badge {
   border-top: 1px solid var(--gilt-soft);
 }
 
+.setting-note {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
 .volume-sliders {
   transition: opacity 0.2s;
 }
