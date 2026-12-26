@@ -45,10 +45,11 @@ export const SERPENT_MOVES = {
    */
   coil: { speed: 11, closingSpeed: 8.5, turnRate: 10, follow: 3.2, margin: 1.6 },
   /**
-   * Thần Long Bãi Vĩ: dừng lại trong `stop` giây. Thân uốn chữ S với biên độ `wave` radian và `coils` khúc, nên càng uốn thì đuôi với càng ngắn.
+   * Thần Long Bãi Vĩ: lao tới chỗ cách người chơi `distance` với tốc độ tối đa `chase`, bẻ lái tối đa `turnRate`, rồi dừng lại trong `stop` giây.
+   * Sát mép sân thì vùng quật được xoay vào trong tối đa `aside` radian, để thân bớt thò ra ngoài. Thân uốn chữ S với biên độ `wave` radian và `coils` khúc, nên càng uốn thì đuôi với càng ngắn.
    * Đuôi kéo lùi thêm `pull` radian để lấy đà, chót đuôi đi sau đầu `lag` phần của cú quật, và thân hạ thấp `drop`.
    */
-  whip: { stop: 0.15, wave: 1.15, coils: 1.5, pull: 0.35, lag: 0.35, drop: 0.45 },
+  whip: { distance: 4, chase: 15, turnRate: 9, aside: 0.7, stop: 0.15, wave: 1.15, coils: 1.5, pull: 0.35, lag: 0.35, drop: 0.45 },
   /**
    * Tiềm Uyên: nhổm lên `hop` giây rồi chúi xuống. Bóng dưới sàn đuổi với tốc độ `chase`, thân còn trên mặt sàn bị kéo xuống với tốc độ `feed`.
    * Cú vọt cao `height`. Xong đòn thì trồi lên cách người chơi `surfaceDistance`.
@@ -96,8 +97,8 @@ export const SERPENT_AURA = {
    * quấn `wrap` radian, sống `life` giây rồi hiện lại ở chỗ khác gần đó.
    */
   arcs: { count: 9, span: [0.07, 0.13], wrap: [2, 3.2], life: [0.35, 0.8], width: 0.15, strength: 0.9 },
-  /** Hai tia sét qua Long Châu trên sân: dày bao nhiêu, và lệch ngẫu nhiên bao nhiêu. Tia đi qua đầu rồng dùng màu của `lightning`, tia quay ngược dùng `color` và `core`. */
-  link: { width: 0.55, strength: 1, jitter: 0.32, glow: 1.9, color: 0x9a5cff, core: 0xf0e2ff },
+  /** Hai tia sét qua Long Châu trên sân, chạy sát mặt sàn ở độ cao `height` để thấy đúng chỗ mất máu: dày bao nhiêu, và lệch ngẫu nhiên bao nhiêu. Tia đi qua đầu rồng dùng màu của `lightning`, tia quay ngược dùng `color` và `core`. */
+  link: { width: 0.7, strength: 1, jitter: 0.32, height: 0.12, glow: 1.9, color: 0x9a5cff, core: 0xf0e2ff },
   /** Vệt sét đọng trên sàn sau mỗi lượt lao của tuyệt kỹ. Hết đòn thì tắt dần trong `fade` giây. */
   scar: { width: 0.5, strength: 0.9, jitter: 0.3, height: 0.12, fade: 0.3 },
   /**

@@ -3328,9 +3328,10 @@ test('boss rồng: đứng yên thì trúng, đi đúng chỗ thì né được 
         if (specialPhase !== 'ACTIVE') return null;
         return specialTime < special.closeTime + 0.1 ? outside(serpent) : [serpent.center.x, serpent.center.z];
       })],
-      // Trúng cả lượt quật đi lẫn lượt quật về, còn áp sát đầu rồng thì an toàn cả hai.
-      tail: [dodge('tailSweep', ({ pivot }, { specialPhase, aimX, aimZ }) => specialPhase !== 'NONE' && [pivot.x + aimX * 5, pivot.z + aimZ * 5]),
-        dodge('tailSweep', ({ pivot }, { specialPhase, aimX, aimZ }) => specialPhase !== 'NONE' && [pivot.x + aimX * 1.4, pivot.z + aimZ * 1.4])],
+      // Rồng áp sát tận nơi: đứng giữa sân, sát mép hay ở góc đều trúng cả hai lượt quật. Vùng quật khoá rồi mà áp sát đầu rồng thì an toàn.
+      tail: [dodge('tailSweep'), dodge('tailSweep', () => [9.5, 0]), dodge('tailSweep', () => [-9, 9]),
+        dodge('tailSweep', ({ pivot }, { special, specialPhase, specialTime, aimX, aimZ }) =>
+          (specialPhase === 'ACTIVE' || specialTime > special.windup - special.fuse + 0.1) && [pivot.x + aimX * 1.4, pivot.z + aimZ * 1.4])],
       // Rời chỗ rồng khoá, rồi mỗi khi vòng mới hiện thì đi sang chỗ cách nó xa.
       dive: [dodge('dive'), dodge('dive', (_, { specialTime, special: { huntTime, fuse, leapTime }, specialPhase }) => {
         const since = specialTime - huntTime - fuse;
@@ -3340,7 +3341,7 @@ test('boss rồng: đứng yên thì trúng, đi đúng chỗ thì né được 
     };
   });
   assert.deepEqual(result.coil, [1, 1, 0]);
-  assert.deepEqual(result.tail, [2, 0]);
+  assert.deepEqual(result.tail, [2, 2, 2, 0]);
   assert.ok(result.dive[0] >= 2, `standing still took ${result.dive[0]} hits`);
   assert.equal(result.dive[1], 0);
 });

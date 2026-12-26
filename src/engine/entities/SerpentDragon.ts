@@ -287,8 +287,9 @@ export class SerpentDragon implements SerpentShape {
   linkAt(beam: number, from: THREE.Vector3, to: THREE.Vector3): number {
     const { orb } = this.flight;
     const { root, tip } = orb.beams[beam];
-    from.copy(root).setY(this.orb.position.y);
-    to.copy(tip).setY(this.orb.position.y);
+    const { height } = SERPENT_AURA.link;
+    from.copy(root).setY(height);
+    to.copy(tip).setY(height);
     return orb.link;
   }
 

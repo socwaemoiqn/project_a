@@ -4,6 +4,12 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.83.1 - 2026-12-26 18:20 - Trận Giao Long mượt và gọn hơn
+
+- [Sửa lỗi] Hết khựng hình khoảng 0,2 giây ở lần đầu mất máu, tốn linh lực hay dùng chiêu trong trận. Cầu máu, cầu linh lực và các ô chiêu giờ dâng đầy lúc vào trận.
+- [Cân bằng] Thần Long Bãi Vĩ: rồng lao tới sát người chơi rồi mới khoá chỗ và quật, không còn quật từ một góc sân. Vùng đỏ hiện 0,7 giây trước cú quật. Né bằng cách áp sát đầu rồng, hoặc lướt lúc đuôi quét qua; quật xong rồng chưa cắn ngay, nên kịp lùi ra.
+- [Giao diện] Long Châu Dẫn Lôi: bỏ khung đỏ của hai tia sét. Tia chạy sát mặt sàn nên thấy đúng chỗ sẽ mất máu.
+
 ## 0.83.0 - 2026-12-26 17:40 - Giao Long chín lượt lao và hai tia sét
 
 - [Cân bằng] Cửu Thiên Giáng Long lao chín lượt, làn đỏ khoá muộn dần về cuối. Vệt sét ở lại tới hết chiêu, tối đa bốn vệt cùng lúc, nên phải chọn chỗ đứng còn đường lướt. Vòng nổ cuối báo lâu hơn một chút để kịp lướt ra.

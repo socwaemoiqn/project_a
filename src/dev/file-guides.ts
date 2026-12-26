@@ -1119,7 +1119,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/entities/SerpentFlight.ts', 'src/engine/entities/SerpentDragon.ts', 'src/engine/systems/serpentSpecials.ts', 'src/engine/sandbox/SerpentStorm.ts', 'src/data/serpentDragon.ts'],
   },
   'src/engine/systems/serpentSpecials.ts': {
-    summary: 'Sáu đòn của boss rồng: Bàn Long Tỏa (cuộn siết rồi nổ hai nhịp), Thần Long Bãi Vĩ (quật đuôi đi rồi về), Tiềm Uyên (lặn, rình, vọt lên hai lần), Long Uy Chấn Thiên (sóng gầm chỉ đỡ được), Long Châu Dẫn Lôi (hai tia sét ngược chiều quét khắp sân, đánh vỡ ngọc thì rồng choáng), Cửu Thiên Giáng Long (tuyệt kỹ lao cắt qua sân).',
+    summary: 'Sáu đòn của boss rồng: Bàn Long Tỏa (cuộn siết rồi nổ hai nhịp), Thần Long Bãi Vĩ (áp sát rồi quật đuôi đi và về), Tiềm Uyên (lặn, rình, vọt lên hai lần), Long Uy Chấn Thiên (sóng gầm chỉ đỡ được), Long Châu Dẫn Lôi (hai tia sét ngược chiều quét khắp sân, đánh vỡ ngọc thì rồng choáng), Cửu Thiên Giáng Long (tuyệt kỹ lao cắt qua sân).',
     tweaks: ['Thời gian, bán kính, sát thương: specials của thanh_moc_giao_long trong enemies.json.', 'Chỗ cắm xuống của cú vọt: LEAP_EDGE, LEAP_MIN.', 'Chỗ Long Châu rơi: ORB_DISTANCE, ORB_EDGE.', 'Các lượt lao của tuyệt kỹ: RUN_SPEEDUP, RUN_TURN. Làn đỏ khoá sớm hay muộn: lock, lastLock của skyFall trong enemies.json, loé sáng LOCK_FLASH.'],
     related: ['src/engine/systems/enemySpecials.ts', 'src/engine/entities/SerpentFlight.ts', 'src/data/enemies.ts'],
   },

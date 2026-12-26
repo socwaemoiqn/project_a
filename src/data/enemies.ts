@@ -136,9 +136,11 @@ interface CoilShape {
   ringDelay: number;
 }
 
-/** Thần Long Bãi Vĩ: quật đuôi quét một hình quạt rộng về phía người chơi. Đứng sát đầu rồng hoặc ngoài tầm đuôi thì an toàn. */
+/** Thần Long Bãi Vĩ: áp sát người chơi, khoá chỗ rồi quật đuôi quét một hình quạt rộng qua chỗ họ đứng. Đứng sát đầu rồng hoặc ngoài tầm đuôi thì an toàn. */
 interface TailSweepShape {
   kind: 'tailSweep';
+  /** Bao nhiêu giây cuối của `windup` là vùng quật đã khoá và hiện ra. Phần trước đó rồng áp sát, còn bám theo người chơi. */
+  fuse: number;
   /** Góc của cả hình quạt, radian. */
   arc: number;
   /** Trong bán kính này quanh đầu rồng thì đuôi không quét tới. */
@@ -372,7 +374,7 @@ export const SPECIAL = variants<EnemySpecial, 'kind'>('kind', {
     ringRadius: positive, ringDelay: positive,
   }),
   tailSweep: object<SpecialBase & TailSweepShape>({
-    ...base, kind: oneOf('tailSweep'), arc: positive, safeRadius: atLeastZero, sweepTime: positive, returnDelay: positive,
+    ...base, kind: oneOf('tailSweep'), fuse: positive, arc: positive, safeRadius: atLeastZero, sweepTime: positive, returnDelay: positive,
   }),
   dive: object<SpecialBase & DiveShape>({
     ...base, kind: oneOf('dive'), huntTime: positive, fuse: positive, radius: positive, leapTime: positive, leapDistance: positive,
