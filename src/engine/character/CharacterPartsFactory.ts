@@ -50,8 +50,6 @@ const SKIN_SHADE = '#dba883';
 const INK = '#1c1c33';
 const WHITE = '#ffffff';
 const GOLD = '#edbb4e';
-const GOLD_LIGHT = '#ffe59a';
-const GOLD_DARK = '#a8742a';
 const JADE = '#3fbf8a';
 const JADE_LIGHT = '#a5f2cf';
 
@@ -75,7 +73,7 @@ interface RobePalette {
   boot: string;
 }
 
-/** Kiếm Tu: bạch ngọc và thanh lam. */
+/** Bạch Bào: bạch ngọc và thanh lam. */
 const JADE_ROBE: RobePalette = {
   main: '#e6f5ef',
   dark: '#a9d0cc',
@@ -91,24 +89,6 @@ const JADE_ROBE: RobePalette = {
   hairLight: '#4d5683',
   crown: '#d7e6ee',
   boot: '#2b5566',
-};
-
-/** Pháp Tu: tử sắc và hoàng kim. */
-const VIOLET_ROBE: RobePalette = {
-  main: '#6f45bd',
-  dark: '#472a86',
-  light: '#9a70e2',
-  trim: GOLD,
-  belt: '#c4902f',
-  beltLight: GOLD_LIGHT,
-  capeMain: '#54329a',
-  capeDark: '#39206f',
-  ribbon: '#f0c65a',
-  ribbonDark: '#b98630',
-  hair: '#dcd8f2',
-  hairLight: WHITE,
-  crown: GOLD,
-  boot: '#3a2360',
 };
 
 /** Phàm Nhân: áo vải thô nâu xám, đai gai. */
@@ -291,7 +271,8 @@ function isYang(x: number, y: number, radius: number): boolean {
   return x > 0;
 }
 
-const SWORD_CULTIVATOR: Record<PartId, PartArt> = {
+/** Hình dự phòng của Bạch Bào, chỉ hiện khi sprite sheet chưa tải xong hoặc bị thiếu. */
+const BACH_BAO: Record<PartId, PartArt> = {
   cape: silkCape(JADE_ROBE),
   legLeft: leg('#86aeb2', '#648c94', '#20424f'),
   legRight: leg('#b9d6d6', '#86aeb2', JADE_ROBE.boot),
@@ -355,70 +336,6 @@ const SWORD_CULTIVATOR: Record<PartId, PartArt> = {
   },
 };
 
-const SPELL_CULTIVATOR: Record<PartId, PartArt> = {
-  cape: silkCape(VIOLET_ROBE),
-  legLeft: leg('#3b2470', '#2c1956', '#25143f'),
-  legRight: leg('#4b2f8c', '#3b2470', VIOLET_ROBE.boot),
-  body: robe(VIOLET_ROBE),
-  head: cultivatorHead(VIOLET_ROBE),
-  headband: headbandTails(VIOLET_ROBE),
-  shieldArm: {
-    // Cổ kính: gương đồng mạ vàng, tua tím phía dưới.
-    w: 21,
-    h: 31,
-    pivot: [10, 12],
-    draw: (rect) => {
-      rect(8, 1, 5, 3, GOLD);
-      rect(9, 2, 3, 1, VIOLET_ROBE.light);
-      for (let y = -9; y <= 9; y++) {
-        for (let x = -9; x <= 9; x++) {
-          const r = Math.hypot(x, y);
-          if (r > 9.4) continue;
-          let color = '#ffeeb0';
-          if (r > 8.3) color = GOLD_LIGHT;
-          else if (r > 6.5) color = Math.cos(Math.atan2(y, x) * 8) > 0.3 ? GOLD : GOLD_DARK;
-          else if (r > 5.7) color = GOLD_DARK;
-          else if (Math.abs(x + y + 2) < 2) color = WHITE;
-          else if (x + y > 4) color = '#e9bd62';
-          rect(x + 10, y + 12, 1, 1, color);
-        }
-      }
-      rect(8, 21, 5, 2, GOLD);
-      rect(9, 23, 3, 7, VIOLET_ROBE.light);
-      rect(9, 23, 1, 7, VIOLET_ROBE.dark);
-    },
-  },
-  sleeve: wideSleeve(VIOLET_ROBE),
-  weaponArm: {
-    // Phất trần: linh trượng đài sen đỡ tinh thạch, chùm lông trắng rủ về phía trước. Chùm lông
-    // phải nằm sát trượng, nếu không nó chìm xuống sàn khi trượng hạ ngang ở cuối đòn.
-    w: 22,
-    h: 60,
-    pivot: [8, 38],
-    draw: (rect) => {
-      for (let y = 10; y < 34; y++) {
-        const x = 11 + Math.round(3 * Math.sin(Math.min(1, (y - 9) / 9) * (Math.PI / 2)));
-        const width = y < 28 ? 6 : 6 - Math.floor((y - 26) / 2);
-        rect(x, y, width, 1, '#f6f2ff');
-        rect(x + 1, y, 1, 1, '#bfb2e2');
-        if (width > 4) rect(x + 4, y, 1, 1, '#d5cbf0');
-      }
-      rect(7, 11, 3, 47, '#7a4a35');
-      rect(7, 11, 1, 47, '#4f2d28');
-      for (const y of [22, 30, 48, 56]) rect(6, y, 5, 2, GOLD);
-      rect(6, 3, 5, 7, '#c48bff');
-      rect(7, 1, 3, 10, '#c48bff');
-      rect(7, 3, 2, 4, WHITE);
-      rect(3, 7, 2, 4, GOLD_LIGHT); // đài sen
-      rect(12, 7, 2, 4, GOLD_LIGHT);
-      rect(4, 9, 9, 3, GOLD);
-      rect(6, 12, 5, 1, GOLD_DARK);
-      rect(5, 36, 7, 4, SKIN);
-      rect(5, 39, 7, 1, SKIN_SHADE);
-    },
-  },
-};
-
 /** Hình dự phòng của Phàm Nhân, chỉ hiện khi sprite sheet chưa tải xong hoặc bị thiếu. */
 const PHAM_NHAN: Record<PartId, PartArt> = {
   cape: silkCape(HEMP_ROBE),
@@ -465,11 +382,8 @@ const PHAM_NHAN: Record<PartId, PartArt> = {
 };
 
 const ART: Readonly<Record<PresetId, Record<PartId, PartArt>>> = {
-  swordCultivator: SWORD_CULTIVATOR,
-  spellCultivator: SPELL_CULTIVATOR,
   phamNhan: PHAM_NHAN,
-  // Bạch Bào cũng chỉ cần hình dự phòng; Kiếm Tu áo trắng là gần giống nhất.
-  bachBao: SWORD_CULTIVATOR,
+  bachBao: BACH_BAO,
   // Hắc Bào là skin của Phàm Nhân nên dùng chung hình dự phòng.
   hacBao: PHAM_NHAN,
 };

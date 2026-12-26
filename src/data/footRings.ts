@@ -34,8 +34,6 @@ export interface FootRingSpec {
 
 /** Vòng của người chơi. Màu lấy từ `guardColor` của nhân vật. */
 export const PRESET_FOOT_RINGS: Readonly<Record<PresetId, Omit<FootRingSpec, 'color'>>> = {
-  swordCultivator: { style: 'plain', radius: 0.59 },
-  spellCultivator: { style: 'plain', radius: 0.59 },
   phamNhan: { style: 'plain', radius: 0.59 },
   bachBao: { style: 'plain', radius: 0.59 },
   hacBao: { style: 'plain', radius: 0.59 },

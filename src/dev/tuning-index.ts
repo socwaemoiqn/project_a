@@ -26,6 +26,8 @@ const SKILL_DATA = 'src/data/skills.ts';
 const SKILL_NUMBERS = 'src/data/skills.json';
 const UPGRADE_DATA = 'src/data/upgrades.ts';
 const ITEM_DATA = 'src/data/items.ts';
+const SWORD = 'src/data/swordStrike.ts';
+const FIST = 'src/data/unyieldingFist.ts';
 const DRAGON = 'src/data/dragonPalm.ts';
 const SERPENT = 'src/data/serpentDragon.ts';
 const BAGUA = 'src/data/baguaStrike.ts';
@@ -66,8 +68,6 @@ const STYLES = 'src/styles/global.css';
 
 /** Cùng một chỉ số của mọi preset, để so sánh cạnh nhau. */
 const perPreset = (path: string): string[] => [
-  `CHARACTER_PRESETS.swordCultivator.${path}`,
-  `CHARACTER_PRESETS.spellCultivator.${path}`,
   `CHARACTER_PRESETS.phamNhan.${path}`,
   `CHARACTER_PRESETS.bachBao.${path}`,
   `CHARACTER_PRESETS.hacBao.${path}`,
@@ -115,15 +115,17 @@ export const TUNING: readonly TuningEntry[] = [
     note: 'Nửa góc, tính bằng radian. Khoảng 3.14 là đánh trúng cả phía sau.',
   },
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Màu kiếm khí', file: CONFIG, symbols: perPreset('weapon.slashColor') },
-  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Sát thương chiêu', file: CONFIG, symbols: perPreset('weapon.slam.damage') },
-  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Bán kính chiêu', file: CONFIG, symbols: perPreset('weapon.slam.radius') },
-  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Chiêu hồi bao lâu', file: CONFIG, symbols: perPreset('weapon.slam.cooldown'), note: 'Giây, tính từ lúc chiêu nổ. Phải lớn hơn 0.' },
+  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Bất Khuất Quyền: sát thương lúc đầy máu', file: CONFIG, symbols: perPreset('weapon.slam.damage') },
+  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Bất Khuất Quyền: bán kính', file: CONFIG, symbols: perPreset('weapon.slam.radius') },
+  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Bất Khuất Quyền: hồi bao lâu', file: CONFIG, symbols: perPreset('weapon.slam.cooldown'), note: 'Giây, tính từ lúc chiêu nổ. Phải lớn hơn 0.' },
+  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Bất Khuất Quyền: mạnh thêm bao nhiêu khi máu thấp, mức trần', file: FIST, symbols: ['UNYIELDING_FIST'], note: 'Đổi xong thì chạy máy chơi thử của skill balance-game, vì chiêu này có từ đầu ván.' },
+  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Nhất Kiếm Trảm: quãng bay, bề rộng, sát thương, hồi chiêu', file: SWORD, symbols: ['SWORD_STRIKE'], note: 'Dùng chung cho mọi skin. Đổi xong thì chạy máy chơi thử của skill balance-game.' },
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Giáng Long Chưởng: số vòng xoay, tầm bay, sát thương, hồi chiêu', file: DRAGON, symbols: ['DRAGON_PALM', 'DRAGON_TURNS'], note: 'orbit.turns là số vòng rồng bay quanh nhân vật. Dùng chung cho mọi nhân vật. Đổi xong thì chạy máy chơi thử của skill balance-game.' },
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Bát Hoang Lục Hợp: cỡ trận, nhịp dịch chuyển, sát thương, hồi chiêu', file: BAGUA, symbols: ['BAGUA_STRIKE'], note: 'Dùng chung cho mọi nhân vật. Đổi xong thì chạy máy chơi thử của skill balance-game.' },
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Định Thân Thuật: tốc độ lan, đứng yên bao lâu, mất bao nhiêu máu, hồi chiêu', file: FREEZE, symbols: ['FREEZE_SPELL'], note: 'effects chia theo hạng quái. Đổi xong thì chạy máy chơi thử của skill balance-game.' },
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Hoán Vũ: mưa bao lâu, nhanh chậm, thêm sát thương, hồi chiêu', file: RAIN, symbols: ['RAIN_SPELL'], note: 'Hồi chiêu tính từ lúc mưa tạnh.' },
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Ô chiêu E và R mở ở cấp mấy, hai chiêu mặc định', file: SKILL_DATA, symbols: ['SPECIAL_SLOT_LEVELS', 'DEFAULT_LOADOUT', 'SLOTTED_SPECIAL_IDS', 'SPECIAL_SKILL_IDS'], note: 'Cấp tính theo ô, dù đặt chiêu nào. Luyện tập chỉ tới cấp 8 và thường kết thúc ở cấp 5 hoặc 6.' },
-  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Màu chiêu', file: CONFIG, symbols: perPreset('weapon.slam.color'), note: 'Hiệu ứng cộng sáng lên sàn xanh nên màu vàng phải chọn ngả cam.' },
+  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Bất Khuất Quyền: màu theo skin', file: CONFIG, symbols: perPreset('weapon.slam.color'), note: 'Hiệu ứng cộng sáng lên sàn xanh nên màu vàng phải chọn ngả cam.' },
 
   {
     group: 'Nhịp chiến đấu', goal: 'Đòn thường nhanh hay chậm, trúng lúc nào', file: CONFIG,
@@ -286,7 +288,7 @@ export const TUNING: readonly TuningEntry[] = [
   },
   { group: 'Animation', goal: 'Sprite sheet rung khi đỡ trúng đòn', file: ANIMATOR, symbols: ['SHEET_BLOCK_SHAKE'] },
 
-  { group: 'Hình vẽ và hiệu ứng', goal: 'Hình vẽ nhân vật', file: PARTS, symbols: ['SWORD_CULTIVATOR', 'SPELL_CULTIVATOR', 'PHAM_NHAN'], note: 'PHAM_NHAN chỉ là hình dự phòng khi thiếu sprite sheet.' },
+  { group: 'Hình vẽ và hiệu ứng', goal: 'Hình vẽ nhân vật', file: PARTS, symbols: ['PHAM_NHAN', 'BACH_BAO'], note: 'Chỉ là hình dự phòng khi thiếu sprite sheet.' },
   {
     group: 'Hình vẽ và hiệu ứng', goal: 'Ảnh và cỡ của nhân vật dùng sprite sheet', file: CONFIG,
     symbols: ['CHARACTER_PRESETS.phamNhan.spriteSheet', 'CHARACTER_PRESETS.bachBao.spriteSheet', 'CHARACTER_PRESETS.hacBao.spriteSheet'],
@@ -297,7 +299,7 @@ export const TUNING: readonly TuningEntry[] = [
     symbols: ['DEFAULT_SPRITE_SHEET'], note: 'Bình thường thứ tự frame và fps nằm trong spritesheet.json cạnh ảnh.',
   },
   { group: 'Hình vẽ và hiệu ứng', goal: 'Sprite sheet nháy sáng mạnh hay nhẹ khi trúng đòn', file: RIG, symbols: ['SHEET_FLASH'], note: '0..1. Búp bê giấy luôn nháy hết mức.' },
-  { group: 'Hình vẽ và hiệu ứng', goal: 'Màu y phục, tóc và dải lụa', file: PARTS, symbols: ['JADE_ROBE', 'VIOLET_ROBE', 'HEMP_ROBE'] },
+  { group: 'Hình vẽ và hiệu ứng', goal: 'Màu y phục, tóc và dải lụa', file: PARTS, symbols: ['JADE_ROBE', 'HEMP_ROBE'] },
   { group: 'Hình vẽ và hiệu ứng', goal: 'Dải buộc tóc bay mạnh hay nhẹ', file: RIG, symbols: ['SILK'] },
   { group: 'Hình vẽ và hiệu ứng', goal: 'Khiên phát sáng mạnh hay nhẹ khi không đỡ', file: RIG, symbols: ['SHIELD_GLOW'] },
   {
@@ -306,7 +308,7 @@ export const TUNING: readonly TuningEntry[] = [
   },
   { group: 'Hình vẽ và hiệu ứng', goal: 'Sương khinh công', file: VFX, symbols: ['VFXManager.mistPuff', 'VFXManager.mistRing', 'MIST_COLOR'] },
   { group: 'Hình vẽ và hiệu ứng', goal: 'Lớp nào che lớp nào', file: PARTS, symbols: ['PART_Z'], note: 'Mỗi bộ phận phải có một giá trị riêng.' },
-  { group: 'Hình vẽ và hiệu ứng', goal: 'Hiệu ứng tung chiêu', file: VFX, symbols: ['VFXManager.skillRelease'] },
+  { group: 'Hình vẽ và hiệu ứng', goal: 'Hiệu ứng Bất Khuất Quyền', file: VFX, symbols: ['VFXManager.fistQuake', 'VFXManager.fistCharge'] },
   { group: 'Hình vẽ và hiệu ứng', goal: 'Hiệu ứng pixelfx: cỡ, tốc độ, bật sẵn', file: SPRITE_FX, symbols: ['SPRITE_EFFECTS', 'SPRITE_EFFECT_IDS', 'DEFAULT_SPRITE_EFFECTS_ENABLED', 'SPRITE_EFFECT_PREVIEW_DISTANCE'], note: 'Đang thử nghiệm.' },
   { group: 'Hình vẽ và hiệu ứng', goal: 'Yêu khí và trận triệu hồi của boss', file: MIASMA_FILE, symbols: ['MIASMA'] },
   { group: 'Hình vẽ và hiệu ứng', goal: 'Hiệu ứng trúng đòn', file: VFX, symbols: ['VFXManager.impact', 'VFXManager.sparkBurst'] },

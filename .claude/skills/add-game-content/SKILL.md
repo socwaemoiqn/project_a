@@ -84,7 +84,7 @@ Bắt buộc với mọi nhân vật chơi được, boss và NPC. Quái thườ
 
 ## 3. Kiểm tra
 
-- [ ] Tìm những nơi liệt kê id bằng tay: `grep -rn "swordCultivator" src`. Cập nhật từng chỗ cần có nội dung mới.
+- [ ] Tìm những nơi liệt kê id bằng tay: `grep -rn "hacBao" src`. Cập nhật từng chỗ cần có nội dung mới.
 - [ ] `npx tsc --noEmit` đạt.
 - [ ] `npm run build` đạt.
 - [ ] Cập nhật trang dev theo skill `dev-docs-sync`; `npm run check:docs` đạt.

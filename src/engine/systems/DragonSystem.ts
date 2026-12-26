@@ -173,7 +173,7 @@ export class DragonSystem implements GameSystem {
   /** Tính lại độ dài đường bay, vì mép sân gần hay xa tuỳ chỗ tâm vòng xoay. */
   private measure(): void {
     const { origin, aim } = this;
-    this.distance = this.orbitLength + flightDistance(this.context.arena.halfSize, origin.x, origin.z, aim.x, aim.z);
+    this.distance = this.orbitLength + flightDistance(this.context.arena, origin.x, origin.z, aim.x, aim.z);
   }
 
   /** Dời vòng xoay theo nhân vật và giữ vệt chỉ hướng, rồi thả rồng lao đi khi đã xoay đủ. */
@@ -198,7 +198,7 @@ export class DragonSystem implements GameSystem {
    * @param progress phần đã vận xong, 0..1
    */
   showAim(x: number, z: number, aimX: number, aimZ: number, progress: number): void {
-    this.aimLane.showLane(x, z, aimX, aimZ, flightDistance(this.context.arena.halfSize, x, z, aimX, aimZ), DRAGON_PALM.pierce.radius * 2);
+    this.aimLane.showLane(x, z, aimX, aimZ, flightDistance(this.context.arena, x, z, aimX, aimZ), DRAGON_PALM.pierce.radius * 2);
     this.aimLane.setProgress(progress);
   }
 
@@ -364,15 +364,8 @@ function widthAt(part: number): number {
 }
 
 /** Quãng rồng bay được từ một điểm: gặp mép sân thì ngắn lại. */
-function flightDistance(halfSize: number, x: number, z: number, aimX: number, aimZ: number): number {
-  return Math.max(DRAGON_PALM.minDistance, Math.min(DRAGON_PALM.distance, distanceToWall(halfSize, x, z, aimX, aimZ)));
-}
-
-function distanceToWall(halfSize: number, x: number, z: number, aimX: number, aimZ: number): number {
-  const edge = halfSize - 0.6;
-  const alongX = Math.abs(aimX) < 1e-4 ? Infinity : (Math.sign(aimX) * edge - x) / aimX;
-  const alongZ = Math.abs(aimZ) < 1e-4 ? Infinity : (Math.sign(aimZ) * edge - z) / aimZ;
-  return Math.min(alongX, alongZ);
+function flightDistance(arena: ArenaBuilder, x: number, z: number, aimX: number, aimZ: number): number {
+  return Math.max(DRAGON_PALM.minDistance, Math.min(DRAGON_PALM.distance, arena.distanceToEdge(x, z, aimX, aimZ)));
 }
 
 function createPart({ texture, width, height, joint }: DragonPart): PartMesh {

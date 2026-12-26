@@ -27,6 +27,8 @@ const BUILDING_HEIGHT = 3;
 const WALL_THICKNESS = 0.5;
 /** Đỉnh cú nhảy qua tường của quái. Tường cao 0.5. */
 const WALL_HOP_HEIGHT = 0.8;
+/** Chiêu bay của người chơi dừng cách mép vùng đi lại chừng này. */
+const EDGE_MARGIN = 0.6;
 /** Cạnh của nền đất ngoài sân. Phải phủ hết vùng quái xuất hiện. */
 const GROUND_SIZE = 130;
 
@@ -81,6 +83,14 @@ export class ArenaBuilder implements CollisionWorld {
   /** Rào trận pháp đang thu hẹp sân. */
   get isConfined(): boolean {
     return this.bound < this.definition.halfSize;
+  }
+
+  /** Quãng đường từ (x, z) tới sát mép vùng đi lại, theo hướng đã chuẩn hoá. */
+  distanceToEdge(x: number, z: number, directionX: number, directionZ: number): number {
+    const edge = this.bound - EDGE_MARGIN;
+    const alongX = Math.abs(directionX) < 1e-4 ? Infinity : (Math.sign(directionX) * edge - x) / directionX;
+    const alongZ = Math.abs(directionZ) < 1e-4 ? Infinity : (Math.sign(directionZ) * edge - z) / directionZ;
+    return Math.min(alongX, alongZ);
   }
 
   /** Thu hẹp vùng đi lại còn hình vuông có nửa cạnh này, hoặc mở lại cả sân. */

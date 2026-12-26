@@ -4,6 +4,14 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.84.0 - 2026-12-26 21:38 - Bất Khuất Quyền và Nhất Kiếm Trảm
+
+- [Tính năng] Chiêu Q đổi thành Bất Khuất Quyền: đấm xuống đất hất văng yêu ma quanh bạn, máu càng thấp đòn càng mạnh, tối đa thêm 80% sát thương khi còn 20% máu. Ô Q sáng dần và ghi phần cộng thêm, cú đấm cũng to và nặng tiếng hơn.
+- [Tính năng] Nhất Kiếm Trảm, chiêu mới có sẵn ở phím E: chém ra một đường kiếm khí bay thẳng theo hướng ngắm, xuyên qua mọi yêu ma trên đường. Yếu hơn Giáng Long Chưởng nhưng hồi nhanh gấp đôi.
+- [Cân bằng] Giáng Long Chưởng giờ phải hạ Thanh Mộc Giao Long ở ải Luyện tập mới mở.
+- [Save] Ô lưu đã thắng Luyện tập vẫn giữ Giáng Long Chưởng. Ô chưa thắng mà đang mang chiêu này thì ô đó về chiêu mặc định, chiêu còn lại giữ nguyên.
+- [Công cụ dev] Xoá Kiếm Tu và Pháp Tu, hai nhân vật cũ không còn chọn được. Ô lưu cũ dùng một trong hai thì về Phàm Nhân.
+
 ## 0.83.2 - 2026-12-26 20:08 - Tải ổn định hơn, cổng thôn khoá sau khi thắng Rừng
 
 - [Sửa lỗi] Mạng chậm không còn bị báo tải hỏng khi hình của sân vẫn đang về, và thanh tiến độ chạy đều hơn.

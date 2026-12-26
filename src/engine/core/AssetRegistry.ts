@@ -172,11 +172,11 @@ function measureFrames(image: CanvasImageSource, { cols, rows, frameWidth, frame
 }
 
 /**
- * Sở hữu texture của các part. Rig tìm part theo key (`"swordCultivator/body"`), nên có thể thay một part
+ * Sở hữu texture của các part. Rig tìm part theo key (`"phamNhan/body"`), nên có thể thay một part
  * procedural bằng PNG bất cứ lúc nào và mọi rig đang chạy sẽ tự cập nhật.
  *
  * @example
- * await assets.loadSpriteSheet('swordCultivator/body', '/sprites/sword-cultivator-body.png', { columns: 4 });
+ * await assets.loadSpriteSheet('phamNhan/body', '/sprites/pham-nhan-body.png', { columns: 4 });
  * rig.setPartFrame('body', 2);
  */
 export class AssetRegistry {

@@ -29,6 +29,15 @@ export function fitSkills(chosen: readonly SkillId[] | null, preset: PresetId, u
   return [...new Set([STARTING_SKILL[preset], ...wanted])].slice(0, SKILL_BAG_SIZE);
 }
 
-/** Có chiêu còn khoá hoặc trùng nhau thì về bộ mặc định. */
-export const fitLoadout = (loadout: SpecialLoadout, unlocked: readonly CollectibleId[]): SpecialLoadout =>
-  loadout[0] !== loadout[1] && loadout.every((id) => unlocked.includes(id)) ? loadout : DEFAULT_LOADOUT;
+/** Ô nào có chiêu còn khoá hoặc trùng thì về chiêu mặc định của ô đó, ô kia giữ nguyên. Bộ hợp lệ thì trả về đúng object đã đưa vào. */
+export function fitLoadout(loadout: SpecialLoadout, unlocked: readonly CollectibleId[]): SpecialLoadout {
+  const [first, second] = loadout;
+  const isFirstKept = unlocked.includes(first);
+  const isSecondKept = unlocked.includes(second) && second !== first;
+  if (isFirstKept && isSecondKept) return loadout;
+  const [e, r] = DEFAULT_LOADOUT;
+  // Chiêu mặc định của ô này đang nằm ở ô kia thì lấy chiêu mặc định còn lại.
+  if (isFirstKept) return [first, first === r ? e : r];
+  if (isSecondKept) return [second === e ? r : e, second];
+  return DEFAULT_LOADOUT;
+}

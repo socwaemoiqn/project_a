@@ -51,7 +51,7 @@
 ### 6. Skin
 Chỉ có một nhân vật chính. Thiết kế ở mục "Skin" bên dưới.
 
-- [ ] Làm trước cả phase này, cùng đợt với chiêu Q: xoá Kiếm Tu và Pháp Tu khỏi code. Ô lưu đang chọn một trong hai thì về Phàm Nhân, kỷ lục cũ không làm hỏng ô lưu. Giữ lại búp bê ghép từng phần, vì đó là hình dự phòng khi thiếu ảnh.
+- [x] Xong ở bản 0.84.0. Làm trước cả phase này, cùng đợt với chiêu Q: xoá Kiếm Tu và Pháp Tu khỏi code. Ô lưu đang chọn một trong hai thì về Phàm Nhân, kỷ lục cũ không làm hỏng ô lưu. Giữ lại búp bê ghép từng phần, vì đó là hình dự phòng khi thiếu ảnh.
 - [ ] Đổi chữ "nhân vật" thành "skin" ở chỗ chọn trên UI và trong tài liệu.
 - [ ] Skin khai báo bằng dữ liệu: hình, nội tại, nét đặc thù, điều kiện mở qua `MILESTONES`. Danh sách này thay cho `SELECTABLE_PRESETS`. Bắt đầu chỉ có Phàm Nhân.
 - [ ] Nội tại là một nguồn của `StatSheet`, hiện trong bảng chỉ số.

@@ -8,7 +8,7 @@ import { MusicPlayer } from './MusicPlayer';
 import { VoicePlayer, type VoiceKind } from './VoicePlayer';
 
 export type SfxName = 'swing' | 'hurt' | 'clang' | 'step' | 'slam' | 'impact' | 'shoot' | 'warning' | 'slay' | 'wave' | 'perfect' | 'guardBreak' | 'dash' | 'pounce' | 'quake' | 'flyingSword' | 'lotus'
-  | 'gem' | 'levelUp' | 'heal' | 'talisman' | 'thunder' | 'fireWheel' | 'finger' | 'fissure' | 'fireball' | 'seal' | 'soul' | 'dragon' | 'blink' | 'baguaBlast'
+  | 'gem' | 'levelUp' | 'heal' | 'talisman' | 'thunder' | 'fireWheel' | 'finger' | 'fissure' | 'fireball' | 'seal' | 'soul' | 'fist' | 'fistFury' | 'swordQi' | 'dragon' | 'blink' | 'baguaBlast'
   | 'bossWarning' | 'bossRoar' | 'bossDash' | 'bloodShot' | 'spit' | 'victory' | 'defeat'
   | 'champion' | 'pact' | 'freeze' | 'freezeBurst' | 'rain' | 'serpentRoar' | 'farThunder' | 'jarBreak' | 'basketBreak'
   | 'cluck' | 'bark' | 'fuse' | 'explosion' | 'splash' | 'electric' | 'treeCreak' | 'treeFall';
@@ -279,6 +279,24 @@ export class AudioSFX {
       case 'soul':
         this.playTone({ type: 'sine', from: 520, to: 780, duration: 0.3, gain: 0.07 });
         this.playTone({ type: 'sine', from: 545, to: 800, duration: 0.34, gain: 0.06, delay: 0.04 });
+        break;
+      case 'fist':
+        // Cú đấm nặng xuống đất: tiếng thụp trầm, rồi đất đá rào rào rơi lại.
+        this.playTone({ type: 'sine', from: 170, to: 38, duration: 0.38, gain: 0.95 });
+        this.playNoise({ filter: 'lowpass', from: 1500, to: 90, duration: 0.32, gain: 0.75 });
+        this.playNoise({ filter: 'bandpass', from: 900, to: 300, duration: 0.55, gain: 0.2 });
+        break;
+      case 'fistFury':
+        // Phát chồng lên `fist` khi máu thấp: nặng hơn và có tiếng nứt.
+        this.playTone({ type: 'sine', from: 95, to: 24, duration: 0.8, gain: 0.9 });
+        this.playTone({ type: 'sawtooth', from: 210, to: 46, duration: 0.42, gain: 0.2 });
+        this.playNoise({ filter: 'highpass', from: 2600, to: 900, duration: 0.18, gain: 0.4 });
+        break;
+      case 'swordQi':
+        // Lưỡi kiếm ngân lên rồi xé gió bay đi.
+        this.playTone({ type: 'triangle', from: 1960, to: 2350, duration: 0.45, gain: 0.13 });
+        this.playTone({ type: 'sine', from: 2950, to: 3100, duration: 0.35, gain: 0.06, delay: 0.02 });
+        this.playNoise({ filter: 'bandpass', from: 4200, to: 700, duration: 0.36, gain: 0.55 });
         break;
       case 'dragon':
         // Tiếng gầm: hai giọng trầm lệch nhau vút lên rồi hạ xuống, trên nền gió.

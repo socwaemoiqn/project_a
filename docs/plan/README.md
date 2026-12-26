@@ -31,7 +31,7 @@ Cập nhật: 2026-12-26. Đây là mục lục và thứ tự làm. Mỗi phase
 
 **Thứ tự các đợt sắp tới,** người dùng chốt ngày 2026-12-26. Mỗi đợt chỉ bắt đầu khi người dùng bảo làm.
 
-1. Chiêu và dọn code: xoá Kiếm Tu và Pháp Tu ([9A](phase-09a-tien-tu-luyen.md), mục 6), Bất Khuất Quyền ([6B](phase-06b-kho-ky-nang.md), mục 4C), Nhất Kiếm Trảm thay ở phím E rồi khoá Giáng Long Chưởng (6B, mục 4B).
+1. Xong ở bản 0.84.0. Chiêu và dọn code: xoá Kiếm Tu và Pháp Tu ([9A](phase-09a-tien-tu-luyen.md), mục 6), Bất Khuất Quyền ([6B](phase-06b-kho-ky-nang.md), mục 4C), Nhất Kiếm Trảm thay ở phím E rồi khoá Giáng Long Chưởng (6B, mục 4B).
 2. Đợt 1 của Phase 9A: tiền và tu luyện.
 3. Ngũ hành đợt 1: khung hiệu ứng, thử với Hỏa và Thủy ([6D](phase-06d-ngu-hanh.md)).
 4. Ngũ hành đợt 2: đủ các hệ, khắc chế, miễn nhiễm, cùng các chiêu đầu game còn lại.

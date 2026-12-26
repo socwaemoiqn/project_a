@@ -16,9 +16,6 @@ type Values = Progress['stats']['values'];
 
 export type BarAction = SpecialSkillId | 'dash';
 
-export const nameOfAction = (action: BarAction, preset: PresetId, strings: Strings): string =>
-  action === 'slam' ? strings.slams[preset] : strings[action];
-
 /** Khung chung: dòng tên, dòng số liệu và lời mô tả. */
 export function InfoBody({ name, note, numbers, text }: { name: string; note?: string; numbers?: ReactNode; text: string }) {
   return (
@@ -40,7 +37,7 @@ interface ActionInfoProps {
 }
 
 export function ActionInfo({ action, preset, values, strings, note }: ActionInfoProps) {
-  const name = nameOfAction(action, preset, strings);
+  const name = strings[action];
   if (action === 'dash') return <InfoBody name={name} note={note} text={strings.dashText} />;
   const numbers = action === 'slam' ? CHARACTER_PRESETS[preset].weapon.slam : SPECIAL_NUMBERS[action];
   return (
@@ -48,7 +45,7 @@ export function ActionInfo({ action, preset, values, strings, note }: ActionInfo
       name={name}
       note={note}
       numbers={<Numbers damage={numbers.damage} cooldown={numbers.cooldown} values={values} strings={strings} />}
-      text={action === 'slam' ? strings.slamText : describeSpecial(action, strings)}
+      text={describeSpecial(action, strings)}
     />
   );
 }
