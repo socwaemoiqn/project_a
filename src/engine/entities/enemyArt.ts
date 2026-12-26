@@ -1,9 +1,11 @@
 /**
  * @file Vẽ pixel art các frame di chuyển cho từng loại quái và boss, rồi đưa vào `AssetRegistry` với key `enemy/<id>`.
+ * Tinh anh mượn hình của con gốc, trừ khi có hình riêng ở `CHAMPION_ART` hoặc enemySprites.ts.
  * `EnemyRenderer` lấy hình từ đó. Thêm quái mới trong enemies.json thì thêm hình ở đây. Con có ảnh vẽ trong enemySprites.ts thì hình ở đây là dự phòng.
  */
 import * as THREE from 'three';
-import type { EnemyId } from '../../data/enemies';
+import { CHAMPION_IDS, CHAMPIONS, type ChampionId, type EnemyLook } from '../../data/champions';
+import { ENEMY_IDS, type EnemyId } from '../../data/enemies';
 import { ENEMY_SPRITES } from '../../data/enemySprites';
 import { addOutline, PIXEL } from '../character/CharacterPartsFactory';
 import { configurePixelTexture, type AssetRegistry } from '../core/AssetRegistry';
@@ -12,7 +14,7 @@ import type { LoadTask } from '../core/LoadTracker';
 /** Số frame của vòng di chuyển vẽ bằng code. */
 const FRAMES = 4;
 
-export const enemyKey = (id: EnemyId): string => `enemy/${id}`;
+export const enemyKey = (id: EnemyLook): string => `enemy/${id}`;
 
 type Rect = (x: number, y: number, w: number, h: number, color: string) => void;
 
@@ -96,6 +98,11 @@ const YEU_LANG_COLORS: WolfColors = {
 const LANG_VUONG_COLORS: WolfColors = {
   shade: '#4a4552', leg: '#8d8794', tail: '#a59fae', tailTip: '#e8e2ee', belly: '#6f6978', body: '#a8a2b2', chest: '#c4beca', back: '#dcd6e2',
   head: '#bdb7c5', maneDark: '#efeaf4', maneLight: '#c22a35', rune: '#d4212c', eye: '#ffb52e',
+};
+
+const HUYET_LANG_COLORS: WolfColors = {
+  shade: '#2a0d12', leg: '#4a141b', tail: '#6b1820', tailTip: '#ff5a3c', belly: '#35101a', body: '#8a1f28', chest: '#9f2830', back: '#bb3a3a',
+  head: '#a12a31', maneDark: '#1c0f16', maneLight: '#ff4a35', rune: '#1c0f16', eye: '#ffb52e',
 };
 
 /** Sói bờm dựng, có vệt yêu khí. */
@@ -447,18 +454,62 @@ const CUU_U_YEU_VUONG: EnemyArt = {
   },
 };
 
+/** Thanh Mộc Giao Long lúc thiếu ảnh: thân rắn xanh ngọc cuộn khúc, đầu có sừng. */
+const THANH_MOC_GIAO_LONG: EnemyArt = {
+  w: 56,
+  h: 44,
+  foot: 42,
+  scale: 1.5,
+  draw: (rect, frame) => {
+    // Thân uốn sóng từ đuôi bên trái lên cổ bên phải.
+    for (let i = 0; i < 34; i++) {
+      const size = 3 + Math.round((i / 33) * 7);
+      const y = 34 - Math.round(i * 0.45 + Math.sin(i * 0.35 + (frame * Math.PI) / 2) * 3);
+      rect(3 + i, y - size / 2, 3, size, i % 4 === 0 ? '#1d7f6c' : '#2aa58a');
+      rect(3 + i, y + size / 2 - 2, 3, 2, '#d9c07a');
+      if (i % 5 === 0) rect(3 + i, y - size / 2 - 3, 2, 3, '#7af0c8');
+    }
+    // Đầu, mõm, răng, mắt và sừng.
+    rect(34, 11, 13, 11, '#2aa58a');
+    rect(45, 15, 8, 6, '#35bd9d');
+    rect(46, 21, 6, 2, '#f4efd8');
+    rect(44, 14, 3, 2, '#fff27a');
+    rect(33, 7, 3, 6, '#d9c07a');
+    rect(30, 4, 3, 5, '#d9c07a');
+  },
+};
+
 const ART: Readonly<Record<EnemyId, EnemyArt>> = {
   am_hon: AM_HON, yeu_lang: YEU_LANG, thach_ma: THACH_MA, doc_chu: DOC_CHU, yeu_lang_vuong: YEU_LANG_VUONG, cuu_u_yeu_vuong: CUU_U_YEU_VUONG,
+  thanh_moc_giao_long: THANH_MOC_GIAO_LONG,
 };
+
+/** Hình riêng của tinh anh. Không có ở đây thì dùng hình của con gốc. */
+const CHAMPION_ART: Readonly<Partial<Record<ChampionId, EnemyArt>>> = {
+  // Huyết Lang Vương: cùng dáng Yêu Lang, lông đỏ máu, vằn đen, mắt hổ phách.
+  lang_vuong: { ...YEU_LANG, draw: (rect, frame) => drawWolf(rect, frame, HUYET_LANG_COLORS) },
+};
+
+/** Mọi bộ hình phải vẽ: từng loại quái, rồi những tinh anh có hình riêng. */
+export const ENEMY_LOOKS: readonly EnemyLook[] = [
+  ...ENEMY_IDS, ...CHAMPION_IDS.filter((id) => CHAMPION_ART[id] || ENEMY_SPRITES[id]),
+];
+
+/** Loại quái đứng sau một bộ hình: chính nó, hoặc con gốc của tinh anh. */
+export const baseOfLook = (look: EnemyLook): EnemyId => (isChampionLook(look) ? CHAMPIONS[look].base : look);
+
+const isChampionLook = (look: EnemyLook): look is ChampionId => look in CHAMPIONS;
+
+const artOf = (look: EnemyLook): EnemyArt => (isChampionLook(look) ? CHAMPION_ART[look] : undefined) ?? ART[baseOfLook(look)];
 
 /** Việc tải ảnh vẽ của những con có khai báo. Hình pixel hiện cho tới khi tải xong, và ở lại nếu không tải được. */
 export const enemySpriteTasks = (assets: AssetRegistry): LoadTask[] =>
-  Object.entries(ENEMY_SPRITES).map(([id, sprite]) => () => assets.loadEnemySprite(enemyKey(id as EnemyId), sprite));
+  Object.entries(ENEMY_SPRITES).map(([id, sprite]) => () => assets.loadEnemySprite(enemyKey(id as EnemyLook), sprite));
 
-/** Vẽ sprite sheet một hàng cho mỗi loại quái rồi đưa vào registry với key `enemy/<id>`. Hình phải quay mặt sang phải. */
+/** Vẽ sprite sheet một hàng cho mỗi bộ hình rồi đưa vào registry với key `enemy/<id>`. Hình phải quay mặt sang phải. */
 export function registerEnemyArt(assets: AssetRegistry): void {
-  for (const id of Object.keys(ART) as EnemyId[]) {
-    const { w, h, foot, scale = 1, draw } = ART[id];
+  for (const id of ENEMY_LOOKS) {
+    const { w, h, foot, scale = 1, draw } = artOf(id);
     const canvas = document.createElement('canvas');
     canvas.width = w * FRAMES;
     canvas.height = h;

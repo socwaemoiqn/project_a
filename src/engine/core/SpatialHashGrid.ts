@@ -18,6 +18,8 @@ export class SpatialHashGrid {
   private readonly cellX: Int32Array;
   private readonly cellZ: Int32Array;
   private readonly mask: number;
+  /** Những phần tử quá dài để nằm gọn trong một ô. */
+  private readonly wide: number[] = [];
 
   /**
    * @param cellSize cạnh ô theo đơn vị world, nên gần bằng đường kính truy vấn thường gặp nhất
@@ -35,6 +37,12 @@ export class SpatialHashGrid {
 
   clear(): void {
     this.heads.fill(-1);
+    this.wide.length = 0;
+  }
+
+  /** Phần tử dài hơn nhiều ô, như con rồng: lần `query` nào cũng trả về, bên gọi tự xét chỗ nào của nó ở gần. Thay cho `insert`. */
+  insertWide(index: number): void {
+    this.wide.push(index);
   }
 
   /** Mỗi chỉ số chỉ được chèn một lần giữa hai lần `clear`. */
@@ -58,7 +66,8 @@ export class SpatialHashGrid {
     const maxX = Math.floor((x + radius) / this.cellSize);
     const minZ = Math.floor((z - radius) / this.cellSize);
     const maxZ = Math.floor((z + radius) / this.cellSize);
-    let count = 0;
+    let count = Math.min(this.wide.length, out.length);
+    for (let i = 0; i < count; i++) out[i] = this.wide[i];
     for (let cz = minZ; cz <= maxZ; cz++) {
       for (let cx = minX; cx <= maxX; cx++) {
         for (let i = this.heads[this.hash(cx, cz)]; i >= 0; i = this.next[i]) {

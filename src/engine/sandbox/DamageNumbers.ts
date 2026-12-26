@@ -88,7 +88,7 @@ export class DamageNumbers {
   }
 
   /**
-   * Hiện một số tại vị trí cho trước. Khi hết chỗ, số cũ nhất cùng loại bị thay.
+   * Hiện một số tại vị trí cho trước; 0 là mục tiêu miễn nhiễm. Khi hết chỗ, số cũ nhất cùng loại bị thay.
    * @param isMinor số phụ: nhỏ, mờ và không chiếm chỗ của số chính
    */
   spawn(x: number, y: number, z: number, amount: number, color: number, scale = 1, isMinor = false): void {
@@ -102,7 +102,7 @@ export class DamageNumbers {
     }
     const item = this.numbers[index];
     item.age = 0;
-    item.value = Math.min(10 ** MAX_DIGITS - 1, Math.max(1, Math.round(amount)));
+    item.value = Math.min(10 ** MAX_DIGITS - 1, amount > 0 ? Math.max(1, Math.round(amount)) : 0);
     item.scale = scale * (isMinor ? MINOR_STYLE.scale : 1);
     item.alpha = isMinor ? MINOR_STYLE.alpha : 1;
     item.position.set(x + (Math.random() - 0.5) * 0.35, y, z);

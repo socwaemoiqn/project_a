@@ -6,6 +6,7 @@ import type { CameraSettingKey } from './cameraConfig';
 import type { PresetId, TriggerAction } from './characterConfig';
 import type { ChampionId } from './champions';
 import type { ChestTierId } from './chests';
+import type { DamageElement } from './elements';
 import type { BossId, MinionId } from './enemies';
 import type { RegionId } from './regions';
 import type { GraphicsId } from './graphics';
@@ -94,6 +95,8 @@ export interface Strings {
   /** `enraged` hiện lúc boss gầm lên và sang mỗi giai đoạn sau, `ultimate` hiện thay vào khi giai đoạn đó mở đầu bằng tuyệt kỹ. */
   /** `ultimate` là tên tuyệt kỹ, chỉ cần khi boss có `frenzy`. `title` là danh hiệu và `quote` là câu thoại trong cảnh xuất hiện. */
   bosses: Record<BossId, { name: string; title: string; text: string; quote?: string; warning: string; enraged: string; ultimate?: string }>;
+  /** Nhãn dưới thanh máu của boss miễn nhiễm một hệ sát thương. */
+  immunities: Record<DamageElement, string>;
   champions: Record<ChampionId, string>;
   /** Đứng sau tên tinh anh. */
   championAppears: string;
@@ -112,7 +115,6 @@ export interface Strings {
   summonChampion: string;
   takePact: string;
   immortal: string;
-  serpentPreview: string;
   states: Record<TriggerAction, string>;
   presets: Record<PresetId, string>;
   hp: string;
@@ -379,7 +381,9 @@ const vi: Strings = {
   bosses: {
     yeu_lang_vuong: { name: 'Yêu Lang Vương', title: 'Chúa tể rừng đêm', text: 'Lao và vồ rất nhanh. Mất nửa máu thì toả thêm đạn.', warning: 'Lang Vương Xuất Hiện!', enraged: 'Lang Vương Nổi Giận!' },
     cuu_u_yeu_vuong: { name: 'Cửu U Yêu Vương', title: 'Kẻ phá phong ấn Cửu U', text: 'Lao và toả đạn khắp sân, hai lần tung tuyệt kỹ khi cạn máu.', warning: 'Yêu Vương Giáng Lâm!', enraged: 'Yêu Vương Nổi Giận!', ultimate: 'Cửu U Diệt Thế!' },
+    thanh_moc_giao_long: { name: 'Thanh Mộc Giao Long', title: 'Rồng cổ ngủ dưới Linh Mạch', text: 'Cuộn thân siết, quật đuôi, lặn xuống đất rồi vọt lên, và gầm ra sóng chỉ đỡ được chứ không né được. Mất nửa máu thì lao từ chín tầng mây và nhả Long Châu dẫn sét, đánh vỡ Long Châu thì rồng choáng. Miễn nhiễm lôi hệ: Thiên Lôi Phù không có tác dụng.', warning: 'Giao Long Thức Tỉnh!', enraged: 'Giao Long Nổi Giận!', ultimate: 'Cửu Thiên Giáng Long!' },
   },
+  immunities: { lightning: 'Miễn nhiễm lôi hệ' },
   champions: { lang_vuong: 'Huyết Lang Vương', thach_vuong: 'Thạch Ma Vương', chu_vuong: 'Độc Chu Vương', hon_vuong: 'U Hồn Vương' },
   championAppears: 'xuất hiện!',
   chestOpening: 'Đang mở rương...',
@@ -394,7 +398,6 @@ const vi: Strings = {
   summonChampion: 'Gọi tinh anh',
   takePact: 'Lấy Thẻ Nghịch Thiên',
   immortal: 'Bất tử',
-  serpentPreview: 'Rồng bay thử',
   states: {
     IDLE: 'Đứng yên',
     MOVE: 'Di chuyển',
@@ -490,6 +493,7 @@ const vi: Strings = {
   cardsRemaining: 'Còn lượt chọn sau:',
   tip: 'Mẹo:',
   tips: {
+    crush: 'Đòn này không né được. Bấm chuột phải đúng lúc vòng vàng khít vào chân bạn.',
     cards: 'Từ giờ cứ {size} cấp mở bảng thẻ một lần. Nhấn F để chọn sớm.',
     guard: 'Linh lực dùng cho cả lướt và đỡ đòn. Ngừng một lúc thì nó tự hồi.',
     champion: 'Diệt tinh anh thì rơi rương. Chạm vào rương để nhận nâng cấp.',
@@ -701,7 +705,9 @@ const en: Strings = {
   bosses: {
     yeu_lang_vuong: { name: 'Demon Wolf King', title: 'Lord of the Night Woods', text: 'Pounces fast. Adds rings of shots at half health.', warning: 'The Wolf King appears!', enraged: 'The Wolf King is enraged!' },
     cuu_u_yeu_vuong: { name: 'Nine Nether Demon King', title: 'Breaker of the Nether Seal', text: 'Charges and floods the arena with shots. Unleashes an ultimate twice when hurt.', warning: 'The Demon King descends!', enraged: 'The Demon King is enraged!', ultimate: 'Nine Nether Cataclysm!' },
+    thanh_moc_giao_long: { name: 'Verdant Flood Dragon', title: 'Ancient Sleeper of the Spirit Vein', text: 'Coils to crush, sweeps its tail, dives underground and bursts out, and roars a wave you must block, not dodge. At half health it dives from the heavens and spits a lightning orb: shatter the orb to stun it. Immune to lightning: Heavenly Thunder Talisman does nothing.', warning: 'The Flood Dragon awakens!', enraged: 'The Flood Dragon is enraged!', ultimate: 'Ninefold Heaven Descent!' },
   },
+  immunities: { lightning: 'Immune to lightning' },
   champions: { lang_vuong: 'Blood Wolf King', thach_vuong: 'Stone Fiend King', chu_vuong: 'Venom Spider King', hon_vuong: 'Wraith King' },
   championAppears: 'appears!',
   chestOpening: 'Opening the chest...',
@@ -716,7 +722,6 @@ const en: Strings = {
   summonChampion: 'Summon a champion',
   takePact: 'Take a Defiance card',
   immortal: 'Immortal',
-  serpentPreview: 'Dragon flight test',
   states: {
     IDLE: 'Idle',
     MOVE: 'Move',
@@ -812,6 +817,7 @@ const en: Strings = {
   cardsRemaining: 'Picks left after this:',
   tip: 'Tip:',
   tips: {
+    crush: 'This attack cannot be dodged. Right click just as the gold ring closes on your feet.',
     cards: 'From now on the card screen opens every {size} levels. Press F to pick early.',
     guard: 'Dashing and blocking share your spirit. Rest for a moment and it refills.',
     champion: 'Champions drop a chest. Touch the chest to get upgrades.',

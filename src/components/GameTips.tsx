@@ -8,7 +8,7 @@ import type { Strings } from '../data/locale';
 import {
   DEFAULT_LOADOUT, SKILL_IDS, SKILLS, SPECIAL_SLOT_LEVELS, type SkillId, type SpecialLoadout, type SpecialSkillId,
 } from '../data/skills';
-import { TIP_IDS, TIP_RULES, type TipId } from '../data/tips';
+import { TIP_IDS, TIP_RULES, URGENT_TIP_IDS, type TipId } from '../data/tips';
 import { CARD_BATCH, ULTIMATE_PASSIVE_LEVEL } from '../data/upgrades';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import { ActionIcon } from './actionIcons';
@@ -126,6 +126,11 @@ export function GameTips({ bus, strings }: GameTipsProps) {
       bus.on('loadout:change', (event) => { slots = event.loadout; }, { replay: true }),
       bus.on('hp:change', ({ hp, maxHp }) => { isLowHp = hp / maxHp <= LOW_HP_RATIO; }, { replay: true }),
       bus.on('champion:appeared', () => { hasChampion = true; }),
+      bus.on('boss:crush', () => {
+        if (!isEnabled.current.tip || seen.has('crush')) return;
+        seen.add('crush');
+        queue.push({ kind: 'tip', id: 'crush' });
+      }),
       bus.on('boss:warning', () => { hasBoss = true; }),
       bus.on('boss:change', (boss) => { hasBoss = boss !== null; }, { replay: true }),
       bus.on('progress:change', (event) => {
@@ -152,7 +157,7 @@ export function GameTips({ bus, strings }: GameTipsProps) {
         }
         const isTense = isLowHp || hasBoss;
         if (shown) {
-          const isInterrupted = isTense && shown.kind === 'tip' && shown.id !== 'cards';
+          const isInterrupted = isTense && shown.kind === 'tip' && !URGENT_TIP_IDS.some((id) => shown?.kind === 'tip' && shown.id === id);
           if (now < shownUntil && !isInterrupted) return;
           show(null);
           nextAt = Math.max(nextAt, now + TIP_RULES.gap);

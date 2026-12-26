@@ -4,6 +4,7 @@
     "lang_vuong": {
       "base": "yeu_lang",
       "size": 1.6,
+      "animationFps": 8.5,
       "maxHp": 220,
       "contactDamage": 12,
       "specials": [

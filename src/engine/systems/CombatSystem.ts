@@ -4,6 +4,7 @@
  */
 import type * as THREE from 'three';
 import { ANIMATION_TIMING } from '../../data/characterConfig';
+import { ELEMENT_OF, type DamageElement } from '../../data/elements';
 import { HORDE_COMBAT, MAX_ENEMY_RADIUS } from '../../data/enemies';
 import type { DamageSource } from '../../data/skills';
 import type { CharacterController, HitResult, IncomingHit } from '../character/CharacterController';
@@ -11,6 +12,7 @@ import type { ObjectPool } from '../core/ObjectPool';
 import type { RunEvents } from '../core/RunEvents';
 import type { SpatialHashGrid } from '../core/SpatialHashGrid';
 import { Enemy } from '../entities/Enemy';
+import type { Contact, SerpentFlight } from '../entities/SerpentFlight';
 import type { DamageNumbers } from '../sandbox/DamageNumbers';
 import type { VFXManager } from '../sandbox/VFXManager';
 import { DamageLedger } from './DamageLedger';
@@ -83,6 +85,8 @@ export interface CombatContext {
   events: RunEvents;
   /** Cả bầy đang nhận thêm bao nhiêu sát thương. */
   horde: HordeCondition;
+  /** Một đòn vừa chạm vào con quái miễn nhiễm với hệ của nó. */
+  onImmune(enemy: Enemy, element: DamageElement): void;
 }
 
 /** Số mục tiêu mỗi đòn được vẽ chớp trúng đòn đầy đủ. Các mục tiêu còn lại chỉ có vài tia lửa. */
@@ -90,9 +94,23 @@ const FULL_IMPACTS = 4;
 /** Số tia sáng khi một con quái tan biến. */
 const DEATH_SPARKS = 5;
 const HEAVY_DAMAGE = 30;
+/** Số 0 hiện khi mục tiêu miễn nhiễm, và nghỉ chừng này giây mới hiện tiếp, vì đòn quét chạm vào nó ở mọi frame. */
+const IMMUNE = { color: 0x9fb4c0, gap: 0.5 } as const;
 
-function isTouching({ position, radius }: CombatTarget, x: number, z: number, reach: number): boolean {
-  return Math.hypot(position.x - x, position.z - z) <= reach + radius;
+const serpentOf = (target: CombatTarget): SerpentFlight | null => (target instanceof Enemy ? target.serpent : null);
+
+function isTouching(target: CombatTarget, x: number, z: number, reach: number): boolean {
+  const { x: atX, z: atZ, radius } = serpentOf(target)?.contactAt(x, z) ?? pointOf(target);
+  return Math.hypot(atX - x, atZ - z) <= reach + radius;
+}
+
+const center: Contact = { x: 0, z: 0, radius: 0 };
+/** Mục tiêu bình thường là một vòng tròn quanh chỗ đứng. Trả về cùng một object cho mọi lần gọi. */
+function pointOf({ position, radius }: CombatTarget): Contact {
+  center.x = position.x;
+  center.z = position.z;
+  center.radius = radius;
+  return center;
 }
 
 /** @param order đây là mục tiêu thứ mấy của đòn, để giới hạn số hiệu ứng */
@@ -119,6 +137,8 @@ export class CombatSystem implements GameSystem {
   private depth = 0;
   /** Thời gian còn lại mà cả bầy chưa được gây sát thương tiếp. */
   private grace = 0;
+  /** Còn chừng này giây mới báo miễn nhiễm tiếp. */
+  private immuneWait = 0;
   /** Bản đã nhân sát thương của đòn đang xử lý. Chỉ dùng trong lúc gọi `receiveHit`. */
   private readonly scaledHit: IncomingHit = { damage: 0, directionX: 0, directionZ: 0, knockback: 0 };
 
@@ -138,6 +158,7 @@ export class CombatSystem implements GameSystem {
   update(dt: number): void {
     this.targets.forEach((target) => target.update?.(dt));
     this.grace = Math.max(0, this.grace - dt);
+    this.immuneWait = Math.max(0, this.immuneWait - dt);
     // Trận pháp niệm chiêu chặn va chạm của quái, nếu không người chơi bị vây sẽ luôn bị ngắt chiêu. Đòn có cảnh báo
     // như của hình nộm vẫn ngắt được, theo STATE_PRIORITY.
     if (this.grace === 0 && !this.isCasting()) this.resolveContact();
@@ -173,8 +194,8 @@ export class CombatSystem implements GameSystem {
     const targets = this.openBuffer();
     this.findTargets(x, z, radius, targets);
     for (let i = 0; i < targets.length; i++) {
-      const { position } = targets[i];
-      const hit = { damage, knockback, directionX: position.x - x || fallbackX, directionZ: position.z - z };
+      const at = serpentOf(targets[i])?.contactAt(x, z) ?? targets[i].position;
+      const hit = { damage, knockback, directionX: at.x - x || fallbackX, directionZ: at.z - z };
       this.hurt(targets[i], hit, color, source, styleOf(style, i));
     }
     this.depth--;
@@ -194,6 +215,23 @@ export class CombatSystem implements GameSystem {
     this.depth--;
   }
 
+  /** Góc từ (x, z) tới mục tiêu. Con thân dài thì nhắm vào khúc gần nhất, vì cái đầu có thể ở ngoài tầm. */
+  angleTo(target: CombatTarget, x: number, z: number): number {
+    const at = serpentOf(target)?.contactAt(x, z) ?? target.position;
+    return Math.atan2(at.z - z, at.x - x);
+  }
+
+  /** Mục tiêu có chạm vào làn thẳng từ (x, z) theo hướng đơn vị này không. */
+  isInLane(target: CombatTarget, x: number, z: number, directionX: number, directionZ: number, length: number, halfWidth: number): boolean {
+    const serpent = serpentOf(target);
+    if (serpent) return serpent.touchesLane(x, z, directionX, directionZ, length, halfWidth);
+    const dx = target.position.x - x;
+    const dz = target.position.z - z;
+    const along = dx * directionX + dz * directionZ;
+    const across = Math.abs(dz * directionX - dx * directionZ);
+    return along >= -target.radius && along <= length + target.radius && across <= halfWidth + target.radius;
+  }
+
   /** Mục tiêu gần nhất còn đánh được trong bán kính `range`, hoặc null. */
   findNearest(x: number, z: number, range: number): CombatTarget | null {
     const { enemies, grid } = this.context;
@@ -202,8 +240,10 @@ export class CombatSystem implements GameSystem {
     const count = grid.query(x, z, range, this.found);
     for (let i = 0; i < count; i++) {
       const enemy = enemies.active[this.found[i]];
-      const distance = Math.hypot(enemy.position.x - x, enemy.position.z - z);
-      if (!enemy.isAlive || distance > best) continue;
+      if (!enemy.isTargetable) continue;
+      const at = enemy.serpent?.contactAt(x, z) ?? enemy.position;
+      const distance = Math.hypot(at.x - x, at.z - z);
+      if (distance > best) continue;
       best = distance;
       nearest = enemy;
     }
@@ -226,7 +266,7 @@ export class CombatSystem implements GameSystem {
     const count = grid.query(x, z, radius + MAX_ENEMY_RADIUS, this.found);
     for (let i = 0; i < count; i++) {
       const enemy = enemies.active[this.found[i]];
-      if (enemy.isAlive && isTouching(enemy, x, z, radius)) out.push(enemy);
+      if (enemy.isTargetable && isTouching(enemy, x, z, radius)) out.push(enemy);
     }
     for (const target of this.targets) {
       if (target.isTargetable !== false && isTouching(target, x, z, radius)) out.push(target);
@@ -244,11 +284,13 @@ export class CombatSystem implements GameSystem {
     const hpBefore = enemy?.currentHp ?? 0;
     const phaseBefore = enemy?.phaseIndex;
     const { vfx, numbers, horde } = this.context;
+    if (enemy && source && this.isImmune(enemy, source)) return false;
     const damage = enemy && !hit.isFixed ? hit.damage * horde.damageTaken : hit.damage;
     if (!target.receiveHit(damage === hit.damage ? hit : this.scale(hit, damage))) return false;
     // Tính theo máu đã mất, nên phần dư của đòn kết liễu không được cộng. Phải cộng trước khi báo `enemy:killed`, vì diệt boss là chốt sổ.
     if (enemy && source) this.ledger.add(source, hpBefore - enemy.currentHp);
-    const { x, z } = target.position;
+    // Con thân dài thì hiện ở đúng khúc vừa trúng.
+    const { x, z } = enemy?.serpent?.hitPoint ?? target.position;
     const side = Math.sign(hit.directionX);
     // Đòn tự động mạnh đến đâu cũng không tô vàng, để màu vàng luôn là của đòn chém tay và chiêu.
     const isHeavy = damage >= HEAVY_DAMAGE && style !== 'auto';
@@ -266,12 +308,25 @@ export class CombatSystem implements GameSystem {
 
   /** Về đầu ván. Mục tiêu lẻ vẫn được giữ. */
   reset(): void {
-    this.kills = this.grace = 0;
+    this.kills = this.grace = this.immuneWait = 0;
     this.ledger.reset();
   }
 
   dispose(): void {
     this.targets.clear();
+  }
+
+  /** Con này có miễn nhiễm với hệ của đòn không. Có thì báo cho người chơi biết. */
+  private isImmune(enemy: Enemy, source: DamageSource): boolean {
+    const element = ELEMENT_OF[source];
+    if (!element || !enemy.definition.immunities?.includes(element)) return false;
+    if (this.immuneWait === 0 && enemy.isTargetable) {
+      this.immuneWait = IMMUNE.gap;
+      const { x, z } = enemy.serpent?.hitPoint ?? enemy.position;
+      this.context.numbers.spawn(x, 1.75, z + 0.3, 0, IMMUNE.color);
+      this.context.onImmune(enemy, element);
+    }
+    return true;
   }
 
   private scale({ directionX, directionZ, knockback }: IncomingHit, damage: number): IncomingHit {
@@ -305,9 +360,10 @@ export class CombatSystem implements GameSystem {
   private hit(target: CombatTarget, strike: Strike, order: number): boolean {
     const { player } = this.context;
     const { arc, damage, knockback, color, source } = strike;
-    const dx = target.position.x - player.position.x;
-    const dz = target.position.z - player.position.z;
-    if (Math.hypot(dx, dz) > strike.reach + target.radius) return false;
+    const { x, z, radius } = serpentOf(target)?.strikeAt(player.position.x, player.position.z, arc) ?? pointOf(target);
+    const dx = x - player.position.x;
+    const dz = z - player.position.z;
+    if (Math.hypot(dx, dz) > strike.reach + radius) return false;
     if (arc && Math.abs(Math.atan2(arc.aimX * dz - arc.aimZ * dx, arc.aimX * dx + arc.aimZ * dz)) > arc.halfAngle) return false;
     return this.hurt(target, { damage, directionX: dx, directionZ: dz, knockback }, color, source, styleOf('special', order));
   }
@@ -362,7 +418,7 @@ export class CombatSystem implements GameSystem {
     const { player } = this.context;
     const result = player.receiveHit(hit);
     if (result === 'IGNORED') return result;
-    if (result === 'HIT') {
+    if (result === 'HIT' || result === 'CRUSHED') {
       this.grace = HORDE_COMBAT.hitGrace;
       return result;
     }

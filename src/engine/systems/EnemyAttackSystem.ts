@@ -63,6 +63,8 @@ export class EnemyAttackSystem implements GameSystem {
    */
   private chooseAttacker(): Enemy | null {
     const { player, enemies } = this.context;
+    // Người chơi đang choáng không né được gì, nên chưa ai ra đòn mới.
+    if (player.isStunned) return null;
     const { active } = enemies;
     const isBlocked = this.isExclusiveActive || this.context.isFloorBusy();
     let chosen: Enemy | null = null;
@@ -72,6 +74,11 @@ export class EnemyAttackSystem implements GameSystem {
       const enemy = active[(i + offset) % active.length];
       const { special } = enemy;
       if (!special || !enemy.canUseSpecial) continue;
+      // Hết linh lực thì không dựng trận nổi: để dành đòn này, dùng đòn kế tiếp.
+      if (special.kind === 'guardCrush' && (player.isGuardBroken || player.guardRatio < special.minGuard)) {
+        enemy.skipSpecial();
+        continue;
+      }
       const { x, z } = enemy.position;
       const distance = Math.hypot(player.position.x - x, player.position.z - z);
       if (distance < special.minRange || distance > special.maxRange) continue;

@@ -75,7 +75,7 @@ async (page) => {
     let deaths = 0, damage = 0, damageMark = 0, killMark = combat.kills, maxedAt = null, peak = 0;
     const rows = [];
     const marks = [];
-    let gem = null;
+    let gem = null, blockLead = 0;
     const receive = player.receiveHit;
     player.receiveHit = function (hit) {
       const before = this.currentHp;
@@ -147,16 +147,64 @@ async (page) => {
           dz = boss.position.z - player.position.z;
           const isNear = Math.hypot(dx, dz) < 2.6;
           if (isNear && step % 60 < 40) [dx, dz] = [-dz, dx];
-          if (boss.specialPhase === 'WINDUP' && boss.specialTime > boss.special.windup - 0.25 && player.dashCooldown <= 0) e.input.press('dash');
-          // Huyết Trận: ra khỏi vòng sắp nổ mà mình đang đứng trong, như người chơi thật.
+          const isCrush = boss.specialPhase !== 'NONE' && boss.special.kind === 'guardCrush';
+          if (!isCrush && boss.specialPhase === 'WINDUP' && boss.specialTime > boss.special.windup - 0.25 && player.dashCooldown <= 0) e.input.press('dash');
+          // Đòn chỉ đỡ được: ba lần thì hai lần đỡ đúng nhịp, lần còn lại dựng trận quá sớm.
+          if (isCrush && boss.specialPhase === 'WINDUP' && boss.specialTime < 0.1) blockLead = Math.random() < 0.67 ? 0.12 : 0.5;
+          const untilCrush = isCrush ? boss.special.travel + (boss.specialPhase === 'WINDUP' ? boss.special.windup : 0) - boss.specialTime : Infinity;
+          e.input.setVirtualBlock(untilCrush < blockLead);
+          // Huyết Trận và Tiềm Uyên: ra khỏi vòng sắp nổ mà mình đang đứng trong, như người chơi thật.
           const slot = e.enemyAttacks.slots.find(({ enemy }) => enemy === boss);
-          if (boss.special?.kind === 'barrage' && slot) {
+          if (['barrage', 'dive'].includes(boss.special?.kind) && slot) {
             const ring = slot.warnings.find(({ mesh }) => mesh.visible
               && Math.hypot(mesh.position.x - player.position.x, mesh.position.z - player.position.z) < boss.special.radius + 0.4);
             if (ring) {
               dx = player.position.x - ring.mesh.position.x || 1;
               dz = player.position.z - ring.mesh.position.z;
             }
+          }
+          // Cửu Thiên Giáng Long: làn đỏ vừa khoá thì lướt ngang ra, sau một nhịp phản xạ.
+          if (boss.special?.kind === 'skyFall' && boss.specialPhase === 'ACTIVE' && slot) {
+            const turn = slot.volleys >> 1;
+            const lane = slot.warnings[turn];
+            const crash = slot.warnings[boss.special.passes];
+            const across = lane ? (player.position.z - lane.mesh.position.z) * boss.aimX - (player.position.x - lane.mesh.position.x) * boss.aimZ : Infinity;
+            const { fuse, quicken } = boss.special;
+            const lockedFor = slot.lockedAt < 0 ? 0 : boss.specialTime - (slot.since + fuse * quicken ** turn - slot.lockedAt);
+            const isSeen = slot.volleys % 2 === 1 || lockedFor > 0.2;
+            const side = across < 0 ? -1 : 1;
+            dx = dz = 0;
+            if (isSeen && Math.abs(across) < boss.special.width / 2 + 0.5) {
+              [dx, dz] = [-boss.aimZ * side, boss.aimX * side];
+              if (player.dashCooldown <= 0) e.input.press('dash');
+            } else if (crash && isSeen) {
+              // Cú đâm cuối: chạy ra khỏi vòng nổ.
+              const awayX = player.position.x - crash.mesh.position.x;
+              const awayZ = player.position.z - crash.mesh.position.z;
+              if (Math.hypot(awayX, awayZ) < boss.special.crashRadius + 0.5) [dx, dz] = [awayX, awayZ];
+            } else {
+              // Đang giẫm lên vệt sét thì bước sang bên gần hơn.
+              const scar = boss.serpent.scars.find(player.position.x, player.position.z, 0.9);
+              const off = scar && (player.position.z - scar.z) * scar.dx - (player.position.x - scar.x) * scar.dz < 0 ? -1 : 1;
+              if (scar) [dx, dz] = [-scar.dz * off, scar.dx * off];
+            }
+          }
+          // Long Châu Dẫn Lôi: áp sát Long Châu mà chém, tia sét quét tới thì lướt qua, thấy vòng đỏ thì chạy ra.
+          const orb = boss.serpent?.orb;
+          if (orb?.isTargetable) {
+            const { special, specialTime } = boss;
+            dx = orb.position.x - player.position.x;
+            dz = orb.position.z - player.position.z;
+            const near = Math.hypot(dx, dz);
+            const beamX = orb.tip.x - orb.position.x;
+            const beamZ = orb.tip.z - orb.position.z;
+            const gap = Math.abs(dx * beamZ - dz * beamX) / Math.max(0.01, Math.hypot(beamX, beamZ));
+            const isBlast = specialTime > special.duration - special.fuse + 0.3;
+            const untilPulse = (slot.volleys + 1) * special.pulseGap - specialTime;
+            const isPulse = slot.warnings[1]?.mesh.visible && untilPulse < special.pulseFuse - 0.3 && near < special.pulseRadius + 0.5;
+            if (isBlast || isPulse) [dx, dz] = [-dx, -dz];
+            else if (near < 1.9) dx = dz = 0;
+            if (orb.link === 1 && gap < 0.95 && player.dashCooldown <= 0) e.input.press('dash');
           }
         }
         // Thiên lôi: thấy vòng đỏ dưới chân thì chạy ra, sau một nhịp phản xạ như người chơi thật.

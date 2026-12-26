@@ -139,7 +139,7 @@ export class FreezeSystem implements GameSystem {
     const { enemies: { active }, vfx } = this.context;
     const { x, z } = this.wave.position;
     for (const enemy of active) {
-      if (enemy.isFrozen || Math.hypot(enemy.position.x - x, enemy.position.z - z) > this.reach + enemy.radius) continue;
+      if (enemy.isFrozen || !isWithin(enemy, x, z, this.reach)) continue;
       if (!enemy.freeze(FREEZE_SPELL.effects[enemy.definition.rank].seconds)) continue;
       const captive = this.captives[this.count++];
       captive.enemy = enemy;
@@ -195,6 +195,12 @@ export class FreezeSystem implements GameSystem {
     this.seals.count = this.count;
     this.seals.instanceMatrix.needsUpdate = this.sealTimes.needsUpdate = true;
   }
+}
+
+/** Vòng khí tâm (x, z) đã lan tới con này chưa. Con thân dài thì chạm khúc nào cũng tính. */
+function isWithin(enemy: Enemy, x: number, z: number, reach: number): boolean {
+  const at = enemy.serpent?.contactAt(x, z);
+  return Math.hypot((at ?? enemy.position).x - x, (at ?? enemy.position).z - z) <= reach + (at ?? enemy).radius;
 }
 
 /** @param body đoạn GLSL gán `a` và `color` */

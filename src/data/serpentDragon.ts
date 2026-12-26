@@ -1,9 +1,9 @@
 /**
- * @file Số liệu của bản bay thử Thanh Mộc Giao Long: cỡ rồng, độ uốn, đường bay, hiệu ứng uy áp quanh thân, tiếng gầm, trời giông, và số đo từng phần hình.
- * Chưa phải boss, chưa có máu và đòn đánh. `SerpentDragon` vẽ, `SerpentAura` vẽ hiệu ứng, `SerpentPreview` lái và cho gầm, `SerpentStorm` làm trời tối; bật bằng ô trong bảng Debug.
+ * @file Số liệu đường bay, động tác ra đòn và hình của boss Thanh Mộc Giao Long: cỡ rồng, độ uốn, hiệu ứng uy áp quanh thân, tiếng gầm, trời giông, và số đo từng phần hình.
+ * Máu, sát thương và nhịp ra đòn nằm ở `thanh_moc_giao_long` trong enemies.json. `SerpentFlight` bay theo số ở đây, `SerpentDragon` và `SerpentAura` vẽ, `SerpentStorm` làm trời tối.
  */
 
-/** Rồng bay thử. Khoảng cách theo đơn vị world, thời gian tính bằng giây, góc tính bằng radian. */
+/** Cỡ rồng và cách bay lượn. Khoảng cách theo đơn vị world, thời gian tính bằng giây, góc tính bằng radian. */
 export const SERPENT_DRAGON = {
   /** Từ gáy tới chót đuôi, chưa tính đầu. */
   length: 13,
@@ -13,7 +13,7 @@ export const SERPENT_DRAGON = {
   hover: 1.3,
   /** Nhấp nhô chạy dọc thân: biên độ, tốc độ, và lệch pha trên mỗi đơn vị chiều dài. */
   bob: { height: 0.2, speed: 4, phase: 0.9 },
-  /** Tốc độ bay, tốc độ bẻ lái tối đa, và bẻ lái nhanh dần trong bao lâu. `turnEase` lớn thì vào cua mềm hơn nhưng rộng hơn. */
+  /** Tốc độ bay chuẩn mà độ cong đường bay được chỉnh theo (tốc độ thật là `moveSpeed` trong enemies.json), tốc độ bẻ lái tối đa, và bẻ lái nhanh dần trong bao lâu. `turnEase` lớn thì vào cua mềm hơn nhưng rộng hơn. */
   speed: 5.8,
   turnRate: 2.2,
   turnEase: 0.3,
@@ -29,8 +29,55 @@ export const SERPENT_DRAGON = {
   sweepAngles: [0, Math.PI / 2, Math.PI * 0.75, -Math.PI / 2],
 } as const;
 
+/** Động tác của từng đòn và lúc vào sân. Thời gian báo trước, bán kính và sát thương của đòn nằm ở `specials` trong enemies.json. */
+export const SERPENT_MOVES = {
+  /** Từ mây sà xuống trong `time` giây, bắt đầu lệch chừng này (x, độ cao, z) so với chỗ đáp. */
+  arrival: { time: 1.2, from: [-11, 9, -3] },
+  /** Thân và đầu dày bao nhiêu khi tính trúng đòn. Phần thấp hơn `floor` hoặc cao hơn `ceiling` thì không đánh tới được. */
+  hit: { width: 0.48, head: 0.85, floor: -0.2, ceiling: 3.4 },
+  /** Trở về độ cao bay lượn nhanh hay chậm. */
+  rise: 2.2,
+  /** Bị choáng thì chỉ còn trôi chậm bằng chừng này tốc độ thường. */
+  stunnedPace: 0.12,
+  /**
+   * Bàn Long Tỏa: bay vòng với `speed`, tâm vòng đuổi theo người chơi với tốc độ `follow` (chậm hơn người chơi), lúc siết thì bay `closingSpeed`.
+   * Tâm vòng cách mép sân ít nhất `margin`.
+   */
+  coil: { speed: 11, closingSpeed: 8.5, turnRate: 10, follow: 3.2, margin: 1.6 },
+  /**
+   * Thần Long Bãi Vĩ: dừng lại trong `stop` giây. Thân uốn chữ S với biên độ `wave` radian và `coils` khúc, nên càng uốn thì đuôi với càng ngắn.
+   * Đuôi kéo lùi thêm `pull` radian để lấy đà, chót đuôi đi sau đầu `lag` phần của cú quật, và thân hạ thấp `drop`.
+   */
+  whip: { stop: 0.15, wave: 1.15, coils: 1.5, pull: 0.35, lag: 0.35, drop: 0.45 },
+  /**
+   * Tiềm Uyên: nhổm lên `hop` giây rồi chúi xuống. Bóng dưới sàn đuổi với tốc độ `chase`, thân còn trên mặt sàn bị kéo xuống với tốc độ `feed`.
+   * Cú vọt cao `height`. Xong đòn thì trồi lên cách người chơi `surfaceDistance`.
+   */
+  dive: {
+    speed: 10, hop: 0.22, hopPitch: 0.6, divePitch: 1.35, pitchRate: 6, depth: 2.2, chase: 6.5, feed: 13, height: 6.5,
+    surfaceDistance: 6.5, surfaceDepth: 1.2, shadow: 2.4,
+  },
+  /** Long Uy Chấn Thiên: lúc dồn lực chỉ còn trôi bằng chừng này tốc độ thường. */
+  rearPace: 0.12,
+  /**
+   * Long Châu Dẫn Lôi: rồng bay vòng quanh Long Châu, bẻ lái tối đa `turnRate`, vòng phập phồng `sway`. Long Châu trên sân có bán kính trúng đòn `radius`,
+   * lơ lửng ở `height` và to gấp `scale` lần; bay về miệng trong `returnTime` giây, vỡ thì mọc lại trong `growTime` giây.
+   */
+  tether: { turnRate: 3.2, sway: 0.5 },
+  orb: { radius: 0.75, height: 1, scale: 1.9, arc: 3, returnTime: 0.35, growTime: 0.8 },
+  /**
+   * Cửu Thiên Giáng Long: bay vút lên với tốc độ `climb`, rồi mỗi lượt lao cắt qua sân ở độ cao `low`, ngoài hai đầu làn thì cao dần theo `rise`.
+   * Vào sân từ cách đầu làn `runUp`. Lượt cuối dừng ở `stop` phần chiều dài làn. Thân uốn `sway` sang hai bên.
+   */
+  strafe: { climb: 17, climbPitch: 1.25, ceiling: 40, low: 0.95, rise: 0.18, runUp: 10, stop: 0.52, sway: 0.4 },
+  /** Kiệt sức (đang choáng) thì thân hạ thấp chừng này. */
+  sag: 0.5,
+  /** Chết thì tan biến và rơi xuống trong chừng này giây. */
+  dissolveTime: 0.6,
+} as const;
+
 /**
- * Uy áp quanh rồng. Không dùng màu đỏ, vì đỏ là màu báo đòn đánh. Độ sáng trên 1 thì toả quầng ở mức đồ hoạ Cao.
+ * Uy áp quanh rồng. Không dùng màu đỏ cho thứ nằm trên sàn hay quanh thân, vì đỏ là màu báo đòn đánh; chỉ vết nứt trên da (`rage`) là đỏ cam. Độ sáng trên 1 thì toả quầng ở mức đồ hoạ Cao.
  */
 export const SERPENT_AURA = {
   /** Khói giông quấn quanh thân, mỗi cụm có màu nằm giữa `color` và `crest`. `reach` là khoảng cách tới trục thân lúc mới sinh và lúc tan, 1 là vừa chạm da. */
@@ -49,6 +96,15 @@ export const SERPENT_AURA = {
    * quấn `wrap` radian, sống `life` giây rồi hiện lại ở chỗ khác gần đó.
    */
   arcs: { count: 9, span: [0.07, 0.13], wrap: [2, 3.2], life: [0.35, 0.8], width: 0.15, strength: 0.9 },
+  /** Tia sét nối đầu rồng với Long Châu trên sân: dày bao nhiêu, và lệch ngẫu nhiên bao nhiêu. */
+  link: { width: 0.55, strength: 1, jitter: 0.32, glow: 1.9 },
+  /** Vệt sét đọng trên sàn sau mỗi lượt lao của tuyệt kỹ. Tắt dần trong `fade` giây cuối. */
+  scar: { width: 0.5, strength: 0.9, jitter: 0.3, height: 0.12, fade: 0.3 },
+  /**
+   * Nổi giận từ nửa máu: vết nứt sáng đỏ cam chạy trên thân, mỗi mảnh vảy rộng `cell`, sáng `strength`, đập theo nhịp `pulse`. Hiện dần trong `fadeTime` giây.
+   * Cứ hai tia sét quấn thân thì một tia ngả màu `arc`.
+   */
+  rage: { color: 0xff4a0c, strength: 1.9, cell: 0.42, pulse: 3.4, fadeTime: 1.1, arc: 0xff6a1a },
   /** Mắt rực lửa và vệt sáng kéo theo khi đầu lướt. */
   eyes: { color: 0xff5a00, core: 0xffb040, size: 0.62, trailLength: 2.8, trailWidth: 0.2, trailStrength: 0.7 },
   /** Bụi và lá bị gió dưới thân cuốn đi. `rate` là số hạt mỗi giây. */
@@ -61,8 +117,7 @@ export const SERPENT_AURA = {
  * Chỉ là hình ảnh và âm thanh, không gây sát thương.
  */
 export const SERPENT_ROAR = {
-  /** Vào sân bao lâu thì gầm lần đầu, và nghỉ bao lâu giữa hai lần. */
-  first: 1.6,
+  /** Nghỉ bao lâu giữa hai lần gầm. Lần đầu là lúc vừa sà xuống sân. */
   rest: 11,
   windup: 0.55,
   hold: 1.25,
@@ -90,6 +145,9 @@ export const SERPENT_ROAR = {
 
 /** Trời giông khi rồng có mặt. Không ngả đỏ, vì đỏ là màu báo đòn đánh. */
 export const SERPENT_STORM = {
+  /** Trong tuyệt kỹ trời tối thêm chừng này phần nữa, đổi dần trong `doomTime` giây. */
+  doom: 0.4,
+  doomTime: 0.8,
   /** Tối dần khi rồng tới và quang dần khi rồng đi, trong chừng này giây. */
   fadeTime: 1.8,
   /** Ánh sáng lên nhân vật, quái và rồng còn lại chừng này. Để cao hơn `scenery` thì họ nổi trên nền tối. */

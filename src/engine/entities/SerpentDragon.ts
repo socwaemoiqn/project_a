@@ -1,15 +1,16 @@
 /**
- * @file Vẽ Thanh Mộc Giao Long: thân là nửa ống liền uốn theo vết của đầu, cùng vây lưng, đầu, chân, mây, Long Châu và bóng.
- * Chỉ lo hình, không có luật chơi. `SerpentAura` lo khói, sét, mắt sáng và bụi; `SerpentPreview` lái; hình ở public/assets/enemies/thanh_moc_giao_long/, số liệu ở serpentDragon.ts.
+ * @file Vẽ Thanh Mộc Giao Long: thân là nửa ống liền uốn theo đường bay, cùng vây lưng, đầu, chân, mây, Long Châu và bóng; nháy khi trúng đòn, nứt sáng đỏ cam khi nổi giận, tan biến khi chết.
+ * Chỉ lo hình, không có luật chơi. `SerpentAura` lo khói, sét, mắt sáng và bụi; chỗ của thân lấy từ `SerpentFlight`; `SerpentBossSystem` cập nhật; hình ở public/assets/enemies/thanh_moc_giao_long/, số liệu ở serpentDragon.ts.
  */
 import * as THREE from 'three';
-import { SERPENT_ART, SERPENT_AURA, SERPENT_DRAGON, SERPENT_ROAR } from '../../data/serpentDragon';
+import { SERPENT_ART, SERPENT_AURA, SERPENT_DRAGON, SERPENT_MOVES, SERPENT_ROAR } from '../../data/serpentDragon';
 import { ENEMY_STENCIL } from '../character/CharacterPartsFactory';
 import { configureSheetTexture, publicUrl } from '../core/AssetRegistry';
 import { disposeObject } from '../core/disposeObject';
 import { createBlobTexture } from './EnemyRenderer';
 import { SerpentAura, type SerpentShape } from './SerpentAura';
-import { SerpentTrail } from './SerpentTrail';
+import { bodyWidthAt, type SerpentFlight } from './SerpentFlight';
+import type { Scar } from './SerpentScars';
 
 const PARTS = ['body', 'fin', 'head', 'leg', 'cloud', 'orb'] as const;
 type PartName = (typeof PARTS)[number];
@@ -30,7 +31,6 @@ const HEAD_DEPTH = 0.55;
 const HEAD_SMOOTHING = 4;
 /** Số ô lưới của đầu theo bề ngang ảnh. */
 const HEAD_CELLS = 72;
-const TRAIL_STEP = 0.08;
 /** Vị trí các chân theo phần chiều dài thân tính từ đầu. Chân lẻ nằm phía sau thân. */
 const LEGS = [0.17, 0.21, 0.55, 0.59] as const;
 const LEG_SCALE = 0.72;
@@ -42,18 +42,73 @@ const ORB_SCALE = 0.5;
 /** Long Châu cách gáy chừng này. */
 const ORB_REACH = 2.7;
 const BLOBS = 18;
+/** Bay cao thêm chừng này thì bóng trên sàn nhỏ đi một nửa. */
+const BLOB_FADE_HEIGHT = 7;
 const BLOB_OPACITY = 0.6;
 /** Bóng trên sân rộng gấp chừng này bề dày thân. */
 const BLOB_SPREAD = 2.5;
 /** Tự phát sáng một phần để hình không chìm vào nền tối, như quái. */
 const GLOW = 0.3;
+/** Bị Định Thân Thuật giữ thì ngả sang màu này. */
+const FROZEN_TINT = 0x8fe8d4;
+/** Tan biến theo từng ô vuông nhỏ, như quái trong bầy. */
+const FRAGMENT_DISSOLVE = /* glsl */ `
+  if (fract(sin(dot(floor(vMapUv * vec2(textureSize(map, 0)) / 14.0), vec2(12.9898, 78.233))) * 43758.5453) < uDissolve) discard;
+`;
+
+/** Vết nứt là đường ranh giữa các mảnh vảy: chỗ hai tâm mảnh gần nhất cách đều nhau. Vài mảnh không nứt để trông tự nhiên. */
+const CRACK_FUNCTIONS = /* glsl */ `
+  uniform float uRage;
+  uniform float uTime;
+  uniform vec2 uCells;
+  uniform vec3 uCrackColor;
+  vec2 crackPoint(vec2 cell) {
+    return fract(sin(vec2(dot(cell, vec2(127.1, 311.7)), dot(cell, vec2(269.5, 183.3)))) * 43758.5453);
+  }
+  vec2 crackAt(vec2 p) {
+    vec2 cell = floor(p);
+    vec2 at = fract(p);
+    float near = 8.0;
+    float next = 8.0;
+    float seed = 0.0;
+    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+      vec2 g = vec2(float(x), float(y));
+      vec2 point = crackPoint(cell + g);
+      float d = length(g + point - at);
+      if (d < near) { next = near; near = d; seed = point.x; } else next = min(next, d);
+    }
+    return vec2(next - near, seed);
+  }
+`;
+const FRAGMENT_CRACKS = /* glsl */ `
+  if (uRage > 0.0 && uCells.x > 0.0) {
+    // Bẻ cong lưới, để vết nứt ngoằn ngoèo chứ không thành ô đều.
+    vec2 at = vMapUv * uCells;
+    vec2 crack = crackAt(at + 0.3 * sin(at.yx * 2.3) + 0.12 * sin(at.yx * 7.1));
+    float beat = 0.7 + 0.3 * sin(uTime + crack.y * 6.28);
+    float live = smoothstep(0.35, 0.6, crack.y) * uRage * beat;
+    float core = 1.0 - smoothstep(0.015, 0.07, crack.x);
+    float halo = 1.0 - smoothstep(0.0, 0.42, crack.x);
+    diffuseColor.rgb *= 1.0 - 0.45 * uRage;
+    totalEmissiveRadiance *= 1.0 - 0.35 * uRage;
+    totalEmissiveRadiance += uCrackColor * live * (core + halo * halo * 0.3) + vec3(1.0, 0.75, 0.3) * core * core * live * 0.35;
+  }
+`;
 
 type PartMesh = THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial>;
 
 export class SerpentDragon implements SerpentShape {
   readonly group = new THREE.Group();
 
-  private readonly trail = new SerpentTrail(SERPENT_DRAGON.length + TANGENT_SPAN, TRAIL_STEP);
+  /** Phần hình đã tan biến, dùng chung cho mọi material. */
+  private readonly dissolve = { value: 0 };
+  /** Đã nổi giận bao nhiêu và nhịp đập của vết nứt, dùng chung như trên. */
+  private readonly rage: RageUniforms = { amount: { value: 0 }, time: { value: 0 } };
+  /** Mọi phần nháy sáng và đổi màu theo trạng thái của boss, cùng màu nhuộm gốc của chúng. */
+  private readonly tinted: readonly { material: THREE.MeshLambertMaterial; tint: THREE.Color }[];
+  private readonly frozenTint = new THREE.Color(FROZEN_TINT);
+  /** `SerpentFlight.jumps` lần trước, để biết thân vừa nhảy sang chỗ khác. */
+  private jumps = -1;
   private readonly body: PartMesh;
   private readonly fin: PartMesh;
   private readonly head: PartMesh;
@@ -96,7 +151,7 @@ export class SerpentDragon implements SerpentShape {
   private readonly basis = new THREE.Matrix4();
 
   /** Tải đủ hình rồi mới tạo rồng. Reject nếu thiếu bất kỳ hình nào. */
-  static async load(): Promise<SerpentDragon> {
+  static async load(flight: SerpentFlight): Promise<SerpentDragon> {
     const loader = new THREE.TextureLoader();
     const results = await Promise.allSettled(PARTS.map((name) => loader.loadAsync(publicUrl(`${SERPENT_ART.folder}${name}.webp`))));
     const loaded = results.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : []));
@@ -104,15 +159,20 @@ export class SerpentDragon implements SerpentShape {
       for (const texture of loaded) texture.dispose();
       throw new Error('SerpentDragon: missing part images');
     }
-    return new SerpentDragon(Object.fromEntries(PARTS.map((name, i) => [name, configureSheetTexture(loaded[i])])) as Textures);
+    return new SerpentDragon(flight, Object.fromEntries(PARTS.map((name, i) => [name, configureSheetTexture(loaded[i])])) as Textures);
   }
 
-  private constructor(textures: Textures) {
+  private constructor(private readonly flight: SerpentFlight, textures: Textures) {
     this.group.name = 'serpentDragon';
     const pixel = SERPENT_DRAGON.thickness / SERPENT_ART.bodyPixels;
     textures.body.wrapS = textures.fin.wrapS = THREE.RepeatWrapping;
     this.tileLength = sizeOf(textures.body).width * pixel;
     this.finHeight = sizeOf(textures.fin).height * pixel;
+    const createPart = (geometry: THREE.BufferGeometry, texture: THREE.Texture, hasCracks = true): PartMesh => {
+      const { width, height } = sizeOf(texture);
+      const scale = hasCracks ? pixel / SERPENT_AURA.rage.cell : 0;
+      return createPartMesh(geometry, texture, this.dissolve, this.rage, new THREE.Vector2(width * scale, height * scale));
+    };
     this.body = createPart(createRibbon(SIDES), textures.body);
     this.fin = createPart(createRibbon(2), textures.fin);
     this.body.frustumCulled = this.fin.frustumCulled = false;
@@ -126,9 +186,10 @@ export class SerpentDragon implements SerpentShape {
     fromJoint(mouth, this.mouth);
     this.head = createPart(createShell(textures.head, pixel, headJoint, HEAD_DEPTH), textures.head);
     this.legs = LEGS.map(() => createPart(createPlane(textures.leg, pixel * LEG_SCALE, legJoint), textures.leg));
-    this.clouds = CLOUDS.map(([, scale]) => createPart(createPlane(textures.cloud, pixel * scale, [0.5, 0.5]), textures.cloud));
+    this.clouds = CLOUDS.map(([, scale]) => createPart(createPlane(textures.cloud, pixel * scale, [0.5, 0.5]), textures.cloud, false));
     for (const part of [this.body, this.fin, ...this.legs]) part.material.color.setHex(SERPENT_AURA.bodyTint);
     for (const cloud of this.clouds) cloud.material.color.setHex(SERPENT_AURA.cloud.tint);
+    this.tinted = [this.body, this.fin, this.head, ...this.legs].map(({ material }) => ({ material, tint: material.color.clone() }));
     this.orb = new THREE.Mesh(
       createPlane(textures.orb, pixel * ORB_SCALE, [0.5, 0.43]),
       new THREE.MeshBasicMaterial({ map: textures.orb, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }),
@@ -144,11 +205,35 @@ export class SerpentDragon implements SerpentShape {
     this.group.add(this.blobs, this.body, this.fin, ...this.legs, this.head, ...this.clouds, this.orb, this.aura.group);
   }
 
-  /** Đặt rồng vào một chỗ mới, thân duỗi thẳng phía sau. Hướng phải được chuẩn hoá. */
-  place(x: number, z: number, directionX: number, directionZ: number): void {
-    this.trail.reset(x, z, directionX, directionZ);
-    this.raise = this.voice = 0;
-    this.aura.reset();
+  /** Về trạng thái đầu ván, chưa gầm và chưa bị thương. */
+  reset(): void {
+    this.setRoar(0, 0);
+    this.setRage(0);
+    this.setCondition(0, false, 0);
+    this.jumps = -1;
+  }
+
+  /**
+   * Trạng thái của boss ở frame này.
+   * @param flash dương là nháy trắng khi trúng đòn, âm là ửng đỏ khi lấy đà
+   * @param dissolve phần đã tan biến, 0..1
+   */
+  setCondition(flash: number, isFrozen: boolean, dissolve: number): void {
+    const white = GLOW + Math.max(0, flash) * 0.6;
+    const red = Math.max(0, -flash) * 0.9;
+    for (const { material, tint } of this.tinted) {
+      material.emissive.setRGB(white + red, white, white);
+      material.color.copy(tint);
+      if (isFrozen) material.color.multiply(this.frozenTint);
+    }
+    this.dissolve.value = dissolve;
+    this.orb.visible = this.aura.group.visible = dissolve === 0;
+  }
+
+  /** Nổi giận bao nhiêu, 0..1: thân sạm đi, vết nứt đỏ cam sáng lên. */
+  setRage(amount: number): void {
+    this.rage.amount.value = amount;
+    this.aura.setRage(amount);
   }
 
   /**
@@ -167,10 +252,14 @@ export class SerpentDragon implements SerpentShape {
     this.aura.burst();
   }
 
-  /** Dời gáy rồng tới đây, thân bám theo, rồi dựng lại hình. */
-  update(dt: number, x: number, z: number, camera: THREE.Camera): void {
+  /** Dựng lại hình theo chỗ hiện tại của `SerpentFlight`. */
+  update(dt: number, camera: THREE.Camera): void {
     this.clock += dt;
-    this.trail.push(x, z);
+    this.rage.time.value = this.clock * SERPENT_AURA.rage.pulse;
+    if (this.jumps !== this.flight.jumps) {
+      this.jumps = this.flight.jumps;
+      this.aura.reset();
+    }
     this.toCamera.set(0, 0, 1).applyQuaternion(camera.quaternion);
     this.right.set(1, 0, 0).applyQuaternion(camera.quaternion);
     this.drawBody();
@@ -183,12 +272,23 @@ export class SerpentDragon implements SerpentShape {
 
   surfaceAt(part: number, turn: number, reach: number, out: THREE.Vector3): void {
     this.frameAt(part * SERPENT_DRAGON.length);
-    const radius = (SERPENT_DRAGON.thickness / 2) * widthAt(part) * reach;
+    const radius = (SERPENT_DRAGON.thickness / 2) * bodyWidthAt(part) * reach;
     out.copy(this.point).addScaledVector(this.side, Math.sin(turn) * radius).addScaledVector(this.toCamera, Math.cos(turn) * radius);
   }
 
   orbAt(out: THREE.Vector3): void {
     out.copy(this.orb.position);
+  }
+
+  get scars(): readonly Scar[] {
+    return this.flight.scars.scars;
+  }
+
+  linkAt(from: THREE.Vector3, to: THREE.Vector3): number {
+    const { orb } = this.flight;
+    from.copy(orb.root).setY(this.orb.position.y);
+    to.copy(orb.tip).setY(this.orb.position.y);
+    return orb.link;
   }
 
   mouthAt(out: THREE.Vector3, direction: THREE.Vector3): void {
@@ -216,8 +316,9 @@ export class SerpentDragon implements SerpentShape {
 
   private pointAt(distance: number, out: THREE.Vector3): void {
     const { hover, bob } = SERPENT_DRAGON;
-    this.trail.sample(distance, out);
-    out.y = hover + Math.sin(this.clock * bob.speed - distance * bob.phase) * bob.height;
+    this.flight.sample(distance, out);
+    // Phần đang ở dưới sàn thì không nhấp nhô, để không ló lên.
+    out.y += Math.sin(this.clock * bob.speed - distance * bob.phase) * bob.height * THREE.MathUtils.clamp(out.y / hover, 0, 1);
     // Dốc nhất ở gáy, nên đầu tự ngửa lên theo.
     const { height, reach } = SERPENT_ROAR.lift;
     if (this.raise > 0 && distance < reach) out.y += this.raise * height * (1 - distance / reach) ** 2;
@@ -255,7 +356,7 @@ export class SerpentDragon implements SerpentShape {
       this.frameAt(distance);
       const { tilt, crest } = this;
       const { x, y, z } = point;
-      const taper = widthAt(part);
+      const taper = bodyWidthAt(part);
       const radius = (thickness / 2) * taper;
       const u = distance / this.tileLength;
       for (let i = 0; i < SIDES; i++) {
@@ -308,6 +409,23 @@ export class SerpentDragon implements SerpentShape {
     orb.position.y += Math.sin(this.clock * 3.1) * 0.12;
     orb.quaternion.setFromRotationMatrix(this.basis.makeBasis(this.right, this.axisY.crossVectors(toCamera, this.right), toCamera));
     orb.scale.setScalar(1 + Math.sin(this.clock * 5) * 0.05 + SERPENT_ROAR.orb.swell * this.raise);
+    this.releaseOrb();
+  }
+
+  /** Long Châu đang ở trên sân, hoặc đang bay đi bay về, thì dời khỏi miệng rồng. */
+  private releaseOrb(): void {
+    const { away, growth, flash, position } = this.flight.orb;
+    const { height, scale, arc } = SERPENT_MOVES.orb;
+    const { orb } = this;
+    if (away > 0) {
+      const share = THREE.MathUtils.smoothstep(away, 0, 1);
+      const lift = 4 * arc * share * (1 - share);
+      this.ahead.copy(position).setY(height + Math.sin(this.clock * 3.1) * 0.1);
+      orb.position.lerp(this.ahead, share);
+      orb.position.y += lift;
+      orb.scale.multiplyScalar(1 + (scale - 1) * share + flash * 0.25);
+    }
+    orb.scale.multiplyScalar(Math.max(0.001, growth));
   }
 
   private drawLegs(): void {
@@ -347,8 +465,11 @@ export class SerpentDragon implements SerpentShape {
     for (let i = 0; i < BLOBS; i++) {
       const part = i / (BLOBS - 1);
       this.pointAt(part * length, this.point);
-      const size = thickness * BLOB_SPREAD * widthAt(part);
-      this.basis.makeScale(size, 1, size * 0.75).setPosition(this.point.x, 0.016, this.point.z);
+      const { x, y, z } = this.point;
+      // Phần ở dưới sàn hiện thành vệt bóng rộng hơn, để lúc lặn vẫn thấy cái bóng dài đang đuổi theo.
+      const spread = y < 0 ? SERPENT_MOVES.dive.shadow : (thickness * BLOB_SPREAD) / (1 + Math.max(0, y - SERPENT_DRAGON.hover) / BLOB_FADE_HEIGHT);
+      const size = spread * bodyWidthAt(part);
+      this.basis.makeScale(size, 1, size * 0.75).setPosition(x, 0.016, z);
       this.blobs.setMatrixAt(i, this.basis);
     }
     this.blobs.instanceMatrix.needsUpdate = true;
@@ -369,14 +490,19 @@ export class SerpentDragon implements SerpentShape {
 
 const sizeOf = (texture: THREE.Texture): { width: number; height: number } => texture.image as HTMLImageElement;
 
-/** Bề dày thân so với chỗ to nhất. `part` là 0 ở gáy, 1 ở chót đuôi. */
-function widthAt(part: number): number {
-  const neck = 0.88 + 0.12 * Math.min(1, part / 0.2);
-  const tail = Math.min(1, (1 - part) / 0.6);
-  return neck * (0.1 + 0.9 * Math.sin((tail * Math.PI) / 2));
+interface RageUniforms {
+  readonly amount: THREE.IUniform<number>;
+  readonly time: THREE.IUniform<number>;
 }
 
-function createPart(geometry: THREE.BufferGeometry, texture: THREE.Texture): PartMesh {
+/**
+ * @param dissolve phần hình đã tan biến, dùng chung cho mọi phần
+ * @param cells số mảnh nứt theo hai chiều của ảnh, 0 là phần này không nứt
+ */
+function createPartMesh(
+  geometry: THREE.BufferGeometry, texture: THREE.Texture, dissolve: THREE.IUniform<number>, rage: RageUniforms, cells: THREE.Vector2,
+): PartMesh {
+  const crackColor = new THREE.Color(SERPENT_AURA.rage.color).multiplyScalar(SERPENT_AURA.rage.strength);
   const mesh: PartMesh = new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({
     map: texture, emissiveMap: texture, emissive: new THREE.Color(GLOW, GLOW, GLOW), side: THREE.DoubleSide, alphaTest: 0.5, toneMapped: false,
     // Cùng dấu với quái, để bóng nhân vật hiện xuyên qua khi bị rồng che.
@@ -385,6 +511,17 @@ function createPart(geometry: THREE.BufferGeometry, texture: THREE.Texture): Par
   mesh.customDepthMaterial = new THREE.MeshDepthMaterial({
     map: texture, depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide, alphaTest: 0.5,
   });
+  mesh.material.onBeforeCompile = (shader) => {
+    shader.uniforms.uDissolve = dissolve;
+    shader.uniforms.uRage = rage.amount;
+    shader.uniforms.uTime = rage.time;
+    shader.uniforms.uCells = { value: cells };
+    shader.uniforms.uCrackColor = { value: crackColor };
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\nuniform float uDissolve;\n${CRACK_FUNCTIONS}`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${FRAGMENT_CRACKS}`)
+      .replace('#include <map_fragment>', `#include <map_fragment>\n${FRAGMENT_DISSOLVE}`);
+  };
   mesh.castShadow = true;
   return mesh;
 }

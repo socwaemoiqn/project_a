@@ -37,7 +37,7 @@ export function connectRunFeedback(events: RunEvents, { audio, vfx, shake, now }
   const playGem = throttled('gem');
   const roar = ({ position, definition }: Enemy, radius: number = BOSS_FLOW.arriveRadius): void => {
     vfx.bossBlast(position.x, position.z, radius, definition.color);
-    audio.play('bossRoar');
+    audio.play(definition.roar ?? 'bossRoar');
     shake(1);
   };
 

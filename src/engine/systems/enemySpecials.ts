@@ -1,5 +1,5 @@
 /**
- * @file Cách chạy của từng kiểu đòn riêng: vồ, dậm, toả đạn, bắn thẳng, Huyết Trận. Mỗi kiểu lo vùng cảnh báo, lúc tung đòn và tư thế.
+ * @file Cách chạy của từng kiểu đòn riêng: vồ, dậm, toả đạn, bắn thẳng, Huyết Trận; sáu đòn của rồng nằm ở serpentSpecials.ts. Mỗi kiểu lo vùng cảnh báo, lúc tung đòn và tư thế.
  * `EnemyAttackSystem` gọi tới; số liệu ở `specials` trong enemies.json. Kiểu đòn mới thì thêm một behavior ở đây.
  */
 import type { EnemySpecial, SpecialKind } from '../../data/enemies';
@@ -9,6 +9,7 @@ import type { ArenaBuilder } from '../sandbox/ArenaBuilder';
 import type { Telegraph, VFXManager } from '../sandbox/VFXManager';
 import type { CombatSystem } from './CombatSystem';
 import type { EnemyBulletSystem } from './EnemyBulletSystem';
+import { coil, dive, guardCrush, orbLink, skyFall, tailSweep } from './serpentSpecials';
 
 export interface SpecialContext {
   player: CharacterController;
@@ -29,16 +30,24 @@ export interface EnemyAttack {
   readonly owner: Enemy;
   /** Đòn này đã trúng người chơi, nên không trúng thêm lần nữa. */
   hasHit: boolean;
+  /** Vùng cảnh báo bám theo người chơi đã khoá khi còn bao nhiêu giây, -1 là chưa khoá. */
+  lockedAt: number;
   /** Số loạt đạn đã bắn, hoặc số vòng đã nổ. */
   volleys: number;
+  /** Mốc `Enemy.specialTime` mà bước hiện tại bắt đầu, cho đòn nhiều bước tự dùng. */
+  since: number;
   /** Các vùng cảnh báo đã hiện, theo thứ tự hiện. */
   readonly warnings: readonly Telegraph[];
   /** Thêm một vùng cảnh báo đỏ. Gọi được nhiều lần cho một đòn; mọi vùng tự ẩn khi lấy đà xong và khi đòn kết thúc. */
   warnCircle(x: number, z: number, radius: number): void;
+  /** Vòng tròn chừa trống trong bán kính `inner`. */
+  warnRing(x: number, z: number, radius: number, inner: number): void;
   warnLane(x: number, z: number, directionX: number, directionZ: number, length: number, width: number): void;
+  /** Hình quạt quanh hướng `angle`, chừa trống trong bán kính `inner`. `halfArc` âm là vùng tô đầy dần theo chiều góc giảm. */
+  warnSector(x: number, z: number, radius: number, inner: number, angle: number, halfArc: number): void;
 }
 
-type SpecialOf<K extends SpecialKind> = Extract<EnemySpecial, { kind: K }>;
+export type SpecialOf<K extends SpecialKind> = Extract<EnemySpecial, { kind: K }>;
 
 /** Toàn bộ những gì riêng của một kiểu đòn. Chỉ số nằm ở `specials` trong `enemies.json`. */
 export interface SpecialBehavior<S extends EnemySpecial = EnemySpecial> {
@@ -46,6 +55,8 @@ export interface SpecialBehavior<S extends EnemySpecial = EnemySpecial> {
   reach?(special: S): number;
   /** Hiện các vùng nguy hiểm. Hướng và gốc của đòn đã khoá ở `enemy.aim*`. */
   warn(attack: EnemyAttack, special: S): void;
+  /** Mỗi frame trong lúc lấy đà. */
+  prepare?(attack: EnemyAttack, special: S, context: SpecialContext): void;
   /** Vừa lấy đà xong. @returns true nếu đòn kết thúc luôn, và khi đó đã gọi `enemy.endSpecial` */
   strike(attack: EnemyAttack, special: S, context: SpecialContext): boolean;
   /** Mỗi frame sau `strike`. @returns như `strike` */
@@ -244,6 +255,8 @@ const barrage: SpecialBehavior<SpecialOf<'barrage'>> = {
 const clampTo = (limit: number, value: number): number => Math.min(limit, Math.max(-limit, value));
 
 /** Kiểu đòn mới cần một mục ở đây, thiếu thì TypeScript báo lỗi. */
-const BEHAVIORS: { readonly [K in SpecialKind]: SpecialBehavior<SpecialOf<K>> } = { pounce, slam, nova, bolt, barrage };
+const BEHAVIORS: { readonly [K in SpecialKind]: SpecialBehavior<SpecialOf<K>> } = {
+  pounce, slam, nova, bolt, barrage, coil, tailSweep, dive, guardCrush, orbLink, skyFall,
+};
 
 export const behaviorOf = (special: EnemySpecial): SpecialBehavior => BEHAVIORS[special.kind] as SpecialBehavior;

@@ -49,7 +49,7 @@ export class BeamBehavior extends SkillBehavior<BeamLevel, BeamSkill> {
     const target = combat.findNearest(x, z, this.skill.range);
     if (!target) return;
     const stats = this.statsAt(level);
-    const aim = Math.atan2(target.position.z - z, target.position.x - x);
+    const aim = combat.angleTo(target, x, z);
     this.struck.length = 0;
     if (stats.sweep) {
       this.sweeping = stats;
@@ -90,11 +90,7 @@ export class BeamBehavior extends SkillBehavior<BeamLevel, BeamSkill> {
     const found = combat.findTargets(x + hit.directionX * range / 2, z + hit.directionZ * range / 2, Math.hypot(range / 2, half), this.near);
     for (let i = 0; i < found; i++) {
       const target = this.near[i];
-      const dx = target.position.x - x;
-      const dz = target.position.z - z;
-      const along = dx * hit.directionX + dz * hit.directionZ;
-      const across = Math.abs(dz * hit.directionX - dx * hit.directionZ);
-      if (along < -target.radius || along > range + target.radius || across > half + target.radius) continue;
+      if (!combat.isInLane(target, x, z, hit.directionX, hit.directionZ, range, half)) continue;
       if (this.struck.includes(target)) continue;
       if (combat.hurt(target, hit, this.colorAt(level), this.id)) this.struck.push(target);
     }

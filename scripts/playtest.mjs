@@ -572,7 +572,8 @@ test('boss giai đoạn 2: máu dừng ở nửa, gầm thì không mất máu v
   assert.deepEqual(run.kinds.slice(0, 3).map(([kind]) => kind).sort(), ['barrage', 'nova', 'pounce']);
   assert.ok(run.kinds.every(([kind, isThreatening]) => kind !== 'barrage' || !isThreatening), JSON.stringify(run.kinds));
   assert.ok(run.still >= 12, `đứng yên chỉ trúng ${run.still} lần`);
-  assert.equal(run.walking, 0);
+  // Mỗi vòng rơi lệch ngẫu nhiên. Lệch hết cỡ đúng hướng đang chạy thì mép vòng sượt qua người, nên cho phép một lần trong 60 vòng.
+  assert.ok(run.walking <= 1, `chạy bộ vẫn trúng ${run.walking} lần`);
   await page.waitForSelector('.boss-bar[data-enraged="true"]');
   assert.equal(await page.locator('.boss-mark').count(), 1);
 });
@@ -751,6 +752,36 @@ test('nổi giận: vạch trên thanh máu theo số giai đoạn, quái thư�
   assert.equal(await marks(), 1);
 });
 
+test('vòng sáng dưới chân: boss có khi đã chạm đất và mất khi chơi lại, người chơi luôn có, trong thôn có cả người cha', async (page) => {
+  await start(page);
+  const rings = () => page.evaluate(() => {
+    const shown = [];
+    engine.scene.traverseVisible((o) => o.name === 'footRing' && o.material.opacity > 0 && shown.push([o.getWorldPosition(o.position.clone()).x, o.material.color.getHex()]));
+    return { shown, player: engine.player.position.x, boss: engine.enemies.active.find((e) => e.isBoss)?.position.x };
+  });
+  await page.waitForTimeout(500);
+  assert.equal((await rings()).shown.length, 1);
+  assert.equal(await page.evaluate(() => {
+    engine.bus.emit('cmd:boss', {});
+    for (let i = 0; i < 1200 && !engine.enemies.active.some((e) => e.isBoss); i++) engine.simulate(1 / 60);
+    engine.simulate(1 / 60);
+    return engine.enemies.active.some((e) => e.isBoss && e.isDropping) && engine.enemyRenderer.rings.every(({ ring }) => !ring.mesh.visible);
+  }), true, 'còn đang rơi thì chưa có vòng');
+  const { shown, boss } = await page.evaluate(() => {
+    const boss = engine.enemies.active.find((e) => e.isBoss);
+    engine.player.receiveHit = () => 'IGNORED';
+    for (let i = 0; i < 600 && (boss.isDropping || i < 60); i++) engine.simulate(1 / 60);
+    for (let i = 0; i < 40; i++) engine.simulate(1 / 60);
+    const shown = engine.enemyRenderer.rings.filter(({ ring }) => ring.mesh.visible).map(({ id, ring }) => [id, ring.mesh.position.x]);
+    return { shown, boss: [boss.id, boss.position.x] };
+  });
+  assert.deepEqual(shown, [boss]);
+  await enterVillage(page);
+  await page.waitForTimeout(600);
+  const village = await rings();
+  assert.equal(village.shown.length, 2, `chỉ người chơi và người cha: ${JSON.stringify(village)}`);
+});
+
 test('không chồng đòn: hai con cùng có đòn phủ rộng thì chờ nhau, và chờ đạn bay hết', async (page) => {
   await start(page);
   const run = await page.evaluate(() => {
@@ -816,6 +847,25 @@ test('tinh anh: ra đúng lịch, viền sáng, chết thì rơi rương cả kh
   });
   await page.waitForFunction(() => engine.offscreen.indicators.chestAngle < 0);
   await page.waitForFunction(() => document.querySelector('.enemy-arrow[data-mark="chest"]').style.opacity === '1');
+});
+
+test('tinh anh có hình riêng: Huyết Lang Vương không vẽ chung với Yêu Lang, con chưa có hình riêng thì mượn hình con gốc', async (page) => {
+  await start(page);
+  const run = await page.evaluate(() => {
+    const { player, skills, enemies, enemyRenderer, spawner } = engine;
+    skills.update = () => {};
+    player.isImmortal = true;
+    spawner.reset();
+    enemies.releaseAll();
+    const drawn = () => Object.fromEntries(Object.entries(enemyRenderer.batches).filter(([, { count }]) => count > 0).map(([id, { count }]) => [id, count]));
+    const power = { hp: 50, damage: 0, speed: 0 };
+    enemies.acquire().spawn('yeu_lang', 4, 4, power);
+    enemies.acquire().spawnChampion('lang_vuong', 4, 4, power);
+    enemies.acquire().spawnChampion('thach_vuong', 4, 4, power);
+    enemyRenderer.update(0, enemies.active, engine.frameContext.billboard);
+    return drawn();
+  });
+  assert.deepEqual(run, { yeu_lang: 1, lang_vuong: 1, thach_ma: 1 });
 });
 
 test('tinh anh: sân kín quái vẫn có chỗ, boss tới thì con chưa ra bị bỏ, chơi lại thì lịch về đầu', async (page) => {
@@ -2384,7 +2434,7 @@ test('chọn ải: đủ sáu vùng, chương chưa có ải thì khoá, ải c�
   // Danh sách cũ mờ đi rồi phải biến mất hẳn.
   await page.click('[data-stage="stage_1"]');
   await page.waitForFunction(() => document.querySelectorAll('.foe-list').length === 1 && document.querySelectorAll('.foe-list li').length === 7);
-  assert.equal(await look(page, () => window.trialBoss), 'yeu_lang_vuong');
+  assert.equal(await look(page, () => window.trialBoss), 'thanh_moc_giao_long');
   await page.click('[data-region="chapter_2"]');
   assert.deepEqual([await page.locator('.stage-enter').count(), await page.locator('.stage-card').count()], [0, 0]);
   // Dùng được bằng bàn phím.
@@ -2959,6 +3009,328 @@ test('lưu: trình duyệt chặn lưu thì vẫn chơi được', async (page) 
   await page.waitForSelector('.record-list');
   await menuButton(page, 0).click();
   await page.waitForSelector('.dialog [role="alert"]');
+});
+
+/** Vào Luyện tập với boss rồng thật của ải và đưa nó ra sân, đã xong cảnh xuất hiện. Người chơi bất tử theo kiểu đầy lại máu. */
+const summonDragon = async (page) => {
+  await page.evaluate(async () => {
+    const url = performance.getEntriesByType('resource').map(({ name }) => name).find((name) => name.includes('/data/stages.ts'));
+    const { STAGES } = await import(url);
+    STAGES.trial.boss = window.trialBoss;
+  });
+  await start(page);
+  await page.waitForFunction(() => engine.serpent.dragon);
+  await page.evaluate(() => {
+    engine.bus.emit('cmd:immortal', { isImmortal: true });
+    engine.spawner.startBossPhase();
+    window.drive(6);
+    engine.skills.reset(); // Không để phi kiếm bắn trúng rồng giữa phép thử.
+    window.hits = 0;
+    const { player } = engine;
+    const receive = player.receiveHit;
+    player.receiveHit = function (hit) {
+      const result = receive.call(this, hit);
+      if (result !== 'IGNORED') window.hits++;
+      return result;
+    };
+    /** Cho rồng ra đòn này ngay, và giữ người chơi ở chỗ `place` chọn mỗi bước, cho tới khi đòn xong. */
+    window.dodge = (kind, place) => {
+      const boss = engine.boss.current;
+      const { specials, phases } = boss.definition;
+      boss.specials = [...specials, ...phases.flatMap((phase) => phase.specials ?? [])]; // Đòn của giai đoạn sau cũng thử được ngay.
+      boss.selectSpecial(boss.specials.find((special) => special.kind === kind));
+      boss.specialCooldown = 0;
+      engine.combat.resolveContact = () => {}; // Không tính đòn chạm của cái đầu.
+      player.position.set(0, 0, 0);
+      player.invulnerable = 0;
+      window.hits = 0;
+      let isStarted = false;
+      for (let step = 0; step < 900; step++) {
+        window.drive(1 / 60);
+        if (boss.specialPhase !== 'NONE') isStarted = true;
+        else if (isStarted) return window.hits;
+        const at = place?.(boss.serpent, boss, player);
+        if (at) player.position.set(at[0], 0, at[1]);
+      }
+      throw new Error(`${kind} did not finish`);
+    };
+  });
+};
+
+test('boss rồng: trúng đòn trên cả thân, mỗi đòn một lần, miễn nhiễm lôi hệ', async (page) => {
+  await summonDragon(page);
+  const result = await look(page, () => {
+    const { combat, player } = engine;
+    const boss = engine.boss.current;
+    // Đứng ngay giữa thân, xa cái đầu.
+    const middle = player.position.clone();
+    boss.serpent.sample(7, middle);
+    const far = Math.hypot(middle.x - boss.position.x, middle.z - boss.position.z);
+    const before = boss.currentHp;
+    combat.blast({ x: middle.x, z: middle.z, radius: 1.5, damage: 10, knockback: 0 }, 0xffffff, 'kiem_tran', 'slash');
+    const afterBlast = boss.currentHp;
+    const isLightningBlocked = !combat.hurt(boss, { damage: 50, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'thien_loi');
+    const immune = boss.currentHp === afterBlast;
+    const nearest = combat.findNearest(middle.x, middle.z, 1) === boss;
+    return { far, lost: before - afterBlast, isLightningBlocked, immune, nearest };
+  });
+  assert.ok(result.far > 2, `body point is ${result.far} from the head`);
+  assert.ok(Math.abs(result.lost - 10) < 0.01, `lost ${result.lost}`);
+  assert.deepEqual([result.isLightningBlocked, result.immune, result.nearest], [true, true, true]);
+  assert.equal(await page.locator('.boss-immunity[data-hit="true"]').textContent(), 'Miễn nhiễm lôi hệ');
+});
+
+test('boss rồng: đứng yên thì trúng, đi đúng chỗ thì né được cả ba đòn', async (page) => {
+  await summonDragon(page);
+  const result = await look(page, () => {
+    const outside = ({ center }) => [center.x, center.z + 4.5];
+    return {
+      // Ra ngoài lúc siết, rồi vào giữa trước khi vành ngoài nổ. Cứ đứng ngoài thì trúng vành ngoài.
+      coil: [dodge('coil'), dodge('coil', (serpent) => serpent.isWall && outside(serpent)), dodge('coil', (serpent, { specialPhase, specialTime, special }) => {
+        if (specialPhase !== 'ACTIVE') return null;
+        return specialTime < special.closeTime + 0.1 ? outside(serpent) : [serpent.center.x, serpent.center.z];
+      })],
+      // Trúng cả lượt quật đi lẫn lượt quật về, còn áp sát đầu rồng thì an toàn cả hai.
+      tail: [dodge('tailSweep', ({ pivot }, { specialPhase, aimX, aimZ }) => specialPhase !== 'NONE' && [pivot.x + aimX * 5, pivot.z + aimZ * 5]),
+        dodge('tailSweep', ({ pivot }, { specialPhase, aimX, aimZ }) => specialPhase !== 'NONE' && [pivot.x + aimX * 1.4, pivot.z + aimZ * 1.4])],
+      // Rời chỗ rồng khoá, rồi mỗi khi vòng mới hiện thì đi sang chỗ cách nó xa.
+      dive: [dodge('dive'), dodge('dive', (_, { specialTime, special: { huntTime, fuse, leapTime }, specialPhase }) => {
+        const since = specialTime - huntTime - fuse;
+        if (specialPhase !== 'ACTIVE' || since < -0.2) return null;
+        return since < 0.2 ? [4, 0] : since < leapTime + 0.2 ? [0, 6] : [0, -4];
+      })],
+    };
+  });
+  assert.deepEqual(result.coil, [1, 1, 0]);
+  assert.deepEqual(result.tail, [2, 0]);
+  assert.ok(result.dive[0] >= 2, `standing still took ${result.dive[0]} hits`);
+  assert.equal(result.dive[1], 0);
+});
+
+test('boss rồng: sóng gầm không né được, chỉ đỡ hoàn hảo mới thoát', async (page) => {
+  await summonDragon(page);
+  const result = await look(page, () => {
+    const { player, input } = engine;
+    /** `act` nhận số giây còn lại trước khi sóng tới. */
+    const face = (act) => {
+      input.setVirtualBlock(false);
+      engine.boss.current.endSpecial();
+      engine.boss.current.specialCooldown = 100; // Không ra đòn nào khác trong lúc chờ.
+      window.drive(3); // Hết choáng, linh lực đầy lại.
+      player.refillGuard();
+      player.setHp(player.maxHp);
+      let isRefused = false;
+      dodge('guardCrush', (_, boss) => {
+        const { specialPhase, specialTime, special } = boss;
+        if (specialPhase === 'NONE') return null;
+        if (specialPhase === 'WINDUP') isRefused = !boss.freeze(1);
+        act?.(special.travel + (specialPhase === 'WINDUP' ? special.windup : 0) - specialTime);
+        return null;
+      });
+      return { lost: Math.round(player.maxHp - player.currentHp), guard: Math.round(player.guardRatio * 10), isStunned: player.isStunned, isRefused };
+    };
+    const open = face();
+    // Vẫn choáng gần hết 1,5 giây, và boss chưa ra đòn mới.
+    window.drive(1.2);
+    const isStillStunned = player.isStunned;
+    window.drive(0.5);
+    const isFree = !player.isStunned;
+    const invulnerable = face(() => { player.invulnerable = 1; });
+    const held = face(() => input.setVirtualBlock(true));
+    const perfect = face((left) => left < 0.12 && input.setVirtualBlock(true));
+    input.setVirtualBlock(false);
+    // Hết linh lực thì rồng dùng đòn khác.
+    const boss = engine.boss.current;
+    window.drive(1);
+    boss.endSpecial();
+    boss.selectSpecial(boss.definition.specials.find(({ kind }) => kind === 'guardCrush'));
+    boss.specialCooldown = 0;
+    for (let step = 0; step < 120 && boss.specialPhase === 'NONE'; step++) {
+      player.spirit = 5;
+      window.drive(1 / 60);
+    }
+    return { open, isStillStunned, isFree, invulnerable, held, perfect, instead: boss.special.kind };
+  });
+  assert.ok(result.open.lost > 20, `lost ${result.open.lost}`);
+  assert.deepEqual([result.open.guard, result.open.isStunned, result.open.isRefused], [0, true, true]);
+  assert.deepEqual([result.isStillStunned, result.isFree], [true, true]);
+  assert.deepEqual([result.invulnerable.lost > 20, result.invulnerable.isStunned], [true, true]);
+  assert.deepEqual([result.held.lost, result.held.guard, result.held.isStunned], [0, 0, true]);
+  assert.deepEqual([result.perfect.lost, result.perfect.isStunned], [0, false]);
+  assert.ok(result.perfect.guard >= 9, `guard ${result.perfect.guard}`);
+  assert.notEqual(result.instead, 'guardCrush');
+});
+
+test('boss rồng: Long Châu đánh vỡ được thì rồng choáng, bỏ mặc thì nổ, tia sét quét trúng người đứng yên', async (page) => {
+  await summonDragon(page);
+  const result = await look(page, () => {
+    const boss = engine.boss.current;
+    const { orb } = boss.serpent;
+    const hurt = (source) => engine.combat.hurt(orb, { damage: boss.maxHp * 0.02, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, source);
+    const isIgnored = !hurt('slash'); // Còn ở miệng rồng thì không đánh được.
+    const still = dodge('orbLink');
+    const isBack = !orb.isTargetable && orb.link === 0;
+    // Đứng cách Long Châu 2, vuông góc với tia sét, rồi ra xa trước khi nổ.
+    const aside = dodge('orbLink', (_, { specialPhase, specialTime, special }) => {
+      if (specialPhase !== 'ACTIVE') return orb.away > 0 ? [orb.position.x + 3, orb.position.z] : null;
+      const angle = Math.atan2(orb.tip.z - orb.position.z, orb.tip.x - orb.position.x) + Math.PI / 2;
+      // Vòng điện hoặc cú nổ cuối đang báo thì lùi ra.
+      const isWarned = engine.enemyAttacks.slots.find(({ enemy }) => enemy === boss)?.warnings[1]?.mesh.visible;
+      const far = isWarned || specialTime > special.duration - special.fuse ? 5 : 2;
+      return [orb.position.x + Math.cos(angle) * far, orb.position.z + Math.sin(angle) * far];
+    });
+    window.drive(3);
+    // Tia sét phủ cả sân, nên đứng nép trong góc xa cũng bị quét qua nhiều lần.
+    const corner = dodge('orbLink', () => [9.5, 9.5]);
+    window.drive(3);
+    // Né tia sét nhưng cứ đứng sát Long Châu thì trúng các vòng điện.
+    const beside = dodge('orbLink', (_, { specialPhase }) => {
+      if (specialPhase !== 'ACTIVE') return orb.away > 0 ? [orb.position.x + 3, orb.position.z] : null;
+      const angle = Math.atan2(orb.tip.z - orb.position.z, orb.tip.x - orb.position.x) + Math.PI / 2;
+      return [orb.position.x + Math.cos(angle) * 2, orb.position.z + Math.sin(angle) * 2];
+    });
+    window.drive(3);
+    let hits = 0;
+    dodge('orbLink', () => {
+      // Lôi hệ không làm rồng đau nhưng vỡ được Long Châu.
+      if (orb.isTargetable && hurt('thien_loi')) hits++;
+      return null;
+    });
+    const isStunned = boss.isStunned;
+    window.drive(2.5);
+    const isStillStunned = boss.isStunned;
+    const isGone = orb.growth === 0;
+    window.drive(2.5);
+    return { isIgnored, still, isBack, aside, corner, beside, hits, isStunned, isStillStunned, isGone, isGrown: orb.growth === 1 };
+  });
+  assert.ok(result.still >= 2, `standing still took ${result.still} hits`);
+  assert.ok(result.corner >= 2, `hiding in the corner took ${result.corner} hits`);
+  assert.deepEqual([result.isIgnored, result.isBack, result.aside, result.beside, result.hits], [true, true, 0, 3, 4]);
+  assert.deepEqual([result.isStunned, result.isStillStunned, result.isGone, result.isGrown], [true, true, true, true]);
+});
+
+test('boss rồng: nửa máu thì nổi giận và tung tuyệt kỹ, đi bộ thì trúng gần hết, lướt đúng lúc làn khoá thì né được cả', async (page) => {
+  await summonDragon(page);
+  const rage = await look(page, () => {
+    const boss = engine.boss.current;
+    engine.combat.resolveContact = () => {};
+    engine.combat.hurt(boss, { damage: boss.maxHp, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash');
+    const half = boss.currentHp / boss.maxHp;
+    window.drive(2);
+    return { half, kind: boss.special.kind, phase: boss.specialPhase, rage: engine.serpent.rage };
+  });
+  assert.deepEqual(rage, { half: 0.5, kind: 'skyFall', phase: 'WINDUP', rage: 1 });
+  const result = await look(page, () => {
+    const { player } = engine;
+    const boss = engine.boss.current;
+    boss.endSpecial();
+    let isHidden = false;
+    let isRefused = true;
+    const still = dodge('skyFall', (serpent) => {
+      isHidden ||= serpent.isHidden;
+      if (!serpent.isHidden && boss.specialPhase === 'ACTIVE') isRefused &&= !boss.freeze(1);
+      return null;
+    });
+    const isTired = boss.isStunned && !boss.serpent.isHidden;
+    boss.specialCooldown = 100; // Không ra đòn nào khác trong lúc chờ.
+    window.drive(1);
+    const isFlat = boss.serpent.position.y < 1.2;
+    window.drive(4);
+    /** Người chơi dùng phím thật: thấy làn khoá, sau 0,2 giây phản xạ thì chạy ngang ra, có lướt hoặc không. */
+    const evade = (isDashing) => {
+      const { input } = engine;
+      let lowest = Infinity;
+      let turn = -1;
+      let seen = 0;
+      let side = 1;
+      const hits = dodge('skyFall', (serpent, { specialPhase, special, aimX, aimZ }, player) => {
+        const slot = engine.enemyAttacks.slots.find(({ enemy }) => enemy === boss);
+        input.setVirtualMove(0, 0);
+        if (specialPhase !== 'ACTIVE' || !slot) return null;
+        player.setHp(player.maxHp);
+        lowest = Math.min(lowest, player.spirit);
+        const { x, z } = player.position;
+        if (slot.volleys >> 1 !== turn) {
+          turn = slot.volleys >> 1;
+          seen = 0;
+        }
+        const lane = slot.warnings[turn].mesh.position;
+        const across = (z - lane.z) * aimX - (x - lane.x) * aimZ;
+        const crash = slot.warnings[special.passes]?.mesh.position;
+        const gap = crash && Math.hypot(x - crash.x, z - crash.z);
+        if (slot.lockedAt < 0 || (seen += 1 / 60) < 0.2) return null;
+        if (Math.abs(across) > special.width / 2 + 0.4) {
+          if (crash && gap < special.crashRadius + 0.5) input.setVirtualMove((x - crash.x) / gap, (z - crash.z) / gap);
+          return null;
+        }
+        if (seen < 0.2 + 1 / 60) {
+          // Chọn bên không vướng vệt sét và còn trong sân.
+          const cost = (way) => {
+            let sum = 0;
+            for (let far = 0.5; far <= 4; far += 0.5) {
+              const atX = x - aimZ * way * far;
+              const atZ = z + aimX * way * far;
+              if (serpent.scars.find(atX, atZ, 0.8)) sum += far > 2.5 ? 3 : 1;
+              if (Math.max(Math.abs(atX), Math.abs(atZ)) > engine.arena.halfSize - 0.4) sum += 2;
+            }
+            return sum;
+          };
+          side = cost(1) <= cost(-1) ? 1 : -1;
+          if (isDashing) input.press('dash');
+        }
+        input.setVirtualMove(-aimZ * side, aimX * side);
+        return null;
+      });
+      input.setVirtualMove(0, 0);
+      return { hits, lowest };
+    };
+    boss.currentHp = boss.maxHp * 0.49; // Kỹ năng tự đánh không được làm rồng gầm lần nữa giữa chừng.
+    const walk = evade(false);
+    boss.specialCooldown = 100;
+    window.drive(5);
+    player.refillGuard();
+    const dash = evade(true);
+    return { still: still >= 5, isHidden, isRefused, isTired, isFlat, isWalkingEnough: walk.hits < 4, dashed: dash.hits, hasSpirit: dash.lowest > 25 };
+  });
+  assert.deepEqual(result, { still: true, isHidden: true, isRefused: true, isTired: true, isFlat: true, isWalkingEnough: false, dashed: 0, hasSpirit: true });
+});
+
+test('boss rồng: thân siết là tường, định thân được, hạ xong thì thắng và dọn sạch', async (page) => {
+  await summonDragon(page);
+  const wall = await look(page, () => {
+    const { player } = engine;
+    let closest = Infinity;
+    dodge('coil', (serpent) => {
+      if (!serpent.isWall) return null;
+      // Cứ đi thẳng ra ngoài: thân chặn lại nên khoảng cách tới thân không bao giờ nhỏ hơn hai bán kính.
+      const contact = serpent.contactAt(player.position.x, player.position.z);
+      closest = Math.min(closest, Math.hypot(contact.x - player.position.x, contact.z - player.position.z) - contact.radius - player.preset.radius);
+      return [player.position.x + 0.07, player.position.z];
+    });
+    return closest;
+  });
+  assert.ok(wall > -0.1, `walked ${-wall} into the body`);
+  const frozen = await look(page, () => {
+    const boss = engine.boss.current;
+    window.drive(0.1);
+    const isHeld = boss.freeze(2);
+    const { x, z } = boss.position;
+    window.drive(1);
+    return { isHeld, moved: Math.hypot(boss.position.x - x, boss.position.z - z) };
+  });
+  assert.deepEqual(frozen, { isHeld: true, moved: 0 });
+  await page.evaluate(() => {
+    window.drive(2);
+    const kill = () => engine.combat.hurt(engine.boss.current, { damage: 1e6, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash');
+    kill(); // Dừng ở nửa máu để nổi giận.
+    window.drive(1.4);
+    kill();
+  });
+  await page.waitForSelector('.summary');
+  assert.equal(await look(page, () => engine.run.outcome), 'VICTORY');
+  await page.evaluate(() => engine.bus.emit('cmd:restart', {}));
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING');
+  assert.deepEqual(await look(page, () => [engine.serpent.group.visible, engine.enemies.active.some((enemy) => enemy.serpent)]), [false, false]);
 });
 
 const startedAt = performance.now();

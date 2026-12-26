@@ -62,7 +62,7 @@ export class SkyMood {
   }
 
   /**
-   * @param gloom trời tối vì giông bao nhiêu, 0..1
+   * @param gloom trời tối vì giông bao nhiêu, 0..1; lên tới 1,5 khi rồng tung tuyệt kỹ
    * @param flash chớp xa đang sáng bao nhiêu, 0..1
    */
   setStorm(gloom: number, flash: number): void {
@@ -81,7 +81,7 @@ export class SkyMood {
     skyLight.intensity = this.skyIntensity * (dim + flash * bolt.light);
     for (let i = 0; i < this.lamps.length; i++) this.lamps[i].copy(this.clearLamps[i]).lerp(this.tint, gloom * tintStrength);
     for (let i = 0; i < skies.length; i++) {
-      skies[i].copy(this.clearSkies[i]).lerp(RAIN_COLOR, rain * 0.7).lerp(this.stormSky, gloom).lerp(this.flashSky, flash * bolt.sky);
+      skies[i].copy(this.clearSkies[i]).lerp(RAIN_COLOR, rain * 0.7).lerp(this.stormSky, Math.min(1, gloom)).lerp(this.flashSky, flash * bolt.sky);
     }
     setExposure(lerp(1, scenery, gloom) + flash * bolt.scenery);
   }

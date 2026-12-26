@@ -1,11 +1,13 @@
 /**
- * @file Người trong thôn: vẽ người cha bằng bảng dáng, dấu vàng trên đầu khi có chuyện mới, mũi tên chỉ tới ông hoặc cổng thôn, và không cho người chơi đứng chồng lên.
+ * @file Người trong thôn: vẽ người cha bằng bảng dáng, vòng sáng dưới chân ông, dấu vàng trên đầu khi có chuyện mới, mũi tên chỉ tới ông hoặc cổng thôn, và không cho người chơi đứng chồng lên.
  * Chỉ có hình và khoảng cách, không có luật truyện. `StoryFlow` cập nhật; vị trí và bảng dáng ở `NPCS` trong src/data/story.ts.
  */
 import * as THREE from 'three';
+import { NPC_FOOT_RINGS } from '../../data/footRings';
 import { NPCS, VILLAGE } from '../../data/story';
 import { createPartMesh, setCellUv, type Facing } from '../character/CharacterPartsFactory';
 import { configureSheetTexture, publicUrl } from '../core/AssetRegistry';
+import { FootRing } from '../entities/FootRing';
 import { GoalArrow } from './GoalArrow';
 
 /** Dấu báo có chuyện mới: cao bao nhiêu trên mặt sàn, cỡ, và nhịp nhấp nhô. */
@@ -24,6 +26,7 @@ export class VillageScene {
   private readonly root = new THREE.Group();
   private readonly billboard = new THREE.Group();
   private readonly mesh = createPartMesh('father');
+  private readonly ring = new FootRing(NPC_FOOT_RINGS.father);
   private readonly mark: THREE.Mesh;
   private readonly arrow = new GoalArrow();
   private facing: Facing = -1;
@@ -46,7 +49,7 @@ export class VillageScene {
       new THREE.MeshBasicMaterial({ map: paint(128, paintMark), transparent: true, depthWrite: false, fog: false }),
     );
     this.billboard.add(this.mesh, this.mark);
-    this.root.add(shadow, this.billboard);
+    this.root.add(shadow, this.ring.mesh, this.billboard);
     this.root.position.set(position.x, 0, position.z);
     this.group.add(this.root, this.arrow.mesh);
   }
@@ -88,6 +91,7 @@ export class VillageScene {
 
   update(dt: number, player: Readonly<THREE.Vector3>, orientation: THREE.Quaternion): void {
     this.time += dt;
+    this.ring.update(dt);
     this.billboard.quaternion.copy(orientation);
     this.arrow.update(dt, player, this.hasNews ? this.root.position : VILLAGE.gate);
     const isNear = this.isNear(player);

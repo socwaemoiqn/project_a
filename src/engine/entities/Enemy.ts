@@ -5,10 +5,12 @@
 import * as THREE from 'three';
 import { CHAMPIONS, type ChampionId } from '../../data/champions';
 import { ENEMIES, ENEMY_HEALTH_BAR, HORDE, HORDE_COMBAT, MIN_FUSE, type EnemyDefinition, type EnemyFrenzy, type EnemyId, type EnemyPhase, type EnemySpecial } from '../../data/enemies';
+import { SERPENT_MOVES } from '../../data/serpentDragon';
 import type { IncomingHit } from '../character/CharacterController';
 import type { ObjectPool, Poolable } from '../core/ObjectPool';
 import type { CombatTarget } from '../systems/CombatSystem';
 import type { PowerScale } from '../systems/DifficultySystem';
+import type { SerpentFlight } from './SerpentFlight';
 
 const KNOCKBACK_DAMPING = 7;
 /** Nháy sáng khi trúng đòn, tắt dần trong chừng này giây. */
@@ -17,6 +19,8 @@ const FLASH_TIME = 0.15;
 const FLASH_GAP = 0.05;
 const DEATH_TIME = 0.38;
 const LUNGE_TIME = 0.28;
+/** Giữ dáng đáp đất bao lâu sau cú lao hoặc cú dậm. */
+const LANDING_TIME = 0.28;
 /** Khoảng cách ngang tối thiểu để đổi hướng mặt, tránh lật qua lật lại khi đứng thẳng trên dưới người chơi. */
 const FACING_DEADZONE = 0.2;
 /** Tốc độ bẻ lái. Lớn hơn thì đổi hướng gắt hơn. */
@@ -105,6 +109,14 @@ export class Enemy implements CombatTarget, Poolable {
   /** Đang tung tuyệt kỹ: đứng tại chỗ, không bị choáng, và chỉ `FrenzySystem` cho ra đòn. */
   isFrenzied = false;
 
+  /**
+   * Đường bay và chỗ của cả thân, với con thân dài (`EnemyDefinition.isSerpent`). `SerpentBossSystem` gắn vào lúc nó ra sân và dời
+   * `position` theo cái đầu; null với mọi con khác.
+   */
+  serpent: SerpentFlight | null = null;
+
+  /** Số giây còn giữ dáng đáp đất. */
+  private landingTime = 0;
   /** `size` lúc mới sinh ra. */
   private baseSize = 1;
   /** Các đòn đang có. Lúc nổi giận là bản đã tăng tốc, xem `hasten`. */
@@ -121,6 +133,7 @@ export class Enemy implements CombatTarget, Poolable {
   private fullHp = 0;
   /** Số giây còn lại trước khi chạm đất. Chỉ boss mới rơi từ trên trời xuống. */
   private dropTime = 0;
+  private dropFor = 1;
   private stunTime = 0;
   /** Số giây còn bị định thân, và cả quãng lúc bắt đầu. */
   private frozenTime = 0;
@@ -168,6 +181,26 @@ export class Enemy implements CombatTarget, Poolable {
   get isDropping(): boolean {
     return this.dropTime > 0;
   }
+  /** Phần quãng rơi đã xong, 0..1. */
+  get dropProgress(): number {
+    return 1 - this.dropTime / this.dropFor;
+  }
+  /** Đòn của người chơi chạm tới được: còn sống, và không phải đang ẩn hết dưới sàn. */
+  get isTargetable(): boolean {
+    return this.isAlive && !this.serpent?.isHidden;
+  }
+  /** Đi xuyên qua đồng loại, người chơi và cột: đang lao, hoặc đang bay. */
+  get passesThrough(): boolean {
+    return this.isCharging || this.serpent !== null;
+  }
+  /** Tốc độ đi hiện tại, đã nhân mọi hệ số. */
+  get travelSpeed(): number {
+    return this.moveSpeed * this.pace * (this.currentPhase?.speed ?? 1);
+  }
+  /** Còn chừng này giây mới được ra đòn riêng tiếp. */
+  get specialDelay(): number {
+    return Math.max(0, this.specialCooldown);
+  }
   /** Đã sẵn sàng ra đòn riêng được bao lâu, tính bằng giây. */
   get specialWait(): number {
     return Math.max(0, -this.specialCooldown);
@@ -208,12 +241,16 @@ export class Enemy implements CombatTarget, Poolable {
   get isStill(): boolean {
     return this.velocity.lengthSq() < 0.05;
   }
+  /** Vừa đáp xuống sau cú lao hoặc cú dậm. Chỉ để chọn dáng, không ảnh hưởng luật chơi. */
+  get isLanding(): boolean {
+    return this.landingTime > 0;
+  }
   /** Đang lao tới: không chen với đồng loại và không bị người chơi đẩy ra. */
   get isCharging(): boolean {
     return this.chargeSpeed > 0;
   }
 
-  /** Sinh ra một tinh anh, bằng hình của con quái gốc. */
+  /** Sinh ra một tinh anh từ con quái gốc. `EnemyRenderer` chọn hình theo `championId`. */
   spawnChampion(id: ChampionId, x: number, z: number, scale: Readonly<PowerScale>): void {
     const { base, size, enemy } = CHAMPIONS[id];
     this.spawn(base, x, z, scale, enemy);
@@ -235,6 +272,7 @@ export class Enemy implements CombatTarget, Poolable {
     this.roll = this.squash = this.flash = this.dissolve = 0;
     this.hp = this.fullHp = this.definition.maxHp * scale.hp;
     this.dropTime = this.roarTime = 0;
+    this.serpent = null;
     this.life++;
     this.size = this.baseSize = 1;
     this.phaseIndex = this.emberTime = 0;
@@ -247,7 +285,7 @@ export class Enemy implements CombatTarget, Poolable {
     this.frozenTime = this.stunTime = this.attackCooldown = this.flashTime = this.flashWait = this.lungeTime = this.healthBarTime = 0;
     this.deathTime = -1;
     this.specialPhase = 'NONE';
-    this.specialTime = this.specialIndex = this.chargeSpeed = 0;
+    this.specialTime = this.specialIndex = this.chargeSpeed = this.landingTime = 0;
     // Lệch nhau ngẫu nhiên, để cả tốp không sẵn sàng cùng lúc.
     this.specialCooldown = (this.special?.cooldown ?? 0) * Math.random();
     this.velocity.set(0, 0);
@@ -274,14 +312,14 @@ export class Enemy implements CombatTarget, Poolable {
 
   /** Bắt đầu rơi từ trên trời xuống chỗ đang đứng. Gọi ngay sau `spawn`. */
   dropIn(): void {
-    this.dropTime = DROP.time;
+    this.dropTime = this.dropFor = this.definition.isSerpent ? SERPENT_MOVES.arrival.time : DROP.time;
     // Đứng yên một nhịp sau khi chạm đất, để người chơi kịp nhìn rõ rồi mới phải né.
-    this.specialCooldown = DROP.time + (this.special?.cooldown ?? 0);
+    this.specialCooldown = this.dropTime + (this.special?.cooldown ?? 0);
     this.isInside = true;
   }
 
   receiveHit(hit: IncomingHit): boolean {
-    if (!this.isAlive || this.isDropping || this.isRoaring) return false;
+    if (!this.isTargetable || this.isDropping || this.isRoaring) return false;
     this.hp -= hit.damage;
     const next = this.definition.phases?.[this.phaseIndex];
     if (next && this.hp <= this.fullHp * next.hpRatio) {
@@ -324,8 +362,11 @@ export class Enemy implements CombatTarget, Poolable {
    * @returns false nếu không giữ được
    */
   freeze(seconds: number): boolean {
-    if (!this.isAlive || this.isDropping || this.isRoaring || this.isFrenzied || this.pendingFrenzy) return false;
-    if (this.specialPhase !== 'NONE') this.endSpecial();
+    if (!this.isTargetable || this.isDropping || this.isRoaring || this.isFrenzied || this.pendingFrenzy || this.serpent?.isDiving) return false;
+    if (this.specialPhase !== 'NONE') {
+      if (this.special?.kind === 'guardCrush' || this.special?.isUltimate) return false;
+      this.endSpecial();
+    }
     this.frozenTime = this.frozenFor = seconds;
     this.velocity.set(0, 0);
     this.knockback.set(0, 0);
@@ -334,6 +375,11 @@ export class Enemy implements CombatTarget, Poolable {
 
   unfreeze(): void {
     this.frozenTime = 0;
+  }
+
+  /** Bỏ lượt đòn này, để dành cho vòng sau. */
+  skipSpecial(): void {
+    this.specialIndex = (this.specialIndex + 1) % (this.specials.length || 1);
   }
 
   /**
@@ -372,6 +418,7 @@ export class Enemy implements CombatTarget, Poolable {
 
   /** Kết thúc hoặc ngắt đòn riêng, bắt đầu hồi và chuyển sang đòn kế. */
   endSpecial(): void {
+    if (this.special?.kind === 'slam' || this.special?.kind === 'pounce') this.landingTime = LANDING_TIME;
     this.specialPhase = 'NONE';
     this.specialTime = this.chargeSpeed = 0;
     this.specialCooldown = (this.special?.cooldown ?? 0) * (this.currentPhase?.cooldown ?? 1);
@@ -430,6 +477,11 @@ export class Enemy implements CombatTarget, Poolable {
     this.dropTime = Math.max(0, this.dropTime - dt);
     this.sinceDetour += dt;
     this.roarTime = Math.max(0, this.roarTime - dt);
+    if (this.serpent) {
+      this.velocity.set(0, 0);
+      this.knockback.set(0, 0);
+      return;
+    }
     const dx = targetX - this.position.x;
     const dz = targetZ - this.position.z;
     const distance = Math.hypot(dx, dz);
@@ -514,6 +566,7 @@ export class Enemy implements CombatTarget, Poolable {
     const pace = Math.min(1.6, this.velocity.length() / this.moveSpeed);
     this.frameTime += dt * animationFps * (this.isAlive && !isHeld ? 0.35 + 0.65 * pace : 0);
     if (!isHeld) this.phase += dt * 3;
+    if (!isHeld) this.landingTime = Math.max(0, this.landingTime - dt);
     this.flashTime = Math.max(0, this.flashTime - dt);
     this.flashWait = Math.max(0, this.flashWait - dt);
     this.lungeTime = Math.max(0, this.lungeTime - dt);
@@ -527,7 +580,7 @@ export class Enemy implements CombatTarget, Poolable {
     this.squash = recoil * 0.18;
     this.flash = flash * HIT_FLASH[this.isSteadfast ? 'steadfast' : 'normal'];
     // Bình phương để rơi càng lúc càng nhanh.
-    if (this.isDropping) this.lift += DROP.height * (1 - (1 - this.dropTime / DROP.time) ** 2);
+    if (this.isDropping) this.lift += DROP.height * (1 - this.dropProgress ** 2);
     const { special, currentPhase } = this;
     if (currentPhase) this.posePhase(currentPhase, dt);
     if (this.isAlive && special && this.specialPhase !== 'NONE') this.poseSpecial(special);
@@ -562,6 +615,12 @@ function hasten(special: EnemySpecial, { tempo, flight }: EnemyPhase): EnemySpec
         ...special, windup, interval: special.interval / tempo, fuse: Math.max(Math.min(special.fuse, MIN_FUSE), special.fuse / tempo),
       };
     case 'slam':
+    case 'coil':
+    case 'tailSweep':
+    case 'dive':
+    case 'guardCrush':
+    case 'orbLink':
+    case 'skyFall':
       return { ...special, windup };
   }
 }

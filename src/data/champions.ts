@@ -8,9 +8,12 @@ import { listOf, loadData, object, oneOf, optional, positive } from '../schema/d
 
 export type ChampionId = keyof typeof raw.champions;
 
+/** Một bộ hình của quái: mỗi loại quái một bộ, và tinh anh có thể có bộ riêng. */
+export type EnemyLook = EnemyId | ChampionId;
+
 /** Một mục trong champions.json. Trường nào vắng thì lấy của con quái gốc. */
 interface ChampionSource {
-  /** Loại quái cho mượn hình và các chỉ số không ghi ở đây. */
+  /** Loại quái cho mượn các chỉ số không ghi ở đây, và cho mượn hình khi tinh anh chưa có hình riêng. */
   base: EnemyId;
   /** Hình và vùng va chạm to gấp mấy lần con gốc. */
   size: number;
@@ -18,6 +21,8 @@ interface ChampionSource {
   maxHp: number;
   moveSpeed?: number;
   contactDamage?: number;
+  /** Nhịp chân. Con to bước dài hơn nên cần chậm lại, không thì chân trượt. */
+  animationFps?: number;
   /** Các đòn thêm vào sau những đòn sẵn có của con gốc. */
   specials: readonly EnemySpecial[];
 }
@@ -31,11 +36,11 @@ export interface ChampionDefinition {
 
 const CHAMPION = object<ChampionSource>({
   base: oneOf(...(Object.keys(ENEMIES) as EnemyId[])), size: positive, maxHp: positive,
-  moveSpeed: optional(positive), contactDamage: optional(positive), specials: listOf(SPECIAL),
+  moveSpeed: optional(positive), contactDamage: optional(positive), animationFps: optional(positive), specials: listOf(SPECIAL),
 });
 
 /** Tinh anh không khựng và không bị xô đi, vì kỹ năng thường đánh dày sẽ làm nó đứng im. */
-function build({ base, size, maxHp, moveSpeed, contactDamage, specials }: ChampionSource): ChampionDefinition {
+function build({ base, size, maxHp, moveSpeed, contactDamage, animationFps, specials }: ChampionSource): ChampionDefinition {
   const origin = ENEMIES[base];
   // To hơn mức này thì việc tìm trong lưới có thể bỏ sót nó.
   if (origin.radius * size > MAX_ENEMY_RADIUS) throw new Error(`Champion based on ${base} is wider than MAX_ENEMY_RADIUS`);
@@ -47,6 +52,7 @@ function build({ base, size, maxHp, moveSpeed, contactDamage, specials }: Champi
       maxHp,
       moveSpeed: moveSpeed ?? origin.moveSpeed,
       contactDamage: contactDamage ?? origin.contactDamage,
+      animationFps: animationFps ?? origin.animationFps,
       radius: origin.radius * size,
       mass: origin.mass * 4,
       rank: 'champion',

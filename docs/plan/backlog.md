@@ -11,6 +11,25 @@ Những việc chưa xếp vào phase nào. Backlog riêng của từng phase n�
 - [ ] **Tối ưu cho điện thoại**, làm khi người dùng yêu cầu: bố cục màn hình dọc, nút cảm ứng, thu gọn ảnh hiệu ứng, và các mục về điện thoại đang tạm gác trong từng file phase.
 - [ ] **Đưa HUD, bảng tạm dừng, chọn thẻ và tổng kết về phong cách chung** (skill `ui-style`).
 
+## Hình nhân vật và quái còn phải nâng cấp
+
+Người dùng chốt ngày 2026-12-26: ghi lại các hình còn sót, nâng cấp sau. Chỉ bắt đầu khi người dùng yêu cầu.
+
+Đã xong, dùng làm chuẩn về nét vẽ: Phàm Nhân, người cha, Yêu Lang, Huyết Lang Vương, Yêu Lang Vương, Cửu U Yêu Vương, Thanh Mộc Giao Long.
+
+Thứ tự dưới đây là đề xuất của Claude, xếp theo mức hay gặp trong trận.
+
+- [ ] **Âm Hồn.** Đang là hình pixel. Ra ở mọi ải, từ đợt đầu và rất đông.
+- [ ] **Độc Chu.** Đang là hình pixel. Ra ở Rừng gần thôn.
+- [ ] **Thạch Ma.** Đang là hình pixel. Ra ở Hậu sơn và ải Luyện tập.
+- [ ] **U Hồn Vương, Độc Chu Vương, Thạch Ma Vương.** Ba tinh anh đang mượn hình của con gốc rồi phóng to. Vẽ riêng như Huyết Lang Vương, tiện nhất là làm cùng lượt với con gốc.
+- [ ] **Hắc Bào và Bạch Bào.** Đang dùng bảng 4x4 cũ, ít khung hơn Phàm Nhân. Cần ba ảnh: chạy, đứng và chém, đỡ cùng trúng đòn và tung chiêu. Bạch Bào đang ẩn nên làm sau.
+- [ ] **Kiếm Tu và Pháp Tu.** Đang là búp bê ghép từng phần, chưa có ảnh vẽ. Cả hai đang ẩn, làm khi mở nhân vật ở [Phase 9A](phase-09a-tien-tu-luyen.md).
+- [ ] **Ô hình nhỏ trong bảng Chọn Ải.** Yêu Lang lông sẫm nằm trên nền tối nên khó thấy. Làm sáng nền của ô cho mọi quái.
+- [ ] **Dáng choáng của Yêu Lang và Huyết Lang Vương.** Đang dùng tạm dáng thu mình. Không gấp.
+
+Cách làm: skill `add-sprite-character`, prompt mẫu trong `.prompt/` (bầy quái theo `create-wolf-pack.md`), ghép bằng `npm run sprites:poses` hoặc `npm run sprites:actions`. Con lông tối phải xem thử trên nền cỏ trước khi chốt, vì dễ bị chìm.
+
 ## Đề xuất, chưa chốt
 
 | Ý tưởng | Mô tả | Hợp với phase |

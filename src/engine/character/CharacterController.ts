@@ -41,10 +41,15 @@ export interface IncomingHit {
   knockback: number;
   /** Sát thương đã chốt, như phần trăm máu: không nhân thêm khi quái đang nhận thêm sát thương. */
   isFixed?: boolean;
+  /**
+   * Đòn không né được: bất tử nhờ lướt hay dịch chuyển cũng trúng, chỉ đỡ hoàn hảo mới thoát. Không thì cạn linh lực và choáng chừng
+   * này giây; đỡ thường thì không mất máu.
+   */
+  crush?: number;
 }
 
-/** `PERFECT_BLOCK` là đỡ đúng lúc vừa dựng trận; animation vẫn là BLOCK_IMPACT. */
-export type HitResult = 'HIT' | 'BLOCK_IMPACT' | 'PERFECT_BLOCK' | 'IGNORED';
+/** `PERFECT_BLOCK` là đỡ đúng lúc vừa dựng trận; animation vẫn là BLOCK_IMPACT. `CRUSHED` là trúng đòn có `crush` mà không đỡ hoàn hảo. */
+export type HitResult = 'HIT' | 'CRUSHED' | 'BLOCK_IMPACT' | 'PERFECT_BLOCK' | 'IGNORED';
 
 /** Hệ số nhân lấy từ `StatSheet`, gốc là 1. Bên ngoài giữ object này và gọi `refreshModifiers` sau khi đổi. */
 export interface CharacterModifiers {
@@ -261,6 +266,14 @@ export class CharacterController {
   private get isUnstoppable(): boolean {
     return this.animator.state === 'CAST_SKILL' && this.animator.castKind !== 'slam';
   }
+  /** Vận tốc đang chạy trên mặt sàn, đơn vị mỗi giây. */
+  get heading(): Readonly<THREE.Vector2> {
+    return this.velocity;
+  }
+  /** Đang choáng vì một đòn có `crush`. */
+  get isStunned(): boolean {
+    return this.animator.isStaggered;
+  }
   /** Số giây còn lại trước khi lướt được lần nữa. */
   get dashCooldown(): number {
     return this.dashRest;
@@ -354,7 +367,12 @@ export class CharacterController {
 
   /** Áp một đòn đánh lên nhân vật này. Đây là cửa vào duy nhất của mọi sát thương. */
   receiveHit(hit: IncomingHit): HitResult {
-    if (this.invulnerable > 0 || this.isBlinking || this.isDead) return 'IGNORED';
+    if (this.isDead) return 'IGNORED';
+    if (hit.crush) {
+      if (this.animator.state !== 'BLOCK' || this.blockAge > GUARD.perfectWindow) return this.crush(hit, hit.crush);
+    } else if (this.invulnerable > 0 || this.isBlinking) {
+      return 'IGNORED';
+    }
     const isArmored = this.isUnstoppable;
     const isBlocked = !isArmored && this.animator.takeHit() === 'BLOCK_IMPACT';
     const isPerfect = isBlocked && this.blockAge <= GUARD.perfectWindow;
@@ -381,6 +399,27 @@ export class CharacterController {
     }
     if (result === 'BLOCK_IMPACT') this.drainGuard(GUARD.hitCost + hit.damage * GUARD.hitCostPerDamage);
     return result;
+  }
+
+  /** Trúng đòn không né được: cạn linh lực và choáng. Bất tử tới hết choáng, để không mất thêm máu lúc không làm gì được. */
+  private crush(hit: IncomingHit, stun: number): HitResult {
+    const damage = this.animator.state === 'BLOCK' ? 0 : hit.damage;
+    this.clearForced();
+    this.dashTime = this.dashStretch = 0;
+    this.velocity.set(0, 0);
+    const length = Math.hypot(hit.directionX, hit.directionZ) || 1;
+    this.knockback.set(hit.directionX, hit.directionZ).multiplyScalar(hit.knockback / length);
+    this.rig.flash();
+    // Vào HIT cũng ngắt chiêu đang vận và phần dịch chuyển của Bát Hoang Lục Hợp.
+    this.animator.stagger(stun);
+    this.invulnerable = Math.max(stun, this.config.iFrames);
+    this.spiritPause = stun;
+    const next = this.hp - damage;
+    this.setHp(next > 0 ? next : this.isImmortal ? this.maxHp : 0);
+    this.hooks.onHit('CRUSHED', hit, damage);
+    if (this.isDead) this.hooks.onDeath();
+    else this.drainGuard(GUARD.max);
+    return 'CRUSHED';
   }
 
   /** Chạy một trạng thái theo yêu cầu (inspector). Quy tắc ưu tiên vẫn áp dụng, còn hồi chiêu và linh lực thì bỏ qua. */

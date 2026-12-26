@@ -85,6 +85,7 @@ File đi kèm:
 | Nhiệm vụ, giao dịch, shop | 11 |
 | Nâng cấp trang bị | 13 |
 | Hình Yêu Vương bằng nb3-pixel-character-craft | 6 |
+| Nâng cấp hình các nhân vật và quái còn lại | [backlog](backlog.md) |
 | Trang admin chỉnh số liệu, vật phẩm, phần thưởng, shop | Chuẩn bị ở 5B, chỉnh skill và quái sau 5B, vật phẩm và shop sau 9B và 11 |
 | Ngũ hành, linh thú, đồ giám, nhân vật khác biệt hơn | [backlog](backlog.md) |
 

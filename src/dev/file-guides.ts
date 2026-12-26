@@ -86,12 +86,21 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/data/enemySprites.ts': {
     summary: 'Ảnh vẽ thay cho hình pixel của quái và boss: ảnh nào, to bao nhiêu, ô nào là dáng nào.',
-    tweaks: ['To nhỏ: size.', 'Ô của từng dáng: poses, và enraged từ lúc nổi giận.', 'Đỏ lên khi lấy đà: redGlow. Nghiêng người: sway.', 'Thêm ảnh cho con khác: chạy npm run sprites:enemy rồi thêm một mục.'],
+    tweaks: ['To nhỏ: size.', 'Ô của từng dáng: poses, và enraged từ lúc nổi giận.', 'Đỏ lên khi lấy đà: redGlow. Nghiêng người: sway.', 'Thêm ảnh cho con khác: chạy npm run sprites:enemy rồi thêm một mục.', 'Ảnh riêng cho một tinh anh: thêm một mục bằng mã của nó trong champions.json.'],
     related: ['src/engine/entities/enemyPose.ts', 'src/engine/entities/enemyArt.ts', 'scripts/build-enemy-sheet.mjs'],
   },
+  'src/data/footRings.ts': {
+    summary: 'Vòng sáng dưới chân: các kiểu vòng, và nhân vật, boss, người trong thôn nào dùng vòng nào.',
+    tweaks: [
+      'Sáng hay mờ, nhịp sáng tối, có xoay không: FOOT_RING_STYLES.',
+      'Vòng của người chơi: PRESET_FOOT_RINGS, màu lấy từ guardColor. Vòng của boss: BOSS_FOOT_RINGS. Người trong thôn: NPC_FOOT_RINGS.',
+      'Thêm kiểu vòng: theo mục Vòng sáng dưới chân trong skill add-game-content.',
+    ],
+    related: ['src/engine/entities/FootRing.ts', 'src/data/characterConfig.ts', 'src/data/enemies.ts', 'src/data/story.ts'],
+  },
   'src/data/champions.json': {
-    summary: 'Chỉ số của từng tinh anh: mượn hình con quái nào, to gấp mấy lần, máu và đòn riêng thêm vào.',
-    tweaks: ['Trâu hay yếu: maxHp, là máu lúc mở màn.', 'Trường nào không ghi thì lấy của con gốc trong enemies.json.', 'Đòn riêng: specials, cùng khuôn với enemies.json.'],
+    summary: 'Chỉ số của từng tinh anh: mượn chỉ số và hình của con quái nào, to gấp mấy lần, máu và đòn riêng thêm vào.',
+    tweaks: ['Trâu hay yếu: maxHp, là máu lúc mở màn.', 'Trường nào không ghi thì lấy của con gốc trong enemies.json.', 'Chân bước nhanh hay chậm: animationFps.', 'Đòn riêng: specials, cùng khuôn với enemies.json.'],
     related: ['src/data/champions.ts', 'src/data/enemies.json', 'src/data/stages.ts'],
   },
   'src/data/champions.ts': {
@@ -207,10 +216,15 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Số vòng xoay quanh nhân vật, bán kính, tốc độ và sát thương lúc xoay: orbit. Thử nhanh bằng thanh kéo trong bảng Debug, khoảng kéo ở DRAGON_TURNS.', 'Bay xa, nhanh, uốn rộng: distance, speed, sway, wavelength.', 'Sát thương khi xuyên và khi nổ: pierce, blast.', 'Hồi chiêu: cooldown.'],
     related: ['src/engine/systems/DragonSystem.ts', 'src/engine/entities/dragonArt.ts'],
   },
+  'src/data/elements.ts': {
+    summary: 'Hệ sát thương và nguồn nào thuộc hệ nào. Hiện có lôi hệ, dùng cho nội tại miễn nhiễm của boss rồng.',
+    tweaks: ['Cho một kỹ năng mang hệ: thêm dòng vào ELEMENT_OF.', 'Thêm hệ mới: DAMAGE_ELEMENTS, rồi chữ immunities trong locale.ts.', 'Quái miễn nhiễm hệ nào: immunities trong enemies.json.'],
+    related: ['src/engine/systems/CombatSystem.ts', 'src/data/enemies.ts', 'src/data/skills.ts'],
+  },
   'src/data/serpentDragon.ts': {
-    summary: 'Số liệu của bản bay thử Thanh Mộc Giao Long: cỡ rồng, độ uốn, đường bay, hiệu ứng uy áp, tiếng gầm, trời giông, và số đo các phần hình. Chưa phải boss.',
-    tweaks: ['Dài và dày: length, thickness.', 'Uốn nhiều hay ít: weave. Vào cua gắt hay mềm: turnRate, turnEase. Nhấp nhô: bob, hover.', 'Đường bay: speed, orbitRadius, orbitTime, sweepAngles.', 'Uy áp trong SERPENT_AURA: khói storm, mây cloud, đợt sét lớn lightning, sét thường trực arcs, mắt eyes, bụi dust, lá leaves, màu thân bodyTint.', 'Tiếng gầm trong SERPENT_ROAR: bao lâu một lần rest, ngẩng cao lift, sóng khí waves và rings, rung shake, Long Châu orb.', 'Trời giông trong SERPENT_STORM: tối bao nhiêu light và scenery, màu tint và sky, chớp xa flash.'],
-    related: ['src/engine/entities/SerpentAura.ts', 'src/engine/entities/SerpentDragon.ts', 'src/engine/sandbox/SerpentPreview.ts', 'src/engine/sandbox/SerpentStorm.ts', 'scripts/build-dragon-art.mjs'],
+    summary: 'Số liệu của boss Thanh Mộc Giao Long: cỡ rồng, độ uốn, đường bay, động tác ra đòn, hiệu ứng uy áp, tiếng gầm, trời giông, và số đo các phần hình.',
+    tweaks: ['Dài và dày: length, thickness.', 'Uốn nhiều hay ít: weave. Vào cua gắt hay mềm: turnRate, turnEase. Nhấp nhô: bob, hover.', 'Đường bay: orbitRadius, orbitTime, sweepAngles. Tốc độ thật là moveSpeed trong enemies.json.', 'Động tác vào sân và từng đòn trong SERPENT_MOVES: arrival, coil, whip, dive. Thân dày bao nhiêu khi trúng đòn: hit.', 'Uy áp trong SERPENT_AURA: khói storm, mây cloud, đợt sét lớn lightning, sét thường trực arcs, mắt eyes, bụi dust, lá leaves, màu thân bodyTint.', 'Tiếng gầm trong SERPENT_ROAR: bao lâu một lần rest, ngẩng cao lift, sóng khí waves và rings, rung shake, Long Châu orb.', 'Trời giông trong SERPENT_STORM: tối bao nhiêu light và scenery, màu tint và sky, chớp xa flash.'],
+    related: ['src/engine/entities/SerpentAura.ts', 'src/engine/entities/SerpentDragon.ts', 'src/engine/systems/SerpentBossSystem.ts', 'src/engine/sandbox/SerpentStorm.ts', 'scripts/build-dragon-art.mjs'],
   },
   'src/data/baguaStrike.ts': {
     summary: 'Chỉ số của Bát Hoang Lục Hợp, Duy Ngã Độc Tôn, chiêu dịch chuyển tám góc, một trong bốn chiêu chọn được cho phím E và R.',
@@ -690,13 +704,18 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/enemies.ts', 'src/engine/entities/EnemyRenderer.ts', 'src/engine/systems/SpawnSystem.ts'],
   },
   'src/engine/entities/enemyPose.ts': {
-    summary: 'Chọn ô trong ảnh vẽ theo việc con quái đang làm: đi, lấy đà, lao, vận chiêu, choáng, gầm.',
-    tweaks: ['Thứ tự ưu tiên giữa các dáng: hàm poseFrame.'],
+    summary: 'Chọn ô trong ảnh vẽ theo việc con quái đang làm: đi, đứng, lấy đà, lao, dậm đất, đáp đất, vận chiêu, choáng, gầm.',
+    tweaks: ['Thứ tự ưu tiên giữa các dáng: hàm poseFrame.', 'Lúc dậm đất thì vươn lên sớm hay muộn: REAR_FROM.'],
     related: ['src/data/enemySprites.ts', 'src/engine/entities/EnemyRenderer.ts', 'src/engine/entities/Enemy.ts'],
   },
+  'src/engine/entities/FootRing.ts': {
+    summary: 'Vẽ một vòng sáng trên sàn dưới chân, lo nhịp sáng, xoay và hiện dần. Dùng chung cho người chơi, boss và người trong thôn.',
+    tweaks: ['Hình của từng kiểu vòng: PAINTERS.', 'Nằm cao hơn sàn bao nhiêu: HEIGHT. Hiện và tắt nhanh hay chậm: FADE_TIME.'],
+    related: ['src/data/footRings.ts', 'src/engine/character/ModularCharacterRig.ts', 'src/engine/entities/EnemyRenderer.ts', 'src/engine/sandbox/VillageScene.ts'],
+  },
   'src/engine/entities/EnemyRenderer.ts': {
-    summary: 'Vẽ cả bầy quái, mỗi loại một InstancedMesh, kèm bóng đổ đúng dáng và bóng tiếp xúc.',
-    tweaks: ['Độ đậm bóng dưới chân: BLOB_OPACITY.', 'Kiểu tan biến khi chết: FRAGMENT_DISSOLVE.'],
+    summary: 'Vẽ cả bầy quái, mỗi loại (và mỗi tinh anh có hình riêng) một InstancedMesh, kèm bóng đổ đúng dáng, bóng tiếp xúc và vòng sáng dưới chân boss.',
+    tweaks: ['Độ đậm bóng dưới chân: BLOB_OPACITY.', 'Kiểu tan biến khi chết: FRAGMENT_DISSOLVE.', 'Viền sáng của tinh anh dày hay mỏng trên ảnh vẽ: RIM_SHARE.'],
     related: ['src/engine/entities/Enemy.ts', 'src/engine/entities/enemyArt.ts'],
   },
   'src/engine/entities/EnemyHealthBars.ts': {
@@ -705,13 +724,13 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/entities/EnemyRenderer.ts', 'src/engine/entities/Enemy.ts', 'src/data/enemies.ts'],
   },
   'src/engine/entities/enemyPortraits.ts': {
-    summary: 'Cắt hình nhỏ của từng loại quái từ hình dùng trong trận, để bảng chọn map hiện.',
+    summary: 'Cắt hình nhỏ của từng loại quái và tinh anh có hình riêng từ hình dùng trong trận, để bảng chọn map hiện.',
     tweaks: ['Độ nét của hình: SIZE.'],
     related: ['src/engine/entities/enemyArt.ts', 'src/components/StageDialog.tsx'],
   },
   'src/engine/entities/enemyArt.ts': {
     summary: 'Vẽ pixel art bốn frame di chuyển cho từng loại quái rồi đưa vào AssetRegistry với key enemy/<id>.',
-    tweaks: ['Hình của từng loại: AM_HON, DOC_CHU, THACH_MA, CUU_U_YEU_VUONG. Yêu Lang và Yêu Lang Vương chung hàm drawWolf, khác bảng màu và scale.', 'Thay bằng ảnh PNG: AssetRegistry.loadSpriteSheet, ảnh một hàng và quay mặt sang phải.'],
+    tweaks: ['Hình của từng loại: AM_HON, DOC_CHU, THACH_MA, CUU_U_YEU_VUONG. Yêu Lang và Yêu Lang Vương chung hàm drawWolf, khác bảng màu và scale.', 'Hình riêng của tinh anh: CHAMPION_ART. Không có thì dùng hình của con gốc.', 'Thay bằng ảnh PNG: AssetRegistry.loadSpriteSheet, ảnh một hàng và quay mặt sang phải.'],
     related: ['src/data/enemies.ts', 'src/engine/core/AssetRegistry.ts', 'src/engine/character/CharacterPartsFactory.ts'],
   },
   'src/engine/entities/dragonArt.ts': {
@@ -719,10 +738,24 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Màu rồng: các hằng số màu ở đầu file.', 'Hình từng bộ phận: paintDragonHead, paintDragonBody, paintDragonLeg, paintDragonTail.'],
     related: ['src/engine/systems/DragonSystem.ts'],
   },
+  'src/engine/entities/SerpentFlight.ts': {
+    summary: 'Đường bay của boss rồng: bay lượn, từ mây sà xuống, động tác của từng đòn, và chỗ của cả thân để tính trúng đòn.',
+    tweaks: ['Số liệu nằm ở SERPENT_DRAGON và SERPENT_MOVES trong serpentDragon.ts.', 'Vòng bay dẹt và lệch lên trên: ORBIT_DEPTH, ORBIT_SHIFT.', 'Tránh cột: AVOID_RADIUS, AVOID_STRENGTH.', 'Dáng thon của thân: bodyWidthAt.'],
+    related: ['src/engine/entities/SerpentTrail.ts', 'src/engine/entities/SerpentDragon.ts', 'src/engine/systems/SerpentBossSystem.ts', 'src/engine/systems/CombatSystem.ts', 'src/data/serpentDragon.ts'],
+  },
+  'src/engine/entities/SerpentScars.ts': {
+    summary: 'Vệt sét còn đọng trên sàn sau mỗi lượt lao của Cửu Thiên Giáng Long: chỗ, thời gian còn lại và ai đang giẫm vào. Không có hình.',
+    tweaks: ['Rộng, lâu, sát thương: trailWidth, trailTime, trailDamage của skyFall trong enemies.json.', 'Hình: SERPENT_AURA.scar trong serpentDragon.ts.', 'Số vệt cùng lúc: SCAR_COUNT.'],
+  },
+  'src/engine/entities/SerpentOrb.ts': {
+    summary: 'Long Châu của boss rồng: trước miệng rồng, nhả xuống sân, có máu riêng, vỡ rồi mọc lại. Chỉ giữ trạng thái, không có hình.',
+    tweaks: ['Cỡ, độ cao, thời gian bay về và mọc lại: SERPENT_MOVES.orb trong serpentDragon.ts.', 'Máu và thời gian choáng: orbHp, stun của orbLink trong enemies.json.'],
+    related: ['src/engine/systems/serpentSpecials.ts', 'src/engine/systems/SerpentBossSystem.ts', 'src/engine/entities/SerpentDragon.ts', 'src/engine/systems/CombatSystem.ts'],
+  },
   'src/engine/entities/SerpentDragon.ts': {
-    summary: 'Vẽ Thanh Mộc Giao Long: thân là nửa ống uốn theo vết của đầu và lăn quanh trục khi đổi hướng, kèm vây, đầu, chân, mây, Long Châu và bóng.',
-    tweaks: ['Vị trí chân và mây: LEGS, CLOUDS.', 'Thân lăn gắt hay từ từ khi đổi hướng: ROLL_RANGE.', 'Đầu xoay: headTurnTime trong serpentDragon.ts, độ phồng HEAD_DEPTH, ngưỡng đổi bên FLIP_DEADZONE.', 'Long Châu to nhỏ, xa gần: ORB_SCALE, ORB_REACH.', 'Dáng thon của thân: widthAt.', 'Bóng đậm và rộng: BLOB_OPACITY, BLOB_SPREAD.'],
-    related: ['src/engine/entities/SerpentAura.ts', 'src/engine/entities/SerpentTrail.ts', 'src/data/serpentDragon.ts', 'src/engine/sandbox/SerpentPreview.ts'],
+    summary: 'Vẽ Thanh Mộc Giao Long: thân là nửa ống uốn theo vết của đầu và lăn quanh trục khi đổi hướng, kèm vây, đầu, chân, mây, Long Châu và bóng. Nổi giận thì da nứt sáng đỏ cam.',
+    tweaks: ['Vị trí chân và mây: LEGS, CLOUDS.', 'Thân lăn gắt hay từ từ khi đổi hướng: ROLL_RANGE.', 'Đầu xoay: headTurnTime trong serpentDragon.ts, độ phồng HEAD_DEPTH, ngưỡng đổi bên FLIP_DEADZONE.', 'Long Châu to nhỏ, xa gần: ORB_SCALE, ORB_REACH.', 'Bóng đậm và rộng: BLOB_OPACITY, BLOB_SPREAD.', 'Vết nứt lúc nổi giận: SERPENT_AURA.rage, hình vết nứt ở CRACK_FUNCTIONS và FRAGMENT_CRACKS.'],
+    related: ['src/engine/entities/SerpentAura.ts', 'src/engine/entities/SerpentTrail.ts', 'src/data/serpentDragon.ts', 'src/engine/systems/SerpentBossSystem.ts'],
   },
   'src/engine/entities/SerpentAura.ts': {
     summary: 'Uy áp quanh rồng: khói giông, tia sét luôn quấn quanh thân, đợt sét lớn chạy từ đuôi lên đầu, mắt rực lửa kéo vệt sáng, bụi và lá cuốn theo đường bay, sóng khí và Long Châu loé lúc gầm.',
@@ -1006,6 +1039,16 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Số hướng: INDICATOR_SECTORS. Đổi thì sửa cả ARROWS trong CombatOverlay.tsx.'],
     related: ['src/components/CombatOverlay.tsx', 'src/engine/sandbox/SandboxEngine.ts'],
   },
+  'src/engine/systems/SerpentBossSystem.ts': {
+    summary: 'Đưa boss Thanh Mộc Giao Long vào trận: tải hình khi vào ải có nó, gắn đường bay, vẽ, gầm, trời giông, thân siết thành tường và cảnh tan biến.',
+    tweaks: ['Số liệu nằm ở SERPENT_MOVES và SERPENT_ROAR trong serpentDragon.ts, máu và sát thương ở enemies.json.', 'Đặt boss ở ải nào: boss trong STAGES của stages.ts.', 'Chỉ gầm khi bay ngang màn hình: ROAR_FACING. Bụi dọc đường bóng dưới sàn: BURROW_GAP.'],
+    related: ['src/engine/entities/SerpentFlight.ts', 'src/engine/entities/SerpentDragon.ts', 'src/engine/systems/serpentSpecials.ts', 'src/engine/sandbox/SerpentStorm.ts', 'src/data/serpentDragon.ts'],
+  },
+  'src/engine/systems/serpentSpecials.ts': {
+    summary: 'Sáu đòn của boss rồng: Bàn Long Tỏa (cuộn siết rồi nổ hai nhịp), Thần Long Bãi Vĩ (quật đuôi đi rồi về), Tiềm Uyên (lặn, rình, vọt lên hai lần), Long Uy Chấn Thiên (sóng gầm chỉ đỡ được), Long Châu Dẫn Lôi (tia sét quét khắp sân, đánh vỡ ngọc thì rồng choáng), Cửu Thiên Giáng Long (tuyệt kỹ lao cắt qua sân).',
+    tweaks: ['Thời gian, bán kính, sát thương: specials của thanh_moc_giao_long trong enemies.json.', 'Chỗ cắm xuống của cú vọt: LEAP_EDGE, LEAP_MIN.', 'Chỗ Long Châu rơi: ORB_DISTANCE, ORB_EDGE.', 'Các lượt lao của tuyệt kỹ: RUN_SPEEDUP, RUN_TURN. Làn đỏ khoá sớm hay muộn: lock của skyFall trong enemies.json, loé sáng LOCK_FLASH.'],
+    related: ['src/engine/systems/enemySpecials.ts', 'src/engine/entities/SerpentFlight.ts', 'src/data/enemies.ts'],
+  },
   'src/engine/systems/DamageLedger.ts': {
     summary: 'Cộng dồn sát thương thật của ván theo nguồn, cho bảng tổng kết.',
     related: ['src/engine/systems/CombatSystem.ts', 'src/data/skills.ts', 'src/components/DamageTable.tsx'],
@@ -1060,15 +1103,10 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Cỡ sân, cột, nhà, cỡ trận đồ không nằm ở đây mà ở arenas.ts.', 'Hoạ tiết của sân dự phòng. Sàn: paintFloor. Trận đồ giữa sân: paintMedallion. Đá của tường và cột: paintMossyStone.', 'Nền đất ngoài sân: GROUND_SIZE, paintGround. Quái nhảy qua tường cao bao nhiêu: WALL_HOP_HEIGHT.', 'Mạng đứng bao lâu thì coi như tải hỏng: LOAD_TIMEOUT.'],
     related: ['src/data/arenas.ts', 'src/engine/sandbox/arenaModel.ts', 'src/engine/sandbox/SandboxEngine.ts'],
   },
-  'src/engine/sandbox/SerpentPreview.ts': {
-    summary: 'Bản bay thử của Thanh Mộc Giao Long, bật từ bảng Debug: lái rồng lượn quanh người chơi, lao cắt qua sân, lâu lâu ngẩng đầu gầm. Không gây và không nhận sát thương.',
-    tweaks: ['Số liệu bay nằm ở SERPENT_DRAGON trong serpentDragon.ts.', 'Vòng bay dẹt và lệch lên trên: ORBIT_DEPTH, ORBIT_SHIFT.', 'Tránh cột: AVOID_RADIUS, AVOID_STRENGTH.', 'Nhịp gầm: SERPENT_ROAR trong serpentDragon.ts. Chỉ gầm khi bay ngang màn hình: ROAR_FACING.'],
-    related: ['src/engine/entities/SerpentDragon.ts', 'src/engine/sandbox/SerpentStorm.ts', 'src/data/serpentDragon.ts', 'src/components/DebugPanel.tsx'],
-  },
   'src/engine/sandbox/SerpentStorm.ts': {
     summary: 'Nhịp của trời giông khi rồng có mặt: tối dần, chớp xa nháy hai nhịp, rồi tiếng sấm tới sau.',
     tweaks: ['Số liệu nằm ở SERPENT_STORM trong serpentDragon.ts.', 'Kiểu nháy của chớp: PULSES, DECAY.'],
-    related: ['src/engine/sandbox/SkyMood.ts', 'src/engine/sandbox/SerpentPreview.ts', 'src/data/serpentDragon.ts'],
+    related: ['src/engine/sandbox/SkyMood.ts', 'src/engine/systems/SerpentBossSystem.ts', 'src/data/serpentDragon.ts'],
   },
   'src/engine/sandbox/SkyMood.ts': {
     summary: 'Nơi duy nhất làm trời tối giữa ván: gộp mưa của Hoán Vũ và giông của rồng rồi chỉnh đèn, màu trời, sương, độ sáng của sân.',
@@ -1274,6 +1312,15 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Lệnh npm run sprites:actions: xoá nền xanh lá của các ảnh động tác vẽ riêng (chạy, đứng, chém, đỡ, trúng đòn, tung chiêu), tạo nhịp thở cho dáng đứng và đỡ, rồi ghép thành sprite sheet của một nhân vật.',
     tweaks: ['Người to hay nhỏ hơn: --run-height, --stand-height và --guard-height.', 'Chân bước nhanh hay chậm: FPS.MOVE, chỉnh theo moveSpeed của preset để chân không trượt.', 'Nhịp thở và độ lay của dải băng đầu: IDLE, GUARD.'],
     related: ['src/engine/character/SpriteSheetRig.ts', 'src/data/characterConfig.ts', 'scripts/browser.mjs'],
+  },
+  'scripts/figure-art.mjs': {
+    summary: 'Phần xử lý ảnh dùng chung khi ghép sprite: xoá nền xanh lá, tách từng người trong bảng, uốn nhịp thở và ghép thân trên của ô này lên chân của ô kia.',
+    related: ['scripts/build-action-sheet.mjs', 'scripts/build-pose-sheet.mjs'],
+  },
+  'scripts/build-pose-sheet.mjs': {
+    summary: 'Lệnh npm run sprites:poses: ghép ảnh dáng nền xanh lá của người cha, bầy sói (Yêu Lang, Huyết Lang Vương, Yêu Lang Vương) và Cửu U Yêu Vương thành bảng dáng webp.',
+    tweaks: ['Lấy ô nào, to bao nhiêu, thở mạnh hay nhẹ của từng con: RECIPES.', 'Màu lông Yêu Lang đậm hay nhạt: tham số tone của hàm wolf.', 'Nhịp vung tay lúc đi của Cửu U Yêu Vương: cuuUWalk.'],
+    related: ['scripts/figure-art.mjs', 'src/data/enemySprites.ts', 'src/data/story.ts'],
   },
   'scripts/build-story-art.mjs': {
     summary: 'Xử lý ảnh truyện: cảnh phim, chân dung và bảng dáng NPC thành webp trong public/assets/.',
