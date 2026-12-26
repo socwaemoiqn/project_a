@@ -99,6 +99,8 @@ export interface SpriteSheetData {
   frameWidth: number;
   frameHeight: number;
   animations: Readonly<Record<CharacterState, SpriteClip>>;
+  /** Tâm người của từng ô theo bề ngang, 0..1. Bỏ trống, hoặc ô ghi null, thì tự đo từ nửa dưới của hình. */
+  anchors?: readonly (number | null)[];
 }
 
 /** Thay cho phần bị thiếu hoặc sai trong `spritesheet.json`. */

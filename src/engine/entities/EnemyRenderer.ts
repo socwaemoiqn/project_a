@@ -266,7 +266,8 @@ function injectSprite(shader: { vertexShader: string; fragmentShader: string }):
     .replace('#include <map_fragment>', `#include <map_fragment>\n${FRAGMENT_DISSOLVE}`);
 }
 
-function createBlobTexture(): THREE.CanvasTexture {
+/** Đốm tròn mờ dần ra mép, dùng làm bóng tiếp xúc. Bên gọi tự dispose. */
+export function createBlobTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 64;
   const ctx = canvas.getContext('2d');

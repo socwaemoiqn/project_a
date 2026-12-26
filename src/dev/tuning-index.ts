@@ -27,6 +27,7 @@ const SKILL_NUMBERS = 'src/data/skills.json';
 const UPGRADE_DATA = 'src/data/upgrades.ts';
 const ITEM_DATA = 'src/data/items.ts';
 const DRAGON = 'src/data/dragonPalm.ts';
+const SERPENT = 'src/data/serpentDragon.ts';
 const BAGUA = 'src/data/baguaStrike.ts';
 const FREEZE = 'src/data/freezeSpell.ts';
 const RAIN = 'src/data/rainSpell.ts';
@@ -180,6 +181,8 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Boss', goal: 'Bộ số chung khi nổi giận: gầm bao lâu, đẩy lùi, đi và ra đòn nhanh hơn, to và đỏ thêm, lửa bốc', file: ENEMY_DATA, symbols: ['PHASE_DEFAULTS', 'MIN_FUSE'], note: 'speed là di chuyển, tempo là thi triển, flight là đạn và cú lao, cooldown nhỏ hơn là hồi nhanh hơn. MIN_FUSE giữ vòng nổ không quá ngắn. Dùng cho mọi boss. Boss nào muốn khác thì ghi đè trong phases của nó.' },
   { group: 'Boss', goal: 'Yêu Vương nổi giận ở mốc máu nào, và Cửu U Huyết Trận', file: ENEMY_NUMBERS, symbols: ['enemies.cuu_u_yeu_vuong.phases'], note: 'Thêm phần tử là thêm giai đoạn, hpRatio giảm dần. Huyết Trận chạy bộ né được khi quãng đi trong fuse giây lớn hơn scatter + radius.' },
   { group: 'Boss', goal: 'Tuyệt kỹ Cửu U Diệt Thế: ở mốc máu nào, bao lâu, nhịp ra đòn, sát thương, kiệt sức', file: ENEMY_NUMBERS, symbols: ['enemies.cuu_u_yeu_vuong.phases'], note: 'Trường frenzy của từng giai đoạn: duration, beat, damage, rest. Hiện có ở mốc 50% và 25%. Quái nào có phases cũng thêm được.' },
+  { group: 'Boss', goal: 'Rồng bay thử: dài, dày, uốn, đường bay', file: SERPENT, symbols: ['SERPENT_DRAGON', 'SERPENT_ART'], note: 'Bật bằng ô Rồng bay thử trong bảng Debug. Chưa phải boss thật.' },
+  { group: 'Boss', goal: 'Uy áp quanh rồng: khói, sét, mắt, bụi, lá', file: SERPENT, symbols: ['SERPENT_AURA'], note: 'Không dùng màu đỏ, vì đỏ là màu báo đòn đánh.' },
   { group: 'Boss', goal: 'Phản đạn mạnh, nhanh và xuyên bao nhiêu con', file: ENEMY_DATA, symbols: ['HORDE_COMBAT.reflect'], note: 'damage và speed nhân với chỉ số gốc của viên đạn.' },
   { group: 'Boss', goal: 'Chữ cảnh báo bao lâu, rơi cách bao xa, kết thúc chậm bao lâu', file: STAGE_DATA, symbols: ['BOSS_FLOW'] },
   { group: 'Boss', goal: 'Ảnh vẽ của boss: to nhỏ, ô nào là dáng nào, đỏ lên bao nhiêu khi nổi giận', file: 'src/data/enemySprites.ts', symbols: ['ENEMY_SPRITES'], note: 'Xoá mục của một con thì nó về hình pixel.' },

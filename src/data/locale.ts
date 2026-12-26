@@ -112,6 +112,7 @@ export interface Strings {
   summonChampion: string;
   takePact: string;
   immortal: string;
+  serpentPreview: string;
   states: Record<TriggerAction, string>;
   presets: Record<PresetId, string>;
   hp: string;
@@ -393,6 +394,7 @@ const vi: Strings = {
   summonChampion: 'Gọi tinh anh',
   takePact: 'Lấy Thẻ Nghịch Thiên',
   immortal: 'Bất tử',
+  serpentPreview: 'Rồng bay thử',
   states: {
     IDLE: 'Đứng yên',
     MOVE: 'Di chuyển',
@@ -714,6 +716,7 @@ const en: Strings = {
   summonChampion: 'Summon a champion',
   takePact: 'Take a Defiance card',
   immortal: 'Immortal',
+  serpentPreview: 'Dragon flight test',
   states: {
     IDLE: 'Idle',
     MOVE: 'Move',

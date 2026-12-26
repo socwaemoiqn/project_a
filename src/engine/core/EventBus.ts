@@ -144,6 +144,8 @@ export interface EngineEvents {
   /** Hình nhỏ của từng loại quái, dạng data URL. Gửi một lần khi ảnh đã tải xong. */
   'portraits:change': Readonly<Record<EnemyId, string>>;
   'immortal:change': { isImmortal: boolean };
+  /** Rồng Thanh Mộc Giao Long bay thử đang bật hay không. */
+  'serpent:change': { isActive: boolean };
   /** Số vòng rồng của Giáng Long Chưởng bay quanh nhân vật. */
   'dragon-turns:change': { turns: number };
   'camera:change': CameraSettings;
@@ -240,6 +242,8 @@ export interface EngineEvents {
   'cmd:pact': Record<string, never>;
   /** Cạn máu thì đầy lại chứ không thua, dùng để thử. */
   'cmd:immortal': { isImmortal: boolean };
+  /** Thả hoặc cất rồng Thanh Mộc Giao Long bay thử, chỉ để xem hình. */
+  'cmd:serpent': { isActive: boolean };
   /** Cộng đủ XP để lên một cấp, dùng để thử. */
   'cmd:level-up': Record<string, never>;
   /** Đổi số vòng rồng bay quanh nhân vật từ lần tung chiêu sau, dùng để thử. */
