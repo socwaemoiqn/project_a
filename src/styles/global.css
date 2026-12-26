@@ -4264,7 +4264,8 @@ input[type='range'] {
   animation: cards-ready 1.4s ease-in-out infinite;
 }
 
-.battle-cards .slot-level {
+.battle-cards .slot-level,
+.battle-action .slot-level {
   top: 1px;
   bottom: auto;
 }
@@ -4402,7 +4403,8 @@ li.battle-slot:not([data-skill]) {
   border-color: var(--line);
 }
 
-[data-action='slam'] { --icon: #c4a4ff; }
+[data-action='slam'] { --icon: #ffc06a; }
+[data-action='sword'] { --icon: #f4ecc4; }
 [data-action='dragon'] { --icon: #5ff0be; }
 [data-action='bagua'] { --icon: #f0c763; }
 [data-action='freeze'] { --icon: #a6ffe6; }
@@ -4429,6 +4431,12 @@ li.battle-slot:not([data-skill]) {
   --icon: #ff7a66;
   border-color: #c8412f;
   box-shadow: 0 0 8px rgb(232 67 60 / 60%), inset 0 0 8px rgb(0 0 0 / 70%);
+}
+
+/* Bất Khuất Quyền đang mạnh hơn vì mất máu: càng thấp máu càng sáng. */
+.battle-action[data-fury] {
+  border-color: color-mix(in srgb, #ffc06a calc(var(--fury) * 100%), var(--line));
+  box-shadow: 0 0 calc(4px + var(--fury) * 12px) rgb(255 176 72 / calc(30% + var(--fury) * 60%)), inset 0 0 8px rgb(0 0 0 / 70%);
 }
 
 .battle-action:not([data-locked]):hover {

@@ -8,8 +8,8 @@ export type CharacterState = 'IDLE' | 'MOVE' | 'ATTACK' | 'BLOCK' | 'HIT' | 'CAS
 export type CharacterSubState = 'NONE' | 'BLOCK_IMPACT';
 /** Mọi thứ inspector có thể kích hoạt: tất cả trạng thái, cộng thêm sub-state của BLOCK. */
 export type TriggerAction = CharacterState | 'BLOCK_IMPACT';
-/** `swordCultivator` là Kiếm Tu, `spellCultivator` là Pháp Tu, `phamNhan` là Phàm Nhân, `bachBao` là Bạch Bào, `hacBao` là Hắc Bào (ba nhân vật sau dùng sprite sheet). */
-export type PresetId = 'swordCultivator' | 'spellCultivator' | 'phamNhan' | 'bachBao' | 'hacBao';
+/** Các skin của nhân vật chính, đều dùng sprite sheet: `phamNhan` là Phàm Nhân, `bachBao` là Bạch Bào, `hacBao` là Hắc Bào. */
+export type PresetId = 'phamNhan' | 'bachBao' | 'hacBao';
 
 /** Số lớn hơn thắng. Một trạng thái chỉ bị ngắt bởi trạng thái có ưu tiên cao hơn hẳn. */
 export const STATE_PRIORITY: Readonly<Record<CharacterState, number>> = {
@@ -80,7 +80,7 @@ export interface WeaponPreset {
   halfArc: number;
   damage: number;
   slashColor: number;
-  /** `cooldown` tính bằng giây từ lúc chiêu nổ. Chiêu bị ngắt khi còn đang niệm thì không phải hồi. */
+  /** Bất Khuất Quyền, chiêu Q. `damage` là sát thương lúc đầy máu, phần cộng thêm khi máu thấp ở unyieldingFist.ts. `cooldown` tính bằng giây từ lúc chiêu nổ. Chiêu bị ngắt khi còn đang niệm thì không phải hồi. */
   slam: { radius: number; damage: number; cooldown: number; color: number };
 }
 
@@ -150,42 +150,6 @@ export interface CharacterPreset {
 }
 
 export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
-  swordCultivator: {
-    id: 'swordCultivator',
-    maxHp: 120,
-    moveSpeed: 4.2,
-    radius: 0.36,
-    attackMoveFactor: 0.35,
-    blockMoveFactor: 0.4,
-    blockReduction: 0.9,
-    iFrames: 0.6,
-    guardColor: 0x4fe3f2,
-    weapon: {
-      reach: 1.9,
-      halfArc: 1.15,
-      damage: 14,
-      slashColor: 0x5cecff,
-      slam: { radius: 3.2, damage: 40, cooldown: 4.5, color: 0xffb23a },
-    },
-  },
-  spellCultivator: {
-    id: 'spellCultivator',
-    maxHp: 100,
-    moveSpeed: 4.6,
-    radius: 0.34,
-    attackMoveFactor: 0.45,
-    blockMoveFactor: 0.45,
-    blockReduction: 0.9,
-    iFrames: 0.6,
-    guardColor: 0xffa62b,
-    weapon: {
-      reach: 2.1,
-      halfArc: 1.0,
-      damage: 12,
-      slashColor: 0x9348ff,
-      slam: { radius: 3.8, damage: 55, cooldown: 5, color: 0xff9f2e },
-    },
-  },
   phamNhan: {
     id: 'phamNhan',
     maxHp: 100,

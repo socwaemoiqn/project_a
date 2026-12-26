@@ -1,20 +1,21 @@
 /**
  * @file HUD ở giữa mép dưới: cầu máu, cầu linh lực, cấp độ, thanh XP, ô kỹ năng đặc biệt, ô kỹ năng thường và ô thẻ chờ (phím F).
  * Chỉ hiện trên máy có chuột; cảm ứng dùng `ActionPad` và `ProgressHUD`. Phím chiêu đổi ở `InputManager` thì sửa cả `listSlots`.
- * Ô E và R hiện hai chiêu người chơi mang theo, lấy từ `loadout:change`. Rê chuột vào ô thì hiện mô tả bằng `SkillInfo`, nếu bật trong Cài đặt.
+ * Ô Q ghi phần sát thương cộng thêm của Bất Khuất Quyền theo máu đã mất. Ô E và R hiện hai chiêu người chơi mang theo, lấy từ `loadout:change`. Rê chuột vào ô thì hiện mô tả bằng `SkillInfo`, nếu bật trong Cài đặt.
  */
-import { useEffect, useRef, useState, type PointerEvent, type SyntheticEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type SyntheticEvent } from 'react';
 import { DASH, GUARD, LOW_HP_RATIO, type PresetId } from '../data/characterConfig';
 import type { Strings } from '../data/locale';
 import {
   DEFAULT_LOADOUT, SKILL_IDS, SKILL_SLOTS, SKILLS, SPECIAL_SKILL_IDS, SPECIAL_SLOT_LEVELS, type SkillId, type SpecialLoadout,
 } from '../data/skills';
 import { CARD_BATCH } from '../data/upgrades';
+import { fistBonus, UNYIELDING_FIST } from '../data/unyieldingFist';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { InputManager } from '../engine/core/InputManager';
 import { keepGameFocus } from './GameHUD';
 import { ActionIcon } from './actionIcons';
-import { ActionInfo, InfoBody, nameOfAction, SkillInfo, type BarAction } from './SkillInfo';
+import { ActionInfo, InfoBody, SkillInfo, type BarAction } from './SkillInfo';
 import { UpgradeIcon } from './upgradeIcons';
 import { useSettings } from './useSettings';
 
@@ -134,6 +135,9 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
     if (event.button === 0) input?.press(action);
   };
   const level = progress?.level ?? 1;
+  // Bất Khuất Quyền mạnh dần khi mất máu: ô sáng lên và ghi phần sát thương cộng thêm.
+  const bonus = fistBonus(health.hp / health.maxHp);
+  const isFurious = bonus >= UNYIELDING_FIST.showFrom;
   // Kỹ năng có trước đứng trước, ô chưa có để trống.
   const slots = listSlots(loadout);
   const cards = progress?.pendingCards ?? 0;
@@ -161,7 +165,7 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
         <div className="battle-slots">
           {slots.map(({ action, label, keys, unlockLevel }) => {
             const isLocked = level < unlockLevel;
-            const name = nameOfAction(action, preset, strings);
+            const name = strings[action];
             return (
               <button
                 key={action}
@@ -170,6 +174,8 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
                 className="battle-slot battle-action"
                 data-action={action}
                 data-locked={isLocked || undefined}
+                data-fury={(action === 'slam' && isFurious) || undefined}
+                style={action === 'slam' ? { '--fury': (bonus / UNYIELDING_FIST.maxBonus).toFixed(2) } as CSSProperties : undefined}
                 aria-disabled={isLocked}
                 aria-label={isLocked ? `${name}, ${strings.unlocksAt} ${unlockLevel}` : `${name} (${keys})`}
                 {...hoverProps({ kind: 'action', id: action })}
@@ -181,6 +187,7 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
                 <ActionIcon id={action} />
                 <span className="slot-sweep" />
                 <span ref={(element) => { actionTexts.current[action] = element; }} className="slot-seconds" aria-hidden="true" />
+                {action === 'slam' && isFurious && <span className="slot-level">+{Math.round(bonus * 100)}%</span>}
                 <kbd>{isLocked ? `${strings.level} ${unlockLevel}` : label}</kbd>
               </button>
             );

@@ -24,7 +24,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
 
   'src/data/characterConfig.ts': {
-    summary: 'Toàn bộ số cân bằng của nhân vật, đòn chém, chiêu riêng, hình nộm và thời lượng đòn đánh.',
+    summary: 'Toàn bộ số cân bằng của nhân vật, đòn chém, chiêu Q, hình nộm và thời lượng đòn đánh.',
     tweaks: [
       'Máu, tốc độ, đỡ đòn, bất tử sau khi trúng đòn: CHARACTER_PRESETS.',
       'Tầm đánh, góc đánh, sát thương, chiêu: trường weapon của từng preset.',
@@ -216,8 +216,18 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Mức mặc định và khoảng của thanh trượt: SETTING_RANGES.', 'Số ô lưu: SAVE_SLOTS.', 'Đổi bề ngang của BattleBar thì sửa HUD_WIDTH theo.', 'Thêm một cài đặt: thêm vào Settings, DEFAULT_SETTINGS, rồi sanitizeSettings trong SaveStore.ts.'],
     related: ['src/engine/core/SaveStore.ts', 'src/components/SettingsDialog.tsx', 'src/data/locale.ts'],
   },
+  'src/data/swordStrike.ts': {
+    summary: 'Chỉ số của Nhất Kiếm Trảm, chiêu có sẵn ở phím E: đường kiếm khí bay thẳng, xuyên qua quái.',
+    tweaks: ['Hồi chiêu: cooldown.', 'Sát thương và đẩy lùi: damage, knockback.', 'Bay xa, nhanh, rộng: distance, speed, radius.', 'Màu: color.'],
+    related: ['src/engine/systems/SwordStrikeSystem.ts', 'src/components/specialInfo.ts'],
+  },
+  'src/data/unyieldingFist.ts': {
+    summary: 'Bất Khuất Quyền mạnh thêm bao nhiêu khi mất máu, và mức trần.',
+    tweaks: ['Trần của phần cộng thêm: maxBonus. Còn bao nhiêu máu thì được cộng hết: fullAt.', 'Từ mức nào thì ô chiêu ghi số và tay phát sáng: showFrom.', 'Sát thương gốc, bán kính, hồi chiêu: weapon.slam trong characterConfig.ts.'],
+    related: ['src/data/characterConfig.ts', 'src/engine/sandbox/PlayerActions.ts', 'src/components/BattleBar.tsx', 'src/components/specialInfo.ts'],
+  },
   'src/data/dragonPalm.ts': {
-    summary: 'Chỉ số của Giáng Long Chưởng, chiêu rồng dùng chung cho mọi nhân vật, là một trong bốn chiêu chọn được cho phím E và R.',
+    summary: 'Chỉ số của Giáng Long Chưởng, chiêu rồng dùng chung cho mọi nhân vật, là một trong năm chiêu chọn được cho phím E và R.',
     tweaks: ['Số vòng xoay quanh nhân vật, bán kính, tốc độ và sát thương lúc xoay: orbit. Thử nhanh bằng thanh kéo trong bảng Debug, khoảng kéo ở DRAGON_TURNS.', 'Bay xa, nhanh, uốn rộng: distance, speed, sway, wavelength.', 'Sát thương khi xuyên và khi nổ: pierce, blast.', 'Hồi chiêu: cooldown.'],
     related: ['src/engine/systems/DragonSystem.ts', 'src/engine/entities/dragonArt.ts'],
   },
@@ -536,7 +546,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/components/SkillTitles.tsx': {
     summary: 'Tên chiêu lúc thi triển: chiêu thường hiện trên đầu nhân vật, Bát Hoang Lục Hợp hiện chữ lớn.',
-    tweaks: ['Tên chiêu: slams, dragon, baguaVerses trong locale.ts.', 'Màu, cỡ chữ, vị trí và thời gian hiện: .skill-title, .skill-verse trong global.css.', 'Độ cao so với nhân vật: TITLE_HEIGHT trong SandboxEngine.ts.'],
+    tweaks: ['Tên chiêu: slam, sword, dragon, baguaVerses trong locale.ts.', 'Màu, cỡ chữ, vị trí và thời gian hiện: .skill-title, .skill-verse trong global.css.', 'Độ cao so với nhân vật: TITLE_HEIGHT trong SandboxEngine.ts.'],
     related: ['src/engine/sandbox/SandboxEngine.ts', 'src/data/locale.ts', 'src/styles/global.css'],
   },
   'src/components/VirtualJoystick.tsx': {
@@ -570,8 +580,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   'src/engine/character/CharacterPartsFactory.ts': {
     summary: 'Vẽ pixel art cho từng bộ phận của nhân vật và hình nộm bằng code, rồi tạo mesh cho chúng.',
     tweaks: [
-      'Hình của Kiếm Tu và Pháp Tu: SWORD_CULTIVATOR, SPELL_CULTIVATOR. Hình dự phòng của Phàm Nhân: PHAM_NHAN.',
-      'Màu y phục: JADE_ROBE, VIOLET_ROBE, HEMP_ROBE.',
+      'Hình dự phòng khi thiếu sprite sheet: PHAM_NHAN (Hắc Bào dùng chung), BACH_BAO.',
+      'Màu y phục: JADE_ROBE, HEMP_ROBE.',
       'Dáng áo, đầu, tay áo, dải lụa dùng chung: robe, cultivatorHead, wideSleeve, silkCape, headbandTails.',
       'Hình nộm: DUMMY_ART.',
       'Cỡ của mọi nhân vật: PIXEL.',
@@ -615,7 +625,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/sandbox/LoadingFlow.ts', 'src/engine/core/AssetRegistry.ts'],
   },
   'src/engine/core/AssetRegistry.ts': {
-    summary: 'Giữ texture của từng bộ phận theo key như "swordCultivator/body". Cho phép thay hình vẽ bằng PNG hoặc sprite sheet khi đang chạy, và tải sprite sheet toàn thân kèm file JSON.',
+    summary: 'Giữ texture của từng bộ phận theo key như "phamNhan/body". Cho phép thay hình vẽ bằng PNG hoặc sprite sheet khi đang chạy, và tải sprite sheet toàn thân kèm file JSON.',
     tweaks: [
       'Thay một bộ phận bằng ảnh: gọi loadSpriteSheet, xem ví dụ trong JSDoc của class.',
       'Cách lọc ảnh của sprite sheet toàn thân: configureSheetTexture. Cách tìm bàn chân và mũi vũ khí trong ảnh: measureFrames.',
@@ -944,6 +954,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Hình và màu gốc: SWORD, SWORD_COLORS, WHEEL, WHEEL_COLORS, SOUL, SOUL_COLORS.', 'Bánh xe quay nhanh chậm: WHEEL_SPIN.', 'Thêm loại hình: thêm tên vào SkillSprite trong skills.ts rồi thêm mục vào ART.'],
     related: ['src/engine/entities/SpriteBatch.ts', 'src/data/skills.ts'],
   },
+  'src/engine/systems/SwordStrikeSystem.ts': {
+    summary: 'Nhất Kiếm Trảm: đường kiếm khí hình trăng khuyết bay thẳng, xuyên qua quái, để lại vệt sáng rồi tan.',
+    tweaks: ['Chỉ số nằm ở SWORD_STRIKE trong swordStrike.ts.', 'Độ cao, thời gian tan: FLY_HEIGHT, FADE_TIME. Vệt chỉ hướng đậm hay mờ: AIM_LANE_STRENGTH.', 'Hình lưỡi kiếm khí và vệt sáng: blade, wake.'],
+    related: ['src/data/swordStrike.ts', 'src/engine/systems/CombatSystem.ts', 'src/engine/sandbox/PlayerActions.ts'],
+  },
   'src/engine/systems/DragonSystem.ts': {
     summary: 'Giáng Long Chưởng: cho rồng xoắn từ thân người ra, xoay quanh nhân vật rồi bay uốn lượn, gây sát thương khi xuyên qua quái và nổ ở cuối đường.',
     tweaks: ['Chỉ số nằm ở DRAGON_PALM trong dragonPalm.ts.', 'Cỡ rồng: PIXEL, HALF_WIDTH. Quầng sáng: GLOW_WIDTH. Vị trí chân: LEGS.', 'Vệt chỉ hướng đậm hay mờ: AIM_LANE_STRENGTH.', 'Đoạn xoắn ra và đoạn nhập vào đường ngắm: SPIRAL_ANGLE, MERGE_DISTANCE.', 'Hiệu ứng nổ: VFXManager.dragonBlast.'],
@@ -1264,9 +1279,9 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/sandbox/VFXManager.ts', 'src/engine/sandbox/runFeedback.ts', 'src/data/stages.ts'],
   },
   'src/engine/sandbox/VFXManager.ts': {
-    summary: 'Mọi hiệu ứng hình ảnh: kiếm khí, tia lửa, sương khinh công, sóng xung kích, trận bát quái hộ thân, kim liên và vùng cảnh báo.',
+    summary: 'Mọi hiệu ứng hình ảnh: kiếm khí, tia lửa, sương khinh công, sóng xung kích, trận bát quái hộ thân và vùng cảnh báo.',
     tweaks: [
-      'Hiệu ứng tung chiêu: VFXManager.skillRelease.',
+      'Bất Khuất Quyền: VFXManager.fistQuake, lúc vận chiêu khi máu thấp: fistCharge.',
       'Hoạ tiết trận pháp và hoa sen: paintBaguaSeal, paintLotus.',
       'Kiếm khí bay xa, lâu: SLASH_TRAVEL, SLASH_TIME.',
       'Hiệu ứng trúng đòn: VFXManager.impact.',

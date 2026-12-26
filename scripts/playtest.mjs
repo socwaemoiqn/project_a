@@ -558,7 +558,7 @@ test('bảng chỉ số: Tab mở và đóng, số khớp với engine, ghi rõ 
   assert.match(await page.locator('.stats-section > .stats-origins').innerText(), /Cấp 2\/5 · \+24%/);
   // Ma Khu làm hồi chiêu lâu hơn nên phải đỏ, còn sát thương tăng thì xanh.
   await page.evaluate(() => { for (let i = 0; i < 2; i++) engine.bus.emit('cmd:pact', {}); engine.statSheet.set('pacts', [{ stat: 'cooldown', multiply: 1.2, from: 'ma_khu' }]); engine.run.emitProgress(); });
-  const slam = page.locator('.stats-list li', { hasText: 'Phá Thạch Quyền' });
+  const slam = page.locator('.stats-list li', { hasText: 'Bất Khuất Quyền' });
   await slam.locator('[data-tone="loss"]').waitFor();
   assert.equal(await slam.locator('[data-tone="gain"]').count(), 1);
   assert.match(await page.locator('.stats-tribulation').innerText(), /9 giây.*7 giây/s);
@@ -1597,8 +1597,7 @@ test('nhạc: đổi bản theo menu, trong màn và boss, nhỏ lại khi tạm
 });
 
 test('thắng: bảng sát thương khớp với máu quái đã mất, có kỷ lục', async (page) => {
-  await start(page);
-  await unlockSpecials(page);
+  await startWith(page, ['dragon', 'bagua']);
   await page.evaluate(() => {
     engine.player.invulnerable = 1e6;
     const { player, input, enemies } = engine;
@@ -1686,8 +1685,7 @@ test('đạn: trúng thì mất máu, đỡ thì giảm, lướt thì xuyên qua
 });
 
 test('ngắm: E và chuột trái theo con trỏ, U và J theo hướng đi, có vệt chỉ hướng lúc vận chưởng', async (page) => {
-  await start(page);
-  await unlockSpecials(page);
+  await startWith(page, ['dragon', 'bagua']);
   await page.evaluate(() => { engine.bus.emit('cmd:horde', { isEnabled: false }); });
   /** Trỏ chuột vào một điểm trên sàn cách nhân vật chừng này, tính bằng đúng camera của game. */
   const pointAt = async (x, z) => {
@@ -1882,8 +1880,7 @@ test('thanh máu quái: hiện khi trúng đòn mà còn sống, tự ẩn, boss
 });
 
 test('bát quái: qua đủ tám góc, bất tử, nổ một lần rồi về tâm, và hiện tên từng chiêu', async (page) => {
-  await start(page);
-  await unlockSpecials(page);
+  await startWith(page, ['dragon', 'bagua']);
   const run = await page.evaluate(() => {
     engine.bus.emit('cmd:horde', { isEnabled: false });
     const { player, bagua, input, combat } = engine;
@@ -1934,12 +1931,12 @@ test('bát quái: qua đủ tám góc, bất tử, nổ một lần rồi về t
   await page.waitForFunction(() => document.querySelector('.skill-title')?.textContent === 'Giáng Long Chưởng');
 });
 
-test('mở kỹ năng đặc biệt: rồng ở cấp 3, bát quái ở cấp 5, báo đúng một lần, chơi lại thì khoá lại', async (page) => {
+test('mở kỹ năng đặc biệt: kiếm khí ở cấp 3, bát quái ở cấp 5, báo đúng một lần, chơi lại thì khoá lại', async (page) => {
   await start(page);
   await page.evaluate(() => { engine.bus.emit('cmd:horde', { isEnabled: false }); });
   const locked = () => page.locator('.battle-action[data-locked]').evaluateAll((slots) => slots.map((slot) => slot.dataset.action));
   /** Bấm cả hai phím, trả về những chiêu đã vào hồi. */
-  const tryCast = () => page.evaluate(() => ['dragon', 'bagua'].filter((action) => {
+  const tryCast = () => page.evaluate(() => ['sword', 'bagua'].filter((action) => {
     engine.input.press(action);
     window.drive(3);
     return engine.player.cooldownOf(action) > 0;
@@ -1963,12 +1960,12 @@ test('mở kỹ năng đặc biệt: rồng ở cấp 3, bát quái ở cấp 5,
     await page.waitForFunction(() => !engine.run.isLevelingUp);
     return notes;
   };
-  assert.deepEqual(await locked(), ['dragon', 'bagua']);
+  assert.deepEqual(await locked(), ['sword', 'bagua']);
   assert.deepEqual(await tryCast(), []);
   assert.deepEqual(await levelUp(1), [[]]);
-  assert.deepEqual(await levelUp(1), [['Giáng Long Chưởng']]);
+  assert.deepEqual(await levelUp(1), [['Nhất Kiếm Trảm']]);
   assert.deepEqual(await locked(), ['bagua']);
-  assert.deepEqual(await tryCast(), ['dragon']);
+  assert.deepEqual(await tryCast(), ['sword']);
   // Lên hai cấp một lúc: chỉ báo ở lần chọn đầu.
   assert.deepEqual(await levelUp(2), [['Bát Hoang Lục Hợp'], []]);
   assert.deepEqual(await locked(), []);
@@ -1988,7 +1985,7 @@ test('HUD: Q, E, R và bấm ô đều tung chiêu, ô quét hồi chiêu, R kh�
   await cooling('slam');
   await idle();
   await page.keyboard.press('KeyE');
-  await cooling('dragon');
+  await cooling('sword');
   await idle();
   await page.keyboard.press('KeyR');
   await cooling('bagua');
@@ -2089,11 +2086,11 @@ test('mô tả và mẹo chơi: rê chuột hiện mô tả, chiêu vừa mở c
   await start(page);
   await page.evaluate(() => { engine.player.invulnerable = 1e6; engine.spawner.burst = () => {}; });
   // Mặc định tắt.
-  await page.locator('.battle-action[data-action="dragon"]').hover();
+  await page.locator('.battle-action[data-action="sword"]').hover();
   await page.waitForTimeout(100);
   assert.equal(await page.locator('.slot-info').count(), 0);
   await page.evaluate(() => engine.bus.emit('cmd:settings', { isInfoEnabled: true }));
-  assert.match(await page.locator('.slot-info').innerText(), /Giáng Long Chưởng[\s\S]*mở ở cấp 3[\s\S]*Sát thương/);
+  assert.match(await page.locator('.slot-info').innerText(), /Nhất Kiếm Trảm[\s\S]*mở ở cấp 3[\s\S]*Sát thương/);
   await page.locator('.battle-cards').hover();
   assert.match(await page.locator('.slot-info').innerText(), /Thẻ đang chờ/);
   await page.mouse.move(400, 200);
@@ -2111,7 +2108,7 @@ test('mô tả và mẹo chơi: rê chuột hiện mô tả, chiêu vừa mở c
     engine.events.emit('xp:collected', engine.upgrades.xpNeeded + engine.difficulty.xpNeeded(2));
     window.drive(0.1);
   });
-  await page.waitForSelector('.skill-unlock[data-action="dragon"]');
+  await page.waitForSelector('.skill-unlock[data-action="sword"]');
   assert.match(await page.locator('.skill-unlock').innerText(), /Vừa mở · Phím E/);
   await page.evaluate(() => window.drive(6));
   await page.waitForSelector('.skill-unlock', { state: 'detached' });
@@ -2243,8 +2240,7 @@ test('thanh tiến trình: khớp với đồng hồ, đầy khi tới boss, pan
 });
 
 test('chiêu đặc biệt: trúng đòn vẫn mất máu nhưng không bị ngắt, chiêu riêng thì bị ngắt, chết thì thôi', async (page) => {
-  await start(page);
-  await unlockSpecials(page);
+  await startWith(page, ['dragon', 'bagua']);
   const run = await page.evaluate(() => {
     engine.bus.emit('cmd:horde', { isEnabled: false });
     const { player, input, combat } = engine;
@@ -2274,8 +2270,7 @@ test('chiêu đặc biệt: trúng đòn vẫn mất máu nhưng không bị ng�
 });
 
 test('Giáng Long Chưởng: rồng xoay đúng số vòng quanh người, đi theo người, rồi lao ra và nổ', async (page) => {
-  await start(page);
-  await unlockSpecials(page);
+  await startWith(page, ['dragon', 'bagua']);
   const fly = (turns) => page.evaluate((count) => {
     const { bus, player, dragon, input, combat } = engine;
     bus.emit('cmd:horde', { isEnabled: false });
@@ -2414,11 +2409,11 @@ const startWith = async (page, loadout) => {
 test('chọn chiêu: đổi ở menu, hai ô không trùng, vào ván đúng phím, tải lại vẫn nhớ, ô lưu cũ dùng bộ mặc định', async (page) => {
   const row = () => page.locator('.loadout-row button[data-action]').evaluateAll((slots) => slots.map((slot) => slot.dataset.action));
   await openCollection(page);
-  assert.deepEqual(await row(), ['dragon', 'bagua']);
+  assert.deepEqual(await row(), ['sword', 'bagua']);
   await page.locator('.loadout-row button').first().click();
   // Bấm chiêu đang ở ô kia thì hai ô đổi chỗ.
   await page.locator('.skill-grid [data-action="bagua"]').click();
-  assert.deepEqual(await row(), ['bagua', 'dragon']);
+  assert.deepEqual(await row(), ['bagua', 'sword']);
   await page.locator('.skill-grid [data-action="freeze"]').click();
   await page.locator('.loadout-tiles').first().locator('button').nth(1).click();
   await page.locator('.skill-grid [data-action="rain"]').click();
@@ -2448,7 +2443,107 @@ test('chọn chiêu: đổi ở menu, hai ô không trùng, vào ván đúng ph�
   }, `${PREFIX}slot-1`);
   await page.reload();
   await openGame(page);
-  assert.deepEqual(await row(), ['dragon', 'bagua']);
+  assert.deepEqual(await row(), ['sword', 'bagua']);
+});
+
+test('Nhất Kiếm Trảm: bay thẳng theo con trỏ, xuyên mọi con trên đường mỗi con một lần, không trúng con đứng ngoài', async (page) => {
+  await start(page);
+  await unlockSpecials(page);
+  const run = await page.evaluate(() => {
+    const { player, enemies, spawner, input, sword, combat, arena } = engine;
+    engine.skills.update = () => {};
+    engine.bus.emit('cmd:horde', { isEnabled: false });
+    player.position.set(0, 0, 0);
+    // Ba con trên đường, một con lệch hẳn sang bên, một con sau lưng, một con ngoài tầm.
+    const spots = [[2, 0], [5, 0.6], [8, -0.6], [5, 3], [-2, 0], [12, 0]];
+    enemies.active.forEach((enemy) => enemy.position.set(15, 0, 15));
+    const rows = spots.map(([x, z]) => {
+      const enemy = enemies.acquire();
+      enemy.spawn('am_hon', x, z, { hp: 1, damage: 1, speed: 1 });
+      enemy.dropTime = 0;
+      enemy.fullHp = enemy.hp = 1000;
+      enemy.freeze(30);
+      return enemy;
+    });
+    player.invulnerable = 1e6;
+    input.setVirtualMove(1, 0);
+    input.press('sword');
+    window.drive(0.2);
+    const isLaneShown = sword.aimLane.mesh.visible;
+    window.drive(1.6);
+    input.releaseAll();
+    const lost = rows.map((enemy) => Math.round(1000 - enemy.currentHp));
+    const after = { isLaneShown, isLaneLeft: sword.aimLane.mesh.visible, isVisible: sword.group.visible, rest: player.cooldownOf('sword') > 0 };
+    // Đứng sát mép thì kiếm khí dừng trong sân.
+    player.position.set(arena.halfSize - 3, 0, 0);
+    sword.launch(1, 0, 1);
+    window.drive(1);
+    const edge = sword.shot.position.x < arena.halfSize;
+    sword.launch(-1, 0, 1);
+    const credited = combat.ledger.report(1).find(({ source }) => source === 'sword')?.amount;
+    engine.onPlayerDeath();
+    return { lost, after, edge, credited: Math.round(credited), isCleared: !sword.group.visible };
+  });
+  const [damage] = run.lost;
+  assert.ok(damage > 0);
+  assert.deepEqual(run, {
+    lost: [damage, damage, damage, 0, 0, 0], after: { isLaneShown: true, isLaneLeft: false, isVisible: false, rest: true },
+    edge: true, credited: damage * 3, isCleared: true,
+  });
+});
+
+test('Bất Khuất Quyền: máu càng thấp đòn càng mạnh, có trần, ô chiêu ghi phần cộng thêm', async (page) => {
+  await start(page);
+  const read = () => page.locator('.battle-action[data-action="slam"]').evaluate((slot) => slot.querySelector('.slot-level')?.textContent ?? '');
+  const punch = (ratio) => page.evaluate((part) => {
+    const { player, enemies } = engine;
+    engine.skills.update = () => {};
+    engine.bus.emit('cmd:horde', { isEnabled: false });
+    enemies.active.forEach((enemy) => enemy.position.set(15, 0, 15));
+    const enemy = enemies.acquire();
+    enemy.spawn('am_hon', player.position.x + 1.5, player.position.z, { hp: 1, damage: 1, speed: 1 });
+    enemy.dropTime = 0;
+    enemy.fullHp = enemy.hp = 1000;
+    enemy.freeze(30);
+    player.invulnerable = 1e6;
+    window.drive(1 / 60); // Lưới tìm mục tiêu chỉ dựng lại mỗi khung hình.
+    player.setHp(player.maxHp * part);
+    engine.actions.slam();
+    const lost = 1000 - enemy.currentHp;
+    enemy.position.set(15, 0, 15);
+    return lost;
+  }, ratio);
+  const full = await punch(1);
+  await page.waitForTimeout(50);
+  assert.equal(await read(), '');
+  const half = await punch(0.6);
+  await page.waitForFunction(() => document.querySelector('.battle-action[data-action="slam"] .slot-level')?.textContent === '+40%');
+  const low = await punch(0.2);
+  const lowest = await punch(0.05);
+  assert.equal(await read(), '+80%');
+  assert.deepEqual([half, low, lowest].map((lost) => Math.round((lost / full) * 100)), [140, 180, 180]);
+});
+
+test('ô lưu cũ: Kiếm Tu về Phàm Nhân, kỷ lục cũ không làm hỏng ô, rồng chưa mở thì chỉ ô E về mặc định', async (page) => {
+  const load = async (data) => {
+    await page.evaluate(([key, slot]) => localStorage.setItem(key, JSON.stringify({ version: 2, data: slot })), [`${PREFIX}slot-1`, data]);
+    await page.reload();
+    await openGame(page);
+    return look(page, () => ({ preset: engine.player.preset.id, loadout: [...engine.upgrades.loadout], records: engine.saves.loadSlot(0).records }));
+  };
+  const record = { wins: 3, fastestWin: 90, longestRun: 200, mostKills: 40 };
+  const base = {
+    preset: 'swordCultivator', stage: 'trial', skills: null, story: [], playedAt: 5,
+    records: { trial: { swordCultivator: record, phamNhan: record } },
+  };
+  const all = ['stage:trial', 'stage:stage_1'];
+  assert.deepEqual(await load({ ...base, milestones: ['stage:stage_1'], loadout: ['dragon', 'rain'] }), {
+    preset: 'phamNhan', loadout: ['sword', 'rain'], records: { trial: { phamNhan: record } },
+  });
+  assert.deepEqual((await load({ ...base, preset: 'spellCultivator', milestones: all, loadout: ['dragon', 'rain'] })).loadout, ['dragon', 'rain']);
+  assert.deepEqual((await load({ ...base, milestones: [], loadout: ['bagua', 'dragon'] })).loadout, ['bagua', 'sword']);
+  await start(page);
+  assert.equal((await saved(page, 'slot-1')).data.preset, 'phamNhan');
 });
 
 test('kho kỹ năng: người mới còn khoá, hạ tinh anh và thắng màn thì mở, bảng tổng kết báo, tải lại vẫn nhớ', async (page) => {
@@ -2461,13 +2556,13 @@ test('kho kỹ năng: người mới còn khoá, hạ tinh anh và thắng màn 
   await page.locator('.skill-grid [data-skill="hoa_cau"]').click();
   assert.equal(await page.locator('.skill-lock').innerText(), 'Hạ Huyết Lang Vương để mở');
   await page.locator('[data-tab="special"]').click();
-  assert.equal(await locked.count(), 2);
+  assert.equal(await locked.count(), 3);
   await page.locator('.skill-grid [data-action="freeze"]').click();
   await page.evaluate(() => {
     engine.bus.emit('cmd:loadout', { loadout: ['freeze', 'rain'] });
     engine.bus.emit('cmd:skills', { skills: ['ngu_kiem', 'kiem_tran', 'thanh_lien', 'thien_loi', 'phong_luan', 'hoa_cau'] });
   });
-  assert.deepEqual(await look(page, () => [...engine.upgrades.loadout]), ['dragon', 'bagua']);
+  assert.deepEqual(await look(page, () => [...engine.upgrades.loadout]), ['sword', 'bagua']);
   assert.equal((await kit()).bag.length, 5);
   await page.keyboard.press('Escape');
   await page.reload();
@@ -2492,7 +2587,7 @@ test('kho kỹ năng: người mới còn khoá, hạ tinh anh và thắng màn 
 
   await start(page);
   await win(page);
-  assert.match(await page.locator('.summary').innerText(), /Tịch Diệt Chỉ, Định Thân Thuật/);
+  assert.match(await page.locator('.summary').innerText(), /Tịch Diệt Chỉ, Giáng Long Chưởng, Định Thân Thuật/);
   assert.deepEqual((await saved(page, 'slot-1')).data.milestones, ['champion:lang_vuong', 'stage:trial']);
 });
 

@@ -18,9 +18,10 @@ import {
 } from '../../data/characterConfig';
 import { BAGUA_STRIKE } from '../../data/baguaStrike';
 import { DRAGON_PALM } from '../../data/dragonPalm';
+import { SWORD_STRIKE } from '../../data/swordStrike';
 import { FREEZE_SPELL } from '../../data/freezeSpell';
 import { RAIN_SPELL } from '../../data/rainSpell';
-import { SPECIAL_SKILL_IDS, type SpecialSkillId } from '../../data/skills';
+import { SPECIAL_SKILL_IDS, type AimedSpecialId, type SpecialSkillId } from '../../data/skills';
 import type { AssetRegistry } from '../core/AssetRegistry';
 import type { CharacterIntent } from '../core/InputManager';
 import { fillRecord } from '../core/records';
@@ -66,7 +67,8 @@ export interface CharacterHooks {
   /** Vừa bắt đầu vận một chiêu. */
   onCast(kind: CastKind): void;
   onSlam(): void;
-  /** Giáng Long Chưởng vừa đẩy ra, theo hướng đã chuẩn hoá trên mặt sàn. */
+  /** Nhất Kiếm Trảm và Giáng Long Chưởng vừa tung ra, theo hướng đã chuẩn hoá trên mặt sàn. */
+  onSwordStrike(aimX: number, aimZ: number): void;
   onDragonPalm(aimX: number, aimZ: number): void;
   /** Bát Hoang Lục Hợp đã vận xong: bên ngoài dời nhân vật bằng `blinkTo`, rồi gọi `finishBagua`. */
   onBaguaStart(): void;
@@ -92,8 +94,10 @@ export interface CharacterHooks {
 
 /** Động tác của từng kỹ năng đặc biệt. */
 const CAST_KINDS: Readonly<Record<SpecialSkillId, CastKind>> = {
-  slam: 'slam', dragon: 'palm', bagua: 'bagua', freeze: 'freeze', rain: 'rain',
+  slam: 'slam', sword: 'sword', dragon: 'palm', bagua: 'bagua', freeze: 'freeze', rain: 'rain',
 };
+
+const AIMED_IDS: readonly AimedSpecialId[] = ['sword', 'dragon'];
 
 /** Thời gian nút MOVE và BLOCK của inspector giữ trạng thái, tính bằng giây. */
 const FORCED_MOVE_TIME = 1.2;
@@ -186,8 +190,13 @@ export class CharacterController {
             this.startRest('slam', this.config.weapon.slam.cooldown);
             hooks.onSlam();
             break;
+          case 'sword':
+            this.releaseAimed('sword', SWORD_STRIKE.cooldown);
+            hooks.onSwordStrike(this.aim.x, this.aim.y);
+            break;
           case 'palm':
-            this.releaseDragon();
+            this.releaseAimed('dragon', DRAGON_PALM.cooldown);
+            hooks.onDragonPalm(this.aim.x, this.aim.y);
             break;
           case 'bagua':
             hooks.onBaguaBlast();
@@ -237,6 +246,8 @@ export class CharacterController {
   /** Màu của chiêu đang vận. */
   get castColor(): number {
     switch (this.animator.castKind) {
+      case 'sword':
+        return SWORD_STRIKE.color;
       case 'palm':
         return DRAGON_PALM.color;
       case 'bagua':
@@ -285,12 +296,12 @@ export class CharacterController {
   get isTeleporting(): boolean {
     return this.isBlinking;
   }
-  /** Hướng rồng sẽ bay nếu đẩy chưởng ra lúc này. Null khi không vận Giáng Long Chưởng. */
-  get dragonAim(): Readonly<THREE.Vector2> | null {
-    return this.isAimingDragon ? this.aim : null;
+  /** Hướng chiêu này sẽ bay nếu tung ra lúc này. Null khi không vận chiêu đó. */
+  aimOf(id: AimedSpecialId): Readonly<THREE.Vector2> | null {
+    return this.isAiming(id) ? this.aim : null;
   }
-  private get isAimingDragon(): boolean {
-    return this.animator.castKind === 'palm' && this.animator.channel > 0;
+  private isAiming(id: AimedSpecialId): boolean {
+    return this.animator.castKind === CAST_KINDS[id] && this.animator.channel > 0;
   }
   /** Linh lực còn lại, 0..1. */
   get guardRatio(): number {
@@ -482,7 +493,7 @@ export class CharacterController {
     const { state } = this.animator;
     const isTurnLocked = state === 'ATTACK' || state === 'HIT' || state === 'CAST_SKILL';
     if (!isTurnLocked) this.face(moveX, FACING_DEADZONE);
-    if (this.isAimingDragon) this.face(this.resolveAim('dragon').x, AIM_DEADZONE);
+    for (const id of AIMED_IDS) if (this.isAiming(id)) this.face(this.resolveAim(id).x, AIM_DEADZONE);
 
     if (this.dashTime > 0) {
       this.advanceDash(dt);
@@ -542,7 +553,7 @@ export class CharacterController {
     if (this.castBuffers[id] <= 0 || this.rests[id] > 0 || !this.animator.requestCast(CAST_KINDS[id])) return;
     this.castBuffers[id] = 0;
     if (id === 'slam') this.face(this.intent.moveX, AIM_DEADZONE);
-    else if (id === 'dragon') this.face(this.resolveAim('dragon').x, AIM_DEADZONE);
+    else if (id === 'sword' || id === 'dragon') this.face(this.resolveAim(id).x, AIM_DEADZONE);
     this.hooks.onCast(CAST_KINDS[id]);
   }
 
@@ -552,7 +563,7 @@ export class CharacterController {
   }
 
   /** Hướng của một đòn: về phía con trỏ nếu ngắm bằng chuột, không thì theo hướng đang đi, đứng yên thì theo hướng mặt. */
-  private resolveAim(action: 'attack' | 'dragon'): THREE.Vector2 {
+  private resolveAim(action: 'attack' | AimedSpecialId): THREE.Vector2 {
     const { intent, aim } = this;
     if (intent.readAim(action, this.position, aim)) return aim;
     const { moveX, moveZ } = intent;
@@ -560,12 +571,10 @@ export class CharacterController {
     return length > 0.01 ? aim.set(moveX / length, moveZ / length) : aim.set(this.facing, 0);
   }
 
-  /** Hướng chưởng chốt đúng lúc đẩy ra. */
-  private releaseDragon(): void {
-    this.startRest('dragon', DRAGON_PALM.cooldown);
-    const { x, y } = this.resolveAim('dragon');
-    this.face(x, AIM_DEADZONE);
-    this.hooks.onDragonPalm(x, y);
+  /** Hướng của chiêu chốt vào `aim` đúng lúc tung ra. */
+  private releaseAimed(id: AimedSpecialId, cooldown: number): void {
+    this.startRest(id, cooldown);
+    this.face(this.resolveAim(id).x, AIM_DEADZONE);
   }
 
   /** Lướt ngắt được đòn chém và thế đỡ, nhưng không ngắt được chiêu và lúc đang trúng đòn. Trận vỡ vẫn lướt được nếu đủ linh lực. */

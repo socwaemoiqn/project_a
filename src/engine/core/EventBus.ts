@@ -93,7 +93,7 @@ export interface EngineEvents {
    * Tên chiêu cần hiện lên. `x`, `y` là vị trí ngay trên đầu nhân vật, tính theo phần của khung hình từ góc trên bên trái.
    * `bagua` phát lúc bắt đầu dịch chuyển, `baguaBlast` phát lúc nổ.
    */
-  'skill:title': { title: CastKind | 'baguaBlast'; preset: PresetId; x: number; y: number };
+  'skill:title': { title: CastKind | 'baguaBlast'; x: number; y: number };
   'preset:change': { preset: PresetId };
   /** Hai chiêu đang gắn vào phím E và R, bộ kỹ năng thường mang vào màn (kỹ năng khởi đầu đứng đầu), mọi thứ đã mở trong kho, và các màn đã mở. */
   'loadout:change': { loadout: SpecialLoadout; skills: readonly SkillId[]; unlocked: readonly CollectibleId[]; stages: readonly StageId[] };

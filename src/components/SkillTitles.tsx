@@ -13,10 +13,12 @@ interface SkillTitlesProps {
 
 type Title = EngineEvents['skill:title'] & { turn: number };
 
-function textOf({ title, preset }: Title, strings: Strings): string {
+function textOf({ title }: Title, strings: Strings): string {
   switch (title) {
     case 'slam':
-      return strings.slams[preset];
+      return strings.slam;
+    case 'sword':
+      return strings.sword;
     case 'palm':
       return strings.dragon;
     case 'freeze':

@@ -147,8 +147,8 @@ interface TimedFx {
 }
 
 const random = (min: number, max: number): number => min + Math.random() * (max - min);
-/** Số cánh của mỗi lớp sen. Hoa có hai lớp: lớp ngoài xoè rộng, lớp trong ôm lấy tâm. */
-const LOTUS_PETALS = 8;
+/** Mảnh đất đá bật lên theo Bất Khuất Quyền. */
+const DEBRIS_COLOR = 0xb59468;
 /** Quãng kiếm khí bay tới trước trong suốt thời gian hiện, theo đơn vị world. */
 const SLASH_TRAVEL = 0.5;
 const SLASH_TIME = 0.24;
@@ -380,7 +380,6 @@ export class VFXManager {
   /** Luôn có mặt trong scene với cường độ 0, để bật sáng không phải compile lại shader. */
   private readonly light = new THREE.PointLight(0xffffff, 0, 7, 1.6);
   private lightLevel = 0;
-  private readonly lotus: TimedFx;
   private readonly guard: THREE.Mesh<THREE.SphereGeometry, FxMaterial>;
   private readonly guardSeal: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   private guardLevel = 0;
@@ -424,25 +423,6 @@ export class VFXManager {
     for (let i = 0; i < FLASH_POOL; i++) this.flashes.push(this.createFlash());
     const boltGeometry = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
     for (let i = 0; i < BOLT_POOL; i++) this.bolts.push(this.createBolt(boltGeometry));
-
-    const petalMaterial = fxMaterial(/* glsl */ `
-      float halfWidth = 0.25 * max(0.0, sin(3.14159 * pow(clamp(vPos.y, 0.0, 1.0), 0.65)));
-      float edge = abs(vPos.x) / max(halfWidth, 0.001);
-      float vein = smoothstep(0.12, 0.0, abs(vPos.x) / 0.25) * 0.35;
-      a = (1.0 - smoothstep(0.9, 1.0, edge)) * (0.22 + 0.65 * pow(edge, 3.0) + vein) * (1.0 - uProgress * uProgress);
-      color = mix(uColor, vec3(1.0, 0.97, 0.85), smoothstep(0.45, 1.0, vPos.y) * 0.6);
-    `);
-    const lotus = new THREE.Group();
-    const petalGeometry = new THREE.PlaneGeometry(0.52, 1).translate(0, 0.5, 0);
-    for (let i = 0; i < LOTUS_PETALS * 2; i++) {
-      const petal = new THREE.Mesh(petalGeometry, petalMaterial);
-      const isInner = i >= LOTUS_PETALS;
-      petal.rotation.order = 'YXZ'; // Nghiêng cánh ra ngoài trước, rồi mới xoay quanh tâm hoa.
-      petal.rotation.y = ((i + (isInner ? 0.5 : 0)) / LOTUS_PETALS) * Math.PI * 2;
-      if (isInner) petal.scale.setScalar(0.66);
-      lotus.add(petal);
-    }
-    this.lotus = this.addTimed(lotus, petalMaterial, 0.6);
 
     this.guard = new THREE.Mesh(
       new THREE.SphereGeometry(1, 32, 20),
@@ -737,24 +717,41 @@ export class VFXManager {
     this.guardFlash = 1;
   }
 
-  /** Kim liên nở bung, vòng sóng xung kích và mảnh sáng khi tung chiêu. */
-  skillRelease(origin: THREE.Vector3, radius: number, color: number): void {
-    this.shockwave(origin.x, origin.z, radius, color);
-    this.shockwave(origin.x, origin.z, radius * 0.55, 0xffffff);
-    this.mistRing(origin.x, origin.z, radius * 0.5, 16);
-    this.flashLight(origin.x, 1.6, origin.z, color, 14);
-    this.lotus.mesh.position.set(origin.x, 0.05, origin.z);
-    this.lotus.mesh.scale.setScalar(radius * 0.9);
-    this.start(this.lotus, color);
-    for (let i = 0; i < 28; i++) {
+  /**
+   * Bất Khuất Quyền nện xuống đất. Vòng sóng ngoài cùng cho biết đúng tầm của đòn.
+   * @param fury 0 lúc đầy máu tới 1 lúc đòn mạnh nhất: hình to, sáng và nhiều đất đá hơn
+   */
+  fistQuake(origin: THREE.Vector3, radius: number, color: number, fury: number): void {
+    const { x, z } = origin;
+    this.shockwave(x, z, radius, color);
+    this.shockwave(x, z, radius * 0.5, 0xffffff);
+    if (fury >= 0.5) this.shockwave(x, z, radius * 0.78, 0xfff0c8);
+    this.mistRing(x, z, radius * 0.5, 14 + Math.round(8 * fury));
+    this.impact(x, 0.35, z + 0.2, 0, color, 1.6 + 1.6 * fury);
+    this.flashLight(x, 1.4, z, color, 12 + 14 * fury);
+    // Đất đá và linh khí bật lên từ chỗ nắm đấm chạm đất, máu càng thấp càng nhiều và càng cao.
+    const count = 26 + Math.round(30 * fury);
+    for (let i = 0; i < count; i++) {
       const angle = random(0, Math.PI * 2);
-      const speed = random(2, 6);
+      const speed = random(2, 6 + 4 * fury);
       this.sparks.spawn(
-        origin.x, 0.2, origin.z,
-        Math.cos(angle) * speed, random(1.5, 5), Math.sin(angle) * speed,
-        random(0.3, 0.6), random(0.06, 0.15), 10, color,
+        x, 0.15, z,
+        Math.cos(angle) * speed, random(2.5, 6 + 4 * fury), Math.sin(angle) * speed,
+        random(0.35, 0.7), random(0.07, 0.15 + 0.08 * fury), 14, i % 3 === 0 ? DEBRIS_COLOR : i % 4 === 0 && fury > 0 ? 0xffffff : color,
       );
     }
+  }
+
+  /** Linh khí từ mặt đất bị hút lên người lúc vận Bất Khuất Quyền khi máu thấp. Gọi mỗi frame. */
+  fistCharge(x: number, z: number, color: number, fury: number): void {
+    if (Math.random() > 0.25 + 0.75 * fury) return;
+    const angle = random(0, Math.PI * 2);
+    const reach = random(0.7, 1.3);
+    this.sparks.spawn(
+      x + Math.cos(angle) * reach, 0.1, z + Math.sin(angle) * reach,
+      -Math.cos(angle) * reach * 2.4, random(2.4, 4.2), -Math.sin(angle) * reach * 2.4,
+      0.4, random(0.08, 0.12 + 0.08 * fury), 0, color,
+    );
   }
 
   /**
@@ -839,14 +836,6 @@ export class VFXManager {
     this.pulse.scale.setScalar(this.pulseRadius * (1 - 0.75 * (1 - pulse) ** 3));
     this.pulse.rotation.y = pulse * 0.6;
     this.pulse.material.opacity = (1 - pulse) * 0.9;
-    this.advance(this.lotus, dt);
-    if (this.lotus.mesh.visible) {
-      const open = 1 - (1 - this.lotus.material.uniforms.uProgress.value) ** 3;
-      const petals = this.lotus.mesh.children;
-      for (let i = 0; i < petals.length; i++) {
-        petals[i].rotation.x = i < LOTUS_PETALS ? 0.2 + open * 1.1 : 0.1 + open * 0.75;
-      }
-    }
   }
 
   private createShockwave(): TimedFx {

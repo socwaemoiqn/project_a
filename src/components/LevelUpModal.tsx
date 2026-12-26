@@ -5,7 +5,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Strings } from '../data/locale';
 import { PASSIVE_IDS, ULTIMATE_PASSIVE_LEVEL, type PassiveId, type UpgradeChoice } from '../data/upgrades';
-import type { PresetId } from '../data/characterConfig';
 import { SKILL_IDS, SKILLS, type SkillId } from '../data/skills';
 import type { EngineEvents, EventBus, LevelUpOffer } from '../engine/core/EventBus';
 import { ActionIcon } from './actionIcons';
@@ -29,13 +28,11 @@ type Progress = EngineEvents['progress:change'];
 export function LevelUpModal({ bus, strings }: LevelUpModalProps) {
   const [offer, setOffer] = useState<LevelUpOffer | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
-  const [preset, setPreset] = useState<PresetId>('phamNhan');
   const dialog = useRef<HTMLDivElement>(null);
   const openedAt = useRef(0);
 
   useEffect(() => bus.on('levelup:change', setOffer, { replay: true }), [bus]);
   useEffect(() => bus.on('progress:change', setProgress, { replay: true }), [bus]);
-  useEffect(() => bus.on('preset:change', (event) => setPreset(event.preset), { replay: true }), [bus]);
 
   useEffect(() => {
     if (!offer) return;
@@ -71,7 +68,7 @@ export function LevelUpModal({ bus, strings }: LevelUpModalProps) {
             {offer.unlocked.map((id) => (
               <strong key={id} data-action={id}>
                 <ActionIcon id={id} />
-                {id === 'slam' ? strings.slams[preset] : strings[id]}
+                {strings[id]}
               </strong>
             ))}
           </p>

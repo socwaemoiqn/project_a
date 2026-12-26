@@ -23,20 +23,23 @@ export type SkillId = keyof typeof raw.skills;
 export type DamageSource = SkillId | Exclude<SpecialSkillId, 'rain'> | 'slash' | 'reflect' | 'environment';
 
 /**
- * Kỹ năng đặc biệt, bấm phím để tung: `slam` là chiêu riêng của nhân vật và luôn có, còn lại là Giáng Long Chưởng,
- * Bát Hoang Lục Hợp, Định Thân Thuật và Hoán Vũ.
+ * Kỹ năng đặc biệt, bấm phím để tung: `slam` là Bất Khuất Quyền ở phím Q và luôn có, còn lại là Nhất Kiếm Trảm, Giáng Long
+ * Chưởng, Bát Hoang Lục Hợp, Định Thân Thuật và Hoán Vũ.
  */
-export const SPECIAL_SKILL_IDS = ['slam', 'dragon', 'bagua', 'freeze', 'rain'] as const;
+export const SPECIAL_SKILL_IDS = ['slam', 'sword', 'dragon', 'bagua', 'freeze', 'rain'] as const;
 export type SpecialSkillId = (typeof SPECIAL_SKILL_IDS)[number];
 
 /** Những chiêu người chơi chọn mang theo ở màn hình bắt đầu. */
-export const SLOTTED_SPECIAL_IDS = ['dragon', 'bagua', 'freeze', 'rain'] as const satisfies readonly SpecialSkillId[];
+export const SLOTTED_SPECIAL_IDS = ['sword', 'dragon', 'bagua', 'freeze', 'rain'] as const satisfies readonly SpecialSkillId[];
 export type SlottedSpecialId = (typeof SLOTTED_SPECIAL_IDS)[number];
+/** Những chiêu bay theo hướng ngắm, có vệt chỉ hướng lúc vận. */
+export type AimedSpecialId = 'sword' | 'dragon';
 
 /** Hai chiêu mang vào ván: ô thứ nhất là phím E, ô thứ hai là phím R. Không được trùng nhau. */
 export type SpecialLoadout = readonly [first: SlottedSpecialId, second: SlottedSpecialId];
 
-export const DEFAULT_LOADOUT: SpecialLoadout = ['dragon', 'bagua'];
+/** Cả hai phải có sẵn từ đầu, tức là null trong `SKILL_UNLOCKS`. */
+export const DEFAULT_LOADOUT: SpecialLoadout = ['sword', 'bagua'];
 
 /** Đạt cấp này trong ván thì ô E và ô R tự mở, dù đặt chiêu nào. Không tốn lượt chọn thẻ. */
 export const SPECIAL_SLOT_LEVELS = [3, 5] as const;
@@ -383,8 +386,6 @@ export const SKILL_IDS = Object.keys(SKILLS) as SkillId[];
 
 /** Kỹ năng có sẵn khi bắt đầu tu luyện. */
 export const STARTING_SKILL: Readonly<Record<PresetId, SkillId>> = {
-  swordCultivator: 'ngu_kiem',
-  spellCultivator: 'thanh_lien',
   phamNhan: 'ngu_kiem',
   bachBao: 'ngu_kiem',
   hacBao: 'ngu_kiem',

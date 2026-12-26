@@ -36,7 +36,9 @@ export const SKILL_UNLOCKS: Readonly<Record<CollectibleId, MilestoneId | null>> 
   hoa_cau: 'champion:lang_vuong',
   pha_diet_cam: 'stage:stage_1',
   luyen_hon: 'champion:hon_vuong',
-  dragon: null,
+  sword: null,
+  // Thắng Luyện tập là hạ được Thanh Mộc Giao Long.
+  dragon: 'stage:trial',
   bagua: null,
   freeze: 'stage:trial',
   rain: 'stage:stage_1',

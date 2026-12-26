@@ -122,9 +122,10 @@ export interface Strings {
   guard: string;
   /** Nhãn của nút lướt. */
   dash: string;
+  /** Tên chiêu Q, dùng cả trong bảng sát thương. */
+  slam: string;
+  sword: string;
   dragon: string;
-  /** Tên chiêu riêng của từng nhân vật, hiện lên lúc tung chiêu. */
-  slams: Record<PresetId, string>;
   /** Tên ngắn của Bát Hoang Lục Hợp, và hai vế hiện lên lúc dịch chuyển và lúc nổ. */
   bagua: string;
   baguaVerses: readonly [blink: string, blast: string];
@@ -132,6 +133,7 @@ export interface Strings {
   rain: string;
   /** Mô tả trong bảng chọn chiêu. Số trong `{...}` do `specialInfo.ts` điền từ dữ liệu. */
   specialTexts: Readonly<Record<SlottedSpecialId, string>>;
+  /** `{bonus}` và `{hp}` lấy từ unyieldingFist.ts. */
   slamText: string;
   dashText: string;
   /** Tiêu đề bảng chọn bộ kỹ năng, và lời nhắc ở tab kỹ năng đặc biệt với `{key}` là phím của ô đang chọn. */
@@ -301,9 +303,8 @@ export interface Strings {
   damageShare: string;
   damagePerSecond: string;
   damageTotal: string;
-  /** Tên của đòn chém và chiêu riêng trong bảng sát thương. */
+  /** Tên của đòn chém trong bảng sát thương. */
   slash: string;
-  slam: string;
   /** Đạn bay ngược về nhờ đỡ hoàn hảo, trong bảng sát thương. */
   reflect: string;
   /** Nguồn sát thương từ vật trên sân: thùng dầu, nước dẫn điện, cây đổ. */
@@ -413,26 +414,25 @@ const vi: Strings = {
     HIT: 'Trúng đòn',
     CAST_SKILL: 'Tung chiêu',
   },
-  presets: { swordCultivator: 'Kiếm Tu', spellCultivator: 'Pháp Tu', phamNhan: 'Phàm Nhân', bachBao: 'Bạch Bào', hacBao: 'Hắc Bào' },
+  presets: { phamNhan: 'Phàm Nhân', bachBao: 'Bạch Bào', hacBao: 'Hắc Bào' },
   hp: 'Máu',
   guard: 'Linh lực',
   dash: 'Lướt né',
+  slam: 'Bất Khuất Quyền',
+  sword: 'Nhất Kiếm Trảm',
   dragon: 'Giáng Long Chưởng',
-  slams: {
-    swordCultivator: 'Kiếm Khí Trấn Sơn', spellCultivator: 'Liệt Diễm Phù Trận', phamNhan: 'Phá Thạch Quyền', bachBao: 'Bạch Liên Chấn Địa',
-    hacBao: 'Hắc Kỳ Trấn Địa',
-  },
   bagua: 'Bát Hoang Lục Hợp',
   baguaVerses: ['Bát Hoang Lục Hợp', 'Duy Ngã Độc Tôn'],
   freeze: 'Định Thân Thuật',
   rain: 'Hoán Vũ',
   specialTexts: {
+    sword: 'Chém ra một đường kiếm khí bay thẳng theo hướng ngắm, xuyên qua mọi yêu ma trên đường. Hồi chiêu nhanh.',
     dragon: 'Rồng xoay quanh người rồi lao theo hướng ngắm, xuyên qua yêu ma và nổ ở cuối đường.',
     bagua: 'Dịch chuyển qua tám góc trận bát quái rồi nện xuống, nổ tung cả trận. Bất tử trong lúc dịch chuyển.',
     freeze: 'Vòng khí toả khắp sân, chạm yêu ma nào thì con đó đứng yên {seconds} giây rồi mất {damage} máu tối đa. Boss và tinh anh đứng yên {bossSeconds} giây, mất {bossDamage} máu hiện tại.',
     rain: 'Mưa phủ cả sân trong {seconds} giây: bạn chạy nhanh hơn {speed}, yêu ma chậm đi {slow} và nhận thêm {damage} sát thương. Hồi chiêu tính từ lúc mưa tạnh.',
   },
-  slamText: 'Nện xuống đất, đánh và đẩy lùi mọi yêu ma quanh bạn.',
+  slamText: 'Dồn sức đấm xuống đất, hất văng yêu ma quanh bạn. Máu càng thấp đòn càng mạnh, tối đa thêm {bonus} sát thương khi còn {hp} máu.',
   dashText: 'Lướt nhanh theo hướng đang đi, bất tử trong lúc lướt. Giữ phím để lướt xa hơn. Tốn linh lực.',
   loadout: 'Bộ kỹ năng',
   loadoutHint: 'Chọn chiêu cho phím {key}',
@@ -466,7 +466,7 @@ const vi: Strings = {
     ['K / chuột phải (giữ)', 'Đỡ đòn, đúng lúc thì choáng mạnh'],
     ['Q / Space / L', 'Tung chiêu'],
     ['E / U', 'Chiêu thứ nhất, chọn ở màn hình chính'],
-    ['R / O', 'Chiêu thứ hai. Giáng Long Chưởng bay về phía con trỏ khi bấm E hoặc R, theo hướng đang đi khi bấm U hoặc O'],
+    ['R / O', 'Chiêu thứ hai. Chiêu có hướng bay về phía con trỏ khi bấm E hoặc R, theo hướng đang đi khi bấm U hoặc O'],
     ['Shift / I', 'Lướt né (Khinh Công), giữ để lướt xa hơn. Tốn linh lực'],
     ['F', 'Chọn sớm các thẻ đang chờ'],
     ['Tab', 'Xem chỉ số và những gì đang có'],
@@ -637,7 +637,6 @@ const vi: Strings = {
   damagePerSecond: 'Mỗi giây',
   damageTotal: 'Tổng',
   slash: 'Đòn chém',
-  slam: 'Chiêu riêng',
   reflect: 'Phản đạn',
   environment: 'Môi trường',
 };
@@ -745,26 +744,25 @@ const en: Strings = {
     HIT: 'Hit',
     CAST_SKILL: 'Cast skill',
   },
-  presets: { swordCultivator: 'Sword Cultivator', spellCultivator: 'Spell Cultivator', phamNhan: 'Mortal', bachBao: 'White Robe', hacBao: 'Black Robe' },
+  presets: { phamNhan: 'Mortal', bachBao: 'White Robe', hacBao: 'Black Robe' },
   hp: 'HP',
   guard: 'Spirit',
   dash: 'Dash',
+  slam: 'Unyielding Fist',
+  sword: 'One Sword Slash',
   dragon: 'Dragon Palm',
-  slams: {
-    swordCultivator: 'Mountain Sealing Sword', spellCultivator: 'Blazing Talisman Array', phamNhan: 'Stone Breaking Fist', bachBao: 'White Lotus Quake',
-    hacBao: 'Black Banner Quake',
-  },
   bagua: 'Eight Desolations',
   baguaVerses: ['Eight Desolations, Six Harmonies', 'I Alone Am Supreme'],
   freeze: 'Body Binding',
   rain: 'Rain Calling',
   specialTexts: {
+    sword: 'Slash out a blade of sword qi that flies straight where you aim, cutting through every demon in its path. Short cooldown.',
     dragon: 'A dragon circles you, then charges where you aim, piercing demons and exploding at the end of its path.',
     bagua: 'Blink through the eight corners of a bagua seal, then crash down and blow it up. Untouchable while blinking.',
     freeze: 'A ring of qi sweeps the whole arena. Demons it touches stand still for {seconds} seconds, then lose {damage} of max HP. Bosses and champions: {bossSeconds} seconds and {bossDamage} of current HP.',
     rain: 'Rain covers the arena for {seconds} seconds: you run {speed} faster, demons slow down by {slow} and take {damage} more damage. The cooldown starts when the rain stops.',
   },
-  slamText: 'Smash the ground, hitting and pushing back every demon around you.',
+  slamText: 'Pour your strength into a punch to the ground, throwing back every demon around you. The lower your HP, the harder it hits, up to {bonus} more damage at {hp} HP.',
   dashText: 'Dash along your movement, untouchable while dashing. Hold the key to go farther. Costs spirit.',
   loadout: 'Skill set',
   loadoutHint: 'Choose a skill for key {key}',
@@ -798,7 +796,7 @@ const en: Strings = {
     ['K / right click (hold)', 'Block, time it for a big stun'],
     ['Q / Space / L', 'Cast skill'],
     ['E / U', 'First skill, chosen on the main menu'],
-    ['R / O', 'Second skill. Dragon Palm flies toward the cursor with E or R, along your movement with U or O'],
+    ['R / O', 'Second skill. Aimed skills fly toward the cursor with E or R, along your movement with U or O'],
     ['Shift / I', 'Dash, hold to go farther. Costs spirit'],
     ['F', 'Pick waiting cards early'],
     ['Tab', 'View stats and everything you own'],
@@ -969,7 +967,6 @@ const en: Strings = {
   damagePerSecond: 'Per second',
   damageTotal: 'Total',
   slash: 'Slash',
-  slam: 'Signature move',
   reflect: 'Reflected shots',
   environment: 'Environment',
 };

@@ -12,7 +12,7 @@ import { TIP_IDS, TIP_RULES, URGENT_TIP_IDS, type TipId } from '../data/tips';
 import { CARD_BATCH, ULTIMATE_PASSIVE_LEVEL } from '../data/upgrades';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import { ActionIcon } from './actionIcons';
-import { ActionInfo, nameOfAction } from './SkillInfo';
+import { ActionInfo } from './SkillInfo';
 import { useSettings } from './useSettings';
 
 interface GameTipsProps {
@@ -193,17 +193,17 @@ export function GameTips({ bus, strings }: GameTipsProps) {
           </div>
         </section>
       )}
-      {notice?.kind === 'tip' && <p className="game-tip"><b>{strings.tip}</b> {textOf(notice, preset, loadout, strings)}</p>}
+      {notice?.kind === 'tip' && <p className="game-tip"><b>{strings.tip}</b> {textOf(notice, loadout, strings)}</p>}
     </div>
   );
 }
 
 /** Điền tên và phím vào các chỗ `{...}` trong lời nhắc. */
-function textOf({ id, special, skill }: Extract<Notice, { kind: 'tip' }>, preset: PresetId, loadout: SpecialLoadout, strings: Strings): string {
+function textOf({ id, special, skill }: Extract<Notice, { kind: 'tip' }>, loadout: SpecialLoadout, strings: Strings): string {
   const values: Record<string, string> = { size: String(CARD_BATCH.size) };
   if (special) {
     values.key = keyOf(special, loadout);
-    values.name = nameOfAction(special, preset, strings);
+    values.name = strings[special];
   }
   if (skill) {
     values.name = strings.upgrades[skill].name;

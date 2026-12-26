@@ -1,16 +1,19 @@
 /**
  * @file Hồi chiêu, sát thương và lời mô tả của từng chiêu tự chọn, lấy số thẳng từ các file dữ liệu nên luôn khớp với game.
- * Dùng chung cho `LoadoutDialog` và `StatsDialog`. Câu chữ nằm ở `specialTexts` trong locale.ts.
+ * Dùng chung cho `LoadoutDialog`, `SkillInfo` và `StatsDialog`. Câu chữ nằm ở `specialTexts` và `slamText` trong locale.ts.
  */
 import { BAGUA_STRIKE } from '../data/baguaStrike';
 import { DRAGON_PALM } from '../data/dragonPalm';
 import { FREEZE_SPELL } from '../data/freezeSpell';
 import type { Strings } from '../data/locale';
 import { RAIN_SPELL } from '../data/rainSpell';
-import type { SlottedSpecialId } from '../data/skills';
+import type { SlottedSpecialId, SpecialSkillId } from '../data/skills';
+import { SWORD_STRIKE } from '../data/swordStrike';
+import { UNYIELDING_FIST } from '../data/unyieldingFist';
 
 /** `damage` bỏ trống với chiêu không gây một lượng sát thương cố định. */
 export const SPECIAL_NUMBERS: Readonly<Record<SlottedSpecialId, { cooldown: number; damage?: number }>> = {
+  sword: { cooldown: SWORD_STRIKE.cooldown, damage: SWORD_STRIKE.damage },
   // Ghi đòn nổ ở cuối đường bay, là phần mạnh nhất.
   dragon: { cooldown: DRAGON_PALM.cooldown, damage: DRAGON_PALM.blast.damage },
   bagua: { cooldown: BAGUA_STRIKE.cooldown, damage: BAGUA_STRIKE.blast.damage },
@@ -21,7 +24,9 @@ export const SPECIAL_NUMBERS: Readonly<Record<SlottedSpecialId, { cooldown: numb
 const percent = (ratio: number): string => `${Math.round(ratio * 100)}%`;
 
 /** Số điền vào các chỗ `{...}` trong lời mô tả. */
-const VALUES: Readonly<Record<SlottedSpecialId, Readonly<Record<string, string>>>> = {
+const VALUES: Readonly<Record<SpecialSkillId, Readonly<Record<string, string>>>> = {
+  slam: { bonus: percent(UNYIELDING_FIST.maxBonus), hp: percent(UNYIELDING_FIST.fullAt) },
+  sword: {},
   dragon: {},
   bagua: {},
   freeze: {
@@ -34,5 +39,5 @@ const VALUES: Readonly<Record<SlottedSpecialId, Readonly<Record<string, string>>
   },
 };
 
-export const describeSpecial = (id: SlottedSpecialId, strings: Strings): string =>
-  strings.specialTexts[id].replace(/\{(\w+)\}/g, (hole, key: string) => VALUES[id][key] ?? hole);
+export const describeSpecial = (id: SpecialSkillId, strings: Strings): string =>
+  (id === 'slam' ? strings.slamText : strings.specialTexts[id]).replace(/\{(\w+)\}/g, (hole, key: string) => VALUES[id][key] ?? hole);

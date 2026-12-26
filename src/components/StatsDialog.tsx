@@ -84,7 +84,7 @@ export function StatsDialog({ bus, strings, onClose }: StatsDialogProps) {
             <ul className="stats-list">
               <li>
                 <ActionIcon id="slam" />
-                <strong>{strings.slams[character.id]}</strong>
+                <strong>{strings.slam}</strong>
                 <span><Numbers {...character.weapon.slam} values={values} strings={strings} /></span>
               </li>
               {loadout.map((id, slot) => {

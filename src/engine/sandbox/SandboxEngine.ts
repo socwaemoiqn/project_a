@@ -58,6 +58,7 @@ import { RainSystem } from '../systems/RainSystem';
 import { SkyStrikes } from '../systems/SkyStrikes';
 import { SpawnSystem } from '../systems/SpawnSystem';
 import { StatSheet } from '../systems/StatSheet';
+import { SwordStrikeSystem } from '../systems/SwordStrikeSystem';
 import { TribulationSystem } from '../systems/TribulationSystem';
 import { UpgradeSystem } from '../systems/UpgradeSystem';
 import { SerpentBossSystem } from '../systems/SerpentBossSystem';
@@ -131,6 +132,7 @@ export class SandboxEngine {
   private readonly stats = this.statSheet.values;
   private readonly upgrades: UpgradeSystem;
   private readonly skills: SkillSystem;
+  private readonly sword: SwordStrikeSystem;
   private readonly dragon: DragonSystem;
   private readonly bagua: BaguaSystem;
   private readonly freezeSpell: FreezeSystem;
@@ -213,6 +215,7 @@ export class SandboxEngine {
         if (kind !== 'bagua') this.actions.announce(kind);
       },
       onSlam: () => this.actions.slam(),
+      onSwordStrike: (aimX, aimZ) => this.actions.swordStrike(aimX, aimZ),
       onDragonPalm: (aimX, aimZ) => this.actions.dragonPalm(aimX, aimZ),
       onBaguaStart: () => this.actions.baguaStart(),
       onBaguaBlast: () => this.actions.baguaBlast(),
@@ -279,6 +282,7 @@ export class SandboxEngine {
         if ('sound' in skill) audio.play(skill.sound);
       },
     });
+    this.sword = new SwordStrikeSystem({ player, arena, vfx, combat: this.combat });
     this.dragon = new DragonSystem({
       player, arena, vfx,
       combat: this.combat,
@@ -352,6 +356,7 @@ export class SandboxEngine {
     this.actions = new PlayerActions({
       bus, audio, player, camera, vfx, numbers, stats, shake, freeze,
       combat: this.combat,
+      sword: this.sword,
       dragon: this.dragon,
       bagua: this.bagua,
       freezeSpell: this.freezeSpell,
@@ -369,7 +374,7 @@ export class SandboxEngine {
     });
     this.systems = [
       this.barrier, this.spawner, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.serpent, frenzy, this.tribulation, this.bullets, this.combat, this.actions,
-      this.skills, this.dragon, this.bagua, this.freezeSpell, this.rain, this.environment, this.hazards, this.pickups, this.items, this.chests,
+      this.skills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.environment, this.hazards, this.pickups, this.items, this.chests,
     ];
     this.intro = new BossIntro(bus, () => this.input.clearPresses());
     this.run = new RunFlow({
@@ -787,7 +792,7 @@ export class SandboxEngine {
 
     this.scene.add(
       this.arena.group, this.environment.group, this.hazards.group, this.village.group, this.barrier.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
-      this.skills.object, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.bullets.mesh, this.pickups.group, this.items.group, this.chests.mesh, this.numbers.mesh, this.serpent.group,
+      this.skills.object, this.sword.group, this.sword.aimLane.mesh, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.bullets.mesh, this.pickups.group, this.items.group, this.chests.mesh, this.numbers.mesh, this.serpent.group,
     );
     this.updateCamera(1);
   }
@@ -848,6 +853,7 @@ export class SandboxEngine {
     this.actions.death();
     // Kỹ năng ngừng cập nhật khi người chơi đã ngã xuống, nên phải cất đi cùng lúc.
     this.player.rig.root.visible = this.skills.object.visible = false;
+    this.sword.reset();
     this.dragon.reset();
     this.bagua.reset();
     this.freezeSpell.reset();

@@ -26,11 +26,11 @@ Người dùng đồng ý hướng này ngày 2026-12-24. Danh sách chiêu mớ
 
 | Cách mở | Nhận được |
 | --- | --- |
-| Có sẵn | Ngự Kiếm Thuật, Hộ Thân Kiếm Trận, Thanh Liên Trận, Thiên Lôi Phù, Phong Hoả Luân, Giáng Long Chưởng, Bát Hoang Lục Hợp |
+| Có sẵn | Ngự Kiếm Thuật, Hộ Thân Kiếm Trận, Thanh Liên Trận, Thiên Lôi Phù, Phong Hoả Luân, Nhất Kiếm Trảm, Bát Hoang Lục Hợp |
 | Hạ Huyết Lang Vương | Hoả Cầu Thuật |
 | Hạ Thạch Ma Vương | Địa Liệt |
 | Hạ U Hồn Vương | Luyện Hồn |
-| Thắng Màn thử | Tịch Diệt Chỉ, Định Thân Thuật |
+| Thắng Màn thử | Tịch Diệt Chỉ, Giáng Long Chưởng, Định Thân Thuật |
 | Thắng Màn 1 | Phá Diệt Cấm, Hoán Vũ |
 
 - Hạ tinh anh rồi thua ván vẫn được mở. Ván có dùng lệnh Debug thì không.
@@ -42,7 +42,7 @@ Người dùng đồng ý hướng này ngày 2026-12-24. Danh sách chiêu mớ
 
 ### Chốt ngày 2026-12-26
 
-- **Giáng Long Chưởng chỉ mở khi hạ Thanh Mộc Giao Long** (boss của ải Luyện tập). Sau này chỉnh lại chiêu cho phù hợp. Quyết định này thay cho "có sẵn trong kho" ở trên. Chưa làm.
+- **Giáng Long Chưởng chỉ mở khi hạ Thanh Mộc Giao Long** (boss của ải Luyện tập). Sau này chỉnh lại chiêu cho phù hợp. Quyết định này thay cho "có sẵn trong kho" ở trên. Xong ở bản 0.84.0.
 - **Sẽ có thêm nhiều kỹ năng đặc biệt đơn giản, yếu hơn cho giai đoạn đầu game.** Chưa chốt chiêu nào, gợi ý ở mục "Chiêu đặc biệt đầu game".
 - **Chỉ có một nhân vật chính, chiêu Q là Bất Khuất Quyền,** hợp với thân phận phàm nhân. Chi tiết ở mục "Chiêu Q: Bất Khuất Quyền". Skin làm ở [Phase 9A](phase-09a-tien-tu-luyen.md).
 - Hệ của từng chiêu nằm ở [Phase 6D](phase-06d-ngu-hanh.md).
@@ -105,16 +105,16 @@ Phải làm theo đúng thứ tự: Giáng Long Chưởng đang là chiêu mặc
 
 - [x] Chiêu có sẵn thay ở phím E là Nhất Kiếm Trảm, người dùng đồng ý ngày 2026-12-26.
 - [ ] Người dùng chốt danh sách các chiêu đầu game còn lại.
-- [ ] Làm chiêu có sẵn đầu tiên, đặt vào `DEFAULT_LOADOUT` thay Giáng Long Chưởng.
-- [ ] Đổi `dragon` trong `SKILL_UNLOCKS` thành `stage:trial`. Ô lưu đã hạ rồng thì giữ chiêu, ô chưa hạ mà đang mang chiêu này thì phím E về chiêu mặc định mới.
+- [x] Làm chiêu có sẵn đầu tiên, đặt vào `DEFAULT_LOADOUT` thay Giáng Long Chưởng.
+- [x] Đổi `dragon` trong `SKILL_UNLOCKS` thành `stage:trial`. Ô lưu đã hạ rồng thì giữ chiêu, ô chưa hạ mà đang mang chiêu này thì phím E về chiêu mặc định mới.
 - [ ] Đo lại ải Rừng gần thôn, vì người mới không còn Giáng Long Chưởng.
 - [ ] Làm các chiêu còn lại, rồi chỉnh lại Giáng Long Chưởng.
 
 ### 4C. Chiêu Q: Bất Khuất Quyền
 
 - [x] Người dùng chốt chiêu Q ngày 2026-12-26.
-- [ ] Sát thương tăng theo phần máu đã mất, có trần, số liệu nằm trong dữ liệu.
-- [ ] Hình, tiếng, tên và mô tả thay cho Phá Thạch Quyền. Người chơi nhìn ra được đòn đang mạnh hơn khi máu thấp.
+- [x] Sát thương tăng theo phần máu đã mất, có trần, số liệu nằm trong dữ liệu.
+- [x] Hình, tiếng, tên và mô tả thay cho Phá Thạch Quyền. Người chơi nhìn ra được đòn đang mạnh hơn khi máu thấp.
 - [ ] Đo lại bằng máy chơi thử, vì chiêu Q có từ đầu ván.
 
 ### 5. Cơ Duyên: thẻ đổi lối chơi trong trận

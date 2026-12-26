@@ -52,7 +52,7 @@ function play(name) {
     }
   };
   watch(vfx, ['slash', 'mistPuff', 'sparkBurst', 'shockwave', 'lotusPulse', 'mistRing', 'impact', 'flashLight', 'bolt',
-    'lightningStrike', 'groundSlam', 'dragonBlast', 'baguaBlast', 'bossBlast', 'trail', 'guardImpact', 'skillRelease']);
+    'lightningStrike', 'groundSlam', 'dragonBlast', 'baguaBlast', 'bossBlast', 'trail', 'guardImpact', 'fistQuake']);
   watch(numbers, ['spawn']);
   watch(audio, ['play', 'playMusic', 'setMusicDucked', 'stopChannel']);
   for (const event of ['state:change', 'hp:change', 'horde:change', 'progress:change', 'flow:change', 'boss:change', 'skill:title']) {
@@ -72,7 +72,7 @@ function play(name) {
       input.setVirtualMove(Math.cos(angle), Math.sin(angle));
       if (i % 20 === 0) input.press('attack');
       if (i % 300 === 0) input.press('slam');
-      if (i % 420 === 0) input.press('dragon');
+      if (i % 420 === 0) input.press('sword');
       if (i % 900 === 0) input.press('bagua');
       if (i % 200 === 0) input.press('dash');
       now += 1000 / 60;
@@ -117,7 +117,7 @@ function play(name) {
     });
   }
   if (name === 'restart') {
-    for (const preset of ['phamNhan', 'spellCultivator']) {
+    for (const preset of ['phamNhan', 'bachBao']) {
       bus.emit('cmd:preset', { preset });
       unlock();
       run(12, survive);
