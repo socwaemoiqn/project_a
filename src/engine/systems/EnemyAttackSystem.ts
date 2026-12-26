@@ -16,7 +16,7 @@ export interface EnemyAttackContext extends SpecialContext {
 }
 
 /** Số vùng cảnh báo tạo sẵn, đủ cho một đòn nhiều vòng cùng vài đòn thường. Thiếu thì tự tạo thêm. */
-const IDLE_WARNINGS = 8;
+const IDLE_WARNINGS = 14;
 
 /**
  * Đòn riêng của từng loại quái, luôn có cảnh báo đỏ trên sàn. Vùng nguy hiểm khoá ngay khi bắt đầu lấy đà nên

@@ -179,7 +179,9 @@ interface GuardCrushShape {
 
 /**
  * Long Châu Dẫn Lôi: nhả Long Châu xuống gần người chơi, chạm sàn thì nổ trong `landRadius`. Rồng bay vòng bán kính `ring` quanh nó, và một tia sét
- * đi qua đầu rồng và Long Châu, dài từ mép này sang mép kia của sân, sẽ quét theo. Đánh vỡ Long Châu thì rồng choáng `stun` giây; không vỡ thì cuối đòn nó nổ.
+ * đi qua đầu rồng và Long Châu, dài từ mép này sang mép kia của sân, sẽ quét theo. Tia thứ hai cũng qua Long Châu nhưng quay ngược chiều, nên hai tia
+ * luôn gặp nhau ở bốn hướng cố định: đứng ở đó thì cứ nửa vòng quay lướt một lần là qua cả hai. Nửa vòng (`π * ring / pace`) phải dài hơn hồi lướt.
+ * Đánh vỡ Long Châu thì rồng choáng `stun` giây; không vỡ thì cuối đòn nó nổ.
  */
 interface OrbLinkShape {
   kind: 'orbLink';
@@ -193,9 +195,6 @@ interface OrbLinkShape {
   arm: number;
   /** Từ lúc Long Châu chạm sàn tới lúc nổ. */
   duration: number;
-  /** Hết phần này của `duration` thì rồng quay đầu, quét ngược chiều. Trong `turnTime` giây đó tia sét yếu đi, không gây sát thương. */
-  turnAt: number;
-  turnTime: number;
   /** Nửa bề rộng của tia sét. */
   halfWidth: number;
   /** Trúng tia sét rồi thì chừng này giây sau mới trúng tiếp. */
@@ -224,11 +223,12 @@ interface SkyFallShape {
   fuse: number;
   quicken: number;
   lock: number;
+  /** Như `lock`, ở lượt cuối. Các lượt giữa ngắn dần đều. */
+  lastLock: number;
   width: number;
   speed: number;
   lead: number;
-  /** Mỗi lượt, trừ lượt cuối, để lại một vệt sét rộng `trailWidth` giữa làn trong `trailTime` giây. */
-  trailTime: number;
+  /** Mỗi lượt, trừ lượt cuối, để lại một vệt sét rộng `trailWidth` giữa làn tới hết đòn, tối đa `SCAR_COUNT` vệt cùng lúc. */
   trailWidth: number;
   trailDamage: number;
   /** Vòng nổ của cú đâm cuối, báo trước `crashFuse` giây từ lúc đầu rồng vào làn. */
@@ -382,12 +382,12 @@ export const SPECIAL = variants<EnemySpecial, 'kind'>('kind', {
     ...base, kind: oneOf('guardCrush'), travel: positive, stun: positive, minGuard: ratio,
   }),
   orbLink: object<SpecialBase & OrbLinkShape>({
-    ...base, kind: oneOf('orbLink'), landRadius: positive, ring: positive, pace: positive, speedUp: positive, arm: positive, duration: positive, turnAt: ratio, turnTime: positive,
+    ...base, kind: oneOf('orbLink'), landRadius: positive, ring: positive, pace: positive, speedUp: positive, arm: positive, duration: positive,
     halfWidth: positive, hitGap: positive, pulseGap: positive, pulseFuse: positive, pulseRadius: positive, orbHp: ratio, stun: positive, blastRadius: positive, fuse: positive,
   }),
   skyFall: object<SpecialBase & SkyFallShape>({
-    ...base, kind: oneOf('skyFall'), passes: count, fuse: positive, quicken: ratio, lock: positive, width: positive, speed: positive, lead: atLeastZero,
-    trailTime: positive, trailWidth: positive, trailDamage: positive, crashRadius: positive, crashFuse: positive, rest: positive,
+    ...base, kind: oneOf('skyFall'), passes: count, fuse: positive, quicken: ratio, lock: positive, lastLock: positive, width: positive, speed: positive, lead: atLeastZero,
+    trailWidth: positive, trailDamage: positive, crashRadius: positive, crashFuse: positive, rest: positive,
   }),
 });
 
@@ -409,7 +409,7 @@ const ENEMY = object<EnemyDefinition>({
 });
 
 /** Đọc từ `enemies.json`. Sai khuôn thì ném lỗi ngay khi nạp, nên engine không bao giờ thấy số liệu hỏng. */
-export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = loadData('enemies.json', raw, 2, 'enemies', ENEMY);
+export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = loadData('enemies.json', raw, 3, 'enemies', ENEMY);
 
 export const ENEMY_IDS = Object.keys(ENEMIES) as EnemyId[];
 

@@ -4,6 +4,12 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.83.0 - 2026-12-26 17:40 - Giao Long chín lượt lao và hai tia sét
+
+- [Cân bằng] Cửu Thiên Giáng Long lao chín lượt, làn đỏ khoá muộn dần về cuối. Vệt sét ở lại tới hết chiêu, tối đa bốn vệt cùng lúc, nên phải chọn chỗ đứng còn đường lướt. Vòng nổ cuối báo lâu hơn một chút để kịp lướt ra.
+- [Cân bằng] Long Châu Dẫn Lôi quét nhanh hơn và có thêm tia sét tím quay ngược chiều. Hai tia luôn gặp nhau ở bốn hướng cố định: đứng ở đó thì một lần lướt qua được cả hai. Long Châu nhiều máu hơn, và rồng không còn quay đầu giữa chiêu.
+- [Cân bằng] Ải luyện tập dài 5 phút, lên tối đa cấp 15, và máu boss gấp 1,5.
+
 ## 0.82.0 - 2026-12-26 17:25 - Chọn kiểu cảnh báo chiêu của boss
 
 - [Tính năng] Cài đặt có thêm mục Cảnh báo chiêu boss với ba mức: Đầy đủ như cũ, Tối giản chỉ còn viền mảnh sáng lên ngay trước lúc đòn nổ, và Tắt cho người đã thuộc chiêu. Đổi được cả khi đang tạm dừng giữa trận.

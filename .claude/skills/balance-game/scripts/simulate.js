@@ -196,14 +196,16 @@ async (page) => {
             dx = orb.position.x - player.position.x;
             dz = orb.position.z - player.position.z;
             const near = Math.hypot(dx, dz);
-            const beamX = orb.tip.x - orb.position.x;
-            const beamZ = orb.tip.z - orb.position.z;
-            const gap = Math.abs(dx * beamZ - dz * beamX) / Math.max(0.01, Math.hypot(beamX, beamZ));
+            const gap = Math.min(...orb.beams.map(({ root, tip }) => Math.abs(dx * (tip.z - root.z) - dz * (tip.x - root.x)) / Math.max(0.01, Math.hypot(tip.x - root.x, tip.z - root.z))));
+            // Chém từ hướng hai tia gặp nhau, để một lần lướt qua được cả hai.
+            const turn = Math.round((Math.atan2(-dz, -dx) - orb.axis) / (Math.PI / 2)) * (Math.PI / 2) + orb.axis;
+            const spotX = orb.position.x + Math.cos(turn) * 1.7 - player.position.x;
+            const spotZ = orb.position.z + Math.sin(turn) * 1.7 - player.position.z;
             const isBlast = specialTime > special.duration - special.fuse + 0.3;
             const untilPulse = (slot.volleys + 1) * special.pulseGap - specialTime;
-            const isPulse = slot.warnings[1]?.mesh.visible && untilPulse < special.pulseFuse - 0.3 && near < special.pulseRadius + 0.5;
+            const isPulse = slot.warnings[2]?.mesh.visible && untilPulse < special.pulseFuse - 0.3 && near < special.pulseRadius + 0.5;
             if (isBlast || isPulse) [dx, dz] = [-dx, -dz];
-            else if (near < 1.9) dx = dz = 0;
+            else [dx, dz] = Math.hypot(spotX, spotZ) < 0.3 ? [0, 0] : [spotX, spotZ];
             if (orb.link === 1 && gap < 0.95 && player.dashCooldown <= 0) e.input.press('dash');
           }
         }

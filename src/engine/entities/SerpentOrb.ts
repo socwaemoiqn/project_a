@@ -8,13 +8,22 @@ import { SERPENT_MOVES } from '../../data/serpentDragon';
 import type { IncomingHit } from '../character/CharacterController';
 import type { CombatTarget } from '../systems/CombatSystem';
 
+/** Hai đầu của một tia sét qua Long Châu, ở hai mép sân. */
+export interface OrbBeam {
+  readonly root: THREE.Vector3;
+  readonly tip: THREE.Vector3;
+}
+
+const createBeam = (): OrbBeam => ({ root: new THREE.Vector3(), tip: new THREE.Vector3() });
+
 export class SerpentOrb implements CombatTarget {
   /** Chỗ trên sàn mà Long Châu rơi xuống. */
   readonly position = new THREE.Vector3();
   readonly radius = SERPENT_MOVES.orb.radius;
-  /** Hai đầu của tia sét, ở hai mép sân: `root` sau lưng đầu rồng, `tip` phía bên kia Long Châu. */
-  readonly root = new THREE.Vector3();
-  readonly tip = new THREE.Vector3();
+  /** Tia đầu đi qua đầu rồng, tia sau quay ngược chiều. */
+  readonly beams: readonly OrbBeam[] = [createBeam(), createBeam()];
+  /** Hướng của trục đối xứng giữa hai tia, radian. Hai tia luôn gặp nhau trên trục này và trên đường vuông góc với nó. */
+  axis = 0;
   /** Tia sét mạnh bao nhiêu: 0 là không có, dưới 1 là đang báo trước, 1 là đang gây sát thương. */
   link = 0;
   /** Đã rời miệng rồng bao nhiêu, 0..1. */
@@ -47,16 +56,19 @@ export class SerpentOrb implements CombatTarget {
   /** Nhả xuống (x, z), tới nơi sau `seconds` giây. */
   release(x: number, z: number, seconds: number): void {
     this.position.set(x, 0, z);
-    this.root.copy(this.position);
-    this.tip.copy(this.position);
+    for (const { root, tip } of this.beams) {
+      root.copy(this.position);
+      tip.copy(this.position);
+    }
     this.travelTime = seconds;
     this.isOut = true;
     this.isPlaced = this.isShattered = false;
     this.growth = 1;
   }
 
-  /** Đã chạm sân: từ đây đánh trúng được. */
-  place(hp: number): void {
+  /** Đã chạm sân: từ đây đánh trúng được. @param axis xem `axis` */
+  place(hp: number, axis: number): void {
+    this.axis = axis;
     this.hp = this.fullHp = hp;
     this.isPlaced = true;
   }
