@@ -4127,6 +4127,13 @@ input[type='range'] {
   background: var(--liquid);
   border-top: 2px solid var(--surface);
   transition: transform 0.18s ease-out;
+  /* Dâng lên lúc vào trận. Nhờ vậy trình duyệt dựng sẵn cách vẽ, không khựng hình ở lần đầu mất máu hay tốn linh lực. */
+  will-change: transform;
+  animation: orb-rise 0.5s ease-out;
+}
+
+@keyframes orb-rise {
+  from { transform: translateY(100%); }
 }
 
 .orb-hp .orb-fill {
@@ -4452,11 +4459,19 @@ li.battle-slot:not([data-skill]) {
 
 /* Phần tối lùi dần theo chiều kim đồng hồ, với một vạch sáng ở mép quét. */
 .slot-sweep {
-  --edge: calc((1 - var(--sweep)) * 1turn);
+  /* Không chạm 0 hay cả vòng: ở hai đầu đó trình duyệt đổi cách vẽ gradient và khựng hình. */
+  --edge: clamp(0.02turn, (1 - var(--sweep)) * 1turn, 0.98turn);
   position: absolute;
   inset: 0;
   visibility: hidden;
   background: conic-gradient(transparent calc(var(--edge) - 0.012turn), #ffe9a0 var(--edge), rgb(3 12 13 / 68%) var(--edge));
+  /* Ô vừa hiện thì quét một vòng, cùng lý do với `.orb-fill`. */
+  animation: slot-fill 0.35s linear;
+}
+
+@keyframes slot-fill {
+  from { --sweep: 1; visibility: visible; }
+  to { --sweep: 0; visibility: visible; }
 }
 
 .battle-slot[data-cooling='true'] .slot-sweep {
@@ -4791,6 +4806,8 @@ li.battle-slot:not([data-skill]) {
 
 @media (prefers-reduced-motion: reduce) {
   .orb-hp[data-low]::before,
+  .orb-fill,
+  .slot-sweep,
   .battle-action[data-cooling='false']::after {
     animation: none;
   }

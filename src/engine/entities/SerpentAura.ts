@@ -373,7 +373,8 @@ export class SerpentAura {
     const { linkEnds, linkPoints, linkBends, strips, facing } = this;
     const { width, strength, jitter, glow } = SERPENT_AURA.link;
     const { color, core } = SERPENT_AURA.lightning;
-    this.shape.orbAt(linkEnds[1]);
+    this.shape.orbAt(this.orb);
+    linkEnds[1].copy(this.orb).setY(SERPENT_AURA.link.height);
     let level = 0;
     for (let beam = 0; beam < LINKS; beam++) {
       level = this.shape.linkAt(beam, linkEnds[0], linkEnds[2]);
@@ -396,8 +397,8 @@ export class SerpentAura {
       }
     }
     const pulse = 1 + Math.sin(this.clock * 29) * 0.12;
-    this.glow.add(linkEnds[1], billboard, glow * pulse, color, 0.3 + 0.4 * level);
-    this.glow.add(linkEnds[1], billboard, glow * 0.4 * pulse, core, 0.25 + 0.2 * level);
+    this.glow.add(this.orb, billboard, glow * pulse, color, 0.3 + 0.4 * level);
+    this.glow.add(this.orb, billboard, glow * 0.4 * pulse, core, 0.25 + 0.2 * level);
   }
 
   /** Vệt sét giật ngoằn ngoèo sát mặt sàn. */

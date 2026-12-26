@@ -1,5 +1,5 @@
 /**
- * @file Đường bay của Thanh Mộc Giao Long: bay lượn quanh người chơi, từ mây sà xuống, và các động tác của từng đòn (cuộn vòng, quật đuôi, lặn, vọt lên, dừng lại gầm, bay vòng quanh Long Châu, vút lên mây rồi lao cắt qua sân).
+ * @file Đường bay của Thanh Mộc Giao Long: bay lượn quanh người chơi, từ mây sà xuống, và các động tác của từng đòn (cuộn vòng, áp sát rồi quật đuôi, lặn, vọt lên, dừng lại gầm, bay vòng quanh Long Châu, vút lên mây rồi lao cắt qua sân).
  * Cũng cho biết thân đang ở đâu để tính trúng đòn. Không có hình và không gây sát thương: `SerpentBossSystem` cập nhật, `serpentSpecials` ra lệnh, `SerpentDragon` vẽ theo.
  * Số liệu ở `SERPENT_DRAGON` và `SERPENT_MOVES` trong serpentDragon.ts.
  */
@@ -31,11 +31,11 @@ interface Arc {
 }
 
 /**
- * `ORBIT` bay lượn bình thường, `ARRIVE` từ mây sà xuống, `COIL` bay vòng quanh một tâm, `WHIP` đứng tại chỗ quật đuôi, `PLUNGE`
+ * `ORBIT` bay lượn bình thường, `ARRIVE` từ mây sà xuống, `COIL` bay vòng quanh một tâm, `RUSH` áp sát người chơi, `WHIP` đứng tại chỗ quật đuôi, `PLUNGE`
  * chúi xuống sàn, `HUNT` đuổi theo dưới sàn, `LEAP` vọt lên thành vòng cung, `SINK` kéo nốt thân xuống sau cú vọt, `REAR` gần như dừng
  * lại, ngẩng đầu dồn lực để gầm, `TETHER` bay vòng quanh Long Châu, `ASCEND` bay vút lên mây, `STRAFE` lao cắt qua sân theo một làn thẳng.
  */
-type Mode = 'ORBIT' | 'ARRIVE' | 'COIL' | 'WHIP' | 'PLUNGE' | 'HUNT' | 'LEAP' | 'SINK' | 'REAR' | 'TETHER' | 'ASCEND' | 'STRAFE';
+type Mode = 'ORBIT' | 'ARRIVE' | 'COIL' | 'RUSH' | 'WHIP' | 'PLUNGE' | 'HUNT' | 'LEAP' | 'SINK' | 'REAR' | 'TETHER' | 'ASCEND' | 'STRAFE';
 
 const { length: LENGTH, hover: HOVER } = SERPENT_DRAGON;
 const TRAIL_STEP = 0.08;
@@ -58,6 +58,9 @@ const ORBIT_SHIFT = 1.1;
 /** Còn cách cột hoặc tường chừng này thì bắt đầu bẻ lái tránh. Chỉ bẻ lái chứ không đẩy vị trí, để thân không bị gãy khúc. */
 const AVOID_RADIUS = 2.6;
 const AVOID_STRENGTH = 1.3;
+/** Số chỗ quanh người chơi được cân nhắc để đứng quật đuôi, và chỗ đó cách mép sân, cách cột ít nhất chừng này. */
+const PIVOTS = 12;
+const PIVOT_EDGE = 1.2;
 /** Độ dốc lúc trồi lên khỏi sàn, radian. */
 const SURFACE_PITCH = 0.75;
 
@@ -113,6 +116,9 @@ export class SerpentFlight {
   private readonly lastPose = new Float32Array(POSE_POINTS * 2);
   private aim = 0;
   private halfArc = 0;
+  /** Chỗ đứng quật đang chọn trong `PIVOTS`, âm là chưa chọn. */
+  private pivotIndex = -1;
+  private rushPace = 0;
   private gatherTime = 1;
   private whipTime = 0;
   /** Đang ở lượt quật ngược lại. */
@@ -210,28 +216,34 @@ export class SerpentFlight {
     this.ringEnd = radius;
   }
 
+  /** Áp sát người chơi, tới chỗ có thể quật một vùng rộng `halfArc` radian mỗi bên qua họ. Bám theo họ cho tới khi `gather`. */
+  rush(halfArc: number): void {
+    const { direction } = this;
+    this.enter('RUSH');
+    this.heading = direction;
+    this.rushPace = SERPENT_DRAGON.speed;
+    this.halfArc = halfArc;
+    this.pivotIndex = -1;
+    this.anchor.copy(this.position);
+  }
+  /** Hướng giữa của vùng quật, radian. */
+  get whipAngle(): number {
+    return this.aim;
+  }
+
   /**
-   * Dừng lại và thu đuôi về một phía, chuẩn bị quật.
-   * @param angle hướng giữa của vùng quật, radian
-   * @param halfArc nửa góc của vùng quật
+   * Khoá chỗ đứng đã chọn trong `rush`, dừng lại ở đó và thu đuôi về một phía, chuẩn bị quật.
    * @param seconds thu đuôi trong bao lâu
    * @returns quật từ phía nào: 1 là theo chiều góc tăng dần
    */
-  gather(angle: number, halfArc: number, seconds: number): 1 | -1 {
-    const { stop } = SERPENT_MOVES.whip;
-    const { direction } = this;
+  gather(seconds: number): 1 | -1 {
     this.enter('WHIP');
-    this.aim = angle;
-    this.halfArc = halfArc;
     this.gatherTime = seconds;
     this.isReturning = false;
     this.whipAge = -1;
-    this.anchor.copy(this.position);
-    this.anchor.x += Math.cos(direction) * SERPENT_DRAGON.speed * stop;
-    this.anchor.z += Math.sin(direction) * SERPENT_DRAGON.speed * stop;
     // Thu về phía thân đang nằm sẵn, để đuôi không phải vòng qua đầu.
     this.trail.sample(LENGTH * 0.6, this.probe);
-    const lying = wrap(Math.atan2(this.probe.z - this.position.z, this.probe.x - this.position.x) - angle);
+    const lying = wrap(Math.atan2(this.probe.z - this.position.z, this.probe.x - this.position.x) - this.aim);
     this.spin = lying < 0 ? 1 : -1;
     this.bend();
     return this.spin;
@@ -420,6 +432,10 @@ export class SerpentFlight {
         break;
       case 'COIL':
         this.circle(dt, target);
+        break;
+      case 'RUSH':
+        this.choosePivot(target);
+        this.approach(dt);
         break;
       case 'WHIP':
         this.turnBody(dt);
@@ -680,12 +696,65 @@ export class SerpentFlight {
     return out.set(this.laneX + cos * run - sin * side, low + over * over * rise, this.laneZ + sin * run + cos * side);
   }
 
+  /**
+   * Chọn chỗ đứng quật và hướng quật: gần đầu rồng, không vướng cột, và phần đuôi thò ra ngoài sân ít nhất.
+   * Chỗ đang chọn được ưu tiên, để rồng không đổi ý liên tục.
+   */
+  private choosePivot(target: Readonly<THREE.Vector3>): void {
+    const { distance, aside } = SERPENT_MOVES.whip;
+    const { clear, position, anchor, space, halfArc } = this;
+    const limit = space.halfSize - PIVOT_EDGE;
+    const current = this.pivotIndex;
+    let best = Infinity;
+    for (let i = 0; i < PIVOTS; i++) {
+      const side = (i / PIVOTS) * Math.PI * 2;
+      clear.set(clamp(target.x + Math.cos(side) * distance, -limit, limit), HOVER, clamp(target.z + Math.sin(side) * distance, -limit, limit));
+      space.resolveCircle(clear, PIVOT_EDGE);
+      const away = Math.hypot(target.x - clear.x, target.z - clear.z);
+      const toTarget = Math.atan2(target.z - clear.z, target.x - clear.x);
+      const cost = Math.hypot(clear.x - position.x, clear.z - position.z) * 0.35 + Math.abs(away - distance) * 3 - (i === current ? 1 : 0);
+      for (let turn = -1; turn <= 1; turn++) {
+        const aim = toTarget + turn * aside;
+        let outside = 0;
+        for (let k = -2; k <= 2; k++) {
+          const angle = aim + (k / 2) * halfArc;
+          outside += Math.max(0, Math.abs(clear.x + Math.cos(angle) * WHIP_REACH) - space.halfSize)
+            + Math.max(0, Math.abs(clear.z + Math.sin(angle) * WHIP_REACH) - space.halfSize);
+        }
+        const total = cost + outside * 0.6 + Math.abs(turn) * 0.4;
+        if (total >= best) continue;
+        best = total;
+        this.pivotIndex = i;
+        this.aim = aim;
+        anchor.copy(clear).setY(HOVER);
+      }
+    }
+  }
+
+  /** Bẻ lái bay tới `anchor`, gần tới thì chậm dần. */
+  private approach(dt: number): void {
+    const { chase, turnRate } = SERPENT_MOVES.whip;
+    const { anchor, position } = this;
+    const dx = anchor.x - position.x;
+    const dz = anchor.z - position.z;
+    const turn = wrap(Math.atan2(dz, dx) - this.heading);
+    this.heading += clamp(turn * 14, -turnRate, turnRate) * dt;
+    const pace = Math.min(chase, Math.hypot(dx, dz) * 6) * Math.max(0.35, Math.cos(turn));
+    this.rushPace += (pace - this.rushPace) * (1 - Math.exp(-dt / 0.08));
+    this.move(this.heading, this.rushPace * dt);
+    position.y += (HOVER - position.y) * (1 - Math.exp(-SERPENT_MOVES.rise * dt));
+  }
+
   private turnBody(dt: number): void {
     const { position, anchor } = this;
-    const ease = 1 - Math.exp(-dt / SERPENT_MOVES.whip.stop);
-    position.x += (anchor.x - position.x) * ease;
-    position.z += (anchor.z - position.z) * ease;
-    position.y += (HOVER - position.y) * ease;
+    if (this.whipAge < 0 && !this.isReturning) {
+      this.approach(dt);
+    } else {
+      const ease = 1 - Math.exp(-dt / SERPENT_MOVES.whip.stop);
+      position.x += (anchor.x - position.x) * ease;
+      position.z += (anchor.z - position.z) * ease;
+      position.y += (HOVER - position.y) * ease;
+    }
     if (this.whipAge >= 0) this.whipAge += dt;
     this.lastPose.set(this.pose);
     this.bend();

@@ -30,8 +30,8 @@ const RUN_SPEEDUP = 1.04;
 /** Các lượt lao quay hướng chừng này so với lượt trước, radian, nên không lượt nào trùng hướng. */
 const RUN_TURN = 2.2;
 
-/** Tia sét lúc chỉ báo trước, chưa gây sát thương. */
-const FAINT_LINK = 0.25;
+/** Tia sét lúc chỉ báo trước, chưa gây sát thương. Đủ rõ để thấy, vì hai tia không có làn đỏ. */
+const FAINT_LINK = 0.4;
 /** Làn vừa khoá thì loé sáng trong chừng này giây. */
 const LOCK_FLASH = 0.25;
 /** Làn phải khoá trước khi đầu rồng lấy đà ít nhất chừng này giây. */
@@ -100,14 +100,25 @@ export const coil: SpecialBehavior<SpecialOf<'coil'>> = {
   pose,
 };
 
-/** Quật đuôi rồi quật ngược lại. Lao vào sát đầu, chạy ra ngoài tầm đuôi, hoặc lướt đúng lúc thân quét qua. */
+/** Áp sát, khoá chỗ rồi quật đuôi qua người chơi, sau đó quật ngược lại. Lao vào sát đầu, chạy ra ngoài tầm đuôi, hoặc lướt đúng lúc thân quét qua. */
 export const tailSweep: SpecialBehavior<SpecialOf<'tailSweep'>> = {
-  warn(attack, { arc, safeRadius, windup }) {
-    const { serpent, aimX, aimZ } = attack.enemy;
-    if (!serpent) return;
-    const angle = Math.atan2(aimZ, aimX);
-    const side = serpent.gather(angle, arc / 2, windup);
-    attack.warnSector(serpent.pivot.x, serpent.pivot.z, WHIP_REACH, safeRadius, angle, (arc / 2) * side);
+  // Lúc áp sát rồng còn bám theo người chơi, nên vùng quật chỉ hiện khi đã khoá chỗ.
+  warn({ enemy: { serpent } }, { arc }) {
+    serpent?.rush(arc / 2);
+  },
+  prepare(attack, { arc, safeRadius, windup, fuse }) {
+    const { enemy, warnings } = attack;
+    const { serpent, specialTime } = enemy;
+    const waited = specialTime - Math.max(0, windup - fuse);
+    if (!serpent || waited < 0) return;
+    if (attack.lockedAt < 0) {
+      attack.lockedAt = specialTime;
+      const side = serpent.gather(windup - specialTime);
+      enemy.aimX = Math.cos(serpent.whipAngle);
+      enemy.aimZ = Math.sin(serpent.whipAngle);
+      attack.warnSector(serpent.pivot.x, serpent.pivot.z, WHIP_REACH, safeRadius, serpent.whipAngle, (arc / 2) * side);
+    }
+    warnings[0].setProgress(waited / fuse);
   },
   strike({ enemy }, special, { onStrike }) {
     if (!enemy.serpent) {
@@ -159,6 +170,8 @@ export const tailSweep: SpecialBehavior<SpecialOf<'tailSweep'>> = {
       attack.warnSector(serpent.pivot.x, serpent.pivot.z, WHIP_REACH, special.safeRadius, Math.atan2(enemy.aimZ, enemy.aimX), (arc / 2) * side);
       return false;
     }
+    // Chỗ né là sát đầu rồng, nên chưa cắn ngay, để người chơi kịp lùi ra.
+    enemy.startAttackCooldown();
     enemy.endSpecial();
     return true;
   },
@@ -330,7 +343,7 @@ export const orbLink: SpecialBehavior<SpecialOf<'orbLink'>> = {
     const charge = specialTime / arm;
     warnings[0].setProgress(charge);
     warnings[1].setProgress(charge);
-    orb.link = charge < 1 ? FAINT_LINK * charge : 1;
+    orb.link = charge < 1 ? FAINT_LINK : 1;
     if (charge >= 1) {
       // Từ đây chạm vào là mất máu chứ không còn là cảnh báo, nên luôn hiện dù người chơi tắt cảnh báo của boss.
       warnings[0].setBoss(false);
@@ -380,7 +393,10 @@ function warnOrb(attack: EnemyAttack, x: number, z: number, radius: number, prog
   attack.warnings[ORB_WARNING].setProgress(progress);
 }
 
-/** Kéo hai tia sét và làn đỏ của chúng theo đầu rồng: tia đầu thẳng qua đầu và Long Châu, tia sau đối xứng với nó qua `orb.axis` nên quay ngược chiều. */
+/**
+ * Kéo hai tia sét theo đầu rồng: tia đầu thẳng qua đầu và Long Châu, tia sau đối xứng với nó qua `orb.axis` nên quay ngược chiều.
+ * Chính tia sét cho thấy chỗ nguy hiểm nên làn đỏ luôn ẩn, trừ khi chưa tải được hình rồng, vì lúc đó không có tia nào được vẽ.
+ */
 function aimLink(attack: EnemyAttack, { halfWidth }: SpecialOf<'orbLink'>, { arena: { halfSize } }: SpecialContext): void {
   const { position, serpent } = attack.enemy;
   if (!serpent) return;
@@ -398,6 +414,7 @@ function aimLink(attack: EnemyAttack, { halfWidth }: SpecialOf<'orbLink'>, { are
     tip.set(root.x + dx * length, 0, root.z + dz * length);
     if (attack.warnings.length === i) attack.warnLane(root.x, root.z, dx, dz, length, halfWidth * 2);
     else attack.warnings[i].showLane(root.x, root.z, dx, dz, length, halfWidth * 2);
+    if (serpent.isDrawn) attack.warnings[i].hide();
   }
 }
 
