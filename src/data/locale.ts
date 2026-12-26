@@ -6,10 +6,13 @@ import type { CameraSettingKey } from './cameraConfig';
 import type { PresetId, TriggerAction } from './characterConfig';
 import type { ChampionId } from './champions';
 import type { ChestTierId } from './chests';
+import type { CultivationPhase } from './cultivation';
+import type { StatGroupId, StatId } from './stats';
 import type { DamageElement } from './elements';
 import type { BossId, MinionId } from './enemies';
 import type { RegionId } from './regions';
 import type { GraphicsId } from './graphics';
+import type { FilmId } from './films';
 import type { VillageTime } from './story';
 import type { BossWarningId, SettingSlider } from './settings';
 import type { SpriteEffectId } from './spriteEffects';
@@ -25,6 +28,9 @@ export type Lang = 'vi' | 'en';
 /** Các chỉ số theo cấp của kỹ năng thường, xem `skills.ts`. */
 export type SkillStat = 'damage' | 'cooldown' | 'count' | 'pierce' | 'radius' | 'width' | 'burn' | 'rings' | 'echoes' | 'chain';
 
+/** Lúc boss nói giữa trận: nổi giận, tung tuyệt kỹ, bị hạ, hạ được người chơi. */
+export type BossLineId = 'enraged' | 'ultimate' | 'defeated' | 'victorious';
+
 export interface Strings {
   title: string;
   /** Tên game viết hoa, chia dòng cho `TitleMark` vẽ. */
@@ -34,14 +40,57 @@ export interface Strings {
   start: string;
   /** Nút vào phần cốt truyện ở menu. */
   story: string;
-  prologue: string;
+  /** Tên từng đoạn phim, và tên bảng chọn phim để xem lại. */
+  films: Record<FilmId, string>;
+  filmList: string;
   prologueNext: string;
   prologueSkip: string;
-  prologueReplay: string;
   /** Tên và câu dẫn của thôn ở màn hình loading. Lời thoại thì ở story.ts. */
   village: { name: string; text: string };
   /** Việc nên làm tiếp khi đang ở thôn. */
-  villageGoals: Record<'talk' | 'gate' | 'closed', string>;
+  villageGoals: Record<'talk' | 'pearl' | 'gate' | 'portal', string>;
+  /** Nút hiện khi đứng gần truyền tống trận và viên châu của Tư Đồ Nam. */
+  usePortal: string;
+  usePearl: string;
+  /** Bảng thông tin nhân vật, phím C ở thôn. */
+  characterInfo: string;
+  /** Tiền, và tổng tiền trong bảng tổng kết. */
+  stones: string;
+  stonesTotal: string;
+  cultivation: string;
+  /** Tên cảnh giới, cũng là nhãn nguồn chỉ số. `{layer}` là số tầng, `{phase}` là tên kì. */
+  realm: string;
+  realmStep: string;
+  cultivationPhases: Record<CultivationPhase, string>;
+  cultivationBonus: string;
+  cultivate: string;
+  /** `{count}` là số Linh Thạch còn thiếu. */
+  stonesMissing: string;
+  cultivationDone: string;
+  /** `{layer}` là số tầng. */
+  realmLayer: string;
+  layerMilestone: string;
+  layerDone: string;
+  layerLocked: string;
+  /** Cảnh giới kế tiếp ở đỉnh núi của trang Tu luyện, chưa mở. Điều kiện đầu tiên là xong cảnh giới này. */
+  nextRealm: string;
+  nextRealmLine: string;
+  nextRealmNeeds: string;
+  nextRealmList: readonly string[];
+  /** Trang Chỉ số của bảng Nhân vật. */
+  heroName: string;
+  statGroups: Record<StatGroupId, string>;
+  statLines: Record<StatId, string>;
+  statOriginal: string;
+  statNow: string;
+  statSources: string;
+  statNoSource: string;
+  statRaisedByRealm: string;
+  statRaisedByPassive: string;
+  toCultivation: string;
+  /** Lời của Tư Đồ Nam ở đầu trang Tu luyện. */
+  pearlName: string;
+  pearlLine: string;
   talk: string;
   dialogueNext: string;
   dialogueEnd: string;
@@ -58,13 +107,26 @@ export interface Strings {
   chooseStage: string;
   /** Nhãn cho trình đọc màn hình của bản đồ lớn. */
   worldMap: string;
+  /** Tên tầng toàn cảnh của bảng Chọn Ải, cũng là chữ trên nút lui về đó. */
+  world: string;
+  pickChapter: string;
+  /** Đã thắng mấy ải của chương. */
+  chapterProgress: string;
   regions: Record<RegionId, { name: string; text: string }>;
   comingSoon: string;
-  stageStates: Record<'locked' | 'new' | 'won', string>;
+  stageStates: Record<'locked' | 'new' | 'won' | 'practice', string>;
+  /** Luật của ải Luyện tập, hiện ở bảng Chọn Ải, menu và bảng tổng kết. */
+  practiceNote: string;
+  /** Lời nhắc trong bảng chọn bộ kỹ năng cho ải Luyện tập. */
+  practiceBag: string;
+  /** Cách mở của thứ hiện chưa có đường mở trong ải thật. */
+  practiceOnly: string;
   /** Câu dẫn truyện của từng ải, hiện ở màn hình loading. */
   stageTexts: Record<StageId, string>;
   /** Bản một câu của `stageTexts`, hiện ở bảng chọn ải. */
   stageLines: Record<StageId, string>;
+  /** Câu Vương Lâm nói lúc vừa vào ải, hiện trong trận. Ải nào không có thì thôi. */
+  stageOpenings: Partial<Record<StageId, string>>;
   enterStage: string;
   duration: string;
   difficulty: string;
@@ -93,8 +155,8 @@ export interface Strings {
   /** Nhãn của đồng hồ màn, trong ván và ở bảng tổng kết. */
   time: string;
   /** `enraged` hiện lúc boss gầm lên và sang mỗi giai đoạn sau, `ultimate` hiện thay vào khi giai đoạn đó mở đầu bằng tuyệt kỹ. */
-  /** `ultimate` là tên tuyệt kỹ, chỉ cần khi boss có `frenzy`. `title` là danh hiệu và `quote` là câu thoại trong cảnh xuất hiện. */
-  bosses: Record<BossId, { name: string; title: string; text: string; quote?: string; warning: string; enraged: string; ultimate?: string }>;
+  /** `ultimate` là tên tuyệt kỹ, chỉ cần khi boss có `frenzy`. `title` là danh hiệu và `quote` là câu thoại trong cảnh xuất hiện. `lines` là lời boss nói giữa trận, trận không dừng lại; câu `defeated` hiện thêm ở bảng thắng. */
+  bosses: Record<BossId, { name: string; title: string; text: string; quote?: string; warning: string; enraged: string; ultimate?: string; lines?: Partial<Record<BossLineId, string>> }>;
   /** Nhãn dưới thanh máu của boss miễn nhiễm một hệ sát thương. */
   immunities: Record<DamageElement, string>;
   champions: Record<ChampionId, string>;
@@ -317,12 +379,52 @@ const vi: Strings = {
   tagline: 'Trụ vững trước bầy yêu ma, rồi diệt Yêu Vương.',
   start: 'Bắt đầu',
   story: 'Cốt truyện',
-  prologue: 'Phim mở đầu',
+  films: { prologue: 'Phim mở đầu', co_dam: 'Linh Mạch Cổ Đàm' },
+  filmList: 'Xem lại phim',
   prologueNext: 'Bấm để sang cảnh tiếp theo',
   prologueSkip: 'Bỏ qua phim',
-  prologueReplay: 'Xem lại phim',
   village: { name: 'Thôn dưới núi', text: 'Khói bếp vừa lên. Cha đã ngồi trước sân, tay đẽo dở con rối gỗ.' },
-  villageGoals: { talk: 'Tới gặp cha', gate: 'Ra cổng thôn ở phía bắc để vào rừng', closed: 'Cổng thôn đã khoá. Về màn hình chính, vào Chọn Ải để lên Hậu sơn' },
+  villageGoals: { talk: 'Tới gặp cha', pearl: 'Tư Đồ Nam có chuyện muốn nói. Tới bên viên châu trong sân nhà', gate: 'Ra cổng thôn ở phía bắc để vào rừng', portal: 'Cổng thôn đã khoá. Tới truyền tống trận giữa thôn để đi tiếp' },
+  usePortal: 'Chọn Ải',
+  usePearl: 'Tu luyện',
+  characterInfo: 'Nhân vật',
+  stones: 'Linh Thạch',
+  stonesTotal: 'Đang có',
+  cultivation: 'Tu luyện',
+  realm: 'Ngưng Khí',
+  realmStep: 'Tầng {layer} · {phase}',
+  cultivationPhases: { early: 'Sơ kì', middle: 'Trung kì', late: 'Hậu kì' },
+  cultivationBonus: 'Sát thương và máu tối đa',
+  cultivate: 'Tu luyện',
+  stonesMissing: 'Còn thiếu {count} Linh Thạch',
+  cultivationDone: 'Ngưng Khí đã viên mãn',
+  realmLayer: 'Tầng {layer}',
+  layerMilestone: 'tầng mốc, thưởng gấp đôi',
+  layerDone: 'Tầng này đã xong',
+  layerLocked: 'Cần xong Tầng {layer}',
+  nextRealm: 'Trúc Cơ',
+  nextRealmLine: 'Đỉnh của Ngưng Khí, cửa vào cảnh giới sau.',
+  nextRealmNeeds: 'Cần có để đột phá',
+  nextRealmList: ['Ngưng Khí Tầng 9 · Hậu kì', 'Độ kiếp, thắng Tâm ma', 'Linh dược rơi từ boss', 'Trúc Cơ Đan'],
+  heroName: 'Vương Lâm',
+  statGroups: { attack: 'Tấn công', defence: 'Phòng thủ', utility: 'Tiện ích' },
+  statLines: {
+    damage: 'Nhân vào mọi đòn: kỹ năng thường, chiêu và đòn chém.',
+    cooldown: 'Càng thấp thì kỹ năng thường và chiêu ra càng nhanh.',
+    maxHp: 'Hết máu là thua ván.',
+    regen: 'Máu tự hồi mỗi giây trong trận.',
+    moveSpeed: 'Quãng đường chạy được mỗi giây.',
+    magnet: 'Đứng xa chừng nào thì Linh Khí tự bay về.',
+  },
+  statOriginal: 'Gốc',
+  statNow: 'Hiện tại',
+  statSources: 'Đến từ đâu',
+  statNoSource: 'Chưa có gì cộng thêm',
+  statRaisedByRealm: 'Tăng bằng tu luyện ở thôn và thẻ tu vi trong trận.',
+  statRaisedByPassive: 'Tăng bằng thẻ tu vi trong trận.',
+  toCultivation: 'Tới Tu luyện',
+  pearlName: 'Tư Đồ Nam',
+  pearlLine: 'Linh Thạch để không cũng chỉ là đá. Đưa đây, lão phu chỉ cho cách nuốt.',
   talk: 'Nói chuyện',
   dialogueNext: 'Tiếp',
   dialogueEnd: 'Xong',
@@ -335,26 +437,35 @@ const vi: Strings = {
   playAnyway: 'Chơi với hình đơn giản',
   chooseStage: 'Chọn Ải',
   worldMap: 'Bản đồ các chương',
+  world: 'Thiên hạ',
+  pickChapter: 'Chọn một chương để xem các ải',
+  chapterProgress: 'Đã thắng {won}/{total} ải',
   regions: {
     chapter_1: { name: 'Phàm nhân cầu đạo', text: 'Một thiếu niên thôn quê bước vào con đường tu tiên.' },
     chapter_2: { name: 'Huyết cừu', text: 'Gia tộc gặp đại nạn, mối thù máu bắt đầu từ đây.' },
     chapter_3: { name: 'Cổ Thần Chi Địa', text: 'Di tích của Cổ Thần, nơi truyền thừa còn say ngủ.' },
     chapter_4: { name: 'Tu Ma Hải', text: 'Biển sương vô tận, nơi ma đầu và hải thú ẩn mình.' },
     chapter_5: { name: 'Trở về', text: 'Trở lại Chu Tước quốc để đòi món nợ năm xưa.' },
-    practice: { name: 'Luyện tập', text: 'Trận ngắn để làm quen, nằm ngoài cốt truyện.' },
+    practice: { name: 'Luyện tập', text: 'Trận ngắn để thử mọi kỹ năng, nằm ngoài cốt truyện.' },
   },
   comingSoon: 'Sắp ra mắt',
-  stageStates: { locked: 'Chưa mở', new: 'Chưa thắng', won: 'Đã thắng' },
+  stageStates: { locked: 'Chưa mở', new: 'Chưa thắng', won: 'Đã thắng', practice: 'Chỉ để thử' },
+  practiceNote: 'Ải này chỉ để thử: dùng được mọi kỹ năng, E và R mở sẵn. Không có Linh Thạch, kỷ lục hay mở khoá.',
+  practiceBag: 'Bộ riêng của ải Luyện tập. Chọn được cả kỹ năng chưa mở.',
+  practiceOnly: 'Hiện chỉ dùng được ở ải Luyện tập',
   stageTexts: {
     rung_thon: 'Đường tới tiên môn đi qua cánh rừng cạnh thôn. Đêm nay bầy sói không tru, chúng đang chờ.',
     stage_1: 'Hậu sơn Hằng Nhạc phái bị phong từ lâu. Phong ấn đã nứt, yêu khí tràn ra khắp sân đá.',
+    co_dam: 'Đầm nước cổ trong lòng Hậu sơn, nơi linh khí cả ngọn núi đổ về. Yêu khí đã ngấm xuống đáy, và thứ ngủ ở đó đang tỉnh.',
     trial: 'Ảo trận của môn phái. Yêu ma trong đây là giả, nhưng đòn đánh vẫn rất đau.',
   },
   stageLines: {
     rung_thon: 'Đêm nay bầy sói không tru, chúng đang chờ.',
     stage_1: 'Phong ấn đã nứt, yêu khí tràn khắp sân đá.',
+    co_dam: 'Yêu khí ngấm xuống đáy đầm, thứ ngủ ở đó đang tỉnh.',
     trial: 'Yêu ma là ảo ảnh, nhưng đòn đánh vẫn rất đau.',
   },
+  stageOpenings: { co_dam: 'Nước trong đầm đang chảy ngược.' },
   enterStage: 'Vào Ải',
   duration: 'Thời lượng',
   difficulty: 'Độ khó',
@@ -376,7 +487,7 @@ const vi: Strings = {
     hon_vuong: 'Bắn đạn liên tục theo nhiều hướng.',
   },
   skipIntro: 'Nhấn hoặc chạm để bỏ qua',
-  stages: { rung_thon: 'Rừng gần thôn', stage_1: 'Hậu sơn', trial: 'Luyện tập' },
+  stages: { rung_thon: 'Rừng gần thôn', stage_1: 'Hậu sơn', co_dam: 'Linh Mạch Cổ Đàm', trial: 'Luyện tập' },
   playAgain: 'Chơi lại',
   nextStage: 'Ải tiếp theo',
   toMenu: 'Về màn hình chính',
@@ -388,7 +499,14 @@ const vi: Strings = {
   bosses: {
     yeu_lang_vuong: { name: 'Yêu Lang Vương', title: 'Chúa tể rừng đêm', text: 'Lao và vồ rất nhanh. Mất nửa máu thì toả thêm đạn.', warning: 'Lang Vương Xuất Hiện!', enraged: 'Lang Vương Nổi Giận!' },
     cuu_u_yeu_vuong: { name: 'Cửu U Yêu Vương', title: 'Kẻ phá phong ấn Cửu U', text: 'Lao và toả đạn khắp sân, hai lần tung tuyệt kỹ khi cạn máu.', warning: 'Yêu Vương Giáng Lâm!', enraged: 'Yêu Vương Nổi Giận!', ultimate: 'Cửu U Diệt Thế!' },
-    thanh_moc_giao_long: { name: 'Thanh Mộc Giao Long', title: 'Rồng cổ ngủ dưới Linh Mạch', text: 'Cuộn thân siết, quật đuôi, lặn xuống đất rồi vọt lên, và gầm ra sóng chỉ đỡ được chứ không né được. Mất nửa máu thì lao từ chín tầng mây và nhả Long Châu dẫn sét, đánh vỡ Long Châu thì rồng choáng. Miễn nhiễm lôi hệ: Thiên Lôi Phù không có tác dụng.', warning: 'Giao Long Thức Tỉnh!', enraged: 'Giao Long Nổi Giận!', ultimate: 'Cửu Thiên Giáng Long!' },
+    thanh_moc_giao_long: { name: 'Thanh Mộc Giao Long', title: 'Rồng cổ ngủ dưới Linh Mạch', quote: 'Nghìn năm yên giấc... kẻ nào mang mùi máu tới đây?',
+      lines: {
+        enraged: 'Đau... Yêu khí trong máu ta... Cút ra, hoặc chết cùng ta!',
+        ultimate: 'Cửu thiên, nghe lệnh ta!',
+        defeated: 'Phàm nhân... mà không lùi một bước. Cầm lấy, đây là chưởng của tộc ta.',
+        victorious: 'Về đi. Đừng chôn mình ở đây.',
+      },
+      text: 'Cuộn thân siết, quật đuôi, lặn xuống đất rồi vọt lên, và gầm ra sóng chỉ đỡ được chứ không né được. Mất nửa máu thì lao từ chín tầng mây và nhả Long Châu dẫn sét, đánh vỡ Long Châu thì rồng choáng. Miễn nhiễm lôi hệ: Thiên Lôi Phù không có tác dụng.', warning: 'Giao Long Thức Tỉnh!', enraged: 'Giao Long Nổi Giận!', ultimate: 'Cửu Thiên Giáng Long!' },
   },
   immunities: { lightning: 'Miễn nhiễm lôi hệ' },
   champions: { lang_vuong: 'Huyết Lang Vương', thach_vuong: 'Thạch Ma Vương', chu_vuong: 'Độc Chu Vương', hon_vuong: 'U Hồn Vương' },
@@ -468,7 +586,8 @@ const vi: Strings = {
     ['E / U', 'Chiêu thứ nhất, chọn ở màn hình chính'],
     ['R / O', 'Chiêu thứ hai. Chiêu có hướng bay về phía con trỏ khi bấm E hoặc R, theo hướng đang đi khi bấm U hoặc O'],
     ['Shift / I', 'Lướt né (Khinh Công), giữ để lướt xa hơn. Tốn linh lực'],
-    ['F', 'Chọn sớm các thẻ đang chờ'],
+    ['F', 'Chọn sớm các thẻ đang chờ. Ở thôn: nói chuyện, mở chỗ đang đứng gần'],
+    ['C', 'Bảng nhân vật và tu luyện, chỉ mở ở thôn'],
     ['Tab', 'Xem chỉ số và những gì đang có'],
     ['Esc', 'Tạm dừng'],
   ],
@@ -520,7 +639,7 @@ const vi: Strings = {
   tribulationNext: 'Bậc sau:',
   stats: 'Chỉ số',
   statsBase: 'Chỉ số cơ bản',
-  statsNote: 'Tu vi được cộng dồn trước, rồi nhân với phần của Thẻ Nghịch Thiên.',
+  statsNote: 'Tu vi và cảnh giới được cộng dồn trước, rồi nhân với phần của Thẻ Nghịch Thiên.',
   statsSkills: 'Kỹ năng thường',
   statsSpecials: 'Kỹ năng đặc biệt',
   statsPassives: 'Tu vi',
@@ -548,7 +667,7 @@ const vi: Strings = {
     damage: { name: 'Kiếm Ý', text: 'Tăng sát thương của mọi đòn đánh.' },
     moveSpeed: { name: 'Khinh Thân Quyết', text: 'Tăng tốc độ di chuyển.' },
     maxHp: { name: 'Kim Thân', text: 'Tăng máu tối đa và hồi phần vừa tăng.' },
-    magnet: { name: 'Tụ Linh Quyết', text: 'Hút Linh Thạch từ xa hơn.' },
+    magnet: { name: 'Tụ Linh Quyết', text: 'Hút Linh Khí từ xa hơn.' },
     cooldown: { name: 'Tĩnh Tâm Quyết', text: 'Mọi kỹ năng hồi nhanh hơn.' },
     regen: { name: 'Hồi Xuân Quyết', text: 'Máu tự hồi nhanh hơn.' },
     huyet_te: { name: 'Huyết Tế', text: 'Hiến máu mình cho kiếm.' },
@@ -631,7 +750,7 @@ const vi: Strings = {
   newRecord: 'Kỷ lục mới:',
   newSkills: 'Kỹ năng vừa mở:',
   newStages: 'Ải vừa mở:',
-  assisted: 'Ván này đã dùng công cụ Debug nên không tính kỷ lục và không mở kỹ năng hay ải.',
+  assisted: 'Ván này đã dùng công cụ Debug nên không tính kỷ lục, không có Linh Thạch và không mở kỹ năng hay ải.',
   damageTitle: 'Sát thương',
   damageShare: 'Tỉ lệ',
   damagePerSecond: 'Mỗi giây',
@@ -647,12 +766,52 @@ const en: Strings = {
   tagline: 'Survive the horde, then bring down the Demon King.',
   start: 'Start',
   story: 'Story',
-  prologue: 'Opening film',
+  films: { prologue: 'Opening film', co_dam: 'Ancient Spirit Pool' },
+  filmList: 'Watch a film again',
   prologueNext: 'Press or tap for the next scene',
   prologueSkip: 'Skip the film',
-  prologueReplay: 'Watch the film again',
   village: { name: 'The Mountain Village', text: 'Smoke is rising from the kitchens. Father sits in the yard, carving a wooden doll.' },
-  villageGoals: { talk: 'Go and see Father', gate: 'Leave by the north gate to enter the forest', closed: 'The village gate is locked. Return to the main menu and choose a stage to reach the Back Mountain' },
+  villageGoals: { talk: 'Go and see Father', pearl: 'Situ Nan has something to say. Go to the pearl in the yard', gate: 'Leave by the north gate to enter the forest', portal: 'The village gate is locked. Use the teleport array in the middle of the village to travel on' },
+  usePortal: 'Choose stage',
+  usePearl: 'Cultivate',
+  characterInfo: 'Character',
+  stones: 'Spirit Stones',
+  stonesTotal: 'Total',
+  cultivation: 'Cultivation',
+  realm: 'Qi Condensation',
+  realmStep: 'Layer {layer} · {phase}',
+  cultivationPhases: { early: 'Early', middle: 'Middle', late: 'Late' },
+  cultivationBonus: 'Damage and max HP',
+  cultivate: 'Cultivate',
+  stonesMissing: '{count} more Spirit Stones needed',
+  cultivationDone: 'Qi Condensation is complete',
+  realmLayer: 'Layer {layer}',
+  layerMilestone: 'milestone, double gain',
+  layerDone: 'This layer is complete',
+  layerLocked: 'Finish layer {layer} first',
+  nextRealm: 'Foundation',
+  nextRealmLine: 'The peak of Qi Condensation, and the gate to the next realm.',
+  nextRealmNeeds: 'Needed to break through',
+  nextRealmList: ['Qi Condensation Layer 9 · Late', 'Pass the tribulation and beat the Inner Demon', 'A spirit herb dropped by a boss', 'A Foundation Pill'],
+  heroName: 'Wang Lin',
+  statGroups: { attack: 'Attack', defence: 'Defence', utility: 'Utility' },
+  statLines: {
+    damage: 'Multiplies every hit: skills, specials and slashes.',
+    cooldown: 'The lower it is, the faster skills and specials come back.',
+    maxHp: 'The run ends when it reaches zero.',
+    regen: 'HP restored every second in battle.',
+    moveSpeed: 'Distance covered every second.',
+    magnet: 'How far away Spirit Qi starts flying to you.',
+  },
+  statOriginal: 'Base',
+  statNow: 'Now',
+  statSources: 'Where it comes from',
+  statNoSource: 'Nothing adds to it yet',
+  statRaisedByRealm: 'Raised by cultivation in the village and passive cards in battle.',
+  statRaisedByPassive: 'Raised by passive cards in battle.',
+  toCultivation: 'Go to Cultivation',
+  pearlName: 'Situ Nan',
+  pearlLine: 'Spirit Stones left idle are only stones. Hand them over and I will show you how to swallow them.',
   talk: 'Talk',
   dialogueNext: 'Next',
   dialogueEnd: 'Done',
@@ -665,26 +824,35 @@ const en: Strings = {
   playAnyway: 'Play with simple art',
   chooseStage: 'Choose a Stage',
   worldMap: 'Map of the chapters',
+  world: 'The World',
+  pickChapter: 'Pick a chapter to see its stages',
+  chapterProgress: '{won}/{total} stages won',
   regions: {
     chapter_1: { name: 'A Mortal Seeks the Dao', text: 'A village boy takes his first step on the path of cultivation.' },
     chapter_2: { name: 'Blood Feud', text: 'Disaster strikes the clan, and a blood debt begins.' },
     chapter_3: { name: 'Land of the Ancient God', text: 'Ruins of an Ancient God, where his legacy still sleeps.' },
     chapter_4: { name: 'Sea of Devils', text: 'An endless sea of mist that hides devils and beasts.' },
     chapter_5: { name: 'The Return', text: 'Back to the land of Suzaku to collect an old debt.' },
-    practice: { name: 'Training', text: 'A short battle to learn the ropes, outside the story.' },
+    practice: { name: 'Training', text: 'A short battle to try every skill, outside the story.' },
   },
   comingSoon: 'Coming soon',
-  stageStates: { locked: 'Locked', new: 'Not won yet', won: 'Won' },
+  stageStates: { locked: 'Locked', new: 'Not won yet', won: 'Won', practice: 'For practice' },
+  practiceNote: 'This stage is for practice only: every skill is usable, and E and R start unlocked. No Spirit Stones, records or unlocks.',
+  practiceBag: 'A separate set for the Training stage. Locked skills can be picked too.',
+  practiceOnly: 'For now, only usable in Training',
   stageTexts: {
     rung_thon: 'The road to the sect runs through the woods by the village. Tonight the wolves do not howl. They are waiting.',
     stage_1: 'The back mountain of the Heng Yue Sect was sealed long ago. The seal has cracked, and demonic energy floods the court.',
+    co_dam: 'An ancient pool in the heart of the back mountain, where all its spirit energy gathers. Demonic energy has sunk to the bottom, and what sleeps there is waking.',
     trial: 'An illusion array of the sect. The demons here are not real, but their blows still hurt.',
   },
   stageLines: {
     rung_thon: 'Tonight the wolves do not howl. They are waiting.',
     stage_1: 'The seal has cracked, and demonic energy floods the court.',
+    co_dam: 'Demonic energy has sunk into the pool, and what sleeps there is waking.',
     trial: 'The demons are illusions, but their blows still hurt.',
   },
+  stageOpenings: { co_dam: 'The water in the pool is flowing backwards.' },
   enterStage: 'Enter Stage',
   duration: 'Length',
   difficulty: 'Difficulty',
@@ -706,7 +874,7 @@ const en: Strings = {
     hon_vuong: 'Keeps firing shots in many directions.',
   },
   skipIntro: 'Press or tap to skip',
-  stages: { rung_thon: 'Village Woods', stage_1: 'Back Mountain', trial: 'Training' },
+  stages: { rung_thon: 'Village Woods', stage_1: 'Back Mountain', co_dam: 'Ancient Spirit Pool', trial: 'Training' },
   playAgain: 'Play again',
   nextStage: 'Next stage',
   toMenu: 'Main menu',
@@ -718,7 +886,14 @@ const en: Strings = {
   bosses: {
     yeu_lang_vuong: { name: 'Demon Wolf King', title: 'Lord of the Night Woods', text: 'Pounces fast. Adds rings of shots at half health.', warning: 'The Wolf King appears!', enraged: 'The Wolf King is enraged!' },
     cuu_u_yeu_vuong: { name: 'Nine Nether Demon King', title: 'Breaker of the Nether Seal', text: 'Charges and floods the arena with shots. Unleashes an ultimate twice when hurt.', warning: 'The Demon King descends!', enraged: 'The Demon King is enraged!', ultimate: 'Nine Nether Cataclysm!' },
-    thanh_moc_giao_long: { name: 'Verdant Flood Dragon', title: 'Ancient Sleeper of the Spirit Vein', text: 'Coils to crush, sweeps its tail, dives underground and bursts out, and roars a wave you must block, not dodge. At half health it dives from the heavens and spits a lightning orb: shatter the orb to stun it. Immune to lightning: Heavenly Thunder Talisman does nothing.', warning: 'The Flood Dragon awakens!', enraged: 'The Flood Dragon is enraged!', ultimate: 'Ninefold Heaven Descent!' },
+    thanh_moc_giao_long: { name: 'Verdant Flood Dragon', title: 'Ancient Sleeper of the Spirit Vein', quote: 'A thousand years of peace... who brings the smell of blood here?',
+      lines: {
+        enraged: 'It hurts... the demon taint in my blood... Leave, or die with me!',
+        ultimate: 'Nine heavens, heed my command!',
+        defeated: 'A mortal... who never took one step back. Take it. This is the palm of my kin.',
+        victorious: 'Go home. Do not bury yourself here.',
+      },
+      text: 'Coils to crush, sweeps its tail, dives underground and bursts out, and roars a wave you must block, not dodge. At half health it dives from the heavens and spits a lightning orb: shatter the orb to stun it. Immune to lightning: Heavenly Thunder Talisman does nothing.', warning: 'The Flood Dragon awakens!', enraged: 'The Flood Dragon is enraged!', ultimate: 'Ninefold Heaven Descent!' },
   },
   immunities: { lightning: 'Immune to lightning' },
   champions: { lang_vuong: 'Blood Wolf King', thach_vuong: 'Stone Fiend King', chu_vuong: 'Venom Spider King', hon_vuong: 'Wraith King' },
@@ -798,7 +973,8 @@ const en: Strings = {
     ['E / U', 'First skill, chosen on the main menu'],
     ['R / O', 'Second skill. Aimed skills fly toward the cursor with E or R, along your movement with U or O'],
     ['Shift / I', 'Dash, hold to go farther. Costs spirit'],
-    ['F', 'Pick waiting cards early'],
+    ['F', 'Pick waiting cards early. In the village: talk, or open what you stand next to'],
+    ['C', 'Character and cultivation, village only'],
     ['Tab', 'View stats and everything you own'],
     ['Esc', 'Pause'],
   ],
@@ -850,7 +1026,7 @@ const en: Strings = {
   tribulationNext: 'Next rank:',
   stats: 'Stats',
   statsBase: 'Base stats',
-  statsNote: 'Passives add up first, then Defiance cards multiply the total.',
+  statsNote: 'Passives and cultivation add up first, then Defiance cards multiply the total.',
   statsSkills: 'Skills',
   statsSpecials: 'Special skills',
   statsPassives: 'Passives',
@@ -878,14 +1054,14 @@ const en: Strings = {
     damage: { name: 'Sword Intent', text: 'All your attacks deal more damage.' },
     moveSpeed: { name: 'Light Body Art', text: 'You move faster.' },
     maxHp: { name: 'Golden Body', text: 'Raises maximum HP and heals the amount gained.' },
-    magnet: { name: 'Spirit Gathering', text: 'Pulls Spirit Stones from farther away.' },
+    magnet: { name: 'Spirit Gathering', text: 'Pulls Spirit Qi from farther away.' },
     cooldown: { name: 'Tranquil Mind', text: 'All your skills recover faster.' },
     regen: { name: 'Evergreen Art', text: 'Your HP regenerates faster.' },
     huyet_te: { name: 'Blood Offering', text: 'Feed your own blood to the blade.' },
     cuong_tam: { name: 'Frenzied Heart', text: 'Arts come faster, steps grow heavy.' },
     ma_khu: { name: 'Demon Body', text: 'A demonic body with slower arts.' },
     pha_khong: { name: 'Void Step', text: 'Swift as wind, and as fragile.' },
-    nghich_menh: { name: 'Defy Fate', text: 'Power stolen from heaven; spirit stones keep away.' },
+    nghich_menh: { name: 'Defy Fate', text: 'Power stolen from heaven; spirit qi keeps away.' },
   },
   ultimates: {
     ngu_kiem: { name: 'Ten Thousand Swords', text: 'Twelve swords fly out in every direction at once.' },
@@ -961,7 +1137,7 @@ const en: Strings = {
   newRecord: 'New record:',
   newSkills: 'Skills unlocked:',
   newStages: 'Stage unlocked:',
-  assisted: 'Debug tools were used, so this run does not count for records or unlock skills or maps.',
+  assisted: 'Debug tools were used, so this run does not count for records, earn Spirit Stones, or unlock skills or maps.',
   damageTitle: 'Damage',
   damageShare: 'Share',
   damagePerSecond: 'Per second',

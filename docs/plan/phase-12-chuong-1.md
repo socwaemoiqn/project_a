@@ -4,7 +4,7 @@
 
 **Cần có trước:** Phase 6 (thiên lôi, boss nhiều giai đoạn), Phase 8 đến 11. Phát triển tiếp từ bản nhỏ ở Phase 8B. **Cỡ:** lớn, chủ yếu là nội dung.
 
-**Phạm vi đã chốt:** 1 thôn nhỏ, 3 NPC, 2 map, 1 boss. Không làm thêm trước khi phần này chơi được trọn vẹn.
+**Phạm vi:** 1 thôn, 3 NPC. Ngày 2026-12-26 người dùng muốn mỗi chương có rất nhiều trận đấu, nên không còn giới hạn 2 map và 1 boss. Danh sách 8 ải đã duyệt, ở [kich-ban-chuong-1.md](kich-ban-chuong-1.md).
 
 ## Thảo luận trước khi sửa code
 
@@ -12,8 +12,7 @@
 
 | Rủi ro hoặc phần phức tạp | Ảnh hưởng nếu làm sai | Cần bàn |
 | --- | --- | --- |
-| Chủ yếu là nội dung: kịch bản, hình, quái, boss | Phạm vi phình ra, khó ước lượng | Giữ đúng 1 thôn, 3 NPC, 2 map, 1 boss |
-| Trận độ kiếp chặn cuối chương | Người chơi kẹt vì thiếu tầng hoặc né không nổi | Độ dài trận, có giảm độ khó sau vài lần thua không |
+| Chủ yếu là nội dung: kịch bản, hình, quái, boss | Phạm vi phình ra, khó ước lượng | Nhiều ải dùng chung một sân, làm và phát hành từng ải |
 | Kịch bản và tên game chưa chốt | Làm hình xong phải làm lại | Duyệt kịch bản và tên trước khi làm hình |
 
 - [ ] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
@@ -29,22 +28,20 @@
 - [ ] Hoàn thiện thôn nhà của Vương Lâm từ thôn mẫu ở Phase 10.
 - [ ] Ba NPC. Gợi ý: Tư Đồ Nam (công pháp), thương nhân, người giao nhiệm vụ. Thương nhân nhận thêm việc rèn ở Phase 13.
 
-### 3. Hai map
-- [ ] Map 1: rừng. Quái yếu, dạy cách chơi.
-- [ ] Map 2: hậu sơn Hằng Nhạc phái. Khó hơn, có tinh anh và boss chương.
-- [ ] Mỗi map có ít nhất một loại quái riêng.
+### 3. Các ải
+- [ ] Làm theo danh sách ở [kich-ban-chuong-1.md](kich-ban-chuong-1.md), từng ải một. Ải đầu dạy cách chơi.
+- [ ] Trận ngắn: hạ tinh anh cuối là thắng, không cần boss.
+- [ ] Mỗi sân có ít nhất một loại quái riêng.
 
 ### 4. Boss chương
-- [ ] Chọn một: yêu thú giữ núi, hoặc đồng môn chèn ép.
-- [ ] Hai giai đoạn, ba đòn, có thoại. Dùng hệ thống của Phase 6.
+- [ ] Boss cuối chương là Thanh Mộc Giao Long, đã duyệt ngày 2026-12-26. Boss đã có đủ đòn, còn thiếu lời thoại và ải riêng.
 
 ### 5. Hướng dẫn người mới
 - [ ] Dạy di chuyển, chém, đỡ, lướt và chiêu ngay trong map 1, từng thứ một. Bỏ qua được.
 
 ### 6. Chuỗi nhiệm vụ chính
 - [ ] Khoảng 5 đến 7 nhiệm vụ nối các mốc truyện.
-- [ ] Trận độ kiếp cuối chương: chỉ né thiên lôi cho tới hết giờ, không có quái, dùng lại thiên lôi của Phase 6. Thua thì thử lại được, không mất gì. Tâm ma thêm vào ở Phase 15.
-- [ ] Kết chương: gắn boss chương và trận độ kiếp vào điều kiện đột phá của Phase 9A, bật Thiên Nghịch Châu theo cốt truyện, đột phá Trúc Cơ, mở lối sang Chương 2.
+- [ ] Kết chương: bật Thiên Nghịch Châu theo cốt truyện, mở lối sang Chương 2. Không bắt buộc đã đột phá Trúc Cơ.
 
 ### 7. Kiểm tra trọn chương
 - [ ] Chơi từ bản lưu trống đến hết chương mà không dùng Debug.
@@ -54,7 +51,7 @@
 ## Tiêu chí xong
 
 - Chơi trọn chương không gặp lỗi chặn tiến độ.
-- Người chơi bình thường đã đủ tầng Ngưng Khí khi thắng boss chương, không phải đánh lại map cũ chỉ để lấy tiền.
+- Thắng được boss chương mà không phải đánh lại map cũ chỉ để lấy tiền, dù chưa tới tầng cuối của Ngưng Khí.
 - Người mới hiểu phải làm gì tiếp theo mà không cần hỏi.
 - Người dùng đồng ý với không khí và cốt truyện.
 
@@ -62,8 +59,8 @@
 
 | Câu hỏi | Gợi ý |
 | --- | --- |
-| Boss chương là ai | Yêu thú giữ núi, vì dễ vẽ và hợp hậu sơn. Đồng môn chèn ép làm tinh anh |
-| Cửu U Yêu Vương ở đâu | Giữ ở Màn 1 chơi tự do |
+| Boss chương là ai | Thanh Mộc Giao Long. Đồng môn chèn ép là boss giữa chương |
+| Cửu U Yêu Vương ở đâu | Boss của Hậu sơn, và là kẻ làm rồng thức dậy |
 | Tên game | Đã chốt: Nghịch Trần Giới |
 
 ## Backlog của phase

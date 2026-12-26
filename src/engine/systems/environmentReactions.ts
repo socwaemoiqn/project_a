@@ -1,5 +1,5 @@
 /**
- * @file Từng phản ứng của vật trên sân (`REACTIONS`): lắc lư, văng mảnh, phát tiếng, rơi Linh Thạch, tung lá, nổ, đổ nước.
+ * @file Từng phản ứng của vật trên sân (`REACTIONS`): lắc lư, văng mảnh, phát tiếng, rơi Linh Khí, tung lá, nổ, đổ nước.
  * `EnvironmentSystem` gọi theo danh sách `onTouch`, `onBreak` của vật trong src/data/environment.ts. Không phản ứng nào hỏi vật là loại gì.
  */
 import { DROPS_PER_RUN, PROPS, type Foliage, type HazardDamage, type PropReaction, type PropSound } from '../../data/environment';
@@ -46,7 +46,7 @@ export interface ReactionContext {
   toss(x: number, z: number, count: number, foliage: Foliage): void;
   explode(x: number, z: number, radius: number, damage: HazardDamage): void;
   pour(x: number, z: number, radius: number, seconds: number): void;
-  /** Số lần đồ vỡ đã rơi Linh Thạch trong ván. */
+  /** Số lần đồ vỡ đã rơi Linh Khí trong ván. */
   drops: number;
 }
 

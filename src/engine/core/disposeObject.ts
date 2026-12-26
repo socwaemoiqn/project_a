@@ -7,9 +7,10 @@ import * as THREE from 'three';
 /** Dispose geometry, material và texture của material nằm dưới `root`. */
 export function disposeObject(root: THREE.Object3D): void {
   root.traverse((object) => {
-    if (!(object instanceof THREE.Mesh)) return;
+    if (!(object instanceof THREE.Mesh || object instanceof THREE.Sprite)) return;
     if (object instanceof THREE.InstancedMesh) object.dispose();
-    (object.geometry as THREE.BufferGeometry).dispose();
+    // Mọi `Sprite` dùng chung một geometry của Three.js.
+    if (object instanceof THREE.Mesh) (object.geometry as THREE.BufferGeometry).dispose();
     const materials: THREE.Material[] = Array.isArray(object.material) ? object.material : [object.material];
     for (const material of materials) {
       // Ảnh của một ảnh đệm (như phản chiếu môi trường) dùng chung cho nhiều sân, nơi tạo ra nó tự dọn.

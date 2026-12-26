@@ -1,6 +1,6 @@
 /**
- * @file Bảng chỉ số cuối cùng của người chơi, gộp từ nhiều nguồn có tên. Tu vi là nguồn `passives`, Thẻ Nghịch Thiên là `pacts`.
- * `UpgradeSystem` ghi vào; kỹ năng, chiêu và nhân vật chỉ đọc `values`. Kiểu chỉ số ở src/data/stats.ts.
+ * @file Bảng chỉ số cuối cùng của người chơi, gộp từ nhiều nguồn có tên. Tu vi là nguồn `passives`, Thẻ Nghịch Thiên là `pacts`, cảnh giới là `cultivation`.
+ * `UpgradeSystem`, `RunFlow` và `RainSystem` ghi vào; kỹ năng, chiêu và nhân vật chỉ đọc `values`. Kiểu chỉ số ở src/data/stats.ts.
  */
 import { STAT_IDS, type ActiveModifier, type StatId } from '../../data/stats';
 

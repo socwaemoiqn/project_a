@@ -8,7 +8,7 @@ Người dùng đồng ý hướng này ngày 2026-12-24. Danh sách chiêu mớ
 
 ## Đã chốt
 
-- **Kho kỹ năng** mở dần theo tiến trình: thắng màn, qua chương, hạ boss. Giáng Long Chưởng và Bát Hoang Lục Hợp có sẵn trong kho.
+- **Kho kỹ năng** mở dần theo tiến trình: thắng màn, qua chương, hạ boss. Ban đầu Giáng Long Chưởng và Bát Hoang Lục Hợp có sẵn trong kho, nay đổi theo "Chốt ngày 2026-12-26".
 - **Trước màn chọn** 2 kỹ năng đặc biệt cho phím E và R, và tối đa 6 kỹ năng thường. Phím Q giữ chiêu riêng của nhân vật.
 - **Trong màn**, thẻ lên cấp chỉ ra kỹ năng thường đã chọn, và mỗi ván học được tối đa 4 trong số đó (đã có từ 0.50.0). Ô E mở ở cấp 3, ô R mở ở cấp 5, dù đặt chiêu nào vào ô đó.
 - **Kỹ năng tối thượng** đi theo kỹ năng thường, không chọn riêng.
@@ -42,17 +42,18 @@ Người dùng đồng ý hướng này ngày 2026-12-24. Danh sách chiêu mớ
 
 ### Chốt ngày 2026-12-26
 
-- **Giáng Long Chưởng chỉ mở khi hạ Thanh Mộc Giao Long** (boss của ải Luyện tập). Sau này chỉnh lại chiêu cho phù hợp. Quyết định này thay cho "có sẵn trong kho" ở trên. Xong ở bản 0.84.0.
+- **Giáng Long Chưởng chỉ mở khi hạ Thanh Mộc Giao Long** (hiện là boss của ải Luyện tập, sau này có một ải thật). Sau này chỉnh lại chiêu cho phù hợp. Quyết định này thay cho "có sẵn trong kho" ở trên. Xong ở bản 0.84.0.
 - **Sẽ có thêm nhiều kỹ năng đặc biệt đơn giản, yếu hơn cho giai đoạn đầu game.** Chưa chốt chiêu nào, gợi ý ở mục "Chiêu đặc biệt đầu game".
 - **Chỉ có một nhân vật chính, chiêu Q là Bất Khuất Quyền,** hợp với thân phận phàm nhân. Chi tiết ở mục "Chiêu Q: Bất Khuất Quyền". Skin làm ở [Phase 9A](phase-09a-tien-tu-luyen.md).
+- **Cách mở các chiêu đang gắn với Luyện tập:** Tịch Diệt Chỉ mở khi hạ Độc Chu Vương. Luyện tập thành nơi chỉ để thử ngay ở đợt 1 của Phase 9A, nên Giáng Long Chưởng và Định Thân Thuật tạm khoá trong trận thật cho tới khi Thanh Mộc Giao Long có một ải thật. Ô lưu đã mở thì vẫn giữ. Việc làm ở mục 4B.
 - Hệ của từng chiêu nằm ở [Phase 6D](phase-06d-ngu-hanh.md).
 
 ## Hiện trạng
 
-- Có 10 kỹ năng thường và 4 kỹ năng đặc biệt, chọn 2 cho E và R. Kho phải có từ 7 kỹ năng thường thì 6 ô mới bắt người chơi phải chọn, và từ 0.48.0 đã đủ.
+- Có 10 kỹ năng thường và 5 chiêu cho E, R, chọn 2. Kho phải có từ 7 kỹ năng thường thì 6 ô mới bắt người chơi phải chọn, và từ 0.48.0 đã đủ.
 - `SKILL_SLOTS` là 4 (từ 0.50.0): mỗi ván mang tối đa 4 kỹ năng thường, bốc từ cả 10 kỹ năng.
 - Phím E và R trỏ tới ô, ô trỏ tới chiêu. Cấp mở tính theo ô (`SPECIAL_SLOT_LEVELS`). Hai chiêu đã chọn lưu trong ô lưu (`SaveData.loadout`).
-- Bản lưu có nhân vật, màn, hai chiêu mang theo và kỷ lục, chưa có kho kỹ năng.
+- Bản lưu có kho kỹ năng (các mốc đã đạt) và bộ đã chọn, từ 0.52.0.
 
 ## Thảo luận trước khi sửa code
 
@@ -103,6 +104,9 @@ Người dùng đồng ý hướng này ngày 2026-12-24. Danh sách chiêu mớ
 Phải làm theo đúng thứ tự: Giáng Long Chưởng đang là chiêu mặc định của phím E, nên cần có chiêu thay thế trước khi khoá.
 
 - [x] Chiêu có sẵn thay ở phím E là Nhất Kiếm Trảm, người dùng đồng ý ngày 2026-12-26.
+- [ ] **Người dùng thêm ngày 2026-12-26:** đầu game ẩn hết chiêu đặc biệt hiện có, và làm chiêu mới hợp cốt truyện. Chỉ ẩn sau khi đã có chiêu mới, để phím E và R không bị trống. Còn hỏi: Nhất Kiếm Trảm có giữ lại làm chiêu đầu không, và khi nào các chiêu cũ hiện lại.
+- [x] Đổi `tich_diet_chi` trong `SKILL_UNLOCKS` thành `champion:chu_vuong`. Làm cùng đợt 1 của Phase 9A. Phải có trước ngũ hành đợt 1, vì đợt đó thử hệ Thủy bằng Tịch Diệt Chỉ. Ô lưu đã có chiêu thì giữ.
+- [ ] Đưa Thanh Mộc Giao Long vào một ải thật, rồi đổi mốc của Giáng Long Chưởng và Định Thân Thuật từ `stage:trial` sang ải đó. Người dùng chốt làm sân mới. Kịch bản, sân và chỗ đứng của ải đã duyệt, ở [kich-ban-chuong-1.md](kich-ban-chuong-1.md).
 - [ ] Người dùng chốt danh sách các chiêu đầu game còn lại.
 - [x] Làm chiêu có sẵn đầu tiên, đặt vào `DEFAULT_LOADOUT` thay Giáng Long Chưởng.
 - [x] Đổi `dragon` trong `SKILL_UNLOCKS` thành `stage:trial`. Ô lưu đã hạ rồng thì giữ chiêu, ô chưa hạ mà đang mang chiêu này thì phím E về chiêu mặc định mới.
@@ -183,7 +187,7 @@ Các con số dưới đây là mức khởi điểm, chỉnh lại sau khi đo.
 
 | Phẩm (điểm) | Thẻ | Tác dụng |
 | --- | --- | --- |
-| Phàm (1) | Khinh Thân | Lướt tốn 15 linh lực thay vì 25 |
+| Phàm (1) | Khinh Thân | Lướt ngắn tốn 20 linh lực thay vì 35 |
 | Phàm (1) | Thừa Thắng | Lướt xong, mọi sát thương tăng 25% trong 1,5 giây |
 | Phàm (1) | Cố Thủ | Máu dưới 40% thì nhận ít hơn 25% sát thương |
 | Phàm (1) | Dưỡng Khí | 5 giây không trúng đòn thì hồi 1% máu mỗi giây, tới khi trúng đòn |
@@ -193,7 +197,7 @@ Các con số dưới đây là mức khởi điểm, chỉnh lại sau khi đo.
 | Linh (2) | Hồi Phong | Đỡ hoàn hảo thì lướt hồi ngay, Q, E, R hồi nhanh thêm 3 giây |
 | Linh (2) | Dư Chấn | Chiêu Q nổ thêm lần hai sau 0,6 giây, bằng 60% lực |
 | Linh (2) | Tàn Hồn | Quái chết có 12% hoá hồn, bay tới đánh con gần nhất |
-| Linh (2) | Linh Bạo | Nhặt đủ 25 viên Linh Thạch thì nổ quanh người, cách nhau ít nhất 2 giây |
+| Linh (2) | Linh Bạo | Nhặt đủ 25 viên Linh Khí thì nổ quanh người, cách nhau ít nhất 2 giây |
 | Tiên (4) | Liên Hoàn Bạo | Quái chết thì nổ, nổ dây chuyền tối đa 3 đời |
 | Tiên (4) | Huyết Chú | Q, E, R chưa hồi vẫn tung được, trả bằng 15% máu tối đa |
 | Tiên (4) | Pháp Thiên Tượng Địa | Người to gấp rưỡi, húc văng quái thường khi chạm, đi chậm hơn 20% |

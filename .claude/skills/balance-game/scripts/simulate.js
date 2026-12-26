@@ -13,10 +13,12 @@ async (page) => {
   const LOADOUT = ['sword', 'bagua'];
   /** Bộ kỹ năng thường mang vào màn, mã ở `SKILL_IDS`, tối đa `SKILL_BAG_SIZE`. Máy mở sẵn mọi kỹ năng trước khi chọn. */
   const SKILLS = ['ngu_kiem', 'kiem_tran', 'thanh_lien', 'thien_loi', 'phong_luan', 'tich_diet_chi'];
+  /** Số bậc tu luyện đã lên, 0 là người mới, 26 là Ngưng Khí tầng 9 Hậu kì. */
+  const CULTIVATION = 0;
   /** Bỏ cuộc sau chừng này giây đánh boss. */
   const BOSS_LIMIT = 240;
   const RUNS = 4;
-  /** kite: chạy vòng, tạt qua nhặt Linh Thạch ở gần, chém, tung chiêu riêng và hai chiêu trong `LOADOUT`. idle: đứng yên, chỉ có kỹ năng thường. */
+  /** kite: chạy vòng, tạt qua nhặt Linh Khí ở gần, chém, tung chiêu riêng và hai chiêu trong `LOADOUT`. idle: đứng yên, chỉ có kỹ năng thường. */
   /** pacts: 'none' là không bao giờ lấy Thẻ Nghịch Thiên, 'all' là thấy thì lấy. */
   const PLANS = [
     { preset: 'phamNhan', mode: 'kite', pacts: 'none' },
@@ -46,13 +48,15 @@ async (page) => {
   });
   await page.waitForFunction(() => window.__engine);
 
-  const play = (plan) => page.evaluate(async ({ preset, mode, pacts, LOADOUT, SKILLS, stageId, stage, bossLimit }) => {
+  const play = (plan) => page.evaluate(async ({ preset, mode, pacts, LOADOUT, SKILLS, CULTIVATION, stageId, stage, bossLimit }) => {
     const e = window.__engine;
     e.bus.emit('cmd:settings', { isMuted: true });
     // Bất tử: hết máu thì đầy lại, nên đếm số lần đó là số lần chết.
     e.bus.emit('cmd:immortal', { isImmortal: true });
     e.bus.emit('cmd:preset', { preset });
-    e.saves.addMilestones(e.saves.activeSlot, ['stage:trial', 'stage:rung_thon', 'stage:stage_1', 'champion:lang_vuong', 'champion:thach_vuong', 'champion:hon_vuong']);
+    e.saves.addMilestones(e.saves.activeSlot, ['stage:trial', 'stage:rung_thon', 'stage:stage_1', 'stage:co_dam', 'champion:lang_vuong', 'champion:chu_vuong', 'champion:thach_vuong', 'champion:hon_vuong']);
+    e.saves.transact(e.saves.activeSlot, { apply: (save) => { save.cultivation = CULTIVATION; } });
+    e.saves.addStory(e.saves.activeSlot, 'film_co_dam'); // Không chiếu phim giới thiệu ải.
     e.run.openSlot();
     e.bus.emit('cmd:preset', { preset });
     e.bus.emit('cmd:loadout', { loadout: LOADOUT });
@@ -134,7 +138,7 @@ async (page) => {
         const isGathering = gem && step % 360 < 240;
         let dx = (isGathering ? gem.x : Math.cos(angle) * 6) - player.position.x;
         let dz = (isGathering ? gem.z : Math.sin(angle) * 5) - player.position.z;
-        // Rương thì ưu tiên hơn Linh Thạch, còn tinh anh thì đánh như đánh boss.
+        // Rương thì ưu tiên hơn Linh Khí, còn tinh anh thì đánh như đánh boss.
         const [chest] = e.chests.active;
         if (chest) {
           dx = chest.position.x - player.position.x;
@@ -230,6 +234,8 @@ async (page) => {
         rows.push({
           minute: step / 3600, level: upgrades.level, wave: e.spawner.currentWave, deaths, peak,
           kills: combat.kills - killMark, dps: Math.round((damage - damageMark) / 60), orbs: e.pickups.orbs.active.length,
+          // Ván bất tử không được trả tiền, nên đọc thẳng số đã cộng dồn.
+          stones: e.run.earned,
         });
         killMark = combat.kills;
         damageMark = damage;
@@ -242,8 +248,8 @@ async (page) => {
     const bossSeconds = e.run.outcome === 'VICTORY' ? (e.difficulty.time - minutes * 60) : bossLimit;
     bossDeaths = deaths - bossDeaths;
     const ultimates = Object.values(upgrades.skillLevels).filter((level) => level > 5).length;
-    return { pacts: upgrades.pacts.length, chests, championSeconds, rows, marks, maxedAt, minutes, ultimates, bossSeconds, bossDeaths, skills: { ...upgrades.skillLevels } };
-  }, { ...plan, LOADOUT, SKILLS, stageId: STAGE_ID, stage: STAGE, bossLimit: BOSS_LIMIT });
+    return { pacts: upgrades.pacts.length, chests, championSeconds, rows, marks, maxedAt, minutes, ultimates, bossSeconds, bossDeaths, stones: e.run.earned, skills: { ...upgrades.skillLevels } };
+  }, { ...plan, LOADOUT, SKILLS, CULTIVATION, stageId: STAGE_ID, stage: STAGE, bossLimit: BOSS_LIMIT });
 
   const report = [];
   for (const plan of PLANS) {
@@ -256,14 +262,14 @@ async (page) => {
       maxedAt: mean((r) => r.maxedAt ?? 1),
       ultimates: mean((r) => r.ultimates),
       bossSeconds: mean((r) => r.bossSeconds), bossDeaths: mean((r) => r.bossDeaths),
-      chests: mean((r) => r.chests), pacts: mean((r) => r.pacts),
+      chests: mean((r) => r.chests), pacts: mean((r) => r.pacts), stones: mean((r) => r.stones),
     };
     const misses = Object.entries(TARGETS[plan.pacts === 'all' ? 'pacts' : plan.mode])
       .filter(([key, [low, high]]) => measured[key] < low || measured[key] > high)
       .map(([key, [low, high]]) => `${key} = ${measured[key]}, cần ${low}..${high}`);
     report.push({
       plan: `${plan.preset} ${plan.mode}, nghịch thiên ${plan.pacts}`, isBalanced: misses.length === 0, misses, measured, championSeconds: runs.map((r) => r.championSeconds), skills: runs.map((r) => Object.entries(r.skills).filter(([, level]) => level > 0).map(([id, level]) => `${id} ${level}`).join(', ')),
-      minutes: runs[0].rows.map((r) => `${r.minute}: cấp ${r.level}, đợt ${r.wave}, diệt ${r.kills}, dps ${r.dps}, đông nhất ${r.peak}, chết ${r.deaths}, đá ${r.orbs}`),
+      minutes: runs[0].rows.map((r) => `${r.minute}: cấp ${r.level}, đợt ${r.wave}, diệt ${r.kills}, dps ${r.dps}, đông nhất ${r.peak}, chết ${r.deaths}, viên XP ${r.orbs}, Linh Thạch ${r.stones}`),
     });
   }
   // Tải lại để trả trang về vòng lặp bình thường.

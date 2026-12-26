@@ -1,35 +1,39 @@
 /**
- * @file Phim mở đầu: năm cảnh tranh trôi chậm, phụ đề và giọng đọc, rồi trời tối lại và sáng dần khi đã vào thôn.
- * `App` mở lúc bấm Cốt truyện lần đầu hoặc xem lại từ menu. Lời dẫn và nhịp ở src/data/prologue.ts, tiếng do engine phát theo `cmd:prologue`.
+ * @file Trình chiếu dùng chung cho mọi đoạn phim: các cảnh tranh trôi chậm, phụ đề và giọng đọc, rồi tối lại và sáng dần khi đã vào thôn hoặc vào trận.
+ * `App` mở phim mở đầu lúc bấm Cốt truyện lần đầu, phim giới thiệu ải khi engine phát `film:change`, và mọi phim khi xem lại. Lời dẫn và nhịp ở src/data/films.ts, tiếng do engine phát theo `cmd:film`.
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { FILMS, FILM_TIMING, filmImage, type FilmId } from '../data/films';
 import type { Lang, Strings } from '../data/locale';
-import { PROLOGUE, PROLOGUE_TIMING } from '../data/prologue';
 import type { EventBus } from '../engine/core/EventBus';
 
-interface PrologueProps {
+interface FilmPlayerProps {
   bus: EventBus;
   strings: Strings;
   lang: Lang;
-  /** Xem lại từ menu: hết phim thì về menu, không vào thôn. */
+  id: FilmId;
+  /** Xem lại từ menu: hết phim thì về menu, không vào thôn hay vào trận. */
   isReplay: boolean;
-  /** Đã đứng trong thôn. */
+  /** Đã đứng trong thôn, hoặc đã vào trận. */
   hasArrived: boolean;
   onEnd: () => void;
 }
 
 const NEXT_KEYS = ['Space', 'Enter', 'ArrowRight'];
 
-export function Prologue({ bus, strings, lang, isReplay, hasArrived, onEnd }: PrologueProps) {
+export function FilmPlayer({ bus, strings, lang, id, isReplay, hasArrived, onEnd }: FilmPlayerProps) {
+  const { scenes } = FILMS[id];
+  const isPrologue = id === 'prologue';
+  const dawn = isPrologue ? FILM_TIMING.dawn.village : FILM_TIMING.dawn.stage;
   const [scene, setScene] = useState(0);
   const [isDark, setIsDark] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const isDawn = isDark && hasArrived;
 
   const next = useCallback(() => {
-    if (scene === PROLOGUE.length - 1) setIsDark(true);
+    if (scene === scenes.length - 1) setIsDark(true);
     else setScene(scene + 1);
-  }, [scene]);
+  }, [scene, scenes]);
 
   useLayoutEffect(() => {
     const element = dialog.current;
@@ -40,15 +44,15 @@ export function Prologue({ bus, strings, lang, isReplay, hasArrived, onEnd }: Pr
   }, []);
 
   useEffect(() => {
-    if (!isReplay) bus.emit('cmd:village-preload', {});
-    return () => bus.emit('cmd:prologue', { scene: null });
-  }, [bus, isReplay]);
+    if (isPrologue && !isReplay) bus.emit('cmd:village-preload', {});
+    return () => bus.emit('cmd:film', null);
+  }, [bus, isPrologue, isReplay]);
 
   // Giọng đọc và đồng hồ của cảnh. Đổi tab thì trình duyệt dừng tiếng, nên đồng hồ cũng phải dừng theo.
   useEffect(() => {
     if (isDark) return;
-    const { lead, tail } = PROLOGUE_TIMING;
-    let left = (lead + PROLOGUE[scene].voice.seconds + tail) * 1000;
+    const { lead, tail } = FILM_TIMING;
+    let left = (lead + scenes[scene].voice.seconds + tail) * 1000;
     let startedAt = 0;
     let timer = 0;
     const run = (): void => {
@@ -60,7 +64,7 @@ export function Prologue({ bus, strings, lang, isReplay, hasArrived, onEnd }: Pr
       window.clearTimeout(timer);
       left -= performance.now() - startedAt;
     };
-    const voice = window.setTimeout(() => bus.emit('cmd:prologue', { scene }), lead * 1000);
+    const voice = window.setTimeout(() => bus.emit('cmd:film', { id, scene }), lead * 1000);
     run();
     document.addEventListener('visibilitychange', toggle);
     return () => {
@@ -68,38 +72,39 @@ export function Prologue({ bus, strings, lang, isReplay, hasArrived, onEnd }: Pr
       window.clearTimeout(timer);
       document.removeEventListener('visibilitychange', toggle);
     };
-  }, [bus, scene, isDark, next]);
+  }, [bus, id, scenes, scene, isDark, next]);
 
   // Tối hẳn rồi mới rời phim, để không thấy sân đổi phía sau.
   useEffect(() => {
     if (!isDark) return;
-    bus.emit('cmd:prologue', { scene: null });
+    bus.emit('cmd:film', null);
     const timer = window.setTimeout(() => {
       if (isReplay) onEnd();
-      else bus.emit('cmd:village', {});
-    }, PROLOGUE_TIMING.dusk * 1000);
+      else if (isPrologue) bus.emit('cmd:village', {});
+      else bus.emit('cmd:film-end', {});
+    }, FILM_TIMING.dusk * 1000);
     return () => window.clearTimeout(timer);
-  }, [bus, isDark, isReplay, onEnd]);
+  }, [bus, isDark, isPrologue, isReplay, onEnd]);
 
   useEffect(() => {
     if (!isDawn) return;
-    const timer = window.setTimeout(onEnd, PROLOGUE_TIMING.dawn * 1000);
+    const timer = window.setTimeout(onEnd, dawn * 1000);
     return () => window.clearTimeout(timer);
-  }, [isDawn, onEnd]);
+  }, [isDawn, dawn, onEnd]);
 
   // Trời sáng dần thì người chơi đi lại được luôn, nên lớp này không chặn chuột và phím.
-  if (isDawn) return <div className="prologue-dawn" style={{ animationDuration: `${PROLOGUE_TIMING.dawn}s` }} aria-hidden="true" />;
+  if (isDawn) return <div className="prologue-dawn" style={{ animationDuration: `${dawn}s` }} aria-hidden="true" />;
 
-  const { [lang]: lines, voice } = PROLOGUE[scene];
-  const seconds = PROLOGUE_TIMING.lead + voice.seconds + PROLOGUE_TIMING.tail;
+  const { [lang]: lines, voice, lift } = scenes[scene];
+  const seconds = FILM_TIMING.lead + voice.seconds + FILM_TIMING.tail;
   return (
     <dialog
       ref={dialog}
       className="prologue"
       tabIndex={-1}
       data-dark={isDark || undefined}
-      aria-label={strings.prologue}
-      style={{ '--dusk': `${PROLOGUE_TIMING.dusk}s`, '--scene': `${seconds}s` } as CSSProperties}
+      aria-label={strings.films[id]}
+      style={{ '--dusk': `${FILM_TIMING.dusk}s`, '--scene': `${seconds}s` } as CSSProperties}
       onKeyDown={(event) => {
         event.stopPropagation();
         if (isDark || event.repeat || !NEXT_KEYS.includes(event.code) || (event.target as Element).closest('button')) return;
@@ -118,18 +123,24 @@ export function Prologue({ bus, strings, lang, isReplay, hasArrived, onEnd }: Pr
         if (!isDark) next();
       }}
     >
-      {PROLOGUE.map(({ image, zoom, focusX, focusY }, i) => (
+      {scenes.map((shot, i) => (
         <img
-          key={image}
-          src={image}
+          key={shot.image}
+          src={filmImage(shot)}
           alt=""
           draggable={false}
           data-state={i === scene ? 'current' : i === scene - 1 ? 'previous' : 'idle'}
-          data-zoom={zoom}
-          style={{ transformOrigin: `${focusX * 100}% ${focusY * 100}%` }}
+          data-zoom={shot.zoom}
+          style={{
+            transformOrigin: `${shot.focusX * 100}% ${shot.focusY * 100}%`,
+            '--lift-from': `${-100 * (shot.lift?.from ?? 0)}%`,
+            '--lift-to': `${-100 * (shot.lift?.to ?? 0)}%`,
+          } as CSSProperties}
+          // Thiếu ảnh thì để nền đen, phụ đề và giọng đọc vẫn chạy.
+          onError={(event) => { event.currentTarget.hidden = true; }}
         />
       ))}
-      <div key={scene} className="prologue-lines" aria-live="polite">
+      <div key={scene} className="prologue-lines" data-lifted={lift ? true : undefined} aria-live="polite">
         {lines.map((line) => <p key={line}>{line}</p>)}
       </div>
       <p className="prologue-hint">{strings.prologueNext}</p>

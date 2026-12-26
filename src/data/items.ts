@@ -1,16 +1,16 @@
 /**
- * @file Vật phẩm hiếm rơi từ quái: Đan Dược hồi máu và Tụ Linh Phù hút hết Linh Thạch, cùng tầm nhặt và số lượng tối đa.
+ * @file Vật phẩm hiếm rơi từ quái: Đan Dược hồi máu và Tụ Linh Phù hút hết Linh Khí, cùng tầm nhặt và số lượng tối đa.
  * `ItemSystem` cho rơi và nhặt, `ItemEffects` xử lý tác dụng.
  */
 
-/** `dan_duoc` là Đan Dược hồi máu, `tu_linh_phu` là Tụ Linh Phù hút hết Linh Thạch trên sân. */
+/** `dan_duoc` là Đan Dược hồi máu, `tu_linh_phu` là Tụ Linh Phù hút hết Linh Khí trên sân. */
 export type ItemId = 'dan_duoc' | 'tu_linh_phu';
 
 /** Tác dụng khi nhặt. Kiểu mới cần một bộ xử lý cùng tên trong `ItemEffects`, thiếu thì TypeScript báo lỗi. */
 export type ItemEffect =
   /** Hồi chừng này phần máu tối đa. Máu đang đầy thì không nhặt, để dành lại trên sân. */
   | { kind: 'heal'; ratio: number }
-  /** Hút hết Linh Thạch trên sân. */
+  /** Hút hết Linh Khí trên sân. */
   | { kind: 'attract' };
 
 export interface ItemDefinition {
@@ -37,5 +37,5 @@ export const ITEM_IDS = Object.keys(ITEMS) as ItemId[];
 
 /** Số vật phẩm tối đa nằm trên sân. Đầy thì không rơi thêm. */
 export const MAX_ITEMS = 8;
-/** Lại gần chừng này thì nhặt, đo từ tâm người chơi. Vật phẩm không bị hút như Linh Thạch. */
+/** Lại gần chừng này thì nhặt, đo từ tâm người chơi. Vật phẩm không bị hút như Linh Khí. */
 export const ITEM_REACH = 0.75;

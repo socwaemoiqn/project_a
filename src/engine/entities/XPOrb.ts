@@ -1,5 +1,5 @@
 /**
- * @file Trạng thái của một viên Linh Thạch: văng ra từ quái, nằm lấp lánh, lượn cong về người chơi và gộp XP. Không sở hữu mesh.
+ * @file Trạng thái của một viên Linh Khí: văng ra từ quái, nằm lấp lánh, lượn cong về người chơi và gộp XP. Không sở hữu mesh.
  * `PickupSystem` giữ pool và vẽ. Số liệu ở `XP_ORB` trong src/data/upgrades.ts.
  */
 import * as THREE from 'three';
@@ -25,7 +25,7 @@ const TWINKLE_GAP = { min: 1.6, max: 3.6 };
 
 const random = (min: number, max: number): number => min + Math.random() * (max - min);
 
-/** Một viên Linh Thạch. Không sở hữu mesh; `PickupSystem` vẽ tất cả bằng một batch. */
+/** Một viên Linh Khí. Không sở hữu mesh; `PickupSystem` vẽ tất cả bằng một batch. */
 export class XPOrb implements Poolable {
   poolIndex = -1;
   readonly position = new THREE.Vector3();

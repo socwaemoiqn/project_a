@@ -60,6 +60,7 @@ Quy tắc chung:
 - [ ] Quái thường: thêm một mục vào `enemies.json`, gồm `rank` và `spawn`, rồi thêm mã vào `enemies` của những màn có nó trong `STAGES`. Số con mỗi đợt, XP và độ khó theo màn tự tính. Con đánh từ xa thì thêm `keepDistance`. Thêm hình vào `ART` trong `src/engine/entities/enemyArt.ts` (một hàng frame, quay mặt sang phải, trục giữa là trục lật). `EnemyRenderer` tự tạo batch. Có ảnh vẽ 4x4 nền xanh lá thì chạy `npm run sprites:enemy` rồi khai báo trong `src/data/enemySprites.ts`; hình trong `ART` vẫn cần, làm dự phòng.
 - [ ] Boss: thêm một mục vào `enemies.json` và id vào `BossId`, với `rank: 'boss'`, không có `spawn`, `knockbackResistance: 1`, `isSteadfast: true`, và hình trong `ART`. Thêm tên và câu cảnh báo vào `bosses` ở cả `vi` và `en`. `BossSystem` lấy boss từ pool chung và nhân `DifficultySystem.scaleFor('boss')`, không dùng `addTarget`.
 - [ ] Tinh anh: mặc định mượn hình của con gốc. Muốn có hình riêng thì thêm mục vào `CHAMPION_ART` trong `enemyArt.ts` (hình pixel), hoặc vào `ENEMY_SPRITES` bằng mã của tinh anh (ảnh vẽ, `size` là cỡ trước khi nhân với `size` trong `champions.json`). `EnemyRenderer` và bảng Chọn Ải tự dùng.
+- [ ] Ải có boss: làm phim giới thiệu có lồng tiếng theo skill `boss-cutscene`. Thiếu phim thì ải chưa xong.
 - [ ] Boss: khai báo vòng sáng trong `BOSS_FOOT_RINGS`, xem mục "Vòng sáng dưới chân".
 - [ ] Chạy máy chơi thử theo skill `balance-game`.
 

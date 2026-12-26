@@ -1,22 +1,24 @@
 /**
- * @file Bảng Chọn Ải: bản đồ lớn với các chương, các ải của chương đang xem, và khung bên phải (quái, tinh anh, boss, nút Vào Ải).
- * Xem ải nào cũng không làm đổi ải đang chọn ở menu, chỉ nút Vào Ải mới gửi `cmd:start`. Vùng khai báo ở regions.ts, thông tin
- * ải do `stageInfo` suy ra, bản đồ và chuyển động của nó ở `WorldMap`. `MenuScreens` mở bảng này.
+ * @file Bảng Chọn Ải kín màn hình, có hai tầng: toàn cảnh các chương, và đường đi qua các ải của một chương kèm khung thông tin bên phải.
+ * Xem ải nào cũng không làm đổi ải đang chọn ở menu, chỉ nút Vào Ải mới gửi `cmd:start`. Tranh và các chương ở `WorldMap`, đường đi ở
+ * `StageRoute`, thông tin ải do `stageInfo` suy ra. Mở từ `MenuScreens`, và từ truyền tống trận qua `VillageHUD`. Cách bày theo mục "Màn hình lớn" của skill ui-style.
  */
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { Strings } from '../data/locale';
-import { stagesIn, type RegionId } from '../data/regions';
+import { REGION_IDS, stagesIn, type RegionId } from '../data/regions';
 import { STAGES, type StageId } from '../data/stages';
-import { STAGE_UNLOCKS, type CollectibleId } from '../data/unlocks';
-import type { EventBus } from '../engine/core/EventBus';
+import { STAGE_UNLOCKS } from '../data/unlocks';
+import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
 import type { EnemyPortraits } from '../engine/entities/enemyPortraits';
 import { Dialog } from './Dialog';
 import { formatTime } from './formatTime';
+import { LoadoutDialog } from './LoadoutDialog';
 import { describeMilestone } from './milestoneText';
 import { CollectibleIcon, nameOfSkill } from './SkillInspector';
-import { fastestWin, hasWon, listFoes, listRewards, MAX_DIFFICULTY, rateStage } from './stageInfo';
-import { LockIcon, MapIcon } from './TitleAssets';
+import { hasWon, listFoes, listRewards, MAX_DIFFICULTY, suggestStage, type StageState } from './stageInfo';
+import { StageRoute } from './StageRoute';
+import { MapIcon } from './TitleAssets';
 import { WorldMap } from './WorldMap';
 
 interface StageDialogProps {
@@ -24,65 +26,100 @@ interface StageDialogProps {
   strings: Strings;
   /** Ải đang chọn ở menu, được xem đầu tiên. */
   stage: StageId;
-  /** Các ải đã mở. */
-  open: readonly StageId[];
-  /** Kỹ năng đã mở, để đánh dấu phần thưởng đã nhận. */
-  unlocked: readonly CollectibleId[];
+  /** Các ải và kỹ năng đã mở, và bộ kỹ năng đang mang. */
+  kit: EngineEvents['loadout:change'];
   save: SaveData | null;
   onStart: (stage: StageId) => void;
   onClose: () => void;
 }
 
-export function StageDialog({ bus, strings, stage, open, unlocked, save, onStart, onClose }: StageDialogProps) {
+export function StageDialog({ bus, strings, stage, kit, save, onStart, onClose }: StageDialogProps) {
+  const { stages: open } = kit;
+  const body = useRef<HTMLDivElement>(null);
+  const [isChoosingSkills, setIsChoosingSkills] = useState(false);
+  /** Khung hình đầu tiên là toàn cảnh, rồi tranh của chương mở ra ngay. */
+  const [isWorld, setIsWorld] = useState(true);
   const [region, setRegion] = useState<RegionId>(STAGES[stage].region);
-  /** Ải đang xem, null khi chương chưa có ải nào. `leaving` là ải vừa rời, còn mờ dần bên dưới. */
-  const [{ shown, leaving }, setView] = useState<{ shown: StageId | null; leaving: StageId | null }>({ shown: stage, leaving: null });
+  /** Ải đang xem, null khi chương chưa có ải nào. */
+  const [shown, setShown] = useState<StageId | null>(stage);
 
-  const show = (id: StageId | null): void => setView((last) => (last.shown === id ? last : { shown: id, leaving: last.shown }));
-  const openRegion = (id: RegionId): void => {
-    setRegion(id);
-    const inside = stagesIn(id);
-    const playable = inside.filter((other) => open.includes(other));
-    // Vào thẳng ải cần đánh tiếp: ải đã mở mà chưa thắng, không có thì ải cuối đã mở.
-    show(playable.find((other) => !hasWon(other, save)) ?? playable.at(-1) ?? inside[0] ?? null);
+  useEffect(() => {
+    body.current?.focus(); // Hộp thoại vừa mở tự focus vào nút đầu tiên.
+    const timer = window.setTimeout(() => setIsWorld(false), 60);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const stages = stagesIn(region);
+  const suggestIn = (ids: readonly StageId[]): StageId | null => {
+    const playable = ids.filter((id) => open.includes(id));
+    return playable.length > 0 ? suggestStage(playable, save) : ids[0] ?? null;
   };
-  const stateOf = (id: StageId): 'locked' | 'won' | 'new' => (!open.includes(id) ? 'locked' : hasWon(id, save) ? 'won' : 'new');
+  const stateOf = (id: StageId): StageState => {
+    if (!open.includes(id)) return 'locked';
+    return STAGES[id].isPractice ? 'practice' : hasWon(id, save) ? 'won' : 'new';
+  };
+  const openRegion = (id: RegionId): void => {
+    // Nút vừa bấm sắp bị ẩn, nên giữ focus lại trong bảng để phím mũi tên và Esc còn tác dụng.
+    if (isWorld) body.current?.focus();
+    setIsWorld(false);
+    if (id !== region) setShown(suggestIn(stagesIn(id)));
+    setRegion(id);
+  };
+  const goBack = (): void => {
+    body.current?.focus();
+    setIsWorld(true);
+  };
+
+  const steer = (event: KeyboardEvent<HTMLDivElement>): void => {
+    if (event.key === 'Enter' && event.target === event.currentTarget && !event.repeat) {
+      event.preventDefault();
+      if (isWorld) openRegion(region);
+      else if (shown && open.includes(shown)) onStart(shown);
+      return;
+    }
+    const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+    if (step === 0) return;
+    event.preventDefault();
+    const focus = (selector: string): void => event.currentTarget.querySelector<HTMLElement>(selector)?.focus();
+    if (isWorld) {
+      const at = REGION_IDS.indexOf((document.activeElement as HTMLElement | null)?.dataset.region as RegionId);
+      const from = at < 0 ? REGION_IDS.indexOf(region) - step : at;
+      focus(`.world-region[data-region="${REGION_IDS[(from + step + REGION_IDS.length) % REGION_IDS.length]}"]`);
+    } else if (shown) {
+      const next = stages[(stages.indexOf(shown) + step + stages.length) % stages.length];
+      setShown(next);
+      focus(`[data-stage="${next}"]`);
+    }
+  };
 
   return (
-    <Dialog title={strings.chooseStage} closeLabel={strings.close} onClose={onClose} isWide>
-      <div className="stage-body">
-        <section>
-          <WorldMap strings={strings} region={region} onSelect={openRegion} />
-          {!shown && <p key={region} className="stage-lore">{strings.regions[region].text}</p>}
-          <ul key={`cards-${region}`} className="stage-cards">
-            {stagesIn(region).map((id, index) => {
-              const state = stateOf(id);
-              const best = fastestWin(id, save);
-              return (
-                <li key={id} style={{ '--i': index } as CSSProperties}>
-                  <button type="button" className="stage-card" data-stage={id} data-state={state} aria-pressed={shown === id} onClick={() => show(id)}>
-                    <b>{strings.stages[id]}</b>
-                    <small>{strings.stageStates[state]}{state === 'won' && best !== null && ` · ${formatTime(best)}`}</small>
-                    {state === 'locked' && <LockIcon label={strings.locked} />}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-          {shown && <StageFacts key={shown} stage={shown} strings={strings} open={open} unlocked={unlocked} />}
-        </section>
-        <aside className="skill-inspector" aria-label={shown ? strings.stages[shown] : strings.comingSoon}>
-          {shown ? (
-            <>
-              <div className="foe-stack">
-                {leaving && <FoeList key={`leaving-${leaving}`} bus={bus} stage={leaving} strings={strings} onGone={() => setView((last) => ({ ...last, leaving: null }))} />}
-                <FoeList key={shown} bus={bus} stage={shown} strings={strings} />
-              </div>
-              <StartButton stage={shown} strings={strings} isOpen={open.includes(shown)} onStart={onStart} />
-            </>
-          ) : <p className="stage-soon">{strings.comingSoon}</p>}
-        </aside>
+    <Dialog title={isWorld ? strings.world : strings.regions[region].name} closeLabel={strings.close} onClose={onClose} isFull back={isWorld ? undefined : { label: strings.world, onBack: goBack }}>
+      <div ref={body} className="stage-body" data-world={isWorld || undefined} tabIndex={-1} onKeyDown={steer}>
+        <WorldMap strings={strings} save={save} region={region} isWorld={isWorld} onSelect={openRegion} />
+        {isWorld ? <p className="world-hint">{strings.pickChapter}</p> : (
+          <>
+            {stages.length > 0 && <StageRoute key={region} strings={strings} save={save} stages={stages} shown={shown} suggested={suggestIn(stages)} stateOf={stateOf} onShow={setShown} />}
+            <aside className="stage-panel" aria-label={shown ? strings.stages[shown] : strings.regions[region].name}>
+              {shown ? (
+                <>
+                  <StageInfo key={shown} bus={bus} stage={shown} strings={strings} kit={kit} />
+                  <button type="button" className="stage-skills" onClick={() => setIsChoosingSkills(true)}>{strings.loadout}</button>
+                  <StartButton stage={shown} strings={strings} isOpen={open.includes(shown)} onStart={onStart} />
+                </>
+              ) : (
+                <div key={region} className="stage-info">
+                  <h2>{strings.regions[region].name}</h2>
+                  <p className="stage-lore">{strings.regions[region].text}</p>
+                  <p className="stage-soon">{strings.comingSoon}</p>
+                </div>
+              )}
+            </aside>
+          </>
+        )}
       </div>
+      {isChoosingSkills && shown && (
+        <LoadoutDialog bus={bus} strings={strings} kit={kit} isPractice={STAGES[shown].isPractice === true} initialFocus="bag" onClose={() => setIsChoosingSkills(false)} />
+      )}
     </Dialog>
   );
 }
@@ -97,53 +134,61 @@ function StartButton({ stage, strings, isOpen, onStart }: { stage: StageId; stri
   );
 }
 
-/** Câu dẫn, thời lượng, độ khó và phần thưởng. */
-function StageFacts({ stage, strings, open, unlocked }: { stage: StageId; strings: Strings; open: readonly StageId[]; unlocked: readonly CollectibleId[] }) {
-  const { durationMinutes, champions } = STAGES[stage];
-  const difficulty = rateStage(stage);
-  return (
-    <div className="stage-facts">
-      <p className="stage-lore">{strings.stageLines[stage]}</p>
-      <p className="skill-pills">
-        <span>{strings.duration} <b>{formatTime(durationMinutes * 60)}</b></span>
-        <span aria-label={`${strings.difficulty} ${difficulty}/${MAX_DIFFICULTY}`}>
-          {strings.difficulty} <b aria-hidden="true">{'◆'.repeat(difficulty)}{'◇'.repeat(MAX_DIFFICULTY - difficulty)}</b>
-        </span>
-      </p>
-      <h3>{strings.rewards}</h3>
-      <ul className="reward-chips">
-        {champions.length > 0 && <li tabIndex={0}>{strings.rewardChests.replace('{count}', String(champions.length))}<span className="hint" role="note">{strings.rewardChestsHow}</span></li>}
-        {listRewards(stage).flatMap(({ milestone, skills, stages }) => {
-          const how = <span className="hint" role="note">{describeMilestone(milestone, strings)}</span>;
-          return [
-            ...stages.map((id) => (
-              <li key={id} tabIndex={0} data-done={open.includes(id) || undefined}><MapIcon />{strings.rewardStage.replace('{name}', strings.stages[id])}{open.includes(id) && ' ✓'}{how}</li>
-            )),
-            ...skills.map((id) => (
-              <li key={id} tabIndex={0} data-done={unlocked.includes(id) || undefined}><CollectibleIcon id={id} />{nameOfSkill(id, strings)}{unlocked.includes(id) && ' ✓'}{how}</li>
-            )),
-          ];
-        })}
-      </ul>
-    </div>
-  );
-}
-
-/** @param onGone có nghĩa là danh sách của ải vừa rời: chỉ để nhìn, mờ hết thì gọi */
-function FoeList({ bus, stage, strings, onGone }: { bus: EventBus; stage: StageId; strings: Strings; onGone?: () => void }) {
+/** Hình lớn của boss, câu dẫn, thời lượng, độ khó, danh sách quái và phần thưởng. Trỏ vào con nào thì hình lớn đổi sang con đó. */
+function StageInfo({ bus, stage, strings, kit: { stages: open, unlocked } }: { bus: EventBus; stage: StageId; strings: Strings; kit: StageDialogProps['kit'] }) {
   const [portraits, setPortraits] = useState<EnemyPortraits | null>(null);
+  const [looked, setLooked] = useState<string | null>(null);
   useEffect(() => bus.on('portraits:change', setPortraits, { replay: true }), [bus]);
+
+  const { durationMinutes, champions, isPractice, difficulty } = STAGES[stage];
+  const foes = listFoes(stage, strings);
+  const boss = foes[foes.length - 1];
+  const hero = foes.find(({ key }) => key === looked) ?? boss;
+  const imageOf = ({ key, portrait }: (typeof foes)[number]): string | undefined => portraits?.[key as keyof EnemyPortraits] ?? portraits?.[portrait];
   return (
-    <ul className="foe-list" data-leaving={onGone ? true : undefined} aria-hidden={onGone ? true : undefined} onAnimationEnd={onGone}>
-      {listFoes(stage, strings).map(({ key, kind, portrait, name, text }, index) => (
-        <li key={key} data-kind={kind} style={{ '--i': index } as CSSProperties}>
-          <span className="foe-portrait">{portraits && <img src={portraits[key as keyof EnemyPortraits] ?? portraits[portrait]} alt="" />}</span>
-          <div>
-            <b>{name}</b>{kind !== 'minion' && <small>{strings.foeKinds[kind]}</small>}
-            <p>{text}</p>
-          </div>
-        </li>
-      ))}
-    </ul>
+    <div className="stage-info">
+      <figure className="stage-hero" data-kind={hero.kind}>
+        {portraits && <img key={hero.key} src={imageOf(hero)} alt="" />}
+        <figcaption>
+          <b>{hero.name}</b>{hero.kind !== 'minion' && <small>{strings.foeKinds[hero.kind]}</small>}
+          <p>{hero.text}</p>
+        </figcaption>
+      </figure>
+      <ul className="foe-list" onPointerLeave={() => setLooked(null)}>
+        {foes.map((foe) => (
+          <li key={foe.key} data-kind={foe.kind}>
+            <button type="button" aria-label={`${foe.name}. ${foe.text}`} data-looked={foe === hero || undefined} onPointerEnter={() => setLooked(foe.key)} onFocus={() => setLooked(foe.key)} onBlur={() => setLooked(null)}>
+              {portraits && <img src={imageOf(foe)} alt="" />}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div>
+        <h2>{strings.stages[stage]}</h2>
+        <p className="stage-lore">{strings.stageLines[stage]}</p>
+      </div>
+      <dl className="stage-facts">
+        <div><dt>{strings.duration}</dt><dd>{formatTime(durationMinutes * 60)}</dd></div>
+        <div><dt>{strings.difficulty}</dt><dd aria-label={`${difficulty}/${MAX_DIFFICULTY}`}>{'◆'.repeat(difficulty)}{'◇'.repeat(MAX_DIFFICULTY - difficulty)}</dd></div>
+      </dl>
+      {isPractice && <p className="stage-note">{strings.practiceNote}</p>}
+      <div className="stage-rewards">
+        {!isPractice && <h3>{strings.rewards}</h3>}
+        <ul className="reward-chips">
+          {champions.length > 0 && <li tabIndex={0}>{strings.rewardChests.replace('{count}', String(champions.length))}<span className="hint" role="note">{strings.rewardChestsHow}</span></li>}
+          {listRewards(stage).flatMap(({ milestone, skills, stages }) => {
+            const how = <span className="hint" role="note">{describeMilestone(milestone, strings)}</span>;
+            return [
+              ...stages.map((id) => (
+                <li key={id} tabIndex={0} data-done={open.includes(id) || undefined}><MapIcon />{strings.rewardStage.replace('{name}', strings.stages[id])}{open.includes(id) && ' ✓'}{how}</li>
+              )),
+              ...skills.map((id) => (
+                <li key={id} tabIndex={0} data-done={unlocked.includes(id) || undefined}><CollectibleIcon id={id} />{nameOfSkill(id, strings)}{unlocked.includes(id) && ' ✓'}{how}</li>
+              )),
+            ];
+          })}
+        </ul>
+      </div>
+    </div>
   );
 }

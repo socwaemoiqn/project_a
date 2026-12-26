@@ -7,7 +7,7 @@ import type { CritterPlacement, Foliage, PropPlacement } from './environment';
 import type { MoteField, SurfaceId } from './surfaces';
 
 /** Tên sân, cũng là tên thư mục hình trong `public/assets/arenas/`. */
-export type ArenaId = 'hau_son' | 'rung_thon' | 'thon_que';
+export type ArenaId = 'hau_son' | 'rung_thon' | 'linh_mach' | 'thon_que';
 
 /** Vật cản đứng (cột, tảng đá, gốc cây): tâm trên mặt sàn, cạnh của đế vuông và chiều cao. */
 export type Pillar = readonly [x: number, z: number, size: number, height: number];
@@ -144,6 +144,32 @@ export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
     ambient: { sky: 0xe6f2d2, ground: 0x5c6142, intensity: 1.6 },
     ground: { floor: 'grass', medallion: 'stone', soil: 'grass', hasPaths: false },
     motes: { color: 0xb9f0b0, count: 60, size: 0.3 },
+  },
+  /**
+   * Linh Mạch Cổ Đàm: bệ đá cổ giữa đầm nước trong lòng Hậu sơn, phía bắc là thác và đầu rồng đá. Hình dựng bằng scripts/blender/spring.py
+   * theo đúng các số này (`LOW`, `TALL`, `CRYSTALS`), đổi thì sửa cả hai rồi xuất lại. Trong `BOSS_BARRIER` chỉ có bốn cột thấp, vì rồng
+   * cần chỗ cuộn, quật đuôi và lao.
+   */
+  linh_mach: {
+    halfSize: 16.5,
+    medallionRadius: 6,
+    pillars: [
+      [-8.4, -8.4, 1.2, 1.3], [8.4, -8.4, 1.2, 1.3], [-8.4, 8.4, 1.2, 1.1], [8.4, 8.4, 1.2, 1.1], // Cột thấp mang xích phong ấn
+      [-13.6, -13.4, 1.5, 4.4], [13.6, -13.4, 1.5, 4.4], [-14.4, -2.5, 1.3, 2.4], [14.4, -2.5, 1.3, 2.4], [-10.6, 13.8, 1.3, 1], // Cột cao, càng về nam càng thấp
+      [-13.4, 6.8, 1.6, 1.7], [13, 11.2, 1.7, 1.5], // Tinh thể ngọc
+    ],
+    buildings: [],
+    props: [
+      ['jar', -12.2, -13.9], ['jar', -12, -12.6, 0.85], ['jar', 12.2, -13.8, 1.1], ['jar', -14.6, -1.2], ['jar', 9.7, 8.9, 0.9],
+      ['deadTree', -5.4, 12.2], ['deadTree', 12.6, -7.2], ['spring', 0, 12.4],
+    ],
+    pools: [[-10.8, -5.2, 1.7], [10.4, 2.6, 1.8], [4.2, 11.4, 1.6]],
+    model: '/assets/arenas/linh_mach/',
+    skyColor: 0x16383f,
+    sun: { color: 0xdcf4f2, intensity: 2.3, from: [-5, 10, 5.5] },
+    ambient: { sky: 0xa8e4ec, ground: 0x35606a, intensity: 1.3 },
+    ground: { floor: 'stone', medallion: 'stone', soil: 'stone', hasPaths: false },
+    motes: { color: 0x7df5e6, count: 120, size: 0.3 },
   },
   /**
    * Thôn nhà Vương Lâm, không có trận đánh nào. Hình dựng bằng scripts/blender/village.py theo đúng các số này. Nhà xoay lệch vài độ,

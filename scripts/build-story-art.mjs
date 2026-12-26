@@ -2,21 +2,22 @@
 //   node scripts/build-story-art.mjs scene <ảnh> <tên>            ảnh nền 16:9 của phim, ra public/assets/story/<tên>.webp
 //   node scripts/build-story-art.mjs portrait <ảnh> <tên> <x,y,cạnh>  chân dung: xoá nền trắng, cắt ô vuông (0..1 theo bề ngang ảnh)
 //   node scripts/build-story-art.mjs sheet <ảnh> <tên> <hàng,hàng>    bảng 4x4 nền trắng: xoá nền, chỉ giữ các hàng này
+//   node scripts/build-story-art.mjs figure <ảnh> <thư mục>            hình đứng lớn của nhân vật nền trắng, cho bảng Nhân vật: xoá nền, cắt sát người, ra public/assets/characters/<thư mục>/figure.webp
 // Chân dung và bảng dáng ra public/assets/npcs/. Bảng dáng khai báo ở NPCS trong src/data/story.ts. Chạy bằng Edge hoặc Chrome có sẵn.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { openBrowser } from './browser.mjs';
 
 const [kind, source, name, option = ''] = process.argv.slice(2);
-if (!['scene', 'portrait', 'sheet'].includes(kind) || !name) throw new Error('Usage: build-story-art.mjs scene|portrait|sheet <image> <name> [option]');
+if (!['scene', 'portrait', 'sheet', 'figure'].includes(kind) || !name) throw new Error('Usage: build-story-art.mjs scene|portrait|sheet|figure <image> <name> [option]');
 
 const { browser, close } = await openBrowser();
 try {
   const page = await browser.newPage();
   const image = `data:image/png;base64,${(await readFile(source)).toString('base64')}`;
   const url = await page.evaluate(convert, { image, kind, numbers: option.split(',').map(Number) });
-  const folder = new URL(`../public/assets/${kind === 'scene' ? 'story' : 'npcs'}/`, import.meta.url);
+  const folder = new URL(`../public/assets/${kind === 'scene' ? 'story' : kind === 'figure' ? `characters/${name}` : 'npcs'}/`, import.meta.url);
   await mkdir(folder, { recursive: true });
-  const file = `${name}${kind === 'portrait' ? '-portrait' : ''}.webp`;
+  const file = kind === 'figure' ? 'figure.webp' : `${name}${kind === 'portrait' ? '-portrait' : ''}.webp`;
   const bytes = Buffer.from(url.split(',')[1], 'base64');
   await writeFile(new URL(file, folder), bytes);
   console.log(`Đã ghi ${file}, ${Math.round(bytes.length / 1024)} KB`);
@@ -53,6 +54,23 @@ async function convert({ image, kind, numbers }) {
     draw(output, canvas, [x, y, side, side], [0, 0, 512, 512]);
     return output.toDataURL('image/webp', 0.9);
   }
+  if (kind === 'figure') {
+    const HEIGHT = 1200;
+    const bounds = { left: width, top: height, right: 0, bottom: 0 };
+    for (let i = 0; i < width * height; i++) {
+      if (pixels.data[i * 4 + 3] < 128) continue;
+      const x = i % width;
+      const y = Math.floor(i / width);
+      bounds.left = Math.min(bounds.left, x);
+      bounds.right = Math.max(bounds.right, x + 1);
+      bounds.top = Math.min(bounds.top, y);
+      bounds.bottom = Math.max(bounds.bottom, y + 1);
+    }
+    const area = [bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top];
+    const output = make(Math.round((area[2] / area[3]) * HEIGHT), HEIGHT);
+    draw(output, canvas, area, [0, 0, output.width, HEIGHT]);
+    return output.toDataURL('image/webp', 0.9);
+  }
   const CELL = 384;
   const step = width / 4;
   const output = make(CELL * 4, CELL * numbers.length);
@@ -80,8 +98,9 @@ async function convert({ image, kind, numbers }) {
     for (let y = 0; y < h; y++) border.push(y * w, y * w + w - 1);
     for (const i of border) state[i] = 1;
     flood(border, 232);
+    // Hình đứng lớn thì tròng trắng của mắt cũng là khe trắng bị bao kín, nên chỉ xoá phần loang từ mép.
     const minimum = w * h * 0.000003;
-    for (let i = 0; i < w * h; i++) {
+    for (let i = 0; i < w * h && kind !== 'figure'; i++) {
       if (state[i] || lightness(i) < 248) continue;
       state[i] = 1;
       const region = flood([i], 240);

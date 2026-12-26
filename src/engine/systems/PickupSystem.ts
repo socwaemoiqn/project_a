@@ -1,5 +1,5 @@
 /**
- * @file Linh Thạch trên sân: rơi ra khi quái chết, bị hút về người chơi và báo XP. Vẽ cả ánh sao, vệt bay và quầng chớp khi nhặt.
+ * @file Linh Khí trên sân: rơi ra khi quái chết, bị hút về người chơi và báo XP. Vẽ cả ánh sao, vệt bay và quầng chớp khi nhặt.
  * Nghe `enemy:killed`, phát `xp:collected` cho `RunFlow`. Mỗi viên là một `XPOrb`, phần phát sáng vẽ bằng `GlowBatch`,
  * số liệu ở src/data/upgrades.ts.
  */
@@ -47,7 +47,7 @@ const STREAK = { seconds: 0.11, maxLength: 1.7, width: 0.95, strength: 0.75 };
  */
 const FLASH = { perOrb: 0.6, seconds: 0.28, size: 2.5, growth: 0.4, strength: 0.8, height: 1, behind: 0.35 };
 
-/** Linh Thạch trên sân: rơi ra khi quái chết, bị hút về và cộng XP khi chạm vào người chơi. */
+/** Linh Khí trên sân: rơi ra khi quái chết, bị hút về và cộng XP khi chạm vào người chơi. */
 export class PickupSystem implements GameSystem {
   readonly group = new THREE.Group();
   private readonly orbs = new ObjectPool(XP_ORB.maxAlive, () => new XPOrb());

@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "films": {
+    "prologue": {
+      "scenes": [
+        {
+          "image": "tien_nhan", "sound": "intro/intro_1",
+          "voice": { "rate": "-10%", "pitch": "-6Hz", "seconds": 9.2 },
+          "zoom": "in", "focusX": 0.62, "focusY": 0.3,
+          "vi": ["Thế gian có người tu tiên, cưỡi kiếm vượt mây, sống qua ngàn năm.", "Với phàm nhân, họ chỉ là một vệt sáng cuối trời."],
+          "en": ["There are those who cultivate immortality, riding swords above the clouds for a thousand years.", "To mortals, they are only a streak of light at the edge of the sky."]
+        },
+        {
+          "image": "thon_que", "sound": "intro/intro_2",
+          "voice": { "rate": "-10%", "pitch": "-5Hz", "seconds": 7.9 },
+          "zoom": "out", "focusX": 0.5, "focusY": 0.6,
+          "vi": ["Triệu quốc, một ngôi làng nép dưới chân núi.", "Ở đây, chuyện tiên nhân chỉ để kể bên bếp lửa."],
+          "en": ["The country of Zhao, a village at the foot of the mountains.", "Here, immortals are only tales told beside the fire."]
+        },
+        {
+          "image": "den_dau", "sound": "intro/intro_3",
+          "voice": { "rate": "-10%", "pitch": "-5Hz", "seconds": 9.1 },
+          "zoom": "in", "focusX": 0.5, "focusY": 0.5,
+          "vi": ["Vương Lâm lớn lên trong thôn ấy, đêm đêm đọc sách bên ngọn đèn dầu.", "Cha mẹ chỉ mong cậu có ngày bước ra khỏi ngọn núi này."],
+          "en": ["Wang Lin grew up in that village, reading every night by an oil lamp.", "His parents only hoped that one day he would walk out of these mountains."]
+        },
+        {
+          "image": "tin_tu_thuc", "sound": "intro/intro_4",
+          "voice": { "rate": "-8%", "pitch": "-5Hz", "seconds": 8.6 },
+          "zoom": "out", "focusX": 0.5, "focusY": 0.5,
+          "vi": ["Một tối, Tứ thúc mang về một tin: Hằng Nhạc phái đang tuyển đệ tử.", "Đêm đó, đèn trong nhà không tắt."],
+          "en": ["One evening, Fourth Uncle brought news: the Heng Yue Sect was taking disciples.", "That night, the lamp in their house never went out."]
+        },
+        {
+          "image": "rung_dem", "sound": "intro/intro_5",
+          "voice": { "rate": "-16%", "pitch": "-10Hz", "seconds": 7.3 },
+          "zoom": "in", "focusX": 0.5, "focusY": 0.35,
+          "vi": ["Đường lên núi phải đi qua khu rừng sau thôn.", "Và đêm nay, bầy sói không tru."],
+          "en": ["The road up the mountain runs through the forest behind the village.", "And tonight, the wolves do not howl."]
+        }
+      ]
+    },
+    "co_dam": {
+      "scenes": [
+        {
+          "image": "dam_co", "sound": "co_dam/co_dam_1",
+          "voice": { "rate": "-10%", "pitch": "-6Hz", "seconds": 7.7 },
+          "zoom": "in", "focusX": 0.5, "focusY": 0.62,
+          "vi": ["Dưới Hậu sơn có một đầm nước không ai vẽ vào bản đồ.", "Linh khí của cả ngọn núi đều đổ về đó."],
+          "en": ["Beneath the Back Mountain lies a pool no map has ever shown.", "All the spirit energy of the mountain flows into it."]
+        },
+        {
+          "image": "rong_ngu", "sound": "co_dam/co_dam_2",
+          "voice": { "rate": "-10%", "pitch": "-6Hz", "seconds": 8.3 },
+          "zoom": "in", "focusX": 0.5, "focusY": 0.45,
+          "vi": ["Thanh Mộc Giao Long ngủ dưới đáy đầm đã nghìn năm.", "Nó không hại ai, và cũng không ai dám đánh thức nó."],
+          "en": ["The Verdant Flood Dragon has slept at the bottom for a thousand years.", "It harmed no one, and no one dared to wake it."]
+        },
+        {
+          "image": "rong_tinh", "sound": "co_dam/co_dam_3",
+          "voice": { "rate": "-10%", "pitch": "-8Hz", "seconds": 9.0 },
+          "zoom": "in", "focusX": 0.47, "focusY": 0.4,
+          "vi": ["Yêu Vương chết đi, yêu khí của nó ngấm xuống lòng đất.", "Rồng tỉnh dậy trong đau đớn, và không còn nhận ra ai nữa."],
+          "en": ["The Demon King died, and its demonic energy seeped into the earth.", "The dragon woke in agony, and no longer knew anyone."]
+        },
+        {
+          "image": "nui_nut", "sound": "co_dam/co_dam_4",
+          "voice": { "rate": "-8%", "pitch": "-6Hz", "seconds": 7.1 },
+          "zoom": "in", "focusX": 0.62, "focusY": 0.85, "lift": { "from": 0, "to": 0.18 },
+          "vi": ["Nó càng vùng vẫy, núi càng nứt.", "Mà dưới chân núi là thôn nhà của Vương Lâm."],
+          "en": ["The more it thrashes, the more the mountain cracks.", "And at the foot of the mountain lies Wang Lin's home village."]
+        },
+        {
+          "image": "buoc_xuong", "sound": "co_dam/co_dam_5",
+          "voice": { "rate": "-14%", "pitch": "-10Hz", "seconds": 6.4 },
+          "zoom": "out", "focusX": 0.5, "focusY": 0.6, "lift": { "from": 0.18, "to": 0 },
+          "vi": ["Cậu bước xuống bệ đá giữa đầm.", "Trên đầu, mây bắt đầu xoáy."],
+          "en": ["He steps down onto the stone platform in the middle of the pool.", "Above him, the clouds begin to turn."]
+        }
+      ]
+    }
+  }
+}

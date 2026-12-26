@@ -1,12 +1,12 @@
 /**
  * @file Bảng chỉ số của ván đang chơi: từng chỉ số gốc, phần cộng thêm đến từ đâu, và mọi kỹ năng, tu vi, Thẻ Nghịch Thiên đang có.
- * Mở từ `PauseOverlay` bằng phím Tab hoặc nút trong bảng tạm dừng. Số liệu lấy từ `progress:change` và các file trong src/data/.
+ * Mở từ `PauseOverlay` bằng phím Tab hoặc nút trong bảng tạm dừng. `formatStat` và `nameOfOrigin` dùng chung với trang Chỉ số ở thôn (`CharacterSheet`). Số liệu lấy từ `progress:change` và các file trong src/data/.
  */
 import { useEffect, useState, type ReactNode } from 'react';
 import { CHARACTER_PRESETS, type CharacterPreset, type PresetId } from '../data/characterConfig';
 import type { Strings } from '../data/locale';
-import { DEFAULT_LOADOUT, SKILL_IDS, SKILLS, SPECIAL_SLOT_LEVELS, type SkillId, type SpecialLoadout } from '../data/skills';
-import { STAT_IDS, type StatId } from '../data/stats';
+import { DEFAULT_LOADOUT, SKILL_IDS, SKILLS, SPECIAL_SLOT_LEVELS, type SkillId } from '../data/skills';
+import { STAT_IDS, type StatId, type StatOrigin } from '../data/stats';
 import { TRIBULATION } from '../data/tribulation';
 import { PASSIVE_IDS, PASSIVES, ULTIMATE_PASSIVE_LEVEL } from '../data/upgrades';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
@@ -29,36 +29,22 @@ type Progress = EngineEvents['progress:change'];
 export function StatsDialog({ bus, strings, onClose }: StatsDialogProps) {
   const [progress, setProgress] = useState<Progress | null>(null);
   const [preset, setPreset] = useState<PresetId | null>(null);
-  const [loadout, setLoadout] = useState<SpecialLoadout>(DEFAULT_LOADOUT);
+  const [{ loadout, slotLevels }, setKit] = useState<Pick<EngineEvents['loadout:change'], 'loadout' | 'slotLevels'>>({ loadout: DEFAULT_LOADOUT, slotLevels: SPECIAL_SLOT_LEVELS });
 
   useEffect(() => bus.on('progress:change', setProgress, { replay: true }), [bus]);
   useEffect(() => bus.on('preset:change', (event) => setPreset(event.preset), { replay: true }), [bus]);
-  useEffect(() => bus.on('loadout:change', (event) => setLoadout(event.loadout), { replay: true }), [bus]);
-  useEffect(() => {
-    // Bắt ở pha capture, vì `Dialog` không cho phím nào đi tiếp ra ngoài.
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.code !== 'Tab') return;
-      event.preventDefault();
-      event.stopPropagation();
-      // Phím còn giữ từ lúc mở bảng thì không được đóng ngay.
-      if (!event.repeat) onClose();
-    };
-    window.addEventListener('keydown', onKeyDown, { capture: true });
-    return () => window.removeEventListener('keydown', onKeyDown, { capture: true });
-  }, [onClose]);
+  useEffect(() => bus.on('loadout:change', setKit, { replay: true }), [bus]);
 
   if (!progress || !preset) return null;
   const character = CHARACTER_PRESETS[preset];
   const { values } = progress.stats;
   const passives = PASSIVE_IDS.filter((id) => progress.passives[id] > 0);
   return (
-    <Dialog title={`${strings.stats} · ${strings.level} ${progress.level}`} closeLabel={strings.close} onClose={onClose} isWide hint="Tab / Esc">
+    <Dialog title={`${strings.stats} · ${strings.level} ${progress.level}`} closeLabel={strings.close} onClose={onClose} isWide hint="Tab / Esc" closeKey="Tab">
       <div className="stats-columns">
         <div>
           <Section title={strings.statsBase}>
-            <ul className="stats-list">
-              {STAT_IDS.map((stat) => <StatRow key={stat} stat={stat} character={character} progress={progress} strings={strings} />)}
-            </ul>
+            <BaseStats character={character} progress={progress} strings={strings} />
           </Section>
           <Section title={strings.statsPassives}>
             <div className="stats-origins">
@@ -88,7 +74,7 @@ export function StatsDialog({ bus, strings, onClose }: StatsDialogProps) {
                 <span><Numbers {...character.weapon.slam} values={values} strings={strings} /></span>
               </li>
               {loadout.map((id, slot) => {
-                const unlockLevel = SPECIAL_SLOT_LEVELS[slot];
+                const unlockLevel = slotLevels[slot];
                 const isLocked = progress.level < unlockLevel;
                 return (
                   <li key={id} data-locked={isLocked || undefined} title={describeSpecial(id, strings)}>
@@ -135,18 +121,31 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+/** Mọi chỉ số của nhân vật, kèm từng nguồn đã làm nó thay đổi. */
+function BaseStats(props: { character: CharacterPreset; progress: Progress; strings: Strings }) {
+  return <ul className="stats-list">{STAT_IDS.map((stat) => <StatRow key={stat} stat={stat} {...props} />)}</ul>;
+}
+
+/** Tên của thứ đã làm chỉ số thay đổi. */
+export function nameOfOrigin(from: StatOrigin, strings: Strings): string {
+  if (from === 'rain') return strings.rain;
+  return from === 'cultivation' ? strings.realm : strings.upgrades[from].name;
+}
+
+/** Giá trị của chỉ số. Máu, tốc độ và hồi máu có gốc cụ thể. Các chỉ số khác nhân vào từng kỹ năng, nên ghi phần trăm. */
+export function formatStat(stat: StatId, ratio: number, character: CharacterPreset): string {
+  if (stat === 'maxHp') return String(Math.round(character.maxHp * ratio));
+  if (stat === 'moveSpeed') return String(round(character.moveSpeed * ratio, 2));
+  if (stat === 'regen') return formatRegen(ratio);
+  return `${round(ratio * 100, 1)}%`;
+}
+
 /** Một chỉ số: gốc, kết quả, và từng thứ đã làm nó thay đổi. */
 function StatRow({ stat, character, progress, strings }: { stat: StatId; character: CharacterPreset; progress: Progress; strings: Strings }) {
   const { values, modifiers } = progress.stats;
   const value = values[stat];
   const lines = modifiers.filter((line) => line.stat === stat);
-  // Máu, tốc độ và hồi máu có gốc cụ thể. Các chỉ số khác nhân vào từng kỹ năng, nên ghi phần trăm.
-  const show = (ratio: number): string => {
-    if (stat === 'maxHp') return String(Math.round(character.maxHp * ratio));
-    if (stat === 'moveSpeed') return String(round(character.moveSpeed * ratio, 2));
-    if (stat === 'regen') return formatRegen(ratio);
-    return `${Math.round(ratio * 100)}%`;
-  };
+  const show = (ratio: number): string => formatStat(stat, ratio, character);
   const isChanged = show(value) !== show(1);
   return (
     <li data-stat={stat}>
@@ -160,7 +159,7 @@ function StatRow({ stat, character, progress, strings }: { stat: StatId; charact
             const change = add || multiply - 1;
             return (
               <span key={from} className="stats-pill" data-tone={isGain(stat, change) ? 'gain' : 'loss'}>
-                {from === 'rain' ? strings.rain : strings.upgrades[from].name} <b>{formatStatChange(stat, change)}</b>
+                {nameOfOrigin(from, strings)} <b>{formatStatChange(stat, change)}</b>
               </span>
             );
           })}

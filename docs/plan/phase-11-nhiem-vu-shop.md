@@ -28,12 +28,13 @@
 - [ ] Tách nhiệm vụ chính của cốt truyện và nhiệm vụ phụ.
 
 ### 2. Shop và giao dịch
+- [ ] Mở rộng Thương Các của Phase 9A, nơi đang bán Trúc Cơ Đan. Đây là shop duy nhất.
 - [ ] Thương nhân bán trang bị và vật phẩm, hàng đổi sau mỗi ván. Hàng bốc bằng bộ bốc thưởng của Phase 9B và ghi vào bản lưu, nên tải lại trang không đổi hàng.
 - [ ] Mua, bán, mua lại món vừa bán nhầm. Dùng lại màn hình danh sách của Phase 9B.
 - [ ] Giá mua tính từ công thức giá của Phase 9B. Giá bán luôn thấp hơn giá mua, để không kiếm lời bằng cách mua đi bán lại. Mua lại món vừa bán thì đúng bằng giá đã bán.
 
 ### 3. Đưa việc tu luyện vào thôn
-- [ ] Dời màn hình tu luyện của Phase 9A vào NPC phù hợp. Gợi ý Tư Đồ Nam, vì ông dạy công pháp.
+- [ ] Soát lại viên châu Tư Đồ Nam đã mở trang Tu luyện từ Phase 9A, thêm hình và thoại nếu cần.
 
 ### 4. Cân bằng tiền
 - [ ] Ghi bảng thu và chi: mỗi ván kiếm được bao nhiêu, mỗi thứ tốn bao nhiêu ván.

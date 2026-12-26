@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, typ
 import { DASH, GUARD, LOW_HP_RATIO, type PresetId } from '../data/characterConfig';
 import type { Strings } from '../data/locale';
 import {
-  DEFAULT_LOADOUT, SKILL_IDS, SKILL_SLOTS, SKILLS, SPECIAL_SKILL_IDS, SPECIAL_SLOT_LEVELS, type SkillId, type SpecialLoadout,
+  DEFAULT_LOADOUT, SKILL_IDS, SKILL_SLOTS, SKILLS, SPECIAL_SKILL_IDS, SPECIAL_SLOT_LEVELS, type SkillId, type SlotLevels, type SpecialLoadout,
 } from '../data/skills';
 import { CARD_BATCH } from '../data/upgrades';
 import { fistBonus, UNYIELDING_FIST } from '../data/unyieldingFist';
@@ -40,10 +40,10 @@ interface ActionSlot {
 }
 
 /** Đổi phím thì sửa cả `PRESS_KEYS` và `SLOT_KEYS` trong `InputManager`, và `controlList` trong `locale.ts`. */
-const listSlots = ([first, second]: SpecialLoadout): readonly ActionSlot[] => [
+const listSlots = ([first, second]: SpecialLoadout, slotLevels: SlotLevels): readonly ActionSlot[] => [
   { action: 'slam', label: 'Q', keys: 'Q / Space / L', unlockLevel: 1 },
-  { action: first, label: 'E', keys: 'E / U', unlockLevel: SPECIAL_SLOT_LEVELS[0] },
-  { action: second, label: 'R', keys: 'R / O', unlockLevel: SPECIAL_SLOT_LEVELS[1] },
+  { action: first, label: 'E', keys: 'E / U', unlockLevel: slotLevels[0] },
+  { action: second, label: 'R', keys: 'R / O', unlockLevel: slotLevels[1] },
   { action: 'dash', label: 'Shift', keys: 'Shift / I', unlockLevel: 1 },
 ];
 
@@ -63,7 +63,7 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
   const [health, setHealth] = useState({ hp: 1, maxHp: 1 });
   const [progress, setProgress] = useState<EngineEvents['progress:change'] | null>(null);
   const [preset, setPreset] = useState<PresetId>('phamNhan');
-  const [loadout, setLoadout] = useState<SpecialLoadout>(DEFAULT_LOADOUT);
+  const [{ loadout, slotLevels }, setKit] = useState<Pick<EngineEvents['loadout:change'], 'loadout' | 'slotLevels'>>({ loadout: DEFAULT_LOADOUT, slotLevels: SPECIAL_SLOT_LEVELS });
   const { isInfoEnabled } = useSettings(bus);
   const [hovered, setHovered] = useState<Hovered | null>(null);
   const guardFill = useRef<HTMLDivElement>(null);
@@ -85,7 +85,7 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
       bus.on('hp:change', setHealth, replay),
       bus.on('progress:change', setProgress, replay),
       bus.on('preset:change', (event) => setPreset(event.preset), replay),
-      bus.on('loadout:change', (event) => setLoadout(event.loadout), replay),
+      bus.on('loadout:change', setKit, replay),
       // Dữ liệu liên tục: ghi thẳng vào DOM, không re-render.
       bus.on('telemetry', (event) => {
         const { guard, isGuardBroken, xp, xpNeeded, skillCooldowns } = event;
@@ -139,7 +139,7 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
   const bonus = fistBonus(health.hp / health.maxHp);
   const isFurious = bonus >= UNYIELDING_FIST.showFrom;
   // Kỹ năng có trước đứng trước, ô chưa có để trống.
-  const slots = listSlots(loadout);
+  const slots = listSlots(loadout, slotLevels);
   const cards = progress?.pendingCards ?? 0;
   const isBatching = level >= CARD_BATCH.fromLevel;
   const cardsText = strings.cardsText.replace('{level}', String(CARD_BATCH.fromLevel)).replace('{size}', String(CARD_BATCH.size));

@@ -1,8 +1,10 @@
 # Phase 15: Tâm ma và chiêu mới
 
-**Mục tiêu:** đột phá là một trận đáng nhớ, và cảnh giới mới cho cách chơi mới chứ không chỉ thêm chỉ số.
+**Mục tiêu:** Tâm ma đánh bằng chính kỹ năng của người chơi, và cảnh giới mới cho cách chơi mới chứ không chỉ thêm chỉ số.
 
-**Cần có trước:** Phase 12 (Chương 1 và trận độ kiếp né thiên lôi). Không phụ thuộc Phase 13 và 14. **Cỡ:** lớn.
+**Cần có trước:** Phase 9A (độ kiếp và bản đầu của Tâm ma), Phase 12 (Chương 1). Không phụ thuộc Phase 13 và 14. **Cỡ:** lớn.
+
+> **Đổi ngày 2026-12-26:** bản đầu của Tâm ma, với khoảng 4 đòn riêng, chuyển lên [Phase 9A](phase-09a-tien-tu-luyen.md), mục "Độ kiếp và đột phá". Ở đây chỉ còn phần Tâm ma đánh bằng kỹ năng của người chơi.
 
 ## Thảo luận trước khi sửa code
 
@@ -21,13 +23,13 @@
 
 ### 1. Chiêu theo cảnh giới
 - [ ] Tách chiêu theo kiểu giống kỹ năng ở Phase 5B, để chiêu mới là dữ liệu và nhân vật đổi được chiêu. Đã chuyển lên [Phase 6B](phase-06b-kho-ky-nang.md), ở đây chỉ làm phần còn thiếu.
-- [ ] Đột phá mở chiêu mới, bên cạnh vùng mới đã có từ Phase 9A. Đây là một cách mở của kho kỹ năng.
+- [ ] Đột phá mở chiêu mới. Vùng mới do cốt truyện mở, không do cảnh giới. Đây là một cách mở của kho kỹ năng.
 - [ ] Đổi hiệu ứng quanh nhân vật theo cảnh giới.
 
 ### 2. Tâm ma
-- [ ] Thêm Tâm ma vào trận độ kiếp của Phase 12: vừa né thiên lôi vừa đánh Tâm ma. Tâm ma là bóng tối của chính người chơi, dùng bộ kỹ năng của ván thắng gần nhất. Lưu bộ kỹ năng này vào bản lưu.
+- [ ] Nâng trận Tâm ma của Phase 9A: ngoài bốn đòn riêng, Tâm ma dùng thêm bộ kỹ năng của ván thắng gần nhất. Lưu bộ kỹ năng này vào bản lưu.
 - [ ] Kỹ năng của Tâm ma phải có cảnh báo và né được, nên cần phiên bản dành cho địch chứ không dùng thẳng sát thương của người chơi. Làm theo bốn quy tắc ở phần thiết kế.
-- [ ] Chưa thắng ván nào thì Tâm ma dùng kỹ năng khởi đầu của nhân vật.
+- [ ] Chưa thắng ván nào thì Tâm ma chỉ dùng bốn đòn riêng của bản ở Phase 9A. Từ bản 0.85.0 không còn kỹ năng khởi đầu.
 - [ ] Máy chơi thử đánh riêng từng kiểu đòn của Tâm ma, báo kiểu nào không né được hoặc quá dễ.
 
 ## Thiết kế: cân Tâm ma theo kiểu đòn
@@ -60,7 +62,7 @@ Khi thêm kỹ năng mới:
 | Câu hỏi | Gợi ý |
 | --- | --- |
 | Làm bản cho địch của bao nhiêu kiểu kỹ năng | Mỗi kiểu hoạt động ở Phase 5B một bản, không làm riêng từng kỹ năng. Bắt đầu với ba kiểu của Ngự Kiếm Thuật, Thanh Liên Trận và Thiên Lôi Phù. Hộ Thân Kiếm Trận và Phong Hoả Luân tạm thay bằng Ngự Kiếm Thuật |
-| Trận độ kiếp nào có Tâm ma đầu tiên | Trận ở cuối Chương 2. Trận cuối Chương 1 giữ bản né sét, làm nhẹ cho người mới |
+| Bản này dùng cho lần độ kiếp nào | Từ lần đột phá sau Trúc Cơ. Trúc Cơ giữ bản bốn đòn của Phase 9A, để phẩm đã đạt vẫn công bằng |
 
 ## Backlog của phase
 

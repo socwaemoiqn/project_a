@@ -20,7 +20,7 @@ Người dùng yêu cầu ghi cả sáu mục vào kế hoạch ngày 2026-12-26
 | 6 | Thử thách hằng ngày | Ghép lại từ dị tượng và bộ chiêu cố định |
 | 7 | Vô tận | Cần đường độ khó riêng sau khi hết giờ của ải |
 
-Đợt 1 làm sau đợt 1 của môi trường tương tác (cỏ rạp, chum và sọt vỡ), để hai việc không sửa chồng lên nhau. Đợt 6 và 7 chưa xếp lịch.
+Cả phase đứng sau Cơ Duyên trong thứ tự chung ở [README.md](README.md). Đợt 6 và 7 chưa xếp lịch.
 
 ## Thảo luận trước khi sửa code
 
@@ -55,7 +55,7 @@ Người dùng yêu cầu ghi cả sáu mục vào kế hoạch ngày 2026-12-26
 ### 2. Thêm sự kiện, nhiệm vụ nhỏ và Liên hoàn sát
 - [ ] **Tế đàn:** đổi máu lấy sức mạnh, ghi rõ được và mất trước khi chọn.
 - [ ] **Thiên lôi giáng:** né sét, và dụ quái vào chỗ sét đánh. Dùng lại `SkyStrikes`, thêm phần sét làm quái mất máu.
-- [ ] Nhiệm vụ nhỏ, không bắt buộc, thưởng linh thạch:
+- [ ] Nhiệm vụ nhỏ, không bắt buộc, thưởng Linh Thạch (tiền):
   - [ ] Hạ 30 quái trong 40 giây.
   - [ ] Không trúng đòn trong 20 giây.
   - [ ] Bảo vệ một dân làng.
@@ -100,7 +100,6 @@ Người dùng yêu cầu ghi cả sáu mục vào kế hoạch ngày 2026-12-26
 
 | Câu hỏi | Gợi ý |
 | --- | --- |
-| Linh thạch thưởng cho nhiệm vụ nhỏ là XP hay tiền | Trước khi có tiền ở [Phase 9A](phase-09a-tien-tu-luyen.md) thì thưởng viên XP, sau đó đổi sang tiền |
 | Sức mạnh từ Tế đàn kéo dài bao lâu | Tới hết trận |
 | Đợt 1 của phase này làm trước hay sau Cơ Duyên | Sau Cơ Duyên, vì lịch sự kiện phải tránh ba lần chọn thẻ |
 | Thẻ Cơ Duyên có ăn theo Né hoàn hảo không | Chưa, để đo riêng từng phần trước |
@@ -116,6 +115,6 @@ Người dùng yêu cầu ghi cả sáu mục vào kế hoạch ngày 2026-12-26
 
 ## Ghi chú
 
-- Trận độ kiếp của [Phase 12](phase-12-chuong-1.md) và mưa sét cùng dùng `SkyStrikes`.
+- Cảnh độ kiếp của [Phase 9A](phase-09a-tien-tu-luyen.md) và mưa sét cùng dùng `SkyStrikes`.
 - Rương bị canh giữ và tinh anh mang kho báu của bản đề xuất trước được thay bằng Rương phong ấn và Linh thú ôm bảo vật.
 - Mục "Kỳ ngộ giữa ván" và phần thành tựu trong [backlog](backlog.md) đã chuyển vào đây.

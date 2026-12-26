@@ -13,7 +13,7 @@ Cảnh vật phản ứng với người chơi, quái và chiêu. Yêu cầu ch�
 
 - [x] Khung chung: dữ liệu, hệ thống nhận lực, các phản ứng.
 - [x] Bụi cỏ cao ở Rừng gần thôn, rạp rồi bật dậy.
-- [x] Chum và sọt vỡ được, rơi Linh Thạch có trần mỗi ván.
+- [x] Chum và sọt vỡ được, rơi viên XP (nay tên là Linh Khí) có trần mỗi ván.
 
 ## Đợt 2: dấu vết và không khí (0.70.0)
 

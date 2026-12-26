@@ -31,22 +31,25 @@ export const SKILL_UNLOCKS: Readonly<Record<CollectibleId, MilestoneId | null>> 
   thanh_lien: null,
   thien_loi: null,
   phong_luan: null,
-  tich_diet_chi: 'stage:trial',
+  tich_diet_chi: 'champion:chu_vuong',
   dia_liet: 'champion:thach_vuong',
   hoa_cau: 'champion:lang_vuong',
   pha_diet_cam: 'stage:stage_1',
   luyen_hon: 'champion:hon_vuong',
   sword: null,
-  // Thắng Luyện tập là hạ được Thanh Mộc Giao Long.
-  dragon: 'stage:trial',
+  dragon: 'stage:co_dam',
   bagua: null,
-  freeze: 'stage:trial',
+  freeze: 'stage:co_dam',
   rain: 'stage:stage_1',
 };
+
+/** Mốc cũ vẫn mở những thứ này, để ô lưu đã thắng Luyện tập trước 0.87.0 không mất chiêu. Luyện tập giờ không cho mốc nữa. */
+export const LEGACY_UNLOCKS: Readonly<Partial<Record<CollectibleId, MilestoneId>>> = { dragon: 'stage:trial', freeze: 'stage:trial' };
 
 /** Đạt mốc nào thì vào được màn nào, null là mở sẵn. Màn đã từng thắng thì luôn mở, để bản lưu từ trước khi có map mới không bị khoá lại. */
 export const STAGE_UNLOCKS: Readonly<Record<StageId, MilestoneId | null>> = {
   rung_thon: null,
   stage_1: 'stage:rung_thon',
+  co_dam: 'stage:stage_1',
   trial: null,
 };

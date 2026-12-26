@@ -16,7 +16,7 @@ Người dùng đồng ý hướng này ngày 2026-12-24. Các con số trong fi
 | --- | --- | --- |
 | Sức mạnh vĩnh viễn cộng dồn với tu luyện và trang bị | Màn đầu quá dễ, map cũ mất thử thách | Phần của cây trong trần sức mạnh |
 | Nút lớn đổi luật chơi không quy ra phần trăm được | Trần sức mạnh không chặn được, một cây mạnh hơn hẳn | Đo riêng từng nút lớn bằng máy chơi thử, và mức chênh chấp nhận được |
-| Cây trùng việc với tu luyện (cùng tăng máu, sát thương, hồi chiêu) | Hai màn hình làm cùng một việc, người chơi rối | Tu luyện còn cho chọn hướng nữa không, xem "Cần chốt" |
+| Cây trùng việc với tu luyện (cùng tăng máu, sát thương, hồi chiêu) | Hai màn hình làm cùng một việc, người chơi rối | Đã chốt: tu luyện chỉ tăng đều sát thương và máu. Còn soát nút nào của cây trùng |
 | Nút của Thần Thông gắn với chiêu cụ thể | Người chơi không mang chiêu đó thì phí điểm | Viết nút theo tính chất chung của chiêu nhiều nhất có thể |
 | Ba hào quang chồng lên hiệu ứng chiến đấu | Che cảnh báo đòn, nhầm với hiệu ứng của quái đang nổi giận | Xem bản phác thảo trên sân đông quái trước khi viết code |
 
@@ -31,7 +31,7 @@ Người dùng đồng ý hướng này ngày 2026-12-24. Các con số trong fi
 - [ ] Bản lưu giữ mã các phần thưởng điểm đã nhận và mã các nút đã mở. Số điểm còn lại luôn tính ra từ hai danh sách này, không lưu riêng.
 
 ### 2. Điểm
-- [ ] Nhận điểm khi đột phá cảnh giới và khi hạ mỗi boss **lần đầu**. Hạ lại boss cũ không cho thêm, để không phải cày.
+- [ ] Nhận điểm khi đột phá cảnh giới và khi hạ mỗi boss **lần đầu**. Hạ lại boss cũ hoặc đột phá lại để nâng phẩm không cho thêm, để không phải cày.
 - [ ] Phần thưởng điểm và dấu "đã nhận" ghi cùng một lần qua cửa giao dịch của Phase 9A.
 - [ ] Người đã đột phá hoặc hạ boss trước phase này được nhận bù điểm khi mở bản lưu, nếu bản lưu có ghi việc đó.
 - [ ] Ván dùng công cụ Debug không cho điểm, theo cùng luật với kỷ lục.
@@ -95,18 +95,10 @@ Các chương sau cho thêm điểm. Có đủ điểm cho cả ba cây hay khô
 
 ### Phần trong trần sức mạnh
 
-Theo luật của Phase 9A, hệ thống mới lấy phần từ nguồn đã có, không tăng tổng. Gợi ý cho Ngưng Khí:
-
-| Nguồn | Trước 9C | Sau 9C |
-| --- | --- | --- |
-| Tu luyện | 30% | 20% |
-| Trang bị | 30% | 30% |
-| Cây bị động | | 10% |
-| Tổng | 60% | 60% |
+Theo luật của Phase 9A, hệ thống mới lấy phần từ nguồn đã có, không tăng tổng. Phase 9A đã chừa sẵn phần này ở Ngưng Khí: tu luyện 20%, trang bị 30%, cây bị động 10%, tổng 60%.
 
 - Phần 10% chỉ tính nút cộng chỉ số. Nút đổi luật, thêm rồng, thêm cột sáng, đổi thẻ và rương phải đo bằng máy chơi thử.
 - Đầy cây chỉ thưởng hình ảnh và danh hiệu, không cộng thêm sức mạnh lớn.
-- Hạ phần của tu luyện từ 30% xuống 20% làm người đang chơi yếu đi. Nếu chốt làm 9C thì nên đặt 20% ngay từ Phase 9A.
 
 ## Tiêu chí xong
 
@@ -122,7 +114,6 @@ Theo luật của Phase 9A, hệ thống mới lấy phần từ nguồn đã c�
 
 | Câu hỏi | Gợi ý |
 | --- | --- |
-| Tu luyện ở 9A còn cho chọn hướng ở mỗi tầng không | Không. Tu luyện chỉ tăng đều chỉ số, còn việc chọn lối chơi giao cho ba cây. Cần chốt trước khi làm 9A |
 | Chơi hết các chương thì có đầy được cả ba cây không | Không, tối đa khoảng hai cây, để lựa chọn luôn có ý nghĩa. Tẩy điểm miễn phí nên vẫn thử được mọi cách |
 | Nút lớn của từng cây là gì | Chốt phân thân cho Thể Tu trước, làm thử một nút rồi mới làm hai nút kia |
 | Tên ba danh hiệu | Người dùng chọn theo truyện |

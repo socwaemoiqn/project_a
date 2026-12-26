@@ -40,8 +40,12 @@ export type SpecialLoadout = readonly [first: SlottedSpecialId, second: SlottedS
 /** Cả hai phải có sẵn từ đầu, tức là null trong `SKILL_UNLOCKS`. */
 export const DEFAULT_LOADOUT: SpecialLoadout = ['sword', 'bagua'];
 
+/** Cấp trong ván để mở ô E và ô R. */
+export type SlotLevels = readonly [first: number, second: number];
 /** Đạt cấp này trong ván thì ô E và ô R tự mở, dù đặt chiêu nào. Không tốn lượt chọn thẻ. */
-export const SPECIAL_SLOT_LEVELS = [3, 5] as const;
+export const SPECIAL_SLOT_LEVELS: SlotLevels = [3, 5];
+/** Cấp mở hai ô ở ải Luyện tập (`isPractice`): dùng được ngay. */
+export const PRACTICE_SLOT_LEVELS: SlotLevels = [1, 1];
 
 /** Phi kiếm bắn vào mục tiêu gần nhất. */
 export interface ProjectileLevel {

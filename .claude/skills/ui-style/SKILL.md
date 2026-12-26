@@ -26,9 +26,9 @@ Mẫu chuẩn là màn hình bắt đầu và hộp thoại Ô lưu, Cài đặt
 - [ ] Mỗi màn hình chỉ có một nút chính màu son. Nút xoá trong hộp thoại dùng nền son phẳng (`.danger`).
 - [ ] Nút lớn là biển hai đầu mây. Nút nhỏ trong hàng thì phẳng, viền `--line`. Nhãn trạng thái và nút phụ ở chân menu là pill (`--pill`, `--gilt-soft`). Lựa chọn hai phía dùng cụm liền khối như `.lang`.
 - [ ] Tinh anh dùng nhãn và viền vàng, boss dùng nền đỏ viền vàng. Lời chú khi trỏ vào hoặc focus dùng lại `.hint`.
-- [ ] Hộp thoại mới dùng `Dialog`, đã có sẵn góc mây, nút ✕, Esc và bấm ra ngoài. Các nhóm bên trong cách nhau bằng đường kẻ của `.setting-group`.
+- [ ] Hộp thoại mới dùng `Dialog`, đã có sẵn góc mây, nút ✕, Esc và bấm ra ngoài; bảng mở bằng phím tắt thì truyền `closeKey` để bấm lại phím đó là đóng. Các nhóm bên trong cách nhau bằng đường kẻ của `.setting-group`.
 - [ ] Chia nội dung trong một bảng thành nhiều trang thì dùng `Tabs` (vạch vàng trượt dưới tab đang mở), không làm kiểu tab thứ hai. Bảng có nhiều món để chọn (túi đồ, shop) theo bố cục của `LoadoutDialog`: lưới thẻ chỉ có hình và tên, mô tả nằm ở một khung chi tiết bên cạnh.
-- [ ] Hiệu ứng chỉ dùng `transform` và `opacity`, chạy một lần rồi dừng, và tắt khi `prefers-reduced-motion`. Ngoại lệ là vài chuyển động nền chậm ở menu và bảng Chọn Ải (hạt linh khí, đốm sáng trên đường đi, vòng sáng ở chương đang xem, vệt sáng trên nút chính): không dùng trong trận.
+- [ ] Hiệu ứng chỉ dùng `transform` và `opacity`, chạy một lần rồi dừng, và tắt khi `prefers-reduced-motion`. Ngoại lệ là vài chuyển động nền chậm ở menu và bảng Chọn Ải (sương, hạt linh khí, vòng sáng ở ải nên đánh tiếp, vệt sáng trên nút chính): không dùng trong trận.
 - [ ] Bảng lên cấp và bảng mở rương cố ý không có khung: chúng là nền tối toàn màn hình với các thẻ nổi lên, và luôn giống nhau.
 - [ ] Hình vẽ nhỏ dùng chung nằm ở `TitleAssets.tsx`. Dự án không dùng Tailwind.
 - [ ] Focus bàn phím phải thấy rõ. Nút hình biển dùng quầng sáng ôm theo dáng, không dùng viền chữ nhật.
@@ -36,6 +36,27 @@ Mẫu chuẩn là màn hình bắt đầu và hộp thoại Ô lưu, Cài đặt
 - [ ] Kiểu chữ theo skill `ui-fonts`. Không thêm bảng màu, kiểu bo góc hay kiểu nút thứ hai.
 - [ ] HUD mép dưới (`BattleBar.tsx`) theo bố cục Grim Dawn: hai cầu viền vàng, ô vuông viền `--gilt`, hồi chiêu quét tròn bằng `--sweep`. Ô mới dùng lại `.battle-slot`.
 - [ ] Muốn đổi phong cách thì đổi ở nơi dùng chung cho cả game và cập nhật skill này, không đổi riêng một màn hình.
+
+## Màn hình lớn ngoài trận
+
+Người dùng duyệt phong cách này ngày 2026-12-26, và muốn dùng cho các phần UI khác. Mẫu để mở xem và bấm thử: [examples/man-hinh-lon.html](examples/man-hinh-lon.html), bản mẫu của bảng chọn bản đồ, mở thẳng bằng trình duyệt. Bản thật trong game là bảng Chọn Ải (`StageDialog`, `WorldMap`, `StageRoute`) và bảng Nhân vật (`CharacterDialog`, `RealmRoute`, `CharacterSheet`). Bảng nhiều trang thì đưa `Tabs` vào `headerTabs` và mở thẳng vào trang, không cần tầng toàn cảnh. Màn hình lớn mới dùng lại `Dialog` với `isFull` và `back`, biến `--glide`, và các class `stage-panel`, `stage-info`, `stage-hero` trong `global.css`.
+
+Dùng cho màn hình chiếm trọn khung hình và người chơi ở lại lâu: chọn ải, nhân vật, túi đồ, shop, cây bị động, bế quan. Hộp thoại nhỏ (Cài đặt, xác nhận) vẫn dùng `Dialog`. HUD và mọi bảng hiện trong trận không theo mục này.
+
+- [ ] **Tranh làm nền, không phải khung bảng.** Một bức tranh phủ kín màn hình, phủ tối dần ở chỗ có chữ. Không chồng nhiều khung viền lên nhau.
+- [ ] **Hai tầng: nhìn toàn cảnh, rồi đi sâu.** Tầng đầu cho thấy quy mô, chỉ có hình, tên và tiến độ. Bấm vào thì chính hình đó mở ra thành tầng sau, không nhảy sang trang khác. Esc và nút góc trái đưa về.
+- [ ] **Một khung thông tin cố định bên phải**, nền ngọc sẫm viền vàng. Thứ tự từ trên xuống: hình lớn, tên, một câu dẫn, vài con số, danh sách ngắn, nút son ở đáy. Chọn món khác thì chỉ khung này đổi nội dung.
+- [ ] **Hình thoi viền vàng** là dấu của mục chọn được. Nền ngọc là đã xong, xám là khoá, son là boss. Đang chọn thì xoay, to lên và có quầng vàng. Trạng thái luôn có thêm dấu ✓ hoặc ổ khoá, không chỉ dựa vào màu.
+- [ ] **Đường chéo và viền vàng mảnh** chia các mảng lớn, thay cho lưới ô vuông đều nhau.
+- [ ] Thứ đang khoá vẫn hiện, tối đi, và nút chính ghi rõ cách mở.
+- [ ] Đi được bằng phím mũi tên, Enter và Esc như bằng chuột.
+
+Chuyển động:
+
+- [ ] Một đường cong chung `cubic-bezier(.22, .8, .24, 1)`: nhanh lúc đầu, êm lúc dừng. Phản hồi khi trỏ vào khoảng 0,3 giây, khung trượt vào khoảng 0,7 giây, chuyển tầng dưới 1 giây.
+- [ ] Các mục hiện lần lượt, cách nhau 60 tới 90 ms. Không chặn thao tác trong lúc đang chạy: bấm được ngay.
+- [ ] Nền sống động nhẹ: sương trôi chậm, linh khí bay lên, tranh lệch vài pixel theo chuột. Dừng hẳn khi màn hình đóng.
+- [ ] Riêng lúc chuyển tầng được dùng thêm `clip-path`, chạy một lần. Còn lại vẫn chỉ `transform` và `opacity`, và tắt hết khi `prefers-reduced-motion`.
 
 ## Phần chưa theo phong cách này
 
