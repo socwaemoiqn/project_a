@@ -92,6 +92,17 @@ Người dùng đồng ý hướng này ngày 2026-12-24. Danh sách chiêu mớ
 - [ ] Làm từng nhóm 2 đến 3 chiêu, cho người dùng xem hình rồi mới làm nhóm sau.
 - [ ] Mỗi nhóm: chạy máy chơi thử (skill `balance-game`) với nhiều bộ khác nhau.
 
+### 5. Cơ Duyên: thẻ đổi lối chơi trong trận
+
+Người dùng đã duyệt danh sách thẻ, mức bù và tên gọi ngày 2026-12-26. Chưa bắt đầu sửa code, chờ người dùng bảo làm. Thiết kế ở mục "Cơ Duyên" bên dưới.
+
+- [x] Người dùng duyệt danh sách thẻ (còn 14 thẻ, bỏ Săn Đầu), mức bù độ khó và tên gọi.
+- [ ] Đo lại độ khó của bản hiện tại để có mốc so sánh.
+- [ ] Đợt 1: bảng chọn, 5 thẻ Phàm, 6 thẻ Linh, điểm và mức bù qua `DifficultySystem`, hiện mức bù trên HUD. Chưa ra phẩm Tiên.
+- [ ] Đợt 2: 3 thẻ Tiên, cặp mạnh, cặp bị cấm.
+- [ ] Dạy máy chơi thử chọn thẻ, rồi đo ván không thẻ, ván 3 Phàm và ván có cặp mạnh.
+- [ ] Người dùng chơi thử Hồi Phong và Phản Chấn, vì máy chơi thử không biết đỡ.
+
 ## Chiêu mới đề xuất
 
 Chưa duyệt. Cách đánh của từng chiêu sẽ viết và bàn khi bắt đầu mục 4.
@@ -104,6 +115,62 @@ Chưa duyệt. Cách đánh của từng chiêu sẽ viết và bàn khi bắt �
 **Hình:** dùng pixelfx cho nổ, khói và tia. Hình đặc thù của từng chiêu vẽ bằng code.
 
 **Âm thanh:** kỹ năng đặc biệt và tối thượng có tiếng riêng. Kỹ năng thường dùng chung tiếng theo nhóm, âm nhỏ, vì chúng tự đánh liên tục.
+
+## Cơ Duyên: thẻ đổi lối chơi mỗi trận
+
+Lấy ý từ lõi nâng cấp của ARAM Hỗn Loạn. Người dùng đồng ý ngày 2026-12-26: 3 lần chọn mỗi trận, trộn hai hướng nhưng nghiêng về vui, quái mạnh lên theo tổ hợp để giữ cân bằng.
+
+Chốt cùng ngày:
+
+- Bản thử có 14 thẻ: 5 Phàm, 6 Linh, 3 Tiên. Bỏ Săn Đầu (thêm sát thương lên tinh anh và boss) khỏi danh sách đề xuất, không thay thẻ khác.
+- Quái chỉ bù khoảng một nửa sức mạnh của bộ thẻ, và người chơi thấy mức bù đó.
+- Tên "Cơ Duyên" dành cho hệ thẻ này. Phần rút thưởng bằng Thiên Cơ Lệnh trong [backlog](backlog.md) đổi tên thành "Thiên Cơ".
+
+Các con số dưới đây là mức khởi điểm, chỉnh lại sau khi đo.
+
+### Cách chọn
+
+- Ba lần, ở 10%, 40% và 65% thời gian của ải. Mỗi lần hiện 3 thẻ cùng phẩm, chọn 1. Có thẻ lên cấp đang chờ thì mở chung một lần dừng.
+- Tỉ lệ Phàm / Linh / Tiên: 50/40/10, rồi 35/45/20, rồi 20/50/30. Mỗi trận gặp phẩm Tiên tối đa một lần, gặp rồi thì phần của Tiên dồn sang Linh.
+- Mỗi trận đổi thẻ được một lần. Phẩm Tiên không đổi được vì chỉ có 3 thẻ.
+- Không thẻ nào đòi có sẵn một kỹ năng cụ thể. Thẻ Nghịch Thiên giữ nguyên: nó cho chỉ số, còn Cơ Duyên đổi cách đánh.
+
+### Thẻ
+
+| Phẩm (điểm) | Thẻ | Tác dụng |
+| --- | --- | --- |
+| Phàm (1) | Khinh Thân | Lướt tốn 15 linh lực thay vì 25 |
+| Phàm (1) | Thừa Thắng | Lướt xong, mọi sát thương tăng 25% trong 1,5 giây |
+| Phàm (1) | Cố Thủ | Máu dưới 40% thì nhận ít hơn 25% sát thương |
+| Phàm (1) | Dưỡng Khí | 5 giây không trúng đòn thì hồi 1% máu mỗi giây, tới khi trúng đòn |
+| Phàm (1) | Phản Chấn | Đỡ trúng đòn thì hất văng và làm choáng trong vùng rộng gấp rưỡi |
+| Linh (2) | Lôi Bộ | Lướt để lại vệt lôi điện 3 giây |
+| Linh (2) | Kiếm Khí | Nhát chém thứ ba liên tiếp phóng kiếm khí xuyên cả hàng |
+| Linh (2) | Hồi Phong | Đỡ hoàn hảo thì lướt hồi ngay, Q, E, R hồi nhanh thêm 3 giây |
+| Linh (2) | Dư Chấn | Chiêu Q nổ thêm lần hai sau 0,6 giây, bằng 60% lực |
+| Linh (2) | Tàn Hồn | Quái chết có 12% hoá hồn, bay tới đánh con gần nhất |
+| Linh (2) | Linh Bạo | Nhặt đủ 25 viên Linh Thạch thì nổ quanh người, cách nhau ít nhất 2 giây |
+| Tiên (4) | Liên Hoàn Bạo | Quái chết thì nổ, nổ dây chuyền tối đa 3 đời |
+| Tiên (4) | Huyết Chú | Q, E, R chưa hồi vẫn tung được, trả bằng 15% máu tối đa |
+| Tiên (4) | Pháp Thiên Tượng Địa | Người to gấp rưỡi, húc văng quái thường khi chạm, đi chậm hơn 20% |
+
+### Cân bằng
+
+- Quái chỉ bù khoảng một nửa sức mạnh của bộ thẻ. Tính theo điểm thẻ, không theo tay nghề, trần 10 điểm. Mức bù hiện công khai trong trận.
+- Mỗi điểm thêm 3% số quái và 1,5% máu quái thường, có hiệu lực từ đợt kế tiếp. XP mỗi con giảm đúng theo số quái tăng. Không tăng sát thương quái và máu boss.
+- Từ 6 điểm thêm một tinh anh có rương ở 88% thời gian của ải.
+- **Cặp mạnh, cộng 2 điểm:** Khinh Thân với Lôi Bộ, Huyết Chú với Dư Chấn, Huyết Chú với Cố Thủ, Liên Hoàn Bạo với Linh Bạo.
+- **Cặp bị cấm:** Liên Hoàn Bạo với Tàn Hồn, Pháp Thiên Tượng Địa với Phản Chấn.
+- Sát thương do thẻ Cơ Duyên gây ra không kích hoạt thẻ Cơ Duyên khác. Tối đa 6 vụ nổ mỗi khung hình và 12 tàn hồn cùng lúc.
+- Đạt khi ván có thẻ chết không lệch quá 25% so với ván không thẻ, và hạ boss không nhanh hơn 35 giây.
+
+### Rủi ro
+
+- Sân có trần `HORDE.maxAlive` là 290 con. Cuối ải đã đầy thì tăng số quái vô ích, phải chuyển phần bù sang máu.
+- Hậu sơn vốn đã khó hơn mục tiêu, xem "Đo cân bằng ở 0.52.0", nên phải so với ván không thẻ chứ không so với mục tiêu cũ.
+- Kỷ lục cũ lập khi chưa có Cơ Duyên. Đề xuất ghi thêm số điểm vào kỷ lục mới và giữ kỷ lục cũ.
+
+Để sau bản thử: thưởng bộ khi gom thẻ cùng hệ, và dị tượng đổi luật cả trận, xem [Phase 6C](phase-06c-choi-lai.md).
 
 ## Tiêu chí xong
 

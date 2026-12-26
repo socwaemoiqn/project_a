@@ -10,7 +10,8 @@ Cập nhật: 2026-12-26. Đây là mục lục và thứ tự làm. Mỗi phase
 | [5](phase-05-luu-tru-cai-dat-am-thanh.md) | Lưu dữ liệu, kỷ lục, cài đặt, nhạc nền, bảng tổng kết chi tiết, bài chơi thử tự động | Vừa | 4 | Xong. Bản 0.24.0 |
 | [5B](phase-05b-nen-mo-rong.md) | Nền mở rộng: gỡ những chỗ đang viết cứng trước khi thêm tính năng | Vừa | 5 | Xong, bản 0.27.1 và 0.27.2 |
 | [6](phase-06-boss-giai-doan-2-tinh-anh.md) | Boss giai đoạn 2, tinh anh, rương thưởng, Phản đạn, Thẻ Nghịch Thiên, hình boss mới | Lớn | 5B | Xong. Đợt 1 (boss giai đoạn 2, Phản đạn) ở bản 0.32.0, đợt 2 (tinh anh, rương) ở bản 0.33.0, đợt 3 (Thẻ Nghịch Thiên) ở bản 0.35.0. Hình boss mới ở bản 0.37.0, tuyệt kỹ của boss ở bản 0.38.0 và 0.41.0 |
-| [6B](phase-06b-kho-ky-nang.md) | Kho kỹ năng mở dần, chọn bộ kỹ năng trước màn, chiêu mới từng đợt | Lớn | 6 | Đang làm. Xong chọn hai chiêu cho E và R cùng bảy chiêu mới (0.47.0 đến 0.49.0), bốn ô mỗi ván (0.50.0), kho mở dần và chọn 6 kỹ năng thường trước màn (0.52.0). Còn Tàn Dạ, Lưu Nguyệt và tách chiêu theo kiểu |
+| [6B](phase-06b-kho-ky-nang.md) | Kho kỹ năng mở dần, chọn bộ kỹ năng trước màn, chiêu mới từng đợt | Lớn | 6 | Đang làm. Xong chọn hai chiêu cho E và R cùng bảy chiêu mới (0.47.0 đến 0.49.0), bốn ô mỗi ván (0.50.0), kho mở dần và chọn 6 kỹ năng thường trước màn (0.52.0). Còn Tàn Dạ, Lưu Nguyệt, tách chiêu theo kiểu, và Cơ Duyên (14 thẻ đổi lối chơi mỗi trận, đã duyệt thiết kế, chưa làm) |
+| [6C](phase-06c-choi-lai.md) | Chơi lại nhiều lần: dị tượng, sự kiện giữa trận, thử thách, độ khó Thiên Kiếp, thử thách hằng ngày, vô tận | Lớn | Cơ Duyên (6B) | Chưa làm. Dị tượng và sự kiện giữa trận làm ngay sau Cơ Duyên |
 | [8](phase-08-chon-map-loading.md) | Chọn map, thông tin map, màn hình loading, cảnh boss xuất hiện | Lớn | 5, 6 | Đã xong. Đợt 1 (sân thành dữ liệu, quái theo màn) ở bản 0.53.1, đợt 2 (map rừng, thứ tự mở map) ở bản 0.54.0, đợt 3 (chọn map, loading, cảnh boss) ở bản 0.55.0 |
 | [8B](phase-08b-chuong-1-ban-nho.md) | Bản nhỏ của Chương 1 để thử xem có vui không | Vừa | 8 | Đã làm ở bản 0.57.0, kèm thôn 64 x 64 và phim mở đầu có lồng tiếng. Chờ người dùng chơi thử và trả lời ba câu cuối file |
 | [8C](phase-08c-do-hoa.md) | Đại tu đồ hoạ: ánh sáng, chất liệu, nước, đèn, hạt | Lớn | 8, 8B | Xong. Đợt 1 (ánh sáng, hai mức đồ hoạ) ở bản 0.58.0, đợt 2 (thôn) ở bản 0.59.0, thôn ban đêm ở bản 0.60.0. Đợt 3 (sân đấu, chỉ đường) ở bản 0.61.0 |
@@ -74,16 +75,18 @@ File đi kèm:
 | Nhân vật và skin mở theo tiến trình | 9A |
 | Tâm ma, chiêu mới theo cảnh giới | 15 |
 | Kho kỹ năng, chọn bộ trước màn, chiêu mới từng đợt | 6B |
+| Cơ Duyên: thẻ đổi lối chơi trong trận, kiểu lõi ARAM Hỗn Loạn | 6B |
+| Dị tượng, sự kiện giữa trận (kỳ ngộ), thử thách và thành tựu, độ khó Thiên Kiếp, thử thách hằng ngày, vô tận | 6C |
 | Bài chơi thử tự động | 5 |
 | Rương nhiều tầng | 6 |
 | Đổ thạch | 13 |
-| Cộng hưởng kỹ năng, gacha Cơ Duyên | [backlog](backlog.md) |
+| Cộng hưởng kỹ năng, gacha Thiên Cơ | [backlog](backlog.md) |
 | Co-op 2 người theo phòng | 16 |
 | Nhiệm vụ, giao dịch, shop | 11 |
 | Nâng cấp trang bị | 13 |
 | Hình Yêu Vương bằng nb3-pixel-character-craft | 6 |
 | Trang admin chỉnh số liệu, vật phẩm, phần thưởng, shop | Chuẩn bị ở 5B, chỉnh skill và quái sau 5B, vật phẩm và shop sau 9B và 11 |
-| Ngũ hành, linh thú, kỳ ngộ, đồ giám và thành tựu, nhân vật khác biệt hơn | [backlog](backlog.md) |
+| Ngũ hành, linh thú, đồ giám, nhân vật khác biệt hơn | [backlog](backlog.md) |
 
 ## Điều đã chốt
 
@@ -93,13 +96,14 @@ File đi kèm:
 - Đồng ý thử nb3-pixel-character-craft cho riêng Yêu Vương, dùng chế độ Gemini miễn phí.
 - Tối ưu và tạo thêm kỹ năng để giai đoạn sau.
 - Ngày 2026-12-24: gộp nâng cấp vĩnh viễn vào cảnh giới, làm bản nhỏ của Chương 1 sau Phase 8, thêm Phản đạn, Thẻ Nghịch Thiên, Tâm ma, Thiên Nghịch Châu và bài chơi thử tự động.
-- Ngày 2026-12-24: gacha chỉ dùng tiền kiếm trong game. Rương nhiều tầng ở Phase 6, Cơ Duyên để backlog. Đổ thạch ban đầu ở Phase 11, nay ở Phase 13.
+- Ngày 2026-12-24: gacha chỉ dùng tiền kiếm trong game. Rương nhiều tầng ở Phase 6, Cơ Duyên (nay là Thiên Cơ) để backlog. Đổ thạch ban đầu ở Phase 11, nay ở Phase 13.
 - Ngày 2026-12-24: dời Đổ thạch và Tâm ma ra sau Chương 1. Độ kiếp của Chương 1 chỉ né sét. Chương 1 chưa có cường hoá trang bị.
 - Ngày 2026-12-24: hiện chỉ có một nhân vật là Phàm Nhân, các nhân vật khác tạm ẩn. Nhân vật và skin mới mở theo tiến trình chơi.
 - Ngày 2026-12-24: có kho kỹ năng mở dần theo tiến trình. Trước màn chọn 2 kỹ năng đặc biệt (E, R) và tối đa 6 kỹ năng thường, trong ván học được tối đa 4. Làm sau Phase 6, bảng chọn làm trước nhưng phát hành cùng nhóm chiêu mới đầu tiên ([Phase 6B](phase-06b-kho-ky-nang.md)).
 - Ngày 2026-12-24: có ba cây bị động Thể Tu, Thần Thông, Đạo Tâm, mỗi cây 12 đến 15 nút và một nút lớn đổi cách chơi ở cuối. Điểm từ đột phá và hạ boss, giữ vĩnh viễn, tẩy miễn phí. Đầy cây chủ yếu thưởng hình ảnh và danh hiệu ([Phase 9C](phase-09c-cay-bi-dong.md)).
 - Ngày 2026-12-25: có co-op 2 người theo phòng, làm sau Phase 8 và Chương 1, bắt đầu bằng bản thử hai người chạy và đánh chung một sân. Một người làm chủ phòng, hai máy nối thẳng. Lên cấp không dừng game, XP chung, đồ rơi riêng, gục thì đồng đội cứu ([Phase 16](phase-16-co-op-2-nguoi.md)).
 - Ngày 2026-12-25: giữ nguyên độ khó của bản 0.51.1, dù máy chơi thử chết nhiều hơn và hạ boss chậm hơn mục tiêu. Số đo ở [backlog](backlog.md).
+- Ngày 2026-12-26: mỗi trận có 3 lần chọn thẻ Cơ Duyên, bản thử 14 thẻ. Quái mạnh lên theo bộ thẻ nhưng chỉ bù khoảng một nửa, và hiện mức bù cho người chơi. Gacha Cơ Duyên đổi tên thành Thiên Cơ ([Phase 6B](phase-06b-kho-ky-nang.md)).
 
 ## Điều cần chốt sớm
 

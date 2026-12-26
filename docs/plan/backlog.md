@@ -17,14 +17,14 @@ Những việc chưa xếp vào phase nào. Backlog riêng của từng phase n�
 | --- | --- | --- |
 | Ngũ hành tương khắc | Kỹ năng và quái có hệ, tạo điểm mạnh yếu thật cho map | Sau 9B |
 | Linh thú | Đi theo và đánh cùng | Sau 12 |
-| Kỳ ngộ giữa ván | Sự kiện ngẫu nhiên: rương, thương nhân lạ, thử thách đổi thưởng | Sau 8 |
-| Đồ giám và thành tựu | Ghi lại quái, boss, công pháp đã gặp | Sau 9B |
+| Thương nhân lạ giữa ván | Phần còn lại của ý tưởng kỳ ngộ, các sự kiện khác đã chuyển vào [Phase 6C](phase-06c-choi-lai.md) | Sau 11 |
+| Đồ giám | Ghi lại quái, boss, công pháp đã gặp. Thành tựu đã chuyển vào [Phase 6C](phase-06c-choi-lai.md) | Sau 9B |
 
 ## Gacha
 
-Người dùng chốt ngày 2026-12-24: Rương nhiều tầng vào Phase 6, Đổ thạch vào Phase 11 rồi dời sang Phase 13 cùng ngày, Cơ Duyên để sau. Chỉ dùng tiền kiếm trong game, không dùng tiền thật.
+Người dùng chốt ngày 2026-12-24: Rương nhiều tầng vào Phase 6, Đổ thạch vào Phase 11 rồi dời sang Phase 13 cùng ngày, Cơ Duyên để sau. Ngày 2026-12-26 phần này đổi tên thành Thiên Cơ, vì "Cơ Duyên" nay là hệ thẻ trong trận ở [Phase 6B](phase-06b-kho-ky-nang.md). Chỉ dùng tiền kiếm trong game, không dùng tiền thật.
 
-- [ ] **Cơ Duyên.** Dùng Thiên Cơ Lệnh kiếm từ boss để rút trang bị, công pháp hoặc linh thú. Có bảo hiểm và hiện số lượt còn lại. Đồ trùng đổi thành mảnh, đủ mảnh thì chọn món mình muốn. Làm sau khi Đổ thạch chạy ổn.
+- [ ] **Thiên Cơ.** Dùng Thiên Cơ Lệnh kiếm từ boss để rút trang bị, công pháp hoặc linh thú. Có bảo hiểm và hiện số lượt còn lại. Đồ trùng đổi thành mảnh, đủ mảnh thì chọn món mình muốn. Làm sau khi Đổ thạch chạy ổn.
 
 Luật chung cho cả ba:
 
