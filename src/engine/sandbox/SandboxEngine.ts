@@ -207,7 +207,7 @@ export class SandboxEngine {
     this.input = new InputManager(canvas);
     registerProceduralParts(this.assets);
     registerEnemyArt(this.assets);
-    this.upgrades = new UpgradeSystem(preset, this.difficulty, this.statSheet);
+    this.upgrades = new UpgradeSystem(this.difficulty, this.statSheet);
     this.player = new CharacterController(this.assets, preset, this.input, this.arena, {
       onAttack: (step, aimX, aimZ) => this.actions.attack(step, aimX, aimZ),
       onCast: (kind) => {

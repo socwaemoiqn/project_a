@@ -2,8 +2,7 @@
  * @file Luật của kho kỹ năng và thứ tự mở màn: từ các mốc đã đạt suy ra kỹ năng và màn đã mở, và chỉnh bộ mang vào ván cho hợp lệ.
  * Chỉ có hàm thuần. `RunFlow` gọi mỗi khi đổi ô lưu, đổi nhân vật, đổi bộ hoặc vào ván; dữ liệu ở unlocks.ts và skills.ts.
  */
-import type { PresetId } from '../../data/characterConfig';
-import { DEFAULT_LOADOUT, SKILL_BAG_SIZE, SKILL_IDS, STARTING_SKILL, type SkillId, type SpecialLoadout } from '../../data/skills';
+import { DEFAULT_LOADOUT, SKILL_BAG_SIZE, SKILL_IDS, type SkillId, type SpecialLoadout } from '../../data/skills';
 import { STAGE_IDS, type StageId } from '../../data/stages';
 import { SKILL_UNLOCKS, STAGE_UNLOCKS, type CollectibleId, type MilestoneId } from '../../data/unlocks';
 
@@ -21,12 +20,14 @@ export const listOpenStages = (milestones: readonly MilestoneId[]): StageId[] =>
   });
 
 /**
- * Bộ kỹ năng thường mang vào ván. Kỹ năng khởi đầu của nhân vật luôn đứng đầu, phần còn khoá, trùng hoặc thừa thì bỏ.
+ * Bộ kỹ năng thường mang vào ván, tức là những kỹ năng mà thẻ lên cấp có thể ra. Phần còn khoá, trùng hoặc thừa thì bỏ.
+ * Bộ không bao giờ rỗng: bỏ hết thì còn kỹ năng đầu tiên đã mở.
  * @param chosen null là người chơi chưa tự chọn: lấy lần lượt các kỹ năng đã mở cho tới khi đầy
  */
-export function fitSkills(chosen: readonly SkillId[] | null, preset: PresetId, unlocked: readonly CollectibleId[]): SkillId[] {
-  const wanted = (chosen ?? SKILL_IDS).filter((id) => unlocked.includes(id));
-  return [...new Set([STARTING_SKILL[preset], ...wanted])].slice(0, SKILL_BAG_SIZE);
+export function fitSkills(chosen: readonly SkillId[] | null, unlocked: readonly CollectibleId[]): SkillId[] {
+  const open = SKILL_IDS.filter((id) => unlocked.includes(id));
+  const wanted = [...new Set(chosen ?? open)].filter((id) => open.includes(id));
+  return (wanted.length > 0 ? wanted : open.slice(0, 1)).slice(0, SKILL_BAG_SIZE);
 }
 
 /** Ô nào có chiêu còn khoá hoặc trùng thì về chiêu mặc định của ô đó, ô kia giữ nguyên. Bộ hợp lệ thì trả về đúng object đã đưa vào. */

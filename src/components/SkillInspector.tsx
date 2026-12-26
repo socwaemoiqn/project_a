@@ -26,7 +26,7 @@ interface SkillInspectorProps {
   id: CollectibleId;
   strings: Strings;
   isLocked: boolean;
-  /** Dòng nhỏ dưới tên: khởi đầu, hoặc đang ở ô nào. */
+  /** Dòng nhỏ dưới tên: chiêu đang ở ô nào. */
   note?: string;
   /** Các kỹ năng khác trong bộ cần cùng tu vi để lên tối thượng. */
   partners: readonly SkillId[];

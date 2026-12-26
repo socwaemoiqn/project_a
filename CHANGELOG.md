@@ -4,6 +4,17 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.86.0 - 2026-12-26 21:59 - Kỹ năng thường chậm và nặng đòn hơn
+
+- [Cân bằng] Kỹ năng thường hồi chiêu lâu hơn khoảng 25%, bù lại mỗi đòn đau hơn khoảng 25%. Hộ Thân Kiếm Trận xoay liên tục nên giữ nguyên.
+- [Cân bằng] Phi kiếm của Ngự Kiếm Thuật và bánh xe lửa của Phong Hoả Luân bay chậm lại, dễ nhìn hơn.
+
+## 0.85.0 - 2026-12-26 21:54 - Vào trận tay không
+
+- [Tính năng] Vào ải không còn kỹ năng nào có sẵn, kể cả Ngự Kiếm Thuật. Lên cấp lần đầu thì mọi thẻ đều là kỹ năng, bạn chọn cái mở đầu cho ván của mình.
+- [Tính năng] Ngự Kiếm Thuật không còn bị ghim trong bộ kỹ năng, bỏ ra được như mọi kỹ năng khác. Bộ chỉ cần còn ít nhất một kỹ năng.
+- [Cân bằng] Yêu ma đầu ải mạnh lên chậm hơn, cuối ải vẫn khó như trước.
+
 ## 0.84.0 - 2026-12-26 21:38 - Bất Khuất Quyền và Nhất Kiếm Trảm
 
 - [Tính năng] Chiêu Q đổi thành Bất Khuất Quyền: đấm xuống đất hất văng yêu ma quanh bạn, máu càng thấp đòn càng mạnh, tối đa thêm 80% sát thương khi còn 20% máu. Ô Q sáng dần và ghi phần cộng thêm, cú đấm cũng to và nặng tiếng hơn.

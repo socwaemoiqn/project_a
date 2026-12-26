@@ -214,7 +214,6 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Kỹ năng thường và lên cấp', goal: 'Số lượt đổi thẻ và bỏ qua', file: UPGRADE_DATA, symbols: ['REROLLS', 'SKIPS', 'SKIP_HEAL'] },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Từ cấp mấy thì gom thẻ, mấy thẻ mở bảng một lần', file: UPGRADE_DATA, symbols: ['CARD_BATCH'], note: 'Phím F mở sớm. Đổi thì chạy lại máy chơi thử.' },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Số sát thương của kỹ năng thường nhỏ và mờ đến đâu', file: 'src/engine/sandbox/DamageNumbers.ts', symbols: ['MINOR_STYLE'] },
-  { group: 'Kỹ năng thường và lên cấp', goal: 'Kỹ năng có sẵn của từng nhân vật', file: SKILL_DATA, symbols: ['STARTING_SKILL'] },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Lên cấp nhanh hay chậm', file: DIFFICULTY, symbols: ['LEVEL_PACE'], note: 'XP từng cấp tự tính từ lượng quái của màn, rồi nhân với demand.' },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Mỗi loại quái cho bao nhiêu XP', file: DIFFICULTY, symbols: ['THREAT'], note: 'Tự tính từ máu và sát thương chạm của quái.' },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Tu vi bị động tăng bao nhiêu mỗi cấp', file: UPGRADE_DATA, symbols: ['PASSIVES', 'PASSIVE_IDS'], note: 'cooldown là số âm vì càng thấp càng nhanh.' },

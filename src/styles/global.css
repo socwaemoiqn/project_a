@@ -1001,11 +1001,6 @@ body,
   color: var(--accent);
 }
 
-.skill-badge[data-side='left'] {
-  right: auto;
-  left: 7px;
-}
-
 svg.skill-badge {
   width: 14px;
   height: 14px;

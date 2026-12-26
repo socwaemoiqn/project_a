@@ -23,7 +23,7 @@ export type CollectibleId = SkillId | SlottedSpecialId;
 
 /**
  * Đạt mốc nào thì mở kỹ năng nào. Null là có sẵn từ đầu. Bản lưu chỉ nhớ mốc, nên gắn kỹ năng mới vào một mốc cũ thì ai đã
- * đạt mốc đó có luôn. Kỹ năng khởi đầu của nhân vật và hai chiêu trong `DEFAULT_LOADOUT` phải để null.
+ * đạt mốc đó có luôn. Ít nhất một kỹ năng thường, và hai chiêu trong `DEFAULT_LOADOUT` phải để null.
  */
 export const SKILL_UNLOCKS: Readonly<Record<CollectibleId, MilestoneId | null>> = {
   ngu_kiem: null,

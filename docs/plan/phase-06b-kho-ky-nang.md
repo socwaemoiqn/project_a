@@ -35,7 +35,7 @@ Người dùng đồng ý hướng này ngày 2026-12-24. Danh sách chiêu mớ
 
 - Hạ tinh anh rồi thua ván vẫn được mở. Ván có dùng lệnh Debug thì không.
 - Ô lưu có từ trước 0.52.0 giữ nguyên kỷ lục và có sẵn mọi kỹ năng.
-- Kỹ năng khởi đầu của nhân vật luôn chiếm 1 trong 6 ô. Để trống ô vẫn vào màn được.
+- Người dùng chốt ngày 2026-12-26, xong ở 0.85.0: vào màn không có kỹ năng thường nào, kể cả Ngự Kiếm Thuật. Bảng thẻ đầu tiên chỉ ra kỹ năng trong bộ. Quyết định này thay cho kỹ năng khởi đầu chiếm 1 trong 6 ô. Để trống ô vẫn vào màn được, nhưng bộ phải còn ít nhất một kỹ năng.
 - Chỉ đo cân bằng của các bộ và báo số, không tự chỉnh độ khó.
 - Người dùng yêu cầu không viết cứng: cách mở là dữ liệu trong `src/data/unlocks.ts`, bản lưu chỉ nhớ mốc đã đạt. Mở map (Phase 8), nhân vật và skin (Phase 9A), chiêu theo đột phá (Phase 15) dùng lại `MILESTONES`.
 - Tàn Dạ, Lưu Nguyệt và việc tách chiêu theo kiểu để lại sau, vì chưa duyệt cách đánh.
@@ -52,7 +52,6 @@ Người dùng đồng ý hướng này ngày 2026-12-24. Danh sách chiêu mớ
 - Có 10 kỹ năng thường và 4 kỹ năng đặc biệt, chọn 2 cho E và R. Kho phải có từ 7 kỹ năng thường thì 6 ô mới bắt người chơi phải chọn, và từ 0.48.0 đã đủ.
 - `SKILL_SLOTS` là 4 (từ 0.50.0): mỗi ván mang tối đa 4 kỹ năng thường, bốc từ cả 10 kỹ năng.
 - Phím E và R trỏ tới ô, ô trỏ tới chiêu. Cấp mở tính theo ô (`SPECIAL_SLOT_LEVELS`). Hai chiêu đã chọn lưu trong ô lưu (`SaveData.loadout`).
-- Mỗi nhân vật có một kỹ năng khởi đầu cố định (`STARTING_SKILL`).
 - Bản lưu có nhân vật, màn, hai chiêu mang theo và kỷ lục, chưa có kho kỹ năng.
 
 ## Thảo luận trước khi sửa code

@@ -95,7 +95,7 @@ export interface EngineEvents {
    */
   'skill:title': { title: CastKind | 'baguaBlast'; x: number; y: number };
   'preset:change': { preset: PresetId };
-  /** Hai chiêu đang gắn vào phím E và R, bộ kỹ năng thường mang vào màn (kỹ năng khởi đầu đứng đầu), mọi thứ đã mở trong kho, và các màn đã mở. */
+  /** Hai chiêu đang gắn vào phím E và R, bộ kỹ năng thường mang vào màn, mọi thứ đã mở trong kho, và các màn đã mở. */
   'loadout:change': { loadout: SpecialLoadout; skills: readonly SkillId[]; unlocked: readonly CollectibleId[]; stages: readonly StageId[] };
   'settings:change': Readonly<Settings>;
   /** `slot` là ô đang dùng, đếm từ 0. Ô trống là null. `isPersistent` bằng false là trình duyệt không cho lưu. */
@@ -189,7 +189,7 @@ export interface EngineEvents {
   'cmd:preset': { preset: PresetId };
   /** Chọn hai chiêu mang theo. Chỉ có tác dụng ở màn hình bắt đầu, và được lưu khi vào ván. */
   'cmd:loadout': { loadout: SpecialLoadout };
-  /** Chọn bộ kỹ năng thường, cùng điều kiện với `cmd:loadout`. Engine tự thêm kỹ năng khởi đầu và bỏ thứ còn khoá. */
+  /** Chọn bộ kỹ năng thường, cùng điều kiện với `cmd:loadout`. Engine bỏ thứ còn khoá và luôn giữ lại ít nhất một kỹ năng. */
   'cmd:skills': { skills: readonly SkillId[] };
   /** Chỉ cần gửi phần muốn đổi. Tự lưu. */
   'cmd:settings': Partial<Settings>;

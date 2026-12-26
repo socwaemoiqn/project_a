@@ -2,7 +2,6 @@
  * @file Kiểu dữ liệu và khuôn kiểm tra của kỹ năng thường, cùng danh sách nguồn sát thương (`DamageSource`).
  * Số liệu nằm ở skills.json. Được dùng bởi `SkillSystem`, `UpgradeSystem`, `DamageLedger` và bảng lên cấp.
  */
-import type { PresetId } from './characterConfig';
 import {
   atLeastZero, color, count, listOf, loadData, object, oneOf, optional, positive, variants, wholeNumber, type Field,
 } from '../schema/dataSchema';
@@ -305,7 +304,7 @@ export interface HomingSkill extends SkillBase<HomingLevel> {
 /** Số kỹ năng tối đa mang theo trong một ván. Ít hơn số kỹ năng trong `SKILLS`, để mỗi ván một khác. */
 export const SKILL_SLOTS = 4;
 
-/** Số kỹ năng thường chọn mang vào màn, tính cả kỹ năng khởi đầu. Thẻ lên cấp chỉ bốc trong bộ này. Bảng chọn tự vẽ đủ số ô. */
+/** Số kỹ năng thường chọn mang vào màn. Vào ván chưa có kỹ năng nào, thẻ lên cấp chỉ bốc trong bộ này. Bảng chọn tự vẽ đủ số ô. */
 export const SKILL_BAG_SIZE = 6;
 
 /** `type` chọn bộ xử lý trong `SkillSystem`. Kỹ năng mới thuộc kiểu có sẵn chỉ cần thêm dữ liệu, chữ và biểu tượng. */
@@ -383,10 +382,3 @@ export const SKILLS: Readonly<Record<SkillId, SkillDefinition>> = loadData('skil
 
 /** Mọi kỹ năng, theo thứ tự khai báo. Đây cũng là thứ tự chạy trong mỗi frame. */
 export const SKILL_IDS = Object.keys(SKILLS) as SkillId[];
-
-/** Kỹ năng có sẵn khi bắt đầu tu luyện. */
-export const STARTING_SKILL: Readonly<Record<PresetId, SkillId>> = {
-  phamNhan: 'ngu_kiem',
-  bachBao: 'ngu_kiem',
-  hacBao: 'ngu_kiem',
-};

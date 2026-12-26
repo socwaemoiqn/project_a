@@ -121,11 +121,14 @@ function OwnedRow({ progress, strings }: { progress: Progress; strings: Strings 
   const passives = PASSIVE_IDS.filter((id) => progress.passives[id] > 0)
     .map((id) => ({ id, kind: 'passive', name: strings.upgrades[id].name, level: progress.passives[id] }));
   const pacts = progress.pacts.map((id) => ({ id, kind: 'pact', name: strings.upgrades[id].name, level: '' }));
+  const owned = [...skills, ...passives, ...pacts];
+  // Lần lên cấp đầu tiên thì chưa có gì để kể.
+  if (owned.length === 0) return null;
   return (
     <div className="levelup-owned">
       <span id="levelup-owned">{strings.owned}</span>
       <ul aria-labelledby="levelup-owned">
-        {[...skills, ...passives, ...pacts].map(({ id, kind, name, level }) => (
+        {owned.map(({ id, kind, name, level }) => (
           <li key={id} data-kind={kind} title={name}>
             <UpgradeIcon id={id} />
             <span className="visually-hidden">{name}</span>

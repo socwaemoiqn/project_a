@@ -170,7 +170,7 @@ export class RunFlow {
     this.setPhase('MENU');
   }
 
-  /** Đổi nhân vật. Mỗi nhân vật có kỹ năng khởi đầu riêng, nên đang chơi thì ván phải bắt đầu lại. */
+  /** Đổi skin. Chỉ số của nhân vật đổi theo, nên đang chơi thì ván phải bắt đầu lại. */
   changePreset(preset: PresetId): void {
     this.reset(preset);
     this.refreshLoadout();
@@ -187,7 +187,7 @@ export class RunFlow {
   /** Chọn bộ kỹ năng thường, cùng luật với `setLoadout`. */
   setSkills(skills: readonly SkillId[]): void {
     if (this.currentPhase !== 'MENU') return;
-    this.chosenSkills = fitSkills(skills, this.context.player.preset.id, listUnlocked(this.milestones));
+    this.chosenSkills = fitSkills(skills, listUnlocked(this.milestones));
     this.refreshLoadout();
   }
 
@@ -346,11 +346,11 @@ export class RunFlow {
 
   /** Bỏ những gì còn khoá, rồi đưa bộ vào ván. Phím bấm và luật mở khoá phải luôn dùng chung một bộ. */
   private applyLoadout(wanted: SpecialLoadout): void {
-    const { upgrades, input, player } = this.context;
+    const { upgrades, input } = this.context;
     const unlocked = listUnlocked(this.milestones);
     const loadout = fitLoadout(wanted, unlocked);
     upgrades.loadout = loadout;
-    upgrades.bag = fitSkills(this.chosenSkills, player.preset.id, unlocked);
+    upgrades.bag = fitSkills(this.chosenSkills, unlocked);
     input.setLoadout(loadout);
   }
 
@@ -387,7 +387,7 @@ export class RunFlow {
     this.result = this.summary = null;
     this.newlyUnlocked = [];
     this.newlyOpened = [];
-    upgrades.reset(preset);
+    upgrades.reset();
     resetSystems();
     combat.ledger.track(upgrades.skillLevels, 0);
     this.isAssisted = hasDebugAdvantage();
