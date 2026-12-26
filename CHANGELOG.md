@@ -4,6 +4,13 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.83.2 - 2026-12-26 20:08 - Tải ổn định hơn, cổng thôn khoá sau khi thắng Rừng
+
+- [Sửa lỗi] Mạng chậm không còn bị báo tải hỏng khi hình của sân vẫn đang về, và thanh tiến độ chạy đều hơn.
+- [Sửa lỗi] Sang cửa sổ khác trong lúc loading thì ván bắt đầu ở trạng thái tạm dừng.
+- [Sửa lỗi] Hình nhân vật hoặc yêu ma tải quá lâu thì có nút thử lại, không còn kẹt ở màn hình loading.
+- [Tính năng] Thắng Rừng gần thôn rồi thì cổng thôn khoá lại, đi tiếp từ bảng Chọn Ải.
+
 ## 0.83.1 - 2026-12-26 18:20 - Trận Giao Long mượt và gọn hơn
 
 - [Sửa lỗi] Hết khựng hình khoảng 0,2 giây ở lần đầu mất máu, tốn linh lực hay dùng chiêu trong trận. Cầu máu, cầu linh lực và các ô chiêu giờ dâng đầy lúc vào trận.

@@ -41,7 +41,7 @@ export interface Strings {
   /** Tên và câu dẫn của thôn ở màn hình loading. Lời thoại thì ở story.ts. */
   village: { name: string; text: string };
   /** Việc nên làm tiếp khi đang ở thôn. */
-  villageGoals: Record<'talk' | 'gate', string>;
+  villageGoals: Record<'talk' | 'gate' | 'closed', string>;
   talk: string;
   dialogueNext: string;
   dialogueEnd: string;
@@ -321,7 +321,7 @@ const vi: Strings = {
   prologueSkip: 'Bỏ qua phim',
   prologueReplay: 'Xem lại phim',
   village: { name: 'Thôn dưới núi', text: 'Khói bếp vừa lên. Cha đã ngồi trước sân, tay đẽo dở con rối gỗ.' },
-  villageGoals: { talk: 'Tới gặp cha', gate: 'Ra cổng thôn ở phía bắc để vào rừng' },
+  villageGoals: { talk: 'Tới gặp cha', gate: 'Ra cổng thôn ở phía bắc để vào rừng', closed: 'Cổng thôn đã khoá. Về màn hình chính, vào Chọn Ải để lên Hậu sơn' },
   talk: 'Nói chuyện',
   dialogueNext: 'Tiếp',
   dialogueEnd: 'Xong',
@@ -653,7 +653,7 @@ const en: Strings = {
   prologueSkip: 'Skip the film',
   prologueReplay: 'Watch the film again',
   village: { name: 'The Mountain Village', text: 'Smoke is rising from the kitchens. Father sits in the yard, carving a wooden doll.' },
-  villageGoals: { talk: 'Go and see Father', gate: 'Leave by the north gate to enter the forest' },
+  villageGoals: { talk: 'Go and see Father', gate: 'Leave by the north gate to enter the forest', closed: 'The village gate is locked. Return to the main menu and choose a stage to reach the Back Mountain' },
   talk: 'Talk',
   dialogueNext: 'Next',
   dialogueEnd: 'Done',

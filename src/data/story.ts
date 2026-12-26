@@ -24,6 +24,8 @@ export interface VillageDefinition {
   spawn: { x: number; z: number };
   /** Bước qua vạch này ở giữa lối đi là ra khỏi thôn. */
   gate: { x: number; z: number; halfWidth: number };
+  /** Vùng không cho đứng khi cổng đã khoá. Rộng ra trước mái hiên, để mái không che ngang mặt nhân vật. */
+  barrier: { x: number; z: number; width: number; depth: number };
   /** Ải nằm sau cổng thôn. */
   stage: StageId;
 }
@@ -32,6 +34,7 @@ export const VILLAGE: VillageDefinition = {
   arena: 'thon_que',
   spawn: { x: -18, z: -14.2 },
   gate: { x: 0, z: -31, halfWidth: 2.6 },
+  barrier: { x: 0, z: -31.6, width: 10.4, depth: 1.8 },
   stage: 'rung_thon',
 };
 

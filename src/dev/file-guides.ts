@@ -610,7 +610,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
 
   'src/engine/core/LoadTracker.ts': {
-    summary: 'Đếm tiến độ của một nhóm việc tải và tải lại đúng những việc hỏng.',
+    summary: 'Đếm tiến độ của một nhóm việc tải và tải lại đúng những việc hỏng hoặc bị treo.',
+    tweaks: ['Bao lâu không có gì tải xong thì coi là treo: STALL_SECONDS.'],
     related: ['src/engine/sandbox/LoadingFlow.ts', 'src/engine/core/AssetRegistry.ts'],
   },
   'src/engine/core/AssetRegistry.ts': {
@@ -1188,7 +1189,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/systems/RainSystem.ts', 'src/engine/sandbox/SerpentStorm.ts', 'src/engine/sandbox/GraphicsPipeline.ts', 'src/engine/sandbox/SandboxEngine.ts'],
   },
   'src/engine/sandbox/StoryFlow.ts': {
-    summary: 'Luật của phần cốt truyện: cha nói đoạn nào, đoạn nào đã nghe, và khi nào bước qua cổng thôn.',
+    summary: 'Luật của phần cốt truyện: cha nói đoạn nào, đoạn nào đã nghe, khi nào bước qua cổng thôn, và cổng khoá từ lúc nào.',
     tweaks: ['Thứ tự chọn đoạn thoại: news và talk.'],
     related: ['src/data/story.ts', 'src/engine/sandbox/VillageScene.ts', 'src/engine/sandbox/RunFlow.ts', 'src/engine/core/SaveStore.ts'],
   },

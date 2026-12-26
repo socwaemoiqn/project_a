@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { NPC_FOOT_RINGS } from '../../data/footRings';
 import { NPCS, VILLAGE } from '../../data/story';
 import { createPartMesh, setCellUv, type Facing } from '../character/CharacterPartsFactory';
-import { configureSheetTexture, publicUrl } from '../core/AssetRegistry';
+import { configureSheetTexture, attemptUrl } from '../core/AssetRegistry';
 import { FootRing } from '../entities/FootRing';
 import { GoalArrow } from './GoalArrow';
 
@@ -21,6 +21,8 @@ export class VillageScene {
   readonly group = new THREE.Group();
   /** Cha có chuyện mới: hiện dấu vàng trên đầu ông và mũi tên chỉ tới ông. Không thì mũi tên chỉ ra cổng. */
   hasNews = false;
+  /** Cổng đã khoá thì mũi tên không còn chỗ nào để chỉ. */
+  isGateClosed = false;
 
   private readonly npc = NPCS.father;
   private readonly root = new THREE.Group();
@@ -55,10 +57,11 @@ export class VillageScene {
   }
 
   /** Tải bảng dáng. Hỏng thì trả về false, và người cha chỉ còn dấu trên đầu cùng cái bóng. */
-  readonly load = async (): Promise<boolean> => {
+  readonly load = async (attempt: number): Promise<boolean> => {
     try {
-      const texture = configureSheetTexture(await new THREE.TextureLoader().loadAsync(publicUrl(this.npc.sheet)));
+      const texture = configureSheetTexture(await new THREE.TextureLoader().loadAsync(attemptUrl(this.npc.sheet, attempt)));
       const { material, customDepthMaterial } = this.mesh;
+      material.map?.dispose(); // Lần tải trước về muộn sau khi đã thử lại.
       // Cùng một instance cho cả hai material, để bóng đổ đổi theo từng dáng.
       material.map = customDepthMaterial.map = texture;
       material.needsUpdate = customDepthMaterial.needsUpdate = true;
@@ -93,7 +96,7 @@ export class VillageScene {
     this.time += dt;
     this.ring.update(dt);
     this.billboard.quaternion.copy(orientation);
-    this.arrow.update(dt, player, this.hasNews ? this.root.position : VILLAGE.gate);
+    this.arrow.update(dt, player, this.hasNews ? this.root.position : this.isGateClosed ? null : VILLAGE.gate);
     const isNear = this.isNear(player);
     // Tới gần thì đã có nút nói chuyện, dấu chỉ che mất người chơi đứng phía sau.
     this.mark.visible = this.hasNews && !isNear;

@@ -504,7 +504,7 @@ const artOf = (look: EnemyLook): EnemyArt => (isChampionLook(look) ? CHAMPION_AR
 
 /** Việc tải ảnh vẽ của những con có khai báo. Hình pixel hiện cho tới khi tải xong, và ở lại nếu không tải được. */
 export const enemySpriteTasks = (assets: AssetRegistry): LoadTask[] =>
-  Object.entries(ENEMY_SPRITES).map(([id, sprite]) => () => assets.loadEnemySprite(enemyKey(id as EnemyLook), sprite));
+  Object.entries(ENEMY_SPRITES).map(([id, sprite]) => (attempt) => assets.loadEnemySprite(enemyKey(id as EnemyLook), sprite, attempt));
 
 /** Vẽ sprite sheet một hàng cho mỗi bộ hình rồi đưa vào registry với key `enemy/<id>`. Hình phải quay mặt sang phải. */
 export function registerEnemyArt(assets: AssetRegistry): void {

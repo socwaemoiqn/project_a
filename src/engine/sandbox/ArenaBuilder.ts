@@ -56,6 +56,7 @@ export class ArenaBuilder implements CollisionWorld {
   private model: ArenaModel | null = null;
   private night: NightDefinition | null = null;
   private lampCount = 0;
+  private removeGate: (() => void) | null = null;
   /** Tăng mỗi lần đổi sân hoặc tải hỏng, để hình tải xong muộn thì bị bỏ. */
   private version = 0;
   private loadTimer = 0;
@@ -151,6 +152,16 @@ export class ArenaBuilder implements CollisionWorld {
   setNight(night: NightDefinition | null): void {
     this.night = night;
     this.model?.setNight(night);
+  }
+
+  /**
+   * Đóng hoặc mở cổng của sân. Gọi sau khi sân đã dựng xong, mỗi lần vào sân.
+   * @param barrier vùng không cho đứng trước cánh cổng, null là cổng mở
+   */
+  setGate(barrier: Readonly<{ x: number; z: number; width: number; depth: number }> | null): void {
+    this.removeGate?.();
+    this.removeGate = barrier && this.addObstacle(barrier.x, barrier.z, barrier.width, barrier.depth);
+    if (this.model?.gate) this.model.gate.visible = barrier !== null;
   }
 
   /** Bỏ hẳn sân cũ, trả bộ nhớ GPU, rồi dựng va chạm và hình vẽ bằng code của sân mới. */

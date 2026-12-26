@@ -3,6 +3,7 @@
 // nên đổi tên trường trong engine thì phải sửa ở đây.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import http from 'node:http';
 import { openBrowser } from './browser.mjs';
 
 /** Số bài chạy cùng lúc. Mỗi bài có bộ nhớ trình duyệt riêng nên không ảnh hưởng nhau. */
@@ -205,6 +206,79 @@ test('sân: nạp được sân hậu sơn, file hỏng thì báo, thử lại �
   await page.click('.loading-actions .primary');
   await page.waitForFunction(() => engine.run.phase === 'PLAYING');
   assert.deepEqual(await arena(), [{ name: 'arenaModel', parts: 5 }]);
+});
+
+test('sân: máy chủ không báo dung lượng thì thanh tiến độ vẫn chạy theo dữ liệu về, và không bị coi là đứng', async (page) => {
+  const { hostname, port } = new URL(address);
+  // Đứng giữa trang và dev server, trả mô hình theo từng khúc không kèm Content-Length, như Vercel khi nén file.
+  const proxy = http.createServer((request, response) => {
+    http.get({ hostname, port, path: request.url, headers: { ...request.headers, host: `${hostname}:${port}` } }, async (source) => {
+      if (!request.url.includes('hau_son/props.glb')) {
+        response.writeHead(source.statusCode, source.headers);
+        source.pipe(response);
+        return;
+      }
+      const chunks = [];
+      for await (const chunk of source) chunks.push(chunk);
+      const body = Buffer.concat(chunks);
+      response.writeHead(200, { 'Content-Type': 'model/gltf-binary' });
+      for (let i = 0; i < 10; i++) {
+        response.write(body.subarray(Math.floor((body.length * i) / 10), Math.floor((body.length * (i + 1)) / 10)));
+        await new Promise((resolve) => setTimeout(resolve, 200));
+      }
+      response.end();
+    });
+  });
+  await new Promise((resolve) => proxy.listen(0, '127.0.0.1', resolve));
+  try {
+    await page.goto(`http://127.0.0.1:${proxy.address().port}/`);
+    await openGame(page);
+    const seen = await page.evaluate((stage) => new Promise((resolve) => {
+      const steps = new Set();
+      engine.bus.on('load:change', (state) => (state ? steps.add(state.progress) : engine.run.phase === 'PLAYING' && resolve([...steps])));
+      engine.bus.emit('cmd:start', { stage });
+    }), STAGE);
+    assert.ok(seen.length >= 6, JSON.stringify(seen));
+    assert.deepEqual(seen, [...seen].sort((a, b) => a - b));
+  } finally {
+    proxy.closeAllConnections();
+    proxy.close();
+  }
+});
+
+test('loading: đang ở cửa sổ khác lúc tải xong thì ván và thôn bắt đầu ở trạng thái tạm dừng', async (page) => {
+  await page.evaluate(() => { document.hasFocus = () => false; });
+  await start(page);
+  await page.waitForSelector('.pause-card');
+  assert.deepEqual(await look(page, () => [engine.run.isPaused, engine.difficulty.time]), [true, 0]);
+  await page.evaluate(() => engine.bus.emit('cmd:village', {}));
+  await page.waitForFunction(() => engine.run.phase === 'VILLAGE');
+  assert.equal(await look(page, () => engine.run.isPaused), true);
+  await page.evaluate(() => { document.hasFocus = () => true; });
+  await start(page);
+  assert.equal(await look(page, () => engine.run.isPaused), false);
+});
+
+test('loading: ảnh dùng chung bị treo thì có nút thử lại, tải lại được hoặc ảnh về muộn đều vào game', async (page) => {
+  const held = [];
+  await page.route('**/yeu_lang.webp*', (route) => { held.push(route); });
+  const stall = async () => {
+    await openGame(page);
+    assert.equal(await page.locator('.loading-actions').count(), 0);
+    await page.evaluate(() => { engine.loading.context.shared.movedAt -= 21000; });
+    await page.waitForSelector('.loading-actions');
+  };
+  await stall();
+  await page.click('.loading-actions .primary');
+  await page.waitForSelector('.loading-actions', { state: 'detached' });
+  await page.waitForTimeout(200);
+  assert.equal(held.length, 2);
+  await held[1].continue();
+  await page.waitForSelector('.loading-screen', { state: 'detached' });
+  held.length = 0;
+  await stall();
+  await held[0].continue();
+  await page.waitForSelector('.loading-screen', { state: 'detached' });
 });
 
 test('sân: bấm Bắt đầu khi sân chưa tải xong thì chờ, vào ván là thấy sân mới ngay', async (page) => {
@@ -1244,6 +1318,7 @@ test('cốt truyện: đi trọn một vòng thôn, thoại, cổng, rừng, thu
   await goHome();
   assert.equal(await look(page, () => engine.enemies.active.length), 0);
   assert.equal(await isNight(page), false);
+  assert.equal(await look(page, () => engine.arena.model.gate.visible), false);
   assert.match(await talkToFather(page), /Về được/);
   await hearAll(page);
   assert.match(await talkToFather(page), /Cổng thôn/);
@@ -1254,6 +1329,13 @@ test('cốt truyện: đi trọn một vòng thôn, thoại, cổng, rừng, thu
   assert.equal(await isNight(page), true);
   assert.match(await talkToFather(page), /Cả thôn/);
   await hearAll(page);
+  // Thắng rồi thì cổng khoá: có cánh cổng, hết mũi tên, đi tới sát cổng vẫn ở trong thôn.
+  await page.evaluate(() => engine.player.position.set(0, 0, -28.5));
+  await page.keyboard.down('w');
+  await page.waitForTimeout(600);
+  await page.keyboard.up('w');
+  assert.deepEqual(await look(page, () => [engine.run.phase, engine.player.position.z < -30 && engine.player.position.z > -30.8, engine.arena.model.gate.visible, engine.village.arrow.mesh.visible]), ['VILLAGE', true, true, false]);
+  assert.match(await page.locator('.village-goal').innerText(), /đã khoá/);
   assert.match(await talkToFather(page), /hậu sơn/);
   await page.reload();
   await openGame(page);
@@ -1264,6 +1346,7 @@ test('cốt truyện: đi trọn một vòng thôn, thoại, cổng, rừng, thu
   await page.evaluate(() => { engine.bus.emit('cmd:menu', {}); engine.bus.emit('cmd:slot', { slot: 1 }); });
   await enterVillage(page);
   assert.equal(await isNight(page), false);
+  assert.equal(await look(page, () => engine.arena.model.gate.visible), false);
 });
 
 test('thôn: mũi tên chỉ tới cha, mờ rồi ẩn khi tới gần, nghe xong thì chỉ ra cổng; nút tạm dừng ở góc phải trên và không đè nút Debug', async (page) => {
