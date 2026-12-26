@@ -2,13 +2,12 @@
  * @file Luật lên cấp: cộng XP, bốc và đổi thẻ, bỏ qua, giữ cấp của kỹ năng, tu vi và Thẻ Nghịch Thiên, mở hai ô kỹ năng đặc biệt theo cấp.
  * Không biết Three.js hay UI. `RunFlow` gọi khi có XP hoặc người chơi chọn thẻ; số liệu ở upgrades.ts và skills.json.
  */
-import type { PresetId } from '../../data/characterConfig';
 import {
   CARD_BATCH, CHOICE_COUNT, ULTIMATE_PASSIVE_LEVEL, PACT_IDS, PACT_OFFER, PACTS, PASSIVE_IDS, PASSIVES, REROLLS, SKIPS, SKILL_WEIGHT,
   type PactId, type PassiveId, type UpgradeChoice,
 } from '../../data/upgrades';
 import {
-  DEFAULT_LOADOUT, SKILL_IDS, SKILL_SLOTS, SKILLS, SPECIAL_SLOT_LEVELS, STARTING_SKILL,
+  DEFAULT_LOADOUT, SKILL_IDS, SKILL_SLOTS, SKILLS, SPECIAL_SLOT_LEVELS,
   type SkillId, type SpecialLoadout, type SpecialSkillId,
 } from '../../data/skills';
 import type { ActiveModifier, StatId } from '../../data/stats';
@@ -59,8 +58,8 @@ export class UpgradeSystem {
   bag: readonly SkillId[] = SKILL_IDS;
 
   /** @param stats tu vi là một nguồn của bảng này, tên là `passives` */
-  constructor(preset: PresetId, private readonly difficulty: DifficultySystem, private readonly stats: StatSheet) {
-    this.reset(preset);
+  constructor(private readonly difficulty: DifficultySystem, private readonly stats: StatSheet) {
+    this.reset();
   }
 
   get level(): number {
@@ -117,8 +116,8 @@ export class UpgradeSystem {
     return slot >= 0 && this.currentLevel >= SPECIAL_SLOT_LEVELS[slot];
   }
 
-  /** Tu luyện lại từ đầu với kỹ năng khởi đầu của nhân vật. */
-  reset(preset: PresetId): void {
+  /** Tu luyện lại từ đầu, chưa có kỹ năng thường nào. */
+  reset(): void {
     this.currentLevel = this.settledLevel = 1;
     this.currentXp = this.pending = 0;
     this.offered = [];
@@ -127,7 +126,6 @@ export class UpgradeSystem {
     for (const id of SKILL_IDS) this.skillLevels[id] = 0;
     for (const id of PASSIVE_IDS) this.passiveLevels[id] = 0;
     this.takenPacts.length = 0;
-    this.skillLevels[STARTING_SKILL[preset]] = 1;
     this.refreshStats();
   }
 
@@ -169,7 +167,10 @@ export class UpgradeSystem {
 
   /** @param avoid các thẻ chỉ được bốc lại khi không còn đủ thẻ khác */
   private draw(avoid: readonly UpgradeChoice[]): UpgradeChoice[] {
-    const pool = this.listCards();
+    const cards = this.listCards();
+    // Vào ván tay không, nên chừng nào chưa có kỹ năng thường thì bảng thẻ chỉ ra kỹ năng.
+    const hasSkill = SKILL_IDS.some((id) => this.skillLevels[id] > 0);
+    const pool = hasSkill ? cards : cards.filter(({ choice }) => choice.kind === 'skill');
     const isAvoided = ({ choice }: Card): boolean => avoid.some(({ id }) => id === choice.id);
     const fresh = pool.filter((card) => !isAvoided(card));
     const choices = pickCards(fresh, CHOICE_COUNT);
@@ -185,7 +186,7 @@ export class UpgradeSystem {
   }
 
   private drawPact(avoid: readonly UpgradeChoice[]): UpgradeChoice | null {
-    if (this.currentLevel < PACT_OFFER.minLevel || Math.random() >= PACT_OFFER.chance) return null;
+    if (this.currentLevel < PACT_OFFER.minLevel || SKILL_IDS.every((id) => this.skillLevels[id] === 0) || Math.random() >= PACT_OFFER.chance) return null;
     const left = PACT_IDS.filter((id) => !this.takenPacts.includes(id) && !avoid.some((choice) => choice.id === id));
     return left.length > 0 ? { kind: 'pact', id: left[Math.floor(Math.random() * left.length)], level: 1 } : null;
   }

@@ -90,6 +90,11 @@ const unlockSpecials = (page) => page.evaluate(() => {
   engine.upgrades.currentLevel = engine.upgrades.settledLevel = 5;
   engine.run.emitProgress();
 });
+/** Học sẵn Ngự Kiếm Thuật, vì vào ván chưa có kỹ năng thường nào. */
+const learnSword = (page) => page.evaluate(() => {
+  engine.upgrades.skillLevels.ngu_kiem = 1;
+  engine.run.emitProgress();
+});
 const look = (page, pick) => page.evaluate(pick);
 const menuButton = (page, index) => page.locator('.menu-links button').nth(index);
 const saved = (page, key) => page.evaluate((name) => JSON.parse(localStorage.getItem(name)), PREFIX + key);
@@ -1125,6 +1130,7 @@ test('rương: mọi thứ tối đa thì hồi máu, tự bật nắp, và chơ
 
 test('thẻ Nghịch Thiên: tối đa một thẻ mỗi lần, luôn còn thẻ thường, lấy rồi không ra lại, chơi lại thì mất', async (page) => {
   await start(page);
+  await learnSword(page);
   const run = await page.evaluate(() => {
     const { upgrades, player, bus } = engine;
     const { values } = engine.statSheet;
@@ -1631,6 +1637,7 @@ test('thắng: bảng sát thương khớp với máu quái đã mất, có kỷ
 
 test('thua rồi chơi lại: mọi thứ của ván được đặt lại', async (page) => {
   await start(page);
+  await learnSword(page);
   await page.evaluate(() => { engine.player.invulnerable = 1e6; window.drive(30); });
   assert.ok(await look(page, () => engine.combat.kills > 0));
   await lose(page);
@@ -2096,6 +2103,7 @@ test('mô tả và mẹo chơi: rê chuột hiện mô tả, chiêu vừa mở c
   await page.mouse.move(400, 200);
   await page.waitForSelector('.slot-info', { state: 'detached' });
   // Chơi lại thì khung mô tả đóng, dù con trỏ chưa rời ô.
+  await learnSword(page);
   await page.locator('.battle-slots [data-skill]').first().hover();
   await page.waitForSelector('.slot-info');
   await page.evaluate(() => engine.bus.emit('cmd:restart', {}));
@@ -2817,21 +2825,25 @@ test('kho kỹ năng: ván dùng Debug không mở, ô lưu cũ giữ đủ kỹ
   assert.equal(await page.locator('.skill-card[data-locked]').count(), 0);
 });
 
-test('bộ kỹ năng thường: đầy thì phải bỏ bớt, không bỏ được kỹ năng khởi đầu, thẻ chỉ bốc trong bộ, tải lại vẫn nhớ', async (page) => {
+test('bộ kỹ năng thường: đầy thì phải bỏ bớt, bỏ được Ngự Kiếm Thuật, thẻ chỉ bốc trong bộ, tải lại vẫn nhớ', async (page) => {
   await openCollection(page);
   const bag = () => look(page, () => [...engine.upgrades.bag]);
   const card = (id) => page.locator(`.skill-grid [data-skill="${id}"]`);
   await page.locator('.bag-button').click();
-  // Bộ đã đầy thì số đếm rung, và bấm kỹ năng khởi đầu không gỡ được nó.
+  // Bộ đã đầy thì số đếm rung.
   assert.equal(await page.locator('.loadout-count[data-refused]').count(), 0);
   await card('hoa_cau').click();
   assert.equal(await page.locator('.loadout-count[data-refused]').count(), 1);
-  await card('ngu_kiem').click();
   assert.deepEqual(await bag(), ['ngu_kiem', 'kiem_tran', 'thanh_lien', 'thien_loi', 'phong_luan', 'tich_diet_chi']);
-  for (const id of ['kiem_tran', 'thanh_lien', 'thien_loi', 'phong_luan', 'tich_diet_chi']) await card(id).click();
+  for (const id of ['ngu_kiem', 'kiem_tran', 'thanh_lien', 'thien_loi', 'phong_luan']) await card(id).click();
+  // Kỹ năng cuối cùng không gỡ được.
+  await card('tich_diet_chi').click();
+  assert.deepEqual(await bag(), ['tich_diet_chi']);
+  assert.equal(await page.locator('.loadout-remove').count(), 0);
+  assert.equal(await page.locator('.skill-equip').innerText(), 'Cần ít nhất một kỹ năng');
   await card('hoa_cau').click();
   await card('luyen_hon').click();
-  const chosen = ['ngu_kiem', 'hoa_cau', 'luyen_hon'];
+  const chosen = ['tich_diet_chi', 'hoa_cau', 'luyen_hon'];
   assert.deepEqual(await bag(), chosen);
   await page.keyboard.press('Escape');
   await start(page);
@@ -2853,6 +2865,33 @@ test('bộ kỹ năng thường: đầy thì phải bỏ bớt, không bỏ đư
   assert.deepEqual(await bag(), chosen);
 });
 
+test('vào trận tay không: chưa có kỹ năng thường nào, bảng thẻ đầu chỉ ra kỹ năng trong bộ, thẻ sau bốc lẫn, chơi lại thì về tay không', async (page) => {
+  await start(page);
+  const run = await page.evaluate(() => {
+    const { upgrades, bus } = engine;
+    const owned = () => Object.values(upgrades.skillLevels).filter((level) => level > 0).length;
+    const kinds = (level) => {
+      upgrades.currentLevel = level;
+      const found = new Set();
+      for (let i = 0; i < 300; i++) {
+        upgrades.pending = 1;
+        for (const { kind, id } of upgrades.roll()) found.add(kind === 'skill' && !upgrades.bag.includes(id) ? 'outside' : kind);
+      }
+      return [...found].sort();
+    };
+    const first = { owned: owned(), cards: kinds(2), late: kinds(8), offered: upgrades.roll().length };
+    upgrades.choose(0);
+    const second = { owned: owned(), cards: kinds(2) };
+    upgrades.pending = 0;
+    bus.emit('cmd:restart', {});
+    return { first, second, again: owned() };
+  });
+  assert.deepEqual(run, {
+    first: { owned: 0, cards: ['skill'], late: ['skill'], offered: 3 },
+    second: { owned: 1, cards: ['passive', 'skill'] }, again: 0,
+  });
+});
+
 test('bảng bộ kỹ năng: rê chuột chỉ xem thử, nút gỡ, Đặt lại, Tự điền và nút trong khung chi tiết', async (page) => {
   await openCollection(page);
   const bag = () => look(page, () => [...engine.upgrades.bag]);
@@ -2865,8 +2904,7 @@ test('bảng bộ kỹ năng: rê chuột chỉ xem thử, nút gỡ, Đặt l�
   assert.equal(await title(), 'Ngự Kiếm Thuật');
   assert.equal((await bag()).length, 6);
 
-  // Kỹ năng khởi đầu không có nút gỡ.
-  assert.equal(await page.locator('.loadout-remove').count(), 5);
+  assert.equal(await page.locator('.loadout-remove').count(), 6);
   await page.locator('.loadout-tile', { has: page.locator('[aria-label="Thiên Lôi Phù"]') }).hover();
   await page.locator('[aria-label="Gỡ bỏ Thiên Lôi Phù"]').click();
   assert.equal((await bag()).includes('thien_loi'), false);
@@ -3006,24 +3044,24 @@ const strikeOnce = (page, id, level, spots) => page.evaluate(([id, level, spots]
 test('Tịch Diệt Chỉ: xuyên cả hàng ngay lúc bắn, tối thượng quét rộng, mỗi con trúng một lần', async (page) => {
   await start(page);
   const line = await strikeOnce(page, 'tich_diet_chi', 1, [[2, 0], [5, 0], [8, 0], [5, 2], [-4, 0]]);
-  assert.deepEqual(line, { hasFired: true, first: [14, 14, 14, 0, 0], lost: [14, 14, 14, 0, 0] });
+  assert.deepEqual(line, { hasFired: true, first: [18, 18, 18, 0, 0], lost: [18, 18, 18, 0, 0] });
   // Ba tia chồng nhau ở sát người vẫn chỉ tính một lần.
   const fan = await strikeOnce(page, 'tich_diet_chi', 5, [[0.8, 0], [6 * Math.cos(0.45), 6 * Math.sin(0.45)], [6 * Math.cos(0.45), -6 * Math.sin(0.45)]]);
-  assert.deepEqual(fan.lost, [32, 32, 32]);
+  assert.deepEqual(fan.lost, [40, 40, 40]);
   const at = (angle, distance) => [Math.cos(angle) * distance, Math.sin(angle) * distance];
   const river = await strikeOnce(page, 'tich_diet_chi', 6, [at(0, 2), at(1, 6), at(-1, 6), at(2.4, 6)]);
-  assert.deepEqual(river.lost, [50, 50, 50, 0]);
+  assert.deepEqual(river.lost, [63, 63, 63, 0]);
   assert.equal(river.first[1], 0, 'sông phải quét tới nơi mới trúng');
 });
 
 test('Địa Liệt: gai trồi lần lượt từ gần ra xa, tối thượng nứt sáu hướng và đá rơi ở cuối, chơi lại thì hết', async (page) => {
   await start(page);
   const single = await strikeOnce(page, 'dia_liet', 1, [[1.5, 0], [6, 0], [-4, 0]]);
-  assert.deepEqual([single.hasFired, single.first[1], single.lost], [true, 0, [17, 17, 0]]);
+  assert.deepEqual([single.hasFired, single.first[1], single.lost], [true, 0, [21, 21, 0]]);
   const at = (index, distance) => [Math.cos(index * Math.PI / 3) * distance, Math.sin(index * Math.PI / 3) * distance];
   const peak = await strikeOnce(page, 'dia_liet', 6, [at(0, 3), at(1, 4), at(2, 4), at(3, 4), at(4, 4), at(5, 4), at(3, 7.2)]);
   // Con ở cuối vết nứt trúng gai rồi trúng thêm đá tảng.
-  assert.deepEqual(peak.lost, [40, 40, 40, 40, 40, 40, 80]);
+  assert.deepEqual(peak.lost, [50, 50, 50, 50, 50, 50, 100]);
   const left = await page.evaluate(() => {
     const behavior = engine.skills.behaviors.dia_liet;
     behavior.timer = 0;
@@ -3039,10 +3077,10 @@ test('Hoả Cầu Thuật: rơi vào chỗ đông rồi đốt tiếp, tối th�
   await start(page);
   const single = await strikeOnce(page, 'hoa_cau', 1, [[4, 0], [4.4, 0.3], [-5, 0]]);
   assert.deepEqual([single.hasFired, single.first], [true, [0, 0, 0]]);
-  // Nổ 16, rồi hai lần đốt 4 trong khoảng thời gian còn lại.
-  assert.deepEqual(single.lost, [24, 24, 0]);
+  // Nổ 20, rồi hai lần đốt 5 trong khoảng thời gian còn lại.
+  assert.deepEqual(single.lost, [30, 30, 0]);
   const rain = await strikeOnce(page, 'hoa_cau', 6, [[3, 0], [-4, 0], [0, 4], [0, -5]]);
-  assert.ok(rain.lost.every((lost) => lost >= 34), `mỗi chỗ phải có một quả: ${rain.lost}`);
+  assert.ok(rain.lost.every((lost) => lost >= 43), `mỗi chỗ phải có một quả: ${rain.lost}`);
   const left = await page.evaluate(() => {
     const behavior = engine.skills.behaviors.hoa_cau;
     behavior.reset();
@@ -3058,14 +3096,14 @@ test('Phá Diệt Cấm: khắc xong mới nổ, tối thượng nổ lan sang �
   await start(page);
   // Ấn đầu tiên của ván luôn nằm cách người 1,6 về bên phải.
   const single = await strikeOnce(page, 'pha_diet_cam', 1, [[1.6, 0], [6, 6]]);
-  assert.deepEqual(single, { hasFired: true, first: [0, 0], lost: [22, 0] });
+  assert.deepEqual(single, { hasFired: true, first: [0, 0], lost: [28, 0] });
   // Con thứ hai đứng ở mép ấn thứ tư, chưa đủ gần để tự kích: nó chỉ trúng nhờ ấn đầu nổ lan sang. Ấn của con thứ ba ở quá xa để lan tới.
   const rim = (index, extra) => {
     const distance = 1.6 + 2.6 * ((index * 0.618) % 1) + extra;
     return [Math.cos(index * 2.39996) * distance, Math.sin(index * 2.39996) * distance];
   };
   const chain = await strikeOnce(page, 'pha_diet_cam', 6, [[1.6, 0], rim(3, 1.9), rim(1, 1.9)]);
-  assert.deepEqual(chain.lost, [52, 52, 0]);
+  assert.deepEqual(chain.lost, [65, 65, 0]);
   assert.equal(await page.evaluate(() => engine.skills.behaviors.pha_diet_cam.seals.active.length), 1);
 });
 
@@ -3115,7 +3153,7 @@ test('lực đẩy: đòn nhẹ trúng sau không xoá lực đẩy của đòn 
 test('Luyện Hồn: hồn tự rẽ theo quái, tối thượng trói con chạm phải rồi nổ, tinh anh không bị khựng', async (page) => {
   await start(page);
   const single = await strikeOnce(page, 'luyen_hon', 1, [[3, 0], [3, 3], [-8, 0]]);
-  assert.deepEqual([single.hasFired, single.lost], [true, [10, 10, 0]]);
+  assert.deepEqual([single.hasFired, single.lost], [true, [13, 13, 0]]);
   const run = await page.evaluate(() => {
     const { player, enemies, skills, upgrades } = engine;
     const behavior = skills.behaviors.luyen_hon;
@@ -3144,8 +3182,8 @@ test('Luyện Hồn: hồn tự rẽ theo quái, tối thượng trói con chạ
     };
     return { minion: bind(), champion: bind('champion') };
   });
-  assert.deepEqual(run.minion, { binds: 1, isStunned: true, before: 0, after: 40 });
-  assert.deepEqual(run.champion, { binds: 1, isStunned: false, before: 0, after: 40 });
+  assert.deepEqual(run.minion, { binds: 1, isStunned: true, before: 0, after: 50 });
+  assert.deepEqual(run.champion, { binds: 1, isStunned: false, before: 0, after: 50 });
 });
 
 test('Hoán Vũ: mưa 10 giây, nhân vật nhanh hơn, quái chậm lại và đau hơn, tạnh rồi mới hồi chiêu, chơi lại thì hết mưa', async (page) => {

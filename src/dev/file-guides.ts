@@ -272,8 +272,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/skills.ts', 'src/data/locale.ts', 'src/components/upgradeIcons.tsx'],
   },
   'src/data/skills.ts': {
-    summary: 'Ý nghĩa từng trường và khuôn kiểm tra của skills.json, số ô kỹ năng và kỹ năng khởi đầu của mỗi nhân vật.',
-    tweaks: ['Chỉ số không nằm ở đây mà ở skills.json.', 'Thêm trường mới: khai báo trong interface, rồi thêm vào khuôn SKILL.', 'Số kỹ năng học được trong một ván: SKILL_SLOTS. Số kỹ năng chọn trước màn: SKILL_BAG_SIZE.', 'Ô E và R mở ở cấp mấy: SPECIAL_SLOT_LEVELS. Hai chiêu mặc định: DEFAULT_LOADOUT.', 'Kỹ năng có sẵn lúc đầu: STARTING_SKILL.'],
+    summary: 'Ý nghĩa từng trường và khuôn kiểm tra của skills.json, và số ô kỹ năng.',
+    tweaks: ['Chỉ số không nằm ở đây mà ở skills.json.', 'Thêm trường mới: khai báo trong interface, rồi thêm vào khuôn SKILL.', 'Số kỹ năng học được trong một ván: SKILL_SLOTS. Số kỹ năng chọn trước màn: SKILL_BAG_SIZE.', 'Ô E và R mở ở cấp mấy: SPECIAL_SLOT_LEVELS. Hai chiêu mặc định: DEFAULT_LOADOUT.'],
     related: ['src/data/skills.json', 'src/schema/dataSchema.ts', 'src/engine/systems/SkillSystem.ts', 'src/engine/systems/UpgradeSystem.ts', 'src/data/locale.ts'],
   },
   'src/data/unlocks.ts': {

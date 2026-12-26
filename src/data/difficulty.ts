@@ -69,7 +69,7 @@ export const THREAT = { hpUnit: 10, damageUnit: 5, hpWeight: 0.8 } as const;
  * giữ nguyên mức cuối. Mức cuối là `full` ở màn có `maxLevel` bằng `fullAtLevel`, và cao hay thấp theo số thẻ người
  * chơi nhận được: `full * ((maxLevel - 1) / (fullAtLevel - 1)) ^ levelExponent`.
  */
-export const PRESSURE = { full: 21, fullAtLevel: 25, levelExponent: 0.8, exponent: 0.8 } as const;
+export const PRESSURE = { full: 21, fullAtLevel: 25, levelExponent: 0.8, exponent: 1 } as const;
 
 /**
  * Nhịp lên cấp. XP cần cho từng cấp tự tính từ lượng XP mà quái của màn mang theo: với `demand` bằng 1, người chơi đạt

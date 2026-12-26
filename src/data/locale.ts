@@ -139,8 +139,8 @@ export interface Strings {
   /** Tiêu đề bảng chọn bộ kỹ năng, và lời nhắc ở tab kỹ năng đặc biệt với `{key}` là phím của ô đang chọn. */
   loadout: string;
   loadoutHint: string;
-  /** Nhãn của kỹ năng khởi đầu, không bỏ ra khỏi bộ được. */
-  startingSkill: string;
+  /** Nhãn của kỹ năng cuối cùng còn trong bộ, không bỏ ra được. */
+  lastSkill: string;
   bagHint: string;
   bagFull: string;
   autoFill: string;
@@ -436,8 +436,8 @@ const vi: Strings = {
   dashText: 'Lướt nhanh theo hướng đang đi, bất tử trong lúc lướt. Giữ phím để lướt xa hơn. Tốn linh lực.',
   loadout: 'Bộ kỹ năng',
   loadoutHint: 'Chọn chiêu cho phím {key}',
-  startingSkill: 'Khởi đầu',
-  bagHint: 'Thẻ lên cấp chỉ ra kỹ năng trong bộ này. Để trống ô vẫn vào ải được.',
+  lastSkill: 'Cần ít nhất một kỹ năng',
+  bagHint: 'Vào ải chưa có kỹ năng nào. Lên cấp thì thẻ chỉ ra kỹ năng trong bộ này.',
   bagFull: 'Bộ đã đầy. Bỏ bớt một kỹ năng để đổi.',
   autoFill: 'Tự điền',
   resetBag: 'Đặt lại',
@@ -766,8 +766,8 @@ const en: Strings = {
   dashText: 'Dash along your movement, untouchable while dashing. Hold the key to go farther. Costs spirit.',
   loadout: 'Skill set',
   loadoutHint: 'Choose a skill for key {key}',
-  startingSkill: 'Starting',
-  bagHint: 'Level-up cards only offer skills from this set. You can start with empty slots.',
+  lastSkill: 'Keep at least one skill',
+  bagHint: 'You enter a stage with no skills. Level-up cards only offer skills from this set.',
   bagFull: 'The set is full. Remove a skill to swap.',
   autoFill: 'Auto-fill',
   resetBag: 'Reset',

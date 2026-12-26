@@ -41,8 +41,6 @@ export function LoadoutDialog({ bus, strings, kit: { loadout, skills, unlocked }
   const [isOpened, setIsOpened] = useState(false);
   useEffect(() => setIsOpened(true), []);
 
-  // Engine luôn xếp kỹ năng khởi đầu của nhân vật ở ô đầu tiên.
-  const [starting] = skills;
   const isFull = skills.length >= SKILL_BAG_SIZE;
   const spare = SKILL_IDS.filter((id) => unlocked.includes(id) && !skills.includes(id));
   const setSkills = (next: readonly SkillId[]): void => bus.emit('cmd:skills', { skills: next });
@@ -61,15 +59,14 @@ export function LoadoutDialog({ bus, strings, kit: { loadout, skills, unlocked }
       const label = (loadout[slot] === id ? strings.equippedAt : strings.equipTo).replace('{key}', SLOT_LABELS[slot]);
       return loadout[slot] === id ? { label } : { label, run: () => equipSpecial(id) };
     }
-    if (id === starting) return { label: strings.startingSkill };
-    if (skills.includes(id)) return { label: strings.unequip, run: () => setSkills(skills.filter((other) => other !== id)) };
+    if (skills.includes(id)) return skills.length === 1 ? { label: strings.lastSkill } : { label: strings.unequip, run: () => setSkills(skills.filter((other) => other !== id)) };
     return { label: strings.equip, run: () => (isFull ? setRefusals((count) => count + 1) : setSkills([...skills, id])) };
   };
 
   const openTab = (next: 'bag' | 'special'): void => {
     setTab(next);
     setPreview(null);
-    setSelected(next === 'bag' ? starting : loadout[slot]);
+    setSelected(next === 'bag' ? skills[0] : loadout[slot]);
   };
   const focusSlot = (index: 0 | 1): void => {
     setTab('special');
@@ -112,10 +109,8 @@ export function LoadoutDialog({ bus, strings, kit: { loadout, skills, unlocked }
               strings={strings}
               isFresh={isOpened}
               onPress={() => { setTab('bag'); setSelected(id); }}
-              onRemove={id === starting ? undefined : () => setSkills(skills.filter((other) => other !== id))}
-            >
-              {id === starting && <i title={strings.startingSkill}>★</i>}
-            </Tile>
+              onRemove={skills.length === 1 ? undefined : () => setSkills(skills.filter((other) => other !== id))}
+            />
           ))}
           {Array.from({ length: SKILL_BAG_SIZE - skills.length }, (_, index) => <span key={index} className="loadout-tile" data-empty />)}
         </div>
@@ -157,7 +152,6 @@ export function LoadoutDialog({ bus, strings, kit: { loadout, skills, unlocked }
                   >
                     <CollectibleIcon id={id} />
                     <span>{nameOfSkill(id, strings)}</span>
-                    {id === starting && <i className="skill-badge" data-side="left" title={strings.startingSkill}>★</i>}
                     {isShared && <i className="skill-dot" title={strings.sharedPassive} />}
                     {isLocked ? <LockIcon label={strings.locked} /> : isEquipped && <i className="skill-badge" aria-hidden="true">✓</i>}
                   </button>
@@ -171,7 +165,7 @@ export function LoadoutDialog({ bus, strings, kit: { loadout, skills, unlocked }
           id={shown}
           strings={strings}
           isLocked={!unlocked.includes(shown)}
-          note={shown === starting ? strings.startingSkill : shownSlot >= 0 ? `${strings.key} ${SLOT_LABELS[shownSlot]} · ${strings.unlocksAt} ${SPECIAL_SLOT_LEVELS[shownSlot]}` : undefined}
+          note={shownSlot >= 0 ? `${strings.key} ${SLOT_LABELS[shownSlot]} · ${strings.unlocksAt} ${SPECIAL_SLOT_LEVELS[shownSlot]}` : undefined}
           partners={isSpecial(shown) ? [] : partnersOf(shown, skills)}
           action={actionOf(shown)}
         />
