@@ -369,6 +369,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Điều khiển và giao diện', goal: 'Hình nền của menu và thời gian đổi hình', file: MENU_BG, symbols: ['MENU_BACKGROUNDS', 'MENU_BACKGROUND_SECONDS'] },
   { group: 'Điều khiển và giao diện', goal: 'Mức mặc định và khoảng của các thanh trong cài đặt', file: SETTINGS, symbols: ['SETTING_RANGES', 'DEFAULT_SETTINGS'] },
   { group: 'Điều khiển và giao diện', goal: 'HUD được phóng to tới đâu thì dừng cho vừa màn hình', file: SETTINGS, symbols: ['HUD_WIDTH'], note: 'Là bề ngang của BattleBar ở cỡ gốc. Khoảng của thanh trượt ở SETTING_RANGES.' },
+  { group: 'Điều khiển và giao diện', goal: 'Các mức cảnh báo chiêu của boss', file: SETTINGS, symbols: ['BOSS_WARNING_IDS'], note: 'Viền mảnh, độ mờ và lúc sáng lên của mức Tối giản nằm trong shader của Telegraph ở VFXManager.ts.' },
   { group: 'Điều khiển và giao diện', goal: 'Số ô lưu', file: SETTINGS, symbols: ['SAVE_SLOTS'], note: 'Giảm đi thì ô thừa bị ẩn, dữ liệu vẫn còn.' },
   { group: 'Điều khiển và giao diện', goal: 'Mẹo chơi hiện lúc nào, bao lâu, cách nhau mấy giây', file: 'src/data/tips.ts', symbols: ['TIP_RULES', 'TIP_IDS', 'URGENT_TIP_IDS'], note: 'Lời mẹo ở tips trong locale.ts, điều kiện ở match trong GameTips.tsx.' },
   { group: 'Điều khiển và giao diện', goal: 'Đổi phím', file: INPUT, symbols: ['MOVE_KEYS', 'ATTACK_KEY', 'PRESS_KEYS', 'SLOT_KEYS', 'BLOCK_KEY'], note: 'Sửa cả controlList trong locale.ts và listSlots trong BattleBar.tsx.' },

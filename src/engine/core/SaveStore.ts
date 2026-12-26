@@ -6,7 +6,7 @@
 import { DEFAULT_PRESET, PRESET_IDS, type PresetId } from '../../data/characterConfig';
 import { LOCALES, type Lang } from '../../data/locale';
 import { GRAPHICS_IDS, type GraphicsId } from '../../data/graphics';
-import { DEFAULT_SETTINGS, SAVE_SLOTS, SETTING_RANGES, type Settings, type SettingSlider } from '../../data/settings';
+import { BOSS_WARNING_IDS, DEFAULT_SETTINGS, SAVE_SLOTS, SETTING_RANGES, type Settings, type SettingSlider } from '../../data/settings';
 import { DEFAULT_LOADOUT, SKILL_IDS, SLOTTED_SPECIAL_IDS, type SkillId, type SpecialLoadout } from '../../data/skills';
 import { DEFAULT_STAGE, STAGE_IDS, type StageId } from '../../data/stages';
 import { STORY_FLAGS, VILLAGE_TIMES, type StoryFlag } from '../../data/story';
@@ -119,6 +119,7 @@ function sanitizeSettings(data: Fields): Settings {
     hudScale: slider('hudScale'),
     graphics: readId(data.graphics, GRAPHICS_IDS, defaultGraphics()),
     villageTime: readId(data.villageTime, VILLAGE_TIMES, DEFAULT_SETTINGS.villageTime),
+    bossWarning: readId(data.bossWarning, BOSS_WARNING_IDS, DEFAULT_SETTINGS.bossWarning),
   };
 }
 

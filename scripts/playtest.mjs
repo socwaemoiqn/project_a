@@ -360,6 +360,54 @@ test('cài đặt: con trượt khớp số phần trăm, tắt tiếng làm m�
   await closed();
 });
 
+test('cảnh báo chiêu boss: đổi mức khi tạm dừng và được lưu, chỉ vùng của boss đổi, vệt sét của rồng luôn hiện', async (page) => {
+  await summonDragon(page);
+  // Vùng nào còn hiện, và người chơi thấy nó theo mức nào: 0 đầy đủ, 1 tối giản, 2 tắt.
+  const lanes = await look(page, () => {
+    const boss = engine.boss.current;
+    engine.combat.resolveContact = () => {};
+    engine.combat.hurt(boss, { damage: boss.maxHp, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash');
+    engine.player.invulnerable = 1e6;
+    let result = null;
+    for (let i = 0; i < 1200 && !result; i++) {
+      engine.simulate(1 / 60);
+      const slot = engine.enemyAttacks.slots.find(({ enemy }) => enemy === boss);
+      if (boss.special.kind === 'skyFall' && slot?.volleys === 2) result = slot.warnings.map(({ mesh }) => mesh.material.uniforms.uIsBoss.value);
+    }
+    return result;
+  });
+  assert.deepEqual(lanes, [0, 1]);
+  await page.keyboard.press('Escape');
+  await page.locator('.pause-card button').nth(2).click();
+  const style = () => look(page, () => engine.vfx.bossStyle.value);
+  for (const [name, id, value] of [['Tối giản', 'minimal', 1], ['Tắt', 'off', 2], ['Đầy đủ', 'full', 0], ['Tắt', 'off', 2]]) {
+    await page.locator('.dialog button', { hasText: name }).click();
+    assert.equal(await style(), value);
+    assert.equal((await saved(page, 'settings')).data.bossWarning, id);
+  }
+  // Tải lại trang thì mức đã chọn vẫn còn.
+  await page.reload();
+  await openGame(page);
+  assert.equal(await style(), 2);
+  // Quái thường dùng lại vùng cảnh báo của boss thì phải trở về kiểu đầy đủ.
+  await start(page);
+  const isBoss = await look(page, () => {
+    const slot = engine.enemyAttacks.slots[0];
+    const marks = [];
+    for (const id of ['cuu_u_yeu_vuong', 'thach_ma']) {
+      const enemy = engine.enemies.acquire();
+      enemy.spawn(id, 3, 0, { hp: 1, damage: 0, speed: 1 });
+      slot.enemy = enemy;
+      slot.warnCircle(0, 0, 2);
+      marks.push(slot.warnings[0].mesh.material.uniforms.uIsBoss.value);
+      slot.release();
+      enemy.vanish();
+    }
+    return marks;
+  });
+  assert.deepEqual(isBoss, [1, 0]);
+});
+
 test('đồ hoạ: đổi mức ngay trong ván và được lưu, chỉ cảnh vật đi qua tone mapping, bóng nhân vật sau quái còn stencil', async (page) => {
   await start(page);
   const state = () => look(page, () => ({
@@ -2990,7 +3038,7 @@ test('lưu: bản lưu hỏng vẫn mở được game và được giữ bản 
   await page.reload();
   await openGame(page);
   const { settings, stage, slot } = await look(page, () => ({ settings: engine.settings, stage: engine.run.currentStage, slot: engine.saves.loadSlot(0) }));
-  assert.deepEqual(settings, { lang: 'vi', isMuted: false, volume: 1, music: 1, sfx: 1, voice: 1, shake: 0.5, isTipsEnabled: true, isInfoEnabled: false, hudScale: 1, graphics: 'high', villageTime: 'story' });
+  assert.deepEqual(settings, { lang: 'vi', isMuted: false, volume: 1, music: 1, sfx: 1, voice: 1, shake: 0.5, isTipsEnabled: true, isInfoEnabled: false, hudScale: 1, graphics: 'high', villageTime: 'story', bossWarning: 'full' });
   assert.equal(stage, 'stage_1');
   assert.deepEqual(slot.records.trial.phamNhan, { wins: 2, fastestWin: null, longestRun: 0, mostKills: 0 });
   await start(page);

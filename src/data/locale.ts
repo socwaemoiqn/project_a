@@ -11,7 +11,7 @@ import type { BossId, MinionId } from './enemies';
 import type { RegionId } from './regions';
 import type { GraphicsId } from './graphics';
 import type { VillageTime } from './story';
-import type { SettingSlider } from './settings';
+import type { BossWarningId, SettingSlider } from './settings';
 import type { SpriteEffectId } from './spriteEffects';
 import type { StageId } from './stages';
 import type { TipId } from './tips';
@@ -259,6 +259,10 @@ export interface Strings {
   graphicsLevels: Record<GraphicsId, string>;
   villageTime: string;
   villageTimes: Record<VillageTime, string>;
+  bossWarning: string;
+  bossWarnings: Record<BossWarningId, string>;
+  /** Giải thích mức đang chọn, hiện ngay dưới các nút. */
+  bossWarningNotes: Record<BossWarningId, string>;
   close: string;
   /** Tên hộp thoại nhật ký thay đổi, cũng là nhãn nút cạnh số version ở menu. */
   changelog: string;
@@ -593,6 +597,13 @@ const vi: Strings = {
   graphicsLevels: { high: 'Cao', balanced: 'Cân bằng' },
   villageTime: 'Trời ở thôn',
   villageTimes: { story: 'Theo truyện', day: 'Ngày', night: 'Đêm' },
+  bossWarning: 'Cảnh báo chiêu boss',
+  bossWarnings: { full: 'Đầy đủ', minimal: 'Tối giản', off: 'Tắt' },
+  bossWarningNotes: {
+    full: 'Vùng đỏ trên sàn đầy dần cho tới lúc đòn nổ.',
+    minimal: 'Chỉ còn viền mảnh, sáng rõ ngay trước lúc đòn nổ.',
+    off: 'Không hiện vùng đỏ. Khó hơn nhiều, dành cho người đã thuộc chiêu.',
+  },
   close: 'Đóng',
   changelog: 'Có gì mới',
   changelogNote: '',
@@ -918,6 +929,13 @@ const en: Strings = {
   graphicsLevels: { high: 'High', balanced: 'Balanced' },
   villageTime: 'Village time',
   villageTimes: { story: 'Story', day: 'Day', night: 'Night' },
+  bossWarning: 'Boss attack warnings',
+  bossWarnings: { full: 'Full', minimal: 'Minimal', off: 'Off' },
+  bossWarningNotes: {
+    full: 'Red zones on the floor fill up until the attack lands.',
+    minimal: 'Only a thin outline that lights up just before the attack lands.',
+    off: 'No red zones. Much harder, for players who know every attack.',
+  },
   close: 'Close',
   changelog: "What's new",
   changelogNote: 'Update notes are only available in Vietnamese.',

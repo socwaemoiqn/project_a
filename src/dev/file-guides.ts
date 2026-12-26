@@ -212,7 +212,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/sandbox/GraphicsPipeline.ts', 'src/engine/sandbox/arenaModel.ts', 'src/components/SettingsDialog.tsx'],
   },
   'src/data/settings.ts': {
-    summary: 'Cài đặt của người chơi: ngôn ngữ, âm lượng, mức đồ hoạ, rung màn hình, cỡ HUD, mẹo chơi, mô tả kỹ năng, và số ô lưu.',
+    summary: 'Cài đặt của người chơi: ngôn ngữ, âm lượng, mức đồ hoạ, cảnh báo chiêu của boss, rung màn hình, cỡ HUD, mẹo chơi, mô tả kỹ năng, và số ô lưu.',
     tweaks: ['Mức mặc định và khoảng của thanh trượt: SETTING_RANGES.', 'Số ô lưu: SAVE_SLOTS.', 'Đổi bề ngang của BattleBar thì sửa HUD_WIDTH theo.', 'Thêm một cài đặt: thêm vào Settings, DEFAULT_SETTINGS, rồi sanitizeSettings trong SaveStore.ts.'],
     related: ['src/engine/core/SaveStore.ts', 'src/components/SettingsDialog.tsx', 'src/data/locale.ts'],
   },
@@ -373,7 +373,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/components/SettingsDialog.tsx', 'src/components/SaveSlotsDialog.tsx', 'src/styles/global.css'],
   },
   'src/components/SettingsDialog.tsx': {
-    summary: 'Màn hình cài đặt, mở từ màn hình bắt đầu và bảng tạm dừng: âm lượng, rung màn hình, cỡ HUD, tắt tiếng, mẹo chơi, mô tả kỹ năng và ngôn ngữ.',
+    summary: 'Màn hình cài đặt, mở từ màn hình bắt đầu và bảng tạm dừng: âm lượng, cảnh báo chiêu của boss, rung màn hình, cỡ HUD, tắt tiếng, mẹo chơi, mô tả kỹ năng và ngôn ngữ.',
     related: ['src/data/settings.ts', 'src/components/useSettings.ts', 'src/components/useHudScale.ts', 'src/components/Dialog.tsx'],
   },
   'src/components/ChangelogDialog.tsx': {
@@ -1269,7 +1269,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Hoạ tiết trận pháp và hoa sen: paintBaguaSeal, paintLotus.',
       'Kiếm khí bay xa, lâu: SLASH_TRAVEL, SLASH_TIME.',
       'Hiệu ứng trúng đòn: VFXManager.impact.',
-      'Vùng cảnh báo trên sàn: Telegraph.',
+      'Vùng cảnh báo trên sàn: Telegraph. Kiểu Tối giản và Tắt của boss nằm trong shader của nó.',
       'Số hiệu ứng cùng lúc: SLASH_POOL, SHOCKWAVE_POOL, FLASH_POOL.',
       'Màu lấy từ preset trong characterConfig.ts, không đặt ở đây.',
     ],

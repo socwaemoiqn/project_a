@@ -1,10 +1,17 @@
 /**
- * @file Cài đặt của người chơi: kiểu, giá trị mặc định, khoảng của các thanh trượt, bề ngang của HUD, và số ô lưu.
+ * @file Cài đặt của người chơi: kiểu, giá trị mặc định, các mức cảnh báo chiêu của boss, khoảng của các thanh trượt, bề ngang của HUD, và số ô lưu.
  * `SaveStore` lưu và kiểm tra, `SettingsDialog` cho chỉnh, `useSettings` đọc.
  */
 import type { GraphicsId } from './graphics';
 import { DEFAULT_LANG, type Lang } from './locale';
 import type { VillageTime } from './story';
+
+/**
+ * Vùng đỏ trên sàn trước đòn của boss: đủ viền và phần tô, chỉ viền mảnh sáng lên trước lúc nổ, hoặc không hiện.
+ * Thứ tự là số mà shader của `Telegraph` đọc, nên không đổi.
+ */
+export const BOSS_WARNING_IDS = ['full', 'minimal', 'off'] as const;
+export type BossWarningId = (typeof BOSS_WARNING_IDS)[number];
 
 /** Cài đặt của người chơi. Lưu riêng với tiến độ và dùng chung cho mọi ô lưu. */
 export interface Settings {
@@ -28,6 +35,8 @@ export interface Settings {
   graphics: GraphicsId;
   /** Thôn là ngày, là đêm, hay theo cốt truyện. */
   villageTime: VillageTime;
+  /** Cảnh báo đòn của boss. Quái thường, tinh anh, Thiên Phạt và vòng vàng báo nhịp đỡ không đổi theo. */
+  bossWarning: BossWarningId;
 }
 
 export type SettingSlider = 'volume' | 'music' | 'sfx' | 'voice' | 'shake' | 'hudScale';
@@ -63,6 +72,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   hudScale: SETTING_RANGES.hudScale.default,
   graphics: 'high',
   villageTime: 'story',
+  bossWarning: 'full',
 };
 
 /** Bề ngang của `BattleBar` ở cỡ gốc, cộng chút lề (px). HUD không phóng to quá mức làm thanh này tràn màn hình. */

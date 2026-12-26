@@ -4,6 +4,11 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.82.0 - 2026-12-26 17:25 - Chọn kiểu cảnh báo chiêu của boss
+
+- [Tính năng] Cài đặt có thêm mục Cảnh báo chiêu boss với ba mức: Đầy đủ như cũ, Tối giản chỉ còn viền mảnh sáng lên ngay trước lúc đòn nổ, và Tắt cho người đã thuộc chiêu. Đổi được cả khi đang tạm dừng giữa trận.
+- [Tính năng] Ở cả ba mức, vòng vàng báo nhịp đỡ, vệt sét rồng để lại trên sàn, và cảnh báo của quái thường, tinh anh, Thiên Phạt vẫn hiện như cũ.
+
 ## 0.81.0 - 2026-12-26 16:55 - Hai chiêu của Giao Long buộc phải lướt
 
 - [Cân bằng] Cửu Thiên Giáng Long: làn đỏ bám theo bạn rồi loé sáng và khoá lại ngay trước khi rồng lao tới. Làn rộng hơn, đi bộ không kịp ra, phải lướt. Vệt sét đọng 3 giây và vòng nổ cuối rộng hơn.

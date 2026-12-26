@@ -1,10 +1,10 @@
 /**
- * @file Hộp thoại cài đặt: âm lượng, mức đồ hoạ, ngày đêm ở thôn, rung màn hình, cỡ HUD, tắt tiếng, mẹo chơi, mô tả kỹ năng và ngôn ngữ.
+ * @file Hộp thoại cài đặt: âm lượng, mức đồ hoạ, ngày đêm ở thôn, cảnh báo chiêu của boss, rung màn hình, cỡ HUD, tắt tiếng, mẹo chơi, mô tả kỹ năng và ngôn ngữ.
  * Mở từ `MenuScreens` và `PauseOverlay`. Khoảng của thanh trượt ở src/data/settings.ts, thay đổi gửi qua `cmd:settings`.
  */
 import { GRAPHICS_IDS } from '../data/graphics';
 import type { Strings } from '../data/locale';
-import { SETTING_RANGES, type SettingSlider } from '../data/settings';
+import { BOSS_WARNING_IDS, SETTING_RANGES, type SettingSlider } from '../data/settings';
 import { VILLAGE_TIMES } from '../data/story';
 import type { EventBus } from '../engine/core/EventBus';
 import { Dialog } from './Dialog';
@@ -83,6 +83,17 @@ export function SettingsDialog({ bus, strings, onClose }: SettingsDialogProps) {
           />
           {strings.infoToggle}
         </label>
+        <div className="row">
+          <span>{strings.bossWarning}</span>
+          <div className="lang" role="group" aria-label={strings.bossWarning} aria-describedby="boss-warning-note">
+            {BOSS_WARNING_IDS.map((id) => (
+              <button key={id} type="button" aria-pressed={settings.bossWarning === id} onClick={() => bus.emit('cmd:settings', { bossWarning: id })}>
+                {strings.bossWarnings[id]}
+              </button>
+            ))}
+          </div>
+        </div>
+        <p id="boss-warning-note" className="setting-note" aria-live="polite">{strings.bossWarningNotes[settings.bossWarning]}</p>
         <div className="row">
           <span>{strings.graphics}</span>
           <div className="lang" role="group" aria-label={strings.graphics}>
