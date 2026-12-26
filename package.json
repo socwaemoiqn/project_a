@@ -1,7 +1,7 @@
 {
   "name": "project-a",
   "private": true,
-  "version": "0.72.1",
+  "version": "0.81.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,6 +13,7 @@
     "trace": "node scripts/battle-trace.mjs",
     "sprites:enemy": "node scripts/build-enemy-sheet.mjs",
     "sprites:actions": "node scripts/build-action-sheet.mjs",
+    "sprites:poses": "node scripts/build-pose-sheet.mjs",
     "music": "node scripts/render-music.mjs"
   },
   "dependencies": {

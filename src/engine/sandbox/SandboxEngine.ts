@@ -60,6 +60,7 @@ import { SpawnSystem } from '../systems/SpawnSystem';
 import { StatSheet } from '../systems/StatSheet';
 import { TribulationSystem } from '../systems/TribulationSystem';
 import { UpgradeSystem } from '../systems/UpgradeSystem';
+import { SerpentBossSystem } from '../systems/SerpentBossSystem';
 import { SkillSystem } from '../systems/SkillSystem';
 import { ArenaBuilder } from './ArenaBuilder';
 import { BossIntro } from './BossIntro';
@@ -68,7 +69,6 @@ import { DamageNumbers } from './DamageNumbers';
 import { GraphicsPipeline } from './GraphicsPipeline';
 import { LoadingFlow } from './LoadingFlow';
 import { PlayerActions } from './PlayerActions';
-import { SerpentPreview } from './SerpentPreview';
 import { SkyMood } from './SkyMood';
 import { connectRunFeedback } from './runFeedback';
 import { loadChoice, RunFlow } from './RunFlow';
@@ -135,7 +135,7 @@ export class SandboxEngine {
   private readonly bagua: BaguaSystem;
   private readonly freezeSpell: FreezeSystem;
   private readonly rain: RainSystem;
-  private readonly serpent: SerpentPreview;
+  private readonly serpent: SerpentBossSystem;
   private readonly sky: SkyMood;
   private readonly horde = new HordeCondition();
   private readonly skyLight = new THREE.HemisphereLight();
@@ -266,7 +266,7 @@ export class SandboxEngine {
       hazards: () => this.hazards,
     });
     this.items = new ItemSystem({ player, arena, pickups: this.pickups, vfx, numbers, events });
-    this.combat = new CombatSystem({ player, enemies, grid, vfx, numbers, events, horde, environment: this.environment });
+    this.combat = new CombatSystem({ player, enemies, grid, vfx, numbers, events, horde, environment: this.environment, onImmune: (_, element) => bus.emit('boss:immune', { element }) });
     this.hazards = new HazardSystem({ player, combat: this.combat, vfx, numbers, shake, playSound: (name) => audio.play(name) });
     this.skills = new SkillSystem({
       player, arena, vfx,
@@ -331,8 +331,9 @@ export class SandboxEngine {
       player, arena, vfx,
       combat: this.combat,
       bullets: this.bullets,
-      onWarning: ({ isMajor }) => {
+      onWarning: ({ isMajor, kind }) => {
         if (isMajor) this.audio.play('warning');
+        if (kind === 'guardCrush') bus.emit('boss:crush', {});
       },
       onStrike: (special) => {
         audio.play(special.sound);
@@ -355,16 +356,19 @@ export class SandboxEngine {
       freezeSpell: this.freezeSpell,
       rain: this.rain,
     });
-    this.serpent = new SerpentPreview({
-      player, arena, vfx, shake,
+    this.serpent = new SerpentBossSystem({
+      player, arena, vfx, shake, difficulty, events,
       sky: this.sky,
       onRoar: () => audio.play('serpentRoar'),
       onThunder: () => audio.play('farThunder'),
-      onChange: (isActive) => bus.emit('serpent:change', { isActive }),
+      onBreach: () => audio.play('fissure'),
+      addTarget: (target) => this.combat.addTarget(target),
+      // Compile ngay lúc còn đánh quái, để trận không khựng khi rồng ra.
+      onLoaded: () => this.graphics.compile(this.scene, camera),
     });
     this.systems = [
-      this.barrier, this.spawner, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, frenzy, this.tribulation, this.bullets, this.combat, this.actions,
-      this.skills, this.dragon, this.bagua, this.freezeSpell, this.rain, this.environment, this.hazards, this.pickups, this.items, this.chests, this.serpent,
+      this.barrier, this.spawner, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.serpent, frenzy, this.tribulation, this.bullets, this.combat, this.actions,
+      this.skills, this.dragon, this.bagua, this.freezeSpell, this.rain, this.environment, this.hazards, this.pickups, this.items, this.chests,
     ];
     this.intro = new BossIntro(bus, () => this.input.clearPresses());
     this.run = new RunFlow({
@@ -458,7 +462,6 @@ export class SandboxEngine {
         if (isImmortal) this.run.markAssisted();
         bus.emit('immortal:change', { isImmortal });
       }),
-      bus.on('cmd:serpent', ({ isActive }) => this.serpent.setActive(isActive && this.run.isRunning)),
       bus.on('cmd:settings', (settings) => this.setSettings(settings)),
       bus.on('cmd:slot', ({ slot }) => this.run.selectSlot(slot)),
       bus.on('cmd:slot-delete', ({ slot }) => this.run.deleteSlot(slot)),
@@ -696,9 +699,8 @@ export class SandboxEngine {
     });
     events.on('phase:changed', (phase) => {
       this.skills.object.visible = phase === 'PLAYING';
-      this.player.rig.setFootRingVisible(phase !== 'VILLAGE');
       // Trong thôn không ai vẽ lại bầy quái, nên phải xoá hình của ván trước ở đây.
-      if (phase === 'VILLAGE') this.enemyRenderer.update(this.enemies.active, this.frameContext.billboard);
+      if (phase === 'VILLAGE') this.enemyRenderer.update(0, [], this.frameContext.billboard);
       this.requestRender();
     });
   }
@@ -710,7 +712,7 @@ export class SandboxEngine {
     this.player.update(dt, camera);
     if (this.removeDummy) this.separatePlayer();
     for (const system of this.systems) system.update(dt, this.frameContext);
-    this.enemyRenderer.update(this.enemies.active, this.frameContext.billboard);
+    this.enemyRenderer.update(dt, this.enemies.active, this.frameContext.billboard);
     this.arena.update(dt, this.player.position);
     this.followPlayer(dt);
     this.numbers.update(dt, camera.quaternion);
@@ -762,8 +764,9 @@ export class SandboxEngine {
     const { camera } = this.view;
     this.intro.update(dt);
     this.boss.update(dt, this.frameContext);
+    this.serpent.update(dt, this.frameContext);
     this.barrier.update(dt, this.frameContext);
-    this.enemyRenderer.update(this.enemies.active, this.frameContext.billboard);
+    this.enemyRenderer.update(dt, this.enemies.active, this.frameContext.billboard);
     this.vfx.update(dt, camera);
     this.numbers.update(dt, camera.quaternion);
   }
@@ -863,8 +866,8 @@ export class SandboxEngine {
 
   private emitBoss({ id, maxHp, phaseIndex, currentPhase, definition }: Enemy): void {
     this.bus.emit('boss:change', {
-      id: id as BossId, maxHp, phase: phaseIndex, isUltimate: currentPhase?.frenzy !== undefined,
-      phaseMarks: definition.phases?.map(({ hpRatio }) => hpRatio) ?? [],
+      id: id as BossId, maxHp, phase: phaseIndex, isUltimate: currentPhase?.frenzy !== undefined || currentPhase?.specials?.[0].isUltimate === true,
+      phaseMarks: definition.phases?.map(({ hpRatio }) => hpRatio) ?? [], immunities: definition.immunities ?? [],
     });
   }
 
@@ -913,7 +916,6 @@ export class SandboxEngine {
     this.bus.emit('village:change', null);
     this.bus.emit('dialogue:change', null);
     this.bus.emit('immortal:change', { isImmortal: this.player.isImmortal });
-    this.bus.emit('serpent:change', { isActive: this.serpent.isActive });
     this.run.emitFlow();
     this.bus.emit('fog:change', { isEnabled: this.view.isFogEnabled });
     this.bus.emit('sprite-effects:change', { isEnabled: this.vfx.isSpriteEnabled });

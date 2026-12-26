@@ -1,5 +1,5 @@
 /**
- * @file Uy áp quanh Thanh Mộc Giao Long: khói giông cuộn quanh thân, tia sét luôn quấn quanh thân, đợt sét lớn chạy từ đuôi lên đầu, mắt rực lửa kéo vệt sáng, bụi và lá cuốn dưới sân, sóng khí và Long Châu loé lúc gầm.
+ * @file Uy áp quanh Thanh Mộc Giao Long: khói giông cuộn quanh thân, tia sét luôn quấn quanh thân, đợt sét lớn chạy từ đuôi lên đầu, mắt rực lửa kéo vệt sáng, bụi và lá cuốn dưới sân, sóng khí và Long Châu loé lúc gầm, tia sét nối tới Long Châu trên sân, vệt sét đọng trên sàn của tuyệt kỹ, và sét ngả cam khi nổi giận.
  * `SerpentDragon` tạo, gọi `update` sau khi dựng xong thân và đọc `flashAt` để mây vẽ loé theo sét. Số liệu ở `SERPENT_AURA` và `SERPENT_ROAR` trong serpentDragon.ts.
  */
 import * as THREE from 'three';
@@ -7,6 +7,7 @@ import { SERPENT_AURA, SERPENT_ROAR } from '../../data/serpentDragon';
 import { GlowBatch, paintHalo } from './GlowBatch';
 import { GlowStrip } from './GlowStrip';
 import { PuffBatch } from './PuffBatch';
+import { SCAR_COUNT, type Scar } from './SerpentScars';
 
 /** Những gì vùng uy áp cần biết về con rồng. */
 export interface SerpentShape {
@@ -22,6 +23,10 @@ export interface SerpentShape {
   /** Vị trí miệng, và hướng đầu đang nhìn. */
   mouthAt(out: THREE.Vector3, direction: THREE.Vector3): void;
   orbAt(out: THREE.Vector3): void;
+  /** Hai đầu tia sét đi qua Long Châu trên sân. Trả về tia mạnh bao nhiêu, 0 là không có. */
+  linkAt(from: THREE.Vector3, to: THREE.Vector3): number;
+  /** Các vệt sét đọng trên sàn, kể cả vệt đã tắt. */
+  readonly scars: readonly Scar[];
 }
 
 const BOLT_POINTS = 22;
@@ -30,9 +35,14 @@ const BRANCH_POINTS = 5;
 const EYE_POINTS = 16;
 const ARC_POINTS = 12;
 const WAVE_POINTS = 24;
+/** Tia sét nối Long Châu: số điểm mỗi nửa, và số sợi xoắn vào nhau. */
+const LINK_POINTS = 22;
+const LINK_STRANDS = 2;
+const SCAR_POINTS = 26;
 /** Tổng số điểm của mọi đường sáng trong một frame: đợt sét lớn, các nhánh, tia thường trực, vệt mắt và sóng khí, mỗi đường vẽ hai lớp. */
 const STRIP_POINTS = 2 * (
   2 * BOLT_POINTS + BRANCHES * BRANCH_POINTS + SERPENT_AURA.arcs.count * ARC_POINTS + EYE_POINTS + SERPENT_ROAR.waves.count * WAVE_POINTS
+  + LINK_STRANDS * 2 * LINK_POINTS + SCAR_COUNT * SCAR_POINTS
 );
 /** Bụi hoặc lá bay trong sân. */
 interface Drifter {
@@ -56,6 +66,7 @@ const taperTrail = (i: number, count: number): number => {
   // Tối ở đầu để không loá lên mặt rồng, sáng nhất ngay sau gáy.
   return Math.min(1, along / 0.35) * (1 - along) ** 1.2 * 1.6;
 };
+const evenly = (): number => 1;
 /** Gốc nhánh sét sáng nhất rồi tắt dần. */
 const taperEnd = (i: number, count: number): number => (1 - i / (count - 1)) ** 1.5;
 
@@ -81,6 +92,13 @@ export class SerpentAura {
   private readonly arcPoints = createPoints(ARC_POINTS);
   private readonly arcs = Array.from({ length: SERPENT_AURA.arcs.count }, () => ({ age: 0, life: 0, part: 0, span: 0, turn: 0, wrap: 0 }));
   private readonly arcBends = new Float32Array(SERPENT_AURA.arcs.count * ARC_POINTS);
+
+  private readonly linkPoints = createPoints(LINK_POINTS);
+  private readonly linkBends = new Float32Array(LINK_STRANDS * 2 * LINK_POINTS);
+  private readonly linkEnds = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] as const;
+  private readonly scarPoints = createPoints(SCAR_POINTS);
+  private readonly scarBends = new Float32Array(SCAR_COUNT * SCAR_POINTS);
+  private rage = 0;
 
   /** Đang ngẩng đầu và gầm bao nhiêu, 0..1. */
   private raise = 0;
@@ -143,6 +161,10 @@ export class SerpentAura {
     for (const each of this.leafs) each.age = each.life = 0;
   }
 
+  setRage(amount: number): void {
+    this.rage = amount;
+  }
+
   setRoar(raise: number, voice: number): void {
     this.raise = raise;
     this.voice = voice;
@@ -179,6 +201,8 @@ export class SerpentAura {
     this.drawEyes(camera.quaternion);
     this.drawWaves(dt);
     this.drawOrbFlare(camera.quaternion);
+    this.drawLink(camera.quaternion);
+    this.drawScars();
     this.smoke.end();
     this.strips.end();
     this.glow.end();
@@ -202,6 +226,8 @@ export class SerpentAura {
     for (let i = 0; i < this.turns.length; i++) this.turns[i] = between(-1, 1);
     for (let i = 0; i < this.bends.length; i++) this.bends[i] = between(-1, 1);
     for (let i = 0; i < this.arcBends.length; i++) this.arcBends[i] = between(-1, 1);
+    for (let i = 0; i < this.linkBends.length; i++) this.linkBends[i] = between(-1, 1);
+    for (let i = 0; i < this.scarBends.length; i++) this.scarBends[i] = between(-1, 1);
     for (const branch of this.branches) {
       branch.from = Math.random();
       branch.turn = (Math.random() < 0.5 ? -1 : 1) * between(1, 1.9);
@@ -227,7 +253,7 @@ export class SerpentAura {
 
   /** Các tia sét nhỏ quấn chéo quanh thân. Mỗi tia giữ một đoạn thân riêng, nên lúc nào cả thân cũng có sét. */
   private drawArcs(dt: number): void {
-    const { arcs, lightning } = SERPENT_AURA;
+    const { arcs, lightning, rage } = SERPENT_AURA;
     for (let k = 0; k < this.arcs.length; k++) {
       const arc = this.arcs[k];
       arc.age += dt;
@@ -248,7 +274,7 @@ export class SerpentAura {
         this.shape.surfaceAt(part, arc.turn + along * arc.wrap + bend * 0.3, 1.2 + Math.abs(bend) * 0.15, this.arcPoints[i]);
       }
       const life = Math.sin((arc.age / arc.life) * Math.PI) ** 0.5 * arcs.strength;
-      this.strips.add(this.arcPoints, ARC_POINTS, this.facing, arcs.width, lightning.color, life * 0.6, taperBoth);
+      this.strips.add(this.arcPoints, ARC_POINTS, this.facing, arcs.width, k % 2 === 1 && this.rage > 0.5 ? rage.arc : lightning.color, life * 0.6, taperBoth);
       this.strips.add(this.arcPoints, ARC_POINTS, this.facing, arcs.width * 0.3, lightning.core, life * 1.3, taperBoth);
     }
   }
@@ -339,6 +365,51 @@ export class SerpentAura {
     this.shape.orbAt(this.orb);
     this.glow.add(this.orb, billboard, glow * (0.5 + 0.5 * level) * pulse, color, level * 0.9);
     this.glow.add(this.orb, billboard, glow * 0.35 * pulse, core, level);
+  }
+
+  /** Tia sét từ đầu rồng, qua Long Châu, tới đầu kia: hai sợi giật lệch nhau, chụm lại ở Long Châu. */
+  private drawLink(billboard: THREE.Quaternion): void {
+    const { linkEnds, linkPoints, linkBends, strips, facing } = this;
+    const level = this.shape.linkAt(linkEnds[0], linkEnds[2]);
+    if (level <= 0) return;
+    const { width, strength, jitter, glow } = SERPENT_AURA.link;
+    const { color, core } = SERPENT_AURA.lightning;
+    this.shape.orbAt(linkEnds[1]);
+    for (let half = 0; half < 2; half++) {
+      this.ahead.subVectors(linkEnds[half + 1], linkEnds[half]);
+      this.point.crossVectors(facing, this.ahead).normalize();
+      for (let strand = 0; strand < LINK_STRANDS; strand++) {
+        for (let i = 0; i < LINK_POINTS; i++) {
+          const share = i / (LINK_POINTS - 1);
+          const bend = linkBends[(half * LINK_STRANDS + strand) * LINK_POINTS + i] * jitter * Math.sin(share * Math.PI) ** 0.5;
+          linkPoints[i].lerpVectors(linkEnds[half], linkEnds[half + 1], share).addScaledVector(this.point, bend);
+        }
+        strips.add(linkPoints, LINK_POINTS, facing, width * level, color, level * strength * 0.6, evenly);
+        strips.add(linkPoints, LINK_POINTS, facing, width * 0.22 * level, core, level * strength, evenly);
+      }
+    }
+    const pulse = 1 + Math.sin(this.clock * 29) * 0.12;
+    this.glow.add(linkEnds[1], billboard, glow * pulse, color, 0.3 + 0.4 * level);
+    this.glow.add(linkEnds[1], billboard, glow * 0.4 * pulse, core, 0.25 + 0.2 * level);
+  }
+
+  /** Vệt sét giật ngoằn ngoèo sát mặt sàn. */
+  private drawScars(): void {
+    const { width, strength, jitter, height, fade } = SERPENT_AURA.scar;
+    const { color, core } = SERPENT_AURA.lightning;
+    const { scars } = this.shape;
+    for (let k = 0; k < SCAR_COUNT; k++) {
+      const { x, z, dx, dz, length, left } = scars[k];
+      if (left === 0) continue;
+      for (let i = 0; i < SCAR_POINTS; i++) {
+        const along = (i / (SCAR_POINTS - 1)) * length;
+        const bend = this.scarBends[k * SCAR_POINTS + i] * jitter;
+        this.scarPoints[i].set(x + dx * along - dz * bend, height, z + dz * along + dx * bend);
+      }
+      const level = strength * Math.min(1, left / fade);
+      this.strips.add(this.scarPoints, SCAR_POINTS, this.facing, width, color, level * 0.6, evenly);
+      this.strips.add(this.scarPoints, SCAR_POINTS, this.facing, width * 0.25, core, level, evenly);
+    }
   }
 
   /** Gió dưới thân hất bụi dạt ra hai bên đường bay. */

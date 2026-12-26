@@ -8,7 +8,8 @@ import type { Indicators } from '../systems/OffscreenTracker';
 import type { CharacterState, CharacterSubState, PresetId, TriggerAction } from '../../data/characterConfig';
 import type { ChampionId } from '../../data/champions';
 import type { ChestCue } from '../../data/chests';
-import type { BossId, EnemyId } from '../../data/enemies';
+import type { DamageElement } from '../../data/elements';
+import type { BossId } from '../../data/enemies';
 import type { Settings } from '../../data/settings';
 import type { StageId } from '../../data/stages';
 import type { Destination, DialogueId } from '../../data/story';
@@ -17,6 +18,7 @@ import type { PactId, PassiveId, UpgradeChoice } from '../../data/upgrades';
 import type { SpriteEffectId } from '../../data/spriteEffects';
 import type { SkillId, SpecialLoadout, SpecialSkillId } from '../../data/skills';
 import type { CollectibleId } from '../../data/unlocks';
+import type { EnemyPortraits } from '../entities/enemyPortraits';
 import type { DamageEntry } from '../systems/DamageLedger';
 import type { RecordKind, SaveData } from './SaveStore';
 
@@ -134,18 +136,20 @@ export interface EngineEvents {
   /**
    * Boss vừa vào sân, hoặc vừa sang giai đoạn mới. Null là không có boss, kể cả khi ván vừa được đặt lại. Máu hiện tại nằm trong
    * `telemetry`. `phase` là số giai đoạn nổi giận đã qua, 0 là giai đoạn đầu. `phaseMarks` là phần máu lúc đổi từng giai đoạn.
-   * `isUltimate` là giai đoạn này mở đầu bằng tuyệt kỹ tối thượng.
+   * `isUltimate` là giai đoạn này mở đầu bằng tuyệt kỹ tối thượng. `immunities` là các hệ sát thương không có tác dụng với boss.
    */
-  'boss:change': { id: BossId; maxHp: number; phase: number; isUltimate: boolean; phaseMarks: readonly number[] } | null;
+  'boss:change': { id: BossId; maxHp: number; phase: number; isUltimate: boolean; phaseMarks: readonly number[]; immunities: readonly DamageElement[] } | null;
+  /** Một đòn vừa chạm vào con quái miễn nhiễm với hệ của nó. Nhiều nhất hai lần mỗi giây. */
+  'boss:immune': { element: DamageElement };
+  /** Boss bắt đầu dồn lực cho đòn không né được, chỉ đỡ được. */
+  'boss:crush': Record<string, never>;
   /** Cảnh boss xuất hiện đang chạy và trận đứng yên. Null là đã xong, bị bỏ qua hoặc ván vừa được đặt lại. */
   'boss:intro': { id: BossId } | null;
   /** Khác null là phải che màn hình để chờ tải. Giới hạn khoảng 12 Hz khi chỉ đổi `progress`, nên ghi vào DOM qua ref. */
   'load:change': LoadState | null;
-  /** Hình nhỏ của từng loại quái, dạng data URL. Gửi một lần khi ảnh đã tải xong. */
-  'portraits:change': Readonly<Record<EnemyId, string>>;
+  /** Hình nhỏ của từng loại quái và của tinh anh có hình riêng. Gửi một lần khi ảnh đã tải xong. */
+  'portraits:change': EnemyPortraits;
   'immortal:change': { isImmortal: boolean };
-  /** Rồng Thanh Mộc Giao Long bay thử đang bật hay không. */
-  'serpent:change': { isActive: boolean };
   /** Số vòng rồng của Giáng Long Chưởng bay quanh nhân vật. */
   'dragon-turns:change': { turns: number };
   'camera:change': CameraSettings;
@@ -242,8 +246,6 @@ export interface EngineEvents {
   'cmd:pact': Record<string, never>;
   /** Cạn máu thì đầy lại chứ không thua, dùng để thử. */
   'cmd:immortal': { isImmortal: boolean };
-  /** Thả hoặc cất rồng Thanh Mộc Giao Long bay thử, chỉ để xem hình. */
-  'cmd:serpent': { isActive: boolean };
   /** Cộng đủ XP để lên một cấp, dùng để thử. */
   'cmd:level-up': Record<string, never>;
   /** Đổi số vòng rồng bay quanh nhân vật từ lần tung chiêu sau, dùng để thử. */

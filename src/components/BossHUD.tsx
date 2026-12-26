@@ -1,6 +1,6 @@
 /**
- * @file Phần HUD của boss: chữ cảnh báo giáng lâm, thanh máu, vạch đánh dấu từng giai đoạn và chữ báo nổi giận.
- * Nghe `boss:warning`, `boss:change` và `telemetry` từ engine. Kiểu dáng nằm ở nhóm `.boss-*` trong global.css.
+ * @file Phần HUD của boss: chữ cảnh báo giáng lâm, thanh máu, vạch đánh dấu từng giai đoạn, chữ báo nổi giận và nhãn miễn nhiễm.
+ * Nghe `boss:warning`, `boss:change`, `boss:immune` và `telemetry` từ engine. Kiểu dáng nằm ở nhóm `.boss-*` trong global.css.
  */
 import { useEffect, useRef, useState } from 'react';
 import type { BossId } from '../data/enemies';
@@ -20,6 +20,8 @@ export function BossHUD({ bus, strings }: BossHUDProps) {
   const [warning, setWarning] = useState<BossId | null>(null);
   const [boss, setBoss] = useState<EngineEvents['boss:change']>(null);
   const [isNoticeShown, setIsNoticeShown] = useState(false);
+  /** Số lần đòn bị miễn nhiễm, để nhãn bật sáng lại mỗi lần. */
+  const [blocks, setBlocks] = useState(0);
   const phase = boss?.phase ?? 0;
   const notice = boss?.isUltimate ? 'ultimate' : 'enraged';
   const bar = useRef<HTMLDivElement>(null);
@@ -31,7 +33,9 @@ export function BossHUD({ bus, strings }: BossHUDProps) {
       bus.on('boss:change', (event) => {
         setBoss(event);
         setWarning(null);
+        if (!event) setBlocks(0);
       }, { replay: true }),
+      bus.on('boss:immune', () => setBlocks((count) => count + 1)),
     ];
     return () => subscriptions.forEach((unsubscribe) => unsubscribe());
   }, [bus]);
@@ -66,6 +70,9 @@ export function BossHUD({ bus, strings }: BossHUDProps) {
             {boss.phaseMarks.slice(phase).map((mark) => <i key={mark} className="boss-mark" style={{ left: `${mark * 100}%` }} />)}
             <span ref={text} className="xp-text" />
           </div>
+          {boss.immunities.map((element) => (
+            <p key={`${element}-${blocks}`} className="boss-immunity" data-hit={blocks > 0}>{strings.immunities[element]}</p>
+          ))}
         </section>
       )}
     </>

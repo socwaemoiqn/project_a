@@ -2,22 +2,26 @@
  * @file Hình nhỏ của từng loại quái cho UI, cắt từ đúng hình đang dùng trong trận (`AssetRegistry`), nên quái mới tự có hình.
  * `SandboxEngine` gửi ra bằng `portraits:change` sau khi tải ảnh xong; `StageDialog` hiện chúng.
  */
-import { ENEMY_IDS, type EnemyId } from '../../data/enemies';
+import type { ChampionId, EnemyLook } from '../../data/champions';
+import type { EnemyId } from '../../data/enemies';
 import type { AssetRegistry } from '../core/AssetRegistry';
-import { enemyKey } from './enemyArt';
+import { ENEMY_LOOKS, enemyKey } from './enemyArt';
+
+/** Hình nhỏ dạng data URL. Tinh anh chỉ có mục khi có hình riêng, không có thì dùng hình của con gốc. */
+export type EnemyPortraits = Readonly<Record<EnemyId, string> & Partial<Record<ChampionId, string>>>;
 
 /** Cạnh của hình, tính bằng pixel. */
 const SIZE = 112;
 const ALPHA_THRESHOLD = 40;
 
-export function drawEnemyPortraits(assets: AssetRegistry): Record<EnemyId, string> {
+export function drawEnemyPortraits(assets: AssetRegistry): EnemyPortraits {
   const cell = document.createElement('canvas');
   const output = document.createElement('canvas');
   output.width = output.height = SIZE;
   const cellCtx = cell.getContext('2d', { willReadFrequently: true });
   const ctx = output.getContext('2d');
   if (!cellCtx || !ctx) throw new Error('2D canvas is not available');
-  const draw = (id: EnemyId): string => {
+  const draw = (id: EnemyLook): string => {
     const { texture, columns, rows, sprite } = assets.get(enemyKey(id));
     const image = texture.image as HTMLImageElement | HTMLCanvasElement;
     const frame = sprite?.poses.walk[0] ?? 0;
@@ -33,7 +37,7 @@ export function drawEnemyPortraits(assets: AssetRegistry): Record<EnemyId, strin
     ctx.drawImage(cell, x, y, w, h, (SIZE - w * scale) / 2, SIZE - h * scale, w * scale, h * scale);
     return output.toDataURL();
   };
-  return Object.fromEntries(ENEMY_IDS.map((id) => [id, draw(id)])) as Record<EnemyId, string>;
+  return Object.fromEntries(ENEMY_LOOKS.map((id) => [id, draw(id)])) as EnemyPortraits;
 }
 
 /** Phần có hình trong ô, bỏ lề trong suốt. */

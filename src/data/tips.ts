@@ -6,8 +6,11 @@
 /** Xếp theo thứ tự ưu tiên khi nhiều mẹo cùng tới lúc. Mỗi mẹo chỉ hiện một lần mỗi ván. */
 export const TIP_IDS = ['guard', 'champion', 'tribulation', 'ultimate', 'special', 'dash', 'block', 'stats'] as const;
 
-/** `cards` giải thích việc gom thẻ. Nó hiện ngay khi tới cấp, không chờ lượt như các mẹo khác. */
-export type TipId = (typeof TIP_IDS)[number] | 'cards';
+/**
+ * Hai mẹo hiện ngay khi có chuyện, không chờ lượt và không bị ngắt: `cards` giải thích việc gom thẻ, `crush` dạy đỡ đòn không né được của boss.
+ */
+export const URGENT_TIP_IDS = ['cards', 'crush'] as const;
+export type TipId = (typeof TIP_IDS)[number] | (typeof URGENT_TIP_IDS)[number];
 
 /** Mọi thời gian tính bằng giây của ván, nên đứng yên khi game dừng. */
 export const TIP_RULES = {

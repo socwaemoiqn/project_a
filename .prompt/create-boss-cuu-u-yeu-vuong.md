@@ -64,6 +64,34 @@ Row 4, ENRAGED form, actions:
 1. Crouched low, pulling back, ready to charge. 2. Charging forward, body stretched low, claws reaching to the right. 3. Standing firm, both arms raised high, casting. 4. Roaring at the sky, chest out, arms spread wide.
 ```
 
+## Bước 4: dáng đi 8 khung
+
+Hai ảnh trong một cuộc trò chuyện mới. Lưu kết quả vào `raw_sprites/` thành `cuu_u_yeu_vuong_di.png` và `cuu_u_yeu_vuong_noi_gian_di.png`, rồi ghép bằng `npm run sprites:poses -- cuu_u_yeu_vuong`. Các dáng còn lại lấy từ bảng 4x4 của bước 3, giữ ở `raw_sprites/cuu_u_yeu_vuong.webp`. Vẽ lại ảnh thì xem lại `cuuUWalk` trong `scripts/build-pose-sheet.mjs`, vì nó xếp lại tay theo đúng hai ảnh hiện tại.
+
+Ảnh thường: đính kèm `demon-king-reference.png` rồi `demon-king-walk-poses.png`.
+
+```
+Image 1 shows one demon king in two forms: normal (left) and enraged (right).
+Image 2 is a pose guide with 8 numbered poses of one looping, slow, heavy walk.
+Draw the NORMAL form (left) in the 8 poses of Image 2, as one game sprite sheet.
+
+LAYOUT: wide 16:9 image, 4 columns x 2 rows, 8 equal cells, same order and same position inside each cell as Image 2. One full-body character per cell, same scale in every cell, with empty space around him. Horns, mane, claws and cape never touch or cross a cell edge.
+
+POSES: copy the legs and arms of each pose exactly. Red = the arm and leg nearest the viewer. Blue = the arm and leg farthest away, drawn slightly darker. In poses 1 to 4 the near leg is on the ground and moves backward while the far leg is lifted and swings forward. In poses 5 to 8 the legs swap roles. All 8 leg positions must be clearly different. The arms swing opposite to the legs. The head stays level, eyes forward. The cape and mane sway only a little. Copy only the poses from the guide, not its thin body, colors, numbers or ground lines.
+
+CHARACTER: exactly the same as the left figure of Image 1 in all 8 cells: same huge heavy build, dark crimson face, two ribbed horns, small gold crown with a red gem, long ash-white mane, black-purple armor with gold trim, spiked shoulders, skull belt, round red core in the chest, tattered crimson cape and waist cloth. The waist cloth is short, so both legs are always clearly visible. Body in three-quarter view, facing RIGHT in every cell.
+
+STYLE: same drawing style as Image 1: crisp dark outlines, cel shading, same colors.
+
+BACKGROUND: one flat pure green #00FF00 everywhere, including between the legs and arms. No green on the character. No aura, fire, smoke, shadow, ground, dust, motion lines, text, numbers or grid lines.
+```
+
+Ảnh nổi giận: nhắn tiếp, không đính kèm thêm.
+
+```
+Now draw the ENRAGED form (the right figure of Image 1) in the same 8 poses. Keep the same layout, the same scale, the same position in each cell and exactly the same legs and arms as the sheet you just made. Only change what makes him enraged: glowing red-orange cracks on the armor and arms, brighter white-hot chest core and eyes, red tips on the mane, mouth open in a snarl. Same flat pure green #00FF00 background, no aura, fire, smoke, shadow, text or numbers.
+```
+
 ## Khi ảnh chưa đạt
 
 Gửi tiếp một trong các câu này, thay vì viết lại từ đầu.

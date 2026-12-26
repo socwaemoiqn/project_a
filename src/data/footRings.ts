@@ -1,0 +1,53 @@
+/**
+ * @file Vòng sáng dưới chân: bảng các kiểu vòng (`FOOT_RING_STYLES`) và nhân vật, boss, người trong thôn nào dùng vòng nào.
+ * Hình của từng kiểu vẽ ở src/engine/entities/FootRing.ts. Ai hiện vòng: `ModularCharacterRig` (người chơi), `EnemyRenderer` (boss),
+ * `VillageScene` (người trong thôn). Thêm mã nhân vật, boss hay NPC mới mà quên khai báo vòng thì TypeScript báo lỗi ở đây.
+ */
+import type { PresetId } from './characterConfig';
+import type { BossId } from './enemies';
+import type { NpcId } from './story';
+
+/** Mã của kiểu vòng. Kiểu mới: thêm mã, một mục trong `FOOT_RING_STYLES` và cách vẽ trong `PAINTERS` của FootRing.ts. */
+export type FootRingStyleId = 'plain';
+
+export interface FootRingStyle {
+  /** Độ đậm trung bình, và phần sáng lên tối đi quanh mức đó. */
+  opacity: number;
+  pulse: number;
+  /** Nhịp sáng tối, radian mỗi giây. */
+  pulseSpeed: number;
+  /** Tốc độ xoay, radian mỗi giây. 0 là đứng yên. */
+  spin: number;
+}
+
+export const FOOT_RING_STYLES: Readonly<Record<FootRingStyleId, FootRingStyle>> = {
+  plain: { opacity: 0.6, pulse: 0.15, pulseSpeed: 3, spin: 0 },
+};
+
+export interface FootRingSpec {
+  style: FootRingStyleId;
+  /** Từ tâm tới nét vòng, theo đơn vị world. Vừa ôm hai bàn chân, không to bằng vùng cảnh báo của đòn đánh. */
+  radius: number;
+  /** Không dùng đỏ hoặc cam đỏ, vì đó là màu vùng cảnh báo. */
+  color: number;
+}
+
+/** Vòng của người chơi. Màu lấy từ `guardColor` của nhân vật. */
+export const PRESET_FOOT_RINGS: Readonly<Record<PresetId, Omit<FootRingSpec, 'color'>>> = {
+  swordCultivator: { style: 'plain', radius: 0.59 },
+  spellCultivator: { style: 'plain', radius: 0.59 },
+  phamNhan: { style: 'plain', radius: 0.59 },
+  bachBao: { style: 'plain', radius: 0.59 },
+  hacBao: { style: 'plain', radius: 0.59 },
+};
+
+/** Boss bay như Thanh Mộc Giao Long thì vòng nằm trên sàn, ngay dưới đầu. */
+export const BOSS_FOOT_RINGS: Readonly<Record<BossId, FootRingSpec>> = {
+  yeu_lang_vuong: { style: 'plain', radius: 1.5, color: 0x8fc7ff },
+  cuu_u_yeu_vuong: { style: 'plain', radius: 1.4, color: 0xb06bff },
+  thanh_moc_giao_long: { style: 'plain', radius: 1.25, color: 0x3fe0a0 },
+};
+
+export const NPC_FOOT_RINGS: Readonly<Record<NpcId, FootRingSpec>> = {
+  father: { style: 'plain', radius: 0.62, color: 0xffe2a8 },
+};

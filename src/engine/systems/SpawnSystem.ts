@@ -131,14 +131,15 @@ export class SpawnSystem implements GameSystem {
       const standoff = enemy.isInside ? enemy.definition.keepDistance ?? 0 : 0;
       enemy.steer(dt, x, z, Math.max(playerRadius + enemy.radius, standoff));
       // Quái đang tan biến không còn cản đường và không trúng đòn nữa.
-      if (enemy.isAlive) grid.insert(i, enemy.position.x, enemy.position.z);
+      if (enemy.isAlive && enemy.serpent) grid.insertWide(i);
+      else if (enemy.isAlive) grid.insert(i, enemy.position.x, enemy.position.z);
     }
     this.separate(dt);
     for (let i = 0; i < active.length; i++) {
       const enemy = active[i];
       // Đang lướt thì người chơi xuyên qua bầy; lướt xong quái mới bị đẩy ra.
-      if (enemy.isAlive && !enemy.isCharging && !player.isDashing) this.keepOutOfPlayer(enemy);
-      this.collide(enemy, dt);
+      if (enemy.isAlive && !enemy.passesThrough && !player.isDashing) this.keepOutOfPlayer(enemy);
+      if (!enemy.serpent) this.collide(enemy, dt);
       enemy.updateVisuals(dt, enemy.isInside ? 0 : arena.wallHop(enemy.position.x, enemy.position.z, enemy.radius));
     }
   }
@@ -250,13 +251,13 @@ export class SpawnSystem implements GameSystem {
     for (let i = 0; i < active.length; i++) active[i].crowding = 0;
     for (let i = 0; i < active.length; i++) {
       const a = active[i];
-      if (!a.isAlive || a.isCharging) continue;
+      if (!a.isAlive || a.passesThrough) continue;
       const count = grid.query(a.position.x, a.position.z, a.radius + MAX_ENEMY_RADIUS, this.neighbors);
       for (let n = 0; n < count; n++) {
         const j = this.neighbors[n];
         if (j <= i) continue; // Mỗi cặp chỉ xét một lần.
         const b = active[j];
-        if (b.isCharging || (a.isFrozen && b.isFrozen)) continue;
+        if (b.passesThrough || (a.isFrozen && b.isFrozen)) continue;
         let dx = b.position.x - a.position.x;
         let dz = b.position.z - a.position.z;
         const minimum = a.radius + b.radius;

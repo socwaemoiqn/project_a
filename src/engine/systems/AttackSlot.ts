@@ -21,7 +21,9 @@ export class AttackSlot {
   /** Con quái thật đứng sau đòn này. Khác `enemy` khi `enemy` chỉ là cái bóng ra đòn thay, xem `Enemy.echo`. */
   owner: Enemy | null = null;
   hasHit = false;
+  lockedAt = -1;
   volleys = 0;
+  since = 0;
   /** Các vùng cảnh báo đã hiện, theo thứ tự hiện. */
   readonly warnings: Telegraph[] = [];
 
@@ -38,7 +40,8 @@ export class AttackSlot {
     this.enemy = enemy;
     this.owner = owner;
     this.hasHit = false;
-    this.volleys = 0;
+    this.lockedAt = -1;
+    this.volleys = this.since = 0;
     behavior.warn(this as EnemyAttack, special);
     context.onWarning(special);
   }
@@ -59,6 +62,7 @@ export class AttackSlot {
     let isDone: boolean;
     if (enemy.specialPhase === 'WINDUP') {
       this.setProgress(enemy.specialTime / special.windup);
+      behavior.prepare?.(attack, special, context);
       if (enemy.specialTime < special.windup) return;
       this.hideWarnings();
       isDone = behavior.strike(attack, special, context);
@@ -74,6 +78,14 @@ export class AttackSlot {
 
   warnLane(x: number, z: number, directionX: number, directionZ: number, length: number, width: number): void {
     this.takeTelegraph().showLane(x, z, directionX, directionZ, length, width);
+  }
+
+  warnRing(x: number, z: number, radius: number, inner: number): void {
+    this.takeTelegraph().showRing(x, z, radius, inner);
+  }
+
+  warnSector(x: number, z: number, radius: number, inner: number, angle: number, halfArc: number): void {
+    this.takeTelegraph().showSector(x, z, radius, inner, angle, halfArc);
   }
 
   private setProgress(progress: number): void {

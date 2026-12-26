@@ -139,6 +139,8 @@ const BLEND_TIME: Readonly<Record<CharacterState, number>> = {
 };
 
 const BLOCK_RAISE_TIME = 0.12;
+/** Bị choáng thì động tác trúng đòn đứng lại ở phần này cho tới gần hết. */
+const STAGGER_HOLD = 0.5;
 /** Rung khi đỡ trúng đòn, chỉ cho sprite sheet: biên độ (pixel hình vẽ) và tốc độ (radian mỗi giây). */
 const SHEET_BLOCK_SHAKE = { amount: 1.6, speed: 85 };
 /** Pha bước chân lúc bàn chân đầu tiên chạm đất. Frame đầu của MOVE bắt đầu đúng tại đây. */
@@ -174,6 +176,8 @@ export class CharacterAnimator {
   private leanAmount = 0;
   private isBlockHeld = false;
   private hasFiredEvent = false;
+  /** Lần trúng đòn này làm choáng bao lâu, 0 là chỉ khựng như thường. */
+  private staggerTime = 0;
   private step: 0 | 1 = 1;
   private cast: CastKind = 'slam';
   private hold: 'NONE' | 'PENDING' | 'HOLDING' = 'NONE';
@@ -195,6 +199,11 @@ export class CharacterAnimator {
     return this.cast;
   }
 
+  /** Đang bị choáng, chưa làm gì được. */
+  get isStaggered(): boolean {
+    return this.current === 'HIT' && this.staggerTime > 0;
+  }
+
   /** Tiến trình 0..1 của trạng thái hiện tại. Trạng thái lặp trả về vị trí trong chu kỳ. */
   get progress(): number {
     switch (this.current) {
@@ -206,6 +215,12 @@ export class CharacterAnimator {
         return this.sub === 'BLOCK_IMPACT'
           ? this.impactTime / ANIMATION_TIMING.blockImpact.duration
           : Math.min(1, this.time / BLOCK_RAISE_TIME);
+      case 'HIT': {
+        const { duration } = ANIMATION_TIMING.hit;
+        // Ngã ra, giữ nguyên dáng đó, rồi mới gượng dậy. Không choáng thì hai vế trùng nhau.
+        const recovering = duration - (this.duration - this.time);
+        return Math.min(1, Math.max(Math.min(this.time, duration * STAGGER_HOLD), recovering) / duration);
+      }
       default:
         return Math.min(1, this.time / this.duration);
     }
@@ -284,8 +299,16 @@ export class CharacterAnimator {
       return 'BLOCK_IMPACT';
     }
     this.setCombo(0);
+    this.staggerTime = 0;
     this.enter('HIT');
     return 'HIT';
+  }
+
+  /** Choáng `seconds` giây: ngắt mọi trạng thái, kể cả đang đỡ. */
+  stagger(seconds: number): void {
+    this.setCombo(0);
+    this.staggerTime = seconds;
+    this.enter('HIT');
   }
 
   /** Về IDLE ngay lập tức, bỏ qua ưu tiên (đổi preset, inspector). */
@@ -327,7 +350,7 @@ export class CharacterAnimator {
       case 'CAST_SKILL':
         return ANIMATION_TIMING.cast.duration;
       case 'HIT':
-        return ANIMATION_TIMING.hit.duration;
+        return Math.max(ANIMATION_TIMING.hit.duration, this.staggerTime);
       default:
         return Infinity;
     }

@@ -1,16 +1,19 @@
 /**
- * @file Vẽ cả bầy quái và boss, mỗi loại một `InstancedMesh`, cùng bóng tiếp xúc dưới chân.
+ * @file Vẽ cả bầy quái và boss, mỗi loại một `InstancedMesh`, cùng bóng tiếp xúc dưới chân và vòng sáng dưới chân boss (`FootRing`).
  * Chỉ đọc trạng thái từ `Enemy`. Hình lấy từ enemyArt; stencil phối hợp với `CharacterPartsFactory` để hiện bóng người chơi bị che.
  */
 import * as THREE from 'three';
-import { ENEMIES, ENEMY_IDS, type EnemyId } from '../../data/enemies';
+import type { ChampionId, EnemyLook } from '../../data/champions';
+import { ENEMIES, type BossId, type EnemyId } from '../../data/enemies';
 import type { EnemySprite } from '../../data/enemySprites';
+import { BOSS_FOOT_RINGS } from '../../data/footRings';
 import { ENEMY_STENCIL } from '../character/CharacterPartsFactory';
-import type { AssetRegistry } from '../core/AssetRegistry';
+import type { AssetRegistry, PartAsset } from '../core/AssetRegistry';
 import type { Enemy } from './Enemy';
 import { EnemyHealthBars } from './EnemyHealthBars';
-import { enemyKey } from './enemyArt';
+import { baseOfLook, ENEMY_LOOKS, enemyKey } from './enemyArt';
 import { poseFrame } from './enemyPose';
+import { FootRing } from './FootRing';
 
 /** Độ đậm của bóng tiếp xúc dưới chân. */
 const BLOB_OPACITY = 0.42;
@@ -47,10 +50,13 @@ const FRAGMENT_FROZEN = /* glsl */ `
 
 /** Tinh anh có viền sáng: nét viền tối ngoài cùng của hình được tô thành màu này. */
 const RIM_COLOR = 0xffc93d;
+/** Viền dày một pixel của hình pixel, hoặc phần này của bề ngang ô nếu là ảnh vẽ (nét nhỏ hơn nhiều, một điểm ảnh thì không thấy). */
+const RIM_SHARE = 0.01;
+const rimWidthOf = ({ texture, columns, sprite }: PartAsset): number => (sprite ? ((texture.image as HTMLImageElement).width / columns) * RIM_SHARE : 1);
 /** Điểm ảnh đặc có ít nhất một bên trong suốt là nét viền. Hình pixel art chừa viền trống nên không chạm sang frame bên. */
 const FRAGMENT_RIM = /* glsl */ `
   if (mod(vRim, 2.0) > 0.5) {
-    vec2 texel = 1.0 / vec2(textureSize(map, 0));
+    vec2 texel = uRimWidth / vec2(textureSize(map, 0));
     float inner = min(
       min(texture2D(map, vMapUv + vec2(texel.x, 0.0)).a, texture2D(map, vMapUv - vec2(texel.x, 0.0)).a),
       min(texture2D(map, vMapUv + vec2(0.0, texel.y)).a, texture2D(map, vMapUv - vec2(0.0, texel.y)).a)
@@ -70,6 +76,8 @@ interface Batch {
   rim: THREE.InstancedBufferAttribute;
   /** Số cột và số hàng của ảnh. */
   grid: THREE.IUniform<THREE.Vector2>;
+  /** Viền sáng của tinh anh dày bao nhiêu điểm ảnh của tấm hình. */
+  rimWidth: THREE.IUniform<number>;
   /** Bảng dáng của ảnh vẽ. Hình pixel không có, nên chỉ lặp qua các ô. */
   sheet: EnemySprite | undefined;
   count: number;
@@ -77,15 +85,29 @@ interface Batch {
   top: number;
 }
 
+/** Vòng của một loại boss, và con đang đứng trên đó, tìm lại mỗi frame. */
+interface RingSlot {
+  id: BossId;
+  ring: FootRing;
+  owner: Enemy | null;
+}
+
 /**
- * Vẽ cả bầy quái: mỗi loại một `InstancedMesh`, nên số draw call không tăng theo số quái. Vẫn giữ khuôn mẫu 2.5D
+ * Vẽ cả bầy quái: mỗi bộ hình (loại quái, hoặc tinh anh có hình riêng) một `InstancedMesh`, nên số draw call không tăng theo số quái. Vẫn giữ khuôn mẫu 2.5D
  * của nhân vật: tấm phẳng hướng về camera, `alphaTest` và `customDepthMaterial` cho bóng đổ đúng dáng.
  * Lật mặt bằng UV chứ không bằng scale âm, để chiều tam giác và ánh sáng không đổi.
  */
 export class EnemyRenderer {
   readonly group = new THREE.Group();
 
-  private readonly batches: Record<EnemyId, Batch>;
+  /** Tinh anh chỉ có mục khi có hình riêng, không thì vẽ chung với con gốc. */
+  private readonly batches: Record<EnemyId, Batch> & Partial<Record<ChampionId, Batch>>;
+  /** Mọi batch ở trên, để lặp mỗi frame. */
+  private readonly batchList: readonly Batch[];
+  /** Vòng sáng dưới chân boss, mỗi loại boss một cái. */
+  private readonly rings = (Object.keys(BOSS_FOOT_RINGS) as BossId[]).map((id): RingSlot => (
+    { id, ring: new FootRing(BOSS_FOOT_RINGS[id]), owner: null }
+  ));
   private readonly blobs: THREE.InstancedMesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   private readonly healthBars: EnemyHealthBars;
   private readonly stopListening: () => void;
@@ -99,7 +121,8 @@ export class EnemyRenderer {
 
   constructor(private readonly assets: AssetRegistry, capacity: number) {
     this.group.name = 'enemies';
-    this.batches = Object.fromEntries(ENEMY_IDS.map((id) => [id, this.createBatch(id, capacity)])) as Record<EnemyId, Batch>;
+    this.batches = Object.fromEntries(ENEMY_LOOKS.map((id) => [id, this.createBatch(id, capacity)])) as typeof this.batches;
+    this.batchList = Object.values(this.batches);
     this.blobs = new THREE.InstancedMesh(
       new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({
@@ -112,18 +135,29 @@ export class EnemyRenderer {
     this.blobs.count = 0;
     this.healthBars = new EnemyHealthBars(capacity);
     this.group.add(this.blobs, this.healthBars.mesh);
+    for (const { ring } of this.rings) {
+      ring.hide();
+      this.group.add(ring.mesh);
+    }
     this.stopListening = assets.onChange((key) => {
-      for (const id of ENEMY_IDS) if (enemyKey(id) === key) this.applyAsset(id);
+      for (const id of ENEMY_LOOKS) if (enemyKey(id) === key) this.applyAsset(id);
     });
   }
 
   /** Chép trạng thái hiển thị của mọi con vào instance buffer. Gọi mỗi frame. */
-  update(enemies: readonly Enemy[], billboard: THREE.Quaternion): void {
-    for (const id of ENEMY_IDS) this.batches[id].count = 0;
+  update(dt: number, enemies: readonly Enemy[], billboard: THREE.Quaternion): void {
+    for (const slot of this.rings) slot.owner = null;
+    for (const batch of this.batchList) batch.count = 0;
     this.healthBars.begin();
     for (let i = 0; i < enemies.length; i++) {
       const enemy = enemies[i];
-      const batch = this.batches[enemy.id];
+      if (enemy.isBoss) for (const slot of this.rings) if (slot.id === enemy.id) slot.owner = enemy;
+      // Con rồng có hình riêng do `SerpentDragon` vẽ, kể cả bóng.
+      if (enemy.serpent?.isDrawn) {
+        this.blobs.setMatrixAt(i, this.matrix.makeScale(0, 0, 0));
+        continue;
+      }
+      const batch = (enemy.championId && this.batches[enemy.championId]) || this.batches[enemy.id];
       const slot = batch.count++;
       const { x, z } = enemy.position;
       this.position.set(x, enemy.lift, z);
@@ -147,8 +181,7 @@ export class EnemyRenderer {
       this.scale.set(size, 1, size * 0.6);
       this.blobs.setMatrixAt(i, this.matrix.compose(this.position, this.identity, this.scale));
     }
-    for (const id of ENEMY_IDS) {
-      const { mesh, sprite, rim, count } = this.batches[id];
+    for (const { mesh, sprite, rim, count } of this.batchList) {
       mesh.count = count;
       mesh.instanceMatrix.needsUpdate = true;
       sprite.needsUpdate = rim.needsUpdate = true;
@@ -156,30 +189,32 @@ export class EnemyRenderer {
     this.healthBars.end();
     this.blobs.count = enemies.length;
     this.blobs.instanceMatrix.needsUpdate = true;
+    for (const slot of this.rings) placeRing(slot, dt);
   }
 
   /** Texture của quái thuộc về `AssetRegistry`, nên không dispose ở đây. */
   dispose(): void {
     this.stopListening();
     this.group.removeFromParent();
-    for (const id of ENEMY_IDS) {
-      const { mesh } = this.batches[id];
+    for (const { mesh } of this.batchList) {
       mesh.dispose();
       mesh.geometry.dispose();
       mesh.material.dispose();
       mesh.customDepthMaterial.dispose();
     }
     this.healthBars.dispose();
+    for (const { ring } of this.rings) ring.dispose();
     this.blobs.dispose();
     this.blobs.geometry.dispose();
     this.blobs.material.map?.dispose();
     this.blobs.material.dispose();
   }
 
-  private createBatch(id: EnemyId, capacity: number): Batch {
+  private createBatch(id: EnemyLook, capacity: number): Batch {
     const asset = this.assets.get(enemyKey(id));
     const grid = { value: new THREE.Vector2(asset.columns, asset.rows) };
-    const { glow } = ENEMIES[id];
+    const rimWidth = { value: rimWidthOf(asset) };
+    const { glow } = ENEMIES[baseOfLook(id)];
     const material = new THREE.MeshLambertMaterial({
       map: asset.texture, side: THREE.DoubleSide, alphaTest: 0.5, transparent: false,
       // Đánh dấu điểm ảnh đang thấy quái, để bóng nhân vật chỉ hiện xuyên qua quái.
@@ -188,6 +223,7 @@ export class EnemyRenderer {
     material.onBeforeCompile = (shader) => {
       shader.uniforms.uGrid = grid;
       shader.uniforms.uGlow = { value: glow };
+      shader.uniforms.uRimWidth = rimWidth;
       shader.uniforms.uRim = { value: new THREE.Color(RIM_COLOR) };
       shader.uniforms.uFrozen = { value: new THREE.Color(FROZEN_COLOR) };
       injectSprite(shader);
@@ -195,7 +231,7 @@ export class EnemyRenderer {
         .replace('#include <common>', '#include <common>\nattribute float aRim;\nvarying float vRim;')
         .replace('#include <uv_vertex>', '#include <uv_vertex>\nvRim = aRim;');
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform float uGlow;\nuniform vec3 uRim;\nuniform vec3 uFrozen;\nvarying float vRim;')
+        .replace('#include <common>', '#include <common>\nuniform float uGlow;\nuniform float uRimWidth;\nuniform vec3 uRim;\nuniform vec3 uFrozen;\nvarying float vRim;')
         .replace('#include <alphatest_fragment>', `#include <alphatest_fragment>${FRAGMENT_FROZEN}`)
         .replace(
           '#include <emissivemap_fragment>',
@@ -226,17 +262,19 @@ export class EnemyRenderer {
     mesh.count = 0;
     const top = this.placeGeometry(mesh, id);
     this.group.add(mesh);
-    return { mesh, sprite, rim, grid, sheet: asset.sprite, count: 0, top };
+    return { mesh, sprite, rim, grid, rimWidth, sheet: asset.sprite, count: 0, top };
   }
 
   /** Thay hình khi registry có asset mới, ví dụ PNG vừa tải xong. */
-  private applyAsset(id: EnemyId): void {
+  private applyAsset(id: EnemyLook): void {
     const batch = this.batches[id];
+    if (!batch) return;
     const { mesh, grid } = batch;
     const asset = this.assets.get(enemyKey(id));
     mesh.material.map = asset.texture;
     mesh.customDepthMaterial.map = asset.texture;
     grid.value.set(asset.columns, asset.rows);
+    batch.rimWidth.value = rimWidthOf(asset);
     batch.sheet = asset.sprite;
     batch.top = this.placeGeometry(mesh, id);
   }
@@ -245,7 +283,7 @@ export class EnemyRenderer {
    * Đặt bốn đỉnh sao cho pivot của hình nằm đúng gốc toạ độ.
    * @returns độ cao của cạnh trên
    */
-  private placeGeometry(mesh: EnemyMesh, id: EnemyId): number {
+  private placeGeometry(mesh: EnemyMesh, id: EnemyLook): number {
     const { width, height, pivotX, pivotY } = this.assets.get(enemyKey(id));
     const { position, uv } = mesh.geometry.attributes;
     for (let i = 0; i < position.count; i++) {
@@ -264,6 +302,17 @@ function injectSprite(shader: { vertexShader: string; fragmentShader: string }):
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', `#include <common>\n${FRAGMENT_PARS}`)
     .replace('#include <map_fragment>', `#include <map_fragment>\n${FRAGMENT_DISSOLVE}`);
+}
+
+/** Đặt vòng dưới chân boss. Còn đang rơi xuống, đang lặn dưới sàn hoặc đã chết thì vòng mờ đi. */
+function placeRing({ ring, owner }: RingSlot, dt: number): void {
+  if (!owner) {
+    ring.hide();
+    return;
+  }
+  ring.mesh.position.x = owner.position.x;
+  ring.mesh.position.z = owner.position.z;
+  ring.update(dt, owner.isAlive && !owner.isDropping && !owner.serpent?.isDiving);
 }
 
 /** Đốm tròn mờ dần ra mép, dùng làm bóng tiếp xúc. Bên gọi tự dispose. */

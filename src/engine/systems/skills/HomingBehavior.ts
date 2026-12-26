@@ -128,7 +128,7 @@ export class HomingBehavior extends FlyingBehavior<HomingLevel, HomingSkill> {
   private steer(soul: Projectile, dt: number): void {
     const target = this.chasing.get(soul);
     if (!target) return;
-    const wanted = Math.atan2(target.position.z - soul.position.z, target.position.x - soul.position.x);
+    const wanted = this.context.combat.angleTo(target, soul.position.x, soul.position.z);
     const angle = Math.atan2(soul.directionZ, soul.directionX);
     const turn = Math.atan2(Math.sin(wanted - angle), Math.cos(wanted - angle));
     const limit = this.skill.turnRate * dt;

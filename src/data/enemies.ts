@@ -2,6 +2,7 @@
  * @file Kiểu dữ liệu và khuôn kiểm tra của quái và boss, cùng các hằng số chung của bầy (`HORDE`, `HORDE_COMBAT`, `PHASE_DEFAULTS`).
  * Số liệu từng con nằm ở enemies.json. Được dùng bởi `Enemy`, `SpawnSystem`, `EnemyAttackSystem`, `BossSystem` và `DifficultySystem`.
  */
+import { DAMAGE_ELEMENTS, type DamageElement } from './elements';
 import { RANK_GROWTH, WAVE_RULES, type EnemyRank } from './difficulty';
 import raw from './enemies.json';
 import {
@@ -15,14 +16,18 @@ import {
  * Số liệu từng con nằm trong `enemies.json`. File này khai báo ý nghĩa từng trường và khuôn để kiểm tra lúc nạp.
  */
 
-/** Mã của từng loại Yêu Ma, lấy từ `enemies.json`: Âm Hồn, Yêu Lang, Thạch Ma, Độc Chu, Yêu Lang Vương và Cửu U Yêu Vương. */
+/** Mã của từng loại Yêu Ma, lấy từ `enemies.json`: Âm Hồn, Yêu Lang, Thạch Ma, Độc Chu, Yêu Lang Vương, Cửu U Yêu Vương và Thanh Mộc Giao Long. */
 export type EnemyId = keyof typeof raw.enemies;
 /** Boss không ra theo đợt mà do `BossSystem` thả, xem `STAGES`. */
-export type BossId = Extract<EnemyId, 'yeu_lang_vuong' | 'cuu_u_yeu_vuong'>;
+export type BossId = Extract<EnemyId, 'yeu_lang_vuong' | 'cuu_u_yeu_vuong' | 'thanh_moc_giao_long'>;
 /** Quái ra theo đợt. Màn nào có con nào thì khai báo ở `enemies` trong `STAGES`. */
 export type MinionId = Exclude<EnemyId, BossId>;
 
-const SOUNDS = ['pounce', 'quake', 'bossDash', 'bloodShot', 'spit'] as const;
+const ROARS = ['bossRoar', 'serpentRoar'] as const;
+/** Tiếng gầm lúc ra sân, nổi giận và chết, là tên trong `AudioSFX`. */
+export type RoarSound = (typeof ROARS)[number];
+
+const SOUNDS = ['pounce', 'quake', 'bossDash', 'bloodShot', 'spit', 'serpentRoar', 'thunder'] as const;
 
 /** Tiếng khi tung đòn, là tên trong `AudioSFX`. */
 export type AttackSound = (typeof SOUNDS)[number];
@@ -51,6 +56,8 @@ interface SpecialBase {
    * rộng, để người chơi luôn còn chỗ né. Phải chờ thì con quái cứ áp sát, tới lúc trống mới ra đòn.
    */
   isExclusive?: boolean;
+  /** Tuyệt kỹ: HUD báo khi giai đoạn mở đầu bằng đòn này, và Định Thân Thuật không giữ được giữa chừng. */
+  isUltimate?: boolean;
   sound: AttackSound;
   /** Màn hình rung bao nhiêu khi tung đòn, 0..1. Bỏ trống là không rung. */
   shake?: number;
@@ -114,10 +121,127 @@ interface BarrageShape {
 }
 
 /**
- * Đòn riêng của một loại quái: `pounce` lao thẳng theo làn, `slam` dậm đất quanh mình, `nova` bắn đạn toả tròn, `bolt` bắn
- * thẳng về phía người chơi, `barrage` cho nổ các vòng quanh người chơi.
+ * Bàn Long Tỏa: bay vòng quanh người chơi trong lúc lấy đà, rồi khoá tâm vòng và siết thân thành tường. Hết `closeTime` thì nổ ở
+ * giữa. Thân dài hữu hạn nên vòng luôn có khe hở giữa đầu và đuôi, hẹp dần khi siết.
  */
-export type EnemySpecial = SpecialBase & (PounceShape | SlamShape | NovaShape | BoltShape | BarrageShape);
+interface CoilShape {
+  kind: 'coil';
+  /** Bán kính vòng lúc bắt đầu và lúc siết xong. */
+  radius: number;
+  closeRadius: number;
+  closeTime: number;
+  blastRadius: number;
+  /** Sau cú nổ giữa thì vành ngoài, từ `blastRadius` tới `ringRadius`, nổ tiếp sau `ringDelay` giây. */
+  ringRadius: number;
+  ringDelay: number;
+}
+
+/** Thần Long Bãi Vĩ: quật đuôi quét một hình quạt rộng về phía người chơi. Đứng sát đầu rồng hoặc ngoài tầm đuôi thì an toàn. */
+interface TailSweepShape {
+  kind: 'tailSweep';
+  /** Góc của cả hình quạt, radian. */
+  arc: number;
+  /** Trong bán kính này quanh đầu rồng thì đuôi không quét tới. */
+  safeRadius: number;
+  sweepTime: number;
+  /** Quật xong thì báo trước chừng này giây rồi quật ngược lại. */
+  returnDelay: number;
+}
+
+/**
+ * Tiềm Uyên: lặn xuống sàn trong lúc lấy đà, bóng đuổi theo người chơi `huntTime` giây rồi khoá chỗ, báo trước `fuse` giây và vọt
+ * lên `leaps` lần liên tiếp, mỗi lần bay `leapTime` giây và xa tối đa `leapDistance`, nhắm vào chỗ người chơi sẽ tới sau `lead` giây nếu
+ * cứ chạy tiếp. Chỗ vọt lên và mọi chỗ cắm xuống đều nổ.
+ */
+interface DiveShape {
+  kind: 'dive';
+  huntTime: number;
+  fuse: number;
+  radius: number;
+  leapTime: number;
+  leapDistance: number;
+  leaps: number;
+  lead: number;
+}
+
+/**
+ * Long Uy Chấn Thiên: sóng gầm phủ cả sân, không né được, chỉ đỡ hoàn hảo mới thoát (xem `IncomingHit.crush`). Tiếng gầm bật ra lúc hết
+ * `windup`, sóng tới người chơi sau `travel` giây. `EnemyAttackSystem` bỏ lượt đòn này khi linh lực còn dưới `minGuard`.
+ */
+interface GuardCrushShape {
+  kind: 'guardCrush';
+  travel: number;
+  /** Choáng bao lâu khi không đỡ hoàn hảo. */
+  stun: number;
+  /** Phần linh lực, 0..1. */
+  minGuard: number;
+}
+
+/**
+ * Long Châu Dẫn Lôi: nhả Long Châu xuống gần người chơi, chạm sàn thì nổ trong `landRadius`. Rồng bay vòng bán kính `ring` quanh nó, và một tia sét
+ * đi qua đầu rồng và Long Châu, dài từ mép này sang mép kia của sân, sẽ quét theo. Đánh vỡ Long Châu thì rồng choáng `stun` giây; không vỡ thì cuối đòn nó nổ.
+ */
+interface OrbLinkShape {
+  kind: 'orbLink';
+  landRadius: number;
+  ring: number;
+  /** Tốc độ bay của đầu rồng, quyết định tia sét quét nhanh hay chậm. */
+  pace: number;
+  /** Bay nhanh dần, tới cuối đòn thì nhanh gấp chừng này lần. */
+  speedUp: number;
+  /** Tia sét chỉ báo trước trong chừng này giây đầu, chưa gây sát thương. */
+  arm: number;
+  /** Từ lúc Long Châu chạm sàn tới lúc nổ. */
+  duration: number;
+  /** Hết phần này của `duration` thì rồng quay đầu, quét ngược chiều. Trong `turnTime` giây đó tia sét yếu đi, không gây sát thương. */
+  turnAt: number;
+  turnTime: number;
+  /** Nửa bề rộng của tia sét. */
+  halfWidth: number;
+  /** Trúng tia sét rồi thì chừng này giây sau mới trúng tiếp. */
+  hitGap: number;
+  /** Cứ `pulseGap` giây Long Châu phóng một vòng điện quanh nó, báo trước `pulseFuse` giây, để không ai đứng yên một chỗ mà chém. */
+  pulseGap: number;
+  pulseFuse: number;
+  pulseRadius: number;
+  /** Máu của Long Châu, là phần máu tối đa của con quái. */
+  orbHp: number;
+  stun: number;
+  /** Cú nổ cuối đòn, báo trước `fuse` giây. */
+  blastRadius: number;
+  fuse: number;
+}
+
+/**
+ * Cửu Thiên Giáng Long: bay khuất vào mây, rồi cả thân lao cắt qua sân `passes` lượt theo các làn báo đỏ. Làn bám theo người chơi (đón trước `lead` giây),
+ * và khoá lại khi còn `lock` giây nữa thì đầu rồng tới chỗ họ, đủ ngắn để đi bộ không kịp ra. Mỗi lượt báo trước `fuse` giây, lượt sau ngắn hơn (nhân `quicken`) và bay nhanh hơn. Lượt cuối đâm xuống giữa làn rồi nổ. Xong thì kiệt sức `rest` giây.
+ * Lượt sau chỉ báo khi đầu rồng của lượt trước đã ra khỏi sân, nên `fuse` phải đủ cho phần thân còn lại bay ra và đầu lấy đà:
+ * `(chiều dài thân + runUp) / speed`.
+ */
+interface SkyFallShape {
+  kind: 'skyFall';
+  passes: number;
+  fuse: number;
+  quicken: number;
+  lock: number;
+  width: number;
+  speed: number;
+  lead: number;
+  /** Mỗi lượt, trừ lượt cuối, để lại một vệt sét rộng `trailWidth` giữa làn trong `trailTime` giây. */
+  trailTime: number;
+  trailWidth: number;
+  trailDamage: number;
+  /** Vòng nổ của cú đâm cuối, báo trước `crashFuse` giây từ lúc đầu rồng vào làn. */
+  crashRadius: number;
+  crashFuse: number;
+  rest: number;
+}
+
+/**
+ * Đòn riêng của một loại quái: `pounce` lao thẳng theo làn, `slam` dậm đất quanh mình, `nova` bắn đạn toả tròn, `bolt` bắn
+ * thẳng về phía người chơi, `barrage` cho nổ các vòng quanh người chơi. `coil`, `tailSweep`, `dive`, `guardCrush`, `orbLink` và `skyFall` chỉ dành cho con có `isSerpent`.
+ */
+export type EnemySpecial = SpecialBase & (PounceShape | SlamShape | NovaShape | BoltShape | BarrageShape | CoilShape | TailSweepShape | DiveShape | GuardCrushShape | OrbLinkShape | SkyFallShape);
 export type SpecialKind = EnemySpecial['kind'];
 
 /** Tuyệt kỹ tối thượng: ngay sau tiếng gầm, tung liên tục các đòn đang có, chọn ngẫu nhiên và cho chồng lên nhau. */
@@ -199,6 +323,12 @@ export interface EnemyDefinition {
    * bị đánh liên tục, vì kỹ năng thường đánh dày hơn thời gian khựng nên nếu không nó sẽ đứng im cả trận.
    */
   isSteadfast?: boolean;
+  /** Thân dài bay lượn: `SerpentFlight` lái, trúng đòn trên cả thân, chỉ cái đầu gây sát thương khi chạm. Đường bay ở serpentDragon.ts. */
+  isSerpent?: boolean;
+  /** Không nhận sát thương thuộc các hệ này, xem elements.ts. */
+  immunities?: readonly DamageElement[];
+  /** Bỏ trống là `bossRoar`. */
+  roar?: RoarSound;
   /** Khi chen nhau, con nặng hơn đẩy con nhẹ ra. */
   mass: number;
   /** Độ cao bay lơ lửng so với mặt sàn. 0 là đi bộ. */
@@ -218,7 +348,7 @@ export interface EnemyDefinition {
 /** Các trường mọi kiểu đòn đều có. */
 const base = {
   minRange: atLeastZero, maxRange: optional(positive, Infinity), windup: positive, damage: positive, knockback: atLeastZero,
-  cooldown: positive, breakStun: atLeastZero, isMajor: optional(flag), isExclusive: optional(flag), sound: oneOf(...SOUNDS), shake: optional(ratio),
+  cooldown: positive, breakStun: atLeastZero, isMajor: optional(flag), isExclusive: optional(flag), isUltimate: optional(flag), sound: oneOf(...SOUNDS), shake: optional(ratio),
 };
 
 /** Khuôn của một đòn riêng, dùng chung với champions.json. */
@@ -237,6 +367,28 @@ export const SPECIAL = variants<EnemySpecial, 'kind'>('kind', {
   barrage: object<SpecialBase & BarrageShape>({
     ...base, kind: oneOf('barrage'), count, interval: positive, fuse: positive, radius: positive, scatter: atLeastZero,
   }),
+  coil: object<SpecialBase & CoilShape>({
+    ...base, kind: oneOf('coil'), radius: positive, closeRadius: positive, closeTime: positive, blastRadius: positive,
+    ringRadius: positive, ringDelay: positive,
+  }),
+  tailSweep: object<SpecialBase & TailSweepShape>({
+    ...base, kind: oneOf('tailSweep'), arc: positive, safeRadius: atLeastZero, sweepTime: positive, returnDelay: positive,
+  }),
+  dive: object<SpecialBase & DiveShape>({
+    ...base, kind: oneOf('dive'), huntTime: positive, fuse: positive, radius: positive, leapTime: positive, leapDistance: positive,
+    leaps: count, lead: atLeastZero,
+  }),
+  guardCrush: object<SpecialBase & GuardCrushShape>({
+    ...base, kind: oneOf('guardCrush'), travel: positive, stun: positive, minGuard: ratio,
+  }),
+  orbLink: object<SpecialBase & OrbLinkShape>({
+    ...base, kind: oneOf('orbLink'), landRadius: positive, ring: positive, pace: positive, speedUp: positive, arm: positive, duration: positive, turnAt: ratio, turnTime: positive,
+    halfWidth: positive, hitGap: positive, pulseGap: positive, pulseFuse: positive, pulseRadius: positive, orbHp: ratio, stun: positive, blastRadius: positive, fuse: positive,
+  }),
+  skyFall: object<SpecialBase & SkyFallShape>({
+    ...base, kind: oneOf('skyFall'), passes: count, fuse: positive, quicken: ratio, lock: positive, width: positive, speed: positive, lead: atLeastZero,
+    trailTime: positive, trailWidth: positive, trailDamage: positive, crashRadius: positive, crashFuse: positive, rest: positive,
+  }),
 });
 
 const PHASE = object<EnemyPhase>({
@@ -252,7 +404,7 @@ const ENEMY = object<EnemyDefinition>({
   maxHp: positive, moveSpeed: positive, keepDistance: optional(positive), radius: positive, rank: oneOf(...(Object.keys(RANK_GROWTH) as EnemyRank[])),
   spawn: optional(object<NonNullable<EnemyDefinition['spawn']>>({ from: atLeastZero, share: positive })),
   contactDamage: positive, contactKnockback: atLeastZero, attackInterval: positive, knockbackResistance: ratio,
-  isSteadfast: optional(flag), mass: positive, hover: atLeastZero, glow: ratio, animationFps: positive, color,
+  isSteadfast: optional(flag), isSerpent: optional(flag), immunities: optional(listOf(oneOf(...DAMAGE_ELEMENTS))), roar: optional(oneOf(...ROARS)), mass: positive, hover: atLeastZero, glow: ratio, animationFps: positive, color,
   specials: optional(listOf(SPECIAL)), phases: optional(descendingBy('hpRatio', PHASE)),
 });
 

@@ -80,6 +80,7 @@ spriteSheet: {
 },
 ```
 
+- Nhân vật mới phải có vòng sáng dưới chân: thêm mục vào `PRESET_FOOT_RINGS` trong `src/data/footRings.ts`, theo mục "Vòng sáng dưới chân" của skill `add-game-content`.
 - `flipDefault: true` nếu hình gốc quay mặt sang trái.
 - Không đo hay nhập tay toạ độ chân, tâm người, mũi kiếm: `measureFrames` trong `AssetRegistry.ts` tự đo từ ảnh, trừ những ô `sprites:actions` đã ghi sẵn trong `anchors`.
 - Nhịp frame theo trạng thái đã có trong `CharacterAnimator.spriteFrame`. Không viết animation riêng cho từng ảnh.
@@ -98,5 +99,5 @@ Chỉ cần đọc khi phải sửa code engine.
 
 - [ ] Tăng version và ghi `CHANGELOG.md` theo quy tắc trong `CLAUDE.md`.
 - [ ] `npx tsc --noEmit`, `npm run build`, `npm run check:docs` đạt.
-- [ ] Mở game, chọn nhân vật, xem đứng, chạy, đánh, đỡ, trúng đòn và tung chiêu ở 0.1x, quay cả hai hướng. Chân chạm sàn, người không trượt ngang khi đổi frame, bóng đúng dáng, console không có cảnh báo `AssetRegistry`.
+- [ ] Mở game, chọn nhân vật, xem đứng, chạy, đánh, đỡ, trúng đòn và tung chiêu ở 0.1x, quay cả hai hướng. Chân chạm sàn và nằm giữa vòng sáng, người không trượt ngang khi đổi frame, bóng đúng dáng, console không có cảnh báo `AssetRegistry`.
 - [ ] Báo cáo ngắn: version mới, nhân vật nào dùng ảnh nào, còn chỗ nào chưa sạch. Đính kèm ảnh chụp trong game. Không commit khi chưa được yêu cầu.

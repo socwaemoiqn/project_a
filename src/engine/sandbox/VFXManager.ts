@@ -161,6 +161,10 @@ const SKY_HEIGHT = 6;
 /** Đoá sen của Thanh Liên Trận nở ra rồi tan trong chừng này giây. */
 const PULSE_TIME = 0.55;
 const FLASH_POOL = 5;
+/** Vòng báo nhịp đỡ: bán kính vòng đích dưới chân, vòng ngoài thu vào bao nhiêu mỗi giây, và nửa cạnh của mặt phẳng vẽ. */
+const CUE_RADIUS = 0.75;
+const CUE_SPEED = 2.4;
+const CUE_HALF = 5.4;
 
 /** Cảnh báo đỏ trên sàn cho một nguồn tấn công. Hình dạng tính bằng khoảng cách nên viền luôn đều. */
 export class Telegraph {
@@ -175,9 +179,12 @@ export class Telegraph {
       uniforms: {
         uColor: { value: new THREE.Color(color) },
         uProgress: { value: 0 },
+        uFlash: { value: 0 },
         uSize: { value: new THREE.Vector2(1, 1) },
         uIsCircle: { value: 1 },
         uStrength: { value: strength },
+        // Nửa góc của hình quạt, dấu là chiều tô đầy; 0 là đủ cả vòng. Và bán kính phần chừa trống ở giữa.
+        uSector: { value: new THREE.Vector2(0, 0) },
       },
       vertexShader: /* glsl */ `
         uniform vec2 uSize;
@@ -190,19 +197,29 @@ export class Telegraph {
         uniform vec3 uColor;
         uniform vec2 uSize;
         uniform float uProgress;
+        uniform float uFlash;
         uniform float uIsCircle;
         uniform float uStrength;
+        uniform vec2 uSector;
         varying vec2 vFloor;
         void main() {
           vec2 box = abs(vFloor) - uSize * 0.5;
           float edge = mix(max(box.x, box.y), length(vFloor) - uSize.x * 0.5, uIsCircle);
           float reach = mix(vFloor.x / uSize.x + 0.5, length(vFloor) / (uSize.x * 0.5), uIsCircle);
+          float away = length(vFloor);
+          if (uSector.y > 0.0) edge = max(edge, uSector.y - away);
+          if (uSector.x != 0.0) {
+            float angle = atan(vFloor.y, vFloor.x);
+            edge = max(edge, (abs(angle) - abs(uSector.x)) * away);
+            reach = 0.5 + 0.5 * angle / uSector.x;
+          }
           float inside = 1.0 - step(0.0, edge);
           float filled = step(reach, uProgress);
           float border = smoothstep(0.09, 0.05, abs(edge + 0.05));
           float pulse = 0.5 + 0.5 * sin(uProgress * uProgress * 40.0);
           float a = inside * (0.2 + filled * (0.3 + 0.12 * pulse)) + border * 0.75;
-          gl_FragColor = vec4(uColor, min(a, 0.92) * inside * uStrength);
+          a += inside * uFlash * 0.45;
+          gl_FragColor = vec4(mix(uColor, vec3(1.0), uFlash * 0.6), min(a, 0.92) * inside * uStrength);
           #include <colorspace_fragment>
         }`,
       transparent: true,
@@ -224,9 +241,29 @@ export class Telegraph {
     this.show(x + directionX * half, z + directionZ * half, length, width, Math.atan2(-directionZ, directionX), 0);
   }
 
+  /** Vòng tròn chừa trống trong bán kính `inner`. */
+  showRing(x: number, z: number, radius: number, inner: number): void {
+    this.showCircle(x, z, radius);
+    this.mesh.material.uniforms.uSector.value.set(0, inner);
+  }
+
+  /**
+   * Hình quạt quanh hướng `angle`, chừa trống trong bán kính `inner`.
+   * @param halfArc nửa góc. Dương thì tô đầy dần theo chiều góc tăng, âm thì ngược lại
+   */
+  showSector(x: number, z: number, radius: number, inner: number, angle: number, halfArc: number): void {
+    this.show(x, z, radius * 2, radius * 2, -angle, 1);
+    this.mesh.material.uniforms.uSector.value.set(halfArc, inner);
+  }
+
   /** Phần đã đầy của cảnh báo, 0..1. Đầy hẳn là lúc đòn đánh trúng. */
   setProgress(progress: number): void {
     this.mesh.material.uniforms.uProgress.value = Math.min(1, progress);
+  }
+
+  /** Loé trắng, 0..1: báo là vùng này vừa khoá lại. */
+  setFlash(level: number): void {
+    this.mesh.material.uniforms.uFlash.value = Math.max(0, level);
   }
 
   hide(): void {
@@ -237,13 +274,52 @@ export class Telegraph {
     const { uniforms } = this.mesh.material;
     uniforms.uSize.value.set(sizeX, sizeZ);
     uniforms.uIsCircle.value = isCircle;
+    uniforms.uSector.value.set(0, 0);
     uniforms.uProgress.value = 0;
+    uniforms.uFlash.value = 0;
     this.mesh.position.x = x;
     this.mesh.position.z = z;
     this.mesh.rotation.y = angle;
     this.mesh.scale.set(sizeX, 1, sizeZ);
     this.mesh.visible = true;
   }
+}
+
+/** Vòng đích và vòng thu vào, vẽ chung trên một mặt phẳng nằm sàn. */
+function createGuardCue(): { mesh: THREE.Mesh; material: THREE.ShaderMaterial } {
+  const material = new THREE.ShaderMaterial({
+    uniforms: { uRadius: { value: CUE_HALF }, uReady: { value: 0 }, uColor: { value: new THREE.Color(0xffc53d) } },
+    vertexShader: /* glsl */ `
+      varying vec2 vFloor;
+      void main() {
+        vFloor = position.xz;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uColor;
+      uniform float uRadius;
+      uniform float uReady;
+      varying vec2 vFloor;
+      float line(float away, float radius, float width) {
+        return smoothstep(width, width * 0.5, abs(away - radius));
+      }
+      void main() {
+        float away = length(vFloor);
+        float fade = smoothstep(${CUE_HALF.toFixed(1)}, ${(CUE_HALF - 0.8).toFixed(1)}, away);
+        float closing = line(away, uRadius, 0.13) + 0.35 * line(away, uRadius, 0.45);
+        float target = 0.8 * line(away, ${CUE_RADIUS.toFixed(2)}, 0.09) + uReady * 0.6 * step(away, ${CUE_RADIUS.toFixed(2)});
+        float a = min(1.0, (closing + target) * fade);
+        gl_FragColor = vec4(mix(uColor, vec3(1.0), uReady * 0.75), a);
+        #include <colorspace_fragment>
+      }`,
+    transparent: true,
+    depthWrite: false,
+    depthTest: false,
+    toneMapped: false,
+  });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(CUE_HALF * 2, CUE_HALF * 2).rotateX(-Math.PI / 2), material);
+  mesh.visible = false;
+  return { mesh, material };
 }
 
 /** Hiệu ứng hình ảnh dùng pool. Mọi hiệu ứng trong suốt đều nằm ở đây (trừ bóng tiếp xúc của rig). */
@@ -268,6 +344,9 @@ export class VFXManager {
   /** Vận tốc bay của từng kiếm khí, cùng chỉ số với `slashes`. */
   private readonly slashDrift = Array.from({ length: SLASH_POOL }, () => new THREE.Vector3());
   private nextSlash = 0;
+  private readonly cue = createGuardCue();
+  /** `guardCue` vừa được gọi từ lần `update` trước. */
+  private isCueFresh = false;
   private readonly shockwaves: TimedFx[] = [];
   private nextShockwave = 0;
   private readonly bolts: TimedFx[] = [];
@@ -318,6 +397,7 @@ export class VFXManager {
       this.slashes.push(this.addTimed(mesh, material, SLASH_TIME));
     }
 
+    this.group.add(this.cue.mesh);
     for (let i = 0; i < SHOCKWAVE_POOL; i++) this.shockwaves.push(this.createShockwave());
     for (let i = 0; i < FLASH_POOL; i++) this.flashes.push(this.createFlash());
     const boltGeometry = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
@@ -512,6 +592,19 @@ export class VFXManager {
     this.lightLevel = intensity;
   }
 
+  /**
+   * Vòng vàng báo nhịp đỡ: thu dần vào vòng đích dưới chân, khít lại đúng lúc đòn tới. Gọi mỗi frame, thôi gọi thì tự ẩn.
+   * @param left số giây còn lại trước khi đòn tới
+   * @param isReady đang trong khoảng dựng trận thì được đỡ hoàn hảo
+   */
+  guardCue(x: number, z: number, left: number, isReady: boolean): void {
+    const { mesh, material } = this.cue;
+    material.uniforms.uRadius.value = CUE_RADIUS + Math.max(0, left) * CUE_SPEED;
+    material.uniforms.uReady.value = isReady ? 1 : 0;
+    mesh.position.set(x, 0.05, z);
+    mesh.visible = this.isCueFresh = true;
+  }
+
   /** Tia sét nối hai điểm, mặt phẳng quay về phía camera. */
   bolt(fromX: number, fromY: number, fromZ: number, toX: number, toY: number, toZ: number, billboard: THREE.Quaternion, color: number): void {
     const fx = this.bolts[this.nextBolt];
@@ -693,6 +786,8 @@ export class VFXManager {
   }
 
   update(dt: number, camera: THREE.Camera): void {
+    this.cue.mesh.visible = this.isCueFresh;
+    this.isCueFresh = false;
     this.sprites.update(dt, camera);
     this.miasma.update(dt);
     this.mist.update(dt, camera.quaternion);

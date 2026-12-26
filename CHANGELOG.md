@@ -4,6 +4,64 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.81.0 - 2026-12-26 16:55 - Hai chiêu của Giao Long buộc phải lướt
+
+- [Cân bằng] Cửu Thiên Giáng Long: làn đỏ bám theo bạn rồi loé sáng và khoá lại ngay trước khi rồng lao tới. Làn rộng hơn, đi bộ không kịp ra, phải lướt. Vệt sét đọng 3 giây và vòng nổ cuối rộng hơn.
+- [Cân bằng] Long Châu Dẫn Lôi: tia sét dài từ mép này sang mép kia của sân nên không còn góc trốn. Giữa chiêu rồng quay đầu quét ngược chiều, và vòng điện quanh Long Châu rộng hơn.
+
+## 0.80.0 - 2026-12-26 16:37 - Bầy sói có hình vẽ mới
+
+- [Tính năng] Yêu Lang và Huyết Lang Vương có hình vẽ thay cho hình pixel: chạy bằng sáu dáng, đứng yên có nhịp thở, thu mình trước khi vồ và duỗi người lúc bay.
+- [Tính năng] Viền sáng của tinh anh hiện rõ trên cả hình vẽ, không chỉ trên hình pixel.
+- [Công cụ dev] `npm run sprites:poses -- yeu_lang` và `-- huyet_lang_vuong` ghép bảng dáng của bầy sói. Tinh anh có nhịp chân riêng bằng `animationFps` trong `champions.json`.
+
+## 0.79.0 - 2026-12-26 16:25 - Hai chiêu của Giao Long khó hơn
+
+- [Cân bằng] Cửu Thiên Giáng Long lao năm lượt thay vì bốn và báo trước ngắn hơn. Mỗi lượt để lại một vệt sét trên sàn 1,5 giây, giẫm vào là trúng. Lượt cuối rồng đâm xuống giữa làn rồi nổ một vòng lớn.
+- [Cân bằng] Long Châu Dẫn Lôi: tia sét quét nhanh dần, Long Châu có nhiều máu hơn và lâu lâu phóng một vòng điện quanh nó, nên phải lùi ra rồi vào lại.
+
+## 0.78.0 - 2026-12-26 16:00 - Cửu U Yêu Vương bước đi
+
+- [Tính năng] Cửu U Yêu Vương đi bằng tám dáng thay vì bốn, hai chân đổi nhau rõ ràng và tay vung theo, cả lúc thường lẫn lúc nổi giận. Đứng yên thì có nhịp thở.
+- [Công cụ dev] `npm run sprites:poses -- cuu_u_yeu_vuong` ghép bảng dáng của ông ta, và ghép được thân trên của ô này lên chân của ô kia để sửa lỗi vẽ.
+
+## 0.77.0 - 2026-12-26 15:58 - Giao Long nổi giận
+
+- [Tính năng] Còn nửa máu thì Thanh Mộc Giao Long nổi giận: gầm lên, thân nứt sáng đỏ cam, bay và ra đòn nhanh hơn.
+- [Tính năng] Tuyệt kỹ Cửu Thiên Giáng Long: trời tối sầm, rồng bay khuất vào mây rồi cả thân lao cắt qua sân bốn lượt, mỗi lượt một hướng, lượt sau nhanh hơn lượt trước. Chạy ra khỏi làn đỏ hoặc lướt đúng lúc đầu rồng tới. Xong thì rồng kiệt sức hơn 3 giây.
+- [Tính năng] Long Châu Dẫn Lôi: rồng nhả Long Châu xuống sân, tia sét nối ngọc với đầu rồng quét vòng quanh sân. Đánh vỡ Long Châu thì rồng choáng 3,5 giây, để lâu thì Long Châu nổ. Kỹ năng lôi hệ không làm rồng bị thương nhưng đánh vỡ được Long Châu.
+- [Cân bằng] Thanh Mộc Giao Long có nhiều máu hơn một chút.
+- [Công cụ dev] Đòn của quái có thêm `isUltimate`: HUD báo tuyệt kỹ, và Định Thân Thuật không giữ được giữa chừng.
+
+## 0.76.0 - 2026-12-26 15:39 - Tinh anh có hình riêng
+
+- [Tính năng] Huyết Lang Vương có hình riêng: lông đỏ máu, bờm đen, mắt hổ phách, không còn là Yêu Lang phóng to. Hình này cũng hiện ở bảng Chọn Ải.
+- [Công cụ dev] Tinh anh nào cũng có thể có hình riêng: thêm vào `CHAMPION_ART` (hình pixel) hoặc `ENEMY_SPRITES` (ảnh vẽ) bằng mã của nó. Không khai báo thì mượn hình của con gốc.
+
+## 0.75.0 - 2026-12-26 15:31 - Giao Long khó né hơn và đòn chỉ đỡ được
+
+- [Tính năng] Đòn mới của Thanh Mộc Giao Long, Long Uy Chấn Thiên: sóng gầm phủ cả sân, chạy hay lướt đều không né được. Dựng trận đúng lúc vòng vàng khít vào chân thì không sao. Đỡ sớm quá thì mất hết linh lực và choáng 1,5 giây, không đỡ thì mất thêm máu.
+- [Cân bằng] Bàn Long Tỏa siết nhanh hơn và nổ hai nhịp: ở giữa trước, vành ngoài sau.
+- [Cân bằng] Thần Long Bãi Vĩ báo trước ngắn hơn, vùng an toàn sát đầu rồng hẹp hơn, và quật xong thì quật ngược lại.
+- [Cân bằng] Tiềm Uyên có vòng nổ rộng hơn, nổ sớm hơn, và rồng vọt hai lần liên tiếp vào hướng bạn đang chạy.
+- [Cân bằng] Giao Long nghỉ 2 giây giữa hai đòn, trước là 3 giây.
+- [Giao diện] Lần đầu gặp đòn chỉ đỡ được thì có mẹo nhắc cách đỡ.
+
+## 0.74.0 - 2026-12-26 15:15 - Yêu Lang Vương, người cha và vòng sáng dưới chân
+
+- [Giao diện] Yêu Lang Vương có hình vẽ mới, to hơn, với dáng riêng cho lúc đi, đứng thở, thu mình, lao, chồm lên dậm đất, đáp đất, tru và choáng. Tầm đòn và vùng trúng đòn giữ nguyên.
+- [Giao diện] Người cha trong thôn có hình vẽ mới: bổ từng nhát rìu, giơ con búp bê lên ngắm, và dừng tay quay sang khi bạn tới gần.
+- [Tính năng] Boss và người cha có vòng sáng dưới chân như nhân vật của bạn, mỗi người một màu. Trong thôn nhân vật cũng có vòng.
+- [Sửa lỗi] Vào thôn ngay giữa trận thì quái của trận cũ không còn đứng lại trong thôn.
+- [Công cụ dev] Kiểu vòng và ai dùng vòng nào khai báo ở footRings.ts, sẵn chỗ cho nhiều kiểu vòng. Thêm nhân vật, boss hay NPC mà quên khai báo vòng thì TypeScript báo lỗi.
+- [Công cụ dev] Lệnh `npm run sprites:poses` ghép ảnh dáng của người cha và Yêu Lang Vương.
+
+## 0.73.0 - 2026-12-26 14:57 - Boss Thanh Mộc Giao Long
+
+- [Tính năng] Thanh Mộc Giao Long là boss mới của ải Luyện tập, thay Yêu Lang Vương ở đó. Rồng từ mây sà xuống, đánh trúng khúc thân nào cũng mất máu, chỉ cái đầu gây sát thương khi chạm.
+- [Tính năng] Ba đòn mới: Bàn Long Tỏa cuộn thân nhốt bạn rồi siết và nổ, Thần Long Bãi Vĩ quật đuôi quét nửa sân, Tiềm Uyên lặn xuống đất đuổi theo rồi vọt lên và cắm xuống chỗ thứ hai.
+- [Tính năng] Nội tại của rồng: miễn nhiễm lôi hệ. Thiên Lôi Phù và Cửu Thiên Huyền Lôi không gây sát thương lên nó, có ghi ở bảng Chọn Ải và dưới thanh máu.
+- [Công cụ dev] Bỏ ô Rồng bay thử trong bảng Debug, vì đã có boss thật: dùng Gọi boss ngay và Bất tử.
 ## 0.72.1 - 2026-12-26 15:38 - Rà lại tương tác môi trường
 
 - [Sửa lỗi] Vùng cháy của Hoả Cầu Thuật không còn tự đốn cây khô, đập chum và hất lá theo từng nhịp cháy. Cú rơi của cầu lửa vẫn đập vỡ đồ.

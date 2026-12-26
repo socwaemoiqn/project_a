@@ -47,7 +47,7 @@ export const GOAL_ARROW = {
 export type NpcId = 'father';
 
 export interface NpcDefinition {
-  /** Bảng dáng do scripts/build-story-art.mjs tạo: mỗi hàng bốn ô. */
+  /** Bảng dáng do `npm run sprites:poses` tạo: mỗi hàng bốn ô. */
   sheet: string;
   rows: number;
   /** Bề cao của một ô theo đơn vị world, và phần ô nằm dưới bàn chân. */
@@ -65,13 +65,17 @@ export interface NpcDefinition {
   work: { frames: readonly number[]; seconds: number };
 }
 
+/** Một nhát rìu: ngắm, giơ cao, bổ xuống, chạm gỗ, nhấc lên. */
+const CHOP = [8, 8, 8, 9, 9, 9, 9, 9, 10, 11, 11, 11, 11, 12, 12];
+
 export const NPCS: Readonly<Record<NpcId, NpcDefinition>> = {
   father: {
-    sheet: 'assets/npcs/cha.webp', rows: 2,
+    sheet: 'assets/npcs/cha.webp', rows: 4,
     scale: 2.6, ground: 0.024,
     position: { x: -17.4, z: -10.2 }, radius: 0.45, noticeRange: 5.5, talkRange: 2.6,
-    idle: { frames: [0, 1, 2, 3], seconds: 0.45 },
-    work: { frames: [4, 5, 6, 7], seconds: 0.32 },
+    idle: { frames: [0, 1, 2, 3, 4, 5, 6, 7], seconds: 0.28 },
+    // Ba nhát rìu, rồi giơ con búp bê lên ngắm. Ô lặp lại là giữ dáng đó lâu hơn.
+    work: { frames: [...CHOP, ...CHOP, ...CHOP, 8, 8, ...Array<number>(16).fill(13), 8, 8], seconds: 0.09 },
   },
 };
 

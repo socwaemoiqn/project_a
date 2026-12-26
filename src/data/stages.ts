@@ -50,7 +50,7 @@ export const STAGES: Readonly<Record<StageId, StageDefinition>> = {
   },
   trial: {
     region: 'practice', arena: 'hau_son', enemies: ['am_hon', 'yeu_lang', 'thach_ma'],
-    durationMinutes: 1.5, maxLevel: 8, power: 1, budget: 1, boss: 'yeu_lang_vuong', bossHp: 1,
+    durationMinutes: 1.5, maxLevel: 8, power: 1, budget: 1, boss: 'thanh_moc_giao_long', bossHp: 1,
     champions: [{ at: 0.5, id: 'lang_vuong' }],
   },
 };

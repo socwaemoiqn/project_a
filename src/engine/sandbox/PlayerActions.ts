@@ -169,6 +169,13 @@ export class PlayerActions implements GameSystem {
       vfx.guardImpact();
       audio.play('clang');
       shake(0.3);
+    } else if (result === 'CRUSHED') {
+      vfx.sparkBurst(position.x, 1.1, position.z + 0.2, 0, 34, 0xffd45a);
+      vfx.mistRing(position.x, position.z, 0.7, 12);
+      if (damage > 0) numbers.spawn(position.x, 1.9, position.z + 0.3, damage, 0xff5a4a);
+      freeze(0.08);
+      audio.play('hurt');
+      shake(0.6);
     } else {
       vfx.sparkBurst(position.x + from * 0.25, 1, position.z + 0.2, -from, 10, 0xff5a4a);
       numbers.spawn(position.x, 1.9, position.z + 0.3, damage, 0xff5a4a);

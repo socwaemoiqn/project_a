@@ -360,6 +360,34 @@ body,
   box-shadow: 0 0 0 1px #1c0710;
 }
 
+/* Hệ sát thương không có tác dụng với boss. Nảy lên mỗi khi có đòn bị chặn. */
+.boss-immunity {
+  width: fit-content;
+  margin: 5px auto 0;
+  padding: 1px 12px 2px;
+  font-size: 13px;
+  color: var(--muted);
+  background: var(--pill);
+  border: 1px solid var(--gilt-soft);
+  border-radius: 999px;
+}
+
+.boss-immunity[data-hit='true'] {
+  animation: boss-immunity-hit 0.4s ease-out;
+}
+
+@keyframes boss-immunity-hit {
+  from {
+    transform: scale(1.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boss-immunity[data-hit='true'] {
+    animation: none;
+  }
+}
+
 .boss-bar[data-enraged='true'] .boss-fill {
   background: linear-gradient(#ffc24a, #e0361a 55%, #8d0f14);
 }

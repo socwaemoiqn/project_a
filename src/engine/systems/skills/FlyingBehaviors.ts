@@ -51,7 +51,7 @@ export abstract class FlyingBehavior<L extends ProjectileLevel | BoomerangLevel 
     shot.knockback = this.skill.knockback;
     shot.radius = radius;
     shot.hits = hits;
-    const aim = Math.atan2(target.position.z - z, target.position.x - x);
+    const aim = this.context.combat.angleTo(target, x, z);
     for (let i = 0; i < count; i++) {
       this.pool.acquire()?.launch(x, FLY_HEIGHT, z, aim + (i - (count - 1) / 2) * spread, damage * stats.damage, shot);
     }

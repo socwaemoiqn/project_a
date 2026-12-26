@@ -4,13 +4,13 @@
  * ải do `stageInfo` suy ra, bản đồ và chuyển động của nó ở `WorldMap`. `MenuScreens` mở bảng này.
  */
 import { useEffect, useState, type CSSProperties } from 'react';
-import type { EnemyId } from '../data/enemies';
 import type { Strings } from '../data/locale';
 import { stagesIn, type RegionId } from '../data/regions';
 import { STAGES, type StageId } from '../data/stages';
 import { STAGE_UNLOCKS, type CollectibleId } from '../data/unlocks';
 import type { EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
+import type { EnemyPortraits } from '../engine/entities/enemyPortraits';
 import { Dialog } from './Dialog';
 import { formatTime } from './formatTime';
 import { describeMilestone } from './milestoneText';
@@ -131,13 +131,13 @@ function StageFacts({ stage, strings, open, unlocked }: { stage: StageId; string
 
 /** @param onGone có nghĩa là danh sách của ải vừa rời: chỉ để nhìn, mờ hết thì gọi */
 function FoeList({ bus, stage, strings, onGone }: { bus: EventBus; stage: StageId; strings: Strings; onGone?: () => void }) {
-  const [portraits, setPortraits] = useState<Readonly<Record<EnemyId, string>> | null>(null);
+  const [portraits, setPortraits] = useState<EnemyPortraits | null>(null);
   useEffect(() => bus.on('portraits:change', setPortraits, { replay: true }), [bus]);
   return (
     <ul className="foe-list" data-leaving={onGone ? true : undefined} aria-hidden={onGone ? true : undefined} onAnimationEnd={onGone}>
       {listFoes(stage, strings).map(({ key, kind, portrait, name, text }, index) => (
         <li key={key} data-kind={kind} style={{ '--i': index } as CSSProperties}>
-          <span className="foe-portrait">{portraits && <img src={portraits[portrait]} alt="" />}</span>
+          <span className="foe-portrait">{portraits && <img src={portraits[key as keyof EnemyPortraits] ?? portraits[portrait]} alt="" />}</span>
           <div>
             <b>{name}</b>{kind !== 'minion' && <small>{strings.foeKinds[kind]}</small>}
             <p>{text}</p>

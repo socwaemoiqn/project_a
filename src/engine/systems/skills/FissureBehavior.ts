@@ -76,7 +76,7 @@ export class FissureBehavior extends SkillBehavior<FissureLevel, FissureSkill> {
     const target = combat.findNearest(x, z, this.skill.range);
     if (!target) return;
     const { damage, cooldown, count, radius, spread = this.skill.spread, collapse = 0 } = this.statsAt(level);
-    const aim = Math.atan2(target.position.z - z, target.position.x - x);
+    const aim = combat.angleTo(target, x, z);
     const struck: CombatTarget[] = [];
     for (let i = 0; i < count; i++) {
       const crack = this.cracks.acquire();

@@ -228,7 +228,9 @@ export class AssetRegistry {
       return false;
     }
     const { columns, rows, size, pivotX, pivotY } = sprite;
-    this.register(key, { texture: configureSheetTexture(texture), width: size, height: size, pivotX, pivotY, columns, rows, sprite });
+    const { width, height } = texture.image as HTMLImageElement;
+    const tall = (size * height * columns) / (width * rows);
+    this.register(key, { texture: configureSheetTexture(texture), width: size, height: tall, pivotX, pivotY, columns, rows, sprite });
     return true;
   }
 

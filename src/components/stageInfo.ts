@@ -34,7 +34,7 @@ export function rateStage(stage: StageId): number {
 export interface Foe {
   key: string;
   kind: 'minion' | 'champion' | 'boss';
-  /** Loại quái cho mượn hình. */
+  /** Loại quái cho mượn hình khi `key` không có hình riêng. */
   portrait: EnemyId;
   name: string;
   text: string;

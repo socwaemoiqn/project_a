@@ -93,8 +93,11 @@ export class HazardSystem implements GameSystem {
 
   explode(x: number, z: number, radius: number, damage: HazardDamage): void {
     const { combat, vfx, shake, playSound } = this.context;
-    combat.findTargets(x, z, radius, this.targets);
-    for (const target of this.targets) this.hurt(target, damage, target.position.x - x, target.position.z - z, FIRE_COLOR);
+    combat.findTouching(x, z, radius, this.targets);
+    for (const target of this.targets) {
+      const at = this.pointOf(target, x, z);
+      this.hurt(target, damage, at.x - x, at.z - z, FIRE_COLOR);
+    }
     this.explosions.play(x, z, radius);
     vfx.shockwave(x, z, radius, FIRE_COLOR);
     vfx.sparkBurst(x, 0.7, z, 0, 18, 0xffc53d);
@@ -125,10 +128,11 @@ export class HazardSystem implements GameSystem {
   /** Thân cây đổ xuống dải đất dài `length`, tính từ gốc. */
   crush(x: number, z: number, directionX: number, directionZ: number, length: number, width: number, damage: HazardDamage): void {
     const { combat, vfx, shake, playSound } = this.context;
-    combat.findTargets(x + (directionX * length) / 2, z + (directionZ * length) / 2, length / 2 + width, this.targets);
+    combat.findTouching(x + (directionX * length) / 2, z + (directionZ * length) / 2, length / 2 + width, this.targets);
     for (const target of this.targets) {
-      const dx = target.position.x - x;
-      const dz = target.position.z - z;
+      const at = this.pointOf(target, x, z);
+      const dx = at.x - x;
+      const dz = at.z - z;
       const along = dx * directionX + dz * directionZ;
       const side = dz * directionX - dx * directionZ;
       if (along < -target.radius || along > length + target.radius || Math.abs(side) > width / 2 + target.radius) continue;
@@ -167,20 +171,25 @@ export class HazardSystem implements GameSystem {
     this.explosions.clear();
   }
 
+  /** Chỗ chạm của mục tiêu với điểm `(x, z)`: với rồng là điểm trên thân gần nhất, còn lại là chỗ đứng. */
+  private pointOf(target: CombatTarget, x: number, z: number): { x: number; z: number } {
+    return target instanceof Enemy && target.serpent ? target.serpent.contactAt(x, z) : target.position;
+  }
+
   /** @returns false nếu vũng này vừa dính điện, chưa dính tiếp được */
   private electrify(puddle: Puddle): boolean {
     if (puddle.shock > 0) return false;
     puddle.shock = 1;
     const { combat, vfx } = this.context;
     const targets: CombatTarget[] = [];
-    combat.findTargets(puddle.x, puddle.z, puddle.radius, targets);
+    combat.findTouching(puddle.x, puddle.z, puddle.radius, targets);
     let bolts = 0;
     let fromX = puddle.x;
     let fromZ = puddle.z;
     for (const target of targets) {
       if (this.shocked.includes(target)) continue;
       this.shocked.push(target);
-      const { x, z } = target.position;
+      const { x, z } = this.pointOf(target, puddle.x, puddle.z);
       if (bolts++ < MAX_BOLTS) vfx.bolt(fromX, 0.35, fromZ, x, 0.6, z, this.billboard, SHOCK_COLOR);
       fromX = x;
       fromZ = z;
