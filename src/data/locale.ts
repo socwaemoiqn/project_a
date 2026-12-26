@@ -300,6 +300,8 @@ export interface Strings {
   slam: string;
   /** Đạn bay ngược về nhờ đỡ hoàn hảo, trong bảng sát thương. */
   reflect: string;
+  /** Nguồn sát thương từ vật trên sân: thùng dầu, nước dẫn điện, cây đổ. */
+  environment: string;
 }
 
 const vi: Strings = {
@@ -622,6 +624,7 @@ const vi: Strings = {
   slash: 'Đòn chém',
   slam: 'Chiêu riêng',
   reflect: 'Phản đạn',
+  environment: 'Môi trường',
 };
 
 const en: Strings = {
@@ -944,6 +947,7 @@ const en: Strings = {
   slash: 'Slash',
   slam: 'Signature move',
   reflect: 'Reflected shots',
+  environment: 'Environment',
 };
 
 export const DEFAULT_LANG: Lang = 'vi';

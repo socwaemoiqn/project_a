@@ -5,7 +5,7 @@ from common import *
 R=random.Random(17)
 BARK=[lin(h) for h in ('#6b4f38','#5a4230','#7a5d42')]; STONE=[lin(h) for h in ('#7d8a78','#8f9a86','#68756a')]; MOSS=lin('#5f8a3c')
 LEAF=[lin(h) for h in ('#4c7d34','#3d6b2f','#64943c','#77a045','#87a03e')]; AUTUMN=[lin(h) for h in ('#b0803a','#9a5f30','#c29a48')]
-GRASS=[lin(h) for h in ('#587f38','#496f32','#6c9342','#3f6430')]; DIRT=[lin(h) for h in ('#575636','#5f5a3a','#50502f')]
+REED=[lin(h) for h in ('#6d8c39','#7f9a45','#5f7f33')]; GRASS=[lin(h) for h in ('#587f38','#496f32','#6c9342','#3f6430')]; DIRT=[lin(h) for h in ('#575636','#5f5a3a','#50502f')]
 
 ST=Mesh(True); WO=Mesh(True); CA=Mesh(); LE=Mesh(); GR=Mesh()
 def rock(x,z,r,h,sides=8):
@@ -38,6 +38,14 @@ def tuft(x,z,k=1):
     for _ in range(R.randint(4,7)):
         b=R.uniform(0,6.28); h=R.uniform(.14,.36)*k; u,v=math.cos(b),math.sin(b); w=.035
         GR.poly([(x-v*w,0,z+u*w),(x+v*w,0,z-u*w),(x+u*h*.6,h,z+v*h*.6)],tuple(q*R.uniform(.85,1.3) for q in c))
+def reed(x,z,k=1):
+    """Khóm cỏ cao, k=1 cao cỡ 0.6: lá đứng hơn tuft và gập làm hai đoạn, để cong được khi bị đè."""
+    c=R.choice(REED)
+    for _ in range(R.randint(5,7)):
+        b=R.uniform(0,6.28); h=R.uniform(.42,.7)*k; u,v=math.cos(b),math.sin(b); w=.05; e=h*R.uniform(.25,.5); q=tuple(t*R.uniform(.8,1.35) for t in c)
+        m=(x+u*e*.35,h*.55,z+v*e*.35)
+        GR.poly([(x-v*w,0,z+u*w),(x+v*w,0,z-u*w),(m[0]+v*w*.8,m[1],m[2]-u*w*.8),(m[0]-v*w*.8,m[1],m[2]+u*w*.8)],tuple(t*.7 for t in q))
+        GR.poly([(m[0]-v*w*.8,m[1],m[2]+u*w*.8),(m[0]+v*w*.8,m[1],m[2]-u*w*.8),(x+u*e,h,z+v*e)],q)
 def log(x,z,w,d):
     """Thân cây đổ nằm dọc cạnh dài, hai đầu lộ vân gỗ."""
     L,r=max(w,d),min(w,d)/2; along=w>d; n=9; p=lambda t,a,k:((x+t,r*.92+math.sin(a)*r*k,z+math.cos(a)*r*k) if along else (x-math.cos(a)*r*k,r*.92+math.sin(a)*r*k,z+t))

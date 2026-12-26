@@ -3,6 +3,7 @@
  * Màn trong stages.ts và thôn trong story.ts trỏ tới một sân ở đây. `ArenaBuilder` dựng sân, `SandboxEngine` đổi màu trời và đèn theo sân.
  */
 
+import type { CritterPlacement, Foliage, PropPlacement } from './environment';
 import type { MoteField, SurfaceId } from './surfaces';
 
 /** Tên sân, cũng là tên thư mục hình trong `public/assets/arenas/`. */
@@ -39,6 +40,16 @@ export interface ArenaDefinition {
   pillars: readonly Pillar[];
   /** Nhà ngoài tường, để quái vòng qua thay vì đi xuyên. Trong rừng là thân cây đổ trong sân. */
   buildings: readonly Building[];
+  /** Vật vỡ được đặt trên sân, tối đa 48. Không chặn đường, nên đừng đặt đè lên `pillars` và `buildings`. */
+  props?: readonly PropPlacement[];
+  /** Vật nuôi đi lại trên sân, tối đa 16 con mỗi loại. Chỉ để ngắm, không ai đánh được. */
+  critters?: readonly CritterPlacement[];
+  /** Chỗ khói bếp bay lên: tâm và độ cao của nóc nhà hoặc miệng ống khói. */
+  smoke?: readonly (readonly [x: number, y: number, z: number])[];
+  /** Lá khô bị hất tung khi có lực mạnh. Bỏ trống là sân không có lá rụng. */
+  litter?: Foliage;
+  /** Vũng nước có sẵn, dẫn điện khi trúng sét: tâm và bán kính. */
+  pools?: readonly (readonly [x: number, z: number, radius: number])[];
   /** Thư mục trong `public/` chứa `props.glb`, `tile.jpg`, `medallion.jpg` và `shadow.jpg`. */
   model: string;
   /** Màu nền trời, cũng là màu sương. */
@@ -81,6 +92,15 @@ export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
       [-13.2, -21.3, 4.6, 4.6],
       [13.2, -21.3, 5, 5],
     ],
+    // Chậu cây và chum rượu của môn phái, nép vào chân cột, đèn đá và tường.
+    props: [
+      ['plant', -8.8, -7.4], ['plant', 8.8, -7.4], ['plant', -1.5, -14.3, 1.1], ['plant', 1.5, -14.3, 1.1], ['jar', -14.8, -12.4], ['jar', -14.6, -10.4, 0.85],
+      ['jar', 14.7, -12.6], ['basket', 14.9, -10.6], ['plant', -8.6, 7.9, 0.9], ['jar', 8.7, 7.8, 0.9], ['jar', 14.8, 12.4], ['basket', -14.8, 12.6],
+      ['oilBarrel', -12.2, -10.8], ['oilBarrel', 12.4, -10.7], ['oilBarrel', 12.45, 10.6], ['oilBarrel', 11.7, 9.8], ['oilBarrel', -5.6, -6.4],
+      ['waterVat', 6, 6.2], ['waterVat', -12.4, 0.6], ['deadTree', 4.6, -4.6], ['deadTree', -11.6, 6.2], ['spring', 0, 11.6],
+    ],
+    litter: { shapes: ['bamboo'], colors: [0x82ad55, 0x6aa04c, 0xb3a85a] },
+    pools: [[-3.2, 9.4, 1.7], [10.6, 1.4, 1.5]],
     model: '/assets/arenas/hau_son/',
     skyColor: 0x24594d,
     sun: { color: 0xeaf6dc, intensity: 2.2, from: [-5, 10, 5.5] },
@@ -109,6 +129,15 @@ export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
       [-11.8, 3.2, 1, 4.6],
       [8.6, 7.4, 4.8, 1],
     ],
+    // Dân thôn vào rừng bỏ lại: chum tựa vào đá, sọt cạnh thân cây đổ.
+    props: [
+      ['jar', -8.6, -4.7], ['jar', -8.9, -6.5, 0.85], ['jar', 7.7, -6.9], ['basket', 5.3, -7.1], ['jar', 11.2, 3.9, 0.9], ['jar', -4.7, 8.5],
+      ['basket', 3.3, 11.2], ['jar', -3.2, -13.2, 1.1], ['basket', -10.8, 1.6], ['basket', -10.7, 4.9, 0.9], ['basket', 6.6, 6.3], ['jar', 10.5, 6.2],
+      ['oilBarrel', 8.2, -9], ['oilBarrel', 7.6, -9.8], ['oilBarrel', -10.2, 6.4], ['oilBarrel', 13.6, 0.9], ['oilBarrel', -2, -11.6],
+      ['waterVat', 0.6, 4.8], ['waterVat', -8.4, -3.2], ['deadTree', -4.6, 5.2], ['deadTree', 5.4, -3.2], ['spring', -13.4, 13],
+    ],
+    litter: { shapes: ['broad', 'maple'], colors: [0xb0803a, 0x9a5f30, 0xc29a48, 0x77a045] },
+    pools: [[1.8, 6.4, 1.8], [-9.6, -1.2, 1.5]],
     model: '/assets/arenas/rung_thon/',
     skyColor: 0x24382a,
     sun: { color: 0xffe2b0, intensity: 2.7, from: [-5, 10, 5.5] },
@@ -143,6 +172,13 @@ export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
       [-18.5, -24, 20.2, 0.3], [-28.6, -15.1, 0.3, 17.8], [-18.5, -6.2, 20.2, 0.3], [-8.4, -20, 0.3, 8], [-8.4, -8.9, 0.3, 5.4], // Rào quanh nhà cha
       [-21.2, 3, 16.4, 0.3], [-4.2, 17.5, 0.3, 6.2], [-4.6, 27, 0.3, 6], // Rào ruộng
     ],
+    critters: [
+      ['chicken', -13.6, -9.2], ['chicken', -12.2, -10.4], ['chicken', -11.2, -13], ['chicken', -22.6, -12.8], ['dog', -11.4, -8],
+      ['chicken', 13.8, 19], ['chicken', 15, 21.2], ['chicken', 13.4, 20.8], ['dog', 14.6, 6],
+      ['chicken', 3.4, 9.6], ['chicken', 2, 11],
+    ],
+    // Nóc nhà cha, ống khói lò rèn, hai nhà trong xóm.
+    smoke: [[-16.8, 5.3, -18.5], [27, 4.7, -16.2], [9.8, 4.7, 14], [23.2, 4.7, 24]],
     model: '/assets/arenas/thon_que/',
     skyColor: 0x5a4a52,
     sun: { color: 0xffc888, intensity: 3.1, from: [-9, 8, 5] },

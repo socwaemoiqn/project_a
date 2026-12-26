@@ -16,7 +16,7 @@ export interface DamageEntry {
 /** Cộng dồn sát thương thật của ván theo nguồn. Mọi ô có sẵn từ đầu, nên cộng thêm không tốn bộ nhớ. */
 export class DamageLedger {
   private readonly amounts: Record<DamageSource, number> = {
-    slash: 0, reflect: 0, slam: 0, dragon: 0, bagua: 0, freeze: 0, ...fillRecord(SKILL_IDS, 0),
+    slash: 0, reflect: 0, environment: 0, slam: 0, dragon: 0, bagua: 0, freeze: 0, ...fillRecord(SKILL_IDS, 0),
   };
   /** Thời điểm nhận từng kỹ năng. Nguồn không có ở đây thì có từ đầu ván. */
   private readonly ownedSince = new Map<DamageSource, number>();

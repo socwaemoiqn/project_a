@@ -10,7 +10,8 @@ import { VoicePlayer, type VoiceKind } from './VoicePlayer';
 export type SfxName = 'swing' | 'hurt' | 'clang' | 'step' | 'slam' | 'impact' | 'shoot' | 'warning' | 'slay' | 'wave' | 'perfect' | 'guardBreak' | 'dash' | 'pounce' | 'quake' | 'flyingSword' | 'lotus'
   | 'gem' | 'levelUp' | 'heal' | 'talisman' | 'thunder' | 'fireWheel' | 'finger' | 'fissure' | 'fireball' | 'seal' | 'soul' | 'dragon' | 'blink' | 'baguaBlast'
   | 'bossWarning' | 'bossRoar' | 'bossDash' | 'bloodShot' | 'spit' | 'victory' | 'defeat'
-  | 'champion' | 'pact' | 'freeze' | 'freezeBurst' | 'rain' | 'serpentRoar' | 'farThunder';
+  | 'champion' | 'pact' | 'freeze' | 'freezeBurst' | 'rain' | 'serpentRoar' | 'farThunder' | 'jarBreak' | 'basketBreak'
+  | 'cluck' | 'bark' | 'fuse' | 'explosion' | 'splash' | 'electric' | 'treeCreak' | 'treeFall';
 
 /** Độ to khi mọi thanh âm lượng ở mức cao nhất. */
 const MASTER_GAIN = 0.5;
@@ -180,6 +181,48 @@ export class AudioSFX {
       case 'slay':
         this.playTone({ type: 'sine', from: 520, to: 90, duration: 0.24, gain: 0.22 });
         this.playNoise({ filter: 'bandpass', from: 1600, to: 300, duration: 0.2, gain: 0.3 });
+        break;
+      case 'jarBreak':
+        this.playNoise({ filter: 'highpass', from: 2600, to: 1400, duration: 0.16, gain: 0.3 });
+        for (const [frequency, delay] of [[1450, 0], [1080, 0.03], [1720, 0.07]] as const) {
+          this.playTone({ type: 'triangle', from: frequency, to: frequency * 0.8, duration: 0.09, gain: 0.12, delay });
+        }
+        break;
+      case 'basketBreak':
+        this.playNoise({ filter: 'bandpass', from: 1900, to: 700, duration: 0.18, gain: 0.32 });
+        this.playTone({ type: 'triangle', from: 260, to: 120, duration: 0.1, gain: 0.18 });
+        break;
+      case 'cluck':
+        for (const [frequency, delay] of [[620, 0], [760, 0.09], [690, 0.17], [1020, 0.27]] as const) {
+          this.playTone({ type: 'triangle', from: frequency, to: frequency * 0.62, duration: 0.07, gain: 0.13, delay });
+        }
+        break;
+      case 'bark':
+        for (const delay of [0, 0.2]) this.playTone({ type: 'sawtooth', from: 430, to: 170, duration: 0.11, gain: 0.12, delay });
+        this.playNoise({ filter: 'bandpass', from: 1100, to: 500, duration: 0.09, gain: 0.16 });
+        break;
+      case 'fuse':
+        this.playNoise({ filter: 'highpass', from: 3200, to: 6200, duration: 0.5, gain: 0.12 });
+        break;
+      case 'explosion':
+        this.playTone({ type: 'sine', from: 120, to: 30, duration: 0.6, gain: 0.7 });
+        this.playNoise({ filter: 'lowpass', from: 3000, to: 130, duration: 0.6, gain: 0.55 });
+        break;
+      case 'splash':
+        this.playNoise({ filter: 'bandpass', from: 700, to: 2400, duration: 0.28, gain: 0.22 });
+        this.playTone({ type: 'sine', from: 320, to: 720, duration: 0.12, gain: 0.08, delay: 0.08 });
+        break;
+      case 'electric':
+        this.playTone({ type: 'sawtooth', from: 1800, to: 240, duration: 0.24, gain: 0.09 });
+        this.playNoise({ filter: 'highpass', from: 5200, to: 2200, duration: 0.3, gain: 0.2 });
+        break;
+      case 'treeCreak':
+        this.playTone({ type: 'sawtooth', from: 150, to: 92, duration: 0.45, gain: 0.1 });
+        this.playNoise({ filter: 'bandpass', from: 900, to: 360, duration: 0.4, gain: 0.14 });
+        break;
+      case 'treeFall':
+        this.playTone({ type: 'sine', from: 105, to: 38, duration: 0.4, gain: 0.55 });
+        this.playNoise({ filter: 'lowpass', from: 1700, to: 200, duration: 0.45, gain: 0.4 });
         break;
       case 'wave':
         this.playTone({ type: 'triangle', from: 98, to: 92, duration: 0.9, gain: 0.3 });
