@@ -25,7 +25,7 @@ export const sheetKey = (preset: PresetId): string => `${preset}/spriteSheet`;
 /** Việc tải sprite sheet của mọi preset có khai báo. Rig tự chuyển sang sheet khi tải xong. */
 export const characterSheetTasks = (assets: AssetRegistry): LoadTask[] =>
   Object.values(CHARACTER_PRESETS).flatMap(({ id, spriteSheet }) =>
-    spriteSheet ? [() => assets.loadCharacterSheet(sheetKey(id), spriteSheet.image, spriteSheet.data)] : []);
+    spriteSheet ? [(attempt) => assets.loadCharacterSheet(sheetKey(id), spriteSheet.image, spriteSheet.data, attempt)] : []);
 
 /**
  * Nhân vật vẽ bằng một tấm phẳng duy nhất, mỗi frame là một ô của sprite sheet. Là phần thay thế cho búp bê

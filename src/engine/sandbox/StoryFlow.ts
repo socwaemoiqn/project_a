@@ -50,6 +50,11 @@ export class StoryFlow {
     return this.talking !== null;
   }
 
+  /** Thắng Rừng gần thôn rồi thì cổng khoá hẳn. Lối đi tiếp sẽ là truyền tống trận ở giữa thôn. */
+  get isGateClosed(): boolean {
+    return this.flags.has('forest_won');
+  }
+
   /** Vào thôn. Chỉ tới được đây sau phim mở đầu, nên phim được tính là đã xem. */
   enter(): void {
     const { saves, run } = this.context;
@@ -88,6 +93,7 @@ export class StoryFlow {
     scene.update(dt, player.position, player.rig.billboard.quaternion);
     if (this.talking) return;
     this.report();
+    if (this.isGateClosed) return;
     const { gate } = VILLAGE;
     if (player.position.z > gate.z || Math.abs(player.position.x - gate.x) > gate.halfWidth) return;
     // Chưa chào cha thì ông gọi với theo, nghe xong mới đi.
@@ -130,9 +136,10 @@ export class StoryFlow {
   /** Chỉ phát khi có gì đổi. */
   private report(): void {
     const { scene, player, bus } = this.context;
-    const goal = this.news ? 'talk' : 'gate';
+    const goal = this.news ? 'talk' : this.isGateClosed ? 'closed' : 'gate';
     const canTalk = !this.talking && scene.isNear(player.position);
     scene.hasNews = this.news !== null;
+    scene.isGateClosed = this.isGateClosed;
     if (this.shown?.goal === goal && this.shown.canTalk === canTalk) return;
     this.shown = { goal, canTalk };
     bus.emit('village:change', this.shown);

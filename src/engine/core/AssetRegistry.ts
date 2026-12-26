@@ -74,6 +74,9 @@ export function configureSheetTexture<T extends THREE.Texture>(texture: T): T {
 /** Đổi đường dẫn trong `public/` theo `base` của Vite, để bản build chạy được cả khi không nằm ở gốc host. */
 export const publicUrl = (path: string): string => import.meta.env.BASE_URL + path.replace(/^\/+/, '');
 
+/** Địa chỉ cho lần thử lại. Phải khác địa chỉ cũ, vì trình duyệt gộp hai yêu cầu trùng địa chỉ nên yêu cầu đang treo sẽ giữ luôn cả lần thử lại. */
+export const attemptUrl = (path: string, attempt: number): string => publicUrl(path) + (attempt > 0 ? `?retry=${attempt}` : '');
+
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 
 /** Đọc `spritesheet.json`. Trường nào thiếu hoặc sai thì lấy từ {@link DEFAULT_SPRITE_SHEET}. */
@@ -217,8 +220,8 @@ export class AssetRegistry {
   }
 
   /** Thay hình của một loại quái bằng ảnh vẽ. Không bao giờ reject: thiếu ảnh thì giữ hình đang có và trả về false. */
-  async loadEnemySprite(key: string, sprite: EnemySprite): Promise<boolean> {
-    const texture = await new THREE.TextureLoader().loadAsync(publicUrl(sprite.image)).catch(() => null);
+  async loadEnemySprite(key: string, sprite: EnemySprite, attempt = 0): Promise<boolean> {
+    const texture = await new THREE.TextureLoader().loadAsync(attemptUrl(sprite.image, attempt)).catch(() => null);
     if (this.isDisposed) {
       texture?.dispose();
       return true;
@@ -238,10 +241,10 @@ export class AssetRegistry {
    * Tải sprite sheet của cả nhân vật. Không bao giờ reject: thiếu ảnh thì không có gì được đăng ký và
    * rig giữ búp bê giấy và kết quả là false; thiếu JSON thì dùng {@link DEFAULT_SPRITE_SHEET}.
    */
-  async loadCharacterSheet(key: string, imagePath: string, dataPath: string): Promise<boolean> {
+  async loadCharacterSheet(key: string, imagePath: string, dataPath: string, attempt = 0): Promise<boolean> {
     const [texture, data] = await Promise.all([
-      new THREE.TextureLoader().loadAsync(publicUrl(imagePath)).catch(() => null),
-      this.fetchSheetData(publicUrl(dataPath)),
+      new THREE.TextureLoader().loadAsync(attemptUrl(imagePath, attempt)).catch(() => null),
+      this.fetchSheetData(attemptUrl(dataPath, attempt)),
     ]);
     if (this.isDisposed) {
       texture?.dispose();

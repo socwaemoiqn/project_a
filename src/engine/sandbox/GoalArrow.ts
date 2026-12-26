@@ -20,7 +20,10 @@ export class GoalArrow {
     this.mesh.position.y = height;
   }
 
-  update(dt: number, player: Readonly<THREE.Vector3>, goal: Readonly<{ x: number; z: number }>): void {
+  /** @param goal nơi cần tới, null thì ẩn */
+  update(dt: number, player: Readonly<THREE.Vector3>, goal: Readonly<{ x: number; z: number }> | null): void {
+    this.mesh.visible = goal !== null;
+    if (!goal) return;
     this.time += dt;
     const { radius, bob, speed, fade, opacity } = GOAL_ARROW;
     const dx = goal.x - player.x;

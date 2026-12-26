@@ -47,6 +47,8 @@ export interface ArenaModelOptions {
 
 /** `props.glb` nặng gấp nhiều lần các ảnh, nên chiếm phần lớn thanh tiến độ. Mỗi ảnh tính là 1. */
 const PROPS_WEIGHT = 5;
+/** Không biết tổng dung lượng thì tải được chừng này byte là thanh tới nửa phần của mô hình, rồi chậm dần. Cỡ của một mô hình vừa. */
+const UNKNOWN_HALF_BYTES = 2e6;
 const IMAGES = ['tile.jpg', 'medallion.jpg', 'shadow.jpg'];
 
 export interface ArenaModel {
@@ -54,6 +56,8 @@ export interface ArenaModel {
   ambience: ArenaAmbience;
   /** Các mesh cỏ, để biết chỗ nào có cỏ cao. */
   grass: readonly THREE.Mesh[];
+  /** Cánh cổng, chỉ hiện khi lối ra bị khoá. Null khi sân không có cổng. */
+  gate: THREE.Object3D | null;
   /** Đổi giữa ban đêm và ban ngày (null). Chỉ đổi số và màu, không compile lại shader. */
   setNight: (night: NightDefinition | null) => void;
 }
@@ -80,9 +84,9 @@ export async function loadArenaModel({ definition, groundSize, bend, onProgress 
   };
   const [detail, props, tile, medallion, shadow, paths] = await Promise.all([
     loadSurfaces(),
-    // Máy chủ nén file thì không biết tổng dung lượng, khi đó phần này chỉ nhảy một lần lúc tải xong.
+    // Máy chủ nén file (như Vercel) thì không biết tổng dung lượng. Vẫn phải báo mỗi khi có dữ liệu về, để `ArenaBuilder` biết là chưa đứng.
     loader.loadAsync(publicUrl(`${folder}props.glb`), ({ lengthComputable, loaded, total }) => {
-      if (lengthComputable) setProps(Math.min(1, loaded / total));
+      setProps(lengthComputable ? Math.min(1, loaded / total) : loaded / (loaded + UNKNOWN_HALF_BYTES));
     }).then((model) => {
       setProps(1);
       return model;
@@ -130,6 +134,8 @@ export async function loadArenaModel({ definition, groundSize, bend, onProgress 
   const water: WaterLight = { sun: { value: new THREE.Color(sun.color) }, tint: { value: new THREE.Color(0xffffff) } };
   const lanterns: THREE.Vector3[] = [];
   const grass: THREE.Mesh[] = [];
+  const gate = props.scene.getObjectByName('gate') ?? null;
+  if (gate) gate.visible = false;
   props.scene.updateMatrixWorld(true);
   props.scene.traverse((object) => {
     if (object.name.startsWith('LIGHT_')) lanterns.push(object.getWorldPosition(new THREE.Vector3()));
@@ -164,7 +170,7 @@ export async function loadArenaModel({ definition, groundSize, bend, onProgress 
       material.color.set(night?.scenery ?? 0xffffff);
     });
   };
-  return { group, ambience, grass, setNight };
+  return { group, ambience, grass, gate, setNight };
 }
 
 function addGround(group: THREE.Group, geometry: THREE.BufferGeometry, material: THREE.Material, y: number): void {

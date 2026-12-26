@@ -91,7 +91,7 @@ Kịch bản, lời viết mới:
 
 - Chữ chạy trong khung thoại, để Phase 10.
 - Giọng của cha, của boss và tiếng hô chiêu: luật phát đã có sẵn, chưa có file tiếng.
-- Thắng Rừng rồi thì cổng thôn vẫn dẫn vào Rừng, chưa dẫn sang Hậu sơn.
+- Truyền tống trận ở giữa thôn để đi các ải sau. Từ bản 0.83.2, thắng Rừng rồi thì cổng thôn khoá hẳn (người dùng quyết ngày 2026-12-26), nên tạm thời lên Hậu sơn bằng bảng Chọn Ải.
 - Ảnh phim còn dấu ngôi sao của Gemini ở góc.
 
 ## Ghi chú

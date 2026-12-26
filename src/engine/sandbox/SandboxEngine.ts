@@ -10,7 +10,7 @@ import { DRAGON_PALM, DRAGON_TURNS } from '../../data/dragonPalm';
 import { ENEMIES, HORDE, type BossId } from '../../data/enemies';
 import { GRAPHICS } from '../../data/graphics';
 import { PROLOGUE } from '../../data/prologue';
-import { NIGHT_FLAG } from '../../data/story';
+import { NIGHT_FLAG, VILLAGE } from '../../data/story';
 import { SPRITE_EFFECT_PREVIEW_DISTANCE, type SpriteEffectId } from '../../data/spriteEffects';
 import type { Settings } from '../../data/settings';
 import { BOSS_FLOW, STAGES } from '../../data/stages';
@@ -403,7 +403,10 @@ export class SandboxEngine {
         if (id === 'village') {
           this.refreshNight(); // Sân có thể đã tải sẵn từ trước khi đổi ô lưu.
           this.story.enter();
+          this.arena.setGate(this.story.isGateClosed ? VILLAGE.barrier : null);
         } else this.run.start(id);
+        // Người chơi đã sang cửa sổ khác trong lúc chờ tải.
+        if (!document.hasFocus()) this.run.setPaused(true);
       },
     });
     this.frameContext = this.createFrameContext();

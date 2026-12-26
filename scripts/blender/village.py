@@ -343,4 +343,11 @@ def tiles(parts,size=22):
             k=kind(name,m.c[at]); g.v+=p; g.c+=[(*q[:3],k) for q in m.c[at:at+len(f)]]; g.f.append(tuple(range(n,n+len(f)))); at+=len(f)
         res+=[(g,f'{name}_{i}') for i,(_,g) in enumerate(sorted(groups.items()))]
     return res
-export_props(out,tiles(((ST,'stone'),(WO,'wood'),(HO,'house'),(GL,'glow'),(WA,'water'),(PA,'path'),(CA,'canopy'),(LE,'leaves'),(GR,'grass'))),shade=(ST,WO,HO,CA,LE),SUN=(-9,8,5),mask=MASK)   # nắng chiều, phải bằng sun.from của thon_que
+# Cánh cổng đóng: mesh riêng tên gate, game chỉ hiện khi lối ra bị khoá. Không có bóng bake sẵn.
+GA=Mesh(True)
+for s in (-1,1):
+    for i in range(5): box(GA,s*(.25+i*.48),.08,-o,.45,2.5-.05*(i%2),.12,TIMBER[i%2])
+    for y in (.55,1.9): box(GA,s*1.2,y,-o+.1,2.35,.2,.1,TIMBER[0])
+box(GA,0,1.15,-o+.2,3.4,.24,.16,TIMBER[1])
+tag(GA,'wood')
+export_props(out,[(GA,'gate')]+tiles(((ST,'stone'),(WO,'wood'),(HO,'house'),(GL,'glow'),(WA,'water'),(PA,'path'),(CA,'canopy'),(LE,'leaves'),(GR,'grass'))),shade=(ST,WO,HO,CA,LE),SUN=(-9,8,5),mask=MASK)   # nắng chiều, phải bằng sun.from của thon_que
