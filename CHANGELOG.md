@@ -4,6 +4,11 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.102.1 - 2026-12-27 17:45 - Cú nổ mới của Cửu U Trấn Hồn
+
+- [Giao diện] Cú nổ của Cửu U Trấn Hồn được vẽ lại: hồn đen đỏ ánh tím phun lên, đầu quỷ trồi lên gầm, sàn nứt rồi tan.
+- [Cân bằng] Hồi chiêu Cửu U Trấn Hồn giảm từ 16 xuống 10 giây.
+
 ## 0.102.0 - 2026-12-27 17:00 - Cửu U Trấn Hồn
 
 - [Tính năng] Chiêu mới Cửu U Trấn Hồn (hệ Ám), mở khi thắng Hậu sơn: chín huyết ấn sáng lần lượt quanh chỗ ngắm, kéo yêu ma vào giữa rồi nổ 70 sát thương. Hồi 16 giây. Tinh anh và boss không bị kéo, Cửu U Yêu Vương miễn nhiễm.

@@ -278,8 +278,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/systems/RainSystem.ts', 'src/engine/systems/HordeCondition.ts', 'src/components/specialInfo.ts'],
   },
   'src/data/spriteEffects.ts': {
-    summary: 'Bảng khai báo các hiệu ứng sprite sheet lấy từ pixelfx: ảnh, lưới frame, tốc độ, cỡ. Đang thử nghiệm.',
-    tweaks: ['To nhỏ, nhanh chậm: pixelSize, fps trong SPRITE_EFFECTS.', 'Bật sẵn hay không: DEFAULT_SPRITE_EFFECTS_ENABLED.', 'Xuất lại ảnh: public/assets/effects/pixelfx/README.md.'],
+    summary: 'Bảng khai báo các hiệu ứng sprite sheet (pixelfx, và cú nổ Cửu U Trấn Hồn dựng bằng Blender): ảnh, lưới frame, tốc độ, cỡ. Đang thử nghiệm.',
+    tweaks: ['To nhỏ, nhanh chậm: pixelSize, fps trong SPRITE_EFFECTS.', 'Bật sẵn hay không: DEFAULT_SPRITE_EFFECTS_ENABLED.', 'Xuất lại ảnh: public/assets/effects/pixelfx/README.md, còn cú nổ Cửu U Trấn Hồn là scripts/blender/soul_blast.py.'],
     related: ['src/engine/sandbox/SpriteEffects.ts', 'src/engine/sandbox/VFXManager.ts'],
   },
   'src/data/economy.ts': {
@@ -1520,7 +1520,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/characterConfig.ts', 'src/engine/sandbox/VFXManager.ts'],
   },
   'src/engine/sandbox/SpriteEffects.ts': {
-    summary: 'Phát hiệu ứng từ sprite sheet bằng pool cố định, luôn quay về phía camera. Ảnh chưa tải xong thì VFXManager dùng hiệu ứng shader.',
+    summary: 'Phát hiệu ứng từ sprite sheet bằng pool cố định, quay về phía camera hoặc nằm phẳng trên sàn. Ảnh chưa tải xong thì VFXManager dùng hiệu ứng shader.',
     tweaks: ['Mọi thông số nằm ở SPRITE_EFFECTS trong spriteEffects.ts.'],
     related: ['src/data/spriteEffects.ts', 'src/engine/sandbox/VFXManager.ts'],
   },

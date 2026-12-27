@@ -342,6 +342,9 @@ function createGuardCue(): { mesh: THREE.Mesh; material: THREE.ShaderMaterial } 
   return { mesh, material };
 }
 
+/** Bán kính nổ mà sprite sheet của Cửu U Trấn Hồn được dựng cho. */
+const SOUL_BLAST_RADIUS = 3;
+
 /** Hiệu ứng hình ảnh dùng pool. Mọi hiệu ứng trong suốt đều nằm ở đây (trừ bóng tiếp xúc của rig). */
 export class VFXManager {
   readonly group = new THREE.Group();
@@ -645,6 +648,17 @@ export class VFXManager {
     this.flashLight(x, 1.6, z, color, 14);
     this.sparkBurst(x, 1, z, 0, 36, 0xffd46a);
     if (!this.isSpriteEnabled || !this.sprites.play('dragonBlast', x, z, true)) this.impact(x, 1, z, 0, color, 3.2);
+  }
+
+  /**
+   * Cú nổ của Cửu U Trấn Hồn: hồn và đầu quỷ trồi lên, sàn nứt. Ảnh dựng cho bán kính 3, bán kính khác thì co theo.
+   * @returns false nếu không dùng được ảnh, để bên gọi vẽ cột máu thay
+   */
+  soulBlast(x: number, z: number, radius: number): boolean {
+    if (!this.isSpriteEnabled) return false;
+    const scale = radius / SOUL_BLAST_RADIUS;
+    this.sprites.play('soulCracks', x, z, true, scale);
+    return this.sprites.play('soulBlast', x, z, true, scale);
   }
 
   /** Trận của Bát Hoang Lục Hợp nổ. Vòng sóng ngoài cùng cho biết đúng bán kính nổ. */

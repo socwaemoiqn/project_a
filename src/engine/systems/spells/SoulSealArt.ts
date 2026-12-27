@@ -1,5 +1,5 @@
 /**
- * @file Hình của Cửu U Trấn Hồn: trận chín ấn nối nhau bằng nét tím trên sàn, cột máu đỏ sẫm bốc lên ở ấn vừa sáng, và cột máu lớn ở giữa lúc nổ.
+ * @file Hình của Cửu U Trấn Hồn: trận chín ấn nối nhau bằng nét tím trên sàn, cột máu đỏ sẫm bốc lên ở ấn vừa sáng, và cột máu lớn ở giữa lúc nổ (chỉ khi chưa có sprite sheet, xem `VFXManager.soulBlast`).
  * `GatherBehavior` sở hữu. Nằm trong scene nên `SandboxEngine.dispose` tự giải phóng.
  * Nét trên sàn màu tím và vàng nhạt, sàn không tô đỏ, vì đỏ trên sàn là vùng cảnh báo của quái.
  */
@@ -28,6 +28,7 @@ export class SoulSealArt {
   /** Số giây từ lúc ấn cuối sáng, và từ lúc nổ. `UNLIT` là chưa tới. */
   private closing = UNLIT;
   private exploded = UNLIT;
+  private hasColumn = false;
 
   /** @param closeTime trận khép vào giữa trong chừng này giây, rồi nổ */
   constructor(radius: number, count: number, private readonly closeTime: number, private readonly blastRadius: number) {
@@ -62,9 +63,11 @@ export class SoulSealArt {
     if (index === this.seals.length - 1) this.closing = 0;
   }
 
-  explode(): void {
+  /** @param hasColumn vẽ cột máu lớn ở giữa. Tắt khi sprite sheet đã lo phần nổ. */
+  explode(hasColumn: boolean): void {
     this.exploded = 0;
-    this.column.visible = true;
+    this.hasColumn = hasColumn;
+    this.column.visible = hasColumn;
   }
 
   update(dt: number): void {
@@ -101,7 +104,7 @@ export class SoulSealArt {
     this.column.scale.set(width, Math.max(0.001, COLUMN.height * burst), width);
     this.column.material.uniforms.uTime.value += dt;
     this.column.material.uniforms.uAlpha.value = 1 - fade * fade;
-    this.column.visible = fade < 1;
+    this.column.visible = this.hasColumn && fade < 1;
   }
 
   clear(): void {

@@ -322,7 +322,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Hình vẽ và hiệu ứng', goal: 'Sương khinh công', file: VFX, symbols: ['VFXManager.mistPuff', 'VFXManager.mistRing', 'MIST_COLOR'] },
   { group: 'Hình vẽ và hiệu ứng', goal: 'Lớp nào che lớp nào', file: PARTS, symbols: ['PART_Z'], note: 'Mỗi bộ phận phải có một giá trị riêng.' },
   { group: 'Hình vẽ và hiệu ứng', goal: 'Hiệu ứng Bất Khuất Quyền', file: VFX, symbols: ['VFXManager.fistQuake', 'VFXManager.fistCharge'] },
-  { group: 'Hình vẽ và hiệu ứng', goal: 'Hiệu ứng pixelfx: cỡ, tốc độ, bật sẵn', file: SPRITE_FX, symbols: ['SPRITE_EFFECTS', 'SPRITE_EFFECT_IDS', 'DEFAULT_SPRITE_EFFECTS_ENABLED', 'SPRITE_EFFECT_PREVIEW_DISTANCE'], note: 'Đang thử nghiệm.' },
+  { group: 'Hình vẽ và hiệu ứng', goal: 'Hiệu ứng sprite sheet (pixelfx, nổ Cửu U Trấn Hồn): cỡ, tốc độ, bật sẵn', file: SPRITE_FX, symbols: ['SPRITE_EFFECTS', 'SPRITE_EFFECT_IDS', 'DEFAULT_SPRITE_EFFECTS_ENABLED', 'SPRITE_EFFECT_PREVIEW_DISTANCE'], note: 'Đang thử nghiệm.' },
   { group: 'Hình vẽ và hiệu ứng', goal: 'Yêu khí và trận triệu hồi của boss', file: MIASMA_FILE, symbols: ['MIASMA'] },
   { group: 'Hình vẽ và hiệu ứng', goal: 'Hiệu ứng trúng đòn', file: VFX, symbols: ['VFXManager.impact', 'VFXManager.sparkBurst'] },
   { group: 'Hình vẽ và hiệu ứng', goal: 'Tia văng ra từ quái khi trúng đòn', file: SPRAY_FILE, symbols: ['SPRAY', 'SHAPE', 'CAPACITY', 'FRAME_BUDGET'], note: 'Màu theo từng loại quái, sửa ở color trong enemies.json.' },

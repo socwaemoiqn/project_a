@@ -1,6 +1,6 @@
 /**
  * @file Kiểu chiêu gom quái (Cửu U Trấn Hồn): các huyết ấn quanh chỗ ngắm sáng lần lượt, mỗi ấn kéo quái vào giữa một nhịp, rồi trận khép lại và nổ.
- * `SpellSystem` tạo và chạy, sát thương đi qua `CombatSystem.blast`, kéo bằng `Enemy.pull` (hạng nào bị kéo ở `PULL_RANKS` trong afflictions.ts), hình ở `SoulSealArt`.
+ * `SpellSystem` tạo và chạy, sát thương đi qua `CombatSystem.blast`, kéo bằng `Enemy.pull` (hạng nào bị kéo ở `PULL_RANKS` trong afflictions.ts), hình ở `SoulSealArt`, cú nổ vẽ sẵn ở `VFXManager.soulBlast`.
  */
 import type { GatherSpell, SpellId } from '../../../data/spells';
 import { Enemy } from '../../entities/Enemy';
@@ -57,10 +57,11 @@ export class GatherBehavior extends PointBehavior<GatherSpell> {
   private explode(): void {
     const { x, z, spell: { color, blast: { radius, damage, shake, sound } }, context: { combat, vfx, onPulse } } = this;
     this.fuse = Infinity;
-    this.art.explode();
+    const isDrawn = vfx.soulBlast(x, z, radius);
+    this.art.explode(!isDrawn);
     onPulse({ sound, shake });
     vfx.shockwave(x, z, radius, color);
-    vfx.mistRing(x, z, radius * 0.5, 14);
+    if (!isDrawn) vfx.mistRing(x, z, radius * 0.5, 14);
     vfx.sparkBurst(x, 0.8, z + 0.3, 0, BLAST_SPARKS, color);
     vfx.flashLight(x, 1.8, z, color, LIGHT.blast);
     // Không hất văng, để đám quái vừa gom còn đứng đó cho chiêu kế.

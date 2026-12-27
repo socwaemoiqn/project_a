@@ -52,6 +52,7 @@ Người dùng chốt ngày 2026-12-24. Dùng đúng các từ này trong code, 
 | `blender -b --factory-startup -P scripts/blender/forest.py -- props <thư mục>` | Dựng sân Rừng gần thôn, chép vào `public/assets/arenas/rung_thon/`. Mặt sàn: `tile <thư mục> 1024 16` và `medallion <thư mục> 640 16` thay cho `props <thư mục>` |
 | `blender -b --factory-startup -P scripts/blender/spring.py -- props <thư mục>` | Dựng sân Linh Mạch Cổ Đàm, chép vào `public/assets/arenas/linh_mach/`. `tile` và `medallion` như rừng |
 | `blender -b --factory-startup -P scripts/blender/village.py -- props <thư mục>` | Dựng thôn, chép vào `public/assets/arenas/thon_que/`. `tile` và `medallion` như rừng. Cây, đá dùng chung ở `nature.py` |
+| `blender -b --factory-startup -P scripts/blender/soul_blast.py -- <thư mục>` | Dựng lại hai sprite sheet cú nổ Cửu U Trấn Hồn (hồn phun lên, sàn nứt), chép vào `public/assets/effects/soul_seal/` |
 | `node scripts/build-story-art.mjs scene\|portrait\|figure\|sheet …` | Xử lý ảnh phim và chân dung thành webp. `figure` tách nền hình đứng lớn cho bảng Nhân vật (trường `figure` của preset). `sheet` là cách ghép bảng dáng NPC cũ, người cha giờ dùng `sprites:poses` |
 | `node scripts/build-surface-art.mjs` | Tạo lại vân bề mặt `public/assets/surfaces.webp` sau khi sửa công thức trong script |
 | `python scripts/voice/generate_film_voices.py <mã phim>` | Tạo lại giọng đọc phim từ `src/data/films.json` và ghi `seconds`. Cần gói `edge-tts` và mạng |

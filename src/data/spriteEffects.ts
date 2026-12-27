@@ -3,8 +3,11 @@
  * `SpriteEffects` phát, `VFXManager` chọn giữa chúng và hiệu ứng shader, `AnimationInspector` có công tắc bật tắt.
  */
 
-/** Hiệu ứng vẽ sẵn thành sprite sheet, lấy từ thư viện pixelfx (MIT). Nguồn và cách xuất lại: public/assets/effects/pixelfx/README.md. */
-export type SpriteEffectId = 'lightning' | 'groundSlam' | 'dragonBlast';
+/**
+ * Hiệu ứng vẽ sẵn thành sprite sheet. Ba cái đầu lấy từ thư viện pixelfx (MIT), nguồn và cách xuất lại:
+ * public/assets/effects/pixelfx/README.md. `soulBlast` và `soulCracks` (Cửu U Trấn Hồn) dựng bằng scripts/blender/soul_blast.py.
+ */
+export type SpriteEffectId = 'lightning' | 'groundSlam' | 'dragonBlast' | 'soulBlast' | 'soulCracks';
 
 export interface SpriteEffectDefinition {
   /** Đường dẫn ảnh trong `public/`. */
@@ -24,6 +27,8 @@ export interface SpriteEffectDefinition {
   pixelSize: number;
   /** Số bản hiện cùng lúc. */
   pool: number;
+  /** Nằm phẳng trên sàn thay vì dựng đứng quay về camera. Vẽ dưới các tấm trong suốt khác. */
+  isFlat?: boolean;
 }
 
 export const SPRITE_EFFECTS: Readonly<Record<SpriteEffectId, SpriteEffectDefinition>> = {
@@ -41,6 +46,17 @@ export const SPRITE_EFFECTS: Readonly<Record<SpriteEffectId, SpriteEffectDefinit
     image: 'assets/effects/pixelfx/dragon-blast.png',
     frameWidth: 224, frameHeight: 200, columns: 7, frames: 52, pivotX: 112, pivotY: 132,
     fps: 30, impactFrame: 0, pixelSize: 0.038, pool: 2,
+  },
+  // Cỡ ảnh làm cho bán kính nổ 3: pixelSize = 7 / 256.
+  soulBlast: {
+    image: 'assets/effects/soul_seal/soul-blast.png',
+    frameWidth: 256, frameHeight: 240, columns: 8, frames: 32, pivotX: 128, pivotY: 139,
+    fps: 30, impactFrame: 0, pixelSize: 7 / 256, pool: 2,
+  },
+  soulCracks: {
+    image: 'assets/effects/soul_seal/soul-cracks.png',
+    frameWidth: 256, frameHeight: 256, columns: 8, frames: 32, pivotX: 128, pivotY: 128,
+    fps: 18, impactFrame: 0, pixelSize: 7 / 256, pool: 2, isFlat: true,
   },
 };
 
