@@ -15,6 +15,8 @@ async (page) => {
   const SKILLS = ['ngu_kiem', 'kiem_tran', 'thanh_lien', 'thien_loi', 'phong_luan', 'tich_diet_chi'];
   /** Số bậc tu luyện đã lên, 0 là người mới, 26 là Ngưng Khí tầng 9 Hậu kì. */
   const CULTIVATION = 0;
+  /** Thẻ Cơ Duyên: 'all' là lấy một thẻ ngẫu nhiên mỗi lần được mời, 'none' là tắt hẳn để so. */
+  const BOONS = 'all';
   /** Bỏ cuộc sau chừng này giây đánh boss. */
   const BOSS_LIMIT = 240;
   const RUNS = 4;
@@ -48,7 +50,7 @@ async (page) => {
   });
   await page.waitForFunction(() => window.__engine);
 
-  const play = (plan) => page.evaluate(async ({ preset, mode, pacts, LOADOUT, SKILLS, CULTIVATION, stageId, stage, bossLimit }) => {
+  const play = (plan) => page.evaluate(async ({ preset, mode, pacts, BOONS, LOADOUT, SKILLS, CULTIVATION, stageId, stage, bossLimit }) => {
     const e = window.__engine;
     e.bus.emit('cmd:settings', { isMuted: true });
     // Bất tử: hết máu thì đầy lại, nên đếm số lần đó là số lần chết.
@@ -57,6 +59,7 @@ async (page) => {
     e.saves.addMilestones(e.saves.activeSlot, ['stage:trial', 'stage:rung_thon', 'stage:stage_1', 'stage:co_dam', 'champion:lang_vuong', 'champion:chu_vuong', 'champion:thach_vuong', 'champion:hon_vuong']);
     e.saves.transact(e.saves.activeSlot, { apply: (save) => { save.cultivation = CULTIVATION; } });
     e.saves.addStory(e.saves.activeSlot, 'film_co_dam'); // Không chiếu phim giới thiệu ải.
+    e.boons.isEnabled = BOONS !== 'none';
     e.run.openSlot();
     e.bus.emit('cmd:preset', { preset });
     e.bus.emit('cmd:loadout', { loadout: LOADOUT });
@@ -112,6 +115,8 @@ async (page) => {
       }
       // Mở rương vừa nhặt. Lên cấp đã chọn xong ở trên, nên ở đây chỉ còn rương.
       e.run.offerPending();
+      // Chọn thẻ Cơ Duyên; thẻ lên cấp mở kèm được chọn ở vòng sau.
+      if (e.run.isChoosingBoon) e.bus.emit('cmd:boon', { index: Math.floor(Math.random() * e.boons.choices.length) });
       if (e.run.isOpeningChest) {
         chests++;
         e.bus.emit('cmd:chest-close', {});
@@ -249,7 +254,7 @@ async (page) => {
     bossDeaths = deaths - bossDeaths;
     const ultimates = Object.values(upgrades.skillLevels).filter((level) => level > 5).length;
     return { pacts: upgrades.pacts.length, chests, championSeconds, rows, marks, maxedAt, minutes, ultimates, bossSeconds, bossDeaths, stones: e.run.earned, skills: { ...upgrades.skillLevels } };
-  }, { ...plan, LOADOUT, SKILLS, CULTIVATION, stageId: STAGE_ID, stage: STAGE, bossLimit: BOSS_LIMIT });
+  }, { ...plan, BOONS, LOADOUT, SKILLS, CULTIVATION, stageId: STAGE_ID, stage: STAGE, bossLimit: BOSS_LIMIT });
 
   const report = [];
   for (const plan of PLANS) {

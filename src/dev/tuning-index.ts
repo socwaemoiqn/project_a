@@ -17,6 +17,7 @@ const CAMERA = 'src/data/cameraConfig.ts';
 const ENEMY_DATA = 'src/data/enemies.ts';
 const CHAMPION_NUMBERS = 'src/data/champions.json';
 const CHEST_DATA = 'src/data/chests.ts';
+const BOON_DATA = 'src/data/boons.ts';
 const TRIBULATION_DATA = 'src/data/tribulation.ts';
 const ENEMY_NUMBERS = 'src/data/enemies.json';
 const DIFFICULTY = 'src/data/difficulty.ts';
@@ -236,6 +237,9 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Kỹ năng thường và lên cấp', goal: 'Phần được và phần mất của Thẻ Nghịch Thiên', file: UPGRADE_DATA, symbols: ['PACTS', 'PACT_IDS'] },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Thẻ Nghịch Thiên ra từ cấp mấy, tỉ lệ bao nhiêu', file: UPGRADE_DATA, symbols: ['PACT_OFFER'] },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Thiên lôi của Thiên Phạt: nhịp, số tia, sát thương', file: TRIBULATION_DATA, symbols: ['TRIBULATION'] },
+  { group: 'Kỹ năng thường và lên cấp', goal: 'Thẻ Cơ Duyên: lúc nào được chọn, mấy thẻ, mấy lượt đổi', file: BOON_DATA, symbols: ['CO_DUYEN'] },
+  { group: 'Kỹ năng thường và lên cấp', goal: 'Số của từng thẻ Cơ Duyên', file: BOON_DATA, symbols: ['BOONS', 'BOON_IDS'], note: 'Sửa cả câu mô tả ở boons trong locale.ts.' },
+  { group: 'Kỹ năng thường và lên cấp', goal: 'Quái mạnh thêm bao nhiêu vì thẻ Cơ Duyên', file: BOON_DATA, symbols: ['BOON_PRESSURE', 'BOON_POINTS'] },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Hồi máu khi đã học hết', file: UPGRADE_DATA, symbols: ['MAXED_HEAL'] },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Tầm hút, tốc độ và đường bay cong của Linh Khí', file: UPGRADE_DATA, symbols: ['XP_ORB'] },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Màu và cỡ Linh Khí', file: UPGRADE_DATA, symbols: ['ORB_TIERS'] },

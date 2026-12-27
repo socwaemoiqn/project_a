@@ -67,8 +67,9 @@ export class UpgradeSystem {
   get level(): number {
     return this.currentLevel;
   }
+  /** Số nguyên để hiện trên HUD; phần lẻ (XP bị chia khi có thẻ Cơ Duyên) vẫn được cộng dồn. */
   get xp(): number {
-    return this.currentXp;
+    return Math.floor(this.currentXp);
   }
   /** Bằng 0 khi đã ở cấp tối đa của màn. */
   get xpNeeded(): number {

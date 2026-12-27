@@ -4,6 +4,13 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.105.0 - 2026-12-27 20:04 - Cơ Duyên: thẻ đổi lối chơi mỗi trận
+
+- [Tính năng] Mỗi trận được chọn Cơ Duyên ba lần, lúc qua 10%, 40% và 65% thời gian của ải: 3 thẻ chọn 1, đổi được một lần.
+- [Tính năng] Năm thẻ Phàm phẩm: Khinh Thân, Thừa Thắng, Cố Thủ, Dưỡng Khí, Phản Chấn.
+- [Cân bằng] Mỗi điểm thẻ thêm 3% số quái và 1,5% máu quái thường từ đợt kế tiếp; tổng Linh Khí giữ nguyên. Mức bù hiện trên HUD.
+- [Công cụ dev] Tình huống `#thu/co-duyen`, bài chơi thử và máy cân bằng biết chọn thẻ.
+
 ## 0.103.1 - 2026-12-27 19:38 - Bài chơi thử theo số chiêu mới
 
 - [Công cụ dev] Bài chơi thử của Hoả Xà Thuật, Băng Trùy Thuật và Trấn Sơn Ấn theo tầm và sát thương mới.

@@ -1,5 +1,5 @@
 /**
- * @file Cấp độ, thanh XP, đồng hồ và các ô kỹ năng thường cho màn hình cảm ứng.
+ * @file Cấp độ, thanh XP, đồng hồ và các ô kỹ năng thường và mức bù Cơ Duyên cho màn hình cảm ứng.
  * Máy có chuột thì ẩn, vì đã có `StageBar` và `BattleBar`. Số liệu lấy từ `progress:change` và `telemetry`.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -7,6 +7,7 @@ import type { Strings } from '../data/locale';
 import { SKILL_IDS, SKILL_SLOTS, SKILLS } from '../data/skills';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import { formatTime } from './formatTime';
+import { BoonBadge } from './BoonBadge';
 import { TribulationBadge } from './TribulationBadge';
 import { UpgradeIcon } from './upgradeIcons';
 
@@ -44,6 +45,7 @@ export function ProgressHUD({ bus, strings }: ProgressHUDProps) {
       <div className="xp-row">
         <span className="level-badge">{strings.level} {progress?.level ?? 1}</span>
         <TribulationBadge rank={progress?.pacts.length ?? 0} strings={strings} />
+        <BoonBadge points={progress?.boonPoints ?? 0} strings={strings} />
         <div className="xp-meter">
           <div ref={bar} className="xp-fill" />
           <span ref={text} className="xp-text" />

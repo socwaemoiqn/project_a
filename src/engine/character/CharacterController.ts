@@ -1,6 +1,7 @@
 /**
  * @file Bộ điều khiển nhân vật: di chuyển, lướt né, đòn chém, chiêu, đỡ đòn, linh lực, dính độc và cửa nhận sát thương duy nhất (`receiveHit`).
  * Điều khiển `CharacterAnimator` và rig; nhận ý định từ `InputManager`, chỉ số từ `StatSheet`, và bị `CombatSystem` gọi khi trúng đòn.
+ * `perks` giữ luật riêng mà thẻ Cơ Duyên đổi được (giá lướt, giảm sát thương lúc máu thấp, vùng hất văng khi đỡ).
  */
 import * as THREE from 'three';
 import {
@@ -59,6 +60,19 @@ export interface IncomingHit {
   /** Người chơi trúng mà không đỡ thì dính độc, xem `PLAYER_POISON`. */
   poisons?: boolean;
 }
+
+/** Luật riêng mà thẻ Cơ Duyên đổi được trong một ván. `BoonSystem` ghi, `resetPerks` đưa về gốc. */
+export interface PlayerPerks {
+  /** Linh lực của một cú lướt ngắn. */
+  dashCost: number;
+  /** Máu dưới phần này của máu tối đa thì nhận ít hơn `lowHpReduction` sát thương. 0 là không có. */
+  lowHpBelow: number;
+  lowHpReduction: number;
+  /** Nhân bề rộng vùng hất văng khi đỡ trúng đòn. */
+  parryScale: number;
+}
+
+const BASE_PERKS: Readonly<PlayerPerks> = { dashCost: DASH.cost, lowHpBelow: 0, lowHpReduction: 0, parryScale: 1 };
 
 /** `PERFECT_BLOCK` là đỡ đúng lúc vừa dựng trận; animation vẫn là BLOCK_IMPACT. `CRUSHED` là trúng đòn có `crush` mà không đỡ hoàn hảo. */
 export type HitResult = 'HIT' | 'CRUSHED' | 'BLOCK_IMPACT' | 'PERFECT_BLOCK' | 'IGNORED';
@@ -165,6 +179,7 @@ export class CharacterController {
   private readonly fullRests: Record<SpecialSkillId, number> = fillRecord(SPECIAL_SKILL_IDS, 1);
   /** Đang dịch chuyển quanh trận bát quái. Không nhận sát thương cho tới `finishBagua`. */
   private isBlinking = false;
+  readonly perks: PlayerPerks = { ...BASE_PERKS };
   private dashBuffer = 0;
   /** Số giây còn lại của cú lướt đang diễn ra. */
   private dashTime = 0;
@@ -419,6 +434,10 @@ export class CharacterController {
     this.knockback.set((directionX / length) * force, (directionZ / length) * force);
   }
 
+  resetPerks(): void {
+    Object.assign(this.perks, BASE_PERKS);
+  }
+
   /** Áp một đòn đánh lên nhân vật này. Đây là cửa vào duy nhất của mọi sát thương. */
   receiveHit(hit: IncomingHit): HitResult {
     if (this.isDead) return 'IGNORED';
@@ -458,9 +477,11 @@ export class CharacterController {
     return result;
   }
 
-  /** Phần sát thương còn lại sau khi trừ phần chiêu đang che chở. */
+  /** Phần sát thương còn lại sau khi trừ phần chiêu đang che chở và thẻ giữ mạng lúc máu thấp. */
   private get exposure(): number {
-    return this.wardTime > 0 ? 1 - this.wardRatio : 1;
+    const { lowHpBelow, lowHpReduction } = this.perks;
+    const guard = this.hp < this.maxHp * lowHpBelow ? 1 - lowHpReduction : 1;
+    return (this.wardTime > 0 ? 1 - this.wardRatio : 1) * guard;
   }
 
   /** Vừa tung một chiêu. Chiêu có `guard` thì che chở cho tới khi mọi nhịp của nó đã xong. */
@@ -695,7 +716,7 @@ export class CharacterController {
   /** Lướt ngắt được đòn chém và thế đỡ, nhưng không ngắt được chiêu và lúc đang trúng đòn. Trận vỡ vẫn lướt được nếu đủ linh lực. */
   private get canDash(): boolean {
     const { state } = this.animator;
-    return this.dashRest === 0 && this.spirit >= DASH.cost && state !== 'HIT' && state !== 'CAST_SKILL';
+    return this.dashRest === 0 && this.spirit >= this.perks.dashCost && state !== 'HIT' && state !== 'CAST_SKILL';
   }
 
   /** Lướt theo hướng đang đi, hoặc theo hướng mặt khi đứng yên. */
@@ -710,7 +731,7 @@ export class CharacterController {
     this.dashTime = DASH.duration;
     this.dashStretch = DASH.duration * DASH.stretch;
     this.dashRest = DASH.cooldown;
-    this.spirit -= DASH.cost;
+    this.spirit -= this.perks.dashCost;
     this.spiritPause = GUARD.regenDelay;
     this.invulnerable = Math.max(this.invulnerable, DASH.invulnerable);
     this.knockback.set(0, 0);

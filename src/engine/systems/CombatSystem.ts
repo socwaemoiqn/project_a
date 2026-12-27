@@ -506,7 +506,7 @@ export class CombatSystem implements GameSystem {
     this.grace = HORDE_COMBAT.blockGrace;
     const parry = result === 'PERFECT_BLOCK' ? HORDE_COMBAT.perfectParry : HORDE_COMBAT.parry;
     this.strike({
-      reach: parry.radius,
+      reach: parry.radius * player.perks.parryScale,
       damage: 0,
       knockback: parry.knockback,
       color: player.preset.guardColor,

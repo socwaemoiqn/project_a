@@ -70,6 +70,8 @@ async function openGame(page) {
     };
   });
   await page.waitForFunction(() => window.engine);
+  // Bảng Cơ Duyên dừng game theo thời gian của màn, nên chỉ bài về nó mới bật.
+  await page.evaluate(() => { engine.boons.isEnabled = false; });
   // Menu đã vẽ trước lúc vá, nên cho nó vẽ lại theo luật vừa đổi.
   await page.evaluate(() => { engine.run.emitSave(); });
 }
@@ -2871,6 +2873,96 @@ test('Trấn Sơn Ấn: rơi xong mới trúng, 60 sát thương, choáng, Băng
   assert.ok(Math.abs(run.shattered[0] - weak * 1.6) <= 1, `vỡ băng ${run.shattered}`);
   assert.equal(run.shatters, 1);
   assert.ok(run.edge && run.reach < 7.1, `tầm ${run.reach}`);
+});
+
+test('Cơ Duyên: mở ở 10%, 40%, 65% màn, game đứng yên, đổi một lần, thẻ lên cấp mở ngay sau, ván mới thì xoá', async (page) => {
+  await start(page);
+  await page.evaluate(() => { engine.boons.isEnabled = true; engine.player.isImmortal = true; });
+  const run = await page.evaluate(() => {
+    const { run, boons, difficulty, upgrades, bus } = engine;
+    const seconds = difficulty.durationMinutes * 60;
+    let offer = null;
+    bus.on('boon:change', (next) => { offer = next; });
+    const at = (share) => { difficulty.elapsed = seconds * share; run.offerPending(); return run.isChoosingBoon; };
+    const early = at(0.09);
+    const first = { isOpen: at(0.11), isFrozen: run.isFrozen, step: offer.step, count: new Set(offer.choices).size };
+    const before = [...offer.choices];
+    bus.emit('cmd:boon-reroll', {});
+    const rerolled = { changed: offer.choices.some((id) => !before.includes(id)), left: offer.rerolls, canAgain: offer.canReroll };
+    upgrades.pending = 1;
+    const picked = offer.choices[0];
+    bus.emit('cmd:boon', { index: 0 });
+    const after = { isClosed: offer === null, isLevelingUp: run.isLevelingUp, taken: boons.taken.join() === picked };
+    bus.emit('cmd:upgrade', { index: 0 });
+    const resumed = !run.isFrozen;
+    const second = [at(0.39), at(0.41)];
+    bus.emit('cmd:boon', { index: 0 });
+    while (upgrades.hasPending) bus.emit('cmd:upgrade', { index: 0 });
+    const third = at(0.66);
+    bus.emit('cmd:boon', { index: 0 });
+    while (upgrades.hasPending) bus.emit('cmd:upgrade', { index: 0 });
+    const done = { owned: new Set(boons.taken).size, points: boons.points, fourth: at(0.99) };
+    run.start();
+    return { early, first, rerolled, after, resumed, second, third, done, cleared: [boons.taken.length, boons.points, boons.rerollsLeft] };
+  });
+  assert.deepEqual(run, {
+    early: false, first: { isOpen: true, isFrozen: true, step: 1, count: 3 }, rerolled: { changed: true, left: 0, canAgain: false },
+    after: { isClosed: true, isLevelingUp: true, taken: true }, resumed: true, second: [false, true], third: true,
+    done: { owned: 3, points: 3, fourth: false }, cleared: [0, 0, 1],
+  });
+});
+
+test('Cơ Duyên: năm thẻ Phàm có tác dụng, quái đông và trâu thêm từ đợt kế, XP chia theo số quái', async (page) => {
+  await start(page);
+  await page.evaluate(() => { engine.spawner.setEnabled(false); });
+  const run = await page.evaluate(() => {
+    const { boons, player, difficulty, stats, statSheet, combat } = engine;
+    const frame = { canFight: true };
+    const take = (id) => { boons.offered = [id]; boons.choose(0); };
+    const hit = () => { player.invulnerable = 0; const hp = player.currentHp; player.receiveHit({ damage: 20, knockback: 0, directionX: 1, directionZ: 0 }); return hp - player.currentHp; };
+    const pressure = () => {
+      difficulty.beginWave();
+      const counts = { ...engine.spawner.queue };
+      difficulty.composeWave(counts, 10);
+      return { count: Object.values(counts).reduce((a, b) => a + b, 0), hp: difficulty.scaleFor('minion').hp, boss: difficulty.scaleFor('boss').hp, xp: difficulty.xpShare };
+    };
+    const base = pressure();
+    // Cố Thủ: máu cao thì như cũ, máu thấp thì ít hơn 25%.
+    take('co_thu');
+    const high = hit();
+    player.setHp(player.maxHp * 0.3);
+    const low = hit();
+    take('khinh_than');
+    const cost = player.perks.dashCost;
+    take('phan_chan');
+    const parry = player.perks.parryScale;
+    // Thừa Thắng: chỉ tăng sát thương trong 1,5 giây sau cú lướt.
+    take('thua_thang');
+    const calm = statSheet.values.damage;
+    player.dashTime = 0.1; boons.update(0.01, frame);
+    player.dashTime = 0; boons.update(0.01, frame);
+    const fury = statSheet.values.damage / calm;
+    boons.update(1.6, frame);
+    const spent = statSheet.values.damage / calm;
+    // Dưỡng Khí: 5 giây yên thì hồi 1% mỗi giây, mất máu thì đếm lại.
+    take('duong_khi');
+    player.setHp(50);
+    boons.update(0.1, frame);
+    for (let i = 0; i < 40; i++) boons.update(0.1, frame);
+    const before = player.currentHp;
+    for (let i = 0; i < 40; i++) boons.update(0.1, frame);
+    const healed = player.currentHp - before;
+    const full = pressure();
+    boons.reset();
+    player.resetPerks();
+    return { high, low, cost, parry, fury, spent, early: before - 50, healed, base, full, after: pressure(), perks: player.perks.dashCost };
+  });
+  assert.deepEqual([run.high, run.low, run.cost, run.parry, run.fury, run.spent, run.early], [20, 15, 20, 1.5, 1.25, 1, 0]);
+  assert.ok(run.healed > 1.5 && run.healed < 4, `hồi ${run.healed}`);
+  // Năm thẻ Phàm: 5 điểm, quái đông thêm 15%, máu quái thường thêm 7,5%, boss giữ nguyên.
+  assert.ok(Math.abs(run.full.count / run.base.count - 1.15) < 0.05, `số quái ${run.base.count} -> ${run.full.count}`);
+  assert.ok(Math.abs(run.full.hp / run.base.hp - 1.075) < 1e-9 && run.full.boss === run.base.boss, `máu ${run.base.hp} -> ${run.full.hp}`);
+  assert.ok(Math.abs(run.full.xp - 1 / 1.15) < 1e-9 && run.after.xp === 1 && run.after.count === run.base.count && run.perks === 35);
 });
 
 test('Cửu U Trấn Hồn: chín ấn kéo quái vào giữa rồi nổ, không chồng khít, tinh anh không bị kéo', async (page) => {

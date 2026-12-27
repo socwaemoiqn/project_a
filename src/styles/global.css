@@ -6640,3 +6640,25 @@ li.battle-slot:not([data-skill]) {
     display: none;
   }
 }
+
+/* Thẻ Cơ Duyên: khung ngọc, dùng chung dáng với thẻ lên cấp. Nhãn mức bù đứng dưới nhãn Thiên Phạt. */
+:is(.levelup-card, .levelup-owned li, .stats-list li)[data-kind='boon'] {
+  --card: var(--jade);
+}
+
+.boon-badge {
+  flex-shrink: 0;
+  padding: 3px 12px 4px;
+  white-space: nowrap;
+  color: var(--text);
+  background: var(--pill);
+  border: 1px solid var(--jade);
+  border-radius: 999px;
+}
+
+.stage-bar .boon-badge {
+  position: absolute;
+  top: 36px;
+  right: calc(100% + 12px);
+  pointer-events: auto;
+}

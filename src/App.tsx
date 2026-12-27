@@ -17,6 +17,7 @@ import { ElementWords } from './components/ElementWords';
 import { GameCanvas } from './components/GameCanvas';
 import { GameHUD } from './components/GameHUD';
 import { GameTips } from './components/GameTips';
+import { BoonModal } from './components/BoonModal';
 import { LevelUpModal } from './components/LevelUpModal';
 import { LoadingScreen } from './components/LoadingScreen';
 import { MenuScreens } from './components/MenuScreens';
@@ -93,6 +94,7 @@ export function App() {
       {isPlaying && <BossIntro bus={bus} strings={strings} />}
       {(isPlaying || isInVillage) && <PauseOverlay bus={bus} strings={strings} isInVillage={isInVillage} />}
       <LevelUpModal bus={bus} strings={strings} />
+      <BoonModal bus={bus} strings={strings} />
       <ChestModal bus={bus} strings={strings} />
       <MenuScreens bus={bus} strings={strings} lang={lang} flow={flow} onFilm={(id, isReplay) => setFilm({ id, isReplay })} />
       {film && <FilmPlayer key={film.id} bus={bus} strings={strings} lang={lang} {...film} hasArrived={film.id === 'prologue' ? isInVillage : isPlaying} onEnd={closeFilm} />}

@@ -139,8 +139,10 @@ Phải làm theo đúng thứ tự: Giáng Long Chưởng đang là chiêu mặc
 Người dùng đã duyệt danh sách thẻ, mức bù và tên gọi ngày 2026-12-26. Chưa bắt đầu sửa code, chờ người dùng bảo làm. Thiết kế ở mục "Cơ Duyên" bên dưới.
 
 - [x] Người dùng duyệt danh sách thẻ (còn 14 thẻ, bỏ Săn Đầu), mức bù độ khó và tên gọi.
-- [ ] Đo lại độ khó của bản hiện tại để có mốc so sánh.
-- [ ] Đợt 1: bảng chọn, 5 thẻ Phàm, 6 thẻ Linh, điểm và mức bù qua `DifficultySystem`, hiện mức bù trên HUD. Chưa ra phẩm Tiên.
+- [x] Đo lại độ khó của bản hiện tại để có mốc so sánh (0.103.1: Rừng gần thôn và Hậu sơn, Nhất Kiếm Trảm và Hoả Xà Thuật).
+- [x] Đợt 1, lượt 1 (0.105.0, chờ người dùng xem): bảng chọn, đổi một lần, 5 thẻ Phàm, điểm và mức bù qua `DifficultySystem`, mức bù trên HUD và bảng chỉ số.
+- [ ] Đợt 1, lượt 2: 6 thẻ Linh, tỉ lệ phẩm, tinh anh thêm khi đủ 6 điểm. Chưa ra phẩm Tiên.
+- [ ] Ghi số điểm Cơ Duyên vào kỷ lục mới (đề xuất ở "Rủi ro", chưa chốt).
 - [ ] Đợt 2: 3 thẻ Tiên, cặp mạnh, cặp bị cấm.
 - [ ] Dạy máy chơi thử chọn thẻ, rồi đo ván không thẻ, ván 3 Phàm và ván có cặp mạnh.
 - [ ] Người dùng chơi thử Hồi Phong và Phản Chấn, vì máy chơi thử không biết đỡ.

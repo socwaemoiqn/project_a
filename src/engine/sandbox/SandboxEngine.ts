@@ -36,6 +36,7 @@ import { drawEnemyPortraits } from '../entities/enemyPortraits';
 import { EnemyRenderer } from '../entities/EnemyRenderer';
 import { AfflictionSystem } from '../systems/AfflictionSystem';
 import { BaguaSystem } from '../systems/BaguaSystem';
+import { BoonSystem } from '../systems/BoonSystem';
 import { BossBarrierSystem } from '../systems/BossBarrierSystem';
 import { BossSystem } from '../systems/BossSystem';
 import { ChampionSystem } from '../systems/ChampionSystem';
@@ -138,6 +139,7 @@ export class SandboxEngine {
   private readonly statSheet = new StatSheet();
   private readonly stats = this.statSheet.values;
   private readonly upgrades: UpgradeSystem;
+  private readonly boons: BoonSystem;
   private readonly skills: SkillSystem;
   private readonly sword: SwordStrikeSystem;
   private readonly dragon: DragonSystem;
@@ -404,13 +406,16 @@ export class SandboxEngine {
       // Compile ngay lúc còn đánh quái, để trận không khựng khi rồng ra.
       onLoaded: () => this.graphics.compile(this.scene, camera),
     });
+    this.boons = new BoonSystem({ player, difficulty, stats: this.statSheet });
     this.systems = [
-      this.barrier, this.spawner, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.serpent, frenzy, this.tribulation, this.bullets, this.combat, new AfflictionSystem(enemies, this.combat), this.actions,
+      // Đứng đầu: về đầu ván thì điểm thẻ phải về 0 trước khi `SpawnSystem` chốt lại độ khó.
+      this.boons, this.barrier, this.spawner, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.serpent, frenzy, this.tribulation, this.bullets, this.combat, new AfflictionSystem(enemies, this.combat), this.actions,
       this.skills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.spells, this.environment, this.hazards, this.pickups, this.items, this.chests,
     ];
     this.intro = new BossIntro(bus, () => this.input.clearPresses());
     this.run = new RunFlow({
       bus, events, audio, player, upgrades, difficulty,
+      boons: this.boons,
       input: this.input,
       saves: this.saves,
       stats: this.statSheet,
@@ -435,6 +440,7 @@ export class SandboxEngine {
     this.testRoom = import.meta.env.DEV
       ? new TestRoom({
         bus, events, player, enemies, arena, difficulty, upgrades,
+        boons: this.boons,
         run: this.run,
         spawner: this.spawner,
         boss: this.boss,
@@ -553,6 +559,8 @@ export class SandboxEngine {
         if (this.run.isOpeningChest) this.audio.playChest(cue);
       }),
       bus.on('cmd:chest-close', () => this.run.closeChest()),
+      bus.on('cmd:boon', ({ index }) => this.run.chooseBoon(index)),
+      bus.on('cmd:boon-reroll', () => this.run.rerollBoons()),
       bus.on('cmd:pause', ({ isPaused }) => {
         // Đang nghe thoại thì nhân vật đã đứng yên, và phím thuộc về khung thoại.
         if (!this.story.isTalking) this.run.setPaused(isPaused);
@@ -1068,6 +1076,7 @@ export class SandboxEngine {
       specialCooldownRatios: this.specialCooldownRatios,
       dashCooldown: this.player.dashCooldown,
       dashCooldownRatio: this.player.dashCooldown / DASH.cooldown,
+      dashCost: this.player.perks.dashCost,
       skillCooldowns: this.skillCooldowns,
       guard: this.player.guardRatio,
       isGuardBroken: this.player.isGuardBroken,

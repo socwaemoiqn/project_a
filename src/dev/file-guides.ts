@@ -531,6 +531,26 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Nhịp nhảy bậc: CHEST_STEP trong chests.ts.', 'Vòng quay: CHEST_WHEEL trong chests.ts.', 'Tiếng: playChest trong AudioSFX.ts.', 'Hình dáng: các class .chest-* trong global.css.', 'Chờ bao lâu mới nhận phím: INPUT_DELAY.'],
     related: ['src/data/chests.ts', 'src/components/UpgradeCardBody.tsx', 'src/engine/sandbox/RunFlow.ts'],
   },
+  'src/data/boons.ts': {
+    summary: 'Thẻ Cơ Duyên: các mốc được chọn, số thẻ, lượt đổi, điểm, mức quái bù và tác dụng của từng thẻ.',
+    tweaks: ['Lúc nào được chọn: CO_DUYEN.at.', 'Quái bù mạnh hay nhẹ: BOON_PRESSURE.', 'Số của một thẻ: BOONS. Sửa số thì sửa cả câu mô tả ở boons trong locale.ts.'],
+    related: ['src/engine/systems/BoonSystem.ts', 'src/engine/systems/DifficultySystem.ts', 'src/components/BoonModal.tsx'],
+  },
+  'src/engine/systems/BoonSystem.ts': {
+    summary: 'Thẻ Cơ Duyên trong một ván: tới mốc thì được chọn, bốc và đổi thẻ, chạy tác dụng của thẻ đã lấy.',
+    tweaks: ['Thêm kiểu tác dụng mới: thêm vào BoonEffect ở boons.ts rồi thêm một nhánh trong apply.'],
+    related: ['src/data/boons.ts', 'src/engine/sandbox/RunFlow.ts', 'src/engine/character/CharacterController.ts'],
+  },
+  'src/components/BoonModal.tsx': {
+    summary: 'Bảng chọn thẻ Cơ Duyên, bằng chuột hoặc phím số, đổi thẻ bằng C. Hình nhỏ của từng thẻ cũng ở đây.',
+    tweaks: ['Hình của một thẻ: PATHS.'],
+    related: ['src/data/boons.ts', 'src/components/LevelUpModal.tsx', 'src/components/BoonBadge.tsx'],
+  },
+  'src/components/BoonBadge.tsx': {
+    summary: 'Nhãn HUD cho biết quái đang mạnh thêm bao nhiêu vì thẻ Cơ Duyên.',
+    tweaks: ['Câu chữ: boonPressure trong locale.ts. Màu và chỗ đứng: .boon-badge trong global.css.'],
+    related: ['src/data/boons.ts', 'src/components/StageBar.tsx', 'src/components/ProgressHUD.tsx'],
+  },
   'src/components/TribulationBadge.tsx': {
     summary: 'Nhãn bậc Thiên Phạt trên HUD, chỉ hiện khi đã lấy Thẻ Nghịch Thiên.',
     tweaks: ['Màu và vị trí: .tribulation trong global.css.', 'Chữ: tribulation, tribulationHint trong locale.ts.'],

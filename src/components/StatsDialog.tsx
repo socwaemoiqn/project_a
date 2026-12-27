@@ -1,5 +1,5 @@
 /**
- * @file Bảng chỉ số của ván đang chơi: từng chỉ số gốc, phần cộng thêm đến từ đâu, và mọi kỹ năng, tu vi, Thẻ Nghịch Thiên đang có.
+ * @file Bảng chỉ số của ván đang chơi: từng chỉ số gốc, phần cộng thêm đến từ đâu, và mọi kỹ năng, tu vi, thẻ Cơ Duyên, Thẻ Nghịch Thiên đang có.
  * Mở từ `PauseOverlay` bằng phím Tab hoặc nút trong bảng tạm dừng. `formatStat` và `nameOfOrigin` dùng chung với trang Chỉ số ở thôn (`CharacterSheet`). Số liệu lấy từ `progress:change` và các file trong src/data/.
  */
 import { useEffect, useState, type ReactNode } from 'react';
@@ -10,7 +10,10 @@ import { STAT_BASE, STAT_IDS, type StatId, type StatOrigin } from '../data/stats
 import { TRIBULATION } from '../data/tribulation';
 import { PASSIVE_IDS, PASSIVES, ULTIMATE_PASSIVE_LEVEL } from '../data/upgrades';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
+import { BOON_IDS, type BoonId } from '../data/boons';
 import { ActionIcon } from './actionIcons';
+import { formatPressure } from './BoonBadge';
+import { BoonIcon } from './BoonModal';
 import { Dialog } from './Dialog';
 import { ElementBadge } from './ElementBadge';
 import { SPECIAL_NUMBERS, describeSpecial } from './specialInfo';
@@ -90,6 +93,20 @@ export function StatsDialog({ bus, strings, onClose }: StatsDialogProps) {
               })}
             </ul>
           </Section>
+          {progress.boons.length > 0 && (
+            <Section title={strings.boon}>
+              <ul className="stats-list">
+                {progress.boons.map((id) => (
+                  <li key={id} data-kind="boon">
+                    <BoonIcon id={id} />
+                    <strong>{strings.boons[id].name}</strong>
+                    <span>{strings.boons[id].text}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="stats-empty">{formatPressure(progress.boonPoints, strings)}</p>
+            </Section>
+          )}
           <Section title={strings.pact}>
             <ul className="stats-list">
               {progress.pacts.map((id) => (
@@ -131,7 +148,8 @@ function BaseStats(props: { character: CharacterPreset; progress: Progress; stri
 /** Tên của thứ đã làm chỉ số thay đổi. */
 export function nameOfOrigin(from: StatOrigin, strings: Strings): string {
   if (from === 'rain') return strings.rain;
-  return from === 'cultivation' ? strings.realm : strings.upgrades[from].name;
+  if ((BOON_IDS as readonly string[]).includes(from)) return strings.boons[from as BoonId].name;
+  return from === 'cultivation' ? strings.realm : strings.upgrades[from as Exclude<StatOrigin, BoonId | 'rain' | 'cultivation'>].name;
 }
 
 /** Giá trị của chỉ số. Máu, tốc độ và hồi máu có gốc cụ thể. Các chỉ số khác nhân vào từng kỹ năng, nên ghi phần trăm. */

@@ -17,6 +17,10 @@ const BASE: TestSetup = {
 };
 
 export const TEST_SCENES = {
+  'co-duyen': {
+    name: 'Cơ Duyên: chọn thẻ', hint: 'Bảng Cơ Duyên mở ngay: chọn bằng 1, 2, 3, đổi bằng C. Chọn Khinh Thân rồi bấm Shift liên tục, hoặc Phản Chấn rồi đỡ bằng chuột phải. Phím T để làm lại và thử thẻ khác.',
+    setup: { ...BASE, hasBoon: true, isImmortal: false, isStill: false, isEndless: false, skills: { ngu_kiem: 2 }, groups: [{ id: 'yeu_lang', count: 16 }, { id: 'thach_ma', count: 3 }] },
+  },
   'hoa-xa': {
     name: 'Chiêu: Hoả Xà Thuật', hint: 'Trỏ chuột vào đám quái rồi bấm E: rắn lửa phun ba nhịp thành hình quạt, con nào trúng thì cháy tiếp. Phím R là Nhất Kiếm Trảm để so.',
     setup: { ...BASE, loadout: ['fireSnake', 'sword'], groups: [{ id: 'yeu_lang', count: 10 }, { id: 'thach_ma', count: 4 }] },

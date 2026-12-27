@@ -2,6 +2,7 @@
  * @file Toàn bộ chữ hiển thị trên UI, bằng tiếng Việt (mặc định) và tiếng Anh.
  * Các component trong src/components/ đọc chữ từ đây. Thêm chữ mới thì khai báo trong `Strings` rồi viết đủ cả hai ngôn ngữ.
  */
+import type { BoonId, BoonTier } from './boons';
 import type { CameraSettingKey } from './cameraConfig';
 import type { PresetId, TriggerAction } from './characterConfig';
 import type { ChampionId } from './champions';
@@ -315,6 +316,13 @@ export interface Strings {
   tribulationPace: string;
   /** Đứng trước nhịp của bậc kế tiếp. */
   tribulationNext: string;
+  /** Tên hệ thẻ Cơ Duyên, câu dẫn trên bảng chọn, tên phẩm, câu mức bù ({count}, {hp}) và từng thẻ. */
+  boon: string;
+  boonHint: string;
+  boonTiers: Record<BoonTier, string>;
+  boonPressure: string;
+  boonPressureHint: string;
+  boons: Record<BoonId, { name: string; text: string }>;
   /** Tên bảng chỉ số, cũng là nhãn nút trong bảng tạm dừng. */
   stats: string;
   statsBase: string;
@@ -711,6 +719,18 @@ const vi: Strings = {
   tribulationHint: 'Thiên lôi đánh xuống chỗ bạn, bậc càng cao càng dày. Nhìn vòng đỏ mà né.',
   tribulationPace: 'cứ {interval} giây một loạt, {count} tia',
   tribulationNext: 'Bậc sau:',
+  boon: 'Cơ Duyên',
+  boonHint: 'Chọn một cơ duyên, giữ tới hết trận',
+  boonTiers: { common: 'Phàm phẩm' },
+  boonPressure: 'Quái {count} số, {hp} máu',
+  boonPressureHint: 'Quái mạnh thêm theo điểm thẻ, từ đợt kế tiếp.',
+  boons: {
+    khinh_than: { name: 'Khinh Thân', text: 'Lướt ngắn chỉ tốn 20 linh lực thay vì 35.' },
+    thua_thang: { name: 'Thừa Thắng', text: 'Lướt xong, mọi sát thương tăng 25% trong 1,5 giây.' },
+    co_thu: { name: 'Cố Thủ', text: 'Máu dưới 40% thì nhận ít hơn 25% sát thương.' },
+    duong_khi: { name: 'Dưỡng Khí', text: '5 giây không trúng đòn thì hồi 1% máu mỗi giây, tới khi trúng đòn.' },
+    phan_chan: { name: 'Phản Chấn', text: 'Đỡ trúng đòn thì hất văng và làm choáng trong vùng rộng gấp rưỡi.' },
+  },
   stats: 'Chỉ số',
   statsBase: 'Chỉ số cơ bản',
   statsNote: 'Tu vi và cảnh giới được cộng dồn trước, rồi nhân với phần của Thẻ Nghịch Thiên.',
@@ -1138,6 +1158,18 @@ const en: Strings = {
   tribulationHint: 'Heavenly lightning strikes where you stand, more often at higher ranks. Leave the red circles.',
   tribulationPace: 'every {interval} seconds, bolts: {count}',
   tribulationNext: 'Next rank:',
+  boon: 'Fortune',
+  boonHint: 'Pick one fortune; it lasts until the run ends',
+  boonTiers: { common: 'Common' },
+  boonPressure: 'Foes {count} count, {hp} HP',
+  boonPressureHint: 'Foes grow with your card points, starting next wave.',
+  boons: {
+    khinh_than: { name: 'Light Body', text: 'A short dash costs 20 spirit instead of 35.' },
+    thua_thang: { name: 'Momentum', text: 'After a dash, all damage is 25% higher for 1.5 seconds.' },
+    co_thu: { name: 'Last Stand', text: 'Below 40% HP you take 25% less damage.' },
+    duong_khi: { name: 'Nurtured Qi', text: 'After 5 seconds unhit, recover 1% HP per second until hit.' },
+    phan_chan: { name: 'Shockwave Guard', text: 'Blocking a hit knocks back and stuns in an area 50% wider.' },
+  },
   stats: 'Stats',
   statsBase: 'Base stats',
   statsNote: 'Passives and cultivation add up first, then Defiance cards multiply the total.',
