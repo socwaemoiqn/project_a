@@ -94,6 +94,12 @@ export interface Strings {
   /** Lời của Tư Đồ Nam ở đầu trang Tu luyện. */
   pearlName: string;
   pearlLine: string;
+  /** Câu khen khi vừa nâng bậc, mỗi lần một câu, và câu riêng cho bậc cuối. Giữ ngắn như `pearlLine`, vì khung chừa chỗ theo câu dài nhất. */
+  pearlPraise: readonly string[];
+  pearlPraiseComplete: string;
+  /** Biển ngang khi sang tầng mới, và khi tới bậc cuối của cảnh giới. */
+  breakthroughTitle: string;
+  breakthroughComplete: string;
   talk: string;
   dialogueNext: string;
   dialogueEnd: string;
@@ -452,6 +458,10 @@ const vi: Strings = {
   toCultivation: 'Tới Tu luyện',
   pearlName: 'Tư Đồ Nam',
   pearlLine: 'Linh Thạch để không cũng chỉ là đá. Đưa đây, lão phu chỉ cho cách nuốt.',
+  pearlPraise: ['Khá lắm, nuốt không sót một giọt linh khí.', 'Hừ, tiểu tử ngươi cũng không đến nỗi ngu.', 'Linh khí vào đan điền rồi, giữ cho chắc.', 'Được! Cứ thế mà leo, lão phu trông cho.'],
+  pearlPraiseComplete: 'Ngưng Khí viên mãn rồi! Ngẩng lên đi, Trúc Cơ ở ngay trên đỉnh kia.',
+  breakthroughTitle: 'Đột phá thành công',
+  breakthroughComplete: 'Ngưng Khí viên mãn',
   talk: 'Nói chuyện',
   dialogueNext: 'Tiếp',
   dialogueEnd: 'Xong',
@@ -865,6 +875,10 @@ const en: Strings = {
   toCultivation: 'Go to Cultivation',
   pearlName: 'Situ Nan',
   pearlLine: 'Spirit Stones left idle are only stones. Hand them over and I will show you how to swallow them.',
+  pearlPraise: ['Not bad. You swallowed every drop of it.', 'Hmph, you are not as dull as you look, boy.', 'The qi is in your dantian now. Hold it tight.', 'Good! Keep climbing, I am watching.'],
+  pearlPraiseComplete: 'Qi Condensation is complete! Look up, Foundation waits on that peak.',
+  breakthroughTitle: 'Breakthrough',
+  breakthroughComplete: 'Qi Condensation complete',
   talk: 'Talk',
   dialogueNext: 'Next',
   dialogueEnd: 'Done',

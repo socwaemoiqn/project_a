@@ -68,6 +68,9 @@ export function loadChoice(saves: SaveStore): RunChoice {
  * Luồng của một ván: menu, chơi, tạm dừng, chọn thẻ khi lên cấp, có kết quả, tổng kết, chơi lại. Không biết gì về cảnh vẽ
  * và cách từng hệ thống hoạt động; `SandboxEngine` đọc các cờ ở đây để biết frame này có chạy gameplay không.
  */
+/** Bộ của ải Luyện tập lúc mới mở game. */
+const DEFAULT_PRACTICE: SkillKit = { loadout: DEFAULT_LOADOUT, skills: SKILL_IDS };
+
 export class RunFlow {
   private currentPhase: FlowPhase = 'MENU';
   private currentStage: StageId;
@@ -92,7 +95,7 @@ export class RunFlow {
   private chosenLoadout: SpecialLoadout;
   private chosenSkills: readonly SkillId[] | null;
   /** Bộ của ải Luyện tập: chọn được cả thứ chưa mở, không lưu. */
-  private practice: SkillKit = { loadout: DEFAULT_LOADOUT, skills: SKILL_IDS };
+  private practice = DEFAULT_PRACTICE;
   /** Hai chiêu của Phòng thử. Khác null là đang ở đó: không ghi gì vào ô lưu, không lên cấp và không tính tu luyện. */
   private testLoadout: SpecialLoadout | null = null;
   /** Linh Thạch đã cộng trong ván này. */
@@ -250,12 +253,14 @@ export class RunFlow {
   cultivate(): void {
     const { saves, audio } = this.context;
     if (this.currentPhase !== 'VILLAGE') return;
-    const deal = cultivationDeal(describeCultivation(saves.loadSlot(saves.activeSlot)?.cultivation ?? 0));
+    const before = describeCultivation(saves.loadSlot(saves.activeSlot)?.cultivation ?? 0);
+    const deal = cultivationDeal(before);
     if (!deal || !saves.transact(saves.activeSlot, deal).isDone) return;
     this.applyCultivation();
     this.emitProgress();
-    this.emitSave();
-    audio.play('levelUp');
+    this.emitSave(true);
+    const after = describeCultivation(before.step + 1);
+    audio.play(after.layer > before.layer || !after.next ? 'breakthrough' : 'cultivate');
   }
 
   /** Chỉ đổi ô lưu được ở menu. */
@@ -383,12 +388,13 @@ export class RunFlow {
     });
   }
 
-  emitSave(): void {
+  /** @param isRaise vừa lên một bậc tu luyện */
+  emitSave(isRaise = false): void {
     const { saves, bus } = this.context;
     const slots = saves.loadSlots();
     const save = slots[saves.activeSlot];
     bus.emit('save:change', { slot: saves.activeSlot, slots, isPersistent: saves.isPersistent });
-    bus.emit('cultivation:change', { ...describeCultivation(save?.cultivation ?? 0), stones: save?.stones ?? 0, steps: CULTIVATION_STEPS });
+    bus.emit('cultivation:change', { ...describeCultivation(save?.cultivation ?? 0), stones: save?.stones ?? 0, steps: CULTIVATION_STEPS, isRaise });
   }
 
   emitLoadout(): void {
@@ -399,6 +405,23 @@ export class RunFlow {
   emitFlow(): void {
     const { currentPhase: phase, currentStage: stage, isInStory: isStory } = this;
     this.context.bus.emit('flow:change', { phase, stage, summary: phase === this.result ? this.summary : null, isStory });
+  }
+
+  /** Đọc lại ô lưu vừa bị Trainer đổi, ở menu hoặc ở thôn. Bộ đang chọn giữ nguyên. */
+  refreshSlot(): void {
+    if (!this.canPrepare) return;
+    this.milestones = loadChoice(this.context.saves).milestones;
+    this.applyCultivation();
+    this.refreshLoadout();
+    this.emitProgress();
+    this.emitSave();
+  }
+
+  /** Cả bản lưu vừa đổi: đọc lại từ đầu ở menu, bỏ cả bộ của ải Luyện tập vì nó không nằm trong ô lưu. */
+  reopenSlot(): void {
+    if (this.currentPhase !== 'MENU') return;
+    this.practice = DEFAULT_PRACTICE;
+    this.openSlot();
   }
 
   /** Đưa lựa chọn của ô đang dùng ra màn hình bắt đầu. */

@@ -2871,6 +2871,43 @@ test('Luyện tập: không cho gì cả, dùng được mọi kỹ năng với 
   assert.equal(await page.locator('.battle-action[data-locked]').count(), 2);
 });
 
+test('đột phá: ba mức hiệu ứng, biển không chặn thao tác, đóng bảng giữa chừng không phát lại, hết giờ thì gỡ sạch', async (page) => {
+  const setStep = (step) => page.evaluate((value) => {
+    engine.saves.transact(0, { gain: { stones: 1e5 }, apply: (draft) => { draft.cultivation = value; } });
+    engine.run.emitSave();
+  }, step);
+  const openPanel = async () => {
+    await page.keyboard.press('c');
+    await page.click('.tabs [data-tab="cultivation"]');
+  };
+  const steps = () => look(page, () => engine.saves.loadSlot(0).cultivation);
+  const EFFECTS = '.breakthrough-plate, .stone-flight i, .realm-raise, .realm-fresh, .pearl i, [data-fresh]';
+  await setStep(1);
+  await enterVillage(page);
+  await page.waitForSelector('.village-character');
+  await openPanel();
+  assert.equal(await page.locator(EFFECTS).count(), 0);
+  await page.locator('.character-panel').focus();
+  await page.keyboard.press('Enter');
+  assert.match(await page.locator('.realm-raise b').innerText(), /Tầng 1 · Hậu kì \(\+0\.5%\)/);
+  await page.keyboard.press('Enter');
+  assert.match(await page.locator('.breakthrough').innerText(), /đột phá thành công[\s\S]*Tầng 2 · Sơ kì[\s\S]*\+1% /i);
+  // Phím làm biển tắt sớm vẫn nâng thêm một bậc.
+  await page.keyboard.press('Enter');
+  assert.deepEqual([await page.locator('.breakthrough-plate').count(), await steps()], [0, 4]);
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('c');
+  await openPanel();
+  assert.deepEqual([await page.locator(EFFECTS).count(), await steps()], [0, 6]);
+  await page.keyboard.press('c');
+  await setStep(25);
+  await openPanel();
+  await page.click('.cultivation .stage-enter');
+  assert.match(await page.locator('.breakthrough').innerText(), /ngưng khí viên mãn[\s\S]*Tầng 9 · Hậu kì/i);
+  await page.waitForFunction((selector) => !document.querySelector(selector), EFFECTS);
+});
+
 test('tu luyện: viên châu và phím C ở thôn mở bảng, trả đúng giá, bấm dồn không âm tiền, cộng vào chỉ số, trong trận thì khoá', async (page) => {
   await page.evaluate(() => { engine.saves.transact(0, { gain: { stones: 600 } }); engine.run.emitSave(); });
   await enterVillage(page);
@@ -4066,6 +4103,92 @@ test('hiển thị hệ: băng và độc trên thân, cháy và choáng thì kh
   await page.waitForTimeout(800); // Bảng thẻ bỏ qua phím lúc vừa mở, để không bấm nhầm.
   await page.keyboard.press('Digit1');
   await page.waitForSelector('.battle-slot .element-mark[data-element="fire"]', { state: 'attached' });
+});
+
+test('Trainer: bản lưu thật không đổi một chữ, bấm được trong bảng Nhân vật, đặt bậc không phát hiệu ứng, tắt hoặc tải lại là về bản thật', async (page) => {
+  await page.evaluate(() => { engine.saves.transact(0, { gain: { stones: 70 } }); engine.run.emitSave(); });
+  await enterVillage(page);
+  await page.waitForSelector('.village-character');
+  const slots = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([key]) => !key.endsWith('settings')).sort()));
+  const real = await slots();
+  const draft = () => look(page, () => { const { stones, cultivation } = engine.saves.loadSlot(0); return [stones, cultivation]; });
+  const item = (id, name) => page.locator(`.trainer [data-item="${id}"]`).getByRole('button', { name, exact: true }).click();
+  await page.keyboard.press('c');
+  await page.click('.tabs [data-tab="cultivation"]');
+  await page.keyboard.press('F8');
+  assert.equal(await page.locator('.trainer fieldset:disabled').count(), 2);
+  await page.click('.trainer-switch');
+  await item('stones', '+100.000');
+  await item('cultivation', 'Sát đột phá');
+  assert.deepEqual(await draft(), [100070, 2]);
+  assert.equal(await page.locator('.realm-raise, .breakthrough-plate, .stone-flight i').count(), 0);
+  await page.click('.cultivation .stage-enter');
+  assert.match(await page.locator('.breakthrough').innerText(), /Tầng 2 · Sơ kì/);
+  await item('cultivation', 'Sát viên mãn');
+  assert.equal(await page.locator('.realm-raise, .breakthrough-plate').count(), 0);
+  await page.click('.cultivation .stage-enter');
+  assert.match(await page.locator('.breakthrough').innerText(), /viên mãn/i);
+  await page.locator('.trainer select').selectOption('7');
+  assert.equal((await draft())[1], 7);
+  assert.equal(await slots(), real);
+  // Chưa chơi gì thì tắt không hỏi, và luôn về menu.
+  await page.click('.trainer-switch');
+  await page.waitForFunction(() => engine.run.phase === 'MENU');
+  assert.deepEqual([await draft(), await look(page, () => engine.run.phase), await slots()], [[70, 0], 'MENU', real]);
+  // Đánh một ải trên bản tạm rồi tắt ở thôn: tiền, mốc, cốt truyện đều không lọt sang bản thật.
+  await page.click('.trainer-switch');
+  await startStage(page, 'rung_thon');
+  assert.deepEqual([await page.locator('.trainer-label').count(), await page.locator('.trainer').count()], [1, 0]);
+  await page.evaluate(() => { engine.bus.emit('cmd:trainer-set', { isOn: false }); engine.run.reach('champion:lang_vuong'); engine.run.finish('VICTORY'); });
+  await page.waitForSelector('.summary');
+  assert.equal(await slots(), real);
+  await enterVillage(page);
+  await page.waitForSelector('.trainer-switch');
+  // Có tiến trình mới: hỏi lại, và "Dùng tiếp" thì chưa mất gì.
+  await page.click('.trainer-switch');
+  await page.getByRole('button', { name: 'Dùng tiếp' }).click();
+  assert.deepEqual([await page.locator('.trainer-ask').count(), await look(page, () => [engine.run.phase, engine.trainer.isOn])], [0, ['VILLAGE', true]]);
+  await page.click('.trainer-switch');
+  await page.getByRole('button', { name: 'Tắt và bỏ' }).click();
+  await page.waitForFunction(() => engine.run.phase === 'MENU');
+  assert.deepEqual([await look(page, () => engine.run.milestones.length), await slots()], [0, real]);
+  // Xoá ô ở bản tạm rồi tải lại trang.
+  await page.click('.trainer-switch');
+  await page.evaluate(() => { engine.bus.emit('cmd:slot-delete', { slot: 0 }); engine.bus.emit('cmd:slot', { slot: 1 }); });
+  assert.equal(await slots(), real);
+  await openGame(page);
+  assert.deepEqual([await draft(), await page.locator('.trainer[data-on]').count(), await slots()], [[70, 0], 0, real]);
+  // Báo đúng một lần là đã về bản thật.
+  await page.getByRole('button', { name: 'Đã hiểu' }).click();
+  await openGame(page);
+  await page.waitForSelector('.trainer-toggle');
+  assert.equal(await page.locator('.trainer-lost').count(), 0);
+});
+
+test('Trainer: skin và bộ Luyện tập không lọt sang bản thật, món đổi cốt truyện có tác dụng ngay trong thôn', async (page) => {
+  await enterVillage(page);
+  await page.evaluate(() => engine.bus.emit('cmd:menu', {}));
+  const kit = () => look(page, () => [engine.player.preset.id, engine.run.practice.skills.length, engine.story.hasNewDefeat]);
+  const before = await kit();
+  await page.evaluate(() => {
+    engine.bus.emit('cmd:trainer-set', { isOn: true });
+    engine.bus.emit('cmd:preset', { preset: 'hacBao' });
+    engine.bus.emit('cmd:skills', { skills: [], isPractice: true });
+  });
+  await enterVillage(page);
+  await page.evaluate(() => { engine.story.hasNewDefeat = true; });
+  assert.notDeepEqual(await kit(), before);
+  const gate = () => look(page, () => [engine.story.isGateClosed, engine.arena.removeGate !== null]);
+  assert.deepEqual(await gate(), [false, false]);
+  const setStory = (story) => page.evaluate((next) => engine.bus.emit('cmd:trainer-apply', { deal: { apply: (draft) => { draft.story = next; } } }), story);
+  await setStory(['prologue', 'father_intro', 'forest_won']);
+  assert.deepEqual(await gate(), [true, true]);
+  await setStory(['prologue']);
+  assert.deepEqual(await gate(), [false, false]);
+  await page.evaluate(() => engine.bus.emit('cmd:trainer-set', { isOn: false, isConfirmed: true }));
+  assert.deepEqual([await look(page, () => engine.run.phase), await kit()], ['MENU', before]);
+  await startStage(page, 'rung_thon');
+  assert.equal(await look(page, () => engine.saves.loadSlot(0).preset), before[0]);
 });
 
 test('Phòng thử: vào thẳng, đổi kỹ năng và quái có tác dụng ngay, làm lại giữ nguyên, thoát ra sạch, không ghi ô lưu', async (page) => {

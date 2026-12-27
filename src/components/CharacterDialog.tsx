@@ -1,6 +1,6 @@
 /**
  * @file Bảng Nhân vật kín màn hình ở thôn (phím C), hai trang trên cùng một bức tranh: Chỉ số (`CharacterSheet`) và Tu luyện (`RealmRoute` với `CultivationPanel`).
- * Viên châu của Tư Đồ Nam mở thẳng trang Tu luyện. `VillageHUD` mở và đóng. Trang mới thì thêm vào `CharacterTab`. Cách bày theo mục "Màn hình lớn" của skill ui-style.
+ * Nâng bậc thì `useBreakthrough` báo cho cả trang, và `BreakthroughBanner` hiện biển ngang khi đột phá. Viên châu của Tư Đồ Nam mở thẳng trang Tu luyện. `VillageHUD` mở và đóng. Trang mới thì thêm vào `CharacterTab`. Cách bày theo mục "Màn hình lớn" của skill ui-style.
  */
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { CHARACTER_PRESETS, DEFAULT_PRESET, type PresetId } from '../data/characterConfig';
@@ -8,6 +8,7 @@ import { CHARACTER_SCREEN } from '../data/characterScreen';
 import type { Strings } from '../data/locale';
 import { STAT_GROUPS, type StatId } from '../data/stats';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
+import { BreakthroughBanner } from './BreakthroughBanner';
 import { CharacterSheet } from './CharacterSheet';
 import { CultivationPanel } from './CultivationPanel';
 import { Dialog } from './Dialog';
@@ -15,6 +16,7 @@ import { shiftWithPointer } from './parallax';
 import { RealmRoute } from './RealmRoute';
 import { Tabs } from './Tabs';
 import { TitleSpiritMotes } from './TitleAssets';
+import { useBreakthrough } from './useBreakthrough';
 
 export type CharacterTab = 'stats' | 'cultivation';
 
@@ -35,13 +37,12 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
   const layers = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState(initialTab);
   const [progress, setProgress] = useState<EngineEvents['progress:change'] | null>(null);
-  const [cultivation, setCultivation] = useState<EngineEvents['cultivation:change'] | null>(null);
+  const { cultivation, raise, clearRaise } = useBreakthrough(bus);
   const [preset, setPreset] = useState<PresetId>(DEFAULT_PRESET);
   const [stat, setStat] = useState<StatId>('damage');
   /** Tầng người chơi tự chọn xem. Null là theo tầng của bậc kế. */
   const [picked, setPicked] = useState<number | null>(null);
   useEffect(() => bus.on('progress:change', setProgress, { replay: true }), [bus]);
-  useEffect(() => bus.on('cultivation:change', setCultivation, { replay: true }), [bus]);
   useEffect(() => bus.on('preset:change', (event) => setPreset(event.preset), { replay: true }), [bus]);
   useEffect(() => body.current?.focus(), []); // Hộp thoại vừa mở tự focus vào nút đầu tiên.
 
@@ -49,19 +50,28 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
   const next = cultivation?.next ?? null;
   const shown = picked ?? next?.layer ?? cultivation?.layer ?? 1;
 
-  const raise = (): void => {
+  const cultivate = (): void => {
     setPicked(null);
     bus.emit('cmd:cultivate', {});
   };
+  /** Xem tầng khác hoặc đổi trang thì bỏ hiệu ứng đang chạy, để lúc quay lại nó không phát lần nữa. */
+  const pick = (layer: number): void => {
+    clearRaise();
+    setPicked(layer);
+  };
+  const openTab = (target: CharacterTab): void => {
+    clearRaise();
+    setTab(target);
+  };
   const openCultivation = (): void => {
     body.current?.focus(); // Nút vừa bấm sắp biến mất.
-    setTab('cultivation');
+    openTab('cultivation');
   };
 
   const steer = (event: KeyboardEvent<HTMLDivElement>): void => {
     if (event.key === 'Enter' && event.target === event.currentTarget && !event.repeat) {
       event.preventDefault();
-      if (tab === 'cultivation' && next && cultivation && shown === next.layer && cultivation.stones >= next.cost) raise();
+      if (tab === 'cultivation' && next && cultivation && shown === next.layer && cultivation.stones >= next.cost) cultivate();
       return;
     }
     const move = ARROWS[event.key];
@@ -71,7 +81,7 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
     if (tab === 'cultivation') {
       const count = CHARACTER_SCREEN.route.length;
       const layer = ((shown - 1 + move + count) % count) + 1;
-      setPicked(layer);
+      pick(layer);
       focus(`[data-layer="${layer}"]`);
     } else {
       // Danh sách chỉ số xếp từ trên xuống, nên mũi tên lên là lùi lại.
@@ -85,7 +95,7 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
   const tabs = (
     <Tabs
       tabs={[{ id: 'stats', label: strings.stats }, { id: 'cultivation', label: strings.cultivation }]}
-      active={tab} label={strings.characterInfo} panelId={PANEL_ID} onChange={setTab}
+      active={tab} label={strings.characterInfo} panelId={PANEL_ID} onChange={openTab}
     />
   );
   const realm = cultivation
@@ -98,14 +108,15 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
           <div ref={layers} className="world-layers">
             <div className="realm-world">
               <img src={CHARACTER_SCREEN.art} alt="" draggable={false} />
-              {tab === 'cultivation' && cultivation && <RealmRoute strings={strings} state={cultivation} shown={shown} sheet={character.spriteSheet} onShow={setPicked} />}
+              {tab === 'cultivation' && cultivation && <RealmRoute strings={strings} state={cultivation} shown={shown} raise={raise} sheet={character.spriteSheet} onShow={pick} />}
             </div>
           </div>
           <div className="character-shade" aria-hidden="true" />
           <div className="world-mist" aria-hidden="true"><i /><i /></div>
           <TitleSpiritMotes />
         </div>
-        {tab === 'cultivation' && cultivation && <CultivationPanel strings={strings} state={cultivation} shown={shown} onRaise={raise} />}
+        {tab === 'cultivation' && cultivation && <CultivationPanel strings={strings} state={cultivation} shown={shown} raise={raise} onRaise={cultivate} />}
+        {tab === 'cultivation' && cultivation && <BreakthroughBanner strings={strings} raise={raise} steps={cultivation.steps} />}
         {tab === 'stats' && progress && <CharacterSheet strings={strings} character={character} progress={progress} realm={realm} shown={stat} onShow={setStat} onCultivate={openCultivation} />}
       </div>
     </Dialog>

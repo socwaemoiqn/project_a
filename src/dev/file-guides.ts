@@ -287,6 +287,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Mỗi bậc tăng bao nhiêu sát thương và máu: CULTIVATION.gain, tổng nên giữ ở 20%.', 'Giá: CULTIVATION.cost.', 'Bản lưu chỉ nhớ số bậc, nên đổi giá hoặc mức tăng không cần nâng cấp bản lưu.'],
     related: ['src/engine/systems/Cultivation.ts', 'src/components/CultivationPanel.tsx', 'src/data/economy.ts'],
   },
+  'src/data/breakthrough.ts': {
+    summary: 'Nhịp của hiệu ứng lúc lên bậc ở trang Tu luyện: hạt ngọc bay, số chạy, chữ nổi, đường sáng dần, biển ngang và lời khen của Tư Đồ Nam.',
+    tweaks: ['Mọi khoảng thời gian và số hạt: BREAKTHROUGH.', 'Hình dáng nằm ở các class .realm-raise, .realm-fresh, .stone-flight, .breakthrough trong global.css.'],
+    related: ['src/components/useBreakthrough.ts', 'src/components/BreakthroughBanner.tsx', 'src/components/StoneFlight.tsx', 'src/data/cultivation.ts'],
+  },
   'src/data/stats.ts': {
     summary: 'Danh sách chỉ số mà tu vi, và sau này là trang bị, thay đổi được, cùng cách khai báo một dòng cộng hoặc nhân.',
     tweaks: ['Thêm chỉ số: thêm vào StatId, STAT_IDS, STAT_GROUPS, giá trị gốc ở STAT_BASE.', 'Trần của chỉ số: STAT_CAPS.'],
@@ -546,14 +551,29 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/characterScreen.ts', 'src/components/CharacterSheet.tsx', 'src/components/RealmRoute.tsx', 'src/components/CultivationPanel.tsx', 'src/components/VillageHUD.tsx'],
   },
   'src/components/CultivationPanel.tsx': {
-    summary: 'Khung bên phải của trang Tu luyện: cảnh giới đang có, ba kì của tầng đang xem tăng gì, giá bao nhiêu, điều kiện lên Trúc Cơ và nút Tu luyện.',
-    tweaks: ['Hình dáng: .cultivation, .realm-steps, .realm-bar trong global.css.', 'Giá và mức tăng không nằm ở đây mà ở cultivation.ts.'],
+    summary: 'Khung bên phải của trang Tu luyện: cảnh giới đang có, ba kì của tầng đang xem tăng gì, giá bao nhiêu, điều kiện lên Trúc Cơ và nút Tu luyện. Vừa nâng bậc thì số chạy và Tư Đồ Nam khen một câu.',
+    tweaks: ['Hình dáng: .cultivation, .realm-steps, .realm-bar trong global.css.', 'Giá và mức tăng không nằm ở đây mà ở cultivation.ts.', 'Lời khen: pearlPraise trong locale.ts.'],
     related: ['src/data/cultivation.ts', 'src/engine/systems/Cultivation.ts', 'src/components/CharacterDialog.tsx'],
   },
   'src/components/RealmRoute.tsx': {
-    summary: 'Đường leo núi của trang Tu luyện: hình thoi từng tầng, ba kì, nhân vật ở tầng hiện tại, vòng sáng và cột sáng lúc lên bậc.',
-    tweaks: ['Chỗ đứng của từng tầng: CHARACTER_SCREEN.route.', 'Hiệu ứng lên bậc: .realm-raise, realm-burst, realm-beam trong global.css.'],
+    summary: 'Đường leo núi của trang Tu luyện: hình thoi từng tầng, ba kì, nhân vật ở tầng hiện tại, và phần hiệu ứng lên bậc nằm trên tranh: chữ nổi, đường sáng dần, vòng sáng, cột sáng, đỉnh núi sáng lên.',
+    tweaks: ['Chỗ đứng của từng tầng: CHARACTER_SCREEN.route.', 'Hiệu ứng lên bậc: .realm-raise, .realm-fresh, realm-burst, realm-beam trong global.css, nhịp ở BREAKTHROUGH.'],
     related: ['src/data/characterScreen.ts', 'src/components/CharacterDialog.tsx', 'src/components/IdleSprite.tsx'],
+  },
+  'src/components/useBreakthrough.ts': {
+    summary: 'Nhận ra lần nâng bậc vừa xong lúc bảng đang mở và chia thành ba mức: lên kì, sang tầng, viên mãn. Tự gỡ hiệu ứng bằng hẹn giờ.',
+    tweaks: ['Bậc nào thuộc mức nào: levelOf.', 'Hiệu ứng ở lại bao lâu: BREAKTHROUGH.praise.'],
+    related: ['src/data/breakthrough.ts', 'src/components/CharacterDialog.tsx', 'src/components/RealmRoute.tsx', 'src/components/CultivationPanel.tsx'],
+  },
+  'src/components/BreakthroughBanner.tsx': {
+    summary: 'Biển ngang báo đột phá khi sang tầng mới hoặc viên mãn. Bấm hoặc nhấn phím thì tắt sớm, và không chặn cú bấm đó.',
+    tweaks: ['Hiện bao lâu: BREAKTHROUGH.banner.', 'Từ độ cao nào thì biển lùi xuống dưới để không che nhân vật: LOW_ABOVE.', 'Hình dáng: .breakthrough-plate, breakthrough-show trong global.css. Bát Quái mờ: bagua.svg trong src/styles/.', 'Chữ: breakthroughTitle, breakthroughComplete trong locale.ts.'],
+    related: ['src/data/breakthrough.ts', 'src/components/useBreakthrough.ts', 'src/components/CharacterDialog.tsx'],
+  },
+  'src/components/StoneFlight.tsx': {
+    summary: 'Hạt ngọc bay từ ô Linh Thạch lên viên châu của Tư Đồ Nam mỗi lần nâng bậc.',
+    tweaks: ['Số hạt, tốc độ, tối đa bao nhiêu hạt cùng lúc: BREAKTHROUGH.motes.', 'Đường bay: stone-fly trong global.css.'],
+    related: ['src/data/breakthrough.ts', 'src/components/CultivationPanel.tsx'],
   },
   'src/components/CharacterSheet.tsx': {
     summary: 'Trang Chỉ số ở thôn: nhân vật đứng giữa, chỉ số chia nhóm hai bên, khung bên phải ghi gốc, hiện tại và nguồn.',
@@ -1155,6 +1175,25 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Phòng thử: dựng tình huống có sẵn kỹ năng và quái, đổi chúng ngay trong trận, không ghi vào ô lưu. Chỉ có khi chạy trên máy.',
     tweaks: ['Quái thả ra đứng xa hay gần: RING.', 'Thêm luật thử: thêm trường vào TestRules, rồi áp dụng trong update hoặc change.'],
     related: ['src/dev/TestPanel.tsx', 'src/dev/testScenes.ts', 'src/engine/sandbox/RunFlow.ts'],
+  },
+  'src/engine/sandbox/Trainer.ts': {
+    summary: 'Trainer: bật thì mọi ô lưu đọc ghi ở bản tạm trong bộ nhớ, tắt thì về menu với bản lưu thật, hỏi lại nếu bản tạm có tiến trình mới. Áp dụng các món của bảng. Chỉ có khi chạy trên máy.',
+    tweaks: ['Bật tắt được ở đâu: canChange.', 'Thay đổi nào thì phải hỏi trước khi tắt: readProgress.', 'Thêm món thì không sửa ở đây mà ở trainerItems.ts.'],
+    related: ['src/dev/TrainerPanel.tsx', 'src/dev/trainerItems.ts', 'src/engine/core/SaveStore.ts', 'src/engine/sandbox/RunFlow.ts'],
+  },
+  'src/dev/trainerItems.ts': {
+    summary: 'Các món của Trainer: Linh Thạch và bậc tu luyện.',
+    tweaks: ['Thêm món, thêm nút hoặc đổi lượng: TRAINER_ITEMS.'],
+    related: ['src/dev/TrainerPanel.tsx', 'src/engine/sandbox/Trainer.ts', 'src/engine/core/deal.ts'],
+  },
+  'src/dev/TrainerPanel.tsx': {
+    summary: 'Bảng Trainer ở góc dưới trái, mở bằng F8 ở menu và ở thôn, dùng được cả khi đang mở hộp thoại. Lúc bật thì có nhãn TRAINER.',
+    tweaks: ['Phím mở: F8 trong onKeyDown.', 'Hình dáng: trainer-panel.css.'],
+    related: ['src/dev/trainerItems.ts', 'src/engine/sandbox/Trainer.ts', 'src/App.tsx'],
+  },
+  'src/dev/trainer-panel.css': {
+    summary: 'Kiểu dáng của bảng Trainer.',
+    related: ['src/dev/TrainerPanel.tsx'],
   },
   'src/dev/testScenes.ts': {
     summary: 'Các tình huống có sẵn của Phòng thử và địa chỉ của chúng.',

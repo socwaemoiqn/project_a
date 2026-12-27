@@ -4,6 +4,25 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.99.1 - 2026-12-27 15:25 - Trainer an toàn hơn
+
+- [Công cụ dev] Tắt Trainer thì luôn về menu và đọc lại bản lưu thật từ đầu, nên skin và bộ kỹ năng chọn lúc thử không còn lọt sang.
+- [Công cụ dev] Bản tạm có tiến trình mới thì bảng hỏi lại trước khi tắt. Trang tải lại lúc Trainer đang bật thì có dòng báo đã về bản lưu thật.
+- [Công cụ dev] Món của Trainer đổi cốt truyện hoặc mốc thì thôn đổi theo ngay.
+
+## 0.99.0 - 2026-12-27 15:00 - Trainer để thử nhanh
+
+- [Công cụ dev] Phím F8 ở menu và ở thôn mở Trainer: thêm Linh Thạch, chọn thẳng bậc tu luyện, sát đột phá, sát viên mãn. Chỉ có khi chạy trên máy.
+- [Công cụ dev] Lúc Trainer bật, game dùng bản lưu tạm trong bộ nhớ. Tắt hoặc tải lại trang là về đúng bản lưu thật.
+
+## 0.98.0 - 2026-12-27 14:40 - Hiệu ứng đột phá ở trang Tu luyện
+
+- [Tính năng] Lên một kì: linh khí bay từ ô Linh Thạch lên viên châu, số phần trăm chạy lên, tên kì mới hiện trên đầu nhân vật và Tư Đồ Nam khen một câu.
+- [Tính năng] Sang tầng mới: đường núi sáng dần, nhân vật nhảy sang, vòng sáng vàng nở ra và biển "Đột phá thành công" cho biết được cộng bao nhiêu.
+- [Tính năng] Tới Tầng 9 · Hậu kì có biển "Ngưng Khí viên mãn" riêng, và đỉnh Trúc Cơ sáng lên để chỉ bước kế.
+- [Tính năng] Tu luyện có tiếng riêng: chuông ngọc khi lên kì, chiêng và tiếng kiếm ngân khi đột phá.
+- [Giao diện] Trang Tu luyện: viên châu không còn nằm sát nhãn C / Esc và nút đóng.
+
 ## 0.97.1 - 2026-12-27 14:06 - Bảng Chọn Ải rõ ràng hơn
 
 - [Giao diện] Mở bảng Chọn Ải từ menu thì xem ngay ải nên đánh tiếp. Khi đang xem ải khác, ải đó có huy hiệu "Tiếp theo" thay cho vòng sáng.

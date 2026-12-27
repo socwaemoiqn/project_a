@@ -33,7 +33,7 @@ export class StoryFlow {
   /** Kết quả của lần đi rừng gần nhất mà cha chưa hỏi tới. */
   private hasNewDefeat = false;
   private talking: DialogueId | null = null;
-  /** Các mốc của ô đang dùng, đọc một lần lúc vào thôn vì ở đó không có mốc nào mới. */
+  /** Các mốc của ô đang dùng, đọc lúc vào thôn vì ở đó chỉ Trainer mới thêm được mốc. */
   private milestones: readonly MilestoneId[] = [];
   /** Ải đang chờ phim giới thiệu chiếu xong. */
   private awaited: StageId | null = null;
@@ -72,15 +72,25 @@ export class StoryFlow {
 
   /** Vào thôn. UI luôn chiếu phim mở đầu trước lần vào đầu tiên, nên phim được tính là đã xem. */
   enter(): void {
-    const { saves, run } = this.context;
-    const save = saves.loadSlot(saves.activeSlot);
-    this.flags = new Set(save?.story);
-    this.milestones = save?.milestones ?? [];
+    this.readSave();
     this.close();
     this.isPanelOpen = false;
     this.remember('prologue');
-    run.enterVillage();
+    this.context.run.enterVillage();
     this.report();
+  }
+
+  /** Ô lưu vừa bị đổi từ bên ngoài trong lúc đang đứng ở thôn. */
+  refresh(): void {
+    this.readSave();
+    this.report();
+  }
+
+  private readSave(): void {
+    const { saves } = this.context;
+    const save = saves.loadSlot(saves.activeSlot);
+    this.flags = new Set(save?.story);
+    this.milestones = save?.milestones ?? [];
   }
 
   /** Vào ải. Ải có phim giới thiệu mà ô lưu này chưa xem thì chiếu phim trước, và tải sân trong lúc đó. */

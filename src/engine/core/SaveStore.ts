@@ -1,6 +1,6 @@
 /**
  * @file Nơi duy nhất đọc ghi `localStorage`: cài đặt, các ô lưu và kỷ lục, kèm số phiên bản và các bước nâng cấp dữ liệu cũ.
- * Linh Thạch chỉ đổi qua `transact`. `SandboxEngine` và `RunFlow` gọi; UI chỉ nhận dữ liệu qua `save:change` và `settings:change`.
+ * Lúc Trainer bật (`openDraft`) thì các ô lưu nằm trong bộ nhớ, còn cài đặt vẫn ghi thật. Linh Thạch chỉ đổi qua `transact`. `SandboxEngine` và `RunFlow` gọi; UI chỉ nhận dữ liệu qua `save:change` và `settings:change`.
  * Đổi mã hoặc cấu trúc thì thêm bước vào cuối `SLOT_MIGRATIONS` hoặc `SETTINGS_MIGRATIONS`.
  */
 import { DEFAULT_PRESET, PRESET_IDS, type PresetId } from '../../data/characterConfig';
@@ -218,8 +218,13 @@ class BrowserStorage implements KeyValueStorage {
  */
 export class SaveStore {
   private slot: number;
+  /** Nơi đọc ghi các ô lưu. Khác `storage` khi đang dùng bản lưu tạm. */
+  private slots: KeyValueStorage;
+  /** Ô đang dùng của bản lưu thật, giữ trong lúc dùng bản lưu tạm. */
+  private realSlot: number | null = null;
 
   constructor(private readonly storage: KeyValueStorage = new BrowserStorage()) {
+    this.slots = storage;
     const slot = Number(storage.get(ACTIVE_KEY));
     this.slot = this.isSlot(slot) ? slot : 0;
   }
@@ -228,14 +233,27 @@ export class SaveStore {
     return this.storage.isPersistent;
   }
 
+  /** Từ đây mọi ô lưu, kể cả lựa chọn đang dùng ô nào, đọc ghi ở nơi khác. Cài đặt không đổi. */
+  openDraft(create: (base: KeyValueStorage) => KeyValueStorage): void {
+    this.realSlot ??= this.slot;
+    this.slots = create(this.storage);
+  }
+
+  /** Bỏ bản lưu tạm và trở lại đúng ô của bản lưu thật. */
+  closeDraft(): void {
+    this.slots = this.storage;
+    this.slot = this.realSlot ?? this.slot;
+    this.realSlot = null;
+  }
+
   loadSettings(): Settings {
-    return this.read(SETTINGS_KEY, SETTINGS_MIGRATIONS, sanitizeSettings) ?? sanitizeSettings({});
+    return this.read(this.storage, SETTINGS_KEY, SETTINGS_MIGRATIONS, sanitizeSettings) ?? sanitizeSettings({});
   }
 
   /** Ghi phần muốn đổi vào cài đặt đang lưu. Trả về cài đặt đầy đủ sau khi đổi. */
   changeSettings(changes: Partial<Settings>): Settings {
     const settings = sanitizeSettings({ ...this.loadSettings(), ...changes });
-    this.write(SETTINGS_KEY, SETTINGS_MIGRATIONS, settings);
+    this.write(this.storage, SETTINGS_KEY, SETTINGS_MIGRATIONS, settings);
     return settings;
   }
 
@@ -248,13 +266,13 @@ export class SaveStore {
   selectSlot(slot: number): boolean {
     if (!this.isSlot(slot)) return false;
     this.slot = slot;
-    this.storage.set(ACTIVE_KEY, String(slot));
+    this.slots.set(ACTIVE_KEY, String(slot));
     return true;
   }
 
   /** Null là ô trống. */
   loadSlot(slot: number): SaveData | null {
-    return this.read(slotKey(slot), SLOT_MIGRATIONS, readSave);
+    return this.read(this.slots, slotKey(slot), SLOT_MIGRATIONS, readSave);
   }
 
   loadSlots(): (SaveData | null)[] {
@@ -264,8 +282,8 @@ export class SaveStore {
   /** Xoá hẳn một ô, kể cả bản sao của dữ liệu hỏng. Cài đặt không bị ảnh hưởng. */
   deleteSlot(slot: number): void {
     if (!this.isSlot(slot)) return;
-    this.storage.remove(slotKey(slot));
-    this.storage.remove(slotKey(slot) + BACKUP_SUFFIX);
+    this.slots.remove(slotKey(slot));
+    this.slots.remove(slotKey(slot) + BACKUP_SUFFIX);
   }
 
   /** Nhớ nhân vật, màn và bộ kỹ năng vừa chọn. Ô trống thì được tạo ở đây. */
@@ -325,16 +343,16 @@ export class SaveStore {
   }
 
   private writeSlot(slot: number, save: SaveData): void {
-    this.write(slotKey(slot), SLOT_MIGRATIONS, save);
+    this.write(this.slots, slotKey(slot), SLOT_MIGRATIONS, save);
   }
 
-  private write(key: string, migrations: readonly Migration[], data: object): void {
-    this.storage.set(key, JSON.stringify({ version: migrations.length + 1, data }));
+  private write(storage: KeyValueStorage, key: string, migrations: readonly Migration[], data: object): void {
+    storage.set(key, JSON.stringify({ version: migrations.length + 1, data }));
   }
 
   /** Dữ liệu hỏng, hoặc do bản game mới hơn ghi, thì cất một bản sao rồi coi như chưa có gì. */
-  private read<T>(key: string, migrations: readonly Migration[], parse: (data: Fields) => T): T | null {
-    const text = this.storage.get(key);
+  private read<T>(storage: KeyValueStorage, key: string, migrations: readonly Migration[], parse: (data: Fields) => T): T | null {
+    const text = storage.get(key);
     if (text === null) return null;
     try {
       const saved: unknown = JSON.parse(text);
@@ -346,7 +364,7 @@ export class SaveStore {
       return parse(migrations.slice(version - 1).reduce((data, migrate) => migrate(data), saved.data));
     } catch (error) {
       console.warn(`Could not read ${key}, keeping a copy in ${key}${BACKUP_SUFFIX}`, error);
-      this.storage.set(key + BACKUP_SUFFIX, text);
+      storage.set(key + BACKUP_SUFFIX, text);
       return null;
     }
   }
