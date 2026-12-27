@@ -79,7 +79,10 @@ export const AFFLICTIONS: Readonly<Partial<Record<DamageElement, AfflictionEffec
   },
 };
 
-/** Kháng bất lợi của từng hạng: tỉ lệ một đòn mang hệ không để lại hiệu ứng gì, 0..1. Sát thương của đòn vẫn đủ. */
+/**
+ * Kháng bất lợi của từng hạng: hiệu ứng ngắn đi chừng này phần, 0..1. Trúng là luôn dính, và số lần trúng để đủ tầng không đổi, nên
+ * kỹ năng đánh thưa không thiệt hơn kỹ năng đánh dày.
+ */
 export const AFFLICTION_RESIST: Readonly<Record<EnemyRank, number>> = { minion: 0.15, elite: 0.25, champion: 0.35, boss: 0.5 };
 
 /** Hai chiêu này đã giữ hoặc làm chậm cả bầy theo cách riêng, nên không để lại thêm hiệu ứng của hệ. */

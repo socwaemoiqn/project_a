@@ -188,7 +188,7 @@ async (page) => {
               if (Math.hypot(awayX, awayZ) < boss.special.crashRadius + 0.5) [dx, dz] = [awayX, awayZ];
             } else {
               // Đang giẫm lên vệt sét thì bước sang bên gần hơn.
-              const scar = boss.serpent.scars.find(player.position.x, player.position.z, 0.9);
+              const scar = boss.serpent.scars.find(player.position.x, player.position.z, 0.75);
               const off = scar && (player.position.z - scar.z) * scar.dx - (player.position.x - scar.x) * scar.dz < 0 ? -1 : 1;
               if (scar) [dx, dz] = [-scar.dz * off, scar.dx * off];
             }

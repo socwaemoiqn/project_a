@@ -34,6 +34,7 @@ async function openGame(page) {
     STAGES.trial.isPractice = undefined;
     window.STAGES = STAGES;
     window.DASH = (await import(find('/data/characterConfig.ts'))).DASH;
+    window.AFFLICTION_RESIST = (await import(find('/data/afflictions.ts'))).AFFLICTION_RESIST;
     const report = SandboxEngine.prototype.reportTelemetry;
     SandboxEngine.prototype.reportTelemetry = function (dt) {
       window.engine = this;
@@ -3630,8 +3631,9 @@ const prepareAfflictions = async (page) => {
     spawner.burst(20);
     spawner.enabled = false;
     skills.update = () => {};
-    // Mọi đòn đều dính, để kết quả không theo may rủi. Bài kháng bất lợi gọi lại hàm gốc.
-    engine.combat.isResisted = () => false;
+    // Tắt kháng của quái, để đo đúng số gốc trong afflictions.ts. Bài kháng bất lợi tự bật lại.
+    window.resists = { ...AFFLICTION_RESIST };
+    for (const rank of Object.keys(AFFLICTION_RESIST)) AFFLICTION_RESIST[rank] = 0;
     player.isImmortal = true;
     window.strike = (enemy, source, damage, extra) => engine.combat.hurt(enemy, { damage, knockback: 0, directionX: 1, directionZ: 0, ...extra }, 0xffffff, source);
     window.sturdy = (rank) => {
@@ -3799,7 +3801,6 @@ test('hiệu ứng của boss: hiện đủ trên khung thông tin kèm số t�
   await summonDragon(page);
   const strike = () => look(page, () => {
     const { combat, enemyRenderer, skills } = engine;
-    combat.isResisted = () => false;
     skills.update = () => {};
     engine.player.isImmortal = true;
     const boss = engine.boss.current;
@@ -3821,30 +3822,30 @@ test('hiệu ứng của boss: hiện đủ trên khung thông tin kèm số t�
   await page.waitForFunction(() => [...document.querySelectorAll('.boss-afflictions li')].every(({ style }) => Number(style.opacity) === 0), null, { timeout: 15000 });
 });
 
-test('kháng bất lợi của quái: hạng càng cao càng khó dính, sát thương vẫn đủ', async (page) => {
+test('kháng bất lợi của quái: lần nào trúng cũng dính, hạng càng cao thì hiệu ứng càng ngắn và cháy càng ít', async (page) => {
   await prepareAfflictions(page);
   const rates = await look(page, () => {
-    delete engine.combat.isResisted;
+    Object.assign(AFFLICTION_RESIST, window.resists);
     const enemy = window.sturdy('minion');
     const { definition } = enemy;
-    const random = Math.random;
     const rates = ['minion', 'elite', 'champion', 'boss'].map((rank) => {
       enemy.definition = { ...definition, rank };
-      let stuck = 0;
+      enemy.afflictions.clear();
+      window.strike(enemy, 'hoa_cau', 1000);
       const from = enemy.currentHp;
-      for (let i = 0; i < 100; i++) {
-        enemy.afflictions.clear();
-        Math.random = () => i / 100;
-        window.strike(enemy, 'thanh_lien', 1);
-        Math.random = random;
-        if (enemy.afflictions.poisonStacks > 0) stuck++;
+      let burning = 0;
+      for (let i = 0; i < 150; i++) {
+        if (enemy.afflictions.strengthOf('burn') > 0) burning++;
+        window.drive(1 / 60);
       }
-      return [stuck, Math.round(from - enemy.currentHp)];
+      const burnt = Math.round(from - enemy.currentHp);
+      const stuck = Array.from({ length: 5 }, () => { window.strike(enemy, 'thanh_lien', 1); return enemy.afflictions.poisonStacks; });
+      return [Math.round(burning / 6) / 10, Math.abs(burnt - 250 * (1 - AFFLICTION_RESIST[rank])) <= 3, stuck.join('')];
     });
     enemy.definition = definition;
     return rates;
   });
-  assert.deepEqual(rates, [[85, 100], [75, 100], [65, 100], [50, 100]]);
+  assert.deepEqual(rates, [[1.7, true, '12345'], [1.5, true, '12345'], [1.3, true, '12345'], [1, true, '12345']]);
 });
 
 test('boss rồng: đứng đỡ trên vệt sét chỉ trúng theo nhịp, và mẹo chơi không đè lên khung của boss', async (page) => {

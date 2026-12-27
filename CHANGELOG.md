@@ -4,6 +4,12 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.96.1 - 2026-12-27 13:15 - Vệt sét trúng đúng chỗ nhìn thấy, kháng bất lợi công bằng hơn
+
+- [Sửa lỗi] Vệt sét của Cửu Thiên Giáng Long không còn làm mất máu khi chưa chạm vào: tia sét dày hơn, chỗ làm đau hẹp lại cho khớp.
+- [Cân bằng] Kháng bất lợi của yêu ma làm hiệu ứng ngắn đi 15% tới 50%, thay cho tỉ lệ không dính. Trúng đủ số lần là luôn đủ tầng.
+- [Giao diện] Bảng chọn kỹ năng ghi rõ hiệu ứng ngắn đi bao nhiêu trên quái thường và boss.
+
 ## 0.96.0 - 2026-12-27 12:52 - Hiệu ứng của boss nằm trên khung thông tin
 
 - [Giao diện] Biểu tượng hiệu ứng của boss chuyển lên khung thông tin boss, hiện đủ mọi hiệu ứng đang dính kèm số tầng.

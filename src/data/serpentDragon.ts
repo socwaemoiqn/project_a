@@ -99,8 +99,11 @@ export const SERPENT_AURA = {
   arcs: { count: 9, span: [0.07, 0.13], wrap: [2, 3.2], life: [0.35, 0.8], width: 0.15, strength: 0.9 },
   /** Hai tia sét qua Long Châu trên sân, chạy sát mặt sàn ở độ cao `height` để thấy đúng chỗ mất máu: dày bao nhiêu, và lệch ngẫu nhiên bao nhiêu. Tia đi qua đầu rồng dùng màu của `lightning`, tia quay ngược dùng `color` và `core`. */
   link: { width: 0.7, strength: 1, jitter: 0.32, height: 0.12, glow: 1.9, color: 0x9a5cff, core: 0xf0e2ff },
-  /** Vệt sét đọng trên sàn sau mỗi lượt lao của tuyệt kỹ. Hết đòn thì tắt dần trong `fade` giây. */
-  scar: { width: 0.5, strength: 0.9, jitter: 0.3, height: 0.12, fade: 0.3 },
+  /**
+   * Vệt sét đọng trên sàn sau mỗi lượt lao của tuyệt kỹ. Hết đòn thì tắt dần trong `fade` giây. Không có khung đỏ, nên nửa bề ngang cộng `jitter`
+   * phải xấp xỉ chỗ làm đau: nửa `trailWidth` của `skyFall` cộng nửa bán kính người chơi.
+   */
+  scar: { width: 0.8, strength: 0.9, jitter: 0.18, height: 0.12, fade: 0.3 },
   /**
    * Nổi giận từ nửa máu: vết nứt sáng đỏ cam chạy trên thân, mỗi mảnh vảy rộng `cell`, sáng `strength`, đập theo nhịp `pulse`. Hiện dần trong `fadeTime` giây.
    * Cứ hai tia sét quấn thân thì một tia ngả màu `arc`.

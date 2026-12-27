@@ -3,7 +3,7 @@
  * `Enemy` sở hữu và xoá lúc sinh ra. `CombatSystem` gọi `apply` và đọc `damageTaken`, `AfflictionSystem` gọi `advance`, `SpawnSystem` đọc `pace`. Số liệu ở afflictions.ts.
  */
 import {
-  AFFLICTION_MARK, type AfflictionEffect, type AfflictionKind, type BurnEffect, type ChillEffect, type PoisonEffect, type StunEffect,
+  AFFLICTION_MARK, AFFLICTION_RESIST, type AfflictionEffect, type AfflictionKind, type BurnEffect, type ChillEffect, type PoisonEffect, type StunEffect,
 } from '../../data/afflictions';
 import type { EnemyRank } from '../../data/difficulty';
 import type { DamageSource } from '../../data/skills';
@@ -85,26 +85,27 @@ export class Afflictions {
   }
 
   /**
-   * Vừa trúng một đòn mang hệ.
+   * Vừa trúng một đòn mang hệ. Mọi khoảng thời gian ngắn đi theo kháng của hạng quái.
    * @param damage sát thương thật của đòn, đã nhân mọi hệ số
    * @returns số giây phải đóng băng hoặc choáng, 0 là không
    */
   apply(effect: AfflictionEffect, damage: number, rank: EnemyRank, source: DamageSource): number {
+    const share = 1 - AFFLICTION_RESIST[rank];
     switch (effect.kind) {
       case 'burn':
-        this.ignite(effect, damage, source);
+        this.ignite(effect, damage, share, source);
         return 0;
       case 'poison':
-        this.envenom(effect, damage, source);
+        this.envenom(effect, damage, share, source);
         return 0;
       case 'chill':
-        return this.chill(effect, rank);
+        return this.chill(effect, rank, share);
       case 'stun':
-        return this.daze(effect, rank);
+        return this.daze(effect, rank, share);
       case 'sunder':
         this.sunderStacks = Math.min(effect.stacks, this.sunderStacks + 1);
         this.sunder = effect.bonus * this.sunderStacks;
-        this.sunderTime = effect.seconds;
+        this.sunderTime = effect.seconds * share;
         return 0;
     }
   }
@@ -130,15 +131,15 @@ export class Afflictions {
     }
   }
 
-  private ignite({ ratio, seconds, interval }: BurnEffect, damage: number, source: DamageSource): void {
+  private ignite({ ratio, seconds, interval }: BurnEffect, damage: number, share: number, source: DamageSource): void {
     const each = (damage * ratio * interval) / seconds;
     if (this.burn.isActive && each < this.burn.damage) return;
-    this.burn.start(each, seconds, interval);
+    this.burn.start(each, seconds * share, interval);
     this.burn.source = source;
   }
 
   /** Mọi tầng cùng mạnh bằng đòn độc mạnh nhất đã trúng, và cùng tan một lúc. */
-  private envenom({ ratio, seconds, interval, stacks }: PoisonEffect, damage: number, source: DamageSource): void {
+  private envenom({ ratio, seconds, interval, stacks }: PoisonEffect, damage: number, share: number, source: DamageSource): void {
     if (!this.poison.isActive) this.poisonStacks = this.venom = 0;
     const each = damage * ratio * interval;
     if (each >= this.venom) {
@@ -146,20 +147,20 @@ export class Afflictions {
       this.poison.source = source;
     }
     this.poisonStacks = Math.min(stacks, this.poisonStacks + 1);
-    this.poison.start(this.venom * this.poisonStacks, seconds, interval);
+    this.poison.start(this.venom * this.poisonStacks, seconds * share, interval);
   }
 
-  private chill({ slow, stacks, seconds, freeze, maxSlow }: ChillEffect, rank: EnemyRank): number {
+  private chill({ slow, stacks, seconds, freeze, maxSlow }: ChillEffect, rank: EnemyRank, share: number): number {
     if (this.chillRest > 0) return 0;
     this.chillStacks = Math.min(stacks, this.chillStacks + 1);
     this.slow = Math.min(maxSlow[rank], this.chillStacks * slow);
-    this.chillTime = seconds;
-    return this.chillStacks === stacks ? freeze[rank] : 0;
+    this.chillTime = seconds * share;
+    return this.chillStacks === stacks ? freeze[rank] * share : 0;
   }
 
-  private daze({ seconds, rest }: StunEffect, rank: EnemyRank): number {
+  private daze({ seconds, rest }: StunEffect, rank: EnemyRank, share: number): number {
     if (this.stunRest > 0 || seconds[rank] === 0) return 0;
-    this.stunTime = seconds[rank];
+    this.stunTime = seconds[rank] * share;
     this.stunRest = rest;
     return this.stunTime;
   }

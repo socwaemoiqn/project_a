@@ -3,7 +3,7 @@
  * Khắc chế và miễn nhiễm giữa các hệ chỉ tính ở `hurt` (elements.ts), đòn mang hệ thì để lại hiệu ứng bất lợi (afflictions.ts). Mọi kỹ năng, chiêu và đạn đều đi qua `hurt`, `blast`, `pierce` hoặc `hitPlayer`. Ghi công vào `DamageLedger`, phát sự kiện qua `RunEvents`.
  */
 import type * as THREE from 'three';
-import { AFFLICTION_RESIST, AFFLICTIONS, FROZEN_WORD_GAP, MAX_DAMAGE_TAKEN, WITHOUT_AFFLICTION } from '../../data/afflictions';
+import { AFFLICTIONS, FROZEN_WORD_GAP, MAX_DAMAGE_TAKEN, WITHOUT_AFFLICTION } from '../../data/afflictions';
 import { ANIMATION_TIMING } from '../../data/characterConfig';
 import { COUNTER_DAMAGE, counterOf, ELEMENT_OF, isImmuneTo, type Counter, type DamageElement } from '../../data/elements';
 import { IMPULSES } from '../../data/environment';
@@ -355,7 +355,7 @@ export class CombatSystem implements GameSystem {
   private afflict(enemy: Enemy, damage: number, source: DamageSource): void {
     const element = ELEMENT_OF[source];
     const effect = element && AFFLICTIONS[element];
-    if (!effect || WITHOUT_AFFLICTION.includes(source) || this.isResisted(enemy)) return;
+    if (!effect || WITHOUT_AFFLICTION.includes(source)) return;
     const seconds = enemy.afflictions.apply(effect, damage, enemy.definition.rank, source);
     if (seconds === 0) return;
     if (effect.kind === 'stun') enemy.stun(seconds);
@@ -365,11 +365,6 @@ export class CombatSystem implements GameSystem {
     if (this.icedWait > 0) return;
     this.icedWait = FROZEN_WORD_GAP;
     this.context.onIced(enemy);
-  }
-
-  /** Lần này con quái có kháng được hiệu ứng không. */
-  private isResisted({ definition: { rank } }: Enemy): boolean {
-    return Math.random() < AFFLICTION_RESIST[rank];
   }
 
   /** Về đầu ván. Mục tiêu lẻ vẫn được giữ. */

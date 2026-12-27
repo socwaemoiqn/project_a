@@ -249,7 +249,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/data/afflictions.ts': {
     summary: 'Hiệu ứng bất lợi mà mỗi hệ để lại trên quái: Kim phá giáp, Mộc độc, Thủy làm chậm rồi đóng băng, Hỏa thiêu đốt, Thổ choáng. Kèm độc của quái lên người chơi, cỡ và chỗ đặt biểu tượng cùng hình trên thân.',
-    tweaks: ['Cháy mạnh hay lâu: ratio, seconds của fire trong AFFLICTIONS.', 'Chậm bao nhiêu, mấy lần trúng thì đóng băng, nghỉ bao lâu: slow, stacks, rest của water.', 'Hạng nào bị đóng băng, chậm tối đa bao nhiêu: freeze, maxSlow. Hạng nào bị choáng: seconds của earth. Quái khó dính hiệu ứng hơn: AFFLICTION_RESIST.', 'Phá giáp và độc: metal, wood trong AFFLICTIONS. Trần của mọi thứ làm quái đau hơn: MAX_DAMAGE_TAKEN.', 'Độc của Độc Chu lên người chơi: PLAYER_POISON.', 'Biểu tượng to hay cao: AFFLICTION_MARK.', 'Hình trên thân to, đậm: AFFLICTION_BODY.', 'Chữ "Đóng băng!" dày hay thưa: FROZEN_WORD_GAP.'],
+    tweaks: ['Cháy mạnh hay lâu: ratio, seconds của fire trong AFFLICTIONS.', 'Chậm bao nhiêu, mấy lần trúng thì đóng băng, nghỉ bao lâu: slow, stacks, rest của water.', 'Hạng nào bị đóng băng, chậm tối đa bao nhiêu: freeze, maxSlow. Hạng nào bị choáng: seconds của earth. Hiệu ứng trên quái ngắn đi bao nhiêu: AFFLICTION_RESIST.', 'Phá giáp và độc: metal, wood trong AFFLICTIONS. Trần của mọi thứ làm quái đau hơn: MAX_DAMAGE_TAKEN.', 'Độc của Độc Chu lên người chơi: PLAYER_POISON.', 'Biểu tượng to hay cao: AFFLICTION_MARK.', 'Hình trên thân to, đậm: AFFLICTION_BODY.', 'Chữ "Đóng băng!" dày hay thưa: FROZEN_WORD_GAP.'],
     related: ['src/data/elements.ts', 'src/engine/entities/Afflictions.ts', 'src/engine/systems/AfflictionSystem.ts', 'src/engine/entities/AfflictionMarks.ts'],
   },
   'src/data/serpentDragon.ts': {

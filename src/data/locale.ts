@@ -172,6 +172,8 @@ export interface Strings {
   poisoned: string;
   /** Hiệu ứng mỗi hệ để lại, một dòng ngắn. Các chỗ trong ngoặc nhọn được điền số từ afflictions.ts. */
   afflictions: Record<AfflictionKind, string>;
+  /** Quái kháng hiệu ứng tới đâu, điền số từ `AFFLICTION_RESIST`. */
+  afflictionResist: string;
   /** Tên ngắn của từng hiệu ứng, cho trình đọc màn hình ở khung thông tin boss. */
   afflictionNames: Record<AfflictionKind, string>;
   /** Bật lên trên đầu quái vừa bị đóng băng. */
@@ -543,6 +545,7 @@ const vi: Strings = {
     burn: 'Thiêu đốt: mất thêm {ratio}% sát thương trong {seconds} giây.',
     chill: 'Làm chậm: mỗi lần trúng chậm {slow}%, trúng {stacks} lần thì đóng băng {seconds} giây.',
   },
+  afflictionResist: 'Yêu ma càng mạnh thì hiệu ứng càng mau hết: ngắn đi {minion}% ở quái thường, {boss}% ở boss.',
   afflictionNames: { sunder: 'Phá giáp', poison: 'Độc', stun: 'Choáng', burn: 'Thiêu đốt', chill: 'Làm chậm' },
   frozen: 'Đóng băng!',
   champions: { lang_vuong: 'Huyết Lang Vương', thach_vuong: 'Thạch Ma Vương', chu_vuong: 'Độc Chu Vương', hon_vuong: 'U Hồn Vương' },
@@ -950,6 +953,7 @@ const en: Strings = {
     burn: 'Burn: {ratio}% extra damage over {seconds} s.',
     chill: 'Chill: each hit slows by {slow}%, {stacks} hits freeze for {seconds} s.',
   },
+  afflictionResist: 'Effects fade faster on stronger demons: {minion}% shorter on common ones, {boss}% on bosses.',
   afflictionNames: { sunder: 'Sunder', poison: 'Poison', stun: 'Stun', burn: 'Burn', chill: 'Chill' },
   frozen: 'Frozen!',
   champions: { lang_vuong: 'Blood Wolf King', thach_vuong: 'Stone Fiend King', chu_vuong: 'Venom Spider King', hon_vuong: 'Wraith King' },
