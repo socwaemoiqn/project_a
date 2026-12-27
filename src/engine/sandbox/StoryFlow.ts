@@ -70,6 +70,18 @@ export class StoryFlow {
     return this.flags.has('forest_won');
   }
 
+  /** Cảnh độ kiếp đang giữ nhân vật. `TribulationRite` bật và tắt. */
+  isHeld = false;
+
+  /** Cảnh độ kiếp đã từng chiếu với ô lưu này, nên được bỏ qua. */
+  get hasSeenTribulation(): boolean {
+    return this.flags.has('tribulation');
+  }
+
+  rememberTribulation(): void {
+    this.remember('tribulation');
+  }
+
   /** Vào thôn. UI luôn chiếu phim mở đầu trước lần vào đầu tiên, nên phim được tính là đã xem. */
   enter(): void {
     this.readSave();
@@ -134,7 +146,8 @@ export class StoryFlow {
     const { run, input } = this.context;
     if (run.phase !== 'VILLAGE' || this.isPanelOpen === isOpen) return;
     this.isPanelOpen = isOpen;
-    if (!this.talking) input.setEnabled(!isOpen);
+    // Cảnh độ kiếp bắt đầu lúc bảng còn mở: bảng đóng sau đó không được trả quyền điều khiển lại.
+    if (!this.talking && !(this.isHeld && !isOpen)) input.setEnabled(!isOpen);
   }
 
   /** Nghe xong, hoặc bỏ qua cả đoạn. */

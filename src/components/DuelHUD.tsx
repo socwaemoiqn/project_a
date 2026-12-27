@@ -4,7 +4,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { Strings } from '../data/locale';
-import { tamMaGrade } from '../data/tamMa';
+import { tamMaGrade, type TamMaGrade } from '../data/tamMa';
 import type { EventBus } from '../engine/core/EventBus';
 import { JadeCorners } from './TitleAssets';
 
@@ -32,9 +32,11 @@ interface DuelResultProps {
   strings: Strings;
   isVictory: boolean;
   isStory: boolean;
+  /** Phẩm cao nhất đang lưu sau trận này. Null là trận không ghi thành tích. */
+  best: TamMaGrade | null;
 }
 
-export function DuelResult({ bus, strings, isVictory, isStory }: DuelResultProps) {
+export function DuelResult({ bus, strings, isVictory, isStory, best }: DuelResultProps) {
   const hits = useHits(bus);
   const dialog = useRef<HTMLDivElement>(null);
   const openedAt = useRef(0);
@@ -54,8 +56,9 @@ export function DuelResult({ bus, strings, isVictory, isStory }: DuelResultProps
           <dl>
             <div><dt>{strings.duel.hits}</dt><dd>{hits}</dd></div>
             {isVictory && <div><dt>{strings.duel.grade}</dt><dd>{strings.duel.grades[tamMaGrade(hits)]}</dd></div>}
+            {best && <div><dt>{strings.duel.best}</dt><dd>{strings.duel.grades[best]}</dd></div>}
           </dl>
-          <p>{strings.duel.note}</p>
+          <p>{best || (!isVictory && isStory) ? strings.duel.noteRecorded : strings.duel.note}</p>
           <div className="summary-actions">
             <button type="button" className="primary" onClick={afterDelay(() => bus.emit('cmd:restart', {}))}>{strings.duel.retry}</button>
             {isStory && <button type="button" onClick={afterDelay(() => bus.emit('cmd:village', {}))}>{strings.toVillage}</button>}

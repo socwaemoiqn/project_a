@@ -2,6 +2,7 @@
  * @file Kênh sự kiện có kiểu giữa engine và UI React. `EngineEvents` khai báo mọi thông điệp.
  * `cmd:*` đi từ UI sang engine, còn lại đi từ engine sang UI. Sự kiện nội bộ của engine thì dùng `RunEvents`.
  */
+import type { TamMaGrade } from '../../data/tamMa';
 import type { CameraSettings } from '../../data/cameraConfig';
 import type { CastKind } from '../character/CharacterAnimator';
 import type { Indicators } from '../systems/OffscreenTracker';
@@ -82,6 +83,8 @@ export interface RunSummary {
   stones: { earned: number; total: number };
   /** Ván đã dùng công cụ Debug làm dễ đi, nên không được tính kỷ lục, không có Linh Thạch và không mở kỹ năng hay màn. */
   isAssisted: boolean;
+  /** Phẩm cao nhất đang lưu sau lần thắng Tâm ma này. Null là ván không ghi thành tích đó. */
+  tamMaBest: TamMaGrade | null;
 }
 
 /** Màn hình loading đang chờ gì. */
@@ -167,10 +170,14 @@ export interface EngineEvents {
   'flow:change': { phase: FlowPhase; stage: StageId; summary: RunSummary | null; isStory: boolean; isDuel: boolean };
   /** Trận Tâm ma: số lần người chơi đã trúng đòn. Null là không ở trong trận đó. */
   'duel:change': { hits: number } | null;
-  /** Vào trận Tâm ma (bản thử), từ viên châu trong thôn. */
-  'cmd:duel': Record<string, never>;
+  /** Độ kiếp ở đài bế quan. Chỉ có tác dụng ở thôn và khi đã đủ cảnh giới. */
+  'cmd:tribulation': Record<string, never>;
+  /** Bỏ qua cảnh độ kiếp đang chiếu. */
+  'cmd:tribulation-skip': Record<string, never>;
+  /** Cảnh độ kiếp đang chiếu. Null là không. */
+  'tribulation:change': { canSkip: boolean } | null;
   /** Ở thôn nên làm gì tiếp: `talk` là cha có chuyện muốn nói, `pearl` là Tư Đồ Nam có chuyện muốn nói, `gate` là ra cổng thôn, `portal` là tới truyền tống trận vì cổng đã khoá. `near` là người hoặc trận đang đứng đủ gần để bấm F. */
-  'village:change': { goal: 'talk' | 'pearl' | 'gate' | 'portal'; near: NpcId | 'portal' | null } | null;
+  'village:change': { goal: 'talk' | 'pearl' | 'gate' | 'portal'; near: NpcId | 'portal' | 'seclusion' | null } | null;
   /** Đoạn thoại đang mở, nhân vật đứng yên chờ `cmd:dialogue-end`. */
   'dialogue:change': { id: DialogueId } | null;
   /** Phải chiếu phim này rồi mới vào ải. Chờ `cmd:film-end`. */

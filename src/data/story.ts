@@ -10,7 +10,7 @@ import type { StageId } from './stages';
 export type Destination = StageId | 'village' | 'tam_ma';
 
 /** Những gì đã trải qua trong cốt truyện, lưu trong ô lưu. Đổi mã thì phải thêm bước nâng cấp ở `SaveStore`. */
-export const STORY_FLAGS = ['prologue', 'father_intro', 'forest_won', 'father_won', 'situ_omen', 'film_co_dam', 'situ_dragon'] as const;
+export const STORY_FLAGS = ['prologue', 'father_intro', 'forest_won', 'father_won', 'situ_omen', 'film_co_dam', 'situ_dragon', 'tribulation'] as const;
 export type StoryFlag = (typeof STORY_FLAGS)[number];
 
 /** Người chơi chọn thôn là ngày hay đêm. `story`: chiều lúc mới vào truyện, tối sau khi có `NIGHT_FLAG`. */
@@ -105,6 +105,30 @@ export const PEARL = {
   motes: 5, orbit: 0.72, moteSize: 0.13,
   /** Người chơi không đứng gần hơn `radius`, và trong `talkRange` thì mở được trang Tu luyện. */
   radius: 0.35, talkRange: 2.2,
+} as const;
+
+/**
+ * Đài bế quan cạnh viên châu: đài đá khắc trận đồ, giữa có bồ đoàn. Hình vẽ bằng code ở `SeclusionAltar`. Lại gần thì mở bảng Độ kiếp.
+ */
+export const SECLUSION = {
+  position: { x: -10.8, z: -9 },
+  /** Bán kính đài. */
+  radius: 1.4,
+  /** Trong tầm này thì mở được bảng Độ kiếp. */
+  talkRange: 1.8,
+  color: 0x8ff0c8, glow: 0.55, spin: 0.12,
+} as const;
+
+/** Cảnh độ kiếp ở đài: trời tối dần, camera kéo gần, sét đánh quanh người, rồi sang trận Tâm ma. Thời gian tính bằng giây. */
+export const TRIBULATION_RITE = {
+  seconds: 5,
+  /** Trời tối hẳn sau chừng này giây. */
+  darken: 1.4,
+  /** Tia đầu tiên đánh lúc nào, rồi cách nhau bao lâu, càng về sau càng dày tới `lastGap`. */
+  firstBolt: 1.2, gap: 0.55, lastGap: 0.18,
+  /** Sét đánh cách người chơi trong khoảng này, to chừng này. */
+  near: 0.8, far: 3.6, radius: 0.9,
+  color: 0xb9c8ff,
 } as const;
 
 export type SpeakerId = NpcId | 'wang_lin';

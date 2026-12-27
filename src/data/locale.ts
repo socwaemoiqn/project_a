@@ -55,11 +55,17 @@ export interface Strings {
   /** Nút hiện khi đứng gần truyền tống trận và viên châu của Tư Đồ Nam. */
   usePortal: string;
   usePearl: string;
-  /** Trận Tâm ma (bản thử). */
+  /** Trận Tâm ma. `noteRecorded` dùng khi trận đi từ cảnh độ kiếp, `best` là nhãn của phẩm cao nhất đã đạt. */
   duel: {
-    title: string; text: string; enter: string; hits: string; holding: string; grade: string;
+    title: string; text: string; hits: string; holding: string; grade: string; best: string;
     grades: Record<TamMaGrade, string>;
-    won: string; lost: string; wonText: string; lostText: string; note: string; retry: string;
+    won: string; lost: string; wonText: string; lostText: string; note: string; noteRecorded: string; retry: string;
+  };
+  /** Đài bế quan: nút mở, bảng Độ kiếp và cảnh độ kiếp. `need` là điều kiện còn thiếu, `{left}` là số lần nâng còn lại. */
+  useSeclusion: string;
+  rite: {
+    title: string; text: string; current: string; required: string; requiredValue: string; need: string; ready: string;
+    notYet: string; start: string; running: string; skip: string;
   };
   /** Bảng thông tin nhân vật, phím C ở thôn. */
   characterInfo: string;
@@ -443,10 +449,16 @@ const vi: Strings = {
   usePortal: 'Chọn Ải',
   usePearl: 'Tu luyện',
   duel: {
-    title: 'Tâm ma', text: 'Đối diện với cái bóng trong lòng mình.', enter: 'Thử Tâm ma', hits: 'Trúng đòn', holding: 'Đang giữ phẩm', grade: 'Phẩm',
+    title: 'Tâm ma', text: 'Đối diện với cái bóng trong lòng mình.', hits: 'Trúng đòn', holding: 'Đang giữ phẩm', grade: 'Phẩm', best: 'Phẩm tốt nhất',
     grades: { thien: 'Thiên Đạo', dia: 'Địa Đạo', nhan: 'Nhân Đạo', pham: 'Phàm Đạo' },
     won: 'Phá được tâm ma', lost: 'Đạo tâm chưa vững', wonText: 'Cái bóng trong lòng đã tan.', lostText: 'Tâm ma thắng lần này. Thử lại ngay được.',
-    note: 'Bản thử: không có phần thưởng và không lưu thành tích.', retry: 'Thử lại',
+    note: 'Trận này không được ghi thành tích.', noteRecorded: 'Phẩm cao nhất được lưu lại, dùng khi đột phá Trúc Cơ.', retry: 'Thử lại',
+  },
+  useSeclusion: 'Bế quan',
+  rite: {
+    title: 'Độ kiếp', text: 'Ngưng Khí viên mãn thì dẫn được thiên lôi. Vượt qua rồi còn phải thắng cái bóng trong lòng.',
+    current: 'Cảnh giới', required: 'Cần đạt', requiredValue: 'Tầng 9 · Hậu kì', need: 'Còn {left} lần tu luyện nữa.', ready: 'Đã đủ cảnh giới.',
+    notYet: 'Chưa đủ cảnh giới', start: 'Độ kiếp', running: 'Thiên lôi giáng xuống...', skip: 'Bỏ qua',
   },
   characterInfo: 'Nhân vật',
   stones: 'Linh Thạch',
@@ -903,10 +915,16 @@ const en: Strings = {
   usePortal: 'Choose stage',
   usePearl: 'Cultivate',
   duel: {
-    title: 'Inner Demon', text: 'Face the shadow within.', enter: 'Face the Inner Demon', hits: 'Hits taken', holding: 'Current grade', grade: 'Grade',
+    title: 'Inner Demon', text: 'Face the shadow within.', hits: 'Hits taken', holding: 'Current grade', grade: 'Grade', best: 'Best grade',
     grades: { thien: 'Heaven Dao', dia: 'Earth Dao', nhan: 'Human Dao', pham: 'Mortal Dao' },
     won: 'The inner demon is broken', lost: 'Your heart wavers', wonText: 'The shadow within has faded.', lostText: 'The inner demon wins this time. You can retry right away.',
-    note: 'Trial version: no reward and nothing is saved.', retry: 'Retry',
+    note: 'This fight is not recorded.', noteRecorded: 'Your best grade is kept for the Foundation breakthrough.', retry: 'Retry',
+  },
+  useSeclusion: 'Seclusion',
+  rite: {
+    title: 'Heavenly Tribulation', text: 'A full Qi Condensation draws the heavenly lightning. Survive it, then defeat the shadow within.',
+    current: 'Realm', required: 'Required', requiredValue: 'Layer 9 · Late', need: '{left} more cultivation steps to go.', ready: 'Your realm is sufficient.',
+    notYet: 'Realm too low', start: 'Face the tribulation', running: 'The heavenly lightning falls...', skip: 'Skip',
   },
   characterInfo: 'Character',
   stones: 'Spirit Stones',

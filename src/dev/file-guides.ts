@@ -208,7 +208,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/core/MusicPlayer.ts', 'scripts/music/tracks.ts', 'scripts/render-music.mjs'],
   },
   'src/data/tamMa.ts': {
-    summary: 'Trận Tâm ma: boss nào, mượn sân nào, hệ số sức mạnh, và số đòn trúng cho từng phẩm.',
+    summary: 'Độ kiếp và trận Tâm ma: cần bậc nào, boss nào, mượn sân nào, hệ số sức mạnh, và số đòn trúng cho từng phẩm.',
     tweaks: ['Máu, sát thương, tốc độ nhân thêm: scale trong TAM_MA. Đổi sân: arena.', 'Trúng tối đa bao nhiêu đòn thì được phẩm nào: GRADES, hàm tamMaGrade đọc bảng đó.', 'Đòn của bóng (cả lôi kiếp ở giai đoạn 2): mục tam_ma trong enemies.json.'],
     related: ['src/data/enemies.json', 'src/engine/systems/DuelSystem.ts', 'src/components/DuelHUD.tsx'],
   },
@@ -1528,6 +1528,21 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Viên châu của Tư Đồ Nam lơ lửng trong thôn: viên châu, quầng sáng và các đốm bay quanh.',
     tweaks: ['Chỗ đặt, cỡ, quầng sáng: PEARL trong story.ts.'],
     related: ['src/data/story.ts', 'src/engine/sandbox/VillageScene.ts', 'src/data/footRings.ts'],
+  },
+  'src/engine/entities/SeclusionAltar.ts': {
+    summary: 'Đài bế quan trong thôn: đài đá, trận đồ bát quái phát sáng và bồ đoàn. Tới gần bấm F thì mở bảng Độ kiếp.',
+    tweaks: ['Chỗ đặt, cỡ đài, màu và độ sáng trận: SECLUSION trong story.ts.'],
+    related: ['src/data/story.ts', 'src/engine/sandbox/VillageScene.ts', 'src/components/TribulationDialog.tsx'],
+  },
+  'src/engine/sandbox/TribulationRite.ts': {
+    summary: 'Cảnh độ kiếp ở đài bế quan: kiểm điều kiện, trời tối, camera kéo gần, sét quanh người, rồi sang trận Tâm ma.',
+    tweaks: ['Dài bao lâu, sét dày thưa, tối nhanh chậm: TRIBULATION_RITE trong story.ts.', 'Cần bậc nào: TRIBULATION_STEP trong tamMa.ts.'],
+    related: ['src/data/story.ts', 'src/data/tamMa.ts', 'src/engine/sandbox/RunFlow.ts'],
+  },
+  'src/components/TribulationDialog.tsx': {
+    summary: 'Bảng Độ kiếp: cảnh giới đang có, còn thiếu gì, phẩm tốt nhất và nút Độ kiếp.',
+    tweaks: ['Chữ: rite trong locale.ts.', 'Hình dáng: .tribulation-info trong global.css.'],
+    related: ['src/components/VillageHUD.tsx', 'src/data/tamMa.ts'],
   },
   'src/engine/entities/TeleportArray.ts': {
     summary: 'Truyền tống trận giữa thôn: trận đồ xoay trên mặt đất và các đốm sáng bay lên. Tới gần bấm F thì mở bảng Chọn Ải.',

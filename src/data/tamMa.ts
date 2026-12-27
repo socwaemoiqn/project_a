@@ -1,8 +1,9 @@
 /**
- * @file Trận Tâm ma (bản thử, Phase 9A mục 4B): sân đấu, đối thủ, bản của Tâm ma cho chiêu người chơi và các mốc phẩm theo số lần trúng đòn.
- * `DuelSystem` gọi đối thủ, `LoadingFlow` tải sân, `DuelHUD` và `DuelResult` chấm phẩm. Đòn của Tâm ma ở `tam_ma` trong enemies.json.
+ * @file Độ kiếp và trận Tâm ma (Phase 9A mục 4B): điều kiện độ kiếp, sân đấu, đối thủ, bản của Tâm ma cho chiêu người chơi và các mốc phẩm theo số lần trúng đòn.
+ * `TribulationRite` kiểm điều kiện, `DuelSystem` gọi đối thủ, `LoadingFlow` tải sân, `DuelHUD`, `DuelResult` và `TribulationDialog` chấm phẩm. Đòn của Tâm ma ở `tam_ma` trong enemies.json.
  */
 import type { ArenaId } from './arenas';
+import { CULTIVATION, CULTIVATION_PHASES } from './cultivation';
 import type { BossId } from './enemies';
 
 export const TAM_MA = {
@@ -39,7 +40,16 @@ export const MIMIC = {
   slashRecovery: 0.3,
 } as const;
 
-export type TamMaGrade = 'thien' | 'dia' | 'nhan' | 'pham';
+/** Bậc tu luyện phải tới mới được độ kiếp: tầng cuối, Hậu kì. */
+export const TRIBULATION_STEP = CULTIVATION.layers * CULTIVATION_PHASES.length - 1;
+
+/** Xếp từ thấp lên cao. */
+export const TAM_MA_GRADES = ['pham', 'nhan', 'dia', 'thien'] as const;
+export type TamMaGrade = (typeof TAM_MA_GRADES)[number];
+
+/** Phẩm cao hơn trong hai phẩm. Thành tích đã đạt không bao giờ tụt. */
+export const bestTamMaGrade = (old: TamMaGrade | null, next: TamMaGrade): TamMaGrade =>
+  (old && TAM_MA_GRADES.indexOf(old) > TAM_MA_GRADES.indexOf(next) ? old : next);
 
 /** Trúng tối đa `maxHits` lần thì được phẩm đó, xét từ cao xuống. Quá mốc cuối là Phàm. Mốc dự kiến, chốt sau khi người dùng chơi thử. */
 const GRADES: readonly { grade: TamMaGrade; maxHits: number }[] = [
