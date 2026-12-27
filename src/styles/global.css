@@ -1,3 +1,7 @@
+/**
+ * @file Toàn bộ kiểu CSS của game và trang dev: biến màu, khung, nút, HUD, menu, các bảng và media query cho cảm ứng.
+ * Màu và khung dùng chung theo skill `ui-style`. Component trong src/components/ dùng lớp ở đây.
+ */
 /*
  * Toàn bộ kiểu dáng của giao diện: biến màu, menu, HUD trong trận, thanh máu boss, hộp thoại, bảng tổng kết.
  * Dùng bởi mọi component trong src/components/. Đọc skill ui-style trước khi thêm hoặc sửa.
@@ -443,6 +447,7 @@ body,
 .village-character,
 .battle-bar,
 .stage-bar,
+.duel-bar,
 .game-tips,
 .hud-toggle,
 .pause-button,
@@ -2829,6 +2834,41 @@ dialog.dialog[data-full] {
   padding: 6px 18px;
   font-size: 16px;
   transform: none;
+}
+
+/* Nút Thử Tâm ma nằm ngay dưới nút của viên châu. */
+.village-duel {
+  bottom: calc(24% - 52px);
+}
+
+/* Trận Tâm ma: số lần trúng đòn ở giữa mép trên, chỗ của thanh tiến trình màn. */
+.duel-bar {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  gap: 24px;
+  margin: 0;
+  padding: 4px 22px;
+  zoom: var(--hud-scale);
+  color: var(--text);
+  white-space: nowrap;
+  background: var(--pill);
+  border: 1px solid var(--gilt-soft);
+  border-radius: 999px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.duel-bar p {
+  margin: 0;
+}
+
+.duel-bar b {
+  color: var(--accent);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
 }
 
 :is(.village-talk, .village-character):hover {

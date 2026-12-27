@@ -1,6 +1,6 @@
 /**
  * @file Vòng đời của boss: cảnh báo, giáng lâm, giao chiến.
- * `SpawnSystem` gọi boss khi hết giờ của màn. Đòn đánh do `EnemyAttackSystem` lo, các giai đoạn do `Enemy` lo; thời gian ở `BOSS_FLOW` trong stages.ts.
+ * `SpawnSystem` gọi boss khi hết giờ của màn. Đòn đánh do `EnemyAttackSystem` lo, các giai đoạn do `Enemy` lo; thời gian ở `BOSS_FLOW` trong stages.ts. `DuelSystem` gọi `summon` kèm hệ số sức mạnh riêng.
  */
 import * as THREE from 'three';
 import type { BossId } from '../../data/enemies';
@@ -10,7 +10,7 @@ import type { ObjectPool } from '../core/ObjectPool';
 import type { RunEvents } from '../core/RunEvents';
 import { makeRoom, type Enemy } from '../entities/Enemy';
 import type { ArenaBuilder } from '../sandbox/ArenaBuilder';
-import type { DifficultySystem } from './DifficultySystem';
+import type { DifficultySystem, PowerScale } from './DifficultySystem';
 import type { FrameContext, GameSystem } from './GameSystem';
 
 export interface BossContext {
@@ -30,6 +30,8 @@ export class BossSystem implements GameSystem {
   private warningTime = 0;
   private boss: Enemy | null = null;
   private isLanded = false;
+  /** Chỉ số cố định của con đang gọi, null là theo độ khó của màn. */
+  private scale: Readonly<PowerScale> | null = null;
   private readonly point = new THREE.Vector3();
 
   constructor(private readonly context: BossContext) {}
@@ -40,9 +42,10 @@ export class BossSystem implements GameSystem {
   }
 
   /** Bắt đầu cảnh báo. Gọi lại khi đã có boss thì không có tác dụng. */
-  summon(id: BossId): void {
+  summon(id: BossId, scale: Readonly<PowerScale> | null = null): void {
     if (this.id) return;
     this.id = id;
+    this.scale = scale;
     this.warningTime = BOSS_FLOW.warning;
     this.context.events.emit('boss:warned', id);
   }
@@ -87,7 +90,7 @@ export class BossSystem implements GameSystem {
     const directionZ = length > 1 ? -z / length : -1;
     const { arriveDistance } = BOSS_FLOW;
     this.point.set(x + directionX * arriveDistance, 0, z + directionZ * arriveDistance);
-    boss.spawn(id, this.point.x, this.point.z, difficulty.scaleFor('boss'));
+    boss.spawn(id, this.point.x, this.point.z, this.scale ?? difficulty.scaleFor('boss'));
     arena.resolveCircle(boss.position, boss.radius);
     // Người chơi có thể đang đứng xa giữa sân, nhưng boss phải rơi trong chỗ rào trận pháp sắp dựng.
     const limit = BOSS_BARRIER.halfSize - boss.radius;

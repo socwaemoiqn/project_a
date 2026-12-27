@@ -1,6 +1,6 @@
 /**
  * @file Luồng của một ván: menu, thôn, chơi, tạm dừng, chọn thẻ lên cấp, mở rương, chọn thẻ Cơ Duyên, thắng, thua, kỷ lục, Linh Thạch, mốc mở kỹ năng và chơi lại.
- * Cũng giữ bộ kỹ năng mang theo (ải Luyện tập và Phòng thử có bộ riêng) và việc tu luyện ở thôn.
+ * Cũng giữ bộ kỹ năng mang theo (ải Luyện tập và Phòng thử có bộ riêng) và việc tu luyện ở thôn. Ván Tâm ma (`startDuel`) không có thẻ, XP, Cơ Duyên, kỹ năng thường và không ghi kỷ lục.
  * `SandboxEngine` gọi theo lệnh từ UI và hỏi `isFrozen` để dừng mô phỏng. Báo ra UI qua `EventBus`, lưu kỷ lục qua `SaveStore`.
  */
 import { DEFAULT_PRESET, SELECTABLE_PRESETS, type PresetId } from '../../data/characterConfig';
@@ -41,6 +41,8 @@ export interface RunFlowContext {
   stats: StatSheet;
   /** Đưa mọi hệ thống gameplay về đầu ván. */
   resetSystems(): void;
+  /** Bật hoặc tắt luật của trận một đối một. Gọi trước `resetSystems`. */
+  setDuel(isDuel: boolean): void;
   /** Có tuỳ chọn Debug nào đang làm ván dễ đi không. Chúng còn hiệu lực từ ván trước. */
   hasDebugAdvantage(): boolean;
 }
@@ -78,6 +80,8 @@ export class RunFlow {
   private currentPhase: FlowPhase = 'MENU';
   private currentStage: StageId;
   private isInStory = false;
+  /** Đang ở trận Tâm ma: không quái, kỹ năng thường, thẻ hay XP, và không ghi gì vào ô lưu. */
+  private dueling = false;
   /** Ván đã có kết quả. Trong `BOSS_FLOW.ending` giây đầu, `phase` vẫn là PLAYING và game chạy chậm lại. */
   private result: 'VICTORY' | 'GAME_OVER' | null = null;
   private endingTime = 0;
@@ -139,6 +143,9 @@ export class RunFlow {
   get isStory(): boolean {
     return this.isInStory;
   }
+  get isDuel(): boolean {
+    return this.dueling;
+  }
   /** Màn này đã mở với ô lưu đang dùng chưa. */
   isOpen(stage: StageId): boolean {
     return listOpenStages(this.milestones).includes(stage);
@@ -149,7 +156,7 @@ export class RunFlow {
   }
   /** Ván này có được tính kỷ lục, Linh Thạch và mốc mở khoá không. */
   private get isCounted(): boolean {
-    return !this.isAssisted && !this.isPractice && !this.isTesting;
+    return !this.isAssisted && !this.isPractice && !this.isTesting && !this.dueling;
   }
   get isTesting(): boolean {
     return this.testLoadout !== null;
@@ -194,6 +201,7 @@ export class RunFlow {
   start(stage: StageId = this.currentStage): void {
     const { saves, player, difficulty } = this.context;
     const preset = player.preset.id;
+    this.setDueling(false);
     this.currentStage = stage;
     // Phải là PLAYING trước, vì ở menu và ở thôn thì bộ của ải Luyện tập không được dùng.
     this.currentPhase = 'PLAYING';
@@ -206,8 +214,30 @@ export class RunFlow {
     this.setPhase('PLAYING');
   }
 
+  /** Vào trận Tâm ma với skin và hai chiêu đang mang, hai ô mở sẵn. Màn đang chọn và ô lưu giữ nguyên. */
+  startDuel(): void {
+    this.setDueling(true);
+    this.currentPhase = 'PLAYING';
+    this.refreshLoadout();
+    this.applyCultivation();
+    this.reset(this.context.player.preset.id);
+    this.setPhase('PLAYING');
+  }
+
+  /** Chơi lại đúng thứ vừa chơi. */
+  restart(): void {
+    if (this.dueling) this.startDuel();
+    else this.start();
+  }
+
+  private setDueling(isDuel: boolean): void {
+    this.dueling = isDuel;
+    this.context.setDuel(isDuel);
+  }
+
   /** Bỏ ván hiện tại nếu có, và cho nhân vật đứng trước cửa nhà. Ở đây không có hệ thống nào của ván chạy. */
   enterVillage(): void {
+    this.setDueling(false);
     this.isInStory = true;
     this.reset(this.context.player.preset.id);
     this.context.player.position.set(VILLAGE.spawn.x, 0, VILLAGE.spawn.z);
@@ -216,6 +246,7 @@ export class RunFlow {
   }
 
   openMenu(): void {
+    this.setDueling(false);
     this.isInStory = false;
     this.reset(this.context.player.preset.id);
     this.setPhase('MENU');
@@ -324,7 +355,7 @@ export class RunFlow {
     if (!this.isRunning || this.levelingUp || this.openingChest || this.choosingBoon) return;
     const { upgrades, boons } = this.context;
     // Thẻ Cơ Duyên đi trước; thẻ lên cấp đang chờ mở ngay sau đó, trong cùng một lần dừng. Phòng thử chỉ mở khi được xin.
-    if (boons.isForced || (!this.isTesting && boons.checkDue())) this.offerBoons();
+    if (boons.isForced || (!this.isTesting && !this.dueling && boons.checkDue())) this.offerBoons();
     else if (upgrades.isDue || (this.cardsRequested && upgrades.hasPending)) this.offerUpgrades();
     else if (this.waitingChests > 0) this.openChest();
   }
@@ -449,8 +480,8 @@ export class RunFlow {
   }
 
   emitFlow(): void {
-    const { currentPhase: phase, currentStage: stage, isInStory: isStory } = this;
-    this.context.bus.emit('flow:change', { phase, stage, summary: phase === this.result ? this.summary : null, isStory });
+    const { currentPhase: phase, currentStage: stage, isInStory: isStory, dueling: isDuel } = this;
+    this.context.bus.emit('flow:change', { phase, stage, summary: phase === this.result ? this.summary : null, isStory, isDuel });
   }
 
   /** Đọc lại ô lưu vừa bị Trainer đổi, ở menu hoặc ở thôn. Bộ đang chọn giữ nguyên. */
@@ -493,8 +524,8 @@ export class RunFlow {
     const unlocked = listUnlocked(this.milestones);
     this.chosenLoadout = fitLoadout(this.chosenLoadout, unlocked);
     upgrades.loadout = isPractice ? practice.loadout : this.chosenLoadout;
-    upgrades.bag = isPractice ? practice.skills : fitSkills(this.chosenSkills, unlocked, SKILL_BAG_SIZE);
-    upgrades.slotLevels = isPractice ? PRACTICE_SLOT_LEVELS : SPECIAL_SLOT_LEVELS;
+    upgrades.bag = this.dueling ? [] : isPractice ? practice.skills : fitSkills(this.chosenSkills, unlocked, SKILL_BAG_SIZE);
+    upgrades.slotLevels = isPractice || this.dueling ? PRACTICE_SLOT_LEVELS : SPECIAL_SLOT_LEVELS;
     input.setLoadout(upgrades.loadout);
   }
 
@@ -583,7 +614,7 @@ export class RunFlow {
   }
 
   private addXp(xp: number): void {
-    if (this.isTesting) return; // Bảng thẻ hiện lên sẽ cắt ngang lúc thử.
+    if (this.isTesting || this.dueling) return; // Bảng thẻ hiện lên sẽ cắt ngang lúc thử.
     const { upgrades, events } = this.context;
     const { level } = upgrades;
     upgrades.addXp(xp * this.context.difficulty.xpShare);

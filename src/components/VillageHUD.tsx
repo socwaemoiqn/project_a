@@ -1,6 +1,6 @@
 /**
  * @file Giao diện khi ở thôn: dòng nhắc việc cần làm, nút của người hoặc trận đang đứng gần (phím F), nút bảng nhân vật (phím C), và khung thoại.
- * Nghe `village:change`, `dialogue:change`, gửi `cmd:talk`, `cmd:village-panel`, `cmd:start`. Mở `CharacterDialog` và `StageDialog`. Luật nằm ở `StoryFlow` trong src/engine/sandbox/.
+ * Nghe `village:change`, `dialogue:change`, gửi `cmd:talk`, `cmd:village-panel`, `cmd:start`, `cmd:duel` (nút Thử Tâm ma cạnh viên châu). Mở `CharacterDialog` và `StageDialog`. Luật nằm ở `StoryFlow` trong src/engine/sandbox/.
  */
 import { useCallback, useEffect, useState } from 'react';
 import type { Lang, Strings } from '../data/locale';
@@ -55,10 +55,11 @@ export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
       if (repeat || ctrlKey || metaKey || altKey) return;
       if (code === 'KeyF') openNear();
       else if (code === 'KeyC') setDialog('stats');
+      else if (code === 'KeyG' && near === 'situ_nan') bus.emit('cmd:duel', {});
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isBusy, openNear]);
+  }, [bus, near, isBusy, openNear]);
 
   if (dialogue) return <DialogueBox key={dialogue.id} bus={bus} strings={strings} lang={lang} id={dialogue.id} />;
   if (!village) return null;
@@ -70,6 +71,11 @@ export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
       {near && (
         <button type="button" className="village-talk" onMouseDown={keepGameFocus} onClick={openNear}>
           <kbd>F</kbd>{strings[isPearlTelling ? 'talk' : NEAR_LABELS[near]]}
+        </button>
+      )}
+      {near === 'situ_nan' && (
+        <button type="button" className="village-talk village-duel" onMouseDown={keepGameFocus} onClick={() => bus.emit('cmd:duel', {})}>
+          <kbd>G</kbd>{strings.duel.enter}
         </button>
       )}
       <button type="button" className="village-character" onMouseDown={keepGameFocus} onClick={() => setDialog('stats')}>

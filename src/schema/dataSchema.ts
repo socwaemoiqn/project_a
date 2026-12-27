@@ -55,6 +55,12 @@ export const listOf = <T>(field: Field<T>): Field<[T, ...T[]]> => (value, path, 
   return value.map((entry, index) => field(entry, `${path}[${index}]`, problems)) as [T, ...T[]];
 };
 
+/** Như `listOf` nhưng được phép rỗng, như đối thủ không thuộc hệ nào. */
+export const anyListOf = <T>(field: Field<T>): Field<T[]> => (value, path, problems) => {
+  if (!Array.isArray(value)) return reject(value, path, 'a list', problems);
+  return value.map((entry, index) => field(entry, `${path}[${index}]`, problems));
+};
+
 /** Danh sách có trường số `key` giảm dần từ đầu tới cuối. */
 export const descendingBy = <K extends string, T extends Record<K, number>>(key: K, field: Field<T>): Field<[T, ...T[]]> => {
   const list = listOf(field);

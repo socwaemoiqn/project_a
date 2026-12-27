@@ -60,8 +60,8 @@ Người dùng đồng ý ngày 2026-12-26, làm cùng đợt với tiền và t
 ### 4B. Độ kiếp và đột phá
 Người dùng chốt ngày 2026-12-26. Thiết kế ở mục "Độ kiếp và đột phá" bên dưới. Làm bản thử trận Tâm ma trước, người dùng chơi thấy vui rồi mới làm các mục sau.
 
-- [ ] Bản thử trận Tâm ma: sân riêng, bóng đen của Vương Lâm dùng lại hình nhân vật, khoảng 4 đòn riêng có cảnh báo, đòn nào cũng né hoặc đỡ được. Đếm số lần trúng đòn và hiện trên HUD.
-- [ ] Người chơi vào trận với E và R mở sẵn, dùng hai chiêu đang mang theo. Không có kỹ năng thường, thẻ hay XP. Thiên Nghịch Châu không có tác dụng.
+- [x] (Bản thử ở 0.112.0, chờ người dùng chơi) Bản thử trận Tâm ma: sân riêng, bóng đen của Vương Lâm dùng lại hình nhân vật, khoảng 4 đòn riêng có cảnh báo, đòn nào cũng né hoặc đỡ được. Đếm số lần trúng đòn và hiện trên HUD. Người dùng chốt ngày 2026-12-27: tạm mượn sân đã có (Hậu sơn), sân riêng làm sau.
+- [x] (0.112.0) Người chơi vào trận với E và R mở sẵn, dùng hai chiêu đang mang theo. Không có kỹ năng thường, thẻ hay XP. Thiên Nghịch Châu không có tác dụng.
 - [ ] Người dùng chơi thử, chốt có vui không và số đòn cho từng phẩm.
 - [ ] Nơi bế quan trong thôn, có nút Độ kiếp. Chưa đủ tầng thì nói rõ còn thiếu gì.
 - [ ] Cảnh độ kiếp trong engine: mây tối, sét đánh quanh người, camera kéo gần, rồi chuyển sang sân Tâm ma. Dùng lại phần thiên lôi của Thiên Phạt. Bỏ qua được từ lần thứ hai.

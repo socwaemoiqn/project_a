@@ -1,7 +1,7 @@
 /**
  * @file Lắp ráp giao diện game: tạo `EventBus`, giữ giai đoạn của ván và chọn những phần UI cần hiện.
  * Đặt `GameCanvas`, HUD, menu và các bảng lên màn hình, và chuyển `InputManager` của engine cho điều khiển cảm ứng.
- * Panel mới trên màn hình thì thêm ở đây.
+ * Panel mới trên màn hình thì thêm ở đây. Trận Tâm ma hiện `DuelHUD` thay cho HUD của màn.
  */
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { ActionPad } from './components/ActionPad';
@@ -12,6 +12,7 @@ import { BossIntro } from './components/BossIntro';
 import { ChestModal } from './components/ChestModal';
 import { CombatOverlay } from './components/CombatOverlay';
 import { DebugPanel } from './components/DebugPanel';
+import { DuelHUD } from './components/DuelHUD';
 import { FilmPlayer } from './components/FilmPlayer';
 import { ElementWords } from './components/ElementWords';
 import { GameCanvas } from './components/GameCanvas';
@@ -46,7 +47,7 @@ export function App() {
   const { lang, hudScale } = useSettings(bus);
   const { scale } = useHudScale(hudScale);
   const [input, setInput] = useState<InputManager | null>(null);
-  const [flow, setFlow] = useState<EngineEvents['flow:change']>({ phase: 'MENU', stage: DEFAULT_STAGE, summary: null, isStory: false });
+  const [flow, setFlow] = useState<EngineEvents['flow:change']>({ phase: 'MENU', stage: DEFAULT_STAGE, summary: null, isStory: false, isDuel: false });
   /** Phim đang chiếu: lần đầu thì hết phim là vào thôn hoặc vào trận, xem lại thì về menu. */
   const [film, setFilm] = useState<{ id: FilmId; isReplay: boolean } | null>(null);
   const closeFilm = useCallback(() => setFilm(null), []);
@@ -74,11 +75,15 @@ export function App() {
           <CombatOverlay bus={bus} strings={strings} />
           <ElementWords bus={bus} strings={strings} />
           <SkillTitles bus={bus} strings={strings} />
-          <StageBar bus={bus} strings={strings} stage={flow.stage} />
-          <ProgressHUD bus={bus} strings={strings} />
-          <GameTips bus={bus} strings={strings} />
+          {flow.isDuel ? <DuelHUD bus={bus} strings={strings} /> : (
+            <>
+              <StageBar bus={bus} strings={strings} stage={flow.stage} />
+              <ProgressHUD bus={bus} strings={strings} />
+              <GameTips bus={bus} strings={strings} />
+            </>
+          )}
           <BossHUD bus={bus} strings={strings} />
-          <BattleLines bus={bus} strings={strings} lang={lang} stage={flow.stage} />
+          {!flow.isDuel && <BattleLines bus={bus} strings={strings} lang={lang} stage={flow.stage} />}
           <GameHUD bus={bus} strings={strings} lang={lang} />
           <VirtualJoystick input={input} label={strings.joystick} />
           <BattleBar bus={bus} input={input} strings={strings} />

@@ -1,13 +1,13 @@
 /**
  * @file Cốt truyện đi lại được: thôn nhà Vương Lâm (`VILLAGE`), người trong thôn (`NPCS`, và Tư Đồ Nam trong viên châu ở `PEARL`) và mọi đoạn thoại (`DIALOGUES`, đủ tiếng Việt và tiếng Anh).
- * `StoryFlow` chọn đoạn thoại và gửi đi, `VillageScene` vẽ người, `DialogueBox` hiện chữ. Các đoạn phim nằm ở films.ts.
+ * `StoryFlow` chọn đoạn thoại và gửi đi, `VillageScene` vẽ người, `DialogueBox` hiện chữ. Các đoạn phim nằm ở films.ts. `Destination` là những nơi vào được: ải, thôn, trận Tâm ma.
  */
 import type { ArenaId } from './arenas';
 import type { Lang } from './locale';
 import type { StageId } from './stages';
 
 /** Nơi có thể tới: một ải, hoặc thôn. */
-export type Destination = StageId | 'village';
+export type Destination = StageId | 'village' | 'tam_ma';
 
 /** Những gì đã trải qua trong cốt truyện, lưu trong ô lưu. Đổi mã thì phải thêm bước nâng cấp ở `SaveStore`. */
 export const STORY_FLAGS = ['prologue', 'father_intro', 'forest_won', 'father_won', 'situ_omen', 'film_co_dam', 'situ_dragon'] as const;

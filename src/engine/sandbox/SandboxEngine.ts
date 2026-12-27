@@ -1,6 +1,6 @@
 /**
  * @file Nơi lắp ráp engine: tạo renderer, nhân vật và mọi hệ thống, giữ vòng lặp khung hình duy nhất, nối `EventBus` với `RunEvents`.
- * `GameCanvas` tạo và dispose lớp này. Hệ thống gameplay mới thêm vào danh sách `systems`.
+ * `GameCanvas` tạo và dispose lớp này. Hệ thống gameplay mới thêm vào danh sách `systems`. Trận Tâm ma do `DuelSystem` và `RunFlow.startDuel` lo.
  */
 import * as THREE from 'three';
 import type { AfflictionKind, ElementWord } from '../../data/afflictions';
@@ -45,6 +45,7 @@ import { ChestSystem } from '../systems/ChestSystem';
 import { CombatSystem, type CombatTarget } from '../systems/CombatSystem';
 import { DifficultySystem } from '../systems/DifficultySystem';
 import { DragonSystem } from '../systems/DragonSystem';
+import { DuelSystem } from '../systems/DuelSystem';
 import { EnemyAttackSystem } from '../systems/EnemyAttackSystem';
 import { EnemyAuraSystem } from '../systems/EnemyAuraSystem';
 import { EnemyBulletSystem } from '../systems/EnemyBulletSystem';
@@ -132,6 +133,7 @@ export class SandboxEngine {
   private readonly enemyAttacks: EnemyAttackSystem;
   private readonly bullets: EnemyBulletSystem;
   private readonly boss: BossSystem;
+  private readonly duel: DuelSystem;
   private readonly barrier: BossBarrierSystem;
   private readonly champions: ChampionSystem;
   private readonly chests: ChestSystem;
@@ -251,7 +253,10 @@ export class SandboxEngine {
       },
       onComboChange: (count) => bus.emit('combo:change', { count }),
       onHpChange: (hp, maxHp) => bus.emit('hp:change', { hp, maxHp }),
-      onHit: (result, hit, damage) => this.actions.hit(result, hit, damage),
+      onHit: (result, hit, damage) => {
+        this.actions.hit(result, hit, damage);
+        this.duel.count(result);
+      },
       onPoison: (event) => {
         if (event === 'tick') this.actions.poisonTick();
         else bus.emit('player:poison', { isPoisoned: event === 'start' });
@@ -285,6 +290,7 @@ export class SandboxEngine {
     this.spawner = new SpawnSystem({ player, enemies, grid, arena, camera, fog, difficulty, events, horde });
     this.boss = new BossSystem({ player, enemies, arena, difficulty, events });
     this.barrier = new BossBarrierSystem({ player, arena, events });
+    this.duel = new DuelSystem(bus, this.boss);
     this.champions = new ChampionSystem({ enemies, difficulty, spawner: this.spawner, events });
     this.chests = new ChestSystem({ player, arena, vfx, events });
     this.pickups = new PickupSystem({ player, arena, stats, events });
@@ -413,7 +419,7 @@ export class SandboxEngine {
     this.boons = new BoonSystem({ player, difficulty, stats: this.statSheet, attacks: this.boonAttacks, summonChampion: () => this.champions.summonExtra() });
     this.systems = [
       // Đứng đầu: về đầu ván thì điểm thẻ phải về 0 trước khi `SpawnSystem` chốt lại độ khó.
-      this.boons, this.barrier, this.spawner, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.serpent, frenzy, this.tribulation, this.bullets, this.combat, new AfflictionSystem(enemies, this.combat), this.actions, this.boonAttacks,
+      this.boons, this.barrier, this.spawner, this.duel, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.serpent, frenzy, this.tribulation, this.bullets, this.combat, new AfflictionSystem(enemies, this.combat), this.actions, this.boonAttacks,
       this.skills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.spells, this.environment, this.hazards, this.pickups, this.items, this.chests,
     ];
     this.intro = new BossIntro(bus, () => this.input.clearPresses());
@@ -424,6 +430,9 @@ export class SandboxEngine {
       saves: this.saves,
       stats: this.statSheet,
       combat: this.combat,
+      setDuel: (isDuel) => {
+        this.duel.isActive = this.spawner.isHeld = isDuel;
+      },
       resetSystems: () => {
         this.hitStop = 0;
         this.intro.reset();
@@ -476,7 +485,8 @@ export class SandboxEngine {
         if (id === 'village') {
           this.story.enter();
           this.dressVillage(); // Sân có thể đã tải sẵn từ trước khi đổi ô lưu.
-        } else this.run.start(id);
+        } else if (id === 'tam_ma') this.run.startDuel();
+        else this.run.start(id);
         // Người chơi đã sang cửa sổ khác trong lúc chờ tải.
         if (!document.hasFocus()) this.run.setPaused(true);
       },
@@ -509,6 +519,10 @@ export class SandboxEngine {
         this.setDummy({ isActive: false });
         this.loading.requestStart('village');
       }),
+      bus.on('cmd:duel', () => {
+        // Chỉ vào được từ thôn. Phòng thử đi đường riêng.
+        if (this.run.phase === 'VILLAGE') this.loading.requestStart('tam_ma');
+      }),
       bus.on('cmd:village-preload', () => this.loading.preload('village')),
       bus.on('cmd:film', (at) => this.narrate(at)),
       bus.on('cmd:film-end', () => this.story.endFilm()),
@@ -522,7 +536,7 @@ export class SandboxEngine {
         if (!this.run.isFrozen) this.intro.skip();
       }),
       bus.on('cmd:restart', () => {
-        if (this.run.phase !== 'VILLAGE') this.run.start();
+        if (this.run.phase !== 'VILLAGE') this.run.restart();
       }),
       bus.on('cmd:menu', () => this.openMenu()),
       bus.on('cmd:boss', () => {
