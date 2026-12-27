@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.117.1 - 2026-12-27 23:02 - Sửa bóng mây thành hình vuông
+
+- [Sửa lỗi] Rừng gần thôn: bóng mây không còn hiện thành các mảng vuông cạnh sắc trên một số máy.
+
 ## 0.117.0 - 2026-12-27 23:05 - Sân Rừng gần thôn bớt vuông
 
 - [Giao diện] Rừng gần thôn: hàng đá và bụi quanh sân lượn tự nhiên, cỏ nền tràn ra ngoài mép, bốn góc bo bằng cỏ và hoa. Khu đi lại và va chạm giữ nguyên.

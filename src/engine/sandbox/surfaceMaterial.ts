@@ -40,6 +40,20 @@ interface SurfaceOptions {
 
 const COUNT = SURFACE_IDS.length;
 
+const NOISE_SIZE = 64;
+/** Số ngẫu nhiên trên lưới lặp lại, cho bóng mây và mảng rêu. Một ảnh dùng chung cho mọi sân. */
+const NOISE = createNoise();
+
+function createNoise(): THREE.DataTexture {
+  let state = 41;
+  const data = new Uint8Array(NOISE_SIZE * NOISE_SIZE).map(() => (state = (state * 16807) % 2147483647) % 256);
+  const texture = new THREE.DataTexture(data, NOISE_SIZE, NOISE_SIZE, THREE.RedFormat);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.minFilter = texture.magFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 /** Tải dải ảnh vân và xếp thành texture nhiều lớp. */
 export async function loadSurfaces(): Promise<THREE.DataArrayTexture> {
   const image = await new THREE.ImageLoader().loadAsync(publicUrl('/assets/surfaces.webp'));
@@ -87,6 +101,7 @@ export class SurfaceMaterial extends THREE.MeshStandardMaterial {
     shader.uniforms.uTime = clock;
     shader.uniforms.uClouds = clouds;
     shader.uniforms.uMoss = moss;
+    shader.uniforms.uNoise = { value: NOISE };
     if (root) shader.uniforms.uGround = { value: root.map };
     if (isBlade) {
       shader.uniforms.uBend = bend.map;
@@ -118,11 +133,11 @@ export class SurfaceMaterial extends THREE.MeshStandardMaterial {
         uniform vec3 uClouds;
         uniform vec4 uMoss;
         ${root ? 'uniform sampler2D uGround;' : ''}
+        uniform sampler2D uNoise;
+        // Nhiễu giá trị đọc từ ảnh: GPU tự nội suy giữa các ô nên luôn liền mạch. Băm bằng sin() trong shader thì có máy lộ ô vuông.
         float cloudNoise(vec2 p) {
           vec2 cell = floor(p), f = fract(p);
-          f = f * f * (3.0 - 2.0 * f);
-          vec4 h = fract(sin(vec4(0.0, 1.0, 57.0, 58.0) + dot(cell, vec2(1.0, 57.0))) * 43758.5453);
-          return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y);
+          return textureLod(uNoise, (cell + f * f * (3.0 - 2.0 * f) + 0.5) / ${NOISE_SIZE}.0, 0.0).r;
         }
         const float SCALE[${COUNT}] = float[](${list('scale')});
         const float BUMP[${COUNT}] = float[](${list('bump')});
