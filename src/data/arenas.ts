@@ -69,8 +69,8 @@ export interface ArenaDefinition {
   skyColor: number;
   /** `from` là vị trí mặt trời so với điểm nhìn. Bóng bake sẵn theo hướng này, nên đổi thì sửa cả script Blender của sân rồi xuất lại. */
   sun: { color: number; intensity: number; from: readonly [x: number, y: number, z: number] };
-  /** Vân nổi của mặt sàn, trận đồ và nền đất. `hasPaths`: có đường đất trong `path.jpg`. Bỏ trống thì mặt sàn chỉ có ảnh. */
-  ground?: { floor: SurfaceId; medallion: SurfaceId; soil: SurfaceId; hasPaths: boolean };
+  /** Vân nổi của mặt sàn, trận đồ và nền đất; sàn và trận đồ bỏ trống khi ảnh đã vẽ tay sẵn chi tiết. `hasPaths`: có đường đất trong `path.jpg`. Bỏ trống thì mặt sàn chỉ có ảnh. */
+  ground?: { floor?: SurfaceId; medallion?: SurfaceId; soil: SurfaceId; hasPaths: boolean };
   /** Đom đóm, bụi nắng hoặc linh khí bay quanh người chơi. */
   motes?: MoteField;
   /** Ánh sáng chung: màu hắt từ trời xuống và từ đất lên. */
@@ -162,7 +162,7 @@ export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
       shadow: { color: 0x0e1a30, opacity: 0.42 },
       clouds: { strength: 0.52, size: 10, speed: 0.8 },
     },
-    ground: { floor: 'grass', medallion: 'stone', soil: 'grass', hasPaths: false },
+    ground: { soil: 'grass', hasPaths: false }, // tile.jpg và medallion.jpg là ảnh vẽ tay
     motes: { color: 0xb9f0b0, count: 60, size: 0.3 },
   },
   /**

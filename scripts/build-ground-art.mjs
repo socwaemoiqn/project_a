@@ -8,6 +8,8 @@ import { openBrowser } from './browser.mjs';
 /** Một ô sàn phủ bao nhiêu đơn vị world (TILE_SIZE trong arenaModel.ts), và bán kính nền đá cổ của từng sân. */
 const TILE_UNITS = 11;
 const MEDALLION_RADIUS = { rung_thon: 3.4 };
+/** Nhân vào màu ảnh vẽ (đỏ, lục, lam). Sân có nắng riêng nên ảnh phải tối hơn lúc vẽ, để nhân vật và vùng cảnh báo vẫn nổi. */
+const GAIN = { rung_thon: { tile: [0.68, 0.76, 0.76], medallion: [0.7, 0.78, 0.8] } };
 
 const [arena, kind, input] = process.argv.slice(2);
 if (!MEDALLION_RADIUS[arena] || !['tile', 'medallion'].includes(kind) || !input) {
@@ -25,6 +27,7 @@ try {
     source: await dataUrl(input),
     floor: kind === 'medallion' ? await dataUrl(new URL('tile.jpg', folder)) : null,
     span: (MEDALLION_RADIUS[arena] * 2) / TILE_UNITS,
+    gain: GAIN[arena][kind],
   });
   const bytes = Buffer.from(url.split(',')[1], 'base64');
   await writeFile(new URL(`${kind}.jpg`, folder), bytes);
@@ -34,7 +37,7 @@ try {
 }
 
 /** Chạy trong trình duyệt. */
-async function build({ kind, source, floor, span }) {
+async function build({ kind, source, floor, span, gain }) {
   const load = async (url) => createImageBitmap(await (await fetch(url)).blob());
   const size = kind === 'tile' ? 1024 : 640;
   const canvas = () => Object.assign(document.createElement('canvas'), { width: size, height: size }).getContext('2d', { willReadFrequently: true });
@@ -47,6 +50,7 @@ async function build({ kind, source, floor, span }) {
   const ctx = canvas();
   const result = square(ctx, await load(source));
   const pixels = result.data;
+  for (let at = 0; at < pixels.length; at += 4) for (let c = 0; c < 3; c++) pixels[at + c] *= gain[c];
   const smooth = (t) => { const v = Math.min(1, Math.max(0, t)); return v * v * (3 - 2 * v); };
   if (kind === 'tile') {
     // Trộn với chính nó lệch nửa ô: gần mép thì lấy bản lệch (vốn liền mạch ở đó), ở giữa thì lấy bản gốc.
@@ -68,7 +72,7 @@ async function build({ kind, source, floor, span }) {
     const under = base.getImageData(0, 0, size, size).data;
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
       const radius = Math.hypot(x + 0.5 - size / 2, y + 0.5 - size / 2) / (size / 2);
-      const fade = smooth((radius - 0.86) / 0.13);
+      const fade = smooth((radius - 0.91) / 0.07);
       const at = (y * size + x) * 4;
       for (let c = 0; c < 3; c++) pixels[at + c] = pixels[at + c] * (1 - fade) + under[at + c] * fade;
     }
