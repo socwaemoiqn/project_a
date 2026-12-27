@@ -4,6 +4,29 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.102.0 - 2026-12-27 17:00 - Cửu U Trấn Hồn
+
+- [Tính năng] Chiêu mới Cửu U Trấn Hồn (hệ Ám), mở khi thắng Hậu sơn: chín huyết ấn sáng lần lượt quanh chỗ ngắm, kéo yêu ma vào giữa rồi nổ 70 sát thương. Hồi 16 giây. Tinh anh và boss không bị kéo, Cửu U Yêu Vương miễn nhiễm.
+- [Cân bằng] Bát Hoang Lục Hợp tạm cất đi, chỉ còn thử được ở Luyện tập. Ô nào đang mang nó thì đổi sang Hoả Xà Thuật, và người mới bắt đầu với Nhất Kiếm Trảm cùng Hoả Xà Thuật.
+- [Cân bằng] Độc của Thanh Đằng Thuật mạnh gấp đôi, nên Độc bạo từ nó cũng mạnh gấp đôi.
+- [Cân bằng] Hoả Xà Thuật: bạn nhận ít hơn 40% sát thương trong lúc đang phun lửa.
+- [Công cụ dev] Phòng thử có thêm #thu/tran-hon và #thu/tran-hon-boss.
+
+## 0.101.0 - 2026-12-27 16:41 - Thanh Đằng Thuật và Trấn Sơn Ấn
+
+- [Tính năng] Chiêu mới Thanh Đằng Thuật (hệ Mộc), mở khi hạ Huyết Lang Vương: dây leo mọc ở chỗ ngắm, giữ chân yêu ma 1,2 giây và cộng 4 tầng độc. Hồi 11 giây. Đánh tiếp bằng đòn Hỏa thì Độc bạo.
+- [Tính năng] Chiêu mới Trấn Sơn Ấn (hệ Thổ), mở khi hạ Thạch Ma Vương: ấn đá giáng xuống chỗ ngắm, 60 sát thương và làm choáng. Hồi 10 giây. Yêu ma đang lạnh từ 2 tầng thì Vỡ băng.
+- [Tính năng] Hai chiêu này ngắm vào một chỗ trên sàn: trỏ chuột tới đâu đánh ở đó, có vòng nét đứt chỉ chỗ lúc vận. Ô lưu đã hạ tinh anh nào thì có luôn chiêu của tinh anh đó.
+- [Công cụ dev] Phòng thử có thêm #thu/thanh-dang và #thu/tran-son-an.
+
+## 0.100.0 - 2026-12-27 15:55 - Hoả Xà Thuật và Băng Trùy Thuật
+
+- [Tính năng] Chiêu mới Hoả Xà Thuật (hệ Hỏa), có sẵn từ đầu: phun rắn lửa thành hình quạt theo hướng ngắm, đánh ba nhịp và để lại thiêu đốt. Hồi 8 giây.
+- [Tính năng] Chiêu mới Băng Trùy Thuật (hệ Thủy), mở khi thắng Rừng gần thôn: gai băng trồi quanh người hai đợt, mỗi đợt thêm một tầng lạnh. Hồi 9 giây.
+- [Tính năng] Cả hai đặt được vào phím E hoặc R ở bảng chọn kỹ năng. Bộ mặc định vẫn là Nhất Kiếm Trảm và Bát Hoang Lục Hợp.
+- [Công cụ dev] Phòng thử có thêm #thu/hoa-xa và #thu/bang-truy. Chiêu mới giờ khai báo bằng dữ liệu trong spells.ts.
+- [Tài liệu] Ghi kế hoạch ba đợt chiêu đầu game vào Phase 6B.
+
 ## 0.99.1 - 2026-12-27 15:25 - Trainer an toàn hơn
 
 - [Công cụ dev] Tắt Trainer thì luôn về menu và đọc lại bản lưu thật từ đầu, nên skin và bộ kỹ năng chọn lúc thử không còn lọt sang.

@@ -27,6 +27,7 @@ const SKILL_NUMBERS = 'src/data/skills.json';
 const UPGRADE_DATA = 'src/data/upgrades.ts';
 const ITEM_DATA = 'src/data/items.ts';
 const SWORD = 'src/data/swordStrike.ts';
+const SPELL_DATA = 'src/data/spells.ts';
 const FIST = 'src/data/unyieldingFist.ts';
 const DRAGON = 'src/data/dragonPalm.ts';
 const SERPENT = 'src/data/serpentDragon.ts';
@@ -120,6 +121,10 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Bất Khuất Quyền: hồi bao lâu', file: CONFIG, symbols: perPreset('weapon.slam.cooldown'), note: 'Giây, tính từ lúc chiêu nổ. Phải lớn hơn 0.' },
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Bất Khuất Quyền: mạnh thêm bao nhiêu khi máu thấp, mức trần', file: FIST, symbols: ['UNYIELDING_FIST'], note: 'Đổi xong thì chạy máy chơi thử của skill balance-game, vì chiêu này có từ đầu ván.' },
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Nhất Kiếm Trảm: quãng bay, bề rộng, sát thương, hồi chiêu', file: SWORD, symbols: ['SWORD_STRIKE'], note: 'Dùng chung cho mọi skin. Đổi xong thì chạy máy chơi thử của skill balance-game.' },
+  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Hoả Xà, Băng Trùy, Thanh Đằng, Trấn Sơn Ấn, Cửu U Trấn Hồn: sát thương, số nhịp, tầm, giữ chân, kéo quái, che chở, hồi chiêu', file: SPELL_DATA, symbols: ['SPELLS', 'SPELL_IDS'], note: 'damage là của một nhịp. Đổi xong thì chạy máy chơi thử của skill balance-game.' },
+  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Chiêu ngắm vào một chỗ: không dùng chuột thì đánh cách người bao xa, cách mép sân bao nhiêu', file: SPELL_DATA, symbols: ['SPOT_FORWARD', 'SPOT_MARGIN'] },
+  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Giữ chân: hạng quái nào bị giữ, nghỉ bao lâu mới giữ lại được', file: 'src/data/afflictions.ts', symbols: ['ROOT'] },
+  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Cửu U Trấn Hồn kéo được hạng quái nào, và độc của Thanh Đằng Thuật mạnh gấp mấy', file: 'src/data/afflictions.ts', symbols: ['PULL_RANKS', 'POISON_POWER'] },
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Giáng Long Chưởng: số vòng xoay, tầm bay, sát thương, hồi chiêu', file: DRAGON, symbols: ['DRAGON_PALM', 'DRAGON_TURNS'], note: 'orbit.turns là số vòng rồng bay quanh nhân vật. Dùng chung cho mọi nhân vật. Đổi xong thì chạy máy chơi thử của skill balance-game.' },
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Bát Hoang Lục Hợp: cỡ trận, nhịp dịch chuyển, sát thương, hồi chiêu', file: BAGUA, symbols: ['BAGUA_STRIKE'], note: 'Dùng chung cho mọi nhân vật. Đổi xong thì chạy máy chơi thử của skill balance-game.' },
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Định Thân Thuật: tốc độ lan, đứng yên bao lâu, mất bao nhiêu máu, hồi chiêu', file: FREEZE, symbols: ['FREEZE_SPELL'], note: 'effects chia theo hạng quái. Đổi xong thì chạy máy chơi thử của skill balance-game.' },
@@ -215,7 +220,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Tiền và tu luyện', goal: 'Hiệu ứng lên bậc và biển đột phá nhanh chậm, mấy hạt ngọc', file: 'src/data/breakthrough.ts', symbols: ['BREAKTHROUGH'], note: 'Tính bằng giây. praise không được ngắn hơn banner. Tiếng là cultivate và breakthrough trong AudioSFX.play.' },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Mang được mấy kỹ năng', file: SKILL_DATA, symbols: ['SKILL_SLOTS', 'SKILLS', 'SKILL_IDS'], note: 'SKILLS và SKILL_IDS tự lấy từ skills.json.' },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Chọn mấy kỹ năng thường trước màn', file: SKILL_DATA, symbols: ['SKILL_BAG_SIZE'], note: 'Bảng chọn tự vẽ đủ số ô.' },
-  { group: 'Kỹ năng thường và lên cấp', goal: 'Kỹ năng và chiêu nào mở bằng việc gì', file: 'src/data/unlocks.ts', symbols: ['SKILL_UNLOCKS', 'LEGACY_UNLOCKS'], note: 'null là có sẵn từ đầu.' },
+  { group: 'Kỹ năng thường và lên cấp', goal: 'Kỹ năng và chiêu nào mở bằng việc gì', file: 'src/data/unlocks.ts', symbols: ['SKILL_UNLOCKS', 'LEGACY_UNLOCKS', 'HIDDEN'], note: 'null là có sẵn từ đầu, HIDDEN là cất đi, chỉ còn ở Luyện tập.' },
   { group: 'Đấu trường', goal: 'Thắng màn nào thì mở màn nào', file: 'src/data/unlocks.ts', symbols: ['STAGE_UNLOCKS'], note: 'null là mở sẵn. Màn đã từng thắng thì luôn mở.' },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Có những loại mốc nào để mở kỹ năng và màn', file: 'src/data/unlocks.ts', symbols: ['MILESTONES', 'MILESTONE_IDS'], note: 'Mã mốc nằm trong bản lưu, đổi thì phải thêm bước nâng cấp.' },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Tối thượng cần tu vi cấp mấy', file: UPGRADE_DATA, symbols: ['ULTIMATE_PASSIVE_LEVEL'] },

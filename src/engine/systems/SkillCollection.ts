@@ -4,7 +4,7 @@
  */
 import { DEFAULT_LOADOUT, SKILL_IDS, type SkillId, type SpecialLoadout } from '../../data/skills';
 import { STAGE_IDS, type StageId } from '../../data/stages';
-import { LEGACY_UNLOCKS, SKILL_UNLOCKS, STAGE_UNLOCKS, type CollectibleId, type MilestoneId } from '../../data/unlocks';
+import { HIDDEN, isHidden, LEGACY_UNLOCKS, SKILL_UNLOCKS, STAGE_UNLOCKS, type CollectibleId, type MilestoneId } from '../../data/unlocks';
 
 /** Mọi thứ trong kho, dùng ở ải Luyện tập. */
 export const ALL_COLLECTIBLES = Object.keys(SKILL_UNLOCKS) as readonly CollectibleId[];
@@ -13,6 +13,7 @@ export const listUnlocked = (milestones: readonly MilestoneId[]): CollectibleId[
   ALL_COLLECTIBLES.filter((id) => {
     const milestone = SKILL_UNLOCKS[id];
     const legacy = LEGACY_UNLOCKS[id];
+    if (milestone === HIDDEN) return false;
     return milestone === null || milestones.includes(milestone) || (legacy !== undefined && milestones.includes(legacy));
   });
 
@@ -35,7 +36,10 @@ export function fitSkills(chosen: readonly SkillId[] | null, unlocked: readonly 
   return (wanted.length > 0 ? wanted : open.slice(0, 1)).slice(0, size);
 }
 
-/** Ô nào có chiêu còn khoá hoặc trùng thì về chiêu mặc định của ô đó, ô kia giữ nguyên. Bộ hợp lệ thì trả về đúng object đã đưa vào. */
+/**
+ * Ô nào có chiêu còn khoá hoặc trùng thì về chiêu mặc định của ô đó, ô kia giữ nguyên. Ô mang chiêu đang bị cất đi (`HIDDEN`) thì ở
+ * phím nào cũng lấy chiêu mặc định của phím R trước. Bộ hợp lệ thì trả về đúng object đã đưa vào.
+ */
 export function fitLoadout(loadout: SpecialLoadout, unlocked: readonly CollectibleId[]): SpecialLoadout {
   const [first, second] = loadout;
   const isFirstKept = unlocked.includes(first);
@@ -44,6 +48,9 @@ export function fitLoadout(loadout: SpecialLoadout, unlocked: readonly Collectib
   const [e, r] = DEFAULT_LOADOUT;
   // Chiêu mặc định của ô này đang nằm ở ô kia thì lấy chiêu mặc định còn lại.
   if (isFirstKept) return [first, first === r ? e : r];
-  if (isSecondKept) return [second === e ? r : e, second];
+  if (isSecondKept) {
+    const [wanted, spare] = isHidden(first) ? [r, e] : [e, r];
+    return [second === wanted ? spare : wanted, second];
+  }
   return DEFAULT_LOADOUT;
 }

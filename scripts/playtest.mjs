@@ -33,6 +33,7 @@ async function openGame(page) {
     // Và cần nó cho kỷ lục, mốc như ải thật. Bài về luật của Luyện tập tự bật lại.
     STAGES.trial.isPractice = undefined;
     window.STAGES = STAGES;
+    window.SKILL_UNLOCKS = (await import(find('/data/unlocks.ts'))).SKILL_UNLOCKS;
     window.DASH = (await import(find('/data/characterConfig.ts'))).DASH;
     window.AFFLICTION_RESIST = (await import(find('/data/afflictions.ts'))).AFFLICTION_RESIST;
     const report = SandboxEngine.prototype.reportTelemetry;
@@ -2107,12 +2108,12 @@ test('bát quái: qua đủ tám góc, bất tử, nổ một lần rồi về t
   await page.waitForFunction(() => document.querySelector('.skill-title')?.textContent === 'Giáng Long Chưởng');
 });
 
-test('mở kỹ năng đặc biệt: kiếm khí ở cấp 3, bát quái ở cấp 5, báo đúng một lần, chơi lại thì khoá lại', async (page) => {
+test('mở kỹ năng đặc biệt: kiếm khí ở cấp 3, rắn lửa ở cấp 5, báo đúng một lần, chơi lại thì khoá lại', async (page) => {
   await start(page);
   await page.evaluate(() => { engine.bus.emit('cmd:horde', { isEnabled: false }); });
   const locked = () => page.locator('.battle-action[data-locked]').evaluateAll((slots) => slots.map((slot) => slot.dataset.action));
   /** Bấm cả hai phím, trả về những chiêu đã vào hồi. */
-  const tryCast = () => page.evaluate(() => ['sword', 'bagua'].filter((action) => {
+  const tryCast = () => page.evaluate(() => ['sword', 'fireSnake'].filter((action) => {
     engine.input.press(action);
     window.drive(3);
     return engine.player.cooldownOf(action) > 0;
@@ -2136,16 +2137,16 @@ test('mở kỹ năng đặc biệt: kiếm khí ở cấp 3, bát quái ở c�
     await page.waitForFunction(() => !engine.run.isLevelingUp);
     return notes;
   };
-  assert.deepEqual(await locked(), ['sword', 'bagua']);
+  assert.deepEqual(await locked(), ['sword', 'fireSnake']);
   assert.deepEqual(await tryCast(), []);
   assert.deepEqual(await levelUp(1), [[]]);
   assert.deepEqual(await levelUp(1), [['Nhất Kiếm Trảm']]);
-  assert.deepEqual(await locked(), ['bagua']);
+  assert.deepEqual(await locked(), ['fireSnake']);
   assert.deepEqual(await tryCast(), ['sword']);
   // Lên hai cấp một lúc: chỉ báo ở lần chọn đầu.
-  assert.deepEqual(await levelUp(2), [['Bát Hoang Lục Hợp'], []]);
+  assert.deepEqual(await levelUp(2), [['Hoả Xà Thuật'], []]);
   assert.deepEqual(await locked(), []);
-  assert.ok((await tryCast()).includes('bagua'));
+  assert.ok((await tryCast()).includes('fireSnake'));
   await page.evaluate(() => engine.bus.emit('cmd:start', { stage: 'trial' }));
   await page.waitForFunction(() => document.querySelectorAll('.battle-action[data-locked]').length === 2);
   assert.deepEqual(await tryCast(), []);
@@ -2164,7 +2165,7 @@ test('HUD: Q, E, R và bấm ô đều tung chiêu, ô quét hồi chiêu, R kh�
   await cooling('sword');
   await idle();
   await page.keyboard.press('KeyR');
-  await cooling('bagua');
+  await cooling('fireSnake');
   await idle();
   await page.locator('.battle-action[data-action="dash"]').click();
   await cooling('dash');
@@ -2571,12 +2572,13 @@ test('lưu: đổi ô, xoá ô, cài đặt còn nguyên', async (page) => {
 
 /** Ô lưu đầu tiên đạt mọi mốc, nên mọi kỹ năng trong kho đều mở. */
 const openCollection = (page) => page.evaluate(() => {
-  engine.saves.addMilestones(0, ['stage:trial', 'stage:stage_1', 'champion:lang_vuong', 'champion:chu_vuong', 'champion:thach_vuong', 'champion:hon_vuong']);
+  engine.saves.addMilestones(0, ['stage:trial', 'stage:rung_thon', 'stage:stage_1', 'champion:lang_vuong', 'champion:chu_vuong', 'champion:thach_vuong', 'champion:hon_vuong']);
   engine.run.openSlot();
 });
 
-/** Vào ván với hai chiêu này ở E và R, đã mở cả hai. */
+/** Vào ván với hai chiêu này ở E và R, đã mở cả hai. Bát Hoang Lục Hợp đang bị cất, nên phải mở tạm. */
 const startWith = async (page, loadout) => {
+  if (loadout.includes('bagua')) await page.evaluate(() => { SKILL_UNLOCKS.bagua = null; });
   await openCollection(page);
   await page.evaluate((pair) => engine.bus.emit('cmd:loadout', { loadout: pair }), loadout);
   await start(page);
@@ -2586,11 +2588,11 @@ const startWith = async (page, loadout) => {
 test('chọn chiêu: đổi ở menu, hai ô không trùng, vào ván đúng phím, tải lại vẫn nhớ, ô lưu cũ dùng bộ mặc định', async (page) => {
   const row = () => page.locator('.loadout-row button[data-action]').evaluateAll((slots) => slots.map((slot) => slot.dataset.action));
   await openCollection(page);
-  assert.deepEqual(await row(), ['sword', 'bagua']);
+  assert.deepEqual(await row(), ['sword', 'fireSnake']);
   await page.locator('.loadout-row button').first().click();
   // Bấm chiêu đang ở ô kia thì hai ô đổi chỗ.
-  await page.locator('.skill-grid [data-action="bagua"]').click();
-  assert.deepEqual(await row(), ['bagua', 'sword']);
+  await page.locator('.skill-grid [data-action="fireSnake"]').click();
+  assert.deepEqual(await row(), ['fireSnake', 'sword']);
   await page.locator('.skill-grid [data-action="freeze"]').click();
   await page.locator('.loadout-tiles').first().locator('button').nth(1).click();
   await page.locator('.skill-grid [data-action="rain"]').click();
@@ -2620,7 +2622,7 @@ test('chọn chiêu: đổi ở menu, hai ô không trùng, vào ván đúng ph�
   }, `${PREFIX}slot-1`);
   await page.reload();
   await openGame(page);
-  assert.deepEqual(await row(), ['sword', 'bagua']);
+  assert.deepEqual(await row(), ['sword', 'fireSnake']);
 });
 
 test('Nhất Kiếm Trảm: bay thẳng theo con trỏ, xuyên mọi con trên đường mỗi con một lần, không trúng con đứng ngoài', async (page) => {
@@ -2667,6 +2669,369 @@ test('Nhất Kiếm Trảm: bay thẳng theo con trỏ, xuyên mọi con trên �
     lost: [damage, damage, damage, 0, 0, 0], after: { isLaneShown: true, isLaneLeft: false, isVisible: false, rest: true },
     edge: true, credited: damage * 3, isCleared: true,
   });
+});
+
+/** Đặt người ở giữa sân trống và thả một con Âm Hồn đứng yên, 1000 máu, ở mỗi chỗ trong `spots`. Giữ trong `window.rows`. */
+const placeRows = (page, spots) => page.evaluate((places) => {
+  const { player, enemies } = engine;
+  engine.skills.update = () => {};
+  engine.bus.emit('cmd:horde', { isEnabled: false });
+  player.position.set(0, 0, 0);
+  player.invulnerable = 1e6;
+  enemies.active.forEach((enemy) => enemy.position.set(15, 0, 15));
+  window.rows = places.map(([x, z]) => {
+    const enemy = enemies.acquire();
+    enemy.spawn('am_hon', x, z, { hp: 1, damage: 1, speed: 1 });
+    enemy.dropTime = 0;
+    enemy.fullHp = enemy.hp = 1000;
+    enemy.stun(30);
+    return enemy;
+  });
+}, spots);
+
+test('Hoả Xà Thuật: ba nhịp trong hình quạt, để lại thiêu đốt, không trúng con đứng ngoài, chết thì cất chiêu', async (page) => {
+  await startWith(page, ['fireSnake', 'iceSpikes']);
+  // Hai con trong quạt; một con lệch quá góc, một con sau lưng, một con ngoài tầm.
+  await placeRows(page, [[2, 0], [4, 1.2], [1.5, 3], [-2, 0], [8, 0]]);
+  const run = await page.evaluate(() => {
+    const { player, input, spells, combat } = engine;
+    const { aimZone, group } = spells.behaviors.get('fireSnake');
+    let pulses = 0;
+    const strike = combat.strike;
+    combat.strike = function (hit) { pulses += hit.source === 'fireSnake' ? 1 : 0; return strike.call(this, hit); };
+    input.setVirtualMove(1, 0);
+    input.press('fireSnake');
+    window.drive(0.05);
+    input.setVirtualMove(0, 0);
+    window.drive(0.2);
+    const isAimShown = aimZone.mesh.visible;
+    window.drive(0.7);
+    const isBurning = rows.map((enemy) => enemy.afflictions.burn.isActive);
+    const state = { isAimShown, isAimLeft: aimZone.mesh.visible, isVisible: group.visible, pulses, rest: player.cooldownOf('fireSnake') > 6 };
+    window.drive(3);
+    const lost = rows.map((enemy) => Math.round(1000 - enemy.currentHp));
+    const credited = Math.round(combat.ledger.report(1).find(({ source }) => source === 'fireSnake')?.amount ?? 0);
+    const isTidy = !group.visible;
+    spells.cast('fireSnake', 1, 0, 1);
+    window.drive(0.05);
+    const wasCast = group.visible;
+    engine.onPlayerDeath();
+    combat.strike = strike;
+    return { state, lost, credited, isTidy, wasCast, isCleared: !group.visible, isBurning };
+  });
+  assert.deepEqual(run.state, { isAimShown: true, isAimLeft: false, isVisible: true, pulses: 3, rest: true });
+  assert.deepEqual(run.isBurning, [true, true, false, false, false]);
+  const [near, wide, ...outside] = run.lost;
+  // Âm Hồn (Thủy) khắc Hỏa nên mỗi nhịp chỉ còn 85%; phần dư là máu mất vì cháy.
+  assert.ok(near > 14 * 3 * 0.85 + 2 && Math.abs(near - wide) <= 1, `mất ${run.lost}`);
+  assert.deepEqual(outside, [0, 0, 0]);
+  assert.ok(Math.abs(run.credited - near - wide) <= 1, `ghi công ${run.credited}`);
+  assert.deepEqual([run.isTidy, run.wasCast, run.isCleared], [true, true, true]);
+});
+
+test('Băng Trùy Thuật: hai đợt quanh chỗ tung chiêu, hai tầng lạnh, tâm không đi theo người', async (page) => {
+  await startWith(page, ['iceSpikes', 'fireSnake']);
+  await placeRows(page, [[2, 0], [-1.5, 2.5], [0, -3.4], [6, 0]]);
+  const run = await page.evaluate(() => {
+    const { player, input, spells, combat } = engine;
+    const { aimZone, group, art } = spells.behaviors.get('iceSpikes');
+    input.press('iceSpikes');
+    window.drive(0.25);
+    const isAimShown = aimZone.mesh.visible;
+    window.drive(0.25);
+    const first = rows.map((enemy) => Math.round(1000 - enemy.currentHp));
+    // Rời đi giữa hai đợt: đợt sau vẫn nổ ở chỗ cũ.
+    player.position.set(-9, 0, 0);
+    window.drive(0.45);
+    const center = [art.object.position.x, art.object.position.z];
+    const lost = rows.map((enemy) => Math.round(1000 - enemy.currentHp));
+    const chill = rows.map((enemy) => enemy.afflictions.chillStacks);
+    const isFrozen = rows.some((enemy) => enemy.isFrozen);
+    window.drive(2);
+    const credited = Math.round(combat.ledger.report(1).find(({ source }) => source === 'iceSpikes')?.amount ?? 0);
+    return { isAimShown, first, lost, center, chill, isFrozen, credited, isTidy: !group.visible };
+  });
+  assert.deepEqual(run.first, [20, 20, 20, 0]);
+  assert.deepEqual(run.lost, [40, 40, 40, 0]);
+  assert.deepEqual(run.center, [0, 0]);
+  assert.deepEqual(run.chill, [2, 2, 2, 0]);
+  assert.deepEqual([run.isAimShown, run.isFrozen, run.credited, run.isTidy], [true, false, 120, true]);
+});
+
+test('chiêu mới: Hoả Xà có sẵn, Băng Trùy mở khi thắng Rừng gần thôn, bộ mặc định là kiếm và rắn lửa', async (page) => {
+  const read = () => look(page, () => ({ loadout: [...engine.upgrades.loadout] }));
+  assert.deepEqual((await read()).loadout, ['sword', 'fireSnake']);
+  const pick = (pair) => page.evaluate((loadout) => { engine.bus.emit('cmd:loadout', { loadout }); return [...engine.upgrades.loadout]; }, pair);
+  assert.deepEqual(await pick(['sword', 'fireSnake']), ['sword', 'fireSnake']);
+  assert.ok(!(await pick(['iceSpikes', 'fireSnake'])).includes('iceSpikes'));
+  await page.evaluate(() => { engine.saves.addMilestones(0, ['stage:rung_thon']); engine.run.openSlot(); });
+  assert.deepEqual(await pick(['iceSpikes', 'fireSnake']), ['iceSpikes', 'fireSnake']);
+});
+
+test('Thanh Đằng Thuật: ngắm vào chỗ con trỏ, giữ chân 1,2 giây rồi thả, 4 tầng độc, không giữ được tinh anh, Hoả Xà kích Độc bạo', async (page) => {
+  await startWith(page, ['vines', 'fireSnake']);
+  await placeRows(page, [[4, 0], [5, 1], [-3, 0]]);
+  const run = await page.evaluate(() => {
+    const { player, input, spells, enemies } = engine;
+    const { aimZone, group } = spells.behaviors.get('vines');
+    const champion = enemies.acquire();
+    champion.spawnChampion('lang_vuong', 4, -1.5, { hp: 1, damage: 1, speed: 1 });
+    champion.dropTime = 0;
+    champion.fullHp = champion.hp = 1000;
+    rows.forEach((enemy) => { enemy.stunTime = 0; });
+    // Con trỏ ở (4, 0), như bấm bằng chuột.
+    input.readSpot = (_, out) => { out.set(4, 0); return true; };
+    input.press('vines');
+    window.drive(0.3);
+    const aim = [aimZone.mesh.visible, aimZone.mesh.position.x, aimZone.mesh.position.z];
+    window.drive(0.2);
+    const rooted = rows.map((enemy) => enemy.isRooted);
+    const from = rows.map((enemy) => enemy.position.clone());
+    const isChampionRooted = champion.isRooted;
+    window.drive(0.95);
+    const moved = rows.map((enemy, i) => enemy.position.distanceTo(from[i]));
+    const stacks = [...rows, champion].map((enemy) => enemy.afflictions.poisonStacks);
+    window.drive(0.5);
+    const isFree = !rows[0].isRooted && !rows[0].root(1.2);
+    const venom = rows[0].afflictions.poison.perSecond;
+    const near = rows[0];
+    const at = near.position;
+    player.position.set(at.x - 2, 0, at.z);
+    let blasts = 0;
+    const { onReact } = engine.combat.reactions;
+    engine.combat.reactions.onReact = (enemy, id) => { blasts += id === 'toxicBlast' ? 1 : 0; onReact(enemy, id); };
+    spells.cast('fireSnake', 1, 0, 1);
+    window.drive(0.1);
+    window.drive(2);
+    return { aim, rooted, isChampionRooted, moved, stacks, isFree, venom, blasts, isTidy: !group.visible };
+  });
+  assert.deepEqual(run.aim, [true, 4, 0]);
+  assert.deepEqual(run.rooted, [true, true, false]);
+  assert.equal(run.isChampionRooted, false);
+  assert.ok(run.moved[0] < 0.01 && run.moved[1] < 0.01 && run.moved[2] > 0.5, `đi ${run.moved}`);
+  assert.deepEqual(run.stacks, [4, 4, 0, 4]);
+  assert.ok(run.venom > 0 && run.blasts >= 1, `độc ${run.venom}, nổ ${run.blasts}`);
+  assert.deepEqual([run.isFree, run.isTidy], [true, true]);
+});
+
+test('Trấn Sơn Ấn: rơi xong mới trúng, 60 sát thương, choáng, Băng Trùy trước thì Vỡ băng, chỗ ngắm không quá tầm và không ra ngoài sân', async (page) => {
+  await startWith(page, ['mountainSeal', 'iceSpikes']);
+  await placeRows(page, [[2.5, 0], [6.5, 0]]);
+  const run = await page.evaluate(() => {
+    const { player, input, spells, arena } = engine;
+    const lost = () => rows.map((enemy) => Math.round(1000 - enemy.currentHp));
+    let shatters = 0;
+    const { onReact } = engine.combat.reactions;
+    engine.combat.reactions.onReact = (enemy, id) => { shatters += id === 'shatter' ? 1 : 0; onReact(enemy, id); };
+    // Không có chuột: đánh vào chỗ phía trước theo hướng đi.
+    input.setVirtualMove(1, 0);
+    input.press('mountainSeal');
+    window.drive(0.1);
+    input.setVirtualMove(0, 0);
+    window.drive(0.4);
+    const spot = [player.aimSpot.x - player.position.x, player.aimSpot.y - player.position.z];
+    const falling = lost();
+    window.drive(0.5);
+    const landed = lost();
+    const isStunned = rows[0].afflictions.strengthOf('stun') > 0;
+    window.drive(4);
+    rows.forEach((enemy) => { enemy.hp = 1000; enemy.stun(30); });
+    player.position.set(2.5, 0, 1);
+    spells.cast('iceSpikes', 1, 0, 1);
+    window.drive(0.6);
+    const chill = rows[0].afflictions.chillStacks;
+    rows.forEach((enemy) => { enemy.hp = 1000; });
+    player.aimSpot.set(2.5, 0);
+    spells.cast('mountainSeal', 1, 0, 1);
+    window.drive(0.6);
+    const shattered = lost();
+    // Con trỏ ở rất xa, người đứng sát góc.
+    window.drive(2);
+    player.position.set(arena.halfSize - 1, 0, 0);
+    player.rests.mountainSeal = 0;
+    input.readSpot = (_, out) => { out.set(100, 0); return true; };
+    input.press('mountainSeal');
+    window.drive(0.3);
+    const edge = player.aimSpot.x <= arena.halfSize;
+    player.position.set(0, 0, 0);
+    window.drive(0.02);
+    const reach = Math.hypot(player.aimSpot.x - player.position.x, player.aimSpot.y - player.position.z);
+    return { spot, falling, landed, isStunned, chill, shattered, shatters, edge, reach };
+  });
+  assert.ok(run.spot[0] > 2 && Math.abs(run.spot[1]) < 0.1, `chỗ ngắm ${run.spot}`);
+  assert.deepEqual(run.falling, [0, 0]);
+  const weak = run.landed[0];
+  assert.ok(weak >= 60 && run.landed[1] === weak && run.isStunned, `mất ${run.landed}`);
+  assert.equal(run.chill, 2);
+  assert.ok(Math.abs(run.shattered[0] - weak * 1.6) <= 1, `vỡ băng ${run.shattered}`);
+  assert.equal(run.shatters, 1);
+  assert.ok(run.edge && run.reach < 7.1, `tầm ${run.reach}`);
+});
+
+test('Cửu U Trấn Hồn: chín ấn kéo quái vào giữa rồi nổ, không chồng khít, tinh anh không bị kéo', async (page) => {
+  await startWith(page, ['soulSeal', 'fireSnake']);
+  await placeRows(page, [[7.5, 0], [4, 3.4], [4, -3.4], [1.2, 1.5], [6, 2], [-3, 0]]);
+  const run = await page.evaluate(() => {
+    const { player, input, spells, enemies, combat, arena } = engine;
+    const { aimZone, group } = spells.behaviors.get('soulSeal');
+    const champion = enemies.acquire();
+    champion.spawnChampion('lang_vuong', 2, -2, { hp: 1, damage: 1, speed: 1 });
+    champion.dropTime = 0;
+    champion.fullHp = champion.hp = 1000;
+    champion.stun(60);
+    const away = ({ position }) => Math.hypot(position.x - 4, position.z);
+    const lost = () => [...rows, champion].map((enemy) => Math.round(1000 - enemy.currentHp));
+    input.readSpot = (_, out) => { out.set(4, 0); return true; };
+    input.press('soulSeal');
+    window.drive(0.3);
+    const isAimShown = aimZone.mesh.visible;
+    const before = [...rows, champion].map(away);
+    const start = lost();
+    let ticks = 0;
+    while (group.visible === false && ticks++ < 60) window.drive(1 / 60);
+    window.drive(1.1);
+    const pulled = [...rows, champion].map(away);
+    const drained = lost();
+    window.drive(0.3);
+    const total = lost();
+    let gap = Infinity;
+    for (let i = 0; i < 5; i++) for (let j = 0; j < i; j++) gap = Math.min(gap, rows[i].position.distanceTo(rows[j].position) / (rows[i].radius + rows[j].radius));
+    window.drive(1.5);
+    const credited = Math.round(combat.ledger.report(1).find(({ source }) => source === 'soulSeal')?.amount ?? 0);
+    return { isAimShown, before, start, pulled, drained, total, gap, credited, isTidy: !group.visible };
+  });
+  assert.equal(run.isAimShown, true);
+  assert.deepEqual(run.start, [0, 0, 0, 0, 0, 0, 0]);
+  for (let i = 0; i < 5; i++) assert.ok(run.pulled[i] < run.before[i] - 0.9 && run.pulled[i] < 2.2, `con ${i}: ${run.before[i]} còn ${run.pulled[i]}`);
+  assert.ok(Math.abs(run.pulled[5] - run.before[5]) < 0.1, 'con ngoài vòng không bị kéo');
+  assert.ok(Math.abs(run.pulled[6] - run.before[6]) < 0.8, `tinh anh bị kéo từ ${run.before[6]} còn ${run.pulled[6]}`);
+  assert.deepEqual(run.drained.slice(0, 5), [54, 54, 54, 54, 54]);
+  assert.deepEqual(run.total, [124, 124, 124, 124, 124, 0, 124]);
+  assert.ok(run.gap > 0.6, `chồng lên nhau, ${run.gap}`);
+  assert.deepEqual([run.credited, run.isTidy], [744, true]);
+});
+
+test('kéo quái: tường và cột vẫn cản, con bị giữ chân hoặc đóng băng thì không bị kéo', async (page) => {
+  await startWith(page, ['soulSeal', 'fireSnake']);
+  await placeRows(page, [[2, 0], [-2, 0], [0, 3]]);
+  const run = await page.evaluate(() => {
+    const { arena, player } = engine;
+    player.position.set(0, 0, -12);
+    rows.forEach((enemy) => { enemy.isIdle = true; });
+    const [a, b, c] = rows;
+    // Tìm một cột rồi đặt quái một bên, tâm kéo ở bên kia.
+    const [px, pz] = arena.definition.pillars[0];
+    a.position.set(px + 1.6, 0, pz);
+    b.root(5);
+    c.freeze(5);
+    const held = [b, c].map(({ position }) => position.clone());
+    let nearest = Infinity;
+    for (let i = 0; i < 30; i++) {
+      a.pull(px, pz, 0.5, 0.12);
+      b.pull(6, 6, 0.5, 0.12);
+      c.pull(6, 6, 0.5, 0.12);
+      window.drive(0.05);
+      nearest = Math.min(nearest, Math.hypot(a.position.x - px, a.position.z - pz));
+    }
+    const probe = a.position.clone().set(px + 0.01, 0, pz);
+    arena.resolvePillars(probe, a.radius);
+    const edge = Math.hypot(probe.x - px, probe.z - pz);
+    a.position.set(arena.halfSize - 2, 0, 0);
+    a.isInside = true;
+    for (let i = 0; i < 30; i++) { a.pull(arena.halfSize + 6, 0, 0.5, 0.12); window.drive(0.05); }
+    return { nearest, edge, wall: a.position.x <= arena.halfSize, held: [b, c].map(({ position }, i) => position.distanceTo(held[i])) };
+  });
+  assert.ok(run.edge > 0.3 && run.nearest > run.edge * 0.8, `lọt vào cột: ${run.nearest}, mép ${run.edge}`);
+  assert.equal(run.wall, true);
+  assert.ok(run.held.every((moved) => moved < 0.05), `đi ${run.held}`);
+});
+
+test('Cửu U Trấn Hồn gặp Cửu U Yêu Vương: miễn nhiễm, không mất máu, có báo cho người chơi', async (page) => {
+  await startWith(page, ['soulSeal', 'fireSnake']);
+  const run = await page.evaluate(() => {
+    const { enemies, spells, player, bus } = engine;
+    bus.emit('cmd:horde', { isEnabled: false });
+    player.invulnerable = 1e6;
+    engine.skills.update = () => {};
+    const boss = enemies.acquire();
+    boss.spawn('cuu_u_yeu_vuong', 4, 0, { hp: 1, damage: 1, speed: 1 });
+    boss.dropTime = 0;
+    boss.stun(60);
+    window.drive(1 / 60);
+    let notices = 0;
+    bus.on('boss:immune', ({ element }) => { notices += element === 'dark' ? 1 : 0; });
+    const full = boss.currentHp;
+    player.aimSpot.set(4, 0);
+    spells.cast('soulSeal', 1, 0, 1);
+    window.drive(2);
+    return { lost: full - boss.currentHp, notices };
+  });
+  assert.equal(run.lost, 0);
+  assert.ok(run.notices >= 1);
+});
+
+test('hai chỉnh số: độc của Thanh Đằng gấp đôi, của kỹ năng khác giữ nguyên; Hoả Xà bớt 40% sát thương chỉ trong lúc phun', async (page) => {
+  await startWith(page, ['vines', 'fireSnake']);
+  await placeRows(page, [[3, 0], [-3, 0]]);
+  const run = await page.evaluate(() => {
+    const { combat, player, input } = engine;
+    const hit = { damage: 20, knockback: 0, directionX: 1, directionZ: 0 };
+    combat.hurt(rows[0], hit, 0xffffff, 'vines');
+    combat.hurt(rows[1], hit, 0xffffff, 'thanh_lien');
+    const venom = rows.map((enemy) => enemy.afflictions.poison.perSecond);
+    rows.forEach((enemy) => enemy.position.set(15, 0, 15));
+    const take = () => {
+      player.invulnerable = 0;
+      const before = player.currentHp;
+      player.receiveHit({ damage: 10, knockback: 0, directionX: 1, directionZ: 0 });
+      return Math.round((before - player.currentHp) * 10) / 10;
+    };
+    player.invulnerable = 0;
+    input.press('fireSnake');
+    window.drive(0.2);
+    const channel = take();
+    let ticks = 0;
+    while (player.cooldownOf('fireSnake') === 0 && ticks++ < 60) window.drive(1 / 60);
+    const breathing = [take()];
+    window.drive(0.4);
+    breathing.push(take());
+    window.drive(0.4);
+    const after = take();
+    return { venom, channel, breathing, after };
+  });
+  assert.ok(Math.abs(run.venom[0] / run.venom[1] - 2) < 0.01, `độc ${run.venom}`);
+  assert.deepEqual([run.channel, run.breathing, run.after], [10, [6, 6], 10]);
+});
+
+test('Bát Hoang tạm ẩn: ô lưu cũ mang nó ở E hoặc R đổi sang Hoả Xà, không trùng, không mất dữ liệu, kho không hiện, mở lại chỉ cần một mốc', async (page) => {
+  const all = ['stage:rung_thon', 'stage:stage_1', 'stage:trial'];
+  const base = { preset: 'phamNhan', stage: 'stage_1', skills: ['ngu_kiem', 'thien_loi'], story: [], playedAt: 5, records: {}, milestones: all, stones: 321, cultivation: 4 };
+  const load = async (loadout) => {
+    await page.evaluate(([key, data]) => {
+      const { version } = JSON.parse(localStorage.getItem(key) ?? '{"version":3}');
+      localStorage.setItem(key, JSON.stringify({ version, data }));
+    }, [`${PREFIX}slot-1`, { ...base, loadout }]);
+    await page.reload();
+    await openGame(page);
+    return look(page, () => [...engine.upgrades.loadout]);
+  };
+  await start(page); // Để có ô lưu đúng phiên bản hiện tại.
+  assert.deepEqual(await load(['sword', 'bagua']), ['sword', 'fireSnake']);
+  assert.deepEqual(await load(['bagua', 'iceSpikes']), ['fireSnake', 'iceSpikes']);
+  assert.deepEqual(await load(['bagua', 'sword']), ['fireSnake', 'sword']);
+  assert.deepEqual(await load(['bagua', 'fireSnake']), ['sword', 'fireSnake']);
+  assert.deepEqual(await load(['fireSnake', 'bagua']), ['fireSnake', 'sword']);
+  const slot = await look(page, () => engine.saves.loadSlot(0));
+  assert.deepEqual([slot.milestones, slot.stones, slot.cultivation, slot.skills], [all, 321, 4, ['ngu_kiem', 'thien_loi']]);
+  await page.locator('.loadout-row button').first().click();
+  assert.equal(await page.locator('.skill-grid [data-action="soulSeal"]').count(), 1);
+  assert.equal(await page.locator('.skill-grid [data-action="bagua"]').count(), 0);
+  await page.keyboard.press('Escape');
+  // Engine cũng không nhận khi bị ép chọn, và gắn một mốc đã đạt thì nhận.
+  const force = () => page.evaluate(() => { engine.bus.emit('cmd:loadout', { loadout: ['sword', 'bagua'] }); return [...engine.upgrades.loadout]; });
+  assert.ok(!(await force()).includes('bagua'));
+  await page.evaluate(() => { SKILL_UNLOCKS.bagua = 'stage:stage_1'; });
+  assert.deepEqual(await force(), ['sword', 'bagua']);
 });
 
 test('Bất Khuất Quyền: máu càng thấp đòn càng mạnh, có trần, ô chiêu ghi phần cộng thêm', async (page) => {
@@ -2718,7 +3083,7 @@ test('ô lưu cũ: Kiếm Tu về Phàm Nhân, kỷ lục cũ không làm hỏng
     preset: 'phamNhan', loadout: ['sword', 'rain'], records: { trial: { phamNhan: record } },
   });
   assert.deepEqual((await load({ ...base, preset: 'spellCultivator', milestones: all, loadout: ['dragon', 'rain'] })).loadout, ['dragon', 'rain']);
-  assert.deepEqual((await load({ ...base, milestones: [], loadout: ['bagua', 'dragon'] })).loadout, ['bagua', 'sword']);
+  assert.deepEqual((await load({ ...base, milestones: [], loadout: ['sword', 'dragon'] })).loadout, ['sword', 'fireSnake']);
   await start(page);
   assert.equal((await saved(page, 'slot-1')).data.preset, 'phamNhan');
 });
@@ -2733,13 +3098,13 @@ test('kho kỹ năng: người mới còn khoá, hạ tinh anh và thắng màn 
   await page.locator('.skill-grid [data-skill="hoa_cau"]').click();
   assert.equal(await page.locator('.skill-lock').innerText(), 'Hạ Huyết Lang Vương để mở');
   await page.locator('[data-tab="special"]').click();
-  assert.equal(await locked.count(), 3);
+  assert.equal(await locked.count(), 7);
   await page.locator('.skill-grid [data-action="freeze"]').click();
   await page.evaluate(() => {
     engine.bus.emit('cmd:loadout', { loadout: ['freeze', 'rain'] });
     engine.bus.emit('cmd:skills', { skills: ['ngu_kiem', 'kiem_tran', 'thanh_lien', 'thien_loi', 'phong_luan', 'hoa_cau'] });
   });
-  assert.deepEqual(await look(page, () => [...engine.upgrades.loadout]), ['sword', 'bagua']);
+  assert.deepEqual(await look(page, () => [...engine.upgrades.loadout]), ['sword', 'fireSnake']);
   assert.equal((await kit()).bag.length, 5);
   await page.keyboard.press('Escape');
   await page.reload();
@@ -2851,23 +3216,25 @@ test('Luyện tập: không cho gì cả, dùng được mọi kỹ năng với 
   assert.equal(await page.locator('.skill-card[data-locked]').count(), 0);
   assert.equal(await page.locator('.loadout-count').innerText(), '10/10');
   await page.locator('[data-tab="special"]').click();
+  // Chiêu đang cất đi vẫn thử được ở đây.
+  assert.equal(await page.locator('.skill-grid [data-action="bagua"]').count(), 1);
   await page.locator('.skill-grid [data-action="freeze"]').click();
   // Mỗi lần Esc chỉ đóng bảng trên cùng.
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('dialog[open]').count(), 1);
   await page.click('.stage-enter');
   await page.waitForFunction(() => engine.run.phase === 'PLAYING');
-  assert.deepEqual(await look(page, () => [engine.upgrades.loadout, engine.upgrades.bag.length]), [['freeze', 'bagua'], 10]);
+  assert.deepEqual(await look(page, () => [engine.upgrades.loadout, engine.upgrades.bag.length]), [['freeze', 'fireSnake'], 10]);
   await page.waitForFunction(() => document.querySelectorAll('.battle-action').length > 0 && !document.querySelector('.battle-action[data-locked]'));
   assert.equal(await page.locator('.stage-stones').count(), 0);
   await page.evaluate(() => { engine.champions.summon(); window.drive(1 / 60); });
   await win(page);
   const { data } = await saved(page, 'slot-1');
   assert.deepEqual([data.stones, data.milestones, data.records], [0, [], {}]);
-  assert.deepEqual(data.loadout, ['sword', 'bagua']);
+  assert.deepEqual(data.loadout, ['sword', 'fireSnake']);
   assert.match(await page.locator('.summary').innerText(), /chỉ để thử/);
   await startStage(page, 'rung_thon');
-  assert.deepEqual(await look(page, () => [engine.upgrades.loadout, engine.upgrades.bag.length]), [['sword', 'bagua'], 5]);
+  assert.deepEqual(await look(page, () => [engine.upgrades.loadout, engine.upgrades.bag.length]), [['sword', 'fireSnake'], 5]);
   assert.equal(await page.locator('.battle-action[data-locked]').count(), 2);
 });
 

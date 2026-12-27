@@ -10,7 +10,7 @@ async (page) => {
   /** Thử một màn chưa có trong game, ví dụ { arena: 'hau_son', enemies: ['am_hon', 'yeu_lang'], durationMinutes: 5, maxLevel: 15, power: 1, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1, champions: [] }. Null là dùng `STAGE_ID`. */
   const STAGE = null;
   /** Hai chiêu mang theo cho phím E và R, mã ở `SLOTTED_SPECIAL_IDS`. */
-  const LOADOUT = ['sword', 'bagua'];
+  const LOADOUT = ['sword', 'fireSnake'];
   /** Bộ kỹ năng thường mang vào màn, mã ở `SKILL_IDS`, tối đa `SKILL_BAG_SIZE`. Máy mở sẵn mọi kỹ năng trước khi chọn. */
   const SKILLS = ['ngu_kiem', 'kiem_tran', 'thanh_lien', 'thien_loi', 'phong_luan', 'tich_diet_chi'];
   /** Số bậc tu luyện đã lên, 0 là người mới, 26 là Ngưng Khí tầng 9 Hậu kì. */

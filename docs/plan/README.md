@@ -10,7 +10,7 @@ Cập nhật: 2026-12-26. Đây là mục lục và thứ tự làm. Mỗi phase
 | [5](phase-05-luu-tru-cai-dat-am-thanh.md) | Lưu dữ liệu, kỷ lục, cài đặt, nhạc nền, bảng tổng kết chi tiết, bài chơi thử tự động | Vừa | 4 | Xong. Bản 0.24.0 |
 | [5B](phase-05b-nen-mo-rong.md) | Nền mở rộng: gỡ những chỗ đang viết cứng trước khi thêm tính năng | Vừa | 5 | Xong, bản 0.27.1 và 0.27.2 |
 | [6](phase-06-boss-giai-doan-2-tinh-anh.md) | Boss giai đoạn 2, tinh anh, rương thưởng, Phản đạn, Thẻ Nghịch Thiên, hình boss mới | Lớn | 5B | Xong. Đợt 1 (boss giai đoạn 2, Phản đạn) ở bản 0.32.0, đợt 2 (tinh anh, rương) ở bản 0.33.0, đợt 3 (Thẻ Nghịch Thiên) ở bản 0.35.0. Hình boss mới ở bản 0.37.0, tuyệt kỹ của boss ở bản 0.38.0 và 0.41.0 |
-| [6B](phase-06b-kho-ky-nang.md) | Kho kỹ năng mở dần, chọn bộ kỹ năng trước màn, chiêu mới từng đợt | Lớn | 6 | Đang làm. Xong chọn hai chiêu cho E và R cùng bảy chiêu mới (0.47.0 đến 0.49.0), bốn ô mỗi ván (0.50.0), kho mở dần và chọn 6 kỹ năng thường trước màn (0.52.0). Còn Tàn Dạ, Lưu Nguyệt, tách chiêu theo kiểu, và Cơ Duyên (14 thẻ đổi lối chơi mỗi trận, đã duyệt thiết kế, chưa làm) |
+| [6B](phase-06b-kho-ky-nang.md) | Kho kỹ năng mở dần, chọn bộ kỹ năng trước màn, chiêu mới từng đợt | Lớn | 6 | Đang làm. Xong chọn hai chiêu cho E và R cùng bảy chiêu mới (0.47.0 đến 0.49.0), bốn ô mỗi ván (0.50.0), kho mở dần và chọn 6 kỹ năng thường trước màn (0.52.0). Năm chiêu đầu game xong ở 0.100.0 tới 0.102.0, Bát Hoang Lục Hợp tạm ẩn. Còn Tàn Dạ, Lưu Nguyệt, và Cơ Duyên (14 thẻ đổi lối chơi mỗi trận, đã duyệt thiết kế, chưa làm) |
 | [6C](phase-06c-choi-lai.md) | Chơi lại nhiều lần: sự kiện giữa trận, nhiệm vụ nhỏ, cơ chế chiến đấu mới, dị tượng, thử thách, độ khó Thiên Kiếp, thử thách hằng ngày, vô tận | Lớn | Cơ Duyên (6B) | Chưa làm. Đợt 1 là khung sự kiện, hai sự kiện đầu và né hoàn hảo, làm sau Cơ Duyên |
 | [6D](phase-06d-ngu-hanh.md) | Ngũ hành: mỗi chiêu một hệ, mỗi hệ một hiệu ứng bất lợi, khắc chế nhẹ | Vừa | Đợt 1 của 9A | Đợt 1 và 2 xong ở 0.92.0 tới 0.94.0, đợt 3 ở 0.97.0, chờ người dùng thử |
 | [8](phase-08-chon-map-loading.md) | Chọn map, thông tin map, màn hình loading, cảnh boss xuất hiện | Lớn | 5, 6 | Đã xong. Đợt 1 (sân thành dữ liệu, quái theo màn) ở bản 0.53.1, đợt 2 (map rừng, thứ tự mở map) ở bản 0.54.0, đợt 3 (chọn map, loading, cảnh boss) ở bản 0.55.0 |
@@ -36,7 +36,7 @@ Cập nhật: 2026-12-26. Đây là mục lục và thứ tự làm. Mỗi phase
    **Chen vào trước Ngũ hành,** người dùng chốt ngày 2026-12-26: ải thật của Thanh Mộc Giao Long, tách từ đợt 5. Hình sân đã dựng, kịch bản phim đã viết, cả hai chờ duyệt ([kịch bản ải](kich-ban-chuong-1.md), [phim](phim-giao-long.md)).
 3. (Xong ở 0.92.0, phần hiển thị và Phòng thử ở 0.93.0, chờ người dùng chơi thử) Ngũ hành đợt 1: khung hiệu ứng, thử với Hỏa và Thủy ([6D](phase-06d-ngu-hanh.md)).
 4. (Xong ở 0.94.0, chờ người dùng xem) Ngũ hành đợt 2: đủ các hệ, khắc chế, miễn nhiễm.
-5. Các chiêu đầu game còn lại, rồi mới ẩn chiêu cũ (6B, mục 4B).
+5. (Ba đợt xong ở 0.100.0, 0.101.0 và 0.102.0, chờ người dùng xem đợt 3) Các chiêu đầu game còn lại, làm ba đợt, và ẩn Bát Hoang Lục Hợp (6B, mục 4B).
 6. Bản thử trận Tâm ma, người dùng chơi thử (9A, mục 4B).
 7. Nơi bế quan, linh dược, Trúc Cơ Đan và đột phá bốn phẩm (9A, mục 4B).
 8. Skin có nội tại (9A, mục 6). Đứng sau đột phá, vì Bạch Bào mở khi đột phá Trúc Cơ.
@@ -135,6 +135,7 @@ File đi kèm:
 - Ngày 2026-12-26, sau khi rà kế hoạch: thôn bản tối thiểu làm cùng đợt tiền và tu luyện. Tịch Diệt Chỉ mở khi hạ Độc Chu Vương, Thanh Mộc Giao Long có một ải thật. Skin làm sau đột phá. Vào trận Tâm ma thì E và R mở sẵn, không có kỹ năng thường.
 - Ngày 2026-12-26: mỗi chương có rất nhiều trận đấu. Thanh Mộc Giao Long có kịch bản và sân riêng. Bỏ trận né sét cuối Chương 1, thiên lôi có thể thêm vào trận Tâm ma sau. Danh sách 8 ải và kịch bản rồng ở [kich-ban-chuong-1.md](kich-ban-chuong-1.md) đã duyệt cùng ngày.
 - Ngày 2026-12-26: duyệt bộ 19 chỉ số và bảng sức mạnh của Trúc Cơ. Chỉ số làm theo ba đợt ghi ở [chi-so-nhan-vat.md](chi-so-nhan-vat.md). Bảng Chọn Ải kiểu mới đã vào game ở 0.88.0.
+- Ngày 2026-12-27: chốt năm chiêu đặc biệt đầu game, làm ba đợt: Hoả Xà Thuật và Băng Trùy Thuật, rồi Thanh Đằng Thuật và Trấn Sơn Ấn, rồi Cửu U Trấn Hồn lấy từ trận Cửu U Yêu Vương. Sau đợt 3 thì ẩn Bát Hoang Lục Hợp, sau này mở lại bằng boss khác hoặc sự kiện ([Phase 6B](phase-06b-kho-ky-nang.md)).
 
 ## Điều cần chốt sớm
 

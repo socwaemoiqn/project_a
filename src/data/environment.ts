@@ -192,6 +192,7 @@ export interface GroundMark {
 /** Chiêu và kỹ năng nào để lại dấu. Không có tên ở đây là không để lại gì. */
 export const GROUND_MARKS: Readonly<Partial<Record<DamageSource, GroundMark>>> = {
   environment: { kind: 'scorch', size: 0.8, seconds: 9, ember: 0xff7a24 },
+  mountainSeal: { kind: 'crack', size: 0.85, seconds: 8, ember: 0xe2b45c },
   slam: { kind: 'crack', size: 0.8, seconds: 7, ember: 0xffd27a },
   dragon: { kind: 'crack', size: 0.9, seconds: 8, ember: 0x3ff0b8 },
   bagua: { kind: 'crack', size: 0.75, seconds: 9, ember: 0xffb23a },

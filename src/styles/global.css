@@ -6120,6 +6120,11 @@ li.battle-slot:not([data-skill]) {
 [data-action='bagua'] { --icon: #f0c763; }
 [data-action='freeze'] { --icon: #a6ffe6; }
 [data-action='rain'] { --icon: #7fb4ff; }
+[data-action='fireSnake'] { --icon: #ffa640; }
+[data-action='iceSpikes'] { --icon: #9fe3ff; }
+[data-action='vines'] { --icon: #9be36a; }
+[data-action='mountainSeal'] { --icon: #e8bd6c; }
+[data-action='soulSeal'] { --icon: #c9a2ff; }
 [data-action='dash'] { --icon: #8fdcff; }
 
 /* Kỹ năng đặc biệt chưa đủ cấp: hình xám, dòng phím đổi thành cấp sẽ mở. Đặt sau màu của từng ô để thắng chúng. */

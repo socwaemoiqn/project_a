@@ -1,12 +1,13 @@
 /**
  * @file Biến đòn chém, chiêu, lướt, đỡ và trúng đòn của người chơi thành sát thương, hình ảnh, âm thanh, rung và khựng.
  * `SandboxEngine` nối các hook của `CharacterController` vào đây; sát thương đi qua `CombatSystem`,
- * `SwordStrikeSystem`, `DragonSystem`, `BaguaSystem` và `FreezeSystem`; `RainSystem` giữ cơn mưa.
+ * `SwordStrikeSystem`, `DragonSystem`, `BaguaSystem`, `FreezeSystem` và `SpellSystem`; `RainSystem` giữ cơn mưa.
  */
 import * as THREE from 'three';
 import { DRAGON_PALM } from '../../data/dragonPalm';
 import { FREEZE_SPELL } from '../../data/freezeSpell';
 import { RAIN_SPELL } from '../../data/rainSpell';
+import type { SpellId } from '../../data/spells';
 import type { StatId } from '../../data/stats';
 import { SWORD_STRIKE } from '../../data/swordStrike';
 import { fistBonus, UNYIELDING_FIST } from '../../data/unyieldingFist';
@@ -19,6 +20,7 @@ import type { DragonSystem } from '../systems/DragonSystem';
 import type { FreezeSystem } from '../systems/FreezeSystem';
 import type { GameSystem } from '../systems/GameSystem';
 import type { RainSystem } from '../systems/RainSystem';
+import type { SpellSystem } from '../systems/SpellSystem';
 import type { SwordStrikeSystem } from '../systems/SwordStrikeSystem';
 import type { DamageNumbers } from './DamageNumbers';
 import type { VFXManager } from './VFXManager';
@@ -34,6 +36,7 @@ export interface PlayerActionsContext {
   bagua: BaguaSystem;
   freezeSpell: FreezeSystem;
   rain: RainSystem;
+  spells: SpellSystem;
   vfx: VFXManager;
   numbers: DamageNumbers;
   stats: Readonly<Record<StatId, number>>;
@@ -159,6 +162,12 @@ export class PlayerActions implements GameSystem {
     vfx.flashLight(position.x, 1.5, position.z, RAIN_SPELL.color, 10);
     audio.play('rain');
     shake(0.3);
+  }
+
+  /** Chiêu trong `SPELLS`: hình, tiếng và rung của từng nhịp do `SpellSystem` lo. */
+  castSpell(id: SpellId, aimX: number, aimZ: number): void {
+    const { spells, stats } = this.context;
+    spells.cast(id, aimX, aimZ, stats.damage);
   }
 
   dash(): void {

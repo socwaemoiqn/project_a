@@ -48,6 +48,15 @@ Người dùng đồng ý hướng này ngày 2026-12-24. Danh sách chiêu mớ
 - **Cách mở các chiêu đang gắn với Luyện tập:** Tịch Diệt Chỉ mở khi hạ Độc Chu Vương. Luyện tập thành nơi chỉ để thử ngay ở đợt 1 của Phase 9A, nên Giáng Long Chưởng và Định Thân Thuật tạm khoá trong trận thật cho tới khi Thanh Mộc Giao Long có một ải thật. Ô lưu đã mở thì vẫn giữ. Việc làm ở mục 4B.
 - Hệ của từng chiêu nằm ở [Phase 6D](phase-06d-ngu-hanh.md).
 
+### Chốt ngày 2026-12-27
+
+- **Năm chiêu đặc biệt mới, làm ba đợt,** người dùng xem hình sau mỗi đợt rồi mới làm đợt kế. Nhất Kiếm Trảm giữ lại làm chiêu có sẵn. Số liệu dưới đây là mức khởi điểm.
+  - **Đợt 1:** Hoả Xà Thuật (Hỏa, có sẵn, về sau là chiêu mặc định của phím R) và Băng Trùy Thuật (Thủy, mở khi thắng Rừng gần thôn).
+  - **Đợt 2:** Thanh Đằng Thuật (Mộc, mở khi hạ Huyết Lang Vương) và Trấn Sơn Ấn (Thổ, mở khi hạ Thạch Ma Vương). Cả hai ngắm vào một điểm trên sàn.
+  - **Đợt 3:** Cửu U Trấn Hồn (Ám, mở khi thắng Hậu sơn), chiêu lấy từ trận đánh Cửu U Yêu Vương. Sau đó ẩn Bát Hoang Lục Hợp.
+- **Bát Hoang Lục Hợp tạm ẩn** khỏi mọi trận thật, kể cả với ô lưu cũ, chỉ còn dùng được ở Luyện tập. Ô nào đang mang nó thì đổi sang Hoả Xà Thuật. Sau này mở lại bằng cách đánh một boss khác hoặc làm phần thưởng sự kiện. Làm ở đợt 3 (0.102.0): `HIDDEN` trong `unlocks.ts`, mở lại thì thay bằng một mốc.
+- Cách mở Hoả Xà Thuật đổi từ "hạ Độc Chu Vương" thành có sẵn từ đầu.
+
 ## Hiện trạng
 
 - Có 10 kỹ năng thường và 5 chiêu cho E, R, chọn 2. Kho phải có từ 7 kỹ năng thường thì 6 ô mới bắt người chơi phải chọn, và từ 0.48.0 đã đủ.
@@ -104,14 +113,17 @@ Người dùng đồng ý hướng này ngày 2026-12-24. Danh sách chiêu mớ
 Phải làm theo đúng thứ tự: Giáng Long Chưởng đang là chiêu mặc định của phím E, nên cần có chiêu thay thế trước khi khoá.
 
 - [x] Chiêu có sẵn thay ở phím E là Nhất Kiếm Trảm, người dùng đồng ý ngày 2026-12-26.
-- [ ] **Người dùng thêm ngày 2026-12-26:** đầu game ẩn hết chiêu đặc biệt hiện có, và làm chiêu mới hợp cốt truyện. Chỉ ẩn sau khi đã có chiêu mới, để phím E và R không bị trống. Còn hỏi: Nhất Kiếm Trảm có giữ lại làm chiêu đầu không, và khi nào các chiêu cũ hiện lại.
+- [x] **Người dùng thêm ngày 2026-12-26:** đầu game ẩn hết chiêu đặc biệt hiện có, và làm chiêu mới hợp cốt truyện. Chỉ ẩn sau khi đã có chiêu mới, để phím E và R không bị trống. Chốt ngày 2026-12-27: giữ Nhất Kiếm Trảm, ẩn Bát Hoang Lục Hợp ở đợt 3, sau này mở bằng boss khác hoặc sự kiện.
 - [x] Đổi `tich_diet_chi` trong `SKILL_UNLOCKS` thành `champion:chu_vuong`. Làm cùng đợt 1 của Phase 9A. Phải có trước ngũ hành đợt 1, vì đợt đó thử hệ Thủy bằng Tịch Diệt Chỉ. Ô lưu đã có chiêu thì giữ.
 - [ ] Đưa Thanh Mộc Giao Long vào một ải thật, rồi đổi mốc của Giáng Long Chưởng và Định Thân Thuật từ `stage:trial` sang ải đó. Người dùng chốt làm sân mới. Kịch bản, sân và chỗ đứng của ải đã duyệt, ở [kich-ban-chuong-1.md](kich-ban-chuong-1.md).
-- [ ] Người dùng chốt danh sách các chiêu đầu game còn lại.
+- [x] Người dùng chốt danh sách các chiêu đầu game còn lại, ngày 2026-12-27.
 - [x] Làm chiêu có sẵn đầu tiên, đặt vào `DEFAULT_LOADOUT` thay Giáng Long Chưởng.
 - [x] Đổi `dragon` trong `SKILL_UNLOCKS` thành `stage:trial`. Ô lưu đã hạ rồng thì giữ chiêu, ô chưa hạ mà đang mang chiêu này thì phím E về chiêu mặc định mới.
 - [ ] Đo lại ải Rừng gần thôn, vì người mới không còn Giáng Long Chưởng.
-- [ ] Làm các chiêu còn lại, rồi chỉnh lại Giáng Long Chưởng.
+- [x] Đợt 1: khung chiêu theo dữ liệu (`spells.ts`, `SpellSystem`), Hoả Xà Thuật và Băng Trùy Thuật. Xong ở 0.100.0, người dùng xem và duyệt ngày 2026-12-27.
+- [x] Đợt 2: ngắm vào một điểm trên sàn, Thanh Đằng Thuật và Trấn Sơn Ấn. Xong ở 0.101.0, người dùng xem và cho làm đợt 3 ngày 2026-12-27.
+- [x] Đợt 3: Cửu U Trấn Hồn, xong ở 0.102.0, chờ người dùng xem hình. Kèm hai chỉnh số người dùng chọn cùng ngày: độc của Thanh Đằng Thuật gấp đôi, Hoả Xà Thuật bớt 40% sát thương nhận vào lúc phun. Đã đổi `DEFAULT_LOADOUT` thành Nhất Kiếm Trảm và Hoả Xà Thuật, ẩn Bát Hoang Lục Hợp, đổi ô đang mang nó ở mọi ô lưu.
+- [ ] Chỉnh lại Giáng Long Chưởng.
 
 ### 4C. Chiêu Q: Bất Khuất Quyền
 
@@ -142,15 +154,16 @@ Chưa duyệt. Cách đánh của từng chiêu sẽ viết và bàn khi bắt �
 
 ### Chiêu đặc biệt đầu game
 
-Nhất Kiếm Trảm đã được đồng ý, bốn chiêu còn lại là gợi ý chưa duyệt. Mỗi hệ ngũ hành một chiêu, chỉ một động tác, yếu hơn Giáng Long Chưởng và Bát Hoang Lục Hợp nhưng hồi nhanh hơn.
+Đã duyệt ngày 2026-12-27. Mỗi hệ ngũ hành một chiêu, chỉ một động tác, yếu hơn Giáng Long Chưởng và Bát Hoang Lục Hợp nhưng hồi nhanh hơn. Cửu U Trấn Hồn là phần thưởng của boss đầu tiên nên mạnh hơn.
 
 | Chiêu | Hệ | Cách đánh | Cách mở |
 | --- | --- | --- | --- |
 | Nhất Kiếm Trảm | Kim | Phóng một đường kiếm khí thẳng theo hướng ngắm, xuyên qua quái | Có sẵn, thay Giáng Long Chưởng ở phím E |
-| Hoả Xà Thuật | Hỏa | Phun lửa hình quạt trước mặt | Hạ Độc Chu Vương |
-| Băng Trùy Thuật | Thủy | Gai băng mọc quanh người, làm quái chậm lại | Thắng Rừng gần thôn |
-| Thanh Đằng Thuật | Mộc | Dây leo mọc ở chỗ ngắm, giữ chân và gây độc | Hạ Huyết Lang Vương |
-| Trấn Sơn Ấn | Thổ | Ấn đá rơi xuống chỗ ngắm, làm choáng ngắn | Hạ Thạch Ma Vương |
+| Hoả Xà Thuật | Hỏa | Phun lửa hình quạt theo hướng ngắm: góc 70 độ, tầm 5, 3 nhịp x 14, để lại thiêu đốt. Hồi 8 giây | Có sẵn |
+| Băng Trùy Thuật | Thủy | Gai băng mọc quanh người: bán kính 3,5, 2 đợt x 20, mỗi đợt thêm một tầng lạnh, nên đủ 2 tầng cho Vỡ băng. Hồi 9 giây | Thắng Rừng gần thôn |
+| Thanh Đằng Thuật | Mộc | Dây leo mọc ở điểm ngắm, giữ chân 1,2 giây và gây độc, 4 nhịp x 8. Hồi 11 giây | Hạ Huyết Lang Vương |
+| Trấn Sơn Ấn | Thổ | Ấn đá rơi xuống điểm ngắm, 60 sát thương, choáng ngắn. Hồi 10 giây | Hạ Thạch Ma Vương |
+| Cửu U Trấn Hồn | Ám | Chín huyết ấn thành vòng quanh điểm ngắm, bán kính 4,5, sáng lần lượt trong khoảng 1 giây. Mỗi ấn kéo quái vào giữa và gây 6, đủ chín ấn thì nổ 70. Tinh anh và boss không bị kéo. Hồi 16 giây | Thắng Hậu sơn |
 
 ### Chiêu Q: Bất Khuất Quyền
 
@@ -241,6 +254,47 @@ Máy chơi thử, Màn 1, Phàm Nhân, Giáng Long Chưởng và Bát Hoang Lụ
 | Chỉ 4: Ngự Kiếm Thuật, Hoả Cầu Thuật, Thiên Lôi Phù, Luyện Hồn | 8 | 15,9 | 85 |
 
 Bộ 5 hoặc 6 kỹ năng khó ngang trước. Bộ gọn 4 kỹ năng dễ hơn rõ, vì thẻ dồn vào ít thứ hơn. Độ khó giữ nguyên theo quyết định của người dùng.
+
+## Đo cân bằng ở 0.100.0
+
+Máy chơi thử chạy ẩn, Phàm Nhân, kiểu thả diều, không lấy thẻ Nghịch Thiên, 5 kỹ năng có sẵn từ đầu, 8 ván mỗi dòng. Cột "có ngắm" cho máy trỏ chiêu vào con gần nhất, cột kia tung theo hướng đang chạy, là lúc máy hay phun lửa ra chỗ trống. Mục tiêu là chết 3 đến 14 lần mỗi 10 phút và hạ boss trong 35 đến 80 giây.
+
+| Ải | Hai chiêu | Chết mỗi 10 phút (không ngắm / có ngắm) | Hạ boss, giây (không ngắm / có ngắm) |
+| --- | --- | --- | --- |
+| Rừng gần thôn | Nhất Kiếm Trảm, Bát Hoang Lục Hợp | 13,5 / 11,0 | 48 / 47 |
+| Rừng gần thôn | Nhất Kiếm Trảm, Hoả Xà Thuật | 19,3 / 15,3 | 48 / 46 |
+| Hậu sơn | Nhất Kiếm Trảm, Bát Hoang Lục Hợp | 18,0 / 15,5 | 84 / 100 |
+| Hậu sơn | Nhất Kiếm Trảm, Hoả Xà Thuật | 26,1 / 25,9 | 72 / 87 |
+
+Đổi Bát Hoang lấy Hoả Xà thì hạ boss ngang hoặc nhanh hơn, nhưng chết nhiều hơn khoảng 40 đến 70%. Nguyên nhân có thể là Bát Hoang cho bất tử và đánh cả vòng quanh người, còn Hoả Xà chỉ gây sát thương; phần này chưa đo riêng. Độ khó giữ nguyên, phải chốt cách bù trước khi ẩn Bát Hoang.
+
+## Đo cân bằng ở 0.101.0
+
+Cách đo như ở 0.100.0, chỉ ở Hậu sơn, 8 ván mỗi số. "Có ngắm" là máy đánh vào chỗ con gần nhất đang đứng. Máy không biết ghép combo và không biết ngắm vào giữa đám.
+
+| Đi cùng Nhất Kiếm Trảm | Chết mỗi 10 phút (không ngắm / có ngắm) | Hạ boss, giây (không ngắm / có ngắm) |
+| --- | --- | --- |
+| Bát Hoang Lục Hợp (0.100.0) | 18,0 / 15,5 | 84 / 100 |
+| Hoả Xà Thuật (0.100.0) | 26,1 / 25,9 | 72 / 87 |
+| Thanh Đằng Thuật | 25,5 / 17,0 | 84 / 85 |
+| Trấn Sơn Ấn | 26,6 / 21,3 | 106 / 88 |
+
+Có ngắm thì Thanh Đằng gần ngang Bát Hoang, Trấn Sơn Ấn nằm giữa Bát Hoang và Hoả Xà. Độ khó giữ nguyên.
+
+## Đo cân bằng ở 0.102.0
+
+Cách đo như trên, chỉ đo có ngắm. Hoả Xà đã bớt 40% sát thương lúc phun, độc của Thanh Đằng đã gấp đôi.
+
+| Ải | Đi cùng Nhất Kiếm Trảm | Số ván | Chết mỗi 10 phút | Hạ boss, giây |
+| --- | --- | --- | --- | --- |
+| Rừng gần thôn | Hoả Xà Thuật | 8 | 14,0 | 42 |
+| Hậu sơn | Hoả Xà Thuật | 8 | 20,3 | 86 |
+| Hậu sơn | Thanh Đằng Thuật | 24 | 21,6 (ba lượt: 27,7, 16,4, 20,8) | 92 (101, 75, 99) |
+| Hậu sơn | Thanh Đằng Thuật, độc như cũ để đối chứng | 16 | 22,2 (hai lượt: 21,6, 22,8) | 83 (83, 84) |
+| Linh Mạch Cổ Đàm | Hoả Xà Thuật | 8 | 17,5 | 42 |
+| Linh Mạch Cổ Đàm | Cửu U Trấn Hồn | 8 | 14,6 | 56 |
+
+Cùng một bộ, các lượt 8 ván lệch nhau tới 11 lần chết và 26 giây, nên chênh lệch nhỏ hơn thế giữa hai lượt 8 ván, kể cả ở các bảng trên, chưa kết luận được gì. Độc gấp đôi của Thanh Đằng chạy đúng (có bài playtest) nhưng máy chơi thử chưa cho thấy lợi ích. Hậu sơn vẫn khó hơn mục tiêu; độ khó giữ nguyên theo yêu cầu.
 
 ## Cần chốt
 

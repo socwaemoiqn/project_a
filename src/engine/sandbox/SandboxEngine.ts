@@ -57,6 +57,7 @@ import { ItemSystem } from '../systems/ItemSystem';
 import { OffscreenTracker } from '../systems/OffscreenTracker';
 import { PickupSystem } from '../systems/PickupSystem';
 import { RainSystem } from '../systems/RainSystem';
+import { SpellSystem } from '../systems/SpellSystem';
 import { SkyStrikes } from '../systems/SkyStrikes';
 import { SpawnSystem } from '../systems/SpawnSystem';
 import { StatSheet } from '../systems/StatSheet';
@@ -143,6 +144,7 @@ export class SandboxEngine {
   private readonly bagua: BaguaSystem;
   private readonly freezeSpell: FreezeSystem;
   private readonly rain: RainSystem;
+  private readonly spells: SpellSystem;
   private readonly serpent: SerpentBossSystem;
   private readonly sky: SkyMood;
   private readonly horde = new HordeCondition();
@@ -235,6 +237,7 @@ export class SandboxEngine {
       onBaguaBlast: () => this.actions.baguaBlast(),
       onFreeze: () => this.actions.freezeSpell(),
       onRain: () => this.actions.rain(),
+      onSpell: (id, aimX, aimZ) => this.actions.castSpell(id, aimX, aimZ),
       onDash: () => this.actions.dash(),
       onFootstep: (foot) => this.actions.footstep(foot),
       onStateChange: (state, subState, previous) => {
@@ -340,6 +343,14 @@ export class SandboxEngine {
       stats: this.statSheet,
       onChange: () => this.run.emitProgress(),
     });
+    this.spells = new SpellSystem({
+      player, arena, vfx,
+      combat: this.combat,
+      onPulse: ({ sound, shake: amount }) => {
+        audio.play(sound);
+        shake(amount);
+      },
+    });
     this.applyAtmosphere(ARENAS[STAGES[stage].arena]);
     this.bullets = new EnemyBulletSystem({ player, arena, vfx, stats, combat: this.combat });
     const strikes = new SkyStrikes({
@@ -379,6 +390,7 @@ export class SandboxEngine {
       bagua: this.bagua,
       freezeSpell: this.freezeSpell,
       rain: this.rain,
+      spells: this.spells,
     });
     this.serpent = new SerpentBossSystem({
       player, arena, vfx, shake, difficulty, events,
@@ -392,7 +404,7 @@ export class SandboxEngine {
     });
     this.systems = [
       this.barrier, this.spawner, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.serpent, frenzy, this.tribulation, this.bullets, this.combat, new AfflictionSystem(enemies, this.combat), this.actions,
-      this.skills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.environment, this.hazards, this.pickups, this.items, this.chests,
+      this.skills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.spells, this.environment, this.hazards, this.pickups, this.items, this.chests,
     ];
     this.intro = new BossIntro(bus, () => this.input.clearPresses());
     this.run = new RunFlow({
@@ -875,7 +887,7 @@ export class SandboxEngine {
 
     this.scene.add(
       this.arena.group, this.environment.group, this.hazards.group, this.village.group, this.barrier.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
-      this.skills.object, this.sword.group, this.sword.aimLane.mesh, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.bullets.mesh, this.pickups.group, this.items.group, this.chests.mesh, this.numbers.mesh, this.serpent.group,
+      this.skills.object, this.sword.group, this.sword.aimLane.mesh, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.spells.group, this.bullets.mesh, this.pickups.group, this.items.group, this.chests.mesh, this.numbers.mesh, this.serpent.group,
     );
     this.updateCamera(1);
   }
@@ -940,6 +952,7 @@ export class SandboxEngine {
     this.dragon.reset();
     this.bagua.reset();
     this.freezeSpell.reset();
+    this.spells.reset();
     this.run.finish('GAME_OVER');
   }
 

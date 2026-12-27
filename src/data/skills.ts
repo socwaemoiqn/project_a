@@ -5,6 +5,7 @@
 import {
   atLeastZero, color, count, listOf, loadData, object, oneOf, optional, positive, variants, wholeNumber, type Field,
 } from '../schema/dataSchema';
+import { SPELL_IDS, type AimedSpellId } from './spells';
 import { PASSIVE_IDS, type PassiveId } from './upgrades';
 import raw from './skills.json';
 
@@ -23,22 +24,22 @@ export type DamageSource = SkillId | Exclude<SpecialSkillId, 'rain'> | 'slash' |
 
 /**
  * Kỹ năng đặc biệt, bấm phím để tung: `slam` là Bất Khuất Quyền ở phím Q và luôn có, còn lại là Nhất Kiếm Trảm, Giáng Long
- * Chưởng, Bát Hoang Lục Hợp, Định Thân Thuật và Hoán Vũ.
+ * Chưởng, Bát Hoang Lục Hợp, Định Thân Thuật, Hoán Vũ, và các chiêu chạy theo khung chung trong spells.ts.
  */
-export const SPECIAL_SKILL_IDS = ['slam', 'sword', 'dragon', 'bagua', 'freeze', 'rain'] as const;
+export const SPECIAL_SKILL_IDS = ['slam', 'sword', 'dragon', 'bagua', 'freeze', 'rain', ...SPELL_IDS] as const;
 export type SpecialSkillId = (typeof SPECIAL_SKILL_IDS)[number];
 
 /** Những chiêu người chơi chọn mang theo ở màn hình bắt đầu. */
-export const SLOTTED_SPECIAL_IDS = ['sword', 'dragon', 'bagua', 'freeze', 'rain'] as const satisfies readonly SpecialSkillId[];
+export const SLOTTED_SPECIAL_IDS = ['sword', ...SPELL_IDS, 'dragon', 'bagua', 'freeze', 'rain'] as const satisfies readonly SpecialSkillId[];
 export type SlottedSpecialId = (typeof SLOTTED_SPECIAL_IDS)[number];
-/** Những chiêu bay theo hướng ngắm, có vệt chỉ hướng lúc vận. */
-export type AimedSpecialId = 'sword' | 'dragon';
+/** Những chiêu tung theo hướng ngắm hoặc vào chỗ ngắm, có vùng chỉ hướng lúc vận. */
+export type AimedSpecialId = 'sword' | 'dragon' | AimedSpellId;
 
 /** Hai chiêu mang vào ván: ô thứ nhất là phím E, ô thứ hai là phím R. Không được trùng nhau. */
 export type SpecialLoadout = readonly [first: SlottedSpecialId, second: SlottedSpecialId];
 
 /** Cả hai phải có sẵn từ đầu, tức là null trong `SKILL_UNLOCKS`. */
-export const DEFAULT_LOADOUT: SpecialLoadout = ['sword', 'bagua'];
+export const DEFAULT_LOADOUT: SpecialLoadout = ['sword', 'fireSnake'];
 
 /** Cấp trong ván để mở ô E và ô R. */
 export type SlotLevels = readonly [first: number, second: number];

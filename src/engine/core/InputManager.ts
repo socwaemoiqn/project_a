@@ -29,6 +29,11 @@ export interface CharacterIntent {
    * @returns false khi hành động không được ngắm bằng con trỏ; `out` giữ nguyên
    */
   readAim(action: PressAction, from: Readonly<THREE.Vector3>, out: THREE.Vector2): boolean;
+  /**
+   * Chỗ trên mặt sàn mà con trỏ đang chỉ, cho chiêu đánh vào một điểm. `out` nhận (x, z) theo toạ độ của sân.
+   * @returns false khi hành động không được ngắm bằng con trỏ; `out` giữ nguyên
+   */
+  readSpot(action: PressAction, out: THREE.Vector2): boolean;
 }
 
 const MOVE_KEYS: Readonly<Record<string, readonly [x: number, z: number]>> = {
@@ -96,6 +101,8 @@ export class InputManager implements CharacterIntent {
   private readonly pointer = new THREE.Vector2();
   private hasPointer = false;
   private readonly aimPoint = new THREE.Vector3();
+  /** Như `aimPoint` nhưng nằm ngay trên mặt sàn. */
+  private readonly spot = new THREE.Vector2();
   private readonly ray = new THREE.Vector3();
   private virtualX = 0;
   private virtualZ = 0;
@@ -155,13 +162,21 @@ export class InputManager implements CharacterIntent {
     return true;
   }
 
+  readSpot(action: PressAction, out: THREE.Vector2): boolean {
+    if (!this.aimed.has(action) || !this.hasPointer) return false;
+    out.copy(this.spot);
+    return true;
+  }
+
   /** Tính lại điểm trên sàn mà con trỏ đang chỉ. Gọi mỗi frame, vì camera trôi thì điểm đó đổi dù chuột đứng yên. */
   updateAim(camera: THREE.Camera): void {
     if (!this.hasPointer) return;
-    const { ray, aimPoint } = this;
+    const { ray, aimPoint, spot } = this;
     aimPoint.setFromMatrixPosition(camera.matrixWorld);
     ray.set(this.pointer.x, this.pointer.y, 0.5).unproject(camera).sub(aimPoint).normalize();
     const distance = ray.y < -0.01 ? (AIM_HEIGHT - aimPoint.y) / ray.y : AIM_FAR;
+    const toFloor = ray.y < -0.01 ? -aimPoint.y / ray.y : AIM_FAR;
+    spot.set(aimPoint.x + ray.x * toFloor, aimPoint.z + ray.z * toFloor);
     aimPoint.addScaledVector(ray, distance);
   }
 
