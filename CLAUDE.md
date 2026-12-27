@@ -216,6 +216,7 @@ Các skill này viết bằng tiếng Việt, theo code của dự án. Khi đ�
 | `balance-game` | Chọn chỉ số cho nội dung mới, chỉnh độ khó và nhịp lên cấp bằng máy chơi thử |
 | `engine-command` | Thêm nút, tuỳ chọn hoặc phím điều khiển engine |
 | `ui-style` | Thêm hoặc sửa bất kỳ phần UI nào, để giao diện đồng nhất cả game |
+| `stylized-map` | Làm đẹp hoặc đổi phong cách đồ hoạ của một sân |
 | `ui-fonts` | Đổi font hoặc kiểu chữ, kể cả chữ vẽ trên canvas |
 | `dev-docs-sync` | Thêm, đổi tên, xoá file hoặc hằng số tinh chỉnh; giữ trang `#/dev` khớp với code |
 | `review-after-coding` | Sau mỗi lần sửa code trong `src/`, trước khi báo xong |
