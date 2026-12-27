@@ -24,6 +24,7 @@ import type { TipId } from './tips';
 import type { PactId, PassiveId } from './upgrades';
 import type { SkillId, SlottedSpecialId } from './skills';
 import type { MilestoneKind } from './unlocks';
+import { WIKI_EN, WIKI_VI, type WikiStrings } from './wikiText';
 import type { ChangeTag } from '../schema/changelog';
 
 export type Lang = 'vi' | 'en';
@@ -432,6 +433,8 @@ export interface Strings {
   reflect: string;
   /** Nguồn sát thương từ vật trên sân: thùng dầu, nước dẫn điện, cây đổ. */
   environment: string;
+  /** Trang Cẩm Nang, chữ ở wikiText.ts. */
+  wiki: WikiStrings;
 }
 
 const vi: Strings = {
@@ -696,7 +699,7 @@ const vi: Strings = {
     ['J / chuột trái', 'Tấn công, giữ để chém liên tục. Chuột trái chém về phía con trỏ'],
     ['K / chuột phải (giữ)', 'Đỡ đòn, đúng lúc thì choáng mạnh'],
     ['Q / Space / L', 'Tung chiêu'],
-    ['E / U', 'Chiêu thứ nhất, chọn ở màn hình chính'],
+    ['E / U', 'Chiêu thứ nhất, chọn ở bảng Chọn Ải'],
     ['R / O', 'Chiêu thứ hai. Chiêu có hướng bay về phía con trỏ khi bấm E hoặc R, theo hướng đang đi khi bấm U hoặc O'],
     ['Shift / I', 'Lướt né (Khinh Công), giữ để lướt xa hơn. Tốn linh lực'],
     ['F', 'Chọn sớm các thẻ đang chờ. Ở thôn: nói chuyện, mở chỗ đang đứng gần'],
@@ -898,6 +901,7 @@ const vi: Strings = {
   slash: 'Đòn chém',
   reflect: 'Phản đạn',
   environment: 'Môi trường',
+  wiki: WIKI_VI,
 };
 
 const en: Strings = {
@@ -1162,7 +1166,7 @@ const en: Strings = {
     ['J / left click', 'Attack, hold to keep slashing. Left click slashes toward the cursor'],
     ['K / right click (hold)', 'Block, time it for a big stun'],
     ['Q / Space / L', 'Cast skill'],
-    ['E / U', 'First skill, chosen on the main menu'],
+    ['E / U', 'First skill, chosen on the stage screen'],
     ['R / O', 'Second skill. Aimed skills fly toward the cursor with E or R, along your movement with U or O'],
     ['Shift / I', 'Dash, hold to go farther. Costs spirit'],
     ['F', 'Pick waiting cards early. In the village: talk, or open what you stand next to'],
@@ -1364,6 +1368,7 @@ const en: Strings = {
   slash: 'Slash',
   reflect: 'Reflected shots',
   environment: 'Environment',
+  wiki: WIKI_EN,
 };
 
 export const DEFAULT_LANG: Lang = 'vi';

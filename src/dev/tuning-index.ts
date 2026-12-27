@@ -411,6 +411,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Điều khiển và giao diện', goal: 'Câu chữ trong game', file: LOCALE, symbols: ['vi', 'en', 'LOCALES'] },
   { group: 'Điều khiển và giao diện', goal: 'Ngôn ngữ mặc định', file: LOCALE, symbols: ['DEFAULT_LANG'] },
   { group: 'Điều khiển và giao diện', goal: 'Màu giao diện', file: STYLES, symbols: ['--accent', '--panel', '--line', '--text', '--muted'] },
+  { group: 'Điều khiển và giao diện', goal: 'Lời hướng dẫn ở trang Cẩm Nang', file: 'src/data/wikiText.ts', symbols: ['WIKI_VI', 'WIKI_EN'], note: 'Tên và số liệu trong game thì trang tự lấy từ dữ liệu.' },
 
   { group: 'Công cụ thử nghiệm', goal: 'Đòn thử của nút HIT trong Debug', file: CONFIG, symbols: ['DEBUG_HIT'] },
   { group: 'Công cụ thử nghiệm', goal: 'Tình huống có sẵn của Phòng thử, mở bằng địa chỉ #thu/<mã>', file: 'src/dev/testScenes.ts', symbols: ['TEST_SCENES'], note: 'Chỉ có khi chạy trên máy.' },

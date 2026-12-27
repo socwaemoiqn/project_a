@@ -1,8 +1,8 @@
 /**
- * @file Các màn hình ngoài ván: menu chính (Bắt đầu hoặc Tiếp tục để vào thôn, mở bảng Chọn Ải để đánh nhanh, Hồi ký, cài đặt, ô lưu, nhật ký thay đổi) và bảng tổng kết khi thắng (có nút sang ải tiếp theo) hoặc thua. Bảng tổng kết luôn có nút Về thôn, và là nút chính khi ván đi từ thôn.
+ * @file Các màn hình ngoài ván: menu chính (Bắt đầu hoặc Tiếp tục để vào thôn, mở bảng Chọn Ải để đánh nhanh, Hồi ký, Cẩm Nang, cài đặt, ô lưu, nhật ký thay đổi) và bảng tổng kết khi thắng (có nút sang ải tiếp theo) hoặc thua. Bảng tổng kết luôn có nút Về thôn, và là nút chính khi ván đi từ thôn.
  * Hiện theo giai đoạn của `RunFlow`, gửi `cmd:start`, `cmd:village`, `cmd:restart`, `cmd:menu`. Bộ kỹ năng và kỷ lục nằm ở `StageDialog`, đổi skin ở `CharacterDialog`. Bảng tạm dừng nằm ở `PauseOverlay`, bảng kết quả trận Tâm ma ở `DuelHUD`.
  */
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { version } from '../../package.json';
 import { FILM_FLAGS, FILM_IDS, FILMS, filmImage, type FilmId } from '../data/films';
 import type { Lang, Strings } from '../data/locale';
@@ -23,6 +23,9 @@ import { StageDialog } from './StageDialog';
 import { nextStage, suggestStage } from './stageInfo';
 import { JadeCorners, MapIcon, StoneIcon } from './TitleAssets';
 import { TitleMark } from './TitleMark';
+
+/** Trang Cẩm Nang nạp riêng khi mở, để menu không nặng thêm. */
+const WikiDialog = lazy(() => import('./wiki/WikiDialog'));
 
 interface MenuScreensProps {
   bus: EventBus;
@@ -50,7 +53,7 @@ export function MenuScreens(props: MenuScreensProps) {
 /** Menu nằm bên trái, trên hình nền luân phiên. */
 function StartScreen({ bus, strings, lang, flow, onFilm }: MenuScreensProps) {
   const [save, setSave] = useState<EngineEvents['save:change'] | null>(null);
-  const [dialog, setDialog] = useState<'stages' | 'slots' | 'settings' | 'changelog' | 'films' | null>(null);
+  const [dialog, setDialog] = useState<'stages' | 'slots' | 'settings' | 'changelog' | 'films' | 'wiki' | null>(null);
   const [kit, setKit] = useState<EngineEvents['loadout:change']>(EMPTY_KIT);
   const slot = save?.slots[save.slot] ?? null;
   const films = FILM_IDS.filter((id) => slot?.story.includes(FILM_FLAGS[id]));
@@ -78,6 +81,7 @@ function StartScreen({ bus, strings, lang, flow, onFilm }: MenuScreensProps) {
         )}
         <div className="menu-links">
           {films.length > 0 && <button type="button" className="film-button" onClick={() => (films.length > 1 ? setDialog('films') : onFilm(films[0], true))}>{strings.filmList}</button>}
+          <button type="button" className="wiki-button" onClick={() => setDialog('wiki')}>{strings.wiki.title}</button>
           <button type="button" className="settings-button" onClick={() => setDialog('settings')}>{strings.settings}</button>
         </div>
         <div className="row">
@@ -97,6 +101,7 @@ function StartScreen({ bus, strings, lang, flow, onFilm }: MenuScreensProps) {
         <SaveSlotsDialog bus={bus} strings={strings} lang={lang} save={save} onClose={() => setDialog(null)} />
       )}
       {dialog === 'settings' && <SettingsDialog bus={bus} strings={strings} onClose={() => setDialog(null)} />}
+      {dialog === 'wiki' && <Suspense fallback={null}><WikiDialog bus={bus} strings={strings} onClose={() => setDialog(null)} /></Suspense>}
       {dialog === 'films' && (
         <Dialog title={strings.filmList} closeLabel={strings.close} onClose={() => setDialog(null)}>
           <div className="film-list">

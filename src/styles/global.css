@@ -638,13 +638,9 @@ body,
 
 .menu-links {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: 8px;
-}
-
-/* Chưa xem phim nào thì chưa có nút Hồi ký. */
-.menu-links > :only-child {
-  grid-column: 1 / -1;
 }
 
 /* Lối tắt mở bảng Chọn Ải. */

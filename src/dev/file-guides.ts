@@ -23,6 +23,37 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/components/GameCanvas.tsx', 'src/data/locale.ts'],
   },
 
+  'src/data/wikiText.ts': {
+    summary: 'Chữ của trang Cẩm Nang cho người mới, tiếng Việt và tiếng Anh. Tên và số liệu trong game thì trang lấy thẳng từ dữ liệu.',
+    tweaks: ['Sửa lời hướng dẫn: WIKI_VI và WIKI_EN. Thêm mục mới thì thêm mã vào WikiSectionId.'],
+    related: ['src/data/locale.ts', 'src/components/wiki/WikiDialog.tsx'],
+  },
+  'src/components/wiki/WikiDialog.tsx': {
+    summary: 'Trang Cẩm Nang kín màn hình mở từ menu: mục lục, ảnh đầu trang và thứ tự các mục.',
+    tweaks: ['Thứ tự mục: SECTIONS. Số hạt linh khí ở đầu trang: MOTES.'],
+    related: ['src/components/MenuScreens.tsx', 'src/data/wikiText.ts'],
+  },
+  'src/components/wiki/WikiParts.tsx': {
+    summary: 'Mảnh dùng chung của Cẩm Nang: khung mục hiện dần khi cuộn, lớp che tiết lộ nội dung, hàng thẻ chữ.',
+    related: ['src/components/wiki/WikiDialog.tsx'],
+  },
+  'src/components/wiki/WikiBasics.tsx': {
+    summary: 'Mục Nhập môn, Điều khiển và Trong trận của Cẩm Nang.',
+    tweaks: ['Bàn phím minh hoạ và dòng điều khiển của mỗi phím: KEY_ROWS, khớp với controlList trong locale.ts.'],
+    related: ['src/data/wikiText.ts', 'src/data/locale.ts'],
+  },
+  'src/components/wiki/WikiSkills.tsx': {
+    summary: 'Mục Công pháp của Cẩm Nang: chiêu, kỹ năng thường và tu vi.',
+    related: ['src/data/skills.json', 'src/components/specialInfo.ts'],
+  },
+  'src/components/wiki/WikiWorld.tsx': {
+    summary: 'Mục Ngũ hành, Ải và yêu ma, Tu luyện và Bí quyết của Cẩm Nang.',
+    related: ['src/data/elements.ts', 'src/components/stageInfo.ts', 'src/engine/systems/Cultivation.ts'],
+  },
+  'src/components/wiki/wiki.css': {
+    summary: 'Dáng và chuyển động của trang Cẩm Nang.',
+    related: ['src/components/wiki/WikiDialog.tsx', 'src/styles/global.css'],
+  },
   'src/data/characterConfig.ts': {
     summary: 'Toàn bộ số cân bằng của nhân vật, đòn chém, chiêu Q, hình nộm và thời lượng đòn đánh.',
     tweaks: [
@@ -430,7 +461,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/components/MenuScreens.tsx', 'src/data/locale.ts'],
   },
   'src/components/MenuScreens.tsx': {
-    summary: 'Màn hình bắt đầu (chọn nhân vật và bộ kỹ năng, mở bảng Chọn Ải, xem kỷ lục, mở ô lưu, cài đặt và nhật ký thay đổi), và bảng tổng kết khi thắng hoặc thua.',
+    summary: 'Màn hình bắt đầu (chọn nhân vật và bộ kỹ năng, mở bảng Chọn Ải, xem kỷ lục, mở Cẩm Nang, ô lưu, cài đặt và nhật ký thay đổi), và bảng tổng kết khi thắng hoặc thua.',
     tweaks: [
       'Chờ bao lâu bảng tổng kết mới nhận bấm: INPUT_DELAY.',
       'Tên game và câu chữ: title, tagline, victory, gameOver trong locale.ts.',
