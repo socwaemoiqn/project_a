@@ -123,7 +123,7 @@ Phải làm theo đúng thứ tự: Giáng Long Chưởng đang là chiêu mặc
 - [x] Đợt 1: khung chiêu theo dữ liệu (`spells.ts`, `SpellSystem`), Hoả Xà Thuật và Băng Trùy Thuật. Xong ở 0.100.0, người dùng xem và duyệt ngày 2026-12-27.
 - [x] Đợt 2: ngắm vào một điểm trên sàn, Thanh Đằng Thuật và Trấn Sơn Ấn. Xong ở 0.101.0, người dùng xem và cho làm đợt 3 ngày 2026-12-27.
 - [x] Đợt 3: Cửu U Trấn Hồn, xong ở 0.102.0, chờ người dùng xem hình. Kèm hai chỉnh số người dùng chọn cùng ngày: độc của Thanh Đằng Thuật gấp đôi, Hoả Xà Thuật bớt 40% sát thương nhận vào lúc phun. Đã đổi `DEFAULT_LOADOUT` thành Nhất Kiếm Trảm và Hoả Xà Thuật, ẩn Bát Hoang Lục Hợp, đổi ô đang mang nó ở mọi ô lưu.
-- [x] Nâng cấp Cửu U Trấn Hồn (người dùng yêu cầu ngày 2026-12-27), ở 0.102.1 và 0.103.0, chờ người dùng xem: cú nổ dựng bằng Blender, trận đồ chữ phù, chín hồn phan và xích, trời tối một nhịp, cơ chế Thu Hồn.
+- [x] Nâng cấp Cửu U Trấn Hồn (người dùng yêu cầu ngày 2026-12-27), ở 0.102.1 và 0.104.0, chờ người dùng xem: cú nổ dựng bằng Blender, trận đồ chữ phù, chín hồn phan và xích, trời tối một nhịp, cơ chế Thu Hồn.
 - [ ] Đo cân bằng lại sau đợt người dùng tự chỉnh tầm và sát thương năm chiêu đầu game cùng Thu Hồn.
 - [ ] Chỉnh lại Giáng Long Chưởng.
 
@@ -139,7 +139,7 @@ Phải làm theo đúng thứ tự: Giáng Long Chưởng đang là chiêu mặc
 Người dùng đã duyệt danh sách thẻ, mức bù và tên gọi ngày 2026-12-26. Code xong đủ 14 thẻ ở 0.107.0. Thiết kế ở mục "Cơ Duyên" bên dưới.
 
 - [x] Người dùng duyệt danh sách thẻ (còn 14 thẻ, bỏ Săn Đầu), mức bù độ khó và tên gọi.
-- [x] Đo lại độ khó của bản hiện tại để có mốc so sánh (0.103.1: Rừng gần thôn và Hậu sơn, Nhất Kiếm Trảm và Hoả Xà Thuật).
+- [x] Đo lại độ khó của bản hiện tại để có mốc so sánh (0.104.1: Rừng gần thôn và Hậu sơn, Nhất Kiếm Trảm và Hoả Xà Thuật).
 - [x] Đợt 1, lượt 1 (0.105.0, chờ người dùng xem): bảng chọn, đổi một lần, 5 thẻ Phàm, điểm và mức bù qua `DifficultySystem`, mức bù trên HUD và bảng chỉ số.
 - [x] Đợt 1, lượt 2 (0.106.0, chờ người dùng xem): 6 thẻ Linh, tỉ lệ phẩm, tinh anh thêm khi đủ 6 điểm. Chưa ra phẩm Tiên.
 - [x] Ghi số điểm Cơ Duyên vào kỷ lục mới, kỷ lục cũ giữ nguyên (0.107.0).
