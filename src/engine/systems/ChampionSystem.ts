@@ -37,6 +37,12 @@ export class ChampionSystem implements GameSystem {
     this.waiting.push(CHAMPION_IDS[this.summoned++ % CHAMPION_IDS.length]);
   }
 
+  /** Thẻ Cơ Duyên đủ điểm thì thêm một con ngoài lịch: con cuối trong lịch của màn. */
+  summonExtra(): void {
+    const { champions } = this.context.difficulty;
+    this.waiting.push(champions.length > 0 ? champions[champions.length - 1].id : CHAMPION_IDS[0]);
+  }
+
   reset(): void {
     this.next = this.summoned = this.waiting.length = 0;
   }

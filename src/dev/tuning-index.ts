@@ -240,6 +240,8 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Kỹ năng thường và lên cấp', goal: 'Thẻ Cơ Duyên: lúc nào được chọn, mấy thẻ, mấy lượt đổi', file: BOON_DATA, symbols: ['CO_DUYEN'] },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Số của từng thẻ Cơ Duyên', file: BOON_DATA, symbols: ['BOONS', 'BOON_IDS'], note: 'Sửa cả câu mô tả ở boons trong locale.ts.' },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Quái mạnh thêm bao nhiêu vì thẻ Cơ Duyên', file: BOON_DATA, symbols: ['BOON_PRESSURE', 'BOON_POINTS'] },
+  { group: 'Kỹ năng thường và lên cấp', goal: 'Cặp thẻ Cơ Duyên mạnh và cặp bị cấm', file: BOON_DATA, symbols: ['BOON_PAIRS', 'BOON_BANS'] },
+  { group: 'Kỹ năng thường và lên cấp', goal: 'Thẻ Cơ Duyên nào tự gây sát thương', file: 'src/data/skills.ts', symbols: ['CARD_SOURCES'], note: 'Hệ của từng thẻ ghi ở ELEMENT_OF trong elements.ts.' },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Hồi máu khi đã học hết', file: UPGRADE_DATA, symbols: ['MAXED_HEAL'] },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Tầm hút, tốc độ và đường bay cong của Linh Khí', file: UPGRADE_DATA, symbols: ['XP_ORB'] },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Màu và cỡ Linh Khí', file: UPGRADE_DATA, symbols: ['ORB_TIERS'] },

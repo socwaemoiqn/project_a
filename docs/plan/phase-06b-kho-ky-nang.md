@@ -136,15 +136,16 @@ Phải làm theo đúng thứ tự: Giáng Long Chưởng đang là chiêu mặc
 
 ### 5. Cơ Duyên: thẻ đổi lối chơi trong trận
 
-Người dùng đã duyệt danh sách thẻ, mức bù và tên gọi ngày 2026-12-26. Chưa bắt đầu sửa code, chờ người dùng bảo làm. Thiết kế ở mục "Cơ Duyên" bên dưới.
+Người dùng đã duyệt danh sách thẻ, mức bù và tên gọi ngày 2026-12-26. Code xong đủ 14 thẻ ở 0.107.0. Thiết kế ở mục "Cơ Duyên" bên dưới.
 
 - [x] Người dùng duyệt danh sách thẻ (còn 14 thẻ, bỏ Săn Đầu), mức bù độ khó và tên gọi.
 - [x] Đo lại độ khó của bản hiện tại để có mốc so sánh (0.103.1: Rừng gần thôn và Hậu sơn, Nhất Kiếm Trảm và Hoả Xà Thuật).
 - [x] Đợt 1, lượt 1 (0.105.0, chờ người dùng xem): bảng chọn, đổi một lần, 5 thẻ Phàm, điểm và mức bù qua `DifficultySystem`, mức bù trên HUD và bảng chỉ số.
-- [ ] Đợt 1, lượt 2: 6 thẻ Linh, tỉ lệ phẩm, tinh anh thêm khi đủ 6 điểm. Chưa ra phẩm Tiên.
-- [ ] Ghi số điểm Cơ Duyên vào kỷ lục mới (đề xuất ở "Rủi ro", chưa chốt).
-- [ ] Đợt 2: 3 thẻ Tiên, cặp mạnh, cặp bị cấm.
-- [ ] Dạy máy chơi thử chọn thẻ, rồi đo ván không thẻ, ván 3 Phàm và ván có cặp mạnh.
+- [x] Đợt 1, lượt 2 (0.106.0, chờ người dùng xem): 6 thẻ Linh, tỉ lệ phẩm, tinh anh thêm khi đủ 6 điểm. Chưa ra phẩm Tiên.
+- [x] Ghi số điểm Cơ Duyên vào kỷ lục mới, kỷ lục cũ giữ nguyên (0.107.0).
+- [x] Đợt 2 (0.107.0, chờ người dùng xem): 3 thẻ Tiên, tỉ lệ ba phẩm, cặp mạnh, cặp bị cấm, tối đa 6 vụ nổ dây chuyền mỗi khung hình.
+- [x] Máy chơi thử biết chọn thẻ (`BOONS` trong simulate.js: all, none, common, pair).
+- [ ] Đo ván không thẻ, ván 3 Phàm và ván có cặp mạnh. Chỉ đo khi người dùng xác nhận.
 - [ ] Người dùng chơi thử Hồi Phong và Phản Chấn, vì máy chơi thử không biết đỡ.
 
 ## Chiêu mới đề xuất
@@ -195,7 +196,7 @@ Các con số dưới đây là mức khởi điểm, chỉnh lại sau khi đo.
 
 ### Cách chọn
 
-- Ba lần, ở 10%, 40% và 65% thời gian của ải. Mỗi lần hiện 3 thẻ cùng phẩm, chọn 1. Có thẻ lên cấp đang chờ thì mở chung một lần dừng.
+- Ba mốc, ở 10%, 40% và 65% thời gian của ải. Mỗi mốc có 30% gặp cơ duyên (chốt 2026-12-27), trượt thì qua luôn. Gặp thì hiện 3 thẻ cùng phẩm, chọn 1. Có thẻ lên cấp đang chờ thì mở chung một lần dừng.
 - Tỉ lệ Phàm / Linh / Tiên: 50/40/10, rồi 35/45/20, rồi 20/50/30. Mỗi trận gặp phẩm Tiên tối đa một lần, gặp rồi thì phần của Tiên dồn sang Linh.
 - Mỗi trận đổi thẻ được một lần. Phẩm Tiên không đổi được vì chỉ có 3 thẻ.
 - Không thẻ nào đòi có sẵn một kỹ năng cụ thể. Thẻ Nghịch Thiên giữ nguyên: nó cho chỉ số, còn Cơ Duyên đổi cách đánh.
@@ -215,9 +216,9 @@ Các con số dưới đây là mức khởi điểm, chỉnh lại sau khi đo.
 | Linh (2) | Dư Chấn | Chiêu Q nổ thêm lần hai sau 0,6 giây, bằng 60% lực |
 | Linh (2) | Tàn Hồn | Quái chết có 12% hoá hồn, bay tới đánh con gần nhất |
 | Linh (2) | Linh Bạo | Nhặt đủ 25 viên Linh Khí thì nổ quanh người, cách nhau ít nhất 2 giây |
-| Tiên (4) | Liên Hoàn Bạo | Quái chết thì nổ, nổ dây chuyền tối đa 3 đời |
+| Tiên (4) | Liên Hoàn Bạo | Quái chết có 50% phát nổ, dây chuyền tối đa 2 đời (giảm ngày 2026-12-27) |
 | Tiên (4) | Huyết Chú | Q, E, R chưa hồi vẫn tung được, trả bằng 15% máu tối đa |
-| Tiên (4) | Pháp Thiên Tượng Địa | Người to gấp rưỡi, húc văng quái thường khi chạm, đi chậm hơn 20% |
+| Tiên (4) | Pháp Thiên Tượng Địa | Người to gấp rưỡi, húc văng quái thường khi chạm, chạy nhanh hơn 15%, thêm 20% máu tối đa (tăng ngày 2026-12-27) |
 
 ### Cân bằng
 

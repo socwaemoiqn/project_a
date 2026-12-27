@@ -1,7 +1,7 @@
 /**
  * @file Bộ điều khiển nhân vật: di chuyển, lướt né, đòn chém, chiêu, đỡ đòn, linh lực, dính độc và cửa nhận sát thương duy nhất (`receiveHit`).
  * Điều khiển `CharacterAnimator` và rig; nhận ý định từ `InputManager`, chỉ số từ `StatSheet`, và bị `CombatSystem` gọi khi trúng đòn.
- * `perks` giữ luật riêng mà thẻ Cơ Duyên đổi được (giá lướt, giảm sát thương lúc máu thấp, vùng hất văng khi đỡ).
+ * `perks` giữ luật riêng mà thẻ Cơ Duyên đổi được (giá lướt, giảm sát thương lúc máu thấp, vùng hất văng khi đỡ, giá máu để tung chiêu chưa hồi).
  */
 import * as THREE from 'three';
 import {
@@ -70,9 +70,11 @@ export interface PlayerPerks {
   lowHpReduction: number;
   /** Nhân bề rộng vùng hất văng khi đỡ trúng đòn. */
   parryScale: number;
+  /** Phần máu tối đa phải trả để tung chiêu chưa hồi. 0 là không được. */
+  bloodCost: number;
 }
 
-const BASE_PERKS: Readonly<PlayerPerks> = { dashCost: DASH.cost, lowHpBelow: 0, lowHpReduction: 0, parryScale: 1 };
+const BASE_PERKS: Readonly<PlayerPerks> = { dashCost: DASH.cost, lowHpBelow: 0, lowHpReduction: 0, parryScale: 1, bloodCost: 0 };
 
 /** `PERFECT_BLOCK` là đỡ đúng lúc vừa dựng trận; animation vẫn là BLOCK_IMPACT. `CRUSHED` là trúng đòn có `crush` mà không đỡ hoàn hảo. */
 export type HitResult = 'HIT' | 'CRUSHED' | 'BLOCK_IMPACT' | 'PERFECT_BLOCK' | 'IGNORED';
@@ -434,6 +436,17 @@ export class CharacterController {
     this.knockback.set((directionX / length) * force, (directionZ / length) * force);
   }
 
+  /** Lướt hồi ngay, mọi chiêu bớt chừng này giây hồi. */
+  quicken(seconds: number): void {
+    this.dashRest = 0;
+    for (const id of SPECIAL_SKILL_IDS) this.rests[id] = Math.max(0, this.rests[id] - seconds);
+  }
+
+  /** Phóng to cả người, vòng dưới chân và bóng. Chỉ đổi hình, không đổi tầm đánh. */
+  setBodyScale(scale: number): void {
+    this.rig.root.scale.setScalar(scale);
+  }
+
   resetPerks(): void {
     Object.assign(this.perks, BASE_PERKS);
   }
@@ -668,8 +681,13 @@ export class CharacterController {
 
   /** Bắt đầu vận chiêu nếu vừa bấm phím, đã hồi xong và không bận động tác khác. */
   private tryCast(id: SpecialSkillId): void {
-    if (this.castBuffers[id] <= 0 || this.rests[id] > 0 || !this.animator.requestCast(CAST_KINDS[id])) return;
+    if (this.castBuffers[id] <= 0) return;
+    // Chưa hồi thì chỉ tung được bằng máu (Huyết Chú), và không bao giờ tự giết mình.
+    const price = this.rests[id] > 0 ? this.maxHp * this.perks.bloodCost : 0;
+    if (this.rests[id] > 0 && (price <= 0 || this.currentHp <= price)) return;
+    if (!this.animator.requestCast(CAST_KINDS[id])) return;
     this.castBuffers[id] = 0;
+    if (price > 0) this.setHp(this.currentHp - price);
     if (id === 'slam') this.face(this.intent.moveX, AIM_DEADZONE);
     else if (isAimed(id)) this.takeAim(id);
     this.hooks.onCast(CAST_KINDS[id]);

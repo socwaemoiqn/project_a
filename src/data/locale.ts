@@ -319,9 +319,14 @@ export interface Strings {
   /** Tên hệ thẻ Cơ Duyên, câu dẫn trên bảng chọn, tên phẩm, câu mức bù ({count}, {hp}) và từng thẻ. */
   boon: string;
   boonHint: string;
+  boonIntro: string;
+  boonCost: string;
   boonTiers: Record<BoonTier, string>;
   boonPressure: string;
   boonPressureHint: string;
+  boonChampion: string;
+  boonPair: string;
+  boonRecord: string;
   boons: Record<BoonId, { name: string; text: string }>;
   /** Tên bảng chỉ số, cũng là nhãn nút trong bảng tạm dừng. */
   stats: string;
@@ -721,15 +726,29 @@ const vi: Strings = {
   tribulationNext: 'Bậc sau:',
   boon: 'Cơ Duyên',
   boonHint: 'Chọn một cơ duyên, giữ tới hết trận',
-  boonTiers: { common: 'Phàm phẩm' },
+  boonIntro: 'Cơ duyên khả ngộ bất khả cầu. Đạo hữu gặp được, chớ để lỡ.',
+  boonCost: 'Cái giá',
+  boonTiers: { common: 'Phàm phẩm', rare: 'Linh phẩm', immortal: 'Tiên phẩm' },
   boonPressure: 'Quái {count} số, {hp} máu',
   boonPressureHint: 'Quái mạnh thêm theo điểm thẻ, từ đợt kế tiếp.',
+  boonChampion: 'thêm 1 tinh anh có rương',
+  boonPair: 'Cặp mạnh với {name}',
+  boonRecord: 'Cơ Duyên {points} điểm',
   boons: {
     khinh_than: { name: 'Khinh Thân', text: 'Lướt ngắn chỉ tốn 20 linh lực thay vì 35.' },
     thua_thang: { name: 'Thừa Thắng', text: 'Lướt xong, mọi sát thương tăng 25% trong 1,5 giây.' },
     co_thu: { name: 'Cố Thủ', text: 'Máu dưới 40% thì nhận ít hơn 25% sát thương.' },
     duong_khi: { name: 'Dưỡng Khí', text: '5 giây không trúng đòn thì hồi 1% máu mỗi giây, tới khi trúng đòn.' },
-    phan_chan: { name: 'Phản Chấn', text: 'Đỡ trúng đòn thì hất văng và làm choáng trong vùng rộng gấp rưỡi.' },
+    phan_chan: { name: 'Phản Chấn', text: 'Đỡ trúng đòn thì hất văng và làm choáng trong vùng rộng gấp 1,5 lần.' },
+    loi_bo: { name: 'Lôi Bộ', text: 'Lướt để lại vệt lôi điện 3 giây, đánh quái chạm vào.' },
+    kiem_khi: { name: 'Kiếm Khí', text: 'Nhát chém thứ 3 liên tiếp phóng kiếm khí xuyên cả hàng.' },
+    hoi_phong: { name: 'Hồi Phong', text: 'Đỡ hoàn hảo thì lướt hồi ngay, Q, E, R hồi nhanh thêm 3 giây.' },
+    du_chan: { name: 'Dư Chấn', text: 'Chiêu Q nổ thêm lần 2 sau 0,6 giây, bằng 60% lực.' },
+    tan_hon: { name: 'Tàn Hồn', text: 'Quái chết có 12% hoá hồn, bay tới đánh con gần nhất.' },
+    linh_bao: { name: 'Linh Bạo', text: 'Nhặt đủ 25 viên Linh Khí thì nổ quanh người.' },
+    lien_hoan_bao: { name: 'Liên Hoàn Bạo', text: 'Quái chết có 50% phát nổ, nổ dây chuyền tối đa 2 đời.' },
+    huyet_chu: { name: 'Huyết Chú', text: 'Q, E, R chưa hồi vẫn tung được, trả bằng 15% máu tối đa.' },
+    phap_thien: { name: 'Pháp Thiên Tượng Địa', text: 'Người to gấp 1,5 lần, húc văng quái thường khi chạm, chạy nhanh hơn 15%, thêm 20% máu tối đa.' },
   },
   stats: 'Chỉ số',
   statsBase: 'Chỉ số cơ bản',
@@ -1160,15 +1179,29 @@ const en: Strings = {
   tribulationNext: 'Next rank:',
   boon: 'Fortune',
   boonHint: 'Pick one fortune; it lasts until the run ends',
-  boonTiers: { common: 'Common' },
+  boonIntro: 'Fortune cannot be sought, only met. Do not let it pass.',
+  boonCost: 'The price',
+  boonTiers: { common: 'Common', rare: 'Rare', immortal: 'Immortal' },
   boonPressure: 'Foes {count} count, {hp} HP',
   boonPressureHint: 'Foes grow with your card points, starting next wave.',
+  boonChampion: 'plus 1 champion with a chest',
+  boonPair: 'Strong pair with {name}',
+  boonRecord: 'Augment points: {points}',
   boons: {
     khinh_than: { name: 'Light Body', text: 'A short dash costs 20 spirit instead of 35.' },
     thua_thang: { name: 'Momentum', text: 'After a dash, all damage is 25% higher for 1.5 seconds.' },
     co_thu: { name: 'Last Stand', text: 'Below 40% HP you take 25% less damage.' },
     duong_khi: { name: 'Nurtured Qi', text: 'After 5 seconds unhit, recover 1% HP per second until hit.' },
     phan_chan: { name: 'Shockwave Guard', text: 'Blocking a hit knocks back and stuns in an area 50% wider.' },
+    loi_bo: { name: 'Thunder Step', text: 'Dashes leave a lightning trail for 3 seconds that strikes foes.' },
+    kiem_khi: { name: 'Sword Qi', text: 'Every third slash in a row sends a blade through the whole line.' },
+    hoi_phong: { name: 'Returning Wind', text: 'A perfect block resets your dash and cuts 3 seconds off Q, E and R.' },
+    du_chan: { name: 'Aftershock', text: 'The Q skill bursts again after 0.6 seconds at 60% strength.' },
+    tan_hon: { name: 'Lingering Soul', text: 'Slain foes have a 12% chance to become a soul that hunts the nearest one.' },
+    linh_bao: { name: 'Spirit Burst', text: 'Every 25 spirit orbs collected, you burst.' },
+    lien_hoan_bao: { name: 'Chain Burst', text: 'Slain foes have a 50% chance to explode, chaining up to 2 times.' },
+    huyet_chu: { name: 'Blood Curse', text: 'Cast Q, E or R while cooling down by paying 15% of max HP.' },
+    phap_thien: { name: 'Colossus Form', text: 'Grow half again as large, knock minions aside, move 15% faster, gain 20% max HP.' },
   },
   stats: 'Stats',
   statsBase: 'Base stats',

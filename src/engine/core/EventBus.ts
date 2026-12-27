@@ -273,6 +273,9 @@ export interface EngineEvents {
   /** Đóng bảng mở rương và chơi tiếp. */
   'cmd:chest-close': Record<string, never>;
   'cmd:boon': { index: number };
+  /** Trainer thêm hoặc bỏ một thẻ Cơ Duyên giữa trận. Chỉ có tác dụng khi chạy trên máy. */
+  'cmd:trainer-boon': { id: BoonId; isOn: boolean };
+  'cmd:trainer-boon-all': { isOn: boolean };
   'cmd:boon-reroll': Record<string, never>;
   /** Bảng mở rương vừa sang một nhịp, để phát tiếng đúng lúc. */
   'cmd:chest-cue': ChestCue;

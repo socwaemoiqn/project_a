@@ -15,6 +15,7 @@ import type { CharacterController, HitResult, IncomingHit } from '../character/C
 import type { AudioSFX } from '../core/AudioSFX';
 import type { EngineEvents, EventBus } from '../core/EventBus';
 import type { BaguaSystem } from '../systems/BaguaSystem';
+import type { BoonAttacks } from '../systems/BoonAttacks';
 import type { CombatSystem } from '../systems/CombatSystem';
 import type { DragonSystem } from '../systems/DragonSystem';
 import type { FreezeSystem } from '../systems/FreezeSystem';
@@ -29,6 +30,7 @@ export interface PlayerActionsContext {
   bus: EventBus;
   audio: AudioSFX;
   player: CharacterController;
+  boons: BoonAttacks;
   camera: THREE.Camera;
   combat: CombatSystem;
   sword: SwordStrikeSystem;
@@ -85,6 +87,7 @@ export class PlayerActions implements GameSystem {
     // Đối diện hẳn camera, không ngả theo tấm phẳng của nhân vật, để góc chéo trên màn hình khớp với hướng trên sàn.
     vfx.slash(player.position, camera.quaternion, aimX, aimZ, step, reach, slashColor);
     audio.play('swing');
+    this.context.boons.onAttack(aimX, aimZ);
     const arc = { halfAngle: halfArc, aimX, aimZ };
     if (combat.strike({ reach, arc, damage: damage * stats.damage, knockback: 4, color: slashColor, source: 'slash' }) === 0) return;
     audio.play('impact');
@@ -108,6 +111,7 @@ export class PlayerActions implements GameSystem {
     audio.play('fist');
     if (fury >= 0.5) audio.play('fistFury');
     shake(0.65 + 0.35 * fury);
+    this.context.boons.onSlam(radius, damage * (1 + bonus), 8 + 4 * fury, color);
     const hits = combat.strike({
       reach: radius, damage: damage * (1 + bonus) * stats.damage, knockback: 8 + 4 * fury, color, source: 'slam',
     });
@@ -194,6 +198,7 @@ export class PlayerActions implements GameSystem {
     const { player: { position, facing }, vfx, numbers, audio, shake, freeze } = this.context;
     const from = -Math.sign(hit.directionX) || facing;
     if (result === 'PERFECT_BLOCK') {
+      this.context.boons.onPerfectBlock();
       vfx.sparkBurst(position.x + from * 0.6, 1, position.z + 0.2, 0, 34, 0xffe9a8);
       vfx.impact(position.x + from * 0.6, 1, position.z + 0.3, from, 0xffe9a8, 1.9);
       vfx.guardImpact();

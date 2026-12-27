@@ -4,6 +4,41 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.111.0 - 2026-12-27 21:10 - Bảng lên cấp cổ phong
+
+- [Giao diện] Bảng chọn thẻ khi lên cấp cùng phong cách với Cơ Duyên: khung ngọc, trận đồ sau biểu tượng, con số tô nổi, nút Đổi thẻ và Bỏ qua có biểu tượng.
+- [Giao diện] Màu thẻ: tu vi bạc ngọc, kỹ năng lam, tối thượng vàng kim có vệt sáng, Nghịch Thiên đỏ.
+
+## 0.110.0 - 2026-12-27 21:07 - Bảng Cơ Duyên cổ phong
+
+- [Giao diện] Con số, phần trăm và tên phím trong mô tả thẻ được tô màu; mục Cái giá đỏ san hô dễ thấy hơn.
+- [Giao diện] Ba phẩm khác hẳn nhau: Phàm mộc mạc, Linh toả sáng lam, Tiên viền vàng và có vệt sáng quét qua.
+- [Giao diện] Trận pháp xoay chậm sau biểu tượng, vân mây trên thẻ, nút Đổi thẻ to hơn.
+
+## 0.109.0 - 2026-12-27 20:54 - Cơ Duyên hiếm hơn, bảng chọn mới
+
+- [Cân bằng] Ở mỗi mốc 10%, 40%, 65% chỉ có 30% gặp cơ duyên.
+- [Cân bằng] Pháp Thiên Tượng Địa không còn đi chậm: chạy nhanh hơn 15%, thêm 20% máu tối đa, húc đau hơn.
+- [Cân bằng] Liên Hoàn Bạo yếu đi: 50% phát nổ, sát thương và vùng nổ nhỏ hơn, dây chuyền 2 đời.
+- [Giao diện] Bảng chọn Cơ Duyên làm lại, có câu dẫn, phân biệt rõ ba phẩm.
+- [Công cụ dev] Trainer Cơ Duyên có Chọn tất cả và Bỏ tất cả.
+
+## 0.108.0 - 2026-12-27 20:44 - Trainer thẻ Cơ Duyên
+
+- [Công cụ dev] Trong trận bấm F8 để thêm hoặc bỏ từng thẻ Cơ Duyên, xem điểm và mức quái bù.
+
+## 0.107.0 - 2026-12-27 20:29 - Cơ Duyên: thẻ Tiên, cặp mạnh và cặp bị cấm
+
+- [Tính năng] Ba thẻ Tiên phẩm: Liên Hoàn Bạo, Huyết Chú, Pháp Thiên Tượng Địa. Mỗi trận gặp Tiên phẩm nhiều nhất một lần, không đổi được.
+- [Tính năng] Một số cặp thẻ mạnh cộng thêm điểm, một số cặp không bao giờ ra cùng nhau.
+- [Tính năng] Kỷ lục mới ghi số điểm Cơ Duyên của ván lập ra nó.
+- [Công cụ dev] Tình huống `#thu/co-duyen-tien`, máy cân bằng ép được bộ thẻ.
+
+## 0.106.0 - 2026-12-27 20:19 - Cơ Duyên: sáu thẻ Linh phẩm
+
+- [Tính năng] Sáu thẻ Linh phẩm: Lôi Bộ, Kiếm Khí, Hồi Phong, Dư Chấn, Tàn Hồn, Linh Bạo. Cả ba thẻ của một lần cùng phẩm; càng về sau càng dễ ra Linh phẩm.
+- [Cân bằng] Thẻ Linh tính 2 điểm. Đủ 6 điểm thì có thêm một tinh anh mang rương lúc ải đã qua 88%.
+
 ## 0.105.0 - 2026-12-27 20:04 - Cơ Duyên: thẻ đổi lối chơi mỗi trận
 
 - [Tính năng] Mỗi trận được chọn Cơ Duyên ba lần, lúc qua 10%, 40% và 65% thời gian của ải: 3 thẻ chọn 1, đổi được một lần.

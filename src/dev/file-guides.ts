@@ -536,15 +536,30 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Lúc nào được chọn: CO_DUYEN.at.', 'Quái bù mạnh hay nhẹ: BOON_PRESSURE.', 'Số của một thẻ: BOONS. Sửa số thì sửa cả câu mô tả ở boons trong locale.ts.'],
     related: ['src/engine/systems/BoonSystem.ts', 'src/engine/systems/DifficultySystem.ts', 'src/components/BoonModal.tsx'],
   },
+  'src/engine/systems/BoonAttacks.ts': {
+    summary: 'Phần đánh của thẻ Cơ Duyên phẩm Linh và Tiên: vệt sét, kiếm khí, dư chấn, tàn hồn, nổ Linh Khí, hồi chiêu khi đỡ hoàn hảo, nổ dây chuyền và cú húc.',
+    tweaks: ['Số của từng thẻ: BOONS trong boons.ts.', 'Màu: COLORS. Độ dày của vệt sét: TRAIL_GAP.'],
+    related: ['src/engine/systems/BoonSystem.ts', 'src/engine/sandbox/PlayerActions.ts', 'src/engine/systems/CombatSystem.ts'],
+  },
   'src/engine/systems/BoonSystem.ts': {
     summary: 'Thẻ Cơ Duyên trong một ván: tới mốc thì được chọn, bốc và đổi thẻ, chạy tác dụng của thẻ đã lấy.',
     tweaks: ['Thêm kiểu tác dụng mới: thêm vào BoonEffect ở boons.ts rồi thêm một nhánh trong apply.'],
     related: ['src/data/boons.ts', 'src/engine/sandbox/RunFlow.ts', 'src/engine/character/CharacterController.ts'],
   },
+  'src/components/DraftParts.tsx': {
+    summary: 'Phần dùng chung của bảng Cơ Duyên và bảng lên cấp: tô nổi con số và tên phím, huy hiệu trận đồ, hình của nút đổi thẻ và bỏ qua.',
+    tweaks: ['Chữ nào được tô: HIGHLIGHT. Hình dáng thẻ: các class .draft-* trong global.css.'],
+    related: ['src/components/BoonModal.tsx', 'src/components/LevelUpModal.tsx', 'src/styles/global.css'],
+  },
   'src/components/BoonModal.tsx': {
     summary: 'Bảng chọn thẻ Cơ Duyên, bằng chuột hoặc phím số, đổi thẻ bằng C. Hình nhỏ của từng thẻ cũng ở đây.',
     tweaks: ['Hình của một thẻ: PATHS.'],
     related: ['src/data/boons.ts', 'src/components/LevelUpModal.tsx', 'src/components/BoonBadge.tsx'],
+  },
+  'src/dev/TrainerBoons.tsx': {
+    summary: 'Trainer thẻ Cơ Duyên: trong trận bấm F8 để thêm hoặc bỏ từng thẻ và xem mức quái bù. Chỉ có khi chạy trên máy.',
+    tweaks: ['Phím mở: F8 trong onKeyDown.', 'Hình dáng: .trainer-boons trong trainer-panel.css.'],
+    related: ['src/dev/TrainerPanel.tsx', 'src/engine/systems/BoonSystem.ts'],
   },
   'src/components/BoonBadge.tsx': {
     summary: 'Nhãn HUD cho biết quái đang mạnh thêm bao nhiêu vì thẻ Cơ Duyên.',

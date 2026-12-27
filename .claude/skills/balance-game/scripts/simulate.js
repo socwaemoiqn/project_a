@@ -15,7 +15,7 @@ async (page) => {
   const SKILLS = ['ngu_kiem', 'kiem_tran', 'thanh_lien', 'thien_loi', 'phong_luan', 'tich_diet_chi'];
   /** Số bậc tu luyện đã lên, 0 là người mới, 26 là Ngưng Khí tầng 9 Hậu kì. */
   const CULTIVATION = 0;
-  /** Thẻ Cơ Duyên: 'all' là lấy một thẻ ngẫu nhiên mỗi lần được mời, 'none' là tắt hẳn để so. */
+  /** Thẻ Cơ Duyên: 'all' là lấy một thẻ ngẫu nhiên mỗi lần được mời, 'none' là tắt hẳn để so, 'common' là ba thẻ Phàm, 'pair' là gom các cặp mạnh. */
   const BOONS = 'all';
   /** Bỏ cuộc sau chừng này giây đánh boss. */
   const BOSS_LIMIT = 240;
@@ -116,7 +116,12 @@ async (page) => {
       // Mở rương vừa nhặt. Lên cấp đã chọn xong ở trên, nên ở đây chỉ còn rương.
       e.run.offerPending();
       // Chọn thẻ Cơ Duyên; thẻ lên cấp mở kèm được chọn ở vòng sau.
-      if (e.run.isChoosingBoon) e.bus.emit('cmd:boon', { index: Math.floor(Math.random() * e.boons.choices.length) });
+      if (e.run.isChoosingBoon) {
+        // Ép bộ thẻ cho hai phép đo riêng, bằng cách đặt thẳng thẻ sắp được chọn.
+        const forced = { common: ['co_thu', 'duong_khi', 'thua_thang'], pair: ['lien_hoan_bao', 'linh_bao', 'co_thu'] }[BOONS];
+        if (forced) e.boons.offered = [forced[e.boons.taken.length]];
+        e.bus.emit('cmd:boon', { index: forced ? 0 : Math.floor(Math.random() * e.boons.choices.length) });
+      }
       if (e.run.isOpeningChest) {
         chests++;
         e.bus.emit('cmd:chest-close', {});

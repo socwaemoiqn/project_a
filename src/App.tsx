@@ -38,6 +38,7 @@ import type { InputManager } from './engine/core/InputManager';
 /** Phòng thử, chỉ có khi chạy trên máy: bản build không chứa file này. */
 const TestPanel = import.meta.env.DEV ? lazy(() => import('./dev/TestPanel').then((module) => ({ default: module.TestPanel }))) : null;
 /** Trainer: chỉnh nhanh bản lưu tạm. Cũng chỉ có khi chạy trên máy. */
+const TrainerBoons = import.meta.env.DEV ? lazy(() => import('./dev/TrainerBoons').then((module) => ({ default: module.TrainerBoons }))) : null;
 const TrainerPanel = import.meta.env.DEV ? lazy(() => import('./dev/TrainerPanel').then((module) => ({ default: module.TrainerPanel }))) : null;
 
 export function App() {
@@ -100,6 +101,7 @@ export function App() {
       {film && <FilmPlayer key={film.id} bus={bus} strings={strings} lang={lang} {...film} hasArrived={film.id === 'prologue' ? isInVillage : isPlaying} onEnd={closeFilm} />}
       {TestPanel && <Suspense fallback={null}><TestPanel bus={bus} /></Suspense>}
       {TrainerPanel && <Suspense fallback={null}><TrainerPanel bus={bus} isInMenu={flow.phase === 'MENU'} isAvailable={(flow.phase === 'MENU' || isInVillage) && !film} /></Suspense>}
+      {TrainerBoons && isPlaying && <Suspense fallback={null}><TrainerBoons bus={bus} strings={strings} /></Suspense>}
       <LoadingScreen bus={bus} strings={strings} />
     </>
   );

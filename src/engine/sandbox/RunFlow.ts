@@ -290,6 +290,20 @@ export class RunFlow {
     this.isAssisted = true;
   }
 
+  /** Trainer lấy hoặc bỏ tất cả thẻ. */
+  setAllBoons(isOn: boolean): void {
+    if (this.phase !== 'PLAYING' || this.isChoosingBoon || !this.context.boons.setAll(isOn)) return;
+    this.markAssisted();
+    this.emitProgress();
+  }
+
+  /** Trainer đổi thẻ Cơ Duyên giữa trận. Ván đó không tính kỷ lục. */
+  setBoon(id: BoonId, isOn: boolean): void {
+    if (this.phase !== 'PLAYING' || this.isChoosingBoon || !this.context.boons.set(id, isOn)) return;
+    this.markAssisted();
+    this.emitProgress();
+  }
+
   setPaused(isPaused: boolean): void {
     const { audio, input, bus } = this.context;
     const canPause = this.currentPhase === 'VILLAGE' || (this.isRunning && !this.levelingUp && !this.openingChest && !this.choosingBoon);
@@ -310,7 +324,7 @@ export class RunFlow {
     if (!this.isRunning || this.levelingUp || this.openingChest || this.choosingBoon) return;
     const { upgrades, boons } = this.context;
     // Thẻ Cơ Duyên đi trước; thẻ lên cấp đang chờ mở ngay sau đó, trong cùng một lần dừng. Phòng thử chỉ mở khi được xin.
-    if (boons.isForced || (!this.isTesting && boons.isDue)) this.offerBoons();
+    if (boons.isForced || (!this.isTesting && boons.checkDue())) this.offerBoons();
     else if (upgrades.isDue || (this.cardsRequested && upgrades.hasPending)) this.offerUpgrades();
     else if (this.waitingChests > 0) this.openChest();
   }
@@ -556,7 +570,7 @@ export class RunFlow {
     const { kills, ledger } = combat;
     const newRecords = !this.isCounted
       ? []
-      : saves.recordRun(saves.activeSlot, { stage, preset: player.preset.id, isVictory, seconds, kills });
+      : saves.recordRun(saves.activeSlot, { stage, preset: player.preset.id, isVictory, seconds, kills, boonPoints: this.context.boons.points });
     if (isVictory) this.reach(`stage:${stage}`);
     const earned = Math.round(this.stones * (isVictory ? STONES.victory : 1));
     if (earned > 0) saves.transact(saves.activeSlot, { gain: { stones: earned } });

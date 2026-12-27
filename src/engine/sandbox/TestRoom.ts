@@ -43,7 +43,7 @@ export interface TestRules {
 /** Mọi thứ cần để dựng lại một tình huống. */
 export interface TestSetup extends TestRules {
   /** Mở ngay bảng chọn thẻ Cơ Duyên khi vào. */
-  hasBoon?: boolean;
+  hasBoon?: boolean | 'immortal';
   stage: StageId;
   /** Cấp của từng kỹ năng thường. Quá cấp cuối là tối thượng, không ghi là chưa có. */
   skills: Readonly<Partial<Record<SkillId, number>>>;
@@ -173,7 +173,7 @@ export class TestRoom {
     this.setImmortal(this.setup.isImmortal);
     this.applySkills();
     for (const group of this.setup.groups) this.place(group);
-    if (this.setup.hasBoon) this.context.boons.force();
+    if (this.setup.hasBoon) this.context.boons.force(this.setup.hasBoon === 'immortal' ? 'immortal' : null);
   }
 
   private applySkills(): void {
