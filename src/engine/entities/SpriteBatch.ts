@@ -1,6 +1,6 @@
 /**
  * @file Vẽ nhiều tấm pixel art cùng hình bằng một `InstancedMesh`, và hàm `paintPixels` vẽ hình từ các dòng chữ.
- * Dùng cho kỹ năng thường (`SkillSprites`), đạn của quái, Linh Khí và vật phẩm.
+ * Dùng cho kỹ năng thường (`SkillSprites`), đạn của quái, Linh Khí, vật phẩm và rương. `clear` xoá hình đang vẽ.
  */
 import * as THREE from 'three';
 import { configurePixelTexture } from '../core/AssetRegistry';
@@ -35,6 +35,12 @@ export class SpriteBatch {
 
   begin(): void {
     this.count = 0;
+  }
+
+  /** Xoá hình đang vẽ. Gọi khi bên dùng không còn chạy `update` để vẽ lại, ví dụ lúc về thôn. */
+  clear(): void {
+    this.begin();
+    this.end();
   }
 
   add(position: THREE.Vector3, rotation: THREE.Quaternion, scale: number, color: number): void {

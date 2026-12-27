@@ -1,6 +1,7 @@
 /**
  * @file Rương trên sân: tinh anh chết thì rơi, nằm đó cho tới khi người chơi đi tới, không biến mất và không bị giới hạn vật phẩm.
  * Nghe `enemy:killed`, phát `chest:collected` để `RunFlow` mở. Bậc và tỉ lệ ở src/data/chests.ts.
+ * `reset` xoá cả hình, vì ở thôn `update` không chạy để vẽ lại.
  */
 import * as THREE from 'three';
 import { CHEST_REACH } from '../../data/chests';
@@ -82,6 +83,7 @@ export class ChestSystem implements GameSystem {
 
   reset(): void {
     this.chests.releaseAll();
+    this.batch.clear();
   }
 
   update(dt: number, { billboard, isRunning }: FrameContext): void {

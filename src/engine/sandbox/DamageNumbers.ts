@@ -1,6 +1,7 @@
 /**
  * @file Số sát thương bay lên, mọi chữ số vẽ chung một draw call từ một ảnh 0-9.
  * Gọi từ `CombatSystem`, `PlayerActions` và `ItemEffects`. Kiểu chữ theo skill ui-fonts.
+ * `clear` xoá mọi số khi đặt lại ván, để số không đứng lại ở thôn hay lọt sang ván mới.
  */
 import * as THREE from 'three';
 
@@ -110,6 +111,12 @@ export class DamageNumbers {
     this.color.setHex(color);
     for (let d = 0; d < MAX_DIGITS; d++) this.mesh.setColorAt(index * MAX_DIGITS + d, this.color);
     if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
+  }
+
+  /** Cất mọi số đang bay và xoá hình của chúng ngay, kể cả khi `update` không còn được gọi. */
+  clear(): void {
+    for (const item of this.numbers) item.age = LIFETIME;
+    this.update(0, this.mesh.quaternion);
   }
 
   update(dt: number, facing: THREE.Quaternion): void {

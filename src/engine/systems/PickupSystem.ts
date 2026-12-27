@@ -2,6 +2,7 @@
  * @file Linh Khí trên sân: rơi ra khi quái chết, bị hút về người chơi và báo XP. Vẽ cả ánh sao, vệt bay và quầng chớp khi nhặt.
  * Nghe `enemy:killed`, phát `xp:collected` cho `RunFlow`. Mỗi viên là một `XPOrb`, phần phát sáng vẽ bằng `GlowBatch`,
  * số liệu ở src/data/upgrades.ts.
+ * `reset` xoá cả hình, vì ở thôn `update` không chạy để vẽ lại.
  */
 import * as THREE from 'three';
 import { XP_ORB } from '../../data/upgrades';
@@ -86,6 +87,7 @@ export class PickupSystem implements GameSystem {
   reset(): void {
     this.orbs.releaseAll();
     this.flashLevel = 0;
+    for (const batch of [this.batch, this.stars, this.streaks, this.halo]) batch.clear();
   }
 
   update(dt: number, { billboard }: FrameContext): void {
