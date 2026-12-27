@@ -88,35 +88,35 @@ export const SPELLS = {
   fireSnake: {
     kind: 'cone', aim: 'direction', gesture: 'thrust', cooldown: 8,
     damage: 14, pulses: 3, interval: 0.22, knockback: 1.5, guard: 0.4,
-    reach: 5, halfAngle: (35 * Math.PI) / 180,
+    reach: 8, halfAngle: (35 * Math.PI) / 180,
     color: 0xffb33c, sound: 'fireSnake', shake: 0.18,
   },
   /** Băng Trùy Thuật. Hệ Thủy: mỗi nhịp thêm một tầng lạnh. Không đẩy lùi, để nhịp sau vẫn trúng đủ. */
   iceSpikes: {
     kind: 'eruption', aim: 'self', gesture: 'slam', cooldown: 9,
-    damage: 20, pulses: 2, interval: 0.35, knockback: 0,
-    radius: 3.5,
+    damage: 15, pulses: 3, interval: 0.35, knockback: 0,
+    radius: 4.5,
     color: 0x8fdcff, sound: 'iceSpikes', shake: 0.35,
   },
   /** Thanh Đằng Thuật. Hệ Mộc: bốn nhịp là bốn tầng độc, đủ để đòn Hỏa kích Độc bạo; độc mạnh hơn theo `POISON_POWER`. Mọi nhịp nằm trong lúc còn giữ chân. */
   vines: {
     kind: 'snare', aim: 'point', gesture: 'slam', cooldown: 11,
-    damage: 8, pulses: 4, interval: 0.32, knockback: 0,
+    damage: 10, pulses: 4, interval: 0.32, knockback: 0,
     range: 7, radius: 2.5, root: 1.2,
     color: 0x86d957, sound: 'vines', shake: 0.12,
   },
   /** Trấn Sơn Ấn. Hệ Thổ nên làm choáng ngắn, và làm vỡ băng con đang có từ 2 tầng lạnh. */
   mountainSeal: {
     kind: 'drop', aim: 'point', gesture: 'slam', cooldown: 10,
-    damage: 60, pulses: 1, interval: 0, delay: 0.36, knockback: 4,
-    range: 7, radius: 2.4,
+    damage: 60, pulses: 1, interval: 0, delay: 0.3, knockback: 4,
+    range: 7, radius: 4.4,
     color: 0xe2b45c, sound: 'mountainSeal', shake: 0.7,
   },
   /** Cửu U Trấn Hồn. Hệ Ám nên không để lại hiệu ứng, và Cửu U Yêu Vương miễn nhiễm. Vùng nổ nhỏ hơn vùng kéo, vì quái đã bị gom vào giữa. */
   soulSeal: {
     kind: 'gather', aim: 'point', gesture: 'slam', cooldown: 10,
-    damage: 6, pulses: 9, interval: 0.3, knockback: 0,
-    range: 7, radius: 4.5, pull: 0.5,
+    damage: 6, pulses: 9, interval: 0.2, knockback: 0,
+    range: 7, radius: 5.5, pull: 0.5,
     blast: { delay: 0.28, radius: 3, damage: 70, sound: 'soulSealBlast', shake: 0.75 },
     color: 0xb48cff, sound: 'soulSeal', shake: 0.06,
   },
