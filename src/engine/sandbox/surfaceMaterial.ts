@@ -27,6 +27,8 @@ interface SurfaceOptions {
   moss: { value: THREE.Vector4 };
   /** Cỏ: ảnh sàn (một ô `tile` đơn vị, phủ vùng nửa cạnh `half`) để gốc cỏ lấy màu đất, lên tới độ cao `height`. */
   root?: { map: THREE.Texture; tile: number; half: number; height: number };
+  /** Alpha của màu đỉnh là độ trong (mép sàn mờ dần), không phải số ô vân. */
+  fade?: boolean;
   /** Vân của cả mesh. Bỏ trống thì lấy theo alpha của màu đỉnh, và alpha 1 là không có vân. */
   surface?: SurfaceId;
   sway?: Sway;
@@ -74,12 +76,12 @@ export class SurfaceMaterial extends THREE.MeshStandardMaterial {
   }
 
   override customProgramCacheKey(): string {
-    const { surface, sway, paths, root } = this.options;
-    return `surface:${surface}:${sway}:${paths?.size}:${root?.height}`;
+    const { surface, sway, paths, root, fade } = this.options;
+    return `surface:${surface}:${sway}:${paths?.size}:${root?.height}:${fade}`;
   }
 
   override onBeforeCompile(shader: THREE.WebGLProgramParametersWithUniforms): void {
-    const { surface, sway, paths, clock, clouds, moss, root, bend } = this.options;
+    const { surface, sway, paths, clock, clouds, moss, root, bend, fade } = this.options;
     const isBlade = sway === 'blade';
     shader.uniforms.uDetail = { value: this.detail };
     shader.uniforms.uTime = clock;
@@ -139,9 +141,9 @@ export class SurfaceMaterial extends THREE.MeshStandardMaterial {
       .replace('#include <color_fragment>', /* glsl */ `#include <color_fragment>
         ${surface ? `int layer = ${SURFACE_IDS.indexOf(surface)};` : /* glsl */ `
         int layer = ${COUNT};
-        #ifdef USE_COLOR_ALPHA
+        ${fade ? '' : `#ifdef USE_COLOR_ALPHA
           layer = int(vColor.a * ${COUNT}.0 + 0.5);
-        #endif`}
+        #endif`}`}
         bool isPlain = layer >= ${COUNT};
         int cell = isPlain ? 0 : layer;
         vec3 along, across;

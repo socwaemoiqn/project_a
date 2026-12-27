@@ -48,6 +48,8 @@ export interface SceneryLook {
   moss: { color: number; amount: number };
   /** Vũng nước vẽ kiểu vẽ tay: bờ đất ướt, viền bọt, sâu dần và vân sáng. */
   paintedWater?: boolean;
+  /** Nền cỏ vẽ tay tràn ra ngoài ô đi lại chừng này đơn vị world, mép nham nhở, để sân bớt vuông. Va chạm không đổi. */
+  fringe?: number;
 }
 
 export interface ArenaDefinition {
@@ -170,6 +172,7 @@ export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
       grassRoot: 0.38,
       moss: { color: 0x44692a, amount: 0.75 },
       paintedWater: true,
+      fringe: 1.8,
     },
     ground: { soil: 'grass', hasPaths: false }, // tile.jpg và medallion.jpg là ảnh vẽ tay
     motes: { color: 0xb9f0b0, count: 60, size: 0.3 },
