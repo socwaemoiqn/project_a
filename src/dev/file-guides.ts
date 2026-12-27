@@ -353,18 +353,18 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/sandbox/BossIntro.ts', 'src/data/locale.ts', 'src/styles/global.css'],
   },
   'src/components/StageDialog.tsx': {
-    summary: 'Bảng Chọn Ải kín màn hình: hai tầng toàn cảnh và chương, phím mũi tên, khung thông tin bên phải (hình boss, quái, độ khó, phần thưởng, nút Bộ kỹ năng, nút Vào Ải).',
-    tweaks: ['Bề ngang khung thông tin: --panel ở .stage-body trong global.css.', 'Hình lớn và ô hình quái: .stage-hero, .foe-list trong global.css.', 'Vệt sáng trên nút Vào Ải: .stage-sheen trong global.css.', 'Câu dẫn ngắn: stageLines trong locale.ts.'],
+    summary: 'Bảng Chọn Ải kín màn hình: hai tầng toàn cảnh và chương, phím mũi tên, khung thông tin bên phải (hình boss, quái, độ khó, phần thưởng, nút Bộ kỹ năng kèm hai chiêu và số kỹ năng đang mang, nút Vào Ải).',
+    tweaks: ['Bề ngang khung thông tin: --panel ở .stage-body trong global.css.', 'Hình lớn và ô hình quái: .stage-hero, .foe-list trong global.css. Dấu hạng tinh anh, boss: .foe-tier.', 'Vệt sáng trên nút Vào Ải: .stage-sheen trong global.css.', 'Câu dẫn ngắn: stageLines trong locale.ts.'],
     related: ['src/components/WorldMap.tsx', 'src/components/StageRoute.tsx', 'src/data/regions.ts', 'src/components/stageInfo.ts', 'src/data/locale.ts', 'src/components/MenuScreens.tsx'],
   },
   'src/components/WorldMap.tsx': {
-    summary: 'Nền của bảng Chọn Ải: năm tranh chương nghiêng cạnh nhau, mở ra kín màn hình khi bấm, và dải chương ở đáy.',
+    summary: 'Nền của bảng Chọn Ải: năm tranh chương nghiêng cạnh nhau, mở ra kín màn hình khi bấm, và dải chương ở đáy (chương chưa có ải thì tối đi kèm ổ khoá).',
     tweaks: ['Tranh lệch theo chuột bao nhiêu: REACH trong parallax.ts.', 'Độ nghiêng của đường chia: SLANT. Chương đang trỏ vào rộng thêm: SWELL.', 'Tốc độ mở tranh: .world-panel trong global.css.'],
     related: ['src/data/regions.ts', 'src/components/StageDialog.tsx', 'src/styles/global.css'],
   },
   'src/components/StageRoute.tsx': {
-    summary: 'Đường đi qua các ải của một chương trong bảng Chọn Ải: hình thoi từng ải, dấu đã thắng, ổ khoá, vòng sáng ở ải nên đánh tiếp.',
-    tweaks: ['Đường đi dốc và lượn bao nhiêu: ROUTE.', 'Màu và cỡ hình thoi: .stage-node trong global.css.'],
+    summary: 'Đường đi qua các ải của một chương trong bảng Chọn Ải: hình thoi từng ải, dấu đã thắng, ổ khoá, huy hiệu "Tiếp theo" ở ải nên đánh tiếp khi đang xem ải khác.',
+    tweaks: ['Đường đi dốc và lượn bao nhiêu: ROUTE.', 'Màu và cỡ hình thoi: .stage-node trong global.css (bảng Nhân vật dùng chung).', 'Huy hiệu Tiếp theo: .stage-next trong global.css, chữ ở nextUp trong locale.ts.'],
     related: ['src/components/StageDialog.tsx', 'src/components/stageInfo.ts', 'src/styles/global.css'],
   },
   'src/components/stageInfo.ts': {
@@ -400,9 +400,9 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/menuBackgrounds.ts', 'src/components/MenuScreens.tsx'],
   },
   'src/components/TitleAssets.tsx': {
-    summary: 'Hình vẽ nhỏ của menu và hộp thoại: loa, cúp kỷ lục, ổ khoá, bản đồ, bốn góc mây của khung ngọc (JadeCorners) và hạt linh khí.',
+    summary: 'Hình vẽ nhỏ của menu và hộp thoại: loa, cúp kỷ lục, ổ khoá, bản đồ, rương, sao tinh anh, mặt nạ boss, bốn góc mây của khung ngọc (JadeCorners) và hạt linh khí.',
     tweaks: ['Số hạt, cỡ, tốc độ và chỗ bay lên: MOTES. Đường bay: spirit-mote trong global.css.'],
-    related: ['src/components/MenuScreens.tsx', 'src/components/MenuBackdrop.tsx', 'src/components/Dialog.tsx', 'src/styles/global.css'],
+    related: ['src/components/MenuScreens.tsx', 'src/components/MenuBackdrop.tsx', 'src/components/Dialog.tsx', 'src/components/StageDialog.tsx', 'src/components/StageBar.tsx', 'src/styles/global.css'],
   },
   'src/components/TitleMark.tsx': {
     summary: 'Tên game trên menu, vẽ bằng những nhát kiếm thay cho font chữ.',

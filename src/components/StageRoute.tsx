@@ -1,11 +1,12 @@
 /**
  * @file Đường đi qua các ải của một chương trong bảng Chọn Ải. Chỗ đứng của từng ải tự chia theo số ải, nên thêm ải không phải khai báo gì.
- * Đoạn đã qua sáng vàng, ải nên đánh tiếp có vòng sáng. `StageDialog` dùng nó, kiểu dáng ở các class `stage-route`, `stage-node` trong global.css.
+ * Đoạn đã qua sáng vàng, ải nên đánh tiếp có huy hiệu "Tiếp theo" khi đang xem ải khác. `StageDialog` dùng nó, kiểu dáng ở các class `stage-route`, `stage-node` trong global.css.
  */
 import type { CSSProperties } from 'react';
 import type { Strings } from '../data/locale';
 import type { StageId } from '../data/stages';
 import type { SaveData } from '../engine/core/SaveStore';
+import { ActionIcon } from './actionIcons';
 import { formatTime } from './formatTime';
 import { fastestWin, type StageState } from './stageInfo';
 import { LockIcon } from './TitleAssets';
@@ -64,9 +65,10 @@ export function StageRoute({ strings, save, stages, shown, suggested, stateOf, o
           const best = fastestWin(id, save);
           return (
             <li key={id} style={{ left: `${points[index].x}%`, top: `${points[index].y}%`, '--i': index } as CSSProperties}>
-              <button type="button" className="stage-node" data-stage={id} data-state={state} data-next={(state === 'new' && id === suggested) || undefined} aria-pressed={shown === id} onClick={() => onShow(id)}>
+              <button type="button" className="stage-node" data-stage={id} data-state={state} aria-pressed={shown === id} onClick={() => onShow(id)}>
                 <i aria-hidden="true" />
                 <em>{state === 'locked' ? <LockIcon label={strings.locked} /> : state === 'practice' ? '✦' : index + 1}</em>
+                {state === 'new' && id === suggested && id !== shown && <span className="stage-next"><ActionIcon id="attack" />{strings.nextUp}</span>}
                 {state === 'won' && <span className="stage-tick" aria-hidden="true">✓</span>}
                 <span className="stage-label">
                   <b>{strings.stages[id]}</b>

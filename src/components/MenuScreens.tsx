@@ -23,7 +23,7 @@ import { SaveSlotsDialog } from './SaveSlotsDialog';
 import { SettingsDialog } from './SettingsDialog';
 import { nameOfSkill } from './SkillInspector';
 import { StageDialog } from './StageDialog';
-import { nextStage } from './stageInfo';
+import { nextStage, suggestStage } from './stageInfo';
 import { JadeCorners, MapIcon, RecordTrophyIcon, StoneIcon } from './TitleAssets';
 import { TitleMark } from './TitleMark';
 import { UpgradeIcon } from './upgradeIcons';
@@ -151,7 +151,7 @@ function StartScreen({ bus, strings, lang, flow, onFilm }: MenuScreensProps) {
       </form>
       {dialog === 'stages' && (
         <StageDialog
-          bus={bus} strings={strings} stage={stage} kit={kit} save={slot ?? null}
+          bus={bus} strings={strings} stage={kit.stages.length > 0 ? suggestStage(kit.stages, slot ?? null) : stage} kit={kit} save={slot ?? null}
           onStart={start} onClose={() => setDialog(null)}
         />
       )}

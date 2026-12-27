@@ -25,10 +25,10 @@ Mẫu chuẩn là màn hình bắt đầu và hộp thoại Ô lưu, Cài đặt
 - [ ] Dùng lại biến màu, biển nút và khung bảng ở trên. Cần dùng ở màn hình khác thì mở rộng selector hoặc đưa biến lên `:root`, không chép giá trị sang chỗ mới.
 - [ ] Mỗi màn hình chỉ có một nút chính màu son. Nút xoá trong hộp thoại dùng nền son phẳng (`.danger`).
 - [ ] Nút lớn là biển hai đầu mây. Nút nhỏ trong hàng thì phẳng, viền `--line`. Nhãn trạng thái và nút phụ ở chân menu là pill (`--pill`, `--gilt-soft`). Lựa chọn hai phía dùng cụm liền khối như `.lang`.
-- [ ] Tinh anh dùng nhãn và viền vàng, boss dùng nền đỏ viền vàng. Lời chú khi trỏ vào hoặc focus dùng lại `.hint`.
+- [ ] Tinh anh dùng nhãn và viền vàng, boss dùng nền đỏ viền vàng. Trên hình nhỏ thì dấu hạng là sao vàng (`ChampionIcon`) và mặt nạ hai sừng nền đỏ (`BossIcon`), đặt ở góc dưới phải vì góc trên trái là dấu hệ. Lời chú khi trỏ vào hoặc focus dùng lại `.hint`.
 - [ ] Hộp thoại mới dùng `Dialog`, đã có sẵn góc mây, nút ✕, Esc và bấm ra ngoài; bảng mở bằng phím tắt thì truyền `closeKey` để bấm lại phím đó là đóng. Các nhóm bên trong cách nhau bằng đường kẻ của `.setting-group`.
 - [ ] Chia nội dung trong một bảng thành nhiều trang thì dùng `Tabs` (vạch vàng trượt dưới tab đang mở), không làm kiểu tab thứ hai. Bảng có nhiều món để chọn (túi đồ, shop) theo bố cục của `LoadoutDialog`: lưới thẻ chỉ có hình và tên, mô tả nằm ở một khung chi tiết bên cạnh.
-- [ ] Hiệu ứng chỉ dùng `transform` và `opacity`, chạy một lần rồi dừng, và tắt khi `prefers-reduced-motion`. Ngoại lệ là vài chuyển động nền chậm ở menu và bảng Chọn Ải (sương, hạt linh khí, vòng sáng ở ải nên đánh tiếp, vệt sáng trên nút chính): không dùng trong trận.
+- [ ] Hiệu ứng chỉ dùng `transform` và `opacity`, chạy một lần rồi dừng, và tắt khi `prefers-reduced-motion`. Ngoại lệ là vài chuyển động nền chậm ở menu và bảng Chọn Ải (sương, hạt linh khí, huy hiệu "Tiếp theo" ở ải nên đánh tiếp, vệt sáng trên nút chính) và vòng sáng ở tầng hiện tại của bảng Nhân vật: không dùng trong trận.
 - [ ] Bảng lên cấp và bảng mở rương cố ý không có khung: chúng là nền tối toàn màn hình với các thẻ nổi lên, và luôn giống nhau.
 - [ ] Hình vẽ nhỏ dùng chung nằm ở `TitleAssets.tsx`. Dự án không dùng Tailwind.
 - [ ] Focus bàn phím phải thấy rõ. Nút hình biển dùng quầng sáng ôm theo dáng, không dùng viền chữ nhật.

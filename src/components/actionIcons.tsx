@@ -1,6 +1,6 @@
 /**
  * @file Hình SVG của đòn đánh, đỡ, lướt và các kỹ năng đặc biệt.
- * Dùng chung cho `BattleBar`, `ActionPad`, `LevelUpModal`, `LoadoutDialog` và `StatsDialog`. Hình của kỹ năng thường và tu vi nằm ở upgradeIcons.tsx.
+ * Dùng chung cho `BattleBar`, `ActionPad`, `LevelUpModal`, `LoadoutDialog`, `StageRoute` và `StatsDialog`. Hình của kỹ năng thường và tu vi nằm ở upgradeIcons.tsx.
  */
 
 const PATHS = {

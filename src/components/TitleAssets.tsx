@@ -1,6 +1,6 @@
 /**
- * @file Hình trang trí nhỏ của menu và hộp thoại: loa, cúp kỷ lục, ổ khoá, bản đồ, viên Linh Thạch, góc mây và hạt linh khí.
- * Chỉ vẽ bằng SVG và CSS, không có trạng thái. Dùng bởi `Dialog`, `GameHUD`, `MenuBackdrop`, `MenuScreens`, `StageDialog`, `WorldMap` và `LoadingScreen`.
+ * @file Hình trang trí nhỏ của menu và hộp thoại: loa, cúp kỷ lục, ổ khoá, bản đồ, rương, sao tinh anh, mặt nạ boss, viên Linh Thạch, góc mây và hạt linh khí.
+ * Chỉ vẽ bằng SVG và CSS, không có trạng thái. Dùng bởi `Dialog`, `GameHUD`, `MenuBackdrop`, `MenuScreens`, `StageBar`, `StageDialog`, `WorldMap` và `LoadingScreen`.
  */
 import type { CSSProperties } from 'react';
 
@@ -37,6 +37,27 @@ export const LockIcon = ({ label }: { label: string }) => (
 export const MapIcon = () => (
   <svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
     <path d="M3 6.500 9 4l6 2.500L21 4v13.500L15 20l-6-2.500L3 20zM9 4v13.500M15 6.500V20" />
+  </svg>
+);
+
+/** Rương thưởng trên thẻ phần thưởng, cùng nét với `MapIcon`. */
+export const ChestIcon = () => (
+  <svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3 11V8.500A4.500 4.500 0 0 1 7.500 4h9A4.500 4.500 0 0 1 21 8.500V11zM3 11v9h18v-9M10 9.500h4v5h-4z" />
+  </svg>
+);
+
+/** Ngôi sao của tinh anh. */
+export const ChampionIcon = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M12 1.500l3.200 6.800 7.300 1-5.300 5.200 1.300 7.500L12 18.400 5.500 22l1.300-7.500L1.500 9.300l7.300-1z" />
+  </svg>
+);
+
+/** Mặt nạ quỷ hai sừng của boss. */
+export const BossIcon = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path fillRule="evenodd" d="M3 2c0 4 2 6 4 7-1 2-1 4 0 6l2 2v4h6v-4l2-2c1-2 1-4 0-6 2-1 4-3 4-7-2 3-5 4-9 4S5 5 3 2zM8 11l3 2v2H9zM16 11l-3 2v2h2zM11 17h2v2h-2z" />
   </svg>
 );
 
