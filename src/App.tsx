@@ -13,7 +13,7 @@ import { ChestModal } from './components/ChestModal';
 import { CombatOverlay } from './components/CombatOverlay';
 import { DebugPanel } from './components/DebugPanel';
 import { FilmPlayer } from './components/FilmPlayer';
-import { FrozenWords } from './components/FrozenWords';
+import { ElementWords } from './components/ElementWords';
 import { GameCanvas } from './components/GameCanvas';
 import { GameHUD } from './components/GameHUD';
 import { GameTips } from './components/GameTips';
@@ -68,7 +68,7 @@ export function App() {
       {isPlaying && (
         <div className="battle-hud">
           <CombatOverlay bus={bus} strings={strings} />
-          <FrozenWords bus={bus} strings={strings} />
+          <ElementWords bus={bus} strings={strings} />
           <SkillTitles bus={bus} strings={strings} />
           <StageBar bus={bus} strings={strings} stage={flow.stage} />
           <ProgressHUD bus={bus} strings={strings} />

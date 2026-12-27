@@ -6,7 +6,7 @@ import type { CameraSettings } from '../../data/cameraConfig';
 import type { CastKind } from '../character/CharacterAnimator';
 import type { Indicators } from '../systems/OffscreenTracker';
 import type { CharacterState, CharacterSubState, PresetId, TriggerAction } from '../../data/characterConfig';
-import type { AfflictionKind } from '../../data/afflictions';
+import type { AfflictionKind, ElementWord } from '../../data/afflictions';
 import type { ChampionId } from '../../data/champions';
 import type { ChestCue } from '../../data/chests';
 import type { DamageElement } from '../../data/elements';
@@ -164,8 +164,8 @@ export interface EngineEvents {
   'boss:change': { id: BossId; maxHp: number; phase: number; isUltimate: boolean; phaseMarks: readonly number[]; elements: readonly DamageElement[] } | null;
   /** Một đòn vừa chạm vào con quái miễn nhiễm với hệ của nó. Nhiều nhất hai lần mỗi giây. */
   'boss:immune': { element: DamageElement };
-  /** Một con vừa bị hệ Thủy đóng băng. `x`, `y` là chỗ trên đầu nó, tính như `skill:title`. Nhiều nhất bốn lần mỗi giây, và bỏ qua con ngoài khung hình. */
-  'enemy:iced': { x: number; y: number };
+  /** Một con vừa bị hệ Thủy đóng băng, hoặc hai hệ vừa gặp nhau trên nó. `x`, `y` là chỗ trên đầu nó, tính như `skill:title`. Mỗi loại nhiều nhất bốn lần mỗi giây, và bỏ qua con ngoài khung hình. */
+  'enemy:word': { word: ElementWord; x: number; y: number };
   /** Boss bắt đầu dồn lực cho đòn không né được, chỉ đỡ được. */
   'boss:crush': Record<string, never>;
   /** Cảnh boss xuất hiện đang chạy và trận đứng yên. Null là đã xong, bị bỏ qua hoặc ván vừa được đặt lại. */

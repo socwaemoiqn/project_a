@@ -18,6 +18,10 @@ export class DamageOverTime {
     return this.time > 0;
   }
 
+  get perSecond(): number {
+    return this.isActive ? this.damage / this.interval : 0;
+  }
+
   /** Bắt đầu, hoặc làm mới khi đang chạy. */
   start(damage: number, seconds: number, interval: number): void {
     // Đang chạy thì giữ nhịp cũ, nếu không bị làm mới liên tục sẽ không bao giờ tới nhịp.

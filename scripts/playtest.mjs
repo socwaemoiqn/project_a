@@ -3822,6 +3822,73 @@ test('hiệu ứng của boss: hiện đủ trên khung thông tin kèm số t�
   await page.waitForFunction(() => [...document.querySelectorAll('.boss-afflictions li')].every(({ style }) => Number(style.opacity) === 0), null, { timeout: 15000 });
 });
 
+test('kết hợp hệ: đủ 3 tầng độc gặp Hỏa thì nổ lan, không dây chuyền, có giới hạn mỗi frame, lạnh gặp Thổ thì vỡ băng, boss cũng dính', async (page) => {
+  await prepareAfflictions(page);
+  const result = await look(page, () => {
+    const lost = (enemy, act) => { const from = enemy.currentHp; act(); return Math.round((from - enemy.currentHp) * 100) / 100; };
+    const { grid } = engine.combat.context;
+    const place = (enemy, x) => { enemy.position.set(engine.player.position.x + x, 0, engine.player.position.z + 1.5); return enemy; };
+    // Dựng lại lưới sau khi dời chỗ, vì quái trong vụ nổ được tìm qua lưới.
+    const rebuild = () => { grid.clear(); engine.enemies.active.forEach(({ position }, i) => grid.insert(i, position.x, position.z)); };
+    const words = [];
+    engine.bus.on('enemy:word', ({ word }) => words.push(word));
+    const poison = (enemy, times) => { for (let i = 0; i < times; i++) window.strike(enemy, 'thanh_lien', 100); };
+
+    const sick = place(window.sturdy('minion'), 0);
+    const near = place(window.sturdy('minion'), 1);
+    const far = place(window.sturdy('minion'), 6);
+    rebuild();
+    poison(sick, 2);
+    const early = lost(sick, () => window.strike(sick, 'hoa_cau', 10));
+    poison(sick, 1);
+    poison(near, 3);
+    let nearLost = 0;
+    let farLost = 0;
+    const blast = lost(sick, () => { nearLost = lost(near, () => { farLost = lost(far, () => window.strike(sick, 'hoa_cau', 10)); }); });
+    const after = [sick.afflictions.poisonStacks, near.afflictions.poisonStacks, sick.afflictions.strengthOf('burn') > 0];
+
+    // Chết vì chính đòn lửa thì vẫn nổ.
+    window.drive(0.02);
+    place(sick, 0); place(near, 1); place(far, 6);
+    rebuild();
+    poison(sick, 3);
+    sick.hp = 5;
+    const fromCorpse = lost(near, () => window.strike(sick, 'hoa_cau', 10));
+
+    // Mỗi frame nhiều nhất bốn vụ. Con quá lượt thì giữ nguyên độc.
+    window.drive(0.02);
+    let blasts = 0;
+    for (let i = 0; i < 6; i++) { poison(far, 5); window.strike(far, 'phong_luan', 1); if (far.afflictions.poisonStacks === 0) blasts++; far.afflictions.clear(); }
+
+    const cold = window.sturdy('minion');
+    const chill = (enemy, times) => { for (let i = 0; i < times; i++) window.strike(enemy, 'tich_diet_chi', 1); };
+    chill(cold, 1);
+    const light = lost(cold, () => window.strike(cold, 'dia_liet', 100));
+    chill(cold, 1);
+    const shattered = lost(cold, () => window.strike(cold, 'dia_liet', 100));
+    chill(cold, 1);
+    const isResting = cold.afflictions.chillStacks === 0;
+    const iced = place(window.sturdy('minion'), 2);
+    chill(iced, 3);
+    const wasIced = iced.isIced;
+    const ice = lost(iced, () => window.strike(iced, 'dia_liet', 100));
+
+    engine.boss.summon(engine.difficulty.boss);
+    window.drive(8);
+    const boss = engine.boss.current;
+    boss.definition = { ...boss.definition, elements: [] };
+    boss.hp = boss.fullHp = 1e6;
+    chill(boss, 2);
+    const onBoss = lost(boss, () => window.strike(boss, 'dia_liet', 100));
+    return { early, blast, nearLost, farLost, after, fromCorpse, blasts, light, shattered, isResting, wasIced, isThawed: !iced.isFrozen, ice, onBoss, words: [...new Set(words)].sort() };
+  });
+  // Ba tầng, mỗi tầng 5% của 100 mỗi giây, sáu giây là 90.
+  assert.deepEqual(result, {
+    early: 10, blast: 100, nearLost: 90, farLost: 0, after: [0, 3, true], fromCorpse: 90, blasts: 4,
+    light: 100, shattered: 160, isResting: true, wasIced: true, isThawed: true, ice: 160, onBoss: 160, words: ['frozen', 'shatter', 'toxicBlast'],
+  });
+  await page.waitForSelector('.element-word[data-word="shatter"]', { state: 'attached' });
+});
 test('kháng bất lợi của quái: lần nào trúng cũng dính, hạng càng cao thì hiệu ứng càng ngắn và cháy càng ít', async (page) => {
   await prepareAfflictions(page);
   const rates = await look(page, () => {
@@ -3966,7 +4033,7 @@ test('hiển thị hệ: băng và độc trên thân, cháy và choáng thì kh
     const kinds = () => Array.from({ length: bodies.mesh.count }, (_, i) => bodies.bodies.getX(i));
     const cells = () => Array.from({ length: marks.mesh.count }, (_, i) => Math.floor(marks.mesh.geometry.getAttribute('aMark').getX(i)));
     let words = 0;
-    engine.bus.on('enemy:iced', () => words++);
+    engine.bus.on('enemy:word', () => words++);
     // Đứng cạnh người chơi để chắc chắn nằm trong khung hình.
     const near = () => { const enemy = window.sturdy('minion'); enemy.position.set(engine.player.position.x + 1.5, 0, engine.player.position.z); return enemy; };
     const cold = near();
@@ -3984,7 +4051,7 @@ test('hiển thị hệ: băng và độc trên thân, cháy và choáng thì kh
     return { counts, before, iced, both: kinds().sort(), words };
   });
   assert.deepEqual(result, { counts: [[1], [2]], before: [], iced: [0, 0, 0, 0, 0], both: [0, 0, 0, 0, 0, 1], words: 1 });
-  await page.waitForSelector('.frozen-word', { state: 'attached' });
+  await page.waitForSelector('.element-word', { state: 'attached' });
   await page.evaluate(() => {
     engine.upgrades.draw = () => [{ kind: 'skill', id: 'hoa_cau', level: 1 }, { kind: 'skill', id: 'thien_loi', level: 1 }, { kind: 'skill', id: 'dia_liet', level: 1 }];
     engine.bus.emit('cmd:level-up', {});

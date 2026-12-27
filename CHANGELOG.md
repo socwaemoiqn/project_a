@@ -4,6 +4,14 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.97.0 - 2026-12-27 13:29 - Kết hợp hệ: Độc bạo và Vỡ băng
+
+- [Tính năng] Độc bạo: yêu ma có từ 3 tầng độc trúng đòn Hỏa thì nổ, gây ngay lượng độc của 6 giây lên cả đám xung quanh.
+- [Tính năng] Vỡ băng: yêu ma đóng băng, hoặc lạnh từ 2 tầng, trúng đòn Thổ thì chịu thêm 60% sát thương và băng tan.
+- [Giao diện] Bảng chọn kỹ năng ghi hệ nào gặp hệ nào thì có phản ứng, và chữ báo hiện trên đầu yêu ma.
+- [Cân bằng] Kháng bất lợi làm độc yếu đi thay vì ngắn đi, vì trên boss tầng độc cũ tan trước khi kịp cộng tầng mới.
+- [Công cụ dev] Phòng thử có thêm hai tình huống: Độc bạo và Vỡ băng.
+
 ## 0.96.1 - 2026-12-27 13:15 - Vệt sét trúng đúng chỗ nhìn thấy, kháng bất lợi công bằng hơn
 
 - [Sửa lỗi] Vệt sét của Cửu Thiên Giáng Long không còn làm mất máu khi chưa chạm vào: tia sét dày hơn, chỗ làm đau hẹp lại cho khớp.

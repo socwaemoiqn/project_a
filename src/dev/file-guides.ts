@@ -618,9 +618,9 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Kỹ năng thuộc hệ nào: ELEMENT_OF trong elements.ts.', 'Tên hệ và câu mô tả: elements, afflictions trong locale.ts.', 'Màu từng hệ: [data-element] trong global.css.', 'Biểu tượng: PATHS.'],
     related: ['src/data/elements.ts', 'src/data/afflictions.ts', 'src/components/UpgradeCardBody.tsx', 'src/components/SkillInspector.tsx'],
   },
-  'src/components/FrozenWords.tsx': {
-    summary: 'Chữ "Đóng băng!" trên đầu quái vừa bị đóng băng.',
-    tweaks: ['Nhiều nhất mấy chữ: MAX_WORDS.', 'Màu, cỡ, thời gian hiện: .frozen-word trong global.css.', 'Hiện dày hay thưa: FROZEN_WORD_GAP trong afflictions.ts.'],
+  'src/components/ElementWords.tsx': {
+    summary: 'Chữ "Đóng băng!", "Độc bạo!", "Vỡ băng!" trên đầu quái.',
+    tweaks: ['Nhiều nhất mấy chữ: MAX_WORDS.', 'Màu, cỡ, thời gian hiện: .element-word trong global.css.', 'Hiện dày hay thưa: ELEMENT_WORD_GAP trong afflictions.ts.'],
     related: ['src/engine/systems/CombatSystem.ts', 'src/engine/sandbox/SandboxEngine.ts'],
   },
   'src/components/SkillTitles.tsx': {
@@ -826,6 +826,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Hiệu ứng bất lợi đang có trên một con quái: cháy, độc và lạnh mấy tầng, choáng, phá giáp, còn bao lâu. Enemy sở hữu.',
     tweaks: ['Số liệu ở AFFLICTIONS trong afflictions.ts.', 'Thêm kiểu hiệu ứng: thêm một nhánh trong apply và advance.', 'Dính nhiều thứ thì hiện cái nào: visible.'],
     related: ['src/data/afflictions.ts', 'src/engine/systems/AfflictionSystem.ts', 'src/engine/entities/Enemy.ts'],
+  },
+  'src/engine/systems/ElementReactions.ts': {
+    summary: 'Kết hợp hệ: độc gặp Hỏa thì nổ lan, lạnh gặp Thổ thì vỡ băng.',
+    tweaks: ['Cần mấy tầng, mạnh bao nhiêu, nổ rộng bao nhiêu: REACTIONS trong afflictions.ts.', 'Thêm phản ứng: thêm một mã vào ReactionId rồi một nhánh trong trigger.'],
+    related: ['src/data/afflictions.ts', 'src/engine/systems/CombatSystem.ts', 'src/engine/entities/Afflictions.ts'],
   },
   'src/engine/entities/DamageOverTime.ts': {
     summary: 'Một mẻ sát thương chia đều theo nhịp, dùng chung cho cháy, độc trên quái và độc trên người chơi.',

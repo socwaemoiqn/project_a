@@ -85,7 +85,7 @@ export class Afflictions {
   }
 
   /**
-   * Vừa trúng một đòn mang hệ. Mọi khoảng thời gian ngắn đi theo kháng của hạng quái.
+   * Vừa trúng một đòn mang hệ. Mọi khoảng thời gian ngắn đi theo kháng của hạng quái, riêng độc thì yếu đi.
    * @param damage sát thương thật của đòn, đã nhân mọi hệ số
    * @returns số giây phải đóng băng hoặc choáng, 0 là không
    */
@@ -110,8 +110,16 @@ export class Afflictions {
     }
   }
 
-  /** Đã đóng băng xong: bỏ hết tầng và nghỉ một lúc. */
-  thaw({ rest }: ChillEffect): void {
+  /** Độc nổ: tan hết. @returns lượng máu nó gây ra trong `seconds` giây */
+  releasePoison(seconds: number): number {
+    const damage = this.poison.perSecond * seconds;
+    this.poison.clear();
+    this.poisonStacks = this.venom = 0;
+    return damage;
+  }
+
+  /** Đã đóng băng hoặc vỡ băng xong: bỏ hết tầng và nghỉ chừng này giây. */
+  thaw(rest: number): void {
     this.chillStacks = this.slow = this.chillTime = 0;
     this.chillRest = rest;
   }
@@ -141,13 +149,13 @@ export class Afflictions {
   /** Mọi tầng cùng mạnh bằng đòn độc mạnh nhất đã trúng, và cùng tan một lúc. */
   private envenom({ ratio, seconds, interval, stacks }: PoisonEffect, damage: number, share: number, source: DamageSource): void {
     if (!this.poison.isActive) this.poisonStacks = this.venom = 0;
-    const each = damage * ratio * interval;
+    const each = damage * ratio * interval * share;
     if (each >= this.venom) {
       this.venom = each;
       this.poison.source = source;
     }
     this.poisonStacks = Math.min(stacks, this.poisonStacks + 1);
-    this.poison.start(this.venom * this.poisonStacks, seconds * share, interval);
+    this.poison.start(this.venom * this.poisonStacks, seconds, interval);
   }
 
   private chill({ slow, stacks, seconds, freeze, maxSlow }: ChillEffect, rank: EnemyRank, share: number): number {
