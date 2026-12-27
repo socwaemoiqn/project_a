@@ -19,6 +19,7 @@ const CHAMPION_NUMBERS = 'src/data/champions.json';
 const CHEST_DATA = 'src/data/chests.ts';
 const BOON_DATA = 'src/data/boons.ts';
 const TRIBULATION_DATA = 'src/data/tribulation.ts';
+const DUEL_DATA = 'src/data/tamMa.ts';
 const ENEMY_NUMBERS = 'src/data/enemies.json';
 const DIFFICULTY = 'src/data/difficulty.ts';
 const STAGE_DATA = 'src/data/stages.ts';
@@ -242,6 +243,8 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Kỹ năng thường và lên cấp', goal: 'Quái mạnh thêm bao nhiêu vì thẻ Cơ Duyên', file: BOON_DATA, symbols: ['BOON_PRESSURE', 'BOON_POINTS'] },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Cặp thẻ Cơ Duyên mạnh và cặp bị cấm', file: BOON_DATA, symbols: ['BOON_PAIRS', 'BOON_BANS'] },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Thẻ Cơ Duyên nào tự gây sát thương', file: 'src/data/skills.ts', symbols: ['CARD_SOURCES'], note: 'Hệ của từng thẻ ghi ở ELEMENT_OF trong elements.ts.' },
+  { group: 'Trận Tâm ma', goal: 'Sân mượn và độ mạnh của bóng Tâm ma', file: DUEL_DATA, symbols: ['TAM_MA'], note: 'Đòn đánh ở mục tam_ma trong enemies.json.' },
+  { group: 'Trận Tâm ma', goal: 'Trúng bao nhiêu đòn thì được phẩm nào', file: DUEL_DATA, symbols: ['tamMaGrade'] },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Hồi máu khi đã học hết', file: UPGRADE_DATA, symbols: ['MAXED_HEAL'] },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Tầm hút, tốc độ và đường bay cong của Linh Khí', file: UPGRADE_DATA, symbols: ['XP_ORB'] },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Màu và cỡ Linh Khí', file: UPGRADE_DATA, symbols: ['ORB_TIERS'] },

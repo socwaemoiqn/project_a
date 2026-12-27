@@ -19,6 +19,7 @@ import type { VillageTime } from './story';
 import type { BossWarningId, SettingSlider } from './settings';
 import type { SpriteEffectId } from './spriteEffects';
 import type { StageId } from './stages';
+import type { TamMaGrade } from './tamMa';
 import type { TipId } from './tips';
 import type { PactId, PassiveId } from './upgrades';
 import type { SkillId, SlottedSpecialId } from './skills';
@@ -54,6 +55,12 @@ export interface Strings {
   /** Nút hiện khi đứng gần truyền tống trận và viên châu của Tư Đồ Nam. */
   usePortal: string;
   usePearl: string;
+  /** Trận Tâm ma (bản thử). */
+  duel: {
+    title: string; text: string; enter: string; hits: string; holding: string; grade: string;
+    grades: Record<TamMaGrade, string>;
+    won: string; lost: string; wonText: string; lostText: string; note: string; retry: string;
+  };
   /** Bảng thông tin nhân vật, phím C ở thôn. */
   characterInfo: string;
   /** Tiền, và tổng tiền trong bảng tổng kết. */
@@ -435,6 +442,12 @@ const vi: Strings = {
   villageGoals: { talk: 'Tới gặp cha', pearl: 'Tư Đồ Nam có chuyện muốn nói. Tới bên viên châu trong sân nhà', gate: 'Ra cổng thôn ở phía bắc để vào rừng', portal: 'Cổng thôn đã khoá. Tới truyền tống trận giữa thôn để đi tiếp' },
   usePortal: 'Chọn Ải',
   usePearl: 'Tu luyện',
+  duel: {
+    title: 'Tâm ma', text: 'Đối diện với cái bóng trong lòng mình.', enter: 'Thử Tâm ma', hits: 'Trúng đòn', holding: 'Đang giữ phẩm', grade: 'Phẩm',
+    grades: { thien: 'Thiên Đạo', dia: 'Địa Đạo', nhan: 'Nhân Đạo', pham: 'Phàm Đạo' },
+    won: 'Phá được tâm ma', lost: 'Đạo tâm chưa vững', wonText: 'Cái bóng trong lòng đã tan.', lostText: 'Tâm ma thắng lần này. Thử lại ngay được.',
+    note: 'Bản thử: không có phần thưởng và không lưu thành tích.', retry: 'Thử lại',
+  },
   characterInfo: 'Nhân vật',
   stones: 'Linh Thạch',
   stonesTotal: 'Đang có',
@@ -555,6 +568,7 @@ const vi: Strings = {
   bosses: {
     yeu_lang_vuong: { name: 'Yêu Lang Vương', title: 'Chúa tể rừng đêm', text: 'Lao và vồ rất nhanh. Mất nửa máu thì toả thêm đạn.', warning: 'Lang Vương Xuất Hiện!', enraged: 'Lang Vương Nổi Giận!' },
     cuu_u_yeu_vuong: { name: 'Cửu U Yêu Vương', title: 'Kẻ phá phong ấn Cửu U', text: 'Lao và toả đạn khắp sân, hai lần tung tuyệt kỹ khi cạn máu.', warning: 'Yêu Vương Giáng Lâm!', enraged: 'Yêu Vương Nổi Giận!', ultimate: 'Cửu U Diệt Thế!' },
+    tam_ma: { name: 'Tâm Ma', title: 'Cái bóng trong lòng', quote: 'Ngươi trốn được trời... trốn được chính mình sao?', text: 'Lao chém, chém vòng quanh người, kiếm khí hình quạt và nổ dưới chân. Nửa máu thì ra đòn dồn dập.', warning: 'Tâm Ma Hiện Thân!', enraged: 'Tâm Ma Cuồng Loạn!' },
     thanh_moc_giao_long: { name: 'Thanh Mộc Giao Long', title: 'Rồng cổ ngủ dưới Linh Mạch', quote: 'Nghìn năm yên giấc... kẻ nào mang mùi máu tới đây?',
       lines: {
         enraged: 'Đau... Yêu khí trong máu ta... Cút ra, hoặc chết cùng ta!',
@@ -888,6 +902,12 @@ const en: Strings = {
   villageGoals: { talk: 'Go and see Father', pearl: 'Situ Nan has something to say. Go to the pearl in the yard', gate: 'Leave by the north gate to enter the forest', portal: 'The village gate is locked. Use the teleport array in the middle of the village to travel on' },
   usePortal: 'Choose stage',
   usePearl: 'Cultivate',
+  duel: {
+    title: 'Inner Demon', text: 'Face the shadow within.', enter: 'Face the Inner Demon', hits: 'Hits taken', holding: 'Current grade', grade: 'Grade',
+    grades: { thien: 'Heaven Dao', dia: 'Earth Dao', nhan: 'Human Dao', pham: 'Mortal Dao' },
+    won: 'The inner demon is broken', lost: 'Your heart wavers', wonText: 'The shadow within has faded.', lostText: 'The inner demon wins this time. You can retry right away.',
+    note: 'Trial version: no reward and nothing is saved.', retry: 'Retry',
+  },
   characterInfo: 'Character',
   stones: 'Spirit Stones',
   stonesTotal: 'Total',
@@ -1008,6 +1028,7 @@ const en: Strings = {
   bosses: {
     yeu_lang_vuong: { name: 'Demon Wolf King', title: 'Lord of the Night Woods', text: 'Pounces fast. Adds rings of shots at half health.', warning: 'The Wolf King appears!', enraged: 'The Wolf King is enraged!' },
     cuu_u_yeu_vuong: { name: 'Nine Nether Demon King', title: 'Breaker of the Nether Seal', text: 'Charges and floods the arena with shots. Unleashes an ultimate twice when hurt.', warning: 'The Demon King descends!', enraged: 'The Demon King is enraged!', ultimate: 'Nine Nether Cataclysm!' },
+    tam_ma: { name: 'Inner Demon', title: 'The Shadow Within', quote: 'You may hide from heaven... but from yourself?', text: 'Charging slash, spinning slash, a fan of sword qi and blasts underfoot. Faster below half health.', warning: 'The Inner Demon appears!', enraged: 'The Inner Demon rages!' },
     thanh_moc_giao_long: { name: 'Verdant Flood Dragon', title: 'Ancient Sleeper of the Spirit Vein', quote: 'A thousand years of peace... who brings the smell of blood here?',
       lines: {
         enraged: 'It hurts... the demon taint in my blood... Leave, or die with me!',

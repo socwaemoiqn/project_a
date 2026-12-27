@@ -4,6 +4,13 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.112.0 - 2026-12-27 21:40 - Bản thử trận Tâm ma
+
+- [Tính năng] Đứng cạnh viên châu của Tư Đồ Nam trong thôn, bấm G để thử Tâm ma: đánh tay đôi với bóng đen của Vương Lâm, không có quái thường.
+- [Tính năng] Bóng Tâm ma có bốn đòn đều có cảnh báo: lao chém, xoay chém, quạt kiếm khí, chuỗi nổ dưới chân. Còn nửa máu thì ra đòn nhanh hơn.
+- [Tính năng] Vào trận chỉ có đòn thường, đỡ, lướt, Q và hai chiêu đang mang theo. HUD đếm số đòn trúng, hết trận chấm phẩm Thiên, Địa, Nhân hoặc Phàm. Trận thử không có thưởng và không ghi vào bản lưu.
+- [Công cụ dev] Tình huống `#thu/tam-ma` vào thẳng trận.
+
 ## 0.111.0 - 2026-12-27 21:10 - Bảng lên cấp cổ phong
 
 - [Giao diện] Bảng chọn thẻ khi lên cấp cùng phong cách với Cơ Duyên: khung ngọc, trận đồ sau biểu tượng, con số tô nổi, nút Đổi thẻ và Bỏ qua có biểu tượng.

@@ -1,6 +1,6 @@
 /**
  * @file Luật của phần cốt truyện: cha và Tư Đồ Nam nói đoạn nào, đoạn nào đã nghe, khi nào bước qua cổng thôn, ván vừa rồi thắng hay thua, và chiếu phim giới thiệu trước khi vào ải lần đầu.
- * `SandboxEngine` gọi `update` khi đang ở thôn, và gọi `startStage` mỗi khi vào ải. Báo ra UI qua `village:change`, `dialogue:change`, `film:change`, lưu qua `SaveStore`. Lời thoại ở src/data/story.ts.
+ * `SandboxEngine` gọi `update` khi đang ở thôn, và gọi `startStage` mỗi khi vào ải. Báo ra UI qua `village:change`, `dialogue:change`, `film:change`, lưu qua `SaveStore`. Lời thoại ở src/data/story.ts. Trận Tâm ma không tính là thắng hay thua ải.
  */
 import { FILM_FLAGS, STAGE_FILMS } from '../../data/films';
 import type { StageId } from '../../data/stages';
@@ -46,7 +46,7 @@ export class StoryFlow {
   constructor(private readonly context: StoryFlowContext) {
     const { events, run } = context;
     events.on('run:ended', (outcome) => {
-      if (!run.isStory || run.stage !== VILLAGE.stage) return;
+      if (!run.isStory || run.isDuel || run.stage !== VILLAGE.stage) return;
       this.hasNewDefeat = outcome === 'GAME_OVER';
       if (outcome === 'VICTORY') this.remember('forest_won');
     });

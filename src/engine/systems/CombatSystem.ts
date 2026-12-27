@@ -1,6 +1,6 @@
 /**
  * @file Sát thương hai chiều giữa người chơi và bầy quái: tìm mục tiêu, gây sát thương, đẩy lùi, đỡ đòn, đổi giai đoạn.
- * Khắc chế và miễn nhiễm giữa các hệ chỉ tính ở `hurt` (elements.ts), đòn mang hệ thì để lại hiệu ứng bất lợi (afflictions.ts) và có thể gây phản ứng (`ElementReactions`). Mọi kỹ năng, chiêu và đạn đều đi qua `hurt`, `blast`, `pierce` hoặc `hitPlayer`. Ghi công vào `DamageLedger`, phát sự kiện qua `RunEvents`.
+ * Khắc chế và miễn nhiễm giữa các hệ chỉ tính ở `hurt` (elements.ts), đòn mang hệ thì để lại hiệu ứng bất lợi (afflictions.ts) và có thể gây phản ứng (`ElementReactions`). Mọi kỹ năng, chiêu và đạn đều đi qua `hurt`, `blast`, `pierce` hoặc `hitPlayer`. Ghi công vào `DamageLedger`, phát sự kiện qua `RunEvents`. Con có `contactDamage` bằng 0 thì chạm vào không mất máu.
  */
 import type * as THREE from 'three';
 import { AFFLICTIONS, ELEMENT_WORD_GAP, MAX_DAMAGE_TAKEN, WITHOUT_AFFLICTION, type ElementWord } from '../../data/afflictions';
@@ -475,7 +475,7 @@ export class CombatSystem implements GameSystem {
     let nearest = player.preset.radius + contactMargin;
     for (let i = 0; i < count; i++) {
       const enemy = enemies.active[this.found[i]];
-      if (!enemy.canAttack) continue;
+      if (!enemy.canAttack || enemy.definition.contactDamage <= 0) continue;
       const gap = Math.hypot(enemy.position.x - player.position.x, enemy.position.z - player.position.z) - enemy.radius;
       if (gap > nearest) continue;
       nearest = gap;
