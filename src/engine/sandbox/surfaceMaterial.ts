@@ -1,5 +1,5 @@
 /**
- * @file Vật liệu của sân: đá, gỗ, rơm, cỏ có vân nổi và bóng mây trôi (`SurfaceMaterial`) và mặt nước (`createWaterMaterial`).
+ * @file Vật liệu của sân: đá, gỗ, rơm, cỏ có vân nổi, bóng mây trôi, rêu trên đá và gốc cỏ hoà màu đất (`SurfaceMaterial`) và mặt nước (`createWaterMaterial`).
  * Mô hình không có UV, nên vân chiếu theo toạ độ world. `arenaModel` dùng, số liệu ở src/data/surfaces.ts.
  */
 import * as THREE from 'three';
@@ -23,6 +23,10 @@ interface SurfaceOptions {
   clock: SurfaceClock;
   /** Bóng mây: x là độ đậm (0 là trời quang), y là số ô nhiễu trên mỗi đơn vị world, z là tốc độ trôi. */
   clouds: { value: THREE.Vector3 };
+  /** Rêu trên mặt ngửa của đá: rgb là màu, w là phủ bao nhiêu (0 là không có). */
+  moss: { value: THREE.Vector4 };
+  /** Cỏ: ảnh sàn (một ô `tile` đơn vị, phủ vùng nửa cạnh `half`) để gốc cỏ lấy màu đất, lên tới độ cao `height`. */
+  root?: { map: THREE.Texture; tile: number; half: number; height: number };
   /** Vân của cả mesh. Bỏ trống thì lấy theo alpha của màu đỉnh, và alpha 1 là không có vân. */
   surface?: SurfaceId;
   sway?: Sway;
@@ -70,16 +74,18 @@ export class SurfaceMaterial extends THREE.MeshStandardMaterial {
   }
 
   override customProgramCacheKey(): string {
-    const { surface, sway, paths } = this.options;
-    return `surface:${surface}:${sway}:${paths?.size}`;
+    const { surface, sway, paths, root } = this.options;
+    return `surface:${surface}:${sway}:${paths?.size}:${root?.height}`;
   }
 
   override onBeforeCompile(shader: THREE.WebGLProgramParametersWithUniforms): void {
-    const { surface, sway, paths, clock, clouds, bend } = this.options;
+    const { surface, sway, paths, clock, clouds, moss, root, bend } = this.options;
     const isBlade = sway === 'blade';
     shader.uniforms.uDetail = { value: this.detail };
     shader.uniforms.uTime = clock;
     shader.uniforms.uClouds = clouds;
+    shader.uniforms.uMoss = moss;
+    if (root) shader.uniforms.uGround = { value: root.map };
     if (isBlade) {
       shader.uniforms.uBend = bend.map;
       shader.uniforms.uBendSize = bend.size;
@@ -108,6 +114,8 @@ export class SurfaceMaterial extends THREE.MeshStandardMaterial {
         varying vec3 vPlace;
         uniform float uTime;
         uniform vec3 uClouds;
+        uniform vec4 uMoss;
+        ${root ? 'uniform sampler2D uGround;' : ''}
         float cloudNoise(vec2 p) {
           vec2 cell = floor(p), f = fract(p);
           f = f * f * (3.0 - 2.0 * f);
@@ -157,6 +165,18 @@ export class SurfaceMaterial extends THREE.MeshStandardMaterial {
           tone = mix(tone, TONE[3] * dirt.z, mask);
         }` : ''}
         diffuseColor.rgb *= 1.0 + tone;
+        // Rêu: mặt đá (ô vân 0) nằm cao hơn sàn và ngửa lên trời, mép loang theo nhiễu.
+        if (uMoss.w > 0.0 && layer == 0 && vPlace.y > 0.12) {
+          float upward = normalize(cross(dFdx(vPlace), dFdy(vPlace))).y;
+          float patchy = cloudNoise(vPlace.xz * 3.2) * 0.65 + cloudNoise(vPlace.xz * 9.0 + 5.0) * 0.35;
+          float cover = smoothstep(0.55, 0.74, upward + (patchy - 0.5) * 0.9) * uMoss.w;
+          diffuseColor.rgb = mix(diffuseColor.rgb, uMoss.rgb * diffuse * (0.75 + patchy * 0.6), cover);
+        }
+        ${root ? /* glsl */ `
+        if (max(abs(vPlace.x), abs(vPlace.z)) < ${root.half.toFixed(2)}) {
+          vec3 soil = texture2D(uGround, vec2(vPlace.x, -vPlace.z) / ${root.tile.toFixed(2)} + 0.5).rgb * diffuse;
+          diffuseColor.rgb = mix(soil, diffuseColor.rgb, smoothstep(0.02, ${root.height.toFixed(3)}, vPlace.y));
+        }` : ''}
         // Bóng mây: hai lớp nhiễu trôi theo gió. Chỗ râm ngả lam nhẹ.
         if (uClouds.x > 0.0) {
           vec2 drift = (vPlace.xz + vec2(1.0, 0.35) * uTime * uClouds.z) * uClouds.y;

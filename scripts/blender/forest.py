@@ -89,5 +89,21 @@ for x,z,w,d in [(x,z,s,s) for x,z,s,_ in TREES+ROCKS]+list(LOGS):
 for cx,cz,r in ((-8,1.2,1.5),(-12.3,-9.3,1.7),(1.6,-10.2,1.6),(10.6,-3.6,1.6),(6.2,3.2,1.3),(-11,9.8,1.7),(-1.2,9.2,1.5),(11.8,11.4,1.8),(-6,-9.8,1.3)):
     for _ in range(int(r*r*62)):
         a,d=R.uniform(0,6.28),r*math.sqrt(R.random()); reed(cx+math.cos(a)*d,cz+math.sin(a)*d*.8,1.2-.4*d/r)
+# Cỏ thấp và hoa dại dày thêm ở viền trảng và chân đá, chừa giữa sân cho dễ đánh. Đặt sau cùng để mọi thứ trên không đổi chỗ
+FLOWERS=[lin(h) for h in ('#d8d3b0','#d9b84a','#c98a9a','#a9a4cf')]
+def flower(x,z):
+    tuft(x,z,.45); c=R.choice(FLOWERS)
+    for _ in range(R.randint(4,7)):
+        u,v,y,r=x+R.uniform(-.22,.22),z+R.uniform(-.22,.22),R.uniform(.11,.2),R.uniform(.05,.072)
+        GR.poly([(u+math.cos(i*math.tau/5)*r,y,v-math.sin(i*math.tau/5)*r) for i in range(5)],c)
+def edge(depth):
+    t,e=R.uniform(-H+.2,H-.2),(H-.15-abs(R.gauss(0,depth)))*R.choice((-1,1))
+    return (t,e) if R.random()<.5 else (e,t)
+for _ in range(520): tuft(*edge(.9),R.uniform(.55,.85))
+for _ in range(70): flower(*edge(.8))
+for x,z,s,_ in ROCKS:
+    for i in range(20):
+        a,d=R.uniform(0,6.28),s/2+R.uniform(.12,.6)
+        (flower if i<3 else lambda u,v:tuft(u,v,.65))(x+math.cos(a)*d,z+math.sin(a)*d)
 tag(ST,[('stone',s) for s in STONE]+[('grass',MOSS)]); tag(WO,[('wood',b) for b in BARK]+[('grass',MOSS)]); tag(CA,'leaf')
 export_props(out,((ST,'stone'),(WO,'wood'),(CA,'canopy'),(LE,'leaves'),(GR,'grass')),shade=(ST,WO,CA,LE),contact=True)

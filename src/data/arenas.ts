@@ -42,6 +42,10 @@ export interface SceneryLook {
   shadow: { color: number; opacity: number };
   /** `strength`: chỗ có mây tối đi bao nhiêu, 0..1. `size`: bề ngang cỡ một cụm mây. `speed`: đơn vị world mỗi giây. */
   clouds: { strength: number; size: number; speed: number };
+  /** Gốc cỏ lấy màu mặt đất ngay dưới nó, lên tới độ cao này thì là màu của cỏ. */
+  grassRoot: number;
+  /** Rêu phủ mặt ngửa lên trời của đá: màu, và phủ bao nhiêu 0..1. */
+  moss: { color: number; amount: number };
 }
 
 export interface ArenaDefinition {
@@ -161,6 +165,8 @@ export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
       tint: [1.2, 1.06, 0.84],
       shadow: { color: 0x0e1a30, opacity: 0.42 },
       clouds: { strength: 0.52, size: 10, speed: 0.8 },
+      grassRoot: 0.38,
+      moss: { color: 0x44692a, amount: 0.75 },
     },
     ground: { soil: 'grass', hasPaths: false }, // tile.jpg và medallion.jpg là ảnh vẽ tay
     motes: { color: 0xb9f0b0, count: 60, size: 0.3 },

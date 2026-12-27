@@ -105,8 +105,13 @@ export async function loadArenaModel({ definition, groundSize, bend, onProgress 
   /** Độ đậm, số ô nhiễu trên mỗi đơn vị, và tốc độ trôi. Dùng chung cho mọi vật liệu của sân. */
   const clouds = { value: new THREE.Vector3(0, 1 / (look?.clouds.size ?? 1), look?.clouds.speed ?? 0) };
   /** Mặt sàn: có khai báo vân thì vân nổi, không thì chỉ có ảnh. */
+  const moss = { value: new THREE.Vector4() };
+  if (look) {
+    const { r, g, b } = new THREE.Color(look.moss.color);
+    moss.value.set(r, g, b, look.moss.amount);
+  }
   const flat = (roughness: number, parameters: THREE.MeshStandardMaterialParameters, surface?: SurfaceId, hasPaths = false): THREE.Material =>
-    new SurfaceMaterial({ detail, clock, clouds, bend, surface, ...(hasPaths && { paths: { map: paths, size: SHADOW_AREA } }) }, { roughness, ...parameters });
+    new SurfaceMaterial({ detail, clock, clouds, moss, bend, surface, ...(hasPaths && { paths: { map: paths, size: SHADOW_AREA } }) }, { roughness, ...parameters });
   if (paths) {
     paths.colorSpace = THREE.NoColorSpace;
     paths.wrapS = paths.wrapT = THREE.ClampToEdgeWrapping;
@@ -152,7 +157,10 @@ export async function loadArenaModel({ definition, groundSize, bend, onProgress 
     }
     object.material = part === 'glow'
       ? new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color().setScalar(ENVIRONMENT.emitters), toneMapped: false })
-      : new SurfaceMaterial({ detail, clock, clouds, bend, sway: SWAYS[part] }, {
+      : new SurfaceMaterial({
+        detail, clock, clouds, moss, bend, sway: SWAYS[part],
+        ...(look && part === 'grass' && { root: { map: tile, tile: TILE_SIZE, half: halfSize, height: look.grassRoot } }),
+      }, {
         roughness: part in roughness ? roughness[part as keyof typeof roughness] : roughness.default,
         vertexColors: true, flatShading: true, side: THIN_PARTS.includes(part) ? THREE.DoubleSide : THREE.FrontSide,
         ...(COVER_PARTS.includes(part) && { stencilWrite: true, stencilRef: ENEMY_STENCIL, stencilZPass: THREE.ReplaceStencilOp }),
