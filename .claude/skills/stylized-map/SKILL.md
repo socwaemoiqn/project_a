@@ -51,4 +51,6 @@ Lệnh Blender ở bảng lệnh trong `CLAUDE.md`; chép `props.glb`, `shadow.j
 
 ## Kiểm tra
 
+Chụp cả một sân không khai `look` (Hậu sơn cũ, thôn) và so với `main`: sửa vật liệu dùng chung từng làm đen đá ở mọi sân khác.
+
 `npx tsc --noEmit`, `npm run build`, `npm run check:docs`, rồi `npm run playtest -- "đồ hoạ"`, `"sân: đổi qua"`, `"sân: nạp"`, `"môi trường"`. Gửi ảnh trước và sau, tăng version và ghi `CHANGELOG.md`.

@@ -105,7 +105,7 @@ export async function loadArenaModel({ definition, groundSize, bend, onProgress 
   /** Độ đậm, số ô nhiễu trên mỗi đơn vị, và tốc độ trôi. Dùng chung cho mọi vật liệu của sân. */
   const clouds = { value: new THREE.Vector3(0, 1 / (look?.clouds.size ?? 1), look?.clouds.speed ?? 0) };
   /** Mặt sàn: có khai báo vân thì vân nổi, không thì chỉ có ảnh. */
-  const moss = { value: new THREE.Vector4() };
+  const moss = { value: new THREE.Vector4(0, 0, 0, 0) }; // Vector4() mặc định w = 1, tức là phủ kín rêu màu đen.
   if (look) {
     const { r, g, b } = new THREE.Color(look.moss.color);
     moss.value.set(r, g, b, look.moss.amount);

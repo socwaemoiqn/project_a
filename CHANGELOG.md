@@ -8,6 +8,10 @@ Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt N
 
 - [Giao diện] Hậu sơn: nắng ấm hơn, bóng ngả lam, có bóng mây trôi và vũng nước kiểu mới. Mặt sân đá có rêu, cỏ kẽ đá và lá rụng; cỏ, hoa mọc dọc chân tường và chân cột. Va chạm giữ nguyên.
 
+## 0.117.2 - 2026-12-27 23:40 - Sửa mảng đen trên đá ở các sân khác
+
+- [Sửa lỗi] Hậu sơn, Linh Mạch Cổ Đàm và thôn: đá và mái ngói không còn bị phủ mảng đen.
+
 ## 0.117.1 - 2026-12-27 23:02 - Sửa bóng mây thành hình vuông
 
 - [Sửa lỗi] Rừng gần thôn: bóng mây không còn hiện thành các mảng vuông cạnh sắc trên một số máy.
