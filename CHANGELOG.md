@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.117.2 - 2026-12-27 23:40 - Sửa mảng đen trên đá ở các sân khác
+
+- [Sửa lỗi] Hậu sơn, Linh Mạch Cổ Đàm và thôn: đá và mái ngói không còn bị phủ mảng đen.
+
 ## 0.117.1 - 2026-12-27 23:02 - Sửa bóng mây thành hình vuông
 
 - [Sửa lỗi] Rừng gần thôn: bóng mây không còn hiện thành các mảng vuông cạnh sắc trên một số máy.
