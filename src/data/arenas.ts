@@ -208,6 +208,14 @@ export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
     skyColor: 0x16383f,
     sun: { color: 0xdcf4f2, intensity: 2.3, from: [-5, 10, 5.5] },
     ambient: { sky: 0xa8e4ec, ground: 0x35606a, intensity: 1.3 },
+    look: {
+      tint: [1.12, 1.02, 0.94],
+      shadow: { color: 0x0a1838, opacity: 0.45 },
+      clouds: { strength: 0.42, size: 10, speed: 0.6 },
+      grassRoot: 0.26,
+      moss: { color: 0x4a7558, amount: 0 }, // Đầu rồng cũng là vân đá; rêu dựng sẵn trong props.glb
+      paintedWater: true,
+    },
     ground: { floor: 'stone', medallion: 'stone', soil: 'stone', hasPaths: false },
     motes: { color: 0x7df5e6, count: 120, size: 0.3 },
   },
