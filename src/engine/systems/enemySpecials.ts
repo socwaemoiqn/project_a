@@ -1,5 +1,5 @@
 /**
- * @file Cách chạy của từng kiểu đòn riêng: vồ, dậm, toả đạn, bắn thẳng, Huyết Trận; sáu đòn của rồng nằm ở serpentSpecials.ts. Mỗi kiểu lo vùng cảnh báo, lúc tung đòn và tư thế.
+ * @file Cách chạy của từng kiểu đòn riêng: vồ, dậm, toả đạn, bắn thẳng, Huyết Trận, dịch chuyển chém, gọi lôi kiếp; chiêu Tâm ma mượn ở mimicSpecials.ts; sáu đòn của rồng nằm ở serpentSpecials.ts. Mỗi kiểu lo vùng cảnh báo, lúc tung đòn và tư thế.
  * `EnemyAttackSystem` gọi tới; số liệu ở `specials` trong enemies.json. Kiểu đòn mới thì thêm một behavior ở đây.
  */
 import type { EnemySpecial, SpecialKind } from '../../data/enemies';
@@ -9,6 +9,9 @@ import type { ArenaBuilder } from '../sandbox/ArenaBuilder';
 import type { Telegraph, VFXManager } from '../sandbox/VFXManager';
 import type { CombatSystem } from './CombatSystem';
 import type { EnemyBulletSystem } from './EnemyBulletSystem';
+import type { MimicArts } from './MimicArts';
+import { mimic } from './mimicSpecials';
+import type { SkyStrikes } from './SkyStrikes';
 import { coil, dive, guardCrush, orbLink, skyFall, tailSweep } from './serpentSpecials';
 
 export interface SpecialContext {
@@ -17,6 +20,12 @@ export interface SpecialContext {
   combat: CombatSystem;
   vfx: VFXManager;
   bullets: EnemyBulletSystem;
+  /** Thiên lôi dùng chung với Thiên Phạt, cho đòn `thunder`. */
+  strikes: SkyStrikes;
+  /** Hình chiêu của người chơi, cho đòn `mimic`. */
+  mimic: MimicArts;
+  /** Thời gian của frame đang chạy, `AttackSlot` ghi. */
+  dt: number;
   /** Một con vừa bắt đầu lấy đà. */
   onWarning(special: EnemySpecial): void;
   /** Đòn vừa tung ra: bật nhảy, dậm xuống, hoặc xả một loạt đạn. */
@@ -61,6 +70,8 @@ export interface SpecialBehavior<S extends EnemySpecial = EnemySpecial> {
   strike(attack: EnemyAttack, special: S, context: SpecialContext): boolean;
   /** Mỗi frame sau `strike`. @returns như `strike` */
   advance?(attack: EnemyAttack, special: S, context: SpecialContext): boolean;
+  /** Đòn bị thứ bên ngoài ngắt (choáng, định thân, gục): dọn phần hình còn dở. */
+  cancel?(attack: EnemyAttack, special: S, context: SpecialContext): void;
   /** Dáng của quái, cộng thêm vào dáng thường mỗi frame. */
   pose: SpecialPose;
 }
@@ -252,11 +263,108 @@ const barrage: SpecialBehavior<SpecialOf<'barrage'>> = {
   },
 };
 
+/** Hình bóp mỏng lại chừng này khi biến mất, và bung ra trong chừng này giây sau khi hiện. */
+const BLINK_SQUEEZE = 0.95;
+const BLINK_APPEAR = 0.12;
+
+/** Hiện ra bên kia người chơi, nhìn từ chỗ đang đứng, rồi báo vòng chém quanh mình. */
+function appear(attack: EnemyAttack, special: SpecialOf<'blink'>, { player, arena, vfx, onStrike }: SpecialContext): void {
+  const { enemy } = attack;
+  const { position, radius } = enemy;
+  const dx = player.position.x - position.x;
+  const dz = player.position.z - position.z;
+  const length = Math.hypot(dx, dz);
+  const directionX = length > 0.001 ? dx / length : enemy.facing;
+  const directionZ = length > 0.001 ? dz / length : 0;
+  vfx.mistRing(position.x, position.z, radius, 14);
+  position.x = player.position.x + directionX * special.distance;
+  position.z = player.position.z + directionZ * special.distance;
+  arena.resolveCircle(position, radius);
+  enemy.facing = player.position.x >= position.x ? 1 : -1;
+  vfx.mistRing(position.x, position.z, radius, 14);
+  vfx.flashLight(position.x, 1.2, position.z, enemy.definition.color, 8);
+  attack.warnCircle(position.x, position.z, special.radius);
+  // Đặt lại đồng hồ của bước này, để dáng và vòng cảnh báo chạy lại từ đầu.
+  enemy.launch();
+  onStrike(special);
+}
+
+/** Biến mất rồi hiện ra sau lưng người chơi mà chém, `strikes` lần liền. */
+const blink: SpecialBehavior<SpecialOf<'blink'>> = {
+  // Lúc thu người chưa có vòng nào: chỗ hiện ra chỉ chốt khi đã biến mất.
+  warn() {},
+  strike(attack, special, context) {
+    appear(attack, special, context);
+    return false;
+  },
+  advance(attack, special, context) {
+    const { player, combat, vfx } = context;
+    const { enemy } = attack;
+    const warning = attack.warnings[attack.volleys];
+    warning.setProgress(enemy.specialTime / special.fuse);
+    if (enemy.specialTime < special.fuse) return false;
+    warning.hide();
+    attack.volleys++;
+    const { x, z } = warning.mesh.position;
+    const { damage, knockback, radius } = special;
+    vfx.groundSlam(x, z, radius, enemy.definition.color);
+    const dx = player.position.x - x;
+    const dz = player.position.z - z;
+    if (Math.hypot(dx, dz) <= radius + player.preset.radius * 0.5) {
+      combat.hitPlayer({ damage: damage * enemy.damageScale, knockback, directionX: dx || enemy.facing * 0.01, directionZ: dz });
+      // Vừa bị đỡ hoàn hảo và choáng thì đòn đã kết thúc.
+      if (enemy.specialPhase === 'NONE') return true;
+    }
+    if (attack.volleys < special.strikes) {
+      appear(attack, special, context);
+      return false;
+    }
+    enemy.endSpecial();
+    return true;
+  },
+  pose(enemy, _, t) {
+    if (enemy.specialPhase === 'WINDUP') {
+      enemy.squash = -BLINK_SQUEEZE * t * t;
+    } else if (enemy.specialTime < BLINK_APPEAR) {
+      enemy.squash = -BLINK_SQUEEZE * (1 - enemy.specialTime / BLINK_APPEAR);
+    } else {
+      crouch(enemy, 1);
+    }
+  },
+};
+
+/** Giơ tay gọi từng tia thiên lôi xuống chỗ người chơi. */
+const thunder: SpecialBehavior<SpecialOf<'thunder'>> = {
+  // Mỗi tia tự có vòng cảnh báo của `SkyStrikes`.
+  warn() {},
+  strike({ enemy }) {
+    enemy.launch();
+    return false;
+  },
+  advance(attack, special, { player, strikes }) {
+    const { enemy } = attack;
+    const { count, interval, scatter, damage } = special;
+    while (attack.volleys < count && enemy.specialTime >= attack.volleys * interval) {
+      const angle = Math.random() * Math.PI * 2;
+      const offset = attack.volleys === 0 ? 0 : scatter * Math.random();
+      strikes.cast(player.position.x + Math.cos(angle) * offset, player.position.z + Math.sin(angle) * offset, special, damage * enemy.damageScale);
+      attack.volleys++;
+    }
+    if (attack.volleys < count) return false;
+    enemy.endSpecial();
+    return true;
+  },
+  pose(enemy, _, t) {
+    enemy.squash -= 0.12 * Math.min(1, t * 2);
+    enemy.flash = -0.4;
+  },
+};
+
 const clampTo = (limit: number, value: number): number => Math.min(limit, Math.max(-limit, value));
 
 /** Kiểu đòn mới cần một mục ở đây, thiếu thì TypeScript báo lỗi. */
 const BEHAVIORS: { readonly [K in SpecialKind]: SpecialBehavior<SpecialOf<K>> } = {
-  pounce, slam, nova, bolt, barrage, coil, tailSweep, dive, guardCrush, orbLink, skyFall,
+  pounce, slam, nova, bolt, barrage, coil, tailSweep, dive, guardCrush, orbLink, skyFall, blink, thunder, mimic,
 };
 
 export const behaviorOf = (special: EnemySpecial): SpecialBehavior => BEHAVIORS[special.kind] as SpecialBehavior;

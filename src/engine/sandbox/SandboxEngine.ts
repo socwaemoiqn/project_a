@@ -8,7 +8,7 @@ import { ARENAS, type ArenaDefinition } from '../../data/arenas';
 import type { CameraSettings } from '../../data/cameraConfig';
 import { DASH, TIME_SCALE, TRAINING_DUMMY } from '../../data/characterConfig';
 import { DRAGON_PALM, DRAGON_TURNS } from '../../data/dragonPalm';
-import { ENEMIES, HORDE, type BossId } from '../../data/enemies';
+import { ENEMIES, HORDE, type BossId, type MimicSpellId } from '../../data/enemies';
 import { GRAPHICS } from '../../data/graphics';
 import { FILMS, filmSound } from '../../data/films';
 import { NIGHT_FLAG, VILLAGE } from '../../data/story';
@@ -46,6 +46,7 @@ import { CombatSystem, type CombatTarget } from '../systems/CombatSystem';
 import { DifficultySystem } from '../systems/DifficultySystem';
 import { DragonSystem } from '../systems/DragonSystem';
 import { DuelSystem } from '../systems/DuelSystem';
+import { MimicArts } from '../systems/MimicArts';
 import { EnemyAttackSystem } from '../systems/EnemyAttackSystem';
 import { EnemyAuraSystem } from '../systems/EnemyAuraSystem';
 import { EnemyBulletSystem } from '../systems/EnemyBulletSystem';
@@ -96,6 +97,8 @@ const MENU_WARM_UP = 2;
 /** Khi sân đứng yên thì chỉ vẽ lại mỗi chừng này giây, để ảnh tải xong muộn vẫn hiện ra. */
 const FROZEN_RENDER_INTERVAL = 0.5;
 /** Độ cao của chữ báo đóng băng và phản ứng, theo bán kính con quái. */
+/** Độ cao treo tên chiêu trên đầu Tâm ma. */
+const FOE_TITLE_HEIGHT = 3;
 const ELEMENT_WORD_HEIGHT = { base: 0.9, perRadius: 2 } as const;
 const DUMMY_SPAWN = { x: 3.6, z: 0 } as const;
 /** Cạnh ô của lưới tìm hàng xóm, bằng đường kính của quái cỡ vừa. */
@@ -134,6 +137,7 @@ export class SandboxEngine {
   private readonly bullets: EnemyBulletSystem;
   private readonly boss: BossSystem;
   private readonly duel: DuelSystem;
+  private readonly mimicArts: MimicArts;
   private readonly barrier: BossBarrierSystem;
   private readonly champions: ChampionSystem;
   private readonly chests: ChestSystem;
@@ -290,7 +294,7 @@ export class SandboxEngine {
     this.spawner = new SpawnSystem({ player, enemies, grid, arena, camera, fog, difficulty, events, horde });
     this.boss = new BossSystem({ player, enemies, arena, difficulty, events });
     this.barrier = new BossBarrierSystem({ player, arena, events });
-    this.duel = new DuelSystem(bus, this.boss);
+    this.duel = new DuelSystem(bus, this.boss, () => ({ equipped: this.upgrades.loadout, unlocked: this.run.unlocked }));
     this.champions = new ChampionSystem({ enemies, difficulty, spawner: this.spawner, events });
     this.chests = new ChestSystem({ player, arena, vfx, events });
     this.pickups = new PickupSystem({ player, arena, stats, events });
@@ -373,13 +377,18 @@ export class SandboxEngine {
         shake(0.3);
       },
     });
+    this.mimicArts = new MimicArts({ arena, vfx, combat: this.combat, playSound: (name) => audio.play(name), shake });
     const special: SpecialContext = {
       player, arena, vfx,
       combat: this.combat,
       bullets: this.bullets,
-      onWarning: ({ isMajor, kind }) => {
-        if (isMajor) this.audio.play('warning');
-        if (kind === 'guardCrush') bus.emit('boss:crush', {});
+      strikes,
+      mimic: this.mimicArts,
+      dt: 0,
+      onWarning: (warned) => {
+        if (warned.isMajor) this.audio.play('warning');
+        if (warned.kind === 'guardCrush') bus.emit('boss:crush', {});
+        if (warned.kind === 'mimic') this.announceFoe(warned.spell);
       },
       onStrike: (special) => {
         audio.play(special.sound);
@@ -419,7 +428,7 @@ export class SandboxEngine {
     this.boons = new BoonSystem({ player, difficulty, stats: this.statSheet, attacks: this.boonAttacks, summonChampion: () => this.champions.summonExtra() });
     this.systems = [
       // Đứng đầu: về đầu ván thì điểm thẻ phải về 0 trước khi `SpawnSystem` chốt lại độ khó.
-      this.boons, this.barrier, this.spawner, this.duel, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.serpent, frenzy, this.tribulation, this.bullets, this.combat, new AfflictionSystem(enemies, this.combat), this.actions, this.boonAttacks,
+      this.boons, this.barrier, this.spawner, this.duel, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.mimicArts, this.serpent, frenzy, this.tribulation, this.bullets, this.combat, new AfflictionSystem(enemies, this.combat), this.actions, this.boonAttacks,
       this.skills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.spells, this.environment, this.hazards, this.pickups, this.items, this.chests,
     ];
     this.intro = new BossIntro(bus, () => this.input.clearPresses());
@@ -908,6 +917,14 @@ export class SandboxEngine {
   }
 
   /** Báo cho UI chỗ hiện chữ "Đóng băng!", "Độc bạo!" hoặc "Vỡ băng!": ngay trên đầu con quái, với con thân dài là ngay trên chỗ trúng. */
+  /** Tên chiêu Tâm ma vừa mượn, hiện trên đầu nó. */
+  private announceFoe(spell: MimicSpellId): void {
+    const boss = this.boss.current;
+    if (!boss) return;
+    const { x, y } = this.labelPoint.set(boss.position.x, FOE_TITLE_HEIGHT, boss.position.z).project(this.view.camera);
+    this.bus.emit('skill:title', { title: spell, x: (x + 1) / 2, y: (1 - y) / 2, isFoe: true });
+  }
+
   private showElementWord({ position, radius, serpent }: Enemy, word: ElementWord): void {
     const at = serpent?.hitPoint ?? position;
     const { x, y } = this.labelPoint.set(at.x, ELEMENT_WORD_HEIGHT.base + radius * ELEMENT_WORD_HEIGHT.perRadius, at.z).project(this.view.camera);
@@ -926,7 +943,7 @@ export class SandboxEngine {
 
     this.scene.add(
       this.arena.group, this.environment.group, this.hazards.group, this.village.group, this.barrier.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
-      this.skills.object, this.sword.group, this.sword.aimLane.mesh, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.spells.group, this.bullets.mesh, this.pickups.group, this.boonAttacks.group, this.items.group, this.chests.mesh, this.numbers.mesh, this.serpent.group,
+      this.skills.object, this.sword.group, this.sword.aimLane.mesh, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.spells.group, this.mimicArts.group, this.bullets.mesh, this.pickups.group, this.boonAttacks.group, this.items.group, this.chests.mesh, this.numbers.mesh, this.serpent.group,
     );
     this.updateCamera(1);
   }

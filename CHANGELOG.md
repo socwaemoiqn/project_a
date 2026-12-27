@@ -4,9 +4,28 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
-## 0.119.0 - 2026-12-28 00:35 - Linh Mạch Cổ Đàm đẹp hơn
+## 0.121.0 - 2026-12-28 00:55 - Linh Mạch Cổ Đàm đẹp hơn
 
 - [Giao diện] Linh Mạch Cổ Đàm: bóng ngả lam, có bóng mây trôi và vũng nước kiểu mới. Bệ đá có rêu, cỏ kẽ đá và cánh sen rụng; cỏ, hoa mọc dọc gờ bệ và chân cột. Va chạm giữ nguyên.
+
+## 0.120.1 - 2026-12-27 23:56 - Sửa lỗi trận Tâm ma
+
+- [Sửa lỗi] Giữ khoảng cách không còn làm Tâm ma đứng im: ngoài tầm quá 1 giây thì nó chuyển sang đòn khác.
+- [Sửa lỗi] Vòng đỏ của chiêu Tâm ma mượn giữ tới nhịp cuối, không tắt trước lúc mất máu.
+- [Sửa lỗi] Ngắt đòn của Tâm ma thì hình chiêu dở dang biến mất ngay.
+- [Cân bằng] Nửa sau trận, chiêu mượn không còn ra nhanh hơn.
+- [Giao diện] Tên chiêu hiện trên đầu Tâm ma khi nó tung chiêu của người chơi.
+
+## 0.120.0 - 2026-12-27 23:19 - Tâm ma dùng chiêu của ngươi
+
+- [Tính năng] Bóng Tâm ma tung lại chính các chiêu của người chơi, có cảnh báo: hai chiêu đang mang ra nhiều hơn, xen thêm hai chiêu ngẫu nhiên đã mở.
+- [Tính năng] Gồm Nhất Kiếm Trảm, Hoả Xà Thuật, Băng Trùy Thuật, Thanh Đằng Thuật (giữ chân rất ngắn), Trấn Sơn Ấn và Cửu U Trấn Hồn (kéo vào giữa rồi nổ).
+
+## 0.119.0 - 2026-12-27 22:43 - Tâm ma mạnh hơn
+
+- [Cân bằng] Bóng Tâm ma chạy nhanh gần bằng người chơi, nhiều máu hơn, đòn đau hơn và nghỉ ngắn hơn.
+- [Tính năng] Bóng Tâm ma dịch chuyển tức thời ra sau lưng rồi chém, có vòng cảnh báo trước khi chém.
+- [Tính năng] Từ nửa máu, bóng Tâm ma gọi lôi kiếp xuống chỗ người chơi và dịch chuyển chém liền ba lần.
 
 ## 0.118.0 - 2026-12-27 23:35 - Hậu sơn đẹp hơn
 

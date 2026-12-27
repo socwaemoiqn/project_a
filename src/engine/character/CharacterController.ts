@@ -57,6 +57,8 @@ export interface IncomingHit {
    * này giây; đỡ thường thì không mất máu.
    */
   crush?: number;
+  /** Trúng mà không đỡ thì bị giữ chân chừng này giây: không đi và không lướt được, vẫn chém và đỡ được. */
+  root?: number;
   /** Người chơi trúng mà không đỡ thì dính độc, xem `PLAYER_POISON`. */
   poisons?: boolean;
 }
@@ -185,6 +187,8 @@ export class CharacterController {
   private dashBuffer = 0;
   /** Số giây còn lại của cú lướt đang diễn ra. */
   private dashTime = 0;
+  /** Số giây còn bị giữ chân. */
+  private rootTime = 0;
   private dashRest = 0;
   /** Số giây cú lướt còn kéo dài thêm được nếu vẫn giữ phím. */
   private dashStretch = 0;
@@ -379,7 +383,7 @@ export class CharacterController {
     this.animator.reset();
     this.refreshSpecials();
     this.dashRest = this.dashTime = this.dashStretch = this.spiritPause = 0;
-    this.invulnerable = this.wardTime = 0;
+    this.invulnerable = this.wardTime = this.rootTime = 0;
     this.isBlinking = false;
     this.velocity.set(0, 0);
     this.knockback.set(0, 0);
@@ -487,6 +491,11 @@ export class CharacterController {
     }
     if (result === 'BLOCK_IMPACT') this.drainGuard(GUARD.hitCost + hit.damage * GUARD.hitCostPerDamage);
     if (result === 'HIT' && hit.poisons) this.envenom(damage);
+    if (result === 'HIT' && hit.root) {
+      this.rootTime = hit.root;
+      this.dashTime = this.dashStretch = 0;
+      this.velocity.set(0, 0);
+    }
     return result;
   }
 
@@ -620,6 +629,8 @@ export class CharacterController {
       this.forcedMove -= dt;
       if (moveX === 0 && moveZ === 0) moveX = this.facing;
     }
+    this.rootTime = Math.max(0, this.rootTime - dt);
+    if (this.rootTime > 0) moveX = moveZ = 0;
 
     const { state } = this.animator;
     const isTurnLocked = state === 'ATTACK' || state === 'HIT' || state === 'CAST_SKILL';
@@ -734,7 +745,7 @@ export class CharacterController {
   /** Lướt ngắt được đòn chém và thế đỡ, nhưng không ngắt được chiêu và lúc đang trúng đòn. Trận vỡ vẫn lướt được nếu đủ linh lực. */
   private get canDash(): boolean {
     const { state } = this.animator;
-    return this.dashRest === 0 && this.spirit >= this.perks.dashCost && state !== 'HIT' && state !== 'CAST_SKILL';
+    return this.dashRest === 0 && this.rootTime === 0 && this.spirit >= this.perks.dashCost && state !== 'HIT' && state !== 'CAST_SKILL';
   }
 
   /** Lướt theo hướng đang đi, hoặc theo hướng mặt khi đứng yên. */
