@@ -5,9 +5,11 @@
 import type { ReactNode } from 'react';
 import { CHARACTER_PRESETS, type PresetId } from '../data/characterConfig';
 import type { Strings } from '../data/locale';
+import type { ElementSource } from '../data/elements';
 import { SKILLS, type SkillId, type SpecialSkillId } from '../data/skills';
-import type { StatId } from '../data/stats';
+import { STAT_BASE, type StatId } from '../data/stats';
 import type { EngineEvents } from '../engine/core/EventBus';
+import { ElementBadge, ElementEffect } from './ElementBadge';
 import { SPECIAL_NUMBERS, describeSpecial } from './specialInfo';
 import { isGain } from './UpgradeCardBody';
 
@@ -16,13 +18,15 @@ type Values = Progress['stats']['values'];
 
 export type BarAction = SpecialSkillId | 'dash';
 
-/** Khung chung: dòng tên, dòng số liệu và lời mô tả. */
-export function InfoBody({ name, note, numbers, text }: { name: string; note?: string; numbers?: ReactNode; text: string }) {
+/** Khung chung: dòng tên, dòng số liệu và lời mô tả. Có `source` thì hiện thêm hệ của nó và hiệu ứng hệ để lại. */
+export function InfoBody({ name, note, numbers, text, source, strings }: { name: string; note?: string; numbers?: ReactNode; text: string; source?: ElementSource; strings?: Strings }) {
   return (
     <>
       <p className="skill-info-name"><strong>{name}</strong>{note && <span>{note}</span>}</p>
       {numbers && <p className="skill-info-numbers">{numbers}</p>}
+      {source && strings && <ElementBadge source={source} strings={strings} />}
       <p>{text}</p>
+      {source && strings && <ElementEffect source={source} strings={strings} />}
     </>
   );
 }
@@ -43,6 +47,8 @@ export function ActionInfo({ action, preset, values, strings, note }: ActionInfo
   return (
     <InfoBody
       name={name}
+      source={action}
+      strings={strings}
       note={note}
       numbers={<Numbers damage={numbers.damage} cooldown={numbers.cooldown} values={values} strings={strings} />}
       text={describeSpecial(action, strings)}
@@ -59,6 +65,8 @@ export function SkillInfo({ id, progress, strings }: { id: SkillId; progress: Pr
   return (
     <InfoBody
       name={name}
+      source={id}
+      strings={strings}
       note={isUltimate ? strings.ultimate : `${strings.level} ${level}/${levels.length}`}
       numbers={now && <Numbers damage={now.damage} cooldown={now.cooldown} values={progress.stats.values} strings={strings} />}
       text={isUltimate ? text : `${text} ${strings.ultimateWith} ${strings.upgrades[ultimate.passive].name}.`}
@@ -86,8 +94,9 @@ export function Numbers({ damage, cooldown, values, strings }: { damage?: number
 
 /** Tốt hơn gốc thì xanh, tệ hơn thì đỏ, bằng gốc thì giữ màu thường. So có dung sai vì hệ số là số thực. */
 export function toneOf(stat: StatId, value: number): 'gain' | 'loss' | undefined {
-  if (Math.abs(value - 1) < 0.001) return undefined;
-  return isGain(stat, value - 1) ? 'gain' : 'loss';
+  const change = value - STAT_BASE[stat];
+  if (Math.abs(change) < 0.001) return undefined;
+  return isGain(stat, change) ? 'gain' : 'loss';
 }
 
 export function round(value: number, digits: number): number {

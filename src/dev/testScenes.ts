@@ -1,0 +1,79 @@
+/**
+ * @file Các tình huống có sẵn của Phòng thử, mở thẳng bằng địa chỉ `#thu/<mã>`, ví dụ `#thu/dong-bang`.
+ * `TestPanel` đọc và gửi cho engine (`TestRoom`). Làm xong tính năng nào thì thêm một tình huống ở đây để người dùng bấm link là thấy ngay.
+ */
+import { SKILL_IDS, SKILLS } from '../data/skills';
+import type { TestSetup } from '../engine/sandbox/TestRoom';
+
+export interface TestScene {
+  name: string;
+  /** Cần nhìn gì, một câu ngắn. */
+  hint: string;
+  setup: TestSetup;
+}
+
+const BASE: TestSetup = {
+  stage: 'trial', skills: {}, loadout: ['sword', 'bagua'], groups: [], isEndless: true, isStill: true, isImmortal: true, hasWaves: false,
+};
+
+export const TEST_SCENES = {
+  'khac-che': {
+    name: 'Khắc chế', hint: 'Hoả Cầu Thuật khắc Yêu Lang (Kim): số màu hồng, cao hơn 25%. Lên Âm Hồn (Thủy) thì số màu xám, thấp hơn 15%.',
+    setup: { ...BASE, skills: { hoa_cau: 3 }, groups: [{ id: 'yeu_lang', count: 5 }, { id: 'am_hon', count: 5 }, { id: 'thach_ma', count: 2 }] },
+  },
+  'pha-giap': {
+    name: 'Kim: phá giáp', hint: 'Mỗi lần trúng Ngự Kiếm Thuật thêm một tầng, số trên khiên nứt lên tới 5. Mỗi tầng nhận thêm 3% từ mọi đòn, 4 giây không trúng thì hết.',
+    setup: { ...BASE, skills: { ngu_kiem: 4 }, groups: [{ id: 'yeu_lang', count: 6 }, { id: 'thach_ma', count: 3 }] },
+  },
+  doc: {
+    name: 'Mộc: độc', hint: 'Mỗi lần trúng Thanh Liên Trận thêm một tầng độc, số trên đầu lên tới 5. Càng nhiều tầng mất máu càng nhanh.',
+    setup: { ...BASE, skills: { thanh_lien: 5 }, groups: [{ id: 'yeu_lang', count: 6 }, { id: 'thach_ma', count: 3 }] },
+  },
+  choang: {
+    name: 'Thổ: choáng', hint: 'Quái đang chạy tới mà trúng Địa Liệt thì khựng lại, có biểu tượng sao trên đầu. Thạch Vương (tinh anh) không bị.',
+    setup: { ...BASE, skills: { dia_liet: 5 }, isStill: false, groups: [{ id: 'yeu_lang', count: 10 }, { id: 'thach_ma', count: 3 }, { id: 'thach_vuong', count: 1 }] },
+  },
+  'trung-doc': {
+    name: 'Mình trúng độc', hint: 'Để Độc Chu phun trúng: cầu máu hoá xanh và có dòng nhắc. Nhấn Shift để lướt là hết độc.',
+    setup: { ...BASE, isStill: false, groups: [{ id: 'doc_chu', count: 6 }] },
+  },
+  'thieu-dot': {
+    name: 'Hỏa: thiêu đốt', hint: 'Quái trúng Hoả Cầu Thuật thì có biểu tượng lửa trên đầu và mất máu dần trong 2 giây, vẫn đi bình thường.',
+    setup: { ...BASE, skills: { hoa_cau: 3 }, groups: [{ id: 'yeu_lang', count: 6 }, { id: 'thach_ma', count: 2 }] },
+  },
+  'dong-bang': {
+    name: 'Thủy: đóng băng', hint: 'Trúng Tịch Diệt Chỉ lần 1, 2 thì hiện số tầng lạnh, lần 3 thì bị khối băng bọc lại.',
+    setup: { ...BASE, skills: { tich_diet_chi: 3 }, groups: [{ id: 'yeu_lang', count: 6 }, { id: 'am_hon', count: 6 }] },
+  },
+  'hoa-thuy': {
+    name: 'Hỏa và Thủy, quái đuổi theo', hint: 'So quái lạnh, quái cháy và quái thường trong lúc chúng chạy.',
+    setup: { ...BASE, skills: { hoa_cau: 3, phong_luan: 3, tich_diet_chi: 4 }, isStill: false, groups: [{ id: 'yeu_lang', count: 15 }, { id: 'am_hon', count: 25 }, { id: 'thach_ma', count: 3 }] },
+  },
+  'tinh-anh': {
+    name: 'Tinh anh', hint: 'Tinh anh chậm dần nhưng không bao giờ bị đóng băng.',
+    setup: { ...BASE, skills: { phong_luan: 3, tich_diet_chi: 5 }, isStill: false, groups: [{ id: 'lang_vuong', count: 1 }] },
+  },
+  'giao-long': {
+    name: 'Boss rồng', hint: 'Rồng hệ Mộc và Lôi: kiếm (Kim) ra số hồng, Thiên Lôi Phù bị miễn nhiễm. Hiệu ứng nó đang dính hiện ở góc phải dưới thanh máu.',
+    setup: { ...BASE, skills: { ngu_kiem: 4, hoa_cau: 4, thien_loi: 3 }, isStill: false, groups: [{ id: 'thanh_moc_giao_long', count: 1 }] },
+  },
+  'dong-quai': {
+    name: 'Sân kín quái', hint: 'Xem có rối mắt hoặc khựng hình không.',
+    setup: {
+      ...BASE, isStill: false, skills: Object.fromEntries(SKILL_IDS.map((id) => [id, SKILLS[id].levels.length])),
+      groups: [{ id: 'am_hon', count: 150 }, { id: 'yeu_lang', count: 90 }, { id: 'thach_ma', count: 10 }],
+    },
+  },
+  'tu-do': { name: 'Sân trống', hint: 'Tự chọn kỹ năng và thả quái.', setup: BASE },
+} as const satisfies Readonly<Record<string, TestScene>>;
+
+export type TestSceneId = keyof typeof TEST_SCENES;
+export const TEST_SCENE_IDS = Object.keys(TEST_SCENES) as TestSceneId[];
+
+/** Địa chỉ của một tình huống, và mã đọc từ địa chỉ. Mã lạ thì mở sân trống. Null là không vào Phòng thử. */
+export const hashOf = (id: TestSceneId): string => `#thu/${id}`;
+export function sceneFrom(hash: string): TestSceneId | null {
+  const match = /^#\/?thu(?:\/([\w-]*))?$/.exec(hash);
+  if (!match) return null;
+  return TEST_SCENE_IDS.find((id) => id === match[1]) ?? 'tu-do';
+}

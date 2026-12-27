@@ -102,6 +102,8 @@ interface BoltShape {
   range: number;
   /** Bán kính va chạm của một viên. */
   bulletRadius: number;
+  /** Trúng thì người chơi dính độc, xem `PLAYER_POISON`. */
+  poisons?: boolean;
 }
 
 /**
@@ -233,6 +235,8 @@ interface SkyFallShape {
   /** Mỗi lượt, trừ lượt cuối, để lại một vệt sét rộng `trailWidth` giữa làn tới hết đòn, tối đa `SCAR_COUNT` vệt cùng lúc. */
   trailWidth: number;
   trailDamage: number;
+  /** Đứng trên vệt sét, kể cả đang đỡ, thì chừng này giây mới trúng một lần. */
+  trailGap: number;
   /** Vòng nổ của cú đâm cuối, báo trước `crashFuse` giây từ lúc đầu rồng vào làn. */
   crashRadius: number;
   crashFuse: number;
@@ -327,8 +331,8 @@ export interface EnemyDefinition {
   isSteadfast?: boolean;
   /** Thân dài bay lượn: `SerpentFlight` lái, trúng đòn trên cả thân, chỉ cái đầu gây sát thương khi chạm. Đường bay ở serpentDragon.ts. */
   isSerpent?: boolean;
-  /** Không nhận sát thương thuộc các hệ này, xem elements.ts. */
-  immunities?: readonly DamageElement[];
+  /** Thuộc hệ nào: quyết định bị hệ nào khắc và miễn nhiễm hệ nào, xem elements.ts. */
+  elements: readonly DamageElement[];
   /** Bỏ trống là `bossRoar`. */
   roar?: RoarSound;
   /** Khi chen nhau, con nặng hơn đẩy con nhẹ ra. */
@@ -364,7 +368,7 @@ export const SPECIAL = variants<EnemySpecial, 'kind'>('kind', {
     range: positive, bulletRadius: positive,
   }),
   bolt: object<SpecialBase & BoltShape>({
-    ...base, kind: oneOf('bolt'), count, spread: atLeastZero, speed: positive, range: positive, bulletRadius: positive,
+    ...base, kind: oneOf('bolt'), count, spread: atLeastZero, speed: positive, range: positive, bulletRadius: positive, poisons: optional(flag),
   }),
   barrage: object<SpecialBase & BarrageShape>({
     ...base, kind: oneOf('barrage'), count, interval: positive, fuse: positive, radius: positive, scatter: atLeastZero,
@@ -389,7 +393,7 @@ export const SPECIAL = variants<EnemySpecial, 'kind'>('kind', {
   }),
   skyFall: object<SpecialBase & SkyFallShape>({
     ...base, kind: oneOf('skyFall'), passes: count, fuse: positive, quicken: ratio, lock: positive, lastLock: positive, width: positive, speed: positive, lead: atLeastZero,
-    trailWidth: positive, trailDamage: positive, crashRadius: positive, crashFuse: positive, rest: positive,
+    trailWidth: positive, trailDamage: positive, trailGap: positive, crashRadius: positive, crashFuse: positive, rest: positive,
   }),
 });
 
@@ -406,12 +410,12 @@ const ENEMY = object<EnemyDefinition>({
   maxHp: positive, moveSpeed: positive, keepDistance: optional(positive), radius: positive, rank: oneOf(...(Object.keys(RANK_GROWTH) as EnemyRank[])),
   spawn: optional(object<NonNullable<EnemyDefinition['spawn']>>({ from: atLeastZero, share: positive })),
   contactDamage: positive, contactKnockback: atLeastZero, attackInterval: positive, knockbackResistance: ratio,
-  isSteadfast: optional(flag), isSerpent: optional(flag), immunities: optional(listOf(oneOf(...DAMAGE_ELEMENTS))), roar: optional(oneOf(...ROARS)), mass: positive, hover: atLeastZero, glow: ratio, animationFps: positive, color,
+  isSteadfast: optional(flag), isSerpent: optional(flag), elements: listOf(oneOf(...DAMAGE_ELEMENTS)), roar: optional(oneOf(...ROARS)), mass: positive, hover: atLeastZero, glow: ratio, animationFps: positive, color,
   specials: optional(listOf(SPECIAL)), phases: optional(descendingBy('hpRatio', PHASE)),
 });
 
 /** Đọc từ `enemies.json`. Sai khuôn thì ném lỗi ngay khi nạp, nên engine không bao giờ thấy số liệu hỏng. */
-export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = loadData('enemies.json', raw, 3, 'enemies', ENEMY);
+export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = loadData('enemies.json', raw, 4, 'enemies', ENEMY);
 
 export const ENEMY_IDS = Object.keys(ENEMIES) as EnemyId[];
 

@@ -4,7 +4,7 @@
  */
 import type { CharacterPreset } from '../data/characterConfig';
 import type { Strings } from '../data/locale';
-import { STAT_GROUPS, type StatId } from '../data/stats';
+import { STAT_BASE, STAT_GROUPS, type StatId } from '../data/stats';
 import type { EngineEvents } from '../engine/core/EventBus';
 import { IdleSprite } from './IdleSprite';
 import { toneOf } from './SkillInfo';
@@ -25,11 +25,13 @@ interface CharacterSheetProps {
 
 /** Tu luyện tăng các chỉ số này, khớp với `cultivationModifiers`. */
 const CULTIVATED: readonly StatId[] = ['damage', 'maxHp'];
+/** Chưa có nguồn nào tăng, chờ trang bị và cảnh giới sau. */
+const UNRAISED: readonly StatId[] = ['resist', 'recovery'];
 
 export function CharacterSheet({ strings, character, progress, realm, shown, onShow, onCultivate }: CharacterSheetProps) {
   const { values, modifiers } = progress.stats;
   const show = (stat: StatId, ratio: number): string => formatStat(stat, ratio, character);
-  const toneAt = (stat: StatId): string | undefined => (show(stat, values[stat]) === show(stat, 1) ? undefined : toneOf(stat, values[stat]));
+  const toneAt = (stat: StatId): string | undefined => (show(stat, values[stat]) === show(stat, STAT_BASE[stat]) ? undefined : toneOf(stat, values[stat]));
   const lines = modifiers.filter((line) => line.stat === shown);
 
   const column = (side: 'left' | 'right') => (
@@ -68,7 +70,7 @@ export function CharacterSheet({ strings, character, progress, realm, shown, onS
             <p className="stage-lore">{strings.statLines[shown]}</p>
           </div>
           <dl className="stage-facts">
-            <div><dt>{strings.statOriginal}</dt><dd>{show(shown, 1)}</dd></div>
+            <div><dt>{strings.statOriginal}</dt><dd>{show(shown, STAT_BASE[shown])}</dd></div>
             <div><dt>{strings.statNow}</dt><dd data-tone={toneAt(shown)}>{show(shown, values[shown])}</dd></div>
           </dl>
           <section>
@@ -86,7 +88,7 @@ export function CharacterSheet({ strings, character, progress, realm, shown, onS
               {lines.length === 0 && <li><u aria-hidden="true" /><span>{strings.statNoSource}</span></li>}
             </ul>
           </section>
-          <p className="stage-note">{CULTIVATED.includes(shown) ? strings.statRaisedByRealm : strings.statRaisedByPassive}</p>
+          <p className="stage-note">{CULTIVATED.includes(shown) ? strings.statRaisedByRealm : UNRAISED.includes(shown) ? strings.statNotRaisedYet : strings.statRaisedByPassive}</p>
         </div>
         {CULTIVATED.includes(shown) && <button type="button" className="stage-enter" onClick={onCultivate}>{strings.toCultivation}</button>}
       </aside>

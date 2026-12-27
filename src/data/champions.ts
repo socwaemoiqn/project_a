@@ -3,6 +3,7 @@
  * Số liệu ở champions.json, lịch xuất hiện ở `champions` trong stages.ts. `ChampionSystem` thả ra, `Enemy` dùng định nghĩa đã ghép ở đây.
  */
 import raw from './champions.json';
+import { DAMAGE_ELEMENTS, type DamageElement } from './elements';
 import { ENEMIES, MAX_ENEMY_RADIUS, SPECIAL, type EnemyDefinition, type EnemyId, type EnemySpecial } from './enemies';
 import { listOf, loadData, object, oneOf, optional, positive } from '../schema/dataSchema';
 
@@ -19,6 +20,7 @@ interface ChampionSource {
   size: number;
   /** Máu lúc mở màn. Tăng theo màn bằng `RANK_GROWTH.champion`. */
   maxHp: number;
+  elements?: readonly DamageElement[];
   moveSpeed?: number;
   contactDamage?: number;
   /** Nhịp chân. Con to bước dài hơn nên cần chậm lại, không thì chân trượt. */
@@ -36,11 +38,11 @@ export interface ChampionDefinition {
 
 const CHAMPION = object<ChampionSource>({
   base: oneOf(...(Object.keys(ENEMIES) as EnemyId[])), size: positive, maxHp: positive,
-  moveSpeed: optional(positive), contactDamage: optional(positive), animationFps: optional(positive), specials: listOf(SPECIAL),
+  elements: optional(listOf(oneOf(...DAMAGE_ELEMENTS))), moveSpeed: optional(positive), contactDamage: optional(positive), animationFps: optional(positive), specials: listOf(SPECIAL),
 });
 
 /** Tinh anh không khựng và không bị xô đi, vì kỹ năng thường đánh dày sẽ làm nó đứng im. */
-function build({ base, size, maxHp, moveSpeed, contactDamage, animationFps, specials }: ChampionSource): ChampionDefinition {
+function build({ base, size, maxHp, elements, moveSpeed, contactDamage, animationFps, specials }: ChampionSource): ChampionDefinition {
   const origin = ENEMIES[base];
   // To hơn mức này thì việc tìm trong lưới có thể bỏ sót nó.
   if (origin.radius * size > MAX_ENEMY_RADIUS) throw new Error(`Champion based on ${base} is wider than MAX_ENEMY_RADIUS`);
@@ -50,6 +52,7 @@ function build({ base, size, maxHp, moveSpeed, contactDamage, animationFps, spec
     enemy: {
       ...origin,
       maxHp,
+      elements: elements ?? origin.elements,
       moveSpeed: moveSpeed ?? origin.moveSpeed,
       contactDamage: contactDamage ?? origin.contactDamage,
       animationFps: animationFps ?? origin.animationFps,

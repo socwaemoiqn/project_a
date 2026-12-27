@@ -3,7 +3,8 @@
  * Map mới không phải khai báo gì thêm ở đây. `StageDialog`, `VillageHUD` và bảng thắng trong `MenuScreens` dùng.
  */
 import { CHAMPIONS, type ChampionId } from '../data/champions';
-import type { BossId, EnemyId, MinionId } from '../data/enemies';
+import type { DamageElement } from '../data/elements';
+import { ENEMIES, type BossId, type EnemyId, type MinionId } from '../data/enemies';
 import type { Strings } from '../data/locale';
 import { stagesIn } from '../data/regions';
 import { STAGE_IDS, STAGES, type StageId } from '../data/stages';
@@ -39,16 +40,18 @@ export interface Foe {
   portrait: EnemyId;
   name: string;
   text: string;
+  elements: readonly DamageElement[];
 }
 
 /** Mọi thứ phải đánh trong map: quái thường, tinh anh theo thứ tự ra, rồi boss. */
 export function listFoes(stage: StageId, strings: Strings): Foe[] {
   const { enemies, champions, boss } = STAGES[stage];
-  const minion = (id: MinionId): Foe => ({ key: id, kind: 'minion', portrait: id, ...strings.minions[id] });
+  const minion = (id: MinionId): Foe => ({ key: id, kind: 'minion', portrait: id, ...strings.minions[id], elements: ENEMIES[id].elements });
   const champion = (id: ChampionId): Foe => ({
     key: id, kind: 'champion', portrait: CHAMPIONS[id].base, name: strings.champions[id], text: strings.championTexts[id],
+    elements: CHAMPIONS[id].enemy.elements,
   });
-  const chief = (id: BossId): Foe => ({ key: id, kind: 'boss', portrait: id, name: strings.bosses[id].name, text: strings.bosses[id].text });
+  const chief = (id: BossId): Foe => ({ key: id, kind: 'boss', portrait: id, name: strings.bosses[id].name, text: strings.bosses[id].text, elements: ENEMIES[id].elements });
   return [...enemies.map(minion), ...[...new Set(champions.map(({ id }) => id))].map(champion), chief(boss)];
 }
 

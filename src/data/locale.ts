@@ -8,6 +8,7 @@ import type { ChampionId } from './champions';
 import type { ChestTierId } from './chests';
 import type { CultivationPhase } from './cultivation';
 import type { StatGroupId, StatId } from './stats';
+import type { AfflictionKind } from './afflictions';
 import type { DamageElement } from './elements';
 import type { BossId, MinionId } from './enemies';
 import type { RegionId } from './regions';
@@ -87,6 +88,8 @@ export interface Strings {
   statNoSource: string;
   statRaisedByRealm: string;
   statRaisedByPassive: string;
+  /** Chỉ số chưa có thứ gì tăng được. */
+  statNotRaisedYet: string;
   toCultivation: string;
   /** Lời của Tư Đồ Nam ở đầu trang Tu luyện. */
   pearlName: string;
@@ -159,6 +162,20 @@ export interface Strings {
   bosses: Record<BossId, { name: string; title: string; text: string; quote?: string; warning: string; enraged: string; ultimate?: string; lines?: Partial<Record<BossLineId, string>> }>;
   /** Nhãn dưới thanh máu của boss miễn nhiễm một hệ sát thương. */
   immunities: Record<DamageElement, string>;
+  /** Tên hệ trên huy hiệu của kỹ năng. */
+  elements: Record<DamageElement, string>;
+  /** Đứng trước các hệ khắc được một con quái. */
+  weakTo: string;
+  /** Hệ của kỹ năng khắc gì và bị gì khắc. Các chỗ trong ngoặc nhọn được điền từ elements.ts. */
+  countersLine: string;
+  /** Hiện trên cầu máu khi người chơi dính độc. */
+  poisoned: string;
+  /** Hiệu ứng mỗi hệ để lại, một dòng ngắn. Các chỗ trong ngoặc nhọn được điền số từ afflictions.ts. */
+  afflictions: Record<AfflictionKind, string>;
+  /** Tên ngắn của từng hiệu ứng, cho trình đọc màn hình ở khung thông tin boss. */
+  afflictionNames: Record<AfflictionKind, string>;
+  /** Bật lên trên đầu quái vừa bị đóng băng. */
+  frozen: string;
   champions: Record<ChampionId, string>;
   /** Đứng sau tên tinh anh. */
   championAppears: string;
@@ -305,7 +322,7 @@ export interface Strings {
   /** Dạng tối thượng của từng kỹ năng. */
   ultimates: Record<SkillId, { name: string; text: string }>;
   skillStats: Record<SkillStat, string>;
-  passiveStats: Record<PassiveId, string>;
+  passiveStats: Record<StatId, string>;
   /** Hàng kỹ năng và tu vi đang có trong bảng lên cấp. */
   owned: string;
   /** Đứng sau tên món đi kèm khi người chơi đã có nó. */
@@ -415,6 +432,8 @@ const vi: Strings = {
     regen: 'Máu tự hồi mỗi giây trong trận.',
     moveSpeed: 'Quãng đường chạy được mỗi giây.',
     magnet: 'Đứng xa chừng nào thì Linh Khí tự bay về.',
+    resist: 'Tỉ lệ không dính độc và các hiệu ứng xấu khác của địch. Tối đa 50%.',
+    recovery: 'Càng cao thì hiệu ứng xấu trên người càng mau hết. Ở mức 100% thì chỉ còn nửa thời gian.',
   },
   statOriginal: 'Gốc',
   statNow: 'Hiện tại',
@@ -422,6 +441,7 @@ const vi: Strings = {
   statNoSource: 'Chưa có gì cộng thêm',
   statRaisedByRealm: 'Tăng bằng tu luyện ở thôn và thẻ tu vi trong trận.',
   statRaisedByPassive: 'Tăng bằng thẻ tu vi trong trận.',
+  statNotRaisedYet: 'Chưa có thứ gì tăng chỉ số này.',
   toCultivation: 'Tới Tu luyện',
   pearlName: 'Tư Đồ Nam',
   pearlLine: 'Linh Thạch để không cũng chỉ là đá. Đưa đây, lão phu chỉ cho cách nuốt.',
@@ -508,7 +528,23 @@ const vi: Strings = {
       },
       text: 'Cuộn thân siết, quật đuôi, lặn xuống đất rồi vọt lên, và gầm ra sóng chỉ đỡ được chứ không né được. Mất nửa máu thì lao từ chín tầng mây và nhả Long Châu dẫn sét, đánh vỡ Long Châu thì rồng choáng. Miễn nhiễm lôi hệ: Thiên Lôi Phù không có tác dụng.', warning: 'Giao Long Thức Tỉnh!', enraged: 'Giao Long Nổi Giận!', ultimate: 'Cửu Thiên Giáng Long!' },
   },
-  immunities: { lightning: 'Miễn nhiễm lôi hệ' },
+  immunities: {
+    metal: 'Miễn nhiễm kim hệ', wood: 'Miễn nhiễm mộc hệ', water: 'Miễn nhiễm thủy hệ', fire: 'Miễn nhiễm hỏa hệ', earth: 'Miễn nhiễm thổ hệ',
+    lightning: 'Miễn nhiễm lôi hệ', light: 'Miễn nhiễm quang hệ', dark: 'Miễn nhiễm ám hệ',
+  },
+  elements: { metal: 'Kim', wood: 'Mộc', water: 'Thủy', fire: 'Hỏa', earth: 'Thổ', lightning: 'Lôi', light: 'Quang', dark: 'Ám' },
+  weakTo: 'Sợ',
+  countersLine: 'Khắc {beaten}: +{strong}% sát thương. Bị {beater} khắc: -{weak}%.',
+  poisoned: 'Trúng độc! Lướt để giải',
+  afflictions: {
+    sunder: 'Phá giáp: mỗi lần trúng thêm một tầng, tối đa {stacks}. Mỗi tầng làm địch nhận thêm {ratio}% sát thương.',
+    poison: 'Độc: mỗi lần trúng thêm một tầng, tối đa {stacks}. Mỗi tầng gây {ratio}% sát thương mỗi giây.',
+    stun: 'Choáng {seconds} giây. Tinh anh và boss không bị.',
+    burn: 'Thiêu đốt: mất thêm {ratio}% sát thương trong {seconds} giây.',
+    chill: 'Làm chậm: mỗi lần trúng chậm {slow}%, trúng {stacks} lần thì đóng băng {seconds} giây.',
+  },
+  afflictionNames: { sunder: 'Phá giáp', poison: 'Độc', stun: 'Choáng', burn: 'Thiêu đốt', chill: 'Làm chậm' },
+  frozen: 'Đóng băng!',
   champions: { lang_vuong: 'Huyết Lang Vương', thach_vuong: 'Thạch Ma Vương', chu_vuong: 'Độc Chu Vương', hon_vuong: 'U Hồn Vương' },
   championAppears: 'xuất hiện!',
   chestOpening: 'Đang mở rương...',
@@ -689,11 +725,12 @@ const vi: Strings = {
     luyen_hon: { name: 'Toả Hồn', text: 'Hồn phách trói yêu ma lại rồi nổ. Boss và tinh anh vẫn cử động được.' },
   },
   skillStats: {
-    damage: 'Sát thương', cooldown: 'Hồi (giây)', count: 'Số lượng', pierce: 'Xuyên thêm', radius: 'Bán kính', width: 'Bề rộng', burn: 'Thiêu đốt',
+    damage: 'Sát thương', cooldown: 'Hồi (giây)', count: 'Số lượng', pierce: 'Xuyên thêm', radius: 'Bán kính', width: 'Bề rộng', burn: 'Vùng cháy',
     rings: 'Số vòng', echoes: 'Nở thêm', chain: 'Sét nhảy thêm',
   },
   passiveStats: {
     damage: 'Sát thương', moveSpeed: 'Tốc độ chạy', maxHp: 'Máu tối đa', magnet: 'Tầm hút', cooldown: 'Thời gian hồi', regen: 'Hồi máu',
+    resist: 'Kháng bất lợi', recovery: 'Giảm thời gian bất lợi',
   },
   owned: 'Đang có',
   partnerOwned: 'đã có',
@@ -802,6 +839,8 @@ const en: Strings = {
     regen: 'HP restored every second in battle.',
     moveSpeed: 'Distance covered every second.',
     magnet: 'How far away Spirit Qi starts flying to you.',
+    resist: 'Chance to ignore poison and other harmful effects. 50% at most.',
+    recovery: 'The higher it is, the sooner harmful effects wear off. At 100% they last half as long.',
   },
   statOriginal: 'Base',
   statNow: 'Now',
@@ -809,6 +848,7 @@ const en: Strings = {
   statNoSource: 'Nothing adds to it yet',
   statRaisedByRealm: 'Raised by cultivation in the village and passive cards in battle.',
   statRaisedByPassive: 'Raised by passive cards in battle.',
+  statNotRaisedYet: 'Nothing raises this stat yet.',
   toCultivation: 'Go to Cultivation',
   pearlName: 'Situ Nan',
   pearlLine: 'Spirit Stones left idle are only stones. Hand them over and I will show you how to swallow them.',
@@ -895,7 +935,23 @@ const en: Strings = {
       },
       text: 'Coils to crush, sweeps its tail, dives underground and bursts out, and roars a wave you must block, not dodge. At half health it dives from the heavens and spits a lightning orb: shatter the orb to stun it. Immune to lightning: Heavenly Thunder Talisman does nothing.', warning: 'The Flood Dragon awakens!', enraged: 'The Flood Dragon is enraged!', ultimate: 'Ninefold Heaven Descent!' },
   },
-  immunities: { lightning: 'Immune to lightning' },
+  immunities: {
+    metal: 'Immune to metal', wood: 'Immune to wood', water: 'Immune to water', fire: 'Immune to fire', earth: 'Immune to earth',
+    lightning: 'Immune to lightning', light: 'Immune to light', dark: 'Immune to dark',
+  },
+  elements: { metal: 'Metal', wood: 'Wood', water: 'Water', fire: 'Fire', earth: 'Earth', lightning: 'Lightning', light: 'Light', dark: 'Dark' },
+  weakTo: 'Weak to',
+  countersLine: 'Beats {beaten}: +{strong}% damage. Beaten by {beater}: -{weak}%.',
+  poisoned: 'Poisoned! Dash to cure',
+  afflictions: {
+    sunder: 'Sunder: each hit adds a stack, up to {stacks}. Each stack makes the target take {ratio}% more damage.',
+    poison: 'Poison: each hit adds a stack, up to {stacks}. Each stack deals {ratio}% damage per second.',
+    stun: 'Stuns for {seconds} seconds. Champions and bosses are not affected.',
+    burn: 'Burn: {ratio}% extra damage over {seconds} s.',
+    chill: 'Chill: each hit slows by {slow}%, {stacks} hits freeze for {seconds} s.',
+  },
+  afflictionNames: { sunder: 'Sunder', poison: 'Poison', stun: 'Stun', burn: 'Burn', chill: 'Chill' },
+  frozen: 'Frozen!',
   champions: { lang_vuong: 'Blood Wolf King', thach_vuong: 'Stone Fiend King', chu_vuong: 'Venom Spider King', hon_vuong: 'Wraith King' },
   championAppears: 'appears!',
   chestOpening: 'Opening the chest...',
@@ -1076,11 +1132,12 @@ const en: Strings = {
     luyen_hon: { name: 'Soul Lock', text: 'Spirits bind demons, then explode. Bosses and champions can still move.' },
   },
   skillStats: {
-    damage: 'Damage', cooldown: 'Cooldown (s)', count: 'Count', pierce: 'Extra pierce', radius: 'Radius', width: 'Width', burn: 'Burn',
+    damage: 'Damage', cooldown: 'Cooldown (s)', count: 'Count', pierce: 'Extra pierce', radius: 'Radius', width: 'Width', burn: 'Burning ground',
     rings: 'Rings', echoes: 'Extra blooms', chain: 'Extra leaps',
   },
   passiveStats: {
     damage: 'Damage', moveSpeed: 'Move speed', maxHp: 'Max HP', magnet: 'Pull range', cooldown: 'Cooldown', regen: 'HP regen',
+    resist: 'Effect resistance', recovery: 'Effect recovery',
   },
   owned: 'Owned',
   partnerOwned: 'owned',

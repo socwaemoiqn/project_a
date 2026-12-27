@@ -5,23 +5,34 @@
 
 import type { PactId, PassiveId } from './upgrades';
 
-/** Chỉ số của người chơi mà tu vi, cảnh giới, và sau này là trang bị, thay đổi được. Gốc của mỗi chỉ số là 1. */
-export type StatId = 'damage' | 'moveSpeed' | 'maxHp' | 'magnet' | 'cooldown' | 'regen';
+/**
+ * Chỉ số của người chơi mà tu vi, cảnh giới, và sau này là trang bị, thay đổi được. `resist` là tỉ lệ không dính hiệu ứng bất lợi,
+ * `recovery` làm hiệu ứng hết nhanh hơn: thời gian nhân với 1 / (1 + chỉ số).
+ */
+export type StatId = 'damage' | 'moveSpeed' | 'maxHp' | 'magnet' | 'cooldown' | 'regen' | 'resist' | 'recovery';
 
-export const STAT_IDS: readonly StatId[] = ['damage', 'moveSpeed', 'maxHp', 'magnet', 'cooldown', 'regen'];
+export const STAT_IDS: readonly StatId[] = ['damage', 'moveSpeed', 'maxHp', 'magnet', 'cooldown', 'regen', 'resist', 'recovery'];
+
+/** Giá trị khi chưa có nguồn nào. Gốc 1 là hệ số nhân, gốc 0 là phần trăm cộng thêm. */
+export const STAT_BASE: Readonly<Record<StatId, number>> = {
+  damage: 1, moveSpeed: 1, maxHp: 1, magnet: 1, cooldown: 1, regen: 1, resist: 0, recovery: 0,
+};
+
+/** Không vượt quá mức này, dù cộng bao nhiêu nguồn. */
+export const STAT_CAPS: Readonly<Partial<Record<StatId, number>>> = { resist: 0.5, recovery: 1 };
 
 export type StatGroupId = 'attack' | 'defence' | 'utility';
 
 /** Các nhóm ở trang Chỉ số của bảng Nhân vật, và nhóm đứng bên nào của nhân vật. Mỗi chỉ số thuộc đúng một nhóm. */
 export const STAT_GROUPS: readonly { id: StatGroupId; side: 'left' | 'right'; stats: readonly StatId[] }[] = [
   { id: 'attack', side: 'left', stats: ['damage', 'cooldown'] },
-  { id: 'defence', side: 'right', stats: ['maxHp', 'regen'] },
+  { id: 'defence', side: 'right', stats: ['maxHp', 'regen', 'resist', 'recovery'] },
   { id: 'utility', side: 'right', stats: ['moveSpeed', 'magnet'] },
 ];
 
 /**
  * Một dòng thay đổi chỉ số. Mọi `add` của mọi nguồn được cộng trước, rồi mới nhân lần lượt các `multiply`:
- * `(1 + tổng add) * tích multiply`. Số âm ở `add` là giảm.
+ * `(gốc + tổng add) * tích multiply`. Số âm ở `add` là giảm.
  */
 export interface StatModifier {
   stat: StatId;

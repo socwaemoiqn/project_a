@@ -3,7 +3,7 @@
  * Đặt `GameCanvas`, HUD, menu và các bảng lên màn hình, và chuyển `InputManager` của engine cho điều khiển cảm ứng.
  * Panel mới trên màn hình thì thêm ở đây.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { ActionPad } from './components/ActionPad';
 import { BattleBar } from './components/BattleBar';
 import { BattleLines } from './components/BattleLines';
@@ -13,6 +13,7 @@ import { ChestModal } from './components/ChestModal';
 import { CombatOverlay } from './components/CombatOverlay';
 import { DebugPanel } from './components/DebugPanel';
 import { FilmPlayer } from './components/FilmPlayer';
+import { FrozenWords } from './components/FrozenWords';
 import { GameCanvas } from './components/GameCanvas';
 import { GameHUD } from './components/GameHUD';
 import { GameTips } from './components/GameTips';
@@ -32,6 +33,9 @@ import { LOCALES } from './data/locale';
 import { DEFAULT_STAGE } from './data/stages';
 import { EventBus, type EngineEvents } from './engine/core/EventBus';
 import type { InputManager } from './engine/core/InputManager';
+
+/** Phòng thử, chỉ có khi chạy trên máy: bản build không chứa file này. */
+const TestPanel = import.meta.env.DEV ? lazy(() => import('./dev/TestPanel').then((module) => ({ default: module.TestPanel }))) : null;
 
 export function App() {
   const [bus] = useState(() => new EventBus());
@@ -64,6 +68,7 @@ export function App() {
       {isPlaying && (
         <div className="battle-hud">
           <CombatOverlay bus={bus} strings={strings} />
+          <FrozenWords bus={bus} strings={strings} />
           <SkillTitles bus={bus} strings={strings} />
           <StageBar bus={bus} strings={strings} stage={flow.stage} />
           <ProgressHUD bus={bus} strings={strings} />
@@ -89,6 +94,7 @@ export function App() {
       <ChestModal bus={bus} strings={strings} />
       <MenuScreens bus={bus} strings={strings} lang={lang} flow={flow} onFilm={(id, isReplay) => setFilm({ id, isReplay })} />
       {film && <FilmPlayer key={film.id} bus={bus} strings={strings} lang={lang} {...film} hasArrived={film.id === 'prologue' ? isInVillage : isPlaying} onEnd={closeFilm} />}
+      {TestPanel && <Suspense fallback={null}><TestPanel bus={bus} /></Suspense>}
       <LoadingScreen bus={bus} strings={strings} />
     </>
   );

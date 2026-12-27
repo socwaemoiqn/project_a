@@ -254,4 +254,4 @@ export const TRAINING_DUMMY = {
   projectile: { range: 10, radius: 0.35, speed: 13, damage: 12, knockback: 5 },
 } as const;
 
-export const TIME_SCALE = { min: 0.1, max: 1.5, step: 0.05, default: 1 } as const;
+export const TIME_SCALE = { min: 0.1, max: 2, step: 0.05, default: 1 } as const;

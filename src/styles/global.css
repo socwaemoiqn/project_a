@@ -1008,6 +1008,202 @@ svg.skill-badge {
   fill: var(--muted);
 }
 
+/* Huy hiệu hệ của kỹ năng. Màu theo hệ, dùng chung cho mọi nơi hiện nó. */
+[data-element='metal'] { --element: #dfe6f0; }
+[data-element='wood'] { --element: #8fe35a; }
+[data-element='earth'] { --element: #e0ab6b; }
+[data-element='light'] { --element: #fff1a8; }
+[data-element='dark'] { --element: #d08bff; }
+[data-element='lightning'] { --element: #c9b3ff; }
+[data-element='fire'] { --element: #ff9350; }
+[data-element='water'] { --element: #82ccff; }
+
+.element-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: max-content;
+  padding: 1px 10px 2px 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--element);
+  background: var(--pill);
+  border: 1px solid var(--element);
+  border-radius: 999px;
+}
+
+:is(.levelup-card, .skill-info, .skill-pills, .stats-list, .foe-elements) .element-badge {
+  color: var(--element);
+  border-color: var(--element);
+}
+
+:is(.element-badge, .levelup-card .element-badge, .stats-list .element-badge) svg {
+  color: inherit;
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.element-effect,
+.skill-inspector-body .element-effect {
+  margin: 0;
+  padding-left: 8px;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: left;
+  color: var(--element);
+  border-left: 2px solid var(--element);
+}
+
+.skill-inspector-body .element-effect {
+  margin: 2px 0 8px;
+}
+
+.skill-info .element-badge {
+  margin: 3px 0;
+}
+
+.skill-info .element-effect {
+  margin-top: 5px;
+}
+
+/* Hệ của một con quái và hệ khắc nó. */
+.foe-elements {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  align-items: center;
+  margin: 4px 0 0;
+}
+
+.stage-hero figcaption .foe-elements small {
+  margin: 0 0 0 6px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+  background: none;
+  border: 0;
+}
+
+.boss-bar .foe-elements {
+  justify-content: center;
+}
+
+/* Hàng ngay dưới thanh máu của boss: hệ ở giữa, hiệu ứng đang dính ở góc phải. */
+.boss-status {
+  position: relative;
+  min-height: 30px;
+}
+
+/* Màn hẹp thì thanh máu ngắn lại: hệ dạt sang trái để nhường chỗ cho hiệu ứng. */
+@media (width < 1160px) {
+  .boss-bar .foe-elements {
+    justify-content: flex-start;
+  }
+}
+
+.boss-afflictions {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  display: flex;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.boss-afflictions li {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  transition: opacity 0.1s linear;
+}
+
+.boss-afflictions svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Số tầng. */
+.boss-afflictions b {
+  position: absolute;
+  right: -2px;
+  bottom: -4px;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 0 2px #1a0d0f, 0 0 2px #1a0d0f, 0 1px 3px #1a0d0f, 0 0 4px #1a0d0f;
+}
+
+/* Các dấu hệ xếp hàng ở góc hình nhỏ của quái. */
+.foe-list button {
+  position: relative;
+}
+
+.foe-signs {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  display: flex;
+  gap: 1px;
+}
+
+.foe-signs .element-mark,
+.orb-poison .element-mark {
+  position: static;
+}
+
+.foe-signs svg,
+.orb-poison svg {
+  width: 11px;
+  height: 11px;
+  fill: var(--element);
+}
+
+/* Dấu hệ ở góc ô kỹ năng. */
+.element-mark {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  background: rgb(4 16 16 / 88%);
+  border: 1px solid var(--element);
+  border-radius: 50%;
+}
+
+.skill-card .element-mark {
+  top: 5px;
+  left: 6px;
+}
+
+:is(.battle-slot, .skill-card) .element-mark svg {
+  width: 11px;
+  height: 11px;
+  margin: 0;
+  fill: var(--element);
+  opacity: 1;
+}
+
+/* Chữ báo quái vừa bị đóng băng. */
+.frozen-word {
+  position: absolute;
+  margin: 0;
+  white-space: nowrap;
+  font-size: 19px;
+  font-weight: 700;
+  color: #d3f1ff;
+  text-shadow: 0 0 9px rgb(90 180 255 / 85%), 0 1px 0 #0d2a40, 0 0 3px #0d2a40, 0 0 3px #0d2a40;
+  transform: translate(-50%, -100%);
+  animation: skill-title 0.9s ease-out forwards;
+}
+
 /* Kỹ năng này dùng chung tu vi tối thượng với một kỹ năng khác trong bộ. */
 .skill-dot {
   position: absolute;
@@ -5284,6 +5480,31 @@ input[type='range'] {
   --liquid: radial-gradient(circle at 36% 62%, #e8433c, transparent 42%), radial-gradient(circle at 70% 78%, #c8642c, transparent 46%), #8f1420;
 }
 
+/* Dính độc: máu ngả xanh lá, kèm một dòng nhắc cách giải. */
+.orb-hp[data-poisoned] .orb-fill {
+  --surface: #d4ff9a;
+  --liquid: radial-gradient(circle at 36% 62%, #79c83a, transparent 42%), radial-gradient(circle at 70% 78%, #a8432c, transparent 46%), #35601a;
+}
+
+.orb-poison {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  width: max-content;
+  margin: 0;
+  padding: 3px 12px 4px 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #b9f58c;
+  background: var(--pill);
+  border: 1px solid #6fae3f;
+  border-radius: 999px;
+  transform: translateX(-50%);
+}
+
 .orb-guard .orb-fill {
   --surface: #b8ffe4;
   --liquid: radial-gradient(circle at 36% 62%, #37cfa0, transparent 42%), radial-gradient(circle at 70% 78%, #2a9fae, transparent 46%), #0f6b57;
@@ -5899,9 +6120,13 @@ li.battle-slot:not([data-skill]) {
     display: flex;
   }
 
-  /* Nhường chỗ cho tên và thanh máu của boss. */
+  /* Nhường chỗ cho tên, thanh máu, hệ và dòng miễn nhiễm của boss. */
   .battle-hud:has(.boss-bar) .game-tips {
-    top: 160px;
+    top: 194px;
+  }
+
+  .battle-hud:has(.boss-immunity) .game-tips {
+    top: 222px;
   }
 
   /* Bản cảm ứng của những thứ đã có trong `BattleBar` và `StageBar`. */

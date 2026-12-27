@@ -21,6 +21,17 @@ export const SCAR_COUNT = 4;
 export class SerpentScars {
   readonly scars: readonly Scar[] = Array.from({ length: SCAR_COUNT }, () => ({ x: 0, z: 0, dx: 1, dz: 0, length: 0, left: 0 }));
   private next = 0;
+  /** Còn chừng này giây nữa các vệt mới làm đau tiếp. */
+  private rest = 0;
+
+  get canHurt(): boolean {
+    return this.rest === 0;
+  }
+
+  /** Vừa làm đau người chơi: mọi vệt nghỉ, để đứng đỡ trên vệt không bị trúng ở từng khung hình. */
+  pause(seconds: number): void {
+    this.rest = seconds;
+  }
 
   add(x: number, z: number, dx: number, dz: number, length: number): Scar {
     const scar = this.scars[this.next];
@@ -35,6 +46,7 @@ export class SerpentScars {
   }
 
   clear(): void {
+    this.rest = 0;
     for (const scar of this.scars) scar.left = 0;
   }
 
@@ -44,12 +56,8 @@ export class SerpentScars {
   }
 
   advance(dt: number): void {
+    this.rest = Math.max(0, this.rest - dt);
     for (const scar of this.scars) scar.left = Math.max(0, scar.left - dt);
-  }
-
-  /** Vệt mới thứ `age` (0 là mới nhất) còn sáng không. */
-  isLit(age: number): boolean {
-    return age < SCAR_COUNT && this.scars[(this.next - 1 - age + SCAR_COUNT * 2) % SCAR_COUNT].left > 0;
   }
 
   /** Vệt đang chạm vào chỗ này, hoặc null. */

@@ -1,0 +1,141 @@
+/* Bảng điều khiển Phòng thử ở mép trái, chỉ có khi chạy trên máy. Là công cụ nên không theo phong cách UI của game. */
+.test-panel {
+  position: fixed;
+  top: 54px;
+  left: 12px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  width: 288px;
+  max-height: calc(100vh - 230px);
+  font-size: 13px;
+  color: #e9e6da;
+  background: rgb(12 22 26 / 88%);
+  border: 1px solid #48606a;
+  border-radius: 6px;
+}
+
+.test-panel[data-closed] {
+  width: auto;
+}
+
+.test-panel button,
+.test-panel select {
+  min-height: 26px;
+  padding: 2px 7px;
+  font-size: 13px;
+  color: inherit;
+  background: #1c3038;
+  border: 1px solid #48606a;
+  border-radius: 4px;
+}
+
+.test-panel button[aria-pressed='true'] {
+  color: #ffe9a6;
+  background: #2c4c4a;
+  border-color: #c9a552;
+}
+
+.test-panel header {
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+}
+
+.test-panel header button:first-child {
+  flex: 1;
+  font-weight: 700;
+  text-align: left;
+}
+
+.test-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  padding: 2px 8px 10px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.test-body h2 {
+  margin: 7px 0 0;
+  font-size: 12px;
+  color: #a9b8b8;
+}
+
+.test-body p {
+  margin: 0;
+  color: #ffe9a6;
+}
+
+.test-body ul {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.test-body li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px;
+  gap: 4px;
+}
+
+.test-body li > button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow: hidden;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.test-icon {
+  position: relative;
+  display: inline-flex;
+}
+
+.test-icon > svg {
+  width: 20px;
+  height: 20px;
+  fill: var(--skill, currentColor);
+}
+
+.test-icon .element-mark {
+  top: -4px;
+  left: -5px;
+  width: 13px;
+  height: 13px;
+}
+
+.test-icon .element-mark svg {
+  width: 9px;
+  height: 9px;
+  fill: var(--element);
+}
+
+.test-picker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.test-picker span {
+  width: 68px;
+}
+
+.test-picker select {
+  flex: 1;
+  min-width: 0;
+}
+
+.test-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.test-body .test-rule {
+  text-align: left;
+}

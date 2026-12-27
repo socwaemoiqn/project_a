@@ -9,6 +9,7 @@ import { PRACTICE_SLOT_LEVELS, SKILL_BAG_SIZE, SKILL_IDS, SKILLS, SLOTTED_SPECIA
 import type { CollectibleId } from '../data/unlocks';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import { Dialog } from './Dialog';
+import { ElementMark } from './ElementBadge';
 import { CollectibleIcon, isSpecial, nameOfSkill, SkillInspector, type InspectorAction } from './SkillInspector';
 import { Tabs } from './Tabs';
 import { LockIcon } from './TitleAssets';
@@ -158,6 +159,7 @@ export function LoadoutDialog({ bus, strings, kit, isPractice, initialFocus, onC
                   >
                     <CollectibleIcon id={id} />
                     <span>{nameOfSkill(id, strings)}</span>
+                    <ElementMark source={id} strings={strings} />
                     {isShared && <i className="skill-dot" title={strings.sharedPassive} />}
                     {isLocked ? <LockIcon label={strings.locked} /> : isEquipped && <i className="skill-badge" aria-hidden="true">✓</i>}
                   </button>

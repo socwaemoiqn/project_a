@@ -146,11 +146,10 @@ export const PROPS: Readonly<Record<PropId, PropDefinition>> = {
 };
 
 /**
- * Những thứ của sân ảnh hưởng tới trận đánh. `shock`: sét chạm vũng nước, mỗi vũng dính một lần trong `seconds` giây.
+ * Những thứ của sân ảnh hưởng tới trận đánh. `shock`: chiêu hệ Lôi chạm vũng nước, mỗi vũng dính một lần trong `seconds` giây.
  * `spring`: đứng trong `radius` thì cứ `interval` giây hồi `share` máu, hết `total` thì cạn và đầy lại sau `recharge` giây; `basin` là bán kính mặt nước.
  */
 export const HAZARDS = {
-  conductive: ['thien_loi'] as readonly DamageSource[],
   shock: { share: 0.3, majorShare: 0.015, flat: 20, knockback: 1, stun: 0.6, seconds: 0.9 },
   spring: { radius: 1.35, basin: 0.78, share: 0.03, interval: 0.5, total: 0.24, recharge: 45 },
 } as const;

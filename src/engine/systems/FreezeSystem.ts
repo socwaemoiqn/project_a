@@ -139,7 +139,8 @@ export class FreezeSystem implements GameSystem {
     const { enemies: { active }, vfx } = this.context;
     const { x, z } = this.wave.position;
     for (const enemy of active) {
-      if (enemy.isFrozen || !isWithin(enemy, x, z, this.reach)) continue;
+      // Con đang đóng băng vẫn bị giữ đè lên, nếu không nó thoát được cả thời gian đứng yên lẫn phần mất máu.
+      if ((enemy.isFrozen && !enemy.isIced) || !isWithin(enemy, x, z, this.reach)) continue;
       if (!enemy.freeze(FREEZE_SPELL.effects[enemy.definition.rank].seconds)) continue;
       const captive = this.captives[this.count++];
       captive.enemy = enemy;

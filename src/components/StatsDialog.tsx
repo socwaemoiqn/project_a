@@ -6,12 +6,13 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { CHARACTER_PRESETS, type CharacterPreset, type PresetId } from '../data/characterConfig';
 import type { Strings } from '../data/locale';
 import { DEFAULT_LOADOUT, SKILL_IDS, SKILLS, SPECIAL_SLOT_LEVELS, type SkillId } from '../data/skills';
-import { STAT_IDS, type StatId, type StatOrigin } from '../data/stats';
+import { STAT_BASE, STAT_IDS, type StatId, type StatOrigin } from '../data/stats';
 import { TRIBULATION } from '../data/tribulation';
 import { PASSIVE_IDS, PASSIVES, ULTIMATE_PASSIVE_LEVEL } from '../data/upgrades';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import { ActionIcon } from './actionIcons';
 import { Dialog } from './Dialog';
+import { ElementBadge } from './ElementBadge';
 import { SPECIAL_NUMBERS, describeSpecial } from './specialInfo';
 import { Numbers, round, toneOf } from './SkillInfo';
 import { formatRegen, formatStatChange, isGain, pactLines } from './UpgradeCardBody';
@@ -80,6 +81,7 @@ export function StatsDialog({ bus, strings, onClose }: StatsDialogProps) {
                   <li key={id} data-locked={isLocked || undefined} title={describeSpecial(id, strings)}>
                     <ActionIcon id={id} />
                     <strong>{strings[id]}</strong>
+                    <ElementBadge source={id} strings={strings} />
                     <span>
                       {isLocked ? `${strings.unlocksAt} ${unlockLevel}` : <Numbers {...SPECIAL_NUMBERS[id]} values={values} strings={strings} />}
                     </span>
@@ -146,12 +148,12 @@ function StatRow({ stat, character, progress, strings }: { stat: StatId; charact
   const value = values[stat];
   const lines = modifiers.filter((line) => line.stat === stat);
   const show = (ratio: number): string => formatStat(stat, ratio, character);
-  const isChanged = show(value) !== show(1);
+  const isChanged = show(value) !== show(STAT_BASE[stat]);
   return (
     <li data-stat={stat}>
       <strong>{strings.passiveStats[stat]}</strong>
       <span className="stats-value" data-tone={isChanged ? toneOf(stat, value) : undefined}>
-        {isChanged && <i>{show(1)} → </i>}<b>{show(value)}</b>
+        {isChanged && <i>{show(STAT_BASE[stat])} → </i>}<b>{show(value)}</b>
       </span>
       {lines.length > 0 && (
         <div className="stats-origins">
@@ -179,6 +181,7 @@ function SkillRow({ id, progress, strings }: { id: SkillId; progress: Progress; 
     <li data-kind={isUltimate ? 'ultimate' : 'skill'}>
       <UpgradeIcon id={id} />
       <strong>{(isUltimate ? strings.ultimates : strings.upgrades)[id].name}</strong>
+      <ElementBadge source={id} strings={strings} />
       <span>
         {isUltimate ? strings.ultimate : `${strings.level} ${level}/${levels.length}`} · <Numbers {...now} values={progress.stats.values} strings={strings} />
       </span>

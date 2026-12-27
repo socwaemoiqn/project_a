@@ -1,5 +1,5 @@
 /**
- * @file Bộ điều khiển nhân vật: di chuyển, lướt né, đòn chém, chiêu, đỡ đòn, linh lực và cửa nhận sát thương duy nhất (`receiveHit`).
+ * @file Bộ điều khiển nhân vật: di chuyển, lướt né, đòn chém, chiêu, đỡ đòn, linh lực, dính độc và cửa nhận sát thương duy nhất (`receiveHit`).
  * Điều khiển `CharacterAnimator` và rig; nhận ý định từ `InputManager`, chỉ số từ `StatSheet`, và bị `CombatSystem` gọi khi trúng đòn.
  */
 import * as THREE from 'three';
@@ -21,10 +21,12 @@ import { DRAGON_PALM } from '../../data/dragonPalm';
 import { SWORD_STRIKE } from '../../data/swordStrike';
 import { FREEZE_SPELL } from '../../data/freezeSpell';
 import { RAIN_SPELL } from '../../data/rainSpell';
+import { PLAYER_POISON } from '../../data/afflictions';
 import { SPECIAL_SKILL_IDS, type AimedSpecialId, type SpecialSkillId } from '../../data/skills';
 import type { AssetRegistry } from '../core/AssetRegistry';
 import type { CharacterIntent } from '../core/InputManager';
 import { fillRecord } from '../core/records';
+import { DamageOverTime } from '../entities/DamageOverTime';
 import { CharacterAnimator, type CastKind } from './CharacterAnimator';
 import { ModularCharacterRig } from './ModularCharacterRig';
 
@@ -42,23 +44,36 @@ export interface IncomingHit {
   knockback: number;
   /** Sát thương đã chốt, như phần trăm máu: không nhân thêm khi quái đang nhận thêm sát thương. */
   isFixed?: boolean;
+  /** Đòn nhẹ lặp theo nhịp, như vùng cháy trên sàn: không để lại hiệu ứng bất lợi dù nguồn của nó mang hệ, và không làm quái khựng. */
+  noAffliction?: boolean;
+  /** Sát thương dư âm, như máu mất dần vì cháy: không khựng, không nháy, không hiện số, và cũng không để lại hiệu ứng. */
+  isLingering?: boolean;
   /**
    * Đòn không né được: bất tử nhờ lướt hay dịch chuyển cũng trúng, chỉ đỡ hoàn hảo mới thoát. Không thì cạn linh lực và choáng chừng
    * này giây; đỡ thường thì không mất máu.
    */
   crush?: number;
+  /** Người chơi trúng mà không đỡ thì dính độc, xem `PLAYER_POISON`. */
+  poisons?: boolean;
 }
 
 /** `PERFECT_BLOCK` là đỡ đúng lúc vừa dựng trận; animation vẫn là BLOCK_IMPACT. `CRUSHED` là trúng đòn có `crush` mà không đỡ hoàn hảo. */
 export type HitResult = 'HIT' | 'CRUSHED' | 'BLOCK_IMPACT' | 'PERFECT_BLOCK' | 'IGNORED';
 
-/** Hệ số nhân lấy từ `StatSheet`, gốc là 1. Bên ngoài giữ object này và gọi `refreshModifiers` sau khi đổi. */
+/** Hệ số lấy từ `StatSheet`. Bên ngoài giữ object này và gọi `refreshModifiers` sau khi đổi. */
 export interface CharacterModifiers {
   readonly moveSpeed: number;
   readonly maxHp: number;
   readonly cooldown: number;
   readonly regen: number;
+  /** Tỉ lệ không dính hiệu ứng bất lợi, 0..1. */
+  readonly resist: number;
+  /** Hiệu ứng bất lợi chỉ còn 1 / (1 + chỉ số) thời gian. */
+  readonly recovery: number;
 }
+
+/** Vừa dính độc, vừa mất máu một nhịp, hoặc vừa hết độc. */
+export type PoisonEvent = 'start' | 'tick' | 'end';
 
 /** Các phản ứng phía game. Engine nối chúng với VFX, âm thanh, camera và UI. */
 export interface CharacterHooks {
@@ -86,6 +101,7 @@ export interface CharacterHooks {
   onHpChange(hp: number, maxHp: number): void;
   /** `damage` là sát thương thật sau khi trừ phần đỡ được. */
   onHit(result: Exclude<HitResult, 'IGNORED'>, hit: IncomingHit, damage: number): void;
+  onPoison(event: PoisonEvent): void;
   /** Linh lực vừa cạn, trận hộ thân vỡ. */
   onGuardBreak(): void;
   /** Vừa cạn máu. Từ đây không nhận sát thương và không hồi máu nữa, cho tới khi `setPreset`. */
@@ -128,6 +144,8 @@ export class CharacterController {
   private lastMaxHp: number;
   /** Phần máu tự hồi chưa đủ 1, để máu chỉ đổi theo từng điểm chứ không theo từng frame. */
   private regenerated = 0;
+  private readonly poison = new DamageOverTime();
+  private readonly poisonHit: IncomingHit = { damage: 0, directionX: 0, directionZ: 0, knockback: 0, isLingering: true };
   private invulnerable = 0;
   private attackBuffer = 0;
   /** Lần nhấn phím chiêu còn được nhớ trong chừng này giây. */
@@ -325,6 +343,7 @@ export class CharacterController {
     this.velocity.set(0, 0);
     this.knockback.set(0, 0);
     this.refillGuard();
+    this.curePoison();
     this.regenerated = 0;
     this.lastMaxHp = this.maxHp;
     this.setHp(this.maxHp);
@@ -379,6 +398,7 @@ export class CharacterController {
   /** Áp một đòn đánh lên nhân vật này. Đây là cửa vào duy nhất của mọi sát thương. */
   receiveHit(hit: IncomingHit): HitResult {
     if (this.isDead) return 'IGNORED';
+    if (hit.isLingering) return this.drainHp(hit.damage);
     if (hit.crush) {
       if (this.animator.state !== 'BLOCK' || this.blockAge > GUARD.perfectWindow) return this.crush(hit, hit.crush);
     } else if (this.invulnerable > 0 || this.isBlinking) {
@@ -403,13 +423,50 @@ export class CharacterController {
     this.setHp(next > 0 ? next : this.isImmortal ? this.maxHp : 0);
     this.hooks.onHit(result, hit, damage);
     if (this.isDead) {
+      this.curePoison();
       // Ngã xuống thì chiêu đang vận cũng phải dừng, để không tung ra sau khi chết.
       if (isArmored) this.animator.takeHit();
       this.hooks.onDeath();
       return result;
     }
     if (result === 'BLOCK_IMPACT') this.drainGuard(GUARD.hitCost + hit.damage * GUARD.hitCostPerDamage);
+    if (result === 'HIT' && hit.poisons) this.envenom(damage);
     return result;
+  }
+
+  /** Mất máu dần: không khựng, không ngắt chiêu, không cho bất tử, và luôn chừa lại một chút máu. */
+  private drainHp(damage: number): HitResult {
+    const lost = Math.min(damage, this.hp - 1);
+    if (lost <= 0) return 'IGNORED';
+    this.setHp(this.hp - lost);
+    return 'HIT';
+  }
+
+  /** Đòn yếu hơn không thay được độc đang có. */
+  private envenom(damage: number): void {
+    const { resist, recovery } = this.modifiers;
+    if (resist > 0 && Math.random() < resist) return;
+    const { ratio, seconds, interval } = PLAYER_POISON;
+    const each = (damage * ratio * interval) / seconds;
+    const wasActive = this.poison.isActive;
+    if (wasActive && each < this.poison.damage) return;
+    this.poison.start(each, seconds / (1 + recovery), interval);
+    if (!wasActive) this.hooks.onPoison('start');
+  }
+
+  /** Lướt, chết, hoặc về đầu ván thì hết độc. */
+  private curePoison(): void {
+    if (!this.poison.isActive) return;
+    this.poison.clear();
+    this.hooks.onPoison('end');
+  }
+
+  private updatePoison(dt: number): void {
+    // Đang dịch chuyển trong trận bát quái thì không mất máu vì bất cứ thứ gì.
+    if (!this.poison.isActive || this.isBlinking) return;
+    this.poisonHit.damage = this.poison.advance(dt);
+    if (this.poisonHit.damage > 0 && this.receiveHit(this.poisonHit) === 'HIT') this.hooks.onPoison('tick');
+    if (!this.poison.isActive) this.hooks.onPoison('end');
   }
 
   /** Trúng đòn không né được: cạn linh lực và choáng. Bất tử tới hết choáng, để không mất thêm máu lúc không làm gì được. */
@@ -428,8 +485,10 @@ export class CharacterController {
     const next = this.hp - damage;
     this.setHp(next > 0 ? next : this.isImmortal ? this.maxHp : 0);
     this.hooks.onHit('CRUSHED', hit, damage);
-    if (this.isDead) this.hooks.onDeath();
-    else this.drainGuard(GUARD.max);
+    if (this.isDead) {
+      this.curePoison();
+      this.hooks.onDeath();
+    } else this.drainGuard(GUARD.max);
     return 'CRUSHED';
   }
 
@@ -479,6 +538,7 @@ export class CharacterController {
     this.invulnerable = Math.max(0, this.invulnerable - dt);
     for (const id of SPECIAL_SKILL_IDS) this.rests[id] = Math.max(0, this.rests[id] - dt);
     this.dashRest = Math.max(0, this.dashRest - dt);
+    this.updatePoison(dt);
     this.regenerate(dt);
     this.updateGuard(dt);
     this.readActions(dt);
@@ -599,6 +659,7 @@ export class CharacterController {
     this.spiritPause = GUARD.regenDelay;
     this.invulnerable = Math.max(this.invulnerable, DASH.invulnerable);
     this.knockback.set(0, 0);
+    this.curePoison();
     this.hooks.onDash();
   }
 

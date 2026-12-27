@@ -1,6 +1,6 @@
 /**
  * @file Luồng của một ván: menu, thôn, chơi, tạm dừng, chọn thẻ lên cấp, mở rương, thắng, thua, kỷ lục, Linh Thạch, mốc mở kỹ năng và chơi lại.
- * Cũng giữ bộ kỹ năng mang theo (ải Luyện tập có bộ riêng) và việc tu luyện ở thôn.
+ * Cũng giữ bộ kỹ năng mang theo (ải Luyện tập và Phòng thử có bộ riêng) và việc tu luyện ở thôn.
  * `SandboxEngine` gọi theo lệnh từ UI và hỏi `isFrozen` để dừng mô phỏng. Báo ra UI qua `EventBus`, lưu kỷ lục qua `SaveStore`.
  */
 import { DEFAULT_PRESET, SELECTABLE_PRESETS, type PresetId } from '../../data/characterConfig';
@@ -93,6 +93,8 @@ export class RunFlow {
   private chosenSkills: readonly SkillId[] | null;
   /** Bộ của ải Luyện tập: chọn được cả thứ chưa mở, không lưu. */
   private practice: SkillKit = { loadout: DEFAULT_LOADOUT, skills: SKILL_IDS };
+  /** Hai chiêu của Phòng thử. Khác null là đang ở đó: không ghi gì vào ô lưu, không lên cấp và không tính tu luyện. */
+  private testLoadout: SpecialLoadout | null = null;
   /** Linh Thạch đã cộng trong ván này. */
   private earned = 0;
   private milestones: readonly MilestoneId[];
@@ -139,7 +141,10 @@ export class RunFlow {
   }
   /** Ván này có được tính kỷ lục, Linh Thạch và mốc mở khoá không. */
   private get isCounted(): boolean {
-    return !this.isAssisted && !this.isPractice;
+    return !this.isAssisted && !this.isPractice && !this.isTesting;
+  }
+  get isTesting(): boolean {
+    return this.testLoadout !== null;
   }
   /** Đang ở trong ải Luyện tập. Ở menu và ở thôn thì không, dù ải đó đang được chọn. */
   private get isPractice(): boolean {
@@ -181,7 +186,7 @@ export class RunFlow {
     // Phải là PLAYING trước, vì ở menu và ở thôn thì bộ của ải Luyện tập không được dùng.
     this.currentPhase = 'PLAYING';
     this.refreshLoadout();
-    saves.rememberChoice(saves.activeSlot, { preset, stage, loadout: this.chosenLoadout, skills: this.chosenSkills });
+    if (!this.isTesting) saves.rememberChoice(saves.activeSlot, { preset, stage, loadout: this.chosenLoadout, skills: this.chosenSkills });
     this.applyCultivation(); // Tab khác có thể vừa tu luyện trong cùng ô lưu.
     this.emitSave();
     difficulty.load(STAGES[stage]);
@@ -230,6 +235,15 @@ export class RunFlow {
     if (isPractice) this.practice = { ...this.practice, skills: fitSkills(skills, ALL_COLLECTIBLES, SKILL_IDS.length) };
     else this.chosenSkills = fitSkills(skills, listUnlocked(this.milestones), SKILL_BAG_SIZE);
     this.refreshLoadout();
+  }
+
+  /** Vào Phòng thử, hoặc đổi hai chiêu của nó ngay giữa ván. Null là rời đi: ải đang chọn về lại đúng ải trong ô lưu. */
+  setTestLoadout(loadout: SpecialLoadout | null): void {
+    if (this.isTesting && !loadout) this.currentStage = loadChoice(this.context.saves).stage;
+    if (loadout) this.isInStory = false;
+    this.testLoadout = loadout;
+    this.refreshLoadout();
+    this.applyCultivation();
   }
 
   /** Trả Linh Thạch để lên một bậc tu luyện. Không đủ tiền hoặc đã tới bậc cuối thì không có gì xảy ra. */
@@ -404,7 +418,9 @@ export class RunFlow {
   /** Bỏ những gì còn khoá, rồi đưa bộ vào ván. Phím bấm và luật mở khoá phải luôn dùng chung một bộ. */
   private applyLoadout(): void {
     const { upgrades, input } = this.context;
-    const { isPractice, practice } = this;
+    const { testLoadout } = this;
+    const isPractice = this.isPractice || testLoadout !== null;
+    const practice = testLoadout ? { loadout: testLoadout, skills: SKILL_IDS } : this.practice;
     const unlocked = listUnlocked(this.milestones);
     this.chosenLoadout = fitLoadout(this.chosenLoadout, unlocked);
     upgrades.loadout = isPractice ? practice.loadout : this.chosenLoadout;
@@ -416,7 +432,8 @@ export class RunFlow {
   /** Đưa cảnh giới của ô đang dùng vào bảng chỉ số. */
   private applyCultivation(): void {
     const { saves, stats, player } = this.context;
-    stats.set('cultivation', cultivationModifiers(describeCultivation(saves.loadSlot(saves.activeSlot)?.cultivation ?? 0)));
+    const step = this.isTesting ? 0 : saves.loadSlot(saves.activeSlot)?.cultivation ?? 0;
+    stats.set('cultivation', cultivationModifiers(describeCultivation(step)));
     player.refreshModifiers();
   }
 
@@ -492,6 +509,7 @@ export class RunFlow {
   }
 
   private addXp(xp: number): void {
+    if (this.isTesting) return; // Bảng thẻ hiện lên sẽ cắt ngang lúc thử.
     const { upgrades, events } = this.context;
     const { level } = upgrades;
     upgrades.addXp(xp);

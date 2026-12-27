@@ -1,5 +1,5 @@
 /**
- * @file Phần ruột của một thẻ nâng cấp: hình, tên, cấp, mô tả và các chỉ số thay đổi.
+ * @file Phần ruột của một thẻ nâng cấp: hình, tên, cấp, hệ, mô tả và các chỉ số thay đổi.
  * Dùng chung cho `LevelUpModal` và `ChestModal`; `StatsDialog` dùng lại cách ghi chỉ số. Khung thẻ là `.levelup-card` trong global.css.
  */
 import type { Strings, SkillStat } from '../data/locale';
@@ -7,6 +7,7 @@ import { HP_REGEN } from '../data/characterConfig';
 import { SKILLS } from '../data/skills';
 import type { StatId } from '../data/stats';
 import { PACTS, PASSIVES, type PactId, type UpgradeChoice } from '../data/upgrades';
+import { ElementBadge, ElementEffect } from './ElementBadge';
 import { UpgradeIcon } from './upgradeIcons';
 
 /** Một chỉ số trên thẻ. `from` chỉ có khi đang nâng cấp thứ đã có. */
@@ -29,7 +30,9 @@ export function UpgradeCardBody({ choice, strings }: { choice: UpgradeChoice; st
       <UpgradeIcon id={choice.id} />
       <strong>{name}</strong>
       <em>{choice.kind === 'pact' ? strings.pact : isUltimate ? strings.ultimate : choice.level === 1 ? strings.newUpgrade : `${strings.level} ${choice.level - 1} → ${choice.level}`}</em>
+      {choice.kind === 'skill' && <ElementBadge source={choice.id} strings={strings} />}
       <span>{text}</span>
+      {choice.kind === 'skill' && <ElementEffect source={choice.id} strings={strings} />}
       <ul>
         {describe(choice, strings).map(({ label, from, to, tone }) => (
           <li key={label} data-tone={tone}>{label} <b>{from !== undefined && <i>{from} → </i>}{to}</b></li>

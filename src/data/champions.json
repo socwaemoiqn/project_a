@@ -3,6 +3,7 @@
   "champions": {
     "lang_vuong": {
       "base": "yeu_lang",
+      "elements": ["fire"],
       "size": 1.6,
       "animationFps": 8.5,
       "maxHp": 220,
@@ -61,6 +62,7 @@
       "specials": [
         {
           "kind": "bolt",
+          "poisons": true,
           "isMajor": true,
           "sound": "spit",
           "shake": 0.15,

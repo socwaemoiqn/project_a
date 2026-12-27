@@ -4,6 +4,63 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.96.0 - 2026-12-27 12:52 - Hiệu ứng của boss nằm trên khung thông tin
+
+- [Giao diện] Biểu tượng hiệu ứng của boss chuyển lên khung thông tin boss, hiện đủ mọi hiệu ứng đang dính kèm số tầng.
+- [Giao diện] Bỏ biểu tượng hiệu ứng trên sân của mọi boss, và bọt độc, vết nứt giáp chạy theo thân rồng.
+
+## 0.95.3 - 2026-12-27 12:42 - Cửu Thiên Giáng Long còn 5 lượt bay
+
+- [Cân bằng] Cửu Thiên Giáng Long: giảm từ 9 xuống 5 lượt bay, lượt thứ năm là cú đâm xuống và nổ.
+
+## 0.95.2 - 2026-12-27 12:38 - Làn đỏ tắt khi rồng lao ra
+
+- [Giao diện] Cửu Thiên Giáng Long: làn đỏ chỉ báo trước lúc rồng chưa ra, rồng vừa lao ra là tắt.
+
+## 0.95.1 - 2026-12-27 12:33 - Bỏ khung đỏ của vệt sét
+
+- [Giao diện] Vệt sét của Cửu Thiên Giáng Long không còn khung đỏ bao quanh, chỉ còn tia sét. Giẫm vào vẫn mất máu như cũ.
+
+## 0.95.0 - 2026-12-27 12:05 - Chỉnh ngũ hành theo góp ý
+
+- [Sửa lỗi] Đứng đỡ trên vệt sét của Cửu Thiên Giáng Long không còn bị trúng liên tục và giật máy: mỗi 0,8 giây chỉ trúng một lần.
+- [Sửa lỗi] Mẹo chơi không còn nằm đè lên hệ và dòng miễn nhiễm của boss.
+- [Cân bằng] Phá giáp có nhiều tầng: mỗi lần trúng thêm 3% sát thương nhận vào, tối đa 5 tầng.
+- [Cân bằng] Thiêu đốt giảm từ 40% xuống 25% sát thương của đòn. Vùng cháy trên sàn không còn làm yêu ma khựng lại.
+- [Cân bằng] Choáng của hệ Thổ tăng từ 0,35 lên 0,45 giây.
+- [Cân bằng] Yêu ma có thể kháng hiệu ứng của hệ: quái thường 15%, Thạch Ma 25%, tinh anh 35%, boss 50%. Sát thương của đòn vẫn đủ.
+- [Giao diện] Bỏ hình lửa và sao trên thân yêu ma, chỉ còn biểu tượng trên đầu.
+- [Tài liệu] Cập nhật CLAUDE.md, kế hoạch Phase 6D và trang dev.
+
+## 0.94.0 - 2026-12-27 11:35 - Ngũ hành đợt 2: đủ năm hệ và khắc chế
+
+- [Tính năng] Hệ Kim phá giáp: địch nhận thêm 12% sát thương trong 4 giây. Hệ Mộc gây độc, cộng dồn 5 tầng. Hệ Thổ làm choáng 0,35 giây, tinh anh và boss không bị.
+- [Tính năng] Yêu ma có hệ. Kim khắc Mộc, Mộc khắc Thổ, Thổ khắc Thủy, Thủy khắc Hỏa, Hỏa khắc Kim: đánh con bị khắc thêm 25% sát thương, đánh con khắc lại mình bớt 15%.
+- [Tính năng] Độc Chu phun trúng thì bạn dính độc, mất máu dần. Lướt là giải.
+- [Tính năng] Giáng Long Chưởng cũng dẫn điện qua nước.
+- [Cân bằng] Phá giáp và Hoán Vũ cộng lại làm địch đau hơn tối đa 30%.
+- [Giao diện] Bảng Chọn Ải và thanh máu boss ghi hệ của yêu ma và nó sợ hệ gì. Bảng chỉ số và kỹ năng đặc biệt có huy hiệu hệ.
+- [Giao diện] Số sát thương màu hồng khi khắc, màu xám khi bị khắc.
+- [Giao diện] Thêm hai chỉ số Kháng bất lợi và Giảm thời gian bất lợi. Chưa có thứ gì tăng được chúng.
+- [Công cụ dev] Phòng thử thêm năm tình huống: khắc chế, phá giáp, độc, choáng, mình trúng độc.
+- [Tài liệu] Cập nhật CLAUDE.md, kế hoạch Phase 6D và trang dev.
+
+## 0.93.0 - 2026-12-27 11:06 - Nhìn ra ngũ hành, và Phòng thử
+
+- [Giao diện] Kỹ năng thuộc hệ nào thì có huy hiệu hệ đó ở thẻ lên cấp, bảng chọn kỹ năng và ô kỹ năng trong trận, kèm một dòng nói rõ hiệu ứng.
+- [Giao diện] Yêu ma đang cháy có lửa bốc trên thân, yêu ma đóng băng bị khối băng bọc lại và hiện chữ "Đóng băng!".
+- [Giao diện] Biểu tượng trên đầu yêu ma to hơn, biểu tượng lạnh có số lần đã trúng.
+- [Công cụ dev] Phòng thử: chạy trên máy, mở địa chỉ `#thu/dong-bang` là vào thẳng tình huống. Bảng bên trái bật tắt kỹ năng và cấp, đổi chiêu, thả quái, đổi luật, tốc độ và làm lại bằng phím T. Không ghi vào ô lưu và không có trong bản đưa lên web.
+- [Tài liệu] Cập nhật CLAUDE.md, kế hoạch Phase 6D và trang dev.
+
+## 0.92.0 - 2026-12-27 10:41 - Ngũ hành đợt 1: Hỏa và Thủy
+
+- [Tính năng] Hoả Cầu Thuật và Phong Hoả Luân thuộc hệ Hỏa: yêu ma trúng đòn bị thiêu đốt, mất thêm 40% sát thương của đòn trong 2 giây.
+- [Tính năng] Tịch Diệt Chỉ thuộc hệ Thủy: mỗi lần trúng làm chậm 15%, trúng ba lần thì đóng băng 1 giây. Tinh anh chỉ bị chậm, boss chậm tối đa 10%.
+- [Giao diện] Yêu ma đang cháy hoặc bị lạnh thì ám màu nhẹ và có biểu tượng nhỏ trên đầu.
+- [Giao diện] Dòng "Thiêu đốt" trên thẻ Hoả Cầu Thuật đổi thành "Vùng cháy", để không lẫn với hiệu ứng mới.
+- [Tài liệu] Thêm afflictions.ts, cập nhật kế hoạch Phase 6D và trang dev.
+
 ## 0.91.2 - 2026-12-27 00:48 - Tranh thật cho phim Linh Mạch Cổ Đàm
 
 - [Giao diện] Phim giới thiệu Linh Mạch Cổ Đàm dùng tranh vẽ thay cho ảnh tạm.

@@ -477,6 +477,8 @@ export const skyFall: SpecialBehavior<SpecialOf<'skyFall'>> = {
       }
       if (left > 0) return false;
       lane.setFlash(0);
+      // Rồng ra rồi thì chính thân nó là thứ phải né, làn đỏ chỉ làm rối.
+      lane.hide();
       attack.volleys++;
       attack.hasHit = false;
       onStrike(special);
@@ -495,7 +497,7 @@ export const skyFall: SpecialBehavior<SpecialOf<'skyFall'>> = {
     if (!isLast) {
       if (!serpent.isRunDone) return false;
       attack.volleys++;
-      leaveScar(attack, special, lane);
+      leaveScar(attack, lane);
       startLane(attack, special, context);
       return false;
     }
@@ -513,8 +515,8 @@ export const skyFall: SpecialBehavior<SpecialOf<'skyFall'>> = {
   pose,
 };
 
-/** Đổi làn đỏ vừa lao qua thành vệt sét hẹp nằm giữa làn. */
-function leaveScar({ enemy }: EnemyAttack, { trailWidth }: SpecialOf<'skyFall'>, lane: Telegraph): void {
+/** Để lại vệt sét nằm giữa làn vừa lao qua. Chỉ có tia sét, không có khung đỏ. */
+function leaveScar({ enemy }: EnemyAttack, lane: Telegraph): void {
   if (!enemy.serpent) return;
   const { aimX, aimZ } = enemy;
   const { x, z } = lane.mesh.position;
@@ -522,24 +524,20 @@ function leaveScar({ enemy }: EnemyAttack, { trailWidth }: SpecialOf<'skyFall'>,
   const fromX = x - (aimX * length) / 2;
   const fromZ = z - (aimZ * length) / 2;
   enemy.serpent.scars.add(fromX, fromZ, aimX, aimZ, length);
-  lane.showLane(fromX, fromZ, aimX, aimZ, length, trailWidth);
-  // Từ đây là chỗ giẫm vào mất máu chứ không còn là cảnh báo, nên luôn hiện dù người chơi tắt cảnh báo của boss.
-  lane.setBoss(false);
-  lane.setProgress(1);
 }
 
-/** Người chơi giẫm vào vệt sét thì trúng, bị hất sang bên. Vệt đã tắt thì cất vạch đỏ của nó. */
-function touchScar({ enemy, volleys, warnings }: EnemyAttack, { trailWidth, trailDamage, knockback }: SpecialOf<'skyFall'>, { player, combat }: SpecialContext): void {
+/** Người chơi giẫm vào vệt sét thì trúng, bị hất sang bên. */
+function touchScar({ enemy }: EnemyAttack, { trailWidth, trailDamage, trailGap, knockback }: SpecialOf<'skyFall'>, { player, combat }: SpecialContext): void {
   if (!enemy.serpent) return;
   const { scars } = enemy.serpent;
-  // Các làn từ đầu tới lượt vừa rồi đã thành vệt, và vệt mới nhất nằm ở cuối.
-  const done = volleys >> 1;
-  for (let i = 0; i < done; i++) if (!scars.isLit(done - 1 - i)) warnings[i].hide();
+  if (!scars.canHurt) return;
   const { x, z } = player.position;
   const scar = scars.find(x, z, trailWidth / 2 + player.preset.radius * 0.5);
   if (!scar) return;
   const side = (z - scar.z) * scar.dx - (x - scar.x) * scar.dz < 0 ? -1 : 1;
-  combat.hitPlayer({ damage: trailDamage * enemy.damageScale, knockback: knockback * 0.5, directionX: -scar.dz * side, directionZ: scar.dx * side });
+  const result = combat.hitPlayer({ damage: trailDamage * enemy.damageScale, knockback: knockback * 0.5, directionX: -scar.dz * side, directionZ: scar.dx * side });
+  // Đỡ đòn không cho bất tử, nên phải tự nghỉ. Đang bất tử nhờ lướt thì chưa tính là trúng.
+  if (result !== 'IGNORED') scars.pause(trailGap);
 }
 
 /** Lượt thứ `turn` báo trước bao lâu. */

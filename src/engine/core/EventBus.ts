@@ -6,6 +6,7 @@ import type { CameraSettings } from '../../data/cameraConfig';
 import type { CastKind } from '../character/CharacterAnimator';
 import type { Indicators } from '../systems/OffscreenTracker';
 import type { CharacterState, CharacterSubState, PresetId, TriggerAction } from '../../data/characterConfig';
+import type { AfflictionKind } from '../../data/afflictions';
 import type { ChampionId } from '../../data/champions';
 import type { ChestCue } from '../../data/chests';
 import type { DamageElement } from '../../data/elements';
@@ -22,6 +23,7 @@ import type { CollectibleId } from '../../data/unlocks';
 import type { EnemyPortraits } from '../entities/enemyPortraits';
 import type { CultivationState, CultivationStep } from '../systems/Cultivation';
 import type { DamageEntry } from '../systems/DamageLedger';
+import type { TestEnemyId, TestRules, TestSetup } from '../sandbox/TestRoom';
 import type { RecordKind, SaveData } from './SaveStore';
 
 /** Các thẻ đang chờ chọn, cùng số lượt đổi thẻ và bỏ qua còn lại trong ván. */
@@ -98,6 +100,8 @@ export interface EngineEvents {
   /** Rời rạc: chỉ gửi khi trạng thái hoặc sub-state thay đổi. */
   'state:change': { state: CharacterState; subState: CharacterSubState; previous: CharacterState };
   'hp:change': { hp: number; maxHp: number };
+  /** Người chơi vừa dính độc, hoặc vừa hết. */
+  'player:poison': { isPoisoned: boolean };
   'combo:change': { count: number };
   /**
    * Tên chiêu cần hiện lên. `x`, `y` là vị trí ngay trên đầu nhân vật, tính theo phần của khung hình từ góc trên bên trái.
@@ -155,11 +159,13 @@ export interface EngineEvents {
   /**
    * Boss vừa vào sân, hoặc vừa sang giai đoạn mới. Null là không có boss, kể cả khi ván vừa được đặt lại. Máu hiện tại nằm trong
    * `telemetry`. `phase` là số giai đoạn nổi giận đã qua, 0 là giai đoạn đầu. `phaseMarks` là phần máu lúc đổi từng giai đoạn.
-   * `isUltimate` là giai đoạn này mở đầu bằng tuyệt kỹ tối thượng. `immunities` là các hệ sát thương không có tác dụng với boss.
+   * `isUltimate` là giai đoạn này mở đầu bằng tuyệt kỹ tối thượng. `elements` là hệ của boss.
    */
-  'boss:change': { id: BossId; maxHp: number; phase: number; isUltimate: boolean; phaseMarks: readonly number[]; immunities: readonly DamageElement[] } | null;
+  'boss:change': { id: BossId; maxHp: number; phase: number; isUltimate: boolean; phaseMarks: readonly number[]; elements: readonly DamageElement[] } | null;
   /** Một đòn vừa chạm vào con quái miễn nhiễm với hệ của nó. Nhiều nhất hai lần mỗi giây. */
   'boss:immune': { element: DamageElement };
+  /** Một con vừa bị hệ Thủy đóng băng. `x`, `y` là chỗ trên đầu nó, tính như `skill:title`. Nhiều nhất bốn lần mỗi giây, và bỏ qua con ngoài khung hình. */
+  'enemy:iced': { x: number; y: number };
   /** Boss bắt đầu dồn lực cho đòn không né được, chỉ đỡ được. */
   'boss:crush': Record<string, never>;
   /** Cảnh boss xuất hiện đang chạy và trận đứng yên. Null là đã xong, bị bỏ qua hoặc ván vừa được đặt lại. */
@@ -168,6 +174,8 @@ export interface EngineEvents {
   'load:change': LoadState | null;
   /** Hình nhỏ của từng loại quái và của tinh anh có hình riêng. Gửi một lần khi ảnh đã tải xong. */
   'portraits:change': EnemyPortraits;
+  /** Tình huống đang mở trong Phòng thử, null là không ở đó. Chỉ có khi chạy trên máy. */
+  'test:change': TestSetup | null;
   'immortal:change': { isImmortal: boolean };
   /** Số vòng rồng của Giáng Long Chưởng bay quanh nhân vật. */
   'dragon-turns:change': { turns: number };
@@ -188,6 +196,8 @@ export interface EngineEvents {
     stageTime: number;
     /** Bằng 0 khi không có boss. */
     bossHp: number;
+    /** Hiệu ứng boss đang dính: số tầng (0 là loại không có tầng) và độ đậm 0..1, mờ dần khi sắp hết. Mọi giá trị là 0 khi không có boss. */
+    bossAfflictions: Readonly<Record<AfflictionKind, { stacks: number; strength: number }>>;
     xp: number;
     xpNeeded: number;
     /** Hồi chiêu của từng kỹ năng đặc biệt: số giây còn lại, và phần còn lại 0..1. Engine dùng lại cùng hai object, nên đọc ngay chứ đừng giữ. */
@@ -275,6 +285,17 @@ export interface EngineEvents {
   'cmd:immortal': { isImmortal: boolean };
   /** Cộng đủ XP để lên một cấp, dùng để thử. */
   'cmd:level-up': Record<string, never>;
+  /** Mở một tình huống trong Phòng thử. Mọi lệnh `cmd:test-*` chỉ có tác dụng khi chạy trên máy, và không ghi gì vào ô lưu. */
+  'cmd:test-open': { setup: TestSetup };
+  /** Dựng lại tình huống với kỹ năng, luật và quái đang chọn. */
+  'cmd:test-reset': Record<string, never>;
+  /** Cấp 0 là bỏ kỹ năng, quá cấp cuối là tối thượng. Có tác dụng ngay. */
+  'cmd:test-skill': { id: SkillId; level: number };
+  /** Chỉ cần gửi phần muốn đổi. */
+  'cmd:test-change': Partial<TestRules & Pick<TestSetup, 'loadout'>>;
+  /** Thả thêm quái quanh người chơi. Boss thì dọn sân trước. */
+  'cmd:test-release': { id: TestEnemyId; count: number };
+  'cmd:test-clear': Record<string, never>;
   /** Đổi số vòng rồng bay quanh nhân vật từ lần tung chiêu sau, dùng để thử. */
   'cmd:dragon-turns': { turns: number };
   /** Chỉ cần gửi những thông số muốn đổi. */
