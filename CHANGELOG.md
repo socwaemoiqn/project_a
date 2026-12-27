@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.116.0 - 2026-12-27 22:40 - Vũng nước mới ở Rừng gần thôn
+
+- [Giao diện] Rừng gần thôn: vũng nước có bờ đất ướt, viền bọt, màu sâu dần và vân sáng lăn tăn. Trúng sét vẫn loé sáng như cũ.
+
 ## 0.115.0 - 2026-12-27 22:10 - Cỏ bám đất, đá phủ rêu
 
 - [Giao diện] Rừng gần thôn: gốc cỏ cùng màu mặt đất, thêm cỏ thấp và hoa dại ở viền trảng và chân đá, rêu phủ mặt trên của đá.
