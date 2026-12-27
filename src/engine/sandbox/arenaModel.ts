@@ -1,6 +1,6 @@
 /**
  * @file Phần nhìn của một sân dựng bằng Blender (script ở scripts/blender/), như hậu sơn: cột, bia kiếm, đèn đá, tường, nhà cửa,
- * rừng trúc, cùng ô sàn đá lặp lại, trận đồ và nền đất. Thư mục hình ghi ở `model` trong arenas.ts. Chỉ có hình, không có va chạm. `ArenaBuilder` nạp riêng file này lúc chạy.
+ * rừng trúc, cùng ô sàn đá lặp lại, trận đồ và nền đất. Thư mục hình ghi ở `model` trong arenas.ts. Sắc nắng, màu bóng và bóng mây ban ngày lấy ở `look` của sân. Chỉ có hình, không có va chạm. `ArenaBuilder` nạp riêng file này lúc chạy.
  */
 import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
@@ -101,9 +101,12 @@ export async function loadArenaModel({ definition, groundSize, bend, onProgress 
   const group = new THREE.Group();
   group.name = 'arenaModel';
   const clock = { value: 0 };
+  const { look } = definition;
+  /** Độ đậm, số ô nhiễu trên mỗi đơn vị, và tốc độ trôi. Dùng chung cho mọi vật liệu của sân. */
+  const clouds = { value: new THREE.Vector3(0, 1 / (look?.clouds.size ?? 1), look?.clouds.speed ?? 0) };
   /** Mặt sàn: có khai báo vân thì vân nổi, không thì chỉ có ảnh. */
   const flat = (roughness: number, parameters: THREE.MeshStandardMaterialParameters, surface?: SurfaceId, hasPaths = false): THREE.Material =>
-    new SurfaceMaterial({ detail, clock, bend, surface, ...(hasPaths && { paths: { map: paths, size: SHADOW_AREA } }) }, { roughness, ...parameters });
+    new SurfaceMaterial({ detail, clock, clouds, bend, surface, ...(hasPaths && { paths: { map: paths, size: SHADOW_AREA } }) }, { roughness, ...parameters });
   if (paths) {
     paths.colorSpace = THREE.NoColorSpace;
     paths.wrapS = paths.wrapT = THREE.ClampToEdgeWrapping;
@@ -149,7 +152,7 @@ export async function loadArenaModel({ definition, groundSize, bend, onProgress 
     }
     object.material = part === 'glow'
       ? new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color().setScalar(ENVIRONMENT.emitters), toneMapped: false })
-      : new SurfaceMaterial({ detail, clock, bend, sway: SWAYS[part] }, {
+      : new SurfaceMaterial({ detail, clock, clouds, bend, sway: SWAYS[part] }, {
         roughness: part in roughness ? roughness[part as keyof typeof roughness] : roughness.default,
         vertexColors: true, flatShading: true, side: THIN_PARTS.includes(part) ? THREE.DoubleSide : THREE.FrontSide,
         ...(COVER_PARTS.includes(part) && { stencilWrite: true, stencilRef: ENEMY_STENCIL, stencilZPass: THREE.ReplaceStencilOp }),
@@ -163,11 +166,15 @@ export async function loadArenaModel({ definition, groundSize, bend, onProgress 
     water.sun.value.set((night ?? definition).sun.color);
     water.tint.value.set(night?.water ?? 0xffffff);
     ambience.setNight(night);
+    clouds.value.x = night ? 0 : (look?.clouds.strength ?? 0);
+    shade.color.set(night ? 0x000000 : (look?.shadow.color ?? 0x000000));
+    shade.opacity = night ? SHADOW_OPACITY : (look?.shadow.opacity ?? SHADOW_OPACITY);
     group.traverse((object) => {
       const { material } = object as THREE.Mesh;
       if (!(material instanceof SurfaceMaterial)) return;
       material.envMapIntensity = ENVIRONMENT.intensity * (night?.environment ?? 1);
-      material.color.set(night?.scenery ?? 0xffffff);
+      if (night) material.color.set(night.scenery);
+      else material.color.setRGB(...(look?.tint ?? [1, 1, 1]));
     });
   };
   return { group, ambience, grass, gate, setNight };

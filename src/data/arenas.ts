@@ -1,5 +1,5 @@
 /**
- * @file Các sân đấu và thôn (`ARENAS`): cỡ sân, cột và nhà cản đường, màu trời, sương và ánh sáng, thư mục hình.
+ * @file Các sân đấu và thôn (`ARENAS`): cỡ sân, cột và nhà cản đường, màu trời, sương và ánh sáng, sắc nắng, bóng đổ và bóng mây riêng (`look`), thư mục hình.
  * Màn trong stages.ts và thôn trong story.ts trỏ tới một sân ở đây. `ArenaBuilder` dựng sân, `SandboxEngine` đổi màu trời và đèn theo sân.
  */
 
@@ -29,6 +29,19 @@ export interface NightDefinition {
   lanterns: { power: number; reach: number; halo: number };
   /** Màu của hạt bay. */
   motes: number;
+}
+
+/**
+ * Sắc nắng, màu bóng đổ và bóng mây của cảnh vật lúc ban ngày. Chỉ đổi vật liệu của sân, không đổi đèn, vì nhân vật và quái
+ * cũng nhận đèn của cảnh.
+ */
+export interface SceneryLook {
+  /** Nhân vào màu cảnh vật (đỏ, lục, lam), hơn 1 là sáng lên. */
+  tint: readonly [r: number, g: number, b: number];
+  /** Bóng bake sẵn của vật đứng yên: màu và độ đậm 0..1. */
+  shadow: { color: number; opacity: number };
+  /** `strength`: chỗ có mây tối đi bao nhiêu, 0..1. `size`: bề ngang cỡ một cụm mây. `speed`: đơn vị world mỗi giây. */
+  clouds: { strength: number; size: number; speed: number };
 }
 
 export interface ArenaDefinition {
@@ -62,6 +75,8 @@ export interface ArenaDefinition {
   motes?: MoteField;
   /** Ánh sáng chung: màu hắt từ trời xuống và từ đất lên. */
   ambient: { sky: number; ground: number; intensity: number };
+  /** Bỏ trống thì cảnh vật giữ màu gốc, bóng đen mờ và không có mây. */
+  look?: SceneryLook;
   /** Có thì sân này có ban đêm. Khi nào là đêm do `SandboxEngine` quyết. */
   night?: NightDefinition;
 }
@@ -142,6 +157,11 @@ export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
     skyColor: 0x24382a,
     sun: { color: 0xffe2b0, intensity: 2.7, from: [-5, 10, 5.5] },
     ambient: { sky: 0xe6f2d2, ground: 0x5c6142, intensity: 1.6 },
+    look: {
+      tint: [1.2, 1.06, 0.84],
+      shadow: { color: 0x0e1a30, opacity: 0.42 },
+      clouds: { strength: 0.52, size: 10, speed: 0.8 },
+    },
     ground: { floor: 'grass', medallion: 'stone', soil: 'grass', hasPaths: false },
     motes: { color: 0xb9f0b0, count: 60, size: 0.3 },
   },

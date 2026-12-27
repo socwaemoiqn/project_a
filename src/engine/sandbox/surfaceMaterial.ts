@@ -1,5 +1,5 @@
 /**
- * @file Vật liệu của sân: đá, gỗ, rơm, cỏ có vân nổi (`SurfaceMaterial`) và mặt nước (`createWaterMaterial`).
+ * @file Vật liệu của sân: đá, gỗ, rơm, cỏ có vân nổi và bóng mây trôi (`SurfaceMaterial`) và mặt nước (`createWaterMaterial`).
  * Mô hình không có UV, nên vân chiếu theo toạ độ world. `arenaModel` dùng, số liệu ở src/data/surfaces.ts.
  */
 import * as THREE from 'three';
@@ -21,6 +21,8 @@ interface SurfaceOptions {
   /** Các ô vân, từ `loadSurfaces`. */
   detail: THREE.DataArrayTexture;
   clock: SurfaceClock;
+  /** Bóng mây: x là độ đậm (0 là trời quang), y là số ô nhiễu trên mỗi đơn vị world, z là tốc độ trôi. */
+  clouds: { value: THREE.Vector3 };
   /** Vân của cả mesh. Bỏ trống thì lấy theo alpha của màu đỉnh, và alpha 1 là không có vân. */
   surface?: SurfaceId;
   sway?: Sway;
@@ -73,10 +75,11 @@ export class SurfaceMaterial extends THREE.MeshStandardMaterial {
   }
 
   override onBeforeCompile(shader: THREE.WebGLProgramParametersWithUniforms): void {
-    const { surface, sway, paths, clock, bend } = this.options;
+    const { surface, sway, paths, clock, clouds, bend } = this.options;
     const isBlade = sway === 'blade';
     shader.uniforms.uDetail = { value: this.detail };
     shader.uniforms.uTime = clock;
+    shader.uniforms.uClouds = clouds;
     if (isBlade) {
       shader.uniforms.uBend = bend.map;
       shader.uniforms.uBendSize = bend.size;
@@ -103,6 +106,14 @@ export class SurfaceMaterial extends THREE.MeshStandardMaterial {
         uniform mediump sampler2DArray uDetail;
         ${paths ? 'uniform sampler2D uPaths;' : ''}
         varying vec3 vPlace;
+        uniform float uTime;
+        uniform vec3 uClouds;
+        float cloudNoise(vec2 p) {
+          vec2 cell = floor(p), f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          vec4 h = fract(sin(vec4(0.0, 1.0, 57.0, 58.0) + dot(cell, vec2(1.0, 57.0))) * 43758.5453);
+          return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y);
+        }
         const float SCALE[${COUNT}] = float[](${list('scale')});
         const float BUMP[${COUNT}] = float[](${list('bump')});
         const float TONE[${COUNT}] = float[](${list('tone')});
@@ -145,7 +156,13 @@ export class SurfaceMaterial extends THREE.MeshStandardMaterial {
           bump = mix(bump, BUMP[3], mask);
           tone = mix(tone, TONE[3] * dirt.z, mask);
         }` : ''}
-        diffuseColor.rgb *= 1.0 + tone;`)
+        diffuseColor.rgb *= 1.0 + tone;
+        // Bóng mây: hai lớp nhiễu trôi theo gió. Chỗ râm ngả lam nhẹ.
+        if (uClouds.x > 0.0) {
+          vec2 drift = (vPlace.xz + vec2(1.0, 0.35) * uTime * uClouds.z) * uClouds.y;
+          float cover = smoothstep(0.44, 0.62, cloudNoise(drift) * 0.7 + cloudNoise(drift * 2.3 + 11.0) * 0.3);
+          diffuseColor.rgb *= 1.0 - cover * uClouds.x * vec3(1.0, 0.85, 0.6);
+        }`)
       // Chỗ lõm giữ bụi nên nhám hơn chỗ lồi.
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor - tone * 0.35, 0.3, 1.0);`)
       .replace('#include <normal_fragment_maps>', /* glsl */ `#include <normal_fragment_maps>
