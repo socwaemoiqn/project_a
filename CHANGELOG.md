@@ -4,13 +4,93 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
-## 0.103.2 - 2026-12-27 20:40 - Rừng gần thôn có nắng ấm và bóng mây
+## 0.111.1 - 2026-12-27 21:30 - Rừng gần thôn có nắng ấm và bóng mây
 
 - [Giao diện] Rừng gần thôn: nắng ấm hơn, bóng của đá và cây ngả lam, bóng mây trôi chậm qua sân. Nhân vật, quái và chiêu giữ nguyên màu.
+
+## 0.111.0 - 2026-12-27 21:10 - Bảng lên cấp cổ phong
+
+- [Giao diện] Bảng chọn thẻ khi lên cấp cùng phong cách với Cơ Duyên: khung ngọc, trận đồ sau biểu tượng, con số tô nổi, nút Đổi thẻ và Bỏ qua có biểu tượng.
+- [Giao diện] Màu thẻ: tu vi bạc ngọc, kỹ năng lam, tối thượng vàng kim có vệt sáng, Nghịch Thiên đỏ.
+
+## 0.110.0 - 2026-12-27 21:07 - Bảng Cơ Duyên cổ phong
+
+- [Giao diện] Con số, phần trăm và tên phím trong mô tả thẻ được tô màu; mục Cái giá đỏ san hô dễ thấy hơn.
+- [Giao diện] Ba phẩm khác hẳn nhau: Phàm mộc mạc, Linh toả sáng lam, Tiên viền vàng và có vệt sáng quét qua.
+- [Giao diện] Trận pháp xoay chậm sau biểu tượng, vân mây trên thẻ, nút Đổi thẻ to hơn.
+
+## 0.109.0 - 2026-12-27 20:54 - Cơ Duyên hiếm hơn, bảng chọn mới
+
+- [Cân bằng] Ở mỗi mốc 10%, 40%, 65% chỉ có 30% gặp cơ duyên.
+- [Cân bằng] Pháp Thiên Tượng Địa không còn đi chậm: chạy nhanh hơn 15%, thêm 20% máu tối đa, húc đau hơn.
+- [Cân bằng] Liên Hoàn Bạo yếu đi: 50% phát nổ, sát thương và vùng nổ nhỏ hơn, dây chuyền 2 đời.
+- [Giao diện] Bảng chọn Cơ Duyên làm lại, có câu dẫn, phân biệt rõ ba phẩm.
+- [Công cụ dev] Trainer Cơ Duyên có Chọn tất cả và Bỏ tất cả.
+
+## 0.108.0 - 2026-12-27 20:44 - Trainer thẻ Cơ Duyên
+
+- [Công cụ dev] Trong trận bấm F8 để thêm hoặc bỏ từng thẻ Cơ Duyên, xem điểm và mức quái bù.
+
+## 0.107.0 - 2026-12-27 20:29 - Cơ Duyên: thẻ Tiên, cặp mạnh và cặp bị cấm
+
+- [Tính năng] Ba thẻ Tiên phẩm: Liên Hoàn Bạo, Huyết Chú, Pháp Thiên Tượng Địa. Mỗi trận gặp Tiên phẩm nhiều nhất một lần, không đổi được.
+- [Tính năng] Một số cặp thẻ mạnh cộng thêm điểm, một số cặp không bao giờ ra cùng nhau.
+- [Tính năng] Kỷ lục mới ghi số điểm Cơ Duyên của ván lập ra nó.
+- [Công cụ dev] Tình huống `#thu/co-duyen-tien`, máy cân bằng ép được bộ thẻ.
+
+## 0.106.0 - 2026-12-27 20:19 - Cơ Duyên: sáu thẻ Linh phẩm
+
+- [Tính năng] Sáu thẻ Linh phẩm: Lôi Bộ, Kiếm Khí, Hồi Phong, Dư Chấn, Tàn Hồn, Linh Bạo. Cả ba thẻ của một lần cùng phẩm; càng về sau càng dễ ra Linh phẩm.
+- [Cân bằng] Thẻ Linh tính 2 điểm. Đủ 6 điểm thì có thêm một tinh anh mang rương lúc ải đã qua 88%.
+
+## 0.105.0 - 2026-12-27 20:04 - Cơ Duyên: thẻ đổi lối chơi mỗi trận
+
+- [Tính năng] Mỗi trận được chọn Cơ Duyên ba lần, lúc qua 10%, 40% và 65% thời gian của ải: 3 thẻ chọn 1, đổi được một lần.
+- [Tính năng] Năm thẻ Phàm phẩm: Khinh Thân, Thừa Thắng, Cố Thủ, Dưỡng Khí, Phản Chấn.
+- [Cân bằng] Mỗi điểm thẻ thêm 3% số quái và 1,5% máu quái thường từ đợt kế tiếp; tổng Linh Khí giữ nguyên. Mức bù hiện trên HUD.
+- [Công cụ dev] Tình huống `#thu/co-duyen`, bài chơi thử và máy cân bằng biết chọn thẻ.
+
+## 0.104.1 - 2026-12-27 19:38 - Bài chơi thử theo số chiêu mới
+
+- [Công cụ dev] Bài chơi thử của Hoả Xà Thuật, Băng Trùy Thuật và Trấn Sơn Ấn theo tầm và sát thương mới.
+
+## 0.104.0 - 2026-12-27 18:20 - Cửu U Trấn Hồn thu hồn
+
+- [Tính năng] Thu Hồn: mỗi yêu ma chết trong trận Cửu U Trấn Hồn trước lúc nổ cho cú nổ thêm 6% sát thương, tối đa 60%. Hồn bay vào tâm và tụ thành hồn cầu lớn dần.
+- [Giao diện] Trận đồ chữ phù, chín hồn phan có xích kéo vào tâm, trời tối một nhịp lúc nổ, đầu quỷ nhỏ lại để đỡ che quái.
+- [Cân bằng] Tầm và sát thương của Hoả Xà Thuật, Băng Trùy Thuật, Thanh Đằng Thuật, Trấn Sơn Ấn và Cửu U Trấn Hồn được chỉnh lại, phần lớn rộng và mạnh hơn.
 
 ## 0.103.1 - 2026-12-27 18:10 - Sân thôn sạch sau trận
 
 - [Sửa lỗi] Về thôn không còn thấy Linh Khí, vật phẩm, rương, đạn của quái và số sát thương của trận trước đứng lại trên sân.
+
+## 0.102.1 - 2026-12-27 17:45 - Cú nổ mới của Cửu U Trấn Hồn
+
+- [Giao diện] Cú nổ của Cửu U Trấn Hồn được vẽ lại: hồn đen đỏ ánh tím phun lên, đầu quỷ trồi lên gầm, sàn nứt rồi tan.
+- [Cân bằng] Hồi chiêu Cửu U Trấn Hồn giảm từ 16 xuống 10 giây.
+
+## 0.102.0 - 2026-12-27 17:00 - Cửu U Trấn Hồn
+
+- [Tính năng] Chiêu mới Cửu U Trấn Hồn (hệ Ám), mở khi thắng Hậu sơn: chín huyết ấn sáng lần lượt quanh chỗ ngắm, kéo yêu ma vào giữa rồi nổ 70 sát thương. Hồi 16 giây. Tinh anh và boss không bị kéo, Cửu U Yêu Vương miễn nhiễm.
+- [Cân bằng] Bát Hoang Lục Hợp tạm cất đi, chỉ còn thử được ở Luyện tập. Ô nào đang mang nó thì đổi sang Hoả Xà Thuật, và người mới bắt đầu với Nhất Kiếm Trảm cùng Hoả Xà Thuật.
+- [Cân bằng] Độc của Thanh Đằng Thuật mạnh gấp đôi, nên Độc bạo từ nó cũng mạnh gấp đôi.
+- [Cân bằng] Hoả Xà Thuật: bạn nhận ít hơn 40% sát thương trong lúc đang phun lửa.
+- [Công cụ dev] Phòng thử có thêm #thu/tran-hon và #thu/tran-hon-boss.
+
+## 0.101.0 - 2026-12-27 16:41 - Thanh Đằng Thuật và Trấn Sơn Ấn
+
+- [Tính năng] Chiêu mới Thanh Đằng Thuật (hệ Mộc), mở khi hạ Huyết Lang Vương: dây leo mọc ở chỗ ngắm, giữ chân yêu ma 1,2 giây và cộng 4 tầng độc. Hồi 11 giây. Đánh tiếp bằng đòn Hỏa thì Độc bạo.
+- [Tính năng] Chiêu mới Trấn Sơn Ấn (hệ Thổ), mở khi hạ Thạch Ma Vương: ấn đá giáng xuống chỗ ngắm, 60 sát thương và làm choáng. Hồi 10 giây. Yêu ma đang lạnh từ 2 tầng thì Vỡ băng.
+- [Tính năng] Hai chiêu này ngắm vào một chỗ trên sàn: trỏ chuột tới đâu đánh ở đó, có vòng nét đứt chỉ chỗ lúc vận. Ô lưu đã hạ tinh anh nào thì có luôn chiêu của tinh anh đó.
+- [Công cụ dev] Phòng thử có thêm #thu/thanh-dang và #thu/tran-son-an.
+
+## 0.100.0 - 2026-12-27 15:55 - Hoả Xà Thuật và Băng Trùy Thuật
+
+- [Tính năng] Chiêu mới Hoả Xà Thuật (hệ Hỏa), có sẵn từ đầu: phun rắn lửa thành hình quạt theo hướng ngắm, đánh ba nhịp và để lại thiêu đốt. Hồi 8 giây.
+- [Tính năng] Chiêu mới Băng Trùy Thuật (hệ Thủy), mở khi thắng Rừng gần thôn: gai băng trồi quanh người hai đợt, mỗi đợt thêm một tầng lạnh. Hồi 9 giây.
+- [Tính năng] Cả hai đặt được vào phím E hoặc R ở bảng chọn kỹ năng. Bộ mặc định vẫn là Nhất Kiếm Trảm và Bát Hoang Lục Hợp.
+- [Công cụ dev] Phòng thử có thêm #thu/hoa-xa và #thu/bang-truy. Chiêu mới giờ khai báo bằng dữ liệu trong spells.ts.
+- [Tài liệu] Ghi kế hoạch ba đợt chiêu đầu game vào Phase 6B.
 
 ## 0.99.1 - 2026-12-27 15:25 - Trainer an toàn hơn
 

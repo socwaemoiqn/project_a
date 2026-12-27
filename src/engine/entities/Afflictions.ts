@@ -3,7 +3,7 @@
  * `Enemy` sở hữu và xoá lúc sinh ra. `CombatSystem` gọi `apply` và đọc `damageTaken`, `AfflictionSystem` gọi `advance`, `SpawnSystem` đọc `pace`. Số liệu ở afflictions.ts.
  */
 import {
-  AFFLICTION_MARK, AFFLICTION_RESIST, type AfflictionEffect, type AfflictionKind, type BurnEffect, type ChillEffect, type PoisonEffect, type StunEffect,
+  AFFLICTION_MARK, AFFLICTION_RESIST, type AfflictionEffect, type AfflictionKind, type BurnEffect, type ChillEffect, type PoisonEffect, POISON_POWER, type StunEffect,
 } from '../../data/afflictions';
 import type { EnemyRank } from '../../data/difficulty';
 import type { DamageSource } from '../../data/skills';
@@ -149,7 +149,7 @@ export class Afflictions {
   /** Mọi tầng cùng mạnh bằng đòn độc mạnh nhất đã trúng, và cùng tan một lúc. */
   private envenom({ ratio, seconds, interval, stacks }: PoisonEffect, damage: number, share: number, source: DamageSource): void {
     if (!this.poison.isActive) this.poisonStacks = this.venom = 0;
-    const each = damage * ratio * interval * share;
+    const each = damage * ratio * interval * share * (POISON_POWER[source] ?? 1);
     if (each >= this.venom) {
       this.venom = each;
       this.poison.source = source;

@@ -13,6 +13,7 @@ import type { ObjectPool } from '../core/ObjectPool';
 import type { RunEvents } from '../core/RunEvents';
 import type { Enemy } from '../entities/Enemy';
 import type { BossSystem } from '../systems/BossSystem';
+import type { BoonSystem } from '../systems/BoonSystem';
 import type { CombatSystem } from '../systems/CombatSystem';
 import type { DifficultySystem } from '../systems/DifficultySystem';
 import type { SkillSystem } from '../systems/SkillSystem';
@@ -41,6 +42,8 @@ export interface TestRules {
 
 /** Mọi thứ cần để dựng lại một tình huống. */
 export interface TestSetup extends TestRules {
+  /** Mở ngay bảng chọn thẻ Cơ Duyên khi vào. */
+  hasBoon?: boolean | 'immortal';
   stage: StageId;
   /** Cấp của từng kỹ năng thường. Quá cấp cuối là tối thượng, không ghi là chưa có. */
   skills: Readonly<Partial<Record<SkillId, number>>>;
@@ -60,6 +63,7 @@ export interface TestRoomContext {
   combat: CombatSystem;
   skills: SkillSystem;
   upgrades: UpgradeSystem;
+  boons: BoonSystem;
   difficulty: DifficultySystem;
   /** Vào ải, qua màn hình loading nếu cần, và không chiếu phim. */
   travel(stage: StageId): void;
@@ -169,6 +173,7 @@ export class TestRoom {
     this.setImmortal(this.setup.isImmortal);
     this.applySkills();
     for (const group of this.setup.groups) this.place(group);
+    if (this.setup.hasBoon) this.context.boons.force(this.setup.hasBoon === 'immortal' ? 'immortal' : null);
   }
 
   private applySkills(): void {

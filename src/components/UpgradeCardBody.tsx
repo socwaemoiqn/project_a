@@ -1,12 +1,13 @@
 /**
  * @file Phần ruột của một thẻ nâng cấp: hình, tên, cấp, hệ, mô tả và các chỉ số thay đổi.
- * Dùng chung cho `LevelUpModal` và `ChestModal`; `StatsDialog` dùng lại cách ghi chỉ số. Khung thẻ là `.levelup-card` trong global.css.
+ * Dùng chung cho `LevelUpModal` và `ChestModal`; `StatsDialog` dùng lại cách ghi chỉ số. Khung thẻ là `.levelup-card` trong global.css, bảng lên cấp thêm `.draft-card`.
  */
 import type { Strings, SkillStat } from '../data/locale';
 import { HP_REGEN } from '../data/characterConfig';
 import { SKILLS } from '../data/skills';
 import type { StatId } from '../data/stats';
 import { PACTS, PASSIVES, type PactId, type UpgradeChoice } from '../data/upgrades';
+import { DraftCrest, highlight } from './DraftParts';
 import { ElementBadge, ElementEffect } from './ElementBadge';
 import { UpgradeIcon } from './upgradeIcons';
 
@@ -22,17 +23,18 @@ export interface StatLine {
 export const isUltimateChoice = (choice: UpgradeChoice): boolean =>
   choice.kind === 'skill' && choice.level > SKILLS[choice.id].levels.length;
 
-export function UpgradeCardBody({ choice, strings }: { choice: UpgradeChoice; strings: Strings }) {
+/** @param isDraft thẻ trong bảng lên cấp: biểu tượng có huy hiệu trận đồ, con số trong mô tả được tô nổi */
+export function UpgradeCardBody({ choice, strings, isDraft = false }: { choice: UpgradeChoice; strings: Strings; isDraft?: boolean }) {
   const isUltimate = isUltimateChoice(choice);
   const { name, text } = isUltimate && choice.kind === 'skill' ? strings.ultimates[choice.id] : strings.upgrades[choice.id];
   return (
     <>
-      <UpgradeIcon id={choice.id} />
+      {isDraft ? <DraftCrest><UpgradeIcon id={choice.id} /></DraftCrest> : <UpgradeIcon id={choice.id} />}
       <strong>{name}</strong>
       <em>{choice.kind === 'pact' ? strings.pact : isUltimate ? strings.ultimate : choice.level === 1 ? strings.newUpgrade : `${strings.level} ${choice.level - 1} → ${choice.level}`}</em>
       {choice.kind === 'skill' && <ElementBadge source={choice.id} strings={strings} />}
-      <span>{text}</span>
-      {choice.kind === 'skill' && <ElementEffect source={choice.id} strings={strings} />}
+      <span className={isDraft ? 'draft-text' : undefined}>{isDraft ? highlight(text) : text}</span>
+      {choice.kind === 'skill' && <ElementEffect source={choice.id} strings={strings} render={isDraft ? highlight : undefined} />}
       <ul>
         {describe(choice, strings).map(({ label, from, to, tone }) => (
           <li key={label} data-tone={tone}>{label} <b>{from !== undefined && <i>{from} → </i>}{to}</b></li>

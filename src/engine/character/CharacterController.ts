@@ -1,6 +1,7 @@
 /**
  * @file Bộ điều khiển nhân vật: di chuyển, lướt né, đòn chém, chiêu, đỡ đòn, linh lực, dính độc và cửa nhận sát thương duy nhất (`receiveHit`).
  * Điều khiển `CharacterAnimator` và rig; nhận ý định từ `InputManager`, chỉ số từ `StatSheet`, và bị `CombatSystem` gọi khi trúng đòn.
+ * `perks` giữ luật riêng mà thẻ Cơ Duyên đổi được (giá lướt, giảm sát thương lúc máu thấp, vùng hất văng khi đỡ, giá máu để tung chiêu chưa hồi).
  */
 import * as THREE from 'three';
 import {
@@ -21,6 +22,7 @@ import { DRAGON_PALM } from '../../data/dragonPalm';
 import { SWORD_STRIKE } from '../../data/swordStrike';
 import { FREEZE_SPELL } from '../../data/freezeSpell';
 import { RAIN_SPELL } from '../../data/rainSpell';
+import { isAimedSpell, isSpell, SPELL_IDS, SPELLS, spellTime, type SpellDefinition, SPOT_FORWARD, SPOT_MARGIN, type SpellId } from '../../data/spells';
 import { PLAYER_POISON } from '../../data/afflictions';
 import { SPECIAL_SKILL_IDS, type AimedSpecialId, type SpecialSkillId } from '../../data/skills';
 import type { AssetRegistry } from '../core/AssetRegistry';
@@ -34,6 +36,8 @@ import { ModularCharacterRig } from './ModularCharacterRig';
 export interface CollisionWorld {
   /** Đẩy một hình tròn ra khỏi vật cản, sửa trực tiếp trên `position`. */
   resolveCircle(position: THREE.Vector3, radius: number): void;
+  /** Nửa bề ngang của phần sân đi lại được. Nhỏ lại khi rào của boss khép. */
+  readonly halfSize: number;
 }
 
 export interface IncomingHit {
@@ -56,6 +60,21 @@ export interface IncomingHit {
   /** Người chơi trúng mà không đỡ thì dính độc, xem `PLAYER_POISON`. */
   poisons?: boolean;
 }
+
+/** Luật riêng mà thẻ Cơ Duyên đổi được trong một ván. `BoonSystem` ghi, `resetPerks` đưa về gốc. */
+export interface PlayerPerks {
+  /** Linh lực của một cú lướt ngắn. */
+  dashCost: number;
+  /** Máu dưới phần này của máu tối đa thì nhận ít hơn `lowHpReduction` sát thương. 0 là không có. */
+  lowHpBelow: number;
+  lowHpReduction: number;
+  /** Nhân bề rộng vùng hất văng khi đỡ trúng đòn. */
+  parryScale: number;
+  /** Phần máu tối đa phải trả để tung chiêu chưa hồi. 0 là không được. */
+  bloodCost: number;
+}
+
+const BASE_PERKS: Readonly<PlayerPerks> = { dashCost: DASH.cost, lowHpBelow: 0, lowHpReduction: 0, parryScale: 1, bloodCost: 0 };
 
 /** `PERFECT_BLOCK` là đỡ đúng lúc vừa dựng trận; animation vẫn là BLOCK_IMPACT. `CRUSHED` là trúng đòn có `crush` mà không đỡ hoàn hảo. */
 export type HitResult = 'HIT' | 'CRUSHED' | 'BLOCK_IMPACT' | 'PERFECT_BLOCK' | 'IGNORED';
@@ -93,6 +112,8 @@ export interface CharacterHooks {
   onFreeze(): void;
   /** Hoán Vũ vừa tung ra. */
   onRain(): void;
+  /** Một chiêu trong `SPELLS` vừa tung ra, theo hướng đã chuẩn hoá. Chiêu nổ quanh người thì bỏ qua hướng. */
+  onSpell(id: SpellId, aimX: number, aimZ: number): void;
   /** Vừa bắt đầu lướt. */
   onDash(): void;
   onFootstep(foot: -1 | 1): void;
@@ -110,10 +131,12 @@ export interface CharacterHooks {
 
 /** Động tác của từng kỹ năng đặc biệt. */
 const CAST_KINDS: Readonly<Record<SpecialSkillId, CastKind>> = {
-  slam: 'slam', sword: 'sword', dragon: 'palm', bagua: 'bagua', freeze: 'freeze', rain: 'rain',
+  slam: 'slam', sword: 'sword', dragon: 'palm', bagua: 'bagua', freeze: 'freeze', rain: 'rain', fireSnake: 'fireSnake', iceSpikes: 'iceSpikes',
+  vines: 'vines', mountainSeal: 'mountainSeal', soulSeal: 'soulSeal',
 };
 
-const AIMED_IDS: readonly AimedSpecialId[] = ['sword', 'dragon'];
+const AIMED_IDS: readonly AimedSpecialId[] = ['sword', 'dragon', ...SPELL_IDS.filter(isAimedSpell)];
+const isAimed = (id: SpecialSkillId): id is AimedSpecialId => (AIMED_IDS as readonly SpecialSkillId[]).includes(id);
 
 /** Thời gian nút MOVE và BLOCK của inspector giữ trạng thái, tính bằng giây. */
 const FORCED_MOVE_TIME = 1.2;
@@ -147,6 +170,9 @@ export class CharacterController {
   private readonly poison = new DamageOverTime();
   private readonly poisonHit: IncomingHit = { damage: 0, directionX: 0, directionZ: 0, knockback: 0, isLingering: true };
   private invulnerable = 0;
+  /** Chiêu đang che chở: bớt chừng này phần sát thương nhận vào, trong chừng này giây nữa. */
+  private wardRatio = 0;
+  private wardTime = 0;
   private attackBuffer = 0;
   /** Lần nhấn phím chiêu còn được nhớ trong chừng này giây. */
   private readonly castBuffers: Record<SpecialSkillId, number> = fillRecord(SPECIAL_SKILL_IDS, 0);
@@ -155,6 +181,7 @@ export class CharacterController {
   private readonly fullRests: Record<SpecialSkillId, number> = fillRecord(SPECIAL_SKILL_IDS, 1);
   /** Đang dịch chuyển quanh trận bát quái. Không nhận sát thương cho tới `finishBagua`. */
   private isBlinking = false;
+  readonly perks: PlayerPerks = { ...BASE_PERKS };
   private dashBuffer = 0;
   /** Số giây còn lại của cú lướt đang diễn ra. */
   private dashTime = 0;
@@ -164,6 +191,8 @@ export class CharacterController {
   private readonly dashDirection = new THREE.Vector2();
   /** Hướng ngắm của `resolveAim` gần nhất, đã chuẩn hoá. */
   private readonly aim = new THREE.Vector2(1, 0);
+  /** Chỗ ngắm trên sàn (x, z) của chiêu đánh vào một điểm, tính cùng lúc với `aim`. */
+  private readonly spot = new THREE.Vector2();
   /** Hướng của nhát chém đang diễn ra, chốt lúc bắt đầu vung. */
   private readonly attackAim = new THREE.Vector2(1, 0);
   private spirit: number = GUARD.max;
@@ -228,6 +257,11 @@ export class CharacterController {
             this.startRest('rain', RAIN_SPELL.cooldown, RAIN_SPELL.duration);
             hooks.onRain();
             break;
+          default:
+            if (isAimedSpell(kind)) this.releaseAimed(kind, SPELLS[kind].cooldown);
+            else this.startRest(kind, SPELLS[kind].cooldown);
+            this.raiseWard(SPELLS[kind]);
+            hooks.onSpell(kind, this.aim.x, this.aim.y);
         }
       },
       onFootstep: (foot) => hooks.onFootstep(foot),
@@ -263,7 +297,8 @@ export class CharacterController {
 
   /** Màu của chiêu đang vận. */
   get castColor(): number {
-    switch (this.animator.castKind) {
+    const { castKind } = this.animator;
+    switch (castKind) {
       case 'sword':
         return SWORD_STRIKE.color;
       case 'palm':
@@ -276,6 +311,8 @@ export class CharacterController {
         return FREEZE_SPELL.color;
       case 'rain':
         return RAIN_SPELL.color;
+      default:
+        return SPELLS[castKind].color;
     }
   }
 
@@ -318,6 +355,10 @@ export class CharacterController {
   aimOf(id: AimedSpecialId): Readonly<THREE.Vector2> | null {
     return this.isAiming(id) ? this.aim : null;
   }
+  /** Chỗ trên sàn mà chiêu đánh vào một điểm đang ngắm, hoặc vừa chốt lúc tung ra. */
+  get aimSpot(): Readonly<THREE.Vector2> {
+    return this.spot;
+  }
   private isAiming(id: AimedSpecialId): boolean {
     return this.animator.castKind === CAST_KINDS[id] && this.animator.channel > 0;
   }
@@ -338,7 +379,7 @@ export class CharacterController {
     this.animator.reset();
     this.refreshSpecials();
     this.dashRest = this.dashTime = this.dashStretch = this.spiritPause = 0;
-    this.invulnerable = 0;
+    this.invulnerable = this.wardTime = 0;
     this.isBlinking = false;
     this.velocity.set(0, 0);
     this.knockback.set(0, 0);
@@ -395,6 +436,21 @@ export class CharacterController {
     this.knockback.set((directionX / length) * force, (directionZ / length) * force);
   }
 
+  /** Lướt hồi ngay, mọi chiêu bớt chừng này giây hồi. */
+  quicken(seconds: number): void {
+    this.dashRest = 0;
+    for (const id of SPECIAL_SKILL_IDS) this.rests[id] = Math.max(0, this.rests[id] - seconds);
+  }
+
+  /** Phóng to cả người, vòng dưới chân và bóng. Chỉ đổi hình, không đổi tầm đánh. */
+  setBodyScale(scale: number): void {
+    this.rig.root.scale.setScalar(scale);
+  }
+
+  resetPerks(): void {
+    Object.assign(this.perks, BASE_PERKS);
+  }
+
   /** Áp một đòn đánh lên nhân vật này. Đây là cửa vào duy nhất của mọi sát thương. */
   receiveHit(hit: IncomingHit): HitResult {
     if (this.isDead) return 'IGNORED';
@@ -408,7 +464,7 @@ export class CharacterController {
     const isBlocked = !isArmored && this.animator.takeHit() === 'BLOCK_IMPACT';
     const isPerfect = isBlocked && this.blockAge <= GUARD.perfectWindow;
     const result = isPerfect ? 'PERFECT_BLOCK' : isBlocked ? 'BLOCK_IMPACT' : 'HIT';
-    const damage = isPerfect ? 0 : isBlocked ? hit.damage * (1 - this.config.blockReduction) : hit.damage;
+    const damage = (isPerfect ? 0 : isBlocked ? hit.damage * (1 - this.config.blockReduction) : hit.damage) * this.exposure;
     const length = Math.hypot(hit.directionX, hit.directionZ) || 1;
     const push = isArmored ? 0 : hit.knockback * (isBlocked ? 0.35 : 1);
     this.knockback.set((hit.directionX / length) * push, (hit.directionZ / length) * push);
@@ -432,6 +488,20 @@ export class CharacterController {
     if (result === 'BLOCK_IMPACT') this.drainGuard(GUARD.hitCost + hit.damage * GUARD.hitCostPerDamage);
     if (result === 'HIT' && hit.poisons) this.envenom(damage);
     return result;
+  }
+
+  /** Phần sát thương còn lại sau khi trừ phần chiêu đang che chở và thẻ giữ mạng lúc máu thấp. */
+  private get exposure(): number {
+    const { lowHpBelow, lowHpReduction } = this.perks;
+    const guard = this.hp < this.maxHp * lowHpBelow ? 1 - lowHpReduction : 1;
+    return (this.wardTime > 0 ? 1 - this.wardRatio : 1) * guard;
+  }
+
+  /** Vừa tung một chiêu. Chiêu có `guard` thì che chở cho tới khi mọi nhịp của nó đã xong. */
+  private raiseWard(spell: SpellDefinition): void {
+    if (!spell.guard) return;
+    this.wardRatio = spell.guard;
+    this.wardTime = spellTime(spell);
   }
 
   /** Mất máu dần: không khựng, không ngắt chiêu, không cho bất tử, và luôn chừa lại một chút máu. */
@@ -471,7 +541,7 @@ export class CharacterController {
 
   /** Trúng đòn không né được: cạn linh lực và choáng. Bất tử tới hết choáng, để không mất thêm máu lúc không làm gì được. */
   private crush(hit: IncomingHit, stun: number): HitResult {
-    const damage = this.animator.state === 'BLOCK' ? 0 : hit.damage;
+    const damage = this.animator.state === 'BLOCK' ? 0 : hit.damage * this.exposure;
     this.clearForced();
     this.dashTime = this.dashStretch = 0;
     this.velocity.set(0, 0);
@@ -536,6 +606,7 @@ export class CharacterController {
 
   update(dt: number, camera: THREE.Camera): void {
     this.invulnerable = Math.max(0, this.invulnerable - dt);
+    this.wardTime = Math.max(0, this.wardTime - dt);
     for (const id of SPECIAL_SKILL_IDS) this.rests[id] = Math.max(0, this.rests[id] - dt);
     this.dashRest = Math.max(0, this.dashRest - dt);
     this.updatePoison(dt);
@@ -553,7 +624,7 @@ export class CharacterController {
     const { state } = this.animator;
     const isTurnLocked = state === 'ATTACK' || state === 'HIT' || state === 'CAST_SKILL';
     if (!isTurnLocked) this.face(moveX, FACING_DEADZONE);
-    for (const id of AIMED_IDS) if (this.isAiming(id)) this.face(this.resolveAim(id).x, AIM_DEADZONE);
+    for (const id of AIMED_IDS) if (this.isAiming(id)) this.takeAim(id);
 
     if (this.dashTime > 0) {
       this.advanceDash(dt);
@@ -610,10 +681,15 @@ export class CharacterController {
 
   /** Bắt đầu vận chiêu nếu vừa bấm phím, đã hồi xong và không bận động tác khác. */
   private tryCast(id: SpecialSkillId): void {
-    if (this.castBuffers[id] <= 0 || this.rests[id] > 0 || !this.animator.requestCast(CAST_KINDS[id])) return;
+    if (this.castBuffers[id] <= 0) return;
+    // Chưa hồi thì chỉ tung được bằng máu (Huyết Chú), và không bao giờ tự giết mình.
+    const price = this.rests[id] > 0 ? this.maxHp * this.perks.bloodCost : 0;
+    if (this.rests[id] > 0 && (price <= 0 || this.currentHp <= price)) return;
+    if (!this.animator.requestCast(CAST_KINDS[id])) return;
     this.castBuffers[id] = 0;
+    if (price > 0) this.setHp(this.currentHp - price);
     if (id === 'slam') this.face(this.intent.moveX, AIM_DEADZONE);
-    else if (id === 'sword' || id === 'dragon') this.face(this.resolveAim(id).x, AIM_DEADZONE);
+    else if (isAimed(id)) this.takeAim(id);
     this.hooks.onCast(CAST_KINDS[id]);
   }
 
@@ -634,13 +710,31 @@ export class CharacterController {
   /** Hướng của chiêu chốt vào `aim` đúng lúc tung ra. */
   private releaseAimed(id: AimedSpecialId, cooldown: number): void {
     this.startRest(id, cooldown);
-    this.face(this.resolveAim(id).x, AIM_DEADZONE);
+    this.takeAim(id);
+  }
+
+  /** Quay mặt theo hướng ngắm của chiêu, và tính chỗ ngắm nếu chiêu đánh vào một điểm. */
+  private takeAim(id: AimedSpecialId): void {
+    const { x, y } = this.resolveAim(id);
+    this.face(x, AIM_DEADZONE);
+    const spell = isSpell(id) ? SPELLS[id] : null;
+    if (spell?.aim === 'point') this.resolveSpot(id, spell.range, x, y);
+  }
+
+  /** Chỗ ngắm: dưới con trỏ, không quá `range`; không ngắm bằng chuột thì lấy chỗ phía trước. Luôn nằm trong sân. */
+  private resolveSpot(id: AimedSpecialId, range: number, aimX: number, aimZ: number): void {
+    const { spot, position: { x, z } } = this;
+    if (!this.intent.readSpot(id, spot)) spot.set(x + aimX * range * SPOT_FORWARD, z + aimZ * range * SPOT_FORWARD);
+    const distance = Math.hypot(spot.x - x, spot.y - z);
+    if (distance > range) spot.set(x + ((spot.x - x) / distance) * range, z + ((spot.y - z) / distance) * range);
+    const limit = this.world.halfSize - SPOT_MARGIN;
+    spot.set(THREE.MathUtils.clamp(spot.x, -limit, limit), THREE.MathUtils.clamp(spot.y, -limit, limit));
   }
 
   /** Lướt ngắt được đòn chém và thế đỡ, nhưng không ngắt được chiêu và lúc đang trúng đòn. Trận vỡ vẫn lướt được nếu đủ linh lực. */
   private get canDash(): boolean {
     const { state } = this.animator;
-    return this.dashRest === 0 && this.spirit >= DASH.cost && state !== 'HIT' && state !== 'CAST_SKILL';
+    return this.dashRest === 0 && this.spirit >= this.perks.dashCost && state !== 'HIT' && state !== 'CAST_SKILL';
   }
 
   /** Lướt theo hướng đang đi, hoặc theo hướng mặt khi đứng yên. */
@@ -655,7 +749,7 @@ export class CharacterController {
     this.dashTime = DASH.duration;
     this.dashStretch = DASH.duration * DASH.stretch;
     this.dashRest = DASH.cooldown;
-    this.spirit -= DASH.cost;
+    this.spirit -= this.perks.dashCost;
     this.spiritPause = GUARD.regenDelay;
     this.invulnerable = Math.max(this.invulnerable, DASH.invulnerable);
     this.knockback.set(0, 0);

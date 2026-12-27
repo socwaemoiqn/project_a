@@ -11,7 +11,7 @@ export type SfxName = 'swing' | 'hurt' | 'clang' | 'step' | 'slam' | 'impact' | 
   | 'gem' | 'levelUp' | 'heal' | 'talisman' | 'thunder' | 'fireWheel' | 'finger' | 'fissure' | 'fireball' | 'seal' | 'soul' | 'fist' | 'fistFury' | 'swordQi' | 'dragon' | 'blink' | 'baguaBlast'
   | 'bossWarning' | 'bossRoar' | 'bossDash' | 'bloodShot' | 'spit' | 'victory' | 'defeat'
   | 'champion' | 'pact' | 'freeze' | 'freezeBurst' | 'rain' | 'serpentRoar' | 'farThunder' | 'jarBreak' | 'basketBreak'
-  | 'cultivate' | 'breakthrough'
+  | 'cultivate' | 'breakthrough' | 'fireSnake' | 'iceSpikes' | 'vines' | 'mountainSeal' | 'soulSeal' | 'soulSealBlast'
   | 'cluck' | 'bark' | 'fuse' | 'explosion' | 'splash' | 'electric' | 'treeCreak' | 'treeFall';
 
 /** Độ to khi mọi thanh âm lượng ở mức cao nhất. */
@@ -371,6 +371,46 @@ export class AudioSFX {
         this.playNoise({ filter: 'highpass', from: 2400, to: 6500, duration: 0.22, gain: 0.4 });
         this.playTone({ type: 'triangle', from: 1480, to: 370, duration: 0.3, gain: 0.2 });
         this.playTone({ type: 'sine', from: 160, to: 50, duration: 0.3, gain: 0.5 });
+        break;
+      case 'fireSnake':
+        // Luồng lửa phụt ra, kèm tiếng rắn rít.
+        this.playNoise({ filter: 'lowpass', from: 2600, to: 260, duration: 0.42, gain: 0.5 });
+        this.playNoise({ filter: 'highpass', from: 4200, to: 7000, duration: 0.24, gain: 0.12 });
+        this.playTone({ type: 'sine', from: 170, to: 58, duration: 0.3, gain: 0.3 });
+        break;
+      case 'iceSpikes':
+        // Băng nứt giòn rồi ngân như pha lê.
+        this.playNoise({ filter: 'highpass', from: 2200, to: 5600, duration: 0.18, gain: 0.34 });
+        this.playTone({ type: 'sine', from: 140, to: 46, duration: 0.28, gain: 0.5 });
+        for (const [frequency, delay] of [[1397, 0], [2093, 0.04], [2794, 0.09]] as const) {
+          this.playTone({ type: 'triangle', from: frequency, to: frequency * 0.96, duration: 0.42, gain: 0.09, delay });
+        }
+        break;
+      case 'vines':
+        // Đất bục, dây leo sột soạt rồi siết kẽo kẹt. Phát mỗi nhịp nên ngắn và nhỏ.
+        this.playNoise({ filter: 'bandpass', from: 900, to: 2400, duration: 0.2, gain: 0.26 });
+        this.playTone({ type: 'triangle', from: 210, to: 120, duration: 0.16, gain: 0.16 });
+        this.playTone({ type: 'sine', from: 96, to: 52, duration: 0.18, gain: 0.34 });
+        break;
+      case 'mountainSeal':
+        // Khối đá nện xuống rất trầm, vụn đá văng, rồi ngân như chuông đồng.
+        this.playTone({ type: 'sine', from: 120, to: 26, duration: 0.6, gain: 0.85 });
+        this.playNoise({ filter: 'lowpass', from: 1500, to: 90, duration: 0.45, gain: 0.7 });
+        this.playNoise({ filter: 'highpass', from: 1800, to: 900, duration: 0.3, gain: 0.14 });
+        this.playTone({ type: 'triangle', from: 294, to: 288, duration: 0.8, gain: 0.12, delay: 0.03 });
+        break;
+      case 'soulSeal':
+        // Một ấn sáng: tiếng trống trầm và hơi thở của hồn. Chín lần dồn dập nên rất ngắn.
+        this.playTone({ type: 'sine', from: 128, to: 58, duration: 0.14, gain: 0.32 });
+        this.playTone({ type: 'triangle', from: 311, to: 466, duration: 0.16, gain: 0.07 });
+        this.playNoise({ filter: 'bandpass', from: 1400, to: 500, duration: 0.1, gain: 0.1 });
+        break;
+      case 'soulSealBlast':
+        // Trận khép rồi nổ: tiếng đấm rất trầm, hồn rú kéo dài, chuông rạn.
+        this.playTone({ type: 'sine', from: 110, to: 24, duration: 0.75, gain: 0.85 });
+        this.playTone({ type: 'sawtooth', from: 233, to: 78, duration: 0.7, gain: 0.13 });
+        this.playTone({ type: 'triangle', from: 622, to: 294, duration: 0.9, gain: 0.1, delay: 0.04 });
+        this.playNoise({ filter: 'lowpass', from: 1700, to: 80, duration: 0.5, gain: 0.6 });
         break;
       case 'rain':
         // Sấm rền xa. Tiếng mưa rơi do `setRain` giữ.

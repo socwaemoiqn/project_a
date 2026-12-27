@@ -21,11 +21,14 @@ export const MILESTONE_IDS = Object.entries(MILESTONES).flatMap(([kind, ids]) =>
 /** Mọi thứ nằm trong kho kỹ năng: kỹ năng thường, và chiêu cho phím E, R. */
 export type CollectibleId = SkillId | SlottedSpecialId;
 
+/** Đang cất đi: không ải thật nào dùng được và kho không hiện, chỉ còn ở ải Luyện tập và Phòng thử. */
+export const HIDDEN = 'hidden';
+
 /**
- * Đạt mốc nào thì mở kỹ năng nào. Null là có sẵn từ đầu. Bản lưu chỉ nhớ mốc, nên gắn kỹ năng mới vào một mốc cũ thì ai đã
+ * Đạt mốc nào thì mở kỹ năng nào. Null là có sẵn từ đầu, `HIDDEN` là đang cất đi; muốn mở lại thì chỉ cần thay bằng một mốc. Bản lưu chỉ nhớ mốc, nên gắn kỹ năng mới vào một mốc cũ thì ai đã
  * đạt mốc đó có luôn. Ít nhất một kỹ năng thường, và hai chiêu trong `DEFAULT_LOADOUT` phải để null.
  */
-export const SKILL_UNLOCKS: Readonly<Record<CollectibleId, MilestoneId | null>> = {
+export const SKILL_UNLOCKS: Readonly<Record<CollectibleId, MilestoneId | typeof HIDDEN | null>> = {
   ngu_kiem: null,
   kiem_tran: null,
   thanh_lien: null,
@@ -37,11 +40,21 @@ export const SKILL_UNLOCKS: Readonly<Record<CollectibleId, MilestoneId | null>> 
   pha_diet_cam: 'stage:stage_1',
   luyen_hon: 'champion:hon_vuong',
   sword: null,
+  fireSnake: null,
+  iceSpikes: 'stage:rung_thon',
+  vines: 'champion:lang_vuong',
+  mountainSeal: 'champion:thach_vuong',
+  soulSeal: 'stage:stage_1',
   dragon: 'stage:co_dam',
-  bagua: null,
+  // Người dùng chốt ngày 2026-12-27: sau này là phần thưởng của một boss khác hoặc của sự kiện.
+  bagua: HIDDEN,
   freeze: 'stage:co_dam',
   rain: 'stage:stage_1',
 };
+
+export function isHidden(id: CollectibleId): boolean {
+  return SKILL_UNLOCKS[id] === HIDDEN;
+}
 
 /** Mốc cũ vẫn mở những thứ này, để ô lưu đã thắng Luyện tập trước 0.87.0 không mất chiêu. Luyện tập giờ không cho mốc nữa. */
 export const LEGACY_UNLOCKS: Readonly<Partial<Record<CollectibleId, MilestoneId>>> = { dragon: 'stage:trial', freeze: 'stage:trial' };

@@ -4,7 +4,7 @@
  */
 import type { Strings } from '../data/locale';
 import { SKILLS, type SkillId, type SlottedSpecialId } from '../data/skills';
-import { SKILL_UNLOCKS, type CollectibleId } from '../data/unlocks';
+import { HIDDEN, SKILL_UNLOCKS, type CollectibleId } from '../data/unlocks';
 import { ActionIcon } from './actionIcons';
 import { ElementBadge, ElementCounters, ElementEffect, ElementReaction, ElementResist } from './ElementBadge';
 import { describeMilestone } from './milestoneText';
@@ -59,7 +59,7 @@ export function SkillInspector({ id, strings, isLocked, note, partners, action }
         <ElementResist source={id} strings={strings} />
         <ElementCounters source={id} strings={strings} />
         {!isSpecial(id) && <Synergy id={id} partners={partners} strings={strings} />}
-        {isLocked && milestone && <p className="skill-lock">{describeMilestone(milestone, strings)}</p>}
+        {isLocked && milestone && milestone !== HIDDEN && <p className="skill-lock">{describeMilestone(milestone, strings)}</p>}
       </div>
       <button type="button" className="skill-equip" aria-disabled={!action.run} onClick={action.run}>{action.label}</button>
     </aside>

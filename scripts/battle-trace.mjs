@@ -73,7 +73,7 @@ function play(name) {
       if (i % 20 === 0) input.press('attack');
       if (i % 300 === 0) input.press('slam');
       if (i % 420 === 0) input.press('sword');
-      if (i % 900 === 0) input.press('bagua');
+      if (i % 900 === 0) input.press('fireSnake');
       if (i % 200 === 0) input.press('dash');
       now += 1000 / 60;
       engine.tick(now);

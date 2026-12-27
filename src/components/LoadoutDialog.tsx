@@ -6,7 +6,7 @@
 import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import type { Strings } from '../data/locale';
 import { PRACTICE_SLOT_LEVELS, SKILL_BAG_SIZE, SKILL_IDS, SKILLS, SLOTTED_SPECIAL_IDS, SPECIAL_SLOT_LEVELS, type SkillId, type SlottedSpecialId } from '../data/skills';
-import type { CollectibleId } from '../data/unlocks';
+import { isHidden, type CollectibleId } from '../data/unlocks';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import { Dialog } from './Dialog';
 import { ElementMark } from './ElementBadge';
@@ -88,7 +88,7 @@ export function LoadoutDialog({ bus, strings, kit, isPractice, initialFocus, onC
 
   const shown = preview ?? selected;
   const shownSlot = isSpecial(shown) ? loadout.indexOf(shown) : -1;
-  const list: readonly CollectibleId[] = tab === 'bag' ? SKILL_IDS : SLOTTED_SPECIAL_IDS;
+  const list: readonly CollectibleId[] = (tab === 'bag' ? SKILL_IDS : SLOTTED_SPECIAL_IDS).filter((id) => isPractice || !isHidden(id));
   const hint = tab === 'special' ? strings.loadoutHint.replace('{key}', SLOT_LABELS[slot]) : isPractice ? strings.practiceBag : isFull ? strings.bagFull : strings.bagHint;
 
   return (

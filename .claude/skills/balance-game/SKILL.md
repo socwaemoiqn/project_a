@@ -5,6 +5,8 @@ description: Cân bằng độ khó bằng hệ thống chung (src/data/difficul
 
 # Cân bằng game
 
+**Chỉ đo cân bằng khi người dùng xác nhận.** Không tự chạy máy chơi thử đo cân bằng (`simulate.js`), kể cả chỉ để đo mốc; hỏi trước và chờ đồng ý.
+
 Độ khó có một nơi quyết định: `src/data/difficulty.ts` giữ các đường cong, `src/engine/systems/DifficultySystem.ts` áp dụng chúng. Độ khó đi theo phần thời gian đã qua của màn, gọi là mức áp lực `n` (`PRESSURE`), không theo số đợt. Không viết công thức tăng độ khó ở nơi khác, và không chỉnh riêng từng con quái cho từng đợt.
 
 ## Cái gì tự động

@@ -130,7 +130,13 @@ function StartScreen({ bus, strings, lang, flow, onFilm }: MenuScreensProps) {
             <RecordTrophyIcon hasRecord />
             <dl className="record-list" aria-label={strings.records}>
               {RECORD_KINDS.map((kind) => (
-                <div key={kind}><dt>{strings.recordKinds[kind]}</dt><dd>{formatRecord(kind, record)}</dd></div>
+                <div key={kind}>
+                  <dt>{strings.recordKinds[kind]}</dt>
+                  <dd>
+                    {formatRecord(kind, record)}
+                    {(record.boonPoints?.[kind] ?? 0) > 0 && <small> · {strings.boonRecord.replace('{points}', String(record.boonPoints?.[kind]))}</small>}
+                  </dd>
+                </div>
               ))}
               <div><dt>{strings.wins}</dt><dd>{record.wins}</dd></div>
             </dl>

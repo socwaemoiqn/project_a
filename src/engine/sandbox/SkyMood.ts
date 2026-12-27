@@ -1,6 +1,6 @@
 /**
- * @file Trời tối đi giữa ván: gộp mưa của Hoán Vũ với giông của rồng rồi chỉnh đèn, màu trời, sương và độ sáng của sân ở một chỗ duy nhất.
- * `RainSystem` và `SerpentStorm` báo mức của mình, `SandboxEngine` gọi `remember` sau khi đổi sân hoặc đổi ngày đêm.
+ * @file Trời tối đi giữa ván: gộp mưa của Hoán Vũ, giông của rồng và cú nổ của Cửu U Trấn Hồn rồi chỉnh đèn, màu trời, sương và độ sáng của sân ở một chỗ duy nhất.
+ * `RainSystem`, `SerpentStorm` và `GatherBehavior` báo mức của mình, `SandboxEngine` gọi `remember` sau khi đổi sân hoặc đổi ngày đêm.
  */
 import * as THREE from 'three';
 import { SERPENT_STORM } from '../../data/serpentDragon';
@@ -18,12 +18,16 @@ export interface SkyMoodContext {
 const RAIN_DIM = 0.55;
 const RAIN_COLOR = new THREE.Color(0x14262f);
 
+/** Đèn và cảnh vật còn lại chừng này lúc trời tối hẳn vì cú nổ của Cửu U Trấn Hồn. */
+const DUSK = { light: 0.55, scenery: 0.64 } as const;
+
 const { lerp } = THREE.MathUtils;
 
 export class SkyMood {
   private rain = 0;
   private gloom = 0;
   private flash = 0;
+  private dusk = 0;
 
   // Mốc lúc trời quang.
   private sunIntensity = 0;
@@ -72,17 +76,24 @@ export class SkyMood {
     this.apply();
   }
 
+  /** @param strength trời tối một nhịp bao nhiêu, 0..1 */
+  setDusk(strength: number): void {
+    if (this.dusk === strength) return;
+    this.dusk = strength;
+    this.apply();
+  }
+
   private apply(): void {
-    const { rain, gloom, flash } = this;
+    const { rain, gloom, flash, dusk } = this;
     const { sun, skyLight, skies, setExposure } = this.context;
     const { light, scenery, tintStrength, flash: bolt } = SERPENT_STORM;
-    const dim = lerp(1, RAIN_DIM, rain) * lerp(1, light, gloom);
+    const dim = lerp(1, RAIN_DIM, rain) * lerp(1, light, gloom) * lerp(1, DUSK.light, dusk);
     sun.intensity = this.sunIntensity * (dim + flash * bolt.light);
     skyLight.intensity = this.skyIntensity * (dim + flash * bolt.light);
     for (let i = 0; i < this.lamps.length; i++) this.lamps[i].copy(this.clearLamps[i]).lerp(this.tint, gloom * tintStrength);
     for (let i = 0; i < skies.length; i++) {
       skies[i].copy(this.clearSkies[i]).lerp(RAIN_COLOR, rain * 0.7).lerp(this.stormSky, Math.min(1, gloom)).lerp(this.flashSky, flash * bolt.sky);
     }
-    setExposure(lerp(1, scenery, gloom) + flash * bolt.scenery);
+    setExposure(lerp(1, scenery, gloom) * lerp(1, DUSK.scenery, dusk) + flash * bolt.scenery);
   }
 }

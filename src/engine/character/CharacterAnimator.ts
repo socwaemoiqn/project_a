@@ -9,13 +9,17 @@ import {
   type CharacterSubState,
   type SpriteSheetData,
 } from '../../data/characterConfig';
+import { isSpell, SPELLS, type SpellId } from '../../data/spells';
 import { POSE_KEYS, REST_POSE, type Pose } from './ModularCharacterRig';
 
 /**
  * Các chiêu dùng chung trạng thái CAST_SKILL: `slam` nện xuống đất, `sword` bổ kiếm xuống, `palm` đẩy chưởng về phía trước, `bagua` giơ
  * vũ khí và giữ nguyên thế đó cho tới `releaseHold`, rồi mới nện xuống, `freeze` và `rain` dùng chung động tác với `slam`.
+ * Chiêu trong spells.ts dùng động tác của `palm` hoặc `slam`, tuỳ `gesture`.
  */
-export type CastKind = 'slam' | 'sword' | 'palm' | 'bagua' | 'freeze' | 'rain';
+export type CastKind = 'slam' | 'sword' | 'palm' | 'bagua' | 'freeze' | 'rain' | SpellId;
+
+const isThrust = (kind: CastKind): boolean => kind === 'palm' || (isSpell(kind) && SPELLS[kind].gesture === 'thrust');
 
 export interface AnimatorEvents {
   /** Cú vung chạm mục tiêu. `step` là 0 với nhát chém xuống và 1 với nhát chém lên. */
@@ -461,7 +465,7 @@ export class CharacterAnimator {
         sampleClip(this.step === 0 ? CLIPS.slashDown : CLIPS.slashUp, this.progress, out);
         break;
       case 'CAST_SKILL':
-        sampleClip(this.cast === 'palm' ? CLIPS.palm : CLIPS.cast, this.progress, out);
+        sampleClip(isThrust(this.cast) ? CLIPS.palm : CLIPS.cast, this.progress, out);
         if (this.channel > 0) {
           out.cape += Math.sin(this.clock * 28) * 0.07;
           out.weaponX += Math.sin(this.clock * 55) * 0.35 * this.channel;

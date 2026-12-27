@@ -85,6 +85,18 @@ export const AFFLICTIONS: Readonly<Partial<Record<DamageElement, AfflictionEffec
  */
 export const AFFLICTION_RESIST: Readonly<Record<EnemyRank, number>> = { minion: 0.15, elite: 0.25, champion: 0.35, boss: 0.5 };
 
+/**
+ * Giữ chân (Thanh Đằng Thuật): con bị giữ không đi, không lao và không bị đẩy, nhưng vẫn đánh được ai đứng sát nó. Hạng không có trong
+ * `ranks` không bao giờ bị giữ. Hết giữ rồi thì `rest` giây sau mới giữ lại được, để không con nào bị giữ mãi.
+ */
+export const ROOT: { readonly ranks: readonly EnemyRank[]; readonly rest: number } = { ranks: ['minion', 'elite'], rest: 3 };
+
+/** Cửu U Trấn Hồn kéo được những hạng này. Con đang bị giữ chân hoặc đóng băng thì không. */
+export const PULL_RANKS: readonly EnemyRank[] = ['minion', 'elite'];
+
+/** Độc của nguồn này mạnh gấp mấy lần bình thường, nên Độc bạo sinh ra từ nó cũng vậy. Không có tên ở đây là 1. */
+export const POISON_POWER: Readonly<Partial<Record<ElementSource, number>>> = { vines: 2 };
+
 /** Hai chiêu này đã giữ hoặc làm chậm cả bầy theo cách riêng, nên không để lại thêm hiệu ứng của hệ. */
 export const WITHOUT_AFFLICTION: readonly ElementSource[] = ['freeze', 'rain'];
 

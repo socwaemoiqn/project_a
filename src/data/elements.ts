@@ -15,11 +15,14 @@ export type ElementSource = DamageSource | SpecialSkillId;
 /** Không có trong này là hệ Vô: không khắc, không bị khắc, và luôn gây sát thương được. */
 export const ELEMENT_OF: Readonly<Partial<Record<ElementSource, DamageElement>>> = {
   ngu_kiem: 'metal', kiem_tran: 'metal', sword: 'metal', bagua: 'metal',
-  thanh_lien: 'wood', luyen_hon: 'wood',
-  tich_diet_chi: 'water', freeze: 'water', rain: 'water',
-  hoa_cau: 'fire', phong_luan: 'fire',
-  dia_liet: 'earth', pha_diet_cam: 'earth',
+  thanh_lien: 'wood', luyen_hon: 'wood', vines: 'wood',
+  tich_diet_chi: 'water', freeze: 'water', rain: 'water', iceSpikes: 'water',
+  hoa_cau: 'fire', phong_luan: 'fire', fireSnake: 'fire',
+  dia_liet: 'earth', pha_diet_cam: 'earth', mountainSeal: 'earth',
   thien_loi: 'lightning', dragon: 'lightning',
+  soulSeal: 'dark',
+  // Thẻ Cơ Duyên. Linh Bạo là hệ Vô.
+  loi_bo: 'lightning', kiem_khi: 'metal', tan_hon: 'dark',
 };
 
 /** Hệ này khắc hệ nào. */

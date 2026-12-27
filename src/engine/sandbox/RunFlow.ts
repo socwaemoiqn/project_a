@@ -1,9 +1,10 @@
 /**
- * @file Luồng của một ván: menu, thôn, chơi, tạm dừng, chọn thẻ lên cấp, mở rương, thắng, thua, kỷ lục, Linh Thạch, mốc mở kỹ năng và chơi lại.
+ * @file Luồng của một ván: menu, thôn, chơi, tạm dừng, chọn thẻ lên cấp, mở rương, chọn thẻ Cơ Duyên, thắng, thua, kỷ lục, Linh Thạch, mốc mở kỹ năng và chơi lại.
  * Cũng giữ bộ kỹ năng mang theo (ải Luyện tập và Phòng thử có bộ riêng) và việc tu luyện ở thôn.
  * `SandboxEngine` gọi theo lệnh từ UI và hỏi `isFrozen` để dừng mô phỏng. Báo ra UI qua `EventBus`, lưu kỷ lục qua `SaveStore`.
  */
 import { DEFAULT_PRESET, SELECTABLE_PRESETS, type PresetId } from '../../data/characterConfig';
+import { CO_DUYEN, type BoonId } from '../../data/boons';
 import { CHEST_TIERS, rollChestTier } from '../../data/chests';
 import { STONES } from '../../data/economy';
 import { DEFAULT_LOADOUT, PRACTICE_SLOT_LEVELS, SKILL_BAG_SIZE, SKILL_IDS, SPECIAL_SLOT_LEVELS, type SkillId, type SpecialLoadout } from '../../data/skills';
@@ -17,6 +18,7 @@ import type { EventBus, FlowPhase, RunSummary, SkillKit } from '../core/EventBus
 import type { InputManager } from '../core/InputManager';
 import type { RunEvents } from '../core/RunEvents';
 import type { SaveStore } from '../core/SaveStore';
+import type { BoonSystem } from '../systems/BoonSystem';
 import type { CombatSystem } from '../systems/CombatSystem';
 import { CULTIVATION_STEPS, cultivationDeal, cultivationModifiers, describeCultivation } from '../systems/Cultivation';
 import type { DifficultySystem } from '../systems/DifficultySystem';
@@ -33,6 +35,7 @@ export interface RunFlowContext {
   player: CharacterController;
   combat: CombatSystem;
   upgrades: UpgradeSystem;
+  boons: BoonSystem;
   difficulty: DifficultySystem;
   /** Cảnh giới là nguồn `cultivation` của bảng này. */
   stats: StatSheet;
@@ -91,6 +94,8 @@ export class RunFlow {
   private waitingChests = 0;
   private openingChest = false;
   private chestTurn = 0;
+  private choosingBoon = false;
+  private boonTurn = 0;
   /** Bộ đúng như người chơi chọn. Bộ thật sự mang vào ván là `UpgradeSystem.loadout` và `bag`. */
   private chosenLoadout: SpecialLoadout;
   private chosenSkills: readonly SkillId[] | null;
@@ -172,13 +177,17 @@ export class RunFlow {
   get isLevelingUp(): boolean {
     return this.levelingUp;
   }
+  /** Đang chờ người chơi chọn thẻ Cơ Duyên. */
+  get isChoosingBoon(): boolean {
+    return this.choosingBoon;
+  }
   /** Đang chờ người chơi đóng bảng mở rương. */
   get isOpeningChest(): boolean {
     return this.openingChest;
   }
-  /** Mọi hệ thống đứng yên: đang tạm dừng, đang chọn thẻ, đang mở rương, hoặc bảng tổng kết đang mở. */
+  /** Mọi hệ thống đứng yên: đang tạm dừng, đang chọn thẻ, đang mở rương, đang chọn thẻ Cơ Duyên, hoặc bảng tổng kết đang mở. */
   get isFrozen(): boolean {
-    return this.paused || this.levelingUp || this.openingChest || this.currentPhase === 'VICTORY' || this.currentPhase === 'GAME_OVER';
+    return this.paused || this.levelingUp || this.openingChest || this.choosingBoon || this.currentPhase === 'VICTORY' || this.currentPhase === 'GAME_OVER';
   }
 
   /** Bắt đầu ván mới ở màn này. Đang chơi dở thì bỏ ván cũ. */
@@ -281,9 +290,23 @@ export class RunFlow {
     this.isAssisted = true;
   }
 
+  /** Trainer lấy hoặc bỏ tất cả thẻ. */
+  setAllBoons(isOn: boolean): void {
+    if (this.phase !== 'PLAYING' || this.isChoosingBoon || !this.context.boons.setAll(isOn)) return;
+    this.markAssisted();
+    this.emitProgress();
+  }
+
+  /** Trainer đổi thẻ Cơ Duyên giữa trận. Ván đó không tính kỷ lục. */
+  setBoon(id: BoonId, isOn: boolean): void {
+    if (this.phase !== 'PLAYING' || this.isChoosingBoon || !this.context.boons.set(id, isOn)) return;
+    this.markAssisted();
+    this.emitProgress();
+  }
+
   setPaused(isPaused: boolean): void {
     const { audio, input, bus } = this.context;
-    const canPause = this.currentPhase === 'VILLAGE' || (this.isRunning && !this.levelingUp && !this.openingChest);
+    const canPause = this.currentPhase === 'VILLAGE' || (this.isRunning && !this.levelingUp && !this.openingChest && !this.choosingBoon);
     if (isPaused === this.paused || (isPaused && !canPause)) return;
     this.paused = isPaused;
     if (isPaused) audio.stopChannel();
@@ -298,15 +321,36 @@ export class RunFlow {
    * frame, khi mọi hệ thống đã xong lượt trước.
    */
   offerPending(): void {
-    if (!this.isRunning || this.levelingUp || this.openingChest) return;
-    const { upgrades } = this.context;
-    if (upgrades.isDue || (this.cardsRequested && upgrades.hasPending)) this.offerUpgrades();
+    if (!this.isRunning || this.levelingUp || this.openingChest || this.choosingBoon) return;
+    const { upgrades, boons } = this.context;
+    // Thẻ Cơ Duyên đi trước; thẻ lên cấp đang chờ mở ngay sau đó, trong cùng một lần dừng. Phòng thử chỉ mở khi được xin.
+    if (boons.isForced || (!this.isTesting && boons.checkDue())) this.offerBoons();
+    else if (upgrades.isDue || (this.cardsRequested && upgrades.hasPending)) this.offerUpgrades();
     else if (this.waitingChests > 0) this.openChest();
   }
 
   /** Người chơi muốn dùng ngay các thẻ đang chờ. Không có thẻ nào thì không có tác dụng. */
   requestCards(): void {
     if (this.isRunning && !this.isFrozen) this.cardsRequested = this.context.upgrades.hasPending;
+  }
+
+  chooseBoon(index: number): void {
+    const { boons, upgrades, player, audio, bus } = this.context;
+    if (!this.choosingBoon || !boons.choose(index)) return;
+    audio.play('pact');
+    player.refreshModifiers();
+    this.choosingBoon = false;
+    bus.emit('boon:change', null);
+    this.emitProgress();
+    if (upgrades.hasPending) this.offerUpgrades();
+    if (!this.levelingUp) this.resume();
+  }
+
+  rerollBoons(): void {
+    const choices = this.choosingBoon ? this.context.boons.reroll() : null;
+    if (!choices) return;
+    this.context.audio.play('gem');
+    this.emitBoonOffer(choices);
   }
 
   closeChest(): void {
@@ -383,7 +427,9 @@ export class RunFlow {
 
   emitProgress(): void {
     const { level, isMaxLevel, skillLevels, passiveLevels, pacts, statReport, pendingCount } = this.context.upgrades;
+    const { taken, points } = this.context.boons;
     this.context.bus.emit('progress:change', {
+      boons: [...taken], boonPoints: points,
       level, isMaxLevel, skills: { ...skillLevels }, passives: { ...passiveLevels }, pacts: [...pacts], stats: statReport, pendingCards: pendingCount,
     });
   }
@@ -508,6 +554,11 @@ export class RunFlow {
     if (this.levelingUp) this.resume();
     this.waitingChests = 0;
     this.closeChest();
+    if (this.choosingBoon) {
+      this.choosingBoon = false;
+      bus.emit('boon:change', null);
+      this.resume();
+    }
     this.setPaused(false);
   }
 
@@ -519,7 +570,7 @@ export class RunFlow {
     const { kills, ledger } = combat;
     const newRecords = !this.isCounted
       ? []
-      : saves.recordRun(saves.activeSlot, { stage, preset: player.preset.id, isVictory, seconds, kills });
+      : saves.recordRun(saves.activeSlot, { stage, preset: player.preset.id, isVictory, seconds, kills, boonPoints: this.context.boons.points });
     if (isVictory) this.reach(`stage:${stage}`);
     const earned = Math.round(this.stones * (isVictory ? STONES.victory : 1));
     if (earned > 0) saves.transact(saves.activeSlot, { gain: { stones: earned } });
@@ -535,7 +586,7 @@ export class RunFlow {
     if (this.isTesting) return; // Bảng thẻ hiện lên sẽ cắt ngang lúc thử.
     const { upgrades, events } = this.context;
     const { level } = upgrades;
-    upgrades.addXp(xp);
+    upgrades.addXp(xp * this.context.difficulty.xpShare);
     if (upgrades.level === level) return;
     this.emitProgress();
     // Thẻ còn phải chờ thì bảng chưa mở, nên báo lên cấp bằng tiếng ở đây.
@@ -558,6 +609,24 @@ export class RunFlow {
     audio.stopChannel();
     audio.setMusicDucked(true);
     this.emitOffer(choices);
+  }
+
+  private offerBoons(): void {
+    const { boons, audio } = this.context;
+    const choices = boons.roll();
+    if (choices.length === 0) return;
+    this.choosingBoon = true;
+    audio.play('levelUp');
+    audio.stopChannel();
+    audio.setMusicDucked(true);
+    this.emitBoonOffer(choices);
+  }
+
+  private emitBoonOffer(choices: readonly BoonId[]): void {
+    const { turn: step, taken, rerollsLeft, canReroll } = this.context.boons;
+    this.context.bus.emit('boon:change', {
+      turn: ++this.boonTurn, step, total: CO_DUYEN.at.length, choices, taken: [...taken], rerolls: rerollsLeft, canReroll,
+    });
   }
 
   /** Chốt và trao thưởng xong rồi mới báo cho UI chạy hiệu ứng. */

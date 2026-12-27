@@ -8,6 +8,7 @@ import type { Indicators } from '../systems/OffscreenTracker';
 import type { CharacterState, CharacterSubState, PresetId, TriggerAction } from '../../data/characterConfig';
 import type { AfflictionKind, ElementWord } from '../../data/afflictions';
 import type { ChampionId } from '../../data/champions';
+import type { BoonId } from '../../data/boons';
 import type { ChestCue } from '../../data/chests';
 import type { DamageElement } from '../../data/elements';
 import type { BossId } from '../../data/enemies';
@@ -97,6 +98,17 @@ export interface LoadState {
  * Mọi thông điệp đi qua ranh giới engine/UI.
  * `cmd:*` đi từ UI -> engine; còn lại đi từ engine -> UI.
  */
+/** Một lần chọn thẻ Cơ Duyên. `turn` tăng sau mỗi lần bốc, `step` là lần chọn thứ mấy trên `total`. */
+export interface BoonOffer {
+  turn: number;
+  step: number;
+  total: number;
+  choices: readonly BoonId[];
+  taken: readonly BoonId[];
+  rerolls: number;
+  canReroll: boolean;
+}
+
 export interface EngineEvents {
   /** Rời rạc: chỉ gửi khi trạng thái hoặc sub-state thay đổi. */
   'state:change': { state: CharacterState; subState: CharacterSubState; previous: CharacterState };
@@ -138,7 +150,12 @@ export interface EngineEvents {
     stats: { values: Readonly<Record<StatId, number>>; modifiers: readonly ActiveModifier[] };
     /** Số lần chọn thẻ đang chờ, xem `CARD_BATCH`. */
     pendingCards: number;
+    /** Thẻ Cơ Duyên đã lấy trong ván, và tổng điểm của chúng. */
+    boons: readonly BoonId[];
+    boonPoints: number;
   };
+  /** Khác null là game đang dừng để chọn thẻ Cơ Duyên, chờ `cmd:boon`. */
+  'boon:change': BoonOffer | null;
   /** Khác null là game đang dừng ở trạng thái LEVEL_UP, chờ `cmd:upgrade` hoặc `cmd:skip`. `turn` tăng sau mỗi lần bốc thẻ. */
   'levelup:change': LevelUpOffer | null;
   /** Khác null là game đang dừng để mở rương, chờ `cmd:chest-close`. */
@@ -215,6 +232,8 @@ export interface EngineEvents {
     specialCooldownRatios: Readonly<Record<SpecialSkillId, number>>;
     dashCooldown: number;
     dashCooldownRatio: number;
+    /** Linh lực một cú lướt ngắn cần lúc này (thẻ Cơ Duyên đổi được). */
+    dashCost: number;
     /** Phần hồi chiêu còn lại của từng kỹ năng thường, 0..1. Engine dùng lại cùng một object, nên đọc ngay chứ đừng giữ. */
     skillCooldowns: Readonly<Record<SkillId, number>>;
     /** Linh lực của trận hộ thân, 0..1. */
@@ -253,6 +272,11 @@ export interface EngineEvents {
   'cmd:skip': Record<string, never>;
   /** Đóng bảng mở rương và chơi tiếp. */
   'cmd:chest-close': Record<string, never>;
+  'cmd:boon': { index: number };
+  /** Trainer thêm hoặc bỏ một thẻ Cơ Duyên giữa trận. Chỉ có tác dụng khi chạy trên máy. */
+  'cmd:trainer-boon': { id: BoonId; isOn: boolean };
+  'cmd:trainer-boon-all': { isOn: boolean };
+  'cmd:boon-reroll': Record<string, never>;
   /** Bảng mở rương vừa sang một nhịp, để phát tiếng đúng lúc. */
   'cmd:chest-cue': ChestCue;
   /** Tạm dừng hoặc chạy tiếp. Đang chọn thẻ lên cấp hoặc mở rương thì lệnh dừng không có tác dụng. */

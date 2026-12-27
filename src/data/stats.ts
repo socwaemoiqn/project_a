@@ -1,8 +1,9 @@
 /**
  * @file Danh sách chỉ số của người chơi thay đổi được, và cách khai báo một dòng cộng hoặc nhân (`StatModifier`).
- * `StatSheet` gộp các dòng này thành chỉ số cuối cùng. Nguồn đang dùng: tu vi và Thẻ Nghịch Thiên trong upgrades.ts, cảnh giới trong cultivation.ts, mưa của Hoán Vũ.
+ * `StatSheet` gộp các dòng này thành chỉ số cuối cùng. Nguồn đang dùng: tu vi và Thẻ Nghịch Thiên trong upgrades.ts, cảnh giới trong cultivation.ts, mưa của Hoán Vũ, thẻ Cơ Duyên trong boons.ts.
  */
 
+import type { BoonId } from './boons';
 import type { PactId, PassiveId } from './upgrades';
 
 /**
@@ -40,8 +41,8 @@ export interface StatModifier {
   multiply?: number;
 }
 
-/** Thứ đã cho một dòng chỉ số: tu vi, Thẻ Nghịch Thiên, mưa của Hoán Vũ hoặc cảnh giới (`cultivation`). Trang bị sau này thêm mã của mình vào đây. */
-export type StatOrigin = PassiveId | PactId | 'rain' | 'cultivation';
+/** Thứ đã cho một dòng chỉ số: tu vi, Thẻ Nghịch Thiên, thẻ Cơ Duyên, mưa của Hoán Vũ hoặc cảnh giới (`cultivation`). Trang bị sau này thêm mã của mình vào đây. */
+export type StatOrigin = PassiveId | PactId | BoonId | 'rain' | 'cultivation';
 
 /** Một dòng đang có hiệu lực, kèm nơi nó đến, để bảng chỉ số giải thích được từng con số. */
 export interface ActiveModifier extends StatModifier {
