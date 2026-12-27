@@ -4,6 +4,12 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.124.0 - 2026-12-28 01:55 - Cẩm Nang cho người mới
+
+- [Tính năng] Nút Cẩm Nang ở menu chính mở trang hướng dẫn: nhập môn, điều khiển, trong trận, công pháp, ngũ hành, ải và yêu ma, tu luyện, bí quyết. Có tiếng Việt và tiếng Anh.
+- [Giao diện] Boss trong Cẩm Nang được che, bấm mới hiện.
+- [Sửa lỗi] Bảng điều khiển ghi đúng nơi chọn chiêu cho phím E là bảng Chọn Ải.
+
 ## 0.123.0 - 2026-12-28 00:55 - Đài bế quan và độ kiếp
 
 - [Tính năng] Thôn có đài bế quan cạnh viên châu. Lại gần bấm F để xem còn thiếu gì và độ kiếp.
