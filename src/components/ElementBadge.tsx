@@ -2,6 +2,7 @@
  * @file Huy hiệu hệ của kỹ năng và quái (biểu tượng, chữ, màu riêng), một dòng nói rõ hiệu ứng hệ đó để lại, và hệ nào khắc hệ nào.
  * Dùng ở thẻ lên cấp, bảng chọn bộ kỹ năng, ô kỹ năng trên HUD, khung mô tả, bảng chỉ số, bảng Chọn Ải và thanh máu boss. Kỹ năng thuộc hệ nào ở elements.ts, số trong câu lấy thẳng từ afflictions.ts. Màu là `--element` trong global.css.
  */
+import type { ReactNode } from 'react';
 import { AFFLICTION_RESIST, AFFLICTIONS, REACTIONS, WITHOUT_AFFLICTION, type ReactionId } from '../data/afflictions';
 import { COUNTER_DAMAGE, COUNTERS, DAMAGE_ELEMENTS, ELEMENT_OF, weaknessesOf, type DamageElement, type ElementSource } from '../data/elements';
 import type { Strings } from '../data/locale';
@@ -66,10 +67,10 @@ export function ElementCounters({ source, strings }: SourceProps) {
 }
 
 /** Hiệu ứng của hệ, ví dụ "Thiêu đốt: mất thêm 25% sát thương trong 2 giây". Hệ chỉ gây sát thương thì không hiện gì. */
-export function ElementEffect({ source, strings }: SourceProps) {
+export function ElementEffect({ source, strings, render = (text) => text }: SourceProps & { render?: (text: string) => ReactNode }) {
   const element = WITHOUT_AFFLICTION.includes(source) ? undefined : ELEMENT_OF[source];
   const text = element && describeEffect(element, strings);
-  return text ? <p className="element-effect" data-element={element}>{text}</p> : null;
+  return text ? <p className="element-effect" data-element={element}>{render(text)}</p> : null;
 }
 
 /** Hệ nào góp mặt trong phản ứng nào. */

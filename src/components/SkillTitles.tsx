@@ -29,6 +29,8 @@ function textOf({ title }: Title, strings: Strings): string {
       return strings.baguaVerses[0];
     case 'baguaBlast':
       return strings.baguaVerses[1];
+    default:
+      return strings[title];
   }
 }
 

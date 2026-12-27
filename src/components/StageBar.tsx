@@ -1,11 +1,12 @@
 /**
- * @file Thanh tiến trình của màn ở giữa mép trên: đợt, số yêu ma, đồng hồ, số đã diệt, Linh Thạch kiếm được và mốc boss giáng lâm.
+ * @file Thanh tiến trình của màn ở giữa mép trên: đợt, số yêu ma, đồng hồ, số đã diệt, Linh Thạch kiếm được, mức quái bù vì thẻ Cơ Duyên và mốc boss giáng lâm.
  * Chỉ hiện trên máy có chuột; cảm ứng dùng `ProgressHUD`. Số liệu lấy từ `horde:change` và `telemetry`, thời lượng từ src/data/stages.ts.
  */
 import { useEffect, useRef, useState } from 'react';
 import type { Strings } from '../data/locale';
 import { STAGES, type StageId } from '../data/stages';
 import type { EventBus } from '../engine/core/EventBus';
+import { BoonBadge } from './BoonBadge';
 import { formatTime } from './formatTime';
 import { BossIcon, StoneIcon } from './TitleAssets';
 import { TribulationBadge } from './TribulationBadge';
@@ -23,6 +24,7 @@ interface StageBarProps {
 export function StageBar({ bus, strings, stage }: StageBarProps) {
   const [wave, setWave] = useState(0);
   const [tribulation, setTribulation] = useState(0);
+  const [boonPoints, setBoonPoints] = useState(0);
   const enemyText = useRef<HTMLElement>(null);
   const killText = useRef<HTMLElement>(null);
   const stoneText = useRef<HTMLElement>(null);
@@ -33,7 +35,7 @@ export function StageBar({ bus, strings, stage }: StageBarProps) {
   useEffect(() => {
     const subscriptions = [
       bus.on('horde:change', (event) => setWave(event.wave), { replay: true }),
-      bus.on('progress:change', ({ pacts }) => setTribulation(pacts.length), { replay: true }),
+      bus.on('progress:change', ({ pacts, boonPoints: points }) => { setTribulation(pacts.length); setBoonPoints(points); }, { replay: true }),
       // Dữ liệu liên tục: ghi thẳng vào DOM, không re-render.
       bus.on('telemetry', ({ enemies, kills, stones, stageTime }) => {
         if (enemyText.current) enemyText.current.textContent = String(enemies);
@@ -53,6 +55,7 @@ export function StageBar({ bus, strings, stage }: StageBarProps) {
   return (
     <section className="stage-bar" aria-label={strings.stageProgress}>
       <TribulationBadge rank={tribulation} strings={strings} />
+      <BoonBadge points={boonPoints} strings={strings} />
       {!STAGES[stage].isPractice && <p className="stage-stones" title={strings.stones}><StoneIcon /><span className="visually-hidden">{strings.stones}</span><b ref={stoneText}>0</b></p>}
       <p className="stage-stat"><span>{strings.enemies}</span> <b ref={enemyText}>0</b></p>
       <p className="stage-clock" role="timer" aria-label={strings.time}><span ref={clock}>0:00</span></p>

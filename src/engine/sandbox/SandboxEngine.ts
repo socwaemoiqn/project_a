@@ -36,6 +36,8 @@ import { drawEnemyPortraits } from '../entities/enemyPortraits';
 import { EnemyRenderer } from '../entities/EnemyRenderer';
 import { AfflictionSystem } from '../systems/AfflictionSystem';
 import { BaguaSystem } from '../systems/BaguaSystem';
+import { BoonAttacks } from '../systems/BoonAttacks';
+import { BoonSystem } from '../systems/BoonSystem';
 import { BossBarrierSystem } from '../systems/BossBarrierSystem';
 import { BossSystem } from '../systems/BossSystem';
 import { ChampionSystem } from '../systems/ChampionSystem';
@@ -57,6 +59,7 @@ import { ItemSystem } from '../systems/ItemSystem';
 import { OffscreenTracker } from '../systems/OffscreenTracker';
 import { PickupSystem } from '../systems/PickupSystem';
 import { RainSystem } from '../systems/RainSystem';
+import { SpellSystem } from '../systems/SpellSystem';
 import { SkyStrikes } from '../systems/SkyStrikes';
 import { SpawnSystem } from '../systems/SpawnSystem';
 import { StatSheet } from '../systems/StatSheet';
@@ -137,12 +140,15 @@ export class SandboxEngine {
   private readonly statSheet = new StatSheet();
   private readonly stats = this.statSheet.values;
   private readonly upgrades: UpgradeSystem;
+  private readonly boons: BoonSystem;
+  private readonly boonAttacks: BoonAttacks;
   private readonly skills: SkillSystem;
   private readonly sword: SwordStrikeSystem;
   private readonly dragon: DragonSystem;
   private readonly bagua: BaguaSystem;
   private readonly freezeSpell: FreezeSystem;
   private readonly rain: RainSystem;
+  private readonly spells: SpellSystem;
   private readonly serpent: SerpentBossSystem;
   private readonly sky: SkyMood;
   private readonly horde = new HordeCondition();
@@ -235,6 +241,7 @@ export class SandboxEngine {
       onBaguaBlast: () => this.actions.baguaBlast(),
       onFreeze: () => this.actions.freezeSpell(),
       onRain: () => this.actions.rain(),
+      onSpell: (id, aimX, aimZ) => this.actions.castSpell(id, aimX, aimZ),
       onDash: () => this.actions.dash(),
       onFootstep: (foot) => this.actions.footstep(foot),
       onStateChange: (state, subState, previous) => {
@@ -340,6 +347,16 @@ export class SandboxEngine {
       stats: this.statSheet,
       onChange: () => this.run.emitProgress(),
     });
+    this.spells = new SpellSystem({
+      player, arena, vfx,
+      combat: this.combat,
+      events: this.events,
+      sky: this.sky,
+      onPulse: ({ sound, shake: amount }) => {
+        audio.play(sound);
+        shake(amount);
+      },
+    });
     this.applyAtmosphere(ARENAS[STAGES[stage].arena]);
     this.bullets = new EnemyBulletSystem({ player, arena, vfx, stats, combat: this.combat });
     const strikes = new SkyStrikes({
@@ -371,7 +388,9 @@ export class SandboxEngine {
       isBlocked: () => this.enemyAttacks.isExclusiveActive || frenzy.isActive,
       onWarning: () => audio.play('warning'),
     });
+    this.boonAttacks = new BoonAttacks({ player, combat: this.combat, vfx, stats, events, playSound: (name) => audio.play(name), shake });
     this.actions = new PlayerActions({
+      boons: this.boonAttacks,
       bus, audio, player, camera, vfx, numbers, stats, shake, freeze,
       combat: this.combat,
       sword: this.sword,
@@ -379,6 +398,7 @@ export class SandboxEngine {
       bagua: this.bagua,
       freezeSpell: this.freezeSpell,
       rain: this.rain,
+      spells: this.spells,
     });
     this.serpent = new SerpentBossSystem({
       player, arena, vfx, shake, difficulty, events,
@@ -390,13 +410,16 @@ export class SandboxEngine {
       // Compile ngay lúc còn đánh quái, để trận không khựng khi rồng ra.
       onLoaded: () => this.graphics.compile(this.scene, camera),
     });
+    this.boons = new BoonSystem({ player, difficulty, stats: this.statSheet, attacks: this.boonAttacks, summonChampion: () => this.champions.summonExtra() });
     this.systems = [
-      this.barrier, this.spawner, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.serpent, frenzy, this.tribulation, this.bullets, this.combat, new AfflictionSystem(enemies, this.combat), this.actions,
-      this.skills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.environment, this.hazards, this.pickups, this.items, this.chests,
+      // Đứng đầu: về đầu ván thì điểm thẻ phải về 0 trước khi `SpawnSystem` chốt lại độ khó.
+      this.boons, this.barrier, this.spawner, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.serpent, frenzy, this.tribulation, this.bullets, this.combat, new AfflictionSystem(enemies, this.combat), this.actions, this.boonAttacks,
+      this.skills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.spells, this.environment, this.hazards, this.pickups, this.items, this.chests,
     ];
     this.intro = new BossIntro(bus, () => this.input.clearPresses());
     this.run = new RunFlow({
       bus, events, audio, player, upgrades, difficulty,
+      boons: this.boons,
       input: this.input,
       saves: this.saves,
       stats: this.statSheet,
@@ -422,6 +445,7 @@ export class SandboxEngine {
     this.testRoom = import.meta.env.DEV
       ? new TestRoom({
         bus, events, player, enemies, arena, difficulty, upgrades,
+        boons: this.boons,
         run: this.run,
         spawner: this.spawner,
         boss: this.boss,
@@ -540,6 +564,18 @@ export class SandboxEngine {
         if (this.run.isOpeningChest) this.audio.playChest(cue);
       }),
       bus.on('cmd:chest-close', () => this.run.closeChest()),
+      bus.on('cmd:boon', ({ index }) => this.run.chooseBoon(index)),
+      bus.on('cmd:boon-reroll', () => this.run.rerollBoons()),
+      bus.on('cmd:trainer-boon-all', ({ isOn }) => {
+        if (!import.meta.env.DEV) return;
+        this.run.setAllBoons(isOn);
+        this.requestRender();
+      }),
+      bus.on('cmd:trainer-boon', ({ id, isOn }) => {
+        if (!import.meta.env.DEV) return;
+        this.run.setBoon(id, isOn);
+        this.requestRender();
+      }),
       bus.on('cmd:pause', ({ isPaused }) => {
         // Đang nghe thoại thì nhân vật đã đứng yên, và phím thuộc về khung thoại.
         if (!this.story.isTalking) this.run.setPaused(isPaused);
@@ -876,7 +912,7 @@ export class SandboxEngine {
 
     this.scene.add(
       this.arena.group, this.environment.group, this.hazards.group, this.village.group, this.barrier.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
-      this.skills.object, this.sword.group, this.sword.aimLane.mesh, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.bullets.mesh, this.pickups.group, this.items.group, this.chests.mesh, this.numbers.mesh, this.serpent.group,
+      this.skills.object, this.sword.group, this.sword.aimLane.mesh, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.spells.group, this.bullets.mesh, this.pickups.group, this.boonAttacks.group, this.items.group, this.chests.mesh, this.numbers.mesh, this.serpent.group,
     );
     this.updateCamera(1);
   }
@@ -941,6 +977,7 @@ export class SandboxEngine {
     this.dragon.reset();
     this.bagua.reset();
     this.freezeSpell.reset();
+    this.spells.reset();
     this.run.finish('GAME_OVER');
   }
 
@@ -1054,6 +1091,7 @@ export class SandboxEngine {
       specialCooldownRatios: this.specialCooldownRatios,
       dashCooldown: this.player.dashCooldown,
       dashCooldownRatio: this.player.dashCooldown / DASH.cooldown,
+      dashCost: this.player.perks.dashCost,
       skillCooldowns: this.skillCooldowns,
       guard: this.player.guardRatio,
       isGuardBroken: this.player.isGuardBroken,

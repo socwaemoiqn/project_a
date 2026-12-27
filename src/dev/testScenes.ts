@@ -2,7 +2,7 @@
  * @file Các tình huống có sẵn của Phòng thử, mở thẳng bằng địa chỉ `#thu/<mã>`, ví dụ `#thu/dong-bang`.
  * `TestPanel` đọc và gửi cho engine (`TestRoom`). Làm xong tính năng nào thì thêm một tình huống ở đây để người dùng bấm link là thấy ngay.
  */
-import { SKILL_IDS, SKILLS } from '../data/skills';
+import { DEFAULT_LOADOUT, SKILL_IDS, SKILLS } from '../data/skills';
 import type { TestSetup } from '../engine/sandbox/TestRoom';
 
 export interface TestScene {
@@ -13,10 +13,46 @@ export interface TestScene {
 }
 
 const BASE: TestSetup = {
-  stage: 'trial', skills: {}, loadout: ['sword', 'bagua'], groups: [], isEndless: true, isStill: true, isImmortal: true, hasWaves: false,
+  stage: 'trial', skills: {}, loadout: DEFAULT_LOADOUT, groups: [], isEndless: true, isStill: true, isImmortal: true, hasWaves: false,
 };
 
 export const TEST_SCENES = {
+  'co-duyen': {
+    name: 'Cơ Duyên: chọn thẻ', hint: 'Bảng Cơ Duyên mở ngay: chọn bằng 1, 2, 3, đổi bằng C. Chọn Khinh Thân rồi bấm Shift liên tục, hoặc Phản Chấn rồi đỡ bằng chuột phải. Phím T để làm lại và thử thẻ khác.',
+    setup: { ...BASE, hasBoon: true, isImmortal: false, isStill: false, isEndless: false, skills: { ngu_kiem: 2 }, groups: [{ id: 'yeu_lang', count: 16 }, { id: 'thach_ma', count: 3 }] },
+  },
+  'co-duyen-tien': {
+    name: 'Cơ Duyên: thẻ Tiên', hint: 'Bảng mở ngay với ba thẻ Tiên. Liên Hoàn Bạo: đánh vào giữa đám. Huyết Chú: bấm Q liên tục. Pháp Thiên: đi húc vào bầy sói. Phím T để thử thẻ khác.',
+    setup: { ...BASE, hasBoon: 'immortal', isStill: false, isEndless: false, skills: { ngu_kiem: 2 }, groups: [{ id: 'yeu_lang', count: 30 }, { id: 'thach_ma', count: 4 }] },
+  },
+  'hoa-xa': {
+    name: 'Chiêu: Hoả Xà Thuật', hint: 'Trỏ chuột vào đám quái rồi bấm E: rắn lửa phun ba nhịp thành hình quạt, con nào trúng thì cháy tiếp. Phím R là Nhất Kiếm Trảm để so.',
+    setup: { ...BASE, loadout: ['fireSnake', 'sword'], groups: [{ id: 'yeu_lang', count: 10 }, { id: 'thach_ma', count: 4 }] },
+  },
+  'bang-truy': {
+    name: 'Chiêu: Băng Trùy Thuật', hint: 'Đứng giữa đám quái rồi bấm E: gai băng trồi hai đợt quanh người, quái hiện 2 tầng lạnh và chậm lại. Có Địa Liệt để xem Vỡ băng, phím R là Hoả Xà Thuật.',
+    setup: { ...BASE, loadout: ['iceSpikes', 'fireSnake'], skills: { dia_liet: 3 }, isStill: false, groups: [{ id: 'yeu_lang', count: 14 }, { id: 'thach_ma', count: 5 }] },
+  },
+  'thanh-dang': {
+    name: 'Chiêu: Thanh Đằng Thuật', hint: 'Trỏ chuột vào đám quái rồi bấm E: dây leo siết 4 nhịp, cộng 4 tầng độc. Bấm R (Hoả Xà Thuật) ngay sau đó thì Độc bạo. Bỏ chọn "Quái đứng yên" để xem giữ chân 1,2 giây.',
+    setup: { ...BASE, loadout: ['vines', 'fireSnake'], groups: [{ id: 'yeu_lang', count: 14 }, { id: 'thach_ma', count: 4 }] },
+  },
+  'tran-son-an': {
+    name: 'Chiêu: Trấn Sơn Ấn', hint: 'Bấm R (Băng Trùy Thuật) cho quái lạnh 2 tầng, rồi trỏ chuột vào chúng và bấm E: ấn đá giáng xuống, làm choáng và Vỡ băng.',
+    setup: { ...BASE, loadout: ['mountainSeal', 'iceSpikes'], groups: [{ id: 'thach_ma', count: 7 }, { id: 'yeu_lang', count: 10 }] },
+  },
+  'tran-hon': {
+    name: 'Chiêu: Cửu U Trấn Hồn', hint: 'Trỏ chuột vào giữa bầy rồi bấm E: chín ấn sáng lần lượt, kéo quái vào giữa rồi nổ. Bấm R (Hoả Xà Thuật) ngay sau đó để đánh cả đám vừa gom. Thạch Ma Vương (tinh anh) không bị kéo.',
+    setup: { ...BASE, loadout: ['soulSeal', 'fireSnake'], groups: [{ id: 'yeu_lang', count: 22 }, { id: 'thach_ma', count: 4 }, { id: 'thach_vuong', count: 1 }] },
+  },
+  'thu-hon': {
+    name: 'Chiêu: Cửu U Trấn Hồn thu hồn', hint: 'Trỏ chuột vào giữa bầy sói rồi bấm E. Sói chết dưới các nhịp ấn nhả hồn bay vào tâm, hồn cầu lớn dần và cú nổ mạnh thêm. Làm lại bằng phím T.',
+    setup: { ...BASE, isEndless: false, loadout: ['soulSeal', 'fireSnake'], groups: [{ id: 'yeu_lang', count: 30 }, { id: 'thach_ma', count: 3 }] },
+  },
+  'tran-hon-boss': {
+    name: 'Cửu U Trấn Hồn gặp Cửu U Yêu Vương', hint: 'Boss hệ Ám nên miễn nhiễm: trúng chiêu E chỉ hiện số 0, và nhãn Miễn nhiễm Ám dưới thanh máu sáng lên.',
+    setup: { ...BASE, loadout: ['soulSeal', 'fireSnake'], groups: [{ id: 'cuu_u_yeu_vuong', count: 1 }] },
+  },
   'khac-che': {
     name: 'Khắc chế', hint: 'Hoả Cầu Thuật khắc Yêu Lang (Kim): số màu hồng, cao hơn 25%. Lên Âm Hồn (Thủy) thì số màu xám, thấp hơn 15%.',
     setup: { ...BASE, skills: { hoa_cau: 3 }, groups: [{ id: 'yeu_lang', count: 5 }, { id: 'am_hon', count: 5 }, { id: 'thach_ma', count: 2 }] },

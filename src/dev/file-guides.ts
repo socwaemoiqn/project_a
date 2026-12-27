@@ -227,6 +227,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Hồi chiêu: cooldown.', 'Sát thương và đẩy lùi: damage, knockback.', 'Bay xa, nhanh, rộng: distance, speed, radius.', 'Màu: color.'],
     related: ['src/engine/systems/SwordStrikeSystem.ts', 'src/components/specialInfo.ts'],
   },
+  'src/data/spells.ts': {
+    summary: 'Số liệu của các chiêu đặc biệt chạy theo khung chung: Hoả Xà Thuật, Băng Trùy Thuật, Thanh Đằng Thuật, Trấn Sơn Ấn và Cửu U Trấn Hồn.',
+    tweaks: ['Hồi chiêu, sát thương mỗi nhịp, số nhịp, quãng giữa hai nhịp: cooldown, damage, pulses, interval.', 'Hoả Xà Thuật xa và rộng: reach, halfAngle (radian). Các chiêu còn lại rộng: radius.', 'Thanh Đằng Thuật giữ chân bao lâu: root. Trấn Sơn Ấn rơi nhanh hay chậm: delay.', 'Hoả Xà Thuật bớt bao nhiêu sát thương nhận vào lúc phun: guard.', 'Cửu U Trấn Hồn kéo mạnh hay nhẹ: pull. Cú nổ cuối: blast.', 'Ngắm xa bao nhiêu: range. Không dùng chuột thì đánh cách người bao xa: SPOT_FORWARD. Cách mép sân: SPOT_MARGIN.', 'Đẩy lùi, màu, tiếng, độ rung: knockback, color, sound, shake.', 'Thêm chiêu: thêm mã vào SPELL_IDS và một mục trong SPELLS, rồi điền các chỗ TypeScript báo thiếu và màu biểu tượng trong global.css.'],
+    related: ['src/engine/systems/SpellSystem.ts', 'src/data/skills.ts', 'src/data/unlocks.ts', 'src/data/elements.ts', 'src/components/specialInfo.ts'],
+  },
   'src/data/unyieldingFist.ts': {
     summary: 'Bất Khuất Quyền mạnh thêm bao nhiêu khi mất máu, và mức trần.',
     tweaks: ['Trần của phần cộng thêm: maxBonus. Còn bao nhiêu máu thì được cộng hết: fullAt.', 'Từ mức nào thì ô chiêu ghi số và tay phát sáng: showFrom.', 'Sát thương gốc, bán kính, hồi chiêu: weapon.slam trong characterConfig.ts.'],
@@ -258,7 +263,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/entities/SerpentAura.ts', 'src/engine/entities/SerpentDragon.ts', 'src/engine/systems/SerpentBossSystem.ts', 'src/engine/sandbox/SerpentStorm.ts', 'scripts/build-dragon-art.mjs'],
   },
   'src/data/baguaStrike.ts': {
-    summary: 'Chỉ số của Bát Hoang Lục Hợp, Duy Ngã Độc Tôn, chiêu dịch chuyển tám góc, một trong bốn chiêu chọn được cho phím E và R.',
+    summary: 'Chỉ số của Bát Hoang Lục Hợp, Duy Ngã Độc Tôn, chiêu dịch chuyển tám góc, đang cất đi, chỉ dùng được ở Luyện tập (HIDDEN trong unlocks.ts).',
     tweaks: ['Trận to nhỏ: radius.', 'Nhịp dịch chuyển, nối trận và tan: blinkInterval, linkTime, fadeTime.', 'Sát thương và tầm nổ: blast.', 'Hồi chiêu: cooldown.'],
     related: ['src/engine/systems/BaguaSystem.ts', 'src/engine/character/CharacterController.ts'],
   },
@@ -273,8 +278,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/systems/RainSystem.ts', 'src/engine/systems/HordeCondition.ts', 'src/components/specialInfo.ts'],
   },
   'src/data/spriteEffects.ts': {
-    summary: 'Bảng khai báo các hiệu ứng sprite sheet lấy từ pixelfx: ảnh, lưới frame, tốc độ, cỡ. Đang thử nghiệm.',
-    tweaks: ['To nhỏ, nhanh chậm: pixelSize, fps trong SPRITE_EFFECTS.', 'Bật sẵn hay không: DEFAULT_SPRITE_EFFECTS_ENABLED.', 'Xuất lại ảnh: public/assets/effects/pixelfx/README.md.'],
+    summary: 'Bảng khai báo các hiệu ứng sprite sheet (pixelfx, và cú nổ Cửu U Trấn Hồn dựng bằng Blender): ảnh, lưới frame, tốc độ, cỡ. Đang thử nghiệm.',
+    tweaks: ['To nhỏ, nhanh chậm: pixelSize, fps trong SPRITE_EFFECTS.', 'Bật sẵn hay không: DEFAULT_SPRITE_EFFECTS_ENABLED.', 'Xuất lại ảnh: public/assets/effects/pixelfx/README.md, còn cú nổ Cửu U Trấn Hồn là scripts/blender/soul_blast.py.'],
     related: ['src/engine/sandbox/SpriteEffects.ts', 'src/engine/sandbox/VFXManager.ts'],
   },
   'src/data/economy.ts': {
@@ -309,7 +314,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/data/unlocks.ts': {
     summary: 'Các mốc người chơi đạt được, và kỹ năng nào, màn nào mở ở mốc nào.',
-    tweaks: ['Đổi thứ tự mở màn: STAGE_UNLOCKS, null là mở sẵn.', 'Đổi cách mở một kỹ năng: SKILL_UNLOCKS, null là có sẵn từ đầu.', 'Thêm loại mốc: MILESTONES, rồi gọi RunFlow.reach lúc đạt và thêm câu chữ trong milestoneText.ts, locale.ts.'],
+    tweaks: ['Đổi thứ tự mở màn: STAGE_UNLOCKS, null là mở sẵn.', 'Đổi cách mở một kỹ năng: SKILL_UNLOCKS, null là có sẵn từ đầu, HIDDEN là cất đi.', 'Thêm loại mốc: MILESTONES, rồi gọi RunFlow.reach lúc đạt và thêm câu chữ trong milestoneText.ts, locale.ts.'],
     related: ['src/engine/systems/SkillCollection.ts', 'src/engine/sandbox/RunFlow.ts', 'src/engine/core/SaveStore.ts', 'src/components/LoadoutDialog.tsx'],
   },
   'src/data/upgrades.ts': {
@@ -525,6 +530,41 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Bảng mở rương: rương đóng đổi màu qua từng bậc, vòng quay dừng ở từng phần thưởng, rồi rương bật nắp và hiện thẻ. Game đứng yên trong lúc mở.',
     tweaks: ['Nhịp nhảy bậc: CHEST_STEP trong chests.ts.', 'Vòng quay: CHEST_WHEEL trong chests.ts.', 'Tiếng: playChest trong AudioSFX.ts.', 'Hình dáng: các class .chest-* trong global.css.', 'Chờ bao lâu mới nhận phím: INPUT_DELAY.'],
     related: ['src/data/chests.ts', 'src/components/UpgradeCardBody.tsx', 'src/engine/sandbox/RunFlow.ts'],
+  },
+  'src/data/boons.ts': {
+    summary: 'Thẻ Cơ Duyên: các mốc được chọn, số thẻ, lượt đổi, điểm, mức quái bù và tác dụng của từng thẻ.',
+    tweaks: ['Lúc nào được chọn: CO_DUYEN.at.', 'Quái bù mạnh hay nhẹ: BOON_PRESSURE.', 'Số của một thẻ: BOONS. Sửa số thì sửa cả câu mô tả ở boons trong locale.ts.'],
+    related: ['src/engine/systems/BoonSystem.ts', 'src/engine/systems/DifficultySystem.ts', 'src/components/BoonModal.tsx'],
+  },
+  'src/engine/systems/BoonAttacks.ts': {
+    summary: 'Phần đánh của thẻ Cơ Duyên phẩm Linh và Tiên: vệt sét, kiếm khí, dư chấn, tàn hồn, nổ Linh Khí, hồi chiêu khi đỡ hoàn hảo, nổ dây chuyền và cú húc.',
+    tweaks: ['Số của từng thẻ: BOONS trong boons.ts.', 'Màu: COLORS. Độ dày của vệt sét: TRAIL_GAP.'],
+    related: ['src/engine/systems/BoonSystem.ts', 'src/engine/sandbox/PlayerActions.ts', 'src/engine/systems/CombatSystem.ts'],
+  },
+  'src/engine/systems/BoonSystem.ts': {
+    summary: 'Thẻ Cơ Duyên trong một ván: tới mốc thì được chọn, bốc và đổi thẻ, chạy tác dụng của thẻ đã lấy.',
+    tweaks: ['Thêm kiểu tác dụng mới: thêm vào BoonEffect ở boons.ts rồi thêm một nhánh trong apply.'],
+    related: ['src/data/boons.ts', 'src/engine/sandbox/RunFlow.ts', 'src/engine/character/CharacterController.ts'],
+  },
+  'src/components/DraftParts.tsx': {
+    summary: 'Phần dùng chung của bảng Cơ Duyên và bảng lên cấp: tô nổi con số và tên phím, huy hiệu trận đồ, hình của nút đổi thẻ và bỏ qua.',
+    tweaks: ['Chữ nào được tô: HIGHLIGHT. Hình dáng thẻ: các class .draft-* trong global.css.'],
+    related: ['src/components/BoonModal.tsx', 'src/components/LevelUpModal.tsx', 'src/styles/global.css'],
+  },
+  'src/components/BoonModal.tsx': {
+    summary: 'Bảng chọn thẻ Cơ Duyên, bằng chuột hoặc phím số, đổi thẻ bằng C. Hình nhỏ của từng thẻ cũng ở đây.',
+    tweaks: ['Hình của một thẻ: PATHS.'],
+    related: ['src/data/boons.ts', 'src/components/LevelUpModal.tsx', 'src/components/BoonBadge.tsx'],
+  },
+  'src/dev/TrainerBoons.tsx': {
+    summary: 'Trainer thẻ Cơ Duyên: trong trận bấm F8 để thêm hoặc bỏ từng thẻ và xem mức quái bù. Chỉ có khi chạy trên máy.',
+    tweaks: ['Phím mở: F8 trong onKeyDown.', 'Hình dáng: .trainer-boons trong trainer-panel.css.'],
+    related: ['src/dev/TrainerPanel.tsx', 'src/engine/systems/BoonSystem.ts'],
+  },
+  'src/components/BoonBadge.tsx': {
+    summary: 'Nhãn HUD cho biết quái đang mạnh thêm bao nhiêu vì thẻ Cơ Duyên.',
+    tweaks: ['Câu chữ: boonPressure trong locale.ts. Màu và chỗ đứng: .boon-badge trong global.css.'],
+    related: ['src/data/boons.ts', 'src/components/StageBar.tsx', 'src/components/ProgressHUD.tsx'],
   },
   'src/components/TribulationBadge.tsx': {
     summary: 'Nhãn bậc Thiên Phạt trên HUD, chỉ hiện khi đã lấy Thẻ Nghịch Thiên.',
@@ -1087,6 +1127,81 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Chỉ số nằm ở SWORD_STRIKE trong swordStrike.ts.', 'Độ cao, thời gian tan: FLY_HEIGHT, FADE_TIME. Vệt chỉ hướng đậm hay mờ: AIM_LANE_STRENGTH.', 'Hình lưỡi kiếm khí và vệt sáng: blade, wake.'],
     related: ['src/data/swordStrike.ts', 'src/engine/systems/CombatSystem.ts', 'src/engine/sandbox/PlayerActions.ts'],
   },
+  'src/engine/systems/SpellSystem.ts': {
+    summary: 'Chạy các chiêu đặc biệt khai báo trong spells.ts: chọn lớp theo kiểu, hiện vùng ngắm lúc vận, cập nhật và cất chiêu.',
+    tweaks: ['Chỉ số nằm ở SPELLS trong spells.ts.', 'Thêm kiểu chiêu mới: một lớp con của SpellBehavior và một nhánh trong createBehavior.'],
+    related: ['src/data/spells.ts', 'src/engine/systems/spells/SpellBehavior.ts', 'src/engine/sandbox/PlayerActions.ts'],
+  },
+  'src/engine/systems/spells/SpellBehavior.ts': {
+    summary: 'Lớp gốc của mọi kiểu chiêu theo khung chung: vùng ngắm, đếm nhịp gây sát thương, thời gian tan của hình.',
+    tweaks: ['Vùng ngắm đậm hay mờ: AIM_STRENGTH.'],
+    related: ['src/engine/systems/SpellSystem.ts', 'src/data/spells.ts'],
+  },
+  'src/engine/systems/spells/ConeBehavior.ts': {
+    summary: 'Kiểu chiêu hình quạt đi theo người (Hoả Xà Thuật).',
+    tweaks: ['Hình còn lại bao lâu sau nhịp cuối: AFTERGLOW.', 'Tàn lửa và ánh sáng mỗi nhịp: EMBERS, LIGHT.'],
+    related: ['src/engine/systems/spells/SpellBehavior.ts', 'src/engine/systems/spells/FireSnakeArt.ts', 'src/engine/systems/CombatSystem.ts'],
+  },
+  'src/engine/systems/spells/FireSnakeArt.ts': {
+    summary: 'Hình rắn lửa uốn mình và luồng lửa hình quạt trên sàn, vẽ bằng shader.',
+    tweaks: ['Số rắn mỗi nhịp, tốc độ lao, thời gian tan: SNAKES, RUSH_TIME, SNAKE_LIFE.', 'Luồng lửa lan và tắt: FAN_SPREAD, FAN_FADE.', 'Màu và hình đầu rắn: đoạn GLSL trong snakeMaterial.'],
+    related: ['src/engine/systems/spells/ConeBehavior.ts'],
+  },
+  'src/engine/systems/spells/EruptionBehavior.ts': {
+    summary: 'Kiểu chiêu gai trồi quanh chỗ tung chiêu (Băng Trùy Thuật).',
+    tweaks: ['Gai còn đứng bao lâu sau nhịp cuối: AFTERGLOW.', 'Ánh sáng mỗi nhịp: LIGHT.'],
+    related: ['src/engine/systems/spells/SpellBehavior.ts', 'src/engine/systems/spells/IceSpikeArt.ts', 'src/engine/systems/CombatSystem.ts'],
+  },
+  'src/engine/systems/spells/IceSpikeArt.ts': {
+    summary: 'Hình các cụm gai băng trồi rồi rút, và lớp sương giá có hoa băng trên sàn.',
+    tweaks: ['Số vòng gai và số cụm mỗi vòng: RINGS.', 'Cỡ gai: WIDTH, HEIGHT, GROWTH, LEAN.', 'Trồi, đứng, rút: RISE_END, SINK_START, LIFE, RIPPLE.', 'Sương giá: FROST_SPREAD, FROST_LIFE.'],
+    related: ['src/engine/systems/spells/EruptionBehavior.ts'],
+  },
+  'src/engine/systems/spells/PointBehavior.ts': {
+    summary: 'Lớp gốc của các kiểu chiêu đánh vào một chỗ trên sàn: hiện dấu chỉ chỗ lúc vận, chốt chỗ đánh lúc tung.',
+    tweaks: ['Tầm ngắm: range của từng chiêu trong SPELLS.'],
+    related: ['src/engine/systems/spells/SpellBehavior.ts', 'src/engine/systems/spells/SpotMarker.ts', 'src/engine/character/CharacterController.ts'],
+  },
+  'src/engine/systems/spells/SpotMarker.ts': {
+    summary: 'Dấu chỉ chỗ sẽ trúng: vòng nét đứt và bốn mũi nhọn, không tô nền để không lẫn với vùng cảnh báo của quái.',
+    tweaks: ['Nét, số vạch đứt, mũi nhọn: đoạn GLSL trong markerMaterial.'],
+    related: ['src/engine/systems/spells/PointBehavior.ts'],
+  },
+  'src/engine/systems/spells/SnareBehavior.ts': {
+    summary: 'Kiểu chiêu giữ chân (Thanh Đằng Thuật): mỗi nhịp siết gây sát thương rồi giữ chân con chưa bị giữ.',
+    tweaks: ['Dây còn lại bao lâu sau nhịp cuối: AFTERGLOW.', 'Hạng nào bị giữ, nghỉ bao lâu: ROOT trong afflictions.ts.'],
+    related: ['src/engine/systems/spells/PointBehavior.ts', 'src/engine/systems/spells/VineArt.ts', 'src/engine/entities/Enemy.ts', 'src/data/afflictions.ts'],
+  },
+  'src/engine/systems/spells/GatherBehavior.ts': {
+    summary: 'Kiểu chiêu gom quái (Cửu U Trấn Hồn): mỗi nhịp một ấn sáng, gây sát thương và kéo quái vào giữa, đủ ấn thì nổ. Quái chết trong trận làm cú nổ mạnh thêm (Thu Hồn).',
+    tweaks: ['Hình còn lại bao lâu sau cú nổ: AFTERGLOW.', 'Ánh sáng và tia lửa: LIGHT, BLAST_SPARKS.', 'Hạng nào bị kéo: PULL_RANKS trong afflictions.ts.', 'Trời tối bao nhiêu: DUSK ở đây và trong SkyMood.ts.', 'Thu Hồn: harvest trong spells.ts.'],
+    related: ['src/engine/systems/spells/PointBehavior.ts', 'src/engine/systems/spells/SoulArrayArt.ts', 'src/engine/systems/spells/SoulSealArt.ts', 'src/engine/entities/Enemy.ts', 'src/data/afflictions.ts'],
+  },
+  'src/engine/systems/spells/SoulSealArt.ts': {
+    summary: 'Hình dự phòng của trận chín ấn, vẽ bằng shader khi ảnh của SoulArrayArt chưa tải xong: nét tím trên sàn, cột máu ở từng ấn và cột lớn lúc nổ.',
+    tweaks: ['Cột ở từng ấn: PILLAR.', 'Cột lớn lúc nổ: COLUMN.', 'Màu và nét: đoạn GLSL trong floorMaterial và bloodMaterial.'],
+    related: ['src/engine/systems/spells/GatherBehavior.ts'],
+  },
+  'src/engine/systems/spells/SoulArrayArt.ts': {
+    summary: 'Hình vẽ sẵn của Cửu U Trấn Hồn: trận đồ chữ phù, vũng mực, hồn phan, xích, hồn bay vào tâm và hồn cầu lớn dần theo số hồn thu được.',
+    tweaks: ['Cỡ hồn phan, xích, làn hồn: BANNER, CHAIN, STREAM.', 'Hồn bay vào tâm và hồn cầu: HARVEST, ORB.', 'Trận đồ tan nhanh chậm: FLOOR_FADE.', 'Vẽ lại ảnh: scripts/blender/soul_array.py.'],
+    related: ['src/engine/systems/spells/GatherBehavior.ts'],
+  },
+  'src/engine/systems/spells/VineArt.ts': {
+    summary: 'Hình dây leo có gai mọc lên, siết theo nhịp rồi héo, và mảng rễ trên sàn.',
+    tweaks: ['Số vòng và số dây: RINGS.', 'Cỡ dây: HEIGHT, WIDTH.', 'Mọc, siết, héo: GROW_TIME, RIPPLE, SQUEEZE, SQUEEZE_TIME, WILT_TIME.'],
+    related: ['src/engine/systems/spells/SnareBehavior.ts'],
+  },
+  'src/engine/systems/spells/DropBehavior.ts': {
+    summary: 'Kiểu chiêu giáng vật nặng (Trấn Sơn Ấn): rơi xuống chỗ ngắm rồi đánh cả vùng một lần.',
+    tweaks: ['Ấn còn lại bao lâu: AFTERGLOW.', 'Vụn đá và ánh sáng: CHIPS, LIGHT.'],
+    related: ['src/engine/systems/spells/PointBehavior.ts', 'src/engine/systems/spells/SealArt.ts', 'src/engine/systems/CombatSystem.ts'],
+  },
+  'src/engine/systems/spells/SealArt.ts': {
+    summary: 'Hình khối ấn đá rơi xuống và dấu ấn vuông in trên sàn.',
+    tweaks: ['Cỡ ấn: SIZE. Rơi từ độ cao nào: DROP_HEIGHT.', 'Lún và chìm: SETTLE_TIME, SINK_TIME.', 'Hình khối và màu: sealGeometry.'],
+    related: ['src/engine/systems/spells/DropBehavior.ts'],
+  },
   'src/engine/systems/DragonSystem.ts': {
     summary: 'Giáng Long Chưởng: cho rồng xoắn từ thân người ra, xoay quanh nhân vật rồi bay uốn lượn, gây sát thương khi xuyên qua quái và nổ ở cuối đường.',
     tweaks: ['Chỉ số nằm ở DRAGON_PALM trong dragonPalm.ts.', 'Cỡ rồng: PIXEL, HALF_WIDTH. Quầng sáng: GLOW_WIDTH. Vị trí chân: LEGS.', 'Vệt chỉ hướng đậm hay mờ: AIM_LANE_STRENGTH.', 'Đoạn xoắn ra và đoạn nhập vào đường ngắm: SPIRAL_ANGLE, MERGE_DISTANCE.', 'Hiệu ứng nổ: VFXManager.dragonBlast.'],
@@ -1445,7 +1560,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/characterConfig.ts', 'src/engine/sandbox/VFXManager.ts'],
   },
   'src/engine/sandbox/SpriteEffects.ts': {
-    summary: 'Phát hiệu ứng từ sprite sheet bằng pool cố định, luôn quay về phía camera. Ảnh chưa tải xong thì VFXManager dùng hiệu ứng shader.',
+    summary: 'Phát hiệu ứng từ sprite sheet bằng pool cố định, quay về phía camera hoặc nằm phẳng trên sàn. Ảnh chưa tải xong thì VFXManager dùng hiệu ứng shader.',
     tweaks: ['Mọi thông số nằm ở SPRITE_EFFECTS trong spriteEffects.ts.'],
     related: ['src/data/spriteEffects.ts', 'src/engine/sandbox/VFXManager.ts'],
   },

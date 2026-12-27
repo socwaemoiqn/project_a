@@ -118,3 +118,21 @@
   margin-bottom: 3px;
   padding: 0;
 }
+
+/* Trainer thẻ Cơ Duyên trong trận (TrainerBoons.tsx). */
+.trainer-boons .trainer-body {
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.trainer-boons label {
+  display: flex;
+  flex: 1 1 45%;
+  gap: 4px;
+  align-items: center;
+}
+
+.trainer-boons .trainer-all {
+  display: flex;
+  gap: 6px;
+}

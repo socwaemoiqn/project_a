@@ -1,5 +1,5 @@
 /**
- * @file Phát hiệu ứng từ sprite sheet bằng pool cố định, luôn quay về phía camera. Đang thử nghiệm.
+ * @file Phát hiệu ứng từ sprite sheet bằng pool cố định: dựng đứng quay về camera, hoặc nằm phẳng trên sàn (`isFlat`). Đang thử nghiệm.
  * `VFXManager` sở hữu, và dùng hiệu ứng shader khi ảnh chưa tải xong. Khai báo ở src/data/spriteEffects.ts.
  */
 import * as THREE from 'three';
@@ -38,6 +38,8 @@ export class SpriteEffects {
       lightning: this.createSheet(SPRITE_EFFECTS.lightning),
       groundSlam: this.createSheet(SPRITE_EFFECTS.groundSlam),
       dragonBlast: this.createSheet(SPRITE_EFFECTS.dragonBlast),
+      soulBlast: this.createSheet(SPRITE_EFFECTS.soulBlast),
+      soulCracks: this.createSheet(SPRITE_EFFECTS.soulCracks),
     };
   }
 
@@ -93,9 +95,13 @@ export class SpriteEffects {
           slot.mesh.visible = false;
           continue;
         }
-        const below = (definition.frameHeight - definition.pivotY) * slot.mesh.scale.y;
-        slot.mesh.position.copy(slot.origin).addScaledVector(this.toCamera, below * lift);
-        slot.mesh.quaternion.copy(camera.quaternion);
+        if (definition.isFlat) {
+          slot.mesh.position.copy(slot.origin);
+        } else {
+          const below = (definition.frameHeight - definition.pivotY) * slot.mesh.scale.y;
+          slot.mesh.position.copy(slot.origin).addScaledVector(this.toCamera, below * lift);
+          slot.mesh.quaternion.copy(camera.quaternion);
+        }
         if (frame === slot.frame) continue;
         slot.frame = frame;
         setFrameUv(slot.mesh.geometry, definition, frame);
@@ -117,6 +123,11 @@ export class SpriteEffects {
       geometry.translate(frameWidth / 2 - pivotX, pivotY - frameHeight / 2, 0);
       const mesh = new THREE.Mesh(geometry, material);
       mesh.visible = false;
+      if (definition.isFlat) {
+        mesh.rotation.x = -Math.PI / 2;
+        // Như vết trên sàn (GroundMarks): vẽ trước, để vùng cảnh báo đè lên.
+        mesh.renderOrder = -1;
+      }
       this.group.add(mesh);
       return { mesh, origin: new THREE.Vector3(), time: 0, frame: -1 };
     });

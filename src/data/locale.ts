@@ -2,6 +2,7 @@
  * @file Toàn bộ chữ hiển thị trên UI, bằng tiếng Việt (mặc định) và tiếng Anh.
  * Các component trong src/components/ đọc chữ từ đây. Thêm chữ mới thì khai báo trong `Strings` rồi viết đủ cả hai ngôn ngữ.
  */
+import type { BoonId, BoonTier } from './boons';
 import type { CameraSettingKey } from './cameraConfig';
 import type { PresetId, TriggerAction } from './characterConfig';
 import type { ChampionId } from './champions';
@@ -223,6 +224,11 @@ export interface Strings {
   baguaVerses: readonly [blink: string, blast: string];
   freeze: string;
   rain: string;
+  fireSnake: string;
+  iceSpikes: string;
+  vines: string;
+  mountainSeal: string;
+  soulSeal: string;
   /** Mô tả trong bảng chọn chiêu. Số trong `{...}` do `specialInfo.ts` điền từ dữ liệu. */
   specialTexts: Readonly<Record<SlottedSpecialId, string>>;
   /** `{bonus}` và `{hp}` lấy từ unyieldingFist.ts. */
@@ -310,6 +316,18 @@ export interface Strings {
   tribulationPace: string;
   /** Đứng trước nhịp của bậc kế tiếp. */
   tribulationNext: string;
+  /** Tên hệ thẻ Cơ Duyên, câu dẫn trên bảng chọn, tên phẩm, câu mức bù ({count}, {hp}) và từng thẻ. */
+  boon: string;
+  boonHint: string;
+  boonIntro: string;
+  boonCost: string;
+  boonTiers: Record<BoonTier, string>;
+  boonPressure: string;
+  boonPressureHint: string;
+  boonChampion: string;
+  boonPair: string;
+  boonRecord: string;
+  boons: Record<BoonId, { name: string; text: string }>;
   /** Tên bảng chỉ số, cũng là nhãn nút trong bảng tạm dừng. */
   stats: string;
   statsBase: string;
@@ -602,8 +620,18 @@ const vi: Strings = {
   baguaVerses: ['Bát Hoang Lục Hợp', 'Duy Ngã Độc Tôn'],
   freeze: 'Định Thân Thuật',
   rain: 'Hoán Vũ',
+  fireSnake: 'Hoả Xà Thuật',
+  iceSpikes: 'Băng Trùy Thuật',
+  vines: 'Thanh Đằng Thuật',
+  mountainSeal: 'Trấn Sơn Ấn',
+  soulSeal: 'Cửu U Trấn Hồn',
   specialTexts: {
     sword: 'Chém ra một đường kiếm khí bay thẳng theo hướng ngắm, xuyên qua mọi yêu ma trên đường. Hồi chiêu nhanh.',
+    fireSnake: 'Phun rắn lửa thành hình quạt theo hướng ngắm, đánh {pulses} nhịp và thiêu đốt yêu ma. Trong lúc phun, bạn nhận ít hơn {guard} sát thương.',
+    iceSpikes: 'Gai băng trồi lên quanh bạn {pulses} đợt, mỗi đợt thêm một tầng lạnh làm yêu ma chậm lại.',
+    vines: 'Dây leo mọc lên ở chỗ ngắm, giữ chân yêu ma {seconds} giây và siết {pulses} nhịp, mỗi nhịp thêm một tầng độc. Tinh anh và boss không bị giữ chân.',
+    mountainSeal: 'Ấn đá từ trên trời giáng xuống chỗ ngắm, đánh mạnh cả đám và làm choáng. Yêu ma đang lạnh thì vỡ băng, đau thêm.',
+    soulSeal: 'Phong ấn Cửu U đã vỡ, Vương Lâm thu lại các mảnh để trấn yêu ma. {pulses} huyết ấn sáng lần lượt quanh chỗ ngắm, mỗi ấn gây {damage} và kéo yêu ma vào giữa, rồi trận khép lại nổ {blast}. Thu Hồn: mỗi yêu ma chết trong trận trước lúc nổ cho cú nổ thêm {soul} sát thương, tối đa {max}. Tinh anh và boss không bị kéo. Cửu U Yêu Vương cũng thuộc hệ Ám nên miễn nhiễm chiêu này.',
     dragon: 'Rồng xoay quanh người rồi lao theo hướng ngắm, xuyên qua yêu ma và nổ ở cuối đường.',
     bagua: 'Dịch chuyển qua tám góc trận bát quái rồi nện xuống, nổ tung cả trận. Bất tử trong lúc dịch chuyển.',
     freeze: 'Vòng khí toả khắp sân, chạm yêu ma nào thì con đó đứng yên {seconds} giây rồi mất {damage} máu tối đa. Boss và tinh anh đứng yên {bossSeconds} giây, mất {bossDamage} máu hiện tại.',
@@ -656,7 +684,7 @@ const vi: Strings = {
   hordeBurst: 'Thả thêm quái:',
   spriteEffects: 'Hiệu ứng pixelfx (thử)',
   spriteToggle: 'Dùng khi chơi',
-  spritePreview: { lightning: 'Sét giáng', groundSlam: 'Dậm đất', dragonBlast: 'Long bạo' },
+  spritePreview: { lightning: 'Sét giáng', groundSlam: 'Dậm đất', dragonBlast: 'Long bạo', soulBlast: 'Hồn bạo', soulCracks: 'Nứt sàn' },
   dummy: 'Hình nộm tập luyện',
   dummyAttacks: 'Hình nộm tấn công',
   wave: 'Đợt',
@@ -696,6 +724,32 @@ const vi: Strings = {
   tribulationHint: 'Thiên lôi đánh xuống chỗ bạn, bậc càng cao càng dày. Nhìn vòng đỏ mà né.',
   tribulationPace: 'cứ {interval} giây một loạt, {count} tia',
   tribulationNext: 'Bậc sau:',
+  boon: 'Cơ Duyên',
+  boonHint: 'Chọn một cơ duyên, giữ tới hết trận',
+  boonIntro: 'Cơ duyên khả ngộ bất khả cầu. Đạo hữu gặp được, chớ để lỡ.',
+  boonCost: 'Cái giá',
+  boonTiers: { common: 'Phàm phẩm', rare: 'Linh phẩm', immortal: 'Tiên phẩm' },
+  boonPressure: 'Quái {count} số, {hp} máu',
+  boonPressureHint: 'Quái mạnh thêm theo điểm thẻ, từ đợt kế tiếp.',
+  boonChampion: 'thêm 1 tinh anh có rương',
+  boonPair: 'Cặp mạnh với {name}',
+  boonRecord: 'Cơ Duyên {points} điểm',
+  boons: {
+    khinh_than: { name: 'Khinh Thân', text: 'Lướt ngắn chỉ tốn 20 linh lực thay vì 35.' },
+    thua_thang: { name: 'Thừa Thắng', text: 'Lướt xong, mọi sát thương tăng 25% trong 1,5 giây.' },
+    co_thu: { name: 'Cố Thủ', text: 'Máu dưới 40% thì nhận ít hơn 25% sát thương.' },
+    duong_khi: { name: 'Dưỡng Khí', text: '5 giây không trúng đòn thì hồi 1% máu mỗi giây, tới khi trúng đòn.' },
+    phan_chan: { name: 'Phản Chấn', text: 'Đỡ trúng đòn thì hất văng và làm choáng trong vùng rộng gấp 1,5 lần.' },
+    loi_bo: { name: 'Lôi Bộ', text: 'Lướt để lại vệt lôi điện 3 giây, đánh quái chạm vào.' },
+    kiem_khi: { name: 'Kiếm Khí', text: 'Nhát chém thứ 3 liên tiếp phóng kiếm khí xuyên cả hàng.' },
+    hoi_phong: { name: 'Hồi Phong', text: 'Đỡ hoàn hảo thì lướt hồi ngay, Q, E, R hồi nhanh thêm 3 giây.' },
+    du_chan: { name: 'Dư Chấn', text: 'Chiêu Q nổ thêm lần 2 sau 0,6 giây, bằng 60% lực.' },
+    tan_hon: { name: 'Tàn Hồn', text: 'Quái chết có 12% hoá hồn, bay tới đánh con gần nhất.' },
+    linh_bao: { name: 'Linh Bạo', text: 'Nhặt đủ 25 viên Linh Khí thì nổ quanh người.' },
+    lien_hoan_bao: { name: 'Liên Hoàn Bạo', text: 'Quái chết có 50% phát nổ, nổ dây chuyền tối đa 2 đời.' },
+    huyet_chu: { name: 'Huyết Chú', text: 'Q, E, R chưa hồi vẫn tung được, trả bằng 15% máu tối đa.' },
+    phap_thien: { name: 'Pháp Thiên Tượng Địa', text: 'Người to gấp 1,5 lần, húc văng quái thường khi chạm, chạy nhanh hơn 15%, thêm 20% máu tối đa.' },
+  },
   stats: 'Chỉ số',
   statsBase: 'Chỉ số cơ bản',
   statsNote: 'Tu vi và cảnh giới được cộng dồn trước, rồi nhân với phần của Thẻ Nghịch Thiên.',
@@ -1019,8 +1073,18 @@ const en: Strings = {
   baguaVerses: ['Eight Desolations, Six Harmonies', 'I Alone Am Supreme'],
   freeze: 'Body Binding',
   rain: 'Rain Calling',
+  fireSnake: 'Fire Serpents',
+  iceSpikes: 'Ice Spikes',
+  vines: 'Verdant Vines',
+  mountainSeal: 'Mountain Seal',
+  soulSeal: 'Nine Nether Soul Seal',
   specialTexts: {
     sword: 'Slash out a blade of sword qi that flies straight where you aim, cutting through every demon in its path. Short cooldown.',
+    fireSnake: 'Breathe fire serpents in a cone where you aim, hitting {pulses} times and setting demons ablaze. You take {guard} less damage while breathing fire.',
+    iceSpikes: 'Ice spikes burst from the ground around you {pulses} times. Each burst adds a layer of chill that slows demons down.',
+    vines: 'Vines sprout where you aim, rooting demons for {seconds} seconds and squeezing {pulses} times. Each squeeze adds a stack of poison. Champions and bosses cannot be rooted.',
+    mountainSeal: 'A stone seal crashes down where you aim, hitting hard and stunning demons. Chilled demons shatter for extra damage.',
+    soulSeal: 'Wang Lin gathers the shards of the broken Nine Nether seal to bind demons. {pulses} blood seals light up around where you aim. Each deals {damage} and drags demons inward, then the array closes and explodes for {blast}. Soul harvest: each demon that dies inside before the blast adds {soul} blast damage, up to {max}. Champions and bosses are not dragged. The Nine Nether Demon King is also Dark, so he is immune.',
     dragon: 'A dragon circles you, then charges where you aim, piercing demons and exploding at the end of its path.',
     bagua: 'Blink through the eight corners of a bagua seal, then crash down and blow it up. Untouchable while blinking.',
     freeze: 'A ring of qi sweeps the whole arena. Demons it touches stand still for {seconds} seconds, then lose {damage} of max HP. Bosses and champions: {bossSeconds} seconds and {bossDamage} of current HP.',
@@ -1073,7 +1137,7 @@ const en: Strings = {
   hordeBurst: 'Drop more demons:',
   spriteEffects: 'pixelfx effects (trial)',
   spriteToggle: 'Use in play',
-  spritePreview: { lightning: 'Lightning', groundSlam: 'Ground slam', dragonBlast: 'Dragon blast' },
+  spritePreview: { lightning: 'Lightning', groundSlam: 'Ground slam', dragonBlast: 'Dragon blast', soulBlast: 'Soul blast', soulCracks: 'Soul cracks' },
   dummy: 'Training dummy',
   dummyAttacks: 'Dummy attacks',
   wave: 'Wave',
@@ -1113,6 +1177,32 @@ const en: Strings = {
   tribulationHint: 'Heavenly lightning strikes where you stand, more often at higher ranks. Leave the red circles.',
   tribulationPace: 'every {interval} seconds, bolts: {count}',
   tribulationNext: 'Next rank:',
+  boon: 'Fortune',
+  boonHint: 'Pick one fortune; it lasts until the run ends',
+  boonIntro: 'Fortune cannot be sought, only met. Do not let it pass.',
+  boonCost: 'The price',
+  boonTiers: { common: 'Common', rare: 'Rare', immortal: 'Immortal' },
+  boonPressure: 'Foes {count} count, {hp} HP',
+  boonPressureHint: 'Foes grow with your card points, starting next wave.',
+  boonChampion: 'plus 1 champion with a chest',
+  boonPair: 'Strong pair with {name}',
+  boonRecord: 'Augment points: {points}',
+  boons: {
+    khinh_than: { name: 'Light Body', text: 'A short dash costs 20 spirit instead of 35.' },
+    thua_thang: { name: 'Momentum', text: 'After a dash, all damage is 25% higher for 1.5 seconds.' },
+    co_thu: { name: 'Last Stand', text: 'Below 40% HP you take 25% less damage.' },
+    duong_khi: { name: 'Nurtured Qi', text: 'After 5 seconds unhit, recover 1% HP per second until hit.' },
+    phan_chan: { name: 'Shockwave Guard', text: 'Blocking a hit knocks back and stuns in an area 50% wider.' },
+    loi_bo: { name: 'Thunder Step', text: 'Dashes leave a lightning trail for 3 seconds that strikes foes.' },
+    kiem_khi: { name: 'Sword Qi', text: 'Every third slash in a row sends a blade through the whole line.' },
+    hoi_phong: { name: 'Returning Wind', text: 'A perfect block resets your dash and cuts 3 seconds off Q, E and R.' },
+    du_chan: { name: 'Aftershock', text: 'The Q skill bursts again after 0.6 seconds at 60% strength.' },
+    tan_hon: { name: 'Lingering Soul', text: 'Slain foes have a 12% chance to become a soul that hunts the nearest one.' },
+    linh_bao: { name: 'Spirit Burst', text: 'Every 25 spirit orbs collected, you burst.' },
+    lien_hoan_bao: { name: 'Chain Burst', text: 'Slain foes have a 50% chance to explode, chaining up to 2 times.' },
+    huyet_chu: { name: 'Blood Curse', text: 'Cast Q, E or R while cooling down by paying 15% of max HP.' },
+    phap_thien: { name: 'Colossus Form', text: 'Grow half again as large, knock minions aside, move 15% faster, gain 20% max HP.' },
+  },
   stats: 'Stats',
   statsBase: 'Base stats',
   statsNote: 'Passives and cultivation add up first, then Defiance cards multiply the total.',

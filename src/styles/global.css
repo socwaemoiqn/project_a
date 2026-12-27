@@ -6120,6 +6120,11 @@ li.battle-slot:not([data-skill]) {
 [data-action='bagua'] { --icon: #f0c763; }
 [data-action='freeze'] { --icon: #a6ffe6; }
 [data-action='rain'] { --icon: #7fb4ff; }
+[data-action='fireSnake'] { --icon: #ffa640; }
+[data-action='iceSpikes'] { --icon: #9fe3ff; }
+[data-action='vines'] { --icon: #9be36a; }
+[data-action='mountainSeal'] { --icon: #e8bd6c; }
+[data-action='soulSeal'] { --icon: #c9a2ff; }
 [data-action='dash'] { --icon: #8fdcff; }
 
 /* Kỹ năng đặc biệt chưa đủ cấp: hình xám, dòng phím đổi thành cấp sẽ mở. Đặt sau màu của từng ô để thắng chúng. */
@@ -6633,5 +6638,583 @@ li.battle-slot:not([data-skill]) {
 @media (max-width: 720px) and (max-height: 700px) {
   .start-tagline {
     display: none;
+  }
+}
+
+/* Thẻ Cơ Duyên trong bảng chỉ số. Nhãn mức bù đứng dưới nhãn Thiên Phạt. */
+.stats-list li[data-kind='boon'] {
+  --card: var(--jade);
+}
+
+.boon-badge {
+  flex-shrink: 0;
+  padding: 3px 12px 4px;
+  white-space: nowrap;
+  color: var(--text);
+  background: var(--pill);
+  border: 1px solid var(--jade);
+  border-radius: 999px;
+}
+
+.stage-bar .boon-badge {
+  position: absolute;
+  top: 36px;
+  right: calc(100% + 12px);
+  pointer-events: auto;
+}
+
+/* Bảng chọn thẻ Cơ Duyên và lên cấp: khung ngọc giữa màn hình, ba thẻ, mỗi phẩm một chất liệu. */
+.draft-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  overflow: hidden auto;
+  padding: 16px;
+  background: radial-gradient(ellipse at center, rgb(38 70 60 / 80%), rgb(5 10 16 / 94%) 70%);
+  touch-action: pan-y;
+}
+
+/* `margin: auto` giữ bảng ở đúng tâm, và khi bảng cao hơn màn thì vẫn cuộn được tới đỉnh. */
+.draft-panel {
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  width: min(900px, 100%);
+  margin: auto;
+  padding: 26px 30px 22px;
+  text-align: center;
+  color: var(--text);
+  box-shadow: 0 24px 70px rgb(0 0 0 / 60%);
+  animation: draft-rise 0.35s cubic-bezier(0.22, 0.8, 0.24, 1) backwards;
+}
+
+.draft-panel:focus-visible {
+  outline: 1px solid rgb(201 165 82 / 60%);
+}
+
+.draft-panel h1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 0;
+  font-size: clamp(28px, 4vw, 40px);
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 18px rgb(201 165 82 / 55%);
+}
+
+/* Hai vạch vàng tắt dần kèm hạt thoi ở hai bên tên. */
+.draft-panel h1::before,
+.draft-panel h1::after {
+  content: '';
+  width: clamp(40px, 12vw, 140px);
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gilt));
+}
+
+.draft-panel h1::after {
+  transform: scaleX(-1);
+}
+
+.draft-intro {
+  margin: 8px 0 0;
+  font-size: 17px;
+  font-style: italic;
+  color: var(--text);
+}
+
+.draft-hint {
+  margin: 4px 0 18px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.draft-cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: 16px;
+}
+
+/* Phàm phẩm: bạc ngả ngọc, mộc, không toả sáng. */
+.draft-card {
+  --tier: #b9cbc2;
+  --glow: transparent;
+  --edge: linear-gradient(160deg, #8fa39a, #55675f 45%, #9db2a8);
+  --face: linear-gradient(#183533, #0c1f21);
+  position: relative;
+  display: flex;
+  flex: 1 1 210px;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 260px;
+  overflow: hidden;
+  padding: 14px 14px 12px;
+  font: inherit;
+  color: var(--text);
+  cursor: pointer;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  transition: transform 0.25s cubic-bezier(0.22, 0.8, 0.24, 1);
+  animation: draft-rise 0.45s cubic-bezier(0.22, 0.8, 0.24, 1) backwards;
+}
+
+/* Vân mây chìm trên mặt thẻ, rồi mặt ngọc, rồi viền kim loại. Đặt chặt hơn nút chung để trỏ vào không đổi nền. */
+.draft-panel .draft-card,
+.draft-panel .draft-card:hover:not(:disabled) {
+  background:
+    radial-gradient(circle at 100% 150%, transparent 62%, rgb(214 236 222 / 4.5%) 63% 66%, transparent 67% 74%, rgb(214 236 222 / 4.5%) 75% 78%, transparent 79%) 0 0 / 44px 26px padding-box,
+    radial-gradient(circle at 0% 150%, transparent 62%, rgb(214 236 222 / 3.5%) 63% 66%, transparent 67% 74%, rgb(214 236 222 / 3.5%) 75% 78%, transparent 79%) 22px 13px / 44px 26px padding-box,
+    var(--face) padding-box,
+    var(--edge) border-box;
+}
+
+.draft-card:nth-child(1) { animation-delay: 0.08s; }
+.draft-card:nth-child(2) { animation-delay: 0.16s; }
+.draft-card:nth-child(3) { animation-delay: 0.24s; }
+
+/* Linh phẩm: lam ngọc, có quầng sáng sau huy hiệu. */
+.draft-card[data-tier='rare'],
+.draft-owned li[data-tier='rare'] {
+  --tier: #63dcff;
+  --glow: rgb(55 190 255 / 55%);
+  --edge: linear-gradient(160deg, #8ce8ff, #1f7ea8 45%, #63dcff);
+  --face: linear-gradient(#14404c, #0a1f2a);
+}
+
+.draft-card[data-tier='rare'] {
+  box-shadow: 0 0 18px rgb(55 190 255 / 30%);
+}
+
+/* Tiên phẩm: vàng kim, viền chuyển sắc và vệt sáng quét chéo. */
+.draft-card[data-tier='immortal'],
+.draft-owned li[data-tier='immortal'] {
+  --tier: #ffd873;
+  --glow: rgb(255 190 60 / 60%);
+  --edge: linear-gradient(135deg, #8a6420, #fff3bf 22%, #c99a35 45%, #6e4d16 62%, #ffe69a 80%, #8a6420);
+  --face: linear-gradient(#2f3a26, #14211c);
+}
+
+.draft-card[data-tier='immortal'] {
+  border-width: 3px;
+  box-shadow: 0 0 30px rgb(255 196 80 / 45%);
+}
+
+.draft-card[data-tier='immortal']::after {
+  content: '';
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: -70%;
+  width: 45%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(255 244 200 / 26%), transparent);
+  transform: skewX(-18deg);
+  animation: draft-shimmer 3.6s ease-in-out 0.8s infinite;
+}
+
+.draft-card:is(:hover, :focus-visible) {
+  outline: 2px solid var(--tier);
+  outline-offset: 2px;
+  transform: translateY(-8px);
+}
+
+.draft-tier {
+  padding: 2px 14px;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--tier);
+  background: var(--pill);
+  border: 1px solid var(--tier);
+  border-radius: 999px;
+}
+
+.draft-crest {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  color: var(--tier);
+}
+
+.draft-crest::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, var(--glow), transparent 68%);
+}
+
+.draft-crest .draft-array {
+  position: absolute;
+  inset: -8px;
+  width: 128px;
+  height: 128px;
+  opacity: 0.11;
+  fill: none;
+  animation: draft-turn 80s linear infinite;
+}
+
+/* Huy hiệu hình thoi viền vàng, cùng dấu với các mục chọn được ở màn hình lớn. */
+.draft-medal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  color: var(--tier);
+  background: linear-gradient(135deg, #1f4a48, #0a1b1d);
+  border: 2px solid var(--tier);
+  outline: 1px solid var(--gilt-soft);
+  outline-offset: 4px;
+  transform: rotate(45deg);
+}
+
+.draft-medal svg {
+  width: 38px;
+  height: 38px;
+  transform: rotate(-45deg);
+}
+
+.draft-card strong {
+  position: relative;
+  font-size: 19px;
+  color: var(--text);
+}
+
+.draft-card[data-tier='immortal'] strong {
+  color: #ffe9ae;
+}
+
+.draft-text {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.draft-panel mark {
+  font-weight: 700;
+  color: #ffd873;
+  background: none;
+}
+
+.draft-panel mark[data-kind='key'] {
+  color: #7ff2d2;
+}
+
+.draft-card b {
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.draft-price {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  margin-top: auto;
+  padding: 7px 4px;
+  font-size: 13px;
+  color: #ffd2c6;
+  background: rgb(150 46 30 / 26%);
+  border: 1px solid rgb(255 128 102 / 45%);
+  border-radius: 5px;
+}
+
+.draft-price small {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #ff8a6e;
+  text-transform: uppercase;
+}
+
+.draft-price mark,
+.draft-price mark[data-kind] {
+  color: #ff9a80;
+}
+
+.draft-card kbd {
+  min-width: 22px;
+  padding: 1px 6px;
+  font-size: 13px;
+  color: var(--accent);
+  background: var(--pill);
+  border: 1px solid var(--gilt-soft);
+  border-radius: 4px;
+}
+
+.draft-footer {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  margin-top: 18px;
+}
+
+.draft-panel .draft-action,
+.draft-panel .draft-action:hover:not(:disabled) {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 8px 26px;
+  font: inherit;
+  font-weight: 700;
+  color: #ffe9ae;
+  cursor: pointer;
+  background: linear-gradient(#2a605a, #123432);
+  border: 2px solid var(--gilt);
+  border-radius: 999px;
+  box-shadow: 0 0 14px rgb(201 165 82 / 35%);
+}
+
+.draft-panel .draft-action:is(:hover, :focus-visible):not(:disabled) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.draft-panel .draft-action:disabled {
+  cursor: default;
+  box-shadow: none;
+  opacity: 0.45;
+}
+
+.draft-action .draft-glyph {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.draft-owned {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.draft-owned ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.draft-owned li {
+  --tier: #b9cbc2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  color: var(--text);
+  background: var(--pill);
+  border: 1px solid var(--tier);
+  border-radius: 999px;
+}
+
+.draft-owned svg {
+  width: 16px;
+  height: 16px;
+  color: var(--tier);
+}
+
+@keyframes draft-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@keyframes draft-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes draft-shimmer {
+  55%,
+  100% {
+    transform: translateX(420%) skewX(-18deg);
+  }
+}
+
+/* Màn thấp hoặc hẹp: thu huy hiệu và khoảng cách để cả bảng vẫn vừa. */
+@media (max-height: 720px), (max-width: 720px) {
+  .draft-panel {
+    padding: 14px;
+  }
+
+  .draft-intro {
+    margin-top: 2px;
+    font-size: 15px;
+  }
+
+  .draft-hint {
+    margin-bottom: 10px;
+  }
+
+  .draft-card {
+    gap: 4px;
+    padding: 8px 10px;
+  }
+
+  .draft-crest {
+    width: 66px;
+    height: 66px;
+  }
+
+  .draft-crest .draft-array {
+    inset: -5px;
+    width: 76px;
+    height: 76px;
+  }
+
+  .draft-medal {
+    width: 36px;
+    height: 36px;
+  }
+
+  .draft-medal svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .draft-footer {
+    margin-top: 10px;
+  }
+
+  .draft-panel .draft-action {
+    min-height: 34px;
+    padding: 4px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .draft-panel,
+  .draft-card,
+  .draft-crest .draft-array {
+    animation: none;
+    transition: none;
+  }
+
+  .draft-card[data-tier='immortal']::after {
+    display: none;
+  }
+}
+
+/* Bảng lên cấp: đổi các dáng cũ của `.levelup-card` (còn dùng cho rương) cho khớp thẻ ở đây. */
+.levelup-card.draft-card {
+  --card: var(--tier);
+  width: auto;
+}
+
+.levelup-card.draft-card:nth-child(n) {
+  animation-name: draft-rise;
+}
+
+.draft-card[data-tier='pact'] {
+  --tier: #ff6a58;
+  --glow: rgb(255 70 50 / 45%);
+  --edge: linear-gradient(160deg, #ff8a70, #7a1f1c 45%, #ff5a48);
+  --face: linear-gradient(#421619, #1b0a0d);
+  box-shadow: 0 0 24px rgb(255 70 50 / 35%);
+}
+
+.levelup-card.draft-card[data-tier='immortal'] {
+  box-shadow: 0 0 30px rgb(255 196 80 / 45%);
+}
+
+.levelup-card.draft-card[data-tier='rare'] {
+  box-shadow: 0 0 18px rgb(55 190 255 / 30%);
+}
+
+.levelup-card.draft-card[data-tier='common'] {
+  box-shadow: none;
+}
+
+.levelup-card.draft-card > .draft-crest {
+  color: var(--tier);
+}
+
+.levelup-card.draft-card .draft-medal svg {
+  width: 38px;
+}
+
+.levelup-card.draft-card > .draft-text {
+  color: var(--text);
+}
+
+.levelup-card.draft-card kbd {
+  position: static;
+}
+
+.levelup-card.draft-card li[data-tone='gain'] b {
+  color: #7dffb0;
+}
+
+.levelup-card.draft-card li b {
+  color: #ffd873;
+}
+
+.levelup-card.draft-card li[data-tone='loss'] b {
+  color: #ff9a80;
+}
+
+.levelup .levelup-unlocked {
+  margin: -8px 0 14px;
+}
+
+.levelup-owned li[data-kind='passive'] { --card: #b9cbc2; }
+.levelup-owned li[data-kind='skill'] { --card: #63dcff; }
+.levelup-owned li[data-kind='ultimate'] { --card: #ffd873; }
+
+/* Thẻ lên cấp có nhiều dòng hơn, nên màn thấp thì thu chữ. */
+@media (max-height: 720px) {
+  .levelup h1 {
+    font-size: 26px;
+  }
+
+  .levelup .draft-hint {
+    margin: 4px 0 14px;
+  }
+
+  .levelup .levelup-owned {
+    margin: 4px 0 8px;
+  }
+
+  .levelup-card.draft-card {
+    gap: 3px;
+    font-size: 13px;
+  }
+
+  .levelup-card.draft-card .draft-text,
+  .levelup-card.draft-card li {
+    font-size: 12px;
+  }
+
+  .levelup-card.draft-card li {
+    padding: 1px 8px 2px;
+  }
+
+  .levelup-card.draft-card .draft-medal svg {
+    width: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .levelup-card.draft-card {
+    animation: none;
   }
 }

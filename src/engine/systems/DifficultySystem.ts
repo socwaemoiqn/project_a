@@ -1,7 +1,9 @@
 /**
  * @file Nơi duy nhất biến thời gian đã qua của màn thành độ khó: sức mạnh quái, thành phần và nhịp mỗi đợt, XP cho từng cấp.
  * `SpawnSystem`, `BossSystem`, `PickupSystem` và `UpgradeSystem` hỏi nó. Đường cong ở difficulty.ts, thời lượng màn ở stages.ts.
+ * Điểm thẻ Cơ Duyên (`setBoonPoints`) làm quái đông và quái thường trâu thêm từ đợt kế tiếp, số ở boons.ts.
  */
+import { BOON_PRESSURE } from '../../data/boons';
 import {
   LEVEL_PACE, POWER_CURVE, PRESSURE, RANK_BOOST, RANK_GROWTH, THREAT, WAVE_RULES, type Curve, type EnemyRank,
 } from '../../data/difficulty';
@@ -50,6 +52,10 @@ export class DifficultySystem {
   /** Mức áp lực của đợt hiện tại, đứng yên cho tới đợt kế. */
   private pressure = 0;
 
+  /** Điểm thẻ Cơ Duyên đang có, và hệ số số quái đã chốt cho đợt hiện tại. */
+  private boonPoints = 0;
+  private quantity = 1;
+
   constructor(private stage: StageDefinition) {
     this.load(stage);
   }
@@ -85,6 +91,16 @@ export class DifficultySystem {
     return this.elapsed >= this.stage.durationMinutes * 60;
   }
 
+  /** Quái mạnh thêm theo điểm thẻ Cơ Duyên, có hiệu lực từ đợt kế tiếp. */
+  setBoonPoints(points: number): void {
+    this.boonPoints = points;
+  }
+
+  /** Phần XP mỗi con còn lại, để tổng XP không đổi khi quái đông thêm vì thẻ Cơ Duyên. */
+  get xpShare(): number {
+    return 1 / this.quantity;
+  }
+
   /** Chuyển sang màn khác và bắt đầu lại từ đầu. */
   load(stage: StageDefinition): void {
     // Không con nào ra được lúc mở màn thì đợt đầu trống và người chơi không có XP.
@@ -118,6 +134,11 @@ export class DifficultySystem {
         power * (damage.base + (evaluate(damage, this.pressure) - damage.base) * growth.damage);
     }
     this.scales.boss.hp *= this.stage.bossHp;
+    // Chỉ quái thường trâu thêm vì thẻ; tinh anh, boss và sát thương giữ nguyên.
+    this.quantity = 1 + BOON_PRESSURE.count * this.boonPoints;
+    const toughness = 1 + BOON_PRESSURE.hp * this.boonPoints;
+    this.scales.minion.hp *= toughness;
+    this.scales.elite.hp *= toughness;
   }
 
   scaleFor(rank: EnemyRank): Readonly<PowerScale> {
@@ -126,7 +147,7 @@ export class DifficultySystem {
 
   /** Ghi số con mỗi loại của một đợt vào `out`. Loại không có trong màn, và boss, luôn bằng 0. */
   composeWave(out: Record<EnemyId, number>, pressure = this.pressure): void {
-    const budget = this.stage.budget * waveBudget(pressure);
+    const budget = this.stage.budget * waveBudget(pressure) * this.quantity;
     let total = 0;
     for (const id of ENEMY_IDS) out[id] = 0;
     for (const id of this.roster) total += shareAt(id, pressure);

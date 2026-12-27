@@ -19,6 +19,7 @@ Nội dung là dữ liệu có kiểu trong `src/data/`. Engine đọc dữ li�
 | Màn | `STAGES` trong `src/data/stages.ts` (gồm sân, vùng trên bản đồ và danh sách quái), mở khi nào ở `STAGE_UNLOCKS` trong `unlocks.ts`, tên và câu dẫn trong `stages`, `stageTexts` của `locale.ts`. Vùng mới trên bản đồ: `REGIONS` trong `regions.ts` | Có |
 | Boss | `src/data/enemies.json` và `BossId` trong `enemies.ts`, gắn vào màn ở `STAGES[id].boss` | Có |
 | Kỹ năng thường | `src/data/skills.json` | Có |
+| Kỹ năng đặc biệt (phím E, R) | `SPELLS` trong `src/data/spells.ts` | Có |
 | Tu vi bị động | `PASSIVES` trong `src/data/upgrades.ts` | Có |
 | Vật phẩm rơi | `ITEMS` trong `src/data/items.ts`, hình trong `ItemSystem.ts`. Tác dụng là trường `effect`; kiểu tác dụng mới cần một bộ xử lý trong `ItemEffects.ts` | Có |
 
@@ -82,6 +83,13 @@ Bắt buộc với mọi nhân vật chơi được, boss và NPC. Quái thườ
 - [ ] Kỹ năng thuộc kiểu có sẵn (`type`: `projectile`, `orbit`, `pulse`, `lightning`, `boomerang`, `beam`, `fissure`, `meteor`, `seal`, `homing`) không cần sửa `src/engine/`. Kiểu mới cần khai báo trong `skills.ts` (interface và khuôn), một lớp con của `SkillBehavior` trong `systems/skills/` và một nhánh trong `createBehavior`; kiểu có hình riêng thì đưa hình vào `object` của lớp đó (hình phẳng trên sàn dùng `GroundDiscs`). Đừng tô kỹ năng của người chơi màu đỏ, vì đó là màu vùng báo đòn của quái.
 - [ ] Thêm màu `[data-skill='...']` trong `global.css`. **Trình biên dịch không phát hiện nếu bạn quên bước này.**
 - [ ] Tu vi chọn chỉ số bằng trường `stat`. Chỉ số mới thêm vào `src/data/stats.ts`.
+
+### Kỹ năng đặc biệt (phím E, R)
+
+- [ ] Thêm mã vào `SPELL_IDS` và một mục vào `SPELLS`. Kiểu có sẵn (`kind`: `cone`, `eruption`, `snare`, `drop`, `gather`) chạy ngay; muốn hình khác hoặc kiểu mới thì thêm lớp trong `systems/spells/` và một nhánh trong `createBehavior` của `SpellSystem.ts`.
+- [ ] TypeScript chỉ ra các bảng còn thiếu: `SKILL_UNLOCKS`, `CAST_KINDS`, `specialInfo.ts`, `actionIcons.tsx`, tên và `specialTexts` ở cả `vi` và `en`, tiếng trong `AudioSFX`.
+- [ ] **Trình biên dịch không phát hiện hai chỗ này:** hệ trong `ELEMENT_OF`, và màu `[data-action='...']` trong `global.css`.
+- [ ] Thêm tình huống vào `TEST_SCENES` và một bài vào `scripts/playtest.mjs`.
 
 ## 3. Kiểm tra
 

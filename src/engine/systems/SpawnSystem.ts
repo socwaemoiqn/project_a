@@ -257,7 +257,7 @@ export class SpawnSystem implements GameSystem {
         const j = this.neighbors[n];
         if (j <= i) continue; // Mỗi cặp chỉ xét một lần.
         const b = active[j];
-        if (b.passesThrough || (a.isFrozen && b.isFrozen)) continue;
+        if (b.passesThrough || (a.isAnchored && b.isAnchored)) continue;
         let dx = b.position.x - a.position.x;
         let dz = b.position.z - a.position.z;
         const minimum = a.radius + b.radius;
@@ -278,8 +278,8 @@ export class SpawnSystem implements GameSystem {
         // Con nhẹ không chắn được con nặng.
         last.crowding = Math.max(last.crowding, blocked * Math.min(1, (isBehind ? a : b).definition.mass / last.definition.mass));
         const push = (overlap / distance) * stiffness;
-        // Con bị định thân không xê dịch, con kia tự dạt ra.
-        const share = a.isFrozen ? 0 : b.isFrozen ? 1 : b.definition.mass / (a.definition.mass + b.definition.mass);
+        // Con bị định thân hoặc giữ chân không xê dịch, con kia tự dạt ra.
+        const share = a.isAnchored ? 0 : b.isAnchored ? 1 : b.definition.mass / (a.definition.mass + b.definition.mass);
         a.position.x -= dx * push * share;
         a.position.z -= dz * push * share;
         b.position.x += dx * push * (1 - share);

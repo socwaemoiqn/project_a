@@ -3,7 +3,8 @@
  * Số liệu do `DamageLedger` của engine gom; tên nguồn lấy từ locale.ts.
  */
 import type { Lang, Strings } from '../data/locale';
-import { SKILLS, type DamageSource, type SkillId } from '../data/skills';
+import { BOON_IDS, type BoonId } from '../data/boons';
+import { SKILLS, type CardSource, type DamageSource, type SkillId } from '../data/skills';
 import type { DamageEntry } from '../engine/systems/DamageLedger';
 
 interface DamageTableProps {
@@ -13,7 +14,8 @@ interface DamageTableProps {
 }
 
 function nameOf(source: DamageSource, strings: Strings): string {
-  return source in SKILLS ? strings.upgrades[source as SkillId].name : strings[source as Exclude<DamageSource, SkillId>];
+  if ((BOON_IDS as readonly string[]).includes(source)) return strings.boons[source as BoonId].name;
+  return source in SKILLS ? strings.upgrades[source as SkillId].name : strings[source as Exclude<DamageSource, SkillId | CardSource>];
 }
 
 /** Sát thương của ván theo nguồn, nằm trong bảng tổng kết. */

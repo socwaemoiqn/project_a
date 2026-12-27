@@ -4,7 +4,7 @@
  * Ô Q ghi phần sát thương cộng thêm của Bất Khuất Quyền theo máu đã mất. Ô E và R hiện hai chiêu người chơi mang theo, lấy từ `loadout:change`. Ô kỹ năng thường có dấu hệ ở góc trên. Rê chuột vào ô thì hiện mô tả bằng `SkillInfo`, nếu bật trong Cài đặt.
  */
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type SyntheticEvent } from 'react';
-import { DASH, GUARD, LOW_HP_RATIO, type PresetId } from '../data/characterConfig';
+import { GUARD, LOW_HP_RATIO, type PresetId } from '../data/characterConfig';
 import type { Strings } from '../data/locale';
 import {
   DEFAULT_LOADOUT, SKILL_IDS, SKILL_SLOTS, SKILLS, SPECIAL_SKILL_IDS, SPECIAL_SLOT_LEVELS, type SkillId, type SlotLevels, type SpecialLoadout,
@@ -104,7 +104,7 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
         for (const id of SPECIAL_SKILL_IDS) showCooldown(id, event.specialCooldowns[id], event.specialCooldownRatios[id]);
         showCooldown('dash', event.dashCooldown, event.dashCooldownRatio);
         const dashSlot = actionSlots.current.dash;
-        if (dashSlot) dashSlot.dataset.starved = String(guard * GUARD.max < DASH.cost);
+        if (dashSlot) dashSlot.dataset.starved = String(guard * GUARD.max < event.dashCost);
         for (const id of SKILL_IDS) sweep(skillSlots.current[id], skillCooldowns[id]);
       }),
     ];

@@ -30,6 +30,8 @@ export interface RunRecord {
   fastestWin: number | null;
   longestRun: number;
   mostKills: number;
+  /** Điểm thẻ Cơ Duyên của ván lập từng kỷ lục. Kỷ lục cũ và ván không lấy thẻ thì không có. */
+  boonPoints?: Partial<Record<RecordKind, number>>;
 }
 
 export type RecordKind = 'fastestWin' | 'longestRun' | 'mostKills';
@@ -60,6 +62,7 @@ export interface RunResult {
   isVictory: boolean;
   seconds: number;
   kills: number;
+  boonPoints: number;
 }
 
 type Fields = Record<string, unknown>;
@@ -135,8 +138,19 @@ function sanitizeSettings(data: Fields): Settings {
   };
 }
 
+function readBoonPoints(data: unknown): RunRecord['boonPoints'] {
+  if (!isFields(data)) return undefined;
+  const points: NonNullable<RunRecord['boonPoints']> = {};
+  for (const kind of ['fastestWin', 'longestRun', 'mostKills'] as const) {
+    if (typeof data[kind] === 'number') points[kind] = Math.floor(readNumber(data[kind], 0));
+  }
+  return Object.keys(points).length > 0 ? points : undefined;
+}
+
 function readRecord(data: Fields): RunRecord {
+  const boonPoints = readBoonPoints(data.boonPoints);
   return {
+    ...(boonPoints && { boonPoints }),
     wins: Math.floor(readNumber(data.wins, 0)),
     fastestWin: typeof data.fastestWin === 'number' ? readNumber(data.fastestWin, 0) : null,
     longestRun: readNumber(data.longestRun, 0),
@@ -311,25 +325,36 @@ export class SaveStore {
   }
 
   /** Ghi kết quả một ván. Trả về những kỷ lục vừa bị phá. */
-  recordRun(slot: number, { stage, preset, isVictory, seconds, kills }: RunResult): RecordKind[] {
+  recordRun(slot: number, { stage, preset, isVictory, seconds, kills, boonPoints }: RunResult): RecordKind[] {
     const save = this.loadSlot(slot) ?? { ...emptySave(), preset, stage };
     const old = save.records[stage]?.[preset] ?? { wins: 0, fastestWin: null, longestRun: 0, mostKills: 0 };
     const broken: RecordKind[] = [];
-    const next = { ...old };
+    const next: RunRecord = { ...old };
+    /** Kỷ lục nào đổi số thì ghi theo số điểm của ván này; ván không lấy thẻ thì xoá số cũ. */
+    const note = (kind: RecordKind): void => {
+      if (boonPoints === 0 && next.boonPoints?.[kind] === undefined) return;
+      const points = { ...next.boonPoints };
+      if (boonPoints > 0) points[kind] = boonPoints;
+      else delete points[kind];
+      next.boonPoints = points;
+    };
     if (isVictory) {
       next.wins++;
       if (old.fastestWin === null || seconds < old.fastestWin) {
         next.fastestWin = seconds;
+        note('fastestWin');
         broken.push('fastestWin');
       }
     }
     if (seconds > old.longestRun) {
       next.longestRun = seconds;
+      note('longestRun');
       // Thắng thì điều đáng khoe là nhanh, không phải lâu.
       if (!isVictory) broken.push('longestRun');
     }
     if (kills > old.mostKills) {
       next.mostKills = kills;
+      note('mostKills');
       broken.push('mostKills');
     }
     save.records[stage] = { ...save.records[stage], [preset]: next };

@@ -8,6 +8,7 @@ import { FREEZE_SPELL } from '../data/freezeSpell';
 import type { Strings } from '../data/locale';
 import { RAIN_SPELL } from '../data/rainSpell';
 import type { SlottedSpecialId, SpecialSkillId } from '../data/skills';
+import { SPELLS } from '../data/spells';
 import { SWORD_STRIKE } from '../data/swordStrike';
 import { UNYIELDING_FIST } from '../data/unyieldingFist';
 
@@ -19,6 +20,12 @@ export const SPECIAL_NUMBERS: Readonly<Record<SlottedSpecialId, { cooldown: numb
   bagua: { cooldown: BAGUA_STRIKE.cooldown, damage: BAGUA_STRIKE.blast.damage },
   freeze: { cooldown: FREEZE_SPELL.cooldown },
   rain: { cooldown: RAIN_SPELL.cooldown },
+  // Ghi tổng các nhịp, là sát thương lên một con đứng trọn trong vùng.
+  fireSnake: { cooldown: SPELLS.fireSnake.cooldown, damage: SPELLS.fireSnake.damage * SPELLS.fireSnake.pulses },
+  iceSpikes: { cooldown: SPELLS.iceSpikes.cooldown, damage: SPELLS.iceSpikes.damage * SPELLS.iceSpikes.pulses },
+  vines: { cooldown: SPELLS.vines.cooldown, damage: SPELLS.vines.damage * SPELLS.vines.pulses },
+  mountainSeal: { cooldown: SPELLS.mountainSeal.cooldown, damage: SPELLS.mountainSeal.damage },
+  soulSeal: { cooldown: SPELLS.soulSeal.cooldown, damage: SPELLS.soulSeal.damage * SPELLS.soulSeal.pulses + SPELLS.soulSeal.blast.damage },
 };
 
 const percent = (ratio: number): string => `${Math.round(ratio * 100)}%`;
@@ -37,6 +44,11 @@ const VALUES: Readonly<Record<SpecialSkillId, Readonly<Record<string, string>>>>
     seconds: String(RAIN_SPELL.duration), speed: percent(RAIN_SPELL.moveSpeed - 1),
     slow: percent(1 - RAIN_SPELL.enemyPace.minion), damage: percent(RAIN_SPELL.damageTaken - 1),
   },
+  fireSnake: { pulses: String(SPELLS.fireSnake.pulses), guard: percent(SPELLS.fireSnake.guard) },
+  iceSpikes: { pulses: String(SPELLS.iceSpikes.pulses) },
+  vines: { pulses: String(SPELLS.vines.pulses), seconds: String(SPELLS.vines.root) },
+  mountainSeal: {},
+  soulSeal: { pulses: String(SPELLS.soulSeal.pulses), damage: String(SPELLS.soulSeal.damage), blast: String(SPELLS.soulSeal.blast.damage), soul: percent(SPELLS.soulSeal.harvest.bonus), max: percent(SPELLS.soulSeal.harvest.bonus * SPELLS.soulSeal.harvest.max) },
 };
 
 export const describeSpecial = (id: SpecialSkillId, strings: Strings): string =>

@@ -29,7 +29,7 @@ Mẫu chuẩn là màn hình bắt đầu và hộp thoại Ô lưu, Cài đặt
 - [ ] Hộp thoại mới dùng `Dialog`, đã có sẵn góc mây, nút ✕, Esc và bấm ra ngoài; bảng mở bằng phím tắt thì truyền `closeKey` để bấm lại phím đó là đóng. Các nhóm bên trong cách nhau bằng đường kẻ của `.setting-group`.
 - [ ] Chia nội dung trong một bảng thành nhiều trang thì dùng `Tabs` (vạch vàng trượt dưới tab đang mở), không làm kiểu tab thứ hai. Bảng có nhiều món để chọn (túi đồ, shop) theo bố cục của `LoadoutDialog`: lưới thẻ chỉ có hình và tên, mô tả nằm ở một khung chi tiết bên cạnh.
 - [ ] Hiệu ứng chỉ dùng `transform` và `opacity`, chạy một lần rồi dừng, và tắt khi `prefers-reduced-motion`. Ngoại lệ là vài chuyển động nền chậm ở menu và bảng Chọn Ải (sương, hạt linh khí, huy hiệu "Tiếp theo" ở ải nên đánh tiếp, vệt sáng trên nút chính) và vòng sáng ở tầng hiện tại của bảng Nhân vật: không dùng trong trận.
-- [ ] Bảng lên cấp và bảng mở rương cố ý không có khung: chúng là nền tối toàn màn hình với các thẻ nổi lên, và luôn giống nhau.
+- [ ] Bảng chọn thẻ (lên cấp `LevelUpModal`, Cơ Duyên `BoonModal`) dùng chung các class `.draft-*` và `DraftParts.tsx`: khung ngọc giữa màn, huy hiệu trận đồ, ba chất liệu thẻ (bạc ngọc: tu vi và Phàm; lam: kỹ năng và Linh; vàng kim có vệt sáng: tối thượng và Tiên; đỏ: Nghịch Thiên). Trận đồ xoay và vệt sáng là ngoại lệ được chuyển động liên tục. Bảng mở rương vẫn không có khung.
 - [ ] Hình vẽ nhỏ dùng chung nằm ở `TitleAssets.tsx`. Dự án không dùng Tailwind.
 - [ ] Focus bàn phím phải thấy rõ. Nút hình biển dùng quầng sáng ôm theo dáng, không dùng viền chữ nhật.
 - [ ] Màu mang nghĩa trong trận (máu, cảnh báo đòn, loại thẻ) được giữ để dễ đọc, nhưng khung và chữ quanh nó theo bộ màu chung.

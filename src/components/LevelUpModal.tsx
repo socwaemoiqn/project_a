@@ -1,5 +1,6 @@
 /**
  * @file Bảng chọn thẻ khi lên cấp, bằng chuột hoặc phím số, kèm nút đổi thẻ, bỏ qua và hàng kỹ năng, tu vi đang có.
+ * Khung và thẻ dùng chung kiểu `.draft-*` với bảng Cơ Duyên (`BoonModal`).
  * Thẻ do `UpgradeSystem` bốc và gửi qua `levelup:change`. Game đứng yên cho tới khi bảng gửi `cmd:upgrade` hoặc `cmd:skip`.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -8,6 +9,8 @@ import { PASSIVE_IDS, ULTIMATE_PASSIVE_LEVEL, type PassiveId, type UpgradeChoice
 import { SKILL_IDS, SKILLS, type SkillId } from '../data/skills';
 import type { EngineEvents, EventBus, LevelUpOffer } from '../engine/core/EventBus';
 import { ActionIcon } from './actionIcons';
+import { ActionGlyph, REROLL_PATH, SKIP_PATH } from './DraftParts';
+import { JadeCorners } from './TitleAssets';
 import { isUltimateChoice, UpgradeCardBody } from './UpgradeCardBody';
 import { UpgradeIcon } from './upgradeIcons';
 
@@ -23,6 +26,9 @@ const CHOICE_KEYS: Readonly<Record<string, number>> = {
 };
 
 type Progress = EngineEvents['progress:change'];
+
+/** Màu khung theo loại thẻ: tu vi bạc ngọc, kỹ năng lam, Nghịch Thiên đỏ. Tối thượng thì vàng kim. */
+const CARD_TIERS = { passive: 'common', skill: 'rare', pact: 'pact' } as const;
 
 /** Bảng chọn công pháp khi lên cấp. Game đứng yên cho tới khi gửi `cmd:upgrade` hoặc `cmd:skip`. */
 export function LevelUpModal({ bus, strings }: LevelUpModalProps) {
@@ -58,10 +64,11 @@ export function LevelUpModal({ bus, strings }: LevelUpModalProps) {
     if (performance.now() - openedAt.current >= INPUT_DELAY) action();
   };
   return (
-    <div className="levelup-backdrop">
-      <div ref={dialog} className="levelup" role="dialog" aria-modal="true" aria-labelledby="levelup-title" tabIndex={-1}>
+    <div className="draft-backdrop levelup-backdrop">
+      <div ref={dialog} className="draft-panel jade-panel levelup" role="dialog" aria-modal="true" aria-labelledby="levelup-title" tabIndex={-1}>
+        <JadeCorners />
         <h1 id="levelup-title">{strings.levelUp}</h1>
-        <p className="levelup-hint">{strings.level} {offer.level} · {strings.levelUpHint}{offer.remaining > 0 && ` · ${strings.cardsRemaining} ${offer.remaining}`}</p>
+        <p className="draft-hint levelup-hint">{strings.level} {offer.level} · {strings.levelUpHint}{offer.remaining > 0 && ` · ${strings.cardsRemaining} ${offer.remaining}`}</p>
         {offer.unlocked.length > 0 && (
           <p className="levelup-unlocked">
             {strings.specialUnlocked}
@@ -74,7 +81,7 @@ export function LevelUpModal({ bus, strings }: LevelUpModalProps) {
           </p>
         )}
         {/* `key` theo lượt, nên lên hai cấp liền thì thẻ mới hiện lại từ đầu. */}
-        <div key={offer.turn} className="levelup-cards">
+        <div key={offer.turn} className="draft-cards levelup-cards">
           {offer.choices.map((choice, index) => {
             const isUltimate = isUltimateChoice(choice);
             const partner = isUltimate ? null : ultimatePartner(choice, progress);
@@ -82,27 +89,30 @@ export function LevelUpModal({ bus, strings }: LevelUpModalProps) {
               <button
                 key={choice.id}
                 type="button"
-                className="levelup-card"
+                className="draft-card levelup-card"
                 data-kind={isUltimate ? 'ultimate' : choice.kind}
+                data-tier={isUltimate ? 'immortal' : CARD_TIERS[choice.kind]}
                 onClick={afterDelay(() => bus.emit('cmd:upgrade', { index }))}
               >
-                <kbd>{index + 1}</kbd>
-                <UpgradeCardBody choice={choice} strings={strings} />
+                <UpgradeCardBody choice={choice} strings={strings} isDraft />
                 {partner && (
                   <small data-owned={partner.isOwned || undefined}>
                     {strings.ultimateWith} {partner.ids.map((id) => strings.upgrades[id].name).join(', ')}{partner.isOwned && ` (${strings.partnerOwned})`}
                   </small>
                 )}
+                <kbd>{index + 1}</kbd>
               </button>
             );
           })}
         </div>
         <OwnedRow progress={progress} strings={strings} />
         <div className="levelup-actions">
-          <button type="button" disabled={!offer.canReroll} onClick={afterDelay(() => bus.emit('cmd:reroll', {}))}>
+          <button type="button" className="draft-action" disabled={!offer.canReroll} onClick={afterDelay(() => bus.emit('cmd:reroll', {}))}>
+            <ActionGlyph d={REROLL_PATH} />
             {strings.reroll} {offer.rerolls}
           </button>
-          <button type="button" disabled={offer.skips === 0} onClick={afterDelay(() => bus.emit('cmd:skip', {}))}>
+          <button type="button" className="draft-action" disabled={offer.skips === 0} onClick={afterDelay(() => bus.emit('cmd:skip', {}))}>
+            <ActionGlyph d={SKIP_PATH} />
             {strings.skip} {offer.skips}
           </button>
         </div>
