@@ -1,33 +1,28 @@
 /**
- * @file Các màn hình ngoài ván: bắt đầu (chọn nhân vật, bộ kỹ năng, mở bảng Chọn Ải, vào cốt truyện, kỷ lục, ô lưu, cài đặt, nhật ký thay đổi) và bảng tổng kết khi thắng (có nút sang ải tiếp theo) hoặc thua. Bảng tổng kết luôn có nút Về thôn, và là nút chính khi ván đi từ thôn.
- * Hiện theo giai đoạn của `RunFlow`, gửi `cmd:start`, `cmd:village`, `cmd:restart`, `cmd:menu`. Bảng tạm dừng nằm ở `PauseOverlay`, bảng kết quả trận Tâm ma ở `DuelHUD`.
+ * @file Các màn hình ngoài ván: menu chính (Bắt đầu hoặc Tiếp tục để vào thôn, mở bảng Chọn Ải để đánh nhanh, Hồi ký, cài đặt, ô lưu, nhật ký thay đổi) và bảng tổng kết khi thắng (có nút sang ải tiếp theo) hoặc thua. Bảng tổng kết luôn có nút Về thôn, và là nút chính khi ván đi từ thôn.
+ * Hiện theo giai đoạn của `RunFlow`, gửi `cmd:start`, `cmd:village`, `cmd:restart`, `cmd:menu`. Bộ kỹ năng và kỷ lục nằm ở `StageDialog`, đổi skin ở `CharacterDialog`. Bảng tạm dừng nằm ở `PauseOverlay`, bảng kết quả trận Tâm ma ở `DuelHUD`.
  */
 import { useEffect, useRef, useState } from 'react';
 import { version } from '../../package.json';
-import { DEFAULT_PRESET, SELECTABLE_PRESETS, type PresetId } from '../data/characterConfig';
 import { FILM_FLAGS, FILM_IDS, FILMS, filmImage, type FilmId } from '../data/films';
 import type { Lang, Strings } from '../data/locale';
-import { DEFAULT_LOADOUT, SKILL_BAG_SIZE, SKILL_IDS, SPECIAL_SLOT_LEVELS } from '../data/skills';
+import { DEFAULT_LOADOUT, SKILL_IDS, SPECIAL_SLOT_LEVELS } from '../data/skills';
 import { STAGES, type StageId } from '../data/stages';
 import type { EngineEvents, EventBus, RunSummary } from '../engine/core/EventBus';
 import { DuelResult } from './DuelHUD';
-import type { RecordKind, RunRecord } from '../engine/core/SaveStore';
-import { ActionIcon } from './actionIcons';
 import { ChangelogDialog } from './ChangelogDialog';
 import { DamageTable } from './DamageTable';
 import { Dialog } from './Dialog';
-import { OptionsRow } from './GameHUD';
+import { LangButtons } from './GameHUD';
 import { formatTime } from './formatTime';
-import { LoadoutDialog, SLOT_LABELS, type LoadoutFocus } from './LoadoutDialog';
 import { MenuBackdrop } from './MenuBackdrop';
 import { SaveSlotsDialog } from './SaveSlotsDialog';
 import { SettingsDialog } from './SettingsDialog';
 import { nameOfSkill } from './SkillInspector';
 import { StageDialog } from './StageDialog';
 import { nextStage, suggestStage } from './stageInfo';
-import { JadeCorners, MapIcon, RecordTrophyIcon, StoneIcon } from './TitleAssets';
+import { JadeCorners, MapIcon, StoneIcon } from './TitleAssets';
 import { TitleMark } from './TitleMark';
-import { UpgradeIcon } from './upgradeIcons';
 
 interface MenuScreensProps {
   bus: EventBus;
@@ -42,14 +37,6 @@ const INPUT_DELAY = 400;
 const EMPTY_KIT: EngineEvents['loadout:change'] = {
   loadout: DEFAULT_LOADOUT, skills: [], slotLevels: SPECIAL_SLOT_LEVELS, unlocked: [], stages: [], practice: { loadout: DEFAULT_LOADOUT, skills: SKILL_IDS },
 };
-const RECORD_KINDS: readonly RecordKind[] = ['fastestWin', 'longestRun', 'mostKills'];
-
-/** Diệt nhiều nhất là số con, hai kỷ lục kia là số giây. */
-function formatRecord(kind: RecordKind, record: RunRecord): string {
-  const value = record[kind];
-  if (value === null) return '-';
-  return kind === 'mostKills' ? String(value) : formatTime(value);
-}
 
 /** Các màn hình ngoài ván: bắt đầu, thắng và thua. Màn hình tạm dừng nằm ở `PauseOverlay`. */
 export function MenuScreens(props: MenuScreensProps) {
@@ -62,112 +49,52 @@ export function MenuScreens(props: MenuScreensProps) {
 
 /** Menu nằm bên trái, trên hình nền luân phiên. */
 function StartScreen({ bus, strings, lang, flow, onFilm }: MenuScreensProps) {
-  const [preset, setPreset] = useState<PresetId>(DEFAULT_PRESET);
-  const [stage, setStage] = useState<StageId>(flow.stage);
   const [save, setSave] = useState<EngineEvents['save:change'] | null>(null);
   const [dialog, setDialog] = useState<'stages' | 'slots' | 'settings' | 'changelog' | 'films' | null>(null);
   const [kit, setKit] = useState<EngineEvents['loadout:change']>(EMPTY_KIT);
-  /** Bảng chọn bộ kỹ năng đang mở ở phần này, null là đang đóng. */
-  const [loadoutFocus, setLoadoutFocus] = useState<LoadoutFocus | null>(null);
-  /** Ải Luyện tập có bộ kỹ năng riêng và không có kỷ lục. */
-  const isPractice = STAGES[stage].isPractice === true;
-  const { loadout, skills } = isPractice ? kit.practice : kit;
-  const slot = save?.slots[save.slot];
-  const record = slot?.records[stage]?.[preset];
+  const slot = save?.slots[save.slot] ?? null;
   const films = FILM_IDS.filter((id) => slot?.story.includes(FILM_FLAGS[id]));
   const hasSeenPrologue = films.includes('prologue');
-
-  useEffect(() => bus.on('preset:change', (event) => setPreset(event.preset), { replay: true }), [bus]);
+  /** Người mới đi từ phim mở đầu vào thôn trước, nên chưa có lối tắt vào ải. */
+  const hasPlayed = hasSeenPrologue || (slot !== null && (slot.milestones.length > 0 || Object.keys(slot.records).length > 0));
 
   useEffect(() => bus.on('loadout:change', setKit, { replay: true }), [bus]);
 
   useEffect(() => bus.on('save:change', setSave, { replay: true }), [bus]);
 
-  // Đổi ô lưu thì engine báo lại màn đã chọn lần trước của ô đó.
-  useEffect(() => setStage(flow.stage), [flow]);
-
-  /** Sân chưa tải xong thì engine hiện màn hình loading rồi tự vào ván. */
-  const start = (id: StageId): void => bus.emit('cmd:start', { stage: id });
-
   return (
     <main className="start-screen">
       <MenuBackdrop />
-      <form
-        className="start-menu"
-        onSubmit={(event) => {
-          event.preventDefault();
-          start(stage);
-        }}
-      >
+      <div className="start-menu">
         <TitleMark title={strings.title} lines={strings.titleLines} />
         <p className="start-tagline">{strings.tagline}</p>
-        {SELECTABLE_PRESETS.length > 1 && (
-          <div className="choice-grid" role="group" aria-label={strings.character}>
-            {SELECTABLE_PRESETS.map((id) => (
-              <button key={id} type="button" aria-pressed={preset === id} onClick={() => bus.emit('cmd:preset', { preset: id })}>
-                {strings.presets[id]}
-              </button>
-            ))}
-          </div>
-        )}
-        <button type="button" className="stage-button" title={strings.chooseStage} aria-label={`${strings.chooseStage}: ${strings.stages[stage]}`} onClick={() => setDialog('stages')}>
-          <MapIcon />{strings.stages[stage]} <small>{formatTime(STAGES[stage].durationMinutes * 60)}</small>
+        <button type="button" className="primary story-button" autoFocus onClick={() => (hasSeenPrologue ? bus.emit('cmd:village', {}) : onFilm('prologue', false))}>
+          {hasSeenPrologue ? strings.continueGame : strings.start}
         </button>
-        <div className="row loadout-row" role="group" aria-label={strings.loadout}>
-          {loadout.map((id, slot) => (
-            <button key={slot} type="button" data-action={id} title={strings.loadout} onClick={() => setLoadoutFocus(slot === 0 ? 0 : 1)}>
-              <kbd>{SLOT_LABELS[slot]}</kbd><ActionIcon id={id} />{strings[id]}
-            </button>
-          ))}
-        </div>
-        <div className="row loadout-row">
-          <button type="button" className="bag-button" title={strings.loadout} onClick={() => setLoadoutFocus('bag')}>
-            {strings.skillSlots}
-            <span>{skills.map((id) => <UpgradeIcon key={id} id={id} />)}</span>
-            {skills.length}/{isPractice ? SKILL_IDS.length : SKILL_BAG_SIZE}
+        {hasPlayed && (
+          <button type="button" className="stage-button" onClick={() => setDialog('stages')}>
+            <MapIcon />{strings.chooseStage}
           </button>
-        </div>
-        {isPractice ? <p className="no-records">{strings.practiceNote}</p> : record ? (
-          <div className="record-box">
-            <RecordTrophyIcon hasRecord />
-            <dl className="record-list" aria-label={strings.records}>
-              {RECORD_KINDS.map((kind) => (
-                <div key={kind}>
-                  <dt>{strings.recordKinds[kind]}</dt>
-                  <dd>
-                    {formatRecord(kind, record)}
-                    {(record.boonPoints?.[kind] ?? 0) > 0 && <small> · {strings.boonRecord.replace('{points}', String(record.boonPoints?.[kind]))}</small>}
-                  </dd>
-                </div>
-              ))}
-              <div><dt>{strings.wins}</dt><dd>{record.wins}</dd></div>
-            </dl>
-          </div>
-        ) : <p className="no-records"><RecordTrophyIcon hasRecord={false} />{strings.noRecords}</p>}
-        <button type="submit" className="primary" autoFocus>{strings.start}</button>
-        <div className="story-links">
-          <button type="button" className="story-button" onClick={() => (hasSeenPrologue ? bus.emit('cmd:village', {}) : onFilm('prologue', false))}>{strings.story}</button>
-          {films.length > 0 && <button type="button" onClick={() => (films.length > 1 ? setDialog('films') : onFilm(films[0], true))}>{strings.filmList}</button>}
-        </div>
+        )}
         <div className="menu-links">
-          <button type="button" onClick={() => setDialog('slots')}>{strings.slots}{save && ` ${save.slot + 1}`}</button>
-          <button type="button" onClick={() => setDialog('settings')}>{strings.settings}</button>
+          {films.length > 0 && <button type="button" className="film-button" onClick={() => (films.length > 1 ? setDialog('films') : onFilm(films[0], true))}>{strings.filmList}</button>}
+          <button type="button" className="settings-button" onClick={() => setDialog('settings')}>{strings.settings}</button>
         </div>
-        <OptionsRow bus={bus} strings={strings} lang={lang}>
+        <div className="row">
+          <button type="button" className="slot-button" onClick={() => setDialog('slots')}>{strings.slots}{save && ` ${save.slot + 1}`}</button>
           <button type="button" className="version" onClick={() => setDialog('changelog')}>v{version} · {strings.changelog}</button>
-        </OptionsRow>
-      </form>
+          <LangButtons bus={bus} strings={strings} lang={lang} />
+        </div>
+      </div>
       {dialog === 'stages' && (
         <StageDialog
-          bus={bus} strings={strings} stage={kit.stages.length > 0 ? suggestStage(kit.stages, slot ?? null) : stage} kit={kit} save={slot ?? null}
-          onStart={start} onClose={() => setDialog(null)}
+          bus={bus} strings={strings} stage={kit.stages.length > 0 ? suggestStage(kit.stages, slot) : flow.stage} kit={kit} save={slot}
+          // Sân chưa tải xong thì engine hiện màn hình loading rồi tự vào ván.
+          onStart={(stage) => { setDialog(null); bus.emit('cmd:start', { stage }); }} onClose={() => setDialog(null)}
         />
       )}
       {dialog === 'slots' && save && (
         <SaveSlotsDialog bus={bus} strings={strings} lang={lang} save={save} onClose={() => setDialog(null)} />
-      )}
-      {loadoutFocus !== null && (
-        <LoadoutDialog bus={bus} strings={strings} kit={kit} isPractice={isPractice} initialFocus={loadoutFocus} onClose={() => setLoadoutFocus(null)} />
       )}
       {dialog === 'settings' && <SettingsDialog bus={bus} strings={strings} onClose={() => setDialog(null)} />}
       {dialog === 'films' && (

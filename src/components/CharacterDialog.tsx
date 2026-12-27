@@ -1,9 +1,9 @@
 /**
- * @file Bảng Nhân vật kín màn hình ở thôn (phím C), hai trang trên cùng một bức tranh: Chỉ số (`CharacterSheet`) và Tu luyện (`RealmRoute` với `CultivationPanel`).
+ * @file Bảng Nhân vật kín màn hình ở thôn (phím C), hai trang trên cùng một bức tranh: Chỉ số (`CharacterSheet`, có nút đổi skin) và Tu luyện (`RealmRoute` với `CultivationPanel`).
  * Nâng bậc thì `useBreakthrough` báo cho cả trang, và `BreakthroughBanner` hiện biển ngang khi đột phá. Viên châu của Tư Đồ Nam mở thẳng trang Tu luyện. `VillageHUD` mở và đóng. Trang mới thì thêm vào `CharacterTab`. Cách bày theo mục "Màn hình lớn" của skill ui-style.
  */
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { CHARACTER_PRESETS, DEFAULT_PRESET, type PresetId } from '../data/characterConfig';
+import { CHARACTER_PRESETS, DEFAULT_PRESET, SELECTABLE_PRESETS, type PresetId } from '../data/characterConfig';
 import { CHARACTER_SCREEN } from '../data/characterScreen';
 import type { Strings } from '../data/locale';
 import { STAT_GROUPS, type StatId } from '../data/stats';
@@ -117,7 +117,8 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
         </div>
         {tab === 'cultivation' && cultivation && <CultivationPanel strings={strings} state={cultivation} shown={shown} raise={raise} onRaise={cultivate} />}
         {tab === 'cultivation' && cultivation && <BreakthroughBanner strings={strings} raise={raise} steps={cultivation.steps} />}
-        {tab === 'stats' && progress && <CharacterSheet strings={strings} character={character} progress={progress} realm={realm} shown={stat} onShow={setStat} onCultivate={openCultivation} />}
+        {tab === 'stats' && progress && <CharacterSheet strings={strings} character={character} progress={progress} realm={realm} shown={stat} onShow={setStat} onCultivate={openCultivation}
+          skins={SELECTABLE_PRESETS} skin={preset} onSkin={(id) => bus.emit('cmd:preset', { preset: id })} />}
       </div>
     </Dialog>
   );

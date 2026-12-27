@@ -42,7 +42,7 @@ export interface Strings {
   tagline: string;
   start: string;
   /** Nút vào phần cốt truyện ở menu. */
-  story: string;
+  continueGame: string;
   /** Tên từng đoạn phim, và tên bảng chọn phim để xem lại. */
   films: Record<FilmId, string>;
   filmList: string;
@@ -433,9 +433,9 @@ const vi: Strings = {
   titleLines: ['NGHỊCH', 'TRẦN GIỚI'],
   tagline: 'Trụ vững trước bầy yêu ma, rồi diệt Yêu Vương.',
   start: 'Bắt đầu',
-  story: 'Cốt truyện',
+  continueGame: 'Tiếp tục',
   films: { prologue: 'Phim mở đầu', co_dam: 'Linh Mạch Cổ Đàm' },
-  filmList: 'Xem lại phim',
+  filmList: 'Hồi ký',
   prologueNext: 'Bấm để sang cảnh tiếp theo',
   prologueSkip: 'Bỏ qua phim',
   village: { name: 'Thôn dưới núi', text: 'Khói bếp vừa lên. Cha đã ngồi trước sân, tay đẽo dở con rối gỗ.' },
@@ -893,9 +893,9 @@ const en: Strings = {
   titleLines: ['DEFY THE', 'MORTAL REALM'],
   tagline: 'Survive the horde, then bring down the Demon King.',
   start: 'Start',
-  story: 'Story',
+  continueGame: 'Continue',
   films: { prologue: 'Opening film', co_dam: 'Ancient Spirit Pool' },
-  filmList: 'Watch a film again',
+  filmList: 'Memoirs',
   prologueNext: 'Press or tap for the next scene',
   prologueSkip: 'Skip the film',
   village: { name: 'The Mountain Village', text: 'Smoke is rising from the kitchens. Father sits in the yard, carving a wooden doll.' },

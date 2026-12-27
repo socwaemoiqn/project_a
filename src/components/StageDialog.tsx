@@ -1,16 +1,17 @@
 /**
  * @file Bảng Chọn Ải kín màn hình, có hai tầng: toàn cảnh các chương, và đường đi qua các ải của một chương kèm khung thông tin bên phải.
- * Xem ải nào cũng không làm đổi ải đang chọn ở menu, chỉ nút Vào Ải mới gửi `cmd:start`. Tranh và các chương ở `WorldMap`, đường đi ở
- * `StageRoute`, thông tin ải do `stageInfo` suy ra. Nút Bộ kỹ năng cho thấy bộ đang mang của ải đang xem. Mở từ `MenuScreens`, và từ truyền tống trận qua `VillageHUD`. Cách bày theo mục "Màn hình lớn" của skill ui-style.
+ * Xem ải nào cũng không làm đổi ải đã nhớ trong ô lưu, chỉ nút Vào Ải mới gửi `cmd:start`. Tranh và các chương ở `WorldMap`, đường đi ở
+ * `StageRoute`, thông tin ải do `stageInfo` suy ra. Nút Bộ kỹ năng cho thấy bộ đang mang của ải đang xem. Khung thông tin có cả kỷ lục của ải. Mở từ `MenuScreens`, và từ truyền tống trận qua `VillageHUD`. Cách bày theo mục "Màn hình lớn" của skill ui-style.
  */
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { DEFAULT_PRESET, type PresetId } from '../data/characterConfig';
 import type { Strings } from '../data/locale';
 import { REGION_IDS, stagesIn, type RegionId } from '../data/regions';
 import { STAGES, type StageId } from '../data/stages';
 import { SKILL_BAG_SIZE, SKILL_IDS } from '../data/skills';
 import { STAGE_UNLOCKS } from '../data/unlocks';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
-import type { SaveData } from '../engine/core/SaveStore';
+import type { RecordKind, RunRecord, SaveData } from '../engine/core/SaveStore';
 import type { EnemyPortraits } from '../engine/entities/enemyPortraits';
 import { Dialog } from './Dialog';
 import { ElementSign, FoeElements } from './ElementBadge';
@@ -20,7 +21,7 @@ import { describeMilestone } from './milestoneText';
 import { CollectibleIcon, nameOfSkill } from './SkillInspector';
 import { hasWon, listFoes, listRewards, MAX_DIFFICULTY, suggestStage, type StageState } from './stageInfo';
 import { StageRoute } from './StageRoute';
-import { BossIcon, ChampionIcon, ChestIcon, MapIcon } from './TitleAssets';
+import { BossIcon, ChampionIcon, ChestIcon, MapIcon, RecordTrophyIcon } from './TitleAssets';
 import { WorldMap } from './WorldMap';
 
 interface StageDialogProps {
@@ -104,7 +105,7 @@ export function StageDialog({ bus, strings, stage, kit, save, onStart, onClose }
             <aside className="stage-panel" aria-label={shown ? strings.stages[shown] : strings.regions[region].name}>
               {shown ? (
                 <>
-                  <StageInfo key={shown} bus={bus} stage={shown} strings={strings} kit={kit} />
+                  <StageInfo key={shown} bus={bus} stage={shown} strings={strings} kit={kit} save={save} />
                   <LoadoutButton kit={kit} isPractice={STAGES[shown].isPractice === true} strings={strings} onOpen={() => setIsChoosingSkills(true)} />
                   <StartButton stage={shown} strings={strings} isOpen={open.includes(shown)} onStart={onStart} />
                 </>
@@ -123,6 +124,37 @@ export function StageDialog({ bus, strings, stage, kit, save, onStart, onClose }
         <LoadoutDialog bus={bus} strings={strings} kit={kit} isPractice={STAGES[shown].isPractice === true} initialFocus="bag" onClose={() => setIsChoosingSkills(false)} />
       )}
     </Dialog>
+  );
+}
+
+const RECORD_KINDS: readonly RecordKind[] = ['fastestWin', 'longestRun', 'mostKills'];
+
+/** Diệt nhiều nhất là số con, hai kỷ lục kia là số giây. */
+function formatRecord(kind: RecordKind, record: RunRecord): string {
+  const value = record[kind];
+  if (value === null) return '-';
+  return kind === 'mostKills' ? String(value) : formatTime(value);
+}
+
+/** Kỷ lục của skin đang dùng ở ải đang xem. */
+function StageRecords({ record, strings }: { record: RunRecord | undefined; strings: Strings }) {
+  if (!record) return <p className="no-records"><RecordTrophyIcon hasRecord={false} />{strings.noRecords}</p>;
+  return (
+    <div className="record-box">
+      <RecordTrophyIcon hasRecord />
+      <dl className="record-list" aria-label={strings.records}>
+        {RECORD_KINDS.map((kind) => (
+          <div key={kind}>
+            <dt>{strings.recordKinds[kind]}</dt>
+            <dd>
+              {formatRecord(kind, record)}
+              {(record.boonPoints?.[kind] ?? 0) > 0 && <small> · {strings.boonRecord.replace('{points}', String(record.boonPoints?.[kind]))}</small>}
+            </dd>
+          </div>
+        ))}
+        <div><dt>{strings.wins}</dt><dd>{record.wins}</dd></div>
+      </dl>
+    </div>
   );
 }
 
@@ -150,11 +182,13 @@ function StartButton({ stage, strings, isOpen, onStart }: { stage: StageId; stri
   );
 }
 
-/** Hình lớn của boss, câu dẫn, thời lượng, độ khó, danh sách quái và phần thưởng. Trỏ vào con nào thì hình lớn đổi sang con đó. */
-function StageInfo({ bus, stage, strings, kit: { stages: open, unlocked } }: { bus: EventBus; stage: StageId; strings: Strings; kit: StageDialogProps['kit'] }) {
+/** Hình lớn của boss, câu dẫn, thời lượng, độ khó, kỷ lục, danh sách quái và phần thưởng. Trỏ vào con nào thì hình lớn đổi sang con đó. */
+function StageInfo({ bus, stage, strings, kit: { stages: open, unlocked }, save }: { bus: EventBus; stage: StageId; strings: Strings; kit: StageDialogProps['kit']; save: SaveData | null }) {
   const [portraits, setPortraits] = useState<EnemyPortraits | null>(null);
   const [looked, setLooked] = useState<string | null>(null);
   useEffect(() => bus.on('portraits:change', setPortraits, { replay: true }), [bus]);
+  const [preset, setPreset] = useState<PresetId>(DEFAULT_PRESET);
+  useEffect(() => bus.on('preset:change', (event) => setPreset(event.preset), { replay: true }), [bus]);
 
   const { durationMinutes, champions, isPractice, difficulty } = STAGES[stage];
   const foes = listFoes(stage, strings);
@@ -190,7 +224,7 @@ function StageInfo({ bus, stage, strings, kit: { stages: open, unlocked } }: { b
         <div><dt>{strings.duration}</dt><dd>{formatTime(durationMinutes * 60)}</dd></div>
         <div><dt>{strings.difficulty}</dt><dd aria-label={`${difficulty}/${MAX_DIFFICULTY}`}>{'◆'.repeat(difficulty)}{'◇'.repeat(MAX_DIFFICULTY - difficulty)}</dd></div>
       </dl>
-      {isPractice && <p className="stage-note">{strings.practiceNote}</p>}
+      {isPractice ? <p className="stage-note">{strings.practiceNote}</p> : <StageRecords record={save?.records[stage]?.[preset]} strings={strings} />}
       <div className="stage-rewards">
         {!isPractice && <h3>{strings.rewards}</h3>}
         <ul className="reward-chips">

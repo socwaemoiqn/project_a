@@ -636,44 +636,24 @@ body,
   font-size: 16px;
 }
 
-.choice-grid,
-.story-links,
 .menu-links {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
 
-/* Chưa xem phim mở đầu thì chưa có nút xem lại. */
-.story-links > :only-child {
+/* Chưa xem phim nào thì chưa có nút Hồi ký. */
+.menu-links > :only-child {
   grid-column: 1 / -1;
 }
 
-.choice-grid button {
-  font-size: 17px;
-  white-space: nowrap;
-}
-
-/* Map đang chọn, bấm vào để mở bản đồ. */
+/* Lối tắt mở bảng Chọn Ải. */
 .stage-button {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
   font-size: 17px;
-}
-
-.start-menu .choice-grid button[aria-pressed='true'] {
-  color: #fffbe9;
-  border-image-source: url('./plaques/jade-lit.svg');
-}
-
-.stage-button small {
-  margin-left: 2px;
-  font-size: 13px;
-  font-weight: 400;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
 
 .start-menu button.primary:not(.row button),
@@ -734,38 +714,6 @@ body,
 
 .start-menu .row button:hover {
   color: var(--accent);
-}
-
-/* Hai chiêu mang theo: mỗi ô một viên, bấm vào để đổi. */
-.start-menu .loadout-row button {
-  flex: 1;
-  justify-content: center;
-  min-width: 0;
-  padding: 4px 8px;
-  font-size: 14px;
-  white-space: nowrap;
-}
-
-.loadout-row svg {
-  flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-  fill: var(--icon, var(--accent));
-}
-
-.loadout-row kbd {
-  padding: 0 6px;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--accent);
-  border: 1px solid var(--gilt-soft);
-  border-radius: 4px;
-}
-
-.bag-button > span {
-  display: flex;
-  gap: 5px;
 }
 
 /* Hàng tab dùng chung (Tabs.tsx). Vạch vàng trượt bằng transform nên các tab phải rộng bằng nhau. */
@@ -3641,6 +3589,11 @@ dialog.dialog[data-full] {
   color: var(--text);
 }
 
+.sheet-skins {
+  display: inline-flex;
+  margin-top: 8px;
+}
+
 .sheet-hero img,
 .sheet-hero > span:last-child {
   position: relative;
@@ -5262,11 +5215,6 @@ dialog.dialog[data-full] {
     padding: 0 8%;
   }
 
-  .start-menu .choice-grid button {
-    --end: 25px;
-    font-size: 15px;
-  }
-
   .start-tagline {
     font-size: 14px;
   }
@@ -6635,7 +6583,7 @@ li.battle-slot:not([data-skill]) {
   }
 }
 
-/* Điện thoại cầm ngang: tên game và kỷ lục bên trái, các nút bên phải. */
+/* Điện thoại cầm ngang: tên game bên trái, các nút bên phải. */
 @media (max-height: 560px) and (min-width: 721px) {
   .start-screen {
     padding: 10px 16px;
@@ -6661,15 +6609,13 @@ li.battle-slot:not([data-skill]) {
     grid-area: 1 / 1 / 4 / 2;
   }
 
-  .start-menu :is(.choice-grid button, .stage-button) {
+  .start-menu .stage-button {
     --end: 24px;
     font-size: 15px;
   }
 
-  .start-menu .choice-grid,
   .stage-button,
   .start-menu .primary,
-  .story-links,
   .menu-links,
   .start-menu .row {
     grid-column: 2;

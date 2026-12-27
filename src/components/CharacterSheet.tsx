@@ -2,7 +2,7 @@
  * @file Trang Chỉ số của bảng Nhân vật: nhân vật đứng giữa, chỉ số chia nhóm hai bên, khung bên phải cho biết chỉ số đang chọn đến từ đâu.
  * Nằm trong `CharacterDialog`. Các nhóm khai báo ở `STAT_GROUPS` (stats.ts), nên chỉ số mới tự có chỗ. Cách ghi số dùng chung với bảng Tab ở StatsDialog.tsx.
  */
-import type { CharacterPreset } from '../data/characterConfig';
+import type { CharacterPreset, PresetId } from '../data/characterConfig';
 import type { Strings } from '../data/locale';
 import { STAT_BASE, STAT_GROUPS, type StatId } from '../data/stats';
 import type { EngineEvents } from '../engine/core/EventBus';
@@ -21,6 +21,10 @@ interface CharacterSheetProps {
   shown: StatId;
   onShow: (stat: StatId) => void;
   onCultivate: () => void;
+  /** Các skin chọn được. Chỉ có một thì không hiện nút đổi. */
+  skins: readonly PresetId[];
+  skin: PresetId;
+  onSkin: (skin: PresetId) => void;
 }
 
 /** Tu luyện tăng các chỉ số này, khớp với `cultivationModifiers`. */
@@ -28,7 +32,7 @@ const CULTIVATED: readonly StatId[] = ['damage', 'maxHp'];
 /** Chưa có nguồn nào tăng, chờ trang bị và cảnh giới sau. */
 const UNRAISED: readonly StatId[] = ['resist', 'recovery'];
 
-export function CharacterSheet({ strings, character, progress, realm, shown, onShow, onCultivate }: CharacterSheetProps) {
+export function CharacterSheet({ strings, character, progress, realm, shown, onShow, onCultivate, skins, skin, onSkin }: CharacterSheetProps) {
   const { values, modifiers } = progress.stats;
   const show = (stat: StatId, ratio: number): string => formatStat(stat, ratio, character);
   const toneAt = (stat: StatId): string | undefined => (show(stat, values[stat]) === show(stat, STAT_BASE[stat]) ? undefined : toneOf(stat, values[stat]));
@@ -56,7 +60,16 @@ export function CharacterSheet({ strings, character, progress, realm, shown, onS
       <div className="character-sheet">
         {column('left')}
         <figure className="sheet-hero">
-          <figcaption><b>{strings.heroName}</b>{realm}</figcaption>
+          <figcaption>
+            <b>{strings.heroName}</b>{realm}
+            {skins.length > 1 && (
+              <div className="lang sheet-skins" role="group" aria-label={strings.character}>
+                {skins.map((id) => (
+                  <button key={id} type="button" aria-pressed={skin === id} onClick={() => onSkin(id)}>{strings.presets[id]}</button>
+                ))}
+              </div>
+            )}
+          </figcaption>
           <span className="sheet-ring" aria-hidden="true" />
           {character.figure ? <img src={character.figure} alt="" draggable={false} /> : character.spriteSheet && <IdleSprite sheet={character.spriteSheet} />}
         </figure>

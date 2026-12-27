@@ -4,6 +4,12 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.122.0 - 2026-12-28 00:55 - Menu chính gọn hơn
+
+- [Giao diện] Menu chính chỉ còn Tiếp tục (người mới: Bắt đầu) để vào thôn, Chọn Ải để đánh nhanh, Hồi ký, Cài đặt, ô lưu, phiên bản và ngôn ngữ.
+- [Giao diện] Đổi skin trong bảng Nhân vật ở thôn (phím C). Bộ kỹ năng và kỷ lục xem trong bảng Chọn Ải.
+- [Công cụ dev] Bài chơi thử đi theo menu mới.
+
 ## 0.121.0 - 2026-12-28 00:55 - Linh Mạch Cổ Đàm đẹp hơn
 
 - [Giao diện] Linh Mạch Cổ Đàm: bóng ngả lam, có bóng mây trôi và vũng nước kiểu mới. Bệ đá có rêu, cỏ kẽ đá và cánh sen rụng; cỏ, hoa mọc dọc gờ bệ và chân cột. Va chạm giữ nguyên.
