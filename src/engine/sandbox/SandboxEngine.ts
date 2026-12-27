@@ -404,6 +404,7 @@ export class SandboxEngine {
       resetSystems: () => {
         this.hitStop = 0;
         this.intro.reset();
+        this.numbers.clear();
         for (const system of this.systems) system.reset();
       },
       hasDebugAdvantage: () => player.isImmortal || this.timeScale !== TIME_SCALE.default || !this.spawner.isEnabled

@@ -1,6 +1,7 @@
 /**
  * @file Đạn của quái: bay, trúng người chơi, bị đỡ, và Phản đạn (đỡ hoàn hảo thì đạn quay về chủ).
  * enemySpecials.ts bắn đạn qua đây; trúng đòn thì gọi `CombatSystem`. Số liệu phản đạn ở `HORDE_COMBAT.reflect`.
+ * `reset` xoá cả hình, vì ở thôn `update` không chạy để vẽ lại.
  */
 import * as THREE from 'three';
 import { HORDE_COMBAT, type EnemySpecial } from '../../data/enemies';
@@ -130,6 +131,8 @@ export class EnemyBulletSystem implements GameSystem {
   /** Cất hết đạn đang bay. */
   reset(): void {
     this.bullets.releaseAll();
+    this.batch.clear();
+    this.reflectedBatch.clear();
   }
 
   update(dt: number, { billboard }: FrameContext): void {

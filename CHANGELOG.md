@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.103.1 - 2026-12-27 18:10 - Sân thôn sạch sau trận
+
+- [Sửa lỗi] Về thôn không còn thấy Linh Khí, vật phẩm, rương, đạn của quái và số sát thương của trận trước đứng lại trên sân.
+
 ## 0.99.1 - 2026-12-27 15:25 - Trainer an toàn hơn
 
 - [Công cụ dev] Tắt Trainer thì luôn về menu và đọc lại bản lưu thật từ đầu, nên skin và bộ kỹ năng chọn lúc thử không còn lọt sang.

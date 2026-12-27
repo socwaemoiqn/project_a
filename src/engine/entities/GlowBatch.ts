@@ -1,6 +1,6 @@
 /**
  * @file Vẽ nhiều quầng sáng cộng màu cùng hình bằng một `InstancedMesh`: vệt bay, ánh sao và chớp sáng, cùng các hàm vẽ hình của chúng.
- * Dùng cho Linh Khí trong `PickupSystem` và tia văng trong `HitSpray`. Tấm pixel art không phát sáng thì dùng `SpriteBatch`.
+ * Dùng cho Linh Khí trong `PickupSystem` và tia văng trong `HitSpray`. Tấm pixel art không phát sáng thì dùng `SpriteBatch`. `clear` xoá hình đang vẽ.
  */
 import * as THREE from 'three';
 import { configureSheetTexture } from '../core/AssetRegistry';
@@ -41,6 +41,12 @@ export class GlowBatch {
 
   begin(): void {
     this.count = 0;
+  }
+
+  /** Xoá hình đang vẽ. Gọi khi bên dùng không còn chạy `update` để vẽ lại, ví dụ lúc về thôn. */
+  clear(): void {
+    this.begin();
+    this.end();
   }
 
   /**
