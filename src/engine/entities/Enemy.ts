@@ -98,6 +98,9 @@ export class Enemy implements CombatTarget, Poolable {
   aimZ = 0;
   aimOriginX = 0;
   aimOriginZ = 0;
+  /** Chỗ người chơi đứng lúc bắt đầu lấy đà, cho đòn đánh vào một điểm. */
+  aimSpotX = 0;
+  aimSpotZ = 0;
   /** Quãng lao thật sự, đã cắt ngắn nếu chạm tường. */
   aimDistance = 0;
 
@@ -462,6 +465,8 @@ export class Enemy implements CombatTarget, Poolable {
     this.aimZ = length > 0.001 ? dz / length : 0;
     this.aimOriginX = this.position.x;
     this.aimOriginZ = this.position.z;
+    this.aimSpotX = this.position.x + dx;
+    this.aimSpotZ = this.position.z + dz;
     if (Math.abs(dx) > FACING_DEADZONE) this.facing = dx > 0 ? 1 : -1;
     this.aimDistance = Math.min(
       reach, distanceToEdge(this.position.x, this.aimX, limit), distanceToEdge(this.position.z, this.aimZ, limit),
@@ -672,6 +677,9 @@ export function makeRoom({ active }: ObjectPool<Enemy>): void {
 function hasten(special: EnemySpecial, { tempo, flight }: EnemyPhase): EnemySpecial {
   const windup = special.windup / tempo;
   switch (special.kind) {
+    // Chiêu mượn của người chơi giữ nguyên nhịp: vùng của chúng rộng, nhanh hơn nữa thì đi bộ không kịp ra.
+    case 'mimic':
+      return special;
     case 'pounce':
       return { ...special, windup, speed: special.speed * flight };
     case 'bolt':
@@ -679,10 +687,12 @@ function hasten(special: EnemySpecial, { tempo, flight }: EnemyPhase): EnemySpec
     case 'nova':
       return { ...special, windup, speed: special.speed * flight, volleyGap: special.volleyGap / tempo };
     case 'barrage':
+    case 'thunder':
       return {
         ...special, windup, interval: special.interval / tempo, fuse: Math.max(Math.min(special.fuse, MIN_FUSE), special.fuse / tempo),
       };
     case 'slam':
+    case 'blink':
     case 'coil':
     case 'tailSweep':
     case 'dive':

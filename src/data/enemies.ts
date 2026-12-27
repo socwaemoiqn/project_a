@@ -5,6 +5,7 @@
 import { DAMAGE_ELEMENTS, type DamageElement } from './elements';
 import { RANK_GROWTH, WAVE_RULES, type EnemyRank } from './difficulty';
 import raw from './enemies.json';
+import { SPELL_IDS } from './spells';
 import {
   anyListOf, atLeastZero, color, count, descendingBy, flag, listOf, loadData, object, oneOf, optional, positive, ratio, variants,
 } from '../schema/dataSchema';
@@ -27,7 +28,7 @@ const ROARS = ['bossRoar', 'serpentRoar'] as const;
 /** Tiếng gầm lúc ra sân, nổi giận và chết, là tên trong `AudioSFX`. */
 export type RoarSound = (typeof ROARS)[number];
 
-const SOUNDS = ['pounce', 'quake', 'bossDash', 'bloodShot', 'spit', 'serpentRoar', 'thunder'] as const;
+const SOUNDS = ['pounce', 'quake', 'bossDash', 'bloodShot', 'spit', 'serpentRoar', 'thunder', 'blink'] as const;
 
 /** Tiếng khi tung đòn, là tên trong `AudioSFX`. */
 export type AttackSound = (typeof SOUNDS)[number];
@@ -120,6 +121,41 @@ interface BarrageShape {
   radius: number;
   /** Từ vòng thứ hai, tâm lệch khỏi chỗ người chơi đang đứng tối đa chừng này. */
   scatter: number;
+}
+
+/**
+ * Dịch chuyển tức thời: thu người biến mất trong `windup` giây, hiện ra ngay bên kia người chơi cách `distance`, báo vòng `radius` quanh mình
+ * trong `fuse` giây rồi chém. Đánh liền `strikes` lần, mỗi lần lại dịch chuyển. `fuse` không nhanh lên theo giai đoạn, để còn kịp phản xạ.
+ */
+interface BlinkShape {
+  kind: 'blink';
+  distance: number;
+  radius: number;
+  fuse: number;
+  strikes: number;
+}
+
+/**
+ * Gọi lôi kiếp: `count` tia thiên lôi cách nhau `interval` giây, tia đầu đúng chỗ người chơi, các tia sau lệch tối đa `scatter`. Sét do
+ * `SkyStrikes` đánh (như Thiên Phạt), nên gọi xong thì con quái ra đòn khác ngay trong lúc sét còn đang giáng.
+ */
+interface ThunderShape {
+  kind: 'thunder';
+  count: number;
+  interval: number;
+  fuse: number;
+  radius: number;
+  scatter: number;
+}
+
+/** Những chiêu của người chơi mà Tâm ma tung lại được. */
+export const MIMIC_SPELL_IDS = ['sword', ...SPELL_IDS] as const;
+export type MimicSpellId = (typeof MIMIC_SPELL_IDS)[number];
+
+/** Tung lại một chiêu của người chơi, xem `mimicSpecials`. Đòn này do `DuelSystem` ghép vào lúc vào trận, không viết trong JSON. */
+interface MimicShape {
+  kind: 'mimic';
+  spell: MimicSpellId;
 }
 
 /**
@@ -245,9 +281,9 @@ interface SkyFallShape {
 
 /**
  * Đòn riêng của một loại quái: `pounce` lao thẳng theo làn, `slam` dậm đất quanh mình, `nova` bắn đạn toả tròn, `bolt` bắn
- * thẳng về phía người chơi, `barrage` cho nổ các vòng quanh người chơi. `coil`, `tailSweep`, `dive`, `guardCrush`, `orbLink` và `skyFall` chỉ dành cho con có `isSerpent`.
+ * thẳng về phía người chơi, `barrage` cho nổ các vòng quanh người chơi, `blink` dịch chuyển rồi chém, `thunder` gọi thiên lôi, `mimic` tung chiêu của người chơi. `coil`, `tailSweep`, `dive`, `guardCrush`, `orbLink` và `skyFall` chỉ dành cho con có `isSerpent`.
  */
-export type EnemySpecial = SpecialBase & (PounceShape | SlamShape | NovaShape | BoltShape | BarrageShape | CoilShape | TailSweepShape | DiveShape | GuardCrushShape | OrbLinkShape | SkyFallShape);
+export type EnemySpecial = SpecialBase & (PounceShape | SlamShape | NovaShape | BoltShape | BarrageShape | CoilShape | TailSweepShape | DiveShape | GuardCrushShape | OrbLinkShape | SkyFallShape | BlinkShape | ThunderShape | MimicShape);
 export type SpecialKind = EnemySpecial['kind'];
 
 /** Tuyệt kỹ tối thượng: ngay sau tiếng gầm, tung liên tục các đòn đang có, chọn ngẫu nhiên và cho chồng lên nhau. */
@@ -308,6 +344,11 @@ export interface EnemyDefinition {
   moveSpeed: number;
   /** Dừng lại khi còn cách người chơi chừng này, để đánh từ xa. Bỏ trống là áp sát. Bị áp sát thì không lùi. */
   keepDistance?: number;
+  /**
+   * Đòn đang tới lượt đã sẵn sàng quá chừng này giây mà người chơi vẫn ở xa hơn `maxRange` thì bỏ, sang đòn kế. Bỏ trống là cứ đuổi
+   * tới khi vào tầm.
+   */
+  patience?: number;
   /** Bán kính va chạm trên mặt sàn. */
   radius: number;
   /** Hạng quyết định máu và sát thương tăng nhanh hay chậm theo đợt. */
@@ -392,6 +433,11 @@ export const SPECIAL = variants<EnemySpecial, 'kind'>('kind', {
     ...base, kind: oneOf('orbLink'), landRadius: positive, ring: positive, pace: positive, speedUp: positive, arm: positive, duration: positive,
     halfWidth: positive, hitGap: positive, pulseGap: positive, pulseFuse: positive, pulseRadius: positive, orbHp: ratio, stun: positive, blastRadius: positive, fuse: positive,
   }),
+  blink: object<SpecialBase & BlinkShape>({ ...base, kind: oneOf('blink'), distance: atLeastZero, radius: positive, fuse: positive, strikes: count }),
+  thunder: object<SpecialBase & ThunderShape>({
+    ...base, kind: oneOf('thunder'), count, interval: positive, fuse: positive, radius: positive, scatter: atLeastZero,
+  }),
+  mimic: object<SpecialBase & MimicShape>({ ...base, kind: oneOf('mimic'), spell: oneOf(...MIMIC_SPELL_IDS) }),
   skyFall: object<SpecialBase & SkyFallShape>({
     ...base, kind: oneOf('skyFall'), passes: count, fuse: positive, quicken: ratio, lock: positive, lastLock: positive, width: positive, speed: positive, lead: atLeastZero,
     trailWidth: positive, trailDamage: positive, trailGap: positive, crashRadius: positive, crashFuse: positive, rest: positive,
@@ -408,7 +454,7 @@ const PHASE = object<EnemyPhase>({
 });
 
 const ENEMY = object<EnemyDefinition>({
-  maxHp: positive, moveSpeed: positive, keepDistance: optional(positive), radius: positive, rank: oneOf(...(Object.keys(RANK_GROWTH) as EnemyRank[])),
+  maxHp: positive, moveSpeed: positive, keepDistance: optional(positive), patience: optional(positive), radius: positive, rank: oneOf(...(Object.keys(RANK_GROWTH) as EnemyRank[])),
   spawn: optional(object<NonNullable<EnemyDefinition['spawn']>>({ from: atLeastZero, share: positive })),
   contactDamage: atLeastZero, contactKnockback: atLeastZero, attackInterval: positive, knockbackResistance: ratio,
   isSteadfast: optional(flag), isSerpent: optional(flag), elements: anyListOf(oneOf(...DAMAGE_ELEMENTS)), roar: optional(oneOf(...ROARS)), mass: positive, hover: atLeastZero, glow: ratio, animationFps: positive, color,

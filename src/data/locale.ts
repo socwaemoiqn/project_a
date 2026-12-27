@@ -568,7 +568,7 @@ const vi: Strings = {
   bosses: {
     yeu_lang_vuong: { name: 'Yêu Lang Vương', title: 'Chúa tể rừng đêm', text: 'Lao và vồ rất nhanh. Mất nửa máu thì toả thêm đạn.', warning: 'Lang Vương Xuất Hiện!', enraged: 'Lang Vương Nổi Giận!' },
     cuu_u_yeu_vuong: { name: 'Cửu U Yêu Vương', title: 'Kẻ phá phong ấn Cửu U', text: 'Lao và toả đạn khắp sân, hai lần tung tuyệt kỹ khi cạn máu.', warning: 'Yêu Vương Giáng Lâm!', enraged: 'Yêu Vương Nổi Giận!', ultimate: 'Cửu U Diệt Thế!' },
-    tam_ma: { name: 'Tâm Ma', title: 'Cái bóng trong lòng', quote: 'Ngươi trốn được trời... trốn được chính mình sao?', text: 'Lao chém, chém vòng quanh người, kiếm khí hình quạt và nổ dưới chân. Nửa máu thì ra đòn dồn dập.', warning: 'Tâm Ma Hiện Thân!', enraged: 'Tâm Ma Cuồng Loạn!' },
+    tam_ma: { name: 'Tâm Ma', title: 'Cái bóng trong lòng', quote: 'Ngươi trốn được trời... trốn được chính mình sao?', text: 'Tung chính chiêu của ngươi. Lao chém, dịch chuyển ra sau lưng mà chém, chém vòng quanh người, kiếm khí hình quạt và nổ dưới chân. Nửa máu thì gọi lôi kiếp, ra đòn dồn dập.', warning: 'Tâm Ma Hiện Thân!', enraged: 'Tâm Ma Cuồng Loạn!' },
     thanh_moc_giao_long: { name: 'Thanh Mộc Giao Long', title: 'Rồng cổ ngủ dưới Linh Mạch', quote: 'Nghìn năm yên giấc... kẻ nào mang mùi máu tới đây?',
       lines: {
         enraged: 'Đau... Yêu khí trong máu ta... Cút ra, hoặc chết cùng ta!',
@@ -1028,7 +1028,7 @@ const en: Strings = {
   bosses: {
     yeu_lang_vuong: { name: 'Demon Wolf King', title: 'Lord of the Night Woods', text: 'Pounces fast. Adds rings of shots at half health.', warning: 'The Wolf King appears!', enraged: 'The Wolf King is enraged!' },
     cuu_u_yeu_vuong: { name: 'Nine Nether Demon King', title: 'Breaker of the Nether Seal', text: 'Charges and floods the arena with shots. Unleashes an ultimate twice when hurt.', warning: 'The Demon King descends!', enraged: 'The Demon King is enraged!', ultimate: 'Nine Nether Cataclysm!' },
-    tam_ma: { name: 'Inner Demon', title: 'The Shadow Within', quote: 'You may hide from heaven... but from yourself?', text: 'Charging slash, spinning slash, a fan of sword qi and blasts underfoot. Faster below half health.', warning: 'The Inner Demon appears!', enraged: 'The Inner Demon rages!' },
+    tam_ma: { name: 'Inner Demon', title: 'The Shadow Within', quote: 'You may hide from heaven... but from yourself?', text: 'Casts your own skills. Charging slash, a blink behind you, spinning slash, a fan of sword qi and blasts underfoot. Below half health it calls down lightning and strikes faster.', warning: 'The Inner Demon appears!', enraged: 'The Inner Demon rages!' },
     thanh_moc_giao_long: { name: 'Verdant Flood Dragon', title: 'Ancient Sleeper of the Spirit Vein', quote: 'A thousand years of peace... who brings the smell of blood here?',
       lines: {
         enraged: 'It hurts... the demon taint in my blood... Leave, or die with me!',

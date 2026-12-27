@@ -114,6 +114,11 @@ export class RunFlow {
   private newlyUnlocked: CollectibleId[] = [];
   private newlyOpened: StageId[] = [];
 
+  /** Mọi thứ trong kho người chơi đã mở. */
+  get unlocked(): readonly string[] {
+    return listUnlocked(this.milestones);
+  }
+
   constructor(private readonly context: RunFlowContext, { stage, loadout, skills, milestones }: RunChoice) {
     this.currentStage = stage;
     this.chosenLoadout = loadout;

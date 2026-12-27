@@ -244,6 +244,8 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Kỹ năng thường và lên cấp', goal: 'Cặp thẻ Cơ Duyên mạnh và cặp bị cấm', file: BOON_DATA, symbols: ['BOON_PAIRS', 'BOON_BANS'] },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Thẻ Cơ Duyên nào tự gây sát thương', file: 'src/data/skills.ts', symbols: ['CARD_SOURCES'], note: 'Hệ của từng thẻ ghi ở ELEMENT_OF trong elements.ts.' },
   { group: 'Trận Tâm ma', goal: 'Sân mượn và độ mạnh của bóng Tâm ma', file: DUEL_DATA, symbols: ['TAM_MA'], note: 'Đòn đánh ở mục tam_ma trong enemies.json.' },
+  { group: 'Trận Tâm ma', goal: 'Sát thương, cảnh báo, cỡ vùng của chiêu Tâm ma mượn', file: DUEL_DATA, symbols: ['MIMIC'], note: 'Tầm và hình lấy từ chiêu gốc trong spells.ts.' },
+  { group: 'Trận Tâm ma', goal: 'Chiêu nào Tâm ma tung lại được', file: 'src/data/enemies.ts', symbols: ['MIMIC_SPELL_IDS'] },
   { group: 'Trận Tâm ma', goal: 'Trúng bao nhiêu đòn thì được phẩm nào', file: DUEL_DATA, symbols: ['tamMaGrade'] },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Hồi máu khi đã học hết', file: UPGRADE_DATA, symbols: ['MAXED_HEAL'] },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Tầm hút, tốc độ và đường bay cong của Linh Khí', file: UPGRADE_DATA, symbols: ['XP_ORB'] },
