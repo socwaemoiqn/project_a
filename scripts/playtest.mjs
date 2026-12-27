@@ -84,14 +84,36 @@ const startStage = async (page, stage) => {
 };
 /** Phần lớn các bài chạy ở Luyện tập, vì nó ngắn và có đủ loại quái. */
 const start = (page) => startStage(page, STAGE);
-/** Bấm nút Bắt đầu, vào màn đang chọn ở menu. */
+/** Người mới chưa có nút Chọn Ải ở menu, nên ghi là đã xem phim mở đầu. */
+const showStages = async (page) => {
+  if (await page.locator('.stage-button').count()) return;
+  await page.evaluate(() => { engine.saves.addStory(engine.saves.activeSlot, 'prologue'); engine.run.openSlot(); });
+  await page.waitForSelector('.stage-button');
+};
+const openStages = async (page) => {
+  await showStages(page);
+  await page.click('.stage-button');
+};
+/** Mở bảng bộ kỹ năng của ải đang được gợi ý trong bảng Chọn Ải. */
+const openLoadout = async (page) => {
+  await openStages(page);
+  await page.click('.stage-skills');
+};
+const closeDialogs = async (page) => {
+  while (await page.locator('dialog[open]').count()) {
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(100);
+  }
+};
+/** Vào ải đang được gợi ý bằng nút của bảng Chọn Ải. */
 const pressStart = async (page) => {
-  await page.click('.start-menu .primary');
+  await openStages(page);
+  await page.click('.stage-enter');
   await page.waitForFunction(() => window.engine.run.phase === 'PLAYING');
 };
 /** Mở bảng Chọn Ải rồi bấm vào một vùng, và một ải trong vùng đó nếu có. */
 const chooseStage = async (page, region, stage) => {
-  await page.click('.stage-button');
+  await openStages(page);
   await page.waitForSelector('.dialog-back'); // Toàn cảnh chỉ hiện thoáng qua, rồi chương của ải đang chọn mở ra.
   await page.click(`[data-region="${region}"]`);
   if (stage) await page.click(`[data-stage="${stage}"]`);
@@ -107,7 +129,6 @@ const learnSword = (page) => page.evaluate(() => {
   engine.run.emitProgress();
 });
 const look = (page, pick) => page.evaluate(pick);
-const menuButton = (page, index) => page.locator('.menu-links button').nth(index);
 const saved = (page, key) => page.evaluate((name) => JSON.parse(localStorage.getItem(name)), PREFIX + key);
 
 /** Thua thật, không dùng công cụ Debug. */
@@ -341,7 +362,7 @@ test('nhật ký: mở từ số version, không có dòng nội bộ, xem thêm
   await page.waitForSelector('.dialog', { state: 'detached' });
 });
 
-test('skin: chọn Hắc Bào ở menu, đủ ảnh, chỉ số giống Phàm Nhân, tải lại vẫn nhớ', async (page) => {
+test('skin: chọn Hắc Bào ở bảng Nhân vật, đứng yên chỗ cũ, đủ ảnh, chỉ số giống Phàm Nhân, tải lại vẫn nhớ', async (page) => {
   const read = () => page.evaluate(() => {
     const { preset } = window.engine.player;
     const { id, guardColor, spriteSheet, figure, weapon: { slashColor, slam: { color, ...slam }, ...weapon }, ...stats } = preset;
@@ -349,10 +370,18 @@ test('skin: chọn Hắc Bào ở menu, đủ ảnh, chỉ số giống Phàm Nh
   });
   const mortal = await read();
   assert.equal(mortal.id, 'phamNhan');
+  await enterVillage(page);
+  await page.waitForSelector('.loading-screen', { state: 'detached' });
+  await page.evaluate(() => engine.player.position.set(-6, 0, -4));
+  await page.click('.village-character');
   await page.getByRole('button', { name: 'Hắc Bào' }).click();
   await page.waitForFunction(() => window.engine.player.preset.id === 'hacBao');
+  assert.deepEqual(await look(page, () => [engine.run.phase, engine.player.position.x, engine.player.position.z]), ['VILLAGE', -6, -4]);
+  await closeDialogs(page);
   assert.deepEqual((await read()).numbers, mortal.numbers);
   await page.waitForFunction(() => window.engine.player.rig.sheet.data?.animations.MOVE.frames.length === 8);
+  // Animator nhận sheet mới ở lượt cập nhật kế tiếp của thôn.
+  await page.waitForFunction(() => window.engine.player.animator.sheet === window.engine.player.rig.sheetData);
   // Dáng đâm (ô 14) phải hiện đúng lúc đòn trúng, không sớm hay muộn hơn.
   assert.equal(await page.evaluate(() => {
     const { animator } = window.engine.player;
@@ -470,8 +499,8 @@ test('sân: bấm Bắt đầu khi sân chưa tải xong thì chờ, vào ván l
   const held = new Promise((resolve) => { release = resolve; });
   await page.route('**/props.glb', async (route) => { await held; await route.continue(); });
   await openGame(page);
-  const button = page.locator('.start-menu .primary');
-  await button.click();
+  await openStages(page);
+  await page.click('.stage-enter');
   await page.waitForSelector('.loading-screen[data-map]');
   assert.match(await page.locator('.loading-body').innerText(), /Rừng gần thôn/);
   // Phím không đóng được màn hình này và không lọt tới menu.
@@ -592,7 +621,7 @@ test('nhà cửa: quái sinh sau nhà thì vòng qua và vào được sân', as
 });
 
 test('cài đặt: con trượt khớp số phần trăm, tắt tiếng làm mờ âm lượng, đóng được bằng cả bốn cách', async (page) => {
-  const open = () => page.locator('.menu-links button').nth(1).click();
+  const open = () => page.locator('.settings-button').click();
   const closed = () => page.waitForSelector('.dialog', { state: 'detached' });
   await open();
   const sliders = await page.locator('.dialog input[type=range]').evaluateAll((inputs) => inputs.map((input) => [
@@ -1725,8 +1754,8 @@ test('phim mở đầu: phím sang cảnh, giọng đọc đổi theo cảnh, h�
   await page.waitForSelector('.prologue-dawn', { state: 'detached' });
   assert.equal(await look(page, () => engine.audio.voice.isSpeaking), false);
   await page.evaluate(() => engine.bus.emit('cmd:menu', {}));
-  await page.waitForSelector('.story-links button:nth-child(2)');
-  await page.click('.story-links button:nth-child(2)');
+  await page.waitForSelector('.film-button');
+  await page.click('.film-button');
   await page.waitForSelector('.prologue');
   await page.click('.prologue-skip');
   await page.waitForSelector('.prologue', { state: 'detached' });
@@ -1775,7 +1804,7 @@ test('phim giới thiệu ải: chiếu lần đầu, ván chưa chạy, hết p
   await startStage(page, 'co_dam');
   assert.equal(await page.locator('.prologue').count(), 0);
   await page.evaluate(() => engine.bus.emit('cmd:menu', {}));
-  await page.click('.story-links button:nth-child(2)');
+  await page.click('.film-button');
   assert.deepEqual(await page.locator('.film-list button').allInnerTexts(), ['Phim mở đầu', 'Linh Mạch Cổ Đàm']);
   await page.click('.film-list button:nth-child(2)');
   await page.waitForSelector('.prologue');
@@ -2668,7 +2697,7 @@ test('Giáng Long Chưởng: rồng xoay đúng số vòng quanh người, đi t
 });
 
 test('lưu: tải lại trang vẫn giữ cài đặt, màn đã chọn và kỷ lục', async (page) => {
-  await menuButton(page, 1).click();
+  await page.click('.settings-button');
   await page.locator('.dialog .lang button').last().click();
   await page.locator('#setting-sfx').fill('0.4');
   await page.locator('#setting-shake').fill('0');
@@ -2683,7 +2712,8 @@ test('lưu: tải lại trang vẫn giữ cài đặt, màn đã chọn và kỷ
   assert.equal(await page.locator('html').getAttribute('lang'), 'en');
   const settings = await look(page, () => engine.settings);
   assert.deepEqual([settings.sfx, settings.shake], [0.4, 0]);
-  assert.match(await page.locator('.stage-button').textContent(), /Training/);
+  assert.equal(await look(page, () => engine.run.stage), 'trial');
+  await chooseStage(page, 'practice', 'trial');
   assert.match(await page.locator('.record-list').innerText(), /0:2\d/);
 });
 
@@ -2728,10 +2758,10 @@ test('lưu: đổi ô, xoá ô, cài đặt còn nguyên', async (page) => {
   await lose(page);
   await page.waitForTimeout(450);
   await page.locator('.summary-actions button').last().click();
-  await menuButton(page, 0).click();
+  await page.click('.slot-button');
   await page.locator('.slot-list li').nth(1).locator('button').first().click();
   assert.equal(await look(page, () => engine.saves.activeSlot), 1);
-  assert.equal(await page.locator('.record-list').count(), 0);
+  assert.equal(await look(page, () => engine.saves.loadSlot(1)), null);
   const remove = page.locator('.slot-list li').first().locator('.slot-actions button');
   await remove.nth(1).click();
   assert.notEqual(await saved(page, 'slot-1'), null, 'chưa xác nhận thì chưa được xoá');
@@ -2756,10 +2786,11 @@ const startWith = async (page, loadout) => {
 };
 
 test('chọn chiêu: đổi ở menu, hai ô không trùng, vào ván đúng phím, tải lại vẫn nhớ, ô lưu cũ dùng bộ mặc định', async (page) => {
-  const row = () => page.locator('.loadout-row button[data-action]').evaluateAll((slots) => slots.map((slot) => slot.dataset.action));
+  const row = () => look(page, () => [...engine.upgrades.loadout]);
   await openCollection(page);
   assert.deepEqual(await row(), ['sword', 'fireSnake']);
-  await page.locator('.loadout-row button').first().click();
+  await openLoadout(page);
+  await page.locator('.loadout-tiles').first().locator('button').first().click();
   // Bấm chiêu đang ở ô kia thì hai ô đổi chỗ.
   await page.locator('.skill-grid [data-action="fireSnake"]').click();
   assert.deepEqual(await row(), ['fireSnake', 'sword']);
@@ -2767,7 +2798,7 @@ test('chọn chiêu: đổi ở menu, hai ô không trùng, vào ván đúng ph�
   await page.locator('.loadout-tiles').first().locator('button').nth(1).click();
   await page.locator('.skill-grid [data-action="rain"]').click();
   assert.deepEqual(await row(), ['freeze', 'rain']);
-  await page.keyboard.press('Escape');
+  await closeDialogs(page);
   await start(page);
   await unlockSpecials(page);
   await page.evaluate(() => { engine.player.invulnerable = 1e6; });
@@ -3535,10 +3566,11 @@ test('Bát Hoang tạm ẩn: ô lưu cũ mang nó ở E hoặc R đổi sang Ho�
   assert.deepEqual(await load(['fireSnake', 'bagua']), ['fireSnake', 'sword']);
   const slot = await look(page, () => engine.saves.loadSlot(0));
   assert.deepEqual([slot.milestones, slot.stones, slot.cultivation, slot.skills], [all, 321, 4, ['ngu_kiem', 'thien_loi']]);
-  await page.locator('.loadout-row button').first().click();
+  await openLoadout(page);
+  await page.locator('.loadout-tiles').first().locator('button').first().click();
   assert.equal(await page.locator('.skill-grid [data-action="soulSeal"]').count(), 1);
   assert.equal(await page.locator('.skill-grid [data-action="bagua"]').count(), 0);
-  await page.keyboard.press('Escape');
+  await closeDialogs(page);
   // Engine cũng không nhận khi bị ép chọn, và gắn một mốc đã đạt thì nhận.
   const force = () => page.evaluate(() => { engine.bus.emit('cmd:loadout', { loadout: ['sword', 'bagua'] }); return [...engine.upgrades.loadout]; });
   assert.ok(!(await force()).includes('bagua'));
@@ -3603,7 +3635,7 @@ test('ô lưu cũ: Kiếm Tu về Phàm Nhân, kỷ lục cũ không làm hỏng
 test('kho kỹ năng: người mới còn khoá, hạ tinh anh và thắng màn thì mở, bảng tổng kết báo, tải lại vẫn nhớ', async (page) => {
   const kit = () => look(page, () => ({ bag: [...engine.upgrades.bag], milestones: [...engine.run.milestones] }));
   assert.deepEqual(await kit(), { bag: ['ngu_kiem', 'kiem_tran', 'thanh_lien', 'thien_loi', 'phong_luan'], milestones: [] });
-  await page.locator('.bag-button').click();
+  await openLoadout(page);
   const locked = page.locator('.skill-card[data-locked]');
   assert.equal(await locked.count(), 5);
   // Bấm thứ còn khoá không có tác dụng, và engine cũng không nhận.
@@ -3656,7 +3688,7 @@ test('mở map: người mới chỉ vào được Rừng và Luyện tập, th�
   assert.equal(await page.locator('.stage-panel').count(), 0, 'Esc lần đầu lui ra toàn cảnh');
   await page.keyboard.press('Escape');
   await page.waitForSelector('dialog[open]', { state: 'detached' });
-  assert.match(await page.locator('.stage-button').textContent(), /Rừng gần thôn/, 'chỉ xem thì không đổi ải đang chọn');
+  assert.equal(await look(page, () => engine.run.stage), 'rung_thon', 'chỉ xem thì không đổi ải đang chọn');
   await page.evaluate(() => engine.bus.emit('cmd:start', { stage: 'stage_1' }));
   await page.waitForTimeout(400);
   assert.equal(await look(page, () => engine.run.phase), 'MENU', 'màn còn khoá thì engine cũng không cho vào');
@@ -3896,7 +3928,7 @@ test('mở map: ô lưu cũ đã thắng Hậu sơn thì không bị khoá lại
 });
 
 test('chọn ải: toàn cảnh đủ sáu vùng, chương chưa có ải thì khoá, ải có hình và mô tả của mọi quái, lời chú hiện khi trỏ vào, đi được bằng phím', async (page) => {
-  await page.click('.stage-button');
+  await openStages(page);
   assert.equal(await page.locator('.world-region').count(), 6);
   assert.equal(await page.locator('.world-region[data-empty]').count(), 4);
   await page.waitForSelector('.stage-panel img');
@@ -4083,7 +4115,7 @@ test('kho kỹ năng: ván dùng Debug không mở, ô lưu cũ giữ đủ kỹ
   await openGame(page);
   const old = await look(page, () => ({ slot: engine.saves.loadSlot(0), loadout: [...engine.upgrades.loadout], bag: engine.upgrades.bag.length }));
   assert.deepEqual([old.loadout, old.bag, old.slot.milestones.length, old.slot.records.trial.phamNhan.wins], [['freeze', 'rain'], 6, 6, 1]);
-  await page.locator('.bag-button').click();
+  await openLoadout(page);
   assert.equal(await page.locator('.skill-card[data-locked]').count(), 0);
 });
 
@@ -4091,7 +4123,7 @@ test('bộ kỹ năng thường: đầy thì phải bỏ bớt, bỏ được Ng
   await openCollection(page);
   const bag = () => look(page, () => [...engine.upgrades.bag]);
   const card = (id) => page.locator(`.skill-grid [data-skill="${id}"]`);
-  await page.locator('.bag-button').click();
+  await openLoadout(page);
   // Bộ đã đầy thì số đếm rung.
   assert.equal(await page.locator('.loadout-count[data-refused]').count(), 0);
   await card('hoa_cau').click();
@@ -4158,11 +4190,11 @@ test('bảng bộ kỹ năng: rê chuột chỉ xem thử, nút gỡ, Đặt l�
   await openCollection(page);
   const bag = () => look(page, () => [...engine.upgrades.bag]);
   const title = () => page.locator('.skill-inspector h2').innerText();
-  await page.locator('.bag-button').click();
+  await openLoadout(page);
   assert.equal(await title(), 'Ngự Kiếm Thuật');
   await page.locator('.skill-grid [data-skill="hoa_cau"]').hover();
   assert.equal(await title(), 'Hoả Cầu Thuật');
-  await page.locator('.dialog h1').hover();
+  await page.locator('.dialog h1').last().hover(); // Bảng bộ kỹ năng nằm trên bảng Chọn Ải.
   assert.equal(await title(), 'Ngự Kiếm Thuật');
   assert.equal((await bag()).length, 6);
 
@@ -4183,8 +4215,7 @@ test('bảng bộ kỹ năng: rê chuột chỉ xem thử, nút gỡ, Đặt l�
   await page.locator('.skill-equip').click();
   assert.equal((await bag()).includes('kiem_tran'), true);
 
-  await page.keyboard.press('Escape');
-  await page.locator('.loadout-row button[data-action]').nth(1).click();
+  await page.locator('.loadout-tiles').first().locator('button').nth(1).click();
   assert.equal(await page.locator('.loadout-tile[data-focused] kbd').innerText(), 'R');
   assert.equal(await page.locator('.skill-equip').getAttribute('aria-disabled'), 'true');
 });
@@ -4538,8 +4569,7 @@ test('lưu: trình duyệt chặn lưu thì vẫn chơi được', async (page) 
   await lose(page);
   await page.waitForTimeout(450);
   await page.locator('.summary-actions button').last().click();
-  await page.waitForSelector('.record-list');
-  await menuButton(page, 0).click();
+  await page.click('.slot-button');
   await page.waitForSelector('.dialog [role="alert"]');
 });
 

@@ -33,7 +33,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Trạng thái nào được ngắt trạng thái nào: STATE_PRIORITY.',
       'Máu, nhịp đánh và sát thương của hình nộm: TRAINING_DUMMY.',
       'Nhân vật dùng sprite sheet: trường spriteSheet của preset. Bố cục dự phòng: DEFAULT_SPRITE_SHEET.',
-      'Hiện hoặc ẩn nhân vật ở màn hình bắt đầu: SELECTABLE_PRESETS. Nhân vật khi mở game: DEFAULT_PRESET.',
+      'Hiện hoặc ẩn skin trong bảng Nhân vật: SELECTABLE_PRESETS. Nhân vật khi mở game: DEFAULT_PRESET.',
       'Thêm preset mới: thêm id vào PresetId và làm theo skill add-game-content.',
     ],
     related: [
@@ -462,7 +462,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/unlocks.ts', 'src/components/LoadoutDialog.tsx', 'src/data/locale.ts'],
   },
   'src/components/LoadoutDialog.tsx': {
-    summary: 'Bảng chọn bộ kỹ năng trước màn, mở từ màn hình bắt đầu hoặc bảng Chọn Ải: hai chiêu cho phím E và R, và bộ kỹ năng thường. Kỹ năng còn khoá thì hiện cách mở.',
+    summary: 'Bảng chọn bộ kỹ năng trước màn, mở từ bảng Chọn Ải: hai chiêu cho phím E và R, và bộ kỹ năng thường. Kỹ năng còn khoá thì hiện cách mở.',
     tweaks: ['Hình dáng và hiệu ứng: các class .loadout-*, .skill-grid và .skill-card trong global.css.', 'Mô tả từng chiêu: specialTexts trong locale.ts.', 'Số ô kỹ năng thường: SKILL_BAG_SIZE trong skills.ts.', 'Kỹ năng nào mở bằng gì: SKILL_UNLOCKS trong unlocks.ts.'],
     related: ['src/data/unlocks.ts', 'src/components/SkillInspector.tsx', 'src/components/Tabs.tsx', 'src/components/MenuScreens.tsx', 'src/data/skills.ts', 'src/engine/sandbox/RunFlow.ts'],
   },

@@ -260,7 +260,11 @@ export class RunFlow {
 
   /** Đổi skin. Chỉ số của nhân vật đổi theo, nên đang chơi thì ván phải bắt đầu lại. */
   changePreset(preset: PresetId): void {
+    const { position } = this.context.player;
+    const { x, z } = position;
     this.reset(preset);
+    // Đổi skin trong bảng Nhân vật thì vẫn đứng nguyên chỗ cũ trong thôn.
+    if (this.currentPhase === 'VILLAGE') position.set(x, 0, z);
     this.refreshLoadout();
     if (this.currentPhase !== 'MENU' && this.currentPhase !== 'VILLAGE') this.setPhase('PLAYING');
   }
