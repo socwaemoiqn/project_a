@@ -114,7 +114,7 @@ export const SPELLS = {
   },
   /** Cửu U Trấn Hồn. Hệ Ám nên không để lại hiệu ứng, và Cửu U Yêu Vương miễn nhiễm. Vùng nổ nhỏ hơn vùng kéo, vì quái đã bị gom vào giữa. */
   soulSeal: {
-    kind: 'gather', aim: 'point', gesture: 'slam', cooldown: 16,
+    kind: 'gather', aim: 'point', gesture: 'slam', cooldown: 10,
     damage: 6, pulses: 9, interval: 0.3, knockback: 0,
     range: 7, radius: 4.5, pull: 0.5,
     blast: { delay: 0.28, radius: 3, damage: 70, sound: 'soulSealBlast', shake: 0.75 },
