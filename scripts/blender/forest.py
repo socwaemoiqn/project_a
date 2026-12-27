@@ -90,4 +90,4 @@ for cx,cz,r in ((-8,1.2,1.5),(-12.3,-9.3,1.7),(1.6,-10.2,1.6),(10.6,-3.6,1.6),(6
     for _ in range(int(r*r*62)):
         a,d=R.uniform(0,6.28),r*math.sqrt(R.random()); reed(cx+math.cos(a)*d,cz+math.sin(a)*d*.8,1.2-.4*d/r)
 tag(ST,[('stone',s) for s in STONE]+[('grass',MOSS)]); tag(WO,[('wood',b) for b in BARK]+[('grass',MOSS)]); tag(CA,'leaf')
-export_props(out,((ST,'stone'),(WO,'wood'),(CA,'canopy'),(LE,'leaves'),(GR,'grass')),shade=(ST,WO,CA,LE))
+export_props(out,((ST,'stone'),(WO,'wood'),(CA,'canopy'),(LE,'leaves'),(GR,'grass')),shade=(ST,WO,CA,LE),contact=True)

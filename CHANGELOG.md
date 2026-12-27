@@ -4,6 +4,11 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.112.0 - 2026-12-27 21:45 - Đá và cây bám đất
+
+- [Giao diện] Rừng gần thôn: có quầng tối mềm quanh chân đá, gốc cây, thân cây đổ và bờ trảng.
+- [Công cụ dev] `scripts/build-ground-art.mjs` đưa ảnh mặt đất vẽ tay vào sân.
+
 ## 0.111.1 - 2026-12-27 21:30 - Rừng gần thôn có nắng ấm và bóng mây
 
 - [Giao diện] Rừng gần thôn: nắng ấm hơn, bóng của đá và cây ngả lam, bóng mây trôi chậm qua sân. Nhân vật, quái và chiêu giữ nguyên màu.

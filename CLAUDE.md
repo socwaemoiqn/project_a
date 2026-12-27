@@ -56,6 +56,7 @@ Người dùng chốt ngày 2026-12-24. Dùng đúng các từ này trong code, 
 | `blender -b --factory-startup -P scripts/blender/soul_blast.py -- <thư mục>` | Dựng lại hai sprite sheet cú nổ Cửu U Trấn Hồn (hồn phun lên, sàn nứt), chép vào `public/assets/effects/soul_seal/` |
 | `blender -b --factory-startup -P scripts/blender/soul_array.py -- <thư mục>` | Dựng lại trận đồ, vũng mực, hồn phan, xích, làn hồn và hồn cầu của Cửu U Trấn Hồn, chép vào cùng thư mục |
 | `node scripts/build-story-art.mjs scene\|portrait\|figure\|sheet …` | Xử lý ảnh phim và chân dung thành webp. `figure` tách nền hình đứng lớn cho bảng Nhân vật (trường `figure` của preset). `sheet` là cách ghép bảng dáng NPC cũ, người cha giờ dùng `sprites:poses` |
+| `node scripts/build-ground-art.mjs <sân> tile\|medallion <ảnh>` | Đưa ảnh mặt đất vẽ tay vào `public/assets/arenas/<sân>/`: làm liền mép cho `tile.jpg`, hoà vành `medallion.jpg` vào cỏ. Làm `tile` trước |
 | `node scripts/build-surface-art.mjs` | Tạo lại vân bề mặt `public/assets/surfaces.webp` sau khi sửa công thức trong script |
 | `python scripts/voice/generate_film_voices.py <mã phim>` | Tạo lại giọng đọc phim từ `src/data/films.json` và ghi `seconds`. Cần gói `edge-tts` và mạng |
 | `py build_spritesheet.py <ảnh>` | Xoá nền ảnh 4x4 và xuất ra `public/assets/characters/<tên ảnh>/` |
