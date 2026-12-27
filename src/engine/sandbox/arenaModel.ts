@@ -1,6 +1,6 @@
 /**
  * @file Phần nhìn của một sân dựng bằng Blender (script ở scripts/blender/), như hậu sơn: cột, bia kiếm, đèn đá, tường, nhà cửa,
- * rừng trúc, cùng ô sàn đá lặp lại, trận đồ và nền đất. Thư mục hình ghi ở `model` trong arenas.ts. Chỉ có hình, không có va chạm. `ArenaBuilder` nạp riêng file này lúc chạy.
+ * rừng trúc, cùng ô sàn đá lặp lại, trận đồ và nền đất. Thư mục hình ghi ở `model` trong arenas.ts. Sắc nắng, màu bóng và bóng mây ban ngày lấy ở `look` của sân. `look.fringe` cho nền cỏ tràn mép nham nhở ra ngoài ô đi lại. Chỉ có hình, không có va chạm. `ArenaBuilder` nạp riêng file này lúc chạy.
  */
 import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
@@ -101,9 +101,17 @@ export async function loadArenaModel({ definition, groundSize, bend, onProgress 
   const group = new THREE.Group();
   group.name = 'arenaModel';
   const clock = { value: 0 };
+  const { look } = definition;
+  /** Độ đậm, số ô nhiễu trên mỗi đơn vị, và tốc độ trôi. Dùng chung cho mọi vật liệu của sân. */
+  const clouds = { value: new THREE.Vector3(0, 1 / (look?.clouds.size ?? 1), look?.clouds.speed ?? 0) };
   /** Mặt sàn: có khai báo vân thì vân nổi, không thì chỉ có ảnh. */
-  const flat = (roughness: number, parameters: THREE.MeshStandardMaterialParameters, surface?: SurfaceId, hasPaths = false): THREE.Material =>
-    new SurfaceMaterial({ detail, clock, bend, surface, ...(hasPaths && { paths: { map: paths, size: SHADOW_AREA } }) }, { roughness, ...parameters });
+  const moss = { value: new THREE.Vector4() };
+  if (look) {
+    const { r, g, b } = new THREE.Color(look.moss.color);
+    moss.value.set(r, g, b, look.moss.amount);
+  }
+  const flat = (roughness: number, parameters: THREE.MeshStandardMaterialParameters, surface?: SurfaceId, hasPaths = false, fade = false): THREE.Material =>
+    new SurfaceMaterial({ detail, clock, clouds, moss, bend, surface, fade, ...(hasPaths && { paths: { map: paths, size: SHADOW_AREA } }) }, { roughness, ...parameters });
   if (paths) {
     paths.colorSpace = THREE.NoColorSpace;
     paths.wrapS = paths.wrapT = THREE.ClampToEdgeWrapping;
@@ -114,6 +122,10 @@ export async function loadArenaModel({ definition, groundSize, bend, onProgress 
   tile.repeat.setScalar(size / TILE_SIZE);
   const floor = tintFloor(new THREE.PlaneGeometry(size, size, TINT_CELLS, TINT_CELLS));
   addGround(group, floor, flat(roughness.floor, { map: tile, vertexColors: true }, ground?.floor, ground?.hasPaths), 0);
+  if (look?.fringe) {
+    const edge = flat(roughness.floor, { map: tile, vertexColors: true, transparent: true, depthWrite: false }, ground?.floor, ground?.hasPaths, true);
+    addGround(group, fringeGeometry(halfSize, look.fringe), edge, -0.002).renderOrder = -10; // Trước mọi hình trong suốt trên sàn.
+  }
   addGround(group, new THREE.CircleGeometry(medallionRadius, 64), flat(roughness.stone, { map: medallion }, ground?.medallion), 0.006);
   const soil = new THREE.CanvasTexture(paintSoil());
   soil.colorSpace = THREE.SRGBColorSpace;
@@ -149,7 +161,10 @@ export async function loadArenaModel({ definition, groundSize, bend, onProgress 
     }
     object.material = part === 'glow'
       ? new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color().setScalar(ENVIRONMENT.emitters), toneMapped: false })
-      : new SurfaceMaterial({ detail, clock, bend, sway: SWAYS[part] }, {
+      : new SurfaceMaterial({
+        detail, clock, clouds, moss, bend, sway: SWAYS[part],
+        ...(look && part === 'grass' && { root: { map: tile, tile: TILE_SIZE, half: halfSize + (look.fringe ?? 0), height: look.grassRoot } }),
+      }, {
         roughness: part in roughness ? roughness[part as keyof typeof roughness] : roughness.default,
         vertexColors: true, flatShading: true, side: THIN_PARTS.includes(part) ? THREE.DoubleSide : THREE.FrontSide,
         ...(COVER_PARTS.includes(part) && { stencilWrite: true, stencilRef: ENEMY_STENCIL, stencilZPass: THREE.ReplaceStencilOp }),
@@ -163,21 +178,26 @@ export async function loadArenaModel({ definition, groundSize, bend, onProgress 
     water.sun.value.set((night ?? definition).sun.color);
     water.tint.value.set(night?.water ?? 0xffffff);
     ambience.setNight(night);
+    clouds.value.x = night ? 0 : (look?.clouds.strength ?? 0);
+    shade.color.set(night ? 0x000000 : (look?.shadow.color ?? 0x000000));
+    shade.opacity = night ? SHADOW_OPACITY : (look?.shadow.opacity ?? SHADOW_OPACITY);
     group.traverse((object) => {
       const { material } = object as THREE.Mesh;
       if (!(material instanceof SurfaceMaterial)) return;
       material.envMapIntensity = ENVIRONMENT.intensity * (night?.environment ?? 1);
-      material.color.set(night?.scenery ?? 0xffffff);
+      if (night) material.color.set(night.scenery);
+      else material.color.setRGB(...(look?.tint ?? [1, 1, 1]));
     });
   };
   return { group, ambience, grass, gate, setNight };
 }
 
-function addGround(group: THREE.Group, geometry: THREE.BufferGeometry, material: THREE.Material, y: number): void {
+function addGround(group: THREE.Group, geometry: THREE.BufferGeometry, material: THREE.Material, y: number): THREE.Mesh {
   const mesh = new THREE.Mesh(geometry.rotateX(-Math.PI / 2), material);
   mesh.position.y = y;
   mesh.receiveShadow = true;
   group.add(mesh);
+  return mesh;
 }
 
 /** Tô màu đỉnh loang đậm nhạt theo vùng. Các chu kỳ lệch nhau nên không trùng với nhịp lặp của ô sàn. */
@@ -192,6 +212,38 @@ function tintFloor(geometry: THREE.PlaneGeometry): THREE.PlaneGeometry {
     colors.set([shade, shade, shade * 0.98], i * 3);
   }
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  return geometry;
+}
+
+/**
+ * Vành cỏ nền quanh ô đi lại: cùng ô lưới, ảnh và sắc loang với sàn nên nối liền, độ trong tăng dần ra ngoài theo một đường
+ * lượn để mép ô vuông không còn thẳng.
+ */
+function fringeGeometry(half: number, reach: number): THREE.BufferGeometry {
+  const cell = (half * 2) / TINT_CELLS;
+  const extra = Math.ceil(reach / cell);
+  const outer = (TINT_CELLS + extra * 2) * cell;
+  const geometry = tintFloor(new THREE.PlaneGeometry(outer, outer, TINT_CELLS + extra * 2, TINT_CELLS + extra * 2));
+  const { position, uv, color } = geometry.attributes;
+  const colors = new Float32Array(position.count * 4);
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i);
+    const y = position.getY(i);
+    uv.setXY(i, (x + half) / (half * 2), (y + half) / (half * 2)); // Ảnh khớp với sàn bên trong.
+    const wave = 0.55 + 0.3 * Math.sin(x * 0.9 + y * 0.35) * Math.cos(y * 1.1 - x * 0.3) + 0.15 * Math.sin((x + y) * 2.3);
+    const out = Math.max(Math.abs(x), Math.abs(y)) - half;
+    const alpha = THREE.MathUtils.clamp((reach * wave - out) / (cell * 0.9) + 0.5, 0, 1);
+    colors.set([color.getX(i), color.getY(i), color.getZ(i), out < 0.01 ? 1 : alpha], i * 4);
+  }
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 4));
+  // Bỏ các ô nằm trọn trong sàn, đã có sàn đặc vẽ.
+  const index = geometry.index!.array;
+  const kept: number[] = [];
+  for (let i = 0; i < index.length; i += 3) {
+    const triangle = [index[i], index[i + 1], index[i + 2]];
+    if (triangle.some((v) => Math.max(Math.abs(position.getX(v)), Math.abs(position.getY(v))) > half + 0.01)) kept.push(...triangle);
+  }
+  geometry.setIndex(kept);
   return geometry;
 }
 

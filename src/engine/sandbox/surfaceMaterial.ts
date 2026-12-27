@@ -1,5 +1,5 @@
 /**
- * @file Vật liệu của sân: đá, gỗ, rơm, cỏ có vân nổi (`SurfaceMaterial`) và mặt nước (`createWaterMaterial`).
+ * @file Vật liệu của sân: đá, gỗ, rơm, cỏ có vân nổi, bóng mây trôi, rêu trên đá và gốc cỏ hoà màu đất (`SurfaceMaterial`) và mặt nước (`createWaterMaterial`).
  * Mô hình không có UV, nên vân chiếu theo toạ độ world. `arenaModel` dùng, số liệu ở src/data/surfaces.ts.
  */
 import * as THREE from 'three';
@@ -21,6 +21,14 @@ interface SurfaceOptions {
   /** Các ô vân, từ `loadSurfaces`. */
   detail: THREE.DataArrayTexture;
   clock: SurfaceClock;
+  /** Bóng mây: x là độ đậm (0 là trời quang), y là số ô nhiễu trên mỗi đơn vị world, z là tốc độ trôi. */
+  clouds: { value: THREE.Vector3 };
+  /** Rêu trên mặt ngửa của đá: rgb là màu, w là phủ bao nhiêu (0 là không có). */
+  moss: { value: THREE.Vector4 };
+  /** Cỏ: ảnh sàn (một ô `tile` đơn vị, phủ vùng nửa cạnh `half`) để gốc cỏ lấy màu đất, lên tới độ cao `height`. */
+  root?: { map: THREE.Texture; tile: number; half: number; height: number };
+  /** Alpha của màu đỉnh là độ trong (mép sàn mờ dần), không phải số ô vân. */
+  fade?: boolean;
   /** Vân của cả mesh. Bỏ trống thì lấy theo alpha của màu đỉnh, và alpha 1 là không có vân. */
   surface?: SurfaceId;
   sway?: Sway;
@@ -31,6 +39,20 @@ interface SurfaceOptions {
 }
 
 const COUNT = SURFACE_IDS.length;
+
+const NOISE_SIZE = 64;
+/** Số ngẫu nhiên trên lưới lặp lại, cho bóng mây và mảng rêu. Một ảnh dùng chung cho mọi sân. */
+const NOISE = createNoise();
+
+function createNoise(): THREE.DataTexture {
+  let state = 41;
+  const data = new Uint8Array(NOISE_SIZE * NOISE_SIZE).map(() => (state = (state * 16807) % 2147483647) % 256);
+  const texture = new THREE.DataTexture(data, NOISE_SIZE, NOISE_SIZE, THREE.RedFormat);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.minFilter = texture.magFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
 
 /** Tải dải ảnh vân và xếp thành texture nhiều lớp. */
 export async function loadSurfaces(): Promise<THREE.DataArrayTexture> {
@@ -68,15 +90,19 @@ export class SurfaceMaterial extends THREE.MeshStandardMaterial {
   }
 
   override customProgramCacheKey(): string {
-    const { surface, sway, paths } = this.options;
-    return `surface:${surface}:${sway}:${paths?.size}`;
+    const { surface, sway, paths, root, fade } = this.options;
+    return `surface:${surface}:${sway}:${paths?.size}:${root?.height}:${fade}`;
   }
 
   override onBeforeCompile(shader: THREE.WebGLProgramParametersWithUniforms): void {
-    const { surface, sway, paths, clock, bend } = this.options;
+    const { surface, sway, paths, clock, clouds, moss, root, bend, fade } = this.options;
     const isBlade = sway === 'blade';
     shader.uniforms.uDetail = { value: this.detail };
     shader.uniforms.uTime = clock;
+    shader.uniforms.uClouds = clouds;
+    shader.uniforms.uMoss = moss;
+    shader.uniforms.uNoise = { value: NOISE };
+    if (root) shader.uniforms.uGround = { value: root.map };
     if (isBlade) {
       shader.uniforms.uBend = bend.map;
       shader.uniforms.uBendSize = bend.size;
@@ -103,6 +129,16 @@ export class SurfaceMaterial extends THREE.MeshStandardMaterial {
         uniform mediump sampler2DArray uDetail;
         ${paths ? 'uniform sampler2D uPaths;' : ''}
         varying vec3 vPlace;
+        uniform float uTime;
+        uniform vec3 uClouds;
+        uniform vec4 uMoss;
+        ${root ? 'uniform sampler2D uGround;' : ''}
+        uniform sampler2D uNoise;
+        // Nhiễu giá trị đọc từ ảnh: GPU tự nội suy giữa các ô nên luôn liền mạch. Băm bằng sin() trong shader thì có máy lộ ô vuông.
+        float cloudNoise(vec2 p) {
+          vec2 cell = floor(p), f = fract(p);
+          return textureLod(uNoise, (cell + f * f * (3.0 - 2.0 * f) + 0.5) / ${NOISE_SIZE}.0, 0.0).r;
+        }
         const float SCALE[${COUNT}] = float[](${list('scale')});
         const float BUMP[${COUNT}] = float[](${list('bump')});
         const float TONE[${COUNT}] = float[](${list('tone')});
@@ -120,9 +156,9 @@ export class SurfaceMaterial extends THREE.MeshStandardMaterial {
       .replace('#include <color_fragment>', /* glsl */ `#include <color_fragment>
         ${surface ? `int layer = ${SURFACE_IDS.indexOf(surface)};` : /* glsl */ `
         int layer = ${COUNT};
-        #ifdef USE_COLOR_ALPHA
+        ${fade ? '' : `#ifdef USE_COLOR_ALPHA
           layer = int(vColor.a * ${COUNT}.0 + 0.5);
-        #endif`}
+        #endif`}`}
         bool isPlain = layer >= ${COUNT};
         int cell = isPlain ? 0 : layer;
         vec3 along, across;
@@ -145,7 +181,25 @@ export class SurfaceMaterial extends THREE.MeshStandardMaterial {
           bump = mix(bump, BUMP[3], mask);
           tone = mix(tone, TONE[3] * dirt.z, mask);
         }` : ''}
-        diffuseColor.rgb *= 1.0 + tone;`)
+        diffuseColor.rgb *= 1.0 + tone;
+        // Rêu: mặt đá (ô vân 0) nằm cao hơn sàn và ngửa lên trời, mép loang theo nhiễu.
+        if (uMoss.w > 0.0 && layer == 0 && vPlace.y > 0.12) {
+          float upward = normalize(cross(dFdx(vPlace), dFdy(vPlace))).y;
+          float patchy = cloudNoise(vPlace.xz * 3.2) * 0.65 + cloudNoise(vPlace.xz * 9.0 + 5.0) * 0.35;
+          float cover = smoothstep(0.55, 0.74, upward + (patchy - 0.5) * 0.9) * uMoss.w;
+          diffuseColor.rgb = mix(diffuseColor.rgb, uMoss.rgb * diffuse * (0.75 + patchy * 0.6), cover);
+        }
+        ${root ? /* glsl */ `
+        if (max(abs(vPlace.x), abs(vPlace.z)) < ${root.half.toFixed(2)}) {
+          vec3 soil = texture2D(uGround, vec2(vPlace.x, -vPlace.z) / ${root.tile.toFixed(2)} + 0.5).rgb * diffuse;
+          diffuseColor.rgb = mix(soil, diffuseColor.rgb, smoothstep(0.02, ${root.height.toFixed(3)}, vPlace.y));
+        }` : ''}
+        // Bóng mây: hai lớp nhiễu trôi theo gió. Chỗ râm ngả lam nhẹ.
+        if (uClouds.x > 0.0) {
+          vec2 drift = (vPlace.xz + vec2(1.0, 0.35) * uTime * uClouds.z) * uClouds.y;
+          float cover = smoothstep(0.44, 0.62, cloudNoise(drift) * 0.7 + cloudNoise(drift * 2.3 + 11.0) * 0.3);
+          diffuseColor.rgb *= 1.0 - cover * uClouds.x * vec3(1.0, 0.85, 0.6);
+        }`)
       // Chỗ lõm giữ bụi nên nhám hơn chỗ lồi.
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor - tone * 0.35, 0.3, 1.0);`)
       .replace('#include <normal_fragment_maps>', /* glsl */ `#include <normal_fragment_maps>

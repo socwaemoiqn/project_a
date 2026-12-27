@@ -4,6 +4,35 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.117.1 - 2026-12-27 23:02 - Sửa bóng mây thành hình vuông
+
+- [Sửa lỗi] Rừng gần thôn: bóng mây không còn hiện thành các mảng vuông cạnh sắc trên một số máy.
+
+## 0.117.0 - 2026-12-27 23:05 - Sân Rừng gần thôn bớt vuông
+
+- [Giao diện] Rừng gần thôn: hàng đá và bụi quanh sân lượn tự nhiên, cỏ nền tràn ra ngoài mép, bốn góc bo bằng cỏ và hoa. Khu đi lại và va chạm giữ nguyên.
+
+## 0.116.0 - 2026-12-27 22:40 - Vũng nước mới ở Rừng gần thôn
+
+- [Giao diện] Rừng gần thôn: vũng nước có bờ đất ướt, viền bọt, màu sâu dần và vân sáng lăn tăn. Trúng sét vẫn loé sáng như cũ.
+
+## 0.115.0 - 2026-12-27 22:10 - Cỏ bám đất, đá phủ rêu
+
+- [Giao diện] Rừng gần thôn: gốc cỏ cùng màu mặt đất, thêm cỏ thấp và hoa dại ở viền trảng và chân đá, rêu phủ mặt trên của đá.
+
+## 0.114.0 - 2026-12-27 21:55 - Rừng gần thôn có mặt đất vẽ tay
+
+- [Giao diện] Rừng gần thôn: nền cỏ và nền đá cổ giữa sân được vẽ tay, hợp nét với nhân vật.
+
+## 0.113.0 - 2026-12-27 21:45 - Đá và cây bám đất
+
+- [Giao diện] Rừng gần thôn: có quầng tối mềm quanh chân đá, gốc cây, thân cây đổ và bờ trảng.
+- [Công cụ dev] `scripts/build-ground-art.mjs` đưa ảnh mặt đất vẽ tay vào sân.
+
+## 0.112.1 - 2026-12-27 21:30 - Rừng gần thôn có nắng ấm và bóng mây
+
+- [Giao diện] Rừng gần thôn: nắng ấm hơn, bóng của đá và cây ngả lam, bóng mây trôi chậm qua sân. Nhân vật, quái và chiêu giữ nguyên màu.
+
 ## 0.112.0 - 2026-12-27 21:40 - Bản thử trận Tâm ma
 
 - [Tính năng] Đứng cạnh viên châu của Tư Đồ Nam trong thôn, bấm G để thử Tâm ma: đánh tay đôi với bóng đen của Vương Lâm, không có quái thường.
