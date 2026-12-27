@@ -1,12 +1,13 @@
 /**
  * @file Bảng Chọn Ải kín màn hình, có hai tầng: toàn cảnh các chương, và đường đi qua các ải của một chương kèm khung thông tin bên phải.
  * Xem ải nào cũng không làm đổi ải đang chọn ở menu, chỉ nút Vào Ải mới gửi `cmd:start`. Tranh và các chương ở `WorldMap`, đường đi ở
- * `StageRoute`, thông tin ải do `stageInfo` suy ra. Mở từ `MenuScreens`, và từ truyền tống trận qua `VillageHUD`. Cách bày theo mục "Màn hình lớn" của skill ui-style.
+ * `StageRoute`, thông tin ải do `stageInfo` suy ra. Nút Bộ kỹ năng cho thấy bộ đang mang của ải đang xem. Mở từ `MenuScreens`, và từ truyền tống trận qua `VillageHUD`. Cách bày theo mục "Màn hình lớn" của skill ui-style.
  */
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { Strings } from '../data/locale';
 import { REGION_IDS, stagesIn, type RegionId } from '../data/regions';
 import { STAGES, type StageId } from '../data/stages';
+import { SKILL_BAG_SIZE, SKILL_IDS } from '../data/skills';
 import { STAGE_UNLOCKS } from '../data/unlocks';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
@@ -14,18 +15,18 @@ import type { EnemyPortraits } from '../engine/entities/enemyPortraits';
 import { Dialog } from './Dialog';
 import { ElementSign, FoeElements } from './ElementBadge';
 import { formatTime } from './formatTime';
-import { LoadoutDialog } from './LoadoutDialog';
+import { LoadoutDialog, SLOT_LABELS } from './LoadoutDialog';
 import { describeMilestone } from './milestoneText';
 import { CollectibleIcon, nameOfSkill } from './SkillInspector';
 import { hasWon, listFoes, listRewards, MAX_DIFFICULTY, suggestStage, type StageState } from './stageInfo';
 import { StageRoute } from './StageRoute';
-import { MapIcon } from './TitleAssets';
+import { BossIcon, ChampionIcon, ChestIcon, MapIcon } from './TitleAssets';
 import { WorldMap } from './WorldMap';
 
 interface StageDialogProps {
   bus: EventBus;
   strings: Strings;
-  /** Ải đang chọn ở menu, được xem đầu tiên. */
+  /** Ải được xem đầu tiên khi bảng mở. */
   stage: StageId;
   /** Các ải và kỹ năng đã mở, và bộ kỹ năng đang mang. */
   kit: EngineEvents['loadout:change'];
@@ -104,7 +105,7 @@ export function StageDialog({ bus, strings, stage, kit, save, onStart, onClose }
               {shown ? (
                 <>
                   <StageInfo key={shown} bus={bus} stage={shown} strings={strings} kit={kit} />
-                  <button type="button" className="stage-skills" onClick={() => setIsChoosingSkills(true)}>{strings.loadout}</button>
+                  <LoadoutButton kit={kit} isPractice={STAGES[shown].isPractice === true} strings={strings} onOpen={() => setIsChoosingSkills(true)} />
                   <StartButton stage={shown} strings={strings} isOpen={open.includes(shown)} onStart={onStart} />
                 </>
               ) : (
@@ -122,6 +123,20 @@ export function StageDialog({ bus, strings, stage, kit, save, onStart, onClose }
         <LoadoutDialog bus={bus} strings={strings} kit={kit} isPractice={STAGES[shown].isPractice === true} initialFocus="bag" onClose={() => setIsChoosingSkills(false)} />
       )}
     </Dialog>
+  );
+}
+
+/** Mở bảng chọn bộ kỹ năng. Trên nút là hai chiêu ở E và R, rồi số kỹ năng thường đang mang. */
+function LoadoutButton({ kit, isPractice, strings, onOpen }: { kit: StageDialogProps['kit']; isPractice: boolean; strings: Strings; onOpen: () => void }) {
+  const { loadout, skills } = isPractice ? kit.practice : kit;
+  const count = `${skills.length}/${isPractice ? SKILL_IDS.length : SKILL_BAG_SIZE}`;
+  const specials = loadout.map((id, slot) => `${SLOT_LABELS[slot]} ${strings[id]}`).join(', ');
+  return (
+    <button type="button" className="stage-skills" aria-label={`${strings.loadout}: ${specials}. ${strings.skillSlots}: ${count}`} onClick={onOpen}>
+      {strings.loadout}
+      <span>{loadout.map((id) => <i key={id} data-action={id} title={strings[id]}><CollectibleIcon id={id} /></i>)}</span>
+      {count}
+    </button>
   );
 }
 
@@ -159,9 +174,10 @@ function StageInfo({ bus, stage, strings, kit: { stages: open, unlocked } }: { b
       <ul className="foe-list" onPointerLeave={() => setLooked(null)}>
         {foes.map((foe) => (
           <li key={foe.key} data-kind={foe.kind}>
-            <button type="button" aria-label={`${foe.name}. ${foe.text}`} data-looked={foe === hero || undefined} onPointerEnter={() => setLooked(foe.key)} onFocus={() => setLooked(foe.key)} onBlur={() => setLooked(null)}>
+            <button type="button" aria-label={`${foe.name}, ${strings.foeKinds[foe.kind]}. ${foe.text}`} data-looked={foe === hero || undefined} onPointerEnter={() => setLooked(foe.key)} onFocus={() => setLooked(foe.key)} onBlur={() => setLooked(null)}>
               {portraits && <img src={imageOf(foe)} alt="" />}
               <span className="foe-signs">{foe.elements.map((element) => <ElementSign key={element} element={element} strings={strings} />)}</span>
+              {foe.kind !== 'minion' && <span className="foe-tier" aria-hidden="true">{foe.kind === 'boss' ? <BossIcon /> : <ChampionIcon />}</span>}
             </button>
           </li>
         ))}
@@ -178,7 +194,7 @@ function StageInfo({ bus, stage, strings, kit: { stages: open, unlocked } }: { b
       <div className="stage-rewards">
         {!isPractice && <h3>{strings.rewards}</h3>}
         <ul className="reward-chips">
-          {champions.length > 0 && <li tabIndex={0}>{strings.rewardChests.replace('{count}', String(champions.length))}<span className="hint" role="note">{strings.rewardChestsHow}</span></li>}
+          {champions.length > 0 && <li tabIndex={0}><ChestIcon />{strings.rewardChests.replace('{count}', String(champions.length))}<span className="hint" role="note">{strings.rewardChestsHow}</span></li>}
           {listRewards(stage).flatMap(({ milestone, skills, stages }) => {
             const how = <span className="hint" role="note">{describeMilestone(milestone, strings)}</span>;
             return [

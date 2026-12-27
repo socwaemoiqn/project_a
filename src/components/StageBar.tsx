@@ -7,7 +7,7 @@ import type { Strings } from '../data/locale';
 import { STAGES, type StageId } from '../data/stages';
 import type { EventBus } from '../engine/core/EventBus';
 import { formatTime } from './formatTime';
-import { StoneIcon } from './TitleAssets';
+import { BossIcon, StoneIcon } from './TitleAssets';
 import { TribulationBadge } from './TribulationBadge';
 
 interface StageBarProps {
@@ -64,10 +64,7 @@ export function StageBar({ bus, strings, stage }: StageBarProps) {
           <span className="stage-head" />
         </div>
         <span className="stage-boss" title={strings.bosses[STAGES[stage].boss].name}>
-          {/* Mặt nạ quỷ hai sừng. */}
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path fillRule="evenodd" d="M3 2c0 4 2 6 4 7-1 2-1 4 0 6l2 2v4h6v-4l2-2c1-2 1-4 0-6 2-1 4-3 4-7-2 3-5 4-9 4S5 5 3 2zM8 11l3 2v2H9zM16 11l-3 2v2h2zM11 17h2v2h-2z" />
-          </svg>
+          <BossIcon />
         </span>
       </div>
     </section>

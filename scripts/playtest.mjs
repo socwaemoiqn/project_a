@@ -2986,9 +2986,12 @@ test('chọn ải: toàn cảnh đủ sáu vùng, chương chưa có ải thì k
   await page.waitForSelector('.stage-panel img');
   const foes = await page.locator('.foe-list li').evaluateAll((items) => items.map((item) => [item.dataset.kind, item.firstChild.getAttribute('aria-label').split('.')[0], item.querySelector('img').naturalWidth > 0]));
   assert.deepEqual(foes, [
-    ['minion', 'Âm Hồn', true], ['minion', 'Yêu Lang', true], ['minion', 'Độc Chu', true],
-    ['champion', 'Độc Chu Vương', true], ['boss', 'Yêu Lang Vương', true],
+    ['minion', 'Âm Hồn, Quái thường', true], ['minion', 'Yêu Lang, Quái thường', true], ['minion', 'Độc Chu, Quái thường', true],
+    ['champion', 'Độc Chu Vương, Tinh anh', true], ['boss', 'Yêu Lang Vương, Boss', true],
   ]);
+  assert.equal(await page.locator('.foe-tier').count(), 2);
+  assert.match(await page.locator('.stage-skills').innerText(), /5\/6/);
+  assert.equal(await page.locator('.stage-next').count(), 0); // Ải nên đánh tiếp đang được xem.
   // Trỏ vào con nào thì hình lớn đổi sang con đó.
   assert.match(await page.locator('.stage-hero').innerText(), /Yêu Lang Vương/);
   await page.focus('.foe-list li:nth-child(3) button');
@@ -2999,6 +3002,7 @@ test('chọn ải: toàn cảnh đủ sáu vùng, chương chưa có ải thì k
   await isHinted('.reward-chips li:nth-child(2)');
   await page.click('[data-stage="stage_1"]');
   assert.equal(await page.locator('.foe-list li').count(), 7);
+  assert.equal(await page.locator('[data-stage="rung_thon"] .stage-next').count(), 1);
   assert.equal(await look(page, () => window.trialBoss), 'thanh_moc_giao_long');
   await page.click('[data-region="chapter_2"]');
   assert.deepEqual([await page.locator('.stage-enter').count(), await page.locator('.stage-node').count()], [0, 0]);

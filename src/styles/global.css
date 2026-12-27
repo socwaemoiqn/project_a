@@ -1350,10 +1350,36 @@ svg.skill-badge {
 }
 
 .dialog .stage-skills {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   min-height: 38px;
+  font-variant-numeric: tabular-nums;
   margin-bottom: -4px;
   color: var(--accent);
   border-color: var(--gilt);
+}
+
+.stage-skills > span {
+  display: flex;
+  gap: 5px;
+}
+
+.stage-skills i {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  background: var(--pill);
+  border: 1px solid var(--gilt-soft);
+  border-radius: 4px;
+}
+
+.stage-skills svg {
+  width: 16px;
+  height: 16px;
+  fill: var(--icon, var(--accent));
 }
 
 .dialog .skill-equip {
@@ -1855,12 +1881,30 @@ dialog.dialog[data-full] {
   border-color: var(--accent);
 }
 
+/* Chương chưa có ải: nền và số tối đi, tên vẫn đủ sáng để đọc. */
 .dialog[data-full] .world-strip button[data-empty] {
   color: var(--muted);
 }
 
+.dialog[data-full] .world-strip button[data-empty]:not([aria-pressed='true']) {
+  background: rgb(8 22 22 / 88%);
+}
+
+.world-strip [data-empty] i {
+  color: var(--muted);
+}
+
+.world-strip .skill-badge {
+  position: static;
+  width: 12px;
+  height: 12px;
+}
+
 .world-strip i {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   font-size: 13px;
   font-style: normal;
   font-weight: 700;
@@ -1978,7 +2022,7 @@ dialog.dialog[data-full] {
   background: #2c3533;
 }
 
-/* Vòng sáng toả ra từ ải nên đánh tiếp. */
+/* Vòng sáng toả ra từ tầng tu luyện hiện tại (RealmRoute). Bảng Chọn Ải dùng huy hiệu `.stage-next`. */
 .stage-node[data-next]::before {
   content: '';
   position: absolute;
@@ -1990,6 +2034,37 @@ dialog.dialog[data-full] {
 
 @keyframes node-ping {
   to { opacity: 0; transform: rotate(45deg) scale(1.9); }
+}
+
+/* Huy hiệu "Tiếp theo" phía trên hình thoi của ải nên đánh tiếp. */
+.stage-next {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 10px 2px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--accent);
+  white-space: nowrap;
+  background: var(--pill);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  transform: translateX(-50%);
+  animation: next-pulse 1.4s ease-in-out infinite alternate;
+}
+
+.stage-next svg {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+
+@keyframes next-pulse {
+  to { opacity: 0.78; transform: translate(-50%, -3px) scale(1.04); }
 }
 
 .stage-tick {
@@ -2152,12 +2227,12 @@ dialog.dialog[data-full] {
 /* Hàng hình nhỏ của mọi thứ phải đánh. Tinh anh viền vàng, boss viền đỏ, giống màu trong trận. */
 .stage-info .foe-list {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
 .foe-list li {
-  flex: 0 1 46px;
-  min-width: 0;
+  flex: 0 0 45px;
 }
 
 .dialog[data-full] .foe-list button {
@@ -2166,7 +2241,7 @@ dialog.dialog[data-full] {
   min-height: 0;
   aspect-ratio: 1;
   padding: 3px;
-  background: var(--pill);
+  background: radial-gradient(circle, #78b5a6, #235650 62%, #0f2829);
   border: 1px solid var(--line);
   border-radius: 6px;
 }
@@ -2180,7 +2255,38 @@ dialog.dialog[data-full] {
 }
 
 .dialog[data-full] .foe-list button[data-looked] {
-  background: #28605a;
+  background: radial-gradient(circle, #93d0c0, #2f7a70 65%, #1f514d);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+/* Viền nằm trong ô, vì khung cuộn cắt mất phần tràn ra ngoài. */
+.foe-list button:focus-visible {
+  outline: 2px solid #fff0b8;
+  outline-offset: -2px;
+}
+
+/* Hạng của tinh anh và boss, ở góc đối diện với dấu hệ. */
+.foe-tier {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  color: #ffc93d;
+  background: #0b2324;
+  border-radius: 50%;
+}
+
+.foe-tier svg {
+  width: 13px;
+  height: 13px;
+}
+
+[data-kind='boss'] .foe-tier {
+  color: #ffeebb;
+  background: #a02a20;
 }
 
 .foe-list img {

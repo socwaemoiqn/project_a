@@ -4,6 +4,13 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.97.1 - 2026-12-27 14:06 - Bảng Chọn Ải rõ ràng hơn
+
+- [Giao diện] Mở bảng Chọn Ải từ menu thì xem ngay ải nên đánh tiếp. Khi đang xem ải khác, ải đó có huy hiệu "Tiếp theo" thay cho vòng sáng.
+- [Giao diện] Dải chương: chương chưa ra mắt tối đi và có ổ khoá cạnh số chương.
+- [Giao diện] Hình nhỏ của yêu ma có nền sáng dịu nên con tối màu dễ nhìn hơn. Tinh anh có dấu sao vàng, boss có dấu mặt nạ đỏ.
+- [Giao diện] Nút Bộ kỹ năng hiện luôn hai chiêu ở E, R và số kỹ năng thường đang mang. Thẻ Rương Tinh Anh có hình rương.
+
 ## 0.97.0 - 2026-12-27 13:29 - Kết hợp hệ: Độc bạo và Vỡ băng
 
 - [Tính năng] Độc bạo: yêu ma có từ 3 tầng độc trúng đòn Hỏa thì nổ, gây ngay lượng độc của 6 giây lên cả đám xung quanh.

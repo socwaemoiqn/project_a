@@ -1,6 +1,6 @@
 /**
  * @file Nền của bảng Chọn Ải: năm chương là năm bức tranh nghiêng cạnh nhau. Bấm một chương thì tranh của nó mở ra kín màn hình,
- * và các chương thu lại thành dải nút ở đáy. Tranh khai báo ở regions.ts, kiểu dáng ở các class `world-` trong global.css. `StageDialog` dùng nó.
+ * và các chương thu lại thành dải nút ở đáy; chương chưa có ải thì tối đi và có ổ khoá. Tranh khai báo ở regions.ts, kiểu dáng ở các class `world-` trong global.css. `StageDialog` dùng nó.
  */
 import { useRef, useState, type CSSProperties } from 'react';
 import type { Strings } from '../data/locale';
@@ -114,11 +114,14 @@ export function WorldMap({ strings, save, region, isWorld, onSelect }: WorldMapP
         })}
       </div>
       <nav className="world-strip" aria-label={strings.worldMap} inert={isWorld}>
-        {REGION_IDS.map((id) => (
-          <button key={id} type="button" data-region={isWorld ? undefined : id} data-empty={stagesIn(id).length === 0 || undefined} aria-pressed={id === region} onClick={() => onSelect(id)}>
-            <i aria-hidden="true">{markOf(id)}</i>{strings.regions[id].name}
-          </button>
-        ))}
+        {REGION_IDS.map((id) => {
+          const isEmpty = stagesIn(id).length === 0;
+          return (
+            <button key={id} type="button" data-region={isWorld ? undefined : id} data-empty={isEmpty || undefined} aria-pressed={id === region} onClick={() => onSelect(id)}>
+              <i><span aria-hidden="true">{markOf(id)}</span>{isEmpty && <LockIcon label={strings.locked} />}</i>{strings.regions[id].name}
+            </button>
+          );
+        })}
       </nav>
     </div>
   );

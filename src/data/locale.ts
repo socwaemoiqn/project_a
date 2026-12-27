@@ -117,6 +117,8 @@ export interface Strings {
   chapterProgress: string;
   regions: Record<RegionId, { name: string; text: string }>;
   comingSoon: string;
+  /** Huy hiệu trên ải nên đánh tiếp ở bảng Chọn Ải. */
+  nextUp: string;
   stageStates: Record<'locked' | 'new' | 'won' | 'practice', string>;
   /** Luật của ải Luyện tập, hiện ở bảng Chọn Ải, menu và bảng tổng kết. */
   practiceNote: string;
@@ -140,7 +142,8 @@ export interface Strings {
   rewardChestsHow: string;
   /** `{name}` là tên ải mở được. */
   rewardStage: string;
-  foeKinds: Record<'champion' | 'boss', string>;
+  /** Hạng của quái. `minion` chỉ dành cho trình đọc màn hình. */
+  foeKinds: Record<'minion' | 'champion' | 'boss', string>;
   /** Mô tả ngắn: đánh thế nào, sợ gì. */
   minions: Record<MinionId, { name: string; text: string }>;
   championTexts: Record<ChampionId, string>;
@@ -473,6 +476,7 @@ const vi: Strings = {
     practice: { name: 'Luyện tập', text: 'Trận ngắn để thử mọi kỹ năng, nằm ngoài cốt truyện.' },
   },
   comingSoon: 'Sắp ra mắt',
+  nextUp: 'Tiếp theo',
   stageStates: { locked: 'Chưa mở', new: 'Chưa thắng', won: 'Đã thắng', practice: 'Chỉ để thử' },
   practiceNote: 'Ải này chỉ để thử: dùng được mọi kỹ năng, E và R mở sẵn. Không có Linh Thạch, kỷ lục hay mở khoá.',
   practiceBag: 'Bộ riêng của ải Luyện tập. Chọn được cả kỹ năng chưa mở.',
@@ -497,7 +501,7 @@ const vi: Strings = {
   rewardChests: '{count} Rương Tinh Anh',
   rewardChestsHow: 'Hạ tinh anh để nhận rương',
   rewardStage: 'Mở khoá: {name}',
-  foeKinds: { champion: 'Tinh anh', boss: 'Boss' },
+  foeKinds: { minion: 'Quái thường', champion: 'Tinh anh', boss: 'Boss' },
   minions: {
     am_hon: { name: 'Âm Hồn', text: 'Yếu nhưng đông và nhanh. Đừng để bị vây.' },
     yeu_lang: { name: 'Yêu Lang', text: 'Lấy đà rồi lao thẳng. Né sang ngang là trượt.' },
@@ -885,6 +889,7 @@ const en: Strings = {
     practice: { name: 'Training', text: 'A short battle to try every skill, outside the story.' },
   },
   comingSoon: 'Coming soon',
+  nextUp: 'Next',
   stageStates: { locked: 'Locked', new: 'Not won yet', won: 'Won', practice: 'For practice' },
   practiceNote: 'This stage is for practice only: every skill is usable, and E and R start unlocked. No Spirit Stones, records or unlocks.',
   practiceBag: 'A separate set for the Training stage. Locked skills can be picked too.',
@@ -909,7 +914,7 @@ const en: Strings = {
   rewardChests: 'Champion Chest ×{count}',
   rewardChestsHow: 'Defeat champions to earn chests',
   rewardStage: 'Unlocks: {name}',
-  foeKinds: { champion: 'Champion', boss: 'Boss' },
+  foeKinds: { minion: 'Common demon', champion: 'Champion', boss: 'Boss' },
   minions: {
     am_hon: { name: 'Wraith', text: 'Weak, but fast and many. Do not get surrounded.' },
     yeu_lang: { name: 'Demon Wolf', text: 'Winds up, then charges straight. Sidestep it.' },
