@@ -44,6 +44,7 @@ export const BOSS_FOOT_RINGS: Readonly<Record<BossId, FootRingSpec>> = {
   yeu_lang_vuong: { style: 'plain', radius: 1.5, color: 0x8fc7ff },
   cuu_u_yeu_vuong: { style: 'plain', radius: 1.4, color: 0xb06bff },
   thanh_moc_giao_long: { style: 'plain', radius: 1.25, color: 0x3fe0a0 },
+  tam_ma: { style: 'plain', radius: 0.7, color: 0x9a6bff },
 };
 
 export const NPC_FOOT_RINGS: Readonly<Record<NpcId, FootRingSpec>> = {

@@ -108,6 +108,10 @@ export const TEST_SCENES = {
       groups: [{ id: 'am_hon', count: 150 }, { id: 'yeu_lang', count: 90 }, { id: 'thach_ma', count: 10 }],
     },
   },
+  'tam-ma': {
+    name: 'Tâm ma (bản thử)', hint: 'Trận một đối một với bóng đen của Vương Lâm, dùng skin và hai chiêu của ô lưu đang chọn.',
+    setup: { ...BASE, isDuel: true },
+  },
   'tu-do': { name: 'Sân trống', hint: 'Tự chọn kỹ năng và thả quái.', setup: BASE },
 } as const satisfies Readonly<Record<string, TestScene>>;
 

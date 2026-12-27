@@ -164,7 +164,11 @@ export interface EngineEvents {
   'champion:appeared': { id: ChampionId };
   'pause:change': { isPaused: boolean };
   /** `summary` chỉ khác null ở `VICTORY` và `GAME_OVER`. `stage` là màn đang chơi, hoặc màn vừa chơi khi ở menu. `isStory` là đang chơi cốt truyện: ở thôn, hoặc trong ván đi từ thôn. */
-  'flow:change': { phase: FlowPhase; stage: StageId; summary: RunSummary | null; isStory: boolean };
+  'flow:change': { phase: FlowPhase; stage: StageId; summary: RunSummary | null; isStory: boolean; isDuel: boolean };
+  /** Trận Tâm ma: số lần người chơi đã trúng đòn. Null là không ở trong trận đó. */
+  'duel:change': { hits: number } | null;
+  /** Vào trận Tâm ma (bản thử), từ viên châu trong thôn. */
+  'cmd:duel': Record<string, never>;
   /** Ở thôn nên làm gì tiếp: `talk` là cha có chuyện muốn nói, `pearl` là Tư Đồ Nam có chuyện muốn nói, `gate` là ra cổng thôn, `portal` là tới truyền tống trận vì cổng đã khoá. `near` là người hoặc trận đang đứng đủ gần để bấm F. */
   'village:change': { goal: 'talk' | 'pearl' | 'gate' | 'portal'; near: NpcId | 'portal' | null } | null;
   /** Đoạn thoại đang mở, nhân vật đứng yên chờ `cmd:dialogue-end`. */

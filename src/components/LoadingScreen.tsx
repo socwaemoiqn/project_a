@@ -1,5 +1,5 @@
 /**
- * @file Màn hình loading lúc mở game và lúc vào map hoặc vào thôn: thanh tiến độ thật, mẹo chơi hoặc câu dẫn của map, và nút tải lại khi có file hỏng.
+ * @file Màn hình loading lúc mở game và lúc vào map hoặc vào thôn: thanh tiến độ thật, mẹo chơi hoặc câu dẫn của map, và nút tải lại khi có file hỏng. Vào trận Tâm ma thì dùng tên và câu dẫn riêng của trận.
  * Nghe `load:change` do `LoadingFlow` phát, gửi `cmd:load-retry` và `cmd:load-skip`.
  */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
@@ -44,9 +44,10 @@ export function LoadingScreen({ bus, strings }: LoadingScreenProps) {
   const { stage, isFailed } = screen;
   // Khu Luyện tập không phải một chương, và tên vùng trùng tên map.
   const isVillage = stage === 'village';
-  const regionId = stage && STAGES[isVillage ? VILLAGE.stage : stage].region;
+  const isDuel = stage === 'tam_ma';
+  const regionId = stage && STAGES[isVillage || isDuel ? VILLAGE.stage : stage].region;
   const region = regionId && regionId !== 'practice' ? strings.regions[regionId] : null;
-  const place = isVillage ? strings.village : stage && { name: strings.stages[stage], text: strings.stageTexts[stage] };
+  const place = isVillage ? strings.village : isDuel ? { name: strings.duel.title, text: strings.duel.text } : stage && { name: strings.stages[stage], text: strings.stageTexts[stage] };
   return (
     <LoadingDialog label={strings.loading} isMap={stage !== null}>
       <TitleSpiritMotes />

@@ -1,6 +1,6 @@
 /**
  * @file Vẽ cả bầy quái và boss, mỗi loại một `InstancedMesh`, cùng bóng tiếp xúc dưới chân và vòng sáng dưới chân boss (`FootRing`).
- * Con dính hiệu ứng bất lợi thì ám màu, có biểu tượng (`AfflictionMarks`), có hình trên thân (`AfflictionBodies`). Chỉ đọc trạng thái từ `Enemy`. Hình lấy từ enemyArt; stencil phối hợp với `CharacterPartsFactory` để hiện bóng người chơi bị che.
+ * Con dính hiệu ứng bất lợi thì ám màu, có biểu tượng (`AfflictionMarks`), có hình trên thân (`AfflictionBodies`). Ảnh có `shade`, `rim` thì được nhuộm màu và viền sáng. Chỉ đọc trạng thái từ `Enemy`. Hình lấy từ enemyArt; stencil phối hợp với `CharacterPartsFactory` để hiện bóng người chơi bị che.
  */
 import * as THREE from 'three';
 import type { ChampionId, EnemyLook } from '../../data/champions';
@@ -105,6 +105,8 @@ interface Batch {
   grid: THREE.IUniform<THREE.Vector2>;
   /** Viền sáng của tinh anh dày bao nhiêu điểm ảnh của tấm hình. */
   rimWidth: THREE.IUniform<number>;
+  /** Màu viền sáng: vàng của tinh anh, hoặc `EnemySprite.rim`. */
+  rimColor: THREE.Color;
   /** Bảng dáng của ảnh vẽ. Hình pixel không có, nên chỉ lặp qua các ô. */
   sheet: EnemySprite | undefined;
   count: number;
@@ -203,7 +205,7 @@ export class EnemyRenderer {
       const flash = sheet && enemy.flash < 0 ? enemy.flash * sheet.redGlow : enemy.flash;
       batch.sprite.setXYZW(slot, frame, enemy.facing, flash, enemy.dissolve);
       const tint = tintOf(enemy);
-      batch.rim.setX(slot, (enemy.championId ? 1 : 0) + (tint ? 2 * (TINT_IDS.indexOf(tint) + 1) : 0));
+      batch.rim.setX(slot, (enemy.championId || sheet?.rim !== undefined ? 1 : 0) + (tint ? 2 * (TINT_IDS.indexOf(tint) + 1) : 0));
 
       const hasBar = enemy.healthBarTime > 0 || (enemy.championId !== null && enemy.isAlive);
       if (hasBar) this.healthBars.add(enemy, batch.top * enemy.size, billboard);
@@ -255,6 +257,7 @@ export class EnemyRenderer {
     const grid = { value: new THREE.Vector2(asset.columns, asset.rows) };
     const rimWidth = { value: rimWidthOf(asset) };
     const { glow } = ENEMIES[baseOfLook(id)];
+    const rimColor = new THREE.Color(RIM_COLOR);
     const material = new THREE.MeshLambertMaterial({
       map: asset.texture, side: THREE.DoubleSide, alphaTest: 0.5, transparent: false,
       // Đánh dấu điểm ảnh đang thấy quái, để bóng nhân vật chỉ hiện xuyên qua quái.
@@ -264,7 +267,7 @@ export class EnemyRenderer {
       shader.uniforms.uGrid = grid;
       shader.uniforms.uGlow = { value: glow };
       shader.uniforms.uRimWidth = rimWidth;
-      shader.uniforms.uRim = { value: new THREE.Color(RIM_COLOR) };
+      shader.uniforms.uRim = { value: rimColor };
       shader.uniforms.uTints = TINT_UNIFORM;
       injectSprite(shader);
       shader.vertexShader = shader.vertexShader
@@ -302,7 +305,9 @@ export class EnemyRenderer {
     mesh.count = 0;
     const top = this.placeGeometry(mesh, id);
     this.group.add(mesh);
-    return { mesh, sprite, rim, grid, rimWidth, sheet: asset.sprite, count: 0, top };
+    const batch: Batch = { mesh, sprite, rim, grid, rimWidth, rimColor, sheet: asset.sprite, count: 0, top };
+    dye(batch);
+    return batch;
   }
 
   /** Thay hình khi registry có asset mới, ví dụ PNG vừa tải xong. */
@@ -317,6 +322,7 @@ export class EnemyRenderer {
     batch.rimWidth.value = rimWidthOf(asset);
     batch.sheet = asset.sprite;
     batch.top = this.placeGeometry(mesh, id);
+    dye(batch);
   }
 
   /**
@@ -332,6 +338,12 @@ export class EnemyRenderer {
     position.needsUpdate = true;
     return (1 - pivotY) * height;
   }
+}
+
+/** Nhuộm hình và đổi màu viền theo ảnh đang dùng. */
+function dye({ mesh, sheet, rimColor }: Batch): void {
+  mesh.material.color.set(sheet?.shade ?? 0xffffff);
+  rimColor.set(sheet?.rim ?? RIM_COLOR);
 }
 
 /** Chèn việc chọn ô, lật mặt và tan biến vào shader có sẵn. Dùng chung cho material màu và material bóng đổ. */

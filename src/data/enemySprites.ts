@@ -1,6 +1,6 @@
 /**
  * @file Ảnh vẽ của quái và boss, thay cho hình pixel trong enemyArt.ts: ảnh nào, to bao nhiêu, ô nào là dáng nào.
- * `enemyArt` tải ảnh, `enemyPose` chọn ô theo trạng thái. Ảnh tạo bằng `npm run sprites:enemy` (bảng 4x4) hoặc `npm run sprites:poses` (ghép từ nhiều ảnh).
+ * `enemyArt` tải ảnh, `enemyPose` chọn ô theo trạng thái. Bóng Tâm ma mượn ảnh nhân vật rồi nhuộm tối (`shade`, `rim`). Ảnh tạo bằng `npm run sprites:enemy` (bảng 4x4) hoặc `npm run sprites:poses` (ghép từ nhiều ảnh).
  */
 import type { EnemyLook } from './champions';
 
@@ -37,6 +37,10 @@ export interface EnemySprite {
   sway: number;
   /** Nhân với ánh đỏ lúc lấy đà và nổi giận. Đậm quá thì mất nét vẽ. */
   redGlow: number;
+  /** Nhuộm cả hình bằng màu này, như cái bóng của một nhân vật. Bỏ trống là giữ màu vẽ. */
+  shade?: number;
+  /** Viền sáng quanh hình màu này, để hình nhuộm tối vẫn nổi trên nền. */
+  rim?: number;
   poses: SpritePoses;
   /** Dáng từ lúc nổi giận. Bỏ trống thì dùng `poses`. */
   enraged?: SpritePoses;
@@ -72,6 +76,20 @@ export const ENEMY_SPRITES: Readonly<Partial<Record<EnemyLook, EnemySprite>>> = 
     sway: 0.25,
     redGlow: 0.6,
     poses: WOLF_POSES,
+  },
+  // Tâm Ma là bóng đen của Vương Lâm: mượn sprite sheet Phàm Nhân rồi nhuộm tối.
+  tam_ma: {
+    image: '/assets/characters/vuong_lam_pham_nhan/spritesheet.png',
+    columns: 4,
+    rows: 10,
+    size: 2.7,
+    pivotX: 0.539,
+    pivotY: 0.055,
+    sway: 0.3,
+    redGlow: 0.45,
+    shade: 0x3d2a5c,
+    rim: 0xa77bff,
+    poses: { walk: [0, 1, 2, 3, 4, 5, 6, 7], stand: [8, 9, 10, 11, 12, 13, 14, 15], windup: 16, dash: 18, rear: 17, land: 20, cast: 35, stun: 31, roar: 36 },
   },
   yeu_lang_vuong: {
     image: '/assets/enemies/yeu_lang_vuong.webp',

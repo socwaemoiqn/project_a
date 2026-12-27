@@ -1,6 +1,6 @@
 /**
  * @file Các màn hình ngoài ván: bắt đầu (chọn nhân vật, bộ kỹ năng, mở bảng Chọn Ải, vào cốt truyện, kỷ lục, ô lưu, cài đặt, nhật ký thay đổi) và bảng tổng kết khi thắng (có nút sang ải tiếp theo) hoặc thua. Bảng tổng kết luôn có nút Về thôn, và là nút chính khi ván đi từ thôn.
- * Hiện theo giai đoạn của `RunFlow`, gửi `cmd:start`, `cmd:village`, `cmd:restart`, `cmd:menu`. Bảng tạm dừng nằm ở `PauseOverlay`.
+ * Hiện theo giai đoạn của `RunFlow`, gửi `cmd:start`, `cmd:village`, `cmd:restart`, `cmd:menu`. Bảng tạm dừng nằm ở `PauseOverlay`, bảng kết quả trận Tâm ma ở `DuelHUD`.
  */
 import { useEffect, useRef, useState } from 'react';
 import { version } from '../../package.json';
@@ -10,6 +10,7 @@ import type { Lang, Strings } from '../data/locale';
 import { DEFAULT_LOADOUT, SKILL_BAG_SIZE, SKILL_IDS, SPECIAL_SLOT_LEVELS } from '../data/skills';
 import { STAGES, type StageId } from '../data/stages';
 import type { EngineEvents, EventBus, RunSummary } from '../engine/core/EventBus';
+import { DuelResult } from './DuelHUD';
 import type { RecordKind, RunRecord } from '../engine/core/SaveStore';
 import { ActionIcon } from './actionIcons';
 import { ChangelogDialog } from './ChangelogDialog';
@@ -55,6 +56,7 @@ export function MenuScreens(props: MenuScreensProps) {
   const { bus, strings, lang, flow, onFilm } = props;
   if (flow.phase === 'MENU') return <StartScreen {...props} />;
   if (!flow.summary) return null;
+  if (flow.isDuel) return <DuelResult bus={bus} strings={strings} isVictory={flow.phase === 'VICTORY'} isStory={flow.isStory} />;
   return <SummaryScreen bus={bus} strings={strings} lang={lang} stage={flow.stage} isStory={flow.isStory} isVictory={flow.phase === 'VICTORY'} summary={flow.summary} onFilm={onFilm} />;
 }
 

@@ -479,9 +479,26 @@ const THANH_MOC_GIAO_LONG: EnemyArt = {
   },
 };
 
+/** Tâm Ma lúc thiếu ảnh: bóng người áo đen, mắt tím, cầm kiếm. */
+const TAM_MA: EnemyArt = {
+  w: 28,
+  h: 40,
+  foot: 38,
+  draw: (rect, frame) => {
+    const step = frame % 2;
+    rect(9, 30, 4, 8 - step, '#1c1430');
+    rect(15, 30, 4, 7 + step, '#1c1430');
+    rect(8, 17, 12, 14, '#2a1d45');
+    rect(9, 7, 10, 10, '#1c1430');
+    rect(15, 11, 3, 2, '#d9b8ff');
+    rect(19, 22, 8, 2, '#a77bff');
+  },
+};
+
 const ART: Readonly<Record<EnemyId, EnemyArt>> = {
   am_hon: AM_HON, yeu_lang: YEU_LANG, thach_ma: THACH_MA, doc_chu: DOC_CHU, yeu_lang_vuong: YEU_LANG_VUONG, cuu_u_yeu_vuong: CUU_U_YEU_VUONG,
   thanh_moc_giao_long: THANH_MOC_GIAO_LONG,
+  tam_ma: TAM_MA,
 };
 
 /** Hình riêng của tinh anh. Không có ở đây thì dùng hình của con gốc. */

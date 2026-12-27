@@ -138,6 +138,31 @@ const win = async (page) => {
   await page.waitForSelector('.summary');
 };
 
+test('tâm ma: phím G ở viên châu, chỉ có bóng đen, đếm đòn trúng, thua thì thử lại, không ghi bản lưu', async (page) => {
+  await enterVillage(page);
+  await page.evaluate(() => engine.player.position.set(-13, 0, -8));
+  await page.waitForSelector('.village-duel');
+  const before = await page.evaluate(() => JSON.stringify(engine.saves.loadSlot(0)));
+  await page.keyboard.press('g');
+  await page.waitForSelector('.duel-bar', { timeout: 30000 });
+  const state = await page.evaluate(() => {
+    window.drive(8);
+    const enemies = engine.enemies.active.map((enemy) => [enemy.isBoss, enemy.maxHp]);
+    return { enemies, skills: engine.upgrades.hasPending, slots: engine.upgrades.loadout.length };
+  });
+  assert.deepEqual(state, { enemies: [[true, 1100]], skills: false, slots: 2 });
+  // Đứng yên chịu đòn tới khi thua: số đòn đếm trên HUD phải lớn hơn 0.
+  await page.evaluate(() => window.drive(120));
+  await page.waitForSelector('.summary');
+  assert.equal(await page.evaluate(() => engine.run.outcome !== null), true);
+  assert.match(await page.locator('.summary').innerText(), /Trúng đòn\s+[1-9]/);
+  await page.waitForTimeout(600);
+  await page.getByRole('button', { name: 'Thử lại' }).click();
+  await page.waitForSelector('.duel-bar');
+  assert.match(await page.locator('.duel-bar').innerText(), /Trúng đòn\s+0/);
+  assert.equal(await page.evaluate(() => JSON.stringify(engine.saves.loadSlot(0))), before);
+});
+
 test('menu: không ra quái, chỉ có một vòng lặp', async (page) => {
   await page.evaluate(() => window.drive(20));
   const { phase, enemies, loops } = await look(page, () => ({
@@ -1674,7 +1699,7 @@ test('thôn: thắng Hậu sơn thì Tư Đồ Nam báo trước về rồng, ng
   assert.match(await page.locator('.village-goal').innerText(), /Tư Đồ Nam/);
   await page.evaluate(() => engine.player.position.set(-13, 0, -8));
   await page.waitForSelector('.village-talk');
-  assert.match(await page.locator('.village-talk').innerText(), /Nói chuyện/);
+  assert.match(await page.locator('.village-talk:not(.village-duel)').innerText(), /Nói chuyện/);
   await page.keyboard.press('f');
   await page.waitForSelector('.dialogue');
   assert.match(await page.locator('.dialogue h2').innerText(), /Tư Đồ Nam/);

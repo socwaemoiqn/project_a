@@ -1,6 +1,6 @@
 /**
  * @file Sinh các đợt quái ngoài tầm nhìn, lái cả bầy về phía người chơi, tách các con chồng nhau và xử lý cột, tường.
- * Dựng lại `SpatialHashGrid` mỗi frame và là nơi duy nhất trả quái về pool. Số con và nhịp lấy từ `DifficultySystem`; hết giờ thì báo `boss:due`.
+ * Dựng lại `SpatialHashGrid` mỗi frame và là nơi duy nhất trả quái về pool. Số con và nhịp lấy từ `DifficultySystem`; hết giờ thì báo `boss:due`. `isHeld` chặn hẳn việc ra đợt, dùng cho trận đấu tay đôi.
  */
 import * as THREE from 'three';
 import { WAVE_RULES } from '../../data/difficulty';
@@ -47,6 +47,8 @@ const QUEUE_OVERLAP = 0.35;
  */
 export class SpawnSystem implements GameSystem {
   private enabled = true;
+  /** Trận một đối một: không ra đợt quái và đồng hồ màn đứng yên. Khác `enabled`, vốn là công tắc Debug. */
+  isHeld = false;
   /** Đợt hiện tại, đếm từ 1. Bằng 0 là chưa bắt đầu. */
   private wave = 0;
   /** Đã tới lượt boss, nên không ra đợt mới nữa. */
@@ -119,7 +121,7 @@ export class SpawnSystem implements GameSystem {
     const { active } = enemies;
     // Duyệt ngược vì release đưa phần tử cuối vào chỗ trống.
     for (let i = active.length - 1; i >= 0; i--) if (active[i].isGone) enemies.release(active[i]);
-    if (this.enabled && isRunning) this.updateWaves(dt);
+    if (this.enabled && !this.isHeld && isRunning) this.updateWaves(dt);
 
     const { x, z } = player.position;
     const playerRadius = player.preset.radius;

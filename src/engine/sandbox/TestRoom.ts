@@ -7,6 +7,7 @@ import { CHAMPION_IDS, type ChampionId } from '../../data/champions';
 import { ENEMIES, HORDE, type BossId, type EnemyId } from '../../data/enemies';
 import { SKILL_IDS, SKILLS, type SkillId, type SpecialLoadout } from '../../data/skills';
 import type { StageId } from '../../data/stages';
+import type { Destination } from '../../data/story';
 import type { CharacterController } from '../character/CharacterController';
 import type { EventBus } from '../core/EventBus';
 import type { ObjectPool } from '../core/ObjectPool';
@@ -45,6 +46,8 @@ export interface TestSetup extends TestRules {
   /** Mở ngay bảng chọn thẻ Cơ Duyên khi vào. */
   hasBoon?: boolean | 'immortal';
   stage: StageId;
+  /** Vào thẳng trận Tâm ma. Luật của trận đó, nên các trường còn lại không có tác dụng và không có bảng Phòng thử. */
+  isDuel?: true;
   /** Cấp của từng kỹ năng thường. Quá cấp cuối là tối thượng, không ghi là chưa có. */
   skills: Readonly<Partial<Record<SkillId, number>>>;
   loadout: SpecialLoadout;
@@ -66,7 +69,7 @@ export interface TestRoomContext {
   boons: BoonSystem;
   difficulty: DifficultySystem;
   /** Vào ải, qua màn hình loading nếu cần, và không chiếu phim. */
-  travel(stage: StageId): void;
+  travel(destination: Destination): void;
   setTimeScale(value: number): void;
 }
 
@@ -89,6 +92,11 @@ export class TestRoom {
   }
 
   open(setup: TestSetup): void {
+    if (setup.isDuel) {
+      this.leave();
+      this.context.travel('tam_ma');
+      return;
+    }
     this.setup = { ...setup };
     this.context.run.setTestLoadout(setup.loadout);
     this.context.travel(setup.stage);

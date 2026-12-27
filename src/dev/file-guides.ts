@@ -207,6 +207,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Giọng nói to nhỏ, tiếng hô cách nhau bao lâu, nhạc nhỏ lại bao nhiêu khi có thoại: VOICE_MIX.', 'Nhạc to nhỏ, mức khi tạm dừng, chuyển bản nhanh chậm: MUSIC_MIX.', 'Thay bằng file khác: đổi file và seconds trong MUSIC. File phải có thêm MUSIC_OVERLAP giây đầu bản ở cuối.'],
     related: ['src/engine/core/MusicPlayer.ts', 'scripts/music/tracks.ts', 'scripts/render-music.mjs'],
   },
+  'src/data/tamMa.ts': {
+    summary: 'Trận Tâm ma: boss nào, mượn sân nào, hệ số sức mạnh, và số đòn trúng cho từng phẩm.',
+    tweaks: ['Máu, sát thương, tốc độ nhân thêm: scale trong TAM_MA. Đổi sân: arena.', 'Trúng tối đa bao nhiêu đòn thì được phẩm nào: GRADES, hàm tamMaGrade đọc bảng đó.', 'Bốn đòn của bóng: mục tam_ma trong enemies.json.'],
+    related: ['src/data/enemies.json', 'src/engine/systems/DuelSystem.ts', 'src/components/DuelHUD.tsx'],
+  },
   'src/data/tips.ts': {
     summary: 'Danh sách mẹo chơi trong trận, thứ tự ưu tiên, nhịp hiện và các ngưỡng để hiện.',
     tweaks: ['Hiện bao lâu, cách nhau bao lâu, từ lúc nào: TIP_RULES.', 'Thêm mẹo: thêm vào TIP_IDS, viết lời ở tips trong locale.ts, rồi thêm điều kiện ở match trong GameTips.tsx.'],
@@ -356,6 +361,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Chữ báo boss giáng lâm và nổi giận, và thanh máu của boss có vạch đổi giai đoạn.',
     tweaks: ['Chữ nổi giận hiện bao lâu: PHASE_NOTICE.', 'Vị trí, màu, nhịp nháy: .boss-warning, .boss-bar, .boss-meter, .boss-mark trong global.css.', 'Tên boss và câu cảnh báo: bosses trong locale.ts.'],
     related: ['src/engine/systems/BossSystem.ts', 'src/engine/core/EventBus.ts', 'src/data/locale.ts', 'src/styles/global.css'],
+  },
+  'src/components/DuelHUD.tsx': {
+    summary: 'HUD và bảng kết quả của trận Tâm ma: số đòn trúng, phẩm đang giữ, thắng thua, nút thử lại, về thôn, về menu.',
+    tweaks: ['Chữ: duel trong locale.ts.', 'Hình dáng: .duel-bar trong global.css.'],
+    related: ['src/data/tamMa.ts', 'src/engine/systems/DuelSystem.ts', 'src/components/MenuScreens.tsx'],
   },
   'src/components/BossIntro.tsx': {
     summary: 'Phần chữ của cảnh boss xuất hiện: hai dải tối, danh hiệu, tên boss và lời nhắc bỏ qua.',
@@ -995,6 +1005,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Rào trận pháp của trận boss: phù văn hiện trên sàn lúc cảnh báo, boss chạm đất thì khép lại và thu hẹp sân, boss chết thì tan.',
     tweaks: ['Cỡ, màu, chiều cao, thời gian: BOSS_BARRIER trong stages.ts.', 'Dải phù văn trên sàn rộng bao nhiêu: BAND_WIDTH. Tám quẻ thưa hay dày: RUNE_SPAN.'],
     related: ['src/data/stages.ts', 'src/engine/sandbox/ArenaBuilder.ts', 'src/engine/systems/BossSystem.ts'],
+  },
+  'src/engine/systems/DuelSystem.ts': {
+    summary: 'Trận Tâm ma: gọi bóng đen ra khi vào trận và đếm số đòn người chơi trúng (né hay đỡ được thì không tính).',
+    tweaks: ['Số liệu và phẩm: tamMa.ts.'],
+    related: ['src/data/tamMa.ts', 'src/engine/systems/BossSystem.ts', 'src/engine/sandbox/RunFlow.ts'],
   },
   'src/engine/systems/ChampionSystem.ts': {
     summary: 'Thả tinh anh theo lịch của màn, ngoài tầm nhìn.',
