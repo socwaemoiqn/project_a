@@ -5,7 +5,9 @@
 import * as THREE from 'three';
 import type { SpellDefinition, SpellId } from '../../../data/spells';
 import type { CharacterController } from '../../character/CharacterController';
+import type { RunEvents } from '../../core/RunEvents';
 import type { ArenaBuilder } from '../../sandbox/ArenaBuilder';
+import type { SkyMood } from '../../sandbox/SkyMood';
 import { Telegraph, type VFXManager } from '../../sandbox/VFXManager';
 import type { CombatSystem } from '../CombatSystem';
 
@@ -14,6 +16,8 @@ export interface SpellContext {
   arena: ArenaBuilder;
   vfx: VFXManager;
   combat: CombatSystem;
+  events: RunEvents;
+  sky: SkyMood;
   /** Một nhịp của chiêu, hoặc cú nổ cuối, vừa bắt đầu: phát tiếng và rung. */
   onPulse(cue: Pick<SpellDefinition, 'sound' | 'shake'>): void;
 }

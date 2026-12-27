@@ -244,8 +244,8 @@ def build_burst(f, mats):
     # Đầu quỷ trồi lên trong cột, há miệng gầm rồi tan.
     if 3 <= f < 28:
         k = ease(span(f, 3, 10))
-        z = 1.5 + 2.2 * k + .7 * span(f, 10, 29)
-        size = (.45 + .6 * k) * (1 + .15 * span(f, 16, 28))
+        z = 2.0 + 2.6 * k + .8 * span(f, 10, 29)
+        size = (.36 + .44 * k) * (1 + .12 * span(f, 16, 28))
         open_ = ease(span(f, 8, 13)) * (1 - .25 * span(f, 20, 29))
         skull((0, -1.0, z), size, open_, (mats['bone'], mats['dark'], mats['eye'], mats['horn']))
     # Tàn lửa hồn.
@@ -433,6 +433,7 @@ def sheet(name, scene, cam, aim, build, dissolve, outline):
         out[i // cols * h:i // cols * h + h, i % cols * w:i % cols * w + w] = a
     write(os.path.join(OUT, f'{name}.png'), out)
 
-scene, cam = setup()
-sheet('soul-blast', scene, cam, aim_burst, build_burst, lambda f: span(f, 19, 32), True)
-sheet('soul-cracks', scene, cam, aim_floor, build_cracks, lambda f: span(f, 21, 32), False)
+if __name__ == '__main__':
+    scene, cam = setup()
+    sheet('soul-blast', scene, cam, aim_burst, build_burst, lambda f: span(f, 19, 32), True)
+    sheet('soul-cracks', scene, cam, aim_floor, build_cracks, lambda f: span(f, 21, 32), False)

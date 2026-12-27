@@ -1138,13 +1138,18 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/systems/spells/PointBehavior.ts', 'src/engine/systems/spells/VineArt.ts', 'src/engine/entities/Enemy.ts', 'src/data/afflictions.ts'],
   },
   'src/engine/systems/spells/GatherBehavior.ts': {
-    summary: 'Kiểu chiêu gom quái (Cửu U Trấn Hồn): mỗi nhịp một ấn sáng, gây sát thương và kéo quái vào giữa, đủ ấn thì nổ.',
-    tweaks: ['Hình còn lại bao lâu sau cú nổ: AFTERGLOW.', 'Ánh sáng và tia lửa: LIGHT, BLAST_SPARKS.', 'Hạng nào bị kéo: PULL_RANKS trong afflictions.ts.'],
-    related: ['src/engine/systems/spells/PointBehavior.ts', 'src/engine/systems/spells/SoulSealArt.ts', 'src/engine/entities/Enemy.ts', 'src/data/afflictions.ts'],
+    summary: 'Kiểu chiêu gom quái (Cửu U Trấn Hồn): mỗi nhịp một ấn sáng, gây sát thương và kéo quái vào giữa, đủ ấn thì nổ. Quái chết trong trận làm cú nổ mạnh thêm (Thu Hồn).',
+    tweaks: ['Hình còn lại bao lâu sau cú nổ: AFTERGLOW.', 'Ánh sáng và tia lửa: LIGHT, BLAST_SPARKS.', 'Hạng nào bị kéo: PULL_RANKS trong afflictions.ts.', 'Trời tối bao nhiêu: DUSK ở đây và trong SkyMood.ts.', 'Thu Hồn: harvest trong spells.ts.'],
+    related: ['src/engine/systems/spells/PointBehavior.ts', 'src/engine/systems/spells/SoulArrayArt.ts', 'src/engine/systems/spells/SoulSealArt.ts', 'src/engine/entities/Enemy.ts', 'src/data/afflictions.ts'],
   },
   'src/engine/systems/spells/SoulSealArt.ts': {
-    summary: 'Hình trận chín ấn: nét tím và ấn vàng trên sàn, cột máu ở từng ấn, cột máu lớn lúc nổ.',
+    summary: 'Hình dự phòng của trận chín ấn, vẽ bằng shader khi ảnh của SoulArrayArt chưa tải xong: nét tím trên sàn, cột máu ở từng ấn và cột lớn lúc nổ.',
     tweaks: ['Cột ở từng ấn: PILLAR.', 'Cột lớn lúc nổ: COLUMN.', 'Màu và nét: đoạn GLSL trong floorMaterial và bloodMaterial.'],
+    related: ['src/engine/systems/spells/GatherBehavior.ts'],
+  },
+  'src/engine/systems/spells/SoulArrayArt.ts': {
+    summary: 'Hình vẽ sẵn của Cửu U Trấn Hồn: trận đồ chữ phù, vũng mực, hồn phan, xích, hồn bay vào tâm và hồn cầu lớn dần theo số hồn thu được.',
+    tweaks: ['Cỡ hồn phan, xích, làn hồn: BANNER, CHAIN, STREAM.', 'Hồn bay vào tâm và hồn cầu: HARVEST, ORB.', 'Trận đồ tan nhanh chậm: FLOOR_FADE.', 'Vẽ lại ảnh: scripts/blender/soul_array.py.'],
     related: ['src/engine/systems/spells/GatherBehavior.ts'],
   },
   'src/engine/systems/spells/VineArt.ts': {

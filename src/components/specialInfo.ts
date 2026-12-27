@@ -48,7 +48,7 @@ const VALUES: Readonly<Record<SpecialSkillId, Readonly<Record<string, string>>>>
   iceSpikes: { pulses: String(SPELLS.iceSpikes.pulses) },
   vines: { pulses: String(SPELLS.vines.pulses), seconds: String(SPELLS.vines.root) },
   mountainSeal: {},
-  soulSeal: { pulses: String(SPELLS.soulSeal.pulses), damage: String(SPELLS.soulSeal.damage), blast: String(SPELLS.soulSeal.blast.damage) },
+  soulSeal: { pulses: String(SPELLS.soulSeal.pulses), damage: String(SPELLS.soulSeal.damage), blast: String(SPELLS.soulSeal.blast.damage), soul: percent(SPELLS.soulSeal.harvest.bonus), max: percent(SPELLS.soulSeal.harvest.bonus * SPELLS.soulSeal.harvest.max) },
 };
 
 export const describeSpecial = (id: SpecialSkillId, strings: Strings): string =>

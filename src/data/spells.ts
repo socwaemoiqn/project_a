@@ -74,6 +74,8 @@ export interface GatherSpell extends PointSpell {
   pull: number;
   /** Cú nổ, `delay` giây sau nhịp cuối. */
   blast: { readonly delay: number; readonly radius: number; readonly damage: number; readonly sound: SpellSound; readonly shake: number };
+  /** Thu Hồn: mỗi con chết trong vùng kéo trước lúc nổ cho cú nổ thêm chừng này phần sát thương, tính tối đa `max` con. */
+  harvest: { readonly bonus: number; readonly max: number };
 }
 
 export type SpellDefinition = ConeSpell | EruptionSpell | SnareSpell | DropSpell | GatherSpell;
@@ -118,6 +120,7 @@ export const SPELLS = {
     damage: 6, pulses: 9, interval: 0.2, knockback: 0,
     range: 7, radius: 5.5, pull: 0.5,
     blast: { delay: 0.28, radius: 3, damage: 70, sound: 'soulSealBlast', shake: 0.75 },
+    harvest: { bonus: 0.06, max: 10 },
     color: 0xb48cff, sound: 'soulSeal', shake: 0.06,
   },
 } as const satisfies Readonly<Record<SpellId, SpellDefinition>>;

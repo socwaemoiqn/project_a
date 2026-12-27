@@ -346,6 +346,8 @@ export class SandboxEngine {
     this.spells = new SpellSystem({
       player, arena, vfx,
       combat: this.combat,
+      events: this.events,
+      sky: this.sky,
       onPulse: ({ sound, shake: amount }) => {
         audio.play(sound);
         shake(amount);

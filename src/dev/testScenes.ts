@@ -37,6 +37,10 @@ export const TEST_SCENES = {
     name: 'Chiêu: Cửu U Trấn Hồn', hint: 'Trỏ chuột vào giữa bầy rồi bấm E: chín ấn sáng lần lượt, kéo quái vào giữa rồi nổ. Bấm R (Hoả Xà Thuật) ngay sau đó để đánh cả đám vừa gom. Thạch Ma Vương (tinh anh) không bị kéo.',
     setup: { ...BASE, loadout: ['soulSeal', 'fireSnake'], groups: [{ id: 'yeu_lang', count: 22 }, { id: 'thach_ma', count: 4 }, { id: 'thach_vuong', count: 1 }] },
   },
+  'thu-hon': {
+    name: 'Chiêu: Cửu U Trấn Hồn thu hồn', hint: 'Trỏ chuột vào giữa bầy sói rồi bấm E. Sói chết dưới các nhịp ấn nhả hồn bay vào tâm, hồn cầu lớn dần và cú nổ mạnh thêm. Làm lại bằng phím T.',
+    setup: { ...BASE, isEndless: false, loadout: ['soulSeal', 'fireSnake'], groups: [{ id: 'yeu_lang', count: 30 }, { id: 'thach_ma', count: 3 }] },
+  },
   'tran-hon-boss': {
     name: 'Cửu U Trấn Hồn gặp Cửu U Yêu Vương', hint: 'Boss hệ Ám nên miễn nhiễm: trúng chiêu E chỉ hiện số 0, và nhãn Miễn nhiễm Ám dưới thanh máu sáng lên.',
     setup: { ...BASE, loadout: ['soulSeal', 'fireSnake'], groups: [{ id: 'cuu_u_yeu_vuong', count: 1 }] },

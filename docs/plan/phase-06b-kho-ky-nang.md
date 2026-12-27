@@ -123,6 +123,8 @@ Phải làm theo đúng thứ tự: Giáng Long Chưởng đang là chiêu mặc
 - [x] Đợt 1: khung chiêu theo dữ liệu (`spells.ts`, `SpellSystem`), Hoả Xà Thuật và Băng Trùy Thuật. Xong ở 0.100.0, người dùng xem và duyệt ngày 2026-12-27.
 - [x] Đợt 2: ngắm vào một điểm trên sàn, Thanh Đằng Thuật và Trấn Sơn Ấn. Xong ở 0.101.0, người dùng xem và cho làm đợt 3 ngày 2026-12-27.
 - [x] Đợt 3: Cửu U Trấn Hồn, xong ở 0.102.0, chờ người dùng xem hình. Kèm hai chỉnh số người dùng chọn cùng ngày: độc của Thanh Đằng Thuật gấp đôi, Hoả Xà Thuật bớt 40% sát thương nhận vào lúc phun. Đã đổi `DEFAULT_LOADOUT` thành Nhất Kiếm Trảm và Hoả Xà Thuật, ẩn Bát Hoang Lục Hợp, đổi ô đang mang nó ở mọi ô lưu.
+- [x] Nâng cấp Cửu U Trấn Hồn (người dùng yêu cầu ngày 2026-12-27), ở 0.102.1 và 0.103.0, chờ người dùng xem: cú nổ dựng bằng Blender, trận đồ chữ phù, chín hồn phan và xích, trời tối một nhịp, cơ chế Thu Hồn.
+- [ ] Đo cân bằng lại sau đợt người dùng tự chỉnh tầm và sát thương năm chiêu đầu game cùng Thu Hồn.
 - [ ] Chỉnh lại Giáng Long Chưởng.
 
 ### 4C. Chiêu Q: Bất Khuất Quyền
@@ -163,7 +165,7 @@ Chưa duyệt. Cách đánh của từng chiêu sẽ viết và bàn khi bắt �
 | Băng Trùy Thuật | Thủy | Gai băng mọc quanh người: bán kính 3,5, 2 đợt x 20, mỗi đợt thêm một tầng lạnh, nên đủ 2 tầng cho Vỡ băng. Hồi 9 giây | Thắng Rừng gần thôn |
 | Thanh Đằng Thuật | Mộc | Dây leo mọc ở điểm ngắm, giữ chân 1,2 giây và gây độc, 4 nhịp x 8. Hồi 11 giây | Hạ Huyết Lang Vương |
 | Trấn Sơn Ấn | Thổ | Ấn đá rơi xuống điểm ngắm, 60 sát thương, choáng ngắn. Hồi 10 giây | Hạ Thạch Ma Vương |
-| Cửu U Trấn Hồn | Ám | Chín huyết ấn thành vòng quanh điểm ngắm, bán kính 4,5, sáng lần lượt trong khoảng 1 giây. Mỗi ấn kéo quái vào giữa và gây 6, đủ chín ấn thì nổ 70. Tinh anh và boss không bị kéo. Hồi 16 giây | Thắng Hậu sơn |
+| Cửu U Trấn Hồn | Ám | Chín huyết ấn thành vòng quanh điểm ngắm, bán kính 5,5, sáng lần lượt trong khoảng 1,8 giây. Mỗi ấn kéo quái vào giữa và gây 6, đủ chín ấn thì nổ 70, mỗi con chết trong trận thêm 6% (tối đa 60%). Tinh anh và boss không bị kéo. Hồi 10 giây | Thắng Hậu sơn |
 
 ### Chiêu Q: Bất Khuất Quyền
 

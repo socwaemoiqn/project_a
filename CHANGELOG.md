@@ -4,6 +4,16 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.103.1 - 2026-12-27 19:38 - Bài chơi thử theo số chiêu mới
+
+- [Công cụ dev] Bài chơi thử của Hoả Xà Thuật, Băng Trùy Thuật và Trấn Sơn Ấn theo tầm và sát thương mới.
+
+## 0.103.0 - 2026-12-27 18:20 - Cửu U Trấn Hồn thu hồn
+
+- [Tính năng] Thu Hồn: mỗi yêu ma chết trong trận Cửu U Trấn Hồn trước lúc nổ cho cú nổ thêm 6% sát thương, tối đa 60%. Hồn bay vào tâm và tụ thành hồn cầu lớn dần.
+- [Giao diện] Trận đồ chữ phù, chín hồn phan có xích kéo vào tâm, trời tối một nhịp lúc nổ, đầu quỷ nhỏ lại để đỡ che quái.
+- [Cân bằng] Tầm và sát thương của Hoả Xà Thuật, Băng Trùy Thuật, Thanh Đằng Thuật, Trấn Sơn Ấn và Cửu U Trấn Hồn được chỉnh lại, phần lớn rộng và mạnh hơn.
+
 ## 0.102.1 - 2026-12-27 17:45 - Cú nổ mới của Cửu U Trấn Hồn
 
 - [Giao diện] Cú nổ của Cửu U Trấn Hồn được vẽ lại: hồn đen đỏ ánh tím phun lên, đầu quỷ trồi lên gầm, sàn nứt rồi tan.

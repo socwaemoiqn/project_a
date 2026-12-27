@@ -2692,7 +2692,7 @@ const placeRows = (page, spots) => page.evaluate((places) => {
 test('Hoả Xà Thuật: ba nhịp trong hình quạt, để lại thiêu đốt, không trúng con đứng ngoài, chết thì cất chiêu', async (page) => {
   await startWith(page, ['fireSnake', 'iceSpikes']);
   // Hai con trong quạt; một con lệch quá góc, một con sau lưng, một con ngoài tầm.
-  await placeRows(page, [[2, 0], [4, 1.2], [1.5, 3], [-2, 0], [8, 0]]);
+  await placeRows(page, [[2, 0], [4, 1.2], [1.5, 3], [-2, 0], [10, 0]]);
   const run = await page.evaluate(() => {
     const { player, input, spells, combat } = engine;
     const { aimZone, group } = spells.behaviors.get('fireSnake');
@@ -2729,7 +2729,7 @@ test('Hoả Xà Thuật: ba nhịp trong hình quạt, để lại thiêu đốt
   assert.deepEqual([run.isTidy, run.wasCast, run.isCleared], [true, true, true]);
 });
 
-test('Băng Trùy Thuật: hai đợt quanh chỗ tung chiêu, hai tầng lạnh, tâm không đi theo người', async (page) => {
+test('Băng Trùy Thuật: ba đợt quanh chỗ tung chiêu, đủ ba tầng lạnh thì đóng băng, tâm không đi theo người', async (page) => {
   await startWith(page, ['iceSpikes', 'fireSnake']);
   await placeRows(page, [[2, 0], [-1.5, 2.5], [0, -3.4], [6, 0]]);
   const run = await page.evaluate(() => {
@@ -2740,22 +2740,25 @@ test('Băng Trùy Thuật: hai đợt quanh chỗ tung chiêu, hai tầng lạnh
     const isAimShown = aimZone.mesh.visible;
     window.drive(0.25);
     const first = rows.map((enemy) => Math.round(1000 - enemy.currentHp));
-    // Rời đi giữa hai đợt: đợt sau vẫn nổ ở chỗ cũ.
+    // Rời đi giữa các đợt: đợt sau vẫn nổ ở chỗ cũ.
     player.position.set(-9, 0, 0);
-    window.drive(0.45);
+    window.drive(0.8);
     const center = [art.object.position.x, art.object.position.z];
     const lost = rows.map((enemy) => Math.round(1000 - enemy.currentHp));
     const chill = rows.map((enemy) => enemy.afflictions.chillStacks);
+    // Đóng băng của hệ Thủy, không phải Định Thân Thuật.
+    const iced = rows.map((enemy) => enemy.isIced);
     const isFrozen = rows.some((enemy) => enemy.isFrozen);
     window.drive(2);
     const credited = Math.round(combat.ledger.report(1).find(({ source }) => source === 'iceSpikes')?.amount ?? 0);
-    return { isAimShown, first, lost, center, chill, isFrozen, credited, isTidy: !group.visible };
+    return { isAimShown, first, lost, center, chill, iced, isFrozen, credited, isTidy: !group.visible };
   });
-  assert.deepEqual(run.first, [20, 20, 20, 0]);
-  assert.deepEqual(run.lost, [40, 40, 40, 0]);
+  assert.deepEqual(run.first, [15, 15, 15, 0]);
+  assert.deepEqual(run.lost, [45, 45, 45, 0]);
   assert.deepEqual(run.center, [0, 0]);
-  assert.deepEqual(run.chill, [2, 2, 2, 0]);
-  assert.deepEqual([run.isAimShown, run.isFrozen, run.credited, run.isTidy], [true, false, 120, true]);
+  assert.deepEqual(run.chill, [0, 0, 0, 0]);
+  assert.deepEqual(run.iced, [true, true, true, false]);
+  assert.deepEqual([run.isAimShown, run.isFrozen, run.credited, run.isTidy], [true, true, 135, true]);
 });
 
 test('chiêu mới: Hoả Xà có sẵn, Băng Trùy mở khi thắng Rừng gần thôn, bộ mặc định là kiếm và rắn lửa', async (page) => {
@@ -2816,7 +2819,8 @@ test('Thanh Đằng Thuật: ngắm vào chỗ con trỏ, giữ chân 1,2 giây 
 
 test('Trấn Sơn Ấn: rơi xong mới trúng, 60 sát thương, choáng, Băng Trùy trước thì Vỡ băng, chỗ ngắm không quá tầm và không ra ngoài sân', async (page) => {
   await startWith(page, ['mountainSeal', 'iceSpikes']);
-  await placeRows(page, [[2.5, 0], [6.5, 0]]);
+  // Con thứ hai nằm trong vùng ấn nhưng ngoài vùng gai, nên chỉ con đầu vỡ băng.
+  await placeRows(page, [[2.5, 0], [7.6, 0]]);
   const run = await page.evaluate(() => {
     const { player, input, spells, arena } = engine;
     const lost = () => rows.map((enemy) => Math.round(1000 - enemy.currentHp));
@@ -2838,8 +2842,9 @@ test('Trấn Sơn Ấn: rơi xong mới trúng, 60 sát thương, choáng, Băng
     rows.forEach((enemy) => { enemy.hp = 1000; enemy.stun(30); });
     player.position.set(2.5, 0, 1);
     spells.cast('iceSpikes', 1, 0, 1);
-    window.drive(0.6);
-    const chill = rows[0].afflictions.chillStacks;
+    // Đủ cả ba đợt, để đợt cuối không lẫn vào sát thương của ấn. Ba tầng lạnh là đóng băng.
+    window.drive(0.9);
+    const isIced = rows[0].isIced;
     rows.forEach((enemy) => { enemy.hp = 1000; });
     player.aimSpot.set(2.5, 0);
     spells.cast('mountainSeal', 1, 0, 1);
@@ -2856,13 +2861,13 @@ test('Trấn Sơn Ấn: rơi xong mới trúng, 60 sát thương, choáng, Băng
     player.position.set(0, 0, 0);
     window.drive(0.02);
     const reach = Math.hypot(player.aimSpot.x - player.position.x, player.aimSpot.y - player.position.z);
-    return { spot, falling, landed, isStunned, chill, shattered, shatters, edge, reach };
+    return { spot, falling, landed, isStunned, isIced, shattered, shatters, edge, reach };
   });
   assert.ok(run.spot[0] > 2 && Math.abs(run.spot[1]) < 0.1, `chỗ ngắm ${run.spot}`);
   assert.deepEqual(run.falling, [0, 0]);
   const weak = run.landed[0];
   assert.ok(weak >= 60 && run.landed[1] === weak && run.isStunned, `mất ${run.landed}`);
-  assert.equal(run.chill, 2);
+  assert.equal(run.isIced, true);
   assert.ok(Math.abs(run.shattered[0] - weak * 1.6) <= 1, `vỡ băng ${run.shattered}`);
   assert.equal(run.shatters, 1);
   assert.ok(run.edge && run.reach < 7.1, `tầm ${run.reach}`);
@@ -2889,10 +2894,11 @@ test('Cửu U Trấn Hồn: chín ấn kéo quái vào giữa rồi nổ, không
     const start = lost();
     let ticks = 0;
     while (group.visible === false && ticks++ < 60) window.drive(1 / 60);
-    window.drive(1.1);
+    // Chạy tới khi đủ chín ấn, không đếm giây cứng.
+    for (let tick = 0; tick < 200 && lost()[0] < 54; tick++) window.drive(1 / 60);
     const pulled = [...rows, champion].map(away);
     const drained = lost();
-    window.drive(0.3);
+    window.drive(0.4);
     const total = lost();
     let gap = Infinity;
     for (let i = 0; i < 5; i++) for (let j = 0; j < i; j++) gap = Math.min(gap, rows[i].position.distanceTo(rows[j].position) / (rows[i].radius + rows[j].radius));
@@ -2909,6 +2915,26 @@ test('Cửu U Trấn Hồn: chín ấn kéo quái vào giữa rồi nổ, không
   assert.deepEqual(run.total, [124, 124, 124, 124, 124, 0, 124]);
   assert.ok(run.gap > 0.6, `chồng lên nhau, ${run.gap}`);
   assert.deepEqual([run.credited, run.isTidy], [744, true]);
+});
+
+test('Cửu U Trấn Hồn thu hồn: quái chết trong trận làm cú nổ mạnh thêm, con ngoài vùng không tính', async (page) => {
+  await startWith(page, ['soulSeal', 'fireSnake']);
+  await placeRows(page, [[4, 0], [4.5, 1], [3.5, -1], [4, 1.5], [-6, 0]]);
+  const run = await page.evaluate(() => {
+    const { input, combat } = engine;
+    input.readSpot = (_, out) => { out.set(4, 0); return true; };
+    // Hai con yếu chết ngay dưới ấn đầu, một con yếu đứng ngoài vùng bị giết bằng tay.
+    rows[1].hp = rows[2].hp = 1;
+    input.press('soulSeal');
+    window.drive(0.3);
+    for (let tick = 0; tick < 200 && 1000 - rows[0].currentHp < 54; tick++) window.drive(1 / 60);
+    combat.hurt(rows[4], { x: -6, z: 0, damage: 5000, knockback: 0 }, 0xffffff, 'sword');
+    const before = rows[0].currentHp;
+    window.drive(0.4);
+    return { blast: Math.round(before - rows[0].currentHp), dead: [rows[1].isAlive, rows[2].isAlive] };
+  });
+  assert.deepEqual(run.dead, [false, false]);
+  assert.equal(run.blast, Math.round(70 * (1 + 2 * 0.06)));
 });
 
 test('kéo quái: tường và cột vẫn cản, con bị giữ chân hoặc đóng băng thì không bị kéo', async (page) => {
