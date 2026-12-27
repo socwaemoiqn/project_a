@@ -212,6 +212,7 @@ export const TUNING: readonly TuningEntry[] = [
   },
   { group: 'Tiền và tu luyện', goal: 'Mỗi con quái cho bao nhiêu Linh Thạch, thắng thưởng thêm bao nhiêu', file: 'src/data/economy.ts', symbols: ['STONES'], note: 'Thua vẫn giữ đủ. Đổi xong thì đo lại bằng máy chơi thử.' },
   { group: 'Tiền và tu luyện', goal: 'Tu luyện tăng bao nhiêu, giá bao nhiêu, mấy tầng mấy kì', file: 'src/data/cultivation.ts', symbols: ['CULTIVATION', 'CULTIVATION_PHASES'], note: 'Cả cảnh giới Ngưng Khí tăng 20%, giữ nguyên trần này.' },
+  { group: 'Tiền và tu luyện', goal: 'Hiệu ứng lên bậc và biển đột phá nhanh chậm, mấy hạt ngọc', file: 'src/data/breakthrough.ts', symbols: ['BREAKTHROUGH'], note: 'Tính bằng giây. praise không được ngắn hơn banner. Tiếng là cultivate và breakthrough trong AudioSFX.play.' },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Mang được mấy kỹ năng', file: SKILL_DATA, symbols: ['SKILL_SLOTS', 'SKILLS', 'SKILL_IDS'], note: 'SKILLS và SKILL_IDS tự lấy từ skills.json.' },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Chọn mấy kỹ năng thường trước màn', file: SKILL_DATA, symbols: ['SKILL_BAG_SIZE'], note: 'Bảng chọn tự vẽ đủ số ô.' },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Kỹ năng và chiêu nào mở bằng việc gì', file: 'src/data/unlocks.ts', symbols: ['SKILL_UNLOCKS', 'LEGACY_UNLOCKS'], note: 'null là có sẵn từ đầu.' },

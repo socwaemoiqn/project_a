@@ -36,6 +36,8 @@ import type { InputManager } from './engine/core/InputManager';
 
 /** Phòng thử, chỉ có khi chạy trên máy: bản build không chứa file này. */
 const TestPanel = import.meta.env.DEV ? lazy(() => import('./dev/TestPanel').then((module) => ({ default: module.TestPanel }))) : null;
+/** Trainer: chỉnh nhanh bản lưu tạm. Cũng chỉ có khi chạy trên máy. */
+const TrainerPanel = import.meta.env.DEV ? lazy(() => import('./dev/TrainerPanel').then((module) => ({ default: module.TrainerPanel }))) : null;
 
 export function App() {
   const [bus] = useState(() => new EventBus());
@@ -95,6 +97,7 @@ export function App() {
       <MenuScreens bus={bus} strings={strings} lang={lang} flow={flow} onFilm={(id, isReplay) => setFilm({ id, isReplay })} />
       {film && <FilmPlayer key={film.id} bus={bus} strings={strings} lang={lang} {...film} hasArrived={film.id === 'prologue' ? isInVillage : isPlaying} onEnd={closeFilm} />}
       {TestPanel && <Suspense fallback={null}><TestPanel bus={bus} /></Suspense>}
+      {TrainerPanel && <Suspense fallback={null}><TrainerPanel bus={bus} isInMenu={flow.phase === 'MENU'} isAvailable={(flow.phase === 'MENU' || isInVillage) && !film} /></Suspense>}
       <LoadingScreen bus={bus} strings={strings} />
     </>
   );

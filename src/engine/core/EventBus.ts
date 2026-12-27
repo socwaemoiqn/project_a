@@ -24,6 +24,7 @@ import type { EnemyPortraits } from '../entities/enemyPortraits';
 import type { CultivationState, CultivationStep } from '../systems/Cultivation';
 import type { DamageEntry } from '../systems/DamageLedger';
 import type { TestEnemyId, TestRules, TestSetup } from '../sandbox/TestRoom';
+import type { Deal } from './deal';
 import type { RecordKind, SaveData } from './SaveStore';
 
 /** Các thẻ đang chờ chọn, cùng số lượt đổi thẻ và bỏ qua còn lại trong ván. */
@@ -115,7 +116,8 @@ export interface EngineEvents {
    */
   'loadout:change': SkillKit & { slotLevels: SlotLevels; unlocked: readonly CollectibleId[]; stages: readonly StageId[]; practice: SkillKit };
   /** Linh Thạch và cảnh giới của ô đang dùng. `steps` là mọi bậc của cảnh giới kèm giá, không đổi giữa các lần phát. */
-  'cultivation:change': CultivationState & { stones: number; steps: readonly CultivationStep[] };
+  /** `isRaise`: vừa trả Linh Thạch để lên bậc này, nên bảng Nhân vật phát hiệu ứng. */
+  'cultivation:change': CultivationState & { stones: number; steps: readonly CultivationStep[]; isRaise: boolean };
   'settings:change': Readonly<Settings>;
   /** `slot` là ô đang dùng, đếm từ 0. Ô trống là null. `isPersistent` bằng false là trình duyệt không cho lưu. */
   'save:change': { slot: number; slots: readonly (SaveData | null)[]; isPersistent: boolean };
@@ -176,6 +178,14 @@ export interface EngineEvents {
   'portraits:change': EnemyPortraits;
   /** Tình huống đang mở trong Phòng thử, null là không ở đó. Chỉ có khi chạy trên máy. */
   'test:change': TestSetup | null;
+  /** Trainer đang bật: các ô lưu là bản tạm trong bộ nhớ. Chỉ có khi chạy trên máy. */
+  'trainer:change': {
+    isOn: boolean;
+    /** Đang chờ xác nhận tắt, vì bản tạm có tiến trình mới. */
+    isAsking: boolean;
+    /** Engine vừa được tạo, không phải người dùng vừa tắt. */
+    isFresh: boolean;
+  };
   'immortal:change': { isImmortal: boolean };
   /** Số vòng rồng của Giáng Long Chưởng bay quanh nhân vật. */
   'dragon-turns:change': { turns: number };
@@ -296,6 +306,10 @@ export interface EngineEvents {
   /** Thả thêm quái quanh người chơi. Boss thì dọn sân trước. */
   'cmd:test-release': { id: TestEnemyId; count: number };
   'cmd:test-clear': Record<string, never>;
+  /** Bật thì chuyển sang bản lưu tạm, tắt thì về menu với bản lưu thật. Bản tạm có tiến trình mới thì phải có `isConfirmed` mới tắt. Chỉ có tác dụng ở menu và ở thôn, khi chạy trên máy. */
+  'cmd:trainer-set': { isOn: boolean; isConfirmed?: boolean };
+  /** Một thay đổi lên ô đang dùng của bản lưu tạm. */
+  'cmd:trainer-apply': { deal: Deal };
   /** Đổi số vòng rồng bay quanh nhân vật từ lần tung chiêu sau, dùng để thử. */
   'cmd:dragon-turns': { turns: number };
   /** Chỉ cần gửi những thông số muốn đổi. */

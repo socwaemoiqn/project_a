@@ -1,0 +1,47 @@
+/**
+ * @file Các món của Trainer: mỗi món một tên, giá trị đang có, các nút bấm và ô chọn nếu cần.
+ * Muốn thêm món mới (linh dược, mở ải, mở kỹ năng…) thì chỉ thêm một mục vào `TRAINER_ITEMS`. `TrainerPanel` tự vẽ, `Trainer` trong engine ghi vào bản lưu tạm.
+ */
+import { CULTIVATION, CULTIVATION_PHASES } from '../data/cultivation';
+import { LOCALES } from '../data/locale';
+import type { Deal } from '../engine/core/deal';
+import type { SaveData } from '../engine/core/SaveStore';
+
+export interface TrainerItem {
+  id: string;
+  label: string;
+  /** Giá trị đang có, hiện cạnh tên. Null là ô lưu còn trống. */
+  describe: (save: SaveData | null) => string;
+  buttons: readonly { label: string; deal: Deal }[];
+  /** Chọn thẳng một giá trị trong danh sách, tính theo thứ tự. */
+  pick?: { label: string; options: readonly string[]; indexOf: (save: SaveData | null) => number; dealFor: (index: number) => Deal };
+}
+
+const strings = LOCALES.vi;
+const PHASES = CULTIVATION_PHASES.length;
+const LAST_STEP = CULTIVATION.layers * PHASES - 1;
+const STEPS = Array.from({ length: LAST_STEP + 1 }, (_, step) =>
+  strings.realmStep.replace('{layer}', String(Math.floor(step / PHASES) + 1)).replace('{phase}', strings.cultivationPhases[CULTIVATION_PHASES[step % PHASES]]));
+
+const gainStones = (stones: number): TrainerItem['buttons'][number] => ({ label: `+${stones.toLocaleString('vi-VN')}`, deal: { gain: { stones } } });
+const setStep = (stepFrom: (step: number) => number): Deal => ({ apply: (draft) => { draft.cultivation = stepFrom(draft.cultivation); } });
+/** Hậu kì của tầng đang ở. Tầng cuối không còn tầng nào để sang, nên lùi về Hậu kì của tầng trước. */
+const beforeNextLayer = (step: number): number => Math.min(step - (step % PHASES) + PHASES - 1, LAST_STEP - PHASES);
+
+export const TRAINER_ITEMS: readonly TrainerItem[] = [
+  {
+    id: 'stones', label: strings.stones,
+    describe: (save) => (save?.stones ?? 0).toLocaleString('vi-VN'),
+    buttons: [gainStones(1_000), gainStones(10_000), gainStones(100_000), { label: 'Về 0', deal: { apply: (draft) => { draft.stones = 0; } } }],
+  },
+  {
+    id: 'cultivation', label: strings.cultivation,
+    describe: (save) => STEPS[save?.cultivation ?? 0],
+    buttons: [
+      { label: 'Sát đột phá', deal: setStep(beforeNextLayer) },
+      { label: 'Sát viên mãn', deal: setStep(() => LAST_STEP - 1) },
+      { label: 'Về đầu', deal: setStep(() => 0) },
+    ],
+    pick: { label: 'Chọn bậc', options: STEPS, indexOf: (save) => save?.cultivation ?? 0, dealFor: (index) => setStep(() => index) },
+  },
+];

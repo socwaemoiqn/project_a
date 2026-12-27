@@ -70,6 +70,7 @@ Người dùng chốt ngày 2026-12-26. Thiết kế ở mục "Độ kiếp và
 - [ ] Linh dược bốn cấp rơi từ boss, tỉ lệ khai báo trong dữ liệu và hiện cho người chơi. Ghép 3 gốc cùng cấp thành 1 gốc cấp trên.
 - [ ] Thương Các trong thôn, bản đầu chỉ bán Trúc Cơ Đan bằng Linh Thạch. Phase 11 thêm trang bị và hàng đổi sau mỗi ván.
 - [ ] Bảng Đột phá: hiện từng điều kiện, phẩm sẽ nhận được, và thứ gì đang kéo phẩm xuống. Bấm Đột phá mới trừ linh dược và đan, đi qua cửa giao dịch.
+- [ ] Bảng chúc mừng Trúc Cơ khi đột phá xong: phẩm đạt được, chỉ số nhận được, lời Tư Đồ Nam và nút "Tiếp tục tu luyện". Hiệu ứng lên bậc của Ngưng Khí (0.98.0) cố ý chưa có bảng này.
 - [ ] Đột phá lại để nâng phẩm. Phẩm không bao giờ tụt.
 - [ ] Hào quang, danh hiệu và lượt đổi thẻ theo phẩm.
 - [ ] Ván dùng công cụ Debug không rơi linh dược và không tính thành tích Tâm ma.

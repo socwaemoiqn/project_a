@@ -77,6 +77,7 @@ import { connectRunFeedback } from './runFeedback';
 import { loadChoice, RunFlow } from './RunFlow';
 import { StoryFlow } from './StoryFlow';
 import { TestRoom } from './TestRoom';
+import { Trainer } from './Trainer';
 import { TrainingDummy, type DummyAttack } from './TrainingDummy';
 import { CHANNEL_SECONDS, VFXManager } from './VFXManager';
 import { VillageScene } from './VillageScene';
@@ -159,6 +160,7 @@ export class SandboxEngine {
   private readonly story: StoryFlow;
   /** Phòng thử, chỉ có khi chạy trên máy. Bản đưa lên web không có nó. */
   private readonly testRoom: TestRoom | null;
+  private readonly trainer: Trainer | null;
   /**
    * Mọi hệ thống gameplay, theo thứ tự chạy trong một frame. Thứ tự có ý nghĩa: `SpawnSystem` dựng lưới tìm hàng xóm
    * cho các hệ thống sau, và mọi đòn phải xong trước khi xét nhặt đồ. Hệ thống mới chỉ cần thêm vào đây.
@@ -428,6 +430,17 @@ export class SandboxEngine {
         setTimeScale: (value) => this.setTimeScale(value),
       })
       : null;
+    this.trainer = import.meta.env.DEV
+      ? new Trainer({
+        bus, run: this.run, saves: this.saves,
+        isBusy: () => this.story.isTalking || this.story.isFilmPlaying || this.loading.isWaiting,
+        openMenu: () => this.openMenu(),
+        refreshVillage: () => {
+          this.story.refresh();
+          this.dressVillage();
+        },
+      })
+      : null;
     this.loading = new LoadingFlow({
       bus, arena,
       shared: new LoadTracker([...characterSheetTasks(this.assets), ...enemySpriteTasks(this.assets), this.village.load]),
@@ -436,9 +449,8 @@ export class SandboxEngine {
       onSharedReady: () => bus.emit('portraits:change', drawEnemyPortraits(this.assets)),
       begin: (id) => {
         if (id === 'village') {
-          this.refreshNight(); // Sân có thể đã tải sẵn từ trước khi đổi ô lưu.
           this.story.enter();
-          this.arena.setGate(this.story.isGateClosed ? VILLAGE.barrier : null);
+          this.dressVillage(); // Sân có thể đã tải sẵn từ trước khi đổi ô lưu.
         } else this.run.start(id);
         // Người chơi đã sang cửa sổ khác trong lúc chờ tải.
         if (!document.hasFocus()) this.run.setPaused(true);
@@ -487,11 +499,7 @@ export class SandboxEngine {
       bus.on('cmd:restart', () => {
         if (this.run.phase !== 'VILLAGE') this.run.start();
       }),
-      bus.on('cmd:menu', () => {
-        this.testRoom?.leave();
-        this.setDummy({ isActive: false });
-        this.run.openMenu();
-      }),
+      bus.on('cmd:menu', () => this.openMenu()),
       bus.on('cmd:boss', () => {
         if (!this.run.isRunning) return;
         this.run.markAssisted();
@@ -658,6 +666,12 @@ export class SandboxEngine {
     return this.saves.loadSlot(this.saves.activeSlot)?.story.includes(NIGHT_FLAG) ?? false;
   }
 
+  /** Ngày đêm và cánh cổng của thôn theo cốt truyện trong ô lưu. */
+  private dressVillage(): void {
+    this.refreshNight();
+    this.arena.setGate(this.story.isGateClosed ? VILLAGE.barrier : null);
+  }
+
   /** Áp dụng lại ngày hoặc đêm. Sân không có ban đêm thì bỏ qua, để không động tới mưa đang rơi trong ván. */
   private refreshNight(): void {
     if (this.arena.current.night) this.applyAtmosphere(this.arena.current);
@@ -709,10 +723,16 @@ export class SandboxEngine {
     };
   }
 
-  /** Các lệnh của Phòng thử. Bản đưa lên web không nghe lệnh nào. */
+  private openMenu(): void {
+    this.testRoom?.leave();
+    this.setDummy({ isActive: false });
+    this.run.openMenu();
+  }
+
+  /** Các lệnh của Phòng thử và Trainer. Bản đưa lên web không nghe lệnh nào. */
   private listenToTests(): (() => void)[] {
-    const { bus, testRoom } = this;
-    if (!testRoom) return [];
+    const { bus, testRoom, trainer } = this;
+    if (!testRoom || !trainer) return [];
     return [
       bus.on('cmd:test-open', ({ setup }) => testRoom.open(setup)),
       bus.on('cmd:test-reset', () => testRoom.restart()),
@@ -720,6 +740,8 @@ export class SandboxEngine {
       bus.on('cmd:test-change', (changes) => testRoom.change(changes)),
       bus.on('cmd:test-release', (group) => testRoom.release(group)),
       bus.on('cmd:test-clear', () => testRoom.clear()),
+      bus.on('cmd:trainer-set', ({ isOn, isConfirmed }) => trainer.setOn(isOn, isConfirmed)),
+      bus.on('cmd:trainer-apply', ({ deal }) => trainer.apply(deal)),
     ];
   }
 

@@ -11,6 +11,7 @@ export type SfxName = 'swing' | 'hurt' | 'clang' | 'step' | 'slam' | 'impact' | 
   | 'gem' | 'levelUp' | 'heal' | 'talisman' | 'thunder' | 'fireWheel' | 'finger' | 'fissure' | 'fireball' | 'seal' | 'soul' | 'fist' | 'fistFury' | 'swordQi' | 'dragon' | 'blink' | 'baguaBlast'
   | 'bossWarning' | 'bossRoar' | 'bossDash' | 'bloodShot' | 'spit' | 'victory' | 'defeat'
   | 'champion' | 'pact' | 'freeze' | 'freezeBurst' | 'rain' | 'serpentRoar' | 'farThunder' | 'jarBreak' | 'basketBreak'
+  | 'cultivate' | 'breakthrough'
   | 'cluck' | 'bark' | 'fuse' | 'explosion' | 'splash' | 'electric' | 'treeCreak' | 'treeFall';
 
 /** Độ to khi mọi thanh âm lượng ở mức cao nhất. */
@@ -406,6 +407,20 @@ export class AudioSFX {
         for (const [frequency, delay] of [[523, 0], [659, 0.09], [784, 0.18], [1047, 0.27]] as const) {
           this.playTone({ type: 'triangle', from: frequency, to: frequency, duration: 0.45, gain: 0.2, delay });
         }
+        break;
+      case 'cultivate':
+        // Lên một kì: chuông ngọc nhỏ và ngắn, vì người chơi hay bấm dồn.
+        this.playTone({ type: 'sine', from: 1568, to: 1560, duration: 0.36, gain: 0.09 });
+        this.playTone({ type: 'sine', from: 2637, to: 2625, duration: 0.24, gain: 0.04, delay: 0.03 });
+        break;
+      case 'breakthrough':
+        // Sang tầng mới hoặc viên mãn: chiêng trầm ngân dài, các bồi âm lệch nhau cho ra tiếng đồng, rồi lưỡi kiếm ngân lên.
+        for (const [frequency, duration, gain] of [[98, 1.25, 0.42], [147, 1.1, 0.2], [233, 0.9, 0.12], [371, 0.6, 0.07]] as const) {
+          this.playTone({ type: 'sine', from: frequency * 1.03, to: frequency, duration, gain });
+        }
+        this.playNoise({ filter: 'bandpass', from: 900, to: 260, duration: 0.3, gain: 0.16 });
+        this.playTone({ type: 'triangle', from: 1960, to: 2350, duration: 0.8, gain: 0.08, delay: 0.16 });
+        this.playTone({ type: 'sine', from: 2950, to: 3100, duration: 0.7, gain: 0.04, delay: 0.2 });
         break;
       case 'slam':
         this.playTone({ type: 'sine', from: 150, to: 34, duration: 0.5, gain: 0.9 });

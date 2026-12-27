@@ -1,22 +1,58 @@
 /**
  * @file Khung bên phải của trang Tu luyện: lời của Tư Đồ Nam, cảnh giới, phần chỉ số đang được cộng, ba kì của tầng đang xem kèm giá, và nút trả Linh Thạch.
+ * Vừa nâng bậc (`raise`) thì hạt ngọc bay lên viên châu (`StoneFlight`), số phần trăm chạy và Tư Đồ Nam khen một câu; nhịp ở src/data/breakthrough.ts.
  * Nằm trong `CharacterDialog`, cạnh đường leo núi `RealmRoute`. Luật và giá do `Cultivation.ts` tính rồi gửi qua `cultivation:change`; việc trừ tiền ở `RunFlow.cultivate`.
  */
+import { useLayoutEffect, useRef } from 'react';
+import { BREAKTHROUGH } from '../data/breakthrough';
 import { CULTIVATION, type CultivationPhase } from '../data/cultivation';
 import type { Strings } from '../data/locale';
 import type { EngineEvents } from '../engine/core/EventBus';
+import { StoneFlight } from './StoneFlight';
 import { StoneIcon } from './TitleAssets';
 import { formatChange } from './UpgradeCardBody';
+import { isMotionReduced, type Raise } from './useBreakthrough';
 
 interface CultivationPanelProps {
   strings: Strings;
   state: EngineEvents['cultivation:change'];
   /** Tầng đang xem, đếm từ 1. Quá tầng cuối là cảnh giới kế tiếp. */
   shown: number;
+  /** Lần nâng vừa xong, null khi không có gì để phát. */
+  raise: Raise | null;
   onRaise: () => void;
 }
 
-export function CultivationPanel({ strings, state, shown, onRaise }: CultivationPanelProps) {
+/** Phần trăm chạy từ số đang hiện tới số mới khi vừa nâng bậc, còn lại thì đổi ngay. Ghi thẳng vào DOM, không qua state. Trình đọc màn hình chỉ thấy số cuối. */
+function CountedChange({ value, isCounting }: { value: number; isCounting: boolean }) {
+  const text = useRef<HTMLSpanElement>(null);
+  const shown = useRef(value);
+  useLayoutEffect(() => {
+    const show = (current: number): void => {
+      shown.current = current;
+      if (text.current) text.current.textContent = formatChange(current);
+    };
+    const from = shown.current;
+    if (from === value || !isCounting || isMotionReduced()) {
+      show(value);
+      return;
+    }
+    show(from);
+    const startedAt = performance.now();
+    const timer = window.setInterval(() => {
+      const ratio = Math.min(1, (performance.now() - startedAt) / 1000 / BREAKTHROUGH.count);
+      show(from + (value - from) * ratio);
+      if (ratio === 1) window.clearInterval(timer);
+    }, 16);
+    return () => window.clearInterval(timer);
+    // `isCounting` chỉ được đọc lúc số đổi: hiệu ứng tắt giữa chừng thì số vẫn chạy nốt.
+  }, [value]);
+  return <><span ref={text} aria-hidden="true" /><span className="visually-hidden">{formatChange(value)}</span></>;
+}
+
+export function CultivationPanel({ strings, state, shown, raise, onRaise }: CultivationPanelProps) {
+  const pearl = useRef<HTMLSpanElement>(null);
+  const purse = useRef<HTMLSpanElement>(null);
   const { step, layer, phase, bonus, next, stones, steps } = state;
   const nameOf = (at: number, kind: CultivationPhase): string =>
     strings.realmStep.replace('{layer}', String(at)).replace('{phase}', strings.cultivationPhases[kind]);
@@ -42,6 +78,11 @@ export function CultivationPanel({ strings, state, shown, onRaise }: Cultivation
     );
   }
 
+  const { pearlPraise } = strings;
+  /** Mọi câu ông có thể nói, chồng lên nhau trong khung để đổi câu không làm khung đổi chiều cao. */
+  const lines = [strings.pearlLine, ...pearlPraise, strings.pearlPraiseComplete];
+  // Đi vòng theo số bậc, nên hai lần nâng liền nhau không bao giờ trùng câu.
+  const line = !raise ? 0 : raise.level === 3 ? lines.length - 1 : 1 + (raise.step % pearlPraise.length);
   const missing = next ? next.cost - stones : 0;
   const isHere = next?.layer === shown;
   const label = !next ? strings.cultivationDone
@@ -52,13 +93,13 @@ export function CultivationPanel({ strings, state, shown, onRaise }: Cultivation
     <aside className="stage-panel cultivation" aria-label={strings.cultivation}>
       <div className="stage-info">
         <figure className="stage-hero">
-          <span className="pearl" aria-hidden="true" />
-          <figcaption><b>{strings.pearlName}</b><p>{strings.pearlLine}</p></figcaption>
+          <span ref={pearl} className="pearl" aria-hidden="true">{raise && <i key={raise.step} style={{ animationDelay: `${BREAKTHROUGH.motes.seconds}s` }} />}</span>
+          <figcaption><b>{strings.pearlName}</b><p className="pearl-lines">{lines.map((words, index) => <span key={index} data-active={index === line || undefined}>{words}</span>)}</p></figcaption>
         </figure>
         {/* `key` đổi theo bậc nên tên cảnh giới nảy lên mỗi lần nâng. */}
         <h2 key={step} aria-live="polite">{strings.realm}<small>{nameOf(layer, phase)}</small></h2>
         <div>
-          <dl className="stage-facts"><div><dt>{strings.cultivationBonus}</dt><dd data-tone="gain">{formatChange(bonus)}</dd></div></dl>
+          <dl className="stage-facts"><div><dt>{strings.cultivationBonus}</dt><dd data-tone="gain"><CountedChange value={bonus} isCounting={raise !== null} /></dd></div></dl>
           <div className="realm-bar" aria-hidden="true"><u style={{ transform: `scaleX(${bonus / steps[steps.length - 1].bonus})` }} /></div>
         </div>
         <section>
@@ -66,7 +107,7 @@ export function CultivationPanel({ strings, state, shown, onRaise }: Cultivation
           <ul className="realm-steps">
             {steps.filter((row) => row.layer === shown).map((row) => (
               <li key={row.step} data-reached={row.step <= step || undefined} data-next={row.step === step + 1 || undefined}>
-                <u aria-hidden="true" />
+                <u data-fresh={row.step === raise?.step || undefined} aria-hidden="true" />
                 <span>{strings.cultivationPhases[row.phase]}</span>
                 <b>{row.gain > 0 && formatChange(row.gain)}</b>
                 <i>{row.step <= step ? '✓' : <>{row.cost} <StoneIcon /></>}</i>
@@ -75,10 +116,11 @@ export function CultivationPanel({ strings, state, shown, onRaise }: Cultivation
           </ul>
         </section>
       </div>
-      <p className="stones-total"><StoneIcon />{strings.stonesTotal}: <b>{stones}</b> {strings.stones}</p>
+      <p className="stones-total"><span ref={purse}><StoneIcon /></span>{strings.stonesTotal}: <b>{stones}</b> {strings.stones}</p>
       <button type="button" className="stage-enter" aria-disabled={label !== null} onClick={label === null ? onRaise : undefined}>
         {label ?? <>{strings.cultivate} · {next?.cost} <StoneIcon /><span className="stage-sheen" aria-hidden="true" /></>}
       </button>
+      <StoneFlight raise={raise} from={purse} to={pearl} />
     </aside>
   );
 }

@@ -50,13 +50,14 @@ Dùng cho màn hình chiếm trọn khung hình và người chơi ở lại lâ
 - [ ] **Đường chéo và viền vàng mảnh** chia các mảng lớn, thay cho lưới ô vuông đều nhau.
 - [ ] Thứ đang khoá vẫn hiện, tối đi, và nút chính ghi rõ cách mở.
 - [ ] Đi được bằng phím mũi tên, Enter và Esc như bằng chuột.
+- [ ] Báo tin vui (đột phá, sau này là thưởng nhiệm vụ) dùng biển ngang `.breakthrough-plate`: nền ngọc, riêng mốc lớn nhất nền son. Biển tự tắt, không nhận chuột và không chặn nút nào. Gỡ bằng hẹn giờ, không dựa vào `animationend`.
 
 Chuyển động:
 
 - [ ] Một đường cong chung `cubic-bezier(.22, .8, .24, 1)`: nhanh lúc đầu, êm lúc dừng. Phản hồi khi trỏ vào khoảng 0,3 giây, khung trượt vào khoảng 0,7 giây, chuyển tầng dưới 1 giây.
 - [ ] Các mục hiện lần lượt, cách nhau 60 tới 90 ms. Không chặn thao tác trong lúc đang chạy: bấm được ngay.
 - [ ] Nền sống động nhẹ: sương trôi chậm, linh khí bay lên, tranh lệch vài pixel theo chuột. Dừng hẳn khi màn hình đóng.
-- [ ] Riêng lúc chuyển tầng được dùng thêm `clip-path`, chạy một lần. Còn lại vẫn chỉ `transform` và `opacity`, và tắt hết khi `prefers-reduced-motion`.
+- [ ] Riêng lúc chuyển tầng, đoạn đường vừa mở và biển báo đột phá ở trang Tu luyện được dùng thêm `clip-path`, chạy một lần. Còn lại vẫn chỉ `transform` và `opacity`, và tắt hết khi `prefers-reduced-motion`.
 
 ## Phần chưa theo phong cách này
 

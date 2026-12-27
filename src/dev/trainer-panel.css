@@ -1,0 +1,120 @@
+/* Bảng Trainer ở góc dưới trái (TrainerPanel.tsx), chỉ có khi chạy trên máy. Là công cụ nên không theo phong cách UI của game. */
+.trainer,
+.trainer-label {
+  position: fixed;
+  bottom: 10px;
+  left: 10px;
+  z-index: 30;
+  margin: 0;
+  font-size: 13px;
+  color: #e9e6da;
+  text-align: left;
+}
+
+.trainer-label {
+  padding: 2px 8px;
+  font-weight: 700;
+  color: #1c1405;
+  pointer-events: none;
+  background: #ffc93d;
+  border-radius: 4px;
+}
+
+.trainer {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  pointer-events: auto;
+}
+
+/* Ở menu, góc trái là các nút của game. */
+.trainer[data-right] {
+  right: 10px;
+  left: auto;
+  justify-items: end;
+}
+
+.trainer-body {
+  display: grid;
+  gap: 6px;
+  width: 290px;
+  padding: 8px;
+  background: rgb(12 22 26 / 94%);
+  border: 1px solid #48606a;
+  border-radius: 6px;
+}
+
+.trainer p {
+  margin: 0;
+  font-size: 12px;
+  color: #a9b8b8;
+}
+
+.trainer .trainer-lost,
+.trainer .trainer-ask {
+  padding: 6px 8px;
+  font-size: 13px;
+  color: #ffe9a6;
+  background: #3a2c10;
+  border: 1px solid #ffc93d;
+  border-radius: 4px;
+}
+
+.trainer .trainer-ask {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.trainer .trainer-ask p {
+  color: inherit;
+}
+
+.trainer .trainer-lost button,
+.trainer .trainer-body button,
+.trainer select,
+.trainer .trainer-toggle {
+  min-height: 26px;
+  padding: 2px 8px;
+  font-size: 13px;
+  color: inherit;
+  background: #1c3038;
+  border: 1px solid #48606a;
+  border-radius: 4px;
+}
+
+.trainer .trainer-toggle {
+  opacity: 0.75;
+}
+
+.trainer .trainer-toggle:hover,
+.trainer .trainer-toggle[aria-expanded='true'],
+.trainer[data-on] .trainer-toggle {
+  opacity: 1;
+}
+
+.trainer[data-on] .trainer-toggle,
+.trainer .trainer-switch[aria-checked='true'] {
+  font-weight: 700;
+  color: #1c1405;
+  background: #ffc93d;
+}
+
+.trainer fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.trainer fieldset:disabled {
+  opacity: 0.45;
+}
+
+.trainer legend {
+  margin-bottom: 3px;
+  padding: 0;
+}
