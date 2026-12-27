@@ -62,8 +62,8 @@ Người dùng chốt ngày 2026-12-26. Thiết kế ở mục "Độ kiếp và
 
 - [x] (Bản thử ở 0.112.0, chờ người dùng chơi) Bản thử trận Tâm ma: sân riêng, bóng đen của Vương Lâm dùng lại hình nhân vật, khoảng 4 đòn riêng có cảnh báo, đòn nào cũng né hoặc đỡ được. Đếm số lần trúng đòn và hiện trên HUD. Người dùng chốt ngày 2026-12-27: tạm mượn sân đã có (Hậu sơn), sân riêng làm sau.
 - [x] (0.112.0) Người chơi vào trận với E và R mở sẵn, dùng hai chiêu đang mang theo. Không có kỹ năng thường, thẻ hay XP. Thiên Nghịch Châu không có tác dụng.
-- [x] (0.113.0) Người dùng chơi thử ngày 2026-12-27 thấy bóng quá yếu. Đợt 1: chạy 4,5, máu 1800, sát thương 10, thêm đòn dịch chuyển rồi chém, từ nửa máu gọi lôi kiếp và chém liền ba lần.
-- [x] (0.114.0) Đợt 2: Tâm ma dùng chiêu của người chơi, ưu tiên hai chiêu E, R đang mang, xen chiêu ngẫu nhiên đã mở. Làm Nhất Kiếm Trảm và 5 chiêu trong `spells.ts` trước (viết theo `kind`, để chiêu mới cùng kiểu tự có); Giáng Long, Định Thân, Hoán Vũ sau. Sát thương đặt riêng, giữ chân chỉ khoá rất ngắn.
+- [x] (0.119.0) Người dùng chơi thử ngày 2026-12-27 thấy bóng quá yếu. Đợt 1: chạy 4,5, máu 1800, sát thương 10, thêm đòn dịch chuyển rồi chém, từ nửa máu gọi lôi kiếp và chém liền ba lần.
+- [x] (0.120.0) Đợt 2: Tâm ma dùng chiêu của người chơi, ưu tiên hai chiêu E, R đang mang, xen chiêu ngẫu nhiên đã mở. Làm Nhất Kiếm Trảm và 5 chiêu trong `spells.ts` trước (viết theo `kind`, để chiêu mới cùng kiểu tự có); Giáng Long, Định Thân, Hoán Vũ sau. Sát thương đặt riêng, giữ chân chỉ khoá rất ngắn.
 - [ ] Tâm ma dùng nốt Giáng Long Chưởng, Định Thân Thuật, Hoán Vũ (và Bát Hoang khi mở lại).
 - [ ] Người dùng chơi thử, chốt có vui không và số đòn cho từng phẩm.
 - [ ] Nơi bế quan trong thôn, có nút Độ kiếp. Chưa đủ tầng thì nói rõ còn thiếu gì.

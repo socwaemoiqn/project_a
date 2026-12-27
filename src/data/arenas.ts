@@ -1,5 +1,5 @@
 /**
- * @file Các sân đấu và thôn (`ARENAS`): cỡ sân, cột và nhà cản đường, màu trời, sương và ánh sáng, thư mục hình.
+ * @file Các sân đấu và thôn (`ARENAS`): cỡ sân, cột và nhà cản đường, màu trời, sương và ánh sáng, sắc nắng, bóng đổ và bóng mây riêng (`look`), thư mục hình.
  * Màn trong stages.ts và thôn trong story.ts trỏ tới một sân ở đây. `ArenaBuilder` dựng sân, `SandboxEngine` đổi màu trời và đèn theo sân.
  */
 
@@ -31,6 +31,27 @@ export interface NightDefinition {
   motes: number;
 }
 
+/**
+ * Sắc nắng, màu bóng đổ và bóng mây của cảnh vật lúc ban ngày. Chỉ đổi vật liệu của sân, không đổi đèn, vì nhân vật và quái
+ * cũng nhận đèn của cảnh.
+ */
+export interface SceneryLook {
+  /** Nhân vào màu cảnh vật (đỏ, lục, lam), hơn 1 là sáng lên. */
+  tint: readonly [r: number, g: number, b: number];
+  /** Bóng bake sẵn của vật đứng yên: màu và độ đậm 0..1. */
+  shadow: { color: number; opacity: number };
+  /** `strength`: chỗ có mây tối đi bao nhiêu, 0..1. `size`: bề ngang cỡ một cụm mây. `speed`: đơn vị world mỗi giây. */
+  clouds: { strength: number; size: number; speed: number };
+  /** Gốc cỏ lấy màu mặt đất ngay dưới nó, lên tới độ cao này thì là màu của cỏ. */
+  grassRoot: number;
+  /** Rêu phủ mặt ngửa lên trời của đá: màu, và phủ bao nhiêu 0..1. */
+  moss: { color: number; amount: number };
+  /** Vũng nước vẽ kiểu vẽ tay: bờ đất ướt, viền bọt, sâu dần và vân sáng. */
+  paintedWater?: boolean;
+  /** Nền cỏ vẽ tay tràn ra ngoài ô đi lại chừng này đơn vị world, mép nham nhở, để sân bớt vuông. Va chạm không đổi. */
+  fringe?: number;
+}
+
 export interface ArenaDefinition {
   /** Nửa cạnh của khu vực hình vuông có thể đi lại, theo đơn vị world. */
   halfSize: number;
@@ -56,12 +77,14 @@ export interface ArenaDefinition {
   skyColor: number;
   /** `from` là vị trí mặt trời so với điểm nhìn. Bóng bake sẵn theo hướng này, nên đổi thì sửa cả script Blender của sân rồi xuất lại. */
   sun: { color: number; intensity: number; from: readonly [x: number, y: number, z: number] };
-  /** Vân nổi của mặt sàn, trận đồ và nền đất. `hasPaths`: có đường đất trong `path.jpg`. Bỏ trống thì mặt sàn chỉ có ảnh. */
-  ground?: { floor: SurfaceId; medallion: SurfaceId; soil: SurfaceId; hasPaths: boolean };
+  /** Vân nổi của mặt sàn, trận đồ và nền đất; sàn và trận đồ bỏ trống khi ảnh đã vẽ tay sẵn chi tiết. `hasPaths`: có đường đất trong `path.jpg`. Bỏ trống thì mặt sàn chỉ có ảnh. */
+  ground?: { floor?: SurfaceId; medallion?: SurfaceId; soil: SurfaceId; hasPaths: boolean };
   /** Đom đóm, bụi nắng hoặc linh khí bay quanh người chơi. */
   motes?: MoteField;
   /** Ánh sáng chung: màu hắt từ trời xuống và từ đất lên. */
   ambient: { sky: number; ground: number; intensity: number };
+  /** Bỏ trống thì cảnh vật giữ màu gốc, bóng đen mờ và không có mây. */
+  look?: SceneryLook;
   /** Có thì sân này có ban đêm. Khi nào là đêm do `SandboxEngine` quyết. */
   night?: NightDefinition;
 }
@@ -105,6 +128,14 @@ export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
     skyColor: 0x24594d,
     sun: { color: 0xeaf6dc, intensity: 2.2, from: [-5, 10, 5.5] },
     ambient: { sky: 0xb4ecd8, ground: 0x3f6a62, intensity: 1.25 },
+    look: {
+      tint: [1.16, 1.03, 0.94],
+      shadow: { color: 0x101c38, opacity: 0.45 },
+      clouds: { strength: 0.46, size: 10, speed: 0.8 },
+      grassRoot: 0.26,
+      moss: { color: 0x5a8a34, amount: 0 }, // Mái ngói cũng là vân đá nên rêu của shader phủ cả mái; rêu ở đây dựng sẵn trong props.py
+      paintedWater: true,
+    },
     ground: { floor: 'stone', medallion: 'stone', soil: 'grass', hasPaths: false },
     motes: { color: 0x9df7d8, count: 80, size: 0.32 },
   },
@@ -142,7 +173,16 @@ export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
     skyColor: 0x24382a,
     sun: { color: 0xffe2b0, intensity: 2.7, from: [-5, 10, 5.5] },
     ambient: { sky: 0xe6f2d2, ground: 0x5c6142, intensity: 1.6 },
-    ground: { floor: 'grass', medallion: 'stone', soil: 'grass', hasPaths: false },
+    look: {
+      tint: [1.2, 1.06, 0.84],
+      shadow: { color: 0x0e1a30, opacity: 0.42 },
+      clouds: { strength: 0.52, size: 10, speed: 0.8 },
+      grassRoot: 0.38,
+      moss: { color: 0x44692a, amount: 0.75 },
+      paintedWater: true,
+      fringe: 1.8,
+    },
+    ground: { soil: 'grass', hasPaths: false }, // tile.jpg và medallion.jpg là ảnh vẽ tay
     motes: { color: 0xb9f0b0, count: 60, size: 0.3 },
   },
   /**

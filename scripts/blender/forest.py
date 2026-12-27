@@ -1,4 +1,5 @@
 """Rừng gần thôn nhà (rung_thon trong src/data/arenas.ts): cây cổ thụ, đá, thân cây đổ, bụi rậm quanh trảng, nền cỏ và nền đá cổ.
+Bờ trảng lượn ra ngoài và góc bo bằng cỏ thấp; ô đi lại vẫn vuông (va chạm ở arenas.ts).
 Tham số: props <thư mục ra> xuất props.glb và shadow.jpg; tile hoặc medallion <thư mục ra> <cỡ ảnh> <số mẫu> chụp mặt sàn."""
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -52,14 +53,21 @@ if MODE!='props': floor(int(ARGS[2]),int(ARGS[3])); sys.exit()
 for x,z,s,h in TREES: tree(x,z,s*.52,h,2.3); rock(x+s*.55,z+.3,.28,.3)
 for x,z,s,h in ROCKS: rock(x,z,s*.53,h); rock(x+s*.5,z+s*.42,s*.17,h*.25); rock(x-s*.52,z+s*.36,s*.13,h*.2)
 for l in LOGS: log(*l)
-# Bờ trảng: đá thấp và bụi rậm xen nhau, cao cỡ 0.5 vì quái nhảy qua chừng đó
+# Bờ trảng: đá thấp và bụi rậm xen nhau, cao cỡ 0.5 vì quái nhảy qua chừng đó. Hàng đá lượn ra ngoài (tối đa 1.5) và thỉnh
+# thoảng hở một đám cỏ, để sân bớt vuông. Chỉ lượn ra ngoài, vì ô đi lại vẫn vuông và đá lấn vào thì đi xuyên qua được
+def wave(t,side): return max(0,min(1,.45+.45*math.sin(t*.37+side*2.1)+.3*math.sin(t*.83+side*4.7)))
+def place(side,t,o): return {0:(t,-o),1:(t,o),2:(-o,t),3:(o,t)}[side]
 for side in range(4):
     t=-H-.2
     while t<H+.2:
-        o=H+.3+R.uniform(0,.12); px,pz={0:(t,-o),1:(t,o),2:(-o,t),3:(o,t)}[side]
-        if R.random()<.58: rock(px,pz,R.uniform(.34,.5),R.uniform(.34,.55),7)
-        else: bush(px,pz,R.uniform(.42,.56))
-        t+=R.uniform(.62,.86)
+        o=H+.3+1.5*wave(t,side)+R.uniform(-.05,.2); px,pz=place(side,t,o)
+        k=R.random()
+        if k<.5:
+            r=R.uniform(.28,.6); rock(px,pz,r,r*R.uniform(.85,1.15),7)
+            if R.random()<.35: rock(px+R.uniform(-.5,.5),pz+R.uniform(-.5,.5),r*.45,r*.4,6)
+        elif k<.9: bush(px,pz,R.uniform(.38,.62))
+        for _ in range(int(3+(o-H)*9)): tuft(*place(side,t+R.uniform(-.45,.45),R.uniform(H+.05,o)),R.uniform(.75,1.25))
+        t+=R.uniform(.55,.95)
 # Rừng quanh trảng: bắc và hai bên cao, phía nam gần camera chỉ có bụi và đá thấp để không che sân
 done=[]
 def free(x,z,gap):
@@ -89,5 +97,33 @@ for x,z,w,d in [(x,z,s,s) for x,z,s,_ in TREES+ROCKS]+list(LOGS):
 for cx,cz,r in ((-8,1.2,1.5),(-12.3,-9.3,1.7),(1.6,-10.2,1.6),(10.6,-3.6,1.6),(6.2,3.2,1.3),(-11,9.8,1.7),(-1.2,9.2,1.5),(11.8,11.4,1.8),(-6,-9.8,1.3)):
     for _ in range(int(r*r*62)):
         a,d=R.uniform(0,6.28),r*math.sqrt(R.random()); reed(cx+math.cos(a)*d,cz+math.sin(a)*d*.8,1.2-.4*d/r)
+# Cỏ thấp và hoa dại dày thêm ở viền trảng và chân đá, chừa giữa sân cho dễ đánh. Đặt sau cùng để mọi thứ trên không đổi chỗ
+FLOWERS=[lin(h) for h in ('#d8d3b0','#d9b84a','#c98a9a','#a9a4cf')]
+def flower(x,z):
+    tuft(x,z,.45); c=R.choice(FLOWERS)
+    for _ in range(R.randint(4,7)):
+        u,v,y,r=x+R.uniform(-.22,.22),z+R.uniform(-.22,.22),R.uniform(.11,.2),R.uniform(.05,.072)
+        GR.poly([(u+math.cos(i*math.tau/5)*r,y,v-math.sin(i*math.tau/5)*r) for i in range(5)],c)
+def edge(depth):
+    t,e=R.uniform(-H+.2,H-.2),(H-.15-abs(R.gauss(0,depth)))*R.choice((-1,1))
+    return (t,e) if R.random()<.5 else (e,t)
+for _ in range(520): tuft(*edge(.9),R.uniform(.55,.85))
+for _ in range(70): flower(*edge(.8))
+for x,z,s,_ in ROCKS:
+    for i in range(20):
+        a,d=R.uniform(0,6.28),s/2+R.uniform(.12,.6)
+        (flower if i<3 else lambda u,v:tuft(u,v,.65))(x+math.cos(a)*d,z+math.sin(a)*d)
+# Cỏ thấp lấn vào trong theo từng đợt và bo tròn bốn góc. Cỏ thấp đi xuyên được nên ô đi lại không đổi
+for side in range(4):
+    for _ in range(330):
+        t=R.uniform(-H,H); tuft(*place(side,t,H-R.random()*1.3*wave(t*1.7,side+.5)),R.uniform(.5,.85))
+CORNER=3.6
+for sx in (-1,1):
+    for sz in (-1,1):
+        for i in range(240):
+            u,v=R.uniform(0,CORNER),R.uniform(0,CORNER)   # u, v: khoảng cách vào tâm cung, tính từ hai cạnh
+            if math.hypot(CORNER-u,CORNER-v)<CORNER*.93: continue
+            x,z=sx*(H-u),sz*(H-v)
+            (flower if i%17==0 else lambda a,b:tuft(a,b,R.uniform(.7,1)))(x,z)
 tag(ST,[('stone',s) for s in STONE]+[('grass',MOSS)]); tag(WO,[('wood',b) for b in BARK]+[('grass',MOSS)]); tag(CA,'leaf')
-export_props(out,((ST,'stone'),(WO,'wood'),(CA,'canopy'),(LE,'leaves'),(GR,'grass')),shade=(ST,WO,CA,LE))
+export_props(out,((ST,'stone'),(WO,'wood'),(CA,'canopy'),(LE,'leaves'),(GR,'grass')),shade=(ST,WO,CA,LE),contact=True)

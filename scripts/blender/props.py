@@ -1,5 +1,5 @@
 """Dựng cột, bia, đèn đá, tường, nhà cửa (buildings.py), rừng trúc, đá núi và cỏ, rồi xuất props.glb và shadow.jpg
-(bóng nắng bake sẵn của mọi vật đứng yên). Tham số cuối: thư mục ra."""
+(bóng nắng bake sẵn của mọi vật đứng yên). Cỏ thấp, hoa dọc chân tường, chân cột và bóng chân vật cho sân Hậu sơn. Tham số cuối: thư mục ra."""
 import bpy, sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
@@ -103,6 +103,20 @@ nature.GR=GR; nature.REED=[lin(h) for h in ('#5c8f4e','#6fa05a','#4d7f48')]
 for cx,cz,r in ((-10.6,-2.6,1.4),(11,-3.2,1.3),(-3.8,-10.2,1.3),(4.6,-10.8,1.1),(-10.2,9.8,1.4),(4.4,9.6,1.2),(12.2,6.4,1.4),(-13,4,1.2),(.6,13.4,1.3)):
     for _ in range(int(r*r*50)):
         a,d=nature.R.uniform(0,6.28),r*math.sqrt(nature.R.random()); nature.reed(cx+math.cos(a)*d,cz+math.sin(a)*d*.8,1.1-.4*d/r)
+# Cỏ thấp và hoa nhỏ dọc chân tường, chân cột. Đặt sau cùng nên mọi thứ ở trên không đổi chỗ
+FLOWERS=[lin(h) for h in ('#dcd8b8','#d9b84a','#a9a4cf')]
+def flower(x,z):
+    tuft(x,z,k=.45); c=R.choice(FLOWERS)
+    for _ in range(R.randint(3,6)):
+        u,v,y,r=x+R.uniform(-.2,.2),z+R.uniform(-.2,.2),R.uniform(.1,.18),R.uniform(.045,.065)
+        GR.poly([(u+math.cos(i*math.tau/5)*r,y,v-math.sin(i*math.tau/5)*r) for i in range(5)],c)
+for _ in range(330):
+    t=R.uniform(-H+.2,H-.2); e=(H-.1-abs(R.gauss(0,.35)))*R.choice((-1,1)); x,z=(t,e) if R.random()<.5 else (e,t)
+    (flower if R.random()<.12 else lambda a,b:tuft(a,b,k=R.uniform(.5,.8)))(x,z)
+for px,pz,s in ((-7.5,-7,.7),(7.5,-7,.7),(-7.5,7,.7),(7.5,7,.7),(0,-13.5,.95),(-13.5,-11.5,.65),(13.5,-11.5,.65),(-13.5,11.5,.65),(13.5,11.5,.65)):
+    for i in range(14):
+        a,d=R.uniform(0,6.28),s+R.uniform(.05,.55)
+        (flower if i<2 else lambda u,v:tuft(u,v,k=.6))(px+math.cos(a)*d,pz+math.sin(a)*d)
 B_=buildings
 tag(ST,[('stone',A),('stone',B),('stone',C),('stone',B_.TILE),('stone',B_.TILE2),('stone',B_.RIDGE),('leaf',MOSS),('wood',B_.WOOD),('wood',B_.WOOD2),('plaster',B_.WALL),(None,B_.GOLD)])
-export_props(out,((ST,'stone'),(BA,'bamboo'),(LE,'leaves'),(GR,'grass'),(GL,'glow')),shade=(ST,BA,LE,GL))
+export_props(out,((ST,'stone'),(BA,'bamboo'),(LE,'leaves'),(GR,'grass'),(GL,'glow')),shade=(ST,BA,LE,GL),contact=True)

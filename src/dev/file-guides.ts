@@ -1747,6 +1747,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Dáng của từng vân: HEIGHTS.'],
     related: ['src/data/surfaces.ts', 'src/engine/sandbox/surfaceMaterial.ts', 'scripts/browser.mjs'],
   },
+  'scripts/build-ground-art.mjs': {
+    summary: 'Đưa ảnh mặt đất vẽ tay vào sân: cắt vuông, làm liền mép, hoà vành nền đá cổ vào nền cỏ.',
+    tweaks: ['Bán kính nền đá cổ của sân: MEDALLION_RADIUS.'],
+    related: ['src/engine/sandbox/arenaModel.ts', 'src/data/arenas.ts', 'scripts/browser.mjs'],
+  },
   'scripts/render-music.mjs': {
     summary: 'Lệnh npm run music: tạo lại các file nhạc trong public/assets/music/.',
     related: ['scripts/music/render.ts', 'scripts/browser.mjs'],

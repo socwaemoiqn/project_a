@@ -4,7 +4,7 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
-## 0.114.1 - 2026-12-27 23:56 - Sửa lỗi trận Tâm ma
+## 0.120.1 - 2026-12-27 23:56 - Sửa lỗi trận Tâm ma
 
 - [Sửa lỗi] Giữ khoảng cách không còn làm Tâm ma đứng im: ngoài tầm quá 1 giây thì nó chuyển sang đòn khác.
 - [Sửa lỗi] Vòng đỏ của chiêu Tâm ma mượn giữ tới nhịp cuối, không tắt trước lúc mất máu.
@@ -12,16 +12,53 @@ Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt N
 - [Cân bằng] Nửa sau trận, chiêu mượn không còn ra nhanh hơn.
 - [Giao diện] Tên chiêu hiện trên đầu Tâm ma khi nó tung chiêu của người chơi.
 
-## 0.114.0 - 2026-12-27 23:19 - Tâm ma dùng chiêu của ngươi
+## 0.120.0 - 2026-12-27 23:19 - Tâm ma dùng chiêu của ngươi
 
 - [Tính năng] Bóng Tâm ma tung lại chính các chiêu của người chơi, có cảnh báo: hai chiêu đang mang ra nhiều hơn, xen thêm hai chiêu ngẫu nhiên đã mở.
 - [Tính năng] Gồm Nhất Kiếm Trảm, Hoả Xà Thuật, Băng Trùy Thuật, Thanh Đằng Thuật (giữ chân rất ngắn), Trấn Sơn Ấn và Cửu U Trấn Hồn (kéo vào giữa rồi nổ).
 
-## 0.113.0 - 2026-12-27 22:43 - Tâm ma mạnh hơn
+## 0.119.0 - 2026-12-27 22:43 - Tâm ma mạnh hơn
 
 - [Cân bằng] Bóng Tâm ma chạy nhanh gần bằng người chơi, nhiều máu hơn, đòn đau hơn và nghỉ ngắn hơn.
 - [Tính năng] Bóng Tâm ma dịch chuyển tức thời ra sau lưng rồi chém, có vòng cảnh báo trước khi chém.
 - [Tính năng] Từ nửa máu, bóng Tâm ma gọi lôi kiếp xuống chỗ người chơi và dịch chuyển chém liền ba lần.
+
+## 0.118.0 - 2026-12-27 23:35 - Hậu sơn đẹp hơn
+
+- [Giao diện] Hậu sơn: nắng ấm hơn, bóng ngả lam, có bóng mây trôi và vũng nước kiểu mới. Mặt sân đá có rêu, cỏ kẽ đá và lá rụng; cỏ, hoa mọc dọc chân tường và chân cột. Va chạm giữ nguyên.
+
+## 0.117.2 - 2026-12-27 23:40 - Sửa mảng đen trên đá ở các sân khác
+
+- [Sửa lỗi] Hậu sơn, Linh Mạch Cổ Đàm và thôn: đá và mái ngói không còn bị phủ mảng đen.
+
+## 0.117.1 - 2026-12-27 23:02 - Sửa bóng mây thành hình vuông
+
+- [Sửa lỗi] Rừng gần thôn: bóng mây không còn hiện thành các mảng vuông cạnh sắc trên một số máy.
+
+## 0.117.0 - 2026-12-27 23:05 - Sân Rừng gần thôn bớt vuông
+
+- [Giao diện] Rừng gần thôn: hàng đá và bụi quanh sân lượn tự nhiên, cỏ nền tràn ra ngoài mép, bốn góc bo bằng cỏ và hoa. Khu đi lại và va chạm giữ nguyên.
+
+## 0.116.0 - 2026-12-27 22:40 - Vũng nước mới ở Rừng gần thôn
+
+- [Giao diện] Rừng gần thôn: vũng nước có bờ đất ướt, viền bọt, màu sâu dần và vân sáng lăn tăn. Trúng sét vẫn loé sáng như cũ.
+
+## 0.115.0 - 2026-12-27 22:10 - Cỏ bám đất, đá phủ rêu
+
+- [Giao diện] Rừng gần thôn: gốc cỏ cùng màu mặt đất, thêm cỏ thấp và hoa dại ở viền trảng và chân đá, rêu phủ mặt trên của đá.
+
+## 0.114.0 - 2026-12-27 21:55 - Rừng gần thôn có mặt đất vẽ tay
+
+- [Giao diện] Rừng gần thôn: nền cỏ và nền đá cổ giữa sân được vẽ tay, hợp nét với nhân vật.
+
+## 0.113.0 - 2026-12-27 21:45 - Đá và cây bám đất
+
+- [Giao diện] Rừng gần thôn: có quầng tối mềm quanh chân đá, gốc cây, thân cây đổ và bờ trảng.
+- [Công cụ dev] `scripts/build-ground-art.mjs` đưa ảnh mặt đất vẽ tay vào sân.
+
+## 0.112.1 - 2026-12-27 21:30 - Rừng gần thôn có nắng ấm và bóng mây
+
+- [Giao diện] Rừng gần thôn: nắng ấm hơn, bóng của đá và cây ngả lam, bóng mây trôi chậm qua sân. Nhân vật, quái và chiêu giữ nguyên màu.
 
 ## 0.112.0 - 2026-12-27 21:40 - Bản thử trận Tâm ma
 

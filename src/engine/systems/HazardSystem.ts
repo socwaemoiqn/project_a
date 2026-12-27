@@ -1,5 +1,5 @@
 /**
- * @file Tác dụng của môi trường lên trận đánh: thùng dầu nổ, vũng nước dẫn sét, linh tuyền hồi máu, cây đổ đè quái rồi chặn đường.
+ * @file Tác dụng của môi trường lên trận đánh: thùng dầu nổ, vũng nước dẫn sét, linh tuyền hồi máu, cây đổ đè quái rồi chặn đường. Vũng nước có hai kiểu vẽ, sân chọn bằng `look.paintedWater`.
  * `EnvironmentSystem` gọi khi vật vỡ hoặc khi sét đánh; sát thương đi qua `CombatSystem.hurt` với nguồn `environment`. Số liệu ở `HAZARDS`, `PROPS` trong src/data/environment.ts.
  */
 import * as THREE from 'three';
@@ -58,7 +58,10 @@ interface Spring {
 export class HazardSystem implements GameSystem {
   readonly group = new THREE.Group();
   private readonly explosions: ExplosionArt;
-  private readonly water = new GroundDiscs('puddles', MAX_PUDDLES, WATER, false, FLOOR);
+  private readonly plainWater = new GroundDiscs('puddles', MAX_PUDDLES, WATER, false, FLOOR);
+  private readonly paintedWater = new GroundDiscs('puddles-painted', MAX_PUDDLES, PAINTED_WATER, false, FLOOR);
+  /** Hình vũng nước của sân đang đứng, theo `look.paintedWater`. */
+  private water = this.plainWater;
   private readonly pool = new GroundDiscs('springs', MAX_SPRINGS, SPRING, false, FLOOR + 0.06);
   private readonly glow = new GlowBatch('spring-glow', paintHalo(), MAX_SPRINGS * SPARKLE.count);
   private puddles: Puddle[] = [];
@@ -76,12 +79,14 @@ export class HazardSystem implements GameSystem {
     this.explosions = new ExplosionArt(() => (seed = (seed * 16807) % 2147483647) / 2147483647);
     this.group.name = 'hazards';
     // Nước nằm dưới mọi vùng cảnh báo.
-    this.water.mesh.renderOrder = this.pool.mesh.renderOrder = -1;
-    this.group.add(this.water.mesh, this.pool.mesh, this.glow.mesh, this.explosions.mesh);
+    this.plainWater.mesh.renderOrder = this.paintedWater.mesh.renderOrder = this.pool.mesh.renderOrder = -1;
+    this.group.add(this.plainWater.mesh, this.paintedWater.mesh, this.pool.mesh, this.glow.mesh, this.explosions.mesh);
   }
 
   /** Dựng lại vũng nước và linh tuyền của sân. */
-  populate({ pools = [], props = [] }: ArenaDefinition): void {
+  populate({ pools = [], props = [], look }: ArenaDefinition): void {
+    this.water.clear();
+    this.water = look?.paintedWater ? this.paintedWater : this.plainWater;
     this.puddles = pools.map(([x, z, radius]) => ({ x, z, radius, life: Infinity, shock: 0 }));
     this.springs = props.filter(([id]) => id === 'spring').map(([, x, z]) => ({ x, z, charge: 1, isDry: false }));
     this.explosions.clear();
@@ -265,6 +270,37 @@ const WATER = /* glsl */ `
   float vein = abs(noise(vWorld * 3.4 + floor(uTime * 16.0) * 3.7) - 0.5);
   float arc = smoothstep(0.05, 0.0, vein) * state.y;
   color = mix(color, mix(vColor, vec3(1.0), 0.55), max(arc, state.y * 0.25));
+  a = max(a, inside * arc);
+`;
+
+/**
+ * Vũng nước vẽ tay: bờ đất ướt, nước sâu dần theo từng mảng màu, viền bọt đứt quãng, vân sáng dưới đáy và vệt trời phản
+ * chiếu. Lúc dẫn điện vẫn là tia tím như `WATER`.
+ */
+const PAINTED_WATER = /* glsl */ `
+  float edge = 0.82 - noise(p * 1.8 + vColor.r + vWorld * 0.35) * 0.3 + noise(p * 4.5) * 0.06;
+  float inside = smoothstep(edge, edge - 0.025, r);
+  float bank = smoothstep(edge + 0.17, edge + 0.03, r + noise(vWorld * 7.0) * 0.05);
+  float depth = clamp((edge - r) / 0.55, 0.0, 1.0);
+  // Ba mảng màu mép mềm, như tô bằng cọ.
+  float wash = depth + (noise(vWorld * 2.6) - 0.5) * 0.25;
+  vec3 water = mix(vec3(0.105, 0.19, 0.115), vec3(0.035, 0.125, 0.12), smoothstep(0.16, 0.3, wash));
+  water = mix(water, vec3(0.012, 0.062, 0.088), smoothstep(0.5, 0.68, wash));
+  vec2 flow = vWorld * 2.4 + vec2(noise(vWorld * 1.7 + uTime * 0.25), noise(vWorld * 1.7 - uTime * 0.2)) * 1.6;
+  float caustic = smoothstep(0.09, 0.0, abs(noise(flow) - 0.5)) * (1.0 - depth * 0.7);
+  water += vec3(0.16, 0.3, 0.2) * caustic * 0.55;
+  float sky = smoothstep(0.62, 0.78, noise(vec2(vWorld.x * 1.1 + uTime * 0.12, vWorld.y * 3.2)));
+  water += vec3(0.13, 0.23, 0.3) * sky * depth;
+  float glint = smoothstep(0.83, 0.93, noise(vWorld * vec2(5.0, 11.0) + vec2(uTime * 0.6, 0.0)));
+  water += vec3(0.6, 0.75, 0.7) * glint * 0.5;
+  float broken = smoothstep(0.3, 0.6, noise(vWorld * 4.0 + uTime * 0.3));
+  float foam = smoothstep(0.045, 0.012, abs(r - edge + 0.035 + sin(uTime * 1.4 + angle * 3.0) * 0.008)) * (0.25 + 0.75 * broken);
+  water = mix(water, vec3(0.45, 0.56, 0.42), foam * 0.85);
+  color = mix(vec3(0.045, 0.036, 0.016), water, inside);
+  a = max(inside * mix(0.82, 0.93, depth), bank * 0.55) * state.x;
+  float vein = abs(noise(vWorld * 3.4 + floor(uTime * 16.0) * 3.7) - 0.5);
+  float arc = smoothstep(0.05, 0.0, vein) * state.y;
+  color = mix(color, mix(vColor, vec3(1.0), 0.55), max(arc, state.y * 0.3) * inside);
   a = max(a, inside * arc);
 `;
 

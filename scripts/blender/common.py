@@ -92,8 +92,9 @@ AREA=84   # cạnh vùng bóng phủ, phải bằng SHADOW_AREA trong arenaModel
 SUN=(-5,10,5.5)   # hướng nắng mặc định, phải bằng sun.from của sân trong arenas.ts
 def cpu(sc,samples):
     sc.render.engine='CYCLES'; sc.cycles.device='CPU'; sc.cycles.samples=samples; sc.render.threads_mode='FIXED'; sc.render.threads=8
-def export_props(out, parts, shade, SUN=SUN, mask=None):
-    """Xuất props.glb từ các cặp (mesh, tên), rồi chụp bóng nắng của các mesh trong `shade` thành shadow.jpg."""
+def export_props(out, parts, shade, SUN=SUN, mask=None, contact=False):
+    """Xuất props.glb từ các cặp (mesh, tên), rồi chụp bóng nắng của các mesh trong `shade` thành shadow.jpg.
+    contact: thêm quầng tối mềm quanh chân mọi vật trong `shade`."""
     for m,n in parts: m.make(n,material(n))
     bpy.ops.export_scene.gltf(filepath=os.path.join(out,'props.glb'),export_format='GLB',export_vertex_color='ACTIVE',export_yup=True,export_texcoords=False,export_normals=False,export_meshopt_compression_enable=True)
     # Bóng nắng: ép mọi đỉnh xuống sàn theo hướng nắng rồi chụp từ trên xuống, trắng là bóng
@@ -102,7 +103,29 @@ def export_props(out, parts, shade, SUN=SUN, mask=None):
     for m in shade:
         n=len(flat.v); flat.v+=[(x-h*SUN[0]/SUN[1],y+h*SUN[2]/SUN[1],0) for x,y,h in m.v]; flat.f+=[tuple(n+i for i in f) for f in m.f]; flat.c+=[(1,1,1,1)]*len(m.c)
     shoot(out,'shadow.jpg',flat,2048,2.5)
+    if contact: add_contact(os.path.join(out,'shadow.jpg'),shade)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,'props.blend')); print('GLB',os.path.getsize(os.path.join(out,'props.glb')))
+def add_contact(path, meshes, low=.3, spread=.32, strength=.95):
+    """Bóng tiếp xúc: đánh dấu hình chiếu của mọi mặt chạm thấp hơn `low`, làm nhoè cỡ `spread`, rồi gộp vào ảnh bóng
+    (lấy chỗ đậm hơn). Ảnh bóng: trắng là tối, hàng đầu của `pixels` là phía nam (z dương)."""
+    import numpy as np
+    img=bpy.data.images.load(path); size=img.size[0]; px=np.empty(size*size*4,np.float32); img.pixels.foreach_get(px)
+    shadow=px.reshape(size,size,4)[:,:,0].copy(); mask=np.zeros((size,size),np.float32); scale=size/AREA
+    def to_px(v): return ((v[0]+AREA/2)*scale, (v[1]+AREA/2)*scale)   # v là đỉnh Blender: (x, -z, cao)
+    for m in meshes:
+        for f in m.f:
+            if min(m.v[i][2] for i in f)>low: continue
+            p=np.array([to_px(m.v[i]) for i in f],np.float32)
+            for i in range(1,len(p)-1):
+                a,b,c=p[0],p[i],p[i+1]; n=int(max(np.ptp([a,b,c],axis=0).max(),1))+2
+                u,v=np.meshgrid(np.linspace(0,1,n),np.linspace(0,1,n)); keep=u+v<=1
+                q=a+u[keep][:,None]*(b-a)+v[keep][:,None]*(c-a); ix=q.astype(int); ok=((ix>=0)&(ix<size)).all(axis=1)
+                mask[ix[ok,1],ix[ok,0]]=1
+    sigma=spread*scale; r=int(sigma*3); k=np.exp(-.5*(np.arange(-r,r+1)/sigma)**2); k/=k.sum()
+    for axis in (0,1): mask=np.apply_along_axis(lambda line: np.convolve(line,k,'same'),axis,mask)
+    soft=np.clip(mask*1.7,0,1)*strength
+    px=px.reshape(size,size,4); px[:,:,:3]=np.maximum(shadow,soft)[:,:,None]; img.pixels.foreach_set(px.ravel())
+    img.file_format='JPEG'; img.filepath_raw=path; img.save(quality=85)
 def shoot(out, file, flat, size, blur):
     """Chụp một mesh phẳng từ trên xuống thành ảnh xám, sáng bằng đúng màu đỉnh. blur là độ rộng bộ lọc, tính bằng pixel."""
     for o in list(bpy.data.objects): o.hide_render=True
