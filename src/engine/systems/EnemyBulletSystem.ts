@@ -55,6 +55,8 @@ class EnemyBullet extends Projectile {
   ownerLife = 0;
   /** Thuộc một loạt phủ rộng, xem `isThreatening`. */
   isWide = false;
+  /** Trúng thì người chơi dính độc. */
+  poisons = false;
   /** Đã bị đỡ hoàn hảo và đang bay ngược về: chỉ trúng quái, không trúng người chơi. */
   isReflected = false;
 }
@@ -120,6 +122,7 @@ export class EnemyBulletSystem implements GameSystem {
     bullet.owner = owner;
     bullet.ownerLife = owner?.life ?? 0;
     bullet.isWide = isWide;
+    bullet.poisons = shape.kind === 'bolt' && shape.poisons === true;
     bullet.isReflected = false;
     bullet.launch(x + Math.cos(angle) * startRadius, FLY_HEIGHT, z + Math.sin(angle) * startRadius, angle, damage, shot);
   }

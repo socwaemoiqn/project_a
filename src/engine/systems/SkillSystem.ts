@@ -46,6 +46,11 @@ export class SkillSystem implements GameSystem {
     for (const { behavior } of this.entries) behavior.reset();
   }
 
+  /** Cất những gì của riêng một kỹ năng, trước khi đổi cấp của nó giữa trận. */
+  restart(id: SkillId): void {
+    this.behaviors[id].reset();
+  }
+
   /** Phần hồi chiêu còn lại, 0..1. */
   cooldownRatio(id: SkillId): number {
     return this.behaviors[id].cooldownRatio;

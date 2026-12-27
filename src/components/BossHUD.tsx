@@ -1,11 +1,14 @@
 /**
- * @file Phần HUD của boss: chữ cảnh báo giáng lâm, thanh máu, vạch đánh dấu từng giai đoạn, chữ báo nổi giận và nhãn miễn nhiễm.
+ * @file Phần HUD của boss: chữ cảnh báo giáng lâm, thanh máu, vạch đánh dấu từng giai đoạn, chữ báo nổi giận, hệ của boss, hiệu ứng boss đang dính (`BossAfflictions`) và nhãn miễn nhiễm.
  * Nghe `boss:warning`, `boss:change`, `boss:immune` và `telemetry` từ engine. Kiểu dáng nằm ở nhóm `.boss-*` trong global.css.
  */
 import { useEffect, useRef, useState } from 'react';
+import { isImmuneTo, isUsedByPlayer } from '../data/elements';
 import type { BossId } from '../data/enemies';
 import type { Strings } from '../data/locale';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
+import { BossAfflictions } from './BossAfflictions';
+import { FoeElements } from './ElementBadge';
 
 interface BossHUDProps {
   bus: EventBus;
@@ -70,7 +73,11 @@ export function BossHUD({ bus, strings }: BossHUDProps) {
             {boss.phaseMarks.slice(phase).map((mark) => <i key={mark} className="boss-mark" style={{ left: `${mark * 100}%` }} />)}
             <span ref={text} className="xp-text" />
           </div>
-          {boss.immunities.map((element) => (
+          <div className="boss-status">
+            <FoeElements elements={boss.elements} strings={strings} />
+            <BossAfflictions bus={bus} strings={strings} />
+          </div>
+          {boss.elements.filter((element) => isUsedByPlayer(element) && isImmuneTo(element, { rank: 'boss', elements: boss.elements })).map((element) => (
             <p key={`${element}-${blocks}`} className="boss-immunity" data-hit={blocks > 0}>{strings.immunities[element]}</p>
           ))}
         </section>

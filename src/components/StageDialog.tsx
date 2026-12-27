@@ -12,6 +12,7 @@ import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
 import type { EnemyPortraits } from '../engine/entities/enemyPortraits';
 import { Dialog } from './Dialog';
+import { ElementSign, FoeElements } from './ElementBadge';
 import { formatTime } from './formatTime';
 import { LoadoutDialog } from './LoadoutDialog';
 import { describeMilestone } from './milestoneText';
@@ -152,6 +153,7 @@ function StageInfo({ bus, stage, strings, kit: { stages: open, unlocked } }: { b
         <figcaption>
           <b>{hero.name}</b>{hero.kind !== 'minion' && <small>{strings.foeKinds[hero.kind]}</small>}
           <p>{hero.text}</p>
+          <FoeElements elements={hero.elements} strings={strings} />
         </figcaption>
       </figure>
       <ul className="foe-list" onPointerLeave={() => setLooked(null)}>
@@ -159,6 +161,7 @@ function StageInfo({ bus, stage, strings, kit: { stages: open, unlocked } }: { b
           <li key={foe.key} data-kind={foe.kind}>
             <button type="button" aria-label={`${foe.name}. ${foe.text}`} data-looked={foe === hero || undefined} onPointerEnter={() => setLooked(foe.key)} onFocus={() => setLooked(foe.key)} onBlur={() => setLooked(null)}>
               {portraits && <img src={imageOf(foe)} alt="" />}
+              <span className="foe-signs">{foe.elements.map((element) => <ElementSign key={element} element={element} strings={strings} />)}</span>
             </button>
           </li>
         ))}

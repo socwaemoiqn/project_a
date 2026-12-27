@@ -5,7 +5,8 @@
  */
 import * as THREE from 'three';
 import type { ArenaDefinition } from '../../data/arenas';
-import { GROUND_MARKS, HAZARDS, IMPULSES, LITTER, PROP_RESPAWN, PROPS, type CritterSound, type Foliage, type HazardDamage, type PropSound } from '../../data/environment';
+import { GROUND_MARKS, IMPULSES, LITTER, PROP_RESPAWN, PROPS, type CritterSound, type Foliage, type HazardDamage, type PropSound } from '../../data/environment';
+import { ELEMENT_OF } from '../../data/elements';
 import type { DamageSource } from '../../data/skills';
 import type { CharacterController } from '../character/CharacterController';
 import type { ObjectPool } from '../core/ObjectPool';
@@ -149,11 +150,11 @@ export class EnvironmentSystem implements GameSystem {
     }
   }
 
-  /** Một chiêu vừa đánh xuống sàn: để lại dấu nếu có trong `GROUND_MARKS`, và truyền điện nếu là sét. */
+  /** Một chiêu vừa đánh xuống sàn: để lại dấu nếu có trong `GROUND_MARKS`, và truyền điện nếu là hệ Lôi. */
   mark(x: number, z: number, radius: number, source: DamageSource): void {
     const mark = GROUND_MARKS[source];
     if (mark) this.marks.add(x, z, radius, mark);
-    if (HAZARDS.conductive.includes(source)) this.context.hazards().conduct(x, z, radius);
+    if (ELEMENT_OF[source] === 'lightning') this.context.hazards().conduct(x, z, radius);
   }
 
   /** Lực mạnh: cắt cỏ cao thành cỏ vụn, hất lá khô, thổi dạt đom đóm. */

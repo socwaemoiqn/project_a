@@ -12,7 +12,7 @@ Cập nhật: 2026-12-26. Đây là mục lục và thứ tự làm. Mỗi phase
 | [6](phase-06-boss-giai-doan-2-tinh-anh.md) | Boss giai đoạn 2, tinh anh, rương thưởng, Phản đạn, Thẻ Nghịch Thiên, hình boss mới | Lớn | 5B | Xong. Đợt 1 (boss giai đoạn 2, Phản đạn) ở bản 0.32.0, đợt 2 (tinh anh, rương) ở bản 0.33.0, đợt 3 (Thẻ Nghịch Thiên) ở bản 0.35.0. Hình boss mới ở bản 0.37.0, tuyệt kỹ của boss ở bản 0.38.0 và 0.41.0 |
 | [6B](phase-06b-kho-ky-nang.md) | Kho kỹ năng mở dần, chọn bộ kỹ năng trước màn, chiêu mới từng đợt | Lớn | 6 | Đang làm. Xong chọn hai chiêu cho E và R cùng bảy chiêu mới (0.47.0 đến 0.49.0), bốn ô mỗi ván (0.50.0), kho mở dần và chọn 6 kỹ năng thường trước màn (0.52.0). Còn Tàn Dạ, Lưu Nguyệt, tách chiêu theo kiểu, và Cơ Duyên (14 thẻ đổi lối chơi mỗi trận, đã duyệt thiết kế, chưa làm) |
 | [6C](phase-06c-choi-lai.md) | Chơi lại nhiều lần: sự kiện giữa trận, nhiệm vụ nhỏ, cơ chế chiến đấu mới, dị tượng, thử thách, độ khó Thiên Kiếp, thử thách hằng ngày, vô tận | Lớn | Cơ Duyên (6B) | Chưa làm. Đợt 1 là khung sự kiện, hai sự kiện đầu và né hoàn hảo, làm sau Cơ Duyên |
-| [6D](phase-06d-ngu-hanh.md) | Ngũ hành: mỗi chiêu một hệ, mỗi hệ một hiệu ứng bất lợi, khắc chế nhẹ | Vừa | Đợt 1 của 9A | Chưa làm. Đã đồng ý hướng đi, còn bàn rủi ro và con số trước khi sửa code |
+| [6D](phase-06d-ngu-hanh.md) | Ngũ hành: mỗi chiêu một hệ, mỗi hệ một hiệu ứng bất lợi, khắc chế nhẹ | Vừa | Đợt 1 của 9A | Đợt 1 và 2 xong ở 0.92.0 tới 0.94.0, chờ người dùng xem. Còn đợt 3 |
 | [8](phase-08-chon-map-loading.md) | Chọn map, thông tin map, màn hình loading, cảnh boss xuất hiện | Lớn | 5, 6 | Đã xong. Đợt 1 (sân thành dữ liệu, quái theo màn) ở bản 0.53.1, đợt 2 (map rừng, thứ tự mở map) ở bản 0.54.0, đợt 3 (chọn map, loading, cảnh boss) ở bản 0.55.0 |
 | [8B](phase-08b-chuong-1-ban-nho.md) | Bản nhỏ của Chương 1 để thử xem có vui không | Vừa | 8 | Đã làm ở bản 0.57.0, kèm thôn 64 x 64 và phim mở đầu có lồng tiếng. Chờ người dùng chơi thử và trả lời ba câu cuối file |
 | [8C](phase-08c-do-hoa.md) | Đại tu đồ hoạ: ánh sáng, chất liệu, nước, đèn, hạt | Lớn | 8, 8B | Xong. Đợt 1 (ánh sáng, hai mức đồ hoạ) ở bản 0.58.0, đợt 2 (thôn) ở bản 0.59.0, thôn ban đêm ở bản 0.60.0. Đợt 3 (sân đấu, chỉ đường) ở bản 0.61.0 |
@@ -34,8 +34,8 @@ Cập nhật: 2026-12-26. Đây là mục lục và thứ tự làm. Mỗi phase
 1. Xong ở bản 0.84.0. Chiêu và dọn code: xoá Kiếm Tu và Pháp Tu ([9A](phase-09a-tien-tu-luyen.md), mục 6), Bất Khuất Quyền ([6B](phase-06b-kho-ky-nang.md), mục 4C), Nhất Kiếm Trảm thay ở phím E rồi khoá Giáng Long Chưởng (6B, mục 4B).
 2. (Xong ở 0.87.0) Đợt 1 của Phase 9A: tiền, tu luyện (mục 1 đến 4) và thôn bản tối thiểu (mục 3B: phím C, nút Về thôn, truyền tống trận, Luyện tập chỉ để thử). Kèm việc đổi cách mở Tịch Diệt Chỉ ([6B](phase-06b-kho-ky-nang.md), mục 4B).
    **Chen vào trước Ngũ hành,** người dùng chốt ngày 2026-12-26: ải thật của Thanh Mộc Giao Long, tách từ đợt 5. Hình sân đã dựng, kịch bản phim đã viết, cả hai chờ duyệt ([kịch bản ải](kich-ban-chuong-1.md), [phim](phim-giao-long.md)).
-3. Ngũ hành đợt 1: khung hiệu ứng, thử với Hỏa và Thủy ([6D](phase-06d-ngu-hanh.md)).
-4. Ngũ hành đợt 2: đủ các hệ, khắc chế, miễn nhiễm.
+3. (Xong ở 0.92.0, phần hiển thị và Phòng thử ở 0.93.0, chờ người dùng chơi thử) Ngũ hành đợt 1: khung hiệu ứng, thử với Hỏa và Thủy ([6D](phase-06d-ngu-hanh.md)).
+4. (Xong ở 0.94.0, chờ người dùng xem) Ngũ hành đợt 2: đủ các hệ, khắc chế, miễn nhiễm.
 5. Các chiêu đầu game còn lại, rồi mới ẩn chiêu cũ (6B, mục 4B).
 6. Bản thử trận Tâm ma, người dùng chơi thử (9A, mục 4B).
 7. Nơi bế quan, linh dược, Trúc Cơ Đan và đột phá bốn phẩm (9A, mục 4B).

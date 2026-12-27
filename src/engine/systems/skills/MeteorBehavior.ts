@@ -44,7 +44,7 @@ export class MeteorBehavior extends SkillBehavior<MeteorLevel, MeteorSkill> {
   private readonly around: CombatTarget[] = [];
   /** Các cầu lửa đã chọn chỗ trong lượt này. */
   private readonly volley: Meteor[] = [];
-  private readonly explosion: Blast = { x: 0, z: 0, radius: 0, damage: 0, knockback: 0 };
+  private readonly explosion: Blast = { x: 0, z: 0, radius: 0, damage: 0, knockback: 0, noAffliction: false };
 
   constructor(id: SkillId, skill: MeteorSkill, context: SkillBehaviorContext) {
     super(id, skill, context);
@@ -133,19 +133,21 @@ export class MeteorBehavior extends SkillBehavior<MeteorLevel, MeteorSkill> {
     meteor.tick -= dt;
     if (meteor.tick <= 0) {
       meteor.tick += burnInterval;
-      this.hurtAround(meteor, meteor.burn, 0);
+      // Chỉ cú nổ làm quái bén lửa. Vùng cháy đã đốt theo nhịp rồi, không tính hai lần.
+      this.hurtAround(meteor, meteor.burn, 0, true);
     }
     this.art.addFire(meteor.x, meteor.z, meteor.radius, burnt, meteor.age - fallTime, meteor.color);
     return false;
   }
 
-  private hurtAround({ x, z, radius, color }: Meteor, damage: number, knockback: number): void {
+  private hurtAround({ x, z, radius, color }: Meteor, damage: number, knockback: number, noAffliction = false): void {
     const { explosion } = this;
     explosion.x = x;
     explosion.z = z;
     explosion.radius = radius;
     explosion.damage = damage;
     explosion.knockback = knockback;
+    explosion.noAffliction = noAffliction;
     this.context.combat.blast(explosion, color, this.id, 'auto');
   }
 }

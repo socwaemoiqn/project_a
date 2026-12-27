@@ -215,6 +215,12 @@ export class PlayerActions implements GameSystem {
     }
   }
 
+  /** Độc vừa làm mất máu một nhịp. */
+  poisonTick(): void {
+    const { player: { position }, vfx } = this.context;
+    vfx.sparkBurst(position.x, 1.1, position.z + 0.2, 0, 4, 0x8fe35a);
+  }
+
   death(): void {
     const { player: { position, preset }, vfx, audio, shake } = this.context;
     vfx.sparkBurst(position.x, 1, position.z, 0, 40, preset.guardColor);

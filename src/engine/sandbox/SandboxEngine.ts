@@ -3,6 +3,7 @@
  * `GameCanvas` tạo và dispose lớp này. Hệ thống gameplay mới thêm vào danh sách `systems`.
  */
 import * as THREE from 'three';
+import type { AfflictionKind } from '../../data/afflictions';
 import { ARENAS, type ArenaDefinition } from '../../data/arenas';
 import type { CameraSettings } from '../../data/cameraConfig';
 import { DASH, TIME_SCALE, TRAINING_DUMMY } from '../../data/characterConfig';
@@ -33,6 +34,7 @@ import { Enemy } from '../entities/Enemy';
 import { enemySpriteTasks, registerEnemyArt } from '../entities/enemyArt';
 import { drawEnemyPortraits } from '../entities/enemyPortraits';
 import { EnemyRenderer } from '../entities/EnemyRenderer';
+import { AfflictionSystem } from '../systems/AfflictionSystem';
 import { BaguaSystem } from '../systems/BaguaSystem';
 import { BossBarrierSystem } from '../systems/BossBarrierSystem';
 import { BossSystem } from '../systems/BossSystem';
@@ -74,6 +76,7 @@ import { SkyMood } from './SkyMood';
 import { connectRunFeedback } from './runFeedback';
 import { loadChoice, RunFlow } from './RunFlow';
 import { StoryFlow } from './StoryFlow';
+import { TestRoom } from './TestRoom';
 import { TrainingDummy, type DummyAttack } from './TrainingDummy';
 import { CHANNEL_SECONDS, VFXManager } from './VFXManager';
 import { VillageScene } from './VillageScene';
@@ -87,6 +90,8 @@ const HIT_STOP_SCALE = 0.05;
 const MENU_WARM_UP = 2;
 /** Khi sân đứng yên thì chỉ vẽ lại mỗi chừng này giây, để ảnh tải xong muộn vẫn hiện ra. */
 const FROZEN_RENDER_INTERVAL = 0.5;
+/** Độ cao của chữ báo đóng băng, theo bán kính con quái. */
+const ICED_WORD_HEIGHT = { base: 0.9, perRadius: 2 } as const;
 const DUMMY_SPAWN = { x: 3.6, z: 0 } as const;
 /** Cạnh ô của lưới tìm hàng xóm, bằng đường kính của quái cỡ vừa. */
 const GRID_CELL = ENEMIES.yeu_lang.radius * 2;
@@ -152,6 +157,8 @@ export class SandboxEngine {
   private readonly intro: BossIntro;
   private readonly village = new VillageScene();
   private readonly story: StoryFlow;
+  /** Phòng thử, chỉ có khi chạy trên máy. Bản đưa lên web không có nó. */
+  private readonly testRoom: TestRoom | null;
   /**
    * Mọi hệ thống gameplay, theo thứ tự chạy trong một frame. Thứ tự có ý nghĩa: `SpawnSystem` dựng lưới tìm hàng xóm
    * cho các hệ thống sau, và mọi đòn phải xong trước khi xét nhặt đồ. Hệ thống mới chỉ cần thêm vào đây.
@@ -172,6 +179,10 @@ export class SandboxEngine {
   private telemetryTime = 0;
   /** Gửi kèm `telemetry`, cập nhật tại chỗ. */
   private readonly skillCooldowns: Record<SkillId, number> = fillRecord(SKILL_IDS, 0);
+  /** Dùng lại mỗi lần gửi `telemetry`. */
+  private readonly bossAfflictions: Record<AfflictionKind, { stacks: number; strength: number }> = {
+    burn: { stacks: 0, strength: 0 }, poison: { stacks: 0, strength: 0 }, chill: { stacks: 0, strength: 0 }, sunder: { stacks: 0, strength: 0 }, stun: { stacks: 0, strength: 0 },
+  };
   private readonly specialCooldowns: Record<SpecialSkillId, number> = fillRecord(SPECIAL_SKILL_IDS, 0);
   private readonly specialCooldownRatios: Record<SpecialSkillId, number> = fillRecord(SPECIAL_SKILL_IDS, 0);
   private telemetryFrames = 0;
@@ -183,6 +194,7 @@ export class SandboxEngine {
   private isDisposed = false;
   private isCompiled = false;
   private readonly weaponTip = new THREE.Vector3();
+  private readonly labelPoint = new THREE.Vector3();
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -231,6 +243,10 @@ export class SandboxEngine {
       onComboChange: (count) => bus.emit('combo:change', { count }),
       onHpChange: (hp, maxHp) => bus.emit('hp:change', { hp, maxHp }),
       onHit: (result, hit, damage) => this.actions.hit(result, hit, damage),
+      onPoison: (event) => {
+        if (event === 'tick') this.actions.poisonTick();
+        else bus.emit('player:poison', { isPoisoned: event === 'start' });
+      },
       onGuardBreak: () => this.actions.guardBreak(),
       onDeath: () => this.onPlayerDeath(),
     }, this.stats, (id) => this.upgrades.isUnlocked(id));
@@ -270,7 +286,7 @@ export class SandboxEngine {
       hazards: () => this.hazards,
     });
     this.items = new ItemSystem({ player, arena, pickups: this.pickups, vfx, numbers, events });
-    this.combat = new CombatSystem({ player, enemies, grid, vfx, numbers, events, horde, environment: this.environment, onImmune: (_, element) => bus.emit('boss:immune', { element }) });
+    this.combat = new CombatSystem({ player, enemies, grid, vfx, numbers, events, horde, environment: this.environment, onImmune: (_, element) => bus.emit('boss:immune', { element }), onIced: (enemy) => this.showIced(enemy) });
     this.hazards = new HazardSystem({ player, combat: this.combat, vfx, numbers, shake, playSound: (name) => audio.play(name) });
     this.skills = new SkillSystem({
       player, arena, vfx,
@@ -373,7 +389,7 @@ export class SandboxEngine {
       onLoaded: () => this.graphics.compile(this.scene, camera),
     });
     this.systems = [
-      this.barrier, this.spawner, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.serpent, frenzy, this.tribulation, this.bullets, this.combat, this.actions,
+      this.barrier, this.spawner, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.serpent, frenzy, this.tribulation, this.bullets, this.combat, new AfflictionSystem(enemies, this.combat), this.actions,
       this.skills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.environment, this.hazards, this.pickups, this.items, this.chests,
     ];
     this.intro = new BossIntro(bus, () => this.input.clearPresses());
@@ -400,6 +416,18 @@ export class SandboxEngine {
       travel: (destination) => this.loading.requestStart(destination),
       preload: (destination) => this.loading.preload(destination),
     });
+    this.testRoom = import.meta.env.DEV
+      ? new TestRoom({
+        bus, events, player, enemies, arena, difficulty, upgrades,
+        run: this.run,
+        spawner: this.spawner,
+        boss: this.boss,
+        combat: this.combat,
+        skills: this.skills,
+        travel: (id) => this.loading.requestStart(id),
+        setTimeScale: (value) => this.setTimeScale(value),
+      })
+      : null;
     this.loading = new LoadingFlow({
       bus, arena,
       shared: new LoadTracker([...characterSheetTasks(this.assets), ...enemySpriteTasks(this.assets), this.village.load]),
@@ -435,9 +463,12 @@ export class SandboxEngine {
       bus.on('cmd:skills', ({ skills, isPractice }) => this.run.setSkills(skills, isPractice)),
       bus.on('cmd:start', ({ stage: id }) => {
         // Màn còn khoá thì bỏ qua.
-        if (this.run.isOpen(id)) this.story.startStage(id);
+        if (!this.run.isOpen(id)) return;
+        this.testRoom?.leave();
+        this.story.startStage(id);
       }),
       bus.on('cmd:village', () => {
+        this.testRoom?.leave();
         this.setDummy({ isActive: false });
         this.loading.requestStart('village');
       }),
@@ -457,6 +488,7 @@ export class SandboxEngine {
         if (this.run.phase !== 'VILLAGE') this.run.start();
       }),
       bus.on('cmd:menu', () => {
+        this.testRoom?.leave();
         this.setDummy({ isActive: false });
         this.run.openMenu();
       }),
@@ -476,6 +508,7 @@ export class SandboxEngine {
         if (isImmortal) this.run.markAssisted();
         bus.emit('immortal:change', { isImmortal });
       }),
+      ...this.listenToTests(),
       bus.on('cmd:settings', (settings) => this.setSettings(settings)),
       bus.on('cmd:slot', ({ slot }) => this.run.selectSlot(slot)),
       bus.on('cmd:slot-delete', ({ slot }) => this.run.deleteSlot(slot)),
@@ -676,6 +709,20 @@ export class SandboxEngine {
     };
   }
 
+  /** Các lệnh của Phòng thử. Bản đưa lên web không nghe lệnh nào. */
+  private listenToTests(): (() => void)[] {
+    const { bus, testRoom } = this;
+    if (!testRoom) return [];
+    return [
+      bus.on('cmd:test-open', ({ setup }) => testRoom.open(setup)),
+      bus.on('cmd:test-reset', () => testRoom.restart()),
+      bus.on('cmd:test-skill', ({ id, level }) => testRoom.setSkill(id, level)),
+      bus.on('cmd:test-change', (changes) => testRoom.change(changes)),
+      bus.on('cmd:test-release', (group) => testRoom.release(group)),
+      bus.on('cmd:test-clear', () => testRoom.clear()),
+    ];
+  }
+
   /** Nối các sự kiện của ván với những hệ thống cần phản ứng. Âm thanh và hình ảnh nằm ở `runFeedback`. */
   private connectRunEvents(): void {
     const { events, bus, run, audio } = this;
@@ -727,6 +774,7 @@ export class SandboxEngine {
     this.input.updateAim(camera);
     this.player.update(dt, camera);
     if (this.removeDummy) this.separatePlayer();
+    this.testRoom?.update();
     for (const system of this.systems) system.update(dt, this.frameContext);
     this.enemyRenderer.update(dt, this.enemies.active, this.frameContext.billboard);
     this.arena.update(dt, this.player.position);
@@ -784,6 +832,12 @@ export class SandboxEngine {
     this.enemyRenderer.update(dt, this.enemies.active, this.frameContext.billboard);
     this.vfx.update(dt, camera);
     this.numbers.update(dt, camera.quaternion);
+  }
+
+  /** Báo cho UI chỗ hiện chữ "Đóng băng!", ngay trên đầu con quái. */
+  private showIced({ position, radius }: Enemy): void {
+    const { x, y } = this.labelPoint.set(position.x, ICED_WORD_HEIGHT.base + radius * ICED_WORD_HEIGHT.perRadius, position.z).project(this.view.camera);
+    if (Math.abs(x) < 1 && Math.abs(y) < 1) this.bus.emit('enemy:iced', { x: (x + 1) / 2, y: (1 - y) / 2 });
   }
 
   private previewSprite(id: SpriteEffectId): void {
@@ -887,7 +941,7 @@ export class SandboxEngine {
   private emitBoss({ id, maxHp, phaseIndex, currentPhase, definition }: Enemy): void {
     this.bus.emit('boss:change', {
       id: id as BossId, maxHp, phase: phaseIndex, isUltimate: currentPhase?.frenzy !== undefined || currentPhase?.specials?.[0].isUltimate === true,
-      phaseMarks: definition.phases?.map(({ hpRatio }) => hpRatio) ?? [], immunities: definition.immunities ?? [],
+      phaseMarks: definition.phases?.map(({ hpRatio }) => hpRatio) ?? [], elements: definition.elements,
     });
   }
 
@@ -935,6 +989,7 @@ export class SandboxEngine {
     this.bus.emit('boss:intro', null);
     this.bus.emit('village:change', null);
     this.bus.emit('dialogue:change', null);
+    this.bus.emit('test:change', null);
     this.bus.emit('immortal:change', { isImmortal: this.player.isImmortal });
     this.run.emitFlow();
     this.bus.emit('fog:change', { isEnabled: this.view.isFogEnabled });
@@ -951,6 +1006,13 @@ export class SandboxEngine {
       this.specialCooldowns[id] = this.player.cooldownOf(id);
       this.specialCooldownRatios[id] = this.player.cooldownRatioOf(id);
     }
+    const boss = this.boss.current;
+    let kind: AfflictionKind;
+    for (kind in this.bossAfflictions) {
+      const shown = this.bossAfflictions[kind];
+      shown.stacks = boss?.afflictions.stacksOf(kind) ?? 0;
+      shown.strength = boss?.afflictions.strengthOf(kind) ?? 0;
+    }
     this.bus.emit('telemetry', {
       progress: this.player.animator.progress,
       fps: this.telemetryFrames / this.telemetryTime,
@@ -960,7 +1022,8 @@ export class SandboxEngine {
       kills: this.combat.kills,
       stones: this.run.stones,
       stageTime: this.difficulty.time,
-      bossHp: this.boss.current?.currentHp ?? 0,
+      bossHp: boss?.currentHp ?? 0,
+      bossAfflictions: this.bossAfflictions,
       xp: this.upgrades.xp,
       xpNeeded: this.upgrades.xpNeeded,
       specialCooldowns: this.specialCooldowns,

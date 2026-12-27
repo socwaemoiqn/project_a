@@ -238,9 +238,19 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/systems/DragonSystem.ts', 'src/engine/entities/dragonArt.ts'],
   },
   'src/data/elements.ts': {
-    summary: 'Hệ sát thương và nguồn nào thuộc hệ nào. Hiện có lôi hệ, dùng cho nội tại miễn nhiễm của boss rồng.',
-    tweaks: ['Cho một kỹ năng mang hệ: thêm dòng vào ELEMENT_OF.', 'Thêm hệ mới: DAMAGE_ELEMENTS, rồi chữ immunities trong locale.ts.', 'Quái miễn nhiễm hệ nào: immunities trong enemies.json.'],
-    related: ['src/engine/systems/CombatSystem.ts', 'src/data/enemies.ts', 'src/data/skills.ts'],
+    summary: 'Các hệ sát thương, kỹ năng và chiêu nào thuộc hệ nào, hệ nào khắc hệ nào, và ai miễn nhiễm hệ của chính mình.',
+    tweaks: ['Cho một kỹ năng mang hệ: thêm dòng vào ELEMENT_OF.', 'Thêm hệ mới: DAMAGE_ELEMENTS, rồi chữ elements và immunities trong locale.ts, màu trong global.css, biểu tượng trong ElementBadge.tsx.', 'Vòng khắc chế và phần trăm: COUNTERS, COUNTER_DAMAGE.', 'Quái thuộc hệ nào: elements trong enemies.json. Miễn nhiễm tự suy ra ở isImmuneTo.'],
+    related: ['src/data/afflictions.ts', 'src/engine/systems/CombatSystem.ts', 'src/data/enemies.ts', 'src/data/skills.ts'],
+  },
+  'src/data/afflictionIcons.ts': {
+    summary: 'Hình của từng biểu tượng hiệu ứng bất lợi, dùng chung cho biểu tượng trên đầu quái và trên khung thông tin boss.',
+    tweaks: ['Đổi hình hoặc màu một biểu tượng: AFFLICTION_ICONS.'],
+    related: ['src/data/afflictions.ts', 'src/engine/entities/AfflictionMarks.ts', 'src/components/BossAfflictions.tsx'],
+  },
+  'src/data/afflictions.ts': {
+    summary: 'Hiệu ứng bất lợi mà mỗi hệ để lại trên quái: Kim phá giáp, Mộc độc, Thủy làm chậm rồi đóng băng, Hỏa thiêu đốt, Thổ choáng. Kèm độc của quái lên người chơi, cỡ và chỗ đặt biểu tượng cùng hình trên thân.',
+    tweaks: ['Cháy mạnh hay lâu: ratio, seconds của fire trong AFFLICTIONS.', 'Chậm bao nhiêu, mấy lần trúng thì đóng băng, nghỉ bao lâu: slow, stacks, rest của water.', 'Hạng nào bị đóng băng, chậm tối đa bao nhiêu: freeze, maxSlow. Hạng nào bị choáng: seconds của earth. Quái khó dính hiệu ứng hơn: AFFLICTION_RESIST.', 'Phá giáp và độc: metal, wood trong AFFLICTIONS. Trần của mọi thứ làm quái đau hơn: MAX_DAMAGE_TAKEN.', 'Độc của Độc Chu lên người chơi: PLAYER_POISON.', 'Biểu tượng to hay cao: AFFLICTION_MARK.', 'Hình trên thân to, đậm: AFFLICTION_BODY.', 'Chữ "Đóng băng!" dày hay thưa: FROZEN_WORD_GAP.'],
+    related: ['src/data/elements.ts', 'src/engine/entities/Afflictions.ts', 'src/engine/systems/AfflictionSystem.ts', 'src/engine/entities/AfflictionMarks.ts'],
   },
   'src/data/serpentDragon.ts': {
     summary: 'Số liệu của boss Thanh Mộc Giao Long: cỡ rồng, độ uốn, đường bay, động tác ra đòn, hiệu ứng uy áp, tiếng gầm, trời giông, và số đo các phần hình.',
@@ -279,7 +289,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/data/stats.ts': {
     summary: 'Danh sách chỉ số mà tu vi, và sau này là trang bị, thay đổi được, cùng cách khai báo một dòng cộng hoặc nhân.',
-    tweaks: ['Thêm chỉ số: thêm vào StatId, STAT_IDS, STAT_GROUPS và giá trị gốc trong StatSheet.ts.'],
+    tweaks: ['Thêm chỉ số: thêm vào StatId, STAT_IDS, STAT_GROUPS, giá trị gốc ở STAT_BASE.', 'Trần của chỉ số: STAT_CAPS.'],
     related: ['src/engine/systems/StatSheet.ts', 'src/data/upgrades.ts'],
   },
   'src/data/skills.json': {
@@ -326,6 +336,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Góc trên bên trái: nút nhỏ có số version (đọc từ package.json), bấm vào mới mở tắt tiếng, ngôn ngữ và bảng phím. Kèm chữ combo. Trên cảm ứng luôn mở, có thêm máu, linh lực và số liệu của ván.',
     tweaks: ['Mở sẵn hay thu gọn: giá trị đầu của isOpen.', 'Hình dáng nút: .hud-toggle trong global.css.'],
     related: ['src/data/locale.ts', 'src/engine/core/EventBus.ts', 'src/styles/global.css'],
+  },
+  'src/components/BossAfflictions.tsx': {
+    summary: 'Các hiệu ứng bất lợi boss đang dính, kèm số tầng, ở góc phải ngay dưới thanh máu của boss.',
+    tweaks: ['Hiện hiệu ứng nào, thứ tự: SHOWN.', 'Cỡ, chỗ đặt: .boss-afflictions trong global.css.', 'Hình: AFFLICTION_ICONS trong afflictionIcons.ts.'],
+    related: ['src/components/BossHUD.tsx', 'src/data/afflictionIcons.ts', 'src/engine/entities/Afflictions.ts'],
   },
   'src/components/BossHUD.tsx': {
     summary: 'Chữ báo boss giáng lâm và nổi giận, và thanh máu của boss có vạch đổi giai đoạn.',
@@ -598,6 +613,16 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Hình từng nút: PATHS.'],
     related: ['src/components/BattleBar.tsx', 'src/components/ActionPad.tsx'],
   },
+  'src/components/ElementBadge.tsx': {
+    summary: 'Huy hiệu hệ của kỹ năng và quái, dòng mô tả hiệu ứng, và dòng khắc chế, dùng ở thẻ, bảng chọn kỹ năng, bảng chỉ số, bảng Chọn Ải, thanh boss và HUD.',
+    tweaks: ['Kỹ năng thuộc hệ nào: ELEMENT_OF trong elements.ts.', 'Tên hệ và câu mô tả: elements, afflictions trong locale.ts.', 'Màu từng hệ: [data-element] trong global.css.', 'Biểu tượng: PATHS.'],
+    related: ['src/data/elements.ts', 'src/data/afflictions.ts', 'src/components/UpgradeCardBody.tsx', 'src/components/SkillInspector.tsx'],
+  },
+  'src/components/FrozenWords.tsx': {
+    summary: 'Chữ "Đóng băng!" trên đầu quái vừa bị đóng băng.',
+    tweaks: ['Nhiều nhất mấy chữ: MAX_WORDS.', 'Màu, cỡ, thời gian hiện: .frozen-word trong global.css.', 'Hiện dày hay thưa: FROZEN_WORD_GAP trong afflictions.ts.'],
+    related: ['src/engine/systems/CombatSystem.ts', 'src/engine/sandbox/SandboxEngine.ts'],
+  },
   'src/components/SkillTitles.tsx': {
     summary: 'Tên chiêu lúc thi triển: chiêu thường hiện trên đầu nhân vật, Bát Hoang Lục Hợp hiện chữ lớn.',
     tweaks: ['Tên chiêu: slam, sword, dragon, baguaVerses trong locale.ts.', 'Màu, cỡ chữ, vị trí và thời gian hiện: .skill-title, .skill-verse trong global.css.', 'Độ cao so với nhân vật: TITLE_HEIGHT trong SandboxEngine.ts.'],
@@ -789,13 +814,33 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/engine/entities/EnemyRenderer.ts': {
     summary: 'Vẽ cả bầy quái, mỗi loại (và mỗi tinh anh có hình riêng) một InstancedMesh, kèm bóng đổ đúng dáng, bóng tiếp xúc và vòng sáng dưới chân boss.',
-    tweaks: ['Độ đậm bóng dưới chân: BLOB_OPACITY.', 'Kiểu tan biến khi chết: FRAGMENT_DISSOLVE.', 'Viền sáng của tinh anh dày hay mỏng trên ảnh vẽ: RIM_SHARE.'],
+    tweaks: ['Độ đậm bóng dưới chân: BLOB_OPACITY.', 'Kiểu tan biến khi chết: FRAGMENT_DISSOLVE.', 'Viền sáng của tinh anh dày hay mỏng trên ảnh vẽ: RIM_SHARE.', 'Màu ám khi bị giữ, đóng băng, cháy, lạnh: TINTS.'],
     related: ['src/engine/entities/Enemy.ts', 'src/engine/entities/enemyArt.ts'],
   },
   'src/engine/entities/EnemyHealthBars.ts': {
     summary: 'Thanh máu nhỏ trên đầu quái vừa trúng đòn, cả bầy vẽ bằng một InstancedMesh. EnemyRenderer sở hữu và cập nhật nó.',
     tweaks: ['Hiện bao lâu, to bao nhiêu: ENEMY_HEALTH_BAR trong enemies.ts.', 'Màu thanh: COLORS. Cách đỉnh đầu bao xa: GAP.'],
     related: ['src/engine/entities/EnemyRenderer.ts', 'src/engine/entities/Enemy.ts', 'src/data/enemies.ts'],
+  },
+  'src/engine/entities/Afflictions.ts': {
+    summary: 'Hiệu ứng bất lợi đang có trên một con quái: cháy, độc và lạnh mấy tầng, choáng, phá giáp, còn bao lâu. Enemy sở hữu.',
+    tweaks: ['Số liệu ở AFFLICTIONS trong afflictions.ts.', 'Thêm kiểu hiệu ứng: thêm một nhánh trong apply và advance.', 'Dính nhiều thứ thì hiện cái nào: visible.'],
+    related: ['src/data/afflictions.ts', 'src/engine/systems/AfflictionSystem.ts', 'src/engine/entities/Enemy.ts'],
+  },
+  'src/engine/entities/DamageOverTime.ts': {
+    summary: 'Một mẻ sát thương chia đều theo nhịp, dùng chung cho cháy, độc trên quái và độc trên người chơi.',
+    tweaks: ['Thời gian và nhịp truyền vào lúc start, số liệu ở afflictions.ts.'],
+    related: ['src/engine/entities/Afflictions.ts', 'src/engine/character/CharacterController.ts', 'src/data/afflictions.ts'],
+  },
+  'src/engine/entities/AfflictionMarks.ts': {
+    summary: 'Biểu tượng lửa, sao choáng, và bông tuyết, giọt độc, khiên nứt kèm số tầng trên đầu quái thường và tinh anh đang dính hiệu ứng, cả bầy vẽ bằng một InstancedMesh.',
+    tweaks: ['Hình từng biểu tượng: AFFLICTION_ICONS trong afflictionIcons.ts.', 'Cỡ và chỗ đặt: AFFLICTION_MARK trong afflictions.ts.'],
+    related: ['src/engine/entities/EnemyRenderer.ts', 'src/data/afflictionIcons.ts', 'src/components/BossAfflictions.tsx'],
+  },
+  'src/engine/entities/AfflictionBodies.ts': {
+    summary: 'Hình trên thân quái: khối băng, bọt độc, vết nứt giáp, cả bầy vẽ bằng một InstancedMesh.',
+    tweaks: ['Cỡ và độ đậm: AFFLICTION_BODY trong afflictions.ts.', 'Bọt độc: hàm venom trong shader. Khối băng và vết nứt: drawIce, drawCracks.'],
+    related: ['src/engine/entities/EnemyRenderer.ts', 'src/data/afflictions.ts'],
   },
   'src/engine/entities/enemyPortraits.ts': {
     summary: 'Cắt hình nhỏ của từng loại quái và tinh anh có hình riêng từ hình dùng trong trận, để bảng chọn map hiện.',
@@ -819,7 +864,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/engine/entities/SerpentScars.ts': {
     summary: 'Vệt sét còn đọng trên sàn sau mỗi lượt lao của Cửu Thiên Giáng Long: chỗ, thời gian còn lại và ai đang giẫm vào. Không có hình.',
-    tweaks: ['Rộng, sát thương: trailWidth, trailDamage của skyFall trong enemies.json.', 'Hình: SERPENT_AURA.scar trong serpentDragon.ts.', 'Số vệt cùng lúc: SCAR_COUNT. Tắt nhanh hay chậm khi hết đòn: SERPENT_AURA.scar.fade.'],
+    tweaks: ['Rộng, sát thương, bao lâu trúng một lần: trailWidth, trailDamage, trailGap của skyFall trong enemies.json.', 'Hình: SERPENT_AURA.scar trong serpentDragon.ts.', 'Số vệt cùng lúc: SCAR_COUNT. Tắt nhanh hay chậm khi hết đòn: SERPENT_AURA.scar.fade.'],
   },
   'src/engine/entities/SerpentOrb.ts': {
     summary: 'Long Châu của boss rồng: trước miệng rồng, nhả xuống sân, có máu riêng, vỡ rồi mọc lại. Chỉ giữ trạng thái, không có hình.',
@@ -1100,6 +1145,30 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Hoán Vũ: giữ cơn mưa, ghi chỉ số cho nhân vật và cả bầy, vẽ hạt mưa, gợn nước và làm tối sân.',
     tweaks: ['Chỉ số nằm ở RAIN_SPELL trong rainSpell.ts.', 'Mưa dày hay thưa: DROPS, RIPPLES. Cỡ hạt: DROP.', 'Trời tối bao nhiêu: RAIN_DIM, RAIN_COLOR trong SkyMood.ts.', 'Tiếng mưa: RAIN_GAIN trong AudioSFX.ts.'],
     related: ['src/data/rainSpell.ts', 'src/engine/sandbox/SkyMood.ts', 'src/engine/systems/HordeCondition.ts', 'src/engine/systems/StatSheet.ts', 'src/engine/core/AudioSFX.ts'],
+  },
+  'src/engine/sandbox/TestRoom.ts': {
+    summary: 'Phòng thử: dựng tình huống có sẵn kỹ năng và quái, đổi chúng ngay trong trận, không ghi vào ô lưu. Chỉ có khi chạy trên máy.',
+    tweaks: ['Quái thả ra đứng xa hay gần: RING.', 'Thêm luật thử: thêm trường vào TestRules, rồi áp dụng trong update hoặc change.'],
+    related: ['src/dev/TestPanel.tsx', 'src/dev/testScenes.ts', 'src/engine/sandbox/RunFlow.ts'],
+  },
+  'src/dev/testScenes.ts': {
+    summary: 'Các tình huống có sẵn của Phòng thử và địa chỉ của chúng.',
+    tweaks: ['Thêm tình huống: thêm một mục vào TEST_SCENES, mở bằng #thu/<mã>.'],
+    related: ['src/dev/TestPanel.tsx', 'src/engine/sandbox/TestRoom.ts'],
+  },
+  'src/dev/TestPanel.tsx': {
+    summary: 'Bảng điều khiển Phòng thử ở mép trái: kỹ năng, chiêu, thả quái, luật, tốc độ, làm lại.',
+    tweaks: ['Các mức tốc độ và số quái mỗi lần thả: SPEEDS, COUNTS.', 'Bật kỹ năng thì được cấp mấy: DEFAULT_LEVEL.'],
+    related: ['src/dev/testScenes.ts', 'src/engine/sandbox/TestRoom.ts', 'src/App.tsx'],
+  },
+  'src/dev/test-panel.css': {
+    summary: 'Kiểu dáng của bảng Phòng thử.',
+    related: ['src/dev/TestPanel.tsx'],
+  },
+  'src/engine/systems/AfflictionSystem.ts': {
+    summary: 'Chạy đồng hồ hiệu ứng bất lợi của cả bầy: trừ máu theo nhịp cháy và nhịp độc, tan lạnh, hết choáng và phá giáp.',
+    tweaks: ['Số liệu ở AFFLICTIONS trong afflictions.ts.'],
+    related: ['src/data/afflictions.ts', 'src/engine/entities/Afflictions.ts', 'src/engine/systems/CombatSystem.ts'],
   },
   'src/engine/systems/HordeCondition.ts': {
     summary: 'Trạng thái tạm thời phủ lên cả bầy: đi chậm lại và nhận thêm sát thương. Một nơi ghi, SpawnSystem và CombatSystem đọc.',

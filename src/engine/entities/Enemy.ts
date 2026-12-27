@@ -10,6 +10,7 @@ import type { IncomingHit } from '../character/CharacterController';
 import type { ObjectPool, Poolable } from '../core/ObjectPool';
 import type { CombatTarget } from '../systems/CombatSystem';
 import type { PowerScale } from '../systems/DifficultySystem';
+import { Afflictions } from './Afflictions';
 import type { SerpentFlight } from './SerpentFlight';
 
 const KNOCKBACK_DAMPING = 7;
@@ -59,8 +60,15 @@ export class Enemy implements CombatTarget, Poolable {
 
   /** Bị đồng loại phía trước chắn đến mức nào, 0..1. `SpawnSystem` tính lại mỗi frame, dùng cho bước sau. */
   crowding = 0;
-  /** Nhân với tốc độ đi, không tính đòn lao. `SpawnSystem` ghi mỗi frame theo `HordeCondition`. */
+  /** Nhân với tốc độ đi, không tính đòn lao. `SpawnSystem` ghi mỗi frame theo `HordeCondition` và `afflictions`. */
   pace = 1;
+  /** Hiệu ứng bất lợi đang dính. */
+  readonly afflictions = new Afflictions();
+
+  /** Cạn máu thì đầy lại chứ không chết. Chỉ Phòng thử bật. */
+  isUndying = false;
+  /** Không tự đi và không ra đòn. Chỉ Phòng thử bật. */
+  isIdle = false;
 
   facing: 1 | -1 = 1;
   frameTime = 0;
@@ -138,6 +146,8 @@ export class Enemy implements CombatTarget, Poolable {
   /** Số giây còn bị định thân, và cả quãng lúc bắt đầu. */
   private frozenTime = 0;
   private frozenFor = 1;
+  /** Lần đứng yên này là do hệ Thủy đóng băng, không phải Định Thân Thuật. */
+  private isIceHold = false;
   private attackCooldown = 0;
   private flashTime = 0;
   /** Còn chừng này giây mới được nháy tiếp. */
@@ -221,7 +231,7 @@ export class Enemy implements CombatTarget, Poolable {
     return this.specials[this.specialIndex];
   }
   get canAttack(): boolean {
-    return this.isAlive && !this.isDropping && !this.isRoaring && !this.isFrozen && this.stunTime <= 0 && this.attackCooldown <= 0 && this.specialPhase === 'NONE';
+    return this.isAlive && !this.isIdle && !this.isDropping && !this.isRoaring && !this.isFrozen && this.stunTime <= 0 && this.attackCooldown <= 0 && this.specialPhase === 'NONE';
   }
   get canUseSpecial(): boolean {
     return this.canAttack && this.isInside && this.specialCooldown <= 0 && !this.isFrenzied && !this.pendingFrenzy;
@@ -229,9 +239,13 @@ export class Enemy implements CombatTarget, Poolable {
   get isStunned(): boolean {
     return this.stunTime > 0;
   }
-  /** Đang bị Định Thân Thuật giữ: đứng yên hẳn, không ra đòn và không bị đẩy lùi. */
+  /** Đang bị giữ, do Định Thân Thuật hoặc đóng băng: đứng yên hẳn, không ra đòn và không bị đẩy lùi. */
   get isFrozen(): boolean {
     return this.frozenTime > 0;
+  }
+  /** Đang bị giữ vì đóng băng. Định Thân Thuật vẫn giữ đè lên được. */
+  get isIced(): boolean {
+    return this.isFrozen && this.isIceHold;
   }
   /** Phần thời gian định thân còn lại, 0..1. */
   get frozenRatio(): number {
@@ -263,7 +277,7 @@ export class Enemy implements CombatTarget, Poolable {
     this.definition = definition;
     this.championId = null;
     this.position.set(x, 0, z);
-    this.isInside = false;
+    this.isInside = this.isUndying = this.isIdle = false;
     this.crowding = 0;
     this.facing = x > 0 ? -1 : 1;
     this.phase = Math.random() * Math.PI * 2;
@@ -282,6 +296,7 @@ export class Enemy implements CombatTarget, Poolable {
     this.pendingFrenzy = null;
     this.isFrenzied = false;
     this.pace = 1;
+    this.afflictions.clear();
     this.frozenTime = this.stunTime = this.attackCooldown = this.flashTime = this.flashWait = this.lungeTime = this.healthBarTime = 0;
     this.deathTime = -1;
     this.specialPhase = 'NONE';
@@ -327,13 +342,18 @@ export class Enemy implements CombatTarget, Poolable {
       this.hp = this.fullHp * next.hpRatio;
       this.enterPhase(next);
     }
-    if (this.flashWait === 0 || this.hp <= 0) {
+    if (this.isUndying && this.hp <= 0) this.hp = this.fullHp;
+    if (hit.isLingering ? this.hp <= 0 : this.flashWait === 0 || this.hp <= 0) {
       this.flashTime = FLASH_TIME;
       this.flashWait = FLASH_TIME + FLASH_GAP;
     }
     // Cú choáng của đỡ hoàn hảo không gây sát thương, nên không hiện thanh máu.
     if (hit.damage > 0 && !this.isBoss) this.healthBarTime = ENEMY_HEALTH_BAR.time;
-    if (!this.isSteadfast) this.stun(HORDE_COMBAT.stagger);
+    if (hit.isLingering) {
+      if (this.hp <= 0) this.vanish();
+      return true;
+    }
+    if (!this.isSteadfast && !hit.noAffliction) this.stun(HORDE_COMBAT.stagger);
     const length = Math.hypot(hit.directionX, hit.directionZ);
     const push = hit.knockback * (1 - this.definition.knockbackResistance);
     // Đòn nhẹ, như vết cháy, không được xoá lực đẩy còn lại của đòn mạnh vừa trúng.
@@ -359,15 +379,18 @@ export class Enemy implements CombatTarget, Poolable {
   /**
    * Đứng yên hẳn trong `seconds` giây và bỏ đòn đang ra, kể cả con đứng vững. Con đang rơi xuống, đang gầm hay đang tung
    * tuyệt kỹ thì không giữ được.
+   * @param isIce do hệ Thủy đóng băng, xem `isIced`. Không thay được lần giữ đang có
    * @returns false nếu không giữ được
    */
-  freeze(seconds: number): boolean {
+  freeze(seconds: number, isIce = false): boolean {
+    if (isIce && this.isFrozen) return false;
     if (!this.isTargetable || this.isDropping || this.isRoaring || this.isFrenzied || this.pendingFrenzy || this.serpent?.isDiving) return false;
     if (this.specialPhase !== 'NONE') {
       if (this.special?.kind === 'guardCrush' || this.special?.isUltimate) return false;
       this.endSpecial();
     }
     this.frozenTime = this.frozenFor = seconds;
+    this.isIceHold = isIce;
     this.velocity.set(0, 0);
     this.knockback.set(0, 0);
     return true;
@@ -485,7 +508,7 @@ export class Enemy implements CombatTarget, Poolable {
     const dx = targetX - this.position.x;
     const dz = targetZ - this.position.z;
     const distance = Math.hypot(dx, dz);
-    const canMove = this.isAlive && !this.isDropping && !this.isRoaring && this.stunTime <= 0 && this.specialPhase === 'NONE' && !this.isFrenzied;
+    const canMove = this.isAlive && !this.isIdle && !this.isDropping && !this.isRoaring && this.stunTime <= 0 && this.specialPhase === 'NONE' && !this.isFrenzied;
     if (this.isAlive && this.isCharging) {
       this.velocity.set(this.aimX * this.chargeSpeed, this.aimZ * this.chargeSpeed);
       this.position.x += this.velocity.x * dt;

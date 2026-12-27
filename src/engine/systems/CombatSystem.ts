@@ -1,10 +1,11 @@
 /**
  * @file Sát thương hai chiều giữa người chơi và bầy quái: tìm mục tiêu, gây sát thương, đẩy lùi, đỡ đòn, đổi giai đoạn.
- * Mọi kỹ năng, chiêu và đạn đều đi qua `hurt`, `blast`, `pierce` hoặc `hitPlayer`. Ghi công vào `DamageLedger`, phát sự kiện qua `RunEvents`.
+ * Khắc chế và miễn nhiễm giữa các hệ chỉ tính ở `hurt` (elements.ts), đòn mang hệ thì để lại hiệu ứng bất lợi (afflictions.ts). Mọi kỹ năng, chiêu và đạn đều đi qua `hurt`, `blast`, `pierce` hoặc `hitPlayer`. Ghi công vào `DamageLedger`, phát sự kiện qua `RunEvents`.
  */
 import type * as THREE from 'three';
+import { AFFLICTION_RESIST, AFFLICTIONS, FROZEN_WORD_GAP, MAX_DAMAGE_TAKEN, WITHOUT_AFFLICTION } from '../../data/afflictions';
 import { ANIMATION_TIMING } from '../../data/characterConfig';
-import { ELEMENT_OF, type DamageElement } from '../../data/elements';
+import { COUNTER_DAMAGE, counterOf, ELEMENT_OF, isImmuneTo, type Counter, type DamageElement } from '../../data/elements';
 import { IMPULSES } from '../../data/environment';
 import { HORDE_COMBAT, MAX_ENEMY_RADIUS } from '../../data/enemies';
 import type { DamageSource } from '../../data/skills';
@@ -61,6 +62,8 @@ export interface Blast {
   radius: number;
   damage: number;
   knockback: number;
+  /** Xem `IncomingHit.noAffliction`. */
+  noAffliction?: boolean;
 }
 
 /** Một đòn quét quanh người chơi. */
@@ -89,6 +92,8 @@ export interface CombatContext {
   horde: HordeCondition;
   /** Một đòn vừa chạm vào con quái miễn nhiễm với hệ của nó. */
   onImmune(enemy: Enemy, element: DamageElement): void;
+  /** Một con vừa bị đóng băng, để hiện chữ báo. Đã giới hạn nhịp bằng `FROZEN_WORD_GAP`. */
+  onIced(enemy: Enemy): void;
   /** Mọi đòn quét, nổ và đạn xuyên cũng báo lực cho cỏ và vật trên sân. */
   environment: EnvironmentSystem;
 }
@@ -98,6 +103,10 @@ const FULL_IMPACTS = 4;
 /** Số tia sáng khi một con quái tan biến. */
 const DEATH_SPARKS = 5;
 const HEAVY_DAMAGE = 30;
+/** Vụn băng bắn ra lúc một con bị đóng băng. */
+const ICE = { color: 0xa9e6ff, sparks: 5 } as const;
+/** Màu số sát thương khi đòn khắc mục tiêu, hoặc bị mục tiêu khắc. */
+const COUNTER_COLORS: Readonly<Partial<Record<Counter, number>>> = { strong: 0xff7ac6, weak: 0x929da6 };
 /** Số 0 hiện khi mục tiêu miễn nhiễm, và nghỉ chừng này giây mới hiện tiếp, vì đòn quét chạm vào nó ở mọi frame. */
 const IMMUNE = { color: 0x9fb4c0, gap: 0.5 } as const;
 
@@ -143,6 +152,8 @@ export class CombatSystem implements GameSystem {
   private grace = 0;
   /** Còn chừng này giây mới báo miễn nhiễm tiếp. */
   private immuneWait = 0;
+  /** Còn chừng này giây mới hiện chữ báo đóng băng tiếp. */
+  private icedWait = 0;
   /** Bản đã nhân sát thương của đòn đang xử lý. Chỉ dùng trong lúc gọi `receiveHit`. */
   private readonly scaledHit: IncomingHit = { damage: 0, directionX: 0, directionZ: 0, knockback: 0 };
 
@@ -163,6 +174,7 @@ export class CombatSystem implements GameSystem {
     this.targets.forEach((target) => target.update?.(dt));
     this.grace = Math.max(0, this.grace - dt);
     this.immuneWait = Math.max(0, this.immuneWait - dt);
+    this.icedWait = Math.max(0, this.icedWait - dt);
     // Trận pháp niệm chiêu chặn va chạm của quái, nếu không người chơi bị vây sẽ luôn bị ngắt chiêu. Đòn có cảnh báo
     // như của hình nộm vẫn ngắt được, theo STATE_PRIORITY.
     if (this.grace === 0 && !this.isCasting()) this.resolveContact();
@@ -196,13 +208,13 @@ export class CombatSystem implements GameSystem {
    * @param fallbackX hướng đẩy theo trục x cho con đứng thẳng hàng với tâm
    */
   blast(
-    { x, z, radius, damage, knockback }: Readonly<Blast>, color: number, source: DamageSource, style: ImpactStyle, fallbackX = 0,
+    { x, z, radius, damage, knockback, noAffliction }: Readonly<Blast>, color: number, source: DamageSource, style: ImpactStyle, fallbackX = 0,
   ): void {
     const targets = this.openBuffer();
     this.findTargets(x, z, radius, targets);
     for (let i = 0; i < targets.length; i++) {
       const at = serpentOf(targets[i])?.contactAt(x, z) ?? targets[i].position;
-      const hit = { damage, knockback, directionX: at.x - x || fallbackX, directionZ: at.z - z };
+      const hit = { damage, knockback, noAffliction, directionX: at.x - x || fallbackX, directionZ: at.z - z };
       this.hurt(targets[i], hit, color, source, styleOf(style, i));
     }
     this.depth--;
@@ -306,12 +318,25 @@ export class CombatSystem implements GameSystem {
     const enemy = target instanceof Enemy ? target : null;
     const hpBefore = enemy?.currentHp ?? 0;
     const phaseBefore = enemy?.phaseIndex;
-    const { vfx, numbers, horde } = this.context;
-    if (enemy && source && this.isImmune(enemy, source)) return false;
-    const damage = enemy && !hit.isFixed ? hit.damage * horde.damageTaken : hit.damage;
+    const element = source ? ELEMENT_OF[source] : undefined;
+    if (enemy && element && this.isImmune(enemy, element)) return false;
+    // Sát thương đã chốt, gồm cả nhịp cháy và độc, thì không nhân thêm lần nào nữa.
+    const isScaled = enemy !== null && !hit.isFixed;
+    const counter = isScaled && element ? counterOf(element, enemy.definition.elements) : 'none';
+    const damage = isScaled ? hit.damage * this.damageTakenBy(enemy) * COUNTER_DAMAGE[counter] : hit.damage;
     if (!target.receiveHit(damage === hit.damage ? hit : this.scale(hit, damage))) return false;
     // Tính theo máu đã mất, nên phần dư của đòn kết liễu không được cộng. Phải cộng trước khi báo `enemy:killed`, vì diệt boss là chốt sổ.
-    if (enemy && source) this.ledger.add(source, hpBefore - enemy.currentHp);
+    if (enemy && source) this.ledger.add(source, Math.max(0, hpBefore - enemy.currentHp));
+    if (!hit.isLingering) this.showHit(target, enemy, hit, damage, color, style, counter);
+    if (enemy && !enemy.isAlive) this.onKill(enemy);
+    else if (enemy && enemy.phaseIndex !== phaseBefore) this.onPhase(enemy);
+    if (enemy?.isAlive && source && damage > 0 && !hit.isLingering && !hit.noAffliction) this.afflict(enemy, damage, source);
+    return true;
+  }
+
+  /** Số, tia lửa và tia văng của một đòn vừa trúng. */
+  private showHit(target: CombatTarget, enemy: Enemy | null, hit: IncomingHit, damage: number, color: number, style: HitStyle, counter: Counter): void {
+    const { vfx, numbers } = this.context;
     // Con thân dài thì hiện ở đúng khúc vừa trúng.
     const { x, z } = enemy?.serpent?.hitPoint ?? target.position;
     const side = Math.sign(hit.directionX);
@@ -322,16 +347,34 @@ export class CombatSystem implements GameSystem {
     if (damage > 0) {
       const power = enemy && !enemy.isAlive ? 'kill' : style;
       vfx.hitSpray(x, z, target.radius, hit.directionX, hit.directionZ, enemy?.definition.color ?? color, power);
-      numbers.spawn(x, 1.75, z + 0.3, damage, isHeavy ? 0xffb52e : 0xffffff, isHeavy ? 1.35 : 1, style === 'auto');
+      numbers.spawn(x, 1.75, z + 0.3, damage, COUNTER_COLORS[counter] ?? (isHeavy ? 0xffb52e : 0xffffff), isHeavy ? 1.35 : 1, style === 'auto');
     }
-    if (enemy && !enemy.isAlive) this.onKill(enemy);
-    else if (enemy && enemy.phaseIndex !== phaseBefore) this.onPhase(enemy);
-    return true;
+  }
+
+  /** Để lại hiệu ứng của hệ lên con vừa trúng đòn. */
+  private afflict(enemy: Enemy, damage: number, source: DamageSource): void {
+    const element = ELEMENT_OF[source];
+    const effect = element && AFFLICTIONS[element];
+    if (!effect || WITHOUT_AFFLICTION.includes(source) || this.isResisted(enemy)) return;
+    const seconds = enemy.afflictions.apply(effect, damage, enemy.definition.rank, source);
+    if (seconds === 0) return;
+    if (effect.kind === 'stun') enemy.stun(seconds);
+    if (effect.kind !== 'chill' || !enemy.freeze(seconds, true)) return;
+    enemy.afflictions.thaw(effect);
+    this.context.vfx.sparkBurst(enemy.position.x, 0.7, enemy.position.z + 0.2, 0, ICE.sparks, ICE.color);
+    if (this.icedWait > 0) return;
+    this.icedWait = FROZEN_WORD_GAP;
+    this.context.onIced(enemy);
+  }
+
+  /** Lần này con quái có kháng được hiệu ứng không. */
+  private isResisted({ definition: { rank } }: Enemy): boolean {
+    return Math.random() < AFFLICTION_RESIST[rank];
   }
 
   /** Về đầu ván. Mục tiêu lẻ vẫn được giữ. */
   reset(): void {
-    this.kills = this.grace = this.immuneWait = 0;
+    this.kills = this.grace = this.immuneWait = this.icedWait = 0;
     this.ledger.reset();
   }
 
@@ -339,10 +382,14 @@ export class CombatSystem implements GameSystem {
     this.targets.clear();
   }
 
+  /** Phá giáp và Hoán Vũ cộng lại, có một trần chung. */
+  private damageTakenBy({ afflictions }: Enemy): number {
+    return Math.min(MAX_DAMAGE_TAKEN, this.context.horde.damageTaken + afflictions.extraDamage);
+  }
+
   /** Con này có miễn nhiễm với hệ của đòn không. Có thì báo cho người chơi biết. */
-  private isImmune(enemy: Enemy, source: DamageSource): boolean {
-    const element = ELEMENT_OF[source];
-    if (!element || !enemy.definition.immunities?.includes(element)) return false;
+  private isImmune(enemy: Enemy, element: DamageElement): boolean {
+    if (!isImmuneTo(element, enemy.definition)) return false;
     if (this.immuneWait === 0 && enemy.isTargetable) {
       this.immuneWait = IMMUNE.gap;
       const { x, z } = enemy.serpent?.hitPoint ?? enemy.position;
@@ -352,12 +399,13 @@ export class CombatSystem implements GameSystem {
     return true;
   }
 
-  private scale({ directionX, directionZ, knockback }: IncomingHit, damage: number): IncomingHit {
+  private scale({ directionX, directionZ, knockback, noAffliction }: IncomingHit, damage: number): IncomingHit {
     const { scaledHit } = this;
     scaledHit.damage = damage;
     scaledHit.directionX = directionX;
     scaledHit.directionZ = directionZ;
     scaledHit.knockback = knockback;
+    scaledHit.noAffliction = noAffliction;
     return scaledHit;
   }
 

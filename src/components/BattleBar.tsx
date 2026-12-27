@@ -1,7 +1,7 @@
 /**
  * @file HUD ở giữa mép dưới: cầu máu, cầu linh lực, cấp độ, thanh XP, ô kỹ năng đặc biệt, ô kỹ năng thường và ô thẻ chờ (phím F).
  * Chỉ hiện trên máy có chuột; cảm ứng dùng `ActionPad` và `ProgressHUD`. Phím chiêu đổi ở `InputManager` thì sửa cả `listSlots`.
- * Ô Q ghi phần sát thương cộng thêm của Bất Khuất Quyền theo máu đã mất. Ô E và R hiện hai chiêu người chơi mang theo, lấy từ `loadout:change`. Rê chuột vào ô thì hiện mô tả bằng `SkillInfo`, nếu bật trong Cài đặt.
+ * Ô Q ghi phần sát thương cộng thêm của Bất Khuất Quyền theo máu đã mất. Ô E và R hiện hai chiêu người chơi mang theo, lấy từ `loadout:change`. Ô kỹ năng thường có dấu hệ ở góc trên. Rê chuột vào ô thì hiện mô tả bằng `SkillInfo`, nếu bật trong Cài đặt.
  */
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type SyntheticEvent } from 'react';
 import { DASH, GUARD, LOW_HP_RATIO, type PresetId } from '../data/characterConfig';
@@ -15,6 +15,7 @@ import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { InputManager } from '../engine/core/InputManager';
 import { keepGameFocus } from './GameHUD';
 import { ActionIcon } from './actionIcons';
+import { ElementMark, ElementSign } from './ElementBadge';
 import { ActionInfo, InfoBody, SkillInfo, type BarAction } from './SkillInfo';
 import { UpgradeIcon } from './upgradeIcons';
 import { useSettings } from './useSettings';
@@ -61,6 +62,7 @@ function sweep(slot: HTMLElement | null | undefined, ratio: number): void {
  */
 export function BattleBar({ bus, input, strings }: BattleBarProps) {
   const [health, setHealth] = useState({ hp: 1, maxHp: 1 });
+  const [isPoisoned, setIsPoisoned] = useState(false);
   const [progress, setProgress] = useState<EngineEvents['progress:change'] | null>(null);
   const [preset, setPreset] = useState<PresetId>('phamNhan');
   const [{ loadout, slotLevels }, setKit] = useState<Pick<EngineEvents['loadout:change'], 'loadout' | 'slotLevels'>>({ loadout: DEFAULT_LOADOUT, slotLevels: SPECIAL_SLOT_LEVELS });
@@ -83,6 +85,7 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
     };
     const subscriptions = [
       bus.on('hp:change', setHealth, replay),
+      bus.on('player:poison', (event) => setIsPoisoned(event.isPoisoned), replay),
       bus.on('progress:change', setProgress, replay),
       bus.on('preset:change', (event) => setPreset(event.preset), replay),
       bus.on('loadout:change', setKit, replay),
@@ -148,7 +151,8 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
 
   return (
     <section className="battle-bar" aria-label={strings.battleBar}>
-      <div className="orb orb-hp" data-low={health.hp / health.maxHp <= LOW_HP_RATIO || undefined}>
+      <div className="orb orb-hp" data-low={health.hp / health.maxHp <= LOW_HP_RATIO || undefined} data-poisoned={isPoisoned || undefined}>
+        {isPoisoned && <p className="orb-poison" role="status"><ElementSign element="wood" strings={strings} />{strings.poisoned}</p>}
         <div className="orb-glass">
           <div className="orb-fill" style={{ transform: `translateY(${(1 - health.hp / health.maxHp) * 100}%)` }} />
         </div>
@@ -210,6 +214,7 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
                 >
                   <UpgradeIcon id={id} />
                   <span className="slot-sweep" />
+                  <ElementMark source={id} strings={strings} />
                   <span className="slot-level">{isUltimate ? '★' : progress.skills[id]}</span>
                 </li>
               );

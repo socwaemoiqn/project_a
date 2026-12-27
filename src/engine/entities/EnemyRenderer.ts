@@ -1,6 +1,6 @@
 /**
  * @file Vẽ cả bầy quái và boss, mỗi loại một `InstancedMesh`, cùng bóng tiếp xúc dưới chân và vòng sáng dưới chân boss (`FootRing`).
- * Chỉ đọc trạng thái từ `Enemy`. Hình lấy từ enemyArt; stencil phối hợp với `CharacterPartsFactory` để hiện bóng người chơi bị che.
+ * Con dính hiệu ứng bất lợi thì ám màu, có biểu tượng (`AfflictionMarks`), có hình trên thân (`AfflictionBodies`). Chỉ đọc trạng thái từ `Enemy`. Hình lấy từ enemyArt; stencil phối hợp với `CharacterPartsFactory` để hiện bóng người chơi bị che.
  */
 import * as THREE from 'three';
 import type { ChampionId, EnemyLook } from '../../data/champions';
@@ -10,6 +10,8 @@ import { BOSS_FOOT_RINGS } from '../../data/footRings';
 import { ENEMY_STENCIL } from '../character/CharacterPartsFactory';
 import type { AssetRegistry, PartAsset } from '../core/AssetRegistry';
 import type { Enemy } from './Enemy';
+import { AfflictionBodies } from './AfflictionBodies';
+import { AfflictionMarks } from './AfflictionMarks';
 import { EnemyHealthBars } from './EnemyHealthBars';
 import { baseOfLook, ENEMY_LOOKS, enemyKey } from './enemyArt';
 import { poseFrame } from './enemyPose';
@@ -42,10 +44,35 @@ const FRAGMENT_DISSOLVE = /* glsl */ `
   if (fract(sin(dot(grain, vec2(12.9898, 78.233))) * 43758.5453) < vSprite.w) discard;
 `;
 
-/** Con đang bị định thân thì bạc màu và ngả sang màu này. */
-const FROZEN_COLOR = 0x8fe8d4;
-const FRAGMENT_FROZEN = /* glsl */ `
-  if (vRim > 1.5) diffuseColor.rgb = uFrozen * (0.1 + 1.5 * dot(diffuseColor.rgb, vec3(0.3, 0.45, 0.25)));
+/** Con bị giữ đứng yên thì bạc màu và ngả hẳn sang màu này. Con đang dính hiệu ứng chỉ ám nhẹ, phần `mix`. */
+const TINTS = {
+  held: { color: 0x8fe8d4, mix: 1 },
+  iced: { color: 0x9fd8ff, mix: 1 },
+  burn: { color: 0xff7a2b, mix: 0.3 },
+  chill: { color: 0x7fc4ff, mix: 0.35 },
+  poison: { color: 0x7ddc4a, mix: 0.35 },
+  stun: { color: 0xd9a55f, mix: 0.3 },
+  sunder: { color: 0xc9d4e4, mix: 0.3 },
+} as const;
+type Tint = keyof typeof TINTS;
+const TINT_IDS = Object.keys(TINTS) as Tint[];
+/** Màu và độ ám của từng kiểu, theo thứ tự `TINT_IDS`. Dùng chung cho mọi material, không đổi lúc chơi. */
+const TINT_UNIFORM = { value: TINT_IDS.map((id) => {
+  const { r, g, b } = new THREE.Color(TINTS[id].color);
+  return new THREE.Vector4(r, g, b, TINTS[id].mix);
+}) };
+/** Chỉ một màu mỗi con: bị giữ đứng trước, rồi tới hiệu ứng đang hiện. */
+const tintOf = (enemy: Enemy): Tint | null => {
+  if (!enemy.isAlive) return null;
+  if (enemy.isFrozen) return enemy.isIced ? 'iced' : 'held';
+  return enemy.afflictions.visible;
+};
+const FRAGMENT_TINT = /* glsl */ `
+  int tint = int(vRim * 0.5 + 0.25) - 1;
+  if (tint >= 0) {
+    vec4 shade = uTints[tint];
+    diffuseColor.rgb = mix(diffuseColor.rgb, shade.rgb * (0.1 + 1.5 * dot(diffuseColor.rgb, vec3(0.3, 0.45, 0.25))), shade.a);
+  }
 `;
 
 /** Tinh anh có viền sáng: nét viền tối ngoài cùng của hình được tô thành màu này. */
@@ -72,7 +99,7 @@ type EnemyMesh = THREE.InstancedMesh<THREE.PlaneGeometry, THREE.MeshLambertMater
 interface Batch {
   mesh: EnemyMesh;
   sprite: THREE.InstancedBufferAttribute;
-  /** Cờ cộng dồn: 1 là có viền sáng, 2 là đang bị định thân. */
+  /** 1 là có viền sáng, cộng thêm hai lần thứ tự (từ 1) của màu ám trong `TINT_IDS`. */
   rim: THREE.InstancedBufferAttribute;
   /** Số cột và số hàng của ảnh. */
   grid: THREE.IUniform<THREE.Vector2>;
@@ -110,6 +137,8 @@ export class EnemyRenderer {
   ));
   private readonly blobs: THREE.InstancedMesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   private readonly healthBars: EnemyHealthBars;
+  private readonly marks: AfflictionMarks;
+  private readonly bodies: AfflictionBodies;
   private readonly stopListening: () => void;
   private readonly matrix = new THREE.Matrix4();
   private readonly position = new THREE.Vector3();
@@ -134,7 +163,9 @@ export class EnemyRenderer {
     this.blobs.frustumCulled = false;
     this.blobs.count = 0;
     this.healthBars = new EnemyHealthBars(capacity);
-    this.group.add(this.blobs, this.healthBars.mesh);
+    this.marks = new AfflictionMarks(capacity);
+    this.bodies = new AfflictionBodies(capacity);
+    this.group.add(this.blobs, this.bodies.mesh, this.healthBars.mesh, this.marks.mesh);
     for (const { ring } of this.rings) {
       ring.hide();
       this.group.add(ring.mesh);
@@ -149,10 +180,12 @@ export class EnemyRenderer {
     for (const slot of this.rings) slot.owner = null;
     for (const batch of this.batchList) batch.count = 0;
     this.healthBars.begin();
+    this.marks.begin();
+    this.bodies.begin(dt, billboard);
     for (let i = 0; i < enemies.length; i++) {
       const enemy = enemies[i];
       if (enemy.isBoss) for (const slot of this.rings) if (slot.id === enemy.id) slot.owner = enemy;
-      // Con rồng có hình riêng do `SerpentDragon` vẽ, kể cả bóng.
+      // Con rồng có hình riêng do `SerpentDragon` vẽ, kể cả bóng. Hiệu ứng nó đang dính chỉ hiện trên HUD, vì hình bám theo thân dài luôn chậm một nhịp.
       if (enemy.serpent?.isDrawn) {
         this.blobs.setMatrixAt(i, this.matrix.makeScale(0, 0, 0));
         continue;
@@ -169,10 +202,13 @@ export class EnemyRenderer {
       const frame = sheet ? poseFrame(enemy, sheet) : Math.floor(enemy.frameTime) % batch.grid.value.x;
       const flash = sheet && enemy.flash < 0 ? enemy.flash * sheet.redGlow : enemy.flash;
       batch.sprite.setXYZW(slot, frame, enemy.facing, flash, enemy.dissolve);
-      batch.rim.setX(slot, (enemy.championId ? 1 : 0) + (enemy.isFrozen && enemy.isAlive ? 2 : 0));
+      const tint = tintOf(enemy);
+      batch.rim.setX(slot, (enemy.championId ? 1 : 0) + (tint ? 2 * (TINT_IDS.indexOf(tint) + 1) : 0));
 
       const hasBar = enemy.healthBarTime > 0 || (enemy.championId !== null && enemy.isAlive);
       if (hasBar) this.healthBars.add(enemy, batch.top * enemy.size, billboard);
+      this.marks.add(enemy, batch.top * enemy.size, billboard);
+      this.bodies.add(enemy, batch.top * enemy.size, billboard);
 
       // `radius` của tinh anh đã nhân với cỡ của nó.
       const growth = enemy.championId ? 1 : enemy.size;
@@ -187,6 +223,8 @@ export class EnemyRenderer {
       sprite.needsUpdate = rim.needsUpdate = true;
     }
     this.healthBars.end();
+    this.marks.end();
+    this.bodies.end();
     this.blobs.count = enemies.length;
     this.blobs.instanceMatrix.needsUpdate = true;
     for (const slot of this.rings) placeRing(slot, dt);
@@ -203,6 +241,8 @@ export class EnemyRenderer {
       mesh.customDepthMaterial.dispose();
     }
     this.healthBars.dispose();
+    this.marks.dispose();
+    this.bodies.dispose();
     for (const { ring } of this.rings) ring.dispose();
     this.blobs.dispose();
     this.blobs.geometry.dispose();
@@ -225,14 +265,14 @@ export class EnemyRenderer {
       shader.uniforms.uGlow = { value: glow };
       shader.uniforms.uRimWidth = rimWidth;
       shader.uniforms.uRim = { value: new THREE.Color(RIM_COLOR) };
-      shader.uniforms.uFrozen = { value: new THREE.Color(FROZEN_COLOR) };
+      shader.uniforms.uTints = TINT_UNIFORM;
       injectSprite(shader);
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nattribute float aRim;\nvarying float vRim;')
         .replace('#include <uv_vertex>', '#include <uv_vertex>\nvRim = aRim;');
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform float uGlow;\nuniform float uRimWidth;\nuniform vec3 uRim;\nuniform vec3 uFrozen;\nvarying float vRim;')
-        .replace('#include <alphatest_fragment>', `#include <alphatest_fragment>${FRAGMENT_FROZEN}`)
+        .replace('#include <common>', `#include <common>\nuniform float uGlow;\nuniform float uRimWidth;\nuniform vec3 uRim;\nuniform vec4 uTints[${TINT_IDS.length}];\nvarying float vRim;`)
+        .replace('#include <alphatest_fragment>', `#include <alphatest_fragment>${FRAGMENT_TINT}`)
         .replace(
           '#include <emissivemap_fragment>',
           `#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * uGlow + (vSprite.z < 0.0 ? vec3(-vSprite.z, 0.0, 0.0) : vec3(vSprite.z));${FRAGMENT_RIM}`,

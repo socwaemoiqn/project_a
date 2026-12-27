@@ -1,11 +1,12 @@
 /**
- * @file Khung chi tiết của bảng chọn bộ kỹ năng: hình lớn, hồi chiêu, mô tả, công thức tối thượng hoặc cách mở, và nút trang bị.
+ * @file Khung chi tiết của bảng chọn bộ kỹ năng: hình lớn, hệ, hồi chiêu, mô tả, hiệu ứng và khắc chế của hệ, công thức tối thượng hoặc cách mở, và nút trang bị.
  * `LoadoutDialog` quyết định đang xem kỹ năng nào và nút làm gì; ở đây chỉ hiển thị. Số liệu lấy thẳng từ file dữ liệu.
  */
 import type { Strings } from '../data/locale';
 import { SKILLS, type SkillId, type SlottedSpecialId } from '../data/skills';
 import { SKILL_UNLOCKS, type CollectibleId } from '../data/unlocks';
 import { ActionIcon } from './actionIcons';
+import { ElementBadge, ElementCounters, ElementEffect } from './ElementBadge';
 import { describeMilestone } from './milestoneText';
 import { SPECIAL_NUMBERS, describeSpecial } from './specialInfo';
 import { UpgradeIcon } from './upgradeIcons';
@@ -48,10 +49,13 @@ export function SkillInspector({ id, strings, isLocked, note, partners, action }
           </div>
         </header>
         <p className="skill-pills">
+          <ElementBadge source={id} strings={strings} />
           {cooldown !== undefined && <span title={strings.skillStats.cooldown}>⏱ <b>{cooldown}s</b></span>}
           {damage !== undefined && <span>{strings.skillStats.damage} <b>{damage}</b></span>}
         </p>
         <p><Highlighted text={isSpecial(id) ? describeSpecial(id, strings) : strings.upgrades[id].text} /></p>
+        <ElementEffect source={id} strings={strings} />
+        <ElementCounters source={id} strings={strings} />
         {!isSpecial(id) && <Synergy id={id} partners={partners} strings={strings} />}
         {isLocked && milestone && <p className="skill-lock">{describeMilestone(milestone, strings)}</p>}
       </div>

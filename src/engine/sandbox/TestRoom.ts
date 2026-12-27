@@ -1,0 +1,208 @@
+/**
+ * @file Phòng thử: vào thẳng một tình huống có sẵn kỹ năng và quái, rồi đổi kỹ năng, chiêu, quái và luật ngay trong trận. Chỉ có khi chạy trên máy (dev).
+ * `SandboxEngine` tạo và chuyển các lệnh `cmd:test-*` tới đây, báo ra UI qua `test:change`. Bảng điều khiển ở src/dev/TestPanel.tsx, các tình huống ở src/dev/testScenes.ts. Không ghi gì vào ô lưu, xem `RunFlow.isTesting`.
+ */
+import * as THREE from 'three';
+import { CHAMPION_IDS, type ChampionId } from '../../data/champions';
+import { ENEMIES, HORDE, type BossId, type EnemyId } from '../../data/enemies';
+import { SKILL_IDS, SKILLS, type SkillId, type SpecialLoadout } from '../../data/skills';
+import type { StageId } from '../../data/stages';
+import type { CharacterController } from '../character/CharacterController';
+import type { EventBus } from '../core/EventBus';
+import type { ObjectPool } from '../core/ObjectPool';
+import type { RunEvents } from '../core/RunEvents';
+import type { Enemy } from '../entities/Enemy';
+import type { BossSystem } from '../systems/BossSystem';
+import type { CombatSystem } from '../systems/CombatSystem';
+import type { DifficultySystem } from '../systems/DifficultySystem';
+import type { SkillSystem } from '../systems/SkillSystem';
+import type { SpawnSystem } from '../systems/SpawnSystem';
+import type { UpgradeSystem } from '../systems/UpgradeSystem';
+import type { ArenaBuilder } from './ArenaBuilder';
+import type { RunFlow } from './RunFlow';
+
+/** Con thả được trong Phòng thử: quái thường, boss hoặc tinh anh. */
+export type TestEnemyId = EnemyId | ChampionId;
+
+export interface TestGroup {
+  id: TestEnemyId;
+  count: number;
+}
+
+export interface TestRules {
+  /** Quái cạn máu thì đầy lại, không chết. */
+  isEndless: boolean;
+  /** Quái đứng yên và không ra đòn, trừ khi bị đẩy. */
+  isStill: boolean;
+  isImmortal: boolean;
+  /** Đợt quái, tinh anh và boss tự ra như trong màn thật. */
+  hasWaves: boolean;
+}
+
+/** Mọi thứ cần để dựng lại một tình huống. */
+export interface TestSetup extends TestRules {
+  stage: StageId;
+  /** Cấp của từng kỹ năng thường. Quá cấp cuối là tối thượng, không ghi là chưa có. */
+  skills: Readonly<Partial<Record<SkillId, number>>>;
+  loadout: SpecialLoadout;
+  groups: readonly TestGroup[];
+}
+
+export interface TestRoomContext {
+  bus: EventBus;
+  events: RunEvents;
+  run: RunFlow;
+  player: CharacterController;
+  enemies: ObjectPool<Enemy>;
+  arena: ArenaBuilder;
+  spawner: SpawnSystem;
+  boss: BossSystem;
+  combat: CombatSystem;
+  skills: SkillSystem;
+  upgrades: UpgradeSystem;
+  difficulty: DifficultySystem;
+  /** Vào ải, qua màn hình loading nếu cần, và không chiếu phim. */
+  travel(stage: StageId): void;
+  setTimeScale(value: number): void;
+}
+
+/** Quái thả ra xếp theo hình xoắn ốc quanh người chơi, từ gần ra xa. */
+const RING = { from: 3.6, step: 0.62, turn: 2.4 } as const;
+
+const isChampion = (id: TestEnemyId): id is ChampionId => (CHAMPION_IDS as readonly string[]).includes(id);
+const isBoss = (id: TestEnemyId): id is BossId => !isChampion(id) && ENEMIES[id].rank === 'boss';
+
+export class TestRoom {
+  /** Null là không ở trong Phòng thử. */
+  private setup: TestSetup | null = null;
+  private readonly point = new THREE.Vector3();
+
+  constructor(private readonly context: TestRoomContext) {
+    // Mọi đường vào ván (mở, làm lại, chơi lại) đều qua đây, sau khi mọi hệ thống đã về đầu ván.
+    context.events.on('phase:changed', (phase) => {
+      if (phase === 'PLAYING') this.arrange();
+    });
+  }
+
+  open(setup: TestSetup): void {
+    this.setup = { ...setup };
+    this.context.run.setTestLoadout(setup.loadout);
+    this.context.travel(setup.stage);
+    this.report();
+  }
+
+  /** Dựng lại tình huống với kỹ năng, luật và quái đang chọn trên bảng. */
+  restart(): void {
+    if (this.isActive) this.context.run.start();
+  }
+
+  /** Trả mọi thứ về như chưa từng mở. Gọi trước khi về menu hoặc vào ải khác. */
+  leave(): void {
+    if (!this.setup) return;
+    const { run, spawner, setTimeScale } = this.context;
+    this.setup = null;
+    this.setImmortal(false);
+    spawner.setEnabled(true);
+    setTimeScale(1);
+    run.setTestLoadout(null);
+    this.report();
+  }
+
+  /** Có tác dụng ngay. Đạn và vùng cháy của cấp cũ được dọn trước. */
+  setSkill(id: SkillId, level: number): void {
+    if (!this.setup || !this.isActive) return;
+    this.setup = { ...this.setup, skills: { ...this.setup.skills, [id]: level } };
+    this.context.skills.restart(id);
+    this.applySkills();
+    this.report();
+  }
+
+  change(changes: Partial<TestRules & Pick<TestSetup, 'loadout'>>): void {
+    if (!this.setup || !this.isActive) return;
+    const { spawner, run } = this.context;
+    this.setup = { ...this.setup, ...changes };
+    if (changes.loadout) run.setTestLoadout(changes.loadout);
+    // Bật hoặc tắt đợt quái thì cả sân được dọn, nên danh sách cũng trống theo.
+    if (changes.hasWaves !== undefined && changes.hasWaves !== spawner.isEnabled) {
+      this.setup = { ...this.setup, groups: [] };
+      spawner.setEnabled(changes.hasWaves);
+    }
+    if (changes.isImmortal !== undefined) this.setImmortal(changes.isImmortal);
+    this.report();
+  }
+
+  release(group: TestGroup): void {
+    if (!this.setup || !this.isActive) return;
+    // Mỗi lúc chỉ một boss, nên boss mới thì dọn sân trước.
+    if (isBoss(group.id)) this.clear();
+    const same = this.setup.groups.find(({ id }) => id === group.id);
+    const count = Math.min(HORDE.maxAlive, group.count + (same?.count ?? 0));
+    this.setup = { ...this.setup, groups: [...this.setup.groups.filter((other) => other !== same), { id: group.id, count }] };
+    this.place(group);
+    this.report();
+  }
+
+  clear(): void {
+    if (!this.setup || !this.isActive) return;
+    this.setup = { ...this.setup, groups: [] };
+    this.context.spawner.reset();
+    this.report();
+  }
+
+  /** Con nào cũng theo luật đang chọn, kể cả con do đợt quái hoặc boss thả ra. */
+  update(): void {
+    if (!this.setup) return;
+    const { active } = this.context.enemies;
+    for (let i = 0; i < active.length; i++) {
+      active[i].isUndying = this.setup.isEndless;
+      active[i].isIdle = this.setup.isStill;
+    }
+  }
+
+  private get isActive(): boolean {
+    return this.setup !== null && this.context.run.phase !== 'MENU' && this.context.run.phase !== 'VILLAGE';
+  }
+
+  private arrange(): void {
+    if (!this.setup) return;
+    this.context.spawner.setEnabled(this.setup.hasWaves);
+    this.setImmortal(this.setup.isImmortal);
+    this.applySkills();
+    for (const group of this.setup.groups) this.place(group);
+  }
+
+  private applySkills(): void {
+    const { upgrades, combat, difficulty, run } = this.context;
+    for (const id of SKILL_IDS) upgrades.skillLevels[id] = Math.min(SKILLS[id].levels.length + 1, this.setup?.skills[id] ?? 0);
+    combat.ledger.track(upgrades.skillLevels, difficulty.time);
+    run.emitProgress();
+  }
+
+  private place({ id, count }: TestGroup): void {
+    const { player: { position }, enemies, arena, difficulty, boss, events } = this.context;
+    if (isBoss(id)) {
+      boss.summon(id);
+      return;
+    }
+    for (let i = 0; i < count; i++) {
+      const enemy = enemies.acquire();
+      if (!enemy) return;
+      const reach = RING.from + Math.sqrt(i) * RING.step;
+      const { x, z } = this.point.set(position.x + Math.cos(i * RING.turn) * reach, 0, position.z + Math.sin(i * RING.turn) * reach);
+      if (isChampion(id)) enemy.spawnChampion(id, x, z, difficulty.scaleFor('champion'));
+      else enemy.spawn(id, x, z, difficulty.scaleFor(ENEMIES[id].rank));
+      arena.resolveCircle(enemy.position, enemy.radius);
+      enemy.isInside = true;
+    }
+    if (isChampion(id)) events.emit('champion:appeared', id);
+  }
+
+  private setImmortal(isImmortal: boolean): void {
+    this.context.player.isImmortal = isImmortal;
+    this.context.bus.emit('immortal:change', { isImmortal });
+  }
+
+  private report(): void {
+    this.context.bus.emit('test:change', this.setup);
+  }
+}

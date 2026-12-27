@@ -6,7 +6,7 @@
 
 **Không làm ở đây:** linh căn gắn vào tu luyện, trang bị có hệ (9B). Hai phần này chỉ làm sau đợt 3.
 
-Ngày 2026-12-26 người dùng đồng ý đề xuất ở mục "Đã đồng ý" và cho ghi vào kế hoạch. **Chưa được duyệt để sửa code.** Những gì nằm ở mục "Đề xuất thêm" là gợi ý viết khi lập file này, người dùng chưa xem.
+Ngày 2026-12-26 người dùng đồng ý đề xuất ở mục "Đã đồng ý" và cho ghi vào kế hoạch. Đợt 1 được duyệt và làm ngày 2026-12-27 ở bản 0.92.0; đợt 2 và 3 **chưa được duyệt để sửa code.** Những gì nằm ở mục "Đề xuất thêm" là gợi ý viết khi lập file này, người dùng chưa xem.
 
 ## Đã đồng ý
 
@@ -85,11 +85,11 @@ Chỉ để có chỗ bắt đầu, phải chỉnh lại sau khi đo.
 
 | Hiệu ứng | Lên quái thường | Lên boss |
 | --- | --- | --- |
-| Phá giáp | Nhận thêm 12% trong 4 giây, không cộng dồn | Như quái thường |
+| Phá giáp (người dùng đổi ngày 2026-12-27) | Mỗi tầng nhận thêm 3%, tối đa 5 tầng, 4 giây | Như quái thường |
 | Độc | Mỗi tầng gây 5% sát thương của đòn mỗi giây, 4 giây, tối đa 5 tầng | Như quái thường |
-| Làm chậm | Mỗi tầng chậm 8%, 5 tầng thì đóng băng 1 giây, rồi 4 giây không cộng tầng | Chậm tối đa 10%, không đóng băng |
-| Thiêu đốt | 40% sát thương của đòn chia đều trong 2 giây, đòn mạnh hơn thay đòn cũ | Như quái thường |
-| Choáng | 0,35 giây, mỗi con cách nhau ít nhất 3 giây | Không tác dụng |
+| Làm chậm (chốt ngày 2026-12-27) | Mỗi lần trúng chậm 15%, giữ 5 giây, trúng 3 lần thì đóng băng 1 giây, rồi 4 giây không cộng tầng. Tinh anh chỉ bị chậm, không đóng băng | Chậm tối đa 10%, không đóng băng |
+| Thiêu đốt (giảm từ 40% ngày 2026-12-27) | 25% sát thương của đòn chia đều trong 2 giây, đòn mạnh hơn thay đòn cũ | Như quái thường |
+| Choáng (tăng từ 0,35 giây ngày 2026-12-27) | 0,45 giây, mỗi con cách nhau ít nhất 3 giây | Không tác dụng |
 
 Luật để không cộng dồn vô hạn:
 
@@ -110,36 +110,49 @@ Luật để không cộng dồn vô hạn:
 | Đóng băng và choáng ngắt đòn của quái | Bầy quái đứng yên mãi | Thời gian miễn nhiễm sau mỗi lần, và Thổ có ngắt được đòn có cảnh báo không |
 | Kho kỹ năng mở dần và mỗi ván chỉ mang bốn kỹ năng | Người mới không có hệ khắc boss, thấy bị ép | Khắc chế chỉ là lợi thế nhẹ. Bảng Chọn Ải nói trước hệ của boss |
 | Miễn nhiễm hoàn toàn khi cùng hệ | Người mang đúng hệ đó đánh boss không mất máu, tưởng là lỗi | Bảng Chọn Ải báo trước, và hiện chữ "Miễn nhiễm" như Thanh Mộc Giao Long đang có |
-| Boss rồng thân dài | Biểu tượng hiện sai chỗ, xa khúc thân đang trúng | Vị trí lấy qua `CombatSystem`, không đọc `position` |
+| Boss rồng thân dài | Biểu tượng hiện sai chỗ, hoặc luôn chậm một nhịp so với thân | Hiệu ứng của mọi boss hiện trên khung thông tin boss, không hiện trên sân |
 
 - [ ] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
 
 ## Checklist theo thứ tự
 
 ### 1. Khung hiệu ứng, thử với Hỏa và Thủy
-- [ ] Lưu mốc bằng `npm run trace -- --save`, và đo độ khó hiện tại bằng máy chơi thử.
-- [ ] Mở rộng `src/data/elements.ts`: thêm Hỏa và Thủy, nguồn nào thuộc hệ nào. Giữ lôi hệ và `immunities` như cũ.
-- [ ] Hiệu ứng khai báo bằng dữ liệu: thời gian, số tầng, mức tác dụng, phần giảm cho boss. Mỗi kiểu một bộ xử lý, engine không hỏi mã của chiêu hay quái.
-- [ ] Trạng thái nằm trên `Enemy`, xoá khi con quái quay lại pool và khi bắt đầu ván mới. Con đang bị Định Thân Thuật giữ thì đồng hồ hiệu ứng cũng dừng.
-- [ ] Sát thương theo nhịp không làm khựng, vẫn ghi đúng `source` cho bảng sát thương.
-- [ ] Thiêu đốt cho Hoả Cầu Thuật và Phong Hoả Luân. Vùng cháy sẵn có của Hoả Cầu Thuật không được tính hai lần.
-- [ ] Làm chậm và đóng băng cho Tịch Diệt Chỉ. Trước đó đổi cách mở chiêu này sang hạ Độc Chu Vương ([Phase 6B](phase-06b-kho-ky-nang.md), mục 4B).
-- [ ] Màu và biểu tượng trên quái. Đo khung hình lúc sân đầy.
+
+Người dùng duyệt ngày 2026-12-27, làm ở bản 0.92.0.
+
+- [x] Lưu mốc bằng `npm run trace -- --save`, và đo độ khó hiện tại bằng máy chơi thử.
+- [x] Mở rộng `src/data/elements.ts`: thêm Hỏa và Thủy, nguồn nào thuộc hệ nào. Giữ lôi hệ và `immunities` như cũ.
+- [x] Hiệu ứng khai báo bằng dữ liệu: thời gian, số tầng, mức tác dụng, phần giảm cho boss. Mỗi kiểu một bộ xử lý, engine không hỏi mã của chiêu hay quái.
+- [x] Trạng thái nằm trên `Enemy`, xoá khi con quái quay lại pool và khi bắt đầu ván mới. Con đang bị Định Thân Thuật giữ thì đồng hồ hiệu ứng cũng dừng.
+- [x] Sát thương theo nhịp không làm khựng, vẫn ghi đúng `source` cho bảng sát thương.
+- [x] Thiêu đốt cho Hoả Cầu Thuật và Phong Hoả Luân. Vùng cháy sẵn có của Hoả Cầu Thuật không được tính hai lần.
+- [x] Làm chậm và đóng băng cho Tịch Diệt Chỉ. Trước đó đổi cách mở chiêu này sang hạ Độc Chu Vương ([Phase 6B](phase-06b-kho-ky-nang.md), mục 4B).
+- [x] Màu và biểu tượng trên quái. Đo khung hình lúc sân đầy.
+- [x] Bản 0.93.0, duyệt cùng ngày vì chơi không nhận ra hệ và khó thử: huy hiệu hệ và dòng hiệu ứng ở thẻ, bảng chọn kỹ năng, HUD; lửa và khối băng trên thân quái, số tầng lạnh, chữ "Đóng băng!"; Phòng thử mở bằng `#thu/<mã>`.
 - [ ] Người dùng chơi thử, chốt có vui và có rối mắt không rồi mới sang đợt 2.
 
 ### 2. Đủ năm hệ và khắc chế
 
+Làm ở bản 0.94.0, ngày 2026-12-27, chờ người dùng xem một lượt cùng đợt 1. Chỗ chưa chốt thì lấy theo gợi ý: hai bảng hệ ở trên, tinh anh không bị choáng, Phá giáp và Hoán Vũ có trần chung 30%, độc lên người chơi không cộng tầng và không làm chết, hai chỉ số kháng chưa có nguồn nào tăng.
+
 Các chiêu đầu game còn lại là đợt riêng ngay sau đợt này ([Phase 6B](phase-06b-kho-ky-nang.md), mục 4B).
 
-- [ ] Phá giáp, Độc, Choáng.
-- [ ] Quái có hệ trong `enemies.json`, kiểm tra bằng khuôn dữ liệu và tăng `version` nếu cần.
-- [ ] Quyết Giáng Long Chưởng có dẫn điện qua nước như Thiên Lôi Phù không (`HAZARDS.conductive`).
-- [ ] Bốn hệ đặc biệt trong dữ liệu. Miễn nhiễm cùng hệ của Lôi, Quang, Ám suy từ hệ của quái, thay cho việc ghi tay `immunities`.
-- [ ] Khắc chế +25% và -15%, tính ở một chỗ duy nhất trong `CombatSystem`. Số sát thương đổi màu nhẹ khi khắc.
-- [ ] Hiện hệ ở thẻ lên cấp, bảng chọn kỹ năng, bảng chỉ số và bảng Chọn Ải.
-- [ ] Hiệu ứng lên người chơi, bắt đầu bằng độc của Độc Chu. Lướt thì giải. Có biểu tượng trên HUD.
-- [ ] Hai chỉ số kháng bất lợi và giảm thời gian bất lợi, theo [chi-so-nhan-vat.md](chi-so-nhan-vat.md).
-- [ ] Đo lại mọi ải, gồm cả bộ toàn hệ khắc boss và bộ toàn hệ bị khắc.
+- [x] Phá giáp, Độc, Choáng.
+- [x] Quái có hệ trong `enemies.json`, kiểm tra bằng khuôn dữ liệu và tăng `version` nếu cần.
+- [x] Quyết Giáng Long Chưởng có dẫn điện qua nước như Thiên Lôi Phù không (`HAZARDS.conductive`). Quyết: có, mọi chiêu hệ Lôi đều dẫn điện.
+- [x] Bốn hệ đặc biệt trong dữ liệu. Miễn nhiễm cùng hệ của Lôi, Quang, Ám suy từ hệ của quái, thay cho việc ghi tay `immunities`.
+- [x] Khắc chế +25% và -15%, tính ở một chỗ duy nhất trong `CombatSystem`. Số sát thương đổi màu nhẹ khi khắc.
+- [x] Hiện hệ ở bảng chỉ số và bảng Chọn Ải (thẻ lên cấp và bảng chọn kỹ năng đã có từ 0.93.0).
+- [x] Hiệu ứng lên người chơi, bắt đầu bằng độc của Độc Chu. Lướt thì giải. Có biểu tượng trên HUD.
+- [x] Hai chỉ số kháng bất lợi và giảm thời gian bất lợi, theo [chi-so-nhan-vat.md](chi-so-nhan-vat.md).
+- [x] Đo lại mọi ải, gồm cả bộ toàn hệ khắc boss và bộ toàn hệ bị khắc.
+
+Bản 0.95.0, theo góp ý của người dùng ngày 2026-12-27:
+
+- [x] Bỏ hình lửa và sao trên thân quái, giữ biểu tượng trên đầu và ám màu nhẹ.
+- [x] Phá giáp nhiều tầng. Thiêu đốt yếu hơn, vùng cháy không làm quái khựng, choáng lâu hơn một chút.
+- [x] Quái có kháng bất lợi theo hạng: thường 15%, Thạch Ma 25%, tinh anh 35%, boss 50%.
+- [x] Bản 0.96.0: biểu tượng của boss chuyển lên khung thông tin boss, hiện đủ mọi hiệu ứng kèm số tầng.
 
 ### 3. Kết hợp hệ
 - [ ] Độc gặp lửa thì nổ lan, chậm gặp Thổ thì vỡ băng. Có giới hạn số vụ nổ mỗi khung hình.
