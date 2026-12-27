@@ -21,11 +21,13 @@ interface DialogProps {
   hint?: string;
   /** Mã phím mở bảng này, bấm lại thì đóng. */
   closeKey?: string;
+  /** Nút chính ở đáy, thay cho nút đóng, để mỗi bảng chỉ có một nút son. Vẫn còn nút ✕. */
+  action?: ReactNode;
   children: ReactNode;
 }
 
 /** Hộp thoại chặn mọi thứ phía sau. Đóng bằng hai nút, phím Esc hoặc bấm ra ngoài. */
-export function Dialog({ title, closeLabel, onClose, isWide = false, isFull = false, back, headerTabs, hint, closeKey, children }: DialogProps) {
+export function Dialog({ title, closeLabel, onClose, isWide = false, isFull = false, back, headerTabs, hint, closeKey, action, children }: DialogProps) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const content = useRef<HTMLDivElement>(null);
@@ -83,7 +85,7 @@ export function Dialog({ title, closeLabel, onClose, isWide = false, isFull = fa
           <button type="button" className="dialog-close" aria-label={closeLabel} onClick={onClose}>✕</button>
         </header>
         <div ref={content} className="dialog-content" tabIndex={isWide ? 0 : undefined}>{children}</div>
-        {!isWide && !isFull && <button type="button" className="primary" onClick={onClose}>{closeLabel}</button>}
+        {action ?? (!isWide && !isFull && <button type="button" className="primary" onClick={onClose}>{closeLabel}</button>)}
       </div>
       {!isFull && <JadeCorners />}
     </dialog>

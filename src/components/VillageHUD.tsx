@@ -1,6 +1,6 @@
 /**
- * @file Giao diện khi ở thôn: dòng nhắc việc cần làm, nút của người hoặc trận đang đứng gần (phím F), nút bảng nhân vật (phím C), và khung thoại.
- * Nghe `village:change`, `dialogue:change`, gửi `cmd:talk`, `cmd:village-panel`, `cmd:start`, `cmd:duel` (nút Thử Tâm ma cạnh viên châu). Mở `CharacterDialog` và `StageDialog`. Luật nằm ở `StoryFlow` trong src/engine/sandbox/.
+ * @file Giao diện khi ở thôn: dòng nhắc việc cần làm, nút của người hoặc trận đang đứng gần (phím F), nút bảng nhân vật (phím C), khung thoại, và lúc đang độ kiếp thì chỉ còn nút bỏ qua.
+ * Nghe `village:change`, `dialogue:change`, gửi `cmd:talk`, `cmd:village-panel`, `cmd:start`. Mở `CharacterDialog`, `StageDialog` và `TribulationDialog` (đài bế quan). Luật nằm ở `StoryFlow` trong src/engine/sandbox/.
  */
 import { useCallback, useEffect, useState } from 'react';
 import type { Lang, Strings } from '../data/locale';
@@ -10,6 +10,7 @@ import { DialogueBox } from './DialogueBox';
 import { keepGameFocus } from './GameHUD';
 import { StageDialog } from './StageDialog';
 import { suggestStage } from './stageInfo';
+import { TribulationDialog } from './TribulationDialog';
 
 interface VillageHUDProps {
   bus: EventBus;
@@ -18,7 +19,7 @@ interface VillageHUDProps {
 }
 
 type Near = NonNullable<NonNullable<EngineEvents['village:change']>['near']>;
-const NEAR_LABELS = { father: 'talk', situ_nan: 'usePearl', portal: 'usePortal' } as const satisfies Record<Near, keyof Strings>;
+const NEAR_LABELS = { father: 'talk', situ_nan: 'usePearl', portal: 'usePortal', seclusion: 'useSeclusion' } as const satisfies Record<Near, keyof Strings>;
 
 export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
   const [village, setVillage] = useState<EngineEvents['village:change']>(null);
@@ -26,11 +27,16 @@ export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
   const [kit, setKit] = useState<EngineEvents['loadout:change'] | null>(null);
   const [save, setSave] = useState<EngineEvents['save:change'] | null>(null);
   const [isPaused, setIsPaused] = useState(false);
-  const [dialog, setDialog] = useState<CharacterTab | 'stages' | null>(null);
+  const [dialog, setDialog] = useState<CharacterTab | 'stages' | 'seclusion' | null>(null);
+  const [rite, setRite] = useState<EngineEvents['tribulation:change']>(null);
   useEffect(() => bus.on('village:change', setVillage, { replay: true }), [bus]);
   useEffect(() => bus.on('dialogue:change', setDialogue, { replay: true }), [bus]);
   useEffect(() => bus.on('loadout:change', setKit, { replay: true }), [bus]);
   useEffect(() => bus.on('save:change', setSave, { replay: true }), [bus]);
+  useEffect(() => bus.on('tribulation:change', (event) => {
+    setRite(event);
+    if (event) setDialog(null);
+  }, { replay: true }), [bus]);
   useEffect(() => bus.on('pause:change', (event) => setIsPaused(event.isPaused), { replay: true }), [bus]);
 
   const near = village?.near ?? null;
@@ -38,9 +44,9 @@ export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
   const isPearlTelling = near === 'situ_nan' && village?.goal === 'pearl';
   const openNear = useCallback((): void => {
     if (near === 'father' || isPearlTelling) bus.emit('cmd:talk', {});
-    else if (near) setDialog(near === 'portal' ? 'stages' : 'cultivation');
+    else if (near) setDialog(near === 'portal' ? 'stages' : near === 'seclusion' ? 'seclusion' : 'cultivation');
   }, [bus, near, isPearlTelling]);
-  const isBusy = isPaused || dialogue !== null;
+  const isBusy = isPaused || dialogue !== null || rite !== null;
 
   const hasPanel = dialog !== null;
   useEffect(() => {
@@ -55,7 +61,6 @@ export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
       if (repeat || ctrlKey || metaKey || altKey) return;
       if (code === 'KeyF') openNear();
       else if (code === 'KeyC') setDialog('stats');
-      else if (code === 'KeyG' && near === 'situ_nan') bus.emit('cmd:duel', {});
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -63,6 +68,18 @@ export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
 
   if (dialogue) return <DialogueBox key={dialogue.id} bus={bus} strings={strings} lang={lang} id={dialogue.id} />;
   if (!village) return null;
+  if (rite) {
+    return (
+      <>
+        <p className="village-goal" role="status">{strings.rite.running}</p>
+        {rite.canSkip && (
+          <button type="button" className="village-talk" onMouseDown={keepGameFocus} onClick={() => bus.emit('cmd:tribulation-skip', {})}>
+            {strings.rite.skip}
+          </button>
+        )}
+      </>
+    );
+  }
   const slot = save?.slots[save.slot] ?? null;
   const close = (): void => setDialog(null);
   return (
@@ -73,14 +90,12 @@ export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
           <kbd>F</kbd>{strings[isPearlTelling ? 'talk' : NEAR_LABELS[near]]}
         </button>
       )}
-      {near === 'situ_nan' && (
-        <button type="button" className="village-talk village-duel" onMouseDown={keepGameFocus} onClick={() => bus.emit('cmd:duel', {})}>
-          <kbd>G</kbd>{strings.duel.enter}
-        </button>
-      )}
       <button type="button" className="village-character" onMouseDown={keepGameFocus} onClick={() => setDialog('stats')}>
         <kbd>C</kbd>{strings.characterInfo}
       </button>
+      {dialog === 'seclusion' && (
+        <TribulationDialog strings={strings} save={slot} onClose={close} onStart={() => bus.emit('cmd:tribulation', {})} />
+      )}
       {dialog === 'stages' && kit && (
         <StageDialog
           bus={bus} strings={strings} stage={suggestStage(kit.stages, slot)} kit={kit} save={slot}

@@ -159,13 +159,68 @@ const win = async (page) => {
   await page.waitForSelector('.summary');
 };
 
-test('tâm ma: phím G ở viên châu, chỉ có bóng đen, đếm đòn trúng, thua thì thử lại, không ghi bản lưu', async (page) => {
-  await enterVillage(page);
-  await page.evaluate(() => engine.player.position.set(-13, 0, -8));
-  await page.waitForSelector('.village-duel');
-  const before = await page.evaluate(() => JSON.stringify(engine.saves.loadSlot(0)));
-  await page.keyboard.press('g');
+/** Cho cảnh độ kiếp chạy hết mà không vẽ, vì máy vẽ chậm thì cảnh kéo dài hơn thời gian đợi. */
+const playRite = (page) => page.evaluate(() => {
+  cancelAnimationFrame(engine.frame);
+  for (let step = 0; step < 600 && engine.rite.isActive; step++) engine.simulateVillage(1 / 60);
+  engine.lastTime = performance.now();
+  engine.frame = requestAnimationFrame(engine.tick);
+});
+
+/** Đủ cảnh giới, tới đài bế quan, độ kiếp và đợi vào trận Tâm ma. */
+const enterDuel = async (page) => {
+  await page.evaluate(() => {
+    engine.saves.transact(0, { apply: (draft) => { draft.cultivation = 26; } });
+    engine.run.emitSave();
+    engine.player.position.set(-10.8, 0, -9);
+  });
+  await page.waitForSelector('.village-talk');
+  await page.keyboard.press('f');
+  await page.getByRole('button', { name: 'Độ kiếp', exact: true }).click();
+  await playRite(page);
   await page.waitForSelector('.duel-bar', { timeout: 30000 });
+};
+
+test('độ kiếp: chưa đủ tầng thì không được, đủ tầng thì sét rồi vào trận, lần sau bỏ qua được, thắng thì lưu phẩm cao nhất', async (page) => {
+  await enterVillage(page);
+  await page.evaluate(() => engine.player.position.set(-10.8, 0, -9));
+  await page.waitForSelector('.village-talk');
+  await page.keyboard.press('f');
+  assert.equal(await page.getByRole('button', { name: 'Chưa đủ cảnh giới' }).isDisabled(), true);
+  await page.evaluate(() => engine.bus.emit('cmd:tribulation', {}));
+  assert.equal(await page.evaluate(() => engine.rite.isActive), false);
+  await page.keyboard.press('Escape');
+  await enterDuel(page);
+  const win = () => page.evaluate(() => {
+    window.drive(8);
+    const boss = engine.boss.current;
+    engine.player.isImmortal = false;
+    for (let i = 0; i < 20 && !engine.run.outcome; i++) {
+      engine.combat.hurt(boss, { damage: boss.maxHp, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash');
+      window.drive(3);
+    }
+    cancelAnimationFrame(engine.frame);
+    engine.run.advanceEnding(10);
+    engine.frame = requestAnimationFrame(engine.tick);
+  });
+  await win();
+  await page.waitForSelector('.summary');
+  assert.equal(await page.evaluate(() => engine.saves.loadSlot(0).tamMa), 'thien');
+  await page.waitForTimeout(600);
+  await page.getByRole('button', { name: 'Về thôn' }).click();
+  await page.waitForFunction(() => engine.run.phase === 'VILLAGE');
+  await page.evaluate(() => engine.player.position.set(-10.8, 0, -9));
+  await page.waitForSelector('.village-talk');
+  await page.keyboard.press('f');
+  await page.getByRole('button', { name: 'Độ kiếp', exact: true }).click();
+  await page.getByRole('button', { name: 'Bỏ qua' }).click();
+  await page.waitForSelector('.duel-bar', { timeout: 30000 });
+});
+
+test('tâm ma: từ đài bế quan, chỉ có bóng đen, đếm đòn trúng, thua thì thử lại, không ghi bản lưu', async (page) => {
+  await enterVillage(page);
+  await enterDuel(page);
+  const before = await page.evaluate(() => JSON.stringify(engine.saves.loadSlot(0)));
   const state = await page.evaluate(() => {
     window.drive(8);
     const enemies = engine.enemies.active.map((enemy) => [enemy.isBoss, enemy.maxHp]);
@@ -186,10 +241,7 @@ test('tâm ma: phím G ở viên châu, chỉ có bóng đen, đếm đòn trún
 
 test('tâm ma: dịch chuyển ra sau lưng rồi chém, nửa máu thì gọi lôi kiếp và chém liền ba lần', async (page) => {
   await enterVillage(page);
-  await page.evaluate(() => engine.player.position.set(-13, 0, -8));
-  await page.waitForSelector('.village-duel');
-  await page.keyboard.press('g');
-  await page.waitForSelector('.duel-bar', { timeout: 30000 });
+  await enterDuel(page);
   const run = await page.evaluate(() => {
     window.drive(8);
     const boss = engine.boss.current;
@@ -230,10 +282,7 @@ test('tâm ma: dịch chuyển ra sau lưng rồi chém, nửa máu thì gọi l
 
 test('tâm ma: mượn hai chiêu đang mang, chiêu nào đứng yên cũng trúng đúng một lần, dây leo giữ chân ngắn', async (page) => {
   await enterVillage(page);
-  await page.evaluate(() => engine.player.position.set(-13, 0, -8));
-  await page.waitForSelector('.village-duel');
-  await page.keyboard.press('g');
-  await page.waitForSelector('.duel-bar', { timeout: 30000 });
+  await enterDuel(page);
   const run = await page.evaluate(() => {
     window.drive(8);
     const boss = engine.boss.current;
@@ -272,10 +321,7 @@ test('tâm ma: mượn hai chiêu đang mang, chiêu nào đứng yên cũng tr�
 
 test('tâm ma: giữ khoảng cách vẫn bị đánh, vòng đỏ giữ tới lúc ấn chạm đất, bị ngắt thì cất hình, tên chiêu hiện trên đầu', async (page) => {
   await enterVillage(page);
-  await page.evaluate(() => engine.player.position.set(-13, 0, -8));
-  await page.waitForSelector('.village-duel');
-  await page.keyboard.press('g');
-  await page.waitForSelector('.duel-bar', { timeout: 30000 });
+  await enterDuel(page);
   const run = await page.evaluate(() => {
     window.drive(8);
     const boss = engine.boss.current;
@@ -1871,7 +1917,7 @@ test('thôn: thắng Hậu sơn thì Tư Đồ Nam báo trước về rồng, ng
   assert.match(await page.locator('.village-goal').innerText(), /Tư Đồ Nam/);
   await page.evaluate(() => engine.player.position.set(-13, 0, -8));
   await page.waitForSelector('.village-talk');
-  assert.match(await page.locator('.village-talk:not(.village-duel)').innerText(), /Nói chuyện/);
+  assert.match(await page.locator('.village-talk').innerText(), /Nói chuyện/);
   await page.keyboard.press('f');
   await page.waitForSelector('.dialogue');
   assert.match(await page.locator('.dialogue h2').innerText(), /Tư Đồ Nam/);

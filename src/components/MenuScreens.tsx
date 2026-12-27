@@ -43,7 +43,7 @@ export function MenuScreens(props: MenuScreensProps) {
   const { bus, strings, lang, flow, onFilm } = props;
   if (flow.phase === 'MENU') return <StartScreen {...props} />;
   if (!flow.summary) return null;
-  if (flow.isDuel) return <DuelResult bus={bus} strings={strings} isVictory={flow.phase === 'VICTORY'} isStory={flow.isStory} />;
+  if (flow.isDuel) return <DuelResult bus={bus} strings={strings} isVictory={flow.phase === 'VICTORY'} isStory={flow.isStory} best={flow.summary.tamMaBest} />;
   return <SummaryScreen bus={bus} strings={strings} lang={lang} stage={flow.stage} isStory={flow.isStory} isVictory={flow.phase === 'VICTORY'} summary={flow.summary} onFilm={onFilm} />;
 }
 

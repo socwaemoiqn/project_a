@@ -94,6 +94,7 @@ export class TestRoom {
   open(setup: TestSetup): void {
     if (setup.isDuel) {
       this.leave();
+      this.context.run.setTribulation(false);
       this.context.travel('tam_ma');
       return;
     }

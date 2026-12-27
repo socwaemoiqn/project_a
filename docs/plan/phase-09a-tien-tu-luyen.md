@@ -65,10 +65,12 @@ Người dùng chốt ngày 2026-12-26. Thiết kế ở mục "Độ kiếp và
 - [x] (0.119.0) Người dùng chơi thử ngày 2026-12-27 thấy bóng quá yếu. Đợt 1: chạy 4,5, máu 1800, sát thương 10, thêm đòn dịch chuyển rồi chém, từ nửa máu gọi lôi kiếp và chém liền ba lần.
 - [x] (0.120.0) Đợt 2: Tâm ma dùng chiêu của người chơi, ưu tiên hai chiêu E, R đang mang, xen chiêu ngẫu nhiên đã mở. Làm Nhất Kiếm Trảm và 5 chiêu trong `spells.ts` trước (viết theo `kind`, để chiêu mới cùng kiểu tự có); Giáng Long, Định Thân, Hoán Vũ sau. Sát thương đặt riêng, giữ chân chỉ khoá rất ngắn.
 - [ ] Tâm ma dùng nốt Giáng Long Chưởng, Định Thân Thuật, Hoán Vũ (và Bát Hoang khi mở lại).
-- [ ] Người dùng chơi thử, chốt có vui không và số đòn cho từng phẩm.
-- [ ] Nơi bế quan trong thôn, có nút Độ kiếp. Chưa đủ tầng thì nói rõ còn thiếu gì.
-- [ ] Cảnh độ kiếp trong engine: mây tối, sét đánh quanh người, camera kéo gần, rồi chuyển sang sân Tâm ma. Dùng lại phần thiên lôi của Thiên Phạt. Bỏ qua được từ lần thứ hai.
-- [ ] Thắng Tâm ma thì lưu thành tích tốt nhất. Thua không mất gì và thử lại được ngay.
+- [ ] Người dùng chơi thử, chốt có vui không và số đòn cho từng phẩm. Mốc 2, 5, 10 đang là tạm.
+
+Phần còn lại chia ba đợt, người dùng đồng ý ngày 2026-12-28: A là bế quan và độ kiếp, B là linh dược, túi đồ và Thương Các, C là đột phá. Đợt A: nơi bế quan là đài đá cạnh viên châu, vẽ bằng code; cần tầng 9 Hậu kì; bỏ lối thử bằng phím G.
+- [x] (0.122.0) Nơi bế quan trong thôn, có nút Độ kiếp. Chưa đủ tầng thì nói rõ còn thiếu gì.
+- [x] (0.122.0, sét vẽ bằng hiệu ứng của game, chưa dùng phần Thiên Phạt vì sét ở đây không gây sát thương) Cảnh độ kiếp trong engine: mây tối, sét đánh quanh người, camera kéo gần, rồi chuyển sang sân Tâm ma. Dùng lại phần thiên lôi của Thiên Phạt. Bỏ qua được từ lần thứ hai.
+- [x] (0.122.0) Thắng Tâm ma thì lưu thành tích tốt nhất. Thua không mất gì và thử lại được ngay.
 - [ ] Túi đồ mở bằng phím B trong thôn, bản đầu chỉ chứa linh dược và đan dược. Phase 9B thay bằng túi trữ vật đầy đủ.
 - [ ] Linh dược bốn cấp rơi từ boss, tỉ lệ khai báo trong dữ liệu và hiện cho người chơi. Ghép 3 gốc cùng cấp thành 1 gốc cấp trên.
 - [ ] Thương Các trong thôn, bản đầu chỉ bán Trúc Cơ Đan bằng Linh Thạch. Phase 11 thêm trang bị và hàng đổi sau mỗi ván.

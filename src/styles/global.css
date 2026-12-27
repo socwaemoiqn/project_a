@@ -2790,9 +2790,27 @@ dialog.dialog[data-full] {
   transform: none;
 }
 
-/* Nút Thử Tâm ma nằm ngay dưới nút của viên châu. */
-.village-duel {
-  bottom: calc(24% - 52px);
+/* Bảng Độ kiếp ở đài bế quan. */
+.dialog-body > .primary:disabled {
+  cursor: default;
+  filter: grayscale(0.8) brightness(0.75);
+}
+
+.tribulation-info {
+  margin: 0;
+}
+
+.tribulation-info div {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.tribulation-info dd {
+  margin: 0;
+  color: var(--accent);
 }
 
 /* Trận Tâm ma: số lần trúng đòn ở giữa mép trên, chỗ của thanh tiến trình màn. */

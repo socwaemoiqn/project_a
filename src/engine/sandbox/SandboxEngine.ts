@@ -1,6 +1,6 @@
 /**
  * @file Nơi lắp ráp engine: tạo renderer, nhân vật và mọi hệ thống, giữ vòng lặp khung hình duy nhất, nối `EventBus` với `RunEvents`.
- * `GameCanvas` tạo và dispose lớp này. Hệ thống gameplay mới thêm vào danh sách `systems`. Trận Tâm ma do `DuelSystem` và `RunFlow.startDuel` lo.
+ * `GameCanvas` tạo và dispose lớp này. Hệ thống gameplay mới thêm vào danh sách `systems`. Trận Tâm ma do `DuelSystem` và `RunFlow.startDuel` lo, cảnh độ kiếp do `TribulationRite`.
  */
 import * as THREE from 'three';
 import type { AfflictionKind, ElementWord } from '../../data/afflictions';
@@ -85,6 +85,7 @@ import { TestRoom } from './TestRoom';
 import { Trainer } from './Trainer';
 import { TrainingDummy, type DummyAttack } from './TrainingDummy';
 import { CHANNEL_SECONDS, VFXManager } from './VFXManager';
+import { TribulationRite } from './TribulationRite';
 import { VillageScene } from './VillageScene';
 
 const TELEMETRY_INTERVAL = 1 / 12;
@@ -169,6 +170,7 @@ export class SandboxEngine {
   private readonly loading: LoadingFlow;
   private readonly intro: BossIntro;
   private readonly village = new VillageScene();
+  private readonly rite: TribulationRite;
   private readonly story: StoryFlow;
   /** Phòng thử, chỉ có khi chạy trên máy. Bản đưa lên web không có nó. */
   private readonly testRoom: TestRoom | null;
@@ -442,6 +444,7 @@ export class SandboxEngine {
       setDuel: (isDuel) => {
         this.duel.isActive = this.spawner.isHeld = isDuel;
       },
+      duelHits: () => this.duel.hitCount,
       resetSystems: () => {
         this.hitStop = 0;
         this.intro.reset();
@@ -460,6 +463,15 @@ export class SandboxEngine {
       travel: (destination) => this.loading.requestStart(destination),
       preload: (destination) => this.loading.preload(destination),
     });
+    this.rite = new TribulationRite({
+      bus, events, player, vfx, audio, shake,
+      input: this.input,
+      saves: this.saves,
+      run: this.run,
+      story: this.story,
+      sky: this.sky,
+      travel: () => this.loading.requestStart('tam_ma'),
+    });
     this.testRoom = import.meta.env.DEV
       ? new TestRoom({
         bus, events, player, enemies, arena, difficulty, upgrades,
@@ -476,7 +488,7 @@ export class SandboxEngine {
     this.trainer = import.meta.env.DEV
       ? new Trainer({
         bus, run: this.run, saves: this.saves,
-        isBusy: () => this.story.isTalking || this.story.isFilmPlaying || this.loading.isWaiting,
+        isBusy: () => this.story.isTalking || this.story.isFilmPlaying || this.rite.isActive || this.loading.isWaiting,
         openMenu: () => this.openMenu(),
         refreshVillage: () => {
           this.story.refresh();
@@ -528,10 +540,8 @@ export class SandboxEngine {
         this.setDummy({ isActive: false });
         this.loading.requestStart('village');
       }),
-      bus.on('cmd:duel', () => {
-        // Chỉ vào được từ thôn. Phòng thử đi đường riêng.
-        if (this.run.phase === 'VILLAGE') this.loading.requestStart('tam_ma');
-      }),
+      bus.on('cmd:tribulation', () => this.rite.start()),
+      bus.on('cmd:tribulation-skip', () => this.rite.skip()),
       bus.on('cmd:village-preload', () => this.loading.preload('village')),
       bus.on('cmd:film', (at) => this.narrate(at)),
       bus.on('cmd:film-end', () => this.story.endFilm()),
@@ -869,7 +879,8 @@ export class SandboxEngine {
     if (this.loading.isWaiting || this.story.isFilmPlaying) return;
     this.player.update(dt, this.view.camera);
     this.followPlayer(dt);
-    this.story.update(dt);
+    if (this.rite.isActive) this.rite.update(dt, this.frameContext.billboard);
+    else this.story.update(dt);
     this.environment.update(dt);
     this.arena.update(dt, this.player.position);
   }
@@ -951,7 +962,7 @@ export class SandboxEngine {
   private updateCamera(dt: number): void {
     const { focus } = this.intro;
     const target = focus ?? (this.bagua.isHoldingCamera ? this.bagua.center : this.player.position);
-    this.view.isCloseUp = focus !== null;
+    this.view.isCloseUp = focus !== null || this.rite.isActive;
     this.view.update(dt, target, this.run.phase === 'MENU', this.elapsed);
   }
 
@@ -1081,6 +1092,7 @@ export class SandboxEngine {
     this.bus.emit('boss:intro', null);
     this.bus.emit('village:change', null);
     this.bus.emit('dialogue:change', null);
+    this.bus.emit('tribulation:change', null);
     this.bus.emit('test:change', null);
     this.bus.emit('immortal:change', { isImmortal: this.player.isImmortal });
     this.run.emitFlow();

@@ -4,6 +4,13 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.123.0 - 2026-12-28 00:55 - Đài bế quan và độ kiếp
+
+- [Tính năng] Thôn có đài bế quan cạnh viên châu. Lại gần bấm F để xem còn thiếu gì và độ kiếp.
+- [Tính năng] Tu luyện tới Ngưng Khí tầng 9 Hậu kì thì được độ kiếp: trời tối, sét đánh quanh người rồi vào trận Tâm ma. Từ lần thứ hai bỏ qua được.
+- [Tính năng] Thắng Tâm ma thì phẩm cao nhất được lưu lại.
+- [Giao diện] Bỏ nút Thử Tâm ma ở viên châu.
+
 ## 0.122.0 - 2026-12-28 00:55 - Menu chính gọn hơn
 
 - [Giao diện] Menu chính chỉ còn Tiếp tục (người mới: Bắt đầu) để vào thôn, Chọn Ải để đánh nhanh, Hồi ký, Cài đặt, ô lưu, phiên bản và ngôn ngữ.

@@ -12,6 +12,7 @@ import { DEFAULT_STAGE, STAGE_IDS, type StageId } from '../../data/stages';
 import { STORY_FLAGS, VILLAGE_TIMES, type StoryFlag } from '../../data/story';
 import { MILESTONE_IDS, type MilestoneId } from '../../data/unlocks';
 import { CULTIVATION, CULTIVATION_PHASES } from '../../data/cultivation';
+import { bestTamMaGrade, TAM_MA_GRADES, type TamMaGrade } from '../../data/tamMa';
 import { settle, type Deal, type DealResult } from './deal';
 
 /** Nơi cất chuỗi theo khoá. Bản đóng gói Capacitor hoặc WebView2 chỉ cần thay lớp này. */
@@ -51,6 +52,8 @@ export interface SaveData {
   stones: number;
   /** Số bậc tu luyện đã lên trong cảnh giới Ngưng Khí, 0 là tầng 1 Sơ kì. */
   cultivation: number;
+  /** Phẩm cao nhất đã đạt khi thắng Tâm ma lúc độ kiếp. Null là chưa thắng lần nào. */
+  tamMa: TamMaGrade | null;
   /** Thời điểm chơi gần nhất, tính bằng mili giây như `Date.now()`. */
   playedAt: number;
   records: Partial<Record<StageId, Partial<Record<PresetId, RunRecord>>>>;
@@ -180,6 +183,7 @@ function readSave(data: Fields): SaveData {
     // Ô lưu từ trước khi có tiền và tu luyện thì bắt đầu từ 0.
     stones: Math.floor(readNumber(data.stones, 0, 0, Number.MAX_SAFE_INTEGER)),
     cultivation: Math.floor(readNumber(data.cultivation, 0, 0, CULTIVATION.layers * CULTIVATION_PHASES.length - 1)),
+    tamMa: TAM_MA_GRADES.find((grade) => grade === data.tamMa) ?? null,
     playedAt: readNumber(data.playedAt, 0),
     records,
   };
@@ -309,6 +313,14 @@ export class SaveStore {
   addMilestones(slot: number, reached: readonly MilestoneId[]): void {
     const save = this.loadSlot(slot) ?? emptySave();
     this.writeSlot(slot, { ...save, milestones: [...new Set([...save.milestones, ...reached])] });
+  }
+
+  /** Ghi phẩm của một lần thắng Tâm ma, chỉ giữ phẩm cao nhất. Trả về phẩm đang lưu. */
+  recordTamMa(slot: number, grade: TamMaGrade): TamMaGrade {
+    const save = this.loadSlot(slot) ?? emptySave();
+    const best = bestTamMaGrade(save.tamMa, grade);
+    this.writeSlot(slot, { ...save, tamMa: best, playedAt: Date.now() });
+    return best;
   }
 
   /** Ghi thêm một chuyện vừa trải qua. Ô trống thì được tạo ở đây. */

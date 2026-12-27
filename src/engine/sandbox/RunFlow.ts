@@ -1,6 +1,6 @@
 /**
  * @file Luồng của một ván: menu, thôn, chơi, tạm dừng, chọn thẻ lên cấp, mở rương, chọn thẻ Cơ Duyên, thắng, thua, kỷ lục, Linh Thạch, mốc mở kỹ năng và chơi lại.
- * Cũng giữ bộ kỹ năng mang theo (ải Luyện tập và Phòng thử có bộ riêng) và việc tu luyện ở thôn. Ván Tâm ma (`startDuel`) không có thẻ, XP, Cơ Duyên, kỹ năng thường và không ghi kỷ lục.
+ * Cũng giữ bộ kỹ năng mang theo (ải Luyện tập và Phòng thử có bộ riêng) và việc tu luyện ở thôn. Ván Tâm ma (`startDuel`) không có thẻ, XP, Cơ Duyên, kỹ năng thường và không ghi kỷ lục. Trận đi từ cảnh độ kiếp mà thắng thì lưu phẩm cao nhất.
  * `SandboxEngine` gọi theo lệnh từ UI và hỏi `isFrozen` để dừng mô phỏng. Báo ra UI qua `EventBus`, lưu kỷ lục qua `SaveStore`.
  */
 import { DEFAULT_PRESET, SELECTABLE_PRESETS, type PresetId } from '../../data/characterConfig';
@@ -12,6 +12,7 @@ import { BOSS_FLOW, DEFAULT_STAGE, STAGES, type StageId } from '../../data/stage
 import { type CollectibleId, type MilestoneId } from '../../data/unlocks';
 import { MAXED_HEAL, SKIP_HEAL, type UpgradeChoice } from '../../data/upgrades';
 import { VILLAGE } from '../../data/story';
+import { tamMaGrade } from '../../data/tamMa';
 import type { CharacterController } from '../character/CharacterController';
 import type { AudioSFX } from '../core/AudioSFX';
 import type { EventBus, FlowPhase, RunSummary, SkillKit } from '../core/EventBus';
@@ -43,6 +44,8 @@ export interface RunFlowContext {
   resetSystems(): void;
   /** Bật hoặc tắt luật của trận một đối một. Gọi trước `resetSystems`. */
   setDuel(isDuel: boolean): void;
+  /** Số lần người chơi đã trúng đòn trong trận một đối một. */
+  duelHits(): number;
   /** Có tuỳ chọn Debug nào đang làm ván dễ đi không. Chúng còn hiệu lực từ ván trước. */
   hasDebugAdvantage(): boolean;
 }
@@ -82,6 +85,8 @@ export class RunFlow {
   private isInStory = false;
   /** Đang ở trận Tâm ma: không quái, kỹ năng thường, thẻ hay XP, và không ghi gì vào ô lưu. */
   private dueling = false;
+  /** Trận Tâm ma này đi từ cảnh độ kiếp, nên thắng thì lưu phẩm. Vào từ Phòng thử thì không. */
+  private tribulating = false;
   /** Ván đã có kết quả. Trong `BOSS_FLOW.ending` giây đầu, `phase` vẫn là PLAYING và game chạy chậm lại. */
   private result: 'VICTORY' | 'GAME_OVER' | null = null;
   private endingTime = 0;
@@ -229,6 +234,11 @@ export class RunFlow {
     this.setPhase('PLAYING');
   }
 
+  /** Gọi trước khi đi tới trận Tâm ma. Thử lại ngay sau trận vẫn tính, rời trận thì hết. */
+  setTribulation(isReal: boolean): void {
+    this.tribulating = isReal;
+  }
+
   /** Chơi lại đúng thứ vừa chơi. */
   restart(): void {
     if (this.dueling) this.startDuel();
@@ -237,6 +247,7 @@ export class RunFlow {
 
   private setDueling(isDuel: boolean): void {
     this.dueling = isDuel;
+    if (!isDuel) this.tribulating = false;
     this.context.setDuel(isDuel);
   }
 
@@ -612,13 +623,16 @@ export class RunFlow {
       ? []
       : saves.recordRun(saves.activeSlot, { stage, preset: player.preset.id, isVictory, seconds, kills, boonPoints: this.context.boons.points });
     if (isVictory) this.reach(`stage:${stage}`);
+    const tamMaBest = isVictory && this.tribulating && !isAssisted
+      ? saves.recordTamMa(saves.activeSlot, tamMaGrade(this.context.duelHits()))
+      : null;
     const earned = Math.round(this.stones * (isVictory ? STONES.victory : 1));
     if (earned > 0) saves.transact(saves.activeSlot, { gain: { stones: earned } });
     const total = saves.loadSlot(saves.activeSlot)?.stones ?? 0;
     this.emitSave();
     return {
       seconds, kills, level: upgrades.level, pacts: upgrades.pacts.length, damage: ledger.report(seconds), newRecords,
-      unlocked: this.newlyUnlocked, openedStages: this.newlyOpened, stones: { earned, total }, isAssisted,
+      unlocked: this.newlyUnlocked, openedStages: this.newlyOpened, stones: { earned, total }, isAssisted, tamMaBest,
     };
   }
 

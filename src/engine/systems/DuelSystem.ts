@@ -59,6 +59,10 @@ export class DuelSystem implements GameSystem {
 
   constructor(private readonly bus: EventBus, private readonly boss: BossSystem, private readonly kit: () => DuelKit) {}
 
+  get hitCount(): number {
+    return this.hits;
+  }
+
   reset(): void {
     this.hits = 0;
     this.isCalled = false;
