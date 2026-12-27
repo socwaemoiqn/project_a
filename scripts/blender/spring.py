@@ -1,5 +1,6 @@
 """Linh Mạch Cổ Đàm (linh_mach trong src/data/arenas.ts): bệ đá cổ giữa đầm nước, tượng đầu rồng, thác, cột xích phong ấn, tinh thể ngọc.
-Tham số: props <thư mục ra> xuất props.glb và shadow.jpg; tile hoặc medallion <thư mục ra> <cỡ ảnh> <số mẫu> chụp mặt sàn."""
+Tham số: props <thư mục ra> xuất props.glb và shadow.jpg; tile hoặc medallion <thư mục ra> <cỡ ảnh> <số mẫu> chụp mặt sàn.
+Rêu, cỏ kẽ đá, cánh sen trên sàn; cỏ hoa dọc gờ bệ và bóng chân vật."""
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
@@ -19,7 +20,7 @@ nature.LEAF[:]=[lin(h) for h in ('#3f7a58','#356a50','#55906a','#6aa37a','#82b38
 
 def floor(size,samples):
     """Ô sàn đá xám xanh lặp được, hoặc trận đồ rồng cuộn."""
-    T=11; h=T/2 if MODE=='tile' else DISC; S=Mesh(); G=Mesh(); K=3*h; G.poly([(-K,0,K),(K,0,K),(K,0,-K),(-K,0,-K)],lin('#203a3c'))
+    T=11; h=T/2 if MODE=='tile' else DISC; S=Mesh(); G=Mesh(); EDGES=[]; K=3*h; G.poly([(-K,0,K),(K,0,K),(K,0,-K),(-K,0,-K)],lin('#203a3c'))
     def slab(p,col,y,ch=.1,m=S):
         cx=sum(a for a,_ in p)/len(p); cz=sum(b for _,b in p)/len(p); tx,tz=R.uniform(-.014,.014),R.uniform(-.014,.014)
         def r(d,yy):
@@ -28,7 +29,7 @@ def floor(size,samples):
             return q
         m.loft([r(.03,0),r(.035,y-.05),r(ch,y)],col)
     if MODE=='tile':
-        shades=['#48626a','#3f585f','#526e74','#465d5f','#567072']; z=-h
+        shades=['#48626a','#3f585f','#526e74','#465d5f','#567072','#5f7468','#6a7a70']; z=-h
         for d in (2.5,1.7,2.6,1.6,2.6):
             ws=[]
             while sum(ws)<T-3.6: ws.append(R.uniform(1.9,3.3))
@@ -38,6 +39,7 @@ def floor(size,samples):
                 if R.random()<.3:   # phiến đã vỡ đôi theo một đường chéo
                     a,b=R.uniform(.3,.7),R.uniform(.3,.7); u=(x+w*a,z+d); v=(x+w*b,z); parts=[[p[0],u,v,p[3]],[u,p[1],p[2],v]]
                 for q in parts:
+                    EDGES+=[(q[i-1],q[i]) for i in range(len(q))]   # để rải rêu, cỏ đúng kẽ đá
                     c=lin(R.choice(shades),R.uniform(.9,1.1)); y=R.uniform(.12,.2); st=R.getstate()
                     for ox in (-T,0,T):
                         for oz in (-T,0,T): R.setstate(st); slab([(a+ox,b+oz) for a,b in q],c,y)
@@ -100,6 +102,31 @@ def floor(size,samples):
         for ox in ((-T,0,T) if MODE=='tile' else (0,)):
             for oz in ((-T,0,T) if MODE=='tile' else (0,)):
                 R.setstate(st); G.poly([(x+ox+math.cos(i*math.tau/8)*r*R.uniform(.6,1.2),.205,z+oz-math.sin(i*math.tau/8)*r*R.uniform(.6,1.2)) for i in range(8)],c)
+    # Đám rêu, cỏ kẽ đá và cánh sen rụng. Dùng dãy số riêng nên phiến đá ở trên không đổi chỗ
+    Q=random.Random(31); P=Mesh()
+    MOSSES=[lin(c) for c in ('#3f7a5a','#529063','#33664f')]; BLADES=[lin(c) for c in ('#5fa06e','#79b684','#478a60')]; PETALS=[lin(c) for c in ('#e3b9cb','#d9dcd0')]
+    def place(draw):
+        if MODE=='tile':
+            (a,b),(c,d)=Q.choice(EDGES); k=Q.random(); x,z=(a+(c-a)*k+h)%T-h,(b+(d-b)*k+h)%T-h; st=Q.getstate()
+            for ox in (-T,0,T):
+                for oz in (-T,0,T):
+                    if abs(x+ox)<h+1 and abs(z+oz)<h+1: Q.setstate(st); draw(x+ox,z+oz)
+        else: a=Q.uniform(0,math.tau); r=Q.uniform(5.75,6); draw(math.cos(a)*r,math.sin(a)*r)   # chỉ ở vành ngoài, giữ rồng rõ
+    def mossy(x,z):
+        c=Q.choice(MOSSES)
+        for _ in range(9):
+            u,v,r,k=x+Q.gauss(0,.13),z+Q.gauss(0,.11),Q.uniform(.05,.16),Q.uniform(.8,1.15); P.poly([(u+math.cos(i*math.tau/7)*r*Q.uniform(.55,1.3),.215+Q.uniform(0,.008),v-math.sin(i*math.tau/7)*r*Q.uniform(.55,1.3)) for i in range(7)],tuple(q*k for q in c))
+    def blades(x,z):
+        c=Q.choice(BLADES)
+        for _ in range(8):
+            a=Q.uniform(0,6.28); l=Q.uniform(.1,.23); w=.023; u,v=math.cos(a),math.sin(a)
+            P.poly([(x-v*w,.23,z+u*w),(x+v*w,.23,z-u*w),(x+u*l,.25,z+v*l)],tuple(q*Q.uniform(.85,1.15) for q in c))
+    def petal(x,z):
+        a=Q.uniform(0,6.28); l=Q.uniform(.08,.13); u,v=math.cos(a),math.sin(a)
+        P.poly([(x-u*l,.24,z-v*l),(x+v*l*.55,.24,z-u*l*.55),(x+u*l,.24,z+v*l),(x-v*l*.55,.24,z+u*l*.55)][::-1],Q.choice(PETALS))
+    for draw,n in ((mossy,22 if MODE=='tile' else 18),(blades,30 if MODE=='tile' else 20),(petal,9 if MODE=='tile' else 6)):
+        for _ in range(n): place(draw)
+    P.make('cover',material('cover',.12,None,T if MODE=='tile' else 0))
     S.make('slabs',material('stone',.15,lin('#3f6f55') if MODE=='tile' else None,T if MODE=='tile' else 0)); G.make('soil',material('soil',.2,None,T if MODE=='tile' else 0)); render_floor(out,MODE,h,size,samples)
 if MODE!='props': floor(int(ARGS[2]),int(ARGS[3])); sys.exit()
 
@@ -282,5 +309,19 @@ for px,pz,s,_ in LOW+TALL+CRYSTALS:
 for _ in range(120): t=R.uniform(-H+.2,H-.2); e=R.uniform(H-.35,H-.05)*R.choice((-1,1)); tuft(*((t,e) if R.random()<.5 else (e,t)),.8)
 for cx,cz,r in ((-12.4,-9.4,1.3),(11.8,-10,1.2),(-12.8,2.6,1.4),(13,3.6,1.3),(-4.2,13.2,1.4),(6,13.6,1.2),(-13.6,12.6,1.2),(5.4,-13,1.1),(-6.2,-13.2,1.2)):
     for _ in range(int(r*r*50)): a,d=R.uniform(0,6.28),r*math.sqrt(R.random()); reed(cx+math.cos(a)*d,cz+math.sin(a)*d*.8,1.1-.4*d/r)
+# Cỏ thấp và hoa trắng dọc gờ bệ, chân cột, chân tinh thể. Đặt sau cùng nên mọi thứ ở trên không đổi chỗ
+FLOWERS=[lin(c) for c in ('#e6ecdc','#bfe3dc','#e3b9cb')]
+def flower(x,z):
+    tuft(x,z,.45); c=R.choice(FLOWERS)
+    for _ in range(R.randint(3,6)):
+        u,v,y,r=x+R.uniform(-.2,.2),z+R.uniform(-.2,.2),R.uniform(.1,.18),R.uniform(.045,.065)
+        GR.poly([(u+math.cos(i*math.tau/5)*r,y,v-math.sin(i*math.tau/5)*r) for i in range(5)],c)
+for _ in range(300):
+    t=R.uniform(-H+.2,H-.2); e=(H-.1-abs(R.gauss(0,.35)))*R.choice((-1,1)); x,z=(t,e) if R.random()<.5 else (e,t)
+    (flower if R.random()<.12 else lambda a,b:tuft(a,b,R.uniform(.5,.8)))(x,z)
+for px,pz,s,_ in LOW+TALL+CRYSTALS:
+    for i in range(12):
+        a,d=R.uniform(0,6.28),s*.68+R.uniform(.05,.5)
+        (flower if i<2 else lambda u,v:tuft(u,v,.6))(px+math.cos(a)*d,pz+math.sin(a)*d)
 tag(ST,'stone'); tag(WO,'wood'); tag(CA,'leaf')
-export_props(out,((ST,'stone'),(WO,'wood'),(CA,'canopy'),(LE,'leaves'),(GR,'grass'),(GL,'glow'),(WA,'water')),shade=(ST,WO,CA,LE))
+export_props(out,((ST,'stone'),(WO,'wood'),(CA,'canopy'),(LE,'leaves'),(GR,'grass'),(GL,'glow'),(WA,'water')),shade=(ST,WO,CA,LE),contact=True)

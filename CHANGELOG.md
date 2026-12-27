@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.121.0 - 2026-12-28 00:55 - Linh Mạch Cổ Đàm đẹp hơn
+
+- [Giao diện] Linh Mạch Cổ Đàm: bóng ngả lam, có bóng mây trôi và vũng nước kiểu mới. Bệ đá có rêu, cỏ kẽ đá và cánh sen rụng; cỏ, hoa mọc dọc gờ bệ và chân cột. Va chạm giữ nguyên.
+
 ## 0.120.1 - 2026-12-27 23:56 - Sửa lỗi trận Tâm ma
 
 - [Sửa lỗi] Giữ khoảng cách không còn làm Tâm ma đứng im: ngoài tầm quá 1 giây thì nó chuyển sang đòn khác.
