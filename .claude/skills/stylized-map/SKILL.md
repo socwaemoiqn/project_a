@@ -5,7 +5,7 @@ description: Nâng đồ hoạ một sân theo kiểu vẽ tay tiên hiệp đã
 
 # Nâng đồ hoạ một sân
 
-Mẫu chuẩn là `rung_thon`. Mỗi lần chỉ làm một sân, mỗi lần một bước, người dùng chơi thử ưng rồi mới làm bước tiếp.
+Mẫu chuẩn là `rung_thon` (sân đất) và `hau_son` (sân đá). Mỗi lần chỉ làm một sân, mỗi lần một bước, người dùng chơi thử ưng rồi mới làm bước tiếp.
 
 ## Ranh giới
 
@@ -18,7 +18,7 @@ Chỉ đổi phần nhìn. Không đổi `halfSize`, `pillars`, `buildings`, `pr
 
 | Sân | Lưu ý |
 | --- | --- |
-| `hau_son` | Sân lát đá có tường: giữ viền vuông, không dùng `fringe`; cỏ và đất vẽ tay không hợp |
+| `hau_son` | Đã làm. Sân lát đá có tường: không `fringe`; rêu, cỏ kẽ đá nằm trong `floor.py`; `look.moss.amount` để 0 |
 | `linh_mach` | Bệ đá giữa đầm: mép là nước, không dùng `fringe` |
 | `thon_que` | Rộng 64x64, có đường đất và nhà: phải đo lại tốc độ vẽ, giữ đường đất |
 
@@ -45,6 +45,7 @@ Lệnh Blender ở bảng lệnh trong `CLAUDE.md`; chép `props.glb`, `shadow.j
 ## Lỗi đã gặp
 
 - Không tạo mảng nhiễu lớn bằng băm `sin()` trong shader: trên GPU thật bóng mây từng thành ô vuông, trong khi trình duyệt vẽ bằng phần mềm không lộ. Đọc nhiễu từ ảnh như `cloudNoise` trong `surfaceMaterial.ts`.
+- Rêu của shader phủ mọi mặt ô vân `stone` ngửa lên, kể cả mái ngói. Sân có nhà thì tắt (`amount: 0`) và dựng rêu trong script Blender.
 - Alpha của màu đỉnh trên mesh sân là số ô vân. Muốn dùng làm độ trong thì bật `fade` của `SurfaceMaterial`.
 - Trình duyệt không có GPU không đo được tốc độ và không lộ hết lỗi shader. Luôn để người dùng xem trên máy thật.
 
