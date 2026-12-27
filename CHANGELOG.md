@@ -46,15 +46,19 @@ Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt N
 - [Cân bằng] Mỗi điểm thẻ thêm 3% số quái và 1,5% máu quái thường từ đợt kế tiếp; tổng Linh Khí giữ nguyên. Mức bù hiện trên HUD.
 - [Công cụ dev] Tình huống `#thu/co-duyen`, bài chơi thử và máy cân bằng biết chọn thẻ.
 
-## 0.103.1 - 2026-12-27 19:38 - Bài chơi thử theo số chiêu mới
+## 0.104.1 - 2026-12-27 19:38 - Bài chơi thử theo số chiêu mới
 
 - [Công cụ dev] Bài chơi thử của Hoả Xà Thuật, Băng Trùy Thuật và Trấn Sơn Ấn theo tầm và sát thương mới.
 
-## 0.103.0 - 2026-12-27 18:20 - Cửu U Trấn Hồn thu hồn
+## 0.104.0 - 2026-12-27 18:20 - Cửu U Trấn Hồn thu hồn
 
 - [Tính năng] Thu Hồn: mỗi yêu ma chết trong trận Cửu U Trấn Hồn trước lúc nổ cho cú nổ thêm 6% sát thương, tối đa 60%. Hồn bay vào tâm và tụ thành hồn cầu lớn dần.
 - [Giao diện] Trận đồ chữ phù, chín hồn phan có xích kéo vào tâm, trời tối một nhịp lúc nổ, đầu quỷ nhỏ lại để đỡ che quái.
 - [Cân bằng] Tầm và sát thương của Hoả Xà Thuật, Băng Trùy Thuật, Thanh Đằng Thuật, Trấn Sơn Ấn và Cửu U Trấn Hồn được chỉnh lại, phần lớn rộng và mạnh hơn.
+
+## 0.103.1 - 2026-12-27 18:10 - Sân thôn sạch sau trận
+
+- [Sửa lỗi] Về thôn không còn thấy Linh Khí, vật phẩm, rương, đạn của quái và số sát thương của trận trước đứng lại trên sân.
 
 ## 0.102.1 - 2026-12-27 17:45 - Cú nổ mới của Cửu U Trấn Hồn
 
