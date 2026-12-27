@@ -1,6 +1,6 @@
 /**
  * @file Nhất Kiếm Trảm: đường kiếm khí hình trăng khuyết bay thẳng sát mặt sân, xuyên qua quái, để lại một vệt sáng rồi tan.
- * `PlayerActions` khởi động và hiện vệt chỉ hướng, sát thương đi qua `CombatSystem.pierce`. Số liệu ở src/data/swordStrike.ts.
+ * `PlayerActions` khởi động và hiện vệt chỉ hướng, sát thương đi qua `CombatSystem.pierce`. `MimicArts` dùng một bản thứ hai cho kiếm khí của Tâm ma. Số liệu ở src/data/swordStrike.ts.
  */
 import * as THREE from 'three';
 import { SWORD_STRIKE } from '../../data/swordStrike';
@@ -12,10 +12,13 @@ import type { CombatSystem } from './CombatSystem';
 import type { FrameContext, GameSystem } from './GameSystem';
 
 export interface SwordStrikeContext {
-  player: CharacterController;
+  /** Người chém: kiếm khí bay ra từ chỗ này. */
+  player: Pick<CharacterController, 'position'>;
   arena: ArenaBuilder;
   vfx: VFXManager;
   combat: CombatSystem;
+  /** Thay cho việc đánh quái ở mỗi bước bay, dùng cho kiếm khí của Tâm ma. */
+  hit?(shot: Projectile): void;
 }
 
 /** Kiếm khí bay ngang thân quái. */
@@ -148,7 +151,8 @@ export class SwordStrikeSystem implements GameSystem {
     for (let i = 0; i < steps && this.isFlying; i++) {
       shot.advance(dt / steps);
       // Đòn này có thể hạ boss và kết thúc ván, lúc đó `reset` đã cất kiếm khí.
-      combat.pierce(shot, SWORD_STRIKE.color, 'sword', 'special');
+      if (this.context.hit) this.context.hit(shot);
+      else combat.pierce(shot, SWORD_STRIKE.color, 'sword', 'special');
       if (shot.distanceLeft <= 0) this.isFlying = false;
     }
     this.sparkGap -= shot.speed * dt;

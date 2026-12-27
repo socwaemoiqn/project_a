@@ -209,7 +209,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/data/tamMa.ts': {
     summary: 'Trận Tâm ma: boss nào, mượn sân nào, hệ số sức mạnh, và số đòn trúng cho từng phẩm.',
-    tweaks: ['Máu, sát thương, tốc độ nhân thêm: scale trong TAM_MA. Đổi sân: arena.', 'Trúng tối đa bao nhiêu đòn thì được phẩm nào: GRADES, hàm tamMaGrade đọc bảng đó.', 'Bốn đòn của bóng: mục tam_ma trong enemies.json.'],
+    tweaks: ['Máu, sát thương, tốc độ nhân thêm: scale trong TAM_MA. Đổi sân: arena.', 'Trúng tối đa bao nhiêu đòn thì được phẩm nào: GRADES, hàm tamMaGrade đọc bảng đó.', 'Đòn của bóng (cả lôi kiếp ở giai đoạn 2): mục tam_ma trong enemies.json.'],
     related: ['src/data/enemies.json', 'src/engine/systems/DuelSystem.ts', 'src/components/DuelHUD.tsx'],
   },
   'src/data/tips.ts': {
@@ -1020,6 +1020,16 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Rương trên sân: tinh anh chết thì rơi, nằm chờ tới khi người chơi chạm vào.',
     tweaks: ['Hình rương trên sân: ART, PALETTE.', 'Bậc và tỉ lệ không nằm ở đây mà ở chests.ts.'],
     related: ['src/data/chests.ts', 'src/engine/sandbox/RunFlow.ts', 'src/components/ChestModal.tsx'],
+  },
+  'src/engine/systems/MimicArts.ts': {
+    summary: 'Hình và tiếng của những chiêu Tâm ma mượn của người chơi.',
+    tweaks: ['Cỡ vùng và số của bản Tâm ma: MIMIC trong tamMa.ts.', 'Hình của chiêu gốc: thư mục spells/.'],
+    related: ['src/engine/systems/mimicSpecials.ts', 'src/engine/systems/SwordStrikeSystem.ts', 'src/data/tamMa.ts'],
+  },
+  'src/engine/systems/mimicSpecials.ts': {
+    summary: 'Đòn mimic của Tâm ma: tung chiêu của người chơi vào chính người chơi, luật đi theo kiểu chiêu.',
+    tweaks: ['Sát thương, thời gian lấy đà, cỡ vùng, giữ chân, lực kéo: MIMIC trong tamMa.ts.', 'Chiêu mới cùng kiểu: thêm hình ở ART_OF.'],
+    related: ['src/engine/systems/MimicArts.ts', 'src/engine/systems/DuelSystem.ts', 'src/data/spells.ts'],
   },
   'src/engine/systems/SkyStrikes.ts': {
     summary: 'Thiên lôi đánh xuống sàn: vòng cảnh báo rồi sét. Trận nào cần sét cũng gọi được.',

@@ -81,7 +81,11 @@ export class EnemyAttackSystem implements GameSystem {
       }
       const { x, z } = enemy.position;
       const distance = Math.hypot(player.position.x - x, player.position.z - z);
-      if (distance < special.minRange || distance > special.maxRange) continue;
+      if (distance < special.minRange || distance > special.maxRange) {
+        // Con hết kiên nhẫn thì không đứng chờ người chơi lại gần, nếu không cứ giữ khoảng cách là nó không ra đòn nào nữa.
+        if (distance > special.maxRange && enemy.specialWait > (enemy.definition.patience ?? Infinity)) enemy.skipSpecial();
+        continue;
+      }
       if (special.isExclusive && isBlocked) continue;
       if (!special.isMajor) chosen ??= enemy;
       else if (!major || enemy.specialWait > major.specialWait) major = enemy;

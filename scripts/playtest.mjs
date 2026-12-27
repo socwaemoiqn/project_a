@@ -150,7 +150,7 @@ test('tâm ma: phím G ở viên châu, chỉ có bóng đen, đếm đòn trún
     const enemies = engine.enemies.active.map((enemy) => [enemy.isBoss, enemy.maxHp]);
     return { enemies, skills: engine.upgrades.hasPending, slots: engine.upgrades.loadout.length };
   });
-  assert.deepEqual(state, { enemies: [[true, 1100]], skills: false, slots: 2 });
+  assert.deepEqual(state, { enemies: [[true, 1800]], skills: false, slots: 2 });
   // Đứng yên chịu đòn tới khi thua: số đòn đếm trên HUD phải lớn hơn 0.
   await page.evaluate(() => window.drive(120));
   await page.waitForSelector('.summary');
@@ -161,6 +161,149 @@ test('tâm ma: phím G ở viên châu, chỉ có bóng đen, đếm đòn trún
   await page.waitForSelector('.duel-bar');
   assert.match(await page.locator('.duel-bar').innerText(), /Trúng đòn\s+0/);
   assert.equal(await page.evaluate(() => JSON.stringify(engine.saves.loadSlot(0))), before);
+});
+
+test('tâm ma: dịch chuyển ra sau lưng rồi chém, nửa máu thì gọi lôi kiếp và chém liền ba lần', async (page) => {
+  await enterVillage(page);
+  await page.evaluate(() => engine.player.position.set(-13, 0, -8));
+  await page.waitForSelector('.village-duel');
+  await page.keyboard.press('g');
+  await page.waitForSelector('.duel-bar', { timeout: 30000 });
+  const run = await page.evaluate(() => {
+    window.drive(8);
+    const boss = engine.boss.current;
+    engine.player.isImmortal = true;
+    const force = (kind, strikes) => {
+      engine.enemyAttacks.reset();
+      if (boss.specialPhase !== 'NONE') boss.endSpecial();
+      boss.specialIndex = boss.specials.findIndex((special) => special.kind === kind && (!strikes || special.strikes === strikes));
+      boss.specialCooldown = 0;
+      for (let i = 0; i < 600 && !(boss.specialPhase === 'ACTIVE' && boss.special.kind === kind); i++) engine.simulate(1 / 60);
+    };
+    engine.player.position.set(0, 0, 0);
+    boss.position.set(5, 0, 0);
+    force('blink', 1);
+    const behind = boss.position.x < engine.player.position.x;
+    window.drive(1);
+    engine.combat.hurt(boss, { damage: boss.maxHp * 0.6, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash');
+    window.drive(2);
+    let blinks = 0;
+    engine.enemyAttacks.reset();
+    force('blink', 3);
+    let last = boss.position.clone();
+    blinks = 1;
+    for (let i = 0; i < 180 && boss.special.kind === 'blink' && boss.specialPhase === 'ACTIVE'; i++) {
+      const before = boss.specialTime;
+      engine.simulate(1 / 60);
+      if (boss.specialPhase === 'ACTIVE' && boss.specialTime < before) blinks++;
+    }
+    let casts = 0;
+    const cast = engine.enemyAttacks.context.strikes.cast;
+    engine.enemyAttacks.context.strikes.cast = function (...args) { casts++; cast.apply(this, args); };
+    force('thunder');
+    window.drive(2);
+    return { behind, phase: boss.phaseIndex, blinks, casts: casts >= 3 };
+  });
+  assert.deepEqual(run, { behind: true, phase: 1, blinks: 3, casts: true });
+});
+
+test('tâm ma: mượn hai chiêu đang mang, chiêu nào đứng yên cũng trúng đúng một lần, dây leo giữ chân ngắn', async (page) => {
+  await enterVillage(page);
+  await page.evaluate(() => engine.player.position.set(-13, 0, -8));
+  await page.waitForSelector('.village-duel');
+  await page.keyboard.press('g');
+  await page.waitForSelector('.duel-bar', { timeout: 30000 });
+  const run = await page.evaluate(() => {
+    window.drive(8);
+    const boss = engine.boss.current;
+    const borrowed = [...new Set(boss.specials.filter(({ kind }) => kind === 'mimic').map(({ spell }) => spell))];
+    const equipped = engine.upgrades.loadout.filter((id) => borrowed.includes(id)).length;
+    const template = boss.specials.find(({ kind }) => kind === 'mimic');
+    engine.player.isImmortal = true;
+    const hits = {};
+    for (const spell of ['sword', 'fireSnake', 'iceSpikes', 'vines', 'mountainSeal', 'soulSeal']) {
+      window.drive(2);
+      engine.enemyAttacks.reset();
+      if (boss.specialPhase !== 'NONE') boss.endSpecial();
+      engine.player.position.set(0, 0, 0);
+      boss.position.set(2.5, 0, 0);
+      boss.specials = [{ ...template, spell, maxRange: Infinity, damage: 1 }];
+      boss.specialIndex = 0;
+      boss.specialCooldown = 0;
+      const before = engine.duel.hits;
+      let started = false;
+      let rooted = false;
+      for (let i = 0; i < 600; i++) {
+        engine.simulate(1 / 60);
+        rooted ||= engine.player.rootTime > 0;
+        if (boss.specialPhase !== 'NONE') started = true;
+        else if (started) boss.specialCooldown = 100;
+      }
+      hits[spell] = [engine.duel.hits - before, rooted];
+    }
+    return { equipped, hits };
+  });
+  assert.deepEqual(run, {
+    equipped: 2,
+    hits: { sword: [1, false], fireSnake: [1, false], iceSpikes: [1, false], vines: [1, true], mountainSeal: [1, false], soulSeal: [1, false] },
+  });
+});
+
+test('tâm ma: giữ khoảng cách vẫn bị đánh, vòng đỏ giữ tới lúc ấn chạm đất, bị ngắt thì cất hình, tên chiêu hiện trên đầu', async (page) => {
+  await enterVillage(page);
+  await page.evaluate(() => engine.player.position.set(-13, 0, -8));
+  await page.waitForSelector('.village-duel');
+  await page.keyboard.press('g');
+  await page.waitForSelector('.duel-bar', { timeout: 30000 });
+  const run = await page.evaluate(() => {
+    window.drive(8);
+    const boss = engine.boss.current;
+    const { player } = engine;
+    player.isImmortal = true;
+    const all = boss.specials;
+    const slam = all.find(({ kind }) => kind === 'slam');
+    const seal = { ...all.find(({ kind }) => kind === 'mimic'), spell: 'mountainSeal', windup: 1, maxRange: Infinity };
+    const prepare = (specials, distance) => {
+      window.drive(2);
+      engine.enemyAttacks.reset();
+      engine.mimicArts.reset();
+      if (boss.specialPhase !== 'NONE') boss.endSpecial();
+      player.position.set(0, 0, 0);
+      boss.position.set(distance, 0, 0);
+      boss.specials = specials;
+      boss.specialIndex = 0;
+      boss.specialCooldown = 0;
+    };
+    const isWarning = () => engine.enemyAttacks.slots.some(({ warnings }) => warnings.some(({ mesh }) => mesh.visible));
+    const sealArt = engine.mimicArts.seal.object.parent;
+
+    prepare([slam, seal], 8);
+    let skipped = false;
+    for (let i = 0; i < 180; i++) {
+      boss.position.set(player.position.x + 8, 0, player.position.z);
+      engine.simulate(1 / 60);
+      skipped ||= boss.specialPhase !== 'NONE' && boss.special.kind === 'mimic';
+    }
+
+    prepare([seal], 3);
+    const before = engine.duel.hits;
+    let warnedAtHit = false;
+    for (let i = 0; i < 300 && engine.duel.hits === before; i++) {
+      const warned = isWarning();
+      engine.simulate(1 / 60);
+      if (engine.duel.hits > before) warnedAtHit = warned;
+    }
+
+    prepare([seal], 3);
+    for (let i = 0; i < 300 && boss.specialPhase !== 'ACTIVE'; i++) engine.simulate(1 / 60);
+    const wasShown = sealArt.visible;
+    boss.stun(2);
+    engine.simulate(1 / 60);
+    return { skipped, warnedAtHit, wasShown, isShown: sealArt.visible };
+  });
+  assert.deepEqual(run, { skipped: true, warnedAtHit: true, wasShown: true, isShown: false });
+  await page.waitForSelector('.skill-foe', { state: 'attached' });
+  assert.equal(await page.locator('.skill-foe').innerText(), 'Trấn Sơn Ấn');
 });
 
 test('menu: không ra quái, chỉ có một vòng lặp', async (page) => {

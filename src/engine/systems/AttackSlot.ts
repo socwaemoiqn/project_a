@@ -2,6 +2,7 @@
  * @file Một chỗ ra đòn của quái: lấy đà, vùng cảnh báo đỏ, tung đòn, kết thúc. Dùng chung cho đòn thường và tuyệt kỹ tối thượng.
  * `EnemyAttackSystem` và `FrenzySystem` giữ các chỗ này; phần riêng của từng kiểu đòn ở enemySpecials.ts.
  */
+import type { EnemySpecial } from '../../data/enemies';
 import type { Enemy } from '../entities/Enemy';
 import type { Telegraph, VFXManager } from '../sandbox/VFXManager';
 import { behaviorOf, type EnemyAttack, type SpecialContext } from './enemySpecials';
@@ -20,6 +21,8 @@ export class AttackSlot {
   enemy: Enemy | null = null;
   /** Con quái thật đứng sau đòn này. Khác `enemy` khi `enemy` chỉ là cái bóng ra đòn thay, xem `Enemy.echo`. */
   owner: Enemy | null = null;
+  /** Đòn đang diễn. Con quái bị ngắt đã chuyển sang đòn kế, nên phải nhớ riêng để còn dọn đúng đòn. */
+  private current: EnemySpecial | null = null;
   hasHit = false;
   lockedAt = -1;
   volleys = 0;
@@ -39,6 +42,7 @@ export class AttackSlot {
     enemy.beginSpecial(position.x, position.z, context.arena.halfSize - enemy.radius, behavior.reach?.(special) ?? 0, behavior.pose);
     this.enemy = enemy;
     this.owner = owner;
+    this.current = special;
     this.hasHit = false;
     this.lockedAt = -1;
     this.volleys = this.since = 0;
@@ -53,11 +57,14 @@ export class AttackSlot {
     const { special } = enemy;
     // Bị giết hoặc bị choáng giữa chừng thì đòn mất luôn.
     if (!special || !enemy.isAlive || enemy.specialPhase === 'NONE') {
+      const { current } = this;
+      if (current) behaviorOf(current).cancel?.(this as EnemyAttack, current, context);
       this.release();
       return;
     }
     const behavior = behaviorOf(special);
     const attack = this as EnemyAttack;
+    context.dt = dt;
     enemy.specialTime += dt;
     let isDone: boolean;
     if (enemy.specialPhase === 'WINDUP') {

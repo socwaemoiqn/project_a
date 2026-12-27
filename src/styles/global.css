@@ -167,6 +167,12 @@ body,
   100% { opacity: 0; transform: translate(-50%, -150%); visibility: hidden; }
 }
 
+/* Chiêu Tâm ma mượn: cùng kiểu chữ, màu tím của bóng đen. */
+.skill-foe {
+  color: #d3b5ff;
+  text-shadow: 0 0 12px rgb(154 107 255 / 80%), 0 2px 0 #1c0f2e, 0 0 4px #1c0f2e;
+}
+
 /* Hai vế của Bát Hoang Lục Hợp: chữ lớn ở phần dưới màn hình, để không che trận và không đè chữ báo đợt. */
 .skill-verse {
   top: 79%;

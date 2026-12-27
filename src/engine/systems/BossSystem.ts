@@ -3,7 +3,7 @@
  * `SpawnSystem` gọi boss khi hết giờ của màn. Đòn đánh do `EnemyAttackSystem` lo, các giai đoạn do `Enemy` lo; thời gian ở `BOSS_FLOW` trong stages.ts. `DuelSystem` gọi `summon` kèm hệ số sức mạnh riêng.
  */
 import * as THREE from 'three';
-import type { BossId } from '../../data/enemies';
+import type { BossId, EnemyDefinition } from '../../data/enemies';
 import { BOSS_BARRIER, BOSS_FLOW } from '../../data/stages';
 import type { CharacterController } from '../character/CharacterController';
 import type { ObjectPool } from '../core/ObjectPool';
@@ -32,6 +32,8 @@ export class BossSystem implements GameSystem {
   private isLanded = false;
   /** Chỉ số cố định của con đang gọi, null là theo độ khó của màn. */
   private scale: Readonly<PowerScale> | null = null;
+  /** Định nghĩa thay cho bản trong enemies.json, khi đòn của con đang gọi được ghép lúc vào trận. */
+  private definition: EnemyDefinition | undefined;
   private readonly point = new THREE.Vector3();
 
   constructor(private readonly context: BossContext) {}
@@ -42,10 +44,11 @@ export class BossSystem implements GameSystem {
   }
 
   /** Bắt đầu cảnh báo. Gọi lại khi đã có boss thì không có tác dụng. */
-  summon(id: BossId, scale: Readonly<PowerScale> | null = null): void {
+  summon(id: BossId, scale: Readonly<PowerScale> | null = null, definition?: EnemyDefinition): void {
     if (this.id) return;
     this.id = id;
     this.scale = scale;
+    this.definition = definition;
     this.warningTime = BOSS_FLOW.warning;
     this.context.events.emit('boss:warned', id);
   }
@@ -90,7 +93,7 @@ export class BossSystem implements GameSystem {
     const directionZ = length > 1 ? -z / length : -1;
     const { arriveDistance } = BOSS_FLOW;
     this.point.set(x + directionX * arriveDistance, 0, z + directionZ * arriveDistance);
-    boss.spawn(id, this.point.x, this.point.z, this.scale ?? difficulty.scaleFor('boss'));
+    boss.spawn(id, this.point.x, this.point.z, this.scale ?? difficulty.scaleFor('boss'), this.definition);
     arena.resolveCircle(boss.position, boss.radius);
     // Người chơi có thể đang đứng xa giữa sân, nhưng boss phải rơi trong chỗ rào trận pháp sắp dựng.
     const limit = BOSS_BARRIER.halfSize - boss.radius;
