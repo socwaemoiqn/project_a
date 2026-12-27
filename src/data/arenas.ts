@@ -128,6 +128,14 @@ export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
     skyColor: 0x24594d,
     sun: { color: 0xeaf6dc, intensity: 2.2, from: [-5, 10, 5.5] },
     ambient: { sky: 0xb4ecd8, ground: 0x3f6a62, intensity: 1.25 },
+    look: {
+      tint: [1.16, 1.03, 0.94],
+      shadow: { color: 0x101c38, opacity: 0.45 },
+      clouds: { strength: 0.46, size: 10, speed: 0.8 },
+      grassRoot: 0.26,
+      moss: { color: 0x5a8a34, amount: 0 }, // Mái ngói cũng là vân đá nên rêu của shader phủ cả mái; rêu ở đây dựng sẵn trong props.py
+      paintedWater: true,
+    },
     ground: { floor: 'stone', medallion: 'stone', soil: 'grass', hasPaths: false },
     motes: { color: 0x9df7d8, count: 80, size: 0.32 },
   },

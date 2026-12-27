@@ -1,11 +1,12 @@
-"""Dựng mặt sàn đá thật rồi chụp thẳng từ trên xuống thành texture. Tham số: tile (ô sàn lặp được) hoặc medallion (trận đồ), thư mục ra, cỡ ảnh, số mẫu."""
+"""Dựng mặt sàn đá thật rồi chụp thẳng từ trên xuống thành texture. Tham số: tile (ô sàn lặp được) hoặc medallion (trận đồ), thư mục ra, cỡ ảnh, số mẫu.
+Dùng cho sân Hậu sơn: phiến đá ngọc, rêu, cỏ và lá rụng nằm theo kẽ đá."""
 import bpy, sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 MODE=sys.argv[-4]; out,size,samples=os.path.abspath(sys.argv[-3]),int(sys.argv[-2]),int(sys.argv[-1]); clear(); R=random.Random(11)
 T=11; H=5.5 if MODE=='tile' else 3.3; S=Mesh(); G=Mesh()
 K=3*H; G.poly([(-K,0,K),(K,0,K),(K,0,-K),(-K,0,-K)], lin('#2f4a33'))
-shades=['#4a665c','#435e55','#506c61','#475f5a','#546a5c']
+shades=['#4a665c','#435e55','#506c61','#475f5a','#546a5c','#5b6b55','#66705a']
 def slab(p,col,h):
     """Phiến đá lồi có mép vát. p theo (x,z)."""
     cx=sum(a for a,_ in p)/len(p); cz=sum(b for _,b in p)/len(p)
@@ -28,7 +29,7 @@ def split(p):
             k=da/(da-db); q=(a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k); A.append(q); B.append(q)
     return [q for q in (A,B) if len(q)>2]
 if MODE=='tile':
-    z=-H
+    EDGES=[]; z=-H
     for d in (1.9,1.6,2.2,1.9,1.6,1.8):
         ws=[]
         while sum(ws)<T-3: ws.append(R.uniform(1.6,2.7))
@@ -38,6 +39,7 @@ if MODE=='tile':
             parts=[p]
             if R.random()<.26: parts=split(p)
             for q in parts:
+                EDGES+=[(q[i-1],q[i]) for i in range(len(q))]   # để rải rêu, cỏ đúng kẽ đá
                 state=R.getstate(); c=lin(R.choice(shades),R.uniform(.9,1.08)); h=R.uniform(.12,.2); mark=R.getstate()
                 for ox in (-T,0,T):      # vẽ lại ở ô bên cạnh để mép nối liền
                     for oz in (-T,0,T):
@@ -64,5 +66,32 @@ def medallion():
     S.poly([(-a,.31,-b) for a,b in (half+s1+s2)][::-1],LIGHT)
     for zc,c in ((r/2,DARK),(-r/2,LIGHT)): S.poly(ring(0,.32,zc,.15,20)[::-1],c)
 if MODE!='tile': medallion()
+# Rêu, cỏ kẽ đá và lá trúc rụng, để mặt sân bớt đều và bớt phẳng. Dùng dãy số riêng nên phiến đá ở trên không đổi chỗ
+Q=random.Random(23); P=Mesh()
+MOSSES=[lin(h) for h in ('#4f7d34','#628f3a','#3f6a30')]; BLADES=[lin(h) for h in ('#6fa344','#86b552','#558a3a')]; FALLEN=[lin(h) for h in ('#b3a04e','#8f9a48','#a9783c')]
+def place(draw):
+    if MODE=='tile':
+        (a,b),(c,d)=Q.choice(EDGES); k=Q.random()
+        x,z=(a+(c-a)*k+H)%T-H,(b+(d-b)*k+H)%T-H; st=Q.getstate()
+        for ox in (-T,0,T):
+            for oz in (-T,0,T):
+                if abs(x+ox)<H+1 and abs(z+oz)<H+1: Q.setstate(st); draw(x+ox,z+oz)
+    else:
+        a=Q.uniform(0,math.tau); r=Q.uniform(3.0,3.3); draw(math.cos(a)*r,math.sin(a)*r)   # chỉ quanh vành trận đồ, giữ quẻ rõ
+def blob(x,z,r,col,y,n=9): P.poly([(x+math.cos(i*math.tau/n)*r*Q.uniform(.55,1.3),y,z-math.sin(i*math.tau/n)*r*Q.uniform(.55,1.3)) for i in range(n)],col)
+def mossy(x,z):   # một đám rêu gồm nhiều đốm chồng nhau
+    c=Q.choice(MOSSES)
+    for _ in range(9): blob(x+Q.gauss(0,.13),z+Q.gauss(0,.11),Q.uniform(.05,.16),tuple(v*Q.uniform(.8,1.15) for v in c),.31+Q.uniform(0,.01),7)
+def blades(x,z):
+    c=Q.choice(BLADES)
+    for _ in range(9):
+        a=Q.uniform(0,6.28); l=Q.uniform(.1,.24); w=.024; u,v=math.cos(a),math.sin(a)
+        P.poly([(x-v*w,.33,z+u*w),(x+v*w,.33,z-u*w),(x+u*l,.35,z+v*l)],tuple(q*Q.uniform(.85,1.15) for q in c))
+def leaf(x,z):
+    a=Q.uniform(0,6.28); l=Q.uniform(.12,.2); u,v=math.cos(a),math.sin(a)
+    P.poly([(x-u*l,.34,z-v*l),(x+v*l*.28,.34,z-u*l*.28),(x+u*l,.34,z+v*l),(x-v*l*.28,.34,z+u*l*.28)][::-1],Q.choice(FALLEN))
+for draw,n in ((mossy,24 if MODE=='tile' else 16),(blades,34 if MODE=='tile' else 18),(leaf,14 if MODE=='tile' else 8)):
+    for _ in range(n): place(draw)
+P.make('cover',material('cover',.12,None,T if MODE=='tile' else 0))
 S.make('slabs',material('stone',.16,lin('#4a7038'),T if MODE=='tile' else 0)); G.make('soil',material('soil',.25,None,T if MODE=='tile' else 0))
 render_floor(out,MODE,H,size,samples)
