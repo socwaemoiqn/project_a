@@ -18,6 +18,10 @@ export class DamageOverTime {
     return this.time > 0;
   }
 
+  get perSecond(): number {
+    return this.isActive ? this.damage / this.interval : 0;
+  }
+
   /** Bắt đầu, hoặc làm mới khi đang chạy. */
   start(damage: number, seconds: number, interval: number): void {
     // Đang chạy thì giữ nhịp cũ, nếu không bị làm mới liên tục sẽ không bao giờ tới nhịp.
@@ -32,6 +36,12 @@ export class DamageOverTime {
     if (!this.isActive) return 0;
     this.time -= dt;
     this.wait -= dt;
+    // Hết giờ giữa hai nhịp thì trả nốt phần đã trôi qua, để thời gian ngắn đi bao nhiêu thì tổng sát thương bớt đúng bấy nhiêu.
+    if (this.time <= 1e-6 && this.wait > 1e-6) {
+      const share = (this.interval - this.wait + Math.min(0, this.time)) / this.interval;
+      this.time = 0;
+      return share > 0.01 ? this.damage * share : 0;
+    }
     // Chừa một chút cho sai số cộng dồn của dt, để không mất nhịp cuối.
     if (this.wait > 1e-6) return 0;
     this.wait += this.interval;

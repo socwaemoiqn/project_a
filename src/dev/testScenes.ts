@@ -45,6 +45,14 @@ export const TEST_SCENES = {
     name: 'Thủy: đóng băng', hint: 'Trúng Tịch Diệt Chỉ lần 1, 2 thì hiện số tầng lạnh, lần 3 thì bị khối băng bọc lại.',
     setup: { ...BASE, skills: { tich_diet_chi: 3 }, groups: [{ id: 'yeu_lang', count: 6 }, { id: 'am_hon', count: 6 }] },
   },
+  'doc-bao': {
+    name: 'Độc gặp Hỏa: Độc bạo', hint: 'Thanh Liên Trận và Luyện Hồn cộng độc, đủ 3 tầng mà trúng Hoả Cầu hoặc Hoả Luân thì nổ vòng xanh, đau cả đám.',
+    setup: { ...BASE, skills: { thanh_lien: 5, luyen_hon: 4, hoa_cau: 3, phong_luan: 3 }, groups: [{ id: 'thach_ma', count: 9 }, { id: 'yeu_lang', count: 8 }] },
+  },
+  'vo-bang': {
+    name: 'Lạnh gặp Thổ: Vỡ băng', hint: 'Tịch Diệt Chỉ làm lạnh, từ tầng 2 mà trúng Địa Liệt thì băng vỡ, hiện thêm một số sát thương.',
+    setup: { ...BASE, skills: { tich_diet_chi: 5, dia_liet: 5 }, groups: [{ id: 'thach_ma', count: 9 }, { id: 'yeu_lang', count: 6 }] },
+  },
   'hoa-thuy': {
     name: 'Hỏa và Thủy, quái đuổi theo', hint: 'So quái lạnh, quái cháy và quái thường trong lúc chúng chạy.',
     setup: { ...BASE, skills: { hoa_cau: 3, phong_luan: 3, tich_diet_chi: 4 }, isStill: false, groups: [{ id: 'yeu_lang', count: 15 }, { id: 'am_hon', count: 25 }, { id: 'thach_ma', count: 3 }] },

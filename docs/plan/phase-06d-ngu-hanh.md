@@ -153,9 +153,10 @@ Bản 0.95.0, theo góp ý của người dùng ngày 2026-12-27:
 - [x] Phá giáp nhiều tầng. Thiêu đốt yếu hơn, vùng cháy không làm quái khựng, choáng lâu hơn một chút.
 - [x] Quái có kháng bất lợi theo hạng: thường 15%, Thạch Ma 25%, tinh anh 35%, boss 50%.
 - [x] Bản 0.96.0: biểu tượng của boss chuyển lên khung thông tin boss, hiện đủ mọi hiệu ứng kèm số tầng.
+- [x] Bản 0.96.1: kháng bất lợi của quái làm hiệu ứng ngắn đi, thay cho tỉ lệ không dính, và ghi rõ ở bảng chọn kỹ năng.
 
 ### 3. Kết hợp hệ
-- [ ] Độc gặp lửa thì nổ lan, chậm gặp Thổ thì vỡ băng. Có giới hạn số vụ nổ mỗi khung hình.
+- [x] Độc gặp lửa thì nổ lan, chậm gặp Thổ thì vỡ băng. Có giới hạn số vụ nổ mỗi khung hình. Làm ở bản 0.97.0, chờ người dùng thử. Số ở `REACTIONS`.
 - [ ] Đo lại, rồi mới bàn linh căn trong tu luyện và trang bị có hệ.
 
 ## Tiêu chí xong

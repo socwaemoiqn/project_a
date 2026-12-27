@@ -8,7 +8,7 @@ import type { ChampionId } from './champions';
 import type { ChestTierId } from './chests';
 import type { CultivationPhase } from './cultivation';
 import type { StatGroupId, StatId } from './stats';
-import type { AfflictionKind } from './afflictions';
+import type { AfflictionKind, ElementWord, ReactionId } from './afflictions';
 import type { DamageElement } from './elements';
 import type { BossId, MinionId } from './enemies';
 import type { RegionId } from './regions';
@@ -172,10 +172,14 @@ export interface Strings {
   poisoned: string;
   /** Hiệu ứng mỗi hệ để lại, một dòng ngắn. Các chỗ trong ngoặc nhọn được điền số từ afflictions.ts. */
   afflictions: Record<AfflictionKind, string>;
+  /** Quái kháng hiệu ứng tới đâu, điền số từ `AFFLICTION_RESIST`. */
+  afflictionResist: string;
   /** Tên ngắn của từng hiệu ứng, cho trình đọc màn hình ở khung thông tin boss. */
   afflictionNames: Record<AfflictionKind, string>;
-  /** Bật lên trên đầu quái vừa bị đóng băng. */
-  frozen: string;
+  /** Bật lên trên đầu quái vừa bị đóng băng, hoặc vừa có hai hệ gặp nhau. */
+  elementWords: Record<ElementWord, string>;
+  /** Hai hệ gặp nhau thì sao, điền số từ `REACTIONS`. */
+  reactions: Record<ReactionId, string>;
   champions: Record<ChampionId, string>;
   /** Đứng sau tên tinh anh. */
   championAppears: string;
@@ -543,8 +547,13 @@ const vi: Strings = {
     burn: 'Thiêu đốt: mất thêm {ratio}% sát thương trong {seconds} giây.',
     chill: 'Làm chậm: mỗi lần trúng chậm {slow}%, trúng {stacks} lần thì đóng băng {seconds} giây.',
   },
+  afflictionResist: 'Hiệu ứng giảm {minion}% ở quái thường, {boss}% ở boss.',
   afflictionNames: { sunder: 'Phá giáp', poison: 'Độc', stun: 'Choáng', burn: 'Thiêu đốt', chill: 'Làm chậm' },
-  frozen: 'Đóng băng!',
+  elementWords: { frozen: 'Đóng băng!', toxicBlast: 'Độc bạo!', shatter: 'Vỡ băng!' },
+  reactions: {
+    toxicBlast: 'Từ {stacks} tầng độc gặp Hỏa: nổ, gây ngay {seconds} giây độc lên cả đám.',
+    shatter: 'Đóng băng hoặc từ {stacks} tầng lạnh gặp Thổ: vỡ băng, thêm {ratio}% sát thương.',
+  },
   champions: { lang_vuong: 'Huyết Lang Vương', thach_vuong: 'Thạch Ma Vương', chu_vuong: 'Độc Chu Vương', hon_vuong: 'U Hồn Vương' },
   championAppears: 'xuất hiện!',
   chestOpening: 'Đang mở rương...',
@@ -950,8 +959,13 @@ const en: Strings = {
     burn: 'Burn: {ratio}% extra damage over {seconds} s.',
     chill: 'Chill: each hit slows by {slow}%, {stacks} hits freeze for {seconds} s.',
   },
+  afflictionResist: 'Effects: -{minion}% on common demons, -{boss}% on bosses.',
   afflictionNames: { sunder: 'Sunder', poison: 'Poison', stun: 'Stun', burn: 'Burn', chill: 'Chill' },
-  frozen: 'Frozen!',
+  elementWords: { frozen: 'Frozen!', toxicBlast: 'Toxic Blast!', shatter: 'Shatter!' },
+  reactions: {
+    toxicBlast: '{stacks}+ poison stacks meet Fire: explodes for {seconds} s of poison to all nearby.',
+    shatter: 'Frozen or {stacks}+ chill stacks meet Earth: shatters for {ratio}% extra damage.',
+  },
   champions: { lang_vuong: 'Blood Wolf King', thach_vuong: 'Stone Fiend King', chu_vuong: 'Venom Spider King', hon_vuong: 'Wraith King' },
   championAppears: 'appears!',
   chestOpening: 'Opening the chest...',

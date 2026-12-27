@@ -1,6 +1,6 @@
 /**
- * @file Chữ "Đóng băng!" bật lên trên đầu quái vừa bị hệ Thủy đóng băng, rồi mờ đi.
- * Nghe `enemy:iced` do `SandboxEngine` phát; `CombatSystem` đã giới hạn nhịp nên chỉ có vài chữ cùng lúc.
+ * @file Chữ "Đóng băng!", "Độc bạo!", "Vỡ băng!" bật lên trên đầu quái, rồi mờ đi.
+ * Nghe `enemy:word` do `SandboxEngine` phát; `CombatSystem` đã giới hạn nhịp nên chỉ có vài chữ cùng lúc.
  */
 import { useEffect, useRef, useState } from 'react';
 import type { Strings } from '../data/locale';
@@ -9,15 +9,15 @@ import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 /** Nhiều nhất chừng này chữ. Chữ cũ nhất bị thay. */
 const MAX_WORDS = 3;
 
-type Word = EngineEvents['enemy:iced'] & { turn: number };
+type Word = EngineEvents['enemy:word'] & { turn: number };
 
-export function FrozenWords({ bus, strings }: { bus: EventBus; strings: Strings }) {
+export function ElementWords({ bus, strings }: { bus: EventBus; strings: Strings }) {
   const [words, setWords] = useState<readonly Word[]>([]);
   const turn = useRef(0);
 
   useEffect(() => {
     const subscriptions = [
-      bus.on('enemy:iced', (at) => {
+      bus.on('enemy:word', (at) => {
         const word = { ...at, turn: ++turn.current };
         setWords((shown) => [...shown.slice(1 - MAX_WORDS), word]);
       }),
@@ -28,8 +28,8 @@ export function FrozenWords({ bus, strings }: { bus: EventBus; strings: Strings 
 
   return (
     <div className="combat-overlay" aria-hidden="true">
-      {words.map(({ x, y, turn: key }) => (
-        <p key={key} className="frozen-word" style={{ left: `${x * 100}%`, top: `${y * 100}%` }}>{strings.frozen}</p>
+      {words.map(({ word, x, y, turn: key }) => (
+        <p key={key} className="element-word" data-word={word} style={{ left: `${x * 100}%`, top: `${y * 100}%` }}>{strings.elementWords[word]}</p>
       ))}
     </div>
   );

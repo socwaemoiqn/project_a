@@ -3,7 +3,7 @@
  * `GameCanvas` tạo và dispose lớp này. Hệ thống gameplay mới thêm vào danh sách `systems`.
  */
 import * as THREE from 'three';
-import type { AfflictionKind } from '../../data/afflictions';
+import type { AfflictionKind, ElementWord } from '../../data/afflictions';
 import { ARENAS, type ArenaDefinition } from '../../data/arenas';
 import type { CameraSettings } from '../../data/cameraConfig';
 import { DASH, TIME_SCALE, TRAINING_DUMMY } from '../../data/characterConfig';
@@ -90,8 +90,8 @@ const HIT_STOP_SCALE = 0.05;
 const MENU_WARM_UP = 2;
 /** Khi sân đứng yên thì chỉ vẽ lại mỗi chừng này giây, để ảnh tải xong muộn vẫn hiện ra. */
 const FROZEN_RENDER_INTERVAL = 0.5;
-/** Độ cao của chữ báo đóng băng, theo bán kính con quái. */
-const ICED_WORD_HEIGHT = { base: 0.9, perRadius: 2 } as const;
+/** Độ cao của chữ báo đóng băng và phản ứng, theo bán kính con quái. */
+const ELEMENT_WORD_HEIGHT = { base: 0.9, perRadius: 2 } as const;
 const DUMMY_SPAWN = { x: 3.6, z: 0 } as const;
 /** Cạnh ô của lưới tìm hàng xóm, bằng đường kính của quái cỡ vừa. */
 const GRID_CELL = ENEMIES.yeu_lang.radius * 2;
@@ -286,7 +286,7 @@ export class SandboxEngine {
       hazards: () => this.hazards,
     });
     this.items = new ItemSystem({ player, arena, pickups: this.pickups, vfx, numbers, events });
-    this.combat = new CombatSystem({ player, enemies, grid, vfx, numbers, events, horde, environment: this.environment, onImmune: (_, element) => bus.emit('boss:immune', { element }), onIced: (enemy) => this.showIced(enemy) });
+    this.combat = new CombatSystem({ player, enemies, grid, vfx, numbers, events, horde, environment: this.environment, onImmune: (_, element) => bus.emit('boss:immune', { element }), onElementWord: (enemy, word) => this.showElementWord(enemy, word) });
     this.hazards = new HazardSystem({ player, combat: this.combat, vfx, numbers, shake, playSound: (name) => audio.play(name) });
     this.skills = new SkillSystem({
       player, arena, vfx,
@@ -834,10 +834,11 @@ export class SandboxEngine {
     this.numbers.update(dt, camera.quaternion);
   }
 
-  /** Báo cho UI chỗ hiện chữ "Đóng băng!", ngay trên đầu con quái. */
-  private showIced({ position, radius }: Enemy): void {
-    const { x, y } = this.labelPoint.set(position.x, ICED_WORD_HEIGHT.base + radius * ICED_WORD_HEIGHT.perRadius, position.z).project(this.view.camera);
-    if (Math.abs(x) < 1 && Math.abs(y) < 1) this.bus.emit('enemy:iced', { x: (x + 1) / 2, y: (1 - y) / 2 });
+  /** Báo cho UI chỗ hiện chữ "Đóng băng!", "Độc bạo!" hoặc "Vỡ băng!": ngay trên đầu con quái, với con thân dài là ngay trên chỗ trúng. */
+  private showElementWord({ position, radius, serpent }: Enemy, word: ElementWord): void {
+    const at = serpent?.hitPoint ?? position;
+    const { x, y } = this.labelPoint.set(at.x, ELEMENT_WORD_HEIGHT.base + radius * ELEMENT_WORD_HEIGHT.perRadius, at.z).project(this.view.camera);
+    if (Math.abs(x) < 1 && Math.abs(y) < 1) this.bus.emit('enemy:word', { word, x: (x + 1) / 2, y: (1 - y) / 2 });
   }
 
   private previewSprite(id: SpriteEffectId): void {

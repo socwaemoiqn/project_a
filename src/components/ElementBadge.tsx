@@ -2,7 +2,7 @@
  * @file Huy hiệu hệ của kỹ năng và quái (biểu tượng, chữ, màu riêng), một dòng nói rõ hiệu ứng hệ đó để lại, và hệ nào khắc hệ nào.
  * Dùng ở thẻ lên cấp, bảng chọn bộ kỹ năng, ô kỹ năng trên HUD, khung mô tả, bảng chỉ số, bảng Chọn Ải và thanh máu boss. Kỹ năng thuộc hệ nào ở elements.ts, số trong câu lấy thẳng từ afflictions.ts. Màu là `--element` trong global.css.
  */
-import { AFFLICTIONS, WITHOUT_AFFLICTION } from '../data/afflictions';
+import { AFFLICTION_RESIST, AFFLICTIONS, REACTIONS, WITHOUT_AFFLICTION, type ReactionId } from '../data/afflictions';
 import { COUNTER_DAMAGE, COUNTERS, DAMAGE_ELEMENTS, ELEMENT_OF, weaknessesOf, type DamageElement, type ElementSource } from '../data/elements';
 import type { Strings } from '../data/locale';
 
@@ -70,6 +70,26 @@ export function ElementEffect({ source, strings }: SourceProps) {
   const element = WITHOUT_AFFLICTION.includes(source) ? undefined : ELEMENT_OF[source];
   const text = element && describeEffect(element, strings);
   return text ? <p className="element-effect" data-element={element}>{text}</p> : null;
+}
+
+/** Hệ nào góp mặt trong phản ứng nào. */
+const REACTION_OF: Readonly<Partial<Record<DamageElement, ReactionId>>> = { wood: 'toxicBlast', fire: 'toxicBlast', water: 'shatter', earth: 'shatter' };
+
+/** Hệ này gặp hệ nào thì có phản ứng gì. */
+export function ElementReaction({ source, strings }: SourceProps) {
+  const element = WITHOUT_AFFLICTION.includes(source) ? undefined : ELEMENT_OF[source];
+  const id = element && REACTION_OF[element];
+  if (!id) return null;
+  const { toxicBlast, shatter } = REACTIONS;
+  const text = strings.reactions[id].replace('{stacks}', String(REACTIONS[id].stacks)).replace('{seconds}', String(toxicBlast.seconds)).replace('{ratio}', percent(shatter.ratio));
+  return <p className="element-effect" data-element={element}>{text}</p>;
+}
+
+/** Quái kháng hiệu ứng tới đâu. Chỉ hiện ở bảng chọn kỹ năng, thẻ lên cấp không đủ chỗ. */
+export function ElementResist({ source, strings }: SourceProps) {
+  const element = WITHOUT_AFFLICTION.includes(source) ? undefined : ELEMENT_OF[source];
+  if (!element || !AFFLICTIONS[element]) return null;
+  return <p className="element-effect" data-element={element}>{strings.afflictionResist.replace('{minion}', percent(AFFLICTION_RESIST.minion)).replace('{boss}', percent(AFFLICTION_RESIST.boss))}</p>;
 }
 
 const ElementIcon = ({ element }: { element: DamageElement }) => (

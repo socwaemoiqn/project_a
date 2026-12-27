@@ -79,11 +79,28 @@ export const AFFLICTIONS: Readonly<Partial<Record<DamageElement, AfflictionEffec
   },
 };
 
-/** Kháng bất lợi của từng hạng: tỉ lệ một đòn mang hệ không để lại hiệu ứng gì, 0..1. Sát thương của đòn vẫn đủ. */
+/**
+ * Kháng bất lợi của từng hạng: hiệu ứng ngắn đi chừng này phần, 0..1. Trúng là luôn dính. Riêng độc thì yếu đi chứ không ngắn đi,
+ * vì kỹ năng Mộc đánh thưa, độc ngắn thì tầng cũ tan trước khi kịp cộng tầng mới.
+ */
 export const AFFLICTION_RESIST: Readonly<Record<EnemyRank, number>> = { minion: 0.15, elite: 0.25, champion: 0.35, boss: 0.5 };
 
 /** Hai chiêu này đã giữ hoặc làm chậm cả bầy theo cách riêng, nên không để lại thêm hiệu ứng của hệ. */
 export const WITHOUT_AFFLICTION: readonly ElementSource[] = ['freeze', 'rain'];
+
+/** Các phản ứng khi hai hệ gặp nhau trên cùng một con. */
+export type ReactionId = 'toxicBlast' | 'shatter';
+
+/** Chữ bật lên trên đầu quái: vừa bị đóng băng, hoặc vừa có phản ứng. */
+export type ElementWord = 'frozen' | ReactionId;
+
+/** Kết hợp hệ. Phản ứng dùng hết tầng đang có, không để lại hiệu ứng mới và không nổ dây chuyền. */
+export const REACTIONS = {
+  /** Hỏa trúng con có từ `stacks` tầng độc: nổ quanh nó, gây ngay lượng độc của `seconds` giây. Mỗi frame nhiều nhất `perFrame` vụ. */
+  toxicBlast: { stacks: 3, seconds: 6, radius: 1.8, perFrame: 4, color: 0xa6e84a, sparks: 9 },
+  /** Thổ trúng con đang đóng băng, hoặc lạnh từ `stacks` tầng: chịu thêm `ratio` sát thương của đòn, rồi `rest` giây không cộng tầng lạnh. */
+  shatter: { stacks: 2, ratio: 0.6, rest: 4, color: 0xa9e6ff, sparks: 10 },
+} as const;
 
 /** Phá giáp và Hoán Vũ cộng lại không vượt quá mức này, 1.3 là nhận thêm 30%. */
 export const MAX_DAMAGE_TAKEN = 1.3;
@@ -119,5 +136,5 @@ export const AFFLICTION_BODY = {
   toCamera: 0.08,
 } as const;
 
-/** Hai chữ báo đóng băng cách nhau ít nhất chừng này giây, vì cả đám có thể đóng băng cùng lúc. */
-export const FROZEN_WORD_GAP = 0.25;
+/** Hai chữ báo cùng loại cách nhau ít nhất chừng này giây, vì cả đám có thể đóng băng hoặc nổ cùng lúc. */
+export const ELEMENT_WORD_GAP = 0.25;

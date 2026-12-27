@@ -1,9 +1,9 @@
 /**
  * @file Sát thương hai chiều giữa người chơi và bầy quái: tìm mục tiêu, gây sát thương, đẩy lùi, đỡ đòn, đổi giai đoạn.
- * Khắc chế và miễn nhiễm giữa các hệ chỉ tính ở `hurt` (elements.ts), đòn mang hệ thì để lại hiệu ứng bất lợi (afflictions.ts). Mọi kỹ năng, chiêu và đạn đều đi qua `hurt`, `blast`, `pierce` hoặc `hitPlayer`. Ghi công vào `DamageLedger`, phát sự kiện qua `RunEvents`.
+ * Khắc chế và miễn nhiễm giữa các hệ chỉ tính ở `hurt` (elements.ts), đòn mang hệ thì để lại hiệu ứng bất lợi (afflictions.ts) và có thể gây phản ứng (`ElementReactions`). Mọi kỹ năng, chiêu và đạn đều đi qua `hurt`, `blast`, `pierce` hoặc `hitPlayer`. Ghi công vào `DamageLedger`, phát sự kiện qua `RunEvents`.
  */
 import type * as THREE from 'three';
-import { AFFLICTION_RESIST, AFFLICTIONS, FROZEN_WORD_GAP, MAX_DAMAGE_TAKEN, WITHOUT_AFFLICTION } from '../../data/afflictions';
+import { AFFLICTIONS, ELEMENT_WORD_GAP, MAX_DAMAGE_TAKEN, WITHOUT_AFFLICTION, type ElementWord } from '../../data/afflictions';
 import { ANIMATION_TIMING } from '../../data/characterConfig';
 import { COUNTER_DAMAGE, counterOf, ELEMENT_OF, isImmuneTo, type Counter, type DamageElement } from '../../data/elements';
 import { IMPULSES } from '../../data/environment';
@@ -18,6 +18,7 @@ import type { Contact, SerpentFlight } from '../entities/SerpentFlight';
 import type { DamageNumbers } from '../sandbox/DamageNumbers';
 import type { VFXManager } from '../sandbox/VFXManager';
 import { DamageLedger } from './DamageLedger';
+import { ElementReactions } from './ElementReactions';
 import type { EnvironmentSystem } from './EnvironmentSystem';
 import type { GameSystem } from './GameSystem';
 import type { HordeCondition } from './HordeCondition';
@@ -92,8 +93,8 @@ export interface CombatContext {
   horde: HordeCondition;
   /** Một đòn vừa chạm vào con quái miễn nhiễm với hệ của nó. */
   onImmune(enemy: Enemy, element: DamageElement): void;
-  /** Một con vừa bị đóng băng, để hiện chữ báo. Đã giới hạn nhịp bằng `FROZEN_WORD_GAP`. */
-  onIced(enemy: Enemy): void;
+  /** Một con vừa bị đóng băng, hoặc hai hệ vừa gặp nhau trên nó, để hiện chữ báo. Đã giới hạn nhịp bằng `ELEMENT_WORD_GAP`. */
+  onElementWord(enemy: Enemy, word: ElementWord): void;
   /** Mọi đòn quét, nổ và đạn xuyên cũng báo lực cho cỏ và vật trên sân. */
   environment: EnvironmentSystem;
 }
@@ -152,13 +153,15 @@ export class CombatSystem implements GameSystem {
   private grace = 0;
   /** Còn chừng này giây mới báo miễn nhiễm tiếp. */
   private immuneWait = 0;
-  /** Còn chừng này giây mới hiện chữ báo đóng băng tiếp. */
-  private icedWait = 0;
+  /** Còn chừng này giây mới hiện tiếp mỗi loại chữ báo. */
+  private readonly wordWait: Record<ElementWord, number> = { frozen: 0, toxicBlast: 0, shatter: 0 };
+  private readonly reactions: ElementReactions;
   /** Bản đã nhân sát thương của đòn đang xử lý. Chỉ dùng trong lúc gọi `receiveHit`. */
   private readonly scaledHit: IncomingHit = { damage: 0, directionX: 0, directionZ: 0, knockback: 0 };
 
   constructor(private readonly context: CombatContext) {
     this.found = new Int32Array(context.enemies.capacity);
+    this.reactions = new ElementReactions(this, context.vfx, context.numbers, (enemy, id) => this.announce(enemy, id));
   }
 
   /** Đăng ký một mục tiêu lẻ. Trả về hàm huỷ đăng ký. */
@@ -174,7 +177,11 @@ export class CombatSystem implements GameSystem {
     this.targets.forEach((target) => target.update?.(dt));
     this.grace = Math.max(0, this.grace - dt);
     this.immuneWait = Math.max(0, this.immuneWait - dt);
-    this.icedWait = Math.max(0, this.icedWait - dt);
+    this.reactions.beginFrame();
+    const { wordWait } = this;
+    wordWait.frozen = Math.max(0, wordWait.frozen - dt);
+    wordWait.toxicBlast = Math.max(0, wordWait.toxicBlast - dt);
+    wordWait.shatter = Math.max(0, wordWait.shatter - dt);
     // Trận pháp niệm chiêu chặn va chạm của quái, nếu không người chơi bị vây sẽ luôn bị ngắt chiêu. Đòn có cảnh báo
     // như của hình nộm vẫn ngắt được, theo STATE_PRIORITY.
     if (this.grace === 0 && !this.isCasting()) this.resolveContact();
@@ -330,7 +337,10 @@ export class CombatSystem implements GameSystem {
     if (!hit.isLingering) this.showHit(target, enemy, hit, damage, color, style, counter);
     if (enemy && !enemy.isAlive) this.onKill(enemy);
     else if (enemy && enemy.phaseIndex !== phaseBefore) this.onPhase(enemy);
-    if (enemy?.isAlive && source && damage > 0 && !hit.isLingering && !hit.noAffliction) this.afflict(enemy, damage, source);
+    if (enemy && source && element && damage > 0 && !hit.isLingering && !hit.noAffliction) {
+      this.reactions.trigger(enemy, element, damage, source);
+      if (enemy.isAlive) this.afflict(enemy, element, damage, source);
+    }
     return true;
   }
 
@@ -352,29 +362,28 @@ export class CombatSystem implements GameSystem {
   }
 
   /** Để lại hiệu ứng của hệ lên con vừa trúng đòn. */
-  private afflict(enemy: Enemy, damage: number, source: DamageSource): void {
-    const element = ELEMENT_OF[source];
-    const effect = element && AFFLICTIONS[element];
-    if (!effect || WITHOUT_AFFLICTION.includes(source) || this.isResisted(enemy)) return;
+  private afflict(enemy: Enemy, element: DamageElement, damage: number, source: DamageSource): void {
+    const effect = AFFLICTIONS[element];
+    if (!effect || WITHOUT_AFFLICTION.includes(source)) return;
     const seconds = enemy.afflictions.apply(effect, damage, enemy.definition.rank, source);
     if (seconds === 0) return;
     if (effect.kind === 'stun') enemy.stun(seconds);
     if (effect.kind !== 'chill' || !enemy.freeze(seconds, true)) return;
-    enemy.afflictions.thaw(effect);
+    enemy.afflictions.thaw(effect.rest);
     this.context.vfx.sparkBurst(enemy.position.x, 0.7, enemy.position.z + 0.2, 0, ICE.sparks, ICE.color);
-    if (this.icedWait > 0) return;
-    this.icedWait = FROZEN_WORD_GAP;
-    this.context.onIced(enemy);
+    this.announce(enemy, 'frozen');
   }
 
-  /** Lần này con quái có kháng được hiệu ứng không. */
-  private isResisted({ definition: { rank } }: Enemy): boolean {
-    return Math.random() < AFFLICTION_RESIST[rank];
+  private announce(enemy: Enemy, word: ElementWord): void {
+    if (this.wordWait[word] > 0) return;
+    this.wordWait[word] = ELEMENT_WORD_GAP;
+    this.context.onElementWord(enemy, word);
   }
 
   /** Về đầu ván. Mục tiêu lẻ vẫn được giữ. */
   reset(): void {
-    this.kills = this.grace = this.immuneWait = this.icedWait = 0;
+    this.kills = this.grace = this.immuneWait = 0;
+    this.wordWait.frozen = this.wordWait.toxicBlast = this.wordWait.shatter = 0;
     this.ledger.reset();
   }
 
