@@ -33,8 +33,10 @@ export function ShopDialog({ bus, strings, save, onClose }: ShopDialogProps) {
       title={text.shop} strings={strings} stones={stones} onClose={onClose}
       detail={(
         <>
-          <div className="goods-hero"><PillIcon /></div>
-          <h2>{text.pill}</h2>
+          <div className="goods-graded">
+            <div className="goods-hero"><PillIcon /></div>
+            <h2>{text.pill}</h2>
+          </div>
           <p>{text.pillText}</p>
           <p>{text.owned.replace('{count}', String(save?.foundationPills ?? 0))}</p>
           <p className="goods-price"><StoneIcon />{text.price.replace('{count}', String(FOUNDATION_PILL_PRICE))}</p>

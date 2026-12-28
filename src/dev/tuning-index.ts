@@ -365,6 +365,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Cốt truyện', goal: 'Người cha đứng đâu, to nhỏ, tầm nói chuyện', file: STORY_DATA, symbols: ['NPCS'] },
   { group: 'Cốt truyện', goal: 'Đài bế quan: chỗ đặt, cỡ, tầm bấm F, màu trận', file: STORY_DATA, symbols: ['SECLUSION'] },
   { group: 'Cốt truyện', goal: 'Gian Thương Các: chỗ đặt, tầm bấm F', file: STORY_DATA, symbols: ['SHOP'] },
+  { group: 'Cốt truyện', goal: 'Màu bốn phẩm cấp (linh dược, Trúc Cơ)', file: 'src/data/grades.ts', symbols: ['GRADE_COLORS'] },
   { group: 'Cốt truyện', goal: 'Linh dược: tỉ lệ boss rơi, luật ghép. Giá Trúc Cơ Đan', file: 'src/data/herbs.ts', symbols: ['HERBS', 'FOUNDATION_PILL_PRICE', 'HERB_GRADES', 'noHerbs'] },
   { group: 'Cốt truyện', goal: 'Đột phá Trúc Cơ: chỉ số từng phẩm, linh dược cần, màu cảnh', file: 'src/data/foundation.ts', symbols: ['FOUNDATION', 'FOUNDATION_GRADES'], note: 'Chưa đo bằng máy cân bằng.' },
   { group: 'Cốt truyện', goal: 'Cảnh đột phá dài bao lâu', file: STORY_DATA, symbols: ['BREAKTHROUGH_SECONDS'] },

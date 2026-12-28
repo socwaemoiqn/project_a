@@ -2,10 +2,12 @@
  * @file Khung kín màn hình dùng chung cho Túi đồ và Thương Các: tranh nền, tiêu đề kèm số Linh Thạch, vùng món bên trái và khung chi tiết bên phải.
  * `InventoryDialog` và `ShopDialog` đưa nội dung vào; khung này không biết đang là túi hay quầy hàng. Dáng ở `.goods` trong global.css.
  */
-import { useEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { CHARACTER_SCREEN } from '../data/characterScreen';
+import type { GradeRank } from '../data/grades';
 import type { Strings } from '../data/locale';
 import { Dialog } from './Dialog';
+import { gradeProps } from './gradeProps';
 import { StoneIcon } from './TitleAssets';
 
 interface GoodsScreenProps {
@@ -58,12 +60,12 @@ export function GoodsScreen({ title, strings, stones, onClose, hint, closeKey, c
   );
 }
 
-/** Một ô chọn món. `tone` là màu phẩm, tô viền và quầng của ô. */
-export function GoodsSlot({ label, icon, count, tone, isActive, onPick, children }: {
+/** Một ô chọn món. `rank` là phẩm cấp, tô viền, hình và chữ của ô; không có thì ô trung tính. Món đang chọn được đánh dấu bằng bốn góc móc trắng. */
+export function GoodsSlot({ label, icon, count, rank, isActive, onPick, children }: {
   label: string;
   icon: ReactNode;
   count?: number;
-  tone?: string;
+  rank?: GradeRank;
   isActive: boolean;
   onPick: () => void;
   children?: ReactNode;
@@ -72,7 +74,7 @@ export function GoodsSlot({ label, icon, count, tone, isActive, onPick, children
     <button
       type="button" className="goods-slot" data-item data-empty={count === 0 || undefined}
       aria-pressed={isActive} aria-label={count === undefined ? label : `${label} × ${count}`} title={label}
-      style={tone ? ({ '--tone': tone } as CSSProperties) : undefined}
+      {...gradeProps(rank)}
       onClick={onPick}
     >
       {icon}
