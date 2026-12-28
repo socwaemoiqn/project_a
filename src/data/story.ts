@@ -119,6 +119,13 @@ export const SECLUSION = {
   color: 0x8ff0c8, glow: 0.55, spin: 0.12,
 } as const;
 
+/** Gian Thương Các bên mép sân giữa thôn, bán Trúc Cơ Đan. Hình vẽ bằng code ở `MarketStall`. */
+export const SHOP = {
+  position: { x: 7.4, z: 1.2 },
+  /** Người chơi không đứng gần tâm hơn `radius`, và trong `talkRange` thì mở được Thương Các. */
+  radius: 1.5, talkRange: 2.8,
+} as const;
+
 /** Cảnh độ kiếp ở đài: trời tối dần, camera kéo gần, sét đánh quanh người, rồi sang trận Tâm ma. Thời gian tính bằng giây. */
 export const TRIBULATION_RITE = {
   seconds: 5,

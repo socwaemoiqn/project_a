@@ -548,6 +548,8 @@ export class SandboxEngine {
       bus.on('cmd:talk', () => this.story.talk()),
       bus.on('cmd:village-panel', ({ isOpen }) => this.story.setPanelOpen(isOpen)),
       bus.on('cmd:cultivate', () => this.run.cultivate()),
+      bus.on('cmd:herb-fuse', ({ grade }) => this.run.fuseHerb(grade)),
+      bus.on('cmd:pill-buy', () => this.run.buyPill()),
       bus.on('cmd:dialogue-end', () => this.story.endDialogue()),
       bus.on('cmd:load-retry', () => this.loading.retry()),
       bus.on('cmd:load-skip', () => this.loading.skip()),

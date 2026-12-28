@@ -1,14 +1,15 @@
 /**
  * @file Người và chỗ bấm được trong thôn: vẽ người cha bằng bảng dáng, vòng sáng dưới chân ông, dấu vàng trên người đang có chuyện mới, mũi tên chỉ tới việc cần làm, và không cho người chơi đứng chồng lên.
- * Viên châu của Tư Đồ Nam vẽ ở `SpiritPearl`, đài bế quan ở `SeclusionAltar`, truyền tống trận ở `TeleportArray`.
+ * Viên châu của Tư Đồ Nam vẽ ở `SpiritPearl`, đài bế quan ở `SeclusionAltar`, gian Thương Các ở `MarketStall`, truyền tống trận ở `TeleportArray`.
  * Chỉ có hình và khoảng cách, không có luật truyện. `StoryFlow` cập nhật; vị trí và bảng dáng ở `NPCS` trong src/data/story.ts.
  */
 import * as THREE from 'three';
 import { NPC_FOOT_RINGS } from '../../data/footRings';
-import { NPCS, PEARL, PORTAL, SECLUSION, VILLAGE, type NpcId } from '../../data/story';
+import { NPCS, PEARL, PORTAL, SECLUSION, SHOP, VILLAGE, type NpcId } from '../../data/story';
 import { createPartMesh, setCellUv, type Facing } from '../character/CharacterPartsFactory';
 import { configureSheetTexture, attemptUrl } from '../core/AssetRegistry';
 import { FootRing } from '../entities/FootRing';
+import { MarketStall } from '../entities/MarketStall';
 import { SeclusionAltar } from '../entities/SeclusionAltar';
 import { SpiritPearl } from '../entities/SpiritPearl';
 import { TeleportArray } from '../entities/TeleportArray';
@@ -40,6 +41,7 @@ export class VillageScene {
   private readonly pearl = new SpiritPearl();
   private readonly portal = new TeleportArray();
   private readonly altar = new SeclusionAltar();
+  private readonly stall = new MarketStall();
   private facing: Facing = -1;
   private time = 0;
 
@@ -63,7 +65,7 @@ export class VillageScene {
     this.marker.add(this.mark);
     this.root.add(shadow, this.ring.mesh, this.billboard);
     this.root.position.set(position.x, 0, position.z);
-    this.group.add(this.root, this.marker, this.pearl.group, this.portal.group, this.altar.group, this.arrow.mesh);
+    this.group.add(this.root, this.marker, this.pearl.group, this.portal.group, this.altar.group, this.stall.group, this.arrow.mesh);
   }
 
   /** Tải bảng dáng. Hỏng thì trả về false, và người cha chỉ còn dấu trên đầu cùng cái bóng. */
@@ -83,20 +85,22 @@ export class VillageScene {
   };
 
   /** Người hoặc trận mà người chơi đứng đủ gần để bấm F, chọn cái gần nhất. */
-  nearest(player: Readonly<THREE.Vector3>): NpcId | 'portal' | 'seclusion' | null {
+  nearest(player: Readonly<THREE.Vector3>): NpcId | 'portal' | 'seclusion' | 'shop' | null {
     const father = distance(player, this.npc.position);
     const pearl = distance(player, PEARL.position);
     if (father <= this.npc.talkRange && father <= pearl) return 'father';
     const altar = distance(player, SECLUSION.position);
     if (pearl <= PEARL.talkRange && pearl <= altar) return 'situ_nan';
     if (altar <= SECLUSION.talkRange) return 'seclusion';
+    if (distance(player, SHOP.position) <= SHOP.talkRange) return 'shop';
     return distance(player, PORTAL.position) <= PORTAL.radius ? 'portal' : null;
   }
 
-  /** Đẩy người chơi ra khỏi chỗ người cha và viên châu. */
+  /** Đẩy người chơi ra khỏi chỗ người cha, viên châu và gian Thương Các. */
   separate(player: THREE.Vector3, radius: number): void {
     pushOut(player, this.npc.position, this.npc.radius + radius);
     pushOut(player, PEARL.position, PEARL.radius + radius);
+    pushOut(player, SHOP.position, SHOP.radius + radius);
   }
 
   update(dt: number, player: Readonly<THREE.Vector3>, orientation: THREE.Quaternion): void {

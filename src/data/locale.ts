@@ -2,6 +2,7 @@
  * @file Toàn bộ chữ hiển thị trên UI, bằng tiếng Việt (mặc định) và tiếng Anh.
  * Các component trong src/components/ đọc chữ từ đây. Thêm chữ mới thì khai báo trong `Strings` rồi viết đủ cả hai ngôn ngữ.
  */
+import type { HerbGrade } from './herbs';
 import type { BoonId, BoonTier } from './boons';
 import type { CameraSettingKey } from './cameraConfig';
 import type { PresetId, TriggerAction } from './characterConfig';
@@ -64,6 +65,15 @@ export interface Strings {
   };
   /** Đài bế quan: nút mở, bảng Độ kiếp và cảnh độ kiếp. `need` là điều kiện còn thiếu, `{left}` là số lần nâng còn lại. */
   useSeclusion: string;
+  useShop: string;
+  /** Linh dược, túi đồ và Thương Các. */
+  herbs: {
+    bag: string; shop: string; names: Record<HerbGrade, string>; rate: string; owned: string; fuse: string; highest: string;
+    note: string; found: string; pill: string; pillText: string; price: string; buy: string;
+    tabs: Record<'all' | 'equipment' | 'herbs' | 'pills', string>; herbText: string;
+    /** `{count}` là số gốc cần, `{name}` là tên cấp ghép ra. */
+    fuseInfo: string; equipmentSoon: string; shopText: string; coming: string;
+  };
   rite: {
     title: string; text: string; current: string; required: string; requiredValue: string; need: string; ready: string;
     notYet: string; start: string; running: string; skip: string;
@@ -458,6 +468,19 @@ const vi: Strings = {
     note: 'Trận này không được ghi thành tích.', noteRecorded: 'Phẩm cao nhất được lưu lại, dùng khi đột phá Trúc Cơ.', retry: 'Thử lại',
   },
   useSeclusion: 'Bế quan',
+  useShop: 'Thương Các',
+  herbs: {
+    bag: 'Túi đồ', shop: 'Thương Các',
+    names: { pham: 'Linh dược Phàm cấp', linh: 'Linh dược Linh cấp', thuong: 'Linh dược Thượng cấp', tien: 'Linh dược Tiên cấp' },
+    rate: 'Boss rơi {percent}%', owned: 'Đang có {count}', fuse: 'Ghép {count} → 1', highest: 'Cấp cao nhất',
+    note: 'Mỗi lần hạ boss được một gốc. Linh dược và đan dùng khi đột phá Trúc Cơ (chưa mở).',
+    found: 'Boss rơi: {name}', pill: 'Trúc Cơ Đan', pillText: 'Đan dược cần có để đột phá Trúc Cơ (đột phá chưa mở).',
+    price: 'Giá {count} Linh Thạch', buy: 'Mua',
+    tabs: { all: 'Tất cả', equipment: 'Trang bị', herbs: 'Linh dược', pills: 'Đan' },
+    herbText: 'Cỏ cây hút linh khí, là vật dẫn khi đột phá. Cấp càng cao càng hiếm.',
+    fuseInfo: '{count} gốc ghép thành 1 {name}', equipmentSoon: 'Trang bị chờ khai mở.',
+    shopText: 'Nơi bày đan dược và bảo vật, giao dịch bằng Linh Thạch.', coming: 'Chờ khai mở',
+  },
   rite: {
     title: 'Độ kiếp', text: 'Ngưng Khí viên mãn thì dẫn được thiên lôi. Vượt qua rồi còn phải thắng cái bóng trong lòng.',
     current: 'Cảnh giới', required: 'Cần đạt', requiredValue: 'Tầng 9 · Hậu kì', need: 'Còn {left} lần tu luyện nữa.', ready: 'Đã đủ cảnh giới.',
@@ -704,6 +727,7 @@ const vi: Strings = {
     ['Shift / I', 'Lướt né (Khinh Công), giữ để lướt xa hơn. Tốn linh lực'],
     ['F', 'Chọn sớm các thẻ đang chờ. Ở thôn: nói chuyện, mở chỗ đang đứng gần'],
     ['C', 'Bảng nhân vật và tu luyện, chỉ mở ở thôn'],
+    ['B', 'Túi đồ, chỉ ở thôn'],
     ['Tab', 'Xem chỉ số và những gì đang có'],
     ['Esc', 'Tạm dừng'],
   ],
@@ -925,6 +949,19 @@ const en: Strings = {
     note: 'This fight is not recorded.', noteRecorded: 'Your best grade is kept for the Foundation breakthrough.', retry: 'Retry',
   },
   useSeclusion: 'Seclusion',
+  useShop: 'Pavilion',
+  herbs: {
+    bag: 'Bag', shop: 'Trading Pavilion',
+    names: { pham: 'Mortal-grade herb', linh: 'Spirit-grade herb', thuong: 'Superior-grade herb', tien: 'Immortal-grade herb' },
+    rate: 'Boss drop {percent}%', owned: 'Owned {count}', fuse: 'Fuse {count} → 1', highest: 'Highest grade',
+    note: 'Each boss defeated drops one herb. Herbs and pills are used to break through to Foundation (not yet open).',
+    found: 'Boss dropped: {name}', pill: 'Foundation Pill', pillText: 'A pill needed to break through to Foundation (not yet open).',
+    price: 'Costs {count} Spirit Stones', buy: 'Buy',
+    tabs: { all: 'All', equipment: 'Equipment', herbs: 'Herbs', pills: 'Pills' },
+    herbText: 'A plant steeped in spirit energy, used to guide a breakthrough. Higher grades are rarer.',
+    fuseInfo: '{count} of these fuse into 1 {name}', equipmentSoon: 'Equipment is not yet open.',
+    shopText: 'Pills and treasures, traded for Spirit Stones.', coming: 'Not yet open',
+  },
   rite: {
     title: 'Heavenly Tribulation', text: 'A full Qi Condensation draws the heavenly lightning. Survive it, then defeat the shadow within.',
     current: 'Realm', required: 'Required', requiredValue: 'Layer 9 · Late', need: '{left} more cultivation steps to go.', ready: 'Your realm is sufficient.',
@@ -1171,6 +1208,7 @@ const en: Strings = {
     ['Shift / I', 'Dash, hold to go farther. Costs spirit'],
     ['F', 'Pick waiting cards early. In the village: talk, or open what you stand next to'],
     ['C', 'Character and cultivation, village only'],
+    ['B', 'Bag, village only'],
     ['Tab', 'View stats and everything you own'],
     ['Esc', 'Pause'],
   ],

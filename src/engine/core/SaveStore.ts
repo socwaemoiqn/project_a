@@ -1,8 +1,9 @@
 /**
  * @file Nơi duy nhất đọc ghi `localStorage`: cài đặt, các ô lưu và kỷ lục, kèm số phiên bản và các bước nâng cấp dữ liệu cũ.
- * Lúc Trainer bật (`openDraft`) thì các ô lưu nằm trong bộ nhớ, còn cài đặt vẫn ghi thật. Linh Thạch chỉ đổi qua `transact`. `SandboxEngine` và `RunFlow` gọi; UI chỉ nhận dữ liệu qua `save:change` và `settings:change`.
+ * Lúc Trainer bật (`openDraft`) thì các ô lưu nằm trong bộ nhớ, còn cài đặt vẫn ghi thật. Linh Thạch, linh dược và đan chỉ đổi qua `transact`. `SandboxEngine` và `RunFlow` gọi; UI chỉ nhận dữ liệu qua `save:change` và `settings:change`.
  * Đổi mã hoặc cấu trúc thì thêm bước vào cuối `SLOT_MIGRATIONS` hoặc `SETTINGS_MIGRATIONS`.
  */
+import { HERB_GRADES, noHerbs, type Herbs } from '../../data/herbs';
 import { DEFAULT_PRESET, PRESET_IDS, type PresetId } from '../../data/characterConfig';
 import { LOCALES, type Lang } from '../../data/locale';
 import { GRAPHICS_IDS, type GraphicsId } from '../../data/graphics';
@@ -50,6 +51,9 @@ export interface SaveData {
   story: readonly StoryFlag[];
   /** Linh Thạch đang có. Chỉ đổi qua `SaveStore.transact`. */
   stones: number;
+  /** Linh dược đang có theo cấp, và số Trúc Cơ Đan. Chỉ đổi qua `SaveStore.transact`. */
+  herbs: Herbs;
+  foundationPills: number;
   /** Số bậc tu luyện đã lên trong cảnh giới Ngưng Khí, 0 là tầng 1 Sơ kì. */
   cultivation: number;
   /** Phẩm cao nhất đã đạt khi thắng Tâm ma lúc độ kiếp. Null là chưa thắng lần nào. */
@@ -164,6 +168,15 @@ function readRecord(data: Fields): RunRecord {
   };
 }
 
+const readCount = (value: unknown): number => Math.floor(readNumber(value, 0, 0, Number.MAX_SAFE_INTEGER));
+
+/** Ô lưu từ trước khi có linh dược, hoặc số hỏng, thì tính là chưa có gốc nào. */
+function readHerbs(value: unknown): Herbs {
+  const herbs = noHerbs();
+  if (isFields(value)) for (const grade of HERB_GRADES) herbs[grade] = readCount(value[grade]);
+  return herbs;
+}
+
 function readSave(data: Fields): SaveData {
   const records: SaveData['records'] = {};
   const stages = isFields(data.records) ? data.records : {};
@@ -185,6 +198,8 @@ function readSave(data: Fields): SaveData {
     story: readIds(data.story, STORY_FLAGS),
     // Ô lưu từ trước khi có tiền và tu luyện thì bắt đầu từ 0.
     stones: Math.floor(readNumber(data.stones, 0, 0, Number.MAX_SAFE_INTEGER)),
+    herbs: readHerbs(data.herbs),
+    foundationPills: readCount(data.foundationPills),
     cultivation: Math.floor(readNumber(data.cultivation, 0, 0, CULTIVATION.layers * CULTIVATION_PHASES.length - 1)),
     tamMa: TAM_MA_GRADES.find((grade) => grade === data.tamMa) ?? null,
     playedAt: readNumber(data.playedAt, 0),
@@ -332,7 +347,7 @@ export class SaveStore {
     this.writeSlot(slot, { ...save, story: [...new Set([...save.story, flag])], playedAt: Date.now() });
   }
 
-  /** Mọi việc thêm hoặc bớt Linh Thạch đi qua đây: đọc bản lưu mới nhất, kiểm tra, rồi ghi đúng một lần. Không thành thì không ghi gì. */
+  /** Mọi việc thêm hoặc bớt Linh Thạch và đồ đi qua đây: đọc bản lưu mới nhất, kiểm tra, rồi ghi đúng một lần. Không thành thì không ghi gì. */
   transact(slot: number, deal: Deal): DealResult {
     const result = settle(this.loadSlot(slot) ?? emptySave(), deal);
     if (result.isDone) this.writeSlot(slot, result.save);

@@ -360,6 +360,8 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Cốt truyện', goal: 'Những việc được nhớ trong ô lưu', file: STORY_DATA, symbols: ['STORY_FLAGS'], note: 'Đổi mã thì phải thêm bước nâng cấp bản lưu trong SaveStore.ts.' },
   { group: 'Cốt truyện', goal: 'Người cha đứng đâu, to nhỏ, tầm nói chuyện', file: STORY_DATA, symbols: ['NPCS'] },
   { group: 'Cốt truyện', goal: 'Đài bế quan: chỗ đặt, cỡ, tầm bấm F, màu trận', file: STORY_DATA, symbols: ['SECLUSION'] },
+  { group: 'Cốt truyện', goal: 'Gian Thương Các: chỗ đặt, tầm bấm F', file: STORY_DATA, symbols: ['SHOP'] },
+  { group: 'Cốt truyện', goal: 'Linh dược: tỉ lệ boss rơi, luật ghép. Giá Trúc Cơ Đan', file: 'src/data/herbs.ts', symbols: ['HERBS', 'FOUNDATION_PILL_PRICE', 'HERB_GRADES', 'noHerbs'] },
   { group: 'Cốt truyện', goal: 'Cảnh độ kiếp: dài bao lâu, trời tối nhanh chậm, sét dày thưa', file: STORY_DATA, symbols: ['TRIBULATION_RITE'] },
   { group: 'Cốt truyện', goal: 'Viên châu của Tư Đồ Nam và truyền tống trận: chỗ đặt, cỡ, tầm bấm F', file: STORY_DATA, symbols: ['PEARL', 'PORTAL'] },
   { group: 'Cốt truyện', goal: 'Nhịp của các đoạn phim', file: 'src/data/films.ts', symbols: ['FILM_TIMING', 'FILMS', 'FILM_IDS', 'filmImage', 'filmSound'], note: 'Lời dẫn và giọng đọc nằm trong films.json, đổi lời thì chạy lại scripts/voice/generate_film_voices.py.' },

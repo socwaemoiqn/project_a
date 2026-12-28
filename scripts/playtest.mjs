@@ -219,6 +219,42 @@ test('độ kiếp: chưa đủ tầng thì không được, đủ tầng thì s
   await page.waitForSelector('.duel-bar', { timeout: 30000 });
 });
 
+test('linh dược: thắng ải thì rơi một gốc, ghép ba thành một, mua đan trừ đúng giá, không âm, tải lại vẫn còn', async (page) => {
+  await startStage(page, 'rung_thon');
+  await win(page);
+  const dropped = await page.evaluate(() => Object.values(engine.saves.loadSlot(0).herbs).reduce((sum, count) => sum + count, 0));
+  assert.equal(dropped, 1);
+  await page.waitForTimeout(700);
+  await page.evaluate(() => engine.bus.emit('cmd:village', {}));
+  if (await page.locator('.prologue').count()) await page.keyboard.press('Escape');
+  await page.waitForFunction(() => engine.run.phase === 'VILLAGE');
+  await page.evaluate(() => {
+    engine.saves.transact(0, { apply: (draft) => { draft.herbs = { pham: 3, linh: 0, thuong: 0, tien: 0 }; draft.stones = 10500; } });
+    engine.run.emitSave();
+  });
+  await page.waitForSelector('.village-bag'); // HUD của thôn đã dựng thì phím B mới có người nghe.
+  await page.keyboard.press('b');
+  await page.getByRole('button', { name: 'Ghép 3 → 1' }).first().click();
+  // Chính cú bấm phải ghép được: lệnh gọi thừa phía dưới không được che việc nút không ăn.
+  await page.waitForFunction(() => engine.saves.loadSlot(engine.saves.activeSlot).herbs.pham === 0);
+  await page.keyboard.press('b');
+  await page.waitForFunction(() => !document.querySelector('dialog[open]'));
+  await page.evaluate(() => engine.player.position.set(7.4, 0, 3.4));
+  await page.waitForSelector('.village-talk');
+  await page.keyboard.press('f');
+  await page.getByRole('button', { name: 'Mua' }).click();
+  await page.evaluate(() => { engine.bus.emit('cmd:pill-buy', {}); engine.bus.emit('cmd:herb-fuse', { grade: 'pham' }); });
+  const held = () => page.evaluate(() => {
+    const { herbs, foundationPills, stones } = engine.saves.loadSlot(0);
+    return { herbs, foundationPills, stones };
+  });
+  const expected = { herbs: { pham: 0, linh: 1, thuong: 0, tien: 0 }, foundationPills: 1, stones: 500 };
+  assert.deepEqual(await held(), expected);
+  await page.reload();
+  await openGame(page);
+  assert.deepEqual(await held(), expected);
+});
+
 test('tâm ma: từ đài bế quan, chỉ có bóng đen, đếm đòn trúng, thua thì thử lại, không ghi bản lưu', async (page) => {
   await enterVillage(page);
   await enterDuel(page);

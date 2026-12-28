@@ -1,12 +1,13 @@
 /**
- * @file Luồng của một ván: menu, thôn, chơi, tạm dừng, chọn thẻ lên cấp, mở rương, chọn thẻ Cơ Duyên, thắng, thua, kỷ lục, Linh Thạch, mốc mở kỹ năng và chơi lại.
- * Cũng giữ bộ kỹ năng mang theo (ải Luyện tập và Phòng thử có bộ riêng) và việc tu luyện ở thôn. Ván Tâm ma (`startDuel`) không có thẻ, XP, Cơ Duyên, kỹ năng thường và không ghi kỷ lục. Trận đi từ cảnh độ kiếp mà thắng thì lưu phẩm cao nhất.
+ * @file Luồng của một ván: menu, thôn, chơi, tạm dừng, chọn thẻ lên cấp, mở rương, chọn thẻ Cơ Duyên, thắng, thua, kỷ lục, Linh Thạch, mốc mở kỹ năng, linh dược rơi từ boss và chơi lại.
+ * Cũng giữ việc ghép linh dược, mua Trúc Cơ Đan ở thôn, bộ kỹ năng mang theo (ải Luyện tập và Phòng thử có bộ riêng) và việc tu luyện ở thôn. Ván Tâm ma (`startDuel`) không có thẻ, XP, Cơ Duyên, kỹ năng thường và không ghi kỷ lục. Trận đi từ cảnh độ kiếp mà thắng thì lưu phẩm cao nhất.
  * `SandboxEngine` gọi theo lệnh từ UI và hỏi `isFrozen` để dừng mô phỏng. Báo ra UI qua `EventBus`, lưu kỷ lục qua `SaveStore`.
  */
 import { DEFAULT_PRESET, SELECTABLE_PRESETS, type PresetId } from '../../data/characterConfig';
 import { CO_DUYEN, type BoonId } from '../../data/boons';
 import { CHEST_TIERS, rollChestTier } from '../../data/chests';
 import { STONES } from '../../data/economy';
+import type { HerbGrade } from '../../data/herbs';
 import { DEFAULT_LOADOUT, PRACTICE_SLOT_LEVELS, SKILL_BAG_SIZE, SKILL_IDS, SPECIAL_SLOT_LEVELS, type SkillId, type SpecialLoadout } from '../../data/skills';
 import { BOSS_FLOW, DEFAULT_STAGE, STAGES, type StageId } from '../../data/stages';
 import { type CollectibleId, type MilestoneId } from '../../data/unlocks';
@@ -17,11 +18,13 @@ import type { CharacterController } from '../character/CharacterController';
 import type { AudioSFX } from '../core/AudioSFX';
 import type { EventBus, FlowPhase, RunSummary, SkillKit } from '../core/EventBus';
 import type { InputManager } from '../core/InputManager';
+import type { Deal } from '../core/deal';
 import type { RunEvents } from '../core/RunEvents';
 import type { SaveStore } from '../core/SaveStore';
 import type { BoonSystem } from '../systems/BoonSystem';
 import type { CombatSystem } from '../systems/CombatSystem';
 import { CULTIVATION_STEPS, cultivationDeal, cultivationModifiers, describeCultivation } from '../systems/Cultivation';
+import { fuseDeal, pillDeal, rollHerb } from '../systems/Inventory';
 import type { DifficultySystem } from '../systems/DifficultySystem';
 import { ALL_COLLECTIBLES, fitLoadout, fitSkills, listOpenStages, listUnlocked } from '../systems/SkillCollection';
 import type { StatSheet } from '../systems/StatSheet';
@@ -307,6 +310,24 @@ export class RunFlow {
     this.testLoadout = loadout;
     this.refreshLoadout();
     this.applyCultivation();
+  }
+
+  /** Ghép linh dược cùng cấp thành một gốc cấp trên, chỉ ở thôn. */
+  fuseHerb(grade: HerbGrade): void {
+    const deal = fuseDeal(grade);
+    if (deal) this.trade(deal);
+  }
+
+  /** Mua một viên Trúc Cơ Đan ở Thương Các. */
+  buyPill(): void {
+    this.trade(pillDeal());
+  }
+
+  private trade(deal: Deal): void {
+    const { saves, audio } = this.context;
+    if (this.currentPhase !== 'VILLAGE' || !saves.transact(saves.activeSlot, deal).isDone) return;
+    this.emitSave();
+    audio.play('cultivate');
   }
 
   /** Trả Linh Thạch để lên một bậc tu luyện. Không đủ tiền hoặc đã tới bậc cuối thì không có gì xảy ra. */
@@ -627,12 +648,14 @@ export class RunFlow {
       ? saves.recordTamMa(saves.activeSlot, tamMaGrade(this.context.duelHits()))
       : null;
     const earned = Math.round(this.stones * (isVictory ? STONES.victory : 1));
-    if (earned > 0) saves.transact(saves.activeSlot, { gain: { stones: earned } });
+    // Thắng là đã hạ boss. Bốc cấp ngay ở đây và ghi cùng lần với Linh Thạch, nên tải lại trang không bốc lại được.
+    const herb = isVictory && this.isCounted ? rollHerb(Math.random()) : null;
+    if (earned > 0 || herb) saves.transact(saves.activeSlot, { gain: { stones: earned, herbs: herb ? { [herb]: 1 } : undefined } });
     const total = saves.loadSlot(saves.activeSlot)?.stones ?? 0;
     this.emitSave();
     return {
       seconds, kills, level: upgrades.level, pacts: upgrades.pacts.length, damage: ledger.report(seconds), newRecords,
-      unlocked: this.newlyUnlocked, openedStages: this.newlyOpened, stones: { earned, total }, isAssisted, tamMaBest,
+      unlocked: this.newlyUnlocked, openedStages: this.newlyOpened, stones: { earned, total }, herb, isAssisted, tamMaBest,
     };
   }
 

@@ -1580,6 +1580,39 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Chữ: rite trong locale.ts.', 'Hình dáng: .tribulation-info trong global.css.'],
     related: ['src/components/VillageHUD.tsx', 'src/data/tamMa.ts'],
   },
+  'src/data/herbs.ts': {
+    summary: 'Linh dược bốn cấp và Trúc Cơ Đan: tỉ lệ boss rơi, số gốc để ghép, màu và giá đan.',
+    tweaks: ['Tỉ lệ rơi, luật ghép, màu: HERBS. Giá đan: FOUNDATION_PILL_PRICE.'],
+    related: ['src/engine/systems/Inventory.ts', 'src/components/InventoryDialog.tsx'],
+  },
+  'src/engine/systems/Inventory.ts': {
+    summary: 'Luật túi đồ: bốc cấp linh dược, giao dịch ghép và mua đan.',
+    related: ['src/data/herbs.ts', 'src/engine/core/deal.ts', 'src/engine/sandbox/RunFlow.ts'],
+  },
+  'src/components/InventoryDialog.tsx': {
+    summary: 'Túi đồ ở thôn, mở bằng phím B, kín màn hình: tab lọc, lưới ô, chi tiết món và nút ghép linh dược.',
+    tweaks: ['Số ô: SLOTS. Tab nào chứa món gì: ITEMS. Chữ: herbs trong locale.ts.'],
+    related: ['src/components/GoodsScreen.tsx', 'src/components/VillageHUD.tsx', 'src/data/herbs.ts'],
+  },
+  'src/components/GoodsScreen.tsx': {
+    summary: 'Khung kín màn hình và ô chọn món dùng chung cho túi đồ và Thương Các.',
+    tweaks: ['Hình dáng: các class .goods trong global.css. Tranh nền: CHARACTER_SCREEN.art.'],
+    related: ['src/components/InventoryDialog.tsx', 'src/components/ShopDialog.tsx', 'src/components/Dialog.tsx'],
+  },
+  'src/components/ShopDialog.tsx': {
+    summary: 'Thương Các kín màn hình: kệ hàng, chi tiết và nút mua Trúc Cơ Đan bằng Linh Thạch.',
+    tweaks: ['Giá: FOUNDATION_PILL_PRICE trong herbs.ts. Số kệ chờ: COMING_SHELVES.'],
+    related: ['src/components/VillageHUD.tsx', 'src/engine/entities/MarketStall.ts'],
+  },
+  'src/components/HerbIcon.tsx': {
+    summary: 'Hình nhỏ của linh dược theo cấp và của Trúc Cơ Đan.',
+    related: ['src/data/herbs.ts', 'src/components/InventoryDialog.tsx'],
+  },
+  'src/engine/entities/MarketStall.ts': {
+    summary: 'Gian Thương Các vẽ bằng code ở mép sân giữa thôn: quầy, cột, mái vải và biển hiệu.',
+    tweaks: ['Chỗ đặt và tầm bấm F: SHOP trong story.ts.'],
+    related: ['src/data/story.ts', 'src/engine/sandbox/VillageScene.ts', 'src/components/ShopDialog.tsx'],
+  },
   'src/engine/entities/TeleportArray.ts': {
     summary: 'Truyền tống trận giữa thôn: trận đồ xoay trên mặt đất và các đốm sáng bay lên. Tới gần bấm F thì mở bảng Chọn Ải.',
     tweaks: ['Chỗ đặt và bán kính: PORTAL trong story.ts.'],

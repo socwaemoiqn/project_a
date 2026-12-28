@@ -1,6 +1,6 @@
 /**
- * @file Giao diện khi ở thôn: dòng nhắc việc cần làm, nút của người hoặc trận đang đứng gần (phím F), nút bảng nhân vật (phím C), khung thoại, và lúc đang độ kiếp thì chỉ còn nút bỏ qua.
- * Nghe `village:change`, `dialogue:change`, gửi `cmd:talk`, `cmd:village-panel`, `cmd:start`. Mở `CharacterDialog`, `StageDialog` và `TribulationDialog` (đài bế quan). Luật nằm ở `StoryFlow` trong src/engine/sandbox/.
+ * @file Giao diện khi ở thôn: dòng nhắc việc cần làm, nút của người hoặc trận đang đứng gần (phím F), nút bảng nhân vật (phím C), nút túi đồ (phím B), khung thoại, và lúc đang độ kiếp thì chỉ còn nút bỏ qua.
+ * Nghe `village:change`, `dialogue:change`, gửi `cmd:talk`, `cmd:village-panel`, `cmd:start`. Mở `CharacterDialog`, `StageDialog`, `InventoryDialog`, `ShopDialog` và `TribulationDialog` (đài bế quan). Luật nằm ở `StoryFlow` trong src/engine/sandbox/.
  */
 import { useCallback, useEffect, useState } from 'react';
 import type { Lang, Strings } from '../data/locale';
@@ -8,6 +8,8 @@ import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import { CharacterDialog, type CharacterTab } from './CharacterDialog';
 import { DialogueBox } from './DialogueBox';
 import { keepGameFocus } from './GameHUD';
+import { InventoryDialog } from './InventoryDialog';
+import { ShopDialog } from './ShopDialog';
 import { StageDialog } from './StageDialog';
 import { suggestStage } from './stageInfo';
 import { TribulationDialog } from './TribulationDialog';
@@ -19,7 +21,7 @@ interface VillageHUDProps {
 }
 
 type Near = NonNullable<NonNullable<EngineEvents['village:change']>['near']>;
-const NEAR_LABELS = { father: 'talk', situ_nan: 'usePearl', portal: 'usePortal', seclusion: 'useSeclusion' } as const satisfies Record<Near, keyof Strings>;
+const NEAR_LABELS = { father: 'talk', situ_nan: 'usePearl', portal: 'usePortal', seclusion: 'useSeclusion', shop: 'useShop' } as const satisfies Record<Near, keyof Strings>;
 
 export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
   const [village, setVillage] = useState<EngineEvents['village:change']>(null);
@@ -27,7 +29,7 @@ export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
   const [kit, setKit] = useState<EngineEvents['loadout:change'] | null>(null);
   const [save, setSave] = useState<EngineEvents['save:change'] | null>(null);
   const [isPaused, setIsPaused] = useState(false);
-  const [dialog, setDialog] = useState<CharacterTab | 'stages' | 'seclusion' | null>(null);
+  const [dialog, setDialog] = useState<CharacterTab | 'stages' | 'seclusion' | 'bag' | 'shop' | null>(null);
   const [rite, setRite] = useState<EngineEvents['tribulation:change']>(null);
   useEffect(() => bus.on('village:change', setVillage, { replay: true }), [bus]);
   useEffect(() => bus.on('dialogue:change', setDialogue, { replay: true }), [bus]);
@@ -44,7 +46,7 @@ export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
   const isPearlTelling = near === 'situ_nan' && village?.goal === 'pearl';
   const openNear = useCallback((): void => {
     if (near === 'father' || isPearlTelling) bus.emit('cmd:talk', {});
-    else if (near) setDialog(near === 'portal' ? 'stages' : near === 'seclusion' ? 'seclusion' : 'cultivation');
+    else if (near) setDialog(near === 'portal' ? 'stages' : near === 'situ_nan' ? 'cultivation' : near);
   }, [bus, near, isPearlTelling]);
   const isBusy = isPaused || dialogue !== null || rite !== null;
 
@@ -61,6 +63,7 @@ export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
       if (repeat || ctrlKey || metaKey || altKey) return;
       if (code === 'KeyF') openNear();
       else if (code === 'KeyC') setDialog('stats');
+      else if (code === 'KeyB') setDialog('bag');
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -93,6 +96,11 @@ export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
       <button type="button" className="village-character" onMouseDown={keepGameFocus} onClick={() => setDialog('stats')}>
         <kbd>C</kbd>{strings.characterInfo}
       </button>
+      <button type="button" className="village-bag" onMouseDown={keepGameFocus} onClick={() => setDialog('bag')}>
+        <kbd>B</kbd>{strings.herbs.bag}
+      </button>
+      {dialog === 'bag' && <InventoryDialog bus={bus} strings={strings} save={slot} onClose={close} />}
+      {dialog === 'shop' && <ShopDialog bus={bus} strings={strings} save={slot} onClose={close} />}
       {dialog === 'seclusion' && (
         <TribulationDialog strings={strings} save={slot} onClose={close} onStart={() => bus.emit('cmd:tribulation', {})} />
       )}

@@ -14,6 +14,7 @@ import { ChangelogDialog } from './ChangelogDialog';
 import { DamageTable } from './DamageTable';
 import { Dialog } from './Dialog';
 import { LangButtons } from './GameHUD';
+import { HerbIcon } from './HerbIcon';
 import { formatTime } from './formatTime';
 import { MenuBackdrop } from './MenuBackdrop';
 import { SaveSlotsDialog } from './SaveSlotsDialog';
@@ -170,6 +171,9 @@ function SummaryScreen({ bus, strings, lang, stage, isStory, isVictory, summary,
             {!isPractice && !summary.isAssisted && <div><dt>{strings.stones}</dt><dd>+{summary.stones.earned}</dd></div>}
           </dl>
           {!isPractice && <p className="stones-total"><StoneIcon />{strings.stonesTotal}: <b>{summary.stones.total}</b> {strings.stones}</p>}
+          {summary.herb && (
+            <p className="new-record"><HerbIcon grade={summary.herb} />{strings.herbs.found.replace('{name}', strings.herbs.names[summary.herb])}</p>
+          )}
           {summary.newRecords.length > 0 && (
             <p className="new-record">
               {strings.newRecord} {summary.newRecords.map((kind) => strings.recordKinds[kind]).join(', ')}
