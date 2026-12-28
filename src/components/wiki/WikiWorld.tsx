@@ -15,6 +15,7 @@ import { ElementCounters, ElementEffect, ElementSign, FoeElements } from '../Ele
 import { describeMilestone } from '../milestoneText';
 import { nameOfSkill } from '../SkillInspector';
 import { listFoes, listRewards, MAX_DIFFICULTY, type Foe } from '../stageInfo';
+import { WikiFoundation } from './WikiFoundation';
 import { Reveal, Section, Spoiler } from './WikiParts';
 
 /** Một chiêu hoặc kỹ năng đại diện cho hệ, để dùng lại các dòng mô tả hiệu ứng. */
@@ -184,6 +185,7 @@ export function WikiGrowth({ strings }: { strings: Strings }) {
           </table>
         </div>
       </Reveal>
+      <WikiFoundation strings={strings} />
     </Section>
   );
 }

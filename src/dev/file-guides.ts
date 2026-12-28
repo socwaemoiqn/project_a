@@ -1594,6 +1594,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Chỉ số từng phẩm: FOUNDATION. Cảnh dài bao lâu: BREAKTHROUGH_SECONDS trong story.ts.'],
     related: ['src/engine/systems/Foundation.ts', 'src/data/tamMa.ts'],
   },
+  'src/components/wiki/WikiFoundation.tsx': {
+    summary: 'Phần Trúc Cơ trong mục Tu luyện của Cẩm Nang: linh dược, Thương Các, độ kiếp, đột phá bốn phẩm.',
+    tweaks: ['Lời viết: foundationCards trong wikiText.ts. Số liệu lấy thẳng từ herbs.ts, foundation.ts, tamMa.ts.'],
+    related: ['src/data/wikiText.ts', 'src/data/foundation.ts'],
+  },
   'src/engine/entities/FoundationAura.ts': {
     summary: 'Hào quang Trúc Cơ quanh người chơi, vẽ bằng code: quầng trên sàn, vòng tia và đốm bay lên.',
     tweaks: ['Đậm nhạt, số đốm: LEVELS. Màu và phẩm nào có: FOUNDATION trong foundation.ts.'],

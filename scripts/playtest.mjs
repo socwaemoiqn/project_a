@@ -289,9 +289,22 @@ test('linh dược: thắng ải thì rơi một gốc, ghép ba thành một, m
   });
   const expected = { herbs: { pham: 0, linh: 1, thuong: 0, tien: 0 }, foundationPills: 1, stones: 500 };
   assert.deepEqual(await held(), expected);
+  // Đủ tiền cũng không bán thêm khi đang có sẵn đan, hoặc đã đột phá rồi.
+  const buyRich = (patch) => page.evaluate((values) => {
+    engine.saves.transact(0, { apply: (draft) => Object.assign(draft, values) });
+    engine.run.emitSave();
+    engine.bus.emit('cmd:pill-buy', {});
+    const { foundationPills, stones } = engine.saves.loadSlot(0);
+    return { foundationPills, stones };
+  }, patch);
+  assert.deepEqual(await buyRich({ stones: 30000 }), { foundationPills: 1, stones: 30000 });
+  await page.getByText('Đang có sẵn một viên').waitFor();
+  assert.equal(await page.getByRole('button', { name: 'Mua' }).getAttribute('aria-disabled'), 'true');
+  assert.deepEqual(await buyRich({ foundationPills: 0, foundation: 'pham' }), { foundationPills: 0, stones: 30000 });
+  await page.getByText('Đã đột phá Trúc Cơ, không cần đan nữa.').waitFor();
   await page.reload();
   await openGame(page);
-  assert.deepEqual(await held(), expected);
+  assert.deepEqual(await held(), { ...expected, foundationPills: 0, stones: 30000 });
 });
 
 test('đột phá: đủ điều kiện thì trừ đúng một gốc và một đan, nâng phẩm không tốn đan, tải lại vẫn còn', async (page) => {
