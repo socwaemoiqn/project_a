@@ -1,6 +1,7 @@
 /**
- * @file Luồng của một ván: menu, thôn, chơi, tạm dừng, chọn thẻ lên cấp, mở rương, chọn thẻ Cơ Duyên, thắng, thua, kỷ lục, Linh Thạch, mốc mở kỹ năng, linh dược rơi từ boss và chơi lại.
+ * @file Luồng của một ván: menu, thôn, chơi, tạm dừng, chọn thẻ lên cấp, mở rương, chọn thẻ Cơ Duyên, thắng, thua, kỷ lục, Linh Thạch, mốc mở kỹ năng, linh dược rơi từ boss, Thiên Nghịch Châu và chơi lại.
  * Cũng giữ việc ghép linh dược, mua Trúc Cơ Đan ở thôn, bộ kỹ năng mang theo (ải Luyện tập và Phòng thử có bộ riêng) và việc tu luyện ở thôn. Ván Tâm ma (`startDuel`) không có thẻ, XP, Cơ Duyên, kỹ năng thường và không ghi kỷ lục. Trận đi từ cảnh độ kiếp mà thắng thì lưu phẩm cao nhất.
+ * Lần ngã đầu của ván, nếu đã mở Thiên Nghịch Châu, game dừng chờ người chơi chọn; dùng châu thì Linh Thạch và tỉ lệ rơi đồ giảm, không tính kỷ lục nhưng vẫn mở ải và kỹ năng.
  * `SandboxEngine` gọi theo lệnh từ UI và hỏi `isFrozen` để dừng mô phỏng. Báo ra UI qua `EventBus`, lưu kỷ lục qua `SaveStore`.
  */
 import { DEFAULT_PRESET, type PresetId } from '../../data/characterConfig';
@@ -11,6 +12,7 @@ import { STONES } from '../../data/economy';
 import type { HerbGrade } from '../../data/herbs';
 import { DEFAULT_LOADOUT, PRACTICE_SLOT_LEVELS, SKILL_BAG_SIZE, SKILL_IDS, SPECIAL_SLOT_LEVELS, type SkillId, type SpecialLoadout } from '../../data/skills';
 import { BOSS_FLOW, DEFAULT_STAGE, STAGES, type StageId } from '../../data/stages';
+import { PEARL } from '../../data/pearl';
 import { type CollectibleId, type MilestoneId } from '../../data/unlocks';
 import { MAXED_HEAL, SKIP_HEAL, type UpgradeChoice } from '../../data/upgrades';
 import { VILLAGE } from '../../data/story';
@@ -18,7 +20,7 @@ import { FOUNDATION, type FoundationGrade } from '../../data/foundation';
 import { tamMaGrade } from '../../data/tamMa';
 import type { CharacterController } from '../character/CharacterController';
 import type { AudioSFX } from '../core/AudioSFX';
-import type { EventBus, FlowPhase, RunSummary, SkillKit } from '../core/EventBus';
+import type { EventBus, FlowPhase, PearlState, RunSummary, SkillKit } from '../core/EventBus';
 import type { InputManager } from '../core/InputManager';
 import type { Deal } from '../core/deal';
 import type { RunEvents } from '../core/RunEvents';
@@ -101,6 +103,11 @@ export class RunFlow {
   /** Ván này đã dùng công cụ Debug làm dễ đi, nên không được tính kỷ lục. */
   private isAssisted = false;
   private paused = false;
+  private pearlState: PearlState = 'none';
+  /** Boss gục đúng lúc bảng Thiên Nghịch Châu đang mở: chọn xong mới tính thắng. */
+  private pendingVictory = false;
+  /** Bài chơi thử tắt đi, để ngã xuống là thua ngay. */
+  isPearlEnabled = true;
   private levelingUp = false;
   private levelUpTurn = 0;
   /** Mở bảng thẻ ở frame tới dù chưa đủ thẻ: người chơi vừa xin, hoặc boss sắp ra. */
@@ -168,7 +175,23 @@ export class RunFlow {
   }
   /** Linh Thạch kiếm được trong ván, chưa nhân phần thưởng khi thắng. Ván không tính thành tích thì luôn là 0. */
   get stones(): number {
-    return this.isCounted ? this.earned : 0;
+    if (!this.isCounted) return 0;
+    return this.hasUsedPearl ? Math.floor(this.earned * PEARL.price.stones) : this.earned;
+  }
+  /** Đang chờ người chơi quyết định có dùng Thiên Nghịch Châu không. */
+  get isOfferingPearl(): boolean {
+    return this.pearlState === 'offered';
+  }
+  private get hasUsedPearl(): boolean {
+    return this.pearlState === 'used';
+  }
+  /** Hệ số nhân vào tỉ lệ rơi đồ của ván này. */
+  get dropScale(): number {
+    return this.hasUsedPearl ? PEARL.price.drops : 1;
+  }
+  /** Ô đang dùng đã thắng một ải thật nào đó thì châu đã thức tỉnh. */
+  private get hasPearl(): boolean {
+    return this.milestones.some((id) => id.startsWith('stage:') && id !== 'stage:trial');
   }
   /** Ván này có được tính kỷ lục, Linh Thạch và mốc mở khoá không. */
   private get isCounted(): boolean {
@@ -210,7 +233,7 @@ export class RunFlow {
   }
   /** Mọi hệ thống đứng yên: đang tạm dừng, đang chọn thẻ, đang mở rương, đang chọn thẻ Cơ Duyên, hoặc bảng tổng kết đang mở. */
   get isFrozen(): boolean {
-    return this.paused || this.levelingUp || this.openingChest || this.choosingBoon || this.currentPhase === 'VICTORY' || this.currentPhase === 'GAME_OVER';
+    return this.paused || this.levelingUp || this.openingChest || this.choosingBoon || this.isOfferingPearl || this.currentPhase === 'VICTORY' || this.currentPhase === 'GAME_OVER';
   }
 
   /** Bắt đầu ván mới ở màn này. Đang chơi dở thì bỏ ván cũ. */
@@ -388,7 +411,7 @@ export class RunFlow {
 
   setPaused(isPaused: boolean): void {
     const { audio, input, bus } = this.context;
-    const canPause = this.currentPhase === 'VILLAGE' || (this.isRunning && !this.levelingUp && !this.openingChest && !this.choosingBoon);
+    const canPause = this.currentPhase === 'VILLAGE' || (this.isRunning && !this.levelingUp && !this.openingChest && !this.choosingBoon && !this.isOfferingPearl);
     if (isPaused === this.paused || (isPaused && !canPause)) return;
     this.paused = isPaused;
     if (isPaused) audio.stopChannel();
@@ -403,7 +426,7 @@ export class RunFlow {
    * frame, khi mọi hệ thống đã xong lượt trước.
    */
   offerPending(): void {
-    if (!this.isRunning || this.levelingUp || this.openingChest || this.choosingBoon) return;
+    if (!this.isRunning || this.levelingUp || this.openingChest || this.choosingBoon || this.isOfferingPearl) return;
     const { upgrades, boons } = this.context;
     // Thẻ Cơ Duyên đi trước; thẻ lên cấp đang chờ mở ngay sau đó, trong cùng một lần dừng. Phòng thử chỉ mở khi được xin.
     if (boons.isForced || (!this.isTesting && !this.dueling && boons.checkDue())) this.offerBoons();
@@ -480,9 +503,60 @@ export class RunFlow {
     this.emitProgress();
   }
 
+  /**
+   * Người chơi vừa ngã xuống. Còn châu thì dừng game và hỏi.
+   * @returns true nếu đang chờ chọn, nên ván chưa thua
+   */
+  offerPearl(): boolean {
+    if (!this.isRunning || this.pearlState !== 'ready' || !this.isPearlEnabled) return false;
+    const { audio } = this.context;
+    audio.stopChannel();
+    audio.setMusicDucked(true);
+    this.setPearl('offered');
+    return true;
+  }
+
+  /**
+   * Trả lời bảng Thiên Nghịch Châu. Không dùng thì không bị phạt, và bên gọi cho ván thua như thường.
+   * @returns false nếu không có bảng nào đang chờ
+   */
+  choosePearl(isUsed: boolean): boolean {
+    if (!this.isOfferingPearl) return false;
+    const { audio, input } = this.context;
+    audio.setMusicDucked(false);
+    input.clearPresses();
+    if (isUsed) audio.play('pact');
+    this.setPearl(isUsed ? 'used' : 'none');
+    return true;
+  }
+
+  /** Boss đã gục trong lúc bảng đang mở thì tính thắng ngay sau khi người chơi quay lại. */
+  finishPending(): void {
+    if (this.pendingVictory) this.finish('VICTORY');
+  }
+
+  /** Phòng thử cho mượn châu dù ô lưu chưa mở. */
+  grantPearl(): void {
+    this.setPearl('ready');
+  }
+
+  private setPearl(state: PearlState): void {
+    this.pearlState = state;
+    this.context.bus.emit('pearl:change', { state });
+  }
+
+  /** Phát lại cho UI vừa mount. */
+  emitPearl(): void {
+    this.context.bus.emit('pearl:change', { state: this.pearlState });
+  }
+
   /** Ván vừa có kết quả. Kết quả đến trước được giữ, nên không thể vừa thắng vừa thua. */
   finish(outcome: 'VICTORY' | 'GAME_OVER'): void {
     if (!this.isRunning) return;
+    if (this.isOfferingPearl) {
+      this.pendingVictory ||= outcome === 'VICTORY';
+      return;
+    }
     const { input, audio, events } = this.context;
     this.result = outcome;
     this.endingTime = BOSS_FLOW.ending;
@@ -645,6 +719,11 @@ export class RunFlow {
     this.newlyUnlocked = [];
     this.newlyOpened = [];
     this.earned = 0;
+    this.pendingVictory = false;
+    if (this.isOfferingPearl) this.context.audio.setMusicDucked(false);
+    // Trận Tâm ma, Luyện tập và Phòng thử không có châu; Phòng thử muốn thử thì gọi `grantPearl`.
+    const isBarred = this.dueling || this.isTesting || STAGES[this.currentStage].isPractice === true;
+    this.setPearl(!isBarred && this.hasPearl ? 'ready' : 'none');
     upgrades.reset();
     resetSystems();
     combat.ledger.track(upgrades.skillLevels, 0);
@@ -674,7 +753,9 @@ export class RunFlow {
     const { saves, player, combat, difficulty, upgrades } = this.context;
     const seconds = difficulty.time;
     const { kills, ledger } = combat;
-    const newRecords = !this.isCounted
+    const usedPearl = this.hasUsedPearl;
+    const hadPearl = this.hasPearl;
+    const newRecords = !this.isCounted || usedPearl
       ? []
       : saves.recordRun(saves.activeSlot, { stage, preset: player.preset.id, isVictory, seconds, kills, boonPoints: this.context.boons.points });
     if (isVictory) this.reach(`stage:${stage}`);
@@ -683,13 +764,15 @@ export class RunFlow {
       : null;
     const earned = Math.round(this.stones * (isVictory ? STONES.victory : 1));
     // Thắng là đã hạ boss. Bốc cấp ngay ở đây và ghi cùng lần với Linh Thạch, nên tải lại trang không bốc lại được.
-    const herb = isVictory && this.isCounted ? rollHerb(Math.random()) : null;
+    const herb = isVictory && this.isCounted && (!usedPearl || Math.random() < PEARL.price.drops) ? rollHerb(Math.random()) : null;
     if (earned > 0 || herb) saves.transact(saves.activeSlot, { gain: { stones: earned, herbs: herb ? { [herb]: 1 } : undefined } });
     const total = saves.loadSlot(saves.activeSlot)?.stones ?? 0;
     this.emitSave();
     return {
       seconds, kills, level: upgrades.level, pacts: upgrades.pacts.length, damage: ledger.report(seconds), newRecords,
-      unlocked: this.newlyUnlocked, openedStages: this.newlyOpened, stones: { earned, total }, herb, isAssisted, tamMaBest,
+      unlocked: this.newlyUnlocked, openedStages: this.newlyOpened, stones: { earned, total }, herb, isAssisted, tamMaBest, usedPearl,
+      // Trận vừa thắng là trận làm châu thức tỉnh.
+      pearlAwakened: !hadPearl && this.hasPearl,
     };
   }
 

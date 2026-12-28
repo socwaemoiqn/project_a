@@ -2,6 +2,7 @@
  * @file Trạng thái của một con quái hoặc boss: máu, di chuyển, khựng, bị định thân, đòn riêng, các giai đoạn nổi giận và tư thế.
  * Nằm trong `ObjectPool`. `SpawnSystem` cập nhật, `CombatSystem` gây sát thương, `EnemyAttackSystem` cho ra đòn, `EnemyRenderer` vẽ. Số liệu ở enemies.json.
  * Boss đã nổi giận thì đòn đang ra không bị choáng hay định thân ngắt (`isRaging`).
+ * `repel` là cú đẩy lùi của Thiên Nghịch Châu.
  */
 import * as THREE from 'three';
 import { PULL_RANKS, ROOT } from '../../data/afflictions';
@@ -462,6 +463,16 @@ export class Enemy implements CombatTarget, Poolable {
     if (away < 0.05) return;
     // Lực giảm dần theo `KNOCKBACK_DAMPING`, nên tính ngược ra lực đầu để đi đủ quãng trong chừng ấy giây.
     const speed = (Math.min(distance, away) * KNOCKBACK_DAMPING) / (1 - Math.exp(-KNOCKBACK_DAMPING * seconds));
+    this.knockback.set((dx / away) * speed, (dz / away) * speed);
+  }
+
+  /** Bị đẩy ra xa một điểm chừng `distance` đơn vị (Thiên Nghịch Châu). Boss và con đứng vững thì không xê dịch. */
+  repel(x: number, z: number, distance: number): void {
+    if (this.isSteadfast || this.serpent || this.isAnchored || !this.isTargetable) return;
+    const dx = this.position.x - x;
+    const dz = this.position.z - z;
+    const away = Math.hypot(dx, dz) || 1;
+    const speed = distance * KNOCKBACK_DAMPING;
     this.knockback.set((dx / away) * speed, (dz / away) * speed);
   }
 

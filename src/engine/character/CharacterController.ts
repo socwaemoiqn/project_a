@@ -2,6 +2,7 @@
  * @file Bộ điều khiển nhân vật: di chuyển, lướt né, đòn chém, chiêu, đỡ đòn, linh lực, dính độc và cửa nhận sát thương duy nhất (`receiveHit`).
  * Điều khiển `CharacterAnimator` và rig; nhận ý định từ `InputManager`, chỉ số từ `StatSheet`, và bị `CombatSystem` gọi khi trúng đòn.
  * `perks` giữ luật riêng mà thẻ Cơ Duyên đổi được (giá lướt, giảm sát thương lúc máu thấp, vùng hất văng khi đỡ, giá máu để tung chiêu chưa hồi).
+ * `revive` cho sống lại khi Thiên Nghịch Châu quay ngược thời gian.
  */
 import * as THREE from 'three';
 import {
@@ -184,6 +185,8 @@ export class CharacterController {
   private readonly poison = new DamageOverTime();
   private readonly poisonHit: IncomingHit = { damage: 0, directionX: 0, directionZ: 0, knockback: 0, isLingering: true };
   private invulnerable = 0;
+  /** Thiên Nghịch Châu vừa quay ngược: chừng này giây nữa không nhận gì cả, kể cả đòn `crush` và sát thương theo nhịp. */
+  private rewindGuard = 0;
   /** Chiêu đang che chở: bớt chừng này phần sát thương nhận vào, trong chừng này giây nữa. */
   private wardRatio = 0;
   private wardTime = 0;
@@ -397,7 +400,7 @@ export class CharacterController {
     this.animator.reset();
     this.refreshSpecials();
     this.dashRest = this.dashTime = this.dashStretch = this.spiritPause = 0;
-    this.invulnerable = this.wardTime = this.rootTime = 0;
+    this.invulnerable = this.rewindGuard = this.wardTime = this.rootTime = 0;
     this.isBlinking = false;
     this.velocity.set(0, 0);
     this.knockback.set(0, 0);
@@ -447,6 +450,29 @@ export class CharacterController {
     this.animator.releaseHold();
   }
 
+  /**
+   * Sống lại ở chỗ `(x, z)` sau khi ngã xuống (Thiên Nghịch Châu). Chiêu đang vận và độc bị bỏ, hồi chiêu giữ nguyên.
+   * @param hpRatio phần máu tối đa có lại
+   * @param guard số giây bất tử
+   */
+  revive(x: number, z: number, hpRatio: number, guard: number): void {
+    this.clearForced();
+    // Phím bấm dồn lúc sắp chết không được thành chiêu ngay khi sống lại.
+    this.clearBuffers();
+    this.animator.reset();
+    this.isBlinking = false;
+    this.dashTime = this.dashStretch = this.spiritPause = this.rootTime = 0;
+    this.velocity.set(0, 0);
+    this.knockback.set(0, 0);
+    this.refillGuard();
+    this.curePoison();
+    this.rewindGuard = guard;
+    this.invulnerable = Math.max(this.config.iFrames, guard);
+    this.setHp(Math.ceil(this.maxHp * hpRatio));
+    this.blinkTo(x, z, x + this.facing);
+    this.rig.flash();
+  }
+
   /** Đẩy lùi mà không gây sát thương và không ngắt động tác. Đang tung chiêu đặc biệt hoặc đang lướt thì đứng vững. */
   pushBack(directionX: number, directionZ: number, force: number): void {
     if (this.isBlinking || this.isDead || this.isDashing || this.isUnstoppable) return;
@@ -471,7 +497,7 @@ export class CharacterController {
 
   /** Áp một đòn đánh lên nhân vật này. Đây là cửa vào duy nhất của mọi sát thương. */
   receiveHit(hit: IncomingHit): HitResult {
-    if (this.isDead) return 'IGNORED';
+    if (this.isDead || this.rewindGuard > 0) return 'IGNORED';
     if (hit.isLingering) return this.drainHp(hit.damage);
     if (hit.crush) {
       if (this.animator.state !== 'BLOCK' || this.blockAge > GUARD.perfectWindow) return this.crush(hit, hit.crush);
@@ -634,6 +660,7 @@ export class CharacterController {
 
   update(dt: number, camera: THREE.Camera): void {
     this.invulnerable = Math.max(0, this.invulnerable - dt);
+    this.rewindGuard = Math.max(0, this.rewindGuard - dt);
     this.wardTime = Math.max(0, this.wardTime - dt);
     for (const id of SPECIAL_SKILL_IDS) this.rests[id] = Math.max(0, this.rests[id] - dt);
     this.dashRest = Math.max(0, this.dashRest - dt);

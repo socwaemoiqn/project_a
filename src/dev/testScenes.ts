@@ -17,6 +17,10 @@ const BASE: TestSetup = {
 };
 
 export const TEST_SCENES = {
+  'nghich-chau': {
+    name: 'Thiên Nghịch Châu', hint: 'Đứng yên cho đàn sói đánh chết, hoặc đi vài bước rồi chết: bảng hỏi hiện ra. Dùng châu thì quay về chỗ 3 giây trước. Phím T để làm lại.',
+    setup: { ...BASE, hasPearl: true, isImmortal: false, isStill: false, isEndless: false, groups: [{ id: 'yeu_lang', count: 30 }, { id: 'thach_ma', count: 5 }] },
+  },
   'ngu-hanh-tran': {
     name: 'Ngũ Hành Đại Trận', hint: 'Đủ năm hệ sẵn: vòng năm màu dưới chân, sau một giây trận năm cánh tự nổ, rồi 12 giây một lần. Bấm Q để xem Ngũ Hành Quyền tầm rộng thêm một nửa.',
     setup: { ...BASE, skills: { ngu_kiem: 1, thanh_lien: 1, tich_diet_chi: 1, hoa_cau: 1, dia_liet: 1 }, groups: [{ id: 'yeu_lang', count: 24 }, { id: 'thach_ma', count: 6 }] },

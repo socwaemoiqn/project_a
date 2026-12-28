@@ -171,7 +171,7 @@ function SummaryScreen({ bus, strings, lang, stage, isStory, isVictory, summary,
             <div><dt>{strings.level}</dt><dd>{summary.level}</dd></div>
             {summary.pacts > 0 && <div><dt>{strings.pact}</dt><dd>{summary.pacts}</dd></div>}
           </dl>
-          {!isPractice && <SummaryRewards strings={strings} summary={summary} />}
+          {!isPractice && <SummaryRewards strings={strings} summary={summary} isVictory={isVictory} />}
           {isPractice ? <p>{strings.practiceNote}</p> : summary.isAssisted && <p>{strings.assisted}</p>}
           <DamageTable strings={strings} lang={lang} damage={summary.damage} preset={preset} />
           <div className="summary-actions">

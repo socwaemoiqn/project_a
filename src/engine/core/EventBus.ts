@@ -1,6 +1,7 @@
 /**
  * @file Kênh sự kiện có kiểu giữa engine và UI React. `EngineEvents` khai báo mọi thông điệp.
  * `cmd:*` đi từ UI sang engine, còn lại đi từ engine sang UI. Sự kiện nội bộ của engine thì dùng `RunEvents`.
+ * Thiên Nghịch Châu đi qua `pearl:change` và `cmd:pearl`.
  */
 import type { HerbGrade } from '../../data/herbs';
 import type { TamMaGrade } from '../../data/tamMa';
@@ -67,6 +68,9 @@ export interface SkillKit {
   skills: readonly SkillId[];
 }
 
+/** Thiên Nghịch Châu của ván: không có, còn, đang hỏi người chơi, hoặc đã dùng. */
+export type PearlState = 'none' | 'ready' | 'offered' | 'used';
+
 export interface RunSummary {
   seconds: number;
   kills: number;
@@ -89,6 +93,10 @@ export interface RunSummary {
   isAssisted: boolean;
   /** Phẩm cao nhất đang lưu sau lần thắng Tâm ma này. Null là ván không ghi thành tích đó. */
   tamMaBest: TamMaGrade | null;
+  /** Ván đã dùng Thiên Nghịch Châu: không tính kỷ lục, Linh Thạch và tỉ lệ rơi đồ đã giảm. */
+  usedPearl: boolean;
+  /** Ván này vừa làm Thiên Nghịch Châu thức tỉnh lần đầu. */
+  pearlAwakened: boolean;
 }
 
 /** Màn hình loading đang chờ gì. */
@@ -172,6 +180,9 @@ export interface EngineEvents {
   'pause:change': { isPaused: boolean };
   /** `summary` chỉ khác null ở `VICTORY` và `GAME_OVER`. `stage` là màn đang chơi, hoặc màn vừa chơi khi ở menu. `isStory` là đang chơi cốt truyện: ở thôn, hoặc trong ván đi từ thôn. */
   'flow:change': { phase: FlowPhase; stage: StageId; summary: RunSummary | null; isStory: boolean; isDuel: boolean };
+  'pearl:change': { state: PearlState };
+  /** Trả lời bảng Thiên Nghịch Châu lúc vừa ngã xuống. */
+  'cmd:pearl': { isUsed: boolean };
   /** Trận Tâm ma: số lần người chơi đã trúng đòn. Null là không ở trong trận đó. */
   'duel:change': { hits: number } | null;
   /** Độ kiếp ở đài bế quan. Chỉ có tác dụng ở thôn và khi đã đủ cảnh giới. */

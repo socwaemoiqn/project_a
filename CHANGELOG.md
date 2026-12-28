@@ -4,6 +4,18 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.138.1 - 2026-12-28 23:04 - Bảng Thiên Nghịch Châu không còn bấm nhầm
+
+- [Sửa lỗi] Đang bấm dồn chiêu Q (Space) lúc ngã xuống không còn vô tình dùng châu. Chọn nút bằng mũi tên hoặc Tab rồi Enter, hoặc bấm chuột.
+- [Sửa lỗi] Phím bấm ngay trước khi ngã không còn tung chiêu lúc sống lại.
+
+## 0.138.0 - 2026-12-28 22:55 - Thiên Nghịch Châu
+
+- [Tính năng] Thắng ải đầu thì Thiên Nghịch Châu thức tỉnh. Lần ngã đầu trong ván được chọn quay ngược thời gian: về chỗ 3 giây trước, còn 40% máu, bất tử 2 giây.
+- [Cân bằng] Cái giá khi dùng: mất 50% Linh Thạch kiếm trong ván, tỉ lệ rơi đồ giảm 25%, ván không tính kỷ lục. Thắng vẫn mở ải và kỹ năng.
+- [Giao diện] Bảng hỏi ghi rõ cái được và cái giá; dấu châu cạnh cấp trên thanh chiến đấu.
+- [Công cụ dev] Phòng thử `#thu/nghich-chau`.
+
 ## 0.137.2 - 2026-12-28 22:38 - Đánh dấu icon đã có và còn thiếu
 
 - [Công cụ dev] Lệnh `npm run check:icons` ghi bảng `docs/icons.md` và báo icon còn thiếu.

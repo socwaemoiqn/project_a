@@ -46,6 +46,8 @@ export interface TestRules {
 export interface TestSetup extends TestRules {
   /** Mở ngay bảng chọn thẻ Cơ Duyên khi vào. */
   hasBoon?: boolean | 'immortal';
+  /** Cho mượn Thiên Nghịch Châu để thử bảng lúc ngã xuống. */
+  hasPearl?: true;
   stage: StageId;
   /** Vào thẳng trận Tâm ma. Luật của trận đó, nên các trường còn lại không có tác dụng và không có bảng Phòng thử. */
   isDuel?: true;
@@ -185,6 +187,7 @@ export class TestRoom {
     this.setImmortal(this.setup.isImmortal);
     this.applySkills();
     for (const group of this.setup.groups) this.place(group);
+    if (this.setup.hasPearl) this.context.run.grantPearl();
     if (this.setup.hasBoon) this.context.boons.force(this.setup.hasBoon === 'immortal' ? 'immortal' : null);
   }
 
