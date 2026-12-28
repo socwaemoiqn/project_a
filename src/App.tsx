@@ -31,7 +31,7 @@ import { VillageHUD } from './components/VillageHUD';
 import { VirtualJoystick } from './components/VirtualJoystick';
 import { useHudScale } from './components/useHudScale';
 import { useSettings } from './components/useSettings';
-import type { FilmId } from './data/films';
+import { PEARL_FILM, type FilmId } from './data/films';
 import { LOCALES } from './data/locale';
 import { DEFAULT_STAGE } from './data/stages';
 import { EventBus, type EngineEvents } from './engine/core/EventBus';
@@ -105,7 +105,7 @@ export function App() {
       <ChestModal bus={bus} strings={strings} />
       <PearlModal bus={bus} strings={strings} />
       <MenuScreens bus={bus} strings={strings} lang={lang} flow={flow} onFilm={(id, isReplay) => setFilm({ id, isReplay })} />
-      {film && <FilmPlayer key={film.id} bus={bus} strings={strings} lang={lang} {...film} hasArrived={film.id === 'prologue' ? isInVillage : isPlaying} onEnd={closeFilm} />}
+      {film && <FilmPlayer key={film.id} bus={bus} strings={strings} lang={lang} {...film} hasArrived={film.id === 'prologue' || film.id === PEARL_FILM ? isInVillage : isPlaying} onEnd={closeFilm} />}
       {TestPanel && <Suspense fallback={null}><TestPanel bus={bus} /></Suspense>}
       {TrainerPanel && <Suspense fallback={null}><TrainerPanel bus={bus} isInMenu={flow.phase === 'MENU'} isAvailable={(flow.phase === 'MENU' || isInVillage) && !film} /></Suspense>}
       {TrainerBoons && isPlaying && <Suspense fallback={null}><TrainerBoons bus={bus} strings={strings} /></Suspense>}

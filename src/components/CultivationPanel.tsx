@@ -21,6 +21,8 @@ interface CultivationPanelProps {
   /** Lần nâng vừa xong, null khi không có gì để phát. */
   raise: Raise | null;
   onRaise: () => void;
+  /** Đã nhặt Thiên Nghịch Châu thì Tư Đồ Nam mới là người nói ở đầu trang. */
+  hasPearl: boolean;
 }
 
 /** Phần trăm chạy từ số đang hiện tới số mới khi vừa nâng bậc, còn lại thì đổi ngay. Ghi thẳng vào DOM, không qua state. Trình đọc màn hình chỉ thấy số cuối. */
@@ -50,7 +52,7 @@ function CountedChange({ value, isCounting }: { value: number; isCounting: boole
   return <><span ref={text} aria-hidden="true" /><span className="visually-hidden">{formatChange(value)}</span></>;
 }
 
-export function CultivationPanel({ strings, state, shown, raise, onRaise }: CultivationPanelProps) {
+export function CultivationPanel({ strings, state, shown, raise, onRaise, hasPearl }: CultivationPanelProps) {
   const pearl = useRef<HTMLSpanElement>(null);
   const purse = useRef<HTMLSpanElement>(null);
   const { step, layer, phase, bonus, next, stones, steps } = state;
@@ -80,9 +82,9 @@ export function CultivationPanel({ strings, state, shown, raise, onRaise }: Cult
 
   const { pearlPraise } = strings;
   /** Mọi câu ông có thể nói, chồng lên nhau trong khung để đổi câu không làm khung đổi chiều cao. */
-  const lines = [strings.pearlLine, ...pearlPraise, strings.pearlPraiseComplete];
+  const lines = hasPearl ? [strings.pearlLine, ...pearlPraise, strings.pearlPraiseComplete] : [strings.selfLine];
   // Đi vòng theo số bậc, nên hai lần nâng liền nhau không bao giờ trùng câu.
-  const line = !raise ? 0 : raise.level === 3 ? lines.length - 1 : 1 + (raise.step % pearlPraise.length);
+  const line = !raise || !hasPearl ? 0 : raise.level === 3 ? lines.length - 1 : 1 + (raise.step % pearlPraise.length);
   const missing = next ? next.cost - stones : 0;
   const isHere = next?.layer === shown;
   const label = !next ? strings.cultivationDone
@@ -94,7 +96,7 @@ export function CultivationPanel({ strings, state, shown, raise, onRaise }: Cult
       <div className="stage-info">
         <figure className="stage-hero">
           <span ref={pearl} className="pearl" aria-hidden="true">{raise && <i key={raise.step} style={{ animationDelay: `${BREAKTHROUGH.motes.seconds}s` }} />}</span>
-          <figcaption><b>{strings.pearlName}</b><p className="pearl-lines">{lines.map((words, index) => <span key={index} data-active={index === line || undefined}>{words}</span>)}</p></figcaption>
+          <figcaption><b>{hasPearl ? strings.pearlName : strings.selfName}</b><p className="pearl-lines">{lines.map((words, index) => <span key={index} data-active={index === line || undefined}>{words}</span>)}</p></figcaption>
         </figure>
         {/* `key` đổi theo bậc nên tên cảnh giới nảy lên mỗi lần nâng. */}
         <h2 key={step} aria-live="polite">{strings.realm}<small>{nameOf(layer, phase)}</small></h2>

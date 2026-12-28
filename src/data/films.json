@@ -40,6 +40,45 @@
         }
       ]
     },
+    "thien_chau": {
+      "scenes": [
+        {
+          "image": "thien_chau_1", "sound": "thien_chau/thien_chau_1",
+          "voice": { "rate": "-12%", "pitch": "-8Hz", "seconds": 6.4 },
+          "zoom": "in", "focusX": 0.66, "focusY": 0.62,
+          "vi": ["Lang Vương gục xuống.", "Sâu trong hang của nó, có thứ gì đang sáng."],
+          "en": ["The Wolf King falls.", "Deep inside its den, something is glowing."]
+        },
+        {
+          "image": "thien_chau_2", "sound": "thien_chau/thien_chau_2",
+          "voice": { "rate": "-10%", "pitch": "-6Hz", "seconds": 8.0 },
+          "zoom": "in", "focusX": 0.52, "focusY": 0.55,
+          "vi": ["Một viên châu đá, lạnh như nước giếng.", "Bầy sói canh nó suốt mấy đêm, không dám cất tiếng."],
+          "en": ["A stone bead, cold as well water.", "The wolves guarded it for nights on end, not daring to make a sound."]
+        },
+        {
+          "image": "thien_chau_3", "sound": "thien_chau/thien_chau_3",
+          "voice": { "rate": "-12%", "pitch": "-8Hz", "seconds": 4.8 },
+          "zoom": "in", "focusX": 0.45, "focusY": 0.68,
+          "vi": ["Đêm ấy, khi cả nhà đã ngủ,", "viên châu tự thức."],
+          "en": ["That night, when the house was asleep,", "the bead woke on its own."]
+        },
+        {
+          "image": "thien_chau_4", "sound": "thien_chau/thien_chau_4",
+          "voice": { "rate": "-10%", "pitch": "-6Hz", "seconds": 6.4 },
+          "zoom": "out", "focusX": 0.53, "focusY": 0.35,
+          "vi": ["Một giọng già nua vang lên:", "\"Mấy trăm năm rồi, mới có người đánh thức lão phu.\""],
+          "en": ["An ancient voice spoke:", "\"Hundreds of years, and at last someone has woken this old man.\""]
+        },
+        {
+          "image": "thien_chau_5", "sound": "thien_chau/thien_chau_5",
+          "voice": { "rate": "-14%", "pitch": "-10Hz", "seconds": 4.8 },
+          "zoom": "out", "focusX": 0.42, "focusY": 0.55,
+          "vi": ["Cậu chưa biết, thứ mình vừa nhặt", "có thể xoay ngược cả sinh tử."],
+          "en": ["He does not yet know that what he picked up", "can turn back life and death itself."]
+        }
+      ]
+    },
     "co_dam": {
       "scenes": [
         {

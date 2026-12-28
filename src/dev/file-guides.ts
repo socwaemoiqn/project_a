@@ -189,7 +189,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/data/films.ts': {
     summary: 'Khuôn kiểm tra của films.json, phim nào chiếu trước ải nào, đường dẫn hình và tiếng của từng cảnh, và nhịp chung của phim.',
-    tweaks: ['Lặng bao lâu trước và sau giọng đọc, tối lại và sáng lên nhanh chậm: FILM_TIMING.', 'Gắn phim cho ải: STAGE_FILMS, và một mục trong FILM_FLAGS, films.json, films của locale.ts.'],
+    tweaks: ['Lặng bao lâu trước và sau giọng đọc, tối lại và sáng lên nhanh chậm: FILM_TIMING.', 'Gắn phim cho ải: STAGE_FILMS, và một mục trong FILM_FLAGS, films.json, films của locale.ts.', 'Phim nhặt Thiên Nghịch Châu chiếu trong thôn: PEARL_FILM.'],
     related: ['src/data/films.json', 'src/components/FilmPlayer.tsx', 'src/engine/sandbox/StoryFlow.ts'],
   },
   'src/data/arenas.ts': {
@@ -1627,7 +1627,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/systems/RainSystem.ts', 'src/engine/sandbox/SerpentStorm.ts', 'src/engine/sandbox/GraphicsPipeline.ts', 'src/engine/sandbox/SandboxEngine.ts'],
   },
   'src/engine/sandbox/StoryFlow.ts': {
-    summary: 'Luật của phần cốt truyện: cha nói đoạn nào, đoạn nào đã nghe, khi nào bước qua cổng thôn, và cổng khoá từ lúc nào.',
+    summary: 'Luật của phần cốt truyện: cha nói đoạn nào, đoạn nào đã nghe, khi nào bước qua cổng thôn, cổng khoá từ lúc nào, và phim nhặt Thiên Nghịch Châu lúc về thôn.',
     tweaks: ['Thứ tự chọn đoạn thoại: news và talk.'],
     related: ['src/data/story.ts', 'src/engine/sandbox/VillageScene.ts', 'src/engine/sandbox/RunFlow.ts', 'src/engine/core/SaveStore.ts'],
   },

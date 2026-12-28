@@ -82,6 +82,11 @@ const startStage = async (page, stage) => {
   await page.waitForFunction((id) => engine.run.phase === 'PLAYING' && engine.run.stage === id, stage);
   await page.waitForSelector('.battle-hud', { state: 'attached' });
 };
+/** Ô lưu đã nhặt Thiên Nghịch Châu và đã nghe Tư Đồ Nam ra mắt, nên viên châu có trong sân. */
+const givePearl = (page) => page.evaluate(() => {
+  for (const flag of ['film_thien_chau', 'situ_awaken']) engine.saves.addStory(engine.saves.activeSlot, flag);
+  engine.run.openSlot();
+});
 /** Phần lớn các bài chạy ở Luyện tập, vì nó ngắn và có đủ loại quái. */
 const start = (page) => startStage(page, STAGE);
 /** Người mới chưa có nút Chọn Ải ở menu, nên ghi là đã xem phim mở đầu. */
@@ -265,8 +270,14 @@ test('linh dược: thắng ải thì rơi một gốc, ghép ba thành một, m
   assert.equal(dropped, 1);
   await page.waitForTimeout(700);
   await page.evaluate(() => engine.bus.emit('cmd:village', {}));
-  if (await page.locator('.prologue').count()) await page.keyboard.press('Escape');
   await page.waitForFunction(() => engine.run.phase === 'VILLAGE');
+  if (await page.evaluate(() => engine.story.isFilmPlaying)) {
+    await page.waitForSelector('.prologue');
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('.dialogue');
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('.dialogue', { state: 'detached' });
+  }
   await page.evaluate(() => {
     engine.saves.transact(0, { apply: (draft) => { draft.herbs = { pham: 3, linh: 0, thuong: 0, tien: 0 }; draft.stones = 10500; } });
     engine.run.emitSave();
@@ -1329,6 +1340,7 @@ test('vòng sáng dưới chân: boss có khi đã chạm đất và mất khi c
     return { shown, boss: [boss.id, boss.position.x] };
   });
   assert.deepEqual(shown, [boss]);
+  await givePearl(page);
   await enterVillage(page);
   await page.waitForTimeout(600);
   const village = await rings();
@@ -1761,6 +1773,9 @@ test('khung thoại: chữ chạy dần, bấm lần đầu hiện hết câu, l
 
 test('cốt truyện: đi trọn một vòng thôn, thoại, cổng, rừng, thua rồi thắng, về thôn nghe câu mới, tải lại vẫn nhớ', async (page) => {
   await enterVillage(page);
+  // Chưa nhặt được châu thì sân không có viên châu và không bấm được.
+  const pearlShown = () => look(page, () => engine.village.pearl.group.visible);
+  assert.equal(await pearlShown(), false);
   // Bài này kiểm tra trời theo truyện, còn mặc định là đêm.
   await page.evaluate(() => engine.bus.emit('cmd:settings', { villageTime: 'story' }));
   assert.equal(await page.locator('.battle-hud').count(), 0);
@@ -1794,6 +1809,14 @@ test('cốt truyện: đi trọn một vòng thôn, thoại, cổng, rừng, thu
   await leave();
   await win(page);
   await goHome();
+  // Về thôn lần đầu sau khi thắng: phim nhặt châu, rồi Tư Đồ Nam ra mắt, rồi mới tới lời cha.
+  await page.waitForSelector('.prologue');
+  assert.equal(await pearlShown(), false);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.prologue', { state: 'detached' });
+  assert.match(await page.locator('.dialogue h2').innerText(), /Tư Đồ Nam/);
+  assert.equal(await hearAll(page), 7);
+  assert.equal(await pearlShown(), true);
   assert.equal(await isNight(page), true);
   assert.match(await talkToFather(page), /Cả thôn/);
   await hearAll(page);
@@ -1809,6 +1832,7 @@ test('cốt truyện: đi trọn một vòng thôn, thoại, cổng, rừng, thu
   await openGame(page);
   await enterVillage(page);
   assert.equal(await isNight(page), true);
+  assert.equal(await page.locator('.prologue').count(), 0);
   assert.match(await talkToFather(page), /hậu sơn/);
   // Ô lưu khác còn ở đầu truyện thì vẫn là chiều, dù thôn đã tải sẵn.
   await page.evaluate(() => { engine.bus.emit('cmd:menu', {}); engine.bus.emit('cmd:slot', { slot: 1 }); });
@@ -1988,7 +2012,7 @@ test('phim mở đầu: phím sang cảnh, giọng đọc đổi theo cảnh, h�
 /** Ô lưu đã thắng Hậu sơn, và đã trải qua những chuyện này. */
 const reachDragon = (page, story = []) => page.evaluate((flags) => {
   engine.saves.addMilestones(0, ['stage:rung_thon', 'stage:stage_1']);
-  for (const flag of ['prologue', 'father_intro', 'forest_won', 'father_won', ...flags]) engine.saves.addStory(0, flag);
+  for (const flag of ['prologue', 'father_intro', 'forest_won', 'film_thien_chau', 'situ_awaken', 'father_won', ...flags]) engine.saves.addStory(0, flag);
   engine.run.openSlot();
 }, story);
 
@@ -2025,8 +2049,8 @@ test('phim giới thiệu ải: chiếu lần đầu, ván chưa chạy, hết p
   assert.equal(await page.locator('.prologue').count(), 0);
   await page.evaluate(() => engine.bus.emit('cmd:menu', {}));
   await page.click('.film-button');
-  assert.deepEqual(await page.locator('.film-list button').allInnerTexts(), ['Phim mở đầu', 'Linh Mạch Cổ Đàm']);
-  await page.click('.film-list button:nth-child(2)');
+  assert.deepEqual(await page.locator('.film-list button').allInnerTexts(), ['Phim mở đầu', 'Viên châu trong hang sói', 'Linh Mạch Cổ Đàm']);
+  await page.click('.film-list button:nth-child(3)');
   await page.waitForSelector('.prologue');
   await page.keyboard.press('Escape');
   await page.waitForSelector('.prologue', { state: 'detached' });
@@ -4077,6 +4101,7 @@ test('đột phá: ba mức hiệu ứng, biển không chặn thao tác, đóng
 
 test('tu luyện: viên châu và phím C ở thôn mở bảng, trả đúng giá, bấm dồn không âm tiền, cộng vào chỉ số, trong trận thì khoá', async (page) => {
   await page.evaluate(() => { engine.saves.transact(0, { gain: { stones: 600 } }); engine.run.emitSave(); });
+  await givePearl(page);
   await enterVillage(page);
   await page.evaluate(() => engine.player.position.set(-13.2, 0, -8));
   await page.waitForSelector('.village-talk');

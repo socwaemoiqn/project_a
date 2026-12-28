@@ -1,8 +1,8 @@
 /**
- * @file Luật của phần cốt truyện: cha và Tư Đồ Nam nói đoạn nào, đoạn nào đã nghe, khi nào bước qua cổng thôn, ván vừa rồi thắng hay thua, và chiếu phim giới thiệu trước khi vào ải lần đầu.
+ * @file Luật của phần cốt truyện: cha và Tư Đồ Nam nói đoạn nào, đoạn nào đã nghe, khi nào bước qua cổng thôn, ván vừa rồi thắng hay thua, chiếu phim giới thiệu trước khi vào ải lần đầu, và phim nhặt được Thiên Nghịch Châu lúc về thôn sau khi thắng Rừng gần thôn.
  * `SandboxEngine` gọi `update` khi đang ở thôn, và gọi `startStage` mỗi khi vào ải. Báo ra UI qua `village:change`, `dialogue:change`, `film:change`, lưu qua `SaveStore`. Lời thoại ở src/data/story.ts. Trận Tâm ma không tính là thắng hay thua ải.
  */
-import { FILM_FLAGS, STAGE_FILMS } from '../../data/films';
+import { FILM_FLAGS, PEARL_FILM, STAGE_FILMS } from '../../data/films';
 import type { StageId } from '../../data/stages';
 import { DIALOGUES, VILLAGE, type Destination, type DialogueId, type NpcId, type StoryFlag } from '../../data/story';
 import type { MilestoneId } from '../../data/unlocks';
@@ -35,8 +35,8 @@ export class StoryFlow {
   private talking: DialogueId | null = null;
   /** Các mốc của ô đang dùng, đọc lúc vào thôn vì ở đó chỉ Trainer mới thêm được mốc. */
   private milestones: readonly MilestoneId[] = [];
-  /** Ải đang chờ phim giới thiệu chiếu xong. */
-  private awaited: StageId | null = null;
+  /** Ải đang chờ phim giới thiệu chiếu xong, hoặc thôn đang chờ phim viên châu. */
+  private awaited: StageId | 'village' | null = null;
   /** Đang mở bảng nhân vật hoặc bảng Chọn Ải. */
   private isPanelOpen = false;
   /** Đã bước tới cổng, nói chuyện xong thì đi luôn. */
@@ -53,7 +53,10 @@ export class StoryFlow {
     events.on('phase:changed', (phase) => {
       context.scene.group.visible = phase === 'VILLAGE';
       if (phase === 'MENU') this.hasNewDefeat = false;
-      if (phase !== 'VILLAGE') this.close();
+      if (phase !== 'VILLAGE') {
+        this.close();
+        if (this.awaited === 'village') this.awaited = null;
+      }
     });
   }
 
@@ -90,6 +93,15 @@ export class StoryFlow {
     this.remember('prologue');
     this.context.run.enterVillage();
     this.report();
+    if (!this.flags.has('forest_won') || this.hasPearl) return;
+    this.awaited = 'village';
+    this.context.input.setEnabled(false);
+    this.context.bus.emit('film:change', { id: PEARL_FILM });
+  }
+
+  /** Vương Lâm đã nhặt được Thiên Nghịch Châu. Trước đó viên châu không có trong sân và Tư Đồ Nam chưa nói gì. */
+  private get hasPearl(): boolean {
+    return this.flags.has(FILM_FLAGS[PEARL_FILM]);
   }
 
   /** Ô lưu vừa bị đổi từ bên ngoài trong lúc đang đứng ở thôn. */
@@ -119,9 +131,15 @@ export class StoryFlow {
     bus.emit('film:change', { id: film });
   }
 
-  /** Phim giới thiệu đã hết hoặc bị bỏ qua: ghi là đã xem rồi vào ải. */
+  /** Phim đã hết hoặc bị bỏ qua: ghi là đã xem, rồi vào ải, hoặc nghe Tư Đồ Nam ra mắt nếu đó là phim trong thôn. */
   endFilm(): void {
     const { awaited } = this;
+    if (awaited === 'village') {
+      this.awaited = null;
+      this.remember(FILM_FLAGS[PEARL_FILM]);
+      this.open('situ_awaken');
+      return;
+    }
     const film = awaited && STAGE_FILMS[awaited];
     if (!awaited || !film) return;
     const { saves, run, travel } = this.context;
@@ -134,7 +152,7 @@ export class StoryFlow {
   /** Nói chuyện với người đang đứng gần. Tư Đồ Nam chỉ nói khi có chuyện mới, còn lại viên châu mở trang Tu luyện. */
   talk(): void {
     const { run, scene, player } = this.context;
-    if (run.phase !== 'VILLAGE' || run.isPaused || this.talking) return;
+    if (run.phase !== 'VILLAGE' || run.isPaused || this.talking || this.awaited) return;
     const near = scene.nearest(player.position);
     if (near === 'situ_nan' && this.omen) this.open(this.omen);
     if (near !== 'father') return;
@@ -169,7 +187,7 @@ export class StoryFlow {
     const { scene, player } = this.context;
     scene.separate(player.position, player.preset.radius);
     scene.update(dt, player.position, player.rig.billboard.quaternion);
-    if (this.talking) return;
+    if (this.talking || this.awaited) return;
     this.report();
     if (this.isGateClosed || this.isPanelOpen) return;
     const { gate } = VILLAGE;
@@ -192,6 +210,8 @@ export class StoryFlow {
   /** Đoạn mới Tư Đồ Nam muốn nói. Đã hạ rồng thì lời báo trước về nó không còn ý nghĩa. */
   private get omen(): DialogueId | null {
     const { flags, milestones } = this;
+    if (!this.hasPearl) return null;
+    if (!flags.has('situ_awaken')) return 'situ_awaken';
     if (milestones.includes('stage:co_dam')) return flags.has('situ_dragon') ? null : 'situ_dragon';
     return milestones.includes('stage:stage_1') && !flags.has('situ_omen') ? 'situ_omen' : null;
   }
@@ -232,6 +252,7 @@ export class StoryFlow {
     const near = this.talking ? null : scene.nearest(player.position);
     scene.news = teller;
     scene.isGateClosed = this.isGateClosed;
+    scene.hasPearl = this.hasPearl;
     if (this.shown?.goal === goal && this.shown.near === near) return;
     this.shown = { goal, near };
     bus.emit('village:change', this.shown);

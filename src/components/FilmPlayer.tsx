@@ -3,7 +3,7 @@
  * `App` mở phim mở đầu lúc bấm Cốt truyện lần đầu, phim giới thiệu ải khi engine phát `film:change`, và mọi phim khi xem lại. Lời dẫn và nhịp ở src/data/films.ts, tiếng do engine phát theo `cmd:film`.
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { FILMS, FILM_TIMING, filmImage, type FilmId } from '../data/films';
+import { FILMS, FILM_TIMING, PEARL_FILM, filmImage, type FilmId } from '../data/films';
 import type { Lang, Strings } from '../data/locale';
 import type { EventBus } from '../engine/core/EventBus';
 
@@ -24,11 +24,13 @@ const NEXT_KEYS = ['Space', 'Enter', 'ArrowRight'];
 export function FilmPlayer({ bus, strings, lang, id, isReplay, hasArrived, onEnd }: FilmPlayerProps) {
   const { scenes } = FILMS[id];
   const isPrologue = id === 'prologue';
-  const dawn = isPrologue ? FILM_TIMING.dawn.village : FILM_TIMING.dawn.stage;
+  const dawn = isPrologue || id === PEARL_FILM ? FILM_TIMING.dawn.village : FILM_TIMING.dawn.stage;
   const [scene, setScene] = useState(0);
   const [isDark, setIsDark] = useState(false);
+  /** Đã tối hẳn. Phim trong thôn có sẵn nơi tới, nên phải chờ cờ này thì mới được sáng lại. */
+  const [isDusked, setIsDusked] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
-  const isDawn = isDark && hasArrived;
+  const isDawn = isDusked && hasArrived;
 
   const next = useCallback(() => {
     if (scene === scenes.length - 1) setIsDark(true);
@@ -79,6 +81,7 @@ export function FilmPlayer({ bus, strings, lang, id, isReplay, hasArrived, onEnd
     if (!isDark) return;
     bus.emit('cmd:film', null);
     const timer = window.setTimeout(() => {
+      setIsDusked(true);
       if (isReplay) onEnd();
       else if (isPrologue) bus.emit('cmd:village', {});
       else bus.emit('cmd:film-end', {});

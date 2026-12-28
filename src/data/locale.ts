@@ -132,6 +132,9 @@ export interface Strings {
   /** Lời của Tư Đồ Nam ở đầu trang Tu luyện. */
   pearlName: string;
   pearlLine: string;
+  /** Đầu trang Tu luyện khi chưa nhặt được Thiên Nghịch Châu: Vương Lâm tự vận khí. */
+  selfName: string;
+  selfLine: string;
   /** Câu khen khi vừa nâng bậc, mỗi lần một câu, và câu riêng cho bậc cuối. Giữ ngắn như `pearlLine`, vì khung chừa chỗ theo câu dài nhất. */
   pearlPraise: readonly string[];
   pearlPraiseComplete: string;
@@ -512,7 +515,7 @@ const vi: Strings = {
   tagline: 'Trụ vững trước bầy yêu ma, rồi diệt Yêu Vương.',
   start: 'Bắt đầu',
   continueGame: 'Tiếp tục',
-  films: { prologue: 'Phim mở đầu', co_dam: 'Linh Mạch Cổ Đàm' },
+  films: { prologue: 'Phim mở đầu', thien_chau: 'Viên châu trong hang sói', co_dam: 'Linh Mạch Cổ Đàm' },
   filmList: 'Hồi ký',
   prologueNext: 'Bấm để sang cảnh tiếp theo',
   prologueSkip: 'Bỏ qua phim',
@@ -601,6 +604,8 @@ const vi: Strings = {
   statRaisedByPassive: 'Tăng bằng thẻ tu vi trong trận.',
   statNotRaisedYet: 'Chưa có thứ gì tăng chỉ số này.',
   toCultivation: 'Tới Tu luyện',
+  selfName: 'Vương Lâm',
+  selfLine: 'Cứ theo khẩu quyết nhập môn mà hấp thu linh khí trong Linh Thạch.',
   pearlName: 'Tư Đồ Nam',
   pearlLine: 'Linh Thạch để không cũng chỉ là đá. Đưa đây, lão phu chỉ cho cách nuốt.',
   pearlPraise: ['Khá lắm, nuốt không sót một giọt linh khí.', 'Hừ, tiểu tử ngươi cũng không đến nỗi ngu.', 'Linh khí vào đan điền rồi, giữ cho chắc.', 'Được! Cứ thế mà leo, lão phu trông cho.'],
@@ -643,7 +648,7 @@ const vi: Strings = {
     priceTitle: 'Cái giá', priceStones: 'Mất {percent}% Linh Thạch kiếm trong ván', priceDrops: 'Tỉ lệ rơi đồ giảm {percent}%', priceRecords: 'Ván này không tính kỷ lục',
     keeps: 'Thắng vẫn mở ải và kỹ năng. Không dùng thì không bị phạt.', use: 'Dùng Thiên Nghịch Châu', decline: 'Chấp nhận bại trận',
     usedNote: 'Đã dùng Thiên Nghịch Châu: không tính kỷ lục, Linh Thạch và tỉ lệ rơi đồ đã giảm.', noHerb: 'Lần này boss không rơi linh dược.',
-    awakened: 'Thiên Nghịch Châu đã thức tỉnh: mỗi ván được nghịch chuyển sinh tử một lần.',
+    awakened: 'Trong hang sói có thứ gì đang sáng. Từ giờ, mỗi ván được nghịch chuyển sinh tử một lần.',
   },
   practiceBag: 'Bộ riêng của ải Luyện tập. Chọn được cả kỹ năng chưa mở.',
   practiceOnly: 'Hiện chỉ dùng được ở ải Luyện tập',
@@ -1044,7 +1049,7 @@ const en: Strings = {
   tagline: 'Survive the horde, then bring down the Demon King.',
   start: 'Start',
   continueGame: 'Continue',
-  films: { prologue: 'Opening film', co_dam: 'Ancient Spirit Pool' },
+  films: { prologue: 'Opening film', thien_chau: 'The bead in the wolf den', co_dam: 'Ancient Spirit Pool' },
   filmList: 'Memoirs',
   prologueNext: 'Press or tap for the next scene',
   prologueSkip: 'Skip the film',
@@ -1133,6 +1138,8 @@ const en: Strings = {
   statRaisedByPassive: 'Raised by passive cards in battle.',
   statNotRaisedYet: 'Nothing raises this stat yet.',
   toCultivation: 'Go to Cultivation',
+  selfName: 'Wang Lin',
+  selfLine: 'Follow the novice mantra and draw the qi out of the Spirit Stones.',
   pearlName: 'Situ Nan',
   pearlLine: 'Spirit Stones left idle are only stones. Hand them over and I will show you how to swallow them.',
   pearlPraise: ['Not bad. You swallowed every drop of it.', 'Hmph, you are not as dull as you look, boy.', 'The qi is in your dantian now. Hold it tight.', 'Good! Keep climbing, I am watching.'],
@@ -1175,7 +1182,7 @@ const en: Strings = {
     priceTitle: 'The price', priceStones: 'Lose {percent}% of the Spirit Stones earned this run', priceDrops: 'Drop rates down {percent}%', priceRecords: 'No records for this run',
     keeps: 'Winning still unlocks stages and skills. Declining costs nothing.', use: 'Use the Pearl', decline: 'Accept defeat',
     usedNote: 'The Heaven-Defying Pearl was used: no records, fewer Spirit Stones and lower drop rates.', noHerb: 'The boss dropped no herb this time.',
-    awakened: 'The Heaven-Defying Pearl has awakened: once per run you may defy death.',
+    awakened: 'Something glows in the wolf den. From now on you may defy death once per run.',
   },
   practiceBag: 'A separate set for the Training stage. Locked skills can be picked too.',
   practiceOnly: 'For now, only usable in Training',

@@ -28,6 +28,8 @@ export class VillageScene {
   news: NpcId | null = null;
   /** Cổng đã khoá thì mũi tên chỉ tới truyền tống trận. */
   isGateClosed = false;
+  /** Chưa nhặt được Thiên Nghịch Châu thì sân không có viên châu: không vẽ, không nói chuyện, không cản đường. */
+  hasPearl = false;
 
   private readonly npc = NPCS.father;
   private readonly root = new THREE.Group();
@@ -87,7 +89,7 @@ export class VillageScene {
   /** Người hoặc trận mà người chơi đứng đủ gần để bấm F, chọn cái gần nhất. */
   nearest(player: Readonly<THREE.Vector3>): NpcId | 'portal' | 'seclusion' | 'shop' | null {
     const father = distance(player, this.npc.position);
-    const pearl = distance(player, PEARL.position);
+    const pearl = this.hasPearl ? distance(player, PEARL.position) : Infinity;
     if (father <= this.npc.talkRange && father <= pearl) return 'father';
     const altar = distance(player, SECLUSION.position);
     if (pearl <= PEARL.talkRange && pearl <= altar) return 'situ_nan';
@@ -99,7 +101,7 @@ export class VillageScene {
   /** Đẩy người chơi ra khỏi chỗ người cha, viên châu và gian Thương Các. */
   separate(player: THREE.Vector3, radius: number): void {
     pushOut(player, this.npc.position, this.npc.radius + radius);
-    pushOut(player, PEARL.position, PEARL.radius + radius);
+    if (this.hasPearl) pushOut(player, PEARL.position, PEARL.radius + radius);
     pushOut(player, SHOP.position, SHOP.radius + radius);
   }
 
@@ -107,6 +109,7 @@ export class VillageScene {
     this.time += dt;
     this.ring.update(dt);
     this.billboard.quaternion.copy(orientation);
+    this.pearl.group.visible = this.hasPearl;
     this.pearl.update(dt);
     this.portal.update(dt, orientation);
     this.altar.update(dt);
