@@ -77,7 +77,7 @@ Phần còn lại chia ba đợt, người dùng đồng ý ngày 2026-12-28: A 
 - [x] (0.127.0, màn Bế quan kín màn hình) Bảng Đột phá: hiện từng điều kiện, phẩm sẽ nhận được, và thứ gì đang kéo phẩm xuống. Bấm Đột phá mới trừ linh dược và đan, đi qua cửa giao dịch.
 - [x] (0.127.0) Bảng chúc mừng Trúc Cơ khi đột phá xong: phẩm đạt được, chỉ số nhận được, lời Tư Đồ Nam và nút "Tiếp tục tu luyện". Hiệu ứng lên bậc của Ngưng Khí (0.98.0) cố ý chưa có bảng này.
 - [x] (0.127.0, đan chỉ tốn ở lần đầu) Đột phá lại để nâng phẩm. Phẩm không bao giờ tụt.
-- [ ] (Đợt C1 ở 0.127.0 có danh hiệu, lượt đổi thẻ và các chỉ số game đã có. Đợt C2 còn chí mạng, né tránh, khuếch đại và thu nhỏ sát thương cuối, hào quang) Hào quang, danh hiệu và lượt đổi thẻ theo phẩm.
+- [x] (0.127.0 danh hiệu, lượt đổi thẻ và chỉ số cũ; 0.128.0 chí mạng, né tránh, khuếch đại và thu nhỏ cuối, hào quang; chỉ số chưa đo cân bằng) Hào quang, danh hiệu và lượt đổi thẻ theo phẩm.
 - [ ] Ván dùng công cụ Debug không rơi linh dược và không tính thành tích Tâm ma.
 
 ### 5. Thiên Nghịch Châu

@@ -219,6 +219,45 @@ test('độ kiếp: chưa đủ tầng thì không được, đủ tầng thì s
   await page.waitForSelector('.duel-bar', { timeout: 30000 });
 });
 
+test('chỉ số Trúc Cơ: chí mạng và khuếch đại làm đòn đau hơn, né bỏ qua cả đòn rồi được nghỉ, thu nhỏ bớt sát thương', async (page) => {
+  await startStage(page, 'rung_thon');
+  const result = await page.evaluate(() => {
+    cancelAnimationFrame(engine.frame);
+    const random = Math.random;
+    const set = (modifiers) => { engine.statSheet.set('test', modifiers.map(([stat, add]) => ({ stat, add, from: 'foundation' }))); };
+    const hit = (damage) => {
+      const enemy = engine.enemies.acquire();
+      enemy.spawn('thach_ma', 0, -10, { hp: 1e6, damage: 0, speed: 1 });
+      const before = enemy.currentHp;
+      engine.combat.hurt(enemy, { damage, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, null);
+      const lost = before - enemy.currentHp;
+      enemy.vanish();
+      return lost;
+    };
+    const plain = hit(100);
+    Math.random = () => 0;
+    set([['critChance', 0.4], ['finalAmp', 0.2]]);
+    const boosted = hit(100);
+    const strike = () => {
+      const before = engine.player.hp;
+      const outcome = engine.player.receiveHit({ damage: 20, knockback: 0, directionX: 1, directionZ: 0 });
+      return [outcome, before - engine.player.hp];
+    };
+    engine.player.isImmortal = false;
+    engine.player.invulnerable = 0;
+    set([['dodge', 0.3]]);
+    const dodged = strike();
+    const rest = engine.player.invulnerable > 0;
+    engine.player.invulnerable = 0;
+    set([['finalReduce', 0.25]]);
+    const reduced = strike();
+    Math.random = random;
+    set([]);
+    return { ratio: Math.round((boosted / plain) * 100) / 100, dodged, rest, reduced };
+  });
+  assert.deepEqual(result, { ratio: 1.8, dodged: ['IGNORED', 0], rest: true, reduced: ['HIT', 16] });
+});
+
 test('linh dược: thắng ải thì rơi một gốc, ghép ba thành một, mua đan trừ đúng giá, không âm, tải lại vẫn còn', async (page) => {
   await startStage(page, 'rung_thon');
   await win(page);
@@ -288,6 +327,10 @@ test('đột phá: đủ điều kiện thì trừ đúng một gốc và một 
   await page.reload();
   await openGame(page);
   assert.equal((await read()).foundation, 'thien');
+  await page.evaluate(() => engine.bus.emit('cmd:village', {}));
+  await page.waitForFunction(() => engine.run.phase === 'VILLAGE');
+  // Người đã đột phá mở lại ô lưu là tự có chỉ số mới và hào quang.
+  await page.waitForFunction(() => engine.statSheet.values.critChance > 0 && engine.player.rig.aura.group.visible);
 });
 
 test('tâm ma: từ đài bế quan, chỉ có bóng đen, đếm đòn trúng, thua thì thử lại, không ghi bản lưu', async (page) => {

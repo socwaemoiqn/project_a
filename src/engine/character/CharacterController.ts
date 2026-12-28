@@ -93,6 +93,10 @@ export interface CharacterModifiers {
   readonly recovery: number;
   /** Tốc độ hồi linh lực. */
   readonly spirit: number;
+  /** Tỉ lệ bỏ qua cả đòn, 0..1. */
+  readonly dodge: number;
+  /** Sát thương nhận vào chỉ còn 1 / (1 + chỉ số). */
+  readonly finalReduce: number;
 }
 
 /** Vừa dính độc, vừa mất máu một nhịp, hoặc vừa hết độc. */
@@ -127,6 +131,8 @@ export interface CharacterHooks {
   /** `damage` là sát thương thật sau khi trừ phần đỡ được. */
   onHit(result: Exclude<HitResult, 'IGNORED'>, hit: IncomingHit, damage: number): void;
   onPoison(event: PoisonEvent): void;
+  /** Vừa né được cả một đòn. */
+  onDodge(): void;
   /** Linh lực vừa cạn, trận hộ thân vỡ. */
   onGuardBreak(): void;
   /** Vừa cạn máu. Từ đây không nhận sát thương và không hồi máu nữa, cho tới khi `setPreset`. */
@@ -465,6 +471,11 @@ export class CharacterController {
       if (this.animator.state !== 'BLOCK' || this.blockAge > GUARD.perfectWindow) return this.crush(hit, hit.crush);
     } else if (this.invulnerable > 0 || this.isBlinking) {
       return 'IGNORED';
+    } else if (this.modifiers.dodge > 0 && Math.random() < this.modifiers.dodge) {
+      // Né xong được nghỉ như vừa trúng đòn, nếu không con quái đánh lại ngay khung hình sau.
+      this.invulnerable = this.config.iFrames;
+      this.hooks.onDodge();
+      return 'IGNORED';
     }
     const isArmored = this.isUnstoppable;
     const isBlocked = !isArmored && this.animator.takeHit() === 'BLOCK_IMPACT';
@@ -505,7 +516,7 @@ export class CharacterController {
   private get exposure(): number {
     const { lowHpBelow, lowHpReduction } = this.perks;
     const guard = this.hp < this.maxHp * lowHpBelow ? 1 - lowHpReduction : 1;
-    return (this.wardTime > 0 ? 1 - this.wardRatio : 1) * guard;
+    return ((this.wardTime > 0 ? 1 - this.wardRatio : 1) * guard) / (1 + this.modifiers.finalReduce);
   }
 
   /** Vừa tung một chiêu. Chiêu có `guard` thì che chở cho tới khi mọi nhịp của nó đã xong. */

@@ -263,6 +263,8 @@ export class SandboxEngine {
         this.actions.hit(result, hit, damage);
         this.duel.count(result);
       },
+      // Số 0 nhạt ngay trên người là dấu vừa né được.
+      onDodge: () => this.numbers.spawn(this.player.position.x, 1.9, this.player.position.z + 0.3, 0, 0x9fe8ff),
       onPoison: (event) => {
         if (event === 'tick') this.actions.poisonTick();
         else bus.emit('player:poison', { isPoisoned: event === 'start' });
@@ -307,7 +309,7 @@ export class SandboxEngine {
       hazards: () => this.hazards,
     });
     this.items = new ItemSystem({ player, arena, pickups: this.pickups, vfx, numbers, events });
-    this.combat = new CombatSystem({ player, enemies, grid, vfx, numbers, events, horde, environment: this.environment, onImmune: (_, element) => bus.emit('boss:immune', { element }), onElementWord: (enemy, word) => this.showElementWord(enemy, word) });
+    this.combat = new CombatSystem({ stats, player, enemies, grid, vfx, numbers, events, horde, environment: this.environment, onImmune: (_, element) => bus.emit('boss:immune', { element }), onElementWord: (enemy, word) => this.showElementWord(enemy, word) });
     this.hazards = new HazardSystem({ player, combat: this.combat, vfx, numbers, shake, playSound: (name) => audio.play(name) });
     this.skills = new SkillSystem({
       player, arena, vfx,

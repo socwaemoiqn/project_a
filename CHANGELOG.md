@@ -4,6 +4,12 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.128.0 - 2026-12-28 13:06 - Chí mạng, né tránh và hào quang Trúc Cơ
+
+- [Tính năng] Trúc Cơ Nhân Đạo trở lên có tỉ lệ chí mạng, Địa Đạo có thêm né tránh, Thiên Đạo có thêm khuếch đại và thu nhỏ sát thương cuối.
+- [Tính năng] Địa Đạo và Thiên Đạo có hào quang quanh người.
+- [Giao diện] Đòn chí mạng hiện số màu hồng, né được thì hiện số 0 xanh nhạt. Bảng chỉ số có thêm năm dòng.
+
 ## 0.127.0 - 2026-12-28 12:58 - Đột phá Trúc Cơ
 
 - [Tính năng] Đủ thành tích Tâm ma, linh dược và Trúc Cơ Đan thì đột phá Trúc Cơ ở đài bế quan. Phẩm càng cao cộng càng nhiều chỉ số, từ Nhân Đạo có danh hiệu.

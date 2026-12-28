@@ -63,7 +63,7 @@ export interface Strings {
     /** `{grade}` là tên phẩm. */
     name: string;
     titles: Record<TamMaGrade, string>; noTitle: string;
-    stats: Record<'damage' | 'maxHp' | 'spirit' | 'moveSpeed' | 'cooldown' | 'recovery' | 'rerolls', string>;
+    stats: Record<'damage' | 'maxHp' | 'spirit' | 'critChance' | 'finalAmp' | 'dodge' | 'finalReduce' | 'moveSpeed' | 'cooldown' | 'recovery' | 'rerolls', string>;
     compare: string; conditions: string;
     condCultivation: string; condDemon: string; condDemonAny: string; condHerb: string; condPill: string; condPillDone: string;
     howCultivation: string; howDemon: string; howHerb: string; howPill: string;
@@ -477,7 +477,7 @@ const vi: Strings = {
   foundation: {
     realm: 'Trúc Cơ', seclusion: 'Bế quan', riteTab: 'Độ kiếp', breakTab: 'Đột phá', name: 'Trúc Cơ {grade}',
     titles: { pham: '', nhan: 'Nhân Đạo Chân Tu', dia: 'Địa Đạo Chân Nhân', thien: 'Thiên Đạo Chi Tử' }, noTitle: 'Không có danh hiệu',
-    stats: { damage: 'Sát thương', maxHp: 'Máu tối đa', spirit: 'Hồi linh lực', moveSpeed: 'Tốc độ chạy', cooldown: 'Thời gian hồi', recovery: 'Giải bất lợi', rerolls: 'Lượt đổi thẻ' },
+    stats: { damage: 'Sát thương', maxHp: 'Máu tối đa', spirit: 'Hồi linh lực', moveSpeed: 'Tốc độ chạy', cooldown: 'Thời gian hồi', recovery: 'Giải bất lợi', rerolls: 'Lượt đổi thẻ', critChance: 'Tỉ lệ chí mạng', finalAmp: 'Khuếch đại cuối', dodge: 'Né tránh', finalReduce: 'Thu nhỏ cuối' },
     compare: 'So sánh bốn phẩm', conditions: 'Điều kiện',
     condCultivation: 'Ngưng Khí viên mãn', condDemon: 'Thắng Tâm ma, trúng tối đa {hits} đòn', condDemonAny: 'Thắng Tâm ma', condHerb: 'Một {herb}', condPill: 'Một Trúc Cơ Đan', condPillDone: 'Đan: đã dùng ở lần đầu',
     howCultivation: 'Tu luyện ở bảng Nhân vật (C).', howDemon: 'Độ kiếp ở đài này.', howHerb: 'Đang có {count}. Boss rơi {percent}%, hoặc ghép 3 gốc cấp dưới ở Túi đồ (B).', howPill: 'Đang có {count}. Mua ở Thương Các.',
@@ -537,6 +537,11 @@ const vi: Strings = {
     maxHp: 'Hết máu là thua ván.',
     regen: 'Máu tự hồi mỗi giây trong trận.',
     spirit: 'Tốc độ hồi linh lực, dùng cho lướt né và đỡ đòn.',
+    critChance: 'Tỉ lệ một đòn đánh trúng quái gây thêm sát thương chí mạng.',
+    critDamage: 'Đòn chí mạng gây chừng này phần sát thương.',
+    finalAmp: 'Nhân sát thương gây ra sau cùng.',
+    dodge: 'Tỉ lệ bỏ qua cả đòn. Không né được đòn chỉ đỡ hoàn hảo mới thoát.',
+    finalReduce: 'Giảm sát thương nhận vào sau cùng.',
     moveSpeed: 'Quãng đường chạy được mỗi giây.',
     magnet: 'Đứng xa chừng nào thì Linh Khí tự bay về.',
     resist: 'Tỉ lệ không dính độc và các hiệu ứng xấu khác của địch. Tối đa 50%.',
@@ -884,7 +889,7 @@ const vi: Strings = {
     rings: 'Số vòng', echoes: 'Nở thêm', chain: 'Sét nhảy thêm',
   },
   passiveStats: {
-    damage: 'Sát thương', moveSpeed: 'Tốc độ chạy', maxHp: 'Máu tối đa', magnet: 'Tầm hút', cooldown: 'Thời gian hồi', regen: 'Hồi máu', spirit: 'Hồi linh lực',
+    damage: 'Sát thương', moveSpeed: 'Tốc độ chạy', maxHp: 'Máu tối đa', magnet: 'Tầm hút', cooldown: 'Thời gian hồi', regen: 'Hồi máu', spirit: 'Hồi linh lực', critChance: 'Tỉ lệ chí mạng', critDamage: 'Sát thương chí mạng', finalAmp: 'Khuếch đại cuối', dodge: 'Né tránh', finalReduce: 'Thu nhỏ cuối',
     resist: 'Kháng bất lợi', recovery: 'Giảm thời gian bất lợi',
   },
   owned: 'Đang có',
@@ -970,7 +975,7 @@ const en: Strings = {
   foundation: {
     realm: 'Foundation', seclusion: 'Seclusion', riteTab: 'Tribulation', breakTab: 'Breakthrough', name: '{grade} Foundation',
     titles: { pham: '', nhan: 'True Cultivator of Man', dia: 'True Master of Earth', thien: 'Child of Heaven' }, noTitle: 'No title',
-    stats: { damage: 'Damage', maxHp: 'Max HP', spirit: 'Spirit regen', moveSpeed: 'Move speed', cooldown: 'Cooldown', recovery: 'Ailment recovery', rerolls: 'Card rerolls' },
+    stats: { damage: 'Damage', maxHp: 'Max HP', spirit: 'Spirit regen', moveSpeed: 'Move speed', cooldown: 'Cooldown', recovery: 'Ailment recovery', rerolls: 'Card rerolls', critChance: 'Crit chance', finalAmp: 'Final damage', dodge: 'Dodge', finalReduce: 'Final reduction' },
     compare: 'Compare the four grades', conditions: 'Requirements',
     condCultivation: 'Qi Condensation complete', condDemon: 'Beat the Inner Demon with at most {hits} hits taken', condDemonAny: 'Beat the Inner Demon', condHerb: 'One {herb}', condPill: 'One Foundation Pill', condPillDone: 'Pill: already used the first time',
     howCultivation: 'Cultivate on the Character screen (C).', howDemon: 'Face the tribulation at this altar.', howHerb: 'Owned {count}. Boss drop {percent}%, or fuse 3 lower herbs in the Bag (B).', howPill: 'Owned {count}. Sold at the Trading Pavilion.',
@@ -1030,6 +1035,11 @@ const en: Strings = {
     maxHp: 'The run ends when it reaches zero.',
     regen: 'HP restored every second in battle.',
     spirit: 'How fast spirit energy returns, used for dashing and guarding.',
+    critChance: 'Chance for a hit on an enemy to deal critical damage.',
+    critDamage: 'A critical hit deals this much damage.',
+    finalAmp: 'Multiplies damage dealt, applied last.',
+    dodge: 'Chance to ignore a whole attack. Perfect-guard-only attacks cannot be dodged.',
+    finalReduce: 'Reduces damage taken, applied last.',
     moveSpeed: 'Distance covered every second.',
     magnet: 'How far away Spirit Qi starts flying to you.',
     resist: 'Chance to ignore poison and other harmful effects. 50% at most.',
@@ -1377,7 +1387,7 @@ const en: Strings = {
     rings: 'Rings', echoes: 'Extra blooms', chain: 'Extra leaps',
   },
   passiveStats: {
-    damage: 'Damage', moveSpeed: 'Move speed', maxHp: 'Max HP', magnet: 'Pull range', cooldown: 'Cooldown', regen: 'HP regen', spirit: 'Spirit regen',
+    damage: 'Damage', moveSpeed: 'Move speed', maxHp: 'Max HP', magnet: 'Pull range', cooldown: 'Cooldown', regen: 'HP regen', spirit: 'Spirit regen', critChance: 'Crit chance', critDamage: 'Crit damage', finalAmp: 'Final damage', dodge: 'Dodge', finalReduce: 'Final reduction',
     resist: 'Effect resistance', recovery: 'Effect recovery',
   },
   owned: 'Owned',

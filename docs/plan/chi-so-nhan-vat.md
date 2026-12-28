@@ -6,6 +6,8 @@ Cách chọn: người chơi phải cảm nhận được khi chỉ số tăng, 
 
 ## Bộ chỉ số đề xuất
 
+Bản 0.128.0 đã làm chí mạng, sát thương chí mạng, né tránh, khuếch đại và thu nhỏ cuối. Tỉ lệ chí mạng gốc trong game đang là 0% (bảng dưới ghi 5%): bật gốc 5% làm mọi người chơi mạnh lên, nên chờ người dùng quyết.
+
 Tổng 19: sáu chỉ số đã có trong game, mười ba chỉ số mới.
 
 | Nhóm | Chỉ số | Có chưa | Gốc | Trần | Tác dụng |
