@@ -9,6 +9,7 @@ import type { EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
 import { nextGrade } from '../engine/systems/Inventory';
 import { GoodsScreen, GoodsSlot } from './GoodsScreen';
+import { gradeProps, herbRank } from './gradeProps';
 import { HerbIcon, PillIcon } from './HerbIcon';
 import { Tabs } from './Tabs';
 
@@ -41,12 +42,15 @@ export function InventoryDialog({ bus, strings, save, onClose }: InventoryDialog
   const countOf = (id: Item): number => (id === 'pill' ? save?.foundationPills ?? 0 : save?.herbs[id] ?? 0);
   const nameOf = (id: Item): string => (id === 'pill' ? text.pill : text.names[id]);
   const iconOf = (id: Item) => (id === 'pill' ? <PillIcon /> : <HerbIcon grade={id} />);
+  const rankOf = (id: Item) => (id === 'pill' ? undefined : herbRank(id));
   const next = item && item !== 'pill' ? nextGrade(item) : null;
 
   const detail = item ? (
     <>
-      <div className="goods-hero">{iconOf(item)}</div>
-      <h2>{nameOf(item)}</h2>
+      <div className="goods-graded" data-empty={countOf(item) === 0 || undefined} {...gradeProps(rankOf(item))}>
+        <div className="goods-hero">{iconOf(item)}</div>
+        <h2>{nameOf(item)}</h2>
+      </div>
       <p>{item === 'pill' ? text.pillText : text.herbText}</p>
       <p>{text.owned.replace('{count}', String(countOf(item)))}</p>
       {item !== 'pill' && <p>{text.rate.replace('{percent}', String(HERBS.drop[item]))}</p>}
@@ -73,7 +77,7 @@ export function InventoryDialog({ bus, strings, save, onClose }: InventoryDialog
         {items.map((id) => (
           <GoodsSlot
             key={id} label={nameOf(id)} icon={iconOf(id)} count={countOf(id)} isActive={id === item}
-            tone={id === 'pill' ? undefined : HERBS.colors[id]} onPick={() => setPicked(id)}
+            rank={rankOf(id)} onPick={() => setPicked(id)}
           />
         ))}
         {Array.from({ length: SLOTS - items.length }, (_, index) => <span key={index} className="goods-empty" aria-hidden="true" />)}

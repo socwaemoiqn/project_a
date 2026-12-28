@@ -2973,7 +2973,6 @@ dialog.dialog[data-full] {
 }
 
 .dialog .goods-slot {
-  --tone: #f0c763;
   position: relative;
   display: grid;
   place-items: center;
@@ -2981,8 +2980,9 @@ dialog.dialog[data-full] {
   padding: 6px;
   color: var(--text);
   background: rgb(15 40 41 / 90%);
-  border: 1px solid var(--tone);
+  border: 1px solid var(--grade, rgb(255 255 255 / 22%));
   border-radius: 8px;
+  transition: transform 0.15s ease-out;
 }
 
 .dialog .goods-slot:hover {
@@ -2990,9 +2990,35 @@ dialog.dialog[data-full] {
 }
 
 .dialog .goods-slot[aria-pressed='true'] {
+  z-index: 1;
   color: var(--text);
   background: #1f4a46;
-  box-shadow: 0 0 0 2px var(--accent), 0 0 14px var(--tone);
+  transform: scale(1.06);
+}
+
+/* Viền focus màu trắng thay cho viền vàng chung; món đang chọn đã có góc móc nên không cần viền. */
+.dialog .goods-slot:focus-visible {
+  outline: 2px solid #fff;
+}
+
+.dialog .goods-slot[aria-pressed='true']:focus-visible {
+  outline: none;
+}
+
+/* Đang chọn: bốn góc móc trắng nằm ngoài ô, viền màu phẩm bên trong giữ nguyên. Không dùng viền vàng, vì vàng là phẩm Thiên. */
+.dialog .goods-slot[aria-pressed='true']::after {
+  --corner: linear-gradient(#fff, #fff);
+  content: '';
+  position: absolute;
+  inset: -6px;
+  background:
+    var(--corner) left top / 16px 3px, var(--corner) left top / 3px 16px,
+    var(--corner) right top / 16px 3px, var(--corner) right top / 3px 16px,
+    var(--corner) left bottom / 16px 3px, var(--corner) left bottom / 3px 16px,
+    var(--corner) right bottom / 16px 3px, var(--corner) right bottom / 3px 16px;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 3px rgb(255 255 255 / 60%));
+  pointer-events: none;
 }
 
 .goods-slot .herb-icon {
@@ -3006,13 +3032,88 @@ dialog.dialog[data-full] {
   bottom: 2px;
 }
 
-.goods-slot[data-empty] .herb-icon {
-  filter: grayscale(1);
-  opacity: 0.35;
+/* Phẩm cấp (src/data/grades.ts): `--grade` là màu, `--glow` là độ toả sáng. Phàm không toả. */
+[data-rank] {
+  --glow: 0px;
+}
+
+[data-rank='2'] {
+  --glow: 4px;
+}
+
+[data-rank='3'] {
+  --glow: 8px;
+}
+
+[data-rank='4'] {
+  --glow: 11px;
+}
+
+[data-rank]:not([data-rank='1']) .herb-icon {
+  filter: drop-shadow(0 0 var(--glow) var(--grade));
+}
+
+.grade-text[data-rank],
+[data-rank] .grade-text,
+.goods-panel [data-rank] h2,
+.foundation-done[data-rank] h2 {
+  color: var(--grade);
+  text-shadow: 0 0 var(--glow, 0px) var(--grade);
+}
+
+.goods-graded .goods-hero {
+  border-color: var(--grade, rgb(255 255 255 / 22%));
+}
+
+.goods-panel .goods-graded h2 {
+  margin-top: 10px;
+}
+
+.goods-panel .goods-graded:not([data-rank]) h2 {
+  color: var(--text);
+}
+
+/* Chưa có món nào: giữ màu phẩm nhưng mờ đi và không toả sáng. */
+.goods-slot[data-empty] .herb-icon,
+.goods-graded[data-empty] .herb-icon {
+  filter: none;
+  opacity: 0.45;
 }
 
 .goods-slot[data-empty] > b {
   color: var(--muted);
+  opacity: 0.55;
+}
+
+.goods-graded[data-empty] h2 {
+  text-shadow: none;
+}
+
+/* Vệt sáng lướt qua lá của phẩm Thiên, khoảng 4 giây một lần. */
+.herb-shine {
+  opacity: 0;
+  animation: herb-shine 4s ease-in-out infinite;
+}
+
+.goods-slot[data-empty] .herb-shine,
+.goods-graded[data-empty] .herb-shine {
+  display: none;
+}
+
+@keyframes herb-shine {
+  0%, 76% { opacity: 0; transform: translateX(0); }
+  80%, 96% { opacity: 0.75; }
+  100% { opacity: 0; transform: translateX(56px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .herb-shine {
+    display: none;
+  }
+
+  .dialog .goods-slot {
+    transition: none;
+  }
 }
 
 .goods-note {
@@ -3107,8 +3208,83 @@ dialog.dialog[data-full] {
 
 .foundation-table td[data-shown] {
   font-weight: 700;
+  color: var(--grade);
+  background: color-mix(in srgb, var(--grade) 14%, transparent);
+}
+
+/* Thanh tiến trình tới độ kiếp (RiteTrack.tsx). */
+.rite-track {
+  margin: 14px 0 22px;
+}
+
+.rite-track p {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 8px;
+}
+
+.rite-track p span {
+  color: var(--muted);
+}
+
+.rite-track p b:last-child {
   color: var(--accent);
-  background: rgb(240 199 99 / 10%);
+}
+
+.rite-bar {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.rite-bar > span {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+}
+
+.rite-bar i {
+  height: 12px;
+  background: rgb(8 24 24 / 80%);
+  border: 1px solid var(--line);
+}
+
+.rite-bar i[data-done] {
+  background: var(--jade, #5fd6b4);
+  border-color: var(--jade, #5fd6b4);
+}
+
+.rite-bar i[data-now] {
+  background: #fff;
+  border-color: #fff;
+  box-shadow: 0 0 8px #fff;
+}
+
+.rite-bar small {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.rite-bar > span[data-here] small {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.rite-bar svg {
+  width: 26px;
+  height: 26px;
+  margin-top: -7px;
+  fill: var(--line);
+}
+
+.rite-bar svg[data-ready] {
+  fill: var(--accent);
+  filter: drop-shadow(0 0 6px var(--accent));
 }
 
 .foundation-table tr {
@@ -3166,12 +3342,6 @@ dialog.dialog[data-full] {
   background: none;
 }
 
-.summary .new-record .herb-icon {
-  width: 24px;
-  height: 24px;
-  margin-right: 6px;
-  vertical-align: middle;
-}
 
 /* Bảng Độ kiếp ở đài bế quan. */
 .dialog-body > .primary:is(:disabled, [aria-disabled='true']) {
@@ -4539,9 +4709,78 @@ dialog.dialog[data-full] {
   font-variant-numeric: tabular-nums;
 }
 
-.summary .new-record {
+/* Chiến lợi phẩm và Thành tựu & Mở khóa (SummaryRewards.tsx). */
+.rewards {
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--gilt-soft);
+}
+
+.rewards h2 {
+  margin: 0 0 10px;
+  font-size: 17px;
+  color: var(--accent);
+}
+
+.rewards p {
+  margin: 6px 0;
+}
+
+.loot {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.loot li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  width: 164px;
+  padding: 10px 8px 8px;
+  font-size: 13px;
+  line-height: 1.3;
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--grade, #cfc6a6) 26%, transparent), rgb(8 24 24 / 80%) 70%);
+  border: 1px solid var(--grade, rgb(255 255 255 / 22%));
+  border-radius: 8px;
+}
+
+.loot li > .icon,
+.loot .herb-icon {
+  width: 46px;
+  height: 46px;
+}
+
+.loot li > b {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.loot .hint {
+  left: 50%;
+  width: 210px;
+  max-width: none;
+  translate: -50% 0;
+}
+
+.achievements b {
+  color: var(--accent);
+}
+
+.record-badge {
+  display: inline-block;
+  margin: 2px 4px;
+  padding: 2px 12px;
   font-weight: 700;
   color: var(--accent);
+  background: var(--pill);
+  border: 1px solid var(--gilt);
+  border-radius: 999px;
 }
 
 .damage-table {

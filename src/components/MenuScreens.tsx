@@ -15,16 +15,15 @@ import { ChangelogDialog } from './ChangelogDialog';
 import { DamageTable } from './DamageTable';
 import { Dialog } from './Dialog';
 import { LangButtons } from './GameHUD';
-import { HerbIcon } from './HerbIcon';
 import { formatTime } from './formatTime';
 import { MenuBackdrop } from './MenuBackdrop';
 import { SaveSlotsDialog } from './SaveSlotsDialog';
 import { SettingsDialog } from './SettingsDialog';
-import { nameOfSkill } from './SkillInspector';
 import { preloadRegionArt } from './regionArt';
 import { StageDialog } from './StageDialog';
+import { SummaryRewards } from './SummaryRewards';
 import { nextStage, suggestStage } from './stageInfo';
-import { JadeCorners, MapIcon, StoneIcon } from './TitleAssets';
+import { JadeCorners, MapIcon } from './TitleAssets';
 import { TitleMark } from './TitleMark';
 
 /** Trang Cẩm Nang nạp riêng khi mở, để menu không nặng thêm. */
@@ -171,27 +170,8 @@ function SummaryScreen({ bus, strings, lang, stage, isStory, isVictory, summary,
             <div><dt>{strings.kills}</dt><dd>{summary.kills}</dd></div>
             <div><dt>{strings.level}</dt><dd>{summary.level}</dd></div>
             {summary.pacts > 0 && <div><dt>{strings.pact}</dt><dd>{summary.pacts}</dd></div>}
-            {!isPractice && !summary.isAssisted && <div><dt>{strings.stones}</dt><dd>+{summary.stones.earned}</dd></div>}
           </dl>
-          {!isPractice && <p className="stones-total"><StoneIcon />{strings.stonesTotal}: <b>{summary.stones.total}</b> {strings.stones}</p>}
-          {summary.herb && (
-            <p className="new-record"><HerbIcon grade={summary.herb} />{strings.herbs.found.replace('{name}', strings.herbs.names[summary.herb])}</p>
-          )}
-          {summary.newRecords.length > 0 && (
-            <p className="new-record">
-              {strings.newRecord} {summary.newRecords.map((kind) => strings.recordKinds[kind]).join(', ')}
-            </p>
-          )}
-          {summary.unlocked.length > 0 && (
-            <p className="new-record">
-              {strings.newSkills} {summary.unlocked.map((id) => nameOfSkill(id, strings)).join(', ')}
-            </p>
-          )}
-          {summary.openedStages.length > 0 && (
-            <p className="new-record">
-              {strings.newStages} {summary.openedStages.map((id) => strings.stages[id]).join(', ')}
-            </p>
-          )}
+          {!isPractice && <SummaryRewards strings={strings} summary={summary} />}
           {isPractice ? <p>{strings.practiceNote}</p> : summary.isAssisted && <p>{strings.assisted}</p>}
           <DamageTable strings={strings} lang={lang} damage={summary.damage} preset={preset} />
           <div className="summary-actions">

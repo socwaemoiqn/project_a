@@ -4,11 +4,22 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
-## 0.136.0 - 2026-12-28 21:15 - Kiểu chữ tiên hiệp mới
+## 0.136.0 - 2026-12-28 21:31 - Kiểu chữ tiên hiệp mới
 
 - [Giao diện] Tên màn, ải, cảnh giới, boss và nút chính dùng font Philosopher. Chữ mô tả, hội thoại và HUD dùng Be Vietnam Pro. Câu dẫn truyện in nghiêng.
 - [Giao diện] Chữ số giữ font của máy để đồng hồ, máu và bảng sát thương không nhảy ngang.
 - [Tính năng] Font đi kèm game, chơi offline vẫn hiện đúng.
+## 0.135.0 - 2026-12-28 21:30 - Bảng tổng kết tách chiến lợi phẩm và thành tựu
+
+- [Giao diện] Chiến lợi phẩm hiện thành các ô vật phẩm, tô màu theo phẩm, rê chuột thì có mô tả.
+- [Giao diện] Kỷ lục mới, kỹ năng và ải vừa mở nằm riêng ở khối Thành tựu & Mở khóa.
+
+## 0.134.0 - 2026-12-28 21:10 - Màu phẩm cấp chung, ô đang chọn và thanh độ kiếp
+
+- [Giao diện] Bốn phẩm dùng chung màu: Phàm xám bạc, Linh (Nhân) xanh lam, Địa (Thượng) tím, Thiên (Tiên) vàng kim có vệt sáng. Áp dụng cho linh dược, Trúc Cơ và hào quang, cảnh đột phá.
+- [Giao diện] Túi đồ, Bế quan và Thương Các: món đang chọn có bốn góc móc trắng và to lên một chút, không còn viền vàng.
+- [Giao diện] Món số lượng 0 giữ màu phẩm nhưng mờ đi. Trúc Cơ Đan không thuộc phẩm nào nên bỏ quầng vàng.
+- [Giao diện] Trang Độ kiếp có thanh tiến trình chín tầng tới Tầng 9 · Hậu kì.
 
 ## 0.133.0 - 2026-12-28 20:23 - Cân bằng boss, quái đợt muộn và Huyễn Âm Chỉ
 

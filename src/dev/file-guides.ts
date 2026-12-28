@@ -1630,6 +1630,25 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Tên phẩm Trúc Cơ kèm danh hiệu và danh sách chỉ số của một phẩm, dùng chung cho các bảng.',
     related: ['src/components/SeclusionDialog.tsx', 'src/data/foundation.ts'],
   },
+  'src/data/grades.ts': {
+    summary: 'Bốn màu phẩm cấp dùng chung cho linh dược và Trúc Cơ.',
+    tweaks: ['Màu: GRADE_COLORS. Độ toả sáng từng phẩm: [data-rank] trong global.css.'],
+    related: ['src/components/gradeProps.ts', 'src/data/herbs.ts', 'src/data/foundation.ts'],
+  },
+  'src/components/gradeProps.ts': {
+    summary: 'Gắn màu và hạng phẩm cấp lên phần tử UI.',
+    related: ['src/data/grades.ts', 'src/components/GoodsScreen.tsx'],
+  },
+  'src/components/SummaryRewards.tsx': {
+    summary: 'Hai khối Chiến lợi phẩm và Thành tựu & Mở khóa của bảng tổng kết.',
+    tweaks: ['Chữ: loot, achievements, stonesHow trong locale.ts. Dáng: .rewards, .loot trong global.css.'],
+    related: ['src/components/MenuScreens.tsx', 'src/components/gradeProps.ts'],
+  },
+  'src/components/RiteTrack.tsx': {
+    summary: 'Thanh tiến trình chín tầng tới độ kiếp ở đài bế quan.',
+    tweaks: ['Dáng: .rite-track trong global.css.'],
+    related: ['src/components/SeclusionDialog.tsx', 'src/data/cultivation.ts'],
+  },
   'src/data/foundation.ts': {
     summary: 'Bốn phẩm Trúc Cơ: linh dược cần, chỉ số được cộng và màu cảnh đột phá.',
     tweaks: ['Chỉ số từng phẩm: FOUNDATION. Cảnh dài bao lâu: BREAKTHROUGH_SECONDS trong story.ts.'],

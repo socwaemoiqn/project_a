@@ -2,6 +2,7 @@
  * @file Trang Chỉ số của bảng Nhân vật: nhân vật đứng giữa, chỉ số chia nhóm hai bên, khung bên phải cho biết chỉ số đang chọn đến từ đâu.
  * Nằm trong `CharacterDialog`. Các nhóm khai báo ở `STAT_GROUPS` (stats.ts), nên chỉ số mới tự có chỗ. Cách ghi số dùng chung với bảng Tab ở StatsDialog.tsx.
  */
+import type { ReactNode } from 'react';
 import type { CharacterPreset } from '../data/characterConfig';
 import type { Strings } from '../data/locale';
 import { STAT_BASE, STAT_GROUPS, type StatId } from '../data/stats';
@@ -17,7 +18,7 @@ interface CharacterSheetProps {
   character: CharacterPreset;
   progress: EngineEvents['progress:change'];
   /** Cảnh giới đang ở, hiện dưới tên. */
-  realm: string;
+  realm: ReactNode;
   shown: StatId;
   onShow: (stat: StatId) => void;
   onCultivate: () => void;
