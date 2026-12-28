@@ -72,6 +72,7 @@ import { UpgradeSystem } from '../systems/UpgradeSystem';
 import { SerpentBossSystem } from '../systems/SerpentBossSystem';
 import { SkillSystem } from '../systems/SkillSystem';
 import { FiveElementsSystem } from '../systems/FiveElementsSystem';
+import { SkinSkillSystem } from '../systems/SkinSkillSystem';
 import { ArenaBuilder } from './ArenaBuilder';
 import { BossIntro } from './BossIntro';
 import { CameraRig } from './CameraRig';
@@ -153,6 +154,7 @@ export class SandboxEngine {
   private readonly boonAttacks: BoonAttacks;
   private readonly skills: SkillSystem;
   private readonly fiveElements: FiveElementsSystem;
+  private readonly skinSkills: SkinSkillSystem;
   private readonly sword: SwordStrikeSystem;
   private readonly dragon: DragonSystem;
   private readonly bagua: BaguaSystem;
@@ -245,7 +247,7 @@ export class SandboxEngine {
         // Bát Hoang Lục Hợp chỉ hiện tên khi bắt đầu dịch chuyển.
         if (kind !== 'bagua') this.actions.announce(kind);
       },
-      onSlam: () => this.actions.slam(),
+      onSlam: (aimX, aimZ) => this.actions.slam(aimX, aimZ),
       onSwordStrike: (aimX, aimZ) => this.actions.swordStrike(aimX, aimZ),
       onDragonPalm: (aimX, aimZ) => this.actions.dragonPalm(aimX, aimZ),
       onBaguaStart: () => this.actions.baguaStart(),
@@ -338,6 +340,13 @@ export class SandboxEngine {
         shake(0.28);
       },
     });
+    this.skinSkills = new SkinSkillSystem({
+      player, vfx, shake,
+      combat: this.combat,
+      environment: this.environment,
+      conduct: (x, z, radius) => this.hazards.conduct(x, z, radius),
+      playSound: (name) => audio.play(name),
+    });
     this.sword = new SwordStrikeSystem({ player, arena, vfx, combat: this.combat });
     this.dragon = new DragonSystem({
       player, arena, vfx,
@@ -427,6 +436,7 @@ export class SandboxEngine {
     this.boonAttacks = new BoonAttacks({ player, combat: this.combat, vfx, stats, events, playSound: (name) => audio.play(name), shake });
     this.actions = new PlayerActions({
       isFiveElements: () => this.fiveElements.isActive,
+      skinSkills: this.skinSkills,
       boons: this.boonAttacks,
       bus, audio, player, camera, vfx, numbers, stats, shake, freeze,
       combat: this.combat,
@@ -451,7 +461,7 @@ export class SandboxEngine {
     this.systems = [
       // Đứng đầu: về đầu ván thì điểm thẻ phải về 0 trước khi `SpawnSystem` chốt lại độ khó.
       this.boons, this.barrier, this.spawner, this.duel, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.mimicArts, this.serpent, frenzy, this.tribulation, this.bullets, this.combat, new AfflictionSystem(enemies, this.combat), this.actions, this.boonAttacks,
-      this.skills, this.fiveElements, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.spells, this.environment, this.hazards, this.pickups, this.items, this.chests,
+      this.skills, this.fiveElements, this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.spells, this.environment, this.hazards, this.pickups, this.items, this.chests,
     ];
     this.intro = new BossIntro(bus, () => this.input.clearPresses());
     this.run = new RunFlow({
@@ -882,6 +892,8 @@ export class SandboxEngine {
     events.on('phase:changed', (phase) => {
       this.skills.object.visible = phase === 'PLAYING';
       if (phase !== 'PLAYING') this.fiveElements.object.visible = false;
+      // Về menu hoặc thôn thì không để sót phiên, kiếm trên sân; lúc chiến thắng thì ván đã đứng yên.
+      if (phase === 'MENU' || phase === 'VILLAGE') this.skinSkills.reset();
       // Trong thôn không ai vẽ lại bầy quái, nên phải xoá hình của ván trước ở đây.
       if (phase === 'VILLAGE') this.enemyRenderer.update(0, [], this.frameContext.billboard);
       this.requestRender();
@@ -982,7 +994,7 @@ export class SandboxEngine {
 
     this.scene.add(
       this.arena.group, this.environment.group, this.hazards.group, this.village.group, this.barrier.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
-      this.fiveElements.object, this.skills.object, this.sword.group, this.sword.aimLane.mesh, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.spells.group, this.mimicArts.group, this.bullets.mesh, this.pickups.group, this.boonAttacks.group, this.items.group, this.chests.mesh, this.numbers.mesh, this.serpent.group,
+      this.fiveElements.object, this.skinSkills.object, this.skills.object, this.sword.group, this.sword.aimLane.mesh, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.spells.group, this.mimicArts.group, this.bullets.mesh, this.pickups.group, this.boonAttacks.group, this.items.group, this.chests.mesh, this.numbers.mesh, this.serpent.group,
     );
     this.updateCamera(1);
   }

@@ -4,6 +4,13 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.132.0 - 2026-12-28 17:00 - Chiêu Q riêng cho Hắc Bào và Bạch Bào
+
+- [Tính năng] Hắc Bào dùng Hồn Phiên: cắm phiên tại chỗ nhắm, lôi và hoả đánh quanh phiên 3 giây. Đủ ngũ hành thành Ngũ Hành Phiên, năm phiên năm hệ nổ lần lượt.
+- [Tính năng] Bạch Bào dùng Huyền Băng Kiếm: ba đợt kiếm băng hình quạt, làm chậm. Đủ ngũ hành thành Ngũ Hành Kiếm, năm đợt năm hệ.
+- [Giao diện] Tên, mô tả, biểu tượng ô Q, bảng chỉ số và bảng tổng kết đổi theo skin.
+- [Công cụ dev] Phòng thử: #thu/hon-phien, #thu/ngu-hanh-phien, #thu/bang-kiem, #thu/ngu-hanh-kiem.
+
 ## 0.131.1 - 2026-12-28 16:20 - Đổi chân khi chạy
 
 - [Sửa lỗi] Hắc Bào và Bạch Bào chạy đổi chân: nửa sau của nhịp chạy, chân trước thành chân xa (tối) và chân sau thành chân gần (sáng).

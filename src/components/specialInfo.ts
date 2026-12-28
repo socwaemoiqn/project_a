@@ -5,8 +5,10 @@
 import { BAGUA_STRIKE } from '../data/baguaStrike';
 import { DRAGON_PALM } from '../data/dragonPalm';
 import { FREEZE_SPELL } from '../data/freezeSpell';
+import type { PresetId } from '../data/characterConfig';
 import type { Strings } from '../data/locale';
 import { RAIN_SPELL } from '../data/rainSpell';
+import { SKIN_Q } from '../data/skinSkills';
 import type { SlottedSpecialId, SpecialSkillId } from '../data/skills';
 import { SPELLS } from '../data/spells';
 import { SWORD_STRIKE } from '../data/swordStrike';
@@ -51,5 +53,9 @@ const VALUES: Readonly<Record<SpecialSkillId, Readonly<Record<string, string>>>>
   soulSeal: { pulses: String(SPELLS.soulSeal.pulses), damage: String(SPELLS.soulSeal.damage), blast: String(SPELLS.soulSeal.blast.damage), soul: percent(SPELLS.soulSeal.harvest.bonus), max: percent(SPELLS.soulSeal.harvest.bonus * SPELLS.soulSeal.harvest.max) },
 };
 
-export const describeSpecial = (id: SpecialSkillId, strings: Strings): string =>
-  (id === 'slam' ? strings.slamText : strings.specialTexts[id]).replace(/\{(\w+)\}/g, (hole, key: string) => VALUES[id][key] ?? hole);
+/** Lời mô tả chiêu Q của từng kiểu. */
+const Q_TEXT = { fist: 'slamText', banner: 'honPhienText', frostSword: 'huyenBangKiemText' } as const;
+
+/** @param preset skin đang mặc; chỉ chiêu Q đổi theo skin, bỏ trống là chiêu Q của Phàm Nhân */
+export const describeSpecial = (id: SpecialSkillId, strings: Strings, preset: PresetId = 'phamNhan'): string =>
+  (id === 'slam' ? strings[Q_TEXT[SKIN_Q[preset]]] : strings.specialTexts[id]).replace(/\{(\w+)\}/g, (hole, key: string) => VALUES[id][key] ?? hole);

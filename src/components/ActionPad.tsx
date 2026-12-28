@@ -3,12 +3,13 @@
  * Ghi thẳng vào `InputManager`, đọc hồi chiêu từ `telemetry`. Máy có chuột thì ẩn cụm này và dùng `BattleBar`.
  */
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import type { PresetId } from '../data/characterConfig';
 import type { Strings } from '../data/locale';
 import { DEFAULT_LOADOUT, SPECIAL_SKILL_IDS, SPECIAL_SLOT_LEVELS } from '../data/skills';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { InputManager, PressAction } from '../engine/core/InputManager';
 import { keepGameFocus } from './GameHUD';
-import { ActionIcon } from './actionIcons';
+import { ActionIcon, qIcon } from './actionIcons';
 
 interface ActionPadProps {
   bus: EventBus;
@@ -31,6 +32,8 @@ function showCooldown(element: HTMLElement | null | undefined, seconds: number, 
 export function ActionPad({ bus, input, strings }: ActionPadProps) {
   const timers = useRef<Partial<Record<PressAction, HTMLSpanElement | null>>>({});
   const [level, setLevel] = useState(1);
+  const [preset, setPreset] = useState<PresetId>('phamNhan');
+  useEffect(() => bus.on('preset:change', (event) => setPreset(event.preset), { replay: true }), [bus]);
   const [{ loadout: [first, second], slotLevels }, setKit] = useState<Pick<EngineEvents['loadout:change'], 'loadout' | 'slotLevels'>>({ loadout: DEFAULT_LOADOUT, slotLevels: SPECIAL_SLOT_LEVELS });
 
   useEffect(() => bus.on('progress:change', (event) => setLevel(event.level), { replay: true }), [bus]);
@@ -89,7 +92,7 @@ export function ActionPad({ bus, input, strings }: ActionPadProps) {
           // detail = 0 là click từ bàn phím hoặc trình đọc màn hình, không có pointerdown đi trước.
           onClick={(event) => event.detail === 0 && input?.press(action)}
         >
-          <ActionIcon id={action} />
+          <ActionIcon id={action === 'slam' ? qIcon(preset) : action} />
           {action !== 'attack' && (
             <span
               ref={(element) => { timers.current[action] = element; }}

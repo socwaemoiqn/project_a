@@ -10,6 +10,7 @@ import { SKILLS, type SkillId, type SpecialSkillId } from '../data/skills';
 import { STAT_BASE, type StatId } from '../data/stats';
 import type { EngineEvents } from '../engine/core/EventBus';
 import { ElementBadge, ElementEffect } from './ElementBadge';
+import { qTitle } from '../data/skinSkills';
 import { SPECIAL_NUMBERS, describeSpecial } from './specialInfo';
 import { isGain } from './UpgradeCardBody';
 
@@ -41,7 +42,7 @@ interface ActionInfoProps {
 }
 
 export function ActionInfo({ action, preset, values, strings, note }: ActionInfoProps) {
-  const name = strings[action];
+  const name = strings[action === 'slam' ? qTitle(preset, false) : action];
   if (action === 'dash') return <InfoBody name={name} note={note} text={strings.dashText} />;
   const numbers = action === 'slam' ? CHARACTER_PRESETS[preset].weapon.slam : SPECIAL_NUMBERS[action];
   return (
@@ -51,7 +52,7 @@ export function ActionInfo({ action, preset, values, strings, note }: ActionInfo
       strings={strings}
       note={note}
       numbers={<Numbers damage={numbers.damage} cooldown={numbers.cooldown} values={values} strings={strings} />}
-      text={describeSpecial(action, strings)}
+      text={describeSpecial(action, strings, preset)}
     />
   );
 }

@@ -258,6 +258,11 @@ export interface Strings {
   /** Ngũ Hành Đại Trận: tên trận, tên cú đấm lúc đủ hệ, và các dòng báo còn thiếu gì. */
   nguHanh: string;
   nguHanhQuyen: string;
+  /** Chiêu Q của skin Hắc Bào và Bạch Bào, cùng bản đủ ngũ hành. Mã ở skinSkills.ts. */
+  honPhien: string;
+  nguHanhPhien: string;
+  huyenBangKiem: string;
+  nguHanhKiem: string;
   fiveMissing: string;
   fiveReady: string;
   fiveComplete: string;
@@ -277,6 +282,11 @@ export interface Strings {
   specialTexts: Readonly<Record<SlottedSpecialId, string>>;
   /** `{bonus}` và `{hp}` lấy từ unyieldingFist.ts. */
   slamText: string;
+  /** `{bonus}` và `{hp}` như `slamText`. */
+  honPhienText: string;
+  huyenBangKiemText: string;
+  /** Cẩm nang: skin khác đổi chiêu Q. */
+  qSkinsNote: string;
   dashText: string;
   /** Tiêu đề bảng chọn bộ kỹ năng, và lời nhắc ở tab kỹ năng đặc biệt với `{key}` là phím của ô đang chọn. */
   loadout: string;
@@ -314,7 +324,6 @@ export interface Strings {
     skillFive: string;
     q: Record<PresetId, string>;
     five: Record<PresetId, string>;
-    upcoming: string;
     use: string;
     inUse: string;
     locked: string;
@@ -724,6 +733,7 @@ const vi: Strings = {
   slam: 'Bất Khuất Quyền',
   nguHanh: 'Ngũ Hành Đại Trận',
   nguHanhQuyen: 'Ngũ Hành Quyền',
+  honPhien: 'Hồn Phiên', nguHanhPhien: 'Ngũ Hành Phiên', huyenBangKiem: 'Huyền Băng Kiếm', nguHanhKiem: 'Ngũ Hành Kiếm',
   fiveMissing: 'Còn thiếu:',
   fiveReady: 'Đủ năm hệ: trận tự bày, chiêu Q thành Ngũ Hành Quyền',
   fiveComplete: 'Đủ Ngũ Hành!',
@@ -751,6 +761,9 @@ const vi: Strings = {
     rain: 'Mưa phủ cả sân trong {seconds} giây: bạn chạy nhanh hơn {speed}, yêu ma chậm đi {slow} và nhận thêm {damage} sát thương. Hồi chiêu tính từ lúc mưa tạnh.',
   },
   slamText: 'Dồn sức đấm xuống đất, hất văng yêu ma quanh bạn. Máu càng thấp đòn càng mạnh, tối đa thêm {bonus} sát thương khi còn {hp} máu.',
+  honPhienText: 'Cắm hồn phiên tại chỗ nhắm, lôi và hoả đánh luân phiên quanh phiên trong 3 giây. Máu càng thấp đánh càng đau, tối đa thêm {bonus} khi còn {hp} máu. Đủ ngũ hành thành Ngũ Hành Phiên: năm phiên năm hệ vây một vùng rồi nổ lần lượt.',
+  huyenBangKiemText: 'Phóng ba đợt kiếm băng hình quạt về hướng nhắm, hệ Thủy làm chậm yêu ma. Máu càng thấp đánh càng đau, tối đa thêm {bonus} khi còn {hp} máu. Đủ ngũ hành thành Ngũ Hành Kiếm: năm đợt kiếm năm hệ.',
+  qSkinsNote: 'Đây là chiêu Q của Phàm Nhân. Skin khác có chiêu Q riêng, xem ở trang Skin.',
   dashText: 'Lướt nhanh theo hướng đang đi, bất tử trong lúc lướt. Giữ phím để lướt xa hơn. Tốn linh lực.',
   loadout: 'Bộ kỹ năng',
   loadoutHint: 'Chọn chiêu cho phím {key}',
@@ -781,7 +794,7 @@ const vi: Strings = {
     skillQ: 'Chiêu Q', skillFive: 'Đủ ngũ hành',
     q: { phamNhan: 'Bất Khuất Quyền', hacBao: 'Hồn Phiên', bachBao: 'Huyền Băng Kiếm' },
     five: { phamNhan: 'Ngũ Hành Quyền', hacBao: 'Ngũ Hành Phiên', bachBao: 'Ngũ Hành Kiếm' },
-    upcoming: 'sắp có, tạm dùng chiêu của Phàm Nhân', use: 'Dùng skin này', inUse: 'Đang dùng', locked: 'Sắp mở',
+    use: 'Dùng skin này', inUse: 'Đang dùng', locked: 'Sắp mở',
     lockedNote: 'Skin này chưa mở được. Cách mở sẽ có ở bản sau.',
   },
   mute: 'Tắt tiếng',
@@ -1241,6 +1254,7 @@ const en: Strings = {
   slam: 'Unyielding Fist',
   nguHanh: 'Five Elements Formation',
   nguHanhQuyen: 'Five Elements Fist',
+  honPhien: 'Soul Banner', nguHanhPhien: 'Five Elements Banner', huyenBangKiem: 'Frost Sword', nguHanhKiem: 'Five Elements Sword',
   fiveMissing: 'Missing:',
   fiveReady: 'All five elements: the formation casts itself and Q becomes the Five Elements Fist',
   fiveComplete: 'Five Elements complete!',
@@ -1268,6 +1282,9 @@ const en: Strings = {
     rain: 'Rain covers the arena for {seconds} seconds: you run {speed} faster, demons slow down by {slow} and take {damage} more damage. The cooldown starts when the rain stops.',
   },
   slamText: 'Pour your strength into a punch to the ground, throwing back every demon around you. The lower your HP, the harder it hits, up to {bonus} more damage at {hp} HP.',
+  honPhienText: 'Plant a soul banner where you aim; thunder and fire strike around it in turn for 3 seconds. The lower your HP, the harder it hits, up to {bonus} more at {hp} HP. With all five elements it becomes the Five Elements Banner: five banners ring an area and burst one after another.',
+  huyenBangKiemText: 'Loose three fanned waves of ice swords where you aim; their water element slows demons. The lower your HP, the harder it hits, up to {bonus} more at {hp} HP. With all five elements it becomes the Five Elements Sword: five waves, one per element.',
+  qSkinsNote: 'This is the Mortal skin Q skill. Other skins have their own, see the Skins page.',
   dashText: 'Dash along your movement, untouchable while dashing. Hold the key to go farther. Costs spirit.',
   loadout: 'Skill set',
   loadoutHint: 'Choose a skill for key {key}',
@@ -1298,7 +1315,7 @@ const en: Strings = {
     skillQ: 'Q skill', skillFive: 'All five elements',
     q: { phamNhan: 'Unyielding Fist', hacBao: 'Soul Banner', bachBao: 'Frost Sword' },
     five: { phamNhan: 'Five Elements Fist', hacBao: 'Five Elements Banner', bachBao: 'Five Elements Sword' },
-    upcoming: 'coming soon, uses the Mortal skill for now', use: 'Wear this skin', inUse: 'Wearing', locked: 'Coming later',
+    use: 'Wear this skin', inUse: 'Wearing', locked: 'Coming later',
     lockedNote: 'This skin cannot be unlocked yet. A way to earn it comes in a later version.',
   },
   mute: 'Mute',

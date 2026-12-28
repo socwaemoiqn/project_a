@@ -68,8 +68,8 @@ export function SkinWardrobe({ strings, worn, shown, granted, onShow, onWear }: 
             </ul>
           </section>
           <dl className="stage-facts skin-skills">
-            <div><dt>{text.skillQ}</dt><dd>{text.q[shown]}{shown !== 'phamNhan' && <small>{text.upcoming}</small>}</dd></div>
-            <div><dt>{text.skillFive}</dt><dd>{text.five[shown]}{shown !== 'phamNhan' && <small>{text.upcoming}</small>}</dd></div>
+            <div><dt>{text.skillQ}</dt><dd>{text.q[shown]}</dd></div>
+            <div><dt>{text.skillFive}</dt><dd>{text.five[shown]}</dd></div>
           </dl>
           {!isOpen && <p className="stage-note">{text.lockedNote}</p>}
         </div>

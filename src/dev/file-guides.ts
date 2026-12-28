@@ -358,6 +358,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Trận bao lâu một lần, mạnh và rộng bao nhiêu: FIVE_FORMATION.', 'Ngũ Hành Quyền rộng gấp mấy: FIVE_FIST_REACH.', 'Màu từng hệ trong trận: FIVE_ELEMENT_COLORS.'],
     related: ['src/data/elements.ts', 'src/engine/systems/FiveElementsSystem.ts', 'src/engine/sandbox/PlayerActions.ts'],
   },
+  'src/data/skinSkills.ts': {
+    summary: 'Chiêu Q riêng của từng skin: kiểu chiêu, tên, số liệu Hồn Phiên và Huyền Băng Kiếm cùng bản đủ ngũ hành.',
+    tweaks: ['Hồn Phiên: SOUL_BANNER và FIVE_BANNERS.', 'Huyền Băng Kiếm: FROST_SWORD và FIVE_SWORD.', 'Tổng sát thương, bán kính, hồi chiêu: weapon.slam trong characterConfig.ts.'],
+    related: ['src/data/characterConfig.ts', 'src/data/unyieldingFist.ts', 'src/engine/systems/SkinSkillSystem.ts', 'src/engine/sandbox/PlayerActions.ts'],
+  },
   'src/data/unlocks.ts': {
     summary: 'Các mốc người chơi đạt được, và kỹ năng nào, màn nào mở ở mốc nào.',
     tweaks: ['Đổi thứ tự mở màn: STAGE_UNLOCKS, null là mở sẵn.', 'Đổi cách mở một kỹ năng: SKILL_UNLOCKS, null là có sẵn từ đầu, HIDDEN là cất đi.', 'Thêm loại mốc: MILESTONES, rồi gọi RunFlow.reach lúc đạt và thêm câu chữ trong milestoneText.ts, locale.ts.'],
@@ -1116,6 +1121,16 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Ngũ Hành Đại Trận: bày trận năm cánh theo vòng tương sinh khi đủ năm hệ, và vòng năm màu dưới chân.',
     tweaks: ['Mọi con số nằm trong fiveElements.ts.'],
     related: ['src/data/fiveElements.ts', 'src/engine/systems/CombatSystem.ts', 'src/engine/entities/FootRing.ts'],
+  },
+  'src/engine/systems/SkinSkillSystem.ts': {
+    summary: 'Chạy chiêu Q riêng theo skin: phiên cắm của Hắc Bào, quạt kiếm băng của Bạch Bào và bản đủ ngũ hành.',
+    tweaks: ['Mọi con số nằm trong skinSkills.ts.'],
+    related: ['src/data/skinSkills.ts', 'src/engine/systems/SkinSkillArt.ts', 'src/engine/sandbox/PlayerActions.ts', 'src/engine/systems/CombatSystem.ts'],
+  },
+  'src/engine/systems/SkinSkillArt.ts': {
+    summary: 'Hình cây phiên và thanh kiếm băng của chiêu Q theo skin.',
+    tweaks: ['Màu và tầm lấy từ skinSkills.ts; dáng phiên và lưỡi kiếm dựng ngay trong file.'],
+    related: ['src/engine/systems/SkinSkillSystem.ts'],
   },
   'src/engine/systems/SkillSystem.ts': {
     summary: 'Giữ danh sách kỹ năng thường và chạy từng cái theo kiểu hoạt động khai báo trong skills.json.',

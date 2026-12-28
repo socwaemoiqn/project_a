@@ -23,6 +23,7 @@ import { DRAGON_PALM } from '../../data/dragonPalm';
 import { SWORD_STRIKE } from '../../data/swordStrike';
 import { FREEZE_SPELL } from '../../data/freezeSpell';
 import { RAIN_SPELL } from '../../data/rainSpell';
+import { SKIN_Q, SOUL_BANNER } from '../../data/skinSkills';
 import { isAimedSpell, isSpell, SPELL_IDS, SPELLS, spellTime, type SpellDefinition, SPOT_FORWARD, SPOT_MARGIN, type SpellId } from '../../data/spells';
 import { PLAYER_POISON } from '../../data/afflictions';
 import { SPECIAL_SKILL_IDS, type AimedSpecialId, type SpecialSkillId } from '../../data/skills';
@@ -111,7 +112,7 @@ export interface CharacterHooks {
   onAttack(step: 0 | 1, aimX: number, aimZ: number): void;
   /** Vừa bắt đầu vận một chiêu. */
   onCast(kind: CastKind): void;
-  onSlam(): void;
+  onSlam(aimX: number, aimZ: number): void;
   /** Nhất Kiếm Trảm và Giáng Long Chưởng vừa tung ra, theo hướng đã chuẩn hoá trên mặt sàn. */
   onSwordStrike(aimX: number, aimZ: number): void;
   onDragonPalm(aimX: number, aimZ: number): void;
@@ -250,7 +251,9 @@ export class CharacterController {
         switch (kind) {
           case 'slam':
             this.startRest('slam', this.config.weapon.slam.cooldown);
-            hooks.onSlam();
+            // Cắm phiên và phóng kiếm có hướng; hướng chốt đúng lúc tung.
+            if (SKIN_Q[this.config.id] !== 'fist') this.takeSkinAim();
+            hooks.onSlam(this.aim.x, this.aim.y);
             break;
           case 'sword':
             this.releaseAimed('sword', SWORD_STRIKE.cooldown);
@@ -715,7 +718,8 @@ export class CharacterController {
     if (!this.animator.requestCast(CAST_KINDS[id])) return;
     this.castBuffers[id] = 0;
     if (price > 0) this.setHp(this.currentHp - price);
-    if (id === 'slam') this.face(this.intent.moveX, AIM_DEADZONE);
+    if (id === 'slam' && SKIN_Q[this.config.id] === 'fist') this.face(this.intent.moveX, AIM_DEADZONE);
+    else if (id === 'slam') this.takeSkinAim();
     else if (isAimed(id)) this.takeAim(id);
     this.hooks.onCast(CAST_KINDS[id]);
   }
@@ -726,12 +730,19 @@ export class CharacterController {
   }
 
   /** Hướng của một đòn: về phía con trỏ nếu ngắm bằng chuột, không thì theo hướng đang đi, đứng yên thì theo hướng mặt. */
-  private resolveAim(action: 'attack' | AimedSpecialId): THREE.Vector2 {
+  private resolveAim(action: 'attack' | 'slam' | AimedSpecialId): THREE.Vector2 {
     const { intent, aim } = this;
     if (intent.readAim(action, this.position, aim)) return aim;
     const { moveX, moveZ } = intent;
     const length = Math.hypot(moveX, moveZ);
     return length > 0.01 ? aim.set(moveX / length, moveZ / length) : aim.set(this.facing, 0);
+  }
+
+  /** Chiêu Q có hướng của skin: quay mặt theo hướng ngắm, và tính chỗ cắm nếu là phiên. */
+  private takeSkinAim(): void {
+    const { x, y } = this.resolveAim('slam');
+    this.face(x, AIM_DEADZONE);
+    if (SKIN_Q[this.config.id] === 'banner') this.resolveSpot('slam', SOUL_BANNER.range, x, y);
   }
 
   /** Hướng của chiêu chốt vào `aim` đúng lúc tung ra. */
@@ -749,7 +760,7 @@ export class CharacterController {
   }
 
   /** Chỗ ngắm: dưới con trỏ, không quá `range`; không ngắm bằng chuột thì lấy chỗ phía trước. Luôn nằm trong sân. */
-  private resolveSpot(id: AimedSpecialId, range: number, aimX: number, aimZ: number): void {
+  private resolveSpot(id: 'slam' | AimedSpecialId, range: number, aimX: number, aimZ: number): void {
     const { spot, position: { x, z } } = this;
     if (!this.intent.readSpot(id, spot)) spot.set(x + aimX * range * SPOT_FORWARD, z + aimZ * range * SPOT_FORWARD);
     const distance = Math.hypot(spot.x - x, spot.y - z);

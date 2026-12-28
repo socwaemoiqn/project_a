@@ -4,6 +4,7 @@
  */
 import * as THREE from 'three';
 import { CHAMPION_IDS, type ChampionId } from '../../data/champions';
+import type { PresetId } from '../../data/characterConfig';
 import { ENEMIES, HORDE, type BossId, type EnemyId } from '../../data/enemies';
 import { SKILL_IDS, SKILLS, type SkillId, type SpecialLoadout } from '../../data/skills';
 import type { StageId } from '../../data/stages';
@@ -52,6 +53,8 @@ export interface TestSetup extends TestRules {
   skills: Readonly<Partial<Record<SkillId, number>>>;
   loadout: SpecialLoadout;
   groups: readonly TestGroup[];
+  /** Skin mặc trong tình huống này; bỏ trống là skin trong ô lưu. */
+  preset?: PresetId;
 }
 
 export interface TestRoomContext {
@@ -99,7 +102,7 @@ export class TestRoom {
       return;
     }
     this.setup = { ...setup };
-    this.context.run.setTestLoadout(setup.loadout);
+    this.context.run.setTestLoadout(setup.loadout, setup.preset ?? null);
     this.context.travel(setup.stage);
     this.report();
   }

@@ -306,9 +306,16 @@ export class RunFlow {
     this.refreshLoadout();
   }
 
-  /** Vào Phòng thử, hoặc đổi hai chiêu của nó ngay giữa ván. Null là rời đi: ải đang chọn về lại đúng ải trong ô lưu. */
-  setTestLoadout(loadout: SpecialLoadout | null): void {
-    if (this.isTesting && !loadout) this.currentStage = loadChoice(this.context.saves).stage;
+  /**
+   * Vào Phòng thử, hoặc đổi hai chiêu của nó ngay giữa ván. Null là rời đi: ải đang chọn và skin về lại đúng như trong ô lưu.
+   * @param preset skin mặc thử, kể cả skin đang khoá; null là skin trong ô lưu, bỏ trống là giữ nguyên
+   */
+  setTestLoadout(loadout: SpecialLoadout | null, preset?: PresetId | null): void {
+    const { player, saves } = this.context;
+    const isLeaving = this.isTesting && !loadout;
+    if (isLeaving) this.currentStage = loadChoice(saves).stage;
+    // Ván kế dựng lại nhân vật theo skin đang đặt ở đây, và ván thử không ghi skin vào ô lưu.
+    if (isLeaving || preset !== undefined) player.setPreset(preset ?? loadChoice(saves).preset);
     if (loadout) this.isInStory = false;
     this.testLoadout = loadout;
     this.refreshLoadout();

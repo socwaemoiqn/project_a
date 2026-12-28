@@ -94,7 +94,7 @@ Người dùng chốt lại ngày 2026-12-28, thay cho bảng nội tại ở m�
 
 - [x] (0.130.0) Đợt A: skin khai báo bằng dữ liệu (`skins.ts`), nội tại là một nguồn của `StatSheet`, trang Skin trong bảng Nhân vật, vòng chân riêng, Trainer mở tạm.
 - [x] (0.131.0, chờ người dùng xem) Đợt B: hình mới cho Hắc Bào và Bạch Bào (người dùng tạo ảnh).
-- [ ] Đợt C: Hồn Phiên và Ngũ Hành Phiên (Hắc Bào), Huyền Băng Kiếm và Ngũ Hành Kiếm (Bạch Bào).
+- [x] (0.132.0, chờ người dùng chơi thử) Đợt C: Hồn Phiên và Ngũ Hành Phiên (Hắc Bào), Huyền Băng Kiếm và Ngũ Hành Kiếm (Bạch Bào). Cả hai giữ luật máu càng thấp đánh càng đau như Bất Khuất Quyền.
 - [ ] Điều kiện mở hai skin.
 - [ ] Đo từng skin bằng máy chơi thử, khi người dùng xác nhận.
 

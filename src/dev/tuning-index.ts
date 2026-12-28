@@ -32,6 +32,7 @@ const SWORD = 'src/data/swordStrike.ts';
 const SPELL_DATA = 'src/data/spells.ts';
 const FIST = 'src/data/unyieldingFist.ts';
 const DRAGON = 'src/data/dragonPalm.ts';
+const SKIN_Q_DATA = 'src/data/skinSkills.ts';
 const SERPENT = 'src/data/serpentDragon.ts';
 const BAGUA = 'src/data/baguaStrike.ts';
 const FREEZE = 'src/data/freezeSpell.ts';
@@ -198,6 +199,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Boss', goal: 'Boss rồng: dài, dày, uốn, đường bay', file: SERPENT, symbols: ['SERPENT_DRAGON', 'SERPENT_ART'], note: 'Máu, tốc độ, sát thương và nhịp ra đòn ở thanh_moc_giao_long trong enemies.json.' },
   { group: 'Boss', goal: 'Boss rồng: động tác vào sân, cuộn, quật đuôi, lặn, lao từ mây, Long Châu trên sân, và bề dày khi trúng đòn', file: SERPENT, symbols: ['SERPENT_MOVES'], note: 'Thời gian báo trước và bán kính của đòn ở specials trong enemies.json.' },
   { group: 'Boss', goal: 'Hệ sát thương, kỹ năng nào thuộc hệ nào, hệ nào khắc hệ nào và khắc bao nhiêu', file: 'src/data/elements.ts', symbols: ['DAMAGE_ELEMENTS', 'ELEMENT_OF', 'COUNTERS', 'COUNTER_DAMAGE', 'weaknessesOf', 'isImmuneTo', 'isUsedByPlayer'], note: 'Quái thuộc hệ nào ghi ở elements trong enemies.json. Boss và tinh anh hệ Lôi, Quang, Ám tự miễn nhiễm hệ của mình.' },
+  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Chiêu Q theo skin: Hồn Phiên của Hắc Bào, Huyền Băng Kiếm của Bạch Bào và bản đủ ngũ hành', file: SKIN_Q_DATA, symbols: ['SKIN_Q', 'qTitle', 'SOUL_BANNER', 'FIVE_BANNERS', 'FROST_SWORD', 'FIVE_SWORD'], note: 'Thử nhanh ở #thu/hon-phien, #thu/ngu-hanh-phien, #thu/bang-kiem, #thu/ngu-hanh-kiem.' },
   { group: 'Kỹ năng', goal: 'Ngũ Hành Đại Trận và Ngũ Hành Quyền: bao lâu một lần, mạnh và rộng bao nhiêu', file: 'src/data/fiveElements.ts', symbols: ['FIVE_FORMATION', 'FIVE_FIST_REACH', 'FIVE_ELEMENTS', 'FIVE_ELEMENT_COLORS', 'learnedSkills', 'FIVE_BLASTS', 'FIVE_SOUNDS', 'FIVE_SEAL'], note: 'Thử nhanh ở #thu/ngu-hanh-tran.' },
   { group: 'Kỹ năng', goal: 'Kết hợp hệ: Độc bạo (độc gặp Hỏa) và Vỡ băng (lạnh gặp Thổ), cần mấy tầng, mạnh và rộng bao nhiêu', file: 'src/data/afflictions.ts', symbols: ['REACTIONS'], note: 'Độc bạo gây ngay lượng độc của `seconds` giây. Thử nhanh ở #thu/doc-bao và #thu/vo-bang.' },
   { group: 'Kỹ năng', goal: 'Hiệu ứng của hệ: phá giáp, độc, làm chậm, đóng băng, thiêu đốt, choáng, biểu tượng trên đầu, hình trên thân quái', file: 'src/data/afflictions.ts', symbols: ['AFFLICTIONS', 'AFFLICTION_RESIST', 'WITHOUT_AFFLICTION', 'MAX_DAMAGE_TAKEN', 'AFFLICTION_MARK', 'AFFLICTION_BODY', 'ELEMENT_WORD_GAP'], note: 'Tổng sát thương cháy là ratio nhân sát thương của đòn. freeze hoặc seconds bằng 0 là hạng đó không bị. MAX_DAMAGE_TAKEN là trần chung của Phá giáp và Hoán Vũ. Sửa xong thì chạy máy chơi thử.' },

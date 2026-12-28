@@ -1,13 +1,14 @@
 /**
  * @file Biến đòn chém, chiêu, lướt, đỡ và trúng đòn của người chơi thành sát thương, hình ảnh, âm thanh, rung và khựng.
  * `SandboxEngine` nối các hook của `CharacterController` vào đây; sát thương đi qua `CombatSystem`,
- * `SwordStrikeSystem`, `DragonSystem`, `BaguaSystem`, `FreezeSystem` và `SpellSystem`; `RainSystem` giữ cơn mưa.
+ * `SwordStrikeSystem`, `DragonSystem`, `BaguaSystem`, `FreezeSystem`, `SpellSystem` và `SkinSkillSystem`; `RainSystem` giữ cơn mưa.
  */
 import * as THREE from 'three';
 import { DRAGON_PALM } from '../../data/dragonPalm';
 import { FIVE_ELEMENT_COLORS, FIVE_ELEMENTS, FIVE_FIST_REACH } from '../../data/fiveElements';
 import { FREEZE_SPELL } from '../../data/freezeSpell';
 import { RAIN_SPELL } from '../../data/rainSpell';
+import { FROST_SWORD, qTitle, SKIN_Q } from '../../data/skinSkills';
 import type { SpellId } from '../../data/spells';
 import type { StatId } from '../../data/stats';
 import { SWORD_STRIKE } from '../../data/swordStrike';
@@ -22,6 +23,7 @@ import type { DragonSystem } from '../systems/DragonSystem';
 import type { FreezeSystem } from '../systems/FreezeSystem';
 import type { GameSystem } from '../systems/GameSystem';
 import type { RainSystem } from '../systems/RainSystem';
+import type { SkinSkillSystem } from '../systems/SkinSkillSystem';
 import type { SpellSystem } from '../systems/SpellSystem';
 import type { SwordStrikeSystem } from '../systems/SwordStrikeSystem';
 import type { DamageNumbers } from './DamageNumbers';
@@ -40,10 +42,11 @@ export interface PlayerActionsContext {
   freezeSpell: FreezeSystem;
   rain: RainSystem;
   spells: SpellSystem;
+  skinSkills: SkinSkillSystem;
   vfx: VFXManager;
   numbers: DamageNumbers;
   stats: Readonly<Record<StatId, number>>;
-  /** Đang đủ ngũ hành, Bất Khuất Quyền thành Ngũ Hành Quyền. */
+  /** Đang đủ ngũ hành, chiêu Q đổi sang bản ngũ hành của skin. */
   isFiveElements(): boolean;
   shake(amount: number): void;
   /** Khựng game lại chừng này giây thực. */
@@ -104,8 +107,36 @@ export class PlayerActions implements GameSystem {
     return fistBonus(currentHp / maxHp);
   }
 
+  /**
+   * Chiêu Q của skin đang mặc. Máu càng thấp đòn càng mạnh, với mọi skin.
+   * @param aimX,aimZ hướng ngắm, chỉ chiêu có hướng mới đọc
+   */
+  slam(aimX: number, aimZ: number): void {
+    const { player, skinSkills, boons, audio, stats } = this.context;
+    const kind = SKIN_Q[player.preset.id];
+    if (kind === 'fist') {
+      this.fist();
+      return;
+    }
+    const { color, damage, radius } = player.preset.weapon.slam;
+    const isFive = this.context.isFiveElements();
+    const bonus = this.fistBonus;
+    const base = damage * (1 + bonus);
+    if (bonus / UNYIELDING_FIST.maxBonus >= 0.5) audio.play('fistFury');
+    if (kind === 'banner') {
+      const { x, y } = player.aimSpot;
+      boons.onSlam(radius, base, 6, color, x, y);
+      skinSkills.castBanner(x, y, base * stats.damage, isFive);
+    } else {
+      // Dư chấn nổ ở giữa hình quạt.
+      const { position } = player;
+      boons.onSlam(radius, base, 6, FROST_SWORD.color, position.x + (aimX * FROST_SWORD.range) / 2, position.z + (aimZ * FROST_SWORD.range) / 2);
+      skinSkills.castSwords(aimX, aimZ, base * stats.damage, isFive);
+    }
+  }
+
   /** Bất Khuất Quyền. Màu theo skin, còn hình to dần, tiếng và rung nặng dần theo máu đã mất. */
-  slam(): void {
+  private fist(): void {
     const { player, vfx, audio, combat, stats, shake, freeze } = this.context;
     const { color, damage } = player.preset.weapon.slam;
     const isFive = this.context.isFiveElements();
@@ -253,8 +284,9 @@ export class PlayerActions implements GameSystem {
 
   /** Báo cho UI tên chiêu đang thi triển, kèm vị trí trên đầu nhân vật. */
   announce(title: EngineEvents['skill:title']['title']): void {
-    const { player: { position }, camera, bus } = this.context;
+    const { player, camera, bus } = this.context;
+    const { position } = player;
     const { x, y } = this.headPoint.set(position.x, TITLE_HEIGHT, position.z).project(camera);
-    bus.emit('skill:title', { title: title === 'slam' && this.context.isFiveElements() ? 'nguHanhQuyen' : title, x: (x + 1) / 2, y: (1 - y) / 2 });
+    bus.emit('skill:title', { title: title === 'slam' ? qTitle(player.preset.id, this.context.isFiveElements()) : title, x: (x + 1) / 2, y: (1 - y) / 2 });
   }
 }

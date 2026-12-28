@@ -80,7 +80,7 @@ export interface WeaponPreset {
   halfArc: number;
   damage: number;
   slashColor: number;
-  /** Bất Khuất Quyền, chiêu Q. `damage` là sát thương lúc đầy máu, phần cộng thêm khi máu thấp ở unyieldingFist.ts. `cooldown` tính bằng giây từ lúc chiêu nổ. Chiêu bị ngắt khi còn đang niệm thì không phải hồi. */
+  /** Chiêu Q (kiểu theo skin ở skinSkills.ts). `damage` là tổng sát thương lên một con lúc đầy máu, phần cộng thêm khi máu thấp ở unyieldingFist.ts. `cooldown` tính bằng giây từ lúc chiêu nổ. Chiêu bị ngắt khi còn đang niệm thì không phải hồi. */
   slam: { radius: number; damage: number; cooldown: number; color: number };
 }
 
@@ -192,7 +192,7 @@ export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
       halfArc: 1.1,
       damage: 11,
       slashColor: 0x7dffd9,
-      slam: { radius: 2.8, damage: 32, cooldown: 4, color: 0xffb23a },
+      slam: { radius: 2.8, damage: 32, cooldown: 4, color: 0x8fdcff },
     },
     figure: 'assets/characters/vuong_lam_bach_bao/figure.webp',
     spriteSheet: {
