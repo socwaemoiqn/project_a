@@ -537,7 +537,7 @@ test('nhật ký: mở từ số version, không có dòng nội bộ, xem thêm
   await page.waitForSelector('.dialog', { state: 'detached' });
 });
 
-test('skin: chọn Hắc Bào ở bảng Nhân vật, đứng yên chỗ cũ, đủ ảnh, chỉ số giống Phàm Nhân, tải lại vẫn nhớ', async (page) => {
+test('skin: Hắc Bào khoá ở trang Skin, mở rồi mặc được, đứng yên chỗ cũ, đủ ảnh, có nội tại, tải lại vẫn nhớ', async (page) => {
   const read = () => page.evaluate(() => {
     const { preset } = window.engine.player;
     const { id, guardColor, spriteSheet, figure, weapon: { slashColor, slam: { color, ...slam }, ...weapon }, ...stats } = preset;
@@ -549,20 +549,28 @@ test('skin: chọn Hắc Bào ở bảng Nhân vật, đứng yên chỗ cũ, đ
   await page.waitForSelector('.loading-screen', { state: 'detached' });
   await page.evaluate(() => engine.player.position.set(-6, 0, -4));
   await page.click('.village-character');
-  await page.getByRole('button', { name: 'Hắc Bào' }).click();
+  await page.getByRole('tab', { name: 'Skin' }).click();
+  await page.click('[data-skin="hacBao"]');
+  assert.equal(await page.locator('.stage-panel .stage-enter').getAttribute('aria-disabled'), 'true');
+  await page.evaluate(() => {
+    engine.saves.transact(engine.saves.activeSlot, { apply: (draft) => { draft.skins = ['hacBao']; } });
+    engine.run.refreshSlot();
+  });
+  await page.click('.stage-panel .stage-enter[aria-disabled="false"]');
   await page.waitForFunction(() => window.engine.player.preset.id === 'hacBao');
   assert.deepEqual(await look(page, () => [engine.run.phase, engine.player.position.x, engine.player.position.z]), ['VILLAGE', -6, -4]);
   await closeDialogs(page);
   assert.deepEqual((await read()).numbers, mortal.numbers);
+  assert.deepEqual(await look(page, () => [engine.stats.critChance, engine.stats.damage]), [0.03, 1.03]);
   await page.waitForFunction(() => window.engine.player.rig.sheet.data?.animations.MOVE.frames.length === 8);
   // Animator nhận sheet mới ở lượt cập nhật kế tiếp của thôn.
   await page.waitForFunction(() => window.engine.player.animator.sheet === window.engine.player.rig.sheetData);
-  // Dáng đâm (ô 14) phải hiện đúng lúc đòn trúng, không sớm hay muộn hơn.
+  // Dáng đâm (ô 18) phải hiện đúng lúc đòn trúng, không sớm hay muộn hơn.
   assert.equal(await page.evaluate(() => {
     const { animator } = window.engine.player;
     const { frames } = animator.sheet.animations.ATTACK;
     return frames[Math.floor(0.35 * frames.length)];
-  }), 14);
+  }), 18);
   await start(page);
   await openGame(page);
   assert.equal((await read()).id, 'hacBao');

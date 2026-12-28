@@ -8,7 +8,7 @@ import type { BossId } from './enemies';
 import type { NpcId } from './story';
 
 /** Mã của kiểu vòng. Kiểu mới: thêm mã, một mục trong `FOOT_RING_STYLES` và cách vẽ trong `PAINTERS` của FootRing.ts. */
-export type FootRingStyleId = 'plain' | 'fiveElements';
+export type FootRingStyleId = 'plain' | 'spark' | 'frost' | 'fiveElements';
 
 export interface FootRingStyle {
   /** Độ đậm trung bình, và phần sáng lên tối đi quanh mức đó. */
@@ -22,6 +22,8 @@ export interface FootRingStyle {
 
 export const FOOT_RING_STYLES: Readonly<Record<FootRingStyleId, FootRingStyle>> = {
   plain: { opacity: 0.6, pulse: 0.15, pulseSpeed: 3, spin: 0 },
+  spark: { opacity: 0.8, pulse: 0.2, pulseSpeed: 7, spin: 0.8 },
+  frost: { opacity: 0.75, pulse: 0.12, pulseSpeed: 2, spin: 0.35 },
   fiveElements: { opacity: 0.85, pulse: 0.15, pulseSpeed: 4, spin: 1.2 },
 };
 
@@ -36,11 +38,11 @@ export interface FootRingSpec {
 /** Vòng năm màu thêm quanh người chơi lúc đủ ngũ hành. Màu nằm trong hình vẽ, nên nhân với trắng. */
 export const FIVE_ELEMENTS_RING: FootRingSpec = { style: 'fiveElements', radius: 1.25, color: 0xffffff };
 
-/** Vòng của người chơi. Màu lấy từ `guardColor` của nhân vật. */
-export const PRESET_FOOT_RINGS: Readonly<Record<PresetId, Omit<FootRingSpec, 'color'>>> = {
-  phamNhan: { style: 'plain', radius: 0.59 },
-  bachBao: { style: 'plain', radius: 0.59 },
-  hacBao: { style: 'plain', radius: 0.59 },
+/** Vòng của người chơi, mỗi skin một kiểu. */
+export const PRESET_FOOT_RINGS: Readonly<Record<PresetId, FootRingSpec>> = {
+  phamNhan: { style: 'plain', radius: 0.59, color: 0xffc766 },
+  hacBao: { style: 'spark', radius: 0.62, color: 0xb98cff },
+  bachBao: { style: 'frost', radius: 0.62, color: 0x8fd8ff },
 };
 
 /** Boss bay như Thanh Mộc Giao Long thì vòng nằm trên sàn, ngay dưới đầu. */

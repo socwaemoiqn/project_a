@@ -1,7 +1,7 @@
 {
   "name": "project-a",
   "private": true,
-  "version": "0.129.1",
+  "version": "0.131.1",
   "type": "module",
   "scripts": {
     "dev": "vite",

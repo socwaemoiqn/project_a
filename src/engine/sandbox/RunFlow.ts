@@ -3,7 +3,8 @@
  * Cũng giữ việc ghép linh dược, mua Trúc Cơ Đan ở thôn, bộ kỹ năng mang theo (ải Luyện tập và Phòng thử có bộ riêng) và việc tu luyện ở thôn. Ván Tâm ma (`startDuel`) không có thẻ, XP, Cơ Duyên, kỹ năng thường và không ghi kỷ lục. Trận đi từ cảnh độ kiếp mà thắng thì lưu phẩm cao nhất.
  * `SandboxEngine` gọi theo lệnh từ UI và hỏi `isFrozen` để dừng mô phỏng. Báo ra UI qua `EventBus`, lưu kỷ lục qua `SaveStore`.
  */
-import { DEFAULT_PRESET, SELECTABLE_PRESETS, type PresetId } from '../../data/characterConfig';
+import { DEFAULT_PRESET, type PresetId } from '../../data/characterConfig';
+import { isSkinOpen, SKINS } from '../../data/skins';
 import { CO_DUYEN, type BoonId } from '../../data/boons';
 import { CHEST_TIERS, rollChestTier } from '../../data/chests';
 import { STONES } from '../../data/economy';
@@ -64,12 +65,12 @@ export interface RunChoice {
   milestones: readonly MilestoneId[];
 }
 
-/** Nhân vật, màn, bộ kỹ năng và các mốc của ô đang dùng. Nhân vật đang bị ẩn hoặc màn còn khoá thì về mặc định. */
+/** Skin, màn, bộ kỹ năng và các mốc của ô đang dùng. Skin đang khoá hoặc màn còn khoá thì về mặc định. */
 export function loadChoice(saves: SaveStore): RunChoice {
   const save = saves.loadSlot(saves.activeSlot);
   const milestones = save?.milestones ?? [];
   return {
-    preset: save && SELECTABLE_PRESETS.includes(save.preset) ? save.preset : DEFAULT_PRESET,
+    preset: save && isSkinOpen(save.preset, save.skins) ? save.preset : DEFAULT_PRESET,
     stage: save && listOpenStages(milestones).includes(save.stage) ? save.stage : DEFAULT_STAGE,
     loadout: save?.loadout ?? DEFAULT_LOADOUT,
     skills: save?.skills ?? null,
@@ -530,7 +531,10 @@ export class RunFlow {
   /** Đọc lại ô lưu vừa bị Trainer đổi, ở menu hoặc ở thôn. Bộ đang chọn giữ nguyên. */
   refreshSlot(): void {
     if (!this.canPrepare) return;
-    this.milestones = loadChoice(this.context.saves).milestones;
+    const { saves, player } = this.context;
+    this.milestones = loadChoice(saves).milestones;
+    // Trainer vừa khoá lại skin đang mặc thì về skin gốc.
+    if (!isSkinOpen(player.preset.id, saves.loadSlot(saves.activeSlot)?.skins ?? [])) this.changePreset(DEFAULT_PRESET);
     this.applyCultivation();
     this.refreshLoadout();
     this.emitProgress();
@@ -639,6 +643,8 @@ export class RunFlow {
     combat.ledger.track(upgrades.skillLevels, 0);
     this.isAssisted = hasDebugAdvantage();
     player.setPreset(preset);
+    this.context.stats.set('skin', SKINS[preset].passives.map((line) => ({ ...line, from: 'skin' as const })));
+    player.refreshModifiers();
     player.position.set(0, 0, 0);
     player.rig.root.visible = true;
     bus.emit('preset:change', { preset });

@@ -90,11 +90,13 @@ Phần còn lại chia ba đợt, người dùng đồng ý ngày 2026-12-28: A 
 Làm sau mục 4B, vì Bạch Bào mở khi đột phá Trúc Cơ. Bạch Bào còn cần ảnh mới, xem [backlog](backlog.md). Chỉ có một nhân vật chính. Thiết kế ở mục "Skin" bên dưới.
 
 - [x] Xong ở bản 0.84.0. Làm trước cả phase này, cùng đợt với chiêu Q: xoá Kiếm Tu và Pháp Tu khỏi code. Ô lưu đang chọn một trong hai thì về Phàm Nhân, kỷ lục cũ không làm hỏng ô lưu. Giữ lại búp bê ghép từng phần, vì đó là hình dự phòng khi thiếu ảnh.
-- [ ] Đổi chữ "nhân vật" thành "skin" ở chỗ chọn trên UI và trong tài liệu.
-- [ ] Skin khai báo bằng dữ liệu: hình, nội tại, nét đặc thù, điều kiện mở qua `MILESTONES`. Danh sách này thay cho `SELECTABLE_PRESETS`. Bắt đầu với Phàm Nhân và Hắc Bào đang mở, thêm Bạch Bào.
-- [ ] Nội tại là một nguồn của `StatSheet`, hiện trong bảng chỉ số.
-- [ ] Màn hình chọn hiện cả skin còn khoá kèm nội tại và điều kiện mở, và báo khi vừa mở được.
-- [ ] Đo từng skin bằng máy chơi thử.
+Người dùng chốt lại ngày 2026-12-28, thay cho bảng nội tại ở mục "Skin" bên dưới: nội tại chỉ cộng, rải nhiều chỉ số, có cộng theo hệ; Phàm Nhân không cộng gì; Hắc Bào và Bạch Bào khoá, mở sau này; mỗi skin có chiêu Q riêng và chiêu đủ ngũ hành riêng theo chiêu Q đó; hình hai skin vẽ lại theo nét Phàm Nhân.
+
+- [x] (0.130.0) Đợt A: skin khai báo bằng dữ liệu (`skins.ts`), nội tại là một nguồn của `StatSheet`, trang Skin trong bảng Nhân vật, vòng chân riêng, Trainer mở tạm.
+- [x] (0.131.0, chờ người dùng xem) Đợt B: hình mới cho Hắc Bào và Bạch Bào (người dùng tạo ảnh).
+- [ ] Đợt C: Hồn Phiên và Ngũ Hành Phiên (Hắc Bào), Huyền Băng Kiếm và Ngũ Hành Kiếm (Bạch Bào).
+- [ ] Điều kiện mở hai skin.
+- [ ] Đo từng skin bằng máy chơi thử, khi người dùng xác nhận.
 
 ### 7. Cân bằng
 - [x] Máy chơi thử nhận được cảnh giới giả lập (`CULTIVATION` trong `simulate.js`). Đo tầng đầu và tầng cuối của Ngưng Khí trên từng map.

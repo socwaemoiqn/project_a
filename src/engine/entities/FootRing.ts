@@ -24,6 +24,46 @@ const PAINTERS: Readonly<Record<FootRingStyleId, (ctx: CanvasRenderingContext2D,
     ctx.arc(center, center, center * LINE_AT, 0, Math.PI * 2);
     ctx.stroke();
   },
+  // Vòng gãy khúc như tia điện.
+  spark: (ctx, center) => {
+    ctx.strokeStyle = ctx.shadowColor = '#ffffff';
+    ctx.shadowBlur = 14;
+    ctx.lineWidth = 7;
+    ctx.lineJoin = 'miter';
+    const points = 36;
+    ctx.beginPath();
+    for (let index = 0; index <= points; index++) {
+      const angle = (index / points) * Math.PI * 2;
+      const reach = center * (LINE_AT + (index % 2 === 0 ? -0.07 : 0.07) * (index % 6 < 2 ? 1.6 : 0.7));
+      ctx.lineTo(center + Math.cos(angle) * reach, center + Math.sin(angle) * reach);
+    }
+    ctx.closePath();
+    ctx.stroke();
+  },
+  // Vòng mảnh kèm sáu bông tuyết.
+  frost: (ctx, center) => {
+    ctx.strokeStyle = ctx.shadowColor = '#ffffff';
+    ctx.shadowBlur = 12;
+    ctx.lineWidth = 6;
+    const reach = center * LINE_AT;
+    ctx.beginPath();
+    ctx.arc(center, center, reach, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineWidth = 5;
+    for (let index = 0; index < 6; index++) {
+      const angle = (index / 6) * Math.PI * 2;
+      const x = center + Math.cos(angle) * reach;
+      const y = center + Math.sin(angle) * reach;
+      for (let arm = 0; arm < 3; arm++) {
+        const turn = angle + (arm / 3) * Math.PI;
+        const size = center * 0.13;
+        ctx.beginPath();
+        ctx.moveTo(x - Math.cos(turn) * size, y - Math.sin(turn) * size);
+        ctx.lineTo(x + Math.cos(turn) * size, y + Math.sin(turn) * size);
+        ctx.stroke();
+      }
+    }
+  },
   fiveElements: (ctx, center) => {
     ctx.shadowBlur = 16;
     ctx.lineWidth = 12;

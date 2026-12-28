@@ -81,8 +81,9 @@ const perEnemy = (path: string): string[] => [`enemies.am_hon.${path}`, `enemies
 
 /** Chỉ mục \"muốn chỉnh X thì sửa ở đâu", hiện ở trang `#/dev`. Cập nhật theo skill `dev-docs-sync`. */
 export const TUNING: readonly TuningEntry[] = [
+  { group: 'Nhân vật', goal: 'Skin: khoá hay mở, nội tại, cộng sát thương theo hệ', file: 'src/data/skins.ts', symbols: ['SKINS', 'SKIN_IDS', 'isSkinOpen'], note: 'Đổi số xong chỉ đo cân bằng khi người dùng xác nhận.' },
   { group: 'Nhân vật', goal: 'Máu tối đa', file: CONFIG, symbols: perPreset('maxHp') },
-  { group: 'Nhân vật', goal: 'Những nhân vật chọn được, và thứ tự trong bảng Nhân vật', file: CONFIG, symbols: ['SELECTABLE_PRESETS', 'DEFAULT_PRESET', 'PRESET_IDS', 'CHARACTER_PRESETS'], note: 'Thêm id vào SELECTABLE_PRESETS để hiện lại một nhân vật. PRESET_IDS tự lấy theo CHARACTER_PRESETS và chỉ dùng trong Debug.' },
+  { group: 'Nhân vật', goal: 'Những nhân vật chọn được, và thứ tự trong bảng Nhân vật', file: CONFIG, symbols: ['DEFAULT_PRESET', 'PRESET_IDS', 'CHARACTER_PRESETS'], note: 'Skin nào khoá thì xem SKINS. PRESET_IDS tự lấy theo CHARACTER_PRESETS.' },
   { group: 'Nhân vật', goal: 'Máu tự hồi mỗi giây', file: CONFIG, symbols: ['HP_REGEN'], note: 'Tu vi regen trong PASSIVES nhân thêm vào số này.' },
   { group: 'Nhân vật', goal: 'Tốc độ di chuyển', file: CONFIG, symbols: perPreset('moveSpeed'), note: 'Đơn vị world mỗi giây.' },
   {
@@ -103,7 +104,7 @@ export const TUNING: readonly TuningEntry[] = [
   },
   { group: 'Nhân vật', goal: 'Bán kính va chạm', file: CONFIG, symbols: perPreset('radius') },
   { group: 'Nhân vật', goal: 'Màu trận bát quái khi đỡ', file: CONFIG, symbols: perPreset('guardColor'), note: 'Cũng là màu linh quang của khiên khi không đỡ.' },
-  { group: 'Nhân vật', goal: 'Vòng sáng dưới chân: kiểu nào, to bao nhiêu, sáng hay mờ', file: 'src/data/footRings.ts', symbols: ['PRESET_FOOT_RINGS', 'NPC_FOOT_RINGS', 'FOOT_RING_STYLES', 'FIVE_ELEMENTS_RING'], note: 'Màu người chơi theo guardColor.' },
+  { group: 'Nhân vật', goal: 'Vòng sáng dưới chân: kiểu nào, to bao nhiêu, sáng hay mờ', file: 'src/data/footRings.ts', symbols: ['PRESET_FOOT_RINGS', 'NPC_FOOT_RINGS', 'FOOT_RING_STYLES', 'FIVE_ELEMENTS_RING'], note: 'Mỗi skin một kiểu và màu vòng riêng.' },
   { group: 'Nhân vật', goal: 'Bị đẩy lùi dừng nhanh hay chậm', file: CONTROLLER, symbols: ['KNOCKBACK_DAMPING'], note: 'Lớn hơn thì dừng nhanh hơn.' },
   {
     group: 'Nhân vật', goal: 'Nghiêng cần bao nhiêu thì đổi hướng mặt', file: CONTROLLER, symbols: ['FACING_DEADZONE', 'AIM_DEADZONE'],

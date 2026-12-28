@@ -3,7 +3,7 @@
 // rồi gọi qua window.figureArt.
 
 export function installFigureArt() {
-  window.figureArt = { load, createCanvas, cutFigures, breathe, graft };
+  window.figureArt = { load, createCanvas, cutFigures, cutLooseFigures, breathe, graft };
 
   async function load(src) {
     const picture = new Image();
@@ -30,6 +30,72 @@ export function installFigureArt() {
       if (box.left === 0 || box.top === 0 || box.right === w || box.bottom === h) throw new Error(`Cell ${index + 1} touches its edge`);
       ctx.putImageData(pixels, 0, 0);
       return { canvas, pixels, box };
+    });
+  }
+
+  /**
+   * Như `cutFigures`, cho hình có món rời khỏi người (viên châu lơ lửng) hoặc vũ khí lấn sang ô bên. Tìm các mảng liền trên cả ảnh,
+   * mảng đủ to và đục thì thuộc về ô chứa tâm của nó. Dấu mờ trên nền không có điểm đục nên bị bỏ. Canvas mỗi ô có thêm lề `pad` hai bên.
+   */
+  function cutLooseFigures(picture, cols, rows, count = cols * rows) {
+    const W = picture.naturalWidth;
+    const H = picture.naturalHeight;
+    const cellWidth = Math.floor(W / cols);
+    const h = Math.floor(H / rows);
+    const pad = Math.round(cellWidth / 4);
+    const full = createCanvas(W, H).ctx;
+    full.drawImage(picture, 0, 0);
+    const rgba = full.getImageData(0, 0, W, H).data;
+    removeGreen(rgba);
+    const seen = new Uint8Array(W * H);
+    const cells = Array.from({ length: cols * rows }, () => []);
+    for (let start = 0; start < seen.length; start++) {
+      if (seen[start] || rgba[start * 4 + 3] < 20) continue;
+      const blob = [start];
+      seen[start] = 1;
+      let solid = 0;
+      let sumX = 0;
+      let sumY = 0;
+      for (let i = 0; i < blob.length; i++) {
+        const p = blob[i];
+        const x = p % W;
+        if (rgba[p * 4 + 3] >= 200) solid++;
+        sumX += x;
+        sumY += (p - x) / W;
+        for (const next of [x > 0 ? p - 1 : -1, x < W - 1 ? p + 1 : -1, p - W, p + W]) {
+          if (next < 0 || next >= seen.length || seen[next] || rgba[next * 4 + 3] < 20) continue;
+          seen[next] = 1;
+          blob.push(next);
+        }
+      }
+      if (solid < 600) continue;
+      const col = Math.min(cols - 1, Math.floor(sumX / blob.length / cellWidth));
+      const row = Math.min(rows - 1, Math.floor(sumY / blob.length / h));
+      cells[row * cols + col].push(blob);
+    }
+    return cells.slice(0, count).map((blobs, index) => {
+      if (blobs.length === 0) throw new Error(`Cell ${index + 1} is empty`);
+      const w = cellWidth + pad * 2;
+      const { canvas, ctx } = createCanvas(w, h);
+      const pixels = ctx.createImageData(w, h);
+      const originX = (index % cols) * cellWidth - pad;
+      const originY = Math.floor(index / cols) * h;
+      const box = { left: w, top: h, right: 0, bottom: 0 };
+      for (const blob of blobs) {
+        for (const p of blob) {
+          const x = (p % W) - originX;
+          const y = Math.floor(p / W) - originY;
+          if (x <= 0 || y <= 0 || x >= w - 1 || y >= h - 1) throw new Error(`Cell ${index + 1} reaches too far outside its cell`);
+          pixels.data.set(rgba.subarray(p * 4, p * 4 + 4), (y * w + x) * 4);
+          if (rgba[p * 4 + 3] < 128) continue;
+          box.left = Math.min(box.left, x);
+          box.right = Math.max(box.right, x + 1);
+          box.top = Math.min(box.top, y);
+          box.bottom = Math.max(box.bottom, y + 1);
+        }
+      }
+      ctx.putImageData(pixels, 0, 0);
+      return { canvas, pixels, box, pad, cellWidth };
     });
   }
 

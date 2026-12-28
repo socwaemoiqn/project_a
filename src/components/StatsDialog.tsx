@@ -150,7 +150,8 @@ export function nameOfOrigin(from: StatOrigin, strings: Strings): string {
   if (from === 'rain') return strings.rain;
   if ((BOON_IDS as readonly string[]).includes(from)) return strings.boons[from as BoonId].name;
   if (from === 'foundation') return strings.foundation.realm;
-  return from === 'cultivation' ? strings.realm : strings.upgrades[from as Exclude<StatOrigin, BoonId | 'rain' | 'cultivation' | 'foundation'>].name;
+  if (from === 'skin') return strings.skin.origin;
+  return from === 'cultivation' ? strings.realm : strings.upgrades[from as Exclude<StatOrigin, BoonId | 'rain' | 'cultivation' | 'foundation' | 'skin'>].name;
 }
 
 /** Giá trị của chỉ số. Máu, tốc độ và hồi máu có gốc cụ thể. Các chỉ số khác nhân vào từng kỹ năng, nên ghi phần trăm. */

@@ -247,6 +247,7 @@ export interface Strings {
   immortal: string;
   states: Record<TriggerAction, string>;
   presets: Record<PresetId, string>;
+
   hp: string;
   /** Thanh linh lực của trận hộ thân, và chữ hiện khi trận vỡ. */
   guard: string;
@@ -300,6 +301,25 @@ export interface Strings {
   combo: string;
   progress: string;
   character: string;
+  /** Trang Skin của bảng Nhân vật. `element` là "Sát thương hệ {element}". */
+  skin: {
+    tab: string;
+    origin: string;
+    change: string;
+    lore: Record<PresetId, string>;
+    passive: string;
+    noPassive: string;
+    element: string;
+    skillQ: string;
+    skillFive: string;
+    q: Record<PresetId, string>;
+    five: Record<PresetId, string>;
+    upcoming: string;
+    use: string;
+    inUse: string;
+    locked: string;
+    lockedNote: string;
+  };
   mute: string;
   unmute: string;
   inspector: string;
@@ -750,6 +770,20 @@ const vi: Strings = {
   combo: 'Liên kích',
   progress: 'Tiến trình',
   character: 'Nhân vật',
+  skin: {
+    tab: 'Skin', origin: 'Nội tại skin', change: 'Đổi skin',
+    lore: {
+      phamNhan: 'Thiếu niên thôn núi, một đao một khiên, chưa có gì ngoài ý chí.',
+      hacBao: 'Áo đen, tay cầm hồn phiên. Sát ý dẫn lôi, gọi hoả.',
+      bachBao: 'Áo trắng kiếm xanh, tâm lạnh như nước hàn đàm.',
+    },
+    passive: 'Nội tại', noPassive: 'Không cộng chỉ số. Đây là mốc so sánh của mọi skin.', element: 'Sát thương hệ {element}',
+    skillQ: 'Chiêu Q', skillFive: 'Đủ ngũ hành',
+    q: { phamNhan: 'Bất Khuất Quyền', hacBao: 'Hồn Phiên', bachBao: 'Huyền Băng Kiếm' },
+    five: { phamNhan: 'Ngũ Hành Quyền', hacBao: 'Ngũ Hành Phiên', bachBao: 'Ngũ Hành Kiếm' },
+    upcoming: 'sắp có, tạm dùng chiêu của Phàm Nhân', use: 'Dùng skin này', inUse: 'Đang dùng', locked: 'Sắp mở',
+    lockedNote: 'Skin này chưa mở được. Cách mở sẽ có ở bản sau.',
+  },
   mute: 'Tắt tiếng',
   unmute: 'Bật tiếng',
   inspector: 'Kiểm tra animation',
@@ -1253,6 +1287,20 @@ const en: Strings = {
   combo: 'Combo',
   progress: 'Progress',
   character: 'Character',
+  skin: {
+    tab: 'Skins', origin: 'Skin trait', change: 'Change skin',
+    lore: {
+      phamNhan: 'A boy from a mountain village, with a blade, a shield and nothing but will.',
+      hacBao: 'Black robe and soul banner. Killing intent draws thunder and fire.',
+      bachBao: 'White robe and jade sword, a heart as cold as a winter spring.',
+    },
+    passive: 'Traits', noPassive: 'No stat bonus. The baseline every skin is compared against.', element: '{element} damage',
+    skillQ: 'Q skill', skillFive: 'All five elements',
+    q: { phamNhan: 'Unyielding Fist', hacBao: 'Soul Banner', bachBao: 'Frost Sword' },
+    five: { phamNhan: 'Five Elements Fist', hacBao: 'Five Elements Banner', bachBao: 'Five Elements Sword' },
+    upcoming: 'coming soon, uses the Mortal skill for now', use: 'Wear this skin', inUse: 'Wearing', locked: 'Coming later',
+    lockedNote: 'This skin cannot be unlocked yet. A way to earn it comes in a later version.',
+  },
   mute: 'Mute',
   unmute: 'Unmute',
   inspector: 'Animation inspector',

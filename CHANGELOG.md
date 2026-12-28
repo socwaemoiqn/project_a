@@ -4,6 +4,24 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.131.1 - 2026-12-28 16:20 - Đổi chân khi chạy
+
+- [Sửa lỗi] Hắc Bào và Bạch Bào chạy đổi chân: nửa sau của nhịp chạy, chân trước thành chân xa (tối) và chân sau thành chân gần (sáng).
+
+## 0.131.0 - 2026-12-28 16:10 - Hình mới cho Hắc Bào và Bạch Bào
+
+- [Giao diện] Hắc Bào và Bạch Bào có hình mới: chạy, đứng, chém, đỡ, trúng đòn và tung chiêu đủ khung như Phàm Nhân.
+- [Giao diện] Trang Chỉ số có hình đứng lớn cho cả hai skin.
+- [Công cụ dev] `sprites:actions` nhận hình có món rời khỏi người (`--loose`), xuất `figure.webp` (`--figure`) và chỉnh được tâm người.
+
+## 0.130.0 - 2026-12-28 15:00 - Skin có nội tại
+
+- [Tính năng] Bảng Nhân vật có trang Skin: xem nội tại, chiêu Q và chiêu đủ ngũ hành của từng skin.
+- [Tính năng] Hắc Bào (thêm sát thương, chí mạng, hệ Hỏa và Lôi) và Bạch Bào (hồi chiêu, máu, hồi linh lực, hệ Thủy) có nội tại. Cả hai đang khoá, ô lưu đang mặc Hắc Bào về Phàm Nhân.
+- [Giao diện] Mỗi skin một kiểu vòng sáng dưới chân.
+- [Cân bằng] Chỉ số gốc của Bạch Bào bằng Phàm Nhân.
+- [Công cụ dev] Trainer có mục Skin để mở tạm.
+
 ## 0.129.1 - 2026-12-28 13:45 - Ảnh Ngũ Hành tải khi sắp dùng
 
 - [Sửa lỗi] Mười ảnh nổ của Ngũ Hành Đại Trận chỉ tải khi còn thiếu nhiều nhất một hệ, đỡ tốn bộ nhớ đồ hoạ ở những ván không dùng.
