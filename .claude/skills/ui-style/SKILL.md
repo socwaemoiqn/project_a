@@ -22,6 +22,8 @@ Mẫu chuẩn là màn hình bắt đầu và hộp thoại Ô lưu, Cài đặt
 
 ## Quy tắc
 
+- [ ] Đồ và cảnh giới có phẩm thì dùng bốn màu ở `src/data/grades.ts`, gắn bằng `gradeProps` (`src/components/gradeProps.ts`): Phàm không toả sáng, ba phẩm trên toả mạnh dần, phẩm Thiên có thêm vệt sáng lướt qua hình khoảng 4 giây một lần (ngoại lệ được lặp, tắt khi `prefers-reduced-motion`). Viền, hình và tên cùng một màu. Đồ không thuộc phẩm nào để trung tính, không tô vàng.
+- [ ] Ô đang chọn trong lưới đồ đánh dấu bằng bốn góc móc trắng và to lên nhẹ, giữ viền màu phẩm. Không dùng viền vàng, vì vàng là phẩm Thiên.
 - [ ] Dùng lại biến màu, biển nút và khung bảng ở trên. Cần dùng ở màn hình khác thì mở rộng selector hoặc đưa biến lên `:root`, không chép giá trị sang chỗ mới.
 - [ ] Mỗi màn hình chỉ có một nút chính màu son. Nút xoá trong hộp thoại dùng nền son phẳng (`.danger`).
 - [ ] Nút lớn là biển hai đầu mây. Nút nhỏ trong hàng thì phẳng, viền `--line`. Nhãn trạng thái và nút phụ ở chân menu là pill (`--pill`, `--gilt-soft`). Lựa chọn hai phía dùng cụm liền khối như `.lang`.

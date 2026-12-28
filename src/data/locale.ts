@@ -82,7 +82,7 @@ export interface Strings {
   /** Linh dược, túi đồ và Thương Các. */
   herbs: {
     bag: string; shop: string; names: Record<HerbGrade, string>; rate: string; owned: string; fuse: string; highest: string;
-    note: string; found: string; pill: string; pillText: string; pillHeld: string; pillDone: string; price: string; buy: string;
+    note: string; pill: string; pillText: string; pillHeld: string; pillDone: string; price: string; buy: string;
     tabs: Record<'all' | 'equipment' | 'herbs' | 'pills', string>; herbText: string;
     /** `{count}` là số gốc cần, `{name}` là tên cấp ghép ra. */
     fuseInfo: string; equipmentSoon: string; shopText: string; coming: string;
@@ -166,6 +166,10 @@ export interface Strings {
   stageStates: Record<'locked' | 'new' | 'won' | 'practice', string>;
   /** Luật của ải Luyện tập, hiện ở bảng Chọn Ải, menu và bảng tổng kết. */
   practiceNote: string;
+  /** Hai khối phần thưởng ở bảng tổng kết, và lời chú của ô Linh Thạch. */
+  loot: string;
+  achievements: string;
+  stonesHow: string;
   /** Lời nhắc trong bảng chọn bộ kỹ năng cho ải Luyện tập. */
   practiceBag: string;
   /** Cách mở của thứ hiện chưa có đường mở trong ải thật. */
@@ -533,7 +537,7 @@ const vi: Strings = {
     names: { pham: 'Linh dược Phàm cấp', linh: 'Linh dược Linh cấp', thuong: 'Linh dược Thượng cấp', tien: 'Linh dược Tiên cấp' },
     rate: 'Boss rơi {percent}%', owned: 'Đang có {count}', fuse: 'Ghép {count} → 1', highest: 'Cấp cao nhất',
     note: 'Mỗi lần hạ boss được một gốc. Linh dược và đan dùng khi đột phá Trúc Cơ.',
-    found: 'Boss rơi: {name}', pill: 'Trúc Cơ Đan', pillText: 'Đan dược cần có cho lần đột phá Trúc Cơ đầu tiên.', pillHeld: 'Đang có sẵn một viên, chưa cần mua thêm.', pillDone: 'Đã đột phá Trúc Cơ, không cần đan nữa.',
+    pill: 'Trúc Cơ Đan', pillText: 'Đan dược cần có cho lần đột phá Trúc Cơ đầu tiên.', pillHeld: 'Đang có sẵn một viên, chưa cần mua thêm.', pillDone: 'Đã đột phá Trúc Cơ, không cần đan nữa.',
     price: 'Giá {count} Linh Thạch', buy: 'Mua',
     tabs: { all: 'Tất cả', equipment: 'Trang bị', herbs: 'Linh dược', pills: 'Đan' },
     herbText: 'Cỏ cây hút linh khí, là vật dẫn khi đột phá. Cấp càng cao càng hiếm.',
@@ -623,6 +627,7 @@ const vi: Strings = {
   nextUp: 'Tiếp theo',
   stageStates: { locked: 'Chưa mở', new: 'Chưa thắng', won: 'Đã thắng', practice: 'Chỉ để thử' },
   practiceNote: 'Ải này chỉ để thử: dùng được mọi kỹ năng, E và R mở sẵn. Không có Linh Thạch, kỷ lục hay mở khoá.',
+  loot: 'Chiến lợi phẩm', achievements: 'Thành tựu & Mở khóa', stonesHow: 'Dùng để tu luyện và mua đồ ở Thương Các.',
   practiceBag: 'Bộ riêng của ải Luyện tập. Chọn được cả kỹ năng chưa mở.',
   practiceOnly: 'Hiện chỉ dùng được ở ải Luyện tập',
   stageTexts: {
@@ -1054,7 +1059,7 @@ const en: Strings = {
     names: { pham: 'Mortal-grade herb', linh: 'Spirit-grade herb', thuong: 'Superior-grade herb', tien: 'Immortal-grade herb' },
     rate: 'Boss drop {percent}%', owned: 'Owned {count}', fuse: 'Fuse {count} → 1', highest: 'Highest grade',
     note: 'Each boss defeated drops one herb. Herbs and pills are used to break through to Foundation.',
-    found: 'Boss dropped: {name}', pill: 'Foundation Pill', pillText: 'A pill needed for your first breakthrough to Foundation.', pillHeld: 'You already hold one.', pillDone: 'You have broken through; no more pills are needed.',
+    pill: 'Foundation Pill', pillText: 'A pill needed for your first breakthrough to Foundation.', pillHeld: 'You already hold one.', pillDone: 'You have broken through; no more pills are needed.',
     price: 'Costs {count} Spirit Stones', buy: 'Buy',
     tabs: { all: 'All', equipment: 'Equipment', herbs: 'Herbs', pills: 'Pills' },
     herbText: 'A plant steeped in spirit energy, used to guide a breakthrough. Higher grades are rarer.',
@@ -1144,6 +1149,7 @@ const en: Strings = {
   nextUp: 'Next',
   stageStates: { locked: 'Locked', new: 'Not won yet', won: 'Won', practice: 'For practice' },
   practiceNote: 'This stage is for practice only: every skill is usable, and E and R start unlocked. No Spirit Stones, records or unlocks.',
+  loot: 'Loot', achievements: 'Achievements & Unlocks', stonesHow: 'Used to cultivate and to buy goods at the shop.',
   practiceBag: 'A separate set for the Training stage. Locked skills can be picked too.',
   practiceOnly: 'For now, only usable in Training',
   stageTexts: {

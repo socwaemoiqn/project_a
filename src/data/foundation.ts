@@ -2,6 +2,7 @@
  * @file Đột phá Trúc Cơ (Phase 9A mục 4B): bốn phẩm, linh dược mỗi phẩm cần, chỉ số được cộng và màu của cảnh đột phá.
  * Luật ở src/engine/systems/Foundation.ts; `SeclusionDialog` và `BreakthroughDone` bày ra cho người chơi. Bản lưu chỉ ghi phẩm, nên chỉ số thêm sau này tự áp dụng.
  */
+import { GRADE_COLORS } from './grades';
 import type { HerbGrade } from './herbs';
 import { TAM_MA_GRADES, type TamMaGrade } from './tamMa';
 
@@ -24,6 +25,9 @@ export interface FoundationBonus {
   finalReduce: number;
 }
 
+/** Màu phẩm cấp chung, dạng số cho Three.js. */
+const colorOf = (rank: 0 | 1 | 2 | 3): number => Number.parseInt(GRADE_COLORS[rank].slice(1), 16);
+
 export const FOUNDATION: Readonly<Record<FoundationGrade, {
   herb: HerbGrade;
   color: number;
@@ -31,8 +35,8 @@ export const FOUNDATION: Readonly<Record<FoundationGrade, {
   aura: 0 | 1 | 2;
   bonus: Readonly<FoundationBonus>;
 }>> = {
-  pham: { herb: 'pham', color: 0xd8e2d0, aura: 0, bonus: { damage: 0.06, maxHp: 0.06, spirit: 0.1, moveSpeed: 0, cooldown: 0, recovery: 0, rerolls: 0, critChance: 0, dodge: 0, finalAmp: 0, finalReduce: 0 } },
-  nhan: { herb: 'linh', color: 0x6fe0c8, aura: 0, bonus: { damage: 0.07, maxHp: 0.08, spirit: 0.15, moveSpeed: 0.03, cooldown: 0, recovery: 0, rerolls: 0, critChance: 0.03, dodge: 0, finalAmp: 0, finalReduce: 0 } },
-  dia: { herb: 'thuong', color: 0xb794ff, aura: 1, bonus: { damage: 0.08, maxHp: 0.1, spirit: 0.2, moveSpeed: 0.04, cooldown: -0.02, recovery: 0.1, rerolls: 1, critChance: 0.04, dodge: 0.03, finalAmp: 0, finalReduce: 0 } },
-  thien: { herb: 'tien', color: 0xffd76a, aura: 2, bonus: { damage: 0.09, maxHp: 0.12, spirit: 0.25, moveSpeed: 0.05, cooldown: -0.03, recovery: 0.15, rerolls: 1, critChance: 0.05, dodge: 0.05, finalAmp: 0.03, finalReduce: 0.03 } },
+  pham: { herb: 'pham', color: colorOf(0), aura: 0, bonus: { damage: 0.06, maxHp: 0.06, spirit: 0.1, moveSpeed: 0, cooldown: 0, recovery: 0, rerolls: 0, critChance: 0, dodge: 0, finalAmp: 0, finalReduce: 0 } },
+  nhan: { herb: 'linh', color: colorOf(1), aura: 0, bonus: { damage: 0.07, maxHp: 0.08, spirit: 0.15, moveSpeed: 0.03, cooldown: 0, recovery: 0, rerolls: 0, critChance: 0.03, dodge: 0, finalAmp: 0, finalReduce: 0 } },
+  dia: { herb: 'thuong', color: colorOf(2), aura: 1, bonus: { damage: 0.08, maxHp: 0.1, spirit: 0.2, moveSpeed: 0.04, cooldown: -0.02, recovery: 0.1, rerolls: 1, critChance: 0.04, dodge: 0.03, finalAmp: 0, finalReduce: 0 } },
+  thien: { herb: 'tien', color: colorOf(3), aura: 2, bonus: { damage: 0.09, maxHp: 0.12, spirit: 0.25, moveSpeed: 0.05, cooldown: -0.03, recovery: 0.15, rerolls: 1, critChance: 0.05, dodge: 0.05, finalAmp: 0.03, finalReduce: 0.03 } },
 };

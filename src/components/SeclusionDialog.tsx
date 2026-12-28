@@ -14,7 +14,9 @@ import { describeFoundation, gradeIndex } from '../engine/systems/Foundation';
 import { Dialog } from './Dialog';
 import { formatBonus, foundationLabel, FoundationStats, gradeName, STAT_ROWS } from './FoundationStats';
 import { GoodsScreen, GoodsSlot } from './GoodsScreen';
+import { foundationRank, gradeProps } from './gradeProps';
 import { HerbIcon, PillIcon } from './HerbIcon';
+import { RiteTrack } from './RiteTrack';
 import { Tabs } from './Tabs';
 
 interface SeclusionDialogProps {
@@ -76,8 +78,10 @@ export function SeclusionDialog({ bus, strings, save, onClose }: SeclusionDialog
           </>
         ) : (
           <>
-            <div className="goods-hero"><HerbIcon grade={herb} /></div>
-            <h2>{gradeName(shown, strings)}</h2>
+            <div className="goods-graded" {...gradeProps(foundationRank(shown))}>
+              <div className="goods-hero"><HerbIcon grade={herb} /></div>
+              <h2>{gradeName(shown, strings)}</h2>
+            </div>
             <p>{text.titles[shown] || text.noTitle}</p>
             <ul className="foundation-conditions" aria-label={text.conditions}>
               {conditions.map(({ id, isMet, label, how }) => (
@@ -109,21 +113,24 @@ export function SeclusionDialog({ bus, strings, save, onClose }: SeclusionDialog
         />
         <div id="seclusion-panel" role="tabpanel" className="foundation-panel">
           {tab === 'rite' ? (
-            <dl className="tribulation-info">
-              <div><dt>{rite.current}</dt><dd>{current ? foundationLabel(current, strings) : realm}</dd></div>
+            <>
+              <RiteTrack strings={strings} step={step} />
+              <dl className="tribulation-info">
+              <div><dt>{rite.current}</dt><dd>{current ? <span className="grade-text" {...gradeProps(foundationRank(current))}>{foundationLabel(current, strings)}</span> : realm}</dd></div>
               <div><dt>{rite.required}</dt><dd>{rite.requiredValue}</dd></div>
-              <div><dt>{strings.duel.best}</dt><dd>{save?.tamMa ? strings.duel.grades[save.tamMa] : '—'}</dd></div>
-            </dl>
+              <div><dt>{strings.duel.best}</dt><dd>{save?.tamMa ? <span className="grade-text" {...gradeProps(foundationRank(save.tamMa))}>{strings.duel.grades[save.tamMa]}</span> : '—'}</dd></div>
+              </dl>
+            </>
           ) : (
             <>
-              <p className="goods-note">{current ? `${text.owned}: ${foundationLabel(current, strings)}` : text.compare}</p>
+              <p className="goods-note">{current ? <>{text.owned}: <span className="grade-text" {...gradeProps(foundationRank(current))}>{foundationLabel(current, strings)}</span></> : text.compare}</p>
               <div className="foundation-grades">
                 {FOUNDATION_GRADES.map((grade) => (
                   <GoodsSlot
                     key={grade} label={gradeName(grade, strings)} icon={<HerbIcon grade={FOUNDATION[grade].herb} />}
-                    tone={HERBS.colors[FOUNDATION[grade].herb]} isActive={grade === shown} onPick={() => setPicked(grade)}
+                    rank={foundationRank(grade)} isActive={grade === shown} onPick={() => setPicked(grade)}
                   >
-                    <strong>{strings.duel.grades[grade]}</strong>
+                    <strong className="grade-text">{strings.duel.grades[grade]}</strong>
                     <small>{gradeIndex(grade) <= gradeIndex(current) ? '✓' : grade === target && canBreak ? '★' : ' '}</small>
                   </GoodsSlot>
                 ))}
@@ -133,7 +140,7 @@ export function SeclusionDialog({ bus, strings, save, onClose }: SeclusionDialog
                   {STAT_ROWS.map((stat) => (
                     <tr key={stat}>
                       <th scope="row">{text.stats[stat]}</th>
-                      {FOUNDATION_GRADES.map((grade) => <td key={grade} data-shown={grade === shown || undefined}>{formatBonus(grade, stat)}</td>)}
+                      {FOUNDATION_GRADES.map((grade) => <td key={grade} data-shown={grade === shown || undefined} {...(grade === shown ? gradeProps(foundationRank(grade)) : {})}>{formatBonus(grade, stat)}</td>)}
                     </tr>
                   ))}
                 </tbody>
@@ -148,9 +155,9 @@ export function SeclusionDialog({ bus, strings, save, onClose }: SeclusionDialog
           action={<button type="button" className="primary" onClick={confirm}>{text.confirm}</button>}
         >
           <p><b>{text.confirmCost}</b></p>
-          <p className="foundation-cost"><HerbIcon grade={FOUNDATION[target].herb} />1 × {strings.herbs.names[FOUNDATION[target].herb]}</p>
+          <p className="foundation-cost"><HerbIcon grade={FOUNDATION[target].herb} /><span className="grade-text" {...gradeProps(foundationRank(target))}>1 × {strings.herbs.names[FOUNDATION[target].herb]}</span></p>
           {pills > 0 && <p className="foundation-cost"><PillIcon />1 × {strings.herbs.pill}</p>}
-          <p><b>{text.confirmGain}: {foundationLabel(target, strings)}</b></p>
+          <p><b>{text.confirmGain}: <span className="grade-text" {...gradeProps(foundationRank(target))}>{foundationLabel(target, strings)}</span></b></p>
           <FoundationStats grade={target} strings={strings} />
         </Dialog>
       )}

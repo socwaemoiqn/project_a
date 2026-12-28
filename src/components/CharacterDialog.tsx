@@ -13,6 +13,7 @@ import { BreakthroughBanner } from './BreakthroughBanner';
 import { CharacterSheet } from './CharacterSheet';
 import { CultivationPanel } from './CultivationPanel';
 import { Dialog } from './Dialog';
+import { foundationRank, gradeProps } from './gradeProps';
 import { shiftWithPointer } from './parallax';
 import { RealmRoute } from './RealmRoute';
 import { SkinWardrobe } from './SkinWardrobe';
@@ -121,7 +122,7 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
       active={tab} label={strings.characterInfo} panelId={PANEL_ID} onChange={openTab}
     />
   );
-  const realm = foundation ? foundationLabel(foundation, strings) : cultivation
+  const realm = foundation ? <span className="grade-text" {...gradeProps(foundationRank(foundation))}>{foundationLabel(foundation, strings)}</span> : cultivation
     ? `${strings.realm} · ${strings.realmStep.replace('{layer}', String(cultivation.layer)).replace('{phase}', strings.cultivationPhases[cultivation.phase])}`
     : strings.realm;
   return (
