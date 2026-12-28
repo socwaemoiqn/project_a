@@ -192,7 +192,7 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
                 // detail = 0 là click từ bàn phím hoặc trình đọc màn hình, không có pointerdown đi trước.
                 onClick={(event) => event.detail === 0 && input?.press(action)}
               >
-                <ActionIcon id={action === 'slam' ? qIcon(preset) : action} />
+                <ActionIcon id={action === 'slam' ? qIcon(preset, isFive) : action} />
                 <span className="slot-sweep" />
                 <span ref={(element) => { actionTexts.current[action] = element; }} className="slot-seconds" aria-hidden="true" />
                 {action === 'slam' && isFurious && <span className="slot-level">+{Math.round(bonus * 100)}%</span>}
@@ -216,7 +216,7 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
                   aria-label={(isUltimate ? strings.ultimates[id] : strings.upgrades[id]).name}
                   {...hoverProps({ kind: 'skill', id })}
                 >
-                  <UpgradeIcon id={id} />
+                  <UpgradeIcon id={id} isUltimate={isUltimate} />
                   <span className="slot-sweep" />
                   <ElementMark source={id} strings={strings} />
                   <span className="slot-level">{isUltimate ? '★' : progress.skills[id]}</span>

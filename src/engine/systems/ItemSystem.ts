@@ -1,9 +1,11 @@
 /**
  * @file Vật phẩm hiếm trên sân: rơi khi quái chết, nằm chờ và biến mất khi người chơi đi tới nhặt.
+ * Hình là ảnh icon của vật phẩm; ảnh chưa tải xong hoặc thiếu thì hiện hình pixel vẽ sẵn ở đây.
  * Nghe `enemy:killed`, phát `item:used`. Tác dụng ở ItemEffects.ts, số liệu ở src/data/items.ts.
  * `reset` xoá cả hình, vì ở thôn `update` không chạy để vẽ lại.
  */
 import * as THREE from 'three';
+import { iconUrl } from '../../data/icons';
 import { ITEM_IDS, ITEM_REACH, ITEMS, MAX_ITEMS, type ItemId } from '../../data/items';
 import { ObjectPool, type Poolable } from '../core/ObjectPool';
 import { fillRecord } from '../core/records';
@@ -30,6 +32,10 @@ const REST_HEIGHT = 0.5;
 /** Vật phẩm cách tường hoặc rào ít nhất chừng này. */
 const EDGE_MARGIN = 0.5;
 const SPARKLE_INTERVAL = 0.18;
+/** Cạnh của canvas chứa hình vật phẩm, đơn vị pixel. */
+const ART_SIZE = 128;
+/** Cạnh của tấm hình trên sân. */
+const WORLD_SIZE = 0.9;
 
 /** Hình pixel của từng vật phẩm: bình hồ lô đỏ và lá bùa vàng. */
 const ART: Readonly<Record<ItemId, { rows: readonly string[]; palette: Readonly<Record<string, string>> }>> = {
@@ -84,7 +90,28 @@ export class ItemSystem implements GameSystem {
   constructor(private readonly context: ItemContext) {
     const createBatch = (id: ItemId): SpriteBatch => {
       const { rows, palette } = ART[id];
-      const batch = new SpriteBatch(id, paintPixels(rows, palette), (0.9 * rows[0].length) / rows.length, 0.9, MAX_ITEMS);
+      // Canvas giữ nguyên cỡ để ảnh tải xong chỉ việc vẽ đè, texture không phải cấp phát lại.
+      const canvas = Object.assign(document.createElement('canvas'), { width: ART_SIZE, height: ART_SIZE });
+      const ctx = canvas.getContext('2d');
+      const pixels = paintPixels(rows, palette);
+      const width = (ART_SIZE * pixels.width) / pixels.height;
+      if (ctx) {
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(pixels, (ART_SIZE - width) / 2, 0, width, ART_SIZE);
+      }
+      const batch = new SpriteBatch(id, canvas, WORLD_SIZE, WORLD_SIZE, MAX_ITEMS);
+      const image = new Image();
+      image.onload = () => {
+        const texture = batch.mesh.material.map;
+        if (!ctx || !texture) return;
+        ctx.clearRect(0, 0, ART_SIZE, ART_SIZE);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(image, 0, 0, ART_SIZE, ART_SIZE);
+        texture.magFilter = texture.minFilter = THREE.LinearFilter;
+        texture.needsUpdate = true;
+      };
+      image.src = iconUrl(id);
       this.group.add(batch.mesh);
       return batch;
     };

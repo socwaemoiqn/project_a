@@ -8,7 +8,7 @@ import type { Strings } from '../data/locale';
 import { isSkinOpen, SKIN_IDS, SKINS } from '../data/skins';
 import { IdleSprite } from './IdleSprite';
 import { formatStatChange } from './UpgradeCardBody';
-import { UpgradeIcon } from './upgradeIcons';
+import { StatIcon } from './upgradeIcons';
 
 interface SkinWardrobeProps {
   strings: Strings;
@@ -55,7 +55,7 @@ export function SkinWardrobe({ strings, worn, shown, granted, onShow, onWear }: 
             <ul className="realm-steps">
               {passives.map(({ stat, add = 0 }) => (
                 <li key={stat} data-reached>
-                  <UpgradeIcon id={stat} /><span>{strings.passiveStats[stat]}</span><b data-tone="gain">{formatStatChange(stat, add)}</b>
+                  <StatIcon id={stat} /><span>{strings.passiveStats[stat]}</span><b data-tone="gain">{formatStatChange(stat, add)}</b>
                 </li>
               ))}
               {elements.map((element) => (

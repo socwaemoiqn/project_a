@@ -6,7 +6,6 @@ import type { CSSProperties } from 'react';
 import type { Strings } from '../data/locale';
 import type { StageId } from '../data/stages';
 import type { SaveData } from '../engine/core/SaveStore';
-import { ActionIcon } from './actionIcons';
 import { formatTime } from './formatTime';
 import { fastestWin, type StageState } from './stageInfo';
 import { LockIcon } from './TitleAssets';
@@ -68,7 +67,7 @@ export function StageRoute({ strings, save, stages, shown, suggested, stateOf, o
               <button type="button" className="stage-node" data-stage={id} data-state={state} aria-pressed={shown === id} onClick={() => onShow(id)}>
                 <i aria-hidden="true" />
                 <em>{state === 'locked' ? <LockIcon label={strings.locked} /> : state === 'practice' ? '✦' : index + 1}</em>
-                {state === 'new' && id === suggested && id !== shown && <span className="stage-next"><ActionIcon id="attack" />{strings.nextUp}</span>}
+                {state === 'new' && id === suggested && id !== shown && <span className="stage-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3h2v2L10 16l2 2-2 2-3-3-3 3-2-2 3-3-3-3 2-2 2 2z" /></svg>{strings.nextUp}</span>}
                 {state === 'won' && <span className="stage-tick" aria-hidden="true">✓</span>}
                 <span className="stage-label">
                   <b>{strings.stages[id]}</b>

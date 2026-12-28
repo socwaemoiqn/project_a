@@ -11,7 +11,7 @@ import { IdleSprite } from './IdleSprite';
 import { toneOf } from './SkillInfo';
 import { formatStat, nameOfOrigin } from './StatsDialog';
 import { formatStatChange, isGain } from './UpgradeCardBody';
-import { UpgradeIcon } from './upgradeIcons';
+import { StatIcon } from './upgradeIcons';
 
 interface CharacterSheetProps {
   strings: Strings;
@@ -43,7 +43,7 @@ export function CharacterSheet({ strings, character, progress, realm, shown, onS
           <h2>{strings.statGroups[id]}</h2>
           {stats.map((stat) => (
             <button key={stat} type="button" className="sheet-stat" data-stat={stat} aria-pressed={stat === shown} onClick={() => onShow(stat)}>
-              <i aria-hidden="true"><UpgradeIcon id={stat} /></i>
+              <i aria-hidden="true"><StatIcon id={stat} /></i>
               <span>{strings.passiveStats[stat]}</span>
               <b data-tone={toneAt(stat)}>{show(stat, values[stat])}</b>
             </button>
@@ -71,7 +71,7 @@ export function CharacterSheet({ strings, character, progress, realm, shown, onS
       </div>
       <aside className="stage-panel" aria-label={strings.passiveStats[shown]}>
         <div key={shown} className="stage-info">
-          <figure className="stage-hero sheet-icon"><UpgradeIcon id={shown} /></figure>
+          <figure className="stage-hero sheet-icon"><StatIcon id={shown} /></figure>
           <div>
             <h2>{strings.passiveStats[shown]}</h2>
             <p className="stage-lore">{strings.statLines[shown]}</p>

@@ -186,7 +186,7 @@ function RewardWheel({ slots, targets, beat }: Pick<Wheel, 'slots' | 'targets'> 
             key={index} className="chest-slot" data-kind={kindOf(choice)} data-won={won.includes(index)} data-landed={index === landed}
             style={{ '--slot': `${(index * 360) / slots.length}deg` } as React.CSSProperties}
           >
-            <span><UpgradeIcon id={choice.id} /></span>
+            <span><UpgradeIcon id={choice.id} isUltimate={isUltimateChoice(choice)} /></span>
           </span>
         ))}
       </div>

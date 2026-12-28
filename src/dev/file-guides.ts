@@ -707,9 +707,19 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/core/EventBus.ts', 'src/engine/sandbox/SandboxEngine.ts', 'src/data/locale.ts'],
   },
   'src/components/upgradeIcons.tsx': {
-    summary: 'Hình SVG của kỹ năng và tu vi, dùng chung cho HUD và bảng chọn.',
-    tweaks: ['Hình từng loại: PATHS.'],
+    summary: 'Icon vẽ của kỹ năng, tu vi và Thẻ Nghịch Thiên, và hình SVG nhỏ của các chỉ số.',
+    tweaks: ['Đổi icon: chép đè ảnh cùng mã trong public/assets/icons/.', 'Hình chỉ số: PATHS.'],
     related: ['src/components/BattleBar.tsx', 'src/components/ProgressHUD.tsx', 'src/components/LevelUpModal.tsx'],
+  },
+  'src/components/ArtIcon.tsx': {
+    summary: 'Một icon vẽ bọc trong thẻ SVG, để dùng lại quy tắc cỡ sẵn có của các hình SVG.',
+    tweaks: ['Cỡ icon ở từng chỗ: các dòng .art-icon ở cuối global.css.'],
+    related: ['src/data/icons.ts', 'src/components/upgradeIcons.tsx', 'src/components/actionIcons.tsx', 'src/styles/global.css'],
+  },
+  'src/data/icons.ts': {
+    summary: 'Đường dẫn ảnh icon vẽ trong public/assets/icons/, tên file trùng mã trong code.',
+    tweaks: ['Thư mục và đuôi ảnh: iconUrl.', 'Đổi một icon: chép đè ảnh cùng tên trong public/assets/icons/.'],
+    related: ['src/components/ArtIcon.tsx', 'src/engine/systems/ItemSystem.ts'],
   },
   'src/components/ActionPad.tsx': {
     summary: 'Các nút đánh, đỡ, lướt, chiêu riêng và hai chiêu mang theo cho cảm ứng, kèm vòng đếm hồi chiêu. Ghi thẳng vào InputManager. Trên máy tính thì ẩn.',
@@ -736,8 +746,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/core/InputManager.ts', 'src/components/actionIcons.tsx', 'src/components/upgradeIcons.tsx', 'src/styles/global.css'],
   },
   'src/components/actionIcons.tsx': {
-    summary: 'Hình SVG của đòn đánh, đỡ, lướt và các chiêu, dùng chung cho HUD mép dưới và cụm nút cảm ứng.',
-    tweaks: ['Hình từng nút: PATHS.'],
+    summary: 'Icon vẽ của đòn đánh, đỡ, lướt và các chiêu, dùng chung cho HUD mép dưới và cụm nút cảm ứng.',
+    tweaks: ['Đổi icon: chép đè ảnh cùng mã trong public/assets/icons/.', 'Chiêu Q theo skin và bản ngũ hành: Q_ICONS.'],
     related: ['src/components/BattleBar.tsx', 'src/components/ActionPad.tsx'],
   },
   'src/components/ElementBadge.tsx': {
@@ -1940,6 +1950,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   'scripts/music/render.ts': {
     summary: 'Chạy trong trình duyệt để tính bản nhạc theo từng đoạn, trộn, chỉnh độ to và nén thành AAC.',
     related: ['scripts/render-music.mjs', 'scripts/music/synth.ts'],
+  },
+  'scripts/check-icons.mjs': {
+    summary: 'Lệnh npm run check:icons: so kỹ năng, chiêu, thẻ và vật phẩm với ảnh trong public/assets/icons/, ghi bảng docs/icons.md và báo cái còn thiếu.',
+    tweaks: ['Thêm loại nội dung có icon: GROUPS.', 'Ảnh vẽ sẵn chưa dùng: STORED.'],
+    related: ['src/data/icons.ts'],
   },
   'scripts/check-dev-docs.mjs': {
     summary: 'Lệnh npm run check:docs: báo lỗi nếu tài liệu trang dev không khớp với code, hoặc version trong package.json không khớp mục đầu của CHANGELOG.md.',

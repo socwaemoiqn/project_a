@@ -2,6 +2,7 @@
  * @file Hình trang trí nhỏ của menu và hộp thoại: loa, cúp kỷ lục, ổ khoá, bản đồ, rương, sao tinh anh, mặt nạ boss, viên Linh Thạch, góc mây và hạt linh khí.
  * Chỉ vẽ bằng SVG và CSS, không có trạng thái. Dùng bởi `Dialog`, `GameHUD`, `MenuBackdrop`, `MenuScreens`, `StageBar`, `StageDialog`, `WorldMap` và `LoadingScreen`.
  */
+import { ArtIcon } from './ArtIcon';
 import type { CSSProperties } from 'react';
 
 /** Loa của nút bật và tắt tiếng. */
@@ -62,12 +63,7 @@ export const BossIcon = () => (
 );
 
 /** Viên Linh Thạch, đứng trước mọi số tiền. */
-export const StoneIcon = () => (
-  <svg className="icon stone-icon" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M12 2l7 6-3 13H8L5 8z" fill="#5fd6c4" />
-    <path d="M12 2l3.500 7L12 21 8.500 9z" fill="#c9fff4" />
-  </svg>
-);
+export const StoneIcon = () => <ArtIcon name="linh_thach" className="icon stone-icon" />;
 
 /** Góc mây xoắn của hộp thoại. Nét ngoài nằm trùng với viền trong của khung, nên hai đường không chồng lệch nhau. */
 function CloudCorner({ position }: { position: 'tl' | 'tr' | 'bl' | 'br' }) {

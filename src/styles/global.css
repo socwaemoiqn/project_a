@@ -7615,25 +7615,24 @@ li.battle-slot:not([data-skill]) {
   animation: draft-turn 80s linear infinite;
 }
 
-/* Huy hiệu hình thoi viền vàng, cùng dấu với các mục chọn được ở màn hình lớn. */
+/* Khung icon vuông bo góc viền theo màu thẻ: ảnh icon là ô vuông nên khung cũng vuông, giống ô trên thanh kỹ năng. */
 .draft-medal {
   position: relative;
   display: grid;
   place-items: center;
-  width: 60px;
-  height: 60px;
+  width: 68px;
+  height: 68px;
   color: var(--tier);
   background: linear-gradient(135deg, #1f4a48, #0a1b1d);
   border: 2px solid var(--tier);
   outline: 1px solid var(--gilt-soft);
   outline-offset: 4px;
-  transform: rotate(45deg);
+  border-radius: 14px;
 }
 
 .draft-medal svg {
   width: 38px;
   height: 38px;
-  transform: rotate(-45deg);
 }
 
 .draft-card strong {
@@ -7836,8 +7835,9 @@ li.battle-slot:not([data-skill]) {
   }
 
   .draft-medal {
-    width: 36px;
-    height: 36px;
+    width: 50px;
+    height: 50px;
+    border-radius: 11px;
   }
 
   .draft-medal svg {
@@ -7930,26 +7930,45 @@ li.battle-slot:not([data-skill]) {
   margin: -8px 0 14px;
 }
 
+/* Giãn cách các phần của bảng lên cấp cho thoáng. */
+.levelup .draft-cards { gap: 20px; }
+.levelup .five-elements { margin: 20px 0 8px; }
+.levelup .draft-footer { margin-top: 22px; }
+
 .levelup-owned li[data-kind='passive'] { --card: #b9cbc2; }
 .levelup-owned li[data-kind='skill'] { --card: #63dcff; }
 .levelup-owned li[data-kind='ultimate'] { --card: #ffd873; }
 
-/* Thẻ lên cấp có nhiều dòng hơn, nên màn thấp thì thu chữ. */
-@media (max-height: 720px) {
+/* Thẻ lên cấp có nhiều dòng hơn, nên màn thấp (kể cả cao 768) thì thu chữ và huy hiệu để bảng không phải cuộn. */
+@media (max-height: 860px) {
+  .levelup .draft-crest { width: 80px; height: 80px; }
+  .levelup .draft-crest .draft-array { inset: -5px; width: 90px; height: 90px; }
+  .levelup .draft-medal { width: 54px; height: 54px; }
+  .levelup.draft-panel { padding-block: 14px; }
+
   .levelup h1 {
     font-size: 26px;
   }
 
   .levelup .draft-hint {
-    margin: 4px 0 14px;
+    margin: 4px 0 16px;
   }
 
   .levelup .levelup-owned {
-    margin: 4px 0 8px;
+    margin: 8px 0 4px;
+  }
+
+  .levelup .five-elements {
+    margin: 16px 0 0;
+  }
+
+  .levelup .draft-footer {
+    margin-top: 16px;
   }
 
   .levelup-card.draft-card {
-    gap: 3px;
+    gap: 6px;
+    padding: 12px 12px 10px;
     font-size: 13px;
   }
 
@@ -7974,8 +7993,13 @@ li.battle-slot:not([data-skill]) {
 }
 
 /* Ngũ hành: hàng năm hệ ở bảng lên cấp và bảng chọn kỹ năng, và ô Q lúc đã đủ hệ. */
-.five-elements { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin: 6px 0; font-size: 13px; }
-.five-elements [data-missing] { opacity: 0.25; filter: grayscale(1); }
+.five-elements { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin: 12px 0 8px; font-size: 13px; }
+/* Dấu hệ vốn đặt tuyệt đối ở góc ô kỹ năng, ở đây phải dàn hàng thành năm huy hiệu riêng. */
+.five-elements > span:first-child { margin-right: 6px; font-weight: 700; color: #ffd978; }
+.five-elements .element-mark { position: static; width: 28px; height: 28px; background: color-mix(in srgb, var(--element) 24%, #06181a); border-width: 2px; box-shadow: 0 0 8px color-mix(in srgb, var(--element) 60%, transparent); }
+.five-elements .element-mark svg { width: 16px; height: 16px; fill: var(--element); }
+.five-elements [data-missing] .element-mark { opacity: 0.45; background: #06181a; border-style: dashed; box-shadow: none; }
+.five-elements small { margin-left: 6px; }
 .five-elements small { opacity: 0.8; }
 .five-elements[data-full] small { color: #ffe2a8; opacity: 1; }
 .five-complete { color: #ffe2a8; font-weight: 700; }
@@ -8001,4 +8025,29 @@ li.battle-slot:not([data-skill]) {
 /* Be Vietnam Pro rộng hơn font cũ: giữ nhãn biển nhỏ ở menu trên một dòng. */
 .menu-links button {
   white-space: nowrap;
+}
+
+/* Icon vẽ (ArtIcon): ảnh kín ô nên cần to hơn hình SVG một màu ở cùng chỗ. */
+.art-icon:not(.icon, .herb-icon) { border-radius: 18%; }
+.battle-slot > svg.art-icon { width: calc(100% - 6px); height: calc(100% - 6px); }
+.skill-slot > svg.art-icon { width: 34px; }
+.pad-button > svg.art-icon { width: 72%; }
+.loadout-tile svg.art-icon { width: 42px; height: 42px; }
+.skill-card > svg.art-icon:first-child { width: 46px; height: 46px; }
+.skill-inspector-icon svg.art-icon { width: 60px; height: 60px; }
+.levelup-card svg.art-icon { width: 76px; }
+.levelup-card.draft-card .draft-medal svg.art-icon, .draft-medal svg.art-icon { width: 100%; height: 100%; border-radius: inherit; }
+.chest-slot svg.art-icon { width: 84%; }
+.stats-list svg.art-icon { width: 30px; height: 30px; }
+.levelup-owned svg.art-icon { width: 26px; }
+.levelup-unlocked svg.art-icon { width: 34px; }
+.skill-unlock > svg.art-icon { width: 40px; }
+.skill-formula svg.art-icon { width: 20px; height: 20px; vertical-align: -5px; }
+.stage-skills svg.art-icon { width: 24px; height: 24px; }
+.reward-chips svg.art-icon { width: 24px; height: 24px; }
+/* Khoá thì ảnh mất màu, vì ảnh không đổi theo `fill` như hình SVG. */
+:is(.battle-slot, .skill-card, .loadout-tile, .pad-button, .stats-list li)[data-locked] .art-icon { filter: grayscale(1) brightness(0.55); }
+
+@media (max-width: 700px) {
+  .levelup-card svg.art-icon { width: 44px; }
 }
