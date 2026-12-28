@@ -2,6 +2,7 @@
  * @file Sát thương hai chiều giữa người chơi và bầy quái: tìm mục tiêu, gây sát thương, đẩy lùi, đỡ đòn, đổi giai đoạn.
  * Khắc chế và miễn nhiễm giữa các hệ chỉ tính ở `hurt` (elements.ts), đòn mang hệ thì để lại hiệu ứng bất lợi (afflictions.ts) và có thể gây phản ứng (`ElementReactions`). Mọi kỹ năng, chiêu và đạn đều đi qua `hurt`, `blast`, `pierce` hoặc `hitPlayer`. Ghi công vào `DamageLedger`, phát sự kiện qua `RunEvents`. Con có `contactDamage` bằng 0 thì chạm vào không mất máu.
  */
+import type { StatId } from '../../data/stats';
 import type * as THREE from 'three';
 import { AFFLICTIONS, ELEMENT_WORD_GAP, MAX_DAMAGE_TAKEN, WITHOUT_AFFLICTION, type ElementWord } from '../../data/afflictions';
 import { ANIMATION_TIMING } from '../../data/characterConfig';
@@ -82,6 +83,8 @@ export interface Strike {
 }
 
 export interface CombatContext {
+  /** Chỉ số của người chơi: chí mạng và khuếch đại cuối tính ở đây. */
+  stats: Readonly<Record<StatId, number>>;
   player: CharacterController;
   enemies: ObjectPool<Enemy>;
   /** Lưới chứa chỉ số trong `enemies.active`, do `SpawnSystem` dựng lại mỗi frame. */
@@ -133,6 +136,9 @@ function styleOf(style: ImpactStyle, order: number): HitStyle {
   return order < FULL_IMPACTS ? 'full' : 'light';
 }
 
+/** Dấu chí mạng: màu, cỡ số, và quãng nghỉ tối thiểu giữa hai dấu (giây). */
+const CRIT_MARK = { color: 0xff5fc8, scale: 1.6, gap: 0.12 } as const;
+
 /** Mọi va chạm gây sát thương giữa người chơi và các mục tiêu, theo cả hai chiều. */
 export class CombatSystem implements GameSystem {
   /** Số quái đã diệt trong ván này. */
@@ -153,6 +159,8 @@ export class CombatSystem implements GameSystem {
   private grace = 0;
   /** Còn chừng này giây mới báo miễn nhiễm tiếp. */
   private immuneWait = 0;
+  /** Còn chừng này giây mới đánh dấu chí mạng tiếp. */
+  private critWait = 0;
   /** Còn chừng này giây mới hiện tiếp mỗi loại chữ báo. */
   private readonly wordWait: Record<ElementWord, number> = { frozen: 0, toxicBlast: 0, shatter: 0 };
   private readonly reactions: ElementReactions;
@@ -177,6 +185,7 @@ export class CombatSystem implements GameSystem {
     this.targets.forEach((target) => target.update?.(dt));
     this.grace = Math.max(0, this.grace - dt);
     this.immuneWait = Math.max(0, this.immuneWait - dt);
+    this.critWait = Math.max(0, this.critWait - dt);
     this.reactions.beginFrame();
     const { wordWait } = this;
     wordWait.frozen = Math.max(0, wordWait.frozen - dt);
@@ -330,11 +339,18 @@ export class CombatSystem implements GameSystem {
     // Sát thương đã chốt, gồm cả nhịp cháy và độc, thì không nhân thêm lần nào nữa.
     const isScaled = enemy !== null && !hit.isFixed;
     const counter = isScaled && element ? counterOf(element, enemy.definition.elements) : 'none';
-    const damage = isScaled ? hit.damage * this.damageTakenBy(enemy) * COUNTER_DAMAGE[counter] : hit.damage;
+    let damage = isScaled ? hit.damage * this.damageTakenBy(enemy) * COUNTER_DAMAGE[counter] : hit.damage;
+    // Chí mạng và khuếch đại chỉ tính trên đòn gốc: cháy, độc và phản ứng đã lấy theo số này.
+    let isCrit = false;
+    if (isScaled && !hit.isLingering) {
+      const { critChance, critDamage, finalAmp } = this.context.stats;
+      isCrit = critChance > 0 && Math.random() < critChance;
+      damage *= (isCrit ? critDamage : 1) * (1 + finalAmp);
+    }
     if (!target.receiveHit(damage === hit.damage ? hit : this.scale(hit, damage))) return false;
     // Tính theo máu đã mất, nên phần dư của đòn kết liễu không được cộng. Phải cộng trước khi báo `enemy:killed`, vì diệt boss là chốt sổ.
     if (enemy && source) this.ledger.add(source, Math.max(0, hpBefore - enemy.currentHp));
-    if (!hit.isLingering) this.showHit(target, enemy, hit, damage, color, style, counter);
+    if (!hit.isLingering) this.showHit(target, enemy, hit, damage, color, style, counter, isCrit);
     if (enemy && !enemy.isAlive) this.onKill(enemy);
     else if (enemy && enemy.phaseIndex !== phaseBefore) this.onPhase(enemy);
     if (enemy && source && element && damage > 0 && !hit.isLingering && !hit.noAffliction) {
@@ -345,7 +361,7 @@ export class CombatSystem implements GameSystem {
   }
 
   /** Số, tia lửa và tia văng của một đòn vừa trúng. */
-  private showHit(target: CombatTarget, enemy: Enemy | null, hit: IncomingHit, damage: number, color: number, style: HitStyle, counter: Counter): void {
+  private showHit(target: CombatTarget, enemy: Enemy | null, hit: IncomingHit, damage: number, color: number, style: HitStyle, counter: Counter, isCrit: boolean): void {
     const { vfx, numbers } = this.context;
     // Con thân dài thì hiện ở đúng khúc vừa trúng.
     const { x, z } = enemy?.serpent?.hitPoint ?? target.position;
@@ -357,7 +373,13 @@ export class CombatSystem implements GameSystem {
     if (damage > 0) {
       const power = enemy && !enemy.isAlive ? 'kill' : style;
       vfx.hitSpray(x, z, target.radius, hit.directionX, hit.directionZ, enemy?.definition.color ?? color, power);
-      numbers.spawn(x, 1.75, z + 0.3, damage, COUNTER_COLORS[counter] ?? (isHeavy ? 0xffb52e : 0xffffff), isHeavy ? 1.35 : 1, style === 'auto');
+      // Chí mạng có dấu riêng (hồng, to hơn), và chỉ hiện dấu cách nhau một quãng để không rối mắt.
+      const isMarked = isCrit && this.critWait === 0;
+      if (isMarked) this.critWait = CRIT_MARK.gap;
+      numbers.spawn(
+        x, 1.75, z + 0.3, damage, isMarked ? CRIT_MARK.color : COUNTER_COLORS[counter] ?? (isHeavy ? 0xffb52e : 0xffffff),
+        isMarked ? CRIT_MARK.scale : isHeavy ? 1.35 : 1, style === 'auto' && !isMarked,
+      );
     }
   }
 
@@ -382,7 +404,7 @@ export class CombatSystem implements GameSystem {
 
   /** Về đầu ván. Mục tiêu lẻ vẫn được giữ. */
   reset(): void {
-    this.kills = this.grace = this.immuneWait = 0;
+    this.kills = this.grace = this.immuneWait = this.critWait = 0;
     this.wordWait.frozen = this.wordWait.toxicBlast = this.wordWait.shatter = 0;
     this.ledger.reset();
   }

@@ -594,6 +594,7 @@ export class RunFlow {
     stats.set('cultivation', cultivationModifiers(describeCultivation(save?.cultivation ?? 0)));
     const grade = save?.foundation ?? null;
     stats.set('foundation', foundationModifiers(grade));
+    player.rig.setAura(grade);
     upgrades.bonusRerolls = grade ? FOUNDATION[grade].bonus.rerolls : 0;
     player.refreshModifiers();
   }

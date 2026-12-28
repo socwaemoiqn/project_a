@@ -5,7 +5,7 @@
 import { FOUNDATION, type FoundationBonus, type FoundationGrade } from '../data/foundation';
 import type { Strings } from '../data/locale';
 
-export const STAT_ROWS = ['damage', 'maxHp', 'spirit', 'moveSpeed', 'cooldown', 'recovery', 'rerolls'] as const satisfies readonly (keyof FoundationBonus)[];
+export const STAT_ROWS = ['damage', 'maxHp', 'spirit', 'critChance', 'finalAmp', 'dodge', 'finalReduce', 'moveSpeed', 'cooldown', 'recovery', 'rerolls'] as const satisfies readonly (keyof FoundationBonus)[];
 
 export function formatBonus(grade: FoundationGrade, stat: keyof FoundationBonus): string {
   const value = FOUNDATION[grade].bonus[stat];

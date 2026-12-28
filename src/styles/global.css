@@ -3048,7 +3048,7 @@ dialog.dialog[data-full] {
 .foundation-grades .goods-slot {
   align-content: center;
   gap: 4px;
-  min-height: 116px;
+  min-height: 100px;
 }
 
 .foundation-grades .herb-icon {
@@ -3068,14 +3068,14 @@ dialog.dialog[data-full] {
 
 .foundation-table th {
   width: 150px;
-  padding: 6px 8px;
+  padding: 2px 8px;
   font-weight: 400;
   color: var(--muted);
   text-align: left;
 }
 
 .foundation-table td {
-  padding: 6px 8px;
+  padding: 2px 8px;
   text-align: center;
 }
 

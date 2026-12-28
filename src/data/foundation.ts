@@ -18,11 +18,21 @@ export interface FoundationBonus {
   cooldown: number;
   recovery: number;
   rerolls: number;
+  critChance: number;
+  dodge: number;
+  finalAmp: number;
+  finalReduce: number;
 }
 
-export const FOUNDATION: Readonly<Record<FoundationGrade, { herb: HerbGrade; color: number; bonus: Readonly<FoundationBonus> }>> = {
-  pham: { herb: 'pham', color: 0xd8e2d0, bonus: { damage: 0.06, maxHp: 0.06, spirit: 0.1, moveSpeed: 0, cooldown: 0, recovery: 0, rerolls: 0 } },
-  nhan: { herb: 'linh', color: 0x6fe0c8, bonus: { damage: 0.07, maxHp: 0.08, spirit: 0.15, moveSpeed: 0.03, cooldown: 0, recovery: 0, rerolls: 0 } },
-  dia: { herb: 'thuong', color: 0xb794ff, bonus: { damage: 0.08, maxHp: 0.1, spirit: 0.2, moveSpeed: 0.04, cooldown: -0.02, recovery: 0.1, rerolls: 1 } },
-  thien: { herb: 'tien', color: 0xffd76a, bonus: { damage: 0.09, maxHp: 0.12, spirit: 0.25, moveSpeed: 0.05, cooldown: -0.03, recovery: 0.15, rerolls: 1 } },
+export const FOUNDATION: Readonly<Record<FoundationGrade, {
+  herb: HerbGrade;
+  color: number;
+  /** Hào quang quanh người chơi: 0 không có, 1 nhẹ, 2 riêng của phẩm cao nhất. Hình ở src/engine/entities/FoundationAura.ts. */
+  aura: 0 | 1 | 2;
+  bonus: Readonly<FoundationBonus>;
+}>> = {
+  pham: { herb: 'pham', color: 0xd8e2d0, aura: 0, bonus: { damage: 0.06, maxHp: 0.06, spirit: 0.1, moveSpeed: 0, cooldown: 0, recovery: 0, rerolls: 0, critChance: 0, dodge: 0, finalAmp: 0, finalReduce: 0 } },
+  nhan: { herb: 'linh', color: 0x6fe0c8, aura: 0, bonus: { damage: 0.07, maxHp: 0.08, spirit: 0.15, moveSpeed: 0.03, cooldown: 0, recovery: 0, rerolls: 0, critChance: 0.03, dodge: 0, finalAmp: 0, finalReduce: 0 } },
+  dia: { herb: 'thuong', color: 0xb794ff, aura: 1, bonus: { damage: 0.08, maxHp: 0.1, spirit: 0.2, moveSpeed: 0.04, cooldown: -0.02, recovery: 0.1, rerolls: 1, critChance: 0.04, dodge: 0.03, finalAmp: 0, finalReduce: 0 } },
+  thien: { herb: 'tien', color: 0xffd76a, aura: 2, bonus: { damage: 0.09, maxHp: 0.12, spirit: 0.25, moveSpeed: 0.05, cooldown: -0.03, recovery: 0.15, rerolls: 1, critChance: 0.05, dodge: 0.05, finalAmp: 0.03, finalReduce: 0.03 } },
 };

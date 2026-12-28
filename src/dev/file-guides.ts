@@ -1594,6 +1594,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Chỉ số từng phẩm: FOUNDATION. Cảnh dài bao lâu: BREAKTHROUGH_SECONDS trong story.ts.'],
     related: ['src/engine/systems/Foundation.ts', 'src/data/tamMa.ts'],
   },
+  'src/engine/entities/FoundationAura.ts': {
+    summary: 'Hào quang Trúc Cơ quanh người chơi, vẽ bằng code: quầng trên sàn, vòng tia và đốm bay lên.',
+    tweaks: ['Đậm nhạt, số đốm: LEVELS. Màu và phẩm nào có: FOUNDATION trong foundation.ts.'],
+    related: ['src/data/foundation.ts', 'src/engine/character/ModularCharacterRig.ts'],
+  },
   'src/engine/systems/Foundation.ts': {
     summary: 'Luật đột phá: phẩm đạt được bây giờ, giao dịch trừ linh dược và đan, dòng chỉ số của phẩm.',
     related: ['src/data/foundation.ts', 'src/engine/core/deal.ts', 'src/engine/sandbox/RunFlow.ts'],

@@ -11,24 +11,28 @@ import type { PactId, PassiveId } from './upgrades';
  * `recovery` làm hiệu ứng hết nhanh hơn: thời gian nhân với 1 / (1 + chỉ số).
  * `spirit` là tốc độ hồi linh lực, dùng cho lướt né và đỡ đòn.
  */
-export type StatId = 'damage' | 'moveSpeed' | 'maxHp' | 'magnet' | 'cooldown' | 'regen' | 'resist' | 'recovery' | 'spirit';
+export type StatId = 'damage' | 'moveSpeed' | 'maxHp' | 'magnet' | 'cooldown' | 'regen' | 'resist' | 'recovery' | 'spirit'
+  | 'critChance' | 'critDamage' | 'finalAmp' | 'dodge' | 'finalReduce';
 
-export const STAT_IDS: readonly StatId[] = ['damage', 'moveSpeed', 'maxHp', 'magnet', 'cooldown', 'regen', 'resist', 'recovery', 'spirit'];
+export const STAT_IDS: readonly StatId[] = ['damage', 'moveSpeed', 'maxHp', 'magnet', 'cooldown', 'regen', 'resist', 'recovery', 'spirit', 'critChance', 'critDamage', 'finalAmp', 'dodge', 'finalReduce'];
 
 /** Giá trị khi chưa có nguồn nào. Gốc 1 là hệ số nhân, gốc 0 là phần trăm cộng thêm. */
 export const STAT_BASE: Readonly<Record<StatId, number>> = {
   damage: 1, moveSpeed: 1, maxHp: 1, magnet: 1, cooldown: 1, regen: 1, resist: 0, recovery: 0, spirit: 1,
+  critChance: 0, critDamage: 1.5, finalAmp: 0, dodge: 0, finalReduce: 0,
 };
 
 /** Không vượt quá mức này, dù cộng bao nhiêu nguồn. */
-export const STAT_CAPS: Readonly<Partial<Record<StatId, number>>> = { resist: 0.5, recovery: 1 };
+export const STAT_CAPS: Readonly<Partial<Record<StatId, number>>> = {
+  resist: 0.5, recovery: 1, critChance: 0.4, critDamage: 3, finalAmp: 0.2, dodge: 0.3, finalReduce: 0.5,
+};
 
 export type StatGroupId = 'attack' | 'defence' | 'utility';
 
 /** Các nhóm ở trang Chỉ số của bảng Nhân vật, và nhóm đứng bên nào của nhân vật. Mỗi chỉ số thuộc đúng một nhóm. */
 export const STAT_GROUPS: readonly { id: StatGroupId; side: 'left' | 'right'; stats: readonly StatId[] }[] = [
-  { id: 'attack', side: 'left', stats: ['damage', 'cooldown'] },
-  { id: 'defence', side: 'right', stats: ['maxHp', 'regen', 'spirit', 'resist', 'recovery'] },
+  { id: 'attack', side: 'left', stats: ['damage', 'critChance', 'critDamage', 'finalAmp', 'cooldown'] },
+  { id: 'defence', side: 'right', stats: ['maxHp', 'regen', 'spirit', 'dodge', 'finalReduce', 'resist', 'recovery'] },
   { id: 'utility', side: 'right', stats: ['moveSpeed', 'magnet'] },
 ];
 
