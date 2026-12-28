@@ -14,8 +14,9 @@ export interface FileGuide {
 /** Mô tả từng file, hiện ở trang `#/dev`. Cập nhật theo skill `dev-docs-sync`. */
 export const GUIDES: Readonly<Record<string, FileGuide>> = {
   'src/main.tsx': {
-    summary: 'Điểm vào của ứng dụng. Mở game, hoặc mở trang dev khi địa chỉ bắt đầu bằng #/dev, cả trên host.',
-    related: ['src/App.tsx', 'src/dev/DevPage.tsx'],
+    summary: 'Điểm vào của ứng dụng. Mở game, hoặc mở trang dev khi địa chỉ bắt đầu bằng #/dev, cả trên host. Nạp font tự host (Philosopher, Be Vietnam Pro).',
+    tweaks: ['Thêm hoặc bớt độ đậm, subset của font: các dòng import @fontsource ở đầu file, theo skill ui-fonts.'],
+    related: ['src/App.tsx', 'src/dev/DevPage.tsx', 'src/styles/global.css'],
   },
   'src/App.tsx': {
     summary: 'Lắp ráp giao diện game: tạo EventBus, giữ giai đoạn của ván (menu, đang chơi, kết quả), và nối InputManager với điều khiển cảm ứng.',
@@ -1782,7 +1783,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
 
   'src/styles/global.css': {
     summary: 'Kiểu dáng của toàn bộ giao diện game.',
-    tweaks: ['Màu và khoảng cách chung: các biến ở :root.', 'Màu từng trạng thái: các quy tắc [data-state].'],
+    tweaks: ['Màu và khoảng cách chung: các biến ở :root.', 'Font: --font-display, --font-body ở :root và khối "Kiểu chữ theo vai trò" cuối file.', 'Màu từng trạng thái: các quy tắc [data-state].'],
     related: ['src/components/GameHUD.tsx', 'src/components/ActionPad.tsx'],
   },
 
