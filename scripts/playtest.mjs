@@ -71,7 +71,7 @@ async function openGame(page) {
   });
   await page.waitForFunction(() => window.engine);
   // Bảng Cơ Duyên dừng game theo thời gian của màn, nên chỉ bài về nó mới bật.
-  await page.evaluate(() => { engine.boons.isEnabled = false; engine.run.isPearlEnabled = false; });
+  await page.evaluate(() => { engine.boons.isEnabled = false; engine.encounters.isEnabled = false; engine.run.isPearlEnabled = false; });
   // Menu đã vẽ trước lúc vá, nên cho nó vẽ lại theo luật vừa đổi.
   await page.evaluate(() => { engine.run.emitSave(); });
 }
@@ -6070,6 +6070,62 @@ test('Thiên Nghịch Châu: ngã lần đầu được quay ngược, có giá 
   await die();
   await page.locator('.pearl-actions button:not(.primary):not([aria-disabled="true"])').click();
   assert.deepEqual(await look(page, () => [engine.run.outcome, engine.run.summary.usedPearl, engine.run.summary.stones.earned]), ['GAME_OVER', false, 100]);
+});
+
+test('Sự kiện giữa trận: linh thú và rương phong ấn ra theo lịch, thưởng đúng, né hoàn hảo làm quái chậm', async (page) => {
+  await start(page);
+  await page.evaluate(() => { engine.player.isImmortal = true; engine.spawner.setEnabled(false); engine.encounters.isEnabled = true; });
+  const run = await page.evaluate(() => {
+    const { encounters, difficulty, player, chests, combat, run, dodges, horde, bus } = engine;
+    const events = [];
+    bus.on('encounter:change', (next) => { if (next) events.push(`${next.id}:${next.state}`); });
+    const frame = { isRunning: true, billboard: engine.view.camera.quaternion };
+    encounters.update(1 / 60, frame);
+    const plan = encounters.plan.map(({ id }) => id).sort();
+    const early = encounters.target;
+    // Linh thú: ra đúng mốc, chạy ra xa, hạ thì rơi rương.
+    encounters.force('treasureBeast');
+    const beast = encounters.beast;
+    const distance = () => Math.hypot(beast.position.x - player.position.x, beast.position.z - player.position.z);
+    const near = distance();
+    for (let i = 0; i < 60; i++) encounters.update(1 / 60, frame);
+    const fled = distance() > near;
+    const isFound = combat.findNearest(player.position.x, player.position.z, 40) === beast;
+    combat.hurt(beast, { damage: 1e6, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash');
+    encounters.update(1 / 60, frame);
+    const dropped = chests.active.length;
+    chests.reset();
+    // Rương phong ấn: ngoài vòng thì không đếm, đứng đủ lâu thì được Linh Thạch.
+    encounters.force('sealedChest');
+    const spot = encounters.target.clone();
+    player.position.set(spot.x + 5, 0, spot.z);
+    for (let i = 0; i < 120; i++) encounters.update(1 / 60, frame);
+    const outside = encounters.status.progress;
+    player.position.copy(spot);
+    const stones = run.earned;
+    for (let i = 0; i < 16 * 60; i++) encounters.update(1 / 60, frame);
+    const reward = run.earned - stones;
+    // Hết giờ mà chưa hạ thì linh thú trốn mất.
+    encounters.force('treasureBeast');
+    for (let i = 0; i < 26 * 60; i++) encounters.update(1 / 60, frame);
+    // Né hoàn hảo: chỉ đòn lao, đạn trúng lúc đang lướt mới tính, và có hồi.
+    player.startDash();
+    const hit = { damage: 5, knockback: 0, directionX: 1, directionZ: 0 };
+    player.receiveHit(hit);
+    const contact = horde.dodgePace;
+    player.receiveHit({ ...hit, isDodgeable: true });
+    const dodged = [horde.paceOf('minion', false), horde.paceOf('boss', false), horde.paceOf('minion', true)];
+    const again = dodges.trigger();
+    for (let i = 0; i < 90; i++) dodges.update(1 / 60);
+    return { plan, early, fled, isFound, dropped, outside, reward, events, contact, dodged, again, after: horde.dodgePace };
+  });
+  assert.deepEqual(run, {
+    plan: ['sealedChest', 'treasureBeast'], early: null, fled: true, isFound: true, dropped: 1, outside: 0, reward: run.reward,
+    events: ['treasureBeast:active', 'treasureBeast:done', 'sealedChest:active', 'sealedChest:done', 'treasureBeast:active', 'treasureBeast:failed'],
+    contact: 1, dodged: [0.35, 1, 1], again: false, after: 1,
+  });
+  assert.ok(run.reward > 0, `thưởng ${run.reward}`);
+  await page.waitForSelector('.encounter[data-state="failed"]');
 });
 
 const startedAt = performance.now();

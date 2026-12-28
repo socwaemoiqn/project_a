@@ -1,5 +1,5 @@
 /**
- * @file Luồng của một ván: menu, thôn, chơi, tạm dừng, chọn thẻ lên cấp, mở rương, chọn thẻ Cơ Duyên, thắng, thua, kỷ lục, Linh Thạch, mốc mở kỹ năng, linh dược rơi từ boss, Thiên Nghịch Châu và chơi lại.
+ * @file Luồng của một ván: menu, thôn, chơi, tạm dừng, chọn thẻ lên cấp, mở rương, chọn thẻ Cơ Duyên, thắng, thua, kỷ lục, Linh Thạch, mốc mở kỹ năng, linh dược rơi từ boss, Thiên Nghịch Châu và chơi lại. Ván nào tự có sự kiện giữa trận (`hasEncounters`) cũng quyết ở đây.
  * Cũng giữ việc ghép linh dược, mua Trúc Cơ Đan ở thôn, bộ kỹ năng mang theo (ải Luyện tập và Phòng thử có bộ riêng) và việc tu luyện ở thôn. Ván Tâm ma (`startDuel`) không có thẻ, XP, Cơ Duyên, kỹ năng thường và không ghi kỷ lục. Trận đi từ cảnh độ kiếp mà thắng thì lưu phẩm cao nhất.
  * Lần ngã đầu của ván, nếu đã mở Thiên Nghịch Châu, game dừng chờ người chơi chọn; dùng châu thì Linh Thạch và tỉ lệ rơi đồ giảm, không tính kỷ lục nhưng vẫn mở ải và kỹ năng.
  * `SandboxEngine` gọi theo lệnh từ UI và hỏi `isFrozen` để dừng mô phỏng. Báo ra UI qua `EventBus`, lưu kỷ lục qua `SaveStore`.
@@ -199,6 +199,14 @@ export class RunFlow {
   }
   get isTesting(): boolean {
     return this.testLoadout !== null;
+  }
+  /** Ván này tự ra sự kiện giữa trận: không phải Luyện tập, Phòng thử hay Tâm ma. */
+  get hasEncounters(): boolean {
+    return !this.isPractice && !this.isTesting && !this.dueling;
+  }
+  /** Linh Thạch thưởng thêm trong ván, như rương phong ấn. Cùng số phận với tiền nhặt từ quái. */
+  addStones(amount: number): void {
+    if (this.isRunning) this.earned += amount;
   }
   /** Đang ở trong ải Luyện tập. Ở menu và ở thôn thì không, dù ải đó đang được chọn. */
   private get isPractice(): boolean {

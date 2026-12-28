@@ -132,6 +132,11 @@ body,
   background: #5fe0b0;
 }
 
+.enemy-arrow[data-mark='encounter'] {
+  background: #f4eaff;
+  filter: drop-shadow(0 0 6px #b98cff);
+}
+
 .wave-banner {
   position: absolute;
   top: 20%;
@@ -487,6 +492,7 @@ body,
 .skill-title,
 .boss-bar,
 .levelup,
+.encounter,
 .jade-panel {
   --text: #f6efda;
   --muted: #cfc6a6;
@@ -1189,6 +1195,11 @@ svg.skill-badge {
   text-shadow: 0 0 9px rgb(90 180 255 / 85%), 0 1px 0 #0d2a40, 0 0 3px #0d2a40, 0 0 3px #0d2a40;
   transform: translate(-50%, -100%);
   animation: skill-title 0.9s ease-out forwards;
+}
+
+.element-word[data-word='perfectDodge'] {
+  color: #eafcff;
+  font-size: 22px;
 }
 
 .element-word[data-word='toxicBlast'] {
@@ -8260,4 +8271,94 @@ li.battle-slot:not([data-skill]) {
 
 @media (max-width: 700px) {
   .levelup-card svg.art-icon { width: 44px; }
+}
+
+/* Sự kiện giữa trận: bảng nhỏ dưới thanh tiến trình màn. */
+.encounter {
+  position: fixed;
+  /* `zoom` phóng cả `top`, nên khoảng cách này đi theo cỡ HUD. */
+  top: 84px;
+  left: 50%;
+  z-index: 2;
+  width: 320px;
+  padding: 7px 16px 9px;
+  zoom: var(--hud-scale, 1);
+  color: var(--text);
+  text-align: center;
+  background: linear-gradient(#1a3f3e, #0f2829);
+  border: 2px solid var(--gilt);
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 45%);
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: encounter-in 0.35s cubic-bezier(.22, .8, .24, 1);
+}
+
+.encounter p {
+  margin: 0;
+}
+
+.encounter-name {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.encounter-name b {
+  min-width: 3ch;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.encounter-rule {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.encounter-progress,
+.encounter-time {
+  overflow: hidden;
+  height: 8px;
+  margin-top: 6px;
+  background: var(--pill);
+  border: 1px solid var(--gilt-soft);
+  border-radius: 999px;
+}
+
+.encounter-time {
+  height: 3px;
+  margin-top: 3px;
+  border: 0;
+}
+
+.encounter-progress div,
+.encounter-time div {
+  height: 100%;
+  background: linear-gradient(90deg, #c9a552, #f0c763);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.encounter-time div {
+  background: var(--jade);
+  transform: none;
+}
+
+.encounter[data-state='failed'] {
+  filter: grayscale(0.7);
+}
+
+@keyframes encounter-in {
+  from { opacity: 0; transform: translate(-50%, -12px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .encounter {
+    animation: none;
+  }
 }

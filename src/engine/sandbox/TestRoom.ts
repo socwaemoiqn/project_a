@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { CHAMPION_IDS, type ChampionId } from '../../data/champions';
 import type { PresetId } from '../../data/characterConfig';
+import type { EncounterId } from '../../data/encounters';
 import { ENEMIES, HORDE, type BossId, type EnemyId } from '../../data/enemies';
 import { SKILL_IDS, SKILLS, type SkillId, type SpecialLoadout } from '../../data/skills';
 import type { StageId } from '../../data/stages';
@@ -18,6 +19,7 @@ import type { BossSystem } from '../systems/BossSystem';
 import type { BoonSystem } from '../systems/BoonSystem';
 import type { CombatSystem } from '../systems/CombatSystem';
 import type { DifficultySystem } from '../systems/DifficultySystem';
+import type { EncounterSystem } from '../systems/EncounterSystem';
 import type { SkillSystem } from '../systems/SkillSystem';
 import type { SpawnSystem } from '../systems/SpawnSystem';
 import type { UpgradeSystem } from '../systems/UpgradeSystem';
@@ -48,6 +50,8 @@ export interface TestSetup extends TestRules {
   hasBoon?: boolean | 'immortal';
   /** Cho mượn Thiên Nghịch Châu để thử bảng lúc ngã xuống. */
   hasPearl?: true;
+  /** Cho ra ngay sự kiện giữa trận này khi vào. */
+  encounter?: EncounterId;
   stage: StageId;
   /** Vào thẳng trận Tâm ma. Luật của trận đó, nên các trường còn lại không có tác dụng và không có bảng Phòng thử. */
   isDuel?: true;
@@ -72,6 +76,7 @@ export interface TestRoomContext {
   skills: SkillSystem;
   upgrades: UpgradeSystem;
   boons: BoonSystem;
+  encounters: EncounterSystem;
   difficulty: DifficultySystem;
   /** Vào ải, qua màn hình loading nếu cần, và không chiếu phim. */
   travel(destination: Destination): void;
@@ -188,6 +193,7 @@ export class TestRoom {
     this.applySkills();
     for (const group of this.setup.groups) this.place(group);
     if (this.setup.hasPearl) this.context.run.grantPearl();
+    if (this.setup.encounter) this.context.encounters.force(this.setup.encounter);
     if (this.setup.hasBoon) this.context.boons.force(this.setup.hasBoon === 'immortal' ? 'immortal' : null);
   }
 

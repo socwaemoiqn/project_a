@@ -1,5 +1,5 @@
 /**
- * @file Gom quái ngoài khung hình theo tám hướng quanh người chơi, và tìm hướng của tinh anh, rương gần nhất.
+ * @file Gom quái ngoài khung hình theo tám hướng quanh người chơi, và tìm hướng của tinh anh, rương gần nhất và sự kiện giữa trận.
  * `SandboxEngine` gọi theo nhịp telemetry và phát sự kiện `indicators`; `CombatOverlay` vẽ mũi tên.
  */
 import * as THREE from 'three';
@@ -20,6 +20,8 @@ export interface Indicators {
   /** Góc tới tinh anh và rương gần nhất đang ở ngoài khung hình. NaN là không có. */
   championAngle: number;
   chestAngle: number;
+  /** Góc tới sự kiện giữa trận đang ở ngoài khung hình. NaN là không có. */
+  eventAngle: number;
 }
 
 /** Gom quái ngoài khung hình theo hướng, để UI vẽ mũi tên. Gọi theo nhịp telemetry, không phải mỗi frame. */
@@ -29,12 +31,17 @@ export class OffscreenTracker {
     counts: new Uint16Array(INDICATOR_SECTORS),
     championAngle: NaN,
     chestAngle: NaN,
+    eventAngle: NaN,
   };
   private readonly probe = new THREE.Vector3();
 
-  /** @param chests các rương chưa mở */
+  /**
+   * @param chests các rương chưa mở
+   * @param target chỗ của sự kiện đang chạy, null là không có
+   */
   update(
     enemies: ObjectPool<Enemy>, chests: readonly { position: THREE.Vector3 }[], center: THREE.Vector3, camera: THREE.PerspectiveCamera, fogFar: number,
+    target: THREE.Vector3 | null = null,
   ): Indicators {
     const { angles, counts } = this.indicators;
     const { active } = enemies;
@@ -43,6 +50,7 @@ export class OffscreenTracker {
     counts.fill(0);
     let nearest = Infinity;
     this.indicators.championAngle = this.indicators.chestAngle = NaN;
+    this.indicators.eventAngle = target && !this.isVisible(target, camera, fogFar) ? Math.atan2(target.z - center.z, target.x - center.x) : NaN;
     for (const { position } of chests) {
       const distance = position.distanceToSquared(center);
       if (distance >= nearest || this.isVisible(position, camera, fogFar)) continue;

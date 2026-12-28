@@ -11,6 +11,8 @@ import type { Indicators } from '../systems/OffscreenTracker';
 import type { CharacterState, CharacterSubState, PresetId, TriggerAction } from '../../data/characterConfig';
 import type { AfflictionKind, ElementWord } from '../../data/afflictions';
 import type { ChampionId } from '../../data/champions';
+import type { EncounterId } from '../../data/encounters';
+import type { EncounterStatus } from '../systems/EncounterSystem';
 import type { BoonId } from '../../data/boons';
 import type { ChestCue } from '../../data/chests';
 import type { DamageElement } from '../../data/elements';
@@ -177,6 +179,12 @@ export interface EngineEvents {
   'chest:change': ChestOpening | null;
   /** Tinh anh vừa ra. */
   'champion:appeared': { id: ChampionId };
+  /** Sự kiện giữa trận vừa bắt đầu, xong hoặc lỡ. `stones` là Linh Thạch thưởng. Null là bị dọn đi, không báo gì. */
+  'encounter:change': { id: EncounterId; state: 'active' | 'done' | 'failed'; stones?: number } | null;
+  /** Liên tục, theo nhịp telemetry, chỉ gửi khi có sự kiện đang chạy. */
+  'encounter:tick': Readonly<EncounterStatus>;
+  /** Vừa né hoàn hảo. `x`, `y` là chỗ trên đầu nhân vật, 0..1 của khung hình. */
+  'dodge:perfect': { x: number; y: number };
   'pause:change': { isPaused: boolean };
   /** `summary` chỉ khác null ở `VICTORY` và `GAME_OVER`. `stage` là màn đang chơi, hoặc màn vừa chơi khi ở menu. `isStory` là đang chơi cốt truyện: ở thôn, hoặc trong ván đi từ thôn. */
   'flow:change': { phase: FlowPhase; stage: StageId; summary: RunSummary | null; isStory: boolean; isDuel: boolean };

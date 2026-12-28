@@ -4,6 +4,14 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.140.0 - 2026-12-29 00:24 - Sự kiện giữa trận và né hoàn hảo
+
+- [Tính năng] Mỗi trận ở ba ải có hai sự kiện bất ngờ, có bảng nhỏ báo tên, luật, đồng hồ đếm và mũi tên chỉ hướng.
+- [Tính năng] Linh thú ôm bảo vật: nó bỏ chạy, hạ kịp trong 25 giây thì rơi một rương.
+- [Tính năng] Rương phong ấn: đứng trong vòng đủ 15 giây thì nhận Linh Thạch.
+- [Tính năng] Né hoàn hảo: lướt đúng lúc đòn lao hoặc đạn chạm tới thì quái thường chậm lại một nhịp, 4 giây mới tính lại.
+- [Công cụ dev] Phòng thử có thêm ba tình huống: linh-thu, ruong-phong-an, ne-hoan-hao. Thêm bài chơi thử cho sự kiện.
+
 ## 0.139.1 - 2026-12-28 23:45 - Tranh thật cho phim viên châu
 
 - [Giao diện] Năm cảnh của phim "Viên châu trong hang sói" đã có tranh riêng, thay ảnh tạm.
