@@ -1083,6 +1083,26 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Ra lúc nào, con nào: champions trong STAGES.', 'Máu và đòn đánh: champions.json.'],
     related: ['src/data/stages.ts', 'src/data/champions.ts', 'src/engine/systems/SpawnSystem.ts', 'src/engine/systems/ChestSystem.ts'],
   },
+  'src/data/pearl.ts': {
+    summary: 'Thiên Nghịch Châu: số liệu quay ngược thời gian lúc ngã xuống và cái giá phải trả.',
+    tweaks: ['Quay về bao xa, máu có lại, bất tử, đẩy lùi: PEARL.rewind, hpRatio, guard, push.', 'Phạt Linh Thạch và tỉ lệ rơi đồ: PEARL.price.'],
+    related: ['src/engine/systems/PearlSystem.ts', 'src/engine/sandbox/RunFlow.ts', 'src/components/PearlModal.tsx'],
+  },
+  'src/engine/systems/PearlSystem.ts': {
+    summary: 'Ghi chỗ đứng gần đây của người chơi và quay ngược về đó khi dùng Thiên Nghịch Châu.',
+    tweaks: ['Hiệu ứng lúc quay ngược: rewind.', 'Số liệu ở pearl.ts.'],
+    related: ['src/data/pearl.ts', 'src/engine/sandbox/RunFlow.ts', 'src/engine/character/CharacterController.ts'],
+  },
+  'src/components/PearlModal.tsx': {
+    summary: 'Bảng hỏi có dùng Thiên Nghịch Châu không, hiện lúc ngã xuống.',
+    tweaks: ['Bao lâu nút mới nhận: INPUT_DELAY.', 'Màu và cỡ: các class .pearl-* trong global.css.'],
+    related: ['src/data/pearl.ts', 'src/components/PearlOrb.tsx', 'src/styles/global.css'],
+  },
+  'src/components/PearlOrb.tsx': {
+    summary: 'Hình Thiên Nghịch Châu vẽ bằng SVG.',
+    tweaks: ['Hoa văn và vệt xoáy: các path trong SVG; màu ở .pearl-* trong global.css.'],
+    related: ['src/components/PearlModal.tsx', 'src/components/BattleBar.tsx'],
+  },
   'src/engine/systems/ChestSystem.ts': {
     summary: 'Rương trên sân: tinh anh chết thì rơi, nằm chờ tới khi người chơi chạm vào.',
     tweaks: ['Hình rương trên sân: ART, PALETTE.', 'Bậc và tỉ lệ không nằm ở đây mà ở chests.ts.'],

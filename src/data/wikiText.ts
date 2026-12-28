@@ -120,6 +120,7 @@ export const WIKI_VI: WikiStrings = {
     { title: 'Vòng vàng là đỡ', text: 'Đòn này không né được. Bấm đỡ đúng lúc vòng vàng khít vào chân.' },
     { title: 'Lướt né', text: 'Trong lúc lướt bạn bất tử. Lướt và đỡ dùng chung linh lực, ngừng một lúc thì tự hồi.' },
     { title: 'Đỡ hoàn hảo', text: 'Đỡ đúng lúc đòn tới thì không mất máu, yêu ma choáng và đạn bay ngược lại.' },
+    { title: 'Thiên Nghịch Châu', text: 'Mở khi thắng ải đầu. Ngã xuống lần đầu trong ván thì được quay ngược thời gian, đổi lại mất Linh Thạch, tỉ lệ rơi đồ và kỷ lục.' },
   ],
   cardsTitle: 'Chọn thẻ',
   cards: [
@@ -228,6 +229,7 @@ export const WIKI_EN: WikiStrings = {
     { title: 'Gold means block', text: 'This hit cannot be dodged. Block as the gold ring closes on your feet.' },
     { title: 'Dash', text: 'You are untouchable while dashing. Dash and block share spirit, which recovers when you rest.' },
     { title: 'Perfect block', text: 'Block right on impact to take no damage, stun the foe and reflect bullets.' },
+    { title: 'Heaven-Defying Pearl', text: 'Unlocks after your first stage win. The first time you fall in a run you may rewind time, at a cost to Spirit Stones, drop rates and records.' },
   ],
   cardsTitle: 'Choosing cards',
   cards: [

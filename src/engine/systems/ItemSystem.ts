@@ -1,6 +1,7 @@
 /**
  * @file Vật phẩm hiếm trên sân: rơi khi quái chết, nằm chờ và biến mất khi người chơi đi tới nhặt.
  * Hình là ảnh icon của vật phẩm; ảnh chưa tải xong hoặc thiếu thì hiện hình pixel vẽ sẵn ở đây.
+ * Ván đã dùng Thiên Nghịch Châu thì tỉ lệ rơi giảm qua `dropScale`.
  * Nghe `enemy:killed`, phát `item:used`. Tác dụng ở ItemEffects.ts, số liệu ở src/data/items.ts.
  * `reset` xoá cả hình, vì ở thôn `update` không chạy để vẽ lại.
  */
@@ -25,6 +26,8 @@ interface Item extends Poolable {
 export interface ItemContext extends ItemEffectContext {
   arena: ArenaBuilder;
   events: RunEvents;
+  /** Hệ số nhân vào tỉ lệ rơi, 1 là bình thường. */
+  dropScale(): number;
 }
 
 const POP_TIME = 0.4;
@@ -124,7 +127,7 @@ export class ItemSystem implements GameSystem {
   /** Gọi mỗi khi diệt một con quái. Mỗi con rơi nhiều nhất một vật phẩm. */
   roll(x: number, z: number): void {
     for (const id of ITEM_IDS) {
-      if (this.cooldowns[id] > 0 || Math.random() >= ITEMS[id].dropChance) continue;
+      if (this.cooldowns[id] > 0 || Math.random() >= ITEMS[id].dropChance * this.context.dropScale()) continue;
       const item = this.items.acquire();
       if (!item) return;
       this.cooldowns[id] = ITEMS[id].dropCooldown;

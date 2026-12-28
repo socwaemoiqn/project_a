@@ -1,6 +1,6 @@
 /**
  * @file Nơi lắp ráp engine: tạo renderer, nhân vật và mọi hệ thống, giữ vòng lặp khung hình duy nhất, nối `EventBus` với `RunEvents`.
- * `GameCanvas` tạo và dispose lớp này. Hệ thống gameplay mới thêm vào danh sách `systems`. Trận Tâm ma do `DuelSystem` và `RunFlow.startDuel` lo, cảnh độ kiếp do `TribulationRite`.
+ * `GameCanvas` tạo và dispose lớp này. Hệ thống gameplay mới thêm vào danh sách `systems`. Trận Tâm ma do `DuelSystem` và `RunFlow.startDuel` lo, cảnh độ kiếp do `TribulationRite`. Ngã xuống mà còn Thiên Nghịch Châu thì chờ `cmd:pearl` rồi mới quay ngược (`PearlSystem`) hoặc cho thua.
  */
 import * as THREE from 'three';
 import type { AfflictionKind, ElementWord } from '../../data/afflictions';
@@ -73,6 +73,7 @@ import { SerpentBossSystem } from '../systems/SerpentBossSystem';
 import { SkillSystem } from '../systems/SkillSystem';
 import { FiveElementsSystem } from '../systems/FiveElementsSystem';
 import { SkinSkillSystem } from '../systems/SkinSkillSystem';
+import { PearlSystem } from '../systems/PearlSystem';
 import { ArenaBuilder } from './ArenaBuilder';
 import { BossIntro } from './BossIntro';
 import { CameraRig } from './CameraRig';
@@ -170,6 +171,7 @@ export class SandboxEngine {
   private readonly hazards: HazardSystem;
   private readonly pickups: PickupSystem;
   private readonly items: ItemSystem;
+  private readonly pearl: PearlSystem;
   private readonly actions: PlayerActions;
   private readonly run: RunFlow;
   private readonly loading: LoadingFlow;
@@ -313,7 +315,7 @@ export class SandboxEngine {
       dropOrb: (x, z, xp) => this.pickups.drop(x, z, xp),
       hazards: () => this.hazards,
     });
-    this.items = new ItemSystem({ player, arena, pickups: this.pickups, vfx, numbers, events });
+    this.items = new ItemSystem({ player, arena, pickups: this.pickups, vfx, numbers, events, dropScale: () => this.run.dropScale });
     this.combat = new CombatSystem({ stats, player, enemies, grid, vfx, numbers, events, horde, environment: this.environment, onImmune: (_, element) => bus.emit('boss:immune', { element }), onElementWord: (enemy, word) => this.showElementWord(enemy, word) });
     this.hazards = new HazardSystem({ player, combat: this.combat, vfx, numbers, shake, playSound: (name) => audio.play(name) });
     this.skills = new SkillSystem({
@@ -458,10 +460,11 @@ export class SandboxEngine {
       onLoaded: () => this.graphics.compile(this.scene, camera),
     });
     this.boons = new BoonSystem({ player, difficulty, stats: this.statSheet, attacks: this.boonAttacks, summonChampion: () => this.champions.summonExtra() });
+    this.pearl = new PearlSystem({ player, enemies, bullets: this.bullets, vfx });
     this.systems = [
       // Đứng đầu: về đầu ván thì điểm thẻ phải về 0 trước khi `SpawnSystem` chốt lại độ khó.
       this.boons, this.barrier, this.spawner, this.duel, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.mimicArts, this.serpent, frenzy, this.tribulation, this.bullets, this.combat, new AfflictionSystem(enemies, this.combat), this.actions, this.boonAttacks,
-      this.skills, this.fiveElements, this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.spells, this.environment, this.hazards, this.pickups, this.items, this.chests,
+      this.skills, this.fiveElements, this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.spells, this.environment, this.hazards, this.pickups, this.items, this.chests, this.pearl,
     ];
     this.intro = new BossIntro(bus, () => this.input.clearPresses());
     this.run = new RunFlow({
@@ -634,6 +637,7 @@ export class SandboxEngine {
         if (this.run.isOpeningChest) this.audio.playChest(cue);
       }),
       bus.on('cmd:chest-close', () => this.run.closeChest()),
+      bus.on('cmd:pearl', ({ isUsed }) => this.answerPearl(isUsed)),
       bus.on('cmd:boon', ({ index }) => this.run.chooseBoon(index)),
       bus.on('cmd:boon-reroll', () => this.run.rerollBoons()),
       bus.on('cmd:trainer-boon-all', ({ isOn }) => {
@@ -1051,7 +1055,20 @@ export class SandboxEngine {
   }
 
   private onPlayerDeath(): void {
-    if (!this.run.isRunning) return;
+    if (!this.run.isRunning || this.run.offerPearl()) return;
+    this.die();
+  }
+
+  private answerPearl(isUsed: boolean): void {
+    if (!this.run.choosePearl(isUsed)) return;
+    if (isUsed) {
+      this.pearl.rewind();
+      this.run.finishPending();
+    } else this.die();
+    this.requestRender();
+  }
+
+  private die(): void {
     this.actions.death();
     // Kỹ năng ngừng cập nhật khi người chơi đã ngã xuống, nên phải cất đi cùng lúc.
     this.player.rig.root.visible = this.skills.object.visible = false;
@@ -1060,7 +1077,7 @@ export class SandboxEngine {
     this.bagua.reset();
     this.freezeSpell.reset();
     this.spells.reset();
-    this.run.finish('GAME_OVER');
+    this.run.finish('GAME_OVER');
   }
 
   private setDummy({ isActive, isAttackEnabled }: { isActive?: boolean; isAttackEnabled?: boolean }): void {
@@ -1125,6 +1142,7 @@ export class SandboxEngine {
     this.emitDummy();
     this.emitHorde();
     this.run.emitProgress();
+    this.run.emitPearl();
     this.bus.emit('levelup:change', null);
     this.bus.emit('chest:change', null);
     this.bus.emit('pause:change', { isPaused: this.run.isPaused });

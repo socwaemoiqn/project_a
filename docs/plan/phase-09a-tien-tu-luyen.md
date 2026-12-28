@@ -81,9 +81,11 @@ Phần còn lại chia ba đợt, người dùng đồng ý ngày 2026-12-28: A 
 - [ ] Ván dùng công cụ Debug không rơi linh dược và không tính thành tích Tâm ma.
 
 ### 5. Thiên Nghịch Châu
-- [ ] Mỗi ván một lần: khi sắp chết, thời gian quay ngược vài giây. Người chơi về vị trí và lượng máu lúc đó, quái quanh đó bị đẩy lùi.
-- [ ] Ghi vị trí và máu của người chơi vào một vòng đệm cố định, không cấp phát khi đang chơi. Không tua ngược cả bầy quái.
-- [ ] Mở khoá bằng một cờ trong bản lưu. Phase 12 bật cờ này theo cốt truyện, còn ở đây bật khi thắng map đầu tiên. HUD hiện còn hay đã dùng.
+Người dùng chốt ngày 2026-12-28: lần ngã đầu trong ván hiện bảng hỏi có dùng châu không, ghi rõ cái giá. Dùng thì quay về chỗ 3 giây trước, còn 40% máu, bất tử 2 giây; Linh Thạch kiếm trong ván mất 50%, tỉ lệ rơi đồ giảm 25% (linh dược boss còn 75% cơ hội), không tính kỷ lục, thắng vẫn mở ải và kỹ năng. Không dùng thì thua như thường, không phạt. Luyện tập và Tâm ma không có châu.
+
+- [x] (0.138.0) Mỗi ván một lần: ngã xuống thì hỏi, dùng thì quay ngược và đẩy lùi quái.
+- [x] (0.138.0) Ghi vị trí vào một vòng đệm cố định, không cấp phát khi đang chơi. Không tua ngược cả bầy quái.
+- [x] (0.138.0) Mở khi ô lưu đã thắng một ải (suy từ mốc, không thêm cờ). HUD hiện còn hay đã dùng. Phase 12 đổi sang mở theo cốt truyện.
 - [ ] Máy chơi thử đo cả khi có và không có Thiên Nghịch Châu.
 
 ### 6. Skin

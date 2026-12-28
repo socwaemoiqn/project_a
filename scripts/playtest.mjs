@@ -71,7 +71,7 @@ async function openGame(page) {
   });
   await page.waitForFunction(() => window.engine);
   // Bảng Cơ Duyên dừng game theo thời gian của màn, nên chỉ bài về nó mới bật.
-  await page.evaluate(() => { engine.boons.isEnabled = false; });
+  await page.evaluate(() => { engine.boons.isEnabled = false; engine.run.isPearlEnabled = false; });
   // Menu đã vẽ trước lúc vá, nên cho nó vẽ lại theo luật vừa đổi.
   await page.evaluate(() => { engine.run.emitSave(); });
 }
@@ -6000,6 +6000,51 @@ test('boss rồng: thân siết là tường, định thân được, hạ xong 
   await page.evaluate(() => engine.bus.emit('cmd:restart', {}));
   await page.waitForFunction(() => engine.run.phase === 'PLAYING');
   assert.deepEqual(await look(page, () => [engine.serpent.group.visible, engine.enemies.active.some((enemy) => enemy.serpent)]), [false, false]);
+});
+
+test('Thiên Nghịch Châu: ngã lần đầu được quay ngược, có giá phải trả', async (page) => {
+  await page.evaluate(() => {
+    engine.saves.addMilestones(engine.saves.activeSlot, ['stage:rung_thon']);
+    engine.run.openSlot();
+    engine.run.isPearlEnabled = true;
+  });
+  await startStage(page, 'rung_thon');
+  const die = () => page.evaluate(() => engine.player.receiveHit({ damage: 1e6, directionX: 1, directionZ: 0, knockback: 0 }));
+  await page.evaluate(() => {
+    engine.spawner.setEnabled(false);
+    engine.enemies.releaseAll();
+    engine.player.position.set(5, 0, 0);
+    window.drive(4);
+    engine.player.position.set(-5, 0, 0);
+    window.drive(0.05);
+    engine.run.earned = 100;
+  });
+  await die();
+  assert.deepEqual(await look(page, () => [engine.run.isOfferingPearl, engine.run.isFrozen, engine.run.outcome]), [true, true, null]);
+  // Đang bấm dồn chiêu Q lúc chết: không được chọn hộ người chơi.
+  await page.waitForSelector('.pearl-actions .primary[aria-disabled="false"]');
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Enter');
+  assert.equal(await look(page, () => engine.run.isOfferingPearl), true);
+  await page.keyboard.press('ArrowRight'); // Mũi tên chọn nút đầu, là nút dùng châu.
+  await page.keyboard.press('Enter');
+  const back = await look(page, () => ({
+    x: Math.round(engine.player.position.x), hp: engine.player.currentHp, max: engine.player.maxHp,
+    stones: engine.run.stones, drops: engine.run.dropScale, asking: engine.run.isOfferingPearl,
+  }));
+  assert.deepEqual(back, { x: 5, hp: Math.ceil(back.max * 0.4), max: back.max, stones: 50, drops: 0.75, asking: false });
+  assert.equal(await die(), 'IGNORED'); // Đang được che chở.
+  await page.evaluate(() => window.drive(3));
+  await die(); // Châu đã dùng: lần này thua luôn.
+  assert.deepEqual(await look(page, () => [engine.run.outcome, engine.run.summary.usedPearl, engine.run.summary.stones.earned, engine.run.summary.newRecords]), ['GAME_OVER', true, 50, []]);
+
+  // Ván mới lúc bầy quái đang tắt sẽ bị coi là có trợ giúp, nên bật lại trước.
+  await page.evaluate(() => { engine.spawner.setEnabled(true); engine.bus.emit('cmd:restart', {}); });
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING' && !engine.run.outcome);
+  await page.evaluate(() => { engine.run.earned = 100; });
+  await die();
+  await page.locator('.pearl-actions button:not(.primary):not([aria-disabled="true"])').click();
+  assert.deepEqual(await look(page, () => [engine.run.outcome, engine.run.summary.usedPearl, engine.run.summary.stones.earned]), ['GAME_OVER', false, 100]);
 });
 
 const startedAt = performance.now();

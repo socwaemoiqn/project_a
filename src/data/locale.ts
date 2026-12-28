@@ -170,6 +170,13 @@ export interface Strings {
   loot: string;
   achievements: string;
   stonesHow: string;
+  /** Thiên Nghịch Châu. `{seconds}`, `{hp}`, `{percent}` là số trong `PEARL`. */
+  pearl: {
+    name: string; ready: string; spent: string; lead: string; gainTitle: string; gainRewind: string; gainHp: string; gainGuard: string;
+    priceTitle: string; priceStones: string; priceDrops: string; priceRecords: string; keeps: string; use: string; decline: string;
+    /** Ba dòng ở bảng tổng kết. */
+    usedNote: string; noHerb: string; awakened: string;
+  };
   /** Lời nhắc trong bảng chọn bộ kỹ năng cho ải Luyện tập. */
   practiceBag: string;
   /** Cách mở của thứ hiện chưa có đường mở trong ải thật. */
@@ -628,6 +635,16 @@ const vi: Strings = {
   stageStates: { locked: 'Chưa mở', new: 'Chưa thắng', won: 'Đã thắng', practice: 'Chỉ để thử' },
   practiceNote: 'Ải này chỉ để thử: dùng được mọi kỹ năng, E và R mở sẵn. Không có Linh Thạch, kỷ lục hay mở khoá.',
   loot: 'Chiến lợi phẩm', achievements: 'Thành tựu & Mở khóa', stonesHow: 'Dùng để tu luyện và mua đồ ở Thương Các.',
+  pearl: {
+    name: 'Thiên Nghịch Châu', ready: 'Thiên Nghịch Châu: còn một lượt', spent: 'Thiên Nghịch Châu: đã dùng',
+    lead: 'Đạo hữu đã ngã xuống. Nghịch chuyển thời gian? Mỗi ván chỉ một lần.',
+    gainTitle: 'Nghịch chuyển', gainRewind: 'Quay về chỗ đứng {seconds} giây trước', gainHp: 'Sống lại với {hp}% máu',
+    gainGuard: 'Bất tử {seconds} giây, đẩy lùi quái quanh mình',
+    priceTitle: 'Cái giá', priceStones: 'Mất {percent}% Linh Thạch kiếm trong ván', priceDrops: 'Tỉ lệ rơi đồ giảm {percent}%', priceRecords: 'Ván này không tính kỷ lục',
+    keeps: 'Thắng vẫn mở ải và kỹ năng. Không dùng thì không bị phạt.', use: 'Dùng Thiên Nghịch Châu', decline: 'Chấp nhận bại trận',
+    usedNote: 'Đã dùng Thiên Nghịch Châu: không tính kỷ lục, Linh Thạch và tỉ lệ rơi đồ đã giảm.', noHerb: 'Lần này boss không rơi linh dược.',
+    awakened: 'Thiên Nghịch Châu đã thức tỉnh: mỗi ván được nghịch chuyển sinh tử một lần.',
+  },
   practiceBag: 'Bộ riêng của ải Luyện tập. Chọn được cả kỹ năng chưa mở.',
   practiceOnly: 'Hiện chỉ dùng được ở ải Luyện tập',
   stageTexts: {
@@ -1150,6 +1167,16 @@ const en: Strings = {
   stageStates: { locked: 'Locked', new: 'Not won yet', won: 'Won', practice: 'For practice' },
   practiceNote: 'This stage is for practice only: every skill is usable, and E and R start unlocked. No Spirit Stones, records or unlocks.',
   loot: 'Loot', achievements: 'Achievements & Unlocks', stonesHow: 'Used to cultivate and to buy goods at the shop.',
+  pearl: {
+    name: 'Heaven-Defying Pearl', ready: 'Heaven-Defying Pearl: one use left', spent: 'Heaven-Defying Pearl: spent',
+    lead: 'You have fallen. Turn back time? Once per run.',
+    gainTitle: 'Rewind', gainRewind: 'Return to where you stood {seconds} seconds ago', gainHp: 'Revive with {hp}% HP',
+    gainGuard: 'Invulnerable for {seconds} seconds, nearby foes are pushed back',
+    priceTitle: 'The price', priceStones: 'Lose {percent}% of the Spirit Stones earned this run', priceDrops: 'Drop rates down {percent}%', priceRecords: 'No records for this run',
+    keeps: 'Winning still unlocks stages and skills. Declining costs nothing.', use: 'Use the Pearl', decline: 'Accept defeat',
+    usedNote: 'The Heaven-Defying Pearl was used: no records, fewer Spirit Stones and lower drop rates.', noHerb: 'The boss dropped no herb this time.',
+    awakened: 'The Heaven-Defying Pearl has awakened: once per run you may defy death.',
+  },
   practiceBag: 'A separate set for the Training stage. Locked skills can be picked too.',
   practiceOnly: 'For now, only usable in Training',
   stageTexts: {

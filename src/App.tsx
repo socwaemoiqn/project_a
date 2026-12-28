@@ -20,6 +20,7 @@ import { GameHUD } from './components/GameHUD';
 import { GameTips } from './components/GameTips';
 import { BoonModal } from './components/BoonModal';
 import { LevelUpModal } from './components/LevelUpModal';
+import { PearlModal } from './components/PearlModal';
 import { LoadingScreen } from './components/LoadingScreen';
 import { MenuScreens } from './components/MenuScreens';
 import { PauseOverlay } from './components/PauseOverlay';
@@ -102,6 +103,7 @@ export function App() {
       <LevelUpModal bus={bus} strings={strings} />
       <BoonModal bus={bus} strings={strings} />
       <ChestModal bus={bus} strings={strings} />
+      <PearlModal bus={bus} strings={strings} />
       <MenuScreens bus={bus} strings={strings} lang={lang} flow={flow} onFilm={(id, isReplay) => setFilm({ id, isReplay })} />
       {film && <FilmPlayer key={film.id} bus={bus} strings={strings} lang={lang} {...film} hasArrived={film.id === 'prologue' ? isInVillage : isPlaying} onEnd={closeFilm} />}
       {TestPanel && <Suspense fallback={null}><TestPanel bus={bus} /></Suspense>}

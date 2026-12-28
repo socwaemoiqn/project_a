@@ -60,6 +60,8 @@ async (page) => {
     e.saves.transact(e.saves.activeSlot, { apply: (save) => { save.cultivation = CULTIVATION; } });
     e.saves.addStory(e.saves.activeSlot, 'film_co_dam'); // Không chiếu phim giới thiệu ải.
     e.boons.isEnabled = BOONS !== 'none';
+    // Bảng Thiên Nghịch Châu sẽ làm máy chơi thử đứng chờ mãi.
+    e.run.isPearlEnabled = false;
     e.run.openSlot();
     e.bus.emit('cmd:preset', { preset });
     e.bus.emit('cmd:loadout', { loadout: LOADOUT });

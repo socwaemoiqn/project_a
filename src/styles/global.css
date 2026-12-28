@@ -509,6 +509,7 @@ body,
 .summary .summary-actions button,
 .chest .levelup-actions button,
 .pause-card button,
+.pearl-actions button,
 .loading-actions button,
 .dialog-body > .primary {
   --end: 34px;
@@ -529,6 +530,7 @@ body,
 .summary .summary-actions button:hover,
 .chest .levelup-actions button:hover,
 .pause-card button:hover,
+.pearl-actions button:hover,
 .loading-actions button:hover,
 .dialog-body > .primary:hover {
   filter: brightness(1.22);
@@ -539,6 +541,7 @@ body,
 .summary .summary-actions button:focus-visible,
 .chest .levelup-actions button:focus-visible,
 .pause-card button:focus-visible,
+.pearl-actions button:focus-visible,
 .loading-actions button:focus-visible,
 .dialog-body > .primary:focus-visible {
   outline: none;
@@ -549,6 +552,7 @@ body,
 .summary .summary-actions button:active,
 .chest .levelup-actions button:active,
 .pause-card button:active,
+.pearl-actions button:active,
 .loading-actions button:active,
 .dialog-body > .primary:active {
   transform: translateY(2px);
@@ -683,6 +687,7 @@ body,
 .summary .summary-actions .primary,
 .chest .levelup-actions .primary,
 .pause-card .primary,
+.pearl-actions .primary,
 .loading-actions .primary,
 .dialog-body > .primary {
   border-image-source: url('./plaques/lacquer.svg');
@@ -5424,6 +5429,210 @@ dialog.dialog[data-full] {
   margin-top: 8px;
 }
 
+/* Thiên Nghịch Châu: bảng hỏi lúc ngã xuống, và dấu nhỏ cạnh cấp trên thanh chiến đấu. */
+.pearl-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  overflow: hidden auto;
+  padding: 16px;
+  background: radial-gradient(ellipse at center, rgb(24 58 78 / 72%), rgb(4 8 16 / 92%) 70%);
+}
+
+.pearl-card {
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  width: min(640px, 100%);
+  margin: auto;
+  padding: 22px 32px 26px;
+  text-align: center;
+  color: var(--text);
+  box-shadow: 0 24px 70px rgb(0 0 0 / 60%);
+  animation: draft-rise 0.45s cubic-bezier(0.22, 0.8, 0.24, 1) backwards;
+}
+
+.pearl-card:focus-visible {
+  outline: 1px solid rgb(201 165 82 / 60%);
+}
+
+.pearl-orb {
+  width: 96px;
+  height: 96px;
+}
+
+.pearl-ring {
+  fill: none;
+  stroke: #c9a552;
+  stroke-width: 1.5;
+}
+
+.pearl-studs {
+  fill: #f0c763;
+}
+
+.pearl-body {
+  fill: #2f86b8;
+  stroke: #bfeaff;
+  stroke-width: 1.5;
+}
+
+.pearl-swirl {
+  fill: none;
+  stroke: #dff6ff;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.pearl-shine {
+  fill: rgb(255 255 255 / 75%);
+}
+
+.pearl-orb[data-spent] {
+  filter: grayscale(1) brightness(0.55);
+}
+
+.pearl-card > .pearl-orb {
+  filter: drop-shadow(0 0 18px rgb(143 216 255 / 75%));
+  animation: pearl-turn 0.9s cubic-bezier(0.22, 0.8, 0.24, 1) backwards;
+}
+
+/* Xoay ngược một vòng rồi đứng, như thời gian quay lại. */
+@keyframes pearl-turn {
+  from {
+    opacity: 0;
+    transform: rotate(360deg) scale(0.6);
+  }
+}
+
+.pearl-card h1 {
+  margin: 6px 0 4px;
+  font-size: 32px;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 18px rgb(201 165 82 / 55%);
+}
+
+.pearl-lead,
+.pearl-note {
+  margin: 0;
+  color: var(--muted);
+}
+
+.pearl-terms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+  margin: 18px 0 12px;
+  text-align: left;
+}
+
+.pearl-terms section {
+  padding: 12px 16px;
+  background: rgb(8 28 28 / 70%);
+  border: 1px solid rgb(143 216 255 / 40%);
+  border-radius: 4px;
+}
+
+.pearl-terms section.pearl-price {
+  border-color: rgb(229 112 84 / 55%);
+}
+
+.pearl-terms h2 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  color: #bfeaff;
+}
+
+.pearl-price h2 {
+  color: #ffa98f;
+}
+
+.pearl-terms ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pearl-terms li {
+  position: relative;
+  padding: 3px 0 3px 16px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.pearl-terms li::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  background: var(--gilt);
+  transform: rotate(45deg);
+}
+
+.pearl-note {
+  font-size: 13px;
+}
+
+.pearl-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.pearl-actions button {
+  font-size: 16px;
+}
+
+.pearl-actions button[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.pearl-seal {
+  position: absolute;
+  top: -10px;
+  left: calc(50% + 34px);
+  padding: 2px;
+  line-height: 0;
+  background: var(--pill);
+  border-radius: 50%;
+  pointer-events: auto;
+}
+
+.battle-level .pearl-seal svg {
+  width: 34px;
+  height: 34px;
+  transform: none;
+}
+
+.battle-level .pearl-seal svg:not([data-spent]) {
+  filter: drop-shadow(0 0 6px rgb(143 216 255 / 85%));
+}
+
+.battle-level .pearl-seal svg[data-spent] {
+  filter: grayscale(1) brightness(0.55);
+}
+
+.pearl-used {
+  color: #ffa98f;
+}
+
+.pearl-awakened {
+  color: #bfeaff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pearl-card,
+  .pearl-card > .pearl-orb {
+    animation: none;
+  }
+}
+
 .levelup-backdrop {
   position: fixed;
   inset: 0;
@@ -6640,6 +6849,7 @@ input[type='range'] {
 }
 
 .battle-level {
+  position: relative;
   display: flex;
   align-items: flex-end;
   justify-content: center;
