@@ -4,11 +4,13 @@
  * Thẻ do `UpgradeSystem` bốc và gửi qua `levelup:change`. Game đứng yên cho tới khi bảng gửi `cmd:upgrade` hoặc `cmd:skip`.
  */
 import { useEffect, useRef, useState } from 'react';
+import { hasFiveElements, learnedSkills } from '../data/fiveElements';
 import type { Strings } from '../data/locale';
 import { PASSIVE_IDS, ULTIMATE_PASSIVE_LEVEL, type PassiveId, type UpgradeChoice } from '../data/upgrades';
 import { SKILL_IDS, SKILLS, type SkillId } from '../data/skills';
 import type { EngineEvents, EventBus, LevelUpOffer } from '../engine/core/EventBus';
 import { ActionIcon } from './actionIcons';
+import { FiveElementsRow } from './ElementBadge';
 import { ActionGlyph, REROLL_PATH, SKIP_PATH } from './DraftParts';
 import { JadeCorners } from './TitleAssets';
 import { isUltimateChoice, UpgradeCardBody } from './UpgradeCardBody';
@@ -100,11 +102,13 @@ export function LevelUpModal({ bus, strings }: LevelUpModalProps) {
                     {strings.ultimateWith} {partner.ids.map((id) => strings.upgrades[id].name).join(', ')}{partner.isOwned && ` (${strings.partnerOwned})`}
                   </small>
                 )}
+                {completesFive(choice, progress) && <small className="five-complete">{strings.fiveComplete}</small>}
                 <kbd>{index + 1}</kbd>
               </button>
             );
           })}
         </div>
+        <FiveElementsRow skills={learnedSkills(progress.skills)} strings={strings} />
         <OwnedRow progress={progress} strings={strings} />
         <div className="levelup-actions">
           <button type="button" className="draft-action" disabled={!offer.canReroll} onClick={afterDelay(() => bus.emit('cmd:reroll', {}))}>
@@ -120,6 +124,10 @@ export function LevelUpModal({ bus, strings }: LevelUpModalProps) {
     </div>
   );
 }
+
+/** Chọn thẻ này thì vừa đủ ngũ hành. */
+const completesFive = (choice: UpgradeChoice, { skills }: Progress): boolean =>
+  choice.kind === 'skill' && !hasFiveElements(skills) && hasFiveElements({ ...skills, [choice.id]: 1 });
 
 /** Kỹ năng thường và tu vi đang có, kèm cấp, và các Thẻ Nghịch Thiên đã lấy. */
 function OwnedRow({ progress, strings }: { progress: Progress; strings: Strings }) {

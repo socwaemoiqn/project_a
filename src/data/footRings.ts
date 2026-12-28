@@ -8,7 +8,7 @@ import type { BossId } from './enemies';
 import type { NpcId } from './story';
 
 /** Mã của kiểu vòng. Kiểu mới: thêm mã, một mục trong `FOOT_RING_STYLES` và cách vẽ trong `PAINTERS` của FootRing.ts. */
-export type FootRingStyleId = 'plain';
+export type FootRingStyleId = 'plain' | 'fiveElements';
 
 export interface FootRingStyle {
   /** Độ đậm trung bình, và phần sáng lên tối đi quanh mức đó. */
@@ -22,6 +22,7 @@ export interface FootRingStyle {
 
 export const FOOT_RING_STYLES: Readonly<Record<FootRingStyleId, FootRingStyle>> = {
   plain: { opacity: 0.6, pulse: 0.15, pulseSpeed: 3, spin: 0 },
+  fiveElements: { opacity: 0.85, pulse: 0.15, pulseSpeed: 4, spin: 1.2 },
 };
 
 export interface FootRingSpec {
@@ -31,6 +32,9 @@ export interface FootRingSpec {
   /** Không dùng đỏ hoặc cam đỏ, vì đó là màu vùng cảnh báo. */
   color: number;
 }
+
+/** Vòng năm màu thêm quanh người chơi lúc đủ ngũ hành. Màu nằm trong hình vẽ, nên nhân với trắng. */
+export const FIVE_ELEMENTS_RING: FootRingSpec = { style: 'fiveElements', radius: 1.25, color: 0xffffff };
 
 /** Vòng của người chơi. Màu lấy từ `guardColor` của nhân vật. */
 export const PRESET_FOOT_RINGS: Readonly<Record<PresetId, Omit<FootRingSpec, 'color'>>> = {

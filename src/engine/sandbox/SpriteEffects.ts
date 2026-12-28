@@ -19,18 +19,21 @@ interface Sheet {
   readonly texture: THREE.Texture;
   readonly slots: readonly Slot[];
   next: number;
+  isRequested: boolean;
   isReady: boolean;
 }
 
 /**
- * Phát hiệu ứng từ sprite sheet, mỗi loại một pool cố định. Ảnh chỉ được tải khi gọi {@link load};
+ * Phát hiệu ứng từ sprite sheet, mỗi loại một pool cố định. Ảnh chỉ được tải khi gọi {@link load} hoặc {@link request};
  * trước đó {@link play} trả về false để bên gọi dùng hiệu ứng shader.
  */
 export class SpriteEffects {
   readonly group = new THREE.Group();
   private readonly sheets: Readonly<Record<SpriteEffectId, Sheet>>;
   private readonly toCamera = new THREE.Vector3();
-  private isLoading = false;
+  private readonly loader = new THREE.ImageLoader();
+  /** Có từ lúc gọi `load`. */
+  private upload: ((texture: THREE.Texture) => void) | null = null;
   private isDisposed = false;
 
   constructor() {
@@ -40,37 +43,56 @@ export class SpriteEffects {
       dragonBlast: this.createSheet(SPRITE_EFFECTS.dragonBlast),
       soulBlast: this.createSheet(SPRITE_EFFECTS.soulBlast),
       soulCracks: this.createSheet(SPRITE_EFFECTS.soulCracks),
+      earthBlast: this.createSheet(SPRITE_EFFECTS.earthBlast),
+      earthScar: this.createSheet(SPRITE_EFFECTS.earthScar),
+      fireBlast: this.createSheet(SPRITE_EFFECTS.fireBlast),
+      fireScar: this.createSheet(SPRITE_EFFECTS.fireScar),
+      woodBlast: this.createSheet(SPRITE_EFFECTS.woodBlast),
+      woodScar: this.createSheet(SPRITE_EFFECTS.woodScar),
+      metalBlast: this.createSheet(SPRITE_EFFECTS.metalBlast),
+      metalScar: this.createSheet(SPRITE_EFFECTS.metalScar),
+      waterBlast: this.createSheet(SPRITE_EFFECTS.waterBlast),
+      waterScar: this.createSheet(SPRITE_EFFECTS.waterScar),
     };
   }
 
-  /** Tải mọi ảnh, gọi nhiều lần vẫn chỉ tải một lần. `upload` đưa texture lên GPU ngay, để lần phát đầu không khựng. */
+  /** Tải mọi ảnh trừ ảnh `isDeferred`, gọi nhiều lần vẫn chỉ tải một lần. `upload` đưa texture lên GPU ngay, để lần phát đầu không khựng. */
   load(upload: (texture: THREE.Texture) => void): void {
-    if (this.isLoading || this.isDisposed) return;
-    this.isLoading = true;
-    const loader = new THREE.ImageLoader();
+    if (this.upload || this.isDisposed) return;
+    this.upload = upload;
     for (const id of SPRITE_EFFECT_IDS) {
-      const sheet = this.sheets[id];
-      loader.loadAsync(publicUrl(sheet.definition.image)).then(
-        (image) => {
-          if (this.isDisposed) return;
-          sheet.texture.image = image;
-          sheet.texture.needsUpdate = true;
-          upload(sheet.texture);
-          sheet.isReady = true;
-        },
-        () => console.warn(`SpriteEffects: could not load "${sheet.definition.image}", keeping the shader effect`),
-      );
+      if (!this.sheets[id].definition.isDeferred) this.request(id);
     }
+  }
+
+  /** Tải một ảnh nếu chưa tải. Gọi trước {@link load} thì bỏ qua. */
+  request(id: SpriteEffectId): void {
+    const sheet = this.sheets[id];
+    if (sheet.isRequested || !this.upload || this.isDisposed) return;
+    sheet.isRequested = true;
+    this.loader.loadAsync(publicUrl(sheet.definition.image)).then(
+      (image) => {
+        if (this.isDisposed) return;
+        sheet.texture.image = image;
+        sheet.texture.needsUpdate = true;
+        this.upload?.(sheet.texture);
+        sheet.isReady = true;
+      },
+      () => console.warn(`SpriteEffects: could not load "${sheet.definition.image}", keeping the shader effect`),
+    );
   }
 
   /**
    * Phát hiệu ứng tại một điểm trên sàn.
    * @param isInstant bỏ phần tụ lực, bắt đầu từ frame ra đòn
-   * @returns false nếu ảnh chưa tải xong
+   * @returns false nếu ảnh chưa tải xong. Ảnh hoãn tải thì lần gọi này bắt đầu tải.
    */
   play(id: SpriteEffectId, x: number, z: number, isInstant: boolean, scale = 1): boolean {
     const sheet = this.sheets[id];
-    if (!sheet.isReady) return false;
+    if (!sheet.isReady) {
+      this.request(id);
+      return false;
+    }
     const slot = sheet.slots[sheet.next];
     sheet.next = (sheet.next + 1) % sheet.slots.length;
     slot.time = isInstant ? sheet.definition.impactFrame / sheet.definition.fps : 0;
@@ -131,7 +153,7 @@ export class SpriteEffects {
       this.group.add(mesh);
       return { mesh, origin: new THREE.Vector3(), time: 0, frame: -1 };
     });
-    return { definition, texture, slots, next: 0, isReady: false };
+    return { definition, texture, slots, next: 0, isRequested: false, isReady: false };
   }
 }
 

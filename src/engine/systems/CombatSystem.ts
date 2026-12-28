@@ -66,6 +66,8 @@ export interface Blast {
   knockback: number;
   /** Xem `IncomingHit.noAffliction`. */
   noAffliction?: boolean;
+  /** Xem `IncomingHit.element`. */
+  element?: DamageElement;
 }
 
 /** Một đòn quét quanh người chơi. */
@@ -80,6 +82,8 @@ export interface Strike {
   source: DamageSource | null;
   /** Làm choáng quái trúng đòn trong chừng này giây. */
   stun?: number;
+  /** Để lại thêm hiệu ứng (và phản ứng) của các hệ này lên mỗi con trúng đòn, theo thứ tự ghi. */
+  elements?: readonly DamageElement[];
 }
 
 export interface CombatContext {
@@ -211,6 +215,7 @@ export class CombatSystem implements GameSystem {
       if (!this.hit(target, strike, hits)) continue;
       hits++;
       if (strike.stun && target instanceof Enemy) target.stun(strike.stun);
+      if (strike.elements && strike.source && target instanceof Enemy) this.imbue(target, strike.elements, strike.damage, strike.source);
     }
     this.depth--;
     const { player: { position }, environment } = this.context;
@@ -224,13 +229,13 @@ export class CombatSystem implements GameSystem {
    * @param fallbackX hướng đẩy theo trục x cho con đứng thẳng hàng với tâm
    */
   blast(
-    { x, z, radius, damage, knockback, noAffliction }: Readonly<Blast>, color: number, source: DamageSource, style: ImpactStyle, fallbackX = 0,
+    { x, z, radius, damage, knockback, noAffliction, element }: Readonly<Blast>, color: number, source: DamageSource, style: ImpactStyle, fallbackX = 0,
   ): void {
     const targets = this.openBuffer();
     this.findTargets(x, z, radius, targets);
     for (let i = 0; i < targets.length; i++) {
       const at = serpentOf(targets[i])?.contactAt(x, z) ?? targets[i].position;
-      const hit = { damage, knockback, noAffliction, directionX: at.x - x || fallbackX, directionZ: at.z - z };
+      const hit = { damage, knockback, noAffliction, element, directionX: at.x - x || fallbackX, directionZ: at.z - z };
       this.hurt(targets[i], hit, color, source, styleOf(style, i));
     }
     this.depth--;
@@ -334,7 +339,7 @@ export class CombatSystem implements GameSystem {
     const enemy = target instanceof Enemy ? target : null;
     const hpBefore = enemy?.currentHp ?? 0;
     const phaseBefore = enemy?.phaseIndex;
-    const element = source ? ELEMENT_OF[source] : undefined;
+    const element = hit.element ?? (source ? ELEMENT_OF[source] : undefined);
     if (enemy && element && this.isImmune(enemy, element)) return false;
     // Sát thương đã chốt, gồm cả nhịp cháy và độc, thì không nhân thêm lần nào nữa.
     const isScaled = enemy !== null && !hit.isFixed;
@@ -358,6 +363,16 @@ export class CombatSystem implements GameSystem {
       if (enemy.isAlive) this.afflict(enemy, element, damage, source);
     }
     return true;
+  }
+
+  /** Đòn mang nhiều hệ: lần lượt gây phản ứng và hiệu ứng của từng hệ, không thêm sát thương của đòn. */
+  private imbue(enemy: Enemy, elements: readonly DamageElement[], damage: number, source: DamageSource): void {
+    for (const element of elements) {
+      if (!enemy.isAlive) return;
+      if (isImmuneTo(element, enemy.definition)) continue;
+      this.reactions.trigger(enemy, element, damage, source);
+      if (enemy.isAlive) this.afflict(enemy, element, damage, source);
+    }
   }
 
   /** Số, tia lửa và tia văng của một đòn vừa trúng. */
@@ -430,13 +445,14 @@ export class CombatSystem implements GameSystem {
     return true;
   }
 
-  private scale({ directionX, directionZ, knockback, noAffliction }: IncomingHit, damage: number): IncomingHit {
+  private scale({ directionX, directionZ, knockback, noAffliction, element }: IncomingHit, damage: number): IncomingHit {
     const { scaledHit } = this;
     scaledHit.damage = damage;
     scaledHit.directionX = directionX;
     scaledHit.directionZ = directionZ;
     scaledHit.knockback = knockback;
     scaledHit.noAffliction = noAffliction;
+    scaledHit.element = element;
     return scaledHit;
   }
 

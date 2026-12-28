@@ -17,6 +17,7 @@ import {
   type PresetId,
   type TriggerAction,
 } from '../../data/characterConfig';
+import type { DamageElement } from '../../data/elements';
 import { BAGUA_STRIKE } from '../../data/baguaStrike';
 import { DRAGON_PALM } from '../../data/dragonPalm';
 import { SWORD_STRIKE } from '../../data/swordStrike';
@@ -50,6 +51,8 @@ export interface IncomingHit {
   isFixed?: boolean;
   /** Đòn nhẹ lặp theo nhịp, như vùng cháy trên sàn: không để lại hiệu ứng bất lợi dù nguồn của nó mang hệ, và không làm quái khựng. */
   noAffliction?: boolean;
+  /** Hệ của riêng đòn này, thay cho hệ suy từ nguồn. Dùng cho nguồn mang nhiều hệ như Ngũ Hành Đại Trận. */
+  element?: DamageElement;
   /** Sát thương dư âm, như máu mất dần vì cháy: không khựng, không nháy, không hiện số, và cũng không để lại hiệu ứng. */
   isLingering?: boolean;
   /**

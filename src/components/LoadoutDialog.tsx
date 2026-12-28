@@ -9,7 +9,7 @@ import { PRACTICE_SLOT_LEVELS, SKILL_BAG_SIZE, SKILL_IDS, SKILLS, SLOTTED_SPECIA
 import { isHidden, type CollectibleId } from '../data/unlocks';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import { Dialog } from './Dialog';
-import { ElementMark } from './ElementBadge';
+import { ElementMark, FiveElementsRow } from './ElementBadge';
 import { CollectibleIcon, isSpecial, nameOfSkill, SkillInspector, type InspectorAction } from './SkillInspector';
 import { Tabs } from './Tabs';
 import { LockIcon } from './TitleAssets';
@@ -167,6 +167,7 @@ export function LoadoutDialog({ bus, strings, kit, isPractice, initialFocus, onC
               );
             })}
           </ul>
+          {tab === 'bag' && <FiveElementsRow skills={skills} strings={strings} />}
           <p className="loadout-hint" aria-live="polite">{hint}</p>
         </section>
         <SkillInspector

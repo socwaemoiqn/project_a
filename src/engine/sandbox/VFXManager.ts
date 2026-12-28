@@ -12,6 +12,7 @@ import { drawTaijiYang, drawTrigrams } from '../core/bagua';
 import { HitSpray, type SprayPower } from './HitSpray';
 import { MiasmaBurst } from './MiasmaBurst';
 import { SpriteEffects } from './SpriteEffects';
+import type { SpriteEffectId } from '../../data/spriteEffects';
 
 const VERTEX = /* glsl */ `
   varying vec3 vPos;
@@ -648,6 +649,15 @@ export class VFXManager {
     this.flashLight(x, 1.6, z, color, 14);
     this.sparkBurst(x, 1, z, 0, 36, 0xffd46a);
     if (!this.isSpriteEnabled || !this.sprites.play('dragonBlast', x, z, true)) this.impact(x, 1, z, 0, color, 3.2);
+  }
+
+  /** Cú nổ một hệ của Ngũ Hành Đại Trận bằng ảnh vẽ sẵn: phần dựng đứng và vết trên sàn. Trả về false nếu ảnh chưa dùng được. */
+  elementBlast(blast: SpriteEffectId, scar: SpriteEffectId, x: number, z: number, radius: number): boolean {
+    if (!this.isSpriteEnabled) return false;
+    // Hai ảnh vẽ cho bán kính 3.
+    const scale = radius / 3;
+    this.sprites.play(scar, x, z, true, scale);
+    return this.sprites.play(blast, x, z, true, scale);
   }
 
   /**

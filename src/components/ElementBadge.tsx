@@ -5,7 +5,9 @@
 import type { ReactNode } from 'react';
 import { AFFLICTION_RESIST, AFFLICTIONS, REACTIONS, WITHOUT_AFFLICTION, type ReactionId } from '../data/afflictions';
 import { COUNTER_DAMAGE, COUNTERS, DAMAGE_ELEMENTS, ELEMENT_OF, weaknessesOf, type DamageElement, type ElementSource } from '../data/elements';
+import { FIVE_ELEMENTS, missingElements } from '../data/fiveElements';
 import type { Strings } from '../data/locale';
+import type { SkillId } from '../data/skills';
 
 type SourceProps = { source: ElementSource; strings: Strings };
 
@@ -41,6 +43,20 @@ export function ElementBadge({ source, strings }: SourceProps) {
 const Badge = ({ element, strings }: { element: DamageElement; strings: Strings }) => (
   <span className="element-badge" data-element={element}><ElementIcon element={element} />{strings.elements[element]}</span>
 );
+
+/** Năm hệ ngũ hành: hệ nào bộ kỹ năng này đã có thì sáng, kèm dòng còn thiếu hệ nào. */
+export function FiveElementsRow({ skills, strings }: { skills: readonly SkillId[]; strings: Strings }) {
+  const missing = missingElements(skills);
+  return (
+    <p className="five-elements" data-full={missing.length === 0 || undefined}>
+      <span>{strings.nguHanh}</span>
+      {FIVE_ELEMENTS.map((element) => (
+        <span key={element} data-missing={missing.includes(element) || undefined}><ElementSign element={element} strings={strings} /></span>
+      ))}
+      <small>{missing.length === 0 ? strings.fiveReady : `${strings.fiveMissing} ${missing.map((element) => strings.elements[element]).join(', ')}`}</small>
+    </p>
+  );
+}
 
 /** Hệ của một con quái, và hệ nào khắc được nó. */
 export function FoeElements({ elements, strings }: { elements: readonly DamageElement[]; strings: Strings }) {

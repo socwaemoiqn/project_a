@@ -5,6 +5,7 @@
  */
 import * as THREE from 'three';
 import { DRAGON_PALM } from '../../data/dragonPalm';
+import { FIVE_ELEMENT_COLORS, FIVE_ELEMENTS, FIVE_FIST_REACH } from '../../data/fiveElements';
 import { FREEZE_SPELL } from '../../data/freezeSpell';
 import { RAIN_SPELL } from '../../data/rainSpell';
 import type { SpellId } from '../../data/spells';
@@ -42,6 +43,8 @@ export interface PlayerActionsContext {
   vfx: VFXManager;
   numbers: DamageNumbers;
   stats: Readonly<Record<StatId, number>>;
+  /** Đang đủ ngũ hành, Bất Khuất Quyền thành Ngũ Hành Quyền. */
+  isFiveElements(): boolean;
   shake(amount: number): void;
   /** Khựng game lại chừng này giây thực. */
   freeze(seconds: number): void;
@@ -104,16 +107,20 @@ export class PlayerActions implements GameSystem {
   /** Bất Khuất Quyền. Màu theo skin, còn hình to dần, tiếng và rung nặng dần theo máu đã mất. */
   slam(): void {
     const { player, vfx, audio, combat, stats, shake, freeze } = this.context;
-    const { radius, color, damage } = player.preset.weapon.slam;
+    const { color, damage } = player.preset.weapon.slam;
+    const isFive = this.context.isFiveElements();
+    const radius = player.preset.weapon.slam.radius * (isFive ? FIVE_FIST_REACH : 1);
     const bonus = this.fistBonus;
     const fury = bonus / UNYIELDING_FIST.maxBonus;
     vfx.fistQuake(player.position, radius, color, fury);
     audio.play('fist');
+    if (isFive) FIVE_ELEMENTS.forEach((element, index) => vfx.shockwave(player.position.x, player.position.z, radius * (1 - index * 0.14), FIVE_ELEMENT_COLORS[element]));
     if (fury >= 0.5) audio.play('fistFury');
     shake(0.65 + 0.35 * fury);
     this.context.boons.onSlam(radius, damage * (1 + bonus), 8 + 4 * fury, color);
     const hits = combat.strike({
       reach: radius, damage: damage * (1 + bonus) * stats.damage, knockback: 8 + 4 * fury, color, source: 'slam',
+      elements: isFive ? FIVE_ELEMENTS : undefined,
     });
     if (hits > 0) freeze(0.07 + 0.05 * fury);
   }
@@ -248,6 +255,6 @@ export class PlayerActions implements GameSystem {
   announce(title: EngineEvents['skill:title']['title']): void {
     const { player: { position }, camera, bus } = this.context;
     const { x, y } = this.headPoint.set(position.x, TITLE_HEIGHT, position.z).project(camera);
-    bus.emit('skill:title', { title, x: (x + 1) / 2, y: (1 - y) / 2 });
+    bus.emit('skill:title', { title: title === 'slam' && this.context.isFiveElements() ? 'nguHanhQuyen' : title, x: (x + 1) / 2, y: (1 - y) / 2 });
   }
 }

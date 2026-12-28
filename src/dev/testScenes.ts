@@ -17,6 +17,10 @@ const BASE: TestSetup = {
 };
 
 export const TEST_SCENES = {
+  'ngu-hanh-tran': {
+    name: 'Ngũ Hành Đại Trận', hint: 'Đủ năm hệ sẵn: vòng năm màu dưới chân, sau một giây trận năm cánh tự nổ, rồi 12 giây một lần. Bấm Q để xem Ngũ Hành Quyền tầm rộng thêm một nửa.',
+    setup: { ...BASE, skills: { ngu_kiem: 1, thanh_lien: 1, tich_diet_chi: 1, hoa_cau: 1, dia_liet: 1 }, groups: [{ id: 'yeu_lang', count: 24 }, { id: 'thach_ma', count: 6 }] },
+  },
   'co-duyen': {
     name: 'Cơ Duyên: chọn thẻ', hint: 'Bảng Cơ Duyên mở ngay: chọn bằng 1, 2, 3, đổi bằng C. Chọn Khinh Thân rồi bấm Shift liên tục, hoặc Phản Chấn rồi đỡ bằng chuột phải. Phím T để làm lại và thử thẻ khác.',
     setup: { ...BASE, hasBoon: true, isImmortal: false, isStill: false, isEndless: false, skills: { ngu_kiem: 2 }, groups: [{ id: 'yeu_lang', count: 16 }, { id: 'thach_ma', count: 3 }] },

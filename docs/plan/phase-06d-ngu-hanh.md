@@ -157,6 +157,7 @@ Bản 0.95.0, theo góp ý của người dùng ngày 2026-12-27:
 
 ### 3. Kết hợp hệ
 - [x] Độc gặp lửa thì nổ lan, chậm gặp Thổ thì vỡ băng. Có giới hạn số vụ nổ mỗi khung hình. Làm ở bản 0.97.0, chờ người dùng thử. Số ở `REACTIONS`.
+- [x] Đủ năm hệ trong ván (bản 0.127.0, duyệt ngày 2026-12-28): ô kỹ năng thường thứ năm, Ngũ Hành Đại Trận tự tung, Bất Khuất Quyền thành Ngũ Hành Quyền tầm rộng thêm 50% (đổi ở 0.127.1). Số ở `fiveElements.ts`.
 - [ ] Đo lại, rồi mới bàn linh căn trong tu luyện và trang bị có hệ.
 
 ## Tiêu chí xong

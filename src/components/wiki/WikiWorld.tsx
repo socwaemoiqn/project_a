@@ -7,6 +7,7 @@ import { REACTIONS } from '../../data/afflictions';
 import { CULTIVATION } from '../../data/cultivation';
 import { STONES } from '../../data/economy';
 import { COUNTERS, type DamageElement } from '../../data/elements';
+import { FIVE_FIST_REACH, FIVE_FORMATION } from '../../data/fiveElements';
 import type { Strings } from '../../data/locale';
 import { STAGE_IDS, STAGES, type StageId } from '../../data/stages';
 import type { EnemyPortraits } from '../../engine/entities/enemyPortraits';
@@ -79,6 +80,8 @@ export function WikiElements({ strings }: { strings: Strings }) {
             <li>{strings.reactions.toxicBlast.replace('{stacks}', String(REACTIONS.toxicBlast.stacks)).replace('{seconds}', String(REACTIONS.toxicBlast.seconds))}</li>
             <li>{strings.reactions.shatter.replace('{stacks}', String(REACTIONS.shatter.stacks)).replace('{ratio}', String(Math.round(REACTIONS.shatter.ratio * 100)))}</li>
           </ul>
+          <h3>{strings.nguHanh}</h3>
+          <p>{wiki.fiveText.replace('{seconds}', String(FIVE_FORMATION.interval)).replace('{reach}', String(Math.round((FIVE_FIST_REACH - 1) * 100)))}</p>
         </Reveal>
         <Reveal delay={120}>
           <h3>{wiki.outsideWheel}</h3>

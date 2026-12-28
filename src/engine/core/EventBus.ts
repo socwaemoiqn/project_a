@@ -126,7 +126,7 @@ export interface EngineEvents {
    * Tên chiêu cần hiện lên. `x`, `y` là vị trí ngay trên đầu nhân vật, tính theo phần của khung hình từ góc trên bên trái.
    * `bagua` phát lúc bắt đầu dịch chuyển, `baguaBlast` phát lúc nổ.
    */
-  'skill:title': { title: CastKind | 'baguaBlast'; x: number; y: number; isFoe?: boolean };
+  'skill:title': { title: CastKind | 'baguaBlast' | 'nguHanh' | 'nguHanhQuyen'; x: number; y: number; isFoe?: boolean };
   'preset:change': { preset: PresetId };
   /**
    * Bộ đang dùng, hai ô chiêu mở ở cấp nào, mọi thứ đã mở trong kho, và các màn đã mở. `practice` là bộ riêng cho ải Luyện tập,

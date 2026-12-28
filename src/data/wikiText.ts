@@ -53,6 +53,7 @@ export interface WikiStrings {
   outsideWheel: string;
   outsideText: string;
   reactionsTitle: string;
+  fiveText: string;
   maxLevel: string;
   minutes: string;
   spoiler: string;
@@ -153,6 +154,7 @@ export const WIKI_VI: WikiStrings = {
   outsideWheel: 'Ba hệ ngoài vòng',
   outsideText: 'Lôi, Quang, Ám không khắc ai và không bị ai khắc. Boss và tinh anh mang hệ nào trong ba hệ này thì miễn nhiễm hệ đó.',
   reactionsTitle: 'Hai hệ gặp nhau',
+  fiveText: 'Học đủ kỹ năng thường của Kim, Mộc, Thủy, Hỏa, Thổ thì cứ {seconds} giây một trận năm cánh tự nổ quanh bạn, mỗi cánh một hệ. Bất Khuất Quyền thành Ngũ Hành Quyền: tầm rộng thêm {reach}%, để lại cả năm hiệu ứng.',
   maxLevel: 'Cấp tối đa',
   minutes: '{minutes} phút rồi gặp boss',
   spoiler: 'Có tiết lộ nội dung',
@@ -260,6 +262,7 @@ export const WIKI_EN: WikiStrings = {
   outsideWheel: 'Three outside the wheel',
   outsideText: 'Lightning, Light and Dark counter nothing. Bosses and champions of those elements are immune to their own.',
   reactionsTitle: 'When two elements meet',
+  fiveText: 'Learn normal skills of Metal, Wood, Water, Fire and Earth, and every {seconds} seconds a five-petal formation bursts around you, one element each. Unyielding Fist becomes the Five Elements Fist: {reach}% more reach, leaving all five effects.',
   maxLevel: 'Max level',
   minutes: '{minutes} minutes, then the boss',
   spoiler: 'Contains spoilers',
