@@ -409,9 +409,14 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/components/WorldMap.tsx', 'src/components/StageRoute.tsx', 'src/data/regions.ts', 'src/components/stageInfo.ts', 'src/data/locale.ts', 'src/components/MenuScreens.tsx'],
   },
   'src/components/WorldMap.tsx': {
-    summary: 'Nền của bảng Chọn Ải: năm tranh chương nghiêng cạnh nhau, mở ra kín màn hình khi bấm, và dải chương ở đáy (chương chưa có ải thì tối đi kèm ổ khoá).',
-    tweaks: ['Tranh lệch theo chuột bao nhiêu: REACH trong parallax.ts.', 'Độ nghiêng của đường chia: SLANT. Chương đang trỏ vào rộng thêm: SWELL.', 'Tốc độ mở tranh: .world-panel trong global.css.'],
-    related: ['src/data/regions.ts', 'src/components/StageDialog.tsx', 'src/styles/global.css'],
+    summary: 'Nền của bảng Chọn Ải: toàn cảnh năm lát tranh nghiêng, tranh một chương kín màn hình (hai cảnh mờ chồng sang nhau), và dải chương ở đáy (chương chưa có ải thì tối đi kèm ổ khoá).',
+    tweaks: ['Tranh lệch theo chuột bao nhiêu: REACH trong parallax.ts.', 'Độ nghiêng của đường chia: SLANT.', 'Tốc độ mờ chồng: .world-scene và .world-slices trong global.css. Độ tối của chương chưa có ải: lớp ::after của [data-soon].'],
+    related: ['src/components/regionArt.ts', 'src/data/regions.ts', 'src/components/StageDialog.tsx', 'src/styles/global.css'],
+  },
+  'src/components/regionArt.ts': {
+    summary: 'Tải và giải mã sẵn tranh các chương từ lúc ở menu, để bảng Chọn Ải không khựng khi mở.',
+    tweaks: ['Tranh nào được tải: REGIONS trong regions.ts.'],
+    related: ['src/components/WorldMap.tsx', 'src/components/MenuScreens.tsx', 'src/data/regions.ts'],
   },
   'src/components/StageRoute.tsx': {
     summary: 'Đường đi qua các ải của một chương trong bảng Chọn Ải: hình thoi từng ải, dấu đã thắng, ổ khoá, huy hiệu "Tiếp theo" ở ải nên đánh tiếp khi đang xem ải khác.',

@@ -4,6 +4,15 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.124.2 - 2026-12-28 10:29 - Chọn Ải mở ra ở Thiên hạ
+
+- [Giao diện] Mở bảng Chọn Ải thì thấy toàn cảnh Thiên hạ trước, bấm một chương hoặc Enter để vào.
+
+## 0.124.1 - 2026-12-28 09:42 - Bảng Chọn Ải mở mượt hơn
+
+- [Sửa lỗi] Mở bảng Chọn Ải bớt giật: bỏ đoạn tự kéo tranh mở chương, tranh các chương được tải sẵn từ menu.
+- [Giao diện] Đổi chương thì tranh mờ chồng sang nhau thay cho kéo đường chéo. Ở toàn cảnh, lát đang trỏ vào không còn rộng ra.
+
 ## 0.124.0 - 2026-12-28 01:55 - Cẩm Nang cho người mới
 
 - [Tính năng] Nút Cẩm Nang ở menu chính mở trang hướng dẫn: nhập môn, điều khiển, trong trận, công pháp, ngũ hành, ải và yêu ma, tu luyện, bí quyết. Có tiếng Việt và tiếng Anh.

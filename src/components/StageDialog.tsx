@@ -40,7 +40,7 @@ export function StageDialog({ bus, strings, stage, kit, save, onStart, onClose }
   const { stages: open } = kit;
   const body = useRef<HTMLDivElement>(null);
   const [isChoosingSkills, setIsChoosingSkills] = useState(false);
-  /** Khung hình đầu tiên là toàn cảnh, rồi tranh của chương mở ra ngay. */
+  /** Mở bảng là thấy toàn cảnh, bấm một chương hoặc Enter mới vào chương. */
   const [isWorld, setIsWorld] = useState(true);
   const [region, setRegion] = useState<RegionId>(STAGES[stage].region);
   /** Ải đang xem, null khi chương chưa có ải nào. */
@@ -48,8 +48,6 @@ export function StageDialog({ bus, strings, stage, kit, save, onStart, onClose }
 
   useEffect(() => {
     body.current?.focus(); // Hộp thoại vừa mở tự focus vào nút đầu tiên.
-    const timer = window.setTimeout(() => setIsWorld(false), 60);
-    return () => window.clearTimeout(timer);
   }, []);
 
   const stages = stagesIn(region);
