@@ -32,6 +32,7 @@ const SWORD = 'src/data/swordStrike.ts';
 const SPELL_DATA = 'src/data/spells.ts';
 const FIST = 'src/data/unyieldingFist.ts';
 const DRAGON = 'src/data/dragonPalm.ts';
+const SKIN_Q_DATA = 'src/data/skinSkills.ts';
 const SERPENT = 'src/data/serpentDragon.ts';
 const BAGUA = 'src/data/baguaStrike.ts';
 const FREEZE = 'src/data/freezeSpell.ts';
@@ -81,8 +82,9 @@ const perEnemy = (path: string): string[] => [`enemies.am_hon.${path}`, `enemies
 
 /** Chỉ mục \"muốn chỉnh X thì sửa ở đâu", hiện ở trang `#/dev`. Cập nhật theo skill `dev-docs-sync`. */
 export const TUNING: readonly TuningEntry[] = [
+  { group: 'Nhân vật', goal: 'Skin: khoá hay mở, nội tại, cộng sát thương theo hệ', file: 'src/data/skins.ts', symbols: ['SKINS', 'SKIN_IDS', 'isSkinOpen'], note: 'Đổi số xong chỉ đo cân bằng khi người dùng xác nhận.' },
   { group: 'Nhân vật', goal: 'Máu tối đa', file: CONFIG, symbols: perPreset('maxHp') },
-  { group: 'Nhân vật', goal: 'Những nhân vật chọn được, và thứ tự trong bảng Nhân vật', file: CONFIG, symbols: ['SELECTABLE_PRESETS', 'DEFAULT_PRESET', 'PRESET_IDS', 'CHARACTER_PRESETS'], note: 'Thêm id vào SELECTABLE_PRESETS để hiện lại một nhân vật. PRESET_IDS tự lấy theo CHARACTER_PRESETS và chỉ dùng trong Debug.' },
+  { group: 'Nhân vật', goal: 'Những nhân vật chọn được, và thứ tự trong bảng Nhân vật', file: CONFIG, symbols: ['DEFAULT_PRESET', 'PRESET_IDS', 'CHARACTER_PRESETS'], note: 'Skin nào khoá thì xem SKINS. PRESET_IDS tự lấy theo CHARACTER_PRESETS.' },
   { group: 'Nhân vật', goal: 'Máu tự hồi mỗi giây', file: CONFIG, symbols: ['HP_REGEN'], note: 'Tu vi regen trong PASSIVES nhân thêm vào số này.' },
   { group: 'Nhân vật', goal: 'Tốc độ di chuyển', file: CONFIG, symbols: perPreset('moveSpeed'), note: 'Đơn vị world mỗi giây.' },
   {
@@ -103,7 +105,7 @@ export const TUNING: readonly TuningEntry[] = [
   },
   { group: 'Nhân vật', goal: 'Bán kính va chạm', file: CONFIG, symbols: perPreset('radius') },
   { group: 'Nhân vật', goal: 'Màu trận bát quái khi đỡ', file: CONFIG, symbols: perPreset('guardColor'), note: 'Cũng là màu linh quang của khiên khi không đỡ.' },
-  { group: 'Nhân vật', goal: 'Vòng sáng dưới chân: kiểu nào, to bao nhiêu, sáng hay mờ', file: 'src/data/footRings.ts', symbols: ['PRESET_FOOT_RINGS', 'NPC_FOOT_RINGS', 'FOOT_RING_STYLES', 'FIVE_ELEMENTS_RING'], note: 'Màu người chơi theo guardColor.' },
+  { group: 'Nhân vật', goal: 'Vòng sáng dưới chân: kiểu nào, to bao nhiêu, sáng hay mờ', file: 'src/data/footRings.ts', symbols: ['PRESET_FOOT_RINGS', 'NPC_FOOT_RINGS', 'FOOT_RING_STYLES', 'FIVE_ELEMENTS_RING'], note: 'Mỗi skin một kiểu và màu vòng riêng.' },
   { group: 'Nhân vật', goal: 'Bị đẩy lùi dừng nhanh hay chậm', file: CONTROLLER, symbols: ['KNOCKBACK_DAMPING'], note: 'Lớn hơn thì dừng nhanh hơn.' },
   {
     group: 'Nhân vật', goal: 'Nghiêng cần bao nhiêu thì đổi hướng mặt', file: CONTROLLER, symbols: ['FACING_DEADZONE', 'AIM_DEADZONE'],
@@ -197,6 +199,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Boss', goal: 'Boss rồng: dài, dày, uốn, đường bay', file: SERPENT, symbols: ['SERPENT_DRAGON', 'SERPENT_ART'], note: 'Máu, tốc độ, sát thương và nhịp ra đòn ở thanh_moc_giao_long trong enemies.json.' },
   { group: 'Boss', goal: 'Boss rồng: động tác vào sân, cuộn, quật đuôi, lặn, lao từ mây, Long Châu trên sân, và bề dày khi trúng đòn', file: SERPENT, symbols: ['SERPENT_MOVES'], note: 'Thời gian báo trước và bán kính của đòn ở specials trong enemies.json.' },
   { group: 'Boss', goal: 'Hệ sát thương, kỹ năng nào thuộc hệ nào, hệ nào khắc hệ nào và khắc bao nhiêu', file: 'src/data/elements.ts', symbols: ['DAMAGE_ELEMENTS', 'ELEMENT_OF', 'COUNTERS', 'COUNTER_DAMAGE', 'weaknessesOf', 'isImmuneTo', 'isUsedByPlayer'], note: 'Quái thuộc hệ nào ghi ở elements trong enemies.json. Boss và tinh anh hệ Lôi, Quang, Ám tự miễn nhiễm hệ của mình.' },
+  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Chiêu Q theo skin: Hồn Phiên của Hắc Bào, Huyền Băng Kiếm của Bạch Bào và bản đủ ngũ hành', file: SKIN_Q_DATA, symbols: ['SKIN_Q', 'qTitle', 'SOUL_BANNER', 'FIVE_BANNERS', 'FROST_SWORD', 'FIVE_SWORD'], note: 'Thử nhanh ở #thu/hon-phien, #thu/ngu-hanh-phien, #thu/bang-kiem, #thu/ngu-hanh-kiem.' },
   { group: 'Kỹ năng', goal: 'Ngũ Hành Đại Trận và Ngũ Hành Quyền: bao lâu một lần, mạnh và rộng bao nhiêu', file: 'src/data/fiveElements.ts', symbols: ['FIVE_FORMATION', 'FIVE_FIST_REACH', 'FIVE_ELEMENTS', 'FIVE_ELEMENT_COLORS', 'learnedSkills', 'FIVE_BLASTS', 'FIVE_SOUNDS', 'FIVE_SEAL'], note: 'Thử nhanh ở #thu/ngu-hanh-tran.' },
   { group: 'Kỹ năng', goal: 'Kết hợp hệ: Độc bạo (độc gặp Hỏa) và Vỡ băng (lạnh gặp Thổ), cần mấy tầng, mạnh và rộng bao nhiêu', file: 'src/data/afflictions.ts', symbols: ['REACTIONS'], note: 'Độc bạo gây ngay lượng độc của `seconds` giây. Thử nhanh ở #thu/doc-bao và #thu/vo-bang.' },
   { group: 'Kỹ năng', goal: 'Hiệu ứng của hệ: phá giáp, độc, làm chậm, đóng băng, thiêu đốt, choáng, biểu tượng trên đầu, hình trên thân quái', file: 'src/data/afflictions.ts', symbols: ['AFFLICTIONS', 'AFFLICTION_RESIST', 'WITHOUT_AFFLICTION', 'MAX_DAMAGE_TAKEN', 'AFFLICTION_MARK', 'AFFLICTION_BODY', 'ELEMENT_WORD_GAP'], note: 'Tổng sát thương cháy là ratio nhân sát thương của đòn. freeze hoặc seconds bằng 0 là hạng đó không bị. MAX_DAMAGE_TAKEN là trần chung của Phá giáp và Hoán Vũ. Sửa xong thì chạy máy chơi thử.' },

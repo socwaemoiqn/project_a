@@ -2,7 +2,9 @@
  * @file Bảng sát thương theo nguồn trong màn hình tổng kết cuối ván. Sau mỗi dòng có thanh nền dài bằng tỉ lệ của nguồn đó.
  * Số liệu do `DamageLedger` của engine gom; tên nguồn lấy từ locale.ts.
  */
+import type { PresetId } from '../data/characterConfig';
 import type { Lang, Strings } from '../data/locale';
+import { qTitle } from '../data/skinSkills';
 import { BOON_IDS, type BoonId } from '../data/boons';
 import { SKILLS, type CardSource, type DamageSource, type SkillId } from '../data/skills';
 import type { DamageEntry } from '../engine/systems/DamageLedger';
@@ -11,15 +13,18 @@ interface DamageTableProps {
   strings: Strings;
   lang: Lang;
   damage: readonly DamageEntry[];
+  /** Skin của ván, để dòng chiêu Q mang đúng tên. */
+  preset: PresetId;
 }
 
-function nameOf(source: DamageSource, strings: Strings): string {
+function nameOf(source: DamageSource, strings: Strings, preset: PresetId): string {
+  if (source === 'slam') return strings[qTitle(preset, false)];
   if ((BOON_IDS as readonly string[]).includes(source)) return strings.boons[source as BoonId].name;
   return source in SKILLS ? strings.upgrades[source as SkillId].name : strings[source as Exclude<DamageSource, SkillId | CardSource>];
 }
 
 /** Sát thương của ván theo nguồn, nằm trong bảng tổng kết. */
-export function DamageTable({ strings, lang, damage }: DamageTableProps) {
+export function DamageTable({ strings, lang, damage, preset }: DamageTableProps) {
   const total = damage.reduce((sum, { amount }) => sum + amount, 0);
   if (total === 0) return null;
   const format = (value: number): string => Math.round(value).toLocaleString(lang);
@@ -39,7 +44,7 @@ export function DamageTable({ strings, lang, damage }: DamageTableProps) {
           return (
             // Thanh nền vẽ bằng CSS, ở đây chỉ đặt độ dài.
             <tr key={source} data-source={source} style={{ backgroundSize: `${share} 84%` }}>
-              <th scope="row">{nameOf(source, strings)}</th>
+              <th scope="row">{nameOf(source, strings, preset)}</th>
               <td>{format(amount)}</td>
               <td>{share}</td>
               <td>{format(perSecond)}</td>

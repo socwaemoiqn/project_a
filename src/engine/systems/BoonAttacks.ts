@@ -173,12 +173,14 @@ export class BoonAttacks implements GameSystem {
     this.context.playSound('swordQi');
   }
 
-  /** Chiêu Q vừa nện; `damage` chưa nhân hệ số sát thương, để dư chấn lấy hệ số lúc nó nổ. */
-  onSlam(radius: number, damage: number, knockback: number, color: number): void {
+  /**
+   * Chiêu Q vừa tung; `damage` chưa nhân hệ số sát thương, để dư chấn lấy hệ số lúc nó nổ.
+   * @param x,z tâm dư chấn: chỗ chiêu đánh vào, mặc định là chỗ nhân vật đứng
+   */
+  onSlam(radius: number, damage: number, knockback: number, color: number, x = this.context.player.position.x, z = this.context.player.position.z): void {
     const card = this.echoCard;
     if (!card) return;
-    const { position } = this.context.player;
-    Object.assign(this.echo, { x: position.x, z: position.z, radius, damage: damage * card.ratio, knockback: knockback * card.ratio });
+    Object.assign(this.echo, { x, z, radius, damage: damage * card.ratio, knockback: knockback * card.ratio });
     this.echoColor = color;
     this.echoTime = card.delay;
   }

@@ -6,6 +6,7 @@ import type { StatId } from '../../data/stats';
 import type * as THREE from 'three';
 import { AFFLICTIONS, ELEMENT_WORD_GAP, MAX_DAMAGE_TAKEN, WITHOUT_AFFLICTION, type ElementWord } from '../../data/afflictions';
 import { ANIMATION_TIMING } from '../../data/characterConfig';
+import { SKINS } from '../../data/skins';
 import { COUNTER_DAMAGE, counterOf, ELEMENT_OF, isImmuneTo, type Counter, type DamageElement } from '../../data/elements';
 import { IMPULSES } from '../../data/environment';
 import { HORDE_COMBAT, MAX_ENEMY_RADIUS } from '../../data/enemies';
@@ -350,7 +351,9 @@ export class CombatSystem implements GameSystem {
     if (isScaled && !hit.isLingering) {
       const { critChance, critDamage, finalAmp } = this.context.stats;
       isCrit = critChance > 0 && Math.random() < critChance;
-      damage *= (isCrit ? critDamage : 1) * (1 + finalAmp);
+      // Nội tại skin cộng cho đòn đúng hệ. Đòn đốt, độc lấy theo đòn gốc nên tự được cộng.
+      const bySkin = element ? SKINS[this.context.player.preset.id].elementDamage[element] ?? 0 : 0;
+      damage *= (isCrit ? critDamage : 1) * (1 + finalAmp) * (1 + bySkin);
     }
     if (!target.receiveHit(damage === hit.damage ? hit : this.scale(hit, damage))) return false;
     // Tính theo máu đã mất, nên phần dư của đòn kết liễu không được cộng. Phải cộng trước khi báo `enemy:killed`, vì diệt boss là chốt sổ.

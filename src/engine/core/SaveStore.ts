@@ -60,6 +60,8 @@ export interface SaveData {
   tamMa: TamMaGrade | null;
   /** Phẩm Trúc Cơ đã đột phá, null là chưa. */
   foundation: TamMaGrade | null;
+  /** Skin đang khoá mà ô này đã được mở. */
+  skins: readonly PresetId[];
   /** Thời điểm chơi gần nhất, tính bằng mili giây như `Date.now()`. */
   playedAt: number;
   records: Partial<Record<StageId, Partial<Record<PresetId, RunRecord>>>>;
@@ -205,6 +207,7 @@ function readSave(data: Fields): SaveData {
     cultivation: Math.floor(readNumber(data.cultivation, 0, 0, CULTIVATION.layers * CULTIVATION_PHASES.length - 1)),
     tamMa: TAM_MA_GRADES.find((grade) => grade === data.tamMa) ?? null,
     foundation: TAM_MA_GRADES.find((grade) => grade === data.foundation) ?? null,
+    skins: readIds(data.skins, PRESET_IDS),
     playedAt: readNumber(data.playedAt, 0),
     records,
   };

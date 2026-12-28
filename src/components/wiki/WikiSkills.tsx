@@ -70,6 +70,7 @@ function Specials({ strings }: { strings: Strings }) {
           <h4>{specialName(id, strings)}</h4>
           <ElementBadge source={id} strings={strings} />
           <p>{describeSpecial(id, strings)}</p>
+          {id === 'slam' && <p>{strings.qSkinsNote}</p>}
           <ElementEffect source={id} strings={strings} />
           <dl>
             {numbers && <div><dt>{wiki.cooldown}</dt><dd>{wiki.seconds.replace('{seconds}', String(numbers.cooldown))}</dd></div>}

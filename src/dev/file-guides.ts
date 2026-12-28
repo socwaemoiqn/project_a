@@ -64,7 +64,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Trạng thái nào được ngắt trạng thái nào: STATE_PRIORITY.',
       'Máu, nhịp đánh và sát thương của hình nộm: TRAINING_DUMMY.',
       'Nhân vật dùng sprite sheet: trường spriteSheet của preset. Bố cục dự phòng: DEFAULT_SPRITE_SHEET.',
-      'Hiện hoặc ẩn skin trong bảng Nhân vật: SELECTABLE_PRESETS. Nhân vật khi mở game: DEFAULT_PRESET.',
+      'Skin nào khoá và nội tại của từng skin: skins.ts. Skin khi mở game: DEFAULT_PRESET.',
       'Thêm preset mới: thêm id vào PresetId và làm theo skill add-game-content.',
     ],
     related: [
@@ -120,11 +120,16 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['To nhỏ: size.', 'Ô của từng dáng: poses, và enraged từ lúc nổi giận.', 'Đỏ lên khi lấy đà: redGlow. Nghiêng người: sway.', 'Thêm ảnh cho con khác: chạy npm run sprites:enemy rồi thêm một mục.', 'Ảnh riêng cho một tinh anh: thêm một mục bằng mã của nó trong champions.json.'],
     related: ['src/engine/entities/enemyPose.ts', 'src/engine/entities/enemyArt.ts', 'scripts/build-enemy-sheet.mjs'],
   },
+  'src/data/skins.ts': {
+    summary: 'Skin nào đang khoá, nội tại chỉ số và phần cộng sát thương theo hệ của từng skin.',
+    tweaks: ['Khoá hay mở, nội tại, cộng theo hệ: SKINS.', 'Thứ tự trong bảng Nhân vật: SKIN_IDS.', 'Mở tạm để thử: bảng Trainer (F8), mục Skin.'],
+    related: ['src/data/characterConfig.ts', 'src/components/SkinWardrobe.tsx', 'src/engine/systems/CombatSystem.ts'],
+  },
   'src/data/footRings.ts': {
     summary: 'Vòng sáng dưới chân: các kiểu vòng, và nhân vật, boss, người trong thôn nào dùng vòng nào.',
     tweaks: [
       'Sáng hay mờ, nhịp sáng tối, có xoay không: FOOT_RING_STYLES.',
-      'Vòng của người chơi: PRESET_FOOT_RINGS, màu lấy từ guardColor. Vòng của boss: BOSS_FOOT_RINGS. Người trong thôn: NPC_FOOT_RINGS.',
+      'Vòng của người chơi, mỗi skin một kiểu và màu: PRESET_FOOT_RINGS. Vòng của boss: BOSS_FOOT_RINGS. Người trong thôn: NPC_FOOT_RINGS.',
       'Thêm kiểu vòng: theo mục Vòng sáng dưới chân trong skill add-game-content.',
     ],
     related: ['src/engine/entities/FootRing.ts', 'src/data/characterConfig.ts', 'src/data/enemies.ts', 'src/data/story.ts'],
@@ -352,6 +357,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Kích hoạt ngũ hành: luật đủ năm hệ, số liệu Ngũ Hành Đại Trận và tầm của Ngũ Hành Quyền.',
     tweaks: ['Trận bao lâu một lần, mạnh và rộng bao nhiêu: FIVE_FORMATION.', 'Ngũ Hành Quyền rộng gấp mấy: FIVE_FIST_REACH.', 'Màu từng hệ trong trận: FIVE_ELEMENT_COLORS.'],
     related: ['src/data/elements.ts', 'src/engine/systems/FiveElementsSystem.ts', 'src/engine/sandbox/PlayerActions.ts'],
+  },
+  'src/data/skinSkills.ts': {
+    summary: 'Chiêu Q riêng của từng skin: kiểu chiêu, tên, số liệu Hồn Phiên và Huyền Băng Kiếm cùng bản đủ ngũ hành.',
+    tweaks: ['Hồn Phiên: SOUL_BANNER và FIVE_BANNERS.', 'Huyền Băng Kiếm: FROST_SWORD và FIVE_SWORD.', 'Tổng sát thương, bán kính, hồi chiêu: weapon.slam trong characterConfig.ts.'],
+    related: ['src/data/characterConfig.ts', 'src/data/unyieldingFist.ts', 'src/engine/systems/SkinSkillSystem.ts', 'src/engine/sandbox/PlayerActions.ts'],
   },
   'src/data/unlocks.ts': {
     summary: 'Các mốc người chơi đạt được, và kỹ năng nào, màn nào mở ở mốc nào.',
@@ -637,7 +647,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/upgrades.ts', 'src/components/upgradeIcons.tsx', 'src/data/locale.ts'],
   },
   'src/components/CharacterDialog.tsx': {
-    summary: 'Bảng Nhân vật kín màn hình, mở bằng phím C hoặc viên châu của Tư Đồ Nam, chỉ ở thôn: trang Chỉ số, trang Tu luyện, phím mũi tên và Enter.',
+    summary: 'Bảng Nhân vật kín màn hình, mở bằng phím C hoặc viên châu của Tư Đồ Nam, chỉ ở thôn: trang Chỉ số, trang Skin, trang Tu luyện, phím mũi tên và Enter.',
     tweaks: ['Hình dáng: .character-panel, .realm-world trong global.css.', 'Tranh nền: CHARACTER_SCREEN trong characterScreen.ts.', 'Thêm trang: thêm vào CharacterTab, một tab ở đây và chữ trong locale.ts.'],
     related: ['src/data/characterScreen.ts', 'src/components/CharacterSheet.tsx', 'src/components/RealmRoute.tsx', 'src/components/CultivationPanel.tsx', 'src/components/VillageHUD.tsx'],
   },
@@ -665,6 +675,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Hạt ngọc bay từ ô Linh Thạch lên viên châu của Tư Đồ Nam mỗi lần nâng bậc.',
     tweaks: ['Số hạt, tốc độ, tối đa bao nhiêu hạt cùng lúc: BREAKTHROUGH.motes.', 'Đường bay: stone-fly trong global.css.'],
     related: ['src/data/breakthrough.ts', 'src/components/CultivationPanel.tsx'],
+  },
+  'src/components/SkinWardrobe.tsx': {
+    summary: 'Trang Skin của bảng Nhân vật: ba skin đứng cạnh nhau, skin khoá tối đi, khung bên phải ghi nội tại, chiêu Q và chiêu đủ ngũ hành.',
+    tweaks: ['Hình dáng: .skin-rack, .skin-card trong global.css.', 'Chữ: skin trong locale.ts.', 'Số nội tại và skin nào khoá: skins.ts.'],
+    related: ['src/data/skins.ts', 'src/components/CharacterDialog.tsx', 'src/components/IdleSprite.tsx'],
   },
   'src/components/CharacterSheet.tsx': {
     summary: 'Trang Chỉ số ở thôn: nhân vật đứng giữa, chỉ số chia nhóm hai bên, khung bên phải ghi gốc, hiện tại và nguồn.',
@@ -1106,6 +1121,16 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Ngũ Hành Đại Trận: bày trận năm cánh theo vòng tương sinh khi đủ năm hệ, và vòng năm màu dưới chân.',
     tweaks: ['Mọi con số nằm trong fiveElements.ts.'],
     related: ['src/data/fiveElements.ts', 'src/engine/systems/CombatSystem.ts', 'src/engine/entities/FootRing.ts'],
+  },
+  'src/engine/systems/SkinSkillSystem.ts': {
+    summary: 'Chạy chiêu Q riêng theo skin: phiên cắm của Hắc Bào, quạt kiếm băng của Bạch Bào và bản đủ ngũ hành.',
+    tweaks: ['Mọi con số nằm trong skinSkills.ts.'],
+    related: ['src/data/skinSkills.ts', 'src/engine/systems/SkinSkillArt.ts', 'src/engine/sandbox/PlayerActions.ts', 'src/engine/systems/CombatSystem.ts'],
+  },
+  'src/engine/systems/SkinSkillArt.ts': {
+    summary: 'Hình cây phiên và thanh kiếm băng của chiêu Q theo skin.',
+    tweaks: ['Màu và tầm lấy từ skinSkills.ts; dáng phiên và lưỡi kiếm dựng ngay trong file.'],
+    related: ['src/engine/systems/SkinSkillSystem.ts'],
   },
   'src/engine/systems/SkillSystem.ts': {
     summary: 'Giữ danh sách kỹ năng thường và chạy từng cái theo kiểu hoạt động khai báo trong skills.json.',

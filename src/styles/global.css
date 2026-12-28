@@ -3964,9 +3964,130 @@ dialog.dialog[data-full] {
   color: var(--text);
 }
 
-.sheet-skins {
-  display: inline-flex;
+.dialog[data-full] .sheet-skins {
   margin-top: 8px;
+  padding: 4px 14px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--pill);
+  border: 1px solid var(--gilt-soft);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.dialog[data-full] .sheet-skins:hover {
+  border-color: var(--accent);
+}
+
+/* Trang Skin: ba nhân vật đứng cạnh nhau, khoá thì tối đi. */
+.character-panel[data-tab='skins'] .realm-world {
+  transform: scale(1.32);
+}
+
+.character-panel[data-tab='skins'] .realm-world > img {
+  filter: blur(2px);
+}
+
+.skin-rack {
+  position: absolute;
+  inset: 92px var(--panel) 24px 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 260px));
+  gap: clamp(10px, 1.6vw, 28px);
+  justify-content: center;
+  align-content: center;
+  padding: 0 clamp(16px, 3vw, 48px);
+}
+
+.dialog[data-full] .skin-card {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 16px 6px 14px;
+  font: inherit;
+  background: linear-gradient(rgb(26 63 62 / 62%), rgb(8 23 22 / 82%));
+  border: 1px solid var(--gilt-soft);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: transform 0.35s var(--glide);
+}
+
+.dialog[data-full] .skin-card:hover {
+  transform: translateY(-4px);
+}
+
+.dialog[data-full] .skin-card[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 22px rgb(240 199 99 / 45%), inset 0 0 0 1px var(--accent);
+}
+
+.skin-card > span {
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+/* Vòng chân, lấy màu của skin. */
+.skin-card > i {
+  width: 68%;
+  aspect-ratio: 4;
+  margin-top: -14%;
+  border: 2px solid currentcolor;
+  border-radius: 50%;
+  box-shadow: 0 0 18px currentcolor, inset 0 0 18px currentcolor;
+}
+
+.skin-card b {
+  margin-top: 10px;
+  font-size: 20px;
+  color: var(--text);
+}
+
+.skin-card small {
+  min-height: 1.4em;
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.skin-card[data-locked] > :is(span, i) {
+  filter: brightness(0.35) saturate(0.4);
+}
+
+.skin-card[data-locked] small {
+  color: var(--muted);
+}
+
+.skin-skills dd small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.realm-steps li > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: var(--jade);
+}
+
+/* Chừa chỗ cho nút đóng ở góc trên khung bên phải. */
+.skin-panel {
+  padding-top: 76px;
+}
+
+/* Ba tab phải đứng gọn bên trái đỉnh núi của trang Tu luyện ở màn hẹp. */
+@media (max-width: 1100px) {
+  .dialog[data-full]:has(.character-panel) > .dialog-body > header button[role='tab'] {
+    gap: 7px;
+    padding: 0 6px;
+    font-size: 14px;
+  }
+
+  .dialog[data-full]:has(.character-panel) > .dialog-body > header button[role='tab']::before {
+    display: none;
+  }
 }
 
 .sheet-hero img,

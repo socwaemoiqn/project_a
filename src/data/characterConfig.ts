@@ -80,7 +80,7 @@ export interface WeaponPreset {
   halfArc: number;
   damage: number;
   slashColor: number;
-  /** Bất Khuất Quyền, chiêu Q. `damage` là sát thương lúc đầy máu, phần cộng thêm khi máu thấp ở unyieldingFist.ts. `cooldown` tính bằng giây từ lúc chiêu nổ. Chiêu bị ngắt khi còn đang niệm thì không phải hồi. */
+  /** Chiêu Q (kiểu theo skin ở skinSkills.ts). `damage` là tổng sát thương lên một con lúc đầy máu, phần cộng thêm khi máu thấp ở unyieldingFist.ts. `cooldown` tính bằng giây từ lúc chiêu nổ. Chiêu bị ngắt khi còn đang niệm thì không phải hồi. */
   slam: { radius: number; damage: number; cooldown: number; color: number };
 }
 
@@ -176,27 +176,29 @@ export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
     },
     figure: 'assets/characters/vuong_lam_pham_nhan/figure.webp',
   },
+  // Chỉ số gốc của mọi skin phải giống hệt `phamNhan`. Khác nhau ở nội tại trong skins.ts.
   bachBao: {
     id: 'bachBao',
-    maxHp: 110,
-    moveSpeed: 4.5,
+    maxHp: 100,
+    moveSpeed: 4,
     radius: 0.36,
-    attackMoveFactor: 0.4,
+    attackMoveFactor: 0.35,
     blockMoveFactor: 0.4,
-    blockReduction: 0.9,
+    blockReduction: 0.85,
     iFrames: 0.6,
     guardColor: 0x5fe0b8,
     weapon: {
-      reach: 2,
+      reach: 1.8,
       halfArc: 1.1,
-      damage: 15,
+      damage: 11,
       slashColor: 0x7dffd9,
-      slam: { radius: 3.4, damage: 46, cooldown: 4.5, color: 0xffb23a },
+      slam: { radius: 2.8, damage: 32, cooldown: 4, color: 0x8fdcff },
     },
+    figure: 'assets/characters/vuong_lam_bach_bao/figure.webp',
     spriteSheet: {
       image: '/assets/characters/vuong_lam_bach_bao/spritesheet.png',
       data: '/assets/characters/vuong_lam_bach_bao/spritesheet.json',
-      scale: 2.5,
+      scale: 2.4, // Người trong ô cao hơn Phàm Nhân (tính cả búi tóc), nên nhỏ lại một chút
     },
   },
   // Skin của Phàm Nhân: mọi chỉ số ảnh hưởng tới cân bằng phải giống hệt `phamNhan`, chỉ khác hình và màu.
@@ -217,21 +219,19 @@ export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
       slashColor: 0xc9ccff,
       slam: { radius: 2.8, damage: 32, cooldown: 4, color: 0x8f8cff },
     },
+    figure: 'assets/characters/vuong_lam_hac_bao/figure.webp',
     spriteSheet: {
       image: '/assets/characters/vuong_lam_hac_bao/spritesheet.png',
       data: '/assets/characters/vuong_lam_hac_bao/spritesheet.json',
-      scale: 2.65, // Ô chứa cả ngọn cờ cao hơn đầu, nên phải to hơn để người cao bằng Phàm Nhân
+      scale: 2.8, // Ô chứa cả ngọn phiên giơ cao hơn đầu, nên phải to hơn để người cao bằng Phàm Nhân
     },
   },
 };
 
-/** Nhân vật khi mở game. Phải nằm trong `SELECTABLE_PRESETS`. */
+/** Skin khi mở game. Phải là skin không khoá (skins.ts). */
 export const DEFAULT_PRESET: PresetId = 'phamNhan';
 
-/** Skin chọn được trong bảng Nhân vật ở thôn, theo thứ tự hiện. Chỉ còn một thì ẩn phần chọn. */
-export const SELECTABLE_PRESETS: readonly PresetId[] = ['phamNhan', 'hacBao'];
-
-/** Mọi nhân vật, kể cả nhân vật đang ẩn. Chỉ dùng cho công cụ Debug. */
+/** Mọi skin, kể cả skin đang khoá. Skin nào khoá thì khai báo ở skins.ts. */
 export const PRESET_IDS = Object.keys(CHARACTER_PRESETS) as PresetId[];
 
 /** Sát thương và lực đẩy lùi dùng cho nút HIT / BLOCK_IMPACT của inspector. */

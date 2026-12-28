@@ -69,7 +69,8 @@ const SLOT_KEYS: Readonly<Record<string, 0 | 1>> = { KeyE: 0, KeyU: 0, KeyR: 1, 
  * Phím đi cùng tay cầm chuột: chiêu có hướng thì bay về phía con trỏ. Phím khác, nút trên màn hình và cảm ứng thì theo
  * hướng đang đi, vì khi đó con trỏ nằm ở chỗ không liên quan.
  */
-const AIMED_KEYS: ReadonlySet<string> = new Set(['KeyE', 'KeyR']);
+// Q chỉ có hướng ở skin có chiêu cắm phiên hoặc phóng kiếm; Bất Khuất Quyền nện quanh người nên không đọc hướng.
+const AIMED_KEYS: ReadonlySet<string> = new Set(['KeyQ', 'KeyE', 'KeyR']);
 const DASH_KEYS = Object.keys(PRESS_KEYS).filter((code) => PRESS_KEYS[code] === 'dash');
 /** Con trỏ được chiếu xuống mặt phẳng ở ngang thân, để trỏ vào mình quái là trúng con đó dù camera nhìn chéo. */
 const AIM_HEIGHT = 0.6;

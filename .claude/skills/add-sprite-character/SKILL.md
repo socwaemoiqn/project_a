@@ -60,6 +60,8 @@ Ba ảnh 4 cột x 2 hàng, nền xanh lá, lưu vào `raw_sprites/`:
 | `<ten_anh>_dung_chem.png` | Ô 1 đứng, ô 2-8 chém. Đòn trúng ở ô 4 (`ANIMATION_TIMING.attack.hitFrame`). Có thể thiếu ảnh này | `.prompt/create-idle-slash.md` |
 | `<ten_anh>_do_trung_chieu.png` | Ô 1 đỡ, ô 2-3 trúng đòn, ô 4-7 niệm chiêu, ô 8 không dùng. Có thể thiếu ảnh này | `.prompt/create-guard-hit-cast.md` |
 
+Hình có món rời khỏi người (viên châu) hoặc vũ khí lấn sang ô bên thì thêm `--loose`. `--figure` xuất thêm `figure.webp` từ ô đứng. `--run-center`, `--stand-center`, `--guard-center` đổi tâm người khi ảnh không theo mẫu. Các tuỳ chọn đã dùng ghi ở mục `actions`.
+
 Chạy sau bước xoá nền:
 
 ```

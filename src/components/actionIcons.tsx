@@ -2,6 +2,8 @@
  * @file Hình SVG của đòn đánh, đỡ, lướt và các kỹ năng đặc biệt.
  * Dùng chung cho `BattleBar`, `ActionPad`, `LevelUpModal`, `LoadoutDialog`, `StageRoute` và `StatsDialog`. Hình của kỹ năng thường và tu vi nằm ở upgradeIcons.tsx.
  */
+import type { PresetId } from '../data/characterConfig';
+import { SKIN_Q } from '../data/skinSkills';
 
 const PATHS = {
   attack: 'M19 3h2v2L10 16l2 2-2 2-3-3-3 3-2-2 3-3-3-3 2-2 2 2z',
@@ -29,7 +31,17 @@ const PATHS = {
   soulSeal: 'M12 0.2l1.8 2.2l-1.8 2.2l-1.8-2.2zM18.17 2.45l1.8 2.2l-1.8 2.2l-1.8-2.2zM21.45 8.13l1.8 2.2l-1.8 2.2l-1.8-2.2zM20.31 14.6l1.8 2.2l-1.8 2.2l-1.8-2.2zM15.28 18.82l1.8 2.2l-1.8 2.2l-1.8-2.2zM8.72 18.82l1.8 2.2l-1.8 2.2l-1.8-2.2zM3.69 14.6l1.8 2.2l-1.8 2.2l-1.8-2.2zM2.55 8.13l1.8 2.2l-1.8 2.2l-1.8-2.2zM5.83 2.45l1.8 2.2l-1.8 2.2l-1.8-2.2zM12 5.5c2.500 3.500 4 5.500 4 8a4 4 0 0 1-8 0c0-2.500 1.500-4.500 4-8zM10 13.500h1.500a1.500 1.500 0 0 0 1.500 1.500v1.500a3 3 0 0 1-3-3z',
   // Nắm đấm giáng xuống, mặt đất nứt ra hai bên.
   slam: 'M8.500 0h7v4.500h-7zM5 5.500h14v4.500H5zM5 11h3v3.500a1.500 1.500 0 0 1-3 0zM8.700 11h3v4.500a1.500 1.500 0 0 1-3 0zM12.300 11h3v4.500a1.500 1.500 0 0 1-3 0zM16 11h3v3.500a1.500 1.500 0 0 1-3 0zM11 19h2v5h-2zM6.500 18l1.700 1L5 24H2.500zM17.500 18l-1.700 1L19 24h2.500z',
+  // Cột phiên với lá cờ đuôi nheo và ấn tròn.
+  banner: 'M5 1h2v1h13l-2 4.500l2 5l-4-1l-2 2l-2-2l-3 1V4H7v19H5zM12 4.500a2.500 2.500 0 1 0 .100 0zM3 22h6v2H3z',
+  // Ba lưỡi kiếm băng xoè quạt.
+  frostSword: 'M12 0l2 4v11h-4V4zM8.500 16h7v2h-2.500v3h-2v-3H8.500zM2 4l4 2l5 10l-2.500 1.200L3.500 7.500zM22 4l-4 2l-5 10l2.500 1.200l5-9.700zM10.500 22h3v2h-3z',
 } as const;
+
+/** Hình ô chiêu Q theo skin đang mặc. */
+export const qIcon = (preset: PresetId): 'slam' | 'banner' | 'frostSword' => {
+  const kind = SKIN_Q[preset];
+  return kind === 'fist' ? 'slam' : kind;
+};
 
 /** Hình của một hành động, tô bằng màu chữ của phần tử chứa nó. */
 export const ActionIcon = ({ id }: { id: keyof typeof PATHS }) => (

@@ -11,11 +11,12 @@ import {
 } from '../data/skills';
 import { CARD_BATCH } from '../data/upgrades';
 import { hasFiveElements } from '../data/fiveElements';
+import { qTitle } from '../data/skinSkills';
 import { fistBonus, UNYIELDING_FIST } from '../data/unyieldingFist';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { InputManager } from '../engine/core/InputManager';
 import { keepGameFocus } from './GameHUD';
-import { ActionIcon } from './actionIcons';
+import { ActionIcon, qIcon } from './actionIcons';
 import { ElementMark, ElementSign } from './ElementBadge';
 import { ActionInfo, InfoBody, SkillInfo, type BarAction } from './SkillInfo';
 import { UpgradeIcon } from './upgradeIcons';
@@ -171,7 +172,7 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
         <div className="battle-slots">
           {slots.map(({ action, label, keys, unlockLevel }) => {
             const isLocked = level < unlockLevel;
-            const name = strings[action];
+            const name = strings[action === 'slam' ? qTitle(preset, isFive) : action];
             return (
               <button
                 key={action}
@@ -191,7 +192,7 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
                 // detail = 0 là click từ bàn phím hoặc trình đọc màn hình, không có pointerdown đi trước.
                 onClick={(event) => event.detail === 0 && input?.press(action)}
               >
-                <ActionIcon id={action} />
+                <ActionIcon id={action === 'slam' ? qIcon(preset) : action} />
                 <span className="slot-sweep" />
                 <span ref={(element) => { actionTexts.current[action] = element; }} className="slot-seconds" aria-hidden="true" />
                 {action === 'slam' && isFurious && <span className="slot-level">+{Math.round(bonus * 100)}%</span>}

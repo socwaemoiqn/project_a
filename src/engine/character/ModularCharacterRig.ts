@@ -180,7 +180,7 @@ export class ModularCharacterRig {
     this.shadowBlob.name = 'shadowBlob';
     this.shadowBlob.position.y = 0.012;
 
-    this.footRing = new FootRing({ ...PRESET_FOOT_RINGS[preset], color: CHARACTER_PRESETS[preset].guardColor });
+    this.footRing = new FootRing(PRESET_FOOT_RINGS[preset]);
 
     const { cape, legLeft, legRight, body, head, headband, shieldArm, sleeve, weaponArm } = this.parts;
     this.hips.add(legLeft, legRight, this.torso);
@@ -229,7 +229,7 @@ export class ModularCharacterRig {
     this.preset = preset;
     const { guardColor } = CHARACTER_PRESETS[preset];
     this.shieldColor.setHex(guardColor);
-    this.footRing.setSpec({ ...PRESET_FOOT_RINGS[preset], color: guardColor });
+    this.footRing.setSpec(PRESET_FOOT_RINGS[preset]);
     this.sheet.setSilhouetteColor(guardColor);
     for (const id of PART_IDS) this.silhouettes[id].material.color.setHex(guardColor);
     for (const id of PART_IDS) this.loadPart(id);

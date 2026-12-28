@@ -5,6 +5,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { version } from '../../package.json';
 import { FILM_FLAGS, FILM_IDS, FILMS, filmImage, type FilmId } from '../data/films';
+import type { PresetId } from '../data/characterConfig';
 import type { Lang, Strings } from '../data/locale';
 import { DEFAULT_LOADOUT, SKILL_IDS, SPECIAL_SLOT_LEVELS } from '../data/skills';
 import { STAGES, type StageId } from '../data/stages';
@@ -141,6 +142,8 @@ function SummaryScreen({ bus, strings, lang, stage, isStory, isVictory, summary,
   const [hasSeenPrologue, setHasSeenPrologue] = useState(true);
   useEffect(() => bus.on('save:change', ({ slot, slots }) => setHasSeenPrologue(slots[slot]?.story.includes('prologue') ?? false), { replay: true }), [bus]);
   useEffect(() => bus.on('loadout:change', ({ stages }) => setOpen(stages), { replay: true }), [bus]);
+  const [preset, setPreset] = useState<PresetId>('phamNhan');
+  useEffect(() => bus.on('preset:change', (event) => setPreset(event.preset), { replay: true }), [bus]);
   const next = isVictory && !isStory ? nextStage(stage, [...open, ...summary.openedStages]) : null; // Ải vừa mở chưa có trong `loadout:change`.
 
   useEffect(() => {
@@ -190,7 +193,7 @@ function SummaryScreen({ bus, strings, lang, stage, isStory, isVictory, summary,
             </p>
           )}
           {isPractice ? <p>{strings.practiceNote}</p> : summary.isAssisted && <p>{strings.assisted}</p>}
-          <DamageTable strings={strings} lang={lang} damage={summary.damage} />
+          <DamageTable strings={strings} lang={lang} damage={summary.damage} preset={preset} />
           <div className="summary-actions">
             {next && (
               <button type="button" className="primary" title={strings.stages[next]} onClick={afterDelay(() => bus.emit('cmd:start', { stage: next }))}>{strings.nextStage}</button>

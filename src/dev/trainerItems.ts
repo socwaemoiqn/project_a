@@ -6,6 +6,7 @@ import { CULTIVATION, CULTIVATION_PHASES } from '../data/cultivation';
 import { TAM_MA_GRADES } from '../data/tamMa';
 import { FOUNDATION_PILL_PRICE, HERB_GRADES } from '../data/herbs';
 import { LOCALES } from '../data/locale';
+import { isSkinOpen, SKIN_IDS, SKINS } from '../data/skins';
 import type { Deal } from '../engine/core/deal';
 import type { SaveData } from '../engine/core/SaveStore';
 
@@ -67,6 +68,16 @@ export const TRAINER_ITEMS: readonly TrainerItem[] = [
     buttons: [
       ...TAM_MA_GRADES.map((grade) => ({ label: strings.duel.grades[grade], deal: { apply: (draft: SaveData) => { draft.tamMa = grade; } } })),
       { label: 'Xoá', deal: { apply: (draft: SaveData) => { draft.tamMa = null; } } },
+    ],
+  },
+  {
+    id: 'skins', label: strings.skin.tab,
+    describe: (save) => SKIN_IDS.filter((id) => isSkinOpen(id, save?.skins ?? [])).map((id) => strings.presets[id]).join(', '),
+    buttons: [
+      ...SKIN_IDS.filter((id) => SKINS[id].isLocked).map((id) => ({
+        label: `Mở ${strings.presets[id]}`, deal: { apply: (draft: SaveData) => { draft.skins = [...new Set([...draft.skins, id])]; } },
+      })),
+      { label: 'Khoá lại', deal: { apply: (draft) => { draft.skins = []; } } },
     ],
   },
   {

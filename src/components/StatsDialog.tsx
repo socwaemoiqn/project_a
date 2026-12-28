@@ -4,14 +4,16 @@
  */
 import { useEffect, useState, type ReactNode } from 'react';
 import { CHARACTER_PRESETS, type CharacterPreset, type PresetId } from '../data/characterConfig';
+import { hasFiveElements } from '../data/fiveElements';
 import type { Strings } from '../data/locale';
+import { qTitle } from '../data/skinSkills';
 import { DEFAULT_LOADOUT, SKILL_IDS, SKILLS, SPECIAL_SLOT_LEVELS, type SkillId } from '../data/skills';
 import { STAT_BASE, STAT_IDS, type StatId, type StatOrigin } from '../data/stats';
 import { TRIBULATION } from '../data/tribulation';
 import { PASSIVE_IDS, PASSIVES, ULTIMATE_PASSIVE_LEVEL } from '../data/upgrades';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import { BOON_IDS, type BoonId } from '../data/boons';
-import { ActionIcon } from './actionIcons';
+import { ActionIcon, qIcon } from './actionIcons';
 import { formatPressure } from './BoonBadge';
 import { BoonIcon } from './BoonModal';
 import { Dialog } from './Dialog';
@@ -73,8 +75,8 @@ export function StatsDialog({ bus, strings, onClose }: StatsDialogProps) {
           <Section title={strings.statsSpecials}>
             <ul className="stats-list">
               <li>
-                <ActionIcon id="slam" />
-                <strong>{strings.slam}</strong>
+                <ActionIcon id={qIcon(preset)} />
+                <strong>{strings[qTitle(preset, hasFiveElements(progress.skills))]}</strong>
                 <span><Numbers {...character.weapon.slam} values={values} strings={strings} /></span>
               </li>
               {loadout.map((id, slot) => {
@@ -150,7 +152,8 @@ export function nameOfOrigin(from: StatOrigin, strings: Strings): string {
   if (from === 'rain') return strings.rain;
   if ((BOON_IDS as readonly string[]).includes(from)) return strings.boons[from as BoonId].name;
   if (from === 'foundation') return strings.foundation.realm;
-  return from === 'cultivation' ? strings.realm : strings.upgrades[from as Exclude<StatOrigin, BoonId | 'rain' | 'cultivation' | 'foundation'>].name;
+  if (from === 'skin') return strings.skin.origin;
+  return from === 'cultivation' ? strings.realm : strings.upgrades[from as Exclude<StatOrigin, BoonId | 'rain' | 'cultivation' | 'foundation' | 'skin'>].name;
 }
 
 /** Giá trị của chỉ số. Máu, tốc độ và hồi máu có gốc cụ thể. Các chỉ số khác nhân vào từng kỹ năng, nên ghi phần trăm. */

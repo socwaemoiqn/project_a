@@ -1,11 +1,12 @@
 /**
- * @file Bảng Nhân vật kín màn hình ở thôn (phím C), hai trang trên cùng một bức tranh: Chỉ số (`CharacterSheet`, có nút đổi skin) và Tu luyện (`RealmRoute` với `CultivationPanel`).
+ * @file Bảng Nhân vật kín màn hình ở thôn (phím C), ba trang trên cùng một bức tranh: Chỉ số (`CharacterSheet`), Skin (`SkinWardrobe`) và Tu luyện (`RealmRoute` với `CultivationPanel`).
  * Nâng bậc thì `useBreakthrough` báo cho cả trang, và `BreakthroughBanner` hiện biển ngang khi đột phá. Viên châu của Tư Đồ Nam mở thẳng trang Tu luyện. `VillageHUD` mở và đóng. Trang mới thì thêm vào `CharacterTab`. Cách bày theo mục "Màn hình lớn" của skill ui-style.
  */
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { CHARACTER_PRESETS, DEFAULT_PRESET, SELECTABLE_PRESETS, type PresetId } from '../data/characterConfig';
+import { CHARACTER_PRESETS, DEFAULT_PRESET, type PresetId } from '../data/characterConfig';
 import { CHARACTER_SCREEN } from '../data/characterScreen';
 import type { Strings } from '../data/locale';
+import { isSkinOpen, SKIN_IDS } from '../data/skins';
 import { STAT_GROUPS, type StatId } from '../data/stats';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import { BreakthroughBanner } from './BreakthroughBanner';
@@ -14,6 +15,7 @@ import { CultivationPanel } from './CultivationPanel';
 import { Dialog } from './Dialog';
 import { shiftWithPointer } from './parallax';
 import { RealmRoute } from './RealmRoute';
+import { SkinWardrobe } from './SkinWardrobe';
 import { Tabs } from './Tabs';
 import { TitleSpiritMotes } from './TitleAssets';
 import { useBreakthrough } from './useBreakthrough';
@@ -21,7 +23,7 @@ import { useBreakthrough } from './useBreakthrough';
 import { foundationLabel } from './FoundationStats';
 import type { FoundationGrade } from '../data/foundation';
 
-export type CharacterTab = 'stats' | 'cultivation';
+export type CharacterTab = 'stats' | 'skins' | 'cultivation';
 
 interface CharacterDialogProps {
   bus: EventBus;
@@ -47,11 +49,18 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
   const [picked, setPicked] = useState<number | null>(null);
   useEffect(() => bus.on('progress:change', setProgress, { replay: true }), [bus]);
   const [foundation, setFoundation] = useState<FoundationGrade | null>(null);
-  useEffect(() => bus.on('save:change', ({ slot, slots }) => setFoundation(slots[slot]?.foundation ?? null), { replay: true }), [bus]);
+  const [granted, setGranted] = useState<readonly PresetId[]>([]);
+  /** Skin đang xem ở trang Skin. Null là skin đang mặc. */
+  const [viewed, setViewed] = useState<PresetId | null>(null);
+  useEffect(() => bus.on('save:change', ({ slot, slots }) => {
+    setFoundation(slots[slot]?.foundation ?? null);
+    setGranted(slots[slot]?.skins ?? []);
+  }, { replay: true }), [bus]);
   useEffect(() => bus.on('preset:change', (event) => setPreset(event.preset), { replay: true }), [bus]);
   useEffect(() => body.current?.focus(), []); // Hộp thoại vừa mở tự focus vào nút đầu tiên.
 
   const character = CHARACTER_PRESETS[preset];
+  const skin = viewed ?? preset;
   const next = cultivation?.next ?? null;
   const shown = picked ?? next?.layer ?? cultivation?.layer ?? 1;
 
@@ -68,15 +77,20 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
     clearRaise();
     setTab(target);
   };
-  const openCultivation = (): void => {
+  const jumpTo = (target: CharacterTab): void => {
     body.current?.focus(); // Nút vừa bấm sắp biến mất.
-    openTab('cultivation');
+    openTab(target);
+  };
+  const wear = (target: PresetId): void => {
+    body.current?.focus(); // Nút vừa bấm chuyển sang khoá.
+    bus.emit('cmd:preset', { preset: target });
   };
 
   const steer = (event: KeyboardEvent<HTMLDivElement>): void => {
     if (event.key === 'Enter' && event.target === event.currentTarget && !event.repeat) {
       event.preventDefault();
       if (tab === 'cultivation' && next && cultivation && shown === next.layer && cultivation.stones >= next.cost) cultivate();
+      if (tab === 'skins' && skin !== preset && isSkinOpen(skin, granted)) wear(skin);
       return;
     }
     const move = ARROWS[event.key];
@@ -88,6 +102,10 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
       const layer = ((shown - 1 + move + count) % count) + 1;
       pick(layer);
       focus(`[data-layer="${layer}"]`);
+    } else if (tab === 'skins') {
+      const id = SKIN_IDS[(SKIN_IDS.indexOf(skin) + move + SKIN_IDS.length) % SKIN_IDS.length];
+      setViewed(id);
+      focus(`[data-skin="${id}"]`);
     } else {
       // Danh sách chỉ số xếp từ trên xuống, nên mũi tên lên là lùi lại.
       const step = event.key === 'ArrowDown' || event.key === 'ArrowRight' ? 1 : -1;
@@ -99,7 +117,7 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
 
   const tabs = (
     <Tabs
-      tabs={[{ id: 'stats', label: strings.stats }, { id: 'cultivation', label: strings.cultivation }]}
+      tabs={[{ id: 'stats', label: strings.stats }, { id: 'skins', label: strings.skin.tab }, { id: 'cultivation', label: strings.cultivation }]}
       active={tab} label={strings.characterInfo} panelId={PANEL_ID} onChange={openTab}
     />
   );
@@ -122,8 +140,8 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
         </div>
         {tab === 'cultivation' && cultivation && <CultivationPanel strings={strings} state={cultivation} shown={shown} raise={raise} onRaise={cultivate} />}
         {tab === 'cultivation' && cultivation && <BreakthroughBanner strings={strings} raise={raise} steps={cultivation.steps} />}
-        {tab === 'stats' && progress && <CharacterSheet strings={strings} character={character} progress={progress} realm={realm} shown={stat} onShow={setStat} onCultivate={openCultivation}
-          skins={SELECTABLE_PRESETS} skin={preset} onSkin={(id) => bus.emit('cmd:preset', { preset: id })} />}
+        {tab === 'stats' && progress && <CharacterSheet strings={strings} character={character} progress={progress} realm={realm} shown={stat} onShow={setStat} onCultivate={() => jumpTo('cultivation')} onChangeSkin={() => jumpTo('skins')} />}
+        {tab === 'skins' && <SkinWardrobe strings={strings} worn={preset} shown={skin} granted={granted} onShow={setViewed} onWear={wear} />}
       </div>
     </Dialog>
   );
