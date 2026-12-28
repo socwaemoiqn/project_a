@@ -4,6 +4,18 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.129.1 - 2026-12-28 13:45 - Ảnh Ngũ Hành tải khi sắp dùng
+
+- [Sửa lỗi] Mười ảnh nổ của Ngũ Hành Đại Trận chỉ tải khi còn thiếu nhiều nhất một hệ, đỡ tốn bộ nhớ đồ hoạ ở những ván không dùng.
+
+## 0.129.0 - 2026-12-28 13:20 - Ngũ Hành Đại Trận và ô kỹ năng thứ năm
+
+- [Tính năng] Mỗi ván mang được 5 kỹ năng thường thay vì 4.
+- [Tính năng] Học đủ Kim, Mộc, Thủy, Hỏa, Thổ thì kích hoạt Ngũ Hành Đại Trận: cứ 12 giây một trận năm cánh tự nổ quanh người, mỗi cánh một hệ, sát thương tăng theo tổng cấp kỹ năng.
+- [Tính năng] Lúc đủ ngũ hành, Bất Khuất Quyền thành Ngũ Hành Quyền: tầm rộng thêm 50%, để lại cả năm hiệu ứng.
+- [Giao diện] Bảng chọn kỹ năng và bảng lên cấp báo hệ còn thiếu; dưới chân có vòng năm màu.
+- [Giao diện] Trận đồ năm cánh hiện trên sàn và sáng lần lượt theo vòng tương sinh, mỗi hệ một tiếng. Mỗi hệ có hình nổ riêng: dây leo và sương độc, cột lửa, chông đá, mưa kiếm vàng, cột nước kết thành hoa băng.
+
 ## 0.128.1 - 2026-12-28 13:21 - Sửa Thương Các và thêm Trúc Cơ vào Cẩm Nang
 
 - [Sửa lỗi] Thương Các không bán Trúc Cơ Đan thừa nữa: đã đột phá hoặc đang có một viên thì nút Mua khoá và ghi lý do.

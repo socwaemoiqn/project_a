@@ -348,6 +348,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Chỉ số không nằm ở đây mà ở skills.json.', 'Thêm trường mới: khai báo trong interface, rồi thêm vào khuôn SKILL.', 'Số kỹ năng học được trong một ván: SKILL_SLOTS. Số kỹ năng chọn trước màn: SKILL_BAG_SIZE.', 'Ô E và R mở ở cấp mấy: SPECIAL_SLOT_LEVELS. Hai chiêu mặc định: DEFAULT_LOADOUT.'],
     related: ['src/data/skills.json', 'src/schema/dataSchema.ts', 'src/engine/systems/SkillSystem.ts', 'src/engine/systems/UpgradeSystem.ts', 'src/data/locale.ts'],
   },
+  'src/data/fiveElements.ts': {
+    summary: 'Kích hoạt ngũ hành: luật đủ năm hệ, số liệu Ngũ Hành Đại Trận và tầm của Ngũ Hành Quyền.',
+    tweaks: ['Trận bao lâu một lần, mạnh và rộng bao nhiêu: FIVE_FORMATION.', 'Ngũ Hành Quyền rộng gấp mấy: FIVE_FIST_REACH.', 'Màu từng hệ trong trận: FIVE_ELEMENT_COLORS.'],
+    related: ['src/data/elements.ts', 'src/engine/systems/FiveElementsSystem.ts', 'src/engine/sandbox/PlayerActions.ts'],
+  },
   'src/data/unlocks.ts': {
     summary: 'Các mốc người chơi đạt được, và kỹ năng nào, màn nào mở ở mốc nào.',
     tweaks: ['Đổi thứ tự mở màn: STAGE_UNLOCKS, null là mở sẵn.', 'Đổi cách mở một kỹ năng: SKILL_UNLOCKS, null là có sẵn từ đầu, HIDDEN là cất đi.', 'Thêm loại mốc: MILESTONES, rồi gọi RunFlow.reach lúc đạt và thêm câu chữ trong milestoneText.ts, locale.ts.'],
@@ -1091,6 +1096,16 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Số đạn tối đa cùng lúc: MAX_BULLETS.',
     ],
     related: ['src/data/enemies.ts', 'src/engine/systems/EnemyAttackSystem.ts', 'src/engine/entities/Projectile.ts', 'src/engine/entities/SpriteBatch.ts'],
+  },
+  'src/engine/systems/FiveSealArt.ts': {
+    summary: 'Trận đồ năm cánh trên sàn của Ngũ Hành Đại Trận, sáng lần lượt theo từng cánh nổ.',
+    tweaks: ['Đậm nhạt, nét dày, thời gian mờ: FIVE_SEAL trong fiveElements.ts.'],
+    related: ['src/data/fiveElements.ts', 'src/engine/systems/FiveElementsSystem.ts'],
+  },
+  'src/engine/systems/FiveElementsSystem.ts': {
+    summary: 'Ngũ Hành Đại Trận: bày trận năm cánh theo vòng tương sinh khi đủ năm hệ, và vòng năm màu dưới chân.',
+    tweaks: ['Mọi con số nằm trong fiveElements.ts.'],
+    related: ['src/data/fiveElements.ts', 'src/engine/systems/CombatSystem.ts', 'src/engine/entities/FootRing.ts'],
   },
   'src/engine/systems/SkillSystem.ts': {
     summary: 'Giữ danh sách kỹ năng thường và chạy từng cái theo kiểu hoạt động khai báo trong skills.json.',

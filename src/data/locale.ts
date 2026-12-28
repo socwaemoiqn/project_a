@@ -254,6 +254,12 @@ export interface Strings {
   dash: string;
   /** Tên chiêu Q, dùng cả trong bảng sát thương. */
   slam: string;
+  /** Ngũ Hành Đại Trận: tên trận, tên cú đấm lúc đủ hệ, và các dòng báo còn thiếu gì. */
+  nguHanh: string;
+  nguHanhQuyen: string;
+  fiveMissing: string;
+  fiveReady: string;
+  fiveComplete: string;
   sword: string;
   dragon: string;
   /** Tên ngắn của Bát Hoang Lục Hợp, và hai vế hiện lên lúc dịch chuyển và lúc nổ. */
@@ -696,6 +702,11 @@ const vi: Strings = {
   guard: 'Linh lực',
   dash: 'Lướt né',
   slam: 'Bất Khuất Quyền',
+  nguHanh: 'Ngũ Hành Đại Trận',
+  nguHanhQuyen: 'Ngũ Hành Quyền',
+  fiveMissing: 'Còn thiếu:',
+  fiveReady: 'Đủ năm hệ: trận tự bày, chiêu Q thành Ngũ Hành Quyền',
+  fiveComplete: 'Đủ Ngũ Hành!',
   sword: 'Nhất Kiếm Trảm',
   dragon: 'Giáng Long Chưởng',
   bagua: 'Bát Hoang Lục Hợp',
@@ -767,7 +778,7 @@ const vi: Strings = {
   hordeBurst: 'Thả thêm quái:',
   spriteEffects: 'Hiệu ứng pixelfx (thử)',
   spriteToggle: 'Dùng khi chơi',
-  spritePreview: { lightning: 'Sét giáng', groundSlam: 'Dậm đất', dragonBlast: 'Long bạo', soulBlast: 'Hồn bạo', soulCracks: 'Nứt sàn' },
+  spritePreview: { lightning: 'Sét giáng', groundSlam: 'Dậm đất', dragonBlast: 'Long bạo', soulBlast: 'Hồn bạo', soulCracks: 'Nứt sàn', earthBlast: 'Nổ Thổ', earthScar: 'Sàn nứt Thổ', fireBlast: 'Nổ Hỏa', fireScar: 'Sàn cháy Hỏa', woodBlast: 'Nổ Mộc', woodScar: 'Rễ Mộc', metalBlast: 'Mưa kiếm Kim', metalScar: 'Vết chém Kim', waterBlast: 'Hoa băng Thủy', waterScar: 'Sàn băng Thủy' },
   dummy: 'Hình nộm tập luyện',
   dummyAttacks: 'Hình nộm tấn công',
   wave: 'Đợt',
@@ -1194,6 +1205,11 @@ const en: Strings = {
   guard: 'Spirit',
   dash: 'Dash',
   slam: 'Unyielding Fist',
+  nguHanh: 'Five Elements Formation',
+  nguHanhQuyen: 'Five Elements Fist',
+  fiveMissing: 'Missing:',
+  fiveReady: 'All five elements: the formation casts itself and Q becomes the Five Elements Fist',
+  fiveComplete: 'Five Elements complete!',
   sword: 'One Sword Slash',
   dragon: 'Dragon Palm',
   bagua: 'Eight Desolations',
@@ -1265,7 +1281,7 @@ const en: Strings = {
   hordeBurst: 'Drop more demons:',
   spriteEffects: 'pixelfx effects (trial)',
   spriteToggle: 'Use in play',
-  spritePreview: { lightning: 'Lightning', groundSlam: 'Ground slam', dragonBlast: 'Dragon blast', soulBlast: 'Soul blast', soulCracks: 'Soul cracks' },
+  spritePreview: { lightning: 'Lightning', groundSlam: 'Ground slam', dragonBlast: 'Dragon blast', soulBlast: 'Soul blast', soulCracks: 'Soul cracks', earthBlast: 'Earth burst', earthScar: 'Earth scar', fireBlast: 'Fire burst', fireScar: 'Fire scar', woodBlast: 'Wood burst', woodScar: 'Wood roots', metalBlast: 'Metal sword rain', metalScar: 'Metal slashes', waterBlast: 'Water ice bloom', waterScar: 'Water frost' },
   dummy: 'Training dummy',
   dummyAttacks: 'Dummy attacks',
   wave: 'Wave',

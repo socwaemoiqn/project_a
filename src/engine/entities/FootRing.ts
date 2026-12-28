@@ -3,6 +3,7 @@
  * File này vẽ hình của từng kiểu (`PAINTERS`) và lo nhịp sáng, xoay, hiện dần. Dùng bởi `ModularCharacterRig`, `EnemyRenderer`, `VillageScene`.
  */
 import * as THREE from 'three';
+import { FIVE_ELEMENT_COLORS, FIVE_ELEMENTS } from '../../data/fiveElements';
 import { FOOT_RING_STYLES, type FootRingSpec, type FootRingStyleId } from '../../data/footRings';
 
 const TEXTURE_SIZE = 256;
@@ -13,7 +14,7 @@ const HEIGHT = 0.055;
 /** Hiện ra và tắt đi trong khoảng chừng này giây. */
 const FADE_TIME = 0.3;
 
-/** Vẽ bằng màu trắng, màu thật nhân vào sau. `center` cũng là nửa cạnh ảnh. */
+/** Vẽ bằng màu trắng, màu thật nhân vào sau. Riêng vòng ngũ hành vẽ sẵn năm màu. `center` cũng là nửa cạnh ảnh. */
 const PAINTERS: Readonly<Record<FootRingStyleId, (ctx: CanvasRenderingContext2D, center: number) => void>> = {
   plain: (ctx, center) => {
     ctx.strokeStyle = ctx.shadowColor = '#ffffff';
@@ -22,6 +23,17 @@ const PAINTERS: Readonly<Record<FootRingStyleId, (ctx: CanvasRenderingContext2D,
     ctx.beginPath();
     ctx.arc(center, center, center * LINE_AT, 0, Math.PI * 2);
     ctx.stroke();
+  },
+  fiveElements: (ctx, center) => {
+    ctx.shadowBlur = 16;
+    ctx.lineWidth = 12;
+    const step = (Math.PI * 2) / FIVE_ELEMENTS.length;
+    FIVE_ELEMENTS.forEach((element, index) => {
+      ctx.strokeStyle = ctx.shadowColor = `#${FIVE_ELEMENT_COLORS[element].toString(16).padStart(6, '0')}`;
+      ctx.beginPath();
+      ctx.arc(center, center, center * LINE_AT, index * step, (index + 0.82) * step);
+      ctx.stroke();
+    });
   },
 };
 

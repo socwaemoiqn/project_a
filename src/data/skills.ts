@@ -20,7 +20,7 @@ import raw from './skills.json';
 export type SkillId = keyof typeof raw.skills;
 
 /** Nguồn sát thương của người chơi: từng kỹ năng thường, đòn chém, đạn phản lại và kỹ năng đặc biệt. Hoán Vũ không tự gây sát thương. */
-export type DamageSource = SkillId | Exclude<SpecialSkillId, 'rain'> | 'slash' | 'reflect' | 'environment' | CardSource;
+export type DamageSource = SkillId | Exclude<SpecialSkillId, 'rain'> | 'slash' | 'reflect' | 'environment' | 'nguHanh' | CardSource;
 /** Thẻ Cơ Duyên tự gây sát thương. Mã trùng với mã thẻ trong boons.ts, để bảng sát thương lấy đúng tên. */
 export const CARD_SOURCES = ['loi_bo', 'kiem_khi', 'tan_hon', 'linh_bao', 'lien_hoan_bao', 'phap_thien'] as const;
 export type CardSource = (typeof CARD_SOURCES)[number];
@@ -310,7 +310,7 @@ export interface HomingSkill extends SkillBase<HomingLevel> {
 }
 
 /** Số kỹ năng tối đa mang theo trong một ván. Ít hơn số kỹ năng trong `SKILLS`, để mỗi ván một khác. */
-export const SKILL_SLOTS = 4;
+export const SKILL_SLOTS = 5;
 
 /** Số kỹ năng thường chọn mang vào màn. Vào ván chưa có kỹ năng nào, thẻ lên cấp chỉ bốc trong bộ này. Bảng chọn tự vẽ đủ số ô. */
 export const SKILL_BAG_SIZE = 6;

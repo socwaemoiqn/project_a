@@ -76,7 +76,7 @@ async (page) => {
     const { player, combat, upgrades } = e;
     const isMaxed = () => {
       const owned = Object.values(upgrades.skillLevels).filter((level) => level > 0);
-      return owned.length === 4 && owned.every((level) => level >= 5);
+      return owned.length === 5 && owned.every((level) => level >= 5);
     };
     const dt = 1 / 60;
     let deaths = 0, damage = 0, damageMark = 0, killMark = combat.kills, maxedAt = null, peak = 0;

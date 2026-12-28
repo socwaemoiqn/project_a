@@ -2705,7 +2705,7 @@ test('cỡ HUD: mọi phần phóng theo, bám đúng mép, không tràn màn h�
   assert.ok(isNear(small.width, base.width * 0.7));
   // Cửa sổ hẹp thì dừng ở mức vừa, nhưng vẫn nhớ mức đã chọn.
   const narrow = await measure(1.3, 960);
-  assert.deepEqual([narrow.isInside, isNear(narrow.width, base.width * 1.15)], [true, true]);
+  assert.deepEqual([narrow.isInside, isNear(narrow.width, base.width * 1.05)], [true, true]);
   assert.equal((await saved(page, 'settings')).data.hudScale, 1.3);
 });
 
@@ -3753,6 +3753,42 @@ test('Bát Hoang tạm ẩn: ô lưu cũ mang nó ở E hoặc R đổi sang Ho�
   assert.ok(!(await force()).includes('bagua'));
   await page.evaluate(() => { SKILL_UNLOCKS.bagua = 'stage:stage_1'; });
   assert.deepEqual(await force(), ['sword', 'bagua']);
+});
+
+test('ngũ hành: đủ năm hệ thì trận tự bày đủ năm cánh, Q rộng thêm một nửa và để lại hiệu ứng, thiếu một hệ thì không', async (page) => {
+  await start(page);
+  const run = await page.evaluate(() => {
+    const { player, enemies, upgrades, combat } = engine;
+    engine.skills.update = () => {};
+    engine.bus.emit('cmd:horde', { isEnabled: false });
+    enemies.active.forEach((enemy) => enemy.position.set(15, 0, 15));
+    const enemy = enemies.acquire();
+    enemy.spawn('thach_ma', player.position.x + player.preset.weapon.slam.radius * 1.5, player.position.z, { hp: 1, damage: 1, speed: 1 });
+    enemy.dropTime = 0;
+    enemy.fullHp = enemy.hp = 100000;
+    enemy.freeze(60);
+    player.invulnerable = 1e6;
+    const punch = () => {
+      window.drive(1 / 60); // Lưới tìm mục tiêu chỉ dựng lại mỗi khung hình.
+      const before = enemy.currentHp;
+      engine.actions.slam();
+      return before - enemy.currentHp;
+    };
+    for (const id of ['ngu_kiem', 'thanh_lien', 'tich_diet_chi', 'hoa_cau']) upgrades.skillLevels[id] = 1;
+    window.drive(3);
+    const without = { formation: 100000 - enemy.currentHp, punch: punch() };
+    upgrades.skillLevels.dia_liet = 1;
+    window.drive(4);
+    const formation = combat.ledger.report(1).find(({ source }) => source === 'nguHanh')?.amount ?? 0;
+    enemy.afflictions.clear();
+    const hit = punch();
+    const effects = ['poison', 'sunder', 'chill', 'burn'].filter((kind) => enemy.afflictions.stacksOf(kind) > 0 || enemy.afflictions.strengthOf(kind) > 0);
+    return { without, formation, punch: hit, effects };
+  });
+  assert.deepEqual([run.without.formation, run.without.punch], [0, 0]);
+  assert.ok(run.formation > 0, JSON.stringify(run));
+  assert.ok(run.punch > 0, JSON.stringify(run));
+  assert.deepEqual(run.effects, ['poison', 'sunder', 'chill', 'burn'], JSON.stringify(run));
 });
 
 test('Bất Khuất Quyền: máu càng thấp đòn càng mạnh, có trần, ô chiêu ghi phần cộng thêm', async (page) => {

@@ -7586,3 +7586,11 @@ li.battle-slot:not([data-skill]) {
     animation: none;
   }
 }
+
+/* Ngũ hành: hàng năm hệ ở bảng lên cấp và bảng chọn kỹ năng, và ô Q lúc đã đủ hệ. */
+.five-elements { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin: 6px 0; font-size: 13px; }
+.five-elements [data-missing] { opacity: 0.25; filter: grayscale(1); }
+.five-elements small { opacity: 0.8; }
+.five-elements[data-full] small { color: #ffe2a8; opacity: 1; }
+.five-complete { color: #ffe2a8; font-weight: 700; }
+.battle-slot[data-five] { box-shadow: 0 -3px 8px #8fe35a, 3px 0 8px #ff9350, 0 3px 8px #e0ab6b, -3px 0 8px #82ccff, inset 0 0 6px #dfe6f0; }

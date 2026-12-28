@@ -6,8 +6,9 @@
 /**
  * Hiệu ứng vẽ sẵn thành sprite sheet. Ba cái đầu lấy từ thư viện pixelfx (MIT), nguồn và cách xuất lại:
  * public/assets/effects/pixelfx/README.md. `soulBlast` và `soulCracks` (Cửu U Trấn Hồn) dựng bằng scripts/blender/soul_blast.py.
+ * `earth*`, `fire*`, `wood*`, `metal*` và `water*` là cú nổ từng hệ của Ngũ Hành Đại Trận, dựng bằng scripts/blender/five_blast.py.
  */
-export type SpriteEffectId = 'lightning' | 'groundSlam' | 'dragonBlast' | 'soulBlast' | 'soulCracks';
+export type SpriteEffectId = 'lightning' | 'groundSlam' | 'dragonBlast' | 'soulBlast' | 'soulCracks' | 'earthBlast' | 'earthScar' | 'fireBlast' | 'fireScar' | 'woodBlast' | 'woodScar' | 'metalBlast' | 'metalScar' | 'waterBlast' | 'waterScar';
 
 export interface SpriteEffectDefinition {
   /** Đường dẫn ảnh trong `public/`. */
@@ -29,6 +30,8 @@ export interface SpriteEffectDefinition {
   pool: number;
   /** Nằm phẳng trên sàn thay vì dựng đứng quay về camera. Vẽ dưới các tấm trong suốt khác. */
   isFlat?: boolean;
+  /** Không tải lúc mở game, chỉ tải khi có nơi gọi `SpriteEffects.request`. Dành cho ảnh mà nhiều ván không dùng tới. */
+  isDeferred?: boolean;
 }
 
 export const SPRITE_EFFECTS: Readonly<Record<SpriteEffectId, SpriteEffectDefinition>> = {
@@ -57,6 +60,58 @@ export const SPRITE_EFFECTS: Readonly<Record<SpriteEffectId, SpriteEffectDefinit
     image: 'assets/effects/soul_seal/soul-cracks.png',
     frameWidth: 256, frameHeight: 256, columns: 8, frames: 32, pivotX: 128, pivotY: 128,
     fps: 18, impactFrame: 0, pixelSize: 7 / 256, pool: 2, isFlat: true,
+  },
+  // Cùng cỡ với ảnh soul: vẽ cho bán kính nổ 3.
+  earthBlast: {
+    image: 'assets/effects/five_elements/earth-blast.png', isDeferred: true,
+    frameWidth: 256, frameHeight: 240, columns: 8, frames: 24, pivotX: 128, pivotY: 139,
+    fps: 24, impactFrame: 0, pixelSize: 7 / 256, pool: 2,
+  },
+  earthScar: {
+    image: 'assets/effects/five_elements/earth-scar.png', isDeferred: true,
+    frameWidth: 256, frameHeight: 256, columns: 8, frames: 24, pivotX: 128, pivotY: 128,
+    fps: 16, impactFrame: 0, pixelSize: 7 / 256, pool: 2, isFlat: true,
+  },
+  // Cùng cỡ với ảnh soul: vẽ cho bán kính nổ 3.
+  fireBlast: {
+    image: 'assets/effects/five_elements/fire-blast.png', isDeferred: true,
+    frameWidth: 256, frameHeight: 240, columns: 8, frames: 24, pivotX: 128, pivotY: 139,
+    fps: 24, impactFrame: 0, pixelSize: 7 / 256, pool: 2,
+  },
+  fireScar: {
+    image: 'assets/effects/five_elements/fire-scar.png', isDeferred: true,
+    frameWidth: 256, frameHeight: 256, columns: 8, frames: 24, pivotX: 128, pivotY: 128,
+    fps: 16, impactFrame: 0, pixelSize: 7 / 256, pool: 2, isFlat: true,
+  },
+  woodBlast: {
+    image: 'assets/effects/five_elements/wood-blast.png', isDeferred: true,
+    frameWidth: 256, frameHeight: 240, columns: 8, frames: 24, pivotX: 128, pivotY: 139,
+    fps: 24, impactFrame: 0, pixelSize: 7 / 256, pool: 2,
+  },
+  woodScar: {
+    image: 'assets/effects/five_elements/wood-scar.png', isDeferred: true,
+    frameWidth: 256, frameHeight: 256, columns: 8, frames: 24, pivotX: 128, pivotY: 128,
+    fps: 16, impactFrame: 0, pixelSize: 7 / 256, pool: 2, isFlat: true,
+  },
+  metalBlast: {
+    image: 'assets/effects/five_elements/metal-blast.png', isDeferred: true,
+    frameWidth: 256, frameHeight: 240, columns: 8, frames: 24, pivotX: 128, pivotY: 139,
+    fps: 24, impactFrame: 0, pixelSize: 7 / 256, pool: 2,
+  },
+  metalScar: {
+    image: 'assets/effects/five_elements/metal-scar.png', isDeferred: true,
+    frameWidth: 256, frameHeight: 256, columns: 8, frames: 24, pivotX: 128, pivotY: 128,
+    fps: 16, impactFrame: 0, pixelSize: 7 / 256, pool: 2, isFlat: true,
+  },
+  waterBlast: {
+    image: 'assets/effects/five_elements/water-blast.png', isDeferred: true,
+    frameWidth: 256, frameHeight: 240, columns: 8, frames: 24, pivotX: 128, pivotY: 139,
+    fps: 24, impactFrame: 0, pixelSize: 7 / 256, pool: 2,
+  },
+  waterScar: {
+    image: 'assets/effects/five_elements/water-scar.png', isDeferred: true,
+    frameWidth: 256, frameHeight: 256, columns: 8, frames: 24, pivotX: 128, pivotY: 128,
+    fps: 16, impactFrame: 0, pixelSize: 7 / 256, pool: 2, isFlat: true,
   },
 };
 

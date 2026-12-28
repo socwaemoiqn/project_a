@@ -10,6 +10,7 @@ import {
   DEFAULT_LOADOUT, SKILL_IDS, SKILL_SLOTS, SKILLS, SPECIAL_SKILL_IDS, SPECIAL_SLOT_LEVELS, type SkillId, type SlotLevels, type SpecialLoadout,
 } from '../data/skills';
 import { CARD_BATCH } from '../data/upgrades';
+import { hasFiveElements } from '../data/fiveElements';
 import { fistBonus, UNYIELDING_FIST } from '../data/unyieldingFist';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { InputManager } from '../engine/core/InputManager';
@@ -141,6 +142,7 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
   // Bất Khuất Quyền mạnh dần khi mất máu: ô sáng lên và ghi phần sát thương cộng thêm.
   const bonus = fistBonus(health.hp / health.maxHp);
   const isFurious = bonus >= UNYIELDING_FIST.showFrom;
+  const isFive = progress ? hasFiveElements(progress.skills) : false;
   // Kỹ năng có trước đứng trước, ô chưa có để trống.
   const slots = listSlots(loadout, slotLevels);
   const cards = progress?.pendingCards ?? 0;
@@ -179,6 +181,7 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
                 data-action={action}
                 data-locked={isLocked || undefined}
                 data-fury={(action === 'slam' && isFurious) || undefined}
+                data-five={(action === 'slam' && isFive) || undefined}
                 style={action === 'slam' ? { '--fury': (bonus / UNYIELDING_FIST.maxBonus).toFixed(2) } as CSSProperties : undefined}
                 aria-disabled={isLocked}
                 aria-label={isLocked ? `${name}, ${strings.unlocksAt} ${unlockLevel}` : `${name} (${keys})`}
