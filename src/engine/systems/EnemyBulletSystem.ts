@@ -56,6 +56,8 @@ class EnemyBullet extends Projectile {
   ownerLife = 0;
   /** Thuộc một loạt phủ rộng, xem `isThreatening`. */
   isWide = false;
+  /** Viên nào cũng tính được né hoàn hảo, xem `IncomingHit.isDodgeable`. */
+  readonly isDodgeable = true;
   /** Trúng thì người chơi dính độc. */
   poisons = false;
   /** Đã bị đỡ hoàn hảo và đang bay ngược về: chỉ trúng quái, không trúng người chơi. */

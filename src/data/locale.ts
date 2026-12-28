@@ -12,6 +12,7 @@ import type { CultivationPhase } from './cultivation';
 import type { StatGroupId, StatId } from './stats';
 import type { AfflictionKind, ElementWord, ReactionId } from './afflictions';
 import type { DamageElement } from './elements';
+import type { EncounterId } from './encounters';
 import type { BossId, MinionId } from './enemies';
 import type { RegionId } from './regions';
 import type { GraphicsId } from './graphics';
@@ -239,6 +240,9 @@ export interface Strings {
   afflictionNames: Record<AfflictionKind, string>;
   /** Bật lên trên đầu quái vừa bị đóng băng, hoặc vừa có hai hệ gặp nhau. */
   elementWords: Record<ElementWord, string>;
+  /** Sự kiện giữa trận: tên, luật lúc đang chạy, câu báo khi xong và khi lỡ. */
+  encounters: Record<EncounterId, { name: string; rule: string; done: string; failed: string }>;
+  perfectDodge: string;
   /** Hai hệ gặp nhau thì sao, điền số từ `REACTIONS`. */
   reactions: Record<ReactionId, string>;
   champions: Record<ChampionId, string>;
@@ -726,6 +730,11 @@ const vi: Strings = {
   afflictionResist: 'Hiệu ứng giảm {minion}% ở quái thường, {boss}% ở boss.',
   afflictionNames: { sunder: 'Phá giáp', poison: 'Độc', stun: 'Choáng', burn: 'Thiêu đốt', chill: 'Làm chậm' },
   elementWords: { frozen: 'Đóng băng!', toxicBlast: 'Độc bạo!', shatter: 'Vỡ băng!' },
+  encounters: {
+    treasureBeast: { name: 'Linh thú ôm bảo vật', rule: 'Hạ nó trước khi nó trốn mất', done: 'Bảo vật rơi ra, mau nhặt rương', failed: 'Linh thú đã trốn mất' },
+    sealedChest: { name: 'Rương phong ấn', rule: 'Đứng trong vòng để phá phong ấn', done: 'Phá được phong ấn', failed: 'Phong ấn khép lại' },
+  },
+  perfectDodge: 'Né hoàn hảo!',
   reactions: {
     toxicBlast: 'Từ {stacks} tầng độc gặp Hỏa: nổ, gây ngay {seconds} giây độc lên cả đám.',
     shatter: 'Đóng băng hoặc từ {stacks} tầng lạnh gặp Thổ: vỡ băng, thêm {ratio}% sát thương.',
@@ -1260,6 +1269,11 @@ const en: Strings = {
   afflictionResist: 'Effects: -{minion}% on common demons, -{boss}% on bosses.',
   afflictionNames: { sunder: 'Sunder', poison: 'Poison', stun: 'Stun', burn: 'Burn', chill: 'Chill' },
   elementWords: { frozen: 'Frozen!', toxicBlast: 'Toxic Blast!', shatter: 'Shatter!' },
+  encounters: {
+    treasureBeast: { name: 'Treasure beast', rule: 'Kill it before it gets away', done: 'It dropped the treasure, grab the chest', failed: 'The beast got away' },
+    sealedChest: { name: 'Sealed chest', rule: 'Stand in the circle to break the seal', done: 'Seal broken', failed: 'The seal closed again' },
+  },
+  perfectDodge: 'Perfect dodge!',
   reactions: {
     toxicBlast: '{stacks}+ poison stacks meet Fire: explodes for {seconds} s of poison to all nearby.',
     shatter: 'Frozen or {stacks}+ chill stacks meet Earth: shatters for {ratio}% extra damage.',

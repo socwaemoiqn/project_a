@@ -17,6 +17,18 @@ const BASE: TestSetup = {
 };
 
 export const TEST_SCENES = {
+  'linh-thu': {
+    name: 'Sự kiện: Linh thú ôm bảo vật', hint: 'Linh thú bỏ chạy khỏi bạn. Đuổi theo đánh, hạ trong 25 giây thì rơi một rương. Phím T để làm lại.',
+    setup: { ...BASE, encounter: 'treasureBeast', isStill: false, skills: { ngu_kiem: 3 }, groups: [{ id: 'yeu_lang', count: 6 }] },
+  },
+  'ruong-phong-an': {
+    name: 'Sự kiện: Rương phong ấn', hint: 'Đứng trong vòng ngọc đủ 15 giây thì phá được phong ấn. Bước ra thì ngừng đếm.',
+    setup: { ...BASE, encounter: 'sealedChest', isStill: false, skills: { ngu_kiem: 3 }, groups: [{ id: 'yeu_lang', count: 10 }] },
+  },
+  'ne-hoan-hao': {
+    name: 'Né hoàn hảo', hint: 'Đợi sói vồ tới rồi bấm Shift đúng lúc nó chạm: hiện chữ "Né hoàn hảo!" và cả bầy chậm lại một nhịp. 4 giây mới tính lại.',
+    setup: { ...BASE, isStill: false, groups: [{ id: 'yeu_lang', count: 8 }, { id: 'thach_ma', count: 2 }] },
+  },
   'nghich-chau': {
     name: 'Thiên Nghịch Châu', hint: 'Đứng yên cho đàn sói đánh chết, hoặc đi vài bước rồi chết: bảng hỏi hiện ra. Dùng châu thì quay về chỗ 3 giây trước. Phím T để làm lại.',
     setup: { ...BASE, hasPearl: true, isImmortal: false, isStill: false, isEndless: false, groups: [{ id: 'yeu_lang', count: 30 }, { id: 'thach_ma', count: 5 }] },

@@ -112,7 +112,7 @@ const pounce: SpecialBehavior<SpecialOf<'pounce'>> = {
       // Người chơi đang bất tử thì quái lao xuyên qua, và không trúng lại khi hết bất tử.
       attack.hasHit = true;
       const { damage, knockback } = special;
-      combat.hitPlayer({ damage: damage * enemy.damageScale, knockback, directionX: enemy.aimX, directionZ: enemy.aimZ });
+      combat.hitPlayer({ damage: damage * enemy.damageScale, knockback, directionX: enemy.aimX, directionZ: enemy.aimZ, isDodgeable: true });
     }
     // Đòn vừa bị đỡ hoàn hảo thì đã kết thúc rồi.
     if (!enemy.isCharging || enemy.specialTime < enemy.aimDistance / special.speed) return false;

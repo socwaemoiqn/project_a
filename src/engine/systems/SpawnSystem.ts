@@ -128,7 +128,7 @@ export class SpawnSystem implements GameSystem {
     grid.clear();
     for (let i = 0; i < active.length; i++) {
       const enemy = active[i];
-      enemy.pace = horde.pace[enemy.definition.rank] * enemy.afflictions.pace;
+      enemy.pace = horde.paceOf(enemy.definition.rank, enemy.championId !== null) * enemy.afflictions.pace;
       // Con đánh từ xa phải vào hẳn trong sân rồi mới dừng, để người chơi còn chạm tới được.
       const standoff = enemy.isInside ? enemy.definition.keepDistance ?? 0 : 0;
       enemy.steer(dt, x, z, Math.max(playerRadius + enemy.radius, standoff));

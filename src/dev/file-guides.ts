@@ -1083,6 +1083,36 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Ra lúc nào, con nào: champions trong STAGES.', 'Máu và đòn đánh: champions.json.'],
     related: ['src/data/stages.ts', 'src/data/champions.ts', 'src/engine/systems/SpawnSystem.ts', 'src/engine/systems/ChestSystem.ts'],
   },
+  'src/data/encounters.ts': {
+    summary: 'Sự kiện giữa trận và né hoàn hảo: thời hạn, phần thưởng, lịch ra, độ chậm của quái.',
+    tweaks: ['Máu, tốc độ, thời hạn, phần thưởng từng sự kiện: ENCOUNTERS.', 'Lúc ra và khoảng cách: ENCOUNTER_PLAN.', 'Né hoàn hảo chậm bao nhiêu, bao lâu, hồi bao lâu: PERFECT_DODGE.'],
+    related: ['src/engine/systems/EncounterSystem.ts', 'src/engine/systems/DodgeSystem.ts', 'src/data/locale.ts'],
+  },
+  'src/engine/systems/EncounterSystem.ts': {
+    summary: 'Xếp lịch sự kiện giữa trận, cho linh thú và rương phong ấn xuất hiện, xét xong hay lỡ.',
+    tweaks: ['Cách linh thú né tường khi chạy: DODGE_ANGLES, PROBE.', 'Số liệu ở encounters.ts.'],
+    related: ['src/data/encounters.ts', 'src/engine/entities/TreasureBeast.ts', 'src/engine/entities/SealedRing.ts', 'src/components/EncounterBanner.tsx'],
+  },
+  'src/engine/systems/DodgeSystem.ts': {
+    summary: 'Né hoàn hảo: làm quái thường chậm một nhịp, có thời gian hồi.',
+    tweaks: ['Số liệu: PERFECT_DODGE trong encounters.ts.'],
+    related: ['src/data/encounters.ts', 'src/engine/systems/HordeCondition.ts', 'src/engine/character/CharacterController.ts'],
+  },
+  'src/engine/entities/TreasureBeast.ts': {
+    summary: 'Linh thú ôm bảo vật: hình pixel và máu của nó.',
+    tweaks: ['Hình: BODY, FEET, PALETTE, SIZE.', 'Nhịp chân: STEP_RATE.'],
+    related: ['src/engine/systems/EncounterSystem.ts'],
+  },
+  'src/engine/entities/SealedRing.ts': {
+    summary: 'Hình rương phong ấn, vòng trận đồ và cung tiến độ.',
+    tweaks: ['Hình rương: ART, PALETTE, SIZE.', 'Màu vòng: các lời gọi flat.'],
+    related: ['src/engine/systems/EncounterSystem.ts'],
+  },
+  'src/components/EncounterBanner.tsx': {
+    summary: 'Bảng nhỏ báo sự kiện giữa trận: tên, luật, đồng hồ, thanh tiến độ và kết quả.',
+    tweaks: ['Dòng kết quả ở lại bao lâu: RESULT_TIME.', 'Màu và cỡ: các class .encounter* trong global.css.'],
+    related: ['src/engine/systems/EncounterSystem.ts', 'src/data/locale.ts', 'src/styles/global.css'],
+  },
   'src/data/pearl.ts': {
     summary: 'Thiên Nghịch Châu: số liệu quay ngược thời gian lúc ngã xuống và cái giá phải trả.',
     tweaks: ['Quay về bao xa, máu có lại, bất tử, đẩy lùi: PEARL.rewind, hpRatio, guard, push.', 'Phạt Linh Thạch và tỉ lệ rơi đồ: PEARL.price.'],

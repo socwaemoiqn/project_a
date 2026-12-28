@@ -13,6 +13,7 @@ import { ChestModal } from './components/ChestModal';
 import { CombatOverlay } from './components/CombatOverlay';
 import { DebugPanel } from './components/DebugPanel';
 import { DuelHUD } from './components/DuelHUD';
+import { EncounterBanner } from './components/EncounterBanner';
 import { FilmPlayer } from './components/FilmPlayer';
 import { ElementWords } from './components/ElementWords';
 import { GameCanvas } from './components/GameCanvas';
@@ -80,6 +81,7 @@ export function App() {
             <>
               <StageBar bus={bus} strings={strings} stage={flow.stage} />
               <ProgressHUD bus={bus} strings={strings} />
+              <EncounterBanner bus={bus} strings={strings} />
               <GameTips bus={bus} strings={strings} />
             </>
           )}

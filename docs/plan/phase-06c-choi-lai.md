@@ -39,17 +39,24 @@ Cả phase đứng sau Cơ Duyên trong thứ tự chung ở [README.md](README.
 | Thử thách hằng ngày cần mọi người gặp cùng một trận | Code đang gọi `Math.random` ở nhiều nơi, nên mỗi máy ra một kiểu | Chỉ giống nhau bộ chiêu và dị tượng, hay giống cả lượt bốc thẻ và quái |
 | Vô tận chạm trần 290 quái và cấp tối đa của ải | Độ khó đứng yên, trận không bao giờ kết thúc | Sau giờ của ải thì tăng máu và sát thương thay cho số quái |
 
-- [ ] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
+- [x] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
+
+Quyết định cho đợt 1, người dùng đồng ý ngày 2026-12-29:
+
+- Mỗi trận có đúng hai sự kiện (Linh thú và Rương phong ấn), mỗi cái một lần, mỗi lúc một cái, tránh lúc ra tinh anh, Cơ Duyên và boss. Luyện tập và Tâm ma không có.
+- Né hoàn hảo bản đầu chỉ tính đòn lao và đạn chạm vào đúng lúc đang lướt, không tính va chạm thường và đòn vùng. Nghỉ 4 giây giữa hai lần.
+- Linh thú thưởng một rương thẻ. Rương phong ấn thưởng Linh Thạch, 50 mỗi phút của ải.
+- Chưa đo cân bằng, chờ người dùng xác nhận.
 
 ## Checklist theo thứ tự
 
 ### 1. Khung sự kiện, hai sự kiện đầu và Né hoàn hảo
-- [ ] Khung sự kiện khai báo bằng dữ liệu trong `src/data/`: lúc ra, điều kiện, thời hạn, phần thưởng. Mỗi kiểu có một bộ xử lý, và nhiệm vụ nhỏ dùng chung khung này.
-- [ ] Mỗi trận bốc ngẫu nhiên 2 đến 3 sự kiện. Lịch tránh lúc ra tinh anh, chọn Cơ Duyên và boss. Người chơi bỏ qua được mà không bị phạt.
-- [ ] Báo tên và luật lúc sự kiện bắt đầu, có mũi tên chỉ hướng và thời gian còn lại.
-- [ ] **Linh thú ôm bảo vật:** xuất hiện rồi bỏ chạy, hạ kịp thì được thưởng.
-- [ ] **Rương phong ấn:** đứng giữ trong vòng đủ 15 giây thì rương mở. Ra khỏi vòng thì ngừng đếm.
-- [ ] **Né hoàn hảo:** lướt đúng lúc đòn sắp trúng thì quái chậm lại một nhịp, qua `HordeCondition`.
+- [x] Khung sự kiện khai báo bằng dữ liệu trong `src/data/`: lúc ra, điều kiện, thời hạn, phần thưởng. Mỗi kiểu có một bộ xử lý, và nhiệm vụ nhỏ dùng chung khung này.
+- [x] Mỗi trận bốc ngẫu nhiên 2 đến 3 sự kiện. Lịch tránh lúc ra tinh anh, chọn Cơ Duyên và boss. Người chơi bỏ qua được mà không bị phạt.
+- [x] Báo tên và luật lúc sự kiện bắt đầu, có mũi tên chỉ hướng và thời gian còn lại.
+- [x] **Linh thú ôm bảo vật:** xuất hiện rồi bỏ chạy, hạ kịp thì được thưởng.
+- [x] **Rương phong ấn:** đứng giữ trong vòng đủ 15 giây thì rương mở. Ra khỏi vòng thì ngừng đếm.
+- [x] **Né hoàn hảo:** lướt đúng lúc đòn sắp trúng thì quái chậm lại một nhịp, qua `HordeCondition`.
 - [ ] Đo bằng máy chơi thử, so với trận không có sự kiện.
 
 ### 2. Thêm sự kiện, nhiệm vụ nhỏ và Liên hoàn sát
