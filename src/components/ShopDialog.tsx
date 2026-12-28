@@ -24,6 +24,10 @@ export function ShopDialog({ bus, strings, save, onClose }: ShopDialogProps) {
   const text = strings.herbs;
   const stones = save?.stones ?? 0;
   const missing = FOUNDATION_PILL_PRICE - stones;
+  // Lý do không mua được, khớp với điều kiện của `pillDeal`. Null là mua được.
+  const blocked = save?.foundation ? text.pillDone
+    : (save?.foundationPills ?? 0) > 0 ? text.pillHeld
+      : missing > 0 ? strings.stonesMissing.replace('{count}', String(missing)) : null;
   return (
     <GoodsScreen
       title={text.shop} strings={strings} stones={stones} onClose={onClose}
@@ -34,11 +38,11 @@ export function ShopDialog({ bus, strings, save, onClose }: ShopDialogProps) {
           <p>{text.pillText}</p>
           <p>{text.owned.replace('{count}', String(save?.foundationPills ?? 0))}</p>
           <p className="goods-price"><StoneIcon />{text.price.replace('{count}', String(FOUNDATION_PILL_PRICE))}</p>
-          {missing > 0 && <p role="status">{strings.stonesMissing.replace('{count}', String(missing))}</p>}
+          {blocked && <p role="status">{blocked}</p>}
         </>
       )}
       action={(
-        <button type="button" className="stage-enter" aria-disabled={missing > 0} onClick={() => bus.emit('cmd:pill-buy', {})}>
+        <button type="button" className="stage-enter" aria-disabled={blocked !== null} onClick={() => bus.emit('cmd:pill-buy', {})}>
           {text.buy}
         </button>
       )}

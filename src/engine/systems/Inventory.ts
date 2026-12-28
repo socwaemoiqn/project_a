@@ -23,4 +23,9 @@ export function fuseDeal(grade: HerbGrade): Deal | null {
   return next && { cost: { herbs: { [grade]: HERBS.fuse } }, gain: { herbs: { [next]: 1 } } };
 }
 
-export const pillDeal = (): Deal => ({ cost: { stones: FOUNDATION_PILL_PRICE }, gain: { pills: 1 } });
+/** Đan chỉ dùng cho lần đột phá đầu, nên đã đột phá hoặc đang có sẵn một viên thì không bán nữa. */
+export const pillDeal = (): Deal => ({
+  cost: { stones: FOUNDATION_PILL_PRICE },
+  gain: { pills: 1 },
+  check: (save) => save.foundation === null && save.foundationPills < 1,
+});

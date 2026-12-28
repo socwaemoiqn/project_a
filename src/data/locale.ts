@@ -82,7 +82,7 @@ export interface Strings {
   /** Linh dược, túi đồ và Thương Các. */
   herbs: {
     bag: string; shop: string; names: Record<HerbGrade, string>; rate: string; owned: string; fuse: string; highest: string;
-    note: string; found: string; pill: string; pillText: string; price: string; buy: string;
+    note: string; found: string; pill: string; pillText: string; pillHeld: string; pillDone: string; price: string; buy: string;
     tabs: Record<'all' | 'equipment' | 'herbs' | 'pills', string>; herbText: string;
     /** `{count}` là số gốc cần, `{name}` là tên cấp ghép ra. */
     fuseInfo: string; equipmentSoon: string; shopText: string; coming: string;
@@ -497,8 +497,8 @@ const vi: Strings = {
     bag: 'Túi đồ', shop: 'Thương Các',
     names: { pham: 'Linh dược Phàm cấp', linh: 'Linh dược Linh cấp', thuong: 'Linh dược Thượng cấp', tien: 'Linh dược Tiên cấp' },
     rate: 'Boss rơi {percent}%', owned: 'Đang có {count}', fuse: 'Ghép {count} → 1', highest: 'Cấp cao nhất',
-    note: 'Mỗi lần hạ boss được một gốc. Linh dược và đan dùng khi đột phá Trúc Cơ (chưa mở).',
-    found: 'Boss rơi: {name}', pill: 'Trúc Cơ Đan', pillText: 'Đan dược cần có để đột phá Trúc Cơ (đột phá chưa mở).',
+    note: 'Mỗi lần hạ boss được một gốc. Linh dược và đan dùng khi đột phá Trúc Cơ.',
+    found: 'Boss rơi: {name}', pill: 'Trúc Cơ Đan', pillText: 'Đan dược cần có cho lần đột phá Trúc Cơ đầu tiên.', pillHeld: 'Đang có sẵn một viên, chưa cần mua thêm.', pillDone: 'Đã đột phá Trúc Cơ, không cần đan nữa.',
     price: 'Giá {count} Linh Thạch', buy: 'Mua',
     tabs: { all: 'Tất cả', equipment: 'Trang bị', herbs: 'Linh dược', pills: 'Đan' },
     herbText: 'Cỏ cây hút linh khí, là vật dẫn khi đột phá. Cấp càng cao càng hiếm.',
@@ -995,8 +995,8 @@ const en: Strings = {
     bag: 'Bag', shop: 'Trading Pavilion',
     names: { pham: 'Mortal-grade herb', linh: 'Spirit-grade herb', thuong: 'Superior-grade herb', tien: 'Immortal-grade herb' },
     rate: 'Boss drop {percent}%', owned: 'Owned {count}', fuse: 'Fuse {count} → 1', highest: 'Highest grade',
-    note: 'Each boss defeated drops one herb. Herbs and pills are used to break through to Foundation (not yet open).',
-    found: 'Boss dropped: {name}', pill: 'Foundation Pill', pillText: 'A pill needed to break through to Foundation (not yet open).',
+    note: 'Each boss defeated drops one herb. Herbs and pills are used to break through to Foundation.',
+    found: 'Boss dropped: {name}', pill: 'Foundation Pill', pillText: 'A pill needed for your first breakthrough to Foundation.', pillHeld: 'You already hold one.', pillDone: 'You have broken through; no more pills are needed.',
     price: 'Costs {count} Spirit Stones', buy: 'Buy',
     tabs: { all: 'All', equipment: 'Equipment', herbs: 'Herbs', pills: 'Pills' },
     herbText: 'A plant steeped in spirit energy, used to guide a breakthrough. Higher grades are rarer.',

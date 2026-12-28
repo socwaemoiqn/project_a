@@ -4,6 +4,12 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.128.1 - 2026-12-28 13:21 - Sửa Thương Các và thêm Trúc Cơ vào Cẩm Nang
+
+- [Sửa lỗi] Thương Các không bán Trúc Cơ Đan thừa nữa: đã đột phá hoặc đang có một viên thì nút Mua khoá và ghi lý do.
+- [Sửa lỗi] Bỏ chữ cũ "đột phá chưa mở" ở Thương Các và túi đồ.
+- [Giao diện] Cẩm Nang, mục Tu luyện có thêm linh dược, Thương Các, độ kiếp và đột phá bốn phẩm.
+
 ## 0.128.0 - 2026-12-28 13:06 - Chí mạng, né tránh và hào quang Trúc Cơ
 
 - [Tính năng] Trúc Cơ Nhân Đạo trở lên có tỉ lệ chí mạng, Địa Đạo có thêm né tránh, Thiên Đạo có thêm khuếch đại và thu nhỏ sát thương cuối.
