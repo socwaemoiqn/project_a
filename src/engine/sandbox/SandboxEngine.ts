@@ -542,12 +542,19 @@ export class SandboxEngine {
       }),
       bus.on('cmd:tribulation', () => this.rite.start()),
       bus.on('cmd:tribulation-skip', () => this.rite.skip()),
+      bus.on('cmd:breakthrough', () => {
+        if (this.rite.isActive) return;
+        const grade = this.run.breakthrough();
+        if (grade) this.rite.celebrate(grade);
+      }),
       bus.on('cmd:village-preload', () => this.loading.preload('village')),
       bus.on('cmd:film', (at) => this.narrate(at)),
       bus.on('cmd:film-end', () => this.story.endFilm()),
       bus.on('cmd:talk', () => this.story.talk()),
       bus.on('cmd:village-panel', ({ isOpen }) => this.story.setPanelOpen(isOpen)),
       bus.on('cmd:cultivate', () => this.run.cultivate()),
+      bus.on('cmd:herb-fuse', ({ grade }) => this.run.fuseHerb(grade)),
+      bus.on('cmd:pill-buy', () => this.run.buyPill()),
       bus.on('cmd:dialogue-end', () => this.story.endDialogue()),
       bus.on('cmd:load-retry', () => this.loading.retry()),
       bus.on('cmd:load-skip', () => this.loading.skip()),

@@ -2,6 +2,7 @@
  * @file Toàn bộ chữ hiển thị trên UI, bằng tiếng Việt (mặc định) và tiếng Anh.
  * Các component trong src/components/ đọc chữ từ đây. Thêm chữ mới thì khai báo trong `Strings` rồi viết đủ cả hai ngôn ngữ.
  */
+import type { HerbGrade } from './herbs';
 import type { BoonId, BoonTier } from './boons';
 import type { CameraSettingKey } from './cameraConfig';
 import type { PresetId, TriggerAction } from './characterConfig';
@@ -57,6 +58,19 @@ export interface Strings {
   usePortal: string;
   usePearl: string;
   /** Trận Tâm ma. `noteRecorded` dùng khi trận đi từ cảnh độ kiếp, `best` là nhãn của phẩm cao nhất đã đạt. */
+  foundation: {
+    realm: string; seclusion: string; riteTab: string; breakTab: string;
+    /** `{grade}` là tên phẩm. */
+    name: string;
+    titles: Record<TamMaGrade, string>; noTitle: string;
+    stats: Record<'damage' | 'maxHp' | 'spirit' | 'moveSpeed' | 'cooldown' | 'recovery' | 'rerolls', string>;
+    compare: string; conditions: string;
+    condCultivation: string; condDemon: string; condDemonAny: string; condHerb: string; condPill: string; condPillDone: string;
+    howCultivation: string; howDemon: string; howHerb: string; howPill: string;
+    owned: string; reached: string; higher: string; notReady: string; breakNow: string;
+    confirmTitle: string; confirmCost: string; confirmGain: string; confirm: string;
+    doneTitle: string; situ: string; keep: string; running: string;
+  };
   duel: {
     title: string; text: string; hits: string; holding: string; grade: string; best: string;
     grades: Record<TamMaGrade, string>;
@@ -64,6 +78,15 @@ export interface Strings {
   };
   /** Đài bế quan: nút mở, bảng Độ kiếp và cảnh độ kiếp. `need` là điều kiện còn thiếu, `{left}` là số lần nâng còn lại. */
   useSeclusion: string;
+  useShop: string;
+  /** Linh dược, túi đồ và Thương Các. */
+  herbs: {
+    bag: string; shop: string; names: Record<HerbGrade, string>; rate: string; owned: string; fuse: string; highest: string;
+    note: string; found: string; pill: string; pillText: string; price: string; buy: string;
+    tabs: Record<'all' | 'equipment' | 'herbs' | 'pills', string>; herbText: string;
+    /** `{count}` là số gốc cần, `{name}` là tên cấp ghép ra. */
+    fuseInfo: string; equipmentSoon: string; shopText: string; coming: string;
+  };
   rite: {
     title: string; text: string; current: string; required: string; requiredValue: string; need: string; ready: string;
     notYet: string; start: string; running: string; skip: string;
@@ -451,6 +474,17 @@ const vi: Strings = {
   villageGoals: { talk: 'Tới gặp cha', pearl: 'Tư Đồ Nam có chuyện muốn nói. Tới bên viên châu trong sân nhà', gate: 'Ra cổng thôn ở phía bắc để vào rừng', portal: 'Cổng thôn đã khoá. Tới truyền tống trận giữa thôn để đi tiếp' },
   usePortal: 'Chọn Ải',
   usePearl: 'Tu luyện',
+  foundation: {
+    realm: 'Trúc Cơ', seclusion: 'Bế quan', riteTab: 'Độ kiếp', breakTab: 'Đột phá', name: 'Trúc Cơ {grade}',
+    titles: { pham: '', nhan: 'Nhân Đạo Chân Tu', dia: 'Địa Đạo Chân Nhân', thien: 'Thiên Đạo Chi Tử' }, noTitle: 'Không có danh hiệu',
+    stats: { damage: 'Sát thương', maxHp: 'Máu tối đa', spirit: 'Hồi linh lực', moveSpeed: 'Tốc độ chạy', cooldown: 'Thời gian hồi', recovery: 'Giải bất lợi', rerolls: 'Lượt đổi thẻ' },
+    compare: 'So sánh bốn phẩm', conditions: 'Điều kiện',
+    condCultivation: 'Ngưng Khí viên mãn', condDemon: 'Thắng Tâm ma, trúng tối đa {hits} đòn', condDemonAny: 'Thắng Tâm ma', condHerb: 'Một {herb}', condPill: 'Một Trúc Cơ Đan', condPillDone: 'Đan: đã dùng ở lần đầu',
+    howCultivation: 'Tu luyện ở bảng Nhân vật (C).', howDemon: 'Độ kiếp ở đài này.', howHerb: 'Đang có {count}. Boss rơi {percent}%, hoặc ghép 3 gốc cấp dưới ở Túi đồ (B).', howPill: 'Đang có {count}. Mua ở Thương Các.',
+    owned: 'Phẩm đang có', reached: 'Đã đạt phẩm này', higher: 'Đột phá được phẩm cao hơn', notReady: 'Chưa đủ điều kiện', breakNow: 'Đột phá',
+    confirmTitle: 'Xác nhận đột phá', confirmCost: 'Sẽ mất', confirmGain: 'Nhận được', confirm: 'Đột phá ngay',
+    doneTitle: 'Đột phá thành công', situ: 'Tư Đồ Nam: "Căn cơ đã vững. Chớ vội mừng, đường tu tiên của ngươi giờ mới bắt đầu."', keep: 'Tiếp tục tu luyện', running: 'Linh khí hội tụ...',
+  },
   duel: {
     title: 'Tâm ma', text: 'Đối diện với cái bóng trong lòng mình.', hits: 'Trúng đòn', holding: 'Đang giữ phẩm', grade: 'Phẩm', best: 'Phẩm tốt nhất',
     grades: { thien: 'Thiên Đạo', dia: 'Địa Đạo', nhan: 'Nhân Đạo', pham: 'Phàm Đạo' },
@@ -458,6 +492,19 @@ const vi: Strings = {
     note: 'Trận này không được ghi thành tích.', noteRecorded: 'Phẩm cao nhất được lưu lại, dùng khi đột phá Trúc Cơ.', retry: 'Thử lại',
   },
   useSeclusion: 'Bế quan',
+  useShop: 'Thương Các',
+  herbs: {
+    bag: 'Túi đồ', shop: 'Thương Các',
+    names: { pham: 'Linh dược Phàm cấp', linh: 'Linh dược Linh cấp', thuong: 'Linh dược Thượng cấp', tien: 'Linh dược Tiên cấp' },
+    rate: 'Boss rơi {percent}%', owned: 'Đang có {count}', fuse: 'Ghép {count} → 1', highest: 'Cấp cao nhất',
+    note: 'Mỗi lần hạ boss được một gốc. Linh dược và đan dùng khi đột phá Trúc Cơ (chưa mở).',
+    found: 'Boss rơi: {name}', pill: 'Trúc Cơ Đan', pillText: 'Đan dược cần có để đột phá Trúc Cơ (đột phá chưa mở).',
+    price: 'Giá {count} Linh Thạch', buy: 'Mua',
+    tabs: { all: 'Tất cả', equipment: 'Trang bị', herbs: 'Linh dược', pills: 'Đan' },
+    herbText: 'Cỏ cây hút linh khí, là vật dẫn khi đột phá. Cấp càng cao càng hiếm.',
+    fuseInfo: '{count} gốc ghép thành 1 {name}', equipmentSoon: 'Trang bị chờ khai mở.',
+    shopText: 'Nơi bày đan dược và bảo vật, giao dịch bằng Linh Thạch.', coming: 'Chờ khai mở',
+  },
   rite: {
     title: 'Độ kiếp', text: 'Ngưng Khí viên mãn thì dẫn được thiên lôi. Vượt qua rồi còn phải thắng cái bóng trong lòng.',
     current: 'Cảnh giới', required: 'Cần đạt', requiredValue: 'Tầng 9 · Hậu kì', need: 'Còn {left} lần tu luyện nữa.', ready: 'Đã đủ cảnh giới.',
@@ -489,6 +536,7 @@ const vi: Strings = {
     cooldown: 'Càng thấp thì kỹ năng thường và chiêu ra càng nhanh.',
     maxHp: 'Hết máu là thua ván.',
     regen: 'Máu tự hồi mỗi giây trong trận.',
+    spirit: 'Tốc độ hồi linh lực, dùng cho lướt né và đỡ đòn.',
     moveSpeed: 'Quãng đường chạy được mỗi giây.',
     magnet: 'Đứng xa chừng nào thì Linh Khí tự bay về.',
     resist: 'Tỉ lệ không dính độc và các hiệu ứng xấu khác của địch. Tối đa 50%.',
@@ -704,6 +752,7 @@ const vi: Strings = {
     ['Shift / I', 'Lướt né (Khinh Công), giữ để lướt xa hơn. Tốn linh lực'],
     ['F', 'Chọn sớm các thẻ đang chờ. Ở thôn: nói chuyện, mở chỗ đang đứng gần'],
     ['C', 'Bảng nhân vật và tu luyện, chỉ mở ở thôn'],
+    ['B', 'Túi đồ, chỉ ở thôn'],
     ['Tab', 'Xem chỉ số và những gì đang có'],
     ['Esc', 'Tạm dừng'],
   ],
@@ -835,7 +884,7 @@ const vi: Strings = {
     rings: 'Số vòng', echoes: 'Nở thêm', chain: 'Sét nhảy thêm',
   },
   passiveStats: {
-    damage: 'Sát thương', moveSpeed: 'Tốc độ chạy', maxHp: 'Máu tối đa', magnet: 'Tầm hút', cooldown: 'Thời gian hồi', regen: 'Hồi máu',
+    damage: 'Sát thương', moveSpeed: 'Tốc độ chạy', maxHp: 'Máu tối đa', magnet: 'Tầm hút', cooldown: 'Thời gian hồi', regen: 'Hồi máu', spirit: 'Hồi linh lực',
     resist: 'Kháng bất lợi', recovery: 'Giảm thời gian bất lợi',
   },
   owned: 'Đang có',
@@ -918,6 +967,17 @@ const en: Strings = {
   villageGoals: { talk: 'Go and see Father', pearl: 'Situ Nan has something to say. Go to the pearl in the yard', gate: 'Leave by the north gate to enter the forest', portal: 'The village gate is locked. Use the teleport array in the middle of the village to travel on' },
   usePortal: 'Choose stage',
   usePearl: 'Cultivate',
+  foundation: {
+    realm: 'Foundation', seclusion: 'Seclusion', riteTab: 'Tribulation', breakTab: 'Breakthrough', name: '{grade} Foundation',
+    titles: { pham: '', nhan: 'True Cultivator of Man', dia: 'True Master of Earth', thien: 'Child of Heaven' }, noTitle: 'No title',
+    stats: { damage: 'Damage', maxHp: 'Max HP', spirit: 'Spirit regen', moveSpeed: 'Move speed', cooldown: 'Cooldown', recovery: 'Ailment recovery', rerolls: 'Card rerolls' },
+    compare: 'Compare the four grades', conditions: 'Requirements',
+    condCultivation: 'Qi Condensation complete', condDemon: 'Beat the Inner Demon with at most {hits} hits taken', condDemonAny: 'Beat the Inner Demon', condHerb: 'One {herb}', condPill: 'One Foundation Pill', condPillDone: 'Pill: already used the first time',
+    howCultivation: 'Cultivate on the Character screen (C).', howDemon: 'Face the tribulation at this altar.', howHerb: 'Owned {count}. Boss drop {percent}%, or fuse 3 lower herbs in the Bag (B).', howPill: 'Owned {count}. Sold at the Trading Pavilion.',
+    owned: 'Current grade', reached: 'Grade already reached', higher: 'A higher grade is within reach', notReady: 'Requirements not met', breakNow: 'Break through',
+    confirmTitle: 'Confirm breakthrough', confirmCost: 'You will spend', confirmGain: 'You will gain', confirm: 'Break through now',
+    doneTitle: 'Breakthrough complete', situ: 'Situ Nan: "Your foundation holds. Do not celebrate yet, your road starts now."', keep: 'Keep cultivating', running: 'Spirit energy gathers...',
+  },
   duel: {
     title: 'Inner Demon', text: 'Face the shadow within.', hits: 'Hits taken', holding: 'Current grade', grade: 'Grade', best: 'Best grade',
     grades: { thien: 'Heaven Dao', dia: 'Earth Dao', nhan: 'Human Dao', pham: 'Mortal Dao' },
@@ -925,6 +985,19 @@ const en: Strings = {
     note: 'This fight is not recorded.', noteRecorded: 'Your best grade is kept for the Foundation breakthrough.', retry: 'Retry',
   },
   useSeclusion: 'Seclusion',
+  useShop: 'Pavilion',
+  herbs: {
+    bag: 'Bag', shop: 'Trading Pavilion',
+    names: { pham: 'Mortal-grade herb', linh: 'Spirit-grade herb', thuong: 'Superior-grade herb', tien: 'Immortal-grade herb' },
+    rate: 'Boss drop {percent}%', owned: 'Owned {count}', fuse: 'Fuse {count} → 1', highest: 'Highest grade',
+    note: 'Each boss defeated drops one herb. Herbs and pills are used to break through to Foundation (not yet open).',
+    found: 'Boss dropped: {name}', pill: 'Foundation Pill', pillText: 'A pill needed to break through to Foundation (not yet open).',
+    price: 'Costs {count} Spirit Stones', buy: 'Buy',
+    tabs: { all: 'All', equipment: 'Equipment', herbs: 'Herbs', pills: 'Pills' },
+    herbText: 'A plant steeped in spirit energy, used to guide a breakthrough. Higher grades are rarer.',
+    fuseInfo: '{count} of these fuse into 1 {name}', equipmentSoon: 'Equipment is not yet open.',
+    shopText: 'Pills and treasures, traded for Spirit Stones.', coming: 'Not yet open',
+  },
   rite: {
     title: 'Heavenly Tribulation', text: 'A full Qi Condensation draws the heavenly lightning. Survive it, then defeat the shadow within.',
     current: 'Realm', required: 'Required', requiredValue: 'Layer 9 · Late', need: '{left} more cultivation steps to go.', ready: 'Your realm is sufficient.',
@@ -956,6 +1029,7 @@ const en: Strings = {
     cooldown: 'The lower it is, the faster skills and specials come back.',
     maxHp: 'The run ends when it reaches zero.',
     regen: 'HP restored every second in battle.',
+    spirit: 'How fast spirit energy returns, used for dashing and guarding.',
     moveSpeed: 'Distance covered every second.',
     magnet: 'How far away Spirit Qi starts flying to you.',
     resist: 'Chance to ignore poison and other harmful effects. 50% at most.',
@@ -1171,6 +1245,7 @@ const en: Strings = {
     ['Shift / I', 'Dash, hold to go farther. Costs spirit'],
     ['F', 'Pick waiting cards early. In the village: talk, or open what you stand next to'],
     ['C', 'Character and cultivation, village only'],
+    ['B', 'Bag, village only'],
     ['Tab', 'View stats and everything you own'],
     ['Esc', 'Pause'],
   ],
@@ -1302,7 +1377,7 @@ const en: Strings = {
     rings: 'Rings', echoes: 'Extra blooms', chain: 'Extra leaps',
   },
   passiveStats: {
-    damage: 'Damage', moveSpeed: 'Move speed', maxHp: 'Max HP', magnet: 'Pull range', cooldown: 'Cooldown', regen: 'HP regen',
+    damage: 'Damage', moveSpeed: 'Move speed', maxHp: 'Max HP', magnet: 'Pull range', cooldown: 'Cooldown', regen: 'HP regen', spirit: 'Spirit regen',
     resist: 'Effect resistance', recovery: 'Effect recovery',
   },
   owned: 'Owned',

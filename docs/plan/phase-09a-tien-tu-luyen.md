@@ -71,13 +71,13 @@ Phần còn lại chia ba đợt, người dùng đồng ý ngày 2026-12-28: A 
 - [x] (0.122.0) Nơi bế quan trong thôn, có nút Độ kiếp. Chưa đủ tầng thì nói rõ còn thiếu gì.
 - [x] (0.122.0, sét vẽ bằng hiệu ứng của game, chưa dùng phần Thiên Phạt vì sét ở đây không gây sát thương) Cảnh độ kiếp trong engine: mây tối, sét đánh quanh người, camera kéo gần, rồi chuyển sang sân Tâm ma. Dùng lại phần thiên lôi của Thiên Phạt. Bỏ qua được từ lần thứ hai.
 - [x] (0.122.0) Thắng Tâm ma thì lưu thành tích tốt nhất. Thua không mất gì và thử lại được ngay.
-- [ ] Túi đồ mở bằng phím B trong thôn, bản đầu chỉ chứa linh dược và đan dược. Phase 9B thay bằng túi trữ vật đầy đủ.
-- [ ] Linh dược bốn cấp rơi từ boss, tỉ lệ khai báo trong dữ liệu và hiện cho người chơi. Ghép 3 gốc cùng cấp thành 1 gốc cấp trên.
-- [ ] Thương Các trong thôn, bản đầu chỉ bán Trúc Cơ Đan bằng Linh Thạch. Phase 11 thêm trang bị và hàng đổi sau mỗi ván.
-- [ ] Bảng Đột phá: hiện từng điều kiện, phẩm sẽ nhận được, và thứ gì đang kéo phẩm xuống. Bấm Đột phá mới trừ linh dược và đan, đi qua cửa giao dịch.
-- [ ] Bảng chúc mừng Trúc Cơ khi đột phá xong: phẩm đạt được, chỉ số nhận được, lời Tư Đồ Nam và nút "Tiếp tục tu luyện". Hiệu ứng lên bậc của Ngưng Khí (0.98.0) cố ý chưa có bảng này.
-- [ ] Đột phá lại để nâng phẩm. Phẩm không bao giờ tụt.
-- [ ] Hào quang, danh hiệu và lượt đổi thẻ theo phẩm.
+- [x] (0.126.0) Túi đồ mở bằng phím B trong thôn, bản đầu chỉ chứa linh dược và đan dược. Phase 9B thay bằng túi trữ vật đầy đủ.
+- [x] (0.126.0) Linh dược bốn cấp rơi từ boss, tỉ lệ khai báo trong dữ liệu và hiện cho người chơi. Ghép 3 gốc cùng cấp thành 1 gốc cấp trên.
+- [x] (0.126.0, giá 10.000, gian hàng vẽ bằng code) Thương Các trong thôn, bản đầu chỉ bán Trúc Cơ Đan bằng Linh Thạch. Phase 11 thêm trang bị và hàng đổi sau mỗi ván.
+- [x] (0.127.0, màn Bế quan kín màn hình) Bảng Đột phá: hiện từng điều kiện, phẩm sẽ nhận được, và thứ gì đang kéo phẩm xuống. Bấm Đột phá mới trừ linh dược và đan, đi qua cửa giao dịch.
+- [x] (0.127.0) Bảng chúc mừng Trúc Cơ khi đột phá xong: phẩm đạt được, chỉ số nhận được, lời Tư Đồ Nam và nút "Tiếp tục tu luyện". Hiệu ứng lên bậc của Ngưng Khí (0.98.0) cố ý chưa có bảng này.
+- [x] (0.127.0, đan chỉ tốn ở lần đầu) Đột phá lại để nâng phẩm. Phẩm không bao giờ tụt.
+- [ ] (Đợt C1 ở 0.127.0 có danh hiệu, lượt đổi thẻ và các chỉ số game đã có. Đợt C2 còn chí mạng, né tránh, khuếch đại và thu nhỏ sát thương cuối, hào quang) Hào quang, danh hiệu và lượt đổi thẻ theo phẩm.
 - [ ] Ván dùng công cụ Debug không rơi linh dược và không tính thành tích Tâm ma.
 
 ### 5. Thiên Nghịch Châu
@@ -163,7 +163,7 @@ Người dùng nêu ý tưởng và đồng ý thiết kế này ngày 2026-12-2
 - Phẩm nhận được là mức thấp nhất trong hai điều kiện: số lần trúng đòn và cấp linh dược. Né hoặc đỡ được thì không tính là trúng.
 - Tên phẩm dùng tiếp cho các cảnh giới sau, ví dụ Kết Đan Thiên Đạo.
 - Trúc Cơ Đan giá cao, người chơi phải tích Linh Thạch. Giá chốt sau khi đo được mỗi ván kiếm bao nhiêu.
-- Tỉ lệ rơi khởi điểm mỗi lần hạ boss: Phàm 60%, Linh 28%, Thượng 10%, Tiên 2%. Cùng luật ghép 3 thành 1, trung bình khoảng 10 lần hạ boss là đủ một gốc Tiên cấp.
+- Tỉ lệ rơi khởi điểm mỗi lần hạ boss: Phàm 57%, Linh 28%, Thượng 10%, Tiên 5% (người dùng chốt Tiên 5% ngày 2026-12-28). Mỗi lần hạ boss được đúng một gốc, ghép 3 thành 1.
 - Thua Tâm ma không mất gì. Linh dược và đan chỉ mất khi bấm Đột phá.
 - Đột phá rồi vẫn làm lại được để nâng phẩm, nên không ai phải ôm đồ chờ Thiên Đạo.
 - Phẩm cao thưởng chủ yếu là hào quang, danh hiệu và lượt đổi thẻ. Phần chỉ số chênh nhau ít và nằm trong trần sức mạnh.

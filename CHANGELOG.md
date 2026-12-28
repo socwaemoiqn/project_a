@@ -4,6 +4,27 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.127.0 - 2026-12-28 12:58 - Đột phá Trúc Cơ
+
+- [Tính năng] Đủ thành tích Tâm ma, linh dược và Trúc Cơ Đan thì đột phá Trúc Cơ ở đài bế quan. Phẩm càng cao cộng càng nhiều chỉ số, từ Nhân Đạo có danh hiệu.
+- [Tính năng] Đột phá lại để nâng phẩm chỉ tốn linh dược, không tốn thêm đan.
+- [Giao diện] Đài bế quan mở màn kín màn hình: so sánh bốn phẩm, điều kiện còn thiếu và chỗ kiếm.
+- [Save] Ô lưu có thêm phẩm Trúc Cơ. Ô cũ bắt đầu từ chưa đột phá.
+
+## 0.126.1 - 2026-12-28 12:40 - Túi đồ và Thương Các kín màn hình
+
+- [Giao diện] Túi đồ mở kín màn hình: tab lọc, lưới ô và khung chi tiết bên phải. Tab Trang bị chờ khai mở.
+- [Giao diện] Thương Các mở kín màn hình: các kệ hàng, chi tiết món và nút Mua.
+- [Sửa lỗi] Rê chuột lên nút chính trong hộp thoại không còn hiện nền chữ nhật sau nút.
+
+## 0.126.0 - 2026-12-28 10:58 - Linh dược, túi đồ và Thương Các
+
+- [Tính năng] Thắng một ải thì boss rơi một gốc linh dược: Phàm 57%, Linh 28%, Thượng 10%, Tiên 5%.
+- [Tính năng] Ở thôn bấm B mở túi đồ. Ba gốc cùng cấp ghép được một gốc cấp trên.
+- [Tính năng] Thôn có gian Thương Các bán Trúc Cơ Đan giá 10.000 Linh Thạch. Đan và linh dược sẽ dùng khi đột phá, chưa mở.
+- [Save] Ô lưu có thêm linh dược và Trúc Cơ Đan. Ô cũ bắt đầu từ 0.
+- [Công cụ dev] Trainer cấp được linh dược, đan và Linh Thạch.
+
 ## 0.125.1 - 2026-12-28 10:39 - Bảng Chọn Ải bớt giật
 
 - [Sửa lỗi] Bảng Chọn Ải bớt giật khi mở: bỏ đoạn tự kéo tranh mở chương và lọc màu trên tranh, tranh các chương được tải sẵn từ menu.

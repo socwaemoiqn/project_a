@@ -451,6 +451,7 @@ body,
 .village-goal,
 .village-talk,
 .village-character,
+.village-bag,
 .battle-bar,
 .stage-bar,
 .duel-bar,
@@ -2790,7 +2791,8 @@ dialog.dialog[data-full] {
 /* Ở thôn: việc cần làm nằm ở mép trên, nút của người đang đứng gần ở dưới nhân vật, nút bảng nhân vật ở góc phải dưới. */
 .village-goal,
 .village-talk,
-.village-character {
+.village-character,
+.village-bag {
   position: fixed;
   left: 50%;
   z-index: 2;
@@ -2811,7 +2813,8 @@ dialog.dialog[data-full] {
 }
 
 .village-talk,
-.village-character {
+.village-character,
+.village-bag {
   bottom: 24%;
   display: flex;
   align-items: center;
@@ -2827,8 +2830,325 @@ dialog.dialog[data-full] {
   transform: none;
 }
 
+.village-bag {
+  inset: auto 20px 68px auto;
+  padding: 6px 18px;
+  font-size: 16px;
+  transform: none;
+}
+
+/* Túi đồ và Thương Các. */
+.herb-icon {
+  width: 56px;
+  height: 56px;
+}
+
+/* Khung chung của hai bảng kín màn hình (GoodsScreen.tsx). */
+.goods {
+  --panel: 400px;
+  position: absolute;
+  inset: 0;
+}
+
+.goods-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.22;
+}
+
+.goods-main {
+  position: absolute;
+  inset: 0 var(--panel) 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 96px 32px 24px;
+  overflow: hidden auto;
+}
+
+/* `margin: auto` canh giữa theo chiều dọc mà khi thiếu chỗ vẫn cuộn được từ đầu. */
+.goods-main > :first-child {
+  margin-top: auto;
+}
+
+.goods-main > :last-child {
+  margin-bottom: auto;
+}
+
+.goods-main > .tabs {
+  flex: none;
+  width: min(760px, 100%);
+}
+
+.goods-panel {
+  padding-top: 92px;
+}
+
+.goods-panel h2,
+.goods-panel p {
+  margin: 0;
+}
+
+.goods-panel h2 {
+  color: var(--accent);
+}
+
+.goods-hero {
+  display: grid;
+  place-items: center;
+  height: clamp(130px, 24vh, 230px);
+  background: radial-gradient(circle at 50% 45%, #3b7a70, #0c2222 72%);
+  border: 1px solid var(--gilt);
+}
+
+.goods-hero .herb-icon {
+  width: 55%;
+  height: 70%;
+}
+
+.goods-wallet {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 18px;
+  background: var(--pill);
+  border: 1px solid var(--gilt);
+  border-radius: 999px;
+}
+
+.goods-wallet b {
+  color: var(--accent);
+}
+
+.goods-grid {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 8px;
+  width: min(760px, 100%);
+}
+
+.goods-grid > * {
+  aspect-ratio: 1;
+}
+
+.goods-empty {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  background: rgb(8 24 24 / 70%);
+  border: 1px solid rgb(201 165 82 / 16%);
+  border-radius: 8px;
+}
+
+.dialog .goods-slot {
+  --tone: #f0c763;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 6px;
+  color: var(--text);
+  background: rgb(15 40 41 / 90%);
+  border: 1px solid var(--tone);
+  border-radius: 8px;
+}
+
+.dialog .goods-slot:hover {
+  background: #28605a;
+}
+
+.dialog .goods-slot[aria-pressed='true'] {
+  color: var(--text);
+  background: #1f4a46;
+  box-shadow: 0 0 0 2px var(--accent), 0 0 14px var(--tone);
+}
+
+.goods-slot .herb-icon {
+  width: 80%;
+  height: 80%;
+}
+
+.goods-slot > b {
+  position: absolute;
+  right: 6px;
+  bottom: 2px;
+}
+
+.goods-slot[data-empty] .herb-icon {
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+
+.goods-slot[data-empty] > b {
+  color: var(--muted);
+}
+
+.goods-note {
+  max-width: 760px;
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.goods-shelves {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  width: min(760px, 100%);
+}
+
+.goods-shelves > * {
+  min-height: 210px;
+}
+
+.goods-shelves .goods-slot {
+  align-content: center;
+  gap: 10px;
+}
+
+.goods-shelves .herb-icon {
+  width: 84px;
+  height: 84px;
+}
+
+.goods-shelves small,
+.goods-price {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--accent);
+}
+
+/* Bế quan: bốn phẩm Trúc Cơ, bảng so sánh và điều kiện (SeclusionDialog.tsx). */
+.foundation-panel {
+  flex: none;
+  width: min(760px, 100%);
+}
+
+.foundation-grades {
+  display: grid;
+  grid-template-columns: 150px repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+
+/* Cột đầu để trống cho thẳng hàng với tên chỉ số của bảng bên dưới. */
+.foundation-grades > :first-child {
+  grid-column: 2;
+}
+
+.foundation-grades .goods-slot {
+  align-content: center;
+  gap: 4px;
+  min-height: 116px;
+}
+
+.foundation-grades .herb-icon {
+  width: 52px;
+  height: 52px;
+}
+
+.foundation-grades small {
+  color: var(--accent);
+}
+
+.foundation-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.foundation-table th {
+  width: 150px;
+  padding: 6px 8px;
+  font-weight: 400;
+  color: var(--muted);
+  text-align: left;
+}
+
+.foundation-table td {
+  padding: 6px 8px;
+  text-align: center;
+}
+
+.foundation-table td[data-shown] {
+  font-weight: 700;
+  color: var(--accent);
+  background: rgb(240 199 99 / 10%);
+}
+
+.foundation-table tr {
+  border-bottom: 1px solid rgb(201 165 82 / 20%);
+}
+
+.foundation-conditions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.foundation-conditions li {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.foundation-conditions li > span {
+  color: #ff9a86;
+}
+
+.foundation-conditions li[data-met] > span {
+  color: var(--jade, #5fd6b4);
+}
+
+.foundation-conditions small {
+  grid-column: 2;
+  color: var(--muted);
+}
+
+.foundation-done {
+  text-align: center;
+}
+
+.foundation-done h2 {
+  margin: 0;
+  color: var(--accent);
+}
+
+.foundation-cost {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.foundation-cost .herb-icon {
+  width: 32px;
+  height: 32px;
+}
+
+/* Chuột rê lên nút biển trong hộp thoại: quy tắc nền của `.dialog button:hover` không được lộ sau biển. */
+.dialog-body > .primary:hover {
+  background: none;
+}
+
+.summary .new-record .herb-icon {
+  width: 24px;
+  height: 24px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
 /* Bảng Độ kiếp ở đài bế quan. */
-.dialog-body > .primary:disabled {
+.dialog-body > .primary:is(:disabled, [aria-disabled='true']) {
   cursor: default;
   filter: grayscale(0.8) brightness(0.75);
 }
@@ -2880,12 +3200,12 @@ dialog.dialog[data-full] {
   font-variant-numeric: tabular-nums;
 }
 
-:is(.village-talk, .village-character):hover {
+:is(.village-talk, .village-character, .village-bag):hover {
   color: var(--accent);
   background: var(--pill);
 }
 
-:is(.village-talk, .village-character, .dialogue) kbd {
+:is(.village-talk, .village-character, .village-bag, .dialogue) kbd {
   padding: 1px 8px;
   font: inherit;
   font-size: 14px;
@@ -2895,7 +3215,7 @@ dialog.dialog[data-full] {
 }
 
 @media (hover: none) {
-  :is(.village-talk, .village-character, .dialogue) kbd {
+  :is(.village-talk, .village-character, .village-bag, .dialogue) kbd {
     display: none;
   }
 }
@@ -6504,6 +6824,7 @@ li.battle-slot:not([data-skill]) {
   .village-goal,
   .village-talk,
   .village-character,
+  .village-bag,
   .dialogue,
   .pause-button {
     zoom: var(--hud-scale, 1);

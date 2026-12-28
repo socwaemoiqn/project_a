@@ -37,6 +37,18 @@ Mẫu chuẩn là màn hình bắt đầu và hộp thoại Ô lưu, Cài đặt
 - [ ] HUD mép dưới (`BattleBar.tsx`) theo bố cục Grim Dawn: hai cầu viền vàng, ô vuông viền `--gilt`, hồi chiêu quét tròn bằng `--sweep`. Ô mới dùng lại `.battle-slot`.
 - [ ] Muốn đổi phong cách thì đổi ở nơi dùng chung cho cả game và cập nhật skill này, không đổi riêng một màn hình.
 
+## Chuẩn chuyên nghiệp cho mọi UI mới
+
+Người dùng yêu cầu ngày 2026-12-28: mỗi lần tạo UI phải đạt mức này. Mẫu chuẩn là bảng Nhân vật, Túi đồ và Thương Các (`GoodsScreen.tsx`). Bảng đạt chức năng mà còn trơ (một hộp nhỏ, vài dòng chữ, một nút) thì chưa xong.
+
+- [ ] Màn người chơi ở lại lâu thì mở kín màn hình, theo mục "Màn hình lớn ngoài trận" ở dưới.
+- [ ] Thanh đầu có tên màn (kèm biểu tượng khi có), số dư liên quan (Linh Thạch, đồ) và nút đóng.
+- [ ] Danh sách hoặc lưới ở bên trái, chi tiết và nút hành động chính ở bên phải. Nền ngọc sẫm, viền vàng.
+- [ ] Trạng thái trống, khoá và thiếu điều kiện đều có hình và chữ riêng: thiếu gì, còn bao nhiêu, lấy ở đâu.
+- [ ] Hover, focus, món đang chọn thấy rõ; dùng được trọn bằng bàn phím (mũi tên, Enter, Esc).
+- [ ] Hành động tốn đồ hoặc khó đảo ngược thì hỏi lại, ghi rõ mất gì và được gì.
+- [ ] Trước khi báo xong phải tự chụp màn hình ở 1280x720 và 1920x1080 rồi xem lại: chữ không tràn, không đè, món đang chọn và nút đọc được.
+
 ## Màn hình lớn ngoài trận
 
 Người dùng duyệt phong cách này ngày 2026-12-26, và muốn dùng cho các phần UI khác. Mẫu để mở xem và bấm thử: [examples/man-hinh-lon.html](examples/man-hinh-lon.html), bản mẫu của bảng chọn bản đồ, mở thẳng bằng trình duyệt. Bản thật trong game là bảng Chọn Ải (`StageDialog`, `WorldMap`, `StageRoute`) và bảng Nhân vật (`CharacterDialog`, `RealmRoute`, `CharacterSheet`). Bảng nhiều trang thì đưa `Tabs` vào `headerTabs` và mở thẳng vào trang, không cần tầng toàn cảnh. Màn hình lớn mới dùng lại `Dialog` với `isFull` và `back`, biến `--glide`, và các class `stage-panel`, `stage-info`, `stage-hero` trong `global.css`.

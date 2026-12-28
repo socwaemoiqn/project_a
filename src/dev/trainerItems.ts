@@ -3,6 +3,8 @@
  * Muốn thêm món mới (linh dược, mở ải, mở kỹ năng…) thì chỉ thêm một mục vào `TRAINER_ITEMS`. `TrainerPanel` tự vẽ, `Trainer` trong engine ghi vào bản lưu tạm.
  */
 import { CULTIVATION, CULTIVATION_PHASES } from '../data/cultivation';
+import { TAM_MA_GRADES } from '../data/tamMa';
+import { FOUNDATION_PILL_PRICE, HERB_GRADES } from '../data/herbs';
 import { LOCALES } from '../data/locale';
 import type { Deal } from '../engine/core/deal';
 import type { SaveData } from '../engine/core/SaveStore';
@@ -28,11 +30,20 @@ const setStep = (stepFrom: (step: number) => number): Deal => ({ apply: (draft) 
 /** Hậu kì của tầng đang ở. Tầng cuối không còn tầng nào để sang, nên lùi về Hậu kì của tầng trước. */
 const beforeNextLayer = (step: number): number => Math.min(step - (step % PHASES) + PHASES - 1, LAST_STEP - PHASES);
 
+const herbItems: readonly TrainerItem[] = HERB_GRADES.map((grade) => ({
+  id: `herb-${grade}`, label: strings.herbs.names[grade],
+  describe: (save) => String(save?.herbs[grade] ?? 0),
+  buttons: [
+    ...[1, 3].map((count) => ({ label: `+${count}`, deal: { gain: { herbs: { [grade]: count } } } })),
+    { label: 'Về 0', deal: { apply: (draft: SaveData) => { draft.herbs[grade] = 0; } } },
+  ],
+}));
+
 export const TRAINER_ITEMS: readonly TrainerItem[] = [
   {
     id: 'stones', label: strings.stones,
     describe: (save) => (save?.stones ?? 0).toLocaleString('vi-VN'),
-    buttons: [gainStones(1_000), gainStones(10_000), gainStones(100_000), { label: 'Về 0', deal: { apply: (draft) => { draft.stones = 0; } } }],
+    buttons: [gainStones(FOUNDATION_PILL_PRICE), gainStones(100_000), { label: 'Về 0', deal: { apply: (draft) => { draft.stones = 0; } } }],
   },
   {
     id: 'cultivation', label: strings.cultivation,
@@ -43,5 +54,24 @@ export const TRAINER_ITEMS: readonly TrainerItem[] = [
       { label: 'Về đầu', deal: setStep(() => 0) },
     ],
     pick: { label: 'Chọn bậc', options: STEPS, indexOf: (save) => save?.cultivation ?? 0, dealFor: (index) => setStep(() => index) },
+  },
+  ...herbItems,
+  {
+    id: 'pills', label: strings.herbs.pill,
+    describe: (save) => String(save?.foundationPills ?? 0),
+    buttons: [{ label: '+1', deal: { gain: { pills: 1 } } }, { label: 'Về 0', deal: { apply: (draft) => { draft.foundationPills = 0; } } }],
+  },
+  {
+    id: 'tamMa', label: 'Thành tích Tâm ma',
+    describe: (save) => (save?.tamMa ? strings.duel.grades[save.tamMa] : 'Chưa có'),
+    buttons: [
+      ...TAM_MA_GRADES.map((grade) => ({ label: strings.duel.grades[grade], deal: { apply: (draft: SaveData) => { draft.tamMa = grade; } } })),
+      { label: 'Xoá', deal: { apply: (draft: SaveData) => { draft.tamMa = null; } } },
+    ],
+  },
+  {
+    id: 'foundation', label: strings.foundation.realm,
+    describe: (save) => (save?.foundation ? strings.duel.grades[save.foundation] : 'Chưa đột phá'),
+    buttons: [{ label: 'Xoá', deal: { apply: (draft) => { draft.foundation = null; } } }],
   },
 ];

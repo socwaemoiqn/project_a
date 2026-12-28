@@ -1568,17 +1568,68 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   'src/engine/entities/SeclusionAltar.ts': {
     summary: 'Đài bế quan trong thôn: đài đá, trận đồ bát quái phát sáng và bồ đoàn. Tới gần bấm F thì mở bảng Độ kiếp.',
     tweaks: ['Chỗ đặt, cỡ đài, màu và độ sáng trận: SECLUSION trong story.ts.'],
-    related: ['src/data/story.ts', 'src/engine/sandbox/VillageScene.ts', 'src/components/TribulationDialog.tsx'],
+    related: ['src/data/story.ts', 'src/engine/sandbox/VillageScene.ts', 'src/components/SeclusionDialog.tsx'],
   },
   'src/engine/sandbox/TribulationRite.ts': {
     summary: 'Cảnh độ kiếp ở đài bế quan: kiểm điều kiện, trời tối, camera kéo gần, sét quanh người, rồi sang trận Tâm ma.',
     tweaks: ['Dài bao lâu, sét dày thưa, tối nhanh chậm: TRIBULATION_RITE trong story.ts.', 'Cần bậc nào: TRIBULATION_STEP trong tamMa.ts.'],
     related: ['src/data/story.ts', 'src/data/tamMa.ts', 'src/engine/sandbox/RunFlow.ts'],
   },
-  'src/components/TribulationDialog.tsx': {
-    summary: 'Bảng Độ kiếp: cảnh giới đang có, còn thiếu gì, phẩm tốt nhất và nút Độ kiếp.',
-    tweaks: ['Chữ: rite trong locale.ts.', 'Hình dáng: .tribulation-info trong global.css.'],
-    related: ['src/components/VillageHUD.tsx', 'src/data/tamMa.ts'],
+  'src/components/SeclusionDialog.tsx': {
+    summary: 'Bế quan ở đài đá, kín màn hình: tab Độ kiếp và tab Đột phá (so sánh bốn phẩm, điều kiện, hỏi lại trước khi trừ đồ).',
+    tweaks: ['Chữ: foundation và rite trong locale.ts. Hình dáng: các class .foundation trong global.css.'],
+    related: ['src/components/VillageHUD.tsx', 'src/engine/systems/Foundation.ts', 'src/data/foundation.ts'],
+  },
+  'src/components/BreakthroughDone.tsx': {
+    summary: 'Bảng chúc mừng Trúc Cơ: phẩm vừa đạt, danh hiệu, chỉ số và lời Tư Đồ Nam.',
+    tweaks: ['Chữ: foundation trong locale.ts.'],
+    related: ['src/components/VillageHUD.tsx', 'src/data/foundation.ts'],
+  },
+  'src/components/FoundationStats.tsx': {
+    summary: 'Tên phẩm Trúc Cơ kèm danh hiệu và danh sách chỉ số của một phẩm, dùng chung cho các bảng.',
+    related: ['src/components/SeclusionDialog.tsx', 'src/data/foundation.ts'],
+  },
+  'src/data/foundation.ts': {
+    summary: 'Bốn phẩm Trúc Cơ: linh dược cần, chỉ số được cộng và màu cảnh đột phá.',
+    tweaks: ['Chỉ số từng phẩm: FOUNDATION. Cảnh dài bao lâu: BREAKTHROUGH_SECONDS trong story.ts.'],
+    related: ['src/engine/systems/Foundation.ts', 'src/data/tamMa.ts'],
+  },
+  'src/engine/systems/Foundation.ts': {
+    summary: 'Luật đột phá: phẩm đạt được bây giờ, giao dịch trừ linh dược và đan, dòng chỉ số của phẩm.',
+    related: ['src/data/foundation.ts', 'src/engine/core/deal.ts', 'src/engine/sandbox/RunFlow.ts'],
+  },
+  'src/data/herbs.ts': {
+    summary: 'Linh dược bốn cấp và Trúc Cơ Đan: tỉ lệ boss rơi, số gốc để ghép, màu và giá đan.',
+    tweaks: ['Tỉ lệ rơi, luật ghép, màu: HERBS. Giá đan: FOUNDATION_PILL_PRICE.'],
+    related: ['src/engine/systems/Inventory.ts', 'src/components/InventoryDialog.tsx'],
+  },
+  'src/engine/systems/Inventory.ts': {
+    summary: 'Luật túi đồ: bốc cấp linh dược, giao dịch ghép và mua đan.',
+    related: ['src/data/herbs.ts', 'src/engine/core/deal.ts', 'src/engine/sandbox/RunFlow.ts'],
+  },
+  'src/components/InventoryDialog.tsx': {
+    summary: 'Túi đồ ở thôn, mở bằng phím B, kín màn hình: tab lọc, lưới ô, chi tiết món và nút ghép linh dược.',
+    tweaks: ['Số ô: SLOTS. Tab nào chứa món gì: ITEMS. Chữ: herbs trong locale.ts.'],
+    related: ['src/components/GoodsScreen.tsx', 'src/components/VillageHUD.tsx', 'src/data/herbs.ts'],
+  },
+  'src/components/GoodsScreen.tsx': {
+    summary: 'Khung kín màn hình và ô chọn món dùng chung cho túi đồ và Thương Các.',
+    tweaks: ['Hình dáng: các class .goods trong global.css. Tranh nền: CHARACTER_SCREEN.art.'],
+    related: ['src/components/InventoryDialog.tsx', 'src/components/ShopDialog.tsx', 'src/components/Dialog.tsx'],
+  },
+  'src/components/ShopDialog.tsx': {
+    summary: 'Thương Các kín màn hình: kệ hàng, chi tiết và nút mua Trúc Cơ Đan bằng Linh Thạch.',
+    tweaks: ['Giá: FOUNDATION_PILL_PRICE trong herbs.ts. Số kệ chờ: COMING_SHELVES.'],
+    related: ['src/components/VillageHUD.tsx', 'src/engine/entities/MarketStall.ts'],
+  },
+  'src/components/HerbIcon.tsx': {
+    summary: 'Hình nhỏ của linh dược theo cấp và của Trúc Cơ Đan.',
+    related: ['src/data/herbs.ts', 'src/components/InventoryDialog.tsx'],
+  },
+  'src/engine/entities/MarketStall.ts': {
+    summary: 'Gian Thương Các vẽ bằng code ở mép sân giữa thôn: quầy, cột, mái vải và biển hiệu.',
+    tweaks: ['Chỗ đặt và tầm bấm F: SHOP trong story.ts.'],
+    related: ['src/data/story.ts', 'src/engine/sandbox/VillageScene.ts', 'src/components/ShopDialog.tsx'],
   },
   'src/engine/entities/TeleportArray.ts': {
     summary: 'Truyền tống trận giữa thôn: trận đồ xoay trên mặt đất và các đốm sáng bay lên. Tới gần bấm F thì mở bảng Chọn Ải.',

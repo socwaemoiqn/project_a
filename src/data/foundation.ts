@@ -1,0 +1,28 @@
+/**
+ * @file Đột phá Trúc Cơ (Phase 9A mục 4B): bốn phẩm, linh dược mỗi phẩm cần, chỉ số được cộng và màu của cảnh đột phá.
+ * Luật ở src/engine/systems/Foundation.ts; `SeclusionDialog` và `BreakthroughDone` bày ra cho người chơi. Bản lưu chỉ ghi phẩm, nên chỉ số thêm sau này tự áp dụng.
+ */
+import type { HerbGrade } from './herbs';
+import { TAM_MA_GRADES, type TamMaGrade } from './tamMa';
+
+/** Phẩm Trúc Cơ dùng chung thang với phẩm Tâm ma, xếp từ thấp lên cao. */
+export const FOUNDATION_GRADES = TAM_MA_GRADES;
+export type FoundationGrade = TamMaGrade;
+
+/** Cột chỉ số của từng phẩm. Số là phần cộng thêm (0.06 là 6%), `rerolls` là số lượt đổi thẻ mỗi ván. Chưa đo bằng máy cân bằng. */
+export interface FoundationBonus {
+  damage: number;
+  maxHp: number;
+  spirit: number;
+  moveSpeed: number;
+  cooldown: number;
+  recovery: number;
+  rerolls: number;
+}
+
+export const FOUNDATION: Readonly<Record<FoundationGrade, { herb: HerbGrade; color: number; bonus: Readonly<FoundationBonus> }>> = {
+  pham: { herb: 'pham', color: 0xd8e2d0, bonus: { damage: 0.06, maxHp: 0.06, spirit: 0.1, moveSpeed: 0, cooldown: 0, recovery: 0, rerolls: 0 } },
+  nhan: { herb: 'linh', color: 0x6fe0c8, bonus: { damage: 0.07, maxHp: 0.08, spirit: 0.15, moveSpeed: 0.03, cooldown: 0, recovery: 0, rerolls: 0 } },
+  dia: { herb: 'thuong', color: 0xb794ff, bonus: { damage: 0.08, maxHp: 0.1, spirit: 0.2, moveSpeed: 0.04, cooldown: -0.02, recovery: 0.1, rerolls: 1 } },
+  thien: { herb: 'tien', color: 0xffd76a, bonus: { damage: 0.09, maxHp: 0.12, spirit: 0.25, moveSpeed: 0.05, cooldown: -0.03, recovery: 0.15, rerolls: 1 } },
+};

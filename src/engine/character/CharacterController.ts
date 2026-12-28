@@ -91,6 +91,8 @@ export interface CharacterModifiers {
   readonly resist: number;
   /** Hiệu ứng bất lợi chỉ còn 1 / (1 + chỉ số) thời gian. */
   readonly recovery: number;
+  /** Tốc độ hồi linh lực. */
+  readonly spirit: number;
 }
 
 /** Vừa dính độc, vừa mất máu một nhịp, hoặc vừa hết độc. */
@@ -816,7 +818,7 @@ export class CharacterController {
     }
     this.restTime += dt;
     if (this.restTime < GUARD.regenDelay || this.spiritPause > 0) return;
-    this.spirit = Math.min(GUARD.max, this.spirit + GUARD.regen * dt);
+    this.spirit = Math.min(GUARD.max, this.spirit + GUARD.regen * this.modifiers.spirit * dt);
     if (this.spirit >= GUARD.recoverAt) this.isBroken = false;
   }
 

@@ -1,12 +1,17 @@
 /**
- * @file Cửa giao dịch: hàm duy nhất được thêm hoặc bớt tiền trong bản lưu, và sau này là đồ. Kiểm tra trước, áp dụng cả gói vào một bản nháp.
- * Chỉ có hàm thuần. `SaveStore.transact` đọc bản lưu, gọi `settle`, rồi ghi đúng một lần. Thưởng cuối ván và tu luyện đi qua đây.
+ * @file Cửa giao dịch: hàm duy nhất được thêm hoặc bớt tiền và đồ (linh dược, Trúc Cơ Đan) trong bản lưu. Kiểm tra trước, áp dụng cả gói vào một bản nháp.
+ * Chỉ có hàm thuần. `SaveStore.transact` đọc bản lưu, gọi `settle`, rồi ghi đúng một lần. Thưởng cuối ván, tu luyện, ghép linh dược và Thương Các đi qua đây.
  */
+import { HERB_GRADES, type Herbs } from '../../data/herbs';
 import type { SaveData } from './SaveStore';
 
 export interface Goods {
   /** Linh Thạch. Số nguyên, không âm. */
   stones?: number;
+  /** Linh dược theo cấp. */
+  herbs?: Partial<Herbs>;
+  /** Trúc Cơ Đan. */
+  pills?: number;
 }
 
 export interface Deal {
@@ -20,8 +25,8 @@ export interface Deal {
   apply?(draft: SaveData): void;
 }
 
-/** Vì sao giao dịch không thành: thiếu Linh Thạch, hoặc trạng thái đã đổi. */
-export type DealFailure = 'stones' | 'state';
+/** Vì sao giao dịch không thành: thiếu Linh Thạch, thiếu đồ, hoặc trạng thái đã đổi. */
+export type DealFailure = 'stones' | 'items' | 'state';
 export type DealResult = { isDone: true; save: SaveData } | { isDone: false; reason: DealFailure };
 
 function readAmount(amount = 0): number {
@@ -33,10 +38,16 @@ function readAmount(amount = 0): number {
 export function settle(save: Readonly<SaveData>, { cost, gain, check, apply }: Deal): DealResult {
   const price = readAmount(cost?.stones);
   const reward = readAmount(gain?.stones);
+  const pillPrice = readAmount(cost?.pills);
+  const pillReward = readAmount(gain?.pills);
+  const herbs = HERB_GRADES.map((grade) => ({ grade, price: readAmount(cost?.herbs?.[grade]), reward: readAmount(gain?.herbs?.[grade]) }));
   if (check && !check(save)) return { isDone: false, reason: 'state' };
   if (save.stones < price) return { isDone: false, reason: 'stones' };
+  if (save.foundationPills < pillPrice || herbs.some((herb) => save.herbs[herb.grade] < herb.price)) return { isDone: false, reason: 'items' };
   const draft: SaveData = structuredClone(save);
   draft.stones += reward - price;
+  draft.foundationPills += pillReward - pillPrice;
+  for (const herb of herbs) draft.herbs[herb.grade] += herb.reward - herb.price;
   apply?.(draft);
   return { isDone: true, save: draft };
 }

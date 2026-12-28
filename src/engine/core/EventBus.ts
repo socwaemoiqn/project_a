@@ -2,6 +2,7 @@
  * @file Kênh sự kiện có kiểu giữa engine và UI React. `EngineEvents` khai báo mọi thông điệp.
  * `cmd:*` đi từ UI sang engine, còn lại đi từ engine sang UI. Sự kiện nội bộ của engine thì dùng `RunEvents`.
  */
+import type { HerbGrade } from '../../data/herbs';
 import type { TamMaGrade } from '../../data/tamMa';
 import type { CameraSettings } from '../../data/cameraConfig';
 import type { CastKind } from '../character/CharacterAnimator';
@@ -81,6 +82,8 @@ export interface RunSummary {
   openedStages: readonly StageId[];
   /** Linh Thạch nhận được trong ván, đã gồm phần thưởng khi thắng, và tổng đang có sau khi nhận. */
   stones: { earned: number; total: number };
+  /** Gốc linh dược boss rơi trong ván này. Null là không thắng, hoặc ván không được tính thưởng. */
+  herb: HerbGrade | null;
   /** Ván đã dùng công cụ Debug làm dễ đi, nên không được tính kỷ lục, không có Linh Thạch và không mở kỹ năng hay màn. */
   isAssisted: boolean;
   /** Phẩm cao nhất đang lưu sau lần thắng Tâm ma này. Null là ván không ghi thành tích đó. */
@@ -174,10 +177,13 @@ export interface EngineEvents {
   'cmd:tribulation': Record<string, never>;
   /** Bỏ qua cảnh độ kiếp đang chiếu. */
   'cmd:tribulation-skip': Record<string, never>;
+  /** Đột phá Trúc Cơ ở đài bế quan. Cảnh chiếu xong thì engine phát `breakthrough:done`. */
+  'cmd:breakthrough': Record<string, never>;
+  'breakthrough:done': { grade: TamMaGrade };
   /** Cảnh độ kiếp đang chiếu. Null là không. */
-  'tribulation:change': { canSkip: boolean } | null;
+  'tribulation:change': { canSkip: boolean; isBreakthrough?: boolean } | null;
   /** Ở thôn nên làm gì tiếp: `talk` là cha có chuyện muốn nói, `pearl` là Tư Đồ Nam có chuyện muốn nói, `gate` là ra cổng thôn, `portal` là tới truyền tống trận vì cổng đã khoá. `near` là người hoặc trận đang đứng đủ gần để bấm F. */
-  'village:change': { goal: 'talk' | 'pearl' | 'gate' | 'portal'; near: NpcId | 'portal' | 'seclusion' | null } | null;
+  'village:change': { goal: 'talk' | 'pearl' | 'gate' | 'portal'; near: NpcId | 'portal' | 'seclusion' | 'shop' | null } | null;
   /** Đoạn thoại đang mở, nhân vật đứng yên chờ `cmd:dialogue-end`. */
   'dialogue:change': { id: DialogueId } | null;
   /** Phải chiếu phim này rồi mới vào ải. Chờ `cmd:film-end`. */
@@ -308,6 +314,10 @@ export interface EngineEvents {
   'cmd:village-panel': { isOpen: boolean };
   /** Trả Linh Thạch để lên một bậc tu luyện. Chỉ có tác dụng ở thôn và khi đủ tiền. */
   'cmd:cultivate': Record<string, never>;
+  /** Ghép linh dược ở cấp này lên cấp trên. Chỉ có tác dụng ở thôn. */
+  'cmd:herb-fuse': { grade: HerbGrade };
+  /** Mua một viên Trúc Cơ Đan ở Thương Các. Chỉ có tác dụng ở thôn. */
+  'cmd:pill-buy': Record<string, never>;
   /** Đoạn thoại đã nghe hết hoặc bị bỏ qua. */
   'cmd:dialogue-end': Record<string, never>;
   /** Tải lại những file vừa hỏng. */

@@ -1,0 +1,83 @@
+/**
+ * @file Khung kín màn hình dùng chung cho Túi đồ và Thương Các: tranh nền, tiêu đề kèm số Linh Thạch, vùng món bên trái và khung chi tiết bên phải.
+ * `InventoryDialog` và `ShopDialog` đưa nội dung vào; khung này không biết đang là túi hay quầy hàng. Dáng ở `.goods` trong global.css.
+ */
+import { useEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { CHARACTER_SCREEN } from '../data/characterScreen';
+import type { Strings } from '../data/locale';
+import { Dialog } from './Dialog';
+import { StoneIcon } from './TitleAssets';
+
+interface GoodsScreenProps {
+  title: string;
+  strings: Strings;
+  stones: number;
+  onClose: () => void;
+  hint?: string;
+  closeKey?: string;
+  /** Vùng chọn món. Mỗi món là một nút mang `data-item`, món đang xem mang thêm `aria-pressed`. */
+  children: ReactNode;
+  /** Nội dung khung bên phải của món đang xem. */
+  detail: ReactNode;
+  /** Nút chính ở đáy khung bên phải. */
+  action?: ReactNode;
+}
+
+export function GoodsScreen({ title, strings, stones, onClose, hint, closeKey, children, detail, action }: GoodsScreenProps) {
+  const body = useRef<HTMLDivElement>(null);
+  useEffect(() => body.current?.querySelector<HTMLElement>('[data-item][aria-pressed="true"]')?.focus(), []);
+
+  /** Phím mũi tên đi giữa các món như bấm chuột. */
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+    const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
+    const items = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[data-item]')];
+    const index = items.indexOf(event.target as HTMLButtonElement);
+    if (step === 0 || index < 0) return;
+    event.preventDefault();
+    const next = items[(index + step + items.length) % items.length];
+    next.focus();
+    next.click();
+  };
+
+  const wallet = (
+    <p className="goods-wallet" title={strings.stonesTotal}>
+      <StoneIcon /><b>{stones}</b> {strings.stones}
+    </p>
+  );
+  return (
+    <Dialog title={title} closeLabel={strings.close} onClose={onClose} isFull headerTabs={wallet} hint={hint} closeKey={closeKey}>
+      <div ref={body} className="goods" onKeyDown={onKeyDown}>
+        <img className="goods-art" src={CHARACTER_SCREEN.art} alt="" draggable={false} />
+        <div className="goods-main">{children}</div>
+        <aside className="stage-panel goods-panel">
+          <div className="stage-info">{detail}</div>
+          {action}
+        </aside>
+      </div>
+    </Dialog>
+  );
+}
+
+/** Một ô chọn món. `tone` là màu phẩm, tô viền và quầng của ô. */
+export function GoodsSlot({ label, icon, count, tone, isActive, onPick, children }: {
+  label: string;
+  icon: ReactNode;
+  count?: number;
+  tone?: string;
+  isActive: boolean;
+  onPick: () => void;
+  children?: ReactNode;
+}) {
+  return (
+    <button
+      type="button" className="goods-slot" data-item data-empty={count === 0 || undefined}
+      aria-pressed={isActive} aria-label={count === undefined ? label : `${label} × ${count}`} title={label}
+      style={tone ? ({ '--tone': tone } as CSSProperties) : undefined}
+      onClick={onPick}
+    >
+      {icon}
+      {count !== undefined && <b>{count}</b>}
+      {children}
+    </button>
+  );
+}

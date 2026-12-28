@@ -1,6 +1,6 @@
 /**
  * @file Độ kiếp và trận Tâm ma (Phase 9A mục 4B): điều kiện độ kiếp, sân đấu, đối thủ, bản của Tâm ma cho chiêu người chơi và các mốc phẩm theo số lần trúng đòn.
- * `TribulationRite` kiểm điều kiện, `DuelSystem` gọi đối thủ, `LoadingFlow` tải sân, `DuelHUD`, `DuelResult` và `TribulationDialog` chấm phẩm. Đòn của Tâm ma ở `tam_ma` trong enemies.json.
+ * `TribulationRite` kiểm điều kiện, `DuelSystem` gọi đối thủ, `LoadingFlow` tải sân, `DuelHUD`, `DuelResult` và `SeclusionDialog` chấm phẩm. Đòn của Tâm ma ở `tam_ma` trong enemies.json.
  */
 import type { ArenaId } from './arenas';
 import { CULTIVATION, CULTIVATION_PHASES } from './cultivation';
@@ -57,5 +57,8 @@ const GRADES: readonly { grade: TamMaGrade; maxHits: number }[] = [
   { grade: 'dia', maxHits: 5 },
   { grade: 'nhan', maxHits: 10 },
 ];
+
+/** Số đòn nhiều nhất được trúng để đạt phẩm này, null là chỉ cần thắng. */
+export const tamMaMaxHits = (grade: TamMaGrade): number | null => GRADES.find((entry) => entry.grade === grade)?.maxHits ?? null;
 
 export const tamMaGrade = (hits: number): TamMaGrade => GRADES.find(({ maxHits }) => hits <= maxHits)?.grade ?? 'pham';
