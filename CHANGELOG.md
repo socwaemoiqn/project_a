@@ -4,14 +4,16 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
-## 0.124.2 - 2026-12-28 10:29 - Chọn Ải mở ra ở Thiên hạ
+## 0.125.1 - 2026-12-28 10:39 - Bảng Chọn Ải bớt giật
 
-- [Giao diện] Mở bảng Chọn Ải thì thấy toàn cảnh Thiên hạ trước, bấm một chương hoặc Enter để vào.
+- [Sửa lỗi] Bảng Chọn Ải bớt giật khi mở: bỏ đoạn tự kéo tranh mở chương và lọc màu trên tranh, tranh các chương được tải sẵn từ menu.
+- [Giao diện] Bảng mở ra ở toàn cảnh Thiên hạ, bấm một chương hoặc Enter để vào. Đổi chương thì tranh mờ chồng sang nhau thay cho kéo đường chéo, lát đang trỏ vào không còn rộng ra.
 
-## 0.124.1 - 2026-12-28 09:42 - Bảng Chọn Ải mở mượt hơn
+## 0.125.0 - 2026-12-28 09:56 - Thôn đêm, quái muộn thưa hơn
 
-- [Sửa lỗi] Mở bảng Chọn Ải bớt giật: bỏ đoạn tự kéo tranh mở chương, tranh các chương được tải sẵn từ menu.
-- [Giao diện] Đổi chương thì tranh mờ chồng sang nhau thay cho kéo đường chéo. Ở toàn cảnh, lát đang trỏ vào không còn rộng ra.
+- [Giao diện] Thôn mặc định là trời đêm. Máy đang để "Theo truyện" được chuyển sang đêm một lần, vẫn đổi lại được trong Cài đặt.
+- [Cân bằng] Từ đợt 10, mỗi đợt ít hơn 20% quái thường, mỗi con cho thêm 25% XP nên tổng XP không đổi.
+- [Cân bằng] Máu Cửu U Yêu Vương giảm: hệ số 1.5 xuống 1.3.
 
 ## 0.124.0 - 2026-12-28 01:55 - Cẩm Nang cho người mới
 
