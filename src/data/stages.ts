@@ -52,7 +52,7 @@ export const STAGES: Readonly<Record<StageId, StageDefinition>> = {
   },
   stage_1: {
     region: 'chapter_1', difficulty: 3, arena: 'hau_son', enemies: ['am_hon', 'yeu_lang', 'thach_ma'],
-    durationMinutes: 8, maxLevel: 25, power: 1, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1.5,
+    durationMinutes: 8, maxLevel: 25, power: 1, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1.3,
     champions: [{ at: 0.25, id: 'lang_vuong' }, { at: 0.5, id: 'thach_vuong' }, { at: 0.75, id: 'hon_vuong' }],
   },
   // Độc Chu và Thạch Ma ra cùng nhau, và rồng có lúc bay lên không đánh trúng được, nên các hệ số thấp hơn Hậu sơn mà ải vẫn khó hơn.

@@ -71,7 +71,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   isInfoEnabled: false,
   hudScale: SETTING_RANGES.hudScale.default,
   graphics: 'high',
-  villageTime: 'story',
+  villageTime: 'night',
   bossWarning: 'full',
 };
 

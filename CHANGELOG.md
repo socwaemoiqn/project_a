@@ -4,6 +4,12 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.125.0 - 2026-12-28 09:56 - Thôn đêm, quái muộn thưa hơn
+
+- [Giao diện] Thôn mặc định là trời đêm. Máy đang để "Theo truyện" được chuyển sang đêm một lần, vẫn đổi lại được trong Cài đặt.
+- [Cân bằng] Từ đợt 10, mỗi đợt ít hơn 20% quái thường, mỗi con cho thêm 25% XP nên tổng XP không đổi.
+- [Cân bằng] Máu Cửu U Yêu Vương giảm: hệ số 1.5 xuống 1.3.
+
 ## 0.124.0 - 2026-12-28 01:55 - Cẩm Nang cho người mới
 
 - [Tính năng] Nút Cẩm Nang ở menu chính mở trang hướng dẫn: nhập môn, điều khiển, trong trận, công pháp, ngũ hành, ải và yêu ma, tu luyện, bí quyết. Có tiếng Việt và tiếng Anh.

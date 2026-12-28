@@ -1589,6 +1589,8 @@ test('khung thoại: chữ chạy dần, bấm lần đầu hiện hết câu, l
 
 test('cốt truyện: đi trọn một vòng thôn, thoại, cổng, rừng, thua rồi thắng, về thôn nghe câu mới, tải lại vẫn nhớ', async (page) => {
   await enterVillage(page);
+  // Bài này kiểm tra trời theo truyện, còn mặc định là đêm.
+  await page.evaluate(() => engine.bus.emit('cmd:settings', { villageTime: 'story' }));
   assert.equal(await page.locator('.battle-hud').count(), 0);
   assert.equal(await isNight(page), false);
   assert.match(await talkToFather(page), /Thiết Trụ/);
@@ -4599,7 +4601,7 @@ test('lưu: bản lưu hỏng vẫn mở được game và được giữ bản 
   await page.reload();
   await openGame(page);
   const { settings, stage, slot } = await look(page, () => ({ settings: engine.settings, stage: engine.run.currentStage, slot: engine.saves.loadSlot(0) }));
-  assert.deepEqual(settings, { lang: 'vi', isMuted: false, volume: 1, music: 1, sfx: 1, voice: 1, shake: 0.5, isTipsEnabled: true, isInfoEnabled: false, hudScale: 1, graphics: 'high', villageTime: 'story', bossWarning: 'full' });
+  assert.deepEqual(settings, { lang: 'vi', isMuted: false, volume: 1, music: 1, sfx: 1, voice: 1, shake: 0.5, isTipsEnabled: true, isInfoEnabled: false, hudScale: 1, graphics: 'high', villageTime: 'night', bossWarning: 'full' });
   assert.equal(stage, 'stage_1');
   assert.deepEqual(slot.records.trial.phamNhan, { wins: 2, fastestWin: null, longestRun: 0, mostKills: 0 });
   await start(page);

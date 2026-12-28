@@ -111,7 +111,7 @@ export class SpawnSystem implements GameSystem {
     if (!this.enabled || this.isBossPhase) return;
     this.isBossPhase = true;
     for (const id of ENEMY_IDS) this.queue[id] = 0;
-    this.context.difficulty.beginWave();
+    this.context.difficulty.beginWave(this.wave);
     this.context.events.emit('boss:due', null);
   }
 
@@ -179,7 +179,7 @@ export class SpawnSystem implements GameSystem {
     this.wave = wave;
     this.waveTime = this.packTime = 0;
     const { difficulty } = this.context;
-    difficulty.beginWave();
+    difficulty.beginWave(wave);
     difficulty.composeWave(this.queue);
     this.packInterval = difficulty.packIntervalOf(this.countQueue());
     this.context.events.emit('wave:started', wave);
