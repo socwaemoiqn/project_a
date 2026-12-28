@@ -4,6 +4,11 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.125.1 - 2026-12-28 10:39 - Bảng Chọn Ải bớt giật
+
+- [Sửa lỗi] Bảng Chọn Ải bớt giật khi mở: bỏ đoạn tự kéo tranh mở chương và lọc màu trên tranh, tranh các chương được tải sẵn từ menu.
+- [Giao diện] Bảng mở ra ở toàn cảnh Thiên hạ, bấm một chương hoặc Enter để vào. Đổi chương thì tranh mờ chồng sang nhau thay cho kéo đường chéo, lát đang trỏ vào không còn rộng ra.
+
 ## 0.125.0 - 2026-12-28 09:56 - Thôn đêm, quái muộn thưa hơn
 
 - [Giao diện] Thôn mặc định là trời đêm. Máy đang để "Theo truyện" được chuyển sang đêm một lần, vẫn đổi lại được trong Cài đặt.

@@ -19,6 +19,7 @@ import { MenuBackdrop } from './MenuBackdrop';
 import { SaveSlotsDialog } from './SaveSlotsDialog';
 import { SettingsDialog } from './SettingsDialog';
 import { nameOfSkill } from './SkillInspector';
+import { preloadRegionArt } from './regionArt';
 import { StageDialog } from './StageDialog';
 import { nextStage, suggestStage } from './stageInfo';
 import { JadeCorners, MapIcon, StoneIcon } from './TitleAssets';
@@ -62,6 +63,8 @@ function StartScreen({ bus, strings, lang, flow, onFilm }: MenuScreensProps) {
   const hasPlayed = hasSeenPrologue || (slot !== null && (slot.milestones.length > 0 || Object.keys(slot.records).length > 0));
 
   useEffect(() => bus.on('loadout:change', setKit, { replay: true }), [bus]);
+
+  useEffect(preloadRegionArt, []);
 
   useEffect(() => bus.on('save:change', setSave, { replay: true }), [bus]);
 

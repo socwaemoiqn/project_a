@@ -90,9 +90,12 @@ const showStages = async (page) => {
   await page.evaluate(() => { engine.saves.addStory(engine.saves.activeSlot, 'prologue'); engine.run.openSlot(); });
   await page.waitForSelector('.stage-button');
 };
+/** Bảng mở ra ở toàn cảnh, Enter vào chương của ải đang chọn. */
 const openStages = async (page) => {
   await showStages(page);
   await page.click('.stage-button');
+  await page.waitForSelector('.stage-body[data-world]');
+  await page.keyboard.press('Enter');
 };
 /** Mở bảng bộ kỹ năng của ải đang được gợi ý trong bảng Chọn Ải. */
 const openLoadout = async (page) => {
@@ -114,8 +117,7 @@ const pressStart = async (page) => {
 /** Mở bảng Chọn Ải rồi bấm vào một vùng, và một ải trong vùng đó nếu có. */
 const chooseStage = async (page, region, stage) => {
   await openStages(page);
-  await page.waitForSelector('.dialog-back'); // Toàn cảnh chỉ hiện thoáng qua, rồi chương của ải đang chọn mở ra.
-  await page.click(`[data-region="${region}"]`);
+  await page.click(`[data-region="${region}"]`); // Đang ở chương rồi, nên đây là nút ở dải đáy.
   if (stage) await page.click(`[data-stage="${stage}"]`);
 };
 /** Lên thẳng cấp mở đủ kỹ năng đặc biệt, không qua chọn thẻ. */
@@ -3961,6 +3963,8 @@ test('về thôn: có nút sau mọi ván, lần đầu thì chiếu phim trư�
   await page.evaluate(() => engine.player.position.set(0, 0, 5));
   await page.waitForSelector('.village-talk');
   await page.keyboard.press('f');
+  await page.waitForSelector('.stage-body[data-world]');
+  await page.keyboard.press('Enter');
   await page.click('.stage-enter');
   await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.run.stage === 'rung_thon');
   assert.equal(await page.locator('dialog[open]').count(), 0);

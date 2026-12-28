@@ -44,7 +44,7 @@ Người dùng duyệt phong cách này ngày 2026-12-26, và muốn dùng cho c
 Dùng cho màn hình chiếm trọn khung hình và người chơi ở lại lâu: chọn ải, nhân vật, túi đồ, shop, cây bị động, bế quan. Hộp thoại nhỏ (Cài đặt, xác nhận) vẫn dùng `Dialog`. HUD và mọi bảng hiện trong trận không theo mục này.
 
 - [ ] **Tranh làm nền, không phải khung bảng.** Một bức tranh phủ kín màn hình, phủ tối dần ở chỗ có chữ. Không chồng nhiều khung viền lên nhau.
-- [ ] **Hai tầng: nhìn toàn cảnh, rồi đi sâu.** Tầng đầu cho thấy quy mô, chỉ có hình, tên và tiến độ. Bấm vào thì chính hình đó mở ra thành tầng sau, không nhảy sang trang khác. Esc và nút góc trái đưa về.
+- [ ] **Hai tầng: nhìn toàn cảnh, rồi đi sâu.** Tầng đầu cho thấy quy mô, chỉ có hình, tên và tiến độ. Bấm vào thì hình đó mờ chồng thành tầng sau, không nhảy sang trang khác. Esc và nút góc trái đưa về. Không tự chuyển tầng khi vừa mở bảng: người chơi bấm mới chuyển.
 - [ ] **Một khung thông tin cố định bên phải**, nền ngọc sẫm viền vàng. Thứ tự từ trên xuống: hình lớn, tên, một câu dẫn, vài con số, danh sách ngắn, nút son ở đáy. Chọn món khác thì chỉ khung này đổi nội dung.
 - [ ] **Hình thoi viền vàng** là dấu của mục chọn được. Nền ngọc là đã xong, xám là khoá, son là boss. Đang chọn thì xoay, to lên và có quầng vàng. Trạng thái luôn có thêm dấu ✓ hoặc ổ khoá, không chỉ dựa vào màu.
 - [ ] **Đường chéo và viền vàng mảnh** chia các mảng lớn, thay cho lưới ô vuông đều nhau.
@@ -57,6 +57,7 @@ Chuyển động:
 - [ ] Một đường cong chung `cubic-bezier(.22, .8, .24, 1)`: nhanh lúc đầu, êm lúc dừng. Phản hồi khi trỏ vào khoảng 0,3 giây, khung trượt vào khoảng 0,7 giây, chuyển tầng dưới 1 giây.
 - [ ] Các mục hiện lần lượt, cách nhau 60 tới 90 ms. Không chặn thao tác trong lúc đang chạy: bấm được ngay.
 - [ ] Nền sống động nhẹ: sương trôi chậm, linh khí bay lên, tranh lệch vài pixel theo chuột. Dừng hẳn khi màn hình đóng.
+- [ ] Không chuyển động `clip-path` hay `filter` trên tranh kín màn hình: giật nặng trên GPU tích hợp. Muốn tối đi thì dùng lớp phủ, đổi tranh thì mờ chồng, tải sẵn tranh từ trước.
 - [ ] Riêng lúc chuyển tầng, đoạn đường vừa mở và biển báo đột phá ở trang Tu luyện được dùng thêm `clip-path`, chạy một lần. Còn lại vẫn chỉ `transform` và `opacity`, và tắt hết khi `prefers-reduced-motion`.
 
 ## Phần chưa theo phong cách này
