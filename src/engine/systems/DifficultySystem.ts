@@ -2,6 +2,7 @@
  * @file Nơi duy nhất biến thời gian đã qua của màn thành độ khó: sức mạnh quái, thành phần và nhịp mỗi đợt, XP cho từng cấp.
  * `SpawnSystem`, `BossSystem`, `PickupSystem` và `UpgradeSystem` hỏi nó. Đường cong ở difficulty.ts, thời lượng màn ở stages.ts.
  * Điểm thẻ Cơ Duyên (`setBoonPoints`) làm quái đông và quái thường trâu thêm từ đợt kế tiếp, số ở boons.ts.
+ * Các đợt muộn thưa hơn theo `WAVE_RULES.late`; XP mỗi con (`xpShare`) tự bù.
  */
 import { BOON_PRESSURE } from '../../data/boons';
 import {
@@ -96,7 +97,7 @@ export class DifficultySystem {
     this.boonPoints = points;
   }
 
-  /** Phần XP mỗi con còn lại, để tổng XP không đổi khi quái đông thêm vì thẻ Cơ Duyên. */
+  /** Phần XP mỗi con, để tổng XP không đổi khi quái đông thêm vì thẻ Cơ Duyên hoặc thưa đi ở các đợt muộn. */
   get xpShare(): number {
     return 1 / this.quantity;
   }
@@ -120,8 +121,8 @@ export class DifficultySystem {
     this.elapsed += dt;
   }
 
-  /** Chốt độ khó cho đợt sắp ra. Con đang sống giữ nguyên chỉ số. */
-  beginWave(): void {
+  /** Chốt độ khó cho đợt số `wave` sắp ra. Con đang sống giữ nguyên chỉ số. */
+  beginWave(wave = 1): void {
     this.pressure = pressureAt(this.progress, this.stage.maxLevel);
     const { hp, damage } = POWER_CURVE;
     for (const rank of RANKS) {
@@ -135,7 +136,8 @@ export class DifficultySystem {
     }
     this.scales.boss.hp *= this.stage.bossHp;
     // Chỉ quái thường trâu thêm vì thẻ; tinh anh, boss và sát thương giữ nguyên.
-    this.quantity = 1 + BOON_PRESSURE.count * this.boonPoints;
+    const { late } = WAVE_RULES;
+    this.quantity = (1 + BOON_PRESSURE.count * this.boonPoints) * (wave >= late.fromWave ? late.quantity : 1);
     const toughness = 1 + BOON_PRESSURE.hp * this.boonPoints;
     this.scales.minion.hp *= toughness;
     this.scales.elite.hp *= toughness;

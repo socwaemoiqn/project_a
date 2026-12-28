@@ -94,7 +94,10 @@ const SLOT_MIGRATIONS: readonly Migration[] = [
     return { ...data, milestones: [...(milestones as unknown[]), 'champion:chu_vuong'] };
   },
 ];
-const SETTINGS_MIGRATIONS: readonly Migration[] = [];
+const SETTINGS_MIGRATIONS: readonly Migration[] = [
+  // Từ 0.125.0 thôn mặc định là đêm. Máy đang lưu "Theo truyện" được chuyển một lần, sau đó vẫn chọn lại được trong Cài đặt.
+  (data) => (data.villageTime === 'story' ? { ...data, villageTime: 'night' } : data),
+];
 
 const slotKey = (slot: number): string => `${PREFIX}slot-${slot + 1}`;
 
