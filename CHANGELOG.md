@@ -16,6 +16,15 @@ Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt N
 - [Giao diện] Món số lượng 0 giữ màu phẩm nhưng mờ đi. Trúc Cơ Đan không thuộc phẩm nào nên bỏ quầng vàng.
 - [Giao diện] Trang Độ kiếp có thanh tiến trình chín tầng tới Tầng 9 · Hậu kì.
 
+## 0.133.0 - 2026-12-28 20:23 - Cân bằng boss, quái đợt muộn và Huyễn Âm Chỉ
+
+- [Cân bằng] Lướt né ngắn đi 20%. Máu gốc của nhân vật từ 100 còn 80.
+- [Cân bằng] Từ đợt 10, quái ra theo đợt chạy nhanh hơn 10%, máu và sát thương tăng 20%.
+- [Cân bằng] Thanh Mộc Giao Long trâu hơn nhiều: khoảng 20.000 máu ở Linh Mạch Cổ Đàm.
+- [Cân bằng] Boss nổi giận từ nửa máu: di chuyển nhanh hơn 10%, đau hơn 20%. Còn một phần tư máu thì thành 20% và 40%. Yêu Lang Vương, Giao Long và Tâm Ma giờ cũng gầm lần hai.
+- [Cân bằng] Boss đã nổi giận thì đòn đang ra không bị đỡ hoàn hảo hay Định Thân Thuật ngắt. Đánh vỡ Long Châu vẫn làm rồng choáng.
+- [Tính năng] Tịch Diệt Chỉ đổi tên thành Huyễn Âm Chỉ, dạng tối thượng là Thái Huyễn Âm Chỉ.
+
 ## 0.132.0 - 2026-12-28 17:00 - Chiêu Q riêng cho Hắc Bào và Bạch Bào
 
 - [Tính năng] Hắc Bào dùng Hồn Phiên: cắm phiên tại chỗ nhắm, lôi và hoả đánh quanh phiên 3 giây. Đủ ngũ hành thành Ngũ Hành Phiên, năm phiên năm hệ nổ lần lượt.

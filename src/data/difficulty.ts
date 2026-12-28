@@ -45,8 +45,11 @@ export const WAVE_RULES = {
    * `HORDE.maxAlive` và XP cần cho từng cấp đều tự tính theo, nên nhịp lên cấp giữ nguyên.
    */
   quantity: 1.32,
-  /** Từ đợt `fromWave`, số quái thường mỗi đợt nhân với `quantity`. XP mỗi con tự bù, nên tổng XP không đổi. */
-  late: { fromWave: 10, quantity: 0.8 },
+  /**
+   * Từ đợt `fromWave`, số con mỗi đợt nhân với `quantity` (XP mỗi con tự bù, nên tổng XP không đổi). Quái ra theo đợt
+   * (`minion`, `elite`) cũng được nhân tốc độ chạy, máu và sát thương với `speed`, `hp`, `damage`. Tinh anh và boss không đổi.
+   */
+  late: { fromWave: 10, quantity: 0.8, speed: 1.1, hp: 1.2, damage: 1.2 },
   budget: { base: 10, linear: 10, quadratic: 1.15 },
   /** Loại quái mới tăng dần tới đủ `share` trong chừng này mức áp lực. */
   ramp: 3,

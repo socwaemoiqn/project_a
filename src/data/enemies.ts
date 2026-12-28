@@ -312,6 +312,10 @@ export interface EnemyPhase {
   push: number;
   /** Nhân với `moveSpeed` gốc, không cộng dồn với giai đoạn trước. */
   speed: number;
+  /** Nhân thêm vào tốc độ di chuyển, chỉ lúc không ra đòn, nên không làm đòn nào nhanh lên. Không cộng dồn với giai đoạn trước. */
+  stride: number;
+  /** Nhân với mọi sát thương của con quái, kể cả khi chạm vào người. Không cộng dồn với giai đoạn trước. */
+  damage: number;
   /** Nhân với `cooldown` gốc của mọi đòn riêng, không cộng dồn với giai đoạn trước. */
   cooldown: number;
   /** Thi triển nhanh gấp mấy lần: lấy đà, nhịp giữa các loạt đạn và các vòng nổ. Vòng nổ không ngắn hơn `MIN_FUSE`. */
@@ -332,7 +336,7 @@ export interface EnemyPhase {
 
 /** Bộ số chung của mọi giai đoạn nổi giận. Boss nào muốn khác thì ghi đè từng trường trong `phases` của nó. */
 export const PHASE_DEFAULTS: Readonly<Omit<EnemyPhase, 'hpRatio' | 'specials' | 'frenzy'>> = {
-  roar: 1.2, pushRadius: 7, push: 14, speed: 1.5, cooldown: 0.54, tempo: 1.5, flight: 1.5, growth: 0.14, glow: 0.2, embers: 20,
+  roar: 1.2, pushRadius: 7, push: 14, speed: 1.5, stride: 1, damage: 1, cooldown: 0.54, tempo: 1.5, flight: 1.5, growth: 0.14, glow: 0.2, embers: 20,
 };
 
 /** Dù thi triển nhanh đến đâu, vòng nổ của `barrage` vẫn cảnh báo ít nhất chừng này giây, để người chậm nhất chạy bộ kịp ra ngoài. */
@@ -447,6 +451,7 @@ export const SPECIAL = variants<EnemySpecial, 'kind'>('kind', {
 const PHASE = object<EnemyPhase>({
   hpRatio: ratio, roar: optional(positive, PHASE_DEFAULTS.roar), pushRadius: optional(atLeastZero, PHASE_DEFAULTS.pushRadius),
   push: optional(atLeastZero, PHASE_DEFAULTS.push), speed: optional(positive, PHASE_DEFAULTS.speed),
+  stride: optional(positive, PHASE_DEFAULTS.stride), damage: optional(positive, PHASE_DEFAULTS.damage),
   cooldown: optional(positive, PHASE_DEFAULTS.cooldown), growth: optional(atLeastZero, PHASE_DEFAULTS.growth),
   glow: optional(ratio, PHASE_DEFAULTS.glow), embers: optional(atLeastZero, PHASE_DEFAULTS.embers),
   specials: optional(listOf(SPECIAL)), tempo: optional(positive, PHASE_DEFAULTS.tempo), flight: optional(positive, PHASE_DEFAULTS.flight),
