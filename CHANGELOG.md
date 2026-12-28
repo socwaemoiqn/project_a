@@ -4,6 +4,11 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.136.0 - 2026-12-28 21:31 - Kiểu chữ tiên hiệp mới
+
+- [Giao diện] Tên màn, ải, cảnh giới, boss và nút chính dùng font Philosopher. Chữ mô tả, hội thoại và HUD dùng Be Vietnam Pro. Câu dẫn truyện in nghiêng.
+- [Giao diện] Chữ số giữ font của máy để đồng hồ, máu và bảng sát thương không nhảy ngang.
+- [Tính năng] Font đi kèm game, chơi offline vẫn hiện đúng.
 ## 0.135.0 - 2026-12-28 21:30 - Bảng tổng kết tách chiến lợi phẩm và thành tựu
 
 - [Giao diện] Chiến lợi phẩm hiện thành các ô vật phẩm, tô màu theo phẩm, rê chuột thì có mô tả.

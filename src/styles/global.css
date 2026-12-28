@@ -6,6 +6,28 @@
  * Toàn bộ kiểu dáng của giao diện: biến màu, menu, HUD trong trận, thanh máu boss, hộp thoại, bảng tổng kết.
  * Dùng bởi mọi component trong src/components/. Đọc skill ui-style trước khi thêm hoặc sửa.
  */
+/* Chữ số lấy từ font có sẵn trên máy (không tải gì), để đồng hồ, máu và bảng số không nhảy ngang. */
+@font-face {
+  font-family: 'Game Digits';
+  font-weight: 100 500;
+  src: local('Segoe UI'), local('Roboto'), local('Helvetica Neue'), local('Arial');
+  unicode-range: U+30-39;
+}
+
+@font-face {
+  font-family: 'Game Digits';
+  font-weight: 600;
+  src: local('Segoe UI Semibold'), local('Roboto Medium'), local('Helvetica Neue Medium'), local('Arial Bold');
+  unicode-range: U+30-39;
+}
+
+@font-face {
+  font-family: 'Game Digits';
+  font-weight: 700 900;
+  src: local('Segoe UI Bold'), local('Roboto Bold'), local('Helvetica Neue Bold'), local('Arial Bold');
+  unicode-range: U+30-39;
+}
+
 :root {
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
@@ -21,7 +43,11 @@
   --boss-title: #f0cf82;
   --boss-title-shadow: 0 1px 0 #7d5418, 0 3px 0 #2b0508, 0 0 14px rgb(158 12 22 / 95%), 0 0 34px rgb(120 6 16 / 85%);
   color-scheme: dark;
-  font-family: 'Segoe UI', system-ui, sans-serif;
+  /* Cặp font tự host (nạp ở main.tsx): Philosopher cho tên và tiêu đề, Be Vietnam Pro cho chữ đọc và HUD.
+     Cả hai không có chữ số đều bề ngang, nên 'Game Digits' đứng đầu để giành riêng các chữ số. */
+  --font-display: 'Game Digits', 'Philosopher', Georgia, serif;
+  --font-body: 'Game Digits', 'Be Vietnam Pro', system-ui, sans-serif;
+  font-family: var(--font-body);
   font-size: 14px;
   color: var(--text);
 }
@@ -7954,3 +7980,25 @@ li.battle-slot:not([data-skill]) {
 .five-elements[data-full] small { color: #ffe2a8; opacity: 1; }
 .five-complete { color: #ffe2a8; font-weight: 700; }
 .battle-slot[data-five] { box-shadow: 0 -3px 8px #8fe35a, 3px 0 8px #ff9350, 0 3px 8px #e0ab6b, -3px 0 8px #82ccff, inset 0 0 6px #dfe6f0; }
+
+/* Kiểu chữ theo vai trò (skill ui-fonts). Đặt cuối file để mọi màn hình dùng chung một chỗ. */
+
+/* Tiêu đề, tên ải, cảnh giới, boss, thẻ và nút chính. */
+:is(h1, h2, h3, .primary, .stage-enter, .stage-button, .start-tagline,
+  .wave-banner, .champion-banner, .skill-title, .skill-verse, .boss-warning, .boss-intro-name small,
+  .world-region b, .stage-label b, .stage-hero figcaption b, .sheet-hero figcaption b, .skin-card b,
+  .breakthrough-plate :is(b, strong), .realm-raise b, .draft-card strong, .levelup-card strong,
+  .wiki .wiki-hero-title, .dialog[data-full] .world-strip button) {
+  font-family: var(--font-display);
+}
+
+/* Câu dẫn mang không khí truyện: Philosopher nghiêng, không nhỏ hơn 14px. */
+:is(.stage-lore, .boss-farewell, .draft-intro, .boss-intro-name p) {
+  font-family: var(--font-display);
+  font-style: italic;
+}
+
+/* Be Vietnam Pro rộng hơn font cũ: giữ nhãn biển nhỏ ở menu trên một dòng. */
+.menu-links button {
+  white-space: nowrap;
+}

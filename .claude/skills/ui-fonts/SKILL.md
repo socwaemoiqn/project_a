@@ -7,14 +7,18 @@ description: Quy tắc font và kiểu chữ của game - chữ trên UI, số l
 
 ## Hiện trạng
 
-Game chỉ dùng font hệ thống, không tải file font nào. Font được khai báo ở đúng hai nơi:
+Hai font tự host qua `@fontsource`, nạp trong `src/main.tsx` (chỉ subset `latin` và `vietnamese`):
 
-| Nơi | Dùng cho |
-| --- | --- |
-| `font-family` ở đầu `src/styles/global.css` | Toàn bộ UI React; nút kế thừa bằng `font: inherit` |
-| `ctx.font` trong `paintDigits()` của `src/engine/sandbox/DamageNumbers.ts` | Số sát thương bay |
+| Biến (ở `:root` của `global.css`) | Font | Dùng cho | Độ đậm đã nạp |
+| --- | --- | --- | --- |
+| `--font-display` | Philosopher | Tiêu đề, tên ải, cảnh giới, boss, thẻ, nút chính; bản nghiêng cho câu dẫn truyện | 400, 400 nghiêng, 700 |
+| `--font-body` | Be Vietnam Pro | Mọi chữ còn lại: mô tả, hội thoại, HUD | 400, 600, 700 |
 
-Canvas không đọc CSS, nên đổi font ở một nơi thì phải xem lại nơi kia.
+Cả hai **không có chữ số đều bề ngang** (`tabular-nums` không có tác dụng với chúng). Vì vậy cả hai biến đều mở đầu bằng `'Game Digits'`: `@font-face` chỉ nhận `U+30-39`, lấy bằng `local()` từ Segoe UI, Roboto, Helvetica hoặc Arial. Đừng bỏ nó.
+
+Tiêu đề mới dùng thẻ `h1` tới `h3` là tự có Philosopher. Lớp khác thì thêm vào khối "Kiểu chữ theo vai trò" ở cuối `global.css`.
+
+Canvas không đọc CSS: số sát thương (`paintDigits()` trong `DamageNumbers.ts`), biểu tượng hiệu ứng (`AfflictionMarks.ts`) và biển Thương Các (`MarketStall.ts`) vẫn dùng font hệ thống.
 
 ## Quy tắc
 
@@ -30,7 +34,7 @@ Hỏi người dùng trước, vì việc này thêm dependency và dung lượn
 
 - [ ] Tự host qua npm (ví dụ `@fontsource/<tên>`), không dùng CDN. Game cần chạy được offline.
 - [ ] Kiểm tra font có đủ dấu tiếng Việt bằng chuỗi `ắ ệ ữ ổ ỵ Đ`. Nhiều font trang trí và pixel font thiếu các dấu này.
-- [ ] Chỉ nạp subset `latin` và `vietnamese`, định dạng woff2, `font-display: swap`, và đúng những độ đậm được dùng. Giữ tổng dung lượng font khoảng 150 KB trở xuống.
+- [ ] Chỉ nạp subset `latin` và `vietnamese`, định dạng woff2, `font-display: swap`, và đúng những độ đậm được dùng. Giữ tổng dung lượng font khoảng 200 KB trở xuống.
 - [ ] Giữ `system-ui, sans-serif` làm font dự phòng.
 - [ ] Nếu số sát thương dùng font mới: `await document.fonts.load(...)` rồi mới vẽ atlas và đặt `needsUpdate`. Kiểm tra engine đã bị dispose chưa sau khi `await`, vì StrictMode huỷ instance đầu tiên.
 

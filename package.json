@@ -1,7 +1,7 @@
 {
   "name": "project-a",
   "private": true,
-  "version": "0.135.0",
+  "version": "0.136.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -17,6 +17,8 @@
     "music": "node scripts/render-music.mjs"
   },
   "dependencies": {
+    "@fontsource/be-vietnam-pro": "^6.0.1",
+    "@fontsource/philosopher": "^6.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.188.0"
