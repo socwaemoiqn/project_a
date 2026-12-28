@@ -4,6 +4,15 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.133.0 - 2026-12-28 20:23 - Cân bằng boss, quái đợt muộn và Huyễn Âm Chỉ
+
+- [Cân bằng] Lướt né ngắn đi 20%. Máu gốc của nhân vật từ 100 còn 80.
+- [Cân bằng] Từ đợt 10, quái ra theo đợt chạy nhanh hơn 10%, máu và sát thương tăng 20%.
+- [Cân bằng] Thanh Mộc Giao Long trâu hơn nhiều: khoảng 20.000 máu ở Linh Mạch Cổ Đàm.
+- [Cân bằng] Boss nổi giận từ nửa máu: di chuyển nhanh hơn 10%, đau hơn 20%. Còn một phần tư máu thì thành 20% và 40%. Yêu Lang Vương, Giao Long và Tâm Ma giờ cũng gầm lần hai.
+- [Cân bằng] Boss đã nổi giận thì đòn đang ra không bị đỡ hoàn hảo hay Định Thân Thuật ngắt. Đánh vỡ Long Châu vẫn làm rồng choáng.
+- [Tính năng] Tịch Diệt Chỉ đổi tên thành Huyễn Âm Chỉ, dạng tối thượng là Thái Huyễn Âm Chỉ.
+
 ## 0.132.0 - 2026-12-28 17:00 - Chiêu Q riêng cho Hắc Bào và Bạch Bào
 
 - [Tính năng] Hắc Bào dùng Hồn Phiên: cắm phiên tại chỗ nhắm, lôi và hoả đánh quanh phiên 3 giây. Đủ ngũ hành thành Ngũ Hành Phiên, năm phiên năm hệ nổ lần lượt.

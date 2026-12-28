@@ -2,7 +2,7 @@
  * @file Nơi duy nhất biến thời gian đã qua của màn thành độ khó: sức mạnh quái, thành phần và nhịp mỗi đợt, XP cho từng cấp.
  * `SpawnSystem`, `BossSystem`, `PickupSystem` và `UpgradeSystem` hỏi nó. Đường cong ở difficulty.ts, thời lượng màn ở stages.ts.
  * Điểm thẻ Cơ Duyên (`setBoonPoints`) làm quái đông và quái thường trâu thêm từ đợt kế tiếp, số ở boons.ts.
- * Các đợt muộn thưa hơn theo `WAVE_RULES.late`; XP mỗi con (`xpShare`) tự bù.
+ * Các đợt muộn theo `WAVE_RULES.late`: thưa hơn (XP mỗi con `xpShare` tự bù), còn quái của đợt thì nhanh, trâu và đau hơn.
  */
 import { BOON_PRESSURE } from '../../data/boons';
 import {
@@ -56,6 +56,8 @@ export class DifficultySystem {
   /** Điểm thẻ Cơ Duyên đang có, và hệ số số quái đã chốt cho đợt hiện tại. */
   private boonPoints = 0;
   private quantity = 1;
+  /** Phần sát thương của quái tăng thêm vì đợt muộn. */
+  private lateDamage = 1;
 
   constructor(private stage: StageDefinition) {
     this.load(stage);
@@ -102,6 +104,11 @@ export class DifficultySystem {
     return 1 / this.quantity;
   }
 
+  /** Hệ số cho đòn của trời (Thiên Phạt): mạnh theo quái thường, nhưng không ăn phần tăng của đợt muộn. */
+  get stormDamage(): number {
+    return this.scales.minion.damage / this.lateDamage;
+  }
+
   /** Chuyển sang màn khác và bắt đầu lại từ đầu. */
   load(stage: StageDefinition): void {
     // Không con nào ra được lúc mở màn thì đợt đầu trống và người chơi không có XP.
@@ -137,10 +144,18 @@ export class DifficultySystem {
     this.scales.boss.hp *= this.stage.bossHp;
     // Chỉ quái thường trâu thêm vì thẻ; tinh anh, boss và sát thương giữ nguyên.
     const { late } = WAVE_RULES;
-    this.quantity = (1 + BOON_PRESSURE.count * this.boonPoints) * (wave >= late.fromWave ? late.quantity : 1);
+    const isLate = wave >= late.fromWave;
+    this.quantity = (1 + BOON_PRESSURE.count * this.boonPoints) * (isLate ? late.quantity : 1);
+    this.lateDamage = isLate ? late.damage : 1;
     const toughness = 1 + BOON_PRESSURE.hp * this.boonPoints;
     this.scales.minion.hp *= toughness;
     this.scales.elite.hp *= toughness;
+    if (!isLate) return;
+    for (const rank of ['minion', 'elite'] as const) {
+      this.scales[rank].speed *= late.speed;
+      this.scales[rank].hp *= late.hp;
+      this.scales[rank].damage *= late.damage;
+    }
   }
 
   scaleFor(rank: EnemyRank): Readonly<PowerScale> {

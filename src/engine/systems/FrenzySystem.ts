@@ -28,8 +28,6 @@ export class FrenzySystem implements GameSystem {
   /** `Enemy.life` của con đang tung, vì object trong pool có thể đã thành con khác. */
   private casterLife = 0;
   private frenzy: EnemyFrenzy | null = null;
-  /** Sát thương của con đó trước khi tung tuyệt kỹ. */
-  private damageScale = 1;
   private time = 0;
   private casts = 0;
   private previous: EnemySpecial | null = null;
@@ -72,14 +70,14 @@ export class FrenzySystem implements GameSystem {
     if (caster.specialPhase !== 'NONE') return;
     this.recover(caster);
     // Đòn cuối kết thúc rồi mới bắt đầu đếm, để người chơi luôn có trọn thời gian phản công.
-    caster.stun(frenzy.rest);
+    caster.stun(frenzy.rest, true);
     if (this.slots.every(({ enemy }) => !enemy)) this.reset();
   }
 
   /** Trả con quái về trạng thái trước tuyệt kỹ. */
   private recover(caster: Enemy): void {
     caster.isFrenzied = false;
-    caster.damageScale = this.damageScale;
+    caster.frenzyDamage = 1;
   }
 
   private begin(): void {
@@ -88,8 +86,7 @@ export class FrenzySystem implements GameSystem {
     this.caster = caster;
     this.casterLife = caster.life;
     this.frenzy = caster.pendingFrenzy;
-    this.damageScale = caster.damageScale;
-    caster.damageScale *= this.frenzy?.damage ?? 1;
+    caster.frenzyDamage = this.frenzy?.damage ?? 1;
     caster.pendingFrenzy = null;
     caster.isFrenzied = true;
     this.time = this.casts = 0;

@@ -1164,12 +1164,12 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/systems/skills/SkillBehavior.ts'],
   },
   'src/engine/systems/skills/BeamBehavior.ts': {
-    summary: 'Kiểu kỹ năng tia thẳng xuyên cả hàng (Tịch Diệt Chỉ), dạng tối thượng là dòng sông quét ngang.',
+    summary: 'Kiểu kỹ năng tia thẳng xuyên cả hàng (Huyễn Âm Chỉ), dạng tối thượng là dòng sông quét ngang.',
     tweaks: ['Tia bắt đầu cách người bao xa: MUZZLE.', 'Tầm, bề rộng, góc quét nằm ở skills.json.'],
     related: ['src/engine/systems/skills/SkillBehavior.ts', 'src/engine/systems/skills/BeamArt.ts'],
   },
   'src/engine/systems/skills/BeamArt.ts': {
-    summary: 'Hình chỉ kình xám có đầu ngón tay, và dòng sông vàng của Hoàng Tuyền Chỉ, vẽ bằng shader.',
+    summary: 'Hình chỉ kình xám có đầu ngón tay, và dòng sông vàng của Thái Huyễn Âm Chỉ, vẽ bằng shader.',
     tweaks: ['Tia lao và tan nhanh chậm: SHOOT_TIME, SHOOT_FADE.', 'Khói quanh tia rộng bao nhiêu: SMOKE_MARGIN.', 'Sông cao thấp, vươn ra và tan: RIVER_Y, FLOW_REACH, FLOW_FADE.', 'Hình tia và sông: hai đoạn GLSL FINGER, RIVER.'],
     related: ['src/engine/systems/skills/BeamBehavior.ts'],
   },
