@@ -3,6 +3,7 @@
  * Muốn thêm món mới (linh dược, mở ải, mở kỹ năng…) thì chỉ thêm một mục vào `TRAINER_ITEMS`. `TrainerPanel` tự vẽ, `Trainer` trong engine ghi vào bản lưu tạm.
  */
 import { CULTIVATION, CULTIVATION_PHASES } from '../data/cultivation';
+import { TAM_MA_GRADES } from '../data/tamMa';
 import { FOUNDATION_PILL_PRICE, HERB_GRADES } from '../data/herbs';
 import { LOCALES } from '../data/locale';
 import type { Deal } from '../engine/core/deal';
@@ -59,5 +60,18 @@ export const TRAINER_ITEMS: readonly TrainerItem[] = [
     id: 'pills', label: strings.herbs.pill,
     describe: (save) => String(save?.foundationPills ?? 0),
     buttons: [{ label: '+1', deal: { gain: { pills: 1 } } }, { label: 'Về 0', deal: { apply: (draft) => { draft.foundationPills = 0; } } }],
+  },
+  {
+    id: 'tamMa', label: 'Thành tích Tâm ma',
+    describe: (save) => (save?.tamMa ? strings.duel.grades[save.tamMa] : 'Chưa có'),
+    buttons: [
+      ...TAM_MA_GRADES.map((grade) => ({ label: strings.duel.grades[grade], deal: { apply: (draft: SaveData) => { draft.tamMa = grade; } } })),
+      { label: 'Xoá', deal: { apply: (draft: SaveData) => { draft.tamMa = null; } } },
+    ],
+  },
+  {
+    id: 'foundation', label: strings.foundation.realm,
+    describe: (save) => (save?.foundation ? strings.duel.grades[save.foundation] : 'Chưa đột phá'),
+    buttons: [{ label: 'Xoá', deal: { apply: (draft) => { draft.foundation = null; } } }],
   },
 ];

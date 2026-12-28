@@ -47,6 +47,8 @@ export class UpgradeSystem {
   private pending = 0;
   private offered: readonly UpgradeChoice[] = [];
   private rerolls = 0;
+  /** Lượt đổi thẻ có thêm từ ngoài ván (Trúc Cơ). Không bị `reset` xoá. */
+  bonusRerolls = 0;
   private skips = 0;
   /** Còn thẻ nào khác ngoài các thẻ đang đưa ra không. Không còn thì đổi thẻ là vô ích. */
   private hasOtherCards = false;
@@ -86,13 +88,13 @@ export class UpgradeSystem {
     return { values: { ...this.stats.values }, modifiers: this.stats.listModifiers() };
   }
   get rerollsLeft(): number {
-    return this.rerolls;
+    return this.rerolls + this.bonusRerolls;
   }
   get skipsLeft(): number {
     return this.skips;
   }
   get canReroll(): boolean {
-    return this.rerolls > 0 && this.hasOtherCards;
+    return this.rerollsLeft > 0 && this.hasOtherCards;
   }
   /** Kỹ năng đặc biệt vừa mở kể từ lần chọn thẻ trước. */
   get newSpecials(): readonly SpecialSkillId[] {

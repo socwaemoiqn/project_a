@@ -542,6 +542,11 @@ export class SandboxEngine {
       }),
       bus.on('cmd:tribulation', () => this.rite.start()),
       bus.on('cmd:tribulation-skip', () => this.rite.skip()),
+      bus.on('cmd:breakthrough', () => {
+        if (this.rite.isActive) return;
+        const grade = this.run.breakthrough();
+        if (grade) this.rite.celebrate(grade);
+      }),
       bus.on('cmd:village-preload', () => this.loading.preload('village')),
       bus.on('cmd:film', (at) => this.narrate(at)),
       bus.on('cmd:film-end', () => this.story.endFilm()),

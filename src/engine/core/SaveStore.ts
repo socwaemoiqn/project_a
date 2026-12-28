@@ -58,6 +58,8 @@ export interface SaveData {
   cultivation: number;
   /** Phẩm cao nhất đã đạt khi thắng Tâm ma lúc độ kiếp. Null là chưa thắng lần nào. */
   tamMa: TamMaGrade | null;
+  /** Phẩm Trúc Cơ đã đột phá, null là chưa. */
+  foundation: TamMaGrade | null;
   /** Thời điểm chơi gần nhất, tính bằng mili giây như `Date.now()`. */
   playedAt: number;
   records: Partial<Record<StageId, Partial<Record<PresetId, RunRecord>>>>;
@@ -202,6 +204,7 @@ function readSave(data: Fields): SaveData {
     foundationPills: readCount(data.foundationPills),
     cultivation: Math.floor(readNumber(data.cultivation, 0, 0, CULTIVATION.layers * CULTIVATION_PHASES.length - 1)),
     tamMa: TAM_MA_GRADES.find((grade) => grade === data.tamMa) ?? null,
+    foundation: TAM_MA_GRADES.find((grade) => grade === data.foundation) ?? null,
     playedAt: readNumber(data.playedAt, 0),
     records,
   };

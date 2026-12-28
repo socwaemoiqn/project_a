@@ -1,6 +1,6 @@
 /**
  * @file Giao diện khi ở thôn: dòng nhắc việc cần làm, nút của người hoặc trận đang đứng gần (phím F), nút bảng nhân vật (phím C), nút túi đồ (phím B), khung thoại, và lúc đang độ kiếp thì chỉ còn nút bỏ qua.
- * Nghe `village:change`, `dialogue:change`, gửi `cmd:talk`, `cmd:village-panel`, `cmd:start`. Mở `CharacterDialog`, `StageDialog`, `InventoryDialog`, `ShopDialog` và `TribulationDialog` (đài bế quan). Luật nằm ở `StoryFlow` trong src/engine/sandbox/.
+ * Nghe `village:change`, `dialogue:change`, gửi `cmd:talk`, `cmd:village-panel`, `cmd:start`. Mở `CharacterDialog`, `StageDialog`, `InventoryDialog`, `ShopDialog`, `SeclusionDialog` (đài bế quan) và `BreakthroughDone`. Luật nằm ở `StoryFlow` trong src/engine/sandbox/.
  */
 import { useCallback, useEffect, useState } from 'react';
 import type { Lang, Strings } from '../data/locale';
@@ -12,7 +12,8 @@ import { InventoryDialog } from './InventoryDialog';
 import { ShopDialog } from './ShopDialog';
 import { StageDialog } from './StageDialog';
 import { suggestStage } from './stageInfo';
-import { TribulationDialog } from './TribulationDialog';
+import { BreakthroughDone } from './BreakthroughDone';
+import { SeclusionDialog } from './SeclusionDialog';
 
 interface VillageHUDProps {
   bus: EventBus;
@@ -30,6 +31,9 @@ export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
   const [save, setSave] = useState<EngineEvents['save:change'] | null>(null);
   const [isPaused, setIsPaused] = useState(false);
   const [dialog, setDialog] = useState<CharacterTab | 'stages' | 'seclusion' | 'bag' | 'shop' | null>(null);
+  /** Phẩm vừa đột phá, còn đang khoe trên bảng chúc mừng. */
+  const [reached, setReached] = useState<EngineEvents['breakthrough:done']['grade'] | null>(null);
+  useEffect(() => bus.on('breakthrough:done', ({ grade }) => setReached(grade)), [bus]);
   const [rite, setRite] = useState<EngineEvents['tribulation:change']>(null);
   useEffect(() => bus.on('village:change', setVillage, { replay: true }), [bus]);
   useEffect(() => bus.on('dialogue:change', setDialogue, { replay: true }), [bus]);
@@ -74,7 +78,7 @@ export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
   if (rite) {
     return (
       <>
-        <p className="village-goal" role="status">{strings.rite.running}</p>
+        <p className="village-goal" role="status">{rite.isBreakthrough ? strings.foundation.running : strings.rite.running}</p>
         {rite.canSkip && (
           <button type="button" className="village-talk" onMouseDown={keepGameFocus} onClick={() => bus.emit('cmd:tribulation-skip', {})}>
             {strings.rite.skip}
@@ -102,8 +106,9 @@ export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
       {dialog === 'bag' && <InventoryDialog bus={bus} strings={strings} save={slot} onClose={close} />}
       {dialog === 'shop' && <ShopDialog bus={bus} strings={strings} save={slot} onClose={close} />}
       {dialog === 'seclusion' && (
-        <TribulationDialog strings={strings} save={slot} onClose={close} onStart={() => bus.emit('cmd:tribulation', {})} />
+        <SeclusionDialog bus={bus} strings={strings} save={slot} onClose={close} />
       )}
+      {reached && <BreakthroughDone strings={strings} grade={reached} onClose={() => setReached(null)} />}
       {dialog === 'stages' && kit && (
         <StageDialog
           bus={bus} strings={strings} stage={suggestStage(kit.stages, slot)} kit={kit} save={slot}

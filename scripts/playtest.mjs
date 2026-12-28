@@ -255,6 +255,41 @@ test('linh dược: thắng ải thì rơi một gốc, ghép ba thành một, m
   assert.deepEqual(await held(), expected);
 });
 
+test('đột phá: đủ điều kiện thì trừ đúng một gốc và một đan, nâng phẩm không tốn đan, tải lại vẫn còn', async (page) => {
+  await enterVillage(page);
+  const give = (patch) => page.evaluate((values) => {
+    engine.saves.transact(0, { apply: (draft) => Object.assign(draft, values) });
+    engine.run.emitSave();
+  }, patch);
+  const read = () => page.evaluate(() => {
+    const save = engine.saves.loadSlot(0);
+    return { foundation: save.foundation, herbs: save.herbs, pills: save.foundationPills };
+  });
+  const breakThrough = async () => {
+    await page.evaluate(() => engine.player.position.set(-10.8, 0, -9));
+    await page.waitForSelector('.village-talk');
+    await page.keyboard.press('f');
+    await page.getByRole('button', { name: 'Đột phá', exact: true }).click();
+    await page.getByRole('button', { name: 'Đột phá ngay' }).click();
+    await page.getByRole('button', { name: 'Bỏ qua' }).click();
+    await page.getByRole('button', { name: 'Tiếp tục tu luyện' }).click();
+    await page.waitForFunction(() => !document.querySelector('dialog[open]'));
+  };
+  await give({ cultivation: 26, tamMa: 'dia', foundationPills: 1, herbs: { pham: 1, linh: 0, thuong: 1, tien: 1 } });
+  await breakThrough();
+  assert.deepEqual(await read(), { foundation: 'dia', herbs: { pham: 1, linh: 0, thuong: 0, tien: 1 }, pills: 0 });
+  assert.ok(await page.evaluate(() => engine.statSheet.listModifiers().some(({ from }) => from === 'foundation')));
+  // Lệnh thừa khi chưa đủ điều kiện không được trừ gì.
+  await page.evaluate(() => engine.bus.emit('cmd:breakthrough', {}));
+  assert.equal((await read()).herbs.tien, 1);
+  await give({ tamMa: 'thien' });
+  await breakThrough();
+  assert.deepEqual(await read(), { foundation: 'thien', herbs: { pham: 1, linh: 0, thuong: 0, tien: 0 }, pills: 0 });
+  await page.reload();
+  await openGame(page);
+  assert.equal((await read()).foundation, 'thien');
+});
+
 test('tâm ma: từ đài bế quan, chỉ có bóng đen, đếm đòn trúng, thua thì thử lại, không ghi bản lưu', async (page) => {
   await enterVillage(page);
   await enterDuel(page);

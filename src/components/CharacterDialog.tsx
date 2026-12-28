@@ -18,6 +18,9 @@ import { Tabs } from './Tabs';
 import { TitleSpiritMotes } from './TitleAssets';
 import { useBreakthrough } from './useBreakthrough';
 
+import { foundationLabel } from './FoundationStats';
+import type { FoundationGrade } from '../data/foundation';
+
 export type CharacterTab = 'stats' | 'cultivation';
 
 interface CharacterDialogProps {
@@ -43,6 +46,8 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
   /** Tầng người chơi tự chọn xem. Null là theo tầng của bậc kế. */
   const [picked, setPicked] = useState<number | null>(null);
   useEffect(() => bus.on('progress:change', setProgress, { replay: true }), [bus]);
+  const [foundation, setFoundation] = useState<FoundationGrade | null>(null);
+  useEffect(() => bus.on('save:change', ({ slot, slots }) => setFoundation(slots[slot]?.foundation ?? null), { replay: true }), [bus]);
   useEffect(() => bus.on('preset:change', (event) => setPreset(event.preset), { replay: true }), [bus]);
   useEffect(() => body.current?.focus(), []); // Hộp thoại vừa mở tự focus vào nút đầu tiên.
 
@@ -98,7 +103,7 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
       active={tab} label={strings.characterInfo} panelId={PANEL_ID} onChange={openTab}
     />
   );
-  const realm = cultivation
+  const realm = foundation ? foundationLabel(foundation, strings) : cultivation
     ? `${strings.realm} · ${strings.realmStep.replace('{layer}', String(cultivation.layer)).replace('{phase}', strings.cultivationPhases[cultivation.phase])}`
     : strings.realm;
   return (

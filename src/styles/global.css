@@ -3027,6 +3027,114 @@ dialog.dialog[data-full] {
   color: var(--accent);
 }
 
+/* Bế quan: bốn phẩm Trúc Cơ, bảng so sánh và điều kiện (SeclusionDialog.tsx). */
+.foundation-panel {
+  flex: none;
+  width: min(760px, 100%);
+}
+
+.foundation-grades {
+  display: grid;
+  grid-template-columns: 150px repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+
+/* Cột đầu để trống cho thẳng hàng với tên chỉ số của bảng bên dưới. */
+.foundation-grades > :first-child {
+  grid-column: 2;
+}
+
+.foundation-grades .goods-slot {
+  align-content: center;
+  gap: 4px;
+  min-height: 116px;
+}
+
+.foundation-grades .herb-icon {
+  width: 52px;
+  height: 52px;
+}
+
+.foundation-grades small {
+  color: var(--accent);
+}
+
+.foundation-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.foundation-table th {
+  width: 150px;
+  padding: 6px 8px;
+  font-weight: 400;
+  color: var(--muted);
+  text-align: left;
+}
+
+.foundation-table td {
+  padding: 6px 8px;
+  text-align: center;
+}
+
+.foundation-table td[data-shown] {
+  font-weight: 700;
+  color: var(--accent);
+  background: rgb(240 199 99 / 10%);
+}
+
+.foundation-table tr {
+  border-bottom: 1px solid rgb(201 165 82 / 20%);
+}
+
+.foundation-conditions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.foundation-conditions li {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.foundation-conditions li > span {
+  color: #ff9a86;
+}
+
+.foundation-conditions li[data-met] > span {
+  color: var(--jade, #5fd6b4);
+}
+
+.foundation-conditions small {
+  grid-column: 2;
+  color: var(--muted);
+}
+
+.foundation-done {
+  text-align: center;
+}
+
+.foundation-done h2 {
+  margin: 0;
+  color: var(--accent);
+}
+
+.foundation-cost {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.foundation-cost .herb-icon {
+  width: 32px;
+  height: 32px;
+}
+
 /* Chuột rê lên nút biển trong hộp thoại: quy tắc nền của `.dialog button:hover` không được lộ sau biển. */
 .dialog-body > .primary:hover {
   background: none;

@@ -26,6 +26,7 @@ const PATHS: Readonly<Record<IconId, string>> = {
   maxHp: 'M12 21C5 16 2 12 2 8a5 5 0 0110-2 5 5 0 0110 2c0 4-3 8-10 13z',
   magnet: 'M4 3h5v9a3 3 0 006 0V3h5v9a8 8 0 01-16 0zM4 5h5v2H4zM15 5h5v2h-5z',
   cooldown: 'M12 2a10 10 0 100 20 10 10 0 000-20zm0 3a7 7 0 110 14 7 7 0 010-14zm-1 2h2v5l4 2-1 2-5-3z',
+  spirit: 'M12 2c5 6 8 10 8 13a8 8 0 01-16 0c0-3 3-7 8-13zm-1 8l-3 6h3v4l5-7h-3l1-3z',
   regen: 'M10 2h4v7h7v4h-7v7h-4v-7H3V9h7zM17 15h2v3h3v2h-3v3h-2v-3h-3v-2h3z',
   huyet_te: 'M12 2c4 6 7 9 7 13a7 7 0 01-14 0c0-4 3-7 7-13zM8 14a4 4 0 004 5v-2a2 2 0 01-2-3z',
   cuong_tam: 'M13 1c1 5 6 7 6 13a7 7 0 01-14 0c0-3 2-5 3-7 1 2 2 3 3 3 1-3 2-6 2-9z',

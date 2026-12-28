@@ -74,10 +74,10 @@ Phần còn lại chia ba đợt, người dùng đồng ý ngày 2026-12-28: A 
 - [x] (0.126.0) Túi đồ mở bằng phím B trong thôn, bản đầu chỉ chứa linh dược và đan dược. Phase 9B thay bằng túi trữ vật đầy đủ.
 - [x] (0.126.0) Linh dược bốn cấp rơi từ boss, tỉ lệ khai báo trong dữ liệu và hiện cho người chơi. Ghép 3 gốc cùng cấp thành 1 gốc cấp trên.
 - [x] (0.126.0, giá 10.000, gian hàng vẽ bằng code) Thương Các trong thôn, bản đầu chỉ bán Trúc Cơ Đan bằng Linh Thạch. Phase 11 thêm trang bị và hàng đổi sau mỗi ván.
-- [ ] Bảng Đột phá: hiện từng điều kiện, phẩm sẽ nhận được, và thứ gì đang kéo phẩm xuống. Bấm Đột phá mới trừ linh dược và đan, đi qua cửa giao dịch.
-- [ ] Bảng chúc mừng Trúc Cơ khi đột phá xong: phẩm đạt được, chỉ số nhận được, lời Tư Đồ Nam và nút "Tiếp tục tu luyện". Hiệu ứng lên bậc của Ngưng Khí (0.98.0) cố ý chưa có bảng này.
-- [ ] Đột phá lại để nâng phẩm. Phẩm không bao giờ tụt.
-- [ ] Hào quang, danh hiệu và lượt đổi thẻ theo phẩm.
+- [x] (0.127.0, màn Bế quan kín màn hình) Bảng Đột phá: hiện từng điều kiện, phẩm sẽ nhận được, và thứ gì đang kéo phẩm xuống. Bấm Đột phá mới trừ linh dược và đan, đi qua cửa giao dịch.
+- [x] (0.127.0) Bảng chúc mừng Trúc Cơ khi đột phá xong: phẩm đạt được, chỉ số nhận được, lời Tư Đồ Nam và nút "Tiếp tục tu luyện". Hiệu ứng lên bậc của Ngưng Khí (0.98.0) cố ý chưa có bảng này.
+- [x] (0.127.0, đan chỉ tốn ở lần đầu) Đột phá lại để nâng phẩm. Phẩm không bao giờ tụt.
+- [ ] (Đợt C1 ở 0.127.0 có danh hiệu, lượt đổi thẻ và các chỉ số game đã có. Đợt C2 còn chí mạng, né tránh, khuếch đại và thu nhỏ sát thương cuối, hào quang) Hào quang, danh hiệu và lượt đổi thẻ theo phẩm.
 - [ ] Ván dùng công cụ Debug không rơi linh dược và không tính thành tích Tâm ma.
 
 ### 5. Thiên Nghịch Châu

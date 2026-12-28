@@ -1568,17 +1568,35 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   'src/engine/entities/SeclusionAltar.ts': {
     summary: 'Đài bế quan trong thôn: đài đá, trận đồ bát quái phát sáng và bồ đoàn. Tới gần bấm F thì mở bảng Độ kiếp.',
     tweaks: ['Chỗ đặt, cỡ đài, màu và độ sáng trận: SECLUSION trong story.ts.'],
-    related: ['src/data/story.ts', 'src/engine/sandbox/VillageScene.ts', 'src/components/TribulationDialog.tsx'],
+    related: ['src/data/story.ts', 'src/engine/sandbox/VillageScene.ts', 'src/components/SeclusionDialog.tsx'],
   },
   'src/engine/sandbox/TribulationRite.ts': {
     summary: 'Cảnh độ kiếp ở đài bế quan: kiểm điều kiện, trời tối, camera kéo gần, sét quanh người, rồi sang trận Tâm ma.',
     tweaks: ['Dài bao lâu, sét dày thưa, tối nhanh chậm: TRIBULATION_RITE trong story.ts.', 'Cần bậc nào: TRIBULATION_STEP trong tamMa.ts.'],
     related: ['src/data/story.ts', 'src/data/tamMa.ts', 'src/engine/sandbox/RunFlow.ts'],
   },
-  'src/components/TribulationDialog.tsx': {
-    summary: 'Bảng Độ kiếp: cảnh giới đang có, còn thiếu gì, phẩm tốt nhất và nút Độ kiếp.',
-    tweaks: ['Chữ: rite trong locale.ts.', 'Hình dáng: .tribulation-info trong global.css.'],
-    related: ['src/components/VillageHUD.tsx', 'src/data/tamMa.ts'],
+  'src/components/SeclusionDialog.tsx': {
+    summary: 'Bế quan ở đài đá, kín màn hình: tab Độ kiếp và tab Đột phá (so sánh bốn phẩm, điều kiện, hỏi lại trước khi trừ đồ).',
+    tweaks: ['Chữ: foundation và rite trong locale.ts. Hình dáng: các class .foundation trong global.css.'],
+    related: ['src/components/VillageHUD.tsx', 'src/engine/systems/Foundation.ts', 'src/data/foundation.ts'],
+  },
+  'src/components/BreakthroughDone.tsx': {
+    summary: 'Bảng chúc mừng Trúc Cơ: phẩm vừa đạt, danh hiệu, chỉ số và lời Tư Đồ Nam.',
+    tweaks: ['Chữ: foundation trong locale.ts.'],
+    related: ['src/components/VillageHUD.tsx', 'src/data/foundation.ts'],
+  },
+  'src/components/FoundationStats.tsx': {
+    summary: 'Tên phẩm Trúc Cơ kèm danh hiệu và danh sách chỉ số của một phẩm, dùng chung cho các bảng.',
+    related: ['src/components/SeclusionDialog.tsx', 'src/data/foundation.ts'],
+  },
+  'src/data/foundation.ts': {
+    summary: 'Bốn phẩm Trúc Cơ: linh dược cần, chỉ số được cộng và màu cảnh đột phá.',
+    tweaks: ['Chỉ số từng phẩm: FOUNDATION. Cảnh dài bao lâu: BREAKTHROUGH_SECONDS trong story.ts.'],
+    related: ['src/engine/systems/Foundation.ts', 'src/data/tamMa.ts'],
+  },
+  'src/engine/systems/Foundation.ts': {
+    summary: 'Luật đột phá: phẩm đạt được bây giờ, giao dịch trừ linh dược và đan, dòng chỉ số của phẩm.',
+    related: ['src/data/foundation.ts', 'src/engine/core/deal.ts', 'src/engine/sandbox/RunFlow.ts'],
   },
   'src/data/herbs.ts': {
     summary: 'Linh dược bốn cấp và Trúc Cơ Đan: tỉ lệ boss rơi, số gốc để ghép, màu và giá đan.',

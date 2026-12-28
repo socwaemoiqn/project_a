@@ -138,6 +138,9 @@ export const TRIBULATION_RITE = {
   color: 0xb9c8ff,
 } as const;
 
+/** Cảnh đột phá Trúc Cơ: ngắn hơn độ kiếp, sét đổi màu theo phẩm, lúc nào cũng bỏ qua được. */
+export const BREAKTHROUGH_SECONDS = 3.2;
+
 export type SpeakerId = NpcId | 'wang_lin';
 
 export interface Speaker {

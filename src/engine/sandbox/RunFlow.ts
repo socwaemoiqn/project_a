@@ -13,6 +13,7 @@ import { BOSS_FLOW, DEFAULT_STAGE, STAGES, type StageId } from '../../data/stage
 import { type CollectibleId, type MilestoneId } from '../../data/unlocks';
 import { MAXED_HEAL, SKIP_HEAL, type UpgradeChoice } from '../../data/upgrades';
 import { VILLAGE } from '../../data/story';
+import { FOUNDATION, type FoundationGrade } from '../../data/foundation';
 import { tamMaGrade } from '../../data/tamMa';
 import type { CharacterController } from '../character/CharacterController';
 import type { AudioSFX } from '../core/AudioSFX';
@@ -23,6 +24,7 @@ import type { RunEvents } from '../core/RunEvents';
 import type { SaveStore } from '../core/SaveStore';
 import type { BoonSystem } from '../systems/BoonSystem';
 import type { CombatSystem } from '../systems/CombatSystem';
+import { foundationDeal, foundationModifiers } from '../systems/Foundation';
 import { CULTIVATION_STEPS, cultivationDeal, cultivationModifiers, describeCultivation } from '../systems/Cultivation';
 import { fuseDeal, pillDeal, rollHerb } from '../systems/Inventory';
 import type { DifficultySystem } from '../systems/DifficultySystem';
@@ -570,11 +572,29 @@ export class RunFlow {
     input.setLoadout(upgrades.loadout);
   }
 
-  /** Đưa cảnh giới của ô đang dùng vào bảng chỉ số. */
+  /**
+   * Đột phá Trúc Cơ ở đài bế quan. Trừ đồ và ghi phẩm trước, cảnh đột phá chỉ diễn sau đó nên tải lại giữa chừng không mất gì.
+   * @returns phẩm vừa đạt, null nếu chưa đủ điều kiện
+   */
+  breakthrough(): FoundationGrade | null {
+    const { saves } = this.context;
+    if (this.currentPhase !== 'VILLAGE') return null;
+    const deal = foundationDeal(saves.loadSlot(saves.activeSlot));
+    const result = deal && saves.transact(saves.activeSlot, deal);
+    if (!result?.isDone) return null;
+    this.applyCultivation();
+    this.emitSave();
+    return result.save.foundation;
+  }
+
+  /** Đưa cảnh giới và phẩm Trúc Cơ của ô đang dùng vào bảng chỉ số. */
   private applyCultivation(): void {
-    const { saves, stats, player } = this.context;
-    const step = this.isTesting ? 0 : saves.loadSlot(saves.activeSlot)?.cultivation ?? 0;
-    stats.set('cultivation', cultivationModifiers(describeCultivation(step)));
+    const { saves, stats, player, upgrades } = this.context;
+    const save = this.isTesting ? null : saves.loadSlot(saves.activeSlot);
+    stats.set('cultivation', cultivationModifiers(describeCultivation(save?.cultivation ?? 0)));
+    const grade = save?.foundation ?? null;
+    stats.set('foundation', foundationModifiers(grade));
+    upgrades.bonusRerolls = grade ? FOUNDATION[grade].bonus.rerolls : 0;
     player.refreshModifiers();
   }
 
