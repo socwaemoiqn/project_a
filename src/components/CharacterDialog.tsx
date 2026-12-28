@@ -2,6 +2,7 @@
  * @file Bảng Nhân vật kín màn hình ở thôn (phím C), ba trang trên cùng một bức tranh: Chỉ số (`CharacterSheet`), Skin (`SkinWardrobe`) và Tu luyện (`RealmRoute` với `CultivationPanel`).
  * Nâng bậc thì `useBreakthrough` báo cho cả trang, và `BreakthroughBanner` hiện biển ngang khi đột phá. Viên châu của Tư Đồ Nam mở thẳng trang Tu luyện. `VillageHUD` mở và đóng. Trang mới thì thêm vào `CharacterTab`. Cách bày theo mục "Màn hình lớn" của skill ui-style.
  */
+import { FILM_FLAGS, PEARL_FILM } from '../data/films';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { CHARACTER_PRESETS, DEFAULT_PRESET, type PresetId } from '../data/characterConfig';
 import { CHARACTER_SCREEN } from '../data/characterScreen';
@@ -51,11 +52,13 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
   useEffect(() => bus.on('progress:change', setProgress, { replay: true }), [bus]);
   const [foundation, setFoundation] = useState<FoundationGrade | null>(null);
   const [granted, setGranted] = useState<readonly PresetId[]>([]);
+  const [hasPearl, setHasPearl] = useState(false);
   /** Skin đang xem ở trang Skin. Null là skin đang mặc. */
   const [viewed, setViewed] = useState<PresetId | null>(null);
   useEffect(() => bus.on('save:change', ({ slot, slots }) => {
     setFoundation(slots[slot]?.foundation ?? null);
     setGranted(slots[slot]?.skins ?? []);
+    setHasPearl(slots[slot]?.story.includes(FILM_FLAGS[PEARL_FILM]) ?? false);
   }, { replay: true }), [bus]);
   useEffect(() => bus.on('preset:change', (event) => setPreset(event.preset), { replay: true }), [bus]);
   useEffect(() => body.current?.focus(), []); // Hộp thoại vừa mở tự focus vào nút đầu tiên.
@@ -139,7 +142,7 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
           <div className="world-mist" aria-hidden="true"><i /><i /></div>
           <TitleSpiritMotes />
         </div>
-        {tab === 'cultivation' && cultivation && <CultivationPanel strings={strings} state={cultivation} shown={shown} raise={raise} onRaise={cultivate} />}
+        {tab === 'cultivation' && cultivation && <CultivationPanel strings={strings} state={cultivation} shown={shown} raise={raise} onRaise={cultivate} hasPearl={hasPearl} />}
         {tab === 'cultivation' && cultivation && <BreakthroughBanner strings={strings} raise={raise} steps={cultivation.steps} />}
         {tab === 'stats' && progress && <CharacterSheet strings={strings} character={character} progress={progress} realm={realm} shown={stat} onShow={setStat} onCultivate={() => jumpTo('cultivation')} onChangeSkin={() => jumpTo('skins')} />}
         {tab === 'skins' && <SkinWardrobe strings={strings} worn={preset} shown={skin} granted={granted} onShow={setViewed} onWear={wear} />}

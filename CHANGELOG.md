@@ -4,6 +4,17 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.139.1 - 2026-12-28 23:45 - Tranh thật cho phim viên châu
+
+- [Giao diện] Năm cảnh của phim "Viên châu trong hang sói" đã có tranh riêng, thay ảnh tạm.
+
+## 0.139.0 - 2026-12-28 23:27 - Vương Lâm nhặt được Thiên Nghịch Châu
+
+- [Tính năng] Thắng Rừng gần thôn rồi về thôn lần đầu thì xem phim "Viên châu trong hang sói" có lồng tiếng, sau đó Tư Đồ Nam ra mắt. Trước đó viên châu chưa có trong sân. Ảnh phim đang là ảnh tạm.
+- [Tính năng] Lời của cha nối liền mạch hơn: Vương Lâm được Hằng Nhạc phái nhận và có truyền tống trận để đi về.
+- [Sửa lỗi] Cha không còn hỏi "dậy sớm thế con" lúc trời đã chiều.
+- [Công cụ dev] Bài thử theo kịp phim và viên châu mới.
+
 ## 0.138.1 - 2026-12-28 23:04 - Bảng Thiên Nghịch Châu không còn bấm nhầm
 
 - [Sửa lỗi] Đang bấm dồn chiêu Q (Space) lúc ngã xuống không còn vô tình dùng châu. Chọn nút bằng mũi tên hoặc Tab rồi Enter, hoặc bấm chuột.

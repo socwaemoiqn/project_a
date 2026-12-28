@@ -20,6 +20,10 @@ Phản diện thay đổi theo từng mốc. Không có một kẻ địch chung
 
 Mỗi chương có rất nhiều trận đấu (người dùng chốt ngày 2026-12-26). Danh sách ải của Chương 1 ở [kich-ban-chuong-1.md](kich-ban-chuong-1.md).
 
+## Thiên Nghịch Châu trong Chương 1
+
+Người dùng duyệt ngày 2026-12-28. Vương Lâm nhặt viên châu trong hang Yêu Lang Vương sau khi thắng Rừng gần thôn, đó cũng là lý do bầy sói không tru. Đêm ấy Tư Đồ Nam thức, và hậu sơn là nơi có linh khí viên châu đang cần. Đây là bản phỏng tác: trong truyện gốc, theo trích đoạn đã tra, Vương Lâm bị loại, bỏ nhà đi và nhặt viên châu trong hang núi.
+
 ## NPC trong thôn và trấn
 
 | NPC | Vai trò | Từ chương |

@@ -10,7 +10,7 @@ import type { StageId } from './stages';
 export type Destination = StageId | 'village' | 'tam_ma';
 
 /** Những gì đã trải qua trong cốt truyện, lưu trong ô lưu. Đổi mã thì phải thêm bước nâng cấp ở `SaveStore`. */
-export const STORY_FLAGS = ['prologue', 'father_intro', 'forest_won', 'father_won', 'situ_omen', 'film_co_dam', 'situ_dragon', 'tribulation'] as const;
+export const STORY_FLAGS = ['prologue', 'father_intro', 'forest_won', 'film_thien_chau', 'situ_awaken', 'father_won', 'situ_omen', 'film_co_dam', 'situ_dragon', 'tribulation'] as const;
 export type StoryFlag = (typeof STORY_FLAGS)[number];
 
 /** Người chơi chọn thôn là ngày hay đêm. `story`: chiều lúc mới vào truyện, tối sau khi có `NIGHT_FLAG`. */
@@ -159,7 +159,7 @@ export const SPEAKERS: Readonly<Record<SpeakerId, Speaker>> = {
   wang_lin: { name: { vi: 'Vương Lâm', en: 'Wang Lin' }, portrait: 'assets/npcs/vuong_lam-portrait.webp' },
 };
 
-export type DialogueId = 'father_intro' | 'father_waiting' | 'father_lost' | 'father_won' | 'father_after' | 'situ_omen' | 'situ_dragon';
+export type DialogueId = 'father_intro' | 'father_waiting' | 'father_lost' | 'father_won' | 'father_after' | 'situ_awaken' | 'situ_omen' | 'situ_dragon';
 
 export interface DialogueLine extends Readonly<Record<Lang, string>> {
   who: SpeakerId;
@@ -175,7 +175,7 @@ export const DIALOGUES: Readonly<Record<DialogueId, Dialogue>> = {
   father_intro: {
     flag: 'father_intro',
     lines: [
-      { who: 'father', vi: 'Thiết Trụ, dậy sớm thế con? Tứ thúc đã xin cho con một suất dự tuyển ở Hằng Nhạc phái rồi.', en: 'Tie Zhu, up so early? Fourth Uncle has won you a place in the Heng Yue Sect trials.' },
+      { who: 'father', vi: 'Thiết Trụ, con thu xếp xong chưa? Tứ thúc đã xin cho con một suất dự tuyển ở Hằng Nhạc phái rồi.', en: 'Tie Zhu, are you packed? Fourth Uncle has won you a place in the Heng Yue Sect trials.' },
       { who: 'wang_lin', vi: 'Con sẽ không để cha mẹ thất vọng.', en: 'I will not let you and Mother down.' },
       { who: 'father', vi: 'Đường lên núi phải qua rừng. Mấy đêm nay bầy sói không tru tiếng nào, lạ lắm.', en: 'The road up the mountain runs through the forest. The wolves have not howled for nights now. It is strange.' },
       { who: 'wang_lin', vi: 'Để con đi xem thử.', en: 'Let me go and see.' },
@@ -195,9 +195,24 @@ export const DIALOGUES: Readonly<Record<DialogueId, Dialogue>> = {
   father_won: {
     flag: 'father_won',
     lines: [
-      { who: 'father', vi: 'Cả thôn nghe tiếng nó gục. Đường lên núi thông rồi.', en: 'The whole village heard it fall. The road up the mountain is open.' },
-      { who: 'wang_lin', vi: 'Vậy con đi đây, thưa cha.', en: 'Then I will be going, Father.' },
-      { who: 'father', vi: 'Đi đi. Nhớ viết thư cho mẹ con.', en: 'Go on. And remember to write to your mother.' },
+      { who: 'father', vi: 'Cả thôn nghe tiếng nó gục. Tứ thúc vừa nhắn: Hằng Nhạc phái nhận con rồi.', en: 'The whole village heard it fall. Fourth Uncle just sent word: the Heng Yue Sect has taken you.' },
+      { who: 'wang_lin', vi: 'Thật sao cha?', en: 'Truly, Father?' },
+      { who: 'father', vi: 'Thật. Họ đặt cho con một truyền tống trận giữa thôn, còn đường rừng thì phong lại.', en: 'Truly. They have laid a teleport array for you in the middle of the village, and sealed the forest road.' },
+      { who: 'wang_lin', vi: 'Vậy con đi rồi lại về được.', en: 'So I can leave and still come home.' },
+      { who: 'father', vi: 'Đi đi. Nhớ về ăn cơm với mẹ con.', en: 'Go on. And come home to eat with your mother.' },
+    ],
+  },
+  // Ngay sau phim viên châu: Tư Đồ Nam ra mắt, và dẫn sang Hậu sơn.
+  situ_awaken: {
+    flag: 'situ_awaken',
+    lines: [
+      { who: 'situ_nan', vi: 'Nhìn gì mà nhìn? Lão phu là Tư Đồ Nam, còn lại chút tàn hồn trong viên châu này.', en: 'What are you staring at? I am Situ Nan, what remains of a soul inside this bead.' },
+      { who: 'wang_lin', vi: 'Viên châu này là thứ gì, thưa tiền bối?', en: 'What is this bead, senior?' },
+      { who: 'situ_nan', vi: 'Thiên Nghịch Châu. Lúc ngươi sắp mất mạng, nó xoay ngược được thời gian. Mỗi trận một lần, và phải trả giá.', en: 'The Heaven Defying Bead. When you are about to die it can turn time back. Once a battle, and at a price.' },
+      { who: 'situ_nan', vi: 'Muốn mạnh lên thì mang Linh Thạch tới đây, lão phu dạy ngươi cách nuốt.', en: 'If you want to grow stronger, bring me Spirit Stones and I will teach you to swallow them.' },
+      { who: 'situ_nan', vi: 'Có điều châu đã cạn linh khí. Hậu sơn Hằng Nhạc đang rò ra đúng thứ nó cần.', en: 'The bead is drained, though. The back mountain of Heng Yue is leaking exactly what it needs.' },
+      { who: 'wang_lin', vi: 'Hậu sơn bị phong từ lâu rồi.', en: 'The back mountain has long been sealed.' },
+      { who: 'situ_nan', vi: 'Phong ấn nứt rồi, tiểu tử.', en: 'The seal has cracked, boy.' },
     ],
   },
   // Sau khi thắng Hậu sơn, dẫn sang ải Linh Mạch Cổ Đàm.

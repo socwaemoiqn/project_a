@@ -374,7 +374,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Cốt truyện', goal: 'Cảnh độ kiếp: dài bao lâu, trời tối nhanh chậm, sét dày thưa', file: STORY_DATA, symbols: ['TRIBULATION_RITE'] },
   { group: 'Cốt truyện', goal: 'Viên châu của Tư Đồ Nam và truyền tống trận: chỗ đặt, cỡ, tầm bấm F', file: STORY_DATA, symbols: ['PEARL', 'PORTAL'] },
   { group: 'Cốt truyện', goal: 'Nhịp của các đoạn phim', file: 'src/data/films.ts', symbols: ['FILM_TIMING', 'FILMS', 'FILM_IDS', 'filmImage', 'filmSound'], note: 'Lời dẫn và giọng đọc nằm trong films.json, đổi lời thì chạy lại scripts/voice/generate_film_voices.py.' },
-  { group: 'Cốt truyện', goal: 'Ải nào có phim giới thiệu, và cách nhớ phim đã xem', file: 'src/data/films.ts', symbols: ['STAGE_FILMS', 'FILM_FLAGS'] },
+  { group: 'Cốt truyện', goal: 'Ải nào có phim giới thiệu, và cách nhớ phim đã xem', file: 'src/data/films.ts', symbols: ['STAGE_FILMS', 'FILM_FLAGS', 'PEARL_FILM'] },
   { group: 'Cốt truyện', goal: 'Lời nói giữa trận hiện bao lâu', file: 'src/components/BattleLines.tsx', symbols: ['READING'], note: 'Lời nằm ở stageOpenings và lines của bosses trong locale.ts.' },
 
   { group: 'Đấu trường', goal: 'Kích thước sân', file: ARENA_DATA, symbols: ['ARENAS'], note: 'Trường halfSize. Phải sửa cả H trong scripts/blender/props.py (rừng là forest.py) rồi xuất lại. Tăng nhiều thì tăng cả khung bóng đổ và sương mù.' },
