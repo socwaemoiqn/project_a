@@ -368,6 +368,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Cốt truyện', goal: 'Màu bốn phẩm cấp (linh dược, Trúc Cơ)', file: 'src/data/grades.ts', symbols: ['GRADE_COLORS'] },
   { group: 'Cốt truyện', goal: 'Linh dược: tỉ lệ boss rơi, luật ghép. Giá Trúc Cơ Đan', file: 'src/data/herbs.ts', symbols: ['HERBS', 'FOUNDATION_PILL_PRICE', 'HERB_GRADES', 'noHerbs'] },
   { group: 'Cốt truyện', goal: 'Đột phá Trúc Cơ: chỉ số từng phẩm, linh dược cần, màu cảnh', file: 'src/data/foundation.ts', symbols: ['FOUNDATION', 'FOUNDATION_GRADES'], note: 'Chưa đo bằng máy cân bằng.' },
+  { group: 'Cốt truyện', goal: 'Icon vẽ của kỹ năng, thẻ và vật phẩm: đường dẫn ảnh', file: 'src/data/icons.ts', symbols: ['iconUrl', 'Q_ICONS'], note: 'Đổi icon thì chép đè ảnh cùng tên trong public/assets/icons/.' },
   { group: 'Cốt truyện', goal: 'Cảnh đột phá dài bao lâu', file: STORY_DATA, symbols: ['BREAKTHROUGH_SECONDS'] },
   { group: 'Cốt truyện', goal: 'Cảnh độ kiếp: dài bao lâu, trời tối nhanh chậm, sét dày thưa', file: STORY_DATA, symbols: ['TRIBULATION_RITE'] },
   { group: 'Cốt truyện', goal: 'Viên châu của Tư Đồ Nam và truyền tống trận: chỗ đặt, cỡ, tầm bấm F', file: STORY_DATA, symbols: ['PEARL', 'PORTAL'] },

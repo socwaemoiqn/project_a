@@ -75,7 +75,7 @@ export function StatsDialog({ bus, strings, onClose }: StatsDialogProps) {
           <Section title={strings.statsSpecials}>
             <ul className="stats-list">
               <li>
-                <ActionIcon id={qIcon(preset)} />
+                <ActionIcon id={qIcon(preset, hasFiveElements(progress.skills))} />
                 <strong>{strings[qTitle(preset, hasFiveElements(progress.skills))]}</strong>
                 <span><Numbers {...character.weapon.slam} values={values} strings={strings} /></span>
               </li>
@@ -201,7 +201,7 @@ function SkillRow({ id, progress, strings }: { id: SkillId; progress: Progress; 
   const isPartnerReady = progress.passives[ultimate.passive] >= ULTIMATE_PASSIVE_LEVEL;
   return (
     <li data-kind={isUltimate ? 'ultimate' : 'skill'}>
-      <UpgradeIcon id={id} />
+      <UpgradeIcon id={id} isUltimate={isUltimate} />
       <strong>{(isUltimate ? strings.ultimates : strings.upgrades)[id].name}</strong>
       <ElementBadge source={id} strings={strings} />
       <span>

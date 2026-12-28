@@ -29,7 +29,7 @@ export function UpgradeCardBody({ choice, strings, isDraft = false }: { choice: 
   const { name, text } = isUltimate && choice.kind === 'skill' ? strings.ultimates[choice.id] : strings.upgrades[choice.id];
   return (
     <>
-      {isDraft ? <DraftCrest><UpgradeIcon id={choice.id} /></DraftCrest> : <UpgradeIcon id={choice.id} />}
+      {isDraft ? <DraftCrest><UpgradeIcon id={choice.id} isUltimate={isUltimate} /></DraftCrest> : <UpgradeIcon id={choice.id} isUltimate={isUltimate} />}
       <strong>{name}</strong>
       <em>{choice.kind === 'pact' ? strings.pact : isUltimate ? strings.ultimate : choice.level === 1 ? strings.newUpgrade : `${strings.level} ${choice.level - 1} → ${choice.level}`}</em>
       {choice.kind === 'skill' && <ElementBadge source={choice.id} strings={strings} />}

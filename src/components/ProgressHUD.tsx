@@ -61,7 +61,7 @@ export function ProgressHUD({ bus, strings }: ProgressHUDProps) {
           const { name } = isUltimate ? strings.ultimates[id] : strings.upgrades[id];
           return (
             <li key={slot} className="skill-slot" data-skill={id} data-ultimate={isUltimate || undefined} title={name}>
-              <UpgradeIcon id={id} />
+              <UpgradeIcon id={id} isUltimate={isUltimate} />
               <span>{isUltimate ? '★' : progress.skills[id]}</span>
             </li>
           );

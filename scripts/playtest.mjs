@@ -1514,7 +1514,7 @@ test('rương: vòng quay chỉ gồm thứ có thể trúng, dừng đúng ph�
       if (cue.kind !== 'land') return;
       // Ô nằm cao nhất trên màn hình là ô kim đang chỉ.
       const slots = [...document.querySelectorAll('.chest-slot')].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
-      window.landed.push([slots[0].dataset.landed, slots[0].querySelector('path').getAttribute('d')]);
+      window.landed.push([slots[0].dataset.landed, slots[0].querySelector('image').getAttribute('href')]);
     });
     chests.drop(player.position.x, player.position.z);
   });
@@ -1529,7 +1529,7 @@ test('rương: vòng quay chỉ gồm thứ có thể trúng, dừng đúng ph�
   await page.waitForFunction(() => document.querySelectorAll('.chest .levelup-card').length === 2, null, { timeout: 15000 });
   const run = await look(page, () => ({
     cues: window.cues, ids: window.offer.candidates.map(({ id }) => id).sort(), landed: window.landed,
-    won: [...document.querySelectorAll('.chest .levelup-card svg path')].map((path) => path.getAttribute('d')),
+    won: [...document.querySelectorAll('.chest .levelup-card > .art-icon image')].map((image) => image.getAttribute('href')),
   }));
   assert.deepEqual(await state(), ['true', '0', 'hidden']);
   assert.deepEqual(run.cues, ['tier', 'tier', 'spin', 'land', 'spin', 'land', 'lid']);

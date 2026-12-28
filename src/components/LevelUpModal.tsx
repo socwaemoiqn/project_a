@@ -134,11 +134,11 @@ function OwnedRow({ progress, strings }: { progress: Progress; strings: Strings 
   const skills = SKILL_IDS.filter((id) => progress.skills[id] > 0).map((id) => {
     const isUltimate = progress.skills[id] > SKILLS[id].levels.length;
     const { name } = (isUltimate ? strings.ultimates : strings.upgrades)[id];
-    return { id, kind: isUltimate ? 'ultimate' : 'skill', name, level: isUltimate ? '★' : progress.skills[id] };
+    return { id, isUltimate, kind: isUltimate ? 'ultimate' : 'skill', name, level: isUltimate ? '★' : progress.skills[id] };
   });
   const passives = PASSIVE_IDS.filter((id) => progress.passives[id] > 0)
-    .map((id) => ({ id, kind: 'passive', name: strings.upgrades[id].name, level: progress.passives[id] }));
-  const pacts = progress.pacts.map((id) => ({ id, kind: 'pact', name: strings.upgrades[id].name, level: '' }));
+    .map((id) => ({ id, isUltimate: false, kind: 'passive', name: strings.upgrades[id].name, level: progress.passives[id] }));
+  const pacts = progress.pacts.map((id) => ({ id, isUltimate: false, kind: 'pact', name: strings.upgrades[id].name, level: '' }));
   const owned = [...skills, ...passives, ...pacts];
   // Lần lên cấp đầu tiên thì chưa có gì để kể.
   if (owned.length === 0) return null;
@@ -146,9 +146,9 @@ function OwnedRow({ progress, strings }: { progress: Progress; strings: Strings 
     <div className="levelup-owned">
       <span id="levelup-owned">{strings.owned}</span>
       <ul aria-labelledby="levelup-owned">
-        {owned.map(({ id, kind, name, level }) => (
+        {owned.map(({ id, isUltimate, kind, name, level }) => (
           <li key={id} data-kind={kind} title={name}>
-            <UpgradeIcon id={id} />
+            <UpgradeIcon id={id} isUltimate={isUltimate} />
             <span className="visually-hidden">{name}</span>
             {level}
           </li>

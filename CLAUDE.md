@@ -43,6 +43,7 @@ Người dùng chốt ngày 2026-12-24. Dùng đúng các từ này trong code, 
 | `npx tsc --noEmit` | Kiểm tra kiểu |
 | `npm run build` | Kiểm tra kiểu và build production |
 | `npm run check:docs` | Kiểm tra trang dev `#/dev` có khớp với code và version có khớp `CHANGELOG.md` không |
+| `npm run check:icons` | Đánh dấu icon đã có và còn thiếu vào `docs/icons.md`. Chạy sau khi thêm kỹ năng, thẻ, vật phẩm hoặc ảnh icon mới |
 | `npm run playtest` | Tự chơi thử các tình huống chính bằng Edge hoặc Chrome có sẵn, khoảng một phút. Thêm `-- <tên bài>` để chạy riêng |
 | `npm run trace` | Chơi bốn trận có seed cố định và so vết với mốc trên máy. Trước khi refactor engine thì lưu mốc bằng `-- --save`, sửa xong chạy lại: phải trùng khớp, hoặc giải thích được vì sao lệch |
 | `npm run music` | Tạo lại nhạc nền trong `public/assets/music/` sau khi sửa `scripts/music/` |
