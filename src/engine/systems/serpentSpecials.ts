@@ -335,7 +335,7 @@ export const orbLink: SpecialBehavior<SpecialOf<'orbLink'>> = {
       vfx.shockwave(x, z, blastRadius, enemy.definition.color);
       vfx.sparkBurst(x, 1, z, 0, 36, enemy.definition.color);
       vfx.flashLight(x, 1.5, z, enemy.definition.color, 18);
-      enemy.stun(stun);
+      enemy.stun(stun, true);
       return true;
     }
     serpent.setPace(special.pace * (1 + (special.speedUp - 1) * Math.min(1, specialTime / duration)));
@@ -508,7 +508,7 @@ export const skyFall: SpecialBehavior<SpecialOf<'skyFall'>> = {
     const { x: crashX, z: crashZ } = crash.mesh.position;
     // Kết thúc trước khi gây sát thương, để cú choáng của đỡ hoàn hảo không bị xoá.
     enemy.endSpecial();
-    enemy.stun(special.rest);
+    enemy.stun(special.rest, true);
     burst(attack, special, crashX, crashZ, special.crashRadius, context);
     return true;
   },

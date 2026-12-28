@@ -199,7 +199,7 @@ test('độ kiếp: chưa đủ tầng thì không được, đủ tầng thì s
     engine.player.isImmortal = false;
     for (let i = 0; i < 20 && !engine.run.outcome; i++) {
       engine.combat.hurt(boss, { damage: boss.maxHp, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash');
-      window.drive(3);
+      window.drive(1.4); // Vừa đủ qua tiếng gầm, để bóng đen không kịp đánh thêm.
     }
     cancelAnimationFrame(engine.frame);
     engine.run.advanceEnding(10);
@@ -1151,12 +1151,14 @@ test('tuyệt kỹ tối thượng: ở mốc 50% và 25% tung đòn liên tục
   assert.deepEqual([lunge.speed, ring.speed, ring.count], [run.slow[0].speed * 1.5, run.slow[1].speed * 1.5, run.slow[1].count]);
   assert.ok(Math.abs(lunge.windup - run.slow[0].windup / 1.5) < 1e-6 && quake.fuse === 0.8, JSON.stringify(run.fast));
   assert.deepEqual(run.rounds.map(({ ratio }) => ratio), [0.5, 0.25]);
-  for (const { isEarly, during, casting, rest, most, after, isActive, kinds } of run.rounds) {
+  for (const [round, { isEarly, during, casting, rest, most, after, isActive, kinds }] of run.rounds.entries()) {
+    // Mỗi mốc nổi giận cộng thêm sát thương: 1,2 ở mốc 50% và 1,4 ở mốc 25%. Trong tuyệt kỹ còn nhân 0,8.
+    const rage = [1.2, 1.4][round];
     assert.deepEqual([isEarly, isActive, kinds.length], [false, false, 10]);
     assert.ok(kinds.every((kind, i) => kind !== kinds[i - 1]), kinds.join());
     assert.ok(kinds.filter((kind) => kind === 'pounce').length <= 2, kinds.join());
     assert.deepEqual([during.isFrenzied, during.isStunned, during.isBlocked], [true, false, true]);
-    assert.ok(Math.abs(during.damage - 0.8) < 1e-6 && Math.abs(after - 1) < 1e-6, JSON.stringify([during, after]));
+    assert.ok(Math.abs(during.damage - 0.8 * rage) < 1e-6 && Math.abs(after - rage) < 1e-6, JSON.stringify([during, after]));
     assert.ok(casting > 4.5 && casting < 6.5, `tung đòn ${casting} giây`);
     assert.ok(rest > 1.8 && rest < 2.1, `kiệt sức ${rest} giây`);
     assert.ok(most >= 2, `chỉ chồng ${most} đòn`);
@@ -1191,7 +1193,7 @@ test('tuyệt kỹ tối thượng: tới mốc 25% giữa lượt đầu hoặc
       const cast = frenzy.cast;
       frenzy.cast = function (...args) { casts++; cast.apply(this, args); };
       window.drive(1);
-      const second = { isFrenzied: boss.isFrenzied, isStunned: boss.isStunned, damage: boss.damageScale };
+      const second = { isFrenzied: boss.isFrenzied, isStunned: boss.isStunned, damage: Math.round(boss.damageScale * 100) / 100 };
       while (frenzy.isActive) window.drive(1 / 60);
       delete frenzy.cast;
       const end = { damage: boss.damageScale, isStunned: boss.isStunned, casts };
@@ -1201,11 +1203,44 @@ test('tuyệt kỹ tối thượng: tới mốc 25% giữa lượt đầu hoặc
     }, moment);
     assert.deepEqual(run, {
       before: { isFrenzied: moment === 3, isStunned: moment !== 3 },
-      roaring: { isRoaring: true, isFrenzied: false, isStunned: false, damage: 1, slots: 0 },
-      second: { isFrenzied: true, isStunned: false, damage: 0.8 },
-      end: { damage: 1, isStunned: true, casts: 10 },
+      roaring: { isRoaring: true, isFrenzied: false, isStunned: false, damage: 1.4, slots: 0 },
+      second: { isFrenzied: true, isStunned: false, damage: Math.round(0.8 * 1.4 * 100) / 100 },
+      end: { damage: 1.4, isStunned: true, casts: 10 },
     });
   }
+});
+
+test('boss nổi giận: đòn đang ra không bị choáng hay định thân ngắt, quái từ đợt 10 mạnh thêm', async (page) => {
+  await start(page);
+  const run = await page.evaluate(() => {
+    const { difficulty, player, spawner } = engine;
+    engine.skills.update = () => {};
+    player.invulnerable = 1e6;
+    difficulty.beginWave(9);
+    const early = { ...difficulty.scaleFor('minion') };
+    const storm = difficulty.stormDamage;
+    difficulty.beginWave(10);
+    const late = difficulty.scaleFor('minion');
+    const ratios = [late.hp / early.hp, late.damage / early.damage, late.speed / early.speed, difficulty.stormDamage / storm].map((v) => Math.round(v * 100) / 100);
+    spawner.startBossPhase();
+    window.drive(6);
+    const boss = engine.boss.current;
+    const attack = () => {
+      engine.enemyAttacks.reset();
+      if (boss.specialPhase !== 'NONE') boss.endSpecial();
+      boss.beginSpecial(player.position.x, player.position.z, 20, 0, () => {});
+    };
+    attack();
+    boss.stun(2);
+    const calm = boss.specialPhase;
+    engine.combat.hurt(boss, { damage: boss.maxHp * 0.6, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash');
+    window.drive(1.4);
+    attack();
+    boss.stun(2);
+    const isFrozen = boss.freeze(2);
+    return { ratios, calm, raging: boss.specialPhase, isFrozen, isStunned: boss.isStunned };
+  });
+  assert.deepEqual(run, { ratios: [1.2, 1.2, 1.1, 1], calm: 'NONE', raging: 'WINDUP', isFrozen: false, isStunned: false });
 });
 
 test('nhiều giai đoạn: dừng ở từng mốc, trường bỏ trống lấy mặc định, quái thường cũng nổi giận được', async (page) => {
@@ -1233,7 +1268,7 @@ test('nhiều giai đoạn: dừng ở từng mốc, trường bỏ trống lấ
     }
     return { defaults, steps, size: boss.size };
   });
-  assert.deepEqual(run.defaults, { hpRatio: 0.5, roar: 1.2, pushRadius: 7, push: 14, speed: 1.5, cooldown: 0.54, tempo: 1.5, flight: 1.5, growth: 0.14, glow: 0.2, embers: 20 });
+  assert.deepEqual(run.defaults, { hpRatio: 0.5, roar: 1.2, pushRadius: 7, push: 14, speed: 1.5, stride: 1.1, damage: 1.2, cooldown: 0.54, tempo: 1.5, flight: 1.5, growth: 0.14, glow: 0.2, embers: 20 });
   assert.deepEqual(run.steps.map(({ ratio, phase, isAlive }) => [ratio, phase, isAlive]), [[0.7, 1, true], [0.3, 2, true], [0, 2, false]]);
   assert.equal(run.steps[1].next, 'barrage');
   assert.ok(run.size > 1.4, `hình chỉ to ${run.size}`);
@@ -2401,10 +2436,10 @@ test('lướt: tốn linh lực, giữ phím thì xa thêm 50%, thiếu linh l�
     return { tap, half, full, short, refused, taps: chain(false), holds: chain(true) };
   });
   const { tap, half, full, short, refused } = run;
-  assert.deepEqual(tap, { distance: 3.6, spent: 35, isBroken: false });
-  assert.ok(half.distance > 3.8 && half.distance < 5.2, `giữ nửa chừng đi được ${half.distance}`);
-  assert.deepEqual(full, { distance: 5.4, spent: 50, isBroken: false });
-  assert.ok(short.distance > 3.6 && short.distance < 5.4 && short.spent === 43 && !short.isBroken, JSON.stringify(short));
+  assert.deepEqual(tap, { distance: 2.88, spent: 35, isBroken: false });
+  assert.ok(half.distance > 3.04 && half.distance < 4.16, `giữ nửa chừng đi được ${half.distance}`);
+  assert.deepEqual(full, { distance: 4.32, spent: 50, isBroken: false });
+  assert.ok(short.distance > 2.88 && short.distance < 4.32 && short.spent === 43 && !short.isBroken, JSON.stringify(short));
   assert.deepEqual(refused, { distance: 0, spent: 0, isBroken: false });
   // Ngưỡng rộng, chỉ để biết khi chi phí hay tốc độ hồi bị đổi quá tay.
   assert.ok(run.taps >= 11 && run.taps <= 18 && run.holds >= 4 && run.holds <= 7, `lướt liên tục được ${run.taps} và ${run.holds} cú`);
@@ -4054,7 +4089,7 @@ test('tu luyện: viên châu và phím C ở thôn mở bảng, trả đúng gi
     const { stones, cultivation } = engine.saves.loadSlot(0);
     return { stones, cultivation, damage: engine.player.maxHp };
   });
-  assert.deepEqual(state, { stones: 110, cultivation: 2, damage: 101 });
+  assert.deepEqual(state, { stones: 110, cultivation: 2, damage: 81 });
   await page.waitForSelector('.cultivation .stage-enter[aria-disabled="true"]');
   await page.keyboard.press('c');
   assert.equal(await page.locator('dialog[open]').count(), 0);
@@ -4091,12 +4126,12 @@ test('tu luyện: viên châu và phím C ở thôn mở bảng, trả đúng gi
     return [engine.saves.loadSlot(0).cultivation, Math.round(engine.statSheet.values.damage * 1000)];
   }), [26, 1200]);
   await startStage(page, 'rung_thon');
-  assert.equal(await look(page, () => engine.player.maxHp), 120);
+  assert.equal(await look(page, () => engine.player.maxHp), 96);
   await page.keyboard.press('c');
   await page.evaluate(() => engine.bus.emit('cmd:cultivate', {}));
   assert.equal(await page.locator('dialog[open]').count(), 0);
   await page.evaluate(() => { engine.bus.emit('cmd:menu', {}); engine.bus.emit('cmd:slot', { slot: 1 }); });
-  assert.equal(await look(page, () => engine.player.maxHp), 100, 'ô lưu khác thì cảnh giới khác');
+  assert.equal(await look(page, () => engine.player.maxHp), 80, 'ô lưu khác thì cảnh giới khác');
 });
 
 test('thôn: mở bảng thì nhân vật đứng yên dù còn giữ phím đi, không lọt ra cổng, Ctrl+C không đóng bảng, đóng xong đi lại được', async (page) => {
@@ -4559,7 +4594,7 @@ const strikeOnce = (page, id, level, spots) => page.evaluate(([id, level, spots]
   return { hasFired, first, lost: targets.map((enemy) => 1000 - enemy.currentHp) };
 }, [id, level, spots]);
 
-test('Tịch Diệt Chỉ: xuyên cả hàng ngay lúc bắn, tối thượng quét rộng, mỗi con trúng một lần', async (page) => {
+test('Huyễn Âm Chỉ: xuyên cả hàng ngay lúc bắn, tối thượng quét rộng, mỗi con trúng một lần', async (page) => {
   await start(page);
   const line = await strikeOnce(page, 'tich_diet_chi', 1, [[2, 0], [5, 0], [8, 0], [5, 2], [-4, 0]]);
   assert.deepEqual(line, { hasFired: true, first: [18, 18, 18, 0, 0], lost: [18, 18, 18, 0, 0] });
@@ -5920,7 +5955,7 @@ test('boss rồng: nửa máu thì nổi giận và tung tuyệt kỹ, đi bộ 
     window.drive(5);
     player.refillGuard();
     const dash = evade(true);
-    return { still: still >= 5, isHidden, isRefused, isTired, isFlat, isWalkingEnough: walk.hits < 4, dashed: dash.hits, hasSpirit: dash.lowest > 25 };
+    return { still: still >= 5, isHidden, isRefused, isTired, isFlat, isWalkingEnough: walk.hits < 4, dashed: dash.hits, hasSpirit: dash.lowest > 20 };
   });
   const { dashed, ...rest } = result;
   assert.ok(dashed <= 2, `dashing took ${dashed} hits`);
@@ -5955,6 +5990,8 @@ test('boss rồng: thân siết là tường, định thân được, hạ xong 
     window.drive(2);
     const kill = () => engine.combat.hurt(engine.boss.current, { damage: 1e6, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash');
     kill(); // Dừng ở nửa máu để nổi giận.
+    window.drive(1.4);
+    kill(); // Rồi ở một phần tư máu.
     window.drive(1.4);
     kill();
   });

@@ -36,7 +36,7 @@ export const ANIMATION_TIMING = {
 
 /** Khinh công: lướt một đoạn ngắn, xuyên qua quái. Dùng chung cho mọi nhân vật, thời gian tính bằng giây. */
 export const DASH = {
-  distance: 3.6,
+  distance: 2.88,
   duration: 0.18,
   /** Bất tử tính từ lúc bắt đầu lướt. Dài hơn `duration` một chút để kịp đứng vững. */
   invulnerable: 0.28,
@@ -154,7 +154,7 @@ export interface CharacterPreset {
 export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
   phamNhan: {
     id: 'phamNhan',
-    maxHp: 100,
+    maxHp: 80,
     moveSpeed: 4,
     radius: 0.36,
     attackMoveFactor: 0.35,
@@ -179,7 +179,7 @@ export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
   // Chỉ số gốc của mọi skin phải giống hệt `phamNhan`. Khác nhau ở nội tại trong skins.ts.
   bachBao: {
     id: 'bachBao',
-    maxHp: 100,
+    maxHp: 90,
     moveSpeed: 4,
     radius: 0.36,
     attackMoveFactor: 0.35,

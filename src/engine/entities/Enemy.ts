@@ -1,6 +1,7 @@
 /**
  * @file Trạng thái của một con quái hoặc boss: máu, di chuyển, khựng, bị định thân, đòn riêng, các giai đoạn nổi giận và tư thế.
  * Nằm trong `ObjectPool`. `SpawnSystem` cập nhật, `CombatSystem` gây sát thương, `EnemyAttackSystem` cho ra đòn, `EnemyRenderer` vẽ. Số liệu ở enemies.json.
+ * Boss đã nổi giận thì đòn đang ra không bị choáng hay định thân ngắt (`isRaging`).
  */
 import * as THREE from 'three';
 import { PULL_RANKS, ROOT } from '../../data/afflictions';
@@ -104,8 +105,9 @@ export class Enemy implements CombatTarget, Poolable {
   /** Quãng lao thật sự, đã cắt ngắn nếu chạm tường. */
   aimDistance = 0;
 
-  /** Nhân với mọi sát thương con này gây ra. Khoá từ lúc sinh ra. */
-  damageScale = 1;
+  /** Sát thương lúc sinh ra, và hệ số riêng trong lúc tung tuyệt kỹ (`FrenzySystem` ghi). */
+  private baseDamage = 1;
+  frenzyDamage = 1;
   /** Tốc độ chạy của con này, đã nhân hệ số của hạng. */
   private moveSpeed = 1;
 
@@ -190,6 +192,14 @@ export class Enemy implements CombatTarget, Poolable {
   get isBoss(): boolean {
     return this.definition.rank === 'boss';
   }
+  /** Nhân với mọi sát thương con này gây ra: lúc sinh ra, giai đoạn nổi giận và tuyệt kỹ. */
+  get damageScale(): number {
+    return this.baseDamage * this.frenzyDamage * (this.currentPhase?.damage ?? 1);
+  }
+  /** Boss đã nổi giận: đòn đang ra không gì ngắt được. */
+  get isRaging(): boolean {
+    return this.isBoss && this.phaseIndex > 0;
+  }
   /** Xem `EnemyDefinition.isSteadfast`. */
   get isSteadfast(): boolean {
     return this.definition.isSteadfast === true;
@@ -212,7 +222,13 @@ export class Enemy implements CombatTarget, Poolable {
   }
   /** Tốc độ đi hiện tại, đã nhân mọi hệ số. */
   get travelSpeed(): number {
-    return this.moveSpeed * this.pace * (this.currentPhase?.speed ?? 1);
+    return this.moveSpeed * this.pace * this.phaseSpeed;
+  }
+  /** Hệ số tốc độ di chuyển của giai đoạn. `stride` bỏ qua lúc đang ra đòn, vì đường bay của rồng dùng tốc độ này cả trong đòn. */
+  private get phaseSpeed(): number {
+    const { currentPhase } = this;
+    if (!currentPhase) return 1;
+    return currentPhase.speed * (this.specialPhase === 'NONE' ? currentPhase.stride : 1);
   }
   /** Còn chừng này giây mới được ra đòn riêng tiếp. */
   get specialDelay(): number {
@@ -306,7 +322,8 @@ export class Enemy implements CombatTarget, Poolable {
     this.size = this.baseSize = 1;
     this.phaseIndex = this.emberTime = 0;
     this.specials = this.definition.specials ?? NO_SPECIALS;
-    this.damageScale = scale.damage;
+    this.baseDamage = scale.damage;
+    this.frenzyDamage = 1;
     this.moveSpeed = this.definition.moveSpeed * scale.speed;
     this.pendingFrenzy = null;
     this.isFrenzied = false;
@@ -384,17 +401,20 @@ export class Enemy implements CombatTarget, Poolable {
     return true;
   }
 
-  /** Làm choáng ít nhất `seconds` giây: đứng khựng và không gây sát thương. */
-  stun(seconds: number): void {
-    if (this.isFrenzied) return;
+  /**
+   * Làm choáng ít nhất `seconds` giây: đứng khựng và không gây sát thương. Boss đã nổi giận đang ra đòn thì bỏ qua.
+   * @param isForced choáng do chính cơ chế của boss (vỡ Long Châu, kiệt sức sau đòn), luôn có tác dụng
+   */
+  stun(seconds: number, isForced = false): void {
+    if (this.isFrenzied || (!isForced && this.isRaging && this.specialPhase !== 'NONE')) return;
     this.stunTime = Math.max(this.stunTime, seconds);
     const { special } = this;
     if (special && this.specialPhase !== 'NONE' && seconds >= special.breakStun) this.endSpecial();
   }
 
   /**
-   * Đứng yên hẳn trong `seconds` giây và bỏ đòn đang ra, kể cả con đứng vững. Con đang rơi xuống, đang gầm hay đang tung
-   * tuyệt kỹ thì không giữ được.
+   * Đứng yên hẳn trong `seconds` giây và bỏ đòn đang ra, kể cả con đứng vững. Con đang rơi xuống, đang gầm, đang tung
+   * tuyệt kỹ, hay boss đã nổi giận đang ra đòn thì không giữ được.
    * @param isIce do hệ Thủy đóng băng, xem `isIced`. Không thay được lần giữ đang có
    * @returns false nếu không giữ được
    */
@@ -402,7 +422,7 @@ export class Enemy implements CombatTarget, Poolable {
     if (isIce && this.isFrozen) return false;
     if (!this.isTargetable || this.isDropping || this.isRoaring || this.isFrenzied || this.pendingFrenzy || this.serpent?.isDiving) return false;
     if (this.specialPhase !== 'NONE') {
-      if (this.special?.kind === 'guardCrush' || this.special?.isUltimate) return false;
+      if (this.isRaging || this.special?.kind === 'guardCrush' || this.special?.isUltimate) return false;
       this.endSpecial();
     }
     this.frozenTime = this.frozenFor = seconds;
@@ -569,7 +589,7 @@ export class Enemy implements CombatTarget, Poolable {
     let speed = 0;
     if (canMove && distance > reach) {
       speed = this.moveSpeed * this.pace * (this.isInside ? 1 : HORDE.approachBoost);
-      speed *= this.currentPhase?.speed ?? 1;
+      speed *= this.phaseSpeed;
       speed *= 1 - HORDE.queueSlowdown * this.crowding;
     }
     const response = 1 - Math.exp(-STEER_RESPONSE * dt);

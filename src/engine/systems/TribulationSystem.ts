@@ -65,7 +65,7 @@ export class TribulationSystem implements GameSystem {
     const offset = scatter * Math.random();
     const { strike } = TRIBULATION;
     strikes.cast(
-      position.x + Math.cos(angle) * offset, position.z + Math.sin(angle) * offset, strike, strike.damage * difficulty.scaleFor('minion').damage,
+      position.x + Math.cos(angle) * offset, position.z + Math.sin(angle) * offset, strike, strike.damage * difficulty.stormDamage,
     );
     this.remaining--;
     this.gap = 0;

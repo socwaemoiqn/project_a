@@ -98,7 +98,7 @@ export const TEST_SCENES = {
     setup: { ...BASE, skills: { hoa_cau: 3 }, groups: [{ id: 'yeu_lang', count: 6 }, { id: 'thach_ma', count: 2 }] },
   },
   'dong-bang': {
-    name: 'Thủy: đóng băng', hint: 'Trúng Tịch Diệt Chỉ lần 1, 2 thì hiện số tầng lạnh, lần 3 thì bị khối băng bọc lại.',
+    name: 'Thủy: đóng băng', hint: 'Trúng Huyễn Âm Chỉ lần 1, 2 thì hiện số tầng lạnh, lần 3 thì bị khối băng bọc lại.',
     setup: { ...BASE, skills: { tich_diet_chi: 3 }, groups: [{ id: 'yeu_lang', count: 6 }, { id: 'am_hon', count: 6 }] },
   },
   'doc-bao': {
@@ -106,7 +106,7 @@ export const TEST_SCENES = {
     setup: { ...BASE, skills: { thanh_lien: 5, luyen_hon: 4, hoa_cau: 3, phong_luan: 3 }, groups: [{ id: 'thach_ma', count: 9 }, { id: 'yeu_lang', count: 8 }] },
   },
   'vo-bang': {
-    name: 'Lạnh gặp Thổ: Vỡ băng', hint: 'Tịch Diệt Chỉ làm lạnh, từ tầng 2 mà trúng Địa Liệt thì băng vỡ, hiện thêm một số sát thương.',
+    name: 'Lạnh gặp Thổ: Vỡ băng', hint: 'Huyễn Âm Chỉ làm lạnh, từ tầng 2 mà trúng Địa Liệt thì băng vỡ, hiện thêm một số sát thương.',
     setup: { ...BASE, skills: { tich_diet_chi: 5, dia_liet: 5 }, groups: [{ id: 'thach_ma', count: 9 }, { id: 'yeu_lang', count: 6 }] },
   },
   'hoa-thuy': {
