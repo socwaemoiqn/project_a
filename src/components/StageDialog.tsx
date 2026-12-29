@@ -1,7 +1,7 @@
 /**
  * @file Bảng Chọn Ải kín màn hình, có hai tầng: toàn cảnh các chương, và đường đi qua các ải của một chương kèm khung thông tin bên phải.
  * Xem ải nào cũng không làm đổi ải đã nhớ trong ô lưu, chỉ nút Vào Ải mới gửi `cmd:start`. Tranh và các chương ở `WorldMap`, đường đi ở
- * `StageRoute`, thông tin ải do `stageInfo` suy ra. Nút Bộ kỹ năng cho thấy bộ đang mang của ải đang xem; nó phát sáng kèm lời nhắc khi người chơi chưa mở bảng lần nào, hoặc vừa có kỹ năng hay ô mới. Khung thông tin có cả kỷ lục của ải. Mở từ `MenuScreens`, và từ truyền tống trận qua `VillageHUD`. Cách bày theo mục "Màn hình lớn" của skill ui-style.
+ * `StageRoute`, thông tin ải do `stageInfo` suy ra. Nút Bộ kỹ năng cho thấy bộ đang mang của ải đang xem; nó phát sáng kèm lời nhắc khi người chơi chưa mở bảng lần nào, hoặc vừa có kỹ năng hay ô mới. Khung thông tin có cả kỷ lục của ải, và ba nút chọn bậc độ khó (`TierPicker`): sao tính riêng từng bậc, kỷ lục chỉ tính ở bậc Thường. Mở từ `MenuScreens`, và từ truyền tống trận qua `VillageHUD`. Cách bày theo mục "Màn hình lớn" của skill ui-style.
  */
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { DEFAULT_PRESET, type PresetId } from '../data/characterConfig';
@@ -9,6 +9,7 @@ import type { Strings } from '../data/locale';
 import { REGION_IDS, stagesIn, type RegionId } from '../data/regions';
 import { MAX_STARS, STAGES, type StageId } from '../data/stages';
 import { SKILL_IDS } from '../data/skills';
+import { championsOf, isTierOpen, STAGE_TIERS, type StageTier } from '../data/tiers';
 import { STAGE_UNLOCKS, type CollectibleId } from '../data/unlocks';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { RecordKind, RunRecord, SaveData } from '../engine/core/SaveStore';
@@ -22,6 +23,7 @@ import { CollectibleIcon, nameOfSkill } from './SkillInspector';
 import { hasWon, listFoes, listRewards, MAX_DIFFICULTY, suggestStage, type StageState } from './stageInfo';
 import { StageRoute } from './StageRoute';
 import { StageStars, starRules, starsOf } from './StageStars';
+import { TierPicker } from './TierPicker';
 import { BossIcon, ChampionIcon, ChestIcon, MapIcon, RecordTrophyIcon } from './TitleAssets';
 import { WorldMap } from './WorldMap';
 
@@ -33,7 +35,7 @@ interface StageDialogProps {
   /** Các ải và kỹ năng đã mở, và bộ kỹ năng đang mang. */
   kit: EngineEvents['loadout:change'];
   save: SaveData | null;
-  onStart: (stage: StageId) => void;
+  onStart: (stage: StageId, tier: StageTier) => void;
   onClose: () => void;
 }
 
@@ -56,6 +58,11 @@ export function StageDialog({ bus, strings, stage, kit, save, onStart, onClose }
   useEffect(() => {
     body.current?.focus(); // Hộp thoại vừa mở tự focus vào nút đầu tiên.
   }, []);
+
+  /** Bậc người chơi vừa bấm. Ải đang xem chưa mở bậc đó thì dùng bậc Thường. */
+  const [picked, setPicked] = useState<StageTier>('normal');
+  const isTierOf = (id: StageId) => (tier: StageTier): boolean => isTierOpen(tier, id, hasWon(id, save), save?.tierStars);
+  const tierOf = (id: StageId): StageTier => (!STAGES[id].isPractice && isTierOf(id)(picked) ? picked : 'normal');
 
   const stages = stagesIn(region);
   const suggestIn = (ids: readonly StageId[]): StageId | null => {
@@ -82,13 +89,21 @@ export function StageDialog({ bus, strings, stage, kit, save, onStart, onClose }
     if (event.key === 'Enter' && event.target === event.currentTarget && !event.repeat) {
       event.preventDefault();
       if (isWorld) openRegion(region);
-      else if (shown && open.includes(shown)) onStart(shown);
+      else if (shown && open.includes(shown)) onStart(shown, tierOf(shown));
       return;
     }
     const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
     if (step === 0) return;
     event.preventDefault();
     const focus = (selector: string): void => event.currentTarget.querySelector<HTMLElement>(selector)?.focus();
+    // Đang ở cụm chọn bậc thì mũi tên đổi bậc, không đổi ải.
+    if (shown && (event.target as HTMLElement).closest('.tier-picker')) {
+      const choices = STAGE_TIERS.filter(isTierOf(shown));
+      const next = choices[(choices.indexOf(tierOf(shown)) + step + choices.length) % choices.length];
+      setPicked(next);
+      focus(`.tier-picker [data-tier="${next}"]`);
+      return;
+    }
     if (isWorld) {
       const at = REGION_IDS.indexOf((document.activeElement as HTMLElement | null)?.dataset.region as RegionId);
       const from = at < 0 ? REGION_IDS.indexOf(region) - step : at;
@@ -110,9 +125,10 @@ export function StageDialog({ bus, strings, stage, kit, save, onStart, onClose }
             <aside className="stage-panel" aria-label={shown ? strings.stages[shown] : strings.regions[region].name}>
               {shown ? (
                 <>
-                  <StageInfo key={shown} bus={bus} stage={shown} strings={strings} kit={kit} save={save} />
+                  <StageInfo key={shown} bus={bus} stage={shown} tier={tierOf(shown)} strings={strings} kit={kit} save={save} />
+                  {!STAGES[shown].isPractice && open.includes(shown) && <TierPicker strings={strings} tier={tierOf(shown)} isOpen={isTierOf(shown)} onPick={setPicked} />}
                   <LoadoutButton kit={kit} isPractice={STAGES[shown].isPractice === true} strings={strings} nudge={STAGES[shown].isPractice ? null : nudge} onOpen={() => setChoosing(fresh)} />
-                  <StartButton stage={shown} strings={strings} isOpen={open.includes(shown)} onStart={onStart} />
+                  <StartButton stage={shown} strings={strings} isOpen={open.includes(shown)} onStart={(id) => onStart(id, tierOf(id))} />
                 </>
               ) : (
                 <div key={region} className="stage-info">
@@ -164,10 +180,10 @@ function StageRecords({ record, strings }: { record: RunRecord | undefined; stri
 }
 
 /** Sao đã đạt của ải và điều kiện của ngôi sao kế tiếp, gọn trong một hai dòng. */
-function StageRating({ stage, count, strings }: { stage: StageId; count: number; strings: Strings }) {
+function StageRating({ stage, tier, count, strings }: { stage: StageId; tier: StageTier; count: number; strings: Strings }) {
   return (
     <div className="stage-rating">
-      <h3>{strings.stars.title}<StageStars count={count} strings={strings} /></h3>
+      <h3>{tier === 'normal' ? strings.stars.title : strings.tiers.rating.replace('{tier}', strings.tiers.names[tier])}<StageStars count={count} strings={strings} /></h3>
       {count < MAX_STARS && <p>{'★'.repeat(count + 1)} {starRules(stage, strings)[count]}</p>}
     </div>
   );
@@ -201,14 +217,15 @@ function StartButton({ stage, strings, isOpen, onStart }: { stage: StageId; stri
 }
 
 /** Hình lớn của boss, câu dẫn, thời lượng, độ khó, kỷ lục, danh sách quái và phần thưởng. Trỏ vào con nào thì hình lớn đổi sang con đó. */
-function StageInfo({ bus, stage, strings, kit: { stages: open, unlocked }, save }: { bus: EventBus; stage: StageId; strings: Strings; kit: StageDialogProps['kit']; save: SaveData | null }) {
+function StageInfo({ bus, stage, tier, strings, kit: { stages: open, unlocked }, save }: { bus: EventBus; stage: StageId; tier: StageTier; strings: Strings; kit: StageDialogProps['kit']; save: SaveData | null }) {
   const [portraits, setPortraits] = useState<EnemyPortraits | null>(null);
   const [looked, setLooked] = useState<string | null>(null);
   useEffect(() => bus.on('portraits:change', setPortraits, { replay: true }), [bus]);
   const [preset, setPreset] = useState<PresetId>(DEFAULT_PRESET);
   useEffect(() => bus.on('preset:change', (event) => setPreset(event.preset), { replay: true }), [bus]);
 
-  const { durationMinutes, champions, isPractice, difficulty } = STAGES[stage];
+  const { durationMinutes, isPractice, difficulty } = STAGES[stage];
+  const champions = championsOf(STAGES[stage], tier);
   const foes = listFoes(stage, strings);
   const boss = foes[foes.length - 1];
   const hero = foes.find(({ key }) => key === looked) ?? boss;
@@ -242,8 +259,9 @@ function StageInfo({ bus, stage, strings, kit: { stages: open, unlocked }, save 
         <div><dt>{strings.duration}</dt><dd>{formatTime(durationMinutes * 60)}</dd></div>
         <div><dt>{strings.difficulty}</dt><dd aria-label={`${difficulty}/${MAX_DIFFICULTY}`}>{'◆'.repeat(difficulty)}{'◇'.repeat(MAX_DIFFICULTY - difficulty)}</dd></div>
       </dl>
-      {!isPractice && <StageRating stage={stage} count={starsOf(stage, save)} strings={strings} />}
-      {isPractice ? <p className="stage-note">{strings.practiceNote}</p> : <StageRecords record={save?.records[stage]?.[preset]} strings={strings} />}
+      {!isPractice && <StageRating stage={stage} tier={tier} count={starsOf(stage, save, tier)} strings={strings} />}
+      {isPractice ? <p className="stage-note">{strings.practiceNote}</p> : tier === 'normal' ? <StageRecords record={save?.records[stage]?.[preset]} strings={strings} />
+        : <p className="stage-note">{strings.tiers.recordsNote}</p>}
       <div className="stage-rewards">
         {!isPractice && <h3>{strings.rewards}</h3>}
         <ul className="reward-chips">

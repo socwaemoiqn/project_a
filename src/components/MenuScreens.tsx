@@ -102,7 +102,7 @@ function StartScreen({ bus, strings, lang, flow, onFilm }: MenuScreensProps) {
         <StageDialog
           bus={bus} strings={strings} stage={kit.stages.length > 0 ? suggestStage(kit.stages, slot) : flow.stage} kit={kit} save={slot}
           // Sân chưa tải xong thì engine hiện màn hình loading rồi tự vào ván.
-          onStart={(stage) => { setDialog(null); bus.emit('cmd:start', { stage }); }} onClose={() => setDialog(null)}
+          onStart={(stage, tier) => { setDialog(null); bus.emit('cmd:start', { stage, tier }); }} onClose={() => setDialog(null)}
         />
       )}
       {dialog === 'slots' && save && (
@@ -169,6 +169,7 @@ function SummaryScreen({ bus, strings, lang, stage, isStory, isVictory, summary,
       <div ref={dialog} className="summary jade-panel" role="dialog" aria-modal="true" aria-labelledby="summary-title" tabIndex={-1}>
         <div className="summary-body">
           <h1 id="summary-title">{isVictory ? strings.victory : strings.gameOver}</h1>
+          {summary.tier !== 'normal' && <span className="tier-badge" data-tier={summary.tier}>{strings.tiers.badge.replace('{tier}', strings.tiers.names[summary.tier])}</span>}
           <p>{isVictory ? (bossId && ENEMIES[bossId].flees ? strings.fledText : strings.victoryText).replace('{name}', foeName) : strings.gameOverText}</p>
           {isVictory && boss?.lines?.defeated && <blockquote className="boss-farewell">{boss.lines.defeated}</blockquote>}
           {summary.stars && (
@@ -180,6 +181,7 @@ function SummaryScreen({ bus, strings, lang, stage, isStory, isVictory, summary,
               {summary.stars.best > summary.stars.earned && <small>{strings.stars.best}: <StageStars count={summary.stars.best} strings={strings} /></small>}
             </div>
           )}
+          {summary.openedTier && <p className="tier-opened">{strings.tiers.opened.replace('{tier}', strings.tiers.names[summary.openedTier])}</p>}
           <dl>
             <div><dt>{strings.time}</dt><dd>{formatTime(summary.seconds)}</dd></div>
             <div><dt>{strings.kills}</dt><dd>{summary.kills}</dd></div>

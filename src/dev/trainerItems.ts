@@ -6,6 +6,7 @@ import { CULTIVATION, CULTIVATION_PHASES } from '../data/cultivation';
 import { TAM_MA_GRADES } from '../data/tamMa';
 import { FOUNDATION_PILL_PRICE, HERB_GRADES } from '../data/herbs';
 import { LOCALES } from '../data/locale';
+import { STAGE_IDS, STAGES } from '../data/stages';
 import { isSkinOpen, SKIN_IDS, SKINS } from '../data/skins';
 import type { Deal } from '../engine/core/deal';
 import type { SaveData } from '../engine/core/SaveStore';
@@ -40,7 +41,28 @@ const herbItems: readonly TrainerItem[] = HERB_GRADES.map((grade) => ({
   ],
 }));
 
+/** Coi như đã thắng mọi ải thật ở bậc Thường, và nếu `isHard` thì cả bậc Khó, để mở bậc trên nó. */
+const winTiers = (isHard: boolean): Deal => ({
+  apply: (draft) => {
+    const stages = STAGE_IDS.filter((id) => !STAGES[id].isPractice);
+    draft.milestones = [...new Set([...draft.milestones, ...stages.map((id) => `stage:${id}` as const)])];
+    if (isHard) draft.tierStars.hard = Object.fromEntries(stages.map((id) => [id, 1]));
+  },
+});
+
 export const TRAINER_ITEMS: readonly TrainerItem[] = [
+  {
+    id: 'tiers', label: strings.tiers.label,
+    describe: (save) => {
+      const count = (stars: Partial<Record<string, number>> | undefined): number => Object.keys(stars ?? {}).length;
+      return `thắng Khó ${count(save?.tierStars.hard)} ải, Hiểm ${count(save?.tierStars.perilous)} ải`;
+    },
+    buttons: [
+      { label: 'Mở Khó mọi ải', deal: winTiers(false) },
+      { label: 'Mở Hiểm mọi ải', deal: winTiers(true) },
+      { label: 'Xoá sao Khó, Hiểm', deal: { apply: (draft) => { draft.tierStars = { hard: {}, perilous: {} }; } } },
+    ],
+  },
   {
     id: 'stones', label: strings.stones,
     describe: (save) => (save?.stones ?? 0).toLocaleString('vi-VN'),

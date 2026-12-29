@@ -1,10 +1,11 @@
 /**
- * @file Thanh tiến trình của màn ở giữa mép trên: đợt, số yêu ma, đồng hồ, số đã diệt, Linh Thạch kiếm được, mức quái bù vì thẻ Cơ Duyên và mốc boss giáng lâm (trận ngắn thì mốc tinh anh cuối).
+ * @file Thanh tiến trình của màn ở giữa mép trên: đợt, số yêu ma, đồng hồ, số đã diệt, Linh Thạch kiếm được, mức quái bù vì thẻ Cơ Duyên và mốc boss giáng lâm (trận ngắn thì mốc tinh anh cuối). Bậc Khó và Hiểm có thêm nhãn bậc.
  * Chỉ hiện trên máy có chuột; cảm ứng dùng `ProgressHUD`. Số liệu lấy từ `horde:change` và `telemetry`, thời lượng từ src/data/stages.ts.
  */
 import { useEffect, useRef, useState } from 'react';
 import type { Strings } from '../data/locale';
 import { STAGES, type StageId } from '../data/stages';
+import type { StageTier } from '../data/tiers';
 import type { EventBus } from '../engine/core/EventBus';
 import { BoonBadge } from './BoonBadge';
 import { formatTime } from './formatTime';
@@ -15,13 +16,14 @@ interface StageBarProps {
   bus: EventBus;
   strings: Strings;
   stage: StageId;
+  tier: StageTier;
 }
 
 /**
  * Thanh tiến trình của màn ở giữa mép trên: số yêu ma, đồng hồ, số đã diệt, và đường đi từ đợt hiện tại tới lúc boss giáng
  * lâm. Màn hình cảm ứng ẩn thanh này bằng CSS và dùng `GameHUD` cùng `ProgressHUD`.
  */
-export function StageBar({ bus, strings, stage }: StageBarProps) {
+export function StageBar({ bus, strings, stage, tier }: StageBarProps) {
   const [wave, setWave] = useState(0);
   const [tribulation, setTribulation] = useState(0);
   const [boonPoints, setBoonPoints] = useState(0);
@@ -62,6 +64,7 @@ export function StageBar({ bus, strings, stage }: StageBarProps) {
       <p className="stage-clock" role="timer" aria-label={strings.time}><span ref={clock}>0:00</span></p>
       <p className="stage-stat"><span>{strings.kills}</span> <b ref={killText}>0</b></p>
       <div ref={track} className="stage-track">
+        {tier !== 'normal' && <span className="tier-badge" data-tier={tier}>{strings.tiers.badge.replace('{tier}', strings.tiers.names[tier])}</span>}
         <span className="stage-wave">{strings.wave} <b>{wave || '-'}</b></span>
         <div className="stage-line">
           <div className="stage-fill" />

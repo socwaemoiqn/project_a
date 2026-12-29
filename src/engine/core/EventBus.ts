@@ -19,6 +19,7 @@ import type { DamageElement } from '../../data/elements';
 import type { BossId } from '../../data/enemies';
 import type { Settings } from '../../data/settings';
 import type { StageId } from '../../data/stages';
+import type { StageTier } from '../../data/tiers';
 import type { QTitle } from '../../data/skinSkills';
 import type { FilmId } from '../../data/films';
 import type { Destination, DialogueId, NpcId, BattleLineId } from '../../data/story';
@@ -98,6 +99,10 @@ export interface RunSummary {
   firstClear: number;
   /** Sao của lần thắng này và sao cao nhất đang lưu. Null là thua, hoặc ván không được tính. */
   stars: { earned: number; best: number } | null;
+  /** Bậc độ khó của ván. */
+  tier: StageTier;
+  /** Bậc khó hơn mà lần thắng này vừa mở cho ải. Null là không mở gì. */
+  openedTier: StageTier | null;
   /** Số bậc tu luyện lúc kết thúc ván, để chỉ mục tiêu kế tiếp. */
   cultivation: number;
   /** Gốc linh dược boss rơi trong ván này. Null là không thắng, hoặc ván không được tính thưởng. */
@@ -200,7 +205,7 @@ export interface EngineEvents {
   /** `summary` chỉ khác null ở `VICTORY` và `GAME_OVER`. `stage` là màn đang chơi, hoặc màn vừa chơi khi ở menu. `isStory` là đang chơi cốt truyện: ở thôn, hoặc trong ván đi từ thôn. */
   /** Câu trong trận của ải đang chơi, null là không có gì để nói. */
   'story:line': { id: BattleLineId } | null;
-  'flow:change': { phase: FlowPhase; stage: StageId; summary: RunSummary | null; isStory: boolean; isDuel: boolean };
+  'flow:change': { phase: FlowPhase; stage: StageId; tier: StageTier; summary: RunSummary | null; isStory: boolean; isDuel: boolean };
   'pearl:change': { state: PearlState };
   /** Trả lời bảng Thiên Nghịch Châu lúc vừa ngã xuống. */
   'cmd:pearl': { isUsed: boolean };
@@ -332,7 +337,8 @@ export interface EngineEvents {
   /** Tạm dừng hoặc chạy tiếp. Đang chọn thẻ lên cấp hoặc mở rương thì lệnh dừng không có tác dụng. */
   'cmd:pause': { isPaused: boolean };
   /** Bắt đầu ván mới ở màn này, với nhân vật đang chọn. Lần đầu vào ải có phim thì engine phát `film:change` trước. */
-  'cmd:start': { stage: StageId };
+  /** `tier` bỏ trống là bậc Thường. */
+  'cmd:start': { stage: StageId; tier?: StageTier };
   /** Vào thôn. Gửi sau phim mở đầu, hoặc ngay khi phim đã xem rồi. */
   'cmd:village': Record<string, never>;
   /** Tải trước sân của thôn trong lúc phim đang chạy. */
