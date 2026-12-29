@@ -1,5 +1,6 @@
 /**
  * @file Nơi duy nhất đọc ghi `localStorage`: cài đặt, các ô lưu và kỷ lục, kèm số phiên bản và các bước nâng cấp dữ liệu cũ.
+ * Mỗi ô nhớ cả số sao cao nhất của từng ải (`stars`) và các mốc tu luyện đã báo (`perksSeen`).
  * Lúc Trainer bật (`openDraft`) thì các ô lưu nằm trong bộ nhớ, còn cài đặt vẫn ghi thật. Linh Thạch, linh dược và đan chỉ đổi qua `transact`. `SandboxEngine` và `RunFlow` gọi; UI chỉ nhận dữ liệu qua `save:change` và `settings:change`.
  * Đổi mã hoặc cấu trúc thì thêm bước vào cuối `SLOT_MIGRATIONS` hoặc `SETTINGS_MIGRATIONS`.
  */
@@ -9,10 +10,10 @@ import { LOCALES, type Lang } from '../../data/locale';
 import { GRAPHICS_IDS, type GraphicsId } from '../../data/graphics';
 import { BOSS_WARNING_IDS, DEFAULT_SETTINGS, SAVE_SLOTS, SETTING_RANGES, type Settings, type SettingSlider } from '../../data/settings';
 import { DEFAULT_LOADOUT, SKILL_IDS, SLOTTED_SPECIAL_IDS, type SkillId, type SpecialLoadout } from '../../data/skills';
-import { DEFAULT_STAGE, STAGE_IDS, type StageId } from '../../data/stages';
+import { DEFAULT_STAGE, MAX_STARS, STAGE_IDS, type StageId } from '../../data/stages';
 import { STORY_FLAGS, VILLAGE_TIMES, type StoryFlag } from '../../data/story';
 import { MILESTONE_IDS, type MilestoneId } from '../../data/unlocks';
-import { CULTIVATION, CULTIVATION_PHASES } from '../../data/cultivation';
+import { CULTIVATION, CULTIVATION_PERK_IDS, CULTIVATION_PHASES, type CultivationPerkId } from '../../data/cultivation';
 import { bestTamMaGrade, TAM_MA_GRADES, type TamMaGrade } from '../../data/tamMa';
 import { settle, type Deal, type DealResult } from './deal';
 
@@ -47,6 +48,8 @@ export interface SaveData {
   skills: readonly SkillId[] | null;
   /** Các mốc đã đạt. Kỹ năng nào đã mở thì suy ra từ đây, không lưu riêng. */
   milestones: readonly MilestoneId[];
+  /** Ải giữ mở từ bản lưu cũ, trước khi thứ tự mở đổi. */
+  openedStages: readonly StageId[];
   /** Những gì đã trải qua trong cốt truyện. Ô lưu cũ chưa có thì coi như chưa bắt đầu. */
   story: readonly StoryFlag[];
   /** Linh Thạch đang có. Chỉ đổi qua `SaveStore.transact`. */
@@ -56,6 +59,10 @@ export interface SaveData {
   foundationPills: number;
   /** Số bậc tu luyện đã lên trong cảnh giới Ngưng Khí, 0 là tầng 1 Sơ kì. */
   cultivation: number;
+  /** Mốc tu luyện mà người chơi đã bấm đóng bảng báo. Ô lưu cũ chưa có thì được báo một lần. */
+  perksSeen: readonly CultivationPerkId[];
+  /** Số sao cao nhất (1..3) đã đạt ở mỗi ải. */
+  stars: Partial<Record<StageId, number>>;
   /** Phẩm cao nhất đã đạt khi thắng Tâm ma lúc độ kiếp. Null là chưa thắng lần nào. */
   tamMa: TamMaGrade | null;
   /** Phẩm Trúc Cơ đã đột phá, null là chưa. */
@@ -100,6 +107,22 @@ const SLOT_MIGRATIONS: readonly Migration[] = [
     const { milestones } = data;
     if (!Array.isArray(milestones) || !milestones.includes('stage:trial') || milestones.includes('champion:chu_vuong')) return data;
     return { ...data, milestones: [...(milestones as unknown[]), 'champion:chu_vuong'] };
+  },
+  // Từ 0.144.0 có thêm ải ngắn chen trước Hậu sơn và Cổ Đàm. Ô lưu đã mở hai ải đó thì giữ nguyên là mở.
+  (data) => {
+    const { milestones } = data;
+    if (!Array.isArray(milestones)) return data;
+    const openedStages = [
+      ...(milestones.includes('stage:rung_thon') ? ['stage_1'] : []),
+      ...(milestones.includes('stage:stage_1') ? ['co_dam'] : []),
+    ];
+    return { ...data, openedStages };
+  },
+  // Từ 0.145.0 Khảo hạch và Ngoại môn chen giữa Đường núi và Lối vào hậu sơn. Ô đã thắng Đường núi thì Lối vào hậu sơn vẫn mở.
+  (data) => {
+    const { milestones, openedStages } = data;
+    if (!Array.isArray(milestones) || !milestones.includes('stage:duong_nui')) return data;
+    return { ...data, openedStages: [...(Array.isArray(openedStages) ? (openedStages as unknown[]) : []), 'loi_hau_son'] };
   },
 ];
 const SETTINGS_MIGRATIONS: readonly Migration[] = [
@@ -193,18 +216,28 @@ function readSave(data: Fields): SaveData {
       if (isFields(record)) byPreset[preset] = readRecord(record);
     }
   }
+  const stars: SaveData['stars'] = {};
+  if (isFields(data.stars)) {
+    for (const stage of STAGE_IDS) {
+      const count = Math.floor(readNumber(data.stars[stage], 0, 0, MAX_STARS));
+      if (count > 0) stars[stage] = count;
+    }
+  }
   return {
     preset: readId(data.preset, PRESET_IDS, DEFAULT_PRESET),
     stage: readId(data.stage, STAGE_IDS, DEFAULT_STAGE),
     loadout: readLoadout(data.loadout),
     skills: Array.isArray(data.skills) ? readIds(data.skills, SKILL_IDS) : null,
     milestones: readIds(data.milestones, MILESTONE_IDS),
+    openedStages: readIds(data.openedStages, STAGE_IDS),
     story: readIds(data.story, STORY_FLAGS),
     // Ô lưu từ trước khi có tiền và tu luyện thì bắt đầu từ 0.
     stones: Math.floor(readNumber(data.stones, 0, 0, Number.MAX_SAFE_INTEGER)),
     herbs: readHerbs(data.herbs),
     foundationPills: readCount(data.foundationPills),
     cultivation: Math.floor(readNumber(data.cultivation, 0, 0, CULTIVATION.layers * CULTIVATION_PHASES.length - 1)),
+    perksSeen: readIds(data.perksSeen, CULTIVATION_PERK_IDS),
+    stars,
     tamMa: TAM_MA_GRADES.find((grade) => grade === data.tamMa) ?? null,
     foundation: TAM_MA_GRADES.find((grade) => grade === data.foundation) ?? null,
     skins: readIds(data.skins, PRESET_IDS),
@@ -331,6 +364,18 @@ export class SaveStore {
   /** Nhớ nhân vật, màn và bộ kỹ năng vừa chọn. Ô trống thì được tạo ở đây. */
   rememberChoice(slot: number, choice: Pick<SaveData, 'preset' | 'stage' | 'loadout' | 'skills'>): void {
     this.writeSlot(slot, { ...(this.loadSlot(slot) ?? emptySave()), ...choice, playedAt: Date.now() });
+  }
+
+  /** Người chơi vừa đóng bảng báo các mốc tu luyện này. */
+  markPerksSeen(slot: number, ids: readonly CultivationPerkId[]): void {
+    const save = this.loadSlot(slot);
+    if (save) this.writeSlot(slot, { ...save, perksSeen: [...new Set([...save.perksSeen, ...ids])] });
+  }
+
+  /** Ghi số sao của một lần thắng, chỉ giữ số cao nhất. */
+  recordStars(slot: number, stage: StageId, count: number): void {
+    const save = this.loadSlot(slot);
+    if (save && count > (save.stars[stage] ?? 0)) this.writeSlot(slot, { ...save, stars: { ...save.stars, [stage]: count } });
   }
 
   /** Ghi thêm các mốc vừa đạt. */

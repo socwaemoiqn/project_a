@@ -4,6 +4,7 @@
  */
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { version } from '../../package.json';
+import { ENEMIES } from '../data/enemies';
 import { FILM_FLAGS, FILM_IDS, FILMS, filmImage, type FilmId } from '../data/films';
 import type { PresetId } from '../data/characterConfig';
 import type { Lang, Strings } from '../data/locale';
@@ -21,6 +22,7 @@ import { SaveSlotsDialog } from './SaveSlotsDialog';
 import { SettingsDialog } from './SettingsDialog';
 import { preloadRegionArt } from './regionArt';
 import { StageDialog } from './StageDialog';
+import { StageStars } from './StageStars';
 import { SummaryRewards } from './SummaryRewards';
 import { nextStage, suggestStage } from './stageInfo';
 import { JadeCorners, MapIcon } from './TitleAssets';
@@ -157,21 +159,32 @@ function SummaryScreen({ bus, strings, lang, stage, isStory, isVictory, summary,
   // Lần đầu về thôn thì xem phim mở đầu trước, hết phim tự vào thôn.
   const goToVillage = afterDelay(() => (hasSeenPrologue ? bus.emit('cmd:village', {}) : onFilm('prologue', false)));
   const isPractice = STAGES[stage].isPractice === true;
-  const boss = strings.bosses[STAGES[stage].boss];
+  const { boss: bossId, finale } = STAGES[stage];
+  const boss = bossId ? strings.bosses[bossId] : null;
+  const foeName = bossId ? strings.bosses[bossId].name : strings.champions[finale];
   return (
     <div className="summary-backdrop" data-victory={isVictory}>
       <div ref={dialog} className="summary jade-panel" role="dialog" aria-modal="true" aria-labelledby="summary-title" tabIndex={-1}>
         <div className="summary-body">
           <h1 id="summary-title">{isVictory ? strings.victory : strings.gameOver}</h1>
-          <p>{isVictory ? strings.victoryText.replace('{name}', boss.name) : strings.gameOverText}</p>
-          {isVictory && boss.lines?.defeated && <blockquote className="boss-farewell">{boss.lines.defeated}</blockquote>}
+          <p>{isVictory ? (bossId && ENEMIES[bossId].flees ? strings.fledText : strings.victoryText).replace('{name}', foeName) : strings.gameOverText}</p>
+          {isVictory && boss?.lines?.defeated && <blockquote className="boss-farewell">{boss.lines.defeated}</blockquote>}
+          {summary.stars && (
+            <div className="summary-stars">
+              <StageStars count={summary.stars.earned} strings={strings} />
+              <ul>
+                {strings.stars.rules.map((rule, index) => <li key={rule} data-met={index < summary.stars!.earned || undefined}>{'★'.repeat(index + 1)} {rule}</li>)}
+              </ul>
+              {summary.stars.best > summary.stars.earned && <small>{strings.stars.best}: <StageStars count={summary.stars.best} strings={strings} /></small>}
+            </div>
+          )}
           <dl>
             <div><dt>{strings.time}</dt><dd>{formatTime(summary.seconds)}</dd></div>
             <div><dt>{strings.kills}</dt><dd>{summary.kills}</dd></div>
             <div><dt>{strings.level}</dt><dd>{summary.level}</dd></div>
             {summary.pacts > 0 && <div><dt>{strings.pact}</dt><dd>{summary.pacts}</dd></div>}
           </dl>
-          {!isPractice && <SummaryRewards strings={strings} summary={summary} isVictory={isVictory} />}
+          {!isPractice && <SummaryRewards strings={strings} summary={summary} isVictory={isVictory} hasBoss={bossId !== undefined} />}
           {isPractice ? <p>{strings.practiceNote}</p> : summary.isAssisted && <p>{strings.assisted}</p>}
           <DamageTable strings={strings} lang={lang} damage={summary.damage} preset={preset} />
           <div className="summary-actions">

@@ -17,11 +17,14 @@ export const listUnlocked = (milestones: readonly MilestoneId[]): CollectibleId[
     return milestone === null || milestones.includes(milestone) || (legacy !== undefined && milestones.includes(legacy));
   });
 
-/** Các màn vào được, theo thứ tự trong `STAGES`. */
-export const listOpenStages = (milestones: readonly MilestoneId[]): StageId[] =>
+/**
+ * Các màn vào được, theo thứ tự trong `STAGES`.
+ * @param granted màn đã mở từ bản lưu cũ, giữ nguyên dù thứ tự mở đã đổi
+ */
+export const listOpenStages = (milestones: readonly MilestoneId[], granted: readonly StageId[] = []): StageId[] =>
   STAGE_IDS.filter((id) => {
     const milestone = STAGE_UNLOCKS[id];
-    return milestone === null || milestones.includes(milestone) || milestones.includes(`stage:${id}`);
+    return milestone === null || milestones.includes(milestone) || milestones.includes(`stage:${id}`) || granted.includes(id);
   });
 
 /**

@@ -26,7 +26,7 @@ interface CharacterSheetProps {
 }
 
 /** Tu luyện tăng các chỉ số này, khớp với `cultivationModifiers`. */
-const CULTIVATED: readonly StatId[] = ['damage', 'maxHp'];
+const CULTIVATED: readonly StatId[] = ['damage', 'maxHp', 'magnet'];
 /** Chưa có nguồn nào tăng, chờ trang bị và cảnh giới sau. */
 const UNRAISED: readonly StatId[] = ['resist', 'recovery'];
 

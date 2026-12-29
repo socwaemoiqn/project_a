@@ -52,13 +52,13 @@ export const FILMS: Readonly<Record<FilmId, Film>> = loadData('films.json', raw,
 export const FILM_IDS = Object.keys(FILMS) as FilmId[];
 
 /** Đánh dấu trong ô lưu là đã xem phim nào. */
-export const FILM_FLAGS: Readonly<Record<FilmId, StoryFlag>> = { prologue: 'prologue', thien_chau: 'film_thien_chau', co_dam: 'film_co_dam' };
+export const FILM_FLAGS: Readonly<Record<FilmId, StoryFlag>> = { prologue: 'prologue', thien_chau: 'film_thien_chau', co_dam: 'film_co_dam', ngoai_mon: 'film_ngoai_mon' };
 
 /** Phim chiếu lúc về thôn lần đầu sau khi thắng Rừng gần thôn: Vương Lâm nhặt được Thiên Nghịch Châu. Trước phim này, viên châu chưa có trong sân. */
 export const PEARL_FILM: FilmId = 'thien_chau';
 
 /** Phim chiếu trước khi vào ải lần đầu. Mọi ải thật có boss phải có một phim, xem skill boss-cutscene. */
-export const STAGE_FILMS: Readonly<Partial<Record<StageId, FilmId>>> = { co_dam: 'co_dam' };
+export const STAGE_FILMS: Readonly<Partial<Record<StageId, FilmId>>> = { ngoai_mon: 'ngoai_mon', co_dam: 'co_dam' };
 
 export const filmImage = ({ image }: FilmScene): string => `assets/story/${image}.webp`;
 export const filmSound = ({ sound }: FilmScene): string => `assets/audio/${sound}.mp3`;

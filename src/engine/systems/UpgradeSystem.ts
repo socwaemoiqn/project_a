@@ -134,6 +134,11 @@ export class UpgradeSystem {
     this.refreshStats();
   }
 
+  /** Tặng một lần chọn thẻ không tốn XP, như mốc tu luyện cho chọn ngay một thẻ lúc vào trận. */
+  addCard(): void {
+    this.pending++;
+  }
+
   /** Một viên có thể đủ cho nhiều cấp. Mỗi cấp được chọn thẻ một lần. Ở cấp tối đa thì XP thừa bị bỏ. */
   addXp(amount: number): void {
     if (this.isMaxLevel) return;

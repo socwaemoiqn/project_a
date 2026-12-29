@@ -56,6 +56,11 @@ export const TRAINER_ITEMS: readonly TrainerItem[] = [
     ],
     pick: { label: 'Chọn bậc', options: STEPS, indexOf: (save) => save?.cultivation ?? 0, dealFor: (index) => setStep(() => index) },
   },
+  {
+    id: 'perks', label: 'Bảng báo mốc tu luyện',
+    describe: (save) => `đã xem ${save?.perksSeen.length ?? 0}/${CULTIVATION.perks.length}`,
+    buttons: [{ label: 'Coi như chưa xem', deal: { apply: (draft) => { draft.perksSeen = []; } } }],
+  },
   ...herbItems,
   {
     id: 'pills', label: strings.herbs.pill,

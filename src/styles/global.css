@@ -4375,7 +4375,8 @@ dialog.dialog[data-full] {
 .dialogue-layer {
   position: fixed;
   inset: 0;
-  z-index: 4;
+  /* Trên bảng tổng kết (10), vì đoạn sau khi thắng mở cùng lúc với bảng. */
+  z-index: 11;
   display: grid;
   align-items: end;
   justify-items: center;
@@ -5398,6 +5399,16 @@ dialog.dialog[data-full] {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: 10px;
+}
+
+/* Bảng dài hơn màn hình thì hàng nút vẫn ghim ở đáy, không phải cuộn mới thấy. Số âm bù đúng phần đệm của `.summary-body`. */
+.summary .summary-actions {
+  position: sticky;
+  bottom: -28px;
+  z-index: 1;
+  margin: 0 -18px -28px;
+  padding: 14px 18px 18px;
+  background: linear-gradient(transparent, #0f2829 14px);
 }
 
 /* Có đủ ba nút thì nút chính đứng riêng một hàng. */
@@ -8383,3 +8394,32 @@ li.battle-slot:not([data-skill]) {
     animation: none;
   }
 }
+
+/* Sao đánh giá ải, mốc tu luyện và mục tiêu kế tiếp. */
+.stars { display: inline-flex; gap: 0.12em; }
+.stars i { font-style: normal; color: rgb(255 255 255 / 0.18); }
+.stars i[data-on] { color: var(--accent); text-shadow: 0 0 8px rgb(240 199 99 / 0.6); }
+.stage-label .stars { justify-content: center; font-size: 0.95rem; }
+.stage-rating h3 { display: flex; align-items: center; gap: 10px; margin: 0; }
+.stage-rating h3 .stars { font-size: 1.15rem; }
+.stage-rating p { margin: 2px 0 0; color: var(--muted); font-size: 0.85rem; }
+.summary-stars ul { margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: 0.85rem; }
+.summary-stars li { opacity: 0.55; }
+.summary-stars li[data-met] { opacity: 1; color: var(--text); }
+.summary-stars { display: grid; justify-items: center; gap: 6px; margin-bottom: 8px; }
+.summary-stars > .stars { font-size: 2.4rem; }
+.summary-stars ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; }
+.perk-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.perk-list li {
+  display: grid; grid-template-columns: 1.2em auto 1fr; align-items: baseline; gap: 2px 8px;
+  padding: 6px 10px; border: 1px solid var(--line); opacity: 0.6; text-align: left;
+}
+.perk-list li[data-reached] { opacity: 1; border-color: var(--gilt); background: var(--pill); }
+.perk-list i { font-style: normal; color: var(--accent); }
+.perk-list small { color: var(--muted); }
+.perk-list span { grid-column: 2 / -1; color: var(--muted); font-size: 0.85rem; }
+.perk-notice { display: grid; gap: 10px; text-align: center; }
+.next-goal { margin-top: 6px; text-align: center; }
+.next-goal h3 { margin: 0 0 4px; color: var(--accent); font-size: 0.9rem; }
+.summary .next-goal p { margin: 2px 0; color: var(--muted); font-size: 0.9rem; }
+.summary .next-goal p[data-ready] { color: var(--jade); }

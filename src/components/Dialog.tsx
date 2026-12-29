@@ -1,5 +1,6 @@
 /**
  * @file Khung hộp thoại dùng chung: tiêu đề, bốn góc mây, đóng bằng nút, phím Esc hoặc bấm ra ngoài.
+ * `isLocked` là bảng bắt buộc đọc: không có nút ✕, Esc và bấm ra ngoài không đóng, chỉ nút `action` đóng được.
  * Chặn mọi thứ phía sau và không để phím lọt xuống game. Mọi bảng mở từ menu, thôn và bảng tạm dừng đều dùng. Mở chồng lên nhau được.
  */
 import { useEffect, useId, useRef, type ReactNode } from 'react';
@@ -23,11 +24,13 @@ interface DialogProps {
   closeKey?: string;
   /** Nút chính ở đáy, thay cho nút đóng, để mỗi bảng chỉ có một nút son. Vẫn còn nút ✕. */
   action?: ReactNode;
+  /** Chỉ nút `action` đóng được: cho tin mà người chơi phải thấy. */
+  isLocked?: boolean;
   children: ReactNode;
 }
 
 /** Hộp thoại chặn mọi thứ phía sau. Đóng bằng hai nút, phím Esc hoặc bấm ra ngoài. */
-export function Dialog({ title, closeLabel, onClose, isWide = false, isFull = false, back, headerTabs, hint, closeKey, action, children }: DialogProps) {
+export function Dialog({ title, closeLabel, onClose, isWide = false, isFull = false, back, headerTabs, hint, closeKey, action, isLocked = false, children }: DialogProps) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const content = useRef<HTMLDivElement>(null);
@@ -65,15 +68,19 @@ export function Dialog({ title, closeLabel, onClose, isWide = false, isFull = fa
       onCancel={(event) => {
         if (event.target !== event.currentTarget) return;
         event.preventDefault();
+        if (isLocked) return;
         if (back) back.onBack();
         else onClose();
       }}
       // Trình duyệt có thể tự đóng khi bấm Esc nhiều lần. Bỏ qua lần đóng do StrictMode, vì hộp thoại đã mở lại.
       onClose={(event) => {
-        if (event.target === event.currentTarget && !dialog.current?.open) onClose();
+        if (event.target !== event.currentTarget || dialog.current?.open) return;
+        // Trình duyệt tự đóng bảng khoá thì mở lại.
+        if (isLocked) dialog.current?.showModal();
+        else onClose();
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget && !isLocked) onClose();
       }}
     >
       <div className="dialog-body">
@@ -82,7 +89,7 @@ export function Dialog({ title, closeLabel, onClose, isWide = false, isFull = fa
           <h1 id={titleId}>{title}</h1>
           {headerTabs}
           {hint && <kbd>{hint}</kbd>}
-          <button type="button" className="dialog-close" aria-label={closeLabel} onClick={onClose}>✕</button>
+          {!isLocked && <button type="button" className="dialog-close" aria-label={closeLabel} onClick={onClose}>✕</button>}
         </header>
         <div ref={content} className="dialog-content" tabIndex={isWide ? 0 : undefined}>{children}</div>
         {action ?? (!isWide && !isFull && <button type="button" className="primary" onClick={onClose}>{closeLabel}</button>)}

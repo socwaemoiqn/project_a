@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { DEFAULT_PRESET, type PresetId } from '../data/characterConfig';
 import type { Strings } from '../data/locale';
 import { REGION_IDS, stagesIn, type RegionId } from '../data/regions';
-import { STAGES, type StageId } from '../data/stages';
+import { MAX_STARS, STAGES, type StageId } from '../data/stages';
 import { SKILL_BAG_SIZE, SKILL_IDS } from '../data/skills';
 import { STAGE_UNLOCKS } from '../data/unlocks';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
@@ -21,6 +21,7 @@ import { describeMilestone } from './milestoneText';
 import { CollectibleIcon, nameOfSkill } from './SkillInspector';
 import { hasWon, listFoes, listRewards, MAX_DIFFICULTY, suggestStage, type StageState } from './stageInfo';
 import { StageRoute } from './StageRoute';
+import { StageStars, starsOf } from './StageStars';
 import { BossIcon, ChampionIcon, ChestIcon, MapIcon, RecordTrophyIcon } from './TitleAssets';
 import { WorldMap } from './WorldMap';
 
@@ -156,6 +157,16 @@ function StageRecords({ record, strings }: { record: RunRecord | undefined; stri
   );
 }
 
+/** Sao đã đạt của ải và điều kiện của ngôi sao kế tiếp, gọn trong một hai dòng. */
+function StageRating({ count, strings }: { count: number; strings: Strings }) {
+  return (
+    <div className="stage-rating">
+      <h3>{strings.stars.title}<StageStars count={count} strings={strings} /></h3>
+      {count < MAX_STARS && <p>{'★'.repeat(count + 1)} {strings.stars.rules[count]}</p>}
+    </div>
+  );
+}
+
 /** Mở bảng chọn bộ kỹ năng. Trên nút là hai chiêu ở E và R, rồi số kỹ năng thường đang mang. */
 function LoadoutButton({ kit, isPractice, strings, onOpen }: { kit: StageDialogProps['kit']; isPractice: boolean; strings: Strings; onOpen: () => void }) {
   const { loadout, skills } = isPractice ? kit.practice : kit;
@@ -222,6 +233,7 @@ function StageInfo({ bus, stage, strings, kit: { stages: open, unlocked }, save 
         <div><dt>{strings.duration}</dt><dd>{formatTime(durationMinutes * 60)}</dd></div>
         <div><dt>{strings.difficulty}</dt><dd aria-label={`${difficulty}/${MAX_DIFFICULTY}`}>{'◆'.repeat(difficulty)}{'◇'.repeat(MAX_DIFFICULTY - difficulty)}</dd></div>
       </dl>
+      {!isPractice && <StageRating count={starsOf(stage, save)} strings={strings} />}
       {isPractice ? <p className="stage-note">{strings.practiceNote}</p> : <StageRecords record={save?.records[stage]?.[preset]} strings={strings} />}
       <div className="stage-rewards">
         {!isPractice && <h3>{strings.rewards}</h3>}

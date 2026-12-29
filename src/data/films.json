@@ -117,6 +117,82 @@
           "en": ["He steps down onto the stone platform in the middle of the pool.", "Above him, the clouds begin to turn."]
         }
       ]
+    },
+    "ngoai_mon": {
+      "scenes": [
+        {
+          "image": "son_mon_ganh_nuoc",
+          "sound": "ngoai_mon/ngoai_mon_1",
+          "voice": {
+            "rate": "-10%",
+            "pitch": "-6Hz",
+            "seconds": 5.1
+          },
+          "zoom": "in",
+          "focusX": 0.5,
+          "focusY": 0.5,
+          "vi": [
+            "Ở ngoại môn, kẻ không linh căn chỉ đáng gánh nước, bổ củi."
+          ],
+          "en": [
+            "In the outer sect, one without a spirit root is fit only to haul water and split wood."
+          ]
+        },
+        {
+          "image": "trieu_khoi_bay_nam",
+          "sound": "ngoai_mon/ngoai_mon_2",
+          "voice": {
+            "rate": "-10%",
+            "pitch": "-6Hz",
+            "seconds": 5.0
+          },
+          "zoom": "in",
+          "focusX": 0.5,
+          "focusY": 0.45,
+          "vi": [
+            "Triệu Khôi nhập môn bảy năm, chưa qua nổi tầng Ngưng Khí của mình."
+          ],
+          "en": [
+            "Seven years in the sect, and Zhao Kui still cannot break through his own stage of Qi Condensation."
+          ]
+        },
+        {
+          "image": "trieu_khoi_tran_phu",
+          "sound": "ngoai_mon/ngoai_mon_3",
+          "voice": {
+            "rate": "-10%",
+            "pitch": "-6Hz",
+            "seconds": 4.5
+          },
+          "zoom": "out",
+          "focusX": 0.5,
+          "focusY": 0.45,
+          "vi": [
+            "Đêm đêm hắn lên hậu sơn, mang về thứ không nên mang."
+          ],
+          "en": [
+            "Night after night he climbs the back mountain and brings back what should never be brought."
+          ]
+        },
+        {
+          "image": "trieu_khoi_doi_chau",
+          "sound": "ngoai_mon/ngoai_mon_4",
+          "voice": {
+            "rate": "-10%",
+            "pitch": "-6Hz",
+            "seconds": 3.8
+          },
+          "zoom": "in",
+          "focusX": 0.5,
+          "focusY": 0.45,
+          "vi": [
+            "Giờ hắn muốn thứ Vương Lâm giấu trong ngực áo."
+          ],
+          "en": [
+            "Now he wants what Wang Lin keeps hidden against his chest."
+          ]
+        }
+      ]
     }
   }
 }

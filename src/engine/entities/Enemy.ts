@@ -22,6 +22,8 @@ const FLASH_TIME = 0.15;
 /** Nghỉ chừng này giây rồi mới nháy tiếp, để bị đánh dồn dập vẫn thấy từng nhịp. Đòn kết liễu thì luôn nháy. */
 const FLASH_GAP = 0.05;
 const DEATH_TIME = 0.38;
+/** Con bỏ chạy (`flees`) nhảy đi lâu hơn lúc tan biến, để người chơi kịp thấy. */
+const FLEE_TIME = 0.9;
 const LUNGE_TIME = 0.28;
 /** Giữ dáng đáp đất bao lâu sau cú lao hoặc cú dậm. */
 const LANDING_TIME = 0.28;
@@ -89,6 +91,8 @@ export class Enemy implements CombatTarget, Poolable {
   size = 1;
   /** Khác null thì con này là tinh anh: có viền sáng, thanh máu luôn hiện và rơi rương. */
   championId: ChampionId | null = null;
+  /** Tinh anh cuối của trận ngắn: hạ nó là thắng, và nó không thả rương. */
+  isFinale = false;
   /** Số giây thanh máu trên đầu còn hiện, 0 là ẩn. */
   healthBarTime = 0;
 
@@ -181,7 +185,7 @@ export class Enemy implements CombatTarget, Poolable {
   }
   /** Hiệu ứng chết đã xong, có thể trả về pool. */
   get isGone(): boolean {
-    return this.deathTime >= DEATH_TIME;
+    return this.deathTime >= (this.definition.flees ? FLEE_TIME : DEATH_TIME);
   }
   /** Máu còn lại và máu tối đa sau khi nhân độ khó. */
   get currentHp(): number {
@@ -308,6 +312,7 @@ export class Enemy implements CombatTarget, Poolable {
     this.id = id;
     this.definition = definition;
     this.championId = null;
+    this.isFinale = false;
     this.position.set(x, 0, z);
     this.isInside = this.isUndying = this.isIdle = false;
     this.crowding = 0;
@@ -691,10 +696,12 @@ export class Enemy implements CombatTarget, Poolable {
     else if (this.isAlive && this.isFrenzied) this.poseFrenzy();
     if (!this.isAlive) {
       this.deathTime += dt;
-      const t = Math.min(1, this.deathTime / DEATH_TIME);
-      this.dissolve = t;
-      this.lift += t * 0.35;
-      this.squash = -t * 0.2; // Kéo dài lên khi tan thành khói.
+      const { flees } = this.definition;
+      const t = Math.min(1, this.deathTime / (flees ? FLEE_TIME : DEATH_TIME));
+      // Bỏ chạy thì nhún rồi vọt lên cao và chỉ mờ đi ở cuối.
+      this.dissolve = flees ? t ** 4 : t;
+      this.lift += flees ? t * t * 7 : t * 0.35;
+      this.squash = flees ? -Math.sin(t * Math.PI) * 0.25 : -t * 0.2; // Kéo dài lên khi tan thành khói.
     }
   }
 }

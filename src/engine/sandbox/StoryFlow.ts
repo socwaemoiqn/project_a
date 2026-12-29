@@ -1,10 +1,10 @@
 /**
- * @file Luật của phần cốt truyện: cha và Tư Đồ Nam nói đoạn nào, đoạn nào đã nghe, khi nào bước qua cổng thôn, ván vừa rồi thắng hay thua, chiếu phim giới thiệu trước khi vào ải lần đầu, và phim nhặt được Thiên Nghịch Châu lúc về thôn sau khi thắng Rừng gần thôn.
+ * @file Luật của phần cốt truyện: cha và Tư Đồ Nam nói đoạn nào, đoạn nào đã nghe, khi nào bước qua cổng thôn, ván vừa rồi thắng hay thua, chiếu phim giới thiệu trước khi vào ải lần đầu, phim nhặt được Thiên Nghịch Châu lúc về thôn sau khi thắng Rừng gần thôn, và lời riêng của từng ải (`STAGE_STORY`): thoại trước trận, câu trong trận (`story:line`), thoại sau khi thắng.
  * `SandboxEngine` gọi `update` khi đang ở thôn, và gọi `startStage` mỗi khi vào ải. Báo ra UI qua `village:change`, `dialogue:change`, `film:change`, lưu qua `SaveStore`. Lời thoại ở src/data/story.ts. Trận Tâm ma không tính là thắng hay thua ải.
  */
 import { FILM_FLAGS, PEARL_FILM, STAGE_FILMS } from '../../data/films';
-import type { StageId } from '../../data/stages';
-import { DIALOGUES, VILLAGE, type Destination, type DialogueId, type NpcId, type StoryFlag } from '../../data/story';
+import { STAGES, type StageId } from '../../data/stages';
+import { DIALOGUES, STAGE_STORY, VILLAGE, type BattleLineId, type Destination, type DialogueId, type NpcId, type StoryFlag } from '../../data/story';
 import type { MilestoneId } from '../../data/unlocks';
 import type { CharacterController } from '../character/CharacterController';
 import type { EngineEvents, EventBus } from '../core/EventBus';
@@ -37,6 +37,8 @@ export class StoryFlow {
   private milestones: readonly MilestoneId[] = [];
   /** Ải đang chờ phim giới thiệu chiếu xong, hoặc thôn đang chờ phim viên châu. */
   private awaited: StageId | 'village' | null = null;
+  /** Ải đang chờ nghe xong đoạn thoại trước trận. */
+  private briefed: StageId | null = null;
   /** Đang mở bảng nhân vật hoặc bảng Chọn Ải. */
   private isPanelOpen = false;
   /** Đã bước tới cổng, nói chuyện xong thì đi luôn. */
@@ -50,13 +52,26 @@ export class StoryFlow {
       this.hasNewDefeat = outcome === 'GAME_OVER';
       if (outcome === 'VICTORY') this.remember('forest_won');
     });
+    events.on('champion:appeared', (id) => {
+      if (id !== STAGES[run.stage].finale) return;
+      this.say(STAGE_STORY[run.stage]?.finale);
+    });
     events.on('phase:changed', (phase) => {
       context.scene.group.visible = phase === 'VILLAGE';
       if (phase === 'MENU') this.hasNewDefeat = false;
       if (phase !== 'VILLAGE') {
         this.close();
         if (this.awaited === 'village') this.awaited = null;
+        this.briefed = null;
       }
+      // Ván mới thì xoá câu của ván trước rồi mới nói câu mở đầu; rời trận thì thôi.
+      if (phase === 'PLAYING' || phase === 'MENU' || phase === 'VILLAGE') context.bus.emit('story:line', null);
+      if (run.isDuel || run.isTesting) return;
+      if (phase === 'PLAYING') this.say(STAGE_STORY[run.stage]?.opening);
+    });
+    // Mở ngay khi trận ngã ngũ; `App` chỉ hiện khung khi bảng tổng kết lên.
+    events.on('run:ended', (outcome) => {
+      if (outcome === 'VICTORY' && !run.isDuel && !run.isTesting) this.debrief(run.stage);
     });
   }
 
@@ -119,8 +134,15 @@ export class StoryFlow {
 
   /** Vào ải. Ải có phim giới thiệu mà ô lưu này chưa xem thì chiếu phim trước, và tải sân trong lúc đó. */
   startStage(stage: StageId): void {
-    if (this.awaited) return;
+    if (this.awaited || this.talking) return;
     const { saves, bus, travel, preload } = this.context;
+    const intro = STAGE_STORY[stage]?.intro;
+    if (intro && !this.hasHeard(intro)) {
+      this.briefed = stage;
+      preload(stage);
+      this.open(intro);
+      return;
+    }
     const film = STAGE_FILMS[stage];
     if (!film || saves.loadSlot(saves.activeSlot)?.story.includes(FILM_FLAGS[film])) {
       travel(stage);
@@ -129,6 +151,28 @@ export class StoryFlow {
     this.awaited = stage;
     preload(stage);
     bus.emit('film:change', { id: film });
+  }
+
+  /** Đoạn này ô lưu đã nghe chưa. Đọc thẳng ô lưu, vì ngoài thôn thì `flags` có thể đã cũ. */
+  private hasHeard(id: DialogueId): boolean {
+    this.readSave();
+    const { flag } = DIALOGUES[id];
+    return flag !== undefined && this.flags.has(flag);
+  }
+
+  /** Nói một câu trong trận, chỉ lần đầu của ô lưu. */
+  private say(id: BattleLineId | undefined): void {
+    if (!id || this.context.run.isTesting) return;
+    this.readSave();
+    if (this.flags.has(id)) return;
+    this.remember(id);
+    this.context.bus.emit('story:line', { id });
+  }
+
+  /** Đoạn sau khi thắng, mở cùng lúc với bảng tổng kết. */
+  private debrief(stage: StageId): void {
+    const won = STAGE_STORY[stage]?.won;
+    if (won && !this.hasHeard(won)) this.open(won);
   }
 
   /** Phim đã hết hoặc bị bỏ qua: ghi là đã xem, rồi vào ải, hoặc nghe Tư Đồ Nam ra mắt nếu đó là phim trong thôn. */
@@ -175,11 +219,17 @@ export class StoryFlow {
     const { flag } = DIALOGUES[talking];
     if (flag) this.remember(flag);
     if (talking === 'father_lost') this.hasNewDefeat = false;
-    const isLeaving = this.isLeaving;
+    const { isLeaving, briefed } = this;
+    const { run, input, travel } = this.context;
+    this.briefed = null;
     this.close();
-    this.context.input.setEnabled(true);
-    this.report();
-    if (isLeaving) this.startStage(VILLAGE.stage);
+    // Ở menu và ở bảng tổng kết thì engine không nhận phím, nên không bật lại.
+    if (run.phase === 'VILLAGE') {
+      input.setEnabled(true);
+      this.report();
+    }
+    if (briefed) travel(briefed);
+    else if (isLeaving) this.startStage(VILLAGE.stage);
   }
 
   /** @param dt thời gian của game */

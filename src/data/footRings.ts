@@ -48,6 +48,7 @@ export const PRESET_FOOT_RINGS: Readonly<Record<PresetId, FootRingSpec>> = {
 /** Boss bay như Thanh Mộc Giao Long thì vòng nằm trên sàn, ngay dưới đầu. */
 export const BOSS_FOOT_RINGS: Readonly<Record<BossId, FootRingSpec>> = {
   yeu_lang_vuong: { style: 'plain', radius: 1.5, color: 0x8fc7ff },
+  trieu_khoi: { style: 'plain', radius: 1.2, color: 0x6f8cff },
   cuu_u_yeu_vuong: { style: 'plain', radius: 1.4, color: 0xb06bff },
   thanh_moc_giao_long: { style: 'plain', radius: 1.25, color: 0x3fe0a0 },
   tam_ma: { style: 'plain', radius: 0.7, color: 0x9a6bff },

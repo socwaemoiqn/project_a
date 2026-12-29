@@ -5,6 +5,7 @@
  * Các đợt muộn theo `WAVE_RULES.late`: thưa hơn (XP mỗi con `xpShare` tự bù), còn quái của đợt thì nhanh, trâu và đau hơn.
  */
 import { BOON_PRESSURE } from '../../data/boons';
+import type { ChampionId } from '../../data/champions';
 import {
   LEVEL_PACE, POWER_CURVE, PRESSURE, RANK_BOOST, RANK_GROWTH, THREAT, WAVE_RULES, type Curve, type EnemyRank,
 } from '../../data/difficulty';
@@ -70,8 +71,13 @@ export class DifficultySystem {
     return this.stage.durationMinutes;
   }
 
-  get boss(): BossId {
+  /** Boss cuối màn; trận ngắn thì không có. */
+  get boss(): BossId | undefined {
     return this.stage.boss;
+  }
+  /** Tinh anh cuối của trận ngắn. */
+  get finale(): ChampionId | undefined {
+    return this.stage.finale;
   }
   /** Số giây đã qua của ván, tính cả trận boss. Đứng yên khi tắt bầy quái. */
   get time(): number {
@@ -141,7 +147,7 @@ export class DifficultySystem {
       this.scales[rank].damage =
         power * (damage.base + (evaluate(damage, this.pressure) - damage.base) * growth.damage);
     }
-    this.scales.boss.hp *= this.stage.bossHp;
+    this.scales.boss.hp *= this.stage.bossHp ?? 1;
     // Chỉ quái thường trâu thêm vì thẻ; tinh anh, boss và sát thương giữ nguyên.
     const { late } = WAVE_RULES;
     const isLate = wave >= late.fromWave;

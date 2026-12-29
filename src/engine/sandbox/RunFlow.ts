@@ -2,6 +2,7 @@
  * @file Luồng của một ván: menu, thôn, chơi, tạm dừng, chọn thẻ lên cấp, mở rương, chọn thẻ Cơ Duyên, thắng, thua, kỷ lục, Linh Thạch, mốc mở kỹ năng, linh dược rơi từ boss, Thiên Nghịch Châu và chơi lại. Ván nào tự có sự kiện giữa trận (`hasEncounters`) cũng quyết ở đây.
  * Cũng giữ việc ghép linh dược, mua Trúc Cơ Đan ở thôn, bộ kỹ năng mang theo (ải Luyện tập và Phòng thử có bộ riêng) và việc tu luyện ở thôn. Ván Tâm ma (`startDuel`) không có thẻ, XP, Cơ Duyên, kỹ năng thường và không ghi kỷ lục. Trận đi từ cảnh độ kiếp mà thắng thì lưu phẩm cao nhất.
  * Lần ngã đầu của ván, nếu đã mở Thiên Nghịch Châu, game dừng chờ người chơi chọn; dùng châu thì Linh Thạch và tỉ lệ rơi đồ giảm, không tính kỷ lục nhưng vẫn mở ải và kỹ năng.
+ * Mốc tu luyện cho thêm lượt đổi thẻ, một thẻ lúc vào trận và tầm hút. Lúc thắng còn chấm sao và thưởng Linh Thạch lần đầu thắng ải.
  * `SandboxEngine` gọi theo lệnh từ UI và hỏi `isFrozen` để dừng mô phỏng. Báo ra UI qua `EventBus`, lưu kỷ lục qua `SaveStore`.
  */
 import { DEFAULT_PRESET, type PresetId } from '../../data/characterConfig';
@@ -11,7 +12,8 @@ import { CHEST_TIERS, rollChestTier } from '../../data/chests';
 import { STONES } from '../../data/economy';
 import type { HerbGrade } from '../../data/herbs';
 import { DEFAULT_LOADOUT, PRACTICE_SLOT_LEVELS, SKILL_BAG_SIZE, SKILL_IDS, SPECIAL_SLOT_LEVELS, type SkillId, type SpecialLoadout } from '../../data/skills';
-import { BOSS_FLOW, DEFAULT_STAGE, STAGES, type StageId } from '../../data/stages';
+import { BOSS_FLOW, DEFAULT_STAGE, STAGES, STAR_HP, type StageId } from '../../data/stages';
+import type { CultivationPerkId } from '../../data/cultivation';
 import { PEARL } from '../../data/pearl';
 import { type CollectibleId, type MilestoneId } from '../../data/unlocks';
 import { MAXED_HEAL, SKIP_HEAL, type UpgradeChoice } from '../../data/upgrades';
@@ -28,7 +30,7 @@ import type { SaveStore } from '../core/SaveStore';
 import type { BoonSystem } from '../systems/BoonSystem';
 import type { CombatSystem } from '../systems/CombatSystem';
 import { foundationDeal, foundationModifiers } from '../systems/Foundation';
-import { CULTIVATION_STEPS, cultivationDeal, cultivationModifiers, describeCultivation } from '../systems/Cultivation';
+import { CULTIVATION_STEPS, cultivationDeal, cultivationModifiers, describeCultivation, perkValue } from '../systems/Cultivation';
 import { fuseDeal, pillDeal, rollHerb } from '../systems/Inventory';
 import type { DifficultySystem } from '../systems/DifficultySystem';
 import { ALL_COLLECTIBLES, fitLoadout, fitSkills, listOpenStages, listUnlocked } from '../systems/SkillCollection';
@@ -65,18 +67,21 @@ export interface RunChoice {
   /** Null là chưa tự chọn. */
   skills: readonly SkillId[] | null;
   milestones: readonly MilestoneId[];
+  openedStages: readonly StageId[];
 }
 
 /** Skin, màn, bộ kỹ năng và các mốc của ô đang dùng. Skin đang khoá hoặc màn còn khoá thì về mặc định. */
 export function loadChoice(saves: SaveStore): RunChoice {
   const save = saves.loadSlot(saves.activeSlot);
   const milestones = save?.milestones ?? [];
+  const openedStages = save?.openedStages ?? [];
   return {
     preset: save && isSkinOpen(save.preset, save.skins) ? save.preset : DEFAULT_PRESET,
-    stage: save && listOpenStages(milestones).includes(save.stage) ? save.stage : DEFAULT_STAGE,
+    stage: save && listOpenStages(milestones, openedStages).includes(save.stage) ? save.stage : DEFAULT_STAGE,
     loadout: save?.loadout ?? DEFAULT_LOADOUT,
     skills: save?.skills ?? null,
     milestones,
+    openedStages,
   };
 }
 
@@ -128,6 +133,7 @@ export class RunFlow {
   /** Linh Thạch đã cộng trong ván này. */
   private earned = 0;
   private milestones: readonly MilestoneId[];
+  private openedStages: readonly StageId[];
   /** Mở được trong ván này, để bảng tổng kết báo. */
   private newlyUnlocked: CollectibleId[] = [];
   private newlyOpened: StageId[] = [];
@@ -137,11 +143,12 @@ export class RunFlow {
     return listUnlocked(this.milestones);
   }
 
-  constructor(private readonly context: RunFlowContext, { stage, loadout, skills, milestones }: RunChoice) {
+  constructor(private readonly context: RunFlowContext, { stage, loadout, skills, milestones, openedStages }: RunChoice) {
     this.currentStage = stage;
     this.chosenLoadout = loadout;
     this.chosenSkills = skills;
     this.milestones = milestones;
+    this.openedStages = openedStages;
     this.applyLoadout();
     this.applyCultivation();
     context.events.on('xp:collected', (xp) => this.addXp(xp));
@@ -171,7 +178,7 @@ export class RunFlow {
   }
   /** Màn này đã mở với ô lưu đang dùng chưa. */
   isOpen(stage: StageId): boolean {
-    return listOpenStages(this.milestones).includes(stage);
+    return listOpenStages(this.milestones, this.openedStages).includes(stage);
   }
   /** Linh Thạch kiếm được trong ván, chưa nhân phần thưởng khi thắng. Ván không tính thành tích thì luôn là 0. */
   get stones(): number {
@@ -258,6 +265,7 @@ export class RunFlow {
     this.emitSave();
     difficulty.load(STAGES[stage]);
     this.reset(preset);
+    this.grantStartCards();
     this.setPhase('PLAYING');
   }
 
@@ -314,7 +322,25 @@ export class RunFlow {
     // Đổi skin trong bảng Nhân vật thì vẫn đứng nguyên chỗ cũ trong thôn.
     if (this.currentPhase === 'VILLAGE') position.set(x, 0, z);
     this.refreshLoadout();
-    if (this.currentPhase !== 'MENU' && this.currentPhase !== 'VILLAGE') this.setPhase('PLAYING');
+    if (this.currentPhase !== 'MENU' && this.currentPhase !== 'VILLAGE') {
+      this.grantStartCards();
+      this.setPhase('PLAYING');
+    }
+  }
+
+  /** Mốc tu luyện cho chọn thẻ ngay lúc vào trận. Ải Luyện tập, Phòng thử và trận Tâm ma không có. */
+  private grantStartCards(): void {
+    const { saves, upgrades } = this.context;
+    if (this.isTesting || this.dueling || STAGES[this.currentStage].isPractice) return;
+    const count = perkValue('startCard', saves.loadSlot(saves.activeSlot)?.cultivation ?? 0);
+    for (let i = 0; i < count; i++) upgrades.addCard();
+    if (count > 0) this.emitProgress();
+  }
+
+  markPerksSeen(ids: readonly CultivationPerkId[]): void {
+    const { saves } = this.context;
+    saves.markPerksSeen(saves.activeSlot, ids);
+    this.emitSave();
   }
 
   /**
@@ -609,7 +635,7 @@ export class RunFlow {
 
   emitLoadout(): void {
     const { loadout, bag, slotLevels } = this.context.upgrades;
-    this.context.bus.emit('loadout:change', { loadout, skills: bag, slotLevels, practice: this.practice, unlocked: listUnlocked(this.milestones), stages: listOpenStages(this.milestones) });
+    this.context.bus.emit('loadout:change', { loadout, skills: bag, slotLevels, practice: this.practice, unlocked: listUnlocked(this.milestones), stages: listOpenStages(this.milestones, this.openedStages) });
   }
 
   emitFlow(): void {
@@ -621,7 +647,7 @@ export class RunFlow {
   refreshSlot(): void {
     if (!this.canPrepare) return;
     const { saves, player } = this.context;
-    this.milestones = loadChoice(saves).milestones;
+    ({ milestones: this.milestones, openedStages: this.openedStages } = loadChoice(saves));
     // Trainer vừa khoá lại skin đang mặc thì về skin gốc.
     if (!isSkinOpen(player.preset.id, saves.loadSlot(saves.activeSlot)?.skins ?? [])) this.changePreset(DEFAULT_PRESET);
     this.applyCultivation();
@@ -639,11 +665,12 @@ export class RunFlow {
 
   /** Đưa lựa chọn của ô đang dùng ra màn hình bắt đầu. */
   private openSlot(): void {
-    const { preset, stage, loadout, skills, milestones } = loadChoice(this.context.saves);
+    const { preset, stage, loadout, skills, milestones, openedStages } = loadChoice(this.context.saves);
     this.currentStage = stage;
     this.chosenSkills = skills;
     this.chosenLoadout = loadout;
     this.milestones = milestones;
+    this.openedStages = openedStages;
     this.applyCultivation();
     this.reset(preset);
     this.refreshLoadout();
@@ -688,7 +715,7 @@ export class RunFlow {
     const grade = save?.foundation ?? null;
     stats.set('foundation', foundationModifiers(grade));
     player.rig.setAura(grade);
-    upgrades.bonusRerolls = grade ? FOUNDATION[grade].bonus.rerolls : 0;
+    upgrades.bonusRerolls = (grade ? FOUNDATION[grade].bonus.rerolls : 0) + perkValue('reroll', save?.cultivation ?? 0);
     player.refreshModifiers();
   }
 
@@ -703,11 +730,11 @@ export class RunFlow {
     const { saves } = this.context;
     if (!this.isCounted || this.milestones.includes(milestone)) return;
     const owned = listUnlocked(this.milestones);
-    const opened = listOpenStages(this.milestones);
+    const opened = listOpenStages(this.milestones, this.openedStages);
     this.milestones = [...this.milestones, milestone];
     saves.addMilestones(saves.activeSlot, [milestone]);
     this.newlyUnlocked.push(...listUnlocked(this.milestones).filter((id) => !owned.includes(id)));
-    this.newlyOpened.push(...listOpenStages(this.milestones).filter((id) => !opened.includes(id)));
+    this.newlyOpened.push(...listOpenStages(this.milestones, this.openedStages).filter((id) => !opened.includes(id)));
   }
 
   private setPhase(phase: FlowPhase): void {
@@ -763,6 +790,10 @@ export class RunFlow {
     const { kills, ledger } = combat;
     const usedPearl = this.hasUsedPearl;
     const hadPearl = this.hasPearl;
+    // Hỏi trước khi `recordRun` và `reach` ghi lần thắng này.
+    const before = saves.loadSlot(saves.activeSlot);
+    const isFirstWin = isVictory && this.isCounted && !this.milestones.includes(`stage:${stage}`)
+      && !Object.values(before?.records[stage] ?? {}).some(({ wins }) => wins > 0);
     const newRecords = !this.isCounted || usedPearl
       ? []
       : saves.recordRun(saves.activeSlot, { stage, preset: player.preset.id, isVictory, seconds, kills, boonPoints: this.context.boons.points });
@@ -771,14 +802,24 @@ export class RunFlow {
       ? saves.recordTamMa(saves.activeSlot, tamMaGrade(this.context.duelHits()))
       : null;
     const earned = Math.round(this.stones * (isVictory ? STONES.victory : 1));
-    // Thắng là đã hạ boss. Bốc cấp ngay ở đây và ghi cùng lần với Linh Thạch, nên tải lại trang không bốc lại được.
-    const herb = isVictory && this.isCounted && (!usedPearl || Math.random() < PEARL.price.drops) ? rollHerb(Math.random()) : null;
+    // Linh dược chỉ rơi từ boss, nên trận ngắn không có. Bốc cấp ngay ở đây và ghi cùng lần với Linh Thạch, nên tải lại trang không bốc lại được.
+    const herb = isVictory && STAGES[stage].boss && this.isCounted && (!usedPearl || Math.random() < PEARL.price.drops) ? rollHerb(Math.random()) : null;
     if (earned > 0 || herb) saves.transact(saves.activeSlot, { gain: { stones: earned, herbs: herb ? { [herb]: 1 } : undefined } });
-    const total = saves.loadSlot(saves.activeSlot)?.stones ?? 0;
+    const firstClear = isFirstWin ? STAGES[stage].firstClear ?? 0 : 0;
+    if (firstClear > 0) saves.transact(saves.activeSlot, { gain: { stones: firstClear } });
+    let stars: RunSummary['stars'] = null;
+    if (isVictory && this.isCounted) {
+      // Một sao thắng; hai sao không dùng châu; ba sao thêm điều kiện còn hơn nửa máu.
+      const count = usedPearl ? 1 : player.currentHp > player.maxHp * STAR_HP ? 3 : 2;
+      saves.recordStars(saves.activeSlot, stage, count);
+      stars = { earned: count, best: saves.loadSlot(saves.activeSlot)?.stars[stage] ?? count };
+    }
+    const save = saves.loadSlot(saves.activeSlot);
+    const total = save?.stones ?? 0;
     this.emitSave();
     return {
       seconds, kills, level: upgrades.level, pacts: upgrades.pacts.length, damage: ledger.report(seconds), newRecords,
-      unlocked: this.newlyUnlocked, openedStages: this.newlyOpened, stones: { earned, total }, herb, isAssisted, tamMaBest, usedPearl,
+      unlocked: this.newlyUnlocked, openedStages: this.newlyOpened, stones: { earned, total }, firstClear, stars, cultivation: save?.cultivation ?? 0, herb, isAssisted, tamMaBest, usedPearl,
       // Trận vừa thắng là trận làm châu thức tỉnh.
       pearlAwakened: !hadPearl && this.hasPearl,
     };

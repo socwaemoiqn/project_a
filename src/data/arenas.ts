@@ -6,8 +6,8 @@
 import type { CritterPlacement, Foliage, PropPlacement } from './environment';
 import type { MoteField, SurfaceId } from './surfaces';
 
-/** Tên sân, cũng là tên thư mục hình trong `public/assets/arenas/`. */
-export type ArenaId = 'hau_son' | 'rung_thon' | 'linh_mach' | 'thon_que';
+/** Tên sân. Sân gốc trùng tên thư mục hình trong `public/assets/arenas/`; bản đổi giờ và cách bày (`_dem`, `_lang`) mượn thư mục của sân gốc qua `model`. */
+export type ArenaId = 'hau_son' | 'rung_thon' | 'linh_mach' | 'thon_que' | 'son_mon' | 'son_mon_chieu' | 'rung_thon_dem' | 'hau_son_dem' | 'linh_mach_lang';
 
 /** Vật cản đứng (cột, tảng đá, gốc cây): tâm trên mặt sàn, cạnh của đế vuông và chiều cao. */
 export type Pillar = readonly [x: number, z: number, size: number, height: number];
@@ -87,9 +87,23 @@ export interface ArenaDefinition {
   look?: SceneryLook;
   /** Có thì sân này có ban đêm. Khi nào là đêm do `SandboxEngine` quyết. */
   night?: NightDefinition;
+  /** Luôn là đêm, bất kể cài đặt giờ của thôn. Cần có `night`. */
+  isAlwaysNight?: boolean;
 }
 
-export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
+/** Đêm trong rừng và trên núi: trăng xanh, cảnh vật tối đi, đom đóm. */
+const MOONLIT: NightDefinition = {
+  skyColor: 0x101a30,
+  sun: { color: 0xa8c0ff, intensity: 2.3 },
+  ambient: { sky: 0x98a8dc, ground: 0x3c4660, intensity: 1.9 },
+  scenery: 0x98a4cc,
+  environment: 0.4,
+  water: 0x50649c,
+  lanterns: { power: 1, reach: 1, halo: 1 },
+  motes: 0xc8ff86,
+};
+
+const BASE_ARENAS: Readonly<Record<'hau_son' | 'rung_thon' | 'linh_mach' | 'thon_que' | 'son_mon', ArenaDefinition>> = {
   /**
    * Hậu sơn Hằng Nhạc phái. Hình dựng bằng Blender theo đúng các số này: đổi `halfSize` thì sửa `H` và đổi `pillars` thì sửa cột
    * trong scripts/blender/props.py, đổi `buildings` thì sửa `build` trong scripts/blender/buildings.py, rồi xuất lại.
@@ -220,6 +234,42 @@ export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
     motes: { color: 0x7df5e6, count: 120, size: 0.3 },
   },
   /**
+   * Sơn môn Hằng Nhạc: sân lát đá trước chính điện. Hình dựng bằng scripts/blender/gate.py theo đúng các số này (đổi thì sửa cả hai
+   * rồi xuất lại), mặt sàn bằng floor.py với cờ --son-mon.
+   */
+  son_mon: {
+    halfSize: 16.5,
+    medallionRadius: 3.2,
+    pillars: [
+      [-6, -12.5, 1.5, 2], [6, -12.5, 1.5, 2], // Sư tử đá
+      [0, -8.5, 2, 1.7], // Đỉnh đồng
+      [-12.5, -7, 0.7, 4.2], [12.5, -7, 0.7, 4.2], // Cột cờ
+      [-12.5, 8, 0.9, 1.5], [12.5, 8, 0.9, 1.5], // Đèn đá
+      [-7.5, 4, 1, 1.6], [7.5, 4, 1, 1.6], // Mộc nhân
+    ],
+    buildings: [[0, -25, 13.6, 7.6], [-22, -3, 5.6, 10.6], [22, -3, 5.6, 10.6]],
+    props: [
+      ['jar', -14.8, -12.4], ['jar', -14.6, -10.6, 0.85], ['jar', 14.7, -12.6], ['basket', 14.9, -10.6], ['plant', -3.2, -13.6], ['plant', 3.2, -13.6],
+      ['waterVat', -10.6, 0.6], ['waterVat', 10.6, 0.6], ['basket', -14.8, 12.6], ['jar', 14.8, 12.4], ['oilBarrel', -12.8, 11.4], ['oilBarrel', 12.8, -3.4],
+    ],
+    pools: [[-4.8, 8.6, 1.6], [9.4, -9.6, 1.4]],
+    litter: { shapes: ['broad'], colors: [0x6a9c62, 0xb3a85a] },
+    model: '/assets/arenas/son_mon/',
+    skyColor: 0x4a7690,
+    sun: { color: 0xfff0d0, intensity: 2.6, from: [-5, 10, 5.5] },
+    ambient: { sky: 0xd8e8f8, ground: 0x6a6658, intensity: 1.45 },
+    look: {
+      tint: [1.1, 1.04, 0.95],
+      shadow: { color: 0x141c38, opacity: 0.42 },
+      clouds: { strength: 0.38, size: 11, speed: 0.8 },
+      grassRoot: 0.2,
+      moss: { color: 0x5a8a34, amount: 0 }, // Mái ngói cũng là vân đá nên rêu của shader phủ cả mái.
+      paintedWater: true,
+    },
+    ground: { floor: 'stone', medallion: 'stone', soil: 'stone', hasPaths: false },
+    motes: { color: 0xfff0c0, count: 50, size: 0.24 },
+  },
+  /**
    * Thôn nhà Vương Lâm, không có trận đánh nào. Hình dựng bằng scripts/blender/village.py theo đúng các số này. Nhà xoay lệch vài độ,
    * nên va chạm là hình chữ nhật thẳng bao quanh. Nhà, sạp, cổng đá chưa vào được, để dành cho các phase sau.
    */
@@ -276,5 +326,62 @@ export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
       lanterns: { power: 4.4, reach: 1.6, halo: 2.4 },
       motes: 0xd6ff7a,
     },
+  },
+};
+
+/** Mọi sân: sân gốc, rồi các bản đổi giờ trong ngày và cách bày vật của chúng. Cột và nhà giữ nguyên vì đã dựng sẵn trong hình. */
+export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
+  ...BASE_ARENAS,
+  /** Sơn môn lúc chiều tối: nắng cam, đồ bị xô dồn thành vòng như một sàn đấu, nhiều thùng dầu hơn. */
+  son_mon_chieu: {
+    ...BASE_ARENAS.son_mon,
+    skyColor: 0x6a3a4a,
+    sun: { ...BASE_ARENAS.son_mon.sun, color: 0xffa860, intensity: 2.6 },
+    ambient: { sky: 0xd8a8c0, ground: 0x4a3c48, intensity: 1.3 },
+    props: [
+      ['jar', -9.8, -9.4], ['jar', 9.8, -9.4], ['basket', -10.4, 10.2], ['jar', 10.4, 10.2], ['deadTree', -13, -1.4], ['deadTree', 13, -1.4],
+      ['oilBarrel', -9.4, -4.2], ['oilBarrel', 9.4, -4.2], ['oilBarrel', -9.4, 1.8], ['oilBarrel', 9.4, 1.8], ['oilBarrel', 0, 11.8], ['waterVat', -3.6, 11.4], ['waterVat', 3.6, 11.4],
+    ],
+    pools: [[-11.6, -12, 1.4], [5.2, 9, 1.5]],
+    motes: { color: 0xffb070, count: 90, size: 0.26 },
+  },
+  /** Đường núi trong đêm: chum và sọt bỏ dọc lối đi phía tây, nhiều cây khô, không có thùng dầu gần giữa sân. */
+  rung_thon_dem: {
+    ...BASE_ARENAS.rung_thon,
+    night: MOONLIT,
+    isAlwaysNight: true,
+    props: [
+      ['basket', -13.2, -9.4], ['jar', -12.4, -7.6], ['basket', -12.8, -2.2, 0.9], ['jar', -13.6, 0.4], ['jar', -12.2, 8.6, 0.85], ['basket', -9.6, 12.4],
+      ['deadTree', -3.6, -6.2], ['deadTree', 3.2, 3.6], ['deadTree', 9.2, -3.4], ['deadTree', -8.4, 4.6], ['deadTree', 0.8, -11], ['deadTree', 10.6, 11],
+      ['oilBarrel', 13.2, -8.4], ['oilBarrel', 12.4, -9.2], ['waterVat', -2.4, 8.8], ['spring', 13.2, -13],
+    ],
+    pools: [[4.6, -2, 1.6], [-8, -11.6, 1.4]],
+    motes: { color: 0xc8ff86, count: 110, size: 0.3 },
+  },
+  /** Lối vào hậu sơn ban đêm: đồ của môn phái dồn về hai bên cổng phía bắc, thùng dầu chặn lối. */
+  hau_son_dem: {
+    ...BASE_ARENAS.hau_son,
+    night: MOONLIT,
+    isAlwaysNight: true,
+    props: [
+      ['jar', -4.8, -14.6], ['jar', -3.6, -15, 0.85], ['basket', 3.8, -14.8], ['jar', 5, -14.4], ['plant', -10.2, -12.8], ['plant', 10.2, -12.8],
+      ['oilBarrel', -3.4, -10.2], ['oilBarrel', 3.4, -10.2], ['oilBarrel', -4.2, -9.6], ['oilBarrel', 4.2, -9.6],
+      ['deadTree', -11, -2.4], ['deadTree', 11, -2.4], ['deadTree', -5.2, 3.4], ['deadTree', 6, 9.6], ['waterVat', 0, -6.4], ['spring', -12, 12],
+    ],
+    pools: [[2.6, 5.4, 1.6], [-10.2, 2.8, 1.4]],
+    motes: { color: 0x9db8ff, count: 90, size: 0.3 },
+  },
+  /** Khe Linh Mạch: trời quang lúc sớm, nước còn lặng, ít đồ, để phân biệt với đầm lúc rồng sắp tỉnh. */
+  linh_mach_lang: {
+    ...BASE_ARENAS.linh_mach,
+    skyColor: 0x5a8c94,
+    sun: { ...BASE_ARENAS.linh_mach.sun, color: 0xffe8c0, intensity: 2.8 },
+    ambient: { sky: 0xd8f2ee, ground: 0x4c7470, intensity: 1.55 },
+    props: [
+      ['jar', -3.4, -13.8], ['jar', 3.4, -13.8, 0.9], ['basket', -12.4, 9.8], ['jar', 12.6, -10.4],
+      ['deadTree', -11.4, -0.6], ['deadTree', 5.8, -11.8], ['spring', 11.4, -12.2],
+    ],
+    pools: [[-4.6, 11.6, 1.8], [11.2, -4.4, 1.5]],
+    motes: { color: 0xfff0b8, count: 70, size: 0.26 },
   },
 };

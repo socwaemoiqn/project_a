@@ -59,8 +59,9 @@ export class ChestSystem implements GameSystem {
 
   constructor(private readonly context: ChestContext) {
     this.mesh = this.batch.mesh;
-    context.events.on('enemy:killed', ({ championId, position }) => {
-      if (championId) this.drop(position.x, position.z);
+    context.events.on('enemy:killed', ({ championId, isFinale, position }) => {
+      // Hạ tinh anh cuối là hết ván, rương không còn ai nhặt.
+      if (championId && !isFinale) this.drop(position.x, position.z);
     });
   }
 

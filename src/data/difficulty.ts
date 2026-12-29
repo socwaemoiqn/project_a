@@ -82,7 +82,7 @@ export const PRESSURE = { full: 21, fullAtLevel: 25, levelExponent: 0.8, exponen
  */
 export const LEVEL_PACE = {
   /** Lớn hơn 1 thì mọi cấp đều chậm lại, và phần lớn ván kết thúc trước khi đạt `maxLevel`. */
-  demand: 1.9,
+  demand: 1.71,
   finishAt: 0.97,
   /** Lớn hơn 1 thì các cấp đầu lên nhanh, các cấp sau chậm dần. */
   exponent: 1.28,

@@ -1,8 +1,8 @@
 /**
- * @file Luật tu luyện: từ số bậc đã lên suy ra tầng, kì, phần sát thương và máu được cộng, giá của bậc kế, và giao dịch để lên bậc.
+ * @file Luật tu luyện: từ số bậc đã lên suy ra tầng, kì, phần sát thương và máu được cộng, giá của bậc kế, mốc đổi cách chơi đã mở, và giao dịch để lên bậc.
  * Chỉ có hàm thuần. `RunFlow` gọi rồi đưa kết quả vào `StatSheet` và báo ra UI; số liệu ở src/data/cultivation.ts.
  */
-import { CULTIVATION, CULTIVATION_PHASES, type CultivationPhase } from '../../data/cultivation';
+import { CULTIVATION, CULTIVATION_PHASES, type CultivationPerkId, type CultivationPhase } from '../../data/cultivation';
 import type { ActiveModifier } from '../../data/stats';
 import type { Deal } from '../core/deal';
 
@@ -65,9 +65,21 @@ export const CULTIVATION_STEPS: readonly CultivationStep[] = Array.from({ length
   gain: step === 0 ? 0 : gainAt(step), cost: step === 0 ? 0 : costFrom(step - 1), bonus: describeCultivation(step).bonus,
 }));
 
-/** Các dòng cho nguồn `cultivation` của `StatSheet`: sát thương và máu tăng đều nhau. */
-export const cultivationModifiers = ({ bonus }: CultivationState): ActiveModifier[] =>
-  (bonus > 0 ? [{ stat: 'damage', add: bonus, from: 'cultivation' }, { stat: 'maxHp', add: bonus, from: 'cultivation' }] : []);
+/** Bậc mà tại đó mốc này mở: Sơ kì của tầng tương ứng. */
+export const perkStep = (id: CultivationPerkId): number => (CULTIVATION.perks.find((perk) => perk.id === id)!.layer - 1) * PHASES;
+
+/** Giá trị của mốc nếu đã mở ở bậc `step`, chưa mở thì 0. */
+export const perkValue = (id: CultivationPerkId, step: number): number =>
+  (step >= perkStep(id) ? CULTIVATION.perks.find((perk) => perk.id === id)!.value : 0);
+
+/** Các dòng cho nguồn `cultivation` của `StatSheet`: sát thương và máu tăng đều nhau, mốc cuối thêm tầm hút Linh Khí. */
+export function cultivationModifiers({ bonus, step }: CultivationState): ActiveModifier[] {
+  const magnet = perkValue('magnet', step);
+  return [
+    ...(bonus > 0 ? [{ stat: 'damage', add: bonus, from: 'cultivation' }, { stat: 'maxHp', add: bonus, from: 'cultivation' }] as const : []),
+    ...(magnet > 0 ? [{ stat: 'magnet', add: magnet, from: 'cultivation' }] as const : []),
+  ];
+}
 
 /** Trả tiền để lên một bậc. Null khi đã tới bậc cuối. */
 export function cultivationDeal({ step, next }: CultivationState): Deal | null {

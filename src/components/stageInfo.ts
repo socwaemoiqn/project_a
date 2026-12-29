@@ -43,16 +43,17 @@ export interface Foe {
   elements: readonly DamageElement[];
 }
 
-/** Mọi thứ phải đánh trong map: quái thường, tinh anh theo thứ tự ra, rồi boss. */
+/** Mọi thứ phải đánh trong map: quái thường, tinh anh theo thứ tự ra, rồi boss (trận ngắn thì là tinh anh cuối). */
 export function listFoes(stage: StageId, strings: Strings): Foe[] {
-  const { enemies, champions, boss } = STAGES[stage];
+  const { enemies, champions, boss, finale } = STAGES[stage];
   const minion = (id: MinionId): Foe => ({ key: id, kind: 'minion', portrait: id, ...strings.minions[id], elements: ENEMIES[id].elements });
   const champion = (id: ChampionId): Foe => ({
     key: id, kind: 'champion', portrait: CHAMPIONS[id].base, name: strings.champions[id], text: strings.championTexts[id],
     elements: CHAMPIONS[id].enemy.elements,
   });
   const chief = (id: BossId): Foe => ({ key: id, kind: 'boss', portrait: id, name: strings.bosses[id].name, text: strings.bosses[id].text, elements: ENEMIES[id].elements });
-  return [...enemies.map(minion), ...[...new Set(champions.map(({ id }) => id))].map(champion), chief(boss)];
+  const mid = [...new Set(champions.map(({ id }) => id))].filter((id) => id !== finale).map(champion);
+  return [...enemies.map(minion), ...mid, boss ? chief(boss) : champion(finale)];
 }
 
 /** Thứ mở được ở một mốc của map. */
@@ -65,7 +66,9 @@ export interface Reward {
 /** Kỹ năng và map mở được nhờ thắng map này, hoặc nhờ hạ tinh anh của nó. Ải chỉ để thử thì không có gì. */
 export function listRewards(stage: StageId): Reward[] {
   if (STAGES[stage].isPractice) return [];
-  const milestones: MilestoneId[] = [`stage:${stage}`, ...STAGES[stage].champions.map(({ id }) => `champion:${id}` as const)];
+  const { champions, finale } = STAGES[stage];
+  const ids = [...champions.map(({ id }) => id), ...(finale ? [finale] : [])];
+  const milestones: MilestoneId[] = [`stage:${stage}`, ...ids.map((id) => `champion:${id}` as const)];
   return [...new Set(milestones)]
     .map((milestone) => ({
       milestone,

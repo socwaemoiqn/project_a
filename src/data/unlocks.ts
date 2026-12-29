@@ -62,7 +62,12 @@ export const LEGACY_UNLOCKS: Readonly<Partial<Record<CollectibleId, MilestoneId>
 /** Đạt mốc nào thì vào được màn nào, null là mở sẵn. Màn đã từng thắng thì luôn mở, để bản lưu từ trước khi có map mới không bị khoá lại. */
 export const STAGE_UNLOCKS: Readonly<Record<StageId, MilestoneId | null>> = {
   rung_thon: null,
-  stage_1: 'stage:rung_thon',
-  co_dam: 'stage:stage_1',
+  duong_nui: 'stage:rung_thon',
+  khao_hach: 'stage:duong_nui',
+  ngoai_mon: 'stage:khao_hach',
+  loi_hau_son: 'stage:ngoai_mon',
+  stage_1: 'stage:loi_hau_son',
+  khe_linh_mach: 'stage:stage_1',
+  co_dam: 'stage:khe_linh_mach',
   trial: null,
 };

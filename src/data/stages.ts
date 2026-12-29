@@ -1,6 +1,8 @@
 /**
  * @file Các màn chơi (`STAGES`): sân, các loại quái, thời lượng, cấp tối đa, boss cuối màn; nhịp của trận boss (`BOSS_FLOW`) và rào trận pháp (`BOSS_BARRIER`).
  * `DifficultySystem` suy ra độ khó từ đây, `BossSystem` và `RunFlow` dùng nhịp boss, `StageDialog` cho chọn màn.
+ * Ải kết bằng boss (`boss`) hoặc bằng một tinh anh cuối (`finale`, gọi là trận ngắn). Lời thoại của từng ải ở `STAGE_STORY` trong story.ts.
+ * Thắng lần đầu được thưởng `firstClear` Linh Thạch; số sao mỗi ải theo `MAX_STARS` và `STAR_HP`.
  */
 import type { ChampionId } from './champions';
 import type { ArenaId } from './arenas';
@@ -8,12 +10,12 @@ import type { BossId, MinionId } from './enemies';
 import type { RegionId } from './regions';
 
 /**
- * `rung_thon`, `stage_1` (Hậu sơn) và `co_dam` (Linh Mạch Cổ Đàm) là các ải của Chương 1, theo thứ tự truyện. `trial` là Luyện tập, ngắn, nằm ngoài cốt truyện và chỉ để thử (`isPractice`).
+ * Các ải của Chương 1 theo thứ tự truyện: `rung_thon`, `duong_nui`, `khao_hach` (Khảo hạch sơn môn), `ngoai_mon` (Ngoại môn dậy sóng), `loi_hau_son`, `stage_1` (Hậu sơn), `khe_linh_mach`, `co_dam` (Linh Mạch Cổ Đàm). `trial` là Luyện tập, ngắn, nằm ngoài cốt truyện và chỉ để thử (`isPractice`).
  * Màn nào mở khi nào thì ở `STAGE_UNLOCKS` trong unlocks.ts.
  */
-export type StageId = 'rung_thon' | 'stage_1' | 'co_dam' | 'trial';
+export type StageId = 'rung_thon' | 'duong_nui' | 'khao_hach' | 'ngoai_mon' | 'loi_hau_son' | 'stage_1' | 'khe_linh_mach' | 'co_dam' | 'trial';
 
-export interface StageDefinition {
+interface StageBase {
   /** Vùng trên bản đồ lớn, xem `REGIONS`. */
   region: RegionId;
   /** Độ khó hiện ở bảng Chọn Ải, chỉ để người chơi biết trước, không đổi trận đấu. Chấm theo kết quả của máy chơi thử, vì `power` hay `bossHp` không so được giữa các loại quái và boss. */
@@ -27,7 +29,7 @@ export interface StageDefinition {
   arena: ArenaId;
   /** Các loại quái ra theo đợt. Lúc nào ra và chiếm bao nhiêu là ở `spawn` của từng con; phải có ít nhất một con ra từ đầu màn. */
   enemies: readonly MinionId[];
-  /** Quái ra theo đợt trong chừng này phút, rồi boss giáng lâm. Độ khó và nhịp lên cấp tự co giãn theo. */
+  /** Quái ra theo đợt trong chừng này phút, rồi boss hoặc tinh anh cuối ra. Độ khó và nhịp lên cấp tự co giãn theo. */
   durationMinutes: number;
   /** Cấp cao nhất trong màn. Mỗi cấp sau cấp 1 là một lần chọn thẻ. */
   maxLevel: number;
@@ -35,30 +37,67 @@ export interface StageDefinition {
   power: number;
   /** Nhân với ngân sách của mọi đợt. */
   budget: number;
+  /** Linh Thạch thưởng thêm lần đầu thắng ải, khoảng bằng một ván thường của ải đó (ước lượng, chưa đo). Ải Luyện tập không có. */
+  firstClear?: number;
   /** Tinh anh của màn, xếp theo thứ tự ra. `at` là phần thời gian đã qua của màn, 0..1. Mỗi con rơi một rương. */
   champions: readonly { at: number; id: ChampionId }[];
+}
+
+/** Ải kết bằng boss. */
+interface BossEnding {
   /** Boss cuối màn. Diệt được thì thắng. */
   boss: BossId;
   /** Nhân riêng với máu boss. Màn dài thì người chơi mang kỹ năng mạnh hơn hẳn, nên boss phải trâu hơn. */
   bossHp: number;
+  finale?: undefined;
 }
+
+/** Trận ngắn: không có boss, hết giờ thì tinh anh cuối ra và hạ nó là thắng. Nó không thả rương, không vào rào trận pháp và không rơi linh dược. */
+interface FinaleEnding {
+  finale: ChampionId;
+  boss?: undefined;
+  bossHp?: undefined;
+}
+
+export type StageDefinition = StageBase & (BossEnding | FinaleEnding);
 
 /** Độ khó suy ra từ bảng này bằng các đường cong trong `difficulty.ts`. */
 export const STAGES: Readonly<Record<StageId, StageDefinition>> = {
   rung_thon: {
     region: 'chapter_1', difficulty: 2, arena: 'rung_thon', enemies: ['am_hon', 'yeu_lang', 'doc_chu'],
-    durationMinutes: 5, maxLevel: 15, power: 0.85, budget: 0.9, boss: 'yeu_lang_vuong', bossHp: 1,
+    durationMinutes: 5, maxLevel: 15, power: 0.85, budget: 0.9, boss: 'yeu_lang_vuong', bossHp: 1, firstClear: 1400,
     champions: [{ at: 0.5, id: 'chu_vuong' }],
+  },
+  // Các trận ngắn: không có boss, hạ tinh anh cuối là thắng. Chỉ số chưa đo bằng máy chơi thử.
+  duong_nui: {
+    region: 'chapter_1', difficulty: 2, arena: 'rung_thon_dem', enemies: ['am_hon', 'doc_chu', 'quy_hoa'],
+    durationMinutes: 5, maxLevel: 15, power: 1, budget: 0.9, champions: [], finale: 'chu_vuong', firstClear: 1200,
+  },
+  khao_hach: {
+    region: 'chapter_1', difficulty: 2, arena: 'son_mon', enemies: ['de_tu', 'khoi_loi', 'no_khoi'],
+    durationMinutes: 5, maxLevel: 15, power: 1.1, budget: 0.9, champions: [], finale: 'chap_phap', firstClear: 1300,
+  },
+  ngoai_mon: {
+    region: 'chapter_1', difficulty: 3, arena: 'son_mon_chieu', enemies: ['de_tu', 'khoi_loi', 'no_khoi', 'phu_de_tu'],
+    durationMinutes: 5, maxLevel: 15, power: 1.2, budget: 0.9, champions: [], boss: 'trieu_khoi', bossHp: 1, firstClear: 1700,
+  },
+  loi_hau_son: {
+    region: 'chapter_1', difficulty: 3, arena: 'hau_son_dem', enemies: ['am_hon', 'yeu_lang', 'thach_ma', 'doc_chu', 'quy_hoa'],
+    durationMinutes: 5, maxLevel: 15, power: 1.3, budget: 1, champions: [], finale: 'thach_vuong', firstClear: 1500,
   },
   stage_1: {
     region: 'chapter_1', difficulty: 3, arena: 'hau_son', enemies: ['am_hon', 'yeu_lang', 'thach_ma'],
-    durationMinutes: 8, maxLevel: 25, power: 1, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1.3,
+    durationMinutes: 8, maxLevel: 25, power: 1.3, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1.3, firstClear: 3500,
     champions: [{ at: 0.25, id: 'lang_vuong' }, { at: 0.5, id: 'thach_vuong' }, { at: 0.75, id: 'hon_vuong' }],
   },
-  // Độc Chu và Thạch Ma ra cùng nhau, và rồng có lúc bay lên không đánh trúng được, nên các hệ số thấp hơn Hậu sơn mà ải vẫn khó hơn.
+  khe_linh_mach: {
+    region: 'chapter_1', difficulty: 4, arena: 'linh_mach_lang', enemies: ['am_hon', 'doc_chu', 'thuy_linh', 'thach_ma'],
+    durationMinutes: 8, maxLevel: 25, power: 1.45, budget: 1, champions: [], finale: 'hon_vuong', firstClear: 2500,
+  },
+  // Ải cuối chương: `power` cao nhất. Máu rồng nhân thấp (`bossHp`) để trận boss không kéo quá dài. Chưa đo bằng máy chơi thử.
   co_dam: {
-    region: 'chapter_1', difficulty: 4, arena: 'linh_mach', enemies: ['am_hon', 'doc_chu', 'thach_ma'],
-    durationMinutes: 6, maxLevel: 20, power: 0.7, budget: 0.76, boss: 'thanh_moc_giao_long', bossHp: 0.9,
+    region: 'chapter_1', difficulty: 5, arena: 'linh_mach', enemies: ['am_hon', 'doc_chu', 'thach_ma'],
+    durationMinutes: 8, maxLevel: 25, power: 1.55, budget: 0.85, boss: 'thanh_moc_giao_long', bossHp: 0.48, firstClear: 3500,
     champions: [{ at: 0.35, id: 'chu_vuong' }, { at: 0.7, id: 'hon_vuong' }],
   },
   trial: {
@@ -69,6 +108,10 @@ export const STAGES: Readonly<Record<StageId, StageDefinition>> = {
 };
 
 export const STAGE_IDS = Object.keys(STAGES) as StageId[];
+
+/** Số sao nhiều nhất của một ải: thắng; thắng không dùng Thiên Nghịch Châu; và thêm còn trên `STAR_HP` phần máu lúc thắng. */
+export const MAX_STARS = 3;
+export const STAR_HP = 0.5;
 
 /** Màn được chọn sẵn ở màn hình bắt đầu. */
 export const DEFAULT_STAGE: StageId = 'rung_thon';

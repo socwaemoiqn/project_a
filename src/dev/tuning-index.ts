@@ -223,7 +223,8 @@ export const TUNING: readonly TuningEntry[] = [
     note: 'Thêm một dòng vào levels là thêm một cấp. Dạng tối thượng ở trường ultimate.',
   },
   { group: 'Tiền và tu luyện', goal: 'Mỗi con quái cho bao nhiêu Linh Thạch, thắng thưởng thêm bao nhiêu', file: 'src/data/economy.ts', symbols: ['STONES'], note: 'Thua vẫn giữ đủ. Đổi xong thì đo lại bằng máy chơi thử.' },
-  { group: 'Tiền và tu luyện', goal: 'Tu luyện tăng bao nhiêu, giá bao nhiêu, mấy tầng mấy kì', file: 'src/data/cultivation.ts', symbols: ['CULTIVATION', 'CULTIVATION_PHASES'], note: 'Cả cảnh giới Ngưng Khí tăng 20%, giữ nguyên trần này.' },
+  { group: 'Tiền và tu luyện', goal: 'Tu luyện tăng bao nhiêu, giá bao nhiêu, mấy tầng mấy kì', file: 'src/data/cultivation.ts', symbols: ['CULTIVATION', 'CULTIVATION_PHASES', 'CULTIVATION_PERK_IDS'], note: 'Cả cảnh giới Ngưng Khí tăng 40%. Ba mốc đổi cách chơi ở CULTIVATION.perks.' },
+  { group: 'Tiền và tu luyện', goal: 'Thắng lần đầu mỗi ải được bao nhiêu Linh Thạch, thế nào là 3 sao', file: STAGE_DATA, symbols: ['STAGES', 'MAX_STARS', 'STAR_HP'], note: 'Trường firstClear; mức hiện tại là ước lượng, chưa đo.' },
   { group: 'Tiền và tu luyện', goal: 'Hiệu ứng lên bậc và biển đột phá nhanh chậm, mấy hạt ngọc', file: 'src/data/breakthrough.ts', symbols: ['BREAKTHROUGH'], note: 'Tính bằng giây. praise không được ngắn hơn banner. Tiếng là cultivate và breakthrough trong AudioSFX.play.' },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Mang được mấy kỹ năng', file: SKILL_DATA, symbols: ['SKILL_SLOTS', 'SKILLS', 'SKILL_IDS'], note: 'SKILLS và SKILL_IDS tự lấy từ skills.json.' },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Chọn mấy kỹ năng thường trước màn', file: SKILL_DATA, symbols: ['SKILL_BAG_SIZE'], note: 'Bảng chọn tự vẽ đủ số ô.' },
@@ -376,6 +377,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Cốt truyện', goal: 'Viên châu của Tư Đồ Nam và truyền tống trận: chỗ đặt, cỡ, tầm bấm F', file: STORY_DATA, symbols: ['PEARL', 'PORTAL'] },
   { group: 'Cốt truyện', goal: 'Nhịp của các đoạn phim', file: 'src/data/films.ts', symbols: ['FILM_TIMING', 'FILMS', 'FILM_IDS', 'filmImage', 'filmSound'], note: 'Lời dẫn và giọng đọc nằm trong films.json, đổi lời thì chạy lại scripts/voice/generate_film_voices.py.' },
   { group: 'Cốt truyện', goal: 'Ải nào có phim giới thiệu, và cách nhớ phim đã xem', file: 'src/data/films.ts', symbols: ['STAGE_FILMS', 'FILM_FLAGS', 'PEARL_FILM'] },
+  { group: 'Cốt truyện', goal: 'Lời thoại của từng ải ngắn', file: 'src/data/story.ts', symbols: ['STAGE_STORY', 'BATTLE_LINES', 'DIALOGUES'], note: 'Thoại trước và sau trận ở DIALOGUES, câu trong trận ở BATTLE_LINES. Mỗi đoạn một lần cho mỗi ô lưu.' },
   { group: 'Cốt truyện', goal: 'Lời nói giữa trận hiện bao lâu', file: 'src/components/BattleLines.tsx', symbols: ['READING'], note: 'Lời nằm ở stageOpenings và lines của bosses trong locale.ts.' },
 
   { group: 'Đấu trường', goal: 'Kích thước sân', file: ARENA_DATA, symbols: ['ARENAS'], note: 'Trường halfSize. Phải sửa cả H trong scripts/blender/props.py (rừng là forest.py) rồi xuất lại. Tăng nhiều thì tăng cả khung bóng đổ và sương mù.' },

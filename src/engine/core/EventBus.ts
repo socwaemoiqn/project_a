@@ -21,13 +21,14 @@ import type { Settings } from '../../data/settings';
 import type { StageId } from '../../data/stages';
 import type { QTitle } from '../../data/skinSkills';
 import type { FilmId } from '../../data/films';
-import type { Destination, DialogueId, NpcId } from '../../data/story';
+import type { Destination, DialogueId, NpcId, BattleLineId } from '../../data/story';
 import type { ActiveModifier, StatId } from '../../data/stats';
 import type { PactId, PassiveId, UpgradeChoice } from '../../data/upgrades';
 import type { SpriteEffectId } from '../../data/spriteEffects';
 import type { SkillId, SlotLevels, SpecialLoadout, SpecialSkillId } from '../../data/skills';
 import type { CollectibleId } from '../../data/unlocks';
 import type { EnemyPortraits } from '../entities/enemyPortraits';
+import type { CultivationPerkId } from '../../data/cultivation';
 import type { CultivationState, CultivationStep } from '../systems/Cultivation';
 import type { DamageEntry } from '../systems/DamageLedger';
 import type { TestEnemyId, TestRules, TestSetup } from '../sandbox/TestRoom';
@@ -89,6 +90,12 @@ export interface RunSummary {
   openedStages: readonly StageId[];
   /** Linh Thạch nhận được trong ván, đã gồm phần thưởng khi thắng, và tổng đang có sau khi nhận. */
   stones: { earned: number; total: number };
+  /** Linh Thạch thưởng lần đầu thắng ải này, 0 là không có. Đã nằm trong `total`, không nằm trong `earned`. */
+  firstClear: number;
+  /** Sao của lần thắng này và sao cao nhất đang lưu. Null là thua, hoặc ván không được tính. */
+  stars: { earned: number; best: number } | null;
+  /** Số bậc tu luyện lúc kết thúc ván, để chỉ mục tiêu kế tiếp. */
+  cultivation: number;
   /** Gốc linh dược boss rơi trong ván này. Null là không thắng, hoặc ván không được tính thưởng. */
   herb: HerbGrade | null;
   /** Ván đã dùng công cụ Debug làm dễ đi, nên không được tính kỷ lục, không có Linh Thạch và không mở kỹ năng hay màn. */
@@ -187,6 +194,8 @@ export interface EngineEvents {
   'encounter:tick': Readonly<EncounterStatus>;
   'pause:change': { isPaused: boolean };
   /** `summary` chỉ khác null ở `VICTORY` và `GAME_OVER`. `stage` là màn đang chơi, hoặc màn vừa chơi khi ở menu. `isStory` là đang chơi cốt truyện: ở thôn, hoặc trong ván đi từ thôn. */
+  /** Câu trong trận của ải đang chơi, null là không có gì để nói. */
+  'story:line': { id: BattleLineId } | null;
   'flow:change': { phase: FlowPhase; stage: StageId; summary: RunSummary | null; isStory: boolean; isDuel: boolean };
   'pearl:change': { state: PearlState };
   /** Trả lời bảng Thiên Nghịch Châu lúc vừa ngã xuống. */
@@ -334,6 +343,8 @@ export interface EngineEvents {
   'cmd:village-panel': { isOpen: boolean };
   /** Trả Linh Thạch để lên một bậc tu luyện. Chỉ có tác dụng ở thôn và khi đủ tiền. */
   'cmd:cultivate': Record<string, never>;
+  /** Người chơi đã bấm đóng bảng báo các mốc tu luyện này. */
+  'cmd:perks-seen': { ids: readonly CultivationPerkId[] };
   /** Ghép linh dược ở cấp này lên cấp trên. Chỉ có tác dụng ở thôn. */
   'cmd:herb-fuse': { grade: HerbGrade };
   /** Mua một viên Trúc Cơ Đan ở Thương Các. Chỉ có tác dụng ở thôn. */

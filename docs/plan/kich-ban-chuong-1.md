@@ -8,20 +8,39 @@ Viết ngày 2026-12-26 theo yêu cầu của người dùng: có kịch bản v
 
 Tám ải dùng bốn sân, để có nhiều trận mà không phải dựng tám sân. Hai ải chung một sân khác nhau ở giờ trong ngày, chỗ đặt vật, loại quái và boss.
 
+**Sửa ngày 2026-12-29 (người dùng duyệt):** ải nhỏ dài 5 phút, cấp tối đa 15; ải 4 có thêm boss người **Triệu Khôi**; ải 3 đổi thành "Khảo hạch sơn môn". Đợt 1 là ải 2, 5, 7 (đã code ở 0.144.0), đợt 2 là ải 3 và 4.
+
 | # | Ải | Sân | Phút | Trùm cuối ải | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Rừng gần thôn | Rừng | 5 | Yêu Lang Vương | Đã có |
-| 2 | Đường núi trong đêm | Rừng, ban đêm | 3 | Tinh anh Độc Chu Vương | Mới |
-| 3 | Sơn môn Hằng Nhạc | Sơn môn | 4 | Đệ tử giữ cổng, trận thử dự tuyển | Mới, cần sân và hình |
-| 4 | Ngoại môn dậy sóng | Sơn môn, chiều tối | 4 | Đồng môn chèn ép | Mới, cần hình |
-| 5 | Lối vào hậu sơn | Hậu sơn, ban đêm | 3 | Tinh anh Thạch Ma Vương | Mới |
+| 2 | Đường núi trong đêm | Rừng, ban đêm | 5 | Tinh anh Độc Chu Vương | Đã có (0.144.0) |
+| 3 | Khảo hạch sơn môn | Sơn môn, ngày | 5 | Đệ tử chấp pháp | Đã có (0.145.0), hình từ 0.145.1 |
+| 4 | Ngoại môn dậy sóng | Sơn môn, chiều tối | 5 | **Boss Triệu Khôi** | Đã có (0.145.0), hình từ 0.145.1, giọng phim tạm bằng edge-tts |
+| 5 | Lối vào hậu sơn | Hậu sơn, ban đêm | 5 | Tinh anh Thạch Ma Vương | Đã có (0.144.0) |
 | 6 | Hậu sơn | Hậu sơn | 8 | Cửu U Yêu Vương | Đã có |
-| 7 | Khe Linh Mạch | Cổ Đàm, nước còn lặng | 4 | Tinh anh U Hồn Vương | Mới |
+| 7 | Khe Linh Mạch | Cổ Đàm, nước còn lặng | 5 | Tinh anh U Hồn Vương | Đã có (0.144.0) |
 | 8 | **Linh Mạch Cổ Đàm** | Cổ Đàm, giông tới | 6 | **Thanh Mộc Giao Long** | Đã có |
 
-- Ải 2, 5, 7 là **trận ngắn**: hạ tinh anh cuối là thắng. Hiện mọi ải đều bắt buộc có boss, nên cần thêm loại ải này.
+- Ải 2, 5, 7 là **trận ngắn**: hết 5 phút thì tinh anh cuối ra, hạ nó là thắng. Không có boss nên không cần phim (`finale` trong `STAGES`).
+- Thứ tự mở: Rừng gần thôn, Đường núi, Lối vào hậu sơn, Hậu sơn, Khe Linh Mạch, Cổ Đàm. Ô lưu cũ đã mở Hậu sơn hoặc Cổ Đàm thì vẫn mở.
 - Các chương sau theo cùng khuôn: 8 đến 10 ải, 3 đến 4 sân, 2 đến 3 boss, còn lại là trận ngắn.
 - Thứ tự làm: ải 8 trước, rồi 2, 5, 7 vì không cần hình mới, cuối cùng là 3 và 4.
+
+## Triệu Khôi (đợt 2)
+
+Sư huynh ngoại môn, lén bóc trấn phù ở hậu sơn để hút linh khí tu luyện. Vì thế phong ấn nứt, Cửu U Yêu Vương thoát ra, rồi yêu khí làm Giao Long tỉnh giấc. Hắn muốn cướp viên châu, thua thì bỏ chạy, để dành cho chương sau. Phim 4 cảnh, cách đánh và lời thoại của ải 3, 4 ở [bản kịch bản đầy đủ](https://claude.ai/artifact/WkbuqGbg2WBiBuaX45L8C8).
+
+## Lời thoại ải ngắn (đợt 1)
+
+Mỗi đoạn chỉ một lần cho mỗi ô lưu. Câu trong trận không dừng trận. Chữ trong game ở `DIALOGUES` và `BATTLE_LINES` của `src/data/story.ts`.
+
+| Ải | Trước trận | Vào ải | Tinh anh cuối ra | Thắng |
+| --- | --- | --- | --- | --- |
+| 2 | **Đệ tử chấp sự:** Người mới thì đi tuần đường núi. Ba đêm rồi, người đi trước chưa ai dám quay lại đó. | **Vương Lâm:** Tơ nhện giăng kín lối. | **Tư Đồ Nam:** Con nhện kia ăn linh khí rò từ trên núi nên mới to thế. | **Vương Lâm:** Linh khí rò từ đâu? **Tư Đồ Nam:** Phía hậu sơn. Lên được trên đó đã rồi tính. |
+| 5 | **Tư Đồ Nam:** Cổng phong ấn mở toang. Kẻ nào đó bóc mất trấn phù rồi. | | **Vương Lâm:** Đá... đang đứng dậy. | **Tư Đồ Nam:** Nó chỉ là kẻ gác cửa. Thứ phá phong ấn còn ở trong. |
+| 7 | Đoạn `situ_omen` đã có | **Vương Lâm:** Yêu khí chảy theo khe đá xuống dưới. | **Tư Đồ Nam:** Hồn của đám yêu thú chết theo Yêu Vương. Đừng để chúng xuống tới đầm. | **Vương Lâm:** Muộn rồi. Nước bắt đầu chảy ngược. |
+
+Từ 0.145.0 câu trước trận của ải 5 là "Thằng nhãi kia bóc mất trấn phù rồi". Prompt vẽ ảnh: `.prompt/create-chuong1-dot2.md`.
 
 ## Vì sao rồng thức dậy
 
@@ -83,3 +102,12 @@ Mỗi câu đủ ngắn để đọc trong lúc đánh. Câu của rồng hiện
 - [x] Lời của boss hiện trong trận, dùng chung cho mọi boss.
 - [x] Hai đoạn thoại với Tư Đồ Nam trong thôn.
 - [ ] Đo cân bằng, kiểm tra độ mượt lúc rồng tung tuyệt kỹ.
+
+## Checklist đợt 1 (ải 2, 5, 7)
+
+- [x] Loại ải "trận ngắn" (`finale`): tinh anh cuối ra khi hết giờ, không rương, không linh dược.
+- [x] Ba ải, ba bản sân đổi giờ và cách bày (`rung_thon_dem`, `hau_son_dem`, `linh_mach_lang`).
+- [x] Thứ tự mở mới, nâng cấp ô lưu cũ.
+- [x] Lời thoại vi và en, chân dung tạm của đệ tử chấp sự.
+- [ ] Đo cân bằng (chỉ chạy khi người dùng đồng ý).
+

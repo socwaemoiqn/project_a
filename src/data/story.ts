@@ -1,5 +1,6 @@
 /**
  * @file Cốt truyện đi lại được: thôn nhà Vương Lâm (`VILLAGE`), người trong thôn (`NPCS`, và Tư Đồ Nam trong viên châu ở `PEARL`) và mọi đoạn thoại (`DIALOGUES`, đủ tiếng Việt và tiếng Anh).
+ * `STAGE_STORY` là lời của từng ải: đoạn thoại trước trận, câu trong trận (`BATTLE_LINES`, không dừng trận) và đoạn sau khi thắng; mỗi đoạn một lần cho mỗi ô lưu.
  * `StoryFlow` chọn đoạn thoại và gửi đi, `VillageScene` vẽ người, `DialogueBox` hiện chữ. Các đoạn phim nằm ở films.ts. `Destination` là những nơi vào được: ải, thôn, trận Tâm ma.
  */
 import type { ArenaId } from './arenas';
@@ -10,7 +11,9 @@ import type { StageId } from './stages';
 export type Destination = StageId | 'village' | 'tam_ma';
 
 /** Những gì đã trải qua trong cốt truyện, lưu trong ô lưu. Đổi mã thì phải thêm bước nâng cấp ở `SaveStore`. */
-export const STORY_FLAGS = ['prologue', 'father_intro', 'forest_won', 'film_thien_chau', 'situ_awaken', 'father_won', 'situ_omen', 'film_co_dam', 'situ_dragon', 'tribulation'] as const;
+export const STORY_FLAGS = ['prologue', 'father_intro', 'forest_won', 'film_thien_chau', 'situ_awaken', 'father_won', 'situ_omen', 'film_co_dam', 'situ_dragon', 'tribulation',
+  'duong_nui_intro', 'duong_nui_opening', 'duong_nui_finale', 'duong_nui_won', 'loi_hau_son_intro', 'loi_hau_son_finale', 'loi_hau_son_won',
+  'khe_linh_mach_opening', 'khe_linh_mach_finale', 'khe_linh_mach_won', 'khao_hach_intro', 'khao_hach_finale', 'khao_hach_won', 'film_ngoai_mon'] as const;
 export type StoryFlag = (typeof STORY_FLAGS)[number];
 
 /** Người chơi chọn thôn là ngày hay đêm. `story`: chiều lúc mới vào truyện, tối sau khi có `NIGHT_FLAG`. */
@@ -141,7 +144,8 @@ export const TRIBULATION_RITE = {
 /** Cảnh đột phá Trúc Cơ: ngắn hơn độ kiếp, sét đổi màu theo phẩm, lúc nào cũng bỏ qua được. */
 export const BREAKTHROUGH_SECONDS = 3.2;
 
-export type SpeakerId = NpcId | 'wang_lin';
+/** `chap_su`, `trieu_khoi` và `chap_phap` chỉ xuất hiện trong khung thoại và câu giữa trận. */
+export type SpeakerId = NpcId | 'wang_lin' | 'chap_su' | 'trieu_khoi' | 'chap_phap';
 
 export interface Speaker {
   name: Readonly<Record<Lang, string>>;
@@ -157,9 +161,14 @@ export const SPEAKERS: Readonly<Record<SpeakerId, Speaker>> = {
   father: { name: { vi: 'Vương Thiên Thủy', en: 'Wang Tianshui' }, role: { vi: 'Cha · Thợ mộc trong thôn', en: 'Father · Village carpenter' }, portrait: 'assets/npcs/cha-portrait.webp' },
   situ_nan: { name: { vi: 'Tư Đồ Nam', en: 'Situ Nan' }, role: { vi: 'Tàn hồn trong viên châu', en: 'Remnant soul in the pearl' }, portrait: 'assets/npcs/tu_do_nam-portrait.svg' },
   wang_lin: { name: { vi: 'Vương Lâm', en: 'Wang Lin' }, portrait: 'assets/npcs/vuong_lam-portrait.webp' },
+  chap_su: { name: { vi: 'Đệ tử chấp sự', en: 'Duty Disciple' }, role: { vi: 'Giao việc ở ngoại môn', en: 'Assigns chores in the outer sect' }, portrait: 'assets/npcs/chap_su-portrait.webp' },
+  trieu_khoi: { name: { vi: 'Triệu Khôi', en: 'Zhao Kui' }, role: { vi: 'Sư huynh ngoại môn', en: 'Senior outer disciple' }, portrait: 'assets/npcs/trieu_khoi-portrait.webp' },
+  chap_phap: { name: { vi: 'Đệ tử chấp pháp', en: 'Enforcer Disciple' }, role: { vi: 'Giữ môn quy', en: 'Keeper of sect rules' }, portrait: 'assets/npcs/chap_phap-portrait.webp' },
 };
 
-export type DialogueId = 'father_intro' | 'father_waiting' | 'father_lost' | 'father_won' | 'father_after' | 'situ_awaken' | 'situ_omen' | 'situ_dragon';
+export type DialogueId = 'father_intro' | 'father_waiting' | 'father_lost' | 'father_won' | 'father_after' | 'situ_awaken' | 'situ_omen' | 'situ_dragon'
+  | 'duong_nui_intro' | 'duong_nui_won' | 'loi_hau_son_intro' | 'loi_hau_son_won' | 'khe_linh_mach_won'
+  | 'khao_hach_intro' | 'khao_hach_won';
 
 export interface DialogueLine extends Readonly<Record<Lang, string>> {
   who: SpeakerId;
@@ -234,7 +243,70 @@ export const DIALOGUES: Readonly<Record<DialogueId, Dialogue>> = {
       { who: 'situ_nan', vi: 'Nói nhiều. Đi luyện công đi.', en: 'You talk too much. Go and train.' },
     ],
   },
+  duong_nui_intro: {
+    flag: 'duong_nui_intro',
+    lines: [{ who: 'chap_su', vi: 'Người mới thì đi tuần đường núi. Ba đêm rồi, người đi trước chưa ai dám quay lại đó.', en: 'New arrivals patrol the mountain road. Three nights now, and none who went before will go back.' }],
+  },
+  duong_nui_won: {
+    flag: 'duong_nui_won',
+    lines: [
+      { who: 'wang_lin', vi: 'Linh khí rò từ đâu?', en: 'Where is the spirit energy leaking from?' },
+      { who: 'situ_nan', vi: 'Phía hậu sơn. Lên được trên đó đã rồi tính.', en: 'The back mountain. Get up there first, then we will talk.' },
+    ],
+  },
+  khao_hach_intro: {
+    flag: 'khao_hach_intro',
+    lines: [
+      { who: 'trieu_khoi', vi: 'Phàm nhân không linh căn mà cũng được nhận? Theo lệ, khảo hạch lại.', en: 'A mortal with no spirit root, and they took him in? By the rule, he is tested again.' },
+      { who: 'wang_lin', vi: 'Lệ nào?', en: 'What rule?' },
+      { who: 'trieu_khoi', vi: 'Lệ ta vừa đặt.', en: 'The one I just made.' },
+    ],
+  },
+  khao_hach_won: {
+    flag: 'khao_hach_won',
+    lines: [{ who: 'trieu_khoi', vi: 'Tiến nhanh quá... Trên người ngươi giấu thứ gì?', en: 'You improve far too fast... What are you hiding on you?' }],
+  },
+  loi_hau_son_intro: {
+    flag: 'loi_hau_son_intro',
+    lines: [{ who: 'situ_nan', vi: 'Thằng nhãi kia bóc mất trấn phù rồi.', en: 'That whelp has torn off the warding talisman.' }],
+  },
+  loi_hau_son_won: {
+    flag: 'loi_hau_son_won',
+    lines: [{ who: 'situ_nan', vi: 'Nó chỉ là kẻ gác cửa. Thứ phá phong ấn còn ở trong.', en: 'That was only the doorkeeper. Whatever broke the seal is still inside.' }],
+  },
+  khe_linh_mach_won: {
+    flag: 'khe_linh_mach_won',
+    lines: [{ who: 'wang_lin', vi: 'Muộn rồi. Nước bắt đầu chảy ngược.', en: 'Too late. The water has begun to flow backwards.' }],
+  },
   father_after: {
     lines: [{ who: 'father', vi: 'Nghe nói hậu sơn của môn phái cũng không yên. Giữ mình nhé con.', en: 'They say the back mountain of the sect is restless too. Look after yourself, son.' }],
   },
+};
+
+/** Câu nói giữa trận, hiện như phụ đề và không dừng trận. Mã cũng là cờ đã nghe trong ô lưu. */
+export type BattleLineId = 'duong_nui_opening' | 'duong_nui_finale' | 'loi_hau_son_finale' | 'khe_linh_mach_opening' | 'khe_linh_mach_finale' | 'khao_hach_finale';
+
+export const BATTLE_LINES: Readonly<Record<BattleLineId, DialogueLine>> = {
+  duong_nui_opening: { who: 'wang_lin', vi: 'Tơ nhện giăng kín lối.', en: 'Spider silk chokes the whole path.' },
+  duong_nui_finale: { who: 'situ_nan', vi: 'Con nhện kia ăn linh khí rò từ trên núi nên mới to thế.', en: 'That spider has been feeding on energy leaking down the mountain. No wonder it is so big.' },
+  khao_hach_finale: { who: 'chap_phap', vi: 'Trụ được một nén nhang thì ta tha.', en: 'Last one stick of incense and I will let you go.' },
+  loi_hau_son_finale: { who: 'wang_lin', vi: 'Đá... đang đứng dậy.', en: 'The stones... are standing up.' },
+  khe_linh_mach_opening: { who: 'wang_lin', vi: 'Yêu khí chảy theo khe đá xuống dưới.', en: 'The demonic energy runs down through the cracks in the rock.' },
+  khe_linh_mach_finale: { who: 'situ_nan', vi: 'Hồn của đám yêu thú chết theo Yêu Vương. Đừng để chúng xuống tới đầm.', en: 'The souls of the beasts that died with the Demon King. Do not let them reach the pool.' },
+};
+
+/** Lời của một ải ngoài phim: thoại trước khi vào, câu lúc vào trận, câu lúc tinh anh cuối ra, và thoại sau khi thắng. */
+export interface StageStory {
+  intro?: DialogueId;
+  opening?: BattleLineId;
+  finale?: BattleLineId;
+  won?: DialogueId;
+}
+
+export const STAGE_STORY: Readonly<Partial<Record<StageId, StageStory>>> = {
+  duong_nui: { intro: 'duong_nui_intro', opening: 'duong_nui_opening', finale: 'duong_nui_finale', won: 'duong_nui_won' },
+  khao_hach: { intro: 'khao_hach_intro', finale: 'khao_hach_finale', won: 'khao_hach_won' },
+  loi_hau_son: { intro: 'loi_hau_son_intro', finale: 'loi_hau_son_finale', won: 'loi_hau_son_won' },
+  // Đoạn trước trận dùng lại lời báo trước của Tư Đồ Nam; đã nghe ở thôn thì không nghe lại.
+  khe_linh_mach: { intro: 'situ_omen', opening: 'khe_linh_mach_opening', finale: 'khe_linh_mach_finale', won: 'khe_linh_mach_won' },
 };

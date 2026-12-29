@@ -21,6 +21,8 @@ export interface SpritePoses {
   /** Choáng, và lúc chết. */
   stun: number;
   roar: number;
+  /** Lúc bỏ chạy, cho con có `flees`. Bỏ trống thì dùng `stun`. */
+  flee?: number;
 }
 
 export interface EnemySprite {
@@ -49,6 +51,9 @@ export interface EnemySprite {
 /** Yêu Lang và Huyết Lang Vương vẽ cùng tám dáng. Choáng thì thu mình, vồ xong cũng thu mình rồi mới chạy tiếp. */
 const WOLF_POSES: SpritePoses = { walk: [0, 1, 2, 3, 4, 5], stand: [6, 7, 8, 9], windup: 10, dash: 11, land: 10, cast: 10, stun: 10, roar: 10 };
 
+/** Đệ tử và khôi lỗi vẽ cùng tám dáng: đi, thở, thu mình, đâm, vận chiêu, choáng. */
+const HUMAN_POSES: SpritePoses = { walk: [0, 1, 2, 3], stand: [4, 5, 6, 7], windup: 8, dash: 9, cast: 10, stun: 11, roar: 10 };
+
 /**
  * Quái không có trong này, hoặc ảnh không tải được, thì giữ hình pixel. Tinh anh cũng khai báo ở đây bằng mã của nó,
  * và `size` là cỡ trước khi nhân với `size` trong champions.json.
@@ -76,6 +81,67 @@ export const ENEMY_SPRITES: Readonly<Partial<Record<EnemyLook, EnemySprite>>> = 
     sway: 0.25,
     redGlow: 0.6,
     poses: WOLF_POSES,
+  },
+  // Đệ tử ngoại môn; Đệ tử chấp pháp mượn ảnh này rồi phóng to theo `size` trong champions.json.
+  de_tu: {
+    image: '/assets/enemies/de_tu.webp',
+    columns: 4,
+    rows: 3,
+    size: 3,
+    pivotX: 0.5,
+    pivotY: 0.03,
+    sway: 0.3,
+    redGlow: 0.55,
+    poses: HUMAN_POSES,
+  },
+  khoi_loi: {
+    image: '/assets/enemies/khoi_loi.webp',
+    columns: 4,
+    rows: 3,
+    size: 2.3,
+    pivotX: 0.5,
+    pivotY: 0.03,
+    sway: 0.3,
+    redGlow: 0.55,
+    poses: HUMAN_POSES,
+  },
+  // Khôi lỗi nỏ và Đệ tử phù lục tạm mượn ảnh khôi lỗi gỗ và đệ tử rồi nhuộm màu. Có ảnh riêng (.prompt/create-quai-xa-chuong1.md)
+  // thì đổi `image` và bỏ `shade`.
+  no_khoi: {
+    image: '/assets/enemies/khoi_loi.webp',
+    columns: 4,
+    rows: 3,
+    size: 2.1,
+    pivotX: 0.5,
+    pivotY: 0.03,
+    sway: 0.3,
+    redGlow: 0.55,
+    shade: 0x8fc4ff,
+    poses: HUMAN_POSES,
+  },
+  phu_de_tu: {
+    image: '/assets/enemies/de_tu.webp',
+    columns: 4,
+    rows: 3,
+    size: 3,
+    pivotX: 0.5,
+    pivotY: 0.03,
+    sway: 0.3,
+    redGlow: 0.55,
+    shade: 0xff9c6a,
+    poses: HUMAN_POSES,
+  },
+  // Cả toả phi kiếm lẫn mưa kiếm đều dùng dáng chỉ kiếm. Gục đầu chống kiếm lúc choáng, ôm ngực quay đi lúc bỏ chạy.
+  trieu_khoi: {
+    image: '/assets/enemies/trieu_khoi.webp',
+    columns: 4,
+    rows: 5,
+    size: 4.4,
+    pivotX: 0.5,
+    pivotY: 0.03,
+    sway: 0.3,
+    redGlow: 0.45,
+    poses: { walk: [0, 1, 2, 3, 4, 5, 6, 7], stand: [8, 9, 10, 11], windup: 12, dash: 13, cast: 15, stun: 16, roar: 17, flee: 18 },
   },
   // Tâm Ma là bóng đen của Vương Lâm: mượn sprite sheet Phàm Nhân rồi nhuộm tối.
   tam_ma: {
