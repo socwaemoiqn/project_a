@@ -127,7 +127,9 @@ export class EncounterSystem implements GameSystem {
     this.status.timeRatio = 1;
     this.status.seconds = encounter.seconds;
     this.status.progress = 0;
-    this.pickSpot(player.position, encounter.kind === 'flee' ? encounter.radius : 1);
+    // Vòng giữ rộng thì đặt xa hơn, để rương không hiện ra ngay dưới chân người chơi. Trục z bị ép còn 0,7.
+    if (encounter.kind === 'flee') this.pickSpot(player.position, encounter.radius, ENCOUNTER_PLAN.distance, ENCOUNTER_PLAN.distance * 0.6);
+    else this.pickSpot(player.position, 1, Math.max(ENCOUNTER_PLAN.distance, encounter.radius / 0.7 + 0.5), encounter.radius + 0.3);
     if (encounter.kind === 'flee') {
       this.beast.spawn(this.spot.x, this.spot.z, encounter.hp * difficulty.scaleFor('elite').hp, encounter.radius);
       this.facing = this.spot.x >= player.position.x ? 1 : -1;
@@ -139,14 +141,14 @@ export class EncounterSystem implements GameSystem {
     bus.emit('encounter:change', { id, state: 'active' });
   }
 
-  /** Một chỗ trống trên sân, cách người chơi chừng `ENCOUNTER_PLAN.distance`, ưu tiên còn đủ xa sau khi tường đẩy vào. */
-  private pickSpot(from: THREE.Vector3, radius: number): void {
+  /** Một chỗ trống trên sân, cách người chơi chừng `distance`, ưu tiên còn xa ít nhất `atLeast` sau khi tường đẩy vào. */
+  private pickSpot(from: THREE.Vector3, radius: number, distance: number, atLeast: number): void {
     const { arena } = this.context;
     for (let attempt = 0; attempt < 12; attempt++) {
       const angle = Math.random() * Math.PI * 2;
-      this.spot.set(from.x + Math.cos(angle) * ENCOUNTER_PLAN.distance, 0, from.z + Math.sin(angle) * ENCOUNTER_PLAN.distance * 0.7);
+      this.spot.set(from.x + Math.cos(angle) * distance, 0, from.z + Math.sin(angle) * distance * 0.7);
       arena.resolveCircle(this.spot, radius);
-      if (this.spot.distanceTo(from) >= ENCOUNTER_PLAN.distance * 0.6) return;
+      if (this.spot.distanceTo(from) >= atLeast) return;
     }
   }
 
@@ -223,16 +225,27 @@ export class EncounterSystem implements GameSystem {
     this.ring.hide();
   }
 
-  /** Mỗi sự kiện một lần, thứ tự ngẫu nhiên, tránh mốc tinh anh và Cơ Duyên. Không tìm được mốc thì bỏ sự kiện đó. */
+  /**
+   * Mỗi sự kiện một lần, tránh mốc tinh anh và Cơ Duyên. Xếp từ sự kiện có `from` muộn nhất, sự kiện sau đó phải ra trước nó.
+   * Mốc muộn nhất còn chừa đủ thời hạn trước boss. Không tìm được mốc thì bỏ sự kiện đó.
+   */
   private makePlan(): { at: number; id: EncounterId }[] {
     const { from, to, apart, clearance } = ENCOUNTER_PLAN;
     const busy = [...this.context.difficulty.champions.map(({ at }) => at), ...CO_DUYEN.at];
-    const ids = [...ENCOUNTER_IDS].sort(() => Math.random() - 0.5);
-    const times: number[] = [];
-    for (let attempt = 0; attempt < 200 && times.length < ids.length; attempt++) {
-      const at = from + Math.random() * (to - from);
-      if (busy.every((other) => Math.abs(other - at) >= clearance) && times.every((other) => Math.abs(other - at) >= apart)) times.push(at);
+    const stageSeconds = this.context.stageMinutes() * 60;
+    const earliest = (id: EncounterId): number => ENCOUNTERS[id].from ?? from;
+    const ids = [...ENCOUNTER_IDS].sort((a, b) => earliest(b) - earliest(a) || Math.random() - 0.5);
+    const plan: { at: number; id: EncounterId }[] = [];
+    for (const id of ids) {
+      const low = earliest(id);
+      const high = Math.min(to, 1 - ENCOUNTERS[id].seconds / stageSeconds, plan.length ? plan[0].at - apart : to);
+      for (let attempt = 0; attempt < 200 && high >= low; attempt++) {
+        const at = low + Math.random() * (high - low);
+        if (busy.some((other) => Math.abs(other - at) < clearance)) continue;
+        plan.unshift({ at, id });
+        break;
+      }
     }
-    return times.sort((a, b) => a - b).map((at, i) => ({ at, id: ids[i] }));
+    return plan;
   }
 }

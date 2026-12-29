@@ -4,9 +4,19 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.142.0 - 2026-12-29 11:40 - Bỏ né hoàn hảo
+
+- [Cân bằng] Bỏ né hoàn hảo: không còn làm quái chậm lại. Lướt né và đỡ hoàn hảo giữ nguyên.
+
 ## 0.141.0 - 2026-12-29 10:20 - Thôn đẹp hơn
 
 - [Giao diện] Thôn: nền cỏ vẽ tay, bóng ngả lam và bóng mây trôi ban ngày, bóng chân nhà cửa và đồ vật, cỏ hoa dọc đường và chân rào, hoa sen trên ao, rêu trên đá. Đường đi và va chạm giữ nguyên.
+
+## 0.140.1 - 2026-12-29 09:52 - Nới sự kiện giữa trận và né hoàn hảo
+
+- [Cân bằng] Linh thú ôm bảo vật ở lại 40 giây thay vì 25.
+- [Cân bằng] Rương phong ấn ở lại 90 giây thay vì 60, vòng đứng giữ rộng gấp đôi và chỉ xuất hiện từ nửa sau của trận.
+- [Cân bằng] Né hoàn hảo dễ hơn: lướt đi mà đòn lao hoặc đạn đánh vào chỗ vừa đứng cũng được tính.
 
 ## 0.140.0 - 2026-12-29 00:24 - Sự kiện giữa trận và né hoàn hảo
 

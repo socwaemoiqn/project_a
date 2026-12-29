@@ -1197,11 +1197,6 @@ svg.skill-badge {
   animation: skill-title 0.9s ease-out forwards;
 }
 
-.element-word[data-word='perfectDodge'] {
-  color: #eafcff;
-  font-size: 22px;
-}
-
 .element-word[data-word='toxicBlast'] {
   color: #e4ffb0;
   text-shadow: 0 0 9px rgb(140 220 50 / 85%), 0 1px 0 #1d330a, 0 0 3px #1d330a, 0 0 3px #1d330a;

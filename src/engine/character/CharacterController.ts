@@ -2,7 +2,6 @@
  * @file Bộ điều khiển nhân vật: di chuyển, lướt né, đòn chém, chiêu, đỡ đòn, linh lực, dính độc và cửa nhận sát thương duy nhất (`receiveHit`).
  * Điều khiển `CharacterAnimator` và rig; nhận ý định từ `InputManager`, chỉ số từ `StatSheet`, và bị `CombatSystem` gọi khi trúng đòn.
  * `perks` giữ luật riêng mà thẻ Cơ Duyên đổi được (giá lướt, giảm sát thương lúc máu thấp, vùng hất văng khi đỡ, giá máu để tung chiêu chưa hồi).
- * Đòn lao hoặc đạn chạm đúng lúc đang lướt thì báo `onPerfectDodge`.
  * `revive` cho sống lại khi Thiên Nghịch Châu quay ngược thời gian.
  */
 import * as THREE from 'three';
@@ -58,8 +57,6 @@ export interface IncomingHit {
   element?: DamageElement;
   /** Sát thương dư âm, như máu mất dần vì cháy: không khựng, không nháy, không hiện số, và cũng không để lại hiệu ứng. */
   isLingering?: boolean;
-  /** Đòn lao hoặc đạn: lướt đúng lúc nó chạm tới thì tính là né hoàn hảo. */
-  isDodgeable?: boolean;
   /**
    * Đòn không né được: bất tử nhờ lướt hay dịch chuyển cũng trúng, chỉ đỡ hoàn hảo mới thoát. Không thì cạn linh lực và choáng chừng
    * này giây; đỡ thường thì không mất máu.
@@ -141,8 +138,6 @@ export interface CharacterHooks {
   onPoison(event: PoisonEvent): void;
   /** Vừa né được cả một đòn. */
   onDodge(): void;
-  /** Đòn lao hoặc đạn (`IncomingHit.isDodgeable`) vừa chạm đúng lúc đang lướt. */
-  onPerfectDodge(): void;
   /** Linh lực vừa cạn, trận hộ thân vỡ. */
   onGuardBreak(): void;
   /** Vừa cạn máu. Từ đây không nhận sát thương và không hồi máu nữa, cho tới khi `setPreset`. */
@@ -507,7 +502,6 @@ export class CharacterController {
     if (hit.crush) {
       if (this.animator.state !== 'BLOCK' || this.blockAge > GUARD.perfectWindow) return this.crush(hit, hit.crush);
     } else if (this.invulnerable > 0 || this.isBlinking) {
-      if (hit.isDodgeable && this.isDashing) this.hooks.onPerfectDodge();
       return 'IGNORED';
     } else if (this.modifiers.dodge > 0 && Math.random() < this.modifiers.dodge) {
       // Né xong được nghỉ như vừa trúng đòn, nếu không con quái đánh lại ngay khung hình sau.

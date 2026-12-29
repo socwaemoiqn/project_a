@@ -1,6 +1,6 @@
 /**
- * @file Số liệu của sự kiện giữa trận (Phase 6C đợt 1) và của né hoàn hảo: lúc ra, thời hạn, phần thưởng.
- * `EncounterSystem` xếp lịch và chạy sự kiện, `DodgeSystem` lo né hoàn hảo. Tên và luật hiện cho người chơi nằm trong locale.ts.
+ * @file Số liệu của sự kiện giữa trận (Phase 6C đợt 1): lúc ra, thời hạn, phần thưởng.
+ * `EncounterSystem` xếp lịch và chạy sự kiện. Tên và luật hiện cho người chơi nằm trong locale.ts.
  * Sự kiện mới: thêm mã vào `EncounterId`, một mục trong `ENCOUNTERS`, chữ trong locale.ts; kiểu mới thì viết thêm một nhánh trong `EncounterSystem`.
  */
 
@@ -11,6 +11,8 @@ export interface FleeEncounter {
   kind: 'flee';
   /** Quá chừng này giây thì nó trốn mất. */
   seconds: number;
+  /** Không ra trước phần này của thời gian màn, 0..1. Bỏ trống thì theo `ENCOUNTER_PLAN.from`. */
+  from?: number;
   /** Máu gốc, nhân với hệ số máu của hạng `elite` trong màn. */
   hp: number;
   speed: number;
@@ -24,6 +26,8 @@ export interface HoldEncounter {
   kind: 'hold';
   /** Quá chừng này giây mà chưa mở thì rương biến mất. */
   seconds: number;
+  /** Như `FleeEncounter.from`. */
+  from?: number;
   /** Tổng số giây phải đứng trong vòng. Ra ngoài thì ngừng đếm, không mất phần đã đếm. */
   hold: number;
   radius: number;
@@ -34,13 +38,16 @@ export interface HoldEncounter {
 export type Encounter = FleeEncounter | HoldEncounter;
 
 export const ENCOUNTERS: Readonly<Record<EncounterId, Encounter>> = {
-  treasureBeast: { kind: 'flee', seconds: 25, hp: 260, speed: 3.1, radius: 0.55, lingerDistance: 8 },
-  sealedChest: { kind: 'hold', seconds: 60, hold: 15, radius: 2.4, stonesPerMinute: 50 },
+  treasureBeast: { kind: 'flee', seconds: 40, hp: 260, speed: 3.1, radius: 0.55, lingerDistance: 8 },
+  sealedChest: { kind: 'hold', seconds: 90, from: 0.5, hold: 15, radius: 4.8, stonesPerMinute: 50 },
 };
 
 export const ENCOUNTER_IDS = Object.keys(ENCOUNTERS) as EncounterId[];
 
-/** Lịch trong một ván: mỗi sự kiện ra một lần, thứ tự ngẫu nhiên. Mốc tính theo phần thời gian đã qua của màn, 0..1. */
+/**
+ * Lịch trong một ván: mỗi sự kiện ra một lần. Sự kiện có `from` muộn hơn thì ra sau (Linh thú trước rương),
+ * và ra đủ sớm để hết thời hạn trước khi boss tới. Mốc tính theo phần thời gian đã qua của màn, 0..1.
+ */
 export const ENCOUNTER_PLAN = {
   from: 0.15,
   to: 0.85,
@@ -50,13 +57,4 @@ export const ENCOUNTER_PLAN = {
   clearance: 0.05,
   /** Chỗ xuất hiện cách người chơi chừng này. */
   distance: 6,
-} as const;
-
-export const PERFECT_DODGE = {
-  /** Quái thường và Thạch Ma đi còn chừng này phần tốc độ. Tinh anh và boss không bị chậm. */
-  pace: 0.35,
-  seconds: 1.2,
-  /** Giữa hai lần được tính, để lướt liên tục không thành cách chơi duy nhất. */
-  cooldown: 4,
-  color: 0x9fe8ff,
 } as const;

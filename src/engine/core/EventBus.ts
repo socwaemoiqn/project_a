@@ -183,8 +183,6 @@ export interface EngineEvents {
   'encounter:change': { id: EncounterId; state: 'active' | 'done' | 'failed'; stones?: number } | null;
   /** Liên tục, theo nhịp telemetry, chỉ gửi khi có sự kiện đang chạy. */
   'encounter:tick': Readonly<EncounterStatus>;
-  /** Vừa né hoàn hảo. `x`, `y` là chỗ trên đầu nhân vật, 0..1 của khung hình. */
-  'dodge:perfect': { x: number; y: number };
   'pause:change': { isPaused: boolean };
   /** `summary` chỉ khác null ở `VICTORY` và `GAME_OVER`. `stage` là màn đang chơi, hoặc màn vừa chơi khi ở menu. `isStory` là đang chơi cốt truyện: ở thôn, hoặc trong ván đi từ thôn. */
   'flow:change': { phase: FlowPhase; stage: StageId; summary: RunSummary | null; isStory: boolean; isDuel: boolean };
