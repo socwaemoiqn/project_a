@@ -18,6 +18,16 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Thêm hoặc bớt độ đậm, subset của font: các dòng import @fontsource ở đầu file, theo skill ui-fonts.'],
     related: ['src/App.tsx', 'src/dev/DevPage.tsx', 'src/styles/global.css'],
   },
+  'src/browserGuards.ts': {
+    summary: 'Chặn menu chuột phải, bôi đen chữ, kéo thả trên toàn game, và trên bản build chặn F12, Ctrl+Shift+I/J/C, Ctrl+U. main.tsx gọi một lần.',
+    tweaks: ['Chặn thêm hoặc bớt phím: INSPECT_CODES và isDevToolsShortcut.'],
+    related: ['src/main.tsx', 'src/engine/core/InputManager.ts'],
+  },
+  'src/styles/cursors.css': {
+    summary: 'Con trỏ chuột của game: phi kiếm, phi kiếm phát sáng ở chỗ bấm được, pháp ấn làm tâm ngắm trong trận.',
+    tweaks: ['Đổi hình: các file svg trong src/styles/cursors/ (32x32, sửa cả hotspot nếu dời đầu mũi).', 'Chỗ nào hiện con trỏ nào: các quy tắc trong file này.'],
+    related: ['src/main.tsx', 'src/styles/global.css'],
+  },
   'src/App.tsx': {
     summary: 'Lắp ráp giao diện game: tạo EventBus, giữ giai đoạn của ván (menu, đang chơi, kết quả), và nối InputManager với điều khiển cảm ứng.',
     tweaks: ['Thêm một panel mới lên màn hình: đặt component trong App. HUD của trận nằm trong nhóm isPlaying để tự ẩn khi thắng, thua hoặc ở menu.'],

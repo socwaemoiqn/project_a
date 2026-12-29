@@ -1,6 +1,7 @@
 /**
  * @file Toàn bộ kiểu CSS của game và trang dev: biến màu, khung, nút, HUD, menu, các bảng và media query cho cảm ứng.
  * Màu và khung dùng chung theo skill `ui-style`. Component trong src/components/ dùng lớp ở đây.
+ * Con trỏ chuột dùng biến `--cursor-*` của cursors.css.
  */
 /*
  * Toàn bộ kiểu dáng của giao diện: biến màu, menu, HUD trong trận, thanh máu boss, hộp thoại, bảng tổng kết.
@@ -1410,7 +1411,7 @@ svg.skill-badge {
 
 .dialog .skill-equip[aria-disabled='true'] {
   color: var(--muted);
-  cursor: default;
+  cursor: var(--cursor-default);
   background: none;
   border-color: var(--line);
 }
@@ -1632,7 +1633,7 @@ dialog.dialog[data-full] {
 .world-panel {
   position: absolute;
   inset: 0;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   background: var(--gilt);
 }
 
@@ -2516,7 +2517,7 @@ dialog.dialog[data-full] {
 .dialog .stage-enter[aria-disabled='true'] {
   font-size: 15px;
   color: var(--muted);
-  cursor: default;
+  cursor: var(--cursor-default);
   filter: none;
   border-image-source: url('./plaques/jade.svg');
   transform: none;
@@ -2707,7 +2708,7 @@ dialog.dialog[data-full] {
   text-align: center;
   background: #000;
   border: 0;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 .prologue:focus-visible {
@@ -3382,7 +3383,7 @@ dialog.dialog[data-full] {
 
 /* Bảng Độ kiếp ở đài bế quan. */
 .dialog-body > .primary:is(:disabled, [aria-disabled='true']) {
-  cursor: default;
+  cursor: var(--cursor-default);
   filter: grayscale(0.8) brightness(0.75);
 }
 
@@ -4206,7 +4207,7 @@ dialog.dialog[data-full] {
   background: var(--pill);
   border: 1px solid var(--gilt-soft);
   border-radius: 999px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 .dialog[data-full] .sheet-skins:hover {
@@ -4243,7 +4244,7 @@ dialog.dialog[data-full] {
   background: linear-gradient(rgb(26 63 62 / 62%), rgb(8 23 22 / 82%));
   border: 1px solid var(--gilt-soft);
   border-radius: 6px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   transition: transform 0.35s var(--glide);
 }
 
@@ -4409,7 +4410,7 @@ dialog.dialog[data-full] {
   background: linear-gradient(rgb(26 63 62 / 78%), rgb(8 23 22 / 90%));
   border: 1px solid rgb(185 196 200 / 45%);
   border-radius: 6px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   transition: transform 0.35s var(--glide);
 }
 
@@ -4687,7 +4688,7 @@ dialog.dialog[data-full] {
   align-items: end;
   justify-items: center;
   padding: 0 16px 28px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 .dialogue {
@@ -5939,7 +5940,7 @@ dialog.dialog[data-full] {
 
 .pearl-actions button[aria-disabled='true'] {
   opacity: 0.55;
-  cursor: default;
+  cursor: var(--cursor-default);
 }
 
 .pearl-seal {
@@ -6841,7 +6842,7 @@ dialog.dialog[data-full] {
 
 button:disabled {
   opacity: 0.5;
-  cursor: default;
+  cursor: var(--cursor-default);
 }
 
 .telemetry {
@@ -6867,7 +6868,7 @@ button {
   background: #2b3151;
   border: 1px solid var(--line);
   border-radius: 4px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 button:hover {
@@ -6891,7 +6892,7 @@ button[aria-pressed='true'] {
 
 summary {
   font-weight: 600;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 input[type='range'] {
@@ -6912,7 +6913,7 @@ input[type='range'] {
   gap: 8px;
   min-height: 34px;
   margin-top: 8px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 .toggle input {
@@ -6933,12 +6934,12 @@ input[type='range'] {
   background: rgb(20 23 40 / 50%);
   border: 2px solid var(--line);
   border-radius: 50%;
-  cursor: grab;
+  cursor: var(--cursor-pointer);
   touch-action: none;
 }
 
 .joystick:active {
-  cursor: grabbing;
+  cursor: var(--cursor-pointer);
 }
 
 .joystick-knob {
@@ -7282,7 +7283,7 @@ input[type='range'] {
 .battle-cards:not([data-ready]) {
   --icon: #6f7f74;
   border-color: var(--line);
-  cursor: default;
+  cursor: var(--cursor-default);
 }
 
 .battle-cards[data-ready] {
@@ -7445,7 +7446,7 @@ li.battle-slot:not([data-skill]) {
 .battle-action[data-locked] {
   --icon: #6f7f74;
   border-color: var(--line);
-  cursor: default;
+  cursor: var(--cursor-default);
 }
 
 .battle-action[data-locked] svg {
@@ -8069,7 +8070,7 @@ li.battle-slot:not([data-skill]) {
   padding: 14px 14px 12px;
   font: inherit;
   color: var(--text);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   border: 2px solid transparent;
   border-radius: 8px;
   transition: transform 0.25s cubic-bezier(0.22, 0.8, 0.24, 1);
@@ -8277,7 +8278,7 @@ li.battle-slot:not([data-skill]) {
   font: inherit;
   font-weight: 700;
   color: #ffe9ae;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   background: linear-gradient(#2a605a, #123432);
   border: 2px solid var(--gilt);
   border-radius: 999px;
@@ -8290,7 +8291,7 @@ li.battle-slot:not([data-skill]) {
 }
 
 .draft-panel .draft-action:disabled {
-  cursor: default;
+  cursor: var(--cursor-default);
   box-shadow: none;
   opacity: 0.45;
 }
@@ -8711,7 +8712,7 @@ li.battle-slot:not([data-skill]) {
 .dialog .tier-picker button:hover { border-color: var(--gilt-soft); color: var(--text); }
 .dialog .tier-picker button[aria-pressed='true'] { color: var(--accent); border-color: var(--gilt); box-shadow: inset 0 0 10px rgb(240 199 99 / 0.28); }
 .dialog .tier-picker button[data-tier='perilous'][aria-pressed='true'] { color: #ffd9d0; border-color: #ff5a48; box-shadow: inset 0 0 10px rgb(255 90 72 / 0.35); }
-.dialog .tier-picker button[aria-disabled='true'] { opacity: 0.5; cursor: default; }
+.dialog .tier-picker button[aria-disabled='true'] { opacity: 0.5; cursor: var(--cursor-default); }
 .tier-picker button svg { width: 14px; height: 14px; fill: currentColor; }
 .tier-picker p { margin: 0; font-size: 12px; line-height: 1.35; color: var(--muted); }
 .tier-picker .tier-lock { opacity: 0.75; }

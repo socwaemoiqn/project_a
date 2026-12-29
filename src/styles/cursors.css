@@ -1,0 +1,32 @@
+/**
+ * @file Con trỏ chuột phong cách tiên hiệp: phi kiếm (mặc định), phi kiếm phát sáng (chỗ bấm được), pháp ấn (tâm ngắm trong trận).
+ * Chỗ nào trong CSS cần đổi con trỏ thì dùng `var(--cursor-default|pointer|aim)`, không viết `cursor: pointer`.
+ * Chỉ bật khi thẻ <html> có `data-game` (đặt ở main.tsx); trang dev #/dev giữ con trỏ hệ thống.
+ * Ảnh ở ./cursors/ (32x32, mỗi file dưới 4 KB để Vite nhúng thẳng vào CSS). Hai số sau url là hotspot.
+ */
+:root {
+  --cursor-default: default;
+  --cursor-pointer: pointer;
+  --cursor-aim: crosshair;
+}
+
+:root[data-game] {
+  --cursor-default: url('./cursors/sword.svg') 2 2, default;
+  --cursor-pointer: url('./cursors/sword-lit.svg') 2 2, pointer;
+  --cursor-aim: url('./cursors/aim.svg') 16 16, crosshair;
+  cursor: var(--cursor-default);
+}
+
+/* `:where` không cộng độ ưu tiên: quy tắc riêng của từng component (khoá, mờ) vẫn thắng. */
+:where(:root[data-game]) :where(a[href], area[href], button, summary, select, label, [role='button'], [role='tab'], input[type='range'], input[type='checkbox'], input[type='radio']) {
+  cursor: var(--cursor-pointer);
+}
+
+:where(:root[data-game]) :where(:disabled, [aria-disabled='true']) {
+  cursor: var(--cursor-default);
+}
+
+/* Đang trong trận thì trên sân là tâm ngắm; HUD và các bảng đè lên vẫn là phi kiếm. */
+:root[data-game]:has(.battle-hud) .game-canvas {
+  cursor: var(--cursor-aim);
+}
