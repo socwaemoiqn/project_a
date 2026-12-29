@@ -1,5 +1,5 @@
 /**
- * @file Ba mục đầu của Cẩm Nang: Nhập môn, Điều khiển (bàn phím bấm được) và Trong trận (vòng chơi, giữ mạng, thẻ, rương, vật phẩm, Cơ Duyên).
+ * @file Ba mục đầu của Cẩm Nang: Nhập môn, Điều khiển (bàn phím bấm được) và Trong trận (vòng chơi, giữ mạng, thẻ, rương, vật phẩm, Thẻ Nghịch Thiên, Cơ Duyên).
  * Danh sách phím lấy từ `controlList`, tỉ lệ rương và thẻ Cơ Duyên lấy từ src/data/, nên luôn khớp với game.
  */
 import { useState } from 'react';
@@ -7,6 +7,8 @@ import { BOON_IDS, BOONS, CO_DUYEN } from '../../data/boons';
 import { CHEST_TIERS } from '../../data/chests';
 import { ITEM_IDS } from '../../data/items';
 import type { Strings } from '../../data/locale';
+import { PACT_IDS, PACT_LIMIT } from '../../data/upgrades';
+import { pactLines } from '../UpgradeCardBody';
 import { CardRow, Reveal, Section } from './WikiParts';
 
 export function WikiStart({ strings }: { strings: Strings }) {
@@ -103,6 +105,19 @@ export function WikiBattle({ strings }: { strings: Strings }) {
           <h3>{wiki.itemsTitle}</h3>
           <ul className="wiki-list">{ITEM_IDS.map((id) => <li key={id}>{wiki.items[id]}</li>)}</ul>
         </Reveal>
+      </div>
+      <h3>{wiki.pactTitle}</h3>
+      <Reveal><p>{wiki.pactText.replace('{limit}', String(PACT_LIMIT))}</p></Reveal>
+      <div className="wiki-grid">
+        {PACT_IDS.map((id, index) => (
+          <Reveal key={id} delay={(index % 4) * 60}>
+            <article className="wiki-card">
+              <h4>{strings.upgrades[id].name}</h4>
+              <p>{strings.upgrades[id].text}</p>
+              <p>{pactLines(id, strings).map(({ label, to }) => `${label} ${to}`).join(' · ')}</p>
+            </article>
+          </Reveal>
+        ))}
       </div>
       <h3>{wiki.boonTitle}</h3>
       <Reveal><p>{wiki.boonText.replace('{chance}', percent(CO_DUYEN.chance))}</p></Reveal>

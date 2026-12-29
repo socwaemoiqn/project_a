@@ -83,6 +83,8 @@ export interface Strike {
   source: DamageSource | null;
   /** Làm choáng quái trúng đòn trong chừng này giây. */
   stun?: number;
+  /** Tâm đòn quét khi không phải chỗ người chơi đứng (đòn của phân thân). */
+  origin?: { readonly x: number; readonly z: number };
   /** Để lại thêm hiệu ứng (và phản ứng) của các hệ này lên mỗi con trúng đòn, theo thứ tự ghi. */
   elements?: readonly DamageElement[];
 }
@@ -148,10 +150,17 @@ function styleOf(style: ImpactStyle, order: number): HitStyle {
 /** Dấu chí mạng: màu, cỡ số, và quãng nghỉ tối thiểu giữa hai dấu (giây). */
 const CRIT_MARK = { color: 0xff5fc8, scale: 1.6, gap: 0.12 } as const;
 
+/** Phần của `CombatSystem` mà kỹ năng và chiêu cần, để phân thân đưa vào bản của riêng nó. */
+export type SkillCombat = Pick<CombatSystem, 'strike' | 'blast' | 'pierce' | 'hurt' | 'findTargets' | 'angleTo'>;
+
 /** Mọi va chạm gây sát thương giữa người chơi và các mục tiêu, theo cả hai chiều. */
 export class CombatSystem implements GameSystem {
   /** Số quái đã diệt trong ván này. */
   kills = 0;
+  /** Đang đặt thì mọi sát thương được ghi công cho nguồn này, còn luật (hệ, miễn nhiễm, cấp chiêu) vẫn theo nguồn gốc. */
+  credit: DamageSource | null = null;
+  /** Nguồn của đòn vừa kết liễu, chỉ có giá trị trong lúc phát `enemy:killed`. */
+  killSource: DamageSource | null = null;
   /** Sát thương thật lên quái trong ván này, theo nguồn. */
   readonly ledger = new DamageLedger();
 
@@ -212,7 +221,8 @@ export class CombatSystem implements GameSystem {
   strike(strike: Strike): number {
     const { enemies } = this.context;
     const targets = this.openBuffer();
-    const count = this.queryNear(strike.reach);
+    const from = strike.origin ?? this.context.player.position;
+    const count = this.queryNear(strike.reach, from);
     for (let i = 0; i < count; i++) targets.push(enemies.active[this.found[i]]);
     for (const target of this.targets) targets.push(target);
     let hits = 0;
@@ -220,12 +230,12 @@ export class CombatSystem implements GameSystem {
       if (!this.hit(target, strike, hits)) continue;
       hits++;
       if (strike.stun && target instanceof Enemy) target.stun(strike.stun);
-      if (strike.elements && strike.source && target instanceof Enemy) this.imbue(target, strike.elements, strike.damage, strike.source);
+      if (strike.elements && strike.source && target instanceof Enemy) this.imbue(target, strike.elements, strike.damage, this.credit ?? strike.source);
     }
     this.depth--;
-    const { player: { position }, environment } = this.context;
-    environment.impulse(position.x, position.z, strike.reach, IMPULSES.strike.power, strike.arc);
-    if (strike.source) environment.mark(position.x, position.z, strike.reach, strike.source);
+    const { environment } = this.context;
+    environment.impulse(from.x, from.z, strike.reach, IMPULSES.strike.power, strike.arc);
+    if (strike.source) environment.mark(from.x, from.z, strike.reach, strike.source);
     return hits;
   }
 
@@ -367,12 +377,16 @@ export class CombatSystem implements GameSystem {
     }
     if (!target.receiveHit(damage === hit.damage ? hit : this.scale(hit, damage))) return false;
     // Tính theo máu đã mất, nên phần dư của đòn kết liễu không được cộng. Phải cộng trước khi báo `enemy:killed`, vì diệt boss là chốt sổ.
-    if (enemy && source) this.ledger.add(source, Math.max(0, hpBefore - enemy.currentHp));
+    if (enemy && source) this.ledger.add(this.credit ?? source, Math.max(0, hpBefore - enemy.currentHp));
     if (!hit.isLingering) this.showHit(target, enemy, hit, damage, color, style, counter, isCrit);
-    if (enemy && !enemy.isAlive) this.onKill(enemy);
+    if (enemy && !enemy.isAlive) {
+      this.killSource = this.credit ?? source;
+      this.onKill(enemy);
+      this.killSource = null;
+    }
     else if (enemy && enemy.phaseIndex !== phaseBefore) this.onPhase(enemy);
     if (enemy && source && element && damage > 0 && !hit.isLingering && !hit.noAffliction) {
-      this.reactions.trigger(enemy, element, damage, source);
+      this.reactions.trigger(enemy, element, damage, this.credit ?? source);
       if (enemy.isAlive) this.afflict(enemy, element, damage, source);
     }
     return true;
@@ -415,7 +429,7 @@ export class CombatSystem implements GameSystem {
   private afflict(enemy: Enemy, element: DamageElement, damage: number, source: DamageSource): void {
     const effect = AFFLICTIONS[element];
     if (!effect || WITHOUT_AFFLICTION.includes(source)) return;
-    const seconds = enemy.afflictions.apply(effect, damage, enemy.definition.rank, source);
+    const seconds = enemy.afflictions.apply(effect, damage, enemy.definition.rank, this.credit ?? source);
     if (seconds === 0) return;
     if (effect.kind === 'stun') enemy.stun(seconds);
     if (effect.kind !== 'chill' || !enemy.freeze(seconds, true)) return;
@@ -486,18 +500,17 @@ export class CombatSystem implements GameSystem {
     return animator.state === 'CAST_SKILL' && animator.progress < ANIMATION_TIMING.cast.releaseFrame;
   }
 
-  private queryNear(reach: number): number {
-    const { grid, player } = this.context;
-    return grid.query(player.position.x, player.position.z, reach + MAX_ENEMY_RADIUS, this.found);
+  private queryNear(reach: number, from: { readonly x: number; readonly z: number }): number {
+    return this.context.grid.query(from.x, from.z, reach + MAX_ENEMY_RADIUS, this.found);
   }
 
   /** @param order đây là mục tiêu thứ mấy của đòn, để giới hạn số hiệu ứng */
   private hit(target: CombatTarget, strike: Strike, order: number): boolean {
-    const { player } = this.context;
     const { arc, damage, knockback, color, source } = strike;
-    const { x, z, radius } = serpentOf(target)?.strikeAt(player.position.x, player.position.z, arc) ?? pointOf(target);
-    const dx = x - player.position.x;
-    const dz = z - player.position.z;
+    const from = strike.origin ?? this.context.player.position;
+    const { x, z, radius } = serpentOf(target)?.strikeAt(from.x, from.z, arc) ?? pointOf(target);
+    const dx = x - from.x;
+    const dz = z - from.z;
     if (Math.hypot(dx, dz) > strike.reach + radius) return false;
     if (arc && Math.abs(Math.atan2(arc.aimX * dz - arc.aimZ * dx, arc.aimX * dx + arc.aimZ * dz)) > arc.halfAngle) return false;
     return this.hurt(target, { damage, directionX: dx, directionZ: dz, knockback }, color, source, styleOf('special', order));
@@ -525,7 +538,7 @@ export class CombatSystem implements GameSystem {
   private resolveContact(): void {
     const { player, enemies } = this.context;
     const { contactMargin } = HORDE_COMBAT;
-    const count = this.queryNear(player.preset.radius + contactMargin);
+    const count = this.queryNear(player.preset.radius + contactMargin, this.context.player.position);
     let attacker: Enemy | null = null;
     let nearest = player.preset.radius + contactMargin;
     for (let i = 0; i < count; i++) {

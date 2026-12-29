@@ -13,6 +13,7 @@ import { TRIBULATION } from '../data/tribulation';
 import { PASSIVE_IDS, PASSIVES, ULTIMATE_PASSIVE_LEVEL } from '../data/upgrades';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import { BOON_IDS, type BoonId } from '../data/boons';
+import { PACT_LIMIT } from '../data/upgrades';
 import { ActionIcon, qIcon } from './actionIcons';
 import { formatPressure } from './BoonBadge';
 import { BoonIcon } from './BoonModal';
@@ -109,7 +110,7 @@ export function StatsDialog({ bus, strings, onClose }: StatsDialogProps) {
               <p className="stats-empty">{formatPressure(progress.boonPoints, strings)}</p>
             </Section>
           )}
-          <Section title={strings.pact}>
+          <Section title={`${strings.pact} ${progress.pacts.length}/${PACT_LIMIT}`}>
             <ul className="stats-list">
               {progress.pacts.map((id) => (
                 <li key={id} data-kind="pact">

@@ -8,7 +8,7 @@ import type { CharacterController } from '../character/CharacterController';
 import { Projectile, type Shot } from '../entities/Projectile';
 import type { ArenaBuilder } from '../sandbox/ArenaBuilder';
 import { Telegraph, type VFXManager } from '../sandbox/VFXManager';
-import type { CombatSystem } from './CombatSystem';
+import type { SkillCombat } from './CombatSystem';
 import type { FrameContext, GameSystem } from './GameSystem';
 
 export interface SwordStrikeContext {
@@ -16,7 +16,7 @@ export interface SwordStrikeContext {
   player: Pick<CharacterController, 'position'>;
   arena: ArenaBuilder;
   vfx: VFXManager;
-  combat: CombatSystem;
+  combat: SkillCombat;
   /** Thay cho việc đánh quái ở mỗi bước bay, dùng cho kiếm khí của Tâm ma. */
   hit?(shot: Projectile): void;
 }

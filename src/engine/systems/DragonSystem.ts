@@ -12,14 +12,14 @@ import {
 import { Projectile } from '../entities/Projectile';
 import type { ArenaBuilder } from '../sandbox/ArenaBuilder';
 import { Telegraph, type VFXManager } from '../sandbox/VFXManager';
-import type { CombatSystem } from './CombatSystem';
+import type { SkillCombat } from './CombatSystem';
 import type { FrameContext, GameSystem } from './GameSystem';
 
 export interface DragonContext {
-  player: CharacterController;
+  player: Pick<CharacterController, 'position' | 'isTeleporting'>;
   arena: ArenaBuilder;
   vfx: VFXManager;
-  combat: CombatSystem;
+  combat: SkillCombat;
   /** Rồng vừa rời vòng xoay để lao đi. Không gọi khi rồng bay thẳng ra ngay. */
   onDepart(): void;
   /** Rồng vừa nổ ở cuối đường bay. */

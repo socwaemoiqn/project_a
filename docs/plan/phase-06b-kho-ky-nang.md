@@ -148,6 +148,27 @@ Người dùng đã duyệt danh sách thẻ, mức bù và tên gọi ngày 202
 - [ ] Đo ván không thẻ, ván 3 Phàm và ván có cặp mạnh. Chỉ đo khi người dùng xác nhận.
 - [ ] Người dùng chơi thử Hồi Phong và Phản Chấn, vì máy chơi thử không biết đỡ.
 
+### 6. Đợt thẻ mới (người dùng duyệt ngày 2026-12-29, code ở 0.156.0)
+
+Số là mức khởi điểm, chưa đo cân bằng.
+
+- [x] 4 Thẻ Nghịch Thiên, mỗi thẻ vẫn thêm một bậc Thiên Phạt; mỗi trận lấy nhiều nhất 5 trên 9 thẻ.
+
+| Thẻ | Được | Mất |
+| --- | --- | --- |
+| Sát Lục Đạo | +18% tỉ lệ chí mạng | máu tối đa x0,8 |
+| Hư Ảnh | +15% né tránh | sát thương x0,85 |
+| Phệ Linh | sát thương x1,25 | mất tự hồi máu |
+| Bất Diệt | sống lại 1 lần mỗi trận với 30% máu | máu tối đa x0,75 |
+
+- [x] 5 thẻ Cơ Duyên: Tụ Khí (Phàm); Hấp Tinh, Tật Phong (Linh); Thân Ngoại Hoá Thân, Vạn Kiếm Giáng Thế (Tiên). Tổng 19 thẻ: 6 Phàm, 8 Linh, 5 Tiên. Thẻ Định Thân Thuật đã bỏ ở 0.157.0. Tác dụng của từng thẻ ở `boons.ts`. Cặp mạnh mới: Huyết Chú với Vạn Kiếm Giáng Thế. Cặp bị cấm mới: Pháp Thiên Tượng Địa với Tật Phong. Tỉ lệ gặp 30% và mức bù giữ nguyên. Phẩm Tiên vẫn không đổi được.
+- [x] 0.157.0: Thân Ngoại Hoá Thân tung cùng chiêu Q, E, R với 40% lực (`CloneArts.ts`); Hoán Vũ, Định Thân Thuật và Bát Hoang không nhân đôi.
+- [x] 0.157.1: chiêu Q cũng gọi Vạn Kiếm Giáng Thế (vẫn cách nhau ít nhất 5 giây); phân thân đứng xa gấp đôi để hai chiêu tách ra.
+- [x] 0.157.2: phân thân tự quay chém con gần nó nhất, vì đứng xa thì chém theo hướng người chơi hay hụt.
+- [x] 0.157.4: sửa theo review. Vạn Kiếm gọi lúc chiêu thật sự tung ra, kiếm lặp còn 50%; bỏ cặp mạnh Huyết Chú và Vạn Kiếm; Phệ Linh chặn mọi nguồn hồi máu, sát thương +35%; phân thân không ra ngoài sân; cháy độc của thẻ không kích hoạt thẻ khác.
+- [ ] Vẽ lại 10 icon bằng tranh (bản hiện tại là hình tạm), lời nhắc ở `.prompt/create-card-icons.md`.
+- [ ] Người dùng chơi thử. Đo cân bằng khi người dùng xác nhận.
+
 ## Chiêu mới đề xuất
 
 Chưa duyệt. Cách đánh của từng chiêu sẽ viết và bàn khi bắt đầu mục 4.

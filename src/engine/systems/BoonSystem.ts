@@ -1,6 +1,6 @@
 /**
  * @file Cơ Duyên trong một trận: tới mốc nào thì được chọn, bốc và đổi thẻ, giữ thẻ đã lấy và chạy tác dụng của chúng.
- * Phần đánh của thẻ Linh (vệt sét, kiếm khí, dư chấn, tàn hồn, nổ Linh Khí) ở BoonAttacks.ts.
+ * Phần đánh và hình của các thẻ còn lại (vệt sét, kiếm khí, tàn hồn, phân thân, mưa kiếm…) ở BoonAttacks.ts.
  * `RunFlow` mở bảng khi `isDue`. Tác dụng đi qua `CharacterController.perks` và nguồn `boons` của `StatSheet`;
  * phần quái mạnh lên giao cho `DifficultySystem`. Số liệu ở src/data/boons.ts.
  */
@@ -24,6 +24,8 @@ export interface BoonContext {
 type EffectOf<K extends BoonEffect['kind']> = Extract<BoonEffect, { kind: K }>;
 
 const NONE: readonly ActiveModifier[] = [];
+/** Chậm hơn mức này (đơn vị mỗi giây) thì tính là đứng yên. */
+const STILL_SPEED = 0.2;
 
 export class BoonSystem implements GameSystem {
   /** False thì bảng không tự mở theo thời gian của màn. Bài chơi thử dùng để đo riêng phần còn lại; không đặt lại theo ván. */
@@ -49,6 +51,10 @@ export class BoonSystem implements GameSystem {
   private furyModifiers = NONE;
   private furyTime = 0;
   private wasDashing = false;
+  private still: EffectOf<'stillPower'> | null = null;
+  private stillModifiers = NONE;
+  private stillTime = 0;
+  private isCharged = false;
   private rest: EffectOf<'restRegen'> | null = null;
   private quietTime = 0;
   private regenTime = 0;
@@ -168,7 +174,10 @@ export class BoonSystem implements GameSystem {
 
   /** Gỡ tác dụng của mọi thẻ đang giữ. */
   private clearEffects(): void {
-    this.fury = this.rest = null;
+    this.fury = this.rest = this.still = null;
+    this.stillModifiers = NONE;
+    this.stillTime = 0;
+    this.isCharged = false;
     this.lasting = NONE;
     this.context.player.setBodyScale(1);
     this.context.attacks.clearCards();
@@ -183,6 +192,7 @@ export class BoonSystem implements GameSystem {
   update(dt: number, { canFight }: FrameContext): void {
     if (!canFight) return;
     this.updateFury(dt);
+    this.updateStill(dt);
     this.updateRest(dt);
     this.updateChampion();
   }
@@ -210,8 +220,23 @@ export class BoonSystem implements GameSystem {
     }
   }
 
+  /** Đứng yên đủ lâu thì tụ được khí, nhúc nhích là mất. Bị đẩy lùi không tính là di chuyển. */
+  private updateStill(dt: number): void {
+    const { still } = this;
+    if (!still) return;
+    const { player, attacks } = this.context;
+    const isMoving = player.isDashing || player.heading.lengthSq() > STILL_SPEED ** 2;
+    this.stillTime = isMoving ? 0 : this.stillTime + dt;
+    const isCharged = this.stillTime >= still.seconds;
+    if (isCharged === this.isCharged) return;
+    this.isCharged = attacks.isCharged = isCharged;
+    this.syncStats();
+  }
+
   private syncStats(): void {
-    this.context.stats.set('boons', this.furyTime > 0 ? [...this.lasting, ...this.furyModifiers] : this.lasting);
+    const fury = this.furyTime > 0 ? this.furyModifiers : NONE;
+    const still = this.isCharged ? this.stillModifiers : NONE;
+    this.context.stats.set('boons', [...this.lasting, ...fury, ...still]);
   }
 
   private updateRest(dt: number): void {
@@ -240,6 +265,10 @@ export class BoonSystem implements GameSystem {
       case 'dashFury':
         this.fury = effect;
         this.furyModifiers = [{ stat: 'damage', multiply: 1 + effect.damage, from: id }];
+        break;
+      case 'stillPower':
+        this.still = effect;
+        this.stillModifiers = [{ stat: 'damage', multiply: 1 + effect.damage, from: id }];
         break;
       case 'lowHpGuard':
         perks.lowHpBelow = effect.below;
