@@ -257,7 +257,14 @@ export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
     skyColor: 0x5a4a52,
     sun: { color: 0xffc888, intensity: 3.1, from: [-9, 8, 5] },
     ambient: { sky: 0xc4c4dc, ground: 0x6a5a40, intensity: 1.4 },
-    ground: { floor: 'grass', medallion: 'stone', soil: 'dirt', hasPaths: true },
+    look: {
+      tint: [1.05, 1, 0.93],
+      shadow: { color: 0x142046, opacity: 0.42 },
+      clouds: { strength: 0.36, size: 12, speed: 0.7 },
+      grassRoot: 0.3,
+      moss: { color: 0x4d7a2c, amount: 0.55 },
+    },
+    ground: { medallion: 'stone', soil: 'dirt', hasPaths: true }, // tile.jpg là nền cỏ vẽ tay của Rừng gần thôn, làm sáng hơn
     motes: { color: 0xffd27a, count: 80, size: 0.24 },
     night: {
       skyColor: 0x18213a,
