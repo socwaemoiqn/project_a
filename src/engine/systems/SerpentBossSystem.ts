@@ -108,7 +108,7 @@ export class SerpentBossSystem implements GameSystem {
   }
 
   update(dt: number, { camera, isRunning }: FrameContext): void {
-    if (isRunning && !this.dragon && this.loading === 'IDLE' && ENEMIES[this.context.difficulty.boss].isSerpent) void this.load();
+    if (isRunning && !this.dragon && this.loading === 'IDLE' && this.context.difficulty.boss && ENEMIES[this.context.difficulty.boss].isSerpent) void this.load();
     const { boss, flight, dragon } = this;
     // Rồng đã đi thì trời vẫn còn quang dần.
     this.storm.update(dt, this.isExpected && this.dying === 0, boss?.specialPhase !== 'NONE' && boss?.special?.isUltimate === true);

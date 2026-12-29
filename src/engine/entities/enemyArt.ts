@@ -71,6 +71,48 @@ const AM_HON: EnemyArt = {
   },
 };
 
+/** Quỷ Hỏa và Thủy Linh mượn dáng Âm Hồn, đổi bảng màu và thêm phần trên đầu. */
+const recolor = (palette: Readonly<Record<string, string>>, rect: Rect): Rect => (x, y, w, h, color) => rect(x, y, w, h, palette[color] ?? color);
+
+/** Quỷ Hỏa: u hồn lửa cam, trên đầu bốc ba ngọn lửa. */
+const QUY_HOA: EnemyArt = {
+  w: 32,
+  h: 40,
+  foot: 39,
+  draw: (rect, frame) => {
+    const down: Rect = (x, y, w, h, color) => rect(x, y + 2, w, h, color);
+    AM_HON.draw(recolor({
+      '#7a45c9': '#e0561f', '#4d2790': '#98260f', '#a873f0': '#ff9a3a', '#8d57de': '#f0702a', '#5d33a8': '#b83a12',
+      '#c9a5ff': '#ffd27a', '#e4d0ff': '#ffe9a8', '#170c2e': '#2e0c06', '#7dffcf': '#fff27a',
+    }, down), frame);
+    for (const [x, height] of [[11, 3], [15, 5], [20, 4]] as const) {
+      const flick = (frame + x) % 2;
+      rect(x, 6 - height - flick, 3, height + flick, '#ff7a1a');
+      rect(x + 1, 7 - height, 1, height - 2, '#ffe07a');
+    }
+  },
+};
+
+/** Thủy Linh: linh thể nước xanh lam, có giọt nước lượn quanh. */
+const THUY_LINH: EnemyArt = {
+  w: 32,
+  h: 38,
+  foot: 37,
+  draw: (rect, frame) => {
+    AM_HON.draw(recolor({
+      '#7a45c9': '#2a7fc9', '#4d2790': '#144a86', '#a873f0': '#6fd0ff', '#8d57de': '#3c9ade', '#5d33a8': '#1d62a8',
+      '#c9a5ff': '#b8ecff', '#e4d0ff': '#e4faff', '#170c2e': '#062038', '#7dffcf': '#ffffff',
+    }, rect), frame);
+    const turn = (frame / FRAMES) * Math.PI * 2;
+    for (const offset of [0, Math.PI]) {
+      const x = Math.round(15 + Math.cos(turn + offset) * 11);
+      const y = Math.round(24 + Math.sin(turn + offset) * 4);
+      rect(x, y, 3, 3, '#6fd0ff');
+      rect(x + 1, y - 1, 1, 1, '#e4faff');
+    }
+  },
+};
+
 /** Màu của một con sói. Yêu Lang và Yêu Lang Vương dùng chung hình, khác bảng màu. */
 interface WolfColors {
   /** Chân và lông ở phía khuất. */
@@ -495,10 +537,83 @@ const TAM_MA: EnemyArt = {
   },
 };
 
+/** Màu của một người cầm kiếm trong sơn môn. */
+interface DiscipleColors { robe: string; robeDark: string; trim: string; sash: string; hair: string }
+
+/** Hình dự phòng của đệ tử ngoại môn và Triệu Khôi khi không tải được ảnh vẽ: người mặc đạo bào, búi tóc, cầm kiếm. */
+function drawDisciple(rect: Rect, frame: number, { robe, robeDark, trim, sash, hair }: DiscipleColors): void {
+  const turn = (frame / FRAMES) * Math.PI * 2;
+  const step = Math.round(Math.sin(turn) * 3);
+  const bob = Math.abs(Math.round(Math.cos(turn)));
+  rect(11 - step, 36, 4, 9, '#20222c');
+  rect(17 + step, 36, 4, 9, '#2c2f3c');
+  rect(10 - step, 43, 6, 2, '#14151c');
+  rect(17 + step, 43, 6, 2, '#14151c');
+  rect(9, 17 + bob, 15, 13, robe);
+  rect(8, 29 + bob, 17, 10, robe);
+  rect(8, 17 + bob, 5, 22, robeDark);
+  rect(16, 17 + bob, 3, 9, trim);
+  rect(9, 28 + bob, 15, 3, sash);
+  rect(12, 6 + bob, 10, 10, '#e8b98f');
+  rect(11, 4 + bob, 12, 5, hair);
+  rect(11, 8 + bob, 4, 8, hair);
+  rect(14, 1 + bob, 5, 4, hair);
+  rect(14, 4 + bob, 6, 1, trim);
+  rect(19, 10 + bob, 2, 2, '#1c1420');
+  // Tay cầm kiếm chúc xuống phía trước.
+  rect(19, 20 + bob, 6, 4, robe);
+  rect(24, 22 + bob, 3, 3, '#e8b98f');
+  rect(26, 23 + bob, 2, 4, '#6b4a28');
+  rect(28, 25 + bob, 9, 2, '#dfe8f4');
+  rect(35, 27 + bob, 5, 1, '#dfe8f4');
+}
+
+const DE_TU: EnemyArt = {
+  w: 42, h: 46, foot: 45,
+  draw: (rect, frame) => drawDisciple(rect, frame, { robe: '#7488a8', robeDark: '#55668a', trim: '#e8ecf4', sash: '#2c3348', hair: '#1f1a22' }),
+};
+
+const TRIEU_KHOI: EnemyArt = {
+  w: 42, h: 46, foot: 45, scale: 1.45,
+  draw: (rect, frame) => drawDisciple(rect, frame, { robe: '#34327a', robeDark: '#23214f', trim: '#c9a552', sash: '#8c2530', hair: '#15121a' }),
+};
+
+/** Khôi lỗi gỗ: khối gỗ ghép, đai sắt, bùa vàng trên trán, hai tay chuỳ. */
+const KHOI_LOI: EnemyArt = {
+  w: 40, h: 42, foot: 41,
+  draw: (rect, frame) => {
+    const step = Math.round(Math.sin((frame / FRAMES) * Math.PI * 2) * 2);
+    rect(12, 31 - Math.max(0, step), 6, 10, '#6a4526');
+    rect(22, 31 - Math.max(0, -step), 6, 10, '#7d5430');
+    rect(10, 16, 20, 16, '#9a6a3a');
+    rect(10, 16, 6, 16, '#74502c');
+    rect(10, 22, 20, 2, '#4a4a52');
+    rect(10, 29, 20, 2, '#4a4a52');
+    rect(13, 4, 14, 12, '#a8773f');
+    rect(13, 4, 4, 12, '#7d5430');
+    rect(18, 4, 5, 9, '#f0d060');
+    rect(20, 6, 1, 5, '#b03020');
+    rect(16, 11, 2, 2, '#ffcf40');
+    rect(24, 11, 2, 2, '#ffcf40');
+    rect(3, 18 + step, 7, 14, '#86592f');
+    rect(30, 18 - step, 7, 14, '#9a6a3a');
+    rect(2, 29 + step, 9, 6, '#5c3c20');
+    rect(29, 29 - step, 9, 6, '#6a4526');
+  },
+};
+
 const ART: Readonly<Record<EnemyId, EnemyArt>> = {
   am_hon: AM_HON, yeu_lang: YEU_LANG, thach_ma: THACH_MA, doc_chu: DOC_CHU, yeu_lang_vuong: YEU_LANG_VUONG, cuu_u_yeu_vuong: CUU_U_YEU_VUONG,
   thanh_moc_giao_long: THANH_MOC_GIAO_LONG,
   tam_ma: TAM_MA,
+  de_tu: DE_TU,
+  khoi_loi: KHOI_LOI,
+  quy_hoa: QUY_HOA,
+  thuy_linh: THUY_LINH,
+  // Hình dự phòng khi ảnh mượn không tải được.
+  no_khoi: KHOI_LOI,
+  phu_de_tu: DE_TU,
+  trieu_khoi: TRIEU_KHOI,
 };
 
 /** Hình riêng của tinh anh. Không có ở đây thì dùng hình của con gốc. */

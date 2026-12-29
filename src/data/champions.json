@@ -106,6 +106,31 @@
           "breakStun": 0.7
         }
       ]
+    },
+    "chap_phap": {
+      "base": "de_tu",
+      "size": 1.7,
+      "maxHp": 240,
+      "contactDamage": 13,
+      "specials": [
+        {
+          "kind": "bolt",
+          "isMajor": true,
+          "sound": "bloodShot",
+          "shake": 0.15,
+          "minRange": 0,
+          "windup": 0.9,
+          "count": 3,
+          "spread": 0.6,
+          "speed": 9,
+          "range": 13,
+          "bulletRadius": 0.28,
+          "damage": 13,
+          "knockback": 5,
+          "cooldown": 3,
+          "breakStun": 0.7
+        }
+      ]
     }
   }
 }

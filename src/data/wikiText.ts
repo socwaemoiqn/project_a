@@ -56,6 +56,9 @@ export interface WikiStrings {
   fiveText: string;
   maxLevel: string;
   minutes: string;
+  /** Thay `minutes` và `bossHeading` ở trận ngắn, ải không có boss mà kết bằng tinh anh cuối. */
+  minutesFinale: string;
+  finaleHeading: string;
   spoiler: string;
   spoilerShow: string;
   bossHeading: string;
@@ -158,6 +161,8 @@ export const WIKI_VI: WikiStrings = {
   fiveText: 'Học đủ kỹ năng thường của Kim, Mộc, Thủy, Hỏa, Thổ thì cứ {seconds} giây một trận năm cánh tự nổ quanh bạn, mỗi cánh một hệ. Bất Khuất Quyền thành Ngũ Hành Quyền: tầm rộng thêm {reach}%, để lại cả năm hiệu ứng.',
   maxLevel: 'Cấp tối đa',
   minutes: '{minutes} phút rồi gặp boss',
+  minutesFinale: '{minutes} phút rồi gặp tinh anh cuối',
+  finaleHeading: 'Tinh anh cuối ải',
   spoiler: 'Có tiết lộ nội dung',
   spoilerShow: 'Bấm để xem',
   bossHeading: 'Boss cuối ải',
@@ -267,6 +272,8 @@ export const WIKI_EN: WikiStrings = {
   fiveText: 'Learn normal skills of Metal, Wood, Water, Fire and Earth, and every {seconds} seconds a five-petal formation bursts around you, one element each. Unyielding Fist becomes the Five Elements Fist: {reach}% more reach, leaving all five effects.',
   maxLevel: 'Max level',
   minutes: '{minutes} minutes, then the boss',
+  minutesFinale: '{minutes} minutes, then the final champion',
+  finaleHeading: 'Final champion',
   spoiler: 'Contains spoilers',
   spoilerShow: 'Reveal',
   bossHeading: 'Stage boss',

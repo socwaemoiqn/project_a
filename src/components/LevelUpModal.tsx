@@ -1,6 +1,7 @@
 /**
  * @file Bảng chọn thẻ khi lên cấp, bằng chuột hoặc phím số, kèm nút đổi thẻ, bỏ qua và hàng kỹ năng, tu vi đang có.
  * Khung và thẻ dùng chung kiểu `.draft-*` với bảng Cơ Duyên (`BoonModal`).
+ * Ở cấp 1, bảng là phần thưởng mốc tu luyện lúc vào trận nên đổi tiêu đề.
  * Thẻ do `UpgradeSystem` bốc và gửi qua `levelup:change`. Game đứng yên cho tới khi bảng gửi `cmd:upgrade` hoặc `cmd:skip`.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -69,8 +70,8 @@ export function LevelUpModal({ bus, strings }: LevelUpModalProps) {
     <div className="draft-backdrop levelup-backdrop">
       <div ref={dialog} className="draft-panel jade-panel levelup" role="dialog" aria-modal="true" aria-labelledby="levelup-title" tabIndex={-1}>
         <JadeCorners />
-        <h1 id="levelup-title">{strings.levelUp}</h1>
-        <p className="draft-hint levelup-hint">{strings.level} {offer.level} · {strings.levelUpHint}{offer.remaining > 0 && ` · ${strings.cardsRemaining} ${offer.remaining}`}</p>
+        <h1 id="levelup-title">{offer.level === 1 ? strings.startCardTitle : strings.levelUp}</h1>
+        <p className="draft-hint levelup-hint">{offer.level === 1 ? strings.startCardHint : <>{strings.level} {offer.level} · {strings.levelUpHint}</>}{offer.remaining > 0 && ` · ${strings.cardsRemaining} ${offer.remaining}`}</p>
         {offer.unlocked.length > 0 && (
           <p className="levelup-unlocked">
             {strings.specialUnlocked}

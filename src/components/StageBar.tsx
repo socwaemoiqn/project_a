@@ -1,5 +1,5 @@
 /**
- * @file Thanh tiến trình của màn ở giữa mép trên: đợt, số yêu ma, đồng hồ, số đã diệt, Linh Thạch kiếm được, mức quái bù vì thẻ Cơ Duyên và mốc boss giáng lâm.
+ * @file Thanh tiến trình của màn ở giữa mép trên: đợt, số yêu ma, đồng hồ, số đã diệt, Linh Thạch kiếm được, mức quái bù vì thẻ Cơ Duyên và mốc boss giáng lâm (trận ngắn thì mốc tinh anh cuối).
  * Chỉ hiện trên máy có chuột; cảm ứng dùng `ProgressHUD`. Số liệu lấy từ `horde:change` và `telemetry`, thời lượng từ src/data/stages.ts.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -8,7 +8,7 @@ import { STAGES, type StageId } from '../data/stages';
 import type { EventBus } from '../engine/core/EventBus';
 import { BoonBadge } from './BoonBadge';
 import { formatTime } from './formatTime';
-import { BossIcon, StoneIcon } from './TitleAssets';
+import { BossIcon, ChampionIcon, StoneIcon } from './TitleAssets';
 import { TribulationBadge } from './TribulationBadge';
 
 interface StageBarProps {
@@ -30,7 +30,8 @@ export function StageBar({ bus, strings, stage }: StageBarProps) {
   const stoneText = useRef<HTMLElement>(null);
   const clock = useRef<HTMLSpanElement>(null);
   const track = useRef<HTMLDivElement>(null);
-  const seconds = STAGES[stage].durationMinutes * 60;
+  const { durationMinutes, boss, finale, isPractice } = STAGES[stage];
+  const seconds = durationMinutes * 60;
 
   useEffect(() => {
     const subscriptions = [
@@ -56,7 +57,7 @@ export function StageBar({ bus, strings, stage }: StageBarProps) {
     <section className="stage-bar" aria-label={strings.stageProgress}>
       <TribulationBadge rank={tribulation} strings={strings} />
       <BoonBadge points={boonPoints} strings={strings} />
-      {!STAGES[stage].isPractice && <p className="stage-stones" title={strings.stones}><StoneIcon /><span className="visually-hidden">{strings.stones}</span><b ref={stoneText}>0</b></p>}
+      {!isPractice && <p className="stage-stones" title={strings.stones}><StoneIcon /><span className="visually-hidden">{strings.stones}</span><b ref={stoneText}>0</b></p>}
       <p className="stage-stat"><span>{strings.enemies}</span> <b ref={enemyText}>0</b></p>
       <p className="stage-clock" role="timer" aria-label={strings.time}><span ref={clock}>0:00</span></p>
       <p className="stage-stat"><span>{strings.kills}</span> <b ref={killText}>0</b></p>
@@ -66,8 +67,8 @@ export function StageBar({ bus, strings, stage }: StageBarProps) {
           <div className="stage-fill" />
           <span className="stage-head" />
         </div>
-        <span className="stage-boss" title={strings.bosses[STAGES[stage].boss].name}>
-          <BossIcon />
+        <span className="stage-boss" title={boss ? strings.bosses[boss].name : strings.champions[finale]}>
+          {boss ? <BossIcon /> : <ChampionIcon />}
         </span>
       </div>
     </section>

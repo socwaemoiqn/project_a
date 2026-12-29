@@ -22,12 +22,14 @@ import { GameTips } from './components/GameTips';
 import { BoonModal } from './components/BoonModal';
 import { LevelUpModal } from './components/LevelUpModal';
 import { PearlModal } from './components/PearlModal';
+import { PerkNotice } from './components/PerkNotice';
 import { LoadingScreen } from './components/LoadingScreen';
 import { MenuScreens } from './components/MenuScreens';
 import { PauseOverlay } from './components/PauseOverlay';
 import { ProgressHUD } from './components/ProgressHUD';
 import { SkillTitles } from './components/SkillTitles';
 import { StageBar } from './components/StageBar';
+import { StoryDialogue } from './components/StoryDialogue';
 import { VillageHUD } from './components/VillageHUD';
 import { VirtualJoystick } from './components/VirtualJoystick';
 import { useHudScale } from './components/useHudScale';
@@ -107,6 +109,8 @@ export function App() {
       <ChestModal bus={bus} strings={strings} />
       <PearlModal bus={bus} strings={strings} />
       <MenuScreens bus={bus} strings={strings} lang={lang} flow={flow} onFilm={(id, isReplay) => setFilm({ id, isReplay })} />
+      {!isInVillage && !isPlaying && <StoryDialogue bus={bus} strings={strings} lang={lang} />}
+      {(flow.phase === 'MENU' || isInVillage) && !film && <PerkNotice bus={bus} strings={strings} />}
       {film && <FilmPlayer key={film.id} bus={bus} strings={strings} lang={lang} {...film} hasArrived={film.id === 'prologue' || film.id === PEARL_FILM ? isInVillage : isPlaying} onEnd={closeFilm} />}
       {TestPanel && <Suspense fallback={null}><TestPanel bus={bus} /></Suspense>}
       {TrainerPanel && <Suspense fallback={null}><TrainerPanel bus={bus} isInMenu={flow.phase === 'MENU'} isAvailable={(flow.phase === 'MENU' || isInVillage) && !film} /></Suspense>}

@@ -176,7 +176,8 @@ export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
     },
     figure: 'assets/characters/vuong_lam_pham_nhan/figure.webp',
   },
-  // Chỉ số gốc của mọi skin phải giống hệt `phamNhan`. Khác nhau ở nội tại trong skins.ts.
+  // Skin chỉ khác `phamNhan` ở máu gốc (`maxHp`: Phàm Nhân 80, Bạch Bào 90, Hắc Bào 100, người dùng chốt ngày 2026-12-29),
+  // hình, màu và nội tại trong skins.ts. Mọi chỉ số khác phải giống hệt.
   bachBao: {
     id: 'bachBao',
     maxHp: 90,
@@ -201,7 +202,7 @@ export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
       scale: 2.4, // Người trong ô cao hơn Phàm Nhân (tính cả búi tóc), nên nhỏ lại một chút
     },
   },
-  // Skin của Phàm Nhân: mọi chỉ số ảnh hưởng tới cân bằng phải giống hệt `phamNhan`, chỉ khác hình và màu.
+  // Skin của Phàm Nhân: ngoài `maxHp`, mọi chỉ số ảnh hưởng tới cân bằng phải giống hệt `phamNhan`.
   hacBao: {
     id: 'hacBao',
     maxHp: 100,

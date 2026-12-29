@@ -1,5 +1,5 @@
 /**
- * @file Khung bên phải của trang Tu luyện: lời của Tư Đồ Nam, cảnh giới, phần chỉ số đang được cộng, ba kì của tầng đang xem kèm giá, và nút trả Linh Thạch.
+ * @file Khung bên phải của trang Tu luyện: lời của Tư Đồ Nam, cảnh giới, phần chỉ số đang được cộng, ba mốc đổi cách chơi (`PerkList`), ba kì của tầng đang xem kèm giá, và nút trả Linh Thạch.
  * Vừa nâng bậc (`raise`) thì hạt ngọc bay lên viên châu (`StoneFlight`), số phần trăm chạy và Tư Đồ Nam khen một câu; nhịp ở src/data/breakthrough.ts.
  * Nằm trong `CharacterDialog`, cạnh đường leo núi `RealmRoute`. Luật và giá do `Cultivation.ts` tính rồi gửi qua `cultivation:change`; việc trừ tiền ở `RunFlow.cultivate`.
  */
@@ -8,6 +8,7 @@ import { BREAKTHROUGH } from '../data/breakthrough';
 import { CULTIVATION, type CultivationPhase } from '../data/cultivation';
 import type { Strings } from '../data/locale';
 import type { EngineEvents } from '../engine/core/EventBus';
+import { PerkList } from './PerkList';
 import { StoneFlight } from './StoneFlight';
 import { StoneIcon } from './TitleAssets';
 import { formatChange } from './UpgradeCardBody';
@@ -104,6 +105,10 @@ export function CultivationPanel({ strings, state, shown, raise, onRaise, hasPea
           <dl className="stage-facts"><div><dt>{strings.cultivationBonus}</dt><dd data-tone="gain"><CountedChange value={bonus} isCounting={raise !== null} /></dd></div></dl>
           <div className="realm-bar" aria-hidden="true"><u style={{ transform: `scaleX(${bonus / steps[steps.length - 1].bonus})` }} /></div>
         </div>
+        <section>
+          <h3>{strings.perks.title}</h3>
+          <PerkList strings={strings} layer={layer} />
+        </section>
         <section>
           <h3>{strings.realmLayer.replace('{layer}', String(shown))}{shown % CULTIVATION.milestoneEvery === 0 && ` · ${strings.layerMilestone}`}</h3>
           <ul className="realm-steps">

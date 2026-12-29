@@ -3,6 +3,8 @@
 //   npm run sprites:poses -- yeu_lang_vuong   raw_sprites/yeu_lang_vuong_di.png và _ra_don.png     ra public/assets/enemies/yeu_lang_vuong.webp
 //   npm run sprites:poses -- cuu_u_yeu_vuong  raw_sprites/cuu_u_yeu_vuong_di.png, _noi_gian_di.png và bảng 4x4 cũ .webp   ra public/assets/enemies/cuu_u_yeu_vuong.webp
 //   npm run sprites:poses -- yeu_lang         raw_sprites/yeu_lang.png                             ra public/assets/enemies/yeu_lang.webp
+//   npm run sprites:poses -- de_tu|khoi_loi  raw_sprites/<tên>.png                                  ra public/assets/enemies/<tên>.webp
+//   npm run sprites:poses -- trieu_khoi       raw_sprites/trieu_khoi_di.png và _ra_don.png          ra public/assets/enemies/trieu_khoi.webp
 //   npm run sprites:poses -- huyet_lang_vuong raw_sprites/huyet_lang_vuong.png                     ra public/assets/enemies/huyet_lang_vuong.webp
 // Bảng nào lấy ô nào, theo thứ tự nào, khai báo ở RECIPES. Thứ tự đó là số khung trong NPCS (src/data/story.ts) và ENEMY_SPRITES
 // (src/data/enemySprites.ts), nên đổi thì sửa cả hai nơi. Prompt vẽ ảnh nằm trong .prompt/. Phần xử lý hình ở figure-art.mjs.
@@ -46,7 +48,29 @@ const wolf = (file, size, tone) => ({
   }],
 });
 
+/** Người đi bộ trên sàn (đệ tử, khôi lỗi, Triệu Khôi): khung thở lấy từ một dáng đứng. */
+const HUMAN_BREATH = { frames: 4, chest: 0.35, hem: 0.66, breath: 0.01, tail: { x: 0.3, length: 0.15, top: 0.1, bottom: 0.5, sway: [0.005, 0.008] } };
+
+/**
+ * Một ảnh 8 ô: bốn bước đi, thu mình, đâm, vận chiêu, choáng. Ra bảng 12 khung: đi 0-3, thở 4-7, rồi bốn dáng còn lại.
+ * `loose` cho kiếm lấn sang ô bên, `scale` thu người lại để mũi kiếm không ra khỏi ô xuất.
+ */
+const fighter = (file, size, scale) => ({
+  target: `enemies/${file}.webp`, ground: 0.03, pivot: 0.5, size,
+  pictures: [{ file, center: 0.5, scale, loose: true, frames: [...[1, 2, 3, 4].map((cell) => ({ cell })), { cell: 1, breath: HUMAN_BREATH }, ...[5, 6, 7, 8].map((cell) => ({ cell }))] }],
+});
+
 const RECIPES = {
+  de_tu: fighter('de_tu', 256, 0.72),
+  khoi_loi: fighter('khoi_loi', 256, 0.9),
+  // Đi 0-7, thở 8-11, rồi thu mình 12, đâm 13, gọi kiếm 14, chỉ kiếm 15, choáng 16, gầm 17, bỏ chạy 18.
+  trieu_khoi: {
+    target: 'enemies/trieu_khoi.webp', ground: 0.03, pivot: 0.5,
+    pictures: [
+      { file: 'trieu_khoi_di', center: 0.5, scale: 0.68, loose: true, frames: [1, 2, 3, 4, 5, 6, 7, 8].map((cell) => ({ cell })) },
+      { file: 'trieu_khoi_ra_don', center: 0.5, scale: 0.68, loose: true, frames: [{ cell: 1, breath: HUMAN_BREATH }, ...[2, 3, 4, 5, 6, 7, 8].map((cell) => ({ cell }))] },
+    ],
+  },
   yeu_lang: wolf('yeu_lang', 256, 'brightness(0.78) contrast(1.3) saturate(1.7)'),
   huyet_lang_vuong: wolf('huyet_lang_vuong', 384),
   cha: {
@@ -109,16 +133,17 @@ try {
 
 /** Chạy trong trình duyệt. Mọi ô của một ảnh chung tỉ lệ, tâm và mặt đất, nên người không trượt khi đổi khung. */
 async function buildSheet({ pictures, ground, pivot, cols, sourceRows, cell, tone }) {
-  const { load, createCanvas, cutFigures, breathe, graft } = window.figureArt;
+  const { load, createCanvas, cutFigures, cutLooseFigures, breathe, graft } = window.figureArt;
   const drawings = [];
-  for (const { image, center, scale, frames, source = {} } of pictures) {
-    const figures = cutFigures(await load(image), cols, source.rows ?? sourceRows, source.count);
+  for (const { image, center, scale, frames, loose, source = {} } of pictures) {
+    const figures = (loose ? cutLooseFigures : cutFigures)(await load(image), cols, source.rows ?? sourceRows, source.count);
     const bottom = Math.max(...figures.map(({ box }) => box.bottom));
     for (const { cell: number, breath, grafts = [] } of frames) {
       const figure = grafts.reduce((base, { cell: other, ...cut }) => graft(base, figures[other - 1], cut), figures[number - 1]);
-      const { canvas, box } = figure;
-      const ratio = (cell * scale) / canvas.width;
-      const x = cell * pivot - center * canvas.width * ratio;
+      // Hình cắt kiểu `loose` có thêm lề hai bên, nên tỉ lệ và tâm tính theo bề ngang ô gốc.
+      const { canvas, box, pad = 0, cellWidth = canvas.width } = figure;
+      const ratio = (cell * scale) / cellWidth;
+      const x = cell * pivot - (center * cellWidth + pad) * ratio;
       const y = cell * (1 - ground) - bottom * ratio;
       if (x + box.left * ratio < 1 || x + box.right * ratio > cell - 1 || y + box.top * ratio < 1) throw new Error(`Cell ${number} does not fit, lower the scale`);
       for (const drawing of breath ? breathe(figure, breath) : [canvas]) drawings.push({ drawing, x, y, w: canvas.width * ratio, h: canvas.height * ratio });

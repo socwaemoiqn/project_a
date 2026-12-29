@@ -114,9 +114,10 @@ export function WikiFoes({ strings, portraits }: { strings: Strings; portraits: 
   return (
     <Section id="foes" index={5} strings={strings}>
       {REAL_STAGES.map((stage) => {
-        const { difficulty, durationMinutes, maxLevel } = STAGES[stage];
+        const { difficulty, durationMinutes, maxLevel, boss } = STAGES[stage];
         const foes = listFoes(stage, strings);
-        const boss = foes.filter((foe) => foe.kind === 'boss');
+        // `listFoes` xếp con cuối ải ở cuối: boss, hoặc tinh anh cuối của trận ngắn.
+        const chief = foes[foes.length - 1];
         return (
           <Reveal key={stage}>
             <div className="wiki-stage">
@@ -125,14 +126,14 @@ export function WikiFoes({ strings, portraits }: { strings: Strings; portraits: 
                 <span className="wiki-stars" role="img" aria-label={`${strings.difficulty} ${difficulty}/${MAX_DIFFICULTY}`}>
                   {'★'.repeat(difficulty)}<i>{'★'.repeat(MAX_DIFFICULTY - difficulty)}</i>
                 </span>
-                <span>{wiki.minutes.replace('{minutes}', String(durationMinutes))} · {wiki.maxLevel} {maxLevel}</span>
+                <span>{(boss ? wiki.minutes : wiki.minutesFinale).replace('{minutes}', String(durationMinutes))} · {wiki.maxLevel} {maxLevel}</span>
               </header>
               <div className="wiki-foes">
-                {foes.filter((foe) => foe.kind !== 'boss').map((foe) => <FoeCard key={foe.key} foe={foe} strings={strings} portraits={portraits} />)}
+                {foes.slice(0, -1).map((foe) => <FoeCard key={foe.key} foe={foe} strings={strings} portraits={portraits} />)}
               </div>
-              <h4>{wiki.bossHeading}</h4>
+              <h4>{boss ? wiki.bossHeading : wiki.finaleHeading}</h4>
               <Spoiler strings={strings}>
-                {boss.map((foe) => <FoeCard key={foe.key} foe={foe} strings={strings} portraits={portraits} />)}
+                <FoeCard foe={chief} strings={strings} portraits={portraits} />
               </Spoiler>
               <h4>{strings.rewards}</h4>
               <ul className="wiki-list">

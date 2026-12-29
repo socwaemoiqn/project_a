@@ -1,6 +1,6 @@
 /**
  * @file Đường đi qua các ải của một chương trong bảng Chọn Ải. Chỗ đứng của từng ải tự chia theo số ải, nên thêm ải không phải khai báo gì.
- * Đoạn đã qua sáng vàng, ải nên đánh tiếp có huy hiệu "Tiếp theo" khi đang xem ải khác. `StageDialog` dùng nó, kiểu dáng ở các class `stage-route`, `stage-node` trong global.css.
+ * Ải đã thắng có hàng sao đánh giá. Đoạn đã qua sáng vàng, ải nên đánh tiếp có huy hiệu "Tiếp theo" khi đang xem ải khác. `StageDialog` dùng nó, kiểu dáng ở các class `stage-route`, `stage-node` trong global.css.
  */
 import type { CSSProperties } from 'react';
 import type { Strings } from '../data/locale';
@@ -8,6 +8,7 @@ import type { StageId } from '../data/stages';
 import type { SaveData } from '../engine/core/SaveStore';
 import { formatTime } from './formatTime';
 import { fastestWin, type StageState } from './stageInfo';
+import { StageStars, starsOf } from './StageStars';
 import { LockIcon } from './TitleAssets';
 
 interface StageRouteProps {
@@ -72,6 +73,7 @@ export function StageRoute({ strings, save, stages, shown, suggested, stateOf, o
                 <span className="stage-label">
                   <b>{strings.stages[id]}</b>
                   <small>{strings.stageStates[state]}{state === 'won' && best !== null && ` · ${formatTime(best)}`}</small>
+                  {state === 'won' && <StageStars count={starsOf(id, save)} strings={strings} />}
                 </span>
               </button>
             </li>

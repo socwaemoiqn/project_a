@@ -330,8 +330,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/cultivation.ts', 'src/engine/sandbox/RunFlow.ts', 'src/engine/core/deal.ts'],
   },
   'src/data/cultivation.ts': {
-    summary: 'Cảnh giới Ngưng Khí: 9 tầng, mỗi tầng ba kì, mỗi bậc tăng bao nhiêu và giá bao nhiêu Linh Thạch.',
-    tweaks: ['Mỗi bậc tăng bao nhiêu sát thương và máu: CULTIVATION.gain, tổng nên giữ ở 20%.', 'Giá: CULTIVATION.cost.', 'Bản lưu chỉ nhớ số bậc, nên đổi giá hoặc mức tăng không cần nâng cấp bản lưu.'],
+    summary: 'Cảnh giới Ngưng Khí: 9 tầng, mỗi tầng ba kì, mỗi bậc tăng bao nhiêu, giá bao nhiêu Linh Thạch, và ba mốc đổi cách chơi.',
+    tweaks: ['Mỗi bậc tăng bao nhiêu sát thương và máu: CULTIVATION.gain, tổng đang là 40%.', 'Giá: CULTIVATION.cost.', 'Mốc tầng 3, 6, 9 cho gì: CULTIVATION.perks.', 'Bản lưu chỉ nhớ số bậc, nên đổi giá hoặc mức tăng không cần nâng cấp bản lưu.'],
     related: ['src/engine/systems/Cultivation.ts', 'src/components/CultivationPanel.tsx', 'src/data/economy.ts'],
   },
   'src/data/breakthrough.ts': {
@@ -434,10 +434,35 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Tranh nào được tải: REGIONS trong regions.ts.'],
     related: ['src/components/WorldMap.tsx', 'src/components/MenuScreens.tsx', 'src/data/regions.ts'],
   },
+  'src/components/PerkNotice.tsx': {
+    summary: 'Bảng báo giữa màn hình khi tu luyện mở mốc đổi cách chơi, phải bấm mới đóng.',
+    tweaks: ['Chờ bao lâu sau khi nâng bậc mới hiện: RAISE_DELAY.', 'Chữ: perks trong locale.ts.'],
+    related: ['src/components/PerkList.tsx', 'src/data/cultivation.ts', 'src/App.tsx'],
+  },
+  'src/components/PerkList.tsx': {
+    summary: 'Danh sách mốc tu luyện, dùng ở trang Tu luyện và bảng báo mở mốc.',
+    tweaks: ['Hình dáng: .perk-list trong global.css.'],
+    related: ['src/components/PerkNotice.tsx', 'src/components/CultivationPanel.tsx'],
+  },
+  'src/components/StageStars.tsx': {
+    summary: 'Hàng ba ngôi sao đánh giá một ải.',
+    tweaks: ['Luật chấm sao ở RunFlow.closeRun, ngưỡng máu ở STAR_HP trong stages.ts.', 'Màu và cỡ: .stars trong global.css.'],
+    related: ['src/data/stages.ts', 'src/engine/sandbox/RunFlow.ts', 'src/components/StageRoute.tsx'],
+  },
+  'src/components/NextGoal.tsx': {
+    summary: 'Mục tiêu tu luyện gần nhất trên bảng tổng kết.',
+    tweaks: ['Câu chữ: goals trong locale.ts.'],
+    related: ['src/components/SummaryRewards.tsx', 'src/engine/systems/Cultivation.ts'],
+  },
   'src/components/StageRoute.tsx': {
     summary: 'Đường đi qua các ải của một chương trong bảng Chọn Ải: hình thoi từng ải, dấu đã thắng, ổ khoá, huy hiệu "Tiếp theo" ở ải nên đánh tiếp khi đang xem ải khác.',
     tweaks: ['Đường đi dốc và lượn bao nhiêu: ROUTE.', 'Màu và cỡ hình thoi: .stage-node trong global.css (bảng Nhân vật dùng chung).', 'Huy hiệu Tiếp theo: .stage-next trong global.css, chữ ở nextUp trong locale.ts.'],
     related: ['src/components/StageDialog.tsx', 'src/components/stageInfo.ts', 'src/styles/global.css'],
+  },
+  'src/components/StoryDialogue.tsx': {
+    summary: 'Khung thoại ngoài thôn: đoạn trước khi vào ải và đoạn sau khi thắng.',
+    tweaks: ['Ải nào nói gì: STAGE_STORY và DIALOGUES trong story.ts.'],
+    related: ['src/components/DialogueBox.tsx', 'src/data/story.ts', 'src/engine/sandbox/StoryFlow.ts', 'src/App.tsx'],
   },
   'src/components/stageInfo.ts': {
     summary: 'Suy ra thông tin của một map từ dữ liệu: danh sách quái, phần thưởng, đã thắng chưa, ải kế tiếp.',
@@ -1782,7 +1807,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Bóng của cây, đá, cột đậm bao nhiêu: SHADOW_OPACITY. Đổi hướng nắng thì phải bake lại shadow.jpg.',
       'Sàn loang đậm nhạt bao nhiêu: TINT_STRENGTH. Hoạ tiết đất ngoài sân: paintSoil, SOIL_SIZE.',
       'Hậu sơn: cột, trúc, đá sửa trong scripts/blender/props.py, nhà cửa trong buildings.py; ô sàn và trận đồ trong scripts/blender/floor.py, rồi xuất lại bằng Blender.',
-      'Rừng gần thôn: scripts/blender/forest.py. Thôn: village.py. Linh Mạch Cổ Đàm: spring.py. Cây và đá dùng chung cho cả ba: nature.py.',
+      'Rừng gần thôn: scripts/blender/forest.py. Sơn môn: gate.py. Thôn: village.py. Linh Mạch Cổ Đàm: spring.py. Cây và đá dùng chung cho cả ba: nature.py.',
       'Đứng sau thứ gì thì vẫn thấy bóng nhân vật: COVER_PARTS.',
     ],
     related: ['src/engine/sandbox/ArenaBuilder.ts'],

@@ -601,6 +601,7 @@ export class SandboxEngine {
       bus.on('cmd:talk', () => this.story.talk()),
       bus.on('cmd:village-panel', ({ isOpen }) => this.story.setPanelOpen(isOpen)),
       bus.on('cmd:cultivate', () => this.run.cultivate()),
+      bus.on('cmd:perks-seen', ({ ids }) => this.run.markPerksSeen(ids)),
       bus.on('cmd:herb-fuse', ({ grade }) => this.run.fuseHerb(grade)),
       bus.on('cmd:pill-buy', () => this.run.buyPill()),
       bus.on('cmd:dialogue-end', () => this.story.endDialogue()),
@@ -806,7 +807,7 @@ export class SandboxEngine {
 
   /** Màu trời, sương và ánh sáng của sân, theo ngày hoặc đêm. */
   private applyAtmosphere(definition: ArenaDefinition): void {
-    const night = definition.night && this.isNight ? definition.night : null;
+    const night = definition.night && (definition.isAlwaysNight || this.isNight) ? definition.night : null;
     const { skyColor, sun, ambient } = night ?? definition;
     this.arena.setNight(night);
     this.rain.reset();
@@ -874,8 +875,8 @@ export class SandboxEngine {
   /** Nối các sự kiện của ván với những hệ thống cần phản ứng. Âm thanh và hình ảnh nằm ở `runFeedback`. */
   private connectRunEvents(): void {
     const { events, bus, run, audio } = this;
-    events.on('enemy:killed', ({ isBoss }) => {
-      if (isBoss) run.finish('VICTORY');
+    events.on('enemy:killed', ({ isBoss, isFinale }) => {
+      if (isBoss || isFinale) run.finish('VICTORY');
     });
     events.on('wave:started', () => this.emitHorde());
     events.on('horde:restarted', () => {
@@ -889,7 +890,10 @@ export class SandboxEngine {
       this.emitHorde();
     });
     events.on('champion:appeared', (id) => bus.emit('champion:appeared', { id }));
-    events.on('boss:due', () => this.boss.summon(this.difficulty.boss));
+    events.on('boss:due', () => {
+      const { boss } = this.difficulty;
+      if (boss) this.boss.summon(boss); // Trận ngắn thì `ChampionSystem` lo tinh anh cuối.
+    });
     events.on('boss:warned', (id) => bus.emit('boss:warning', { id }));
     events.on('boss:appeared', (boss) => {
       this.emitBoss(boss);

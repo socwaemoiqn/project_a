@@ -1,5 +1,6 @@
 /**
  * @file Thả tinh anh theo lịch của màn, ngoài tầm nhìn như mọi con quái khác.
+ * Trận ngắn thì hết giờ còn thả thêm tinh anh cuối (`finale`), đánh dấu `Enemy.isFinale`.
  * Lịch ở `champions` trong stages.ts, số liệu ở champions.json. Đánh, trúng đòn và chết đi qua các hệ thống chung; rương thuộc về `ChestSystem`.
  */
 import * as THREE from 'three';
@@ -25,11 +26,17 @@ export class ChampionSystem implements GameSystem {
   /** Các con đã tới lượt mà chưa có chỗ trên sân. */
   private readonly waiting: ChampionId[] = [];
   private summoned = 0;
+  /** Tinh anh cuối đang chờ chỗ trên sân. */
+  private finale: ChampionId | null = null;
   private readonly point = new THREE.Vector3();
 
   constructor(private readonly context: ChampionContext) {
-    // Boss ra sớm bằng nút Debug thì bỏ những con chưa tới lượt.
-    context.events.on('boss:due', () => { this.next = Infinity; });
+    // Hết giờ (hoặc boss ra sớm bằng nút Debug) thì bỏ những con chưa tới lượt, và trận ngắn thì tới lượt tinh anh cuối.
+    context.events.on('boss:due', () => {
+      this.next = Infinity;
+      this.finale = context.difficulty.finale ?? null;
+      if (this.finale) this.waiting.push(this.finale);
+    });
   }
 
   /** Gọi ngay một con, lần lượt từng loại, dùng để thử. */
@@ -39,12 +46,13 @@ export class ChampionSystem implements GameSystem {
 
   /** Thẻ Cơ Duyên đủ điểm thì thêm một con ngoài lịch: con cuối trong lịch của màn. */
   summonExtra(): void {
-    const { champions } = this.context.difficulty;
-    this.waiting.push(champions.length > 0 ? champions[champions.length - 1].id : CHAMPION_IDS[0]);
+    const { champions, finale } = this.context.difficulty;
+    this.waiting.push(champions.at(-1)?.id ?? finale ?? CHAMPION_IDS[0]);
   }
 
   reset(): void {
     this.next = this.summoned = this.waiting.length = 0;
+    this.finale = null;
   }
 
   update(_dt: number, { isRunning }: FrameContext): void {
@@ -64,6 +72,10 @@ export class ChampionSystem implements GameSystem {
     }
     spawner.findHiddenPoint(this.point);
     enemy.spawnChampion(id, this.point.x, this.point.z, difficulty.scaleFor('champion'));
+    if (id === this.finale) {
+      enemy.isFinale = true;
+      this.finale = null;
+    }
     events.emit('champion:appeared', id);
     return true;
   }

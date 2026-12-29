@@ -1,5 +1,5 @@
 /**
- * @file Chọn ô trong ảnh vẽ của quái theo việc nó đang làm: đi, lấy đà, lao, dậm đất, vận chiêu, choáng, gầm.
+ * @file Chọn ô trong ảnh vẽ của quái theo việc nó đang làm: đi, lấy đà, lao, dậm đất, vận chiêu, choáng, gầm, bỏ chạy.
  * `EnemyRenderer` gọi mỗi frame. Ô của từng dáng khai báo ở enemySprites.ts. Chỉ đọc `Enemy`.
  */
 import type { EnemySprite } from '../../data/enemySprites';
@@ -10,6 +10,7 @@ const REAR_FROM = 0.4;
 
 export function poseFrame(enemy: Enemy, { poses, enraged }: EnemySprite): number {
   const set = enemy.phaseIndex > 0 && enraged ? enraged : poses;
+  if (!enemy.isAlive && enemy.definition.flees && set.flee !== undefined) return set.flee;
   if (!enemy.isAlive || enemy.isStunned) return set.stun;
   if (enemy.isRoaring) return set.roar;
   if (enemy.isDropping) return set.cast;

@@ -151,6 +151,8 @@ Cách chia dưới đây do Claude tính lại cho 9 tầng, giữ tổng khoả
 
 Tầng 9 Hậu kì là điều kiện để được độ kiếp.
 
+**Cập nhật ngày 2026-12-29 (bản 0.146.0), người dùng chốt, thay bảng trên và mọi chỗ ghi 20% cho tu luyện:** số bậc và giá giữ nguyên, mỗi lần tăng gấp đôi (kì 1%, tầng 2%, mốc lớn 4%), tổng 40%. Ba mốc đổi cách chơi: tầng 3 thêm 1 lượt đổi thẻ, tầng 6 vào trận được chọn ngay 1 thẻ, tầng 9 tầm hút Linh Khí +50%.
+
 ### Độ kiếp và đột phá
 
 Người dùng nêu ý tưởng và đồng ý thiết kế này ngày 2026-12-26. Các con số chỉ là khởi điểm, chỉnh lại sau khi chơi thử.

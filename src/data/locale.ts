@@ -8,7 +8,7 @@ import type { CameraSettingKey } from './cameraConfig';
 import type { PresetId, TriggerAction } from './characterConfig';
 import type { ChampionId } from './champions';
 import type { ChestTierId } from './chests';
-import type { CultivationPhase } from './cultivation';
+import type { CultivationPerkId, CultivationPhase } from './cultivation';
 import type { StatGroupId, StatId } from './stats';
 import type { AfflictionKind, ElementWord, ReactionId } from './afflictions';
 import type { DamageElement } from './elements';
@@ -110,6 +110,24 @@ export interface Strings {
   /** `{layer}` là số tầng. */
   realmLayer: string;
   layerMilestone: string;
+  /** Ba mốc đổi cách chơi của tu luyện. `{layer}` là tầng mở mốc. */
+  perks: {
+    title: string;
+    noticeTitle: string;
+    noticeText: string;
+    layer: string;
+    confirm: string;
+    names: Record<CultivationPerkId, string>;
+    texts: Record<CultivationPerkId, string>;
+  };
+  /** Mục tiêu gần nhất trên bảng tổng kết. `{count}` là số Linh Thạch còn thiếu, `{name}` tên bậc, `{perk}` tên mốc. */
+  goals: { title: string; step: string; stepReady: string; perk: string; perkReady: string };
+  firstClear: string;
+  /** Đánh giá sao của ải; `rules` theo thứ tự 1, 2, 3 sao. */
+  stars: { title: string; label: string; best: string; rules: readonly [string, string, string] };
+  /** Bảng chọn thẻ lúc vào trận nhờ mốc tu luyện. */
+  startCardTitle: string;
+  startCardHint: string;
   layerDone: string;
   layerLocked: string;
   /** Cảnh giới kế tiếp ở đỉnh núi của trang Tu luyện, chưa mở. Điều kiện đầu tiên là xong cảnh giới này. */
@@ -215,6 +233,8 @@ export interface Strings {
   toMenu: string;
   victory: string;
   victoryText: string;
+  /** Thay `victoryText` khi boss không chết mà bỏ chạy. */
+  fledText: string;
   gameOver: string;
   gameOverText: string;
   /** Nhãn của đồng hồ màn, trong ván và ở bảng tổng kết. */
@@ -518,7 +538,7 @@ const vi: Strings = {
   tagline: 'Trụ vững trước bầy yêu ma, rồi diệt Yêu Vương.',
   start: 'Bắt đầu',
   continueGame: 'Tiếp tục',
-  films: { prologue: 'Phim mở đầu', thien_chau: 'Viên châu trong hang sói', co_dam: 'Linh Mạch Cổ Đàm' },
+  films: { prologue: 'Phim mở đầu', thien_chau: 'Viên châu trong hang sói', co_dam: 'Linh Mạch Cổ Đàm', ngoai_mon: 'Ngoại môn dậy sóng' },
   filmList: 'Hồi ký',
   prologueNext: 'Bấm để sang cảnh tiếp theo',
   prologueSkip: 'Bỏ qua phim',
@@ -574,7 +594,27 @@ const vi: Strings = {
   stonesMissing: 'Còn thiếu {count} Linh Thạch',
   cultivationDone: 'Ngưng Khí đã viên mãn',
   realmLayer: 'Tầng {layer}',
-  layerMilestone: 'tầng mốc, thưởng gấp đôi',
+  layerMilestone: 'tầng mốc',
+  perks: {
+    title: 'Mốc cảnh giới', noticeTitle: 'Mở mốc cảnh giới', noticeText: 'Tu vi tiến thêm, cách đánh của ngươi cũng đổi theo.', layer: 'Tầng {layer}', confirm: 'Đã hiểu',
+    names: { reroll: 'Thêm 1 lượt đổi thẻ', startCard: 'Vào trận chọn ngay 1 thẻ', magnet: 'Tầm hút Linh Khí +50%' },
+    texts: {
+      reroll: 'Mỗi trận có thêm một lượt đổi thẻ lên cấp.',
+      startCard: 'Vừa vào trận là được chọn một kỹ năng, không phải đợi lên cấp.',
+      magnet: 'Linh Khí bay về từ xa hơn hẳn.',
+    },
+  },
+  goals: {
+    title: 'Mục tiêu kế tiếp',
+    step: 'Còn {count} Linh Thạch để lên {name}',
+    stepReady: 'Đã đủ Linh Thạch lên {name}: về thôn bấm C',
+    perk: 'Mốc {name} ({perk}): còn {count} Linh Thạch',
+    perkReady: 'Đã đủ Linh Thạch tới mốc {name} ({perk})',
+  },
+  firstClear: 'Lần đầu thắng',
+  stars: { title: 'Đánh giá ải', label: '{count} trên 3 sao', best: 'Cao nhất', rules: ['Thắng ải', 'Thắng không dùng Thiên Nghịch Châu', 'Và còn trên 50% máu'] },
+  startCardTitle: 'Phần thưởng cảnh giới',
+  startCardHint: 'Chọn một thẻ trước khi giao chiến',
   layerDone: 'Tầng này đã xong',
   layerLocked: 'Cần xong Tầng {layer}',
   nextRealm: 'Trúc Cơ',
@@ -656,13 +696,23 @@ const vi: Strings = {
   practiceBag: 'Bộ riêng của ải Luyện tập. Chọn được cả kỹ năng chưa mở.',
   practiceOnly: 'Hiện chỉ dùng được ở ải Luyện tập',
   stageTexts: {
+    khao_hach: 'Sân trước chính điện Hằng Nhạc. Triệu Khôi đòi khảo hạch lại kẻ không linh căn.',
+    ngoai_mon: 'Triệu Khôi dồn người chặn đường lúc chiều tối. Hắn muốn thứ Vương Lâm giấu trong ngực áo.',
     rung_thon: 'Đường tới tiên môn đi qua cánh rừng cạnh thôn. Đêm nay bầy sói không tru, chúng đang chờ.',
+    duong_nui: 'Đường núi lên môn phái giăng đầy tơ nhện. Ba đêm nay không đệ tử nào dám đi tuần.',
+    loi_hau_son: 'Cổng phong ấn dẫn vào hậu sơn mở toang trong đêm. Đá gác cổng đang cựa mình.',
+    khe_linh_mach: 'Khe đá dẫn xuống đầm cổ. Yêu khí đang theo mạch nước chảy xuống, hồn yêu thú bám theo sau.',
     stage_1: 'Hậu sơn Hằng Nhạc phái bị phong từ lâu. Phong ấn đã nứt, yêu khí tràn ra khắp sân đá.',
     co_dam: 'Đầm nước cổ trong lòng Hậu sơn, nơi linh khí cả ngọn núi đổ về. Yêu khí đã ngấm xuống đáy, và thứ ngủ ở đó đang tỉnh.',
     trial: 'Ảo trận của môn phái. Yêu ma trong đây là giả, nhưng đòn đánh vẫn rất đau.',
   },
   stageLines: {
+    khao_hach: 'Triệu Khôi đặt lệ mới để làm khó người mới.',
+    ngoai_mon: 'Triệu Khôi ra tay cướp viên châu.',
     rung_thon: 'Đêm nay bầy sói không tru, chúng đang chờ.',
+    duong_nui: 'Ba đêm rồi không ai dám đi tuần đường núi.',
+    loi_hau_son: 'Cổng phong ấn mở toang giữa đêm.',
+    khe_linh_mach: 'Yêu khí theo khe đá chảy xuống đầm cổ.',
     stage_1: 'Phong ấn đã nứt, yêu khí tràn khắp sân đá.',
     co_dam: 'Yêu khí ngấm xuống đáy đầm, thứ ngủ ở đó đang tỉnh.',
     trial: 'Yêu ma là ảo ảnh, nhưng đòn đánh vẫn rất đau.',
@@ -677,28 +727,40 @@ const vi: Strings = {
   rewardStage: 'Mở khoá: {name}',
   foeKinds: { minion: 'Quái thường', champion: 'Tinh anh', boss: 'Boss' },
   minions: {
+    de_tu: { name: 'Đệ tử ngoại môn', text: 'Cầm kiếm áp sát rồi đâm lao tới.' },
+    khoi_loi: { name: 'Khôi lỗi gỗ', text: 'Chậm nhưng lì đòn, khó đẩy lùi.' },
     am_hon: { name: 'Âm Hồn', text: 'Yếu nhưng đông và nhanh. Đừng để bị vây.' },
     yeu_lang: { name: 'Yêu Lang', text: 'Lấy đà rồi lao thẳng. Né sang ngang là trượt.' },
     thach_ma: { name: 'Thạch Ma', text: 'Chậm và trâu, nhưng dậm đất rất đau.' },
     doc_chu: { name: 'Độc Chu', text: 'Đứng xa phun độc. Mỏng máu, áp sát là hạ được.' },
+    quy_hoa: { name: 'Quỷ Hỏa', text: 'Lơ lửng giữ khoảng cách, phun cầu lửa.' },
+    thuy_linh: { name: 'Thủy Linh', text: 'Đứng xa bắn thủy cầu đẩy lùi.' },
+    no_khoi: { name: 'Khôi lỗi nỏ', text: 'Giữ xa, bắn một mũi tên rất nhanh.' },
+    phu_de_tu: { name: 'Đệ tử phù lục', text: 'Đứng xa ném ba lá bùa xoè quạt.' },
   },
   championTexts: {
+    chap_phap: 'Đâm lao tới, rồi phóng ba luồng kiếm khí.',
     lang_vuong: 'Lao xa và mạnh hơn Yêu Lang thường.',
     thach_vuong: 'Dậm đất xong toả đạn thành vòng.',
     chu_vuong: 'Phun một lúc năm viên độc xoè rộng.',
     hon_vuong: 'Bắn đạn liên tục theo nhiều hướng.',
   },
   skipIntro: 'Nhấn hoặc chạm để bỏ qua',
-  stages: { rung_thon: 'Rừng gần thôn', stage_1: 'Hậu sơn', co_dam: 'Linh Mạch Cổ Đàm', trial: 'Luyện tập' },
+  stages: { rung_thon: 'Rừng gần thôn', duong_nui: 'Đường núi trong đêm', khao_hach: 'Khảo hạch sơn môn', ngoai_mon: 'Ngoại môn dậy sóng', loi_hau_son: 'Lối vào hậu sơn', khe_linh_mach: 'Khe Linh Mạch', stage_1: 'Hậu sơn', co_dam: 'Linh Mạch Cổ Đàm', trial: 'Luyện tập' },
   playAgain: 'Chơi lại',
   nextStage: 'Ải tiếp theo',
   toMenu: 'Về màn hình chính',
   victory: 'Chiến thắng',
   victoryText: '{name} đã bị tiêu diệt.',
+  fledText: '{name} đã bỏ chạy.',
   gameOver: 'Bại trận',
   gameOverText: 'Bạn đã ngã xuống trước bầy yêu ma.',
   time: 'Thời gian',
   bosses: {
+    trieu_khoi: {
+      name: 'Triệu Khôi', title: 'Sư huynh ngoại môn', text: 'Phóng phi kiếm, gọi mưa kiếm rồi đâm lao. Mất nửa máu thì dịch chuyển ra sau lưng.', quote: 'Giao viên châu ra, ta để ngươi lành lặn về thôn.', warning: 'Triệu Khôi Ra Tay!', enraged: 'Triệu Khôi Nổi Giận!',
+      lines: { enraged: 'Bảy năm của ta... không thể thua một tên gánh củi!', defeated: 'Đừng lên hậu sơn... thứ ở đó... đã tỉnh rồi.', victorious: 'Phàm nhân vẫn là phàm nhân.' },
+    },
     yeu_lang_vuong: { name: 'Yêu Lang Vương', title: 'Chúa tể rừng đêm', text: 'Lao và vồ rất nhanh. Mất nửa máu thì toả thêm đạn.', warning: 'Lang Vương Xuất Hiện!', enraged: 'Lang Vương Nổi Giận!' },
     cuu_u_yeu_vuong: { name: 'Cửu U Yêu Vương', title: 'Kẻ phá phong ấn Cửu U', text: 'Lao và toả đạn khắp sân, hai lần tung tuyệt kỹ khi cạn máu.', warning: 'Yêu Vương Giáng Lâm!', enraged: 'Yêu Vương Nổi Giận!', ultimate: 'Cửu U Diệt Thế!' },
     tam_ma: { name: 'Tâm Ma', title: 'Cái bóng trong lòng', quote: 'Ngươi trốn được trời... trốn được chính mình sao?', text: 'Tung chính chiêu của ngươi. Lao chém, dịch chuyển ra sau lưng mà chém, chém vòng quanh người, kiếm khí hình quạt và nổ dưới chân. Nửa máu thì gọi lôi kiếp, ra đòn dồn dập.', warning: 'Tâm Ma Hiện Thân!', enraged: 'Tâm Ma Cuồng Loạn!' },
@@ -740,7 +802,7 @@ const vi: Strings = {
     toxicBlast: 'Từ {stacks} tầng độc gặp Hỏa: nổ, gây ngay {seconds} giây độc lên cả đám.',
     shatter: 'Đóng băng hoặc từ {stacks} tầng lạnh gặp Thổ: vỡ băng, thêm {ratio}% sát thương.',
   },
-  champions: { lang_vuong: 'Huyết Lang Vương', thach_vuong: 'Thạch Ma Vương', chu_vuong: 'Độc Chu Vương', hon_vuong: 'U Hồn Vương' },
+  champions: { lang_vuong: 'Huyết Lang Vương', chap_phap: 'Đệ tử chấp pháp', thach_vuong: 'Thạch Ma Vương', chu_vuong: 'Độc Chu Vương', hon_vuong: 'U Hồn Vương' },
   championAppears: 'xuất hiện!',
   chestOpening: 'Đang mở rương...',
   chestTiers: { wood: 'Rương Gỗ', jade: 'Rương Ngọc', gold: 'Rương Kim' },
@@ -1059,7 +1121,7 @@ const en: Strings = {
   tagline: 'Survive the horde, then bring down the Demon King.',
   start: 'Start',
   continueGame: 'Continue',
-  films: { prologue: 'Opening film', thien_chau: 'The bead in the wolf den', co_dam: 'Ancient Spirit Pool' },
+  films: { prologue: 'Opening film', thien_chau: 'The bead in the wolf den', co_dam: 'Ancient Spirit Pool', ngoai_mon: 'Storm in the Outer Sect' },
   filmList: 'Memoirs',
   prologueNext: 'Press or tap for the next scene',
   prologueSkip: 'Skip the film',
@@ -1115,7 +1177,27 @@ const en: Strings = {
   stonesMissing: '{count} more Spirit Stones needed',
   cultivationDone: 'Qi Condensation is complete',
   realmLayer: 'Layer {layer}',
-  layerMilestone: 'milestone, double gain',
+  layerMilestone: 'milestone layer',
+  perks: {
+    title: 'Realm milestones', noticeTitle: 'Realm milestone reached', noticeText: 'Your cultivation has advanced, and so has the way you fight.', layer: 'Layer {layer}', confirm: 'Understood',
+    names: { reroll: '+1 card reroll', startCard: 'Pick a card as battle starts', magnet: '+50% Spirit Qi pickup range' },
+    texts: {
+      reroll: 'One extra level-up card reroll in every battle.',
+      startCard: 'Choose a skill the moment a battle begins, without waiting to level up.',
+      magnet: 'Spirit Qi flies to you from much farther away.',
+    },
+  },
+  goals: {
+    title: 'Next goal',
+    step: '{count} more Spirit Stones to reach {name}',
+    stepReady: 'Enough Spirit Stones for {name}: press C in the village',
+    perk: 'Milestone {name} ({perk}): {count} Spirit Stones to go',
+    perkReady: 'Enough Spirit Stones to reach milestone {name} ({perk})',
+  },
+  firstClear: 'First victory',
+  stars: { title: 'Stage rating', label: '{count} of 3 stars', best: 'Best', rules: ['Win the stage', 'Win without the Heaven-Defying Pearl', 'And keep over 50% HP'] },
+  startCardTitle: 'Realm reward',
+  startCardHint: 'Pick a card before the fight',
   layerDone: 'This layer is complete',
   layerLocked: 'Finish layer {layer} first',
   nextRealm: 'Foundation',
@@ -1197,13 +1279,23 @@ const en: Strings = {
   practiceBag: 'A separate set for the Training stage. Locked skills can be picked too.',
   practiceOnly: 'For now, only usable in Training',
   stageTexts: {
+    khao_hach: 'The court before the main hall of Heng Yue. Zhao Kui demands a second trial for the one with no spirit root.',
+    ngoai_mon: 'At dusk Zhao Kui gathers his men to block the way. He wants what Wang Lin keeps against his chest.',
     rung_thon: 'The road to the sect runs through the woods by the village. Tonight the wolves do not howl. They are waiting.',
+    duong_nui: 'Spider silk smothers the mountain road to the sect. For three nights no disciple has dared patrol it.',
+    loi_hau_son: 'The seal gate to the back mountain stands open in the night. The stones that guard it are stirring.',
+    khe_linh_mach: 'A rocky cleft leads down to the ancient pool. Demonic energy follows the water, and the souls of beasts follow it.',
     stage_1: 'The back mountain of the Heng Yue Sect was sealed long ago. The seal has cracked, and demonic energy floods the court.',
     co_dam: 'An ancient pool in the heart of the back mountain, where all its spirit energy gathers. Demonic energy has sunk to the bottom, and what sleeps there is waking.',
     trial: 'An illusion array of the sect. The demons here are not real, but their blows still hurt.',
   },
   stageLines: {
+    khao_hach: 'Zhao Kui makes up a rule to break the newcomer.',
+    ngoai_mon: 'Zhao Kui comes for the bead.',
     rung_thon: 'Tonight the wolves do not howl. They are waiting.',
+    duong_nui: 'Three nights, and no one dares patrol the mountain road.',
+    loi_hau_son: 'The seal gate stands open in the dead of night.',
+    khe_linh_mach: 'Demonic energy seeps down the cleft into the ancient pool.',
     stage_1: 'The seal has cracked, and demonic energy floods the court.',
     co_dam: 'Demonic energy has sunk into the pool, and what sleeps there is waking.',
     trial: 'The demons are illusions, but their blows still hurt.',
@@ -1218,28 +1310,40 @@ const en: Strings = {
   rewardStage: 'Unlocks: {name}',
   foeKinds: { minion: 'Common demon', champion: 'Champion', boss: 'Boss' },
   minions: {
+    de_tu: { name: 'Outer Disciple', text: 'Closes in with a sword, then lunges.' },
+    khoi_loi: { name: 'Wooden Puppet', text: 'Slow but tough and hard to push back.' },
     am_hon: { name: 'Wraith', text: 'Weak, but fast and many. Do not get surrounded.' },
     yeu_lang: { name: 'Demon Wolf', text: 'Winds up, then charges straight. Sidestep it.' },
     thach_ma: { name: 'Stone Fiend', text: 'Slow and tough, with a very painful ground slam.' },
     doc_chu: { name: 'Venom Spider', text: 'Spits venom from afar. Fragile once you get close.' },
+    quy_hoa: { name: 'Ghost Fire', text: 'Hovers at a distance and spits fireballs.' },
+    thuy_linh: { name: 'Water Wisp', text: 'Shoots water orbs that push you back.' },
+    no_khoi: { name: 'Crossbow Puppet', text: 'Keeps away and fires one very fast bolt.' },
+    phu_de_tu: { name: 'Talisman Disciple', text: 'Throws a fan of three talismans from afar.' },
   },
   championTexts: {
+    chap_phap: 'Lunges, then throws three blades of sword qi.',
     lang_vuong: 'Charges farther and harder than a Demon Wolf.',
     thach_vuong: 'Slams the ground and throws out a ring of shots.',
     chu_vuong: 'Spits five venom shots in a wide fan.',
     hon_vuong: 'Keeps firing shots in many directions.',
   },
   skipIntro: 'Press or tap to skip',
-  stages: { rung_thon: 'Village Woods', stage_1: 'Back Mountain', co_dam: 'Ancient Spirit Pool', trial: 'Training' },
+  stages: { rung_thon: 'Village Woods', duong_nui: 'Mountain Road by Night', khao_hach: 'Trial at the Sect Gate', ngoai_mon: 'Storm in the Outer Sect', loi_hau_son: 'Gate of the Back Mountain', khe_linh_mach: 'Spirit Vein Cleft', stage_1: 'Back Mountain', co_dam: 'Ancient Spirit Pool', trial: 'Training' },
   playAgain: 'Play again',
   nextStage: 'Next stage',
   toMenu: 'Main menu',
   victory: 'Victory',
   victoryText: '{name} has fallen.',
+  fledText: '{name} has fled.',
   gameOver: 'Defeated',
   gameOverText: 'You fell before the horde.',
   time: 'Time',
   bosses: {
+    trieu_khoi: {
+      name: 'Zhao Kui', title: 'Senior outer disciple', text: 'Throws flying swords, rains blades and lunges. Below half health he appears behind you.', quote: 'Hand over the bead and you may walk home in one piece.', warning: 'Zhao Kui strikes!', enraged: 'Zhao Kui is enraged!',
+      lines: { enraged: 'Seven years of mine... will not lose to a wood hauler!', defeated: 'Do not go up the back mountain... the thing there... is awake.', victorious: 'A mortal is still a mortal.' },
+    },
     yeu_lang_vuong: { name: 'Demon Wolf King', title: 'Lord of the Night Woods', text: 'Pounces fast. Adds rings of shots at half health.', warning: 'The Wolf King appears!', enraged: 'The Wolf King is enraged!' },
     cuu_u_yeu_vuong: { name: 'Nine Nether Demon King', title: 'Breaker of the Nether Seal', text: 'Charges and floods the arena with shots. Unleashes an ultimate twice when hurt.', warning: 'The Demon King descends!', enraged: 'The Demon King is enraged!', ultimate: 'Nine Nether Cataclysm!' },
     tam_ma: { name: 'Inner Demon', title: 'The Shadow Within', quote: 'You may hide from heaven... but from yourself?', text: 'Casts your own skills. Charging slash, a blink behind you, spinning slash, a fan of sword qi and blasts underfoot. Below half health it calls down lightning and strikes faster.', warning: 'The Inner Demon appears!', enraged: 'The Inner Demon rages!' },
@@ -1281,7 +1385,7 @@ const en: Strings = {
     toxicBlast: '{stacks}+ poison stacks meet Fire: explodes for {seconds} s of poison to all nearby.',
     shatter: 'Frozen or {stacks}+ chill stacks meet Earth: shatters for {ratio}% extra damage.',
   },
-  champions: { lang_vuong: 'Blood Wolf King', thach_vuong: 'Stone Fiend King', chu_vuong: 'Venom Spider King', hon_vuong: 'Wraith King' },
+  champions: { lang_vuong: 'Blood Wolf King', chap_phap: 'Enforcer Disciple', thach_vuong: 'Stone Fiend King', chu_vuong: 'Venom Spider King', hon_vuong: 'Wraith King' },
   championAppears: 'appears!',
   chestOpening: 'Opening the chest...',
   chestTiers: { wood: 'Wooden Chest', jade: 'Jade Chest', gold: 'Golden Chest' },

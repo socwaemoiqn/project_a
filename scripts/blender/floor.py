@@ -1,12 +1,15 @@
 """Dựng mặt sàn đá thật rồi chụp thẳng từ trên xuống thành texture. Tham số: tile (ô sàn lặp được) hoặc medallion (trận đồ), thư mục ra, cỡ ảnh, số mẫu.
-Dùng cho sân Hậu sơn: phiến đá ngọc, rêu, cỏ và lá rụng nằm theo kẽ đá."""
+Dùng cho sân Hậu sơn: phiến đá ngọc, rêu, cỏ và lá rụng nằm theo kẽ đá.
+Thêm cờ --son-mon trước tham số đầu thì ra sân Sơn môn: đá xám ấm, ít rêu, không lá rụng."""
 import bpy, sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 MODE=sys.argv[-4]; out,size,samples=os.path.abspath(sys.argv[-3]),int(sys.argv[-2]),int(sys.argv[-1]); clear(); R=random.Random(11)
+GATE='--son-mon' in sys.argv
 T=11; H=5.5 if MODE=='tile' else 3.3; S=Mesh(); G=Mesh()
-K=3*H; G.poly([(-K,0,K),(K,0,K),(K,0,-K),(-K,0,-K)], lin('#2f4a33'))
+K=3*H; G.poly([(-K,0,K),(K,0,K),(K,0,-K),(-K,0,-K)], lin('#4a4a40' if GATE else '#2f4a33'))
 shades=['#4a665c','#435e55','#506c61','#475f5a','#546a5c','#5b6b55','#66705a']
+if GATE: shades=['#8b897c','#807f74','#959184','#86857a','#9a9588','#7d7b70','#8f8b7d']
 def slab(p,col,h):
     """Phiến đá lồi có mép vát. p theo (x,z)."""
     cx=sum(a for a,_ in p)/len(p); cz=sum(b for _,b in p)/len(p)
@@ -90,7 +93,7 @@ def blades(x,z):
 def leaf(x,z):
     a=Q.uniform(0,6.28); l=Q.uniform(.12,.2); u,v=math.cos(a),math.sin(a)
     P.poly([(x-u*l,.34,z-v*l),(x+v*l*.28,.34,z-u*l*.28),(x+u*l,.34,z+v*l),(x-v*l*.28,.34,z+u*l*.28)][::-1],Q.choice(FALLEN))
-for draw,n in ((mossy,24 if MODE=='tile' else 16),(blades,34 if MODE=='tile' else 18),(leaf,14 if MODE=='tile' else 8)):
+for draw,n in ((mossy,(6 if GATE else 24) if MODE=='tile' else 16),(blades,34 if MODE=='tile' else 18),(leaf,0 if GATE else 14 if MODE=='tile' else 8)):
     for _ in range(n): place(draw)
 P.make('cover',material('cover',.12,None,T if MODE=='tile' else 0))
 S.make('slabs',material('stone',.16,lin('#4a7038'),T if MODE=='tile' else 0)); G.make('soil',material('soil',.25,None,T if MODE=='tile' else 0))

@@ -4,6 +4,60 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.147.2 - 2026-12-29 16:26 - Sửa Cẩm Nang và bảng tổng kết của ải ngắn
+
+- [Sửa lỗi] Cẩm Nang: ải không có boss giờ hiện tinh anh cuối, không còn mục Boss trống.
+- [Sửa lỗi] Thắng ải không có boss sau khi dùng Thiên Nghịch Châu không còn báo boss không rơi linh dược.
+
+## 0.147.1 - 2026-12-29 16:01 - Ghi quy tắc hình đòn của quái và máu gốc của skin
+
+- [Tài liệu] Đòn của quái nhỏ phải có hình và hiệu ứng riêng (CLAUDE.md, skill add-game-content).
+- [Công cụ dev] Bài chơi thử skin theo quy tắc mới: máu gốc mỗi skin khác nhau.
+
+## 0.147.0 - 2026-12-29 15:43 - Ải sau mạnh hơn rõ, thêm quái đánh xa
+
+- [Cân bằng] Mỗi ải của Chương 1 mạnh hơn hẳn ải trước: quái trâu và đau hơn theo thứ tự ải.
+- [Cân bằng] Khe linh mạch và Linh Mạch Cổ Đàm dài 8 phút, cấp tối đa 25; thưởng thắng lần đầu tăng theo.
+- [Tính năng] Bốn quái đánh xa mới: Quỷ Hỏa, Thủy Linh, Khôi lỗi nỏ, Đệ tử phù lục. Lối vào hậu sơn thêm Độc Chu, Khe linh mạch thêm Thạch Ma.
+
+## 0.146.0 - 2026-12-29 15:20 - Tu luyện mạnh hơn có mốc, sao ải, thưởng lần đầu
+
+- [Cân bằng] XP cần để lên cấp giảm 10%.
+- [Cân bằng] Mỗi bậc tu luyện cộng gấp đôi, cả cảnh giới thành 40% sát thương và máu; số bậc và giá giữ nguyên.
+- [Tính năng] Tu luyện tới tầng 3 được thêm 1 lượt đổi thẻ, tầng 6 vào trận được chọn ngay 1 thẻ, tầng 9 tăng 50% tầm hút Linh Khí. Mở mốc có bảng báo phải bấm mới đóng.
+- [Tính năng] Thắng ải lần đầu được thưởng thêm Linh Thạch.
+- [Tính năng] Mỗi ải có đánh giá 3 sao, hiện ở bảng tổng kết và bảng Chọn Ải.
+- [Giao diện] Bảng tổng kết chỉ mục tiêu tu luyện gần nhất.
+- [Save] Ô lưu nhớ số sao mỗi ải và các mốc đã báo.
+
+## 0.145.2 - 2026-12-29 14:45 - Giọng đọc phim Ngoại môn
+
+- [Tính năng] Phim giới thiệu ải Ngoại môn dậy sóng có giọng đọc cho cả bốn cảnh.
+
+## 0.145.1 - 2026-12-29 14:25 - Hình vẽ cho đệ tử, khôi lỗi và Triệu Khôi
+
+- [Giao diện] Đệ tử ngoại môn, khôi lỗi gỗ và Triệu Khôi dùng ảnh vẽ thay hình pixel, có dáng đứng thở; Triệu Khôi có dáng bỏ chạy.
+- [Giao diện] Chân dung Đệ tử chấp sự, Đệ tử chấp pháp, Triệu Khôi và bốn tranh phim ải Ngoại môn.
+
+## 0.145.0 - 2026-12-29 13:45 - Khảo hạch sơn môn, Ngoại môn dậy sóng và boss Triệu Khôi
+
+- [Tính năng] Sân mới Sơn môn Hằng Nhạc, bản ban ngày và bản chiều tối.
+- [Tính năng] Ải Khảo hạch sơn môn: đánh khôi lỗi gỗ và đệ tử ngoại môn, hết giờ Đệ tử chấp pháp ra.
+- [Tính năng] Ải Ngoại môn dậy sóng: boss Triệu Khôi phóng phi kiếm, gọi mưa kiếm, đâm lao; mất nửa máu thì dịch chuyển ra sau lưng và toả vòng kiếm. Thua thì hắn bỏ chạy.
+- [Tính năng] Phim giới thiệu bốn cảnh cho ải Ngoại môn (hình tạm, chưa có giọng đọc) và lời thoại của hai ải.
+- [Save] Hai ải mới nằm giữa Đường núi và Lối vào hậu sơn; ô lưu đã mở Lối vào hậu sơn vẫn giữ nguyên.
+
+## 0.144.1 - 2026-12-29 13:25 - Nút bảng tổng kết luôn thấy được
+
+- [Sửa lỗi] Màn hình thấp: hai nút cuối bảng Chiến thắng và Thất bại không còn bị cắt, hàng nút ghim ở đáy bảng.
+
+## 0.144.0 - 2026-12-29 14:10 - Ba ải mới của Chương 1
+
+- [Tính năng] Thêm ải Đường núi trong đêm, Lối vào hậu sơn và Khe Linh Mạch: trận 5 phút, hết giờ tinh anh cuối ra, hạ nó là thắng.
+- [Tính năng] Mỗi ải mới có lời thoại trước trận, trong trận và sau khi thắng, mỗi đoạn một lần.
+- [Giao diện] Sân ban đêm cho Đường núi và Lối vào hậu sơn, sân trời sớm cho Khe Linh Mạch, mỗi sân bày vật khác.
+- [Save] Thứ tự mở ải đổi; ô lưu đã mở Hậu sơn hoặc Linh Mạch Cổ Đàm vẫn giữ nguyên.
+
 ## 0.143.3 - 2026-12-29 13:30 - Tế đàn và nhiệm vụ nhỏ
 
 - [Tính năng] Tế đàn: đứng trong vòng 3 giây để đổi 25% máu tối đa lấy 20% sát thương tới hết trận, có nhãn nhắc trên cầu máu.

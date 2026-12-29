@@ -17,10 +17,10 @@ import {
  * Số liệu từng con nằm trong `enemies.json`. File này khai báo ý nghĩa từng trường và khuôn để kiểm tra lúc nạp.
  */
 
-/** Mã của từng loại Yêu Ma, lấy từ `enemies.json`: Âm Hồn, Yêu Lang, Thạch Ma, Độc Chu, Yêu Lang Vương, Cửu U Yêu Vương, Thanh Mộc Giao Long và Tâm Ma. */
+/** Mã của từng loại Yêu Ma, lấy từ `enemies.json`: Âm Hồn, Yêu Lang, Thạch Ma, Độc Chu, Đệ tử ngoại môn, Khôi lỗi gỗ, Triệu Khôi, Yêu Lang Vương, Cửu U Yêu Vương, Thanh Mộc Giao Long và Tâm Ma. */
 export type EnemyId = keyof typeof raw.enemies;
 /** Boss không ra theo đợt mà do `BossSystem` thả, xem `STAGES`. */
-export type BossId = Extract<EnemyId, 'yeu_lang_vuong' | 'cuu_u_yeu_vuong' | 'thanh_moc_giao_long' | 'tam_ma'>;
+export type BossId = Extract<EnemyId, 'yeu_lang_vuong' | 'trieu_khoi' | 'cuu_u_yeu_vuong' | 'thanh_moc_giao_long' | 'tam_ma'>;
 /** Quái ra theo đợt. Màn nào có con nào thì khai báo ở `enemies` trong `STAGES`. */
 export type MinionId = Exclude<EnemyId, BossId>;
 
@@ -375,6 +375,8 @@ export interface EnemyDefinition {
    * bị đánh liên tục, vì kỹ năng thường đánh dày hơn thời gian khựng nên nếu không nó sẽ đứng im cả trận.
    */
   isSteadfast?: boolean;
+  /** Hạ gục thì không tan biến mà nhảy vọt đi mất, cho kẻ địch là người còn quay lại sau này. */
+  flees?: boolean;
   /** Thân dài bay lượn: `SerpentFlight` lái, trúng đòn trên cả thân, chỉ cái đầu gây sát thương khi chạm. Đường bay ở serpentDragon.ts. */
   isSerpent?: boolean;
   /** Thuộc hệ nào: quyết định bị hệ nào khắc và miễn nhiễm hệ nào, xem elements.ts. */
@@ -462,7 +464,7 @@ const ENEMY = object<EnemyDefinition>({
   maxHp: positive, moveSpeed: positive, keepDistance: optional(positive), patience: optional(positive), radius: positive, rank: oneOf(...(Object.keys(RANK_GROWTH) as EnemyRank[])),
   spawn: optional(object<NonNullable<EnemyDefinition['spawn']>>({ from: atLeastZero, share: positive })),
   contactDamage: atLeastZero, contactKnockback: atLeastZero, attackInterval: positive, knockbackResistance: ratio,
-  isSteadfast: optional(flag), isSerpent: optional(flag), elements: anyListOf(oneOf(...DAMAGE_ELEMENTS)), roar: optional(oneOf(...ROARS)), mass: positive, hover: atLeastZero, glow: ratio, animationFps: positive, color,
+  isSteadfast: optional(flag), isSerpent: optional(flag), flees: optional(flag), elements: anyListOf(oneOf(...DAMAGE_ELEMENTS)), roar: optional(oneOf(...ROARS)), mass: positive, hover: atLeastZero, glow: ratio, animationFps: positive, color,
   specials: optional(listOf(SPECIAL)), phases: optional(descendingBy('hpRatio', PHASE)),
 });
 
