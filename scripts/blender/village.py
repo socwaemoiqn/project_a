@@ -1,5 +1,6 @@
 """Thôn nhà Vương Lâm (thon_que trong src/data/arenas.ts), theo bố cục: quảng trường ở giữa, nhà cha ở tây bắc, chợ và lò rèn phía đông,
 cổng đá phong ấn ở đông bắc, ruộng và ao ở tây nam, xóm nhỏ ở đông nam, cổng thôn phía bắc.
+Cỏ hoa viền đường, sen trên ao và bóng chân vật.
 Tham số như forest.py: props <thư mục ra>; tile hoặc medallion <thư mục ra> <cỡ ảnh> <số mẫu>."""
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -328,6 +329,33 @@ for _ in range(70):
 for _ in range(1100):
     x,z=R.uniform(-43,43),R.uniform(-43,43)
     if max(abs(x),abs(z))>H+.6 and (abs(x)>2.6 or z>0): tuft(x,z,1.2)
+# Cỏ, hoa dại hai bên đường và trong sân nhà cha; sen trên ao. Đặt sau cùng nên mọi thứ ở trên không đổi chỗ
+FLOWERS=[c(h) for h in ('#f1ead2','#f0c94f','#e58fa6','#b9a4dd')]
+def flower(x,z):
+    tuft(x,z,.5); col=R.choice(FLOWERS)
+    for _ in range(R.randint(3,6)):
+        u,v,y,r=x+R.uniform(-.24,.24),z+R.uniform(-.24,.24),R.uniform(.12,.2),R.uniform(.055,.08); patch(GR,u,v,r,col,y,5,(1,1))
+def roadgap(x,z):
+    """Khoảng cách tới tim đường gần nhất, tính tới 4 đơn vị."""
+    return min((math.hypot(x-a,z-b) for i in range(-4,5) for j in range(-4,5) for a,b in cell[(int(x//1)+i,int(z//1)+j)]),default=9)
+def open_ground(x,z): return max(abs(x),abs(z))<H-.4 and grass(x,z)
+made=0
+while made<900:   # viền cỏ và hoa sát mép đường, từng đám
+    a,b=R.choice(WAY); t,d=R.uniform(0,6.28),R.uniform(1.6,3); x,z=a+math.cos(t)*d,b+math.sin(t)*d
+    if not open_ground(x,z) or roadgap(x,z)<1.75: continue
+    made+=1
+    if made%5==0: flower(x,z)
+    else: tuft(x,z,R.uniform(.55,.9))
+x0,x1,z0,z1=YARD
+for i in range(170):   # chân rào trong sân nhà cha
+    x,z=R.choice(((R.uniform(x0,x1),R.choice((z0+.35,z1-.35))),(R.choice((x0+.35,x1-.35)),R.uniform(z0,z1))))
+    if roadgap(x,z)>1.5: (flower if i%6==0 else lambda u,v:tuft(u,v,.7))(x,z)
+LOTUS=c('#f2b8cc')
+for i in range(7):
+    u=BRIDGE+R.choice((-1,1))*R.uniform(2.4,6.2); v=mid+R.uniform(-1.8,1.8); patch(PA,u,v,R.uniform(.3,.42),R.choice(GREEN),.1,9,(.92,1.04))
+    for k,(n,h,o) in enumerate(((7,.14,.3),(5,.22,.18))):
+        for j in range(n):
+            a=j*math.tau/n+k*.5; p,q=math.cos(a),math.sin(a); GR.poly([(u,.11,v),(u+p*o*.6-q*.07,.11+h*.55,v+q*o*.6+p*.07),(u+p*o,.11+h,v+q*o),(u+p*o*.6+q*.07,.11+h*.55,v+q*o*.6-p*.07)],tuple(m*(.85+.15*k) for m in LOTUS))
 TONES=[(k,col) for k,cols in (('thatch',STRAW),('plaster',[MUD]+[c(s[3]) for s in STALLS]),('wood',TIMBER+BARK),('dirt',EARTH+[SOIL]),('stone',GREY+[c('#4a5056'),c('#626a70')]),('leaf',GREEN)) for col in cols]
 def kind(name,q):
     """Vân bề mặt của một mặt. Mesh có nhiều loại thì đoán theo sắc màu, vì màu gốc chỉ bị nhân sáng tối."""
@@ -350,4 +378,4 @@ for s in (-1,1):
     for y in (.55,1.9): box(GA,s*1.2,y,-o+.1,2.35,.2,.1,TIMBER[0])
 box(GA,0,1.15,-o+.2,3.4,.24,.16,TIMBER[1])
 tag(GA,'wood')
-export_props(out,[(GA,'gate')]+tiles(((ST,'stone'),(WO,'wood'),(HO,'house'),(GL,'glow'),(WA,'water'),(PA,'path'),(CA,'canopy'),(LE,'leaves'),(GR,'grass'))),shade=(ST,WO,HO,CA,LE),SUN=(-9,8,5),mask=MASK)   # nắng chiều, phải bằng sun.from của thon_que
+export_props(out,[(GA,'gate')]+tiles(((ST,'stone'),(WO,'wood'),(HO,'house'),(GL,'glow'),(WA,'water'),(PA,'path'),(CA,'canopy'),(LE,'leaves'),(GR,'grass'))),shade=(ST,WO,HO,CA,LE),SUN=(-9,8,5),mask=MASK,contact=True)   # nắng chiều, phải bằng sun.from của thon_que

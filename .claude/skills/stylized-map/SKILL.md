@@ -20,7 +20,7 @@ Chỉ đổi phần nhìn. Không đổi `halfSize`, `pillars`, `buildings`, `pr
 | --- | --- |
 | `hau_son` | Đã làm. Sân lát đá có tường: không `fringe`; rêu, cỏ kẽ đá nằm trong `floor.py`; `look.moss.amount` để 0 |
 | `linh_mach` | Đã làm. Bệ đá giữa đầm: mép là nước, không `fringe`; rêu nằm trong `spring.py`; `look.moss.amount` để 0 |
-| `thon_que` | Rộng 64x64, có đường đất và nhà: phải đo lại tốc độ vẽ, giữ đường đất |
+| `thon_que` | Đã làm. Rộng 64x64, giữ đường đất, không `fringe`; nền cỏ dùng ảnh của `rung_thon` làm sáng hơn; xem cả ngày lẫn đêm; đếm tam giác bằng `renderer.info` |
 
 ## Năm bước
 

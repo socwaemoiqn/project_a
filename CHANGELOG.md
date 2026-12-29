@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.141.0 - 2026-12-29 10:20 - Thôn đẹp hơn
+
+- [Giao diện] Thôn: nền cỏ vẽ tay, bóng ngả lam và bóng mây trôi ban ngày, bóng chân nhà cửa và đồ vật, cỏ hoa dọc đường và chân rào, hoa sen trên ao, rêu trên đá. Đường đi và va chạm giữ nguyên.
+
 ## 0.140.0 - 2026-12-29 00:24 - Sự kiện giữa trận và né hoàn hảo
 
 - [Tính năng] Mỗi trận ở ba ải có hai sự kiện bất ngờ, có bảng nhỏ báo tên, luật, đồng hồ đếm và mũi tên chỉ hướng.
