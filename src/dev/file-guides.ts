@@ -1078,6 +1078,21 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Tốc độ, tầm bay và sức xuyên không nằm ở đây mà ở skills.json.'],
     related: ['src/engine/systems/skills/FlyingBehaviors.ts', 'src/engine/systems/EnemyBulletSystem.ts', 'src/data/skills.ts'],
   },
+  'src/engine/entities/moveArt.ts': {
+    summary: 'Pixel art của đòn quái con: đạn riêng (giọt nước, kiếm khí, mũi tên) và đồ vẽ kèm đòn (cầu lửa, lá bùa, chuỳ, đá, mảnh gỗ, tàn lửa).',
+    tweaks: ['Hình và màu: BULLET_ART, MOVE_SPRITES.', 'Đòn nào dùng hình nào: trường art trong enemies.json.'],
+    related: ['src/engine/entities/MoveEffects.ts', 'src/engine/systems/EnemyBulletSystem.ts'],
+  },
+  'src/engine/entities/MoveEffects.ts': {
+    summary: 'Vẽ hình kèm đòn của quái con: cầu lửa rơi, lá bùa bay xuống, chuỳ quay, mũi tên giương sẵn, đá và mảnh gỗ văng. Chỉ để nhìn.',
+    tweaks: ['Độ cao và độ lắc của lá bùa: DROP.', 'Mảnh văng nhanh, lâu, to nhỏ: DEBRIS.'],
+    related: ['src/engine/entities/moveArt.ts', 'src/engine/systems/enemySpecials.ts'],
+  },
+  'src/engine/systems/VenomPools.ts': {
+    summary: 'Vũng độc đọng trên sàn của Độc Chu: đứng trong vũng thì mất máu và dính độc.',
+    tweaks: ['Bán kính, độ lâu, sát thương ở đòn pool của doc_chu trong enemies.json; số vũng ở VENOM_POOL.', 'Hình vũng: POOL, màu COLOR, loang và tan: FADE.'],
+    related: ['src/engine/systems/enemySpecials.ts', 'src/data/enemies.ts'],
+  },
   'src/engine/entities/XPOrb.ts': {
     summary: 'Một viên Linh Khí: văng ra từ quái, nằm lấp lánh, lượn cong về người chơi và gộp XP.',
     tweaks: ['Văng ra bao lâu, cao bao nhiêu: POP_TIME, FIRST_HOP_HEIGHT, SECOND_HOP_HEIGHT.', 'Nhấp nhô khi nằm: BOB_HEIGHT, BOB_SPEED.', 'Ánh sao lóe bao lâu một lần: TWINKLE_GAP, TWINKLE_TIME.', 'Đường cong và tốc độ khi bay: XP_ORB trong upgrades.ts.', 'Màu và cỡ theo bậc: ORB_TIERS trong upgrades.ts.'],

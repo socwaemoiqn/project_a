@@ -62,6 +62,8 @@ export interface IncomingHit {
    * này giây; đỡ thường thì không mất máu.
    */
   crush?: number;
+  /** Đỡ không chặn được, như vũng dưới chân: chỉ đi khỏi hoặc lướt mới thoát. Trận đang dựng vẫn giữ nguyên, không tốn linh lực. */
+  isUnblockable?: boolean;
   /** Trúng mà không đỡ thì bị giữ chân chừng này giây: không đi và không lướt được, vẫn chém và đỡ được. */
   root?: number;
   /** Người chơi trúng mà không đỡ thì dính độc, xem `PLAYER_POISON`. */
@@ -510,7 +512,8 @@ export class CharacterController {
       return 'IGNORED';
     }
     const isArmored = this.isUnstoppable;
-    const isBlocked = !isArmored && this.animator.takeHit() === 'BLOCK_IMPACT';
+    const isThrough = hit.isUnblockable === true && this.animator.state === 'BLOCK';
+    const isBlocked = !isArmored && !isThrough && this.animator.takeHit() === 'BLOCK_IMPACT';
     const isPerfect = isBlocked && this.blockAge <= GUARD.perfectWindow;
     const result = isPerfect ? 'PERFECT_BLOCK' : isBlocked ? 'BLOCK_IMPACT' : 'HIT';
     const damage = (isPerfect ? 0 : isBlocked ? hit.damage * (1 - this.config.blockReduction) : hit.damage) * this.exposure;

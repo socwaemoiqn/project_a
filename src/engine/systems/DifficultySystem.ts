@@ -10,7 +10,7 @@ import type { ChampionId } from '../../data/champions';
 import {
   LEVEL_PACE, POWER_CURVE, PRESSURE, RANK_BOOST, RANK_GROWTH, THREAT, WAVE_RULES, type Curve, type EnemyRank,
 } from '../../data/difficulty';
-import { ENEMIES, ENEMY_IDS, HORDE, type BossId, type EnemyDefinition, type EnemyId, type MinionId } from '../../data/enemies';
+import { ENEMIES, ENEMY_IDS, HORDE, UPGRADED_ENEMIES, type BossId, type EnemyDefinition, type EnemyId, type MinionId } from '../../data/enemies';
 import type { StageDefinition } from '../../data/stages';
 import { championsOf, TIERS, type StageTier } from '../../data/tiers';
 
@@ -68,6 +68,13 @@ export class DifficultySystem {
 
   constructor(private stage: StageDefinition) {
     this.load(stage);
+  }
+
+  /** Định nghĩa cho một con sắp ra: ải bật `hasUpgradedMoves` thì dùng đòn mới. Gọi một lần cho mỗi con, vì `share` chọn ngẫu nhiên. */
+  definitionOf(id: EnemyId): EnemyDefinition {
+    const share = ENEMIES[id].upgrade?.share ?? 1;
+    const isUpgraded = this.stage.hasUpgradedMoves && (share >= 1 || Math.random() < share);
+    return (isUpgraded ? UPGRADED_ENEMIES : ENEMIES)[id];
   }
 
   get maxLevel(): number {

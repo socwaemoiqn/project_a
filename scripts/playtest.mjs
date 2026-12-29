@@ -3276,6 +3276,8 @@ test('Thanh Đằng Thuật: ngắm vào chỗ con trỏ, giữ chân 1,2 giây 
     const champion = enemies.acquire();
     champion.spawnChampion('lang_vuong', 4, -1.5, { hp: 1, damage: 1, speed: 1 });
     champion.dropTime = 0;
+    // Không cho tinh anh tự vồ ra khỏi vùng dây leo giữa lúc đang đếm tầng độc.
+    champion.specialCooldown = 30;
     champion.fullHp = champion.hp = 1000;
     rows.forEach((enemy) => { enemy.stunTime = 0; });
     // Con trỏ ở (4, 0), như bấm bằng chuột.
