@@ -30,6 +30,13 @@ Tám ải dùng bốn sân, để có nhiều trận mà không phải dựng t�
 
 Sư huynh ngoại môn, lén bóc trấn phù ở hậu sơn để hút linh khí tu luyện. Vì thế phong ấn nứt, Cửu U Yêu Vương thoát ra, rồi yêu khí làm Giao Long tỉnh giấc. Hắn muốn cướp viên châu, thua thì bỏ chạy, để dành cho chương sau. Phim 4 cảnh, cách đánh và lời thoại của ải 3, 4 ở [bản kịch bản đầy đủ](https://claude.ai/artifact/WkbuqGbg2WBiBuaX45L8C8).
 
+### Nâng cấp boss (duyệt ngày 2026-12-29)
+
+- [x] Đợt 1 (0.152.0): máu gốc 12000, sát thương tăng 50%, hình riêng cho đòn kiếm (`art: 'sword'`): phi kiếm, mưa kiếm cắm đất, vệt kiếm khi đâm lao.
+- [x] Đợt 2 (0.153.0): ba giai đoạn (66%, 33%), dịch chuyển chém hai nhát có tàn ảnh, Kiếm Trận (0.155.0 thay bằng Thất Tinh Kiếm Trận). Giai đoạn ba tạm thêm toả kiếm, chờ đợt 3.
+- [x] Đợt 3 (0.154.0): trấn phù nhập thể dưới 33% máu, Cự Kiếm Khai Sơn ba nhát để khe lửa rồi kiệt sức 2,5 giây, đạp kiếm ra sân và ngự kiếm bỏ chạy.
+- [x] Ảnh vẽ cho đợt 3 (0.154.1): 8 dáng nhập thể, phi kiếm, cự kiếm, trấn phù.
+
 ## Lời thoại ải ngắn (đợt 1)
 
 Mỗi đoạn chỉ một lần cho mỗi ô lưu. Câu trong trận không dừng trận. Chữ trong game ở `DIALOGUES` và `BATTLE_LINES` của `src/data/story.ts`.

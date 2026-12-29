@@ -240,6 +240,8 @@ export interface EngineEvents {
    */
   'boss:change': { id: BossId; maxHp: number; phase: number; isUltimate: boolean; phaseMarks: readonly number[]; elements: readonly DamageElement[] } | null;
   /** Một đòn vừa chạm vào con quái miễn nhiễm với hệ của nó. Nhiều nhất hai lần mỗi giây. */
+  /** Boss hô tên đòn giữa trận: câu `shout` trong `lines` của boss. */
+  'boss:shout': { id: BossId };
   'boss:immune': { element: DamageElement };
   /** Một con vừa bị hệ Thủy đóng băng, hoặc hai hệ vừa gặp nhau trên nó. `x`, `y` là chỗ trên đầu nó, tính như `skill:title`. Mỗi loại nhiều nhất bốn lần mỗi giây, và bỏ qua con ngoài khung hình. */
   'enemy:word': { word: ElementWord; x: number; y: number };

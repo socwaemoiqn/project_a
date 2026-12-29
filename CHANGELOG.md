@@ -4,28 +4,62 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
-## 0.152.2 - 2026-12-29 23:55 - Font tiêu đề mới và hàng thưởng đặc biệt
-
-- [Giao diện] Font tiêu đề của cả game đổi sang Noto Serif, dấu tiếng Việt rõ hơn.
-- [Giao diện] Trang Thử thách có hàng Phần thưởng đặc biệt riêng ở trên.
-
-## 0.152.1 - 2026-12-29 23:30 - Trang Thử thách rõ hơn
-
-- [Giao diện] Thử thách thưởng skin, chiêu có viền vàng kim và hình phần thưởng.
-- [Giao diện] Thẻ đã đạt dịu màu với nhãn ✓ Đã đạt; thẻ chưa đạt viền xám bạc kèm ổ khoá.
-- [Giao diện] Số Linh Thạch có dấu phân cách hàng nghìn (1.500, tiếng Anh 1,500).
-- [Sửa lỗi] Font tiêu đề không tải được thì chữ tiếng Việt không còn bị tách dấu.
-- [Sửa lỗi] Ở trang Tu luyện, tầng Trúc Cơ trên đỉnh núi không còn bị hàng tab che.
-
-## 0.152.0 - 2026-12-29 23:20 - Thử thách và thành tựu
+## 0.156.0 - 2026-12-29 23:55 - Thử thách và thành tựu, font tiêu đề mới
 
 - [Tính năng] Trang Thử thách trong bảng Nhân vật (phím C ở thôn) với mười thử thách, tiến độ và phần thưởng. Bảng tổng kết báo khi vừa đạt.
 - [Tính năng] Skin Bạch Bào mở khi Trúc Cơ, Hắc Bào mở khi thắng Linh Mạch Cổ Đàm bậc Hiểm.
 - [Tính năng] Bát Hoang Lục Hợp trở lại: hạ Cửu U Yêu Vương ở Hậu sơn bậc Hiểm để mở.
-- [Cân bằng] Thử thách còn lại thưởng Linh Thạch một lần, từ 1500 tới 5000.
+- [Cân bằng] Thử thách còn lại thưởng Linh Thạch một lần, từ 1.500 tới 5.000.
 - [Cân bằng] Ở Rừng gần thôn bậc Khó và Hiểm, trận dùng Thiên Nghịch Châu chỉ được một sao.
 - [Save] Ô lưu cũ được công nhận ngay những thử thách đã đủ điều kiện.
+- [Giao diện] Font tiêu đề của cả game đổi sang Noto Serif, dấu tiếng Việt rõ hơn.
+- [Giao diện] Số Linh Thạch có dấu phân cách hàng nghìn (1.500, tiếng Anh 1,500).
+- [Sửa lỗi] Ở trang Tu luyện, tầng Trúc Cơ trên đỉnh núi không còn bị hàng tab che.
 
+## 0.155.2 - 2026-12-29 23:10 - Triệu Khôi: sửa lỗi sau khi rà lại
+
+- [Sửa lỗi] Khe lửa Cự Kiếm không còn làm mất máu sau khi đã hạ Triệu Khôi.
+
+## 0.155.1 - 2026-12-29 22:57 - Triệu Khôi hô tên trận
+
+- [Tính năng] Tiếng hô "Thất Tinh Kiếm Trận!" của Triệu Khôi khi tới sao cuối.
+
+## 0.155.0 - 2026-12-29 22:46 - Triệu Khôi: Thất Tinh Kiếm Trận
+
+- [Tính năng] Thất Tinh Kiếm Trận thay Kiếm Trận: khoá chân, trời tối, Triệu Khôi dịch chuyển qua bảy sao Bắc Đẩu cắm kiếm, rồi bảy kiếm phóng tới. Đỡ đúng lúc vòng vàng khép thì không mất máu và hắn kiệt sức; trượt thì mất máu và choáng.
+
+## 0.154.1 - 2026-12-29 22:31 - Triệu Khôi dùng ảnh vẽ mới
+
+- [Giao diện] Thêm 8 dáng vẽ cho Triệu Khôi: ngự kiếm, đáp xuống, xé trấn phù, bùng yêu khí, gọi và bổ cự kiếm, quỳ kiệt sức.
+- [Giao diện] Phi kiếm, cự kiếm và trấn phù dùng ảnh vẽ.
+- [Cân bằng] Máu trong trận của Triệu Khôi còn khoảng 15.000 ở phút 5 bậc Thường (máu gốc 2660).
+- [Cân bằng] Triệu Khôi miễn nhiễm Ngự Kiếm Thuật, và chạm vào người hắn không còn mất máu.
+
+## 0.154.0 - 2026-12-29 22:02 - Triệu Khôi nhập thể và Cự Kiếm Khai Sơn
+
+- [Tính năng] Dưới 33% máu Triệu Khôi xé trấn phù nhập thể: sân tối lại, đất nứt ánh tím, người bốc yêu khí.
+- [Tính năng] Tuyệt kỹ Cự Kiếm Khai Sơn: ba nhát cự kiếm theo vệt đỏ, để lại khe lửa tím, xong thì boss kiệt sức 2,5 giây.
+- [Giao diện] Triệu Khôi đạp kiếm bay xuống lúc ra sân, thua thì ngự kiếm chạy về phía hậu sơn.
+- [Công cụ dev] Phòng thử thêm tình huống `#thu/trieu-khoi-3`.
+
+## 0.153.1 - 2026-12-29 22:00 - Triệu Khôi: nhát dịch chuyển nhẹ hơn
+
+- [Cân bằng] Mỗi nhát dịch chuyển chém của Triệu Khôi giảm sát thương gốc từ 27 xuống 18.
+
+## 0.153.0 - 2026-12-29 21:55 - Triệu Khôi ba giai đoạn và Kiếm Trận
+
+- [Tính năng] Triệu Khôi có ba giai đoạn, đổi ở 66% và 33% máu.
+- [Tính năng] Kiếm Trận: vòng kiếm vây quanh rồi khép lại, chừa một khe để chạy ra, hoặc lướt xuyên qua.
+- [Cân bằng] Từ 66% máu, dịch chuyển chém hai nhát và để lại tàn ảnh. Toả kiếm khắp sân dời xuống dưới 33% máu.
+- [Công cụ dev] Phòng thử thêm tình huống `#thu/trieu-khoi-2`.
+
+## 0.152.0 - 2026-12-29 21:40 - Triệu Khôi mạnh hơn, đòn kiếm có hình riêng
+
+- [Cân bằng] Triệu Khôi: máu gốc từ 1200 lên 12000, mọi sát thương tăng khoảng 50%.
+- [Giao diện] Phi Kiếm của Triệu Khôi là những thanh kiếm xanh bay thật, lúc vận công có kiếm xoay sau lưng. Đỡ hoàn hảo vẫn phản kiếm lại được.
+- [Giao diện] Mưa Kiếm: kiếm rơi từ trên xuống đúng lúc vòng nổ, cắm lại trên sân và làm nứt đất.
+- [Giao diện] Đâm lao để lại vệt kiếm và bóng mờ.
+- [Công cụ dev] Phòng thử thêm tình huống `#thu/trieu-khoi`.
 ## 0.151.0 - 2026-12-29 22:17 - Đòn mới cho quái con
 
 - [Tính năng] Từ ải Khảo hạch sơn môn trở đi (và ải Luyện tập), quái con đổi sang đòn mới: Quỷ Hỏa gọi Hỏa Vũ, Thủy Linh toả Thủy Hoàn, Thạch Ma Húc Đá, Khôi lỗi gỗ Xoay Chuỳ, Đệ tử ngoại môn phóng Kiếm Khí, Khôi lỗi nỏ bắn Xuyên Tâm Tiễn, Đệ tử phù lục gọi Lôi Phù, Yêu Lang Vồ Đôi, Độc Chu phun Vũng Độc. Hai ải đầu, tinh anh và boss giữ nguyên.

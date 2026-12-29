@@ -37,7 +37,7 @@ export type Lang = 'vi' | 'en';
 export type SkillStat = 'damage' | 'cooldown' | 'count' | 'pierce' | 'radius' | 'width' | 'burn' | 'rings' | 'echoes' | 'chain';
 
 /** Lúc boss nói giữa trận: nổi giận, tung tuyệt kỹ, bị hạ, hạ được người chơi. */
-export type BossLineId = 'enraged' | 'ultimate' | 'defeated' | 'victorious';
+export type BossLineId = 'enraged' | 'lastStand' | 'shout' | 'ultimate' | 'defeated' | 'victorious';
 
 export interface Strings {
   /** Mã vùng để viết số, ví dụ dấu phân cách hàng nghìn. */
@@ -823,8 +823,8 @@ const vi: Strings = {
   time: 'Thời gian',
   bosses: {
     trieu_khoi: {
-      name: 'Triệu Khôi', title: 'Sư huynh ngoại môn', text: 'Phóng phi kiếm, gọi mưa kiếm rồi đâm lao. Mất nửa máu thì dịch chuyển ra sau lưng.', quote: 'Giao viên châu ra, ta để ngươi lành lặn về thôn.', warning: 'Triệu Khôi Ra Tay!', enraged: 'Triệu Khôi Nổi Giận!',
-      lines: { enraged: 'Bảy năm của ta... không thể thua một tên gánh củi!', defeated: 'Đừng lên hậu sơn... thứ ở đó... đã tỉnh rồi.', victorious: 'Phàm nhân vẫn là phàm nhân.' },
+      name: 'Triệu Khôi', title: 'Sư huynh ngoại môn', text: 'Phóng phi kiếm, gọi mưa kiếm rồi đâm lao. Từ 66% máu bày Thất Tinh Kiếm Trận (bị khoá chân, đỡ đúng lúc vòng vàng khép) và dịch chuyển chém hai nhát. Dưới 33% xé trấn phù nhập thể: toả kiếm khắp sân và tung Cự Kiếm Khai Sơn (đứng ngoài vệt đỏ), xong thì kiệt sức. Miễn nhiễm Ngự Kiếm Thuật; chạm vào người hắn không mất máu.', quote: 'Giao viên châu ra, ta để ngươi lành lặn về thôn.', warning: 'Triệu Khôi Ra Tay!', enraged: 'Triệu Khôi Nổi Giận!', ultimate: 'Cự Kiếm Khai Sơn!',
+      lines: { enraged: 'Bảy năm của ta... không thể thua một tên gánh củi!', lastStand: 'Trấn phù, nhập thể! Hôm nay ngươi đừng hòng rời sơn môn!', ultimate: 'Cự Kiếm... Khai Sơn!', shout: 'Thất Tinh Kiếm Trận!', defeated: 'Đừng lên hậu sơn... thứ ở đó... đã tỉnh rồi.', victorious: 'Phàm nhân vẫn là phàm nhân.' },
     },
     yeu_lang_vuong: { name: 'Yêu Lang Vương', title: 'Chúa tể rừng đêm', text: 'Lao và vồ rất nhanh. Mất nửa máu thì toả thêm đạn.', warning: 'Lang Vương Xuất Hiện!', enraged: 'Lang Vương Nổi Giận!' },
     cuu_u_yeu_vuong: { name: 'Cửu U Yêu Vương', title: 'Kẻ phá phong ấn Cửu U', text: 'Lao và toả đạn khắp sân, hai lần tung tuyệt kỹ khi cạn máu.', warning: 'Yêu Vương Giáng Lâm!', enraged: 'Yêu Vương Nổi Giận!', ultimate: 'Cửu U Diệt Thế!' },
@@ -1445,8 +1445,8 @@ const en: Strings = {
   time: 'Time',
   bosses: {
     trieu_khoi: {
-      name: 'Zhao Kui', title: 'Senior outer disciple', text: 'Throws flying swords, rains blades and lunges. Below half health he appears behind you.', quote: 'Hand over the bead and you may walk home in one piece.', warning: 'Zhao Kui strikes!', enraged: 'Zhao Kui is enraged!',
-      lines: { enraged: 'Seven years of mine... will not lose to a wood hauler!', defeated: 'Do not go up the back mountain... the thing there... is awake.', victorious: 'A mortal is still a mortal.' },
+      name: 'Zhao Kui', title: 'Senior outer disciple', text: 'Throws flying swords, rains blades and lunges. From 66% he casts the Seven Star Sword Array (you are rooted; block just as the gold ring closes) and blinks in for two slashes. Below 33% he tears the sealing talisman: swords burst outward and a giant sword cleaves three times (stay out of the red lanes), leaving him exhausted. Immune to Flying Swords; touching him does no damage.', quote: 'Hand over the bead and you may walk home in one piece.', warning: 'Zhao Kui strikes!', enraged: 'Zhao Kui is enraged!', ultimate: 'Mountain-Cleaving Sword!',
+      lines: { enraged: 'Seven years of mine... will not lose to a wood hauler!', lastStand: 'Talisman, enter me! You will not walk out of this gate today!', ultimate: 'Mountain... Cleaver!', shout: 'Seven Star Sword Array!', defeated: 'Do not go up the back mountain... the thing there... is awake.', victorious: 'A mortal is still a mortal.' },
     },
     yeu_lang_vuong: { name: 'Demon Wolf King', title: 'Lord of the Night Woods', text: 'Pounces fast. Adds rings of shots at half health.', warning: 'The Wolf King appears!', enraged: 'The Wolf King is enraged!' },
     cuu_u_yeu_vuong: { name: 'Nine Nether Demon King', title: 'Breaker of the Nether Seal', text: 'Charges and floods the arena with shots. Unleashes an ultimate twice when hurt.', warning: 'The Demon King descends!', enraged: 'The Demon King is enraged!', ultimate: 'Nine Nether Cataclysm!' },

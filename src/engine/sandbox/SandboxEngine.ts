@@ -52,6 +52,8 @@ import { MimicArts } from '../systems/MimicArts';
 import { EnemyAttackSystem } from '../systems/EnemyAttackSystem';
 import { EnemyAuraSystem } from '../systems/EnemyAuraSystem';
 import { EnemyBulletSystem } from '../systems/EnemyBulletSystem';
+import { BossSwordArt } from '../systems/BossSwordArt';
+import { SwordTrenches } from '../systems/SwordTrenches';
 import type { SpecialContext } from '../systems/enemySpecials';
 import { MoveEffects } from '../entities/MoveEffects';
 import { EnvironmentSystem } from '../systems/EnvironmentSystem';
@@ -143,6 +145,8 @@ export class SandboxEngine {
   private readonly combat: CombatSystem;
   private readonly enemyAttacks: EnemyAttackSystem;
   private readonly bullets: EnemyBulletSystem;
+  private readonly bossSwords: BossSwordArt;
+  private readonly trenches: SwordTrenches;
   private readonly moveEffects = new MoveEffects();
   private readonly venomPools: VenomPools;
   private readonly boss: BossSystem;
@@ -415,6 +419,8 @@ export class SandboxEngine {
     });
     this.applyAtmosphere(ARENAS[STAGES[stage].arena]);
     this.bullets = new EnemyBulletSystem({ player, arena, vfx, stats, combat: this.combat });
+    this.bossSwords = new BossSwordArt(this.assets, enemies, vfx, this.sky);
+    const trenches = this.trenches = new SwordTrenches(player, this.combat);
     const strikes = new SkyStrikes({
       player, arena, vfx,
       combat: this.combat,
@@ -429,6 +435,21 @@ export class SandboxEngine {
       player, arena, vfx,
       combat: this.combat,
       bullets: this.bullets,
+      swords: this.bossSwords,
+      trenches,
+      onLockdown: (seconds) => {
+        this.bullets.reset();
+        trenches.reset();
+        this.venomPools.reset();
+        for (const enemy of enemies.active) if (!enemy.isBoss) enemy.stun(seconds, true);
+      },
+      onShout: ({ id }, voice) => {
+        // Loại `story` để tiếng hô không bị bỏ qua vì vừa có giọng khác.
+        this.audio.playVoice(`assets/audio/${voice}.mp3`, 'story');
+        bus.emit('boss:shout', { id: id as BossId });
+        bus.emit('boss:crush', {});
+        this.audio.play('warning');
+      },
       effects: this.moveEffects,
       pools: this.venomPools,
       strikes,
@@ -490,7 +511,7 @@ export class SandboxEngine {
     });
     this.systems = [
       // Đứng đầu: về đầu ván thì điểm thẻ phải về 0 trước khi `SpawnSystem` chốt lại độ khó.
-      this.boons, this.barrier, this.spawner, this.duel, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.mimicArts, this.serpent, frenzy, this.tribulation, this.bullets, this.moveEffects, this.venomPools, this.combat, new AfflictionSystem(enemies, this.combat), this.actions, this.boonAttacks,
+      this.boons, this.barrier, this.spawner, this.duel, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.mimicArts, this.serpent, frenzy, this.tribulation, this.bullets, this.moveEffects, this.venomPools, this.bossSwords, trenches, this.combat, new AfflictionSystem(enemies, this.combat), this.actions, this.boonAttacks,
       this.skills, this.fiveElements, this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.spells, this.environment, this.hazards, this.pickups, this.items, this.chests, this.encounters, this.pearl,
     ];
     this.intro = new BossIntro(bus, () => this.input.clearPresses());
@@ -900,6 +921,7 @@ export class SandboxEngine {
       this.barrier.reset();
       this.champions.reset();
       this.bullets.reset();
+      this.trenches.reset();
       this.moveEffects.reset();
       this.venomPools.reset();
       if (run.isRunning) audio.playMusic('stage');
@@ -927,6 +949,7 @@ export class SandboxEngine {
     });
     events.on('run:ended', (outcome) => {
       this.bullets.reset();
+      this.trenches.reset(); // Khe lửa còn cháy không được làm đau người vừa thắng.
       this.moveEffects.reset();
       this.venomPools.reset();
       this.tribulation.reset();
@@ -1006,6 +1029,7 @@ export class SandboxEngine {
     this.intro.update(dt);
     this.boss.update(dt, this.frameContext);
     this.serpent.update(dt, this.frameContext);
+    this.bossSwords.update(dt, this.frameContext); // Thanh kiếm dưới chân boss lúc đang bay xuống.
     this.barrier.update(dt, this.frameContext);
     this.enemyRenderer.update(dt, this.enemies.active, this.frameContext.billboard);
     this.vfx.update(dt, camera);
@@ -1039,7 +1063,7 @@ export class SandboxEngine {
 
     this.scene.add(
       this.arena.group, this.environment.group, this.hazards.group, this.village.group, this.barrier.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
-      this.fiveElements.object, this.skinSkills.object, this.skills.object, this.sword.group, this.sword.aimLane.mesh, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.spells.group, this.mimicArts.group, this.bullets.mesh, this.moveEffects.group, this.venomPools.mesh, this.pickups.group, this.boonAttacks.group, this.items.group, this.chests.mesh, this.encounters.group, this.numbers.mesh, this.serpent.group,
+      this.fiveElements.object, this.skinSkills.object, this.skills.object, this.sword.group, this.sword.aimLane.mesh, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.spells.group, this.mimicArts.group, this.bullets.mesh, this.moveEffects.group, this.venomPools.mesh, this.bossSwords.group, this.trenches.group, this.pickups.group, this.boonAttacks.group, this.items.group, this.chests.mesh, this.encounters.group, this.numbers.mesh, this.serpent.group,
     );
     this.updateCamera(1);
   }

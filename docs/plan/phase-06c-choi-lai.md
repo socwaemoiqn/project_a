@@ -61,7 +61,7 @@ Quyết định cho đợt 2, người dùng đồng ý ngày 2026-12-29 (0.143.
 - Mỗi trận bốc 2 trong 3 sự kiện và 1 trong 2 nhiệm vụ, mỗi lúc một cái. Mỗi suất chỉ có 30% khả năng xảy ra (0.143.2).
 - Để lại: Liên hoàn sát (cần đo cân bằng), Bảo vệ dân làng (quái chưa đánh được ai ngoài người chơi), Phản đòn (đỡ hoàn hảo đã làm choáng).
 
-Quyết định cho đợt 4, người dùng đồng ý ngày 2026-12-29 (0.152.0):
+Quyết định cho đợt 4, người dùng đồng ý ngày 2026-12-29 (0.156.0):
 
 - Mười thử thách ở `src/data/challenges.ts`. Ba cái trong trận (không lướt; trúng không quá 10 đòn; chỉ mang 2 kỹ năng thường) chỉ tính từ ải Hậu sơn.
 - Bạch Bào mở khi Trúc Cơ, Hắc Bào mở khi thắng Cổ Đàm bậc Hiểm, Bát Hoang Lục Hợp mở khi thắng Cửu U Yêu Vương (Hậu sơn) bậc Hiểm.

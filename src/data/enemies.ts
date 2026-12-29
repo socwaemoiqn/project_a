@@ -8,7 +8,7 @@ import { RANK_GROWTH, WAVE_RULES, type EnemyRank } from './difficulty';
 import raw from './enemies.json';
 import { SPELL_IDS } from './spells';
 import {
-  anyListOf, atLeastZero, color, count, descendingBy, flag, listOf, loadData, object, oneOf, optional, positive, ratio, variants,
+  anyListOf, atLeastZero, color, count, descendingBy, flag, listOf, loadData, object, oneOf, optional, positive, ratio, text, variants,
 } from '../schema/dataSchema';
 
 /**
@@ -34,12 +34,14 @@ const SOUNDS = ['pounce', 'quake', 'bossDash', 'bloodShot', 'spit', 'serpentRoar
 /** Tiếng khi tung đòn, là tên trong `AudioSFX`. */
 export type AttackSound = (typeof SOUNDS)[number];
 
-/** Hình riêng của một đòn: đạn (`water`, `swordQi`, `arrow`) hoặc hiệu ứng lúc ra đòn. Bỏ trống là dùng hình chung. */
-export const MOVE_ART_IDS = ['water', 'swordQi', 'arrow', 'fireRain', 'talisman', 'spin', 'rock', 'claw', 'venom', 'soul'] as const;
+/** Hình riêng của một đòn: đạn (`water`, `swordQi`, `arrow`) hoặc hiệu ứng lúc ra đòn. `sword` là phi kiếm của `BossSwordArt`, đổi hình `bolt`, `nova`, `barrage` và `pounce`. Bỏ trống là dùng hình chung. */
+export const MOVE_ART_IDS = ['water', 'swordQi', 'arrow', 'fireRain', 'talisman', 'spin', 'rock', 'claw', 'venom', 'soul', 'sword'] as const;
 export type MoveArtId = (typeof MOVE_ART_IDS)[number];
 
 interface SpecialBase {
   art?: MoveArtId;
+  /** Ra xong thì chừng này giây sau mới tới lượt lại, còn trong lúc đó bị bỏ qua khi xoay vòng. */
+  recharge?: number;
   /** Khoảng cách tới người chơi để bắt đầu ra đòn. */
   minRange: number;
   /** Trong JSON bỏ trống là ở đâu cũng ra đòn được. */
@@ -147,6 +149,36 @@ interface BarrageShape {
   radius: number;
   /** Từ vòng thứ hai, tâm lệch khỏi chỗ người chơi đang đứng tối đa chừng này. */
   scatter: number;
+}
+
+/**
+ * Thất Tinh Kiếm Trận: khoá chân người chơi (vẫn đỡ được), dịch chuyển qua bảy sao Bắc Đẩu trong `travel` giây, mỗi sao cắm một kiếm, rồi hô tên
+ * trận và sau `cue` giây bảy kiếm phóng tới. Chỉ đỡ hoàn hảo mới thoát, không thì mất máu và choáng `stun` giây. Đỡ được thì boss kiệt sức `exhaust` giây.
+ */
+interface SevenStarShape {
+  kind: 'sevenStar';
+  travel: number;
+  cue: number;
+  stun: number;
+  exhaust: number;
+  /** File tiếng hô trong public/assets/audio/, không kèm đuôi. Thiếu file thì chỉ hiện chữ. */
+  voice: string;
+}
+
+/**
+ * Cự Kiếm Khai Sơn: `strikes` nhát cách nhau `interval` giây, mỗi nhát báo một vệt dài `length` rộng `width` từ chỗ đứng qua chỗ người chơi trong
+ * `fuse` giây rồi bổ xuống, để lại khe lửa `trail` giây. Xong đòn thì kiệt sức `exhaust` giây. `fuse` không nhanh lên theo giai đoạn.
+ */
+interface GreatSwordShape {
+  kind: 'greatSword';
+  strikes: number;
+  interval: number;
+  fuse: number;
+  length: number;
+  width: number;
+  trail: number;
+  trailDamage: number;
+  exhaust: number;
 }
 
 /**
@@ -309,7 +341,7 @@ interface SkyFallShape {
  * Đòn riêng của một loại quái: `pounce` lao thẳng theo làn, `slam` dậm đất quanh mình, `nova` bắn đạn toả tròn, `bolt` bắn
  * thẳng về phía người chơi, `barrage` cho nổ các vòng quanh người chơi, `blink` dịch chuyển rồi chém, `thunder` gọi thiên lôi, `mimic` tung chiêu của người chơi. `coil`, `tailSweep`, `dive`, `guardCrush`, `orbLink` và `skyFall` chỉ dành cho con có `isSerpent`.
  */
-export type EnemySpecial = SpecialBase & (PounceShape | SlamShape | NovaShape | BoltShape | BarrageShape | CoilShape | TailSweepShape | DiveShape | GuardCrushShape | OrbLinkShape | SkyFallShape | BlinkShape | ThunderShape | MimicShape | BurstShape | PoolShape);
+export type EnemySpecial = SpecialBase & (PounceShape | SlamShape | NovaShape | BoltShape | BarrageShape | CoilShape | TailSweepShape | DiveShape | GuardCrushShape | OrbLinkShape | SkyFallShape | SevenStarShape | GreatSwordShape | BlinkShape | ThunderShape | MimicShape | BurstShape | PoolShape);
 export type SpecialKind = EnemySpecial['kind'];
 
 /** Tuyệt kỹ tối thượng: ngay sau tiếng gầm, tung liên tục các đòn đang có, chọn ngẫu nhiên và cho chồng lên nhau. */
@@ -354,6 +386,10 @@ export interface EnemyPhase {
   glow: number;
   /** Số hạt lửa bốc lên mỗi giây, lấy màu `color` của con quái. */
   embers: number;
+  /** Nhập thể: người bốc yêu khí màu này, đất nứt quanh chân và một lá trấn phù bị xé. Xem `BossSwordArt`. */
+  miasma?: number;
+  /** Sân tối đi bao nhiêu, 0..1. */
+  gloom?: number;
   /** Các đòn thêm vào sau những đòn đã có. Đòn đầu tiên ở đây được ra ngay sau tiếng gầm. */
   specials?: readonly EnemySpecial[];
   /** Có thì mở đầu giai đoạn này bằng tuyệt kỹ tối thượng. */
@@ -403,6 +439,10 @@ export interface EnemyDefinition {
   isSteadfast?: boolean;
   /** Hạ gục thì không tan biến mà nhảy vọt đi mất, cho kẻ địch là người còn quay lại sau này. */
   flees?: boolean;
+  /** Đạp phi kiếm bay xuống lúc ra sân, và ngự kiếm chạy về phía sau sân khi bỏ chạy. */
+  ridesSword?: boolean;
+  /** Không nhận gì từ các nguồn sát thương này (mã kỹ năng), kể cả bản tối thượng và hiệu ứng ăn theo. Khác miễn nhiễm cả hệ ở `elements`. */
+  immuneSources?: readonly string[];
   /** Thân dài bay lượn: `SerpentFlight` lái, trúng đòn trên cả thân, chỉ cái đầu gây sát thương khi chạm. Đường bay ở serpentDragon.ts. */
   isSerpent?: boolean;
   /** Thuộc hệ nào: quyết định bị hệ nào khắc và miễn nhiễm hệ nào, xem elements.ts. */
@@ -441,7 +481,7 @@ export interface EnemyUpgrade {
 /** Các trường mọi kiểu đòn đều có. */
 const base = {
   minRange: atLeastZero, maxRange: optional(positive, Infinity), windup: positive, damage: positive, knockback: atLeastZero,
-  cooldown: positive, breakStun: atLeastZero, isMajor: optional(flag), isExclusive: optional(flag), isUltimate: optional(flag), art: optional(oneOf(...MOVE_ART_IDS)), sound: oneOf(...SOUNDS), shake: optional(ratio),
+  cooldown: positive, breakStun: atLeastZero, isMajor: optional(flag), isExclusive: optional(flag), isUltimate: optional(flag), art: optional(oneOf(...MOVE_ART_IDS)), recharge: optional(positive), sound: oneOf(...SOUNDS), shake: optional(ratio),
 };
 
 /** Khuôn của một đòn riêng, dùng chung với champions.json. */
@@ -480,6 +520,11 @@ export const SPECIAL = variants<EnemySpecial, 'kind'>('kind', {
     ...base, kind: oneOf('orbLink'), landRadius: positive, ring: positive, pace: positive, speedUp: positive, arm: positive, duration: positive,
     halfWidth: positive, hitGap: positive, pulseGap: positive, pulseFuse: positive, pulseRadius: positive, orbHp: ratio, stun: positive, blastRadius: positive, fuse: positive,
   }),
+  sevenStar: object<SpecialBase & SevenStarShape>({ ...base, kind: oneOf('sevenStar'), travel: positive, cue: positive, stun: positive, exhaust: positive, voice: text }),
+  greatSword: object<SpecialBase & GreatSwordShape>({
+    ...base, kind: oneOf('greatSword'), strikes: count, interval: positive, fuse: positive, length: positive, width: positive, trail: positive,
+    trailDamage: positive, exhaust: positive,
+  }),
   blink: object<SpecialBase & BlinkShape>({ ...base, kind: oneOf('blink'), distance: atLeastZero, radius: positive, fuse: positive, strikes: count }),
   thunder: object<SpecialBase & ThunderShape>({
     ...base, kind: oneOf('thunder'), count, interval: positive, fuse: positive, radius: positive, scatter: atLeastZero,
@@ -497,7 +542,7 @@ const PHASE = object<EnemyPhase>({
   stride: optional(positive, PHASE_DEFAULTS.stride), damage: optional(positive, PHASE_DEFAULTS.damage),
   cooldown: optional(positive, PHASE_DEFAULTS.cooldown), growth: optional(atLeastZero, PHASE_DEFAULTS.growth),
   glow: optional(ratio, PHASE_DEFAULTS.glow), embers: optional(atLeastZero, PHASE_DEFAULTS.embers),
-  specials: optional(listOf(SPECIAL)), tempo: optional(positive, PHASE_DEFAULTS.tempo), flight: optional(positive, PHASE_DEFAULTS.flight),
+  specials: optional(listOf(SPECIAL)), miasma: optional(color), gloom: optional(ratio), tempo: optional(positive, PHASE_DEFAULTS.tempo), flight: optional(positive, PHASE_DEFAULTS.flight),
   frenzy: optional(object<EnemyFrenzy>({ duration: positive, beat: positive, damage: positive, rest: atLeastZero })),
 });
 
@@ -505,7 +550,7 @@ const ENEMY = object<EnemyDefinition>({
   maxHp: positive, moveSpeed: positive, keepDistance: optional(positive), patience: optional(positive), radius: positive, rank: oneOf(...(Object.keys(RANK_GROWTH) as EnemyRank[])),
   spawn: optional(object<NonNullable<EnemyDefinition['spawn']>>({ from: atLeastZero, share: positive })),
   contactDamage: atLeastZero, contactKnockback: atLeastZero, attackInterval: positive, knockbackResistance: ratio,
-  isSteadfast: optional(flag), isSerpent: optional(flag), flees: optional(flag), elements: anyListOf(oneOf(...DAMAGE_ELEMENTS)), roar: optional(oneOf(...ROARS)), mass: positive, hover: atLeastZero, glow: ratio, animationFps: positive, color,
+  isSteadfast: optional(flag), isSerpent: optional(flag), flees: optional(flag), ridesSword: optional(flag), immuneSources: optional(listOf(oneOf('ngu_kiem'))), elements: anyListOf(oneOf(...DAMAGE_ELEMENTS)), roar: optional(oneOf(...ROARS)), mass: positive, hover: atLeastZero, glow: ratio, animationFps: positive, color,
   isVolatile: optional(flag), specials: optional(listOf(SPECIAL)), upgrade: optional(object<EnemyUpgrade>({ share: optional(ratio), isVolatile: optional(flag), specials: listOf(SPECIAL) })), phases: optional(descendingBy('hpRatio', PHASE)),
 });
 

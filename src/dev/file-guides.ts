@@ -1238,6 +1238,32 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Dày hay thưa: embers trong PHASE_DEFAULTS hoặc trong phases của từng con.', 'Bốc cao tới đâu: FLAME.'],
     related: ['src/data/enemies.ts', 'src/engine/entities/Enemy.ts', 'src/engine/sandbox/VFXManager.ts'],
   },
+  'src/engine/systems/BossSwordArt.ts': {
+    summary: 'Hình đòn kiếm của boss Triệu Khôi: kiếm xoay sau lưng, mưa kiếm cắm đất kèm vết nứt, vệt kiếm và bóng mờ khi đâm lao, bảy sao Thất Tinh Kiếm Trận, cự kiếm, trấn phù, tàn ảnh khi dịch chuyển.',
+    tweaks: [
+      'Vòng kiếm sau lưng: HALO. Kiếm rơi: FALL. Số và chỗ kiếm trong một vòng: CLUSTER. Cắm đất bao lâu: STUCK.',
+      'Cự kiếm: GREAT. Trấn phù: TALISMAN_TIME. Đất nứt lúc nhập thể: FISSURES, POSSESSED_CRACK. Quầng và độ tối: miasma, gloom trong phases ở enemies.json.',
+      'Thất Tinh Kiếm Trận: VEIL (độ tối), paintStar; chỗ bảy sao ở DIPPER, nhịp ở STEPS trong enemySpecials.ts; sát thương, hồi đòn ở đòn sevenStar trong enemies.json.',
+      'Vết nứt: CRACK. Bóng mờ: GHOST. Vệt kiếm: STREAK_LIFE, paintStreak.',
+      'Đòn nào dùng bộ hình này: art là sword trong enemies.json. Sát thương, vùng trúng và cảnh báo cũng ở đó.',
+    ],
+    related: ['src/engine/entities/SwordBatch.ts', 'src/engine/systems/enemySpecials.ts', 'src/data/enemies.ts'],
+  },
+  'src/engine/systems/SwordTrenches.ts': {
+    summary: 'Khe lửa tím Cự Kiếm để lại trên sàn: vẽ khe và làm đau người đứng trong đó.',
+    tweaks: ['Nhịp trúng lại: HIT_GAP. Số khe: COUNT. Hình: paintTrench.', 'Lâu bao nhiêu và đau bao nhiêu: trail, trailDamage của đòn greatSword trong enemies.json.'],
+    related: ['src/engine/systems/enemySpecials.ts', 'src/engine/systems/BossSwordArt.ts'],
+  },
+  'scripts/build-boss-props.mjs': {
+    summary: 'Tách nền ảnh phi kiếm, cự kiếm và trấn phù của Triệu Khôi, xuất webp vào public/assets/effects/trieu_khoi/.',
+    tweaks: ['Cỡ ảnh xuất ra: PROPS.'],
+    related: ['scripts/figure-art.mjs', 'src/engine/entities/SwordBatch.ts', 'src/engine/systems/BossSwordArt.ts'],
+  },
+  'src/engine/entities/SwordBatch.ts': {
+    summary: 'Vẽ nhiều thanh phi kiếm bằng một InstancedMesh, hình vẽ bằng canvas, cho đạn kiếm và mưa kiếm của boss.',
+    tweaks: ['Hình thanh kiếm: paintSword. Màu: JADE_SWORD, PALE_SWORD, SWORD_COLOR. Chiều dài: SWORD_LENGTH.', 'Cỡ kiếm bay so với vùng trúng: SWORD_SCALE trong EnemyBulletSystem.ts.'],
+    related: ['src/engine/systems/BossSwordArt.ts', 'src/engine/systems/EnemyBulletSystem.ts'],
+  },
   'src/engine/systems/EnemyBulletSystem.ts': {
     summary: 'Đạn của quái và boss: bay thẳng, bị cột chặn, đỡ được và lướt xuyên qua được. Đỡ hoàn hảo thì đạn bay ngược về con đã bắn.',
     tweaks: [

@@ -200,6 +200,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Bầy quái', goal: 'Số vũng độc nhiều nhất trên sân', file: ENEMY_DATA, symbols: ['VENOM_POOL'] },
   { group: 'Bầy quái', goal: 'Bao nhiêu con ra đòn riêng cùng lúc', file: ENEMY_DATA, symbols: ['HORDE_COMBAT.maxSpecials', 'HORDE_COMBAT.specialGap'] },
   { group: 'Boss', goal: 'Boss ra lúc nào, trâu hơn ở từng màn', file: STAGE_DATA, symbols: ['STAGES'], note: 'durationMinutes là lúc boss ra, bossHp nhân với máu boss.' },
+  { group: 'Boss', goal: 'Máu, sát thương và các đòn của Triệu Khôi', file: ENEMY_NUMBERS, symbols: ['enemies.trieu_khoi', 'enemies.trieu_khoi.specials'], note: 'art là sword thì đòn vẽ bằng kiếm. Máu trong trận còn nhân với độ khó của ải và bossHp.' },
   { group: 'Boss', goal: 'Máu, tốc độ và sát thương chạm của Yêu Vương', file: ENEMY_NUMBERS, symbols: ['enemies.cuu_u_yeu_vuong'] },
   { group: 'Boss', goal: 'Cú lao và loạt đạn: cảnh báo, tầm, số viên, sát thương', file: ENEMY_NUMBERS, symbols: ['enemies.cuu_u_yeu_vuong.specials'], note: 'windup là thời gian cảnh báo, cooldown là khoảng nghỉ trước đòn kế.' },
   { group: 'Boss', goal: 'Bộ số chung khi nổi giận: gầm bao lâu, đẩy lùi, đi và ra đòn nhanh hơn, to và đỏ thêm, lửa bốc', file: ENEMY_DATA, symbols: ['PHASE_DEFAULTS', 'MIN_FUSE'], note: 'speed là di chuyển, tempo là thi triển, flight là đạn và cú lao, cooldown nhỏ hơn là hồi nhanh hơn. MIN_FUSE giữ vòng nổ không quá ngắn. Dùng cho mọi boss. Boss nào muốn khác thì ghi đè trong phases của nó.' },

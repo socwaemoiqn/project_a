@@ -23,6 +23,14 @@ export interface SpritePoses {
   roar: number;
   /** Lúc bỏ chạy, cho con có `flees`. Bỏ trống thì dùng `stun`. */
   flee?: number;
+  /** Cho con có `ridesSword`: đứng trên kiếm lúc bay xuống và bỏ chạy, rồi nhảy khỏi kiếm khi gần chạm đất. */
+  ride?: number;
+  leap?: number;
+  /** Nửa đầu tiếng gầm, lúc xé trấn phù. */
+  tear?: number;
+  /** Đòn `greatSword`: giơ tay gọi kiếm và bổ xuống. Bỏ trống thì dùng `cast`. */
+  raise?: number;
+  cleave?: number;
 }
 
 export interface EnemySprite {
@@ -46,6 +54,10 @@ export interface EnemySprite {
   poses: SpritePoses;
   /** Dáng từ lúc nổi giận. Bỏ trống thì dùng `poses`. */
   enraged?: SpritePoses;
+  /** Dáng từ lúc nhập thể, tức giai đoạn có `miasma`. */
+  possessed?: SpritePoses;
+  /** Các ô đã vẽ sẵn yêu khí, để quầng vẽ bằng code nhạt đi. */
+  glowing?: readonly number[];
 }
 
 /** Yêu Lang và Huyết Lang Vương vẽ cùng tám dáng. Choáng thì thu mình, vồ xong cũng thu mình rồi mới chạy tiếp. */
@@ -135,13 +147,19 @@ export const ENEMY_SPRITES: Readonly<Partial<Record<EnemyLook, EnemySprite>>> = 
   trieu_khoi: {
     image: '/assets/enemies/trieu_khoi.webp',
     columns: 4,
-    rows: 5,
+    rows: 7,
     size: 4.4,
     pivotX: 0.5,
     pivotY: 0.03,
     sway: 0.3,
-    redGlow: 0.45,
-    poses: { walk: [0, 1, 2, 3, 4, 5, 6, 7], stand: [8, 9, 10, 11], windup: 12, dash: 13, cast: 15, stun: 16, roar: 17, flee: 18 },
+    redGlow: 0.2,
+    poses: { walk: [0, 1, 2, 3, 4, 5, 6, 7], stand: [8, 9, 10, 11], windup: 12, dash: 13, cast: 15, stun: 16, roar: 17, flee: 18, ride: 19, leap: 20 },
+    // Nhập thể: đi vẫn dùng ảnh cũ, còn đứng, gầm, bổ cự kiếm và kiệt sức có hình riêng.
+    possessed: {
+      walk: [0, 1, 2, 3, 4, 5, 6, 7], stand: [23], windup: 12, dash: 13, cast: 15, stun: 26, roar: 22, tear: 21, raise: 24, cleave: 25,
+      flee: 18, ride: 19, leap: 20,
+    },
+    glowing: [21, 22, 23],
   },
   // Tâm Ma là bóng đen của Vương Lâm: mượn sprite sheet Phàm Nhân rồi nhuộm tối.
   tam_ma: {
