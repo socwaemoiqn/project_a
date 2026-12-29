@@ -2,6 +2,7 @@
  * @file Các tình huống có sẵn của Phòng thử, mở thẳng bằng địa chỉ `#thu/<mã>`, ví dụ `#thu/dong-bang`.
  * `TestPanel` đọc và gửi cho engine (`TestRoom`). Làm xong tính năng nào thì thêm một tình huống ở đây để người dùng bấm link là thấy ngay.
  */
+import type { EnemyId } from '../data/enemies';
 import { DEFAULT_LOADOUT, SKILL_IDS, SKILLS } from '../data/skills';
 import type { TestSetup } from '../engine/sandbox/TestRoom';
 
@@ -167,6 +168,20 @@ export const TEST_SCENES = {
   'tam-ma': {
     name: 'Tâm ma (bản thử)', hint: 'Trận một đối một với bóng đen của Vương Lâm, dùng skin và hai chiêu của ô lưu đang chọn.',
     setup: { ...BASE, isDuel: true },
+  },
+  'quai-con': {
+    name: 'Kỹ năng mới của quái con', hint: 'Bảy loại quái con, mỗi con chỉ còn đòn mới: hoả vũ, thủy hoàn, húc đá, xoay chuỳ (đứng gần Khôi lỗi), kiếm khí, xuyên tâm tiễn, lôi phù. Phím T để làm lại.',
+    setup: {
+      ...BASE, isStill: false,
+      groups: ['quy_hoa', 'thuy_linh', 'thach_ma', 'khoi_loi', 'de_tu', 'no_khoi', 'phu_de_tu'].map((id) => ({ id: id as EnemyId, count: 2 })),
+    },
+  },
+  'quai-con-2': {
+    name: 'Kỹ năng mới của quái con, đợt 2', hint: 'Âm Hồn phát sáng thì tự nổ khi tới gần (giết trước thì không nổ), Yêu Lang vồ hai lần, Độc Chu phun vũng độc. Phím T để làm lại.',
+    setup: {
+      ...BASE, isStill: false,
+      groups: [{ id: 'am_hon', count: 18 }, { id: 'yeu_lang', count: 3 }, { id: 'doc_chu', count: 3 }],
+    },
   },
   'tu-do': { name: 'Sân trống', hint: 'Tự chọn kỹ năng và thả quái.', setup: BASE },
 } as const satisfies Readonly<Record<string, TestScene>>;
