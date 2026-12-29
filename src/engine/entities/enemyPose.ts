@@ -8,17 +8,28 @@ import type { Enemy } from './Enemy';
 /** Phần thời gian lấy đà của cú dậm mà con quái còn thu mình, sau đó nó vươn lên. Sớm hơn lúc bật khỏi đất một chút. */
 const REAR_FROM = 0.4;
 
-export function poseFrame(enemy: Enemy, { poses, enraged }: EnemySprite): number {
-  const set = enemy.phaseIndex > 0 && enraged ? enraged : poses;
-  if (!enemy.isAlive && enemy.definition.flees && set.flee !== undefined) return set.flee;
+/** Nhát cự kiếm: hiện dáng bổ từ trước khi chạm đất chừng này giây, trong chừng này giây. */
+const CLEAVE_SHOW = { before: 0.15, time: 0.5 } as const;
+/** Bay xuống tới phần này thì nhảy khỏi kiếm. */
+const LEAP_FROM = 0.7;
+
+export function poseFrame(enemy: Enemy, { poses, enraged, possessed }: EnemySprite): number {
+  const isPossessed = enemy.currentPhase?.miasma !== undefined;
+  const set = isPossessed && possessed ? possessed : enemy.phaseIndex > 0 && enraged ? enraged : poses;
+  if (!enemy.isAlive && enemy.definition.flees) return set.ride ?? set.flee ?? set.stun;
   if (!enemy.isAlive || enemy.isStunned) return set.stun;
-  if (enemy.isRoaring) return set.roar;
-  if (enemy.isDropping) return set.cast;
+  if (enemy.isRoaring) return set.tear !== undefined && enemy.roarLeft > (enemy.currentPhase?.roar ?? 0) / 2 ? set.tear : set.roar;
+  if (enemy.isDropping) return (enemy.dropProgress < LEAP_FROM ? set.ride : set.leap) ?? set.cast;
   if (enemy.isCharging) return set.dash;
   if (enemy.isFrenzied && enemy.specialPhase === 'NONE') return set.cast;
   if (enemy.specialPhase !== 'NONE') {
     const { special, specialTime } = enemy;
     if (special?.kind === 'pounce') return set.windup;
+    if (special?.kind === 'greatSword') {
+      const since = specialTime - special.fuse + CLEAVE_SHOW.before;
+      const isCleaving = enemy.specialPhase === 'ACTIVE' && since >= 0 && since % special.interval < CLEAVE_SHOW.time;
+      return (isCleaving ? set.cleave : set.raise) ?? set.cast;
+    }
     if (special?.kind !== 'slam' || set.rear === undefined) return set.cast;
     return specialTime < special.windup * REAR_FROM ? set.windup : set.rear;
   }

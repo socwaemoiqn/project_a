@@ -1,6 +1,6 @@
 /**
  * @file Lời nói giữa trận, hiện như phụ đề phía trên thanh kỹ năng và không dừng trận: câu của Vương Lâm lúc vừa vào ải, lời boss lúc nổi giận, tung tuyệt kỹ, hoặc khi trận ngã ngũ, và câu trong trận của ải ngắn (`BATTLE_LINES`).
- * Nghe `boss:change`, `boss:farewell` và `story:line`. Lời ở `stageOpenings` và `bosses[…].lines` trong locale.ts; boss hay ải nào không có lời thì không hiện gì. Kiểu dáng: `.battle-line` trong global.css.
+ * Nghe `boss:change`, `boss:shout`, `boss:farewell` và `story:line`. Lời ở `stageOpenings` và `bosses[…].lines` trong locale.ts; boss hay ải nào không có lời thì không hiện gì. Kiểu dáng: `.battle-line` trong global.css.
  */
 import { useEffect, useState } from 'react';
 import type { BossId } from '../data/enemies';
@@ -46,15 +46,18 @@ export function BattleLines({ bus, strings, lang, stage }: BattleLinesProps) {
         }
         if (boss.phase <= spoken) return;
         spoken = boss.phase;
-        const lines: Line[] = [{ boss: boss.id, id: 'enraged' }];
+        // Giai đoạn sau nữa thì nói câu riêng nếu boss có, để không lặp lại câu cũ.
+        const lines: Line[] = [{ boss: boss.id, id: boss.phase > 1 && strings.bosses[boss.id].lines?.lastStand ? 'lastStand' : 'enraged' }];
         if (boss.isUltimate) lines.push({ boss: boss.id, id: 'ultimate' });
         setQueue(lines);
       }),
+      // Tên đòn chen ngang mọi câu đang chờ.
+      bus.on('boss:shout', ({ id }) => setQueue([{ boss: id, id: 'shout' }])),
       // Câu cuối chen ngang, vì bảng tổng kết sắp hiện.
       bus.on('boss:farewell', ({ id, isDefeated }) => setQueue([{ boss: id, id: isDefeated ? 'defeated' : 'victorious' }])),
     ];
     return () => subscriptions.forEach((unsubscribe) => unsubscribe());
-  }, [bus]);
+  }, [bus, strings]);
 
   const line = queue.at(0);
   const told = line?.story && BATTLE_LINES[line.story];

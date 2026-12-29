@@ -4,7 +4,7 @@
 //   npm run sprites:poses -- cuu_u_yeu_vuong  raw_sprites/cuu_u_yeu_vuong_di.png, _noi_gian_di.png và bảng 4x4 cũ .webp   ra public/assets/enemies/cuu_u_yeu_vuong.webp
 //   npm run sprites:poses -- yeu_lang         raw_sprites/yeu_lang.png                             ra public/assets/enemies/yeu_lang.webp
 //   npm run sprites:poses -- de_tu|khoi_loi  raw_sprites/<tên>.png                                  ra public/assets/enemies/<tên>.webp
-//   npm run sprites:poses -- trieu_khoi       raw_sprites/trieu_khoi_di.png và _ra_don.png          ra public/assets/enemies/trieu_khoi.webp
+//   npm run sprites:poses -- trieu_khoi       raw_sprites/trieu_khoi_goc.webp (bảng đi và ra đòn đã ghép) và _nhap_the.png ra public/assets/enemies/trieu_khoi.webp
 //   npm run sprites:poses -- huyet_lang_vuong raw_sprites/huyet_lang_vuong.png                     ra public/assets/enemies/huyet_lang_vuong.webp
 // Bảng nào lấy ô nào, theo thứ tự nào, khai báo ở RECIPES. Thứ tự đó là số khung trong NPCS (src/data/story.ts) và ENEMY_SPRITES
 // (src/data/enemySprites.ts), nên đổi thì sửa cả hai nơi. Prompt vẽ ảnh nằm trong .prompt/. Phần xử lý hình ở figure-art.mjs.
@@ -64,11 +64,13 @@ const RECIPES = {
   de_tu: fighter('de_tu', 256, 0.72),
   khoi_loi: fighter('khoi_loi', 256, 0.9),
   // Đi 0-7, thở 8-11, rồi thu mình 12, đâm 13, gọi kiếm 14, chỉ kiếm 15, choáng 16, gầm 17, bỏ chạy 18.
+  // Nhập thể: ngự kiếm 19, đạp kiếm đáp 20, xé phù 21, bùng yêu khí 22, đứng tụ khí 23, giơ tay gọi kiếm 24, bổ xuống 25, quỳ kiệt sức 26.
+  // 19 khung đầu lấy nguyên từ bảng cũ (ảnh gốc của nó không còn), nên tỉ lệ 1 và không cắt lại.
   trieu_khoi: {
     target: 'enemies/trieu_khoi.webp', ground: 0.03, pivot: 0.5,
     pictures: [
-      { file: 'trieu_khoi_di', center: 0.5, scale: 0.68, loose: true, frames: [1, 2, 3, 4, 5, 6, 7, 8].map((cell) => ({ cell })) },
-      { file: 'trieu_khoi_ra_don', center: 0.5, scale: 0.68, loose: true, frames: [{ cell: 1, breath: HUMAN_BREATH }, ...[2, 3, 4, 5, 6, 7, 8].map((cell) => ({ cell }))] },
+      { file: 'trieu_khoi_goc', center: 0.5, scale: 1, loose: true, source: { type: 'webp', rows: 5, count: 19 }, frames: Array.from({ length: 19 }, (_, i) => ({ cell: i + 1 })) },
+      { file: 'trieu_khoi_nhap_the', center: 0.5, scale: 0.78, loose: true, frames: [1, 2, 3, 4, 5, 6, 7, 8].map((cell) => ({ cell })) },
     ],
   },
   yeu_lang: wolf('yeu_lang', 256, 'brightness(0.78) contrast(1.3) saturate(1.7)'),

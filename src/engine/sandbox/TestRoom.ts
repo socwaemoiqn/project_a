@@ -50,6 +50,8 @@ export interface TestSetup extends TestRules {
   hasBoon?: boolean | 'immortal';
   /** Cho mượn Thiên Nghịch Châu để thử bảng lúc ngã xuống. */
   hasPearl?: true;
+  /** Đẩy boss thả ra tới giai đoạn này luôn (1 là giai đoạn thứ hai). */
+  bossPhase?: number;
   /** Cho ra ngay sự kiện giữa trận này khi vào. */
   encounter?: EncounterId;
   stage: StageId;
@@ -179,7 +181,16 @@ export class TestRoom {
     for (let i = 0; i < active.length; i++) {
       active[i].isUndying = this.setup.isEndless;
       active[i].isIdle = this.setup.isStill;
+      this.advancePhase(active[i], this.setup.bossPhase ?? 0);
     }
+  }
+
+  /** Trừ máu tới đúng ngưỡng của giai đoạn kế. Đang rơi xuống hay đang gầm thì đòn này bị bỏ qua, frame sau làm lại. */
+  private advancePhase(enemy: Enemy, target: number): void {
+    const next = enemy.isBoss && enemy.phaseIndex < target ? enemy.definition.phases?.[enemy.phaseIndex] : undefined;
+    if (!next) return;
+    // Trừ dư một chút cho chắc chạm ngưỡng; máu tự dừng đúng ngưỡng.
+    enemy.receiveHit({ damage: enemy.currentHp - enemy.maxHp * next.hpRatio + 1, knockback: 0, directionX: 1, directionZ: 0 });
   }
 
   private get isActive(): boolean {
