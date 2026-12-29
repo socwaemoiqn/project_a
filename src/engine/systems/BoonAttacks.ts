@@ -1,12 +1,14 @@
 /**
  * @file Phần đánh của thẻ Cơ Duyên phẩm Linh: vệt sét sau cú lướt (Lôi Bộ), kiếm khí ở nhát chém thứ ba, dư chấn của
  * chiêu Q, tàn hồn từ quái chết, nổ khi nhặt đủ Linh Khí, và hồi chiêu khi đỡ hoàn hảo (Hồi Phong).
- * Thẻ Tiên: nổ dây chuyền (Liên Hoàn Bạo) và cú húc của Pháp Thiên Tượng Địa.
- * `BoonSystem` bật từng thẻ bằng `add`; `PlayerActions` báo đòn chém, chiêu Q và cú đỡ. Số liệu ở src/data/boons.ts.
+ * Hấp Tinh (hạ quái hồi máu), Tật Phong (gió đẩy quái khi chạy), quầng sáng của Tụ Khí.
+ * Thẻ Tiên: nổ dây chuyền (Liên Hoàn Bạo), cú húc của Pháp Thiên Tượng Địa, Thân Ngoại Hoá Thân và Vạn Kiếm Giáng Thế.
+ * `BoonSystem` bật từng thẻ bằng `add`; `PlayerActions` báo đòn chém, chiêu Q và cú đỡ, `SandboxEngine` báo lúc tung Q, E, R (mưa kiếm); chiêu của phân thân ở CloneArts.ts. Số liệu ở src/data/boons.ts.
  * Sát thương của thẻ không kích hoạt thẻ khác. Mọi đòn đánh trong `update`, không đánh ngay trong lúc đang xử lý sự kiện.
  */
 import * as THREE from 'three';
 import type { BoonEffect } from '../../data/boons';
+import { CARD_SOURCES, type CardSource } from '../../data/skills';
 import type { StatId } from '../../data/stats';
 import type { CharacterController } from '../character/CharacterController';
 import type { SfxName } from '../core/AudioSFX';
@@ -14,12 +16,15 @@ import type { RunEvents } from '../core/RunEvents';
 import { Enemy } from '../entities/Enemy';
 import { GlowBatch, paintHalo, paintStar, paintStreak } from '../entities/GlowBatch';
 import { Projectile, type Shot } from '../entities/Projectile';
+import { paintPixels, SpriteBatch } from '../entities/SpriteBatch';
 import type { VFXManager } from '../sandbox/VFXManager';
 import type { CombatSystem, CombatTarget } from './CombatSystem';
 import type { FrameContext, GameSystem } from './GameSystem';
+import { SWORD, SWORD_COLORS } from './skills/SkillSprites';
 
 export interface BoonAttackContext {
   player: CharacterController;
+  arena: { readonly halfSize: number };
   combat: CombatSystem;
   vfx: VFXManager;
   stats: Readonly<Record<StatId, number>>;
@@ -29,9 +34,9 @@ export interface BoonAttackContext {
 }
 
 type EffectOf<K extends BoonEffect['kind']> = Extract<BoonEffect, { kind: K }>;
-export type AttackEffect = EffectOf<'dashTrail' | 'comboBlade' | 'parryHaste' | 'slamEcho' | 'souls' | 'orbBurst' | 'chainBlast' | 'giant'>;
+export type AttackEffect = EffectOf<'dashTrail' | 'comboBlade' | 'parryHaste' | 'slamEcho' | 'souls' | 'orbBurst' | 'chainBlast' | 'giant' | 'killHeal' | 'runGust' | 'phantom' | 'swordRain'>;
 
-const COLORS = { trail: 0xb9a2ff, blade: 0xffe9a6, soul: 0x8ff5d8, burst: 0x8fd8ff, chain: 0xffa04d, giant: 0xffd27a } as const;
+const COLORS = { trail: 0xb9a2ff, blade: 0xffe9a6, soul: 0x8ff5d8, burst: 0x8fd8ff, chain: 0xffa04d, giant: 0xffd27a, charge: 0xffc766, heal: 0x8dffa8, gust: 0xc8fff0, phantom: 0x7fd4ff, sword: 0xfff0b8 } as const;
 /** Số vụ nổ chờ tối đa; đầy thì vụ mới bị bỏ. */
 const BOMBS = 48;
 const TRAIL_POINTS = 48;
@@ -45,10 +50,37 @@ const SOUL_LIFE = 3;
 const FLY_HEIGHT = 0.7;
 /** Bước bay dài nhất, để giật hình thì kiếm khí và hồn không nhảy qua đầu quái. */
 const MAX_STEP = 0.5;
+/** Chạy nhanh hơn mức này (đơn vị mỗi giây) mới tính là đang chạy, cho Tật Phong. */
+const RUN_SPEED = 1;
+/** Sức chứa của mưa kiếm. */
+const SWORDS = 8;
+/** Kiếm rơi từ độ cao này xuống trong chừng này giây, thanh sau chậm hơn thanh trước một nhịp. */
+const SWORD_HEIGHT = 5.5;
+const SWORD_FALL = 0.35;
+const SWORD_STAGGER = 0.07;
+/** Phân thân đứng lệch khỏi người chơi: ra sau lưng và lùi vào phía xa camera. */
+const PHANTOM_BACK = 1.8;
+const PHANTOM_DEPTH = 1.4;
+const PHANTOM_OPACITY = 0.7;
+/** Quay sang chém thì hình phân thân giữ hướng đó chừng này giây. */
+const PHANTOM_TURN = 0.3;
+/** Lật hình qua trục dọc. */
+const FLIP = new THREE.Matrix4().makeScale(-1, 1, 1);
 
 interface TrailPoint {
   readonly position: THREE.Vector3;
   life: number;
+}
+
+interface FallingSword {
+  x: number;
+  z: number;
+  /** Số giây còn lại tới lúc chạm đất; 0 trở xuống là ô trống. */
+  time: number;
+  target: Enemy | null;
+  life: number;
+  /** Phần sát thương của thanh này: thanh lặp lại trên cùng một con thì yếu hơn. */
+  power: number;
 }
 
 interface Soul {
@@ -58,8 +90,14 @@ interface Soul {
 
 export class BoonAttacks implements GameSystem {
   readonly group = new THREE.Group();
-  private readonly halo = new GlowBatch('boonHalo', paintHalo(), TRAIL_POINTS + SOULS + BLADES);
+  private readonly halo = new GlowBatch('boonHalo', paintHalo(), TRAIL_POINTS + SOULS + BLADES + SWORDS + 2);
   private readonly stars = new GlowBatch('boonStars', paintStar(), TRAIL_POINTS + SOULS);
+  private readonly swordArt = new SpriteBatch('boonSwords', paintPixels(SWORD, SWORD_COLORS), 1.6, (1.6 * SWORD.length) / SWORD[0].length, SWORDS);
+  /** Bóng của nhân vật cho Thân Ngoại Hoá Thân: cùng hình và khung với tấm sprite đang hiện. */
+  private readonly phantom = new THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>(
+    new THREE.BufferGeometry(),
+    new THREE.MeshBasicMaterial({ color: COLORS.phantom, transparent: true, opacity: PHANTOM_OPACITY, depthWrite: false, alphaTest: 0.05, side: THREE.DoubleSide, toneMapped: false }),
+  );
   private readonly streaks = new GlowBatch('boonStreaks', paintStreak(), BLADES * 5);
 
   private trailCard: EffectOf<'dashTrail'> | null = null;
@@ -95,16 +133,38 @@ export class BoonAttacks implements GameSystem {
   private orbs = 0;
   private burstRest = 0;
   private clock = 0;
+  /** Tụ Khí đang đầy, do `BoonSystem` đặt. */
+  isCharged = false;
+  private healCard: EffectOf<'killHeal'> | null = null;
+  private kills = 0;
+  private healRest = 0;
+  private gustCard: EffectOf<'runGust'> | null = null;
+  private runTime = 0;
+  private phantomCard: EffectOf<'phantom'> | null = null;
+  /** Chỗ phân thân đang đứng. `CloneArts` tung chiêu từ đây. */
+  readonly phantomAt = new THREE.Vector3();
+  private readonly swing = { time: 0, aimX: 1, aimZ: 0, step: 0 as 0 | 1 };
+  /** Hướng phân thân đang quay sang để chém, và số giây còn giữ hướng đó. */
+  private turnFacing = 1;
+  private turnTime = 0;
+  private rainCard: EffectOf<'swordRain'> | null = null;
+  /** Hướng camera của khung hình này, cho vệt chém của phân thân. */
+  private readonly billboard = new THREE.Quaternion();
+  private rainRest = 0;
+  private readonly swords: FallingSword[] = Array.from({ length: SWORDS }, () => ({ x: 0, z: 0, time: 0, target: null, life: 0, power: 1 }));
   /** Đang gây sát thương của thẻ, nên quái chết lúc này không hoá hồn. */
-  private isDealing = false;
+  isDealing = false;
 
   constructor(private readonly context: BoonAttackContext) {
     this.group.name = 'boons';
-    this.group.add(this.halo.mesh, this.stars.mesh, this.streaks.mesh);
+    this.group.add(this.halo.mesh, this.stars.mesh, this.streaks.mesh, this.swordArt.mesh, this.phantom);
+    this.phantom.matrixAutoUpdate = this.phantom.frustumCulled = this.phantom.visible = false;
     context.events.on('enemy:killed', ({ position, isBoss }) => {
       this.queueBomb(position.x, position.z, isBoss);
+      // Quái chết vì thẻ không tính cho Hấp Tinh.
+      if (this.healCard && !this.isCardKill) this.kills = Math.min(this.healCard.kills, this.kills + 1);
       const card = this.soulCard;
-      if (!card || isBoss || this.isDealing || Math.random() >= card.chance) return;
+      if (!card || isBoss || this.isCardKill || Math.random() >= card.chance) return;
       let alive = 0;
       let free: Soul | null = null;
       for (const soul of this.souls) {
@@ -120,6 +180,12 @@ export class BoonAttacks implements GameSystem {
     });
   }
 
+  /** Con vừa chết là do thẻ: đòn đang đánh, hoặc cháy và độc mà đòn của thẻ (kể cả phân thân) để lại. */
+  private get isCardKill(): boolean {
+    const source = this.context.combat.killSource;
+    return this.isDealing || CARD_SOURCES.includes(source as CardSource);
+  }
+
   add(effect: AttackEffect): void {
     switch (effect.kind) {
       case 'dashTrail': this.trailCard = effect; break;
@@ -130,6 +196,13 @@ export class BoonAttacks implements GameSystem {
       case 'orbBurst': this.burstCard = effect; break;
       case 'chainBlast': this.chainCard = effect; break;
       case 'giant': this.giantCard = effect; break;
+      case 'killHeal': this.healCard = effect; break;
+      case 'runGust': this.gustCard = effect; break;
+      case 'phantom':
+        this.phantomCard = effect;
+        this.phantomAt.copy(this.context.player.position);
+        break;
+      case 'swordRain': this.rainCard = effect; break;
     }
   }
 
@@ -137,6 +210,11 @@ export class BoonAttacks implements GameSystem {
   clearCards(): void {
     this.trailCard = this.bladeCard = this.hasteCard = this.echoCard = this.soulCard = this.burstCard = null;
     this.chainCard = this.giantCard = null;
+    this.healCard = this.gustCard = this.phantomCard = this.rainCard = null;
+    this.isCharged = false;
+    this.kills = this.healRest = this.runTime = this.rainRest = this.swing.time = this.turnTime = 0;
+    for (const sword of this.swords) sword.time = 0;
+    this.phantom.visible = false;
     for (const bomb of this.bombs) bomb.depth = 0;
     this.chainDepth = 0;
     this.ramRest = 0;
@@ -156,8 +234,19 @@ export class BoonAttacks implements GameSystem {
     this.clearCards();
   }
 
+  /** Phần lực của phân thân so với người chơi, 0 khi không có thẻ Thân Ngoại Hoá Thân. */
+  get cloneRatio(): number {
+    return this.phantomCard?.ratio ?? 0;
+  }
+
   /** @param aimX,aimZ hướng chém, đã chuẩn hoá */
   onAttack(aimX: number, aimZ: number): void {
+    if (this.phantomCard) {
+      this.swing.time = this.phantomCard.delay;
+      this.swing.aimX = aimX;
+      this.swing.aimZ = aimZ;
+      this.swing.step = this.swing.step === 0 ? 1 : 0;
+    }
     const card = this.bladeCard;
     if (!card) return;
     this.combo = this.sinceAttack <= card.window ? this.combo + 1 : 1;
@@ -189,8 +278,37 @@ export class BoonAttacks implements GameSystem {
     if (this.hasteCard) this.context.player.quicken(this.hasteCard.seconds);
   }
 
+  /** Vừa tung chiêu Q, E hoặc R: gọi mưa kiếm nếu đã hồi và có quái trong tầm. */
+  onSkillCast(): void {
+    const card = this.rainCard;
+    if (!card || this.rainRest > 0) return;
+    const { player: { position: { x, z } }, combat, playSound } = this.context;
+    combat.findTargets(x, z, card.range, this.found);
+    if (this.found.length === 0) return;
+    this.found.sort((a, b) => a.position.distanceToSquared(this.context.player.position) - b.position.distanceToSquared(this.context.player.position));
+    this.rainRest = card.gap;
+    // Ít quái hơn số kiếm thì kiếm rơi vòng lại, nên đánh boss vẫn đủ tám thanh.
+    for (let i = 0; i < Math.min(card.count, SWORDS); i++) {
+      const target = this.found[i % this.found.length];
+      const sword = this.swords[i];
+      const enemy = target instanceof Enemy ? target : null;
+      // Con thân dài thì rơi vào khúc gần nhất, không đuổi theo cái đầu.
+      const at = enemy?.serpent?.contactAt(x, z) ?? target.position;
+      sword.x = at.x;
+      sword.z = at.z;
+      sword.target = enemy && !enemy.serpent ? enemy : null;
+      sword.life = enemy?.life ?? 0;
+      sword.time = SWORD_FALL + i * SWORD_STAGGER;
+      sword.power = i < this.found.length ? 1 : card.repeat;
+    }
+    playSound('flyingSword');
+  }
+
   update(dt: number, { canFight, billboard }: FrameContext): void {
+    // Người đã ngã thì phân thân cũng tan.
+    if (this.context.player.isDead) this.phantom.visible = false;
     if (!canFight) return;
+    this.billboard.copy(billboard);
     this.clock += dt;
     this.sinceAttack += dt;
     this.isDealing = true;
@@ -200,6 +318,10 @@ export class BoonAttacks implements GameSystem {
     this.updateSouls(dt);
     this.updateBurst(dt);
     this.updateRam(dt);
+    this.updateHeal(dt);
+    this.updateGust(dt);
+    this.updatePhantom(dt);
+    this.updateSwords(dt);
     this.isDealing = false;
     // Sau cùng, vì quái chết vì nổ dây chuyền được nổ tiếp.
     this.updateBombs(dt);
@@ -306,7 +428,7 @@ export class BoonAttacks implements GameSystem {
   /** Quái chết vì thẻ khác thì không nổ; chết vì chính vụ nổ dây chuyền thì nổ đời kế. */
   private queueBomb(x: number, z: number, isBoss: boolean): void {
     const card = this.chainCard;
-    if (!card || isBoss || (this.isDealing && this.chainDepth === 0)) return;
+    if (!card || isBoss || (this.isCardKill && this.chainDepth === 0)) return;
     const depth = this.chainDepth + 1;
     if (depth > card.depth || Math.random() >= card.chance) return;
     const bomb = this.bombs.find((slot) => slot.depth === 0);
@@ -359,12 +481,153 @@ export class BoonAttacks implements GameSystem {
     vfx.mistRing(x, z, card.radius, 8);
   }
 
+  private updateHeal(dt: number): void {
+    const card = this.healCard;
+    if (!card) return;
+    this.healRest -= dt;
+    if (this.healRest > 0 || this.kills < card.kills) return;
+    this.kills = 0;
+    this.healRest = card.gap;
+    const { player, vfx, playSound } = this.context;
+    if (player.heal(card.heal) <= 0) return;
+    const { x, z } = player.position;
+    vfx.sparkBurst(x, 1, z + 0.2, 0, 16, COLORS.heal);
+    playSound('heal');
+  }
+
+  private updateGust(dt: number): void {
+    const card = this.gustCard;
+    if (!card) return;
+    const { player, combat, vfx, playSound } = this.context;
+    const isRunning = player.isDashing || player.heading.lengthSq() > RUN_SPEED ** 2;
+    this.runTime = isRunning ? this.runTime + dt : 0;
+    if (this.runTime < card.seconds) return;
+    this.runTime = 0;
+    const { x, z } = player.position;
+    combat.findTargets(x, z, card.radius, this.found);
+    for (const target of this.found) if (target instanceof Enemy) target.repel(x, z, card.push);
+    vfx.shockwave(x, z, card.radius, COLORS.gust);
+    vfx.mistRing(x, z, card.radius * 0.6, 14);
+    playSound('dash');
+  }
+
+  private updatePhantom(dt: number): void {
+    const card = this.phantomCard;
+    if (!card) return;
+    const { player, combat, vfx, stats } = this.context;
+    const { position, facing, preset: { weapon } } = player;
+    const follow = 1 - Math.exp(-10 * dt);
+    // Sát tường (hoặc rào boss) thì đứng sang phía còn lại, không ra ngoài sân.
+    const half = this.context.arena.halfSize - player.preset.radius;
+    const behind = position.x - facing * PHANTOM_BACK;
+    const x0 = Math.abs(behind) > half ? position.x + facing * PHANTOM_BACK : behind;
+    const z0 = position.z - PHANTOM_DEPTH < -half ? position.z + PHANTOM_DEPTH : position.z - PHANTOM_DEPTH;
+    this.phantomAt.x = THREE.MathUtils.clamp(this.phantomAt.x + (x0 - this.phantomAt.x) * follow, -half, half);
+    this.phantomAt.z = THREE.MathUtils.clamp(this.phantomAt.z + (z0 - this.phantomAt.z) * follow, -half, half);
+    this.turnTime -= dt;
+    if (this.swing.time <= 0) return;
+    this.swing.time -= dt;
+    if (this.swing.time > 0) return;
+    const { step } = this.swing;
+    let { aimX, aimZ } = this.swing;
+    const { x, z } = this.phantomAt;
+    combat.findTargets(x, z, weapon.reach, this.found);
+    // Quay sang con gần phân thân nhất; không có con nào trong tầm thì chém theo hướng của người chơi.
+    let nearest: CombatTarget | null = null;
+    let best = Infinity;
+    for (let i = 0; i < this.found.length; i++) {
+      const { position: at } = this.found[i];
+      const distance = (at.x - x) ** 2 + (at.z - z) ** 2;
+      if (distance >= best) continue;
+      best = distance;
+      nearest = this.found[i];
+    }
+    if (nearest) {
+      const turn = combat.angleTo(nearest, x, z);
+      aimX = Math.cos(turn);
+      aimZ = Math.sin(turn);
+    }
+    this.turnFacing = aimX < 0 ? -1 : 1;
+    this.turnTime = PHANTOM_TURN;
+    vfx.slash(this.phantomAt, this.billboard, aimX, aimZ, step, weapon.reach, COLORS.phantom);
+    const aim = Math.atan2(aimZ, aimX);
+    for (let i = 0; i < this.found.length; i++) {
+      const target = this.found[i];
+      const turn = combat.angleTo(target, x, z) - aim;
+      if (Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))) > weapon.halfArc) continue;
+      const hit = { damage: weapon.damage * card.ratio * stats.damage, knockback: 2, directionX: target.position.x - x, directionZ: target.position.z - z };
+      combat.hurt(target, hit, COLORS.phantom, 'than_ngoai');
+    }
+  }
+
+  private updateSwords(dt: number): void {
+    const card = this.rainCard;
+    if (!card) return;
+    this.rainRest -= dt;
+    const { combat, vfx, stats, playSound } = this.context;
+    for (const sword of this.swords) {
+      if (sword.time <= 0) continue;
+      const { target } = sword;
+      // Con đích còn sống thì kiếm bám theo, để không rơi vào chỗ trống.
+      if (target && target.life === sword.life && target.isAlive) {
+        sword.x = target.position.x;
+        sword.z = target.position.z;
+      }
+      sword.time -= dt;
+      if (sword.time > 0) continue;
+      const { x, z } = sword;
+      vfx.sparkBurst(x, 0.3, z + 0.2, 0, 10, COLORS.sword);
+      playSound('impact');
+      combat.blast({ x, z, radius: card.radius, damage: card.damage * sword.power * stats.damage, knockback: 2 }, COLORS.sword, 'van_kiem', 'special');
+    }
+  }
+
+  /** Cho phân thân mặc đúng hình và khung của nhân vật lúc này, lệch sang chỗ nó đứng. Búp bê giấy thì chỉ có quầng sáng. */
+  private drawPhantom(): boolean {
+    const source = this.context.player.rig.sheetMesh;
+    this.phantom.visible = this.phantomCard !== null && source !== null;
+    if (!source || !this.phantomCard) return this.phantomCard !== null;
+    const { material } = this.phantom;
+    this.phantom.geometry = source.geometry;
+    if (material.map !== source.material.map) {
+      material.map = source.material.map;
+      material.needsUpdate = true;
+    }
+    const { position } = this.context.player;
+    this.phantom.matrix.copy(source.matrixWorld);
+    if (this.turnTime > 0 && this.turnFacing !== this.context.player.facing) this.phantom.matrix.multiply(FLIP);
+    this.phantom.matrix.elements[12] += this.phantomAt.x - position.x;
+    this.phantom.matrix.elements[14] += this.phantomAt.z - position.z;
+    this.phantom.matrixWorldNeedsUpdate = true;
+    return true;
+  }
+
   private draw(billboard: THREE.Quaternion): void {
     const { halo, stars, streaks, clock, trailCard } = this;
     let isShown = false;
     halo.begin();
     stars.begin();
     streaks.begin();
+    this.swordArt.begin();
+    if (this.drawPhantom()) {
+      isShown = true;
+      halo.add(GLOW_POINT.copy(this.phantomAt).setY(0.8), billboard, 1.7, COLORS.phantom, 0.38);
+    }
+    if (this.isCharged) {
+      isShown = true;
+      halo.add(GLOW_POINT.copy(this.context.player.position).setY(0.7), billboard, 2 + Math.sin(clock * 5) * 0.15, COLORS.charge, 0.4);
+    }
+    // Mũi kiếm trong hình quay sang phải, nên quay một phần tư vòng để chúc xuống.
+    SWORD_TURN.copy(billboard).multiply(DOWN);
+    for (const { x, z, time } of this.swords) {
+      // Thanh chưa tới lượt còn ở trên cao, ngoài tầm nhìn thì chưa vẽ.
+      if (time <= 0 || time > SWORD_FALL) continue;
+      isShown = true;
+      GLOW_POINT.set(x, 0.6 + (time / SWORD_FALL) * SWORD_HEIGHT, z);
+      this.swordArt.add(GLOW_POINT, SWORD_TURN, 1, COLORS.sword);
+      halo.add(GLOW_POINT, billboard, 1.1, COLORS.sword, 0.6);
+    }
+    this.swordArt.end();
     if (trailCard) {
       for (let i = 0; i < TRAIL_POINTS; i++) {
         const { position, life } = this.trail[i];
@@ -403,3 +666,6 @@ export class BoonAttacks implements GameSystem {
 
 const BLADE_POINT = new THREE.Vector3();
 const BLADE_DIRECTION = new THREE.Vector3();
+const GLOW_POINT = new THREE.Vector3();
+const DOWN = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -Math.PI / 2);
+const SWORD_TURN = new THREE.Quaternion();

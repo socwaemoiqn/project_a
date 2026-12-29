@@ -2,7 +2,7 @@
 
 File này do `npm run check:icons` ghi ra, không sửa tay. Ảnh là webp 256x256 ở `public/assets/icons/`, tên file trùng mã trong code.
 
-**Đã có 72/72 icon đang dùng, còn thiếu 0. Cất sẵn chưa dùng: 13.**
+**Đã có 81/81 icon đang dùng, còn thiếu 0. Cất sẵn chưa dùng: 13.**
 
 ## Kỹ năng thường
 
@@ -83,6 +83,10 @@ File này do `npm run check:icons` ghi ra, không sửa tay. Ảnh là webp 256x
 | ✅ Đã có | `ma_khu.webp` | Ma Khu |
 | ✅ Đã có | `pha_khong.webp` | Phá Không Bộ |
 | ✅ Đã có | `nghich_menh.webp` | Nghịch Mệnh |
+| ✅ Đã có | `sat_luc_dao.webp` | Sát Lục Đạo |
+| ✅ Đã có | `hu_anh.webp` | Hư Ảnh |
+| ✅ Đã có | `phe_linh.webp` | Phệ Linh |
+| ✅ Đã có | `bat_diet.webp` | Bất Diệt |
 
 ## Thẻ Cơ Duyên
 
@@ -93,15 +97,20 @@ File này do `npm run check:icons` ghi ra, không sửa tay. Ảnh là webp 256x
 | ✅ Đã có | `co_thu.webp` | Cố Thủ |
 | ✅ Đã có | `duong_khi.webp` | Dưỡng Khí |
 | ✅ Đã có | `phan_chan.webp` | Phản Chấn |
+| ✅ Đã có | `tu_khi.webp` | Tụ Khí |
 | ✅ Đã có | `loi_bo.webp` | Lôi Bộ |
 | ✅ Đã có | `kiem_khi.webp` | Kiếm Khí |
 | ✅ Đã có | `hoi_phong.webp` | Hồi Phong |
 | ✅ Đã có | `du_chan.webp` | Dư Chấn |
 | ✅ Đã có | `tan_hon.webp` | Tàn Hồn |
 | ✅ Đã có | `linh_bao.webp` | Linh Bạo |
+| ✅ Đã có | `hap_tinh.webp` | Hấp Tinh |
+| ✅ Đã có | `tat_phong.webp` | Tật Phong |
 | ✅ Đã có | `lien_hoan_bao.webp` | Liên Hoàn Bạo |
 | ✅ Đã có | `huyet_chu.webp` | Huyết Chú |
 | ✅ Đã có | `phap_thien.webp` | Pháp Thiên Tượng Địa |
+| ✅ Đã có | `than_ngoai.webp` | Thân Ngoại Hoá Thân |
+| ✅ Đã có | `van_kiem.webp` | Vạn Kiếm Giáng Thế |
 
 ## Vật phẩm rơi
 

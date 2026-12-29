@@ -1,5 +1,5 @@
 /**
- * @file Dữ liệu lên cấp: tu vi bị động, Thẻ Nghịch Thiên, trọng số bốc thẻ, lượt đổi thẻ và bỏ qua, và Linh Khí.
+ * @file Dữ liệu lên cấp: tu vi bị động, Thẻ Nghịch Thiên (tối đa `PACT_LIMIT` mỗi trận, có thẻ cho sống lại), trọng số bốc thẻ, lượt đổi thẻ và bỏ qua, và Linh Khí.
  * `UpgradeSystem` bốc thẻ, `PickupSystem` và `XPOrb` dùng phần Linh Khí, `LevelUpModal` hiển thị.
  */
 import type { StatId, StatModifier } from './stats';
@@ -34,16 +34,32 @@ export const PASSIVE_IDS = Object.keys(PASSIVES) as PassiveId[];
 export const SKILL_WEIGHT = { unlock: 6, upgrade: 9, ultimate: 40 } as const;
 
 /** Thẻ Nghịch Thiên: rất mạnh nhưng có giá, mỗi thẻ lấy được một lần và cộng một bậc Thiên Phạt (tribulation.ts). */
-export type PactId = 'huyet_te' | 'cuong_tam' | 'ma_khu' | 'pha_khong' | 'nghich_menh';
+export type PactId = 'huyet_te' | 'cuong_tam' | 'ma_khu' | 'pha_khong' | 'nghich_menh' | 'sat_luc_dao' | 'hu_anh' | 'phe_linh' | 'bat_diet';
 
 /** Mọi dòng đều nhân sau tu vi, nên phần được và phần mất luôn đúng như ghi trên thẻ. */
-export const PACTS: Readonly<Record<PactId, readonly (StatModifier & { multiply: number })[]>> = {
+export const PACTS: Readonly<Record<PactId, readonly StatModifier[]>> = {
   huyet_te: [{ stat: 'damage', multiply: 1.35 }, { stat: 'maxHp', multiply: 0.8 }],
   cuong_tam: [{ stat: 'cooldown', multiply: 0.83 }, { stat: 'moveSpeed', multiply: 0.85 }],
   ma_khu: [{ stat: 'maxHp', multiply: 1.4 }, { stat: 'cooldown', multiply: 1.2 }],
   pha_khong: [{ stat: 'moveSpeed', multiply: 1.2 }, { stat: 'cooldown', multiply: 0.9 }, { stat: 'maxHp', multiply: 0.75 }],
   nghich_menh: [{ stat: 'damage', multiply: 1.17 }, { stat: 'magnet', multiply: 0.4 }],
+  sat_luc_dao: [{ stat: 'critChance', add: 0.18 }, { stat: 'maxHp', multiply: 0.8 }],
+  hu_anh: [{ stat: 'dodge', add: 0.15 }, { stat: 'damage', multiply: 0.85 }],
+  phe_linh: [{ stat: 'damage', multiply: 1.35 }, { stat: 'regen', multiply: 0 }],
+  bat_diet: [{ stat: 'maxHp', multiply: 0.75 }],
 };
+
+/** Thẻ cho sống lại một lần mỗi trận, với chừng này phần máu tối đa. */
+export const PACT_REVIVE: Readonly<Partial<Record<PactId, number>>> = { bat_diet: 0.3 };
+
+/** Số Thẻ Nghịch Thiên nhiều nhất lấy được trong một trận, cũng là bậc Thiên Phạt cao nhất. */
+export const PACT_LIMIT = 5;
+
+/** Thẻ chặn mọi nguồn hồi máu: tự hồi, đan, rương, linh tuyền và thẻ Cơ Duyên. Bất Diệt vẫn cho đứng dậy được. */
+export const PACT_NO_HEAL: readonly PactId[] = ['phe_linh'];
+
+/** Vừa đứng dậy thì chừng này giây không nhận gì cả. */
+export const REVIVE_GUARD = 2;
 
 export const PACT_IDS = Object.keys(PACTS) as PactId[];
 

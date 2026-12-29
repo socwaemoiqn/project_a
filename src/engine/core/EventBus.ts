@@ -1,7 +1,7 @@
 /**
  * @file Kênh sự kiện có kiểu giữa engine và UI React. `EngineEvents` khai báo mọi thông điệp.
  * `cmd:*` đi từ UI sang engine, còn lại đi từ engine sang UI. Sự kiện nội bộ của engine thì dùng `RunEvents`.
- * Thiên Nghịch Châu đi qua `pearl:change` và `cmd:pearl`.
+ * Thiên Nghịch Châu đi qua `pearl:change` và `cmd:pearl`. Trainer thẻ gửi `cmd:trainer-boon` và `cmd:trainer-pact`.
  */
 import type { ChallengeId } from '../../data/challenges';
 import type { HerbGrade } from '../../data/herbs';
@@ -335,6 +335,8 @@ export interface EngineEvents {
   'cmd:boon': { index: number };
   /** Trainer thêm hoặc bỏ một thẻ Cơ Duyên giữa trận. Chỉ có tác dụng khi chạy trên máy. */
   'cmd:trainer-boon': { id: BoonId; isOn: boolean };
+  /** Trainer thêm hoặc bỏ thẳng một Thẻ Nghịch Thiên giữa trận. */
+  'cmd:trainer-pact': { id: PactId; isOn: boolean };
   'cmd:trainer-boon-all': { isOn: boolean };
   'cmd:boon-reroll': Record<string, never>;
   /** Bảng mở rương vừa sang một nhịp, để phát tiếng đúng lúc. */

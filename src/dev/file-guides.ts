@@ -405,8 +405,9 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/systems/SkillCollection.ts', 'src/engine/sandbox/RunFlow.ts', 'src/engine/core/SaveStore.ts', 'src/components/LoadoutDialog.tsx'],
   },
   'src/data/upgrades.ts': {
-    summary: 'Tu vi bị động, trọng số bốc thẻ, lượt đổi thẻ và bỏ qua, và Linh Khí.',
+    summary: 'Tu vi bị động, Thẻ Nghịch Thiên, trọng số bốc thẻ, lượt đổi thẻ và bỏ qua, và Linh Khí.',
     tweaks: [
+      'Số của Thẻ Nghịch Thiên: PACTS; thẻ sống lại: PACT_REVIVE, REVIVE_GUARD; số thẻ nhiều nhất mỗi trận: PACT_LIMIT.',
       'Mỗi cấp tu vi tăng bao nhiêu: PASSIVES.',
       'Gom thẻ từ cấp mấy, mấy thẻ mở bảng một lần: CARD_BATCH.',
       'Số lượt đổi thẻ, bỏ qua và máu hồi khi bỏ qua: REROLLS, SKIPS, SKIP_HEAL.',
@@ -664,7 +665,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/systems/BoonSystem.ts', 'src/engine/systems/DifficultySystem.ts', 'src/components/BoonModal.tsx'],
   },
   'src/engine/systems/BoonAttacks.ts': {
-    summary: 'Phần đánh của thẻ Cơ Duyên phẩm Linh và Tiên: vệt sét, kiếm khí, dư chấn, tàn hồn, nổ Linh Khí, hồi chiêu khi đỡ hoàn hảo, nổ dây chuyền và cú húc.',
+    summary: 'Phần đánh và hình của thẻ Cơ Duyên: vệt sét, kiếm khí, dư chấn, tàn hồn, nổ Linh Khí, hồi máu, gió đẩy quái, quầng Tụ Khí, nổ dây chuyền, cú húc, định thân, phân thân và mưa kiếm.',
     tweaks: ['Số của từng thẻ: BOONS trong boons.ts.', 'Màu: COLORS. Độ dày của vệt sét: TRAIL_GAP.'],
     related: ['src/engine/systems/BoonSystem.ts', 'src/engine/sandbox/PlayerActions.ts', 'src/engine/systems/CombatSystem.ts'],
   },
@@ -684,7 +685,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/boons.ts', 'src/components/LevelUpModal.tsx', 'src/components/BoonBadge.tsx'],
   },
   'src/dev/TrainerBoons.tsx': {
-    summary: 'Trainer thẻ Cơ Duyên: trong trận bấm F8 để thêm hoặc bỏ từng thẻ và xem mức quái bù. Chỉ có khi chạy trên máy.',
+    summary: 'Trainer thẻ Cơ Duyên và Thẻ Nghịch Thiên: trong trận bấm F8 để thêm hoặc bỏ từng thẻ và xem mức quái bù. Chỉ có khi chạy trên máy.',
     tweaks: ['Phím mở: F8 trong onKeyDown.', 'Hình dáng: .trainer-boons trong trainer-panel.css.'],
     related: ['src/dev/TrainerPanel.tsx', 'src/engine/systems/BoonSystem.ts'],
   },
@@ -1212,6 +1213,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Rương trên sân: tinh anh chết thì rơi, nằm chờ tới khi người chơi chạm vào.',
     tweaks: ['Hình rương trên sân: ART, PALETTE.', 'Bậc và tỉ lệ không nằm ở đây mà ở chests.ts.'],
     related: ['src/data/chests.ts', 'src/engine/sandbox/RunFlow.ts', 'src/components/ChestModal.tsx'],
+  },
+  'src/engine/systems/CloneArts.ts': {
+    summary: 'Chiêu của phân thân (thẻ Thân Ngoại Hoá Thân): tung theo chiêu Q, E, R của người chơi, ghi công riêng và không kích hoạt thẻ khác.',
+    tweaks: ['Phần lực của phân thân: than_ngoai trong boons.ts.', 'Chiêu không nhân đôi: Hoán Vũ, Định Thân Thuật, Bát Hoang Lục Hợp (không có nhánh ở đây).'],
+    related: ['src/engine/systems/BoonAttacks.ts', 'src/engine/systems/CombatSystem.ts', 'src/data/boons.ts'],
   },
   'src/engine/systems/MimicArts.ts': {
     summary: 'Hình và tiếng của những chiêu Tâm ma mượn của người chơi.',

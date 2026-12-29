@@ -9,15 +9,15 @@ import type { RunEvents } from '../../core/RunEvents';
 import type { ArenaBuilder } from '../../sandbox/ArenaBuilder';
 import type { SkyMood } from '../../sandbox/SkyMood';
 import { Telegraph, type VFXManager } from '../../sandbox/VFXManager';
-import type { CombatSystem } from '../CombatSystem';
+import type { SkillCombat } from '../CombatSystem';
 
 export interface SpellContext {
-  player: CharacterController;
+  player: Pick<CharacterController, 'position' | 'aimOf' | 'aimSpot'> & { readonly animator: Pick<CharacterController['animator'], 'castKind' | 'channel'> };
   arena: ArenaBuilder;
   vfx: VFXManager;
-  combat: CombatSystem;
+  combat: SkillCombat;
   events: RunEvents;
-  sky: SkyMood;
+  sky: Pick<SkyMood, 'setDusk'>;
   /** Một nhịp của chiêu, hoặc cú nổ cuối, vừa bắt đầu: phát tiếng và rung. */
   onPulse(cue: Pick<SpellDefinition, 'sound' | 'shake'>): void;
 }

@@ -11,15 +11,15 @@ import { FIVE_BANNERS, FIVE_SWORD, FROST_SWORD, SOUL_BANNER } from '../../data/s
 import type { CharacterController } from '../character/CharacterController';
 import type { SfxName } from '../core/AudioSFX';
 import type { VFXManager } from '../sandbox/VFXManager';
-import type { CombatSystem, CombatTarget } from './CombatSystem';
+import type { CombatTarget, SkillCombat } from './CombatSystem';
 import type { EnvironmentSystem } from './EnvironmentSystem';
 import { petalOffset } from './FiveSealArt';
 import type { FrameContext, GameSystem } from './GameSystem';
 import { SkinSkillArt, type BannerView, type SwordView } from './SkinSkillArt';
 
 export interface SkinSkillContext {
-  player: CharacterController;
-  combat: CombatSystem;
+  player: Pick<CharacterController, 'preset' | 'position'>;
+  combat: SkillCombat;
   vfx: VFXManager;
   environment: EnvironmentSystem;
   /** Lôi dẫn điện qua nước trong chừng này bán kính. */

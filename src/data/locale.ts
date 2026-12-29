@@ -471,6 +471,11 @@ export interface Strings {
   /** Nhãn của Thẻ Nghịch Thiên, cũng dùng trong bảng tổng kết. */
   pact: string;
   tribulation: string;
+  /** Dòng của thẻ sống lại: nhãn, và giá trị với {hp} là phần trăm máu. */
+  pactRevive: string;
+  pactReviveValue: string;
+  pactNoHeal: string;
+  pactNoHealValue: string;
   /** Hiện khi rê chuột vào bậc Thiên Phạt. */
   tribulationHint: string;
   /** `{interval}` là số giây giữa hai loạt sét, `{count}` là số tia mỗi loạt. */
@@ -1052,6 +1057,10 @@ const vi: Strings = {
   newUpgrade: 'Mới',
   pact: 'Nghịch Thiên',
   tribulation: 'Thiên Phạt',
+  pactRevive: 'Sống lại mỗi trận',
+  pactReviveValue: '1 lần, {hp} máu',
+  pactNoHeal: 'Mọi nguồn hồi máu',
+  pactNoHealValue: 'bị chặn',
   tribulationHint: 'Thiên lôi đánh xuống chỗ bạn, bậc càng cao càng dày. Nhìn vòng đỏ mà né.',
   tribulationPace: 'cứ {interval} giây một loạt, {count} tia',
   tribulationNext: 'Bậc sau:',
@@ -1080,6 +1089,11 @@ const vi: Strings = {
     lien_hoan_bao: { name: 'Liên Hoàn Bạo', text: 'Quái chết có 50% phát nổ, nổ dây chuyền tối đa 2 đời.' },
     huyet_chu: { name: 'Huyết Chú', text: 'Q, E, R chưa hồi vẫn tung được, trả bằng 15% máu tối đa.' },
     phap_thien: { name: 'Pháp Thiên Tượng Địa', text: 'Người to gấp 1,5 lần, húc văng quái thường khi chạm, chạy nhanh hơn 15%, thêm 20% máu tối đa.' },
+    tu_khi: { name: 'Tụ Khí', text: 'Đứng yên 1 giây thì mọi sát thương tăng 25%, di chuyển thì mất.' },
+    hap_tinh: { name: 'Hấp Tinh', text: 'Hạ 30 quái thì hồi 8% máu, cách nhau ít nhất 10 giây.' },
+    tat_phong: { name: 'Tật Phong', text: 'Chạy liên tục 2 giây thì cuốn gió đẩy quái quanh người ra xa.' },
+    than_ngoai: { name: 'Thân Ngoại Hoá Thân', text: 'Phân thân đi theo, tự quay chém con gần nó nhất và tung chiêu Q, E, R cùng bạn bằng 40% lực. Không nhân đôi Hoán Vũ, Định Thân Thuật, Bát Hoang.' },
+    van_kiem: { name: 'Vạn Kiếm Giáng Thế', text: 'Tung Q, E hoặc R thì 8 kiếm rơi xuống quái quanh người, mỗi kiếm 30 sát thương (kiếm thứ hai trở đi trên cùng một con còn 50%), cách nhau ít nhất 5 giây.' },
   },
   stats: 'Chỉ số',
   statsBase: 'Chỉ số cơ bản',
@@ -1119,6 +1133,10 @@ const vi: Strings = {
     ma_khu: { name: 'Ma Khu', text: 'Thân thể hoá ma, chiêu thức chậm lại.' },
     pha_khong: { name: 'Phá Không Bộ', text: 'Nhanh như gió và mong manh như gió.' },
     nghich_menh: { name: 'Nghịch Mệnh', text: 'Sức mạnh cướp từ trời, linh khí lánh xa.' },
+    sat_luc_dao: { name: 'Sát Lục Đạo', text: 'Lấy sát chứng đạo, chiêu nào cũng nhắm tử huyệt.' },
+    hu_anh: { name: 'Hư Ảnh', text: 'Thân như bóng mờ, khó trúng mà cũng khó đánh mạnh.' },
+    phe_linh: { name: 'Phệ Linh', text: 'Nuốt linh khí của chính mình, không gì chữa được vết thương nữa.' },
+    bat_diet: { name: 'Bất Diệt', text: 'Giữ một hơi tàn, ngã xuống rồi vẫn đứng dậy.' },
   },
   ultimates: {
     ngu_kiem: { name: 'Vạn Kiếm Quy Tông', text: 'Mười hai phi kiếm toả ra mọi hướng cùng lúc.' },
@@ -1674,6 +1692,10 @@ const en: Strings = {
   newUpgrade: 'New',
   pact: 'Defiance',
   tribulation: 'Tribulation',
+  pactRevive: 'Revive per run',
+  pactReviveValue: 'once, {hp} HP',
+  pactNoHeal: 'All healing',
+  pactNoHealValue: 'blocked',
   tribulationHint: 'Heavenly lightning strikes where you stand, more often at higher ranks. Leave the red circles.',
   tribulationPace: 'every {interval} seconds, bolts: {count}',
   tribulationNext: 'Next rank:',
@@ -1702,6 +1724,11 @@ const en: Strings = {
     lien_hoan_bao: { name: 'Chain Burst', text: 'Slain foes have a 50% chance to explode, chaining up to 2 times.' },
     huyet_chu: { name: 'Blood Curse', text: 'Cast Q, E or R while cooling down by paying 15% of max HP.' },
     phap_thien: { name: 'Colossus Form', text: 'Grow half again as large, knock minions aside, move 15% faster, gain 20% max HP.' },
+    tu_khi: { name: 'Gathered Breath', text: 'Stand still for 1 second to deal 25% more damage. Moving loses it.' },
+    hap_tinh: { name: 'Essence Drain', text: 'Every 30 kills restore 8% HP, at least 10 seconds apart.' },
+    tat_phong: { name: 'Gale Step', text: 'Run for 2 seconds straight to raise a wind that pushes foes away.' },
+    than_ngoai: { name: 'Second Body', text: 'A phantom follows, slashing the foe nearest to it and casting Q, E, R with you at 40% power. Rain, Stillness Seal and Eight Trigrams are not copied.' },
+    van_kiem: { name: 'Sword Rain', text: 'Casting Q, E or R drops 8 swords on nearby foes, 30 damage each (50% for extra swords on the same foe), at least 5 seconds apart.' },
   },
   stats: 'Stats',
   statsBase: 'Base stats',
@@ -1741,6 +1768,10 @@ const en: Strings = {
     ma_khu: { name: 'Demon Body', text: 'A demonic body with slower arts.' },
     pha_khong: { name: 'Void Step', text: 'Swift as wind, and as fragile.' },
     nghich_menh: { name: 'Defy Fate', text: 'Power stolen from heaven; spirit qi keeps away.' },
+    sat_luc_dao: { name: 'Path of Slaughter', text: 'Every strike seeks a vital point.' },
+    hu_anh: { name: 'Phantom Shade', text: 'Hard to hit, and hard to hit hard with.' },
+    phe_linh: { name: 'Spirit Devourer', text: 'Feed on your own spirit; nothing can mend your wounds.' },
+    bat_diet: { name: 'Undying', text: 'Keep one last breath and rise after you fall.' },
   },
   ultimates: {
     ngu_kiem: { name: 'Ten Thousand Swords', text: 'Twelve swords fly out in every direction at once.' },

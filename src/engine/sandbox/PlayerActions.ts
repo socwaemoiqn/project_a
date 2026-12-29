@@ -1,5 +1,5 @@
 /**
- * @file Biến đòn chém, chiêu, lướt, đỡ và trúng đòn của người chơi thành sát thương, hình ảnh, âm thanh, rung và khựng.
+ * @file Biến đòn chém, chiêu, lướt, đỡ và trúng đòn của người chơi thành sát thương, hình ảnh, âm thanh, rung và khựng, cả hiệu ứng sống lại của thẻ Bất Diệt.
  * `SandboxEngine` nối các hook của `CharacterController` vào đây; sát thương đi qua `CombatSystem`,
  * `SwordStrikeSystem`, `DragonSystem`, `BaguaSystem`, `FreezeSystem`, `SpellSystem` và `SkinSkillSystem`; `RainSystem` giữ cơn mưa.
  */
@@ -223,6 +223,17 @@ export class PlayerActions implements GameSystem {
     const { player: { position, facing, animator }, vfx, audio } = this.context;
     audio.play('step');
     if (animator.state === 'MOVE') vfx.mistPuff(position.x + foot * 0.12, position.z, facing);
+  }
+
+  /** Thẻ Bất Diệt vừa cho đứng dậy. */
+  reviveByPact(): void {
+    const { player: { position: { x, z } }, vfx, audio, shake, freeze } = this.context;
+    vfx.shockwave(x, z, 3, 0xffd27a);
+    vfx.sparkBurst(x, 1, z + 0.2, 0, 40, 0xffd27a);
+    vfx.flashLight(x, 1.4, z, 0xffd27a, 12);
+    audio.play('breakthrough');
+    shake(0.7);
+    freeze(0.15);
   }
 
   guardBreak(): void {

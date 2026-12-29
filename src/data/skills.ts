@@ -22,7 +22,7 @@ export type SkillId = keyof typeof raw.skills;
 /** Nguồn sát thương của người chơi: từng kỹ năng thường, đòn chém, đạn phản lại và kỹ năng đặc biệt. Hoán Vũ không tự gây sát thương. */
 export type DamageSource = SkillId | Exclude<SpecialSkillId, 'rain'> | 'slash' | 'reflect' | 'environment' | 'nguHanh' | CardSource;
 /** Thẻ Cơ Duyên tự gây sát thương. Mã trùng với mã thẻ trong boons.ts, để bảng sát thương lấy đúng tên. */
-export const CARD_SOURCES = ['loi_bo', 'kiem_khi', 'tan_hon', 'linh_bao', 'lien_hoan_bao', 'phap_thien'] as const;
+export const CARD_SOURCES = ['loi_bo', 'kiem_khi', 'tan_hon', 'linh_bao', 'lien_hoan_bao', 'phap_thien', 'than_ngoai', 'van_kiem'] as const;
 export type CardSource = (typeof CARD_SOURCES)[number];
 
 /**
