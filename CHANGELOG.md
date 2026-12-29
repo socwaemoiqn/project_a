@@ -4,6 +4,12 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.143.3 - 2026-12-29 13:30 - Tế đàn và nhiệm vụ nhỏ
+
+- [Tính năng] Tế đàn: đứng trong vòng 3 giây để đổi 25% máu tối đa lấy 20% sát thương tới hết trận, có nhãn nhắc trên cầu máu.
+- [Tính năng] Nhiệm vụ nhỏ: hạ 20 yêu ma trong 40 giây (từ nửa trận là 35), hoặc giữ mình không trúng đòn 20 giây, thưởng Linh Thạch.
+- [Cân bằng] Sự kiện và nhiệm vụ không còn chắc chắn xảy ra: mỗi trận có hai suất sự kiện và một suất nhiệm vụ, mỗi suất 30%.
+
 ## 0.142.0 - 2026-12-29 11:40 - Bỏ né hoàn hảo
 
 - [Cân bằng] Bỏ né hoàn hảo: không còn làm quái chậm lại. Lướt né và đỡ hoàn hảo giữ nguyên.

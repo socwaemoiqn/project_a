@@ -54,6 +54,13 @@ Chỉnh sau khi chơi thử, người dùng đồng ý ngày 2026-12-29 (0.140.1
 - Né hoàn hảo tính cả đòn quét qua chỗ vừa đứng trong 0,3 giây sau khi bấm lướt.
 - Né hoàn hảo bị bỏ hẳn ngày 2026-12-29 (0.142.0). Hai dòng về né hoàn hảo ở trên chỉ còn là lịch sử.
 
+Quyết định cho đợt 2, người dùng đồng ý ngày 2026-12-29 (0.143.0):
+
+- Tế đàn: đứng trong vòng 3 giây (bị hất ra dưới 1 giây vẫn giữ), đổi 25% máu tối đa lấy 20% sát thương tới hết trận.
+- Nhiệm vụ: hạ 20 quái trong 40 giây (từ nửa trận là 35, chỉnh ở 0.143.3), không trúng đòn trong 20 giây. Thưởng 30 Linh Thạch mỗi phút của ải.
+- Mỗi trận bốc 2 trong 3 sự kiện và 1 trong 2 nhiệm vụ, mỗi lúc một cái. Mỗi suất chỉ có 30% khả năng xảy ra (0.143.2).
+- Để lại: Liên hoàn sát (cần đo cân bằng), Bảo vệ dân làng (quái chưa đánh được ai ngoài người chơi), Phản đòn (đỡ hoàn hảo đã làm choáng).
+
 ## Checklist theo thứ tự
 
 ### 1. Khung sự kiện và hai sự kiện đầu
@@ -66,11 +73,11 @@ Chỉnh sau khi chơi thử, người dùng đồng ý ngày 2026-12-29 (0.140.1
 - [ ] Đo bằng máy chơi thử, so với trận không có sự kiện.
 
 ### 2. Thêm sự kiện, nhiệm vụ nhỏ và Liên hoàn sát
-- [ ] **Tế đàn:** đổi máu lấy sức mạnh, ghi rõ được và mất trước khi chọn.
-- [ ] **Thiên lôi giáng:** né sét, và dụ quái vào chỗ sét đánh. Dùng lại `SkyStrikes`, thêm phần sét làm quái mất máu.
+- [x] **Tế đàn:** đổi máu lấy sức mạnh, ghi rõ được và mất trước khi chọn.
+- ~~**Thiên lôi giáng**~~: đã làm thử rồi bỏ hẳn trước khi phát hành (0.143.1), vì người dùng thấy quá rối.
 - [ ] Nhiệm vụ nhỏ, không bắt buộc, thưởng Linh Thạch (tiền):
-  - [ ] Hạ 30 quái trong 40 giây.
-  - [ ] Không trúng đòn trong 20 giây.
+  - [x] Hạ 30 quái trong 40 giây.
+  - [x] Không trúng đòn trong 20 giây.
   - [ ] Bảo vệ một dân làng.
 - [ ] **Liên hoàn sát:** giết liên tiếp thì chạy nhanh hơn và ngọc rơi nhiều hơn, ngắt nhịp thì mất.
 - [ ] **Phản đòn:** đỡ đúng lúc thì làm choáng quái. Game đã có phần này (đỡ hoàn hảo làm choáng 1,5 giây), nên chỉ xem lại hình và tiếng cho rõ hơn.

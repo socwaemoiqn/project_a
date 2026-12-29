@@ -1084,12 +1084,12 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/stages.ts', 'src/data/champions.ts', 'src/engine/systems/SpawnSystem.ts', 'src/engine/systems/ChestSystem.ts'],
   },
   'src/data/encounters.ts': {
-    summary: 'Sự kiện giữa trận: thời hạn, phần thưởng, lịch ra.',
+    summary: 'Sự kiện giữa trận và nhiệm vụ nhỏ: thời hạn, phần thưởng, giá phải trả, lịch ra.',
     tweaks: ['Máu, tốc độ, thời hạn, phần thưởng từng sự kiện: ENCOUNTERS.', 'Lúc ra và khoảng cách: ENCOUNTER_PLAN.'],
     related: ['src/engine/systems/EncounterSystem.ts', 'src/data/locale.ts'],
   },
   'src/engine/systems/EncounterSystem.ts': {
-    summary: 'Xếp lịch sự kiện giữa trận, cho linh thú và rương phong ấn xuất hiện, xét xong hay lỡ.',
+    summary: 'Xếp lịch sự kiện và nhiệm vụ giữa trận (linh thú, rương, tế đàn, hạ quái, giữ mình), chạy và xét xong hay lỡ.',
     tweaks: ['Cách linh thú né tường khi chạy: DODGE_ANGLES, PROBE.', 'Số liệu ở encounters.ts.'],
     related: ['src/data/encounters.ts', 'src/engine/entities/TreasureBeast.ts', 'src/engine/entities/SealedRing.ts', 'src/components/EncounterBanner.tsx'],
   },

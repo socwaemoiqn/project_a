@@ -266,7 +266,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Tinh anh và rương', goal: 'Tinh anh trâu lên nhanh hay chậm theo màn', file: DIFFICULTY, symbols: ['RANK_GROWTH'], note: 'Mục champion.' },
   { group: 'Tinh anh và rương', goal: 'Bậc rương, tỉ lệ và số nâng cấp', file: CHEST_DATA, symbols: ['CHEST_TIERS'], note: 'chance cộng lại phải bằng 1, và được hiện nguyên trên bảng.' },
   { group: 'Tinh anh và rương', goal: 'Mở rương nhanh hay chậm, lại gần bao nhiêu thì mở', file: CHEST_DATA, symbols: ['CHEST_STEP', 'CHEST_REACH'] },
-  { group: 'Tinh anh và rương', goal: 'Sự kiện giữa trận: thời hạn, thưởng, lúc ra', file: 'src/data/encounters.ts', symbols: ['ENCOUNTERS', 'ENCOUNTER_IDS', 'ENCOUNTER_PLAN'], note: 'ENCOUNTER_IDS tự lấy từ ENCOUNTERS.' },
+  { group: 'Tinh anh và rương', goal: 'Sự kiện giữa trận: thời hạn, thưởng, lúc ra', file: 'src/data/encounters.ts', symbols: ['ENCOUNTERS', 'ENCOUNTER_IDS', 'ENCOUNTER_PLAN', 'MISSION_IDS'], note: 'ENCOUNTER_IDS tự lấy từ ENCOUNTERS.' },
   { group: 'Tinh anh và rương', goal: 'Vòng quay phần thưởng lâu mau, mấy vòng', file: CHEST_DATA, symbols: ['CHEST_WHEEL'], note: 'Đà chậm dần nằm ở .chest-wheel trong global.css và AudioSFX.playWheel, đổi thì đổi cả hai.' },
   { group: 'Vật phẩm', goal: 'Vật phẩm rơi nhiều hay hiếm', file: ITEM_DATA, symbols: ['ITEMS', 'MAX_ITEMS'], note: 'dropCooldown quyết định số lượng về sau, khi diệt quái rất nhanh.' },
   { group: 'Vật phẩm', goal: 'Đan Dược hồi bao nhiêu máu, vật phẩm có tác dụng gì', file: ITEM_DATA, symbols: ['ITEMS', 'ITEM_IDS'], note: 'Trường effect. ratio là tỉ lệ 0..1 của máu tối đa.' },

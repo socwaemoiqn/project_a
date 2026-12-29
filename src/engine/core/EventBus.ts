@@ -180,7 +180,9 @@ export interface EngineEvents {
   /** Tinh anh vừa ra. */
   'champion:appeared': { id: ChampionId };
   /** Sự kiện giữa trận vừa bắt đầu, xong hoặc lỡ. `stones` là Linh Thạch thưởng. Null là bị dọn đi, không báo gì. */
-  'encounter:change': { id: EncounterId; state: 'active' | 'done' | 'failed'; stones?: number } | null;
+  'encounter:change': { id: EncounterId; state: 'active' | 'done' | 'failed'; stones?: number; goal?: number } | null;
+  /** Đã đổi sức mạnh ở Tế đàn trong ván này chưa. */
+  'altar:change': { isTaken: boolean };
   /** Liên tục, theo nhịp telemetry, chỉ gửi khi có sự kiện đang chạy. */
   'encounter:tick': Readonly<EncounterStatus>;
   'pause:change': { isPaused: boolean };
