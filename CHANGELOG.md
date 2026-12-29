@@ -4,6 +4,28 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.152.2 - 2026-12-29 23:55 - Font tiêu đề mới và hàng thưởng đặc biệt
+
+- [Giao diện] Font tiêu đề của cả game đổi sang Noto Serif, dấu tiếng Việt rõ hơn.
+- [Giao diện] Trang Thử thách có hàng Phần thưởng đặc biệt riêng ở trên.
+
+## 0.152.1 - 2026-12-29 23:30 - Trang Thử thách rõ hơn
+
+- [Giao diện] Thử thách thưởng skin, chiêu có viền vàng kim và hình phần thưởng.
+- [Giao diện] Thẻ đã đạt dịu màu với nhãn ✓ Đã đạt; thẻ chưa đạt viền xám bạc kèm ổ khoá.
+- [Giao diện] Số Linh Thạch có dấu phân cách hàng nghìn (1.500, tiếng Anh 1,500).
+- [Sửa lỗi] Font tiêu đề không tải được thì chữ tiếng Việt không còn bị tách dấu.
+- [Sửa lỗi] Ở trang Tu luyện, tầng Trúc Cơ trên đỉnh núi không còn bị hàng tab che.
+
+## 0.152.0 - 2026-12-29 23:20 - Thử thách và thành tựu
+
+- [Tính năng] Trang Thử thách trong bảng Nhân vật (phím C ở thôn) với mười thử thách, tiến độ và phần thưởng. Bảng tổng kết báo khi vừa đạt.
+- [Tính năng] Skin Bạch Bào mở khi Trúc Cơ, Hắc Bào mở khi thắng Linh Mạch Cổ Đàm bậc Hiểm.
+- [Tính năng] Bát Hoang Lục Hợp trở lại: hạ Cửu U Yêu Vương ở Hậu sơn bậc Hiểm để mở.
+- [Cân bằng] Thử thách còn lại thưởng Linh Thạch một lần, từ 1500 tới 5000.
+- [Cân bằng] Ở Rừng gần thôn bậc Khó và Hiểm, trận dùng Thiên Nghịch Châu chỉ được một sao.
+- [Save] Ô lưu cũ được công nhận ngay những thử thách đã đủ điều kiện.
+
 ## 0.151.0 - 2026-12-29 22:17 - Đòn mới cho quái con
 
 - [Tính năng] Từ ải Khảo hạch sơn môn trở đi (và ải Luyện tập), quái con đổi sang đòn mới: Quỷ Hỏa gọi Hỏa Vũ, Thủy Linh toả Thủy Hoàn, Thạch Ma Húc Đá, Khôi lỗi gỗ Xoay Chuỳ, Đệ tử ngoại môn phóng Kiếm Khí, Khôi lỗi nỏ bắn Xuyên Tâm Tiễn, Đệ tử phù lục gọi Lôi Phù, Yêu Lang Vồ Đôi, Độc Chu phun Vũng Độc. Hai ải đầu, tinh anh và boss giữ nguyên.

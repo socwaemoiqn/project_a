@@ -1,14 +1,14 @@
 /**
  * @file Dữ liệu skin của Vương Lâm: skin nào đang khoá, nội tại chỉ số và phần cộng sát thương theo hệ.
  * Hình và chỉ số gốc nằm ở `CHARACTER_PRESETS` (characterConfig.ts), vòng chân ở footRings.ts. `RunFlow` đưa nội tại vào `StatSheet`,
- * `CombatSystem` đọc phần cộng theo hệ, `SkinWardrobe` hiện ở bảng Nhân vật. Skin mới mở được nằm ở trường `skins` của ô lưu.
+ * `CombatSystem` đọc phần cộng theo hệ, `SkinWardrobe` hiện ở bảng Nhân vật. Skin khoá mở bằng thử thách (challenges.ts); skin đã mở nằm ở trường `skins` của ô lưu.
  */
 import type { PresetId } from './characterConfig';
 import type { DamageElement } from './elements';
 import type { StatModifier } from './stats';
 
 export interface SkinSpec {
-  /** Khoá tới khi ô lưu có mã skin này. Chưa có điều kiện mở trong game, hiện chỉ Trainer mở được. */
+  /** Khoá tới khi ô lưu có mã skin này: thử thách có thưởng skin ghi vào đó, Trainer cũng mở được. */
   isLocked: boolean;
   /** Chỉ cộng, không trừ. */
   passives: readonly StatModifier[];

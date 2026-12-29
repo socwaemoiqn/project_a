@@ -7,6 +7,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { BREAKTHROUGH } from '../data/breakthrough';
 import { CULTIVATION, type CultivationPhase } from '../data/cultivation';
 import type { Strings } from '../data/locale';
+import { formatNumber } from './formatNumber';
 import type { EngineEvents } from '../engine/core/EventBus';
 import { PerkList } from './PerkList';
 import { StoneFlight } from './StoneFlight';
@@ -91,7 +92,7 @@ export function CultivationPanel({ strings, state, shown, raise, onRaise, hasPea
   const label = !next ? strings.cultivationDone
     : shown < next.layer ? strings.layerDone
       : !isHere ? strings.layerLocked.replace('{layer}', String(shown - 1))
-        : missing > 0 ? strings.stonesMissing.replace('{count}', String(missing)) : null;
+        : missing > 0 ? strings.stonesMissing.replace('{count}', formatNumber(missing, strings)) : null;
   return (
     <aside className="stage-panel cultivation" aria-label={strings.cultivation}>
       <div className="stage-info">
@@ -117,15 +118,15 @@ export function CultivationPanel({ strings, state, shown, raise, onRaise, hasPea
                 <u data-fresh={row.step === raise?.step || undefined} aria-hidden="true" />
                 <span>{strings.cultivationPhases[row.phase]}</span>
                 <b>{row.gain > 0 && formatChange(row.gain)}</b>
-                <i>{row.step <= step ? '✓' : <>{row.cost} <StoneIcon /></>}</i>
+                <i>{row.step <= step ? '✓' : <>{formatNumber(row.cost, strings)} <StoneIcon /></>}</i>
               </li>
             ))}
           </ul>
         </section>
       </div>
-      <p className="stones-total"><span ref={purse}><StoneIcon /></span>{strings.stonesTotal}: <b>{stones}</b> {strings.stones}</p>
+      <p className="stones-total"><span ref={purse}><StoneIcon /></span>{strings.stonesTotal}: <b>{formatNumber(stones, strings)}</b> {strings.stones}</p>
       <button type="button" className="stage-enter" aria-disabled={label !== null} onClick={label === null ? onRaise : undefined}>
-        {label ?? <>{strings.cultivate} · {next?.cost} <StoneIcon /><span className="stage-sheen" aria-hidden="true" /></>}
+        {label ?? <>{strings.cultivate} · {next && formatNumber(next.cost, strings)} <StoneIcon /><span className="stage-sheen" aria-hidden="true" /></>}
       </button>
       <StoneFlight raise={raise} from={purse} to={pearl} />
     </aside>

@@ -4,6 +4,7 @@
  */
 import { CULTIVATION } from '../data/cultivation';
 import type { Strings } from '../data/locale';
+import { formatNumber } from './formatNumber';
 import { CULTIVATION_STEPS, LAST_STEP, perkStep } from '../engine/systems/Cultivation';
 
 export function NextGoal({ strings, step, stones }: { strings: Strings; step: number; stones: number }) {
@@ -24,7 +25,7 @@ export function NextGoal({ strings, step, stones }: { strings: Strings; step: nu
         const count = missing(line.target);
         return (
           <p key={line.short} data-ready={count <= 0 || undefined}>
-            {(count > 0 ? line.short : line.ready).replace('{count}', String(count)).replace('{name}', nameOf(line.target)).replace('{perk}', line.perk)}
+            {(count > 0 ? line.short : line.ready).replace('{count}', formatNumber(count, strings)).replace('{name}', nameOf(line.target)).replace('{perk}', line.perk)}
           </p>
         );
       })}

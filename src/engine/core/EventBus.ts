@@ -3,6 +3,7 @@
  * `cmd:*` đi từ UI sang engine, còn lại đi từ engine sang UI. Sự kiện nội bộ của engine thì dùng `RunEvents`.
  * Thiên Nghịch Châu đi qua `pearl:change` và `cmd:pearl`.
  */
+import type { ChallengeId } from '../../data/challenges';
 import type { HerbGrade } from '../../data/herbs';
 import type { TamMaGrade } from '../../data/tamMa';
 import type { CameraSettings } from '../../data/cameraConfig';
@@ -89,6 +90,8 @@ export interface RunSummary {
   newRecords: readonly RecordKind[];
   /** Kỹ năng vừa mở trong ván này. */
   unlocked: readonly CollectibleId[];
+  /** Thử thách vừa đạt trong ván này. Linh Thạch thưởng đã nằm trong `stones.total`, không nằm trong `earned`. */
+  challenges: readonly ChallengeId[];
   /** Màn vừa mở trong ván này. */
   openedStages: readonly StageId[];
   /** Số ô kỹ năng thường sau khi ván này mở thêm một ô. Null là không mở ô nào. */

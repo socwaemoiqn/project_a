@@ -11,12 +11,12 @@ Hai font tự host qua `@fontsource`, nạp trong `src/main.tsx` (chỉ subset `
 
 | Biến (ở `:root` của `global.css`) | Font | Dùng cho | Độ đậm đã nạp |
 | --- | --- | --- | --- |
-| `--font-display` | Philosopher | Tiêu đề, tên ải, cảnh giới, boss, thẻ, nút chính; bản nghiêng cho câu dẫn truyện | 400, 400 nghiêng, 700 |
+| `--font-display` | Noto Serif | Tiêu đề, tên ải, cảnh giới, boss, thẻ, nút chính; bản nghiêng cho câu dẫn truyện | 400, 400 nghiêng, 700 |
 | `--font-body` | Be Vietnam Pro | Mọi chữ còn lại: mô tả, hội thoại, HUD | 400, 600, 700 |
 
 Cả hai **không có chữ số đều bề ngang** (`tabular-nums` không có tác dụng với chúng). Vì vậy cả hai biến đều mở đầu bằng `'Game Digits'`: `@font-face` chỉ nhận `U+30-39`, lấy bằng `local()` từ Segoe UI, Roboto, Helvetica hoặc Arial. Đừng bỏ nó.
 
-Tiêu đề mới dùng thẻ `h1` tới `h3` là tự có Philosopher. Lớp khác thì thêm vào khối "Kiểu chữ theo vai trò" ở cuối `global.css`.
+Tiêu đề mới dùng thẻ `h1` tới `h3` là tự có Noto Serif. Lớp khác thì thêm vào khối "Kiểu chữ theo vai trò" ở cuối `global.css`.
 
 Canvas không đọc CSS: số sát thương (`paintDigits()` trong `DamageNumbers.ts`), biểu tượng hiệu ứng (`AfflictionMarks.ts`) và biển Thương Các (`MarketStall.ts`) vẫn dùng font hệ thống.
 

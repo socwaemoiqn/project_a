@@ -4,6 +4,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { Strings } from '../data/locale';
+import { formatNumber } from './formatNumber';
 import { STAGES, type StageId } from '../data/stages';
 import type { StageTier } from '../data/tiers';
 import type { EventBus } from '../engine/core/EventBus';
@@ -43,7 +44,7 @@ export function StageBar({ bus, strings, stage, tier }: StageBarProps) {
       bus.on('telemetry', ({ enemies, kills, stones, stageTime }) => {
         if (enemyText.current) enemyText.current.textContent = String(enemies);
         if (killText.current) killText.current.textContent = String(kills);
-        if (stoneText.current) stoneText.current.textContent = String(stones);
+        if (stoneText.current) stoneText.current.textContent = formatNumber(stones, strings);
         if (clock.current) clock.current.textContent = formatTime(stageTime);
         if (track.current) {
           const progress = Math.min(1, stageTime / seconds);
@@ -53,7 +54,7 @@ export function StageBar({ bus, strings, stage, tier }: StageBarProps) {
       }),
     ];
     return () => subscriptions.forEach((unsubscribe) => unsubscribe());
-  }, [bus, seconds]);
+  }, [bus, seconds, strings]);
 
   return (
     <section className="stage-bar" aria-label={strings.stageProgress}>

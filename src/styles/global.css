@@ -43,9 +43,9 @@
   --boss-title: #f0cf82;
   --boss-title-shadow: 0 1px 0 #7d5418, 0 3px 0 #2b0508, 0 0 14px rgb(158 12 22 / 95%), 0 0 34px rgb(120 6 16 / 85%);
   color-scheme: dark;
-  /* Cặp font tự host (nạp ở main.tsx): Philosopher cho tên và tiêu đề, Be Vietnam Pro cho chữ đọc và HUD.
+  /* Cặp font tự host (nạp ở main.tsx): Noto Serif cho tên và tiêu đề, Be Vietnam Pro cho chữ đọc và HUD.
      Cả hai không có chữ số đều bề ngang, nên 'Game Digits' đứng đầu để giành riêng các chữ số. */
-  --font-display: 'Game Digits', 'Philosopher', Georgia, serif;
+  --font-display: 'Game Digits', 'Noto Serif', 'Times New Roman', serif;
   --font-body: 'Game Digits', 'Be Vietnam Pro', system-ui, sans-serif;
   font-family: var(--font-body);
   font-size: 14px;
@@ -4310,7 +4310,313 @@ dialog.dialog[data-full] {
   padding-top: 76px;
 }
 
-/* Ba tab phải đứng gọn bên trái đỉnh núi của trang Tu luyện ở màn hẹp. */
+/* Trang Thử thách: lưới hai cột bên trái, khung chi tiết bên phải (ChallengeBoard.tsx). */
+.character-panel[data-tab='challenges'] .realm-world > img {
+  filter: blur(3px) brightness(0.6);
+}
+
+.challenge-rack {
+  position: absolute;
+  inset: 84px var(--panel) 16px 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 clamp(16px, 3vw, 48px);
+  overflow: hidden auto;
+  scrollbar-color: rgb(201 165 82 / 50%) transparent;
+  scrollbar-width: thin;
+}
+
+.challenge-count {
+  width: min(100%, 760px);
+  margin: auto auto 0;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.challenge-count > span {
+  display: block;
+  height: 6px;
+  margin-top: 6px;
+  overflow: hidden;
+  background: rgb(8 23 22 / 80%);
+  border: 1px solid var(--gilt-soft);
+  border-radius: 999px;
+}
+
+.challenge-count i {
+  display: block;
+  height: 100%;
+  background: var(--jade);
+  transform-origin: left;
+}
+
+.challenge-grid,
+.challenge-special {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  width: min(100%, 760px);
+  margin: 0 auto;
+  padding: 2px;
+}
+
+.challenge-grid {
+  margin-bottom: auto;
+}
+
+/* Hàng thưởng đặc biệt: ba thẻ đứng, hình phần thưởng ở trên. */
+.challenge-special {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.challenge-heading {
+  width: min(100%, 760px);
+  margin: 0 auto;
+  font-size: 15px;
+  color: var(--accent);
+  text-shadow: 0 1px 6px #000;
+}
+
+.dialog[data-full] .challenge-special > .challenge-card {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'art' 'name' 'reward' 'state';
+  align-content: start;
+  justify-items: center;
+  row-gap: 4px;
+  text-align: center;
+}
+
+.challenge-special > .challenge-card > i {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+}
+
+.dialog[data-full] .challenge-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto auto;
+  grid-template-areas: 'mark name art state' 'mark reward art state';
+  align-items: center;
+  column-gap: 14px;
+  min-height: 72px;
+  padding: 10px 14px;
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  background: linear-gradient(rgb(26 63 62 / 78%), rgb(8 23 22 / 90%));
+  border: 1px solid rgb(185 196 200 / 45%);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: transform 0.35s var(--glide);
+}
+
+/* Đã đạt: dịu lại. Thưởng đặc biệt: viền vàng kim. */
+.dialog[data-full] .challenge-card[data-done] {
+  background: linear-gradient(rgb(46 104 90 / 55%), rgb(18 52 45 / 80%));
+  border-color: rgb(127 240 220 / 40%);
+}
+
+.dialog[data-full] .challenge-card[data-special] {
+  border: 2px solid var(--accent);
+  background: linear-gradient(105deg, rgb(26 63 62 / 85%) 45%, rgb(104 80 24 / 80%));
+}
+
+.dialog[data-full] .challenge-card:hover {
+  transform: translateY(-2px);
+}
+
+/* Đang chọn: bốn góc móc trắng, vì viền vàng đã dành cho thưởng đặc biệt. */
+.dialog[data-full] .challenge-card[aria-pressed='true'] {
+  transform: scale(1.02);
+}
+
+.challenge-card[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  pointer-events: none;
+  border: 2px solid #fff;
+  border-radius: 9px;
+  mask: conic-gradient(at 18px 18px, transparent 75%, #000 0) 0 0 / calc(100% - 18px) calc(100% - 18px);
+}
+
+/* Hình thoi viền vàng: nền ngọc là đã đạt, sẫm là chưa. */
+.challenge-card > i {
+  grid-area: mark;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  font-style: normal;
+  font-weight: 900;
+  color: #08201c;
+}
+
+.challenge-card > i .skill-badge {
+  position: static;
+  width: 13px;
+  height: 13px;
+  padding: 0;
+  background: none;
+  border: 0;
+  fill: #c3ced2;
+}
+
+.challenge-card > i::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 4px;
+  background: #0b2324;
+  border: 2px solid #aab6bb;
+  rotate: 45deg;
+}
+
+.challenge-card[data-done] > i::before {
+  background: var(--jade);
+  border-color: var(--jade);
+}
+
+.challenge-card > b {
+  grid-area: name;
+  font-size: 17px;
+}
+
+.challenge-card > small {
+  grid-area: reward;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.challenge-card > small .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.challenge-card[data-special] > small {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.challenge-card > em {
+  grid-area: state;
+  font-size: 12px;
+  font-style: normal;
+  color: #c3ced2;
+}
+
+.challenge-card[data-done] > em {
+  padding: 2px 10px;
+  font-weight: 700;
+  color: #08201c;
+  background: var(--jade);
+  border-radius: 999px;
+}
+
+.challenge-art {
+  grid-area: art;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+  background: radial-gradient(circle, rgb(240 199 99 / 28%), rgb(8 23 22 / 90%) 72%);
+  border: 1px solid var(--gilt);
+  border-radius: 50%;
+}
+
+.challenge-art > span {
+  width: 100%;
+  height: 100%;
+}
+
+.challenge-art > .icon {
+  width: 36px;
+  height: 36px;
+}
+
+.challenge-reward .challenge-art {
+  width: 72px;
+  height: 72px;
+}
+
+.challenge-panel {
+  padding-top: 76px;
+}
+
+.challenge-panel h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.challenge-panel section p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.challenge-state {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.challenge-state[data-done] {
+  color: var(--jade);
+}
+
+.challenge-panel section .challenge-missing {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.challenge-reward {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  color: var(--accent);
+}
+
+.challenge-reward > .icon {
+  width: 26px;
+  height: 26px;
+}
+
+/* Dòng báo thử thách vừa đạt (ChallengeNotice.tsx). */
+.challenge-earned {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.challenge-earned li {
+  margin: 4px 0;
+  padding: 6px 14px;
+  background: var(--pill, rgb(8 24 24 / 80%));
+  border: 1px solid var(--gilt);
+  border-radius: 999px;
+}
+
+.challenge-earned b {
+  color: var(--accent);
+}
+
+@media (max-width: 1100px) {
+  .challenge-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Các tab phải đứng gọn bên trái đỉnh núi của trang Tu luyện ở màn hẹp. */
 @media (max-width: 1100px) {
   .dialog[data-full]:has(.character-panel) > .dialog-body > header button[role='tab'] {
     gap: 7px;
@@ -8269,7 +8575,7 @@ li.battle-slot:not([data-skill]) {
   font-family: var(--font-display);
 }
 
-/* Câu dẫn mang không khí truyện: Philosopher nghiêng, không nhỏ hơn 14px. */
+/* Câu dẫn mang không khí truyện: Noto Serif nghiêng, không nhỏ hơn 14px. */
 :is(.stage-lore, .boss-farewell, .draft-intro, .boss-intro-name p) {
   font-family: var(--font-display);
   font-style: italic;

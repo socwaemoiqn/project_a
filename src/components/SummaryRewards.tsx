@@ -1,10 +1,12 @@
 /**
- * @file Hai khối phần thưởng của bảng tổng kết: Chiến lợi phẩm (Linh Thạch, linh dược dưới dạng ô vật phẩm có lời chú) và Thành tựu & Mở khóa (kỷ lục mới, kỹ năng, ô kỹ năng và ải vừa mở).
+ * @file Hai khối phần thưởng của bảng tổng kết: Chiến lợi phẩm (Linh Thạch, linh dược dưới dạng ô vật phẩm có lời chú) và Thành tựu & Mở khóa (kỷ lục mới, thử thách vừa đạt, kỹ năng, ô kỹ năng và ải vừa mở).
  * Thắng lần đầu có thêm ô thưởng Linh Thạch; dưới tổng số là mục tiêu tu luyện gần nhất (`NextGoal`).
  * `SummaryScreen` trong `MenuScreens` dùng cho cả thắng lẫn thua; ải Luyện tập không hiện. Ván dùng Thiên Nghịch Châu có thêm một dòng ghi cái giá. Màu phẩm qua `gradeProps`, dáng ở `.rewards` trong global.css.
  */
 import type { Strings } from '../data/locale';
+import { formatNumber } from './formatNumber';
 import type { RunSummary } from '../engine/core/EventBus';
+import { ChallengeNotice } from './ChallengeNotice';
 import { gradeProps, herbRank } from './gradeProps';
 import { HerbIcon } from './HerbIcon';
 import { NextGoal } from './NextGoal';
@@ -15,7 +17,7 @@ import { StoneIcon } from './TitleAssets';
 export function SummaryRewards({ strings, summary, isVictory, dropsHerb }: { strings: Strings; summary: RunSummary; isVictory: boolean; dropsHerb: boolean }) {
   const { stones, herb, firstClear, newRecords, unlocked, openedStages, newSkillSlots } = summary;
   const earned = summary.isAssisted ? 0 : stones.earned;
-  const hasAchievements = summary.pearlAwakened || newRecords.length > 0 || unlocked.length > 0 || openedStages.length > 0 || newSkillSlots !== null;
+  const hasAchievements = summary.pearlAwakened || newRecords.length > 0 || unlocked.length > 0 || openedStages.length > 0 || newSkillSlots !== null || summary.challenges.length > 0;
   return (
     <>
       <section className="rewards">
@@ -25,7 +27,7 @@ export function SummaryRewards({ strings, summary, isVictory, dropsHerb }: { str
             {earned > 0 && (
               <li tabIndex={0}>
                 <StoneIcon />
-                <b>+{earned}</b>
+                <b>+{formatNumber(earned, strings)}</b>
                 <span>{strings.stones}</span>
                 <span className="hint" role="note">{strings.stonesHow}</span>
               </li>
@@ -33,7 +35,7 @@ export function SummaryRewards({ strings, summary, isVictory, dropsHerb }: { str
             {firstClear > 0 && (
               <li className="first-clear" tabIndex={0}>
                 <StoneIcon />
-                <b>+{firstClear}</b>
+                <b>+{formatNumber(firstClear, strings)}</b>
                 <span>{strings.firstClear}</span>
               </li>
             )}
@@ -48,7 +50,7 @@ export function SummaryRewards({ strings, summary, isVictory, dropsHerb }: { str
           </ul>
         )}
         {summary.usedPearl && <p className="pearl-used">{strings.pearl.usedNote}{isVictory && dropsHerb && !herb && !summary.isAssisted && ` ${strings.pearl.noHerb}`}</p>}
-        <p className="stones-total"><StoneIcon />{strings.stonesTotal}: <b>{stones.total}</b> {strings.stones}</p>
+        <p className="stones-total"><StoneIcon />{strings.stonesTotal}: <b>{formatNumber(stones.total, strings)}</b> {strings.stones}</p>
         <NextGoal strings={strings} step={summary.cultivation} stones={stones.total} />
       </section>
       {hasAchievements && (
@@ -58,6 +60,7 @@ export function SummaryRewards({ strings, summary, isVictory, dropsHerb }: { str
           {newRecords.length > 0 && (
             <p>{strings.newRecord} {newRecords.map((kind) => <span key={kind} className="record-badge">{strings.recordKinds[kind]}</span>)}</p>
           )}
+          <ChallengeNotice strings={strings} challenges={summary.challenges} />
           {unlocked.length > 0 && <p>{strings.newSkills} <b>{unlocked.map((id) => nameOfSkill(id, strings)).join(', ')}</b></p>}
           {newSkillSlots !== null && <p><b>{strings.newSkillSlot.replace('{slot}', String(newSkillSlots))}</b></p>}
           {openedStages.length > 0 && <p>{strings.newStages} <b>{openedStages.map((id) => strings.stages[id]).join(', ')}</b></p>}

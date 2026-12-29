@@ -263,7 +263,10 @@ export class SandboxEngine {
       onFreeze: () => this.actions.freezeSpell(),
       onRain: () => this.actions.rain(),
       onSpell: (id, aimX, aimZ) => this.actions.castSpell(id, aimX, aimZ),
-      onDash: () => this.actions.dash(),
+      onDash: () => {
+        this.actions.dash();
+        this.run.noteDash();
+      },
       onFootstep: (foot) => this.actions.footstep(foot),
       onStateChange: (state, subState, previous) => {
         if (state === 'CAST_SKILL') this.audio.startChannel(CHANNEL_SECONDS / this.timeScale);
@@ -276,7 +279,10 @@ export class SandboxEngine {
         this.actions.hit(result, hit, damage);
         this.duel.count(result);
         // Đỡ được và độc ngấm không tính là trúng đòn.
-        if ((result === 'HIT' || result === 'CRUSHED') && !hit.isLingering) this.encounters.countHit();
+        if ((result === 'HIT' || result === 'CRUSHED') && !hit.isLingering) {
+          this.encounters.countHit();
+          this.run.noteHit();
+        }
       },
       // Số 0 nhạt ngay trên người là dấu vừa né được.
       onDodge: () => this.numbers.spawn(this.player.position.x, 1.9, this.player.position.z + 0.3, 0, 0x9fe8ff),

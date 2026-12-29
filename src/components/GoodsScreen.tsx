@@ -6,6 +6,7 @@ import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { CHARACTER_SCREEN } from '../data/characterScreen';
 import type { GradeRank } from '../data/grades';
 import type { Strings } from '../data/locale';
+import { formatNumber } from './formatNumber';
 import { Dialog } from './Dialog';
 import { gradeProps } from './gradeProps';
 import { StoneIcon } from './TitleAssets';
@@ -43,7 +44,7 @@ export function GoodsScreen({ title, strings, stones, onClose, hint, closeKey, c
 
   const wallet = (
     <p className="goods-wallet" title={strings.stonesTotal}>
-      <StoneIcon /><b>{stones}</b> {strings.stones}
+      <StoneIcon /><b>{formatNumber(stones, strings)}</b> {strings.stones}
     </p>
   );
   return (

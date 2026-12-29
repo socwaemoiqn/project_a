@@ -1,17 +1,18 @@
 /**
- * @file Các mốc người chơi đạt được (`MILESTONES`), kỹ năng nào (`SKILL_UNLOCKS`), màn nào (`STAGE_UNLOCKS`) và ô kỹ năng thường nào (`SKILL_SLOT_UNLOCKS`) mở ở mốc nào.
+ * @file Các mốc người chơi đạt được (`MILESTONES`), kỹ năng nào (`SKILL_UNLOCKS`), màn nào (`STAGE_UNLOCKS`) và ô kỹ năng thường nào (`SKILL_SLOT_UNLOCKS`) mở ở mốc nào. Đạt một thử thách (challenges.ts) cũng là một mốc.
  * `RunFlow` ghi nhận mốc, `SaveStore` lưu mốc vào ô lưu, `SkillCollection` suy ra kho kỹ năng và các màn đã mở, `LoadoutDialog` và `MenuScreens` hiện cách mở.
  */
+import { CHALLENGE_IDS } from './challenges';
 import { CHAMPION_IDS } from './champions';
 import type { SkillId, SlottedSpecialId } from './skills';
 import { STAGE_IDS, type StageId } from './stages';
 
 /**
- * Mọi mốc, chia theo loại. `stage` là thắng màn đó, `champion` là hạ tinh anh đó lần đầu, kể cả khi sau đó thua ván.
+ * Mọi mốc, chia theo loại. `stage` là thắng màn đó, `champion` là hạ tinh anh đó lần đầu, kể cả khi sau đó thua ván, `challenge` là đạt một thử thách.
  * Màn và tinh anh mới tự có mốc. Loại mới (qua chương, đột phá...) thì thêm một dòng ở đây, gọi `RunFlow.reach` lúc đạt, rồi
  * thêm câu chữ ở những chỗ TypeScript báo thiếu.
  */
-export const MILESTONES = { stage: STAGE_IDS, champion: CHAMPION_IDS } as const;
+export const MILESTONES = { stage: STAGE_IDS, champion: CHAMPION_IDS, challenge: CHALLENGE_IDS } as const;
 export type MilestoneKind = keyof typeof MILESTONES;
 /** Dạng `loại:mã`, ví dụ `champion:lang_vuong`. Được ghi vào bản lưu, nên đổi mã màn hoặc tinh anh thì phải nâng cấp bản lưu. */
 export type MilestoneId = { [K in MilestoneKind]: `${K}:${(typeof MILESTONES)[K][number]}` }[MilestoneKind];
@@ -57,8 +58,8 @@ export const SKILL_UNLOCKS: Readonly<Record<CollectibleId, MilestoneId | typeof 
   mountainSeal: 'champion:thach_vuong',
   soulSeal: 'stage:stage_1',
   dragon: 'stage:co_dam',
-  // Người dùng chốt ngày 2026-12-27: sau này là phần thưởng của một boss khác hoặc của sự kiện.
-  bagua: HIDDEN,
+  // Người dùng chốt ngày 2026-12-29: phần thưởng của thử thách thắng Cửu U Yêu Vương bậc Hiểm.
+  bagua: 'challenge:cuu_u_perilous',
   // Người dùng chốt ngày 2026-12-29: tạm khoá Định Thân Thuật.
   freeze: HIDDEN,
   rain: 'stage:khe_linh_mach',

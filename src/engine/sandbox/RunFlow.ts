@@ -1,5 +1,5 @@
 /**
- * @file Luồng của một ván: menu, thôn, chơi, tạm dừng, chọn thẻ lên cấp, mở rương, chọn thẻ Cơ Duyên, thắng, thua, kỷ lục, Linh Thạch, mốc mở kỹ năng, linh dược rơi từ boss, Thiên Nghịch Châu và chơi lại. Ván nào tự có sự kiện giữa trận (`hasEncounters`) cũng quyết ở đây. Bỏ ván giữa chừng để về thôn thì vẫn nhận Linh Thạch như khi thua.
+ * @file Luồng của một ván: menu, thôn, chơi, tạm dừng, chọn thẻ lên cấp, mở rương, chọn thẻ Cơ Duyên, thắng, thua, kỷ lục, Linh Thạch, mốc mở kỹ năng, thử thách (đếm lần lướt và trúng đòn, trao thưởng qua `Challenges`), linh dược rơi từ boss, Thiên Nghịch Châu và chơi lại. Ván nào tự có sự kiện giữa trận (`hasEncounters`) cũng quyết ở đây. Bỏ ván giữa chừng để về thôn thì vẫn nhận Linh Thạch như khi thua.
  * Cũng giữ việc ghép linh dược, mua Trúc Cơ Đan ở thôn, bộ kỹ năng mang theo (ải Luyện tập và Phòng thử có bộ riêng) và việc tu luyện ở thôn. Ván Tâm ma (`startDuel`) không có thẻ, XP, Cơ Duyên, kỹ năng thường và không ghi kỷ lục. Trận đi từ cảnh độ kiếp mà thắng thì lưu phẩm cao nhất.
  * Lần ngã đầu của ván, nếu đã mở Thiên Nghịch Châu, game dừng chờ người chơi chọn; dùng châu thì Linh Thạch và tỉ lệ rơi đồ giảm, không tính kỷ lục nhưng vẫn mở ải và kỹ năng.
  * Bậc độ khó của ải (tiers.ts) nhân Linh Thạch; bậc Khó và Hiểm chỉ lưu sao riêng, không tính kỷ lục và không có thưởng thắng lần đầu.
@@ -9,6 +9,7 @@
 import { DEFAULT_PRESET, type PresetId } from '../../data/characterConfig';
 import { isSkinOpen, SKINS } from '../../data/skins';
 import { CO_DUYEN, type BoonId } from '../../data/boons';
+import type { ChallengeId } from '../../data/challenges';
 import { CHEST_TIERS, rollChestTier } from '../../data/chests';
 import { STONES } from '../../data/economy';
 import { HERBS, type HerbGrade } from '../../data/herbs';
@@ -30,6 +31,7 @@ import type { Deal } from '../core/deal';
 import type { RunEvents } from '../core/RunEvents';
 import type { SaveStore } from '../core/SaveStore';
 import type { BoonSystem } from '../systems/BoonSystem';
+import { claimChallenges, type ChallengeRun } from '../systems/Challenges';
 import type { CombatSystem } from '../systems/CombatSystem';
 import { foundationDeal, foundationModifiers } from '../systems/Foundation';
 import { CULTIVATION_STEPS, cultivationDeal, cultivationModifiers, describeCultivation, perkValue } from '../systems/Cultivation';
@@ -146,6 +148,10 @@ export class RunFlow {
   private newlyUnlocked: CollectibleId[] = [];
   private newlyOpened: StageId[] = [];
   private newSkillSlots: number | null = null;
+  private newChallenges: ChallengeId[] = [];
+  /** Số lần lướt và số đòn trúng người của ván này, cho thử thách. */
+  private dashes = 0;
+  private hits = 0;
 
   /** Mọi thứ trong kho người chơi đã mở. */
   get unlocked(): readonly string[] {
@@ -159,6 +165,10 @@ export class RunFlow {
     this.milestones = milestones;
     this.openedStages = openedStages;
     this.grantedSkills = grantedSkills;
+    // Ô lưu cũ có thể đã đủ điều kiện của vài thử thách từ trước khi có chúng.
+    this.claim();
+    this.newChallenges = [];
+    this.newlyUnlocked = [];
     this.applyLoadout();
     this.applyCultivation();
     context.events.on('xp:collected', (xp) => this.addXp(xp));
@@ -195,6 +205,15 @@ export class RunFlow {
     if (!this.isCounted) return 0;
     return Math.floor(this.earned * TIERS[this.currentTier].stones * (this.hasUsedPearl ? PEARL.price.stones : 1));
   }
+  /** Người chơi vừa lướt một lần. */
+  noteDash(): void {
+    this.dashes++;
+  }
+  /** Người chơi vừa trúng một đòn (đỡ được và độc ngấm không tính). */
+  noteHit(): void {
+    this.hits++;
+  }
+
   /** Đang chờ người chơi quyết định có dùng Thiên Nghịch Châu không. */
   get isOfferingPearl(): boolean {
     return this.pearlState === 'offered';
@@ -689,6 +708,7 @@ export class RunFlow {
   refreshSlot(): void {
     if (!this.canPrepare) return;
     const { saves, player } = this.context;
+    this.claim();
     ({ milestones: this.milestones, openedStages: this.openedStages, grantedSkills: this.grantedSkills } = loadChoice(saves));
     // Trainer vừa khoá lại skin đang mặc thì về skin gốc.
     if (!isSkinOpen(player.preset.id, saves.loadSlot(saves.activeSlot)?.skins ?? [])) this.changePreset(DEFAULT_PRESET);
@@ -707,6 +727,7 @@ export class RunFlow {
 
   /** Đưa lựa chọn của ô đang dùng ra màn hình bắt đầu. */
   private openSlot(): void {
+    this.claim();
     const { preset, stage, loadout, skills, milestones, openedStages, grantedSkills } = loadChoice(this.context.saves);
     this.currentStage = stage;
     this.chosenSkills = skills;
@@ -747,6 +768,7 @@ export class RunFlow {
     const deal = foundationDeal(saves.loadSlot(saves.activeSlot));
     const result = deal && saves.transact(saves.activeSlot, deal);
     if (!result?.isDone) return null;
+    this.claim();
     this.applyCultivation();
     this.emitSave();
     return result.save.foundation;
@@ -785,6 +807,20 @@ export class RunFlow {
     this.newlyOpened.push(...listOpenStages(this.milestones, this.openedStages).filter((id) => !opened.includes(id)));
   }
 
+  /**
+   * Trao các thử thách vừa đủ điều kiện ở ô đang dùng, rồi đọc lại mốc để chiêu thưởng mở ngay.
+   * @param run ván vừa thắng và được tính; bỏ trống thì chỉ xét những gì suy được từ ô lưu
+   */
+  private claim(run: ChallengeRun | null = null): void {
+    const { saves } = this.context;
+    const owned = listUnlocked(this.milestones, this.grantedSkills);
+    const claimed = claimChallenges(saves, saves.activeSlot, run);
+    if (claimed.length === 0) return;
+    this.milestones = saves.loadSlot(saves.activeSlot)?.milestones ?? this.milestones;
+    this.newChallenges.push(...claimed);
+    this.newlyUnlocked.push(...listUnlocked(this.milestones, this.grantedSkills).filter((id) => !owned.includes(id)));
+  }
+
   private setPhase(phase: FlowPhase): void {
     const { audio, input, events } = this.context;
     this.currentPhase = phase;
@@ -802,6 +838,9 @@ export class RunFlow {
     this.newlyUnlocked = [];
     this.newlyOpened = [];
     this.newSkillSlots = null;
+    this.newChallenges = [];
+    this.dashes = 0;
+    this.hits = 0;
     this.earned = 0;
     this.pendingVictory = false;
     if (this.isOfferingPearl) this.context.audio.setMusicDucked(false);
@@ -863,21 +902,29 @@ export class RunFlow {
       // Ải có `starHp` chỉ tính máu còn lại. Ải khác: một sao thắng; hai sao không dùng châu; ba sao thêm còn hơn nửa máu.
       const { starHp } = STAGES[stage];
       const hp = player.currentHp / player.maxHp;
-      const count = starHp
-        ? 1 + starHp.filter((need) => hp > need).length
-        : usedPearl ? 1 : hp > STAR_HP ? 3 : 2;
+      // Dùng châu ở bậc Khó, Hiểm chỉ được một sao, kể cả ải chấm sao theo máu, để thử thách không tính trận đó.
+      const count = usedPearl && (!starHp || !isNormal)
+        ? 1
+        : starHp ? 1 + starHp.filter((need) => hp > need).length : hp > STAR_HP ? 3 : 2;
       // Bậc kế chỉ báo mở ở lần thắng đầu của bậc này.
       if (isNormal ? isFirstWin : !before?.tierStars[tier][stage]) openedTier = nextTier(tier);
       saves.recordStars(saves.activeSlot, stage, count, tier);
       const after = saves.loadSlot(saves.activeSlot);
       stars = { earned: count, best: (isNormal ? after?.stars[stage] : after?.tierStars[tier][stage]) ?? count };
     }
+    // Sau khi sao, mốc và phẩm Tâm ma đã ghi. Ván dùng Debug hay châu không đưa vào xét trực tiếp.
+    if (!this.isTesting) {
+      const run = isVictory && this.isCounted && !usedPearl
+        ? { stage, tier, dashes: this.dashes, hits: this.hits, skills: upgrades.bag.length }
+        : null;
+      this.claim(run);
+    }
     const save = saves.loadSlot(saves.activeSlot);
     const total = save?.stones ?? 0;
     this.emitSave();
     return {
       seconds, kills, level: upgrades.level, pacts: upgrades.pacts.length, damage: ledger.report(seconds), newRecords,
-      unlocked: this.newlyUnlocked, openedStages: this.newlyOpened, newSkillSlots: this.newSkillSlots, stones: { earned, total }, firstClear, stars, tier, openedTier, cultivation: save?.cultivation ?? 0, herb, isAssisted, tamMaBest, usedPearl,
+      unlocked: this.newlyUnlocked, challenges: this.newChallenges, openedStages: this.newlyOpened, newSkillSlots: this.newSkillSlots, stones: { earned, total }, firstClear, stars, tier, openedTier, cultivation: save?.cultivation ?? 0, herb, isAssisted, tamMaBest, usedPearl,
       // Trận vừa thắng là trận làm châu thức tỉnh.
       pearlAwakened: !hadPearl && this.hasPearl,
     };
