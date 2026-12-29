@@ -4,6 +4,16 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.158.1 - 2026-12-30 01:20 - Chặn bôi đen và kéo thả
+
+- [Sửa lỗi] Không còn bôi đen được chữ, kéo ảnh hay thả file vào cửa sổ game.
+
+## 0.158.0 - 2026-12-30 01:15 - Con trỏ tiên hiệp, chặn chuột phải và F12
+
+- [Giao diện] Con trỏ chuột mới: phi kiếm, phát sáng khi trỏ vào chỗ bấm được, pháp ấn làm tâm ngắm trong trận.
+- [Sửa lỗi] Nhấn chuột phải không còn mở menu của trình duyệt ở bất kỳ đâu trong game.
+- [Tính năng] Bản chơi chặn F12, Ctrl+Shift+I/J/C và Ctrl+U.
+
 ## 0.157.5 - 2026-12-30 00:55 - Sửa lỗi Thử thách
 
 - [Sửa lỗi] Đột phá lại để nâng phẩm Trúc Cơ không còn báo đạt thử thách lần nữa.

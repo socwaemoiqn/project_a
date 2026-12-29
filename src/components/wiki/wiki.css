@@ -327,7 +327,7 @@
 .wiki-reveal:not([data-shown]) .wiki-bar { opacity: 0; }
 
 .wiki-faq { margin-bottom: 8px; padding: 12px 16px; border: 1px solid var(--gilt-soft); background: rgb(10 32 32 / 80%); }
-.wiki-faq summary { cursor: pointer; font-weight: 600; }
+.wiki-faq summary { cursor: var(--cursor-pointer); font-weight: 600; }
 .wiki-faq[open] p { margin: 10px 0 0; animation: wiki-rise 0.35s var(--glide); }
 
 @keyframes wiki-rise { from { opacity: 0; transform: translateY(18px); } }
