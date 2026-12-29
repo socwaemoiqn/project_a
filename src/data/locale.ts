@@ -26,6 +26,7 @@ import type { TamMaGrade } from './tamMa';
 import type { TipId } from './tips';
 import type { PactId, PassiveId } from './upgrades';
 import type { SkillId, SlottedSpecialId } from './skills';
+import type { ChallengeId } from './challenges';
 import type { MilestoneKind } from './unlocks';
 import { WIKI_EN, WIKI_VI, type WikiStrings } from './wikiText';
 import type { ChangeTag } from '../schema/changelog';
@@ -39,6 +40,8 @@ export type SkillStat = 'damage' | 'cooldown' | 'count' | 'pierce' | 'radius' | 
 export type BossLineId = 'enraged' | 'lastStand' | 'shout' | 'ultimate' | 'defeated' | 'victorious';
 
 export interface Strings {
+  /** Mã vùng để viết số, ví dụ dấu phân cách hàng nghìn. */
+  numberLocale: 'vi-VN' | 'en-US';
   title: string;
   /** Tên game viết hoa, chia dòng cho `TitleMark` vẽ. */
   titleLines: readonly string[];
@@ -382,7 +385,38 @@ export interface Strings {
     use: string;
     inUse: string;
     locked: string;
-    lockedNote: string;
+  };
+  /** Trang Thử thách của bảng Nhân vật, và dòng báo vừa đạt ở bảng tổng kết. */
+  challenges: {
+    tab: string;
+    specialGroup: string;
+    stonesGroup: string;
+    names: Record<ChallengeId, string>;
+    goals: Record<ChallengeId, string>;
+    /** "{done}" trên "{total}". */
+    count: string;
+    done: string;
+    notDone: string;
+    condition: string;
+    reward: string;
+    progress: string;
+    /** Theo sau là số Linh Thạch, skin hoặc chiêu. */
+    stones: string;
+    skin: string;
+    art: string;
+    rules: string;
+    /** "{done}" trên "{total}" ải đã đủ sao. */
+    starStages: string;
+    missing: string;
+    tamMaBest: string;
+    tamMaNone: string;
+    foundationNone: string;
+    /** Bậc cần thắng đã mở ở ải này chưa. "{stage}" là tên ải, "{tier}" là bậc cần thắng trước. */
+    tierReady: string;
+    tierLocked: string;
+    /** Ba thử thách trong trận chỉ tính từ ải "{stage}". */
+    fromStage: string;
+    earned: string;
   };
   mute: string;
   unmute: string;
@@ -551,6 +585,7 @@ export interface Strings {
 }
 
 const vi: Strings = {
+  numberLocale: 'vi-VN',
   title: 'Nghịch Trần Giới',
   titleLines: ['NGHỊCH', 'TRẦN GIỚI'],
   tagline: 'Trụ vững trước bầy yêu ma, rồi diệt Yêu Vương.',
@@ -908,7 +943,7 @@ const vi: Strings = {
   equippedAt: 'Đang ở ô {key}',
   locked: 'Chưa mở',
   sharedPassive: 'Dùng chung tu vi với',
-  milestones: { stage: 'Thắng {name} để mở', champion: 'Hạ {name} để mở' },
+  milestones: { stage: 'Thắng {name} để mở', champion: 'Hạ {name} để mở', challenge: 'Đạt thử thách {name} để mở' },
   guardBroken: 'Trận vỡ',
   combo: 'Liên kích',
   progress: 'Tiến trình',
@@ -924,8 +959,33 @@ const vi: Strings = {
     skillQ: 'Chiêu Q', skillFive: 'Đủ ngũ hành',
     q: { phamNhan: 'Bất Khuất Quyền', hacBao: 'Hồn Phiên', bachBao: 'Huyền Băng Kiếm' },
     five: { phamNhan: 'Ngũ Hành Quyền', hacBao: 'Ngũ Hành Phiên', bachBao: 'Ngũ Hành Kiếm' },
-    use: 'Dùng skin này', inUse: 'Đang dùng', locked: 'Sắp mở',
-    lockedNote: 'Skin này chưa mở được. Cách mở sẽ có ở bản sau.',
+    use: 'Dùng skin này', inUse: 'Đang dùng', locked: 'Chưa mở',
+  },
+  challenges: {
+    tab: 'Thử thách',
+    specialGroup: 'Phần thưởng đặc biệt', stonesGroup: 'Phần thưởng Linh Thạch',
+    names: {
+      no_dash: 'Bất Động Như Sơn', few_hits: 'Thân Nhẹ Như Yến', two_skills: 'Đại Đạo Chí Giản', win_hard: 'Phá Khó', win_perilous: 'Vào Chỗ Hiểm',
+      chapter_stars: 'Viên Mãn Chương Một', tam_ma: 'Đạo Tâm Vững Vàng', foundation: 'Trúc Cơ', co_dam_perilous: 'Đoạt Mệnh Cổ Đàm', cuu_u_perilous: 'Trấn Áp Cửu U',
+    },
+    goals: {
+      no_dash: 'Thắng một trận mà không lướt lần nào.',
+      few_hits: 'Thắng một trận mà trúng đòn không quá 10 lần. Đỡ được và độc ngấm không tính.',
+      two_skills: 'Thắng một trận khi chỉ mang 2 kỹ năng thường.',
+      win_hard: 'Thắng một ải bất kỳ ở bậc Khó.',
+      win_perilous: 'Thắng một ải bất kỳ ở bậc Hiểm.',
+      chapter_stars: 'Đạt 3 sao bậc Thường ở cả 8 ải Chương 1.',
+      tam_ma: 'Thắng Tâm ma lúc độ kiếp mà trúng đòn không quá 5 lần.',
+      foundation: 'Đột phá Trúc Cơ ở đài bế quan.',
+      co_dam_perilous: 'Thắng Linh Mạch Cổ Đàm ở bậc Hiểm.',
+      cuu_u_perilous: 'Hạ Cửu U Yêu Vương ở Hậu sơn, bậc Hiểm.',
+    },
+    count: 'Đã đạt {done}/{total}', done: 'Đã đạt', notDone: 'Chưa đạt', condition: 'Điều kiện', reward: 'Phần thưởng', progress: 'Tiến độ',
+    stones: '{count} Linh Thạch', skin: 'Skin {name}', art: 'Chiêu {name}',
+    rules: 'Trận dùng Thiên Nghịch Châu, công cụ Debug, Luyện tập hay Phòng thử không tính. Linh Thạch thưởng chỉ nhận một lần.',
+    starStages: '{done}/{total} ải đủ 3 sao', missing: 'Còn thiếu', tamMaBest: 'Phẩm cao nhất đã đạt: {grade}', tamMaNone: 'Chưa thắng Tâm ma lần nào.',
+    foundationNone: 'Chưa đột phá.', tierReady: 'Bậc này của {stage} đã mở.', tierLocked: 'Cần thắng bậc {tier} của {stage} trước.',
+    fromStage: 'Chỉ tính từ ải {stage} trở đi, bậc nào cũng được.', earned: 'Thử thách đạt:',
   },
   mute: 'Tắt tiếng',
   unmute: 'Bật tiếng',
@@ -1147,6 +1207,7 @@ const vi: Strings = {
 };
 
 const en: Strings = {
+  numberLocale: 'en-US',
   title: 'Defy the Mortal Realm',
   titleLines: ['DEFY THE', 'MORTAL REALM'],
   tagline: 'Survive the horde, then bring down the Demon King.',
@@ -1504,7 +1565,7 @@ const en: Strings = {
   equippedAt: 'In slot {key}',
   locked: 'Locked',
   sharedPassive: 'Shares its passive with',
-  milestones: { stage: 'Win {name} to unlock', champion: 'Defeat {name} to unlock' },
+  milestones: { stage: 'Win {name} to unlock', champion: 'Defeat {name} to unlock', challenge: 'Complete the {name} challenge to unlock' },
   guardBroken: 'Guard broken',
   combo: 'Combo',
   progress: 'Progress',
@@ -1521,7 +1582,32 @@ const en: Strings = {
     q: { phamNhan: 'Unyielding Fist', hacBao: 'Soul Banner', bachBao: 'Frost Sword' },
     five: { phamNhan: 'Five Elements Fist', hacBao: 'Five Elements Banner', bachBao: 'Five Elements Sword' },
     use: 'Wear this skin', inUse: 'Wearing', locked: 'Coming later',
-    lockedNote: 'This skin cannot be unlocked yet. A way to earn it comes in a later version.',
+  },
+  challenges: {
+    tab: 'Challenges',
+    specialGroup: 'Special rewards', stonesGroup: 'Spirit Stone rewards',
+    names: {
+      no_dash: 'Unmoving Mountain', few_hits: 'Light as a Swallow', two_skills: 'The Simplest Way', win_hard: 'Past Hard', win_perilous: 'Into Peril',
+      chapter_stars: 'Chapter One Perfected', tam_ma: 'Steady Dao Heart', foundation: 'Foundation', co_dam_perilous: 'Master of the Old Pool', cuu_u_perilous: 'Nine Nethers Subdued',
+    },
+    goals: {
+      no_dash: 'Win a battle without dashing.',
+      few_hits: 'Win a battle taking no more than 10 hits. Blocks and poison ticks do not count.',
+      two_skills: 'Win a battle carrying only 2 skills.',
+      win_hard: 'Win any stage on Hard.',
+      win_perilous: 'Win any stage on Perilous.',
+      chapter_stars: 'Earn 3 stars on Normal in all 8 stages of Chapter 1.',
+      tam_ma: 'Beat your Inner Demon during tribulation, taking no more than 5 hits.',
+      foundation: 'Break through to Foundation at the seclusion altar.',
+      co_dam_perilous: 'Win the Ancient Spirit Pool on Perilous.',
+      cuu_u_perilous: 'Defeat the Nether Demon King at the Back Mountain on Perilous.',
+    },
+    count: '{done}/{total} completed', done: 'Completed', notDone: 'Not yet', condition: 'Condition', reward: 'Reward', progress: 'Progress',
+    stones: '{count} Spirit Stones', skin: '{name} skin', art: '{name} art',
+    rules: 'Battles using the Heaven Defying Pearl, debug tools, Training or the test room do not count. Spirit Stone rewards are paid once.',
+    starStages: '{done}/{total} stages with 3 stars', missing: 'Still missing', tamMaBest: 'Best grade: {grade}', tamMaNone: 'Inner Demon not beaten yet.',
+    foundationNone: 'No breakthrough yet.', tierReady: 'This tier of {stage} is open.', tierLocked: 'Win {stage} on {tier} first.',
+    fromStage: 'Counts from {stage} onward, on any tier.', earned: 'Challenges completed:',
   },
   mute: 'Mute',
   unmute: 'Unmute',

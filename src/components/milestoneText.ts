@@ -9,6 +9,7 @@ import type { MilestoneId, MilestoneKind } from '../data/unlocks';
 const NAMES: Readonly<Record<MilestoneKind, (strings: Strings) => Readonly<Record<string, string>>>> = {
   stage: (strings) => strings.stages,
   champion: (strings) => strings.champions,
+  challenge: (strings) => strings.challenges.names,
 };
 
 export function describeMilestone(milestone: MilestoneId, strings: Strings): string {

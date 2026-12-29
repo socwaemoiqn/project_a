@@ -2,6 +2,7 @@
  * @file Các món của Trainer: mỗi món một tên, giá trị đang có, các nút bấm và ô chọn nếu cần.
  * Muốn thêm món mới (linh dược, mở ải, mở kỹ năng…) thì chỉ thêm một mục vào `TRAINER_ITEMS`. `TrainerPanel` tự vẽ, `Trainer` trong engine ghi vào bản lưu tạm.
  */
+import { CHALLENGE_IDS } from '../data/challenges';
 import { CULTIVATION, CULTIVATION_PHASES } from '../data/cultivation';
 import { TAM_MA_GRADES } from '../data/tamMa';
 import { FOUNDATION_PILL_PRICE, HERB_GRADES } from '../data/herbs';
@@ -95,6 +96,15 @@ export const TRAINER_ITEMS: readonly TrainerItem[] = [
     buttons: [
       ...TAM_MA_GRADES.map((grade) => ({ label: strings.duel.grades[grade], deal: { apply: (draft: SaveData) => { draft.tamMa = grade; } } })),
       { label: 'Xoá', deal: { apply: (draft: SaveData) => { draft.tamMa = null; } } },
+    ],
+  },
+  {
+    id: 'challenges', label: strings.challenges.tab,
+    describe: (save) => `${save?.milestones.filter((id) => id.startsWith('challenge:')).length ?? 0}/${CHALLENGE_IDS.length}`,
+    buttons: [
+      { label: 'Đạt hết (không thưởng)', deal: { apply: (draft) => { draft.milestones = [...new Set([...draft.milestones, ...CHALLENGE_IDS.map((id) => `challenge:${id}` as const)])]; } } },
+      // Thử thách suy được từ ô lưu sẽ được trao lại ngay.
+      { label: 'Xoá', deal: { apply: (draft) => { draft.milestones = draft.milestones.filter((id) => !id.startsWith('challenge:')); } } },
     ],
   },
   {

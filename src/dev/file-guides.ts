@@ -14,7 +14,7 @@ export interface FileGuide {
 /** Mô tả từng file, hiện ở trang `#/dev`. Cập nhật theo skill `dev-docs-sync`. */
 export const GUIDES: Readonly<Record<string, FileGuide>> = {
   'src/main.tsx': {
-    summary: 'Điểm vào của ứng dụng. Mở game, hoặc mở trang dev khi địa chỉ bắt đầu bằng #/dev, cả trên host. Nạp font tự host (Philosopher, Be Vietnam Pro).',
+    summary: 'Điểm vào của ứng dụng. Mở game, hoặc mở trang dev khi địa chỉ bắt đầu bằng #/dev, cả trên host. Nạp font tự host (Noto Serif, Be Vietnam Pro).',
     tweaks: ['Thêm hoặc bớt độ đậm, subset của font: các dòng import @fontsource ở đầu file, theo skill ui-fonts.'],
     related: ['src/App.tsx', 'src/dev/DevPage.tsx', 'src/styles/global.css'],
   },
@@ -229,6 +229,36 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Bậc khó hơn hay dễ hơn, thưởng nhiều hay ít: TIERS.', 'Tinh anh thêm ra lúc nào: TIER_CHAMPION_PLAN.', 'Điều kiện mở bậc: isTierOpen. Chữ hiển thị: tiers trong locale.ts.'],
     related: ['src/engine/systems/DifficultySystem.ts', 'src/engine/sandbox/RunFlow.ts', 'src/components/TierPicker.tsx', 'src/data/stages.ts'],
   },
+  'src/data/challenges.ts': {
+    summary: 'Thử thách và thành tựu: danh sách, điều kiện và phần thưởng (Linh Thạch một lần, skin hoặc chiêu).',
+    tweaks: ['Đổi mức thưởng hay điều kiện: CHALLENGES.', 'Ba thử thách trong trận tính từ ải nào: CHALLENGE_FIRST_STAGE.', 'Tên và mô tả: challenges trong locale.ts. Chiêu thưởng còn phải gắn mốc ở SKILL_UNLOCKS.'],
+    related: ['src/engine/systems/Challenges.ts', 'src/data/unlocks.ts', 'src/components/ChallengeBoard.tsx'],
+  },
+  'src/engine/systems/Challenges.ts': {
+    summary: 'Xét thử thách nào đã đạt (từ ô lưu hoặc từ trận vừa thắng) và trao thưởng đúng một lần.',
+    tweaks: ['Số liệu nằm ở challenges.ts. Loại điều kiện mới thì thêm vào ChallengeGoal và isMet.'],
+    related: ['src/data/challenges.ts', 'src/engine/sandbox/RunFlow.ts', 'src/engine/core/SaveStore.ts'],
+  },
+  'src/components/ChallengeBoard.tsx': {
+    summary: 'Trang Thử thách của bảng Nhân vật: lưới thử thách, khung điều kiện, tiến độ và phần thưởng.',
+    tweaks: ['Dáng: .challenge-* trong global.css. Chữ: challenges trong locale.ts.'],
+    related: ['src/components/CharacterDialog.tsx', 'src/data/challenges.ts'],
+  },
+  'src/components/ChallengeNotice.tsx': {
+    summary: 'Dòng báo thử thách vừa đạt ở bảng tổng kết và bảng chúc mừng Trúc Cơ.',
+    tweaks: ['Dáng: .challenge-earned trong global.css.'],
+    related: ['src/components/SummaryRewards.tsx', 'src/components/BreakthroughDone.tsx', 'src/components/DuelHUD.tsx'],
+  },
+  'src/components/challengeText.ts': {
+    summary: 'Viết phần thưởng của một thử thách thành lời.',
+    tweaks: ['Câu chữ: stones, skin, art trong challenges của locale.ts.'],
+    related: ['src/data/challenges.ts'],
+  },
+  'src/components/formatNumber.ts': {
+    summary: 'Viết số Linh Thạch có dấu phân cách hàng nghìn theo ngôn ngữ đang chọn.',
+    tweaks: ['Mã vùng của từng ngôn ngữ: numberLocale trong locale.ts.'],
+    related: ['src/data/locale.ts'],
+  },
   'src/data/regions.ts': {
     summary: 'Bản đồ thiên hạ: năm chương và khu Luyện tập, mỗi vùng một tranh nền.',
     tweaks: ['Đổi tranh của một chương: art trong REGIONS.', 'Vùng mới: thêm mã vào RegionId và mục trong REGIONS, rồi viết tên và câu dẫn ở regions trong locale.ts.'],
@@ -310,7 +340,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/entities/SerpentAura.ts', 'src/engine/entities/SerpentDragon.ts', 'src/engine/systems/SerpentBossSystem.ts', 'src/engine/sandbox/SerpentStorm.ts', 'scripts/build-dragon-art.mjs'],
   },
   'src/data/baguaStrike.ts': {
-    summary: 'Chỉ số của Bát Hoang Lục Hợp, Duy Ngã Độc Tôn, chiêu dịch chuyển tám góc, đang cất đi, chỉ dùng được ở Luyện tập (HIDDEN trong unlocks.ts).',
+    summary: 'Chỉ số của Bát Hoang Lục Hợp, Duy Ngã Độc Tôn, chiêu dịch chuyển tám góc. Mở bằng thử thách thắng Cửu U Yêu Vương bậc Hiểm (SKILL_UNLOCKS trong unlocks.ts).',
     tweaks: ['Trận to nhỏ: radius.', 'Nhịp dịch chuyển, nối trận và tan: blinkInterval, linkTime, fadeTime.', 'Sát thương và tầm nổ: blast.', 'Hồi chiêu: cooldown.'],
     related: ['src/engine/systems/BaguaSystem.ts', 'src/engine/character/CharacterController.ts'],
   },

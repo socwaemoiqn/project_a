@@ -7,13 +7,14 @@ import { FOUNDATION_PILL_PRICE, HERB_GRADES, HERBS } from '../../data/herbs';
 import type { Strings } from '../../data/locale';
 import { tamMaMaxHits } from '../../data/tamMa';
 import { formatBonus, STAT_ROWS } from '../FoundationStats';
+import { formatNumber } from '../formatNumber';
 import { CardRow, Reveal } from './WikiParts';
 
 export function WikiFoundation({ strings }: { strings: Strings }) {
   const { wiki, herbs, foundation, duel } = strings;
   const cards = wiki.foundationCards.map(({ title, text }) => ({
     title,
-    text: text.replace('{fuse}', String(HERBS.fuse)).replace('{price}', FOUNDATION_PILL_PRICE.toLocaleString()).replace('{realm}', strings.rite.requiredValue),
+    text: text.replace('{fuse}', String(HERBS.fuse)).replace('{price}', formatNumber(FOUNDATION_PILL_PRICE, strings)).replace('{realm}', strings.rite.requiredValue),
   }));
   return (
     <>

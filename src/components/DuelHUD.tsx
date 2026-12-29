@@ -4,6 +4,8 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { Strings } from '../data/locale';
+import type { ChallengeId } from '../data/challenges';
+import { ChallengeNotice } from './ChallengeNotice';
 import { tamMaGrade, type TamMaGrade } from '../data/tamMa';
 import type { EventBus } from '../engine/core/EventBus';
 import { JadeCorners } from './TitleAssets';
@@ -28,6 +30,8 @@ export function DuelHUD({ bus, strings }: { bus: EventBus; strings: Strings }) {
 }
 
 interface DuelResultProps {
+  /** Thử thách vừa đạt nhờ trận này. */
+  challenges: readonly ChallengeId[];
   bus: EventBus;
   strings: Strings;
   isVictory: boolean;
@@ -36,7 +40,7 @@ interface DuelResultProps {
   best: TamMaGrade | null;
 }
 
-export function DuelResult({ bus, strings, isVictory, isStory, best }: DuelResultProps) {
+export function DuelResult({ bus, strings, isVictory, isStory, best, challenges }: DuelResultProps) {
   const hits = useHits(bus);
   const dialog = useRef<HTMLDivElement>(null);
   const openedAt = useRef(0);
@@ -58,6 +62,7 @@ export function DuelResult({ bus, strings, isVictory, isStory, best }: DuelResul
             {isVictory && <div><dt>{strings.duel.grade}</dt><dd>{strings.duel.grades[tamMaGrade(hits)]}</dd></div>}
             {best && <div><dt>{strings.duel.best}</dt><dd>{strings.duel.grades[best]}</dd></div>}
           </dl>
+          <ChallengeNotice strings={strings} challenges={challenges} />
           <p>{best || (!isVictory && isStory) ? strings.duel.noteRecorded : strings.duel.note}</p>
           <div className="summary-actions">
             <button type="button" className="primary" onClick={afterDelay(() => bus.emit('cmd:restart', {}))}>{strings.duel.retry}</button>

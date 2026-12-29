@@ -1,12 +1,14 @@
 /**
  * @file Trang Skin của bảng Nhân vật: ba skin đứng cạnh nhau, khung bên phải cho biết nội tại, chiêu Q và chiêu lúc đủ ngũ hành của skin đang xem.
- * Nằm trong `CharacterDialog`. Dữ liệu ở src/data/skins.ts và `CHARACTER_PRESETS`. Skin khoá vẫn hiện, tối đi, và nút chính ghi "Sắp mở".
+ * Nằm trong `CharacterDialog`. Dữ liệu ở src/data/skins.ts và `CHARACTER_PRESETS`. Skin khoá vẫn hiện, tối đi, nút chính ghi "Chưa mở" và khung ghi thử thách nào mở nó.
  */
+import { CHALLENGE_IDS, CHALLENGES } from '../data/challenges';
 import { CHARACTER_PRESETS, type PresetId } from '../data/characterConfig';
 import { DAMAGE_ELEMENTS } from '../data/elements';
 import type { Strings } from '../data/locale';
 import { isSkinOpen, SKIN_IDS, SKINS } from '../data/skins';
 import { IdleSprite } from './IdleSprite';
+import { describeMilestone } from './milestoneText';
 import { formatStatChange } from './UpgradeCardBody';
 import { StatIcon } from './upgradeIcons';
 
@@ -26,6 +28,7 @@ export function SkinWardrobe({ strings, worn, shown, granted, onShow, onWear }: 
   const { passives, elementDamage } = SKINS[shown];
   const isOpen = isSkinOpen(shown, granted);
   const elements = DAMAGE_ELEMENTS.filter((element) => elementDamage[element]);
+  const challenge = CHALLENGE_IDS.find((id) => CHALLENGES[id].reward.skin === shown);
 
   return (
     <>
@@ -71,7 +74,7 @@ export function SkinWardrobe({ strings, worn, shown, granted, onShow, onWear }: 
             <div><dt>{text.skillQ}</dt><dd>{text.q[shown]}</dd></div>
             <div><dt>{text.skillFive}</dt><dd>{text.five[shown]}</dd></div>
           </dl>
-          {!isOpen && <p className="stage-note">{text.lockedNote}</p>}
+          {!isOpen && challenge && <p className="stage-note">{describeMilestone(`challenge:${challenge}`, strings)}</p>}
         </div>
         <button type="button" className="stage-enter" aria-disabled={!isOpen || shown === worn} onClick={() => isOpen && shown !== worn && onWear(shown)}>
           {shown === worn ? text.inUse : isOpen ? text.use : text.locked}

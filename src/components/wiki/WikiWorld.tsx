@@ -4,6 +4,7 @@
  */
 import { useState } from 'react';
 import { REACTIONS } from '../../data/afflictions';
+import { CHALLENGE_IDS } from '../../data/challenges';
 import { CULTIVATION } from '../../data/cultivation';
 import { STONES } from '../../data/economy';
 import { COUNTERS, type DamageElement } from '../../data/elements';
@@ -13,6 +14,8 @@ import { STAGE_IDS, STAGES, type StageId } from '../../data/stages';
 import type { EnemyPortraits } from '../../engine/entities/enemyPortraits';
 import { CULTIVATION_STEPS } from '../../engine/systems/Cultivation';
 import { ElementCounters, ElementEffect, ElementSign, FoeElements } from '../ElementBadge';
+import { describeReward } from '../challengeText';
+import { formatNumber } from '../formatNumber';
 import { describeMilestone } from '../milestoneText';
 import { nameOfSkill } from '../SkillInspector';
 import { listFoes, listRewards, MAX_DIFFICULTY, type Foe } from '../stageInfo';
@@ -164,6 +167,11 @@ export function WikiGrowth({ strings }: { strings: Strings }) {
   const most = Math.max(...layers.map(({ bonus }) => bonus));
   return (
     <Section id="growth" index={6} strings={strings}>
+      <h3>{strings.challenges.tab}</h3>
+      <p>{strings.challenges.rules}</p>
+      <ul className="wiki-list">
+        {CHALLENGE_IDS.map((id) => <li key={id}><b>{strings.challenges.names[id]}:</b> {strings.challenges.goals[id]} <i>{describeReward(id, strings)}</i></li>)}
+      </ul>
       <h3>{wiki.stonesTitle}</h3>
       <div className="wiki-grid wiki-stones">
         {(['minion', 'elite', 'champion', 'boss'] as const).map((rank, index) => (
@@ -182,7 +190,7 @@ export function WikiGrowth({ strings }: { strings: Strings }) {
               {layers.map(({ layer, cost, bonus }, index) => (
                 <tr key={layer}>
                   <th>{layer}</th>
-                  <td>{cost.toLocaleString()}</td>
+                  <td>{formatNumber(cost, strings)}</td>
                   <td><span className="wiki-bar" style={{ transform: `scaleX(${bonus / most})`, transitionDelay: `${index * 70}ms` }} />+{percent(bonus)}</td>
                 </tr>
               ))}

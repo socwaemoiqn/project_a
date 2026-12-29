@@ -61,6 +61,14 @@ Quyết định cho đợt 2, người dùng đồng ý ngày 2026-12-29 (0.143.
 - Mỗi trận bốc 2 trong 3 sự kiện và 1 trong 2 nhiệm vụ, mỗi lúc một cái. Mỗi suất chỉ có 30% khả năng xảy ra (0.143.2).
 - Để lại: Liên hoàn sát (cần đo cân bằng), Bảo vệ dân làng (quái chưa đánh được ai ngoài người chơi), Phản đòn (đỡ hoàn hảo đã làm choáng).
 
+Quyết định cho đợt 4, người dùng đồng ý ngày 2026-12-29 (0.156.0):
+
+- Mười thử thách ở `src/data/challenges.ts`. Ba cái trong trận (không lướt; trúng không quá 10 đòn; chỉ mang 2 kỹ năng thường) chỉ tính từ ải Hậu sơn.
+- Bạch Bào mở khi Trúc Cơ, Hắc Bào mở khi thắng Cổ Đàm bậc Hiểm, Bát Hoang Lục Hợp mở khi thắng Cửu U Yêu Vương (Hậu sơn) bậc Hiểm.
+- Thử thách còn lại thưởng Linh Thạch một lần: 1500 tới 5000 (chưa đo cân bằng).
+- Trận dùng Thiên Nghịch Châu, Debug, Trainer, Luyện tập và Phòng thử không tính. Cái suy được từ bản lưu cũ thì công nhận ngay khi mở ô. Riêng Rừng gần thôn chấm sao theo máu nên bản lưu cũ không suy được bậc đã thắng ở ải đó.
+- Trận dùng châu ở bậc Khó, Hiểm chỉ được một sao, kể cả Rừng gần thôn.
+
 ## Checklist theo thứ tự
 
 ### 1. Khung sự kiện và hai sự kiện đầu
@@ -89,10 +97,10 @@ Quyết định cho đợt 2, người dùng đồng ý ngày 2026-12-29 (0.143.
 - [ ] Đo từng dị tượng bằng máy chơi thử, so với trận thường.
 
 ### 4. Thử thách và thành tựu
-- [ ] Khai báo điều kiện trong dữ liệu, ví dụ "thắng mà không lướt".
-- [ ] Thưởng chiêu hoặc skin qua `MILESTONES` trong `unlocks.ts`, không làm hệ thống mở khoá thứ hai. Phần skin cần cách mở skin của [Phase 9A](phase-09a-tien-tu-luyen.md).
-- [ ] Bảng xem thử thách, tiến độ và phần thưởng. Bảng tổng kết báo khi vừa đạt.
-- [ ] Ván có dùng lệnh Debug không được tính.
+- [x] Khai báo điều kiện trong dữ liệu, ví dụ "thắng mà không lướt".
+- [x] Thưởng chiêu hoặc skin qua `MILESTONES` trong `unlocks.ts`, không làm hệ thống mở khoá thứ hai.
+- [x] Bảng xem thử thách, tiến độ và phần thưởng. Bảng tổng kết báo khi vừa đạt.
+- [x] Ván có dùng lệnh Debug không được tính.
 
 ### 5. Ba bậc độ khó của ải
 

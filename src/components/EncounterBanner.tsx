@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ENCOUNTERS, type Encounter } from '../data/encounters';
 import type { Strings } from '../data/locale';
+import { formatNumber } from './formatNumber';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 
 /** Dòng báo kết quả ở lại chừng này, mili giây. */
@@ -69,7 +70,7 @@ export function EncounterBanner({ bus, strings }: { bus: EventBus; strings: Stri
           <div className="encounter-time" aria-hidden="true"><div ref={timeBar} /></div>
         </>
       ) : (
-        <p className="encounter-rule">{result}{shown.stones ? ` +${shown.stones} ${strings.stones}` : ''}</p>
+        <p className="encounter-rule">{result}{shown.stones ? ` +${formatNumber(shown.stones, strings)} ${strings.stones}` : ''}</p>
       )}
     </div>
   );

@@ -3071,7 +3071,7 @@ const openCollection = (page) => page.evaluate(() => {
 /** `unlockSpecials` đưa nhân vật lên cấp 5, nên chiêu E, R mạnh thêm 4 lần 5%. */
 const SPECIAL_AT_UNLOCK = 1.2;
 
-/** Vào ván với hai chiêu này ở E và R, đã mở cả hai. Bát Hoang Lục Hợp đang bị cất, nên phải mở tạm. */
+/** Vào ván với hai chiêu này ở E và R, đã mở cả hai. Bát Hoang Lục Hợp và Định Thân Thuật đang khoá hoặc cất đi, nên phải mở tạm. */
 const startWith = async (page, loadout) => {
   for (const id of ['bagua', 'freeze']) if (loadout.includes(id)) await page.evaluate((hidden) => { SKILL_UNLOCKS[hidden] = null; }, id);
   await openCollection(page);
@@ -3843,7 +3843,7 @@ test('hai chỉnh số: độc của Thanh Đằng gấp đôi, của kỹ năng
   assert.deepEqual([run.channel, run.breathing, run.after], [10, [6, 6], 10]);
 });
 
-test('Bát Hoang tạm ẩn: ô lưu cũ mang nó ở E hoặc R đổi sang Hoả Xà, không trùng, không mất dữ liệu, kho không hiện, mở lại chỉ cần một mốc', async (page) => {
+test('Định Thân tạm ẩn: ô lưu cũ mang nó ở E hoặc R đổi sang Hoả Xà, không trùng, không mất dữ liệu, kho không hiện, mở lại chỉ cần một mốc', async (page) => {
   const all = ['stage:rung_thon', 'stage:stage_1', 'stage:trial'];
   const base = { preset: 'phamNhan', stage: 'stage_1', skills: ['ngu_kiem', 'thien_loi'], story: [], playedAt: 5, records: {}, milestones: all, stones: 321, cultivation: 4 };
   const load = async (loadout) => {
@@ -3856,23 +3856,23 @@ test('Bát Hoang tạm ẩn: ô lưu cũ mang nó ở E hoặc R đổi sang Ho�
     return look(page, () => [...engine.upgrades.loadout]);
   };
   await start(page); // Để có ô lưu đúng phiên bản hiện tại.
-  assert.deepEqual(await load(['sword', 'bagua']), ['sword', 'fireSnake']);
-  assert.deepEqual(await load(['bagua', 'iceSpikes']), ['fireSnake', 'iceSpikes']);
-  assert.deepEqual(await load(['bagua', 'sword']), ['fireSnake', 'sword']);
-  assert.deepEqual(await load(['bagua', 'fireSnake']), ['sword', 'fireSnake']);
-  assert.deepEqual(await load(['fireSnake', 'bagua']), ['fireSnake', 'sword']);
+  assert.deepEqual(await load(['sword', 'freeze']), ['sword', 'fireSnake']);
+  assert.deepEqual(await load(['freeze', 'iceSpikes']), ['fireSnake', 'iceSpikes']);
+  assert.deepEqual(await load(['freeze', 'sword']), ['fireSnake', 'sword']);
+  assert.deepEqual(await load(['freeze', 'fireSnake']), ['sword', 'fireSnake']);
+  assert.deepEqual(await load(['fireSnake', 'freeze']), ['fireSnake', 'sword']);
   const slot = await look(page, () => engine.saves.loadSlot(0));
   assert.deepEqual([slot.milestones, slot.stones, slot.cultivation, slot.skills], [all, 321, 4, ['ngu_kiem', 'thien_loi']]);
   await openLoadout(page);
   await page.locator('.loadout-tiles').first().locator('button').first().click();
   assert.equal(await page.locator('.skill-grid [data-action="soulSeal"]').count(), 1);
-  assert.equal(await page.locator('.skill-grid [data-action="bagua"]').count(), 0);
+  assert.equal(await page.locator('.skill-grid [data-action="freeze"]').count(), 0);
   await closeDialogs(page);
   // Engine cũng không nhận khi bị ép chọn, và gắn một mốc đã đạt thì nhận.
-  const force = () => page.evaluate(() => { engine.bus.emit('cmd:loadout', { loadout: ['sword', 'bagua'] }); return [...engine.upgrades.loadout]; });
-  assert.ok(!(await force()).includes('bagua'));
-  await page.evaluate(() => { SKILL_UNLOCKS.bagua = 'stage:stage_1'; });
-  assert.deepEqual(await force(), ['sword', 'bagua']);
+  const force = () => page.evaluate(() => { engine.bus.emit('cmd:loadout', { loadout: ['sword', 'freeze'] }); return [...engine.upgrades.loadout]; });
+  assert.ok(!(await force()).includes('freeze'));
+  await page.evaluate(() => { SKILL_UNLOCKS.freeze = 'stage:stage_1'; });
+  assert.deepEqual(await force(), ['sword', 'freeze']);
 });
 
 test('ngũ hành: đủ năm hệ thì trận tự bày đủ năm cánh, Q rộng thêm một nửa và để lại hiệu ứng, thiếu một hệ thì không', async (page) => {
@@ -3976,7 +3976,7 @@ test('kho kỹ năng: người mới còn khoá, hạ tinh anh và thắng màn 
   await page.locator('.skill-grid [data-skill="luyen_hon"]').click();
   assert.equal(await page.locator('.skill-lock').innerText(), 'Hạ U Hồn Vương để mở');
   await page.locator('[data-tab="special"]').click();
-  assert.equal(await locked.count(), 6);
+  assert.equal(await locked.count(), 7);
   await page.locator('.skill-grid [data-action="rain"]').click();
   await page.evaluate(() => {
     engine.bus.emit('cmd:loadout', { loadout: ['freeze', 'rain'] });
@@ -6344,6 +6344,71 @@ test('Sự kiện giữa trận: ra theo lịch, linh thú và rương thưởng
   });
   assert.ok(run.reward > 0, `thưởng ${run.reward}`);
   await page.waitForSelector('.encounter[data-state="failed"]');
+});
+
+/** Ghi thẳng vào ô lưu rồi để game mở lại ô đó. */
+const patchSave = (page, patch) => page.evaluate((changes) => {
+  engine.saves.addStory(engine.saves.activeSlot, 'prologue');
+  engine.saves.transact(engine.saves.activeSlot, { apply: (draft) => { Object.assign(draft, changes); } });
+  engine.run.refreshSlot();
+}, patch);
+const challengeState = (page) => look(page, () => {
+  const save = engine.saves.loadSlot(engine.saves.activeSlot);
+  return {
+    done: save.milestones.filter((id) => id.startsWith('challenge:')).map((id) => id.slice(10)).sort(),
+    stones: save.stones, skins: [...save.skins].sort(), bagua: engine.run.unlocked.includes('bagua'),
+  };
+});
+
+test('thử thách: ô lưu cũ được công nhận đúng một lần, trận dùng châu không tính, mở skin và Bát Hoang', async (page) => {
+  // Một sao ở bậc Hiểm là trận dùng châu, chưa được tính.
+  await patchSave(page, { tierStars: { hard: {}, perilous: { co_dam: 1, stage_1: 1 } } });
+  assert.deepEqual(await challengeState(page), { done: [], stones: 0, skins: [], bagua: false });
+  await patchSave(page, { tierStars: { hard: {}, perilous: { co_dam: 2, stage_1: 3 } }, foundation: 'nhan', tamMa: 'dia' });
+  const first = await challengeState(page);
+  assert.deepEqual(first, {
+    done: ['co_dam_perilous', 'cuu_u_perilous', 'foundation', 'tam_ma', 'win_perilous'], stones: 5000, skins: ['bachBao', 'hacBao'], bagua: true,
+  });
+  await page.reload();
+  await openGame(page);
+  assert.deepEqual(await challengeState(page), first);
+  await enterVillage(page);
+  await page.waitForSelector('.loading-screen', { state: 'detached' });
+  await page.click('.village-character');
+  await page.getByRole('tab', { name: 'Thử thách' }).click();
+  assert.equal(await page.locator('.challenge-card').count(), 10);
+  assert.equal(await page.locator('.challenge-card[data-done]').count(), 5);
+  await page.click('[data-challenge="chapter_stars"]');
+  assert.match(await page.locator('.challenge-panel').innerText(), /0\/8 ải đủ 3 sao/);
+  await page.getByRole('tab', { name: 'Skin' }).click();
+  await page.click('[data-skin="bachBao"]');
+  assert.equal(await page.locator('.stage-panel .stage-enter').getAttribute('aria-disabled'), 'false');
+});
+
+test('thử thách: thắng Hậu sơn không lướt, ít trúng đòn, hai kỹ năng thì được báo ở tổng kết; có lướt hoặc dùng Debug thì không', async (page) => {
+  await patchSave(page, { milestones: ['stage:loi_hau_son'], skills: ['ngu_kiem', 'kiem_tran'] });
+  await page.evaluate(() => { engine.run.openSlot(); });
+  const win = async (before) => {
+    await startStage(page, 'stage_1');
+    await page.evaluate(before);
+    return page.evaluate(() => {
+      engine.run.finish('VICTORY');
+      const { challenges } = engine.run.summary;
+      engine.run.advanceEnding(10);
+      return challenges;
+    });
+  };
+  assert.deepEqual(await win(() => { engine.run.markAssisted(); }), []);
+  await page.evaluate(() => engine.bus.emit('cmd:menu', {}));
+  assert.deepEqual(await win(() => {
+    engine.run.noteDash();
+    for (let i = 0; i < 11; i++) engine.run.noteHit();
+  }), ['two_skills']);
+  await page.evaluate(() => engine.bus.emit('cmd:menu', {}));
+  assert.deepEqual(await win(() => {}), ['no_dash', 'few_hits']);
+  await page.waitForSelector('.challenge-earned li');
+  assert.equal(await page.locator('.challenge-earned li').count(), 2);
+  assert.match(await page.locator('.challenge-earned').innerText(), /Bất Động Như Sơn/);
 });
 
 const startedAt = performance.now();
