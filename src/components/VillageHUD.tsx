@@ -112,7 +112,7 @@ export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
       {dialog === 'stages' && kit && (
         <StageDialog
           bus={bus} strings={strings} stage={suggestStage(kit.stages, slot)} kit={kit} save={slot}
-          onStart={(stage) => { close(); bus.emit('cmd:start', { stage }); }} onClose={close}
+          onStart={(stage, tier) => { close(); bus.emit('cmd:start', { stage, tier }); }} onClose={close}
         />
       )}
       {(dialog === 'stats' || dialog === 'cultivation') && <CharacterDialog bus={bus} strings={strings} initialTab={dialog} onClose={close} />}

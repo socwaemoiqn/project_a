@@ -13,6 +13,18 @@ Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt N
 - [Giao diện] Đòn mới có hình riêng vẽ cho từng con.
 - [Công cụ dev] Phòng thử có tình huống #thu/quai-con và #thu/quai-con-2.
 
+## 0.150.1 - 2026-12-29 21:05 - Bậc Khó và Hiểm: quái chạy nhanh hơn
+
+- [Cân bằng] Quái, tinh anh và boss chạy nhanh hơn 5% ở bậc Khó và 10% ở bậc Hiểm.
+
+## 0.150.0 - 2026-12-29 20:40 - Ba bậc độ khó của ải: Thường, Khó, Hiểm
+
+- [Tính năng] Mỗi ải có ba bậc Thường, Khó, Hiểm, chọn trên bảng Chọn Ải. Thắng Thường mở Khó của ải đó (ải đã thắng được mở ngay), thắng Khó mở Hiểm. Cốt truyện chỉ cần bậc Thường.
+- [Cân bằng] Khó: quái và boss máu, sát thương ×1,5, Linh Thạch trong trận ×1,25, thêm 1 tinh anh. Hiểm: ×2, ×1,5, thêm 2 tinh anh. XP và nhịp lên cấp không đổi.
+- [Tính năng] Mỗi bậc có ba sao riêng. Kỷ lục và thưởng thắng lần đầu chỉ tính ở bậc Thường.
+- [Giao diện] Thanh màn và bảng tổng kết cho biết đang ở bậc nào, và báo khi vừa mở bậc mới. Cẩm Nang có đoạn nói về ba bậc.
+- [Công cụ dev] Trainer (F8) thêm mục mở nhanh bậc Khó, Hiểm.
+
 ## 0.148.0 - 2026-12-29 19:30 - Ô kỹ năng mở dần, Về thôn giữa trận, cân bằng ải đầu và Thiên Phạt
 
 - [Tính năng] Lúc đầu có 4 ô kỹ năng thường (mang vào và học trong trận). Hạ Thạch Ma Vương mở ô thứ 5, hạ Thanh Mộc Giao Long mở ô thứ 6.

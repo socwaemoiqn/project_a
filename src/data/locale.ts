@@ -7,6 +7,7 @@ import type { BoonId, BoonTier } from './boons';
 import type { CameraSettingKey } from './cameraConfig';
 import type { PresetId, TriggerAction } from './characterConfig';
 import type { ChampionId } from './champions';
+import type { StageTier } from './tiers';
 import type { ChestTierId } from './chests';
 import type { CultivationPerkId, CultivationPhase } from './cultivation';
 import type { StatGroupId, StatId } from './stats';
@@ -198,6 +199,11 @@ export interface Strings {
   stageStates: Record<'locked' | 'new' | 'won' | 'practice', string>;
   /** Luật của ải Luyện tập, hiện ở bảng Chọn Ải, menu và bảng tổng kết. */
   practiceNote: string;
+  /** Bậc độ khó của ải. */
+  tiers: {
+    label: string; names: Record<StageTier, string>; badge: string; rating: string; normalEffects: string; effects: string;
+    decimal: string; locked: Record<StageTier, string>; recordsNote: string; opened: string; wiki: string;
+  };
   /** Hai khối phần thưởng ở bảng tổng kết, và lời chú của ô Linh Thạch. */
   loot: string;
   achievements: string;
@@ -699,6 +705,13 @@ const vi: Strings = {
   nextUp: 'Tiếp theo',
   stageStates: { locked: 'Chưa mở', new: 'Chưa thắng', won: 'Đã thắng', practice: 'Chỉ để thử' },
   practiceNote: 'Ải này chỉ để thử: dùng được mọi kỹ năng, E và R mở sẵn. Không có Linh Thạch, kỷ lục hay mở khoá.',
+  tiers: {
+    label: 'Bậc độ khó', names: { normal: 'Thường', hard: 'Khó', perilous: 'Hiểm' }, badge: 'Bậc {tier}', rating: 'Đánh giá bậc {tier}',
+    normalEffects: 'Độ khó gốc của ải.', effects: 'Quái và boss máu, sát thương ×{power} · tốc độ chạy +{speed}% · Linh Thạch trong trận ×{stones} · Thêm {champions} tinh anh', decimal: ',',
+    locked: { normal: '', hard: 'Thắng ải ở bậc Thường để mở', perilous: 'Thắng ải ở bậc Khó để mở' },
+    recordsNote: 'Kỷ lục và thưởng thắng lần đầu chỉ tính ở bậc Thường.', opened: 'Đã mở bậc {tier} của ải này',
+    wiki: 'Mỗi ải có ba bậc: Thường, Khó (quái máu và sát thương ×1,5, chạy nhanh hơn 5%, Linh Thạch ×1,25, thêm 1 tinh anh) và Hiểm (×2, chạy nhanh hơn 10%, Linh Thạch ×1,5, thêm 2 tinh anh). Thắng Thường thì mở Khó của ải đó, thắng Khó thì mở Hiểm. Mỗi bậc có ba sao riêng. Cốt truyện chỉ cần bậc Thường.',
+  },
   loot: 'Chiến lợi phẩm', achievements: 'Thành tựu & Mở khóa', stonesHow: 'Dùng để tu luyện và mua đồ ở Thương Các.',
   pearl: {
     name: 'Thiên Nghịch Châu', ready: 'Thiên Nghịch Châu: còn một lượt', spent: 'Thiên Nghịch Châu: đã dùng',
@@ -1288,6 +1301,13 @@ const en: Strings = {
   nextUp: 'Next',
   stageStates: { locked: 'Locked', new: 'Not won yet', won: 'Won', practice: 'For practice' },
   practiceNote: 'This stage is for practice only: every skill is usable, and E and R start unlocked. No Spirit Stones, records or unlocks.',
+  tiers: {
+    label: 'Difficulty tier', names: { normal: 'Normal', hard: 'Hard', perilous: 'Perilous' }, badge: '{tier} tier', rating: '{tier} rating',
+    normalEffects: 'The stage as designed.', effects: 'Demon and boss HP and damage ×{power} · move speed +{speed}% · Spirit Stones from battle ×{stones} · {champions} extra champion(s)', decimal: '.',
+    locked: { normal: '', hard: 'Win the stage on Normal to open', perilous: 'Win the stage on Hard to open' },
+    recordsNote: 'Records and first-win rewards count on Normal only.', opened: '{tier} is now open for this stage',
+    wiki: 'Every stage has three tiers: Normal, Hard (demon HP and damage ×1.5, 5% faster, Spirit Stones ×1.25, 1 extra champion) and Perilous (×2, 10% faster, Spirit Stones ×1.5, 2 extra champions). Winning Normal opens Hard for that stage, winning Hard opens Perilous. Each tier has its own three stars. The story only needs Normal.',
+  },
   loot: 'Loot', achievements: 'Achievements & Unlocks', stonesHow: 'Used to cultivate and to buy goods at the shop.',
   pearl: {
     name: 'Heaven-Defying Pearl', ready: 'Heaven-Defying Pearl: one use left', spent: 'Heaven-Defying Pearl: spent',

@@ -2258,6 +2258,44 @@ test('thắng: bảng sát thương khớp với máu quái đã mất, có kỷ
   assert.equal(data.records[STAGE].phamNhan.wins, 1);
 });
 
+test('bậc độ khó: chỉ mở theo thứ tự, Khó nhân máu và Linh Thạch, chơi lại giữ bậc, thắng thì lưu sao riêng và không ghi kỷ lục', async (page) => {
+  const enter = async (tier) => {
+    await page.evaluate((id) => engine.bus.emit('cmd:start', { stage: 'rung_thon', tier: id }), tier);
+    await page.waitForFunction(() => engine.run.phase === 'PLAYING');
+    await page.waitForSelector('.battle-hud', { state: 'attached' });
+  };
+  const bossHp = () => page.evaluate(() => engine.difficulty.scaleFor('boss').hp);
+  // Ô chưa thắng ải thì xin bậc Khó cũng chỉ vào bậc Thường.
+  await enter('hard');
+  assert.equal(await page.locator('.stage-bar .tier-badge').count(), 0);
+  const base = await bossHp();
+  const speed = () => page.evaluate(() => engine.difficulty.scaleFor('minion').speed);
+  const pace = await speed();
+  await win(page);
+  let { data } = await saved(page, 'slot-1');
+  const { wins } = data.records.rung_thon.phamNhan;
+
+  await enter('perilous'); // Chưa thắng Khó nên Hiểm còn khoá.
+  assert.equal(await page.locator('.stage-bar .tier-badge').count(), 0);
+  await enter('hard');
+  assert.equal(await page.locator('.stage-bar .tier-badge').textContent(), 'Bậc Khó');
+  assert.ok(Math.abs(await bossHp() - base * 1.5) < 0.01);
+  assert.ok(Math.abs(await speed() - pace * 1.05) < 0.001);
+  assert.equal(await page.evaluate(() => engine.difficulty.champions.length), 2);
+  assert.equal(await page.evaluate(() => { engine.run.addStones(100); return engine.run.stones; }), 125);
+  await page.evaluate(() => engine.bus.emit('cmd:restart', {}));
+  assert.equal(await page.locator('.stage-bar .tier-badge').count(), 1);
+  await win(page);
+  const summary = await look(page, () => engine.run.summary);
+  assert.deepEqual([summary.tier, summary.openedTier, summary.firstClear, summary.newRecords], ['hard', 'perilous', 0, []]);
+  ({ data } = await saved(page, 'slot-1'));
+  assert.ok(data.tierStars.hard.rung_thon >= 1);
+  assert.equal(data.records.rung_thon.phamNhan.wins, wins);
+  await enter('perilous');
+  assert.ok(Math.abs(await bossHp() - base * 2) < 0.01);
+  assert.ok(Math.abs(await speed() - pace * 1.1) < 0.001);
+});
+
 test('thua rồi chơi lại: mọi thứ của ván được đặt lại', async (page) => {
   await start(page);
   await learnSword(page);
@@ -3238,6 +3276,8 @@ test('Thanh Đằng Thuật: ngắm vào chỗ con trỏ, giữ chân 1,2 giây 
     const champion = enemies.acquire();
     champion.spawnChampion('lang_vuong', 4, -1.5, { hp: 1, damage: 1, speed: 1 });
     champion.dropTime = 0;
+    // Không cho tinh anh tự vồ ra khỏi vùng dây leo giữa lúc đang đếm tầng độc.
+    champion.specialCooldown = 30;
     champion.fullHp = champion.hp = 1000;
     rows.forEach((enemy) => { enemy.stunTime = 0; });
     // Con trỏ ở (4, 0), như bấm bằng chuột.

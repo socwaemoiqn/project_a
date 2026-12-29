@@ -16,7 +16,7 @@ Người dùng yêu cầu ghi cả sáu mục vào kế hoạch ngày 2026-12-26
 | 2 | Tế đàn, Thiên lôi giáng, nhiệm vụ nhỏ, Liên hoàn sát | Thêm nội dung vào khung đã có |
 | 3 | Dị tượng mỗi trận | Đổi luật cả trận, dùng chung thiên lôi với đợt 2 |
 | 4 | Thử thách và thành tựu | Giữ người chơi lâu dài, dùng lại hệ mở khoá đã có |
-| 5 | Độ khó Thiên Kiếp | Cần dị tượng làm luật khó, và cần độ khó gốc đã ổn |
+| 5 | Ba bậc độ khó của ải (đợt 1 đã làm ở 0.150.0) | Thay cho Thiên Kiếp 5 bậc, không cần chờ dị tượng |
 | 6 | Thử thách hằng ngày | Ghép lại từ dị tượng và bộ chiêu cố định |
 | 7 | Vô tận | Cần đường độ khó riêng sau khi hết giờ của ải |
 
@@ -94,11 +94,15 @@ Quyết định cho đợt 2, người dùng đồng ý ngày 2026-12-29 (0.143.
 - [ ] Bảng xem thử thách, tiến độ và phần thưởng. Bảng tổng kết báo khi vừa đạt.
 - [ ] Ván có dùng lệnh Debug không được tính.
 
-### 5. Độ khó Thiên Kiếp
-- [ ] Thắng ải thì mở bậc kế tiếp của ải đó. Mỗi bậc thêm một luật khó, và thưởng tốt hơn.
-- [ ] Chọn bậc trên bảng Chọn Ải. Bậc đã mở lưu trong ô lưu, kỷ lục tách theo bậc.
-- [ ] Bậc gốc giữ đúng độ khó hiện tại.
-- [ ] Đo từng bậc bằng máy chơi thử.
+### 5. Ba bậc độ khó của ải
+
+Người dùng duyệt ngày 2026-12-29, thay cho "Độ khó Thiên Kiếp" 5 bậc. Số liệu ở `src/data/tiers.ts`.
+
+- [x] Thường, Khó (máu và sát thương ×1,5, tốc độ chạy +5%, Linh Thạch ×1,25, +1 tinh anh), Hiểm (×2, tốc độ chạy +10%, ×1,5, +2 tinh anh). XP và nhịp lên cấp không đổi.
+- [x] Thắng Thường mở Khó của ải đó, thắng Khó mở Hiểm. Cốt truyện chỉ cần Thường. Không áp dụng cho Luyện tập và Tâm ma.
+- [x] Chọn bậc trên bảng Chọn Ải. Sao tính riêng từng bậc; kỷ lục và thưởng thắng lần đầu chỉ ở Thường.
+- [x] Bậc Thường giữ đúng độ khó hiện tại.
+- [ ] Đo từng bậc bằng máy chơi thử (chỉ khi người dùng đồng ý).
 
 ### 6. Thử thách hằng ngày
 - [ ] Mỗi ngày một ải, một bộ chiêu và một dị tượng, suy từ ngày nên không cần máy chủ.
@@ -125,8 +129,7 @@ Quyết định cho đợt 2, người dùng đồng ý ngày 2026-12-29 (0.143.
 | Thẻ Cơ Duyên có ăn theo Né hoàn hảo không | Chưa, để đo riêng từng phần trước |
 | Dị tượng ra ở mọi trận hay chỉ một phần | Khoảng một nửa số trận, để trận thường vẫn là mốc so sánh. Trận đầu tiên của mỗi ải thì không có |
 | Trận đi từ cốt truyện có dị tượng không | Không |
-| Thiên Kiếp có mấy bậc | 5 bậc cho mỗi ải |
-| Tên "Thiên Kiếp" gần giống "Thiên Phạt" và "độ kiếp" | Giữ nếu người chơi không nhầm, nếu không thì đổi tên bậc khó |
+| Ải có mấy bậc độ khó | 3 bậc: Thường, Khó, Hiểm (đã chốt ngày 2026-12-29) |
 | Vô tận mở khi nào | Sau khi thắng ải đó lần đầu |
 
 ## Backlog của phase

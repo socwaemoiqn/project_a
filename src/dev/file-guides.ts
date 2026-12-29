@@ -224,6 +224,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     ],
     related: ['src/data/arenas.ts', 'src/data/difficulty.ts', 'src/engine/systems/BossSystem.ts', 'src/data/locale.ts', 'src/data/regions.ts', 'src/components/StageDialog.tsx'],
   },
+  'src/data/tiers.ts': {
+    summary: 'Ba bậc độ khó của ải (Thường, Khó, Hiểm): hệ số máu, sát thương, tốc độ chạy, Linh Thạch, số tinh anh thêm và luật mở bậc.',
+    tweaks: ['Bậc khó hơn hay dễ hơn, thưởng nhiều hay ít: TIERS.', 'Tinh anh thêm ra lúc nào: TIER_CHAMPION_PLAN.', 'Điều kiện mở bậc: isTierOpen. Chữ hiển thị: tiers trong locale.ts.'],
+    related: ['src/engine/systems/DifficultySystem.ts', 'src/engine/sandbox/RunFlow.ts', 'src/components/TierPicker.tsx', 'src/data/stages.ts'],
+  },
   'src/data/regions.ts': {
     summary: 'Bản đồ thiên hạ: năm chương và khu Luyện tập, mỗi vùng một tranh nền.',
     tweaks: ['Đổi tranh của một chương: art trong REGIONS.', 'Vùng mới: thêm mã vào RegionId và mục trong REGIONS, rồi viết tên và câu dẫn ở regions trong locale.ts.'],
@@ -443,6 +448,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Danh sách mốc tu luyện, dùng ở trang Tu luyện và bảng báo mở mốc.',
     tweaks: ['Hình dáng: .perk-list trong global.css.'],
     related: ['src/components/PerkNotice.tsx', 'src/components/CultivationPanel.tsx'],
+  },
+  'src/components/TierPicker.tsx': {
+    summary: 'Ba nút chọn bậc độ khó trên bảng Chọn Ải, kèm dòng hệ số và điều kiện mở bậc còn khoá.',
+    tweaks: ['Câu chữ: tiers trong locale.ts.', 'Hình dáng: .tier-picker và .tier-badge trong global.css.'],
+    related: ['src/data/tiers.ts', 'src/components/StageDialog.tsx', 'src/styles/global.css'],
   },
   'src/components/StageStars.tsx': {
     summary: 'Hàng ba ngôi sao đánh giá một ải.',

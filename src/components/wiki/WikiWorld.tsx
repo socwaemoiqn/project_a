@@ -113,6 +113,7 @@ export function WikiFoes({ strings, portraits }: { strings: Strings; portraits: 
   const { wiki } = strings;
   return (
     <Section id="foes" index={5} strings={strings}>
+      <p>{strings.tiers.wiki}</p>
       {REAL_STAGES.map((stage) => {
         const { difficulty, durationMinutes, maxLevel, boss } = STAGES[stage];
         const foes = listFoes(stage, strings);
