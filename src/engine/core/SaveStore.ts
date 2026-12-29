@@ -1,6 +1,6 @@
 /**
  * @file Nơi duy nhất đọc ghi `localStorage`: cài đặt, các ô lưu và kỷ lục, kèm số phiên bản và các bước nâng cấp dữ liệu cũ.
- * Mỗi ô nhớ cả số sao cao nhất của từng ải (`stars`) và các mốc tu luyện đã báo (`perksSeen`).
+ * Mỗi ô nhớ cả số sao cao nhất của từng ải (`stars`), các mốc tu luyện đã báo (`perksSeen`) và những gì người chơi đã thấy ở bảng Bộ kỹ năng (`loadoutSeen`).
  * Lúc Trainer bật (`openDraft`) thì các ô lưu nằm trong bộ nhớ, còn cài đặt vẫn ghi thật. Linh Thạch, linh dược và đan chỉ đổi qua `transact`. `SandboxEngine` và `RunFlow` gọi; UI chỉ nhận dữ liệu qua `save:change` và `settings:change`.
  * Đổi mã hoặc cấu trúc thì thêm bước vào cuối `SLOT_MIGRATIONS` hoặc `SETTINGS_MIGRATIONS`.
  */
@@ -63,6 +63,8 @@ export interface SaveData {
   cultivation: number;
   /** Mốc tu luyện mà người chơi đã bấm đóng bảng báo. Ô lưu cũ chưa có thì được báo một lần. */
   perksSeen: readonly CultivationPerkId[];
+  /** Kỹ năng đã mở và số ô tại lần gần nhất mở bảng Bộ kỹ năng. Null là chưa mở bảng lần nào. */
+  loadoutSeen: { skills: readonly CollectibleId[]; slots: number } | null;
   /** Số sao cao nhất (1..3) đã đạt ở mỗi ải. */
   stars: Partial<Record<StageId, number>>;
   /** Phẩm cao nhất đã đạt khi thắng Tâm ma lúc độ kiếp. Null là chưa thắng lần nào. */
@@ -216,6 +218,11 @@ function readHerbs(value: unknown): Herbs {
   return herbs;
 }
 
+function readLoadoutSeen(value: unknown): SaveData['loadoutSeen'] {
+  if (!isFields(value)) return null;
+  return { skills: readIds<CollectibleId>(value.skills, [...SKILL_IDS, ...SLOTTED_SPECIAL_IDS]), slots: readCount(value.slots) };
+}
+
 function readSave(data: Fields): SaveData {
   const records: SaveData['records'] = {};
   const stages = isFields(data.records) ? data.records : {};
@@ -250,6 +257,7 @@ function readSave(data: Fields): SaveData {
     foundationPills: readCount(data.foundationPills),
     cultivation: Math.floor(readNumber(data.cultivation, 0, 0, CULTIVATION.layers * CULTIVATION_PHASES.length - 1)),
     perksSeen: readIds(data.perksSeen, CULTIVATION_PERK_IDS),
+    loadoutSeen: readLoadoutSeen(data.loadoutSeen),
     stars,
     tamMa: TAM_MA_GRADES.find((grade) => grade === data.tamMa) ?? null,
     foundation: TAM_MA_GRADES.find((grade) => grade === data.foundation) ?? null,
@@ -377,6 +385,11 @@ export class SaveStore {
   /** Nhớ nhân vật, màn và bộ kỹ năng vừa chọn. Ô trống thì được tạo ở đây. */
   rememberChoice(slot: number, choice: Pick<SaveData, 'preset' | 'stage' | 'loadout' | 'skills'>): void {
     this.writeSlot(slot, { ...(this.loadSlot(slot) ?? emptySave()), ...choice, playedAt: Date.now() });
+  }
+
+  /** Người chơi vừa mở bảng Bộ kỹ năng. Ô trống thì được tạo ở đây. */
+  markLoadoutSeen(slot: number, skills: readonly CollectibleId[], slots: number): void {
+    this.writeSlot(slot, { ...(this.loadSlot(slot) ?? emptySave()), loadoutSeen: { skills, slots } });
   }
 
   /** Người chơi vừa đóng bảng báo các mốc tu luyện này. */

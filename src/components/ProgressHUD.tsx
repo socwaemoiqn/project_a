@@ -1,10 +1,11 @@
 /**
  * @file Cấp độ, thanh XP, đồng hồ và các ô kỹ năng thường và mức bù Cơ Duyên cho màn hình cảm ứng.
- * Máy có chuột thì ẩn, vì đã có `StageBar` và `BattleBar`. Số liệu lấy từ `progress:change` và `telemetry`.
+ * Máy có chuột thì ẩn, vì đã có `StageBar` và `BattleBar`. Số liệu lấy từ `progress:change` và `telemetry`, số ô kỹ năng từ `loadout:change`.
  */
 import { useEffect, useRef, useState } from 'react';
 import type { Strings } from '../data/locale';
-import { SKILL_IDS, SKILL_SLOTS, SKILLS } from '../data/skills';
+import { SKILL_IDS, SKILLS } from '../data/skills';
+import { BASE_SKILL_SLOTS } from '../data/unlocks';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import { formatTime } from './formatTime';
 import { BoonBadge } from './BoonBadge';
@@ -23,10 +24,12 @@ export function ProgressHUD({ bus, strings }: ProgressHUDProps) {
   const bar = useRef<HTMLDivElement>(null);
   const text = useRef<HTMLSpanElement>(null);
   const clock = useRef<HTMLSpanElement>(null);
+  const [slots, setSlots] = useState(BASE_SKILL_SLOTS);
 
   useEffect(() => {
     const subscriptions = [
       bus.on('progress:change', setProgress, { replay: true }),
+      bus.on('loadout:change', (kit) => setSlots(kit.slots), { replay: true }),
       // Dữ liệu liên tục: ghi thẳng vào DOM, không re-render.
       bus.on('telemetry', ({ xp, xpNeeded, stageTime }) => {
         if (clock.current) clock.current.textContent = formatTime(stageTime);
@@ -54,7 +57,7 @@ export function ProgressHUD({ bus, strings }: ProgressHUDProps) {
       </div>
       <span className="stage-timer" role="timer" aria-label={strings.time}><span ref={clock}>0:00</span></span>
       <ul className="skill-slots" aria-label={strings.skillSlots}>
-        {Array.from({ length: SKILL_SLOTS }, (_, slot) => {
+        {Array.from({ length: slots }, (_, slot) => {
           const id = owned[slot];
           if (!id || !progress) return <li key={slot} className="skill-slot" />;
           const isUltimate = progress.skills[id] > SKILLS[id].levels.length;

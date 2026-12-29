@@ -601,6 +601,7 @@ export class SandboxEngine {
       bus.on('cmd:talk', () => this.story.talk()),
       bus.on('cmd:village-panel', ({ isOpen }) => this.story.setPanelOpen(isOpen)),
       bus.on('cmd:cultivate', () => this.run.cultivate()),
+      bus.on('cmd:loadout-seen', () => this.run.markLoadoutSeen()),
       bus.on('cmd:perks-seen', ({ ids }) => this.run.markPerksSeen(ids)),
       bus.on('cmd:herb-fuse', ({ grade }) => this.run.fuseHerb(grade)),
       bus.on('cmd:pill-buy', () => this.run.buyPill()),

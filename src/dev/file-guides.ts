@@ -351,7 +351,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/data/skills.ts': {
     summary: 'Ý nghĩa từng trường và khuôn kiểm tra của skills.json, và số ô kỹ năng.',
-    tweaks: ['Chỉ số không nằm ở đây mà ở skills.json.', 'Thêm trường mới: khai báo trong interface, rồi thêm vào khuôn SKILL.', 'Số kỹ năng học được trong một ván: SKILL_SLOTS. Số kỹ năng chọn trước màn: SKILL_BAG_SIZE.', 'Ô E và R mở ở cấp mấy: SPECIAL_SLOT_LEVELS. Hai chiêu mặc định: DEFAULT_LOADOUT.'],
+    tweaks: ['Chỉ số không nằm ở đây mà ở skills.json.', 'Thêm trường mới: khai báo trong interface, rồi thêm vào khuôn SKILL.', 'Số ô kỹ năng thường (mang vào và học trong ván) ở BASE_SKILL_SLOTS và SKILL_SLOT_UNLOCKS trong unlocks.ts.', 'Ô E và R mở ở cấp mấy: SPECIAL_SLOT_LEVELS. Hai chiêu mặc định: DEFAULT_LOADOUT.'],
     related: ['src/data/skills.json', 'src/schema/dataSchema.ts', 'src/engine/systems/SkillSystem.ts', 'src/engine/systems/UpgradeSystem.ts', 'src/data/locale.ts'],
   },
   'src/data/fiveElements.ts': {
@@ -446,7 +446,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/components/StageStars.tsx': {
     summary: 'Hàng ba ngôi sao đánh giá một ải.',
-    tweaks: ['Luật chấm sao ở RunFlow.closeRun, ngưỡng máu ở STAR_HP trong stages.ts.', 'Màu và cỡ: .stars trong global.css.'],
+    tweaks: ['Luật chấm sao ở RunFlow.closeRun, ngưỡng máu ở STAR_HP và trường starHp của ải trong stages.ts, chữ điều kiện ở starRules.', 'Màu và cỡ: .stars trong global.css.'],
     related: ['src/data/stages.ts', 'src/engine/sandbox/RunFlow.ts', 'src/components/StageRoute.tsx'],
   },
   'src/components/NextGoal.tsx': {
@@ -540,7 +540,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/components/LoadoutDialog.tsx': {
     summary: 'Bảng chọn bộ kỹ năng trước màn, mở từ bảng Chọn Ải: hai chiêu cho phím E và R, và bộ kỹ năng thường. Kỹ năng còn khoá thì hiện cách mở.',
-    tweaks: ['Hình dáng và hiệu ứng: các class .loadout-*, .skill-grid và .skill-card trong global.css.', 'Mô tả từng chiêu: specialTexts trong locale.ts.', 'Số ô kỹ năng thường: SKILL_BAG_SIZE trong skills.ts.', 'Kỹ năng nào mở bằng gì: SKILL_UNLOCKS trong unlocks.ts.'],
+    tweaks: ['Hình dáng và hiệu ứng: các class .loadout-*, .skill-grid và .skill-card trong global.css.', 'Mô tả từng chiêu: specialTexts trong locale.ts.', 'Số ô kỹ năng thường: BASE_SKILL_SLOTS và SKILL_SLOT_UNLOCKS trong unlocks.ts.', 'Kỹ năng nào mở bằng gì: SKILL_UNLOCKS trong unlocks.ts.'],
     related: ['src/data/unlocks.ts', 'src/components/SkillInspector.tsx', 'src/components/Tabs.tsx', 'src/components/MenuScreens.tsx', 'src/data/skills.ts', 'src/engine/sandbox/RunFlow.ts'],
   },
   'src/components/SkillInspector.tsx': {
@@ -727,7 +727,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/components/PauseOverlay.tsx', 'src/engine/systems/StatSheet.ts', 'src/data/stats.ts'],
   },
   'src/components/PauseOverlay.tsx': {
-    summary: 'Nút và bảng tạm dừng. Dừng bằng phím Esc, nút ở mép trên, hoặc tự động khi rời cửa sổ hay đổi tab. Từ đây chơi lại hoặc về màn hình chính được.',
+    summary: 'Nút và bảng tạm dừng. Dừng bằng phím Esc, nút ở mép trên, hoặc tự động khi rời cửa sổ hay đổi tab. Từ đây chơi lại, về thôn (hỏi lại, giữ Linh Thạch như khi thua) hoặc về màn hình chính được.',
     tweaks: ['Vị trí nút và hình dáng bảng: .pause-button, .pause-overlay, .pause-card trong global.css.'],
     related: ['src/engine/core/EventBus.ts', 'src/engine/sandbox/SandboxEngine.ts', 'src/data/locale.ts'],
   },
@@ -1555,8 +1555,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/cultivation.ts', 'src/engine/systems/StatSheet.ts', 'src/engine/core/deal.ts', 'src/engine/sandbox/RunFlow.ts'],
   },
   'src/engine/systems/SkillCollection.ts': {
-    summary: 'Luật của kho kỹ năng: từ các mốc đã đạt suy ra kỹ năng đã mở, và chỉnh bộ mang vào ván cho hợp lệ.',
-    tweaks: ['Cách mở từng kỹ năng nằm ở unlocks.ts, số ô và bộ mặc định nằm ở skills.ts.'],
+    summary: 'Luật của kho kỹ năng: từ các mốc đã đạt suy ra kỹ năng và số ô đã mở, và chỉnh bộ mang vào ván cho hợp lệ.',
+    tweaks: ['Cách mở từng kỹ năng và từng ô nằm ở unlocks.ts, bộ mặc định nằm ở skills.ts.'],
     related: ['src/data/unlocks.ts', 'src/data/skills.ts', 'src/engine/sandbox/RunFlow.ts'],
   },
   'src/engine/systems/UpgradeSystem.ts': {

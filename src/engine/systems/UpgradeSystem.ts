@@ -7,9 +7,10 @@ import {
   type PactId, type PassiveId, type UpgradeChoice,
 } from '../../data/upgrades';
 import {
-  DEFAULT_LOADOUT, SKILL_IDS, SKILL_SLOTS, SKILLS, SPECIAL_SLOT_LEVELS,
+  DEFAULT_LOADOUT, SKILL_IDS, SKILLS, SPECIAL_SLOT_LEVELS,
   type SkillId, type SlotLevels, type SpecialLoadout, type SpecialSkillId,
 } from '../../data/skills';
+import { BASE_SKILL_SLOTS } from '../../data/unlocks';
 import type { ActiveModifier, StatId } from '../../data/stats';
 import type { ChestOpening } from '../core/EventBus';
 import { fillRecord } from '../core/records';
@@ -60,6 +61,8 @@ export class UpgradeSystem {
   slotLevels: SlotLevels = SPECIAL_SLOT_LEVELS;
   /** Bộ kỹ năng thường mang vào màn: kỹ năng mới chỉ bốc trong đây. Cũng là lựa chọn của người chơi như `loadout`. */
   bag: readonly SkillId[] = SKILL_IDS;
+  /** Số kỹ năng thường học được trong một ván. `RunFlow` đặt cùng lúc với `bag`, theo mốc của ô lưu. */
+  slots = BASE_SKILL_SLOTS;
 
   /** @param stats tu vi là một nguồn của bảng này, tên là `passives` */
   constructor(private readonly difficulty: DifficultySystem, private readonly stats: StatSheet) {
@@ -204,7 +207,7 @@ export class UpgradeSystem {
   /** Mọi thẻ có thể ra lúc này, kèm trọng số. */
   private listCards(): Card[] {
     const cards: Card[] = [];
-    const hasFreeSlot = SKILL_IDS.filter((id) => this.skillLevels[id] > 0).length < SKILL_SLOTS;
+    const hasFreeSlot = SKILL_IDS.filter((id) => this.skillLevels[id] > 0).length < this.slots;
     for (const id of SKILL_IDS) {
       const level = this.skillLevels[id];
       const { levels, ultimate } = SKILLS[id];

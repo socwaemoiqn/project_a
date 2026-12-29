@@ -2,7 +2,7 @@
  * @file Các màn chơi (`STAGES`): sân, các loại quái, thời lượng, cấp tối đa, boss cuối màn; nhịp của trận boss (`BOSS_FLOW`) và rào trận pháp (`BOSS_BARRIER`).
  * `DifficultySystem` suy ra độ khó từ đây, `BossSystem` và `RunFlow` dùng nhịp boss, `StageDialog` cho chọn màn.
  * Ải kết bằng boss (`boss`) hoặc bằng một tinh anh cuối (`finale`, gọi là trận ngắn). Lời thoại của từng ải ở `STAGE_STORY` trong story.ts.
- * Thắng lần đầu được thưởng `firstClear` Linh Thạch; số sao mỗi ải theo `MAX_STARS` và `STAR_HP`.
+ * Thắng lần đầu được thưởng `firstClear` Linh Thạch; số sao mỗi ải theo `MAX_STARS` và `STAR_HP`, ải có `starHp` thì tính theo máu còn lại.
  */
 import type { ChampionId } from './champions';
 import type { ArenaId } from './arenas';
@@ -39,6 +39,11 @@ interface StageBase {
   budget: number;
   /** Linh Thạch thưởng thêm lần đầu thắng ải, khoảng bằng một ván thường của ải đó (ước lượng, chưa đo). Ải Luyện tập không có. */
   firstClear?: number;
+  /**
+   * Phần máu phải còn (trên mức này) lúc thắng để được 2 và 3 sao. Ải có trường này không xét Thiên Nghịch Châu, dành cho ải đầu
+   * vì lúc mới chơi chưa có châu. Ải không khai thì: 2 sao là không dùng châu, 3 sao thêm còn trên `STAR_HP`.
+   */
+  starHp?: readonly [two: number, three: number];
   /** Tinh anh của màn, xếp theo thứ tự ra. `at` là phần thời gian đã qua của màn, 0..1. Mỗi con rơi một rương. */
   champions: readonly { at: number; id: ChampionId }[];
 }
@@ -65,7 +70,7 @@ export type StageDefinition = StageBase & (BossEnding | FinaleEnding);
 export const STAGES: Readonly<Record<StageId, StageDefinition>> = {
   rung_thon: {
     region: 'chapter_1', difficulty: 2, arena: 'rung_thon', enemies: ['am_hon', 'yeu_lang', 'doc_chu'],
-    durationMinutes: 5, maxLevel: 15, power: 0.85, budget: 0.9, boss: 'yeu_lang_vuong', bossHp: 1, firstClear: 1400,
+    durationMinutes: 5, maxLevel: 15, power: 0.85, budget: 0.9, boss: 'yeu_lang_vuong', bossHp: 1, firstClear: 700, starHp: [0.5, 0.8],
     champions: [{ at: 0.5, id: 'chu_vuong' }],
   },
   // Các trận ngắn: không có boss, hạ tinh anh cuối là thắng. Chỉ số chưa đo bằng máy chơi thử.

@@ -124,7 +124,17 @@ export interface Strings {
   goals: { title: string; step: string; stepReady: string; perk: string; perkReady: string };
   firstClear: string;
   /** Đánh giá sao của ải; `rules` theo thứ tự 1, 2, 3 sao. */
-  stars: { title: string; label: string; best: string; rules: readonly [string, string, string] };
+  stars: { title: string; label: string; best: string; rules: readonly [string, string, string]; hpRules: readonly [string, string, string] };
+  /** Hỏi lại trước khi bỏ trận để về thôn. */
+  leaveRun: { title: string; text: string; confirm: string };
+  /** Lời nhắc cạnh nút Bộ kỹ năng: lần đầu, khi có kỹ năng mới, khi có thêm ô. */
+  loadoutNudge: { first: string; skill: string; slot: string };
+  /** Nhãn trên thẻ kỹ năng vừa mở mà người chơi chưa xem. */
+  freshSkill: string;
+  /** `{slot}` là số thứ tự ô vừa mở, ở bảng tổng kết. */
+  newSkillSlot: string;
+  /** `{how}` là cách mở ô kỹ năng còn khoá. */
+  lockedSlot: string;
   /** Bảng chọn thẻ lúc vào trận nhờ mốc tu luyện. */
   startCardTitle: string;
   startCardHint: string;
@@ -554,7 +564,7 @@ const vi: Strings = {
     stats: { damage: 'Sát thương', maxHp: 'Máu tối đa', spirit: 'Hồi linh lực', moveSpeed: 'Tốc độ chạy', cooldown: 'Thời gian hồi', recovery: 'Giải bất lợi', rerolls: 'Lượt đổi thẻ', critChance: 'Tỉ lệ chí mạng', finalAmp: 'Khuếch đại cuối', dodge: 'Né tránh', finalReduce: 'Thu nhỏ cuối' },
     compare: 'So sánh bốn phẩm', conditions: 'Điều kiện',
     condCultivation: 'Ngưng Khí viên mãn', condDemon: 'Thắng Tâm ma, trúng tối đa {hits} đòn', condDemonAny: 'Thắng Tâm ma', condHerb: 'Một {herb}', condPill: 'Một Trúc Cơ Đan', condPillDone: 'Đan: đã dùng ở lần đầu',
-    howCultivation: 'Tu luyện ở bảng Nhân vật (C).', howDemon: 'Độ kiếp ở đài này.', howHerb: 'Đang có {count}. Boss rơi {percent}%, hoặc ghép 3 gốc cấp dưới ở Túi đồ (B).', howPill: 'Đang có {count}. Mua ở Thương Các.',
+    howCultivation: 'Tu luyện ở bảng Nhân vật (C).', howDemon: 'Độ kiếp ở đài này.', howHerb: 'Đang có {count}. Thắng Hậu sơn rơi {percent}%, hoặc ghép 3 gốc cấp dưới ở Túi đồ (B).', howPill: 'Đang có {count}. Mua ở Thương Các.',
     owned: 'Phẩm đang có', reached: 'Đã đạt phẩm này', higher: 'Đột phá được phẩm cao hơn', notReady: 'Chưa đủ điều kiện', breakNow: 'Đột phá',
     confirmTitle: 'Xác nhận đột phá', confirmCost: 'Sẽ mất', confirmGain: 'Nhận được', confirm: 'Đột phá ngay',
     doneTitle: 'Đột phá thành công', situ: 'Tư Đồ Nam: "Căn cơ đã vững. Chớ vội mừng, đường tu tiên của ngươi giờ mới bắt đầu."', keep: 'Tiếp tục tu luyện', running: 'Linh khí hội tụ...',
@@ -570,8 +580,8 @@ const vi: Strings = {
   herbs: {
     bag: 'Túi đồ', shop: 'Thương Các',
     names: { pham: 'Linh dược Phàm cấp', linh: 'Linh dược Linh cấp', thuong: 'Linh dược Thượng cấp', tien: 'Linh dược Tiên cấp' },
-    rate: 'Boss rơi {percent}%', owned: 'Đang có {count}', fuse: 'Ghép {count} → 1', highest: 'Cấp cao nhất',
-    note: 'Mỗi lần hạ boss được một gốc. Linh dược và đan dùng khi đột phá Trúc Cơ.',
+    rate: 'Cửu U Yêu Vương rơi {percent}%', owned: 'Đang có {count}', fuse: 'Ghép {count} → 1', highest: 'Cấp cao nhất',
+    note: 'Mỗi lần thắng ải Hậu sơn (hạ Cửu U Yêu Vương) được một gốc. Linh dược và đan dùng khi đột phá Trúc Cơ.',
     pill: 'Trúc Cơ Đan', pillText: 'Đan dược cần có cho lần đột phá Trúc Cơ đầu tiên.', pillHeld: 'Đang có sẵn một viên, chưa cần mua thêm.', pillDone: 'Đã đột phá Trúc Cơ, không cần đan nữa.',
     price: 'Giá {count} Linh Thạch', buy: 'Mua',
     tabs: { all: 'Tất cả', equipment: 'Trang bị', herbs: 'Linh dược', pills: 'Đan' },
@@ -614,7 +624,12 @@ const vi: Strings = {
     perkReady: 'Đã đủ Linh Thạch tới mốc {name} ({perk})',
   },
   firstClear: 'Lần đầu thắng',
-  stars: { title: 'Đánh giá ải', label: '{count} trên 3 sao', best: 'Cao nhất', rules: ['Thắng ải', 'Thắng không dùng Thiên Nghịch Châu', 'Và còn trên 50% máu'] },
+  stars: { title: 'Đánh giá ải', label: '{count} trên 3 sao', best: 'Cao nhất', rules: ['Thắng ải', 'Thắng không dùng Thiên Nghịch Châu', 'Và còn trên 50% máu'], hpRules: ['Thắng ải', 'Thắng còn trên {percent}% máu', 'Thắng còn trên {percent}% máu'] },
+  leaveRun: { title: 'Về thôn?', text: 'Trận đang dở sẽ kết thúc như khi thua: Linh Thạch đã nhặt được giữ lại, còn cấp, thẻ và tiến độ trận sẽ mất.', confirm: 'Về thôn' },
+  loadoutNudge: { first: 'Chọn kỹ năng mang vào ải ở đây', skill: 'Có kỹ năng mới, vào chọn', slot: 'Vừa mở thêm ô kỹ năng' },
+  freshSkill: 'Mới',
+  newSkillSlot: 'Đã mở ô kỹ năng thường thứ {slot}',
+  lockedSlot: 'Ô khoá. {how}',
   startCardTitle: 'Phần thưởng cảnh giới',
   startCardHint: 'Chọn một thẻ trước khi giao chiến',
   layerDone: 'Tầng này đã xong',
@@ -622,7 +637,7 @@ const vi: Strings = {
   nextRealm: 'Trúc Cơ',
   nextRealmLine: 'Đỉnh của Ngưng Khí, cửa vào cảnh giới sau.',
   nextRealmNeeds: 'Cần có để đột phá',
-  nextRealmList: ['Ngưng Khí Tầng 9 · Hậu kì', 'Độ kiếp, thắng Tâm ma', 'Linh dược rơi từ boss', 'Trúc Cơ Đan'],
+  nextRealmList: ['Ngưng Khí Tầng 9 · Hậu kì', 'Độ kiếp, thắng Tâm ma', 'Linh dược rơi từ Cửu U Yêu Vương', 'Trúc Cơ Đan'],
   heroName: 'Vương Lâm',
   statGroups: { attack: 'Tấn công', defence: 'Phòng thủ', utility: 'Tiện ích' },
   statLines: {
@@ -1138,7 +1153,7 @@ const en: Strings = {
     stats: { damage: 'Damage', maxHp: 'Max HP', spirit: 'Spirit regen', moveSpeed: 'Move speed', cooldown: 'Cooldown', recovery: 'Ailment recovery', rerolls: 'Card rerolls', critChance: 'Crit chance', finalAmp: 'Final damage', dodge: 'Dodge', finalReduce: 'Final reduction' },
     compare: 'Compare the four grades', conditions: 'Requirements',
     condCultivation: 'Qi Condensation complete', condDemon: 'Beat the Inner Demon with at most {hits} hits taken', condDemonAny: 'Beat the Inner Demon', condHerb: 'One {herb}', condPill: 'One Foundation Pill', condPillDone: 'Pill: already used the first time',
-    howCultivation: 'Cultivate on the Character screen (C).', howDemon: 'Face the tribulation at this altar.', howHerb: 'Owned {count}. Boss drop {percent}%, or fuse 3 lower herbs in the Bag (B).', howPill: 'Owned {count}. Sold at the Trading Pavilion.',
+    howCultivation: 'Cultivate on the Character screen (C).', howDemon: 'Face the tribulation at this altar.', howHerb: 'Owned {count}. Back Mountain victory drop {percent}%, or fuse 3 lower herbs in the Bag (B).', howPill: 'Owned {count}. Sold at the Trading Pavilion.',
     owned: 'Current grade', reached: 'Grade already reached', higher: 'A higher grade is within reach', notReady: 'Requirements not met', breakNow: 'Break through',
     confirmTitle: 'Confirm breakthrough', confirmCost: 'You will spend', confirmGain: 'You will gain', confirm: 'Break through now',
     doneTitle: 'Breakthrough complete', situ: 'Situ Nan: "Your foundation holds. Do not celebrate yet, your road starts now."', keep: 'Keep cultivating', running: 'Spirit energy gathers...',
@@ -1154,8 +1169,8 @@ const en: Strings = {
   herbs: {
     bag: 'Bag', shop: 'Trading Pavilion',
     names: { pham: 'Mortal-grade herb', linh: 'Spirit-grade herb', thuong: 'Superior-grade herb', tien: 'Immortal-grade herb' },
-    rate: 'Boss drop {percent}%', owned: 'Owned {count}', fuse: 'Fuse {count} → 1', highest: 'Highest grade',
-    note: 'Each boss defeated drops one herb. Herbs and pills are used to break through to Foundation.',
+    rate: 'Nether King drop {percent}%', owned: 'Owned {count}', fuse: 'Fuse {count} → 1', highest: 'Highest grade',
+    note: 'Each Back Mountain victory (slaying the Nether Demon King) drops one herb. Herbs and pills are used to break through to Foundation.',
     pill: 'Foundation Pill', pillText: 'A pill needed for your first breakthrough to Foundation.', pillHeld: 'You already hold one.', pillDone: 'You have broken through; no more pills are needed.',
     price: 'Costs {count} Spirit Stones', buy: 'Buy',
     tabs: { all: 'All', equipment: 'Equipment', herbs: 'Herbs', pills: 'Pills' },
@@ -1198,7 +1213,12 @@ const en: Strings = {
     perkReady: 'Enough Spirit Stones to reach milestone {name} ({perk})',
   },
   firstClear: 'First victory',
-  stars: { title: 'Stage rating', label: '{count} of 3 stars', best: 'Best', rules: ['Win the stage', 'Win without the Heaven-Defying Pearl', 'And keep over 50% HP'] },
+  stars: { title: 'Stage rating', label: '{count} of 3 stars', best: 'Best', rules: ['Win the stage', 'Win without the Heaven-Defying Pearl', 'And keep over 50% HP'], hpRules: ['Win the stage', 'Win with over {percent}% HP', 'Win with over {percent}% HP'] },
+  leaveRun: { title: 'Return to the village?', text: 'The run ends as a defeat: you keep the Spirit Stones you picked up, but lose your level, cards and progress.', confirm: 'Back to the village' },
+  loadoutNudge: { first: 'Pick the skills you bring here', skill: 'New skills to choose', slot: 'A new skill slot is open' },
+  freshSkill: 'New',
+  newSkillSlot: 'Normal skill slot {slot} unlocked',
+  lockedSlot: 'Locked slot. {how}',
   startCardTitle: 'Realm reward',
   startCardHint: 'Pick a card before the fight',
   layerDone: 'This layer is complete',
@@ -1206,7 +1226,7 @@ const en: Strings = {
   nextRealm: 'Foundation',
   nextRealmLine: 'The peak of Qi Condensation, and the gate to the next realm.',
   nextRealmNeeds: 'Needed to break through',
-  nextRealmList: ['Qi Condensation Layer 9 · Late', 'Pass the tribulation and beat the Inner Demon', 'A spirit herb dropped by a boss', 'A Foundation Pill'],
+  nextRealmList: ['Qi Condensation Layer 9 · Late', 'Pass the tribulation and beat the Inner Demon', 'A spirit herb from the Nether Demon King', 'A Foundation Pill'],
   heroName: 'Wang Lin',
   statGroups: { attack: 'Attack', defence: 'Defence', utility: 'Utility' },
   statLines: {

@@ -76,7 +76,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
 };
 
 /** Bề ngang của `BattleBar` ở cỡ gốc, cộng chút lề (px). HUD không phóng to quá mức làm thanh này tràn màn hình. */
-export const HUD_WIDTH = 890;
+export const HUD_WIDTH = 940;
 
 /** Số ô lưu. Giảm đi thì các ô thừa bị ẩn chứ không bị xoá. */
 export const SAVE_SLOTS = 3;

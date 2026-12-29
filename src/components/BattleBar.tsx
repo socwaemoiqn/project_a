@@ -9,9 +9,10 @@ import { GUARD, LOW_HP_RATIO, type PresetId } from '../data/characterConfig';
 import { ENCOUNTERS } from '../data/encounters';
 import type { Strings } from '../data/locale';
 import {
-  DEFAULT_LOADOUT, SKILL_IDS, SKILL_SLOTS, SKILLS, SPECIAL_SKILL_IDS, SPECIAL_SLOT_LEVELS, type SkillId, type SlotLevels, type SpecialLoadout,
+  DEFAULT_LOADOUT, SKILL_IDS, SKILLS, SPECIAL_SKILL_IDS, SPECIAL_SLOT_LEVELS, type SkillId, type SlotLevels, type SpecialLoadout,
 } from '../data/skills';
 import { CARD_BATCH } from '../data/upgrades';
+import { BASE_SKILL_SLOTS } from '../data/unlocks';
 import { hasFiveElements } from '../data/fiveElements';
 import { qTitle } from '../data/skinSkills';
 import { fistBonus, UNYIELDING_FIST } from '../data/unyieldingFist';
@@ -72,7 +73,7 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
   const [progress, setProgress] = useState<EngineEvents['progress:change'] | null>(null);
   const [preset, setPreset] = useState<PresetId>('phamNhan');
   const [pearl, setPearl] = useState<EngineEvents['pearl:change']['state']>('none');
-  const [{ loadout, slotLevels }, setKit] = useState<Pick<EngineEvents['loadout:change'], 'loadout' | 'slotLevels'>>({ loadout: DEFAULT_LOADOUT, slotLevels: SPECIAL_SLOT_LEVELS });
+  const [{ loadout, slotLevels, slots: skillSlotCount }, setKit] = useState<Pick<EngineEvents['loadout:change'], 'loadout' | 'slotLevels' | 'slots'>>({ loadout: DEFAULT_LOADOUT, slotLevels: SPECIAL_SLOT_LEVELS, slots: BASE_SKILL_SLOTS });
   const { isInfoEnabled } = useSettings(bus);
   const [hovered, setHovered] = useState<Hovered | null>(null);
   const guardFill = useRef<HTMLDivElement>(null);
@@ -215,7 +216,7 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
           })}
           <span className="battle-divider" />
           <ul aria-label={strings.skillSlots}>
-            {Array.from({ length: SKILL_SLOTS }, (_, index) => {
+            {Array.from({ length: skillSlotCount }, (_, index) => {
               const id = owned[index];
               if (!id || !progress) return <li key={index} className="battle-slot" />;
               const isUltimate = progress.skills[id] > SKILLS[id].levels.length;

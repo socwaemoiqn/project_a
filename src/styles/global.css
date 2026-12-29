@@ -8423,3 +8423,132 @@ li.battle-slot:not([data-skill]) {
 .next-goal h3 { margin: 0 0 4px; color: var(--accent); font-size: 0.9rem; }
 .summary .next-goal p { margin: 2px 0; color: var(--muted); font-size: 0.9rem; }
 .summary .next-goal p[data-ready] { color: var(--jade); }
+
+/* Bảng Bộ kỹ năng cao cố định, để đổi tab hay đổi món đang xem không làm bảng nhảy; lưới kỹ năng và khung chi tiết tự cuộn. */
+@media (min-width: 769px) {
+  .dialog[data-wide]:has(.loadout-bar) .dialog-body {
+    height: min(680px, 100dvh - 28px);
+  }
+
+  .dialog[data-wide]:has(.loadout-bar) .dialog-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .loadout-body {
+    flex: 1;
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .loadout-body > * {
+    min-height: 0;
+  }
+
+  .loadout-body > section {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .loadout-body .skill-grid {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden auto;
+    padding: 0 4px 0 0;
+    scrollbar-color: rgb(201 165 82 / 50%) transparent;
+    scrollbar-width: thin;
+  }
+
+  .loadout-body .skill-inspector {
+    overflow: hidden auto;
+    scrollbar-color: rgb(201 165 82 / 50%) transparent;
+    scrollbar-width: thin;
+  }
+}
+
+/* Ô kỹ năng chưa mở: ổ khoá, trỏ vào thì biết cách mở. */
+.loadout-tile[data-empty][data-locked] {
+  display: grid;
+  place-items: center;
+  opacity: 0.6;
+}
+
+.loadout-tile[data-empty][data-locked] svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Nhãn của kỹ năng vừa mở mà người chơi chưa xem. */
+.skill-fresh {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  padding: 0 6px 1px;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+  color: #1c1405;
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+/* Nút Bộ kỹ năng đang có điều cần xem: viền vàng, quầng sáng thở chậm, và lời nhắc ngay phía trên. */
+.stage-nudge {
+  position: relative;
+  margin: 0 0 -2px;
+  padding: 4px 12px 5px;
+  font-size: 14px;
+  text-align: center;
+  color: #1c1405;
+  font-weight: 700;
+  background: var(--accent);
+  border-radius: 6px;
+}
+
+.stage-nudge::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -6px;
+  border: 6px solid transparent;
+  border-top-color: var(--accent);
+  border-bottom: 0;
+}
+
+.dialog .stage-skills[data-nudge] {
+  position: relative;
+  border-color: var(--accent);
+}
+
+.stage-skills[data-nudge]::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: 0 0 14px 3px rgb(240 199 99 / 75%), inset 0 0 10px rgb(240 199 99 / 45%);
+  animation: stage-nudge-glow 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes stage-nudge-glow {
+  from { opacity: 0.25; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-skills[data-nudge]::after { animation: none; }
+}
+
+/* Lời chú của phần thưởng thay hẳn chỗ tiêu đề "Phần thưởng", nên hai dòng chữ không bao giờ đè lên nhau. */
+.reward-chips .hint {
+  box-sizing: border-box;
+  width: 100%;
+  text-align: center;
+  transform: none;
+  transition: none;
+}
+
+.stage-rewards:has(li:hover, li:focus-visible) > h3 {
+  visibility: hidden;
+}

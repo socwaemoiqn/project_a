@@ -4,6 +4,22 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.148.0 - 2026-12-29 19:30 - Ô kỹ năng mở dần, Về thôn giữa trận, cân bằng ải đầu và Thiên Phạt
+
+- [Tính năng] Lúc đầu có 4 ô kỹ năng thường (mang vào và học trong trận). Hạ Thạch Ma Vương mở ô thứ 5, hạ Thanh Mộc Giao Long mở ô thứ 6.
+- [Tính năng] Bảng tạm dừng (Esc) có nút Về thôn: hỏi lại, rồi kết thúc trận như khi thua, giữ Linh Thạch đã nhặt.
+- [Giao diện] Nút Bộ kỹ năng phát sáng kèm lời nhắc khi mở lần đầu, khi có kỹ năng mới hoặc ô mới; kỹ năng mới có nhãn.
+- [Giao diện] Bảng Bộ kỹ năng cao cố định, lưới kỹ năng tự cuộn.
+- [Cân bằng] Rừng gần thôn chấm sao theo máu: 2 sao còn trên 50%, 3 sao còn trên 80%, không xét Thiên Nghịch Châu.
+- [Cân bằng] Linh dược chỉ rơi khi thắng Hậu sơn.
+- [Cân bằng] Thiên Lôi Phù giờ mở khi thắng Linh Mạch Cổ Đàm; ô lưu chưa đạt thì chưa dùng được.
+- [Cân bằng] Thưởng thắng lần đầu Rừng gần thôn giảm từ 1400 còn 700. Giá tu luyện tăng từ 200 + 90 mỗi bậc thành 400 + 250 mỗi bậc; bậc đã lên giữ nguyên.
+- [Cân bằng] Thiên Phạt đánh dày hơn: 11, 8,5, 6,5, 5 và 4 giây mỗi loạt theo bậc.
+- [Cân bằng] Thẻ Nghịch Thiên giảm phần lợi khoảng một phần ba, phần hại giữ nguyên.
+- [Cân bằng] Kiếm Ý còn 8% sát thương mỗi cấp, Khinh Thân Quyết còn 4% tốc độ mỗi cấp.
+- [Cân bằng] Hộ Thân Kiếm Trận tăng khoảng 30% sát thương và 20% bán kính.
+- [Sửa lỗi] Bảng Chọn Ải: lời chú phần thưởng không còn đè lên chữ "Phần thưởng".
+
 ## 0.147.3 - 2026-12-29 16:43 - Chia lại kỹ năng mở khoá theo ải, tạm khoá Định Thân Thuật
 
 - [Cân bằng] Ải nào cũng mở kỹ năng riêng: Đường núi mở Hoả Cầu Thuật, Khảo hạch mở Thanh Đằng Thuật, Ngoại môn mở Phá Diệt Cấm, Khe Linh Mạch mở Hoán Vũ. Bản lưu cũ giữ kỹ năng đã mở.

@@ -17,11 +17,11 @@ export const TRIBULATION = {
   strike: { fuse: 1.1, radius: 1.7, damage: 14, knockback: 5 } satisfies SkyStrikeShape,
   /** Bậc 1 đứng đầu. Quá bậc cuối thì dùng bậc cuối. `interval` là số giây giữa hai loạt, `count` là số tia mỗi loạt. */
   ranks: [
-    { interval: 15, count: 1 },
-    { interval: 11.5, count: 2 },
-    { interval: 9, count: 2 },
-    { interval: 7, count: 3 },
-    { interval: 5.5, count: 3 },
+    { interval: 11, count: 1 },
+    { interval: 8.5, count: 2 },
+    { interval: 6.5, count: 2 },
+    { interval: 5, count: 3 },
+    { interval: 4, count: 3 },
   ],
   /** Khoảng cách giữa hai tia trong một loạt. Tia đầu nhắm đúng chỗ người chơi, các tia sau lệch tối đa `scatter`. */
   gap: 0.4,

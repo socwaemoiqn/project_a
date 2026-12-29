@@ -9,6 +9,8 @@ import { FILM_FLAGS, FILM_IDS, FILMS, filmImage, type FilmId } from '../data/fil
 import type { PresetId } from '../data/characterConfig';
 import type { Lang, Strings } from '../data/locale';
 import { DEFAULT_LOADOUT, SKILL_IDS, SPECIAL_SLOT_LEVELS } from '../data/skills';
+import { HERBS } from '../data/herbs';
+import { BASE_SKILL_SLOTS, MAX_SKILL_SLOTS } from '../data/unlocks';
 import { STAGES, type StageId } from '../data/stages';
 import type { EngineEvents, EventBus, RunSummary } from '../engine/core/EventBus';
 import { DuelResult } from './DuelHUD';
@@ -22,7 +24,7 @@ import { SaveSlotsDialog } from './SaveSlotsDialog';
 import { SettingsDialog } from './SettingsDialog';
 import { preloadRegionArt } from './regionArt';
 import { StageDialog } from './StageDialog';
-import { StageStars } from './StageStars';
+import { StageStars, starRules } from './StageStars';
 import { SummaryRewards } from './SummaryRewards';
 import { nextStage, suggestStage } from './stageInfo';
 import { JadeCorners, MapIcon } from './TitleAssets';
@@ -42,7 +44,7 @@ interface MenuScreensProps {
 /** Bỏ qua mọi lần bấm trong khoảng này sau khi bảng tổng kết hiện ra, vì người chơi thường đang bấm chuột liên tục. */
 const INPUT_DELAY = 400;
 const EMPTY_KIT: EngineEvents['loadout:change'] = {
-  loadout: DEFAULT_LOADOUT, skills: [], slotLevels: SPECIAL_SLOT_LEVELS, unlocked: [], stages: [], practice: { loadout: DEFAULT_LOADOUT, skills: SKILL_IDS },
+  loadout: DEFAULT_LOADOUT, skills: [], slotLevels: SPECIAL_SLOT_LEVELS, unlocked: [], stages: [], slots: BASE_SKILL_SLOTS, practice: { loadout: DEFAULT_LOADOUT, skills: SKILL_IDS, slots: MAX_SKILL_SLOTS },
 };
 
 /** Các màn hình ngoài ván: bắt đầu, thắng và thua. Màn hình tạm dừng nằm ở `PauseOverlay`. */
@@ -173,7 +175,7 @@ function SummaryScreen({ bus, strings, lang, stage, isStory, isVictory, summary,
             <div className="summary-stars">
               <StageStars count={summary.stars.earned} strings={strings} />
               <ul>
-                {strings.stars.rules.map((rule, index) => <li key={rule} data-met={index < summary.stars!.earned || undefined}>{'★'.repeat(index + 1)} {rule}</li>)}
+                {starRules(stage, strings).map((rule, index) => <li key={index} data-met={index < summary.stars!.earned || undefined}>{'★'.repeat(index + 1)} {rule}</li>)}
               </ul>
               {summary.stars.best > summary.stars.earned && <small>{strings.stars.best}: <StageStars count={summary.stars.best} strings={strings} /></small>}
             </div>
@@ -184,7 +186,7 @@ function SummaryScreen({ bus, strings, lang, stage, isStory, isVictory, summary,
             <div><dt>{strings.level}</dt><dd>{summary.level}</dd></div>
             {summary.pacts > 0 && <div><dt>{strings.pact}</dt><dd>{summary.pacts}</dd></div>}
           </dl>
-          {!isPractice && <SummaryRewards strings={strings} summary={summary} isVictory={isVictory} hasBoss={bossId !== undefined} />}
+          {!isPractice && <SummaryRewards strings={strings} summary={summary} isVictory={isVictory} dropsHerb={stage === HERBS.stage} />}
           {isPractice ? <p>{strings.practiceNote}</p> : summary.isAssisted && <p>{strings.assisted}</p>}
           <DamageTable strings={strings} lang={lang} damage={summary.damage} preset={preset} />
           <div className="summary-actions">

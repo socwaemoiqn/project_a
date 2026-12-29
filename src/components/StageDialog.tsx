@@ -1,15 +1,15 @@
 /**
  * @file Bảng Chọn Ải kín màn hình, có hai tầng: toàn cảnh các chương, và đường đi qua các ải của một chương kèm khung thông tin bên phải.
  * Xem ải nào cũng không làm đổi ải đã nhớ trong ô lưu, chỉ nút Vào Ải mới gửi `cmd:start`. Tranh và các chương ở `WorldMap`, đường đi ở
- * `StageRoute`, thông tin ải do `stageInfo` suy ra. Nút Bộ kỹ năng cho thấy bộ đang mang của ải đang xem. Khung thông tin có cả kỷ lục của ải. Mở từ `MenuScreens`, và từ truyền tống trận qua `VillageHUD`. Cách bày theo mục "Màn hình lớn" của skill ui-style.
+ * `StageRoute`, thông tin ải do `stageInfo` suy ra. Nút Bộ kỹ năng cho thấy bộ đang mang của ải đang xem; nó phát sáng kèm lời nhắc khi người chơi chưa mở bảng lần nào, hoặc vừa có kỹ năng hay ô mới. Khung thông tin có cả kỷ lục của ải. Mở từ `MenuScreens`, và từ truyền tống trận qua `VillageHUD`. Cách bày theo mục "Màn hình lớn" của skill ui-style.
  */
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { DEFAULT_PRESET, type PresetId } from '../data/characterConfig';
 import type { Strings } from '../data/locale';
 import { REGION_IDS, stagesIn, type RegionId } from '../data/regions';
 import { MAX_STARS, STAGES, type StageId } from '../data/stages';
-import { SKILL_BAG_SIZE, SKILL_IDS } from '../data/skills';
-import { STAGE_UNLOCKS } from '../data/unlocks';
+import { SKILL_IDS } from '../data/skills';
+import { STAGE_UNLOCKS, type CollectibleId } from '../data/unlocks';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { RecordKind, RunRecord, SaveData } from '../engine/core/SaveStore';
 import type { EnemyPortraits } from '../engine/entities/enemyPortraits';
@@ -21,7 +21,7 @@ import { describeMilestone } from './milestoneText';
 import { CollectibleIcon, nameOfSkill } from './SkillInspector';
 import { hasWon, listFoes, listRewards, MAX_DIFFICULTY, suggestStage, type StageState } from './stageInfo';
 import { StageRoute } from './StageRoute';
-import { StageStars, starsOf } from './StageStars';
+import { StageStars, starRules, starsOf } from './StageStars';
 import { BossIcon, ChampionIcon, ChestIcon, MapIcon, RecordTrophyIcon } from './TitleAssets';
 import { WorldMap } from './WorldMap';
 
@@ -40,7 +40,13 @@ interface StageDialogProps {
 export function StageDialog({ bus, strings, stage, kit, save, onStart, onClose }: StageDialogProps) {
   const { stages: open } = kit;
   const body = useRef<HTMLDivElement>(null);
-  const [isChoosingSkills, setIsChoosingSkills] = useState(false);
+  /** Khác null là bảng Bộ kỹ năng đang mở, giữ những kỹ năng mới lúc vừa mở để gắn nhãn. */
+  const [choosing, setChoosing] = useState<readonly CollectibleId[] | null>(null);
+  const seen = save?.loadoutSeen ?? null;
+  const fresh = seen ? kit.unlocked.filter((id) => !seen.skills.includes(id)) : [];
+  const nudge = !seen ? strings.loadoutNudge.first
+    : kit.slots > seen.slots ? strings.loadoutNudge.slot
+      : fresh.length > 0 ? strings.loadoutNudge.skill : null;
   /** Mở bảng là thấy toàn cảnh, bấm một chương hoặc Enter mới vào chương. */
   const [isWorld, setIsWorld] = useState(true);
   const [region, setRegion] = useState<RegionId>(STAGES[stage].region);
@@ -105,7 +111,7 @@ export function StageDialog({ bus, strings, stage, kit, save, onStart, onClose }
               {shown ? (
                 <>
                   <StageInfo key={shown} bus={bus} stage={shown} strings={strings} kit={kit} save={save} />
-                  <LoadoutButton kit={kit} isPractice={STAGES[shown].isPractice === true} strings={strings} onOpen={() => setIsChoosingSkills(true)} />
+                  <LoadoutButton kit={kit} isPractice={STAGES[shown].isPractice === true} strings={strings} nudge={STAGES[shown].isPractice ? null : nudge} onOpen={() => setChoosing(fresh)} />
                   <StartButton stage={shown} strings={strings} isOpen={open.includes(shown)} onStart={onStart} />
                 </>
               ) : (
@@ -119,8 +125,8 @@ export function StageDialog({ bus, strings, stage, kit, save, onStart, onClose }
           </>
         )}
       </div>
-      {isChoosingSkills && shown && (
-        <LoadoutDialog bus={bus} strings={strings} kit={kit} isPractice={STAGES[shown].isPractice === true} initialFocus="bag" onClose={() => setIsChoosingSkills(false)} />
+      {choosing && shown && (
+        <LoadoutDialog bus={bus} strings={strings} kit={kit} isPractice={STAGES[shown].isPractice === true} initialFocus="bag" fresh={choosing} onClose={() => setChoosing(null)} />
       )}
     </Dialog>
   );
@@ -158,26 +164,29 @@ function StageRecords({ record, strings }: { record: RunRecord | undefined; stri
 }
 
 /** Sao đã đạt của ải và điều kiện của ngôi sao kế tiếp, gọn trong một hai dòng. */
-function StageRating({ count, strings }: { count: number; strings: Strings }) {
+function StageRating({ stage, count, strings }: { stage: StageId; count: number; strings: Strings }) {
   return (
     <div className="stage-rating">
       <h3>{strings.stars.title}<StageStars count={count} strings={strings} /></h3>
-      {count < MAX_STARS && <p>{'★'.repeat(count + 1)} {strings.stars.rules[count]}</p>}
+      {count < MAX_STARS && <p>{'★'.repeat(count + 1)} {starRules(stage, strings)[count]}</p>}
     </div>
   );
 }
 
-/** Mở bảng chọn bộ kỹ năng. Trên nút là hai chiêu ở E và R, rồi số kỹ năng thường đang mang. */
-function LoadoutButton({ kit, isPractice, strings, onOpen }: { kit: StageDialogProps['kit']; isPractice: boolean; strings: Strings; onOpen: () => void }) {
+/** Mở bảng chọn bộ kỹ năng. Trên nút là hai chiêu ở E và R, rồi số kỹ năng thường đang mang. Có `nudge` thì nút phát sáng kèm lời nhắc. */
+function LoadoutButton({ kit, isPractice, strings, nudge, onOpen }: { kit: StageDialogProps['kit']; isPractice: boolean; strings: Strings; nudge: string | null; onOpen: () => void }) {
   const { loadout, skills } = isPractice ? kit.practice : kit;
-  const count = `${skills.length}/${isPractice ? SKILL_IDS.length : SKILL_BAG_SIZE}`;
+  const count = `${skills.length}/${isPractice ? SKILL_IDS.length : kit.slots}`;
   const specials = loadout.map((id, slot) => `${SLOT_LABELS[slot]} ${strings[id]}`).join(', ');
   return (
-    <button type="button" className="stage-skills" aria-label={`${strings.loadout}: ${specials}. ${strings.skillSlots}: ${count}`} onClick={onOpen}>
+    <>
+      {nudge && <p className="stage-nudge" aria-hidden="true">{nudge}</p>}
+      <button type="button" className="stage-skills" data-nudge={nudge ? true : undefined} aria-label={`${strings.loadout}: ${specials}. ${strings.skillSlots}: ${count}${nudge ? `. ${nudge}` : ''}`} onClick={onOpen}>
       {strings.loadout}
       <span>{loadout.map((id) => <i key={id} data-action={id} title={strings[id]}><CollectibleIcon id={id} /></i>)}</span>
       {count}
-    </button>
+      </button>
+    </>
   );
 }
 
@@ -233,7 +242,7 @@ function StageInfo({ bus, stage, strings, kit: { stages: open, unlocked }, save 
         <div><dt>{strings.duration}</dt><dd>{formatTime(durationMinutes * 60)}</dd></div>
         <div><dt>{strings.difficulty}</dt><dd aria-label={`${difficulty}/${MAX_DIFFICULTY}`}>{'◆'.repeat(difficulty)}{'◇'.repeat(MAX_DIFFICULTY - difficulty)}</dd></div>
       </dl>
-      {!isPractice && <StageRating count={starsOf(stage, save)} strings={strings} />}
+      {!isPractice && <StageRating stage={stage} count={starsOf(stage, save)} strings={strings} />}
       {isPractice ? <p className="stage-note">{strings.practiceNote}</p> : <StageRecords record={save?.records[stage]?.[preset]} strings={strings} />}
       <div className="stage-rewards">
         {!isPractice && <h3>{strings.rewards}</h3>}
