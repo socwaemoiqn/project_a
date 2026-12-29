@@ -1,6 +1,7 @@
 /**
- * @file Gộp bàn phím, chuột và cảm ứng thành `CharacterIntent`, tức điều nhân vật muốn làm trong frame này.
- * `CharacterController` đọc. `ActionPad` và `VirtualJoystick` ghi trực tiếp vào đây. Đổi phím chiêu thì sửa cả `BattleBar`.
+ * @file Gộp bàn phím, chuột, cảm ứng và tay cầm thành `CharacterIntent`, tức điều nhân vật muốn làm trong frame này.
+ * `CharacterController` đọc. `ActionPad`, `VirtualJoystick` và `GamepadInput` ghi trực tiếp vào đây.
+ * Hướng ngắm theo thiết bị vừa dùng: chuột và phím thì theo con trỏ, tay cầm thì theo cần phải. Đổi phím chiêu thì sửa cả `BattleBar`.
  * Trong thôn (`setPeaceful`) chỉ còn đi lại và lướt. Phím E và R tung chiêu nào là theo bộ chiêu mà `RunFlow` đưa vào bằng `setLoadout`.
  */
 import * as THREE from 'three';
@@ -84,6 +85,7 @@ const MOUSE_ATTACK = 'Mouse0';
 const TOUCH_ATTACK = 'TouchAttack';
 const MOUSE_BLOCK = 'Mouse2';
 const TOUCH_BLOCK = 'TouchBlock';
+const PAD_CODES = { attack: 'PadAttack', block: 'PadBlock', dash: 'PadDash' } as const;
 
 /** Các phím mà nút hoặc thanh trượt đang focus cần dùng cho chính nó. */
 const UI_KEYS = new Set(['Space', 'Enter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
@@ -107,6 +109,12 @@ export class InputManager implements CharacterIntent {
   private readonly ray = new THREE.Vector3();
   private virtualX = 0;
   private virtualZ = 0;
+  private padX = 0;
+  private padZ = 0;
+  private padAimX = 0;
+  private padAimZ = 0;
+  /** Thiết bị vừa dùng là tay cầm: hướng ngắm lấy từ cần phải thay vì con trỏ. */
+  private isPad = false;
   private x = 0;
   private z = 0;
   private isEnabled = true;
@@ -136,16 +144,16 @@ export class InputManager implements CharacterIntent {
     return this.z;
   }
   get blockHeld(): boolean {
-    return !this.isPeaceful && (this.held.has(BLOCK_KEY) || this.held.has(MOUSE_BLOCK) || this.held.has(TOUCH_BLOCK));
+    return !this.isPeaceful && (this.held.has(BLOCK_KEY) || this.held.has(MOUSE_BLOCK) || this.held.has(TOUCH_BLOCK) || this.held.has(PAD_CODES.block));
   }
 
   get attackHeld(): boolean {
-    return !this.isPeaceful && (this.held.has(ATTACK_KEY) || this.held.has(MOUSE_ATTACK) || this.held.has(TOUCH_ATTACK));
+    return !this.isPeaceful && (this.held.has(ATTACK_KEY) || this.held.has(MOUSE_ATTACK) || this.held.has(TOUCH_ATTACK) || this.held.has(PAD_CODES.attack));
   }
 
   get dashHeld(): boolean {
     for (const code of DASH_KEYS) if (this.held.has(code)) return true;
-    return false;
+    return this.held.has(PAD_CODES.dash);
   }
 
   consume(action: PressAction): boolean {
@@ -153,6 +161,13 @@ export class InputManager implements CharacterIntent {
   }
 
   readAim(action: PressAction, from: Readonly<THREE.Vector3>, out: THREE.Vector2): boolean {
+    if (this.isPad) {
+      // Thả cần phải thì không ngắm: đòn đi theo hướng đang đi, đứng yên thì theo hướng mặt.
+      const stick = Math.hypot(this.padAimX, this.padAimZ);
+      if (stick === 0) return false;
+      out.set(this.padAimX / stick, this.padAimZ / stick);
+      return true;
+    }
     const isAimed = this.aimed.has(action) || (action === 'attack' && this.held.has(MOUSE_ATTACK));
     if (!isAimed || !this.hasPointer) return false;
     const x = this.aimPoint.x - from.x;
@@ -164,7 +179,8 @@ export class InputManager implements CharacterIntent {
   }
 
   readSpot(action: PressAction, out: THREE.Vector2): boolean {
-    if (!this.aimed.has(action) || !this.hasPointer) return false;
+    // Tay cầm không chỉ được một chỗ trên sàn: chiêu rơi ở phía trước theo hướng ngắm.
+    if (this.isPad || !this.aimed.has(action) || !this.hasPointer) return false;
     out.copy(this.spot);
     return true;
   }
@@ -203,6 +219,53 @@ export class InputManager implements CharacterIntent {
     this.loadout = loadout;
   }
 
+  /** Đang nhận lệnh điều khiển nhân vật; tắt ở menu, khi bảng ở thôn mở và lúc hết ván. */
+  get isAccepting(): boolean {
+    return this.isEnabled;
+  }
+
+  /** Thiết bị vừa dùng là tay cầm. */
+  get isUsingPad(): boolean {
+    return this.isPad;
+  }
+
+  /** Tay cầm vừa được chạm vào: từ giờ ngắm bằng cần phải, tới khi đụng chuột hoặc bàn phím. */
+  usePad(): void {
+    this.showPad(true);
+  }
+
+  /** Hai cần của tay cầm, mỗi trục -1..1, đã trừ vùng chết. Cần trái cộng thêm vào hướng bàn phím. */
+  setPadSticks(moveX: number, moveZ: number, aimX: number, aimZ: number): void {
+    this.padAimX = aimX;
+    this.padAimZ = aimZ;
+    const x = this.isEnabled ? moveX : 0;
+    const z = this.isEnabled ? moveZ : 0;
+    if (x === this.padX && z === this.padZ) return;
+    this.padX = x;
+    this.padZ = z;
+    this.refreshMove();
+  }
+
+  /** Chỉ là trạng thái giữ; lần đầu vẫn đến từ `pressPad`. */
+  setPadHeld(action: keyof typeof PAD_CODES, isHeld: boolean): void {
+    this.setVirtualHeld(PAD_CODES[action], isHeld);
+  }
+
+  pressPad(action: PressAction): void {
+    if (this.isEnabled && this.accepts(action)) this.queue(action, true);
+  }
+
+  /** Nút của ô chiêu E (0) hoặc R (1) trên tay cầm. */
+  pressPadSlot(slot: 0 | 1): void {
+    this.pressPad(this.loadout[slot]);
+  }
+
+  /** Nhả riêng những gì tay cầm đang giữ, khi rút dây. */
+  releasePad(): void {
+    for (const code of Object.values(PAD_CODES)) this.held.delete(code);
+    this.setPadSticks(0, 0, 0, 0);
+  }
+
   /** Xếp hàng một lần nhấn không ngắm, ví dụ từ nút trên màn hình. */
   press(action: PressAction): void {
     if (this.isEnabled && this.accepts(action)) this.queue(action, false);
@@ -234,15 +297,20 @@ export class InputManager implements CharacterIntent {
     this.held.clear();
     this.pressed.clear();
     this.aimed.clear();
+    this.padX = this.padZ = 0;
     this.setVirtualMove(0, 0);
   }
 
   dispose(): void {
     this.abort.abort();
     this.releaseAll();
+    this.showPad(false);
   }
 
   private readonly onKeyDown = (e: KeyboardEvent): void => {
+    // Phím giả do `GamepadNavigator` phát để đóng bảng, không phải người chơi gõ.
+    if (!e.isTrusted) return;
+    this.showPad(false);
     if (!this.isEnabled || e.ctrlKey || e.metaKey || e.altKey) return;
     if (UI_KEYS.has(e.code) && e.target instanceof Element && e.target.closest('button, input, summary')) return;
     const slot = SLOT_KEYS[e.code];
@@ -256,6 +324,7 @@ export class InputManager implements CharacterIntent {
   };
 
   private readonly onMouseDown = (e: MouseEvent): void => {
+    this.showPad(false);
     if (!this.isEnabled || this.isPeaceful) return;
     if (e.button === 0) {
       this.queue('attack', true);
@@ -266,11 +335,19 @@ export class InputManager implements CharacterIntent {
 
   private readonly onPointerMove = (e: PointerEvent): void => {
     if (e.pointerType !== 'mouse') return;
+    this.showPad(false);
     const { left, top, width, height } = this.canvas.getBoundingClientRect();
     if (width === 0 || height === 0) return;
     this.pointer.set(((e.clientX - left) / width) * 2 - 1, 1 - ((e.clientY - top) / height) * 2);
     this.hasPointer = true;
   };
+
+  /** Đổi thiết bị ngắm. Đang cầm tay cầm thì ẩn con trỏ trên sân, vì tâm ngắm của chuột không còn đúng hướng. */
+  private showPad(isPad: boolean): void {
+    if (this.isPad === isPad) return;
+    this.isPad = isPad;
+    this.canvas.toggleAttribute('data-pad', isPad);
+  }
 
   private accepts(action: PressAction): boolean {
     return !this.isPeaceful || action === 'dash';
@@ -292,8 +369,8 @@ export class InputManager implements CharacterIntent {
   }
 
   private refreshMove(): void {
-    let x = this.virtualX;
-    let z = this.virtualZ;
+    let x = this.virtualX + this.padX;
+    let z = this.virtualZ + this.padZ;
     for (const code of this.held) {
       const dir = MOVE_KEYS[code];
       if (dir) {

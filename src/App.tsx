@@ -1,7 +1,7 @@
 /**
  * @file Lắp ráp giao diện game: tạo `EventBus`, giữ giai đoạn của ván và chọn những phần UI cần hiện.
  * Đặt `GameCanvas`, HUD, menu và các bảng lên màn hình, và chuyển `InputManager` của engine cho điều khiển cảm ứng.
- * Panel mới trên màn hình thì thêm ở đây. Trận Tâm ma hiện `DuelHUD` thay cho HUD của màn.
+ * Panel mới trên màn hình thì thêm ở đây. Biển báo tay cầm (`GamepadNotice`) và lớp điều hướng menu (`GamepadNavigator`) luôn gắn. Trận Tâm ma hiện `DuelHUD` thay cho HUD của màn.
  */
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { ActionPad } from './components/ActionPad';
@@ -18,6 +18,8 @@ import { FilmPlayer } from './components/FilmPlayer';
 import { ElementWords } from './components/ElementWords';
 import { GameCanvas } from './components/GameCanvas';
 import { GameHUD } from './components/GameHUD';
+import { GamepadNavigator } from './components/GamepadNavigator';
+import { GamepadNotice } from './components/GamepadNotice';
 import { GameTips } from './components/GameTips';
 import { BoonModal } from './components/BoonModal';
 import { LevelUpModal } from './components/LevelUpModal';
@@ -105,6 +107,8 @@ export function App() {
       {flow.phase !== 'MENU' && !isInVillage && <DebugPanel bus={bus} strings={strings} />}
       {isPlaying && <BossIntro bus={bus} strings={strings} />}
       {(isPlaying || isInVillage) && <PauseOverlay bus={bus} strings={strings} isInVillage={isInVillage} />}
+      <GamepadNotice bus={bus} strings={strings} />
+      <GamepadNavigator bus={bus} strings={strings} />
       <LevelUpModal bus={bus} strings={strings} />
       <BoonModal bus={bus} strings={strings} />
       <ChestModal bus={bus} strings={strings} />

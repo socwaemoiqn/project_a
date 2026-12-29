@@ -4,6 +4,19 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.160.0 - 2026-12-30 01:45 - Đi menu bằng tay cầm
+
+- [Tính năng] Menu, chọn ải, bảng thẻ, rương, tổng kết, cài đặt, túi đồ, Thương Các, bảng Nhân vật, thoại và phim đều dùng được bằng tay cầm: chữ thập chọn, A xác nhận, B quay lại, X nút chính, LB và RB đổi tab.
+- [Tính năng] Ở thôn: X nói chuyện và mở chỗ đang đứng gần, Y mở túi đồ, View mở bảng nhân vật.
+- [Giao diện] Khung vàng quanh mục đang chọn và dòng gợi ý nút, chỉ hiện khi đang dùng tay cầm.
+- [Sửa lỗi] Nút đang giữ lúc bảng mở hoặc đóng không còn tự thành đòn, phải nhả rồi bấm lại.
+
+## 0.159.0 - 2026-12-30 01:25 - Chơi trong trận bằng tay cầm
+
+- [Tính năng] Cắm tay cầm là chơi được trong trận: cần trái di chuyển, cần phải ngắm, X hoặc RT đánh, LT đỡ, A hoặc LB lướt, RB, Y, B tung chiêu, Menu tạm dừng, View xem chỉ số.
+- [Tính năng] Chuột, bàn phím và tay cầm dùng song song; hướng ngắm theo thiết bị vừa chạm. Rút tay cầm giữa trận thì game tự dừng.
+- [Giao diện] Biển báo khi cắm, rút tay cầm và bảng nút tay cầm trong phần Điều khiển; đang cầm tay cầm thì con trỏ trên sân tự ẩn. Menu và bảng chọn thẻ chưa bấm được bằng tay cầm.
+
 ## 0.158.1 - 2026-12-30 01:20 - Chặn bôi đen và kéo thả
 
 - [Sửa lỗi] Không còn bôi đen được chữ, kéo ảnh hay thả file vào cửa sổ game.

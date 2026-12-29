@@ -52,6 +52,7 @@ const SHEET_RIG = 'src/engine/character/SpriteSheetRig.ts';
 const RIG = 'src/engine/character/ModularCharacterRig.ts';
 const AUDIO = 'src/engine/core/AudioSFX.ts';
 const INPUT = 'src/engine/core/InputManager.ts';
+const GAMEPAD = 'src/data/gamepad.ts';
 const ENEMY = 'src/engine/entities/Enemy.ts';
 const ENEMY_ART = 'src/engine/entities/enemyArt.ts';
 const SPAWN = 'src/engine/systems/SpawnSystem.ts';
@@ -433,6 +434,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Điều khiển và giao diện', goal: 'Các mức cảnh báo chiêu của boss', file: SETTINGS, symbols: ['BOSS_WARNING_IDS'], note: 'Viền mảnh, độ mờ và lúc sáng lên của mức Tối giản nằm trong shader của Telegraph ở VFXManager.ts.' },
   { group: 'Điều khiển và giao diện', goal: 'Số ô lưu', file: SETTINGS, symbols: ['SAVE_SLOTS'], note: 'Giảm đi thì ô thừa bị ẩn, dữ liệu vẫn còn.' },
   { group: 'Điều khiển và giao diện', goal: 'Mẹo chơi hiện lúc nào, bao lâu, cách nhau mấy giây', file: 'src/data/tips.ts', symbols: ['TIP_RULES', 'TIP_IDS', 'URGENT_TIP_IDS'], note: 'Lời mẹo ở tips trong locale.ts, điều kiện ở match trong GameTips.tsx.' },
+  { group: 'Điều khiển và giao diện', goal: 'Đổi nút tay cầm, vùng chết của cần', file: GAMEPAD, symbols: ['PAD_ACTIONS', 'PAD_UI_BUTTONS', 'STANDARD_LAYOUT', 'FALLBACK_LAYOUT', 'PAD_TUNING'], note: 'Sửa cả padList trong locale.ts.' },
   { group: 'Điều khiển và giao diện', goal: 'Đổi phím', file: INPUT, symbols: ['MOVE_KEYS', 'ATTACK_KEY', 'PRESS_KEYS', 'SLOT_KEYS', 'BLOCK_KEY'], note: 'Sửa cả controlList trong locale.ts và listSlots trong BattleBar.tsx.' },
   { group: 'Điều khiển và giao diện', goal: 'Độ nhạy cần điều khiển cảm ứng', file: JOYSTICK, symbols: ['TRAVEL', 'DEAD_ZONE'] },
   { group: 'Điều khiển và giao diện', goal: 'Câu chữ trong game', file: LOCALE, symbols: ['vi', 'en', 'LOCALES'] },

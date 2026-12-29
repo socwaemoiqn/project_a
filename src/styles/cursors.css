@@ -2,6 +2,7 @@
  * @file Con trỏ chuột phong cách tiên hiệp: phi kiếm (mặc định), phi kiếm phát sáng (chỗ bấm được), pháp ấn (tâm ngắm trong trận).
  * Chỗ nào trong CSS cần đổi con trỏ thì dùng `var(--cursor-default|pointer|aim)`, không viết `cursor: pointer`.
  * Chỉ bật khi thẻ <html> có `data-game` (đặt ở main.tsx); trang dev #/dev giữ con trỏ hệ thống.
+ * Đang điều khiển bằng tay cầm (`InputManager` đặt `data-pad` lên canvas) thì ẩn con trỏ trên sân.
  * Ảnh ở ./cursors/ (32x32, mỗi file dưới 4 KB để Vite nhúng thẳng vào CSS). Hai số sau url là hotspot.
  */
 :root {
@@ -29,4 +30,9 @@
 /* Đang trong trận thì trên sân là tâm ngắm; HUD và các bảng đè lên vẫn là phi kiếm. */
 :root[data-game]:has(.battle-hud) .game-canvas {
   cursor: var(--cursor-aim);
+}
+
+/* Cầm tay cầm thì tâm ngắm của chuột không còn đúng hướng đánh; đụng chuột là hiện lại. */
+:root[data-game]:has(.game-canvas) .game-canvas[data-pad] {
+  cursor: none;
 }

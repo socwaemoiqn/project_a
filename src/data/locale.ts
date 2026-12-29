@@ -1,6 +1,6 @@
 /**
  * @file Toàn bộ chữ hiển thị trên UI, bằng tiếng Việt (mặc định) và tiếng Anh.
- * Các component trong src/components/ đọc chữ từ đây. Thêm chữ mới thì khai báo trong `Strings` rồi viết đủ cả hai ngôn ngữ.
+ * Các component trong src/components/ đọc chữ từ đây. Thêm chữ mới thì khai báo trong `Strings` rồi viết đủ cả hai ngôn ngữ. Bảng phím ở `controlList`, bảng nút tay cầm ở `padList`.
  */
 import type { HerbGrade } from './herbs';
 import type { BoonId, BoonTier } from './boons';
@@ -432,6 +432,11 @@ export interface Strings {
   reset: string;
   controls: string;
   controlList: readonly (readonly [keys: string, action: string])[];
+  padControls: string;
+  padList: readonly (readonly [buttons: string, action: string])[];
+  /** Thanh gợi ý nút khi đi menu bằng tay cầm: bảng thường, bảng có tab, bảng chọn thẻ hay tổng kết, thoại và phim, ở thôn. */
+  padHints: { readonly choose: string; readonly talk: string; readonly panel: string; readonly tabs: string; readonly village: string };
+  padNotice: { readonly connected: string; readonly disconnected: string; readonly nonStandard: string };
   language: string;
   opponents: string;
   horde: string;
@@ -1019,6 +1024,29 @@ const vi: Strings = {
     ['Tab', 'Xem chỉ số và những gì đang có'],
     ['Esc', 'Tạm dừng'],
   ],
+  padControls: 'Tay cầm',
+  padHints: {
+    choose: 'Chữ thập: chọn  ·  A: xác nhận',
+    talk: 'A: tiếp  ·  B: bỏ qua',
+    panel: 'Chữ thập: chọn  ·  A: xác nhận  ·  B: quay lại  ·  X: nút chính',
+    tabs: 'Chữ thập: chọn  ·  A: xác nhận  ·  B: quay lại  ·  LB/RB: đổi tab',
+    village: 'X: tương tác  ·  Y: túi đồ  ·  View: nhân vật  ·  Menu: tạm dừng',
+  },
+  padList: [
+    ['Cần trái', 'Di chuyển'],
+    ['Cần phải', 'Ngắm. Thả ra thì đánh theo hướng đang đi'],
+    ['X / RT', 'Tấn công, giữ để chém liên tục'],
+    ['LT (giữ)', 'Đỡ đòn'],
+    ['A / LB', 'Lướt né'],
+    ['RB', 'Tung chiêu (phím Q)'],
+    ['Y / B', 'Chiêu thứ nhất và thứ hai (phím E, R)'],
+    ['Chữ thập lên', 'Chọn sớm các thẻ đang chờ'],
+    ['View', 'Bảng chỉ số'],
+    ['Menu', 'Tạm dừng và chơi tiếp'],
+    ['Trong menu', 'Chữ thập hoặc cần trái chọn, A xác nhận, B quay lại, X nút chính, LB và RB đổi tab'],
+    ['Ở thôn', 'X tương tác, Y túi đồ, View bảng nhân vật'],
+  ],
+  padNotice: { connected: 'Đã kết nối tay cầm', disconnected: 'Đã rút tay cầm', nonStandard: 'Bố cục nút lạ, một số nút có thể lệch' },
   language: 'Ngôn ngữ',
   opponents: 'Đối thủ',
   horde: 'Bầy Yêu Ma',
@@ -1655,6 +1683,29 @@ const en: Strings = {
     ['Tab', 'View stats and everything you own'],
     ['Esc', 'Pause'],
   ],
+  padControls: 'Gamepad',
+  padHints: {
+    choose: 'D-pad: select  ·  A: confirm',
+    talk: 'A: next  ·  B: skip',
+    panel: 'D-pad: select  ·  A: confirm  ·  B: back  ·  X: main button',
+    tabs: 'D-pad: select  ·  A: confirm  ·  B: back  ·  LB/RB: switch tab',
+    village: 'X: interact  ·  Y: bag  ·  View: character  ·  Menu: pause',
+  },
+  padList: [
+    ['Left stick', 'Move'],
+    ['Right stick', 'Aim. Release it to attack along your movement'],
+    ['X / RT', 'Attack, hold to keep slashing'],
+    ['LT (hold)', 'Block'],
+    ['A / LB', 'Dash'],
+    ['RB', 'Cast skill (Q key)'],
+    ['Y / B', 'First and second skill (E and R keys)'],
+    ['D-pad up', 'Pick waiting cards early'],
+    ['View', 'Stats'],
+    ['Menu', 'Pause and resume'],
+    ['In menus', 'D-pad or left stick to select, A confirm, B back, X main button, LB and RB switch tabs'],
+    ['Village', 'X interact, Y bag, View character'],
+  ],
+  padNotice: { connected: 'Gamepad connected', disconnected: 'Gamepad disconnected', nonStandard: 'Unknown button layout, some buttons may be off' },
   language: 'Language',
   opponents: 'Opponents',
   horde: 'Demon horde',

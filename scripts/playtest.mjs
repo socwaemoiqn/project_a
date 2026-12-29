@@ -6583,6 +6583,198 @@ test('thử thách: thắng Hậu sơn không lướt, ít trúng đòn, hai k�
   assert.match(await page.locator('.challenge-earned').innerText(), /Bất Động Như Sơn/);
 });
 
+test('tay cầm: cần trái đi, cần phải ngắm, nút đánh và lướt, Menu dừng rồi chạy tiếp, rút ra thì nhả hết và dừng', async (page) => {
+  await start(page);
+  await page.evaluate(() => {
+    const buttons = Array.from({ length: 17 }, () => ({ pressed: false, value: 0 }));
+    window.pad = { index: 0, connected: true, mapping: 'standard', id: 'Fake pad', buttons, axes: [0, 0, 0, 0] };
+    window.press = (index, isDown) => { window.pad.buttons[index] = { pressed: isDown, value: isDown ? 1 : 0 }; };
+    navigator.getGamepads = () => [window.pad];
+    engine.player.isImmortal = true;
+  });
+  const where = () => page.evaluate(() => ({ x: engine.player.position.x, z: engine.player.position.z }));
+  const before = await where();
+  await page.evaluate(() => { pad.axes[0] = 1; });
+  await page.waitForFunction((x) => engine.player.position.x - x > 1, before.x);
+  await page.evaluate(() => { pad.axes[0] = 0.1; }); // Trong vùng chết.
+  await page.waitForTimeout(400);
+  const after = await where();
+  assert.ok(after.x - before.x > 1, 'cần trái phải đưa nhân vật sang phải');
+  await page.waitForTimeout(300);
+  assert.ok(Math.abs((await where()).x - after.x) < 0.05, 'cần trôi nhẹ không được làm nhân vật đi');
+  // Ngắm sang trái rồi đánh: quay mặt theo cần phải dù vừa đi sang phải.
+  await page.evaluate(() => { pad.axes[2] = -1; press(2, true); });
+  await page.waitForFunction(() => engine.player.rig.facing === -1);
+  await page.evaluate(() => { press(2, false); pad.axes[2] = 0; });
+  await page.waitForTimeout(600);
+  const still = await where();
+  await page.evaluate(() => { press(0, true); });
+  await page.waitForFunction((x) => Math.abs(engine.player.position.x - x) > 0.5, still.x);
+  await page.evaluate(() => { press(0, false); press(9, true); });
+  await page.waitForSelector('.pause-card');
+  await page.evaluate(() => press(9, false));
+  await page.waitForTimeout(400);
+  await page.evaluate(() => press(9, true));
+  await page.waitForSelector('.pause-card', { state: 'detached' });
+  await page.evaluate(() => press(9, false));
+  // Đang giữ cần và nút đánh thì rút dây.
+  await page.evaluate(() => { pad.axes[0] = 1; press(2, true); });
+  await page.waitForFunction(() => engine.input.attackHeld && engine.input.moveX > 0.9);
+  await page.evaluate(() => {
+    navigator.getGamepads = () => [];
+    const event = new Event('gamepaddisconnected');
+    event.gamepad = window.pad;
+    window.dispatchEvent(event);
+  });
+  await page.waitForSelector('.pause-card');
+  assert.deepEqual(await page.evaluate(() => [engine.input.attackHeld, engine.input.moveX]), [false, 0]);
+  // Con trỏ trên sân ẩn khi cầm tay cầm, hiện lại khi đụng bàn phím.
+  const cursor = () => page.locator('.game-canvas').evaluate((canvas) => getComputedStyle(canvas).cursor);
+  assert.equal(await cursor(), 'none');
+  // Đụng bàn phím thì hướng ngắm trở về theo chuột và phím.
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.pause-card', { state: 'detached' });
+  assert.equal(await page.evaluate(() => engine.input.isUsingPad), false);
+  assert.notEqual(await cursor(), 'none');
+});
+
+/** Gắn tay cầm giả vào trang. `tap` bấm một nút rồi nhả, chờ đủ lâu để bảng vừa mở chịu nhận nút. */
+const fakePad = async (page) => {
+  await page.evaluate(() => {
+    const buttons = Array.from({ length: 17 }, () => ({ pressed: false, value: 0 }));
+    window.pad = { index: 0, connected: true, mapping: 'standard', id: 'Fake pad', buttons, axes: [0, 0, 0, 0] };
+    window.press = (index, isDown) => { window.pad.buttons[index] = { pressed: isDown, value: isDown ? 1 : 0 }; };
+    navigator.getGamepads = () => [window.pad];
+  });
+  const hold = (index, isDown) => page.evaluate(([i, down]) => press(i, down), [index, isDown]);
+  const tap = async (index) => {
+    await page.waitForTimeout(420);
+    await hold(index, true);
+    await page.waitForTimeout(220); // Đủ lâu cho vài khung hình, vì máy chạy nhiều bài cùng lúc.
+    await hold(index, false);
+    await page.waitForTimeout(150);
+  };
+  /** Bấm chữ thập cho tới khi mục đang chọn khớp `selector`. */
+  const goTo = async (selector) => {
+    const isThere = () => page.evaluate((s) => document.querySelector('[data-pad-focus]')?.matches(s) === true, selector);
+    for (const direction of [13, 15, 12, 14, 13, 15, 12, 14]) {
+      for (let i = 0; i < 6; i++) {
+        if (await isThere()) return;
+        await tap(direction);
+      }
+    }
+    throw new Error('tay cầm không đi tới được ' + selector);
+  };
+  return { hold, tap, goTo };
+};
+const PAD = { a: 0, b: 1, x: 2, lb: 4, rb: 5, menu: 9, down: 13, right: 15 };
+
+test('tay cầm trong menu: mở cài đặt, kéo thanh trượt, B đóng, vào Chọn Ải và lui lại', async (page) => {
+  await showStages(page);
+  const { tap, goTo } = await fakePad(page);
+  await tap(PAD.down);
+  await goTo('.settings-button');
+  await tap(PAD.a);
+  await page.waitForSelector('dialog[open] input[type="range"]');
+  await goTo('input[type="range"]');
+  const value = () => page.evaluate(() => Number(document.activeElement.value));
+  const before = await value();
+  await tap(before > 0.5 ? 14 : PAD.right);
+  assert.notEqual(await value(), before, 'chữ thập ngang phải chỉnh thanh trượt');
+  await tap(PAD.b);
+  await page.waitForSelector('dialog[open]', { state: 'detached' });
+  await goTo('.stage-button');
+  await tap(PAD.a);
+  await page.waitForSelector('.stage-body[data-world]');
+  await tap(PAD.down);
+  await goTo('.world-region');
+  await tap(PAD.a);
+  await page.waitForSelector('.stage-body:not([data-world])');
+  await tap(PAD.b);
+  await page.waitForSelector('.stage-body[data-world]');
+  await tap(PAD.b);
+  await page.waitForSelector('dialog[open]', { state: 'detached' });
+});
+
+test('tay cầm với bảng thẻ: nút đang giữ không chọn thẻ cũng không thành đòn, bấm lại mới chọn; tạm dừng đi được', async (page) => {
+  await start(page);
+  const { hold, tap, goTo } = await fakePad(page);
+  await page.evaluate(() => { engine.player.isImmortal = true; });
+  await hold(PAD.x, true);
+  await page.waitForFunction(() => engine.input.attackHeld);
+  await page.evaluate(() => engine.bus.emit('cmd:level-up', {}));
+  await page.waitForSelector('.draft-panel');
+  await page.waitForTimeout(700);
+  assert.equal(await page.locator('.draft-panel').count(), 1, 'nút giữ từ trước không được chọn thẻ');
+  await hold(PAD.x, false);
+  // X không làm gì ở bảng thẻ, và A khi chưa chọn thẻ nào cũng vậy.
+  await tap(PAD.x);
+  await tap(PAD.a);
+  assert.equal(await page.locator('.draft-panel').count(), 1);
+  await tap(PAD.right);
+  await goTo('.draft-card');
+  await page.waitForTimeout(500);
+  await hold(PAD.a, true);
+  await page.waitForSelector('.draft-panel', { state: 'detached' });
+  await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => engine.input.dashHeld), false, 'A chọn thẻ không được thành lướt');
+  await hold(PAD.a, false);
+  await tap(PAD.menu);
+  await page.waitForSelector('.pause-card');
+  await goTo('.pause-card button:nth-of-type(3)');
+  await tap(PAD.a);
+  await page.waitForSelector('dialog[open]');
+  await tap(PAD.b);
+  await page.waitForSelector('dialog[open]', { state: 'detached' });
+  await tap(PAD.b);
+  await page.waitForSelector('.pause-card', { state: 'detached' });
+});
+
+test('tay cầm với rương, Cơ Duyên, Thiên Nghịch Châu và bảng tổng kết', async (page) => {
+  await start(page);
+  const { tap, goTo } = await fakePad(page);
+  await page.evaluate(() => { engine.player.isImmortal = true; engine.events.emit('chest:collected'); });
+  await page.waitForSelector('.chest');
+  await page.waitForTimeout(600);
+  await tap(PAD.a); // Bỏ qua vòng quay.
+  await page.waitForSelector('.chest[data-done="true"]');
+  await page.waitForTimeout(600);
+  await tap(PAD.a);
+  await page.waitForSelector('.chest', { state: 'detached' });
+  await page.evaluate(() => { engine.boons.isEnabled = true; engine.run.offerBoons(); });
+  await page.waitForSelector('.draft-panel');
+  await tap(PAD.right);
+  await goTo('.draft-card');
+  await tap(PAD.a);
+  await page.waitForSelector('.draft-panel', { state: 'detached' });
+  await page.evaluate(() => { engine.run.isPearlEnabled = true; engine.run.grantPearl(); engine.run.offerPearl(); });
+  await page.waitForSelector('.pearl-card');
+  await page.waitForTimeout(1500);
+  await tap(PAD.right);
+  await goTo('.pearl-actions button');
+  await tap(PAD.a);
+  await page.waitForSelector('.pearl-card', { state: 'detached' });
+  await page.evaluate(() => { engine.player.isImmortal = false; });
+  await lose(page);
+  await tap(PAD.down);
+  await goTo('.summary-actions button:last-of-type');
+  await tap(PAD.a);
+  await page.waitForSelector('.start-screen');
+});
+
+test('tay cầm ở thôn: View mở bảng nhân vật, RB đổi tab, B đóng', async (page) => {
+  await enterVillage(page);
+  const { tap } = await fakePad(page);
+  await tap(8);
+  await page.waitForSelector('dialog[open] [role="tablist"]');
+  const tab = () => page.locator('dialog[open] [role="tab"][aria-selected="true"]').getAttribute('data-tab');
+  const before = await tab();
+  await tap(PAD.rb);
+  assert.notEqual(await tab(), before);
+  await tap(PAD.b);
+  await page.waitForSelector('dialog[open]', { state: 'detached' });
+});
+
 const startedAt = performance.now();
 const { browser, address, close } = await openBrowser(['--mute-audio', '--ignore-gpu-blocklist']);
 let failures = 0;
