@@ -678,19 +678,21 @@
       ]
     },
     "trieu_khoi": {
-      "maxHp": 1200,
+      "maxHp": 2660,
       "moveSpeed": 2.6,
       "radius": 0.65,
       "rank": "boss",
       "elements": [
         "metal"
       ],
-      "contactDamage": 11,
+      "contactDamage": 0,
       "contactKnockback": 7,
       "attackInterval": 1.4,
       "knockbackResistance": 1,
       "isSteadfast": true,
       "flees": true,
+      "ridesSword": true,
+      "immuneSources": ["ngu_kiem"],
       "mass": 40,
       "hover": 0,
       "glow": 0.3,
@@ -699,6 +701,7 @@
       "specials": [
         {
           "kind": "bolt",
+          "art": "sword",
           "isMajor": true,
           "sound": "bloodShot",
           "shake": 0.15,
@@ -709,13 +712,14 @@
           "speed": 9,
           "range": 15,
           "bulletRadius": 0.28,
-          "damage": 12,
+          "damage": 18,
           "knockback": 5,
           "cooldown": 2.4,
           "breakStun": 1
         },
         {
           "kind": "barrage",
+          "art": "sword",
           "isMajor": true,
           "isExclusive": true,
           "sound": "quake",
@@ -727,13 +731,14 @@
           "fuse": 1,
           "radius": 1.5,
           "scatter": 1.3,
-          "damage": 16,
+          "damage": 24,
           "knockback": 6,
           "cooldown": 2.4,
           "breakStun": 1
         },
         {
           "kind": "pounce",
+          "art": "sword",
           "style": "charge",
           "isMajor": true,
           "sound": "bossDash",
@@ -742,7 +747,7 @@
           "windup": 0.9,
           "speed": 16,
           "distance": 10,
-          "damage": 20,
+          "damage": 30,
           "knockback": 10,
           "cooldown": 2.4,
           "breakStun": 1
@@ -750,12 +755,32 @@
       ],
       "phases": [
         {
-          "hpRatio": 0.5,
+          "hpRatio": 0.66,
           "stride": 1.15,
           "damage": 1.2,
           "specials": [
             {
+              "kind": "sevenStar",
+              "isMajor": true,
+              "isExclusive": true,
+              "sound": "quake",
+              "shake": 0.2,
+              "minRange": 0,
+              "windup": 0.9,
+              "travel": 3,
+              "cue": 1,
+              "stun": 1,
+              "exhaust": 2.5,
+              "voice": "trieu_khoi/that_tinh",
+              "damage": 20,
+              "knockback": 6,
+              "cooldown": 2.4,
+              "recharge": 25,
+              "breakStun": 99
+            },
+            {
               "kind": "blink",
+              "art": "sword",
               "isMajor": true,
               "sound": "blink",
               "shake": 0.2,
@@ -764,7 +789,39 @@
               "distance": 1.7,
               "radius": 2,
               "fuse": 0.65,
-              "strikes": 1,
+              "strikes": 2,
+              "damage": 18,
+              "knockback": 9,
+              "cooldown": 2.4,
+              "breakStun": 1
+            }
+          ]
+        },
+        {
+          "hpRatio": 0.33,
+          "roar": 1.8,
+          "miasma": "#a64dff",
+          "gloom": 0.85,
+          "stride": 1.15,
+          "damage": 1.2,
+          "specials": [
+            {
+              "kind": "greatSword",
+              "isMajor": true,
+              "isExclusive": true,
+              "isUltimate": true,
+              "sound": "quake",
+              "shake": 0.45,
+              "minRange": 0,
+              "windup": 1.5,
+              "strikes": 3,
+              "interval": 0.9,
+              "fuse": 1.1,
+              "length": 16,
+              "width": 2.4,
+              "trail": 3,
+              "trailDamage": 3,
+              "exhaust": 2.5,
               "damage": 18,
               "knockback": 9,
               "cooldown": 2.4,
@@ -772,6 +829,7 @@
             },
             {
               "kind": "nova",
+              "art": "sword",
               "isMajor": true,
               "isExclusive": true,
               "sound": "bloodShot",
@@ -785,7 +843,7 @@
               "speed": 5,
               "range": 14,
               "bulletRadius": 0.3,
-              "damage": 12,
+              "damage": 18,
               "knockback": 5,
               "cooldown": 2.4,
               "breakStun": 1

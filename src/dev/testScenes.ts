@@ -97,6 +97,18 @@ export const TEST_SCENES = {
     name: 'Cửu U Trấn Hồn gặp Cửu U Yêu Vương', hint: 'Boss hệ Ám nên miễn nhiễm: trúng chiêu E chỉ hiện số 0, và nhãn Miễn nhiễm Ám dưới thanh máu sáng lên.',
     setup: { ...BASE, loadout: ['soulSeal', 'fireSnake'], groups: [{ id: 'cuu_u_yeu_vuong', count: 1 }] },
   },
+  'trieu-khoi': {
+    name: 'Boss Triệu Khôi', hint: 'Ba đòn luân phiên: năm phi kiếm (đỡ hoàn hảo bằng chuột phải thì kiếm bay ngược), mưa kiếm, rồi đâm lao. Phím T để làm lại.',
+    setup: { ...BASE, stage: 'ngoai_mon', isStill: false, groups: [{ id: 'trieu_khoi', count: 1 }] },
+  },
+  'trieu-khoi-2': {
+    name: 'Triệu Khôi: Thất Tinh Kiếm Trận', hint: 'Boss đã ở giai đoạn hai, ra Thất Tinh Kiếm Trận trước: bạn bị khoá chân, trời tối, chờ vòng vàng khép rồi mới giơ đỡ. Dịch chuyển chém hai nhát, để lại tàn ảnh.',
+    setup: { ...BASE, stage: 'ngoai_mon', isStill: false, bossPhase: 1, groups: [{ id: 'trieu_khoi', count: 1 }] },
+  },
+  'trieu-khoi-3': {
+    name: 'Triệu Khôi: Trấn phù nhập thể', hint: 'Boss vào thẳng giai đoạn ba: sân tối, đất nứt tím, rồi Cự Kiếm Khai Sơn ba nhát. Đứng ngoài vệt đỏ và khe lửa; xong đòn boss kiệt sức. Phím T để làm lại.',
+    setup: { ...BASE, stage: 'ngoai_mon', isStill: false, bossPhase: 2, groups: [{ id: 'trieu_khoi', count: 1 }] },
+  },
   'khac-che': {
     name: 'Khắc chế', hint: 'Hoả Cầu Thuật khắc Yêu Lang (Kim): số màu hồng, cao hơn 25%. Lên Âm Hồn (Thủy) thì số màu xám, thấp hơn 15%.',
     setup: { ...BASE, skills: { hoa_cau: 3 }, groups: [{ id: 'yeu_lang', count: 5 }, { id: 'am_hon', count: 5 }, { id: 'thach_ma', count: 2 }] },

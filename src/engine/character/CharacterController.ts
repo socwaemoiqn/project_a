@@ -62,6 +62,8 @@ export interface IncomingHit {
    * này giây; đỡ thường thì không mất máu.
    */
   crush?: number;
+  /** Đòn `crush` vẫn gây máu dù đang đỡ thường. */
+  pierces?: boolean;
   /** Trúng mà không đỡ thì bị giữ chân chừng này giây: không đi và không lướt được, vẫn chém và đỡ được. */
   root?: number;
   /** Người chơi trúng mà không đỡ thì dính độc, xem `PLAYER_POISON`. */
@@ -204,6 +206,8 @@ export class CharacterController {
   private dashTime = 0;
   /** Số giây còn bị giữ chân. */
   private rootTime = 0;
+  /** Số giây còn bị khoá chân, xem `pin`. */
+  private pinTime = 0;
   private dashRest = 0;
   /** Số giây cú lướt còn kéo dài thêm được nếu vẫn giữ phím. */
   private dashStretch = 0;
@@ -400,7 +404,7 @@ export class CharacterController {
     this.animator.reset();
     this.refreshSpecials();
     this.dashRest = this.dashTime = this.dashStretch = this.spiritPause = 0;
-    this.invulnerable = this.rewindGuard = this.wardTime = this.rootTime = 0;
+    this.invulnerable = this.rewindGuard = this.wardTime = this.rootTime = this.pinTime = 0;
     this.isBlinking = false;
     this.velocity.set(0, 0);
     this.knockback.set(0, 0);
@@ -493,6 +497,26 @@ export class CharacterController {
 
   resetPerks(): void {
     Object.assign(this.perks, BASE_PERKS);
+  }
+
+  /**
+   * Khoá chân trong tối đa `seconds` giây: không đi, lướt, đánh hay tung chiêu, chỉ còn đỡ. Bỏ động tác đang làm và hồi đầy linh lực,
+   * để lúc nào cũng đỡ được, và lần giơ đỡ đầu tiên tính là đỡ mới.
+   */
+  pin(seconds: number): void {
+    if (this.isDead) return;
+    this.clearForced();
+    this.animator.reset();
+    this.dashTime = this.dashStretch = this.dashBuffer = this.attackBuffer = 0;
+    this.velocity.set(0, 0);
+    this.knockback.set(0, 0);
+    this.refillGuard();
+    this.restTime = GUARD.perfectRearm;
+    this.pinTime = seconds;
+  }
+
+  unpin(): void {
+    this.pinTime = 0;
   }
 
   /** Áp một đòn đánh lên nhân vật này. Đây là cửa vào duy nhất của mọi sát thương. */
@@ -595,7 +619,7 @@ export class CharacterController {
 
   /** Trúng đòn không né được: cạn linh lực và choáng. Bất tử tới hết choáng, để không mất thêm máu lúc không làm gì được. */
   private crush(hit: IncomingHit, stun: number): HitResult {
-    const damage = this.animator.state === 'BLOCK' ? 0 : hit.damage * this.exposure;
+    const damage = this.animator.state === 'BLOCK' && !hit.pierces ? 0 : hit.damage * this.exposure;
     this.clearForced();
     this.dashTime = this.dashStretch = 0;
     this.velocity.set(0, 0);
@@ -676,7 +700,8 @@ export class CharacterController {
       if (moveX === 0 && moveZ === 0) moveX = this.facing;
     }
     this.rootTime = Math.max(0, this.rootTime - dt);
-    if (this.rootTime > 0) moveX = moveZ = 0;
+    this.pinTime = Math.max(0, this.pinTime - dt);
+    if (this.rootTime > 0 || this.pinTime > 0) moveX = moveZ = 0;
 
     const { state } = this.animator;
     const isTurnLocked = state === 'ATTACK' || state === 'HIT' || state === 'CAST_SKILL';
@@ -716,7 +741,7 @@ export class CharacterController {
       if (this.intent.consume(id) && this.canUse(id)) this.castBuffers[id] = ANIMATION_TIMING.inputBuffer;
     }
     if (this.intent.consume('dash')) this.dashBuffer = ANIMATION_TIMING.inputBuffer;
-    if (this.dashBuffer > 0 && this.canDash) this.startDash();
+    if (this.dashBuffer > 0 && this.canDash && this.pinTime <= 0) this.startDash();
     this.dashBuffer -= dt;
 
     this.forcedBlock = Math.max(0, this.forcedBlock - dt);
@@ -726,6 +751,13 @@ export class CharacterController {
       return;
     }
     this.animator.setBlocking(!this.isBroken && (this.intent.blockHeld || this.forcedBlock > 0));
+
+    // Đang bị khoá chân: các phím khác đã đọc ở trên bị bỏ, chỉ còn đỡ.
+    if (this.pinTime > 0) {
+      this.attackBuffer = this.dashBuffer = 0;
+      for (const id of SPECIAL_SKILL_IDS) this.castBuffers[id] = 0;
+      return;
+    }
 
     for (const id of SPECIAL_SKILL_IDS) this.tryCast(id);
     if ((this.attackBuffer > 0 || this.intent.attackHeld) && this.animator.requestAttack()) {

@@ -1,17 +1,22 @@
 /**
- * @file Cách chạy của từng kiểu đòn riêng: vồ, dậm, toả đạn, bắn thẳng, Huyết Trận, dịch chuyển chém, gọi lôi kiếp; chiêu Tâm ma mượn ở mimicSpecials.ts; sáu đòn của rồng nằm ở serpentSpecials.ts. Mỗi kiểu lo vùng cảnh báo, lúc tung đòn và tư thế.
+ * @file Cách chạy của từng kiểu đòn riêng: vồ, dậm, toả đạn, bắn thẳng, Huyết Trận, dịch chuyển chém, Thất Tinh Kiếm Trận, Cự Kiếm, gọi lôi kiếp; chiêu Tâm ma mượn ở mimicSpecials.ts; sáu đòn của rồng nằm ở serpentSpecials.ts. Mỗi kiểu lo vùng cảnh báo, lúc tung đòn và tư thế.
  * `EnemyAttackSystem` gọi tới; số liệu ở `specials` trong enemies.json. Kiểu đòn mới thì thêm một behavior ở đây.
  */
+import * as THREE from 'three';
+import { GUARD } from '../../data/characterConfig';
+import { SWORD_COLOR } from '../entities/SwordBatch';
 import type { EnemySpecial, SpecialKind } from '../../data/enemies';
 import type { CharacterController } from '../character/CharacterController';
 import type { Enemy, SpecialPose } from '../entities/Enemy';
 import type { ArenaBuilder } from '../sandbox/ArenaBuilder';
 import type { Telegraph, VFXManager } from '../sandbox/VFXManager';
+import type { BossSwordArt } from './BossSwordArt';
 import type { CombatSystem } from './CombatSystem';
 import type { EnemyBulletSystem } from './EnemyBulletSystem';
 import type { MimicArts } from './MimicArts';
 import { mimic } from './mimicSpecials';
 import type { SkyStrikes } from './SkyStrikes';
+import type { SwordTrenches } from './SwordTrenches';
 import { coil, dive, guardCrush, orbLink, skyFall, tailSweep } from './serpentSpecials';
 
 export interface SpecialContext {
@@ -20,6 +25,14 @@ export interface SpecialContext {
   combat: CombatSystem;
   vfx: VFXManager;
   bullets: EnemyBulletSystem;
+  /** Hình kiếm cho đòn có `art: 'sword'`. */
+  swords: BossSwordArt;
+  /** Đòn khoá chân người chơi: xoá đạn, khe lửa và giữ yên bầy quái trong chừng này giây. */
+  onLockdown(seconds: number): void;
+  /** Boss hô tên đòn. */
+  onShout(enemy: Enemy, voice: string): void;
+  /** Khe lửa của đòn `greatSword`. */
+  trenches: SwordTrenches;
   /** Thiên lôi dùng chung với Thiên Phạt, cho đòn `thunder`. */
   strikes: SkyStrikes;
   /** Hình chiêu của người chơi, cho đòn `mimic`. */
@@ -103,9 +116,10 @@ const pounce: SpecialBehavior<SpecialOf<'pounce'>> = {
     if (special.style === 'charge') vfx.mistRing(enemy.position.x, enemy.position.z, enemy.radius, 12);
     return false;
   },
-  advance(attack, special, { player, combat, vfx }) {
+  advance(attack, special, { player, combat, vfx, swords }) {
     const { enemy } = attack;
     const { x, z } = enemy.position;
+    if (special.art === 'sword') swords.dash(enemy);
     for (let y = 0.45; y < TRAIL_TOP[special.style]; y += 0.7) vfx.trail(x, y, z, enemy.definition.color);
     const gap = Math.hypot(player.position.x - x, player.position.z - z);
     if (!attack.hasHit && gap <= enemy.radius + player.preset.radius + POUNCE_MARGIN) {
@@ -200,6 +214,9 @@ const bolt: SpecialBehavior<SpecialOf<'bolt'>> = {
       attack.warnLane(x, z, Math.cos(angle), Math.sin(angle), radius + special.range, special.bulletRadius * 2);
     }
   },
+  prepare({ enemy }, special, { swords }) {
+    if (special.art === 'sword') swords.halo(enemy, special.count, enemy.specialTime / special.windup);
+  },
   strike({ enemy, owner }, special, { bullets, onStrike }) {
     onStrike(special);
     const { aimOriginX: x, aimOriginZ: z } = enemy;
@@ -226,7 +243,7 @@ const barrage: SpecialBehavior<SpecialOf<'barrage'>> = {
     enemy.launch();
     return false;
   },
-  advance(attack, special, { player, arena, combat, vfx, onStrike }) {
+  advance(attack, special, { player, arena, combat, vfx, swords, onStrike }) {
     const { enemy, warnings } = attack;
     const { count, interval, fuse, radius, scatter, damage, knockback } = special;
     while (warnings.length < count && enemy.specialTime >= warnings.length * interval) {
@@ -236,12 +253,17 @@ const barrage: SpecialBehavior<SpecialOf<'barrage'>> = {
         clampTo(arena.halfSize, player.position.x + Math.cos(angle) * offset), clampTo(arena.halfSize, player.position.z + Math.sin(angle) * offset), radius,
       );
     }
-    for (let i = attack.volleys; i < warnings.length; i++) warnings[i].setProgress((enemy.specialTime - i * interval) / fuse);
+    for (let i = attack.volleys; i < warnings.length; i++) {
+      warnings[i].setProgress((enemy.specialTime - i * interval) / fuse);
+      const { x, z } = warnings[i].mesh.position;
+      if (special.art === 'sword') swords.falling(x, z, radius, i * interval + fuse - enemy.specialTime);
+    }
     while (attack.volleys < warnings.length && enemy.specialTime >= attack.volleys * interval + fuse) {
       const warning = warnings[attack.volleys++];
       warning.hide();
       const { x, z } = warning.mesh.position;
       vfx.groundSlam(x, z, radius, enemy.definition.color);
+      if (special.art === 'sword') swords.plant(x, z, radius);
       onStrike(special);
       const dx = player.position.x - x;
       const dz = player.position.z - z;
@@ -266,9 +288,11 @@ const barrage: SpecialBehavior<SpecialOf<'barrage'>> = {
 /** Hình bóp mỏng lại chừng này khi biến mất, và bung ra trong chừng này giây sau khi hiện. */
 const BLINK_SQUEEZE = 0.95;
 const BLINK_APPEAR = 0.12;
+/** Tàn ảnh để lại chỗ vừa biến mất, giây. */
+const BLINK_GHOST = 0.9;
 
 /** Hiện ra bên kia người chơi, nhìn từ chỗ đang đứng, rồi báo vòng chém quanh mình. */
-function appear(attack: EnemyAttack, special: SpecialOf<'blink'>, { player, arena, vfx, onStrike }: SpecialContext): void {
+function appear(attack: EnemyAttack, special: SpecialOf<'blink'>, { player, arena, vfx, swords, onStrike }: SpecialContext): void {
   const { enemy } = attack;
   const { position, radius } = enemy;
   const dx = player.position.x - position.x;
@@ -276,6 +300,7 @@ function appear(attack: EnemyAttack, special: SpecialOf<'blink'>, { player, aren
   const length = Math.hypot(dx, dz);
   const directionX = length > 0.001 ? dx / length : enemy.facing;
   const directionZ = length > 0.001 ? dz / length : 0;
+  if (special.art === 'sword') swords.ghost(enemy, BLINK_GHOST);
   vfx.mistRing(position.x, position.z, radius, 14);
   position.x = player.position.x + directionX * special.distance;
   position.z = player.position.z + directionZ * special.distance;
@@ -333,6 +358,139 @@ const blink: SpecialBehavior<SpecialOf<'blink'>> = {
   },
 };
 
+/** Bảy sao Bắc Đẩu quanh người chơi, theo thứ tự nét vẽ của chòm: bốn sao gáo rồi ba sao cán. Đơn vị world. */
+const DIPPER = [[2.8, -2.4], [2.5, 2], [-1.9, 2.4], [-2, -1.9], [-3.8, -2.9], [-5.3, -2.6], [-6.4, -1.2]] as const;
+/** Nhịp bảy bước dịch chuyển, chậm đầu nhanh dần, tính theo phần của `travel`. */
+const STEPS = [0.2, 0.18, 0.16, 0.14, 0.13, 0.11, 0.08];
+/** Kiếm rời sàn trước lúc trúng chừng này giây. */
+const STAR_FLIGHT = 0.16;
+
+/** Khoá chân, dịch chuyển qua bảy sao để lại bảy kiếm, hô tên trận rồi phóng cả bảy. */
+const sevenStar: SpecialBehavior<SpecialOf<'sevenStar'>> = {
+  warn() {},
+  prepare({ enemy }, special, { swords }) {
+    swords.darken(enemy.specialTime / special.windup);
+  },
+  strike({ enemy }, special, { player, arena, swords, onStrike, onLockdown }) {
+    const { x, z } = player.position;
+    // Cán chòm sao chĩa về phía giữa sân, chỗ còn rộng.
+    const side = x > 0 ? 1 : -1;
+    swords.placeStars(DIPPER.map(([dx, dz]) => {
+      const point = new THREE.Vector3(x + dx * side, 0, z + dz);
+      arena.resolveCircle(point, enemy.radius);
+      return point;
+    }));
+    const total = special.travel + special.cue;
+    player.pin(total + 0.2);
+    onLockdown(total + 0.3);
+    onStrike(special);
+    enemy.launch();
+    return false;
+  },
+  advance(attack, special, context) {
+    const { player, combat, vfx, swords, onShout } = context;
+    const { enemy } = attack;
+    swords.darken(1);
+    let due = 0;
+    for (let i = 0; i <= attack.volleys && i < STEPS.length; i++) due += STEPS[i] * special.travel;
+    if (attack.volleys < STEPS.length && enemy.specialTime >= due) {
+      const star = swords.stars[attack.volleys++];
+      swords.ghost(enemy, BLINK_GHOST);
+      vfx.mistRing(enemy.position.x, enemy.position.z, enemy.radius, 8);
+      enemy.position.x = star.x;
+      enemy.position.z = star.z;
+      enemy.facing = player.position.x >= star.x ? 1 : -1;
+      vfx.flashLight(star.x, 1.2, star.z, SWORD_COLOR, 9);
+      if (attack.volleys === STEPS.length) {
+        attack.since = enemy.specialTime;
+        onShout(enemy, special.voice);
+      }
+    }
+    const left = attack.volleys < STEPS.length ? Infinity : attack.since + special.cue - enemy.specialTime;
+    const { x, z } = player.position;
+    swords.constellation(attack.volleys, x, z, Math.max(0, 1 - left / STAR_FLIGHT));
+    if (left === Infinity) return false;
+    vfx.guardCue(x, z, left, left <= GUARD.perfectWindow);
+    if (left > 0) return false;
+    const dx = x - enemy.position.x;
+    const dz = z - enemy.position.z;
+    player.unpin();
+    const result = combat.hitPlayer({
+      damage: special.damage * enemy.damageScale, knockback: special.knockback, directionX: dx || enemy.facing * 0.01, directionZ: dz,
+      crush: special.stun, pierces: true,
+    });
+    vfx.shockwave(x, z, 2.2, SWORD_COLOR);
+    swords.shatter(x, z);
+    // Đỡ hoàn hảo có thể đã ngắt đòn ngay trong `hitPlayer`.
+    if (enemy.specialPhase !== 'NONE') enemy.endSpecial();
+    if (result === 'PERFECT_BLOCK') enemy.stun(special.exhaust, true);
+    return true;
+  },
+  cancel(_, __, { player }) {
+    player.unpin();
+  },
+  pose(enemy, _, t) {
+    if (enemy.specialPhase === 'WINDUP') enemy.squash = -0.2 * t;
+  },
+};
+
+/** Cự Kiếm còn đứng lại chừng này giây sau nhát cuối, rồi boss mới quỵ xuống. */
+const CLEAVE_HOLD = 0.35;
+
+/** Ba nhát cự kiếm, mỗi nhát nhắm lại vào chỗ người chơi đang đứng. */
+const greatSword: SpecialBehavior<SpecialOf<'greatSword'>> = {
+  warn() {},
+  prepare({ enemy }, special, { swords }) {
+    swords.summon(enemy, enemy.specialTime / special.windup);
+  },
+  strike({ enemy }) {
+    enemy.launch();
+    return false;
+  },
+  advance(attack, special, { player, combat, vfx, swords, trenches, onStrike }) {
+    const { enemy, warnings } = attack;
+    const { strikes, interval, fuse, length, width, damage, knockback } = special;
+    const { x, z } = enemy.position;
+    const half = length / 2;
+    while (warnings.length < strikes && enemy.specialTime >= warnings.length * interval) {
+      const dx = player.position.x - x;
+      const dz = player.position.z - z;
+      const reach = Math.hypot(dx, dz);
+      attack.warnLane(x, z, reach > 0.01 ? dx / reach : enemy.facing, reach > 0.01 ? dz / reach : 0, length, width);
+    }
+    for (let i = attack.volleys; i < warnings.length; i++) {
+      // Boss đứng yên lúc ra đòn, nên hướng của vệt đọc lại được từ tâm vùng cảnh báo.
+      const directionX = (warnings[i].mesh.position.x - x) / half;
+      const directionZ = (warnings[i].mesh.position.z - z) / half;
+      const left = i * interval + fuse - enemy.specialTime;
+      warnings[i].setProgress(1 - left / fuse);
+      if (i === attack.volleys) swords.cleaving(x, z, directionX, directionZ, left);
+      if (left > 0) continue;
+      warnings[i].hide();
+      attack.volleys++;
+      swords.cleave(x, z, directionX, directionZ, length);
+      trenches.add(x, z, directionX, directionZ, length, width * 0.7, special.trail, special.trailDamage * enemy.damageScale);
+      onStrike(special);
+      const px = player.position.x - x;
+      const pz = player.position.z - z;
+      const along = px * directionX + pz * directionZ;
+      const across = Math.abs(px * directionZ - pz * directionX);
+      if (along < 0 || along > length || across > width / 2 + player.preset.radius * 0.5) continue;
+      vfx.groundSlam(player.position.x, player.position.z, 1.2, enemy.definition.color);
+      combat.hitPlayer({ damage: damage * enemy.damageScale, knockback, directionX, directionZ });
+      if (enemy.specialPhase === 'NONE') return true;
+    }
+    if (attack.volleys < strikes || enemy.specialTime < (strikes - 1) * interval + fuse + CLEAVE_HOLD) return false;
+    enemy.endSpecial();
+    enemy.stun(special.exhaust, true);
+    return true;
+  },
+  pose(enemy, _, t) {
+    enemy.squash -= 0.14 * Math.min(1, t * 2);
+    if (enemy.specialPhase !== 'WINDUP') enemy.flash = -0.4;
+  },
+};
+
 /** Giơ tay gọi từng tia thiên lôi xuống chỗ người chơi. */
 const thunder: SpecialBehavior<SpecialOf<'thunder'>> = {
   // Mỗi tia tự có vòng cảnh báo của `SkyStrikes`.
@@ -364,7 +522,7 @@ const clampTo = (limit: number, value: number): number => Math.min(limit, Math.m
 
 /** Kiểu đòn mới cần một mục ở đây, thiếu thì TypeScript báo lỗi. */
 const BEHAVIORS: { readonly [K in SpecialKind]: SpecialBehavior<SpecialOf<K>> } = {
-  pounce, slam, nova, bolt, barrage, coil, tailSweep, dive, guardCrush, orbLink, skyFall, blink, thunder, mimic,
+  pounce, slam, nova, bolt, barrage, coil, tailSweep, dive, guardCrush, orbLink, skyFall, blink, sevenStar, greatSword, thunder, mimic,
 };
 
 export const behaviorOf = (special: EnemySpecial): SpecialBehavior => BEHAVIORS[special.kind] as SpecialBehavior;

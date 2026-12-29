@@ -33,6 +33,8 @@ const FACING_DEADZONE = 0.2;
 const STEER_RESPONSE = 7;
 /** Boss rơi từ độ cao này xuống trong chừng này giây. */
 const DROP = { height: 9, time: 0.55 } as const;
+/** Con đạp kiếm bay xuống thì lâu hơn và hãm dần, và khi bỏ chạy thì bay về phía sau sân với tốc độ này. */
+const SWORD_RIDE = { drop: 1.5, flee: 11 } as const;
 /**
  * Quái ngoài sân đổi phía lách khi bị kéo ngược mạnh hơn phần này của tốc độ. Vừa chạm nhà thì chọn ngay phía gần đích; đang
  * vòng dở thì phải bị kéo rất mạnh mới đổi, vì nhà rộng nên qua khỏi giữa là đích kéo ngược lại.
@@ -148,6 +150,8 @@ export class Enemy implements CombatTarget, Poolable {
   private specialIndex = 0;
   /** Âm là đã sẵn sàng và đang chờ tới lượt. */
   private specialCooldown = 0;
+  /** Số giây còn lại trước khi đòn có `recharge` được ra lại. */
+  private recharge = 0;
   private hp = 0;
   private fullHp = 0;
   /** Số giây còn lại trước khi chạm đất. Chỉ boss mới rơi từ trên trời xuống. */
@@ -247,6 +251,11 @@ export class Enemy implements CombatTarget, Poolable {
   get currentPhase(): EnemyPhase | undefined {
     return this.definition.phases?.[this.phaseIndex - 1];
   }
+  /** Số giây còn lại của tiếng gầm. */
+  get roarLeft(): number {
+    return this.roarTime;
+  }
+
   /** Đang gầm lúc nổi giận: đứng yên, không ra đòn và không nhận sát thương. */
   get isRoaring(): boolean {
     return this.roarTime > 0;
@@ -339,7 +348,7 @@ export class Enemy implements CombatTarget, Poolable {
     this.frozenTime = this.stunTime = this.attackCooldown = this.flashTime = this.flashWait = this.lungeTime = this.healthBarTime = 0;
     this.deathTime = -1;
     this.specialPhase = 'NONE';
-    this.specialTime = this.specialIndex = this.chargeSpeed = this.landingTime = 0;
+    this.specialTime = this.specialIndex = this.chargeSpeed = this.landingTime = this.recharge = 0;
     // Lệch nhau ngẫu nhiên, để cả tốp không sẵn sàng cùng lúc.
     this.specialCooldown = (this.special?.cooldown ?? 0) * Math.random();
     this.velocity.set(0, 0);
@@ -366,7 +375,7 @@ export class Enemy implements CombatTarget, Poolable {
 
   /** Bắt đầu rơi từ trên trời xuống chỗ đang đứng. Gọi ngay sau `spawn`. */
   dropIn(): void {
-    this.dropTime = this.dropFor = this.definition.isSerpent ? SERPENT_MOVES.arrival.time : DROP.time;
+    this.dropTime = this.dropFor = this.definition.isSerpent ? SERPENT_MOVES.arrival.time : this.definition.ridesSword ? SWORD_RIDE.drop : DROP.time;
     // Đứng yên một nhịp sau khi chạm đất, để người chơi kịp nhìn rõ rồi mới phải né.
     this.specialCooldown = this.dropTime + (this.special?.cooldown ?? 0);
     this.isInside = true;
@@ -528,7 +537,9 @@ export class Enemy implements CombatTarget, Poolable {
     this.specialPhase = 'NONE';
     this.specialTime = this.chargeSpeed = 0;
     this.specialCooldown = (this.special?.cooldown ?? 0) * (this.currentPhase?.cooldown ?? 1);
+    this.recharge = this.special?.recharge ?? this.recharge;
     this.specialIndex = (this.specialIndex + 1) % (this.specials.length || 1);
+    if (this.recharge > 0 && this.special?.recharge) this.specialIndex = (this.specialIndex + 1) % this.specials.length;
   }
 
   /** Bỏ đòn đang ra và gầm lên. Đòn mới của giai đoạn này, nếu có, được dùng trước. Đòn cũ cũng nhanh lên theo giai đoạn. */
@@ -585,6 +596,7 @@ export class Enemy implements CombatTarget, Poolable {
     this.dropTime = Math.max(0, this.dropTime - dt);
     this.sinceDetour += dt;
     this.roarTime = Math.max(0, this.roarTime - dt);
+    this.recharge = Math.max(0, this.recharge - dt);
     if (this.serpent) {
       this.velocity.set(0, 0);
       this.knockback.set(0, 0);
@@ -689,19 +701,25 @@ export class Enemy implements CombatTarget, Poolable {
     this.squash = recoil * 0.18;
     this.flash = flash * HIT_FLASH[this.isSteadfast ? 'steadfast' : 'normal'];
     // Bình phương để rơi càng lúc càng nhanh.
-    if (this.isDropping) this.lift += DROP.height * (1 - this.dropProgress ** 2);
+    // Đạp kiếm thì lướt xuống nhanh rồi hãm dần.
+    if (this.isDropping) this.lift += DROP.height * (this.definition.ridesSword ? (1 - this.dropProgress) ** 2 : 1 - this.dropProgress ** 2);
     const { special, currentPhase } = this;
     if (currentPhase) this.posePhase(currentPhase, dt);
     if (this.isAlive && special && this.specialPhase !== 'NONE') this.poseSpecial(special);
     else if (this.isAlive && this.isFrenzied) this.poseFrenzy();
     if (!this.isAlive) {
       this.deathTime += dt;
-      const { flees } = this.definition;
+      const { flees, ridesSword } = this.definition;
       const t = Math.min(1, this.deathTime / (flees ? FLEE_TIME : DEATH_TIME));
       // Bỏ chạy thì nhún rồi vọt lên cao và chỉ mờ đi ở cuối.
       this.dissolve = flees ? t ** 4 : t;
-      this.lift += flees ? t * t * 7 : t * 0.35;
-      this.squash = flees ? -Math.sin(t * Math.PI) * 0.25 : -t * 0.2; // Kéo dài lên khi tan thành khói.
+      if (flees && ridesSword) {
+        this.lift += 0.3 + t * 2;
+        this.position.z -= SWORD_RIDE.flee * t * dt;
+      } else {
+        this.lift += flees ? t * t * 7 : t * 0.35;
+        this.squash = flees ? -Math.sin(t * Math.PI) * 0.25 : -t * 0.2; // Kéo dài lên khi tan thành khói.
+      }
     }
   }
 }
@@ -730,6 +748,8 @@ function hasten(special: EnemySpecial, { tempo, flight }: EnemyPhase): EnemySpec
         ...special, windup, interval: special.interval / tempo, fuse: Math.max(Math.min(special.fuse, MIN_FUSE), special.fuse / tempo),
       };
     case 'slam':
+    case 'sevenStar':
+    case 'greatSword':
     case 'blink':
     case 'coil':
     case 'tailSweep':

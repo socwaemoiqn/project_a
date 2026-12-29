@@ -1,5 +1,5 @@
 /**
- * @file Trời tối đi giữa ván: gộp mưa của Hoán Vũ, giông của rồng và cú nổ của Cửu U Trấn Hồn rồi chỉnh đèn, màu trời, sương và độ sáng của sân ở một chỗ duy nhất.
+ * @file Trời tối đi giữa ván: gộp mưa của Hoán Vũ, giông của rồng, cú nổ của Cửu U Trấn Hồn, yêu khí và trận tắt đèn (Thất Tinh Kiếm Trận) của boss rồi chỉnh đèn, màu trời, sương và độ sáng của sân ở một chỗ duy nhất.
  * `RainSystem`, `SerpentStorm` và `GatherBehavior` báo mức của mình, `SandboxEngine` gọi `remember` sau khi đổi sân hoặc đổi ngày đêm.
  */
 import * as THREE from 'three';
@@ -21,6 +21,12 @@ const RAIN_COLOR = new THREE.Color(0x14262f);
 /** Đèn và cảnh vật còn lại chừng này lúc trời tối hẳn vì cú nổ của Cửu U Trấn Hồn. */
 const DUSK = { light: 0.55, scenery: 0.64 } as const;
 
+/** Đèn, cảnh vật và màu trời lúc yêu khí đặc nhất. */
+const OMEN = { light: 0.45, scenery: 0.55, sky: new THREE.Color(0x1d0f33) } as const;
+
+/** Lúc tắt đèn cho Thất Tinh Kiếm Trận. */
+const BLACKOUT = { light: 0.5, scenery: 0.07, sky: new THREE.Color(0x020308) } as const;
+
 const { lerp } = THREE.MathUtils;
 
 export class SkyMood {
@@ -28,6 +34,8 @@ export class SkyMood {
   private gloom = 0;
   private flash = 0;
   private dusk = 0;
+  private omen = 0;
+  private blackout = 0;
 
   // Mốc lúc trời quang.
   private sunIntensity = 0;
@@ -83,17 +91,31 @@ export class SkyMood {
     this.apply();
   }
 
+  /** @param strength trời tối và ngả tím vì yêu khí của boss bao nhiêu, 0..1 */
+  setOmen(strength: number): void {
+    if (this.omen === strength) return;
+    this.omen = strength;
+    this.apply();
+  }
+
+  /** @param strength sân tắt đèn gần hẳn vì trận kiếm của boss, 0..1. Nhân vật và quái vẫn giữ màu. */
+  setBlackout(strength: number): void {
+    if (this.blackout === strength) return;
+    this.blackout = strength;
+    this.apply();
+  }
+
   private apply(): void {
-    const { rain, gloom, flash, dusk } = this;
+    const { rain, gloom, flash, dusk, omen, blackout } = this;
     const { sun, skyLight, skies, setExposure } = this.context;
     const { light, scenery, tintStrength, flash: bolt } = SERPENT_STORM;
-    const dim = lerp(1, RAIN_DIM, rain) * lerp(1, light, gloom) * lerp(1, DUSK.light, dusk);
+    const dim = lerp(1, RAIN_DIM, rain) * lerp(1, light, gloom) * lerp(1, DUSK.light, dusk) * lerp(1, OMEN.light, omen) * lerp(1, BLACKOUT.light, blackout);
     sun.intensity = this.sunIntensity * (dim + flash * bolt.light);
     skyLight.intensity = this.skyIntensity * (dim + flash * bolt.light);
     for (let i = 0; i < this.lamps.length; i++) this.lamps[i].copy(this.clearLamps[i]).lerp(this.tint, gloom * tintStrength);
     for (let i = 0; i < skies.length; i++) {
-      skies[i].copy(this.clearSkies[i]).lerp(RAIN_COLOR, rain * 0.7).lerp(this.stormSky, Math.min(1, gloom)).lerp(this.flashSky, flash * bolt.sky);
+      skies[i].copy(this.clearSkies[i]).lerp(RAIN_COLOR, rain * 0.7).lerp(this.stormSky, Math.min(1, gloom)).lerp(this.flashSky, flash * bolt.sky).lerp(OMEN.sky, omen * 0.7).lerp(BLACKOUT.sky, blackout);
     }
-    setExposure(lerp(1, scenery, gloom) * lerp(1, DUSK.scenery, dusk) + flash * bolt.scenery);
+    setExposure(lerp(1, scenery, gloom) * lerp(1, DUSK.scenery, dusk) * lerp(1, OMEN.scenery, omen) * lerp(1, BLACKOUT.scenery, blackout) + flash * bolt.scenery);
   }
 }

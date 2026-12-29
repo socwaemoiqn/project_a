@@ -422,6 +422,7 @@ export class VFXManager {
       this.slashes.push(this.addTimed(mesh, material, SLASH_TIME));
     }
 
+    this.cue.mesh.renderOrder = 4; // Vẽ sau tấm che đen của Thất Tinh Kiếm Trận, để lúc trời tối vẫn thấy.
     this.group.add(this.cue.mesh);
     for (let i = 0; i < SHOCKWAVE_POOL; i++) this.shockwaves.push(this.createShockwave());
     for (let i = 0; i < FLASH_POOL; i++) this.flashes.push(this.createFlash());

@@ -346,6 +346,10 @@ export class CombatSystem implements GameSystem {
     const phaseBefore = enemy?.phaseIndex;
     const element = hit.element ?? (source ? ELEMENT_OF[source] : undefined);
     if (enemy && element && this.isImmune(enemy, element)) return false;
+    if (enemy && source && enemy.definition.immuneSources?.includes(source)) {
+      this.showImmune(enemy);
+      return false;
+    }
     // Sát thương đã chốt, gồm cả nhịp cháy và độc, thì không nhân thêm lần nào nữa.
     const isScaled = enemy !== null && !hit.isFixed;
     const counter = isScaled && element ? counterOf(element, enemy.definition.elements) : 'none';
@@ -445,12 +449,16 @@ export class CombatSystem implements GameSystem {
   /** Con này có miễn nhiễm với hệ của đòn không. Có thì báo cho người chơi biết. */
   private isImmune(enemy: Enemy, element: DamageElement): boolean {
     if (!isImmuneTo(element, enemy.definition)) return false;
-    if (this.immuneWait === 0 && enemy.isTargetable) {
-      this.immuneWait = IMMUNE.gap;
-      const { x, z } = enemy.serpent?.hitPoint ?? enemy.position;
-      this.context.numbers.spawn(x, 1.75, z + 0.3, 0, IMMUNE.color);
-      this.context.onImmune(enemy, element);
-    }
+    if (this.showImmune(enemy)) this.context.onImmune(enemy, element);
+    return true;
+  }
+
+  /** Chữ báo miễn nhiễm trên đầu, có quãng nghỉ. @returns true nếu lần này có hiện */
+  private showImmune(enemy: Enemy): boolean {
+    if (this.immuneWait !== 0 || !enemy.isTargetable) return false;
+    this.immuneWait = IMMUNE.gap;
+    const { x, z } = enemy.serpent?.hitPoint ?? enemy.position;
+    this.context.numbers.spawn(x, 1.75, z + 0.3, 0, IMMUNE.color);
     return true;
   }
 

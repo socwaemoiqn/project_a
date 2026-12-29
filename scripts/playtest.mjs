@@ -4065,7 +4065,7 @@ test('mở map: người mới chỉ vào được Rừng và Luyện tập, th�
   await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.run.stage === 'duong_nui');
 });
 
-test('ải Ngoại môn: phim một lần, boss Triệu Khôi nói, nửa máu thêm đòn, hạ thì bỏ chạy chứ không chết', async (page) => {
+test('ải Ngoại môn: phim một lần, boss Triệu Khôi nói, ba giai đoạn, hạ thì bỏ chạy chứ không chết', async (page) => {
   await reachShort(page, ['rung_thon', 'duong_nui', 'khao_hach']);
   await page.mouse.click(5, 5); // Trình duyệt chỉ cho phát tiếng sau cú bấm đầu tiên.
   await page.evaluate(() => engine.bus.emit('cmd:start', { stage: 'ngoai_mon' }));
@@ -4090,6 +4090,11 @@ test('ải Ngoại môn: phim một lần, boss Triệu Khôi nói, nửa máu t
   await slay();
   await page.locator('.battle-line', { hasText: /gánh củi/ }).waitFor();
   assert.equal(await look(page, () => engine.boss.current.definition.flees), true);
+  assert.ok(await look(page, () => engine.boss.current.specials.some(({ kind }) => kind === 'sevenStar')), 'từ 66% có Kiếm Trận');
+  await page.evaluate(() => window.drive(2));
+  await slay();
+  assert.equal(await look(page, () => engine.boss.current.phaseIndex), 2);
+  await page.evaluate(() => window.drive(2));
   await slay();
   await page.waitForSelector('.summary');
   assert.match(await page.locator('.summary').textContent(), /Triệu Khôi đã bỏ chạy[\s\S]*Đừng lên hậu sơn/);
