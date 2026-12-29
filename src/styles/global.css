@@ -1150,6 +1150,32 @@ svg.skill-badge {
   position: static;
 }
 
+/* Đã hiến tế ở Tế đàn: nhãn pill nghiêng về góc trên trái cầu máu, để không đè lên nhãn độc ở giữa. */
+.orb-altar {
+  position: absolute;
+  top: -8px;
+  left: -14px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin: 0;
+  padding: 2px 8px 2px 5px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  background: #241a3d;
+  border: 1px solid #b98cff;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 50%);
+}
+
+.orb-altar svg {
+  width: 14px;
+  height: 14px;
+  fill: #b98cff;
+}
+
 .foe-signs svg,
 .orb-poison svg {
   width: 11px;

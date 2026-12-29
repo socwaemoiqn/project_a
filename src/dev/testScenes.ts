@@ -18,12 +18,24 @@ const BASE: TestSetup = {
 
 export const TEST_SCENES = {
   'linh-thu': {
-    name: 'Sự kiện: Linh thú ôm bảo vật', hint: 'Linh thú bỏ chạy khỏi bạn. Đuổi theo đánh, hạ trong 25 giây thì rơi một rương. Phím T để làm lại.',
+    name: 'Sự kiện: Linh thú ôm bảo vật', hint: 'Linh thú bỏ chạy khỏi bạn. Đuổi theo đánh, hạ trong 40 giây thì rơi một rương. Phím T để làm lại.',
     setup: { ...BASE, encounter: 'treasureBeast', isStill: false, skills: { ngu_kiem: 3 }, groups: [{ id: 'yeu_lang', count: 6 }] },
   },
   'ruong-phong-an': {
     name: 'Sự kiện: Rương phong ấn', hint: 'Đứng trong vòng ngọc đủ 15 giây thì phá được phong ấn. Bước ra thì ngừng đếm.',
     setup: { ...BASE, encounter: 'sealedChest', isStill: false, skills: { ngu_kiem: 3 }, groups: [{ id: 'yeu_lang', count: 10 }] },
+  },
+  'te-dan': {
+    name: 'Sự kiện: Tế đàn', hint: 'Đứng trong vòng tím đủ 3 giây: máu tối đa giảm, sát thương tăng (xem bằng Tab). Rời vòng quá 1 giây thì đếm lại. Phím T để làm lại.',
+    setup: { ...BASE, encounter: 'altar', isStill: false, skills: { ngu_kiem: 3 }, groups: [{ id: 'yeu_lang', count: 6 }] },
+  },
+  'tru-yeu': {
+    name: 'Nhiệm vụ: Trừ yêu', hint: 'Đầu trận phải hạ 20 con trong 40 giây (từ nửa trận là 35) thì nhận Linh Thạch.',
+    setup: { ...BASE, encounter: 'slayer', isStill: false, isEndless: false, skills: { ngu_kiem: 5, hoa_cau: 3 }, groups: [{ id: 'yeu_lang', count: 40 }] },
+  },
+  'giu-minh': {
+    name: 'Nhiệm vụ: Giữ mình', hint: 'Né đàn sói 20 giây. Trúng một đòn là hỏng, đỡ được thì không sao.',
+    setup: { ...BASE, encounter: 'unscathed', isStill: false, groups: [{ id: 'yeu_lang', count: 8 }] },
   },
   'nghich-chau': {
     name: 'Thiên Nghịch Châu', hint: 'Đứng yên cho đàn sói đánh chết, hoặc đi vài bước rồi chết: bảng hỏi hiện ra. Dùng châu thì quay về chỗ 3 giây trước. Phím T để làm lại.',

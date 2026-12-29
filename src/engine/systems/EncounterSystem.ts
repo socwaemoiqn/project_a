@@ -1,21 +1,26 @@
 /**
- * @file Sự kiện giữa trận (kỳ ngộ): xếp lịch mỗi ván, cho Linh thú ôm bảo vật và Rương phong ấn xuất hiện, xét xong hay lỡ.
- * Số liệu ở src/data/encounters.ts. Phát `encounter:change` cho `EncounterBanner`; `SandboxEngine` đọc `status` theo nhịp telemetry.
- * Luyện tập, Tâm ma và Phòng thử không tự có sự kiện; Phòng thử gọi `force`. Boss tới thì sự kiện đang chạy tan đi.
+ * @file Sự kiện giữa trận và nhiệm vụ nhỏ: xếp lịch mỗi ván, chạy Linh thú, Rương phong ấn, Tế đàn, hạ quái và giữ mình, xét xong hay lỡ.
+ * Số liệu ở src/data/encounters.ts. Phát `encounter:change` cho `EncounterBanner`; `SandboxEngine` đọc `status` theo nhịp telemetry và báo đòn trúng qua `countHit`.
+ * Sức mạnh từ Tế đàn là nguồn `altar` của `StatSheet`, giữ tới hết ván.
+ * Luyện tập, Tâm ma và Phòng thử không tự có; Phòng thử gọi `force`. Boss tới thì cái đang chạy tan đi.
  */
 import * as THREE from 'three';
 import { CO_DUYEN } from '../../data/boons';
-import { ENCOUNTER_IDS, ENCOUNTER_PLAN, ENCOUNTERS, type EncounterId, type FleeEncounter, type HoldEncounter } from '../../data/encounters';
+import {
+  ENCOUNTER_IDS, ENCOUNTER_PLAN, ENCOUNTERS, MISSION_IDS,
+  type EncounterId, type FleeEncounter, type HoldEncounter, type OfferEncounter,
+} from '../../data/encounters';
 import type { CharacterController } from '../character/CharacterController';
 import type { EventBus } from '../core/EventBus';
 import type { RunEvents } from '../core/RunEvents';
-import { SealedRing } from '../entities/SealedRing';
+import { ALTAR_LOOK, CHEST_LOOK, SealedRing } from '../entities/SealedRing';
 import { TreasureBeast } from '../entities/TreasureBeast';
 import type { ArenaBuilder } from '../sandbox/ArenaBuilder';
 import type { VFXManager } from '../sandbox/VFXManager';
 import type { CombatSystem } from './CombatSystem';
 import type { DifficultySystem } from './DifficultySystem';
 import type { FrameContext, GameSystem } from './GameSystem';
+import type { StatSheet } from './StatSheet';
 
 export interface EncounterContext {
   bus: EventBus;
@@ -25,6 +30,7 @@ export interface EncounterContext {
   vfx: VFXManager;
   difficulty: DifficultySystem;
   combat: CombatSystem;
+  stats: StatSheet;
   /** Ván này có tự ra sự kiện không. */
   isEligible(): boolean;
   dropChest(x: number, z: number): void;
@@ -38,8 +44,10 @@ export interface EncounterStatus {
   /** Phần thời hạn còn lại, 0..1, và số giây tròn. */
   timeRatio: number;
   seconds: number;
-  /** Linh thú: máu đã mất. Rương: phần đã giữ. 0..1. */
+  /** Linh thú: máu đã mất. Rương, tế đàn: phần đã giữ. Nhiệm vụ: phần đã đạt. 0..1. */
   progress: number;
+  /** Số đếm cạnh tên, như "12/30". Rỗng là không hiện. */
+  tally: string;
 }
 
 /** Góc lệch thử thêm khi linh thú bị dồn vào tường, radian. */
@@ -47,15 +55,24 @@ const DODGE_ANGLES = [0, 0.7, -0.7, 1.4, -1.4, 2.2, -2.2] as const;
 /** Bước dò phía trước để biết có đụng tường hoặc cột không. */
 const PROBE = 1.2;
 const BURST_COLOR = 0xffd257;
+/** Độ mịn của các mốc được xét khi xếp lịch, theo phần thời gian màn. */
+const PLAN_STEP = 0.005;
 
 export class EncounterSystem implements GameSystem {
   readonly group = new THREE.Group();
   /** Bài chơi thử và máy so vết tắt đi, để không lẫn vào tình huống đang đo. */
   isEnabled = true;
-  readonly status: EncounterStatus = { timeRatio: 1, seconds: 0, progress: 0 };
+  readonly status: EncounterStatus = { timeRatio: 1, seconds: 0, progress: 0, tally: '' };
 
   private readonly beast = new TreasureBeast();
-  private readonly ring = new SealedRing();
+  private readonly ring = new SealedRing(CHEST_LOOK);
+  private readonly altar = new SealedRing(ALTAR_LOOK);
+  private kills = 0;
+  /** Số con phải hạ của nhiệm vụ đang chạy. */
+  private goal = 0;
+  private hasAltar = false;
+  /** Số giây liền đang ở ngoài vòng tế đàn. */
+  private away = 0;
   private readonly probe = new THREE.Vector3();
   private readonly spot = new THREE.Vector3();
   /** Các sự kiện còn chờ, theo thứ tự ra. Null là ván này chưa xếp lịch. */
@@ -66,24 +83,40 @@ export class EncounterSystem implements GameSystem {
   private facing: 1 | -1 = 1;
 
   constructor(private readonly context: EncounterContext) {
-    this.group.add(this.beast.group, this.ring.group);
+    this.group.add(this.beast.group, this.ring.group, this.altar.group);
     context.combat.addTarget(this.beast);
     // Trận boss là phần riêng: bỏ sự kiện đang chạy và mọi sự kiện còn chờ.
     context.events.on('boss:due', () => {
       this.plan = [];
       this.clear();
     });
+    context.events.on('enemy:killed', () => {
+      if (this.active && ENCOUNTERS[this.active].kind === 'slay') this.kills++;
+    });
   }
 
-  /** Chỗ của sự kiện đang chạy, để vẽ mũi tên chỉ hướng. Null là không có. */
+  /** Có sự kiện hoặc nhiệm vụ đang chạy. */
+  get isActive(): boolean {
+    return this.active !== null;
+  }
+
+  /** Người chơi vừa mất máu vì một đòn. */
+  countHit(): void {
+    if (this.active && ENCOUNTERS[this.active].kind === 'unscathed') this.finish(false);
+  }
+
+  /** Chỗ của sự kiện đang chạy, để vẽ mũi tên chỉ hướng. Null là không có chỗ nào để đi tới. */
   get target(): THREE.Vector3 | null {
     if (!this.active) return null;
-    return this.active === 'treasureBeast' ? this.beast.position : this.spot;
+    const { kind } = ENCOUNTERS[this.active];
+    if (kind === 'flee') return this.beast.position;
+    return kind === 'hold' || kind === 'offer' ? this.spot : null;
   }
 
   /** Phát lại sự kiện đang chạy, để UI vừa remount thấy được. */
   emitState(): void {
-    this.context.bus.emit('encounter:change', this.active ? { id: this.active, state: 'active' } : null);
+    this.context.bus.emit('encounter:change', this.active ? { id: this.active, state: 'active', goal: this.goal } : null);
+    this.context.bus.emit('altar:change', { isTaken: this.hasAltar });
   }
 
   /** Cho ra ngay một sự kiện, dùng ở Phòng thử. */
@@ -95,6 +128,11 @@ export class EncounterSystem implements GameSystem {
   reset(): void {
     this.plan = null;
     this.clear();
+    // Sức mạnh đổi ở Tế đàn chỉ kéo dài tới hết ván.
+    this.context.stats.set('altar', []);
+    this.context.player.refreshModifiers();
+    this.hasAltar = false;
+    this.context.bus.emit('altar:change', { isTaken: false });
   }
 
   dispose(): void {
@@ -114,31 +152,55 @@ export class EncounterSystem implements GameSystem {
     const encounter = ENCOUNTERS[this.active];
     this.status.timeRatio = Math.max(0, 1 - this.time / encounter.seconds);
     this.status.seconds = Math.ceil(Math.max(0, encounter.seconds - this.time));
-    if (encounter.kind === 'flee') this.updateBeast(dt, encounter, billboard);
-    else this.updateRing(dt, encounter, billboard);
-    if (this.active && this.time >= encounter.seconds) this.finish(false);
+    const isOver = this.time >= encounter.seconds;
+    switch (encounter.kind) {
+      case 'flee':
+        this.updateBeast(dt, encounter, billboard);
+        break;
+      case 'hold':
+        this.updateRing(dt, encounter, billboard);
+        break;
+      case 'offer':
+        this.updateAltar(dt, encounter, billboard);
+        break;
+      case 'slay':
+        this.status.progress = Math.min(1, this.kills / this.goal);
+        this.status.tally = `${Math.min(this.kills, this.goal)}/${this.goal}`;
+        if (this.kills >= this.goal) this.reward(encounter.stonesPerMinute);
+        break;
+      case 'unscathed':
+        this.status.progress = Math.min(1, this.time / encounter.seconds);
+        if (isOver) this.reward(encounter.stonesPerMinute);
+        break;
+    }
+    if (this.active && isOver) this.finish(false);
   }
 
   private begin(id: EncounterId): void {
     const { player, vfx, difficulty, bus, playSound } = this.context;
     const encounter = ENCOUNTERS[id];
     this.active = id;
-    this.time = this.held = 0;
+    this.time = this.held = this.kills = this.away = 0;
     this.status.timeRatio = 1;
     this.status.seconds = encounter.seconds;
     this.status.progress = 0;
-    // Vòng giữ rộng thì đặt xa hơn, để rương không hiện ra ngay dưới chân người chơi. Trục z bị ép còn 0,7.
-    if (encounter.kind === 'flee') this.pickSpot(player.position, encounter.radius, ENCOUNTER_PLAN.distance, ENCOUNTER_PLAN.distance * 0.6);
-    else this.pickSpot(player.position, 1, Math.max(ENCOUNTER_PLAN.distance, encounter.radius / 0.7 + 0.5), encounter.radius + 0.3);
+    this.goal = encounter.kind !== 'slay' ? 0 : difficulty.progress >= 0.5 ? encounter.lateKills : encounter.kills;
+    this.status.tally = encounter.kind === 'slay' ? `0/${this.goal}` : '';
+    // Vòng giữ rộng thì đặt xa hơn, để vật không hiện ra ngay dưới chân người chơi. Trục z bị ép còn 0,7.
     if (encounter.kind === 'flee') {
+      this.pickSpot(player.position, encounter.radius, ENCOUNTER_PLAN.distance, ENCOUNTER_PLAN.distance * 0.6);
       this.beast.spawn(this.spot.x, this.spot.z, encounter.hp * difficulty.scaleFor('elite').hp, encounter.radius);
       this.facing = this.spot.x >= player.position.x ? 1 : -1;
+    } else if (encounter.kind === 'hold' || encounter.kind === 'offer') {
+      this.pickSpot(player.position, 1, Math.max(ENCOUNTER_PLAN.distance, encounter.radius / 0.7 + 0.5), encounter.radius + 0.3);
+      (encounter.kind === 'hold' ? this.ring : this.altar).show(this.spot.x, this.spot.z, encounter.radius);
     } else {
-      this.ring.show(this.spot.x, this.spot.z, encounter.radius);
+      // Nhiệm vụ không có chỗ trên sân, chỉ cần một chỗ cho tia lửa báo bắt đầu.
+      this.spot.copy(player.position);
     }
     vfx.sparkBurst(this.spot.x, 0.8, this.spot.z, 0, 24, BURST_COLOR);
     playSound('warning');
-    bus.emit('encounter:change', { id, state: 'active' });
+    bus.emit('encounter:change', { id, state: 'active', goal: this.goal });
   }
 
   /** Một chỗ trống trên sân, cách người chơi chừng `distance`, ưu tiên còn xa ít nhất `atLeast` sau khi tường đẩy vào. */
@@ -187,19 +249,47 @@ export class EncounterSystem implements GameSystem {
   }
 
   private updateRing(dt: number, { hold, radius, stonesPerMinute }: HoldEncounter, billboard: THREE.Quaternion): void {
-    const { player: { position: player }, arena, vfx, addStones, stageMinutes } = this.context;
-    // Rào trận pháp khép lại thì rương vào theo.
-    arena.clampInside(this.spot, 1);
-    this.ring.group.position.set(this.spot.x, 0, this.spot.z);
-    const isInside = Math.hypot(player.x - this.spot.x, player.z - this.spot.z) <= radius;
+    const isInside = this.isInside(radius);
     if (isInside) this.held += dt;
     const ratio = Math.min(1, this.held / hold);
     this.status.progress = ratio;
     this.ring.draw(dt, ratio, isInside, billboard);
     if (ratio < 1) return;
+    this.context.vfx.sparkBurst(this.spot.x, 0.8, this.spot.z, 0, 40, BURST_COLOR);
+    this.reward(stonesPerMinute);
+  }
+
+  private updateAltar(dt: number, { hold, grace, radius, hpCost, damageGain }: OfferEncounter, billboard: THREE.Quaternion): void {
+    const { stats, player, vfx } = this.context;
+    const isInside = this.isInside(radius);
+    this.away = isInside ? 0 : this.away + dt;
+    if (isInside) this.held += dt;
+    else if (this.away > grace) this.held = 0;
+    const ratio = Math.min(1, this.held / hold);
+    this.status.progress = ratio;
+    this.altar.draw(dt, ratio, isInside, billboard);
+    if (ratio < 1) return;
+    stats.set('altar', [{ stat: 'damage', add: damageGain, from: 'altar' }, { stat: 'maxHp', multiply: 1 - hpCost, from: 'altar' }]);
+    player.refreshModifiers();
+    this.hasAltar = true;
+    this.context.bus.emit('altar:change', { isTaken: true });
+    vfx.sparkBurst(this.spot.x, 0.8, this.spot.z, 0, 40, ALTAR_LOOK.ring);
+    this.finish(true);
+  }
+
+  private isInside(radius: number): boolean {
+    const { player: { position }, arena } = this.context;
+    // Rào trận pháp khép lại thì vật vào theo.
+    arena.clampInside(this.spot, 1);
+    const view = this.active === 'altar' ? this.altar : this.ring;
+    view.group.position.set(this.spot.x, 0, this.spot.z);
+    return Math.hypot(position.x - this.spot.x, position.z - this.spot.z) <= radius;
+  }
+
+  private reward(stonesPerMinute: number): void {
+    const { addStones, stageMinutes } = this.context;
     const stones = Math.round(stonesPerMinute * stageMinutes());
     addStones(stones);
-    vfx.sparkBurst(this.spot.x, 0.8, this.spot.z, 0, 40, BURST_COLOR);
     this.finish(true, stones);
   }
 
@@ -223,29 +313,46 @@ export class EncounterSystem implements GameSystem {
     this.active = null;
     this.beast.hide();
     this.ring.hide();
+    this.altar.hide();
   }
 
   /**
-   * Mỗi sự kiện một lần, tránh mốc tinh anh và Cơ Duyên. Xếp từ sự kiện có `from` muộn nhất, sự kiện sau đó phải ra trước nó.
-   * Mốc muộn nhất còn chừa đủ thời hạn trước boss. Không tìm được mốc thì bỏ sự kiện đó.
+   * Bốc sự kiện và nhiệm vụ của ván, rồi chọn mốc cho từng cái, từ cái có `from` muộn nhất: tránh tinh anh và Cơ Duyên, cách nhau ít nhất `apart`,
+   * cái có `from` muộn hơn thì ra sau, mốc muộn nhất còn chừa đủ thời hạn trước boss. Không xếp nổi thì bớt một cái.
    */
   private makePlan(): { at: number; id: EncounterId }[] {
-    const { from, to, apart, clearance } = ENCOUNTER_PLAN;
+    const { from, to, apart, clearance, events, missions, chance } = ENCOUNTER_PLAN;
     const busy = [...this.context.difficulty.champions.map(({ at }) => at), ...CO_DUYEN.at];
     const stageSeconds = this.context.stageMinutes() * 60;
+    const draw = (ids: readonly EncounterId[], count: number): EncounterId[] => {
+      const pool = [...ids];
+      const picked: EncounterId[] = [];
+      while (picked.length < count && pool.length > 0) picked.push(...pool.splice(Math.floor(Math.random() * pool.length), 1));
+      return picked;
+    };
     const earliest = (id: EncounterId): number => ENCOUNTERS[id].from ?? from;
-    const ids = [...ENCOUNTER_IDS].sort((a, b) => earliest(b) - earliest(a) || Math.random() - 0.5);
-    const plan: { at: number; id: EncounterId }[] = [];
-    for (const id of ids) {
-      const low = earliest(id);
-      const high = Math.min(to, 1 - ENCOUNTERS[id].seconds / stageSeconds, plan.length ? plan[0].at - apart : to);
-      for (let attempt = 0; attempt < 200 && high >= low; attempt++) {
-        const at = low + Math.random() * (high - low);
-        if (busy.some((other) => Math.abs(other - at) < clearance)) continue;
-        plan.unshift({ at, id });
-        break;
+    const ids = [...draw(ENCOUNTER_IDS.filter((id) => !MISSION_IDS.includes(id)), events), ...draw(MISSION_IDS, missions)].filter(() => Math.random() < chance);
+    // Khe trống giữa tinh anh và Cơ Duyên rất hẹp, nên chọn thẳng trong các mốc còn trống thay vì bốc mù rồi loại.
+    const free: number[] = [];
+    for (let step = 0; from + step * PLAN_STEP <= to; step++) {
+      const at = from + step * PLAN_STEP;
+      if (!busy.some((other) => Math.abs(other - at) < clearance)) free.push(at);
+    }
+    ids.sort((a, b) => earliest(b) - earliest(a) || Math.random() - 0.5);
+    for (; ids.length > 0; ids.pop()) {
+      for (let attempt = 0; attempt < 50; attempt++) {
+        const plan: { at: number; id: EncounterId }[] = [];
+        for (const id of ids) {
+          const low = earliest(id);
+          const high = Math.min(to, 1 - ENCOUNTERS[id].seconds / stageSeconds);
+          const options = free.filter((at) => at >= low && at <= high
+            && plan.every((other) => Math.abs(other.at - at) >= apart && (earliest(other.id) <= low || at < other.at)));
+          if (options.length === 0) break;
+          plan.push({ id, at: options[Math.floor(Math.random() * options.length)] });
+        }
+        if (plan.length === ids.length) return plan.sort((a, b) => a.at - b.at);
       }
     }
-    return plan;
+    return [];
   }
 }

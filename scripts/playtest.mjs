@@ -6072,7 +6072,51 @@ test('Thiên Nghịch Châu: ngã lần đầu được quay ngược, có giá 
   assert.deepEqual(await look(page, () => [engine.run.outcome, engine.run.summary.usedPearl, engine.run.summary.stones.earned]), ['GAME_OVER', false, 100]);
 });
 
-test('Sự kiện giữa trận: linh thú và rương phong ấn ra theo lịch, thưởng đúng', async (page) => {
+test('Sự kiện giữa trận: tế đàn và hai nhiệm vụ', async (page) => {
+  await start(page);
+  await page.evaluate(() => { engine.player.isImmortal = true; engine.spawner.setEnabled(false); engine.encounters.isEnabled = false; });
+  const run = await page.evaluate(async () => {
+    const { ENEMIES } = await import('/src/data/enemies.ts');
+    const { encounters, player, run, stats, events, combat } = engine;
+    const frame = { isRunning: true, billboard: engine.view.camera.quaternion };
+    const tick = (seconds) => { for (let i = 0; i < seconds * 60; i++) encounters.update(1 / 60, frame); };
+    // Tế đàn: rời quá 1 giây thì đếm lại, đủ 3 giây thì đổi máu lấy sát thương.
+    const maxHp = player.maxHp;
+    const damage = stats.damage;
+    encounters.force('altar');
+    const spot = encounters.target.clone();
+    player.position.copy(spot);
+    tick(2);
+    player.position.set(spot.x + 5, 0, spot.z);
+    tick(1.5);
+    player.position.copy(spot);
+    tick(2);
+    const early = player.maxHp === maxHp;
+    tick(1.2);
+    const offer = { early, maxHp: player.maxHp / maxHp, damage: Math.round((stats.damage - damage) * 100) };
+    // Nhiệm vụ hạ quái.
+    let stones = run.earned;
+    encounters.force('slayer');
+    for (let i = 0; i < 20; i++) events.emit('enemy:killed', { position: player.position, definition: ENEMIES.yeu_lang, championId: null, isBoss: false });
+    encounters.update(1 / 60, frame);
+    const slain = run.earned - stones;
+    // Giữ mình: trúng đòn thì hỏng, giữ đủ thì được thưởng.
+    stones = run.earned;
+    encounters.force('unscathed');
+    encounters.countHit();
+    const failed = !encounters.isActive && run.earned === stones;
+    encounters.force('unscathed');
+    tick(21);
+    const kept = run.earned - stones;
+    encounters.reset();
+    return { offer, slain: slain > 0, failed, kept: kept > 0, restored: player.maxHp === maxHp && stats.damage === damage };
+  });
+  assert.deepEqual(run, {
+    offer: { early: true, maxHp: 0.75, damage: 20 }, slain: true, failed: true, kept: true, restored: true,
+  });
+});
+
+test('Sự kiện giữa trận: ra theo lịch, linh thú và rương thưởng đúng', async (page) => {
   await start(page);
   await page.evaluate(() => { engine.player.isImmortal = true; engine.spawner.setEnabled(false); engine.encounters.isEnabled = true; });
   const run = await page.evaluate(() => {
@@ -6081,8 +6125,17 @@ test('Sự kiện giữa trận: linh thú và rương phong ấn ra theo lịch
     bus.on('encounter:change', (next) => { if (next) events.push(`${next.id}:${next.state}`); });
     const frame = { isRunning: true, billboard: engine.view.camera.quaternion };
     encounters.update(1 / 60, frame);
-    const plan = encounters.plan.map(({ id }) => id);
-    const isChestLate = encounters.plan[1].at >= 0.5;
+    // Lịch: tối đa hai sự kiện và một nhiệm vụ, mỗi suất 30%. Xếp nhiều lần vì bốc ngẫu nhiên.
+    const plans = Array.from({ length: 600 }, () => encounters.makePlan());
+    const isPlanSound = plans.every((list) => list.length <= 3
+      && new Set(list.map(({ id }) => id)).size === list.length
+      && list.filter(({ id }) => id === 'slayer' || id === 'unscathed').length <= 1
+      && list.every(({ at, id }, i) => at >= (id === 'sealedChest' ? 0.5 : 0.15) && (i === 0 || at > list[i - 1].at)));
+    // Trung bình 3 x 30% = 0,9 lần mỗi trận, khoảng một phần ba số trận không có gì.
+    const average = plans.reduce((sum, list) => sum + list.length, 0) / plans.length;
+    const empty = plans.filter((list) => list.length === 0).length / plans.length;
+    const isRare = average > 0.7 && average < 1.1 && empty > 0.25 && empty < 0.45;
+    encounters.plan = [];
     const early = encounters.target;
     // Linh thú: ra đúng mốc, chạy ra xa, hạ thì rơi rương.
     encounters.force('treasureBeast');
@@ -6109,10 +6162,10 @@ test('Sự kiện giữa trận: linh thú và rương phong ấn ra theo lịch
     // Hết giờ mà chưa hạ thì linh thú trốn mất.
     encounters.force('treasureBeast');
     for (let i = 0; i < 41 * 60; i++) encounters.update(1 / 60, frame);
-    return { isChestLate, plan, early, fled, isFound, dropped, outside, reward, events };
+    return { isPlanSound, isRare, early, fled, isFound, dropped, outside, reward, events };
   });
   assert.deepEqual(run, {
-    isChestLate: true, plan: ['treasureBeast', 'sealedChest'], early: null, fled: true, isFound: true, dropped: 1, outside: 0, reward: run.reward,
+    isPlanSound: true, isRare: true, early: null, fled: true, isFound: true, dropped: 1, outside: 0, reward: run.reward,
     events: ['treasureBeast:active', 'treasureBeast:done', 'sealedChest:active', 'sealedChest:done', 'treasureBeast:active', 'treasureBeast:failed'],
   });
   assert.ok(run.reward > 0, `thưởng ${run.reward}`);

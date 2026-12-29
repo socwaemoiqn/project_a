@@ -2,10 +2,11 @@
  * @file HUD ở giữa mép dưới: cầu máu, cầu linh lực, cấp độ, thanh XP, ô kỹ năng đặc biệt, ô kỹ năng thường và ô thẻ chờ (phím F).
  * Chỉ hiện trên máy có chuột; cảm ứng dùng `ActionPad` và `ProgressHUD`. Phím chiêu đổi ở `InputManager` thì sửa cả `listSlots`.
  * Ô Q ghi phần sát thương cộng thêm của Bất Khuất Quyền theo máu đã mất. Ô E và R hiện hai chiêu người chơi mang theo, lấy từ `loadout:change`. Ô kỹ năng thường có dấu hệ ở góc trên. Rê chuột vào ô thì hiện mô tả bằng `SkillInfo`, nếu bật trong Cài đặt.
- * Cạnh cấp có dấu Thiên Nghịch Châu: sáng là còn, xám là đã dùng.
+ * Cạnh cấp có dấu Thiên Nghịch Châu: sáng là còn, xám là đã dùng. Đã đổi sức mạnh ở Tế đàn thì có nhãn tím trên cầu máu.
  */
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type SyntheticEvent } from 'react';
 import { GUARD, LOW_HP_RATIO, type PresetId } from '../data/characterConfig';
+import { ENCOUNTERS } from '../data/encounters';
 import type { Strings } from '../data/locale';
 import {
   DEFAULT_LOADOUT, SKILL_IDS, SKILL_SLOTS, SKILLS, SPECIAL_SKILL_IDS, SPECIAL_SLOT_LEVELS, type SkillId, type SlotLevels, type SpecialLoadout,
@@ -67,6 +68,7 @@ function sweep(slot: HTMLElement | null | undefined, ratio: number): void {
 export function BattleBar({ bus, input, strings }: BattleBarProps) {
   const [health, setHealth] = useState({ hp: 1, maxHp: 1 });
   const [isPoisoned, setIsPoisoned] = useState(false);
+  const [hasAltar, setHasAltar] = useState(false);
   const [progress, setProgress] = useState<EngineEvents['progress:change'] | null>(null);
   const [preset, setPreset] = useState<PresetId>('phamNhan');
   const [pearl, setPearl] = useState<EngineEvents['pearl:change']['state']>('none');
@@ -92,6 +94,7 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
       bus.on('hp:change', setHealth, replay),
       bus.on('player:poison', (event) => setIsPoisoned(event.isPoisoned), replay),
       bus.on('progress:change', setProgress, replay),
+      bus.on('altar:change', ({ isTaken }) => setHasAltar(isTaken), replay),
       bus.on('pearl:change', ({ state }) => setPearl(state), replay),
       bus.on('preset:change', (event) => setPreset(event.preset), replay),
       bus.on('loadout:change', setKit, replay),
@@ -163,6 +166,7 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
         <div className="orb-glass">
           <div className="orb-fill" style={{ transform: `translateY(${(1 - health.hp / health.maxHp) * 100}%)` }} />
         </div>
+        {hasAltar && <AltarMark strings={strings} />}
         <span className="orb-text"><small>{strings.hp}</small>{Math.ceil(health.hp)}/{health.maxHp}</span>
       </div>
 
@@ -272,6 +276,20 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
         </div>
       )}
     </section>
+  );
+}
+
+/** Nhãn trên cầu máu nhắc rằng máu tối đa đã đổi lấy sát thương. */
+function AltarMark({ strings }: { strings: Strings }) {
+  const altar = ENCOUNTERS.altar;
+  if (altar.kind !== 'offer') return null;
+  const gain = Math.round(altar.damageGain * 100);
+  const label = `${strings.encounters.altar.name}: -${Math.round(altar.hpCost * 100)}% ${strings.hp}, +${gain}%`;
+  return (
+    <p className="orb-altar" role="status" aria-label={label} title={label}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3 3 4 5 4 7a4 4 0 01-8 0c0-2 1-4 4-7zM4 15h16l-2 3h-3l1 4H8l1-4H6z" /></svg>
+      +{gain}%
+    </p>
   );
 }
 

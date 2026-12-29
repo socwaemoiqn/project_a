@@ -271,6 +271,8 @@ export class SandboxEngine {
       onHit: (result, hit, damage) => {
         this.actions.hit(result, hit, damage);
         this.duel.count(result);
+        // Đỡ được và độc ngấm không tính là trúng đòn.
+        if ((result === 'HIT' || result === 'CRUSHED') && !hit.isLingering) this.encounters.countHit();
       },
       // Số 0 nhạt ngay trên người là dấu vừa né được.
       onDodge: () => this.numbers.spawn(this.player.position.x, 1.9, this.player.position.z + 0.3, 0, 0x9fe8ff),
@@ -466,6 +468,7 @@ export class SandboxEngine {
     this.encounters = new EncounterSystem({
       bus, events, player, arena, vfx, difficulty,
       combat: this.combat,
+      stats: this.statSheet,
       isEligible: () => this.run.hasEncounters,
       dropChest: (x, z) => this.chests.drop(x, z),
       addStones: (amount) => this.run.addStones(amount),
@@ -1211,7 +1214,7 @@ export class SandboxEngine {
       isGuardBroken: this.player.isGuardBroken,
     });
     this.bus.emit('indicators', this.offscreen.update(this.enemies, this.chests.active, this.player.position, this.view.camera, this.view.fog.far, this.encounters.target));
-    if (this.encounters.target) this.bus.emit('encounter:tick', this.encounters.status);
+    if (this.encounters.isActive) this.bus.emit('encounter:tick', this.encounters.status);
     this.telemetryTime = 0;
     this.telemetryFrames = 0;
   }

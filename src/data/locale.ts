@@ -732,6 +732,9 @@ const vi: Strings = {
   encounters: {
     treasureBeast: { name: 'Linh thú ôm bảo vật', rule: 'Hạ nó trước khi nó trốn mất', done: 'Bảo vật rơi ra, mau nhặt rương', failed: 'Linh thú đã trốn mất' },
     sealedChest: { name: 'Rương phong ấn', rule: 'Đứng trong vòng để phá phong ấn', done: 'Phá được phong ấn', failed: 'Phong ấn khép lại' },
+    altar: { name: 'Tế đàn', rule: 'Đứng trong vòng {hold} giây: mất {hp}% máu tối đa, thêm {damage}% sát thương tới hết trận', done: 'Đã hiến tế, sức mạnh theo bạn tới hết trận', failed: 'Tế đàn đã tắt' },
+    slayer: { name: 'Nhiệm vụ: Trừ yêu', rule: 'Hạ {kills} yêu ma trong {seconds} giây', done: 'Hoàn thành nhiệm vụ', failed: 'Chưa kịp hạ đủ' },
+    unscathed: { name: 'Nhiệm vụ: Giữ mình', rule: 'Không trúng đòn trong {seconds} giây. Đỡ được thì không tính', done: 'Hoàn thành nhiệm vụ', failed: 'Đã trúng đòn' },
   },
   reactions: {
     toxicBlast: 'Từ {stacks} tầng độc gặp Hỏa: nổ, gây ngay {seconds} giây độc lên cả đám.',
@@ -1270,6 +1273,9 @@ const en: Strings = {
   encounters: {
     treasureBeast: { name: 'Treasure beast', rule: 'Kill it before it gets away', done: 'It dropped the treasure, grab the chest', failed: 'The beast got away' },
     sealedChest: { name: 'Sealed chest', rule: 'Stand in the circle to break the seal', done: 'Seal broken', failed: 'The seal closed again' },
+    altar: { name: 'Blood altar', rule: 'Stand for {hold} s: lose {hp}% max HP, gain {damage}% damage until the run ends', done: 'Offering taken, the power stays with you', failed: 'The altar went dark' },
+    slayer: { name: 'Task: Cull', rule: 'Kill {kills} fiends within {seconds} s', done: 'Task complete', failed: 'Not enough in time' },
+    unscathed: { name: 'Task: Unscathed', rule: 'Take no hits for {seconds} s. Blocked hits do not count', done: 'Task complete', failed: 'You were hit' },
   },
   reactions: {
     toxicBlast: '{stacks}+ poison stacks meet Fire: explodes for {seconds} s of poison to all nearby.',
