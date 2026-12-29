@@ -4,6 +4,13 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.157.5 - 2026-12-30 00:55 - Sửa lỗi Thử thách
+
+- [Sửa lỗi] Đột phá lại để nâng phẩm Trúc Cơ không còn báo đạt thử thách lần nữa.
+- [Tính năng] Vào thôn có bảng "Đã nhận" liệt kê thưởng thử thách được trao lúc mở ô lưu, hiện một lần.
+- [Cân bằng] Ở Rừng gần thôn bậc Thường, ván dùng Thiên Nghịch Châu chỉ được tối đa 2 sao; sao đã lưu giữ nguyên.
+- [Save] Ô lưu đã nhận thưởng thử thách ở bản 0.156.0 cũng thấy bảng "Đã nhận" một lần.
+
 ## 0.157.4 - 2026-12-30 00:14 - Chỉnh thẻ mới sau khi soát lại
 
 - [Sửa lỗi] Chiêu Q bị ngắt không còn gọi mưa kiếm.

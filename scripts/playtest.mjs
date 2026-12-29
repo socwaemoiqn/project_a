@@ -334,18 +334,22 @@ test('đột phá: đủ điều kiện thì trừ đúng một gốc và một 
     const save = engine.saves.loadSlot(0);
     return { foundation: save.foundation, herbs: save.herbs, pills: save.foundationPills };
   });
-  const breakThrough = async () => {
+  const breakThrough = async (notices = 0) => {
     await page.evaluate(() => engine.player.position.set(-10.8, 0, -9));
     await page.waitForSelector('.village-talk');
     await page.keyboard.press('f');
     await page.getByRole('button', { name: 'Đột phá', exact: true }).click();
     await page.getByRole('button', { name: 'Đột phá ngay' }).click();
     await page.getByRole('button', { name: 'Bỏ qua' }).click();
+    // Chỉ lần đột phá vừa đạt thử thách mới báo.
+    await page.waitForSelector('.foundation-done');
+    assert.equal(await page.locator('.challenge-earned li').count(), notices);
     await page.getByRole('button', { name: 'Tiếp tục tu luyện' }).click();
     await page.waitForFunction(() => !document.querySelector('dialog[open]'));
   };
   await give({ cultivation: 26, perksSeen: ['reroll', 'startCard', 'magnet'], tamMa: 'dia', foundationPills: 1, herbs: { pham: 1, linh: 0, thuong: 1, tien: 1 } });
-  await breakThrough();
+  // Ô này cũng đủ điều kiện thử thách Tâm ma mà chưa trao, nên lần này báo cả hai.
+  await breakThrough(2);
   assert.deepEqual(await read(), { foundation: 'dia', herbs: { pham: 1, linh: 0, thuong: 0, tien: 1 }, pills: 0 });
   assert.ok(await page.evaluate(() => engine.statSheet.listModifiers().some(({ from }) => from === 'foundation')));
   // Lệnh thừa khi chưa đủ điều kiện không được trừ gì.
@@ -4312,7 +4316,7 @@ test('ải ngắn: ô lưu cũ đã mở Hậu sơn hoặc Cổ Đàm thì vẫn
   assert.deepEqual(await stagesOf(3, ['stage:rung_thon']), ['rung_thon', 'duong_nui', 'stage_1']);
   assert.deepEqual(await stagesOf(3, ['stage:rung_thon', 'stage:stage_1']), ['rung_thon', 'duong_nui', 'stage_1', 'khe_linh_mach', 'co_dam']);
   await startStage(page, 'rung_thon'); // Ghi lại ô lưu ở phiên bản mới.
-  assert.equal((await saved(page, 'slot-1')).version, 6);
+  assert.equal((await saved(page, 'slot-1')).version, 7);
   assert.deepEqual(await stagesOf(4, ['stage:rung_thon']), ['rung_thon', 'duong_nui']);
   // Ô của bản ải ngắn đầu tiên: đã thắng Đường núi thì Lối vào hậu sơn vẫn mở.
   assert.deepEqual(await stagesOf(4, ['stage:rung_thon', 'stage:duong_nui']), ['rung_thon', 'duong_nui', 'khao_hach', 'loi_hau_son']);
@@ -6520,6 +6524,11 @@ test('thử thách: ô lưu cũ được công nhận đúng một lần, trận
   assert.deepEqual(await challengeState(page), first);
   await enterVillage(page);
   await page.waitForSelector('.loading-screen', { state: 'detached' });
+  // Thưởng trao lúc mở ô được báo một lần ở thôn.
+  assert.equal(await page.locator('.challenge-claimed li').count(), 5);
+  await page.getByRole('button', { name: 'Đã hiểu' }).click();
+  await page.waitForSelector('.challenge-claimed', { state: 'detached' });
+  assert.deepEqual((await saved(page, 'slot-1')).data.unseenChallenges, []);
   await page.click('.village-character');
   await page.getByRole('tab', { name: 'Thử thách' }).click();
   assert.equal(await page.locator('.challenge-card').count(), 10);
@@ -6529,6 +6538,23 @@ test('thử thách: ô lưu cũ được công nhận đúng một lần, trận
   await page.getByRole('tab', { name: 'Skin' }).click();
   await page.click('[data-skin="bachBao"]');
   assert.equal(await page.locator('.stage-panel .stage-enter').getAttribute('aria-disabled'), 'false');
+});
+
+test('thử thách: Rừng gần thôn thắng có dùng châu chỉ được hai sao, thắng sạch mới ba sao', async (page) => {
+  const win = async (usePearl) => {
+    await startStage(page, 'rung_thon');
+    const stars = await page.evaluate((pearl) => {
+      if (pearl) engine.run.pearlState = 'used';
+      engine.run.finish('VICTORY');
+      const { earned } = engine.run.summary.stars;
+      engine.run.advanceEnding(10);
+      return earned;
+    }, usePearl);
+    await page.evaluate(() => engine.bus.emit('cmd:menu', {}));
+    return stars;
+  };
+  assert.equal(await win(true), 2);
+  assert.equal(await win(false), 3);
 });
 
 test('thử thách: thắng Hậu sơn không lướt, ít trúng đòn, hai kỹ năng thì được báo ở tổng kết; có lướt hoặc dùng Debug thì không', async (page) => {

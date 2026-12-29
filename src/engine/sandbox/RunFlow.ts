@@ -168,7 +168,7 @@ export class RunFlow {
     this.openedStages = openedStages;
     this.grantedSkills = grantedSkills;
     // Ô lưu cũ có thể đã đủ điều kiện của vài thử thách từ trước khi có chúng.
-    this.claim();
+    this.claim(null, true);
     this.newChallenges = [];
     this.newlyUnlocked = [];
     this.applyLoadout();
@@ -719,7 +719,7 @@ export class RunFlow {
   refreshSlot(): void {
     if (!this.canPrepare) return;
     const { saves, player } = this.context;
-    this.claim();
+    this.claim(null, true);
     ({ milestones: this.milestones, openedStages: this.openedStages, grantedSkills: this.grantedSkills } = loadChoice(saves));
     // Trainer vừa khoá lại skin đang mặc thì về skin gốc.
     if (!isSkinOpen(player.preset.id, saves.loadSlot(saves.activeSlot)?.skins ?? [])) this.changePreset(DEFAULT_PRESET);
@@ -738,7 +738,7 @@ export class RunFlow {
 
   /** Đưa lựa chọn của ô đang dùng ra màn hình bắt đầu. */
   private openSlot(): void {
-    this.claim();
+    this.claim(null, true);
     const { preset, stage, loadout, skills, milestones, openedStages, grantedSkills } = loadChoice(this.context.saves);
     this.currentStage = stage;
     this.chosenSkills = skills;
@@ -771,18 +771,18 @@ export class RunFlow {
 
   /**
    * Đột phá Trúc Cơ ở đài bế quan. Trừ đồ và ghi phẩm trước, cảnh đột phá chỉ diễn sau đó nên tải lại giữa chừng không mất gì.
-   * @returns phẩm vừa đạt, null nếu chưa đủ điều kiện
+   * @returns phẩm vừa đạt cùng thử thách vừa trao, null nếu chưa đủ điều kiện
    */
-  breakthrough(): FoundationGrade | null {
+  breakthrough(): { grade: FoundationGrade; challenges: readonly ChallengeId[] } | null {
     const { saves } = this.context;
     if (this.currentPhase !== 'VILLAGE') return null;
     const deal = foundationDeal(saves.loadSlot(saves.activeSlot));
     const result = deal && saves.transact(saves.activeSlot, deal);
-    if (!result?.isDone) return null;
-    this.claim();
+    if (!result?.isDone || !result.save.foundation) return null;
+    const challenges = this.claim();
     this.applyCultivation();
     this.emitSave();
-    return result.save.foundation;
+    return { grade: result.save.foundation, challenges };
   }
 
   /** Đưa cảnh giới và phẩm Trúc Cơ của ô đang dùng vào bảng chỉ số. */
@@ -818,18 +818,26 @@ export class RunFlow {
     this.newlyOpened.push(...listOpenStages(this.milestones, this.openedStages).filter((id) => !opened.includes(id)));
   }
 
+  markChallengesSeen(): void {
+    const { saves } = this.context;
+    saves.markChallengesSeen(saves.activeSlot);
+    this.emitSave();
+  }
+
   /**
    * Trao các thử thách vừa đủ điều kiện ở ô đang dùng, rồi đọc lại mốc để chiêu thưởng mở ngay.
    * @param run ván vừa thắng và được tính; bỏ trống thì chỉ xét những gì suy được từ ô lưu
+   * @param isUnseen trao lúc mở ô, không có bảng nào báo
    */
-  private claim(run: ChallengeRun | null = null): void {
+  private claim(run: ChallengeRun | null = null, isUnseen = false): readonly ChallengeId[] {
     const { saves } = this.context;
     const owned = listUnlocked(this.milestones, this.grantedSkills);
-    const claimed = claimChallenges(saves, saves.activeSlot, run);
-    if (claimed.length === 0) return;
+    const claimed = claimChallenges(saves, saves.activeSlot, run, isUnseen);
+    if (claimed.length === 0) return claimed;
     this.milestones = saves.loadSlot(saves.activeSlot)?.milestones ?? this.milestones;
     this.newChallenges.push(...claimed);
     this.newlyUnlocked.push(...listUnlocked(this.milestones, this.grantedSkills).filter((id) => !owned.includes(id)));
+    return claimed;
   }
 
   private setPhase(phase: FlowPhase): void {
@@ -913,10 +921,9 @@ export class RunFlow {
       // Ải có `starHp` chỉ tính máu còn lại. Ải khác: một sao thắng; hai sao không dùng châu; ba sao thêm còn hơn nửa máu.
       const { starHp } = STAGES[stage];
       const hp = player.currentHp / player.maxHp;
-      // Dùng châu ở bậc Khó, Hiểm chỉ được một sao, kể cả ải chấm sao theo máu, để thử thách không tính trận đó.
-      const count = usedPearl && (!starHp || !isNormal)
-        ? 1
-        : starHp ? 1 + starHp.filter((need) => hp > need).length : hp > STAR_HP ? 3 : 2;
+      // Dùng châu thì không bao giờ được ba sao, để thử thách không tính trận đó. Ải `starHp` ở bậc Thường còn được hai, mọi trường hợp khác một.
+      const byHp = starHp ? 1 + starHp.filter((need) => hp > need).length : hp > STAR_HP ? 3 : 2;
+      const count = !usedPearl ? byHp : starHp && isNormal ? Math.min(2, byHp) : 1;
       // Bậc kế chỉ báo mở ở lần thắng đầu của bậc này.
       if (isNormal ? isFirstWin : !before?.tierStars[tier][stage]) openedTier = nextTier(tier);
       saves.recordStars(saves.activeSlot, stage, count, tier);

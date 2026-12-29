@@ -42,7 +42,7 @@ interface StageBase {
   /** Linh Thạch thưởng thêm lần đầu thắng ải, khoảng bằng một ván thường của ải đó (ước lượng, chưa đo). Ải Luyện tập không có. */
   firstClear?: number;
   /**
-   * Phần máu phải còn (trên mức này) lúc thắng để được 2 và 3 sao. Ải có trường này không xét Thiên Nghịch Châu, dành cho ải đầu
+   * Phần máu phải còn (trên mức này) lúc thắng để được 2 và 3 sao. Ở bậc Thường, ải này không đòi bỏ châu để được 2 sao (dùng châu thì tối đa 2), dành cho ải đầu
    * vì lúc mới chơi chưa có châu. Ải không khai thì: 2 sao là không dùng châu, 3 sao thêm còn trên `STAR_HP`.
    */
   starHp?: readonly [two: number, three: number];

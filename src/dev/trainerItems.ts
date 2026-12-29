@@ -104,6 +104,7 @@ export const TRAINER_ITEMS: readonly TrainerItem[] = [
     buttons: [
       { label: 'Đạt hết (không thưởng)', deal: { apply: (draft) => { draft.milestones = [...new Set([...draft.milestones, ...CHALLENGE_IDS.map((id) => `challenge:${id}` as const)])]; } } },
       // Thử thách suy được từ ô lưu sẽ được trao lại ngay.
+      { label: 'Coi như chưa xem', deal: { apply: (draft) => { draft.unseenChallenges = CHALLENGE_IDS.filter((id) => draft.milestones.includes(`challenge:${id}`)); } } },
       { label: 'Xoá', deal: { apply: (draft) => { draft.milestones = draft.milestones.filter((id) => !id.startsWith('challenge:')); } } },
     ],
   },

@@ -5,6 +5,7 @@
  * Đừng nhầm với `TribulationSystem`, là Thiên Phạt trong trận.
  */
 import type * as THREE from 'three';
+import type { ChallengeId } from '../../data/challenges';
 import { FOUNDATION, type FoundationGrade } from '../../data/foundation';
 import { BREAKTHROUGH_SECONDS, TRIBULATION_RITE } from '../../data/story';
 import { TRIBULATION_STEP } from '../../data/tamMa';
@@ -43,6 +44,8 @@ export class TribulationRite {
   private canSkip = false;
   /** Phẩm đang ăn mừng, null là đang độ kiếp. */
   private grade: FoundationGrade | null = null;
+  /** Thử thách được trao đúng lần đột phá này. */
+  private challenges: readonly ChallengeId[] = [];
 
   constructor(private readonly context: TribulationRiteContext) {
     // Rời thôn giữa chừng, ví dụ về menu từ bảng tạm dừng, thì bỏ cảnh.
@@ -63,8 +66,10 @@ export class TribulationRite {
   }
 
   /** Cảnh mừng đột phá. Đồ đã trừ và phẩm đã ghi từ trước, nên bỏ dở cũng không mất gì. */
-  celebrate(grade: FoundationGrade): void {
-    if (!this.isActive) this.open(grade, true);
+  celebrate(grade: FoundationGrade, challenges: readonly ChallengeId[]): void {
+    if (this.isActive) return;
+    this.challenges = challenges;
+    this.open(grade, true);
   }
 
   private open(grade: FoundationGrade | null, canSkip: boolean): void {
@@ -115,7 +120,7 @@ export class TribulationRite {
     if (!this.stop()) return;
     if (grade) {
       input.setEnabled(true);
-      bus.emit('breakthrough:done', { grade });
+      bus.emit('breakthrough:done', { grade, challenges: this.challenges });
       return;
     }
     story.rememberTribulation();
