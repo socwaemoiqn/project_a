@@ -16,7 +16,7 @@ export const DRAGON_PALM = {
    * một lần trong lúc xoay, và vẫn trúng thêm được lúc rồng lao đi. `hitRadius` đo từ đầu rồng, phải đủ rộng để chạm
    * tới cả quái đang áp sát người.
    */
-  orbit: { turns: 1, radius: 2.6, speed: 11, damage: 20, hitRadius: 1.3, knockback: 5 },
+  orbit: { turns: 1, radius: 2.6, speed: 11, damage: 25, hitRadius: 1.3, knockback: 5 },
   /** Quãng bay thẳng về phía trước. Gặp mép sân thì nổ sớm hơn. */
   distance: 10,
   minDistance: 2.5,
@@ -26,8 +26,8 @@ export const DRAGON_PALM = {
   wavelength: 5.6,
   bodyLength: 7,
   /** Mỗi con quái trúng thân rồng một lần. `radius` đo từ đầu rồng. */
-  pierce: { damage: 40, radius: 0.95, knockback: 5 },
-  blast: { damage: 60, radius: 3.4, knockback: 9 },
+  pierce: { damage: 50, radius: 0.95, knockback: 5 },
+  blast: { damage: 75, radius: 3.4, knockback: 9 },
   color: 0x3ff0b8,
 } as const;
 

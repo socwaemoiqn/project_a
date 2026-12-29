@@ -68,6 +68,7 @@ export interface RunChoice {
   skills: readonly SkillId[] | null;
   milestones: readonly MilestoneId[];
   openedStages: readonly StageId[];
+  grantedSkills: readonly CollectibleId[];
 }
 
 /** Skin, màn, bộ kỹ năng và các mốc của ô đang dùng. Skin đang khoá hoặc màn còn khoá thì về mặc định. */
@@ -75,6 +76,7 @@ export function loadChoice(saves: SaveStore): RunChoice {
   const save = saves.loadSlot(saves.activeSlot);
   const milestones = save?.milestones ?? [];
   const openedStages = save?.openedStages ?? [];
+  const grantedSkills = save?.grantedSkills ?? [];
   return {
     preset: save && isSkinOpen(save.preset, save.skins) ? save.preset : DEFAULT_PRESET,
     stage: save && listOpenStages(milestones, openedStages).includes(save.stage) ? save.stage : DEFAULT_STAGE,
@@ -82,6 +84,7 @@ export function loadChoice(saves: SaveStore): RunChoice {
     skills: save?.skills ?? null,
     milestones,
     openedStages,
+    grantedSkills,
   };
 }
 
@@ -134,21 +137,23 @@ export class RunFlow {
   private earned = 0;
   private milestones: readonly MilestoneId[];
   private openedStages: readonly StageId[];
+  private grantedSkills: readonly CollectibleId[];
   /** Mở được trong ván này, để bảng tổng kết báo. */
   private newlyUnlocked: CollectibleId[] = [];
   private newlyOpened: StageId[] = [];
 
   /** Mọi thứ trong kho người chơi đã mở. */
   get unlocked(): readonly string[] {
-    return listUnlocked(this.milestones);
+    return listUnlocked(this.milestones, this.grantedSkills);
   }
 
-  constructor(private readonly context: RunFlowContext, { stage, loadout, skills, milestones, openedStages }: RunChoice) {
+  constructor(private readonly context: RunFlowContext, { stage, loadout, skills, milestones, openedStages, grantedSkills }: RunChoice) {
     this.currentStage = stage;
     this.chosenLoadout = loadout;
     this.chosenSkills = skills;
     this.milestones = milestones;
     this.openedStages = openedStages;
+    this.grantedSkills = grantedSkills;
     this.applyLoadout();
     this.applyCultivation();
     context.events.on('xp:collected', (xp) => this.addXp(xp));
@@ -348,7 +353,7 @@ export class RunFlow {
    * @param isPractice đổi bộ của ải Luyện tập, chọn được cả chiêu chưa mở và không lưu
    */
   setLoadout(loadout: SpecialLoadout, isPractice = false): void {
-    const unlocked = isPractice ? ALL_COLLECTIBLES : listUnlocked(this.milestones);
+    const unlocked = isPractice ? ALL_COLLECTIBLES : listUnlocked(this.milestones, this.grantedSkills);
     if (!this.canPrepare || fitLoadout(loadout, unlocked) !== loadout) return;
     if (isPractice) this.practice = { ...this.practice, loadout };
     else this.chosenLoadout = loadout;
@@ -359,7 +364,7 @@ export class RunFlow {
   setSkills(skills: readonly SkillId[], isPractice = false): void {
     if (!this.canPrepare) return;
     if (isPractice) this.practice = { ...this.practice, skills: fitSkills(skills, ALL_COLLECTIBLES, SKILL_IDS.length) };
-    else this.chosenSkills = fitSkills(skills, listUnlocked(this.milestones), SKILL_BAG_SIZE);
+    else this.chosenSkills = fitSkills(skills, listUnlocked(this.milestones, this.grantedSkills), SKILL_BAG_SIZE);
     this.refreshLoadout();
   }
 
@@ -635,7 +640,7 @@ export class RunFlow {
 
   emitLoadout(): void {
     const { loadout, bag, slotLevels } = this.context.upgrades;
-    this.context.bus.emit('loadout:change', { loadout, skills: bag, slotLevels, practice: this.practice, unlocked: listUnlocked(this.milestones), stages: listOpenStages(this.milestones, this.openedStages) });
+    this.context.bus.emit('loadout:change', { loadout, skills: bag, slotLevels, practice: this.practice, unlocked: listUnlocked(this.milestones, this.grantedSkills), stages: listOpenStages(this.milestones, this.openedStages) });
   }
 
   emitFlow(): void {
@@ -647,7 +652,7 @@ export class RunFlow {
   refreshSlot(): void {
     if (!this.canPrepare) return;
     const { saves, player } = this.context;
-    ({ milestones: this.milestones, openedStages: this.openedStages } = loadChoice(saves));
+    ({ milestones: this.milestones, openedStages: this.openedStages, grantedSkills: this.grantedSkills } = loadChoice(saves));
     // Trainer vừa khoá lại skin đang mặc thì về skin gốc.
     if (!isSkinOpen(player.preset.id, saves.loadSlot(saves.activeSlot)?.skins ?? [])) this.changePreset(DEFAULT_PRESET);
     this.applyCultivation();
@@ -665,12 +670,13 @@ export class RunFlow {
 
   /** Đưa lựa chọn của ô đang dùng ra màn hình bắt đầu. */
   private openSlot(): void {
-    const { preset, stage, loadout, skills, milestones, openedStages } = loadChoice(this.context.saves);
+    const { preset, stage, loadout, skills, milestones, openedStages, grantedSkills } = loadChoice(this.context.saves);
     this.currentStage = stage;
     this.chosenSkills = skills;
     this.chosenLoadout = loadout;
     this.milestones = milestones;
     this.openedStages = openedStages;
+    this.grantedSkills = grantedSkills;
     this.applyCultivation();
     this.reset(preset);
     this.refreshLoadout();
@@ -684,7 +690,7 @@ export class RunFlow {
     const { testLoadout } = this;
     const isPractice = this.isPractice || testLoadout !== null;
     const practice = testLoadout ? { loadout: testLoadout, skills: SKILL_IDS } : this.practice;
-    const unlocked = listUnlocked(this.milestones);
+    const unlocked = listUnlocked(this.milestones, this.grantedSkills);
     this.chosenLoadout = fitLoadout(this.chosenLoadout, unlocked);
     upgrades.loadout = isPractice ? practice.loadout : this.chosenLoadout;
     upgrades.bag = this.dueling ? [] : isPractice ? practice.skills : fitSkills(this.chosenSkills, unlocked, SKILL_BAG_SIZE);
@@ -729,11 +735,11 @@ export class RunFlow {
   private reach(milestone: MilestoneId): void {
     const { saves } = this.context;
     if (!this.isCounted || this.milestones.includes(milestone)) return;
-    const owned = listUnlocked(this.milestones);
+    const owned = listUnlocked(this.milestones, this.grantedSkills);
     const opened = listOpenStages(this.milestones, this.openedStages);
     this.milestones = [...this.milestones, milestone];
     saves.addMilestones(saves.activeSlot, [milestone]);
-    this.newlyUnlocked.push(...listUnlocked(this.milestones).filter((id) => !owned.includes(id)));
+    this.newlyUnlocked.push(...listUnlocked(this.milestones, this.grantedSkills).filter((id) => !owned.includes(id)));
     this.newlyOpened.push(...listOpenStages(this.milestones, this.openedStages).filter((id) => !opened.includes(id)));
   }
 

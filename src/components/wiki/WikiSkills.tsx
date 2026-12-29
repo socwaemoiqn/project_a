@@ -10,7 +10,7 @@ import { PASSIVE_IDS, PASSIVES } from '../../data/upgrades';
 import { ElementBadge, ElementEffect } from '../ElementBadge';
 import { describeMilestone } from '../milestoneText';
 import { nameOfSkill } from '../SkillInspector';
-import { describeSpecial, SPECIAL_NUMBERS } from '../specialInfo';
+import { describeSpecial, levelNote, SPECIAL_NUMBERS } from '../specialInfo';
 import { Tabs } from '../Tabs';
 import { Section } from './WikiParts';
 
@@ -70,6 +70,7 @@ function Specials({ strings }: { strings: Strings }) {
           <h4>{specialName(id, strings)}</h4>
           <ElementBadge source={id} strings={strings} />
           <p>{describeSpecial(id, strings)}</p>
+          {levelNote(id, strings) && <p>{levelNote(id, strings)}</p>}
           {id === 'slam' && <p>{strings.qSkinsNote}</p>}
           <ElementEffect source={id} strings={strings} />
           <dl>

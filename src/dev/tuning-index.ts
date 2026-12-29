@@ -134,6 +134,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Định Thân Thuật: tốc độ lan, đứng yên bao lâu, mất bao nhiêu máu, hồi chiêu', file: FREEZE, symbols: ['FREEZE_SPELL'], note: 'effects chia theo hạng quái. Đổi xong thì chạy máy chơi thử của skill balance-game.' },
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Hoán Vũ: mưa bao lâu, nhanh chậm, thêm sát thương, hồi chiêu', file: RAIN, symbols: ['RAIN_SPELL'], note: 'Hồi chiêu tính từ lúc mưa tạnh.' },
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Ô chiêu E và R mở ở cấp mấy, hai chiêu mặc định', file: SKILL_DATA, symbols: ['SPECIAL_SLOT_LEVELS', 'DEFAULT_LOADOUT', 'SLOTTED_SPECIAL_IDS', 'SPECIAL_SKILL_IDS'], note: 'Cấp tính theo ô, dù đặt chiêu nào.' },
+  { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Chiêu E, R mạnh thêm bao nhiêu mỗi cấp trong trận', file: SKILL_DATA, symbols: ['SPECIAL_LEVEL_DAMAGE'], note: 'Tính từ cấp 2, gồm cả cháy và độc do chiêu gây ra.' },
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Ở ải Luyện tập, E và R mở ở cấp mấy', file: SKILL_DATA, symbols: ['PRACTICE_SLOT_LEVELS'] },
   { group: 'Đòn chém và kỹ năng đặc biệt', goal: 'Bất Khuất Quyền: màu theo skin', file: CONFIG, symbols: perPreset('weapon.slam.color'), note: 'Hiệu ứng cộng sáng lên sàn xanh nên màu vàng phải chọn ngả cam.' },
 

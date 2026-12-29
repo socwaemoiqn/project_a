@@ -12,7 +12,7 @@ import { BOSS_WARNING_IDS, DEFAULT_SETTINGS, SAVE_SLOTS, SETTING_RANGES, type Se
 import { DEFAULT_LOADOUT, SKILL_IDS, SLOTTED_SPECIAL_IDS, type SkillId, type SpecialLoadout } from '../../data/skills';
 import { DEFAULT_STAGE, MAX_STARS, STAGE_IDS, type StageId } from '../../data/stages';
 import { STORY_FLAGS, VILLAGE_TIMES, type StoryFlag } from '../../data/story';
-import { MILESTONE_IDS, type MilestoneId } from '../../data/unlocks';
+import { MILESTONE_IDS, type CollectibleId, type MilestoneId } from '../../data/unlocks';
 import { CULTIVATION, CULTIVATION_PERK_IDS, CULTIVATION_PHASES, type CultivationPerkId } from '../../data/cultivation';
 import { bestTamMaGrade, TAM_MA_GRADES, type TamMaGrade } from '../../data/tamMa';
 import { settle, type Deal, type DealResult } from './deal';
@@ -50,6 +50,8 @@ export interface SaveData {
   milestones: readonly MilestoneId[];
   /** Ải giữ mở từ bản lưu cũ, trước khi thứ tự mở đổi. */
   openedStages: readonly StageId[];
+  /** Kỹ năng giữ mở từ bản lưu cũ, trước khi mốc mở đổi. */
+  grantedSkills: readonly CollectibleId[];
   /** Những gì đã trải qua trong cốt truyện. Ô lưu cũ chưa có thì coi như chưa bắt đầu. */
   story: readonly StoryFlag[];
   /** Linh Thạch đang có. Chỉ đổi qua `SaveStore.transact`. */
@@ -123,6 +125,16 @@ const SLOT_MIGRATIONS: readonly Migration[] = [
     const { milestones, openedStages } = data;
     if (!Array.isArray(milestones) || !milestones.includes('stage:duong_nui')) return data;
     return { ...data, openedStages: [...(Array.isArray(openedStages) ? (openedStages as unknown[]) : []), 'loi_hau_son'] };
+  },
+  // Từ 0.147.3 thưởng mở khoá chia lại theo ải. Ô đã mở kỹ năng nào theo mốc cũ thì giữ nguyên, trừ Định Thân Thuật đã cất đi.
+  (data) => {
+    const { milestones } = data;
+    if (!Array.isArray(milestones)) return data;
+    const grantedSkills = [
+      ...(milestones.includes('champion:lang_vuong') ? ['hoa_cau', 'vines'] : []),
+      ...(milestones.includes('stage:stage_1') ? ['pha_diet_cam', 'rain'] : []),
+    ];
+    return { ...data, grantedSkills };
   },
 ];
 const SETTINGS_MIGRATIONS: readonly Migration[] = [
@@ -230,6 +242,7 @@ function readSave(data: Fields): SaveData {
     skills: Array.isArray(data.skills) ? readIds(data.skills, SKILL_IDS) : null,
     milestones: readIds(data.milestones, MILESTONE_IDS),
     openedStages: readIds(data.openedStages, STAGE_IDS),
+    grantedSkills: readIds<CollectibleId>(data.grantedSkills, [...SKILL_IDS, ...SLOTTED_SPECIAL_IDS]),
     story: readIds(data.story, STORY_FLAGS),
     // Ô lưu từ trước khi có tiền và tu luyện thì bắt đầu từ 0.
     stones: Math.floor(readNumber(data.stones, 0, 0, Number.MAX_SAFE_INTEGER)),

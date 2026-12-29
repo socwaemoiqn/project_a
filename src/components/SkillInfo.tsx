@@ -11,7 +11,7 @@ import { STAT_BASE, type StatId } from '../data/stats';
 import type { EngineEvents } from '../engine/core/EventBus';
 import { ElementBadge, ElementEffect } from './ElementBadge';
 import { qTitle } from '../data/skinSkills';
-import { SPECIAL_NUMBERS, describeSpecial } from './specialInfo';
+import { SPECIAL_NUMBERS, describeSpecial, levelNote } from './specialInfo';
 import { isGain } from './UpgradeCardBody';
 
 type Progress = EngineEvents['progress:change'];
@@ -52,7 +52,7 @@ export function ActionInfo({ action, preset, values, strings, note }: ActionInfo
       strings={strings}
       note={note}
       numbers={<Numbers damage={numbers.damage} cooldown={numbers.cooldown} values={values} strings={strings} />}
-      text={describeSpecial(action, strings, preset)}
+      text={[describeSpecial(action, strings, preset), levelNote(action, strings)].filter(Boolean).join(' ')}
     />
   );
 }

@@ -17,7 +17,7 @@ Người dùng chốt ngày 2026-12-24. Dùng đúng các từ này trong code, 
 | --- | --- | --- |
 | Kỹ năng thường | Tự đánh, học và nâng khi lên cấp | `SkillId`, `SKILLS`, `skills.json` |
 | Kỹ năng tối thượng | Bản cuối của một kỹ năng thường đã đạt cấp tối đa | trường `ultimate` |
-| Kỹ năng đặc biệt, gọi tắt là chiêu | Bấm phím để tung: chiêu Q theo skin (Bất Khuất Quyền của Phàm Nhân, Hồn Phiên của Hắc Bào, Huyền Băng Kiếm của Bạch Bào), và hai chiêu mang theo (E, R) chọn từ Nhất Kiếm Trảm, Hoả Xà Thuật, Băng Trùy Thuật, Thanh Đằng Thuật, Trấn Sơn Ấn, Cửu U Trấn Hồn, Giáng Long Chưởng, Bát Hoang Lục Hợp (đang cất đi), Định Thân Thuật, Hoán Vũ | `slam` (mọi chiêu Q), `sword`, `fireSnake`, `iceSpikes`, `vines`, `mountainSeal`, `soulSeal`, `dragon`, `bagua`, `freeze`, `rain` |
+| Kỹ năng đặc biệt, gọi tắt là chiêu | Bấm phím để tung: chiêu Q theo skin (Bất Khuất Quyền của Phàm Nhân, Hồn Phiên của Hắc Bào, Huyền Băng Kiếm của Bạch Bào), và hai chiêu mang theo (E, R) chọn từ Nhất Kiếm Trảm, Hoả Xà Thuật, Băng Trùy Thuật, Thanh Đằng Thuật, Trấn Sơn Ấn, Cửu U Trấn Hồn, Giáng Long Chưởng, Bát Hoang Lục Hợp (đang cất đi), Định Thân Thuật (đang cất đi), Hoán Vũ | `slam` (mọi chiêu Q), `sword`, `fireSnake`, `iceSpikes`, `vines`, `mountainSeal`, `soulSeal`, `dragon`, `bagua`, `freeze`, `rain` |
 | Ải | Một màn chơi, chữ người chơi thấy. Không viết "map" trên UI | `StageId`, `STAGES` |
 | Linh Thạch | Tiền, nhặt từ quái, dùng để tu luyện | `stones`, `STONES` |
 | Linh Khí | Viên XP rơi từ quái | `XPOrb`, `PickupSystem` |

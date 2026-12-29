@@ -9,7 +9,7 @@ import type { PresetId } from '../data/characterConfig';
 import type { Strings } from '../data/locale';
 import { RAIN_SPELL } from '../data/rainSpell';
 import { SKIN_Q } from '../data/skinSkills';
-import type { SlottedSpecialId, SpecialSkillId } from '../data/skills';
+import { SPECIAL_LEVEL_DAMAGE, type SlottedSpecialId, type SpecialSkillId } from '../data/skills';
 import { SPELLS } from '../data/spells';
 import { SWORD_STRIKE } from '../data/swordStrike';
 import { UNYIELDING_FIST } from '../data/unyieldingFist';
@@ -52,6 +52,10 @@ const VALUES: Readonly<Record<SpecialSkillId, Readonly<Record<string, string>>>>
   mountainSeal: {},
   soulSeal: { pulses: String(SPELLS.soulSeal.pulses), damage: String(SPELLS.soulSeal.damage), blast: String(SPELLS.soulSeal.blast.damage), soul: percent(SPELLS.soulSeal.harvest.bonus), max: percent(SPELLS.soulSeal.harvest.bonus * SPELLS.soulSeal.harvest.max) },
 };
+
+/** Câu nói chiêu E, R mạnh theo cấp; chiêu Q và chiêu không có sát thương cố định thì null. */
+export const levelNote = (id: SpecialSkillId, strings: Strings): string | null =>
+  id !== 'slam' && SPECIAL_NUMBERS[id].damage !== undefined ? strings.specialLevelNote.replace('{bonus}', percent(SPECIAL_LEVEL_DAMAGE)) : null;
 
 /** Lời mô tả chiêu Q của từng kiểu. */
 const Q_TEXT = { fist: 'slamText', banner: 'honPhienText', frostSword: 'huyenBangKiemText' } as const;

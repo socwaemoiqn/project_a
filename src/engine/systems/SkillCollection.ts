@@ -9,12 +9,13 @@ import { HIDDEN, isHidden, LEGACY_UNLOCKS, SKILL_UNLOCKS, STAGE_UNLOCKS, type Co
 /** Mọi thứ trong kho, dùng ở ải Luyện tập. */
 export const ALL_COLLECTIBLES = Object.keys(SKILL_UNLOCKS) as readonly CollectibleId[];
 
-export const listUnlocked = (milestones: readonly MilestoneId[]): CollectibleId[] =>
+/** @param granted kỹ năng đã mở từ bản lưu cũ, giữ nguyên dù mốc mở đã đổi. Kỹ năng đang cất đi thì vẫn không mở. */
+export const listUnlocked = (milestones: readonly MilestoneId[], granted: readonly CollectibleId[] = []): CollectibleId[] =>
   ALL_COLLECTIBLES.filter((id) => {
     const milestone = SKILL_UNLOCKS[id];
     const legacy = LEGACY_UNLOCKS[id];
     if (milestone === HIDDEN) return false;
-    return milestone === null || milestones.includes(milestone) || (legacy !== undefined && milestones.includes(legacy));
+    return milestone === null || granted.includes(id) || milestones.includes(milestone) || (legacy !== undefined && milestones.includes(legacy));
   });
 
 /**
