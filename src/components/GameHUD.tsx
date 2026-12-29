@@ -1,5 +1,5 @@
 /**
- * @file HUD góc trên bên trái: số version, tắt tiếng, ngôn ngữ, bảng phím và chữ combo. Cảm ứng có thêm máu, linh lực và số liệu của ván.
+ * @file HUD góc trên bên trái: số version, tắt tiếng, ngôn ngữ, bảng phím, bảng nút tay cầm và chữ combo. Cảm ứng có thêm máu, linh lực và số liệu của ván.
  * Còn chứa `OptionsRow`, `LangButtons` và `keepGameFocus` dùng chung cho menu, hộp thoại và các HUD khác.
  */
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
@@ -100,6 +100,15 @@ export function GameHUD({ bus, strings, lang }: GameHUDProps) {
         <h2>{strings.controls}</h2>
         <dl>
           {strings.controlList.map(([keys, action]) => (
+            <div key={keys}>
+              <dt>{keys}</dt>
+              <dd>{action}</dd>
+            </div>
+          ))}
+        </dl>
+        <h2>{strings.padControls}</h2>
+        <dl className="pad-keys">
+          {strings.padList.map(([keys, action]) => (
             <div key={keys}>
               <dt>{keys}</dt>
               <dd>{action}</dd>

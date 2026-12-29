@@ -2,6 +2,7 @@
  * @file Nơi lắp ráp engine: tạo renderer, nhân vật và mọi hệ thống, giữ vòng lặp khung hình duy nhất, nối `EventBus` với `RunEvents`.
  * `GameCanvas` tạo và dispose lớp này. Hệ thống gameplay mới thêm vào danh sách `systems`. Trận Tâm ma do `DuelSystem` và `RunFlow.startDuel` lo, cảnh độ kiếp do `TribulationRite`. Ngã xuống mà còn Thiên Nghịch Châu thì chờ `cmd:pearl` rồi mới quay ngược (`PearlSystem`) hoặc cho thua. Sự kiện giữa trận do `EncounterSystem`.
  * Đòn chí mạng hỏi `UpgradeSystem.useRevive` (thẻ Bất Diệt); chiêu Q, E, R báo cho `BoonAttacks` (Vạn Kiếm Giáng Thế).
+ * Tay cầm được đọc mỗi frame bằng `GamepadInput`, kể cả lúc game đang dừng.
  */
 import * as THREE from 'three';
 import type { AfflictionKind, ElementWord } from '../../data/afflictions';
@@ -25,6 +26,7 @@ import { AssetRegistry } from '../core/AssetRegistry';
 import { AudioSFX } from '../core/AudioSFX';
 import { disposeObject } from '../core/disposeObject';
 import type { EngineEvents, EventBus } from '../core/EventBus';
+import { GamepadInput } from '../core/GamepadInput';
 import { InputManager } from '../core/InputManager';
 import { LoadTracker } from '../core/LoadTracker';
 import { ObjectPool } from '../core/ObjectPool';
@@ -125,6 +127,7 @@ export class SandboxEngine {
   private static activeLoops = 0;
 
   readonly input: InputManager;
+  private readonly gamepad: GamepadInput;
   readonly assets = new AssetRegistry();
   readonly player: CharacterController;
 
@@ -253,6 +256,7 @@ export class SandboxEngine {
     this.audio.setLevels(this.settings);
     this.audio.playMusic('menu');
     this.input = new InputManager(canvas);
+    this.gamepad = new GamepadInput(this.input, bus, () => this.run.isFrozen || !this.input.isAccepting);
     registerProceduralParts(this.assets);
     registerEnemyArt(this.assets);
     this.upgrades = new UpgradeSystem(this.difficulty, this.statSheet);
@@ -809,6 +813,7 @@ export class SandboxEngine {
     this.abort.abort();
     this.events.dispose();
     for (const system of this.systems) system.dispose?.();
+    this.gamepad.dispose();
     this.input.dispose();
     this.audio.dispose();
     this.vfx.sprites.dispose();
@@ -847,6 +852,8 @@ export class SandboxEngine {
     const dt = cameraDt * this.timeScale * (isStopped ? HIT_STOP_SCALE : 1) * (this.run.outcome ? BOSS_FLOW.endingTimeScale : 1);
     this.elapsed += cameraDt;
     this.loading.update(realDt);
+    // Đọc cả lúc game đang dừng, để nút Menu của tay cầm mở lại được.
+    this.gamepad.update();
 
     // Mở bảng chọn ở đầu frame, khi mọi hệ thống đã xong lượt trước.
     if (!this.run.isFrozen && !this.intro.isPlaying) this.run.offerPending();

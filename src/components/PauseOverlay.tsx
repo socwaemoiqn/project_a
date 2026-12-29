@@ -1,5 +1,5 @@
 /**
- * @file Nút và bảng tạm dừng: tiếp tục, chơi lại, về thôn (hỏi lại, giữ Linh Thạch như khi thua), về màn hình chính, mở cài đặt và bảng chỉ số (cũng mở được bằng Tab). Tự dừng khi rời cửa sổ hoặc đổi tab.
+ * @file Nút và bảng tạm dừng: tiếp tục, chơi lại, về thôn (hỏi lại, giữ Linh Thạch như khi thua), về màn hình chính, mở cài đặt và bảng chỉ số (cũng mở được bằng Tab). Tự dừng khi rời cửa sổ hoặc đổi tab. Tay cầm: nút Menu tạm dừng, nút View mở bảng chỉ số, rút tay cầm đang dùng thì tự dừng.
  * Gửi `cmd:pause` cho engine và hiện theo `pause:change`; luật tạm dừng nằm ở `RunFlow`.
  */
 import { useCallback, useEffect, useState } from 'react';
@@ -42,28 +42,46 @@ export function PauseOverlay({ bus, strings, isInVillage }: PauseOverlayProps) {
     const abort = new AbortController();
     const { signal } = abort;
     const pause = (): void => bus.emit('cmd:pause', { isPaused: true });
-    const openStats = (event: KeyboardEvent): void => {
-      // Trong bảng tạm dừng, Tab vẫn dùng để chuyển nút.
-      if (isPaused || event.repeat || event.altKey || event.ctrlKey) return;
+    /** @returns false khi engine không cho dừng lúc này */
+    const openStats = (): boolean => {
       let isAccepted = false;
       const off = bus.on('pause:change', (change) => { isAccepted = change.isPaused; });
       pause();
       off();
       // Đang chọn thẻ hoặc mở rương thì engine không dừng, và Tab được trả lại cho bảng đó.
-      if (!isAccepted) return;
-      event.preventDefault();
+      if (!isAccepted) return false;
       setDialog('quickStats');
+      return true;
     };
+    const flip = (): void => bus.emit('cmd:pause', { isPaused: !isPaused });
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.code === 'Tab' && !isInVillage) openStats(event);
+      // Trong bảng tạm dừng, Tab vẫn dùng để chuyển nút.
+      const isStatsKey = event.code === 'Tab' && !isPaused && !event.repeat && !event.altKey && !event.ctrlKey;
+      if (isStatsKey && !isInVillage && openStats()) event.preventDefault();
       if (event.code !== 'Escape' || event.repeat) return;
       event.preventDefault();
-      bus.emit('cmd:pause', { isPaused: !isPaused });
+      flip();
     };
+    const offPress = bus.on('gamepad:press', ({ action }) => {
+      // Đang mở một bảng ở thôn hay trong trận thì nút B đóng bảng đó trước, không chồng thêm tạm dừng.
+      if (!isPaused && document.querySelector('dialog[open]')) return;
+      if (action === 'pause') flip();
+      else if (action === 'stats' && !isInVillage) {
+        if (isPaused) flip();
+        else openStats();
+      }
+    });
+    const offPad = bus.on('gamepad:change', ({ wasInUse }) => {
+      if (wasInUse) pause();
+    });
     window.addEventListener('keydown', onKeyDown, { signal });
     window.addEventListener('blur', pause, { signal });
     document.addEventListener('visibilitychange', () => document.hidden && pause(), { signal });
-    return () => abort.abort();
+    return () => {
+      abort.abort();
+      offPress();
+      offPad();
+    };
   }, [bus, isPaused, isInVillage]);
 
   const toggle = (): void => bus.emit('cmd:pause', { isPaused: !isPaused });

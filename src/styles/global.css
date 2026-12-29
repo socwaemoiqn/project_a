@@ -1,5 +1,5 @@
 /**
- * @file Toàn bộ kiểu CSS của game và trang dev: biến màu, khung, nút, HUD, menu, các bảng và media query cho cảm ứng.
+ * @file Toàn bộ kiểu CSS của game và trang dev: biến màu, khung, nút, HUD, menu, các bảng, biển báo tay cầm và media query cho cảm ứng.
  * Màu và khung dùng chung theo skill `ui-style`. Component trong src/components/ dùng lớp ở đây.
  * Con trỏ chuột dùng biến `--cursor-*` của cursors.css.
  */
@@ -490,6 +490,8 @@ body,
 .game-tips,
 .hud-toggle,
 .pause-button,
+.pad-notice,
+.pad-hint,
 .skill-title,
 .boss-bar,
 .levelup,
@@ -6713,6 +6715,16 @@ dialog.dialog[data-full] {
   margin-top: 14px;
 }
 
+/* Bảng phím dài hơn màn hình thì cuộn bên trong, không đè lên cầu máu. */
+.left-column .controls {
+  max-height: calc(100vh - 290px);
+  overflow-y: auto;
+}
+
+.controls dl + h2 {
+  margin-top: 12px;
+}
+
 .controls dl {
   display: grid;
   gap: 4px;
@@ -6723,6 +6735,10 @@ dialog.dialog[data-full] {
   display: flex;
   justify-content: space-between;
   gap: 8px;
+}
+
+.pad-keys dt {
+  white-space: nowrap;
 }
 
 .controls dt {
@@ -7365,6 +7381,68 @@ input[type='range'] {
   width: min(640px, 100vw - 32px);
   transform: translateX(-50%);
   pointer-events: none;
+}
+
+/* Báo cắm, rút tay cầm: cùng kiểu pill với mẹo chơi, nằm phía trên thanh kỹ năng. */
+.pad-notice {
+  position: fixed;
+  z-index: 60;
+  bottom: 190px;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 6px 18px 7px;
+  font-size: 16px;
+  white-space: nowrap;
+  color: var(--accent);
+  background: var(--pill);
+  border: 1px solid var(--gilt);
+  border-radius: 999px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.pad-notice span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Khung chọn khi đi menu bằng tay cầm. Nút hình biển thì toả sáng ôm theo dáng, mục khác viền vàng. */
+:root[data-pad-ui] [data-pad-focus] {
+  outline: 3px solid #f0c763;
+  outline-offset: 3px;
+}
+
+:root[data-pad-ui] :is(.start-menu button:not(.row button), .summary .summary-actions button, .chest .levelup-actions button, .pause-card button, .pearl-actions button, .loading-actions button, .dialog-body > .primary)[data-pad-focus] {
+  outline: none;
+  filter: brightness(1.15) drop-shadow(0 0 3px #f0c763) drop-shadow(0 0 10px #f0c763);
+}
+
+/* Gợi ý nút ở mép dưới. Là popover nên nằm trên cả hộp thoại. */
+.pad-hint {
+  position: fixed;
+  inset: auto auto 6px 50%;
+  margin: 0;
+  padding: 4px 16px 5px;
+  font-size: 14px;
+  white-space: pre;
+  color: var(--text);
+  background: var(--pill);
+  border: 1px solid var(--gilt-soft);
+  border-radius: 999px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* Trong trận thì nằm trên thanh kỹ năng, để không che ô chiêu. */
+:root:has(.battle-bar) .pad-hint {
+  bottom: 124px;
+}
+
+/* Bảng lớn chiếm gần hết khung hình thì gợi ý lùi xuống sát mép. */
+:root:has(.battle-bar):has(dialog[open], .draft-panel, .chest, .pearl-card, .summary) .pad-hint {
+  bottom: 6px;
 }
 
 .game-tip {

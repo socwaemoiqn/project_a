@@ -998,8 +998,28 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Tạo bảng có đủ mọi mã với cùng một giá trị ban đầu.',
     related: ['src/engine/systems/UpgradeSystem.ts'],
   },
+  'src/engine/core/GamepadInput.ts': {
+    summary: 'Đọc tay cầm qua Gamepad API mỗi frame: cần trái di chuyển, cần phải ngắm, nút thành đòn, chiêu và tạm dừng.',
+    tweaks: ['Đổi nút, vùng chết của cần: src/data/gamepad.ts.'],
+    related: ['src/data/gamepad.ts', 'src/engine/core/InputManager.ts', 'src/components/PauseOverlay.tsx'],
+  },
+  'src/data/gamepad.ts': {
+    summary: 'Bố cục nút tay cầm (chuẩn và không chuẩn) và vùng chết của hai cần.',
+    tweaks: ['Nút nào làm việc gì: STANDARD_LAYOUT, FALLBACK_LAYOUT. Vùng chết, độ sâu nút bóp: PAD_TUNING.', 'Đổi nút thì sửa cả padList trong locale.ts.'],
+    related: ['src/engine/core/GamepadInput.ts', 'src/data/locale.ts'],
+  },
+  'src/components/GamepadNavigator.tsx': {
+    summary: 'Đi menu và các bảng bằng tay cầm: chọn mục theo vị trí, A xác nhận, B lui, X nút chính, LB và RB đổi tab.',
+    tweaks: ['Lớp nào nhận điều khiển: LAYERS. Bảng không tự chọn sẵn: CAREFUL. Thời gian bỏ qua khi bảng vừa mở: SETTLE.', 'Gợi ý nút: padHints trong locale.ts. Khung chọn: [data-pad-focus] trong global.css.'],
+    related: ['src/engine/core/GamepadInput.ts', 'src/data/gamepad.ts', 'src/styles/global.css'],
+  },
+  'src/components/GamepadNotice.tsx': {
+    summary: 'Biển nhỏ báo tay cầm vừa cắm hoặc rút, tự tắt sau vài giây.',
+    tweaks: ['Thời gian hiện: SHOW_MS. Dáng: .pad-notice trong global.css.', 'Chữ: padNotice trong locale.ts.'],
+    related: ['src/engine/core/GamepadInput.ts', 'src/styles/global.css'],
+  },
   'src/engine/core/InputManager.ts': {
-    summary: 'Gộp bàn phím, chuột và cảm ứng thành một ý định điều khiển nhân vật.',
+    summary: 'Gộp bàn phím, chuột, cảm ứng và tay cầm thành một ý định điều khiển nhân vật.',
     tweaks: [
       'Đổi phím di chuyển: MOVE_KEYS.',
       'Đổi phím đánh, chiêu riêng, lướt, thử trúng đòn: PRESS_KEYS. Phím của hai chiêu mang theo: SLOT_KEYS.',

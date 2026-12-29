@@ -2,7 +2,9 @@
  * @file Kênh sự kiện có kiểu giữa engine và UI React. `EngineEvents` khai báo mọi thông điệp.
  * `cmd:*` đi từ UI sang engine, còn lại đi từ engine sang UI. Sự kiện nội bộ của engine thì dùng `RunEvents`.
  * Thiên Nghịch Châu đi qua `pearl:change` và `cmd:pearl`. Trainer thẻ gửi `cmd:trainer-boon` và `cmd:trainer-pact`.
+ * Tay cầm báo qua `gamepad:press` và `gamepad:change`.
  */
+import type { PadDirection, PadUiButton } from '../../data/gamepad';
 import type { ChallengeId } from '../../data/challenges';
 import type { HerbGrade } from '../../data/herbs';
 import type { TamMaGrade } from '../../data/tamMa';
@@ -146,6 +148,15 @@ export interface BoonOffer {
 }
 
 export interface EngineEvents {
+  /**
+   * Một nút tay cầm vừa được bấm. `pause`, `stats`, `cards` là việc UI phải làm; `null` là nút khác (engine đã lo),
+   * chỉ để những chỗ "bấm phím bất kỳ" nghe được.
+   */
+  'gamepad:press': { action: 'pause' | 'stats' | 'cards' | null };
+  /** Nút hoặc hướng cho menu và các bảng, phát ở mọi lúc; `isRepeat` là lặp lại do đang giữ hướng. */
+  'gamepad:ui': { button: PadUiButton | PadDirection; isRepeat: boolean };
+  /** Tay cầm vừa cắm hoặc rút. `wasInUse`: cái bị rút đang là thứ người chơi dùng. */
+  'gamepad:change': { isConnected: boolean; isStandard: boolean; wasInUse: boolean };
   /** Rời rạc: chỉ gửi khi trạng thái hoặc sub-state thay đổi. */
   'state:change': { state: CharacterState; subState: CharacterSubState; previous: CharacterState };
   'hp:change': { hp: number; maxHp: number };

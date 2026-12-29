@@ -1,6 +1,6 @@
 /**
  * @file Phần chữ của cảnh boss xuất hiện: hai dải tối trên dưới, tên, danh hiệu và lời nhắc bỏ qua.
- * Nghe `boss:intro`, gửi `cmd:intro-skip` khi người chơi bấm phím hoặc chuột. Camera và thời gian do `BossIntro` trong src/engine/sandbox/ lo.
+ * Nghe `boss:intro`, gửi `cmd:intro-skip` khi người chơi bấm phím, chuột hoặc nút tay cầm. Camera và thời gian do `BossIntro` trong src/engine/sandbox/ lo.
  */
 import { useEffect, useState } from 'react';
 import type { BossId } from '../data/enemies';
@@ -33,7 +33,14 @@ export function BossIntro({ bus, strings }: BossIntroProps) {
       if (!repeat && !RESERVED_KEYS.includes(code)) skip();
     }, { signal });
     window.addEventListener('pointerdown', skip, { signal });
-    return () => abort.abort();
+    // Tay cầm cũng vậy, trừ hai nút tạm dừng và bảng chỉ số.
+    const offPad = bus.on('gamepad:press', ({ action }) => {
+      if (action !== 'pause' && action !== 'stats') skip();
+    });
+    return () => {
+      abort.abort();
+      offPad();
+    };
   }, [bus, id]);
 
   if (!id) return null;

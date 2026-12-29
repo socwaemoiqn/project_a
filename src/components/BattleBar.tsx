@@ -1,5 +1,5 @@
 /**
- * @file HUD ở giữa mép dưới: cầu máu, cầu linh lực, cấp độ, thanh XP, ô kỹ năng đặc biệt, ô kỹ năng thường và ô thẻ chờ (phím F).
+ * @file HUD ở giữa mép dưới: cầu máu, cầu linh lực, cấp độ, thanh XP, ô kỹ năng đặc biệt, ô kỹ năng thường và ô thẻ chờ (phím F, hoặc chữ thập lên trên tay cầm).
  * Chỉ hiện trên máy có chuột; cảm ứng dùng `ActionPad` và `ProgressHUD`. Phím chiêu đổi ở `InputManager` thì sửa cả `listSlots`.
  * Ô Q ghi phần sát thương cộng thêm của Bất Khuất Quyền theo máu đã mất. Ô E và R hiện hai chiêu người chơi mang theo, lấy từ `loadout:change`. Ô kỹ năng thường có dấu hệ ở góc trên. Rê chuột vào ô thì hiện mô tả bằng `SkillInfo`, nếu bật trong Cài đặt.
  * Cạnh cấp có dấu Thiên Nghịch Châu: sáng là còn, xám là đã dùng. Đã đổi sức mạnh ở Tế đàn thì có nhãn tím trên cầu máu.
@@ -127,7 +127,13 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
       bus.emit('cmd:cards', {});
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    const offPad = bus.on('gamepad:press', ({ action }) => {
+      if (action === 'cards') bus.emit('cmd:cards', {});
+    });
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      offPad();
+    };
   }, [bus]);
 
   // Ô đang rê có thể biến mất khi ván được đặt lại, lúc đó trình duyệt không báo con trỏ đã rời đi.
