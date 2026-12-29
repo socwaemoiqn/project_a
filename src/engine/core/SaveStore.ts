@@ -1,6 +1,6 @@
 /**
  * @file Nơi duy nhất đọc ghi `localStorage`: cài đặt, các ô lưu và kỷ lục, kèm số phiên bản và các bước nâng cấp dữ liệu cũ.
- * Mỗi ô nhớ cả số sao cao nhất của từng ải (`stars`), các mốc tu luyện đã báo (`perksSeen`) và những gì người chơi đã thấy ở bảng Bộ kỹ năng (`loadoutSeen`).
+ * Mỗi ô nhớ cả số sao cao nhất của từng ải (`stars`), các mốc tu luyện đã báo (`perksSeen`) và những gì người chơi đã thấy ở bảng Bộ kỹ năng (`loadoutSeen`). Sao của bậc Khó và Hiểm lưu riêng ở `tierStars`.
  * Lúc Trainer bật (`openDraft`) thì các ô lưu nằm trong bộ nhớ, còn cài đặt vẫn ghi thật. Linh Thạch, linh dược và đan chỉ đổi qua `transact`. `SandboxEngine` và `RunFlow` gọi; UI chỉ nhận dữ liệu qua `save:change` và `settings:change`.
  * Đổi mã hoặc cấu trúc thì thêm bước vào cuối `SLOT_MIGRATIONS` hoặc `SETTINGS_MIGRATIONS`.
  */
@@ -11,6 +11,7 @@ import { GRAPHICS_IDS, type GraphicsId } from '../../data/graphics';
 import { BOSS_WARNING_IDS, DEFAULT_SETTINGS, SAVE_SLOTS, SETTING_RANGES, type Settings, type SettingSlider } from '../../data/settings';
 import { DEFAULT_LOADOUT, SKILL_IDS, SLOTTED_SPECIAL_IDS, type SkillId, type SpecialLoadout } from '../../data/skills';
 import { DEFAULT_STAGE, MAX_STARS, STAGE_IDS, type StageId } from '../../data/stages';
+import type { StageTier, TierStars } from '../../data/tiers';
 import { STORY_FLAGS, VILLAGE_TIMES, type StoryFlag } from '../../data/story';
 import { MILESTONE_IDS, type CollectibleId, type MilestoneId } from '../../data/unlocks';
 import { CULTIVATION, CULTIVATION_PERK_IDS, CULTIVATION_PHASES, type CultivationPerkId } from '../../data/cultivation';
@@ -67,6 +68,8 @@ export interface SaveData {
   loadoutSeen: { skills: readonly CollectibleId[]; slots: number } | null;
   /** Số sao cao nhất (1..3) đã đạt ở mỗi ải. */
   stars: Partial<Record<StageId, number>>;
+  /** Sao cao nhất ở bậc Khó và Hiểm. Có sao nghĩa là đã thắng bậc đó. Ô lưu cũ chưa có thì để trống. */
+  tierStars: TierStars;
   /** Phẩm cao nhất đã đạt khi thắng Tâm ma lúc độ kiếp. Null là chưa thắng lần nào. */
   tamMa: TamMaGrade | null;
   /** Phẩm Trúc Cơ đã đột phá, null là chưa. */
@@ -223,6 +226,17 @@ function readLoadoutSeen(value: unknown): SaveData['loadoutSeen'] {
   return { skills: readIds<CollectibleId>(value.skills, [...SKILL_IDS, ...SLOTTED_SPECIAL_IDS]), slots: readCount(value.slots) };
 }
 
+function readStars(value: unknown): Partial<Record<StageId, number>> {
+  const stars: Partial<Record<StageId, number>> = {};
+  if (isFields(value)) {
+    for (const stage of STAGE_IDS) {
+      const count = Math.floor(readNumber(value[stage], 0, 0, MAX_STARS));
+      if (count > 0) stars[stage] = count;
+    }
+  }
+  return stars;
+}
+
 function readSave(data: Fields): SaveData {
   const records: SaveData['records'] = {};
   const stages = isFields(data.records) ? data.records : {};
@@ -235,13 +249,7 @@ function readSave(data: Fields): SaveData {
       if (isFields(record)) byPreset[preset] = readRecord(record);
     }
   }
-  const stars: SaveData['stars'] = {};
-  if (isFields(data.stars)) {
-    for (const stage of STAGE_IDS) {
-      const count = Math.floor(readNumber(data.stars[stage], 0, 0, MAX_STARS));
-      if (count > 0) stars[stage] = count;
-    }
-  }
+  const higher = isFields(data.tierStars) ? data.tierStars : {};
   return {
     preset: readId(data.preset, PRESET_IDS, DEFAULT_PRESET),
     stage: readId(data.stage, STAGE_IDS, DEFAULT_STAGE),
@@ -258,7 +266,8 @@ function readSave(data: Fields): SaveData {
     cultivation: Math.floor(readNumber(data.cultivation, 0, 0, CULTIVATION.layers * CULTIVATION_PHASES.length - 1)),
     perksSeen: readIds(data.perksSeen, CULTIVATION_PERK_IDS),
     loadoutSeen: readLoadoutSeen(data.loadoutSeen),
-    stars,
+    stars: readStars(data.stars),
+    tierStars: { hard: readStars(higher.hard), perilous: readStars(higher.perilous) },
     tamMa: TAM_MA_GRADES.find((grade) => grade === data.tamMa) ?? null,
     foundation: TAM_MA_GRADES.find((grade) => grade === data.foundation) ?? null,
     skins: readIds(data.skins, PRESET_IDS),
@@ -399,9 +408,13 @@ export class SaveStore {
   }
 
   /** Ghi số sao của một lần thắng, chỉ giữ số cao nhất. */
-  recordStars(slot: number, stage: StageId, count: number): void {
+  recordStars(slot: number, stage: StageId, count: number, tier: StageTier = 'normal'): void {
     const save = this.loadSlot(slot);
-    if (save && count > (save.stars[stage] ?? 0)) this.writeSlot(slot, { ...save, stars: { ...save.stars, [stage]: count } });
+    if (!save) return;
+    const stars = tier === 'normal' ? save.stars : save.tierStars[tier];
+    if (count <= (stars[stage] ?? 0)) return;
+    const next = { ...stars, [stage]: count };
+    this.writeSlot(slot, tier === 'normal' ? { ...save, stars: next } : { ...save, tierStars: { ...save.tierStars, [tier]: next } });
   }
 
   /** Ghi thêm các mốc vừa đạt. */

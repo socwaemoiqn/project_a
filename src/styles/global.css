@@ -8395,6 +8395,28 @@ li.battle-slot:not([data-skill]) {
   }
 }
 
+/* Bậc độ khó của ải: cụm chọn ở bảng Chọn Ải, nhãn ở thanh màn và bảng tổng kết. */
+.tier-picker { display: grid; gap: 4px; }
+.tier-picker > div { display: flex; gap: 4px; }
+.dialog .tier-picker button {
+  display: flex; flex: 1; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 4px 8px;
+  font-weight: 700; color: var(--muted); background: var(--pill); border: 1px solid var(--line); border-radius: 4px;
+}
+.dialog .tier-picker button:hover { border-color: var(--gilt-soft); color: var(--text); }
+.dialog .tier-picker button[aria-pressed='true'] { color: var(--accent); border-color: var(--gilt); box-shadow: inset 0 0 10px rgb(240 199 99 / 0.28); }
+.dialog .tier-picker button[data-tier='perilous'][aria-pressed='true'] { color: #ffd9d0; border-color: #ff5a48; box-shadow: inset 0 0 10px rgb(255 90 72 / 0.35); }
+.dialog .tier-picker button[aria-disabled='true'] { opacity: 0.5; cursor: default; }
+.tier-picker button svg { width: 14px; height: 14px; fill: currentColor; }
+.tier-picker p { margin: 0; font-size: 12px; line-height: 1.35; color: var(--muted); }
+.tier-picker .tier-lock { opacity: 0.75; }
+.tier-badge {
+  display: inline-block; justify-self: center; padding: 1px 10px 2px; white-space: nowrap; font-size: 13px; font-weight: 700;
+  color: var(--accent); background: rgb(15 40 41 / 90%); border: 1px solid var(--gilt); border-radius: 999px;
+}
+.tier-badge[data-tier='perilous'] { color: #ffd9d0; background: rgb(44 12 16 / 90%); border-color: #ff5a48; }
+.stage-track .tier-badge { margin-right: 8px; }
+.tier-opened { font-weight: 700; color: var(--accent); }
+
 /* Sao đánh giá ải, mốc tu luyện và mục tiêu kế tiếp. */
 .stars { display: inline-flex; gap: 0.12em; }
 .stars i { font-style: normal; color: rgb(255 255 255 / 0.18); }

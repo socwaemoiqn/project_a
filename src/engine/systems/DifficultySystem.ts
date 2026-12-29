@@ -2,6 +2,7 @@
  * @file Nơi duy nhất biến thời gian đã qua của màn thành độ khó: sức mạnh quái, thành phần và nhịp mỗi đợt, XP cho từng cấp.
  * `SpawnSystem`, `BossSystem`, `PickupSystem` và `UpgradeSystem` hỏi nó. Đường cong ở difficulty.ts, thời lượng màn ở stages.ts.
  * Điểm thẻ Cơ Duyên (`setBoonPoints`) làm quái đông và quái thường trâu thêm từ đợt kế tiếp, số ở boons.ts.
+ * Bậc độ khó của ải (`setTier`, số ở tiers.ts) nhân thêm máu, sát thương, tốc độ chạy và thêm tinh anh vào lịch.
  * Các đợt muộn theo `WAVE_RULES.late`: thưa hơn (XP mỗi con `xpShare` tự bù), còn quái của đợt thì nhanh, trâu và đau hơn.
  */
 import { BOON_PRESSURE } from '../../data/boons';
@@ -11,6 +12,7 @@ import {
 } from '../../data/difficulty';
 import { ENEMIES, ENEMY_IDS, HORDE, type BossId, type EnemyDefinition, type EnemyId, type MinionId } from '../../data/enemies';
 import type { StageDefinition } from '../../data/stages';
+import { championsOf, TIERS, type StageTier } from '../../data/tiers';
 
 /** Số bước khi cộng dồn XP của cả màn. */
 const XP_STEPS = 600;
@@ -60,6 +62,10 @@ export class DifficultySystem {
   /** Phần sát thương của quái tăng thêm vì đợt muộn. */
   private lateDamage = 1;
 
+  private tier: StageTier = 'normal';
+  /** Lịch tinh anh của ải ở bậc đang chơi. */
+  private schedule: StageDefinition['champions'] = [];
+
   constructor(private stage: StageDefinition) {
     this.load(stage);
   }
@@ -93,7 +99,7 @@ export class DifficultySystem {
   }
   /** Lịch tinh anh của màn. */
   get champions(): StageDefinition['champions'] {
-    return this.stage.champions;
+    return this.schedule;
   }
   /** Đã hết phần đánh quái, tới lượt boss. */
   get isBossTime(): boolean {
@@ -115,11 +121,18 @@ export class DifficultySystem {
     return this.scales.minion.damage / this.lateDamage;
   }
 
+  /** Đổi bậc độ khó, có hiệu lực từ lúc này. Gọi trước `load` hoặc `restart` của ván. */
+  setTier(tier: StageTier): void {
+    this.tier = tier;
+    this.schedule = championsOf(this.stage, tier);
+  }
+
   /** Chuyển sang màn khác và bắt đầu lại từ đầu. */
   load(stage: StageDefinition): void {
     // Không con nào ra được lúc mở màn thì đợt đầu trống và người chơi không có XP.
     if (!stage.enemies.some((id) => shareAt(id, 0) > 0)) throw new Error('Stage has no enemy that spawns from the start');
     this.stage = stage;
+    this.schedule = championsOf(stage, this.tier);
     this.xpTable = planXp(stage);
     this.restart();
   }
@@ -142,10 +155,11 @@ export class DifficultySystem {
       const growth = RANK_GROWTH[rank];
       const boost = RANK_BOOST[rank];
       const power = this.stage.power * boost;
-      this.scales[rank].speed = boost;
-      this.scales[rank].hp = power * (hp.base + (evaluate(hp, this.pressure) - hp.base) * growth.hp);
+      const tier = TIERS[this.tier];
+      this.scales[rank].speed = boost * tier.speed;
+      this.scales[rank].hp = tier.hp * power * (hp.base + (evaluate(hp, this.pressure) - hp.base) * growth.hp);
       this.scales[rank].damage =
-        power * (damage.base + (evaluate(damage, this.pressure) - damage.base) * growth.damage);
+        tier.damage * power * (damage.base + (evaluate(damage, this.pressure) - damage.base) * growth.damage);
     }
     this.scales.boss.hp *= this.stage.bossHp ?? 1;
     // Chỉ quái thường trâu thêm vì thẻ; tinh anh, boss và sát thương giữ nguyên.

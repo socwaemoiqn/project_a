@@ -577,10 +577,11 @@ export class SandboxEngine {
       bus.on('cmd:preset', ({ preset: id }) => this.run.changePreset(id)),
       bus.on('cmd:loadout', ({ loadout, isPractice }) => this.run.setLoadout(loadout, isPractice)),
       bus.on('cmd:skills', ({ skills, isPractice }) => this.run.setSkills(skills, isPractice)),
-      bus.on('cmd:start', ({ stage: id }) => {
+      bus.on('cmd:start', ({ stage: id, tier }) => {
         // Màn còn khoá thì bỏ qua.
         if (!this.run.isOpen(id)) return;
         this.testRoom?.leave();
+        this.run.setTier(tier ?? 'normal');
         this.story.startStage(id);
       }),
       bus.on('cmd:village', () => {
