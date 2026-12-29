@@ -8,7 +8,7 @@ import { HIDDEN, SKILL_UNLOCKS, type CollectibleId } from '../data/unlocks';
 import { ActionIcon } from './actionIcons';
 import { ElementBadge, ElementCounters, ElementEffect, ElementReaction, ElementResist } from './ElementBadge';
 import { describeMilestone } from './milestoneText';
-import { SPECIAL_NUMBERS, describeSpecial } from './specialInfo';
+import { SPECIAL_NUMBERS, describeSpecial, levelNote } from './specialInfo';
 import { UpgradeIcon } from './upgradeIcons';
 
 export const isSpecial = (id: CollectibleId): id is SlottedSpecialId => id in SPECIAL_NUMBERS;
@@ -54,6 +54,7 @@ export function SkillInspector({ id, strings, isLocked, note, partners, action }
           {damage !== undefined && <span>{strings.skillStats.damage} <b>{damage}</b></span>}
         </p>
         <p><Highlighted text={isSpecial(id) ? describeSpecial(id, strings) : strings.upgrades[id].text} /></p>
+        {isSpecial(id) && levelNote(id, strings) && <p><Highlighted text={levelNote(id, strings)!} /></p>}
         <ElementEffect source={id} strings={strings} />
         <ElementReaction source={id} strings={strings} />
         <ElementResist source={id} strings={strings} />

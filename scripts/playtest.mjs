@@ -2098,13 +2098,15 @@ test('lời boss giữa trận: rồng nói lúc nổi giận, tung tuyệt kỹ
   await said('mà không lùi một bước');
   await page.waitForSelector('.summary');
   assert.match(await page.locator('.boss-farewell').innerText(), /chưởng của tộc ta/);
-  assert.match(await page.locator('.summary').innerText(), /Giáng Long Chưởng, Định Thân Thuật/);
+  // Định Thân Thuật đang cất đi nên không còn mở cùng Giáng Long Chưởng.
+  assert.match(await page.locator('.summary').innerText(), /Giáng Long Chưởng/);
+  assert.doesNotMatch(await page.locator('.summary').innerText(), /Định Thân Thuật/);
 });
 
 test('kho kỹ năng: ô lưu cũ đã có Giáng Long Chưởng nhờ Luyện tập thì vẫn giữ, hạ rồng không báo là vừa mở', async (page) => {
   await reachDragon(page, ['film_co_dam']);
-  await page.evaluate(() => { engine.saves.addMilestones(0, ['stage:trial']); engine.run.openSlot(); engine.bus.emit('cmd:loadout', { loadout: ['dragon', 'freeze'] }); });
-  assert.deepEqual(await look(page, () => [...engine.upgrades.loadout]), ['dragon', 'freeze']);
+  await page.evaluate(() => { engine.saves.addMilestones(0, ['stage:trial']); engine.run.openSlot(); engine.bus.emit('cmd:loadout', { loadout: ['dragon', 'fireSnake'] }); });
+  assert.deepEqual(await look(page, () => [...engine.upgrades.loadout]), ['dragon', 'fireSnake']);
   await startStage(page, 'co_dam');
   await win(page);
   assert.doesNotMatch(await page.locator('.summary').innerText(), /Kỹ năng vừa mở/);
@@ -3021,9 +3023,12 @@ const openCollection = (page) => page.evaluate(() => {
   engine.run.openSlot();
 });
 
+/** `unlockSpecials` đưa nhân vật lên cấp 5, nên chiêu E, R mạnh thêm 4 lần 5%. */
+const SPECIAL_AT_UNLOCK = 1.2;
+
 /** Vào ván với hai chiêu này ở E và R, đã mở cả hai. Bát Hoang Lục Hợp đang bị cất, nên phải mở tạm. */
 const startWith = async (page, loadout) => {
-  if (loadout.includes('bagua')) await page.evaluate(() => { SKILL_UNLOCKS.bagua = null; });
+  for (const id of ['bagua', 'freeze']) if (loadout.includes(id)) await page.evaluate((hidden) => { SKILL_UNLOCKS[hidden] = null; }, id);
   await openCollection(page);
   await page.evaluate((pair) => engine.bus.emit('cmd:loadout', { loadout: pair }), loadout);
   await start(page);
@@ -3039,16 +3044,16 @@ test('chọn chiêu: đổi ở menu, hai ô không trùng, vào ván đúng ph�
   // Bấm chiêu đang ở ô kia thì hai ô đổi chỗ.
   await page.locator('.skill-grid [data-action="fireSnake"]').click();
   assert.deepEqual(await row(), ['fireSnake', 'sword']);
-  await page.locator('.skill-grid [data-action="freeze"]').click();
+  await page.locator('.skill-grid [data-action="iceSpikes"]').click();
   await page.locator('.loadout-tiles').first().locator('button').nth(1).click();
   await page.locator('.skill-grid [data-action="rain"]').click();
-  assert.deepEqual(await row(), ['freeze', 'rain']);
+  assert.deepEqual(await row(), ['iceSpikes', 'rain']);
   await closeDialogs(page);
   await start(page);
   await unlockSpecials(page);
   await page.evaluate(() => { engine.player.invulnerable = 1e6; });
   await page.keyboard.press('KeyE');
-  await page.waitForSelector('.battle-action[data-action="freeze"][data-cooling="true"]');
+  await page.waitForSelector('.battle-action[data-action="iceSpikes"][data-cooling="true"]');
   await page.waitForFunction(() => ['IDLE', 'MOVE'].includes(engine.player.animator.state));
   await page.keyboard.press('KeyR');
   await page.waitForSelector('.battle-action[data-action="rain"][data-cooling="true"]');
@@ -3060,7 +3065,7 @@ test('chọn chiêu: đổi ở menu, hai ô không trùng, vào ván đúng ph�
   }), 0);
   await page.reload();
   await openGame(page);
-  assert.deepEqual(await row(), ['freeze', 'rain']);
+  assert.deepEqual(await row(), ['iceSpikes', 'rain']);
   await page.evaluate((key) => {
     const slot = JSON.parse(localStorage.getItem(key));
     delete slot.data.loadout;
@@ -3199,12 +3204,12 @@ test('Băng Trùy Thuật: ba đợt quanh chỗ tung chiêu, đủ ba tầng l�
     const credited = Math.round(combat.ledger.report(1).find(({ source }) => source === 'iceSpikes')?.amount ?? 0);
     return { isAimShown, first, lost, center, chill, iced, isFrozen, credited, isTidy: !group.visible };
   });
-  assert.deepEqual(run.first, [15, 15, 15, 0]);
-  assert.deepEqual(run.lost, [45, 45, 45, 0]);
+  assert.deepEqual(run.first, [22, 22, 22, 0]);
+  assert.deepEqual(run.lost, [65, 65, 65, 0]);
   assert.deepEqual(run.center, [0, 0]);
   assert.deepEqual(run.chill, [0, 0, 0, 0]);
   assert.deepEqual(run.iced, [true, true, true, false]);
-  assert.deepEqual([run.isAimShown, run.isFrozen, run.credited, run.isTidy], [true, true, 135, true]);
+  assert.deepEqual([run.isAimShown, run.isFrozen, run.credited, run.isTidy], [true, true, 194, true]);
 });
 
 test('chiêu mới: Hoả Xà có sẵn, Băng Trùy mở khi thắng Rừng gần thôn, bộ mặc định là kiếm và rắn lửa', async (page) => {
@@ -3657,7 +3662,7 @@ test('Cửu U Trấn Hồn: chín ấn kéo quái vào giữa rồi nổ, không
     let ticks = 0;
     while (group.visible === false && ticks++ < 60) window.drive(1 / 60);
     // Chạy tới khi đủ chín ấn, không đếm giây cứng.
-    for (let tick = 0; tick < 200 && lost()[0] < 54; tick++) window.drive(1 / 60);
+    for (let tick = 0; tick < 200 && lost()[0] < 64; tick++) window.drive(1 / 60);
     const pulled = [...rows, champion].map(away);
     const drained = lost();
     window.drive(0.4);
@@ -3673,10 +3678,10 @@ test('Cửu U Trấn Hồn: chín ấn kéo quái vào giữa rồi nổ, không
   for (let i = 0; i < 5; i++) assert.ok(run.pulled[i] < run.before[i] - 0.9 && run.pulled[i] < 2.2, `con ${i}: ${run.before[i]} còn ${run.pulled[i]}`);
   assert.ok(Math.abs(run.pulled[5] - run.before[5]) < 0.1, 'con ngoài vòng không bị kéo');
   assert.ok(Math.abs(run.pulled[6] - run.before[6]) < 0.8, `tinh anh bị kéo từ ${run.before[6]} còn ${run.pulled[6]}`);
-  assert.deepEqual(run.drained.slice(0, 5), [54, 54, 54, 54, 54]);
-  assert.deepEqual(run.total, [124, 124, 124, 124, 124, 0, 124]);
+  assert.deepEqual(run.drained.slice(0, 5), [65, 65, 65, 65, 65]);
+  assert.deepEqual(run.total, [149, 149, 149, 149, 149, 0, 149]);
   assert.ok(run.gap > 0.6, `chồng lên nhau, ${run.gap}`);
-  assert.deepEqual([run.credited, run.isTidy], [744, true]);
+  assert.deepEqual([run.credited, run.isTidy], [893, true]);
 });
 
 test('Cửu U Trấn Hồn thu hồn: quái chết trong trận làm cú nổ mạnh thêm, con ngoài vùng không tính', async (page) => {
@@ -3689,14 +3694,14 @@ test('Cửu U Trấn Hồn thu hồn: quái chết trong trận làm cú nổ m�
     rows[1].hp = rows[2].hp = 1;
     input.press('soulSeal');
     window.drive(0.3);
-    for (let tick = 0; tick < 200 && 1000 - rows[0].currentHp < 54; tick++) window.drive(1 / 60);
+    for (let tick = 0; tick < 200 && 1000 - rows[0].currentHp < 64; tick++) window.drive(1 / 60);
     combat.hurt(rows[4], { x: -6, z: 0, damage: 5000, knockback: 0 }, 0xffffff, 'sword');
     const before = rows[0].currentHp;
     window.drive(0.4);
     return { blast: Math.round(before - rows[0].currentHp), dead: [rows[1].isAlive, rows[2].isAlive] };
   });
   assert.deepEqual(run.dead, [false, false]);
-  assert.equal(run.blast, Math.round(70 * (1 + 2 * 0.06)));
+  assert.equal(run.blast, Math.round(70 * (1 + 2 * 0.06) * SPECIAL_AT_UNLOCK));
 });
 
 test('kéo quái: tường và cột vẫn cản, con bị giữ chân hoặc đóng băng thì không bị kéo', async (page) => {
@@ -3787,7 +3792,7 @@ test('hai chỉnh số: độc của Thanh Đằng gấp đôi, của kỹ năng
     const after = take();
     return { venom, channel, breathing, after };
   });
-  assert.ok(Math.abs(run.venom[0] / run.venom[1] - 2) < 0.01, `độc ${run.venom}`);
+  assert.ok(Math.abs(run.venom[0] / run.venom[1] - 2 * SPECIAL_AT_UNLOCK) < 0.01, `độc ${run.venom}`);
   assert.deepEqual([run.channel, run.breathing, run.after], [10, [6, 6], 10]);
 });
 
@@ -3920,14 +3925,14 @@ test('kho kỹ năng: người mới còn khoá, hạ tinh anh và thắng màn 
   const locked = page.locator('.skill-card[data-locked]');
   assert.equal(await locked.count(), 5);
   // Bấm thứ còn khoá không có tác dụng, và engine cũng không nhận.
-  await page.locator('.skill-grid [data-skill="hoa_cau"]').click();
-  assert.equal(await page.locator('.skill-lock').innerText(), 'Hạ Huyết Lang Vương để mở');
+  await page.locator('.skill-grid [data-skill="luyen_hon"]').click();
+  assert.equal(await page.locator('.skill-lock').innerText(), 'Hạ U Hồn Vương để mở');
   await page.locator('[data-tab="special"]').click();
-  assert.equal(await locked.count(), 7);
-  await page.locator('.skill-grid [data-action="freeze"]').click();
+  assert.equal(await locked.count(), 6);
+  await page.locator('.skill-grid [data-action="rain"]').click();
   await page.evaluate(() => {
     engine.bus.emit('cmd:loadout', { loadout: ['freeze', 'rain'] });
-    engine.bus.emit('cmd:skills', { skills: ['ngu_kiem', 'kiem_tran', 'thanh_lien', 'thien_loi', 'phong_luan', 'hoa_cau'] });
+    engine.bus.emit('cmd:skills', { skills: ['ngu_kiem', 'kiem_tran', 'thanh_lien', 'thien_loi', 'phong_luan', 'luyen_hon'] });
   });
   assert.deepEqual(await look(page, () => [...engine.upgrades.loadout]), ['sword', 'fireSnake']);
   assert.equal((await kit()).bag.length, 5);
@@ -3935,27 +3940,30 @@ test('kho kỹ năng: người mới còn khoá, hạ tinh anh và thắng màn 
   await page.reload();
   await openGame(page);
 
-  // Hạ Huyết Lang Vương rồi thua: vẫn mở được Hoả Cầu Thuật. Mốc được ghi ngay, không chờ hết ván.
+  // Hạ U Hồn Vương rồi thua: vẫn mở được Luyện Hồn. Mốc được ghi ngay, không chờ hết ván.
   await start(page);
   await page.evaluate(() => {
-    engine.champions.summon();
+    // U Hồn Vương không ra ở ải này nên gọi thẳng theo mã.
+    engine.champions.waiting.push('hon_vuong');
     window.drive(1 / 60);
-    const king = engine.enemies.active.find((enemy) => enemy.championId === 'lang_vuong');
+    const king = engine.enemies.active.find((enemy) => enemy.championId === 'hon_vuong');
     engine.combat.hurt(king, { damage: 1e6, knockback: 0, directionX: 1, directionZ: 0 }, 'slash');
     window.drive(1 / 60);
   });
-  assert.deepEqual((await saved(page, 'slot-1')).data.milestones, ['champion:lang_vuong']);
+  assert.deepEqual((await saved(page, 'slot-1')).data.milestones, ['champion:hon_vuong']);
   await lose(page);
-  assert.match(await page.locator('.summary').innerText(), /Kỹ năng vừa mở: Hoả Cầu Thuật/);
+  assert.match(await page.locator('.summary').innerText(), /Kỹ năng vừa mở: Luyện Hồn/);
   await page.reload();
   await openGame(page);
   // Chưa tự chọn bộ lần nào thì kỹ năng mới vào luôn ô còn trống.
-  assert.deepEqual((await kit()).bag, ['ngu_kiem', 'kiem_tran', 'thanh_lien', 'thien_loi', 'phong_luan', 'hoa_cau']);
+  assert.deepEqual((await kit()).bag, ['ngu_kiem', 'kiem_tran', 'thanh_lien', 'thien_loi', 'phong_luan', 'luyen_hon']);
 
   await start(page);
   await win(page);
-  assert.match(await page.locator('.summary').innerText(), /Giáng Long Chưởng, Định Thân Thuật/);
-  assert.deepEqual((await saved(page, 'slot-1')).data.milestones, ['champion:lang_vuong', 'stage:trial']);
+  // Định Thân Thuật đang cất đi nên không còn mở cùng Giáng Long Chưởng.
+  assert.match(await page.locator('.summary').innerText(), /Giáng Long Chưởng/);
+  assert.doesNotMatch(await page.locator('.summary').innerText(), /Định Thân Thuật/);
+  assert.deepEqual((await saved(page, 'slot-1')).data.milestones, ['champion:hon_vuong', 'stage:trial']);
 });
 
 test('mở map: người mới chỉ vào được Rừng và Luyện tập, thắng Rừng mới mở Hậu sơn, tải lại vẫn mở', async (page) => {
@@ -4105,7 +4113,7 @@ test('ải ngắn: ô lưu cũ đã mở Hậu sơn hoặc Cổ Đàm thì vẫn
   assert.deepEqual(await stagesOf(3, ['stage:rung_thon']), ['rung_thon', 'duong_nui', 'stage_1']);
   assert.deepEqual(await stagesOf(3, ['stage:rung_thon', 'stage:stage_1']), ['rung_thon', 'duong_nui', 'stage_1', 'khe_linh_mach', 'co_dam']);
   await startStage(page, 'rung_thon'); // Ghi lại ô lưu ở phiên bản mới.
-  assert.equal((await saved(page, 'slot-1')).version, 5);
+  assert.equal((await saved(page, 'slot-1')).version, 6);
   assert.deepEqual(await stagesOf(4, ['stage:rung_thon']), ['rung_thon', 'duong_nui']);
   // Ô của bản ải ngắn đầu tiên: đã thắng Đường núi thì Lối vào hậu sơn vẫn mở.
   assert.deepEqual(await stagesOf(4, ['stage:rung_thon', 'stage:duong_nui']), ['rung_thon', 'duong_nui', 'khao_hach', 'loi_hau_son']);
@@ -4507,7 +4515,7 @@ test('kho kỹ năng: ván dùng Debug không mở, ô lưu cũ giữ đủ kỹ
   await page.reload();
   await openGame(page);
   const old = await look(page, () => ({ slot: engine.saves.loadSlot(0), loadout: [...engine.upgrades.loadout], bag: engine.upgrades.bag.length }));
-  assert.deepEqual([old.loadout, old.bag, old.slot.milestones.length, old.slot.records.trial.phamNhan.wins], [['freeze', 'rain'], 6, 6, 1]);
+  assert.deepEqual([old.loadout, old.bag, old.slot.milestones.length, old.slot.records.trial.phamNhan.wins], [['fireSnake', 'rain'], 6, 6, 1]);
   await openLoadout(page);
   assert.equal(await page.locator('.skill-card[data-locked]').count(), 0);
 });

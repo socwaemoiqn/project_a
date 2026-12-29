@@ -317,6 +317,8 @@ export interface Strings {
   soulSeal: string;
   /** Mô tả trong bảng chọn chiêu. Số trong `{...}` do `specialInfo.ts` điền từ dữ liệu. */
   specialTexts: Readonly<Record<SlottedSpecialId, string>>;
+  /** Câu thêm dưới mô tả chiêu E, R có sát thương. */
+  specialLevelNote: string;
   /** `{bonus}` và `{hp}` lấy từ unyieldingFist.ts. */
   slamText: string;
   /** `{bonus}` và `{hp}` như `slamText`. */
@@ -847,6 +849,7 @@ const vi: Strings = {
   vines: 'Thanh Đằng Thuật',
   mountainSeal: 'Trấn Sơn Ấn',
   soulSeal: 'Cửu U Trấn Hồn',
+  specialLevelNote: 'Đặt ở phím E, R: sát thương tăng {bonus} mỗi cấp trong trận.',
   specialTexts: {
     sword: 'Chém ra một đường kiếm khí bay thẳng theo hướng ngắm, xuyên qua mọi yêu ma trên đường. Hồi chiêu nhanh.',
     fireSnake: 'Phun rắn lửa thành hình quạt theo hướng ngắm, đánh {pulses} nhịp và thiêu đốt yêu ma. Trong lúc phun, bạn nhận ít hơn {guard} sát thương.',
@@ -1430,6 +1433,7 @@ const en: Strings = {
   vines: 'Verdant Vines',
   mountainSeal: 'Mountain Seal',
   soulSeal: 'Nine Nether Soul Seal',
+  specialLevelNote: 'On E and R: damage grows by {bonus} with each level in battle.',
   specialTexts: {
     sword: 'Slash out a blade of sword qi that flies straight where you aim, cutting through every demon in its path. Short cooldown.',
     fireSnake: 'Breathe fire serpents in a cone where you aim, hitting {pulses} times and setting demons ablaze. You take {guard} less damage while breathing fire.',

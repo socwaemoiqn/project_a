@@ -36,20 +36,21 @@ export const SKILL_UNLOCKS: Readonly<Record<CollectibleId, MilestoneId | typeof 
   phong_luan: null,
   tich_diet_chi: 'champion:chu_vuong',
   dia_liet: 'champion:thach_vuong',
-  hoa_cau: 'champion:lang_vuong',
-  pha_diet_cam: 'stage:stage_1',
+  hoa_cau: 'stage:duong_nui',
+  pha_diet_cam: 'stage:ngoai_mon',
   luyen_hon: 'champion:hon_vuong',
   sword: null,
   fireSnake: null,
   iceSpikes: 'stage:rung_thon',
-  vines: 'champion:lang_vuong',
+  vines: 'stage:khao_hach',
   mountainSeal: 'champion:thach_vuong',
   soulSeal: 'stage:stage_1',
   dragon: 'stage:co_dam',
   // Người dùng chốt ngày 2026-12-27: sau này là phần thưởng của một boss khác hoặc của sự kiện.
   bagua: HIDDEN,
-  freeze: 'stage:co_dam',
-  rain: 'stage:stage_1',
+  // Người dùng chốt ngày 2026-12-29: tạm khoá Định Thân Thuật.
+  freeze: HIDDEN,
+  rain: 'stage:khe_linh_mach',
 };
 
 export function isHidden(id: CollectibleId): boolean {
@@ -57,7 +58,7 @@ export function isHidden(id: CollectibleId): boolean {
 }
 
 /** Mốc cũ vẫn mở những thứ này, để ô lưu đã thắng Luyện tập trước 0.87.0 không mất chiêu. Luyện tập giờ không cho mốc nữa. */
-export const LEGACY_UNLOCKS: Readonly<Partial<Record<CollectibleId, MilestoneId>>> = { dragon: 'stage:trial', freeze: 'stage:trial' };
+export const LEGACY_UNLOCKS: Readonly<Partial<Record<CollectibleId, MilestoneId>>> = { dragon: 'stage:trial' };
 
 /** Đạt mốc nào thì vào được màn nào, null là mở sẵn. Màn đã từng thắng thì luôn mở, để bản lưu từ trước khi có map mới không bị khoá lại. */
 export const STAGE_UNLOCKS: Readonly<Record<StageId, MilestoneId | null>> = {

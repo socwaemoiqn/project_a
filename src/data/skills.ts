@@ -34,6 +34,9 @@ export type SpecialSkillId = (typeof SPECIAL_SKILL_IDS)[number];
 
 /** Những chiêu người chơi chọn mang theo ở màn hình bắt đầu. */
 export const SLOTTED_SPECIAL_IDS = ['sword', ...SPELL_IDS, 'dragon', 'bagua', 'freeze', 'rain'] as const satisfies readonly SpecialSkillId[];
+
+/** Chiêu ở phím E và R gây thêm chừng này sát thương cho mỗi cấp nhân vật trong trận, tính từ cấp 2. Chiêu Q không tính. */
+export const SPECIAL_LEVEL_DAMAGE = 0.05;
 export type SlottedSpecialId = (typeof SLOTTED_SPECIAL_IDS)[number];
 /** Những chiêu tung theo hướng ngắm hoặc vào chỗ ngắm, có vùng chỉ hướng lúc vận. */
 export type AimedSpecialId = 'sword' | 'dragon' | AimedSpellId;

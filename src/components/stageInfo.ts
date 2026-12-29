@@ -63,11 +63,15 @@ export interface Reward {
   stages: readonly StageId[];
 }
 
+/** Ải đầu tiên theo thứ tự truyện có tinh anh này. Thưởng hạ nó chỉ liệt kê ở đó, để ải sau không kể lại. */
+const firstStageOf = (champion: ChampionId): StageId | undefined =>
+  STAGE_IDS.find((id) => !STAGES[id].isPractice && (STAGES[id].finale === champion || STAGES[id].champions.some((entry) => entry.id === champion)));
+
 /** Kỹ năng và map mở được nhờ thắng map này, hoặc nhờ hạ tinh anh của nó. Ải chỉ để thử thì không có gì. */
 export function listRewards(stage: StageId): Reward[] {
   if (STAGES[stage].isPractice) return [];
   const { champions, finale } = STAGES[stage];
-  const ids = [...champions.map(({ id }) => id), ...(finale ? [finale] : [])];
+  const ids = [...champions.map(({ id }) => id), ...(finale ? [finale] : [])].filter((id) => firstStageOf(id) === stage);
   const milestones: MilestoneId[] = [`stage:${stage}`, ...ids.map((id) => `champion:${id}` as const)];
   return [...new Set(milestones)]
     .map((milestone) => ({

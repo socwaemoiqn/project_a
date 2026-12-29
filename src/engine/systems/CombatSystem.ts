@@ -10,7 +10,7 @@ import { SKINS } from '../../data/skins';
 import { COUNTER_DAMAGE, counterOf, ELEMENT_OF, isImmuneTo, type Counter, type DamageElement } from '../../data/elements';
 import { IMPULSES } from '../../data/environment';
 import { HORDE_COMBAT, MAX_ENEMY_RADIUS } from '../../data/enemies';
-import type { DamageSource } from '../../data/skills';
+import { SLOTTED_SPECIAL_IDS, SPECIAL_LEVEL_DAMAGE, type DamageSource } from '../../data/skills';
 import type { CharacterController, HitResult, IncomingHit } from '../character/CharacterController';
 import type { ObjectPool } from '../core/ObjectPool';
 import type { RunEvents } from '../core/RunEvents';
@@ -87,7 +87,11 @@ export interface Strike {
   elements?: readonly DamageElement[];
 }
 
+const isSlottedSpecial = (source: DamageSource | null): boolean => (SLOTTED_SPECIAL_IDS as readonly (DamageSource | null)[]).includes(source);
+
 export interface CombatContext {
+  /** Cấp nhân vật trong ván, 1 là chưa lên cấp nào. */
+  level(): number;
   /** Chỉ số của người chơi: chí mạng và khuếch đại cuối tính ở đây. */
   stats: Readonly<Record<StatId, number>>;
   player: CharacterController;
@@ -354,6 +358,8 @@ export class CombatSystem implements GameSystem {
       // Nội tại skin cộng cho đòn đúng hệ. Đòn đốt, độc lấy theo đòn gốc nên tự được cộng.
       const bySkin = element ? SKINS[this.context.player.preset.id].elementDamage[element] ?? 0 : 0;
       damage *= (isCrit ? critDamage : 1) * (1 + finalAmp) * (1 + bySkin);
+      // Chiêu E, R mạnh theo cấp trong trận. Cháy, độc và phản ứng lấy theo số này nên tự được cộng.
+      if (isSlottedSpecial(source)) damage *= 1 + SPECIAL_LEVEL_DAMAGE * (this.context.level() - 1);
     }
     if (!target.receiveHit(damage === hit.damage ? hit : this.scale(hit, damage))) return false;
     // Tính theo máu đã mất, nên phần dư của đòn kết liễu không được cộng. Phải cộng trước khi báo `enemy:killed`, vì diệt boss là chốt sổ.

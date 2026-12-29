@@ -53,16 +53,16 @@
       "echoDelay": 0.25,
       "echoGrowth": 1.2,
       "levels": [
-        { "damage": 13, "cooldown": 3, "radius": 2.4 },
-        { "damage": 16, "cooldown": 2.85, "radius": 2.7 },
-        { "damage": 21, "cooldown": 2.6, "radius": 3 },
-        { "damage": 28, "cooldown": 2.35, "radius": 3.3 },
-        { "damage": 35, "cooldown": 2.1, "radius": 3.7 }
+        { "damage": 16, "cooldown": 3, "radius": 2.4 },
+        { "damage": 19, "cooldown": 2.85, "radius": 2.7 },
+        { "damage": 25, "cooldown": 2.6, "radius": 3 },
+        { "damage": 34, "cooldown": 2.35, "radius": 3.3 },
+        { "damage": 42, "cooldown": 2.1, "radius": 3.7 }
       ],
       "ultimate": {
         "passive": "cooldown",
         "color": "#ff9be0",
-        "stats": { "damage": 35, "cooldown": 2, "radius": 3.7, "echoes": 2 }
+        "stats": { "damage": 42, "cooldown": 2, "radius": 3.7, "echoes": 2 }
       }
     },
     "thien_loi": {
@@ -138,16 +138,16 @@
       "spacing": 0.8,
       "spread": 0.5,
       "levels": [
-        { "damage": 21, "cooldown": 2.85, "count": 1, "radius": 0.7 },
-        { "damage": 26, "cooldown": 2.75, "count": 1, "radius": 0.8 },
-        { "damage": 31, "cooldown": 2.6, "count": 2, "radius": 0.8 },
-        { "damage": 39, "cooldown": 2.35, "count": 2, "radius": 0.9 },
-        { "damage": 48, "cooldown": 2.25, "count": 3, "radius": 1 }
+        { "damage": 25, "cooldown": 2.85, "count": 1, "radius": 0.7 },
+        { "damage": 31, "cooldown": 2.75, "count": 1, "radius": 0.8 },
+        { "damage": 37, "cooldown": 2.6, "count": 2, "radius": 0.8 },
+        { "damage": 47, "cooldown": 2.35, "count": 2, "radius": 0.9 },
+        { "damage": 58, "cooldown": 2.25, "count": 3, "radius": 1 }
       ],
       "ultimate": {
         "passive": "maxHp",
         "color": "#ff7a45",
-        "stats": { "damage": 50, "cooldown": 2.25, "count": 6, "radius": 1, "spread": 1.0472, "collapse": 1.8 }
+        "stats": { "damage": 60, "cooldown": 2.25, "count": 6, "radius": 1, "spread": 1.0472, "collapse": 1.8 }
       }
     },
     "hoa_cau": {

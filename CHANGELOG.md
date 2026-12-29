@@ -4,6 +4,14 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.147.3 - 2026-12-29 16:43 - Chia lại kỹ năng mở khoá theo ải, tạm khoá Định Thân Thuật
+
+- [Cân bằng] Ải nào cũng mở kỹ năng riêng: Đường núi mở Hoả Cầu Thuật, Khảo hạch mở Thanh Đằng Thuật, Ngoại môn mở Phá Diệt Cấm, Khe Linh Mạch mở Hoán Vũ. Bản lưu cũ giữ kỹ năng đã mở.
+- [Cân bằng] Định Thân Thuật tạm thời bị khoá.
+- [Cân bằng] Chiêu ở phím E và R gây thêm 5% sát thương mỗi cấp trong trận.
+- [Cân bằng] Hoả Xà Thuật, Băng Trùy Thuật, Thanh Đằng Thuật, Thanh Liên và Địa Liệt tăng 20% sát thương. Giáng Long Chưởng tăng từ 120 lên 150.
+- [Giao diện] Phần thưởng của tinh anh chỉ liệt kê ở ải đầu tiên gặp nó.
+
 ## 0.147.2 - 2026-12-29 16:26 - Sửa Cẩm Nang và bảng tổng kết của ải ngắn
 
 - [Sửa lỗi] Cẩm Nang: ải không có boss giờ hiện tinh anh cuối, không còn mục Boss trống.
