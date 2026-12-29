@@ -4,6 +4,15 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.151.0 - 2026-12-29 22:17 - Đòn mới cho quái con
+
+- [Tính năng] Từ ải Khảo hạch sơn môn trở đi (và ải Luyện tập), quái con đổi sang đòn mới: Quỷ Hỏa gọi Hỏa Vũ, Thủy Linh toả Thủy Hoàn, Thạch Ma Húc Đá, Khôi lỗi gỗ Xoay Chuỳ, Đệ tử ngoại môn phóng Kiếm Khí, Khôi lỗi nỏ bắn Xuyên Tâm Tiễn, Đệ tử phù lục gọi Lôi Phù, Yêu Lang Vồ Đôi, Độc Chu phun Vũng Độc. Hai ải đầu, tinh anh và boss giữ nguyên.
+- [Tính năng] Khoảng 1/6 Âm Hồn phát sáng và tự nổ khi tới gần (Hồn Bạo). Giết trước thì không nổ.
+- [Cân bằng] Vũng độc đọng 3 giây, tối đa 3 vũng, không đỡ được: bước ra hoặc lướt đi để thoát.
+- [Cân bằng] Đòn diện rộng của boss và tinh anh không phải chờ vòng Thủy Hoàn của Thủy Linh.
+- [Giao diện] Đòn mới có hình riêng vẽ cho từng con.
+- [Công cụ dev] Phòng thử có tình huống #thu/quai-con và #thu/quai-con-2.
+
 ## 0.148.0 - 2026-12-29 19:30 - Ô kỹ năng mở dần, Về thôn giữa trận, cân bằng ải đầu và Thiên Phạt
 
 - [Tính năng] Lúc đầu có 4 ô kỹ năng thường (mang vào và học trong trận). Hạ Thạch Ma Vương mở ô thứ 5, hạ Thanh Mộc Giao Long mở ô thứ 6.

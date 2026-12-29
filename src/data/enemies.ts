@@ -1,5 +1,6 @@
 /**
  * @file Kiểu dữ liệu và khuôn kiểm tra của quái và boss, cùng các hằng số chung của bầy (`HORDE`, `HORDE_COMBAT`, `PHASE_DEFAULTS`).
+ * Đòn mới của quái con (thay đòn cũ) ở trường `upgrade` (bản ghép sẵn là `UPGRADED_ENEMIES`), chỉ dùng ở ải có `hasUpgradedMoves`.
  * Số liệu từng con nằm ở enemies.json, kể cả bóng Tâm ma (`tam_ma`), boss chỉ ra trong trận đấu riêng. Được dùng bởi `Enemy`, `SpawnSystem`, `EnemyAttackSystem`, `BossSystem` và `DifficultySystem`.
  */
 import { DAMAGE_ELEMENTS, type DamageElement } from './elements';
@@ -33,7 +34,12 @@ const SOUNDS = ['pounce', 'quake', 'bossDash', 'bloodShot', 'spit', 'serpentRoar
 /** Tiếng khi tung đòn, là tên trong `AudioSFX`. */
 export type AttackSound = (typeof SOUNDS)[number];
 
+/** Hình riêng của một đòn: đạn (`water`, `swordQi`, `arrow`) hoặc hiệu ứng lúc ra đòn. Bỏ trống là dùng hình chung. */
+export const MOVE_ART_IDS = ['water', 'swordQi', 'arrow', 'fireRain', 'talisman', 'spin', 'rock', 'claw', 'venom', 'soul'] as const;
+export type MoveArtId = (typeof MOVE_ART_IDS)[number];
+
 interface SpecialBase {
+  art?: MoveArtId;
   /** Khoảng cách tới người chơi để bắt đầu ra đòn. */
   minRange: number;
   /** Trong JSON bỏ trống là ở đâu cũng ra đòn được. */
@@ -70,7 +76,27 @@ interface PounceShape {
   style: 'leap' | 'charge';
   speed: number;
   distance: number;
+  /** Lao liền chừng này lần, giữa hai lần ngắm lại. Bỏ trống là một lần. */
+  repeat?: number;
+  /** Ngắm lại bao lâu trước lần lao kế, cũng là thời gian cảnh báo của lần đó. */
+  regroup?: number;
 }
+
+/** Tự nổ quanh chỗ đứng rồi biến mất, không rơi gì. Giết trước khi lấy đà xong thì không nổ. */
+interface BurstShape {
+  kind: 'burst';
+  radius: number;
+}
+
+/** Phun xuống chỗ người chơi đang đứng, để lại vũng độc `duration` giây (`VenomPools`). */
+interface PoolShape {
+  kind: 'pool';
+  radius: number;
+  duration: number;
+}
+
+/** Số vũng độc nhiều nhất trên sân cùng lúc; vũng mới đẩy vũng cũ nhất đi. */
+export const VENOM_POOL = { max: 3 } as const;
 
 /** Dậm đất quanh mình. */
 interface SlamShape {
@@ -283,7 +309,7 @@ interface SkyFallShape {
  * Đòn riêng của một loại quái: `pounce` lao thẳng theo làn, `slam` dậm đất quanh mình, `nova` bắn đạn toả tròn, `bolt` bắn
  * thẳng về phía người chơi, `barrage` cho nổ các vòng quanh người chơi, `blink` dịch chuyển rồi chém, `thunder` gọi thiên lôi, `mimic` tung chiêu của người chơi. `coil`, `tailSweep`, `dive`, `guardCrush`, `orbLink` và `skyFall` chỉ dành cho con có `isSerpent`.
  */
-export type EnemySpecial = SpecialBase & (PounceShape | SlamShape | NovaShape | BoltShape | BarrageShape | CoilShape | TailSweepShape | DiveShape | GuardCrushShape | OrbLinkShape | SkyFallShape | BlinkShape | ThunderShape | MimicShape);
+export type EnemySpecial = SpecialBase & (PounceShape | SlamShape | NovaShape | BoltShape | BarrageShape | CoilShape | TailSweepShape | DiveShape | GuardCrushShape | OrbLinkShape | SkyFallShape | BlinkShape | ThunderShape | MimicShape | BurstShape | PoolShape);
 export type SpecialKind = EnemySpecial['kind'];
 
 /** Tuyệt kỹ tối thượng: ngay sau tiếng gầm, tung liên tục các đòn đang có, chọn ngẫu nhiên và cho chồng lên nhau. */
@@ -395,21 +421,36 @@ export interface EnemyDefinition {
   color: number;
   /** Các đòn riêng, dùng lần lượt rồi quay lại từ đầu. Bỏ trống thì chỉ gây sát thương khi chạm vào người. */
   specials?: readonly EnemySpecial[];
+  /** Chỉ quái con dùng, xem `UPGRADED_ENEMIES`. Tinh anh mượn con này không được hưởng. */
+  upgrade?: EnemyUpgrade;
+  /** Phát sáng báo trước là con sẽ tự nổ. Chỉ có ở bản trong `UPGRADED_ENEMIES`. */
+  isVolatile?: boolean;
   /** Các giai đoạn sau, ngưỡng máu giảm dần. Bỏ trống là chỉ có một giai đoạn. Con nào cũng dùng được, không riêng boss. */
   phases?: readonly EnemyPhase[];
+}
+
+/** Đòn mới ở những ải có `hasUpgradedMoves`, thay hẳn đòn cũ của con quái. */
+export interface EnemyUpgrade {
+  /** Phần số con được đổi đòn, 0..1. Bỏ trống là mọi con. */
+  share?: number;
+  /** Con được đổi đòn thì phát sáng để nhận ra (`EnemyAuraSystem`). */
+  isVolatile?: boolean;
+  specials: readonly EnemySpecial[];
 }
 
 /** Các trường mọi kiểu đòn đều có. */
 const base = {
   minRange: atLeastZero, maxRange: optional(positive, Infinity), windup: positive, damage: positive, knockback: atLeastZero,
-  cooldown: positive, breakStun: atLeastZero, isMajor: optional(flag), isExclusive: optional(flag), isUltimate: optional(flag), sound: oneOf(...SOUNDS), shake: optional(ratio),
+  cooldown: positive, breakStun: atLeastZero, isMajor: optional(flag), isExclusive: optional(flag), isUltimate: optional(flag), art: optional(oneOf(...MOVE_ART_IDS)), sound: oneOf(...SOUNDS), shake: optional(ratio),
 };
 
 /** Khuôn của một đòn riêng, dùng chung với champions.json. */
 export const SPECIAL = variants<EnemySpecial, 'kind'>('kind', {
   pounce: object<SpecialBase & PounceShape>({
-    ...base, kind: oneOf('pounce'), style: oneOf('leap', 'charge'), speed: positive, distance: positive,
+    ...base, kind: oneOf('pounce'), style: oneOf('leap', 'charge'), speed: positive, distance: positive, repeat: optional(count), regroup: optional(positive),
   }),
+  burst: object<SpecialBase & BurstShape>({ ...base, kind: oneOf('burst'), radius: positive }),
+  pool: object<SpecialBase & PoolShape>({ ...base, kind: oneOf('pool'), radius: positive, duration: positive }),
   slam: object<SpecialBase & SlamShape>({ ...base, kind: oneOf('slam'), radius: positive }),
   nova: object<SpecialBase & NovaShape>({
     ...base, kind: oneOf('nova'), radius: positive, count, volleys: count, volleyGap: positive, speed: positive,
@@ -465,13 +506,21 @@ const ENEMY = object<EnemyDefinition>({
   spawn: optional(object<NonNullable<EnemyDefinition['spawn']>>({ from: atLeastZero, share: positive })),
   contactDamage: atLeastZero, contactKnockback: atLeastZero, attackInterval: positive, knockbackResistance: ratio,
   isSteadfast: optional(flag), isSerpent: optional(flag), flees: optional(flag), elements: anyListOf(oneOf(...DAMAGE_ELEMENTS)), roar: optional(oneOf(...ROARS)), mass: positive, hover: atLeastZero, glow: ratio, animationFps: positive, color,
-  specials: optional(listOf(SPECIAL)), phases: optional(descendingBy('hpRatio', PHASE)),
+  isVolatile: optional(flag), specials: optional(listOf(SPECIAL)), upgrade: optional(object<EnemyUpgrade>({ share: optional(ratio), isVolatile: optional(flag), specials: listOf(SPECIAL) })), phases: optional(descendingBy('hpRatio', PHASE)),
 });
 
 /** Đọc từ `enemies.json`. Sai khuôn thì ném lỗi ngay khi nạp, nên engine không bao giờ thấy số liệu hỏng. */
 export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = loadData('enemies.json', raw, 4, 'enemies', ENEMY);
 
 export const ENEMY_IDS = Object.keys(ENEMIES) as EnemyId[];
+
+/** Quái ở ải có `hasUpgradedMoves`: đòn trong `upgrade` thay đòn cũ. Con không có `upgrade` thì giữ nguyên. */
+export const UPGRADED_ENEMIES = Object.fromEntries(ENEMY_IDS.map((id) => {
+  const definition = ENEMIES[id];
+  const { upgrade } = definition;
+  if (!upgrade) return [id, definition];
+  return [id, { ...definition, isVolatile: upgrade.isVolatile, specials: upgrade.specials }];
+})) as Readonly<Record<EnemyId, EnemyDefinition>>;
 
 /** Bán kính của con to nhất, để tìm trong lưới không bỏ sót con nào. */
 export const MAX_ENEMY_RADIUS = Math.max(...ENEMY_IDS.map((id) => ENEMIES[id].radius));

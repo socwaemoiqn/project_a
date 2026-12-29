@@ -486,12 +486,8 @@ export class Enemy implements CombatTarget, Poolable {
     this.specialIndex = (this.specialIndex + 1) % (this.specials.length || 1);
   }
 
-  /**
-   * Bắt đầu lấy đà. Hướng và gốc của đòn khoá từ đây.
-   * @param limit đòn lao dừng lại ở cạnh này của sân, tính theo toạ độ tâm quái
-   * @param reach quãng lao tối đa, 0 là đứng yên
-   */
-  beginSpecial(targetX: number, targetZ: number, limit: number, reach: number, pose: SpecialPose): void {
+  /** Khoá hướng, gốc và quãng lao của đòn về phía (targetX, targetZ). Đòn nhiều lần lao gọi lại giữa chừng. */
+  aimAt(targetX: number, targetZ: number, limit: number, reach: number): void {
     // Người chơi nhỏ hơn nên đứng sát tường hơn được. Nhắm vào chỗ gần nhất mà quái tới được, nếu không con đang ở sát
     // tường sẽ thấy đường lao dài bằng 0.
     const dx = Math.min(limit, Math.max(-limit, targetX)) - this.position.x;
@@ -507,6 +503,15 @@ export class Enemy implements CombatTarget, Poolable {
     this.aimDistance = Math.min(
       reach, distanceToEdge(this.position.x, this.aimX, limit), distanceToEdge(this.position.z, this.aimZ, limit),
     );
+  }
+
+  /**
+   * Bắt đầu lấy đà. Hướng và gốc của đòn khoá từ đây.
+   * @param limit đòn lao dừng lại ở cạnh này của sân, tính theo toạ độ tâm quái
+   * @param reach quãng lao tối đa, 0 là đứng yên
+   */
+  beginSpecial(targetX: number, targetZ: number, limit: number, reach: number, pose: SpecialPose): void {
+    this.aimAt(targetX, targetZ, limit, reach);
     this.pose = pose;
     this.specialPhase = 'WINDUP';
     this.specialTime = 0;
@@ -730,6 +735,8 @@ function hasten(special: EnemySpecial, { tempo, flight }: EnemyPhase): EnemySpec
         ...special, windup, interval: special.interval / tempo, fuse: Math.max(Math.min(special.fuse, MIN_FUSE), special.fuse / tempo),
       };
     case 'slam':
+    case 'burst':
+    case 'pool':
     case 'blink':
     case 'coil':
     case 'tailSweep':

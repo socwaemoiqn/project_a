@@ -53,6 +53,7 @@ import { EnemyAttackSystem } from '../systems/EnemyAttackSystem';
 import { EnemyAuraSystem } from '../systems/EnemyAuraSystem';
 import { EnemyBulletSystem } from '../systems/EnemyBulletSystem';
 import type { SpecialContext } from '../systems/enemySpecials';
+import { MoveEffects } from '../entities/MoveEffects';
 import { EnvironmentSystem } from '../systems/EnvironmentSystem';
 import { HazardSystem } from '../systems/HazardSystem';
 import { FreezeSystem } from '../systems/FreezeSystem';
@@ -65,6 +66,7 @@ import { PickupSystem } from '../systems/PickupSystem';
 import { RainSystem } from '../systems/RainSystem';
 import { SpellSystem } from '../systems/SpellSystem';
 import { SkyStrikes } from '../systems/SkyStrikes';
+import { VenomPools } from '../systems/VenomPools';
 import { SpawnSystem } from '../systems/SpawnSystem';
 import { StatSheet } from '../systems/StatSheet';
 import { SwordStrikeSystem } from '../systems/SwordStrikeSystem';
@@ -141,6 +143,8 @@ export class SandboxEngine {
   private readonly combat: CombatSystem;
   private readonly enemyAttacks: EnemyAttackSystem;
   private readonly bullets: EnemyBulletSystem;
+  private readonly moveEffects = new MoveEffects();
+  private readonly venomPools: VenomPools;
   private readonly boss: BossSystem;
   private readonly duel: DuelSystem;
   private readonly mimicArts: MimicArts;
@@ -414,10 +418,13 @@ export class SandboxEngine {
       },
     });
     this.mimicArts = new MimicArts({ arena, vfx, combat: this.combat, playSound: (name) => audio.play(name), shake });
+    this.venomPools = new VenomPools({ player, combat: this.combat });
     const special: SpecialContext = {
       player, arena, vfx,
       combat: this.combat,
       bullets: this.bullets,
+      effects: this.moveEffects,
+      pools: this.venomPools,
       strikes,
       mimic: this.mimicArts,
       dt: 0,
@@ -464,7 +471,7 @@ export class SandboxEngine {
       onLoaded: () => this.graphics.compile(this.scene, camera),
     });
     this.boons = new BoonSystem({ player, difficulty, stats: this.statSheet, attacks: this.boonAttacks, summonChampion: () => this.champions.summonExtra() });
-    this.pearl = new PearlSystem({ player, enemies, bullets: this.bullets, vfx });
+    this.pearl = new PearlSystem({ player, enemies, bullets: this.bullets, pools: this.venomPools, vfx });
     this.encounters = new EncounterSystem({
       bus, events, player, arena, vfx, difficulty,
       combat: this.combat,
@@ -477,7 +484,7 @@ export class SandboxEngine {
     });
     this.systems = [
       // Đứng đầu: về đầu ván thì điểm thẻ phải về 0 trước khi `SpawnSystem` chốt lại độ khó.
-      this.boons, this.barrier, this.spawner, this.duel, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.mimicArts, this.serpent, frenzy, this.tribulation, this.bullets, this.combat, new AfflictionSystem(enemies, this.combat), this.actions, this.boonAttacks,
+      this.boons, this.barrier, this.spawner, this.duel, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.mimicArts, this.serpent, frenzy, this.tribulation, this.bullets, this.moveEffects, this.venomPools, this.combat, new AfflictionSystem(enemies, this.combat), this.actions, this.boonAttacks,
       this.skills, this.fiveElements, this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.spells, this.environment, this.hazards, this.pickups, this.items, this.chests, this.encounters, this.pearl,
     ];
     this.intro = new BossIntro(bus, () => this.input.clearPresses());
@@ -886,6 +893,8 @@ export class SandboxEngine {
       this.barrier.reset();
       this.champions.reset();
       this.bullets.reset();
+      this.moveEffects.reset();
+      this.venomPools.reset();
       if (run.isRunning) audio.playMusic('stage');
       bus.emit('boss:change', null);
       this.emitHorde();
@@ -897,17 +906,22 @@ export class SandboxEngine {
     });
     events.on('boss:warned', (id) => bus.emit('boss:warning', { id }));
     events.on('boss:appeared', (boss) => {
+      this.venomPools.reset();
       this.emitBoss(boss);
       if (!this.run.outcome) this.intro.start(boss); // Vừa gục đúng lúc boss ra thì đi thẳng tới bảng tổng kết.
     });
     events.on('enemy:phase', (enemy) => {
       // Tiếng gầm thổi tan đạn đang bay, để người chơi không bị đẩy vào đạn.
       this.bullets.reset();
+      this.moveEffects.reset();
+      this.venomPools.reset();
       this.tribulation.interrupt();
       if (enemy.isBoss) this.emitBoss(enemy);
     });
     events.on('run:ended', (outcome) => {
       this.bullets.reset();
+      this.moveEffects.reset();
+      this.venomPools.reset();
       this.tribulation.reset();
       const boss = this.enemies.active.find(({ isBoss }) => isBoss);
       if (boss) bus.emit('boss:farewell', { id: boss.id as BossId, isDefeated: outcome === 'VICTORY' });
@@ -1018,7 +1032,7 @@ export class SandboxEngine {
 
     this.scene.add(
       this.arena.group, this.environment.group, this.hazards.group, this.village.group, this.barrier.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
-      this.fiveElements.object, this.skinSkills.object, this.skills.object, this.sword.group, this.sword.aimLane.mesh, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.spells.group, this.mimicArts.group, this.bullets.mesh, this.pickups.group, this.boonAttacks.group, this.items.group, this.chests.mesh, this.encounters.group, this.numbers.mesh, this.serpent.group,
+      this.fiveElements.object, this.skinSkills.object, this.skills.object, this.sword.group, this.sword.aimLane.mesh, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.spells.group, this.mimicArts.group, this.bullets.mesh, this.moveEffects.group, this.venomPools.mesh, this.pickups.group, this.boonAttacks.group, this.items.group, this.chests.mesh, this.encounters.group, this.numbers.mesh, this.serpent.group,
     );
     this.updateCamera(1);
   }

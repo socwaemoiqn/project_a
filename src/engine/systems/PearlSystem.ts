@@ -8,12 +8,14 @@ import type { ObjectPool } from '../core/ObjectPool';
 import type { Enemy } from '../entities/Enemy';
 import type { VFXManager } from '../sandbox/VFXManager';
 import type { EnemyBulletSystem } from './EnemyBulletSystem';
+import type { VenomPools } from './VenomPools';
 import type { FrameContext, GameSystem } from './GameSystem';
 
 export interface PearlContext {
   player: CharacterController;
   enemies: ObjectPool<Enemy>;
   bullets: EnemyBulletSystem;
+  pools: VenomPools;
   vfx: VFXManager;
 }
 
@@ -45,7 +47,7 @@ export class PearlSystem implements GameSystem {
 
   /** Đưa người chơi về chỗ cũ và cho sống lại. Quái và boss không tua ngược. */
   rewind(): void {
-    const { player, enemies, bullets, vfx } = this.context;
+    const { player, enemies, bullets, pools, vfx } = this.context;
     const { color, pushRadius, push } = PEARL;
     const from = { x: player.position.x, z: player.position.z };
     const back = Math.min(BACK, this.count - 1);
@@ -58,6 +60,7 @@ export class PearlSystem implements GameSystem {
     player.revive(back < 0 ? from.x : this.xs[oldest], back < 0 ? from.z : this.zs[oldest], PEARL.hpRatio, PEARL.guard);
     const { x, z } = player.position;
     bullets.reset();
+    pools.reset();
     for (const enemy of enemies.active) {
       if (Math.hypot(enemy.position.x - x, enemy.position.z - z) <= pushRadius) enemy.repel(x, z, push);
     }

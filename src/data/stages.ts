@@ -33,6 +33,8 @@ interface StageBase {
   durationMinutes: number;
   /** Cấp cao nhất trong màn. Mỗi cấp sau cấp 1 là một lần chọn thẻ. */
   maxLevel: number;
+  /** Quái con đổi sang đòn trong `upgrade` của enemies.json. Hai ải đầu không bật, để người mới làm quen. */
+  hasUpgradedMoves?: true;
   /** Nhân với máu và sát thương của mọi quái trong màn. */
   power: number;
   /** Nhân với ngân sách của mọi đợt. */
@@ -80,34 +82,34 @@ export const STAGES: Readonly<Record<StageId, StageDefinition>> = {
   },
   khao_hach: {
     region: 'chapter_1', difficulty: 2, arena: 'son_mon', enemies: ['de_tu', 'khoi_loi', 'no_khoi'],
-    durationMinutes: 5, maxLevel: 15, power: 1.1, budget: 0.9, champions: [], finale: 'chap_phap', firstClear: 1300,
+    hasUpgradedMoves: true, durationMinutes: 5, maxLevel: 15, power: 1.1, budget: 0.9, champions: [], finale: 'chap_phap', firstClear: 1300,
   },
   ngoai_mon: {
     region: 'chapter_1', difficulty: 3, arena: 'son_mon_chieu', enemies: ['de_tu', 'khoi_loi', 'no_khoi', 'phu_de_tu'],
-    durationMinutes: 5, maxLevel: 15, power: 1.2, budget: 0.9, champions: [], boss: 'trieu_khoi', bossHp: 1, firstClear: 1700,
+    hasUpgradedMoves: true, durationMinutes: 5, maxLevel: 15, power: 1.2, budget: 0.9, champions: [], boss: 'trieu_khoi', bossHp: 1, firstClear: 1700,
   },
   loi_hau_son: {
     region: 'chapter_1', difficulty: 3, arena: 'hau_son_dem', enemies: ['am_hon', 'yeu_lang', 'thach_ma', 'doc_chu', 'quy_hoa'],
-    durationMinutes: 5, maxLevel: 15, power: 1.3, budget: 1, champions: [], finale: 'thach_vuong', firstClear: 1500,
+    hasUpgradedMoves: true, durationMinutes: 5, maxLevel: 15, power: 1.3, budget: 1, champions: [], finale: 'thach_vuong', firstClear: 1500,
   },
   stage_1: {
     region: 'chapter_1', difficulty: 3, arena: 'hau_son', enemies: ['am_hon', 'yeu_lang', 'thach_ma'],
-    durationMinutes: 8, maxLevel: 25, power: 1.3, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1.3, firstClear: 3500,
+    hasUpgradedMoves: true, durationMinutes: 8, maxLevel: 25, power: 1.3, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1.3, firstClear: 3500,
     champions: [{ at: 0.25, id: 'lang_vuong' }, { at: 0.5, id: 'thach_vuong' }, { at: 0.75, id: 'hon_vuong' }],
   },
   khe_linh_mach: {
     region: 'chapter_1', difficulty: 4, arena: 'linh_mach_lang', enemies: ['am_hon', 'doc_chu', 'thuy_linh', 'thach_ma'],
-    durationMinutes: 8, maxLevel: 25, power: 1.45, budget: 1, champions: [], finale: 'hon_vuong', firstClear: 2500,
+    hasUpgradedMoves: true, durationMinutes: 8, maxLevel: 25, power: 1.45, budget: 1, champions: [], finale: 'hon_vuong', firstClear: 2500,
   },
   // Ải cuối chương: `power` cao nhất. Máu rồng nhân thấp (`bossHp`) để trận boss không kéo quá dài. Chưa đo bằng máy chơi thử.
   co_dam: {
     region: 'chapter_1', difficulty: 5, arena: 'linh_mach', enemies: ['am_hon', 'doc_chu', 'thach_ma'],
-    durationMinutes: 8, maxLevel: 25, power: 1.55, budget: 0.85, boss: 'thanh_moc_giao_long', bossHp: 0.48, firstClear: 3500,
+    hasUpgradedMoves: true, durationMinutes: 8, maxLevel: 25, power: 1.55, budget: 0.85, boss: 'thanh_moc_giao_long', bossHp: 0.48, firstClear: 3500,
     champions: [{ at: 0.35, id: 'chu_vuong' }, { at: 0.7, id: 'hon_vuong' }],
   },
   trial: {
     isPractice: true, region: 'practice', difficulty: 3, arena: 'hau_son', enemies: ['am_hon', 'yeu_lang', 'thach_ma'],
-    durationMinutes: 5, maxLevel: 15, power: 1, budget: 1, boss: 'thanh_moc_giao_long', bossHp: 1.5,
+    hasUpgradedMoves: true, durationMinutes: 5, maxLevel: 15, power: 1, budget: 1, boss: 'thanh_moc_giao_long', bossHp: 1.5,
     champions: [{ at: 0.5, id: 'lang_vuong' }],
   },
 };

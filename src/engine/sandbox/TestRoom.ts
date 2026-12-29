@@ -216,7 +216,7 @@ export class TestRoom {
       const reach = RING.from + Math.sqrt(i) * RING.step;
       const { x, z } = this.point.set(position.x + Math.cos(i * RING.turn) * reach, 0, position.z + Math.sin(i * RING.turn) * reach);
       if (isChampion(id)) enemy.spawnChampion(id, x, z, difficulty.scaleFor('champion'));
-      else enemy.spawn(id, x, z, difficulty.scaleFor(ENEMIES[id].rank));
+      else enemy.spawn(id, x, z, difficulty.scaleFor(ENEMIES[id].rank), difficulty.definitionOf(id));
       arena.resolveCircle(enemy.position, enemy.radius);
       enemy.isInside = true;
     }

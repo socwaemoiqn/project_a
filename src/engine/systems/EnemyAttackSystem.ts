@@ -66,7 +66,7 @@ export class EnemyAttackSystem implements GameSystem {
     // Người chơi đang choáng không né được gì, nên chưa ai ra đòn mới.
     if (player.isStunned) return null;
     const { active } = enemies;
-    const isBlocked = this.isExclusiveActive || this.context.isFloorBusy();
+    const isBlocked = this.context.bullets.isHoldingMajor || this.hasExclusiveSlot || this.context.isFloorBusy();
     let chosen: Enemy | null = null;
     let major: Enemy | null = null;
     const offset = Math.floor(Math.random() * active.length);
@@ -93,9 +93,12 @@ export class EnemyAttackSystem implements GameSystem {
     return major ?? chosen;
   }
 
-  /** Còn đạn đang bay hoặc một đòn `isExclusive` đang diễn ra, nên chưa được ra thêm thứ gì phủ rộng. */
+  /** Còn đạn phủ rộng đang bay (của bất kỳ ai) hoặc một đòn `isExclusive` đang diễn ra. Thiên Phạt chờ theo đây. */
   get isExclusiveActive(): boolean {
-    if (this.context.bullets.isThreatening) return true;
+    return this.context.bullets.isThreatening || this.hasExclusiveSlot;
+  }
+
+  private get hasExclusiveSlot(): boolean {
     for (const { enemy } of this.slots) if (enemy?.special?.isExclusive) return true;
     return false;
   }

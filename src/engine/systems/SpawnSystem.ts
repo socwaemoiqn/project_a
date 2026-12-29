@@ -213,7 +213,7 @@ export class SpawnSystem implements GameSystem {
       x = spreadX;
       z = spreadZ;
     }
-    enemy.spawn(id, x, z, this.context.difficulty.scaleFor(ENEMIES[id].rank));
+    enemy.spawn(id, x, z, this.context.difficulty.scaleFor(ENEMIES[id].rank), this.context.difficulty.definitionOf(id));
     return true;
   }
 
