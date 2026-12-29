@@ -49,7 +49,7 @@ function isMet(id: ChallengeId, save: Readonly<SaveData>, run: ChallengeRun | nu
 }
 
 /** Ghi mốc, skin và Linh Thạch trong cùng một lần. Đã có mốc thì giao dịch không thành, nên không bao giờ nhận hai lần. */
-function claimDeal(id: ChallengeId): Deal {
+function claimDeal(id: ChallengeId, isUnseen: boolean): Deal {
   const milestone = `challenge:${id}` as const;
   const { stones, skin } = CHALLENGES[id].reward;
   return {
@@ -58,13 +58,17 @@ function claimDeal(id: ChallengeId): Deal {
     apply: (draft) => {
       draft.milestones = [...draft.milestones, milestone];
       if (skin && !draft.skins.includes(skin)) draft.skins = [...draft.skins, skin];
+      if (isUnseen) draft.unseenChallenges = [...draft.unseenChallenges, id];
     },
   };
 }
 
-/** Trao mọi thử thách vừa đủ điều kiện. Ô trống thì không làm gì. Trả về những thử thách vừa trao. */
-export function claimChallenges(saves: SaveStore, slot: number, run: ChallengeRun | null = null): ChallengeId[] {
+/**
+ * Trao mọi thử thách vừa đủ điều kiện. Ô trống thì không làm gì. Trả về những thử thách vừa trao.
+ * @param isUnseen không có bảng nào báo lúc này, nên ghi lại để báo ở thôn
+ */
+export function claimChallenges(saves: SaveStore, slot: number, run: ChallengeRun | null = null, isUnseen = false): ChallengeId[] {
   const save = saves.loadSlot(slot);
   if (!save) return [];
-  return CHALLENGE_IDS.filter((id) => !save.milestones.includes(`challenge:${id}`) && isMet(id, save, run) && saves.transact(slot, claimDeal(id)).isDone);
+  return CHALLENGE_IDS.filter((id) => !save.milestones.includes(`challenge:${id}`) && isMet(id, save, run) && saves.transact(slot, claimDeal(id, isUnseen)).isDone);
 }

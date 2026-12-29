@@ -4,6 +4,7 @@
  * Lúc Trainer bật (`openDraft`) thì các ô lưu nằm trong bộ nhớ, còn cài đặt vẫn ghi thật. Linh Thạch, linh dược và đan chỉ đổi qua `transact`. `SandboxEngine` và `RunFlow` gọi; UI chỉ nhận dữ liệu qua `save:change` và `settings:change`.
  * Đổi mã hoặc cấu trúc thì thêm bước vào cuối `SLOT_MIGRATIONS` hoặc `SETTINGS_MIGRATIONS`.
  */
+import { CHALLENGE_IDS, type ChallengeId } from '../../data/challenges';
 import { HERB_GRADES, noHerbs, type Herbs } from '../../data/herbs';
 import { DEFAULT_PRESET, PRESET_IDS, type PresetId } from '../../data/characterConfig';
 import { LOCALES, type Lang } from '../../data/locale';
@@ -76,6 +77,8 @@ export interface SaveData {
   foundation: TamMaGrade | null;
   /** Skin đang khoá mà ô này đã được mở. */
   skins: readonly PresetId[];
+  /** Thử thách đã được trao mà người chơi chưa xem bảng "Đã nhận". */
+  unseenChallenges: readonly ChallengeId[];
   /** Thời điểm chơi gần nhất, tính bằng mili giây như `Date.now()`. */
   playedAt: number;
   records: Partial<Record<StageId, Partial<Record<PresetId, RunRecord>>>>;
@@ -140,6 +143,13 @@ const SLOT_MIGRATIONS: readonly Migration[] = [
       ...(milestones.includes('stage:stage_1') ? ['pha_diet_cam', 'rain'] : []),
     ];
     return { ...data, grantedSkills };
+  },
+  // Bản 0.156.0 trao thưởng thử thách cho ô lưu cũ mà không báo. Thử thách đã đạt được báo lại một lần ở thôn.
+  (data) => {
+    const { milestones } = data;
+    if (!Array.isArray(milestones)) return data;
+    const unseenChallenges = milestones.filter((id) => typeof id === 'string' && id.startsWith('challenge:')).map((id) => (id as string).slice('challenge:'.length));
+    return { ...data, unseenChallenges };
   },
 ];
 const SETTINGS_MIGRATIONS: readonly Migration[] = [
@@ -271,6 +281,8 @@ function readSave(data: Fields): SaveData {
     tamMa: TAM_MA_GRADES.find((grade) => grade === data.tamMa) ?? null,
     foundation: TAM_MA_GRADES.find((grade) => grade === data.foundation) ?? null,
     skins: readIds(data.skins, PRESET_IDS),
+    // Mốc bị gỡ (Trainer) thì không còn gì để báo.
+    unseenChallenges: readIds(data.unseenChallenges, CHALLENGE_IDS).filter((id) => readIds(data.milestones, MILESTONE_IDS).includes(`challenge:${id}`)),
     playedAt: readNumber(data.playedAt, 0),
     records,
   };
@@ -405,6 +417,12 @@ export class SaveStore {
   markPerksSeen(slot: number, ids: readonly CultivationPerkId[]): void {
     const save = this.loadSlot(slot);
     if (save) this.writeSlot(slot, { ...save, perksSeen: [...new Set([...save.perksSeen, ...ids])] });
+  }
+
+  /** Người chơi vừa đóng bảng "Đã nhận" của thử thách. */
+  markChallengesSeen(slot: number): void {
+    const save = this.loadSlot(slot);
+    if (save) this.writeSlot(slot, { ...save, unseenChallenges: [] });
   }
 
   /** Ghi số sao của một lần thắng, chỉ giữ số cao nhất. */

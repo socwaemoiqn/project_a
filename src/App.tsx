@@ -22,6 +22,7 @@ import { GameTips } from './components/GameTips';
 import { BoonModal } from './components/BoonModal';
 import { LevelUpModal } from './components/LevelUpModal';
 import { PearlModal } from './components/PearlModal';
+import { ChallengeClaimed } from './components/ChallengeClaimed';
 import { PerkNotice } from './components/PerkNotice';
 import { LoadingScreen } from './components/LoadingScreen';
 import { MenuScreens } from './components/MenuScreens';
@@ -111,6 +112,7 @@ export function App() {
       <MenuScreens bus={bus} strings={strings} lang={lang} flow={flow} onFilm={(id, isReplay) => setFilm({ id, isReplay })} />
       {!isInVillage && !isPlaying && <StoryDialogue bus={bus} strings={strings} lang={lang} />}
       {(flow.phase === 'MENU' || isInVillage) && !film && <PerkNotice bus={bus} strings={strings} />}
+      {isInVillage && !film && <ChallengeClaimed bus={bus} strings={strings} />}
       {film && <FilmPlayer key={film.id} bus={bus} strings={strings} lang={lang} {...film} hasArrived={film.id === 'prologue' || film.id === PEARL_FILM ? isInVillage : isPlaying} onEnd={closeFilm} />}
       {TestPanel && <Suspense fallback={null}><TestPanel bus={bus} /></Suspense>}
       {TrainerPanel && <Suspense fallback={null}><TrainerPanel bus={bus} isInMenu={flow.phase === 'MENU'} isAvailable={(flow.phase === 'MENU' || isInVillage) && !film} /></Suspense>}

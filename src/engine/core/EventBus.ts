@@ -220,7 +220,7 @@ export interface EngineEvents {
   'cmd:tribulation-skip': Record<string, never>;
   /** Đột phá Trúc Cơ ở đài bế quan. Cảnh chiếu xong thì engine phát `breakthrough:done`. */
   'cmd:breakthrough': Record<string, never>;
-  'breakthrough:done': { grade: TamMaGrade };
+  'breakthrough:done': { grade: TamMaGrade; challenges: readonly ChallengeId[] };
   /** Cảnh độ kiếp đang chiếu. Null là không. */
   'tribulation:change': { canSkip: boolean; isBreakthrough?: boolean } | null;
   /** Ở thôn nên làm gì tiếp: `talk` là cha có chuyện muốn nói, `pearl` là Tư Đồ Nam có chuyện muốn nói, `gate` là ra cổng thôn, `portal` là tới truyền tống trận vì cổng đã khoá. `near` là người hoặc trận đang đứng đủ gần để bấm F. */
@@ -360,6 +360,8 @@ export interface EngineEvents {
   'cmd:cultivate': Record<string, never>;
   /** Người chơi vừa mở bảng Bộ kỹ năng, nên nút đó thôi phát sáng. */
   'cmd:loadout-seen': Record<string, never>;
+  /** Người chơi đã bấm đóng bảng "Đã nhận" của thử thách. */
+  'cmd:challenges-seen': Record<string, never>;
   /** Người chơi đã bấm đóng bảng báo các mốc tu luyện này. */
   'cmd:perks-seen': { ids: readonly CultivationPerkId[] };
   /** Ghép linh dược ở cấp này lên cấp trên. Chỉ có tác dụng ở thôn. */

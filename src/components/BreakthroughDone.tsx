@@ -1,7 +1,8 @@
 /**
- * @file Bảng chúc mừng Trúc Cơ, hiện sau cảnh đột phá: phẩm vừa đạt, danh hiệu, chỉ số được cộng, lời Tư Đồ Nam và thử thách Trúc Cơ (mở skin).
+ * @file Bảng chúc mừng Trúc Cơ, hiện sau cảnh đột phá: phẩm vừa đạt, danh hiệu, chỉ số được cộng, lời Tư Đồ Nam và thử thách Trúc Cơ (mở skin) nếu lần đột phá này vừa đạt nó.
  * `VillageHUD` mở khi nghe `breakthrough:done`. Chỉ số ở src/data/foundation.ts.
  */
+import type { ChallengeId } from '../data/challenges';
 import type { FoundationGrade } from '../data/foundation';
 import type { Strings } from '../data/locale';
 import { ChallengeNotice } from './ChallengeNotice';
@@ -9,7 +10,14 @@ import { Dialog } from './Dialog';
 import { FoundationStats, gradeName } from './FoundationStats';
 import { foundationRank, gradeProps } from './gradeProps';
 
-export function BreakthroughDone({ strings, grade, onClose }: { strings: Strings; grade: FoundationGrade; onClose: () => void }) {
+interface BreakthroughDoneProps {
+  strings: Strings;
+  grade: FoundationGrade;
+  challenges: readonly ChallengeId[];
+  onClose: () => void;
+}
+
+export function BreakthroughDone({ strings, grade, challenges, onClose }: BreakthroughDoneProps) {
   const text = strings.foundation;
   return (
     <Dialog
@@ -22,7 +30,7 @@ export function BreakthroughDone({ strings, grade, onClose }: { strings: Strings
       </div>
       <FoundationStats grade={grade} strings={strings} />
       <p>{text.situ}</p>
-      <ChallengeNotice strings={strings} challenges={['foundation']} />
+      <ChallengeNotice strings={strings} challenges={challenges} />
     </Dialog>
   );
 }

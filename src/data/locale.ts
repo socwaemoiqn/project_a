@@ -390,6 +390,10 @@ export interface Strings {
   challenges: {
     tab: string;
     specialGroup: string;
+    /** Bảng báo ở thôn những thưởng được trao lúc mở ô lưu. */
+    claimedTitle: string;
+    claimedText: string;
+    claimedConfirm: string;
     stonesGroup: string;
     names: Record<ChallengeId, string>;
     goals: Record<ChallengeId, string>;
@@ -665,7 +669,7 @@ const vi: Strings = {
     perkReady: 'Đã đủ Linh Thạch tới mốc {name} ({perk})',
   },
   firstClear: 'Lần đầu thắng',
-  stars: { title: 'Đánh giá ải', label: '{count} trên 3 sao', best: 'Cao nhất', rules: ['Thắng ải', 'Thắng không dùng Thiên Nghịch Châu', 'Và còn trên 50% máu'], hpRules: ['Thắng ải', 'Thắng còn trên {percent}% máu', 'Thắng còn trên {percent}% máu'] },
+  stars: { title: 'Đánh giá ải', label: '{count} trên 3 sao', best: 'Cao nhất', rules: ['Thắng ải', 'Thắng không dùng Thiên Nghịch Châu', 'Và còn trên 50% máu'], hpRules: ['Thắng ải', 'Thắng còn trên {percent}% máu', 'Thắng còn trên {percent}% máu, không dùng Thiên Nghịch Châu'] },
   leaveRun: { title: 'Về thôn?', text: 'Trận đang dở sẽ kết thúc như khi thua: Linh Thạch đã nhặt được giữ lại, còn cấp, thẻ và tiến độ trận sẽ mất.', confirm: 'Về thôn' },
   loadoutNudge: { first: 'Chọn kỹ năng mang vào ải ở đây', skill: 'Có kỹ năng mới, vào chọn', slot: 'Vừa mở thêm ô kỹ năng' },
   freshSkill: 'Mới',
@@ -963,6 +967,7 @@ const vi: Strings = {
   },
   challenges: {
     tab: 'Thử thách',
+    claimedTitle: 'Đã nhận', claimedText: 'Ô lưu này đã đủ điều kiện của các thử thách sau. Phần thưởng đã được cộng.', claimedConfirm: 'Đã hiểu',
     specialGroup: 'Phần thưởng đặc biệt', stonesGroup: 'Phần thưởng Linh Thạch',
     names: {
       no_dash: 'Bất Động Như Sơn', few_hits: 'Thân Nhẹ Như Yến', two_skills: 'Đại Đạo Chí Giản', win_hard: 'Phá Khó', win_perilous: 'Vào Chỗ Hiểm',
@@ -1287,7 +1292,7 @@ const en: Strings = {
     perkReady: 'Enough Spirit Stones to reach milestone {name} ({perk})',
   },
   firstClear: 'First victory',
-  stars: { title: 'Stage rating', label: '{count} of 3 stars', best: 'Best', rules: ['Win the stage', 'Win without the Heaven-Defying Pearl', 'And keep over 50% HP'], hpRules: ['Win the stage', 'Win with over {percent}% HP', 'Win with over {percent}% HP'] },
+  stars: { title: 'Stage rating', label: '{count} of 3 stars', best: 'Best', rules: ['Win the stage', 'Win without the Heaven-Defying Pearl', 'And keep over 50% HP'], hpRules: ['Win the stage', 'Win with over {percent}% HP', 'Win with over {percent}% HP without the Heaven-Defying Pearl'] },
   leaveRun: { title: 'Return to the village?', text: 'The run ends as a defeat: you keep the Spirit Stones you picked up, but lose your level, cards and progress.', confirm: 'Back to the village' },
   loadoutNudge: { first: 'Pick the skills you bring here', skill: 'New skills to choose', slot: 'A new skill slot is open' },
   freshSkill: 'New',
@@ -1585,6 +1590,7 @@ const en: Strings = {
   },
   challenges: {
     tab: 'Challenges',
+    claimedTitle: 'Rewards received', claimedText: 'This save already met the challenges below. Their rewards have been added.', claimedConfirm: 'Got it',
     specialGroup: 'Special rewards', stonesGroup: 'Spirit Stone rewards',
     names: {
       no_dash: 'Unmoving Mountain', few_hits: 'Light as a Swallow', two_skills: 'The Simplest Way', win_hard: 'Past Hard', win_perilous: 'Into Peril',

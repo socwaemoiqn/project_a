@@ -627,8 +627,8 @@ export class SandboxEngine {
       bus.on('cmd:tribulation-skip', () => this.rite.skip()),
       bus.on('cmd:breakthrough', () => {
         if (this.rite.isActive) return;
-        const grade = this.run.breakthrough();
-        if (grade) this.rite.celebrate(grade);
+        const reached = this.run.breakthrough();
+        if (reached) this.rite.celebrate(reached.grade, reached.challenges);
       }),
       bus.on('cmd:village-preload', () => this.loading.preload('village')),
       bus.on('cmd:film', (at) => this.narrate(at)),
@@ -637,6 +637,7 @@ export class SandboxEngine {
       bus.on('cmd:village-panel', ({ isOpen }) => this.story.setPanelOpen(isOpen)),
       bus.on('cmd:cultivate', () => this.run.cultivate()),
       bus.on('cmd:loadout-seen', () => this.run.markLoadoutSeen()),
+      bus.on('cmd:challenges-seen', () => this.run.markChallengesSeen()),
       bus.on('cmd:perks-seen', ({ ids }) => this.run.markPerksSeen(ids)),
       bus.on('cmd:herb-fuse', ({ grade }) => this.run.fuseHerb(grade)),
       bus.on('cmd:pill-buy', () => this.run.buyPill()),

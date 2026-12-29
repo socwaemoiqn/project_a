@@ -249,6 +249,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Dáng: .challenge-earned trong global.css.'],
     related: ['src/components/SummaryRewards.tsx', 'src/components/BreakthroughDone.tsx', 'src/components/DuelHUD.tsx'],
   },
+  'src/components/ChallengeClaimed.tsx': {
+    summary: 'Bảng "Đã nhận" ở thôn cho những thưởng thử thách được trao lúc mở ô lưu.',
+    tweaks: ['Câu chữ: claimedTitle, claimedText, claimedConfirm trong challenges của locale.ts.'],
+    related: ['src/App.tsx', 'src/components/ChallengeNotice.tsx'],
+  },
   'src/components/challengeText.ts': {
     summary: 'Viết phần thưởng của một thử thách thành lời.',
     tweaks: ['Câu chữ: stones, skin, art trong challenges của locale.ts.'],

@@ -32,8 +32,8 @@ export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
   const [isPaused, setIsPaused] = useState(false);
   const [dialog, setDialog] = useState<CharacterTab | 'stages' | 'seclusion' | 'bag' | 'shop' | null>(null);
   /** Phẩm vừa đột phá, còn đang khoe trên bảng chúc mừng. */
-  const [reached, setReached] = useState<EngineEvents['breakthrough:done']['grade'] | null>(null);
-  useEffect(() => bus.on('breakthrough:done', ({ grade }) => setReached(grade)), [bus]);
+  const [reached, setReached] = useState<EngineEvents['breakthrough:done'] | null>(null);
+  useEffect(() => bus.on('breakthrough:done', setReached), [bus]);
   const [rite, setRite] = useState<EngineEvents['tribulation:change']>(null);
   useEffect(() => bus.on('village:change', setVillage, { replay: true }), [bus]);
   useEffect(() => bus.on('dialogue:change', setDialogue, { replay: true }), [bus]);
@@ -108,7 +108,7 @@ export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
       {dialog === 'seclusion' && (
         <SeclusionDialog bus={bus} strings={strings} save={slot} onClose={close} />
       )}
-      {reached && <BreakthroughDone strings={strings} grade={reached} onClose={() => setReached(null)} />}
+      {reached && <BreakthroughDone strings={strings} {...reached} onClose={() => setReached(null)} />}
       {dialog === 'stages' && kit && (
         <StageDialog
           bus={bus} strings={strings} stage={suggestStage(kit.stages, slot)} kit={kit} save={slot}
