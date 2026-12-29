@@ -6,7 +6,7 @@ import type { Strings, SkillStat } from '../data/locale';
 import { HP_REGEN } from '../data/characterConfig';
 import { SKILLS } from '../data/skills';
 import type { StatId } from '../data/stats';
-import { PACTS, PASSIVES, type PactId, type UpgradeChoice } from '../data/upgrades';
+import { PACT_NO_HEAL, PACT_REVIVE, PACTS, PASSIVES, type PactId, type UpgradeChoice } from '../data/upgrades';
 import { DraftCrest, highlight } from './DraftParts';
 import { ElementBadge, ElementEffect } from './ElementBadge';
 import { UpgradeIcon } from './upgradeIcons';
@@ -61,9 +61,16 @@ export const formatRegen = (ratio: number): string => `${Math.round(HP_REGEN * r
 export const isGain = (stat: StatId, change: number): boolean => (stat === 'cooldown' ? change < 0 : change > 0);
 
 /** Phần được và phần mất của một Thẻ Nghịch Thiên. */
-export const pactLines = (id: PactId, strings: Strings): StatLine[] => PACTS[id].map(({ stat, multiply }) => ({
-  label: strings.passiveStats[stat], to: formatStatChange(stat, multiply - 1), tone: isGain(stat, multiply - 1) ? 'gain' : 'loss',
-}));
+export function pactLines(id: PactId, strings: Strings): StatLine[] {
+  const lines: StatLine[] = PACTS[id].map(({ stat, add, multiply = 1 }) => {
+    const change = add ?? multiply - 1;
+    return { label: strings.passiveStats[stat], to: formatStatChange(stat, change), tone: isGain(stat, change) ? 'gain' : 'loss' };
+  });
+  const revive = PACT_REVIVE[id];
+  if (revive) lines.push({ label: strings.pactRevive, to: strings.pactReviveValue.replace('{hp}', `${Math.round(revive * 100)}%`), tone: 'gain' });
+  if (PACT_NO_HEAL.includes(id)) lines.push({ label: strings.pactNoHeal, to: strings.pactNoHealValue, tone: 'loss' });
+  return lines;
+}
 
 /** Các dòng chỉ số thay đổi, đọc thẳng từ dữ liệu nên luôn khớp với game. */
 function describe(choice: UpgradeChoice, strings: Strings): StatLine[] {

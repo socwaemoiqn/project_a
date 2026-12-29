@@ -253,7 +253,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Kỹ năng thường và lên cấp', goal: 'Chỉ số chia nhóm thế nào ở bảng Nhân vật', file: STATS, symbols: ['STAT_GROUPS'], note: 'Tên nhóm ở statGroups trong locale.ts.' },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Những chỉ số tu vi và trang bị thay đổi được', file: STATS, symbols: ['STAT_IDS', 'STAT_BASE', 'STAT_CAPS'], note: 'STAT_CAPS là trần. Thứ tự tính cộng và nhân ghi ở StatModifier.' },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Thẻ nào hay ra, mỗi lần mấy thẻ', file: UPGRADE_DATA, symbols: ['SKILL_WEIGHT', 'PASSIVES', 'CHOICE_COUNT'] },
-  { group: 'Kỹ năng thường và lên cấp', goal: 'Phần được và phần mất của Thẻ Nghịch Thiên', file: UPGRADE_DATA, symbols: ['PACTS', 'PACT_IDS'] },
+  { group: 'Kỹ năng thường và lên cấp', goal: 'Phần được và phần mất của Thẻ Nghịch Thiên', file: UPGRADE_DATA, symbols: ['PACTS', 'PACT_IDS', 'PACT_LIMIT', 'PACT_REVIVE', 'PACT_NO_HEAL', 'REVIVE_GUARD'] },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Thẻ Nghịch Thiên ra từ cấp mấy, tỉ lệ bao nhiêu', file: UPGRADE_DATA, symbols: ['PACT_OFFER'] },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Thiên lôi của Thiên Phạt: nhịp, số tia, sát thương', file: TRIBULATION_DATA, symbols: ['TRIBULATION'] },
   { group: 'Kỹ năng thường và lên cấp', goal: 'Thẻ Cơ Duyên: lúc nào được chọn, mấy thẻ, mấy lượt đổi', file: BOON_DATA, symbols: ['CO_DUYEN'] },

@@ -56,6 +56,11 @@ export class SpriteSheetRig {
     this.body.visible = false;
   }
 
+  /** Tấm đang vẽ nhân vật, hoặc null khi chưa có sheet. Phân thân của thẻ Cơ Duyên mượn hình và khung từ đây. */
+  get drawn(): THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial> | null {
+    return this.sheet ? this.mesh : null;
+  }
+
   /** Bố cục frame của sheet đang gắn, hoặc null nếu chưa có. */
   get data(): SpriteSheetData | null {
     return this.sheet?.data ?? null;

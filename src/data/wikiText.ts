@@ -23,6 +23,9 @@ export interface WikiStrings {
   survival: readonly { title: string; text: string }[];
   cardsTitle: string;
   cards: readonly { title: string; text: string }[];
+  pactTitle: string;
+  /** `{limit}` là số Thẻ Nghịch Thiên nhiều nhất trong một trận. */
+  pactText: string;
   chestsTitle: string;
   itemsTitle: string;
   items: { dan_duoc: string; tu_linh_phu: string };
@@ -135,6 +138,8 @@ export const WIKI_VI: WikiStrings = {
   chestsTitle: 'Rương từ tinh anh',
   itemsTitle: 'Vật phẩm rơi',
   items: { dan_duoc: 'Đan dược: hồi một phần máu.', tu_linh_phu: 'Tụ linh phù: hút mọi Linh Khí trên sân.' },
+  pactTitle: 'Thẻ Nghịch Thiên',
+  pactText: 'Thỉnh thoảng xuất hiện trong bảng lên cấp. Mỗi trận lấy nhiều nhất {limit} thẻ.',
   boonTitle: 'Cơ Duyên',
   boonText: 'Thẻ đổi lối chơi, giữ tới hết trận. Vài mốc trong ải có {chance} khả năng gặp. Thẻ càng mạnh thì yêu ma càng đông và trâu.',
   specialTab: 'Chiêu',
@@ -246,6 +251,8 @@ export const WIKI_EN: WikiStrings = {
   chestsTitle: 'Champion chests',
   itemsTitle: 'Dropped items',
   items: { dan_duoc: 'Elixir: restores some health.', tu_linh_phu: 'Gathering talisman: pulls in every spirit orb.' },
+  pactTitle: 'Defiance cards',
+  pactText: 'Sometimes offered at level up. At most {limit} per run.',
   boonTitle: 'Fortune',
   boonText: 'Cards that change how you play until the run ends. Certain moments have a {chance} chance to offer one. Stronger cards make foes more numerous and tougher.',
   specialTab: 'Arts',

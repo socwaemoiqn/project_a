@@ -241,6 +241,11 @@ export class ModularCharacterRig {
     return this.sheet.data;
   }
 
+  /** Tấm sprite đang hiện, hoặc null khi đang dùng búp bê giấy. */
+  get sheetMesh(): THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial> | null {
+    return this.sheet.drawn;
+  }
+
   /** Hiện một frame toàn thân của sprite sheet. Không có tác dụng với búp bê giấy. */
   setSheetFrame(frame: number): void {
     this.sheet.setFrame(frame);

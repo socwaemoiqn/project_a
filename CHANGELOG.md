@@ -4,12 +4,43 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
-## 0.156.1 - 2026-12-30 00:25 - Sửa lỗi Thử thách
+## 0.157.5 - 2026-12-30 00:55 - Sửa lỗi Thử thách
 
 - [Sửa lỗi] Đột phá lại để nâng phẩm Trúc Cơ không còn báo đạt thử thách lần nữa.
 - [Tính năng] Vào thôn có bảng "Đã nhận" liệt kê thưởng thử thách được trao lúc mở ô lưu, hiện một lần.
 - [Cân bằng] Ở Rừng gần thôn bậc Thường, ván dùng Thiên Nghịch Châu chỉ được tối đa 2 sao; sao đã lưu giữ nguyên.
 - [Save] Ô lưu đã nhận thưởng thử thách ở bản 0.156.0 cũng thấy bảng "Đã nhận" một lần.
+
+## 0.157.4 - 2026-12-30 00:14 - Chỉnh thẻ mới sau khi soát lại
+
+- [Sửa lỗi] Chiêu Q bị ngắt không còn gọi mưa kiếm.
+- [Sửa lỗi] Phân thân không còn đứng ra ngoài sân khi bạn sát tường.
+- [Sửa lỗi] Cháy và độc do phân thân gây ra không còn kích hoạt thẻ khác.
+- [Cân bằng] Vạn Kiếm: kiếm thứ hai trở đi trên cùng một con còn 50%; bỏ cặp mạnh với Huyết Chú.
+- [Cân bằng] Phệ Linh chặn mọi nguồn hồi máu, sát thương tăng 35%.
+
+## 0.157.3 - 2026-12-30 00:06 - Icon vẽ cho thẻ Cơ Duyên và Nghịch Thiên
+
+- [Giao diện] 28 icon vẽ tay cho thẻ Cơ Duyên và thẻ Nghịch Thiên, thay icon cũ và icon tạm.
+
+## 0.157.2 - 2026-12-30 00:01 - Phân thân tự nhắm khi chém
+
+- [Cân bằng] Đòn chém của phân thân tự quay sang con quái gần nó nhất.
+
+## 0.157.1 - 2026-12-29 23:57 - Chiêu Q gọi mưa kiếm, phân thân đứng xa hơn
+
+- [Cân bằng] Vạn Kiếm Giáng Thế giờ kích hoạt cả khi tung chiêu Q, vẫn cách nhau ít nhất 5 giây.
+- [Giao diện] Phân thân đứng xa bạn gấp đôi, để hai chiêu tách ra.
+
+## 0.157.0 - 2026-12-29 23:50 - Thêm 4 Thẻ Nghịch Thiên và 5 thẻ Cơ Duyên
+
+- [Tính năng] Thẻ Nghịch Thiên mới: Sát Lục Đạo (chí mạng), Hư Ảnh (né tránh), Phệ Linh (sát thương, mất tự hồi máu), Bất Diệt (sống lại 1 lần mỗi trận).
+- [Cân bằng] Mỗi trận lấy nhiều nhất 5 Thẻ Nghịch Thiên.
+- [Tính năng] Thẻ Cơ Duyên mới: Tụ Khí, Hấp Tinh, Tật Phong, Thân Ngoại Hoá Thân, Vạn Kiếm Giáng Thế.
+- [Giao diện] Cẩm Nang có thêm danh sách Thẻ Nghịch Thiên.
+- [Công cụ dev] Trainer F8 trong trận thêm và bỏ được cả Thẻ Nghịch Thiên.
+- [Tính năng] Phân thân của thẻ Thân Ngoại Hoá Thân tung cùng chiêu Q, E, R với bạn bằng 40% lực, không tốn gì thêm. Hoán Vũ, Định Thân Thuật và Bát Hoang Lục Hợp không nhân đôi.
+- [Giao diện] Phân thân nhìn rõ hơn.
 
 ## 0.156.0 - 2026-12-29 23:55 - Thử thách và thành tựu, font tiêu đề mới
 
@@ -22,6 +53,7 @@ Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt N
 - [Giao diện] Font tiêu đề của cả game đổi sang Noto Serif, dấu tiếng Việt rõ hơn.
 - [Giao diện] Số Linh Thạch có dấu phân cách hàng nghìn (1.500, tiếng Anh 1,500).
 - [Sửa lỗi] Ở trang Tu luyện, tầng Trúc Cơ trên đỉnh núi không còn bị hàng tab che.
+
 
 ## 0.155.2 - 2026-12-29 23:10 - Triệu Khôi: sửa lỗi sau khi rà lại
 

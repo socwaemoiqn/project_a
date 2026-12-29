@@ -1,6 +1,7 @@
 /**
  * @file Nơi lắp ráp engine: tạo renderer, nhân vật và mọi hệ thống, giữ vòng lặp khung hình duy nhất, nối `EventBus` với `RunEvents`.
  * `GameCanvas` tạo và dispose lớp này. Hệ thống gameplay mới thêm vào danh sách `systems`. Trận Tâm ma do `DuelSystem` và `RunFlow.startDuel` lo, cảnh độ kiếp do `TribulationRite`. Ngã xuống mà còn Thiên Nghịch Châu thì chờ `cmd:pearl` rồi mới quay ngược (`PearlSystem`) hoặc cho thua. Sự kiện giữa trận do `EncounterSystem`.
+ * Đòn chí mạng hỏi `UpgradeSystem.useRevive` (thẻ Bất Diệt); chiêu Q, E, R báo cho `BoonAttacks` (Vạn Kiếm Giáng Thế).
  */
 import * as THREE from 'three';
 import type { AfflictionKind, ElementWord } from '../../data/afflictions';
@@ -43,6 +44,7 @@ import { BossBarrierSystem } from '../systems/BossBarrierSystem';
 import { BossSystem } from '../systems/BossSystem';
 import { ChampionSystem } from '../systems/ChampionSystem';
 import { ChestSystem } from '../systems/ChestSystem';
+import { CloneArts } from '../systems/CloneArts';
 import { CombatSystem, type CombatTarget } from '../systems/CombatSystem';
 import { DifficultySystem } from '../systems/DifficultySystem';
 import { EncounterSystem } from '../systems/EncounterSystem';
@@ -163,6 +165,7 @@ export class SandboxEngine {
   private readonly upgrades: UpgradeSystem;
   private readonly boons: BoonSystem;
   private readonly boonAttacks: BoonAttacks;
+  private readonly cloneArts: CloneArts;
   private readonly skills: SkillSystem;
   private readonly fiveElements: FiveElementsSystem;
   private readonly skinSkills: SkinSkillSystem;
@@ -259,14 +262,41 @@ export class SandboxEngine {
         // Bát Hoang Lục Hợp chỉ hiện tên khi bắt đầu dịch chuyển.
         if (kind !== 'bagua') this.actions.announce(kind);
       },
-      onSlam: (aimX, aimZ) => this.actions.slam(aimX, aimZ),
-      onSwordStrike: (aimX, aimZ) => this.actions.swordStrike(aimX, aimZ),
-      onDragonPalm: (aimX, aimZ) => this.actions.dragonPalm(aimX, aimZ),
-      onBaguaStart: () => this.actions.baguaStart(),
+      // Phân thân (nếu có thẻ) tung cùng chiêu ngay sau người chơi.
+      onSlam: (aimX, aimZ) => {
+        this.boonAttacks.onSkillCast();
+        this.actions.slam(aimX, aimZ);
+        this.cloneArts.slam(aimX, aimZ);
+      },
+      onSwordStrike: (aimX, aimZ) => {
+        this.boonAttacks.onSkillCast();
+        this.actions.swordStrike(aimX, aimZ);
+        this.cloneArts.swordStrike(aimX, aimZ);
+      },
+      onDragonPalm: (aimX, aimZ) => {
+        this.boonAttacks.onSkillCast();
+        this.actions.dragonPalm(aimX, aimZ);
+        this.cloneArts.dragonPalm(aimX, aimZ);
+      },
+      // Vạn Kiếm Giáng Thế đi theo chiêu đã thật sự tung ra, chiêu bị ngắt giữa chừng không gọi kiếm.
+      onBaguaStart: () => {
+        this.boonAttacks.onSkillCast();
+        this.actions.baguaStart();
+      },
       onBaguaBlast: () => this.actions.baguaBlast(),
-      onFreeze: () => this.actions.freezeSpell(),
-      onRain: () => this.actions.rain(),
-      onSpell: (id, aimX, aimZ) => this.actions.castSpell(id, aimX, aimZ),
+      onFreeze: () => {
+        this.boonAttacks.onSkillCast();
+        this.actions.freezeSpell();
+      },
+      onRain: () => {
+        this.boonAttacks.onSkillCast();
+        this.actions.rain();
+      },
+      onSpell: (id, aimX, aimZ) => {
+        this.boonAttacks.onSkillCast();
+        this.actions.castSpell(id, aimX, aimZ);
+        this.cloneArts.castSpell(id, aimX, aimZ);
+      },
       onDash: () => {
         this.actions.dash();
         this.run.noteDash();
@@ -296,6 +326,12 @@ export class SandboxEngine {
       },
       onGuardBreak: () => this.actions.guardBreak(),
       onDeath: () => this.onPlayerDeath(),
+      canHeal: () => !this.upgrades.blocksHealing,
+      onLethal: () => {
+        const ratio = this.upgrades.useRevive();
+        if (ratio > 0) this.actions.reviveByPact();
+        return ratio;
+      },
     }, this.stats, (id) => this.upgrades.isUnlocked(id));
     this.dummy = new TrainingDummy(
       {
@@ -473,7 +509,15 @@ export class SandboxEngine {
       isBlocked: () => this.enemyAttacks.isExclusiveActive || frenzy.isActive,
       onWarning: () => audio.play('warning'),
     });
-    this.boonAttacks = new BoonAttacks({ player, combat: this.combat, vfx, stats, events, playSound: (name) => audio.play(name), shake });
+    this.boonAttacks = new BoonAttacks({ player, arena, combat: this.combat, vfx, stats, events, playSound: (name) => audio.play(name), shake });
+    this.cloneArts = new CloneArts({
+      player, arena, vfx, stats, events,
+      attacks: this.boonAttacks,
+      combat: this.combat,
+      environment: this.environment,
+      conduct: (x, z, radius) => this.hazards.conduct(x, z, radius),
+      isFiveElements: () => this.fiveElements.isActive,
+    });
     this.actions = new PlayerActions({
       isFiveElements: () => this.fiveElements.isActive,
       skinSkills: this.skinSkills,
@@ -512,7 +556,7 @@ export class SandboxEngine {
     this.systems = [
       // Đứng đầu: về đầu ván thì điểm thẻ phải về 0 trước khi `SpawnSystem` chốt lại độ khó.
       this.boons, this.barrier, this.spawner, this.duel, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.mimicArts, this.serpent, frenzy, this.tribulation, this.bullets, this.moveEffects, this.venomPools, this.bossSwords, trenches, this.combat, new AfflictionSystem(enemies, this.combat), this.actions, this.boonAttacks,
-      this.skills, this.fiveElements, this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.spells, this.environment, this.hazards, this.pickups, this.items, this.chests, this.encounters, this.pearl,
+      this.skills, this.fiveElements, this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.spells, this.cloneArts, this.environment, this.hazards, this.pickups, this.items, this.chests, this.encounters, this.pearl,
     ];
     this.intro = new BossIntro(bus, () => this.input.clearPresses());
     this.run = new RunFlow({
@@ -698,6 +742,7 @@ export class SandboxEngine {
         this.run.setAllBoons(isOn);
         this.requestRender();
       }),
+      bus.on('cmd:trainer-pact', ({ id, isOn }) => this.run.setPact(id, isOn)),
       bus.on('cmd:trainer-boon', ({ id, isOn }) => {
         if (!import.meta.env.DEV) return;
         this.run.setBoon(id, isOn);
@@ -1064,7 +1109,7 @@ export class SandboxEngine {
 
     this.scene.add(
       this.arena.group, this.environment.group, this.hazards.group, this.village.group, this.barrier.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
-      this.fiveElements.object, this.skinSkills.object, this.skills.object, this.sword.group, this.sword.aimLane.mesh, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.spells.group, this.mimicArts.group, this.bullets.mesh, this.moveEffects.group, this.venomPools.mesh, this.bossSwords.group, this.trenches.group, this.pickups.group, this.boonAttacks.group, this.items.group, this.chests.mesh, this.encounters.group, this.numbers.mesh, this.serpent.group,
+      this.fiveElements.object, this.skinSkills.object, this.skills.object, this.sword.group, this.sword.aimLane.mesh, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.spells.group, this.mimicArts.group, this.bullets.mesh, this.moveEffects.group, this.venomPools.mesh, this.bossSwords.group, this.trenches.group, this.pickups.group, this.boonAttacks.group, this.cloneArts.group, this.items.group, this.chests.mesh, this.encounters.group, this.numbers.mesh, this.serpent.group,
     );
     this.updateCamera(1);
   }

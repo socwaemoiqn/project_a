@@ -68,7 +68,7 @@ Quyết định cho đợt 4, người dùng đồng ý ngày 2026-12-29 (0.156.
 - Thử thách còn lại thưởng Linh Thạch một lần: 1500 tới 5000 (chưa đo cân bằng).
 - Trận dùng Thiên Nghịch Châu, Debug, Trainer, Luyện tập và Phòng thử không tính. Cái suy được từ bản lưu cũ thì công nhận ngay khi mở ô. Riêng Rừng gần thôn chấm sao theo máu nên bản lưu cũ không suy được bậc đã thắng ở ải đó.
 - Trận dùng châu ở bậc Khó, Hiểm chỉ được một sao, kể cả Rừng gần thôn.
-- Sửa sau review, người dùng đồng ý ngày 2026-12-30 (0.156.1): Rừng gần thôn bậc Thường dùng châu được tối đa hai sao; thưởng trao lúc mở ô được báo bằng bảng "Đã nhận" ở thôn; đột phá lại không báo thử thách.
+- Sửa sau review, người dùng đồng ý ngày 2026-12-30 (0.157.5): Rừng gần thôn bậc Thường dùng châu được tối đa hai sao; thưởng trao lúc mở ô được báo bằng bảng "Đã nhận" ở thôn; đột phá lại không báo thử thách.
 
 ## Checklist theo thứ tự
 

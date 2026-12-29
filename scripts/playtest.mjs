@@ -3573,7 +3573,7 @@ test('Cơ Duyên: thẻ Tiên, cặp mạnh cộng điểm, cặp bị cấm kh�
     const offer = [boons.roll().length, boons.canReroll];
     const real = Math.random;
     Math.random = () => 0;
-    const again = boons.roll().every((id) => ['loi_bo', 'kiem_khi', 'hoi_phong', 'du_chan', 'tan_hon', 'linh_bao'].includes(id));
+    const again = boons.roll().every((id) => ['loi_bo', 'kiem_khi', 'hoi_phong', 'du_chan', 'tan_hon', 'linh_bao', 'hap_tinh', 'tat_phong'].includes(id));
     Math.random = real;
 
     // Liên Hoàn Bạo: giết một con thì nổ lan sang con bên cạnh, dừng sau 2 đời.
@@ -3647,6 +3647,152 @@ test('Cơ Duyên: thẻ Tiên, cặp mạnh cộng điểm, cặp bị cấm kh�
   assert.deepEqual(run.record, { fastestWin: 4, longestRun: 7, mostKills: 7 });
 });
 
+test('Nghịch Thiên mới: bốn thẻ đổi đúng chỉ số, Bất Diệt đứng dậy đúng một lần, tối đa 5 thẻ', async (page) => {
+  await start(page);
+  const run = await page.evaluate(() => {
+    const { upgrades, player, statSheet, bus } = engine;
+    const { values } = statSheet;
+    const take = (id) => bus.emit('cmd:trainer-pact', { id, isOn: true });
+    const drop = (id) => bus.emit('cmd:trainer-pact', { id, isOn: false });
+    const hp = player.maxHp;
+    take('sat_luc_dao'); const crit = [values.critChance, player.maxHp / hp]; drop('sat_luc_dao');
+    take('hu_anh'); const dodge = [values.dodge, values.damage]; drop('hu_anh');
+    take('phe_linh'); const regen = [values.damage, values.regen];
+    player.setHp(player.maxHp * 0.5); const blocked = player.heal(0.2); drop('phe_linh');
+    const healed = [blocked, player.heal(0.2) > 0];
+    player.setHp(player.maxHp);
+    take('bat_diet');
+    const kill = () => { player.invulnerable = player.rewindGuard = 0; player.receiveHit({ damage: 1e6, knockback: 0, directionX: 1, directionZ: 0 }); };
+    kill();
+    const first = [player.isDead, player.currentHp / player.maxHp, player.rewindGuard > 0];
+    // Bỏ thẻ rồi lấy lại cũng không có thêm lượt.
+    drop('bat_diet'); take('bat_diet');
+    const again = upgrades.useRevive();
+    for (const id of ['huyet_te', 'cuong_tam', 'ma_khu', 'pha_khong', 'nghich_menh']) take(id);
+    const limit = [upgrades.pacts.length, upgrades.takeNextPact()];
+    kill();
+    return { crit, dodge, regen, healed, first, again, limit, dead: player.isDead };
+  });
+  assert.deepEqual(run.crit, [0.18, 0.8]);
+  assert.deepEqual(run.dodge, [0.15, 0.85]);
+  assert.deepEqual(run.regen, [1.35, 0]);
+  assert.deepEqual(run.healed, [0, true]);
+  assert.deepEqual([run.first[0], Math.round(run.first[1] * 10), run.first[2]], [false, 3, true]);
+  assert.deepEqual([run.again, run.limit, run.dead], [0, [5, false], true]);
+});
+
+test('Cơ Duyên mới: phân thân tung theo chiêu Q, E, R bằng 40% lực, ghi công riêng và không kích hoạt thẻ khác', async (page) => {
+  await start(page);
+  // Đứng giữa đường bay của người chơi (z = 0) và của phân thân (z = -1,4).
+  await placeRows(page, [[1.2, -0.7], [3, -0.7], [2, 0]]);
+  await page.waitForFunction(() => engine.combat.findTargets(1.2, 0, 0.5, []) > 0);
+  const run = await page.evaluate(() => {
+    const { boons, boonAttacks, cloneArts, player, combat } = engine;
+    const frame = { canFight: true, billboard: engine.view.camera.quaternion, camera: engine.view.camera };
+    const take = (id) => { boons.offered = [id]; boons.choose(0); };
+    const total = () => window.rows.reduce((sum, enemy) => sum + 1000 - enemy.hp, 0);
+    const heal = () => window.rows.forEach((enemy) => { enemy.hp = 1000; enemy.rootTime = enemy.stunTime = 0; });
+    const step = (system) => { for (let i = 0; i < 100; i++) system.update(0.05, frame); };
+    heal();
+    cloneArts.swordStrike(1, 0); step(cloneArts);
+    const without = total();
+    take('than_ngoai'); take('tan_hon');
+    for (let i = 0; i < 20; i++) boonAttacks.update(0.05, frame);
+    engine.sword.launch(1, 0, engine.statSheet.values.damage); step(engine.sword);
+    const own = 1000 - window.rows[0].hp; heal();
+    const damage = {};
+    combat.ledger.reset();
+    const cast = (name, call) => { heal(); player.aimSpot.set(2.9, 0.7); call(); step(cloneArts); damage[name] = total(); cloneArts.reset(); };
+    cast('sword', () => cloneArts.swordStrike(1, 0));
+    const copy = 1000 - window.rows[0].hp;
+    cast('dragon', () => cloneArts.dragonPalm(1, 0));
+    cast('slam', () => cloneArts.slam(1, 0));
+    for (const id of ['fireSnake', 'iceSpikes', 'vines', 'mountainSeal', 'soulSeal']) cast(id, () => cloneArts.castSpell(id, 1, 0));
+    return { without, own, copy, damage, sources: combat.ledger.report(1).map((row) => row.source), dealing: boonAttacks.isDealing, pending: combat.credit };
+  });
+  assert.equal(run.without, 0, 'không có thẻ mà phân thân vẫn tung chiêu');
+  for (const [name, value] of Object.entries(run.damage)) assert.ok(value > 0, `phân thân không trúng bằng ${name}`);
+  assert.ok(Math.abs(run.copy / run.own - 0.4) < 0.05, `tỉ lệ ${run.copy / run.own}`);
+  assert.deepEqual(run.sources, ['than_ngoai']);
+  assert.deepEqual([run.dealing, run.pending], [false, null]);
+});
+
+test('Cơ Duyên mới: Tụ Khí, Hấp Tinh, Tật Phong, phân thân và mưa kiếm có tác dụng', async (page) => {
+  await start(page);
+  await placeRows(page, [[1.2, 0], [3, 0], [0, 6], [-2.8, -1.4]]);
+  await page.waitForFunction(() => engine.combat.findTargets(1.2, 0, 0.5, []) > 0);
+  const run = await page.evaluate(() => {
+    const { boons, boonAttacks, player, combat, statSheet } = engine;
+    const [near, , , beside] = window.rows;
+    const frame = { canFight: true, billboard: engine.view.camera.quaternion };
+    const step = (seconds) => { for (let t = 0; t < seconds - 1e-9; t += 0.05) { boons.update(0.05, frame); boonAttacks.update(0.05, frame); } };
+    const take = (id) => { boons.offered = [id]; boons.choose(0); };
+    const lost = (enemy) => 1000 - enemy.hp;
+    const heal = () => window.rows.forEach((enemy) => { enemy.hp = 1000; });
+    const base = statSheet.values.damage;
+
+    take('tu_khi');
+    player.heading.set(0, 0);
+    step(0.5); const early = statSheet.values.damage / base;
+    step(0.6); const charged = statSheet.values.damage / base;
+    player.heading.set(3, 0); step(0.05); const moved = statSheet.values.damage / base;
+    player.heading.set(0, 0);
+    const still = [early, charged, moved];
+    boons.reset();
+
+    take('hap_tinh');
+    player.setHp(player.maxHp * 0.5);
+    const hp = () => player.currentHp / player.maxHp;
+    const slay = () => {
+      const prey = engine.enemies.acquire();
+      prey.spawn('am_hon', 9, 9, { hp: 1, damage: 1, speed: 1 });
+      prey.dropTime = 0;
+      combat.hurt(prey, { damage: 1e6, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash');
+    };
+    for (let i = 0; i < 29; i++) slay();
+    step(0.05); const under = hp();
+    slay();
+    step(0.05); const healed = hp() - under;
+    boons.reset();
+
+    take('than_ngoai');
+    // Đợi phân thân lùi về chỗ của nó rồi mới chém. Con này ở sau lưng phân thân, nên phải quay lại mới trúng.
+    step(0.6); boonAttacks.onAttack(1, 0); step(0.5);
+    const phantom = lost(beside);
+    boons.reset(); heal();
+
+    take('van_kiem');
+    // Q bị ngắt giữa chừng thì không có kiếm; lúc tung ra thật mới có.
+    player.hooks.onCast('slam'); step(1.2);
+    const cut = window.rows.reduce((sum, enemy) => sum + lost(enemy), 0);
+    boonAttacks.onSkillCast(); step(1.2);
+    // Ba con đều trong tầm 7, nên tám kiếm chia vòng cho cả ba.
+    const total = () => window.rows.reduce((sum, enemy) => sum + lost(enemy), 0);
+    const rain = total();
+    heal();
+    boonAttacks.onSkillCast(); step(1.2);
+    const resting = total();
+    boons.reset(); heal();
+
+    take('tat_phong');
+    near.knockback.set(0, 0);
+    player.heading.set(4, 0); step(1.9); const calm = near.knockback.x;
+    step(0.2); const gust = near.knockback.x > 0;
+    player.heading.set(0, 0);
+    boons.reset();
+    take('phap_thien');
+    return { still, under, healed, phantom, cut, rain, resting, gust: [calm, gust], banned: boons.listLeft().includes('tat_phong') };
+  });
+  assert.deepEqual(run.still, [1, 1.25, 1]);
+  assert.ok(Math.abs(run.under - 0.5) < 0.02 && Math.abs(run.healed - 0.08) < 0.01, `hồi ${run.healed}`);
+  assert.ok(run.phantom > 0, 'phân thân không chém trúng');
+  // Bốn con, tám kiếm: mỗi con một kiếm đủ lực và một kiếm nửa lực.
+  assert.equal(run.cut, 0);
+  assert.ok(Math.abs(run.rain - 4 * 45) < 4, `mưa kiếm ${run.rain}`);
+  assert.equal(run.resting, 0);
+  assert.deepEqual([run.gust, run.banned], [[0, true], false]);
+});
+
 test('Cơ Duyên: Trainer F8 thêm và bỏ thẻ giữa trận, hiện mức bù, khoá thẻ bị cấm', async (page) => {
   await start(page);
   // Bảng nạp riêng, đợi nó có mặt rồi mới bấm phím.
@@ -3661,10 +3807,10 @@ test('Cơ Duyên: Trainer F8 thêm và bỏ thẻ giữa trận, hiện mức b�
   assert.match(await page.locator('.trainer-boons p').first().innerText(), /\+15%/);
   await box('phap_thien').uncheck();
   assert.deepEqual(await state(), { taken: ['khinh_than'], points: 1, scale: 1, cost: 20 });
-  // Chọn tất cả: phẩm cao trước, hai thẻ bị cấm đi cùng thì bỏ qua.
+  // Chọn tất cả: phẩm cao trước, ba thẻ bị cấm đi cùng thì bỏ qua.
   await page.getByRole('button', { name: 'Chọn tất cả' }).click();
   const all = await state();
-  assert.equal(all.taken.length, 12);
+  assert.equal(all.taken.length, 16);
   assert.ok(!all.taken.includes('tan_hon') && !all.taken.includes('phan_chan') && all.taken.includes('phap_thien'));
   await page.getByRole('button', { name: 'Bỏ tất cả' }).click();
   assert.deepEqual(await state(), { taken: [], points: 0, scale: 1, cost: 35 });

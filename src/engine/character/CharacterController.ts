@@ -2,7 +2,7 @@
  * @file Bộ điều khiển nhân vật: di chuyển, lướt né, đòn chém, chiêu, đỡ đòn, linh lực, dính độc và cửa nhận sát thương duy nhất (`receiveHit`).
  * Điều khiển `CharacterAnimator` và rig; nhận ý định từ `InputManager`, chỉ số từ `StatSheet`, và bị `CombatSystem` gọi khi trúng đòn.
  * `perks` giữ luật riêng mà thẻ Cơ Duyên đổi được (giá lướt, giảm sát thương lúc máu thấp, vùng hất văng khi đỡ, giá máu để tung chiêu chưa hồi).
- * `revive` cho sống lại khi Thiên Nghịch Châu quay ngược thời gian.
+ * `revive` cho sống lại khi Thiên Nghịch Châu quay ngược thời gian; thẻ Bất Diệt đứng dậy ngay tại chỗ qua `onLethal`.
  */
 import * as THREE from 'three';
 import {
@@ -25,6 +25,7 @@ import { SWORD_STRIKE } from '../../data/swordStrike';
 import { FREEZE_SPELL } from '../../data/freezeSpell';
 import { RAIN_SPELL } from '../../data/rainSpell';
 import { SKIN_Q, SOUL_BANNER } from '../../data/skinSkills';
+import { REVIVE_GUARD } from '../../data/upgrades';
 import { isAimedSpell, isSpell, SPELL_IDS, SPELLS, spellTime, type SpellDefinition, SPOT_FORWARD, SPOT_MARGIN, type SpellId } from '../../data/spells';
 import { PLAYER_POISON } from '../../data/afflictions';
 import { SPECIAL_SKILL_IDS, type AimedSpecialId, type SpecialSkillId } from '../../data/skills';
@@ -146,6 +147,10 @@ export interface CharacterHooks {
   onGuardBreak(): void;
   /** Vừa cạn máu. Từ đây không nhận sát thương và không hồi máu nữa, cho tới khi `setPreset`. */
   onDeath(): void;
+  /** Sắp gục: trả về phần máu tối đa để đứng dậy (thẻ Bất Diệt), 0 thì chết. */
+  onLethal(): number;
+  /** False khi có thẻ chặn mọi nguồn hồi máu (Phệ Linh). */
+  canHeal(): boolean;
 }
 
 /** Động tác của từng kỹ năng đặc biệt. */
@@ -434,7 +439,7 @@ export class CharacterController {
    * @returns số HP thật sự hồi được, 0 khi máu đang đầy
    */
   heal(ratio: number): number {
-    if (this.isDead) return 0;
+    if (this.isDead || !this.hooks.canHeal()) return 0;
     const gained = Math.min(this.maxHp - this.hp, this.maxHp * ratio);
     if (gained > 0) this.setHp(this.hp + gained);
     return gained;
@@ -551,8 +556,7 @@ export class CharacterController {
     }
     // Mỗi lần dựng trận chỉ có một cú đỡ hoàn hảo.
     if (isPerfect) this.blockAge = Infinity;
-    const next = this.hp - damage;
-    this.setHp(next > 0 ? next : this.isImmortal ? this.maxHp : 0);
+    this.setHp(this.survive(this.hp - damage));
     this.hooks.onHit(result, hit, damage);
     if (this.isDead) {
       this.curePoison();
@@ -569,6 +573,17 @@ export class CharacterController {
       this.velocity.set(0, 0);
     }
     return result;
+  }
+
+  /** Máu còn lại sau một đòn: cạn thì chế độ thử đầy lại, thẻ sống lại cho đứng dậy và bất tử một lúc. */
+  private survive(next: number): number {
+    if (next > 0) return next;
+    if (this.isImmortal) return this.maxHp;
+    const ratio = this.hooks.onLethal();
+    if (ratio <= 0) return 0;
+    this.rewindGuard = REVIVE_GUARD;
+    this.curePoison();
+    return Math.ceil(this.maxHp * ratio);
   }
 
   /** Phần sát thương còn lại sau khi trừ phần chiêu đang che chở và thẻ giữ mạng lúc máu thấp. */
@@ -633,8 +648,7 @@ export class CharacterController {
     this.animator.stagger(stun);
     this.invulnerable = Math.max(stun, this.config.iFrames);
     this.spiritPause = stun;
-    const next = this.hp - damage;
-    this.setHp(next > 0 ? next : this.isImmortal ? this.maxHp : 0);
+    this.setHp(this.survive(this.hp - damage));
     this.hooks.onHit('CRUSHED', hit, damage);
     if (this.isDead) {
       this.curePoison();

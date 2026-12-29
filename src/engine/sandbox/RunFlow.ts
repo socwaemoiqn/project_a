@@ -3,6 +3,7 @@
  * Cũng giữ việc ghép linh dược, mua Trúc Cơ Đan ở thôn, bộ kỹ năng mang theo (ải Luyện tập và Phòng thử có bộ riêng) và việc tu luyện ở thôn. Ván Tâm ma (`startDuel`) không có thẻ, XP, Cơ Duyên, kỹ năng thường và không ghi kỷ lục. Trận đi từ cảnh độ kiếp mà thắng thì lưu phẩm cao nhất.
  * Lần ngã đầu của ván, nếu đã mở Thiên Nghịch Châu, game dừng chờ người chơi chọn; dùng châu thì Linh Thạch và tỉ lệ rơi đồ giảm, không tính kỷ lục nhưng vẫn mở ải và kỹ năng.
  * Bậc độ khó của ải (tiers.ts) nhân Linh Thạch; bậc Khó và Hiểm chỉ lưu sao riêng, không tính kỷ lục và không có thưởng thắng lần đầu.
+ * Trainer đổi thẻ Cơ Duyên và Thẻ Nghịch Thiên giữa trận qua `setBoon`, `setPact`.
  * Mốc tu luyện cho thêm lượt đổi thẻ, một thẻ lúc vào trận và tầm hút. Lúc thắng còn chấm sao và thưởng Linh Thạch lần đầu thắng ải.
  * `SandboxEngine` gọi theo lệnh từ UI và hỏi `isFrozen` để dừng mô phỏng. Báo ra UI qua `EventBus`, lưu kỷ lục qua `SaveStore`.
  */
@@ -10,6 +11,7 @@ import { DEFAULT_PRESET, type PresetId } from '../../data/characterConfig';
 import { isSkinOpen, SKINS } from '../../data/skins';
 import { CO_DUYEN, type BoonId } from '../../data/boons';
 import type { ChallengeId } from '../../data/challenges';
+import type { PactId } from '../../data/upgrades';
 import { CHEST_TIERS, rollChestTier } from '../../data/chests';
 import { STONES } from '../../data/economy';
 import { HERBS, type HerbGrade } from '../../data/herbs';
@@ -501,6 +503,15 @@ export class RunFlow {
   setBoon(id: BoonId, isOn: boolean): void {
     if (this.phase !== 'PLAYING' || this.isChoosingBoon || !this.context.boons.set(id, isOn)) return;
     this.markAssisted();
+    this.emitProgress();
+  }
+
+  /** Trainer đổi Thẻ Nghịch Thiên giữa trận. Ván đó không tính kỷ lục. */
+  setPact(id: PactId, isOn: boolean): void {
+    const { upgrades, player } = this.context;
+    if (this.phase !== 'PLAYING' || !upgrades.setPact(id, isOn)) return;
+    this.markAssisted();
+    player.refreshModifiers();
     this.emitProgress();
   }
 

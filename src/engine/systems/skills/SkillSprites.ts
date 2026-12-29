@@ -1,6 +1,6 @@
 /**
  * @file Hình thanh kiếm, bánh xe lửa và hồn phách của kỹ năng thường, mỗi loại hình một `SpriteBatch` dùng chung.
- * `SkillSystem` sở hữu, các lớp `SkillBehavior` thêm tấm cần vẽ mỗi frame.
+ * `SkillSystem` sở hữu, các lớp `SkillBehavior` thêm tấm cần vẽ mỗi frame. `BoonAttacks` mượn hình phi kiếm cho Vạn Kiếm Giáng Thế.
  */
 import * as THREE from 'three';
 import type { SkillSprite } from '../../../data/skills';
@@ -10,7 +10,7 @@ import { paintPixels, SpriteBatch } from '../../entities/SpriteBatch';
 const WHEEL_SPIN = 16;
 
 /** Phi kiếm trắng quay mũi sang phải, nhuộm màu theo kỹ năng bằng instance color. */
-const SWORD = [
+export const SWORD = [
   '...o..............',
   '..oho.oooooooooo..',
   'ooohhowwwwwwwwwwo.',
@@ -19,7 +19,7 @@ const SWORD = [
   '..oho.oooooooooo..',
   '...o..............',
 ];
-const SWORD_COLORS = { o: '#3b4a63', w: '#ffffff', g: '#d5e6ee', h: '#b9c7d6', d: '#8fa0b5' };
+export const SWORD_COLORS = { o: '#3b4a63', w: '#ffffff', g: '#d5e6ee', h: '#b9c7d6', d: '#8fa0b5' };
 
 /** Bánh xe lửa có bốn lưỡi, cũng nhuộm màu bằng instance color. */
 const WHEEL = [

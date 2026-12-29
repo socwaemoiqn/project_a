@@ -1,6 +1,6 @@
 /**
- * @file Trainer thẻ Cơ Duyên: bảng ở góc dưới phải trong trận, mở bằng F8, tích để lấy thẻ, bỏ tích để trả, kèm mức quái bù.
- * `App` chỉ nạp file này khi chạy trên máy. Gửi `cmd:trainer-boon`, nghe `progress:change`; `RunFlow.setBoon` làm việc và
+ * @file Trainer thẻ Cơ Duyên và Thẻ Nghịch Thiên: bảng ở góc dưới phải trong trận, mở bằng F8, tích để lấy thẻ, bỏ tích để trả, kèm mức quái bù.
+ * `App` chỉ nạp file này khi chạy trên máy. Gửi `cmd:trainer-boon` và `cmd:trainer-pact`, nghe `progress:change`; `RunFlow.setBoon` làm việc và
  * đánh dấu ván không tính kỷ lục. Ở menu và thôn, F8 là của `TrainerPanel`.
  */
 import { useEffect, useState } from 'react';
@@ -8,6 +8,7 @@ import { formatPressure } from '../components/BoonBadge';
 import { keepGameFocus } from '../components/GameHUD';
 import { BOON_BANS, BOON_IDS, BOONS, type BoonId, type BoonTier } from '../data/boons';
 import type { Strings } from '../data/locale';
+import { PACT_IDS, PACT_LIMIT, type PactId } from '../data/upgrades';
 import type { EventBus } from '../engine/core/EventBus';
 import './trainer-panel.css';
 
@@ -17,7 +18,12 @@ export function TrainerBoons({ bus, strings }: { bus: EventBus; strings: Strings
   const [isOpen, setIsOpen] = useState(false);
   const [owned, setOwned] = useState<{ taken: readonly BoonId[]; points: number }>({ taken: [], points: 0 });
 
-  useEffect(() => bus.on('progress:change', ({ boons, boonPoints }) => setOwned({ taken: boons, points: boonPoints }), { replay: true }), [bus]);
+  const [pacts, setPacts] = useState<readonly PactId[]>([]);
+
+  useEffect(() => bus.on('progress:change', (progress) => {
+    setOwned({ taken: progress.boons, points: progress.boonPoints });
+    setPacts(progress.pacts);
+  }, { replay: true }), [bus]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
@@ -42,6 +48,18 @@ export function TrainerBoons({ bus, strings }: { bus: EventBus; strings: Strings
             <button type="button" onMouseDown={keepGameFocus} onClick={() => bus.emit('cmd:trainer-boon-all', { isOn: false })}>Bỏ tất cả</button>
           </div>
           <p>Chọn tất cả lấy phẩm cao trước và bỏ qua thẻ bị cấm đi cùng.</p>
+          <fieldset>
+            <legend><b>{strings.pact} {pacts.length}/{PACT_LIMIT}</b></legend>
+            {PACT_IDS.map((id) => (
+              <label key={id} title={strings.upgrades[id].text}>
+                <input
+                  type="checkbox" data-pact={id} checked={pacts.includes(id)} disabled={!pacts.includes(id) && pacts.length >= PACT_LIMIT}
+                  onMouseDown={keepGameFocus} onChange={(event) => bus.emit('cmd:trainer-pact', { id, isOn: event.currentTarget.checked })}
+                />
+                {strings.upgrades[id].name}
+              </label>
+            ))}
+          </fieldset>
           {TIERS.map((tier) => (
             <fieldset key={tier}>
               <legend><b>{strings.boonTiers[tier]}</b></legend>
@@ -59,7 +77,7 @@ export function TrainerBoons({ bus, strings }: { bus: EventBus; strings: Strings
         </div>
       )}
       <button type="button" className="trainer-toggle" aria-expanded={isOpen} onMouseDown={keepGameFocus} onClick={() => setIsOpen(!isOpen)}>
-        Trainer Cơ Duyên (F8)
+        Trainer thẻ (F8)
       </button>
     </section>
   );

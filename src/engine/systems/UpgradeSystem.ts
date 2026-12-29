@@ -1,9 +1,9 @@
 /**
- * @file Luật lên cấp: cộng XP, bốc và đổi thẻ, bỏ qua, giữ cấp của kỹ năng, tu vi và Thẻ Nghịch Thiên, mở hai ô kỹ năng đặc biệt theo cấp.
+ * @file Luật lên cấp: cộng XP, bốc và đổi thẻ, bỏ qua, giữ cấp của kỹ năng, tu vi và Thẻ Nghịch Thiên (kể cả giới hạn số thẻ và lượt sống lại), mở hai ô kỹ năng đặc biệt theo cấp.
  * Không biết Three.js hay UI. `RunFlow` gọi khi có XP hoặc người chơi chọn thẻ; số liệu ở upgrades.ts và skills.json.
  */
 import {
-  CARD_BATCH, CHOICE_COUNT, ULTIMATE_PASSIVE_LEVEL, PACT_IDS, PACT_OFFER, PACTS, PASSIVE_IDS, PASSIVES, REROLLS, SKIPS, SKILL_WEIGHT,
+  CARD_BATCH, CHOICE_COUNT, ULTIMATE_PASSIVE_LEVEL, PACT_IDS, PACT_LIMIT, PACT_NO_HEAL, PACT_OFFER, PACT_REVIVE, PACTS, PASSIVE_IDS, PASSIVES, REROLLS, SKIPS, SKILL_WEIGHT,
   type PactId, type PassiveId, type UpgradeChoice,
 } from '../../data/upgrades';
 import {
@@ -43,6 +43,8 @@ export class UpgradeSystem {
   readonly passiveLevels: Record<PassiveId, number> = fillRecord(PASSIVE_IDS, 0);
   /** Các Thẻ Nghịch Thiên đã lấy, theo thứ tự. Số thẻ cũng là bậc Thiên Phạt. */
   private readonly takenPacts: PactId[] = [];
+  /** Đã dùng lượt sống lại của thẻ trong trận này. */
+  private hasRevived = false;
   private currentLevel = 1;
   private currentXp = 0;
   private pending = 0;
@@ -134,6 +136,7 @@ export class UpgradeSystem {
     for (const id of SKILL_IDS) this.skillLevels[id] = 0;
     for (const id of PASSIVE_IDS) this.passiveLevels[id] = 0;
     this.takenPacts.length = 0;
+    this.hasRevived = false;
     this.refreshStats();
   }
 
@@ -199,7 +202,7 @@ export class UpgradeSystem {
   }
 
   private drawPact(avoid: readonly UpgradeChoice[]): UpgradeChoice | null {
-    if (this.currentLevel < PACT_OFFER.minLevel || SKILL_IDS.every((id) => this.skillLevels[id] === 0) || Math.random() >= PACT_OFFER.chance) return null;
+    if (this.takenPacts.length >= PACT_LIMIT || this.currentLevel < PACT_OFFER.minLevel || SKILL_IDS.every((id) => this.skillLevels[id] === 0) || Math.random() >= PACT_OFFER.chance) return null;
     const left = PACT_IDS.filter((id) => !this.takenPacts.includes(id) && !avoid.some((choice) => choice.id === id));
     return left.length > 0 ? { kind: 'pact', id: left[Math.floor(Math.random() * left.length)], level: 1 } : null;
   }
@@ -243,10 +246,32 @@ export class UpgradeSystem {
   /** Lấy ngay Thẻ Nghịch Thiên kế tiếp chưa có, dùng để thử. Trả về false khi đã lấy hết. */
   takeNextPact(): boolean {
     const id = PACT_IDS.find((candidate) => !this.takenPacts.includes(candidate));
-    if (!id) return false;
-    this.takenPacts.push(id);
+    return id !== undefined && this.setPact(id, true);
+  }
+
+  /** Trainer thêm hoặc bỏ thẳng một Thẻ Nghịch Thiên. Trả về false nếu không đổi gì (kể cả khi đã đủ `PACT_LIMIT`). */
+  setPact(id: PactId, isOn: boolean): boolean {
+    const index = this.takenPacts.indexOf(id);
+    if (index >= 0 === isOn || (isOn && this.takenPacts.length >= PACT_LIMIT)) return false;
+    if (isOn) this.takenPacts.push(id);
+    else this.takenPacts.splice(index, 1);
     this.refreshStats();
     return true;
+  }
+
+  /** Đang có thẻ chặn mọi nguồn hồi máu. */
+  get blocksHealing(): boolean {
+    return this.takenPacts.some((id) => PACT_NO_HEAL.includes(id));
+  }
+
+  /**
+   * Người chơi vừa nhận đòn chí mạng.
+   * @returns phần máu tối đa để đứng dậy, 0 nếu không có thẻ sống lại hoặc đã dùng trong trận này
+   */
+  useRevive(): number {
+    const ratio = this.hasRevived ? 0 : Math.max(0, ...this.takenPacts.map((id) => PACT_REVIVE[id] ?? 0));
+    if (ratio > 0) this.hasRevived = true;
+    return ratio;
   }
 
   /**
