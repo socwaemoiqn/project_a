@@ -1,10 +1,11 @@
 /**
- * @file Nút và bảng tạm dừng: tiếp tục, chơi lại, về màn hình chính, mở cài đặt và bảng chỉ số (cũng mở được bằng Tab). Tự dừng khi rời cửa sổ hoặc đổi tab.
+ * @file Nút và bảng tạm dừng: tiếp tục, chơi lại, về thôn (hỏi lại, giữ Linh Thạch như khi thua), về màn hình chính, mở cài đặt và bảng chỉ số (cũng mở được bằng Tab). Tự dừng khi rời cửa sổ hoặc đổi tab.
  * Gửi `cmd:pause` cho engine và hiện theo `pause:change`; luật tạm dừng nằm ở `RunFlow`.
  */
 import { useCallback, useEffect, useState } from 'react';
 import type { Strings } from '../data/locale';
 import type { EventBus } from '../engine/core/EventBus';
+import { Dialog } from './Dialog';
 import { keepGameFocus } from './GameHUD';
 import { SettingsDialog } from './SettingsDialog';
 import { StatsDialog } from './StatsDialog';
@@ -18,7 +19,7 @@ interface PauseOverlayProps {
 }
 
 /** Hộp thoại đang mở. `quickStats` là bảng chỉ số mở thẳng từ trận bằng Tab, đóng lại thì chơi tiếp luôn. */
-type OpenDialog = 'settings' | 'stats' | 'quickStats' | null;
+type OpenDialog = 'settings' | 'stats' | 'quickStats' | 'leave' | null;
 
 /**
  * Tạm dừng bằng phím Esc, nút ở góc phải trên, hoặc tự động khi rời cửa sổ. Lúc đang chọn công pháp thì engine bỏ qua
@@ -88,9 +89,18 @@ export function PauseOverlay({ bus, strings, isInVillage }: PauseOverlayProps) {
             {!isInVillage && <button type="button" onClick={() => setDialog('stats')}>{strings.stats}</button>}
             <button type="button" onClick={() => setDialog('settings')}>{strings.settings}</button>
             {!isInVillage && <button type="button" onClick={() => bus.emit('cmd:restart', {})}>{strings.playAgain}</button>}
+            {!isInVillage && <button type="button" onClick={() => setDialog('leave')}>{strings.toVillage}</button>}
             <button type="button" onClick={() => bus.emit('cmd:menu', {})}>{strings.toMenu}</button>
             <JadeCorners />
           </section>
+          {dialog === 'leave' && (
+            <Dialog
+              title={strings.leaveRun.title} closeLabel={strings.close} onClose={() => setDialog(null)}
+              action={<button type="button" className="primary" onClick={() => { setDialog(null); bus.emit('cmd:village', {}); }}>{strings.leaveRun.confirm}</button>}
+            >
+              <p>{strings.leaveRun.text}</p>
+            </Dialog>
+          )}
           {dialog === 'settings' && <SettingsDialog bus={bus} strings={strings} onClose={() => setDialog(null)} />}
           {dialog === 'stats' && <StatsDialog bus={bus} strings={strings} onClose={closeStats} />}
         </div>

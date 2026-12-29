@@ -33,16 +33,16 @@
       "hitRadius": 0.4,
       "hitInterval": 0.5,
       "levels": [
-        { "damage": 7, "count": 2, "radius": 1.7 },
-        { "damage": 8, "count": 3, "radius": 1.8 },
-        { "damage": 10, "count": 4, "radius": 1.9 },
-        { "damage": 13, "count": 5, "radius": 2.1 },
-        { "damage": 16, "count": 6, "radius": 2.3 }
+        { "damage": 9, "count": 2, "radius": 2.04 },
+        { "damage": 10.5, "count": 3, "radius": 2.16 },
+        { "damage": 13, "count": 4, "radius": 2.28 },
+        { "damage": 17, "count": 5, "radius": 2.52 },
+        { "damage": 21, "count": 6, "radius": 2.76 }
       ],
       "ultimate": {
         "passive": "maxHp",
         "color": "#ff9d3a",
-        "stats": { "damage": 24, "count": 7, "radius": 3, "rings": 2 }
+        "stats": { "damage": 31, "count": 7, "radius": 3.6, "rings": 2 }
       }
     },
     "thanh_lien": {

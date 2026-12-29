@@ -26,7 +26,7 @@ export const CULTIVATION = {
     { id: 'magnet', layer: 9, value: 0.5 },
   ],
   /** Giá của lần nâng thứ `n`, đếm từ 0: `base + linear * n`, làm tròn tới `round` Linh Thạch. Sang tầng mới thì nhân `layerScale`. */
-  cost: { base: 200, linear: 90, layerScale: 1.5, round: 10 },
+  cost: { base: 400, linear: 250, layerScale: 1.5, round: 10 },
 } as const;
 
 export type CultivationPerkId = (typeof CULTIVATION.perks)[number]['id'];

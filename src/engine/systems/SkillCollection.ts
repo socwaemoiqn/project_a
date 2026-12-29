@@ -1,10 +1,10 @@
 /**
- * @file Luật của kho kỹ năng và thứ tự mở màn: từ các mốc đã đạt suy ra kỹ năng và màn đã mở, và chỉnh bộ mang vào ván cho hợp lệ.
+ * @file Luật của kho kỹ năng và thứ tự mở màn: từ các mốc đã đạt suy ra kỹ năng, màn đã mở và số ô kỹ năng thường, và chỉnh bộ mang vào ván cho hợp lệ.
  * Chỉ có hàm thuần. `RunFlow` gọi mỗi khi đổi ô lưu, đổi nhân vật, đổi bộ hoặc vào ván; dữ liệu ở unlocks.ts và skills.ts.
  */
 import { DEFAULT_LOADOUT, SKILL_IDS, type SkillId, type SpecialLoadout } from '../../data/skills';
 import { STAGE_IDS, type StageId } from '../../data/stages';
-import { HIDDEN, isHidden, LEGACY_UNLOCKS, SKILL_UNLOCKS, STAGE_UNLOCKS, type CollectibleId, type MilestoneId } from '../../data/unlocks';
+import { BASE_SKILL_SLOTS, HIDDEN, isHidden, LEGACY_UNLOCKS, SKILL_SLOT_UNLOCKS, SKILL_UNLOCKS, STAGE_UNLOCKS, type CollectibleId, type MilestoneId } from '../../data/unlocks';
 
 /** Mọi thứ trong kho, dùng ở ải Luyện tập. */
 export const ALL_COLLECTIBLES = Object.keys(SKILL_UNLOCKS) as readonly CollectibleId[];
@@ -17,6 +17,10 @@ export const listUnlocked = (milestones: readonly MilestoneId[], granted: readon
     if (milestone === HIDDEN) return false;
     return milestone === null || granted.includes(id) || milestones.includes(milestone) || (legacy !== undefined && milestones.includes(legacy));
   });
+
+/** Số ô kỹ năng thường đã mở: số mang vào màn và cũng là số học được trong ván. */
+export const countSkillSlots = (milestones: readonly MilestoneId[]): number =>
+  BASE_SKILL_SLOTS + SKILL_SLOT_UNLOCKS.filter((milestone) => milestones.includes(milestone)).length;
 
 /**
  * Các màn vào được, theo thứ tự trong `STAGES`.

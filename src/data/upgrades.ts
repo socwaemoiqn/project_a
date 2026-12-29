@@ -19,8 +19,8 @@ export interface PassiveDefinition {
 }
 
 export const PASSIVES: Readonly<Record<PassiveId, PassiveDefinition>> = {
-  damage: { stat: 'damage', perLevel: 0.12, maxLevel: 5, weight: 6 },
-  moveSpeed: { stat: 'moveSpeed', perLevel: 0.06, maxLevel: 5, weight: 5 },
+  damage: { stat: 'damage', perLevel: 0.08, maxLevel: 5, weight: 6 },
+  moveSpeed: { stat: 'moveSpeed', perLevel: 0.04, maxLevel: 5, weight: 5 },
   maxHp: { stat: 'maxHp', perLevel: 0.15, maxLevel: 5, weight: 5 },
   magnet: { stat: 'magnet', perLevel: 0.3, maxLevel: 5, weight: 4 },
   cooldown: { stat: 'cooldown', perLevel: -0.06, maxLevel: 5, weight: 5 },
@@ -38,11 +38,11 @@ export type PactId = 'huyet_te' | 'cuong_tam' | 'ma_khu' | 'pha_khong' | 'nghich
 
 /** Mọi dòng đều nhân sau tu vi, nên phần được và phần mất luôn đúng như ghi trên thẻ. */
 export const PACTS: Readonly<Record<PactId, readonly (StatModifier & { multiply: number })[]>> = {
-  huyet_te: [{ stat: 'damage', multiply: 1.5 }, { stat: 'maxHp', multiply: 0.8 }],
-  cuong_tam: [{ stat: 'cooldown', multiply: 0.75 }, { stat: 'moveSpeed', multiply: 0.85 }],
-  ma_khu: [{ stat: 'maxHp', multiply: 1.6 }, { stat: 'cooldown', multiply: 1.2 }],
-  pha_khong: [{ stat: 'moveSpeed', multiply: 1.3 }, { stat: 'cooldown', multiply: 0.85 }, { stat: 'maxHp', multiply: 0.75 }],
-  nghich_menh: [{ stat: 'damage', multiply: 1.25 }, { stat: 'magnet', multiply: 0.4 }],
+  huyet_te: [{ stat: 'damage', multiply: 1.35 }, { stat: 'maxHp', multiply: 0.8 }],
+  cuong_tam: [{ stat: 'cooldown', multiply: 0.83 }, { stat: 'moveSpeed', multiply: 0.85 }],
+  ma_khu: [{ stat: 'maxHp', multiply: 1.4 }, { stat: 'cooldown', multiply: 1.2 }],
+  pha_khong: [{ stat: 'moveSpeed', multiply: 1.2 }, { stat: 'cooldown', multiply: 0.9 }, { stat: 'maxHp', multiply: 0.75 }],
+  nghich_menh: [{ stat: 'damage', multiply: 1.17 }, { stat: 'magnet', multiply: 0.4 }],
 };
 
 export const PACT_IDS = Object.keys(PACTS) as PactId[];

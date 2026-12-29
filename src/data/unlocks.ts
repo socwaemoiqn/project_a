@@ -1,5 +1,5 @@
 /**
- * @file Các mốc người chơi đạt được (`MILESTONES`), kỹ năng nào (`SKILL_UNLOCKS`) và màn nào (`STAGE_UNLOCKS`) mở ở mốc nào.
+ * @file Các mốc người chơi đạt được (`MILESTONES`), kỹ năng nào (`SKILL_UNLOCKS`), màn nào (`STAGE_UNLOCKS`) và ô kỹ năng thường nào (`SKILL_SLOT_UNLOCKS`) mở ở mốc nào.
  * `RunFlow` ghi nhận mốc, `SaveStore` lưu mốc vào ô lưu, `SkillCollection` suy ra kho kỹ năng và các màn đã mở, `LoadoutDialog` và `MenuScreens` hiện cách mở.
  */
 import { CHAMPION_IDS } from './champions';
@@ -18,6 +18,16 @@ export type MilestoneId = { [K in MilestoneKind]: `${K}:${(typeof MILESTONES)[K]
 
 export const MILESTONE_IDS = Object.entries(MILESTONES).flatMap(([kind, ids]) => ids.map((id) => `${kind}:${id}`)) as MilestoneId[];
 
+/**
+ * Số ô kỹ năng thường lúc mới chơi: vừa là số kỹ năng mang vào màn, vừa là số học được trong một ván. Ít hơn số kỹ năng trong
+ * `SKILLS`, để mỗi ván một khác.
+ */
+export const BASE_SKILL_SLOTS = 4;
+/** Mỗi mốc đạt được mở thêm một ô: hạ Thạch Ma Vương, rồi hạ Thanh Mộc Giao Long. */
+export const SKILL_SLOT_UNLOCKS: readonly MilestoneId[] = ['champion:thach_vuong', 'stage:co_dam'];
+/** Đủ mọi ô. Ải Luyện tập và Phòng thử dùng số này. */
+export const MAX_SKILL_SLOTS = BASE_SKILL_SLOTS + SKILL_SLOT_UNLOCKS.length;
+
 /** Mọi thứ nằm trong kho kỹ năng: kỹ năng thường, và chiêu cho phím E, R. */
 export type CollectibleId = SkillId | SlottedSpecialId;
 
@@ -32,7 +42,8 @@ export const SKILL_UNLOCKS: Readonly<Record<CollectibleId, MilestoneId | typeof 
   ngu_kiem: null,
   kiem_tran: null,
   thanh_lien: null,
-  thien_loi: null,
+  // Người dùng chốt ngày 2026-12-29: phần thưởng của Thanh Mộc Giao Long, bản lưu chưa hạ rồng thì chưa có.
+  thien_loi: 'stage:co_dam',
   phong_luan: null,
   tich_diet_chi: 'champion:chu_vuong',
   dia_liet: 'champion:thach_vuong',

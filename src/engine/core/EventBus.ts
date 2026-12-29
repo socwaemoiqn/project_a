@@ -69,6 +69,8 @@ export type FlowPhase = 'MENU' | 'VILLAGE' | 'PLAYING' | 'VICTORY' | 'GAME_OVER'
 export interface SkillKit {
   loadout: SpecialLoadout;
   skills: readonly SkillId[];
+  /** Số ô kỹ năng thường: số mang vào màn và cũng là số học được trong ván. */
+  slots: number;
 }
 
 /** Thiên Nghịch Châu của ván: không có, còn, đang hỏi người chơi, hoặc đã dùng. */
@@ -88,6 +90,8 @@ export interface RunSummary {
   unlocked: readonly CollectibleId[];
   /** Màn vừa mở trong ván này. */
   openedStages: readonly StageId[];
+  /** Số ô kỹ năng thường sau khi ván này mở thêm một ô. Null là không mở ô nào. */
+  newSkillSlots: number | null;
   /** Linh Thạch nhận được trong ván, đã gồm phần thưởng khi thắng, và tổng đang có sau khi nhận. */
   stones: { earned: number; total: number };
   /** Linh Thạch thưởng lần đầu thắng ải này, 0 là không có. Đã nằm trong `total`, không nằm trong `earned`. */
@@ -343,6 +347,8 @@ export interface EngineEvents {
   'cmd:village-panel': { isOpen: boolean };
   /** Trả Linh Thạch để lên một bậc tu luyện. Chỉ có tác dụng ở thôn và khi đủ tiền. */
   'cmd:cultivate': Record<string, never>;
+  /** Người chơi vừa mở bảng Bộ kỹ năng, nên nút đó thôi phát sáng. */
+  'cmd:loadout-seen': Record<string, never>;
   /** Người chơi đã bấm đóng bảng báo các mốc tu luyện này. */
   'cmd:perks-seen': { ids: readonly CultivationPerkId[] };
   /** Ghép linh dược ở cấp này lên cấp trên. Chỉ có tác dụng ở thôn. */

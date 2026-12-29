@@ -1,5 +1,5 @@
 /**
- * @file Hai khối phần thưởng của bảng tổng kết: Chiến lợi phẩm (Linh Thạch, linh dược dưới dạng ô vật phẩm có lời chú) và Thành tựu & Mở khóa (kỷ lục mới, kỹ năng và ải vừa mở).
+ * @file Hai khối phần thưởng của bảng tổng kết: Chiến lợi phẩm (Linh Thạch, linh dược dưới dạng ô vật phẩm có lời chú) và Thành tựu & Mở khóa (kỷ lục mới, kỹ năng, ô kỹ năng và ải vừa mở).
  * Thắng lần đầu có thêm ô thưởng Linh Thạch; dưới tổng số là mục tiêu tu luyện gần nhất (`NextGoal`).
  * `SummaryScreen` trong `MenuScreens` dùng cho cả thắng lẫn thua; ải Luyện tập không hiện. Ván dùng Thiên Nghịch Châu có thêm một dòng ghi cái giá. Màu phẩm qua `gradeProps`, dáng ở `.rewards` trong global.css.
  */
@@ -11,11 +11,11 @@ import { NextGoal } from './NextGoal';
 import { nameOfSkill } from './SkillInspector';
 import { StoneIcon } from './TitleAssets';
 
-/** @param hasBoss ải có boss hay không: chỉ boss mới rơi linh dược. */
-export function SummaryRewards({ strings, summary, isVictory, hasBoss }: { strings: Strings; summary: RunSummary; isVictory: boolean; hasBoss: boolean }) {
-  const { stones, herb, firstClear, newRecords, unlocked, openedStages } = summary;
+/** @param dropsHerb ải này có rơi linh dược không (`HERBS.stage`). */
+export function SummaryRewards({ strings, summary, isVictory, dropsHerb }: { strings: Strings; summary: RunSummary; isVictory: boolean; dropsHerb: boolean }) {
+  const { stones, herb, firstClear, newRecords, unlocked, openedStages, newSkillSlots } = summary;
   const earned = summary.isAssisted ? 0 : stones.earned;
-  const hasAchievements = summary.pearlAwakened || newRecords.length > 0 || unlocked.length > 0 || openedStages.length > 0;
+  const hasAchievements = summary.pearlAwakened || newRecords.length > 0 || unlocked.length > 0 || openedStages.length > 0 || newSkillSlots !== null;
   return (
     <>
       <section className="rewards">
@@ -47,7 +47,7 @@ export function SummaryRewards({ strings, summary, isVictory, hasBoss }: { strin
             )}
           </ul>
         )}
-        {summary.usedPearl && <p className="pearl-used">{strings.pearl.usedNote}{isVictory && hasBoss && !herb && !summary.isAssisted && ` ${strings.pearl.noHerb}`}</p>}
+        {summary.usedPearl && <p className="pearl-used">{strings.pearl.usedNote}{isVictory && dropsHerb && !herb && !summary.isAssisted && ` ${strings.pearl.noHerb}`}</p>}
         <p className="stones-total"><StoneIcon />{strings.stonesTotal}: <b>{stones.total}</b> {strings.stones}</p>
         <NextGoal strings={strings} step={summary.cultivation} stones={stones.total} />
       </section>
@@ -59,6 +59,7 @@ export function SummaryRewards({ strings, summary, isVictory, hasBoss }: { strin
             <p>{strings.newRecord} {newRecords.map((kind) => <span key={kind} className="record-badge">{strings.recordKinds[kind]}</span>)}</p>
           )}
           {unlocked.length > 0 && <p>{strings.newSkills} <b>{unlocked.map((id) => nameOfSkill(id, strings)).join(', ')}</b></p>}
+          {newSkillSlots !== null && <p><b>{strings.newSkillSlot.replace('{slot}', String(newSkillSlots))}</b></p>}
           {openedStages.length > 0 && <p>{strings.newStages} <b>{openedStages.map((id) => strings.stages[id]).join(', ')}</b></p>}
         </section>
       )}

@@ -136,6 +136,7 @@ File đi kèm:
 - Ngày 2026-12-26: mỗi chương có rất nhiều trận đấu. Thanh Mộc Giao Long có kịch bản và sân riêng. Bỏ trận né sét cuối Chương 1, thiên lôi có thể thêm vào trận Tâm ma sau. Danh sách 8 ải và kịch bản rồng ở [kich-ban-chuong-1.md](kich-ban-chuong-1.md) đã duyệt cùng ngày.
 - Ngày 2026-12-26: duyệt bộ 19 chỉ số và bảng sức mạnh của Trúc Cơ. Chỉ số làm theo ba đợt ghi ở [chi-so-nhan-vat.md](chi-so-nhan-vat.md). Bảng Chọn Ải kiểu mới đã vào game ở 0.88.0.
 - Ngày 2026-12-27: chốt năm chiêu đặc biệt đầu game, làm ba đợt: Hoả Xà Thuật và Băng Trùy Thuật, rồi Thanh Đằng Thuật và Trấn Sơn Ấn, rồi Cửu U Trấn Hồn lấy từ trận Cửu U Yêu Vương. Sau đợt 3 thì ẩn Bát Hoang Lục Hợp, sau này mở lại bằng boss khác hoặc sự kiện ([Phase 6B](phase-06b-kho-ky-nang.md)).
+- Ngày 2026-12-29: ô kỹ năng thường lúc đầu là 4 (mang vào bằng số học trong trận), hạ Thạch Ma Vương mở ô 5, hạ Thanh Mộc Giao Long mở ô 6 và Thiên Lôi Phù. Linh dược chỉ rơi ở ải Hậu sơn. Ải đầu chấm sao theo máu còn lại. Thay cho số ô chốt ngày 2026-12-24.
 
 ## Điều cần chốt sớm
 

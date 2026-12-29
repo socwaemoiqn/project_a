@@ -33,7 +33,7 @@ export interface WikiStrings {
   skillTab: string;
   passiveTab: string;
   specialIntro: string;
-  /** `{bag}` là số kỹ năng trong bộ, `{slots}` là số mang được trong một ván. */
+  /** `{base}` là số ô kỹ năng thường lúc mới chơi: số mang vào màn và cũng là số học được trong ván. */
   skillIntro: string;
   passiveIntro: string;
   cooldown: string;
@@ -141,7 +141,7 @@ export const WIKI_VI: WikiStrings = {
   skillTab: 'Kỹ năng thường',
   passiveTab: 'Tu vi',
   specialIntro: 'Q luôn có sẵn. E và R là hai chiêu bạn chọn mang theo ở bảng Chọn Ải.',
-  skillIntro: 'Tự đánh, không cần bấm. Chọn trước {bag} kỹ năng cho mỗi ải, trong trận mang tối đa {slots}.',
+  skillIntro: 'Tự đánh, không cần bấm. Lúc đầu có {base} ô: chọn trước {base} kỹ năng cho mỗi ải và học được bấy nhiêu trong trận. Hạ Thạch Ma Vương mở ô thứ 5, hạ Thanh Mộc Giao Long mở ô thứ 6.',
   passiveIntro: 'Chỉ số cộng thêm trong trận. Một số tu vi còn là chìa khoá mở dạng tối thượng.',
   cooldown: 'Hồi chiêu',
   seconds: '{seconds} giây',
@@ -175,7 +175,7 @@ export const WIKI_VI: WikiStrings = {
   bonusColumn: 'Sát thương và máu cộng',
   foundationTitle: 'Đột phá Trúc Cơ',
   foundationCards: [
-    { title: 'Linh dược', text: 'Mỗi lần hạ boss được một gốc. Ở thôn bấm B mở túi đồ, ghép {fuse} gốc thành một gốc cấp trên.' },
+    { title: 'Linh dược', text: 'Mỗi lần thắng ải Hậu sơn (hạ Cửu U Yêu Vương) được một gốc. Ở thôn bấm B mở túi đồ, ghép {fuse} gốc thành một gốc cấp trên.' },
     { title: 'Thương Các', text: 'Gian hàng trong thôn, tới gần bấm F. Trúc Cơ Đan giá {price} Linh Thạch, chỉ cần một viên cho lần đột phá đầu.' },
     { title: 'Độ kiếp', text: 'Tu luyện tới {realm} rồi ra đài bế quan dẫn thiên lôi, sau đó đánh Tâm ma. Càng trúng ít đòn, phẩm đạt được càng cao.' },
     { title: 'Đột phá', text: 'Cũng ở đài bế quan. Tốn một linh dược đúng cấp với phẩm, lần đầu thêm một viên đan. Sau này đạt phẩm cao hơn thì đột phá tiếp để nâng.' },
@@ -185,7 +185,7 @@ export const WIKI_VI: WikiStrings = {
   gradeWinOnly: 'Chỉ cần thắng',
   gradeMaxHits: 'Tối đa {count} đòn',
   gradeHerb: 'Linh dược cần',
-  herbsTitle: 'Tỉ lệ linh dược boss rơi',
+  herbsTitle: 'Tỉ lệ linh dược Cửu U Yêu Vương rơi',
   faqTitle: 'Hỏi đáp',
   faq: [
     { question: 'Sao E và R chưa bấm được?', answer: 'Hai ô này tự mở khi nhân vật đạt đủ cấp trong trận.' },
@@ -252,7 +252,7 @@ export const WIKI_EN: WikiStrings = {
   skillTab: 'Normal skills',
   passiveTab: 'Passives',
   specialIntro: 'Q is always yours. E and R are the two arts you bring, chosen on the stage screen.',
-  skillIntro: 'They attack on their own. Pick {bag} for each stage and carry up to {slots} in a run.',
+  skillIntro: 'They attack on their own. You start with {base} slots: pick {base} skills per stage and learn that many in a run. Slaying the Stone Demon King opens slot 5, the Azure Flood Dragon opens slot 6.',
   passiveIntro: 'Bonus stats during a run. Some passives also unlock ultimate forms.',
   cooldown: 'Cooldown',
   seconds: '{seconds}s',
@@ -286,7 +286,7 @@ export const WIKI_EN: WikiStrings = {
   bonusColumn: 'Damage and health bonus',
   foundationTitle: 'Breaking through to Foundation',
   foundationCards: [
-    { title: 'Herbs', text: 'Each boss defeated drops one. Press B in the village to open your bag and fuse {fuse} into one of the next grade.' },
+    { title: 'Herbs', text: 'Each Back Mountain victory (slaying the Nether Demon King) drops one. Press B in the village to open your bag and fuse {fuse} into one of the next grade.' },
     { title: 'Trading Pavilion', text: 'The stall in the village; walk up and press F. A Foundation Pill costs {price} Spirit Stones, and you only need one for your first breakthrough.' },
     { title: 'Tribulation', text: 'Reach {realm}, then draw the lightning at the seclusion platform and fight your Inner Demon. The fewer hits you take, the higher the grade.' },
     { title: 'Breakthrough', text: 'Also at the platform. It costs one herb matching the grade, plus a pill the first time. Earn a higher grade later to upgrade.' },
@@ -296,7 +296,7 @@ export const WIKI_EN: WikiStrings = {
   gradeWinOnly: 'Just win',
   gradeMaxHits: 'At most {count}',
   gradeHerb: 'Herb needed',
-  herbsTitle: 'Boss herb drop rates',
+  herbsTitle: 'Nether Demon King herb drop rates',
   faqTitle: 'Questions',
   faq: [
     { question: 'Why can’t I use E and R yet?', answer: 'Both slots open by themselves at higher run levels.' },

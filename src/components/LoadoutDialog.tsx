@@ -1,15 +1,16 @@
 /**
  * @file Bảng chọn bộ kỹ năng trước màn: thanh các ô đang mang ở trên, lưới kỹ năng chia hai tab bên trái, khung chi tiết bên phải.
- * Mở từ `MenuScreens` và `StageDialog`. Ải Luyện tập có bộ riêng (`isPractice`), chọn được cả thứ chưa mở. Gửi `cmd:loadout` và `cmd:skills`; `RunFlow` giữ lựa chọn, bỏ thứ còn khoá và lưu khi vào ván.
+ * Mở từ `StageDialog`. Số ô theo mốc của ô lưu (`kit.slots`), ô chưa mở hiện ổ khoá kèm cách mở; kỹ năng mới có nhãn, và mở bảng thì gửi `cmd:loadout-seen`. Ải Luyện tập có bộ riêng (`isPractice`), chọn được cả thứ chưa mở. Gửi `cmd:loadout` và `cmd:skills`; `RunFlow` giữ lựa chọn, bỏ thứ còn khoá và lưu khi vào ván.
  * Rê chuột chỉ để xem thử ở `SkillInspector`; bấm chuột là trang bị hoặc gỡ, chạm tay thì chỉ chọn để xem rồi dùng nút trong khung.
  */
 import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import type { Strings } from '../data/locale';
-import { PRACTICE_SLOT_LEVELS, SKILL_BAG_SIZE, SKILL_IDS, SKILLS, SLOTTED_SPECIAL_IDS, SPECIAL_SLOT_LEVELS, type SkillId, type SlottedSpecialId } from '../data/skills';
-import { isHidden, type CollectibleId } from '../data/unlocks';
+import { PRACTICE_SLOT_LEVELS, SKILL_IDS, SKILLS, SLOTTED_SPECIAL_IDS, SPECIAL_SLOT_LEVELS, type SkillId, type SlottedSpecialId } from '../data/skills';
+import { BASE_SKILL_SLOTS, isHidden, SKILL_SLOT_UNLOCKS, type CollectibleId } from '../data/unlocks';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import { Dialog } from './Dialog';
 import { ElementMark, FiveElementsRow } from './ElementBadge';
+import { describeMilestone } from './milestoneText';
 import { CollectibleIcon, isSpecial, nameOfSkill, SkillInspector, type InspectorAction } from './SkillInspector';
 import { Tabs } from './Tabs';
 import { LockIcon } from './TitleAssets';
@@ -24,6 +25,8 @@ interface LoadoutDialogProps {
   /** Đang chọn bộ của ải Luyện tập. */
   isPractice: boolean;
   initialFocus: LoadoutFocus;
+  /** Kỹ năng vừa mở mà người chơi chưa xem, để gắn nhãn. */
+  fresh?: readonly CollectibleId[];
   onClose: () => void;
 }
 
@@ -31,9 +34,9 @@ interface LoadoutDialogProps {
 export const SLOT_LABELS = ['E', 'R'] as const;
 const PANEL_ID = 'loadout-skills';
 
-export function LoadoutDialog({ bus, strings, kit, isPractice, initialFocus, onClose }: LoadoutDialogProps) {
+export function LoadoutDialog({ bus, strings, kit, isPractice, initialFocus, fresh = [], onClose }: LoadoutDialogProps) {
   const { loadout, skills } = isPractice ? kit.practice : kit;
-  const bagSize = isPractice ? SKILL_IDS.length : SKILL_BAG_SIZE;
+  const bagSize = isPractice ? SKILL_IDS.length : kit.slots;
   const slotLevels = isPractice ? PRACTICE_SLOT_LEVELS : SPECIAL_SLOT_LEVELS;
   const isUnlocked = (id: CollectibleId): boolean => isPractice || kit.unlocked.includes(id);
   const [tab, setTab] = useState<'bag' | 'special'>(initialFocus === 'bag' ? 'bag' : 'special');
@@ -47,6 +50,9 @@ export function LoadoutDialog({ bus, strings, kit, isPractice, initialFocus, onC
   /** Ô nào xuất hiện sau khi bảng đã mở thì mới nảy lên. */
   const [isOpened, setIsOpened] = useState(false);
   useEffect(() => setIsOpened(true), []);
+  useEffect(() => {
+    if (!isPractice) bus.emit('cmd:loadout-seen', {});
+  }, [bus, isPractice]);
 
   const isFull = skills.length >= bagSize;
   const spare = SKILL_IDS.filter((id) => isUnlocked(id) && !skills.includes(id));
@@ -120,6 +126,10 @@ export function LoadoutDialog({ bus, strings, kit, isPractice, initialFocus, onC
             />
           ))}
           {Array.from({ length: bagSize - skills.length }, (_, index) => <span key={index} className="loadout-tile" data-empty />)}
+          {!isPractice && SKILL_SLOT_UNLOCKS.slice(bagSize - BASE_SKILL_SLOTS).map((milestone) => {
+            const how = strings.lockedSlot.replace('{how}', describeMilestone(milestone, strings));
+            return <span key={milestone} className="loadout-tile" data-empty data-locked role="img" aria-label={how} title={how}><LockIcon label={how} /></span>;
+          })}
         </div>
         <span key={refusals} className="loadout-count" data-refused={refusals > 0 || undefined}>{skills.length}/{bagSize}</span>
         <div className="loadout-tools">
@@ -160,6 +170,7 @@ export function LoadoutDialog({ bus, strings, kit, isPractice, initialFocus, onC
                     <CollectibleIcon id={id} />
                     <span>{nameOfSkill(id, strings)}</span>
                     <ElementMark source={id} strings={strings} />
+                    {fresh.includes(id) && <em className="skill-fresh">{strings.freshSkill}</em>}
                     {isShared && <i className="skill-dot" title={strings.sharedPassive} />}
                     {isLocked ? <LockIcon label={strings.locked} /> : isEquipped && <i className="skill-badge" aria-hidden="true">✓</i>}
                   </button>

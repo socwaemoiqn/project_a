@@ -4,8 +4,8 @@
  */
 import { useState } from 'react';
 import type { SkillStat, Strings } from '../../data/locale';
-import { SKILL_BAG_SIZE, SKILL_IDS, SKILL_SLOTS, SKILLS, SLOTTED_SPECIAL_IDS, type SkillId, type SpecialSkillId } from '../../data/skills';
-import { isHidden, SKILL_UNLOCKS, type CollectibleId } from '../../data/unlocks';
+import { SKILL_IDS, SKILLS, SLOTTED_SPECIAL_IDS, type SkillId, type SpecialSkillId } from '../../data/skills';
+import { BASE_SKILL_SLOTS, isHidden, SKILL_UNLOCKS, type CollectibleId } from '../../data/unlocks';
 import { PASSIVE_IDS, PASSIVES } from '../../data/upgrades';
 import { ElementBadge, ElementEffect } from '../ElementBadge';
 import { describeMilestone } from '../milestoneText';
@@ -94,7 +94,7 @@ function Skills({ strings }: { strings: Strings }) {
   const columns = STATS.filter((stat) => rows.some((row) => row[stat] !== undefined));
   return (
     <>
-      <p>{wiki.skillIntro.replace('{bag}', String(SKILL_BAG_SIZE)).replace('{slots}', String(SKILL_SLOTS))}</p>
+      <p>{wiki.skillIntro.replaceAll('{base}', String(BASE_SKILL_SLOTS))}</p>
       <div className="wiki-browser">
         <Picker ids={SKILL_IDS} active={id} name={(item) => strings.upgrades[item].name} source={(item) => item} onPick={setId} strings={strings} />
         <article key={id} className="wiki-detail">
