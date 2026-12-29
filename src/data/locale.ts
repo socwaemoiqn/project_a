@@ -242,7 +242,6 @@ export interface Strings {
   elementWords: Record<ElementWord, string>;
   /** Sự kiện giữa trận: tên, luật lúc đang chạy, câu báo khi xong và khi lỡ. */
   encounters: Record<EncounterId, { name: string; rule: string; done: string; failed: string }>;
-  perfectDodge: string;
   /** Hai hệ gặp nhau thì sao, điền số từ `REACTIONS`. */
   reactions: Record<ReactionId, string>;
   champions: Record<ChampionId, string>;
@@ -734,7 +733,6 @@ const vi: Strings = {
     treasureBeast: { name: 'Linh thú ôm bảo vật', rule: 'Hạ nó trước khi nó trốn mất', done: 'Bảo vật rơi ra, mau nhặt rương', failed: 'Linh thú đã trốn mất' },
     sealedChest: { name: 'Rương phong ấn', rule: 'Đứng trong vòng để phá phong ấn', done: 'Phá được phong ấn', failed: 'Phong ấn khép lại' },
   },
-  perfectDodge: 'Né hoàn hảo!',
   reactions: {
     toxicBlast: 'Từ {stacks} tầng độc gặp Hỏa: nổ, gây ngay {seconds} giây độc lên cả đám.',
     shatter: 'Đóng băng hoặc từ {stacks} tầng lạnh gặp Thổ: vỡ băng, thêm {ratio}% sát thương.',
@@ -1273,7 +1271,6 @@ const en: Strings = {
     treasureBeast: { name: 'Treasure beast', rule: 'Kill it before it gets away', done: 'It dropped the treasure, grab the chest', failed: 'The beast got away' },
     sealedChest: { name: 'Sealed chest', rule: 'Stand in the circle to break the seal', done: 'Seal broken', failed: 'The seal closed again' },
   },
-  perfectDodge: 'Perfect dodge!',
   reactions: {
     toxicBlast: '{stacks}+ poison stacks meet Fire: explodes for {seconds} s of poison to all nearby.',
     shatter: 'Frozen or {stacks}+ chill stacks meet Earth: shatters for {ratio}% extra damage.',

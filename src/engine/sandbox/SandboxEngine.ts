@@ -1,6 +1,6 @@
 /**
  * @file Nơi lắp ráp engine: tạo renderer, nhân vật và mọi hệ thống, giữ vòng lặp khung hình duy nhất, nối `EventBus` với `RunEvents`.
- * `GameCanvas` tạo và dispose lớp này. Hệ thống gameplay mới thêm vào danh sách `systems`. Trận Tâm ma do `DuelSystem` và `RunFlow.startDuel` lo, cảnh độ kiếp do `TribulationRite`. Ngã xuống mà còn Thiên Nghịch Châu thì chờ `cmd:pearl` rồi mới quay ngược (`PearlSystem`) hoặc cho thua. Sự kiện giữa trận do `EncounterSystem`, né hoàn hảo do `DodgeSystem`.
+ * `GameCanvas` tạo và dispose lớp này. Hệ thống gameplay mới thêm vào danh sách `systems`. Trận Tâm ma do `DuelSystem` và `RunFlow.startDuel` lo, cảnh độ kiếp do `TribulationRite`. Ngã xuống mà còn Thiên Nghịch Châu thì chờ `cmd:pearl` rồi mới quay ngược (`PearlSystem`) hoặc cho thua. Sự kiện giữa trận do `EncounterSystem`.
  */
 import * as THREE from 'three';
 import type { AfflictionKind, ElementWord } from '../../data/afflictions';
@@ -9,7 +9,6 @@ import type { CameraSettings } from '../../data/cameraConfig';
 import { DASH, TIME_SCALE, TRAINING_DUMMY } from '../../data/characterConfig';
 import { DRAGON_PALM, DRAGON_TURNS } from '../../data/dragonPalm';
 import { FIVE_SOUNDS } from '../../data/fiveElements';
-import { PERFECT_DODGE } from '../../data/encounters';
 import { ENEMIES, HORDE, type BossId, type MimicSpellId } from '../../data/enemies';
 import { GRAPHICS } from '../../data/graphics';
 import { FILMS, filmSound } from '../../data/films';
@@ -46,7 +45,6 @@ import { ChampionSystem } from '../systems/ChampionSystem';
 import { ChestSystem } from '../systems/ChestSystem';
 import { CombatSystem, type CombatTarget } from '../systems/CombatSystem';
 import { DifficultySystem } from '../systems/DifficultySystem';
-import { DodgeSystem } from '../systems/DodgeSystem';
 import { EncounterSystem } from '../systems/EncounterSystem';
 import { DragonSystem } from '../systems/DragonSystem';
 import { DuelSystem } from '../systems/DuelSystem';
@@ -151,7 +149,6 @@ export class SandboxEngine {
   private readonly chests: ChestSystem;
   private readonly tribulation: TribulationSystem;
   private readonly encounters: EncounterSystem;
-  private readonly dodges: DodgeSystem;
   private readonly difficulty: DifficultySystem;
   private readonly statSheet = new StatSheet();
   private readonly stats = this.statSheet.values;
@@ -277,7 +274,6 @@ export class SandboxEngine {
       },
       // Số 0 nhạt ngay trên người là dấu vừa né được.
       onDodge: () => this.numbers.spawn(this.player.position.x, 1.9, this.player.position.z + 0.3, 0, 0x9fe8ff),
-      onPerfectDodge: () => this.perfectDodge(),
       onPoison: (event) => {
         if (event === 'tick') this.actions.poisonTick();
         else bus.emit('player:poison', { isPoisoned: event === 'start' });
@@ -467,7 +463,6 @@ export class SandboxEngine {
     });
     this.boons = new BoonSystem({ player, difficulty, stats: this.statSheet, attacks: this.boonAttacks, summonChampion: () => this.champions.summonExtra() });
     this.pearl = new PearlSystem({ player, enemies, bullets: this.bullets, vfx });
-    this.dodges = new DodgeSystem(horde);
     this.encounters = new EncounterSystem({
       bus, events, player, arena, vfx, difficulty,
       combat: this.combat,
@@ -480,7 +475,7 @@ export class SandboxEngine {
     this.systems = [
       // Đứng đầu: về đầu ván thì điểm thẻ phải về 0 trước khi `SpawnSystem` chốt lại độ khó.
       this.boons, this.barrier, this.spawner, this.duel, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.mimicArts, this.serpent, frenzy, this.tribulation, this.bullets, this.combat, new AfflictionSystem(enemies, this.combat), this.actions, this.boonAttacks,
-      this.skills, this.fiveElements, this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.spells, this.environment, this.hazards, this.pickups, this.items, this.chests, this.encounters, this.dodges, this.pearl,
+      this.skills, this.fiveElements, this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.spells, this.environment, this.hazards, this.pickups, this.items, this.chests, this.encounters, this.pearl,
     ];
     this.intro = new BossIntro(bus, () => this.input.clearPresses());
     this.run = new RunFlow({
@@ -1001,17 +996,6 @@ export class SandboxEngine {
     const at = serpent?.hitPoint ?? position;
     const { x, y } = this.labelPoint.set(at.x, ELEMENT_WORD_HEIGHT.base + radius * ELEMENT_WORD_HEIGHT.perRadius, at.z).project(this.view.camera);
     if (Math.abs(x) < 1 && Math.abs(y) < 1) this.bus.emit('enemy:word', { word, x: (x + 1) / 2, y: (1 - y) / 2 });
-  }
-
-  /** Chữ, tiếng và vòng sáng của cú né hoàn hảo. Phần làm quái chậm nằm ở `DodgeSystem`. */
-  private perfectDodge(): void {
-    if (!this.run.isRunning || !this.dodges.trigger()) return;
-    const { x, z } = this.player.position;
-    this.audio.play('perfect');
-    this.vfx.mistRing(x, z, 1.2, 16);
-    this.vfx.flashLight(x, 1.2, z, PERFECT_DODGE.color, 6);
-    const at = this.labelPoint.set(x, 2.1, z).project(this.view.camera);
-    this.bus.emit('dodge:perfect', { x: (at.x + 1) / 2, y: (1 - at.y) / 2 });
   }
 
   private previewSprite(id: SpriteEffectId): void {

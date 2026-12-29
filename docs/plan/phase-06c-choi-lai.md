@@ -12,7 +12,7 @@ Người dùng yêu cầu ghi cả sáu mục vào kế hoạch ngày 2026-12-26
 
 | Đợt | Nội dung | Vì sao xếp ở đây |
 | --- | --- | --- |
-| 1 | Khung sự kiện, Linh thú ôm bảo vật, Rương phong ấn, Né hoàn hảo | Khung dùng lại được cho nhiệm vụ nhỏ và các ải sau |
+| 1 | Khung sự kiện, Linh thú ôm bảo vật, Rương phong ấn | Khung dùng lại được cho nhiệm vụ nhỏ và các ải sau |
 | 2 | Tế đàn, Thiên lôi giáng, nhiệm vụ nhỏ, Liên hoàn sát | Thêm nội dung vào khung đã có |
 | 3 | Dị tượng mỗi trận | Đổi luật cả trận, dùng chung thiên lôi với đợt 2 |
 | 4 | Thử thách và thành tựu | Giữ người chơi lâu dài, dùng lại hệ mở khoá đã có |
@@ -48,15 +48,21 @@ Quyết định cho đợt 1, người dùng đồng ý ngày 2026-12-29:
 - Linh thú thưởng một rương thẻ. Rương phong ấn thưởng Linh Thạch, 50 mỗi phút của ải.
 - Chưa đo cân bằng, chờ người dùng xác nhận.
 
+Chỉnh sau khi chơi thử, người dùng đồng ý ngày 2026-12-29 (0.140.1):
+
+- Linh thú tồn tại 40 giây. Rương phong ấn tồn tại 90 giây, vòng bán kính 4,8, chỉ ra từ 50% thời gian ải và đủ sớm để hết hạn trước boss. Linh thú luôn ra trước rương.
+- Né hoàn hảo tính cả đòn quét qua chỗ vừa đứng trong 0,3 giây sau khi bấm lướt.
+- Né hoàn hảo bị bỏ hẳn ngày 2026-12-29 (0.142.0). Hai dòng về né hoàn hảo ở trên chỉ còn là lịch sử.
+
 ## Checklist theo thứ tự
 
-### 1. Khung sự kiện, hai sự kiện đầu và Né hoàn hảo
+### 1. Khung sự kiện và hai sự kiện đầu
 - [x] Khung sự kiện khai báo bằng dữ liệu trong `src/data/`: lúc ra, điều kiện, thời hạn, phần thưởng. Mỗi kiểu có một bộ xử lý, và nhiệm vụ nhỏ dùng chung khung này.
 - [x] Mỗi trận bốc ngẫu nhiên 2 đến 3 sự kiện. Lịch tránh lúc ra tinh anh, chọn Cơ Duyên và boss. Người chơi bỏ qua được mà không bị phạt.
 - [x] Báo tên và luật lúc sự kiện bắt đầu, có mũi tên chỉ hướng và thời gian còn lại.
 - [x] **Linh thú ôm bảo vật:** xuất hiện rồi bỏ chạy, hạ kịp thì được thưởng.
 - [x] **Rương phong ấn:** đứng giữ trong vòng đủ 15 giây thì rương mở. Ra khỏi vòng thì ngừng đếm.
-- [x] **Né hoàn hảo:** lướt đúng lúc đòn sắp trúng thì quái chậm lại một nhịp, qua `HordeCondition`.
+- ~~**Né hoàn hảo**~~: đã làm ở 0.140.0 rồi bỏ hẳn ở 0.142.0 theo yêu cầu người dùng.
 - [ ] Đo bằng máy chơi thử, so với trận không có sự kiện.
 
 ### 2. Thêm sự kiện, nhiệm vụ nhỏ và Liên hoàn sát

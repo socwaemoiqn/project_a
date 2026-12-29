@@ -6072,16 +6072,17 @@ test('Thiên Nghịch Châu: ngã lần đầu được quay ngược, có giá 
   assert.deepEqual(await look(page, () => [engine.run.outcome, engine.run.summary.usedPearl, engine.run.summary.stones.earned]), ['GAME_OVER', false, 100]);
 });
 
-test('Sự kiện giữa trận: linh thú và rương phong ấn ra theo lịch, thưởng đúng, né hoàn hảo làm quái chậm', async (page) => {
+test('Sự kiện giữa trận: linh thú và rương phong ấn ra theo lịch, thưởng đúng', async (page) => {
   await start(page);
   await page.evaluate(() => { engine.player.isImmortal = true; engine.spawner.setEnabled(false); engine.encounters.isEnabled = true; });
   const run = await page.evaluate(() => {
-    const { encounters, difficulty, player, chests, combat, run, dodges, horde, bus } = engine;
+    const { encounters, difficulty, player, chests, combat, run, bus } = engine;
     const events = [];
     bus.on('encounter:change', (next) => { if (next) events.push(`${next.id}:${next.state}`); });
     const frame = { isRunning: true, billboard: engine.view.camera.quaternion };
     encounters.update(1 / 60, frame);
-    const plan = encounters.plan.map(({ id }) => id).sort();
+    const plan = encounters.plan.map(({ id }) => id);
+    const isChestLate = encounters.plan[1].at >= 0.5;
     const early = encounters.target;
     // Linh thú: ra đúng mốc, chạy ra xa, hạ thì rơi rương.
     encounters.force('treasureBeast');
@@ -6107,22 +6108,12 @@ test('Sự kiện giữa trận: linh thú và rương phong ấn ra theo lịch
     const reward = run.earned - stones;
     // Hết giờ mà chưa hạ thì linh thú trốn mất.
     encounters.force('treasureBeast');
-    for (let i = 0; i < 26 * 60; i++) encounters.update(1 / 60, frame);
-    // Né hoàn hảo: chỉ đòn lao, đạn trúng lúc đang lướt mới tính, và có hồi.
-    player.startDash();
-    const hit = { damage: 5, knockback: 0, directionX: 1, directionZ: 0 };
-    player.receiveHit(hit);
-    const contact = horde.dodgePace;
-    player.receiveHit({ ...hit, isDodgeable: true });
-    const dodged = [horde.paceOf('minion', false), horde.paceOf('boss', false), horde.paceOf('minion', true)];
-    const again = dodges.trigger();
-    for (let i = 0; i < 90; i++) dodges.update(1 / 60);
-    return { plan, early, fled, isFound, dropped, outside, reward, events, contact, dodged, again, after: horde.dodgePace };
+    for (let i = 0; i < 41 * 60; i++) encounters.update(1 / 60, frame);
+    return { isChestLate, plan, early, fled, isFound, dropped, outside, reward, events };
   });
   assert.deepEqual(run, {
-    plan: ['sealedChest', 'treasureBeast'], early: null, fled: true, isFound: true, dropped: 1, outside: 0, reward: run.reward,
+    isChestLate: true, plan: ['treasureBeast', 'sealedChest'], early: null, fled: true, isFound: true, dropped: 1, outside: 0, reward: run.reward,
     events: ['treasureBeast:active', 'treasureBeast:done', 'sealedChest:active', 'sealedChest:done', 'treasureBeast:active', 'treasureBeast:failed'],
-    contact: 1, dodged: [0.35, 1, 1], again: false, after: 1,
   });
   assert.ok(run.reward > 0, `thưởng ${run.reward}`);
   await page.waitForSelector('.encounter[data-state="failed"]');
