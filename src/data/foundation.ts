@@ -2,6 +2,7 @@
  * @file Đột phá Trúc Cơ (Phase 9A mục 4B): bốn phẩm, linh dược mỗi phẩm cần, chỉ số được cộng, chín bậc tu luyện sau đột phá và màu của cảnh đột phá.
  * Luật ở src/engine/systems/Foundation.ts; `SeclusionDialog` và `BreakthroughDone` bày ra cho người chơi. Bản lưu chỉ ghi phẩm, nên chỉ số thêm sau này tự áp dụng.
  */
+import { CULTIVATION_PHASES, type CultivationPhase } from './cultivation';
 import { GRADE_COLORS } from './grades';
 import type { HerbGrade } from './herbs';
 import { TAM_MA_GRADES, type TamMaGrade } from './tamMa';
@@ -51,3 +52,7 @@ export const FOUNDATION_TRAINING = {
   bonus: { damage: 0.1, maxHp: 0.12, critChance: 0.01, critDamage: 0.03, finalAmp: 0.01, finalReduce: 0.01, accuracy: 0.02, dodge: 0.005, spirit: 0.02 },
   cost: { base: 12_000, linear: 3000, phaseScale: 1.5 },
 } as const;
+
+/** Kì đang ở sau khi tu `step` bậc. Vừa đột phá, chưa tu bậc nào, cũng là Sơ kì. */
+export const foundationPhase = (step: number): CultivationPhase =>
+  CULTIVATION_PHASES[Math.floor(Math.max(0, step - 1) / FOUNDATION_TRAINING.perPhase)];

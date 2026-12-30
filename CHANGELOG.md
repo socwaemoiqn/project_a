@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.177.2 - 2026-12-30 23:08 - Danh hiệu Trúc Cơ có Sơ, Trung, Hậu kì
+
+- [Giao diện] Dòng cảnh giới trên đầu nhân vật và trang Chỉ số ghi thêm Sơ, Trung hoặc Hậu kì sau danh hiệu Trúc Cơ.
+
 ## 0.177.1 - 2026-12-30 23:04 - Màn Đạo Đài cho Trúc Cơ
 
 - [Giao diện] Đã đột phá Trúc Cơ thì trang Tu luyện là đạo đài chín tầng trong đan điền, có nền mới. Mỗi bậc tu đắp thêm một tầng kèm vòng sáng.

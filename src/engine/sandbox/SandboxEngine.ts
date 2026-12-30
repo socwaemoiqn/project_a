@@ -35,7 +35,7 @@ import { RunEvents } from '../core/RunEvents';
 import { SaveStore } from '../core/SaveStore';
 import { openSave, SAVE_EXTENSION, sealSave } from '../core/saveFile';
 import { RealmPlate } from '../entities/RealmPlate';
-import { FOUNDATION } from '../../data/foundation';
+import { FOUNDATION, foundationPhase } from '../../data/foundation';
 import { LOCALES } from '../../data/locale';
 import { CULTIVATION_STEPS } from '../systems/Cultivation';
 import { SpatialHashGrid } from '../core/SpatialHashGrid';
@@ -1224,7 +1224,7 @@ export class SandboxEngine {
     const grade = save?.foundation;
     if (grade) {
       const { color } = FOUNDATION[grade];
-      this.realmPlate.set(strings.foundation.name.replace('{grade}', strings.duel.grades[grade]), color, '#ffffff');
+      this.realmPlate.set(strings.foundation.name.replace('{grade}', strings.duel.grades[grade]), color, '#ffffff', strings.cultivationPhases[foundationPhase(save.foundationStep)]);
     } else {
       const { layer } = CULTIVATION_STEPS[save?.cultivation ?? 0];
       this.realmPlate.set(strings.realm, '#5dffd0', '#7fc4ff', strings.realmLayer.replace('{layer}', String(layer)));

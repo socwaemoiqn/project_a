@@ -180,7 +180,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Độ khó', goal: 'Tranh nền của từng chương ở bảng Chọn Ải', file: 'src/data/regions.ts', symbols: ['REGIONS', 'REGION_IDS', 'CHAPTER_IDS', 'stagesIn'], note: 'Tranh khổ 16:9 trong public/. Các mục còn lại tự suy từ REGIONS và STAGES.' },
   { group: 'Chương 2', goal: 'Kháng, điểm yếu, né tránh và độ mạnh từng ải', file: STAGE_DATA, symbols: ['STAGES', 'WEAK_DAMAGE'], note: 'resist, weak, dodge và chapterTwo trong stages.ts. Chưa đo.' },
   { group: 'Chương 2', goal: 'Boss Chương 2 đang mượn đòn của ai', file: ENEMY_DATA, symbols: ['BORROWED_BOSSES'] },
-  { group: 'Chương 2', goal: 'Mỗi bậc Trúc Cơ cộng gì, giá bao nhiêu', file: 'src/data/foundation.ts', symbols: ['FOUNDATION_TRAINING'] },
+  { group: 'Chương 2', goal: 'Mỗi bậc Trúc Cơ cộng gì, giá bao nhiêu', file: 'src/data/foundation.ts', symbols: ['FOUNDATION_TRAINING', 'foundationPhase'] },
   { group: 'Chương 2', goal: 'Trang bị bậc Trúc Cơ mạnh hơn bao nhiêu, bốc thêm chỉ số gì', file: 'src/data/gear.ts', symbols: ['GEAR_REALM', 'REALM_STATS', 'slotStats'] },
   { group: 'Chương 2', goal: 'Đánh lại Chương 1 còn bao nhiêu Linh Thạch và đồ', file: 'src/data/economy.ts', symbols: ['SUPPRESSION'] },
   { group: 'Độ khó', goal: 'Cả màn khó hơn hoặc đông hơn', file: STAGE_DATA, symbols: ['STAGES'], note: 'power và budget.' },

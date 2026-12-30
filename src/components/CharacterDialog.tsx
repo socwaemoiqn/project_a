@@ -34,7 +34,7 @@ import { useBreakthrough } from './useBreakthrough';
 import { FoundationDais } from './FoundationDais';
 import { FoundationPanel } from './FoundationPanel';
 import { foundationLabel } from './FoundationStats';
-import type { FoundationGrade } from '../data/foundation';
+import { foundationPhase, type FoundationGrade } from '../data/foundation';
 
 export type CharacterTab = 'stats' | 'gear' | 'skins' | 'challenges' | 'cultivation';
 
@@ -155,7 +155,7 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
     />
   );
   const bodyTitle = save && isVuongBody(save.bodyNodes) ? ` · ${strings.body.tiers.vuong.name}` : '';
-  const realm = foundation ? <span className="grade-text" {...gradeProps(foundationRank(foundation))}>{foundationLabel(foundation, strings)}</span> : cultivation
+  const realm = foundation ? <span className="grade-text" {...gradeProps(foundationRank(foundation))}>{foundationLabel(foundation, strings)} · {strings.cultivationPhases[foundationPhase(save?.foundationStep ?? 0)]}</span> : cultivation
     ? `${strings.realm} · ${strings.realmStep.replace('{layer}', String(cultivation.layer)).replace('{phase}', strings.cultivationPhases[cultivation.phase])}`
     : strings.realm;
   return (
