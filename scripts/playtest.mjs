@@ -493,6 +493,8 @@ test('trang bị Trúc Cơ: hai bộ riêng, đồ cũ được chuyển, Thiên
     const soaked = { hp: player.currentHp === hp, ward: ward - player.ward };
     player.invulnerable = 1e6;
     for (let i = 0; i < 60 && engine.spawner.context.enemies.active.length < 3; i++) window.drive(0.5);
+    // Kéo một con lại gần để chắc có chỗ cho cầu lửa rơi.
+    engine.spawner.context.enemies.active[0].position.set(player.position.x + 3, 0, player.position.z);
     for (let i = 0; i < 25; i++) engine.combat.context.events.emit('enemy:killed', engine.spawner.context.enemies.active[0]);
     window.drive(0.05);
     const falling = engine.setBonus.meteors.filter((meteor) => meteor.left > 0).length;
