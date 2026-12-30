@@ -11,6 +11,7 @@ import type { Projectile } from '../entities/Projectile';
 import type { ArenaBuilder } from '../sandbox/ArenaBuilder';
 import type { VFXManager } from '../sandbox/VFXManager';
 import type { CombatSystem } from './CombatSystem';
+import { DragonSystem } from './DragonSystem';
 import type { FrameContext, GameSystem } from './GameSystem';
 import { FireSnakeArt } from './spells/FireSnakeArt';
 import { IceSpikeArt } from './spells/IceSpikeArt';
@@ -23,7 +24,7 @@ export interface MimicContext {
   arena: ArenaBuilder;
   vfx: VFXManager;
   combat: CombatSystem;
-  playSound(name: SpellSound | 'swordQi'): void;
+  playSound(name: SpellSound | 'swordQi' | 'dragon'): void;
   shake(amount: number): void;
 }
 
@@ -50,6 +51,10 @@ export class MimicArts implements GameSystem {
   private readonly sword: SwordStrikeSystem;
   private readonly origin = new THREE.Vector3();
   private swordHit: (shot: Projectile) => void = () => {};
+  /** Rồng của Tâm ma: cùng lớp với Giáng Long Chưởng, bay thẳng, chỉ đánh người chơi. */
+  private readonly dragon: DragonSystem;
+  private readonly dragonFrom = new THREE.Vector3();
+  private dragonHit: (x: number, z: number, radius: number) => void = () => {};
 
   constructor(private readonly context: MimicContext) {
     this.group.name = 'mimicSpells';
@@ -63,6 +68,26 @@ export class MimicArts implements GameSystem {
     const { arena, vfx, combat } = context;
     this.sword = new SwordStrikeSystem({ player: { position: this.origin }, arena, vfx, combat, hit: (shot) => this.swordHit(shot) });
     this.group.add(this.sword.group);
+    this.dragon = new DragonSystem({
+      player: { position: this.dragonFrom, isTeleporting: false }, arena, vfx,
+      combat: {
+        pierce: ({ position, radius }) => this.dragonHit(position.x, position.z, radius),
+        blast: ({ x, z, radius }) => this.dragonHit(x, z, radius),
+      },
+      onDepart: () => {},
+      onBlast: () => this.context.shake(0.3),
+    });
+    this.dragon.turns = 0;
+    this.group.add(this.dragon.group);
+  }
+
+  /** Đẩy một con rồng từ (x, z) theo hướng ngắm. `hit` được gọi ở mỗi bước bay và lúc nổ, để bên gọi tự xét trúng. */
+  palm(x: number, z: number, aimX: number, aimZ: number, hit: (atX: number, atZ: number, radius: number) => void): void {
+    this.dragonFrom.set(x, 0, z);
+    this.dragonHit = hit;
+    this.dragon.launch(aimX, aimZ, 1);
+    this.context.playSound('dragon');
+    this.context.shake(0.25);
   }
 
   /** Bắt đầu diễn một hình ở (x, z), xoay theo hướng `angle`, trong `seconds` giây rồi còn thêm phần tan. */
@@ -104,6 +129,7 @@ export class MimicArts implements GameSystem {
   update(dt: number, frame: FrameContext): void {
     if (!frame.canFight) return;
     this.sword.update(dt, frame);
+    this.dragon.update(dt, frame);
     for (const stage of this.stages.values()) {
       if (stage.life <= 0) continue;
       stage.life -= dt;
@@ -114,6 +140,7 @@ export class MimicArts implements GameSystem {
 
   reset(): void {
     this.sword.reset();
+    this.dragon.reset();
     for (const stage of this.stages.values()) this.release(stage);
   }
 

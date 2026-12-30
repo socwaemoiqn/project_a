@@ -14,13 +14,11 @@ import {
 } from '../../data/difficulty';
 import { ENEMIES, ENEMY_IDS, HORDE, UPGRADED_ENEMIES, type BossId, type EnemyDefinition, type EnemyId, type MinionId } from '../../data/enemies';
 import type { StageDefinition } from '../../data/stages';
-import { championsOf, TIERS, type StageTier } from '../../data/tiers';
+import { championsOf, maxLevelOf, minutesOf, STAGE_TIERS, TIERS, type StageTier } from '../../data/tiers';
 
 /** Số bước khi cộng dồn XP của cả màn. */
 const XP_STEPS = 600;
 const RANKS = Object.keys(RANK_GROWTH) as EnemyRank[];
-/** Số cấp thêm nhiều nhất của các bậc, để bảng XP tính sẵn đủ dùng cho mọi bậc. */
-const EXTRA_LEVELS = Math.max(...Object.values(TIERS).map(({ levels }) => levels));
 
 /** Hệ số nhân với chỉ số gốc của quái. */
 export interface PowerScale {
@@ -83,12 +81,12 @@ export class DifficultySystem {
     return (isUpgraded ? UPGRADED_ENEMIES : ENEMIES)[id];
   }
 
-  /** Trần cấp của ải cộng số cấp thêm của bậc đang chơi. */
+  /** Trần cấp của ải ở bậc đang chơi. */
   get maxLevel(): number {
-    return this.stage.maxLevel + TIERS[this.tier].levels;
+    return maxLevelOf(this.stage, this.tier);
   }
   get durationMinutes(): number {
-    return this.stage.durationMinutes;
+    return minutesOf(this.stage, this.tier);
   }
 
   /** Boss cuối màn; trận ngắn thì không có. */
@@ -105,7 +103,7 @@ export class DifficultySystem {
   }
   /** Phần đã qua của màn, quá 1 là đang đánh boss. */
   get progress(): number {
-    return this.elapsed / (this.stage.durationMinutes * 60);
+    return this.elapsed / (this.durationMinutes * 60);
   }
   /** Các loại quái ra theo đợt ở màn này. */
   get roster(): readonly MinionId[] {
@@ -117,7 +115,7 @@ export class DifficultySystem {
   }
   /** Đã hết phần đánh quái, tới lượt boss. */
   get isBossTime(): boolean {
-    return this.elapsed >= this.stage.durationMinutes * 60;
+    return this.elapsed >= this.durationMinutes * 60;
   }
 
   /** Quái mạnh thêm theo điểm thẻ Cơ Duyên, có hiệu lực từ đợt kế tiếp. */
@@ -259,7 +257,10 @@ function shareAt(id: EnemyId, pressure: number): number {
  * cũng là độ nguy hiểm, nên ngân sách mỗi giây chính là XP mỗi giây. Các cấp vượt `maxLevel` (bậc Khó, Hiểm) kéo dài
  * cùng đường cong, theo đà của đoạn cuối; XP của các cấp cũ không đổi.
  */
-function planXp({ durationMinutes, maxLevel, budget }: StageDefinition): number[] {
+function planXp(stage: StageDefinition): number[] {
+  const { durationMinutes, maxLevel, budget } = stage;
+  // Đủ dài cho bậc có trần cao nhất. XP cần cho từng cấp vẫn tính theo thời lượng của bậc Thường.
+  const levels = Math.max(...STAGE_TIERS.map((tier) => maxLevelOf(stage, tier)));
   const { demand, finishAt, exponent, collected, minXp } = LEVEL_PACE;
   const stepSeconds = (durationMinutes * 60) / XP_STEPS;
   const earned = [0];
@@ -272,5 +273,5 @@ function planXp({ durationMinutes, maxLevel, budget }: StageDefinition): number[
     const index = Math.min(XP_STEPS - 1, Math.floor(step));
     return earned[index] + (earned[index + 1] - earned[index]) * (step - index);
   };
-  return Array.from({ length: maxLevel - 1 + EXTRA_LEVELS }, (_, i) => Math.max(minXp, Math.round(demand * (earnedBy(i + 2) - earnedBy(i + 1)))));
+  return Array.from({ length: levels - 1 }, (_, i) => Math.max(minXp, Math.round(demand * (earnedBy(i + 2) - earnedBy(i + 1)))));
 }

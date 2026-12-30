@@ -1,6 +1,6 @@
 /**
  * @file Hoán Vũ: cơn mưa phủ cả sân, nhân vật chạy nhanh hơn, quái chậm lại và nhận thêm sát thương cho tới khi mưa tạnh.
- * `PlayerActions` gọi `cast`. Ghi vào `StatSheet` (nguồn `rain`) và `HordeCondition`; vẽ hạt mưa, gợn nước, và báo `SkyMood` làm tối sân. Số liệu ở rainSpell.ts.
+ * `PlayerActions` gọi `cast`. Trận Tâm ma dùng thêm một bản không có `stats` và `horde` cho mưa của đối thủ, chỉ có hình. Ghi vào `StatSheet` (nguồn `rain`) và `HordeCondition`; vẽ hạt mưa, gợn nước, và báo `SkyMood` làm tối sân. Số liệu ở rainSpell.ts.
  */
 import * as THREE from 'three';
 import { RAIN_SPELL } from '../../data/rainSpell';
@@ -12,8 +12,9 @@ import type { StatSheet } from './StatSheet';
 
 export interface RainContext {
   player: CharacterController;
-  stats: StatSheet;
-  horde: HordeCondition;
+  /** Bỏ trống hai dòng này thì mưa chỉ là hình, không đổi chỉ số của ai. */
+  stats?: StatSheet;
+  horde?: HordeCondition;
   sky: SkyMood;
   /** Mưa vừa bắt đầu hoặc vừa tạnh, nên chỉ số của người chơi đã đổi. */
   onChange: () => void;
@@ -50,11 +51,11 @@ export class RainSystem implements GameSystem {
     return this.remaining > 0;
   }
 
-  cast(): void {
+  cast(duration: number = RAIN_SPELL.duration): void {
     const { stats, horde, onChange } = this.context;
-    this.remaining = RAIN_SPELL.duration;
-    stats.set('rain', [{ stat: 'moveSpeed', multiply: RAIN_SPELL.moveSpeed, from: 'rain' }]);
-    horde.set(RAIN_SPELL.enemyPace, RAIN_SPELL.damageTaken);
+    this.remaining = duration;
+    stats?.set('rain', [{ stat: 'moveSpeed', multiply: RAIN_SPELL.moveSpeed, from: 'rain' }]);
+    horde?.set(RAIN_SPELL.enemyPace, RAIN_SPELL.damageTaken);
     onChange();
   }
 
@@ -84,8 +85,8 @@ export class RainSystem implements GameSystem {
 
   private clearEffects(): void {
     this.remaining = 0;
-    this.context.stats.set('rain', []);
-    this.context.horde.clear();
+    this.context.stats?.set('rain', []);
+    this.context.horde?.clear();
   }
 
   private applyStrength(): void {
