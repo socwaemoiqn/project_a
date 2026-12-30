@@ -164,7 +164,7 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
         <div className="world-map" onPointerMove={(event) => shiftWithPointer(layers.current, event)}>
           <div ref={layers} className="world-layers">
             {tab === 'cultivation' && path === 'realm' && save?.foundation
-              ? <FoundationDais strings={strings} grade={save.foundation} step={save.foundationStep} sheet={character.spriteSheet} />
+              ? <FoundationDais strings={strings} grade={save.foundation} step={save.foundationStep} sheet={character.spriteSheet} meditate={character.meditate} />
               : (
                 <div className="realm-world">
                   <img src={CHARACTER_SCREEN.art} alt="" draggable={false} />

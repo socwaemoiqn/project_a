@@ -6,7 +6,7 @@
 import { type CSSProperties, useState } from 'react';
 import { CULTIVATION_PHASES } from '../data/cultivation';
 import type { SpriteSheetPreset } from '../data/characterConfig';
-import { FOUNDATION_TRAINING, type FoundationGrade } from '../data/foundation';
+import { FOUNDATION_TRAINING, foundationPhase, type FoundationGrade } from '../data/foundation';
 import type { Strings } from '../data/locale';
 import { foundationRank, gradeProps } from './gradeProps';
 import { IdleSprite } from './IdleSprite';
@@ -14,6 +14,8 @@ import { LockIcon } from './TitleAssets';
 
 const art = (name: string): string => `${import.meta.env.BASE_URL}assets/story/dao_dai/${name}.webp`;
 
+/** Mép trái của một tầng, theo pixel của khung 1080x960. */
+const leftOf = (tier: number): number => 540 - (4.25 - tier * 0.31) * 117.4;
 /** Khung ảnh tầng đài là 1080x960. Mặt trên tầng đầu ở y=669, mỗi tầng cao thêm 54. */
 const topOf = (tier: number): number => ((669 - tier * 54) / 960) * 100;
 
@@ -24,12 +26,13 @@ const MOTES = Array.from({ length: 28 }, (_, index) => ({
   '--size': `${3 + (index % 4)}px`,
 }) as CSSProperties);
 
-export function FoundationDais({ strings, grade, step, sheet }: { strings: Strings; grade: FoundationGrade; step: number; sheet: SpriteSheetPreset | undefined }) {
+export function FoundationDais({ strings, grade, step, sheet, meditate }: { strings: Strings; grade: FoundationGrade; step: number; sheet: SpriteSheetPreset | undefined; meditate: string | undefined }) {
   // Số bậc lúc mở bảng. Tầng nào đắp sau đó thì có hiệu ứng hạ xuống.
   const [opened] = useState(step);
   const { steps, perPhase } = FOUNDATION_TRAINING;
   const fresh = step > opened ? step - 1 : null;
   const seat = Math.max(0, step - 1);
+  const current = foundationPhase(step);
   return (
     <div className="dao-dai" style={gradeProps(foundationRank(grade)).style} data-done={step >= steps || undefined}>
       <img className="dao-sky" src={art('bg')} alt="" draggable={false} />
@@ -44,18 +47,39 @@ export function FoundationDais({ strings, grade, step, sheet }: { strings: Strin
               data-state={tier < step ? 'built' : tier === step ? 'next' : 'locked'} data-fresh={tier === fresh || undefined}
             />
           ))}
-          {sheet && <div className="dao-self" style={{ top: `${topOf(seat)}%` }}><IdleSprite sheet={sheet} /></div>}
+          <div className="dao-self" style={{ top: `${topOf(seat)}%` }}>
+            {meditate
+              ? <img src={`${import.meta.env.BASE_URL}${meditate.replace(/^\//, '')}`} alt="" draggable={false} />
+              : sheet && <IdleSprite sheet={sheet} />}
+          </div>
           {fresh !== null && <div key={step} className="dao-burst" style={{ top: `${topOf(fresh)}%` }}><i /><i /><u /></div>}
         </div>
         <div className="dao-motes">{MOTES.map((style, index) => <i key={index} style={style} />)}</div>
       </div>
-      <ul className="dao-phases" aria-hidden="true">
+      <div className="dao-phases" aria-hidden="true">
+        {/* Mỗi kì một móc dọc, ba vạch nối tới mép trái của ba tầng thuộc kì đó. */}
+        <svg viewBox="0 0 1080 960" preserveAspectRatio="none">
+          {CULTIVATION_PHASES.map((phase, index) => {
+            const tiers = Array.from({ length: perPhase }, (_, offset) => index * perPhase + offset);
+            const spine = leftOf(tiers[0]) - 22;
+            const y = (tier: number) => (topOf(tier) / 100) * 960;
+            return (
+              <path
+                key={phase} data-current={phase === current || undefined}
+                d={`M${spine},${y(tiers[perPhase - 1])}V${y(tiers[0])}${tiers.map((tier) => `M${spine},${y(tier)}H${leftOf(tier) - 4}`).join('')}`}
+              />
+            );
+          })}
+        </svg>
         {CULTIVATION_PHASES.map((phase, index) => (
-          <li key={phase} data-reached={step >= (index + 1) * perPhase || undefined} style={{ top: `${topOf(index * perPhase + 1)}%`, '--i': index } as CSSProperties}>
+          <span
+            key={phase} data-current={phase === current || undefined} data-reached={step >= (index + 1) * perPhase || undefined}
+            style={{ top: `${topOf(index * perPhase + 1)}%`, right: `${100 - ((leftOf(index * perPhase) - 22) / 1080) * 100}%`, '--i': index } as CSSProperties}
+          >
             {strings.cultivationPhases[phase]}
-          </li>
+          </span>
         ))}
-      </ul>
+      </div>
       <div className="dao-core"><span><LockIcon label={strings.locked} /></span><b>{strings.foundation.core}</b></div>
     </div>
   );

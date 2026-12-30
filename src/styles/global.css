@@ -9661,7 +9661,19 @@ li.battle-slot:not([data-skill]) {
 .dao-self {
   position: absolute;
   left: 50%;
+  z-index: 2;
   transition: top 0.9s var(--glide);
+}
+
+/* Bóng tiếp đất, để chân không chìm vào quầng sáng của mặt đài. */
+.dao-self::before {
+  content: '';
+  position: absolute;
+  top: -13px;
+  left: -62px;
+  width: 124px;
+  height: 30px;
+  background: radial-gradient(ellipse, rgb(3 14 16 / 70%), transparent 70%);
 }
 
 .dao-self > span {
@@ -9670,7 +9682,16 @@ li.battle-slot:not([data-skill]) {
   left: -64px;
   width: 128px;
   height: 128px;
-  filter: drop-shadow(0 0 10px var(--grade)) drop-shadow(0 0 22px var(--jade));
+  filter: drop-shadow(0 0 5px var(--grade));
+}
+
+.dao-self > img {
+  position: absolute;
+  bottom: -14px;
+  left: 0;
+  height: calc(var(--stage) * 0.27);
+  translate: -50% 0;
+  filter: drop-shadow(0 0 5px var(--grade));
 }
 
 .dao-motes {
@@ -9694,6 +9715,7 @@ li.battle-slot:not([data-skill]) {
 .dao-burst {
   position: absolute;
   left: 50%;
+  z-index: 1;
 }
 
 .dao-burst i,
@@ -9727,18 +9749,29 @@ li.battle-slot:not([data-skill]) {
   animation: dao-pillar 1.4s 0.35s ease-out;
 }
 
-.dao-phases {
-  list-style: none;
+.dao-phases svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: rgb(207 198 166 / 40%);
+  stroke-width: 1.5;
 }
 
-.dao-phases li {
+.dao-phases path[data-current] {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.dao-phases span {
   position: absolute;
-  left: -1%;
   translate: 0 -50%;
   padding: 3px 14px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: rgb(8 26 28 / 78%);
+  background: rgb(8 26 28 / 80%);
   color: var(--muted);
   font-size: 15px;
   white-space: nowrap;
@@ -9746,10 +9779,17 @@ li.battle-slot:not([data-skill]) {
   animation-delay: calc(0.3s + var(--i) * 90ms);
 }
 
-.dao-phases li[data-reached] {
+.dao-phases span[data-reached] {
   border-color: var(--accent);
   color: var(--accent);
-  box-shadow: 0 0 12px rgb(240 199 99 / 40%);
+}
+
+.dao-phases span[data-current] {
+  border-color: #fff1bd;
+  background: var(--accent);
+  color: #142b2a;
+  font-weight: 700;
+  box-shadow: 0 0 18px rgb(240 199 99 / 65%);
 }
 
 /* Hư ảnh Kim Đan trên đỉnh: khoá, đủ chín tầng thì sáng hẳn. */
@@ -9808,4 +9848,77 @@ li.battle-slot:not([data-skill]) {
 
   .dao-tier[data-state='next'] { opacity: 0.4; }
   .dao-motes, .dao-burst { display: none; }
+}
+
+/* Khung bên phải khi đã Trúc Cơ: chỉ số xếp hai cột, danh sách bậc cuộn riêng và giữ bậc kế ở giữa. */
+.dao-panel .stage-info > h2 span {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.foundation-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 12px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.foundation-stats div {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 3px 0;
+  border-bottom: 1px solid rgb(201 165 82 / 25%);
+}
+
+.foundation-stats dd {
+  margin: 0;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.dao-panel .stage-info > .foundation-ladder {
+  display: flex;
+  flex: 1 0 170px;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.foundation-ladder .realm-steps {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden auto;
+  list-style: none;
+  scrollbar-color: rgb(201 165 82 / 50%) transparent;
+  scrollbar-width: thin;
+}
+
+.foundation-ladder li {
+  flex-wrap: wrap;
+}
+
+.foundation-ladder li[data-next] {
+  padding: 6px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: rgb(240 199 99 / 10%);
+}
+
+.foundation-ladder li p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  width: 100%;
+  margin: 4px 0 0;
+  font-size: 12.5px;
+}
+
+.foundation-ladder li p b {
+  font-weight: 400;
 }

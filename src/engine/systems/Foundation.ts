@@ -49,10 +49,10 @@ export function foundationDeal(save: Readonly<SaveData> | null): Deal | null {
 export function foundationModifiers(grade: FoundationGrade | null, step = 0): ActiveModifier[] {
   if (!grade) return [];
   const { rerolls: _, ...stats } = FOUNDATION[grade].bonus;
-  const trained = (Object.entries(FOUNDATION_TRAINING.bonus) as [StatId, number][]).map(([stat, add]): [StatId, number] => [stat, add * step]);
-  return [...(Object.entries(stats) as [StatId, number][]), ...trained]
-    .filter(([, add]) => add !== 0)
-    .map(([stat, add]) => ({ stat, add, from: 'foundation' }));
+  // Phẩm và bậc tu cộng chung một dòng cho mỗi chỉ số, vì bảng chỉ số liệt kê theo nguồn.
+  const total = new Map(Object.entries(stats) as [StatId, number][]);
+  for (const [stat, add] of Object.entries(FOUNDATION_TRAINING.bonus) as [StatId, number][]) total.set(stat, (total.get(stat) ?? 0) + add * step);
+  return [...total].filter(([, add]) => add !== 0).map(([stat, add]) => ({ stat, add, from: 'foundation' }));
 }
 
 /** Giá của bậc tu luyện Trúc Cơ thứ `step`, đếm từ 0. */

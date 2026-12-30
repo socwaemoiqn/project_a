@@ -2,22 +2,23 @@
 //   node scripts/build-story-art.mjs scene <ảnh> <tên>            ảnh nền 16:9 của phim, ra public/assets/story/<tên>.webp
 //   node scripts/build-story-art.mjs portrait <ảnh> <tên> <x,y,cạnh>  chân dung: xoá nền trắng, cắt ô vuông (0..1 theo bề ngang ảnh)
 //   node scripts/build-story-art.mjs sheet <ảnh> <tên> <hàng,hàng>    bảng 4x4 nền trắng: xoá nền, chỉ giữ các hàng này
+//   node scripts/build-story-art.mjs meditate <ảnh> <thư mục>          dáng ngồi thiền nền xanh lá, cho đạo đài: xoá nền, bỏ đốm lẻ, cắt sát người, ra public/assets/characters/<thư mục>/meditate.webp
 //   node scripts/build-story-art.mjs figure <ảnh> <thư mục>            hình đứng lớn của nhân vật nền trắng, cho bảng Nhân vật: xoá nền, cắt sát người, ra public/assets/characters/<thư mục>/figure.webp
 // Chân dung và bảng dáng ra public/assets/npcs/. Bảng dáng khai báo ở NPCS trong src/data/story.ts. Chạy bằng Edge hoặc Chrome có sẵn.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { openBrowser } from './browser.mjs';
 
 const [kind, source, name, option = ''] = process.argv.slice(2);
-if (!['scene', 'portrait', 'sheet', 'figure'].includes(kind) || !name) throw new Error('Usage: build-story-art.mjs scene|portrait|sheet|figure <image> <name> [option]');
+if (!['scene', 'portrait', 'sheet', 'figure', 'meditate'].includes(kind) || !name) throw new Error('Usage: build-story-art.mjs scene|portrait|sheet|figure <image> <name> [option]');
 
 const { browser, close } = await openBrowser();
 try {
   const page = await browser.newPage();
   const image = `data:image/png;base64,${(await readFile(source)).toString('base64')}`;
   const url = await page.evaluate(convert, { image, kind, numbers: option.split(',').map(Number) });
-  const folder = new URL(`../public/assets/${kind === 'scene' ? 'story' : kind === 'figure' ? `characters/${name}` : 'npcs'}/`, import.meta.url);
+  const folder = new URL(`../public/assets/${kind === 'scene' ? 'story' : kind === 'figure' || kind === 'meditate' ? `characters/${name}` : 'npcs'}/`, import.meta.url);
   await mkdir(folder, { recursive: true });
-  const file = kind === 'figure' ? 'figure.webp' : `${name}${kind === 'portrait' ? '-portrait' : ''}.webp`;
+  const file = kind === 'figure' || kind === 'meditate' ? `${kind}.webp` : `${name}${kind === 'portrait' ? '-portrait' : ''}.webp`;
   const bytes = Buffer.from(url.split(',')[1], 'base64');
   await writeFile(new URL(file, folder), bytes);
   console.log(`Đã ghi ${file}, ${Math.round(bytes.length / 1024)} KB`);
@@ -46,6 +47,7 @@ async function convert({ image, kind, numbers }) {
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   ctx.drawImage(picture, 0, 0);
   const pixels = ctx.getImageData(0, 0, width, height);
+  if (kind === 'meditate') return cutGreen(pixels);
   clearWhite(pixels.data, width, height);
   ctx.putImageData(pixels, 0, 0);
   if (kind === 'portrait') {
@@ -76,6 +78,43 @@ async function convert({ image, kind, numbers }) {
   const output = make(CELL * 4, CELL * numbers.length);
   numbers.forEach((row, index) => draw(output, canvas, [0, row * step, width, step], [0, index * CELL, CELL * 4, CELL]));
   return output.toDataURL('image/webp', 0.9);
+
+  /** Xoá nền xanh lá, giữ mảng liền lớn nhất (bỏ dấu lấp lánh lẻ), cắt sát người và thu về cao 640. */
+  function cutGreen(frame) {
+    const data = frame.data;
+    for (let i = 0; i < data.length; i += 4) {
+      const spill = data[i + 1] - Math.max(data[i], data[i + 2]);
+      if (spill <= 20) continue;
+      data[i + 3] = Math.max(0, 255 - (spill - 20) * 2.6);
+      data[i + 1] = Math.max(data[i], data[i + 2]);
+    }
+    const seen = new Uint8Array(width * height);
+    let best = [];
+    for (let start = 0; start < seen.length; start++) {
+      if (seen[start] || data[start * 4 + 3] < 40) continue;
+      seen[start] = 1;
+      const region = [start];
+      for (const i of region) {
+        for (const next of [i % width ? i - 1 : -1, i % width < width - 1 ? i + 1 : -1, i - width, i + width]) {
+          if (next < 0 || next >= seen.length || seen[next] || data[next * 4 + 3] < 40) continue;
+          seen[next] = 1;
+          region.push(next);
+        }
+      }
+      if (region.length > best.length) best = region;
+    }
+    const keep = new Set(best);
+    let [left, top, right, bottom] = [width, height, 0, 0];
+    for (let i = 0; i < seen.length; i++) {
+      if (!keep.has(i)) { data[i * 4 + 3] = 0; continue; }
+      [left, top] = [Math.min(left, i % width), Math.min(top, Math.floor(i / width))];
+      [right, bottom] = [Math.max(right, (i % width) + 1), Math.max(bottom, Math.floor(i / width) + 1)];
+    }
+    ctx.putImageData(frame, 0, 0);
+    const output = make(Math.round(((right - left) / (bottom - top)) * 640), 640);
+    draw(output, canvas, [left, top, right - left, bottom - top], [0, 0, output.width, 640]);
+    return output.toDataURL('image/webp', 0.9);
+  }
 
   /** Loang từ mép ảnh qua vùng gần trắng, rồi xoá cả những khe trắng đủ lớn bị nhân vật bao kín. Viền được trả lại độ trong. */
   function clearWhite(data, w, h) {

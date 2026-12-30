@@ -4,6 +4,14 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.177.3 - 2026-12-30 23:24 - Đạo Đài dễ đọc hơn, nền vẽ mới và dáng ngồi thiền
+
+- [Giao diện] Chỉ số Trúc Cơ xếp hai cột, danh sách bậc tự cuộn tới bậc kế và ghi phần cộng thêm.
+- [Giao diện] Nhãn Sơ, Trung, Hậu kì sáng theo kì hiện tại và nối tới ba tầng đài. Tiêu đề khung tách hai dòng.
+- [Giao diện] Nền đạo đài là tranh vẽ mới. Skin Bạch Bào ngồi thiền trên đài.
+- [Giao diện] Khuếch đại cuối và Thu nhỏ cuối đổi tên thành Sát thương cuối và Giảm thương cuối.
+- [Sửa lỗi] Trang Chỉ số không còn lặp dòng khi đã tu bậc Trúc Cơ.
+
 ## 0.177.2 - 2026-12-30 23:08 - Danh hiệu Trúc Cơ có Sơ, Trung, Hậu kì
 
 - [Giao diện] Dòng cảnh giới trên đầu nhân vật và trang Chỉ số ghi thêm Sơ, Trung hoặc Hậu kì sau danh hiệu Trúc Cơ.
