@@ -1,17 +1,17 @@
 {
   "version": 1,
   "nodes": {
-    "khi_hai": {"cost": 2, "x": 300, "y": 530, "isPair": false, "effect": {"kind": "stat", "stat": "spirit", "add": 0.06}},
-    "hoan_khieu": {"cost": 2, "requires": "khi_hai", "x": 246, "y": 650, "isPair": true, "effect": {"kind": "perk", "perk": "dashCost", "value": 0.12}},
-    "tuc_tam_ly": {"cost": 3, "requires": "hoan_khieu", "x": 227, "y": 900, "isPair": true, "effect": {"kind": "stat", "stat": "maxHp", "add": 0.04}},
-    "dung_tuyen": {"cost": 3, "requires": "tuc_tam_ly", "x": 172, "y": 1128, "isPair": true, "effect": {"kind": "perk", "perk": "dashCooldown", "value": 0.12}},
-    "trung_quan": {"cost": 2, "requires": "khi_hai", "x": 300, "y": 438, "isPair": false, "effect": {"kind": "stat", "stat": "maxHp", "add": 0.04}},
-    "dan_trung": {"cost": 2, "requires": "trung_quan", "x": 300, "y": 316, "isPair": false, "effect": {"kind": "stat", "stat": "spirit", "add": 0.06}},
-    "kien_tinh": {"cost": 3, "requires": "dan_trung", "x": 176, "y": 296, "isPair": true, "effect": {"kind": "stat", "stat": "maxHp", "add": 0.04}},
-    "khuc_tri": {"cost": 3, "requires": "kien_tinh", "x": 112, "y": 456, "isPair": true, "effect": {"kind": "perk", "perk": "guardDrain", "value": 0.2}},
-    "lao_cung": {"cost": 3, "requires": "khuc_tri", "x": 48, "y": 640, "isPair": true, "effect": {"kind": "perk", "perk": "parryRefund", "value": 15}},
-    "thien_dot": {"cost": 3, "requires": "dan_trung", "x": 300, "y": 236, "isPair": false, "effect": {"kind": "stat", "stat": "maxHp", "add": 0.04}},
-    "an_duong": {"cost": 3, "requires": "thien_dot", "x": 300, "y": 128, "isPair": false, "effect": {"kind": "perk", "perk": "knockback", "value": 0.4}},
+    "khi_hai": {"cost": 2, "x": 300, "y": 530, "isPair": false, "effect": {"kind": "stat", "stat": "spirit", "add": 0.08}},
+    "hoan_khieu": {"cost": 2, "requires": "khi_hai", "x": 246, "y": 650, "isPair": true, "effect": {"kind": "perk", "perk": "dashCost", "value": 0.18}},
+    "tuc_tam_ly": {"cost": 3, "requires": "hoan_khieu", "x": 227, "y": 900, "isPair": true, "effect": {"kind": "stat", "stat": "maxHp", "add": 0.05}},
+    "dung_tuyen": {"cost": 3, "requires": "tuc_tam_ly", "x": 172, "y": 1128, "isPair": true, "effect": {"kind": "perk", "perk": "dashCooldown", "value": 0.18}},
+    "trung_quan": {"cost": 2, "requires": "khi_hai", "x": 300, "y": 438, "isPair": false, "effect": {"kind": "stat", "stat": "maxHp", "add": 0.05}},
+    "dan_trung": {"cost": 2, "requires": "trung_quan", "x": 300, "y": 316, "isPair": false, "effect": {"kind": "stat", "stat": "spirit", "add": 0.08}},
+    "kien_tinh": {"cost": 3, "requires": "dan_trung", "x": 176, "y": 296, "isPair": true, "effect": {"kind": "stat", "stat": "maxHp", "add": 0.05}},
+    "khuc_tri": {"cost": 3, "requires": "kien_tinh", "x": 112, "y": 456, "isPair": true, "effect": {"kind": "perk", "perk": "guardDrain", "value": 0.3}},
+    "lao_cung": {"cost": 3, "requires": "khuc_tri", "x": 48, "y": 640, "isPair": true, "effect": {"kind": "perk", "perk": "parryRefund", "value": 22}},
+    "thien_dot": {"cost": 3, "requires": "dan_trung", "x": 300, "y": 236, "isPair": false, "effect": {"kind": "stat", "stat": "maxHp", "add": 0.05}},
+    "an_duong": {"cost": 3, "requires": "thien_dot", "x": 300, "y": 128, "isPair": false, "effect": {"kind": "perk", "perk": "knockback", "value": 0.6}},
     "bach_hoi": {"cost": 3, "needsFoundation": true, "requires": "an_duong", "x": 300, "y": 44, "isPair": false, "effect": {"kind": "none"}}
   }
 }

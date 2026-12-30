@@ -4,6 +4,21 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.174.1 - 2026-12-30 21:10 - Dòng cảnh giới gọn hơn
+
+- [Giao diện] Cảnh giới trên đầu nhân vật bỏ Sơ, Trung, Hậu kì; số tầng viết nhỏ hơn, màu vàng.
+
+## 0.174.0 - 2026-12-30 20:35 - Tâm ma mạnh hơn, file lưu, buff trang bị và Thể Tu
+
+- [Tính năng] Ô lưu xuất được ra file đã mã hoá và nhập lại được.
+- [Tính năng] Tâm ma dùng thêm Giáng Long Chưởng và Hoán Vũ (mưa làm nó chạy nhanh hơn, không làm chậm người chơi).
+- [Tính năng] Chọn hai chiêu E, R ngay ở tab Độ kiếp.
+- [Giao diện] Cảnh giới hiện trên đầu nhân vật, chữ chuyển màu và lấp lánh.
+- [Cân bằng] Máu Tâm ma 6000. Phẩm Thiên, Địa, Nhân cho trúng tối đa 5, 7, 10 đòn; thử thách Đạo Tâm Vững Vàng theo mốc 7 đòn.
+- [Cân bằng] Trang bị: trần chỉ số tăng khoảng một nửa (tỉ lệ chí mạng giữ 25%), thưởng bộ hai món 10%.
+- [Cân bằng] Thể Tu: huyệt máu 5%, linh lực 8%, chí mạng 0,3% mỗi huyệt; huyệt lướt, đỡ, đẩy lùi mạnh thêm.
+- [Cân bằng] Năm ải 5 phút: Khó đánh 6 phút trần cấp 18, Hiểm đánh 7 phút trần cấp 21.
+
 ## 0.173.0 - 2026-12-30 16:58 - Buff Thẻ Nghịch Thiên, thêm quái ải ngắn, thưởng cấp bậc Khó và Hiểm
 
 - [Cân bằng] Thẻ Nghịch Thiên mạnh hơn: Huyết Tế +40% sát thương, Phệ Linh +60%, Nghịch Mệnh +25%; hồi chiêu, tốc chạy, né và sống lại của các thẻ khác cũng chỉnh lại.

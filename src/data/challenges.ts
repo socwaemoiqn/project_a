@@ -75,7 +75,7 @@ export const CHALLENGES: Readonly<Record<ChallengeId, ChallengeDefinition>> = {
   win_hard: { goal: { kind: 'tier', tier: 'hard' }, reward: { stones: 1500 }, group: 'milestone' },
   win_perilous: { goal: { kind: 'tier', tier: 'perilous' }, reward: { stones: 3000 }, group: 'milestone' },
   chapter_stars: { goal: { kind: 'stars', stars: 3 }, reward: { stones: 5000 }, group: 'milestone' },
-  tam_ma: { goal: { kind: 'tamMa', maxHits: 5 }, reward: { stones: 2000 }, group: 'growth' },
+  tam_ma: { goal: { kind: 'tamMa', maxHits: 7 }, reward: { stones: 2000 }, group: 'growth' },
   foundation: { goal: { kind: 'foundation' }, reward: { skin: 'bachBao' } },
   co_dam_perilous: { goal: { kind: 'tier', tier: 'perilous', stage: 'co_dam' }, reward: { skin: 'hacBao' } },
   // Ải của Cửu U Yêu Vương là Hậu sơn.

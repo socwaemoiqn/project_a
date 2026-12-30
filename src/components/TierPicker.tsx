@@ -3,19 +3,21 @@
  * `StageDialog` giữ bậc đang chọn và gửi kèm `cmd:start`. Số liệu và luật mở ở src/data/tiers.ts, chữ ở `tiers` trong locale.ts.
  */
 import type { Strings } from '../data/locale';
-import { STAGE_TIERS, TIERS, type StageTier } from '../data/tiers';
+import { STAGES, type StageId } from '../data/stages';
+import { maxLevelOf, STAGE_TIERS, TIERS, type StageTier } from '../data/tiers';
 import { LockIcon } from './TitleAssets';
 
-/** Dòng tóm tắt hệ số của một bậc. */
-export function describeTier(tier: StageTier, strings: Strings): string {
-  const { hp, speed, stones, champions, xp, levels } = TIERS[tier];
+/** Dòng tóm tắt hệ số của một bậc ở một ải. */
+function describeTier(tier: StageTier, stage: StageId, strings: Strings): string {
+  const { hp, speed, stones, champions, xp } = TIERS[tier];
+  const levels = maxLevelOf(STAGES[stage], tier) - STAGES[stage].maxLevel;
   const number = (value: number): string => String(value).replace('.', strings.tiers.decimal);
   if (tier === 'normal') return strings.tiers.normalEffects;
   return strings.tiers.effects.replace('{power}', number(hp)).replace('{speed}', String(Math.round((speed - 1) * 100))).replace('{stones}', number(stones)).replace('{champions}', String(champions))
     .replace('{xp}', String(Math.round((xp - 1) * 100))).replace('{levels}', String(levels));
 }
 
-export function TierPicker({ strings, tier, isOpen, onPick }: { strings: Strings; tier: StageTier; isOpen: (tier: StageTier) => boolean; onPick: (tier: StageTier) => void }) {
+export function TierPicker({ stage, strings, tier, isOpen, onPick }: { stage: StageId; strings: Strings; tier: StageTier; isOpen: (tier: StageTier) => boolean; onPick: (tier: StageTier) => void }) {
   // Chỉ nói điều kiện của bậc khoá thấp nhất, vì bậc trên nó chưa tới lượt.
   const locked = STAGE_TIERS.find((id) => !isOpen(id));
   return (
@@ -26,7 +28,7 @@ export function TierPicker({ strings, tier, isOpen, onPick }: { strings: Strings
           return (
             <button
               key={id} type="button" data-tier={id} aria-pressed={tier === id} aria-disabled={!open}
-              title={open ? describeTier(id, strings) : strings.tiers.locked[id]} onClick={open ? () => onPick(id) : undefined}
+              title={open ? describeTier(id, stage, strings) : strings.tiers.locked[id]} onClick={open ? () => onPick(id) : undefined}
             >
               {!open && <LockIcon label={strings.tiers.locked[id]} />}
               {strings.tiers.names[id]}
@@ -34,7 +36,7 @@ export function TierPicker({ strings, tier, isOpen, onPick }: { strings: Strings
           );
         })}
       </div>
-      <p>{describeTier(tier, strings)}</p>
+      <p>{describeTier(tier, stage, strings)}</p>
       {locked && <p className="tier-lock">{strings.tiers.names[locked]}: {strings.tiers.locked[locked]}</p>}
     </div>
   );

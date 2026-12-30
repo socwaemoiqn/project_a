@@ -1,7 +1,7 @@
 /**
  * @file Giáng Long Chưởng: cho rồng xoắn từ thân người ra, xoay quanh nhân vật, rồi bay uốn lượn, gây sát thương khi xuyên qua
  * quái và nổ ở cuối đường.
- * `PlayerActions` khởi động, sát thương đi qua `CombatSystem`. Hình ở dragonArt.ts, số liệu ở src/data/dragonPalm.ts.
+ * `PlayerActions` khởi động, sát thương đi qua `CombatSystem`. `MimicArts` dùng một bản khác cho chưởng của Tâm ma. Hình ở dragonArt.ts, số liệu ở src/data/dragonPalm.ts.
  */
 import * as THREE from 'three';
 import { DRAGON_PALM } from '../../data/dragonPalm';
@@ -19,7 +19,7 @@ export interface DragonContext {
   player: Pick<CharacterController, 'position' | 'isTeleporting'>;
   arena: ArenaBuilder;
   vfx: VFXManager;
-  combat: SkillCombat;
+  combat: Pick<SkillCombat, 'pierce' | 'blast'>;
   /** Rồng vừa rời vòng xoay để lao đi. Không gọi khi rồng bay thẳng ra ngay. */
   onDepart(): void;
   /** Rồng vừa nổ ở cuối đường bay. */

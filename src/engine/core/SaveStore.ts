@@ -481,6 +481,27 @@ export class SaveStore {
     return Array.from({ length: SAVE_SLOTS }, (_, slot) => this.loadSlot(slot));
   }
 
+  /** Nội dung đang lưu của một ô, để xuất ra file. Null là ô trống. */
+  exportSlot(slot: number): string | null {
+    const save = this.isSlot(slot) ? this.loadSlot(slot) : null;
+    return save && JSON.stringify({ version: SLOT_MIGRATIONS.length + 1, data: save });
+  }
+
+  /**
+   * Ghi nội dung đọc từ file vào một ô, qua đúng các bước nâng cấp và kiểm tra như bản lưu trong trình duyệt.
+   * @returns false nếu nội dung hỏng hoặc do bản game mới hơn ghi; lúc đó ô giữ nguyên
+   */
+  importSlot(slot: number, text: string): boolean {
+    if (!this.isSlot(slot)) return false;
+    try {
+      this.writeSlot(slot, this.decode(text, SLOT_MIGRATIONS, readSave));
+      return true;
+    } catch (error) {
+      console.warn('Could not import a save file', error);
+      return false;
+    }
+  }
+
   /** Xoá hẳn một ô, kể cả bản sao của dữ liệu hỏng. Cài đặt không bị ảnh hưởng. */
   deleteSlot(slot: number): void {
     if (!this.isSlot(slot)) return;
@@ -603,18 +624,23 @@ export class SaveStore {
     storage.set(key, JSON.stringify({ version: migrations.length + 1, data }));
   }
 
+  /** Ném lỗi khi chuỗi không đúng dạng hoặc do bản game mới hơn ghi. */
+  private decode<T>(text: string, migrations: readonly Migration[], parse: (data: Fields) => T): T {
+    const saved: unknown = JSON.parse(text);
+    if (!isFields(saved) || !isFields(saved.data)) throw new Error('Unexpected save format');
+    const { version } = saved;
+    if (typeof version !== 'number' || !Number.isInteger(version) || version < 1 || version > migrations.length + 1) {
+      throw new Error(`Unsupported save version: ${String(version)}`);
+    }
+    return parse(migrations.slice(version - 1).reduce((data, migrate) => migrate(data), saved.data));
+  }
+
   /** Dữ liệu hỏng, hoặc do bản game mới hơn ghi, thì cất một bản sao rồi coi như chưa có gì. */
   private read<T>(storage: KeyValueStorage, key: string, migrations: readonly Migration[], parse: (data: Fields) => T): T | null {
     const text = storage.get(key);
     if (text === null) return null;
     try {
-      const saved: unknown = JSON.parse(text);
-      if (!isFields(saved) || !isFields(saved.data)) throw new Error('Unexpected save format');
-      const { version } = saved;
-      if (typeof version !== 'number' || !Number.isInteger(version) || version < 1 || version > migrations.length + 1) {
-        throw new Error(`Unsupported save version: ${String(version)}`);
-      }
-      return parse(migrations.slice(version - 1).reduce((data, migrate) => migrate(data), saved.data));
+      return this.decode(text, migrations, parse);
     } catch (error) {
       console.warn(`Could not read ${key}, keeping a copy in ${key}${BACKUP_SUFFIX}`, error);
       storage.set(key + BACKUP_SUFFIX, text);

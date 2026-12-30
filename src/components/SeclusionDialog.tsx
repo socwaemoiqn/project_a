@@ -1,5 +1,5 @@
 /**
- * @file Bế quan ở đài đá, kín màn hình: tab Độ kiếp (cảnh giới, thành tích Tâm ma) và tab Đột phá (so sánh bốn phẩm Trúc Cơ, điều kiện, chỗ kiếm đồ, hỏi lại trước khi trừ).
+ * @file Bế quan ở đài đá, kín màn hình: tab Độ kiếp (cảnh giới, thành tích Tâm ma) (kèm nút chọn hai chiêu E, R mang vào trận) và tab Đột phá (so sánh bốn phẩm Trúc Cơ, điều kiện, chỗ kiếm đồ, hỏi lại trước khi trừ).
  * `VillageHUD` mở khi bấm F cạnh đài, khung ở `GoodsScreen`. Gửi `cmd:tribulation` và `cmd:breakthrough`; luật ở src/engine/systems/Foundation.ts và src/data/tamMa.ts.
  */
 import { useState } from 'react';
@@ -7,7 +7,7 @@ import { FOUNDATION, FOUNDATION_GRADES, type FoundationGrade } from '../data/fou
 import { HERBS } from '../data/herbs';
 import type { Strings } from '../data/locale';
 import { tamMaMaxHits, TRIBULATION_STEP } from '../data/tamMa';
-import type { EventBus } from '../engine/core/EventBus';
+import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
 import { CULTIVATION_STEPS } from '../engine/systems/Cultivation';
 import { describeFoundation, gradeIndex } from '../engine/systems/Foundation';
@@ -16,7 +16,9 @@ import { formatBonus, foundationLabel, FoundationStats, gradeName, STAT_ROWS } f
 import { GoodsScreen, GoodsSlot } from './GoodsScreen';
 import { foundationRank, gradeProps } from './gradeProps';
 import { HerbIcon, PillIcon } from './HerbIcon';
+import { LoadoutDialog, SLOT_LABELS } from './LoadoutDialog';
 import { RiteTrack } from './RiteTrack';
+import { nameOfSkill } from './SkillInspector';
 import { Tabs } from './Tabs';
 
 interface SeclusionDialogProps {
@@ -24,12 +26,15 @@ interface SeclusionDialogProps {
   strings: Strings;
   /** Ô lưu đang dùng, null là ô trống. */
   save: SaveData | null;
+  /** Bộ đang mang, để đổi chiêu trước trận. Null là engine chưa báo. */
+  kit: EngineEvents['loadout:change'] | null;
   onClose: () => void;
 }
 
 type SeclusionTab = 'rite' | 'break';
 
-export function SeclusionDialog({ bus, strings, save, onClose }: SeclusionDialogProps) {
+export function SeclusionDialog({ bus, strings, save, kit, onClose }: SeclusionDialogProps) {
+  const [isPicking, setIsPicking] = useState(false);
   const text = strings.foundation;
   const rite = strings.rite;
   const { current, target, pills, canBreak } = describeFoundation(save);
@@ -120,6 +125,12 @@ export function SeclusionDialog({ bus, strings, save, onClose }: SeclusionDialog
               <div><dt>{rite.required}</dt><dd>{rite.requiredValue}</dd></div>
               <div><dt>{strings.duel.best}</dt><dd>{save?.tamMa ? <span className="grade-text" {...gradeProps(foundationRank(save.tamMa))}>{strings.duel.grades[save.tamMa]}</span> : '—'}</dd></div>
               </dl>
+              {kit && (
+                <button type="button" className="rite-loadout" onClick={() => setIsPicking(true)}>
+                  <b>{rite.pickSpecials}</b>
+                  <small>{kit.loadout.map((id, index) => `${SLOT_LABELS[index]}: ${nameOfSkill(id, strings)}`).join(' · ')}</small>
+                </button>
+              )}
             </>
           ) : (
             <>
@@ -149,6 +160,9 @@ export function SeclusionDialog({ bus, strings, save, onClose }: SeclusionDialog
           )}
         </div>
       </GoodsScreen>
+      {isPicking && kit && (
+        <LoadoutDialog bus={bus} strings={strings} kit={kit} isPractice={false} initialFocus={0} isSpecialOnly onClose={() => setIsPicking(false)} />
+      )}
       {isConfirming && target && (
         <Dialog
           title={text.confirmTitle} closeLabel={strings.close} onClose={() => setIsConfirming(false)}

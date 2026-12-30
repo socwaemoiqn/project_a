@@ -1073,6 +1073,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Độ to và thời gian mờ dần nằm ở MUSIC_MIX trong music.ts.', 'Lúc nào phát bản nào: các lời gọi playMusic trong SandboxEngine.'],
     related: ['src/data/music.ts', 'src/engine/core/AudioSFX.ts', 'src/engine/sandbox/SandboxEngine.ts'],
   },
+  'src/engine/core/saveFile.ts': {
+    summary: 'Đóng và mở file lưu đã mã hoá (AES-GCM) của một ô.',
+    tweaks: ['Đuôi file: SAVE_EXTENSION. Đổi khoá hoặc đầu file thì file cũ không mở được nữa.'],
+    related: ['src/engine/core/SaveStore.ts', 'src/components/SaveSlotsDialog.tsx'],
+  },
   'src/engine/core/SaveStore.ts': {
     summary: 'Nơi duy nhất đọc ghi localStorage: cài đặt, các ô lưu, kỷ lục, Linh Thạch, bậc tu luyện, bộ kỹ năng và các mốc đã đạt. Có số phiên bản, và giữ bản sao khi gặp dữ liệu hỏng.',
     tweaks: [
@@ -1142,6 +1147,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Chọn ô trong ảnh vẽ theo việc con quái đang làm: đi, đứng, lấy đà, lao, dậm đất, đáp đất, vận chiêu, choáng, gầm.',
     tweaks: ['Thứ tự ưu tiên giữa các dáng: hàm poseFrame.', 'Lúc dậm đất thì vươn lên sớm hay muộn: REAR_FROM.'],
     related: ['src/data/enemySprites.ts', 'src/engine/entities/EnemyRenderer.ts', 'src/engine/entities/Enemy.ts'],
+  },
+  'src/engine/entities/RealmPlate.ts': {
+    summary: 'Dòng cảnh giới lấp lánh trên đầu nhân vật.',
+    tweaks: ['Độ cao trên đầu: HEAD. Cỡ chữ: WORLD_WIDTH và FONT. Màu hai phía do SandboxEngine.refreshRealm chọn.'],
+    related: ['src/engine/sandbox/SandboxEngine.ts'],
   },
   'src/engine/entities/FootRing.ts': {
     summary: 'Vẽ một vòng sáng trên sàn dưới chân, lo nhịp sáng, xoay và hiện dần. Dùng chung cho người chơi, boss và người trong thôn.',

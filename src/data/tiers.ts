@@ -73,6 +73,14 @@ export function championsOf({ champions, finale }: StageDefinition, tier: StageT
   return list.sort((a, b) => a.at - b.at);
 }
 
+/** Số phút đánh quái của ải ở bậc này. */
+export const minutesOf = (stage: StageDefinition, tier: StageTier): number =>
+  (tier === 'normal' ? undefined : stage.tierPlan?.[tier]?.durationMinutes) ?? stage.durationMinutes;
+
+/** Trần cấp của ải ở bậc này. */
+export const maxLevelOf = (stage: StageDefinition, tier: StageTier): number =>
+  (tier === 'normal' ? undefined : stage.tierPlan?.[tier]?.maxLevel) ?? stage.maxLevel + TIERS[tier].levels;
+
 /** Số sao của các bậc trên Thường, theo bậc rồi theo ải. Thắng là có ít nhất một sao. */
 export type TierStars = Record<HigherTier, Partial<Record<StageId, number>>>;
 
