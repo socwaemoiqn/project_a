@@ -9676,15 +9676,6 @@ li.battle-slot:not([data-skill]) {
   background: radial-gradient(ellipse, rgb(3 14 16 / 70%), transparent 70%);
 }
 
-.dao-self > span {
-  position: absolute;
-  bottom: -26px;
-  left: -64px;
-  width: 128px;
-  height: 128px;
-  filter: drop-shadow(0 0 5px var(--grade));
-}
-
 .dao-self > img {
   position: absolute;
   bottom: -14px;

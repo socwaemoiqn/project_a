@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.177.4 - 2026-12-30 23:29 - Một dáng ngồi thiền trên đạo đài
+
+- [Giao diện] Mọi skin đều ngồi thiền cùng một dáng trên đạo đài.
+
 ## 0.177.3 - 2026-12-30 23:24 - Đạo Đài dễ đọc hơn, nền vẽ mới và dáng ngồi thiền
 
 - [Giao diện] Chỉ số Trúc Cơ xếp hai cột, danh sách bậc tự cuộn tới bậc kế và ghi phần cộng thêm.

@@ -2,7 +2,7 @@
 //   node scripts/build-story-art.mjs scene <ảnh> <tên>            ảnh nền 16:9 của phim, ra public/assets/story/<tên>.webp
 //   node scripts/build-story-art.mjs portrait <ảnh> <tên> <x,y,cạnh>  chân dung: xoá nền trắng, cắt ô vuông (0..1 theo bề ngang ảnh)
 //   node scripts/build-story-art.mjs sheet <ảnh> <tên> <hàng,hàng>    bảng 4x4 nền trắng: xoá nền, chỉ giữ các hàng này
-//   node scripts/build-story-art.mjs meditate <ảnh> <thư mục>          dáng ngồi thiền nền xanh lá, cho đạo đài: xoá nền, bỏ đốm lẻ, cắt sát người, ra public/assets/characters/<thư mục>/meditate.webp
+//   node scripts/build-story-art.mjs meditate <ảnh> dao_dai            dáng ngồi thiền nền xanh lá, cho đạo đài: xoá nền, bỏ đốm lẻ, cắt sát người, ra public/assets/story/dao_dai/meditate.webp
 //   node scripts/build-story-art.mjs figure <ảnh> <thư mục>            hình đứng lớn của nhân vật nền trắng, cho bảng Nhân vật: xoá nền, cắt sát người, ra public/assets/characters/<thư mục>/figure.webp
 // Chân dung và bảng dáng ra public/assets/npcs/. Bảng dáng khai báo ở NPCS trong src/data/story.ts. Chạy bằng Edge hoặc Chrome có sẵn.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -16,7 +16,7 @@ try {
   const page = await browser.newPage();
   const image = `data:image/png;base64,${(await readFile(source)).toString('base64')}`;
   const url = await page.evaluate(convert, { image, kind, numbers: option.split(',').map(Number) });
-  const folder = new URL(`../public/assets/${kind === 'scene' ? 'story' : kind === 'figure' || kind === 'meditate' ? `characters/${name}` : 'npcs'}/`, import.meta.url);
+  const folder = new URL(`../public/assets/${kind === 'scene' ? 'story' : kind === 'meditate' ? `story/${name}` : kind === 'figure' ? `characters/${name}` : 'npcs'}/`, import.meta.url);
   await mkdir(folder, { recursive: true });
   const file = kind === 'figure' || kind === 'meditate' ? `${kind}.webp` : `${name}${kind === 'portrait' ? '-portrait' : ''}.webp`;
   const bytes = Buffer.from(url.split(',')[1], 'base64');

@@ -149,8 +149,6 @@ export interface CharacterPreset {
   spriteSheet?: SpriteSheetPreset;
   /** Hình đứng lớn cho bảng Nhân vật, trong `public/`, tạo bằng `build-story-art.mjs figure`. Bỏ trống thì bảng dùng hình trong sprite sheet. */
   figure?: string;
-  /** Dáng ngồi thiền trên đạo đài, tạo bằng `build-story-art.mjs meditate`. Bỏ trống thì đạo đài dùng hình đứng trong sprite sheet. */
-  meditate?: string;
 }
 
 export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
@@ -182,7 +180,6 @@ export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
   // hình, màu và nội tại trong skins.ts. Mọi chỉ số khác phải giống hệt.
   bachBao: {
     id: 'bachBao',
-    meditate: '/assets/characters/vuong_lam_bach_bao/meditate.webp',
     maxHp: 90,
     moveSpeed: 4,
     radius: 0.36,

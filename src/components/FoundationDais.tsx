@@ -5,11 +5,9 @@
  */
 import { type CSSProperties, useState } from 'react';
 import { CULTIVATION_PHASES } from '../data/cultivation';
-import type { SpriteSheetPreset } from '../data/characterConfig';
 import { FOUNDATION_TRAINING, foundationPhase, type FoundationGrade } from '../data/foundation';
 import type { Strings } from '../data/locale';
 import { foundationRank, gradeProps } from './gradeProps';
-import { IdleSprite } from './IdleSprite';
 import { LockIcon } from './TitleAssets';
 
 const art = (name: string): string => `${import.meta.env.BASE_URL}assets/story/dao_dai/${name}.webp`;
@@ -26,7 +24,7 @@ const MOTES = Array.from({ length: 28 }, (_, index) => ({
   '--size': `${3 + (index % 4)}px`,
 }) as CSSProperties);
 
-export function FoundationDais({ strings, grade, step, sheet, meditate }: { strings: Strings; grade: FoundationGrade; step: number; sheet: SpriteSheetPreset | undefined; meditate: string | undefined }) {
+export function FoundationDais({ strings, grade, step }: { strings: Strings; grade: FoundationGrade; step: number }) {
   // Số bậc lúc mở bảng. Tầng nào đắp sau đó thì có hiệu ứng hạ xuống.
   const [opened] = useState(step);
   const { steps, perPhase } = FOUNDATION_TRAINING;
@@ -48,9 +46,8 @@ export function FoundationDais({ strings, grade, step, sheet, meditate }: { stri
             />
           ))}
           <div className="dao-self" style={{ top: `${topOf(seat)}%` }}>
-            {meditate
-              ? <img src={`${import.meta.env.BASE_URL}${meditate.replace(/^\//, '')}`} alt="" draggable={false} />
-              : sheet && <IdleSprite sheet={sheet} />}
+            {/* Một dáng ngồi thiền cho mọi skin (người dùng chốt ngày 2026-12-30). */}
+            <img src={art('meditate')} alt="" draggable={false} />
           </div>
           {fresh !== null && <div key={step} className="dao-burst" style={{ top: `${topOf(fresh)}%` }}><i /><i /><u /></div>}
         </div>
