@@ -23,6 +23,7 @@ import { HERBS, type HerbGrade } from '../../data/herbs';
 import { DEFAULT_LOADOUT, PRACTICE_SLOT_LEVELS, SKILL_IDS, SPECIAL_SLOT_LEVELS, type SkillId, type SpecialLoadout } from '../../data/skills';
 import { BOSS_FLOW, DEFAULT_STAGE, STAGES, STAR_HP, type StageId } from '../../data/stages';
 import { isTierOpen, nextTier, TIERS, type StageTier } from '../../data/tiers';
+import type { BodyNodeId } from '../../data/bodyTree';
 import type { CultivationPerkId } from '../../data/cultivation';
 import { PEARL } from '../../data/pearl';
 import { MAX_SKILL_SLOTS, type CollectibleId, type MilestoneId } from '../../data/unlocks';
@@ -41,6 +42,7 @@ import type { BoonSystem } from '../systems/BoonSystem';
 import { claimChallenges, type ChallengeRun } from '../systems/Challenges';
 import type { CombatSystem } from '../systems/CombatSystem';
 import { foundationDeal, foundationModifiers } from '../systems/Foundation';
+import { bodyModifiers, bodyPerks, claimBodyStageDeal } from '../systems/BodyTree';
 import { CULTIVATION_STEPS, cultivationDeal, cultivationModifiers, describeCultivation, perkValue } from '../systems/Cultivation';
 import { fuseDeal, pillDeal, rollHerb } from '../systems/Inventory';
 import type { DifficultySystem } from '../systems/DifficultySystem';
@@ -961,12 +963,36 @@ export class RunFlow {
     const grade = save?.foundation ?? null;
     stats.set('foundation', foundationModifiers(grade));
     stats.set('gear', save ? gearModifiers(save.gear) : []);
+    this.applyBody(save ? save.bodyNodes : []);
     this.context.applyGearSets(save ? setTiers(save.gear) : { fire: 0, water: 0 });
     player.rig.setAura(grade);
     upgrades.bonusRerolls = (grade ? FOUNDATION[grade].bonus.rerolls : 0) + perkValue('reroll', save?.cultivation ?? 0);
     player.refreshModifiers();
     // Bảng Nhân vật và Chọn Ải đọc chỉ số, lực chiến từ sự kiện này: mặc hay tháo đồ mà không phát thì chúng giữ số cũ.
     this.emitProgress();
+  }
+
+  /** Đưa các huyệt đã khai mở vào chỉ số, luật của người chơi và hào quang. */
+  private applyBody(nodes: readonly BodyNodeId[]): void {
+    const { saves, stats, player } = this.context;
+    stats.set('body', bodyModifiers(nodes));
+    player.body = bodyPerks(nodes);
+    player.rig.setBodyAura(player.body.isDecoy && saves.loadSettings().hasBodyAura);
+  }
+
+  /** Bật tắt hào quang trong Cài đặt thì áp ngay. */
+  refreshBodyAura(): void {
+    const { saves, player } = this.context;
+    player.rig.setBodyAura(player.body.isDecoy && saves.loadSettings().hasBodyAura);
+  }
+
+  /** Khai mở một huyệt hoặc tẩy điểm. Chỉ làm được ở thôn. */
+  changeBody(deal: Deal): void {
+    const { saves, audio } = this.context;
+    if (this.currentPhase !== 'VILLAGE' || !saves.transact(saves.activeSlot, deal).isDone) return;
+    this.applyCultivation();
+    audio.play('cultivate');
+    this.emitSave();
   }
 
   /** Nhân vật, bộ đã chọn hoặc kho vừa đổi. Không gọi giữa ván, để bộ mang theo không đổi lúc đang chơi. */
@@ -1081,6 +1107,7 @@ export class RunFlow {
       ? []
       : saves.recordRun(saves.activeSlot, { stage, preset: player.preset.id, isVictory, seconds, kills, boonPoints: this.context.boons.points });
     if (isVictory) this.reach(`stage:${stage}`);
+    if (isVictory && this.isCounted) saves.transact(saves.activeSlot, claimBodyStageDeal(stage));
     const tamMaBest = isVictory && this.tribulating && !isAssisted
       ? saves.recordTamMa(saves.activeSlot, tamMaGrade(this.context.duelHits()))
       : null;

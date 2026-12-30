@@ -106,6 +106,9 @@ export class SpawnSystem implements GameSystem {
     }
   }
 
+  /** Mồi nhử (phân thân của Vương Thể): quái thường (hạng `minion`) trong `radius` đuổi theo chỗ này thay cho người chơi. 0 là không có. */
+  readonly lure = { x: 0, z: 0, radius: 0 };
+
   /** Ngừng ra đợt mới và gọi boss ngay, không chờ hết giờ. Độ khó giữ theo thời điểm hiện tại. */
   startBossPhase(): void {
     if (!this.enabled || this.isBossPhase) return;
@@ -131,7 +134,10 @@ export class SpawnSystem implements GameSystem {
       enemy.pace = horde.pace[enemy.definition.rank] * enemy.afflictions.pace;
       // Con đánh từ xa phải vào hẳn trong sân rồi mới dừng, để người chơi còn chạm tới được.
       const standoff = enemy.isInside ? enemy.definition.keepDistance ?? 0 : 0;
-      enemy.steer(dt, x, z, Math.max(playerRadius + enemy.radius, standoff));
+      const { lure } = this;
+      const isLured = lure.radius > 0 && enemy.definition.rank === 'minion' && Math.hypot(enemy.position.x - lure.x, enemy.position.z - lure.z) < lure.radius;
+      if (isLured) enemy.steer(dt, lure.x, lure.z, enemy.radius + 0.4);
+      else enemy.steer(dt, x, z, Math.max(playerRadius + enemy.radius, standoff));
       // Quái đang tan biến không còn cản đường và không trúng đòn nữa.
       if (enemy.isAlive && enemy.serpent) grid.insertWide(i);
       else if (enemy.isAlive) grid.insert(i, enemy.position.x, enemy.position.z);

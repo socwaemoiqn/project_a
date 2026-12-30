@@ -4,6 +4,32 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.171.4 - 2026-12-30 16:00 - Thể Tu: mỗi chỉ số một màu
+
+- [Giao diện] Chỉ số của huyệt và bảng tổng hiệu quả có icon và màu riêng, trùng màu với trang bị.
+
+## 0.171.3 - 2026-12-30 16:00 - Thể Tu: nhìn rõ trạng thái huyệt, bảng tổng hiệu quả
+
+- [Giao diện] Huyệt đã mở, mở được, còn khoá khác hẳn nhau; rê vào là thấy tên và giá; huyệt cuối to hơn; có đế trận pháp dưới chân.
+- [Giao diện] Bảng tổng hiệu quả Thể Tu, dấu tích cho huyệt đã mở, nhãn Hoàn tất và chấm nhắc khi còn huyệt mở được.
+
+## 0.171.2 - 2026-12-30 16:00 - Thể Tu: thêm chí mạng, chỉ số mạnh hơn, sửa lỗi
+
+- [Cân bằng] Bỏ hồi máu; mỗi huyệt cộng 0,2% tỉ lệ chí mạng (đủ 12 huyệt là 2,4%).
+- [Cân bằng] Máu, linh lực, lướt né, đỡ đòn và chống đẩy lùi của các huyệt đều mạnh hơn.
+- [Sửa lỗi] Lướt trong thôn không còn để phân thân đứng kẹt lại; vòng hồi lướt bắt đầu đầy; tay cầm chọn được từng huyệt.
+
+## 0.171.1 - 2026-12-30 17:00 - Thể Tu: thân người mới, mạch khắp người
+
+- [Giao diện] Thể Tu thành tab con trong Tu luyện, cạnh Cảnh giới, Thần Thông và Đạo Tâm (hai lối sau chưa mở).
+- [Giao diện] Thân người vẽ mới; 12 huyệt trải khắp chân, thân, tay, đầu, khai mở tới đâu mạch toả sáng tới đó.
+
+## 0.171.0 - 2026-12-30 16:30 - Cây Thể Tu: Vương Thể
+
+- [Tính năng] Bảng Nhân vật có trang Thể Tu: 12 huyệt trên thân người, khai mở tới đâu kinh mạch sáng tới đó. Đầy 24 điểm đạt Vương Thể.
+- [Tính năng] Vương Thể: lướt để lại phân thân dụ quái rồi nổ, kèm hào quang (tắt được trong Cài đặt).
+- [Tính năng] Điểm đến từ Trúc Cơ, thắng lần đầu các ải lớn và thử thách; ô lưu cũ được nhận bù. Tẩy điểm miễn phí.
+
 ## 0.170.1 - 2026-12-30 15:20 - Cuộn gọn trong túi, con trỏ kiếm khi đánh
 
 - [Sửa lỗi] Thanh cuộn chỉ nằm trong khung danh sách đồ, giao diện không còn nhảy hay xê khi nó hiện.

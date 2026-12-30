@@ -4,6 +4,7 @@
  * Thiên Nghịch Châu đi qua `pearl:change` và `cmd:pearl`. Trainer thẻ gửi `cmd:trainer-boon` và `cmd:trainer-pact`.
  * Tay cầm báo qua `gamepad:press` và `gamepad:change`.
  */
+import type { BodyNodeId } from '../../data/bodyTree';
 import type { GearSlot } from '../../data/gear';
 import type { GearDrop } from '../systems/Gear';
 import type { AnomalyId } from '../../data/anomalies';
@@ -399,6 +400,10 @@ export interface EngineEvents {
   /** Mua một viên Trúc Cơ Đan ở Thương Các. Chỉ có tác dụng ở thôn. */
   'cmd:pill-buy': Record<string, never>;
   /** Mặc, tháo, khoá, bán một món trang bị. Chỉ có tác dụng ở thôn. */
+  /** Khai mở một huyệt Thể Tu, chỉ ở thôn. */
+  'cmd:body-open': { node: BodyNodeId };
+  /** Tẩy điểm Thể Tu. */
+  'cmd:body-reset': Record<string, never>;
   'cmd:gear-equip': { uid: number };
   'cmd:gear-unequip': { slot: GearSlot };
   'cmd:gear-lock': { uid: number };

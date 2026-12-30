@@ -83,6 +83,14 @@ export function SettingsDialog({ bus, strings, onClose }: SettingsDialogProps) {
           />
           {strings.infoToggle}
         </label>
+        <label className="toggle">
+          <input
+            type="checkbox"
+            checked={settings.hasBodyAura}
+            onChange={(event) => bus.emit('cmd:settings', { hasBodyAura: event.target.checked })}
+          />
+          {strings.body.auraToggle}
+        </label>
         <div className="row">
           <span>{strings.bossWarning}</span>
           <div className="lang" role="group" aria-label={strings.bossWarning} aria-describedby="boss-warning-note">

@@ -4,6 +4,7 @@
  * Lúc Trainer bật (`openDraft`) thì các ô lưu nằm trong bộ nhớ, còn cài đặt vẫn ghi thật. Linh Thạch, linh dược và đan chỉ đổi qua `transact`. `SandboxEngine` và `RunFlow` gọi; UI chỉ nhận dữ liệu qua `save:change` và `settings:change`.
  * Đổi mã hoặc cấu trúc thì thêm bước vào cuối `SLOT_MIGRATIONS` hoặc `SETTINGS_MIGRATIONS`.
  */
+import { fitBodyNodes } from '../systems/BodyTree';
 import { CHALLENGE_IDS, type ChallengeId } from '../../data/challenges';
 import { emptyGearBag, GEAR_FILTERS, GEAR_SORTS, GEAR_GRADES, GEAR_IDS, GEAR_POINT, GEAR_SLOTS, LINE_POINTS, SLOT_STATS, setOf, slotOf, type GearBag, type GearItem, type GearLine } from '../../data/gear';
 import { HERB_GRADES, noHerbs, type Herbs } from '../../data/herbs';
@@ -16,6 +17,7 @@ import { DEFAULT_STAGE, MAX_STARS, STAGE_IDS, type StageId } from '../../data/st
 import type { StageTier, TierStars } from '../../data/tiers';
 import { STORY_FLAGS, VILLAGE_TIMES, type StoryFlag } from '../../data/story';
 import { MILESTONE_IDS, type CollectibleId, type MilestoneId } from '../../data/unlocks';
+import { BODY_NODE_IDS, type BodyNodeId } from '../../data/bodyTree';
 import { CULTIVATION, CULTIVATION_PERK_IDS, CULTIVATION_PHASES, type CultivationPerkId } from '../../data/cultivation';
 import { bestTamMaGrade, TAM_MA_GRADES, type TamMaGrade } from '../../data/tamMa';
 import { settle, type Deal, type DealResult } from './deal';
@@ -66,6 +68,10 @@ export interface SaveData {
   gear: GearBag;
   /** Số bậc tu luyện đã lên trong cảnh giới Ngưng Khí, 0 là tầng 1 Sơ kì. */
   cultivation: number;
+  /** Huyệt Thể Tu đã khai mở. Số điểm còn lại tính từ đây và các phần thưởng đã nhận, không lưu riêng. */
+  bodyNodes: BodyNodeId[];
+  /** Ải đã nhận điểm Thể Tu của lần thắng đầu. */
+  bodyStages: StageId[];
   /** Mốc tu luyện mà người chơi đã bấm đóng bảng báo. Ô lưu cũ chưa có thì được báo một lần. */
   perksSeen: readonly CultivationPerkId[];
   /** Kỹ năng đã mở và số ô tại lần gần nhất mở bảng Bộ kỹ năng. Null là chưa mở bảng lần nào. */
@@ -163,6 +169,13 @@ const SLOT_MIGRATIONS: readonly Migration[] = [
       : item)) : items);
     return { ...data, gear: { ...gear, items: scale(gear.items), overflow: scale(gear.overflow) } };
   },
+  // Từ 0.171.0 có cây Thể Tu. Ải cho điểm đã thắng trước đó được nhận bù.
+  (data) => {
+    const { milestones } = data;
+    if (!Array.isArray(milestones)) return data;
+    const bodyStages = (['loi_hau_son', 'stage_1', 'co_dam'] as const).filter((stage) => milestones.includes(`stage:${stage}`));
+    return { ...data, bodyStages };
+  },
 ];
 const SETTINGS_MIGRATIONS: readonly Migration[] = [
   // Từ 0.125.0 thôn mặc định là đêm. Máy đang lưu "Theo truyện" được chuyển một lần, sau đó vẫn chọn lại được trong Cài đặt.
@@ -210,6 +223,7 @@ function sanitizeSettings(data: Fields): Settings {
     hudScale: slider('hudScale'),
     graphics: readId(data.graphics, GRAPHICS_IDS, defaultGraphics()),
     villageTime: readId(data.villageTime, VILLAGE_TIMES, DEFAULT_SETTINGS.villageTime),
+    hasBodyAura: typeof data.hasBodyAura === 'boolean' ? data.hasBodyAura : DEFAULT_SETTINGS.hasBodyAura,
     bossWarning: readId(data.bossWarning, BOSS_WARNING_IDS, DEFAULT_SETTINGS.bossWarning),
     gearFilter: readId(data.gearFilter, GEAR_FILTERS, DEFAULT_SETTINGS.gearFilter),
     gearSort: readId(data.gearSort, GEAR_SORTS, DEFAULT_SETTINGS.gearSort),
@@ -325,6 +339,8 @@ function readSave(data: Fields): SaveData {
     herbs: readHerbs(data.herbs),
     foundationPills: readCount(data.foundationPills),
     gear: readGear(data.gear),
+    bodyNodes: fitBodyNodes(readIds(data.bodyNodes, BODY_NODE_IDS)),
+    bodyStages: readIds(data.bodyStages, STAGE_IDS),
     cultivation: Math.floor(readNumber(data.cultivation, 0, 0, CULTIVATION.layers * CULTIVATION_PHASES.length - 1)),
     perksSeen: readIds(data.perksSeen, CULTIVATION_PERK_IDS),
     loadoutSeen: readLoadoutSeen(data.loadoutSeen),

@@ -8,6 +8,7 @@ import { TAM_MA_GRADES } from '../data/tamMa';
 import { FOUNDATION_PILL_PRICE, HERB_GRADES } from '../data/herbs';
 import { LOCALES } from '../data/locale';
 import { emptyGearBag, GEAR_GRADES, GEAR_IDS, type GearGrade } from '../data/gear';
+import { bodyPoints } from '../engine/systems/BodyTree';
 import { createGear, lootDeal } from '../engine/systems/Gear';
 import { STAGE_IDS, STAGES } from '../data/stages';
 import { isSkinOpen, SKIN_IDS, SKINS } from '../data/skins';
@@ -59,6 +60,18 @@ const giveGear = (grade: GearGrade): Deal => ({
 });
 
 export const TRAINER_ITEMS: readonly TrainerItem[] = [
+  {
+    id: 'body', label: strings.body.tab,
+    describe: (save) => (save ? `${bodyPoints(save)} điểm, ${save.bodyNodes.length} huyệt` : '0'),
+    buttons: [
+      { label: 'Đủ mọi điểm', deal: { apply: (draft) => {
+        draft.bodyStages = ['loi_hau_son', 'stage_1', 'co_dam'];
+        draft.foundation ??= TAM_MA_GRADES[0];
+        draft.milestones = [...new Set([...draft.milestones, ...CHALLENGE_IDS.map((id) => `challenge:${id}` as const)])];
+      } } },
+      { label: 'Gỡ huyệt', deal: { apply: (draft) => { draft.bodyNodes = []; } } },
+    ],
+  },
   {
     id: 'gear', label: strings.gear.origin,
     describe: (save) => `${save?.gear.items.length ?? 0} món`,

@@ -52,6 +52,8 @@ export interface TestSetup extends TestRules {
   hasBoon?: boolean | 'immortal';
   /** Bật hiệu ứng và hào quang của bộ trang bị, không cộng chỉ số và không đụng tới túi trong ô lưu. */
   gearSets?: SetTiers;
+  /** Bật nút lớn và hào quang Vương Thể, không đụng tới ô lưu. */
+  isVuongBody?: true;
   /** Cho mượn Thiên Nghịch Châu để thử bảng lúc ngã xuống. */
   hasPearl?: true;
   /** Đẩy boss thả ra tới giai đoạn này luôn (1 là giai đoạn thứ hai). */
@@ -90,6 +92,7 @@ export interface TestRoomContext {
   travel(destination: Destination): void;
   setTimeScale(value: number): void;
   applyGearSets(tiers: SetTiers): void;
+  applyVuongBody(): void;
 }
 
 /** Quái thả ra xếp theo hình xoắn ốc quanh người chơi, từ gần ra xa. */
@@ -211,6 +214,7 @@ export class TestRoom {
     this.setImmortal(this.setup.isImmortal);
     this.applySkills();
     if (this.setup.gearSets) this.context.applyGearSets(this.setup.gearSets);
+    if (this.setup.isVuongBody) this.context.applyVuongBody();
     // Đặt trước khi thả quái, để chúng ra với đúng tốc độ và sát thương.
     this.context.run.setAnomaly(this.setup.anomaly ?? null);
     for (const group of this.setup.groups) this.place(group);

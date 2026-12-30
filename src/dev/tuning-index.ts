@@ -387,6 +387,8 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Cốt truyện', goal: 'Trang bị: chỉ số từng ô, sức mạnh và giá mỗi phẩm, trần chỉ số', file: 'src/data/gear.ts', symbols: ['SLOT_STATS', 'GEAR_POINT', 'LINE_POINTS', 'GEAR_PRICE', 'lineValue', 'GEAR_CAPS', 'GEAR_SORTS', 'GEAR_FILTERS', 'GEAR_BAG_WARN', 'GEAR_AUTO_GRADES', 'GEAR_SLOTS', 'GEAR_GRADES'], note: 'Chưa đo bằng máy cân bằng. Sửa xong chạy npm run check:gear.' },
   { group: 'Cốt truyện', goal: 'Trang bị: tỉ lệ rơi, bảo hiểm Địa, sức chứa túi, tên bộ và món', file: 'src/data/gear.ts', symbols: ['GEAR_DROP', 'GEAR_BAG_SIZE', 'GEAR_SETS', 'GEAR_IDS', 'setOf', 'slotOf', 'emptyGearBag'] },
   { group: 'Cốt truyện', goal: 'Trang bị: mốc kích hoạt bộ 2 và 4 món', file: 'src/data/gear.ts', symbols: ['SET_BONUS'], note: 'Chưa đo bằng máy cân bằng.' },
+  { group: 'Cốt truyện', goal: 'Cây Thể Tu: huyệt, giá và tác dụng', file: 'src/data/bodyTree.ts', symbols: ['BODY_NODES', 'BODY_NODE_IDS', 'BODY_PERKS', 'BODY_NODE_CRIT'], note: 'Số của từng huyệt nằm trong bodyTree.json.' },
+  { group: 'Cốt truyện', goal: 'Cây Thể Tu: ngưỡng bốn cấp, nút lớn phân thân, điểm nhận được', file: 'src/data/bodyTree.ts', symbols: ['BODY_TIERS', 'BODY_TIER_IDS', 'BODY_DECOY', 'BODY_REWARDS'], note: 'Chưa đo bằng máy cân bằng.' },
   { group: 'Cốt truyện', goal: 'Hào quang kích hoạt bộ: cỡ và màu vòng', file: 'src/data/footRings.ts', symbols: ['GEAR_AURA_RINGS'] },
   { group: 'Cốt truyện', goal: 'Trang bị: ghép phẩm, số món và giá Linh Thạch', file: 'src/data/gear.ts', symbols: ['GEAR_FUSE'] },
   { group: 'Cốt truyện', goal: 'Lực chiến: con số gốc và trọng số chỉ số phụ', file: 'src/data/power.ts', symbols: ['POWER_BASE', 'POWER_UTILITY', 'combatPower'] },

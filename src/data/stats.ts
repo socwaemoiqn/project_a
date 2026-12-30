@@ -49,8 +49,8 @@ export interface StatModifier {
   multiply?: number;
 }
 
-/** Thứ đã cho một dòng chỉ số: tu vi, Thẻ Nghịch Thiên, thẻ Cơ Duyên, mưa của Hoán Vũ, cảnh giới (`cultivation`) Trúc Cơ (`foundation`) hoặc nội tại skin (`skin`), Tế đàn (`altar`), trang bị đang mặc (`gear`). */
-export type StatOrigin = PassiveId | PactId | BoonId | 'rain' | 'cultivation' | 'foundation' | 'skin' | 'altar' | 'gear';
+/** Thứ đã cho một dòng chỉ số: tu vi, Thẻ Nghịch Thiên, thẻ Cơ Duyên, mưa của Hoán Vũ, cảnh giới (`cultivation`) Trúc Cơ (`foundation`) hoặc nội tại skin (`skin`), Tế đàn (`altar`), trang bị đang mặc (`gear`), thân thể Thể Tu (`body`). */
+export type StatOrigin = PassiveId | PactId | BoonId | 'rain' | 'cultivation' | 'foundation' | 'skin' | 'altar' | 'gear' | 'body';
 
 /** Một dòng đang có hiệu lực, kèm nơi nó đến, để bảng chỉ số giải thích được từng con số. */
 export interface ActiveModifier extends StatModifier {

@@ -52,6 +52,8 @@ import { BossBarrierSystem } from '../systems/BossBarrierSystem';
 import { BossSystem } from '../systems/BossSystem';
 import { ChampionSystem } from '../systems/ChampionSystem';
 import { ChestSystem } from '../systems/ChestSystem';
+import { BodySystem } from '../systems/BodySystem';
+import { NO_BODY_PERKS, openBodyDeal, resetBodyDeal } from '../systems/BodyTree';
 import { CloneArts } from '../systems/CloneArts';
 import { CombatSystem, type CombatTarget } from '../systems/CombatSystem';
 import { DifficultySystem } from '../systems/DifficultySystem';
@@ -175,6 +177,7 @@ export class SandboxEngine {
   private readonly boons: BoonSystem;
   private readonly boonAttacks: BoonAttacks;
   private readonly cloneArts: CloneArts;
+  private readonly bodySystem: BodySystem;
   private readonly skills: SkillSystem;
   private readonly fiveElements: FiveElementsSystem;
   private readonly skinSkills: SkinSkillSystem;
@@ -313,6 +316,8 @@ export class SandboxEngine {
       },
       onDash: () => {
         this.actions.dash();
+        // Trong thôn các hệ thống của ván không chạy, phân thân sẽ đứng kẹt lại.
+        if (this.run.phase !== 'VILLAGE') this.bodySystem.dash();
         this.run.noteDash();
       },
       onFootstep: (foot) => this.actions.footstep(foot),
@@ -533,6 +538,7 @@ export class SandboxEngine {
       conduct: (x, z, radius) => this.hazards.conduct(x, z, radius),
       isFiveElements: () => this.fiveElements.isActive,
     });
+    this.bodySystem = new BodySystem({ player, spawner: this.spawner, combat: this.combat, vfx, stats, playSound: (name) => audio.play(name), shake });
     this.actions = new PlayerActions({
       isFiveElements: () => this.fiveElements.isActive,
       skinSkills: this.skinSkills,
@@ -571,7 +577,7 @@ export class SandboxEngine {
     this.systems = [
       // Đứng đầu: về đầu ván thì điểm thẻ phải về 0 trước khi `SpawnSystem` chốt lại độ khó.
       this.boons, this.barrier, this.spawner, this.duel, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.mimicArts, this.serpent, frenzy, this.tribulation, this.bullets, this.moveEffects, this.venomPools, this.bossSwords, trenches, this.combat, new AfflictionSystem(enemies, this.combat), this.setBonus, this.actions, this.boonAttacks,
-      this.skills, this.fiveElements, this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.spells, this.cloneArts, this.environment, this.hazards, this.pickups, this.items, this.chests, this.encounters, this.pearl,
+      this.skills, this.fiveElements, this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.spells, this.cloneArts, this.bodySystem, this.environment, this.hazards, this.pickups, this.items, this.chests, this.encounters, this.pearl,
     ];
     this.mist = new AnomalyMist(player.position);
     // Đạn và phi kiếm của địch là hình đặc, phải thấy rõ trong sương.
@@ -634,6 +640,10 @@ export class SandboxEngine {
     this.testRoom = import.meta.env.DEV
       ? new TestRoom({
         applyGearSets: (tiers) => this.applyGearSets(tiers),
+        applyVuongBody: () => {
+          this.player.body = { ...NO_BODY_PERKS, isDecoy: true };
+          this.player.rig.setBodyAura(true);
+        },
         bus, events, player, enemies, arena, difficulty, upgrades,
         boons: this.boons,
         encounters: this.encounters,
@@ -724,6 +734,8 @@ export class SandboxEngine {
       bus.on('cmd:gear-unequip', ({ slot }) => this.run.changeGear(() => unequipDeal(slot))),
       bus.on('cmd:gear-lock', ({ uid }) => this.run.changeGear(() => lockDeal(uid))),
       bus.on('cmd:gear-sell', ({ uid }) => this.run.changeGear((bag) => sellDeal(bag, uid))),
+      bus.on('cmd:body-open', ({ node }) => this.run.changeBody(openBodyDeal(node))),
+      bus.on('cmd:body-reset', () => this.run.changeBody(resetBodyDeal())),
       bus.on('cmd:gear-fuse', ({ uids }) => this.run.fuseGear(uids)),
       bus.on('cmd:gear-swap', ({ take, sell }) => this.run.swapGear(take, sell)),
       bus.on('cmd:dialogue-end', () => this.story.endDialogue()),
@@ -1170,7 +1182,7 @@ export class SandboxEngine {
 
     this.scene.add(
       this.arena.group, this.environment.group, this.hazards.group, this.village.group, this.barrier.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
-      this.fiveElements.object, this.skinSkills.object, this.skills.object, this.sword.group, this.sword.aimLane.mesh, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.spells.group, this.mimicArts.group, this.bullets.mesh, this.moveEffects.group, this.venomPools.mesh, this.bossSwords.group, this.trenches.group, this.pickups.group, this.boonAttacks.group, this.cloneArts.group, this.items.group, this.chests.mesh, this.encounters.group, this.numbers.mesh, this.serpent.group, this.mist.mesh,
+      this.fiveElements.object, this.skinSkills.object, this.skills.object, this.sword.group, this.sword.aimLane.mesh, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.spells.group, this.mimicArts.group, this.bullets.mesh, this.moveEffects.group, this.venomPools.mesh, this.bossSwords.group, this.trenches.group, this.pickups.group, this.boonAttacks.group, this.cloneArts.group, this.bodySystem.group, this.items.group, this.chests.mesh, this.encounters.group, this.numbers.mesh, this.serpent.group, this.mist.mesh,
     );
     this.updateCamera(1);
   }
@@ -1216,6 +1228,7 @@ export class SandboxEngine {
       this.vfx.setBossWarning(this.settings.bossWarning);
       this.requestRender(); // Đang tạm dừng thì vẫn thấy ngay vùng đang hiện đổi kiểu.
     }
+    this.run.refreshBodyAura();
     if (this.settings.villageTime !== villageTime) this.refreshNight();
     if (this.settings.graphics !== graphics) {
       this.applyGraphics();
@@ -1365,8 +1378,8 @@ export class SandboxEngine {
       specialCooldowns: this.specialCooldowns,
       specialCooldownRatios: this.specialCooldownRatios,
       dashCooldown: this.player.dashCooldown,
-      dashCooldownRatio: this.player.dashCooldown / DASH.cooldown,
-      dashCost: this.player.perks.dashCost,
+      dashCooldownRatio: this.player.dashCooldown / (DASH.cooldown * (1 - this.player.body.dashCooldown)),
+      dashCost: this.player.dashCost,
       skillCooldowns: this.skillCooldowns,
       guard: this.player.guardRatio,
       isGuardBroken: this.player.isGuardBroken,
