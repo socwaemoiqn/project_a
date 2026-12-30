@@ -26,8 +26,8 @@ export function setPower(tiers: SetTiers): number {
 
 /** Căn của (sức đánh × sức chịu), nhân phần chỉ số phụ, cộng điểm kích hoạt bộ. Hệ số nhân gốc 1, phần trăm gốc 0, như `StatSheet.values`. */
 export function combatPower(values: Readonly<Record<StatId, number>>, tiers?: SetTiers): number {
-  const { damage, finalAmp, critChance, critDamage, cooldown, maxHp, dodge, finalReduce } = values;
-  const offense = (damage * (1 + finalAmp) * (1 + critChance * (critDamage - 1))) / cooldown;
+  const { damage, finalAmp, critChance, critDamage, cooldown, maxHp, dodge, finalReduce, accuracy } = values;
+  const offense = (damage * (1 + finalAmp) * (1 + critChance * (critDamage - 1)) * (1 + accuracy)) / cooldown;
   const defence = maxHp / ((1 - dodge) * (1 - finalReduce));
   let utility = 1;
   for (const [stat, weight] of Object.entries(POWER_UTILITY) as [StatId, number][]) {

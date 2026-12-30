@@ -1195,6 +1195,8 @@ export class RunFlow {
     const usedPearl = this.hasUsedPearl;
     const hadPearl = this.hasPearl;
     // Hỏi trước khi `recordRun` và `reach` ghi lần thắng này.
+    // Cả áp chế Chương 1 cũng theo mốc trước ván: lần đầu thắng rồng không bị giảm Linh Thạch.
+    const carried = this.stones;
     const before = saves.loadSlot(saves.activeSlot);
     const isFirstWin = isVictory && this.isCounted && !this.milestones.includes(`stage:${stage}`)
       && !Object.values(before?.records[stage] ?? {}).some(({ wins }) => wins > 0);
@@ -1206,7 +1208,7 @@ export class RunFlow {
     const tamMaBest = isVictory && this.tribulating && !isAssisted
       ? saves.recordTamMa(saves.activeSlot, tamMaGrade(this.context.duelHits()))
       : null;
-    const earned = Math.round(this.stones * (isVictory ? STONES.victory : 1));
+    const earned = Math.round(carried * (isVictory ? STONES.victory : 1));
     // Linh dược chỉ rơi từ Cửu U Yêu Vương (`HERBS.stage`). Bốc cấp ngay ở đây và ghi cùng lần với Linh Thạch, nên tải lại trang không bốc lại được.
     const herb = isVictory && stage === HERBS.stage && this.isCounted && (!usedPearl || Math.random() < PEARL.price.drops) ? rollHerb(Math.random()) : null;
     if (earned > 0 || herb) saves.transact(saves.activeSlot, { gain: { stones: earned, herbs: herb ? { [herb]: 1 } : undefined } });

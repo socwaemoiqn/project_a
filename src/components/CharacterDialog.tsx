@@ -34,7 +34,7 @@ import { useBreakthrough } from './useBreakthrough';
 import { FoundationDais } from './FoundationDais';
 import { FoundationPanel } from './FoundationPanel';
 import { foundationLabel } from './FoundationStats';
-import { foundationPhase, type FoundationGrade } from '../data/foundation';
+import { FOUNDATION_GRADES, foundationPhase, type FoundationGrade } from '../data/foundation';
 
 export type CharacterTab = 'stats' | 'gear' | 'skins' | 'challenges' | 'cultivation';
 
@@ -56,6 +56,8 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
   const [tab, setTab] = useState(initialTab);
   /** Lối tu đang xem trong trang Tu luyện. */
   const [path, setPath] = useState<'realm' | 'body' | 'arts' | 'heart'>('realm');
+  /** Cảnh giới đang xem ở lối Cảnh giới. Null là theo ô lưu: đã đột phá thì xem Trúc Cơ. */
+  const [viewedRealm, setViewedRealm] = useState<'qi' | 'foundation' | null>(null);
   const [progress, setProgress] = useState<EngineEvents['progress:change'] | null>(null);
   const { cultivation, raise, clearRaise } = useBreakthrough(bus);
   const [preset, setPreset] = useState<PresetId>(DEFAULT_PRESET);
@@ -84,6 +86,12 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
   const skin = viewed ?? preset;
   const next = cultivation?.next ?? null;
   const shown = picked ?? next?.layer ?? cultivation?.layer ?? 1;
+  const realmView = viewedRealm ?? (save?.foundation ? 'foundation' : 'qi');
+  const isRealmPath = tab === 'cultivation' && path === 'realm';
+  const viewRealm = (id: 'qi' | 'foundation'): void => {
+    clearRaise();
+    setViewedRealm(id);
+  };
 
   const cultivate = (): void => {
     setPicked(null);
@@ -102,6 +110,10 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
     body.current?.focus(); // Nút vừa bấm sắp biến mất.
     openTab(target);
   };
+  const jumpRealm = (target: 'qi' | 'foundation'): void => {
+    body.current?.focus(); // Nút vừa bấm sắp biến mất.
+    viewRealm(target);
+  };
   const wear = (target: PresetId): void => {
     body.current?.focus(); // Nút vừa bấm chuyển sang khoá.
     bus.emit('cmd:preset', { preset: target });
@@ -110,7 +122,7 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
   const steer = (event: KeyboardEvent<HTMLDivElement>): void => {
     // Hàng tab con tự lo phím mũi tên của nó.
     if ((event.target as HTMLElement).getAttribute('role') === 'tab') return;
-    if (tab === 'cultivation' && path !== 'realm') return;
+    if (tab === 'cultivation' && (path !== 'realm' || realmView !== 'qi')) return;
     if (event.key === 'Enter' && event.target === event.currentTarget && !event.repeat) {
       event.preventDefault();
       if (tab === 'cultivation' && next && cultivation && shown === next.layer && cultivation.stones >= next.cost) cultivate();
@@ -163,12 +175,12 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
       <div ref={body} id={PANEL_ID} className="stage-body character-panel" role="tabpanel" data-tab={tab} data-path={tab === 'cultivation' ? path : undefined} tabIndex={-1} onKeyDown={steer}>
         <div className="world-map" onPointerMove={(event) => shiftWithPointer(layers.current, event)}>
           <div ref={layers} className="world-layers">
-            {tab === 'cultivation' && path === 'realm' && save?.foundation
-              ? <FoundationDais strings={strings} grade={save.foundation} step={save.foundationStep} />
+            {isRealmPath && save && realmView === 'foundation'
+              ? <FoundationDais strings={strings} grade={save.foundation ?? FOUNDATION_GRADES[0]} step={save.foundationStep} isLocked={!save.foundation} />
               : (
                 <div className="realm-world">
                   <img src={CHARACTER_SCREEN.art} alt="" draggable={false} />
-                  {tab === 'cultivation' && path === 'realm' && cultivation && !save?.foundation && <RealmRoute strings={strings} state={cultivation} shown={shown} raise={raise} sheet={character.spriteSheet} onShow={pick} />}
+                  {isRealmPath && cultivation && <RealmRoute strings={strings} state={cultivation} shown={shown} raise={raise} sheet={character.spriteSheet} onShow={pick} />}
                 </div>
               )}
           </div>
@@ -185,6 +197,14 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
               ]}
               active={path} label={strings.cultivation} panelId={PANEL_ID} onChange={(id) => { clearRaise(); setPath(id); }}
             />
+            {path === 'realm' && (
+              <div className="realm-switch">
+                <Tabs
+                  tabs={[{ id: 'qi', label: strings.realm }, { id: 'foundation', label: `${save?.foundation ? '' : '🔒 '}${strings.foundation.realm}` }]}
+                  active={realmView} label={strings.body.realmTab} panelId={PANEL_ID} onChange={viewRealm}
+                />
+              </div>
+            )}
           </div>
         )}
         {tab === 'cultivation' && (path === 'arts' || path === 'heart') && (
@@ -193,9 +213,9 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
             <p>{strings.body.lockedPaths[path].note}</p>
           </div>
         )}
-        {tab === 'cultivation' && path === 'realm' && save?.foundation && <FoundationPanel strings={strings} save={save} onTrain={() => bus.emit('cmd:foundation-train', {})} />}
-        {tab === 'cultivation' && path === 'realm' && cultivation && !save?.foundation && <CultivationPanel strings={strings} state={cultivation} shown={shown} raise={raise} onRaise={cultivate} hasPearl={hasPearl} />}
-        {tab === 'cultivation' && path === 'realm' && cultivation && <BreakthroughBanner strings={strings} raise={raise} steps={cultivation.steps} />}
+        {isRealmPath && save && realmView === 'foundation' && <FoundationPanel strings={strings} save={save} onTrain={() => bus.emit('cmd:foundation-train', {})} />}
+        {isRealmPath && cultivation && realmView === 'qi' && <CultivationPanel strings={strings} state={cultivation} shown={shown} raise={raise} onRaise={cultivate} hasPearl={hasPearl} onNextRealm={() => jumpRealm('foundation')} />}
+        {isRealmPath && cultivation && realmView === 'qi' && <BreakthroughBanner strings={strings} raise={raise} steps={cultivation.steps} />}
         {tab === 'stats' && progress && <CharacterSheet strings={strings} character={character} progress={progress} realm={<>{realm}{bodyTitle}</>} shown={stat} onShow={setStat} onCultivate={() => jumpTo('cultivation')} onChangeSkin={() => jumpTo('skins')} sets={save ? setTiers(save.gear) : undefined} />}
         {tab === 'gear' && <GearSheet bus={bus} strings={strings} character={character} save={save} values={progress?.stats.values ?? null} shown={slot} onShow={setSlot} />}
         {tab === 'cultivation' && path === 'body' && <BodyTreePanel bus={bus} strings={strings} save={save} />}

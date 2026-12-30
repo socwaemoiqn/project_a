@@ -146,7 +146,7 @@ Thay cho các con số điểm, trần 14%/20% và hệ số bậc ở các mụ
 
 - Điểm mỗi dòng: Phàm 5–15, Linh 15–25, Địa 25–35, Thiên 35–50. Đồ đã lưu được nhân theo.
 - Trần phần món trên mỗi chỉ số: sát thương, máu, sát thương chí mạng, hồi máu 40%; tỉ lệ chí mạng 25%; hồi chiêu 20%; né, thu nhỏ cuối, khuếch đại cuối 15%; tốc chạy 28%, tầm hút 40%, kháng và giảm thời gian bất lợi 35%, hồi linh lực 30%. Mốc bộ giữ nguyên, cộng ngoài trần.
-- Máu và sát thương quái bậc Thường: Khảo hạch, Ngoại môn +10%; Lối vào hậu sơn, Hậu sơn +15%; Khe Linh Mạch, Cổ Đàm +20%. Khó ×1,8, Hiểm ×2,5.
+- Máu và sát thương quái bậc Thường: Khảo hạch, Ngoại môn +10%; Lối vào hậu sơn, Hậu sơn +15%; Khe Linh Mạch, Cổ Đàm +20%. Khó ×1,8, Hiểm ×2,5 (từ 0.182.0 là ×1,5 và ×2).
 - Lực chiến đề xuất Thường theo thứ tự ải: 1000, 1000, 1200, 1300, 1500, 1600, 1800, 1900. Khó ×1,5, Hiểm ×2.
 - Túi đầy: tự ghép ba món Phàm hoặc Linh cùng ô cùng phẩm (không đang mặc, không khoá), trả giá ghép như thường. Không ghép được thì món chờ Phàm, Linh tự bán; Địa, Thiên được giữ chờ chỗ. Từ 50/60 món thì báo túi gần đầy.
 - Hồi chiêu có sàn 40% thời gian gốc.

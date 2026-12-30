@@ -24,13 +24,14 @@ const MOTES = Array.from({ length: 28 }, (_, index) => ({
   '--size': `${3 + (index % 4)}px`,
 }) as CSSProperties);
 
-export function FoundationDais({ strings, grade, step }: { strings: Strings; grade: FoundationGrade; step: number }) {
+/** `isLocked`: chưa đột phá, chỉ xem trước nên mọi tầng đài đều mờ. */
+export function FoundationDais({ strings, grade, step, isLocked = false }: { strings: Strings; grade: FoundationGrade; step: number; isLocked?: boolean }) {
   // Số bậc lúc mở bảng. Tầng nào đắp sau đó thì có hiệu ứng hạ xuống.
   const [opened] = useState(step);
   const { steps, perPhase } = FOUNDATION_TRAINING;
   const fresh = step > opened ? step - 1 : null;
   const seat = Math.max(0, step - 1);
-  const current = foundationPhase(step);
+  const current = isLocked ? null : foundationPhase(step);
   return (
     <div className="dao-dai" style={gradeProps(foundationRank(grade)).style} data-done={step >= steps || undefined}>
       <img className="dao-sky" src={art('bg')} alt="" draggable={false} />
@@ -42,7 +43,7 @@ export function FoundationDais({ strings, grade, step }: { strings: Strings; gra
           {Array.from({ length: steps }, (_, tier) => (
             <img
               key={tier} className="dao-tier" src={art(`tier_${tier + 1}`)} alt="" draggable={false} style={{ '--i': tier } as CSSProperties}
-              data-state={tier < step ? 'built' : tier === step ? 'next' : 'locked'} data-fresh={tier === fresh || undefined}
+              data-state={tier < step ? 'built' : tier === step && !isLocked ? 'next' : 'locked'} data-fresh={tier === fresh || undefined}
             />
           ))}
           <div className="dao-self" style={{ top: `${topOf(seat)}%` }}>

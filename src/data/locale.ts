@@ -79,7 +79,7 @@ export interface Strings {
   /** Trận Tâm ma. `noteRecorded` dùng khi trận đi từ cảnh độ kiếp, `best` là nhãn của phẩm cao nhất đã đạt. */
   foundation: {
     /** Tên bậc tu Trúc Cơ và chữ của `FoundationPanel`. */
-    eyebrow: string; step: string; stepsTitle: string; stepsBonus: string; stepsNone: string; core: string; stepsNext: string; stepsDone: string;
+    eyebrow: string; step: string; stepsTitle: string; stepsBonus: string; stepsNone: string; core: string; locked: string; lockedButton: string; view: string; stepsNext: string; stepsDone: string;
     realm: string; seclusion: string; riteTab: string; breakTab: string;
     /** `{grade}` là tên phẩm. */
     name: string;
@@ -707,7 +707,7 @@ const vi: Strings = {
   usePortal: 'Chọn Ải',
   usePearl: 'Tu luyện',
   foundation: {
-    eyebrow: 'Trúc Cơ · {grade}', step: '{phase} tầng {layer}', stepsTitle: 'Tu luyện Trúc Cơ', stepsBonus: 'Đang được cộng', core: 'Kết Đan', stepsNone: 'Chưa tu bậc nào.', stepsNext: 'Bậc kế cộng thêm', stepsDone: 'Đã viên mãn Trúc Cơ',
+    eyebrow: 'Trúc Cơ · {grade}', step: '{phase} tầng {layer}', stepsTitle: 'Tu luyện Trúc Cơ', stepsBonus: 'Đang được cộng', core: 'Kết Đan', locked: 'Chưa đột phá. Chỉ xem trước, chưa tu được.', lockedButton: 'Cần đột phá Trúc Cơ', view: 'Xem cảnh giới Trúc Cơ', stepsNone: 'Chưa tu bậc nào.', stepsNext: 'Bậc kế cộng thêm', stepsDone: 'Đã viên mãn Trúc Cơ',
     realm: 'Trúc Cơ', seclusion: 'Bế quan', riteTab: 'Độ kiếp', breakTab: 'Đột phá', name: 'Trúc Cơ {grade}',
     titles: { pham: '', nhan: 'Nhân Đạo Chân Tu', dia: 'Địa Đạo Chân Nhân', thien: 'Thiên Đạo Chi Tử' }, noTitle: 'Không có danh hiệu',
     stats: { damage: 'Sát thương', maxHp: 'Máu tối đa', spirit: 'Hồi linh lực', moveSpeed: 'Tốc độ chạy', cooldown: 'Thời gian hồi', recovery: 'Giải bất lợi', rerolls: 'Lượt đổi thẻ', critChance: 'Tỉ lệ chí mạng', finalAmp: 'Sát thương cuối', dodge: 'Né tránh', finalReduce: 'Giảm thương cuối' },
@@ -878,7 +878,7 @@ const vi: Strings = {
     normalEffects: 'Độ khó gốc của ải.', effects: 'Máu, sát thương quái ×{power} · tốc chạy +{speed}% · Linh Thạch ×{stones} · tinh anh +{champions} · XP +{xp}% · trần cấp +{levels}', decimal: ',',
     locked: { normal: '', hard: 'Thắng ải ở bậc Thường để mở', perilous: 'Thắng ải ở bậc Khó để mở' },
     recordsNote: 'Kỷ lục và thưởng thắng lần đầu chỉ tính ở bậc Thường.', opened: 'Đã mở bậc {tier} của ải này',
-    wiki: 'Mỗi ải có ba bậc: Thường, Khó (quái máu và sát thương ×1,8, chạy nhanh hơn 5%, Linh Thạch ×1,25, thêm 1 tinh anh, XP +15%, trần cấp +3) và Hiểm (×2,5, chạy nhanh hơn 10%, Linh Thạch ×1,5, thêm 2 tinh anh, XP +30%, trần cấp +5). Thắng Thường thì mở Khó của ải đó, thắng Khó thì mở Hiểm. Riêng các ải 5 phút thì Khó đánh 6 phút (trần cấp 18), Hiểm đánh 7 phút (trần cấp 21). Mỗi bậc có ba sao riêng. Cốt truyện chỉ cần bậc Thường.',
+    wiki: 'Mỗi ải có ba bậc: Thường, Khó (quái máu và sát thương ×1,5, chạy nhanh hơn 5%, Linh Thạch ×1,25, thêm 1 tinh anh, XP +15%, trần cấp +3) và Hiểm (×2, chạy nhanh hơn 10%, Linh Thạch ×1,5, thêm 2 tinh anh, XP +30%, trần cấp +5). Thắng Thường thì mở Khó của ải đó, thắng Khó thì mở Hiểm. Riêng các ải 5 phút thì Khó đánh 6 phút (trần cấp 18), Hiểm đánh 7 phút (trần cấp 21). Mỗi bậc có ba sao riêng. Cốt truyện chỉ cần bậc Thường.',
   },
   loot: 'Chiến lợi phẩm', achievements: 'Thành tựu & Mở khóa', stonesHow: 'Dùng để tu luyện và mua đồ ở Thương Các.',
   pearl: {
@@ -1483,7 +1483,7 @@ const en: Strings = {
   usePortal: 'Choose stage',
   usePearl: 'Cultivate',
   foundation: {
-    eyebrow: 'Foundation · {grade}', step: '{phase} layer {layer}', stepsTitle: 'Foundation cultivation', stepsBonus: 'Current bonus', core: 'Golden Core', stepsNone: 'No step taken yet.', stepsNext: 'Next step adds', stepsDone: 'Foundation complete',
+    eyebrow: 'Foundation · {grade}', step: '{phase} layer {layer}', stepsTitle: 'Foundation cultivation', stepsBonus: 'Current bonus', core: 'Golden Core', locked: 'Not broken through yet. Preview only.', lockedButton: 'Break through to Foundation first', view: 'View Foundation realm', stepsNone: 'No step taken yet.', stepsNext: 'Next step adds', stepsDone: 'Foundation complete',
     realm: 'Foundation', seclusion: 'Seclusion', riteTab: 'Tribulation', breakTab: 'Breakthrough', name: '{grade} Foundation',
     titles: { pham: '', nhan: 'True Cultivator of Man', dia: 'True Master of Earth', thien: 'Child of Heaven' }, noTitle: 'No title',
     stats: { damage: 'Damage', maxHp: 'Max HP', spirit: 'Spirit regen', moveSpeed: 'Move speed', cooldown: 'Cooldown', recovery: 'Ailment recovery', rerolls: 'Card rerolls', critChance: 'Crit chance', finalAmp: 'Final damage', dodge: 'Dodge', finalReduce: 'Final reduction' },
@@ -1654,7 +1654,7 @@ const en: Strings = {
     normalEffects: 'The stage as designed.', effects: 'Demon HP, damage ×{power} · speed +{speed}% · Spirit Stones ×{stones} · champions +{champions} · XP +{xp}% · level cap +{levels}', decimal: '.',
     locked: { normal: '', hard: 'Win the stage on Normal to open', perilous: 'Win the stage on Hard to open' },
     recordsNote: 'Records and first-win rewards count on Normal only.', opened: '{tier} is now open for this stage',
-    wiki: 'Every stage has three tiers: Normal, Hard (demon HP and damage ×1.8, 5% faster, Spirit Stones ×1.25, 1 extra champion, +15% XP, level cap +3) and Perilous (×2.5, 10% faster, Spirit Stones ×1.5, 2 extra champions, +30% XP, level cap +5). Winning Normal opens Hard for that stage, winning Hard opens Perilous. The 5-minute stages last 6 minutes on Hard (level cap 18) and 7 minutes on Perilous (level cap 21). Each tier has its own three stars. The story only needs Normal.',
+    wiki: 'Every stage has three tiers: Normal, Hard (demon HP and damage ×1.5, 5% faster, Spirit Stones ×1.25, 1 extra champion, +15% XP, level cap +3) and Perilous (×2, 10% faster, Spirit Stones ×1.5, 2 extra champions, +30% XP, level cap +5). Winning Normal opens Hard for that stage, winning Hard opens Perilous. The 5-minute stages last 6 minutes on Hard (level cap 18) and 7 minutes on Perilous (level cap 21). Each tier has its own three stars. The story only needs Normal.',
   },
   loot: 'Loot', achievements: 'Achievements & Unlocks', stonesHow: 'Used to cultivate and to buy goods at the shop.',
   pearl: {

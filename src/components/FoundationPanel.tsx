@@ -25,26 +25,33 @@ export function FoundationPanel({ strings, save, onTrain }: { strings: Strings; 
   useEffect(() => {
     const box = list.current;
     const row = box?.querySelector<HTMLElement>('[data-next]') ?? box?.querySelector<HTMLElement>('li:last-child');
-    if (!box || !row) return;
+    if (!box || !row || !grade) return; // Đang xem trước thì để danh sách ở đầu.
     box.scrollTo({ top: row.offsetTop - (box.clientHeight - row.offsetHeight) / 2, behavior: opened.current ? 'smooth' : 'instant' });
     opened.current = true;
   }, [step]);
-  if (!grade) return null;
+  // Chưa đột phá thì chỉ xem trước: tên cảnh giới, điều kiện, chỉ số và giá từng bậc.
+  const isLocked = !grade;
   const { steps, bonus } = FOUNDATION_TRAINING;
   const stats = Object.entries(bonus) as [StatId, number][];
   const percent = (value: number): string => `+${Math.round(value * 1000) / 10}%`;
-  const title = strings.foundation.titles[grade] || gradeName(grade, strings);
+  const title = grade ? strings.foundation.titles[grade] || gradeName(grade, strings) : strings.foundation.realm;
   const isDone = step >= steps;
   const missing = isDone ? 0 : trainingCost(step) - stones;
-  const label = isDone ? strings.foundation.stepsDone : missing > 0 ? strings.stonesMissing.replace('{count}', formatNumber(missing, strings)) : null;
+  const label = isLocked ? strings.foundation.lockedButton : isDone ? strings.foundation.stepsDone : missing > 0 ? strings.stonesMissing.replace('{count}', formatNumber(missing, strings)) : null;
   return (
-    <aside className="stage-panel cultivation dao-panel" aria-label={strings.foundation.stepsTitle}>
+    <aside className="stage-panel cultivation dao-panel" aria-label={strings.foundation.stepsTitle} data-locked={isLocked || undefined}>
       <div className="stage-info">
         <h2 key={step} aria-live="polite">
-          <span>{strings.foundation.eyebrow.replace('{grade}', strings.duel.grades[grade])}</span>
+          <span>{grade ? strings.foundation.eyebrow.replace('{grade}', strings.duel.grades[grade]) : strings.nextRealmLine}</span>
           {title}
-          <small>{step > 0 ? stepName(step - 1, strings) : strings.foundation.stepsNone}</small>
+          <small>{isLocked ? strings.foundation.locked : step > 0 ? stepName(step - 1, strings) : strings.foundation.stepsNone}</small>
         </h2>
+        {isLocked && (
+          <section>
+            <h3>{strings.nextRealmNeeds}</h3>
+            <ul className="realm-steps">{strings.nextRealmList.map((need) => <li key={need}><u aria-hidden="true" /><span>{need}</span></li>)}</ul>
+          </section>
+        )}
         <section>
           <h3>{step > 0 ? strings.foundation.stepsBonus : strings.foundation.stepsNext}</h3>
           <dl className="foundation-stats">
@@ -57,11 +64,11 @@ export function FoundationPanel({ strings, save, onTrain }: { strings: Strings; 
           <h3>{strings.foundation.stepsTitle}</h3>
           <ul ref={list} className="realm-steps">
             {Array.from({ length: steps }, (_, row) => (
-              <li key={row} data-reached={row < step || undefined} data-next={row === step || undefined}>
+              <li key={row} data-reached={row < step || undefined} data-next={(row === step && !isLocked) || undefined}>
                 <u aria-hidden="true" />
                 <span>{stepName(row, strings)}</span>
                 <i>{row < step ? '✓' : <>{formatNumber(trainingCost(row), strings)} <StoneIcon /></>}</i>
-                {row === step && <p>{stats.map(([stat, add]) => <b key={stat}>{percent(add)} {strings.passiveStats[stat]}</b>)}</p>}
+                {row === step && !isLocked && <p>{stats.map(([stat, add]) => <b key={stat}>{percent(add)} {strings.passiveStats[stat]}</b>)}</p>}
               </li>
             ))}
           </ul>

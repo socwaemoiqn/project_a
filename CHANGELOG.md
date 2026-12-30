@@ -4,6 +4,13 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.182.0 - 2026-12-31 01:17 - Xem trước mọi cảnh giới, Khó và Hiểm nhẹ hơn
+
+- [Tính năng] Trang Cảnh giới chuyển được giữa Ngưng Khí và Trúc Cơ; cảnh giới chưa đạt thì chỉ xem trước.
+- [Cân bằng] Máu và sát thương quái bậc Khó còn ×1,5 (trước ×1,8), bậc Hiểm còn ×2 (trước ×2,5).
+- [Sửa lỗi] Lần đầu thắng Linh Mạch Cổ Đàm không còn bị giảm Linh Thạch khi đã Trúc Cơ.
+- [Sửa lỗi] Chính xác được tính vào lực chiến.
+
 ## 0.181.4 - 2026-12-31 01:00 - Tách dòng chính và dòng phụ của trang bị
 
 - [Giao diện] Thẻ món đồ tách Dòng chính (khung vàng, số to) khỏi Dòng phụ.

@@ -2581,7 +2581,7 @@ test('bậc độ khó: chỉ mở theo thứ tự, Khó nhân máu và Linh Th�
   assert.equal(await page.locator('.stage-bar .tier-badge').count(), 0);
   await enter('hard');
   assert.equal(await page.locator('.stage-bar .tier-badge').textContent(), 'Bậc Khó');
-  assert.ok(Math.abs(await bossHp() - base * 1.8) < 0.01);
+  assert.ok(Math.abs(await bossHp() - base * 1.5) < 0.01);
   assert.ok(Math.abs(await speed() - pace * 1.05) < 0.001);
   const hard = await levels();
   assert.equal(hard.max, 18);
@@ -2599,7 +2599,7 @@ test('bậc độ khó: chỉ mở theo thứ tự, Khó nhân máu và Linh Th�
   assert.ok(data.tierStars.hard.rung_thon >= 1);
   assert.equal(data.records.rung_thon.phamNhan.wins, wins);
   await enter('perilous');
-  assert.ok(Math.abs(await bossHp() - base * 2.5) < 0.01);
+  assert.ok(Math.abs(await bossHp() - base * 2) < 0.01);
   assert.ok(Math.abs(await speed() - pace * 1.1) < 0.001);
   assert.equal((await levels()).max, 21);
   assert.equal(await page.evaluate(() => engine.difficulty.durationMinutes), 7);

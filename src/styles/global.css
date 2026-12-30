@@ -9791,6 +9791,11 @@ li.battle-slot:not([data-skill]) {
 
 /* Tab con của trang Tu luyện: Cảnh giới, Thể Tu, và hai lối chưa mở. */
 .cultivation-paths { position: absolute; top: 76px; left: clamp(12px, 2vw, 32px); z-index: 3; width: min(520px, 100% - var(--panel)); }
+.realm-switch { width: min(260px, 100%); margin-top: 6px; }
+.realm-switch .tabs button { padding-block: 2px; font-size: 14px; }
+/* Xem trước cảnh giới chưa đạt: không có bậc kế để canh, cả khung cuộn chung một lần. */
+.dao-panel[data-locked] .stage-info > .foundation-ladder { flex: none; }
+.dao-panel[data-locked] .foundation-ladder .realm-steps { flex: none; }
 .path-locked { position: absolute; top: 45%; left: 0; right: var(--panel); z-index: 1; text-align: center; }
 .path-locked b { font-size: 28px; color: var(--accent); }
 .path-locked p { color: var(--muted); }
