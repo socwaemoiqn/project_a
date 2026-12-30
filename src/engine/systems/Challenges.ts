@@ -2,7 +2,11 @@
  * @file Luật của thử thách: thử thách nào đã đạt (suy từ ô lưu, hoặc từ trận vừa thắng) và giao dịch trao thưởng đúng một lần.
  * `RunFlow` gọi `claimChallenges` lúc mở ô lưu, cuối trận và sau đột phá. Dữ liệu ở src/data/challenges.ts; tiền đi qua `SaveStore.transact`.
  */
-import { CHALLENGE_FIRST_STAGE, CHALLENGE_IDS, CHALLENGES, type ChallengeId } from '../../data/challenges';
+import type { AnomalyId } from '../../data/anomalies';
+import { CHALLENGE_FIRST_STAGE, CHALLENGE_IDS, CHALLENGES, type ChallengeId, type TallyId } from '../../data/challenges';
+import { isVuongBody } from './BodyTree';
+import { LAST_STEP } from './Cultivation';
+import { setTiers } from './Gear';
 import { STAGE_IDS, STAGES, type StageId } from '../../data/stages';
 import { tamMaMaxHits } from '../../data/tamMa';
 import type { StageTier } from '../../data/tiers';
@@ -18,6 +22,12 @@ export interface ChallengeRun {
   hits: number;
   /** Số kỹ năng thường mang vào trận. */
   skills: number;
+  kills: number;
+  /** Số giây từ lúc boss ra tới lúc hạ, null nếu ải không có boss. */
+  bossSeconds: number | null;
+  pacts: number;
+  anomaly: AnomalyId | null;
+  hasFiveElements: boolean;
 }
 
 /** Các ải thật, theo thứ tự truyện. */
@@ -34,7 +44,30 @@ function isMet(id: ChallengeId, save: Readonly<SaveData>, run: ChallengeRun | nu
   const { goal } = CHALLENGES[id];
   switch (goal.kind) {
     case 'run':
-      return run !== null && CHALLENGE_STAGES.indexOf(run.stage) >= CHALLENGE_STAGES.indexOf(CHALLENGE_FIRST_STAGE) && run[goal.limit] <= goal.max;
+      return run !== null && CHALLENGE_STAGES.indexOf(run.stage) >= CHALLENGE_STAGES.indexOf(CHALLENGE_FIRST_STAGE)
+        && run[goal.limit] <= goal.max && (!goal.hasBoss || run.bossSeconds !== null) && (!goal.stage || run.stage === goal.stage);
+    case 'kills':
+      return run !== null && run.kills >= goal.min;
+    case 'bossTime':
+      return run !== null && run.bossSeconds !== null && goal.stages.includes(run.stage) && run.bossSeconds <= goal.max;
+    case 'pacts':
+      return run !== null && run.pacts >= goal.min;
+    case 'anomaly':
+      return run !== null && run.anomaly === goal.id;
+    case 'fiveElements':
+      return run !== null && run.hasFiveElements;
+    case 'cultivation':
+      return save.cultivation >= LAST_STEP;
+    case 'vuongBody':
+      return isVuongBody(save.bodyNodes);
+    case 'gearSet':
+      return Object.values(setTiers(save.gear)).some((pieces) => pieces >= goal.pieces);
+    case 'gearGrade':
+      return save.gear.items.some(({ grade }) => grade === goal.grade);
+    case 'tally':
+      return save.tally[goal.stat] >= goal.min;
+    case 'allTier':
+      return CHALLENGE_STAGES.every((stage) => isClearedPerilous(save, stage));
     case 'tier': {
       if (run && run.tier === goal.tier && (!goal.stage || run.stage === goal.stage)) return true;
       return (goal.stage ? [goal.stage] : CHALLENGE_STAGES).some((stage) => wonCleanly(save, goal.tier, stage));
@@ -44,9 +77,22 @@ function isMet(id: ChallengeId, save: Readonly<SaveData>, run: ChallengeRun | nu
     case 'tamMa':
       return save.tamMa !== null && (tamMaMaxHits(save.tamMa) ?? Infinity) <= goal.maxHits;
     case 'foundation':
-      return save.foundation !== null;
+      return goal.grade ? save.foundation === goal.grade : save.foundation !== null;
   }
 }
+
+/** Đã thắng sạch ải này ở bậc Hiểm. Trận dùng châu chỉ được một sao, nên hai sao trở lên cũng là thắng sạch. */
+export const isClearedPerilous = (save: Readonly<SaveData>, stage: StageId): boolean =>
+  save.cleanPerilous.includes(stage) || (save.tierStars.perilous[stage] ?? 0) >= 2;
+
+/** Cộng vào bộ đếm cộng dồn của ô lưu; `clean` là ải vừa thắng sạch ở bậc Hiểm. */
+export const tallyDeal = (add: Partial<Record<TallyId, number>>, clean?: StageId): Deal => ({
+  check: () => true,
+  apply: (draft) => {
+    draft.tally = { kills: draft.tally.kills + (add.kills ?? 0), wins: draft.tally.wins + (add.wins ?? 0), fuses: draft.tally.fuses + (add.fuses ?? 0) };
+    if (clean && !draft.cleanPerilous.includes(clean)) draft.cleanPerilous = [...draft.cleanPerilous, clean];
+  },
+});
 
 /** Ghi mốc, skin và Linh Thạch trong cùng một lần. Đã có mốc thì giao dịch không thành, nên không bao giờ nhận hai lần. */
 function claimDeal(id: ChallengeId, isUnseen: boolean): Deal {

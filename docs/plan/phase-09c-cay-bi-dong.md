@@ -28,7 +28,7 @@ Chỉ làm cây Thể Tu, cấp Vương Thể. Thay cho phần "Ba cây" và "S�
 
 - Bốn cấp: Vương Thể 24, Thần Thể 60, Thánh Thể 100, Tiên Thể 150 điểm. Ba cấp sau mở ở chương sau.
 - Màn hình là tab con "Thể Tu" trong trang Tu luyện; 12 huyệt trải khắp người theo bốn nhánh từ Khí Hải, ảnh thân người ở public/assets/ui/body/.
-- Vương Thể: 12 huyệt, mỗi huyệt 2 điểm. Nút lớn: lướt để lại phân thân hút quái rồi nổ.
+- Vương Thể: 12 huyệt, tổng 32 điểm (4 huyệt giá 2, 8 huyệt giá 3); Bách Hội cần Trúc Cơ. Có 29 thử thách, tổng điểm tối đa 47. Nút lớn: lướt để lại phân thân hút quái rồi nổ.
 - Điểm (tối đa 28): Lối vào hậu sơn 3, Trúc Cơ 7, Hậu sơn (Cửu U Yêu Vương) 4, Cổ Đàm 4, mỗi thử thách 1.
 - Nút cộng chỉ số: máu +8%, hồi linh lực +6%, hồi máu +6%. Các huyệt còn lại đổi luật lướt, đỡ và đẩy lùi. Phần này nằm trong 10% của cây ở trần sức mạnh; chưa đo bằng máy cân bằng.
 

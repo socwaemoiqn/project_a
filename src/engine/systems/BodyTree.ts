@@ -36,9 +36,13 @@ export function fitBodyNodes(nodes: readonly BodyNodeId[]): BodyNodeId[] {
   return BODY_NODE_IDS.filter((id) => open.has(id));
 }
 
+/** Huyệt còn hợp lệ với số điểm và cảnh giới hiện có; không thì trả về rỗng. */
+export const affordBodyNodes = (save: BodySave): BodyNodeId[] => (bodySpent(save.bodyNodes) > bodyPoints(save)
+  || (!save.foundation && save.bodyNodes.some((id) => BODY_NODES[id].needsFoundation)) ? [] : save.bodyNodes);
+
 export const isBodyNodeReady = (save: BodySave, id: BodyNodeId): boolean => {
-  const { requires, cost } = BODY_NODES[id];
-  return !save.bodyNodes.includes(id) && (!requires || save.bodyNodes.includes(requires as BodyNodeId))
+  const { requires, cost, needsFoundation } = BODY_NODES[id];
+  return !save.bodyNodes.includes(id) && (!needsFoundation || save.foundation !== null) && (!requires || save.bodyNodes.includes(requires as BodyNodeId))
     && bodyPoints(save) - bodySpent(save.bodyNodes) >= cost;
 };
 

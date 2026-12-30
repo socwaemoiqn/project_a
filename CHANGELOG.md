@@ -4,6 +4,13 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.172.0 - 2026-12-30 16:15 - 19 thử thách mới
+
+- [Tính năng] Thêm 19 thử thách: chiến đấu, tu luyện và trang bị, cột mốc; mỗi cái thêm 1 điểm Thể Tu.
+- [Giao diện] Thử thách cộng dồn, Vương Thể, Đủ Bộ và Ngưng Khí hiện tiến độ; huyệt bị gỡ do đổi giá thì báo một lần.
+- [Cân bằng] Đầy Vương Thể cần 32 điểm, huyệt Bách Hội phải Trúc Cơ mới khai mở được.
+- [Save] Ô lưu có thêm bộ đếm quái đã hạ, trận thắng và lần ghép phẩm; huyệt tiêu quá số điểm được gỡ để chọn lại.
+
 ## 0.171.4 - 2026-12-30 16:00 - Thể Tu: mỗi chỉ số một màu
 
 - [Giao diện] Chỉ số của huyệt và bảng tổng hiệu quả có icon và màu riêng, trùng màu với trang bị.

@@ -727,6 +727,7 @@ export class SandboxEngine {
       bus.on('cmd:cultivate', () => this.run.cultivate()),
       bus.on('cmd:loadout-seen', () => this.run.markLoadoutSeen()),
       bus.on('cmd:challenges-seen', () => this.run.markChallengesSeen()),
+      bus.on('cmd:body-refund-seen', () => this.run.markBodyRefundSeen()),
       bus.on('cmd:perks-seen', ({ ids }) => this.run.markPerksSeen(ids)),
       bus.on('cmd:herb-fuse', ({ grade }) => this.run.fuseHerb(grade)),
       bus.on('cmd:pill-buy', () => this.run.buyPill()),
