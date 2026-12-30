@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.163.0 - 2026-12-30 11:00 - Động phủ bế quan
+
+- [Giao diện] Nơi bế quan thành động phủ ở phía tây thôn: vách đá, cửa động có phù ấn, hai thác nước đổ xuống hồ sen, đèn đá, linh thạch và bệ tụ linh.
+
 ## 0.162.0 - 2026-12-30 10:45 - Đài truyền tống trận giữa thôn
 
 - [Giao diện] Truyền tống trận chuyển vào giữa thôn, thay cái giếng: đài đá rộng, tám trụ gắn linh thạch, trận đồ bát quái, tinh thể lơ lửng và cột sáng.

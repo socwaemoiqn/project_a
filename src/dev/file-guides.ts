@@ -1829,8 +1829,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/story.ts', 'src/engine/sandbox/VillageScene.ts', 'src/data/footRings.ts'],
   },
   'src/engine/entities/SeclusionAltar.ts': {
-    summary: 'Đài bế quan trong thôn: đài đá, trận đồ bát quái phát sáng và bồ đoàn. Tới gần bấm F thì mở bảng Độ kiếp.',
-    tweaks: ['Chỗ đặt, cỡ đài, màu và độ sáng trận: SECLUSION trong story.ts.'],
+    summary: 'Phần động của động phủ bế quan: trận tụ linh, phù ấn trên cửa động, hai thác nước, vân nước và bọt. Tới gần bấm F thì mở bảng Độ kiếp.',
+    tweaks: ['Chỗ đặt, tầm bấm F, màu, thác và hồ: SECLUSION trong story.ts.', 'Vách đá, cửa động, hồ, bệ: scripts/blender/village.py, va chạm ở pillars và buildings của thon_que.'],
     related: ['src/data/story.ts', 'src/engine/sandbox/VillageScene.ts', 'src/components/SeclusionDialog.tsx'],
   },
   'src/engine/sandbox/TribulationRite.ts': {

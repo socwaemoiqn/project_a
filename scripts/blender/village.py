@@ -1,5 +1,5 @@
 """Thôn nhà Vương Lâm (thon_que trong src/data/arenas.ts), theo bố cục: quảng trường ở giữa, nhà cha ở tây bắc, chợ và lò rèn phía đông,
-truyền tống trận giữa quảng trường, cổng đá phong ấn ở đông bắc, ruộng và ao ở tây nam, xóm nhỏ ở đông nam, cổng thôn phía bắc.
+truyền tống trận giữa quảng trường, động phủ bế quan phía tây, cổng đá phong ấn ở đông bắc, ruộng và ao ở tây nam, xóm nhỏ ở đông nam, cổng thôn phía bắc.
 Cỏ hoa viền đường, sen trên ao và bóng chân vật.
 Tham số như forest.py: props <thư mục ra>; tile hoặc medallion <thư mục ra> <cỡ ảnh> <số mẫu>."""
 import sys, os, math, random
@@ -13,7 +13,7 @@ GATE=2.6   # nửa bề rộng lối đi qua cổng thôn
 # Nhà cửa: (x, z, rộng, sâu, góc xoay). Va chạm ở buildings của thon_que là hình chữ nhật thẳng bao quanh từng món
 HOME=(-18.5,-18.5,8.6,4.8,4); HOUSES=((8.6,14,6,4.2,-7),(20.5,10.5,6.6,4.2,5),(11.5,25.5,6,4.2,6),(24.5,24,6.2,4.2,-6)); SHEDS=((29,15.5,3.2,2.6,0),(18.6,28.6,2.8,2.4,4))
 STALLS=((9.5,-21.5,0,'#d9cba6'),(17.6,-20,6,'#d9cba6'),(13.6,-12.4,-6,'#b8604a'),(18.4,-5.6,5,'#cfc7a8')); FORGE=(26,-15.5); HERB=(27.4,-6)
-PORTAL=(0,0); TREE=(5.6,-5.6); ARCH=(24.5,-28.2); STACKS=((-28.2,22.5,1.25),(-25,26.6,1.4),(-28.6,29,1.15)); PONDZ=(14,20.4); BRIDGE=-19
+PORTAL=(0,0); CAVE=(-21.5,-1.2); TREE=(5.6,-5.6); ARCH=(24.5,-28.2); STACKS=((-28.2,22.5,1.25),(-25,26.6,1.4),(-28.6,29,1.15)); PONDZ=(14,20.4); BRIDGE=-19
 # Trụ của trận: (x, z, cao). Phải trùng các trụ trong pillars của thon_que. Trụ phía nam thấp để không che nhân vật
 PILLARS=tuple((round(math.cos(a)*4.4,2),round(math.sin(a)*4.4,2),1.0 if math.sin(a)>.3 else 3.8 if math.sin(a)<-.5 else 2.3) for a in (math.pi/8+i*math.tau/8 for i in range(8)))
 BEDS=((-26,6,6.4,5),(-16.4,7,6.4,5),(-7.2,17.6,5.4,5.4),(-15.6,27,5.6,5),(-8.2,27,5.6,5))
@@ -313,7 +313,7 @@ def road(pts,w):
     for (x,z) in P:   # sỏi dồn về hai mép đường
         for _ in range(2):
             a,k=R.uniform(0,6.28),w*R.uniform(.55,1.05); patch(PA,x+math.cos(a)*k,z+math.sin(a)*k,R.uniform(.03,.085),R.choice(GREY),.016+R.uniform(0,.006),6)
-road([(0,-8.6),(.3,-20),(0,-H-9)],2.1); road([(0,8.4),(-.4,18),(0,H-.6)],1.9); road([(-8.6,0),(-H+.6,-.6)],1.7); road([(8.6,0),(H-.6,0)],1.7)
+road([(0,-8.6),(.3,-20),(0,-H-9)],2.1); road([(0,8.4),(-.4,18),(0,H-.6)],1.9); road([(-8.6,0),(-13,.6),(-18.6,.7)],1.6); road([(8.6,0),(H-.6,0)],1.7)
 road([(math.cos(i*math.tau/40)*(PLAZA+.9),math.sin(i*math.tau/40)*(PLAZA+.9)) for i in range(41)],1.35)
 road([(-6,-7),(-8.4,-13.8),(-14,-13.4),(-18,-14)],1.3); road([(6.5,-6.5),(11.5,-16),(20,-24),(24.5,-24.4)],1.35); road([(11,-15.6),(21.5,-12),(23,-3),(23,0)],1.3); road([(1,-19),(8,-18.6),(17,-17)],1)
 road([(6.6,6.4),(14.8,17.6),(24.5,19.4),(28,18.5)],1.2); road([(14.6,17.4),(16.5,29),(12,29.6)],.95); road([(.2,20.6),(8,19.6),(14.6,18)],.95); road([(-6.4,6.6),(-11.4,11.4),(-19,12.6)],1.1); road([(-19,21.6),(-20,25),(-23,24)],1); road([(-2,23),(-10,23),(-19,22)],.9)
@@ -330,6 +330,48 @@ def pine(x,z,h):
     for i in range(4):
         y=h*(.24+.18*i); r=h*(.27-.05*i); n=10; ph=R.uniform(0,6); rs=[[(x+math.cos(ph+j*math.tau/n)*r*(1 if j%2 else .74)*k,y+yy-(0 if j%2 else -.12),z+math.sin(ph+j*math.tau/n)*r*(1 if j%2 else .74)*k) for j in range(n)] for k,yy in ((1,0),(.5,h*.13),(.05,h*.29))]
         CA.poly(rs[0],tuple(v*.4 for v in col)); CA.loft(rs,lambda q:tuple(v*(.78+.22*q+.06*i) for v in col),jit=.14,rnd=R)
+# Động phủ bế quan phía tây (SECLUSION trong src/data/story.ts): vách đá có cửa động, hai hồ sen, bệ tụ linh, đèn đá, tùng. Va chạm ở
+# pillars và buildings của thon_que. Trận tụ linh, thác, vân nước và bọt vẽ ở SeclusionAltar. Vách nằm trong nhóm house để người đứng
+# sau vẫn thấy bóng.
+CX,CZ=CAVE; PZ=CZ+1.6
+def boulder(px,py,pz,r,h,col=None):
+    col=col or R.choice(CRAG); ph=R.uniform(0,6); n=9; j=[R.uniform(.82,1.18) for _ in range(n)]
+    rs=[[(px+math.cos(ph+i*math.tau/n)*r*s*j[i]*R.uniform(.88,1.12),py+h*y+R.uniform(-.05,.05)*h,pz+math.sin(ph+i*math.tau/n)*r*s*j[i]*.8*R.uniform(.88,1.12)) for i in range(n)] for y,s in ((0,.96),(.22,1.08),(.48,.92),(.68,.94),(.88,.66),(1,.3))]
+    HO.loft(rs,lambda i:tuple(v*(.78+.07*i) for v in col),jit=.2,rnd=R)
+CRAG=[c(h) for h in ('#66675e','#75716a','#555952')]
+for s in (-1,1):
+    for dx,dz,r,h in ((2.5,-2.3,1.45,3.7),(4.2,-2.1,1.45,2.7),(5.7,-1.5,1.15,1.7),(3.4,-.85,.75,1.0)): boulder(CX+s*dx,0,CZ+dz,r,h)
+for dx,y,r,h in ((0,2.5,2.3,1.8),(-1.9,2.9,1.6,2.1),(2.0,2.7,1.7,1.9),(.4,3.7,1.6,1.4)): boulder(CX+dx,y,CZ-3.0,r,h)
+boulder(CX,0,CZ-3.7,2.5,3.4,CRAG[2])
+def arch(w,h,z,col):
+    pts=[(-w,0),(-w,h)]+[(-math.cos(i*math.pi/12)*w,h+math.sin(i*math.pi/12)*w) for i in range(1,12)]+[(w,h),(w,0)]
+    ST.poly([(CX+px,py,z) for px,py in pts][::-1],col)
+    for (ax,ay),(bx,by) in zip(pts,pts[1:]): ST.poly([(CX+bx,by,z),(CX+ax,ay,z),(CX+ax,ay,z-.6),(CX+bx,by,z-.6)],tuple(v*.8 for v in col))
+arch(1.7,1.8,CZ-1.1,GREY[0]); arch(1.3,1.7,CZ-1.06,c('#0d1c1a'))
+box(ST,CX,3.4,CZ-1.25,2.9,.42,.6,GREY[1],ch=.04)   # phiến đá ngang trên cửa
+for px,pz in ((CX-6.6,CZ-.1),(CX+6.6,CZ-.1)): pine(px,pz,4.2)
+for s in (-1,1):   # hai hồ sen, đá quanh bờ
+    px,pz=CX+s*4.3,CZ+.6
+    ell=lambda t:[(px+math.cos(i*math.tau/24)*1.55*t,.04,pz-math.sin(i*math.tau/24)*1.15*t) for i in range(24)]
+    for (a,da),(b,db) in zip([(ell(1),0),(ell(.75),.35),(ell(.4),.7)],[(ell(.75),.35),(ell(.4),.7)]):
+        for i in range(24):
+            j=(i+1)%24; n=len(WA.c); WA.poly([a[i],a[j],b[j],b[i]],(0,0,0)); WA.c[n:]=[(v,v,v,1) for v in (da,da,db,db)]
+    WA.poly(ell(.4),(.7,.7,.7))
+    for i in range(12):
+        a=i*math.tau/12+R.uniform(-.1,.1); rock(px+math.cos(a)*1.65,pz+math.sin(a)*1.22,R.uniform(.2,.34),R.uniform(.18,.36),7)
+    for i in range(4): u,v=px+R.uniform(-.8,.8),pz+R.uniform(-.45,.55); patch(PA,u,v,.2,R.choice(GREEN),.06+i*.003,9,(.9,1.05))
+    patch(PA,px+.2,pz+.1,.1,c('#f2b8cc'),.09,6)
+# Bệ tụ linh trước cửa động
+annulus_c=lambda r0,r1,y,n,col,gap:[PA.poly([(CX+math.cos(a)*r,y,PZ-math.sin(a)*r) for r,a in ((r0,a0),(r1,a0),(r1,a0+math.tau/n*gap/2),(r1,a0+math.tau/n*gap),(r0,a0+math.tau/n*gap),(r0,a0+math.tau/n*gap/2))],tuple(v*R.uniform(.82,1.08) for v in col)) for a0 in (i*math.tau/n+math.pi/8 for i in range(n))]
+annulus_c(0,2.55,.012,8,c('#2f3430'),1); annulus_c(1.55,2.3,.03,16,GREY[2],.95); annulus_c(.6,1.5,.026,10,c('#5f6a62'),.96); annulus_c(0,.55,.032,8,GREY[0],1)
+for s in (-1,1):
+    px,pz=CX+s*2.55,CZ+.35
+    box(ST,px,0,pz,.7,.25,.7,GREY[2],ch=.12); box(ST,px,.25,pz,.24,.9,.24,GREY[0],ch=.12); box(ST,px,1.15,pz,.6,.12,.6,GREY[1],ch=.1)
+    GL.loft([ring(px,y,pz,.2,6) for y in (1.27,1.6)],(1,.42,.1)); box(ST,px,1.6,pz,.8,.22,.8,GREY[2],ch=.2,top=.3); light(px,1.45,pz)
+    for k in range(3):
+        u,v=CX+s*(1.75+k*.22),CZ-.55+R.uniform(-.2,.3); h=.6+.35*(k==1)
+        GL.loft([ring(u,0,v,.04,6),ring(u,h*.45,v,.14,6),ring(u,h,v,.02,6)],lambda i:(.15*(1+i),.8+.1*i,.65+.1*i))
+box(ST,CX+3.0,0,PZ+1.1,.9,.18,.9,GREY[2],ch=.1); box(ST,CX+3.0,.18,PZ+1.1,.55,1.35,.24,GREY[0],ch=.08)   # bia đá
 done=[]
 def free(x,z,gap):
     if any((x-a)**2+(z-b)**2<gap*gap for a,b in done): return False
@@ -345,7 +387,7 @@ for _ in range(700):
     if max(abs(x),abs(z))<H+1.4 or abs(x)<3 and z<0 or not free(x,z,2): continue
     if R.random()<.7: bush(x,z,R.uniform(.45,.9))
     else: rock(x,z,R.uniform(.4,1),R.uniform(.35,1))
-lots=[(x,z,w/2+1,d/2+1) for x,z,w,d,_ in (HOME,)+HOUSES+SHEDS]+[(x,z,w/2,d/2) for x,z,w,d in BEDS]+[(BRIDGE,mid,8.6,4)]+[(x,z,2,1.5) for x,z,*_ in STALLS]+[(*FORGE,3,2.6),(*HERB,2.4,2.4),(*ARCH,4.5,4)]
+lots=[(x,z,w/2+1,d/2+1) for x,z,w,d,_ in (HOME,)+HOUSES+SHEDS]+[(x,z,w/2,d/2) for x,z,w,d in BEDS]+[(BRIDGE,mid,8.6,4)]+[(x,z,2,1.5) for x,z,*_ in STALLS]+[(*FORGE,3,2.6),(*HERB,2.4,2.4),(*ARCH,4.5,4),(CAVE[0],CAVE[1]-1,7,4.2)]
 def grass(x,z): return math.hypot(x,z)>PLAZA+2.4 and not any(abs(x-a)<w and abs(z-b)<d for a,b,w,d in lots)
 from collections import defaultdict
 cell=defaultdict(list)
