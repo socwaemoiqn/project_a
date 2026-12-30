@@ -118,7 +118,7 @@ export interface Strings {
     setLabel: string; equip: string; unequip: string; lock: string; unlock: string; sell: string; count: string; empty: string;
     found: string; bagFull: string; swap: string; sold: string; autoFused: string; waiting: string; nearFull: string;
     filter: string; all: string; sortLabel: string; sorts: Record<'grade' | 'power' | 'newest' | 'slot' | 'set', string>; noneOfGrade: string;
-    tab: string; bare: string; totals: string; noTotals: string; capped: string; rolled: string; points: string; setProgress: string; setBonus: Record<GearSetId, readonly [two: string, four: string]>; noneForSlot: string;
+    tab: string; bare: string; totals: string; noTotals: string; capped: string; mainLine: string; subLines: string; rolled: string; points: string; setProgress: string; setBonus: Record<GearSetId, readonly [two: string, four: string]>; noneForSlot: string;
     fuse: string; fuseAsk: string; fuseYes: string; fuseNo: string;
     power: string; advised: string; ratings: Record<'easy' | 'fit' | 'hard', string>; yours: string; drops: string; dropsBoss: string; dropsFinale: string;
   };
@@ -762,7 +762,7 @@ const vi: Strings = {
     found: 'Nhặt được', bagFull: 'Túi đã đầy {max} món. Đổi ngay được; rời bảng này thì món Phàm, Linh tự bán, Địa và Thiên được giữ chờ chỗ.', swap: 'Đổi lấy món trong túi…',
     sold: 'Túi đầy: đã tự bán {count} món, +{stones} Linh Thạch', autoFused: 'Túi đầy: đã tự ghép {count} lần, tốn {cost} Linh Thạch', waiting: '{count} món Địa, Thiên đang chờ chỗ trong túi', nearFull: 'Túi gần đầy ({count}/{max}). Hãy bán hoặc ghép bớt.',
     filter: 'Lọc theo phẩm', all: 'Tất cả', sortLabel: 'Sắp xếp', sorts: { grade: 'Phẩm cao', power: 'Lực chiến', newest: 'Mới nhận', slot: 'Theo ô', set: 'Theo bộ' }, noneOfGrade: 'Không có món {grade} trong túi.',
-    tab: 'Trang bị', bare: 'Còn trống', totals: 'Chỉ số từ trang bị', noTotals: 'Chưa mặc món nào.', capped: 'đã đạt trần', rolled: '{points}/{max} điểm', points: '{points} điểm',
+    tab: 'Trang bị', bare: 'Còn trống', totals: 'Chỉ số từ trang bị', noTotals: 'Chưa mặc món nào.', mainLine: 'Dòng chính', subLines: 'Dòng phụ', capped: 'đã đạt trần', rolled: '{points}/{max} điểm', points: '{points} điểm',
     setProgress: 'Kích hoạt bộ',
     setBonus: {
       fire: ['(2) Sát thương hệ Hỏa +10%', '(4) Quái đang cháy chết thì nổ lan'],
@@ -1538,7 +1538,7 @@ const en: Strings = {
     found: 'Found', bagFull: 'The bag is full ({max}). Swap now; leaving this screen sells waiting Common and Spirit items, Earth and Heaven are kept.', swap: 'Swap with an item…',
     sold: 'Bag full: sold {count} item(s), +{stones} Spirit Stones', autoFused: 'Bag full: fused {count} time(s) for {cost} Spirit Stones', waiting: '{count} Earth or Heaven item(s) waiting for room', nearFull: 'Bag almost full ({count}/{max}). Sell or fuse some.',
     filter: 'Filter by grade', all: 'All', sortLabel: 'Sort', sorts: { grade: 'Grade', power: 'Power', newest: 'Newest', slot: 'Slot', set: 'Set' }, noneOfGrade: 'No {grade} items in the bag.',
-    tab: 'Equipment', bare: 'Empty', totals: 'From equipment', noTotals: 'Nothing equipped.', capped: 'at cap', rolled: '{points}/{max} pts', points: '{points} pts',
+    tab: 'Equipment', bare: 'Empty', totals: 'From equipment', noTotals: 'Nothing equipped.', mainLine: 'Main stat', subLines: 'Sub stats', capped: 'at cap', rolled: '{points}/{max} pts', points: '{points} pts',
     setProgress: 'Set bonuses',
     setBonus: {
       fire: ['(2) Fire damage +10%', '(4) Burning enemies explode on death'],

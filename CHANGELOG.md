@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.181.4 - 2026-12-31 01:00 - Tách dòng chính và dòng phụ của trang bị
+
+- [Giao diện] Thẻ món đồ tách Dòng chính (khung vàng, số to) khỏi Dòng phụ.
+
 ## 0.181.3 - 2026-12-31 00:57 - Đại Trận hồi nhanh hơn, nhấp đúp để mặc đồ
 
 - [Cân bằng] Ngũ Hành Đại Trận bày lại sau 8 giây thay vì 12 giây.

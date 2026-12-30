@@ -9549,7 +9549,12 @@ li.battle-slot:not([data-skill]) {
 .goods-slot .gear-mark { position: absolute; right: 3px; bottom: 2px; font-size: 11px; font-style: normal; }
 .goods-hero .gear-art { width: 120px; }
 .gear-kind { margin: 0; text-align: center; font-size: 13px; }
-.gear-lines { display: grid; gap: 3px; margin: 8px 0 0; }
+.gear-lines { display: grid; gap: 3px; margin: 3px 0 0; }
+/* Hai nhóm dòng: tiêu đề nhỏ kèm vạch kẻ; dòng chính khung vàng, chữ và số to hơn. */
+.goods-graded .gear-group { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-size: 12px; font-weight: 600; color: var(--muted); }
+.goods-graded .gear-group::after { content: ''; flex: 1; border-top: 1px solid var(--gilt-soft); }
+.gear-lines[data-main] > div { padding-block: 6px; font-size: 17px; border: 1px solid var(--gilt); }
+.gear-lines[data-main] dd b { font-size: 20px; }
 .gear-lines > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 3px 8px; background: rgb(6 18 20 / 60%); border-radius: 4px; }
 .gear-lines dd { display: flex; gap: 8px; align-items: baseline; margin: 0; white-space: nowrap; }
 .gear-lines dt .gear-stat { color: var(--stat); }
