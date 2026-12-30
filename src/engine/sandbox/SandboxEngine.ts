@@ -33,6 +33,11 @@ import { ObjectPool } from '../core/ObjectPool';
 import { fillRecord } from '../core/records';
 import { RunEvents } from '../core/RunEvents';
 import { SaveStore } from '../core/SaveStore';
+import { openSave, SAVE_EXTENSION, sealSave } from '../core/saveFile';
+import { RealmPlate } from '../entities/RealmPlate';
+import { FOUNDATION } from '../../data/foundation';
+import { LOCALES } from '../../data/locale';
+import { CULTIVATION_STEPS } from '../systems/Cultivation';
 import { SpatialHashGrid } from '../core/SpatialHashGrid';
 import { Enemy } from '../entities/Enemy';
 import { enemySpriteTasks, registerEnemyArt } from '../entities/enemyArt';
@@ -186,6 +191,8 @@ export class SandboxEngine {
   private readonly bagua: BaguaSystem;
   private readonly freezeSpell: FreezeSystem;
   private readonly rain: RainSystem;
+  /** Mưa của Tâm ma, chỉ có hình. */
+  private readonly foeRain: RainSystem;
   private readonly spells: SpellSystem;
   private readonly serpent: SerpentBossSystem;
   private readonly sky: SkyMood;
@@ -247,6 +254,7 @@ export class SandboxEngine {
   private isCompiled = false;
   private readonly weaponTip = new THREE.Vector3();
   private readonly labelPoint = new THREE.Vector3();
+  private readonly realmPlate = new RealmPlate();
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -378,7 +386,13 @@ export class SandboxEngine {
     this.spawner = new SpawnSystem({ player, enemies, grid, arena, camera, fog, difficulty, events, horde });
     this.boss = new BossSystem({ player, enemies, arena, difficulty, events });
     this.barrier = new BossBarrierSystem({ player, arena, events });
-    this.duel = new DuelSystem(bus, this.boss, () => ({ equipped: this.upgrades.loadout, unlocked: this.run.unlocked }));
+    // Mưa của đối thủ được dựng sau, khi đã có trời, nên đưa vào qua một lớp gọi hộ.
+    const foeRain = () => this.foeRain;
+    this.duel = new DuelSystem(
+      bus, this.boss, () => ({ equipped: this.upgrades.loadout, unlocked: this.run.unlocked }),
+      { cast: (seconds) => foeRain().cast(seconds), get isRaining() { return foeRain().isRaining; } },
+      () => this.announceFoe('rain'),
+    );
     this.champions = new ChampionSystem({ enemies, difficulty, spawner: this.spawner, events });
     this.chests = new ChestSystem({ player, arena, vfx, events });
     this.pickups = new PickupSystem({ player, arena, stats, events });
@@ -463,6 +477,7 @@ export class SandboxEngine {
       stats: this.statSheet,
       onChange: () => this.run.emitProgress(),
     });
+    this.foeRain = new RainSystem({ player, sky: this.sky, onChange: () => {} });
     this.spells = new SpellSystem({
       player, arena, vfx,
       combat: this.combat,
@@ -571,13 +586,13 @@ export class SandboxEngine {
       isEligible: () => this.run.hasEncounters,
       dropChest: (x, z) => this.chests.drop(x, z),
       addStones: (amount) => this.run.addStones(amount),
-      stageMinutes: () => STAGES[this.run.stage].durationMinutes,
+      stageMinutes: () => this.difficulty.durationMinutes,
       playSound: (name) => audio.play(name),
     });
     this.systems = [
       // Đứng đầu: về đầu ván thì điểm thẻ phải về 0 trước khi `SpawnSystem` chốt lại độ khó.
       this.boons, this.barrier, this.spawner, this.duel, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.mimicArts, this.serpent, frenzy, this.tribulation, this.bullets, this.moveEffects, this.venomPools, this.bossSwords, trenches, this.combat, new AfflictionSystem(enemies, this.combat), this.setBonus, this.actions, this.boonAttacks,
-      this.skills, this.fiveElements, this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.spells, this.cloneArts, this.bodySystem, this.environment, this.hazards, this.pickups, this.items, this.chests, this.encounters, this.pearl,
+      this.skills, this.fiveElements, this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.foeRain, this.spells, this.cloneArts, this.bodySystem, this.environment, this.hazards, this.pickups, this.items, this.chests, this.encounters, this.pearl,
     ];
     this.mist = new AnomalyMist(player.position);
     // Đạn và phi kiếm của địch là hình đặc, phải thấy rõ trong sương.
@@ -777,6 +792,10 @@ export class SandboxEngine {
       bus.on('cmd:settings', (settings) => this.setSettings(settings)),
       bus.on('cmd:slot', ({ slot }) => this.run.selectSlot(slot)),
       bus.on('cmd:slot-delete', ({ slot }) => this.run.deleteSlot(slot)),
+      bus.on('cmd:slot-export', ({ slot }) => void this.exportSlot(slot)),
+      bus.on('cmd:slot-import', ({ slot, data }) => void this.importSlot(slot, data)),
+      bus.on('save:change', () => this.refreshRealm(), { replay: true }),
+      bus.on('settings:change', () => this.refreshRealm()),
       bus.on('cmd:timescale', ({ value }) => this.setTimeScale(value)),
       bus.on('cmd:dragon-turns', ({ turns }) => this.setDragonTurns(turns)),
       bus.on('cmd:dummy', (options) => this.setDummy(options)),
@@ -874,6 +893,7 @@ export class SandboxEngine {
       SandboxEngine.activeLoops--;
     }
     this.subscriptions.forEach((unsubscribe) => unsubscribe());
+    this.realmPlate.dispose();
     this.resizeObserver.disconnect();
     this.abort.abort();
     this.events.dispose();
@@ -930,9 +950,12 @@ export class SandboxEngine {
       this.run.advanceEnding(cameraDt);
     }
     // Dừng game thì tiếng mưa cũng im.
-    this.audio.setRain(isFrozen ? 0 : this.rain.level);
+    this.audio.setRain(isFrozen ? 0 : Math.max(this.rain.level, this.foeRain.level));
     this.updateCamera(cameraDt);
     this.mist.mesh.visible = this.isMisty && this.intro.focus === null;
+    const { rig, position } = this.player;
+    this.realmPlate.mesh.visible = this.run.phase !== 'MENU' && this.intro.focus === null && rig.root.visible;
+    this.realmPlate.update(isFrozen ? 0 : cameraDt, position, rig.root.scale.y, rig.billboard.quaternion, this.view.camera);
     if (!isFrozen) this.mist.update(cameraDt);
     this.sinceRender += realDt;
     if (this.needsRender(isFrozen)) {
@@ -1156,15 +1179,15 @@ export class SandboxEngine {
     this.numbers.update(dt, camera.quaternion);
   }
 
-  /** Báo cho UI chỗ hiện chữ "Đóng băng!", "Độc bạo!" hoặc "Vỡ băng!": ngay trên đầu con quái, với con thân dài là ngay trên chỗ trúng. */
   /** Tên chiêu Tâm ma vừa mượn, hiện trên đầu nó. */
-  private announceFoe(spell: MimicSpellId): void {
+  private announceFoe(spell: MimicSpellId | 'rain'): void {
     const boss = this.boss.current;
     if (!boss) return;
     const { x, y } = this.labelPoint.set(boss.position.x, FOE_TITLE_HEIGHT, boss.position.z).project(this.view.camera);
-    this.bus.emit('skill:title', { title: spell, x: (x + 1) / 2, y: (1 - y) / 2, isFoe: true });
+    this.bus.emit('skill:title', { title: spell === 'dragon' ? 'palm' : spell, x: (x + 1) / 2, y: (1 - y) / 2, isFoe: true });
   }
 
+  /** Báo cho UI chỗ hiện chữ "Đóng băng!", "Độc bạo!" hoặc "Vỡ băng!": ngay trên đầu con quái, với con thân dài là ngay trên chỗ trúng. */
   private showElementWord({ position, radius, serpent }: Enemy, word: ElementWord): void {
     const at = serpent?.hitPoint ?? position;
     const { x, y } = this.labelPoint.set(at.x, ELEMENT_WORD_HEIGHT.base + radius * ELEMENT_WORD_HEIGHT.perRadius, at.z).project(this.view.camera);
@@ -1176,6 +1199,36 @@ export class SandboxEngine {
     this.vfx.sprites.play(id, position.x + facing * SPRITE_EFFECT_PREVIEW_DISTANCE, position.z, false);
   }
 
+  private async exportSlot(slot: number): Promise<void> {
+    const text = this.saves.exportSlot(slot);
+    if (!text) return;
+    const data = await sealSave(text);
+    if (this.isDisposed) return;
+    const day = new Date().toLocaleDateString('sv');
+    this.bus.emit('slot:file', { slot, name: `tram-yeu-o${slot + 1}-${day}${SAVE_EXTENSION}`, data });
+  }
+
+  private async importSlot(slot: number, data: ArrayBuffer): Promise<void> {
+    const text = await openSave(data);
+    if (this.isDisposed) return;
+    this.bus.emit('slot:imported', { slot, isDone: text !== null && this.run.importSlot(slot, text) });
+  }
+
+  /** Chữ trên đầu nhân vật theo cảnh giới của ô đang dùng. */
+  private refreshRealm(): void {
+    const save = this.saves.loadSlot(this.saves.activeSlot);
+    const strings = LOCALES[this.settings.lang];
+    const grade = save?.foundation;
+    if (grade) {
+      const { color } = FOUNDATION[grade];
+      this.realmPlate.set(strings.foundation.name.replace('{grade}', strings.duel.grades[grade]), color, '#ffffff');
+    } else {
+      const { layer } = CULTIVATION_STEPS[save?.cultivation ?? 0];
+      this.realmPlate.set(strings.realm, '#5dffd0', '#7fc4ff', strings.realmLayer.replace('{layer}', String(layer)));
+    }
+    this.requestRender();
+  }
+
   private buildScene(): void {
     // Sương lục nhạt: bắt đầu ngay sau nhân vật nên mép sân chìm dần vào nền.
     this.scene.fog = this.view.fog;
@@ -1183,7 +1236,7 @@ export class SandboxEngine {
 
     this.scene.add(
       this.arena.group, this.environment.group, this.hazards.group, this.village.group, this.barrier.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
-      this.fiveElements.object, this.skinSkills.object, this.skills.object, this.sword.group, this.sword.aimLane.mesh, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.spells.group, this.mimicArts.group, this.bullets.mesh, this.moveEffects.group, this.venomPools.mesh, this.bossSwords.group, this.trenches.group, this.pickups.group, this.boonAttacks.group, this.cloneArts.group, this.bodySystem.group, this.items.group, this.chests.mesh, this.encounters.group, this.numbers.mesh, this.serpent.group, this.mist.mesh,
+      this.fiveElements.object, this.skinSkills.object, this.skills.object, this.sword.group, this.sword.aimLane.mesh, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.foeRain.group, this.spells.group, this.mimicArts.group, this.bullets.mesh, this.moveEffects.group, this.venomPools.mesh, this.bossSwords.group, this.trenches.group, this.pickups.group, this.boonAttacks.group, this.cloneArts.group, this.bodySystem.group, this.items.group, this.chests.mesh, this.encounters.group, this.numbers.mesh, this.serpent.group, this.mist.mesh, this.realmPlate.mesh,
     );
     this.updateCamera(1);
   }

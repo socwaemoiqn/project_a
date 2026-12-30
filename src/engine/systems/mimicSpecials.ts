@@ -1,8 +1,9 @@
 /**
- * @file Đòn `mimic` của Tâm ma: tung chiêu của người chơi vào chính người chơi. Luật đi theo **kiểu** chiêu (`SPELLS[…].kind`) và Nhất Kiếm Trảm,
+ * @file Đòn `mimic` của Tâm ma: tung chiêu của người chơi vào chính người chơi. Luật đi theo **kiểu** chiêu (`SPELLS[…].kind`), Nhất Kiếm Trảm và Giáng Long Chưởng,
  * nên chiêu mới thuộc kiểu có sẵn chạy được ngay, chỉ cần thêm hình ở `ART_OF`. Mỗi lần tung trúng người chơi nhiều nhất một lần.
  * `enemySpecials` ghép vào bảng chung; hình ở `MimicArts`, số của Tâm ma ở `MIMIC` trong src/data/tamMa.ts.
  */
+import { DRAGON_PALM } from '../../data/dragonPalm';
 import type { MimicSpellId } from '../../data/enemies';
 import { SPELLS, type SpellDefinition, type SpellId } from '../../data/spells';
 import { SWORD_STRIKE } from '../../data/swordStrike';
@@ -65,6 +66,19 @@ function slash(attack: EnemyAttack, special: Mimic, { combat, player, mimic }: S
   });
 }
 
+/** Rồng cũng bay độc lập với đòn. Đầu rồng quét và cú nổ cuối đường chung nhau một lần trúng. */
+function palm(attack: EnemyAttack, special: Mimic, { combat, player, mimic }: SpecialContext): void {
+  const { enemy } = attack;
+  const { aimOriginX, aimOriginZ, aimX, aimZ, damageScale } = enemy;
+  const { damage, knockback } = special;
+  let isSpent = false;
+  mimic.palm(aimOriginX, aimOriginZ, aimX, aimZ, (x, z, radius) => {
+    if (isSpent || Math.hypot(player.position.x - x, player.position.z - z) > radius + player.preset.radius * 0.5) return;
+    isSpent = true;
+    combat.hitPlayer({ damage: damage * damageScale, knockback, directionX: aimX, directionZ: aimZ });
+  });
+}
+
 /** Một nhịp của chiêu trong `SPELLS`. @returns đòn đã bị ngắt */
 function pulse(attack: EnemyAttack, special: Mimic, context: SpecialContext, id: SpellId, index: number): boolean {
   const spell: SpellDefinition = SPELLS[id];
@@ -108,12 +122,18 @@ function pulse(attack: EnemyAttack, special: Mimic, context: SpecialContext, id:
 }
 
 export const mimic: SpecialBehavior<Mimic> = {
-  reach: ({ spell }) => (spell === 'sword' ? SWORD_STRIKE.distance : 0),
+  reach: ({ spell }) => (spell === 'sword' ? SWORD_STRIKE.distance : spell === 'dragon' ? DRAGON_PALM.distance : 0),
   warn(attack, { spell: id }) {
     const { enemy } = attack;
     const { aimOriginX: x, aimOriginZ: z } = enemy;
     if (id === 'sword') {
       attack.warnLane(x, z, enemy.aimX, enemy.aimZ, Math.max(0.5, enemy.aimDistance), SWORD_STRIKE.radius * 2);
+      return;
+    }
+    if (id === 'dragon') {
+      const length = Math.max(DRAGON_PALM.minDistance, enemy.aimDistance);
+      attack.warnLane(x, z, enemy.aimX, enemy.aimZ, length, (DRAGON_PALM.sway + DRAGON_PALM.pierce.radius) * 2);
+      attack.warnCircle(x + enemy.aimX * length, z + enemy.aimZ * length, DRAGON_PALM.blast.radius);
       return;
     }
     const spell: SpellDefinition = SPELLS[id];
@@ -126,8 +146,8 @@ export const mimic: SpecialBehavior<Mimic> = {
     const { arena, mimic: arts } = context;
     enemy.launch();
     const id: MimicSpellId = special.spell;
-    if (id === 'sword') {
-      slash(attack, special, context);
+    if (id === 'sword' || id === 'dragon') {
+      (id === 'sword' ? slash : palm)(attack, special, context);
       return false;
     }
     const spell: SpellDefinition = SPELLS[id];
@@ -147,7 +167,7 @@ export const mimic: SpecialBehavior<Mimic> = {
   advance(attack, special, context) {
     const { enemy, warnings } = attack;
     const id: MimicSpellId = special.spell;
-    if (id === 'sword') {
+    if (id === 'sword' || id === 'dragon') {
       if (enemy.specialTime < MIMIC.slashRecovery) return false;
       enemy.endSpecial();
       return true;
@@ -187,8 +207,8 @@ export const mimic: SpecialBehavior<Mimic> = {
     return true;
   },
   cancel(_, { spell }, { mimic: arts }) {
-    // Kiếm khí đã bay ra thì cứ bay tiếp.
-    if (spell !== 'sword') arts.dismiss(ART_OF[spell](arts));
+    // Kiếm khí và rồng đã bay ra thì cứ bay tiếp.
+    if (spell !== 'sword' && spell !== 'dragon') arts.dismiss(ART_OF[spell](arts));
   },
   pose(enemy) {
     // Giơ tay bắt ấn như lúc người chơi vận chiêu.

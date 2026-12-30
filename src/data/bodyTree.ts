@@ -49,7 +49,7 @@ export const BODY_NODES: Readonly<Record<BodyNodeId, BodyNode>> = loadData('body
 export const BODY_NODE_IDS = Object.keys(BODY_NODES) as BodyNodeId[];
 
 /** Mỗi huyệt đã mở, ngoài tác dụng riêng, còn cộng chừng này tỉ lệ chí mạng. */
-export const BODY_NODE_CRIT = 0.002;
+export const BODY_NODE_CRIT = 0.003;
 
 export const BODY_TIER_IDS = ['vuong', 'than', 'thanh', 'tien'] as const;
 export type BodyTierId = (typeof BODY_TIER_IDS)[number];

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Strings } from '../data/locale';
 import { formatNumber } from './formatNumber';
 import { STAGES, type StageId } from '../data/stages';
-import type { StageTier } from '../data/tiers';
+import { minutesOf, type StageTier } from '../data/tiers';
 import type { EventBus } from '../engine/core/EventBus';
 import { AnomalyBadge } from './AnomalyBadge';
 import { BoonBadge } from './BoonBadge';
@@ -34,8 +34,8 @@ export function StageBar({ bus, strings, stage, tier }: StageBarProps) {
   const stoneText = useRef<HTMLElement>(null);
   const clock = useRef<HTMLSpanElement>(null);
   const track = useRef<HTMLDivElement>(null);
-  const { durationMinutes, boss, finale, isPractice } = STAGES[stage];
-  const seconds = durationMinutes * 60;
+  const { boss, finale, isPractice } = STAGES[stage];
+  const seconds = minutesOf(STAGES[stage], tier) * 60;
 
   useEffect(() => {
     const subscriptions = [

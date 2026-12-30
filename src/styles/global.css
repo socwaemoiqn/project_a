@@ -3420,6 +3420,28 @@ dialog.dialog[data-full] {
   margin: 0;
 }
 
+.rite-loadout {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  margin-top: 12px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--pill);
+  color: var(--text);
+  cursor: var(--cursor-pointer);
+}
+
+.rite-loadout:hover,
+.rite-loadout:focus-visible {
+  border-color: var(--accent);
+}
+
+.rite-loadout small {
+  color: var(--muted);
+}
+
 .tribulation-info div {
   display: flex;
   justify-content: space-between;
@@ -5730,7 +5752,18 @@ dialog.dialog[data-full] {
 
 .slot-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
+}
+
+.slot-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.slot-note:empty {
+  display: none;
 }
 
 .summary-actions {

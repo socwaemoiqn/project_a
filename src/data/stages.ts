@@ -8,6 +8,7 @@ import type { ChampionId } from './champions';
 import type { ArenaId } from './arenas';
 import type { BossId, MinionId } from './enemies';
 import type { RegionId } from './regions';
+import type { HigherTier } from './tiers';
 
 /**
  * Các ải của Chương 1 theo thứ tự truyện: `rung_thon`, `duong_nui`, `khao_hach` (Khảo hạch sơn môn), `ngoai_mon` (Ngoại môn dậy sóng), `loi_hau_son`, `stage_1` (Hậu sơn), `khe_linh_mach`, `co_dam` (Linh Mạch Cổ Đàm). `trial` là Luyện tập, ngắn, nằm ngoài cốt truyện và chỉ để thử (`isPractice`).
@@ -15,7 +16,14 @@ import type { RegionId } from './regions';
  */
 export type StageId = 'rung_thon' | 'duong_nui' | 'khao_hach' | 'ngoai_mon' | 'loi_hau_son' | 'stage_1' | 'khe_linh_mach' | 'co_dam' | 'trial';
 
+/** Thời lượng và trần cấp riêng của bậc Khó, Hiểm. Ải không khai thì giữ `durationMinutes` và cộng `TIERS[…].levels` vào `maxLevel`. */
+export type TierPlan = Readonly<Partial<Record<HigherTier, { durationMinutes: number; maxLevel: number }>>>;
+
+/** Năm ải 5 phút: bậc cao đánh lâu hơn và lên được cấp cao hơn (người dùng chốt ngày 2026-12-30). */
+const SHORT_TIERS: TierPlan = { hard: { durationMinutes: 6, maxLevel: 18 }, perilous: { durationMinutes: 7, maxLevel: 21 } };
+
 interface StageBase {
+  tierPlan?: TierPlan;
   /** Vùng trên bản đồ lớn, xem `REGIONS`. */
   region: RegionId;
   /** Độ khó hiện ở bảng Chọn Ải, chỉ để người chơi biết trước, không đổi trận đấu. Chấm theo kết quả của máy chơi thử, vì `power` hay `bossHp` không so được giữa các loại quái và boss. */
@@ -77,25 +85,25 @@ export type StageDefinition = StageBase & (BossEnding | FinaleEnding);
 /** Độ khó suy ra từ bảng này bằng các đường cong trong `difficulty.ts`. */
 export const STAGES: Readonly<Record<StageId, StageDefinition>> = {
   rung_thon: {
-    region: 'chapter_1', difficulty: 2, arena: 'rung_thon', enemies: ['am_hon', 'yeu_lang', 'doc_chu'],
+    tierPlan: SHORT_TIERS, region: 'chapter_1', difficulty: 2, arena: 'rung_thon', enemies: ['am_hon', 'yeu_lang', 'doc_chu'],
     durationMinutes: 5, advisedPower: 1000, maxLevel: 15, power: 0.85, budget: 1.08, boss: 'yeu_lang_vuong', bossHp: 1, firstClear: 700, starHp: [0.5, 0.8],
     champions: [{ at: 0.5, id: 'chu_vuong' }],
   },
   // Các trận ngắn: không có boss, hạ tinh anh cuối là thắng. Chỉ số chưa đo bằng máy chơi thử.
   duong_nui: {
-    region: 'chapter_1', difficulty: 2, arena: 'rung_thon_dem', enemies: ['am_hon', 'doc_chu', 'quy_hoa'],
+    tierPlan: SHORT_TIERS, region: 'chapter_1', difficulty: 2, arena: 'rung_thon_dem', enemies: ['am_hon', 'doc_chu', 'quy_hoa'],
     durationMinutes: 5, advisedPower: 1000, maxLevel: 15, power: 1, budget: 1.08, champions: [], finale: 'chu_vuong', firstClear: 1200,
   },
   khao_hach: {
-    region: 'chapter_1', difficulty: 2, arena: 'son_mon', enemies: ['de_tu', 'khoi_loi', 'no_khoi'],
+    tierPlan: SHORT_TIERS, region: 'chapter_1', difficulty: 2, arena: 'son_mon', enemies: ['de_tu', 'khoi_loi', 'no_khoi'],
     hasUpgradedMoves: true, durationMinutes: 5, advisedPower: 1200, maxLevel: 15, power: 1.21, budget: 1.08, champions: [], finale: 'chap_phap', firstClear: 1300,
   },
   ngoai_mon: {
-    region: 'chapter_1', difficulty: 3, arena: 'son_mon_chieu', enemies: ['de_tu', 'khoi_loi', 'no_khoi', 'phu_de_tu'],
+    tierPlan: SHORT_TIERS, region: 'chapter_1', difficulty: 3, arena: 'son_mon_chieu', enemies: ['de_tu', 'khoi_loi', 'no_khoi', 'phu_de_tu'],
     hasUpgradedMoves: true, durationMinutes: 5, advisedPower: 1300, maxLevel: 15, power: 1.32, budget: 1.08, champions: [], boss: 'trieu_khoi', bossHp: 0.75, firstClear: 1700,
   },
   loi_hau_son: {
-    region: 'chapter_1', difficulty: 3, arena: 'hau_son_dem', enemies: ['am_hon', 'yeu_lang', 'thach_ma', 'doc_chu', 'quy_hoa'],
+    tierPlan: SHORT_TIERS, region: 'chapter_1', difficulty: 3, arena: 'hau_son_dem', enemies: ['am_hon', 'yeu_lang', 'thach_ma', 'doc_chu', 'quy_hoa'],
     hasUpgradedMoves: true, durationMinutes: 5, advisedPower: 1500, maxLevel: 15, power: 1.5, damage: 0.9, budget: 1.2, champions: [], finale: 'thach_vuong', firstClear: 1500,
   },
   stage_1: {

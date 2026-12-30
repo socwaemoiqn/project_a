@@ -45,10 +45,10 @@ export const SLOT_STATS: Readonly<Record<GearSlot, readonly StatId[]>> = {
  * phần dư bị cắt. Thời gian hồi ghi số dương, khi cộng vào thì đổi dấu.
  */
 export const GEAR_POINT: Readonly<Record<StatId, number>> = {
-  damage: 0.0027, maxHp: 0.004, critDamage: 0.004, regen: 0.004,
-  critChance: 0.0025, cooldown: 0.002,
-  dodge: 0.0015, finalReduce: 0.0015, finalAmp: 0.0015,
-  moveSpeed: 0.0028, magnet: 0.0027, resist: 0.0035, recovery: 0.0035, spirit: 0.003,
+  damage: 0.00405, maxHp: 0.006, critDamage: 0.006, regen: 0.006,
+  critChance: 0.0025, cooldown: 0.0025,
+  dodge: 0.002, finalReduce: 0.002, finalAmp: 0.002,
+  moveSpeed: 0.0035, magnet: 0.00405, resist: 0.0045, recovery: 0.005, spirit: 0.0045,
 };
 
 /** Điểm bốc của một dòng theo phẩm của dòng, tính cả hai đầu. */
@@ -61,10 +61,10 @@ export const LINE_POINTS: Readonly<Record<GearGrade, readonly [min: number, max:
 
 /** Trần của phần món đồ ở mỗi chỉ số, đạt được khi đủ bộ Thiên bốc tốt nhất. Mốc bộ cộng thêm ngoài trần này. */
 export const GEAR_CAPS: Readonly<Record<StatId, number>> = {
-  damage: 0.4, maxHp: 0.4, critDamage: 0.4, regen: 0.4,
-  critChance: 0.25, cooldown: 0.2,
-  dodge: 0.15, finalReduce: 0.15, finalAmp: 0.15,
-  moveSpeed: 0.28, magnet: 0.4, resist: 0.35, recovery: 0.35, spirit: 0.3,
+  damage: 0.6, maxHp: 0.6, critDamage: 0.6, regen: 0.6,
+  critChance: 0.25, cooldown: 0.25,
+  dodge: 0.2, finalReduce: 0.2, finalAmp: 0.2,
+  moveSpeed: 0.35, magnet: 0.6, resist: 0.45, recovery: 0.5, spirit: 0.45,
 };
 
 /** Giá bán gốc (Linh Thạch) của từng phẩm. Món phẩm thứ n có một dòng cố định và n dòng random, mỗi dòng một phẩm từ Phàm lên tới phẩm của món. */
@@ -126,13 +126,13 @@ export interface GearBag {
 }
 
 /**
- * Mốc kích hoạt bộ. Mốc 2 cộng chỉ số (tối đa 6%, ngoài trần của món), mốc 4 thêm một hiệu ứng.
+ * Mốc kích hoạt bộ. Mốc 2 cộng chỉ số (tối đa 10%, ngoài trần của món), mốc 4 thêm một hiệu ứng.
  * Liệt Hỏa: sát thương hệ Hỏa; quái đang cháy chết thì nổ, gây `share` máu tối đa của con đó. Huyền Thủy: hồi linh lực; đỡ hoàn hảo đóng băng quái quanh người.
  */
 export const SET_BONUS = {
   pieces: [2, 4],
-  fire: { elementDamage: 0.06, burst: { radius: 2.2, share: 0.25 } },
-  water: { spirit: 0.06, freeze: { radius: 3.5, seconds: 1.5 } },
+  fire: { elementDamage: 0.1, burst: { radius: 2.2, share: 0.25 } },
+  water: { spirit: 0.1, freeze: { radius: 3.5, seconds: 1.5 } },
 } as const;
 
 /** Mốc đang đạt của từng bộ: 0, 2 hoặc 4. */

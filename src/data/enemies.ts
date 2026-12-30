@@ -207,7 +207,7 @@ interface ThunderShape {
 }
 
 /** Những chiêu của người chơi mà Tâm ma tung lại được. */
-export const MIMIC_SPELL_IDS = ['sword', ...SPELL_IDS] as const;
+export const MIMIC_SPELL_IDS = ['sword', ...SPELL_IDS, 'dragon'] as const;
 export type MimicSpellId = (typeof MIMIC_SPELL_IDS)[number];
 
 /** Tung lại một chiêu của người chơi, xem `mimicSpecials`. Đòn này do `DuelSystem` ghép vào lúc vào trận, không viết trong JSON. */

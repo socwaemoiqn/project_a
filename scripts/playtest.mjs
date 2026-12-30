@@ -277,7 +277,7 @@ test('thể tu: nhận điểm, khai mở theo thứ tự, đầy Vương Thể 
   for (const node of ['khi_hai', 'hoan_khieu', 'tuc_tam_ly', 'dung_tuyen', 'trung_quan', 'dan_trung', 'kien_tinh', 'khuc_tri', 'lao_cung', 'thien_dot', 'an_duong', 'bach_hoi']) await open(node);
   assert.equal(await nodes(), 12);
   assert.equal(await page.evaluate(() => engine.player.body.isDecoy), true);
-  assert.equal(await page.evaluate(() => engine.statSheet.values.critChance.toFixed(3)), '0.024');
+  assert.equal(await page.evaluate(() => engine.statSheet.values.critChance.toFixed(3)), '0.036');
   await page.keyboard.press('Shift');
   await page.waitForTimeout(400);
   assert.equal(await page.evaluate(() => engine.spawner.lure.radius), 0, 'lướt trong thôn không để lại phân thân');
@@ -379,7 +379,7 @@ test('trang bị: boss rơi một món và được giữ, túi đầy thì đ�
     const soft = rollGear('normal', new Set(), 20, true, () => 0);
     return { worn, kept, bare, gained: engine.saves.loadSlot(0).stones - money, pity: [pity.drop.grade, pity.pity], soft: soft.drop.grade };
   });
-  assert.ok(Math.abs(result.worn - 0.135) < 0.001, `damage +${result.worn}`);
+  assert.ok(Math.abs(result.worn - 0.2025) < 0.001, `damage +${result.worn}`);
   assert.equal(result.kept, 1);
   assert.ok(Math.abs(result.bare) < 0.001);
   assert.equal(result.gained, 2000);
@@ -399,7 +399,7 @@ test('trang bị: boss rơi một món và được giữ, túi đầy thì đ�
     assert.equal(new Set(list.map(([stat]) => stat)).size, list.length);
     for (const [stat, points, grade] of list) assert.ok(points >= range[grade][0] && points <= range[grade][1], `${stat} ${points} ${grade}`);
   }
-  assert.deepEqual(lines.old, [['damage', 30, 'earth'], ['critChance', 25, 'earth']]);
+  assert.deepEqual(lines.old, [['damage', 25, 'earth'], ['critChance', 25, 'earth']]);
   // Trang Trang bị của bảng Nhân vật: chọn ô, mặc món rồi tháo; chỉ số có màu riêng.
   await page.evaluate(async () => {
     const { createGear, lootDeal } = await import('/src/engine/systems/Gear.ts');
@@ -586,7 +586,7 @@ test('tâm ma: từ đài bế quan, chỉ có bóng đen, đếm đòn trúng, 
     const enemies = engine.enemies.active.map((enemy) => [enemy.isBoss, enemy.maxHp]);
     return { enemies, skills: engine.upgrades.hasPending, slots: engine.upgrades.loadout.length };
   });
-  assert.deepEqual(state, { enemies: [[true, 1800]], skills: false, slots: 2 });
+  assert.deepEqual(state, { enemies: [[true, 6000]], skills: false, slots: 2 });
   // Đứng yên chịu đòn tới khi thua: số đòn đếm trên HUD phải lớn hơn 0.
   await page.evaluate(() => window.drive(120));
   await page.waitForSelector('.summary');
@@ -2557,7 +2557,8 @@ test('bậc độ khó: chỉ mở theo thứ tự, Khó nhân máu và Linh Th�
   assert.ok(Math.abs(await bossHp() - base * 1.8) < 0.01);
   assert.ok(Math.abs(await speed() - pace * 1.05) < 0.001);
   const hard = await levels();
-  assert.equal(hard.max, normal.max + 3);
+  assert.equal(hard.max, 18);
+  assert.equal(await page.evaluate(() => engine.difficulty.durationMinutes), 6);
   assert.deepEqual(hard.need.slice(0, normal.max - 1), normal.need.slice(0, -1));
   assert.ok(hard.need.slice(normal.max - 1, -1).every((need) => need > 0) && hard.need.at(-1) === 0);
   assert.equal(await page.evaluate(() => engine.difficulty.champions.length), 2);
@@ -2573,7 +2574,8 @@ test('bậc độ khó: chỉ mở theo thứ tự, Khó nhân máu và Linh Th�
   await enter('perilous');
   assert.ok(Math.abs(await bossHp() - base * 2.5) < 0.01);
   assert.ok(Math.abs(await speed() - pace * 1.1) < 0.001);
-  assert.equal((await levels()).max, normal.max + 5);
+  assert.equal((await levels()).max, 21);
+  assert.equal(await page.evaluate(() => engine.difficulty.durationMinutes), 7);
 });
 
 test('thua rồi chơi lại: mọi thứ của ván được đặt lại', async (page) => {
@@ -7052,6 +7054,64 @@ test('tay cầm ở thôn: View mở bảng nhân vật, RB đổi tab, B đóng
   assert.notEqual(await tab(), before);
   await tap(PAD.b);
   await page.waitForSelector('dialog[open]', { state: 'detached' });
+});
+
+test('file lưu: xuất ra đã mã hoá, nhập vào ô khác giữ nguyên, ghi đè phải hỏi, file bị sửa thì bị từ chối', async (page) => {
+  await page.evaluate(() => {
+    engine.saves.transact(0, { apply: (draft) => { draft.stones = 1234; draft.cultivation = 5; } });
+    engine.run.emitSave();
+  });
+  await page.getByRole('button', { name: /Ô lưu/ }).click();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Xuất file' }).first().click()]);
+  const file = readFileSync(await download.path());
+  assert.ok(download.suggestedFilename().endsWith('.tysave'));
+  assert.equal(file.subarray(0, 8).toString(), 'TYSAVE01');
+  assert.ok(!file.includes('stones') && !file.includes('cultivation'), 'file chưa được mã hoá');
+  const importInto = async (slot, buffer) => {
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Nhập file' }).nth(slot).click()]);
+    await chooser.setFiles({ name: 'save.tysave', mimeType: 'application/octet-stream', buffer });
+  };
+  const read = (slot) => page.evaluate((at) => { const save = engine.saves.loadSlot(at); return save && [save.stones, save.cultivation]; }, slot);
+  await importInto(1, file);
+  await page.getByText('Đã nhập file vào ô 2.').waitFor();
+  assert.deepEqual(await read(1), [1234, 5]);
+  // Ô đã có dữ liệu thì hỏi trước, huỷ thì không đổi.
+  await page.evaluate(() => engine.saves.transact(1, { apply: (draft) => { draft.stones = 7; } }));
+  await importInto(1, file);
+  await page.getByRole('button', { name: 'Giữ lại' }).click();
+  assert.deepEqual(await read(1), [7, 5]);
+  await importInto(1, file);
+  await page.getByRole('button', { name: 'Ghi đè ô 2' }).click();
+  await page.waitForFunction(() => engine.saves.loadSlot(1).stones === 1234);
+  const broken = Buffer.from(file);
+  broken[broken.length - 1] ^= 1;
+  await importInto(2, broken);
+  await page.getByText('Không đọc được file.', { exact: false }).waitFor();
+  assert.equal(await read(2), null);
+});
+
+test('tâm ma: chọn chiêu ở tab Độ kiếp, có Giáng Long Chưởng, gọi mưa không làm người chơi chậm', async (page) => {
+  await enterVillage(page);
+  await page.evaluate(() => engine.player.position.set(-21.5, 0, 0.4));
+  await page.waitForSelector('.village-talk');
+  await page.keyboard.press('f');
+  await page.locator('.rite-loadout').click();
+  assert.equal(await page.locator('.loadout-tiles').count(), 1);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.loadout-bar', { state: 'detached' });
+  assert.equal(await page.locator('.rite-loadout').count(), 1);
+  await page.keyboard.press('Escape');
+  await enterDuel(page);
+  const state = await page.evaluate(() => {
+    engine.player.invulnerable = 1e6;
+    window.drive(14);
+    const foe = engine.boss.current;
+    return {
+      palm: foe.definition.specials.some((special) => special.kind === 'mimic' && special.spell === 'dragon'),
+      rain: engine.foeRain.isRaining, haste: foe.haste,  own: engine.rain.isRaining,
+    };
+  });
+  assert.deepEqual([state.palm, state.rain, state.haste, state.own], [true, true, 1.3, false]);
 });
 
 const startedAt = performance.now();
