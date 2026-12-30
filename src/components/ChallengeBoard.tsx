@@ -4,10 +4,14 @@
  * Nằm trong `CharacterDialog`. Danh sách ở src/data/challenges.ts; đạt hay chưa đọc từ mốc `challenge:<mã>` của ô lưu. Dáng ở `.challenge-*` trong global.css.
  */
 import { Fragment } from 'react';
-import { CHALLENGE_FIRST_STAGE, CHALLENGE_IDS, CHALLENGES, type ChallengeId } from '../data/challenges';
+import { CHALLENGE_FIRST_STAGE, CHALLENGE_GROUPS, CHALLENGE_IDS, CHALLENGES, type ChallengeGroup, type ChallengeId } from '../data/challenges';
 import { CHARACTER_PRESETS } from '../data/characterConfig';
 import type { Strings } from '../data/locale';
-import { CHALLENGE_STAGES } from '../engine/systems/Challenges';
+import { CHALLENGE_STAGES, isClearedPerilous } from '../engine/systems/Challenges';
+import { bodySpent } from '../engine/systems/BodyTree';
+import { describeCultivation } from '../engine/systems/Cultivation';
+import { equippedItems } from '../engine/systems/Gear';
+import { BODY_TIERS } from '../data/bodyTree';
 import type { SaveData } from '../engine/core/SaveStore';
 import { describeReward } from './challengeText';
 import { IdleSprite } from './IdleSprite';
@@ -28,22 +32,23 @@ const isDone = (save: SaveData | null, id: ChallengeId): boolean => save?.milest
 const isSpecialReward = (id: ChallengeId): boolean => CHALLENGES[id].reward.stones === undefined;
 
 const SPECIAL = CHALLENGE_IDS.filter(isSpecialReward);
-const ORDINARY = CHALLENGE_IDS.filter((id) => !isSpecialReward(id));
+/** Các khối trên bảng: thưởng đặc biệt đứng đầu, rồi từng nhóm Linh Thạch. */
+const BLOCKS = [
+  { key: 'special', ids: SPECIAL },
+  ...CHALLENGE_GROUPS.map((group) => ({ key: group, ids: CHALLENGE_IDS.filter((id) => CHALLENGES[id].group === group) })),
+];
+/** Hai cột một hàng, để phím lên xuống đi đúng như mắt thấy. */
+const ROWS = BLOCKS.flatMap(({ ids }) => Array.from({ length: Math.ceil(ids.length / 2) }, (_, i) => ids.slice(i * 2, i * 2 + 2)));
+const ORDER = ROWS.flat();
 
-/** Thẻ kế tiếp khi bấm phím mũi tên: trái phải đi lần lượt, lên xuống đi theo cột của hàng đặc biệt và lưới. */
+/** Thẻ kế tiếp khi bấm phím mũi tên: trái phải đi lần lượt, lên xuống đi theo cột. */
 export function stepChallenge(id: ChallengeId, key: string): ChallengeId {
-  const order = [...SPECIAL, ...ORDINARY];
   if (key === 'ArrowLeft' || key === 'ArrowRight') {
-    return order[(order.indexOf(id) + (key === 'ArrowRight' ? 1 : -1) + order.length) % order.length];
+    return ORDER[(ORDER.indexOf(id) + (key === 'ArrowRight' ? 1 : -1) + ORDER.length) % ORDER.length];
   }
-  const isDown = key === 'ArrowDown';
-  const top = SPECIAL.indexOf(id);
-  if (top >= 0) {
-    const column = Math.min(top, 1);
-    return isDown ? ORDINARY[column] : ORDINARY[ORDINARY.length - 2 + column] ?? ORDINARY[ORDINARY.length - 1];
-  }
-  const next = ORDINARY.indexOf(id) + (isDown ? 2 : -2);
-  return ORDINARY[next] ?? SPECIAL[ORDINARY.indexOf(id) % 2];
+  const row = ROWS.findIndex((ids) => ids.includes(id));
+  const next = ROWS[(row + (key === 'ArrowDown' ? 1 : -1) + ROWS.length) % ROWS.length];
+  return next[Math.min(ROWS[row].indexOf(id), next.length - 1)];
 }
 
 export function ChallengeBoard({ strings, save, shown, onShow }: ChallengeBoardProps) {
@@ -59,10 +64,12 @@ export function ChallengeBoard({ strings, save, shown, onShow }: ChallengeBoardP
           {text.count.replace('{done}', String(count)).replace('{total}', String(total))}
           <span aria-hidden="true"><i style={{ transform: `scaleX(${count / total})` }} /></span>
         </p>
-        {[SPECIAL, ORDINARY].map((ids) => (
-          <Fragment key={ids[0]}>
-            <h3 className="challenge-heading">{ids === SPECIAL ? text.specialGroup : text.stonesGroup}</h3>
-            <div className={ids === SPECIAL ? 'challenge-special' : 'challenge-grid'} role="group" aria-label={ids === SPECIAL ? text.specialGroup : text.stonesGroup}>
+        {BLOCKS.map(({ key, ids }) => {
+          const name = key === 'special' ? text.specialGroup : text.groups[key as ChallengeGroup];
+          return (
+          <Fragment key={key}>
+            <h3 className="challenge-heading">{name}</h3>
+            <div className={key === 'special' ? 'challenge-special' : 'challenge-grid'} role="group" aria-label={name}>
               {ids.map((id) => (
                 <button key={id} type="button" className="challenge-card" data-challenge={id} data-done={isDone(save, id) || undefined}
               data-special={isSpecialReward(id) || undefined} aria-pressed={id === shown} onClick={() => onShow(id)}>
@@ -75,7 +82,8 @@ export function ChallengeBoard({ strings, save, shown, onShow }: ChallengeBoardP
               ))}
             </div>
           </Fragment>
-        ))}
+          );
+        })}
       </div>
       <aside className="stage-panel challenge-panel" aria-label={text.names[shown]}>
         <div key={shown} className="stage-info">
@@ -115,9 +123,12 @@ function RewardArt({ id }: { id: ChallengeId }) {
 function Progress({ strings, save, id }: { strings: Strings; save: SaveData | null; id: ChallengeId }) {
   const text = strings.challenges;
   const { goal } = CHALLENGES[id];
+  const count = (done: number, total: number): string =>
+    text.tally.replace('{done}', done.toLocaleString(strings.numberLocale)).replace('{total}', total.toLocaleString(strings.numberLocale));
   let body;
   switch (goal.kind) {
     case 'run':
+      if (goal.stage) return null;
       body = <p>{text.fromStage.replace('{stage}', strings.stages[CHALLENGE_FIRST_STAGE])}</p>;
       break;
     case 'stars': {
@@ -135,8 +146,30 @@ function Progress({ strings, save, id }: { strings: Strings; save: SaveData | nu
       body = <p>{save?.tamMa ? text.tamMaBest.replace('{grade}', strings.duel.grades[save.tamMa]) : text.tamMaNone}</p>;
       break;
     case 'foundation':
+      if (goal.grade) return null;
       body = <p>{text.foundationNone}</p>;
       break;
+    case 'tally':
+      body = <p>{count(save?.tally[goal.stat] ?? 0, goal.min)}</p>;
+      break;
+    case 'allTier': {
+      const missing = CHALLENGE_STAGES.filter((stage) => !save || !isClearedPerilous(save, stage));
+      body = <p className="challenge-missing">{text.missing}: {missing.map((stage) => strings.stages[stage]).join(', ')}</p>;
+      break;
+    }
+    case 'vuongBody':
+      body = <p>{count(Math.min(bodySpent(save?.bodyNodes ?? []), BODY_TIERS.vuong.at), BODY_TIERS.vuong.at)}</p>;
+      break;
+    case 'gearSet': {
+      const worn = save ? equippedItems(save.gear) : [];
+      body = <p>{count(Math.max(0, ...worn.map(({ set }) => (set ? worn.filter((item) => item.set === set).length : 0))), goal.pieces)}</p>;
+      break;
+    }
+    case 'cultivation': {
+      const { layer, phase } = describeCultivation(save?.cultivation ?? 0);
+      body = <p>{strings.realmStep.replace('{layer}', String(layer)).replace('{phase}', strings.cultivationPhases[phase])}</p>;
+      break;
+    }
     case 'tier': {
       // Thắng bậc Thường mở Khó, thắng Khó mở Hiểm. Không chỉ định ải thì không có gì để báo thêm.
       if (!goal.stage) return null;
@@ -147,6 +180,8 @@ function Progress({ strings, save, id }: { strings: Strings; save: SaveData | nu
       );
       break;
     }
+    default:
+      return null;
   }
   return (
     <section>

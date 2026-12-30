@@ -29,7 +29,7 @@ import type { TamMaGrade } from './tamMa';
 import type { TipId } from './tips';
 import type { PactId, PassiveId } from './upgrades';
 import type { SkillId, SlottedSpecialId } from './skills';
-import type { ChallengeId } from './challenges';
+import type { ChallengeGroup, ChallengeId } from './challenges';
 import type { MilestoneKind } from './unlocks';
 import { WIKI_EN, WIKI_VI, type WikiStrings } from './wikiText';
 import type { ChangeTag } from '../schema/changelog';
@@ -406,7 +406,9 @@ export interface Strings {
   challenges: {
     tab: string;
     specialGroup: string;
-    stonesGroup: string;
+    groups: Record<ChallengeGroup, string>;
+    /** "{done}" trên "{total}" của loại cộng dồn. */
+    tally: string;
     /** Bảng báo ở thôn những thưởng được trao lúc mở ô lưu. */
     claimedTitle: string;
     claimedText: string;
@@ -497,6 +499,9 @@ export interface Strings {
     realmTab: string;
     crit: string;
     notUnlocked: string;
+    needFoundation: string;
+    refundTitle: string;
+    refundText: string;
     noPoints: string;
     complete: string;
     total: string;
@@ -1059,10 +1064,29 @@ const vi: Strings = {
   challenges: {
     tab: 'Thử thách',
     claimedTitle: 'Đã nhận', claimedText: 'Ô lưu này đã đủ điều kiện của các thử thách sau. Phần thưởng đã được cộng.', claimedConfirm: 'Đã hiểu',
-    specialGroup: 'Phần thưởng đặc biệt', stonesGroup: 'Phần thưởng Linh Thạch',
+    specialGroup: 'Phần thưởng đặc biệt', groups: { combat: 'Chiến đấu', growth: 'Tu luyện và trang bị', milestone: 'Cột mốc' }, tally: 'Đã được {done} trên {total}',
     names: {
       no_dash: 'Bất Động Như Sơn', few_hits: 'Thân Nhẹ Như Yến', two_skills: 'Đại Đạo Chí Giản', win_hard: 'Phá Khó', win_perilous: 'Vào Chỗ Hiểm',
       chapter_stars: 'Viên Mãn Chương Một', tam_ma: 'Đạo Tâm Vững Vàng', foundation: 'Trúc Cơ', co_dam_perilous: 'Đoạt Mệnh Cổ Đàm', cuu_u_perilous: 'Trấn Áp Cửu U',
+      slay_horde: 'Trảm Yêu',
+      slay_legion: 'Vạn Yêu Phục',
+      boss_unhurt: 'Bất Thương',
+      one_skill: 'Nhất Kiếm',
+      boss_fast: 'Tốc Sát',
+      blood_moon: 'Huyết Nguyệt',
+      mist: 'Mê Vụ',
+      pacts: 'Nghịch Thiên',
+      five_elements: 'Ngũ Hành Quy Nhất',
+      cultivation_top: 'Ngưng Khí Viên Mãn',
+      heaven_foundation: 'Thiên Phẩm Đạo Cơ',
+      vuong_body: 'Vương Thể',
+      full_set: 'Đủ Bộ',
+      heaven_gear: 'Thiên Binh',
+      first_fuse: 'Luyện Khí Sư',
+      chapter_perilous: 'Chương Một Hiểm Địa',
+      dragon_clean: 'Đồ Long',
+      total_kills: 'Sát Nghiệp',
+      total_wins: 'Bách Chiến',
     },
     goals: {
       no_dash: 'Thắng một trận mà không lướt lần nào.',
@@ -1075,6 +1099,25 @@ const vi: Strings = {
       foundation: 'Đột phá Trúc Cơ ở đài bế quan.',
       co_dam_perilous: 'Thắng Linh Mạch Cổ Đàm ở bậc Hiểm.',
       cuu_u_perilous: 'Hạ Cửu U Yêu Vương ở Hậu sơn, bậc Hiểm.',
+      slay_horde: 'Hạ 1.000 quái trong một trận thắng.',
+      slay_legion: 'Hạ 2.200 quái trong một trận thắng.',
+      boss_unhurt: 'Thắng ải có boss từ Hậu sơn trở đi, trúng không quá 5 đòn.',
+      one_skill: 'Thắng từ Hậu sơn trở đi, chỉ mang 1 kỹ năng thường.',
+      boss_fast: 'Hạ boss Hậu sơn hoặc Cổ Đàm trong 60 giây kể từ lúc nó ra.',
+      blood_moon: 'Thắng một trận có Trăng máu.',
+      mist: 'Thắng một trận có Sương mù.',
+      pacts: 'Thắng khi đã lấy 3 thẻ Nghịch Thiên.',
+      five_elements: 'Kích hoạt Ngũ Hành Đại Trận (đủ kỹ năng năm hệ) rồi thắng trận đó.',
+      cultivation_top: 'Tu luyện tới Ngưng Khí tầng 9 Hậu kì.',
+      heaven_foundation: 'Trúc Cơ phẩm Thiên.',
+      vuong_body: 'Khai thông đủ Vương Thể.',
+      full_set: 'Mặc 4 món cùng một bộ.',
+      heaven_gear: 'Có một món trang bị phẩm Thiên.',
+      first_fuse: 'Ghép phẩm trang bị một lần.',
+      chapter_perilous: 'Thắng mọi ải ở bậc Hiểm, không dùng Thiên Nghịch Châu.',
+      dragon_clean: 'Thắng Thanh Mộc Giao Long mà trúng không quá 10 đòn.',
+      total_kills: 'Tổng cộng hạ 30.000 quái.',
+      total_wins: 'Thắng tổng cộng 50 trận.',
     },
     count: 'Đã đạt {done}/{total}', done: 'Đã đạt', notDone: 'Chưa đạt', condition: 'Điều kiện', reward: 'Phần thưởng', progress: 'Tiến độ',
     stones: '{count} Linh Thạch', skin: 'Skin {name}', art: 'Chiêu {name}',
@@ -1168,7 +1211,7 @@ const vi: Strings = {
   },
   tipsToggle: 'Hiện mẹo chơi trong trận',
   body: {
-    tab: 'Thể Tu', realmTab: 'Cảnh giới', crit: 'Tỉ lệ chí mạng +{value}%', notUnlocked: 'Chưa mở khóa', noPoints: 'Thiếu điểm', complete: 'Hoàn tất', total: 'Tổng {at} điểm', totalHint: 'Số điểm tính cộng dồn từ Vương Thể', totalTitle: 'Tổng hiệu quả Thể Tu', totalEmpty: 'Chưa khai mở huyệt nào.', skill: 'Kỹ năng: {name}', lockedPaths: { arts: { name: 'Thần Thông', note: 'Lối tu chiêu thức. Mở ở chương sau.' }, heart: { name: 'Đạo Tâm', note: 'Lối tu tâm tính và cơ duyên. Mở ở chương sau.' } }, title: 'Thể Tu', left: 'Điểm còn', spent: 'Đã dùng', reset: 'Tẩy điểm', resetConfirm: 'Bấm lần nữa để gỡ hết',
+    tab: 'Thể Tu', realmTab: 'Cảnh giới', crit: 'Tỉ lệ chí mạng +{value}%', notUnlocked: 'Chưa mở khóa', needFoundation: 'Cần Trúc Cơ trước', refundTitle: 'Huyệt đã được hoàn lại', refundText: 'Giá huyệt Thể Tu đã đổi (đầy Vương Thể cần 32 điểm, Bách Hội cần Trúc Cơ). Các huyệt đã khai được gỡ, điểm còn nguyên để bạn chọn lại.', noPoints: 'Thiếu điểm', complete: 'Hoàn tất', total: 'Tổng {at} điểm', totalHint: 'Số điểm tính cộng dồn từ Vương Thể', totalTitle: 'Tổng hiệu quả Thể Tu', totalEmpty: 'Chưa khai mở huyệt nào.', skill: 'Kỹ năng: {name}', lockedPaths: { arts: { name: 'Thần Thông', note: 'Lối tu chiêu thức. Mở ở chương sau.' }, heart: { name: 'Đạo Tâm', note: 'Lối tu tâm tính và cơ duyên. Mở ở chương sau.' } }, title: 'Thể Tu', left: 'Điểm còn', spent: 'Đã dùng', reset: 'Tẩy điểm', resetConfirm: 'Bấm lần nữa để gỡ hết',
     open: 'Khai mở · {cost} điểm', opened: 'Đã khai mở', needPrevious: 'Cần thông {node} trước', needPoints: 'Còn thiếu {count} điểm',
     cost: 'Giá: {cost} điểm', pointUnit: 'điểm', locked: 'Mở ở chương sau', grandAt: 'Nút lớn · đủ {at} điểm',
     sources: 'Điểm đến từ Trúc Cơ, thắng lần đầu các ải lớn và thử thách. Tẩy điểm miễn phí.',
@@ -1771,10 +1814,29 @@ const en: Strings = {
   challenges: {
     tab: 'Challenges',
     claimedTitle: 'Rewards received', claimedText: 'This save already met the challenges below. Their rewards have been added.', claimedConfirm: 'Got it',
-    specialGroup: 'Special rewards', stonesGroup: 'Spirit Stone rewards',
+    specialGroup: 'Special rewards', groups: { combat: 'Combat', growth: 'Cultivation and gear', milestone: 'Milestones' }, tally: '{done} of {total}',
     names: {
       no_dash: 'Unmoving Mountain', few_hits: 'Light as a Swallow', two_skills: 'The Simplest Way', win_hard: 'Past Hard', win_perilous: 'Into Peril',
       chapter_stars: 'Chapter One Perfected', tam_ma: 'Steady Dao Heart', foundation: 'Foundation', co_dam_perilous: 'Master of the Old Pool', cuu_u_perilous: 'Nine Nethers Subdued',
+      slay_horde: 'Demon Slayer',
+      slay_legion: 'Bane of Thousands',
+      boss_unhurt: 'Unscathed',
+      one_skill: 'One Blade',
+      boss_fast: 'Swift Kill',
+      blood_moon: 'Blood Moon',
+      mist: 'Lost in Mist',
+      pacts: 'Heaven Defier',
+      five_elements: 'Five Become One',
+      cultivation_top: 'Qi Perfected',
+      heaven_foundation: 'Heavenly Foundation',
+      vuong_body: 'King Body',
+      full_set: 'Full Set',
+      heaven_gear: 'Heavenly Arms',
+      first_fuse: 'Artificer',
+      chapter_perilous: 'Perilous Chapter',
+      dragon_clean: 'Dragon Slayer',
+      total_kills: 'Karma of Slaughter',
+      total_wins: 'Hundred Battles',
     },
     goals: {
       no_dash: 'Win a battle without dashing.',
@@ -1787,6 +1849,25 @@ const en: Strings = {
       foundation: 'Break through to Foundation at the seclusion altar.',
       co_dam_perilous: 'Win the Ancient Spirit Pool on Perilous.',
       cuu_u_perilous: 'Defeat the Nether Demon King at the Back Mountain on Perilous.',
+      slay_horde: 'Defeat 1,000 enemies in one winning run.',
+      slay_legion: 'Defeat 2,200 enemies in one winning run.',
+      boss_unhurt: 'Win a boss stage (Back Mountain or later) taking at most 5 hits.',
+      one_skill: 'Win from the Back Mountain on with only 1 common skill.',
+      boss_fast: 'Defeat the Back Mountain or Ancient Pool boss within 60 seconds of its arrival.',
+      blood_moon: 'Win a run under the Blood Moon.',
+      mist: 'Win a run in the Mist.',
+      pacts: 'Win with 3 pact cards taken.',
+      five_elements: 'Activate the Five Element Array and win that run.',
+      cultivation_top: 'Reach Qi Condensation layer 9, late phase.',
+      heaven_foundation: 'Reach a Heaven grade Foundation.',
+      vuong_body: 'Complete the King Body.',
+      full_set: 'Wear 4 pieces of one set.',
+      heaven_gear: 'Own a Heaven grade item.',
+      first_fuse: 'Fuse equipment once.',
+      chapter_perilous: 'Win every stage on Perilous without the Pearl.',
+      dragon_clean: 'Defeat the Azure Wood Dragon taking at most 10 hits.',
+      total_kills: 'Defeat 30,000 enemies in total.',
+      total_wins: 'Win 50 runs in total.',
     },
     count: '{done}/{total} completed', done: 'Completed', notDone: 'Not yet', condition: 'Condition', reward: 'Reward', progress: 'Progress',
     stones: '{count} Spirit Stones', skin: '{name} skin', art: '{name} art',
@@ -1880,7 +1961,7 @@ const en: Strings = {
   },
   tipsToggle: 'Show tips during battle',
   body: {
-    tab: 'Body', realmTab: 'Realm', crit: 'Crit chance +{value}%', notUnlocked: 'Not unlocked', noPoints: 'Not enough points', complete: 'Complete', total: '{at} points in total', totalHint: 'Points accumulate from King Body onwards', totalTitle: 'Body cultivation totals', totalEmpty: 'No meridian points opened yet.', skill: 'Skill: {name}', lockedPaths: { arts: { name: 'Divine Arts', note: 'The path of skills. Opens in a later chapter.' }, heart: { name: 'Dao Heart', note: 'The path of insight and fortune. Opens in a later chapter.' } }, title: 'Body cultivation', left: 'Points left', spent: 'Used', reset: 'Reset points', resetConfirm: 'Press again to remove all',
+    tab: 'Body', realmTab: 'Realm', crit: 'Crit chance +{value}%', notUnlocked: 'Not unlocked', needFoundation: 'Reach Foundation first', refundTitle: 'Acupoints refunded', refundText: 'Body Cultivation costs have changed (the King Body needs 32 points and Baihui needs Foundation). Your opened acupoints were cleared; all points are yours to spend again.', noPoints: 'Not enough points', complete: 'Complete', total: '{at} points in total', totalHint: 'Points accumulate from King Body onwards', totalTitle: 'Body cultivation totals', totalEmpty: 'No meridian points opened yet.', skill: 'Skill: {name}', lockedPaths: { arts: { name: 'Divine Arts', note: 'The path of skills. Opens in a later chapter.' }, heart: { name: 'Dao Heart', note: 'The path of insight and fortune. Opens in a later chapter.' } }, title: 'Body cultivation', left: 'Points left', spent: 'Used', reset: 'Reset points', resetConfirm: 'Press again to remove all',
     open: 'Open · {cost} points', opened: 'Opened', needPrevious: 'Open {node} first', needPoints: '{count} more points needed',
     cost: 'Cost: {cost} points', pointUnit: 'points', locked: 'Opens in a later chapter', grandAt: 'Keystone · {at} points',
     sources: 'Points come from Foundation, first wins of major stages and challenges. Resetting is free.',

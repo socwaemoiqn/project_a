@@ -9,6 +9,7 @@
  * `SandboxEngine` gọi theo lệnh từ UI và hỏi `isFrozen` để dừng mô phỏng. Báo ra UI qua `EventBus`, lưu kỷ lục qua `SaveStore`.
  */
 import { ANOMALIES, ANOMALY_IDS, ANOMALY_PLAN, type AnomalyId } from '../../data/anomalies';
+import { hasFiveElements } from '../../data/fiveElements';
 import { DEFAULT_PRESET, type PresetId } from '../../data/characterConfig';
 import { isSkinOpen, SKINS } from '../../data/skins';
 import { CO_DUYEN, type BoonId } from '../../data/boons';
@@ -39,7 +40,7 @@ import type { Deal } from '../core/deal';
 import type { RunEvents } from '../core/RunEvents';
 import type { SaveStore } from '../core/SaveStore';
 import type { BoonSystem } from '../systems/BoonSystem';
-import { claimChallenges, type ChallengeRun } from '../systems/Challenges';
+import { claimChallenges, tallyDeal, type ChallengeRun } from '../systems/Challenges';
 import type { CombatSystem } from '../systems/CombatSystem';
 import { foundationDeal, foundationModifiers } from '../systems/Foundation';
 import { bodyModifiers, bodyPerks, claimBodyStageDeal } from '../systems/BodyTree';
@@ -177,6 +178,8 @@ export class RunFlow {
   private newChallenges: ChallengeId[] = [];
   /** Số lần lướt và số đòn trúng người của ván này, cho thử thách. */
   private dashes = 0;
+  /** Giây trong trận lúc boss ra, null khi chưa ra. */
+  private bossAt: number | null = null;
   private hits = 0;
 
   /** Mọi thứ trong kho người chơi đã mở. */
@@ -200,6 +203,7 @@ export class RunFlow {
     context.events.on('xp:collected', (xp) => this.addXp(xp));
     // Trận boss dài, nên thẻ lẻ phải được dùng trước khi vào trận.
     context.events.on('boss:warned', () => { this.cardsRequested = context.upgrades.hasPending; });
+    context.events.on('boss:appeared', () => { this.bossAt = context.difficulty.time; });
     context.events.on('chest:collected', () => { this.waitingChests++; });
     context.events.on('enemy:killed', (enemy) => {
       const { championId, definition } = enemy;
@@ -235,7 +239,13 @@ export class RunFlow {
     // Vừa bán hay ghép thì có chỗ: món đang chờ tự vào túi.
     for (const item of saves.loadSlot(saves.activeSlot)?.gear.overflow ?? []) saves.transact(saves.activeSlot, claimDeal(item.uid));
     this.applyCultivation();
+    this.claimInVillage();
     this.emitSave();
+  }
+
+  /** Vừa đổi đồ, huyệt hay tu vi ở thôn: trao thử thách vừa đủ điều kiện và báo ở thôn. */
+  private claimInVillage(): void {
+    if (this.claim(null, true).length > 0) this.applyCultivation();
   }
 
   /** Ghép ba món ở thôn; món mới hiện bằng `gear:fused`. */
@@ -247,7 +257,11 @@ export class RunFlow {
       return gearFuseDeal(bag, uids, Math.random);
     });
     const item = saves.loadSlot(saves.activeSlot)?.gear.items.find((each) => each.uid === made);
-    if (item) bus.emit('gear:fused', { item });
+    if (!item) return;
+    bus.emit('gear:fused', { item });
+    saves.transact(saves.activeSlot, tallyDeal({ fuses: 1 }));
+    this.claimInVillage();
+    this.emitSave();
   }
 
   /** Túi đầy ở bảng tổng kết: bán món `sell`, lấy món `take`. */
@@ -282,6 +296,7 @@ export class RunFlow {
       report.cost += deal.cost?.stones ?? 0;
       const made = saves.loadSlot(saves.activeSlot)?.gear.items.find((item) => item.uid === bag.nextUid);
       if (made) report.fused.push(made);
+      saves.transact(saves.activeSlot, tallyDeal({ fuses: 1 }));
     }
   }
 
@@ -290,6 +305,7 @@ export class RunFlow {
     const { saves, bus } = this.context;
     if (this.isTesting) return;
     const { fused, cost } = this.tidyBag();
+    if (fused.length > 0) this.claimInVillage();
     const bag = saves.loadSlot(saves.activeSlot)?.gear;
     if (!bag) return;
     const deal = flushDeal(bag);
@@ -637,6 +653,7 @@ export class RunFlow {
     const deal = cultivationDeal(before);
     if (!deal || !saves.transact(saves.activeSlot, deal).isDone) return;
     this.applyCultivation();
+    this.claimInVillage();
     this.emitProgress();
     this.emitSave(true);
     const after = describeCultivation(before.step + 1);
@@ -991,6 +1008,7 @@ export class RunFlow {
     const { saves, audio } = this.context;
     if (this.currentPhase !== 'VILLAGE' || !saves.transact(saves.activeSlot, deal).isDone) return;
     this.applyCultivation();
+    this.claimInVillage();
     audio.play('cultivate');
     this.emitSave();
   }
@@ -1014,6 +1032,12 @@ export class RunFlow {
     saves.addMilestones(saves.activeSlot, [milestone]);
     this.newlyUnlocked.push(...listUnlocked(this.milestones, this.grantedSkills).filter((id) => !owned.includes(id)));
     this.newlyOpened.push(...listOpenStages(this.milestones, this.openedStages).filter((id) => !opened.includes(id)));
+  }
+
+  markBodyRefundSeen(): void {
+    const { saves } = this.context;
+    saves.markBodyRefundSeen(saves.activeSlot);
+    this.emitSave();
   }
 
   markChallengesSeen(): void {
@@ -1057,6 +1081,7 @@ export class RunFlow {
     this.newSkillSlots = null;
     this.newChallenges = [];
     this.dashes = 0;
+    this.bossAt = null;
     this.hits = 0;
     this.earned = 0;
     this.settleBag(warnBag);
@@ -1139,8 +1164,14 @@ export class RunFlow {
     // Sau khi sao, mốc và phẩm Tâm ma đã ghi. Ván dùng Debug hay châu không đưa vào xét trực tiếp.
     if (!this.isTesting) {
       const run = isVictory && this.isCounted && !usedPearl
-        ? { stage, tier, dashes: this.dashes, hits: this.hits, skills: upgrades.bag.length }
+        ? {
+          stage, tier, dashes: this.dashes, hits: this.hits, skills: upgrades.bag.length, kills,
+          bossSeconds: this.bossAt === null ? null : seconds - this.bossAt, pacts: upgrades.pacts.length,
+          anomaly: this.currentAnomaly, hasFiveElements: hasFiveElements(upgrades.skillLevels),
+        }
         : null;
+      const isClean = isVictory && !usedPearl && tier === 'perilous';
+      if (this.isCounted) saves.transact(saves.activeSlot, tallyDeal({ kills, wins: isVictory ? 1 : 0 }, isClean ? stage : undefined));
       this.claim(run);
     }
     const save = saves.loadSlot(saves.activeSlot);

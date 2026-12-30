@@ -1,5 +1,6 @@
 /**
  * @file Bảng "Đã nhận" giữa màn hình khi vào thôn: những thử thách được trao lúc mở ô lưu (ô lưu cũ đã đủ điều kiện), kèm phần thưởng.
+ * Trước đó, nếu huyệt Thể Tu vừa bị gỡ do đổi giá (`bodyRefunded`) thì báo một lần.
  * Danh sách là `unseenChallenges` của ô lưu, nên tải lại trang vẫn còn. Đóng thì gửi `cmd:challenges-seen`. `App` đặt bảng này khi ở thôn.
  */
 import { useEffect, useState } from 'react';
@@ -19,7 +20,19 @@ export function ChallengeClaimed({ bus, strings }: { bus: EventBus; strings: Str
   useEffect(() => bus.on('tribulation:change', (rite) => setIsRiteOn(rite !== null), { replay: true }), [bus]);
 
   const unseen = save?.slots[save.slot]?.unseenChallenges ?? [];
-  if (isLoading || isTalking || isRiteOn || unseen.length === 0) return null;
+  if (isLoading || isTalking || isRiteOn) return null;
+  if (save?.slots[save.slot]?.bodyRefunded) {
+    const seen = (): void => bus.emit('cmd:body-refund-seen', {});
+    return (
+      <Dialog
+        title={strings.body.refundTitle} closeLabel={strings.close} onClose={seen} isLocked
+        action={<button type="button" className="primary" onClick={seen}>{strings.challenges.claimedConfirm}</button>}
+      >
+        <p>{strings.body.refundText}</p>
+      </Dialog>
+    );
+  }
+  if (unseen.length === 0) return null;
   const close = (): void => bus.emit('cmd:challenges-seen', {});
   const text = strings.challenges;
   return (

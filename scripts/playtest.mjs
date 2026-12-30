@@ -265,7 +265,7 @@ test('chỉ số Trúc Cơ: chí mạng và khuếch đại làm đòn đau hơn
 
 test('thể tu: nhận điểm, khai mở theo thứ tự, đầy Vương Thể thì lướt ra phân thân rồi nổ', async (page) => {
   await page.evaluate(() => {
-    engine.saves.transact(0, { apply: (draft) => { draft.foundation = 'pham'; draft.bodyStages = ['loi_hau_son', 'stage_1', 'co_dam']; draft.milestones = [...draft.milestones, ...['no_dash', 'few_hits', 'two_skills', 'win_hard', 'win_perilous', 'chapter_stars'].map((id) => `challenge:${id}`)]; } });
+    engine.saves.transact(0, { apply: (draft) => { draft.foundation = 'pham'; draft.bodyStages = ['loi_hau_son', 'stage_1', 'co_dam']; draft.milestones = [...draft.milestones, ...['no_dash', 'few_hits', 'two_skills', 'win_hard', 'win_perilous', 'chapter_stars', 'slay_horde', 'slay_legion', 'boss_unhurt', 'one_skill', 'boss_fast', 'blood_moon', 'mist', 'pacts'].map((id) => `challenge:${id}`)]; } });
     engine.run.reopenSlot();
     engine.run.enterVillage();
     engine.run.emitSave();
@@ -413,6 +413,8 @@ test('trang bị: boss rơi một món và được giữ, túi đầy thì đ�
     await page.waitForTimeout(400);
   }
   await page.waitForSelector('.village-bag');
+  // Đồ có sẵn đạt thử thách trang bị thì thôn báo trước.
+  await page.getByRole('button', { name: 'Đã hiểu' }).click({ timeout: 3000 }).catch(() => {});
   await page.keyboard.press('c');
   await page.getByRole('tab', { name: 'Trang bị' }).click();
   await page.locator('.gear-slot[data-slot="crown"]').click();
@@ -6794,7 +6796,7 @@ test('thử thách: ô lưu cũ được công nhận đúng một lần, trận
   assert.deepEqual((await saved(page, 'slot-1')).data.unseenChallenges, []);
   await page.click('.village-character');
   await page.getByRole('tab', { name: 'Thử thách' }).click();
-  assert.equal(await page.locator('.challenge-card').count(), 10);
+  assert.equal(await page.locator('.challenge-card').count(), 29);
   assert.equal(await page.locator('.challenge-card[data-done]').count(), 5);
   await page.click('[data-challenge="chapter_stars"]');
   assert.match(await page.locator('.challenge-panel').innerText(), /0\/8 ải đủ 3 sao/);

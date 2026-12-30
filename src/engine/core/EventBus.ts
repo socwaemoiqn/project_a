@@ -393,6 +393,8 @@ export interface EngineEvents {
   'cmd:loadout-seen': Record<string, never>;
   /** Người chơi đã bấm đóng bảng "Đã nhận" của thử thách. */
   'cmd:challenges-seen': Record<string, never>;
+  /** Người chơi đã đọc báo huyệt Thể Tu bị gỡ do đổi giá. */
+  'cmd:body-refund-seen': Record<string, never>;
   /** Người chơi đã bấm đóng bảng báo các mốc tu luyện này. */
   'cmd:perks-seen': { ids: readonly CultivationPerkId[] };
   /** Ghép linh dược ở cấp này lên cấp trên. Chỉ có tác dụng ở thôn. */
