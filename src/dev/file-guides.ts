@@ -841,6 +841,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Hình dáng và nhịp chuyển động: các class .dao- trong global.css.', 'Tranh nền: assets/story/dao_dai/bg.webp (ảnh vẽ, nạp bằng build-story-art.mjs scene). Tầng đài: scripts/blender/dao_dai.py.'],
     related: ['src/components/CharacterDialog.tsx', 'src/components/FoundationPanel.tsx', 'src/data/foundation.ts'],
   },
+  'scripts/erase-mark.mjs': {
+    summary: 'Xoá dấu sao mờ của công cụ tạo ảnh khỏi một ảnh vẽ trước khi đưa vào game.',
+    tweaks: ['Cỡ mảng vá: radius trong erase.'],
+    related: ['scripts/build-ground-art.mjs', 'scripts/build-story-art.mjs'],
+  },
   'src/components/FoundationPanel.tsx': {
     summary: 'Khung bên phải của trang Tu luyện khi đã Trúc Cơ: phẩm, kì và tầng, chỉ số bậc tu cộng, chín bậc kèm giá và nút Tu luyện.',
     tweaks: ['Mức tăng và giá: FOUNDATION_TRAINING trong foundation.ts.', 'Chữ: foundation trong locale.ts.'],
@@ -2087,7 +2092,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Bóng của cây, đá, cột đậm bao nhiêu: SHADOW_OPACITY. Đổi hướng nắng thì phải bake lại shadow.jpg.',
       'Sàn loang đậm nhạt bao nhiêu: TINT_STRENGTH. Hoạ tiết đất ngoài sân: paintSoil, SOIL_SIZE.',
       'Hậu sơn: cột, trúc, đá sửa trong scripts/blender/props.py, nhà cửa trong buildings.py; ô sàn và trận đồ trong scripts/blender/floor.py, rồi xuất lại bằng Blender.',
-      'Rừng gần thôn: scripts/blender/forest.py. Sơn môn: gate.py. Thôn: village.py. Linh Mạch Cổ Đàm: spring.py. Cây và đá dùng chung cho cả ba: nature.py.',
+      'Rừng gần thôn: scripts/blender/forest.py. Sơn môn: gate.py. Ngoại thành Đằng gia: dang_gia.py. Quyết Minh Cốc: quyet_minh.py. Thôn: village.py. Linh Mạch Cổ Đàm: spring.py. Cây và đá dùng chung cho cả ba: nature.py.',
       'Đứng sau thứ gì thì vẫn thấy bóng nhân vật: COVER_PARTS.',
     ],
     related: ['src/engine/sandbox/ArenaBuilder.ts'],

@@ -1,5 +1,5 @@
 /**
- * @file Các sân đấu và thôn (`ARENAS`): cỡ sân, cột và nhà cản đường, màu trời, sương và ánh sáng, sắc nắng, bóng đổ và bóng mây riêng (`look`), thư mục hình. Sân Tâm Hải của trận Tâm ma (`tam_hai`) là đài tròn, vẽ bằng code.
+ * @file Các sân đấu và thôn (`ARENAS`): cỡ sân, cột và nhà cản đường, màu trời, sương và ánh sáng, sắc nắng, bóng đổ và bóng mây riêng (`look`), thư mục hình. Chương 2 có ngoại thành Đằng gia (`dang_gia`) và Quyết Minh Cốc. Sân Tâm Hải của trận Tâm ma (`tam_hai`) là đài tròn, vẽ bằng code.
  * Màn trong stages.ts và thôn trong story.ts trỏ tới một sân ở đây. `ArenaBuilder` dựng sân, `SandboxEngine` đổi màu trời và đèn theo sân.
  */
 
@@ -8,7 +8,7 @@ import { MIND_SEA } from './mindSea';
 import type { MoteField, SurfaceId } from './surfaces';
 
 /** Tên sân. Sân gốc trùng tên thư mục hình trong `public/assets/arenas/`; bản đổi giờ và cách bày (`_dem`, `_lang`) mượn thư mục của sân gốc qua `model`. */
-export type ArenaId = 'hau_son' | 'rung_thon' | 'linh_mach' | 'thon_que' | 'son_mon' | 'son_mon_chieu' | 'rung_thon_dem' | 'hau_son_dem' | 'linh_mach_lang' | 'tam_hai';
+export type ArenaId = 'hau_son' | 'rung_thon' | 'linh_mach' | 'thon_que' | 'son_mon' | 'son_mon_chieu' | 'rung_thon_dem' | 'hau_son_dem' | 'linh_mach_lang' | 'dang_gia' | 'dang_gia_dem' | 'quyet_minh_coc' | 'tam_hai';
 
 /** Vật cản đứng (cột, tảng đá, gốc cây): tâm trên mặt sàn, cạnh của đế vuông và chiều cao. */
 export type Pillar = readonly [x: number, z: number, size: number, height: number];
@@ -79,7 +79,7 @@ export interface ArenaDefinition {
   /** `from` là vị trí mặt trời so với điểm nhìn. Bóng bake sẵn theo hướng này, nên đổi thì sửa cả script Blender của sân rồi xuất lại. */
   sun: { color: number; intensity: number; from: readonly [x: number, y: number, z: number] };
   /** Vân nổi của mặt sàn, trận đồ và nền đất; sàn và trận đồ bỏ trống khi ảnh đã vẽ tay sẵn chi tiết. `hasPaths`: có đường đất trong `path.jpg`. Bỏ trống thì mặt sàn chỉ có ảnh. */
-  ground?: { floor?: SurfaceId; medallion?: SurfaceId; soil: SurfaceId; hasPaths: boolean };
+  ground?: { floor?: SurfaceId; medallion?: SurfaceId; soil: SurfaceId; hasPaths: boolean; soilColors?: readonly [base: string, ...patches: string[]] };
   /** Đom đóm, bụi nắng hoặc linh khí bay quanh người chơi. */
   motes?: MoteField;
   /** Ánh sáng chung: màu hắt từ trời xuống và từ đất lên. */
@@ -108,7 +108,7 @@ const MOONLIT: NightDefinition = {
   motes: 0xc8ff86,
 };
 
-const BASE_ARENAS: Readonly<Record<'hau_son' | 'rung_thon' | 'linh_mach' | 'thon_que' | 'son_mon', ArenaDefinition>> = {
+const BASE_ARENAS: Readonly<Record<'hau_son' | 'rung_thon' | 'linh_mach' | 'thon_que' | 'son_mon' | 'dang_gia' | 'quyet_minh_coc', ArenaDefinition>> = {
   /**
    * Hậu sơn Hằng Nhạc phái. Hình dựng bằng Blender theo đúng các số này: đổi `halfSize` thì sửa `H` và đổi `pillars` thì sửa cột
    * trong scripts/blender/props.py, đổi `buildings` thì sửa `build` trong scripts/blender/buildings.py, rồi xuất lại.
@@ -275,6 +275,74 @@ const BASE_ARENAS: Readonly<Record<'hau_son' | 'rung_thon' | 'linh_mach' | 'thon
     motes: { color: 0xfff0c0, count: 50, size: 0.24 },
   },
   /**
+   * Ngoại thành Đằng gia (Chương 2, ải 4 và 5): bãi đất trước cổng thành. Hình dựng bằng scripts/blender/dang_gia.py theo đúng
+   * các số này, đổi thì sửa cả hai rồi xuất lại. Vật cao chỉ ở phía bắc.
+   */
+  dang_gia: {
+    halfSize: 16.5,
+    medallionRadius: 3.4,
+    pillars: [
+      [-5, -12.5, 1.6, 2.4], [5, -12.5, 1.6, 2.4], // Tượng thú đá
+      [-2.6, -14.5, 1, 1.4], [2.6, -14.5, 1, 1.4], // Vạc lửa
+      [-11, 8.5, 0.6, 2.6], [11.5, 9.5, 0.6, 2.6], // Cột treo xích
+      [-13.5, -3, 0.8, 3.4], [13.5, 4, 0.8, 3], // Cây khô
+    ],
+    buildings: [
+      [0, -20.5, 44, 2.6], // Tường thành
+      [-9.5, -9.5, 4.6, 0.9], [9.5, -9.5, 4.6, 0.9], // Cự mã
+    ],
+    props: [
+      ['jar', -14.6, -13.8], ['jar', 14.6, -13.6, 0.85], ['basket', -14.8, 12.8], ['deadTree', -5.4, 6.6], ['deadTree', 6.2, -3.4],
+      ['oilBarrel', -7.6, -13.2], ['oilBarrel', 7.6, -13.2], ['oilBarrel', 12.8, -6.2], ['waterVat', -12.6, 4.2],
+    ],
+    pools: [[-4.6, 8.8, 1.7], [9.2, 1.4, 1.5]],
+    model: '/assets/arenas/dang_gia/',
+    skyColor: 0x3a3550,
+    sun: { color: 0xd8c8ee, intensity: 2.5, from: [-5, 10, 5.5] },
+    ambient: { sky: 0xbcb0d8, ground: 0x4c4450, intensity: 1.6 },
+    look: {
+      tint: [1.06, 1, 1.04],
+      shadow: { color: 0x141030, opacity: 0.44 },
+      clouds: { strength: 0.46, size: 11, speed: 0.7 },
+      grassRoot: 0.3,
+      moss: { color: 0x44582a, amount: 0 }, // Mái ngói cũng là vân đá nên rêu của shader phủ cả mái.
+      paintedWater: true,
+      fringe: 1.4,
+    },
+    ground: { soil: 'dirt', hasPaths: false, soilColors: ['#352d2a', '#3f3532', '#2b2628', '#463a30', '#34303a'] },
+    motes: { color: 0xc8b0ff, count: 60, size: 0.24 },
+  },
+  /**
+   * Quyết Minh Cốc (Chương 2, ải 6): đáy cốc đá đầy xương. Hình dựng bằng scripts/blender/quyet_minh.py theo đúng các số này,
+   * đổi thì sửa cả hai rồi xuất lại.
+   */
+  quyet_minh_coc: {
+    halfSize: 16.5,
+    medallionRadius: 3.6,
+    pillars: [
+      [-9, -8, 1.8, 3.2], [10, -6.5, 1.5, 2.4], [-11.5, 4, 1.6, 2], [12, 6.5, 1.7, 1.8],
+      [-5, 11, 1.3, 1.2], [6.5, 12, 1.3, 1.1], [-13, -13, 1.6, 3.6], [13.5, -13, 1.6, 3.4], // Gai đá
+    ],
+    buildings: [[-1.5, -20, 19, 6]], // Bộ xương cự thú
+    props: [['deadTree', -4.2, -6.4], ['deadTree', 7.4, 5.2], ['jar', -14.8, -6], ['jar', 14.6, 11.8, 0.85], ['spring', -12.6, 12.4]],
+    pools: [[4.8, -9.4, 1.6], [-7.8, 2.2, 1.5]],
+    model: '/assets/arenas/quyet_minh_coc/',
+    skyColor: 0x1f3038,
+    sun: { color: 0xcfe2ee, intensity: 2.4, from: [-5, 10, 5.5] },
+    ambient: { sky: 0xa8c8d8, ground: 0x344450, intensity: 1.55 },
+    look: {
+      tint: [1.02, 1.03, 1.06],
+      shadow: { color: 0x081428, opacity: 0.46 },
+      clouds: { strength: 0.4, size: 9, speed: 0.5 },
+      grassRoot: 0.24,
+      moss: { color: 0x44584a, amount: 0 },
+      paintedWater: true,
+      fringe: 1.6,
+    },
+    ground: { soil: 'stone', hasPaths: false, soilColors: ['#2b343a', '#333d43', '#232a31', '#3a4142', '#2a3338'] },
+    motes: { color: 0x7fd8ff, count: 100, size: 0.28 },
+  },
+  /**
    * Thôn nhà Vương Lâm, không có trận đánh nào. Hình dựng bằng scripts/blender/village.py theo đúng các số này. Nhà xoay lệch vài độ,
    * nên va chạm là hình chữ nhật thẳng bao quanh. Nhà, sạp, cổng đá chưa vào được, để dành cho các phase sau.
    */
@@ -395,6 +463,8 @@ export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
     pools: [[2.6, 5.4, 1.6], [-10.2, 2.8, 1.4]],
     motes: { color: 0x9db8ff, count: 90, size: 0.3 },
   },
+  /** Ngoại thành Đằng gia trong đêm truy sát: trăng xanh, vạc lửa sáng hơn. */
+  dang_gia_dem: { ...BASE_ARENAS.dang_gia, night: { ...MOONLIT, scenery: 0xc4caea, ambient: { ...MOONLIT.ambient, intensity: 2.5 } }, isAlwaysNight: true, motes: { color: 0x9db8ff, count: 80, size: 0.26 } },
   /** Khe Linh Mạch: trời quang lúc sớm, nước còn lặng, ít đồ, để phân biệt với đầm lúc rồng sắp tỉnh. */
   linh_mach_lang: {
     ...BASE_ARENAS.linh_mach,

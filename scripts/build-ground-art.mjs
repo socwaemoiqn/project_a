@@ -7,13 +7,19 @@ import { openBrowser } from './browser.mjs';
 
 /** Một ô sàn phủ bao nhiêu đơn vị world (TILE_SIZE trong arenaModel.ts), và bán kính nền đá cổ của từng sân. */
 const TILE_UNITS = 11;
-const MEDALLION_RADIUS = { rung_thon: 3.4 };
+const MEDALLION_RADIUS = { rung_thon: 3.4, dang_gia: 3.4, quyet_minh_coc: 3.6 };
+/** Đường kính trận đồ chiếm bao nhiêu phần ảnh vẽ. Ảnh được cắt lại cho vành đá gần chạm mép. */
+const DRAWN = { rung_thon: 0.96, dang_gia: 0.81, quyet_minh_coc: 0.9 };
 /** Nhân vào màu ảnh vẽ (đỏ, lục, lam). Sân có nắng riêng nên ảnh phải tối hơn lúc vẽ, để nhân vật và vùng cảnh báo vẫn nổi. */
-const GAIN = { rung_thon: { tile: [0.68, 0.76, 0.76], medallion: [0.7, 0.78, 0.8] } };
+const GAIN = {
+  rung_thon: { tile: [0.68, 0.76, 0.76], medallion: [0.7, 0.78, 0.8] },
+  dang_gia: { tile: [0.98, 0.98, 1.06], medallion: [0.86, 0.86, 0.92] },
+  quyet_minh_coc: { tile: [0.5, 0.55, 0.62], medallion: [0.56, 0.6, 0.68] },
+};
 
 const [arena, kind, input] = process.argv.slice(2);
 if (!MEDALLION_RADIUS[arena] || !['tile', 'medallion'].includes(kind) || !input) {
-  console.error('Cách dùng: node scripts/build-ground-art.mjs <rung_thon> <tile|medallion> <ảnh>');
+  console.error('Cách dùng: node scripts/build-ground-art.mjs <rung_thon|dang_gia|quyet_minh_coc> <tile|medallion> <ảnh>');
   process.exit(1);
 }
 const folder = new URL(`../public/assets/arenas/${arena}/`, import.meta.url);
@@ -28,6 +34,7 @@ try {
     floor: kind === 'medallion' ? await dataUrl(new URL('tile.jpg', folder)) : null,
     span: (MEDALLION_RADIUS[arena] * 2) / TILE_UNITS,
     gain: GAIN[arena][kind],
+    crop: kind === 'medallion' ? Math.min(1, DRAWN[arena] / 0.96) : 1,
   });
   const bytes = Buffer.from(url.split(',')[1], 'base64');
   await writeFile(new URL(`${kind}.jpg`, folder), bytes);
@@ -37,13 +44,13 @@ try {
 }
 
 /** Chạy trong trình duyệt. */
-async function build({ kind, source, floor, span, gain }) {
+async function build({ kind, source, floor, span, gain, crop: inner }) {
   const load = async (url) => createImageBitmap(await (await fetch(url)).blob());
   const size = kind === 'tile' ? 1024 : 640;
   const canvas = () => Object.assign(document.createElement('canvas'), { width: size, height: size }).getContext('2d', { willReadFrequently: true });
   /** Vẽ phần vuông ở giữa ảnh. */
   const square = (ctx, image) => {
-    const side = Math.min(image.width, image.height);
+    const side = Math.min(image.width, image.height) * inner;
     ctx.drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, size, size);
     return ctx.getImageData(0, 0, size, size);
   };

@@ -160,15 +160,15 @@ export const STAGES: Readonly<Record<StageId, StageDefinition>> = {
     champions: [], finale: 'chu_vuong', firstClear: 4000, dodge: 0.09, resist: { water: 0.3, wood: 0.3 }, weak: ['lightning'],
   },
   dang_le: {
-    ...chapterTwo(3), ...LONG_PLAN, difficulty: 4, arena: 'son_mon_chieu', enemies: ['am_hon', 'de_tu', 'khoi_loi', 'phu_de_tu'],
+    ...chapterTwo(3), ...LONG_PLAN, difficulty: 4, arena: 'dang_gia', enemies: ['am_hon', 'de_tu', 'khoi_loi', 'phu_de_tu'],
     champions: [{ at: 0.5, id: 'chap_phap' }], boss: 'dang_le', bossHp: 0.9, firstClear: 5000, dodge: 0.11, resist: { dark: 0.3, earth: 0.3 }, weak: ['metal'],
   },
   truy_sat: {
-    ...chapterTwo(4), ...SHORT_PLAN, difficulty: 4, arena: 'hau_son_dem', enemies: ['de_tu', 'phu_de_tu', 'yeu_lang'],
+    ...chapterTwo(4), ...SHORT_PLAN, difficulty: 4, arena: 'dang_gia_dem', enemies: ['de_tu', 'phu_de_tu', 'yeu_lang'],
     champions: [], finale: 'chap_phap', firstClear: 5000, dodge: 0.13, resist: { metal: 0.4, fire: 0.4 }, weak: ['wood'],
   },
   quyet_minh: {
-    ...chapterTwo(5), ...LONG_PLAN, difficulty: 5, arena: 'hau_son', enemies: ['am_hon', 'thach_ma', 'doc_chu', 'quy_hoa'],
+    ...chapterTwo(5), ...LONG_PLAN, difficulty: 5, arena: 'quyet_minh_coc', enemies: ['am_hon', 'thach_ma', 'doc_chu', 'quy_hoa'],
     champions: [{ at: 0.35, id: 'thach_vuong' }, { at: 0.7, id: 'hon_vuong' }], boss: 'thon_hon_thu', bossHp: 0.9, firstClear: 6500,
     dodge: 0.15, resist: { earth: 0.4, dark: 0.4 }, weak: ['water'],
   },
