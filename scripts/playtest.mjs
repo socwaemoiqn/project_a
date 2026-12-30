@@ -4565,7 +4565,7 @@ test('về thôn: có nút sau mọi ván, lần đầu thì chiếu phim trư�
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => engine.run.phase === 'VILLAGE');
   await page.waitForSelector('.prologue', { state: 'detached' });
-  await page.evaluate(() => engine.player.position.set(0, 0, 5));
+  await page.evaluate(() => engine.player.position.set(0, 0, 0));
   await page.waitForSelector('.village-talk');
   await page.keyboard.press('f');
   await page.waitForSelector('.stage-body[data-world]');

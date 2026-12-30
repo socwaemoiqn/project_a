@@ -1,5 +1,5 @@
 """Thôn nhà Vương Lâm (thon_que trong src/data/arenas.ts), theo bố cục: quảng trường ở giữa, nhà cha ở tây bắc, chợ và lò rèn phía đông,
-cổng đá phong ấn ở đông bắc, ruộng và ao ở tây nam, xóm nhỏ ở đông nam, cổng thôn phía bắc.
+truyền tống trận giữa quảng trường, cổng đá phong ấn ở đông bắc, ruộng và ao ở tây nam, xóm nhỏ ở đông nam, cổng thôn phía bắc.
 Cỏ hoa viền đường, sen trên ao và bóng chân vật.
 Tham số như forest.py: props <thư mục ra>; tile hoặc medallion <thư mục ra> <cỡ ảnh> <số mẫu>."""
 import sys, os, math, random
@@ -13,7 +13,9 @@ GATE=2.6   # nửa bề rộng lối đi qua cổng thôn
 # Nhà cửa: (x, z, rộng, sâu, góc xoay). Va chạm ở buildings của thon_que là hình chữ nhật thẳng bao quanh từng món
 HOME=(-18.5,-18.5,8.6,4.8,4); HOUSES=((8.6,14,6,4.2,-7),(20.5,10.5,6.6,4.2,5),(11.5,25.5,6,4.2,6),(24.5,24,6.2,4.2,-6)); SHEDS=((29,15.5,3.2,2.6,0),(18.6,28.6,2.8,2.4,4))
 STALLS=((9.5,-21.5,0,'#d9cba6'),(17.6,-20,6,'#d9cba6'),(13.6,-12.4,-6,'#b8604a'),(18.4,-5.6,5,'#cfc7a8')); FORGE=(26,-15.5); HERB=(27.4,-6)
-WELL=(0,-.5); TREE=(5.6,-5.6); ARCH=(24.5,-28.2); STACKS=((-28.2,22.5,1.25),(-25,26.6,1.4),(-28.6,29,1.15)); PONDZ=(14,20.4); BRIDGE=-19
+PORTAL=(0,0); TREE=(5.6,-5.6); ARCH=(24.5,-28.2); STACKS=((-28.2,22.5,1.25),(-25,26.6,1.4),(-28.6,29,1.15)); PONDZ=(14,20.4); BRIDGE=-19
+# Trụ của trận: (x, z, cao). Phải trùng các trụ trong pillars của thon_que. Trụ phía nam thấp để không che nhân vật
+PILLARS=tuple((round(math.cos(a)*4.4,2),round(math.sin(a)*4.4,2),1.0 if math.sin(a)>.3 else 3.8 if math.sin(a)<-.5 else 2.3) for a in (math.pi/8+i*math.tau/8 for i in range(8)))
 BEDS=((-26,6,6.4,5),(-16.4,7,6.4,5),(-7.2,17.6,5.4,5.4),(-15.6,27,5.6,5),(-8.2,27,5.6,5))
 YARD=(-28.6,-8.4,-24,-6.2)   # rào quanh nhà cha: x0, x1, z0, z1
 c=lambda h,k=1.0:lin(h,k)
@@ -175,13 +177,42 @@ for x,z,s in ((-16.8,12.4,-1),(-21.2,22,1),(-10.4,-2.5,1),(10.4,2.5,-1),(-2.7,-1
     box(WO,x,0,z,.34,.24,.34,GREY[0],ch=.15); box(WO,x,0,z,.14,2.5,.14,TIMBER[0],ch=.1); beam(WO,(x-s*.12,2.36,z),(x+s*.62,2.36,z),.045,TIMBER[1]); beam(WO,(x,2.02,z),(x+s*.3,2.34,z),.03,TIMBER[1])
     u=x+s*.5; GL.loft([ring(u,1.5+y,z,r,10) for y,r in ((0,.12),(.1,.21),(.27,.25),(.44,.21),(.54,.12))],lambda i:(1,.3+.07*(i%2),.05)); beam(WO,(u,2.03,z),(u,2.36,z),.02,TIMBER[1]); box(WO,u,1.44,z,.2,.07,.2,TIMBER[1],ch=.2); box(WO,u,2.03,z,.2,.06,.2,TIMBER[1],ch=.2); light(u,1.78,z)
 box(WO,0,3.3,-o,GATE*2+.9,.24,.28,TIMBER[0]); box(WO,0,2.72,-o+.05,2,.56,.1,TIMBER[1]); box(WO,0,2.8,-o+.12,1.7,.4,.04,c('#c9a552')); gable(HO,0,3.65,-o,GATE*2+1.6,2.5,1,layers=4,sticks=False)
-# Quảng trường: giếng đá và cây cổ thụ
-x,z=WELL
-for y in range(3):
-    for i in range(13): a=(i+y*.5)*math.tau/13; ST.loft([[(x+math.cos(a+e)*r,y*.25+h,z+math.sin(a+e)*r) for e,r in ((-.22,1.15),(.22,1.15),(.22,.82),(-.22,.82))] for h in (0,.245)],R.choice(GREY),jit=.08,rnd=R)
-WA.poly(ring(x,.45,z,.84,14)[::-1],(.55,.55,.55))
-for s in (-1,1): box(WO,x+s*1.12,0,z,.16,2.3,.16,TIMBER[0],ch=.1)
-beam(WO,(x-1.1,1.75,z),(x+1.1,1.75,z),.08,TIMBER[2]); gable(HO,x,2.2,z,3,1.9,.7,cols=TIMBER,layers=3,sticks=False); barrel(WO,x+1.5,z+1,.24,.36)
+# Quảng trường: đài truyền tống trận ở giữa (PORTAL trong src/data/story.ts) và cây cổ thụ. Trận đồ, tinh thể giữa và cột sáng vẽ ở
+# TeleportArray. Mặt đài thấp sát đất vì người chơi đi trên đó. Trụ nằm trong nhóm house, để trụ che nhân vật thì bóng người hiện xuyên qua.
+x,z=PORTAL
+BRONZE=[c(h) for h in ('#8a6a38','#9c7b44')]; SPIRIT=(.22,.7,1); PALE=(.5,.9,1)
+def annulus(m,r0,r1,y,n,cols,gap=.94,rot=0):
+    """Một vòng phiến đá ghép, nằm ngang."""
+    for i in range(n):
+        a0=rot+i*math.tau/n; a1=a0+math.tau/n*gap; k=R.uniform(.82,1.08); col=tuple(v*k for v in R.choice(cols))
+        m.poly([(x+math.cos(a)*r,y,z-math.sin(a)*r) for r,a in ((r0,a0),(r1,a0),(r1,(a0+a1)/2),(r1,a1),(r0,a1),(r0,(a0+a1)/2))],col)
+DEEP=[c(h) for h in ('#454f58','#4d5862')]; FLAG=[c(h) for h in ('#5c6670','#66707a','#555f69')]
+annulus(PA,0,4.95,.012,8,[c('#2f353a')],1,math.pi/8)
+annulus(PA,4.15,4.8,.03,24,[GREY[2],GREY[0]])
+annulus(PA,2.6,4.05,.026,18,FLAG,.96,.1)
+annulus(PA,1.1,2.5,.03,12,DEEP,.97)
+annulus(PA,0,1.0,.034,8,FLAG,1)
+def band(m,px,y,pz,r,col,h=.07):
+    """Đai phù văn quanh trụ."""
+    m.loft([ring(px,y,pz,r,8,math.pi/8),ring(px,y+h,pz,r,8,math.pi/8)],col,cap=False)
+def crystal(px,y,pz,r,h,col):
+    low=ring(px,y,pz,.02,6); mid=ring(px,y+h*.4,pz,r,6); top=ring(px,y+h,pz,.02,6)
+    GL.loft([low,mid,top],lambda i:tuple(v*(.8+.3*i) for v in col))
+for px,pz,h in PILLARS:
+    HO.loft([ring(px,0,pz,.62,8,math.pi/8),ring(px,.22,pz,.58,8,math.pi/8)],GREY[2],jit=.1,rnd=R)
+    HO.loft([ring(px,.22,pz,.5,8,math.pi/8),ring(px,.36,pz,.44,8,math.pi/8)],GREY[0],jit=.1,rnd=R)
+    n=max(2,round(h/.55)); base=.36
+    for i in range(n):   # thân trụ ghép từng khúc đá, thon dần lên
+        r0=.4-.1*i/n; r1=.4-.1*(i+1)/n; y0=base+h*i/n; k=R.uniform(.85,1.12); col=tuple(v*k for v in R.choice(GREY))
+        HO.loft([ring(px,y0+.02,pz,r0,8,math.pi/8+R.uniform(-.05,.05)),ring(px,y0+h/n-.02,pz,r1,8,math.pi/8+R.uniform(-.05,.05))],col,jit=.08,rnd=R)
+    for q in (.3,.72):
+        r=.4-.1*q+.025; band(HO,px,base+h*q-.11,pz,r+.02,GREY[2],.11); band(GL,px,base+h*q,pz,r,SPIRIT,.055)
+    top=base+h
+    HO.loft([ring(px,top,pz,.32,8,math.pi/8),ring(px,top+.2,pz,.52,8,math.pi/8)],GREY[0],jit=.08,rnd=R)
+    HO.loft([ring(px,top+.2,pz,.54,8,math.pi/8),ring(px,top+.36,pz,.22,8,math.pi/8)],BRONZE[0],jit=.1,rnd=R)
+    crystal(px,top+.5,pz,.24,.8 if h>2 else .6,SPIRIT if px*x>=0 else PALE)
+for i in range(8):   # linh thạch nhỏ cắm giữa các trụ
+    a=i*math.tau/8; crystal(x+math.cos(a)*4.5,.05,z+math.sin(a)*4.5,.11,.5,SPIRIT)
 def ancient(x,z):
     """Cây cổ thụ: rễ nổi, thân nghiêng, ba cành lớn, tán thành nhiều cụm trên cao."""
     for i in range(8): a=i*math.tau/8+R.uniform(-.2,.2); L=R.uniform(1.2,1.9); WO.loft([ring(x+math.cos(a)*.4,-.05,z+math.sin(a)*.4,.34,6),ring(x+math.cos(a)*.35,.75,z+math.sin(a)*.35,.16,6)],BARK[0],jit=.1,rnd=R); beam(WO,(x+math.cos(a)*.4,.3,z+math.sin(a)*.4),(x+math.cos(a)*L,.0,z+math.sin(a)*L),.13,BARK[2])

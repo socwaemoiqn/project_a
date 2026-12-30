@@ -23,8 +23,10 @@ export const NIGHT_FLAG: StoryFlag = 'forest_won';
 
 export interface VillageDefinition {
   arena: ArenaId;
-  /** Chỗ người chơi xuất hiện, trước cửa nhà. */
+  /** Chỗ người chơi xuất hiện mỗi lần về thôn: ngay phía nam truyền tống trận, ngoài tầm mở bảng. */
   spawn: { x: number; z: number };
+  /** Lần đầu vào thôn của một ô lưu, sau phim mở đầu: trước cửa nhà, để gặp cha. */
+  firstSpawn: { x: number; z: number };
   /** Bước qua vạch này ở giữa lối đi là ra khỏi thôn. */
   gate: { x: number; z: number; halfWidth: number };
   /** Vùng không cho đứng khi cổng đã khoá. Rộng ra trước mái hiên, để mái không che ngang mặt nhân vật. */
@@ -35,7 +37,8 @@ export interface VillageDefinition {
 
 export const VILLAGE: VillageDefinition = {
   arena: 'thon_que',
-  spawn: { x: -18, z: -14.2 },
+  spawn: { x: 0, z: 5.6 },
+  firstSpawn: { x: -18, z: -14.2 },
   gate: { x: 0, z: -31, halfWidth: 2.6 },
   barrier: { x: 0, z: -31.6, width: 10.4, depth: 1.8 },
   stage: 'rung_thon',
@@ -87,14 +90,21 @@ export const NPCS: Readonly<Record<SpriteNpcId, NpcDefinition>> = {
   },
 };
 
-/** Truyền tống trận ở sân giữa thôn: đứng vào thì mở được bảng Chọn Ải. Hình vẽ bằng code ở `TeleportArray`. */
+/**
+ * Truyền tống trận giữa thôn: đứng vào thì mở được bảng Chọn Ải. Đài và tám trụ dựng trong scripts/blender/village.py (PORTAL, PILLARS) và
+ * va chạm ở pillars của thon_que, nên đổi chỗ thì sửa cả ba. Trận đồ, tinh thể và cột sáng vẽ bằng code ở `TeleportArray`.
+ */
 export const PORTAL = {
-  position: { x: 0, z: 5 },
-  /** Bán kính trận, cũng là tầm mở được bảng. */
-  radius: 2.3,
-  color: 0x7fdcff, opacity: 0.8, spin: 0.22,
-  /** Cột sáng ở giữa: cao bao nhiêu và đậm bao nhiêu. */
-  beam: 3.4, beamOpacity: 0.3,
+  position: { x: 0, z: 0 },
+  /** Bán kính trận đồ, cũng là tầm mở được bảng. Nhỏ hơn vòng trụ (4.4). */
+  radius: 3.9,
+  color: 0x5fc8f0, opacity: 0.85, spin: 0.16,
+  /** Cột sáng ở giữa: cao, rộng và đậm bao nhiêu. */
+  beam: 9, beamWidth: 2.2, beamOpacity: 0.16,
+  /** Tinh thể lơ lửng giữa trận: độ cao của tâm, bề ngang, và nhấp nhô bao nhiêu. */
+  crystal: { height: 3.6, size: 0.5, bob: 0.18 },
+  /** Đốm linh khí bay lên: số đốm, cao tối đa, cỡ, và đơn vị mỗi giây. */
+  motes: { count: 60, height: 4.5, size: 0.09, speed: 0.55 },
 } as const;
 
 /** Viên châu của Tư Đồ Nam trong sân nhà. Hình vẽ bằng code ở `SpiritPearl`. Độ dài theo đơn vị world. */
