@@ -126,6 +126,7 @@ export function GearSheet({ bus, strings, character, save, values, shown, onShow
                 <GoodsSlot
                   key={each.uid} label={`${text.names[each.id]} (${text.grades[each.grade]})`} icon={<GearIcon id={each.id} grade={each.grade} />}
                   rank={gearRank(each.grade)} isActive={each.uid === item?.uid} onPick={() => setPicked(each.uid)}
+                  onUse={current?.uid === each.uid ? undefined : () => bus.emit('cmd:gear-equip', { uid: each.uid })}
                 >
                   {current?.uid === each.uid && <i className="gear-worn-mark" aria-hidden="true">✓</i>}
                 </GoodsSlot>

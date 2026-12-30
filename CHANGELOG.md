@@ -4,6 +4,11 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.181.3 - 2026-12-31 00:57 - Đại Trận hồi nhanh hơn, nhấp đúp để mặc đồ
+
+- [Cân bằng] Ngũ Hành Đại Trận bày lại sau 8 giây thay vì 12 giây.
+- [Tính năng] Nhấp đúp vào một món trang bị là mặc luôn, ở Túi đồ và ở bảng Nhân vật.
+
 ## 0.181.2 - 2026-12-31 00:54 - Diệt yêu cần nhiều hơn, tranh ở khung chi tiết
 
 - [Cân bằng] Diệt yêu: lệnh đầu cần 2.000 yêu ma, mỗi lệnh sau thêm 1.000.

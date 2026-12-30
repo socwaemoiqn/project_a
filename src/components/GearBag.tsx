@@ -37,6 +37,7 @@ export function GearGrid({ bus, strings, bag, stored, shown, filter, sort, picke
     <GoodsSlot
       key={item.uid} label={`${text.names[item.id]} (${text.grades[item.grade]})`} icon={<GearIcon id={item.id} grade={item.grade} />}
       rank={gearRank(item.grade)} isActive={item.uid === picked} onPick={() => onPick(item.uid)}
+      onUse={bag.equipped[slotOf(item.id)] === item.uid ? undefined : () => { onPick(item.uid); bus.emit('cmd:gear-equip', { uid: item.uid }); }}
     >
       {item.locked && <i className="gear-mark" aria-hidden="true">🔒</i>}
     </GoodsSlot>
