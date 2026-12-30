@@ -7,6 +7,8 @@ import { CULTIVATION, CULTIVATION_PHASES } from '../data/cultivation';
 import { TAM_MA_GRADES } from '../data/tamMa';
 import { FOUNDATION_PILL_PRICE, HERB_GRADES } from '../data/herbs';
 import { LOCALES } from '../data/locale';
+import { emptyGearBag, GEAR_GRADES, GEAR_IDS, type GearGrade } from '../data/gear';
+import { createGear, lootDeal } from '../engine/systems/Gear';
 import { STAGE_IDS, STAGES } from '../data/stages';
 import { isSkinOpen, SKIN_IDS, SKINS } from '../data/skins';
 import type { Deal } from '../engine/core/deal';
@@ -51,7 +53,20 @@ const winTiers = (isHard: boolean): Deal => ({
   },
 });
 
+/** Thêm mỗi món một cái ở phẩm này, vào túi. */
+const giveGear = (grade: GearGrade): Deal => ({
+  apply: (draft) => lootDeal(GEAR_IDS.map((id) => createGear(id, grade, Math.random)), draft.gear.pity).apply!(draft),
+});
+
 export const TRAINER_ITEMS: readonly TrainerItem[] = [
+  {
+    id: 'gear', label: strings.gear.origin,
+    describe: (save) => `${save?.gear.items.length ?? 0} món`,
+    buttons: [
+      ...GEAR_GRADES.map((grade) => ({ label: `+12 ${strings.gear.grades[grade]}`, deal: giveGear(grade) })),
+      { label: 'Xoá hết', deal: { apply: (draft) => { draft.gear = emptyGearBag(); } } },
+    ],
+  },
   {
     id: 'tiers', label: strings.tiers.label,
     describe: (save) => {

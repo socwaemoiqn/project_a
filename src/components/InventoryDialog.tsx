@@ -1,13 +1,19 @@
 /**
  * @file Túi đồ ở thôn (phím B), kín màn hình: tab lọc và lưới ô bên trái, chi tiết món đang chọn bên phải (tỉ lệ boss rơi, nút ghép linh dược).
- * Tab Trang bị để trống cho tới khi có Phase 9B. `VillageHUD` mở, khung ở `GoodsScreen`. Ghép gửi `cmd:herb-fuse`; số liệu ở src/data/herbs.ts, luật ở src/engine/systems/Inventory.ts.
+ * Tab Trang bị là `GearGrid`, chi tiết là `GearDetail`. `VillageHUD` mở, khung ở `GoodsScreen`. Ghép gửi `cmd:herb-fuse`; số liệu ở src/data/herbs.ts, luật ở src/engine/systems/Inventory.ts.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { HERB_GRADES, HERBS, type HerbGrade } from '../data/herbs';
+import { emptyGearBag, slotOf } from '../data/gear';
 import type { Strings } from '../data/locale';
-import type { EventBus } from '../engine/core/EventBus';
+import { useSettings } from './useSettings';
+import { viewGear } from './GearFilter';
+import { equippedItems } from '../engine/systems/Gear';
+import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
 import { nextGrade } from '../engine/systems/Inventory';
+import { GearActions, GearGrid } from './GearBag';
+import { GearDetail } from './GearDetail';
 import { GoodsScreen, GoodsSlot } from './GoodsScreen';
 import { gradeProps, herbRank } from './gradeProps';
 import { HerbIcon, PillIcon } from './HerbIcon';
@@ -37,6 +43,18 @@ export function InventoryDialog({ bus, strings, save, onClose }: InventoryDialog
   const text = strings.herbs;
   const [tab, setTab] = useState<BagTab>('all');
   const [picked, setPicked] = useState<Item>(HERB_GRADES[0]);
+  const [pickedGear, setPickedGear] = useState<number>();
+  const { gearFilter, gearSort } = useSettings(bus);
+  const [values, setValues] = useState<EngineEvents['progress:change']['stats']['values'] | null>(null);
+  useEffect(() => bus.on('progress:change', ({ stats }) => setValues(stats.values), { replay: true }), [bus]);
+  const bag = save?.gear ?? emptyGearBag();
+  const isGear = tab === 'equipment';
+  // Món đang xem phải là món còn thấy: đang mặc, hoặc qua được bộ lọc.
+  const stored = bag.items.filter((each) => bag.equipped[slotOf(each.id)] !== each.uid);
+  const shown = viewGear(bag, stored, gearFilter, gearSort, values);
+  const visible = [...equippedItems(bag), ...shown];
+  const gear = visible.find((each) => each.uid === pickedGear) ?? visible[0];
+  const worn = gear && bag.items.find((each) => each.uid === bag.equipped[slotOf(gear.id)]);
   const items = ITEMS[tab];
   const item = items.includes(picked) ? picked : items[0];
   const countOf = (id: Item): number => (id === 'pill' ? save?.foundationPills ?? 0 : save?.herbs[id] ?? 0);
@@ -45,7 +63,9 @@ export function InventoryDialog({ bus, strings, save, onClose }: InventoryDialog
   const rankOf = (id: Item) => (id === 'pill' ? undefined : herbRank(id));
   const next = item && item !== 'pill' ? nextGrade(item) : null;
 
-  const detail = item ? (
+  const detail = isGear ? (
+    gear ? <GearDetail strings={strings} item={gear} worn={worn?.uid === gear.uid ? undefined : worn} bag={bag} /> : <p>{strings.gear.empty}</p>
+  ) : item ? (
     <>
       <div className="goods-graded" data-empty={countOf(item) === 0 || undefined} {...gradeProps(rankOf(item))}>
         <div className="goods-hero">{iconOf(item)}</div>
@@ -57,15 +77,13 @@ export function InventoryDialog({ bus, strings, save, onClose }: InventoryDialog
       {next && <p>{text.fuseInfo.replace('{count}', String(HERBS.fuse)).replace('{name}', text.names[next])}</p>}
       {item !== 'pill' && !next && <p>{text.highest}</p>}
     </>
-  ) : (
-    <p>{text.equipmentSoon}</p>
-  );
+  ) : null;
 
   return (
     <GoodsScreen
       title={text.bag} strings={strings} stones={save?.stones ?? 0} onClose={onClose} hint="B / Esc" closeKey="KeyB"
       detail={detail}
-      action={next && item !== 'pill' && (
+      action={isGear ? gear && <GearActions bus={bus} strings={strings} bag={bag} item={gear} stones={save?.stones ?? 0} /> : next && item !== 'pill' && (
         // `aria-disabled` chứ không `disabled`: nút tắt hẳn thì mất focus và phím B không đóng được bảng. Cửa giao dịch tự từ chối khi thiếu.
         <button type="button" className="stage-enter" aria-disabled={countOf(item) < HERBS.fuse} onClick={() => bus.emit('cmd:herb-fuse', { grade: item })}>
           {text.fuse.replace('{count}', String(HERBS.fuse))}
@@ -73,6 +91,8 @@ export function InventoryDialog({ bus, strings, save, onClose }: InventoryDialog
       )}
     >
       <Tabs tabs={TABS.map((id) => ({ id, label: text.tabs[id] }))} active={tab} label={text.bag} panelId="bag-slots" onChange={setTab} />
+      {isGear ? <GearGrid bus={bus} strings={strings} bag={bag} stored={stored} shown={shown} filter={gearFilter} sort={gearSort} picked={gear?.uid} onPick={setPickedGear} /> : (
+      <>
       <div id="bag-slots" role="tabpanel" className="goods-grid">
         {items.map((id) => (
           <GoodsSlot
@@ -82,7 +102,9 @@ export function InventoryDialog({ bus, strings, save, onClose }: InventoryDialog
         ))}
         {Array.from({ length: SLOTS - items.length }, (_, index) => <span key={index} className="goods-empty" aria-hidden="true" />)}
       </div>
-      <p className="goods-note">{tab === 'equipment' ? text.equipmentSoon : text.note}</p>
+      <p className="goods-note">{text.note}</p>
+      </>
+      )}
     </GoodsScreen>
   );
 }

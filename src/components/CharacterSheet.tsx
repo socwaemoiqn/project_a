@@ -5,6 +5,9 @@
 import type { ReactNode } from 'react';
 import type { CharacterPreset } from '../data/characterConfig';
 import type { Strings } from '../data/locale';
+import type { SetTiers } from '../data/gear';
+import { combatPower } from '../data/power';
+import { formatNumber } from './formatNumber';
 import { STAT_BASE, STAT_GROUPS, type StatId } from '../data/stats';
 import type { EngineEvents } from '../engine/core/EventBus';
 import { IdleSprite } from './IdleSprite';
@@ -23,6 +26,8 @@ interface CharacterSheetProps {
   onShow: (stat: StatId) => void;
   onCultivate: () => void;
   onChangeSkin: () => void;
+  /** Mốc kích hoạt bộ đang có, để lực chiến tính cả điểm bộ. */
+  sets?: SetTiers;
 }
 
 /** Tu luyện tăng các chỉ số này, khớp với `cultivationModifiers`. */
@@ -30,7 +35,7 @@ const CULTIVATED: readonly StatId[] = ['damage', 'maxHp', 'magnet'];
 /** Chưa có nguồn nào tăng, chờ trang bị và cảnh giới sau. */
 const UNRAISED: readonly StatId[] = ['resist', 'recovery'];
 
-export function CharacterSheet({ strings, character, progress, realm, shown, onShow, onCultivate, onChangeSkin }: CharacterSheetProps) {
+export function CharacterSheet({ strings, character, progress, realm, shown, onShow, onCultivate, onChangeSkin, sets }: CharacterSheetProps) {
   const { values, modifiers } = progress.stats;
   const show = (stat: StatId, ratio: number): string => formatStat(stat, ratio, character);
   const toneAt = (stat: StatId): string | undefined => (show(stat, values[stat]) === show(stat, STAT_BASE[stat]) ? undefined : toneOf(stat, values[stat]));
@@ -60,6 +65,7 @@ export function CharacterSheet({ strings, character, progress, realm, shown, onS
         <figure className="sheet-hero">
           <figcaption>
             <b>{strings.heroName}</b>{realm}
+            <span className="sheet-power">{strings.gear.power} <strong>{formatNumber(combatPower(values, sets), strings)}</strong></span>
             <div>
               <button type="button" className="sheet-skins" onClick={onChangeSkin}>{strings.presets[character.id]} · {strings.skin.change}</button>
             </div>

@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { DEFAULT_PRESET, type PresetId } from '../data/characterConfig';
+import { combatPower, powerRating } from '../data/power';
 import type { Strings } from '../data/locale';
 import { REGION_IDS, stagesIn, type RegionId } from '../data/regions';
 import { MAX_STARS, STAGES, type StageId } from '../data/stages';
@@ -13,14 +14,17 @@ import { championsOf, isTierOpen, STAGE_TIERS, type StageTier } from '../data/ti
 import { STAGE_UNLOCKS, type CollectibleId } from '../data/unlocks';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { RecordKind, RunRecord, SaveData } from '../engine/core/SaveStore';
+import { setTiers } from '../engine/systems/Gear';
 import type { EnemyPortraits } from '../engine/entities/enemyPortraits';
 import { Dialog } from './Dialog';
 import { ElementSign, FoeElements } from './ElementBadge';
+import { formatNumber } from './formatNumber';
 import { formatTime } from './formatTime';
 import { LoadoutDialog, SLOT_LABELS } from './LoadoutDialog';
 import { describeMilestone } from './milestoneText';
 import { CollectibleIcon, nameOfSkill } from './SkillInspector';
-import { hasWon, listFoes, listRewards, MAX_DIFFICULTY, suggestStage, type StageState } from './stageInfo';
+import { advisedPower, hasWon, listFoes, listRewards, MAX_DIFFICULTY, suggestStage, type StageState } from './stageInfo';
+import { StageGear } from './StageGear';
 import { StageRoute } from './StageRoute';
 import { StageStars, starRules, starsOf } from './StageStars';
 import { TierPicker } from './TierPicker';
@@ -224,6 +228,11 @@ function StageInfo({ bus, stage, tier, strings, kit: { stages: open, unlocked },
   const [preset, setPreset] = useState<PresetId>(DEFAULT_PRESET);
   useEffect(() => bus.on('preset:change', (event) => setPreset(event.preset), { replay: true }), [bus]);
 
+  const [values, setValues] = useState<EngineEvents['progress:change']['stats']['values'] | null>(null);
+  useEffect(() => bus.on('progress:change', ({ stats }) => setValues(stats.values), { replay: true }), [bus]);
+  const power = values && combatPower(values, save ? setTiers(save.gear) : undefined);
+  const advised = advisedPower(stage, tier);
+
   const { durationMinutes, isPractice, difficulty } = STAGES[stage];
   const champions = championsOf(STAGES[stage], tier);
   const foes = listFoes(stage, strings);
@@ -258,10 +267,20 @@ function StageInfo({ bus, stage, tier, strings, kit: { stages: open, unlocked },
       <dl className="stage-facts">
         <div><dt>{strings.duration}</dt><dd>{formatTime(durationMinutes * 60)}</dd></div>
         <div><dt>{strings.difficulty}</dt><dd aria-label={`${difficulty}/${MAX_DIFFICULTY}`}>{'◆'.repeat(difficulty)}{'◇'.repeat(MAX_DIFFICULTY - difficulty)}</dd></div>
+        {advised !== undefined && (
+          <div className="stage-power" data-rating={power === null ? undefined : powerRating(power, advised)}>
+            <dt>{strings.gear.advised}</dt>
+            <dd>
+              {power !== null && <b>{strings.gear.ratings[powerRating(power, advised)]}</b>}
+              <small>~{formatNumber(advised, strings)}{power !== null && ` · ${strings.gear.yours.replace('{power}', formatNumber(power, strings))}`}</small>
+            </dd>
+          </div>
+        )}
       </dl>
       {!isPractice && <StageRating stage={stage} tier={tier} count={starsOf(stage, save, tier)} strings={strings} />}
       {isPractice ? <p className="stage-note">{strings.practiceNote}</p> : tier === 'normal' ? <StageRecords record={save?.records[stage]?.[preset]} strings={strings} />
         : <p className="stage-note">{strings.tiers.recordsNote}</p>}
+      {!isPractice && <StageGear strings={strings} stage={stage} tier={tier} />}
       <div className="stage-rewards">
         {!isPractice && <h3>{strings.rewards}</h3>}
         <ul className="reward-chips">

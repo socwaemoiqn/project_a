@@ -7,6 +7,7 @@ import type { AnomalyId } from '../../data/anomalies';
 import { CHAMPION_IDS, type ChampionId } from '../../data/champions';
 import type { PresetId } from '../../data/characterConfig';
 import type { EncounterId } from '../../data/encounters';
+import type { SetTiers } from '../../data/gear';
 import { ENEMIES, HORDE, type BossId, type EnemyId } from '../../data/enemies';
 import { SKILL_IDS, SKILLS, type SkillId, type SpecialLoadout } from '../../data/skills';
 import type { StageId } from '../../data/stages';
@@ -49,6 +50,8 @@ export interface TestRules {
 export interface TestSetup extends TestRules {
   /** Mở ngay bảng chọn thẻ Cơ Duyên khi vào. */
   hasBoon?: boolean | 'immortal';
+  /** Bật hiệu ứng và hào quang của bộ trang bị, không cộng chỉ số và không đụng tới túi trong ô lưu. */
+  gearSets?: SetTiers;
   /** Cho mượn Thiên Nghịch Châu để thử bảng lúc ngã xuống. */
   hasPearl?: true;
   /** Đẩy boss thả ra tới giai đoạn này luôn (1 là giai đoạn thứ hai). */
@@ -86,6 +89,7 @@ export interface TestRoomContext {
   /** Vào ải, qua màn hình loading nếu cần, và không chiếu phim. */
   travel(destination: Destination): void;
   setTimeScale(value: number): void;
+  applyGearSets(tiers: SetTiers): void;
 }
 
 /** Quái thả ra xếp theo hình xoắn ốc quanh người chơi, từ gần ra xa. */
@@ -206,6 +210,7 @@ export class TestRoom {
     this.context.spawner.setEnabled(this.setup.hasWaves);
     this.setImmortal(this.setup.isImmortal);
     this.applySkills();
+    if (this.setup.gearSets) this.context.applyGearSets(this.setup.gearSets);
     // Đặt trước khi thả quái, để chúng ra với đúng tốc độ và sát thương.
     this.context.run.setAnomaly(this.setup.anomaly ?? null);
     for (const group of this.setup.groups) this.place(group);

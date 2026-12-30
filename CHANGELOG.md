@@ -4,6 +4,66 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.170.0 - 2026-12-30 15:10 - Lọc và sắp xếp trang bị
+
+- [Tính năng] Túi đồ và bảng Nhân vật lọc trang bị theo phẩm, kèm số món mỗi phẩm; lựa chọn được nhớ.
+- [Giao diện] Nút sắp xếp: phẩm cao, lực chiến, mới nhận, theo ô, theo bộ. Món đang mặc luôn đứng đầu.
+
+## 0.169.0 - 2026-12-30 14:45 - Túi đầy tự ghép, ải bớt gắt
+
+- [Tính năng] Túi đầy thì tự ghép đồ Phàm, Linh, tốn Linh Thạch như ghép tay và báo đã ghép gì.
+- [Tính năng] Đồ Địa, Thiên không vừa túi được giữ chờ chỗ, không còn tự bán.
+- [Giao diện] Báo túi gần đầy từ 50 món ở thôn, Túi đồ và bảng tổng kết; giá khi đổi đồ có dấu chấm hàng nghìn.
+- [Cân bằng] Quái Thường chỉ tăng 10, 15 và 20% theo ải; lực chiến đề xuất hạ theo.
+- [Cân bằng] Hồi chiêu không xuống dưới 40% thời gian gốc.
+- [Công cụ dev] Thêm tình huống Phòng thử trang bị.
+
+## 0.168.0 - 2026-12-30 14:20 - Trang bị mạnh hơn, ải khó hơn
+
+- [Cân bằng] Điểm chỉ số của trang bị nhân năm và phần cộng tăng mạnh, mỗi chỉ số có trần riêng.
+- [Cân bằng] Quái từ Khảo hạch trở đi trâu và đánh đau hơn 10 đến 30%. Bậc Khó ×1,8, bậc Hiểm ×2,5.
+- [Cân bằng] Lực chiến đề xuất của các ải được tính lại.
+- [Save] Trang bị đã có được quy sang thang điểm mới.
+
+## 0.167.2 - 2026-12-30 14:05 - Gọn lại giao diện trang bị
+
+- [Giao diện] Dòng chỉ số trên món dùng nền tối chung; chấm, thanh và số theo màu phẩm của dòng, kèm điểm bốc trên mức tối đa.
+- [Sửa lỗi] Thanh của dòng chỉ số giờ dài đúng theo điểm bốc trên mức tối đa của phẩm.
+- [Sửa lỗi] Hồi máu trên trang bị ghi theo phần trăm, không còn làm tròn thành 0,01/s.
+- [Giao diện] Mục bộ có số món và kim cương tiến độ, túi có ô trống, ô đang chọn giữ màu phẩm, nút Mặc và Ghép đổi sang biển ngọc sáng.
+
+## 0.167.1 - 2026-12-30 13:55 - Sửa chỉ số hiện sai sau khi đổi đồ
+
+- [Sửa lỗi] Mặc, tháo, bán hay ghép trang bị thì tab Chỉ số, lực chiến và Chọn Ải cập nhật ngay, không còn giữ số của món đã tháo.
+
+## 0.167.0 - 2026-12-30 13:45 - Dòng chỉ số trang bị mới, chỉnh độ khó
+
+- [Tính năng] Mỗi trang bị có một dòng cố định theo ô và các dòng ngẫu nhiên theo phẩm, mỗi dòng có phẩm và điểm riêng; thanh dưới dòng cho biết bốc cao hay thấp.
+- [Cân bằng] Sát thương tinh anh cuối ở Khe Linh Mạch giảm 25%, quái Lối vào hậu sơn đánh nhẹ hơn 10%.
+- [Cân bằng] Boss Ngoại môn dậy sóng và Linh Mạch Cổ Đàm giảm 25% máu.
+- [Cân bằng] Lực chiến đề xuất của bậc Khó và Hiểm thấp hơn.
+
+## 0.166.0 - 2026-12-30 13:05 - Icon trang bị và lực chiến đề xuất
+
+- [Giao diện] Mười hai món trang bị có hình riêng của hai bộ Liệt Hỏa và Huyền Thủy.
+- [Tính năng] Chọn Ải cho biết sức bạn so với ải (Dễ, Vừa sức, Khó) theo lực chiến đề xuất. Chỉ để gợi ý, không khoá ải.
+- [Tính năng] Kích hoạt bộ cũng được tính vào lực chiến.
+- [Công cụ dev] `scripts/build-gear-icons.py` cắt tấm icon nền xanh thành từng file.
+
+## 0.165.0 - 2026-12-30 11:26 - Trang bị: đồ rơi, túi, kích hoạt bộ và ghép phẩm
+
+- [Tính năng] Boss và tinh anh rơi trang bị. Sáu ô, bốn phẩm Phàm, Linh, Địa, Thiên, mười hai món có tên thuộc bộ Liệt Hỏa và Huyền Thủy. Bậc Khó, Hiểm ra đồ tốt hơn.
+- [Tính năng] Túi đồ (phím B ở thôn) có tab Trang bị: mặc, tháo, so sánh, khoá, bán. Túi chứa 60 món, đầy thì đổi ở bảng tổng kết hoặc tự bán.
+- [Save] Bản lưu thêm túi trang bị.
+- [Giao diện] Bảng Túi đồ và Thương Các trên màn hẹp: khung chi tiết nằm dưới.
+- [Công cụ dev] Trainer phát và xoá trang bị; thêm lệnh check:gear.
+- [Tính năng] Kích hoạt bộ. Liệt Hỏa: đủ 2 món thêm 6% sát thương hệ Hỏa, đủ 4 món quái đang cháy chết thì nổ lan. Huyền Thủy: đủ 2 món thêm 6% hồi linh lực, đủ 4 món đỡ hoàn hảo đóng băng quái xung quanh. Có hào quang quanh người.
+- [Tính năng] Ghép ba món cùng ô cùng phẩm và Linh Thạch (500, 2.000, 8.000) thành một món phẩm cao hơn ở Túi đồ.
+- [Giao diện] Bảng Chọn Ải ghi trang bị có thể rơi và tỉ lệ. Bảng Nhân vật có lực chiến.
+- [Giao diện] Bảng Nhân vật (phím C) thêm trang Trang bị: sáu ô quanh nhân vật, so sánh ▲▼ với món đang mặc, mặc, tháo, khoá ngay tại chỗ.
+- [Giao diện] Mỗi chỉ số trang bị một icon và một màu, dùng chung ở Túi đồ và bảng tổng kết.
+- [Giao diện] Tổng chỉ số từ trang bị so với trần và tiến độ hai bộ.
+
 ## 0.163.0 - 2026-12-30 11:00 - Động phủ bế quan
 
 - [Giao diện] Nơi bế quan thành động phủ ở phía tây thôn: vách đá, cửa động có phù ấn, hai thác nước đổ xuống hồ sen, đèn đá, linh thạch và bệ tụ linh.

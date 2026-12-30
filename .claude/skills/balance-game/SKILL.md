@@ -50,3 +50,9 @@ Mục tiêu nằm trong `TARGETS` đầu script. Mốc thời gian là phần tr
 | Chỉ một nhân vật lệch | Chỉ số của preset đó, không đụng đường cong |
 
 Mỗi lần chỉ sửa một nhóm số rồi chạy lại. Sau cùng làm theo `dev-docs-sync` và `review-after-coding`. Trong báo cáo, nêu số trước và sau, và mục tiêu nào còn lệch.
+
+## Phạm vi đo (người dùng chốt ngày 2026-12-30)
+
+- Chỉ đo khi người dùng cho phép, gom thành đợt.
+- Chỉ đo một mốc: ải bậc Thường ở một mức đồ. Mốc nâng cấp khác, bậc Khó, Hiểm và ải khó hơn thì tự đề xuất tương đối từ mốc đó và ghi rõ là chưa đo. Số chính xác cần người chơi thật.
+

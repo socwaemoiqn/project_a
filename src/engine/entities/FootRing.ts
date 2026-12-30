@@ -64,6 +64,35 @@ const PAINTERS: Readonly<Record<FootRingStyleId, (ctx: CanvasRenderingContext2D,
       }
     }
   },
+  auraFaint: (ctx, center) => {
+    ctx.strokeStyle = ctx.shadowColor = '#ffffff';
+    ctx.shadowBlur = 24;
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.arc(center, center, center * LINE_AT, 0, Math.PI * 2);
+    ctx.stroke();
+  },
+  // Vòng đôi, giữa là tám nét trận pháp.
+  auraBright: (ctx, center) => {
+    ctx.strokeStyle = ctx.shadowColor = '#ffffff';
+    ctx.shadowBlur = 18;
+    ctx.lineWidth = 9;
+    const reach = center * LINE_AT;
+    ctx.beginPath();
+    ctx.arc(center, center, reach, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(center, center, reach * 0.82, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineWidth = 8;
+    for (let index = 0; index < 8; index++) {
+      const angle = (index / 8) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.arc(center, center, reach * 0.91, angle, angle + 0.25);
+      ctx.stroke();
+    }
+  },
   fiveElements: (ctx, center) => {
     ctx.shadowBlur = 16;
     ctx.lineWidth = 12;

@@ -263,6 +263,183 @@ test('chỉ số Trúc Cơ: chí mạng và khuếch đại làm đòn đau hơn
   assert.deepEqual(result, { ratio: 1.8, dodged: ['IGNORED', 0], rest: true, reduced: ['HIT', 16] });
 });
 
+test('trang bị: boss rơi một món và được giữ, túi đầy thì đổi hoặc tự bán, mặc cộng chỉ số, bán ra Linh Thạch, Khó bảo hiểm Địa', async (page) => {
+  const bag = () => page.evaluate(() => engine.saves.loadSlot(0).gear);
+  await startStage(page, 'rung_thon');
+  await win(page);
+  assert.equal((await bag()).items.length, 1);
+  assert.equal(await page.locator('.gear-loot li').count(), 1);
+  // Túi đầy: món mới nằm chờ, đổi được, không đổi thì rời bảng là tự bán.
+  const fill = () => page.evaluate(() => {
+    engine.saves.transact(0, { apply: (draft) => {
+      const items = Array.from({ length: 60 }, (_, index) => ({ ...draft.gear.items[0], grade: 'common', uid: index + 1, price: 10, locked: false }));
+      draft.gear = { ...draft.gear, items, equipped: {}, overflow: [], nextUid: 61 };
+      draft.stones = 0;
+    } });
+  });
+  await fill();
+  await page.evaluate(() => engine.bus.emit('cmd:restart', {}));
+  await page.waitForSelector('.summary', { state: 'detached' });
+  await win(page);
+  assert.equal((await bag()).overflow.length, 1);
+  await page.locator('.gear-overflow select').selectOption('1');
+  await page.waitForSelector('.gear-overflow', { state: 'detached' });
+  assert.equal((await bag()).items.length, 60);
+  // Lọc theo phẩm chỉ còn món phẩm đó trong lưới, nút sắp xếp đổi vòng.
+  await page.evaluate(() => engine.run.enterVillage());
+  await page.waitForSelector('.village-bag');
+  await page.locator('.village-bag').click();
+  await page.getByRole('tab', { name: 'Trang bị' }).click();
+  await page.locator('[data-filter="heaven"]').click();
+  assert.equal(await page.locator('#bag-slots .goods-slot').count(), 0);
+  await page.locator('[data-filter="all"]').click();
+  assert.ok(await page.locator('#bag-slots .goods-slot').count() > 0);
+  await page.locator('.gear-sort').click();
+  assert.ok((await page.locator('.gear-sort').textContent()).includes('Lực chiến'));
+  await page.locator('.gear-sort').click();
+  await page.keyboard.press('b');
+  await startStage(page, 'rung_thon');
+  // Đủ tiền thì túi đầy tự ghép ba món Phàm cùng ô, không món nào phải chờ.
+  await fill();
+  await page.evaluate(() => engine.saves.transact(0, { gain: { stones: 1000 } }));
+  await page.evaluate(() => engine.bus.emit('cmd:restart', {}));
+  await page.waitForSelector('.summary', { state: 'detached' });
+  await win(page);
+  const fused = await bag();
+  assert.deepEqual([fused.overflow.length, fused.items.length, fused.items.filter((item) => item.grade === 'spirit').length], [0, 59, 1]);
+  assert.equal(await page.locator('.gear-bag-note').count() > 0, true);
+  // Khoá hết thì không ghép được: món Địa được giữ, món Phàm tự bán.
+  await fill();
+  await page.evaluate(() => engine.saves.transact(0, { apply: (draft) => {
+    const items = draft.gear.items.map((item) => ({ ...item, locked: true }));
+    draft.gear = { ...draft.gear, items, overflow: [{ ...items[0], uid: 100, grade: 'earth', locked: false }] };
+  } }));
+  await page.evaluate(() => engine.bus.emit('cmd:restart', {}));
+  await page.waitForSelector('.summary', { state: 'detached' });
+  assert.deepEqual((await bag()).overflow.map((item) => item.uid), [100]);
+  await page.evaluate(() => engine.saves.transact(0, { apply: (draft) => { draft.gear = { ...draft.gear, overflow: [] }; } }));
+  await win(page);
+  const stones = await page.evaluate(() => engine.saves.loadSlot(0).stones);
+  const waiting = (await bag()).overflow[0].price;
+  await page.evaluate(() => engine.bus.emit('cmd:restart', {}));
+  await page.waitForSelector('.gear-notice');
+  assert.equal((await bag()).overflow.length, 0);
+  assert.equal(await page.evaluate(() => engine.saves.loadSlot(0).stones), stones + waiting);
+  // Ở thôn: mặc cộng chỉ số, khoá và đang mặc thì không bán được.
+  const result = await page.evaluate(async () => {
+    const { createGear, rollGear } = await import('/src/engine/systems/Gear.ts');
+    engine.saves.transact(0, { apply: (draft) => { draft.gear = { items: [{ ...createGear('fire_sword', 'heaven', () => 0.9999999), uid: 1 }], equipped: {}, overflow: [], nextUid: 2, pity: 0 }; } });
+    engine.run.currentPhase = 'VILLAGE';
+    const before = engine.statSheet.values.damage;
+    let shown = 0;
+    const off = engine.bus.on('progress:change', ({ stats }) => { shown = stats.values.damage; });
+    engine.bus.emit('cmd:gear-equip', { uid: 1 });
+    const worn = engine.statSheet.values.damage - before;
+    // Số giao diện nhận phải khớp số engine đang dùng.
+    if (Math.abs(shown - engine.statSheet.values.damage) > 1e-9) throw new Error(`UI damage ${shown}`);
+    off();
+    engine.bus.emit('cmd:gear-sell', { uid: 1 });
+    const kept = engine.saves.loadSlot(0).gear.items.length;
+    engine.bus.emit('cmd:gear-unequip', { slot: 'sword' });
+    const bare = engine.statSheet.values.damage - before;
+    const money = engine.saves.loadSlot(0).stones;
+    engine.bus.emit('cmd:gear-sell', { uid: 1 });
+    const pity = rollGear('hard', new Set(), 20, true, () => 0);
+    const soft = rollGear('normal', new Set(), 20, true, () => 0);
+    return { worn, kept, bare, gained: engine.saves.loadSlot(0).stones - money, pity: [pity.drop.grade, pity.pity], soft: soft.drop.grade };
+  });
+  assert.ok(Math.abs(result.worn - 0.135) < 0.001, `damage +${result.worn}`);
+  assert.equal(result.kept, 1);
+  assert.ok(Math.abs(result.bare) < 0.001);
+  assert.equal(result.gained, 2000);
+  assert.deepEqual(result.pity, ['earth', 0]);
+  assert.equal(result.soft, 'common');
+  // Dòng chỉ số: một dòng cố định theo ô, mỗi phẩm thêm một dòng random không trùng; bản lưu kiểu cũ được quy ra điểm theo phẩm món.
+  const lines = await page.evaluate(async () => {
+    const { createGear } = await import('/src/engine/systems/Gear.ts');
+    const made = ['common', 'spirit', 'earth', 'heaven'].map((grade) => createGear('water_robe', grade, Math.random).lines);
+    engine.saves.transact(0, { apply: (draft) => { draft.gear = { items: [{ ...createGear('fire_sword', 'earth', () => 0), uid: 1, lines: [['damage', 0.08], ['critChance', 0.001]] }], equipped: {}, overflow: [], nextUid: 2, pity: 0 }; } });
+    return { made, old: engine.saves.loadSlot(0).gear.items[0].lines };
+  });
+  assert.deepEqual(lines.made.map((list) => list.map(([, , grade]) => grade)), [['common', 'common'], ['spirit', 'common', 'spirit'], ['earth', 'common', 'spirit', 'earth'], ['heaven', 'common', 'spirit', 'earth', 'heaven']]);
+  const range = { common: [5, 15], spirit: [15, 25], earth: [25, 35], heaven: [35, 50] };
+  for (const list of lines.made) {
+    assert.equal(list[0][0], 'maxHp');
+    assert.equal(new Set(list.map(([stat]) => stat)).size, list.length);
+    for (const [stat, points, grade] of list) assert.ok(points >= range[grade][0] && points <= range[grade][1], `${stat} ${points} ${grade}`);
+  }
+  assert.deepEqual(lines.old, [['damage', 30, 'earth'], ['critChance', 25, 'earth']]);
+  // Trang Trang bị của bảng Nhân vật: chọn ô, mặc món rồi tháo; chỉ số có màu riêng.
+  await page.evaluate(async () => {
+    const { createGear, lootDeal } = await import('/src/engine/systems/Gear.ts');
+    engine.saves.transact(0, lootDeal([createGear('water_crown', 'spirit', () => 0.5)], 0));
+    engine.run.enterVillage();
+    engine.run.emitSave();
+  });
+  for (let i = 0; i < 6; i++) {
+    if (await page.evaluate(() => engine.story.isFilmPlaying)) await page.keyboard.press('Escape');
+    if (await page.locator('.dialogue').count()) await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+  }
+  await page.waitForSelector('.village-bag');
+  await page.keyboard.press('c');
+  await page.getByRole('tab', { name: 'Trang bị' }).click();
+  await page.locator('.gear-slot[data-slot="crown"]').click();
+  await page.getByRole('button', { name: 'Mặc', exact: true }).click();
+  await page.waitForFunction(() => engine.saves.loadSlot(0).gear.equipped.crown !== undefined);
+  assert.ok((await page.locator('.gear-totals li[data-gear-stat]').count()) >= 2);
+  await page.getByRole('button', { name: 'Tháo', exact: true }).click();
+  await page.waitForFunction(() => engine.saves.loadSlot(0).gear.equipped.crown === undefined);
+});
+
+test('trang bị kích hoạt bộ và ghép phẩm: mốc 2 và 4, cháy nổ lan, đỡ hoàn hảo đóng băng, ba món ghép một, lực chiến và đồ rơi hiện ra', async (page) => {
+  await startStage(page, 'rung_thon');
+  const sets = await page.evaluate(async () => {
+    const { createGear, setTiers, gearFuseDeal, fuseMaterials } = await import('/src/engine/systems/Gear.ts');
+    const wear = (ids) => {
+      const items = ids.map((id, index) => ({ ...createGear(id, 'common', () => 0.5), uid: index + 1 }));
+      return { items, equipped: Object.fromEntries(ids.map((id, index) => [id.split('_')[1], index + 1])), overflow: [], nextUid: 10, pity: 0 };
+    };
+    const tiers = [setTiers(wear(['fire_sword'])), setTiers(wear(['fire_sword', 'fire_robe'])), setTiers(wear(['water_sword', 'water_robe', 'water_boots', 'water_crown']))];
+    // Nổ lan và đóng băng: đặt mốc 4 rồi giết con đang cháy, đứng cạnh một con khác.
+    engine.player.invulnerable = 1e6;
+    engine.skills.isEnabled = false;
+    engine.setBonus.setTiers({ fire: 4, water: 4 });
+    for (let i = 0; i < 60 && engine.spawner.context.enemies.active.length < 2; i++) window.drive(0.5);
+    const [victim, other] = engine.spawner.context.enemies.active;
+    other.position.set(victim.position.x + 1, 0, victim.position.z);
+    const before = other.currentHp;
+    victim.afflictions.burn.start(0.01, 5, 1);
+    engine.combat.hurt(victim, { damage: 1e6, knockback: 0, directionX: 1, directionZ: 0, isFixed: true }, 0xffffff, 'slash');
+    window.drive(0.1);
+    const burst = before - other.currentHp;
+    let frozen = null;
+    if (other.isAlive) {
+      other.position.copy(engine.player.position).x += 1.5;
+      engine.combat.context.events.emit('player:perfectBlock', null);
+      window.drive(0.05);
+      frozen = other.isIced;
+    }
+    // Ghép: ba kiếm Phàm ra một kiếm Linh, món đang mặc không được tính.
+    const bag = { items: [1, 2, 3, 4].map((uid) => ({ ...createGear(uid === 3 ? 'water_sword' : 'fire_sword', 'common', () => 0.5), uid })), equipped: { sword: 4 }, overflow: [], nextUid: 5, pity: 0 };
+    engine.saves.transact(0, { apply: (draft) => { draft.gear = bag; draft.stones = 400; } });
+    const materials = fuseMaterials(bag, 1);
+    const poor = engine.saves.transact(0, gearFuseDeal(bag, materials, () => 0)).isDone;
+    engine.saves.transact(0, { gain: { stones: 100 } });
+    const done = engine.saves.transact(0, gearFuseDeal(bag, materials, () => 0)).isDone;
+    const save = engine.saves.loadSlot(0);
+    return { tiers, burst, frozen, materials: materials.length, poor, done, stones: save.stones, items: save.gear.items.map((item) => `${item.id}:${item.grade}`) };
+  });
+  assert.deepEqual(sets.tiers, [{ fire: 0, water: 0 }, { fire: 2, water: 0 }, { fire: 0, water: 4 }]);
+  assert.ok(sets.burst > 0, `nổ lan ${sets.burst}`);
+  if (sets.frozen !== null) assert.equal(sets.frozen, true);
+  assert.equal(sets.materials, 3);
+  assert.equal(sets.poor, false);
+  assert.equal(sets.done, true);
+  assert.equal(sets.stones, 0);
+  assert.deepEqual(sets.items, ['fire_sword:common', 'fire_sword:spirit']);
+});
+
 test('linh dược: chỉ thắng Hậu sơn mới rơi một gốc, ghép ba thành một, mua đan trừ đúng giá, không âm, tải lại vẫn còn', async (page) => {
   const countHerbs = () => page.evaluate(() => Object.values(engine.saves.loadSlot(0).herbs).reduce((sum, count) => sum + count, 0));
   await startStage(page, 'rung_thon');
@@ -2338,7 +2515,7 @@ test('bậc độ khó: chỉ mở theo thứ tự, Khó nhân máu và Linh Th�
   assert.equal(await page.locator('.stage-bar .tier-badge').count(), 0);
   await enter('hard');
   assert.equal(await page.locator('.stage-bar .tier-badge').textContent(), 'Bậc Khó');
-  assert.ok(Math.abs(await bossHp() - base * 1.5) < 0.01);
+  assert.ok(Math.abs(await bossHp() - base * 1.8) < 0.01);
   assert.ok(Math.abs(await speed() - pace * 1.05) < 0.001);
   assert.equal(await page.evaluate(() => engine.difficulty.champions.length), 2);
   assert.equal(await page.evaluate(() => { engine.run.addStones(100); return engine.run.stones; }), 125);
@@ -2351,7 +2528,7 @@ test('bậc độ khó: chỉ mở theo thứ tự, Khó nhân máu và Linh Th�
   assert.ok(data.tierStars.hard.rung_thon >= 1);
   assert.equal(data.records.rung_thon.phamNhan.wins, wins);
   await enter('perilous');
-  assert.ok(Math.abs(await bossHp() - base * 2) < 0.01);
+  assert.ok(Math.abs(await bossHp() - base * 2.5) < 0.01);
   assert.ok(Math.abs(await speed() - pace * 1.1) < 0.001);
 });
 

@@ -1,11 +1,12 @@
 /**
- * @file Hai khối phần thưởng của bảng tổng kết: Chiến lợi phẩm (Linh Thạch, linh dược dưới dạng ô vật phẩm có lời chú) và Thành tựu & Mở khóa (kỷ lục mới, thử thách vừa đạt, kỹ năng, ô kỹ năng và ải vừa mở).
+ * @file Hai khối phần thưởng của bảng tổng kết: Chiến lợi phẩm (Linh Thạch, linh dược dưới dạng ô vật phẩm có lời chú, trang bị ở `GearLoot`) và Thành tựu & Mở khóa (kỷ lục mới, thử thách vừa đạt, kỹ năng, ô kỹ năng và ải vừa mở).
  * Thắng lần đầu có thêm ô thưởng Linh Thạch; dưới tổng số là mục tiêu tu luyện gần nhất (`NextGoal`).
  * `SummaryScreen` trong `MenuScreens` dùng cho cả thắng lẫn thua; ải Luyện tập không hiện. Ván dùng Thiên Nghịch Châu có thêm một dòng ghi cái giá. Màu phẩm qua `gradeProps`, dáng ở `.rewards` trong global.css.
  */
 import type { Strings } from '../data/locale';
 import { formatNumber } from './formatNumber';
-import type { RunSummary } from '../engine/core/EventBus';
+import type { EventBus, RunSummary } from '../engine/core/EventBus';
+import { GearLoot } from './GearLoot';
 import { ChallengeNotice } from './ChallengeNotice';
 import { gradeProps, herbRank } from './gradeProps';
 import { HerbIcon } from './HerbIcon';
@@ -14,7 +15,7 @@ import { nameOfSkill } from './SkillInspector';
 import { StoneIcon } from './TitleAssets';
 
 /** @param dropsHerb ải này có rơi linh dược không (`HERBS.stage`). */
-export function SummaryRewards({ strings, summary, isVictory, dropsHerb }: { strings: Strings; summary: RunSummary; isVictory: boolean; dropsHerb: boolean }) {
+export function SummaryRewards({ bus, strings, summary, isVictory, dropsHerb }: { bus: EventBus; strings: Strings; summary: RunSummary; isVictory: boolean; dropsHerb: boolean }) {
   const { stones, herb, firstClear, newRecords, unlocked, openedStages, newSkillSlots } = summary;
   const earned = summary.isAssisted ? 0 : stones.earned;
   const hasAchievements = summary.pearlAwakened || newRecords.length > 0 || unlocked.length > 0 || openedStages.length > 0 || newSkillSlots !== null || summary.challenges.length > 0;
@@ -22,6 +23,8 @@ export function SummaryRewards({ strings, summary, isVictory, dropsHerb }: { str
     <>
       <section className="rewards">
         <h2>{strings.loot}</h2>
+        {/* Ô Linh Thạch, linh dược và trang bị chung một hàng, tự xuống dòng. */}
+        <div className="loot-row">
         {(earned > 0 || herb || firstClear > 0) && (
           <ul className="loot">
             {earned > 0 && (
@@ -49,6 +52,8 @@ export function SummaryRewards({ strings, summary, isVictory, dropsHerb }: { str
             )}
           </ul>
         )}
+        <GearLoot bus={bus} strings={strings} drops={summary.gear} autoFuse={summary.autoFuse} />
+        </div>
         {summary.usedPearl && <p className="pearl-used">{strings.pearl.usedNote}{isVictory && dropsHerb && !herb && !summary.isAssisted && ` ${strings.pearl.noHerb}`}</p>}
         <p className="stones-total"><StoneIcon />{strings.stonesTotal}: <b>{formatNumber(stones.total, strings)}</b> {strings.stones}</p>
         <NextGoal strings={strings} step={summary.cultivation} stones={stones.total} />

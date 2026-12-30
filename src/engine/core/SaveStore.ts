@@ -5,6 +5,7 @@
  * Đổi mã hoặc cấu trúc thì thêm bước vào cuối `SLOT_MIGRATIONS` hoặc `SETTINGS_MIGRATIONS`.
  */
 import { CHALLENGE_IDS, type ChallengeId } from '../../data/challenges';
+import { emptyGearBag, GEAR_FILTERS, GEAR_SORTS, GEAR_GRADES, GEAR_IDS, GEAR_POINT, GEAR_SLOTS, LINE_POINTS, SLOT_STATS, setOf, slotOf, type GearBag, type GearItem, type GearLine } from '../../data/gear';
 import { HERB_GRADES, noHerbs, type Herbs } from '../../data/herbs';
 import { DEFAULT_PRESET, PRESET_IDS, type PresetId } from '../../data/characterConfig';
 import { LOCALES, type Lang } from '../../data/locale';
@@ -61,6 +62,8 @@ export interface SaveData {
   /** Linh dược đang có theo cấp, và số Trúc Cơ Đan. Chỉ đổi qua `SaveStore.transact`. */
   herbs: Herbs;
   foundationPills: number;
+  /** Trang bị. Đồ và Linh Thạch chỉ đổi qua `SaveStore.transact`. */
+  gear: GearBag;
   /** Số bậc tu luyện đã lên trong cảnh giới Ngưng Khí, 0 là tầng 1 Sơ kì. */
   cultivation: number;
   /** Mốc tu luyện mà người chơi đã bấm đóng bảng báo. Ô lưu cũ chưa có thì được báo một lần. */
@@ -151,6 +154,15 @@ const SLOT_MIGRATIONS: readonly Migration[] = [
     const unseenChallenges = milestones.filter((id) => typeof id === 'string' && id.startsWith('challenge:')).map((id) => (id as string).slice('challenge:'.length));
     return { ...data, unseenChallenges };
   },
+  // Từ 0.168.0 điểm chỉ số của trang bị nhân năm (Phàm 5–15 tới Thiên 35–50). Dòng đã có phẩm thì nhân theo.
+  (data) => {
+    const { gear } = data;
+    if (!isFields(gear)) return data;
+    const scale = (items: unknown): unknown => (Array.isArray(items) ? items.map((item: unknown) => (isFields(item) && Array.isArray(item.lines)
+      ? { ...item, lines: item.lines.map((line: unknown) => (Array.isArray(line) && line.length === 3 ? [line[0], Number(line[1]) * 5, line[2]] : line)) }
+      : item)) : items);
+    return { ...data, gear: { ...gear, items: scale(gear.items), overflow: scale(gear.overflow) } };
+  },
 ];
 const SETTINGS_MIGRATIONS: readonly Migration[] = [
   // Từ 0.125.0 thôn mặc định là đêm. Máy đang lưu "Theo truyện" được chuyển một lần, sau đó vẫn chọn lại được trong Cài đặt.
@@ -199,6 +211,8 @@ function sanitizeSettings(data: Fields): Settings {
     graphics: readId(data.graphics, GRAPHICS_IDS, defaultGraphics()),
     villageTime: readId(data.villageTime, VILLAGE_TIMES, DEFAULT_SETTINGS.villageTime),
     bossWarning: readId(data.bossWarning, BOSS_WARNING_IDS, DEFAULT_SETTINGS.bossWarning),
+    gearFilter: readId(data.gearFilter, GEAR_FILTERS, DEFAULT_SETTINGS.gearFilter),
+    gearSort: readId(data.gearSort, GEAR_SORTS, DEFAULT_SETTINGS.gearSort),
   };
 }
 
@@ -247,6 +261,43 @@ function readStars(value: unknown): Partial<Record<StageId, number>> {
   return stars;
 }
 
+function readGearItem(value: unknown): GearItem[] {
+  if (!isFields(value) || !Array.isArray(value.lines)) return [];
+  const id = GEAR_IDS.find((each) => each === value.id);
+  const grade = GEAR_GRADES.find((each) => each === value.grade);
+  if (!id || !grade) return [];
+  const lines = value.lines.flatMap((line): GearLine[] => {
+    if (!Array.isArray(line)) return [];
+    const stat = SLOT_STATS[slotOf(id)].find((each) => each === line[0]);
+    if (!stat) return [];
+    // Dòng kiểu cũ là [chỉ số, phần cộng thêm], không có phẩm: quy ra điểm theo phẩm của món. Số sửa tay không được vượt khoảng của phẩm.
+    const of = GEAR_GRADES.find((each) => each === line[2]);
+    const [min, max] = LINE_POINTS[of ?? grade];
+    const points = of ? line[1] : Math.round(Number(line[1]) / GEAR_POINT[stat]);
+    return [[stat, Math.round(readNumber(points, min, min, max)), of ?? grade]];
+  });
+  return [{
+    uid: readCount(value.uid), id, set: setOf(id), grade, realm: Math.max(1, readCount(value.realm)), level: readCount(value.level),
+    price: readCount(value.price), lines, locked: value.locked === true,
+  }];
+}
+
+/** Ô lưu từ trước khi có trang bị thì túi trống. */
+function readGear(value: unknown): GearBag {
+  if (!isFields(value)) return emptyGearBag();
+  const items = Array.isArray(value.items) ? value.items.flatMap(readGearItem) : [];
+  const overflow = Array.isArray(value.overflow) ? value.overflow.flatMap(readGearItem) : [];
+  const equipped: GearBag['equipped'] = {};
+  const worn = isFields(value.equipped) ? value.equipped : {};
+  const slots: Partial<Record<string, number>> = equipped;
+  for (const slot of GEAR_SLOTS) {
+    const item = items.find((each) => each.uid === worn[slot] && slotOf(each.id) === slot);
+    if (item) slots[slot] = item.uid;
+  }
+  const nextUid = Math.max(1, readCount(value.nextUid), ...[...items, ...overflow].map((item) => item.uid + 1));
+  return { items, equipped, overflow, nextUid, pity: readCount(value.pity) };
+}
+
 function readSave(data: Fields): SaveData {
   const records: SaveData['records'] = {};
   const stages = isFields(data.records) ? data.records : {};
@@ -273,6 +324,7 @@ function readSave(data: Fields): SaveData {
     stones: Math.floor(readNumber(data.stones, 0, 0, Number.MAX_SAFE_INTEGER)),
     herbs: readHerbs(data.herbs),
     foundationPills: readCount(data.foundationPills),
+    gear: readGear(data.gear),
     cultivation: Math.floor(readNumber(data.cultivation, 0, 0, CULTIVATION.layers * CULTIVATION_PHASES.length - 1)),
     perksSeen: readIds(data.perksSeen, CULTIVATION_PERK_IDS),
     loadoutSeen: readLoadoutSeen(data.loadoutSeen),

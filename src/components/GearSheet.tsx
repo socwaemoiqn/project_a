@@ -1,0 +1,144 @@
+/**
+ * @file Trang Trang bị của bảng Nhân vật: nhân vật đứng giữa vân mây, ba ô mỗi bên, dưới là tổng chỉ số so với trần và tiến độ bộ; khung bên phải liệt kê các món của ô đang chọn, so với món đang mặc.
+ * Nằm trong `CharacterDialog`. Mặc, tháo, khoá gửi `cmd:gear-*`; bán vẫn ở Túi đồ.
+ */
+import { useState } from 'react';
+import type { CharacterPreset } from '../data/characterConfig';
+import { emptyGearBag, GEAR_CAPS, GEAR_SETS, SET_BONUS, slotOf, type GearSlot } from '../data/gear';
+import type { Strings } from '../data/locale';
+import { combatPower } from '../data/power';
+import { STAT_IDS, type StatId } from '../data/stats';
+import type { EventBus } from '../engine/core/EventBus';
+import type { SaveData } from '../engine/core/SaveStore';
+import { equippedItems, gearTotals, setTiers } from '../engine/systems/Gear';
+import { formatNumber } from './formatNumber';
+import { GearActions } from './GearBag';
+import { GearDetail } from './GearDetail';
+import { GearFilter, powerWith, viewGear } from './GearFilter';
+import { GearIcon, gearRank } from './GearIcon';
+import { GearSetProgress } from './GearSetProgress';
+import { formatGearRegen, formatGearValue, GearStat } from './GearStat';
+import { GoodsSlot } from './GoodsScreen';
+import { gradeProps } from './gradeProps';
+import { IdleSprite } from './IdleSprite';
+import { useSettings } from './useSettings';
+
+/** Ô bên trái và bên phải nhân vật. */
+const SIDES: readonly (readonly GearSlot[])[] = [['sword', 'bracer', 'pendant'], ['crown', 'robe', 'boots']];
+
+interface GearSheetProps {
+  bus: EventBus;
+  strings: Strings;
+  character: CharacterPreset;
+  save: SaveData | null;
+  /** Chỉ số cuối của người chơi, để tính lực chiến. */
+  values: Readonly<Record<StatId, number>> | null;
+  shown: GearSlot;
+  onShow: (slot: GearSlot) => void;
+}
+
+export function GearSheet({ bus, strings, character, save, values, shown, onShow }: GearSheetProps) {
+  const text = strings.gear;
+  const bag = save?.gear ?? emptyGearBag();
+  const worn = equippedItems(bag);
+  const wornAt = (slot: GearSlot) => worn.find((item) => slotOf(item.id) === slot);
+  const { gearFilter, gearSort } = useSettings(bus);
+  const ofSlot = bag.items.filter((item) => slotOf(item.id) === shown);
+  const others = ofSlot.filter((item) => bag.equipped[shown] !== item.uid);
+  // Món đang mặc luôn đứng đầu, bộ lọc không giấu nó.
+  const list = [...ofSlot.filter((item) => bag.equipped[shown] === item.uid), ...viewGear(bag, others, gearFilter, gearSort, values)];
+  const [picked, setPicked] = useState<number>();
+  const item = list.find((each) => each.uid === picked) ?? list[0];
+  const current = wornAt(shown);
+
+  const tiers = setTiers(bag);
+  const power = values && combatPower(values, tiers);
+  /** Lực chiến nếu mặc món đang xem, trừ lực chiến hiện tại. Bỏ qua các hệ số nhân nên chỉ để so sánh. */
+  let gain = 0;
+  if (values && item && item.uid !== current?.uid) gain = powerWith(bag, values, item) - combatPower(values, tiers);
+
+  const column = (side: number) => (
+    <div className="gear-column">
+      {SIDES[side].map((slot) => {
+        const equipped = wornAt(slot);
+        return (
+          <button
+            key={slot} type="button" className="gear-slot" data-slot={slot} aria-pressed={slot === shown}
+            {...gradeProps(equipped && gearRank(equipped.grade))} onClick={() => onShow(slot)}
+          >
+            <GearIcon slot={slot} id={equipped?.id} grade={equipped?.grade} />
+            <span>
+              <small>{text.slots[slot]}</small>
+              <b className={equipped && 'grade-text'}>{equipped ? text.names[equipped.id] : text.bare}</b>
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  const sums = gearTotals(bag);
+  /** `value` là phần cộng thật (đã cắt trần của món, kèm mốc bộ). */
+  const totals = STAT_IDS.map((stat) => {
+    const { points = 0, value = 0 } = sums.get(stat) ?? {};
+    const bonus = stat === 'spirit' && tiers.water >= 2 ? SET_BONUS.water.spirit : 0;
+    return { stat, points, value: Math.min(GEAR_CAPS[stat], value) + bonus, isCapped: value >= GEAR_CAPS[stat] - 1e-9 };
+  }).filter(({ value }) => value > 0);
+
+  return (
+    <>
+      <div className="character-sheet gear-sheet">
+        {column(0)}
+        <figure className="sheet-hero">
+          <span className="sheet-ring" aria-hidden="true" />
+          {character.figure ? <img src={character.figure} alt="" draggable={false} /> : character.spriteSheet && <IdleSprite sheet={character.spriteSheet} />}
+        </figure>
+        {column(1)}
+        <div className="gear-totals">
+          {power !== null && <p className="gear-power">{text.power} <strong>{formatNumber(power, strings)}</strong></p>}
+          <section>
+            <h3>{text.totals}</h3>
+            {totals.length === 0 ? <p>{text.noTotals}</p> : (
+              <ul>
+                {totals.map(({ stat, points, value, isCapped }) => (
+                  <li key={stat} data-gear-stat={stat}>
+                    <GearStat strings={strings} stat={stat} />
+                    <b title={isCapped ? text.capped : undefined} data-capped={isCapped || undefined}>{points > 0 && <small>{text.points.replace('{points}', String(points))}</small>} {formatGearValue(stat, value, strings)}{stat === 'regen' && ` · ${formatGearRegen(value, strings)}`}{isCapped && ` ${text.capped}`}</b>
+                    <i aria-hidden="true"><i style={{ width: `${Math.min(1, value / GEAR_CAPS[stat]) * 100}%` }} /></i>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <section className="gear-sets">
+            <h3>{text.setProgress}</h3>
+            {GEAR_SETS.map((set) => <GearSetProgress key={set} strings={strings} set={set} count={worn.filter((each) => each.set === set).length} />)}
+          </section>
+        </div>
+      </div>
+      <aside className="stage-panel gear-panel" aria-label={text.slots[shown]}>
+        <div key={shown} className="stage-info goods-panel-body">
+          <h3>{text.slots[shown]}</h3>
+          {ofSlot.length > 0 && <GearFilter bus={bus} strings={strings} items={others} filter={gearFilter} sort={gearSort} />}
+          {list.length > 0 && (
+            <div className="gear-choices">
+              {list.map((each) => (
+                <GoodsSlot
+                  key={each.uid} label={`${text.names[each.id]} (${text.grades[each.grade]})`} icon={<GearIcon id={each.id} grade={each.grade} />}
+                  rank={gearRank(each.grade)} isActive={each.uid === item?.uid} onPick={() => setPicked(each.uid)}
+                >
+                  {current?.uid === each.uid && <i className="gear-worn-mark" aria-hidden="true">✓</i>}
+                </GoodsSlot>
+              ))}
+            </div>
+          )}
+          {item
+            ? <GearDetail strings={strings} item={item} worn={current && current.uid !== item.uid ? current : undefined} bag={bag} />
+            : <p>{gearFilter !== 'all' && ofSlot.length > 0 ? text.noneOfGrade.replace('{grade}', text.grades[gearFilter]) : text.noneForSlot.replace('{slot}', text.slots[shown])}</p>}
+          {gain !== 0 && <p className="gear-gain" data-tone={gain > 0 ? 'gain' : 'loss'}>{text.power} {gain > 0 ? '▲' : '▼'} {formatNumber(Math.abs(gain), strings)}</p>}
+        </div>
+        {item && <GearActions bus={bus} strings={strings} bag={bag} item={item} canSell={false} />}
+      </aside>
+    </>
+  );
+}

@@ -5,10 +5,11 @@
  */
 import type { PresetId } from './characterConfig';
 import type { BossId } from './enemies';
+import type { GearSetId } from './gear';
 import type { NpcId } from './story';
 
 /** Mã của kiểu vòng. Kiểu mới: thêm mã, một mục trong `FOOT_RING_STYLES` và cách vẽ trong `PAINTERS` của FootRing.ts. */
-export type FootRingStyleId = 'plain' | 'spark' | 'frost' | 'fiveElements';
+export type FootRingStyleId = 'plain' | 'spark' | 'frost' | 'fiveElements' | 'auraFaint' | 'auraBright';
 
 export interface FootRingStyle {
   /** Độ đậm trung bình, và phần sáng lên tối đi quanh mức đó. */
@@ -25,6 +26,8 @@ export const FOOT_RING_STYLES: Readonly<Record<FootRingStyleId, FootRingStyle>> 
   spark: { opacity: 0.8, pulse: 0.2, pulseSpeed: 7, spin: 0.8 },
   frost: { opacity: 0.75, pulse: 0.12, pulseSpeed: 2, spin: 0.35 },
   fiveElements: { opacity: 0.85, pulse: 0.15, pulseSpeed: 4, spin: 1.2 },
+  auraFaint: { opacity: 0.35, pulse: 0.08, pulseSpeed: 2, spin: 0 },
+  auraBright: { opacity: 0.75, pulse: 0.18, pulseSpeed: 3.5, spin: 0.6 },
 };
 
 export interface FootRingSpec {
@@ -37,6 +40,12 @@ export interface FootRingSpec {
 
 /** Vòng năm màu thêm quanh người chơi lúc đủ ngũ hành. Màu nằm trong hình vẽ, nên nhân với trắng. */
 export const FIVE_ELEMENTS_RING: FootRingSpec = { style: 'fiveElements', radius: 1.25, color: 0xffffff };
+
+/** Hào quang kích hoạt bộ trang bị: mốc 2 vòng mờ, mốc 4 vòng rực. Bộ Liệt Hỏa dùng vàng hổ phách để không lẫn màu cảnh báo. */
+export const GEAR_AURA_RINGS: Readonly<Record<GearSetId, { faint: FootRingSpec; bright: FootRingSpec }>> = {
+  fire: { faint: { style: 'auraFaint', radius: 0.82, color: 0xffb03a }, bright: { style: 'auraBright', radius: 0.86, color: 0xffb03a } },
+  water: { faint: { style: 'auraFaint', radius: 0.96, color: 0x4fb4ff }, bright: { style: 'auraBright', radius: 1, color: 0x4fb4ff } },
+};
 
 /** Vòng của người chơi, mỗi skin một kiểu. */
 export const PRESET_FOOT_RINGS: Readonly<Record<PresetId, FootRingSpec>> = {

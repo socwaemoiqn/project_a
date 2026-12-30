@@ -209,6 +209,7 @@ Mỗi cảnh giới có một ngân sách cho từng chỉ số, và mọi ngu�
 - Bảng trên chỉ tính cho Ngưng Khí. Trúc Cơ ở mục "Sức mạnh của Trúc Cơ" bên dưới.
 - Nội tại của skin có được có mất nên không nằm trong bảng, và mức chặn của bảng chỉ số phải bỏ nguồn này ra.
 - Các số trên là điểm khởi đầu, chốt lại bằng máy chơi thử.
+- Ngày 2026-12-30 người dùng cho trang bị mạnh hơn hẳn: phần 30% ở trên không còn đúng, trần mới theo từng chỉ số ở [phase-09b-trang-bi.md](phase-09b-trang-bi.md).
 - Thêm hệ thống mới thì lấy phần từ nguồn đã có, không tăng tổng. Ví dụ Phase 13 thêm cường hoá thì hạ khoảng bốc của dòng thuộc tính, hoặc để cường hoá lấp phần trang bị chưa dùng tới.
 - Kiểm tra bằng script: cộng mức cao nhất của mỗi nguồn và báo lỗi khi vượt phần được chia. Bảng chỉ số cũng chặn ở mức tổng, để phòng dữ liệu sai.
 - Tu vi, Thẻ Nghịch Thiên và đan dược chỉ có tác dụng trong ván nên không tính vào đây.

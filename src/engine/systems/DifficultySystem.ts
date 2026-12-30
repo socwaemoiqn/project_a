@@ -183,6 +183,8 @@ export class DifficultySystem {
         this.anomaly.damage * tier.damage * power * (damage.base + (evaluate(damage, this.pressure) - damage.base) * growth.damage);
     }
     this.scales.boss.hp *= this.stage.bossHp ?? 1;
+    for (const rank of RANKS) this.scales[rank].damage *= this.stage.damage ?? 1;
+    this.scales.champion.damage *= this.stage.championDamage ?? 1;
     // Chỉ quái thường trâu thêm vì thẻ; tinh anh, boss và sát thương giữ nguyên.
     const { late } = WAVE_RULES;
     const isLate = wave >= late.fromWave;

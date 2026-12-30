@@ -13,6 +13,8 @@ import type { FlowPhase } from './EventBus';
 export interface RunEventMap {
   /** Object nằm trong pool, chỉ đọc ngay lúc nhận chứ không giữ lại. */
   'enemy:killed': Enemy;
+  /** Người chơi vừa đỡ hoàn hảo một đòn của bầy. */
+  'player:perfectBlock': null;
   /** Đợt mới bắt đầu, đếm từ 1. */
   'wave:started': number;
   /** Cả bầy vừa tan biến và đợt quái về từ đầu. */

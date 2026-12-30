@@ -26,6 +26,10 @@ export const TEST_SCENES = {
     name: 'Dị tượng: Sương mù', hint: 'Chỉ rõ một vòng quanh nhân vật. Vùng cảnh báo đòn, đạn và mũi tên chỉ hướng vẫn thấy xuyên sương. Phím T để làm lại.',
     setup: { ...BASE, anomaly: 'mist', isStill: false, skills: { ngu_kiem: 3 }, groups: [{ id: 'yeu_lang', count: 24 }, { id: 'thach_ma', count: 5 }] },
   },
+  'trang-bi': {
+    name: 'Trang bị: đủ hai bộ mốc 4', hint: 'Hào quang hai bộ dưới chân. Sói đang cháy chết thì nổ lan (bộ Liệt Hỏa); đỡ đúng lúc bằng chuột phải thì đóng băng quái quanh người (bộ Huyền Thủy). Phím T để làm lại.',
+    setup: { ...BASE, gearSets: { fire: 4, water: 4 }, isStill: false, isEndless: false, skills: { hoa_cau: 5, ngu_kiem: 2 }, groups: [{ id: 'yeu_lang', count: 30 }] },
+  },
   'linh-thu': {
     name: 'Sự kiện: Linh thú ôm bảo vật', hint: 'Linh thú bỏ chạy khỏi bạn. Đuổi theo đánh, hạ trong 40 giây thì rơi một rương. Phím T để làm lại.',
     setup: { ...BASE, encounter: 'treasureBeast', isStill: false, skills: { ngu_kiem: 3 }, groups: [{ id: 'yeu_lang', count: 6 }] },

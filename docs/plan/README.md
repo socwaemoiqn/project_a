@@ -18,7 +18,7 @@ Cập nhật: 2026-12-26. Đây là mục lục và thứ tự làm. Mỗi phase
 | [8C](phase-08c-do-hoa.md) | Đại tu đồ hoạ: ánh sáng, chất liệu, nước, đèn, hạt | Lớn | 8, 8B | Xong. Đợt 1 (ánh sáng, hai mức đồ hoạ) ở bản 0.58.0, đợt 2 (thôn) ở bản 0.59.0, thôn ban đêm ở bản 0.60.0. Đợt 3 (sân đấu, chỉ đường) ở bản 0.61.0 |
 | [8D](phase-08d-moi-truong.md) | Tương tác môi trường: cỏ rạp, đồ vỡ được, vết cháy, thú trong thôn, thùng dầu, nước dẫn điện, linh tuyền, cây đổ | Vừa | 8C | Đợt 1 ở bản 0.69.0, đợt 2 ở bản 0.70.0, đợt 3 ở bản 0.71.0 (còn thiếu ảnh dân làng). Đợt 4 ở bản 0.72.0, chưa cân bằng lại |
 | [9A](phase-09a-tien-tu-luyen.md) | Tiền, tu luyện, cảnh giới Ngưng Khí, độ kiếp đánh Tâm ma và đột phá Trúc Cơ bốn phẩm, Thiên Nghịch Châu, skin có nội tại | Lớn | 5, 5B, 8B | Đang làm. Đợt 1 (Linh Thạch, tu luyện, thôn bản tối thiểu) ở bản 0.87.0 |
-| [9B](phase-09b-trang-bi.md) | Trang bị, túi trữ vật, đồ rơi, lực chiến | Lớn | 6, 8, 9A | Chưa làm |
+| [9B](phase-09b-trang-bi.md) | Trang bị, túi trữ vật, đồ rơi, lực chiến | Lớn | 6, 8, 9A | Đang làm: xong đồ rơi, túi, bộ, ghép, lực chiến; chờ chơi thử để chốt cân bằng |
 | [9C](phase-09c-cay-bi-dong.md) | Ba cây bị động: Thể Tu, Thần Thông, Đạo Tâm | Lớn | 9A, nên sau 9B | Chưa làm |
 | [10](phase-10-thon-npc-hoi-thoai.md) | Thôn đi lại được, NPC, hội thoại, bản đầy đủ | Lớn | 8, 8B, 9B | Chưa làm |
 | [11](phase-11-nhiem-vu-shop.md) | Nhiệm vụ và shop | Vừa | 9B, 10 | Chưa làm |

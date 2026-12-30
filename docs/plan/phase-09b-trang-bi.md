@@ -16,7 +16,35 @@
 | Chỉ số ngẫu nhiên cộng với cảnh giới | Số trường hợp phải đo tăng nhanh, thắng thua do đồ chứ không do kỹ năng | Số dòng, khoảng bốc và mức chia trong trần sức mạnh |
 | Bản lưu phình ra khi túi đầy | Ghi chậm hoặc hết chỗ lưu | Giới hạn số món, và xử lý khi túi đầy |
 
-- [ ] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
+- [x] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
+
+## Đã chốt (2026-12-30)
+
+Chia ba bước. Chỗ nào trái với phần dưới thì theo mục này.
+
+1. **Bước 1 (đã làm, 0.165.0):** 6 ô, 4 phẩm, 12 món có tên, đồ rơi, túi trữ vật.
+2. **Bước 2 (đã làm):** kích hoạt bộ ở mốc 2 và 4 món, có hào quang quanh người.
+3. **Bước 3 (đã làm):** ghép 3 món cùng ô cùng phẩm và 500, 2.000, 8.000 Linh Thạch thành một món phẩm cao hơn.
+
+Cũng đã làm: trang Trang bị ở bảng Nhân vật, danh sách đồ rơi ở bảng Chọn Ải, lực chiến, mức đề xuất theo ải (`advisedPower` trong `stages.ts`; bậc Thường đo bằng máy chơi thử ngày 2026-12-30, bậc Khó và Hiểm suy theo hệ số, chưa đo) và icon 12 món.
+
+Trị số bộ dưới đây do Claude đề xuất, chưa chốt với người dùng:
+
+| Bộ | 2 món | 4 món |
+| --- | --- | --- |
+| Liệt Hỏa | Sát thương hệ Hỏa +6% | Quái đang cháy chết thì nổ bán kính 2,2, gây 25% máu tối đa của nó |
+| Huyền Thủy | Hồi linh lực +6% | Đỡ hoàn hảo đóng băng quái trong bán kính 3,5 trong 1,5 giây |
+
+| Mục | Quyết định |
+| --- | --- |
+| Sáu ô | Pháp kiếm (sát thương), hộ uyển (chí mạng), đạo quan (kháng hiệu ứng), đạo bào (máu, giảm sát thương), đạo hài (tốc độ, né), ngọc bội (hồi chiêu, linh lực) |
+| Phẩm | Phàm, Linh, Địa, Thiên: 1 tới 4 dòng, đạt 40, 60, 80, 100% mức tối đa. Phẩm càng cao hình càng nổi |
+| Bộ | Liệt Hỏa và Huyền Thủy, mốc 2 và 4 món |
+| Trần | Theo từng chỉ số, xem mục "Sức mạnh trang bị" bên dưới. `npm run check:gear` kiểm |
+| Đồ rơi | Boss và tinh anh cuối chắc chắn một món, tinh anh 10%. Phàm/Linh/Địa/Thiên: Thường 70/25/5/0, Khó 50/35/13/2, Hiểm 30/40/24/6. 20 boss Khó, Hiểm liền không ra Địa trở lên thì món kế là Địa. Ưu tiên món chưa có. Dùng Thiên Nghịch Châu thì tỉ lệ giảm. Thua vẫn giữ; Debug, Luyện tập không rơi |
+| Túi | 60 món; xem, so, mặc, tháo, khoá, bán từng món. Đầy thì đổi ở bảng tổng kết, rời bảng thì tự bán |
+| Chưa làm | Đổi hình nhân vật, kiếm cho sẵn kỹ năng, lực chiến, đo cân bằng, bán hàng loạt |
+| Hình | Đang là hình vẽ tạm bằng SVG; lời nhắc vẽ ảnh ở `.prompt/create-gear-icons.md` |
 
 ## Checklist theo thứ tự
 
@@ -90,3 +118,33 @@ Dùng cho: rương nhiều tầng (6), đồ rơi (9B), hàng trong shop (11), �
 ## Ghi chú
 
 - Mục 1 đến 3 làm trước, vì lực chiến và cân bằng cần có trang bị thật để đo.
+
+## Lực chiến và đo cân bằng (chốt ngày 2026-12-30)
+
+- Lực chiến chỉ để gợi ý: không khoá ải, không tính vào sát thương.
+- Chọn Ải báo khoảng mềm Dễ / Vừa sức / Khó (`POWER_BANDS`), không coi mức đề xuất là ngưỡng chính xác.
+- Chỉ số mới phải có trọng số lực chiến, `npm run check:gear` báo lỗi nếu thiếu. Hiệu ứng đặc biệt nhận điểm cố định (`POWER_SET`).
+- Đo lại theo đợt, chỉ khi người dùng cho phép. Mỗi lần chỉ đo một mốc (ải Thường, một mức đồ); mức nâng cấp khác và ải khó hơn thì suy ra tương đối, vì phải có người chơi thật mới biết chính xác.
+
+## Dòng chỉ số (chốt ngày 2026-12-30, thay cho cách tính theo mức tối đa)
+
+- Mỗi món có một dòng cố định theo ô (trị số bốc theo khoảng phẩm của món) và các dòng random: Phàm [Phàm], Linh [Phàm, Linh], Địa [Phàm, Linh, Địa], Thiên [Phàm, Linh, Địa, Thiên]. Không trùng chỉ số trên cùng món.
+- Trị số là điểm: Phàm 1–3, Linh 3–5, Địa 5–7, Thiên 7–10 (`LINE_POINTS`), quy ra phần trăm bằng `GEAR_POINT`. Phần của món tối đa 14% mỗi chỉ số, mốc bộ thêm tới 6%.
+- Ghép phẩm thì bốc lại mọi dòng. Đồ lưu kiểu cũ được quy ra điểm theo phẩm của món.
+
+## Chỉnh cân bằng sau lượt đo ngày 2026-12-30 (người dùng đồng ý, không đo lại)
+
+- Khe Linh Mạch: sát thương tinh anh cuối ×0,75. Lối vào hậu sơn: sát thương ×0,9.
+- Máu boss Ngoại môn và Linh Mạch Cổ Đàm giảm 25%.
+- Lực chiến đề xuất bậc Khó ×1,3, Hiểm ×1,6.
+
+## Sức mạnh trang bị và độ khó (chốt ngày 2026-12-30, số ước lượng chưa đo, chờ người dùng chơi thử)
+
+Thay cho các con số điểm, trần 14%/20% và hệ số bậc ở các mục trên.
+
+- Điểm mỗi dòng: Phàm 5–15, Linh 15–25, Địa 25–35, Thiên 35–50. Đồ đã lưu được nhân theo.
+- Trần phần món trên mỗi chỉ số: sát thương, máu, sát thương chí mạng, hồi máu 40%; tỉ lệ chí mạng 25%; hồi chiêu 20%; né, thu nhỏ cuối, khuếch đại cuối 15%; tốc chạy 28%, tầm hút 40%, kháng và giảm thời gian bất lợi 35%, hồi linh lực 30%. Mốc bộ giữ nguyên, cộng ngoài trần.
+- Máu và sát thương quái bậc Thường: Khảo hạch, Ngoại môn +10%; Lối vào hậu sơn, Hậu sơn +15%; Khe Linh Mạch, Cổ Đàm +20%. Khó ×1,8, Hiểm ×2,5.
+- Lực chiến đề xuất Thường theo thứ tự ải: 1000, 1000, 1200, 1300, 1500, 1600, 1800, 1900. Khó ×1,5, Hiểm ×2.
+- Túi đầy: tự ghép ba món Phàm hoặc Linh cùng ô cùng phẩm (không đang mặc, không khoá), trả giá ghép như thường. Không ghép được thì món chờ Phàm, Linh tự bán; Địa, Thiên được giữ chờ chỗ. Từ 50/60 món thì báo túi gần đầy.
+- Hồi chiêu có sàn 40% thời gian gốc.

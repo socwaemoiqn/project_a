@@ -20,6 +20,7 @@ import { ElementWords } from './components/ElementWords';
 import { GameCanvas } from './components/GameCanvas';
 import { GameHUD } from './components/GameHUD';
 import { GamepadNavigator } from './components/GamepadNavigator';
+import { GearNotice } from './components/GearNotice';
 import { GamepadNotice } from './components/GamepadNotice';
 import { GameTips } from './components/GameTips';
 import { BoonModal } from './components/BoonModal';
@@ -110,6 +111,7 @@ export function App() {
       {isPlaying && <BossIntro bus={bus} strings={strings} />}
       {(isPlaying || isInVillage) && <PauseOverlay bus={bus} strings={strings} isInVillage={isInVillage} />}
       <GamepadNotice bus={bus} strings={strings} />
+      <GearNotice bus={bus} strings={strings} />
       <GamepadNavigator bus={bus} strings={strings} />
       <LevelUpModal bus={bus} strings={strings} />
       <BoonModal bus={bus} strings={strings} />

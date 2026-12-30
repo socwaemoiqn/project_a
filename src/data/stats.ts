@@ -24,8 +24,11 @@ export const STAT_BASE: Readonly<Record<StatId, number>> = {
 
 /** Không vượt quá mức này, dù cộng bao nhiêu nguồn. */
 export const STAT_CAPS: Readonly<Partial<Record<StatId, number>>> = {
-  resist: 0.5, recovery: 1, critChance: 0.4, critDamage: 3, finalAmp: 0.2, dodge: 0.3, finalReduce: 0.5,
+  resist: 0.6, recovery: 1, critChance: 0.5, critDamage: 3, finalAmp: 0.3, dodge: 0.35, finalReduce: 0.5,
 };
+
+/** Không xuống dưới mức này. Hồi chiêu còn ít nhất 40% thời gian gốc dù cộng bao nhiêu nguồn. */
+export const STAT_FLOORS: Readonly<Partial<Record<StatId, number>>> = { cooldown: 0.4 };
 
 export type StatGroupId = 'attack' | 'defence' | 'utility';
 
@@ -46,8 +49,8 @@ export interface StatModifier {
   multiply?: number;
 }
 
-/** Thứ đã cho một dòng chỉ số: tu vi, Thẻ Nghịch Thiên, thẻ Cơ Duyên, mưa của Hoán Vũ, cảnh giới (`cultivation`) Trúc Cơ (`foundation`) hoặc nội tại skin (`skin`), Tế đàn (`altar`). Trang bị sau này thêm mã của mình vào đây. */
-export type StatOrigin = PassiveId | PactId | BoonId | 'rain' | 'cultivation' | 'foundation' | 'skin' | 'altar';
+/** Thứ đã cho một dòng chỉ số: tu vi, Thẻ Nghịch Thiên, thẻ Cơ Duyên, mưa của Hoán Vũ, cảnh giới (`cultivation`) Trúc Cơ (`foundation`) hoặc nội tại skin (`skin`), Tế đàn (`altar`), trang bị đang mặc (`gear`). */
+export type StatOrigin = PassiveId | PactId | BoonId | 'rain' | 'cultivation' | 'foundation' | 'skin' | 'altar' | 'gear';
 
 /** Một dòng đang có hiệu lực, kèm nơi nó đến, để bảng chỉ số giải thích được từng con số. */
 export interface ActiveModifier extends StatModifier {
