@@ -1,13 +1,14 @@
 /**
- * @file Các sân đấu và thôn (`ARENAS`): cỡ sân, cột và nhà cản đường, màu trời, sương và ánh sáng, sắc nắng, bóng đổ và bóng mây riêng (`look`), thư mục hình.
+ * @file Các sân đấu và thôn (`ARENAS`): cỡ sân, cột và nhà cản đường, màu trời, sương và ánh sáng, sắc nắng, bóng đổ và bóng mây riêng (`look`), thư mục hình. Sân Tâm Hải của trận Tâm ma (`tam_hai`) là đài tròn, vẽ bằng code.
  * Màn trong stages.ts và thôn trong story.ts trỏ tới một sân ở đây. `ArenaBuilder` dựng sân, `SandboxEngine` đổi màu trời và đèn theo sân.
  */
 
 import type { CritterPlacement, Foliage, PropPlacement } from './environment';
+import { MIND_SEA } from './mindSea';
 import type { MoteField, SurfaceId } from './surfaces';
 
 /** Tên sân. Sân gốc trùng tên thư mục hình trong `public/assets/arenas/`; bản đổi giờ và cách bày (`_dem`, `_lang`) mượn thư mục của sân gốc qua `model`. */
-export type ArenaId = 'hau_son' | 'rung_thon' | 'linh_mach' | 'thon_que' | 'son_mon' | 'son_mon_chieu' | 'rung_thon_dem' | 'hau_son_dem' | 'linh_mach_lang';
+export type ArenaId = 'hau_son' | 'rung_thon' | 'linh_mach' | 'thon_que' | 'son_mon' | 'son_mon_chieu' | 'rung_thon_dem' | 'hau_son_dem' | 'linh_mach_lang' | 'tam_hai';
 
 /** Vật cản đứng (cột, tảng đá, gốc cây): tâm trên mặt sàn, cạnh của đế vuông và chiều cao. */
 export type Pillar = readonly [x: number, z: number, size: number, height: number];
@@ -89,6 +90,10 @@ export interface ArenaDefinition {
   night?: NightDefinition;
   /** Luôn là đêm, bất kể cài đặt giờ của thôn. Cần có `night`. */
   isAlwaysNight?: boolean;
+  /** Vùng đi lại là hình tròn bán kính `halfSize` thay vì hình vuông, không có tường và không dựng rào trận pháp của boss. */
+  isRound?: boolean;
+  /** Sân vẽ hoàn toàn bằng code thay vì nạp từ thư mục `model`. */
+  scene?: 'mindSea';
 }
 
 /** Đêm trong rừng và trên núi: trăng xanh, cảnh vật tối đi, đom đóm. */
@@ -337,6 +342,20 @@ const BASE_ARENAS: Readonly<Record<'hau_son' | 'rung_thon' | 'linh_mach' | 'thon
 /** Mọi sân: sân gốc, rồi các bản đổi giờ trong ngày và cách bày vật của chúng. Cột và nhà giữ nguyên vì đã dựng sẵn trong hình. */
 export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
   ...BASE_ARENAS,
+  /** Tâm Hải: thức hải của nhân vật, nơi đánh Tâm ma. Đài tròn trống trải giữa mặt nước đen, không vật cản. Hình ở mindSeaModel.ts. */
+  tam_hai: {
+    halfSize: MIND_SEA.radius,
+    isRound: true,
+    scene: 'mindSea',
+    medallionRadius: 3.2,
+    pillars: [],
+    buildings: [],
+    model: '',
+    skyColor: 0x140d2c,
+    sun: { color: 0xcabfff, intensity: 2.4, from: [-5, 10, 5.5] },
+    ambient: { sky: 0xb4a8ee, ground: 0x3a2c5c, intensity: 1.7 },
+    motes: { color: 0xc3a4ff, count: 110, size: 0.3 },
+  },
   /** Sơn môn lúc chiều tối: nắng cam, đồ bị xô dồn thành vòng như một sàn đấu, nhiều thùng dầu hơn. */
   son_mon_chieu: {
     ...BASE_ARENAS.son_mon,

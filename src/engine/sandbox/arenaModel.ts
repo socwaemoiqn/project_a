@@ -60,6 +60,11 @@ export interface ArenaModel {
   gate: THREE.Object3D | null;
   /** Đổi giữa ban đêm và ban ngày (null). Chỉ đổi số và màu, không compile lại shader. */
   setNight: (night: NightDefinition | null) => void;
+  /** Sân vẽ bằng code: hình tự chuyển động, nổi giận 0..1, bật tắt bóng soi, và phần tài nguyên `disposeObject` không thấy. */
+  update?: (dt: number) => void;
+  setRage?: (strength: number) => void;
+  setReflection?: (isOn: boolean) => void;
+  dispose?: () => void;
 }
 
 async function loadTexture(path: string): Promise<THREE.Texture> {

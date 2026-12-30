@@ -2,7 +2,7 @@
 
 Viết ngày 2026-12-26 theo yêu cầu của người dùng: có kịch bản và sân riêng cho Thanh Mộc Giao Long, và mỗi chương có rất nhiều trận đấu.
 
-> **Người dùng duyệt ngày 2026-12-26, chưa viết code.** Phim giới thiệu boss có kịch bản riêng và vẫn cần duyệt trước khi làm hình. Con số chốt lại sau khi đo bằng máy chơi thử. Chi tiết về rồng là của riêng game, không lấy từ truyện.
+> **Người dùng duyệt ngày 2026-12-26. Đủ 8 ải đã vào game.** Phim giới thiệu boss có kịch bản riêng và vẫn cần duyệt trước khi làm hình. Con số chốt lại sau khi đo bằng máy chơi thử. Chi tiết về rồng là của riêng game, không lấy từ truyện.
 
 ## Danh sách ải của Chương 1
 
@@ -18,10 +18,10 @@ Tám ải dùng bốn sân, để có nhiều trận mà không phải dựng t�
 | 4 | Ngoại môn dậy sóng | Sơn môn, chiều tối | 5 | **Boss Triệu Khôi** | Đã có (0.145.0), hình từ 0.145.1, giọng phim tạm bằng edge-tts |
 | 5 | Lối vào hậu sơn | Hậu sơn, ban đêm | 5 | Tinh anh Thạch Ma Vương | Đã có (0.144.0) |
 | 6 | Hậu sơn | Hậu sơn | 8 | Cửu U Yêu Vương | Đã có |
-| 7 | Khe Linh Mạch | Cổ Đàm, nước còn lặng | 5 | Tinh anh U Hồn Vương | Đã có (0.144.0) |
-| 8 | **Linh Mạch Cổ Đàm** | Cổ Đàm, giông tới | 6 | **Thanh Mộc Giao Long** | Đã có |
+| 7 | Khe Linh Mạch | Cổ Đàm, nước còn lặng | 8 | Tinh anh U Hồn Vương | Đã có (0.144.0) |
+| 8 | **Linh Mạch Cổ Đàm** | Cổ Đàm, giông tới | 8 | **Thanh Mộc Giao Long** | Đã có |
 
-- Ải 2, 5, 7 là **trận ngắn**: hết 5 phút thì tinh anh cuối ra, hạ nó là thắng. Không có boss nên không cần phim (`finale` trong `STAGES`).
+- Ải 2, 5, 7 là **trận ngắn** (ải 2, 5 dài 5 phút, ải 7 dài 8 phút): hết giờ thì tinh anh cuối ra, hạ nó là thắng. Không có boss nên không cần phim (`finale` trong `STAGES`).
 - Thứ tự mở: Rừng gần thôn, Đường núi, Lối vào hậu sơn, Hậu sơn, Khe Linh Mạch, Cổ Đàm. Ô lưu cũ đã mở Hậu sơn hoặc Cổ Đàm thì vẫn mở.
 - Các chương sau theo cùng khuôn: 8 đến 10 ải, 3 đến 4 sân, 2 đến 3 boss, còn lại là trận ngắn.
 - Thứ tự làm: ải 8 trước, rồi 2, 5, 7 vì không cần hình mới, cuối cùng là 3 và 4.

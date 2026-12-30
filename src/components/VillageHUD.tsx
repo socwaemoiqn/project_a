@@ -110,7 +110,7 @@ export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
       {dialog === 'bag' && <InventoryDialog bus={bus} strings={strings} save={slot} onClose={close} />}
       {dialog === 'shop' && <ShopDialog bus={bus} strings={strings} save={slot} onClose={close} />}
       {dialog === 'seclusion' && (
-        <SeclusionDialog bus={bus} strings={strings} save={slot} onClose={close} />
+        <SeclusionDialog bus={bus} strings={strings} save={slot} kit={kit} onClose={close} />
       )}
       {reached && <BreakthroughDone strings={strings} {...reached} onClose={() => setReached(null)} />}
       {dialog === 'stages' && kit && (

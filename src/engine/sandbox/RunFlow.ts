@@ -678,6 +678,15 @@ export class RunFlow {
     if (this.currentPhase === 'MENU' && this.context.saves.selectSlot(slot)) this.openSlot();
   }
 
+  /** Chép nội dung của file lưu vào một ô, chỉ ở màn hình bắt đầu. */
+  importSlot(slot: number, text: string): boolean {
+    const { saves } = this.context;
+    if (this.currentPhase !== 'MENU' || !saves.importSlot(slot, text)) return false;
+    if (slot === saves.activeSlot) this.openSlot();
+    else this.emitSave();
+    return true;
+  }
+
   deleteSlot(slot: number): void {
     const { saves } = this.context;
     if (this.currentPhase !== 'MENU') return;

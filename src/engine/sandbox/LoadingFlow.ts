@@ -1,6 +1,6 @@
 /**
  * @file Luồng tải lúc mở game và lúc vào map hoặc vào thôn: chờ ảnh chung, chờ sân, làm nóng shader rồi mới cho vào ván. Báo tiến độ thật qua
- * `load:change` cho `LoadingScreen`, xử lý tải hỏng (`retry`, `skip`). Trận Tâm ma mượn sân ghi ở tamMa.ts. `SandboxEngine` gọi `update` mỗi frame; việc tải do `LoadTracker` và `ArenaBuilder` làm.
+ * `load:change` cho `LoadingScreen`, xử lý tải hỏng (`retry`, `skip`). Trận Tâm ma dùng sân ghi ở tamMa.ts. `SandboxEngine` gọi `update` mỗi frame; việc tải do `LoadTracker` và `ArenaBuilder` làm.
  */
 import type { ArenaDefinition } from '../../data/arenas';
 import { ARENAS } from '../../data/arenas';

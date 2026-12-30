@@ -69,6 +69,8 @@ export class Enemy implements CombatTarget, Poolable {
   crowding = 0;
   /** Nhân với tốc độ đi, không tính đòn lao. `SpawnSystem` ghi mỗi frame theo `HordeCondition` và `afflictions`. */
   pace = 1;
+  /** Nhân thêm vào tốc độ chạy, đứng riêng vì `pace` bị ghi lại mỗi bước. Mưa của Tâm ma dùng. */
+  haste = 1;
   /** Hiệu ứng bất lợi đang dính. */
   readonly afflictions = new Afflictions();
 
@@ -231,7 +233,7 @@ export class Enemy implements CombatTarget, Poolable {
   }
   /** Tốc độ đi hiện tại, đã nhân mọi hệ số. */
   get travelSpeed(): number {
-    return this.moveSpeed * this.pace * this.phaseSpeed;
+    return this.moveSpeed * this.pace * this.haste * this.phaseSpeed;
   }
   /** Hệ số tốc độ di chuyển của giai đoạn. `stride` bỏ qua lúc đang ra đòn, vì đường bay của rồng dùng tốc độ này cả trong đòn. */
   private get phaseSpeed(): number {
@@ -343,6 +345,7 @@ export class Enemy implements CombatTarget, Poolable {
     this.pendingFrenzy = null;
     this.isFrenzied = false;
     this.pace = 1;
+    this.haste = 1;
     this.afflictions.clear();
     this.rootTime = this.rootRest = 0;
     this.frozenTime = this.stunTime = this.attackCooldown = this.flashTime = this.flashWait = this.lungeTime = this.healthBarTime = 0;
@@ -621,7 +624,7 @@ export class Enemy implements CombatTarget, Poolable {
 
     let speed = 0;
     if (canMove && distance > reach) {
-      speed = this.moveSpeed * this.pace * (this.isInside ? 1 : HORDE.approachBoost);
+      speed = this.moveSpeed * this.pace * this.haste * (this.isInside ? 1 : HORDE.approachBoost);
       speed *= this.phaseSpeed;
       speed *= 1 - HORDE.queueSlowdown * this.crowding;
     }
@@ -648,7 +651,7 @@ export class Enemy implements CombatTarget, Poolable {
     const tangentZ = normalX / length;
     const along = tangentX * this.velocity.x + tangentZ * this.velocity.y;
     // Đang trượt rõ về một phía thì giữ phía đó; đâm thẳng vào cột thì theo hướng lách đã chọn.
-    const speed = this.moveSpeed * this.pace * (this.isInside ? 1 : HORDE.approachBoost);
+    const speed = this.moveSpeed * this.pace * this.haste * (this.isInside ? 1 : HORDE.approachBoost);
     const threshold = this.isInside ? 0.3 : this.sinceDetour < DETOUR.memory ? DETOUR.change : DETOUR.choose;
     if (Math.abs(along) > speed * threshold) this.detour = along > 0 ? 1 : -1;
     this.sinceDetour = 0;

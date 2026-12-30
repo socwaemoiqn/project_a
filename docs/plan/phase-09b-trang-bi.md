@@ -43,32 +43,34 @@ Trị số bộ dưới đây do Claude đề xuất, chưa chốt với ngườ
 | Trần | Theo từng chỉ số, xem mục "Sức mạnh trang bị" bên dưới. `npm run check:gear` kiểm |
 | Đồ rơi | Boss và tinh anh cuối chắc chắn một món, tinh anh 10%. Phàm/Linh/Địa/Thiên: Thường 70/25/5/0, Khó 50/35/13/2, Hiểm 30/40/24/6. 20 boss Khó, Hiểm liền không ra Địa trở lên thì món kế là Địa. Ưu tiên món chưa có. Dùng Thiên Nghịch Châu thì tỉ lệ giảm. Thua vẫn giữ; Debug, Luyện tập không rơi |
 | Túi | 60 món; xem, so, mặc, tháo, khoá, bán từng món. Đầy thì đổi ở bảng tổng kết, rời bảng thì tự bán |
-| Chưa làm | Đổi hình nhân vật, kiếm cho sẵn kỹ năng, lực chiến, đo cân bằng, bán hàng loạt |
-| Hình | Đang là hình vẽ tạm bằng SVG; lời nhắc vẽ ảnh ở `.prompt/create-gear-icons.md` |
+| Chưa làm | Đổi hình nhân vật, kiếm cho sẵn kỹ năng, bán hàng loạt, đo cân bằng bậc Khó và Hiểm |
+| Hình | Icon tranh từ 0.166.0; lời nhắc vẽ ở `.prompt/create-gear-icons.md` |
 
 ## Checklist theo thứ tự
 
+Đánh dấu lại ngày 2026-12-30 theo mục "Đã chốt": sáu ô thay cho ba ô.
+
 ### 1. Trang bị
-- [ ] Ba ô để bắt đầu: pháp kiếm, đạo bào, ngọc bội.
-- [ ] Bốn phẩm chất, có số dòng thuộc tính tăng dần. Dòng thuộc tính bốc ngẫu nhiên trong khoảng cho trước, và món tốt nhất của cả ba ô không vượt phần trang bị trong trần sức mạnh của Phase 9A.
-- [ ] Mỗi món lưu mã mẫu, phẩm chất, cấp cường hoá và các dòng đã bốc. Cấp cường hoá luôn là 0 cho tới Phase 13, lưu sẵn để khỏi phải nâng cấp bản lưu.
-- [ ] Công thức giá bán tính từ phẩm chất và chỉ số, nằm một chỗ trong dữ liệu. Phase 11 tính giá mua từ chính công thức này.
-- [ ] Chỉ số mới làm dòng thuộc tính: sát thương theo loại đòn, linh lực tối đa, thời gian đỡ hoàn hảo, theo [chi-so-nhan-vat.md](chi-so-nhan-vat.md).
+- [x] Sáu ô trang bị (thay cho ba ô dự tính ban đầu).
+- [x] Bốn phẩm chất, có số dòng thuộc tính tăng dần. Dòng thuộc tính bốc ngẫu nhiên trong khoảng cho trước, và món tốt nhất của cả ba ô không vượt phần trang bị trong trần sức mạnh của Phase 9A.
+- [x] Mỗi món lưu mã mẫu, phẩm chất, cấp cường hoá và các dòng đã bốc. Cấp cường hoá luôn là 0 cho tới Phase 13, lưu sẵn để khỏi phải nâng cấp bản lưu.
+- [x] Công thức giá bán tính từ phẩm chất và chỉ số, nằm một chỗ trong dữ liệu. Phase 11 tính giá mua từ chính công thức này.
+- [ ] Chỉ số mới làm dòng thuộc tính: sát thương theo loại đòn, linh lực tối đa, thời gian đỡ hoàn hảo, theo [chi-so-nhan-vat.md](chi-so-nhan-vat.md). Chưa làm.
 
 ### 2. Túi trữ vật
 - [ ] Màn hình dạng danh sách dùng chung, theo thiết kế ở dưới.
-- [ ] Túi trữ vật: xem, so với món đang mặc, mặc, khoá, bán hàng loạt. Có giới hạn số món. Bán đi qua cửa giao dịch của Phase 9A.
+- [ ] Túi trữ vật: xem, so với món đang mặc, mặc, khoá, bán hàng loạt. Có giới hạn số món. Bán đi qua cửa giao dịch của Phase 9A. Đã có đủ trừ bán hàng loạt.
 
 ### 3. Đồ rơi
-- [ ] Bộ bốc thưởng dùng chung, theo thiết kế ở dưới.
-- [ ] Bảng rơi khai báo theo map: boss chắc chắn rơi một món, tinh anh có tỉ lệ.
-- [ ] Đồ nhặt trong ván được giữ kể cả khi thua.
-- [ ] Bảng tổng kết hiện đồ nhận được. Màn hình thông tin map hiện danh sách đồ có thể rơi.
+- [x] Bộ bốc thưởng dùng chung, theo thiết kế ở dưới.
+- [x] Bảng rơi khai báo theo map: boss chắc chắn rơi một món, tinh anh có tỉ lệ.
+- [x] Đồ nhặt trong ván được giữ kể cả khi thua.
+- [x] Bảng tổng kết hiện đồ nhận được. Màn hình thông tin map hiện danh sách đồ có thể rơi.
 
 ### 4. Lực chiến
-- [ ] Công thức một con số từ chỉ số cuối cùng, chỉ để so sánh và không tham gia tính sát thương.
-- [ ] Mức đề xuất của mỗi map lấy từ kết quả máy chơi thử, không đoán.
-- [ ] Màn hình chọn map đổi màu khi người chơi yếu hơn mức đề xuất.
+- [x] Công thức một con số từ chỉ số cuối cùng, chỉ để so sánh và không tham gia tính sát thương.
+- [ ] Mức đề xuất của mỗi map lấy từ kết quả máy chơi thử, không đoán. Mới đo bậc Thường, Khó và Hiểm suy theo hệ số.
+- [x] Màn hình chọn map đổi màu khi người chơi yếu hơn mức đề xuất.
 
 ### 5. Cân bằng
 - [ ] Máy chơi thử nhận thêm bộ trang bị giả lập, bên cạnh cảnh giới giả lập của Phase 9A.

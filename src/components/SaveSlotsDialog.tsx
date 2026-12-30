@@ -1,8 +1,9 @@
 /**
  * @file Hộp thoại đổi hoặc xoá ô lưu, có hỏi lại trước khi xoá.
- * Mở từ `MenuScreens`. Gửi `cmd:slot` và `cmd:slot-delete`; việc đọc ghi do `SaveStore` của engine lo.
+ * Mỗi ô còn xuất ra file được và nhập lại từ file (hỏi lại trước khi ghi đè).
+ * Mở từ `MenuScreens`. Gửi `cmd:slot`, `cmd:slot-delete`, `cmd:slot-export`, `cmd:slot-import`; việc đọc ghi và mã hoá do engine lo.
  */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Lang, Strings } from '../data/locale';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
@@ -16,6 +17,16 @@ interface SaveSlotsDialogProps {
   onClose: () => void;
 }
 
+/** Tải file xuống máy. */
+function download(name: string, data: Uint8Array<ArrayBuffer>): void {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([data], { type: 'application/octet-stream' }));
+  link.download = name;
+  link.click();
+  // Vài trình duyệt chỉ bắt đầu tải sau khi click xong, nên thu lại địa chỉ trễ một nhịp.
+  window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
 const countWins = ({ records }: SaveData): number =>
   Object.values(records).flatMap((presets) => Object.values(presets)).reduce((sum, { wins }) => sum + wins, 0);
 
@@ -23,9 +34,42 @@ const countWins = ({ records }: SaveData): number =>
 export function SaveSlotsDialog({ bus, strings, lang, save, onClose }: SaveSlotsDialogProps) {
   /** Ô đang chờ xác nhận xoá. */
   const [confirming, setConfirming] = useState<number | null>(null);
+  /** File đã chọn, chờ xác nhận ghi đè. */
+  const [incoming, setIncoming] = useState<{ slot: number; data: ArrayBuffer } | null>(null);
+  const [status, setStatus] = useState('');
+  const picker = useRef<HTMLInputElement>(null);
+  const target = useRef(0);
+
+  useEffect(() => {
+    const subscriptions = [
+      bus.on('slot:file', ({ name, data }) => {
+        download(name, data);
+        setStatus(strings.slotExported.replace('{name}', name));
+      }),
+      bus.on('slot:imported', ({ slot, isDone }) => setStatus(isDone ? strings.slotImported.replace('{slot}', String(slot + 1)) : strings.slotImportFailed)),
+    ];
+    return () => subscriptions.forEach((unsubscribe) => unsubscribe());
+  }, [bus, strings]);
+
+  const pick = async (file: File | undefined): Promise<void> => {
+    if (!file) return;
+    const slot = target.current;
+    const data = await file.arrayBuffer();
+    if (save.slots[slot]) setIncoming({ slot, data });
+    else bus.emit('cmd:slot-import', { slot, data });
+  };
   return (
     <Dialog title={strings.slots} closeLabel={strings.close} onClose={onClose}>
       {!save.isPersistent && <p role="alert">{strings.notPersistent}</p>}
+      <p className="slot-note">{strings.slotFileNote}</p>
+      <input
+        ref={picker} type="file" accept=".tysave" hidden
+        onChange={(event) => {
+          void pick(event.target.files?.[0]);
+          // Để chọn lại đúng file đó vẫn nhận được.
+          event.target.value = '';
+        }}
+      />
       <ul className="slot-list">
         {save.slots.map((data, slot) => {
           const isActive = slot === save.slot;
@@ -53,11 +97,27 @@ export function SaveSlotsDialog({ bus, strings, lang, save, onClose }: SaveSlots
                   </button>
                   <button type="button" autoFocus onClick={() => setConfirming(null)}>{strings.cancel}</button>
                 </div>
+              ) : incoming?.slot === slot ? (
+                <div className="slot-actions">
+                  <button
+                    type="button"
+                    className="danger"
+                    onClick={() => {
+                      bus.emit('cmd:slot-import', incoming);
+                      setIncoming(null);
+                    }}
+                  >
+                    {strings.slotOverwrite.replace('{slot}', String(slot + 1))}
+                  </button>
+                  <button type="button" autoFocus onClick={() => setIncoming(null)}>{strings.cancel}</button>
+                </div>
               ) : (
                 <div className="slot-actions">
                   <button type="button" disabled={isActive} onClick={() => bus.emit('cmd:slot', { slot })}>
                     {isActive ? strings.slotActive : strings.slotUse}
                   </button>
+                  {data && <button type="button" onClick={() => bus.emit('cmd:slot-export', { slot })}>{strings.slotExport}</button>}
+                  <button type="button" onClick={() => { target.current = slot; setStatus(''); picker.current?.click(); }}>{strings.slotImport}</button>
                   {data && <button type="button" onClick={() => setConfirming(slot)}>{strings.slotDelete}</button>}
                 </div>
               )}
@@ -65,6 +125,7 @@ export function SaveSlotsDialog({ bus, strings, lang, save, onClose }: SaveSlots
           );
         })}
       </ul>
+      <p className="slot-note" role="status">{status}</p>
     </Dialog>
   );
 }

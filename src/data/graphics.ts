@@ -1,6 +1,6 @@
 /**
  * @file Đồ hoạ: hai mức Cao và Cân bằng (`GRAPHICS`), tone mapping của cảnh (`TONE`), quầng sáng (`BLOOM`) và phản chiếu môi trường (`ENVIRONMENT`).
- * `GraphicsPipeline` dùng khi vẽ, `CameraRig` lấy cỡ bản đồ bóng, `arenaModel` lấy độ nhám và phản chiếu. Người chơi đổi mức trong `SettingsDialog`.
+ * Mức Cao có thêm bóng soi ở sân Tâm Hải. `GraphicsPipeline` dùng khi vẽ, `CameraRig` lấy cỡ bản đồ bóng, `arenaModel` lấy độ nhám và phản chiếu. Người chơi đổi mức trong `SettingsDialog`.
  */
 export const GRAPHICS_IDS = ['high', 'balanced'] as const;
 export type GraphicsId = (typeof GRAPHICS_IDS)[number];
@@ -14,11 +14,13 @@ export interface GraphicsQuality {
   hasBloom: boolean;
   /** Số đèn thật quanh người chơi ở sân có đèn lồng. */
   lamps: number;
+  /** Bóng soi trên sàn của sân Tâm Hải, tốn thêm một lần vẽ. */
+  hasReflection: boolean;
 }
 
 export const GRAPHICS: Readonly<Record<GraphicsId, GraphicsQuality>> = {
-  high: { shadowMap: 2048, pixelRatio: 2, hasBloom: true, lamps: 4 },
-  balanced: { shadowMap: 1024, pixelRatio: 1.5, hasBloom: false, lamps: 2 },
+  high: { shadowMap: 2048, pixelRatio: 2, hasBloom: true, lamps: 4, hasReflection: true },
+  balanced: { shadowMap: 1024, pixelRatio: 1.5, hasBloom: false, lamps: 2, hasReflection: false },
 };
 
 /** Chỉ áp dụng cho sân và cảnh vật. Nhân vật, quái và chiêu giữ nguyên màu gốc. */

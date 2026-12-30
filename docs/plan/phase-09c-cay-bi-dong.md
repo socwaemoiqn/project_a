@@ -34,6 +34,8 @@ Chỉ làm cây Thể Tu, cấp Vương Thể. Thay cho phần "Ba cây" và "S�
 
 ## Checklist theo thứ tự
 
+Tình trạng ngày 2026-12-30: đợt 1 (Thể Tu) xong ở 0.171.0 tới 0.174.0, gồm dữ liệu, điểm, tẩy điểm, màn hình, hào quang. Các ô dưới đây tính cho đủ ba cây nên vẫn để trống.
+
 ### 1. Dữ liệu và luật của cây
 - [ ] Khai báo ba cây trong một file JSON có khuôn, đi qua `loadData`. Mỗi nút có mã ổn định, giá điểm, nút cần có trước và danh sách tác dụng.
 - [ ] Kiểm tra lúc nạp: mọi nút đều tới được từ gốc, không có vòng lặp, không trỏ tới nút không tồn tại.

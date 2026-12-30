@@ -10,7 +10,7 @@ import type { Strings } from '../data/locale';
 import { REGION_IDS, stagesIn, type RegionId } from '../data/regions';
 import { MAX_STARS, STAGES, type StageId } from '../data/stages';
 import { SKILL_IDS } from '../data/skills';
-import { championsOf, isTierOpen, STAGE_TIERS, type StageTier } from '../data/tiers';
+import { championsOf, isTierOpen, minutesOf, STAGE_TIERS, type StageTier } from '../data/tiers';
 import { STAGE_UNLOCKS, type CollectibleId } from '../data/unlocks';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { RecordKind, RunRecord, SaveData } from '../engine/core/SaveStore';
@@ -134,7 +134,7 @@ export function StageDialog({ bus, strings, stage, kit, save, onStart, onClose }
               {shown ? (
                 <>
                   <StageInfo key={shown} bus={bus} stage={shown} tier={tierOf(shown)} strings={strings} kit={kit} save={save} />
-                  {!STAGES[shown].isPractice && open.includes(shown) && <TierPicker strings={strings} tier={tierOf(shown)} isOpen={isTierOf(shown)} onPick={setPicked} />}
+                  {!STAGES[shown].isPractice && open.includes(shown) && <TierPicker stage={shown} strings={strings} tier={tierOf(shown)} isOpen={isTierOf(shown)} onPick={setPicked} />}
                   <LoadoutButton kit={kit} isPractice={STAGES[shown].isPractice === true} strings={strings} nudge={STAGES[shown].isPractice ? null : nudge} onOpen={() => setChoosing(fresh)} />
                   <StartButton strings={strings} stage={shown} isOpen={open.includes(shown)} shortage={shortageIn(shown)} onStart={enter} />
                 </>
@@ -238,7 +238,7 @@ function StageInfo({ bus, stage, tier, strings, kit: { stages: open, unlocked },
   const power = values && combatPower(values, save ? setTiers(save.gear) : undefined);
   const advised = advisedPower(stage, tier);
 
-  const { durationMinutes, isPractice, difficulty } = STAGES[stage];
+  const { isPractice, difficulty } = STAGES[stage];
   const champions = championsOf(STAGES[stage], tier);
   const foes = listFoes(stage, strings);
   const boss = foes[foes.length - 1];
@@ -270,7 +270,7 @@ function StageInfo({ bus, stage, tier, strings, kit: { stages: open, unlocked },
         <p className="stage-lore">{strings.stageLines[stage]}</p>
       </div>
       <dl className="stage-facts">
-        <div><dt>{strings.duration}</dt><dd>{formatTime(durationMinutes * 60)}</dd></div>
+        <div><dt>{strings.duration}</dt><dd>{formatTime(minutesOf(STAGES[stage], tier) * 60)}</dd></div>
         <div><dt>{strings.difficulty}</dt><dd aria-label={`${difficulty}/${MAX_DIFFICULTY}`}>{'◆'.repeat(difficulty)}{'◇'.repeat(MAX_DIFFICULTY - difficulty)}</dd></div>
         {advised !== undefined && (
           <div className="stage-power" data-rating={power === null ? undefined : powerRating(power, advised)}>

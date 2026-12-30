@@ -28,6 +28,8 @@ interface LoadoutDialogProps {
   initialFocus: LoadoutFocus;
   /** Kỹ năng vừa mở mà người chơi chưa xem, để gắn nhãn. */
   fresh?: readonly CollectibleId[];
+  /** Chỉ chọn hai chiêu E và R, cho trận Tâm ma không dùng kỹ năng thường. */
+  isSpecialOnly?: boolean;
   onClose: () => void;
 }
 
@@ -45,12 +47,12 @@ export const fillShortage = (text: string, { count, need }: { count: number; nee
 export const SLOT_LABELS = ['E', 'R'] as const;
 const PANEL_ID = 'loadout-skills';
 
-export function LoadoutDialog({ bus, strings, kit, isPractice, initialFocus, fresh = [], onClose }: LoadoutDialogProps) {
+export function LoadoutDialog({ bus, strings, kit, isPractice, initialFocus, fresh = [], isSpecialOnly = false, onClose }: LoadoutDialogProps) {
   const { loadout, skills } = isPractice ? kit.practice : kit;
   const bagSize = isPractice ? SKILL_IDS.length : kit.slots;
   const slotLevels = isPractice ? PRACTICE_SLOT_LEVELS : SPECIAL_SLOT_LEVELS;
   const isUnlocked = (id: CollectibleId): boolean => isPractice || kit.unlocked.includes(id);
-  const [tab, setTab] = useState<'bag' | 'special'>(initialFocus === 'bag' ? 'bag' : 'special');
+  const [tab, setTab] = useState<'bag' | 'special'>(initialFocus === 'bag' && !isSpecialOnly ? 'bag' : 'special');
   /** Ô sẽ nhận chiêu được bấm ở tab kỹ năng đặc biệt. */
   const [slot, setSlot] = useState<0 | 1>(initialFocus === 'bag' ? 0 : initialFocus);
   const [selected, setSelected] = useState<CollectibleId>(initialFocus === 'bag' ? skills[0] : loadout[initialFocus]);
@@ -126,6 +128,7 @@ export function LoadoutDialog({ bus, strings, kit, isPractice, initialFocus, fre
             </Tile>
           ))}
         </div>
+        {!isSpecialOnly && (<>
         <div className="loadout-tiles" role="group" aria-label={strings.skillSlots}>
           {skills.map((id) => (
             <Tile
@@ -148,17 +151,20 @@ export function LoadoutDialog({ bus, strings, kit, isPractice, initialFocus, fre
           <button type="button" disabled={isFull || spare.length === 0} onClick={() => setSkills([...skills, ...spare])}>{strings.autoFill}</button>
           <button type="button" disabled={skills.length === 1} onClick={() => setSkills([])}>{strings.resetBag}</button>
         </div>
+        </>)}
       </div>
       {shortage && <p className="loadout-need" role="status">{fillShortage(strings.needSkills, shortage)}</p>}
       <div className="loadout-body">
         <section>
-          <Tabs
-            tabs={[{ id: 'bag', label: strings.skillSlots }, { id: 'special', label: strings.statsSpecials }]}
-            active={tab}
-            label={strings.loadout}
-            panelId={PANEL_ID}
-            onChange={openTab}
-          />
+          {!isSpecialOnly && (
+            <Tabs
+              tabs={[{ id: 'bag', label: strings.skillSlots }, { id: 'special', label: strings.statsSpecials }]}
+              active={tab}
+              label={strings.loadout}
+              panelId={PANEL_ID}
+              onChange={openTab}
+            />
+          )}
           <ul key={tab} id={PANEL_ID} className="skill-grid" role="tabpanel" aria-label={hint} onPointerLeave={() => setPreview(null)}>
             {list.map((id, index) => {
               const isLocked = !isUnlocked(id);
@@ -198,7 +204,7 @@ export function LoadoutDialog({ bus, strings, kit, isPractice, initialFocus, fre
           id={shown}
           strings={strings}
           isLocked={!isUnlocked(shown)}
-          note={shownSlot >= 0 ? `${strings.key} ${SLOT_LABELS[shownSlot]}${slotLevels[shownSlot] > 1 ? ` · ${strings.unlocksAt} ${slotLevels[shownSlot]}` : ''}` : undefined}
+          note={shownSlot >= 0 ? `${strings.key} ${SLOT_LABELS[shownSlot]}${!isSpecialOnly && slotLevels[shownSlot] > 1 ? ` · ${strings.unlocksAt} ${slotLevels[shownSlot]}` : ''}` : undefined}
           partners={isSpecial(shown) ? [] : partnersOf(shown, skills)}
           action={actionOf(shown)}
         />

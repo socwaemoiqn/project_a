@@ -8,8 +8,8 @@ import type { BossId } from './enemies';
 
 export const TAM_MA = {
   boss: 'tam_ma',
-  /** Bản thử mượn sân Hậu sơn, chưa có sân riêng. */
-  arena: 'hau_son',
+  /** Tâm Hải, sân riêng của trận này. */
+  arena: 'tam_hai',
   /** Chỉ số lấy thẳng từ enemies.json, không theo đường cong độ khó của màn. */
   scale: { hp: 1, damage: 1, speed: 1 },
 } as const satisfies { boss: BossId; arena: ArenaId; scale: { hp: number; damage: number; speed: number } };
@@ -26,7 +26,14 @@ export const MIMIC = {
     snare: { windup: 0.9, damage: 9, scale: 1 },
     drop: { windup: 1, damage: 16, scale: 0.65 },
     gather: { windup: 0.6, damage: 14, scale: 1 },
+    /** Giáng Long Chưởng bay thẳng, không xoay quanh người; mỗi lần tung trúng nhiều nhất một lần. */
+    dragon: { windup: 1, damage: 18, scale: 1 },
   },
+  /**
+   * Hoán Vũ của Tâm ma: không gây sát thương và không làm người chơi chậm, chỉ cho Tâm ma chạy nhanh thêm (nhân `haste`).
+   * Cơn đầu tới sau `first` giây, `cooldown` tính từ lúc mưa tạnh.
+   */
+  rain: { first: 10, duration: 8, cooldown: 25, haste: 1.3 },
   knockback: 4,
   /** Nghỉ sau một chiêu mượn. */
   cooldown: 1,
@@ -53,8 +60,8 @@ export const bestTamMaGrade = (old: TamMaGrade | null, next: TamMaGrade): TamMaG
 
 /** Trúng tối đa `maxHits` lần thì được phẩm đó, xét từ cao xuống. Quá mốc cuối là Phàm. Mốc dự kiến, chốt sau khi người dùng chơi thử. */
 const GRADES: readonly { grade: TamMaGrade; maxHits: number }[] = [
-  { grade: 'thien', maxHits: 2 },
-  { grade: 'dia', maxHits: 5 },
+  { grade: 'thien', maxHits: 5 },
+  { grade: 'dia', maxHits: 7 },
   { grade: 'nhan', maxHits: 10 },
 ];
 

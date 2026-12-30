@@ -189,6 +189,10 @@ export interface EngineEvents {
   /** `slot` là ô đang dùng, đếm từ 0. Ô trống là null. `isPersistent` bằng false là trình duyệt không cho lưu. */
   'save:change': { slot: number; slots: readonly (SaveData | null)[]; isPersistent: boolean };
   'timescale:change': { value: number };
+  /** File lưu đã mã hoá xong, UI tải xuống cho người chơi. */
+  'slot:file': { slot: number; name: string; data: Uint8Array<ArrayBuffer> };
+  /** Kết quả nhập file vào một ô. */
+  'slot:imported': { slot: number; isDone: boolean };
   /** Vừa nhặt được một món trang bị. */
   'gear:drop': { item: GearDrop };
   /** Vừa dọn túi: món tự ghép ra và tiền ghép, số món chờ đã bán và tiền thu, số món Địa, Thiên còn chờ, số món trong túi nếu gần đầy (0 là chưa). */
@@ -348,6 +352,10 @@ export interface EngineEvents {
   'cmd:slot': { slot: number };
   /** Xoá hẳn một ô lưu, không hoàn tác được. Chỉ có tác dụng ở màn hình bắt đầu. */
   'cmd:slot-delete': { slot: number };
+  /** Xin file lưu của một ô, trả lời bằng `slot:file`. */
+  'cmd:slot-export': { slot: number };
+  /** Ghi đè một ô bằng nội dung file. Chỉ có tác dụng ở màn hình bắt đầu. */
+  'cmd:slot-import': { slot: number; data: ArrayBuffer };
   'cmd:timescale': { value: number };
   /** Chỉ cần gửi phần muốn đổi. */
   'cmd:dummy': { isActive?: boolean; isAttackEnabled?: boolean };

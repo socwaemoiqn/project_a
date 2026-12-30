@@ -97,7 +97,7 @@ export interface Strings {
   };
   rite: {
     title: string; text: string; current: string; required: string; requiredValue: string; need: string; ready: string;
-    notYet: string; start: string; running: string; skip: string;
+    notYet: string; start: string; running: string; skip: string; pickSpecials: string;
   };
   /** Trang bị: tên ô, phẩm, bộ, tên riêng của từng món và chữ của Túi đồ. */
   gear: {
@@ -625,6 +625,13 @@ export interface Strings {
   slotUse: string;
   slotDelete: string;
   slotConfirm: string;
+  slotExport: string;
+  slotImport: string;
+  slotOverwrite: string;
+  slotFileNote: string;
+  slotExported: string;
+  slotImported: string;
+  slotImportFailed: string;
   cancel: string;
   /** Theo sau là ngày. */
   lastPlayed: string;
@@ -706,7 +713,7 @@ const vi: Strings = {
   rite: {
     title: 'Độ kiếp', text: 'Ngưng Khí viên mãn thì dẫn được thiên lôi. Vượt qua rồi còn phải thắng cái bóng trong lòng.',
     current: 'Cảnh giới', required: 'Cần đạt', requiredValue: 'Tầng 9 · Hậu kì', need: 'Còn {left} lần tu luyện nữa.', ready: 'Đã đủ cảnh giới.',
-    notYet: 'Chưa đủ cảnh giới', start: 'Độ kiếp', running: 'Thiên lôi giáng xuống...', skip: 'Bỏ qua',
+    notYet: 'Chưa đủ cảnh giới', start: 'Độ kiếp', running: 'Thiên lôi giáng xuống...', skip: 'Bỏ qua', pickSpecials: 'Chọn chiêu mang vào trận',
   },
   characterInfo: 'Nhân vật',
   stones: 'Linh Thạch',
@@ -730,8 +737,8 @@ const vi: Strings = {
     tab: 'Trang bị', bare: 'Còn trống', totals: 'Chỉ số từ trang bị', noTotals: 'Chưa mặc món nào.', capped: 'đã đạt trần', rolled: '{points}/{max} điểm', points: '{points} điểm',
     setProgress: 'Kích hoạt bộ',
     setBonus: {
-      fire: ['(2) Sát thương hệ Hỏa +6%', '(4) Quái đang cháy chết thì nổ lan'],
-      water: ['(2) Hồi linh lực +6%', '(4) Đỡ hoàn hảo đóng băng quái xung quanh'],
+      fire: ['(2) Sát thương hệ Hỏa +10%', '(4) Quái đang cháy chết thì nổ lan'],
+      water: ['(2) Hồi linh lực +10%', '(4) Đỡ hoàn hảo đóng băng quái xung quanh'],
     }, noneForSlot: 'Chưa có {slot} nào. Boss và tinh anh sẽ rơi.',
     fuse: 'Ghép {have}/{count} · {cost} Linh Thạch', fuseAsk: 'Ghép ba món này với {cost} Linh Thạch thành một món {grade}? Ba món sẽ mất, dòng chỉ số bốc lại; khác bộ thì bộ bốc ngẫu nhiên.', fuseYes: 'Ghép', fuseNo: 'Thôi',
     power: 'Lực chiến', advised: 'Sức so với ải', ratings: { easy: 'Dễ', fit: 'Vừa sức', hard: 'Khó' }, yours: 'bạn {power}', drops: 'Trang bị có thể rơi', dropsBoss: 'Boss rơi 1 món, tinh anh {chance}%. Trỏ vào để xem 12 món.', dropsFinale: 'Tinh anh cuối rơi 1 món, tinh anh khác {chance}%. Trỏ vào để xem 12 món.',
@@ -843,7 +850,7 @@ const vi: Strings = {
     normalEffects: 'Độ khó gốc của ải.', effects: 'Máu, sát thương quái ×{power} · tốc chạy +{speed}% · Linh Thạch ×{stones} · tinh anh +{champions} · XP +{xp}% · trần cấp +{levels}', decimal: ',',
     locked: { normal: '', hard: 'Thắng ải ở bậc Thường để mở', perilous: 'Thắng ải ở bậc Khó để mở' },
     recordsNote: 'Kỷ lục và thưởng thắng lần đầu chỉ tính ở bậc Thường.', opened: 'Đã mở bậc {tier} của ải này',
-    wiki: 'Mỗi ải có ba bậc: Thường, Khó (quái máu và sát thương ×1,8, chạy nhanh hơn 5%, Linh Thạch ×1,25, thêm 1 tinh anh, XP +15%, trần cấp +3) và Hiểm (×2,5, chạy nhanh hơn 10%, Linh Thạch ×1,5, thêm 2 tinh anh, XP +30%, trần cấp +5). Thắng Thường thì mở Khó của ải đó, thắng Khó thì mở Hiểm. Mỗi bậc có ba sao riêng. Cốt truyện chỉ cần bậc Thường.',
+    wiki: 'Mỗi ải có ba bậc: Thường, Khó (quái máu và sát thương ×1,8, chạy nhanh hơn 5%, Linh Thạch ×1,25, thêm 1 tinh anh, XP +15%, trần cấp +3) và Hiểm (×2,5, chạy nhanh hơn 10%, Linh Thạch ×1,5, thêm 2 tinh anh, XP +30%, trần cấp +5). Thắng Thường thì mở Khó của ải đó, thắng Khó thì mở Hiểm. Riêng các ải 5 phút thì Khó đánh 6 phút (trần cấp 18), Hiểm đánh 7 phút (trần cấp 21). Mỗi bậc có ba sao riêng. Cốt truyện chỉ cần bậc Thường.',
   },
   loot: 'Chiến lợi phẩm', achievements: 'Thành tựu & Mở khóa', stonesHow: 'Dùng để tu luyện và mua đồ ở Thương Các.',
   pearl: {
@@ -926,7 +933,7 @@ const vi: Strings = {
     },
     yeu_lang_vuong: { name: 'Yêu Lang Vương', title: 'Chúa tể rừng đêm', text: 'Lao và vồ rất nhanh. Mất nửa máu thì toả thêm đạn.', warning: 'Lang Vương Xuất Hiện!', enraged: 'Lang Vương Nổi Giận!' },
     cuu_u_yeu_vuong: { name: 'Cửu U Yêu Vương', title: 'Kẻ phá phong ấn Cửu U', text: 'Lao và toả đạn khắp sân, hai lần tung tuyệt kỹ khi cạn máu.', warning: 'Yêu Vương Giáng Lâm!', enraged: 'Yêu Vương Nổi Giận!', ultimate: 'Cửu U Diệt Thế!' },
-    tam_ma: { name: 'Tâm Ma', title: 'Cái bóng trong lòng', quote: 'Ngươi trốn được trời... trốn được chính mình sao?', text: 'Tung chính chiêu của ngươi. Lao chém, dịch chuyển ra sau lưng mà chém, chém vòng quanh người, kiếm khí hình quạt và nổ dưới chân. Nửa máu thì gọi lôi kiếp, ra đòn dồn dập.', warning: 'Tâm Ma Hiện Thân!', enraged: 'Tâm Ma Cuồng Loạn!' },
+    tam_ma: { name: 'Tâm Ma', title: 'Cái bóng trong lòng', quote: 'Ngươi trốn được trời... trốn được chính mình sao?', text: 'Tung chính chiêu của ngươi. Lao chém, dịch chuyển ra sau lưng mà chém, chém vòng quanh người, kiếm khí hình quạt và nổ dưới chân. Tung chưởng rồng, và gọi mưa để chạy nhanh hơn. Nửa máu thì gọi lôi kiếp, ra đòn dồn dập.', warning: 'Tâm Ma Hiện Thân!', enraged: 'Tâm Ma Cuồng Loạn!' },
     thanh_moc_giao_long: { name: 'Thanh Mộc Giao Long', title: 'Rồng cổ ngủ dưới Linh Mạch', quote: 'Nghìn năm yên giấc... kẻ nào mang mùi máu tới đây?',
       lines: {
         enraged: 'Đau... Yêu khí trong máu ta... Cút ra, hoặc chết cùng ta!',
@@ -1100,7 +1107,7 @@ const vi: Strings = {
       win_hard: 'Thắng một ải bất kỳ ở bậc Khó.',
       win_perilous: 'Thắng một ải bất kỳ ở bậc Hiểm.',
       chapter_stars: 'Đạt 3 sao bậc Thường ở cả 8 ải Chương 1.',
-      tam_ma: 'Thắng Tâm ma lúc độ kiếp mà trúng đòn không quá 5 lần.',
+      tam_ma: 'Thắng Tâm ma lúc độ kiếp mà trúng đòn không quá 7 lần.',
       foundation: 'Đột phá Trúc Cơ ở đài bế quan.',
       co_dam_perilous: 'Thắng Linh Mạch Cổ Đàm ở bậc Hiểm.',
       cuu_u_perilous: 'Hạ Cửu U Yêu Vương ở Hậu sơn, bậc Hiểm.',
@@ -1386,6 +1393,13 @@ const vi: Strings = {
   slotUse: 'Dùng ô này',
   slotDelete: 'Xoá',
   slotConfirm: 'Xoá hẳn',
+  slotExport: 'Xuất file',
+  slotImport: 'Nhập file',
+  slotOverwrite: 'Ghi đè ô {slot}',
+  slotFileNote: 'File lưu chứa một ô (không kèm Cài đặt) và đã được mã hoá.',
+  slotExported: 'Đã xuất file {name}.',
+  slotImported: 'Đã nhập file vào ô {slot}.',
+  slotImportFailed: 'Không đọc được file. File hỏng, bị sửa, hoặc do bản game mới hơn tạo ra.',
   cancel: 'Giữ lại',
   lastPlayed: 'Chơi lần cuối',
   notPersistent: 'Trình duyệt đang chặn việc lưu. Kỷ lục và cài đặt sẽ mất khi đóng trang.',
@@ -1458,7 +1472,7 @@ const en: Strings = {
   rite: {
     title: 'Heavenly Tribulation', text: 'A full Qi Condensation draws the heavenly lightning. Survive it, then defeat the shadow within.',
     current: 'Realm', required: 'Required', requiredValue: 'Layer 9 · Late', need: '{left} more cultivation steps to go.', ready: 'Your realm is sufficient.',
-    notYet: 'Realm too low', start: 'Face the tribulation', running: 'The heavenly lightning falls...', skip: 'Skip',
+    notYet: 'Realm too low', start: 'Face the tribulation', running: 'The heavenly lightning falls...', skip: 'Skip', pickSpecials: 'Choose your arts for the fight',
   },
   characterInfo: 'Character',
   stones: 'Spirit Stones',
@@ -1482,8 +1496,8 @@ const en: Strings = {
     tab: 'Equipment', bare: 'Empty', totals: 'From equipment', noTotals: 'Nothing equipped.', capped: 'at cap', rolled: '{points}/{max} pts', points: '{points} pts',
     setProgress: 'Set bonuses',
     setBonus: {
-      fire: ['(2) Fire damage +6%', '(4) Burning enemies explode on death'],
-      water: ['(2) Spirit regeneration +6%', '(4) Perfect block freezes nearby enemies'],
+      fire: ['(2) Fire damage +10%', '(4) Burning enemies explode on death'],
+      water: ['(2) Spirit regeneration +10%', '(4) Perfect block freezes nearby enemies'],
     }, noneForSlot: 'No {slot} yet. Bosses and champions drop them.',
     fuse: 'Fuse {have}/{count} · {cost} Spirit Stones', fuseAsk: 'Fuse these three with {cost} Spirit Stones into one {grade} item? All three are consumed and the lines are rerolled; with mixed sets the set is random.', fuseYes: 'Fuse', fuseNo: 'Cancel',
     power: 'Power', advised: 'Your strength here', ratings: { easy: 'Easy', fit: 'Fair', hard: 'Tough' }, yours: 'you {power}', drops: 'Possible equipment', dropsBoss: 'The boss drops 1 item, champions {chance}%. Hover to see all 12.', dropsFinale: 'The final champion drops 1 item, others {chance}%. Hover to see all 12.',
@@ -1595,7 +1609,7 @@ const en: Strings = {
     normalEffects: 'The stage as designed.', effects: 'Demon HP, damage ×{power} · speed +{speed}% · Spirit Stones ×{stones} · champions +{champions} · XP +{xp}% · level cap +{levels}', decimal: '.',
     locked: { normal: '', hard: 'Win the stage on Normal to open', perilous: 'Win the stage on Hard to open' },
     recordsNote: 'Records and first-win rewards count on Normal only.', opened: '{tier} is now open for this stage',
-    wiki: 'Every stage has three tiers: Normal, Hard (demon HP and damage ×1.8, 5% faster, Spirit Stones ×1.25, 1 extra champion, +15% XP, level cap +3) and Perilous (×2.5, 10% faster, Spirit Stones ×1.5, 2 extra champions, +30% XP, level cap +5). Winning Normal opens Hard for that stage, winning Hard opens Perilous. Each tier has its own three stars. The story only needs Normal.',
+    wiki: 'Every stage has three tiers: Normal, Hard (demon HP and damage ×1.8, 5% faster, Spirit Stones ×1.25, 1 extra champion, +15% XP, level cap +3) and Perilous (×2.5, 10% faster, Spirit Stones ×1.5, 2 extra champions, +30% XP, level cap +5). Winning Normal opens Hard for that stage, winning Hard opens Perilous. The 5-minute stages last 6 minutes on Hard (level cap 18) and 7 minutes on Perilous (level cap 21). Each tier has its own three stars. The story only needs Normal.',
   },
   loot: 'Loot', achievements: 'Achievements & Unlocks', stonesHow: 'Used to cultivate and to buy goods at the shop.',
   pearl: {
@@ -1678,7 +1692,7 @@ const en: Strings = {
     },
     yeu_lang_vuong: { name: 'Demon Wolf King', title: 'Lord of the Night Woods', text: 'Pounces fast. Adds rings of shots at half health.', warning: 'The Wolf King appears!', enraged: 'The Wolf King is enraged!' },
     cuu_u_yeu_vuong: { name: 'Nine Nether Demon King', title: 'Breaker of the Nether Seal', text: 'Charges and floods the arena with shots. Unleashes an ultimate twice when hurt.', warning: 'The Demon King descends!', enraged: 'The Demon King is enraged!', ultimate: 'Nine Nether Cataclysm!' },
-    tam_ma: { name: 'Inner Demon', title: 'The Shadow Within', quote: 'You may hide from heaven... but from yourself?', text: 'Casts your own skills. Charging slash, a blink behind you, spinning slash, a fan of sword qi and blasts underfoot. Below half health it calls down lightning and strikes faster.', warning: 'The Inner Demon appears!', enraged: 'The Inner Demon rages!' },
+    tam_ma: { name: 'Inner Demon', title: 'The Shadow Within', quote: 'You may hide from heaven... but from yourself?', text: 'Casts your own skills. Charging slash, a blink behind you, spinning slash, a fan of sword qi and blasts underfoot. Sends a dragon palm and calls rain to move faster. Below half health it calls down lightning and strikes faster.', warning: 'The Inner Demon appears!', enraged: 'The Inner Demon rages!' },
     thanh_moc_giao_long: { name: 'Verdant Flood Dragon', title: 'Ancient Sleeper of the Spirit Vein', quote: 'A thousand years of peace... who brings the smell of blood here?',
       lines: {
         enraged: 'It hurts... the demon taint in my blood... Leave, or die with me!',
@@ -1852,7 +1866,7 @@ const en: Strings = {
       win_hard: 'Win any stage on Hard.',
       win_perilous: 'Win any stage on Perilous.',
       chapter_stars: 'Earn 3 stars on Normal in all 8 stages of Chapter 1.',
-      tam_ma: 'Beat your Inner Demon during tribulation, taking no more than 5 hits.',
+      tam_ma: 'Beat your Inner Demon during tribulation, taking no more than 7 hits.',
       foundation: 'Break through to Foundation at the seclusion altar.',
       co_dam_perilous: 'Win the Ancient Spirit Pool on Perilous.',
       cuu_u_perilous: 'Defeat the Nether Demon King at the Back Mountain on Perilous.',
@@ -2138,6 +2152,13 @@ const en: Strings = {
   slotUse: 'Use this slot',
   slotDelete: 'Delete',
   slotConfirm: 'Delete for good',
+  slotExport: 'Export',
+  slotImport: 'Import',
+  slotOverwrite: 'Overwrite slot {slot}',
+  slotFileNote: 'A save file holds one slot (no settings) and is encrypted.',
+  slotExported: 'Exported {name}.',
+  slotImported: 'Imported the file into slot {slot}.',
+  slotImportFailed: 'Could not read the file. It is damaged, edited, or made by a newer version.',
   cancel: 'Keep it',
   lastPlayed: 'Last played',
   notPersistent: 'Your browser is blocking saves. Records and settings will be lost when you close the page.',
