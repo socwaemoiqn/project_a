@@ -104,7 +104,7 @@ export const WITHOUT_AFFLICTION: readonly ElementSource[] = ['freeze', 'rain'];
 export type ReactionId = 'toxicBlast' | 'shatter';
 
 /** Chữ bật lên trên đầu quái: vừa bị đóng băng, hoặc vừa có phản ứng. */
-export type ElementWord = 'frozen' | ReactionId;
+export type ElementWord = 'frozen' | ReactionId | 'dodge';
 
 /** Kết hợp hệ. Phản ứng dùng hết tầng đang có, không để lại hiệu ứng mới và không nổ dây chuyền. */
 export const REACTIONS = {

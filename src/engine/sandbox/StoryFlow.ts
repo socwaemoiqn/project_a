@@ -4,7 +4,7 @@
  */
 import { FILM_FLAGS, PEARL_FILM, STAGE_FILMS } from '../../data/films';
 import { STAGES, type StageId } from '../../data/stages';
-import { DIALOGUES, STAGE_STORY, VILLAGE, type BattleLineId, type Destination, type DialogueId, type NpcId, type StoryFlag } from '../../data/story';
+import { DIALOGUES, STAGE_STORY, VILLAGE, type BattleLineId, type Destination, type DialogueId, type HubId, type NpcId, type StoryFlag } from '../../data/story';
 import type { MilestoneId } from '../../data/unlocks';
 import type { CharacterController } from '../character/CharacterController';
 import type { EngineEvents, EventBus } from '../core/EventBus';
@@ -37,6 +37,8 @@ export class StoryFlow {
   private milestones: readonly MilestoneId[] = [];
   /** Ải đang chờ phim giới thiệu chiếu xong, hoặc thôn đang chờ phim viên châu. */
   private awaited: StageId | 'village' | null = null;
+  /** Đang đứng ở nơi nghỉ nào. */
+  private hub: HubId = 'village';
   /** Ải đang chờ nghe xong đoạn thoại trước trận. */
   private briefed: StageId | null = null;
   /** Đang mở bảng nhân vật hoặc bảng Chọn Ải. */
@@ -102,18 +104,20 @@ export class StoryFlow {
     this.remember('tribulation');
   }
 
-  /** Vào thôn. UI luôn chiếu phim mở đầu trước lần vào đầu tiên, nên phim được tính là đã xem. */
-  enter(): void {
+  /** Vào một nơi nghỉ. UI luôn chiếu phim mở đầu trước lần vào thôn đầu tiên, nên phim được tính là đã xem. */
+  enter(hub: HubId = 'village'): void {
+    this.hub = hub;
+    this.context.scene.setHub(hub);
     this.readSave();
     this.close();
     this.isPanelOpen = false;
     this.isGateBlocked = false;
     // Phim mở đầu chỉ được ghi là đã xem ở đây, nên chưa ghi nghĩa là ô lưu này mới vào thôn lần đầu.
-    const isFirstVisit = !this.flags.has('prologue');
+    const isFirstVisit = hub === 'village' && !this.flags.has('prologue');
     this.remember('prologue');
-    this.context.run.enterVillage(isFirstVisit);
+    this.context.run.enterVillage(isFirstVisit, hub);
     this.report();
-    if (!this.flags.has('forest_won') || this.hasPearl) return;
+    if (hub !== 'village' || !this.flags.has('forest_won') || this.hasPearl) return;
     this.awaited = 'village';
     this.context.input.setEnabled(false);
     this.context.bus.emit('film:change', { id: PEARL_FILM });
@@ -250,6 +254,7 @@ export class StoryFlow {
     this.report();
     const { gate } = VILLAGE;
     const isAtGate = player.position.z <= gate.z && Math.abs(player.position.x - gate.x) <= gate.halfWidth;
+    if (this.hub !== 'village') return;
     // Bị chặn vì thiếu kỹ năng thì phải rời cổng rồi quay lại mới hỏi tiếp, không thì bảng chọn mở lại từng frame.
     if (!isAtGate) this.isGateBlocked = false;
     if (this.isGateClosed || this.isPanelOpen || !isAtGate || this.isGateBlocked) return;
@@ -263,6 +268,7 @@ export class StoryFlow {
 
   /** Đoạn mới cha muốn nói, null là không có. */
   private get news(): DialogueId | null {
+    if (this.hub !== 'village') return null;
     if (!this.flags.has('father_intro')) return 'father_intro';
     if (this.hasNewDefeat) return 'father_lost';
     return this.flags.has('forest_won') && !this.flags.has('father_won') ? 'father_won' : null;
@@ -309,13 +315,13 @@ export class StoryFlow {
   private report(): void {
     const { scene, player, bus } = this.context;
     const { teller } = this;
-    const goal = teller === 'father' ? 'talk' : teller ? 'pearl' : this.isGateClosed ? 'portal' : 'gate';
+    const goal = teller === 'father' ? 'talk' : teller ? 'pearl' : this.hub === 'market' ? 'market' : this.isGateClosed ? 'portal' : 'gate';
     const near = this.talking ? null : scene.nearest(player.position);
     scene.news = teller;
     scene.isGateClosed = this.isGateClosed;
     scene.hasPearl = this.hasPearl;
-    if (this.shown?.goal === goal && this.shown.near === near) return;
-    this.shown = { goal, near };
+    if (this.shown?.hub === this.hub && this.shown.goal === goal && this.shown.near === near) return;
+    this.shown = { hub: this.hub, goal, near };
     bus.emit('village:change', this.shown);
   }
 }

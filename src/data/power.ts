@@ -12,7 +12,9 @@ export const POWER_BASE = 1000;
 export const POWER_UTILITY: Readonly<Partial<Record<StatId, number>>> = { moveSpeed: 0.1, spirit: 0.1, resist: 0.1, recovery: 0.05, regen: 0.05, magnet: 0.02 };
 
 /** Điểm cố định của hiệu ứng kích hoạt bộ không nằm trong chỉ số, theo mốc 2 và 4 món. Mốc 2 Huyền Thủy đã tính qua hồi linh lực. */
-export const POWER_SET: Readonly<Record<GearSetId, Readonly<Record<2 | 4, number>>>> = { fire: { 2: 20, 4: 60 }, water: { 2: 0, 4: 60 } };
+export const POWER_SET: Readonly<Record<GearSetId, Readonly<Record<2 | 4, number>>>> = {
+  fire: { 2: 20, 4: 60 }, water: { 2: 0, 4: 60 }, phoenix: { 2: 0, 4: 80 }, ocean: { 2: 0, 4: 80 },
+};
 /** Tỉ lệ lực chiến trên mức đề xuất: từ `easy` là Dễ, từ `fit` là Vừa sức, thấp hơn là Khó. */
 export const POWER_BANDS = { easy: 1.15, fit: 0.9 } as const;
 export type PowerRating = 'easy' | 'fit' | 'hard';
@@ -26,8 +28,8 @@ export function setPower(tiers: SetTiers): number {
 
 /** Căn của (sức đánh × sức chịu), nhân phần chỉ số phụ, cộng điểm kích hoạt bộ. Hệ số nhân gốc 1, phần trăm gốc 0, như `StatSheet.values`. */
 export function combatPower(values: Readonly<Record<StatId, number>>, tiers?: SetTiers): number {
-  const { damage, finalAmp, critChance, critDamage, cooldown, maxHp, dodge, finalReduce } = values;
-  const offense = (damage * (1 + finalAmp) * (1 + critChance * (critDamage - 1))) / cooldown;
+  const { damage, finalAmp, critChance, critDamage, cooldown, maxHp, dodge, finalReduce, accuracy } = values;
+  const offense = (damage * (1 + finalAmp) * (1 + critChance * (critDamage - 1)) * (1 + accuracy)) / cooldown;
   const defence = maxHp / ((1 - dodge) * (1 - finalReduce));
   let utility = 1;
   for (const [stat, weight] of Object.entries(POWER_UTILITY) as [StatId, number][]) {

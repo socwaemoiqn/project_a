@@ -21,6 +21,19 @@ export class GearAura {
   readonly group = new THREE.Group();
 
   private clock = 0;
+  /** Bong bóng khiên của Thương Hải, rất mờ để không che vùng cảnh báo. */
+  private readonly ward = new THREE.Mesh(
+    new THREE.SphereGeometry(0.85, 24, 16),
+    new THREE.MeshBasicMaterial({ color: GEAR_AURA_RINGS.ocean.bright.color, transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false }),
+  );
+
+  setWard(isOn: boolean): void {
+    if (isOn && !this.ward.parent) {
+      this.ward.position.y = 0.75;
+      this.group.add(this.ward);
+    }
+    this.ward.visible = isOn;
+  }
   private readonly auras: SetAura[] = GEAR_SETS.map((set, index) => {
     const spec = GEAR_AURA_RINGS[set];
     const ring = new FootRing(spec.faint);
@@ -72,6 +85,8 @@ export class GearAura {
       motes.geometry.dispose();
       motes.material.dispose();
     }
+    this.ward.geometry.dispose();
+    this.ward.material.dispose();
     this.group.removeFromParent();
   }
 }

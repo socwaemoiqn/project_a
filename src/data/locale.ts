@@ -61,12 +61,25 @@ export interface Strings {
   /** Tên và câu dẫn của thôn ở màn hình loading. Lời thoại thì ở story.ts. */
   village: { name: string; text: string };
   /** Việc nên làm tiếp khi đang ở thôn. */
-  villageGoals: Record<'talk' | 'pearl' | 'gate' | 'portal', string>;
+  villageGoals: Record<'talk' | 'pearl' | 'gate' | 'portal' | 'market', string>;
+  /** Phường thị, nơi nghỉ của Chương 2. */
+  market: { name: string; text: string };
+  toMarket: string;
+  useBoard: string;
+  /** Bảng treo thưởng. `tasks` chứa `{count}`. */
+  bounties: {
+    title: string; note: string; progress: string; reward: string; claim: string; unfinished: string;
+    ready: string; running: string; claimNow: string; reposted: string; claimed: string; repost: string; order: string; tierOnly: string;
+    names: Record<'hunt' | 'champions' | 'victory', string>;
+    tasks: Record<'hunt' | 'champions' | 'victory', string>;
+  };
   /** Nút hiện khi đứng gần truyền tống trận và viên châu của Tư Đồ Nam. */
   usePortal: string;
   usePearl: string;
   /** Trận Tâm ma. `noteRecorded` dùng khi trận đi từ cảnh độ kiếp, `best` là nhãn của phẩm cao nhất đã đạt. */
   foundation: {
+    /** Tên bậc tu Trúc Cơ và chữ của `FoundationPanel`. */
+    eyebrow: string; step: string; stepsTitle: string; stepsBonus: string; stepsNone: string; core: string; locked: string; lockedButton: string; view: string; stepsNext: string; stepsDone: string;
     realm: string; seclusion: string; riteTab: string; breakTab: string;
     /** `{grade}` là tên phẩm. */
     name: string;
@@ -105,7 +118,7 @@ export interface Strings {
     setLabel: string; equip: string; unequip: string; lock: string; unlock: string; sell: string; count: string; empty: string;
     found: string; bagFull: string; swap: string; sold: string; autoFused: string; waiting: string; nearFull: string;
     filter: string; all: string; sortLabel: string; sorts: Record<'grade' | 'power' | 'newest' | 'slot' | 'set', string>; noneOfGrade: string;
-    tab: string; bare: string; totals: string; noTotals: string; capped: string; rolled: string; points: string; setProgress: string; setBonus: Record<GearSetId, readonly [two: string, four: string]>; noneForSlot: string;
+    tab: string; bare: string; totals: string; noTotals: string; capped: string; mainLine: string; subLines: string; rolled: string; points: string; setProgress: string; setBonus: Record<GearSetId, readonly [two: string, four: string]>; noneForSlot: string;
     fuse: string; fuseAsk: string; fuseYes: string; fuseNo: string;
     power: string; advised: string; ratings: Record<'easy' | 'fit' | 'hard', string>; yours: string; drops: string; dropsBoss: string; dropsFinale: string;
   };
@@ -236,6 +249,8 @@ export interface Strings {
   /** Cách mở của thứ hiện chưa có đường mở trong ải thật. */
   practiceOnly: string;
   /** Câu dẫn truyện của từng ải, hiện ở màn hình loading. */
+  /** Dòng ở bảng Chọn Ải của ải Chương 2: hệ bị kháng, hệ sợ, tỉ lệ né và phần còn lại khi bị áp chế. */
+  stageTraits: { resist: string; weak: string; dodge: string; suppressed: string };
   stageTexts: Record<StageId, string>;
   /** Bản một câu của `stageTexts`, hiện ở bảng chọn ải. */
   stageLines: Record<StageId, string>;
@@ -676,13 +691,26 @@ const vi: Strings = {
   prologueNext: 'Bấm để sang cảnh tiếp theo',
   prologueSkip: 'Bỏ qua phim',
   village: { name: 'Thôn dưới núi', text: 'Khói bếp vừa lên. Cha đã ngồi trước sân, tay đẽo dở con rối gỗ.' },
-  villageGoals: { talk: 'Tới gặp cha', pearl: 'Tư Đồ Nam có chuyện muốn nói. Tới bên viên châu trong sân nhà', gate: 'Ra cổng thôn ở phía bắc để vào rừng', portal: 'Cổng thôn đã khoá. Tới truyền tống trận giữa thôn để đi tiếp' },
+  villageGoals: { talk: 'Tới gặp cha', pearl: 'Tư Đồ Nam có chuyện muốn nói. Tới bên viên châu', gate: 'Ra cổng thôn ở phía bắc để vào rừng', portal: 'Cổng thôn đã khoá. Tới truyền tống trận giữa thôn để đi tiếp', market: 'Nhận việc ở bảng treo thưởng, hoặc dùng truyền tống trận để vào ải' },
+  market: { name: 'Phường thị', text: 'Chợ tu sĩ trên bến đá. Thuyền cập bờ, đèn lồng chưa tắt, người ta trả giá bằng Linh Thạch.' },
+  toMarket: 'Đến Phường thị',
+  useBoard: 'Bảng treo thưởng',
+  bounties: {
+    title: 'Bảng treo thưởng', note: 'Việc săn chỉ đếm ở các ải Chương 2.',
+    ready: 'Sẵn sàng lĩnh thưởng', running: 'Đang tiến hành', claimNow: 'Nhận ngay', reposted: 'Đã treo thưởng mới!',
+    claimed: 'Đã lĩnh: {count} lần', repost: 'Sau khi lĩnh thưởng, lệnh săn mới sẽ tự động treo lại, cần nhiều hơn và thưởng cao hơn.',
+    order: 'Lệnh thứ {count}', tierOnly: 'chỉ tính bậc {tier} trở lên',
+    progress: 'Tiến độ', reward: 'Thưởng {count} Linh Thạch', claim: 'Lĩnh thưởng', unfinished: 'Chưa đủ để lĩnh',
+    names: { hunt: 'Diệt yêu', champions: 'Trảm tinh anh', victory: 'Trấn một phương' },
+    tasks: { hunt: 'Diệt {count} yêu ma ở các ải Chương 2.', champions: 'Hạ {count} tinh anh ở các ải Chương 2.', victory: 'Thắng {count} trận ở các ải Chương 2.' },
+  },
   usePortal: 'Chọn Ải',
   usePearl: 'Tu luyện',
   foundation: {
+    eyebrow: 'Trúc Cơ · {grade}', step: '{phase} tầng {layer}', stepsTitle: 'Tu luyện Trúc Cơ', stepsBonus: 'Đang được cộng', core: 'Kết Đan', locked: 'Chưa đột phá. Chỉ xem trước, chưa tu được.', lockedButton: 'Cần đột phá Trúc Cơ', view: 'Xem cảnh giới Trúc Cơ', stepsNone: 'Chưa tu bậc nào.', stepsNext: 'Bậc kế cộng thêm', stepsDone: 'Đã viên mãn Trúc Cơ',
     realm: 'Trúc Cơ', seclusion: 'Bế quan', riteTab: 'Độ kiếp', breakTab: 'Đột phá', name: 'Trúc Cơ {grade}',
     titles: { pham: '', nhan: 'Nhân Đạo Chân Tu', dia: 'Địa Đạo Chân Nhân', thien: 'Thiên Đạo Chi Tử' }, noTitle: 'Không có danh hiệu',
-    stats: { damage: 'Sát thương', maxHp: 'Máu tối đa', spirit: 'Hồi linh lực', moveSpeed: 'Tốc độ chạy', cooldown: 'Thời gian hồi', recovery: 'Giải bất lợi', rerolls: 'Lượt đổi thẻ', critChance: 'Tỉ lệ chí mạng', finalAmp: 'Khuếch đại cuối', dodge: 'Né tránh', finalReduce: 'Thu nhỏ cuối' },
+    stats: { damage: 'Sát thương', maxHp: 'Máu tối đa', spirit: 'Hồi linh lực', moveSpeed: 'Tốc độ chạy', cooldown: 'Thời gian hồi', recovery: 'Giải bất lợi', rerolls: 'Lượt đổi thẻ', critChance: 'Tỉ lệ chí mạng', finalAmp: 'Sát thương cuối', dodge: 'Né tránh', finalReduce: 'Giảm thương cuối' },
     compare: 'So sánh bốn phẩm', conditions: 'Điều kiện',
     condCultivation: 'Ngưng Khí viên mãn', condDemon: 'Thắng Tâm ma, trúng tối đa {hits} đòn', condDemonAny: 'Thắng Tâm ma', condHerb: 'Một {herb}', condPill: 'Một Trúc Cơ Đan', condPillDone: 'Đan: đã dùng ở lần đầu',
     howCultivation: 'Tu luyện ở bảng Nhân vật (C).', howDemon: 'Độ kiếp ở đài này.', howHerb: 'Đang có {count}. Thắng Hậu sơn rơi {percent}%, hoặc ghép 3 gốc cấp dưới ở Túi đồ (B).', howPill: 'Đang có {count}. Mua ở Thương Các.',
@@ -722,26 +750,32 @@ const vi: Strings = {
     origin: 'Trang bị',
     slots: { sword: 'Pháp kiếm', bracer: 'Hộ uyển', crown: 'Đạo quan', robe: 'Đạo bào', boots: 'Đạo hài', pendant: 'Ngọc bội' },
     grades: { common: 'Phàm phẩm', spirit: 'Linh phẩm', earth: 'Địa phẩm', heaven: 'Thiên phẩm' },
-    sets: { fire: 'Liệt Hỏa', water: 'Huyền Thủy' },
+    sets: { fire: 'Liệt Hỏa', water: 'Huyền Thủy', phoenix: 'Phượng Diệm', ocean: 'Thương Hải' },
     names: {
       fire_sword: 'Xích Diễm Kiếm', fire_bracer: 'Phần Thiên Hộ Uyển', fire_crown: 'Liệt Dương Quan',
       fire_robe: 'Xích Diễm Đạo Bào', fire_boots: 'Hỏa Vân Hài', fire_pendant: 'Chu Tước Bội',
       water_sword: 'Hàn Uyên Kiếm', water_bracer: 'Huyền Băng Hộ Uyển', water_crown: 'Ngưng Sương Quan',
       water_robe: 'Hàn Uyên Đạo Bào', water_boots: 'Đạp Lãng Hài', water_pendant: 'Huyền Vũ Bội',
+      phoenix_sword: 'Phượng Diệm Kiếm', phoenix_bracer: 'Xích Vũ Hộ Uyển', phoenix_crown: 'Niết Bàn Quan',
+      phoenix_robe: 'Phượng Diệm Đạo Bào', phoenix_boots: 'Đạp Hỏa Hài', phoenix_pendant: 'Hỏa Phượng Bội',
+      ocean_sword: 'Thương Hải Kiếm', ocean_bracer: 'Giao Lân Hộ Uyển', ocean_crown: 'Triều Âm Quan',
+      ocean_robe: 'Thương Hải Đạo Bào', ocean_boots: 'Lăng Ba Hài', ocean_pendant: 'Giao Châu Bội',
     },
     setLabel: 'Bộ {set}', equip: 'Mặc', unequip: 'Tháo', lock: 'Khoá', unlock: 'Mở khoá', sell: 'Bán +{price} Linh Thạch',
     count: 'Túi trữ vật: {count}/{max} món', empty: 'Chưa có món nào. Boss và tinh anh sẽ rơi trang bị.',
     found: 'Nhặt được', bagFull: 'Túi đã đầy {max} món. Đổi ngay được; rời bảng này thì món Phàm, Linh tự bán, Địa và Thiên được giữ chờ chỗ.', swap: 'Đổi lấy món trong túi…',
     sold: 'Túi đầy: đã tự bán {count} món, +{stones} Linh Thạch', autoFused: 'Túi đầy: đã tự ghép {count} lần, tốn {cost} Linh Thạch', waiting: '{count} món Địa, Thiên đang chờ chỗ trong túi', nearFull: 'Túi gần đầy ({count}/{max}). Hãy bán hoặc ghép bớt.',
     filter: 'Lọc theo phẩm', all: 'Tất cả', sortLabel: 'Sắp xếp', sorts: { grade: 'Phẩm cao', power: 'Lực chiến', newest: 'Mới nhận', slot: 'Theo ô', set: 'Theo bộ' }, noneOfGrade: 'Không có món {grade} trong túi.',
-    tab: 'Trang bị', bare: 'Còn trống', totals: 'Chỉ số từ trang bị', noTotals: 'Chưa mặc món nào.', capped: 'đã đạt trần', rolled: '{points}/{max} điểm', points: '{points} điểm',
+    tab: 'Trang bị', bare: 'Còn trống', totals: 'Chỉ số từ trang bị', noTotals: 'Chưa mặc món nào.', mainLine: 'Dòng chính', subLines: 'Dòng phụ', capped: 'đã đạt trần', rolled: '{points}/{max} điểm', points: '{points} điểm',
     setProgress: 'Kích hoạt bộ',
     setBonus: {
       fire: ['(2) Sát thương hệ Hỏa +10%', '(4) Quái đang cháy chết thì nổ lan'],
       water: ['(2) Hồi linh lực +10%', '(4) Đỡ hoàn hảo đóng băng quái xung quanh'],
+      phoenix: ['(2) Tỉ lệ chí mạng +8%, sát thương chí mạng +20%', '(4) Thiên Hỏa: hạ 25 quái thì ba cầu lửa rơi xuống chỗ đông nhất'],
+      ocean: ['(2) Máu tối đa +12%, giảm thương cuối +6%', '(4) Thủy Thuẫn: cứ 15 giây nhận khiên 15% máu, vỡ thì đẩy lùi và đóng băng'],
     }, noneForSlot: 'Chưa có {slot} nào. Boss và tinh anh sẽ rơi.',
     fuse: 'Ghép {have}/{count} · {cost} Linh Thạch', fuseAsk: 'Ghép ba món này với {cost} Linh Thạch thành một món {grade}? Ba món sẽ mất, dòng chỉ số bốc lại; khác bộ thì bộ bốc ngẫu nhiên.', fuseYes: 'Ghép', fuseNo: 'Thôi',
-    power: 'Lực chiến', advised: 'Sức so với ải', ratings: { easy: 'Dễ', fit: 'Vừa sức', hard: 'Khó' }, yours: 'bạn {power}', drops: 'Trang bị có thể rơi', dropsBoss: 'Boss rơi 1 món, tinh anh {chance}%. Trỏ vào để xem 12 món.', dropsFinale: 'Tinh anh cuối rơi 1 món, tinh anh khác {chance}%. Trỏ vào để xem 12 món.',
+    power: 'Lực chiến', advised: 'Sức so với ải', ratings: { easy: 'Dễ', fit: 'Vừa sức', hard: 'Khó' }, yours: 'bạn {power}', drops: 'Trang bị có thể rơi', dropsBoss: 'Boss rơi 1 món, tinh anh {chance}%. Trỏ vào để xem tên các món.', dropsFinale: 'Tinh anh cuối rơi 1 món, tinh anh khác {chance}%. Trỏ vào để xem tên các món.',
   },
   cultivation: 'Tu luyện',
   realm: 'Ngưng Khí',
@@ -796,7 +830,7 @@ const vi: Strings = {
     critDamage: 'Đòn chí mạng gây chừng này phần sát thương.',
     finalAmp: 'Nhân sát thương gây ra sau cùng.',
     dodge: 'Tỉ lệ bỏ qua cả đòn. Không né được đòn chỉ đỡ hoàn hảo mới thoát.',
-    finalReduce: 'Giảm sát thương nhận vào sau cùng.',
+    finalReduce: 'Chia bớt sát thương nhận vào, sau cùng.', accuracy: 'Trừ thẳng vào tỉ lệ né của quái ở Chương 2.',
     moveSpeed: 'Quãng đường chạy được mỗi giây.',
     magnet: 'Đứng xa chừng nào thì Linh Khí tự bay về.',
     resist: 'Tỉ lệ không dính độc và các hiệu ứng xấu khác của địch. Tối đa 50%.',
@@ -850,7 +884,7 @@ const vi: Strings = {
     normalEffects: 'Độ khó gốc của ải.', effects: 'Máu, sát thương quái ×{power} · tốc chạy +{speed}% · Linh Thạch ×{stones} · tinh anh +{champions} · XP +{xp}% · trần cấp +{levels}', decimal: ',',
     locked: { normal: '', hard: 'Thắng ải ở bậc Thường để mở', perilous: 'Thắng ải ở bậc Khó để mở' },
     recordsNote: 'Kỷ lục và thưởng thắng lần đầu chỉ tính ở bậc Thường.', opened: 'Đã mở bậc {tier} của ải này',
-    wiki: 'Mỗi ải có ba bậc: Thường, Khó (quái máu và sát thương ×1,8, chạy nhanh hơn 5%, Linh Thạch ×1,25, thêm 1 tinh anh, XP +15%, trần cấp +3) và Hiểm (×2,5, chạy nhanh hơn 10%, Linh Thạch ×1,5, thêm 2 tinh anh, XP +30%, trần cấp +5). Thắng Thường thì mở Khó của ải đó, thắng Khó thì mở Hiểm. Riêng các ải 5 phút thì Khó đánh 6 phút (trần cấp 18), Hiểm đánh 7 phút (trần cấp 21). Mỗi bậc có ba sao riêng. Cốt truyện chỉ cần bậc Thường.',
+    wiki: 'Mỗi ải có ba bậc: Thường, Khó (quái máu và sát thương ×1,5, chạy nhanh hơn 5%, Linh Thạch ×1,25, thêm 1 tinh anh, XP +15%, trần cấp +3) và Hiểm (×2, chạy nhanh hơn 10%, Linh Thạch ×1,5, thêm 2 tinh anh, XP +30%, trần cấp +5). Thắng Thường thì mở Khó của ải đó, thắng Khó thì mở Hiểm. Riêng các ải 5 phút thì Khó đánh 6 phút (trần cấp 18), Hiểm đánh 7 phút (trần cấp 21). Mỗi bậc có ba sao riêng. Cốt truyện chỉ cần bậc Thường.',
   },
   loot: 'Chiến lợi phẩm', achievements: 'Thành tựu & Mở khóa', stonesHow: 'Dùng để tu luyện và mua đồ ở Thương Các.',
   pearl: {
@@ -865,7 +899,8 @@ const vi: Strings = {
   },
   practiceBag: 'Bộ riêng của ải Luyện tập. Chọn được cả kỹ năng chưa mở.',
   practiceOnly: 'Hiện chỉ dùng được ở ải Luyện tập',
-  stageTexts: {
+  stageTraits: { resist: 'Quái kháng', weak: 'Quái sợ', dodge: 'Né tránh', suppressed: 'Bị áp chế: Linh Thạch và đồ rơi còn {value}%' },
+  stageTexts: { ha_son: 'Ra khỏi sơn môn là hết luật. Ngoài này, người ta giết nhau vì một viên đá.', no_cu: 'Triệu Khôi đã tìm được chủ mới, và chặn đường giữa đêm để đòi viên châu.', dam_suong: 'Đầm sương dày không thấy bờ, trong đó có thứ đang giữ linh thảo.', dang_le: 'Cháu cưng của Đằng Hoá Nguyên thích sưu tầm hồn người. Hôm nay hắn muốn thêm một viên châu.', truy_sat: 'Gia tướng họ Đằng mang hồn bài lùng theo trong đêm.', quyet_minh: 'Cốc này không giữ người. Nó nuôi một thứ ăn hồn đã đói cả trăm năm.', thon_chay: 'Khói bốc lên từ phía nhà. Trong thôn chỉ còn lửa và hồn nô.', huyet_cuu: 'Đằng Hoá Nguyên mang theo hồn của cả một họ. Vương Lâm biết mình yếu hơn, vẫn đứng đó.',
     khao_hach: 'Sân trước chính điện Hằng Nhạc. Triệu Khôi đòi khảo hạch lại kẻ không linh căn.',
     ngoai_mon: 'Triệu Khôi dồn người chặn đường lúc chiều tối. Hắn muốn thứ Vương Lâm giấu trong ngực áo.',
     rung_thon: 'Đường tới tiên môn đi qua cánh rừng cạnh thôn. Đêm nay bầy sói không tru, chúng đang chờ.',
@@ -876,7 +911,7 @@ const vi: Strings = {
     co_dam: 'Đầm nước cổ trong lòng Hậu sơn, nơi linh khí cả ngọn núi đổ về. Yêu khí đã ngấm xuống đáy, và thứ ngủ ở đó đang tỉnh.',
     trial: 'Ảo trận của môn phái. Yêu ma trong đây là giả, nhưng đòn đánh vẫn rất đau.',
   },
-  stageLines: {
+  stageLines: { ha_son: 'Ngoài sơn môn không còn luật.', no_cu: 'Triệu Khôi quay lại đòi nợ.', dam_suong: 'Sương dày, không thấy bờ.', dang_le: 'Đằng Lệ muốn viên châu.', truy_sat: 'Lão tổ có lệnh, bắt sống.', quyet_minh: 'Thứ ăn hồn đang đói.', thon_chay: 'Cơm còn để phần.', huyet_cuu: 'Đằng Hoá Nguyên đã tới.',
     khao_hach: 'Triệu Khôi đặt lệ mới để làm khó người mới.',
     ngoai_mon: 'Triệu Khôi ra tay cướp viên châu.',
     rung_thon: 'Đêm nay bầy sói không tru, chúng đang chờ.',
@@ -916,7 +951,7 @@ const vi: Strings = {
     hon_vuong: 'Bắn đạn liên tục theo nhiều hướng.',
   },
   skipIntro: 'Nhấn hoặc chạm để bỏ qua',
-  stages: { rung_thon: 'Rừng gần thôn', duong_nui: 'Đường núi trong đêm', khao_hach: 'Khảo hạch sơn môn', ngoai_mon: 'Ngoại môn dậy sóng', loi_hau_son: 'Lối vào hậu sơn', khe_linh_mach: 'Khe Linh Mạch', stage_1: 'Hậu sơn', co_dam: 'Linh Mạch Cổ Đàm', trial: 'Luyện tập' },
+  stages: { ha_son: 'Rời Hằng Nhạc', no_cu: 'Nợ cũ', dam_suong: 'Đầm sương', dang_le: 'Đằng Lệ', truy_sat: 'Truy sát', quyet_minh: 'Quyết Minh Cốc', thon_chay: 'Thôn cháy', huyet_cuu: 'Huyết cừu', rung_thon: 'Rừng gần thôn', duong_nui: 'Đường núi trong đêm', khao_hach: 'Khảo hạch sơn môn', ngoai_mon: 'Ngoại môn dậy sóng', loi_hau_son: 'Lối vào hậu sơn', khe_linh_mach: 'Khe Linh Mạch', stage_1: 'Hậu sơn', co_dam: 'Linh Mạch Cổ Đàm', trial: 'Luyện tập' },
   playAgain: 'Chơi lại',
   nextStage: 'Ải tiếp theo',
   toMenu: 'Về màn hình chính',
@@ -926,7 +961,10 @@ const vi: Strings = {
   gameOver: 'Bại trận',
   gameOverText: 'Bạn đã ngã xuống trước bầy yêu ma.',
   time: 'Thời gian',
-  bosses: {
+  bosses: { 
+    dang_le: { name: 'Đằng Lệ', title: 'Cháu cưng của Đằng Hoá Nguyên', text: 'Phóng phi kiếm, gọi mưa kiếm rồi đâm lao. Cạn máu thì bổ cự kiếm.', warning: 'Đằng Lệ Xuất Hiện', enraged: 'Đằng Lệ nổi sát tâm!' },
+    thon_hon_thu: { name: 'Thôn Hồn Thú', title: 'Kẻ ăn hồn dưới đáy cốc', text: 'Lao và toả đạn khắp sân, hai lần tung tuyệt kỹ khi cạn máu.', warning: 'Thôn Hồn Thú Xuất Hiện', enraged: 'Thôn Hồn Thú cuồng nộ!' },
+    dang_hoa_nguyen: { name: 'Đằng Hoá Nguyên', title: 'Lão tổ họ Đằng', text: 'Lao và toả đạn khắp sân, hai lần tung tuyệt kỹ khi cạn máu.', warning: 'Đằng Hoá Nguyên Giáng Lâm', enraged: 'Đằng Hoá Nguyên nổi giận!' },
     trieu_khoi: {
       name: 'Triệu Khôi', title: 'Sư huynh ngoại môn', text: 'Phóng phi kiếm, gọi mưa kiếm rồi đâm lao. Từ 66% máu bày Thất Tinh Kiếm Trận (bị khoá chân, đỡ đúng lúc vòng vàng khép) và dịch chuyển chém hai nhát. Dưới 33% xé trấn phù nhập thể: toả kiếm khắp sân và tung Cự Kiếm Khai Sơn (đứng ngoài vệt đỏ), xong thì kiệt sức. Miễn nhiễm Ngự Kiếm Thuật; chạm vào người hắn không mất máu.', quote: 'Giao viên châu ra, ta để ngươi lành lặn về thôn.', warning: 'Triệu Khôi Ra Tay!', enraged: 'Triệu Khôi Nổi Giận!', ultimate: 'Cự Kiếm Khai Sơn!',
       lines: { enraged: 'Bảy năm của ta... không thể thua một tên gánh củi!', lastStand: 'Trấn phù, nhập thể! Hôm nay ngươi đừng hòng rời sơn môn!', ultimate: 'Cự Kiếm... Khai Sơn!', shout: 'Thất Tinh Kiếm Trận!', defeated: 'Đừng lên hậu sơn... thứ ở đó... đã tỉnh rồi.', victorious: 'Phàm nhân vẫn là phàm nhân.' },
@@ -960,7 +998,7 @@ const vi: Strings = {
   },
   afflictionResist: 'Hiệu ứng giảm {minion}% ở quái thường, {boss}% ở boss.',
   afflictionNames: { sunder: 'Phá giáp', poison: 'Độc', stun: 'Choáng', burn: 'Thiêu đốt', chill: 'Làm chậm' },
-  elementWords: { frozen: 'Đóng băng!', toxicBlast: 'Độc bạo!', shatter: 'Vỡ băng!' },
+  elementWords: { dodge: 'Né', frozen: 'Đóng băng!', toxicBlast: 'Độc bạo!', shatter: 'Vỡ băng!' },
   anomalies: {
     bloodMoon: { name: 'Trăng máu', rule: 'Quái di chuyển nhanh hơn 10% và đánh đau hơn 20%. Linh Thạch trong trận ×1,5.' },
     mist: { name: 'Sương mù', rule: 'Chỉ nhìn rõ quanh mình, cảnh báo đòn vẫn hiện xuyên sương. Sát thương hệ Hỏa giảm 20%, hệ Thủy tăng 20%. Linh Thạch trong trận ×1,25.' },
@@ -1345,7 +1383,7 @@ const vi: Strings = {
     rings: 'Số vòng', echoes: 'Nở thêm', chain: 'Sét nhảy thêm',
   },
   passiveStats: {
-    damage: 'Sát thương', moveSpeed: 'Tốc độ chạy', maxHp: 'Máu tối đa', magnet: 'Tầm hút', cooldown: 'Thời gian hồi', regen: 'Hồi máu', spirit: 'Hồi linh lực', critChance: 'Tỉ lệ chí mạng', critDamage: 'Sát thương chí mạng', finalAmp: 'Khuếch đại cuối', dodge: 'Né tránh', finalReduce: 'Thu nhỏ cuối',
+    damage: 'Sát thương', moveSpeed: 'Tốc độ chạy', maxHp: 'Máu tối đa', magnet: 'Tầm hút', cooldown: 'Thời gian hồi', regen: 'Hồi máu', spirit: 'Hồi linh lực', critChance: 'Tỉ lệ chí mạng', critDamage: 'Sát thương chí mạng', finalAmp: 'Sát thương cuối', dodge: 'Né tránh', finalReduce: 'Giảm thương cuối', accuracy: 'Chính xác',
     resist: 'Kháng bất lợi', recovery: 'Giảm thời gian bất lợi',
   },
   owned: 'Đang có',
@@ -1418,7 +1456,7 @@ const vi: Strings = {
   slash: 'Đòn chém',
   reflect: 'Phản đạn',
   environment: 'Môi trường',
-  gearBurst: 'Liệt Hỏa bộc phát',
+  gearBurst: 'Kích hoạt bộ trang bị',
   phan_than: 'Phân thân Thể Tu',
   wiki: WIKI_VI,
 };
@@ -1435,10 +1473,23 @@ const en: Strings = {
   prologueNext: 'Press or tap for the next scene',
   prologueSkip: 'Skip the film',
   village: { name: 'The Mountain Village', text: 'Smoke is rising from the kitchens. Father sits in the yard, carving a wooden doll.' },
-  villageGoals: { talk: 'Go and see Father', pearl: 'Situ Nan has something to say. Go to the pearl in the yard', gate: 'Leave by the north gate to enter the forest', portal: 'The village gate is locked. Use the teleport array in the middle of the village to travel on' },
+  villageGoals: { talk: 'Go and see Father', pearl: 'Situ Nan has something to say. Go to the pearl', gate: 'Leave by the north gate to enter the forest', portal: 'The village gate is locked. Use the teleport array in the middle of the village to travel on', market: 'Take a job at the bounty board, or use the teleport array to enter a stage' },
+  market: { name: 'The Market Town', text: 'A cultivators\' market on a stone wharf. Boats tie up, lanterns still burn, and everyone haggles in Spirit Stones.' },
+  toMarket: 'Go to the Market Town',
+  useBoard: 'Bounty board',
+  bounties: {
+    title: 'Bounty Board', note: 'Hunts only count in Chapter 2 stages.',
+    ready: 'Ready to claim', running: 'In progress', claimNow: 'Claim now', reposted: 'New bounty posted!',
+    claimed: 'Claimed {count} times', repost: 'After you claim, a harder hunt order with a bigger reward is posted.',
+    order: 'Order {count}', tierOnly: '{tier} or higher only',
+    progress: 'Progress', reward: 'Reward: {count} Spirit Stones', claim: 'Claim reward', unfinished: 'Not yet complete',
+    names: { hunt: 'Cull the demons', champions: 'Slay the champions', victory: 'Hold the region' },
+    tasks: { hunt: 'Slay {count} demons in Chapter 2 stages.', champions: 'Defeat {count} champions in Chapter 2 stages.', victory: 'Win {count} battles in Chapter 2 stages.' },
+  },
   usePortal: 'Choose stage',
   usePearl: 'Cultivate',
   foundation: {
+    eyebrow: 'Foundation · {grade}', step: '{phase} layer {layer}', stepsTitle: 'Foundation cultivation', stepsBonus: 'Current bonus', core: 'Golden Core', locked: 'Not broken through yet. Preview only.', lockedButton: 'Break through to Foundation first', view: 'View Foundation realm', stepsNone: 'No step taken yet.', stepsNext: 'Next step adds', stepsDone: 'Foundation complete',
     realm: 'Foundation', seclusion: 'Seclusion', riteTab: 'Tribulation', breakTab: 'Breakthrough', name: '{grade} Foundation',
     titles: { pham: '', nhan: 'True Cultivator of Man', dia: 'True Master of Earth', thien: 'Child of Heaven' }, noTitle: 'No title',
     stats: { damage: 'Damage', maxHp: 'Max HP', spirit: 'Spirit regen', moveSpeed: 'Move speed', cooldown: 'Cooldown', recovery: 'Ailment recovery', rerolls: 'Card rerolls', critChance: 'Crit chance', finalAmp: 'Final damage', dodge: 'Dodge', finalReduce: 'Final reduction' },
@@ -1481,26 +1532,32 @@ const en: Strings = {
     origin: 'Equipment',
     slots: { sword: 'Sword', bracer: 'Bracer', crown: 'Crown', robe: 'Robe', boots: 'Boots', pendant: 'Pendant' },
     grades: { common: 'Common', spirit: 'Spirit', earth: 'Earth', heaven: 'Heaven' },
-    sets: { fire: 'Blazing Fire', water: 'Abyssal Water' },
+    sets: { fire: 'Blazing Fire', water: 'Abyssal Water', phoenix: 'Phoenix Flame', ocean: 'Vast Ocean' },
     names: {
       fire_sword: 'Crimson Flame Sword', fire_bracer: 'Skyburn Bracer', fire_crown: 'Blazing Sun Crown',
       fire_robe: 'Crimson Flame Robe', fire_boots: 'Fire Cloud Boots', fire_pendant: 'Vermilion Bird Pendant',
       water_sword: 'Cold Abyss Sword', water_bracer: 'Black Ice Bracer', water_crown: 'Frostfall Crown',
       water_robe: 'Cold Abyss Robe', water_boots: 'Wavetread Boots', water_pendant: 'Black Tortoise Pendant',
+      phoenix_sword: 'Phoenix Flame Sword', phoenix_bracer: 'Crimson Plume Bracer', phoenix_crown: 'Nirvana Crown',
+      phoenix_robe: 'Phoenix Flame Robe', phoenix_boots: 'Firewalk Boots', phoenix_pendant: 'Fire Phoenix Pendant',
+      ocean_sword: 'Vast Ocean Sword', ocean_bracer: 'Dragonscale Bracer', ocean_crown: 'Tidesong Crown',
+      ocean_robe: 'Vast Ocean Robe', ocean_boots: 'Ripplestep Boots', ocean_pendant: 'Leviathan Pearl Pendant',
     },
     setLabel: '{set} set', equip: 'Equip', unequip: 'Unequip', lock: 'Lock', unlock: 'Unlock', sell: 'Sell +{price} Spirit Stones',
     count: 'Storage bag: {count}/{max}', empty: 'Nothing yet. Bosses and champions drop equipment.',
     found: 'Found', bagFull: 'The bag is full ({max}). Swap now; leaving this screen sells waiting Common and Spirit items, Earth and Heaven are kept.', swap: 'Swap with an item…',
     sold: 'Bag full: sold {count} item(s), +{stones} Spirit Stones', autoFused: 'Bag full: fused {count} time(s) for {cost} Spirit Stones', waiting: '{count} Earth or Heaven item(s) waiting for room', nearFull: 'Bag almost full ({count}/{max}). Sell or fuse some.',
     filter: 'Filter by grade', all: 'All', sortLabel: 'Sort', sorts: { grade: 'Grade', power: 'Power', newest: 'Newest', slot: 'Slot', set: 'Set' }, noneOfGrade: 'No {grade} items in the bag.',
-    tab: 'Equipment', bare: 'Empty', totals: 'From equipment', noTotals: 'Nothing equipped.', capped: 'at cap', rolled: '{points}/{max} pts', points: '{points} pts',
+    tab: 'Equipment', bare: 'Empty', totals: 'From equipment', noTotals: 'Nothing equipped.', mainLine: 'Main stat', subLines: 'Sub stats', capped: 'at cap', rolled: '{points}/{max} pts', points: '{points} pts',
     setProgress: 'Set bonuses',
     setBonus: {
       fire: ['(2) Fire damage +10%', '(4) Burning enemies explode on death'],
       water: ['(2) Spirit regeneration +10%', '(4) Perfect block freezes nearby enemies'],
+      phoenix: ['(2) Crit chance +8%, crit damage +20%', '(4) Heavenfire: every 25 kills, three fireballs hit the densest crowds'],
+      ocean: ['(2) Max HP +12%, final damage reduction +6%', '(4) Water Ward: every 15s gain a 15% HP shield; breaking it knocks back and freezes'],
     }, noneForSlot: 'No {slot} yet. Bosses and champions drop them.',
     fuse: 'Fuse {have}/{count} · {cost} Spirit Stones', fuseAsk: 'Fuse these three with {cost} Spirit Stones into one {grade} item? All three are consumed and the lines are rerolled; with mixed sets the set is random.', fuseYes: 'Fuse', fuseNo: 'Cancel',
-    power: 'Power', advised: 'Your strength here', ratings: { easy: 'Easy', fit: 'Fair', hard: 'Tough' }, yours: 'you {power}', drops: 'Possible equipment', dropsBoss: 'The boss drops 1 item, champions {chance}%. Hover to see all 12.', dropsFinale: 'The final champion drops 1 item, others {chance}%. Hover to see all 12.',
+    power: 'Power', advised: 'Your strength here', ratings: { easy: 'Easy', fit: 'Fair', hard: 'Tough' }, yours: 'you {power}', drops: 'Possible equipment', dropsBoss: 'The boss drops 1 item, champions {chance}%. Hover to see the items.', dropsFinale: 'The final champion drops 1 item, others {chance}%. Hover to see the items.',
   },
   cultivation: 'Cultivation',
   realm: 'Qi Condensation',
@@ -1555,7 +1612,7 @@ const en: Strings = {
     critDamage: 'A critical hit deals this much damage.',
     finalAmp: 'Multiplies damage dealt, applied last.',
     dodge: 'Chance to ignore a whole attack. Perfect-guard-only attacks cannot be dodged.',
-    finalReduce: 'Reduces damage taken, applied last.',
+    finalReduce: 'Reduces damage taken, applied last.', accuracy: 'Cancels out the dodge of Chapter 2 foes.',
     moveSpeed: 'Distance covered every second.',
     magnet: 'How far away Spirit Qi starts flying to you.',
     resist: 'Chance to ignore poison and other harmful effects. 50% at most.',
@@ -1609,7 +1666,7 @@ const en: Strings = {
     normalEffects: 'The stage as designed.', effects: 'Demon HP, damage ×{power} · speed +{speed}% · Spirit Stones ×{stones} · champions +{champions} · XP +{xp}% · level cap +{levels}', decimal: '.',
     locked: { normal: '', hard: 'Win the stage on Normal to open', perilous: 'Win the stage on Hard to open' },
     recordsNote: 'Records and first-win rewards count on Normal only.', opened: '{tier} is now open for this stage',
-    wiki: 'Every stage has three tiers: Normal, Hard (demon HP and damage ×1.8, 5% faster, Spirit Stones ×1.25, 1 extra champion, +15% XP, level cap +3) and Perilous (×2.5, 10% faster, Spirit Stones ×1.5, 2 extra champions, +30% XP, level cap +5). Winning Normal opens Hard for that stage, winning Hard opens Perilous. The 5-minute stages last 6 minutes on Hard (level cap 18) and 7 minutes on Perilous (level cap 21). Each tier has its own three stars. The story only needs Normal.',
+    wiki: 'Every stage has three tiers: Normal, Hard (demon HP and damage ×1.5, 5% faster, Spirit Stones ×1.25, 1 extra champion, +15% XP, level cap +3) and Perilous (×2, 10% faster, Spirit Stones ×1.5, 2 extra champions, +30% XP, level cap +5). Winning Normal opens Hard for that stage, winning Hard opens Perilous. The 5-minute stages last 6 minutes on Hard (level cap 18) and 7 minutes on Perilous (level cap 21). Each tier has its own three stars. The story only needs Normal.',
   },
   loot: 'Loot', achievements: 'Achievements & Unlocks', stonesHow: 'Used to cultivate and to buy goods at the shop.',
   pearl: {
@@ -1624,7 +1681,8 @@ const en: Strings = {
   },
   practiceBag: 'A separate set for the Training stage. Locked skills can be picked too.',
   practiceOnly: 'For now, only usable in Training',
-  stageTexts: {
+  stageTraits: { resist: 'Foes resist', weak: 'Foes fear', dodge: 'Dodge', suppressed: 'Suppressed: only {value}% Spirit Stones and gear' },
+  stageTexts: { ha_son: 'Beyond the sect gate there is no law. Out here they kill for a single stone.', no_cu: 'Zhao Kui has found new masters and bars the road by night to take the bead.', dam_suong: 'A marsh so thick with mist the shore is lost, and something guards the spirit herbs.', dang_le: 'The favourite grandson of Teng Huayuan collects souls. Today he wants a bead as well.', truy_sat: 'Retainers of the Teng clan hunt through the night.', quyet_minh: 'This valley does not keep people. It feeds a soul eater that has starved for a century.', thon_chay: 'Smoke rises from home. Only fire and soul slaves remain.', huyet_cuu: 'Teng Huayuan carries the souls of a whole clan. Wang Lin knows he is weaker, and stands.',
     khao_hach: 'The court before the main hall of Heng Yue. Zhao Kui demands a second trial for the one with no spirit root.',
     ngoai_mon: 'At dusk Zhao Kui gathers his men to block the way. He wants what Wang Lin keeps against his chest.',
     rung_thon: 'The road to the sect runs through the woods by the village. Tonight the wolves do not howl. They are waiting.',
@@ -1635,7 +1693,7 @@ const en: Strings = {
     co_dam: 'An ancient pool in the heart of the back mountain, where all its spirit energy gathers. Demonic energy has sunk to the bottom, and what sleeps there is waking.',
     trial: 'An illusion array of the sect. The demons here are not real, but their blows still hurt.',
   },
-  stageLines: {
+  stageLines: { ha_son: 'Beyond the gate there is no law.', no_cu: 'Zhao Kui is back to collect.', dam_suong: 'Thick mist, no shore.', dang_le: 'Teng Li wants the bead.', truy_sat: 'The patriarch wants him alive.', quyet_minh: 'The soul eater is hungry.', thon_chay: 'The rice is still waiting.', huyet_cuu: 'Teng Huayuan has come.',
     khao_hach: 'Zhao Kui makes up a rule to break the newcomer.',
     ngoai_mon: 'Zhao Kui comes for the bead.',
     rung_thon: 'Tonight the wolves do not howl. They are waiting.',
@@ -1675,7 +1733,7 @@ const en: Strings = {
     hon_vuong: 'Keeps firing shots in many directions.',
   },
   skipIntro: 'Press or tap to skip',
-  stages: { rung_thon: 'Village Woods', duong_nui: 'Mountain Road by Night', khao_hach: 'Trial at the Sect Gate', ngoai_mon: 'Storm in the Outer Sect', loi_hau_son: 'Gate of the Back Mountain', khe_linh_mach: 'Spirit Vein Cleft', stage_1: 'Back Mountain', co_dam: 'Ancient Spirit Pool', trial: 'Training' },
+  stages: { ha_son: 'Leaving Heng Yue', no_cu: 'An Old Debt', dam_suong: 'The Misty Marsh', dang_le: 'Teng Li', truy_sat: 'The Hunt', quyet_minh: 'Jue Ming Valley', thon_chay: 'The Burning Village', huyet_cuu: 'Blood Debt', rung_thon: 'Village Woods', duong_nui: 'Mountain Road by Night', khao_hach: 'Trial at the Sect Gate', ngoai_mon: 'Storm in the Outer Sect', loi_hau_son: 'Gate of the Back Mountain', khe_linh_mach: 'Spirit Vein Cleft', stage_1: 'Back Mountain', co_dam: 'Ancient Spirit Pool', trial: 'Training' },
   playAgain: 'Play again',
   nextStage: 'Next stage',
   toMenu: 'Main menu',
@@ -1685,7 +1743,10 @@ const en: Strings = {
   gameOver: 'Defeated',
   gameOverText: 'You fell before the horde.',
   time: 'Time',
-  bosses: {
+  bosses: { 
+    dang_le: { name: 'Teng Li', title: 'Favourite grandson of Teng Huayuan', text: 'Throws flying swords, rains blades and lunges. Cleaves with a great sword when low.', warning: 'Teng Li appears!', enraged: 'Teng Li turns vicious!' },
+    thon_hon_thu: { name: 'Soul Devourer', title: 'Eater of souls in the valley', text: 'Charges and floods the arena with shots. Unleashes an ultimate twice when hurt.', warning: 'The Soul Devourer appears!', enraged: 'The Soul Devourer rages!' },
+    dang_hoa_nguyen: { name: 'Teng Huayuan', title: 'Patriarch of the Teng clan', text: 'Charges and floods the arena with shots. Unleashes an ultimate twice when hurt.', warning: 'Teng Huayuan descends!', enraged: 'Teng Huayuan is furious!' },
     trieu_khoi: {
       name: 'Zhao Kui', title: 'Senior outer disciple', text: 'Throws flying swords, rains blades and lunges. From 66% he casts the Seven Star Sword Array (you are rooted; block just as the gold ring closes) and blinks in for two slashes. Below 33% he tears the sealing talisman: swords burst outward and a giant sword cleaves three times (stay out of the red lanes), leaving him exhausted. Immune to Flying Swords; touching him does no damage.', quote: 'Hand over the bead and you may walk home in one piece.', warning: 'Zhao Kui strikes!', enraged: 'Zhao Kui is enraged!', ultimate: 'Mountain-Cleaving Sword!',
       lines: { enraged: 'Seven years of mine... will not lose to a wood hauler!', lastStand: 'Talisman, enter me! You will not walk out of this gate today!', ultimate: 'Mountain... Cleaver!', shout: 'Seven Star Sword Array!', defeated: 'Do not go up the back mountain... the thing there... is awake.', victorious: 'A mortal is still a mortal.' },
@@ -1719,7 +1780,7 @@ const en: Strings = {
   },
   afflictionResist: 'Effects: -{minion}% on common demons, -{boss}% on bosses.',
   afflictionNames: { sunder: 'Sunder', poison: 'Poison', stun: 'Stun', burn: 'Burn', chill: 'Chill' },
-  elementWords: { frozen: 'Frozen!', toxicBlast: 'Toxic Blast!', shatter: 'Shatter!' },
+  elementWords: { dodge: 'Dodged', frozen: 'Frozen!', toxicBlast: 'Toxic Blast!', shatter: 'Shatter!' },
   anomalies: {
     bloodMoon: { name: 'Blood Moon', rule: 'Demons move 10% faster and hit 20% harder. Spirit Stones earned in this battle ×1.5.' },
     mist: { name: 'Mist', rule: 'You only see clearly around yourself; attack warnings still show through. Your Fire damage is 20% lower, Water 20% higher. Spirit Stones earned in this battle ×1.25.' },
@@ -2104,7 +2165,7 @@ const en: Strings = {
     rings: 'Rings', echoes: 'Extra blooms', chain: 'Extra leaps',
   },
   passiveStats: {
-    damage: 'Damage', moveSpeed: 'Move speed', maxHp: 'Max HP', magnet: 'Pull range', cooldown: 'Cooldown', regen: 'HP regen', spirit: 'Spirit regen', critChance: 'Crit chance', critDamage: 'Crit damage', finalAmp: 'Final damage', dodge: 'Dodge', finalReduce: 'Final reduction',
+    damage: 'Damage', moveSpeed: 'Move speed', maxHp: 'Max HP', magnet: 'Pull range', cooldown: 'Cooldown', regen: 'HP regen', spirit: 'Spirit regen', critChance: 'Crit chance', critDamage: 'Crit damage', finalAmp: 'Final damage', dodge: 'Dodge', finalReduce: 'Final reduction', accuracy: 'Accuracy',
     resist: 'Effect resistance', recovery: 'Effect recovery',
   },
   owned: 'Owned',
@@ -2177,7 +2238,7 @@ const en: Strings = {
   slash: 'Slash',
   reflect: 'Reflected shots',
   environment: 'Environment',
-  gearBurst: 'Blazing burst',
+  gearBurst: 'Set effects',
   phan_than: 'Body double',
   wiki: WIKI_EN,
 };

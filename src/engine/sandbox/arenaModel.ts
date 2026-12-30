@@ -132,7 +132,7 @@ export async function loadArenaModel({ definition, groundSize, bend, onProgress 
     addGround(group, fringeGeometry(halfSize, look.fringe), edge, -0.002).renderOrder = -10; // Trước mọi hình trong suốt trên sàn.
   }
   addGround(group, new THREE.CircleGeometry(medallionRadius, 64), flat(roughness.stone, { map: medallion }, ground?.medallion), 0.006);
-  const soil = new THREE.CanvasTexture(paintSoil());
+  const soil = new THREE.CanvasTexture(paintSoil(ground?.soilColors));
   soil.colorSpace = THREE.SRGBColorSpace;
   soil.wrapS = soil.wrapT = THREE.RepeatWrapping;
   soil.anisotropy = 8;
@@ -253,7 +253,8 @@ function fringeGeometry(half: number, reach: number): THREE.BufferGeometry {
 }
 
 /** Đất rừng loang rêu, rải lá khô. Lặp được theo mọi phía. */
-function paintSoil(): HTMLCanvasElement {
+function paintSoil(colors: readonly string[] = ['#33492f', '#3d5635', '#2b4030', '#46603a', '#4a4a33', '#2f4a35']): HTMLCanvasElement {
+  const [base, ...patches] = colors;
   const size = 1024;
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
@@ -261,9 +262,8 @@ function paintSoil(): HTMLCanvasElement {
   if (!ctx) return canvas;
   let state = 9;
   const random = (): number => (state = (state * 16807) % 2147483647) / 2147483647;
-  ctx.fillStyle = '#33492f';
+  ctx.fillStyle = base;
   ctx.fillRect(0, 0, size, size);
-  const patches = ['#3d5635', '#2b4030', '#46603a', '#4a4a33', '#2f4a35'];
   for (let i = 0; i < 900; i++) {
     const x = random() * size;
     const y = random() * size;
@@ -278,7 +278,8 @@ function paintSoil(): HTMLCanvasElement {
       }
     }
   }
-  const leaves = ['#6b7a3f', '#7d6f3c', '#3f5f38', '#25382b'];
+  // Sân có màu nền riêng thì vụn rải cũng lấy từ bảng màu đó, để không lẫn lá xanh.
+  const leaves = colors[0] === '#33492f' ? ['#6b7a3f', '#7d6f3c', '#3f5f38', '#25382b'] : patches;
   ctx.globalAlpha = 0.8;
   for (let i = 0; i < 1500; i++) {
     ctx.save();

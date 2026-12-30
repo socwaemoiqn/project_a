@@ -4,6 +4,91 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.183.0 - 2026-12-31 01:36 - Hai bộ trang bị Trúc Cơ
+
+- [Tính năng] Đồ Trúc Cơ có hai bộ riêng: Phượng Diệm (công) và Thương Hải (thủ), mỗi bộ sáu món.
+- [Tính năng] Phượng Diệm 4 món: Thiên Hỏa, hạ 25 quái thì cầu lửa rơi xuống chỗ đông. Thương Hải 4 món: Thủy Thuẫn, khiên định kỳ, vỡ thì đóng băng quanh người.
+- [Giao diện] Đồ Trúc Cơ có huy hiệu riêng ở góc ô.
+- [Save] Đồ Trúc Cơ đã nhặt được chuyển sang bộ mới cùng hệ.
+- [Công cụ dev] Trainer phát được đồ Trúc Cơ; thêm tình huống #thu/trang-bi-truc-co.
+
+## 0.182.0 - 2026-12-31 01:17 - Xem trước mọi cảnh giới, Khó và Hiểm nhẹ hơn
+
+- [Tính năng] Trang Cảnh giới chuyển được giữa Ngưng Khí và Trúc Cơ; cảnh giới chưa đạt thì chỉ xem trước.
+- [Cân bằng] Máu và sát thương quái bậc Khó còn ×1,5 (trước ×1,8), bậc Hiểm còn ×2 (trước ×2,5).
+- [Sửa lỗi] Lần đầu thắng Linh Mạch Cổ Đàm không còn bị giảm Linh Thạch khi đã Trúc Cơ.
+- [Sửa lỗi] Chính xác được tính vào lực chiến.
+
+## 0.181.4 - 2026-12-31 01:00 - Tách dòng chính và dòng phụ của trang bị
+
+- [Giao diện] Thẻ món đồ tách Dòng chính (khung vàng, số to) khỏi Dòng phụ.
+
+## 0.181.3 - 2026-12-31 00:57 - Đại Trận hồi nhanh hơn, nhấp đúp để mặc đồ
+
+- [Cân bằng] Ngũ Hành Đại Trận bày lại sau 8 giây thay vì 12 giây.
+- [Tính năng] Nhấp đúp vào một món trang bị là mặc luôn, ở Túi đồ và ở bảng Nhân vật.
+
+## 0.181.2 - 2026-12-31 00:54 - Diệt yêu cần nhiều hơn, tranh ở khung chi tiết
+
+- [Cân bằng] Diệt yêu: lệnh đầu cần 2.000 yêu ma, mỗi lệnh sau thêm 1.000.
+- [Giao diện] Khung chi tiết của Bảng treo thưởng hiện tranh của việc đang chọn.
+
+## 0.181.1 - 2026-12-31 00:51 - Tranh cho ba tấm bia treo thưởng
+
+- [Giao diện] Ba việc săn trên Bảng treo thưởng có tranh riêng: bầy yêu lang, ma tướng và cờ trấn sơn.
+
+## 0.181.0 - 2026-12-31 00:35 - Treo thưởng khó dần, Trainer gọn lại
+
+- [Cân bằng] Mỗi lần lĩnh, lệnh săn kế cần nhiều hơn và thưởng cao hơn. Từ lệnh thứ 4 chỉ tính bậc Khó, từ lệnh thứ 7 chỉ tính bậc Hiểm.
+- [Công cụ dev] Trainer chia ba trang, có nút cho từng cấp Trúc Cơ và cho bảng treo thưởng.
+- [Tài liệu] Lời nhắc vẽ tranh thẻ cho ba loại nhiệm vụ treo thưởng.
+
+## 0.180.0 - 2026-12-31 00:26 - Bảng treo thưởng theo phong cách tiên hiệp
+
+- [Giao diện] Ba lệnh săn thành ba tấm bia treo có icon riêng, thanh tiến độ, phần thưởng và nhãn "Nhận ngay" khi xong.
+- [Giao diện] Khung bên phải có trận đồ bát quái xoay, trạng thái, số lần đã lĩnh và nhãn phím Esc.
+- [Tính năng] Lĩnh thưởng: Linh Thạch bay lên số dư, số chạy tăng, có tiếng chuông và thẻ lật thành lệnh mới.
+- [Save] Ô lưu nhớ số lần đã lĩnh từng việc săn.
+
+## 0.179.0 - 2026-12-30 23:45 - Phường thị, nơi nghỉ của Chương 2
+
+- [Tính năng] Phường thị: chợ tu sĩ trên bến đá, nhỏ hơn thôn. Sang bằng truyền tống trận sau khi Chương 2 mở, có Thương Các, viên châu của Tư Đồ Nam và đường vào ải.
+- [Tính năng] Bảng treo thưởng: ba việc săn ở các ải Chương 2, đủ số thì lĩnh Linh Thạch, lĩnh xong lại treo tiếp.
+- [Save] Ô lưu có thêm tiến độ bảng treo thưởng; ô cũ bắt đầu từ 0.
+
+## 0.178.0 - 2026-12-30 23:38 - Sân Đằng gia, Quyết Minh Cốc và tranh Chương 2
+
+- [Tính năng] Ải 4 và 5 đánh ở ngoại thành Đằng gia, ải 6 ở Quyết Minh Cốc.
+- [Giao diện] Chương 2 trên bản đồ có tranh riêng.
+
+## 0.177.4 - 2026-12-30 23:29 - Một dáng ngồi thiền trên đạo đài
+
+- [Giao diện] Mọi skin đều ngồi thiền cùng một dáng trên đạo đài.
+
+## 0.177.3 - 2026-12-30 23:24 - Đạo Đài dễ đọc hơn, nền vẽ mới và dáng ngồi thiền
+
+- [Giao diện] Chỉ số Trúc Cơ xếp hai cột, danh sách bậc tự cuộn tới bậc kế và ghi phần cộng thêm.
+- [Giao diện] Nhãn Sơ, Trung, Hậu kì sáng theo kì hiện tại và nối tới ba tầng đài. Tiêu đề khung tách hai dòng.
+- [Giao diện] Nền đạo đài là tranh vẽ mới. Skin Bạch Bào ngồi thiền trên đài.
+- [Giao diện] Khuếch đại cuối và Thu nhỏ cuối đổi tên thành Sát thương cuối và Giảm thương cuối.
+- [Sửa lỗi] Trang Chỉ số không còn lặp dòng khi đã tu bậc Trúc Cơ.
+
+## 0.177.2 - 2026-12-30 23:08 - Danh hiệu Trúc Cơ có Sơ, Trung, Hậu kì
+
+- [Giao diện] Dòng cảnh giới trên đầu nhân vật và trang Chỉ số ghi thêm Sơ, Trung hoặc Hậu kì sau danh hiệu Trúc Cơ.
+
+## 0.177.1 - 2026-12-30 23:04 - Màn Đạo Đài cho Trúc Cơ
+
+- [Giao diện] Đã đột phá Trúc Cơ thì trang Tu luyện là đạo đài chín tầng trong đan điền, có nền mới. Mỗi bậc tu đắp thêm một tầng kèm vòng sáng.
+
+## 0.177.0 - 2026-12-30 22:46 - Chương 2 Huyết cừu (đợt 1) và tu luyện Trúc Cơ
+
+- [Tính năng] Chương 2 có 8 ải, mở sau khi hạ Thanh Mộc Giao Long. Đang mượn sân và quái của Chương 1, boss mới tạm dùng đòn của Triệu Khôi và Cửu U Yêu Vương.
+- [Tính năng] Quái Chương 2 kháng và sợ từng hệ, và né đòn. Chỉ số mới Chính xác trừ vào tỉ lệ né.
+- [Tính năng] Đột phá Trúc Cơ rồi thì tu tiếp 9 bậc Sơ, Trung, Hậu kì bằng Linh Thạch.
+- [Tính năng] Ải Chương 2 rơi trang bị bậc Trúc Cơ, nhiều hơn và mạnh hơn. Túi chứa được 100 món.
+- [Cân bằng] Đã Trúc Cơ và hạ rồng thì ải Chương 1 cho ít Linh Thạch và trang bị hơn (còn 40%, 60%, 80% theo bậc).
+
 ## 0.176.0 - 2026-12-30 22:45 - Mang đủ 4 kỹ năng mới vào ải, rương cho cả tu vi mới
 
 - [Tính năng] Vào ải phải mang ít nhất 4 kỹ năng thường (không tính E, R). Thiếu thì bảng Bộ kỹ năng hiện số đang có; áp dụng cả Luyện tập.

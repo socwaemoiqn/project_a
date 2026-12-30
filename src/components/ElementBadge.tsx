@@ -40,7 +40,7 @@ export function ElementBadge({ source, strings }: SourceProps) {
   return element ? <Badge element={element} strings={strings} /> : null;
 }
 
-const Badge = ({ element, strings }: { element: DamageElement; strings: Strings }) => (
+export const Badge = ({ element, strings }: { element: DamageElement; strings: Strings }) => (
   <span className="element-badge" data-element={element}><ElementIcon element={element} />{strings.elements[element]}</span>
 );
 

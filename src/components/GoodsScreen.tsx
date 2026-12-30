@@ -24,9 +24,11 @@ interface GoodsScreenProps {
   detail: ReactNode;
   /** Nút chính ở đáy khung bên phải. */
   action?: ReactNode;
+  /** Số lần số dư vừa tăng: đổi là số dư loé vàng một nhịp. */
+  flash?: number;
 }
 
-export function GoodsScreen({ title, strings, stones, onClose, hint, closeKey, children, detail, action }: GoodsScreenProps) {
+export function GoodsScreen({ title, strings, stones, onClose, hint, closeKey, children, detail, action, flash }: GoodsScreenProps) {
   const body = useRef<HTMLDivElement>(null);
   useEffect(() => body.current?.querySelector<HTMLElement>('[data-item][aria-pressed="true"]')?.focus(), []);
 
@@ -43,7 +45,7 @@ export function GoodsScreen({ title, strings, stones, onClose, hint, closeKey, c
   };
 
   const wallet = (
-    <p className="goods-wallet" title={strings.stonesTotal}>
+    <p key={flash ?? 0} className="goods-wallet" title={strings.stonesTotal} data-flash={flash ? true : undefined}>
       <StoneIcon /><b>{formatNumber(stones, strings)}</b> {strings.stones}
     </p>
   );
@@ -62,13 +64,15 @@ export function GoodsScreen({ title, strings, stones, onClose, hint, closeKey, c
 }
 
 /** Một ô chọn món. `rank` là phẩm cấp, tô viền, hình và chữ của ô; không có thì ô trung tính. Món đang chọn được đánh dấu bằng bốn góc móc trắng. */
-export function GoodsSlot({ label, icon, count, rank, isActive, onPick, children }: {
+export function GoodsSlot({ label, icon, count, rank, isActive, onPick, onUse, children }: {
   label: string;
   icon: ReactNode;
   count?: number;
   rank?: GradeRank;
   isActive: boolean;
   onPick: () => void;
+  /** Nhấp đúp: làm luôn việc chính của món. */
+  onUse?: () => void;
   children?: ReactNode;
 }) {
   return (
@@ -76,7 +80,7 @@ export function GoodsSlot({ label, icon, count, rank, isActive, onPick, children
       type="button" className="goods-slot" data-item data-empty={count === 0 || undefined}
       aria-pressed={isActive} aria-label={count === undefined ? label : `${label} × ${count}`} title={label}
       {...gradeProps(rank)}
-      onClick={onPick}
+      onClick={onPick} onDoubleClick={onUse}
     >
       {icon}
       {count !== undefined && <b>{count}</b>}

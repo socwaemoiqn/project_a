@@ -16,8 +16,8 @@ import { CO_DUYEN, type BoonId } from '../../data/boons';
 import type { ChallengeId } from '../../data/challenges';
 import type { PactId } from '../../data/upgrades';
 import { CHEST_TIERS, rollChestTier } from '../../data/chests';
-import { STONES } from '../../data/economy';
-import { GEAR_BAG_SIZE, GEAR_BAG_WARN, GEAR_DROP, type GearBag, type GearGrade, type SetTiers } from '../../data/gear';
+import { STONES, suppressionOf } from '../../data/economy';
+import { NO_SETS, GEAR_BAG_SIZE, GEAR_BAG_WARN, GEAR_DROP, type GearBag, type GearGrade, type SetTiers } from '../../data/gear';
 import type { Enemy } from '../entities/Enemy';
 import { autoFuseUids, claimDeal, flushDeal, gearFuseDeal, gearModifiers, lootDeal, rollGear, setTiers, swapDeal, type GearDrop } from '../systems/Gear';
 import { HERBS, type HerbGrade } from '../../data/herbs';
@@ -29,7 +29,9 @@ import type { CultivationPerkId } from '../../data/cultivation';
 import { PEARL } from '../../data/pearl';
 import { MAX_SKILL_SLOTS, type CollectibleId, type MilestoneId } from '../../data/unlocks';
 import { MAXED_HEAL, SKIP_HEAL, type UpgradeChoice } from '../../data/upgrades';
-import { VILLAGE } from '../../data/story';
+import { BOUNTY_REGION, type BountyId } from '../../data/bounties';
+import { HUBS, VILLAGE, type HubId } from '../../data/story';
+import { bountyClaimDeal, bountyTallyDeal } from '../systems/Bounties';
 import { FOUNDATION, type FoundationGrade } from '../../data/foundation';
 import { tamMaGrade } from '../../data/tamMa';
 import type { CharacterController } from '../character/CharacterController';
@@ -42,7 +44,7 @@ import type { SaveStore } from '../core/SaveStore';
 import type { BoonSystem } from '../systems/BoonSystem';
 import { claimChallenges, tallyDeal, type ChallengeRun } from '../systems/Challenges';
 import type { CombatSystem } from '../systems/CombatSystem';
-import { foundationDeal, foundationModifiers } from '../systems/Foundation';
+import { foundationDeal, foundationModifiers, trainingDeal } from '../systems/Foundation';
 import { bodyModifiers, bodyPerks, claimBodyStageDeal } from '../systems/BodyTree';
 import { CULTIVATION_STEPS, cultivationDeal, cultivationModifiers, describeCultivation, perkValue } from '../systems/Cultivation';
 import { fuseDeal, pillDeal, rollHerb } from '../systems/Inventory';
@@ -159,6 +161,9 @@ export class RunFlow {
   /** Bộ đúng như người chơi chọn. Bộ thật sự mang vào ván là `UpgradeSystem.loadout` và `bag`. */
   private chosenLoadout: SpecialLoadout;
   private chosenSkills: readonly SkillId[] | null;
+  private currentHub: HubId = 'village';
+  /** Tinh anh đã hạ trong ván, cho bảng treo thưởng. */
+  private champions = 0;
   /** Bộ của ải Luyện tập: chọn được cả thứ chưa mở, không lưu. */
   private practice = DEFAULT_PRACTICE;
   /** Hai chiêu của Phòng thử. Khác null là đang ở đó: không ghi gì vào ô lưu, không lên cấp và không tính tu luyện. */
@@ -210,7 +215,10 @@ export class RunFlow {
       if (!this.isRunning) return;
       this.dropGear(enemy);
       this.earned += STONES.perKill[definition.rank];
-      if (championId) this.reach(`champion:${championId}`);
+      if (championId) {
+        this.champions++;
+        this.reach(`champion:${championId}`);
+      }
     });
   }
 
@@ -218,15 +226,30 @@ export class RunFlow {
   private dropGear({ definition, championId, isFinale, position }: Enemy): void {
     const isBoss = definition.rank === 'boss' || isFinale;
     if (!this.isCounted || (!isBoss && !championId)) return;
-    if (!isBoss && Math.random() >= GEAR_DROP.championChance) return;
-    if (this.hasUsedPearl && Math.random() >= PEARL.price.drops) return;
+    const realm = STAGES[this.currentStage].gearRealm ?? 1;
+    const championChance = realm > 1 ? GEAR_DROP.realmTwo.championChance : GEAR_DROP.championChance;
+    const share = this.suppression;
+    if (!isBoss && Math.random() >= championChance * share) return;
     const { saves, bus, showDrop } = this.context;
-    const owned = new Set([...(saves.loadSlot(saves.activeSlot)?.gear.items ?? []), ...this.loot].map((item) => item.id));
-    const { drop, pity } = rollGear(this.currentTier, owned, this.pity, isBoss, Math.random);
-    this.pity = pity;
-    this.loot.push(drop);
-    showDrop(drop.grade, position.x, position.z);
-    bus.emit('gear:drop', { item: drop });
+    const count = isBoss && realm > 1 ? GEAR_DROP.realmTwo.bossDrops : 1;
+    for (let i = 0; i < count; i++) {
+      // Boss bị áp chế cũng chỉ còn chừng đó khả năng rơi.
+      if (isBoss && share < 1 && Math.random() >= share) continue;
+      if (this.hasUsedPearl && Math.random() >= PEARL.price.drops) continue;
+      const owned = new Set([...(saves.loadSlot(saves.activeSlot)?.gear.items ?? []), ...this.loot].map((item) => item.id));
+      const { drop, pity } = rollGear(this.currentTier, owned, this.pity, isBoss, Math.random, realm);
+      this.pity = pity;
+      this.loot.push(drop);
+      showDrop(drop.grade, position.x, position.z);
+      bus.emit('gear:drop', { item: drop });
+    }
+  }
+
+  /** Phần Linh Thạch và tỉ lệ rơi trang bị còn lại khi đánh lại ải bị áp chế (`SUPPRESSION`); 1 là không bị. */
+  get suppression(): number {
+    const { saves } = this.context;
+    const save = saves.loadSlot(saves.activeSlot);
+    return suppressionOf(this.currentStage, this.currentTier, save?.foundation ?? null, this.milestones);
   }
 
   /** Mặc, tháo, khoá hoặc bán một món. Chỉ ở thôn. */
@@ -352,7 +375,8 @@ export class RunFlow {
   get stones(): number {
     if (!this.isCounted) return 0;
     const anomaly = this.currentAnomaly ? ANOMALIES[this.currentAnomaly].stones : 1;
-    return Math.floor(this.earned * TIERS[this.currentTier].stones * anomaly * (this.hasUsedPearl ? PEARL.price.stones : 1));
+    const stage = STAGES[this.currentStage].stones ?? 1;
+    return Math.floor(this.earned * stage * this.suppression * TIERS[this.currentTier].stones * anomaly * (this.hasUsedPearl ? PEARL.price.stones : 1));
   }
   /** Người chơi vừa lướt một lần. */
   noteDash(): void {
@@ -544,14 +568,15 @@ export class RunFlow {
    * Rời một ván đang dở thì chốt nó như một ván thua, nên Linh Thạch đã nhặt được giữ lại. Chốt ở đây chứ không lúc bấm nút,
    * để sân thôn tải hỏng thì ván vẫn còn nguyên và không bao giờ cộng tiền hai lần.
    */
-  enterVillage(isFirstVisit = false): void {
+  enterVillage(isFirstVisit = false, hub: HubId = 'village'): void {
+    this.currentHub = hub;
     if (this.isRunning) this.closeRun(false);
     this.setTier('normal');
     this.applyAnomaly(null);
     this.setDueling(false);
     this.isInStory = true;
     this.reset(this.context.player.preset.id, true);
-    const { x, z } = isFirstVisit ? VILLAGE.firstSpawn : VILLAGE.spawn;
+    const { x, z } = isFirstVisit ? VILLAGE.firstSpawn : HUBS[hub].spawn;
     this.context.player.position.set(x, 0, z);
     this.setPhase('VILLAGE');
     this.refreshLoadout();
@@ -646,16 +671,27 @@ export class RunFlow {
     if (deal) this.trade(deal);
   }
 
+  /** Nơi nghỉ vào gần nhất. */
+  get hub(): HubId {
+    return this.currentHub;
+  }
+
+  /** Lĩnh thưởng ở bảng treo thưởng. Chưa đủ số thì không có gì xảy ra. */
+  claimBounty(id: BountyId): void {
+    const { saves } = this.context;
+    this.trade(bountyClaimDeal(id, saves.loadSlot(saves.activeSlot)?.bountyClaims[id] ?? 0), 'reward');
+  }
+
   /** Mua một viên Trúc Cơ Đan ở Thương Các. */
   buyPill(): void {
     this.trade(pillDeal());
   }
 
-  private trade(deal: Deal): void {
+  private trade(deal: Deal, sound: 'cultivate' | 'reward' = 'cultivate'): void {
     const { saves, audio } = this.context;
     if (this.currentPhase !== 'VILLAGE' || !saves.transact(saves.activeSlot, deal).isDone) return;
     this.emitSave();
-    audio.play('cultivate');
+    audio.play(sound);
   }
 
   /** Trả Linh Thạch để lên một bậc tu luyện. Không đủ tiền hoặc đã tới bậc cuối thì không có gì xảy ra. */
@@ -994,16 +1030,27 @@ export class RunFlow {
     return { grade: result.save.foundation, challenges };
   }
 
+  /** Trả Linh Thạch để tu một bậc Trúc Cơ. Chỉ ở thôn, sau khi đã đột phá. */
+  trainFoundation(): void {
+    const { saves, audio } = this.context;
+    if (this.currentPhase !== 'VILLAGE') return;
+    const deal = trainingDeal(saves.loadSlot(saves.activeSlot));
+    if (!deal || !saves.transact(saves.activeSlot, deal).isDone) return;
+    this.applyCultivation();
+    this.emitSave();
+    audio.play('cultivate');
+  }
+
   /** Đưa cảnh giới và phẩm Trúc Cơ của ô đang dùng vào bảng chỉ số. */
   private applyCultivation(): void {
     const { saves, stats, player, upgrades } = this.context;
     const save = this.isTesting ? null : saves.loadSlot(saves.activeSlot);
     stats.set('cultivation', cultivationModifiers(describeCultivation(save?.cultivation ?? 0)));
     const grade = save?.foundation ?? null;
-    stats.set('foundation', foundationModifiers(grade));
+    stats.set('foundation', foundationModifiers(grade, save?.foundationStep ?? 0));
     stats.set('gear', save ? gearModifiers(save.gear) : []);
     this.applyBody(save ? save.bodyNodes : []);
-    this.context.applyGearSets(save ? setTiers(save.gear) : { fire: 0, water: 0 });
+    this.context.applyGearSets(save ? setTiers(save.gear) : NO_SETS);
     player.rig.setAura(grade);
     upgrades.bonusRerolls = (grade ? FOUNDATION[grade].bonus.rerolls : 0) + perkValue('reroll', save?.cultivation ?? 0);
     player.refreshModifiers();
@@ -1106,6 +1153,7 @@ export class RunFlow {
     this.bossAt = null;
     this.hits = 0;
     this.earned = 0;
+    this.champions = 0;
     this.settleBag(warnBag);
     this.loot = [];
     this.pity = this.context.saves.loadSlot(this.context.saves.activeSlot)?.gear.pity ?? 0;
@@ -1147,6 +1195,8 @@ export class RunFlow {
     const usedPearl = this.hasUsedPearl;
     const hadPearl = this.hasPearl;
     // Hỏi trước khi `recordRun` và `reach` ghi lần thắng này.
+    // Cả áp chế Chương 1 cũng theo mốc trước ván: lần đầu thắng rồng không bị giảm Linh Thạch.
+    const carried = this.stones;
     const before = saves.loadSlot(saves.activeSlot);
     const isFirstWin = isVictory && this.isCounted && !this.milestones.includes(`stage:${stage}`)
       && !Object.values(before?.records[stage] ?? {}).some(({ wins }) => wins > 0);
@@ -1158,7 +1208,7 @@ export class RunFlow {
     const tamMaBest = isVictory && this.tribulating && !isAssisted
       ? saves.recordTamMa(saves.activeSlot, tamMaGrade(this.context.duelHits()))
       : null;
-    const earned = Math.round(this.stones * (isVictory ? STONES.victory : 1));
+    const earned = Math.round(carried * (isVictory ? STONES.victory : 1));
     // Linh dược chỉ rơi từ Cửu U Yêu Vương (`HERBS.stage`). Bốc cấp ngay ở đây và ghi cùng lần với Linh Thạch, nên tải lại trang không bốc lại được.
     const herb = isVictory && stage === HERBS.stage && this.isCounted && (!usedPearl || Math.random() < PEARL.price.drops) ? rollHerb(Math.random()) : null;
     if (earned > 0 || herb) saves.transact(saves.activeSlot, { gain: { stones: earned, herbs: herb ? { [herb]: 1 } : undefined } });
@@ -1168,6 +1218,9 @@ export class RunFlow {
     if (gear.length > 0 || (this.isCounted && this.pity !== before?.gear.pity)) saves.transact(saves.activeSlot, lootDeal(gear, this.pity));
     this.loot = [];
     const autoFuse = this.tidyBag();
+    if (this.isCounted && STAGES[stage].region === BOUNTY_REGION) {
+      saves.transact(saves.activeSlot, bountyTallyDeal({ hunt: kills, champions: this.champions, victory: isVictory ? 1 : 0 }, tier));
+    }
     let stars: RunSummary['stars'] = null;
     let openedTier: RunSummary['openedTier'] = null;
     if (isVictory && this.isCounted) {

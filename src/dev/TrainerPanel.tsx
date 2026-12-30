@@ -9,7 +9,7 @@ import { ANOMALY_IDS, type AnomalyId } from '../data/anomalies';
 import { LOCALES } from '../data/locale';
 import { keepGameFocus } from '../components/GameHUD';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
-import { TRAINER_ITEMS } from './trainerItems';
+import { TRAINER_GROUPS, TRAINER_ITEMS, type TrainerGroup } from './trainerItems';
 import './trainer-panel.css';
 
 /** Dấu "đang bật" của riêng tab này, để biết trang vừa tải lại giữa chừng. Không nằm trong bản lưu. */
@@ -32,6 +32,7 @@ export function TrainerPanel({ bus, isInMenu, isAvailable }: TrainerPanelProps) 
   /** Trainer mất vì trang tải lại, không phải do người dùng tắt. */
   const [isLost, setIsLost] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const [group, setGroup] = useState<TrainerGroup>('realm');
   const [save, setSave] = useState<EngineEvents['save:change'] | null>(null);
   const [isTalking, setIsTalking] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -105,10 +106,13 @@ export function TrainerPanel({ bus, isInMenu, isAvailable }: TrainerPanelProps) 
       )}
       {isOpen && (
         <div className="trainer-body">
-          <button type="button" className="trainer-switch" role="switch" aria-checked={isOn} onMouseDown={keepGameFocus} onClick={() => bus.emit('cmd:trainer-set', { isOn: !isOn })}>
-            {isOn ? '☑ Đang bật' : '☐ Đang tắt'}
-          </button>
-          <p>{isOn ? 'Đang dùng bản lưu tạm. Tắt thì về menu với bản lưu thật, tải lại trang cũng vậy.' : 'Bật để thử trên bản lưu tạm, bản lưu thật giữ nguyên.'}</p>
+          <header className="trainer-head">
+            <strong>Trainer</strong>
+            <button type="button" className="trainer-switch" role="switch" aria-checked={isOn} onMouseDown={keepGameFocus} onClick={() => bus.emit('cmd:trainer-set', { isOn: !isOn })}>
+              {isOn ? 'Đang bật' : 'Đang tắt'}
+            </button>
+          </header>
+          <p>{isOn ? 'Đang dùng bản lưu tạm. Tắt hoặc tải lại là về bản thật.' : 'Bật để thử trên bản lưu tạm, bản lưu thật giữ nguyên.'}</p>
           {isAsking && (
             <div className="trainer-ask" role="alert">
               <p>Bản tạm có tiến trình mới: ải đã chơi, mốc hoặc cốt truyện. Tắt là mất hết.</p>
@@ -116,37 +120,44 @@ export function TrainerPanel({ bus, isInMenu, isAvailable }: TrainerPanelProps) 
               <button type="button" onMouseDown={keepGameFocus} onClick={() => bus.emit('cmd:trainer-set', { isOn: true })}>Dùng tiếp</button>
             </div>
           )}
-          <fieldset disabled={!isOn} data-item="anomaly">
-            <legend>Dị tượng ván sau</legend>
-            <select
-              aria-label="Dị tượng ván sau" value={anomaly}
-              onChange={(event) => {
-                const value = event.currentTarget.value as AnomalyId | 'none' | '';
-                setAnomaly(value);
-                bus.emit('cmd:anomaly-force', { id: value || null });
-              }}
-            >
-              <option value="">Ngẫu nhiên</option>
-              <option value="none">Không có</option>
-              {ANOMALY_IDS.map((id) => <option key={id} value={id}>{LOCALES.vi.anomalies[id].name}</option>)}
-            </select>
-          </fieldset>
-          {TRAINER_ITEMS.map(({ id, label, describe, buttons, pick }) => (
-            <fieldset key={id} disabled={!isOn} data-item={id}>
-              <legend>{label}: <b>{describe(slot)}</b></legend>
-              {buttons.map((button) => (
-                <button key={button.label} type="button" onMouseDown={keepGameFocus} onClick={() => bus.emit('cmd:trainer-apply', { deal: button.deal })}>{button.label}</button>
-              ))}
-              {pick && (
-                <select
-                  aria-label={pick.label} value={pick.indexOf(slot)}
-                  onChange={(event) => bus.emit('cmd:trainer-apply', { deal: pick.dealFor(Number(event.currentTarget.value)) })}
-                >
-                  {pick.options.map((option, index) => <option key={option} value={index}>{option}</option>)}
-                </select>
-              )}
+          <nav className="trainer-tabs">
+            {TRAINER_GROUPS.map(([id, label]) => (
+              <button key={id} type="button" data-tab={id} aria-pressed={group === id} onMouseDown={keepGameFocus} onClick={() => setGroup(id)}>{label}</button>
+            ))}
+          </nav>
+          <div className="trainer-list">
+            {TRAINER_ITEMS.map(({ id, group: page, label, describe, buttons, pick }) => (
+              <fieldset key={id} disabled={!isOn} data-item={id} hidden={page !== group}>
+                <legend><span>{label}</span><b>{describe(slot)}</b></legend>
+                {buttons.map((button) => (
+                  <button key={button.label} type="button" aria-pressed={button.isActive?.(slot)} onMouseDown={keepGameFocus} onClick={() => bus.emit('cmd:trainer-apply', { deal: button.deal })}>{button.label}</button>
+                ))}
+                {pick && (
+                  <select
+                    aria-label={pick.label} value={pick.indexOf(slot)}
+                    onChange={(event) => bus.emit('cmd:trainer-apply', { deal: pick.dealFor(Number(event.currentTarget.value)) })}
+                  >
+                    {pick.options.map((option, index) => <option key={option} value={index}>{option}</option>)}
+                  </select>
+                )}
+              </fieldset>
+            ))}
+            <fieldset disabled={!isOn} data-item="anomaly" hidden={group !== 'progress'}>
+              <legend><span>Dị tượng ván sau</span></legend>
+              <select
+                aria-label="Dị tượng ván sau" value={anomaly}
+                onChange={(event) => {
+                  const value = event.currentTarget.value as AnomalyId | 'none' | '';
+                  setAnomaly(value);
+                  bus.emit('cmd:anomaly-force', { id: value || null });
+                }}
+              >
+                <option value="">Ngẫu nhiên</option>
+                <option value="none">Không có</option>
+                {ANOMALY_IDS.map((id) => <option key={id} value={id}>{LOCALES.vi.anomalies[id].name}</option>)}
+              </select>
             </fieldset>
-          ))}
+          </div>
         </div>
       )}
       <button type="button" className="trainer-toggle" aria-expanded={isOpen} onMouseDown={keepGameFocus} onClick={() => setIsOpen(!isOpen)}>

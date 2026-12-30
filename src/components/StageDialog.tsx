@@ -1,7 +1,7 @@
 /**
  * @file Bảng Chọn Ải kín màn hình, có hai tầng: toàn cảnh các chương, và đường đi qua các ải của một chương kèm khung thông tin bên phải.
  * Xem ải nào cũng không làm đổi ải đã nhớ trong ô lưu, chỉ nút Vào Ải mới gửi `cmd:start`; bộ chưa đủ kỹ năng thì nút đó mở bảng Bộ kỹ năng. Tranh và các chương ở `WorldMap`, đường đi ở
- * `StageRoute`, thông tin ải do `stageInfo` suy ra. Nút Bộ kỹ năng cho thấy bộ đang mang của ải đang xem; nó phát sáng kèm lời nhắc khi người chơi chưa mở bảng lần nào, hoặc vừa có kỹ năng hay ô mới. Khung thông tin có cả kỷ lục của ải, và ba nút chọn bậc độ khó (`TierPicker`): sao tính riêng từng bậc, kỷ lục chỉ tính ở bậc Thường. Mở từ `MenuScreens`, và từ truyền tống trận qua `VillageHUD`. Cách bày theo mục "Màn hình lớn" của skill ui-style.
+ * `StageRoute`, thông tin ải do `stageInfo` suy ra. Nút Bộ kỹ năng cho thấy bộ đang mang của ải đang xem; nó phát sáng kèm lời nhắc khi người chơi chưa mở bảng lần nào, hoặc vừa có kỹ năng hay ô mới. Khung thông tin có cả kỷ lục của ải, và ba nút chọn bậc độ khó (`TierPicker`): sao tính riêng từng bậc, kỷ lục chỉ tính ở bậc Thường. Mở từ `MenuScreens`, và từ truyền tống trận qua `VillageHUD`; ở đó toàn cảnh có thêm nút sang nơi nghỉ kia (thôn hoặc Phường thị). Cách bày theo mục "Màn hình lớn" của skill ui-style.
  */
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { DEFAULT_PRESET, type PresetId } from '../data/characterConfig';
@@ -10,6 +10,8 @@ import type { Strings } from '../data/locale';
 import { REGION_IDS, stagesIn, type RegionId } from '../data/regions';
 import { MAX_STARS, STAGES, type StageId } from '../data/stages';
 import { SKILL_IDS } from '../data/skills';
+import { suppressionOf } from '../data/economy';
+import type { DamageElement } from '../data/elements';
 import { championsOf, isTierOpen, minutesOf, STAGE_TIERS, type StageTier } from '../data/tiers';
 import { STAGE_UNLOCKS, type CollectibleId } from '../data/unlocks';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
@@ -17,7 +19,7 @@ import type { RecordKind, RunRecord, SaveData } from '../engine/core/SaveStore';
 import { setTiers } from '../engine/systems/Gear';
 import type { EnemyPortraits } from '../engine/entities/enemyPortraits';
 import { Dialog } from './Dialog';
-import { ElementSign, FoeElements } from './ElementBadge';
+import { ElementSign, FoeElements, Badge } from './ElementBadge';
 import { formatNumber } from './formatNumber';
 import { formatTime } from './formatTime';
 import { fillShortage, LoadoutDialog, shortageOf, SLOT_LABELS } from './LoadoutDialog';
@@ -41,9 +43,11 @@ interface StageDialogProps {
   save: SaveData | null;
   onStart: (stage: StageId, tier: StageTier) => void;
   onClose: () => void;
+  /** Nút sang nơi nghỉ kia, chỉ truyền tống trận mới có. */
+  travel?: { label: string; onGo: () => void };
 }
 
-export function StageDialog({ bus, strings, stage, kit, save, onStart, onClose }: StageDialogProps) {
+export function StageDialog({ bus, strings, stage, kit, save, onStart, onClose, travel }: StageDialogProps) {
   const { stages: open } = kit;
   const body = useRef<HTMLDivElement>(null);
   /** Khác null là bảng Bộ kỹ năng đang mở, giữ những kỹ năng mới lúc vừa mở để gắn nhãn. */
@@ -127,6 +131,7 @@ export function StageDialog({ bus, strings, stage, kit, save, onStart, onClose }
     <Dialog title={isWorld ? strings.world : strings.regions[region].name} closeLabel={strings.close} onClose={onClose} isFull back={isWorld ? undefined : { label: strings.world, onBack: goBack }}>
       <div ref={body} className="stage-body" data-world={isWorld || undefined} tabIndex={-1} onKeyDown={steer}>
         <WorldMap strings={strings} save={save} region={region} isWorld={isWorld} onSelect={openRegion} />
+        {isWorld && travel && <button type="button" className="world-travel" onClick={travel.onGo}>{travel.label}</button>}
         {isWorld ? <p className="world-hint">{strings.pickChapter}</p> : (
           <>
             {stages.length > 0 && <StageRoute key={region} strings={strings} save={save} stages={stages} shown={shown} suggested={suggestIn(stages)} stateOf={stateOf} onShow={setShown} />}
@@ -193,6 +198,26 @@ function StageRating({ stage, tier, count, strings }: { stage: StageId; tier: St
     <div className="stage-rating">
       <h3>{tier === 'normal' ? strings.stars.title : strings.tiers.rating.replace('{tier}', strings.tiers.names[tier])}<StageStars count={count} strings={strings} /></h3>
       {count < MAX_STARS && <p>{'★'.repeat(count + 1)} {starRules(stage, strings)[count]}</p>}
+    </div>
+  );
+}
+
+/** Kháng, điểm yếu, né tránh của quái trong ải, và phần còn lại nếu ải đang bị áp chế. Ải không có gì thì không hiện. */
+function StageTraits({ stage, tier, save, strings }: { stage: StageId; tier: StageTier; save: SaveData | null; strings: Strings }) {
+  const { resist, weak, dodge } = STAGES[stage];
+  const share = suppressionOf(stage, tier, save?.foundation ?? null, save?.milestones ?? []);
+  const text = strings.stageTraits;
+  if (!resist && !weak && !dodge && share === 1) return null;
+  return (
+    <div className="stage-traits">
+      {resist && (
+        <p>{text.resist}: {(Object.entries(resist) as [DamageElement, number][]).map(([element, value]) => (
+          <span key={element}><Badge element={element} strings={strings} /> {Math.round(value * 100)}%</span>
+        ))}</p>
+      )}
+      {weak && <p>{text.weak}: {weak.map((element) => <Badge key={element} element={element} strings={strings} />)}</p>}
+      {dodge && <p>{text.dodge}: {Math.round(dodge * 100)}%</p>}
+      {share < 1 && <p className="stage-note">{text.suppressed.replace('{value}', String(Math.round(share * 100)))}</p>}
     </div>
   );
 }
@@ -282,6 +307,7 @@ function StageInfo({ bus, stage, tier, strings, kit: { stages: open, unlocked },
           </div>
         )}
       </dl>
+      <StageTraits stage={stage} tier={tier} save={save} strings={strings} />
       {!isPractice && <StageRating stage={stage} tier={tier} count={starsOf(stage, save, tier)} strings={strings} />}
       {isPractice ? <p className="stage-note">{strings.practiceNote}</p> : tier === 'normal' ? <StageRecords record={save?.records[stage]?.[preset]} strings={strings} />
         : <p className="stage-note">{strings.tiers.recordsNote}</p>}

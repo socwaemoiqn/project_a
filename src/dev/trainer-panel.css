@@ -37,10 +37,10 @@
 .trainer-body {
   display: grid;
   gap: 6px;
-  width: 290px;
+  width: 380px;
   max-height: calc(100vh - 80px);
-  overflow-y: auto;
-  padding: 8px;
+  overflow: hidden;
+  padding: 10px;
   background: rgb(12 22 26 / 94%);
   border: 1px solid #48606a;
   border-radius: 6px;
@@ -119,6 +119,58 @@
 .trainer legend {
   margin-bottom: 3px;
   padding: 0;
+}
+
+/* Bảng chính (TrainerPanel): đầu bảng, ba trang, mỗi món một dòng tên và giá trị rồi tới hàng nút. */
+.trainer-body:has(.trainer-list) {
+  display: flex;
+  flex-direction: column;
+}
+
+.trainer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+}
+
+.trainer-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.trainer-list {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.trainer .trainer-list fieldset {
+  padding: 6px 0 8px;
+  border-top: 1px solid #24383f;
+}
+
+.trainer .trainer-list fieldset[hidden] {
+  display: none;
+}
+
+.trainer-list legend {
+  display: flex;
+  float: left;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.trainer-list legend b {
+  color: #ffc93d;
+  text-align: right;
+}
+
+.trainer .trainer-body button[aria-pressed='true'] {
+  font-weight: 700;
+  color: #1c1405;
+  background: #ffc93d;
 }
 
 /* Trainer thẻ Cơ Duyên trong trận (TrainerBoons.tsx). */

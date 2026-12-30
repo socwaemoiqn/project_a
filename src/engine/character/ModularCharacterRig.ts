@@ -231,6 +231,11 @@ export class ModularCharacterRig {
   }
 
   /** Hào quang kích hoạt bộ trang bị. */
+  /** Bong bóng khiên quanh người. */
+  setWard(isOn: boolean): void {
+    this.gearAura.setWard(isOn);
+  }
+
   setGearAura(tiers: SetTiers): void {
     this.gearAura.set(tiers);
   }

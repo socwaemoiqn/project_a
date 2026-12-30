@@ -614,6 +614,10 @@ const ART: Readonly<Record<EnemyId, EnemyArt>> = {
   no_khoi: KHOI_LOI,
   phu_de_tu: DE_TU,
   trieu_khoi: TRIEU_KHOI,
+  // Boss mượn đòn (`BORROWED_BOSSES`) mượn luôn hình.
+  dang_le: TRIEU_KHOI,
+  thon_hon_thu: CUU_U_YEU_VUONG,
+  dang_hoa_nguyen: CUU_U_YEU_VUONG,
 };
 
 /** Hình riêng của tinh anh. Không có ở đây thì dùng hình của con gốc. */

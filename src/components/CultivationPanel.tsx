@@ -25,6 +25,8 @@ interface CultivationPanelProps {
   onRaise: () => void;
   /** Đã nhặt Thiên Nghịch Châu thì Tư Đồ Nam mới là người nói ở đầu trang. */
   hasPearl: boolean;
+  /** Chuyển sang xem cảnh giới Trúc Cơ. */
+  onNextRealm: () => void;
 }
 
 /** Phần trăm chạy từ số đang hiện tới số mới khi vừa nâng bậc, còn lại thì đổi ngay. Ghi thẳng vào DOM, không qua state. Trình đọc màn hình chỉ thấy số cuối. */
@@ -54,7 +56,7 @@ function CountedChange({ value, isCounting }: { value: number; isCounting: boole
   return <><span ref={text} aria-hidden="true" /><span className="visually-hidden">{formatChange(value)}</span></>;
 }
 
-export function CultivationPanel({ strings, state, shown, raise, onRaise, hasPearl }: CultivationPanelProps) {
+export function CultivationPanel({ strings, state, shown, raise, onRaise, hasPearl, onNextRealm }: CultivationPanelProps) {
   const pearl = useRef<HTMLSpanElement>(null);
   const purse = useRef<HTMLSpanElement>(null);
   const { step, layer, phase, bonus, next, stones, steps } = state;
@@ -77,7 +79,7 @@ export function CultivationPanel({ strings, state, shown, raise, onRaise, hasPea
             </ul>
           </section>
         </div>
-        <button type="button" className="stage-enter" aria-disabled="true">{strings.comingSoon}</button>
+        <button type="button" className="stage-enter" onClick={onNextRealm}>{strings.foundation.view}</button>
       </aside>
     );
   }

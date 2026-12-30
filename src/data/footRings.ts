@@ -45,6 +45,8 @@ export const FIVE_ELEMENTS_RING: FootRingSpec = { style: 'fiveElements', radius:
 export const GEAR_AURA_RINGS: Readonly<Record<GearSetId, { faint: FootRingSpec; bright: FootRingSpec }>> = {
   fire: { faint: { style: 'auraFaint', radius: 0.82, color: 0xffb03a }, bright: { style: 'auraBright', radius: 0.86, color: 0xffb03a } },
   water: { faint: { style: 'auraFaint', radius: 0.96, color: 0x4fb4ff }, bright: { style: 'auraBright', radius: 1, color: 0x4fb4ff } },
+  phoenix: { faint: { style: 'auraFaint', radius: 0.82, color: 0xff6a9c }, bright: { style: 'auraBright', radius: 0.86, color: 0xff6a9c } },
+  ocean: { faint: { style: 'auraFaint', radius: 0.96, color: 0x2fe0c0 }, bright: { style: 'auraBright', radius: 1, color: 0x2fe0c0 } },
 };
 
 /** Vòng của người chơi, mỗi skin một kiểu. */
@@ -58,6 +60,9 @@ export const PRESET_FOOT_RINGS: Readonly<Record<PresetId, FootRingSpec>> = {
 export const BOSS_FOOT_RINGS: Readonly<Record<BossId, FootRingSpec>> = {
   yeu_lang_vuong: { style: 'plain', radius: 1.5, color: 0x8fc7ff },
   trieu_khoi: { style: 'plain', radius: 1.2, color: 0x6f8cff },
+  dang_le: { style: 'plain', radius: 1.2, color: 0x9b6bff },
+  thon_hon_thu: { style: 'plain', radius: 1.7, color: 0x6fe0c0 },
+  dang_hoa_nguyen: { style: 'plain', radius: 1.7, color: 0xb05cff },
   cuu_u_yeu_vuong: { style: 'plain', radius: 1.4, color: 0xb06bff },
   thanh_moc_giao_long: { style: 'plain', radius: 1.25, color: 0x3fe0a0 },
   tam_ma: { style: 'plain', radius: 0.7, color: 0x9a6bff },

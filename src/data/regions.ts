@@ -14,7 +14,7 @@ export interface RegionDefinition {
 /** Xếp theo thứ tự truyện, từ trái sang phải. Tranh đang mượn của phim mở đầu và menu, có tranh riêng thì thay ở đây. */
 export const REGIONS: Readonly<Record<RegionId, RegionDefinition>> = {
   chapter_1: { art: 'assets/story/thon_que.webp' },
-  chapter_2: { art: 'assets/story/rung_dem.webp' },
+  chapter_2: { art: 'assets/story/chuong_2.webp' },
   chapter_3: { art: 'assets/menu/tien-mon.webp' },
   chapter_4: { art: 'assets/story/tien_nhan.webp' },
   chapter_5: { art: 'assets/menu/tien-cung.webp' },

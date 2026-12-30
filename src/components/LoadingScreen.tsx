@@ -44,10 +44,11 @@ export function LoadingScreen({ bus, strings }: LoadingScreenProps) {
   const { stage, isFailed } = screen;
   // Khu Luyện tập không phải một chương, và tên vùng trùng tên map.
   const isVillage = stage === 'village';
+  const isMarket = stage === 'market';
   const isDuel = stage === 'tam_ma';
-  const regionId = stage && STAGES[isVillage || isDuel ? VILLAGE.stage : stage].region;
-  const region = regionId && regionId !== 'practice' ? strings.regions[regionId] : null;
-  const place = isVillage ? strings.village : isDuel ? { name: strings.duel.title, text: strings.duel.text } : stage && { name: strings.stages[stage], text: strings.stageTexts[stage] };
+  const regionId = stage && STAGES[isVillage || isMarket || isDuel ? VILLAGE.stage : stage].region;
+  const region = isMarket ? strings.regions.chapter_2 : regionId && regionId !== 'practice' ? strings.regions[regionId] : null;
+  const place = isVillage ? strings.village : isMarket ? strings.market : isDuel ? { name: strings.duel.title, text: strings.duel.text } : stage && { name: strings.stages[stage], text: strings.stageTexts[stage] };
   return (
     <LoadingDialog label={strings.loading} isMap={stage !== null}>
       <TitleSpiritMotes />

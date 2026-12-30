@@ -11,7 +11,7 @@ export type SfxName = 'swing' | 'hurt' | 'clang' | 'step' | 'slam' | 'impact' | 
   | 'gem' | 'levelUp' | 'heal' | 'talisman' | 'thunder' | 'fireWheel' | 'finger' | 'fissure' | 'fireball' | 'seal' | 'soul' | 'fist' | 'fistFury' | 'swordQi' | 'dragon' | 'blink' | 'baguaBlast'
   | 'bossWarning' | 'bossRoar' | 'bossDash' | 'bloodShot' | 'spit' | 'victory' | 'defeat'
   | 'champion' | 'pact' | 'freeze' | 'freezeBurst' | 'rain' | 'serpentRoar' | 'farThunder' | 'jarBreak' | 'basketBreak'
-  | 'cultivate' | 'breakthrough' | 'fireSnake' | 'iceSpikes' | 'vines' | 'mountainSeal' | 'soulSeal' | 'soulSealBlast'
+  | 'cultivate' | 'reward' | 'breakthrough' | 'fireSnake' | 'iceSpikes' | 'vines' | 'mountainSeal' | 'soulSeal' | 'soulSealBlast'
   | 'cluck' | 'bark' | 'fuse' | 'explosion' | 'splash' | 'electric' | 'treeCreak' | 'treeFall';
 
 /** Độ to khi mọi thanh âm lượng ở mức cao nhất. */
@@ -452,6 +452,15 @@ export class AudioSFX {
         // Lên một kì: chuông ngọc nhỏ và ngắn, vì người chơi hay bấm dồn.
         this.playTone({ type: 'sine', from: 1568, to: 1560, duration: 0.36, gain: 0.09 });
         this.playTone({ type: 'sine', from: 2637, to: 2625, duration: 0.24, gain: 0.04, delay: 0.03 });
+        break;
+      case 'reward':
+        // Lĩnh thưởng: bốn tiếng chuông trong đi lên, rồi một loạt lanh canh như linh thạch rơi vào túi.
+        for (const [frequency, delay] of [[1047, 0], [1319, 0.07], [1568, 0.14], [2093, 0.22]] as const) {
+          this.playTone({ type: 'sine', from: frequency, to: frequency * 0.995, duration: 0.5, gain: 0.11, delay });
+        }
+        for (const delay of [0.34, 0.42, 0.49, 0.58]) {
+          this.playTone({ type: 'triangle', from: 3136, to: 2960, duration: 0.09, gain: 0.05, delay });
+        }
         break;
       case 'breakthrough':
         // Sang tầng mới hoặc viên mãn: chiêng trầm ngân dài, các bồi âm lệch nhau cho ra tiếng đồng, rồi lưỡi kiếm ngân lên.

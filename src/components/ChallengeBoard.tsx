@@ -7,7 +7,7 @@ import { Fragment } from 'react';
 import { CHALLENGE_FIRST_STAGE, CHALLENGE_GROUPS, CHALLENGE_IDS, CHALLENGES, type ChallengeGroup, type ChallengeId } from '../data/challenges';
 import { CHARACTER_PRESETS } from '../data/characterConfig';
 import type { Strings } from '../data/locale';
-import { CHALLENGE_STAGES, isClearedPerilous } from '../engine/systems/Challenges';
+import { CHAPTER_ONE_STAGES, isClearedPerilous } from '../engine/systems/Challenges';
 import { bodySpent } from '../engine/systems/BodyTree';
 import { describeCultivation } from '../engine/systems/Cultivation';
 import { equippedItems } from '../engine/systems/Gear';
@@ -132,7 +132,7 @@ function Progress({ strings, save, id }: { strings: Strings; save: SaveData | nu
       body = <p>{text.fromStage.replace('{stage}', strings.stages[CHALLENGE_FIRST_STAGE])}</p>;
       break;
     case 'stars': {
-      const stages = CHALLENGE_STAGES;
+      const stages = CHAPTER_ONE_STAGES;
       const missing = stages.filter((stage) => (save?.stars[stage] ?? 0) < goal.stars);
       body = (
         <>
@@ -153,7 +153,7 @@ function Progress({ strings, save, id }: { strings: Strings; save: SaveData | nu
       body = <p>{count(save?.tally[goal.stat] ?? 0, goal.min)}</p>;
       break;
     case 'allTier': {
-      const missing = CHALLENGE_STAGES.filter((stage) => !save || !isClearedPerilous(save, stage));
+      const missing = CHAPTER_ONE_STAGES.filter((stage) => !save || !isClearedPerilous(save, stage));
       body = <p className="challenge-missing">{text.missing}: {missing.map((stage) => strings.stages[stage]).join(', ')}</p>;
       break;
     }

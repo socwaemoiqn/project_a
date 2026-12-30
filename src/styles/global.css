@@ -2928,6 +2928,326 @@ dialog.dialog[data-full] {
   transform: none;
 }
 
+/* Nút sang nơi nghỉ kia, ở góc toàn cảnh của bảng Chọn Ải. */
+.dialog .world-travel {
+  position: absolute;
+  right: 32px;
+  bottom: 28px;
+  z-index: 3;
+  padding: 12px 30px;
+  font-size: 18px;
+  color: var(--text);
+  background: var(--pill);
+  border: 1px solid var(--gilt-soft);
+  border-radius: 999px;
+  transition: transform 0.15s;
+}
+
+.dialog .world-travel:hover,
+.dialog .world-travel:focus-visible {
+  border-color: var(--gilt);
+  transform: translateY(-2px);
+}
+
+/* Bảng treo thưởng: ba lệnh săn là ba tấm bia treo trên dây, viền vàng và móc góc; đang chọn thì viền sáng vàng. */
+.bounty-board {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  width: min(820px, 100%);
+  padding: 16px 8px 8px;
+  perspective: 900px;
+}
+
+.dialog .bounty-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+  aspect-ratio: 3 / 4;
+  padding: 16px 16px 8px;
+  color: var(--text);
+  background: linear-gradient(180deg, rgb(30 72 68 / 96%), rgb(10 30 31 / 96%));
+  border: 1px solid var(--gilt-soft);
+  border-radius: 10px;
+  transition: transform 0.3s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+/* Dây treo ở đỉnh bia. */
+.dialog .bounty-card::before {
+  content: '';
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  width: 36px;
+  height: 14px;
+  border: 2px solid var(--gilt);
+  border-bottom: 0;
+  border-radius: 18px 18px 0 0;
+  transform: translateX(-50%);
+}
+
+/* Bốn móc góc mảnh bên trong viền. */
+.dialog .bounty-card::after {
+  --corner: linear-gradient(var(--gilt), var(--gilt));
+  content: '';
+  position: absolute;
+  inset: 5px;
+  pointer-events: none;
+  background:
+    var(--corner) left top / 14px 1px, var(--corner) left top / 1px 14px,
+    var(--corner) right top / 14px 1px, var(--corner) right top / 1px 14px,
+    var(--corner) left bottom / 14px 1px, var(--corner) left bottom / 1px 14px,
+    var(--corner) right bottom / 14px 1px, var(--corner) right bottom / 1px 14px;
+  background-repeat: no-repeat;
+}
+
+.dialog .bounty-card:hover {
+  background: linear-gradient(180deg, rgb(42 92 86 / 96%), rgb(13 38 39 / 96%));
+}
+
+.dialog .bounty-card[aria-pressed='true'] {
+  color: var(--text);
+  background: linear-gradient(180deg, rgb(48 102 94 / 96%), rgb(14 42 43 / 96%));
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 0 26px rgb(240 199 99 / 45%);
+  transform: translateY(-6px);
+}
+
+.dialog .bounty-card:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+/* Tranh phủ cả tấm bia, tối dần về đáy cho chữ; lỗi tải thì còn lại nền ngọc của bia. */
+.bounty-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 9px;
+  mask-image: linear-gradient(#000 42%, rgb(0 0 0 / 22%) 66%, rgb(0 0 0 / 10%));
+  pointer-events: none;
+}
+
+.dialog .bounty-card > :not(.bounty-art) {
+  position: relative;
+  text-shadow: 0 1px 4px #000;
+}
+
+.dialog .bounty-card > .bounty-emblem {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+}
+
+.bounty-emblem {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  color: var(--accent);
+  background: radial-gradient(circle, #2f6b62, #0c2222 70%);
+  border: 1px solid var(--gilt);
+  border-radius: 50%;
+}
+
+.bounty-emblem .bounty-icon {
+  width: 30px;
+  height: 30px;
+}
+
+.bounty-card strong {
+  font-size: 18px;
+}
+
+.bounty-card .bounty-bar {
+  align-self: stretch;
+}
+
+.bounty-order {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.bounty-count {
+  color: var(--muted);
+}
+
+.bounty-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 14px;
+  color: var(--accent);
+  background: var(--pill);
+  border: 1px solid var(--gilt-soft);
+  border-radius: 999px;
+}
+
+.bounty-pill svg,
+.bounty-stone svg {
+  width: 18px;
+  height: 18px;
+}
+
+.bounty-foot {
+  display: grid;
+  place-items: center;
+  min-height: 34px;
+}
+
+.bounty-foot em {
+  color: #8fe0c0;
+  font-size: 14px;
+}
+
+.bounty-badge {
+  position: relative;
+  padding: 5px 20px;
+  font-weight: 700;
+  background: linear-gradient(180deg, #a53528, #6f1d16);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+}
+
+/* Quầng của nhãn thở chậm: chỉ đổi opacity. */
+.bounty-badge::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  box-shadow: 0 0 16px 2px var(--accent);
+  animation: bounty-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes bounty-pulse {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 1; }
+}
+
+/* Vừa lĩnh xong: thẻ lật một vòng rồi trở lại thành lệnh săn mới. */
+.dialog .bounty-card[data-fresh] {
+  animation: bounty-flip 0.8s 0.5s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+@keyframes bounty-flip {
+  from { transform: translateY(-6px) rotateY(0); }
+  50% { transform: translateY(-6px) rotateY(90deg) scale(1.04); }
+  51% { transform: translateY(-6px) rotateY(-90deg) scale(1.04); }
+  to { transform: translateY(-6px) rotateY(0); }
+}
+
+.dialog .goods-hero.bounty-hero {
+  position: relative;
+  flex: none;
+  height: clamp(130px, 22vh, 230px);
+  overflow: hidden;
+}
+
+/* Tranh phủ kín khung, lấy phần trên là nơi có chủ thể. */
+.dialog .goods-hero.bounty-hero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 14%;
+}
+
+.bounty-status {
+  position: absolute;
+  bottom: 8px;
+  padding: 2px 14px;
+  font-size: 13px;
+  color: var(--muted);
+  background: var(--pill);
+  border: 1px solid var(--gilt-soft);
+  border-radius: 999px;
+}
+
+.bounty-status[data-done] {
+  color: #9ff0cf;
+  border-color: #5fd0a8;
+}
+
+.bounty-info {
+  margin-top: 6px;
+  padding: 10px 14px;
+  color: var(--muted);
+  font-size: 14px;
+  background: rgb(8 24 24 / 70%);
+  border: 1px solid var(--gilt-soft);
+  border-radius: 8px;
+}
+
+.bounty-info p + p {
+  margin-top: 4px;
+}
+
+/* Số dư loé vàng lúc linh thạch bay tới. */
+.goods-wallet[data-flash] {
+  position: relative;
+}
+
+.goods-wallet[data-flash]::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  box-shadow: 0 0 22px 4px var(--accent);
+  opacity: 0;
+  animation: bounty-flash 1s 0.6s ease-out;
+}
+
+@keyframes bounty-flash {
+  30% { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.bounty-stone {
+  position: fixed;
+  top: -9px;
+  left: -9px;
+  z-index: 10;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px #6fe8ff);
+}
+
+/* Thanh tiến độ của bảng treo thưởng. */
+.bounty-bar {
+  height: 10px;
+  overflow: hidden;
+  background: rgb(0 0 0 / 45%);
+  border: 1px solid var(--gilt-soft);
+  border-radius: 999px;
+}
+
+.bounty-bar div {
+  height: 100%;
+  background: linear-gradient(90deg, #3f9c82, #8fe0c0);
+  transform-origin: left;
+  transition: transform 0.4s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bounty-badge::after,
+  .goods-wallet[data-flash]::after,
+  .dialog .bounty-card[data-fresh] {
+    animation: none;
+  }
+
+  .dialog .bounty-card,
+  .bounty-bar div {
+    transition: none;
+  }
+}
+
 /* Túi đồ và Thương Các. */
 .herb-icon {
   width: 56px;
@@ -4021,7 +4341,7 @@ dialog.dialog[data-full] {
   height: 280px;
   margin: -140px;
   background: url('./bagua.svg') center / contain no-repeat;
-  opacity: 0.13;
+  opacity: 0.075;
 }
 
 .breakthrough-sheen {
@@ -9229,7 +9549,12 @@ li.battle-slot:not([data-skill]) {
 .goods-slot .gear-mark { position: absolute; right: 3px; bottom: 2px; font-size: 11px; font-style: normal; }
 .goods-hero .gear-art { width: 120px; }
 .gear-kind { margin: 0; text-align: center; font-size: 13px; }
-.gear-lines { display: grid; gap: 3px; margin: 8px 0 0; }
+.gear-lines { display: grid; gap: 3px; margin: 3px 0 0; }
+/* Hai nhóm dòng: tiêu đề nhỏ kèm vạch kẻ; dòng chính khung vàng, chữ và số to hơn. */
+.goods-graded .gear-group { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-size: 12px; font-weight: 600; color: var(--muted); }
+.goods-graded .gear-group::after { content: ''; flex: 1; border-top: 1px solid var(--gilt-soft); }
+.gear-lines[data-main] > div { padding-block: 6px; font-size: 17px; border: 1px solid var(--gilt); }
+.gear-lines[data-main] dd b { font-size: 20px; }
 .gear-lines > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 3px 8px; background: rgb(6 18 20 / 60%); border-radius: 4px; }
 .gear-lines dd { display: flex; gap: 8px; align-items: baseline; margin: 0; white-space: nowrap; }
 .gear-lines dt .gear-stat { color: var(--stat); }
@@ -9320,6 +9645,12 @@ li.battle-slot:not([data-skill]) {
 .gear-totals li > i > i { display: block; height: 100%; background: var(--stat); }
 .gear-sets [data-set='fire'] { --set: #ff7a45; }
 .gear-sets [data-set='water'] { --set: #55b4ff; }
+.gear-sets [data-set='phoenix'] { --set: #ff6a9c; }
+.gear-sets [data-set='ocean'] { --set: #2fe0c0; }
+/* Huy hiệu đồ Trúc Cơ, dùng tới khi có ảnh riêng. */
+.gear-art .gear-realm { position: absolute; right: 2px; bottom: 2px; z-index: 2; padding: 0 4px; border: 1px solid #ffe08a; border-radius: 4px; background: #7a2417e6; color: #ffe9b0; font-size: 10px; font-style: normal; font-weight: 700; line-height: 14px; }
+.gear-realm::before { content: 'Trúc'; }
+:lang(en) .gear-realm::before { content: 'F'; }
 .gear-sets b { color: var(--set); }
 .gear-sets p span { display: flex; gap: 5px; margin-top: 3px; }
 .gear-sets u { width: 9px; height: 9px; border: 1px solid var(--set); rotate: 45deg; }
@@ -9466,6 +9797,11 @@ li.battle-slot:not([data-skill]) {
 
 /* Tab con của trang Tu luyện: Cảnh giới, Thể Tu, và hai lối chưa mở. */
 .cultivation-paths { position: absolute; top: 76px; left: clamp(12px, 2vw, 32px); z-index: 3; width: min(520px, 100% - var(--panel)); }
+.realm-switch { width: min(260px, 100%); margin-top: 6px; }
+.realm-switch .tabs button { padding-block: 2px; font-size: 14px; }
+/* Xem trước cảnh giới chưa đạt: không có bậc kế để canh, cả khung cuộn chung một lần. */
+.dao-panel[data-locked] .stage-info > .foundation-ladder { flex: none; }
+.dao-panel[data-locked] .foundation-ladder .realm-steps { flex: none; }
 .path-locked { position: absolute; top: 45%; left: 0; right: var(--panel); z-index: 1; text-align: center; }
 .path-locked b { font-size: 28px; color: var(--accent); }
 .path-locked p { color: var(--muted); }
@@ -9552,4 +9888,364 @@ li.battle-slot:not([data-skill]) {
 @media (max-width: 1100px) {
   .cultivation-paths { left: 10px; width: 360px; }
   .cultivation-paths .tabs button { padding-inline: 2px; font-size: 13px; white-space: nowrap; }
+}
+
+/* Kháng, điểm yếu và né tránh của quái ở bảng Chọn Ải. */
+.stage-traits p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 2px 0; font-size: 13px; }
+
+/* Đạo đài: trang Tu luyện sau khi đột phá Trúc Cơ (FoundationDais.tsx). `--free` là phần màn hình bên trái khung thông tin. */
+.dao-dai {
+  --free: calc(100vw - var(--panel));
+  --stage: min(80vh, calc(var(--free) * 0.74));
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.dao-sky {
+  position: absolute;
+  inset: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+  object-fit: cover;
+}
+
+/* Ba lớp cùng một khung 9:8, đặt giữa phần trống, chân sát đáy. */
+.dao-stage,
+.dao-phases,
+.dao-core {
+  position: absolute;
+  bottom: 1vh;
+  left: calc((var(--free) - var(--stage) * 1.125) / 2);
+  width: calc(var(--stage) * 1.125);
+  height: var(--stage);
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+}
+
+.dao-float {
+  position: absolute;
+  inset: 0;
+  animation: dao-float 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+.dao-tier {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: dao-rise 0.9s var(--glide) backwards;
+  animation-delay: calc(var(--i) * 70ms);
+}
+
+.dao-tier[data-state='built'] {
+  filter: drop-shadow(0 0 9px color-mix(in srgb, var(--grade) 60%, transparent));
+}
+
+.dao-tier[data-state='locked'] {
+  opacity: 0.075;
+  filter: grayscale(1) brightness(1.8);
+}
+
+.dao-tier[data-state='next'] {
+  filter: sepia(1) saturate(2.2) brightness(1.5);
+  animation: dao-next 2.4s ease-in-out infinite;
+}
+
+.dao-tier[data-fresh] {
+  animation: dao-drop 1s cubic-bezier(0.2, 0.9, 0.25, 1.15) backwards;
+}
+
+.dao-halo {
+  position: absolute;
+  inset: 8% 14% 6%;
+  background: radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--grade) 42%, transparent), transparent 68%);
+  animation: dao-breathe 5s ease-in-out infinite;
+}
+
+/* Vòng trận văn dưới chân đài: lớp ngoài ép dẹt, lớp trong quay. */
+.dao-ring {
+  position: absolute;
+  top: 69%;
+  left: 50%;
+  width: 104%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) scaleY(0.39);
+}
+
+.dao-ring[data-outer] {
+  width: 128%;
+  opacity: 0.55;
+}
+
+.dao-ring i {
+  position: absolute;
+  inset: 0;
+  border: 2px dashed rgb(240 205 112 / 55%);
+  border-radius: 50%;
+  box-shadow: 0 0 24px rgb(127 224 200 / 35%), inset 0 0 40px rgb(127 224 200 / 22%);
+  animation: dao-spin 60s linear infinite;
+}
+
+.dao-ring[data-outer] i {
+  border: 3px dotted rgb(143 211 192 / 60%);
+  animation: dao-spin 90s linear infinite reverse;
+}
+
+.dao-self {
+  position: absolute;
+  left: 50%;
+  z-index: 2;
+  transition: top 0.9s var(--glide);
+}
+
+/* Bóng tiếp đất, để chân không chìm vào quầng sáng của mặt đài. */
+.dao-self::before {
+  content: '';
+  position: absolute;
+  top: -13px;
+  left: -62px;
+  width: 124px;
+  height: 30px;
+  background: radial-gradient(ellipse, rgb(3 14 16 / 70%), transparent 70%);
+}
+
+.dao-self > img {
+  position: absolute;
+  bottom: -14px;
+  left: 0;
+  height: calc(var(--stage) * 0.27);
+  translate: -50% 0;
+  filter: drop-shadow(0 0 5px var(--grade));
+}
+
+.dao-motes {
+  position: absolute;
+  inset: 0;
+}
+
+.dao-motes i {
+  position: absolute;
+  bottom: 14%;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #eafff6;
+  box-shadow: 0 0 8px 2px var(--jade);
+  opacity: 0;
+  animation: dao-mote var(--time) var(--delay) ease-in infinite;
+}
+
+.dao-burst {
+  position: absolute;
+  left: 50%;
+  z-index: 1;
+}
+
+.dao-burst i,
+.dao-burst u {
+  position: absolute;
+  opacity: 0;
+}
+
+.dao-burst i {
+  width: calc(var(--stage) * 0.85);
+  aspect-ratio: 1 / 0.39;
+  border: 3px solid #ffe9a8;
+  border-radius: 50%;
+  box-shadow: 0 0 30px var(--grade), inset 0 0 30px var(--grade);
+  translate: -50% -50%;
+  animation: dao-ripple 1.2s 0.45s ease-out;
+}
+
+.dao-burst i + i {
+  animation-delay: 0.65s;
+}
+
+.dao-burst u {
+  bottom: 0;
+  width: 160px;
+  height: calc(var(--stage) * 0.75);
+  margin-left: -80px;
+  background: linear-gradient(to top, rgb(255 236 170 / 85%), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 45%, #000 55%, transparent);
+  transform-origin: bottom;
+  animation: dao-pillar 1.4s 0.35s ease-out;
+}
+
+.dao-phases svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: rgb(207 198 166 / 40%);
+  stroke-width: 1.5;
+}
+
+.dao-phases path[data-current] {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.dao-phases span {
+  position: absolute;
+  translate: 0 -50%;
+  padding: 3px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgb(8 26 28 / 80%);
+  color: var(--muted);
+  font-size: 15px;
+  white-space: nowrap;
+  animation: dao-slide 0.7s var(--glide) backwards;
+  animation-delay: calc(0.3s + var(--i) * 90ms);
+}
+
+.dao-phases span[data-reached] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.dao-phases span[data-current] {
+  border-color: #fff1bd;
+  background: var(--accent);
+  color: #142b2a;
+  font-weight: 700;
+  box-shadow: 0 0 18px rgb(240 199 99 / 65%);
+}
+
+/* Hư ảnh Kim Đan trên đỉnh: khoá, đủ chín tầng thì sáng hẳn. */
+.dao-core span {
+  position: absolute;
+  top: 9%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border: 2px dashed var(--accent);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(240 194 87 / 45%), rgb(10 32 36 / 80%) 70%);
+  box-shadow: 0 0 34px rgb(240 194 87 / 45%);
+  translate: -50% -50%;
+  animation: dao-breathe 3.6s ease-in-out infinite;
+}
+
+.dao-core svg {
+  width: 20px;
+  height: 20px;
+}
+
+.dao-core b {
+  position: absolute;
+  top: calc(9% + 36px);
+  left: 50%;
+  translate: -50% 0;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.dao-dai[data-done] .dao-core span {
+  border-style: solid;
+  background: radial-gradient(circle, #fff6cf, #f0c257 45%, rgb(240 194 87 / 20%) 75%);
+  box-shadow: 0 0 60px 14px rgb(240 194 87 / 70%);
+}
+
+@keyframes dao-float { 50% { transform: translateY(-9px); } }
+@keyframes dao-spin { to { transform: rotate(360deg); } }
+@keyframes dao-rise { from { opacity: 0; transform: translateY(7%); } }
+@keyframes dao-next { 0%, 100% { opacity: 0.16; } 50% { opacity: 0.5; } }
+@keyframes dao-drop { 0% { opacity: 0; transform: translateY(-20%) scale(1.14); } 40% { opacity: 1; } }
+@keyframes dao-breathe { 50% { opacity: 0.55; scale: 1.06; } }
+@keyframes dao-mote { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: 0.9; } 100% { opacity: 0; transform: translateY(calc(var(--stage) * -0.55)); } }
+@keyframes dao-ripple { 0% { opacity: 1; scale: 0.35; } 100% { opacity: 0; scale: 1.45; } }
+@keyframes dao-pillar { 0% { opacity: 0; transform: scaleY(0.1); } 30% { opacity: 1; transform: scaleY(1); } 100% { opacity: 0; transform: scaleY(1.1) scaleX(0.3); } }
+@keyframes dao-slide { from { opacity: 0; transform: translateX(-20px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .dao-dai * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .dao-tier[data-state='next'] { opacity: 0.4; }
+  .dao-motes, .dao-burst { display: none; }
+}
+
+/* Khung bên phải khi đã Trúc Cơ: chỉ số xếp hai cột, danh sách bậc cuộn riêng và giữ bậc kế ở giữa. */
+.dao-panel .stage-info > h2 span {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.foundation-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 12px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.foundation-stats div {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 3px 0;
+  border-bottom: 1px solid rgb(201 165 82 / 25%);
+}
+
+.foundation-stats dd {
+  margin: 0;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.dao-panel .stage-info > .foundation-ladder {
+  display: flex;
+  flex: 1 0 170px;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.foundation-ladder .realm-steps {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden auto;
+  list-style: none;
+  scrollbar-color: rgb(201 165 82 / 50%) transparent;
+  scrollbar-width: thin;
+}
+
+.foundation-ladder li {
+  flex-wrap: wrap;
+}
+
+.foundation-ladder li[data-next] {
+  padding: 6px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: rgb(240 199 99 / 10%);
+}
+
+.foundation-ladder li p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  width: 100%;
+  margin: 4px 0 0;
+  font-size: 12.5px;
+}
+
+.foundation-ladder li p b {
+  font-weight: 400;
 }

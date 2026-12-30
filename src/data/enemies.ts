@@ -19,9 +19,11 @@ import {
  */
 
 /** Mã của từng loại Yêu Ma, lấy từ `enemies.json`: Âm Hồn, Yêu Lang, Thạch Ma, Độc Chu, Đệ tử ngoại môn, Khôi lỗi gỗ, Triệu Khôi, Yêu Lang Vương, Cửu U Yêu Vương, Thanh Mộc Giao Long và Tâm Ma. */
-export type EnemyId = keyof typeof raw.enemies;
+/** Boss Chương 2 chưa có đòn và hình riêng: mượn của một boss đang có. Làm đòn riêng thì chuyển con đó vào enemies.json. */
+export type BorrowedBossId = 'dang_le' | 'thon_hon_thu' | 'dang_hoa_nguyen';
+export type EnemyId = keyof typeof raw.enemies | BorrowedBossId;
 /** Boss không ra theo đợt mà do `BossSystem` thả, xem `STAGES`. */
-export type BossId = Extract<EnemyId, 'yeu_lang_vuong' | 'trieu_khoi' | 'cuu_u_yeu_vuong' | 'thanh_moc_giao_long' | 'tam_ma'>;
+export type BossId = Extract<EnemyId, 'yeu_lang_vuong' | 'trieu_khoi' | 'cuu_u_yeu_vuong' | 'thanh_moc_giao_long' | 'tam_ma' | BorrowedBossId>;
 /** Quái ra theo đợt. Màn nào có con nào thì khai báo ở `enemies` trong `STAGES`. */
 export type MinionId = Exclude<EnemyId, BossId>;
 
@@ -555,7 +557,26 @@ const ENEMY = object<EnemyDefinition>({
 });
 
 /** Đọc từ `enemies.json`. Sai khuôn thì ném lỗi ngay khi nạp, nên engine không bao giờ thấy số liệu hỏng. */
-export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = loadData('enemies.json', raw, 4, 'enemies', ENEMY);
+const LOADED: Readonly<Record<keyof typeof raw.enemies, EnemyDefinition>> = loadData('enemies.json', raw, 4, 'enemies', ENEMY);
+
+/** Đằng Lệ không mang theo tiếng hô, việc bỏ chạy và phi kiếm riêng của Triệu Khôi. */
+function borrowDangLe(origin: EnemyDefinition): EnemyDefinition {
+  return {
+    ...origin, elements: ['dark', 'earth'], flees: false, ridesSword: false, immuneSources: undefined,
+    phases: origin.phases?.map((phase) => ({ ...phase, specials: phase.specials?.filter((special) => special.kind !== 'sevenStar') })),
+  };
+}
+
+export const BORROWED_BOSSES: Readonly<Record<BorrowedBossId, keyof typeof raw.enemies>> = {
+  dang_le: 'trieu_khoi', thon_hon_thu: 'cuu_u_yeu_vuong', dang_hoa_nguyen: 'cuu_u_yeu_vuong',
+};
+
+export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = {
+  ...LOADED,
+  dang_le: borrowDangLe(LOADED.trieu_khoi),
+  thon_hon_thu: { ...LOADED.cuu_u_yeu_vuong, elements: ['earth', 'dark'] },
+  dang_hoa_nguyen: { ...LOADED.cuu_u_yeu_vuong, elements: ['dark', 'lightning'] },
+};
 
 export const ENEMY_IDS = Object.keys(ENEMIES) as EnemyId[];
 

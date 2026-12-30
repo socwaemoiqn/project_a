@@ -7,6 +7,7 @@ import type * as THREE from 'three';
 import { AFFLICTIONS, ELEMENT_WORD_GAP, MAX_DAMAGE_TAKEN, WITHOUT_AFFLICTION, type ElementWord } from '../../data/afflictions';
 import { ANIMATION_TIMING } from '../../data/characterConfig';
 import { SKINS } from '../../data/skins';
+import { WEAK_DAMAGE, type StageDefinition } from '../../data/stages';
 import { COUNTER_DAMAGE, counterOf, ELEMENT_OF, isImmuneTo, type Counter, type DamageElement } from '../../data/elements';
 import { IMPULSES } from '../../data/environment';
 import { HORDE_COMBAT, MAX_ENEMY_RADIUS } from '../../data/enemies';
@@ -105,6 +106,8 @@ export interface CombatContext {
   vfx: VFXManager;
   numbers: DamageNumbers;
   events: RunEvents;
+  /** Kháng, điểm yếu và né tránh quái của ải đang đánh (`STAGES`). */
+  stage(): Pick<StageDefinition, 'resist' | 'weak' | 'dodge'>;
   /** Cả bầy đang nhận thêm bao nhiêu sát thương. */
   horde: HordeCondition;
   /** Một đòn vừa chạm vào con quái miễn nhiễm với hệ của nó. */
@@ -126,6 +129,9 @@ const ICE = { color: 0xa9e6ff, sparks: 5 } as const;
 const COUNTER_COLORS: Readonly<Partial<Record<Counter, number>>> = { strong: 0xff7ac6, weak: 0x929da6 };
 /** Số 0 hiện khi mục tiêu miễn nhiễm, và nghỉ chừng này giây mới hiện tiếp, vì đòn quét chạm vào nó ở mọi frame. */
 const IMMUNE = { color: 0x9fb4c0, gap: 0.5 } as const;
+
+/** Một nguồn vừa bị né thì trượt tiếp con đó chừng này giây. */
+const DODGE_WINDOW = 0.3;
 
 const serpentOf = (target: CombatTarget): SerpentFlight | null => (target instanceof Enemy ? target.serpent : null);
 
@@ -182,7 +188,7 @@ export class CombatSystem implements GameSystem {
   /** Còn chừng này giây mới đánh dấu chí mạng tiếp. */
   private critWait = 0;
   /** Còn chừng này giây mới hiện tiếp mỗi loại chữ báo. */
-  private readonly wordWait: Record<ElementWord, number> = { frozen: 0, toxicBlast: 0, shatter: 0 };
+  private readonly wordWait: Record<ElementWord, number> = { frozen: 0, toxicBlast: 0, shatter: 0, dodge: 0 };
   private readonly reactions: ElementReactions;
   /** Bản đã nhân sát thương của đòn đang xử lý. Chỉ dùng trong lúc gọi `receiveHit`. */
   private readonly scaledHit: IncomingHit = { damage: 0, directionX: 0, directionZ: 0, knockback: 0 };
@@ -211,6 +217,8 @@ export class CombatSystem implements GameSystem {
     wordWait.frozen = Math.max(0, wordWait.frozen - dt);
     wordWait.toxicBlast = Math.max(0, wordWait.toxicBlast - dt);
     wordWait.shatter = Math.max(0, wordWait.shatter - dt);
+    wordWait.dodge = Math.max(0, wordWait.dodge - dt);
+    this.clock += dt;
     // Trận pháp niệm chiêu chặn va chạm của quái, nếu không người chơi bị vây sẽ luôn bị ngắt chiêu. Đòn có cảnh báo
     // như của hình nộm vẫn ngắt được, theo STATE_PRIORITY.
     if (this.grace === 0 && !this.isCasting()) this.resolveContact();
@@ -352,6 +360,10 @@ export class CombatSystem implements GameSystem {
   /** Hệ số của mốc bộ trang bị, nhân thêm cùng `elementScale`. */
   gearScale: Readonly<Partial<Record<DamageElement, number>>> = {};
 
+  private dodges = new WeakMap<Enemy, { source: DamageSource; until: number }>();
+  /** Đồng hồ của trận, giây. */
+  private clock = 0;
+
   /**
    * Gây sát thương lên một mục tiêu, kèm số, tia lửa, tia văng và việc tính quái bị diệt.
    * @param source nơi được tính công trong bảng tổng kết
@@ -367,12 +379,22 @@ export class CombatSystem implements GameSystem {
       this.showImmune(enemy);
       return false;
     }
+    if (enemy && source && !hit.isFixed && !hit.isLingering && this.isDodged(enemy, source)) return false;
     // Sát thương đã chốt, gồm cả nhịp cháy và độc, thì không nhân thêm lần nào nữa.
     const isScaled = enemy !== null && !hit.isFixed;
-    const counter = isScaled && element ? counterOf(element, enemy.definition.elements) : 'none';
+    let counter = isScaled && element ? counterOf(element, enemy.definition.elements) : 'none';
     let damage = isScaled ? hit.damage * this.damageTakenBy(enemy) * COUNTER_DAMAGE[counter] : hit.damage;
     // Dị tượng làm yếu hoặc mạnh một hệ. Cháy và độc lấy theo số này nên tự đổi theo.
     if (isScaled && element) damage *= (this.elementScale[element] ?? 1) * (this.gearScale[element] ?? 1);
+    if (isScaled && element) {
+      // Kháng và điểm yếu của ải. Số hiện ra lấy màu như khi bị khắc hoặc khắc được.
+      const { resist, weak } = this.context.stage();
+      const resisted = resist?.[element] ?? 0;
+      const isWeak = weak?.includes(element) ?? false;
+      damage *= (1 - resisted) * (isWeak ? WEAK_DAMAGE : 1);
+      if (resisted > 0) counter = 'weak';
+      else if (isWeak) counter = 'strong';
+    }
     // Chí mạng và khuếch đại chỉ tính trên đòn gốc: cháy, độc và phản ứng đã lấy theo số này.
     let isCrit = false;
     if (isScaled && !hit.isLingering) {
@@ -457,7 +479,8 @@ export class CombatSystem implements GameSystem {
   /** Về đầu ván. Mục tiêu lẻ vẫn được giữ. */
   reset(): void {
     this.kills = this.grace = this.immuneWait = this.critWait = 0;
-    this.wordWait.frozen = this.wordWait.toxicBlast = this.wordWait.shatter = 0;
+    this.wordWait.frozen = this.wordWait.toxicBlast = this.wordWait.shatter = this.wordWait.dodge = 0;
+    this.dodges = new WeakMap();
     this.ledger.reset();
   }
 
@@ -468,6 +491,21 @@ export class CombatSystem implements GameSystem {
   /** Phá giáp và Hoán Vũ cộng lại, có một trần chung. */
   private damageTakenBy({ afflictions }: Enemy): number {
     return Math.min(MAX_DAMAGE_TAKEN, this.context.horde.damageTaken + afflictions.extraDamage);
+  }
+
+  /**
+   * Quái của ải có né thì tung một lần. Né được thì cùng nguồn đó trượt luôn con này thêm `DODGE_WINDOW` giây, để đạn
+   * xuyên và đòn quét chạm ở mọi frame không tung lại cho tới khi trúng.
+   */
+  private isDodged(enemy: Enemy, source: DamageSource): boolean {
+    const chance = (this.context.stage().dodge ?? 0) - this.context.stats.accuracy;
+    if (chance <= 0) return false;
+    const last = this.dodges.get(enemy);
+    if (last && last.source === source && this.clock < last.until) return true;
+    if (Math.random() >= chance) return false;
+    this.dodges.set(enemy, { source, until: this.clock + DODGE_WINDOW });
+    this.announce(enemy, 'dodge');
+    return true;
   }
 
   /** Con này có miễn nhiễm với hệ của đòn không. Có thì báo cho người chơi biết. */

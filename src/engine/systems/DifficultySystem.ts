@@ -74,6 +74,11 @@ export class DifficultySystem {
     this.load(stage);
   }
 
+  /** Số liệu của ải đang đánh: kháng, điểm yếu, né tránh, hệ số Linh Thạch và trang bị. */
+  get rules(): StageDefinition {
+    return this.stage;
+  }
+
   /** Định nghĩa cho một con sắp ra: ải bật `hasUpgradedMoves` thì dùng đòn mới. Gọi một lần cho mỗi con, vì `share` chọn ngẫu nhiên. */
   definitionOf(id: EnemyId): EnemyDefinition {
     const share = ENEMIES[id].upgrade?.share ?? 1;

@@ -33,8 +33,8 @@ export interface TierDefinition {
 
 export const TIERS: Readonly<Record<StageTier, TierDefinition>> = {
   normal: { hp: 1, damage: 1, speed: 1, stones: 1, champions: 0, xp: 1, levels: 0 },
-  hard: { hp: 1.8, damage: 1.8, speed: 1.05, stones: 1.25, champions: 1, xp: 1.15, levels: 3 },
-  perilous: { hp: 2.5, damage: 2.5, speed: 1.1, stones: 1.5, champions: 2, xp: 1.3, levels: 5 },
+  hard: { hp: 1.5, damage: 1.5, speed: 1.05, stones: 1.25, champions: 1, xp: 1.15, levels: 3 },
+  perilous: { hp: 2, damage: 2, speed: 1.1, stones: 1.5, champions: 2, xp: 1.3, levels: 5 },
 };
 
 /**

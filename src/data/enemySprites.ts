@@ -3,6 +3,7 @@
  * `enemyArt` tải ảnh, `enemyPose` chọn ô theo trạng thái. Bóng Tâm ma mượn ảnh nhân vật rồi nhuộm tối (`shade`, `rim`). Ảnh tạo bằng `npm run sprites:enemy` (bảng 4x4) hoặc `npm run sprites:poses` (ghép từ nhiều ảnh).
  */
 import type { EnemyLook } from './champions';
+import { BORROWED_BOSSES } from './enemies';
 
 /** Số thứ tự ô của từng dáng, đếm từ 0, từ trái sang phải rồi xuống hàng. */
 export interface SpritePoses {
@@ -70,7 +71,7 @@ const HUMAN_POSES: SpritePoses = { walk: [0, 1, 2, 3], stand: [4, 5, 6, 7], wind
  * Quái không có trong này, hoặc ảnh không tải được, thì giữ hình pixel. Tinh anh cũng khai báo ở đây bằng mã của nó,
  * và `size` là cỡ trước khi nhân với `size` trong champions.json.
  */
-export const ENEMY_SPRITES: Readonly<Partial<Record<EnemyLook, EnemySprite>>> = {
+const DRAWN_SPRITES: Readonly<Partial<Record<EnemyLook, EnemySprite>>> = {
   yeu_lang: {
     image: '/assets/enemies/yeu_lang.webp',
     columns: 4,
@@ -212,4 +213,10 @@ export const ENEMY_SPRITES: Readonly<Partial<Record<EnemyLook, EnemySprite>>> = 
     redGlow: 0.6,
     poses: { walk: [0], windup: 0, dash: 0, cast: 0, stun: 0, roar: 0 },
   },
+};
+
+/** Boss mượn đòn (`BORROWED_BOSSES`) dùng chung ảnh với con gốc. */
+export const ENEMY_SPRITES: Readonly<Partial<Record<EnemyLook, EnemySprite>>> = {
+  ...DRAWN_SPRITES,
+  ...Object.fromEntries(Object.entries(BORROWED_BOSSES).map(([id, base]) => [id, DRAWN_SPRITES[base]!])),
 };

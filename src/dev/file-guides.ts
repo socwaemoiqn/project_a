@@ -836,6 +836,21 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Hình dáng: .character-panel, .realm-world trong global.css.', 'Tranh nền: CHARACTER_SCREEN trong characterScreen.ts.', 'Thêm trang: thêm vào CharacterTab, một tab ở đây và chữ trong locale.ts.'],
     related: ['src/data/characterScreen.ts', 'src/components/CharacterSheet.tsx', 'src/components/RealmRoute.tsx', 'src/components/CultivationPanel.tsx', 'src/components/VillageHUD.tsx'],
   },
+  'src/components/FoundationDais.tsx': {
+    summary: 'Tranh của trang Tu luyện sau khi đột phá Trúc Cơ: đạo đài chín tầng, mỗi bậc tu đắp thêm một tầng, kèm nhân vật, trận văn và linh khí.',
+    tweaks: ['Hình dáng và nhịp chuyển động: các class .dao- trong global.css.', 'Tranh nền: assets/story/dao_dai/bg.webp (ảnh vẽ, nạp bằng build-story-art.mjs scene). Tầng đài: scripts/blender/dao_dai.py.'],
+    related: ['src/components/CharacterDialog.tsx', 'src/components/FoundationPanel.tsx', 'src/data/foundation.ts'],
+  },
+  'scripts/erase-mark.mjs': {
+    summary: 'Xoá dấu sao mờ của công cụ tạo ảnh khỏi một ảnh vẽ trước khi đưa vào game.',
+    tweaks: ['Cỡ mảng vá: radius trong erase.'],
+    related: ['scripts/build-ground-art.mjs', 'scripts/build-story-art.mjs'],
+  },
+  'src/components/FoundationPanel.tsx': {
+    summary: 'Khung bên phải của trang Tu luyện khi đã Trúc Cơ: phẩm, kì và tầng, chỉ số bậc tu cộng, chín bậc kèm giá và nút Tu luyện.',
+    tweaks: ['Mức tăng và giá: FOUNDATION_TRAINING trong foundation.ts.', 'Chữ: foundation trong locale.ts.'],
+    related: ['src/data/foundation.ts', 'src/engine/systems/Foundation.ts', 'src/components/CharacterDialog.tsx'],
+  },
   'src/components/CultivationPanel.tsx': {
     summary: 'Khung bên phải của trang Tu luyện: cảnh giới đang có, ba kì của tầng đang xem tăng gì, giá bao nhiêu, điều kiện lên Trúc Cơ và nút Tu luyện. Vừa nâng bậc thì số chạy và Tư Đồ Nam khen một câu.',
     tweaks: ['Hình dáng: .cultivation, .realm-steps, .realm-bar trong global.css.', 'Giá và mức tăng không nằm ở đây mà ở cultivation.ts.', 'Lời khen: pearlPraise trong locale.ts.'],
@@ -1739,7 +1754,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/dev/TrainerPanel.tsx', 'src/dev/trainerItems.ts', 'src/engine/core/SaveStore.ts', 'src/engine/sandbox/RunFlow.ts'],
   },
   'src/dev/trainerItems.ts': {
-    summary: 'Các món của Trainer: Linh Thạch và bậc tu luyện.',
+    summary: 'Các món của Trainer, chia ba trang: tu vi (gồm phẩm và từng cấp Trúc Cơ), tài sản, tiến trình.',
     tweaks: ['Thêm món, thêm nút hoặc đổi lượng: TRAINER_ITEMS.'],
     related: ['src/dev/TrainerPanel.tsx', 'src/engine/sandbox/Trainer.ts', 'src/engine/core/deal.ts'],
   },
@@ -2027,6 +2042,27 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Hình dáng: các class .goods trong global.css. Tranh nền: CHARACTER_SCREEN.art.'],
     related: ['src/components/InventoryDialog.tsx', 'src/components/ShopDialog.tsx', 'src/components/Dialog.tsx'],
   },
+  'src/components/BountyIcons.tsx': {
+    // Tranh trên bia: public/assets/bounties/, tạo bằng build-story-art.mjs bounty.
+    summary: 'Hình vẽ của bảng treo thưởng: ba icon việc săn.',
+    tweaks: ['Đổi nét vẽ của icon.'],
+    related: ['src/components/BountyDialog.tsx'],
+  },
+  'src/components/BountyDialog.tsx': {
+    summary: 'Bảng treo thưởng ở Phường thị: ba việc săn, tiến độ, phần thưởng và nút lĩnh.',
+    tweaks: ['Đổi cách bày bảng.', 'Số cần và tiền thưởng ở src/data/bounties.ts.'],
+    related: ['src/data/bounties.ts', 'src/components/GoodsScreen.tsx', 'src/components/VillageHUD.tsx'],
+  },
+  'src/data/bounties.ts': {
+    summary: 'Số liệu bảng treo thưởng: ba việc săn, số cần và Linh Thạch mỗi lần lĩnh.',
+    tweaks: ['Đổi số cần hoặc tiền thưởng.'],
+    related: ['src/engine/systems/Bounties.ts', 'src/components/BountyDialog.tsx'],
+  },
+  'src/engine/systems/Bounties.ts': {
+    summary: 'Luật bảng treo thưởng: cộng tiến độ sau ván và giao dịch lĩnh thưởng.',
+    tweaks: ['Đổi cách đếm hoặc điều kiện lĩnh.'],
+    related: ['src/data/bounties.ts', 'src/engine/sandbox/RunFlow.ts', 'src/engine/core/deal.ts'],
+  },
   'src/components/ShopDialog.tsx': {
     summary: 'Thương Các kín màn hình: kệ hàng, chi tiết và nút mua Trúc Cơ Đan bằng Linh Thạch.',
     tweaks: ['Giá: FOUNDATION_PILL_PRICE trong herbs.ts. Số kệ chờ: COMING_SHELVES.'],
@@ -2077,7 +2113,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Bóng của cây, đá, cột đậm bao nhiêu: SHADOW_OPACITY. Đổi hướng nắng thì phải bake lại shadow.jpg.',
       'Sàn loang đậm nhạt bao nhiêu: TINT_STRENGTH. Hoạ tiết đất ngoài sân: paintSoil, SOIL_SIZE.',
       'Hậu sơn: cột, trúc, đá sửa trong scripts/blender/props.py, nhà cửa trong buildings.py; ô sàn và trận đồ trong scripts/blender/floor.py, rồi xuất lại bằng Blender.',
-      'Rừng gần thôn: scripts/blender/forest.py. Sơn môn: gate.py. Thôn: village.py. Linh Mạch Cổ Đàm: spring.py. Cây và đá dùng chung cho cả ba: nature.py.',
+      'Rừng gần thôn: scripts/blender/forest.py. Sơn môn: gate.py. Ngoại thành Đằng gia: dang_gia.py. Quyết Minh Cốc: quyet_minh.py. Thôn: village.py. Linh Mạch Cổ Đàm: spring.py. Cây và đá dùng chung cho cả ba: nature.py.',
       'Đứng sau thứ gì thì vẫn thấy bóng nhân vật: COVER_PARTS.',
     ],
     related: ['src/engine/sandbox/ArenaBuilder.ts'],

@@ -35,7 +35,7 @@ import { RunEvents } from '../core/RunEvents';
 import { SaveStore } from '../core/SaveStore';
 import { openSave, SAVE_EXTENSION, sealSave } from '../core/saveFile';
 import { RealmPlate } from '../entities/RealmPlate';
-import { FOUNDATION } from '../../data/foundation';
+import { FOUNDATION, foundationPhase } from '../../data/foundation';
 import { LOCALES } from '../../data/locale';
 import { CULTIVATION_STEPS } from '../systems/Cultivation';
 import { SpatialHashGrid } from '../core/SpatialHashGrid';
@@ -404,7 +404,7 @@ export class SandboxEngine {
       hazards: () => this.hazards,
     });
     this.items = new ItemSystem({ player, arena, pickups: this.pickups, vfx, numbers, events, dropScale: () => this.run.dropScale });
-    this.combat = new CombatSystem({ level: () => upgrades.level, stats, player, enemies, grid, vfx, numbers, events, horde, environment: this.environment, onImmune: (_, element) => bus.emit('boss:immune', { element }), onElementWord: (enemy, word) => this.showElementWord(enemy, word) });
+    this.combat = new CombatSystem({ level: () => upgrades.level, stage: () => this.difficulty.rules, stats, player, enemies, grid, vfx, numbers, events, horde, environment: this.environment, onImmune: (_, element) => bus.emit('boss:immune', { element }), onElementWord: (enemy, word) => this.showElementWord(enemy, word) });
     this.setBonus = new SetBonusSystem({ events, combat: this.combat, enemies, player, vfx });
     this.hazards = new HazardSystem({ player, combat: this.combat, vfx, numbers, shake, playSound: (name) => audio.play(name) });
     this.skills = new SkillSystem({
@@ -691,8 +691,8 @@ export class SandboxEngine {
       warmUp: () => this.graphics.render(this.scene, camera),
       onSharedReady: () => bus.emit('portraits:change', drawEnemyPortraits(this.assets)),
       begin: (id) => {
-        if (id === 'village') {
-          this.story.enter();
+        if (id === 'village' || id === 'market') {
+          this.story.enter(id);
           this.dressVillage(); // Sân có thể đã tải sẵn từ trước khi đổi ô lưu.
         } else if (id === 'tam_ma') this.run.startDuel();
         else this.run.start(id);
@@ -724,10 +724,10 @@ export class SandboxEngine {
         this.run.setTier(tier ?? 'normal');
         this.story.startStage(id);
       }),
-      bus.on('cmd:village', () => {
+      bus.on('cmd:village', ({ hub }) => {
         this.testRoom?.leave();
         this.setDummy({ isActive: false });
-        this.loading.requestStart('village');
+        this.loading.requestStart(hub ?? 'village');
       }),
       bus.on('cmd:tribulation', () => this.rite.start()),
       bus.on('cmd:tribulation-skip', () => this.rite.skip()),
@@ -740,8 +740,10 @@ export class SandboxEngine {
       bus.on('cmd:film', (at) => this.narrate(at)),
       bus.on('cmd:film-end', () => this.story.endFilm()),
       bus.on('cmd:talk', () => this.story.talk()),
+      bus.on('cmd:bounty-claim', ({ id }) => this.run.claimBounty(id)),
       bus.on('cmd:village-panel', ({ isOpen }) => this.story.setPanelOpen(isOpen)),
       bus.on('cmd:cultivate', () => this.run.cultivate()),
+      bus.on('cmd:foundation-train', () => this.run.trainFoundation()),
       bus.on('cmd:loadout-seen', () => this.run.markLoadoutSeen()),
       bus.on('cmd:challenges-seen', () => this.run.markChallengesSeen()),
       bus.on('cmd:body-refund-seen', () => this.run.markBodyRefundSeen()),
@@ -977,7 +979,7 @@ export class SandboxEngine {
   /** Ngày đêm và cánh cổng của thôn theo cốt truyện trong ô lưu. */
   private dressVillage(): void {
     this.refreshNight();
-    this.arena.setGate(this.story.isGateClosed ? VILLAGE.barrier : null);
+    this.arena.setGate(this.run.hub === 'village' && this.story.isGateClosed ? VILLAGE.barrier : null);
   }
 
   /** Áp dụng lại ngày hoặc đêm. Sân không có ban đêm thì bỏ qua, để không động tới mưa đang rơi trong ván. */
@@ -1223,7 +1225,7 @@ export class SandboxEngine {
     const grade = save?.foundation;
     if (grade) {
       const { color } = FOUNDATION[grade];
-      this.realmPlate.set(strings.foundation.name.replace('{grade}', strings.duel.grades[grade]), color, '#ffffff');
+      this.realmPlate.set(strings.foundation.name.replace('{grade}', strings.duel.grades[grade]), color, '#ffffff', strings.cultivationPhases[foundationPhase(save.foundationStep)]);
     } else {
       const { layer } = CULTIVATION_STEPS[save?.cultivation ?? 0];
       this.realmPlate.set(strings.realm, '#5dffd0', '#7fc4ff', strings.realmLayer.replace('{layer}', String(layer)));

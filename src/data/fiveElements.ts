@@ -35,7 +35,7 @@ export const FIVE_FORMATION = {
   /** Trận đầu tiên sau lúc kích hoạt chừng này giây. */
   firstDelay: 1.2,
   /** Giữa hai lần bày trận, giây. */
-  interval: 12,
+  interval: 8,
   /** Hai cánh liền nhau nổ cách nhau chừng này giây. */
   petalGap: 0.18,
   /** Từ chỗ nhân vật đứng tới tâm mỗi cánh, và bán kính mỗi cánh, đơn vị world. */
