@@ -397,6 +397,7 @@ export interface EngineEvents {
   'cmd:village-panel': { isOpen: boolean };
   /** Trả Linh Thạch để lên một bậc tu luyện. Chỉ có tác dụng ở thôn và khi đủ tiền. */
   'cmd:cultivate': Record<string, never>;
+  'cmd:foundation-train': Record<string, never>;
   /** Người chơi vừa mở bảng Bộ kỹ năng, nên nút đó thôi phát sáng. */
   'cmd:loadout-seen': Record<string, never>;
   /** Người chơi đã bấm đóng bảng "Đã nhận" của thử thách. */

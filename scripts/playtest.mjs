@@ -303,8 +303,8 @@ test('trang bị: boss rơi một món và được giữ, túi đầy thì đ�
   // Túi đầy: món mới nằm chờ, đổi được, không đổi thì rời bảng là tự bán.
   const fill = () => page.evaluate(() => {
     engine.saves.transact(0, { apply: (draft) => {
-      const items = Array.from({ length: 60 }, (_, index) => ({ ...draft.gear.items[0], grade: 'common', uid: index + 1, price: 10, locked: false }));
-      draft.gear = { ...draft.gear, items, equipped: {}, overflow: [], nextUid: 61 };
+      const items = Array.from({ length: 100 }, (_, index) => ({ ...draft.gear.items[0], grade: 'common', uid: index + 1, price: 10, locked: false }));
+      draft.gear = { ...draft.gear, items, equipped: {}, overflow: [], nextUid: 101 };
       draft.stones = 0;
     } });
   });
@@ -315,7 +315,7 @@ test('trang bị: boss rơi một món và được giữ, túi đầy thì đ�
   assert.equal((await bag()).overflow.length, 1);
   await page.locator('.gear-overflow select').selectOption('1');
   await page.waitForSelector('.gear-overflow', { state: 'detached' });
-  assert.equal((await bag()).items.length, 60);
+  assert.equal((await bag()).items.length, 100);
   // Lọc theo phẩm chỉ còn món phẩm đó trong lưới, nút sắp xếp đổi vòng.
   await page.evaluate(() => engine.run.enterVillage());
   await page.waitForSelector('.village-bag');
@@ -337,7 +337,7 @@ test('trang bị: boss rơi một món và được giữ, túi đầy thì đ�
   await page.waitForSelector('.summary', { state: 'detached' });
   await win(page);
   const fused = await bag();
-  assert.deepEqual([fused.overflow.length, fused.items.length, fused.items.filter((item) => item.grade === 'spirit').length], [0, 59, 1]);
+  assert.deepEqual([fused.overflow.length, fused.items.length, fused.items.filter((item) => item.grade === 'spirit').length], [0, 99, 1]);
   assert.equal(await page.locator('.gear-bag-note').count() > 0, true);
   // Khoá hết thì không ghép được: món Địa được giữ, món Phàm tự bán.
   await fill();
@@ -4815,7 +4815,7 @@ test('mở map: ô lưu cũ đã thắng Hậu sơn thì không bị khoá lại
 test('chọn ải: toàn cảnh đủ sáu vùng, chương chưa có ải thì khoá, ải có hình và mô tả của mọi quái, lời chú hiện khi trỏ vào, đi được bằng phím', async (page) => {
   await openStages(page);
   assert.equal(await page.locator('.world-region').count(), 6);
-  assert.equal(await page.locator('.world-region[data-empty]').count(), 4);
+  assert.equal(await page.locator('.world-region[data-empty]').count(), 3);
   await page.waitForSelector('.stage-panel img');
   const foes = await page.locator('.foe-list li').evaluateAll((items) => items.map((item) => [item.dataset.kind, item.firstChild.getAttribute('aria-label').split('.')[0], item.querySelector('img').naturalWidth > 0]));
   assert.deepEqual(foes, [
@@ -4837,8 +4837,10 @@ test('chọn ải: toàn cảnh đủ sáu vùng, chương chưa có ải thì k
   assert.equal(await page.locator('.foe-list li').count(), 7);
   assert.equal(await page.locator('[data-stage="rung_thon"] .stage-next').count(), 1);
   assert.equal(await look(page, () => window.trialBoss), 'thanh_moc_giao_long');
-  await page.click('[data-region="chapter_2"]');
+  await page.click('[data-region="chapter_3"]');
   assert.deepEqual([await page.locator('.stage-enter').count(), await page.locator('.stage-node').count()], [0, 0]);
+  await page.click('[data-region="chapter_2"]');
+  assert.equal(await page.locator('.stage-node').count(), 8);
   // Dùng được bằng bàn phím: Esc lui ra toàn cảnh, mũi tên chọn chương và ải, Enter để vào.
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.stage-panel').count(), 0);
@@ -7112,6 +7114,67 @@ test('tâm ma: chọn chiêu ở tab Độ kiếp, có Giáng Long Chưởng, g�
     };
   });
   assert.deepEqual([state.palm, state.rain, state.haste, state.own], [true, true, 1.3, false]);
+});
+
+test('chương 2: mở sau khi hạ rồng, quái kháng, sợ hệ và né đòn, rơi trang bị Trúc Cơ, tu Trúc Cơ cộng chỉ số, ải cũ bị áp chế', async (page) => {
+  const result = await page.evaluate(async () => {
+    const { engine } = window;
+    engine.saves.transact(0, { apply: (draft) => { draft.milestones = ['stage:co_dam']; draft.foundation = 'pham'; draft.stones = 1e6; } });
+    engine.run.openSlot();
+    engine.bus.emit('cmd:start', { stage: 'ha_son' });
+    return true;
+  });
+  assert.equal(result, true);
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.run.stage === 'ha_son');
+  const fight = await page.evaluate(() => {
+    cancelAnimationFrame(engine.frame);
+    const random = Math.random;
+    const hit = (element) => {
+      const enemy = engine.enemies.acquire();
+      enemy.spawn('de_tu', 0, -10, { hp: 1e6, damage: 0, speed: 1 });
+      const before = enemy.currentHp;
+      engine.combat.hurt(enemy, { damage: 100, knockback: 0, directionX: 1, directionZ: 0, noAffliction: true, element }, 0xffffff, 'slash');
+      const lost = Math.round(before - enemy.currentHp);
+      enemy.vanish();
+      return lost;
+    };
+    Math.random = () => 0.99;
+    const plain = hit(undefined);
+    const resisted = hit('metal') / plain;
+    const feared = hit('fire') / plain;
+    Math.random = () => 0;
+    engine.statSheet.set('test', [{ stat: 'critChance', add: -1, from: 'foundation' }]);
+    const dodged = hit(undefined);
+    engine.statSheet.set('test', [{ stat: 'critChance', add: -1, from: 'foundation' }, { stat: 'accuracy', add: 0.2, from: 'foundation' }]);
+    const aimed = hit(undefined) > 0;
+    Math.random = random;
+    engine.statSheet.set('test', []);
+    engine.lastTime = performance.now();
+    engine.frame = requestAnimationFrame(engine.tick);
+    return { resisted: Math.round(resisted * 100) / 100, feared: Math.round(feared * 100) / 100 > 1, dodged, aimed };
+  });
+  assert.deepEqual(fight, { resisted: 0.8, feared: true, dodged: 0, aimed: true });
+  const after = await page.evaluate(() => {
+    const enemy = engine.enemies.acquire();
+    enemy.spawn('de_tu', 0, -10, { hp: 1, damage: 0, speed: 1 });
+    enemy.isFinale = true;
+    engine.run.dropGear(enemy);
+    enemy.vanish();
+    const realms = engine.run.loot.map((item) => item.realm);
+    engine.run.openVillage?.();
+    return { realms, suppression: engine.run.suppression };
+  });
+  assert.deepEqual(after, { realms: [2, 2], suppression: 1 });
+  await page.evaluate(() => { engine.bus.emit('cmd:menu', {}); engine.bus.emit('cmd:village', {}); });
+  await page.waitForFunction(() => engine.run.phase === 'VILLAGE');
+  const trained = await page.evaluate(() => {
+    const before = engine.statSheet.values.accuracy;
+    engine.bus.emit('cmd:foundation-train', {});
+    const save = engine.saves.loadSlot(0);
+    return { step: save.foundationStep, paid: save.stones <= 1e6 - 12000, gain: Math.round((engine.statSheet.values.accuracy - before) * 100) };
+  });
+  assert.deepEqual(trained, { step: 1, paid: true, gain: 2 });
+  assert.equal(await page.evaluate(() => { engine.run.currentStage = 'rung_thon'; return engine.run.suppression; }), 0.4);
 });
 
 const startedAt = performance.now();

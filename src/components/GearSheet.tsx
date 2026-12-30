@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import type { CharacterPreset } from '../data/characterConfig';
-import { emptyGearBag, GEAR_CAPS, GEAR_SETS, SET_BONUS, slotOf, type GearSlot } from '../data/gear';
+import { emptyGearBag, gearCap, GEAR_SETS, SET_BONUS, slotOf, type GearSlot } from '../data/gear';
 import type { Strings } from '../data/locale';
 import { combatPower } from '../data/power';
 import { STAT_IDS, type StatId } from '../data/stats';
@@ -82,7 +82,7 @@ export function GearSheet({ bus, strings, character, save, values, shown, onShow
   const totals = STAT_IDS.map((stat) => {
     const { points = 0, value = 0 } = sums.get(stat) ?? {};
     const bonus = stat === 'spirit' && tiers.water >= 2 ? SET_BONUS.water.spirit : 0;
-    return { stat, points, value: Math.min(GEAR_CAPS[stat], value) + bonus, isCapped: value >= GEAR_CAPS[stat] - 1e-9 };
+    return { stat, points, cap: gearCap(stat, equippedItems(bag)), value: Math.min(gearCap(stat, equippedItems(bag)), value) + bonus, isCapped: value >= gearCap(stat, equippedItems(bag)) - 1e-9 };
   }).filter(({ value }) => value > 0);
 
   return (
@@ -100,11 +100,11 @@ export function GearSheet({ bus, strings, character, save, values, shown, onShow
             <h3>{text.totals}</h3>
             {totals.length === 0 ? <p>{text.noTotals}</p> : (
               <ul>
-                {totals.map(({ stat, points, value, isCapped }) => (
+                {totals.map(({ stat, points, value, cap, isCapped }) => (
                   <li key={stat} data-gear-stat={stat}>
                     <GearStat strings={strings} stat={stat} />
                     <b title={isCapped ? text.capped : undefined} data-capped={isCapped || undefined}>{points > 0 && <small>{text.points.replace('{points}', String(points))}</small>} {formatGearValue(stat, value, strings)}{stat === 'regen' && ` · ${formatGearRegen(value, strings)}`}{isCapped && ` ${text.capped}`}</b>
-                    <i aria-hidden="true"><i style={{ width: `${Math.min(1, value / GEAR_CAPS[stat]) * 100}%` }} /></i>
+                    <i aria-hidden="true"><i style={{ width: `${Math.min(1, value / cap) * 100}%` }} /></i>
                   </li>
                 ))}
               </ul>

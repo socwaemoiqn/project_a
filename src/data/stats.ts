@@ -12,14 +12,14 @@ import type { PactId, PassiveId } from './upgrades';
  * `spirit` là tốc độ hồi linh lực, dùng cho lướt né và đỡ đòn.
  */
 export type StatId = 'damage' | 'moveSpeed' | 'maxHp' | 'magnet' | 'cooldown' | 'regen' | 'resist' | 'recovery' | 'spirit'
-  | 'critChance' | 'critDamage' | 'finalAmp' | 'dodge' | 'finalReduce';
+  | 'critChance' | 'critDamage' | 'finalAmp' | 'dodge' | 'finalReduce' | 'accuracy';
 
-export const STAT_IDS: readonly StatId[] = ['damage', 'moveSpeed', 'maxHp', 'magnet', 'cooldown', 'regen', 'resist', 'recovery', 'spirit', 'critChance', 'critDamage', 'finalAmp', 'dodge', 'finalReduce'];
+export const STAT_IDS: readonly StatId[] = ['damage', 'moveSpeed', 'maxHp', 'magnet', 'cooldown', 'regen', 'resist', 'recovery', 'spirit', 'critChance', 'critDamage', 'finalAmp', 'dodge', 'finalReduce', 'accuracy'];
 
 /** Giá trị khi chưa có nguồn nào. Gốc 1 là hệ số nhân, gốc 0 là phần trăm cộng thêm. */
 export const STAT_BASE: Readonly<Record<StatId, number>> = {
   damage: 1, moveSpeed: 1, maxHp: 1, magnet: 1, cooldown: 1, regen: 1, resist: 0, recovery: 0, spirit: 1,
-  critChance: 0, critDamage: 1.5, finalAmp: 0, dodge: 0, finalReduce: 0,
+  critChance: 0, critDamage: 1.5, finalAmp: 0, dodge: 0, finalReduce: 0, accuracy: 0,
 };
 
 /** Không vượt quá mức này, dù cộng bao nhiêu nguồn. */
@@ -34,7 +34,7 @@ export type StatGroupId = 'attack' | 'defence' | 'utility';
 
 /** Các nhóm ở trang Chỉ số của bảng Nhân vật, và nhóm đứng bên nào của nhân vật. Mỗi chỉ số thuộc đúng một nhóm. */
 export const STAT_GROUPS: readonly { id: StatGroupId; side: 'left' | 'right'; stats: readonly StatId[] }[] = [
-  { id: 'attack', side: 'left', stats: ['damage', 'critChance', 'critDamage', 'finalAmp', 'cooldown'] },
+  { id: 'attack', side: 'left', stats: ['damage', 'critChance', 'critDamage', 'finalAmp', 'accuracy', 'cooldown'] },
   { id: 'defence', side: 'right', stats: ['maxHp', 'regen', 'spirit', 'dodge', 'finalReduce', 'resist', 'recovery'] },
   { id: 'utility', side: 'right', stats: ['moveSpeed', 'magnet'] },
 ];

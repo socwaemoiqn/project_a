@@ -404,7 +404,7 @@ export class SandboxEngine {
       hazards: () => this.hazards,
     });
     this.items = new ItemSystem({ player, arena, pickups: this.pickups, vfx, numbers, events, dropScale: () => this.run.dropScale });
-    this.combat = new CombatSystem({ level: () => upgrades.level, stats, player, enemies, grid, vfx, numbers, events, horde, environment: this.environment, onImmune: (_, element) => bus.emit('boss:immune', { element }), onElementWord: (enemy, word) => this.showElementWord(enemy, word) });
+    this.combat = new CombatSystem({ level: () => upgrades.level, stage: () => this.difficulty.rules, stats, player, enemies, grid, vfx, numbers, events, horde, environment: this.environment, onImmune: (_, element) => bus.emit('boss:immune', { element }), onElementWord: (enemy, word) => this.showElementWord(enemy, word) });
     this.setBonus = new SetBonusSystem({ events, combat: this.combat, enemies, player, vfx });
     this.hazards = new HazardSystem({ player, combat: this.combat, vfx, numbers, shake, playSound: (name) => audio.play(name) });
     this.skills = new SkillSystem({
@@ -742,6 +742,7 @@ export class SandboxEngine {
       bus.on('cmd:talk', () => this.story.talk()),
       bus.on('cmd:village-panel', ({ isOpen }) => this.story.setPanelOpen(isOpen)),
       bus.on('cmd:cultivate', () => this.run.cultivate()),
+      bus.on('cmd:foundation-train', () => this.run.trainFoundation()),
       bus.on('cmd:loadout-seen', () => this.run.markLoadoutSeen()),
       bus.on('cmd:challenges-seen', () => this.run.markChallengesSeen()),
       bus.on('cmd:body-refund-seen', () => this.run.markBodyRefundSeen()),

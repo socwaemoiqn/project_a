@@ -9536,3 +9536,6 @@ li.battle-slot:not([data-skill]) {
   .cultivation-paths { left: 10px; width: 360px; }
   .cultivation-paths .tabs button { padding-inline: 2px; font-size: 13px; white-space: nowrap; }
 }
+
+/* Kháng, điểm yếu và né tránh của quái ở bảng Chọn Ải. */
+.stage-traits p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 2px 0; font-size: 13px; }

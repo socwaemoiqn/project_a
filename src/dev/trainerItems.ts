@@ -151,4 +151,9 @@ export const TRAINER_ITEMS: readonly TrainerItem[] = [
     describe: (save) => (save?.foundation ? strings.duel.grades[save.foundation] : 'Chưa đột phá'),
     buttons: [{ label: 'Xoá', deal: { apply: (draft) => { draft.foundation = null; } } }],
   },
+  {
+    id: 'foundationStep', label: strings.foundation.stepsTitle,
+    describe: (save) => String(save?.foundationStep ?? 0),
+    buttons: [{ label: '+3', deal: { apply: (draft) => { draft.foundationStep = Math.min(9, draft.foundationStep + 3); } } }, { label: 'Về 0', deal: { apply: (draft) => { draft.foundationStep = 0; } } }],
+  },
 ];

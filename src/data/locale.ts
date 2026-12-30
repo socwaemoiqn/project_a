@@ -67,6 +67,8 @@ export interface Strings {
   usePearl: string;
   /** Trận Tâm ma. `noteRecorded` dùng khi trận đi từ cảnh độ kiếp, `best` là nhãn của phẩm cao nhất đã đạt. */
   foundation: {
+    /** Tên bậc tu Trúc Cơ và chữ của `FoundationPanel`. */
+    step: string; stepsTitle: string; stepsBonus: string; stepsNone: string; stepsNext: string; stepsDone: string;
     realm: string; seclusion: string; riteTab: string; breakTab: string;
     /** `{grade}` là tên phẩm. */
     name: string;
@@ -236,6 +238,8 @@ export interface Strings {
   /** Cách mở của thứ hiện chưa có đường mở trong ải thật. */
   practiceOnly: string;
   /** Câu dẫn truyện của từng ải, hiện ở màn hình loading. */
+  /** Dòng ở bảng Chọn Ải của ải Chương 2: hệ bị kháng, hệ sợ, tỉ lệ né và phần còn lại khi bị áp chế. */
+  stageTraits: { resist: string; weak: string; dodge: string; suppressed: string };
   stageTexts: Record<StageId, string>;
   /** Bản một câu của `stageTexts`, hiện ở bảng chọn ải. */
   stageLines: Record<StageId, string>;
@@ -677,6 +681,7 @@ const vi: Strings = {
   usePortal: 'Chọn Ải',
   usePearl: 'Tu luyện',
   foundation: {
+    step: '{phase} tầng {layer}', stepsTitle: 'Tu luyện Trúc Cơ', stepsBonus: 'Đang được cộng', stepsNone: 'Chưa tu bậc nào.', stepsNext: 'Bậc kế cộng thêm', stepsDone: 'Đã viên mãn Trúc Cơ',
     realm: 'Trúc Cơ', seclusion: 'Bế quan', riteTab: 'Độ kiếp', breakTab: 'Đột phá', name: 'Trúc Cơ {grade}',
     titles: { pham: '', nhan: 'Nhân Đạo Chân Tu', dia: 'Địa Đạo Chân Nhân', thien: 'Thiên Đạo Chi Tử' }, noTitle: 'Không có danh hiệu',
     stats: { damage: 'Sát thương', maxHp: 'Máu tối đa', spirit: 'Hồi linh lực', moveSpeed: 'Tốc độ chạy', cooldown: 'Thời gian hồi', recovery: 'Giải bất lợi', rerolls: 'Lượt đổi thẻ', critChance: 'Tỉ lệ chí mạng', finalAmp: 'Khuếch đại cuối', dodge: 'Né tránh', finalReduce: 'Thu nhỏ cuối' },
@@ -793,7 +798,7 @@ const vi: Strings = {
     critDamage: 'Đòn chí mạng gây chừng này phần sát thương.',
     finalAmp: 'Nhân sát thương gây ra sau cùng.',
     dodge: 'Tỉ lệ bỏ qua cả đòn. Không né được đòn chỉ đỡ hoàn hảo mới thoát.',
-    finalReduce: 'Giảm sát thương nhận vào sau cùng.',
+    finalReduce: 'Giảm sát thương nhận vào sau cùng.', accuracy: 'Trừ thẳng vào tỉ lệ né của quái ở Chương 2.',
     moveSpeed: 'Quãng đường chạy được mỗi giây.',
     magnet: 'Đứng xa chừng nào thì Linh Khí tự bay về.',
     resist: 'Tỉ lệ không dính độc và các hiệu ứng xấu khác của địch. Tối đa 50%.',
@@ -862,7 +867,8 @@ const vi: Strings = {
   },
   practiceBag: 'Bộ riêng của ải Luyện tập. Chọn được cả kỹ năng chưa mở.',
   practiceOnly: 'Hiện chỉ dùng được ở ải Luyện tập',
-  stageTexts: {
+  stageTraits: { resist: 'Quái kháng', weak: 'Quái sợ', dodge: 'Né tránh', suppressed: 'Bị áp chế: Linh Thạch và đồ rơi còn {value}%' },
+  stageTexts: { ha_son: 'Ra khỏi sơn môn là hết luật. Ngoài này, người ta giết nhau vì một viên đá.', no_cu: 'Triệu Khôi đã tìm được chủ mới, và chặn đường giữa đêm để đòi viên châu.', dam_suong: 'Đầm sương dày không thấy bờ, trong đó có thứ đang giữ linh thảo.', dang_le: 'Cháu cưng của Đằng Hoá Nguyên thích sưu tầm hồn người. Hôm nay hắn muốn thêm một viên châu.', truy_sat: 'Gia tướng họ Đằng mang hồn bài lùng theo trong đêm.', quyet_minh: 'Cốc này không giữ người. Nó nuôi một thứ ăn hồn đã đói cả trăm năm.', thon_chay: 'Khói bốc lên từ phía nhà. Trong thôn chỉ còn lửa và hồn nô.', huyet_cuu: 'Đằng Hoá Nguyên mang theo hồn của cả một họ. Vương Lâm biết mình yếu hơn, vẫn đứng đó.',
     khao_hach: 'Sân trước chính điện Hằng Nhạc. Triệu Khôi đòi khảo hạch lại kẻ không linh căn.',
     ngoai_mon: 'Triệu Khôi dồn người chặn đường lúc chiều tối. Hắn muốn thứ Vương Lâm giấu trong ngực áo.',
     rung_thon: 'Đường tới tiên môn đi qua cánh rừng cạnh thôn. Đêm nay bầy sói không tru, chúng đang chờ.',
@@ -873,7 +879,7 @@ const vi: Strings = {
     co_dam: 'Đầm nước cổ trong lòng Hậu sơn, nơi linh khí cả ngọn núi đổ về. Yêu khí đã ngấm xuống đáy, và thứ ngủ ở đó đang tỉnh.',
     trial: 'Ảo trận của môn phái. Yêu ma trong đây là giả, nhưng đòn đánh vẫn rất đau.',
   },
-  stageLines: {
+  stageLines: { ha_son: 'Ngoài sơn môn không còn luật.', no_cu: 'Triệu Khôi quay lại đòi nợ.', dam_suong: 'Sương dày, không thấy bờ.', dang_le: 'Đằng Lệ muốn viên châu.', truy_sat: 'Lão tổ có lệnh, bắt sống.', quyet_minh: 'Thứ ăn hồn đang đói.', thon_chay: 'Cơm còn để phần.', huyet_cuu: 'Đằng Hoá Nguyên đã tới.',
     khao_hach: 'Triệu Khôi đặt lệ mới để làm khó người mới.',
     ngoai_mon: 'Triệu Khôi ra tay cướp viên châu.',
     rung_thon: 'Đêm nay bầy sói không tru, chúng đang chờ.',
@@ -913,7 +919,7 @@ const vi: Strings = {
     hon_vuong: 'Bắn đạn liên tục theo nhiều hướng.',
   },
   skipIntro: 'Nhấn hoặc chạm để bỏ qua',
-  stages: { rung_thon: 'Rừng gần thôn', duong_nui: 'Đường núi trong đêm', khao_hach: 'Khảo hạch sơn môn', ngoai_mon: 'Ngoại môn dậy sóng', loi_hau_son: 'Lối vào hậu sơn', khe_linh_mach: 'Khe Linh Mạch', stage_1: 'Hậu sơn', co_dam: 'Linh Mạch Cổ Đàm', trial: 'Luyện tập' },
+  stages: { ha_son: 'Rời Hằng Nhạc', no_cu: 'Nợ cũ', dam_suong: 'Đầm sương', dang_le: 'Đằng Lệ', truy_sat: 'Truy sát', quyet_minh: 'Quyết Minh Cốc', thon_chay: 'Thôn cháy', huyet_cuu: 'Huyết cừu', rung_thon: 'Rừng gần thôn', duong_nui: 'Đường núi trong đêm', khao_hach: 'Khảo hạch sơn môn', ngoai_mon: 'Ngoại môn dậy sóng', loi_hau_son: 'Lối vào hậu sơn', khe_linh_mach: 'Khe Linh Mạch', stage_1: 'Hậu sơn', co_dam: 'Linh Mạch Cổ Đàm', trial: 'Luyện tập' },
   playAgain: 'Chơi lại',
   nextStage: 'Ải tiếp theo',
   toMenu: 'Về màn hình chính',
@@ -923,7 +929,10 @@ const vi: Strings = {
   gameOver: 'Bại trận',
   gameOverText: 'Bạn đã ngã xuống trước bầy yêu ma.',
   time: 'Thời gian',
-  bosses: {
+  bosses: { 
+    dang_le: { name: 'Đằng Lệ', title: 'Cháu cưng của Đằng Hoá Nguyên', text: 'Phóng phi kiếm, gọi mưa kiếm rồi đâm lao. Cạn máu thì bổ cự kiếm.', warning: 'Đằng Lệ Xuất Hiện', enraged: 'Đằng Lệ nổi sát tâm!' },
+    thon_hon_thu: { name: 'Thôn Hồn Thú', title: 'Kẻ ăn hồn dưới đáy cốc', text: 'Lao và toả đạn khắp sân, hai lần tung tuyệt kỹ khi cạn máu.', warning: 'Thôn Hồn Thú Xuất Hiện', enraged: 'Thôn Hồn Thú cuồng nộ!' },
+    dang_hoa_nguyen: { name: 'Đằng Hoá Nguyên', title: 'Lão tổ họ Đằng', text: 'Lao và toả đạn khắp sân, hai lần tung tuyệt kỹ khi cạn máu.', warning: 'Đằng Hoá Nguyên Giáng Lâm', enraged: 'Đằng Hoá Nguyên nổi giận!' },
     trieu_khoi: {
       name: 'Triệu Khôi', title: 'Sư huynh ngoại môn', text: 'Phóng phi kiếm, gọi mưa kiếm rồi đâm lao. Từ 66% máu bày Thất Tinh Kiếm Trận (bị khoá chân, đỡ đúng lúc vòng vàng khép) và dịch chuyển chém hai nhát. Dưới 33% xé trấn phù nhập thể: toả kiếm khắp sân và tung Cự Kiếm Khai Sơn (đứng ngoài vệt đỏ), xong thì kiệt sức. Miễn nhiễm Ngự Kiếm Thuật; chạm vào người hắn không mất máu.', quote: 'Giao viên châu ra, ta để ngươi lành lặn về thôn.', warning: 'Triệu Khôi Ra Tay!', enraged: 'Triệu Khôi Nổi Giận!', ultimate: 'Cự Kiếm Khai Sơn!',
       lines: { enraged: 'Bảy năm của ta... không thể thua một tên gánh củi!', lastStand: 'Trấn phù, nhập thể! Hôm nay ngươi đừng hòng rời sơn môn!', ultimate: 'Cự Kiếm... Khai Sơn!', shout: 'Thất Tinh Kiếm Trận!', defeated: 'Đừng lên hậu sơn... thứ ở đó... đã tỉnh rồi.', victorious: 'Phàm nhân vẫn là phàm nhân.' },
@@ -957,7 +966,7 @@ const vi: Strings = {
   },
   afflictionResist: 'Hiệu ứng giảm {minion}% ở quái thường, {boss}% ở boss.',
   afflictionNames: { sunder: 'Phá giáp', poison: 'Độc', stun: 'Choáng', burn: 'Thiêu đốt', chill: 'Làm chậm' },
-  elementWords: { frozen: 'Đóng băng!', toxicBlast: 'Độc bạo!', shatter: 'Vỡ băng!' },
+  elementWords: { dodge: 'Né', frozen: 'Đóng băng!', toxicBlast: 'Độc bạo!', shatter: 'Vỡ băng!' },
   anomalies: {
     bloodMoon: { name: 'Trăng máu', rule: 'Quái di chuyển nhanh hơn 10% và đánh đau hơn 20%. Linh Thạch trong trận ×1,5.' },
     mist: { name: 'Sương mù', rule: 'Chỉ nhìn rõ quanh mình, cảnh báo đòn vẫn hiện xuyên sương. Sát thương hệ Hỏa giảm 20%, hệ Thủy tăng 20%. Linh Thạch trong trận ×1,25.' },
@@ -1340,7 +1349,7 @@ const vi: Strings = {
     rings: 'Số vòng', echoes: 'Nở thêm', chain: 'Sét nhảy thêm',
   },
   passiveStats: {
-    damage: 'Sát thương', moveSpeed: 'Tốc độ chạy', maxHp: 'Máu tối đa', magnet: 'Tầm hút', cooldown: 'Thời gian hồi', regen: 'Hồi máu', spirit: 'Hồi linh lực', critChance: 'Tỉ lệ chí mạng', critDamage: 'Sát thương chí mạng', finalAmp: 'Khuếch đại cuối', dodge: 'Né tránh', finalReduce: 'Thu nhỏ cuối',
+    damage: 'Sát thương', moveSpeed: 'Tốc độ chạy', maxHp: 'Máu tối đa', magnet: 'Tầm hút', cooldown: 'Thời gian hồi', regen: 'Hồi máu', spirit: 'Hồi linh lực', critChance: 'Tỉ lệ chí mạng', critDamage: 'Sát thương chí mạng', finalAmp: 'Khuếch đại cuối', dodge: 'Né tránh', finalReduce: 'Thu nhỏ cuối', accuracy: 'Chính xác',
     resist: 'Kháng bất lợi', recovery: 'Giảm thời gian bất lợi',
   },
   owned: 'Đang có',
@@ -1434,6 +1443,7 @@ const en: Strings = {
   usePortal: 'Choose stage',
   usePearl: 'Cultivate',
   foundation: {
+    step: '{phase} layer {layer}', stepsTitle: 'Foundation cultivation', stepsBonus: 'Current bonus', stepsNone: 'No step taken yet.', stepsNext: 'Next step adds', stepsDone: 'Foundation complete',
     realm: 'Foundation', seclusion: 'Seclusion', riteTab: 'Tribulation', breakTab: 'Breakthrough', name: '{grade} Foundation',
     titles: { pham: '', nhan: 'True Cultivator of Man', dia: 'True Master of Earth', thien: 'Child of Heaven' }, noTitle: 'No title',
     stats: { damage: 'Damage', maxHp: 'Max HP', spirit: 'Spirit regen', moveSpeed: 'Move speed', cooldown: 'Cooldown', recovery: 'Ailment recovery', rerolls: 'Card rerolls', critChance: 'Crit chance', finalAmp: 'Final damage', dodge: 'Dodge', finalReduce: 'Final reduction' },
@@ -1550,7 +1560,7 @@ const en: Strings = {
     critDamage: 'A critical hit deals this much damage.',
     finalAmp: 'Multiplies damage dealt, applied last.',
     dodge: 'Chance to ignore a whole attack. Perfect-guard-only attacks cannot be dodged.',
-    finalReduce: 'Reduces damage taken, applied last.',
+    finalReduce: 'Reduces damage taken, applied last.', accuracy: 'Cancels out the dodge of Chapter 2 foes.',
     moveSpeed: 'Distance covered every second.',
     magnet: 'How far away Spirit Qi starts flying to you.',
     resist: 'Chance to ignore poison and other harmful effects. 50% at most.',
@@ -1619,7 +1629,8 @@ const en: Strings = {
   },
   practiceBag: 'A separate set for the Training stage. Locked skills can be picked too.',
   practiceOnly: 'For now, only usable in Training',
-  stageTexts: {
+  stageTraits: { resist: 'Foes resist', weak: 'Foes fear', dodge: 'Dodge', suppressed: 'Suppressed: only {value}% Spirit Stones and gear' },
+  stageTexts: { ha_son: 'Beyond the sect gate there is no law. Out here they kill for a single stone.', no_cu: 'Zhao Kui has found new masters and bars the road by night to take the bead.', dam_suong: 'A marsh so thick with mist the shore is lost, and something guards the spirit herbs.', dang_le: 'The favourite grandson of Teng Huayuan collects souls. Today he wants a bead as well.', truy_sat: 'Retainers of the Teng clan hunt through the night.', quyet_minh: 'This valley does not keep people. It feeds a soul eater that has starved for a century.', thon_chay: 'Smoke rises from home. Only fire and soul slaves remain.', huyet_cuu: 'Teng Huayuan carries the souls of a whole clan. Wang Lin knows he is weaker, and stands.',
     khao_hach: 'The court before the main hall of Heng Yue. Zhao Kui demands a second trial for the one with no spirit root.',
     ngoai_mon: 'At dusk Zhao Kui gathers his men to block the way. He wants what Wang Lin keeps against his chest.',
     rung_thon: 'The road to the sect runs through the woods by the village. Tonight the wolves do not howl. They are waiting.',
@@ -1630,7 +1641,7 @@ const en: Strings = {
     co_dam: 'An ancient pool in the heart of the back mountain, where all its spirit energy gathers. Demonic energy has sunk to the bottom, and what sleeps there is waking.',
     trial: 'An illusion array of the sect. The demons here are not real, but their blows still hurt.',
   },
-  stageLines: {
+  stageLines: { ha_son: 'Beyond the gate there is no law.', no_cu: 'Zhao Kui is back to collect.', dam_suong: 'Thick mist, no shore.', dang_le: 'Teng Li wants the bead.', truy_sat: 'The patriarch wants him alive.', quyet_minh: 'The soul eater is hungry.', thon_chay: 'The rice is still waiting.', huyet_cuu: 'Teng Huayuan has come.',
     khao_hach: 'Zhao Kui makes up a rule to break the newcomer.',
     ngoai_mon: 'Zhao Kui comes for the bead.',
     rung_thon: 'Tonight the wolves do not howl. They are waiting.',
@@ -1670,7 +1681,7 @@ const en: Strings = {
     hon_vuong: 'Keeps firing shots in many directions.',
   },
   skipIntro: 'Press or tap to skip',
-  stages: { rung_thon: 'Village Woods', duong_nui: 'Mountain Road by Night', khao_hach: 'Trial at the Sect Gate', ngoai_mon: 'Storm in the Outer Sect', loi_hau_son: 'Gate of the Back Mountain', khe_linh_mach: 'Spirit Vein Cleft', stage_1: 'Back Mountain', co_dam: 'Ancient Spirit Pool', trial: 'Training' },
+  stages: { ha_son: 'Leaving Heng Yue', no_cu: 'An Old Debt', dam_suong: 'The Misty Marsh', dang_le: 'Teng Li', truy_sat: 'The Hunt', quyet_minh: 'Jue Ming Valley', thon_chay: 'The Burning Village', huyet_cuu: 'Blood Debt', rung_thon: 'Village Woods', duong_nui: 'Mountain Road by Night', khao_hach: 'Trial at the Sect Gate', ngoai_mon: 'Storm in the Outer Sect', loi_hau_son: 'Gate of the Back Mountain', khe_linh_mach: 'Spirit Vein Cleft', stage_1: 'Back Mountain', co_dam: 'Ancient Spirit Pool', trial: 'Training' },
   playAgain: 'Play again',
   nextStage: 'Next stage',
   toMenu: 'Main menu',
@@ -1680,7 +1691,10 @@ const en: Strings = {
   gameOver: 'Defeated',
   gameOverText: 'You fell before the horde.',
   time: 'Time',
-  bosses: {
+  bosses: { 
+    dang_le: { name: 'Teng Li', title: 'Favourite grandson of Teng Huayuan', text: 'Throws flying swords, rains blades and lunges. Cleaves with a great sword when low.', warning: 'Teng Li appears!', enraged: 'Teng Li turns vicious!' },
+    thon_hon_thu: { name: 'Soul Devourer', title: 'Eater of souls in the valley', text: 'Charges and floods the arena with shots. Unleashes an ultimate twice when hurt.', warning: 'The Soul Devourer appears!', enraged: 'The Soul Devourer rages!' },
+    dang_hoa_nguyen: { name: 'Teng Huayuan', title: 'Patriarch of the Teng clan', text: 'Charges and floods the arena with shots. Unleashes an ultimate twice when hurt.', warning: 'Teng Huayuan descends!', enraged: 'Teng Huayuan is furious!' },
     trieu_khoi: {
       name: 'Zhao Kui', title: 'Senior outer disciple', text: 'Throws flying swords, rains blades and lunges. From 66% he casts the Seven Star Sword Array (you are rooted; block just as the gold ring closes) and blinks in for two slashes. Below 33% he tears the sealing talisman: swords burst outward and a giant sword cleaves three times (stay out of the red lanes), leaving him exhausted. Immune to Flying Swords; touching him does no damage.', quote: 'Hand over the bead and you may walk home in one piece.', warning: 'Zhao Kui strikes!', enraged: 'Zhao Kui is enraged!', ultimate: 'Mountain-Cleaving Sword!',
       lines: { enraged: 'Seven years of mine... will not lose to a wood hauler!', lastStand: 'Talisman, enter me! You will not walk out of this gate today!', ultimate: 'Mountain... Cleaver!', shout: 'Seven Star Sword Array!', defeated: 'Do not go up the back mountain... the thing there... is awake.', victorious: 'A mortal is still a mortal.' },
@@ -1714,7 +1728,7 @@ const en: Strings = {
   },
   afflictionResist: 'Effects: -{minion}% on common demons, -{boss}% on bosses.',
   afflictionNames: { sunder: 'Sunder', poison: 'Poison', stun: 'Stun', burn: 'Burn', chill: 'Chill' },
-  elementWords: { frozen: 'Frozen!', toxicBlast: 'Toxic Blast!', shatter: 'Shatter!' },
+  elementWords: { dodge: 'Dodged', frozen: 'Frozen!', toxicBlast: 'Toxic Blast!', shatter: 'Shatter!' },
   anomalies: {
     bloodMoon: { name: 'Blood Moon', rule: 'Demons move 10% faster and hit 20% harder. Spirit Stones earned in this battle ×1.5.' },
     mist: { name: 'Mist', rule: 'You only see clearly around yourself; attack warnings still show through. Your Fire damage is 20% lower, Water 20% higher. Spirit Stones earned in this battle ×1.25.' },
@@ -2097,7 +2111,7 @@ const en: Strings = {
     rings: 'Rings', echoes: 'Extra blooms', chain: 'Extra leaps',
   },
   passiveStats: {
-    damage: 'Damage', moveSpeed: 'Move speed', maxHp: 'Max HP', magnet: 'Pull range', cooldown: 'Cooldown', regen: 'HP regen', spirit: 'Spirit regen', critChance: 'Crit chance', critDamage: 'Crit damage', finalAmp: 'Final damage', dodge: 'Dodge', finalReduce: 'Final reduction',
+    damage: 'Damage', moveSpeed: 'Move speed', maxHp: 'Max HP', magnet: 'Pull range', cooldown: 'Cooldown', regen: 'HP regen', spirit: 'Spirit regen', critChance: 'Crit chance', critDamage: 'Crit damage', finalAmp: 'Final damage', dodge: 'Dodge', finalReduce: 'Final reduction', accuracy: 'Accuracy',
     resist: 'Effect resistance', recovery: 'Effect recovery',
   },
   owned: 'Owned',

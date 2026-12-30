@@ -1,11 +1,13 @@
 /**
  * @file Các màn chơi (`STAGES`): sân, các loại quái, thời lượng, cấp tối đa, boss cuối màn; nhịp của trận boss (`BOSS_FLOW`) và rào trận pháp (`BOSS_BARRIER`).
  * `DifficultySystem` suy ra độ khó từ đây, `BossSystem` và `RunFlow` dùng nhịp boss, `StageDialog` cho chọn màn.
+ * Ải Chương 2 (`chapterTwo`) thêm kháng và điểm yếu theo hệ, né tránh, Linh Thạch nhiều hơn và trang bị bậc Trúc Cơ.
  * Ải kết bằng boss (`boss`) hoặc bằng một tinh anh cuối (`finale`, gọi là trận ngắn). Lời thoại của từng ải ở `STAGE_STORY` trong story.ts.
  * Thắng lần đầu được thưởng `firstClear` Linh Thạch; số sao mỗi ải theo `MAX_STARS` và `STAR_HP`, ải có `starHp` thì tính theo máu còn lại.
  */
 import type { ChampionId } from './champions';
 import type { ArenaId } from './arenas';
+import type { DamageElement } from './elements';
 import type { BossId, MinionId } from './enemies';
 import type { RegionId } from './regions';
 import type { HigherTier } from './tiers';
@@ -14,7 +16,8 @@ import type { HigherTier } from './tiers';
  * Các ải của Chương 1 theo thứ tự truyện: `rung_thon`, `duong_nui`, `khao_hach` (Khảo hạch sơn môn), `ngoai_mon` (Ngoại môn dậy sóng), `loi_hau_son`, `stage_1` (Hậu sơn), `khe_linh_mach`, `co_dam` (Linh Mạch Cổ Đàm). `trial` là Luyện tập, ngắn, nằm ngoài cốt truyện và chỉ để thử (`isPractice`).
  * Màn nào mở khi nào thì ở `STAGE_UNLOCKS` trong unlocks.ts.
  */
-export type StageId = 'rung_thon' | 'duong_nui' | 'khao_hach' | 'ngoai_mon' | 'loi_hau_son' | 'stage_1' | 'khe_linh_mach' | 'co_dam' | 'trial';
+export type StageId = 'rung_thon' | 'duong_nui' | 'khao_hach' | 'ngoai_mon' | 'loi_hau_son' | 'stage_1' | 'khe_linh_mach' | 'co_dam'
+  | 'ha_son' | 'no_cu' | 'dam_suong' | 'dang_le' | 'truy_sat' | 'quyet_minh' | 'thon_chay' | 'huyet_cuu' | 'trial';
 
 /** Thời lượng và trần cấp riêng của bậc Khó, Hiểm. Ải không khai thì giữ `durationMinutes` và cộng `TIERS[…].levels` vào `maxLevel`. */
 export type TierPlan = Readonly<Partial<Record<HigherTier, { durationMinutes: number; maxLevel: number }>>>;
@@ -62,7 +65,29 @@ interface StageBase {
   starHp?: readonly [two: number, three: number];
   /** Tinh anh của màn, xếp theo thứ tự ra. `at` là phần thời gian đã qua của màn, 0..1. Mỗi con rơi một rương. */
   champions: readonly { at: number; id: ChampionId }[];
+  /** Kháng theo hệ: đòn hệ đó bớt chừng này phần sát thương. Luật ở `CombatSystem.hurt`. */
+  resist?: Readonly<Partial<Record<DamageElement, number>>>;
+  /** Hệ mà quái của ải sợ: đòn hệ đó nhân `WEAK_DAMAGE`. */
+  weak?: readonly DamageElement[];
+  /** Tỉ lệ quái né một đòn, trừ đi chỉ số Chính xác của người chơi. */
+  dodge?: number;
+  /** Nhân với Linh Thạch nhặt được trong ải. */
+  stones?: number;
+  /** Bậc cảnh giới của trang bị rơi ra, bỏ trống là 1 (Ngưng Khí). */
+  gearRealm?: 2;
 }
+
+/** Đòn đúng hệ quái sợ thì nhân chừng này. */
+export const WEAK_DAMAGE = 1.25;
+
+/** Phần chung của một ải Chương 2. Ải sau mạnh hơn ải trước 15%. Chỉ số chưa đo bằng máy chơi thử. */
+const chapterTwo = (order: number) => ({
+  region: 'chapter_2', gearRealm: 2, stones: 2, hasUpgradedMoves: true, budget: 1.1,
+  power: Math.round(2.33 * 1.15 ** order * 100) / 100,
+  advisedPower: Math.round((2400 * 1.15 ** order) / 100) * 100,
+} as const);
+const SHORT_PLAN = { tierPlan: SHORT_TIERS, durationMinutes: 5, maxLevel: 15 } as const;
+const LONG_PLAN = { durationMinutes: 8, maxLevel: 25 } as const;
 
 /** Ải kết bằng boss. */
 interface BossEnding {
@@ -120,6 +145,41 @@ export const STAGES: Readonly<Record<StageId, StageDefinition>> = {
     region: 'chapter_1', difficulty: 5, arena: 'linh_mach', enemies: ['am_hon', 'doc_chu', 'thach_ma'],
     hasUpgradedMoves: true, durationMinutes: 8, advisedPower: 1900, maxLevel: 25, power: 1.86, budget: 0.85, boss: 'thanh_moc_giao_long', bossHp: 0.36, firstClear: 3500,
     champions: [{ at: 0.35, id: 'chu_vuong' }, { at: 0.7, id: 'hon_vuong' }],
+  },
+  // Chương 2. Đang mượn sân và quái của Chương 1; boss mới mượn đòn (`BORROWED_BOSSES`).
+  ha_son: {
+    ...chapterTwo(0), ...SHORT_PLAN, difficulty: 3, arena: 'rung_thon', enemies: ['de_tu', 'yeu_lang', 'no_khoi'],
+    champions: [], finale: 'chap_phap', firstClear: 3000, dodge: 0.05, resist: { metal: 0.2 }, weak: ['fire'],
+  },
+  no_cu: {
+    ...chapterTwo(1), ...SHORT_PLAN, difficulty: 3, arena: 'rung_thon_dem', enemies: ['de_tu', 'phu_de_tu', 'khoi_loi'],
+    champions: [], boss: 'trieu_khoi', bossHp: 0.75, firstClear: 3500, dodge: 0.07, resist: { metal: 0.2, fire: 0.2 }, weak: ['water'],
+  },
+  dam_suong: {
+    ...chapterTwo(2), ...SHORT_PLAN, difficulty: 4, arena: 'linh_mach_lang', enemies: ['am_hon', 'doc_chu', 'thuy_linh'],
+    champions: [], finale: 'chu_vuong', firstClear: 4000, dodge: 0.09, resist: { water: 0.3, wood: 0.3 }, weak: ['lightning'],
+  },
+  dang_le: {
+    ...chapterTwo(3), ...LONG_PLAN, difficulty: 4, arena: 'son_mon_chieu', enemies: ['am_hon', 'de_tu', 'khoi_loi', 'phu_de_tu'],
+    champions: [{ at: 0.5, id: 'chap_phap' }], boss: 'dang_le', bossHp: 0.9, firstClear: 5000, dodge: 0.11, resist: { dark: 0.3, earth: 0.3 }, weak: ['metal'],
+  },
+  truy_sat: {
+    ...chapterTwo(4), ...SHORT_PLAN, difficulty: 4, arena: 'hau_son_dem', enemies: ['de_tu', 'phu_de_tu', 'yeu_lang'],
+    champions: [], finale: 'chap_phap', firstClear: 5000, dodge: 0.13, resist: { metal: 0.4, fire: 0.4 }, weak: ['wood'],
+  },
+  quyet_minh: {
+    ...chapterTwo(5), ...LONG_PLAN, difficulty: 5, arena: 'hau_son', enemies: ['am_hon', 'thach_ma', 'doc_chu', 'quy_hoa'],
+    champions: [{ at: 0.35, id: 'thach_vuong' }, { at: 0.7, id: 'hon_vuong' }], boss: 'thon_hon_thu', bossHp: 0.9, firstClear: 6500,
+    dodge: 0.15, resist: { earth: 0.4, dark: 0.4 }, weak: ['water'],
+  },
+  thon_chay: {
+    ...chapterTwo(6), ...SHORT_PLAN, difficulty: 5, arena: 'rung_thon_dem', enemies: ['am_hon', 'quy_hoa', 'no_khoi'],
+    champions: [], finale: 'hon_vuong', firstClear: 6500, dodge: 0.17, resist: { fire: 0.4, dark: 0.4 }, weak: ['water'],
+  },
+  huyet_cuu: {
+    ...chapterTwo(7), ...LONG_PLAN, difficulty: 5, arena: 'linh_mach', enemies: ['am_hon', 'de_tu', 'quy_hoa', 'thach_ma'],
+    champions: [{ at: 0.35, id: 'hon_vuong' }, { at: 0.7, id: 'chap_phap' }], boss: 'dang_hoa_nguyen', bossHp: 1.1, firstClear: 8000,
+    dodge: 0.2, resist: { dark: 0.5, lightning: 0.5 }, weak: ['metal'],
   },
   trial: {
     isPractice: true, region: 'practice', difficulty: 3, arena: 'hau_son', enemies: ['am_hon', 'yeu_lang', 'thach_ma'],

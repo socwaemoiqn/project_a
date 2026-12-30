@@ -836,6 +836,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Hình dáng: .character-panel, .realm-world trong global.css.', 'Tranh nền: CHARACTER_SCREEN trong characterScreen.ts.', 'Thêm trang: thêm vào CharacterTab, một tab ở đây và chữ trong locale.ts.'],
     related: ['src/data/characterScreen.ts', 'src/components/CharacterSheet.tsx', 'src/components/RealmRoute.tsx', 'src/components/CultivationPanel.tsx', 'src/components/VillageHUD.tsx'],
   },
+  'src/components/FoundationPanel.tsx': {
+    summary: 'Khung bên phải của trang Tu luyện khi đã Trúc Cơ: phẩm, kì và tầng, chỉ số bậc tu cộng, chín bậc kèm giá và nút Tu luyện.',
+    tweaks: ['Mức tăng và giá: FOUNDATION_TRAINING trong foundation.ts.', 'Chữ: foundation trong locale.ts.'],
+    related: ['src/data/foundation.ts', 'src/engine/systems/Foundation.ts', 'src/components/CharacterDialog.tsx'],
+  },
   'src/components/CultivationPanel.tsx': {
     summary: 'Khung bên phải của trang Tu luyện: cảnh giới đang có, ba kì của tầng đang xem tăng gì, giá bao nhiêu, điều kiện lên Trúc Cơ và nút Tu luyện. Vừa nâng bậc thì số chạy và Tư Đồ Nam khen một câu.',
     tweaks: ['Hình dáng: .cultivation, .realm-steps, .realm-bar trong global.css.', 'Giá và mức tăng không nằm ở đây mà ở cultivation.ts.', 'Lời khen: pearlPraise trong locale.ts.'],

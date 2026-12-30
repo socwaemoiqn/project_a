@@ -6,7 +6,7 @@
  */
 import { affordBodyNodes, fitBodyNodes } from '../systems/BodyTree';
 import { CHALLENGE_IDS, type ChallengeId, type TallyId } from '../../data/challenges';
-import { emptyGearBag, GEAR_FILTERS, GEAR_SORTS, GEAR_GRADES, GEAR_IDS, GEAR_POINT, GEAR_SLOTS, LINE_POINTS, SLOT_STATS, setOf, slotOf, type GearBag, type GearItem, type GearLine } from '../../data/gear';
+import { emptyGearBag, GEAR_FILTERS, GEAR_SORTS, GEAR_GRADES, GEAR_IDS, GEAR_POINT, GEAR_SLOTS, linePointsOf, slotStats, setOf, slotOf, type GearBag, type GearItem, type GearLine } from '../../data/gear';
 import { HERB_GRADES, noHerbs, type Herbs } from '../../data/herbs';
 import { DEFAULT_PRESET, PRESET_IDS, type PresetId } from '../../data/characterConfig';
 import { LOCALES, type Lang } from '../../data/locale';
@@ -18,6 +18,7 @@ import type { StageTier, TierStars } from '../../data/tiers';
 import { STORY_FLAGS, VILLAGE_TIMES, type StoryFlag } from '../../data/story';
 import { MILESTONE_IDS, type CollectibleId, type MilestoneId } from '../../data/unlocks';
 import { BODY_NODE_IDS, type BodyNodeId } from '../../data/bodyTree';
+import { FOUNDATION_TRAINING } from '../../data/foundation';
 import { CULTIVATION, CULTIVATION_PERK_IDS, CULTIVATION_PHASES, type CultivationPerkId } from '../../data/cultivation';
 import { bestTamMaGrade, TAM_MA_GRADES, type TamMaGrade } from '../../data/tamMa';
 import { settle, type Deal, type DealResult } from './deal';
@@ -90,6 +91,8 @@ export interface SaveData {
   tamMa: TamMaGrade | null;
   /** Phẩm Trúc Cơ đã đột phá, null là chưa. */
   foundation: TamMaGrade | null;
+  /** Số bậc Trúc Cơ đã tu sau khi đột phá, xem `FOUNDATION_TRAINING`. */
+  foundationStep: number;
   /** Skin đang khoá mà ô này đã được mở. */
   skins: readonly PresetId[];
   /** Thử thách đã được trao mà người chơi chưa xem bảng "Đã nhận". */
@@ -286,18 +289,19 @@ function readGearItem(value: unknown): GearItem[] {
   const id = GEAR_IDS.find((each) => each === value.id);
   const grade = GEAR_GRADES.find((each) => each === value.grade);
   if (!id || !grade) return [];
+  const realm = Math.min(2, Math.max(1, readCount(value.realm)));
   const lines = value.lines.flatMap((line): GearLine[] => {
     if (!Array.isArray(line)) return [];
-    const stat = SLOT_STATS[slotOf(id)].find((each) => each === line[0]);
+    const stat = slotStats(slotOf(id), realm).find((each) => each === line[0]);
     if (!stat) return [];
     // Dòng kiểu cũ là [chỉ số, phần cộng thêm], không có phẩm: quy ra điểm theo phẩm của món. Số sửa tay không được vượt khoảng của phẩm.
     const of = GEAR_GRADES.find((each) => each === line[2]);
-    const [min, max] = LINE_POINTS[of ?? grade];
+    const [min, max] = linePointsOf(of ?? grade, realm);
     const points = of ? line[1] : Math.round(Number(line[1]) / GEAR_POINT[stat]);
     return [[stat, Math.round(readNumber(points, min, min, max)), of ?? grade]];
   });
   return [{
-    uid: readCount(value.uid), id, set: setOf(id), grade, realm: Math.max(1, readCount(value.realm)), level: readCount(value.level),
+    uid: readCount(value.uid), id, set: setOf(id), grade, realm, level: readCount(value.level),
     price: readCount(value.price), lines, locked: value.locked === true,
   }];
 }
@@ -362,6 +366,7 @@ function readSave(data: Fields): SaveData {
     tierStars: { hard: readStars(higher.hard), perilous: readStars(higher.perilous) },
     tamMa: TAM_MA_GRADES.find((grade) => grade === data.tamMa) ?? null,
     foundation: TAM_MA_GRADES.find((grade) => grade === data.foundation) ?? null,
+    foundationStep: Math.floor(readNumber(data.foundationStep, 0, 0, FOUNDATION_TRAINING.steps)),
     skins: readIds(data.skins, PRESET_IDS),
     // Mốc bị gỡ (Trainer) thì không còn gì để báo.
     unseenChallenges: readIds(data.unseenChallenges, CHALLENGE_IDS).filter((id) => readIds(data.milestones, MILESTONE_IDS).includes(`challenge:${id}`)),

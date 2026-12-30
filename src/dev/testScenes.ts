@@ -114,6 +114,10 @@ export const TEST_SCENES = {
     name: 'Cửu U Trấn Hồn gặp Cửu U Yêu Vương', hint: 'Boss hệ Ám nên miễn nhiễm: trúng chiêu E chỉ hiện số 0, và nhãn Miễn nhiễm Ám dưới thanh máu sáng lên.',
     setup: { ...BASE, loadout: ['soulSeal', 'fireSnake'], groups: [{ id: 'cuu_u_yeu_vuong', count: 1 }] },
   },
+  'chuong-2': {
+    name: 'Chương 2: kháng hệ và né đòn', hint: 'Ải Rời Hằng Nhạc: quái kháng Kim 20% (số màu xám), sợ Hỏa (đau hơn 25%), thỉnh thoảng né đòn và hiện chữ Né. Phím T để làm lại.',
+    setup: { ...BASE, stage: 'ha_son', isStill: false, skills: { ngu_kiem: 3, hoa_cau: 3 }, groups: [{ id: 'de_tu', count: 14 }] },
+  },
   'trieu-khoi': {
     name: 'Boss Triệu Khôi', hint: 'Ba đòn luân phiên: năm phi kiếm (đỡ hoàn hảo bằng chuột phải thì kiếm bay ngược), mưa kiếm, rồi đâm lao. Phím T để làm lại.',
     setup: { ...BASE, stage: 'ngoai_mon', isStill: false, groups: [{ id: 'trieu_khoi', count: 1 }] },

@@ -16,7 +16,7 @@ import { CO_DUYEN, type BoonId } from '../../data/boons';
 import type { ChallengeId } from '../../data/challenges';
 import type { PactId } from '../../data/upgrades';
 import { CHEST_TIERS, rollChestTier } from '../../data/chests';
-import { STONES } from '../../data/economy';
+import { STONES, suppressionOf } from '../../data/economy';
 import { GEAR_BAG_SIZE, GEAR_BAG_WARN, GEAR_DROP, type GearBag, type GearGrade, type SetTiers } from '../../data/gear';
 import type { Enemy } from '../entities/Enemy';
 import { autoFuseUids, claimDeal, flushDeal, gearFuseDeal, gearModifiers, lootDeal, rollGear, setTiers, swapDeal, type GearDrop } from '../systems/Gear';
@@ -42,7 +42,7 @@ import type { SaveStore } from '../core/SaveStore';
 import type { BoonSystem } from '../systems/BoonSystem';
 import { claimChallenges, tallyDeal, type ChallengeRun } from '../systems/Challenges';
 import type { CombatSystem } from '../systems/CombatSystem';
-import { foundationDeal, foundationModifiers } from '../systems/Foundation';
+import { foundationDeal, foundationModifiers, trainingDeal } from '../systems/Foundation';
 import { bodyModifiers, bodyPerks, claimBodyStageDeal } from '../systems/BodyTree';
 import { CULTIVATION_STEPS, cultivationDeal, cultivationModifiers, describeCultivation, perkValue } from '../systems/Cultivation';
 import { fuseDeal, pillDeal, rollHerb } from '../systems/Inventory';
@@ -218,15 +218,30 @@ export class RunFlow {
   private dropGear({ definition, championId, isFinale, position }: Enemy): void {
     const isBoss = definition.rank === 'boss' || isFinale;
     if (!this.isCounted || (!isBoss && !championId)) return;
-    if (!isBoss && Math.random() >= GEAR_DROP.championChance) return;
-    if (this.hasUsedPearl && Math.random() >= PEARL.price.drops) return;
+    const realm = STAGES[this.currentStage].gearRealm ?? 1;
+    const championChance = realm > 1 ? GEAR_DROP.realmTwo.championChance : GEAR_DROP.championChance;
+    const share = this.suppression;
+    if (!isBoss && Math.random() >= championChance * share) return;
     const { saves, bus, showDrop } = this.context;
-    const owned = new Set([...(saves.loadSlot(saves.activeSlot)?.gear.items ?? []), ...this.loot].map((item) => item.id));
-    const { drop, pity } = rollGear(this.currentTier, owned, this.pity, isBoss, Math.random);
-    this.pity = pity;
-    this.loot.push(drop);
-    showDrop(drop.grade, position.x, position.z);
-    bus.emit('gear:drop', { item: drop });
+    const count = isBoss && realm > 1 ? GEAR_DROP.realmTwo.bossDrops : 1;
+    for (let i = 0; i < count; i++) {
+      // Boss bị áp chế cũng chỉ còn chừng đó khả năng rơi.
+      if (isBoss && share < 1 && Math.random() >= share) continue;
+      if (this.hasUsedPearl && Math.random() >= PEARL.price.drops) continue;
+      const owned = new Set([...(saves.loadSlot(saves.activeSlot)?.gear.items ?? []), ...this.loot].map((item) => item.id));
+      const { drop, pity } = rollGear(this.currentTier, owned, this.pity, isBoss, Math.random, realm);
+      this.pity = pity;
+      this.loot.push(drop);
+      showDrop(drop.grade, position.x, position.z);
+      bus.emit('gear:drop', { item: drop });
+    }
+  }
+
+  /** Phần Linh Thạch và tỉ lệ rơi trang bị còn lại khi đánh lại ải bị áp chế (`SUPPRESSION`); 1 là không bị. */
+  get suppression(): number {
+    const { saves } = this.context;
+    const save = saves.loadSlot(saves.activeSlot);
+    return suppressionOf(this.currentStage, this.currentTier, save?.foundation ?? null, this.milestones);
   }
 
   /** Mặc, tháo, khoá hoặc bán một món. Chỉ ở thôn. */
@@ -339,7 +354,8 @@ export class RunFlow {
   get stones(): number {
     if (!this.isCounted) return 0;
     const anomaly = this.currentAnomaly ? ANOMALIES[this.currentAnomaly].stones : 1;
-    return Math.floor(this.earned * TIERS[this.currentTier].stones * anomaly * (this.hasUsedPearl ? PEARL.price.stones : 1));
+    const stage = STAGES[this.currentStage].stones ?? 1;
+    return Math.floor(this.earned * stage * this.suppression * TIERS[this.currentTier].stones * anomaly * (this.hasUsedPearl ? PEARL.price.stones : 1));
   }
   /** Người chơi vừa lướt một lần. */
   noteDash(): void {
@@ -981,13 +997,24 @@ export class RunFlow {
     return { grade: result.save.foundation, challenges };
   }
 
+  /** Trả Linh Thạch để tu một bậc Trúc Cơ. Chỉ ở thôn, sau khi đã đột phá. */
+  trainFoundation(): void {
+    const { saves, audio } = this.context;
+    if (this.currentPhase !== 'VILLAGE') return;
+    const deal = trainingDeal(saves.loadSlot(saves.activeSlot));
+    if (!deal || !saves.transact(saves.activeSlot, deal).isDone) return;
+    this.applyCultivation();
+    this.emitSave();
+    audio.play('cultivate');
+  }
+
   /** Đưa cảnh giới và phẩm Trúc Cơ của ô đang dùng vào bảng chỉ số. */
   private applyCultivation(): void {
     const { saves, stats, player, upgrades } = this.context;
     const save = this.isTesting ? null : saves.loadSlot(saves.activeSlot);
     stats.set('cultivation', cultivationModifiers(describeCultivation(save?.cultivation ?? 0)));
     const grade = save?.foundation ?? null;
-    stats.set('foundation', foundationModifiers(grade));
+    stats.set('foundation', foundationModifiers(grade, save?.foundationStep ?? 0));
     stats.set('gear', save ? gearModifiers(save.gear) : []);
     this.applyBody(save ? save.bodyNodes : []);
     this.context.applyGearSets(save ? setTiers(save.gear) : { fire: 0, water: 0 });

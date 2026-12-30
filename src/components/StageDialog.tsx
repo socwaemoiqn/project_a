@@ -10,6 +10,8 @@ import type { Strings } from '../data/locale';
 import { REGION_IDS, stagesIn, type RegionId } from '../data/regions';
 import { MAX_STARS, STAGES, type StageId } from '../data/stages';
 import { SKILL_IDS } from '../data/skills';
+import { suppressionOf } from '../data/economy';
+import type { DamageElement } from '../data/elements';
 import { championsOf, isTierOpen, minutesOf, STAGE_TIERS, type StageTier } from '../data/tiers';
 import { STAGE_UNLOCKS, type CollectibleId } from '../data/unlocks';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
@@ -17,7 +19,7 @@ import type { RecordKind, RunRecord, SaveData } from '../engine/core/SaveStore';
 import { setTiers } from '../engine/systems/Gear';
 import type { EnemyPortraits } from '../engine/entities/enemyPortraits';
 import { Dialog } from './Dialog';
-import { ElementSign, FoeElements } from './ElementBadge';
+import { ElementSign, FoeElements, Badge } from './ElementBadge';
 import { formatNumber } from './formatNumber';
 import { formatTime } from './formatTime';
 import { LoadoutDialog, SLOT_LABELS } from './LoadoutDialog';
@@ -193,6 +195,26 @@ function StageRating({ stage, tier, count, strings }: { stage: StageId; tier: St
   );
 }
 
+/** Kháng, điểm yếu, né tránh của quái trong ải, và phần còn lại nếu ải đang bị áp chế. Ải không có gì thì không hiện. */
+function StageTraits({ stage, tier, save, strings }: { stage: StageId; tier: StageTier; save: SaveData | null; strings: Strings }) {
+  const { resist, weak, dodge } = STAGES[stage];
+  const share = suppressionOf(stage, tier, save?.foundation ?? null, save?.milestones ?? []);
+  const text = strings.stageTraits;
+  if (!resist && !weak && !dodge && share === 1) return null;
+  return (
+    <div className="stage-traits">
+      {resist && (
+        <p>{text.resist}: {(Object.entries(resist) as [DamageElement, number][]).map(([element, value]) => (
+          <span key={element}><Badge element={element} strings={strings} /> {Math.round(value * 100)}%</span>
+        ))}</p>
+      )}
+      {weak && <p>{text.weak}: {weak.map((element) => <Badge key={element} element={element} strings={strings} />)}</p>}
+      {dodge && <p>{text.dodge}: {Math.round(dodge * 100)}%</p>}
+      {share < 1 && <p className="stage-note">{text.suppressed.replace('{value}', String(Math.round(share * 100)))}</p>}
+    </div>
+  );
+}
+
 /** Mở bảng chọn bộ kỹ năng. Trên nút là hai chiêu ở E và R, rồi số kỹ năng thường đang mang. Có `nudge` thì nút phát sáng kèm lời nhắc. */
 function LoadoutButton({ kit, isPractice, strings, nudge, onOpen }: { kit: StageDialogProps['kit']; isPractice: boolean; strings: Strings; nudge: string | null; onOpen: () => void }) {
   const { loadout, skills } = isPractice ? kit.practice : kit;
@@ -277,6 +299,7 @@ function StageInfo({ bus, stage, tier, strings, kit: { stages: open, unlocked },
           </div>
         )}
       </dl>
+      <StageTraits stage={stage} tier={tier} save={save} strings={strings} />
       {!isPractice && <StageRating stage={stage} tier={tier} count={starsOf(stage, save, tier)} strings={strings} />}
       {isPractice ? <p className="stage-note">{strings.practiceNote}</p> : tier === 'normal' ? <StageRecords record={save?.records[stage]?.[preset]} strings={strings} />
         : <p className="stage-note">{strings.tiers.recordsNote}</p>}

@@ -19,6 +19,7 @@ const PATHS: Readonly<Record<StatId, string>> = {
   critDamage: 'M12 1l2 6 6-3-3 6 6 2-6 2 3 6-6-3-2 6-2-6-6 3 3-6-6-2 6-2-3-6 6 3z',
   finalAmp: 'M12 1l8 9h-5v5h-6v-5H4zM9 17h6v2H9zM9 21h6v2H9z',
   dodge: 'M14 2a3 3 0 110 6 3 3 0 010-6zM8 9l6 1 3 4 4 1-1 2-5-1-2-3-2 4 3 3v5h-3v-4l-5-4 2-5-3 1-2 4-2-1 2-5zM1 4h6v2H1zM1 8h4v2H1z',
+  accuracy: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm0 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
   finalReduce: 'M12 1l9 3v8c0 5-4 9-9 11-5-2-9-6-9-11V4zM7 10l5 6 5-6h-3V6h-4v4z',
   spirit: 'M12 2c5 6 8 10 8 13a8 8 0 01-16 0c0-3 3-7 8-13zm-1 8l-3 6h3v4l5-7h-3l1-3z',
   regen: 'M10 2h4v7h7v4h-7v7h-4v-7H3V9h7zM17 15h2v3h3v2h-3v3h-2v-3h-3v-2h3z',

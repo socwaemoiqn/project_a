@@ -2,7 +2,7 @@
  * @file Thẻ mô tả một món trang bị: hình, tên, phẩm, ô, bộ, các dòng chỉ số (chấm, thanh và số theo màu phẩm của dòng; thanh là điểm trên mức tối đa của phẩm) và tiến độ bộ ở cuối; có món đang mặc cùng ô thì ghi chênh lệch từng dòng.
  * Túi đồ (`InventoryDialog`) dùng. Màu từng chỉ số ở `GearStat`; chênh lệch ghi ▲▼.
  */
-import { LINE_POINTS, lineValue, setOf, slotOf, type GearBag } from '../data/gear';
+import { linePointsOf, lineValue, setOf, slotOf, type GearBag } from '../data/gear';
 import type { Strings } from '../data/locale';
 import { equippedItems, type GearDrop } from '../engine/systems/Gear';
 import { GearIcon, gearRank } from './GearIcon';
@@ -21,13 +21,14 @@ export function GearDetail({ strings, item, worn, bag }: { strings: Strings; ite
       <h2>{text.names[item.id]}</h2>
       <p className="gear-kind">
         <span className="grade-text">{text.grades[item.grade]}</span> · {text.slots[slotOf(item.id)]} · {text.setLabel.replace('{set}', text.sets[item.set])}
+        {item.realm > 1 && ` · ${strings.foundation.realm}`}
       </p>
       <dl className="gear-lines">
         {stats.map((stat) => {
           const line = own.get(stat);
           const before = other.get(stat);
           const change = (line ? lineValue(line) : 0) - (before ? lineValue(before) : 0);
-          const max = line ? LINE_POINTS[line[2]][1] : 1;
+          const max = line ? linePointsOf(line[2], item.realm)[1] : 1;
           return (
             <div key={stat} data-gear-stat={stat}>
               <dt>

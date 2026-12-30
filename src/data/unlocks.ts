@@ -82,5 +82,13 @@ export const STAGE_UNLOCKS: Readonly<Record<StageId, MilestoneId | null>> = {
   stage_1: 'stage:loi_hau_son',
   khe_linh_mach: 'stage:stage_1',
   co_dam: 'stage:khe_linh_mach',
+  ha_son: 'stage:co_dam',
+  no_cu: 'stage:ha_son',
+  dam_suong: 'stage:no_cu',
+  dang_le: 'stage:dam_suong',
+  truy_sat: 'stage:dang_le',
+  quyet_minh: 'stage:truy_sat',
+  thon_chay: 'stage:quyet_minh',
+  huyet_cuu: 'stage:thon_chay',
   trial: null,
 };

@@ -33,6 +33,9 @@ export interface ChallengeRun {
 /** Các ải thật, theo thứ tự truyện. */
 export const CHALLENGE_STAGES: readonly StageId[] = STAGE_IDS.filter((id) => !STAGES[id].isPractice);
 
+/** Các ải Chương 1: thử thách tính cả chương ("3 sao cả chương", "Hiểm mọi ải") chỉ đòi các ải này. */
+export const CHAPTER_ONE_STAGES: readonly StageId[] = CHALLENGE_STAGES.filter((id) => STAGES[id].region === 'chapter_1');
+
 /**
  * Đã thắng bậc này của ải mà không dùng châu, chỉ dựa vào ô lưu. Trận dùng châu được một sao, nên từ hai sao là chắc chắn;
  * ải chấm sao theo máu (`starHp`) không phân biệt được, chỉ tính lúc vừa thắng.
@@ -67,13 +70,13 @@ function isMet(id: ChallengeId, save: Readonly<SaveData>, run: ChallengeRun | nu
     case 'tally':
       return save.tally[goal.stat] >= goal.min;
     case 'allTier':
-      return CHALLENGE_STAGES.every((stage) => isClearedPerilous(save, stage));
+      return CHAPTER_ONE_STAGES.every((stage) => isClearedPerilous(save, stage));
     case 'tier': {
       if (run && run.tier === goal.tier && (!goal.stage || run.stage === goal.stage)) return true;
       return (goal.stage ? [goal.stage] : CHALLENGE_STAGES).some((stage) => wonCleanly(save, goal.tier, stage));
     }
     case 'stars':
-      return CHALLENGE_STAGES.every((stage) => (save.stars[stage] ?? 0) >= goal.stars);
+      return CHAPTER_ONE_STAGES.every((stage) => (save.stars[stage] ?? 0) >= goal.stars);
     case 'tamMa':
       return save.tamMa !== null && (tamMaMaxHits(save.tamMa) ?? Infinity) <= goal.maxHits;
     case 'foundation':

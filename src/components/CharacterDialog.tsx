@@ -31,6 +31,7 @@ import { Tabs } from './Tabs';
 import { TitleSpiritMotes } from './TitleAssets';
 import { useBreakthrough } from './useBreakthrough';
 
+import { FoundationPanel } from './FoundationPanel';
 import { foundationLabel } from './FoundationStats';
 import type { FoundationGrade } from '../data/foundation';
 
@@ -187,7 +188,8 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
             <p>{strings.body.lockedPaths[path].note}</p>
           </div>
         )}
-        {tab === 'cultivation' && path === 'realm' && cultivation && <CultivationPanel strings={strings} state={cultivation} shown={shown} raise={raise} onRaise={cultivate} hasPearl={hasPearl} />}
+        {tab === 'cultivation' && path === 'realm' && save?.foundation && <FoundationPanel strings={strings} save={save} onTrain={() => bus.emit('cmd:foundation-train', {})} />}
+        {tab === 'cultivation' && path === 'realm' && cultivation && !save?.foundation && <CultivationPanel strings={strings} state={cultivation} shown={shown} raise={raise} onRaise={cultivate} hasPearl={hasPearl} />}
         {tab === 'cultivation' && path === 'realm' && cultivation && <BreakthroughBanner strings={strings} raise={raise} steps={cultivation.steps} />}
         {tab === 'stats' && progress && <CharacterSheet strings={strings} character={character} progress={progress} realm={<>{realm}{bodyTitle}</>} shown={stat} onShow={setStat} onCultivate={() => jumpTo('cultivation')} onChangeSkin={() => jumpTo('skins')} sets={save ? setTiers(save.gear) : undefined} />}
         {tab === 'gear' && <GearSheet bus={bus} strings={strings} character={character} save={save} values={progress?.stats.values ?? null} shown={slot} onShow={setSlot} />}

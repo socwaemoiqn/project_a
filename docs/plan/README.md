@@ -65,6 +65,7 @@ File đi kèm:
 - [chi-so-nhan-vat.md](chi-so-nhan-vat.md): bộ chỉ số nhân vật, cái nào giữ, gộp, bỏ. Đã duyệt, làm theo ba đợt.
 - [kich-ban-chuong-1.md](kich-ban-chuong-1.md): danh sách ải, lời thoại và sân của Thanh Mộc Giao Long. Đã duyệt.
 - [kich-ban-chuong-2.md](kich-ban-chuong-2.md): kịch bản Chương 2, lời thoại và phim chờ duyệt.
+- [chuong-2-dot.md](chuong-2-dot.md): yêu cầu Chương 2 chia đợt, đợt 1 đã làm ở 0.177.0.
 - [so-tay-chuong.md](so-tay-chuong.md): sổ tay tra nhanh khi làm chương mới.
 - [backlog.md](backlog.md): việc chưa xếp vào phase nào.
 - [phan-tich-phase-9-11.md](phan-tich-phase-9-11.md): vì sao Phase 9 và 11 cũ được chia nhỏ, và mỗi phần cũ nay nằm ở đâu.

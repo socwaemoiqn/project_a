@@ -4,6 +4,14 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.177.0 - 2026-12-30 22:10 - Chương 2 Huyết cừu (đợt 1) và tu luyện Trúc Cơ
+
+- [Tính năng] Chương 2 có 8 ải, mở sau khi hạ Thanh Mộc Giao Long. Đang mượn sân và quái của Chương 1, boss mới tạm dùng đòn của Triệu Khôi và Cửu U Yêu Vương.
+- [Tính năng] Quái Chương 2 kháng và sợ từng hệ, và né đòn. Chỉ số mới Chính xác trừ vào tỉ lệ né.
+- [Tính năng] Đột phá Trúc Cơ rồi thì tu tiếp 9 bậc Sơ, Trung, Hậu kì bằng Linh Thạch.
+- [Tính năng] Ải Chương 2 rơi trang bị bậc Trúc Cơ, nhiều hơn và mạnh hơn. Túi chứa được 100 món.
+- [Cân bằng] Đã Trúc Cơ và hạ rồng thì ải Chương 1 cho ít Linh Thạch và trang bị hơn (còn 40%, 60%, 80% theo bậc).
+
 ## 0.175.0 - 2026-12-30 21:20 - Sân Tâm Hải cho trận Tâm ma
 
 - [Tính năng] Trận Tâm ma có sân riêng: đài tròn đá đen khắc trận đồ giữa mặt nước, soi bóng cả hai (mức đồ hoạ Cao), mảnh đá và mảnh ký ức trôi quanh.
