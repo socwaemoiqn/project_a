@@ -129,6 +129,7 @@ Người dùng chốt ngày 2026-12-26:
 - Menu về sau chỉ còn: Vào game, lưu và tải game, cài đặt, nhật ký thay đổi. Chỉ rút gọn khi trong thôn đã có đủ chỗ thay thế.
 - **Ải Luyện tập** chỉ để thử: không cho tiền, đồ rơi, kỷ lục hay mốc mở khoá. Ở đó dùng được mọi kỹ năng, kể cả chưa mở.
 - **Truyền tống trận** giữa thôn mở bảng Chọn Ải.
+- (0.162.0, người dùng yêu cầu ngày 2026-12-30) Trận thành đài đá lớn tám trụ ở chính giữa thôn, thay giếng. Về thôn thì xuất hiện cạnh trận.
 - **Chiêu đặc biệt hiện có sẽ ẩn hết lúc đầu game,** sau khi làm một số chiêu mới hợp cốt truyện ([Phase 6B](phase-06b-kho-ky-nang.md), mục 4B).
 
 Đề xuất của Claude, chưa duyệt:

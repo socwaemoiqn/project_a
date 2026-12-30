@@ -1924,8 +1924,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/story.ts', 'src/engine/sandbox/VillageScene.ts', 'src/components/ShopDialog.tsx'],
   },
   'src/engine/entities/TeleportArray.ts': {
-    summary: 'Truyền tống trận giữa thôn: trận đồ xoay trên mặt đất và các đốm sáng bay lên. Tới gần bấm F thì mở bảng Chọn Ải.',
-    tweaks: ['Chỗ đặt và bán kính: PORTAL trong story.ts.'],
+    summary: 'Phần động của truyền tống trận giữa thôn: trận đồ xoay, cột sáng, tinh thể lơ lửng và đốm sáng bay lên. Tới gần bấm F thì mở bảng Chọn Ải.',
+    tweaks: ['Chỗ đặt, bán kính, cột sáng, tinh thể và đốm sáng: PORTAL trong story.ts.', 'Đài đá và tám trụ: scripts/blender/village.py, va chạm ở pillars của thon_que.'],
     related: ['src/data/story.ts', 'src/engine/sandbox/VillageScene.ts', 'src/engine/sandbox/StoryFlow.ts'],
   },
   'src/engine/sandbox/VillageScene.ts': {

@@ -105,8 +105,10 @@ export class StoryFlow {
     this.readSave();
     this.close();
     this.isPanelOpen = false;
+    // Phim mở đầu chỉ được ghi là đã xem ở đây, nên chưa ghi nghĩa là ô lưu này mới vào thôn lần đầu.
+    const isFirstVisit = !this.flags.has('prologue');
     this.remember('prologue');
-    this.context.run.enterVillage();
+    this.context.run.enterVillage(isFirstVisit);
     this.report();
     if (!this.flags.has('forest_won') || this.hasPearl) return;
     this.awaited = 'village';

@@ -406,18 +406,19 @@ export class RunFlow {
   }
 
   /**
-   * Bỏ ván hiện tại nếu có, và cho nhân vật đứng trước cửa nhà. Ở đây không có hệ thống nào của ván chạy.
+   * Bỏ ván hiện tại nếu có, và cho nhân vật đứng cạnh truyền tống trận (lần đầu của ô lưu thì trước cửa nhà). Ở đây không có hệ thống nào của ván chạy.
    * Rời một ván đang dở thì chốt nó như một ván thua, nên Linh Thạch đã nhặt được giữ lại. Chốt ở đây chứ không lúc bấm nút,
    * để sân thôn tải hỏng thì ván vẫn còn nguyên và không bao giờ cộng tiền hai lần.
    */
-  enterVillage(): void {
+  enterVillage(isFirstVisit = false): void {
     if (this.isRunning) this.closeRun(false);
     this.setTier('normal');
     this.applyAnomaly(null);
     this.setDueling(false);
     this.isInStory = true;
     this.reset(this.context.player.preset.id);
-    this.context.player.position.set(VILLAGE.spawn.x, 0, VILLAGE.spawn.z);
+    const { x, z } = isFirstVisit ? VILLAGE.firstSpawn : VILLAGE.spawn;
+    this.context.player.position.set(x, 0, z);
     this.setPhase('VILLAGE');
     this.refreshLoadout();
   }
