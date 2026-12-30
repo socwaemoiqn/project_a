@@ -1,6 +1,6 @@
 /**
  * @file Hình vẽ của bảng treo thưởng: đầu yêu thú (Diệt yêu), ấn sọ với hai kiếm bắt chéo (Trảm tinh anh), chiến kỳ cắm trên bệ đá
- * (Trấn một phương) và trận đồ bát quái làm nền chìm. `BountyDialog` dùng; màu lấy theo `currentColor`.
+ * (Trấn một phương). `BountyDialog` dùng; màu lấy theo `currentColor`.
  */
 import type { BountyId } from '../data/bounties';
 
@@ -30,20 +30,4 @@ const PATHS: Readonly<Record<BountyId, React.ReactNode>> = {
 
 export const BountyIcon = ({ id }: { id: BountyId }) => (
   <svg className="bounty-icon" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">{PATHS[id]}</svg>
-);
-
-/** Ba vạch của tám quẻ, 1 là vạch liền. */
-const TRIGRAMS = [[1, 1, 1], [0, 1, 1], [1, 0, 1], [0, 0, 1], [0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0]];
-
-export const BaguaSeal = () => (
-  <svg className="bounty-bagua" viewBox="-100 -100 200 200" fill="none" stroke="currentColor" aria-hidden="true">
-    <circle r="96" strokeWidth="2" />
-    <circle r="62" strokeWidth="1.500" />
-    <path d="M0-62 54 31H-54ZM0 62-54-31H54Z" strokeWidth="1" />
-    {TRIGRAMS.map((lines, side) => (
-      <g key={side} transform={`rotate(${side * 45})`} strokeWidth="4">
-        {lines.map((isWhole, row) => <path key={row} d={isWhole ? `M-14 ${-88 + row * 8}h28` : `M-14 ${-88 + row * 8}h11m6 0h11`} />)}
-      </g>
-    ))}
-  </svg>
 );

@@ -8,7 +8,7 @@ import { BOUNTY_IDS, bountyGoal, bountyStones, bountyTier, type BountyId } from 
 import type { Strings } from '../data/locale';
 import type { EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
-import { BaguaSeal, BountyIcon } from './BountyIcons';
+import { BountyIcon } from './BountyIcons';
 import { formatNumber } from './formatNumber';
 import { GoodsScreen } from './GoodsScreen';
 import { StoneIcon } from './TitleAssets';
@@ -94,6 +94,7 @@ export function BountyDialog({ bus, strings, save, onClose }: BountyDialogProps)
     const order = text.order.replace('{count}', String(claimsOf(id) + 1));
     return tier === 'normal' ? order : `${order} · ${text.tierOnly.replace('{tier}', strings.tiers.names[tier])}`;
   };
+  const artOf = (id: BountyId): string => `${import.meta.env.BASE_URL}assets/bounties/${id}.webp`;
   // Mở bảng là thấy ngay việc đã xong.
   const [picked, setPicked] = useState<BountyId>(() => BOUNTY_IDS.find(isDone) ?? BOUNTY_IDS[0]);
   const stones = useCountUp(save?.stones ?? 0);
@@ -125,8 +126,7 @@ export function BountyDialog({ bus, strings, save, onClose }: BountyDialogProps)
       detail={(
         <>
           <div className="goods-hero bounty-hero">
-            <BaguaSeal />
-            <BountyIcon id={picked} />
+            <img src={artOf(picked)} alt="" draggable={false} />
             <span className="bounty-status" data-done={isDone(picked) || undefined} role="status">{isDone(picked) ? text.ready : text.running}</span>
           </div>
           <h2>{text.names[picked]}</h2>
@@ -155,7 +155,7 @@ export function BountyDialog({ bus, strings, save, onClose }: BountyDialogProps)
             data-done={isDone(id) || undefined} data-fresh={fresh === id || undefined}
             aria-pressed={id === picked} onClick={() => setPicked(id)}
           >
-            <img className="bounty-art" src={`${import.meta.env.BASE_URL}assets/bounties/${id}.webp`} alt="" draggable={false} />
+            <img className="bounty-art" src={artOf(id)} alt="" draggable={false} />
             <span className="bounty-emblem"><BountyIcon id={id} /></span>
             <strong>{text.names[id]}</strong>
             <small className="bounty-order">{orderOf(id)}</small>

@@ -3150,29 +3150,14 @@ dialog.dialog[data-full] {
   overflow: hidden;
 }
 
-.bounty-hero > * {
-  grid-area: 1 / 1;
-}
-
-.bounty-hero .bounty-icon {
-  position: relative;
-  width: 68px;
-  height: 68px;
-  margin-bottom: 24px;
-  color: var(--accent);
-  filter: drop-shadow(0 0 10px rgb(240 199 99 / 55%));
-}
-
-.bounty-bagua {
-  width: 210px;
-  height: 210px;
-  color: var(--gilt);
-  opacity: 0.2;
-  animation: bounty-turn 60s linear infinite;
-}
-
-@keyframes bounty-turn {
-  to { transform: rotate(360deg); }
+/* Tranh phủ kín khung, lấy phần trên là nơi có chủ thể. */
+.dialog .goods-hero.bounty-hero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 14%;
 }
 
 .bounty-status {
@@ -3251,7 +3236,6 @@ dialog.dialog[data-full] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bounty-bagua,
   .bounty-badge::after,
   .goods-wallet[data-flash]::after,
   .dialog .bounty-card[data-fresh] {

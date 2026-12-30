@@ -2044,7 +2044,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/components/BountyIcons.tsx': {
     // Tranh trên bia: public/assets/bounties/, tạo bằng build-story-art.mjs bounty.
-    summary: 'Hình vẽ của bảng treo thưởng: ba icon việc săn và trận đồ bát quái làm nền.',
+    summary: 'Hình vẽ của bảng treo thưởng: ba icon việc săn.',
     tweaks: ['Đổi nét vẽ của icon.'],
     related: ['src/components/BountyDialog.tsx'],
   },

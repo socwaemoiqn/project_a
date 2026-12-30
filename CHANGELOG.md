@@ -4,6 +4,11 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.181.2 - 2026-12-31 00:54 - Diệt yêu cần nhiều hơn, tranh ở khung chi tiết
+
+- [Cân bằng] Diệt yêu: lệnh đầu cần 2.000 yêu ma, mỗi lệnh sau thêm 1.000.
+- [Giao diện] Khung chi tiết của Bảng treo thưởng hiện tranh của việc đang chọn.
+
 ## 0.181.1 - 2026-12-31 00:51 - Tranh cho ba tấm bia treo thưởng
 
 - [Giao diện] Ba việc săn trên Bảng treo thưởng có tranh riêng: bầy yêu lang, ma tướng và cờ trấn sơn.

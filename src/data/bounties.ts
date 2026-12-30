@@ -12,7 +12,7 @@ export type BountyProgress = Record<BountyId, number>;
  * `goal`, `stones`: số cần và Linh Thạch của lệnh đầu tiên (yêu ma, tinh anh, trận thắng). Mỗi lệnh sau cộng thêm `goalStep`, `stonesStep`.
  */
 export const BOUNTIES: Readonly<Record<BountyId, { goal: number; goalStep: number; stones: number; stonesStep: number }>> = {
-  hunt: { goal: 800, goalStep: 400, stones: 6000, stonesStep: 2400 },
+  hunt: { goal: 2000, goalStep: 1000, stones: 6000, stonesStep: 2400 },
   champions: { goal: 6, goalStep: 3, stones: 8000, stonesStep: 3200 },
   victory: { goal: 3, goalStep: 1, stones: 12000, stonesStep: 4800 },
 };

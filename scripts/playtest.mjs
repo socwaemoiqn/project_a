@@ -7201,7 +7201,7 @@ test('tâm ma: chọn chiêu ở tab Độ kiếp, có Giáng Long Chưởng, g�
 
 test('chương 2: sang Phường thị, lĩnh thưởng ở bảng treo thưởng rồi về thôn', async (page) => {
   await page.evaluate(() => {
-    engine.saves.transact(0, { apply: (draft) => { draft.milestones = ['stage:rung_thon', 'stage:co_dam']; draft.story = ['prologue', 'film_thien_chau', 'situ_awaken']; draft.stones = 0; draft.bounties = { hunt: 800, champions: 2, victory: 0 }; } });
+    engine.saves.transact(0, { apply: (draft) => { draft.milestones = ['stage:rung_thon', 'stage:co_dam']; draft.story = ['prologue', 'film_thien_chau', 'situ_awaken']; draft.stones = 0; draft.bounties = { hunt: 2000, champions: 2, victory: 0 }; } });
     engine.run.openSlot();
     engine.bus.emit('cmd:village', { hub: 'market' });
   });
@@ -7218,7 +7218,7 @@ test('chương 2: sang Phường thị, lĩnh thưởng ở bảng treo thưởn
   assert.equal(await page.evaluate(() => engine.saves.loadSlot(0).bountyClaims.hunt), 1);
   await page.waitForFunction(() => !document.querySelector('.bounty-stone'));
   // Lệnh kế cần nhiều hơn và thưởng cao hơn.
-  await page.locator('.bounty-card', { hasText: '0/1.200' }).waitFor();
+  await page.locator('.bounty-card', { hasText: '0/3.000' }).waitFor();
   assert.match(await page.locator('.bounty-card[aria-pressed="true"]').innerText(), /Lệnh thứ 2[\s\S]*8\.400/);
   // Việc chưa đủ số thì gọi thẳng cũng không được tiền.
   await page.evaluate(() => engine.bus.emit('cmd:bounty-claim', { id: 'champions' }));
