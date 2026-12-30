@@ -100,6 +100,7 @@ export function WikiBattle({ strings }: { strings: Strings }) {
               </li>
             ))}
           </ul>
+          <p>{wiki.chestsNote}</p>
         </Reveal>
         <Reveal delay={120}>
           <h3>{wiki.itemsTitle}</h3>

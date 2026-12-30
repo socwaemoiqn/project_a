@@ -1,5 +1,5 @@
 /**
- * @file Luật lên cấp: cộng XP, bốc và đổi thẻ, bỏ qua, giữ cấp của kỹ năng, tu vi và Thẻ Nghịch Thiên (kể cả giới hạn số thẻ và lượt sống lại), mở hai ô kỹ năng đặc biệt theo cấp.
+ * @file Luật lên cấp: cộng XP, bốc và đổi thẻ, bỏ qua, giữ cấp của kỹ năng, tu vi và Thẻ Nghịch Thiên (kể cả giới hạn số thẻ và lượt sống lại), mở hai ô kỹ năng đặc biệt theo cấp, và bốc phần thưởng của rương tinh anh (`grant`).
  * Không biết Three.js hay UI. `RunFlow` gọi khi có XP hoặc người chơi chọn thẻ; số liệu ở upgrades.ts và skills.json.
  */
 import {
@@ -275,18 +275,18 @@ export class UpgradeSystem {
   }
 
   /**
-   * Phần thưởng của rương: nâng ngay tối đa `count` cấp cho những gì đang có. Kỹ năng nào đủ điều kiện lên tối thượng thì
-   * được chọn trước. Không tính là một lần chọn thẻ. `rewards` ít hơn, hoặc rỗng, khi không còn gì để nâng;
+   * Phần thưởng của rương: nhận ngay tối đa `count` cấp, từ kỹ năng đang có và mọi tu vi chưa tối đa (kể cả tu vi chưa lấy).
+   * Rương không dạy kỹ năng mới. Kỹ năng nào đủ điều kiện lên tối thượng thì được chọn trước. Không tính là một lần chọn thẻ. `rewards` ít hơn, hoặc rỗng, khi không còn gì để nâng;
    * `candidates` là mọi thứ đã được đưa vào bốc.
    */
   grant(count: number): Pick<ChestOpening, 'rewards' | 'candidates'> {
     const rewards: UpgradeChoice[] = [];
     const candidates = new Map<UpgradeChoice['id'], UpgradeChoice>();
     while (rewards.length < count) {
-      const owned = this.listCards().filter(({ choice }) => choice.level > 1);
-      for (const { choice } of owned) candidates.set(choice.id, choice);
-      const ultimates = owned.filter(({ choice }) => choice.kind === 'skill' && choice.level > SKILLS[choice.id].levels.length);
-      const [choice] = pickCards(ultimates.length > 0 ? ultimates : owned, 1);
+      const open = this.listCards().filter(({ choice }) => choice.kind === 'passive' || choice.level > 1);
+      for (const { choice } of open) candidates.set(choice.id, choice);
+      const ultimates = open.filter(({ choice }) => choice.kind === 'skill' && choice.level > SKILLS[choice.id].levels.length);
+      const [choice] = pickCards(ultimates.length > 0 ? ultimates : open, 1);
       if (!choice) break;
       this.apply(choice);
       rewards.push(choice);

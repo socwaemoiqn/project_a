@@ -1,6 +1,6 @@
 /**
  * @file Bảng Chọn Ải kín màn hình, có hai tầng: toàn cảnh các chương, và đường đi qua các ải của một chương kèm khung thông tin bên phải.
- * Xem ải nào cũng không làm đổi ải đã nhớ trong ô lưu, chỉ nút Vào Ải mới gửi `cmd:start`. Tranh và các chương ở `WorldMap`, đường đi ở
+ * Xem ải nào cũng không làm đổi ải đã nhớ trong ô lưu, chỉ nút Vào Ải mới gửi `cmd:start`; bộ chưa đủ kỹ năng thì nút đó mở bảng Bộ kỹ năng. Tranh và các chương ở `WorldMap`, đường đi ở
  * `StageRoute`, thông tin ải do `stageInfo` suy ra. Nút Bộ kỹ năng cho thấy bộ đang mang của ải đang xem; nó phát sáng kèm lời nhắc khi người chơi chưa mở bảng lần nào, hoặc vừa có kỹ năng hay ô mới. Khung thông tin có cả kỷ lục của ải, và ba nút chọn bậc độ khó (`TierPicker`): sao tính riêng từng bậc, kỷ lục chỉ tính ở bậc Thường. Mở từ `MenuScreens`, và từ truyền tống trận qua `VillageHUD`. Cách bày theo mục "Màn hình lớn" của skill ui-style.
  */
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
@@ -22,7 +22,7 @@ import { Dialog } from './Dialog';
 import { ElementSign, FoeElements, Badge } from './ElementBadge';
 import { formatNumber } from './formatNumber';
 import { formatTime } from './formatTime';
-import { LoadoutDialog, SLOT_LABELS } from './LoadoutDialog';
+import { fillShortage, LoadoutDialog, shortageOf, SLOT_LABELS } from './LoadoutDialog';
 import { describeMilestone } from './milestoneText';
 import { CollectibleIcon, nameOfSkill } from './SkillInspector';
 import { advisedPower, hasWon, listFoes, listRewards, MAX_DIFFICULTY, suggestStage, type StageState } from './stageInfo';
@@ -70,6 +70,10 @@ export function StageDialog({ bus, strings, stage, kit, save, onStart, onClose }
   const isTierOf = (id: StageId) => (tier: StageTier): boolean => isTierOpen(tier, id, hasWon(id, save), save?.tierStars);
   const tierOf = (id: StageId): StageTier => (!STAGES[id].isPractice && isTierOf(id)(picked) ? picked : 'normal');
 
+  const shortageIn = (id: StageId) => shortageOf(kit, STAGES[id].isPractice === true);
+  /** Bộ chưa đủ kỹ năng thì mở bảng chọn thay cho vào ải. */
+  const enter = (id: StageId): void => (shortageIn(id) ? setChoosing(fresh) : onStart(id, tierOf(id)));
+
   const stages = stagesIn(region);
   const suggestIn = (ids: readonly StageId[]): StageId | null => {
     const playable = ids.filter((id) => open.includes(id));
@@ -95,7 +99,7 @@ export function StageDialog({ bus, strings, stage, kit, save, onStart, onClose }
     if (event.key === 'Enter' && event.target === event.currentTarget && !event.repeat) {
       event.preventDefault();
       if (isWorld) openRegion(region);
-      else if (shown && open.includes(shown)) onStart(shown, tierOf(shown));
+      else if (shown && open.includes(shown)) enter(shown);
       return;
     }
     const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
@@ -134,7 +138,7 @@ export function StageDialog({ bus, strings, stage, kit, save, onStart, onClose }
                   <StageInfo key={shown} bus={bus} stage={shown} tier={tierOf(shown)} strings={strings} kit={kit} save={save} />
                   {!STAGES[shown].isPractice && open.includes(shown) && <TierPicker stage={shown} strings={strings} tier={tierOf(shown)} isOpen={isTierOf(shown)} onPick={setPicked} />}
                   <LoadoutButton kit={kit} isPractice={STAGES[shown].isPractice === true} strings={strings} nudge={STAGES[shown].isPractice ? null : nudge} onOpen={() => setChoosing(fresh)} />
-                  <StartButton stage={shown} strings={strings} isOpen={open.includes(shown)} onStart={(id) => onStart(id, tierOf(id))} />
+                  <StartButton strings={strings} stage={shown} isOpen={open.includes(shown)} shortage={shortageIn(shown)} onStart={enter} />
                 </>
               ) : (
                 <div key={region} className="stage-info">
@@ -232,12 +236,13 @@ function LoadoutButton({ kit, isPractice, strings, nudge, onOpen }: { kit: Stage
   );
 }
 
-function StartButton({ stage, strings, isOpen, onStart }: { stage: StageId; strings: Strings; isOpen: boolean; onStart: (stage: StageId) => void }) {
+function StartButton({ stage, strings, isOpen, shortage, onStart }: { stage: StageId; strings: Strings; isOpen: boolean; shortage: ReturnType<typeof shortageOf>; onStart: (stage: StageId) => void }) {
   const milestone = STAGE_UNLOCKS[stage];
-  const label = isOpen || !milestone ? strings.enterStage : describeMilestone(milestone, strings);
+  const isReady = isOpen && !shortage;
+  const label = !isOpen && milestone ? describeMilestone(milestone, strings) : shortage ? fillShortage(strings.pickSkills, shortage) : strings.enterStage;
   return (
     <button type="button" className="stage-enter" aria-disabled={!isOpen} onClick={isOpen ? () => onStart(stage) : undefined}>
-      {label}{isOpen && <span className="stage-sheen" aria-hidden="true" />}
+      {label}{isReady && <span className="stage-sheen" aria-hidden="true" />}
     </button>
   );
 }

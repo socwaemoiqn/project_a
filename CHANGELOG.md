@@ -4,13 +4,19 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
-## 0.177.0 - 2026-12-30 22:10 - Chương 2 Huyết cừu (đợt 1) và tu luyện Trúc Cơ
+## 0.177.0 - 2026-12-30 22:46 - Chương 2 Huyết cừu (đợt 1) và tu luyện Trúc Cơ
 
 - [Tính năng] Chương 2 có 8 ải, mở sau khi hạ Thanh Mộc Giao Long. Đang mượn sân và quái của Chương 1, boss mới tạm dùng đòn của Triệu Khôi và Cửu U Yêu Vương.
 - [Tính năng] Quái Chương 2 kháng và sợ từng hệ, và né đòn. Chỉ số mới Chính xác trừ vào tỉ lệ né.
 - [Tính năng] Đột phá Trúc Cơ rồi thì tu tiếp 9 bậc Sơ, Trung, Hậu kì bằng Linh Thạch.
 - [Tính năng] Ải Chương 2 rơi trang bị bậc Trúc Cơ, nhiều hơn và mạnh hơn. Túi chứa được 100 món.
 - [Cân bằng] Đã Trúc Cơ và hạ rồng thì ải Chương 1 cho ít Linh Thạch và trang bị hơn (còn 40%, 60%, 80% theo bậc).
+
+## 0.176.0 - 2026-12-30 22:45 - Mang đủ 4 kỹ năng mới vào ải, rương cho cả tu vi mới
+
+- [Tính năng] Vào ải phải mang ít nhất 4 kỹ năng thường (không tính E, R). Thiếu thì bảng Bộ kỹ năng hiện số đang có; áp dụng cả Luyện tập.
+- [Tính năng] Rương tinh anh cho được mọi tu vi, kể cả tu vi chưa lấy, bên cạnh nâng kỹ năng đang có. Rương vẫn không dạy kỹ năng mới.
+- [Cân bằng] Thử thách Đại Đạo Chí Giản và Nhất Kiếm đếm số kỹ năng học trong trận thay cho số kỹ năng mang vào.
 
 ## 0.175.0 - 2026-12-30 21:20 - Sân Tâm Hải cho trận Tâm ma
 

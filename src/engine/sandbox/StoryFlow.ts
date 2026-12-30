@@ -1,6 +1,6 @@
 /**
  * @file Luật của phần cốt truyện: cha và Tư Đồ Nam nói đoạn nào, đoạn nào đã nghe, khi nào bước qua cổng thôn, ván vừa rồi thắng hay thua, chiếu phim giới thiệu trước khi vào ải lần đầu, phim nhặt được Thiên Nghịch Châu lúc về thôn sau khi thắng Rừng gần thôn, và lời riêng của từng ải (`STAGE_STORY`): thoại trước trận, câu trong trận (`story:line`), thoại sau khi thắng.
- * `SandboxEngine` gọi `update` khi đang ở thôn, và gọi `startStage` mỗi khi vào ải. Báo ra UI qua `village:change`, `dialogue:change`, `film:change`, lưu qua `SaveStore`. Lời thoại ở src/data/story.ts. Trận Tâm ma không tính là thắng hay thua ải.
+ * `SandboxEngine` gọi `update` khi đang ở thôn, và gọi `startStage` mỗi khi vào ải; bộ chưa đủ kỹ năng (`RunFlow.checkEntry`) thì không đi. Báo ra UI qua `village:change`, `dialogue:change`, `film:change`, lưu qua `SaveStore`. Lời thoại ở src/data/story.ts. Trận Tâm ma không tính là thắng hay thua ải.
  */
 import { FILM_FLAGS, PEARL_FILM, STAGE_FILMS } from '../../data/films';
 import { STAGES, type StageId } from '../../data/stages';
@@ -43,6 +43,8 @@ export class StoryFlow {
   private isPanelOpen = false;
   /** Đã bước tới cổng, nói chuyện xong thì đi luôn. */
   private isLeaving = false;
+  /** Vừa bị chặn vì bộ thiếu kỹ năng, chờ người chơi rời cổng. */
+  private isGateBlocked = false;
   private shown: EngineEvents['village:change'] = null;
 
   constructor(private readonly context: StoryFlowContext) {
@@ -105,6 +107,7 @@ export class StoryFlow {
     this.readSave();
     this.close();
     this.isPanelOpen = false;
+    this.isGateBlocked = false;
     // Phim mở đầu chỉ được ghi là đã xem ở đây, nên chưa ghi nghĩa là ô lưu này mới vào thôn lần đầu.
     const isFirstVisit = !this.flags.has('prologue');
     this.remember('prologue');
@@ -137,6 +140,10 @@ export class StoryFlow {
   /** Vào ải. Ải có phim giới thiệu mà ô lưu này chưa xem thì chiếu phim trước, và tải sân trong lúc đó. */
   startStage(stage: StageId): void {
     if (this.awaited || this.talking) return;
+    if (!this.context.run.checkEntry(stage)) {
+      this.isGateBlocked = true;
+      return;
+    }
     const { saves, bus, travel, preload } = this.context;
     const intro = STAGE_STORY[stage]?.intro;
     if (intro && !this.hasHeard(intro)) {
@@ -241,9 +248,11 @@ export class StoryFlow {
     scene.update(dt, player.position, player.rig.billboard.quaternion);
     if (this.talking || this.awaited) return;
     this.report();
-    if (this.isGateClosed || this.isPanelOpen) return;
     const { gate } = VILLAGE;
-    if (player.position.z > gate.z || Math.abs(player.position.x - gate.x) > gate.halfWidth) return;
+    const isAtGate = player.position.z <= gate.z && Math.abs(player.position.x - gate.x) <= gate.halfWidth;
+    // Bị chặn vì thiếu kỹ năng thì phải rời cổng rồi quay lại mới hỏi tiếp, không thì bảng chọn mở lại từng frame.
+    if (!isAtGate) this.isGateBlocked = false;
+    if (this.isGateClosed || this.isPanelOpen || !isAtGate || this.isGateBlocked) return;
     // Chưa chào cha thì ông gọi với theo, nghe xong mới đi.
     if (this.flags.has('father_intro')) this.startStage(VILLAGE.stage);
     else {
