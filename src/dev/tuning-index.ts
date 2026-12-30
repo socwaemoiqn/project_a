@@ -412,6 +412,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Đấu trường', goal: 'Màn nào đánh ở sân nào, có những quái nào', file: STAGE_DATA, symbols: ['STAGES'], note: 'Trường arena và enemies.' },
   { group: 'Đấu trường', goal: 'Rào trận pháp khi đánh boss: cỡ, màu, khép nhanh chậm', file: 'src/data/stages.ts', symbols: ['BOSS_BARRIER'], note: 'Cỡ này quyết định khoảng né của trận boss, đổi thì chạy lại máy chơi thử.' },
   { group: 'Đấu trường', goal: 'Màu rêu và nét khắc đá của sân dự phòng', file: ARENA, symbols: ['MOSS', 'CARVE_DARK', 'CARVE_LIGHT'] },
+  { group: 'Đấu trường', goal: 'Sân Tâm Hải của trận Tâm ma: cỡ đài, màu, bóng soi, sét', file: 'src/data/mindSea.ts', symbols: ['MIND_SEA'] },
   { group: 'Đấu trường', goal: 'Cỡ trận đồ giữa sân', file: ARENA_DATA, symbols: ['ARENAS'], note: 'Trường medallionRadius. Chỉ để trang trí.' },
   { group: 'Đấu trường', goal: 'Bóng của cây, đá, cột đậm bao nhiêu', file: ARENA_MODEL, symbols: ['SHADOW_OPACITY'], note: 'Bóng bake sẵn. Đổi hướng nắng của sân (sun.from) thì sửa SUN trong script Blender của sân đó rồi chạy lại.' },
   { group: 'Đấu trường', goal: 'Vân đá, gỗ, rơm, đất, cỏ to nhỏ và nổi bao nhiêu', file: SURFACE_DATA, symbols: ['SURFACES', 'SURFACE_IDS'], note: 'Dáng vân sửa ở scripts/build-surface-art.mjs. Sân nào có vân ở mặt sàn: ground trong ARENAS.' },

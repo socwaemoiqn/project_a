@@ -1,6 +1,6 @@
 /**
  * @file Dựng sân đấu từ một mục trong arenas.ts và đổi sang sân khác: sàn đá, trận đồ, tường, cột và nền đất ngoài sân. Hình vẽ bằng
- * code ở đây hiện sau menu lúc hình thật trong `arenaModel` còn đang tải; thiếu file hoặc mạng đứng thì `LoadingFlow` hỏi người chơi tải lại hay chơi với hình này.
+ * code ở đây hiện sau menu lúc hình thật trong `arenaModel` còn đang tải; thiếu file hoặc mạng đứng thì `LoadingFlow` hỏi người chơi tải lại hay chơi với hình này. Sân Tâm Hải là sân tròn, hình ở `mindSeaModel`.
  * Trả lời các truy vấn va chạm với tường, cột, nhà và rào trận pháp cho nhân vật, quái, đạn và chiêu. `SandboxEngine` tạo ra nó.
  */
 import * as THREE from 'three';
@@ -58,6 +58,7 @@ export class ArenaBuilder implements CollisionWorld {
   private model: ArenaModel | null = null;
   private night: NightDefinition | null = null;
   private lampCount = 0;
+  private hasReflection = true;
   private removeGate: (() => void) | null = null;
   /** Tăng mỗi lần đổi sân hoặc tải hỏng, để hình tải xong muộn thì bị bỏ. */
   private version = 0;
@@ -88,6 +89,10 @@ export class ArenaBuilder implements CollisionWorld {
   /** Quãng đường từ (x, z) tới sát mép vùng đi lại, theo hướng đã chuẩn hoá. */
   distanceToEdge(x: number, z: number, directionX: number, directionZ: number): number {
     const edge = this.bound - EDGE_MARGIN;
+    if (this.definition.isRound) {
+      const along = x * directionX + z * directionZ;
+      return -along + Math.sqrt(Math.max(0, along * along - x * x - z * z + edge * edge));
+    }
     const alongX = Math.abs(directionX) < 1e-4 ? Infinity : (Math.sign(directionX) * edge - x) / directionX;
     const alongZ = Math.abs(directionZ) < 1e-4 ? Infinity : (Math.sign(directionZ) * edge - z) / directionZ;
     return Math.min(alongX, alongZ);
@@ -127,6 +132,7 @@ export class ArenaBuilder implements CollisionWorld {
   /** Bỏ sân đang tải dở. Phần đã nằm trong scene do `SandboxEngine` giải phóng. */
   dispose(): void {
     this.isDisposed = true;
+    this.model?.dispose?.();
     window.clearTimeout(this.loadTimer);
     this.field.dispose();
   }
@@ -134,6 +140,7 @@ export class ArenaBuilder implements CollisionWorld {
   /** Cỏ bị đè, gió, nước, đèn lồng và hạt bay. */
   update(dt: number, player: Readonly<THREE.Vector3>): void {
     this.field.update(dt);
+    this.model?.update?.(dt);
     this.model?.ambience.update(dt, player);
   }
 
@@ -146,6 +153,17 @@ export class ArenaBuilder implements CollisionWorld {
   setLampCount(count: number): void {
     this.lampCount = count;
     this.model?.ambience.setLampCount(count);
+  }
+
+  /** Sân có diễn biến (Tâm Hải) đổi hình theo mức này, 0..1. */
+  setRage(strength: number): void {
+    this.model?.setRage?.(strength);
+  }
+
+  /** Mức đồ hoạ cao mới vẽ bóng soi trên sàn của sân có nó. */
+  setReflection(isOn: boolean): void {
+    this.hasReflection = isOn;
+    this.model?.setReflection?.(isOn);
   }
 
   /** Màu ban đêm nhân vào cảnh vật, trắng là ban ngày. Vật ngoài mô hình của sân cũng tối đi theo màu này. */
@@ -178,6 +196,7 @@ export class ArenaBuilder implements CollisionWorld {
   private change(definition: ArenaDefinition): void {
     this.version++;
     window.clearTimeout(this.loadTimer);
+    this.model?.dispose?.();
     disposeObject(this.group);
     this.model = null;
     this.definition = definition;
@@ -191,6 +210,7 @@ export class ArenaBuilder implements CollisionWorld {
     this.boxes = [];
     this.drawn = new THREE.Group();
     this.group.add(this.drawn);
+    if (this.definition.scene) return; // Sân vẽ bằng code có hình gần như ngay, không cần sân tạm.
     this.addGround();
     this.addFloor();
     this.addWalls();
@@ -210,6 +230,7 @@ export class ArenaBuilder implements CollisionWorld {
     };
     const settle = (model: ArenaModel | null): void => {
       if (isStale()) {
+        model?.dispose?.();
         if (model) disposeObject(model.group); // Tải xong quá muộn, hoặc đã đổi sang sân khác.
         return;
       }
@@ -221,6 +242,7 @@ export class ArenaBuilder implements CollisionWorld {
         for (const grass of model.grass) this.field.readCover(grass);
         model.ambience.setLampCount(this.lampCount);
         model.setNight(this.night);
+        model.setReflection?.(this.hasReflection);
         if (this.environment) this.setEnvironment(this.environment);
         this.status = 'READY';
         this.loadedRatio = 1;
@@ -237,9 +259,10 @@ export class ArenaBuilder implements CollisionWorld {
     };
     watch();
     const { definition } = this;
-    import('./arenaModel')
-      .then(({ loadArenaModel }) => loadArenaModel({ definition, groundSize: GROUND_SIZE, bend: this.field.uniforms, onProgress }))
-      .then(settle, () => settle(null));
+    const loading = definition.scene === 'mindSea'
+      ? import('./mindSeaModel').then(({ loadMindSea }) => loadMindSea(definition))
+      : import('./arenaModel').then(({ loadArenaModel }) => loadArenaModel({ definition, groundSize: GROUND_SIZE, bend: this.field.uniforms, onProgress }));
+    loading.then(settle, () => settle(null));
   }
 
   /** Ảnh môi trường cho vật liệu của sân, áp dụng cả cho sân đang hiện. */
@@ -301,16 +324,25 @@ export class ArenaBuilder implements CollisionWorld {
   /** Giữ một hình tròn ở phía trong bốn bức tường, hoặc trong rào trận pháp nếu đang có. */
   clampInside(position: THREE.Vector3, radius: number): void {
     const limit = this.bound - radius;
+    if (this.definition.isRound) {
+      const distance = Math.hypot(position.x, position.z);
+      if (distance <= limit) return;
+      position.x *= limit / distance;
+      position.z *= limit / distance;
+      return;
+    }
     position.x = Math.min(limit, Math.max(-limit, position.x));
     position.z = Math.min(limit, Math.max(-limit, position.z));
   }
 
   isInside(position: THREE.Vector3, radius: number): boolean {
+    if (this.definition.isRound) return Math.hypot(position.x, position.z) <= this.bound - radius;
     return Math.max(Math.abs(position.x), Math.abs(position.z)) <= this.bound - radius;
   }
 
   /** Độ cao phải nhấc chân để nhảy qua tường khi đi từ ngoài vào. Bằng 0 khi ở xa tường. */
   wallHop(x: number, z: number, radius: number): number {
+    if (this.definition.isRound) return 0;
     const width = WALL_THICKNESS / 2 + radius;
     const offset = (Math.max(Math.abs(x), Math.abs(z)) - this.definition.halfSize - WALL_THICKNESS / 2) / width;
     return Math.max(0, 1 - offset * offset) * WALL_HOP_HEIGHT;

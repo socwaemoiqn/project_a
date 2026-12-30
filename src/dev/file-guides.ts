@@ -309,6 +309,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     ],
     related: ['src/data/stages.ts', 'src/engine/sandbox/ArenaBuilder.ts', 'src/engine/sandbox/arenaModel.ts'],
   },
+  'src/data/mindSea.ts': {
+    summary: 'Số liệu của sân Tâm Hải (trận Tâm ma): cỡ đài tròn, màu nước và trận đồ, độ soi bóng, mảnh trôi và sét xa.',
+    tweaks: ['Đài rộng bao nhiêu lúc đầu và lúc cuối: radius, rageRadius, rageTime.', 'Màu: water, glow. Bóng soi đậm nhạt: reflection.'],
+    related: ['src/engine/sandbox/mindSeaModel.ts', 'src/engine/systems/MindSeaSystem.ts', 'src/data/tamMa.ts'],
+  },
   'src/data/surfaces.ts': {
     summary: 'Vân nổi của đá, gỗ, rơm, đất, cỏ; màu đường đất, mặt nước, gió, đèn lồng và hạt bay.',
     tweaks: ['Vân to nhỏ, nổi, đậm: SURFACES.', 'Màu đường đất: PATH.', 'Màu nước, gợn, lấp lánh: WATER.', 'Cỏ và cây lay mạnh nhẹ: WIND.', 'Đèn lồng sáng, nhấp nháy: LANTERN. Hạt bay của từng sân: motes trong arenas.ts.'],
@@ -393,7 +398,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/core/MusicPlayer.ts', 'scripts/music/tracks.ts', 'scripts/render-music.mjs'],
   },
   'src/data/tamMa.ts': {
-    summary: 'Độ kiếp và trận Tâm ma: cần bậc nào, boss nào, mượn sân nào, hệ số sức mạnh, và số đòn trúng cho từng phẩm.',
+    summary: 'Độ kiếp và trận Tâm ma: cần bậc nào, boss nào, sân nào, hệ số sức mạnh, và số đòn trúng cho từng phẩm.',
     tweaks: ['Máu, sát thương, tốc độ nhân thêm: scale trong TAM_MA. Đổi sân: arena.', 'Trúng tối đa bao nhiêu đòn thì được phẩm nào: GRADES, hàm tamMaGrade đọc bảng đó.', 'Đòn của bóng (cả lôi kiếp ở giai đoạn 2): mục tam_ma trong enemies.json.'],
     related: ['src/data/enemies.json', 'src/engine/systems/DuelSystem.ts', 'src/components/DuelHUD.tsx'],
   },
@@ -1302,6 +1307,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Số liệu và phẩm: tamMa.ts.'],
     related: ['src/data/tamMa.ts', 'src/engine/systems/BossSystem.ts', 'src/engine/sandbox/RunFlow.ts'],
   },
+  'src/engine/systems/MindSeaSystem.ts': {
+    summary: 'Diễn biến của sân Tâm Hải: Tâm ma sang giai đoạn cuối thì trời đỏ, đài nứt, vành ngoài chìm và vùng đi lại co lại.',
+    tweaks: ['Số liệu nằm ở MIND_SEA trong mindSea.ts.'],
+    related: ['src/engine/sandbox/mindSeaModel.ts', 'src/engine/sandbox/ArenaBuilder.ts', 'src/engine/sandbox/SkyMood.ts'],
+  },
   'src/engine/systems/ChampionSystem.ts': {
     summary: 'Thả tinh anh theo lịch của màn, ngoài tầm nhìn.',
     tweaks: ['Ra lúc nào, con nào: champions trong STAGES.', 'Máu và đòn đánh: champions.json.'],
@@ -2050,6 +2060,16 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Cảnh boss xuất hiện: camera sang boss, trận đứng yên nên người chơi không mất máu, bỏ qua được.',
     tweaks: ['Thời gian và độ tiến gần: BOSS_FLOW trong stages.ts.'],
     related: ['src/data/stages.ts', 'src/engine/sandbox/CameraRig.ts', 'src/engine/systems/BossSystem.ts', 'src/components/BossIntro.tsx'],
+  },
+  'src/engine/sandbox/mindSeaModel.ts': {
+    summary: 'Hình của sân Tâm Hải, vẽ hoàn toàn bằng code: đài tròn khắc trận đồ, mặt nước đen, mảnh đá và mảnh ký ức trôi, vết nứt và sét xa.',
+    tweaks: ['Hình trận đồ, vết nứt, nhà và núi ký ức: các hàm paint…. Màu và cỡ ở mindSea.ts.'],
+    related: ['src/data/mindSea.ts', 'src/engine/sandbox/mirrorFloor.ts', 'src/engine/sandbox/ArenaBuilder.ts'],
+  },
+  'src/engine/sandbox/mirrorFloor.ts': {
+    summary: 'Bóng soi nhân vật trên sàn của sân Tâm Hải, chỉ bật ở mức đồ hoạ Cao.',
+    tweaks: ['Độ nét: PIXELS. Đậm nhạt: reflection trong mindSea.ts.'],
+    related: ['src/engine/sandbox/mindSeaModel.ts', 'src/data/graphics.ts'],
   },
   'src/engine/sandbox/arenaModel.ts': {
     summary: 'Phần nhìn của một sân dựng bằng Blender, như hậu sơn và rừng gần thôn: mọi vật đứng yên, ô sàn lặp lại, nền giữa sân, bóng bake sẵn và nền đất ngoài sân.',

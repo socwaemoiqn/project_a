@@ -65,6 +65,7 @@ import { DifficultySystem } from '../systems/DifficultySystem';
 import { EncounterSystem } from '../systems/EncounterSystem';
 import { DragonSystem } from '../systems/DragonSystem';
 import { DuelSystem } from '../systems/DuelSystem';
+import { MindSeaSystem } from '../systems/MindSeaSystem';
 import { MimicArts } from '../systems/MimicArts';
 import { EnemyAttackSystem } from '../systems/EnemyAttackSystem';
 import { EnemyAuraSystem } from '../systems/EnemyAuraSystem';
@@ -219,7 +220,7 @@ export class SandboxEngine {
    * cho các hệ thống sau, và mọi đòn phải xong trước khi xét nhặt đồ. Hệ thống mới chỉ cần thêm vào đây.
    */
   private readonly setBonus: SetBonusSystem;
-  private readonly systems: readonly GameSystem[];
+  private readonly systems: GameSystem[];
   private readonly frameContext: FrameContext;
   private readonly offscreen = new OffscreenTracker();
   private readonly mist: AnomalyMist;
@@ -594,6 +595,7 @@ export class SandboxEngine {
       this.boons, this.barrier, this.spawner, this.duel, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.mimicArts, this.serpent, frenzy, this.tribulation, this.bullets, this.moveEffects, this.venomPools, this.bossSwords, trenches, this.combat, new AfflictionSystem(enemies, this.combat), this.setBonus, this.actions, this.boonAttacks,
       this.skills, this.fiveElements, this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.foeRain, this.spells, this.cloneArts, this.bodySystem, this.environment, this.hazards, this.pickups, this.items, this.chests, this.encounters, this.pearl,
     ];
+    this.systems.push(new MindSeaSystem(arena, this.sky, events));
     this.mist = new AnomalyMist(player.position);
     // Đạn và phi kiếm của địch là hình đặc, phải thấy rõ trong sương.
     AnomalyMist.lift(this.bullets.mesh, this.bossSwords.group, this.moveEffects.group);
@@ -1273,6 +1275,7 @@ export class SandboxEngine {
     this.graphics.setQuality(graphics);
     this.view.setShadowSize(GRAPHICS[graphics].shadowMap);
     this.arena.setLampCount(GRAPHICS[graphics].lamps);
+    this.arena.setReflection(GRAPHICS[graphics].hasReflection);
   }
 
   private setSettings(changes: Partial<Settings>): void {

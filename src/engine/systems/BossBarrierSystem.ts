@@ -1,6 +1,6 @@
 /**
  * @file Rào trận pháp của trận boss: phù văn hiện dần trên sàn lúc cảnh báo, boss chạm đất thì rào quét từ tường vào chỗ,
- * boss chết hoặc hết ván thì tan. Nghe `RunEvents`, thu hẹp sân qua `ArenaBuilder.confine`; va chạm, đòn và đồ rơi tự theo
+ * boss chết hoặc hết ván thì tan. Sân tròn (`isRound`) không dựng rào. Nghe `RunEvents`, thu hẹp sân qua `ArenaBuilder.confine`; va chạm, đòn và đồ rơi tự theo
  * mép sân đó. Số liệu ở `BOSS_BARRIER` trong stages.ts.
  */
 import * as THREE from 'three';
@@ -88,8 +88,9 @@ export class BossBarrierSystem implements GameSystem {
     this.group.add(this.band, this.wall);
 
     const { events, arena } = context;
-    events.on('boss:warned', () => this.enter('MARKING'));
-    events.on('boss:landed', () => this.enter('CLOSING'));
+    // Đài tròn đã là rào của chính nó.
+    events.on('boss:warned', () => !arena.current.isRound && this.enter('MARKING'));
+    events.on('boss:landed', () => !arena.current.isRound && this.enter('CLOSING'));
     events.on('run:ended', () => {
       arena.confine();
       if (this.phase !== 'IDLE') this.enter('FADING');
