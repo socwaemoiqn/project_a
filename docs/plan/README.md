@@ -67,6 +67,7 @@ File đi kèm:
 - [kich-ban-chuong-2.md](kich-ban-chuong-2.md): kịch bản Chương 2, lời thoại và phim chờ duyệt.
 - [chuong-2-dot.md](chuong-2-dot.md): yêu cầu Chương 2 chia đợt, đợt 1 đã làm ở 0.177.0.
 - [so-tay-chuong.md](so-tay-chuong.md): sổ tay tra nhanh khi làm chương mới.
+- [cong-phap-yeu-quyet.md](cong-phap-yeu-quyet.md): mảnh công pháp tiến hóa chiêu ngũ hành và yếu quyết gắn cho E, R. Làm sau đợt cường hóa, khi người dùng bảo.
 - [backlog.md](backlog.md): việc chưa xếp vào phase nào.
 - [phan-tich-phase-9-11.md](phan-tich-phase-9-11.md): vì sao Phase 9 và 11 cũ được chia nhỏ, và mỗi phần cũ nay nằm ở đâu.
 
@@ -111,6 +112,7 @@ File đi kèm:
 | Bài chơi thử tự động | 5 |
 | Rương nhiều tầng | 6 |
 | Đổ thạch | 13 |
+| Mảnh công pháp tiến hóa chiêu, yếu quyết gắn cho E và R | [Mảnh công pháp và Yếu quyết](cong-phap-yeu-quyet.md) |
 | Cộng hưởng kỹ năng, gacha Thiên Cơ | [backlog](backlog.md) |
 | Co-op 2 người theo phòng | 16 |
 | Nhiệm vụ, giao dịch, shop | 11 |
