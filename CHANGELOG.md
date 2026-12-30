@@ -4,6 +4,12 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.170.1 - 2026-12-30 15:20 - Cuộn gọn trong túi, con trỏ kiếm khi đánh
+
+- [Sửa lỗi] Thanh cuộn chỉ nằm trong khung danh sách đồ, giao diện không còn nhảy hay xê khi nó hiện.
+- [Sửa lỗi] Túi trống chỉ còn một câu báo.
+- [Giao diện] Con trỏ chuột trong trận là thanh phi kiếm, chiêu nhắm theo mũi kiếm.
+
 ## 0.170.0 - 2026-12-30 15:10 - Lọc và sắp xếp trang bị
 
 - [Tính năng] Túi đồ và bảng Nhân vật lọc trang bị theo phẩm, kèm số món mỗi phẩm; lựa chọn được nhớ.

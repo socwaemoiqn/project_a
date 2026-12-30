@@ -63,7 +63,7 @@ export function GearGrid({ bus, strings, bag, stored, shown, filter, sort, picke
         {Array.from({ length: Math.max(GRID_SLOTS, Math.ceil(shown.length / GRID_COLUMNS) * GRID_COLUMNS) - shown.length }, (_, index) => <span key={index} className="goods-empty" aria-hidden="true" />)}
       </div>
       {items.length === 0 && <p className="goods-note">{text.empty}</p>}
-      {filter !== 'all' && shown.length === 0 && <p className="goods-note">{text.noneOfGrade.replace('{grade}', text.grades[filter])}</p>}
+      {items.length > 0 && filter !== 'all' && shown.length === 0 && <p className="goods-note">{text.noneOfGrade.replace('{grade}', text.grades[filter])}</p>}
     </>
   );
 }

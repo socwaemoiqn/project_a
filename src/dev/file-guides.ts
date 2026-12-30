@@ -24,7 +24,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/main.tsx', 'src/engine/core/InputManager.ts'],
   },
   'src/styles/cursors.css': {
-    summary: 'Con trỏ chuột của game: phi kiếm, phi kiếm phát sáng ở chỗ bấm được, pháp ấn làm tâm ngắm trong trận.',
+    summary: 'Con trỏ chuột của game: phi kiếm (cả trên sân trong trận) và phi kiếm phát sáng ở chỗ bấm được.',
     tweaks: ['Đổi hình: các file svg trong src/styles/cursors/ (32x32, sửa cả hotspot nếu dời đầu mũi).', 'Chỗ nào hiện con trỏ nào: các quy tắc trong file này.'],
     related: ['src/main.tsx', 'src/styles/global.css'],
   },
