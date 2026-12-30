@@ -1,6 +1,6 @@
 # Kế hoạch phát triển
 
-Cập nhật: 2026-12-26. Đây là mục lục và thứ tự làm. Mỗi phase có một file riêng, gồm rủi ro cần thảo luận, checklist, tiêu chí xong, những điều cần chốt, backlog và ghi chú.
+Cập nhật: 2026-12-30 (rà lại theo code bản 0.175.0). Đây là mục lục và thứ tự làm. Mỗi phase có một file riêng, gồm rủi ro cần thảo luận, checklist, tiêu chí xong, những điều cần chốt, backlog và ghi chú.
 
 ## Thứ tự làm
 
@@ -10,26 +10,32 @@ Cập nhật: 2026-12-26. Đây là mục lục và thứ tự làm. Mỗi phase
 | [5](phase-05-luu-tru-cai-dat-am-thanh.md) | Lưu dữ liệu, kỷ lục, cài đặt, nhạc nền, bảng tổng kết chi tiết, bài chơi thử tự động | Vừa | 4 | Xong. Bản 0.24.0 |
 | [5B](phase-05b-nen-mo-rong.md) | Nền mở rộng: gỡ những chỗ đang viết cứng trước khi thêm tính năng | Vừa | 5 | Xong, bản 0.27.1 và 0.27.2 |
 | [6](phase-06-boss-giai-doan-2-tinh-anh.md) | Boss giai đoạn 2, tinh anh, rương thưởng, Phản đạn, Thẻ Nghịch Thiên, hình boss mới | Lớn | 5B | Xong. Đợt 1 (boss giai đoạn 2, Phản đạn) ở bản 0.32.0, đợt 2 (tinh anh, rương) ở bản 0.33.0, đợt 3 (Thẻ Nghịch Thiên) ở bản 0.35.0. Hình boss mới ở bản 0.37.0, tuyệt kỹ của boss ở bản 0.38.0 và 0.41.0 |
-| [6B](phase-06b-kho-ky-nang.md) | Kho kỹ năng mở dần, chọn bộ kỹ năng trước màn, chiêu mới từng đợt | Lớn | 6 | Đang làm. Xong chọn hai chiêu cho E và R cùng bảy chiêu mới (0.47.0 đến 0.49.0), bốn ô mỗi ván (0.50.0), kho mở dần và chọn 6 kỹ năng thường trước màn (0.52.0). Năm chiêu đầu game xong ở 0.100.0 tới 0.102.0, Bát Hoang Lục Hợp tạm ẩn. Còn Tàn Dạ, Lưu Nguyệt, và Cơ Duyên (14 thẻ đổi lối chơi mỗi trận, đã duyệt thiết kế, chưa làm) |
-| [6C](phase-06c-choi-lai.md) | Chơi lại nhiều lần: sự kiện giữa trận, nhiệm vụ nhỏ, cơ chế chiến đấu mới, dị tượng, thử thách, độ khó Thiên Kiếp, thử thách hằng ngày, vô tận | Lớn | Cơ Duyên (6B) | Đợt 1 (khung sự kiện, hai sự kiện đầu) xong ở 0.140.0; né hoàn hảo đã bỏ ở 0.142.0. Đợt 2 (tế đàn, hai nhiệm vụ) xong ở 0.143.1, đã bỏ thiên lôi giáng, chưa đo cân bằng. Đợt 4 (thử thách và thành tựu) xong ở 0.156.0. Đợt 3 và đợt 6, 7 chưa làm |
-| [6D](phase-06d-ngu-hanh.md) | Ngũ hành: mỗi chiêu một hệ, mỗi hệ một hiệu ứng bất lợi, khắc chế nhẹ | Vừa | Đợt 1 của 9A | Đợt 1 và 2 xong ở 0.92.0 tới 0.94.0, đợt 3 ở 0.97.0, chờ người dùng thử |
-| [8](phase-08-chon-map-loading.md) | Chọn map, thông tin map, màn hình loading, cảnh boss xuất hiện | Lớn | 5, 6 | Đã xong. Đợt 1 (sân thành dữ liệu, quái theo màn) ở bản 0.53.1, đợt 2 (map rừng, thứ tự mở map) ở bản 0.54.0, đợt 3 (chọn map, loading, cảnh boss) ở bản 0.55.0 |
+| [6B](phase-06b-kho-ky-nang.md) | Kho kỹ năng mở dần, chọn bộ kỹ năng trước màn, chiêu mới từng đợt | Lớn | 6 | Gần xong: chiêu cho E và R, kho mở dần, năm chiêu đầu game, Cơ Duyên 19 thẻ. Còn Tàn Dạ, Lưu Nguyệt và chỉnh Giáng Long Chưởng |
+| [6C](phase-06c-choi-lai.md) | Chơi lại nhiều lần: sự kiện giữa trận, nhiệm vụ nhỏ, cơ chế chiến đấu mới, dị tượng, thử thách, độ khó Thiên Kiếp, thử thách hằng ngày, vô tận | Lớn | Cơ Duyên (6B) | Dở dang: xong đợt 1, 2 (một phần), 4, đợt 5 (ba bậc độ khó, 0.150.0) và đợt 3 (dị tượng, 0.161.0). Còn Liên hoàn sát, bảo vệ dân làng, mưa sét, thử thách hằng ngày, vô tận |
+| [6D](phase-06d-ngu-hanh.md) | Ngũ hành: mỗi chiêu một hệ, mỗi hệ một hiệu ứng bất lợi, khắc chế nhẹ | Vừa | Đợt 1 của 9A | Xong phần code (đợt 3 và đủ năm hệ ở 0.127.0). Chờ người dùng thử và đo lại |
+| [8](phase-08-chon-map-loading.md) | Chọn map, thông tin map, màn hình loading, cảnh boss xuất hiện | Lớn | 5, 6 | Xong. Còn một việc tối ưu: chỉ tạo chỗ vẽ cho quái có trong ải |
 | [8B](phase-08b-chuong-1-ban-nho.md) | Bản nhỏ của Chương 1 để thử xem có vui không | Vừa | 8 | Đã làm ở bản 0.57.0, kèm thôn 64 x 64 và phim mở đầu có lồng tiếng. Chờ người dùng chơi thử và trả lời ba câu cuối file |
 | [8C](phase-08c-do-hoa.md) | Đại tu đồ hoạ: ánh sáng, chất liệu, nước, đèn, hạt | Lớn | 8, 8B | Xong. Đợt 1 (ánh sáng, hai mức đồ hoạ) ở bản 0.58.0, đợt 2 (thôn) ở bản 0.59.0, thôn ban đêm ở bản 0.60.0. Đợt 3 (sân đấu, chỉ đường) ở bản 0.61.0 |
-| [8D](phase-08d-moi-truong.md) | Tương tác môi trường: cỏ rạp, đồ vỡ được, vết cháy, thú trong thôn, thùng dầu, nước dẫn điện, linh tuyền, cây đổ | Vừa | 8C | Đợt 1 ở bản 0.69.0, đợt 2 ở bản 0.70.0, đợt 3 ở bản 0.71.0 (còn thiếu ảnh dân làng). Đợt 4 ở bản 0.72.0, chưa cân bằng lại |
-| [9A](phase-09a-tien-tu-luyen.md) | Tiền, tu luyện, cảnh giới Ngưng Khí, độ kiếp đánh Tâm ma và đột phá Trúc Cơ bốn phẩm, Thiên Nghịch Châu, skin có nội tại | Lớn | 5, 5B, 8B | Đang làm. Đợt 1 (Linh Thạch, tu luyện, thôn bản tối thiểu) ở bản 0.87.0 |
-| [9B](phase-09b-trang-bi.md) | Trang bị, túi trữ vật, đồ rơi, lực chiến | Lớn | 6, 8, 9A | Đang làm: xong đồ rơi, túi, bộ, ghép, lực chiến; chờ chơi thử để chốt cân bằng |
-| [9C](phase-09c-cay-bi-dong.md) | Ba cây bị động: Thể Tu, Thần Thông, Đạo Tâm | Lớn | 9A, nên sau 9B | Chưa làm |
-| [10](phase-10-thon-npc-hoi-thoai.md) | Thôn đi lại được, NPC, hội thoại, bản đầy đủ | Lớn | 8, 8B, 9B | Chưa làm |
+| [8D](phase-08d-moi-truong.md) | Tương tác môi trường: cỏ rạp, đồ vỡ được, vết cháy, thú trong thôn, thùng dầu, nước dẫn điện, linh tuyền, cây đổ | Vừa | 8C | Xong bốn đợt (0.72.0), chưa cân bằng lại. Dân làng và ao trong thôn người dùng bảo chưa cần |
+| [9A](phase-09a-tien-tu-luyen.md) | Tiền, tu luyện, cảnh giới Ngưng Khí, độ kiếp đánh Tâm ma và đột phá Trúc Cơ bốn phẩm, Thiên Nghịch Châu, skin có nội tại | Lớn | 5, 5B, 8B | Gần xong: tu luyện, độ kiếp, Trúc Cơ bốn phẩm, linh dược, Thương Các, Thiên Nghịch Châu, skin. Còn Định Thân Thuật cho Tâm ma, đo cân bằng và người dùng thử |
+| [9B](phase-09b-trang-bi.md) | Trang bị, túi trữ vật, đồ rơi, lực chiến | Lớn | 6, 8, 9A | Gần xong (0.165.0 tới 0.170.0): sáu ô, bốn phẩm, hai bộ, đồ rơi, túi, ghép, lực chiến. Còn bán hàng loạt, ba dòng chỉ số đã hẹn, đo bậc Khó và Hiểm |
+| [9C](phase-09c-cay-bi-dong.md) | Ba cây bị động: Thể Tu, Thần Thông, Đạo Tâm | Lớn | 9A, nên sau 9B | Đợt 1 xong (0.171.0): cây Thể Tu. Thần Thông và Đạo Tâm chưa làm |
+| [10](phase-10-thon-npc-hoi-thoai.md) | Thôn đi lại được, NPC, hội thoại, bản đầy đủ | Lớn | 8, 8B, 9B | Dở dang: thôn đi lại được, truyền tống trận, thoại với cha và Tư Đồ Nam. Còn nhạc thôn, hệ NPC theo dữ liệu, thoại mới sau mỗi ván |
 | [11](phase-11-nhiem-vu-shop.md) | Nhiệm vụ và shop | Vừa | 9B, 10 | Chưa làm |
-| [12](phase-12-chuong-1.md) | Chương 1 hoàn chỉnh | Lớn | 6, 8 đến 11 | Chưa làm |
+| [12](phase-12-chuong-1.md) | Chương 1 hoàn chỉnh | Lớn | 6, 8 đến 11 | Dở dang: đủ 8 ải và boss. Còn hướng dẫn người mới, chuỗi nhiệm vụ chính, kết chương |
 | [13](phase-13-ren-do-thach.md) | Rèn và Đổ thạch | Lớn | 11, 12 | Chưa làm |
-| [14](phase-14-luyen-dan-phap-bao.md) | Luyện đan, pháp bảo, bộ trang bị | Vừa | 11, 12 | Chưa làm |
-| [15](phase-15-tam-ma-chieu-moi.md) | Tâm ma đánh bằng kỹ năng của người chơi, chiêu mới theo cảnh giới | Lớn | 9A, 12 | Chưa làm |
+| [14](phase-14-luyen-dan-phap-bao.md) | Luyện đan, pháp bảo, bộ trang bị | Vừa | 11, 12 | Chưa làm. Riêng bộ trang bị đã làm ở 9B |
+| [15](phase-15-tam-ma-chieu-moi.md) | Tâm ma đánh bằng kỹ năng của người chơi, chiêu mới theo cảnh giới | Lớn | 9A, 12 | Dở dang: Tâm ma đã dùng chiêu của người chơi (0.120.0, 0.174.0), chưa dùng kỹ năng thường |
 | [16](phase-16-co-op-2-nguoi.md) | Co-op 2 người: tạo phòng, vào bằng mã, đánh chung một map | Rất lớn | 8, 12 | Chưa làm |
 | Sau đó | Chương 2 đến 5, mỗi chương một phase | | 12 | Mới có dàn ý |
 
-**Thứ tự các đợt sắp tới,** người dùng chốt ngày 2026-12-26. Mỗi đợt chỉ bắt đầu khi người dùng bảo làm.
+**Thứ tự đề xuất từ ngày 2026-12-30,** người dùng đồng ý cập nhật tài liệu, các bước sau vẫn chỉ làm khi người dùng bảo:
+
+1. Người dùng chơi thử (ngũ hành, Tâm ma, trang bị, độ khó mới), chỉnh theo góp ý. Đo cân bằng khi người dùng đồng ý.
+2. Hoàn tất Chương 1: hướng dẫn người mới, chuỗi 5 đến 7 nhiệm vụ (chỉ lấy phần tối thiểu của Phase 11), NPC thứ ba, kết chương.
+3. Sau đó mới chọn giữa thử thách hằng ngày và vô tận (6C), hai cây còn lại (9C), hoặc rèn (13).
+
+**Thứ tự các đợt cũ (đã làm xong, giữ để tra),** người dùng chốt ngày 2026-12-26. Mỗi đợt chỉ bắt đầu khi người dùng bảo làm.
 
 1. Xong ở bản 0.84.0. Chiêu và dọn code: xoá Kiếm Tu và Pháp Tu ([9A](phase-09a-tien-tu-luyen.md), mục 6), Bất Khuất Quyền ([6B](phase-06b-kho-ky-nang.md), mục 4C), Nhất Kiếm Trảm thay ở phím E rồi khoá Giáng Long Chưởng (6B, mục 4B).
 2. (Xong ở 0.87.0) Đợt 1 của Phase 9A: tiền, tu luyện (mục 1 đến 4) và thôn bản tối thiểu (mục 3B: phím C, nút Về thôn, truyền tống trận, Luyện tập chỉ để thử). Kèm việc đổi cách mở Tịch Diệt Chỉ ([6B](phase-06b-kho-ky-nang.md), mục 4B).

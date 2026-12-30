@@ -51,9 +51,9 @@ Người dùng đồng ý ngày 2026-12-26, làm cùng đợt với tiền và t
 Để sau: phím B làm cùng linh dược (mục 4B), menu rút gọn khi thôn đã đủ chỗ thay thế.
 
 ### 4. Tu luyện và cảnh giới (nâng cấp vĩnh viễn)
-- [ ] (Ngưng Khí xong ở 0.87.0, còn Trúc Cơ) Cảnh giới là dữ liệu. Chỉ khai báo Ngưng Khí đủ 9 tầng, mỗi tầng ba kì, và Trúc Cơ với một tầng đầu làm đích đột phá. Kết Đan, Nguyên Anh, Hoá Thần thêm khi làm chương tương ứng.
+- [x] (Ngưng Khí xong ở 0.87.0, còn Trúc Cơ) Cảnh giới là dữ liệu. Chỉ khai báo Ngưng Khí đủ 9 tầng, mỗi tầng ba kì, và Trúc Cơ với một tầng đầu làm đích đột phá. Kết Đan, Nguyên Anh, Hoá Thần thêm khi làm chương tương ứng. Trúc Cơ xong ở 0.127.0.
 - [x] Dùng tiền để tu luyện lên từng kì rồi từng tầng, theo mục "Ngưng Khí" bên dưới. Tăng đều sát thương và máu, không cho chọn hướng.
-- [ ] Đột phá đọc một danh sách điều kiện trong dữ liệu, theo mục "Độ kiếp và đột phá" bên dưới. Tầng cuối của Ngưng Khí là điều kiện để được độ kiếp.
+- [x] Đột phá đọc một danh sách điều kiện trong dữ liệu, theo mục "Độ kiếp và đột phá" bên dưới. Tầng cuối của Ngưng Khí là điều kiện để được độ kiếp. Xong ở 0.127.0.
 - [x] Trần sức mạnh ngoài ván, theo thiết kế ở dưới. Tổng lợi ích của mỗi chỉ số từ tu luyện trong một cảnh giới không quá khoảng 20%, để kỹ năng vẫn quan trọng.
 - [x] Viết màn hình tu luyện thành component riêng, vì phím C và Tư Đồ Nam cùng mở nó.
 
@@ -64,7 +64,7 @@ Người dùng chốt ngày 2026-12-26. Thiết kế ở mục "Độ kiếp và
 - [x] (0.112.0) Người chơi vào trận với E và R mở sẵn, dùng hai chiêu đang mang theo. Không có kỹ năng thường, thẻ hay XP. Thiên Nghịch Châu không có tác dụng.
 - [x] (0.119.0) Người dùng chơi thử ngày 2026-12-27 thấy bóng quá yếu. Đợt 1: chạy 4,5, máu 1800, sát thương 10, thêm đòn dịch chuyển rồi chém, từ nửa máu gọi lôi kiếp và chém liền ba lần.
 - [x] (0.120.0) Đợt 2: Tâm ma dùng chiêu của người chơi, ưu tiên hai chiêu E, R đang mang, xen chiêu ngẫu nhiên đã mở. Làm Nhất Kiếm Trảm và 5 chiêu trong `spells.ts` trước (viết theo `kind`, để chiêu mới cùng kiểu tự có); Giáng Long, Định Thân, Hoán Vũ sau. Sát thương đặt riêng, giữ chân chỉ khoá rất ngắn.
-- [ ] Tâm ma dùng nốt Giáng Long Chưởng, Định Thân Thuật, Hoán Vũ (và Bát Hoang khi mở lại).
+- [ ] Tâm ma dùng nốt Định Thân Thuật (và Bát Hoang khi mở lại). Giáng Long Chưởng và Hoán Vũ xong ở 0.174.0.
 - [ ] Người dùng chơi thử, chốt có vui không và số đòn cho từng phẩm. Mốc 2, 5, 10 đang là tạm.
 
 Phần còn lại chia ba đợt, người dùng đồng ý ngày 2026-12-28: A là bế quan và độ kiếp, B là linh dược, túi đồ và Thương Các, C là đột phá. Đợt A: nơi bế quan là đài đá cạnh viên châu, vẽ bằng code; cần tầng 9 Hậu kì; bỏ lối thử bằng phím G.
@@ -97,7 +97,7 @@ Người dùng chốt lại ngày 2026-12-28, thay cho bảng nội tại ở m�
 - [x] (0.130.0) Đợt A: skin khai báo bằng dữ liệu (`skins.ts`), nội tại là một nguồn của `StatSheet`, trang Skin trong bảng Nhân vật, vòng chân riêng, Trainer mở tạm.
 - [x] (0.131.0, chờ người dùng xem) Đợt B: hình mới cho Hắc Bào và Bạch Bào (người dùng tạo ảnh).
 - [x] (0.132.0, chờ người dùng chơi thử) Đợt C: Hồn Phiên và Ngũ Hành Phiên (Hắc Bào), Huyền Băng Kiếm và Ngũ Hành Kiếm (Bạch Bào). Cả hai giữ luật máu càng thấp đánh càng đau như Bất Khuất Quyền.
-- [ ] Điều kiện mở hai skin.
+- [x] Điều kiện mở hai skin. Đã mở bằng thử thách: Bạch Bào khi đột phá Trúc Cơ, Hắc Bào khi thắng Cổ Đàm bậc Hiểm.
 - [ ] Đo từng skin bằng máy chơi thử, khi người dùng xác nhận.
 
 ### 7. Cân bằng

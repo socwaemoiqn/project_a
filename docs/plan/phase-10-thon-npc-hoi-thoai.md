@@ -27,15 +27,15 @@ Phase 8B đã làm bản đơn giản của phần 1, 3 và 4. Phase 9A thêm ph
 ## Checklist theo thứ tự
 
 ### 1. Chế độ thôn trong engine
-- [ ] Thêm phase thôn: di chuyển, camera và hiệu ứng chạy như thường, còn quái, kỹ năng thường, XP và đồng hồ thì dừng.
+- [x] Thêm phase thôn: di chuyển, camera và hiệu ứng chạy như thường, còn quái, kỹ năng thường, XP và đồng hồ thì dừng.
 - [ ] HUD chiến đấu ẩn đi, thay bằng HUD thôn: tiền, cảnh giới, nút túi đồ và cài đặt.
-- [ ] Đi từ thôn ra map và từ map về thôn qua màn hình loading của Phase 8.
+- [x] Đi từ thôn ra map và từ map về thôn qua màn hình loading của Phase 8.
 - [ ] Từ Phase 10, thắng, thua hoặc bỏ ván đều về thôn khi chơi cốt truyện.
 
 ### 2. Thôn đầu tiên
-- [ ] Dựng một thôn nhỏ từ dữ liệu: nhà, đường, cây, hàng rào, có va chạm.
-- [ ] Truyền tống trận mở màn hình chọn map (làm từ Phase 9A). Cổng thôn chỉ dẫn tới Rừng gần thôn và khoá sau khi thắng.
-- [ ] Nhạc riêng cho thôn.
+- [x] Dựng một thôn nhỏ từ dữ liệu: nhà, đường, cây, hàng rào, có va chạm.
+- [x] Truyền tống trận mở màn hình chọn map (làm từ Phase 9A). Cổng thôn chỉ dẫn tới Rừng gần thôn và khoá sau khi thắng.
+- [ ] Nhạc riêng cho thôn. Chưa có file nhạc thôn.
 
 ### 3. NPC
 - [ ] Dữ liệu NPC: tên, hình, chỗ đứng, vai trò, danh sách hội thoại.
@@ -48,7 +48,7 @@ Phase 8B đã làm bản đơn giản của phần 1, 3 và 4. Phase 9A thêm ph
 - [x] Khung thoại có chân dung, tên, vai trò, chữ chạy, bấm để hiện hết câu, nút bỏ qua. Làm trước ở 0.89.0.
 - [ ] Mọi câu có đủ tiếng Việt và tiếng Anh. Kịch bản kiểm tra báo khi thiếu bản dịch hoặc trỏ tới câu không tồn tại.
 - [ ] NPC có thoại mới sau mỗi ván, kể cả khi thua. Chọn theo kết quả ván, boss đã gặp và mốc truyện, hết câu mới thì dùng câu chung.
-- [ ] Lưu những đoạn đã xem và cờ cốt truyện.
+- [x] Lưu những đoạn đã xem và cờ cốt truyện.
 - [ ] Boss dùng cùng hệ thống này để nói trước trận và khi đổi giai đoạn, không làm dừng trận quá lâu.
 
 ## Tiêu chí xong

@@ -28,7 +28,7 @@
 - [ ] Màn hình công thức ghi rõ còn thiếu gì và lấy ở map nào. Dùng lại màn hình danh sách của Phase 9B.
 
 ### 3. Bộ trang bị
-- [ ] Bộ trang bị: mặc đủ số món thì có hiệu ứng thêm. Bắt đầu với 2 bộ. Phần tăng chỉ số nằm trong phần trang bị của trần sức mạnh ở Phase 9A.
+- [x] (Làm sớm ở Phase 9B) Bộ trang bị: mặc đủ số món thì có hiệu ứng thêm. Bắt đầu với 2 bộ. Phần tăng chỉ số nằm trong phần trang bị của trần sức mạnh ở Phase 9A.
 
 ## Tiêu chí xong
 

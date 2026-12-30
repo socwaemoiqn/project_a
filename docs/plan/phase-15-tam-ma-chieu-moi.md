@@ -27,7 +27,7 @@
 - [ ] Đổi hiệu ứng quanh nhân vật theo cảnh giới.
 
 ### 2. Tâm ma
-- [ ] Nâng trận Tâm ma của Phase 9A: ngoài bốn đòn riêng, Tâm ma dùng thêm bộ kỹ năng của ván thắng gần nhất. Lưu bộ kỹ năng này vào bản lưu.
+- [ ] Nâng trận Tâm ma của Phase 9A: ngoài bốn đòn riêng, Tâm ma dùng thêm bộ kỹ năng của ván thắng gần nhất. Lưu bộ kỹ năng này vào bản lưu. Phần dùng chiêu E, R và chiêu đã mở làm từ 0.120.0; kỹ năng thường chưa làm.
 - [ ] Kỹ năng của Tâm ma phải có cảnh báo và né được, nên cần phiên bản dành cho địch chứ không dùng thẳng sát thương của người chơi. Làm theo bốn quy tắc ở phần thiết kế.
 - [ ] Chưa thắng ván nào thì Tâm ma chỉ dùng bốn đòn riêng của bản ở Phase 9A. Từ bản 0.85.0 không còn kỹ năng khởi đầu.
 - [ ] Máy chơi thử đánh riêng từng kiểu đòn của Tâm ma, báo kiểu nào không né được hoặc quá dễ.
