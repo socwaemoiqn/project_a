@@ -2,7 +2,7 @@
  * @file Luồng của một ván: menu, thôn, chơi, tạm dừng, chọn thẻ lên cấp, mở rương, chọn thẻ Cơ Duyên, thắng, thua, kỷ lục, Linh Thạch, mốc mở kỹ năng, thử thách (đếm lần lướt và trúng đòn, trao thưởng qua `Challenges`), linh dược rơi từ boss, Thiên Nghịch Châu và chơi lại. Ván nào tự có sự kiện giữa trận (`hasEncounters`) cũng quyết ở đây. Bỏ ván giữa chừng để về thôn thì vẫn nhận Linh Thạch như khi thua.
  * Cũng giữ việc ghép linh dược, mua Trúc Cơ Đan ở thôn, bộ kỹ năng mang theo (ải Luyện tập và Phòng thử có bộ riêng) và việc tu luyện ở thôn. Ván Tâm ma (`startDuel`) không có thẻ, XP, Cơ Duyên, kỹ năng thường và không ghi kỷ lục. Trận đi từ cảnh độ kiếp mà thắng thì lưu phẩm cao nhất.
  * Lần ngã đầu của ván, nếu đã mở Thiên Nghịch Châu, game dừng chờ người chơi chọn; dùng châu thì Linh Thạch và tỉ lệ rơi đồ giảm, không tính kỷ lục nhưng vẫn mở ải và kỹ năng.
- * Dị tượng của trận (anomalies.ts) cũng bốc ở đây lúc vào trận (`rollAnomaly`): chỉ ở ải đã từng thắng, không có ở Luyện tập, Phòng thử, Tâm ma và bậc Hiểm; nó nhân Linh Thạch.
+ * Dị tượng của trận (anomalies.ts) cũng bốc ở đây lúc vào trận (`rollAnomaly`, bấm Chơi lại thì giữ nguyên): chỉ ở ải đã từng thắng, không có ở Luyện tập, Phòng thử, Tâm ma và bậc Hiểm; nó nhân Linh Thạch.
  * Bậc độ khó của ải (tiers.ts) nhân Linh Thạch; bậc Khó và Hiểm chỉ lưu sao riêng, không tính kỷ lục và không có thưởng thắng lần đầu.
  * Trainer đổi thẻ Cơ Duyên và Thẻ Nghịch Thiên giữa trận qua `setBoon`, `setPact`.
  * Mốc tu luyện cho thêm lượt đổi thẻ, một thẻ lúc vào trận và tầm hút. Lúc thắng còn chấm sao và thưởng Linh Thạch lần đầu thắng ải.
@@ -115,6 +115,8 @@ export class RunFlow {
   /** Trainer ép cho các ván sau: một dị tượng, `none` là không có, null là bốc như thường. */
   private forcedAnomaly: AnomalyId | 'none' | null = null;
   private anomalyTurn = 0;
+  /** Kết quả bốc lúc vào trận, giữ cho lần Chơi lại. Trainer đổi giữa trận không đụng tới. */
+  private rolledAnomaly: AnomalyId | null = null;
   /** Bài chơi thử tắt đi, để trận nào cũng giống nhau. */
   isAnomalyEnabled = true;
   /** Đang ở trận Tâm ma: không quái, kỹ năng thường, thẻ hay XP, và không ghi gì vào ô lưu. */
@@ -348,8 +350,11 @@ export class RunFlow {
     this.applyAnomaly(id);
   }
 
-  /** Bắt đầu ván mới ở màn này. Đang chơi dở thì bỏ ván cũ. */
-  start(stage: StageId = this.currentStage): void {
+  /**
+   * Bắt đầu ván mới ở màn này. Đang chơi dở thì bỏ ván cũ.
+   * @param isReplay Chơi lại: giữ dị tượng của trận trước (kể cả không có), trừ khi bậc đổi hoặc Trainer đang ép.
+   */
+  start(stage: StageId = this.currentStage, isReplay = false): void {
     const { saves, player, difficulty } = this.context;
     const preset = player.preset.id;
     this.setDueling(false);
@@ -360,8 +365,11 @@ export class RunFlow {
     if (!this.isTesting) saves.rememberChoice(saves.activeSlot, { preset, stage, loadout: this.chosenLoadout, skills: this.chosenSkills });
     this.applyCultivation(); // Tab khác có thể vừa tu luyện trong cùng ô lưu.
     this.emitSave();
+    const lastTier = this.currentTier;
     this.setTier(this.fitTier(stage));
-    this.applyAnomaly(this.rollAnomaly(stage));
+    const isKept = isReplay && this.currentTier === lastTier && !this.forcedAnomaly && !this.isTesting;
+    if (!isKept) this.rolledAnomaly = this.rollAnomaly(stage);
+    this.applyAnomaly(this.rolledAnomaly);
     difficulty.load(STAGES[stage]);
     this.reset(preset);
     this.grantStartCards();
@@ -388,7 +396,7 @@ export class RunFlow {
   /** Chơi lại đúng thứ vừa chơi. */
   restart(): void {
     if (this.dueling) this.startDuel();
-    else this.start();
+    else this.start(this.currentStage, true);
   }
 
   private setDueling(isDuel: boolean): void {
