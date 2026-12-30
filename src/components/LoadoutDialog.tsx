@@ -1,6 +1,6 @@
 /**
  * @file Bảng chọn bộ kỹ năng trước màn: thanh các ô đang mang ở trên, lưới kỹ năng chia hai tab bên trái, khung chi tiết bên phải.
- * Mở từ `StageDialog`. Số ô theo mốc của ô lưu (`kit.slots`), ô chưa mở hiện ổ khoá kèm cách mở; kỹ năng mới có nhãn, và mở bảng thì gửi `cmd:loadout-seen`. Ải Luyện tập có bộ riêng (`isPractice`), chọn được cả thứ chưa mở. Gửi `cmd:loadout` và `cmd:skills`; `RunFlow` giữ lựa chọn, bỏ thứ còn khoá và lưu khi vào ván.
+ * Mở từ `StageDialog`, và từ `VillageHUD` khi ra cổng thôn mà bộ còn thiếu. Bộ chưa đủ kỹ năng để vào ải (`shortageOf`) thì hiện lời nhắc kèm số đang có. Số ô theo mốc của ô lưu (`kit.slots`), ô chưa mở hiện ổ khoá kèm cách mở; kỹ năng mới có nhãn, và mở bảng thì gửi `cmd:loadout-seen`. Ải Luyện tập có bộ riêng (`isPractice`), chọn được cả thứ chưa mở. Gửi `cmd:loadout` và `cmd:skills`; `RunFlow` giữ lựa chọn, bỏ thứ còn khoá và lưu khi vào ván.
  * Rê chuột chỉ để xem thử ở `SkillInspector`; bấm chuột là trang bị hoặc gỡ, chạm tay thì chỉ chọn để xem rồi dùng nút trong khung.
  */
 import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
@@ -8,6 +8,7 @@ import type { Strings } from '../data/locale';
 import { PRACTICE_SLOT_LEVELS, SKILL_IDS, SKILLS, SLOTTED_SPECIAL_IDS, SPECIAL_SLOT_LEVELS, type SkillId, type SlottedSpecialId } from '../data/skills';
 import { BASE_SKILL_SLOTS, isHidden, SKILL_SLOT_UNLOCKS, type CollectibleId } from '../data/unlocks';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
+import { countNeededSkills } from '../engine/systems/SkillCollection';
 import { Dialog } from './Dialog';
 import { ElementMark, FiveElementsRow } from './ElementBadge';
 import { describeMilestone } from './milestoneText';
@@ -31,6 +32,16 @@ interface LoadoutDialogProps {
   isSpecialOnly?: boolean;
   onClose: () => void;
 }
+
+/** Bộ đang mang còn thiếu kỹ năng để vào ải thì trả số đang có và số cần, đủ rồi thì null. */
+export function shortageOf(kit: EngineEvents['loadout:change'], isPractice: boolean): { count: number; need: number } | null {
+  const count = (isPractice ? kit.practice : kit).skills.length;
+  const need = countNeededSkills(isPractice ? SKILL_IDS : kit.unlocked);
+  return count < need ? { count, need } : null;
+}
+
+export const fillShortage = (text: string, { count, need }: { count: number; need: number }): string =>
+  text.replace('{count}', String(count)).replace('{need}', String(need));
 
 /** Phím in trên hai ô chiêu tự chọn. */
 export const SLOT_LABELS = ['E', 'R'] as const;
@@ -57,6 +68,7 @@ export function LoadoutDialog({ bus, strings, kit, isPractice, initialFocus, fre
   }, [bus, isPractice]);
 
   const isFull = skills.length >= bagSize;
+  const shortage = shortageOf(kit, isPractice);
   const spare = SKILL_IDS.filter((id) => isUnlocked(id) && !skills.includes(id));
   const setSkills = (next: readonly SkillId[]): void => bus.emit('cmd:skills', { skills: next, isPractice });
 
@@ -134,13 +146,14 @@ export function LoadoutDialog({ bus, strings, kit, isPractice, initialFocus, fre
             return <span key={milestone} className="loadout-tile" data-empty data-locked role="img" aria-label={how} title={how}><LockIcon label={how} /></span>;
           })}
         </div>
-        <span key={refusals} className="loadout-count" data-refused={refusals > 0 || undefined}>{skills.length}/{bagSize}</span>
+        <span key={refusals} className="loadout-count" data-refused={refusals > 0 || undefined} data-short={shortage ? true : undefined}>{skills.length}/{bagSize}</span>
         <div className="loadout-tools">
           <button type="button" disabled={isFull || spare.length === 0} onClick={() => setSkills([...skills, ...spare])}>{strings.autoFill}</button>
           <button type="button" disabled={skills.length === 1} onClick={() => setSkills([])}>{strings.resetBag}</button>
         </div>
         </>)}
       </div>
+      {shortage && <p className="loadout-need" role="status">{fillShortage(strings.needSkills, shortage)}</p>}
       <div className="loadout-body">
         <section>
           {!isSpecialOnly && (

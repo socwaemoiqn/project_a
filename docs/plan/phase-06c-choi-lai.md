@@ -72,7 +72,7 @@ Quyết định cho đợt 3, người dùng đồng ý ngày 2026-12-30 (0.161.
 
 Quyết định cho đợt 4, người dùng đồng ý ngày 2026-12-29 (0.156.0):
 
-- Mười thử thách ở `src/data/challenges.ts`. Ba cái trong trận (không lướt; trúng không quá 10 đòn; chỉ mang 2 kỹ năng thường) chỉ tính từ ải Hậu sơn.
+- Mười thử thách ở `src/data/challenges.ts`. Ba cái trong trận (không lướt; trúng không quá 10 đòn; chỉ học tối đa 2 kỹ năng thường; trước 0.176.0 là chỉ mang 2) chỉ tính từ ải Hậu sơn.
 - Bạch Bào mở khi Trúc Cơ, Hắc Bào mở khi thắng Cổ Đàm bậc Hiểm, Bát Hoang Lục Hợp mở khi thắng Cửu U Yêu Vương (Hậu sơn) bậc Hiểm.
 - Thử thách còn lại thưởng Linh Thạch một lần: 1500 tới 5000 (chưa đo cân bằng).
 - Trận dùng Thiên Nghịch Châu, Debug, Trainer, Luyện tập và Phòng thử không tính. Cái suy được từ bản lưu cũ thì công nhận ngay khi mở ô. Riêng Rừng gần thôn chấm sao theo máu nên bản lưu cũ không suy được bậc đã thắng ở ải đó.

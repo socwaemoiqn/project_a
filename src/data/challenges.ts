@@ -27,7 +27,7 @@ export const CHALLENGE_GROUPS = ['combat', 'growth', 'milestone'] as const;
 export type ChallengeGroup = (typeof CHALLENGE_GROUPS)[number];
 
 export type ChallengeGoal =
-  /** Xét lúc thắng một ải từ `CHALLENGE_FIRST_STAGE` trở đi, bậc nào cũng được: số lần lướt, số đòn trúng hoặc số kỹ năng thường mang vào không quá `max`. */
+  /** Xét lúc thắng một ải từ `CHALLENGE_FIRST_STAGE` trở đi, bậc nào cũng được: số lần lướt, số đòn trúng hoặc số kỹ năng thường học trong trận không quá `max`. */
   | { kind: 'run'; limit: 'dashes' | 'hits' | 'skills'; max: number; hasBoss?: true; stage?: StageId }
   /** Một việc làm được trong một trận thắng, ải nào cũng được: hạ đủ quái, hạ boss đủ nhanh, lấy đủ thẻ Nghịch Thiên, gặp dị tượng, đủ ngũ hành. */
   | { kind: 'kills'; min: number }

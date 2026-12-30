@@ -4,6 +4,12 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.176.0 - 2026-12-30 22:45 - Mang đủ 4 kỹ năng mới vào ải, rương cho cả tu vi mới
+
+- [Tính năng] Vào ải phải mang ít nhất 4 kỹ năng thường (không tính E, R). Thiếu thì bảng Bộ kỹ năng hiện số đang có; áp dụng cả Luyện tập.
+- [Tính năng] Rương tinh anh cho được mọi tu vi, kể cả tu vi chưa lấy, bên cạnh nâng kỹ năng đang có. Rương vẫn không dạy kỹ năng mới.
+- [Cân bằng] Thử thách Đại Đạo Chí Giản và Nhất Kiếm đếm số kỹ năng học trong trận thay cho số kỹ năng mang vào.
+
 ## 0.175.0 - 2026-12-30 21:20 - Sân Tâm Hải cho trận Tâm ma
 
 - [Tính năng] Trận Tâm ma có sân riêng: đài tròn đá đen khắc trận đồ giữa mặt nước, soi bóng cả hai (mức đồ hoạ Cao), mảnh đá và mảnh ký ức trôi quanh.

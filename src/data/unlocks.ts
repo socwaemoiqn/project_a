@@ -1,5 +1,5 @@
 /**
- * @file Các mốc người chơi đạt được (`MILESTONES`), kỹ năng nào (`SKILL_UNLOCKS`), màn nào (`STAGE_UNLOCKS`) và ô kỹ năng thường nào (`SKILL_SLOT_UNLOCKS`) mở ở mốc nào. Đạt một thử thách (challenges.ts) cũng là một mốc.
+ * @file Các mốc người chơi đạt được (`MILESTONES`), kỹ năng nào (`SKILL_UNLOCKS`), màn nào (`STAGE_UNLOCKS`) và ô kỹ năng thường nào (`SKILL_SLOT_UNLOCKS`) mở ở mốc nào. Đạt một thử thách (challenges.ts) cũng là một mốc. Số kỹ năng tối thiểu để vào ải ở `MIN_ENTRY_SKILLS`.
  * `RunFlow` ghi nhận mốc, `SaveStore` lưu mốc vào ô lưu, `SkillCollection` suy ra kho kỹ năng và các màn đã mở, `LoadoutDialog` và `MenuScreens` hiện cách mở.
  */
 import { CHALLENGE_IDS } from './challenges';
@@ -24,6 +24,8 @@ export const MILESTONE_IDS = Object.entries(MILESTONES).flatMap(([kind, ids]) =>
  * `SKILLS`, để mỗi ván một khác.
  */
 export const BASE_SKILL_SLOTS = 4;
+/** Vào ải phải mang ít nhất chừng này kỹ năng thường (không tính chiêu E, R). Đã mở ít hơn thì chỉ cần mang hết số đã mở. */
+export const MIN_ENTRY_SKILLS = 4;
 /** Mỗi mốc đạt được mở thêm một ô: hạ Thạch Ma Vương, rồi hạ Thanh Mộc Giao Long. */
 export const SKILL_SLOT_UNLOCKS: readonly MilestoneId[] = ['champion:thach_vuong', 'stage:co_dam'];
 /** Đủ mọi ô. Ải Luyện tập và Phòng thử dùng số này. */

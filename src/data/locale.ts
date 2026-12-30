@@ -367,6 +367,9 @@ export interface Strings {
   loadoutHint: string;
   /** Nhãn của kỹ năng cuối cùng còn trong bộ, không bỏ ra được. */
   lastSkill: string;
+  /** `{count}` kỹ năng đang mang, `{need}` số cần để vào ải. */
+  needSkills: string;
+  pickSkills: string;
   bagHint: string;
   bagFull: string;
   autoFill: string;
@@ -1040,6 +1043,8 @@ const vi: Strings = {
   loadout: 'Bộ kỹ năng',
   loadoutHint: 'Chọn chiêu cho phím {key}',
   lastSkill: 'Cần ít nhất một kỹ năng',
+  needSkills: 'Cần mang đủ kỹ năng mới vào được ải: {count}/{need}',
+  pickSkills: 'Chọn kỹ năng {count}/{need}',
   bagHint: 'Vào ải chưa có kỹ năng nào. Lên cấp thì thẻ chỉ ra kỹ năng trong bộ này.',
   bagFull: 'Bộ đã đầy. Bỏ bớt một kỹ năng để đổi.',
   autoFill: 'Tự điền',
@@ -1098,7 +1103,7 @@ const vi: Strings = {
     goals: {
       no_dash: 'Thắng một trận mà không lướt lần nào.',
       few_hits: 'Thắng một trận mà trúng đòn không quá 10 lần. Đỡ được và độc ngấm không tính.',
-      two_skills: 'Thắng một trận khi chỉ mang 2 kỹ năng thường.',
+      two_skills: 'Thắng một trận khi chỉ học tối đa 2 kỹ năng thường.',
       win_hard: 'Thắng một ải bất kỳ ở bậc Khó.',
       win_perilous: 'Thắng một ải bất kỳ ở bậc Hiểm.',
       chapter_stars: 'Đạt 3 sao bậc Thường ở cả 8 ải Chương 1.',
@@ -1109,7 +1114,7 @@ const vi: Strings = {
       slay_horde: 'Hạ 1.000 quái trong một trận thắng.',
       slay_legion: 'Hạ 2.200 quái trong một trận thắng.',
       boss_unhurt: 'Thắng ải có boss từ Hậu sơn trở đi, trúng không quá 5 đòn.',
-      one_skill: 'Thắng từ Hậu sơn trở đi, chỉ mang 1 kỹ năng thường.',
+      one_skill: 'Thắng từ Hậu sơn trở đi, chỉ học 1 kỹ năng thường.',
       boss_fast: 'Hạ boss Hậu sơn hoặc Cổ Đàm trong 60 giây kể từ lúc nó ra.',
       blood_moon: 'Thắng một trận có Trăng máu.',
       mist: 'Thắng một trận có Sương mù.',
@@ -1208,7 +1213,7 @@ const vi: Strings = {
     crush: 'Đòn này không né được. Bấm chuột phải đúng lúc vòng vàng khít vào chân bạn.',
     cards: 'Từ giờ cứ {size} cấp mở bảng thẻ một lần. Nhấn F để chọn sớm.',
     guard: 'Linh lực dùng cho cả lướt và đỡ đòn. Ngừng một lúc thì nó tự hồi.',
-    champion: 'Diệt tinh anh thì rơi rương. Chạm vào rương để nhận nâng cấp.',
+    champion: 'Diệt tinh anh thì rơi rương. Chạm vào rương để nâng kỹ năng đang có hoặc nhận tu vi.',
     tribulation: 'Thiên lôi đánh vào vòng đỏ dưới chân bạn. Thấy vòng thì chạy ra ngay.',
     ultimate: '{name} đã đủ cấp. Lấy tu vi {passive} để mở dạng tối thượng.',
     special: '{name} đã hồi xong. Nhấn {key} để tung.',
@@ -1797,6 +1802,8 @@ const en: Strings = {
   loadout: 'Skill set',
   loadoutHint: 'Choose a skill for key {key}',
   lastSkill: 'Keep at least one skill',
+  needSkills: 'Bring enough skills to enter a stage: {count}/{need}',
+  pickSkills: 'Pick skills {count}/{need}',
   bagHint: 'You enter a stage with no skills. Level-up cards only offer skills from this set.',
   bagFull: 'The set is full. Remove a skill to swap.',
   autoFill: 'Auto-fill',
@@ -1855,7 +1862,7 @@ const en: Strings = {
     goals: {
       no_dash: 'Win a battle without dashing.',
       few_hits: 'Win a battle taking no more than 10 hits. Blocks and poison ticks do not count.',
-      two_skills: 'Win a battle carrying only 2 skills.',
+      two_skills: 'Win a battle learning no more than 2 skills.',
       win_hard: 'Win any stage on Hard.',
       win_perilous: 'Win any stage on Perilous.',
       chapter_stars: 'Earn 3 stars on Normal in all 8 stages of Chapter 1.',
@@ -1866,7 +1873,7 @@ const en: Strings = {
       slay_horde: 'Defeat 1,000 enemies in one winning run.',
       slay_legion: 'Defeat 2,200 enemies in one winning run.',
       boss_unhurt: 'Win a boss stage (Back Mountain or later) taking at most 5 hits.',
-      one_skill: 'Win from the Back Mountain on with only 1 common skill.',
+      one_skill: 'Win from the Back Mountain on learning only 1 common skill.',
       boss_fast: 'Defeat the Back Mountain or Ancient Pool boss within 60 seconds of its arrival.',
       blood_moon: 'Win a run under the Blood Moon.',
       mist: 'Win a run in the Mist.',
@@ -1965,7 +1972,7 @@ const en: Strings = {
     crush: 'This attack cannot be dodged. Right click just as the gold ring closes on your feet.',
     cards: 'From now on the card screen opens every {size} levels. Press F to pick early.',
     guard: 'Dashing and blocking share your spirit. Rest for a moment and it refills.',
-    champion: 'Champions drop a chest. Touch the chest to get upgrades.',
+    champion: 'Champions drop a chest. Touch it to level your skills or gain passives.',
     tribulation: 'Heavenly lightning strikes the red circle under you. Leave it right away.',
     ultimate: '{name} is fully leveled. Take {passive} to unlock its ultimate form.',
     special: '{name} is ready. Press {key} to cast it.',

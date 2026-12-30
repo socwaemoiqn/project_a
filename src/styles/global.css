@@ -893,6 +893,23 @@ body,
   color: var(--accent);
 }
 
+.loadout-count[data-short] {
+  color: #ff9a86;
+}
+
+/* Bộ chưa đủ kỹ năng để vào ải. */
+.loadout-need {
+  width: fit-content;
+  margin: 0 4px 12px;
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffeebb;
+  background: var(--pill);
+  border: 1px solid var(--gilt-soft);
+  border-radius: 999px;
+}
+
 .loadout-count[data-refused] {
   animation: loadout-shake 0.32s ease-in-out;
 }

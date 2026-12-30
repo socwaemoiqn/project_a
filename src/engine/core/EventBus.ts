@@ -344,6 +344,8 @@ export interface EngineEvents {
   'cmd:loadout': { loadout: SpecialLoadout; isPractice?: boolean };
   /** Chọn bộ kỹ năng thường, cùng điều kiện với `cmd:loadout`. Engine bỏ thứ còn khoá và luôn giữ lại ít nhất một kỹ năng. */
   'cmd:skills': { skills: readonly SkillId[]; isPractice?: boolean };
+  /** Không vào được ải vì bộ mang theo chưa đủ kỹ năng thường. UI mở bảng chọn. */
+  'skills:short': { stage: StageId };
   /** Chỉ cần gửi phần muốn đổi. Tự lưu. */
   'cmd:settings': Partial<Settings>;
   /** Chuyển sang ô lưu khác. Chỉ có tác dụng ở màn hình bắt đầu. */

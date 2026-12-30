@@ -1681,7 +1681,7 @@ test('tinh anh: sân kín quái vẫn có chỗ, boss tới thì con chưa ra b�
   assert.deepEqual(run, { isFull: true, summoned: 1, hasBoss: true, next: 0, waiting: 0, chests: 0 });
 });
 
-test('rương: chỉ nâng thứ đang có, tối thượng trước, thẻ lên cấp đi trước, bỏ qua hiệu ứng không đổi thưởng', async (page) => {
+test('rương: nâng thứ đang có và tu vi, tối thượng trước, thẻ lên cấp đi trước, bỏ qua hiệu ứng không đổi thưởng', async (page) => {
   await start(page);
   await page.evaluate(() => {
     const { upgrades, chests, player, events, bus } = engine;
@@ -1752,7 +1752,7 @@ test('rương: vòng quay chỉ gồm thứ có thể trúng, dừng đúng ph�
     chests.drop(player.position.x, player.position.z);
   });
   await page.waitForSelector('.chest-wheel');
-  assert.equal(await page.locator('.chest-slot').count(), 6);
+  assert.equal(await page.locator('.chest-slot').count(), 8);
   // Đang quay thì rương còn đóng, HUD của trận ẩn đi và tỉ lệ đang hiện.
   const state = () => page.evaluate(() => [
     document.querySelector('.chest-stage').dataset.open, getComputedStyle(document.querySelector('.battle-hud')).opacity,
@@ -1766,8 +1766,35 @@ test('rương: vòng quay chỉ gồm thứ có thể trúng, dừng đúng ph�
   }));
   assert.deepEqual(await state(), ['true', '0', 'hidden']);
   assert.deepEqual(run.cues, ['tier', 'tier', 'spin', 'land', 'spin', 'land', 'lid']);
-  assert.deepEqual(run.ids, ['maxHp', 'ngu_kiem', 'thien_loi']);
+  // Hai kỹ năng đang có và cả sáu tu vi, kể cả năm món chưa lấy. Không có kỹ năng chưa học.
+  assert.deepEqual(run.ids, [...await look(page, () => Object.keys(engine.upgrades.passiveLevels)), 'ngu_kiem', 'thien_loi'].sort());
   assert.deepEqual(run.landed, run.won.map((path) => ['true', path]));
+});
+
+test('rương: tu vi chưa lấy vẫn trúng được và hiện thẻ cấp 1, không dạy kỹ năng mới', async (page) => {
+  await start(page);
+  await page.evaluate(() => {
+    const { upgrades, chests, player, bus } = engine;
+    engine.spawner.setEnabled(false);
+    for (const id of Object.keys(upgrades.skillLevels)) upgrades.skillLevels[id] = 0;
+    for (const id of Object.keys(upgrades.passiveLevels)) upgrades.passiveLevels[id] = 0;
+    Math.random = () => 0.999;
+    bus.on('chest:change', (event) => { if (event) window.offer = event; });
+    chests.drop(player.position.x, player.position.z);
+  });
+  await page.waitForSelector('.chest');
+  const run = await look(page, () => ({
+    rewards: window.offer.rewards.map(({ kind, level }) => [kind, level]), ids: window.offer.candidates.map(({ kind }) => kind),
+    skills: Object.values(engine.upgrades.skillLevels).filter((level) => level > 0).length,
+  }));
+  assert.equal(run.rewards.length, 3);
+  assert.equal(run.rewards[0][0], 'passive');
+  assert.equal(run.rewards[0][1], 1);
+  assert.ok(run.ids.every((kind) => kind === 'passive'));
+  assert.equal(run.skills, 0);
+  await page.waitForTimeout(450);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.querySelectorAll('.chest .levelup-card').length === 3);
 });
 
 test('rương: mọi thứ tối đa thì hồi máu, tự bật nắp, và chơi lại giữa lúc mở thì đóng bảng', async (page) => {
@@ -5023,7 +5050,8 @@ test('bộ kỹ năng thường: đầy thì phải bỏ bớt, bỏ được Ng
   assert.equal(await page.locator('.skill-equip').innerText(), 'Cần ít nhất một kỹ năng');
   await card('hoa_cau').click();
   await card('luyen_hon').click();
-  const chosen = ['tich_diet_chi', 'hoa_cau', 'luyen_hon'];
+  await card('thanh_lien').click();
+  const chosen = ['tich_diet_chi', 'hoa_cau', 'luyen_hon', 'thanh_lien'];
   assert.deepEqual(await bag(), chosen);
   await page.keyboard.press('Escape');
   await start(page);
@@ -5043,6 +5071,49 @@ test('bộ kỹ năng thường: đầy thì phải bỏ bớt, bỏ được Ng
   await page.reload();
   await openGame(page);
   assert.deepEqual(await bag(), chosen);
+});
+
+test('đủ bốn kỹ năng: thiếu thì không vào ải từ bảng Chọn Ải, lệnh, cổng thôn hay Luyện tập; đủ thì vào', async (page) => {
+  const phase = () => look(page, () => engine.run.phase);
+  // Đọc lại ô lưu trước rồi mới đổi bộ, vì `openSlot` lấy lại bộ đã lưu.
+  await showStages(page);
+  await page.evaluate(() => engine.bus.emit('cmd:skills', { skills: ['ngu_kiem', 'kiem_tran', 'thanh_lien'] }));
+  await openStages(page);
+  assert.equal(await page.locator('.stage-enter').innerText(), 'Chọn kỹ năng 3/4');
+  await page.click('.stage-enter');
+  assert.match(await page.locator('.loadout-need').innerText(), /3\/4/);
+  assert.equal(await phase(), 'MENU');
+  // Engine cũng chặn lệnh gửi thẳng.
+  await page.evaluate(() => engine.bus.emit('cmd:start', { stage: 'rung_thon' }));
+  await page.waitForTimeout(300);
+  assert.equal(await phase(), 'MENU');
+  await page.locator('.skill-grid [data-skill="phong_luan"]').click();
+  assert.equal(await page.locator('.loadout-need').count(), 0);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.stage-enter').innerText(), 'Vào Ải');
+  await page.keyboard.press('Escape');
+  // Bộ của ải Luyện tập cũng phải đủ.
+  await page.evaluate(() => {
+    STAGES.trial.isPractice = true;
+    engine.bus.emit('cmd:skills', { skills: ['ngu_kiem'], isPractice: true });
+    engine.bus.emit('cmd:start', { stage: 'trial' });
+  });
+  await page.waitForTimeout(300);
+  assert.equal(await phase(), 'MENU');
+  // Ra cổng thôn: bảng chọn tự mở, đóng lại khi vẫn đứng ở cổng thì không mở lại.
+  await page.evaluate(() => engine.bus.emit('cmd:skills', { skills: ['ngu_kiem', 'kiem_tran'] }));
+  await enterVillage(page);
+  await page.waitForSelector('.village-character'); // HUD của thôn đã dựng thì mới có người nghe `skills:short`.
+  await page.evaluate(() => {
+    engine.story.flags.add('father_intro');
+    window.toGate = () => engine.player.position.set(0, 0, -31.5);
+    window.toGate();
+  });
+  await page.waitForSelector('.loadout-need');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('.loadout-need').count(), 0);
+  assert.equal(await phase(), 'VILLAGE');
 });
 
 test('vào trận tay không: chưa có kỹ năng thường nào, bảng thẻ đầu chỉ ra kỹ năng trong bộ, thẻ sau bốc lẫn, chơi lại thì về tay không', async (page) => {
@@ -6839,7 +6910,7 @@ test('thử thách: Rừng gần thôn thắng có dùng châu chỉ được ha
 });
 
 test('thử thách: thắng Hậu sơn không lướt, ít trúng đòn, hai kỹ năng thì được báo ở tổng kết; có lướt hoặc dùng Debug thì không', async (page) => {
-  await patchSave(page, { milestones: ['stage:loi_hau_son'], skills: ['ngu_kiem', 'kiem_tran'] });
+  await patchSave(page, { milestones: ['stage:loi_hau_son'] });
   await page.evaluate(() => { engine.run.openSlot(); });
   const win = async (before) => {
     await startStage(page, 'stage_1');
@@ -6856,9 +6927,11 @@ test('thử thách: thắng Hậu sơn không lướt, ít trúng đòn, hai k�
   assert.deepEqual(await win(() => {
     engine.run.noteDash();
     for (let i = 0; i < 11; i++) engine.run.noteHit();
+    // Mang bốn nhưng chỉ học hai.
+    Object.assign(engine.upgrades.skillLevels, { ngu_kiem: 1, kiem_tran: 1 });
   }), ['two_skills']);
   await page.evaluate(() => engine.bus.emit('cmd:menu', {}));
-  assert.deepEqual(await win(() => {}), ['no_dash', 'few_hits']);
+  assert.deepEqual(await win(() => { Object.assign(engine.upgrades.skillLevels, { ngu_kiem: 1, kiem_tran: 1 }); }), ['no_dash', 'few_hits']);
   await page.waitForSelector('.challenge-earned li');
   assert.equal(await page.locator('.challenge-earned li').count(), 2);
   assert.match(await page.locator('.challenge-earned').innerText(), /Bất Động Như Sơn/);
