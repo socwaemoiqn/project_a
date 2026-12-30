@@ -126,14 +126,16 @@ export function BodyTreePanel({ bus, strings, save }: BodyTreePanelProps) {
   };
   const canOpen = (id: BodyNodeId): boolean => save !== null && isBodyNodeReady(save, id);
   /** Dòng nói rõ vì sao chưa mở được. */
+  const isSealed = (id: BodyNodeId): boolean => BODY_NODES[id].needsFoundation === true && !save?.foundation;
+  const isShut = (id: BodyNodeId): boolean => isLockedByPath(id) || isSealed(id);
   const reason = isOpen || isReady ? null : isLockedByPath(shown)
     ? text.needPrevious.replace('{node}', text.nodes[node.requires as BodyNodeId])
-    : text.needPoints.replace('{count}', String(node.cost - left));
-  const label = isReady ? text.open.replace('{cost}', String(node.cost)) : isLockedByPath(shown) ? text.notUnlocked : text.noPoints;
+    : isSealed(shown) ? text.needFoundation : text.needPoints.replace('{count}', String(node.cost - left));
+  const label = isReady ? text.open.replace('{cost}', String(node.cost)) : isShut(shown) ? text.notUnlocked : text.noPoints;
   const totals = summarize(opened, strings);
   const tipState = (id: BodyNodeId): string => (opened.includes(id) ? text.opened
     : canOpen(id) ? text.open.replace('{cost}', String(BODY_NODES[id].cost))
-      : `${isLockedByPath(id) ? text.notUnlocked : text.noPoints} · ${BODY_NODES[id].cost} ${text.pointUnit}`);
+      : `${isShut(id) ? text.notUnlocked : text.noPoints} · ${BODY_NODES[id].cost} ${text.pointUnit}`);
 
   const show = (id: BodyNodeId): void => {
     setPicked(id);

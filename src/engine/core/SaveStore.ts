@@ -4,8 +4,8 @@
  * Lúc Trainer bật (`openDraft`) thì các ô lưu nằm trong bộ nhớ, còn cài đặt vẫn ghi thật. Linh Thạch, linh dược và đan chỉ đổi qua `transact`. `SandboxEngine` và `RunFlow` gọi; UI chỉ nhận dữ liệu qua `save:change` và `settings:change`.
  * Đổi mã hoặc cấu trúc thì thêm bước vào cuối `SLOT_MIGRATIONS` hoặc `SETTINGS_MIGRATIONS`.
  */
-import { fitBodyNodes } from '../systems/BodyTree';
-import { CHALLENGE_IDS, type ChallengeId } from '../../data/challenges';
+import { affordBodyNodes, fitBodyNodes } from '../systems/BodyTree';
+import { CHALLENGE_IDS, type ChallengeId, type TallyId } from '../../data/challenges';
 import { emptyGearBag, GEAR_FILTERS, GEAR_SORTS, GEAR_GRADES, GEAR_IDS, GEAR_POINT, GEAR_SLOTS, LINE_POINTS, SLOT_STATS, setOf, slotOf, type GearBag, type GearItem, type GearLine } from '../../data/gear';
 import { HERB_GRADES, noHerbs, type Herbs } from '../../data/herbs';
 import { DEFAULT_PRESET, PRESET_IDS, type PresetId } from '../../data/characterConfig';
@@ -70,6 +70,12 @@ export interface SaveData {
   cultivation: number;
   /** Huyệt Thể Tu đã khai mở. Số điểm còn lại tính từ đây và các phần thưởng đã nhận, không lưu riêng. */
   bodyNodes: BodyNodeId[];
+  /** Bộ đếm cho thử thách cộng dồn, từ bản 0.172.0. */
+  tally: Record<TallyId, number>;
+  /** Ải đã thắng bậc Hiểm mà không dùng Thiên Nghịch Châu. */
+  cleanPerilous: readonly StageId[];
+  /** Huyệt Thể Tu vừa bị gỡ do đổi giá, chưa báo cho người chơi. */
+  bodyRefunded: boolean;
   /** Ải đã nhận điểm Thể Tu của lần thắng đầu. */
   bodyStages: StageId[];
   /** Mốc tu luyện mà người chơi đã bấm đóng bảng báo. Ô lưu cũ chưa có thì được báo một lần. */
@@ -312,6 +318,11 @@ function readGear(value: unknown): GearBag {
   return { items, equipped, overflow, nextUid, pity: readCount(value.pity) };
 }
 
+function readTally(value: unknown): Record<TallyId, number> {
+  const data = (typeof value === 'object' && value !== null ? value : {}) as Fields;
+  return { kills: readCount(data.kills), wins: readCount(data.wins), fuses: readCount(data.fuses) };
+}
+
 function readSave(data: Fields): SaveData {
   const records: SaveData['records'] = {};
   const stages = isFields(data.records) ? data.records : {};
@@ -325,7 +336,7 @@ function readSave(data: Fields): SaveData {
     }
   }
   const higher = isFields(data.tierStars) ? data.tierStars : {};
-  return {
+  const save: SaveData = {
     preset: readId(data.preset, PRESET_IDS, DEFAULT_PRESET),
     stage: readId(data.stage, STAGE_IDS, DEFAULT_STAGE),
     loadout: readLoadout(data.loadout),
@@ -340,6 +351,9 @@ function readSave(data: Fields): SaveData {
     foundationPills: readCount(data.foundationPills),
     gear: readGear(data.gear),
     bodyNodes: fitBodyNodes(readIds(data.bodyNodes, BODY_NODE_IDS)),
+    tally: readTally(data.tally),
+    cleanPerilous: readIds(data.cleanPerilous, STAGE_IDS),
+    bodyRefunded: data.bodyRefunded === true,
     bodyStages: readIds(data.bodyStages, STAGE_IDS),
     cultivation: Math.floor(readNumber(data.cultivation, 0, 0, CULTIVATION.layers * CULTIVATION_PHASES.length - 1)),
     perksSeen: readIds(data.perksSeen, CULTIVATION_PERK_IDS),
@@ -354,6 +368,9 @@ function readSave(data: Fields): SaveData {
     playedAt: readNumber(data.playedAt, 0),
     records,
   };
+  // Giá huyệt hoặc điều kiện đã đổi mà bản lưu vượt quá thì gỡ hết để chọn lại, không để điểm âm.
+  const bodyNodes = affordBodyNodes(save);
+  return { ...save, bodyNodes, bodyRefunded: save.bodyRefunded || bodyNodes.length < save.bodyNodes.length };
 }
 
 const emptySave = (): SaveData => readSave({});
@@ -488,6 +505,11 @@ export class SaveStore {
   }
 
   /** Người chơi vừa đóng bảng "Đã nhận" của thử thách. */
+  markBodyRefundSeen(slot: number): void {
+    const save = this.loadSlot(slot);
+    if (save) this.writeSlot(slot, { ...save, bodyRefunded: false });
+  }
+
   markChallengesSeen(slot: number): void {
     const save = this.loadSlot(slot);
     if (save) this.writeSlot(slot, { ...save, unseenChallenges: [] });
