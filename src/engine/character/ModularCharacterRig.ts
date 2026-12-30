@@ -8,6 +8,7 @@ import { ANIMATION_TIMING, CHARACTER_PRESETS, type PresetId, type SpriteSheetDat
 import { PRESET_FOOT_RINGS } from '../../data/footRings';
 import type { FoundationGrade } from '../../data/foundation';
 import { FoundationAura } from '../entities/FoundationAura';
+import { BodyAura } from '../entities/BodyAura';
 import { GearAura } from '../entities/GearAura';
 import type { SetTiers } from '../../data/gear';
 import type { AssetRegistry } from '../core/AssetRegistry';
@@ -138,6 +139,7 @@ export class ModularCharacterRig {
   private readonly footRing: FootRing;
   private readonly aura = new FoundationAura();
   private readonly gearAura = new GearAura();
+  private readonly bodyAura = new BodyAura();
   private readonly parts: Record<PartId, PartMesh>;
   /** Bóng của từng part, hiện khi bị quái che. */
   private readonly silhouettes: Record<PartId, SilhouetteMesh>;
@@ -194,7 +196,7 @@ export class ModularCharacterRig {
     this.turn.add(this.hips, this.sheet.body);
     this.billboard.rotation.order = 'YXZ';
     this.billboard.add(this.turn);
-    this.root.add(this.shadowBlob, this.footRing.mesh, this.aura.group, this.gearAura.group, this.billboard);
+    this.root.add(this.shadowBlob, this.footRing.mesh, this.aura.group, this.gearAura.group, this.bodyAura.group, this.billboard);
 
     cape.position.y = CAPE.y * PIXEL;
     // Z của headband tính theo đầu, để độ sâu cuối cùng vẫn đúng bằng PART_Z.
@@ -231,6 +233,11 @@ export class ModularCharacterRig {
   /** Hào quang kích hoạt bộ trang bị. */
   setGearAura(tiers: SetTiers): void {
     this.gearAura.set(tiers);
+  }
+
+  /** Hào quang khi đầy Vương Thể. */
+  setBodyAura(isOn: boolean): void {
+    this.bodyAura.set(isOn);
   }
 
   setPreset(preset: PresetId): void {
@@ -342,6 +349,7 @@ export class ModularCharacterRig {
     this.footRing.update(dt);
     this.aura.update(dt);
     this.gearAura.update(dt);
+    this.bodyAura.update(dt);
     this.silkAngle += (this.capeAngle * SILK.follow - this.silkAngle) * (1 - Math.exp(-SILK.lag * dt));
     this.parts.headband.rotation.z =
       (this.silkAngle + Math.sin(this.clock * 5.2) * SILK.sway + Math.sin(this.clock * 8.7) * SILK.sway * 0.4) * this.side;
@@ -382,6 +390,7 @@ export class ModularCharacterRig {
     this.sheet.dispose();
     this.footRing.dispose();
     this.gearAura.dispose();
+    this.bodyAura.dispose();
     this.aura.dispose();
     this.shadowBlob.geometry.dispose();
     this.shadowBlob.material.map?.dispose();

@@ -11,9 +11,12 @@ import { GEAR_SLOTS, type GearSlot } from '../data/gear';
 import type { Strings } from '../data/locale';
 import { isSkinOpen, SKIN_IDS } from '../data/skins';
 import { STAT_GROUPS, type StatId } from '../data/stats';
+import { isBodyNodeReady, isVuongBody } from '../engine/systems/BodyTree';
 import { setTiers } from '../engine/systems/Gear';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
+import { BodyTreePanel } from './BodyTreePanel';
+import { BODY_NODE_IDS } from '../data/bodyTree';
 import { BreakthroughBanner } from './BreakthroughBanner';
 import { ChallengeBoard, stepChallenge } from './ChallengeBoard';
 import { CharacterSheet } from './CharacterSheet';
@@ -49,6 +52,8 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
   const body = useRef<HTMLDivElement>(null);
   const layers = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState(initialTab);
+  /** Lối tu đang xem trong trang Tu luyện. */
+  const [path, setPath] = useState<'realm' | 'body' | 'arts' | 'heart'>('realm');
   const [progress, setProgress] = useState<EngineEvents['progress:change'] | null>(null);
   const { cultivation, raise, clearRaise } = useBreakthrough(bus);
   const [preset, setPreset] = useState<PresetId>(DEFAULT_PRESET);
@@ -101,6 +106,9 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
   };
 
   const steer = (event: KeyboardEvent<HTMLDivElement>): void => {
+    // Hàng tab con tự lo phím mũi tên của nó.
+    if ((event.target as HTMLElement).getAttribute('role') === 'tab') return;
+    if (tab === 'cultivation' && path !== 'realm') return;
     if (event.key === 'Enter' && event.target === event.currentTarget && !event.repeat) {
       event.preventDefault();
       if (tab === 'cultivation' && next && cultivation && shown === next.layer && cultivation.stones >= next.cost) cultivate();
@@ -129,7 +137,7 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
       const id = SKIN_IDS[(SKIN_IDS.indexOf(skin) + move + SKIN_IDS.length) % SKIN_IDS.length];
       setViewed(id);
       focus(`[data-skin="${id}"]`);
-    } else {
+    } else if (tab === 'stats') {
       // Danh sách chỉ số xếp từ trên xuống, nên mũi tên lên là lùi lại.
       const step = event.key === 'ArrowDown' || event.key === 'ArrowRight' ? 1 : -1;
       const id = STATS[(STATS.indexOf(stat) + step + STATS.length) % STATS.length];
@@ -144,27 +152,46 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
       active={tab} label={strings.characterInfo} panelId={PANEL_ID} onChange={openTab}
     />
   );
+  const bodyTitle = save && isVuongBody(save.bodyNodes) ? ` · ${strings.body.tiers.vuong.name}` : '';
   const realm = foundation ? <span className="grade-text" {...gradeProps(foundationRank(foundation))}>{foundationLabel(foundation, strings)}</span> : cultivation
     ? `${strings.realm} · ${strings.realmStep.replace('{layer}', String(cultivation.layer)).replace('{phase}', strings.cultivationPhases[cultivation.phase])}`
     : strings.realm;
   return (
     <Dialog title={strings.characterInfo} closeLabel={strings.close} onClose={onClose} isFull headerTabs={tabs} hint="C / Esc" closeKey="KeyC">
-      <div ref={body} id={PANEL_ID} className="stage-body character-panel" role="tabpanel" data-tab={tab} tabIndex={-1} onKeyDown={steer}>
+      <div ref={body} id={PANEL_ID} className="stage-body character-panel" role="tabpanel" data-tab={tab} data-path={tab === 'cultivation' ? path : undefined} tabIndex={-1} onKeyDown={steer}>
         <div className="world-map" onPointerMove={(event) => shiftWithPointer(layers.current, event)}>
           <div ref={layers} className="world-layers">
             <div className="realm-world">
               <img src={CHARACTER_SCREEN.art} alt="" draggable={false} />
-              {tab === 'cultivation' && cultivation && <RealmRoute strings={strings} state={cultivation} shown={shown} raise={raise} sheet={character.spriteSheet} onShow={pick} />}
+              {tab === 'cultivation' && path === 'realm' && cultivation && <RealmRoute strings={strings} state={cultivation} shown={shown} raise={raise} sheet={character.spriteSheet} onShow={pick} />}
             </div>
           </div>
           <div className="character-shade" aria-hidden="true" />
           <div className="world-mist" aria-hidden="true"><i /><i /></div>
           <TitleSpiritMotes />
         </div>
-        {tab === 'cultivation' && cultivation && <CultivationPanel strings={strings} state={cultivation} shown={shown} raise={raise} onRaise={cultivate} hasPearl={hasPearl} />}
-        {tab === 'cultivation' && cultivation && <BreakthroughBanner strings={strings} raise={raise} steps={cultivation.steps} />}
-        {tab === 'stats' && progress && <CharacterSheet strings={strings} character={character} progress={progress} realm={realm} shown={stat} onShow={setStat} onCultivate={() => jumpTo('cultivation')} onChangeSkin={() => jumpTo('skins')} sets={save ? setTiers(save.gear) : undefined} />}
+        {tab === 'cultivation' && (
+          <div className="cultivation-paths">
+            <Tabs
+              tabs={[
+                { id: 'realm', label: strings.body.realmTab }, { id: 'body', label: strings.body.tab, hasDot: save !== null && BODY_NODE_IDS.some((id) => isBodyNodeReady(save, id)) },
+                { id: 'arts', label: `🔒 ${strings.body.lockedPaths.arts.name}` }, { id: 'heart', label: `🔒 ${strings.body.lockedPaths.heart.name}` },
+              ]}
+              active={path} label={strings.cultivation} panelId={PANEL_ID} onChange={(id) => { clearRaise(); setPath(id); }}
+            />
+          </div>
+        )}
+        {tab === 'cultivation' && (path === 'arts' || path === 'heart') && (
+          <div className="path-locked">
+            <b>🔒 {strings.body.lockedPaths[path].name}</b>
+            <p>{strings.body.lockedPaths[path].note}</p>
+          </div>
+        )}
+        {tab === 'cultivation' && path === 'realm' && cultivation && <CultivationPanel strings={strings} state={cultivation} shown={shown} raise={raise} onRaise={cultivate} hasPearl={hasPearl} />}
+        {tab === 'cultivation' && path === 'realm' && cultivation && <BreakthroughBanner strings={strings} raise={raise} steps={cultivation.steps} />}
+        {tab === 'stats' && progress && <CharacterSheet strings={strings} character={character} progress={progress} realm={<>{realm}{bodyTitle}</>} shown={stat} onShow={setStat} onCultivate={() => jumpTo('cultivation')} onChangeSkin={() => jumpTo('skins')} sets={save ? setTiers(save.gear) : undefined} />}
         {tab === 'gear' && <GearSheet bus={bus} strings={strings} character={character} save={save} values={progress?.stats.values ?? null} shown={slot} onShow={setSlot} />}
+        {tab === 'cultivation' && path === 'body' && <BodyTreePanel bus={bus} strings={strings} save={save} />}
         {tab === 'challenges' && <ChallengeBoard strings={strings} save={save} shown={challenge} onShow={setChallenge} />}
         {tab === 'skins' && <SkinWardrobe strings={strings} worn={preset} shown={skin} granted={granted} onShow={setViewed} onWear={wear} />}
       </div>

@@ -5,7 +5,8 @@
 import type { CSSProperties, KeyboardEvent } from 'react';
 
 interface TabsProps<T extends string> {
-  tabs: readonly { id: T; label: string }[];
+  /** `hasDot` hiện chấm nhắc cạnh tên tab. */
+  tabs: readonly { id: T; label: string; hasDot?: boolean }[];
   active: T;
   label: string;
   /** `id` của phần nội dung mà hàng tab này điều khiển. */
@@ -33,7 +34,7 @@ export function Tabs<T extends string>({ tabs, active, label, panelId, onChange 
       style={{ '--tab-count': tabs.length, '--tab-index': index } as CSSProperties}
       onKeyDown={move}
     >
-      {tabs.map(({ id, label: name }) => (
+      {tabs.map(({ id, label: name, hasDot }) => (
         <button
           key={id}
           type="button"
@@ -45,6 +46,7 @@ export function Tabs<T extends string>({ tabs, active, label, panelId, onChange 
           onClick={() => onChange(id)}
         >
           {name}
+          {hasDot && <i className="tab-dot" aria-hidden="true" />}
         </button>
       ))}
     </div>

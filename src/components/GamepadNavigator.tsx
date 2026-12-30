@@ -75,7 +75,7 @@ export function GamepadNavigator({ bus, strings }: { bus: EventBus; strings: Str
         openedAt = performance.now();
         isHeld = true;
         const current = document.activeElement;
-        const isChosen = current instanceof HTMLElement && layer?.contains(current) && current.matches(FOCUSABLE) && !current.matches('.dialog-close');
+        const isChosen = isElement(current) && layer?.contains(current) && current.matches(FOCUSABLE) && !current.matches('.dialog-close');
         if (layer && !layer.matches(CAREFUL) && !layer.matches('.dialogue-layer, .prologue') && !isChosen) {
           const first = listItems(layer).find((item) => item.matches(PRIMARY)) ?? firstOf(layer);
           first?.focus();
@@ -106,7 +106,7 @@ export function GamepadNavigator({ bus, strings }: { bus: EventBus; strings: Str
       if (!layer) return;
       const current = document.activeElement;
       const items = listItems(layer);
-      if (!(current instanceof HTMLElement) || !layer.contains(current) || !current.matches(FOCUSABLE)) {
+      if (!isElement(current) || !layer.contains(current) || !current.matches(FOCUSABLE)) {
         const first = items.find((item) => item.matches(PRIMARY) && !layer?.matches(CAREFUL)) ?? firstOf(layer);
         if (first) focus(first);
         return;
@@ -135,8 +135,9 @@ export function GamepadNavigator({ bus, strings }: { bus: EventBus; strings: Str
     const confirm = (): void => {
       if (!layer) return;
       const current = document.activeElement;
-      if (current instanceof HTMLElement && current !== layer && layer.contains(current) && current.matches(FOCUSABLE)) {
-        if (!(current instanceof HTMLSelectElement)) current.click();
+      if (isElement(current) && current !== layer && layer.contains(current) && current.matches(FOCUSABLE)) {
+        // Hình SVG không có `click()`, nên phát sự kiện.
+        if (!(current instanceof HTMLSelectElement)) current.dispatchEvent(new MouseEvent('click', { bubbles: true }));
         return;
       }
       // Thoại và phim: bấm vào đâu cũng là sang câu. Rương: phím Enter của nó nghe ở window.
@@ -198,6 +199,9 @@ function findLayer(): HTMLElement | null {
   }
   return null;
 }
+
+/** Mục focus được: thẻ HTML, hoặc hình SVG (huyệt trên thân người ở trang Thể Tu). */
+const isElement = (element: Element | null): element is HTMLElement => element instanceof HTMLElement || element instanceof SVGElement;
 
 /** Mục chọn được trong lớp, bỏ khung cuộn đang bao các mục khác. */
 function listItems(layer: HTMLElement): HTMLElement[] {

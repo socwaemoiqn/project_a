@@ -194,6 +194,36 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Hào quang kích hoạt bộ quanh người chơi: vòng dưới chân và linh khí bay.',
     related: ['src/data/footRings.ts'],
   },
+  'src/data/bodyTree.ts': {
+    summary: 'Cây Thể Tu: bốn cấp thân thể, nút lớn phân thân và điểm nhận được.',
+    tweaks: ['Ngưỡng cấp: BODY_TIERS. Nút lớn: BODY_DECOY. Điểm nhận được: BODY_REWARDS.'],
+    related: ['src/engine/systems/BodyTree.ts'],
+  },
+  'src/data/bodyTree.json': {
+    summary: 'Các huyệt của Vương Thể: giá, huyệt cần trước, chỗ vẽ và tác dụng.',
+    tweaks: ['Thêm huyệt: thêm một mục, ghi requires, rồi thêm tên vào locale.ts.'],
+    related: ['src/data/bodyTree.ts'],
+  },
+  'src/engine/systems/BodyTree.ts': {
+    summary: 'Luật cây Thể Tu: điểm, khai mở, tẩy điểm và tác dụng gộp lại.',
+    related: ['src/data/bodyTree.ts'],
+  },
+  'src/engine/systems/BodySystem.ts': {
+    summary: 'Phân thân của Vương Thể: dụ quái rồi nổ.',
+    related: ['src/data/bodyTree.ts'],
+  },
+  'src/engine/entities/BodyAura.ts': {
+    summary: 'Hào quang khi đầy Vương Thể: đốm kim quang bay quanh người.',
+    related: ['src/engine/character/ModularCharacterRig.ts'],
+  },
+  'src/components/BodyTreePanel.tsx': {
+    summary: 'Trang Thể Tu của bảng Nhân vật: thân người, kinh mạch phát sáng và khung huyệt.',
+    related: ['src/components/CharacterDialog.tsx'],
+  },
+  'src/components/CultivationAssets.tsx': {
+    summary: 'Hình SVG của trang Thể Tu: đế trận pháp, dấu sao bảng tổng hiệu quả, dấu tích đã khai mở.',
+    related: ['src/components/BodyTreePanel.tsx'],
+  },
   'src/data/power.ts': {
     summary: 'Công thức lực chiến và mức đề xuất theo ải.',
     tweaks: ['Đổi trọng số chỉ số phụ ở POWER_UTILITY.', 'Mức đề xuất của từng ải: advisedPower trong stages.ts.'],

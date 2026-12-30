@@ -153,10 +153,11 @@ export function nameOfOrigin(from: StatOrigin, strings: Strings): string {
   if (from === 'rain') return strings.rain;
   if ((BOON_IDS as readonly string[]).includes(from)) return strings.boons[from as BoonId].name;
   if (from === 'gear') return strings.gear.origin;
+  if (from === 'body') return strings.body.tab;
   if (from === 'foundation') return strings.foundation.realm;
   if (from === 'skin') return strings.skin.origin;
   if (from === 'altar') return strings.encounters.altar.name;
-  return from === 'cultivation' ? strings.realm : strings.upgrades[from as Exclude<StatOrigin, BoonId | 'rain' | 'cultivation' | 'foundation' | 'skin' | 'altar' | 'gear'>].name;
+  return from === 'cultivation' ? strings.realm : strings.upgrades[from as Exclude<StatOrigin, BoonId | 'rain' | 'cultivation' | 'foundation' | 'skin' | 'altar' | 'gear' | 'body'>].name;
 }
 
 /** Giá trị của chỉ số. Máu, tốc độ và hồi máu có gốc cụ thể. Các chỉ số khác nhân vào từng kỹ năng, nên ghi phần trăm. */

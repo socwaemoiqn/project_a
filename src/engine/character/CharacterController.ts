@@ -4,6 +4,7 @@
  * `perks` giữ luật riêng mà thẻ Cơ Duyên đổi được (giá lướt, giảm sát thương lúc máu thấp, vùng hất văng khi đỡ, giá máu để tung chiêu chưa hồi).
  * `revive` cho sống lại khi Thiên Nghịch Châu quay ngược thời gian; thẻ Bất Diệt đứng dậy ngay tại chỗ qua `onLethal`.
  */
+import { NO_BODY_PERKS, type BodyPerks } from '../systems/BodyTree';
 import * as THREE from 'three';
 import {
   ANIMATION_TIMING,
@@ -208,6 +209,8 @@ export class CharacterController {
   /** Đang dịch chuyển quanh trận bát quái. Không nhận sát thương cho tới `finishBagua`. */
   private isBlinking = false;
   readonly perks: PlayerPerks = { ...BASE_PERKS };
+  /** Luật riêng do thân thể Thể Tu. `RunFlow` đặt; khác `perks` là không bị xoá khi vào ván mới. */
+  body: Readonly<BodyPerks> = NO_BODY_PERKS;
   private dashBuffer = 0;
   /** Số giây còn lại của cú lướt đang diễn ra. */
   private dashTime = 0;
@@ -547,7 +550,7 @@ export class CharacterController {
     const result = isPerfect ? 'PERFECT_BLOCK' : isBlocked ? 'BLOCK_IMPACT' : 'HIT';
     const damage = (isPerfect ? 0 : isBlocked ? hit.damage * (1 - this.config.blockReduction) : hit.damage) * this.exposure;
     const length = Math.hypot(hit.directionX, hit.directionZ) || 1;
-    const push = isArmored ? 0 : hit.knockback * (isBlocked ? 0.35 : 1);
+    const push = isArmored ? 0 : hit.knockback * (isBlocked ? 0.35 : 1) * (1 - this.body.knockback);
     this.knockback.set((hit.directionX / length) * push, (hit.directionZ / length) * push);
     if (!isBlocked) {
       this.invulnerable = this.config.iFrames;
@@ -555,7 +558,10 @@ export class CharacterController {
       this.rig.flash();
     }
     // Mỗi lần dựng trận chỉ có một cú đỡ hoàn hảo.
-    if (isPerfect) this.blockAge = Infinity;
+    if (isPerfect) {
+      this.blockAge = Infinity;
+      this.spirit = Math.min(GUARD.max, this.spirit + this.body.parryRefund);
+    }
     this.setHp(this.survive(this.hp - damage));
     this.hooks.onHit(result, hit, damage);
     if (this.isDead) {
@@ -565,7 +571,7 @@ export class CharacterController {
       this.hooks.onDeath();
       return result;
     }
-    if (result === 'BLOCK_IMPACT') this.drainGuard(GUARD.hitCost + hit.damage * GUARD.hitCostPerDamage);
+    if (result === 'BLOCK_IMPACT') this.drainGuard((GUARD.hitCost + hit.damage * GUARD.hitCostPerDamage) * (1 - this.body.guardDrain));
     if (result === 'HIT' && hit.poisons) this.envenom(damage);
     if (result === 'HIT' && hit.root) {
       this.rootTime = hit.root;
@@ -846,9 +852,14 @@ export class CharacterController {
   }
 
   /** Lướt ngắt được đòn chém và thế đỡ, nhưng không ngắt được chiêu và lúc đang trúng đòn. Trận vỡ vẫn lướt được nếu đủ linh lực. */
+  /** Linh lực một lần lướt tốn. */
+  get dashCost(): number {
+    return this.perks.dashCost * (1 - this.body.dashCost);
+  }
+
   private get canDash(): boolean {
     const { state } = this.animator;
-    return this.dashRest === 0 && this.rootTime === 0 && this.spirit >= this.perks.dashCost && state !== 'HIT' && state !== 'CAST_SKILL';
+    return this.dashRest === 0 && this.rootTime === 0 && this.spirit >= this.dashCost && state !== 'HIT' && state !== 'CAST_SKILL';
   }
 
   /** Lướt theo hướng đang đi, hoặc theo hướng mặt khi đứng yên. */
@@ -862,8 +873,8 @@ export class CharacterController {
     this.face(this.dashDirection.x, AIM_DEADZONE);
     this.dashTime = DASH.duration;
     this.dashStretch = DASH.duration * DASH.stretch;
-    this.dashRest = DASH.cooldown;
-    this.spirit -= this.perks.dashCost;
+    this.dashRest = DASH.cooldown * (1 - this.body.dashCooldown);
+    this.spirit -= this.dashCost;
     this.spiritPause = GUARD.regenDelay;
     this.invulnerable = Math.max(this.invulnerable, DASH.invulnerable);
     this.knockback.set(0, 0);
@@ -914,7 +925,7 @@ export class CharacterController {
     this.spiritPause = Math.max(0, this.spiritPause - dt);
     if (this.animator.state === 'BLOCK') {
       this.blockAge += dt;
-      this.drainGuard(GUARD.holdCost * dt);
+      this.drainGuard(GUARD.holdCost * (1 - this.body.guardDrain) * dt);
       return;
     }
     this.restTime += dt;

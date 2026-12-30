@@ -263,6 +263,37 @@ test('chỉ số Trúc Cơ: chí mạng và khuếch đại làm đòn đau hơn
   assert.deepEqual(result, { ratio: 1.8, dodged: ['IGNORED', 0], rest: true, reduced: ['HIT', 16] });
 });
 
+test('thể tu: nhận điểm, khai mở theo thứ tự, đầy Vương Thể thì lướt ra phân thân rồi nổ', async (page) => {
+  await page.evaluate(() => {
+    engine.saves.transact(0, { apply: (draft) => { draft.foundation = 'pham'; draft.bodyStages = ['loi_hau_son', 'stage_1', 'co_dam']; draft.milestones = [...draft.milestones, ...['no_dash', 'few_hits', 'two_skills', 'win_hard', 'win_perilous', 'chapter_stars'].map((id) => `challenge:${id}`)]; } });
+    engine.run.reopenSlot();
+    engine.run.enterVillage();
+    engine.run.emitSave();
+  });
+  const nodes = () => page.evaluate(() => engine.saves.loadSlot(0).bodyNodes.length);
+  const open = (node) => page.evaluate((node) => engine.bus.emit('cmd:body-open', { node }), node);
+  await open('hoan_khieu');
+  assert.equal(await nodes(), 0, 'không được nhảy cóc');
+  for (const node of ['khi_hai', 'hoan_khieu', 'tuc_tam_ly', 'dung_tuyen', 'trung_quan', 'dan_trung', 'kien_tinh', 'khuc_tri', 'lao_cung', 'thien_dot', 'an_duong', 'bach_hoi']) await open(node);
+  assert.equal(await nodes(), 12);
+  assert.equal(await page.evaluate(() => engine.player.body.isDecoy), true);
+  assert.equal(await page.evaluate(() => engine.statSheet.values.critChance.toFixed(3)), '0.024');
+  await page.keyboard.press('Shift');
+  await page.waitForTimeout(400);
+  assert.equal(await page.evaluate(() => engine.spawner.lure.radius), 0, 'lướt trong thôn không để lại phân thân');
+  await startStage(page, 'rung_thon');
+  await page.evaluate(() => { engine.spawner.isHeld = true; });
+  await page.keyboard.down('d');
+  await page.keyboard.press('Shift');
+  await page.waitForFunction(() => engine.spawner.lure.radius > 0);
+  await page.keyboard.up('d');
+  await page.waitForFunction(() => engine.spawner.lure.radius === 0, undefined, { timeout: 20000 });
+  await page.evaluate(() => { engine.run.reopenSlot(); engine.run.enterVillage(); });
+  await page.evaluate(() => engine.bus.emit('cmd:body-reset', {}));
+  assert.equal(await nodes(), 0);
+  assert.equal(await page.evaluate(() => engine.player.body.isDecoy), false);
+});
+
 test('trang bị: boss rơi một món và được giữ, túi đầy thì đổi hoặc tự bán, mặc cộng chỉ số, bán ra Linh Thạch, Khó bảo hiểm Địa', async (page) => {
   const bag = () => page.evaluate(() => engine.saves.loadSlot(0).gear);
   await startStage(page, 'rung_thon');
@@ -4548,7 +4579,7 @@ test('ải ngắn: ô lưu cũ đã mở Hậu sơn hoặc Cổ Đàm thì vẫn
   assert.deepEqual(await stagesOf(3, ['stage:rung_thon']), ['rung_thon', 'duong_nui', 'stage_1']);
   assert.deepEqual(await stagesOf(3, ['stage:rung_thon', 'stage:stage_1']), ['rung_thon', 'duong_nui', 'stage_1', 'khe_linh_mach', 'co_dam']);
   await startStage(page, 'rung_thon'); // Ghi lại ô lưu ở phiên bản mới.
-  assert.equal((await saved(page, 'slot-1')).version, 7);
+  assert.equal((await saved(page, 'slot-1')).version, 9);
   assert.deepEqual(await stagesOf(4, ['stage:rung_thon']), ['rung_thon', 'duong_nui']);
   // Ô của bản ải ngắn đầu tiên: đã thắng Đường núi thì Lối vào hậu sơn vẫn mở.
   assert.deepEqual(await stagesOf(4, ['stage:rung_thon', 'stage:duong_nui']), ['rung_thon', 'duong_nui', 'khao_hach', 'loi_hau_son']);

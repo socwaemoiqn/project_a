@@ -33,6 +33,8 @@ export interface Settings {
   isTipsEnabled: boolean;
   /** Hiện khung mô tả khi rê chuột vào ô kỹ năng, và thẻ giới thiệu khi một chiêu vừa mở. */
   isInfoEnabled: boolean;
+  /** Hào quang khi đầy Vương Thể (cây Thể Tu). */
+  hasBodyAura: boolean;
   /** Cỡ của HUD trong trận trên máy có chuột, 1 là cỡ gốc. Màn hình hẹp thì bị giới hạn bởi `HUD_WIDTH`. */
   hudScale: number;
   /** Mức đồ hoạ. Chưa chọn thì máy cảm ứng dùng mức nhẹ, xem `SaveStore`. */
@@ -73,6 +75,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   shake: SETTING_RANGES.shake.default,
   isTipsEnabled: true,
   isInfoEnabled: false,
+  hasBodyAura: true,
   hudScale: SETTING_RANGES.hudScale.default,
   graphics: 'high',
   villageTime: 'night',
