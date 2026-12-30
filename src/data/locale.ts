@@ -13,6 +13,7 @@ import type { CultivationPerkId, CultivationPhase } from './cultivation';
 import type { StatGroupId, StatId } from './stats';
 import type { AfflictionKind, ElementWord, ReactionId } from './afflictions';
 import type { DamageElement } from './elements';
+import type { AnomalyId } from './anomalies';
 import type { EncounterId } from './encounters';
 import type { BossId, MinionId } from './enemies';
 import type { RegionId } from './regions';
@@ -281,6 +282,9 @@ export interface Strings {
   elementWords: Record<ElementWord, string>;
   /** Sự kiện giữa trận: tên, luật lúc đang chạy, câu báo khi xong và khi lỡ. */
   encounters: Record<EncounterId, { name: string; rule: string; done: string; failed: string }>;
+  /** Dị tượng của trận: tên, luật hiện lúc vào trận và trên HUD. `anomalyWiki` là đoạn trong Cẩm Nang. */
+  anomalies: Record<AnomalyId, { name: string; rule: string }>;
+  anomalyWiki: string;
   /** Hai hệ gặp nhau thì sao, điền số từ `REACTIONS`. */
   reactions: Record<ReactionId, string>;
   champions: Record<ChampionId, string>;
@@ -870,6 +874,11 @@ const vi: Strings = {
   afflictionResist: 'Hiệu ứng giảm {minion}% ở quái thường, {boss}% ở boss.',
   afflictionNames: { sunder: 'Phá giáp', poison: 'Độc', stun: 'Choáng', burn: 'Thiêu đốt', chill: 'Làm chậm' },
   elementWords: { frozen: 'Đóng băng!', toxicBlast: 'Độc bạo!', shatter: 'Vỡ băng!' },
+  anomalies: {
+    bloodMoon: { name: 'Trăng máu', rule: 'Quái di chuyển nhanh hơn 10% và đánh đau hơn 20%. Linh Thạch trong trận ×1,5.' },
+    mist: { name: 'Sương mù', rule: 'Chỉ nhìn rõ quanh mình, cảnh báo đòn vẫn hiện xuyên sương. Sát thương hệ Hỏa giảm 20%, hệ Thủy tăng 20%. Linh Thạch trong trận ×1,25.' },
+  },
+  anomalyWiki: 'Ải đã từng thắng thì khoảng 30% số trận có dị tượng, đổi luật cả trận. Không có ở bậc Hiểm, Luyện tập và Tâm ma.',
   encounters: {
     treasureBeast: { name: 'Linh thú ôm bảo vật', rule: 'Hạ nó trước khi nó trốn mất', done: 'Bảo vật rơi ra, mau nhặt rương', failed: 'Linh thú đã trốn mất' },
     sealedChest: { name: 'Rương phong ấn', rule: 'Đứng trong vòng để phá phong ấn', done: 'Phá được phong ấn', failed: 'Phong ấn khép lại' },
@@ -1529,6 +1538,11 @@ const en: Strings = {
   afflictionResist: 'Effects: -{minion}% on common demons, -{boss}% on bosses.',
   afflictionNames: { sunder: 'Sunder', poison: 'Poison', stun: 'Stun', burn: 'Burn', chill: 'Chill' },
   elementWords: { frozen: 'Frozen!', toxicBlast: 'Toxic Blast!', shatter: 'Shatter!' },
+  anomalies: {
+    bloodMoon: { name: 'Blood Moon', rule: 'Demons move 10% faster and hit 20% harder. Spirit Stones earned in this battle ×1.5.' },
+    mist: { name: 'Mist', rule: 'You only see clearly around yourself; attack warnings still show through. Your Fire damage is 20% lower, Water 20% higher. Spirit Stones earned in this battle ×1.25.' },
+  },
+  anomalyWiki: 'On stages you have already beaten, about 30% of battles carry an anomaly that changes the rules. Never on Perilous, in Practice or against the Inner Demon.',
   encounters: {
     treasureBeast: { name: 'Treasure beast', rule: 'Kill it before it gets away', done: 'It dropped the treasure, grab the chest', failed: 'The beast got away' },
     sealedChest: { name: 'Sealed chest', rule: 'Stand in the circle to break the seal', done: 'Seal broken', failed: 'The seal closed again' },

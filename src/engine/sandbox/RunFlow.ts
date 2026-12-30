@@ -2,11 +2,13 @@
  * @file Luồng của một ván: menu, thôn, chơi, tạm dừng, chọn thẻ lên cấp, mở rương, chọn thẻ Cơ Duyên, thắng, thua, kỷ lục, Linh Thạch, mốc mở kỹ năng, thử thách (đếm lần lướt và trúng đòn, trao thưởng qua `Challenges`), linh dược rơi từ boss, Thiên Nghịch Châu và chơi lại. Ván nào tự có sự kiện giữa trận (`hasEncounters`) cũng quyết ở đây. Bỏ ván giữa chừng để về thôn thì vẫn nhận Linh Thạch như khi thua.
  * Cũng giữ việc ghép linh dược, mua Trúc Cơ Đan ở thôn, bộ kỹ năng mang theo (ải Luyện tập và Phòng thử có bộ riêng) và việc tu luyện ở thôn. Ván Tâm ma (`startDuel`) không có thẻ, XP, Cơ Duyên, kỹ năng thường và không ghi kỷ lục. Trận đi từ cảnh độ kiếp mà thắng thì lưu phẩm cao nhất.
  * Lần ngã đầu của ván, nếu đã mở Thiên Nghịch Châu, game dừng chờ người chơi chọn; dùng châu thì Linh Thạch và tỉ lệ rơi đồ giảm, không tính kỷ lục nhưng vẫn mở ải và kỹ năng.
+ * Dị tượng của trận (anomalies.ts) cũng bốc ở đây lúc vào trận (`rollAnomaly`): chỉ ở ải đã từng thắng, không có ở Luyện tập, Phòng thử, Tâm ma và bậc Hiểm; nó nhân Linh Thạch.
  * Bậc độ khó của ải (tiers.ts) nhân Linh Thạch; bậc Khó và Hiểm chỉ lưu sao riêng, không tính kỷ lục và không có thưởng thắng lần đầu.
  * Trainer đổi thẻ Cơ Duyên và Thẻ Nghịch Thiên giữa trận qua `setBoon`, `setPact`.
  * Mốc tu luyện cho thêm lượt đổi thẻ, một thẻ lúc vào trận và tầm hút. Lúc thắng còn chấm sao và thưởng Linh Thạch lần đầu thắng ải.
  * `SandboxEngine` gọi theo lệnh từ UI và hỏi `isFrozen` để dừng mô phỏng. Báo ra UI qua `EventBus`, lưu kỷ lục qua `SaveStore`.
  */
+import { ANOMALIES, ANOMALY_IDS, ANOMALY_PLAN, type AnomalyId } from '../../data/anomalies';
 import { DEFAULT_PRESET, type PresetId } from '../../data/characterConfig';
 import { isSkinOpen, SKINS } from '../../data/skins';
 import { CO_DUYEN, type BoonId } from '../../data/boons';
@@ -58,6 +60,8 @@ export interface RunFlowContext {
   stats: StatSheet;
   /** Đưa mọi hệ thống gameplay về đầu ván. */
   resetSystems(): void;
+  /** Đổi hình của sân theo dị tượng: trời đỏ hoặc màn sương. */
+  showAnomaly(id: AnomalyId | null): void;
   /** Bật hoặc tắt luật của trận một đối một. Gọi trước `resetSystems`. */
   setDuel(isDuel: boolean): void;
   /** Số lần người chơi đã trúng đòn trong trận một đối một. */
@@ -107,6 +111,12 @@ export class RunFlow {
   private isInStory = false;
   /** Bậc độ khó của ván đang chơi, hoặc của ván sắp vào. */
   private currentTier: StageTier = 'normal';
+  private currentAnomaly: AnomalyId | null = null;
+  /** Trainer ép cho các ván sau: một dị tượng, `none` là không có, null là bốc như thường. */
+  private forcedAnomaly: AnomalyId | 'none' | null = null;
+  private anomalyTurn = 0;
+  /** Bài chơi thử tắt đi, để trận nào cũng giống nhau. */
+  isAnomalyEnabled = true;
   /** Đang ở trận Tâm ma: không quái, kỹ năng thường, thẻ hay XP, và không ghi gì vào ô lưu. */
   private dueling = false;
   /** Trận Tâm ma này đi từ cảnh độ kiếp, nên thắng thì lưu phẩm. Vào từ Phòng thử thì không. */
@@ -205,7 +215,8 @@ export class RunFlow {
   /** Linh Thạch kiếm được trong ván, chưa nhân phần thưởng khi thắng. Ván không tính thành tích thì luôn là 0. */
   get stones(): number {
     if (!this.isCounted) return 0;
-    return Math.floor(this.earned * TIERS[this.currentTier].stones * (this.hasUsedPearl ? PEARL.price.stones : 1));
+    const anomaly = this.currentAnomaly ? ANOMALIES[this.currentAnomaly].stones : 1;
+    return Math.floor(this.earned * TIERS[this.currentTier].stones * anomaly * (this.hasUsedPearl ? PEARL.price.stones : 1));
   }
   /** Người chơi vừa lướt một lần. */
   noteDash(): void {
@@ -293,8 +304,48 @@ export class RunFlow {
     const { saves } = this.context;
     const save = saves.loadSlot(saves.activeSlot);
     if (this.isTesting || STAGES[stage].isPractice) return 'normal';
-    const hasWon = this.milestones.includes(`stage:${stage}`) || Object.values(save?.records[stage] ?? {}).some(({ wins }) => wins > 0);
-    return isTierOpen(this.currentTier, stage, hasWon, save?.tierStars) ? this.currentTier : 'normal';
+    return isTierOpen(this.currentTier, stage, this.hasWon(stage), save?.tierStars) ? this.currentTier : 'normal';
+  }
+
+  /** Ô đang dùng đã từng thắng ải này chưa. */
+  private hasWon(stage: StageId): boolean {
+    const { saves } = this.context;
+    const records = saves.loadSlot(saves.activeSlot)?.records[stage] ?? {};
+    return this.milestones.includes(`stage:${stage}`) || Object.values(records).some(({ wins }) => wins > 0);
+  }
+
+  /** Dị tượng của ván sắp vào. Chỉ gọi `Math.random` khi ván đủ điều kiện. Gọi sau khi đã chốt bậc. */
+  private rollAnomaly(stage: StageId): AnomalyId | null {
+    if (this.isTesting || STAGES[stage].isPractice) return null;
+    if (this.forcedAnomaly) return this.forcedAnomaly === 'none' ? null : this.forcedAnomaly;
+    if (!this.isAnomalyEnabled || this.currentTier === 'perilous' || !this.hasWon(stage)) return null;
+    if (Math.random() >= ANOMALY_PLAN.chance) return null;
+    return ANOMALY_IDS[Math.floor(Math.random() * ANOMALY_IDS.length)];
+  }
+
+  private applyAnomaly(id: AnomalyId | null): void {
+    this.currentAnomaly = id;
+    this.context.difficulty.setAnomaly(id);
+    this.context.showAnomaly(id);
+    this.anomalyTurn++;
+    this.emitAnomaly();
+  }
+
+  /** Phát lại cho UI vừa mount. */
+  emitAnomaly(): void {
+    this.context.bus.emit('anomaly:change', { id: this.currentAnomaly, turn: this.anomalyTurn });
+  }
+
+  /** Trainer ép dị tượng cho các ván sau, tới khi tắt Trainer. */
+  forceAnomaly(id: AnomalyId | 'none' | null): void {
+    this.forcedAnomaly = id;
+  }
+
+  /** Trainer và Phòng thử đổi dị tượng ngay giữa trận. Ván đó không tính kỷ lục. */
+  setAnomaly(id: AnomalyId | null): void {
+    if (this.phase !== 'PLAYING' || this.dueling || id === this.currentAnomaly) return;
+    this.markAssisted();
+    this.applyAnomaly(id);
   }
 
   /** Bắt đầu ván mới ở màn này. Đang chơi dở thì bỏ ván cũ. */
@@ -310,6 +361,7 @@ export class RunFlow {
     this.applyCultivation(); // Tab khác có thể vừa tu luyện trong cùng ô lưu.
     this.emitSave();
     this.setTier(this.fitTier(stage));
+    this.applyAnomaly(this.rollAnomaly(stage));
     difficulty.load(STAGES[stage]);
     this.reset(preset);
     this.grantStartCards();
@@ -319,6 +371,7 @@ export class RunFlow {
   /** Vào trận Tâm ma với skin và hai chiêu đang mang, hai ô mở sẵn. Màn đang chọn và ô lưu giữ nguyên. */
   startDuel(): void {
     this.setTier('normal');
+    this.applyAnomaly(null);
     this.setDueling(true);
     this.currentPhase = 'PLAYING';
     this.refreshLoadout();
@@ -352,6 +405,7 @@ export class RunFlow {
   enterVillage(): void {
     if (this.isRunning) this.closeRun(false);
     this.setTier('normal');
+    this.applyAnomaly(null);
     this.setDueling(false);
     this.isInStory = true;
     this.reset(this.context.player.preset.id);
@@ -362,6 +416,7 @@ export class RunFlow {
 
   openMenu(): void {
     this.setTier('normal');
+    this.applyAnomaly(null);
     this.setDueling(false);
     this.isInStory = false;
     this.reset(this.context.player.preset.id);
@@ -733,6 +788,7 @@ export class RunFlow {
   reopenSlot(): void {
     if (this.currentPhase !== 'MENU') return;
     this.practice = DEFAULT_PRACTICE;
+    this.forcedAnomaly = null;
     this.openSlot();
   }
 

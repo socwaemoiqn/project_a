@@ -3,8 +3,10 @@
  * `SpawnSystem`, `BossSystem`, `PickupSystem` và `UpgradeSystem` hỏi nó. Đường cong ở difficulty.ts, thời lượng màn ở stages.ts.
  * Điểm thẻ Cơ Duyên (`setBoonPoints`) làm quái đông và quái thường trâu thêm từ đợt kế tiếp, số ở boons.ts.
  * Bậc độ khó của ải (`setTier`, số ở tiers.ts) nhân thêm máu, sát thương, tốc độ chạy và thêm tinh anh vào lịch.
+ * Dị tượng của trận (`setAnomaly`, anomalies.ts) nhân thêm tốc độ chạy và sát thương, không đụng máu và XP.
  * Các đợt muộn theo `WAVE_RULES.late`: thưa hơn (XP mỗi con `xpShare` tự bù), còn quái của đợt thì nhanh, trâu và đau hơn.
  */
+import { ANOMALIES, type AnomalyId } from '../../data/anomalies';
 import { BOON_PRESSURE } from '../../data/boons';
 import type { ChampionId } from '../../data/champions';
 import {
@@ -63,6 +65,8 @@ export class DifficultySystem {
   private lateDamage = 1;
 
   private tier: StageTier = 'normal';
+  /** Hệ số của dị tượng đang có. */
+  private anomaly = { speed: 1, damage: 1 };
   /** Lịch tinh anh của ải ở bậc đang chơi. */
   private schedule: StageDefinition['champions'] = [];
 
@@ -125,13 +129,23 @@ export class DifficultySystem {
 
   /** Hệ số cho đòn của trời (Thiên Phạt): mạnh theo quái thường, nhưng không ăn phần tăng của đợt muộn. */
   get stormDamage(): number {
-    return this.scales.minion.damage / this.lateDamage;
+    return this.scales.minion.damage / this.lateDamage / this.anomaly.damage;
   }
 
   /** Đổi bậc độ khó, có hiệu lực từ lúc này. Gọi trước `load` hoặc `restart` của ván. */
   setTier(tier: StageTier): void {
     this.tier = tier;
     this.schedule = championsOf(this.stage, tier);
+  }
+
+  /** Đổi dị tượng. Có hiệu lực ngay với mọi con ra sau lúc này. */
+  setAnomaly(id: AnomalyId | null): void {
+    const { speed, damage } = id ? ANOMALIES[id] : { speed: 1, damage: 1 };
+    for (const rank of RANKS) {
+      this.scales[rank].speed *= speed / this.anomaly.speed;
+      this.scales[rank].damage *= damage / this.anomaly.damage;
+    }
+    this.anomaly = { speed, damage };
   }
 
   /** Chuyển sang màn khác và bắt đầu lại từ đầu. */
@@ -163,10 +177,10 @@ export class DifficultySystem {
       const boost = RANK_BOOST[rank];
       const power = this.stage.power * boost;
       const tier = TIERS[this.tier];
-      this.scales[rank].speed = boost * tier.speed;
+      this.scales[rank].speed = boost * tier.speed * this.anomaly.speed;
       this.scales[rank].hp = tier.hp * power * (hp.base + (evaluate(hp, this.pressure) - hp.base) * growth.hp);
       this.scales[rank].damage =
-        tier.damage * power * (damage.base + (evaluate(damage, this.pressure) - damage.base) * growth.damage);
+        this.anomaly.damage * tier.damage * power * (damage.base + (evaluate(damage, this.pressure) - damage.base) * growth.damage);
     }
     this.scales.boss.hp *= this.stage.bossHp ?? 1;
     // Chỉ quái thường trâu thêm vì thẻ; tinh anh, boss và sát thương giữ nguyên.

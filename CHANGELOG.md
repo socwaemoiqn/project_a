@@ -4,6 +4,33 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.161.4 - 2026-12-30 10:24 - Sương mù làm mạnh hệ Thủy, dị tượng thưa hơn
+
+- [Cân bằng] Trong Sương mù, sát thương hệ Thủy của người chơi tăng 20%.
+- [Giao diện] Luật của Trăng máu ghi đúng là quái di chuyển nhanh hơn 10%.
+- [Cân bằng] Tỉ lệ một trận có dị tượng giảm từ 50% còn 30%.
+
+## 0.161.3 - 2026-12-30 10:07 - Sương mù làm yếu hệ Hỏa
+
+- [Cân bằng] Trong Sương mù, sát thương hệ Hỏa của người chơi giảm 20%, gồm cả thiêu đốt.
+
+## 0.161.2 - 2026-12-30 10:06 - Sương đậm hơn một chút
+
+- [Cân bằng] Độ đục của Sương mù tăng từ 68% lên 75%.
+
+## 0.161.1 - 2026-12-30 10:03 - Gọn bảng dị tượng, sương thưa hơn
+
+- [Giao diện] Bảng báo dị tượng thu thành một hàng gọn dưới thanh ải và chỉ ở lại 4 giây.
+- [Cân bằng] Sương mù thưa hơn: vòng nhìn rõ rộng hơn, ngoài vòng vẫn lờ mờ thấy quái.
+
+## 0.161.0 - 2026-12-30 09:59 - Dị tượng mỗi trận
+
+- [Tính năng] Ải đã từng thắng thì khoảng một nửa số trận có dị tượng, bốc lúc vào trận. Không có ở bậc Hiểm, Luyện tập và Tâm ma.
+- [Tính năng] Trăng máu: trời đỏ, quái chạy nhanh hơn 10% và đánh đau hơn 20%, Linh Thạch trong trận ×1,5.
+- [Tính năng] Sương mù: chỉ thấy rõ một vòng quanh mình, cảnh báo đòn, đạn và mũi tên chỉ hướng vẫn hiện, Linh Thạch trong trận ×1,25.
+- [Giao diện] Bảng báo tên và luật lúc vào trận, huy hiệu cạnh thanh ải để xem lại, thêm mục trong Cẩm Nang.
+- [Công cụ dev] Trainer (F8) ép được dị tượng cho ván sau và đổi giữa trận; Phòng thử có `#thu/trang-mau` và `#thu/suong-mu`.
+
 ## 0.160.0 - 2026-12-30 01:45 - Đi menu bằng tay cầm
 
 - [Tính năng] Menu, chọn ải, bảng thẻ, rương, tổng kết, cài đặt, túi đồ, Thương Các, bảng Nhân vật, thoại và phim đều dùng được bằng tay cầm: chữ thập chọn, A xác nhận, B quay lại, X nút chính, LB và RB đổi tab.

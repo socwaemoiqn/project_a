@@ -71,7 +71,7 @@ async function openGame(page) {
   });
   await page.waitForFunction(() => window.engine);
   // Bảng Cơ Duyên dừng game theo thời gian của màn, nên chỉ bài về nó mới bật.
-  await page.evaluate(() => { engine.boons.isEnabled = false; engine.encounters.isEnabled = false; engine.run.isPearlEnabled = false; });
+  await page.evaluate(() => { engine.boons.isEnabled = false; engine.encounters.isEnabled = false; engine.run.isPearlEnabled = false; engine.run.isAnomalyEnabled = false; });
   // Menu đã vẽ trước lúc vá, nên cho nó vẽ lại theo luật vừa đổi.
   await page.evaluate(() => { engine.run.emitSave(); });
 }
@@ -2260,6 +2260,56 @@ test('thắng: bảng sát thương khớp với máu quái đã mất, có kỷ
   assert.equal(await page.locator('.damage-table tbody tr').count(), summary.damage.length);
   const { data } = await saved(page, 'slot-1');
   assert.equal(data.records[STAGE].phamNhan.wins, 1);
+});
+
+test('dị tượng: chỉ có ở ải đã thắng và không ở bậc Hiểm, Trăng máu đổi tốc độ, sát thương và Linh Thạch, Sương mù phủ sân, về menu thì hết', async (page) => {
+  const enter = async () => {
+    await page.evaluate(() => engine.bus.emit('cmd:start', { stage: 'rung_thon' }));
+    await page.waitForFunction(() => engine.run.phase === 'PLAYING');
+    await page.waitForSelector('.battle-hud', { state: 'attached' });
+  };
+  const read = () => page.evaluate(() => ({
+    ...engine.difficulty.scaleFor('minion'), mist: engine.mist.mesh.visible, stones: (engine.run.earned = 0, engine.run.addStones(100), engine.run.stones),
+  }));
+  /** Máu một con sói mất khi trúng đòn 10 sát thương từ kỹ năng này. */
+  const hitBy = (source) => page.evaluate((source) => {
+    const wolf = engine.enemies.acquire();
+    wolf.spawn('yeu_lang', 6, 6, engine.difficulty.scaleFor('minion'));
+    wolf.isInside = true;
+    const before = wolf.currentHp;
+    engine.combat.hurt(wolf, { damage: 10, directionX: 1, directionZ: 0, knockback: 0, noAffliction: true }, 0xffffff, source);
+    return before - wolf.currentHp;
+  }, source);
+  await enter();
+  const plain = await read();
+  const burnt = await hitBy('hoa_cau');
+  const chilled = await hitBy('tich_diet_chi');
+  // Ô chưa thắng ải thì không bốc, dù đang bật.
+  await page.evaluate(() => { engine.run.isAnomalyEnabled = true; Math.random = () => 0; engine.bus.emit('cmd:restart', {}); });
+  assert.equal(await page.locator('.anomaly-badge').count(), 0);
+  await win(page);
+  await page.evaluate(() => engine.bus.emit('cmd:restart', {}));
+  await page.waitForSelector('.anomaly-banner[data-anomaly="bloodMoon"]');
+  const blood = await read();
+  assert.ok(Math.abs(blood.speed / plain.speed - 1.1) < 0.001);
+  assert.ok(Math.abs(blood.damage / plain.damage - 1.2) < 0.001);
+  assert.equal(blood.hp, plain.hp);
+  assert.equal(blood.stones, 150);
+  assert.equal(await page.locator('.stage-bar .anomaly-badge').count(), 1);
+  await page.evaluate(() => { let calls = 0; Math.random = () => (calls++ === 0 ? 0 : 0.99); engine.bus.emit('cmd:restart', {}); });
+  await page.waitForSelector('.anomaly-banner[data-anomaly="mist"]');
+  await page.waitForFunction(() => engine.mist.mesh.visible);
+  const mist = await read();
+  assert.ok(Math.abs(mist.speed - plain.speed) < 0.001 && Math.abs(mist.damage - plain.damage) < 0.001);
+  assert.equal(mist.stones, 125);
+  assert.ok(Math.abs(await hitBy('hoa_cau') - burnt * 0.8) < 0.01);
+  assert.ok(Math.abs(await hitBy('tich_diet_chi') - chilled * 1.2) < 0.01);
+  await page.evaluate(() => engine.bus.emit('cmd:menu', {}));
+  assert.equal(await page.evaluate(() => engine.run.currentAnomaly), null);
+  // Bậc Hiểm không có dị tượng.
+  await page.evaluate(() => { Math.random = () => 0; engine.run.fitTier = () => 'perilous'; });
+  await enter();
+  assert.equal(await page.evaluate(() => engine.run.currentAnomaly), null);
 });
 
 test('bậc độ khó: chỉ mở theo thứ tự, Khó nhân máu và Linh Thạch, chơi lại giữ bậc, thắng thì lưu sao riêng và không ghi kỷ lục', async (page) => {
@@ -5644,7 +5694,7 @@ test('Trainer: bản lưu thật không đổi một chữ, bấm được trong
   assert.equal(await page.locator('.realm-raise, .breakthrough-plate').count(), 0);
   await page.click('.cultivation .stage-enter');
   assert.match(await page.locator('.breakthrough').innerText(), /viên mãn/i);
-  await page.locator('.trainer select').selectOption('7');
+  await page.locator('.trainer [data-item="cultivation"] select').selectOption('7');
   assert.equal((await draft())[1], 7);
   assert.equal(await slots(), real);
   // Chưa chơi gì thì tắt không hỏi, và luôn về menu.

@@ -3,6 +3,7 @@
  * `SandboxEngine` tạo và chuyển các lệnh `cmd:test-*` tới đây, báo ra UI qua `test:change`. Bảng điều khiển ở src/dev/TestPanel.tsx, các tình huống ở src/dev/testScenes.ts. Không ghi gì vào ô lưu, xem `RunFlow.isTesting`.
  */
 import * as THREE from 'three';
+import type { AnomalyId } from '../../data/anomalies';
 import { CHAMPION_IDS, type ChampionId } from '../../data/champions';
 import type { PresetId } from '../../data/characterConfig';
 import type { EncounterId } from '../../data/encounters';
@@ -54,6 +55,8 @@ export interface TestSetup extends TestRules {
   bossPhase?: number;
   /** Cho ra ngay sự kiện giữa trận này khi vào. */
   encounter?: EncounterId;
+  /** Dị tượng của tình huống; bỏ trống là không có. */
+  anomaly?: AnomalyId | null;
   stage: StageId;
   /** Vào thẳng trận Tâm ma. Luật của trận đó, nên các trường còn lại không có tác dụng và không có bảng Phòng thử. */
   isDuel?: true;
@@ -142,11 +145,12 @@ export class TestRoom {
     this.report();
   }
 
-  change(changes: Partial<TestRules & Pick<TestSetup, 'loadout'>>): void {
+  change(changes: Partial<TestRules & Pick<TestSetup, 'loadout' | 'anomaly'>>): void {
     if (!this.setup || !this.isActive) return;
     const { spawner, run } = this.context;
     this.setup = { ...this.setup, ...changes };
     if (changes.loadout) run.setTestLoadout(changes.loadout);
+    if (changes.anomaly !== undefined) run.setAnomaly(changes.anomaly);
     // Bật hoặc tắt đợt quái thì cả sân được dọn, nên danh sách cũng trống theo.
     if (changes.hasWaves !== undefined && changes.hasWaves !== spawner.isEnabled) {
       this.setup = { ...this.setup, groups: [] };
@@ -202,6 +206,8 @@ export class TestRoom {
     this.context.spawner.setEnabled(this.setup.hasWaves);
     this.setImmortal(this.setup.isImmortal);
     this.applySkills();
+    // Đặt trước khi thả quái, để chúng ra với đúng tốc độ và sát thương.
+    this.context.run.setAnomaly(this.setup.anomaly ?? null);
     for (const group of this.setup.groups) this.place(group);
     if (this.setup.hasPearl) this.context.run.grantPearl();
     if (this.setup.encounter) this.context.encounters.force(this.setup.encounter);

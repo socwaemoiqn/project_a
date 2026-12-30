@@ -2,6 +2,7 @@
  * @file Ba mục cuối của Cẩm Nang: Ngũ hành (vòng khắc chế bấm được), Ải và yêu ma, Tu luyện và Bí quyết.
  * Hệ, khắc chế, quái, phần thưởng và giá tu luyện lấy từ src/data/; hình quái là hình trong trận do engine gửi ra (`portraits:change`).
  */
+import { ANOMALY_IDS } from '../../data/anomalies';
 import { useState } from 'react';
 import { REACTIONS } from '../../data/afflictions';
 import { CHALLENGE_IDS } from '../../data/challenges';
@@ -117,6 +118,10 @@ export function WikiFoes({ strings, portraits }: { strings: Strings; portraits: 
   return (
     <Section id="foes" index={5} strings={strings}>
       <p>{strings.tiers.wiki}</p>
+      <p>{strings.anomalyWiki}</p>
+      <ul className="wiki-list">
+        {ANOMALY_IDS.map((id) => <li key={id}><b>{strings.anomalies[id].name}:</b> {strings.anomalies[id].rule}</li>)}
+      </ul>
       {REAL_STAGES.map((stage) => {
         const { difficulty, durationMinutes, maxLevel, boss } = STAGES[stage];
         const foes = listFoes(stage, strings);

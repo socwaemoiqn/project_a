@@ -1,6 +1,6 @@
 /**
  * @file Nơi lắp ráp engine: tạo renderer, nhân vật và mọi hệ thống, giữ vòng lặp khung hình duy nhất, nối `EventBus` với `RunEvents`.
- * `GameCanvas` tạo và dispose lớp này. Hệ thống gameplay mới thêm vào danh sách `systems`. Trận Tâm ma do `DuelSystem` và `RunFlow.startDuel` lo, cảnh độ kiếp do `TribulationRite`. Ngã xuống mà còn Thiên Nghịch Châu thì chờ `cmd:pearl` rồi mới quay ngược (`PearlSystem`) hoặc cho thua. Sự kiện giữa trận do `EncounterSystem`.
+ * `GameCanvas` tạo và dispose lớp này. Hệ thống gameplay mới thêm vào danh sách `systems`. Trận Tâm ma do `DuelSystem` và `RunFlow.startDuel` lo, cảnh độ kiếp do `TribulationRite`. Ngã xuống mà còn Thiên Nghịch Châu thì chờ `cmd:pearl` rồi mới quay ngược (`PearlSystem`) hoặc cho thua. Sự kiện giữa trận do `EncounterSystem`. Dị tượng do `RunFlow` bốc, ở đây bật trời đỏ (`SkyMood`) và màn sương (`AnomalyMist`).
  * Đòn chí mạng hỏi `UpgradeSystem.useRevive` (thẻ Bất Diệt); chiêu Q, E, R báo cho `BoonAttacks` (Vạn Kiếm Giáng Thế).
  * Tay cầm được đọc mỗi frame bằng `GamepadInput`, kể cả lúc game đang dừng.
  */
@@ -38,6 +38,8 @@ import { Enemy } from '../entities/Enemy';
 import { enemySpriteTasks, registerEnemyArt } from '../entities/enemyArt';
 import { drawEnemyPortraits } from '../entities/enemyPortraits';
 import { EnemyRenderer } from '../entities/EnemyRenderer';
+import { ANOMALIES } from '../../data/anomalies';
+import { AnomalyMist } from './AnomalyMist';
 import { AfflictionSystem } from '../systems/AfflictionSystem';
 import { BaguaSystem } from '../systems/BaguaSystem';
 import { BoonAttacks } from '../systems/BoonAttacks';
@@ -205,6 +207,9 @@ export class SandboxEngine {
   private readonly systems: readonly GameSystem[];
   private readonly frameContext: FrameContext;
   private readonly offscreen = new OffscreenTracker();
+  private readonly mist: AnomalyMist;
+  /** Dị tượng Sương mù đang bật. Cảnh boss xuất hiện thì màn sương được cất tạm. */
+  private isMisty = false;
   /** Huỷ đăng ký hình nộm. Null khi hình nộm đang được cất. */
   private removeDummy: (() => void) | null = null;
   private isDummyAttackEnabled = true;
@@ -562,6 +567,9 @@ export class SandboxEngine {
       this.boons, this.barrier, this.spawner, this.duel, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.mimicArts, this.serpent, frenzy, this.tribulation, this.bullets, this.moveEffects, this.venomPools, this.bossSwords, trenches, this.combat, new AfflictionSystem(enemies, this.combat), this.actions, this.boonAttacks,
       this.skills, this.fiveElements, this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.spells, this.cloneArts, this.environment, this.hazards, this.pickups, this.items, this.chests, this.encounters, this.pearl,
     ];
+    this.mist = new AnomalyMist(player.position);
+    // Đạn và phi kiếm của địch là hình đặc, phải thấy rõ trong sương.
+    AnomalyMist.lift(this.bullets.mesh, this.bossSwords.group, this.moveEffects.group);
     this.intro = new BossIntro(bus, () => this.input.clearPresses());
     this.run = new RunFlow({
       bus, events, audio, player, upgrades, difficulty,
@@ -574,6 +582,13 @@ export class SandboxEngine {
         this.duel.isActive = this.spawner.isHeld = isDuel;
       },
       duelHits: () => this.duel.hitCount,
+      showAnomaly: (id) => {
+        this.combat.elementScale = (id && ANOMALIES[id].elementDamage) || {};
+        this.sky.setBloodMoon(id === 'bloodMoon' ? 1 : 0);
+        this.isMisty = id === 'mist';
+        this.mist.setOn(this.isMisty, [this.enemyRenderer.group, this.arena.group, this.environment.group, this.hazards.group]);
+        this.requestRender();
+      },
       resetSystems: () => {
         this.hitStop = 0;
         this.intro.reset();
@@ -716,6 +731,14 @@ export class SandboxEngine {
         bus.emit('immortal:change', { isImmortal });
       }),
       ...this.listenToTests(),
+      bus.on('cmd:anomaly-force', ({ id }) => {
+        if (import.meta.env.DEV) this.run.forceAnomaly(id);
+      }),
+      bus.on('cmd:anomaly-set', ({ id }) => {
+        if (!import.meta.env.DEV) return;
+        this.run.setAnomaly(id);
+        this.requestRender();
+      }),
       bus.on('cmd:settings', (settings) => this.setSettings(settings)),
       bus.on('cmd:slot', ({ slot }) => this.run.selectSlot(slot)),
       bus.on('cmd:slot-delete', ({ slot }) => this.run.deleteSlot(slot)),
@@ -867,6 +890,8 @@ export class SandboxEngine {
     // Dừng game thì tiếng mưa cũng im.
     this.audio.setRain(isFrozen ? 0 : this.rain.level);
     this.updateCamera(cameraDt);
+    this.mist.mesh.visible = this.isMisty && this.intro.focus === null;
+    if (!isFrozen) this.mist.update(cameraDt);
     this.sinceRender += realDt;
     if (this.needsRender(isFrozen)) {
       this.graphics.render(this.scene, this.view.camera);
@@ -1116,7 +1141,7 @@ export class SandboxEngine {
 
     this.scene.add(
       this.arena.group, this.environment.group, this.hazards.group, this.village.group, this.barrier.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
-      this.fiveElements.object, this.skinSkills.object, this.skills.object, this.sword.group, this.sword.aimLane.mesh, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.spells.group, this.mimicArts.group, this.bullets.mesh, this.moveEffects.group, this.venomPools.mesh, this.bossSwords.group, this.trenches.group, this.pickups.group, this.boonAttacks.group, this.cloneArts.group, this.items.group, this.chests.mesh, this.encounters.group, this.numbers.mesh, this.serpent.group,
+      this.fiveElements.object, this.skinSkills.object, this.skills.object, this.sword.group, this.sword.aimLane.mesh, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.spells.group, this.mimicArts.group, this.bullets.mesh, this.moveEffects.group, this.venomPools.mesh, this.bossSwords.group, this.trenches.group, this.pickups.group, this.boonAttacks.group, this.cloneArts.group, this.items.group, this.chests.mesh, this.encounters.group, this.numbers.mesh, this.serpent.group, this.mist.mesh,
     );
     this.updateCamera(1);
   }
@@ -1195,7 +1220,7 @@ export class SandboxEngine {
     this.bagua.reset();
     this.freezeSpell.reset();
     this.spells.reset();
-    this.run.finish('GAME_OVER');
+    this.run.finish('GAME_OVER');
   }
 
   private setDummy({ isActive, isAttackEnabled }: { isActive?: boolean; isAttackEnabled?: boolean }): void {
@@ -1264,6 +1289,7 @@ export class SandboxEngine {
     this.bus.emit('levelup:change', null);
     this.bus.emit('chest:change', null);
     this.encounters.emitState();
+    this.run.emitAnomaly();
     this.bus.emit('pause:change', { isPaused: this.run.isPaused });
     this.bus.emit('boss:change', null);
     this.bus.emit('boss:intro', null);

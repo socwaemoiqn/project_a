@@ -18,6 +18,14 @@ const BASE: TestSetup = {
 };
 
 export const TEST_SCENES = {
+  'trang-mau': {
+    name: 'Dị tượng: Trăng máu', hint: 'Trời đỏ, quái di chuyển nhanh hơn 10% và đánh đau hơn 20%, Linh Thạch ×1,5. Trỏ vào huy hiệu trên thanh ải để xem lại luật. Phím T để làm lại.',
+    setup: { ...BASE, anomaly: 'bloodMoon', isStill: false, skills: { ngu_kiem: 3 }, groups: [{ id: 'yeu_lang', count: 14 }, { id: 'thach_ma', count: 3 }] },
+  },
+  'suong-mu': {
+    name: 'Dị tượng: Sương mù', hint: 'Chỉ rõ một vòng quanh nhân vật. Vùng cảnh báo đòn, đạn và mũi tên chỉ hướng vẫn thấy xuyên sương. Phím T để làm lại.',
+    setup: { ...BASE, anomaly: 'mist', isStill: false, skills: { ngu_kiem: 3 }, groups: [{ id: 'yeu_lang', count: 24 }, { id: 'thach_ma', count: 5 }] },
+  },
   'linh-thu': {
     name: 'Sự kiện: Linh thú ôm bảo vật', hint: 'Linh thú bỏ chạy khỏi bạn. Đuổi theo đánh, hạ trong 40 giây thì rơi một rương. Phím T để làm lại.',
     setup: { ...BASE, encounter: 'treasureBeast', isStill: false, skills: { ngu_kiem: 3 }, groups: [{ id: 'yeu_lang', count: 6 }] },

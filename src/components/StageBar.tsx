@@ -1,5 +1,5 @@
 /**
- * @file Thanh tiến trình của màn ở giữa mép trên: đợt, số yêu ma, đồng hồ, số đã diệt, Linh Thạch kiếm được, mức quái bù vì thẻ Cơ Duyên và mốc boss giáng lâm (trận ngắn thì mốc tinh anh cuối). Bậc Khó và Hiểm có thêm nhãn bậc.
+ * @file Thanh tiến trình của màn ở giữa mép trên: đợt, số yêu ma, đồng hồ, số đã diệt, Linh Thạch kiếm được, mức quái bù vì thẻ Cơ Duyên, huy hiệu dị tượng và mốc boss giáng lâm (trận ngắn thì mốc tinh anh cuối). Bậc Khó và Hiểm có thêm nhãn bậc.
  * Chỉ hiện trên máy có chuột; cảm ứng dùng `ProgressHUD`. Số liệu lấy từ `horde:change` và `telemetry`, thời lượng từ src/data/stages.ts.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -8,6 +8,7 @@ import { formatNumber } from './formatNumber';
 import { STAGES, type StageId } from '../data/stages';
 import type { StageTier } from '../data/tiers';
 import type { EventBus } from '../engine/core/EventBus';
+import { AnomalyBadge } from './AnomalyBadge';
 import { BoonBadge } from './BoonBadge';
 import { formatTime } from './formatTime';
 import { BossIcon, ChampionIcon, StoneIcon } from './TitleAssets';
@@ -58,6 +59,7 @@ export function StageBar({ bus, strings, stage, tier }: StageBarProps) {
 
   return (
     <section className="stage-bar" aria-label={strings.stageProgress}>
+      <AnomalyBadge bus={bus} strings={strings} />
       <TribulationBadge rank={tribulation} strings={strings} />
       <BoonBadge points={boonPoints} strings={strings} />
       {!isPractice && <p className="stage-stones" title={strings.stones}><StoneIcon /><span className="visually-hidden">{strings.stones}</span><b ref={stoneText}>0</b></p>}

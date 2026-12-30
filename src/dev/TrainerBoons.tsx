@@ -1,9 +1,10 @@
 /**
- * @file Trainer thẻ Cơ Duyên và Thẻ Nghịch Thiên: bảng ở góc dưới phải trong trận, mở bằng F8, tích để lấy thẻ, bỏ tích để trả, kèm mức quái bù.
- * `App` chỉ nạp file này khi chạy trên máy. Gửi `cmd:trainer-boon` và `cmd:trainer-pact`, nghe `progress:change`; `RunFlow.setBoon` làm việc và
+ * @file Trainer thẻ Cơ Duyên, Thẻ Nghịch Thiên và dị tượng: bảng ở góc dưới phải trong trận, mở bằng F8, tích để lấy thẻ, bỏ tích để trả, kèm mức quái bù.
+ * `App` chỉ nạp file này khi chạy trên máy. Gửi `cmd:trainer-boon`, `cmd:trainer-pact` và `cmd:anomaly-set`, nghe `progress:change` và `anomaly:change`; `RunFlow.setBoon` làm việc và
  * đánh dấu ván không tính kỷ lục. Ở menu và thôn, F8 là của `TrainerPanel`.
  */
 import { useEffect, useState } from 'react';
+import { ANOMALY_IDS, type AnomalyId } from '../data/anomalies';
 import { formatPressure } from '../components/BoonBadge';
 import { keepGameFocus } from '../components/GameHUD';
 import { BOON_BANS, BOON_IDS, BOONS, type BoonId, type BoonTier } from '../data/boons';
@@ -19,6 +20,9 @@ export function TrainerBoons({ bus, strings }: { bus: EventBus; strings: Strings
   const [owned, setOwned] = useState<{ taken: readonly BoonId[]; points: number }>({ taken: [], points: 0 });
 
   const [pacts, setPacts] = useState<readonly PactId[]>([]);
+  const [anomaly, setAnomaly] = useState<AnomalyId | null>(null);
+
+  useEffect(() => bus.on('anomaly:change', ({ id }) => setAnomaly(id), { replay: true }), [bus]);
 
   useEffect(() => bus.on('progress:change', (progress) => {
     setOwned({ taken: progress.boons, points: progress.boonPoints });
@@ -48,6 +52,15 @@ export function TrainerBoons({ bus, strings }: { bus: EventBus; strings: Strings
             <button type="button" onMouseDown={keepGameFocus} onClick={() => bus.emit('cmd:trainer-boon-all', { isOn: false })}>Bỏ tất cả</button>
           </div>
           <p>Chọn tất cả lấy phẩm cao trước và bỏ qua thẻ bị cấm đi cùng.</p>
+          <fieldset>
+            <legend><b>Dị tượng</b></legend>
+            {[null, ...ANOMALY_IDS].map((id) => (
+              <label key={id ?? 'none'} title={id ? strings.anomalies[id].rule : undefined}>
+                <input type="radio" name="trainer-anomaly" data-anomaly={id ?? 'none'} checked={anomaly === id} onMouseDown={keepGameFocus} onChange={() => bus.emit('cmd:anomaly-set', { id })} />
+                {id ? strings.anomalies[id].name : 'Không có'}
+              </label>
+            ))}
+          </fieldset>
           <fieldset>
             <legend><b>{strings.pact} {pacts.length}/{PACT_LIMIT}</b></legend>
             {PACT_IDS.map((id) => (

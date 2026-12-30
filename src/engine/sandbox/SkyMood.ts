@@ -1,8 +1,9 @@
 /**
- * @file Trời tối đi giữa ván: gộp mưa của Hoán Vũ, giông của rồng, cú nổ của Cửu U Trấn Hồn, yêu khí và trận tắt đèn (Thất Tinh Kiếm Trận) của boss rồi chỉnh đèn, màu trời, sương và độ sáng của sân ở một chỗ duy nhất.
+ * @file Trời tối đi giữa ván: gộp mưa của Hoán Vũ, giông của rồng, cú nổ của Cửu U Trấn Hồn, yêu khí và trận tắt đèn (Thất Tinh Kiếm Trận) của boss và trời đỏ của dị tượng Trăng máu rồi chỉnh đèn, màu trời, sương và độ sáng của sân ở một chỗ duy nhất.
  * `RainSystem`, `SerpentStorm` và `GatherBehavior` báo mức của mình, `SandboxEngine` gọi `remember` sau khi đổi sân hoặc đổi ngày đêm.
  */
 import * as THREE from 'three';
+import { BLOOD_MOON } from '../../data/anomalies';
 import { SERPENT_STORM } from '../../data/serpentDragon';
 
 export interface SkyMoodContext {
@@ -36,6 +37,9 @@ export class SkyMood {
   private dusk = 0;
   private omen = 0;
   private blackout = 0;
+  private blood = 0;
+  private readonly bloodTint = new THREE.Color(BLOOD_MOON.tint);
+  private readonly bloodSky = new THREE.Color(BLOOD_MOON.sky);
 
   // Mốc lúc trời quang.
   private sunIntensity = 0;
@@ -105,17 +109,24 @@ export class SkyMood {
     this.apply();
   }
 
+  /** @param strength trời đỏ vì trăng máu bao nhiêu, 0..1 */
+  setBloodMoon(strength: number): void {
+    if (this.blood === strength) return;
+    this.blood = strength;
+    this.apply();
+  }
+
   private apply(): void {
-    const { rain, gloom, flash, dusk, omen, blackout } = this;
+    const { rain, gloom, flash, dusk, omen, blackout, blood } = this;
     const { sun, skyLight, skies, setExposure } = this.context;
     const { light, scenery, tintStrength, flash: bolt } = SERPENT_STORM;
     const dim = lerp(1, RAIN_DIM, rain) * lerp(1, light, gloom) * lerp(1, DUSK.light, dusk) * lerp(1, OMEN.light, omen) * lerp(1, BLACKOUT.light, blackout);
     sun.intensity = this.sunIntensity * (dim + flash * bolt.light);
     skyLight.intensity = this.skyIntensity * (dim + flash * bolt.light);
-    for (let i = 0; i < this.lamps.length; i++) this.lamps[i].copy(this.clearLamps[i]).lerp(this.tint, gloom * tintStrength);
+    for (let i = 0; i < this.lamps.length; i++) this.lamps[i].copy(this.clearLamps[i]).lerp(this.bloodTint, blood * BLOOD_MOON.tintStrength).lerp(this.tint, gloom * tintStrength);
     for (let i = 0; i < skies.length; i++) {
-      skies[i].copy(this.clearSkies[i]).lerp(RAIN_COLOR, rain * 0.7).lerp(this.stormSky, Math.min(1, gloom)).lerp(this.flashSky, flash * bolt.sky).lerp(OMEN.sky, omen * 0.7).lerp(BLACKOUT.sky, blackout);
+      skies[i].copy(this.clearSkies[i]).lerp(this.bloodSky, blood).lerp(RAIN_COLOR, rain * 0.7).lerp(this.stormSky, Math.min(1, gloom)).lerp(this.flashSky, flash * bolt.sky).lerp(OMEN.sky, omen * 0.7).lerp(BLACKOUT.sky, blackout);
     }
-    setExposure(lerp(1, scenery, gloom) * lerp(1, DUSK.scenery, dusk) * lerp(1, OMEN.scenery, omen) * lerp(1, BLACKOUT.scenery, blackout) + flash * bolt.scenery);
+    setExposure(lerp(1, scenery, gloom) * lerp(1, DUSK.scenery, dusk) * lerp(1, OMEN.scenery, omen) * lerp(1, BLACKOUT.scenery, blackout) * lerp(1, BLOOD_MOON.scenery, blood) + flash * bolt.scenery);
   }
 }

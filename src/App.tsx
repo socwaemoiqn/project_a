@@ -3,6 +3,7 @@
  * Đặt `GameCanvas`, HUD, menu và các bảng lên màn hình, và chuyển `InputManager` của engine cho điều khiển cảm ứng.
  * Panel mới trên màn hình thì thêm ở đây. Biển báo tay cầm (`GamepadNotice`) và lớp điều hướng menu (`GamepadNavigator`) luôn gắn. Trận Tâm ma hiện `DuelHUD` thay cho HUD của màn.
  */
+import { AnomalyBanner } from './components/AnomalyBanner';
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { ActionPad } from './components/ActionPad';
 import { BattleBar } from './components/BattleBar';
@@ -87,6 +88,7 @@ export function App() {
               <StageBar bus={bus} strings={strings} stage={flow.stage} tier={flow.tier} />
               <ProgressHUD bus={bus} strings={strings} />
               <EncounterBanner bus={bus} strings={strings} />
+              <AnomalyBanner bus={bus} strings={strings} />
               <GameTips bus={bus} strings={strings} />
             </>
           )}

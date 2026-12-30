@@ -4,6 +4,7 @@
  * Thiên Nghịch Châu đi qua `pearl:change` và `cmd:pearl`. Trainer thẻ gửi `cmd:trainer-boon` và `cmd:trainer-pact`.
  * Tay cầm báo qua `gamepad:press` và `gamepad:change`.
  */
+import type { AnomalyId } from '../../data/anomalies';
 import type { PadDirection, PadUiButton } from '../../data/gamepad';
 import type { ChallengeId } from '../../data/challenges';
 import type { HerbGrade } from '../../data/herbs';
@@ -314,6 +315,12 @@ export interface EngineEvents {
 
   /** Liên tục, cùng nhịp với `telemetry`: hướng của quái ngoài khung hình. */
   indicators: Indicators;
+  /** Dị tượng của trận, null là không có. `turn` đổi mỗi lần đặt lại, để bảng báo hiện lại khi chơi lại. */
+  'anomaly:change': { id: AnomalyId | null; turn: number };
+  /** Trainer ép dị tượng cho các ván sau: `none` là không có, null là bốc như thường. Chỉ có khi chạy trên máy. */
+  'cmd:anomaly-force': { id: AnomalyId | 'none' | null };
+  /** Trainer đổi dị tượng ngay giữa trận. Chỉ có khi chạy trên máy. */
+  'cmd:anomaly-set': { id: AnomalyId | null };
 
   'cmd:trigger': { action: TriggerAction };
   /** Đổi nhân vật. Đang chơi thì ván bắt đầu lại từ đầu. */
@@ -410,7 +417,7 @@ export interface EngineEvents {
   /** Cấp 0 là bỏ kỹ năng, quá cấp cuối là tối thượng. Có tác dụng ngay. */
   'cmd:test-skill': { id: SkillId; level: number };
   /** Chỉ cần gửi phần muốn đổi. */
-  'cmd:test-change': Partial<TestRules & Pick<TestSetup, 'loadout'>>;
+  'cmd:test-change': Partial<TestRules & Pick<TestSetup, 'loadout' | 'anomaly'>>;
   /** Thả thêm quái quanh người chơi. Boss thì dọn sân trước. */
   'cmd:test-release': { id: TestEnemyId; count: number };
   'cmd:test-clear': Record<string, never>;
