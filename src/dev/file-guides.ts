@@ -1754,7 +1754,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/dev/TrainerPanel.tsx', 'src/dev/trainerItems.ts', 'src/engine/core/SaveStore.ts', 'src/engine/sandbox/RunFlow.ts'],
   },
   'src/dev/trainerItems.ts': {
-    summary: 'Các món của Trainer: Linh Thạch và bậc tu luyện.',
+    summary: 'Các món của Trainer, chia ba trang: tu vi (gồm phẩm và từng cấp Trúc Cơ), tài sản, tiến trình.',
     tweaks: ['Thêm món, thêm nút hoặc đổi lượng: TRAINER_ITEMS.'],
     related: ['src/dev/TrainerPanel.tsx', 'src/engine/sandbox/Trainer.ts', 'src/engine/core/deal.ts'],
   },

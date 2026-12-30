@@ -5980,7 +5980,11 @@ test('Trainer: bản lưu thật không đổi một chữ, bấm được trong
   const slots = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([key]) => !key.endsWith('settings')).sort()));
   const real = await slots();
   const draft = () => look(page, () => { const { stones, cultivation } = engine.saves.loadSlot(0); return [stones, cultivation]; });
-  const item = (id, name) => page.locator(`.trainer [data-item="${id}"]`).getByRole('button', { name, exact: true }).click();
+  const tab = (name) => page.click(`.trainer [data-tab="${name}"]`);
+  const item = async (id, name) => {
+    await tab(id === 'stones' ? 'wealth' : 'realm');
+    await page.locator(`.trainer [data-item="${id}"]`).getByRole('button', { name, exact: true }).click();
+  };
   await page.keyboard.press('c');
   await page.click('.tabs [data-tab="cultivation"]');
   await page.keyboard.press('F8');
@@ -5998,11 +6002,13 @@ test('Trainer: bản lưu thật không đổi một chữ, bấm được trong
   assert.equal(await page.locator('.realm-raise, .breakthrough-plate').count(), 0);
   await page.click('.cultivation .stage-enter');
   assert.match(await page.locator('.breakthrough').innerText(), /viên mãn/i);
+  await tab('realm');
   await page.locator('.trainer [data-item="cultivation"] select').selectOption('7');
   assert.equal((await draft())[1], 7);
   assert.equal(await slots(), real);
-  // Chưa chơi gì thì tắt không hỏi, và luôn về menu.
+  // Tu tới viên mãn trên bản tạm là đạt một thử thách, nên tắt thì hỏi lại; đồng ý bỏ là về menu.
   await page.click('.trainer-switch');
+  await page.getByRole('button', { name: 'Tắt và bỏ' }).click();
   await page.waitForFunction(() => engine.run.phase === 'MENU');
   assert.deepEqual([await draft(), await look(page, () => engine.run.phase), await slots()], [[70, 0], 'MENU', real]);
   // Đánh một ải trên bản tạm rồi tắt ở thôn: tiền, mốc, cốt truyện đều không lọt sang bản thật.
@@ -6055,6 +6061,10 @@ test('Trainer: skin và bộ Luyện tập không lọt sang bản thật, món 
   assert.deepEqual(await gate(), [true, true]);
   await setStory(['prologue']);
   assert.deepEqual(await gate(), [false, false]);
+  // Từng cấp Trúc Cơ: bấm thẳng một bậc, chưa đột phá thì đột phá luôn.
+  await page.keyboard.press('F8');
+  await page.locator('.trainer [data-item="foundationStep"]').getByRole('button', { name: 'Trung kì 2', exact: true }).click();
+  assert.deepEqual(await look(page, () => [engine.saves.loadSlot(0).foundation, engine.saves.loadSlot(0).foundationStep]), ['pham', 5]);
   await page.evaluate(() => engine.bus.emit('cmd:trainer-set', { isOn: false, isConfirmed: true }));
   assert.deepEqual([await look(page, () => engine.run.phase), await kit()], ['MENU', before]);
   await startStage(page, 'rung_thon');
@@ -7207,6 +7217,9 @@ test('chương 2: sang Phường thị, lĩnh thưởng ở bảng treo thưởn
   await page.locator('.goods-wallet b', { hasText: '6.000' }).waitFor();
   assert.equal(await page.evaluate(() => engine.saves.loadSlot(0).bountyClaims.hunt), 1);
   await page.waitForFunction(() => !document.querySelector('.bounty-stone'));
+  // Lệnh kế cần nhiều hơn và thưởng cao hơn.
+  await page.locator('.bounty-card', { hasText: '0/1.200' }).waitFor();
+  assert.match(await page.locator('.bounty-card[aria-pressed="true"]').innerText(), /Lệnh thứ 2[\s\S]*8\.400/);
   // Việc chưa đủ số thì gọi thẳng cũng không được tiền.
   await page.evaluate(() => engine.bus.emit('cmd:bounty-claim', { id: 'champions' }));
   assert.equal(await page.evaluate(() => engine.saves.loadSlot(0).stones), 6000);

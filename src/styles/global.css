@@ -3045,6 +3045,11 @@ dialog.dialog[data-full] {
   align-self: stretch;
 }
 
+.bounty-order {
+  font-size: 13px;
+  color: var(--muted);
+}
+
 .bounty-count {
   color: var(--muted);
 }

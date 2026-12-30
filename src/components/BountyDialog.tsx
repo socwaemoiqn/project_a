@@ -4,7 +4,7 @@
  * `VillageHUD` mở khi bấm F cạnh bảng, khung ở `GoodsScreen`, lĩnh thưởng gửi `cmd:bounty-claim`. Số liệu ở src/data/bounties.ts, hình ở `BountyIcons`.
  */
 import { useEffect, useRef, useState } from 'react';
-import { BOUNTIES, BOUNTY_IDS, type BountyId } from '../data/bounties';
+import { BOUNTY_IDS, bountyGoal, bountyStones, bountyTier, type BountyId } from '../data/bounties';
 import type { Strings } from '../data/locale';
 import type { EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
@@ -84,8 +84,16 @@ function flyStones(source: HTMLElement): void {
 export function BountyDialog({ bus, strings, save, onClose }: BountyDialogProps) {
   const text = strings.bounties;
   const progressOf = (id: BountyId): number => save?.bounties[id] ?? 0;
-  const isDone = (id: BountyId): boolean => progressOf(id) >= BOUNTIES[id].goal;
   const claimsOf = (id: BountyId): number => save?.bountyClaims[id] ?? 0;
+  const goalOf = (id: BountyId): number => bountyGoal(id, claimsOf(id));
+  const stonesOf = (id: BountyId): string => formatNumber(bountyStones(id, claimsOf(id)), strings);
+  const isDone = (id: BountyId): boolean => progressOf(id) >= goalOf(id);
+  /** Số thứ tự của lệnh đang treo, kèm bậc độ khó nó đòi. */
+  const orderOf = (id: BountyId): string => {
+    const tier = bountyTier(claimsOf(id));
+    const order = text.order.replace('{count}', String(claimsOf(id) + 1));
+    return tier === 'normal' ? order : `${order} · ${text.tierOnly.replace('{tier}', strings.tiers.names[tier])}`;
+  };
   // Mở bảng là thấy ngay việc đã xong.
   const [picked, setPicked] = useState<BountyId>(() => BOUNTY_IDS.find(isDone) ?? BOUNTY_IDS[0]);
   const stones = useCountUp(save?.stones ?? 0);
@@ -105,10 +113,10 @@ export function BountyDialog({ bus, strings, save, onClose }: BountyDialogProps)
     setFresh(picked);
     setFlash((count) => count + 1);
   };
-  const countOf = (id: BountyId): string => `${formatNumber(progressOf(id), strings)}/${formatNumber(BOUNTIES[id].goal, strings)}`;
+  const countOf = (id: BountyId): string => `${formatNumber(progressOf(id), strings)}/${formatNumber(goalOf(id), strings)}`;
   const bar = (id: BountyId) => (
-    <div className="bounty-bar" role="progressbar" aria-label={text.progress} aria-valuemin={0} aria-valuemax={BOUNTIES[id].goal} aria-valuenow={progressOf(id)}>
-      <div style={{ transform: `scaleX(${progressOf(id) / BOUNTIES[id].goal})` }} />
+    <div className="bounty-bar" role="progressbar" aria-label={text.progress} aria-valuemin={0} aria-valuemax={goalOf(id)} aria-valuenow={progressOf(id)}>
+      <div style={{ transform: `scaleX(${progressOf(id) / goalOf(id)})` }} />
     </div>
   );
   return (
@@ -122,10 +130,11 @@ export function BountyDialog({ bus, strings, save, onClose }: BountyDialogProps)
             <span className="bounty-status" data-done={isDone(picked) || undefined} role="status">{isDone(picked) ? text.ready : text.running}</span>
           </div>
           <h2>{text.names[picked]}</h2>
-          <p>{text.tasks[picked].replace('{count}', formatNumber(BOUNTIES[picked].goal, strings))}</p>
+          <p className="bounty-order">{orderOf(picked)}</p>
+          <p>{text.tasks[picked].replace('{count}', formatNumber(goalOf(picked), strings))}</p>
           {bar(picked)}
           <p>{text.progress}: <b>{countOf(picked)}</b></p>
-          <p className="goods-price bounty-reward"><StoneIcon />{text.reward.replace('{count}', formatNumber(BOUNTIES[picked].stones, strings))}</p>
+          <p className="goods-price bounty-reward"><StoneIcon />{text.reward.replace('{count}', stonesOf(picked))}</p>
           <div className="bounty-info">
             <p>{text.claimed.replace('{count}', formatNumber(claimsOf(picked), strings))}</p>
             <p>{text.repost}</p>
@@ -148,9 +157,10 @@ export function BountyDialog({ bus, strings, save, onClose }: BountyDialogProps)
           >
             <span className="bounty-emblem"><BountyIcon id={id} /></span>
             <strong>{text.names[id]}</strong>
+            <small className="bounty-order">{orderOf(id)}</small>
             {bar(id)}
             <span className="bounty-count">{countOf(id)}</span>
-            <span className="bounty-pill"><StoneIcon />{formatNumber(BOUNTIES[id].stones, strings)}</span>
+            <span className="bounty-pill"><StoneIcon />{stonesOf(id)}</span>
             <span className="bounty-foot">
               {fresh === id ? <em>{text.reposted}</em> : isDone(id) ? <span className="bounty-badge">{text.claimNow}</span> : null}
             </span>

@@ -388,7 +388,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Cốt truyện', goal: 'Đài bế quan: chỗ đặt, cỡ, tầm bấm F, màu trận', file: STORY_DATA, symbols: ['SECLUSION'] },
   { group: 'Cốt truyện', goal: 'Gian Thương Các: chỗ đặt, tầm bấm F', file: STORY_DATA, symbols: ['SHOP'] },
   { group: 'Cốt truyện', goal: 'Màu bốn phẩm cấp (linh dược, Trúc Cơ)', file: 'src/data/grades.ts', symbols: ['GRADE_COLORS'] },
-  { group: 'Cốt truyện', goal: 'Bảng treo thưởng: số cần và Linh Thạch mỗi việc', file: 'src/data/bounties.ts', symbols: ['BOUNTIES', 'BOUNTY_IDS', 'BOUNTY_REGION'], note: 'Chưa đo bằng máy cân bằng.' },
+  { group: 'Cốt truyện', goal: 'Bảng treo thưởng: số cần và Linh Thạch mỗi việc', file: 'src/data/bounties.ts', symbols: ['BOUNTIES', 'BOUNTY_IDS', 'BOUNTY_REGION', 'BOUNTY_TIERS', 'BOUNTY_MAX_RANK', 'bountyGoal', 'bountyStones', 'bountyTier'], note: 'Chưa đo bằng máy cân bằng.' },
   { group: 'Cốt truyện', goal: 'Phường thị: chỗ đứng của sạp, bảng, truyền tống trận; mốc mở đường sang', file: 'src/data/story.ts', symbols: ['HUBS', 'MARKET_MILESTONE', 'BOARD'] },
   { group: 'Cốt truyện', goal: 'Linh dược: tỉ lệ boss rơi, luật ghép. Giá Trúc Cơ Đan', file: 'src/data/herbs.ts', symbols: ['HERBS', 'FOUNDATION_PILL_PRICE', 'HERB_GRADES', 'noHerbs'] },
   { group: 'Cốt truyện', goal: 'Sàn chỉ số: hồi chiêu không xuống dưới mức nào', file: 'src/data/stats.ts', symbols: ['STAT_FLOORS'] },

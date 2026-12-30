@@ -678,7 +678,8 @@ export class RunFlow {
 
   /** Lĩnh thưởng ở bảng treo thưởng. Chưa đủ số thì không có gì xảy ra. */
   claimBounty(id: BountyId): void {
-    this.trade(bountyClaimDeal(id), 'reward');
+    const { saves } = this.context;
+    this.trade(bountyClaimDeal(id, saves.loadSlot(saves.activeSlot)?.bountyClaims[id] ?? 0), 'reward');
   }
 
   /** Mua một viên Trúc Cơ Đan ở Thương Các. */
@@ -1216,7 +1217,7 @@ export class RunFlow {
     this.loot = [];
     const autoFuse = this.tidyBag();
     if (this.isCounted && STAGES[stage].region === BOUNTY_REGION) {
-      saves.transact(saves.activeSlot, bountyTallyDeal({ hunt: kills, champions: this.champions, victory: isVictory ? 1 : 0 }));
+      saves.transact(saves.activeSlot, bountyTallyDeal({ hunt: kills, champions: this.champions, victory: isVictory ? 1 : 0 }, tier));
     }
     let stars: RunSummary['stars'] = null;
     let openedTier: RunSummary['openedTier'] = null;

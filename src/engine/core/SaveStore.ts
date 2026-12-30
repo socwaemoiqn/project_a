@@ -15,7 +15,7 @@ import { BOSS_WARNING_IDS, DEFAULT_SETTINGS, SAVE_SLOTS, SETTING_RANGES, type Se
 import { DEFAULT_LOADOUT, SKILL_IDS, SLOTTED_SPECIAL_IDS, type SkillId, type SpecialLoadout } from '../../data/skills';
 import { DEFAULT_STAGE, MAX_STARS, STAGE_IDS, type StageId } from '../../data/stages';
 import type { StageTier, TierStars } from '../../data/tiers';
-import { BOUNTIES, BOUNTY_IDS, type BountyProgress } from '../../data/bounties';
+import { BOUNTY_IDS, bountyGoal, type BountyProgress } from '../../data/bounties';
 import { STORY_FLAGS, VILLAGE_TIMES, type StoryFlag } from '../../data/story';
 import { MILESTONE_IDS, type CollectibleId, type MilestoneId } from '../../data/unlocks';
 import { BODY_NODE_IDS, type BodyNodeId } from '../../data/bodyTree';
@@ -361,7 +361,7 @@ function readSave(data: Fields): SaveData {
     gear: readGear(data.gear),
     bodyNodes: fitBodyNodes(readIds(data.bodyNodes, BODY_NODE_IDS)),
     tally: readTally(data.tally),
-    bounties: readBounties(data.bounties),
+    bounties: readBounties(data.bounties, readBountyClaims(data.bountyClaims)),
     bountyClaims: readBountyClaims(data.bountyClaims),
     cleanPerilous: readIds(data.cleanPerilous, STAGE_IDS),
     bodyRefunded: data.bodyRefunded === true,
@@ -385,9 +385,9 @@ function readSave(data: Fields): SaveData {
   return { ...save, bodyNodes, bodyRefunded: save.bodyRefunded || bodyNodes.length < save.bodyNodes.length };
 }
 
-function readBounties(value: unknown): BountyProgress {
+function readBounties(value: unknown, claims: BountyProgress): BountyProgress {
   const fields = isFields(value) ? value : {};
-  return Object.fromEntries(BOUNTY_IDS.map((id) => [id, Math.floor(readNumber(fields[id], 0, 0, BOUNTIES[id].goal))])) as BountyProgress;
+  return Object.fromEntries(BOUNTY_IDS.map((id) => [id, Math.floor(readNumber(fields[id], 0, 0, bountyGoal(id, claims[id])))])) as BountyProgress;
 }
 
 function readBountyClaims(value: unknown): BountyProgress {

@@ -4,6 +4,12 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.181.0 - 2026-12-31 00:35 - Treo thưởng khó dần, Trainer gọn lại
+
+- [Cân bằng] Mỗi lần lĩnh, lệnh săn kế cần nhiều hơn và thưởng cao hơn. Từ lệnh thứ 4 chỉ tính bậc Khó, từ lệnh thứ 7 chỉ tính bậc Hiểm.
+- [Công cụ dev] Trainer chia ba trang, có nút cho từng cấp Trúc Cơ và cho bảng treo thưởng.
+- [Tài liệu] Lời nhắc vẽ tranh thẻ cho ba loại nhiệm vụ treo thưởng.
+
 ## 0.180.0 - 2026-12-31 00:26 - Bảng treo thưởng theo phong cách tiên hiệp
 
 - [Giao diện] Ba lệnh săn thành ba tấm bia treo có icon riêng, thanh tiến độ, phần thưởng và nhãn "Nhận ngay" khi xong.

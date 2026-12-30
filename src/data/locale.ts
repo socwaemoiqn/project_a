@@ -69,7 +69,7 @@ export interface Strings {
   /** Bảng treo thưởng. `tasks` chứa `{count}`. */
   bounties: {
     title: string; note: string; progress: string; reward: string; claim: string; unfinished: string;
-    ready: string; running: string; claimNow: string; reposted: string; claimed: string; repost: string;
+    ready: string; running: string; claimNow: string; reposted: string; claimed: string; repost: string; order: string; tierOnly: string;
     names: Record<'hunt' | 'champions' | 'victory', string>;
     tasks: Record<'hunt' | 'champions' | 'victory', string>;
   };
@@ -698,7 +698,8 @@ const vi: Strings = {
   bounties: {
     title: 'Bảng treo thưởng', note: 'Việc săn chỉ đếm ở các ải Chương 2.',
     ready: 'Sẵn sàng lĩnh thưởng', running: 'Đang tiến hành', claimNow: 'Nhận ngay', reposted: 'Đã treo thưởng mới!',
-    claimed: 'Đã lĩnh: {count} lần', repost: 'Sau khi lĩnh thưởng, lệnh săn mới sẽ tự động treo lại.',
+    claimed: 'Đã lĩnh: {count} lần', repost: 'Sau khi lĩnh thưởng, lệnh săn mới sẽ tự động treo lại, cần nhiều hơn và thưởng cao hơn.',
+    order: 'Lệnh thứ {count}', tierOnly: 'chỉ tính bậc {tier} trở lên',
     progress: 'Tiến độ', reward: 'Thưởng {count} Linh Thạch', claim: 'Lĩnh thưởng', unfinished: 'Chưa đủ để lĩnh',
     names: { hunt: 'Diệt yêu', champions: 'Trảm tinh anh', victory: 'Trấn một phương' },
     tasks: { hunt: 'Diệt {count} yêu ma ở các ải Chương 2.', champions: 'Hạ {count} tinh anh ở các ải Chương 2.', victory: 'Thắng {count} trận ở các ải Chương 2.' },
@@ -1473,7 +1474,8 @@ const en: Strings = {
   bounties: {
     title: 'Bounty Board', note: 'Hunts only count in Chapter 2 stages.',
     ready: 'Ready to claim', running: 'In progress', claimNow: 'Claim now', reposted: 'New bounty posted!',
-    claimed: 'Claimed {count} times', repost: 'After you claim, a new hunt order is posted automatically.',
+    claimed: 'Claimed {count} times', repost: 'After you claim, a harder hunt order with a bigger reward is posted.',
+    order: 'Order {count}', tierOnly: '{tier} or higher only',
     progress: 'Progress', reward: 'Reward: {count} Spirit Stones', claim: 'Claim reward', unfinished: 'Not yet complete',
     names: { hunt: 'Cull the demons', champions: 'Slay the champions', victory: 'Hold the region' },
     tasks: { hunt: 'Slay {count} demons in Chapter 2 stages.', champions: 'Defeat {count} champions in Chapter 2 stages.', victory: 'Win {count} battles in Chapter 2 stages.' },
