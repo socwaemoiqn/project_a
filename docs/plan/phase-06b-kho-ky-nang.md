@@ -115,7 +115,7 @@ Phải làm theo đúng thứ tự: Giáng Long Chưởng đang là chiêu mặc
 - [x] Chiêu có sẵn thay ở phím E là Nhất Kiếm Trảm, người dùng đồng ý ngày 2026-12-26.
 - [x] **Người dùng thêm ngày 2026-12-26:** đầu game ẩn hết chiêu đặc biệt hiện có, và làm chiêu mới hợp cốt truyện. Chỉ ẩn sau khi đã có chiêu mới, để phím E và R không bị trống. Chốt ngày 2026-12-27: giữ Nhất Kiếm Trảm, ẩn Bát Hoang Lục Hợp ở đợt 3, sau này mở bằng boss khác hoặc sự kiện.
 - [x] Đổi `tich_diet_chi` trong `SKILL_UNLOCKS` thành `champion:chu_vuong`. Làm cùng đợt 1 của Phase 9A. Phải có trước ngũ hành đợt 1, vì đợt đó thử hệ Thủy bằng Tịch Diệt Chỉ. Ô lưu đã có chiêu thì giữ.
-- [ ] Đưa Thanh Mộc Giao Long vào một ải thật, rồi đổi mốc của Giáng Long Chưởng và Định Thân Thuật từ `stage:trial` sang ải đó. Người dùng chốt làm sân mới. Kịch bản, sân và chỗ đứng của ải đã duyệt, ở [kich-ban-chuong-1.md](kich-ban-chuong-1.md).
+- [x] Đưa Thanh Mộc Giao Long vào một ải thật, rồi đổi mốc của Giáng Long Chưởng và Định Thân Thuật từ `stage:trial` sang ải đó. Người dùng chốt làm sân mới. Kịch bản, sân và chỗ đứng của ải đã duyệt, ở [kich-ban-chuong-1.md](kich-ban-chuong-1.md). Đã có ải Linh Mạch Cổ Đàm.
 - [x] Người dùng chốt danh sách các chiêu đầu game còn lại, ngày 2026-12-27.
 - [x] Làm chiêu có sẵn đầu tiên, đặt vào `DEFAULT_LOADOUT` thay Giáng Long Chưởng.
 - [x] Đổi `dragon` trong `SKILL_UNLOCKS` thành `stage:trial`. Ô lưu đã hạ rồng thì giữ chiêu, ô chưa hạ mà đang mang chiêu này thì phím E về chiêu mặc định mới.
@@ -166,7 +166,7 @@ Số là mức khởi điểm, chưa đo cân bằng.
 - [x] 0.157.1: chiêu Q cũng gọi Vạn Kiếm Giáng Thế (vẫn cách nhau ít nhất 5 giây); phân thân đứng xa gấp đôi để hai chiêu tách ra.
 - [x] 0.157.2: phân thân tự quay chém con gần nó nhất, vì đứng xa thì chém theo hướng người chơi hay hụt.
 - [x] 0.157.4: sửa theo review. Vạn Kiếm gọi lúc chiêu thật sự tung ra, kiếm lặp còn 50%; bỏ cặp mạnh Huyết Chú và Vạn Kiếm; Phệ Linh chặn mọi nguồn hồi máu, sát thương +35%; phân thân không ra ngoài sân; cháy độc của thẻ không kích hoạt thẻ khác.
-- [ ] Vẽ lại 10 icon bằng tranh (bản hiện tại là hình tạm), lời nhắc ở `.prompt/create-card-icons.md`.
+- [x] Vẽ lại 10 icon bằng tranh (bản hiện tại là hình tạm), lời nhắc ở `.prompt/create-card-icons.md`. Xong ở 0.157.3.
 - [ ] Người dùng chơi thử. Đo cân bằng khi người dùng xác nhận.
 
 ## Chiêu mới đề xuất

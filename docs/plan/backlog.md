@@ -22,7 +22,7 @@ Thứ tự dưới đây là đề xuất của Claude, xếp theo mức hay g�
 - [ ] **Độc Chu.** Đang là hình pixel. Ra ở Rừng gần thôn.
 - [ ] **Thạch Ma.** Đang là hình pixel. Ra ở Hậu sơn và ải Luyện tập.
 - [ ] **U Hồn Vương, Độc Chu Vương, Thạch Ma Vương.** Ba tinh anh đang mượn hình của con gốc rồi phóng to. Vẽ riêng như Huyết Lang Vương, tiện nhất là làm cùng lượt với con gốc.
-- [ ] **Hắc Bào và Bạch Bào.** Đang dùng bảng 4x4 cũ, ít khung hơn Phàm Nhân. Cần ba ảnh: chạy, đứng và chém, đỡ cùng trúng đòn và tung chiêu. Bạch Bào đang ẩn nên làm sau.
+- [x] **Hắc Bào và Bạch Bào.** Hình mới xong ở 0.131.0.
 - [ ] **Ô hình nhỏ trong bảng Chọn Ải.** Yêu Lang lông sẫm nằm trên nền tối nên khó thấy. Làm sáng nền của ô cho mọi quái.
 - [ ] **Dáng choáng của Yêu Lang và Huyết Lang Vương.** Đang dùng tạm dáng thu mình. Không gấp.
 
