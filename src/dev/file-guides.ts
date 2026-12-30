@@ -836,6 +836,16 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Hình dáng: .character-panel, .realm-world trong global.css.', 'Tranh nền: CHARACTER_SCREEN trong characterScreen.ts.', 'Thêm trang: thêm vào CharacterTab, một tab ở đây và chữ trong locale.ts.'],
     related: ['src/data/characterScreen.ts', 'src/components/CharacterSheet.tsx', 'src/components/RealmRoute.tsx', 'src/components/CultivationPanel.tsx', 'src/components/VillageHUD.tsx'],
   },
+  'scripts/build-dao-dai-art.mjs': {
+    summary: 'Vẽ tranh nền của đạo đài (biển khí, trăng, núi, mặt nước) bằng SVG rồi lưu thành webp.',
+    tweaks: ['Màu, số sao, vị trí đảo đá: ngay trong file. Sửa xong chạy node scripts/build-dao-dai-art.mjs.'],
+    related: ['src/components/FoundationDais.tsx'],
+  },
+  'src/components/FoundationDais.tsx': {
+    summary: 'Tranh của trang Tu luyện sau khi đột phá Trúc Cơ: đạo đài chín tầng, mỗi bậc tu đắp thêm một tầng, kèm nhân vật, trận văn và linh khí.',
+    tweaks: ['Hình dáng và nhịp chuyển động: các class .dao- trong global.css.', 'Tranh nền: scripts/build-dao-dai-art.mjs. Tầng đài: scripts/blender/dao_dai.py.'],
+    related: ['src/components/CharacterDialog.tsx', 'src/components/FoundationPanel.tsx', 'src/data/foundation.ts'],
+  },
   'src/components/FoundationPanel.tsx': {
     summary: 'Khung bên phải của trang Tu luyện khi đã Trúc Cơ: phẩm, kì và tầng, chỉ số bậc tu cộng, chín bậc kèm giá và nút Tu luyện.',
     tweaks: ['Mức tăng và giá: FOUNDATION_TRAINING trong foundation.ts.', 'Chữ: foundation trong locale.ts.'],

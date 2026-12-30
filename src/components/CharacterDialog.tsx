@@ -31,6 +31,7 @@ import { Tabs } from './Tabs';
 import { TitleSpiritMotes } from './TitleAssets';
 import { useBreakthrough } from './useBreakthrough';
 
+import { FoundationDais } from './FoundationDais';
 import { FoundationPanel } from './FoundationPanel';
 import { foundationLabel } from './FoundationStats';
 import type { FoundationGrade } from '../data/foundation';
@@ -162,10 +163,14 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
       <div ref={body} id={PANEL_ID} className="stage-body character-panel" role="tabpanel" data-tab={tab} data-path={tab === 'cultivation' ? path : undefined} tabIndex={-1} onKeyDown={steer}>
         <div className="world-map" onPointerMove={(event) => shiftWithPointer(layers.current, event)}>
           <div ref={layers} className="world-layers">
-            <div className="realm-world">
-              <img src={CHARACTER_SCREEN.art} alt="" draggable={false} />
-              {tab === 'cultivation' && path === 'realm' && cultivation && <RealmRoute strings={strings} state={cultivation} shown={shown} raise={raise} sheet={character.spriteSheet} onShow={pick} />}
-            </div>
+            {tab === 'cultivation' && path === 'realm' && save?.foundation
+              ? <FoundationDais strings={strings} grade={save.foundation} step={save.foundationStep} sheet={character.spriteSheet} />
+              : (
+                <div className="realm-world">
+                  <img src={CHARACTER_SCREEN.art} alt="" draggable={false} />
+                  {tab === 'cultivation' && path === 'realm' && cultivation && !save?.foundation && <RealmRoute strings={strings} state={cultivation} shown={shown} raise={raise} sheet={character.spriteSheet} onShow={pick} />}
+                </div>
+              )}
           </div>
           <div className="character-shade" aria-hidden="true" />
           <div className="world-mist" aria-hidden="true"><i /><i /></div>

@@ -68,7 +68,7 @@ export interface Strings {
   /** Trận Tâm ma. `noteRecorded` dùng khi trận đi từ cảnh độ kiếp, `best` là nhãn của phẩm cao nhất đã đạt. */
   foundation: {
     /** Tên bậc tu Trúc Cơ và chữ của `FoundationPanel`. */
-    step: string; stepsTitle: string; stepsBonus: string; stepsNone: string; stepsNext: string; stepsDone: string;
+    step: string; stepsTitle: string; stepsBonus: string; stepsNone: string; core: string; stepsNext: string; stepsDone: string;
     realm: string; seclusion: string; riteTab: string; breakTab: string;
     /** `{grade}` là tên phẩm. */
     name: string;
@@ -684,7 +684,7 @@ const vi: Strings = {
   usePortal: 'Chọn Ải',
   usePearl: 'Tu luyện',
   foundation: {
-    step: '{phase} tầng {layer}', stepsTitle: 'Tu luyện Trúc Cơ', stepsBonus: 'Đang được cộng', stepsNone: 'Chưa tu bậc nào.', stepsNext: 'Bậc kế cộng thêm', stepsDone: 'Đã viên mãn Trúc Cơ',
+    step: '{phase} tầng {layer}', stepsTitle: 'Tu luyện Trúc Cơ', stepsBonus: 'Đang được cộng', core: 'Kết Đan', stepsNone: 'Chưa tu bậc nào.', stepsNext: 'Bậc kế cộng thêm', stepsDone: 'Đã viên mãn Trúc Cơ',
     realm: 'Trúc Cơ', seclusion: 'Bế quan', riteTab: 'Độ kiếp', breakTab: 'Đột phá', name: 'Trúc Cơ {grade}',
     titles: { pham: '', nhan: 'Nhân Đạo Chân Tu', dia: 'Địa Đạo Chân Nhân', thien: 'Thiên Đạo Chi Tử' }, noTitle: 'Không có danh hiệu',
     stats: { damage: 'Sát thương', maxHp: 'Máu tối đa', spirit: 'Hồi linh lực', moveSpeed: 'Tốc độ chạy', cooldown: 'Thời gian hồi', recovery: 'Giải bất lợi', rerolls: 'Lượt đổi thẻ', critChance: 'Tỉ lệ chí mạng', finalAmp: 'Khuếch đại cuối', dodge: 'Né tránh', finalReduce: 'Thu nhỏ cuối' },
@@ -1448,7 +1448,7 @@ const en: Strings = {
   usePortal: 'Choose stage',
   usePearl: 'Cultivate',
   foundation: {
-    step: '{phase} layer {layer}', stepsTitle: 'Foundation cultivation', stepsBonus: 'Current bonus', stepsNone: 'No step taken yet.', stepsNext: 'Next step adds', stepsDone: 'Foundation complete',
+    step: '{phase} layer {layer}', stepsTitle: 'Foundation cultivation', stepsBonus: 'Current bonus', core: 'Golden Core', stepsNone: 'No step taken yet.', stepsNext: 'Next step adds', stepsDone: 'Foundation complete',
     realm: 'Foundation', seclusion: 'Seclusion', riteTab: 'Tribulation', breakTab: 'Breakthrough', name: '{grade} Foundation',
     titles: { pham: '', nhan: 'True Cultivator of Man', dia: 'True Master of Earth', thien: 'Child of Heaven' }, noTitle: 'No title',
     stats: { damage: 'Damage', maxHp: 'Max HP', spirit: 'Spirit regen', moveSpeed: 'Move speed', cooldown: 'Cooldown', recovery: 'Ailment recovery', rerolls: 'Card rerolls', critChance: 'Crit chance', finalAmp: 'Final damage', dodge: 'Dodge', finalReduce: 'Final reduction' },

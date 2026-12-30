@@ -4021,7 +4021,7 @@ dialog.dialog[data-full] {
   height: 280px;
   margin: -140px;
   background: url('./bagua.svg') center / contain no-repeat;
-  opacity: 0.13;
+  opacity: 0.075;
 }
 
 .breakthrough-sheen {
@@ -9556,3 +9556,256 @@ li.battle-slot:not([data-skill]) {
 
 /* Kháng, điểm yếu và né tránh của quái ở bảng Chọn Ải. */
 .stage-traits p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 2px 0; font-size: 13px; }
+
+/* Đạo đài: trang Tu luyện sau khi đột phá Trúc Cơ (FoundationDais.tsx). `--free` là phần màn hình bên trái khung thông tin. */
+.dao-dai {
+  --free: calc(100vw - var(--panel));
+  --stage: min(80vh, calc(var(--free) * 0.74));
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.dao-sky {
+  position: absolute;
+  inset: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+  object-fit: cover;
+}
+
+/* Ba lớp cùng một khung 9:8, đặt giữa phần trống, chân sát đáy. */
+.dao-stage,
+.dao-phases,
+.dao-core {
+  position: absolute;
+  bottom: 1vh;
+  left: calc((var(--free) - var(--stage) * 1.125) / 2);
+  width: calc(var(--stage) * 1.125);
+  height: var(--stage);
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+}
+
+.dao-float {
+  position: absolute;
+  inset: 0;
+  animation: dao-float 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+.dao-tier {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: dao-rise 0.9s var(--glide) backwards;
+  animation-delay: calc(var(--i) * 70ms);
+}
+
+.dao-tier[data-state='built'] {
+  filter: drop-shadow(0 0 9px color-mix(in srgb, var(--grade) 60%, transparent));
+}
+
+.dao-tier[data-state='locked'] {
+  opacity: 0.075;
+  filter: grayscale(1) brightness(1.8);
+}
+
+.dao-tier[data-state='next'] {
+  filter: sepia(1) saturate(2.2) brightness(1.5);
+  animation: dao-next 2.4s ease-in-out infinite;
+}
+
+.dao-tier[data-fresh] {
+  animation: dao-drop 1s cubic-bezier(0.2, 0.9, 0.25, 1.15) backwards;
+}
+
+.dao-halo {
+  position: absolute;
+  inset: 8% 14% 6%;
+  background: radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--grade) 42%, transparent), transparent 68%);
+  animation: dao-breathe 5s ease-in-out infinite;
+}
+
+/* Vòng trận văn dưới chân đài: lớp ngoài ép dẹt, lớp trong quay. */
+.dao-ring {
+  position: absolute;
+  top: 69%;
+  left: 50%;
+  width: 104%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) scaleY(0.39);
+}
+
+.dao-ring[data-outer] {
+  width: 128%;
+  opacity: 0.55;
+}
+
+.dao-ring i {
+  position: absolute;
+  inset: 0;
+  border: 2px dashed rgb(240 205 112 / 55%);
+  border-radius: 50%;
+  box-shadow: 0 0 24px rgb(127 224 200 / 35%), inset 0 0 40px rgb(127 224 200 / 22%);
+  animation: dao-spin 60s linear infinite;
+}
+
+.dao-ring[data-outer] i {
+  border: 3px dotted rgb(143 211 192 / 60%);
+  animation: dao-spin 90s linear infinite reverse;
+}
+
+.dao-self {
+  position: absolute;
+  left: 50%;
+  transition: top 0.9s var(--glide);
+}
+
+.dao-self > span {
+  position: absolute;
+  bottom: -26px;
+  left: -64px;
+  width: 128px;
+  height: 128px;
+  filter: drop-shadow(0 0 10px var(--grade)) drop-shadow(0 0 22px var(--jade));
+}
+
+.dao-motes {
+  position: absolute;
+  inset: 0;
+}
+
+.dao-motes i {
+  position: absolute;
+  bottom: 14%;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #eafff6;
+  box-shadow: 0 0 8px 2px var(--jade);
+  opacity: 0;
+  animation: dao-mote var(--time) var(--delay) ease-in infinite;
+}
+
+.dao-burst {
+  position: absolute;
+  left: 50%;
+}
+
+.dao-burst i,
+.dao-burst u {
+  position: absolute;
+  opacity: 0;
+}
+
+.dao-burst i {
+  width: calc(var(--stage) * 0.85);
+  aspect-ratio: 1 / 0.39;
+  border: 3px solid #ffe9a8;
+  border-radius: 50%;
+  box-shadow: 0 0 30px var(--grade), inset 0 0 30px var(--grade);
+  translate: -50% -50%;
+  animation: dao-ripple 1.2s 0.45s ease-out;
+}
+
+.dao-burst i + i {
+  animation-delay: 0.65s;
+}
+
+.dao-burst u {
+  bottom: 0;
+  width: 160px;
+  height: calc(var(--stage) * 0.75);
+  margin-left: -80px;
+  background: linear-gradient(to top, rgb(255 236 170 / 85%), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 45%, #000 55%, transparent);
+  transform-origin: bottom;
+  animation: dao-pillar 1.4s 0.35s ease-out;
+}
+
+.dao-phases {
+  list-style: none;
+}
+
+.dao-phases li {
+  position: absolute;
+  left: -1%;
+  translate: 0 -50%;
+  padding: 3px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgb(8 26 28 / 78%);
+  color: var(--muted);
+  font-size: 15px;
+  white-space: nowrap;
+  animation: dao-slide 0.7s var(--glide) backwards;
+  animation-delay: calc(0.3s + var(--i) * 90ms);
+}
+
+.dao-phases li[data-reached] {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 12px rgb(240 199 99 / 40%);
+}
+
+/* Hư ảnh Kim Đan trên đỉnh: khoá, đủ chín tầng thì sáng hẳn. */
+.dao-core span {
+  position: absolute;
+  top: 9%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border: 2px dashed var(--accent);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(240 194 87 / 45%), rgb(10 32 36 / 80%) 70%);
+  box-shadow: 0 0 34px rgb(240 194 87 / 45%);
+  translate: -50% -50%;
+  animation: dao-breathe 3.6s ease-in-out infinite;
+}
+
+.dao-core svg {
+  width: 20px;
+  height: 20px;
+}
+
+.dao-core b {
+  position: absolute;
+  top: calc(9% + 36px);
+  left: 50%;
+  translate: -50% 0;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.dao-dai[data-done] .dao-core span {
+  border-style: solid;
+  background: radial-gradient(circle, #fff6cf, #f0c257 45%, rgb(240 194 87 / 20%) 75%);
+  box-shadow: 0 0 60px 14px rgb(240 194 87 / 70%);
+}
+
+@keyframes dao-float { 50% { transform: translateY(-9px); } }
+@keyframes dao-spin { to { transform: rotate(360deg); } }
+@keyframes dao-rise { from { opacity: 0; transform: translateY(7%); } }
+@keyframes dao-next { 0%, 100% { opacity: 0.16; } 50% { opacity: 0.5; } }
+@keyframes dao-drop { 0% { opacity: 0; transform: translateY(-20%) scale(1.14); } 40% { opacity: 1; } }
+@keyframes dao-breathe { 50% { opacity: 0.55; scale: 1.06; } }
+@keyframes dao-mote { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: 0.9; } 100% { opacity: 0; transform: translateY(calc(var(--stage) * -0.55)); } }
+@keyframes dao-ripple { 0% { opacity: 1; scale: 0.35; } 100% { opacity: 0; scale: 1.45; } }
+@keyframes dao-pillar { 0% { opacity: 0; transform: scaleY(0.1); } 30% { opacity: 1; transform: scaleY(1); } 100% { opacity: 0; transform: scaleY(1.1) scaleX(0.3); } }
+@keyframes dao-slide { from { opacity: 0; transform: translateX(-20px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .dao-dai * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .dao-tier[data-state='next'] { opacity: 0.4; }
+  .dao-motes, .dao-burst { display: none; }
+}
