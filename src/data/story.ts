@@ -121,15 +121,23 @@ export const PEARL = {
 } as const;
 
 /**
- * Đài bế quan cạnh viên châu: đài đá khắc trận đồ, giữa có bồ đoàn. Hình vẽ bằng code ở `SeclusionAltar`. Lại gần thì mở bảng Độ kiếp.
+ * Động phủ bế quan ở phía tây thôn. Vách đá, cửa động, hồ sen và bệ đá dựng trong scripts/blender/village.py (CAVE), va chạm ở pillars
+ * và buildings của thon_que, nên đổi chỗ thì sửa cả ba. Trận tụ linh, thác nước, vân nước và bọt vẽ bằng code ở `SeclusionAltar`.
  */
 export const SECLUSION = {
-  position: { x: -10.8, z: -9 },
-  /** Bán kính đài. */
-  radius: 1.4,
+  /** Tâm bệ tụ linh, chỗ có bồ đoàn. */
+  position: { x: -21.5, z: 0.4 },
+  /** Bán kính bệ. */
+  radius: 2.25,
   /** Trong tầm này thì mở được bảng Độ kiếp. */
-  talkRange: 1.8,
-  color: 0x8ff0c8, glow: 0.55, spin: 0.12,
+  talkRange: 2.4,
+  color: 0x6fffd8, glow: 0.7, spin: 0.12,
+  /** Hai thác nước hai bên cửa động: lệch tâm bao nhiêu theo x, đỉnh cao bao nhiêu, rộng bao nhiêu, và chảy nhanh chậm. */
+  falls: { offset: 4.1, height: [3.0, 2.6], width: 1.25, z: -1.7, speed: 0.9 },
+  /** Hai hồ sen: tâm lệch so với bệ, nửa bề ngang và nửa bề sâu. */
+  ponds: { offset: 4.3, z: -1, rx: 1.45, rz: 1.05, caustics: 0.16, foam: 0.45 },
+  /** Vòng phù văn trên cửa động. */
+  seal: { height: 1.9, z: -2.6, radius: 0.75 },
 } as const;
 
 /** Gian Thương Các bên mép sân giữa thôn, bán Trúc Cơ Đan. Hình vẽ bằng code ở `MarketStall`. */

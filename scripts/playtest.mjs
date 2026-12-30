@@ -179,7 +179,7 @@ const enterDuel = async (page) => {
   await page.evaluate(() => {
     engine.saves.transact(0, { apply: (draft) => { draft.cultivation = 26; draft.perksSeen = ['reroll', 'startCard', 'magnet']; } });
     engine.run.emitSave();
-    engine.player.position.set(-10.8, 0, -9);
+    engine.player.position.set(-21.5, 0, 0.4);
   });
   await page.waitForSelector('.village-talk');
   await page.keyboard.press('f');
@@ -190,7 +190,7 @@ const enterDuel = async (page) => {
 
 test('độ kiếp: chưa đủ tầng thì không được, đủ tầng thì sét rồi vào trận, lần sau bỏ qua được, thắng thì lưu phẩm cao nhất', async (page) => {
   await enterVillage(page);
-  await page.evaluate(() => engine.player.position.set(-10.8, 0, -9));
+  await page.evaluate(() => engine.player.position.set(-21.5, 0, 0.4));
   await page.waitForSelector('.village-talk');
   await page.keyboard.press('f');
   assert.equal(await page.getByRole('button', { name: 'Chưa đủ cảnh giới' }).isDisabled(), true);
@@ -216,7 +216,7 @@ test('độ kiếp: chưa đủ tầng thì không được, đủ tầng thì s
   await page.waitForTimeout(600);
   await page.getByRole('button', { name: 'Về thôn' }).click();
   await page.waitForFunction(() => engine.run.phase === 'VILLAGE');
-  await page.evaluate(() => engine.player.position.set(-10.8, 0, -9));
+  await page.evaluate(() => engine.player.position.set(-21.5, 0, 0.4));
   await page.waitForSelector('.village-talk');
   await page.keyboard.press('f');
   await page.getByRole('button', { name: 'Độ kiếp', exact: true }).click();
@@ -335,7 +335,7 @@ test('đột phá: đủ điều kiện thì trừ đúng một gốc và một 
     return { foundation: save.foundation, herbs: save.herbs, pills: save.foundationPills };
   });
   const breakThrough = async (notices = 0) => {
-    await page.evaluate(() => engine.player.position.set(-10.8, 0, -9));
+    await page.evaluate(() => engine.player.position.set(-21.5, 0, 0.4));
     await page.waitForSelector('.village-talk');
     await page.keyboard.press('f');
     await page.getByRole('button', { name: 'Đột phá', exact: true }).click();
