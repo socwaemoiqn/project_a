@@ -1,5 +1,5 @@
 /**
- * @file Cửa giao dịch: hàm duy nhất được thêm hoặc bớt tiền và đồ (linh dược, Trúc Cơ Đan) trong bản lưu. Kiểm tra trước, áp dụng cả gói vào một bản nháp.
+ * @file Cửa giao dịch: hàm duy nhất được thêm hoặc bớt tiền và đồ (linh dược, Trúc Cơ Đan; trang bị đổi qua `apply`, luật ở Gear.ts) trong bản lưu. Kiểm tra trước, áp dụng cả gói vào một bản nháp.
  * Chỉ có hàm thuần. `SaveStore.transact` đọc bản lưu, gọi `settle`, rồi ghi đúng một lần. Thưởng cuối ván, tu luyện, ghép linh dược và Thương Các đi qua đây.
  */
 import { HERB_GRADES, type Herbs } from '../../data/herbs';

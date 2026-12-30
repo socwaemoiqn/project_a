@@ -2,6 +2,7 @@
  * @file Toàn bộ chữ hiển thị trên UI, bằng tiếng Việt (mặc định) và tiếng Anh.
  * Các component trong src/components/ đọc chữ từ đây. Thêm chữ mới thì khai báo trong `Strings` rồi viết đủ cả hai ngôn ngữ. Bảng phím ở `controlList`, bảng nút tay cầm ở `padList`.
  */
+import type { GearGrade, GearId, GearSetId, GearSlot } from './gear';
 import type { HerbGrade } from './herbs';
 import type { BoonId, BoonTier } from './boons';
 import type { CameraSettingKey } from './cameraConfig';
@@ -91,11 +92,21 @@ export interface Strings {
     note: string; pill: string; pillText: string; pillHeld: string; pillDone: string; price: string; buy: string;
     tabs: Record<'all' | 'equipment' | 'herbs' | 'pills', string>; herbText: string;
     /** `{count}` là số gốc cần, `{name}` là tên cấp ghép ra. */
-    fuseInfo: string; equipmentSoon: string; shopText: string; coming: string;
+    fuseInfo: string; shopText: string; coming: string;
   };
   rite: {
     title: string; text: string; current: string; required: string; requiredValue: string; need: string; ready: string;
     notYet: string; start: string; running: string; skip: string;
+  };
+  /** Trang bị: tên ô, phẩm, bộ, tên riêng của từng món và chữ của Túi đồ. */
+  gear: {
+    origin: string; slots: Record<GearSlot, string>; grades: Record<GearGrade, string>; sets: Record<GearSetId, string>; names: Record<GearId, string>;
+    setLabel: string; equip: string; unequip: string; lock: string; unlock: string; sell: string; count: string; empty: string;
+    found: string; bagFull: string; swap: string; sold: string; autoFused: string; waiting: string; nearFull: string;
+    filter: string; all: string; sortLabel: string; sorts: Record<'grade' | 'power' | 'newest' | 'slot' | 'set', string>; noneOfGrade: string;
+    tab: string; bare: string; totals: string; noTotals: string; capped: string; rolled: string; points: string; setProgress: string; setBonus: Record<GearSetId, readonly [two: string, four: string]>; noneForSlot: string;
+    fuse: string; fuseAsk: string; fuseYes: string; fuseNo: string;
+    power: string; advised: string; ratings: Record<'easy' | 'fit' | 'hard', string>; yours: string; drops: string; dropsBoss: string; dropsFinale: string;
   };
   /** Bảng thông tin nhân vật, phím C ở thôn. */
   characterInfo: string;
@@ -598,6 +609,7 @@ export interface Strings {
   reflect: string;
   /** Nguồn sát thương từ vật trên sân: thùng dầu, nước dẫn điện, cây đổ. */
   environment: string;
+  gearBurst: string;
   /** Trang Cẩm Nang, chữ ở wikiText.ts. */
   wiki: WikiStrings;
 }
@@ -645,7 +657,7 @@ const vi: Strings = {
     price: 'Giá {count} Linh Thạch', buy: 'Mua',
     tabs: { all: 'Tất cả', equipment: 'Trang bị', herbs: 'Linh dược', pills: 'Đan' },
     herbText: 'Cỏ cây hút linh khí, là vật dẫn khi đột phá. Cấp càng cao càng hiếm.',
-    fuseInfo: '{count} gốc ghép thành 1 {name}', equipmentSoon: 'Trang bị chờ khai mở.',
+    fuseInfo: '{count} gốc ghép thành 1 {name}',
     shopText: 'Nơi bày đan dược và bảo vật, giao dịch bằng Linh Thạch.', coming: 'Chờ khai mở',
   },
   rite: {
@@ -656,6 +668,31 @@ const vi: Strings = {
   characterInfo: 'Nhân vật',
   stones: 'Linh Thạch',
   stonesTotal: 'Đang có',
+  gear: {
+    origin: 'Trang bị',
+    slots: { sword: 'Pháp kiếm', bracer: 'Hộ uyển', crown: 'Đạo quan', robe: 'Đạo bào', boots: 'Đạo hài', pendant: 'Ngọc bội' },
+    grades: { common: 'Phàm phẩm', spirit: 'Linh phẩm', earth: 'Địa phẩm', heaven: 'Thiên phẩm' },
+    sets: { fire: 'Liệt Hỏa', water: 'Huyền Thủy' },
+    names: {
+      fire_sword: 'Xích Diễm Kiếm', fire_bracer: 'Phần Thiên Hộ Uyển', fire_crown: 'Liệt Dương Quan',
+      fire_robe: 'Xích Diễm Đạo Bào', fire_boots: 'Hỏa Vân Hài', fire_pendant: 'Chu Tước Bội',
+      water_sword: 'Hàn Uyên Kiếm', water_bracer: 'Huyền Băng Hộ Uyển', water_crown: 'Ngưng Sương Quan',
+      water_robe: 'Hàn Uyên Đạo Bào', water_boots: 'Đạp Lãng Hài', water_pendant: 'Huyền Vũ Bội',
+    },
+    setLabel: 'Bộ {set}', equip: 'Mặc', unequip: 'Tháo', lock: 'Khoá', unlock: 'Mở khoá', sell: 'Bán +{price} Linh Thạch',
+    count: 'Túi trữ vật: {count}/{max} món', empty: 'Chưa có món nào. Boss và tinh anh sẽ rơi trang bị.',
+    found: 'Nhặt được', bagFull: 'Túi đã đầy {max} món. Đổi ngay được; rời bảng này thì món Phàm, Linh tự bán, Địa và Thiên được giữ chờ chỗ.', swap: 'Đổi lấy món trong túi…',
+    sold: 'Túi đầy: đã tự bán {count} món, +{stones} Linh Thạch', autoFused: 'Túi đầy: đã tự ghép {count} lần, tốn {cost} Linh Thạch', waiting: '{count} món Địa, Thiên đang chờ chỗ trong túi', nearFull: 'Túi gần đầy ({count}/{max}). Hãy bán hoặc ghép bớt.',
+    filter: 'Lọc theo phẩm', all: 'Tất cả', sortLabel: 'Sắp xếp', sorts: { grade: 'Phẩm cao', power: 'Lực chiến', newest: 'Mới nhận', slot: 'Theo ô', set: 'Theo bộ' }, noneOfGrade: 'Không có món {grade} trong túi.',
+    tab: 'Trang bị', bare: 'Còn trống', totals: 'Chỉ số từ trang bị', noTotals: 'Chưa mặc món nào.', capped: 'đã đạt trần', rolled: '{points}/{max} điểm', points: '{points} điểm',
+    setProgress: 'Kích hoạt bộ',
+    setBonus: {
+      fire: ['(2) Sát thương hệ Hỏa +6%', '(4) Quái đang cháy chết thì nổ lan'],
+      water: ['(2) Hồi linh lực +6%', '(4) Đỡ hoàn hảo đóng băng quái xung quanh'],
+    }, noneForSlot: 'Chưa có {slot} nào. Boss và tinh anh sẽ rơi.',
+    fuse: 'Ghép {have}/{count} · {cost} Linh Thạch', fuseAsk: 'Ghép ba món này với {cost} Linh Thạch thành một món {grade}? Ba món sẽ mất, dòng chỉ số bốc lại; khác bộ thì bộ bốc ngẫu nhiên.', fuseYes: 'Ghép', fuseNo: 'Thôi',
+    power: 'Lực chiến', advised: 'Sức so với ải', ratings: { easy: 'Dễ', fit: 'Vừa sức', hard: 'Khó' }, yours: 'bạn {power}', drops: 'Trang bị có thể rơi', dropsBoss: 'Boss rơi 1 món, tinh anh {chance}%. Trỏ vào để xem 12 món.', dropsFinale: 'Tinh anh cuối rơi 1 món, tinh anh khác {chance}%. Trỏ vào để xem 12 món.',
+  },
   cultivation: 'Tu luyện',
   realm: 'Ngưng Khí',
   realmStep: 'Tầng {layer} · {phase}',
@@ -763,7 +800,7 @@ const vi: Strings = {
     normalEffects: 'Độ khó gốc của ải.', effects: 'Quái và boss máu, sát thương ×{power} · tốc độ chạy +{speed}% · Linh Thạch trong trận ×{stones} · Thêm {champions} tinh anh', decimal: ',',
     locked: { normal: '', hard: 'Thắng ải ở bậc Thường để mở', perilous: 'Thắng ải ở bậc Khó để mở' },
     recordsNote: 'Kỷ lục và thưởng thắng lần đầu chỉ tính ở bậc Thường.', opened: 'Đã mở bậc {tier} của ải này',
-    wiki: 'Mỗi ải có ba bậc: Thường, Khó (quái máu và sát thương ×1,5, chạy nhanh hơn 5%, Linh Thạch ×1,25, thêm 1 tinh anh) và Hiểm (×2, chạy nhanh hơn 10%, Linh Thạch ×1,5, thêm 2 tinh anh). Thắng Thường thì mở Khó của ải đó, thắng Khó thì mở Hiểm. Mỗi bậc có ba sao riêng. Cốt truyện chỉ cần bậc Thường.',
+    wiki: 'Mỗi ải có ba bậc: Thường, Khó (quái máu và sát thương ×1,8, chạy nhanh hơn 5%, Linh Thạch ×1,25, thêm 1 tinh anh) và Hiểm (×2,5, chạy nhanh hơn 10%, Linh Thạch ×1,5, thêm 2 tinh anh). Thắng Thường thì mở Khó của ải đó, thắng Khó thì mở Hiểm. Mỗi bậc có ba sao riêng. Cốt truyện chỉ cần bậc Thường.',
   },
   loot: 'Chiến lợi phẩm', achievements: 'Thành tựu & Mở khóa', stonesHow: 'Dùng để tu luyện và mua đồ ở Thương Các.',
   pearl: {
@@ -1263,6 +1300,7 @@ const vi: Strings = {
   slash: 'Đòn chém',
   reflect: 'Phản đạn',
   environment: 'Môi trường',
+  gearBurst: 'Liệt Hỏa bộc phát',
   wiki: WIKI_VI,
 };
 
@@ -1309,7 +1347,7 @@ const en: Strings = {
     price: 'Costs {count} Spirit Stones', buy: 'Buy',
     tabs: { all: 'All', equipment: 'Equipment', herbs: 'Herbs', pills: 'Pills' },
     herbText: 'A plant steeped in spirit energy, used to guide a breakthrough. Higher grades are rarer.',
-    fuseInfo: '{count} of these fuse into 1 {name}', equipmentSoon: 'Equipment is not yet open.',
+    fuseInfo: '{count} of these fuse into 1 {name}',
     shopText: 'Pills and treasures, traded for Spirit Stones.', coming: 'Not yet open',
   },
   rite: {
@@ -1320,6 +1358,31 @@ const en: Strings = {
   characterInfo: 'Character',
   stones: 'Spirit Stones',
   stonesTotal: 'Total',
+  gear: {
+    origin: 'Equipment',
+    slots: { sword: 'Sword', bracer: 'Bracer', crown: 'Crown', robe: 'Robe', boots: 'Boots', pendant: 'Pendant' },
+    grades: { common: 'Common', spirit: 'Spirit', earth: 'Earth', heaven: 'Heaven' },
+    sets: { fire: 'Blazing Fire', water: 'Abyssal Water' },
+    names: {
+      fire_sword: 'Crimson Flame Sword', fire_bracer: 'Skyburn Bracer', fire_crown: 'Blazing Sun Crown',
+      fire_robe: 'Crimson Flame Robe', fire_boots: 'Fire Cloud Boots', fire_pendant: 'Vermilion Bird Pendant',
+      water_sword: 'Cold Abyss Sword', water_bracer: 'Black Ice Bracer', water_crown: 'Frostfall Crown',
+      water_robe: 'Cold Abyss Robe', water_boots: 'Wavetread Boots', water_pendant: 'Black Tortoise Pendant',
+    },
+    setLabel: '{set} set', equip: 'Equip', unequip: 'Unequip', lock: 'Lock', unlock: 'Unlock', sell: 'Sell +{price} Spirit Stones',
+    count: 'Storage bag: {count}/{max}', empty: 'Nothing yet. Bosses and champions drop equipment.',
+    found: 'Found', bagFull: 'The bag is full ({max}). Swap now; leaving this screen sells waiting Common and Spirit items, Earth and Heaven are kept.', swap: 'Swap with an item…',
+    sold: 'Bag full: sold {count} item(s), +{stones} Spirit Stones', autoFused: 'Bag full: fused {count} time(s) for {cost} Spirit Stones', waiting: '{count} Earth or Heaven item(s) waiting for room', nearFull: 'Bag almost full ({count}/{max}). Sell or fuse some.',
+    filter: 'Filter by grade', all: 'All', sortLabel: 'Sort', sorts: { grade: 'Grade', power: 'Power', newest: 'Newest', slot: 'Slot', set: 'Set' }, noneOfGrade: 'No {grade} items in the bag.',
+    tab: 'Equipment', bare: 'Empty', totals: 'From equipment', noTotals: 'Nothing equipped.', capped: 'at cap', rolled: '{points}/{max} pts', points: '{points} pts',
+    setProgress: 'Set bonuses',
+    setBonus: {
+      fire: ['(2) Fire damage +6%', '(4) Burning enemies explode on death'],
+      water: ['(2) Spirit regeneration +6%', '(4) Perfect block freezes nearby enemies'],
+    }, noneForSlot: 'No {slot} yet. Bosses and champions drop them.',
+    fuse: 'Fuse {have}/{count} · {cost} Spirit Stones', fuseAsk: 'Fuse these three with {cost} Spirit Stones into one {grade} item? All three are consumed and the lines are rerolled; with mixed sets the set is random.', fuseYes: 'Fuse', fuseNo: 'Cancel',
+    power: 'Power', advised: 'Your strength here', ratings: { easy: 'Easy', fit: 'Fair', hard: 'Tough' }, yours: 'you {power}', drops: 'Possible equipment', dropsBoss: 'The boss drops 1 item, champions {chance}%. Hover to see all 12.', dropsFinale: 'The final champion drops 1 item, others {chance}%. Hover to see all 12.',
+  },
   cultivation: 'Cultivation',
   realm: 'Qi Condensation',
   realmStep: 'Layer {layer} · {phase}',
@@ -1427,7 +1490,7 @@ const en: Strings = {
     normalEffects: 'The stage as designed.', effects: 'Demon and boss HP and damage ×{power} · move speed +{speed}% · Spirit Stones from battle ×{stones} · {champions} extra champion(s)', decimal: '.',
     locked: { normal: '', hard: 'Win the stage on Normal to open', perilous: 'Win the stage on Hard to open' },
     recordsNote: 'Records and first-win rewards count on Normal only.', opened: '{tier} is now open for this stage',
-    wiki: 'Every stage has three tiers: Normal, Hard (demon HP and damage ×1.5, 5% faster, Spirit Stones ×1.25, 1 extra champion) and Perilous (×2, 10% faster, Spirit Stones ×1.5, 2 extra champions). Winning Normal opens Hard for that stage, winning Hard opens Perilous. Each tier has its own three stars. The story only needs Normal.',
+    wiki: 'Every stage has three tiers: Normal, Hard (demon HP and damage ×1.8, 5% faster, Spirit Stones ×1.25, 1 extra champion) and Perilous (×2.5, 10% faster, Spirit Stones ×1.5, 2 extra champions). Winning Normal opens Hard for that stage, winning Hard opens Perilous. Each tier has its own three stars. The story only needs Normal.',
   },
   loot: 'Loot', achievements: 'Achievements & Unlocks', stonesHow: 'Used to cultivate and to buy goods at the shop.',
   pearl: {
@@ -1927,6 +1990,7 @@ const en: Strings = {
   slash: 'Slash',
   reflect: 'Reflected shots',
   environment: 'Environment',
+  gearBurst: 'Blazing burst',
   wiki: WIKI_EN,
 };
 

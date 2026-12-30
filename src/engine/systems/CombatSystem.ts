@@ -69,6 +69,8 @@ export interface Blast {
   noAffliction?: boolean;
   /** Xem `IncomingHit.element`. */
   element?: DamageElement;
+  /** Xem `IncomingHit.isFixed`. */
+  isFixed?: boolean;
 }
 
 /** Một đòn quét quanh người chơi. */
@@ -244,13 +246,13 @@ export class CombatSystem implements GameSystem {
    * @param fallbackX hướng đẩy theo trục x cho con đứng thẳng hàng với tâm
    */
   blast(
-    { x, z, radius, damage, knockback, noAffliction, element }: Readonly<Blast>, color: number, source: DamageSource, style: ImpactStyle, fallbackX = 0,
+    { x, z, radius, damage, knockback, noAffliction, element, isFixed }: Readonly<Blast>, color: number, source: DamageSource, style: ImpactStyle, fallbackX = 0,
   ): void {
     const targets = this.openBuffer();
     this.findTargets(x, z, radius, targets);
     for (let i = 0; i < targets.length; i++) {
       const at = serpentOf(targets[i])?.contactAt(x, z) ?? targets[i].position;
-      const hit = { damage, knockback, noAffliction, element, directionX: at.x - x || fallbackX, directionZ: at.z - z };
+      const hit = { damage, knockback, noAffliction, element, isFixed, directionX: at.x - x || fallbackX, directionZ: at.z - z };
       this.hurt(targets[i], hit, color, source, styleOf(style, i));
     }
     this.depth--;
@@ -347,6 +349,8 @@ export class CombatSystem implements GameSystem {
 
   /** Hệ số sát thương theo hệ của dị tượng đang có. Đặt từ lúc vào ván, nên `reset` không xoá. */
   elementScale: Readonly<Partial<Record<DamageElement, number>>> = {};
+  /** Hệ số của mốc bộ trang bị, nhân thêm cùng `elementScale`. */
+  gearScale: Readonly<Partial<Record<DamageElement, number>>> = {};
 
   /**
    * Gây sát thương lên một mục tiêu, kèm số, tia lửa, tia văng và việc tính quái bị diệt.
@@ -368,7 +372,7 @@ export class CombatSystem implements GameSystem {
     const counter = isScaled && element ? counterOf(element, enemy.definition.elements) : 'none';
     let damage = isScaled ? hit.damage * this.damageTakenBy(enemy) * COUNTER_DAMAGE[counter] : hit.damage;
     // Dị tượng làm yếu hoặc mạnh một hệ. Cháy và độc lấy theo số này nên tự đổi theo.
-    if (isScaled && element) damage *= this.elementScale[element] ?? 1;
+    if (isScaled && element) damage *= (this.elementScale[element] ?? 1) * (this.gearScale[element] ?? 1);
     // Chí mạng và khuếch đại chỉ tính trên đòn gốc: cháy, độc và phản ứng đã lấy theo số này.
     let isCrit = false;
     if (isScaled && !hit.isLingering) {
@@ -404,7 +408,7 @@ export class CombatSystem implements GameSystem {
       if (isImmuneTo(element, enemy.definition)) continue;
       this.reactions.trigger(enemy, element, damage, source);
       // Đòn gốc không mang hệ này, nên hệ số của dị tượng phải nhân ở đây.
-      if (enemy.isAlive) this.afflict(enemy, element, damage * (this.elementScale[element] ?? 1), source);
+      if (enemy.isAlive) this.afflict(enemy, element, damage * (this.elementScale[element] ?? 1) * (this.gearScale[element] ?? 1), source);
     }
   }
 
@@ -578,6 +582,7 @@ export class CombatSystem implements GameSystem {
     }
     // Đỡ trúng: trận bát quái dội lại, hất văng và làm choáng cả đám đứng quanh.
     this.grace = HORDE_COMBAT.blockGrace;
+    if (result === 'PERFECT_BLOCK') this.context.events.emit('player:perfectBlock', null);
     const parry = result === 'PERFECT_BLOCK' ? HORDE_COMBAT.perfectParry : HORDE_COMBAT.parry;
     this.strike({
       reach: parry.radius * player.perks.parryScale,

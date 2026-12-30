@@ -39,6 +39,10 @@ import { enemySpriteTasks, registerEnemyArt } from '../entities/enemyArt';
 import { drawEnemyPortraits } from '../entities/enemyPortraits';
 import { EnemyRenderer } from '../entities/EnemyRenderer';
 import { ANOMALIES } from '../../data/anomalies';
+import { GEAR_GRADES, SET_BONUS, type SetTiers } from '../../data/gear';
+import { SetBonusSystem } from '../systems/SetBonusSystem';
+import { GRADE_COLORS } from '../../data/grades';
+import { equipDeal, lockDeal, sellDeal, unequipDeal } from '../systems/Gear';
 import { AnomalyMist } from './AnomalyMist';
 import { AfflictionSystem } from '../systems/AfflictionSystem';
 import { BaguaSystem } from '../systems/BaguaSystem';
@@ -204,6 +208,7 @@ export class SandboxEngine {
    * Mọi hệ thống gameplay, theo thứ tự chạy trong một frame. Thứ tự có ý nghĩa: `SpawnSystem` dựng lưới tìm hàng xóm
    * cho các hệ thống sau, và mọi đòn phải xong trước khi xét nhặt đồ. Hệ thống mới chỉ cần thêm vào đây.
    */
+  private readonly setBonus: SetBonusSystem;
   private readonly systems: readonly GameSystem[];
   private readonly frameContext: FrameContext;
   private readonly offscreen = new OffscreenTracker();
@@ -380,6 +385,7 @@ export class SandboxEngine {
     });
     this.items = new ItemSystem({ player, arena, pickups: this.pickups, vfx, numbers, events, dropScale: () => this.run.dropScale });
     this.combat = new CombatSystem({ level: () => upgrades.level, stats, player, enemies, grid, vfx, numbers, events, horde, environment: this.environment, onImmune: (_, element) => bus.emit('boss:immune', { element }), onElementWord: (enemy, word) => this.showElementWord(enemy, word) });
+    this.setBonus = new SetBonusSystem({ events, combat: this.combat, enemies, player, vfx });
     this.hazards = new HazardSystem({ player, combat: this.combat, vfx, numbers, shake, playSound: (name) => audio.play(name) });
     this.skills = new SkillSystem({
       player, arena, vfx,
@@ -564,7 +570,7 @@ export class SandboxEngine {
     });
     this.systems = [
       // Đứng đầu: về đầu ván thì điểm thẻ phải về 0 trước khi `SpawnSystem` chốt lại độ khó.
-      this.boons, this.barrier, this.spawner, this.duel, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.mimicArts, this.serpent, frenzy, this.tribulation, this.bullets, this.moveEffects, this.venomPools, this.bossSwords, trenches, this.combat, new AfflictionSystem(enemies, this.combat), this.actions, this.boonAttacks,
+      this.boons, this.barrier, this.spawner, this.duel, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.mimicArts, this.serpent, frenzy, this.tribulation, this.bullets, this.moveEffects, this.venomPools, this.bossSwords, trenches, this.combat, new AfflictionSystem(enemies, this.combat), this.setBonus, this.actions, this.boonAttacks,
       this.skills, this.fiveElements, this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.spells, this.cloneArts, this.environment, this.hazards, this.pickups, this.items, this.chests, this.encounters, this.pearl,
     ];
     this.mist = new AnomalyMist(player.position);
@@ -582,6 +588,15 @@ export class SandboxEngine {
         this.duel.isActive = this.spawner.isHeld = isDuel;
       },
       duelHits: () => this.duel.hitCount,
+      applyGearSets: (tiers) => this.applyGearSets(tiers),
+      showDrop: (grade, x, z) => {
+        const rank = GEAR_GRADES.indexOf(grade);
+        const color = new THREE.Color(GRADE_COLORS[rank]).getHex();
+        // Phẩm càng cao thì càng nhiều vòng và tia; Thiên rung cả màn.
+        for (let ring = 0; ring <= rank; ring++) this.vfx.shockwave(x, z, 1 + ring * 0.8, color);
+        this.vfx.sparkBurst(x, 0.8, z + 0.2, 0, 8 + rank * 10, color);
+        if (grade === 'heaven') this.view.shake(0.4);
+      },
       showAnomaly: (id) => {
         this.combat.elementScale = (id && ANOMALIES[id].elementDamage) || {};
         this.sky.setBloodMoon(id === 'bloodMoon' ? 1 : 0);
@@ -618,6 +633,7 @@ export class SandboxEngine {
     });
     this.testRoom = import.meta.env.DEV
       ? new TestRoom({
+        applyGearSets: (tiers) => this.applyGearSets(tiers),
         bus, events, player, enemies, arena, difficulty, upgrades,
         boons: this.boons,
         encounters: this.encounters,
@@ -704,6 +720,12 @@ export class SandboxEngine {
       bus.on('cmd:perks-seen', ({ ids }) => this.run.markPerksSeen(ids)),
       bus.on('cmd:herb-fuse', ({ grade }) => this.run.fuseHerb(grade)),
       bus.on('cmd:pill-buy', () => this.run.buyPill()),
+      bus.on('cmd:gear-equip', ({ uid }) => this.run.changeGear(() => equipDeal(uid))),
+      bus.on('cmd:gear-unequip', ({ slot }) => this.run.changeGear(() => unequipDeal(slot))),
+      bus.on('cmd:gear-lock', ({ uid }) => this.run.changeGear(() => lockDeal(uid))),
+      bus.on('cmd:gear-sell', ({ uid }) => this.run.changeGear((bag) => sellDeal(bag, uid))),
+      bus.on('cmd:gear-fuse', ({ uids }) => this.run.fuseGear(uids)),
+      bus.on('cmd:gear-swap', ({ take, sell }) => this.run.swapGear(take, sell)),
       bus.on('cmd:dialogue-end', () => this.story.endDialogue()),
       bus.on('cmd:load-retry', () => this.loading.retry()),
       bus.on('cmd:load-skip', () => this.loading.skip()),
@@ -820,6 +842,13 @@ export class SandboxEngine {
   /** Đăng ký một mục tiêu mà đòn của người chơi có thể trúng. Trả về hàm huỷ đăng ký. */
   addTarget(target: CombatTarget): () => void {
     return this.combat.addTarget(target);
+  }
+
+  /** Hiệu ứng, hệ số hệ Hỏa và hào quang của mốc bộ trang bị đang mặc. */
+  private applyGearSets(tiers: SetTiers): void {
+    this.setBonus.setTiers(tiers);
+    this.combat.gearScale = tiers.fire >= 2 ? { fire: 1 + SET_BONUS.fire.elementDamage } : {};
+    this.player.rig.setGearAura(tiers);
   }
 
   /** Dừng vòng lặp và giải phóng mọi listener, tài nguyên GPU và audio node. Gọi hai lần vẫn an toàn. */

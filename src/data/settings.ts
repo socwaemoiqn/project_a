@@ -2,6 +2,7 @@
  * @file Cài đặt của người chơi: kiểu, giá trị mặc định, các mức cảnh báo chiêu của boss, khoảng của các thanh trượt, bề ngang của HUD, và số ô lưu.
  * `SaveStore` lưu và kiểm tra, `SettingsDialog` cho chỉnh, `useSettings` đọc.
  */
+import type { GearFilterId, GearSort } from './gear';
 import type { GraphicsId } from './graphics';
 import { DEFAULT_LANG, type Lang } from './locale';
 import type { VillageTime } from './story';
@@ -16,6 +17,9 @@ export type BossWarningId = (typeof BOSS_WARNING_IDS)[number];
 /** Cài đặt của người chơi. Lưu riêng với tiến độ và dùng chung cho mọi ô lưu. */
 export interface Settings {
   lang: Lang;
+  /** Lọc và sắp danh sách trang bị; chỉnh ngay trên danh sách, không nằm ở màn hình Cài đặt. */
+  gearFilter: GearFilterId;
+  gearSort: GearSort;
   isMuted: boolean;
   /** Âm lượng tổng, 0..1. */
   volume: number;
@@ -73,6 +77,8 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   graphics: 'high',
   villageTime: 'night',
   bossWarning: 'full',
+  gearFilter: 'all',
+  gearSort: 'grade',
 };
 
 /** Bề ngang của `BattleBar` ở cỡ gốc, cộng chút lề (px). HUD không phóng to quá mức làm thanh này tràn màn hình. */

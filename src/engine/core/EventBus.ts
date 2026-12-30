@@ -4,6 +4,8 @@
  * Thiên Nghịch Châu đi qua `pearl:change` và `cmd:pearl`. Trainer thẻ gửi `cmd:trainer-boon` và `cmd:trainer-pact`.
  * Tay cầm báo qua `gamepad:press` và `gamepad:change`.
  */
+import type { GearSlot } from '../../data/gear';
+import type { GearDrop } from '../systems/Gear';
 import type { AnomalyId } from '../../data/anomalies';
 import type { PadDirection, PadUiButton } from '../../data/gamepad';
 import type { ChallengeId } from '../../data/challenges';
@@ -82,6 +84,10 @@ export interface SkillKit {
 export type PearlState = 'none' | 'ready' | 'offered' | 'used';
 
 export interface RunSummary {
+  /** Trang bị rơi trong ván, kể cả món không vừa túi. */
+  gear: readonly GearDrop[];
+  /** Túi đầy nên đã tự ghép lúc chốt ván. */
+  autoFuse: { fused: readonly GearDrop[]; cost: number };
   seconds: number;
   kills: number;
   level: number;
@@ -182,6 +188,10 @@ export interface EngineEvents {
   /** `slot` là ô đang dùng, đếm từ 0. Ô trống là null. `isPersistent` bằng false là trình duyệt không cho lưu. */
   'save:change': { slot: number; slots: readonly (SaveData | null)[]; isPersistent: boolean };
   'timescale:change': { value: number };
+  /** Vừa nhặt được một món trang bị. */
+  'gear:drop': { item: GearDrop };
+  /** Vừa dọn túi: món tự ghép ra và tiền ghép, số món chờ đã bán và tiền thu, số món Địa, Thiên còn chờ, số món trong túi nếu gần đầy (0 là chưa). */
+  'gear:bag': { fused: readonly GearDrop[]; cost: number; sold: number; stones: number; waiting: number; nearFull: number };
   'dummy:change': { isActive: boolean; isAttackEnabled: boolean };
   /** `wave` đếm từ 1; bằng 0 là chưa có đợt nào. */
   'horde:change': { isEnabled: boolean; wave: number };
@@ -388,6 +398,17 @@ export interface EngineEvents {
   'cmd:herb-fuse': { grade: HerbGrade };
   /** Mua một viên Trúc Cơ Đan ở Thương Các. Chỉ có tác dụng ở thôn. */
   'cmd:pill-buy': Record<string, never>;
+  /** Mặc, tháo, khoá, bán một món trang bị. Chỉ có tác dụng ở thôn. */
+  'cmd:gear-equip': { uid: number };
+  'cmd:gear-unequip': { slot: GearSlot };
+  'cmd:gear-lock': { uid: number };
+  'cmd:gear-sell': { uid: number };
+  /** Ghép ba món cùng ô cùng phẩm. */
+  'cmd:gear-fuse': { uids: readonly number[] };
+  /** Món vừa ghép ra. */
+  'gear:fused': { item: GearDrop };
+  /** Túi đầy ở bảng tổng kết: bán `sell` để lấy `take`. */
+  'cmd:gear-swap': { take: number; sell: number };
   /** Đoạn thoại đã nghe hết hoặc bị bỏ qua. */
   'cmd:dialogue-end': Record<string, never>;
   /** Tải lại những file vừa hỏng. */

@@ -165,6 +165,74 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Báo trước bao lâu, vòng rộng, sát thương: TRIBULATION.strike.', 'Bao lâu một loạt, mấy tia: TRIBULATION.ranks.'],
     related: ['src/engine/systems/TribulationSystem.ts', 'src/engine/systems/SkyStrikes.ts', 'src/data/upgrades.ts'],
   },
+  'scripts/check-gear.mjs': {
+    summary: 'Cộng món tốt nhất của sáu ô theo từng chỉ số và báo lỗi nếu vượt trần. Chạy bằng npm run check:gear.',
+    related: ['src/data/gear.ts'],
+  },
+  'src/engine/systems/Gear.ts': {
+    summary: 'Tạo món, bốc món rơi và bảo hiểm, chỉ số món đang mặc, các giao dịch mặc, tháo, khoá, bán, đổi món.',
+    related: ['src/data/gear.ts'],
+  },
+  'src/data/gear.ts': {
+    summary: 'Sáu ô, bốn phẩm, hai bộ, chỉ số mỗi ô, trần, tỉ lệ rơi, sức chứa túi và kiểu dữ liệu lưu.',
+    tweaks: ['Sửa chỉ số, sức mạnh phẩm hoặc trần thì chạy npm run check:gear.', 'Thêm món: thêm bộ vào GEAR_SETS rồi viết tên trong locale.ts.'],
+    related: ['src/engine/systems/Gear.ts'],
+  },
+  'src/components/GearBag.tsx': {
+    summary: 'Sáu ô đang mặc, lưới món trong túi và các nút mặc, tháo, khoá, bán.',
+    related: ['src/components/InventoryDialog.tsx'],
+  },
+  'src/components/GearDetail.tsx': {
+    summary: 'Tên, phẩm, ô, bộ, các dòng chỉ số và chênh lệch so với món đang mặc.',
+    related: ['src/components/InventoryDialog.tsx'],
+  },
+  'src/engine/systems/SetBonusSystem.ts': {
+    summary: 'Hiệu ứng mốc 4 món: quái cháy chết thì nổ lan, đỡ hoàn hảo đóng băng quái quanh người.',
+    related: ['src/data/gear.ts'],
+  },
+  'src/engine/entities/GearAura.ts': {
+    summary: 'Hào quang kích hoạt bộ quanh người chơi: vòng dưới chân và linh khí bay.',
+    related: ['src/data/footRings.ts'],
+  },
+  'src/data/power.ts': {
+    summary: 'Công thức lực chiến và mức đề xuất theo ải.',
+    tweaks: ['Đổi trọng số chỉ số phụ ở POWER_UTILITY.', 'Mức đề xuất của từng ải: advisedPower trong stages.ts.'],
+    related: ['src/components/GearSheet.tsx', 'src/components/StageDialog.tsx'],
+  },
+  'src/components/GearFilter.tsx': {
+    summary: 'Lọc theo phẩm và sắp xếp trang bị, kèm lực chiến khi mặc thử.',
+    tweaks: ['Thêm cách sắp ở GEAR_SORTS (src/data/gear.ts) và chữ ở locale.ts.'],
+    related: ['src/components/GearBag.tsx', 'src/components/GearSheet.tsx'],
+  },
+  'src/components/GearSetProgress.tsx': {
+    summary: 'Tiến độ kích hoạt một bộ trang bị: số món, kim cương và hai mốc.',
+    tweaks: ['Dáng ở .gear-sets trong global.css.'],
+    related: ['src/components/GearSheet.tsx', 'src/components/GearDetail.tsx'],
+  },
+  'src/components/StageGear.tsx': {
+    summary: 'Trang bị có thể rơi và tỉ lệ ở bảng Chọn Ải.',
+    related: ['src/data/gear.ts'],
+  },
+  'src/components/GearSheet.tsx': {
+    summary: 'Trang Trang bị của bảng Nhân vật: sáu ô quanh nhân vật, tổng chỉ số so với trần, tiến độ bộ và khung so sánh món.',
+    related: ['src/components/CharacterDialog.tsx'],
+  },
+  'src/components/GearStat.tsx': {
+    summary: 'Tên chỉ số kèm icon và màu riêng, dùng chung cho mọi chỗ hiện trang bị.',
+    related: ['src/styles/global.css'],
+  },
+  'src/components/GearIcon.tsx': {
+    summary: 'Hình tạm của sáu loại ô và khung theo phẩm.',
+    related: ['src/styles/global.css'],
+  },
+  'src/components/GearLoot.tsx': {
+    summary: 'Món nhận được và phần đổi món khi túi đầy.',
+    related: ['src/components/SummaryRewards.tsx'],
+  },
+  'src/components/GearNotice.tsx': {
+    summary: 'Báo ngắn khi nhặt được món hoặc khi túi đầy phải tự bán.',
+    related: ['src/App.tsx'],
+  },
   'src/data/items.ts': {
     summary: 'Vật phẩm hiếm rơi từ quái: Đan Dược hồi máu và Tụ Linh Phù hút hết Linh Khí.',
     tweaks: ['Tỉ lệ rơi và thời gian chờ giữa hai lần rơi: ITEMS.', 'Tác dụng và lượng máu hồi: trường effect trong ITEMS.', 'Tầm nhặt: ITEM_REACH.'],
@@ -227,7 +295,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Sân, vùng trên bản đồ và các loại quái của màn: arena, region và enemies trong STAGES.',
       'Cảnh boss xuất hiện dài bao lâu, camera tiến gần bao nhiêu: intro, introReturn, introZoom trong BOSS_FLOW.',
       'Bao lâu thì boss ra, cấp tối đa: durationMinutes và maxLevel trong STAGES.',
-      'Cả màn khó hơn, đông hơn, hoặc boss trâu hơn: power, budget, bossHp.',
+      'Cả màn khó hơn, đông hơn, hoặc boss trâu hơn: power, budget, bossHp.', 'Chỉ sát thương của cả màn hoặc của tinh anh: damage, championDamage.',
       'Màn chọn sẵn: DEFAULT_STAGE.',
       'Cảnh báo bao lâu, chạy chậm bao lâu khi kết thúc: BOSS_FLOW.',
       'Rào trận pháp rộng bao nhiêu, màu gì: BOSS_BARRIER.',

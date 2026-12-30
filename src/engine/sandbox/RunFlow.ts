@@ -16,6 +16,9 @@ import type { ChallengeId } from '../../data/challenges';
 import type { PactId } from '../../data/upgrades';
 import { CHEST_TIERS, rollChestTier } from '../../data/chests';
 import { STONES } from '../../data/economy';
+import { GEAR_BAG_SIZE, GEAR_BAG_WARN, GEAR_DROP, type GearBag, type GearGrade, type SetTiers } from '../../data/gear';
+import type { Enemy } from '../entities/Enemy';
+import { autoFuseUids, claimDeal, flushDeal, gearFuseDeal, gearModifiers, lootDeal, rollGear, setTiers, swapDeal, type GearDrop } from '../systems/Gear';
 import { HERBS, type HerbGrade } from '../../data/herbs';
 import { DEFAULT_LOADOUT, PRACTICE_SLOT_LEVELS, SKILL_IDS, SPECIAL_SLOT_LEVELS, type SkillId, type SpecialLoadout } from '../../data/skills';
 import { BOSS_FLOW, DEFAULT_STAGE, STAGES, STAR_HP, type StageId } from '../../data/stages';
@@ -60,6 +63,10 @@ export interface RunFlowContext {
   stats: StatSheet;
   /** Đưa mọi hệ thống gameplay về đầu ván. */
   resetSystems(): void;
+  /** Mốc bộ trang bị đang mặc, cho hiệu ứng và hào quang. */
+  applyGearSets(tiers: SetTiers): void;
+  /** Hiệu ứng tại chỗ một món trang bị vừa rơi. */
+  showDrop(grade: GearGrade, x: number, z: number): void;
   /** Đổi hình của sân theo dị tượng: trời đỏ hoặc màn sương. */
   showAnomaly(id: AnomalyId | null): void;
   /** Bật hoặc tắt luật của trận một đối một. Gọi trước `resetSystems`. */
@@ -155,6 +162,9 @@ export class RunFlow {
   private testLoadout: SpecialLoadout | null = null;
   /** Linh Thạch đã cộng trong ván này. */
   private earned = 0;
+  /** Trang bị rơi trong ván, ghi vào túi lúc chốt ván. */
+  private loot: GearDrop[] = [];
+  private pity = 0;
   private milestones: readonly MilestoneId[];
   private openedStages: readonly StageId[];
   private grantedSkills: readonly CollectibleId[];
@@ -189,11 +199,104 @@ export class RunFlow {
     // Trận boss dài, nên thẻ lẻ phải được dùng trước khi vào trận.
     context.events.on('boss:warned', () => { this.cardsRequested = context.upgrades.hasPending; });
     context.events.on('chest:collected', () => { this.waitingChests++; });
-    context.events.on('enemy:killed', ({ championId, definition }) => {
+    context.events.on('enemy:killed', (enemy) => {
+      const { championId, definition } = enemy;
       if (!this.isRunning) return;
+      this.dropGear(enemy);
       this.earned += STONES.perKill[definition.rank];
       if (championId) this.reach(`champion:${championId}`);
     });
+  }
+
+  /** Boss và tinh anh cuối chắc chắn rơi một món, tinh anh khác có tỉ lệ. Dùng Thiên Nghịch Châu thì giảm như linh dược. */
+  private dropGear({ definition, championId, isFinale, position }: Enemy): void {
+    const isBoss = definition.rank === 'boss' || isFinale;
+    if (!this.isCounted || (!isBoss && !championId)) return;
+    if (!isBoss && Math.random() >= GEAR_DROP.championChance) return;
+    if (this.hasUsedPearl && Math.random() >= PEARL.price.drops) return;
+    const { saves, bus, showDrop } = this.context;
+    const owned = new Set([...(saves.loadSlot(saves.activeSlot)?.gear.items ?? []), ...this.loot].map((item) => item.id));
+    const { drop, pity } = rollGear(this.currentTier, owned, this.pity, isBoss, Math.random);
+    this.pity = pity;
+    this.loot.push(drop);
+    showDrop(drop.grade, position.x, position.z);
+    bus.emit('gear:drop', { item: drop });
+  }
+
+  /** Mặc, tháo, khoá hoặc bán một món. Chỉ ở thôn. */
+  changeGear(deal: (bag: GearBag) => Deal): void {
+    if (this.currentPhase !== 'VILLAGE') return;
+    const { saves, audio } = this.context;
+    const bag = saves.loadSlot(saves.activeSlot)?.gear;
+    if (!bag || !saves.transact(saves.activeSlot, deal(bag)).isDone) return;
+    audio.play('gem');
+    // Vừa bán hay ghép thì có chỗ: món đang chờ tự vào túi.
+    for (const item of saves.loadSlot(saves.activeSlot)?.gear.overflow ?? []) saves.transact(saves.activeSlot, claimDeal(item.uid));
+    this.applyCultivation();
+    this.emitSave();
+  }
+
+  /** Ghép ba món ở thôn; món mới hiện bằng `gear:fused`. */
+  fuseGear(uids: readonly number[]): void {
+    const { saves, bus } = this.context;
+    let made = 0;
+    this.changeGear((bag) => {
+      made = bag.nextUid;
+      return gearFuseDeal(bag, uids, Math.random);
+    });
+    const item = saves.loadSlot(saves.activeSlot)?.gear.items.find((each) => each.uid === made);
+    if (item) bus.emit('gear:fused', { item });
+  }
+
+  /** Túi đầy ở bảng tổng kết: bán món `sell`, lấy món `take`. */
+  swapGear(take: number, sell: number): void {
+    if (this.isRunning) return;
+    const { saves, audio } = this.context;
+    const bag = saves.loadSlot(saves.activeSlot)?.gear;
+    if (!bag || !saves.transact(saves.activeSlot, swapDeal(bag, take, sell)).isDone) return;
+    audio.play('gem');
+    this.emitSave();
+  }
+
+  /**
+   * Xử lý món đang chờ vì túi đầy: cất vào chỗ trống, không còn chỗ thì tự ghép Phàm, Linh (trả giá ghép như thường).
+   * @returns món ghép ra và Linh Thạch đã tốn
+   */
+  private tidyBag(): { fused: GearDrop[]; cost: number } {
+    const { saves } = this.context;
+    const report = { fused: [] as GearDrop[], cost: 0 };
+    for (;;) {
+      const save = saves.loadSlot(saves.activeSlot);
+      if (this.isTesting || !save || save.gear.overflow.length === 0) return report;
+      const bag = save.gear;
+      if (bag.items.length < GEAR_BAG_SIZE) {
+        if (!saves.transact(saves.activeSlot, claimDeal(bag.overflow[0].uid)).isDone) return report;
+        continue;
+      }
+      const uids = autoFuseUids(bag, save.stones);
+      if (!uids) return report;
+      const deal = gearFuseDeal(bag, uids, Math.random);
+      if (!saves.transact(saves.activeSlot, deal).isDone) return report;
+      report.cost += deal.cost?.stones ?? 0;
+      const made = saves.loadSlot(saves.activeSlot)?.gear.items.find((item) => item.uid === bag.nextUid);
+      if (made) report.fused.push(made);
+    }
+  }
+
+  /** Rời bảng tổng kết hoặc vào thôn: dọn món chờ, bán Phàm, Linh còn dư, và báo. `warn` thì nhắc cả khi túi chỉ gần đầy. */
+  private settleBag(warn: boolean): void {
+    const { saves, bus } = this.context;
+    if (this.isTesting) return;
+    const { fused, cost } = this.tidyBag();
+    const bag = saves.loadSlot(saves.activeSlot)?.gear;
+    if (!bag) return;
+    const deal = flushDeal(bag);
+    const left = saves.transact(saves.activeSlot, deal).isDone ? saves.loadSlot(saves.activeSlot)!.gear : bag;
+    const sold = bag.overflow.length - left.overflow.length;
+    const isNearFull = warn && left.items.length >= GEAR_BAG_WARN;
+    if (fused.length === 0 && sold === 0 && !isNearFull) return;
+    bus.emit('gear:bag', { fused, cost, sold, stones: deal.gain?.stones ?? 0, waiting: left.overflow.length, nearFull: isNearFull ? left.items.length : 0 });
+    this.emitSave();
   }
 
   get phase(): FlowPhase {
@@ -416,7 +519,7 @@ export class RunFlow {
     this.applyAnomaly(null);
     this.setDueling(false);
     this.isInStory = true;
-    this.reset(this.context.player.preset.id);
+    this.reset(this.context.player.preset.id, true);
     const { x, z } = isFirstVisit ? VILLAGE.firstSpawn : VILLAGE.spawn;
     this.context.player.position.set(x, 0, z);
     this.setPhase('VILLAGE');
@@ -857,9 +960,13 @@ export class RunFlow {
     stats.set('cultivation', cultivationModifiers(describeCultivation(save?.cultivation ?? 0)));
     const grade = save?.foundation ?? null;
     stats.set('foundation', foundationModifiers(grade));
+    stats.set('gear', save ? gearModifiers(save.gear) : []);
+    this.context.applyGearSets(save ? setTiers(save.gear) : { fire: 0, water: 0 });
     player.rig.setAura(grade);
     upgrades.bonusRerolls = (grade ? FOUNDATION[grade].bonus.rerolls : 0) + perkValue('reroll', save?.cultivation ?? 0);
     player.refreshModifiers();
+    // Bảng Nhân vật và Chọn Ải đọc chỉ số, lực chiến từ sự kiện này: mặc hay tháo đồ mà không phát thì chúng giữ số cũ.
+    this.emitProgress();
   }
 
   /** Nhân vật, bộ đã chọn hoặc kho vừa đổi. Không gọi giữa ván, để bộ mang theo không đổi lúc đang chơi. */
@@ -916,7 +1023,7 @@ export class RunFlow {
   }
 
   /** Đưa mọi thứ về đầu ván. */
-  private reset(preset: PresetId): void {
+  private reset(preset: PresetId, warnBag = false): void {
     const { bus, player, combat, upgrades, resetSystems, hasDebugAdvantage } = this.context;
     this.result = this.summary = null;
     this.newlyUnlocked = [];
@@ -926,6 +1033,9 @@ export class RunFlow {
     this.dashes = 0;
     this.hits = 0;
     this.earned = 0;
+    this.settleBag(warnBag);
+    this.loot = [];
+    this.pity = this.context.saves.loadSlot(this.context.saves.activeSlot)?.gear.pity ?? 0;
     this.pendingVictory = false;
     if (this.isOfferingPearl) this.context.audio.setMusicDucked(false);
     // Trận Tâm ma, Luyện tập và Phòng thử không có châu; Phòng thử muốn thử thì gọi `grantPearl`.
@@ -980,6 +1090,10 @@ export class RunFlow {
     if (earned > 0 || herb) saves.transact(saves.activeSlot, { gain: { stones: earned, herbs: herb ? { [herb]: 1 } : undefined } });
     const firstClear = isFirstWin && isNormal ? STAGES[stage].firstClear ?? 0 : 0;
     if (firstClear > 0) saves.transact(saves.activeSlot, { gain: { stones: firstClear } });
+    const gear = this.isCounted ? this.loot : [];
+    if (gear.length > 0 || (this.isCounted && this.pity !== before?.gear.pity)) saves.transact(saves.activeSlot, lootDeal(gear, this.pity));
+    this.loot = [];
+    const autoFuse = this.tidyBag();
     let stars: RunSummary['stars'] = null;
     let openedTier: RunSummary['openedTier'] = null;
     if (isVictory && this.isCounted) {
@@ -1007,7 +1121,7 @@ export class RunFlow {
     this.emitSave();
     return {
       seconds, kills, level: upgrades.level, pacts: upgrades.pacts.length, damage: ledger.report(seconds), newRecords,
-      unlocked: this.newlyUnlocked, challenges: this.newChallenges, openedStages: this.newlyOpened, newSkillSlots: this.newSkillSlots, stones: { earned, total }, firstClear, stars, tier, openedTier, cultivation: save?.cultivation ?? 0, herb, isAssisted, tamMaBest, usedPearl,
+      gear, autoFuse, unlocked: this.newlyUnlocked, challenges: this.newChallenges, openedStages: this.newlyOpened, newSkillSlots: this.newSkillSlots, stones: { earned, total }, firstClear, stars, tier, openedTier, cultivation: save?.cultivation ?? 0, herb, isAssisted, tamMaBest, usedPearl,
       // Trận vừa thắng là trận làm châu thức tỉnh.
       pearlAwakened: !hadPearl && this.hasPearl,
     };

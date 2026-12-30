@@ -8,8 +8,16 @@ import { ENEMIES, type BossId, type EnemyId, type MinionId } from '../data/enemi
 import type { Strings } from '../data/locale';
 import { stagesIn } from '../data/regions';
 import { STAGE_IDS, STAGES, type StageId } from '../data/stages';
+import { ADVISED_TIER } from '../data/power';
+import type { StageTier } from '../data/tiers';
 import { SKILL_UNLOCKS, STAGE_UNLOCKS, type CollectibleId, type MilestoneId } from '../data/unlocks';
 import type { SaveData } from '../engine/core/SaveStore';
+
+/** Lực chiến đề xuất của ải theo bậc, làm tròn 50. Bậc Thường lấy từ số đo; Khó và Hiểm nhân `ADVISED_TIER`. */
+export function advisedPower(stage: StageId, tier: StageTier): number | undefined {
+  const base = STAGES[stage].advisedPower;
+  return base && Math.round((base * ADVISED_TIER[tier]) / 50) * 50;
+}
 
 /** Ải kế trong cùng chương, để chơi tiếp sau khi thắng. Null khi đây là ải cuối hoặc ải kế còn khoá. */
 export function nextStage(stage: StageId, open: readonly StageId[]): StageId | null {

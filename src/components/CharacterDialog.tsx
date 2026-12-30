@@ -1,5 +1,5 @@
 /**
- * @file Bảng Nhân vật kín màn hình ở thôn (phím C), bốn trang trên cùng một bức tranh: Chỉ số (`CharacterSheet`), Skin (`SkinWardrobe`), Thử thách (`ChallengeBoard`) và Tu luyện (`RealmRoute` với `CultivationPanel`).
+ * @file Bảng Nhân vật kín màn hình ở thôn (phím C), năm trang trên cùng một bức tranh: Chỉ số (`CharacterSheet`), Trang bị (`GearSheet`), Skin (`SkinWardrobe`), Thử thách (`ChallengeBoard`) và Tu luyện (`RealmRoute` với `CultivationPanel`).
  * Nâng bậc thì `useBreakthrough` báo cho cả trang, và `BreakthroughBanner` hiện biển ngang khi đột phá. Viên châu của Tư Đồ Nam mở thẳng trang Tu luyện. `VillageHUD` mở và đóng. Trang mới thì thêm vào `CharacterTab`. Cách bày theo mục "Màn hình lớn" của skill ui-style.
  */
 import { CHALLENGE_IDS, type ChallengeId } from '../data/challenges';
@@ -7,9 +7,11 @@ import { FILM_FLAGS, PEARL_FILM } from '../data/films';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { CHARACTER_PRESETS, DEFAULT_PRESET, type PresetId } from '../data/characterConfig';
 import { CHARACTER_SCREEN } from '../data/characterScreen';
+import { GEAR_SLOTS, type GearSlot } from '../data/gear';
 import type { Strings } from '../data/locale';
 import { isSkinOpen, SKIN_IDS } from '../data/skins';
 import { STAT_GROUPS, type StatId } from '../data/stats';
+import { setTiers } from '../engine/systems/Gear';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
 import { BreakthroughBanner } from './BreakthroughBanner';
@@ -17,6 +19,7 @@ import { ChallengeBoard, stepChallenge } from './ChallengeBoard';
 import { CharacterSheet } from './CharacterSheet';
 import { CultivationPanel } from './CultivationPanel';
 import { Dialog } from './Dialog';
+import { GearSheet } from './GearSheet';
 import { foundationRank, gradeProps } from './gradeProps';
 import { shiftWithPointer } from './parallax';
 import { RealmRoute } from './RealmRoute';
@@ -28,7 +31,7 @@ import { useBreakthrough } from './useBreakthrough';
 import { foundationLabel } from './FoundationStats';
 import type { FoundationGrade } from '../data/foundation';
 
-export type CharacterTab = 'stats' | 'skins' | 'challenges' | 'cultivation';
+export type CharacterTab = 'stats' | 'gear' | 'skins' | 'challenges' | 'cultivation';
 
 interface CharacterDialogProps {
   bus: EventBus;
@@ -52,6 +55,7 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
   const [stat, setStat] = useState<StatId>('damage');
   /** Tầng người chơi tự chọn xem. Null là theo tầng của bậc kế. */
   const [picked, setPicked] = useState<number | null>(null);
+  const [slot, setSlot] = useState<GearSlot>('sword');
   useEffect(() => bus.on('progress:change', setProgress, { replay: true }), [bus]);
   const [foundation, setFoundation] = useState<FoundationGrade | null>(null);
   const [granted, setGranted] = useState<readonly PresetId[]>([]);
@@ -112,6 +116,10 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
       const layer = ((shown - 1 + move + count) % count) + 1;
       pick(layer);
       focus(`[data-layer="${layer}"]`);
+    } else if (tab === 'gear') {
+      const id = GEAR_SLOTS[(GEAR_SLOTS.indexOf(slot) + (event.key === 'ArrowDown' || event.key === 'ArrowRight' ? 1 : -1) + GEAR_SLOTS.length) % GEAR_SLOTS.length];
+      setSlot(id);
+      focus(`[data-slot="${id}"]`);
     } else if (tab === 'challenges') {
       // Lưới hai cột: mũi tên ngang sang ô bên, mũi tên dọc nhảy một hàng.
       const id = stepChallenge(challenge, event.key);
@@ -132,7 +140,7 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
 
   const tabs = (
     <Tabs
-      tabs={[{ id: 'stats', label: strings.stats }, { id: 'skins', label: strings.skin.tab }, { id: 'challenges', label: strings.challenges.tab }, { id: 'cultivation', label: strings.cultivation }]}
+      tabs={[{ id: 'stats', label: strings.stats }, { id: 'gear', label: strings.gear.tab }, { id: 'skins', label: strings.skin.tab }, { id: 'challenges', label: strings.challenges.tab }, { id: 'cultivation', label: strings.cultivation }]}
       active={tab} label={strings.characterInfo} panelId={PANEL_ID} onChange={openTab}
     />
   );
@@ -155,7 +163,8 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
         </div>
         {tab === 'cultivation' && cultivation && <CultivationPanel strings={strings} state={cultivation} shown={shown} raise={raise} onRaise={cultivate} hasPearl={hasPearl} />}
         {tab === 'cultivation' && cultivation && <BreakthroughBanner strings={strings} raise={raise} steps={cultivation.steps} />}
-        {tab === 'stats' && progress && <CharacterSheet strings={strings} character={character} progress={progress} realm={realm} shown={stat} onShow={setStat} onCultivate={() => jumpTo('cultivation')} onChangeSkin={() => jumpTo('skins')} />}
+        {tab === 'stats' && progress && <CharacterSheet strings={strings} character={character} progress={progress} realm={realm} shown={stat} onShow={setStat} onCultivate={() => jumpTo('cultivation')} onChangeSkin={() => jumpTo('skins')} sets={save ? setTiers(save.gear) : undefined} />}
+        {tab === 'gear' && <GearSheet bus={bus} strings={strings} character={character} save={save} values={progress?.stats.values ?? null} shown={slot} onShow={setSlot} />}
         {tab === 'challenges' && <ChallengeBoard strings={strings} save={save} shown={challenge} onShow={setChallenge} />}
         {tab === 'skins' && <SkinWardrobe strings={strings} worn={preset} shown={skin} granted={granted} onShow={setViewed} onWear={wear} />}
       </div>
