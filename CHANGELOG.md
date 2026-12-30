@@ -4,6 +4,12 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.175.0 - 2026-12-30 21:05 - Sân Tâm Hải cho trận Tâm ma
+
+- [Tính năng] Trận Tâm ma có sân riêng: đài tròn đá đen khắc trận đồ giữa mặt nước, soi bóng cả hai (mức đồ hoạ Cao), mảnh đá và mảnh ký ức trôi quanh.
+- [Tính năng] Tâm ma còn nửa máu thì trời chuyển đỏ, đài nứt, sét đánh xa và viền đài vỡ chìm, vùng đi lại hẹp bớt.
+- [Cân bằng] Sân Tâm ma rộng hơn một chút lúc đầu và không còn dựng rào trận pháp.
+
 ## 0.173.0 - 2026-12-30 16:58 - Buff Thẻ Nghịch Thiên, thêm quái ải ngắn, thưởng cấp bậc Khó và Hiểm
 
 - [Cân bằng] Thẻ Nghịch Thiên mạnh hơn: Huyết Tế +40% sát thương, Phệ Linh +60%, Nghịch Mệnh +25%; hồi chiêu, tốc chạy, né và sống lại của các thẻ khác cũng chỉnh lại.

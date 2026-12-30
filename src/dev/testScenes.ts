@@ -182,7 +182,7 @@ export const TEST_SCENES = {
     },
   },
   'tam-ma': {
-    name: 'Tâm ma (bản thử)', hint: 'Trận một đối một với bóng đen của Vương Lâm, dùng skin và hai chiêu của ô lưu đang chọn.',
+    name: 'Tâm ma (bản thử)', hint: 'Trận một đối một với bóng đen của Vương Lâm trên sân Tâm Hải, dùng skin và hai chiêu của ô lưu đang chọn.',
     setup: { ...BASE, isDuel: true },
   },
   'quai-con': {
