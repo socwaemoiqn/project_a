@@ -925,6 +925,7 @@ body,
   grid-template-columns: repeat(3, 1fr);
   grid-auto-rows: 84px;
   align-content: start;
+  grid-auto-rows: max-content;
   gap: 8px;
   min-height: 360px;
   margin: 12px 0 0;
@@ -1759,6 +1760,7 @@ dialog.dialog[data-full] {
   display: grid;
   justify-items: center;
   align-content: start;
+  grid-auto-rows: max-content;
   min-height: 190px;
   padding: 0 10px;
   color: var(--text);
@@ -3008,6 +3010,25 @@ dialog.dialog[data-full] {
 .goods-grid > * {
   aspect-ratio: 1;
 }
+
+ /* Danh sách món cuộn trong khung của nó, phần trên đứng yên. Chừa sẵn chỗ cho thanh cuộn ở hai bên để lưới không xê khi nó hiện.
+   Khung lưới chiếm hết chỗ còn lại, nên đổi tab hay bộ lọc cũng không đẩy tiêu đề lên xuống. Đệm 8px để ô đang chọn không bị cắt góc. */
+.goods-main > .goods-grid {
+  flex: 1 1 0;
+  align-content: start;
+  grid-auto-rows: max-content;
+  width: min(792px, 100%);
+  min-height: 150px;
+  overflow: hidden auto;
+  padding: 8px;
+  scrollbar-gutter: stable both-edges;
+  scrollbar-color: rgb(201 165 82 / 50%) transparent;
+  scrollbar-width: thin;
+}
+
+/* Vùng ngoài chỉ cuộn khi cửa sổ quá thấp; khung bên phải cũng giữ chỗ thanh cuộn để chữ không xê ngang. */
+.goods-main { scrollbar-gutter: stable both-edges; }
+.goods-panel .stage-info, .gear-panel .stage-info { scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: rgb(201 165 82 / 50%) transparent; }
 
 .goods-empty {
   display: grid;
@@ -4392,6 +4413,7 @@ dialog.dialog[data-full] {
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: 'art' 'name' 'reward' 'state';
   align-content: start;
+  grid-auto-rows: max-content;
   justify-items: center;
   row-gap: 4px;
   text-align: center;
@@ -5093,6 +5115,7 @@ dialog.dialog[data-full] {
   display: grid;
   justify-items: center;
   align-content: start;
+  grid-auto-rows: max-content;
   gap: 2px;
   width: 164px;
   padding: 10px 8px 8px;
@@ -9264,7 +9287,7 @@ li.battle-slot:not([data-skill]) {
 .gear-panel .gear-lines > div { padding-block: 2px; }
 .gear-panel .gear-set-block { margin-top: 6px; padding-top: 4px; }
 .gear-panel .gear-set-block p { margin: 0; }
-.gear-choices { display: grid; grid-template-columns: repeat(auto-fill, 60px); gap: 8px; margin: 8px 0 10px; padding: 4px; }
+.gear-choices { display: grid; grid-template-columns: repeat(auto-fill, 60px); gap: 8px; margin: 8px 0 10px; padding: 6px; max-height: 142px; overflow: hidden auto; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: rgb(201 165 82 / 50%) transparent; flex: none; }
 .gear-choices > * { aspect-ratio: 1; }
 .gear-worn-mark { position: absolute; top: 1px; right: 4px; font-style: normal; font-weight: 700; color: #5ef08a; }
 .gear-panel .gear-actions { flex: none; grid-template-columns: 1fr; margin-top: auto; }
