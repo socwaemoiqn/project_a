@@ -7,19 +7,20 @@ import { openBrowser } from './browser.mjs';
 
 /** Một ô sàn phủ bao nhiêu đơn vị world (TILE_SIZE trong arenaModel.ts), và bán kính nền đá cổ của từng sân. */
 const TILE_UNITS = 11;
-const MEDALLION_RADIUS = { rung_thon: 3.4, dang_gia: 3.4, quyet_minh_coc: 3.6 };
+const MEDALLION_RADIUS = { rung_thon: 3.4, dang_gia: 3.4, quyet_minh_coc: 3.6, phuong_thi: 3.4 };
 /** Đường kính trận đồ chiếm bao nhiêu phần ảnh vẽ. Ảnh được cắt lại cho vành đá gần chạm mép. */
-const DRAWN = { rung_thon: 0.96, dang_gia: 0.81, quyet_minh_coc: 0.9 };
+const DRAWN = { rung_thon: 0.96, dang_gia: 0.81, quyet_minh_coc: 0.9, phuong_thi: 0.85 };
 /** Nhân vào màu ảnh vẽ (đỏ, lục, lam). Sân có nắng riêng nên ảnh phải tối hơn lúc vẽ, để nhân vật và vùng cảnh báo vẫn nổi. */
 const GAIN = {
   rung_thon: { tile: [0.68, 0.76, 0.76], medallion: [0.7, 0.78, 0.8] },
   dang_gia: { tile: [0.98, 0.98, 1.06], medallion: [0.86, 0.86, 0.92] },
   quyet_minh_coc: { tile: [0.5, 0.55, 0.62], medallion: [0.56, 0.6, 0.68] },
+  phuong_thi: { tile: [1.02, 1, 0.98], medallion: [1, 0.98, 0.96] },
 };
 
 const [arena, kind, input] = process.argv.slice(2);
 if (!MEDALLION_RADIUS[arena] || !['tile', 'medallion'].includes(kind) || !input) {
-  console.error('Cách dùng: node scripts/build-ground-art.mjs <rung_thon|dang_gia|quyet_minh_coc> <tile|medallion> <ảnh>');
+  console.error('Cách dùng: node scripts/build-ground-art.mjs <rung_thon|dang_gia|quyet_minh_coc|phuong_thi> <tile|medallion> <ảnh>');
   process.exit(1);
 }
 const folder = new URL(`../public/assets/arenas/${arena}/`, import.meta.url);

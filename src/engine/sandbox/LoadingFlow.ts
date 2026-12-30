@@ -5,7 +5,7 @@
 import type { ArenaDefinition } from '../../data/arenas';
 import { ARENAS } from '../../data/arenas';
 import { STAGES } from '../../data/stages';
-import { VILLAGE, type Destination } from '../../data/story';
+import { HUBS, type Destination } from '../../data/story';
 import { TAM_MA } from '../../data/tamMa';
 import type { EventBus, LoadState } from '../core/EventBus';
 import type { LoadTracker } from '../core/LoadTracker';
@@ -31,7 +31,7 @@ export interface LoadingContext {
 }
 
 const arenaOf = (stage: Destination): ArenaDefinition =>
-  ARENAS[stage === 'village' ? VILLAGE.arena : stage === 'tam_ma' ? TAM_MA.arena : STAGES[stage].arena];
+  ARENAS[stage === 'village' || stage === 'market' ? HUBS[stage].arena : stage === 'tam_ma' ? TAM_MA.arena : STAGES[stage].arena];
 
 export class LoadingFlow {
   /** Màn người chơi đã bấm bắt đầu nhưng còn chờ sân của nó. */

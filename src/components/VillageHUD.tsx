@@ -5,6 +5,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Lang, Strings } from '../data/locale';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
+import { MARKET_MILESTONE } from '../data/story';
+import { BountyDialog } from './BountyDialog';
 import { CharacterDialog, type CharacterTab } from './CharacterDialog';
 import { DialogueBox } from './DialogueBox';
 import { keepGameFocus } from './GameHUD';
@@ -23,7 +25,7 @@ interface VillageHUDProps {
 }
 
 type Near = NonNullable<NonNullable<EngineEvents['village:change']>['near']>;
-const NEAR_LABELS = { father: 'talk', situ_nan: 'usePearl', portal: 'usePortal', seclusion: 'useSeclusion', shop: 'useShop' } as const satisfies Record<Near, keyof Strings>;
+const NEAR_LABELS = { father: 'talk', situ_nan: 'usePearl', portal: 'usePortal', seclusion: 'useSeclusion', shop: 'useShop', board: 'useBoard' } as const satisfies Record<Near, keyof Strings>;
 
 export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
   const [village, setVillage] = useState<EngineEvents['village:change']>(null);
@@ -31,7 +33,7 @@ export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
   const [kit, setKit] = useState<EngineEvents['loadout:change'] | null>(null);
   const [save, setSave] = useState<EngineEvents['save:change'] | null>(null);
   const [isPaused, setIsPaused] = useState(false);
-  const [dialog, setDialog] = useState<CharacterTab | 'stages' | 'seclusion' | 'bag' | 'shop' | 'skills' | null>(null);
+  const [dialog, setDialog] = useState<CharacterTab | 'stages' | 'seclusion' | 'bag' | 'shop' | 'board' | 'skills' | null>(null);
   // Ra cổng khi bộ thiếu kỹ năng: engine không cho đi, mở luôn bảng chọn.
   useEffect(() => bus.on('skills:short', () => setDialog('skills')), [bus]);
   /** Phẩm vừa đột phá, còn đang khoe trên bảng chúc mừng. */
@@ -109,6 +111,7 @@ export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
       {dialog === 'skills' && kit && <LoadoutDialog bus={bus} strings={strings} kit={kit} isPractice={false} initialFocus="bag" onClose={close} />}
       {dialog === 'bag' && <InventoryDialog bus={bus} strings={strings} save={slot} onClose={close} />}
       {dialog === 'shop' && <ShopDialog bus={bus} strings={strings} save={slot} onClose={close} />}
+      {dialog === 'board' && <BountyDialog bus={bus} strings={strings} save={slot} onClose={close} />}
       {dialog === 'seclusion' && (
         <SeclusionDialog bus={bus} strings={strings} save={slot} kit={kit} onClose={close} />
       )}
@@ -117,6 +120,9 @@ export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
         <StageDialog
           bus={bus} strings={strings} stage={suggestStage(kit.stages, slot)} kit={kit} save={slot}
           onStart={(stage, tier) => { close(); bus.emit('cmd:start', { stage, tier }); }} onClose={close}
+          travel={village.hub === 'market' ? { label: strings.toVillage, onGo: () => { close(); bus.emit('cmd:village', {}); } }
+            : slot?.milestones.includes(MARKET_MILESTONE) ? { label: strings.toMarket, onGo: () => { close(); bus.emit('cmd:village', { hub: 'market' }); } }
+              : undefined}
         />
       )}
       {(dialog === 'stats' || dialog === 'cultivation') && <CharacterDialog bus={bus} strings={strings} initialTab={dialog} onClose={close} />}

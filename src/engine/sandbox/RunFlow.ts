@@ -29,7 +29,9 @@ import type { CultivationPerkId } from '../../data/cultivation';
 import { PEARL } from '../../data/pearl';
 import { MAX_SKILL_SLOTS, type CollectibleId, type MilestoneId } from '../../data/unlocks';
 import { MAXED_HEAL, SKIP_HEAL, type UpgradeChoice } from '../../data/upgrades';
-import { VILLAGE } from '../../data/story';
+import { BOUNTY_REGION, type BountyId } from '../../data/bounties';
+import { HUBS, VILLAGE, type HubId } from '../../data/story';
+import { bountyClaimDeal, bountyTallyDeal } from '../systems/Bounties';
 import { FOUNDATION, type FoundationGrade } from '../../data/foundation';
 import { tamMaGrade } from '../../data/tamMa';
 import type { CharacterController } from '../character/CharacterController';
@@ -159,6 +161,9 @@ export class RunFlow {
   /** Bộ đúng như người chơi chọn. Bộ thật sự mang vào ván là `UpgradeSystem.loadout` và `bag`. */
   private chosenLoadout: SpecialLoadout;
   private chosenSkills: readonly SkillId[] | null;
+  private currentHub: HubId = 'village';
+  /** Tinh anh đã hạ trong ván, cho bảng treo thưởng. */
+  private champions = 0;
   /** Bộ của ải Luyện tập: chọn được cả thứ chưa mở, không lưu. */
   private practice = DEFAULT_PRACTICE;
   /** Hai chiêu của Phòng thử. Khác null là đang ở đó: không ghi gì vào ô lưu, không lên cấp và không tính tu luyện. */
@@ -210,7 +215,10 @@ export class RunFlow {
       if (!this.isRunning) return;
       this.dropGear(enemy);
       this.earned += STONES.perKill[definition.rank];
-      if (championId) this.reach(`champion:${championId}`);
+      if (championId) {
+        this.champions++;
+        this.reach(`champion:${championId}`);
+      }
     });
   }
 
@@ -560,14 +568,15 @@ export class RunFlow {
    * Rời một ván đang dở thì chốt nó như một ván thua, nên Linh Thạch đã nhặt được giữ lại. Chốt ở đây chứ không lúc bấm nút,
    * để sân thôn tải hỏng thì ván vẫn còn nguyên và không bao giờ cộng tiền hai lần.
    */
-  enterVillage(isFirstVisit = false): void {
+  enterVillage(isFirstVisit = false, hub: HubId = 'village'): void {
+    this.currentHub = hub;
     if (this.isRunning) this.closeRun(false);
     this.setTier('normal');
     this.applyAnomaly(null);
     this.setDueling(false);
     this.isInStory = true;
     this.reset(this.context.player.preset.id, true);
-    const { x, z } = isFirstVisit ? VILLAGE.firstSpawn : VILLAGE.spawn;
+    const { x, z } = isFirstVisit ? VILLAGE.firstSpawn : HUBS[hub].spawn;
     this.context.player.position.set(x, 0, z);
     this.setPhase('VILLAGE');
     this.refreshLoadout();
@@ -660,6 +669,16 @@ export class RunFlow {
   fuseHerb(grade: HerbGrade): void {
     const deal = fuseDeal(grade);
     if (deal) this.trade(deal);
+  }
+
+  /** Nơi nghỉ vào gần nhất. */
+  get hub(): HubId {
+    return this.currentHub;
+  }
+
+  /** Lĩnh thưởng ở bảng treo thưởng. Chưa đủ số thì không có gì xảy ra. */
+  claimBounty(id: BountyId): void {
+    this.trade(bountyClaimDeal(id));
   }
 
   /** Mua một viên Trúc Cơ Đan ở Thương Các. */
@@ -1133,6 +1152,7 @@ export class RunFlow {
     this.bossAt = null;
     this.hits = 0;
     this.earned = 0;
+    this.champions = 0;
     this.settleBag(warnBag);
     this.loot = [];
     this.pity = this.context.saves.loadSlot(this.context.saves.activeSlot)?.gear.pity ?? 0;
@@ -1195,6 +1215,9 @@ export class RunFlow {
     if (gear.length > 0 || (this.isCounted && this.pity !== before?.gear.pity)) saves.transact(saves.activeSlot, lootDeal(gear, this.pity));
     this.loot = [];
     const autoFuse = this.tidyBag();
+    if (this.isCounted && STAGES[stage].region === BOUNTY_REGION) {
+      saves.transact(saves.activeSlot, bountyTallyDeal({ hunt: kills, champions: this.champions, victory: isVictory ? 1 : 0 }));
+    }
     let stars: RunSummary['stars'] = null;
     let openedTier: RunSummary['openedTier'] = null;
     if (isVictory && this.isCounted) {

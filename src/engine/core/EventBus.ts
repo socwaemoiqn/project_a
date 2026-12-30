@@ -4,6 +4,7 @@
  * Thiên Nghịch Châu đi qua `pearl:change` và `cmd:pearl`. Trainer thẻ gửi `cmd:trainer-boon` và `cmd:trainer-pact`.
  * Tay cầm báo qua `gamepad:press` và `gamepad:change`.
  */
+import type { BountyId } from '../../data/bounties';
 import type { BodyNodeId } from '../../data/bodyTree';
 import type { GearSlot } from '../../data/gear';
 import type { GearDrop } from '../systems/Gear';
@@ -29,7 +30,7 @@ import type { StageId } from '../../data/stages';
 import type { StageTier } from '../../data/tiers';
 import type { QTitle } from '../../data/skinSkills';
 import type { FilmId } from '../../data/films';
-import type { Destination, DialogueId, NpcId, BattleLineId } from '../../data/story';
+import type { Destination, DialogueId, HubId, NpcId, BattleLineId } from '../../data/story';
 import type { ActiveModifier, StatId } from '../../data/stats';
 import type { PactId, PassiveId, UpgradeChoice } from '../../data/upgrades';
 import type { SpriteEffectId } from '../../data/spriteEffects';
@@ -251,7 +252,7 @@ export interface EngineEvents {
   /** Cảnh độ kiếp đang chiếu. Null là không. */
   'tribulation:change': { canSkip: boolean; isBreakthrough?: boolean } | null;
   /** Ở thôn nên làm gì tiếp: `talk` là cha có chuyện muốn nói, `pearl` là Tư Đồ Nam có chuyện muốn nói, `gate` là ra cổng thôn, `portal` là tới truyền tống trận vì cổng đã khoá. `near` là người hoặc trận đang đứng đủ gần để bấm F. */
-  'village:change': { goal: 'talk' | 'pearl' | 'gate' | 'portal'; near: NpcId | 'portal' | 'seclusion' | 'shop' | null } | null;
+  'village:change': { hub: HubId; goal: 'talk' | 'pearl' | 'gate' | 'portal' | 'market'; near: NpcId | 'portal' | 'seclusion' | 'shop' | 'board' | null } | null;
   /** Đoạn thoại đang mở, nhân vật đứng yên chờ `cmd:dialogue-end`. */
   'dialogue:change': { id: DialogueId } | null;
   /** Phải chiếu phim này rồi mới vào ải. Chờ `cmd:film-end`. */
@@ -386,7 +387,10 @@ export interface EngineEvents {
   /** `tier` bỏ trống là bậc Thường. */
   'cmd:start': { stage: StageId; tier?: StageTier };
   /** Vào thôn. Gửi sau phim mở đầu, hoặc ngay khi phim đã xem rồi. */
-  'cmd:village': Record<string, never>;
+  /** `hub` bỏ trống là thôn. */
+  'cmd:village': { hub?: HubId };
+  /** Lĩnh thưởng một việc ở bảng treo thưởng. */
+  'cmd:bounty-claim': { id: BountyId };
   /** Tải trước sân của thôn trong lúc phim đang chạy. */
   'cmd:village-preload': Record<string, never>;
   /** Phim vừa sang cảnh này, đếm từ 0, để phát giọng đọc. Null là phim đã xong hoặc bị bỏ qua. */

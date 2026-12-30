@@ -2042,6 +2042,21 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Hình dáng: các class .goods trong global.css. Tranh nền: CHARACTER_SCREEN.art.'],
     related: ['src/components/InventoryDialog.tsx', 'src/components/ShopDialog.tsx', 'src/components/Dialog.tsx'],
   },
+  'src/components/BountyDialog.tsx': {
+    summary: 'Bảng treo thưởng ở Phường thị: ba việc săn, tiến độ, phần thưởng và nút lĩnh.',
+    tweaks: ['Đổi cách bày bảng.', 'Số cần và tiền thưởng ở src/data/bounties.ts.'],
+    related: ['src/data/bounties.ts', 'src/components/GoodsScreen.tsx', 'src/components/VillageHUD.tsx'],
+  },
+  'src/data/bounties.ts': {
+    summary: 'Số liệu bảng treo thưởng: ba việc săn, số cần và Linh Thạch mỗi lần lĩnh.',
+    tweaks: ['Đổi số cần hoặc tiền thưởng.'],
+    related: ['src/engine/systems/Bounties.ts', 'src/components/BountyDialog.tsx'],
+  },
+  'src/engine/systems/Bounties.ts': {
+    summary: 'Luật bảng treo thưởng: cộng tiến độ sau ván và giao dịch lĩnh thưởng.',
+    tweaks: ['Đổi cách đếm hoặc điều kiện lĩnh.'],
+    related: ['src/data/bounties.ts', 'src/engine/sandbox/RunFlow.ts', 'src/engine/core/deal.ts'],
+  },
   'src/components/ShopDialog.tsx': {
     summary: 'Thương Các kín màn hình: kệ hàng, chi tiết và nút mua Trúc Cơ Đan bằng Linh Thạch.',
     tweaks: ['Giá: FOUNDATION_PILL_PRICE trong herbs.ts. Số kệ chờ: COMING_SHELVES.'],

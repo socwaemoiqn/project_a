@@ -7,8 +7,11 @@ import type { ArenaId } from './arenas';
 import type { Lang } from './locale';
 import type { StageId } from './stages';
 
-/** Nơi có thể tới: một ải, hoặc thôn. */
-export type Destination = StageId | 'village' | 'tam_ma';
+/** Nơi nghỉ đi lại được: thôn của Chương 1, Phường thị của Chương 2. */
+export type HubId = 'village' | 'market';
+
+/** Nơi có thể tới: một ải, hoặc một nơi nghỉ. */
+export type Destination = StageId | HubId | 'tam_ma';
 
 /** Những gì đã trải qua trong cốt truyện, lưu trong ô lưu. Đổi mã thì phải thêm bước nâng cấp ở `SaveStore`. */
 export const STORY_FLAGS = ['prologue', 'father_intro', 'forest_won', 'film_thien_chau', 'situ_awaken', 'father_won', 'situ_omen', 'film_co_dam', 'situ_dragon', 'tribulation',
@@ -120,6 +123,20 @@ export const PEARL = {
   radius: 0.35, talkRange: 2.2,
 } as const;
 
+type Point = Readonly<{ x: number; z: number }>;
+
+/**
+ * Chỗ đứng của những thứ bấm được ở mỗi nơi nghỉ. `board` là bảng treo thưởng, chỉ Phường thị có; hình của bảng dựng trong
+ * scripts/blender/phuong_thi.py và va chạm ở buildings của phuong_thi, nên đổi chỗ thì sửa cả ba.
+ */
+export interface HubDefinition { arena: ArenaId; spawn: Point; portal: Point; shop: Point; pearl: Point; board: Point | null }
+
+/** Mốc mở đường sang Phường thị: đã hạ rồng ở Cổ Đàm, tức là Chương 2 đã mở. */
+export const MARKET_MILESTONE = 'stage:co_dam';
+
+/** Tầm mở được bảng treo thưởng. */
+export const BOARD = { talkRange: 2.6 } as const;
+
 /**
  * Động phủ bế quan ở phía tây thôn. Vách đá, cửa động, hồ sen và bệ đá dựng trong scripts/blender/village.py (CAVE), va chạm ở pillars
  * và buildings của thon_que, nên đổi chỗ thì sửa cả ba. Trận tụ linh, thác nước, vân nước và bọt vẽ bằng code ở `SeclusionAltar`.
@@ -146,6 +163,11 @@ export const SHOP = {
   /** Người chơi không đứng gần tâm hơn `radius`, và trong `talkRange` thì mở được Thương Các. */
   radius: 1.5, talkRange: 2.8,
 } as const;
+
+export const HUBS: Readonly<Record<HubId, HubDefinition>> = {
+  village: { arena: VILLAGE.arena, spawn: VILLAGE.spawn, portal: PORTAL.position, shop: SHOP.position, pearl: PEARL.position, board: null },
+  market: { arena: 'phuong_thi', spawn: { x: 0, z: 5.6 }, portal: { x: 0, z: 0 }, shop: { x: 8.4, z: -2.5 }, pearl: { x: -6.8, z: -3 }, board: { x: 0, z: -10 } },
+};
 
 /** Cảnh độ kiếp ở đài: trời tối dần, camera kéo gần, sét đánh quanh người, rồi sang trận Tâm ma. Thời gian tính bằng giây. */
 export const TRIBULATION_RITE = {

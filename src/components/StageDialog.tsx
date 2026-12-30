@@ -1,7 +1,7 @@
 /**
  * @file Bảng Chọn Ải kín màn hình, có hai tầng: toàn cảnh các chương, và đường đi qua các ải của một chương kèm khung thông tin bên phải.
  * Xem ải nào cũng không làm đổi ải đã nhớ trong ô lưu, chỉ nút Vào Ải mới gửi `cmd:start`; bộ chưa đủ kỹ năng thì nút đó mở bảng Bộ kỹ năng. Tranh và các chương ở `WorldMap`, đường đi ở
- * `StageRoute`, thông tin ải do `stageInfo` suy ra. Nút Bộ kỹ năng cho thấy bộ đang mang của ải đang xem; nó phát sáng kèm lời nhắc khi người chơi chưa mở bảng lần nào, hoặc vừa có kỹ năng hay ô mới. Khung thông tin có cả kỷ lục của ải, và ba nút chọn bậc độ khó (`TierPicker`): sao tính riêng từng bậc, kỷ lục chỉ tính ở bậc Thường. Mở từ `MenuScreens`, và từ truyền tống trận qua `VillageHUD`. Cách bày theo mục "Màn hình lớn" của skill ui-style.
+ * `StageRoute`, thông tin ải do `stageInfo` suy ra. Nút Bộ kỹ năng cho thấy bộ đang mang của ải đang xem; nó phát sáng kèm lời nhắc khi người chơi chưa mở bảng lần nào, hoặc vừa có kỹ năng hay ô mới. Khung thông tin có cả kỷ lục của ải, và ba nút chọn bậc độ khó (`TierPicker`): sao tính riêng từng bậc, kỷ lục chỉ tính ở bậc Thường. Mở từ `MenuScreens`, và từ truyền tống trận qua `VillageHUD`; ở đó toàn cảnh có thêm nút sang nơi nghỉ kia (thôn hoặc Phường thị). Cách bày theo mục "Màn hình lớn" của skill ui-style.
  */
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { DEFAULT_PRESET, type PresetId } from '../data/characterConfig';
@@ -43,9 +43,11 @@ interface StageDialogProps {
   save: SaveData | null;
   onStart: (stage: StageId, tier: StageTier) => void;
   onClose: () => void;
+  /** Nút sang nơi nghỉ kia, chỉ truyền tống trận mới có. */
+  travel?: { label: string; onGo: () => void };
 }
 
-export function StageDialog({ bus, strings, stage, kit, save, onStart, onClose }: StageDialogProps) {
+export function StageDialog({ bus, strings, stage, kit, save, onStart, onClose, travel }: StageDialogProps) {
   const { stages: open } = kit;
   const body = useRef<HTMLDivElement>(null);
   /** Khác null là bảng Bộ kỹ năng đang mở, giữ những kỹ năng mới lúc vừa mở để gắn nhãn. */
@@ -129,6 +131,7 @@ export function StageDialog({ bus, strings, stage, kit, save, onStart, onClose }
     <Dialog title={isWorld ? strings.world : strings.regions[region].name} closeLabel={strings.close} onClose={onClose} isFull back={isWorld ? undefined : { label: strings.world, onBack: goBack }}>
       <div ref={body} className="stage-body" data-world={isWorld || undefined} tabIndex={-1} onKeyDown={steer}>
         <WorldMap strings={strings} save={save} region={region} isWorld={isWorld} onSelect={openRegion} />
+        {isWorld && travel && <button type="button" className="world-travel" onClick={travel.onGo}>{travel.label}</button>}
         {isWorld ? <p className="world-hint">{strings.pickChapter}</p> : (
           <>
             {stages.length > 0 && <StageRoute key={region} strings={strings} save={save} stages={stages} shown={shown} suggested={suggestIn(stages)} stateOf={stateOf} onShow={setShown} />}

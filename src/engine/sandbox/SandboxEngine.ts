@@ -691,8 +691,8 @@ export class SandboxEngine {
       warmUp: () => this.graphics.render(this.scene, camera),
       onSharedReady: () => bus.emit('portraits:change', drawEnemyPortraits(this.assets)),
       begin: (id) => {
-        if (id === 'village') {
-          this.story.enter();
+        if (id === 'village' || id === 'market') {
+          this.story.enter(id);
           this.dressVillage(); // Sân có thể đã tải sẵn từ trước khi đổi ô lưu.
         } else if (id === 'tam_ma') this.run.startDuel();
         else this.run.start(id);
@@ -724,10 +724,10 @@ export class SandboxEngine {
         this.run.setTier(tier ?? 'normal');
         this.story.startStage(id);
       }),
-      bus.on('cmd:village', () => {
+      bus.on('cmd:village', ({ hub }) => {
         this.testRoom?.leave();
         this.setDummy({ isActive: false });
-        this.loading.requestStart('village');
+        this.loading.requestStart(hub ?? 'village');
       }),
       bus.on('cmd:tribulation', () => this.rite.start()),
       bus.on('cmd:tribulation-skip', () => this.rite.skip()),
@@ -740,6 +740,7 @@ export class SandboxEngine {
       bus.on('cmd:film', (at) => this.narrate(at)),
       bus.on('cmd:film-end', () => this.story.endFilm()),
       bus.on('cmd:talk', () => this.story.talk()),
+      bus.on('cmd:bounty-claim', ({ id }) => this.run.claimBounty(id)),
       bus.on('cmd:village-panel', ({ isOpen }) => this.story.setPanelOpen(isOpen)),
       bus.on('cmd:cultivate', () => this.run.cultivate()),
       bus.on('cmd:foundation-train', () => this.run.trainFoundation()),
@@ -978,7 +979,7 @@ export class SandboxEngine {
   /** Ngày đêm và cánh cổng của thôn theo cốt truyện trong ô lưu. */
   private dressVillage(): void {
     this.refreshNight();
-    this.arena.setGate(this.story.isGateClosed ? VILLAGE.barrier : null);
+    this.arena.setGate(this.run.hub === 'village' && this.story.isGateClosed ? VILLAGE.barrier : null);
   }
 
   /** Áp dụng lại ngày hoặc đêm. Sân không có ban đêm thì bỏ qua, để không động tới mưa đang rơi trong ván. */

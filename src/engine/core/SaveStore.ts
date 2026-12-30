@@ -15,6 +15,7 @@ import { BOSS_WARNING_IDS, DEFAULT_SETTINGS, SAVE_SLOTS, SETTING_RANGES, type Se
 import { DEFAULT_LOADOUT, SKILL_IDS, SLOTTED_SPECIAL_IDS, type SkillId, type SpecialLoadout } from '../../data/skills';
 import { DEFAULT_STAGE, MAX_STARS, STAGE_IDS, type StageId } from '../../data/stages';
 import type { StageTier, TierStars } from '../../data/tiers';
+import { BOUNTIES, BOUNTY_IDS, type BountyProgress } from '../../data/bounties';
 import { STORY_FLAGS, VILLAGE_TIMES, type StoryFlag } from '../../data/story';
 import { MILESTONE_IDS, type CollectibleId, type MilestoneId } from '../../data/unlocks';
 import { BODY_NODE_IDS, type BodyNodeId } from '../../data/bodyTree';
@@ -73,6 +74,8 @@ export interface SaveData {
   bodyNodes: BodyNodeId[];
   /** Bộ đếm cho thử thách cộng dồn, từ bản 0.172.0. */
   tally: Record<TallyId, number>;
+  /** Tiến độ bảng treo thưởng từ lần lĩnh gần nhất, từ bản 0.179.0. */
+  bounties: BountyProgress;
   /** Ải đã thắng bậc Hiểm mà không dùng Thiên Nghịch Châu. */
   cleanPerilous: readonly StageId[];
   /** Huyệt Thể Tu vừa bị gỡ do đổi giá, chưa báo cho người chơi. */
@@ -356,6 +359,7 @@ function readSave(data: Fields): SaveData {
     gear: readGear(data.gear),
     bodyNodes: fitBodyNodes(readIds(data.bodyNodes, BODY_NODE_IDS)),
     tally: readTally(data.tally),
+    bounties: readBounties(data.bounties),
     cleanPerilous: readIds(data.cleanPerilous, STAGE_IDS),
     bodyRefunded: data.bodyRefunded === true,
     bodyStages: readIds(data.bodyStages, STAGE_IDS),
@@ -376,6 +380,11 @@ function readSave(data: Fields): SaveData {
   // Giá huyệt hoặc điều kiện đã đổi mà bản lưu vượt quá thì gỡ hết để chọn lại, không để điểm âm.
   const bodyNodes = affordBodyNodes(save);
   return { ...save, bodyNodes, bodyRefunded: save.bodyRefunded || bodyNodes.length < save.bodyNodes.length };
+}
+
+function readBounties(value: unknown): BountyProgress {
+  const fields = isFields(value) ? value : {};
+  return Object.fromEntries(BOUNTY_IDS.map((id) => [id, Math.floor(readNumber(fields[id], 0, 0, BOUNTIES[id].goal))])) as BountyProgress;
 }
 
 const emptySave = (): SaveData => readSave({});

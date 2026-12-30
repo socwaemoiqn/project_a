@@ -61,7 +61,17 @@ export interface Strings {
   /** Tên và câu dẫn của thôn ở màn hình loading. Lời thoại thì ở story.ts. */
   village: { name: string; text: string };
   /** Việc nên làm tiếp khi đang ở thôn. */
-  villageGoals: Record<'talk' | 'pearl' | 'gate' | 'portal', string>;
+  villageGoals: Record<'talk' | 'pearl' | 'gate' | 'portal' | 'market', string>;
+  /** Phường thị, nơi nghỉ của Chương 2. */
+  market: { name: string; text: string };
+  toMarket: string;
+  useBoard: string;
+  /** Bảng treo thưởng. `tasks` chứa `{count}`. */
+  bounties: {
+    title: string; note: string; progress: string; reward: string; claim: string; unfinished: string; done: string;
+    names: Record<'hunt' | 'champions' | 'victory', string>;
+    tasks: Record<'hunt' | 'champions' | 'victory', string>;
+  };
   /** Nút hiện khi đứng gần truyền tống trận và viên châu của Tư Đồ Nam. */
   usePortal: string;
   usePearl: string;
@@ -680,7 +690,16 @@ const vi: Strings = {
   prologueNext: 'Bấm để sang cảnh tiếp theo',
   prologueSkip: 'Bỏ qua phim',
   village: { name: 'Thôn dưới núi', text: 'Khói bếp vừa lên. Cha đã ngồi trước sân, tay đẽo dở con rối gỗ.' },
-  villageGoals: { talk: 'Tới gặp cha', pearl: 'Tư Đồ Nam có chuyện muốn nói. Tới bên viên châu trong sân nhà', gate: 'Ra cổng thôn ở phía bắc để vào rừng', portal: 'Cổng thôn đã khoá. Tới truyền tống trận giữa thôn để đi tiếp' },
+  villageGoals: { talk: 'Tới gặp cha', pearl: 'Tư Đồ Nam có chuyện muốn nói. Tới bên viên châu', gate: 'Ra cổng thôn ở phía bắc để vào rừng', portal: 'Cổng thôn đã khoá. Tới truyền tống trận giữa thôn để đi tiếp', market: 'Nhận việc ở bảng treo thưởng, hoặc dùng truyền tống trận để vào ải' },
+  market: { name: 'Phường thị', text: 'Chợ tu sĩ trên bến đá. Thuyền cập bờ, đèn lồng chưa tắt, người ta trả giá bằng Linh Thạch.' },
+  toMarket: 'Đến Phường thị',
+  useBoard: 'Bảng treo thưởng',
+  bounties: {
+    title: 'Bảng treo thưởng', note: 'Việc săn chỉ đếm ở các ải Chương 2. Lĩnh thưởng xong thì việc được treo lại.',
+    progress: 'Tiến độ', reward: 'Thưởng {count} Linh Thạch', claim: 'Lĩnh thưởng', unfinished: 'Chưa đủ để lĩnh', done: 'Đã xong',
+    names: { hunt: 'Diệt yêu', champions: 'Trảm tinh anh', victory: 'Trấn một phương' },
+    tasks: { hunt: 'Diệt {count} yêu ma ở các ải Chương 2.', champions: 'Hạ {count} tinh anh ở các ải Chương 2.', victory: 'Thắng {count} trận ở các ải Chương 2.' },
+  },
   usePortal: 'Chọn Ải',
   usePearl: 'Tu luyện',
   foundation: {
@@ -1444,7 +1463,16 @@ const en: Strings = {
   prologueNext: 'Press or tap for the next scene',
   prologueSkip: 'Skip the film',
   village: { name: 'The Mountain Village', text: 'Smoke is rising from the kitchens. Father sits in the yard, carving a wooden doll.' },
-  villageGoals: { talk: 'Go and see Father', pearl: 'Situ Nan has something to say. Go to the pearl in the yard', gate: 'Leave by the north gate to enter the forest', portal: 'The village gate is locked. Use the teleport array in the middle of the village to travel on' },
+  villageGoals: { talk: 'Go and see Father', pearl: 'Situ Nan has something to say. Go to the pearl', gate: 'Leave by the north gate to enter the forest', portal: 'The village gate is locked. Use the teleport array in the middle of the village to travel on', market: 'Take a job at the bounty board, or use the teleport array to enter a stage' },
+  market: { name: 'The Market Town', text: 'A cultivators\' market on a stone wharf. Boats tie up, lanterns still burn, and everyone haggles in Spirit Stones.' },
+  toMarket: 'Go to the Market Town',
+  useBoard: 'Bounty board',
+  bounties: {
+    title: 'Bounty Board', note: 'Hunts only count in Chapter 2 stages. A claimed job is posted again.',
+    progress: 'Progress', reward: 'Reward: {count} Spirit Stones', claim: 'Claim reward', unfinished: 'Not yet complete', done: 'Complete',
+    names: { hunt: 'Cull the demons', champions: 'Slay the champions', victory: 'Hold the region' },
+    tasks: { hunt: 'Slay {count} demons in Chapter 2 stages.', champions: 'Defeat {count} champions in Chapter 2 stages.', victory: 'Win {count} battles in Chapter 2 stages.' },
+  },
   usePortal: 'Choose stage',
   usePearl: 'Cultivate',
   foundation: {

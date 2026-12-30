@@ -2928,6 +2928,56 @@ dialog.dialog[data-full] {
   transform: none;
 }
 
+/* Nút sang nơi nghỉ kia, ở góc toàn cảnh của bảng Chọn Ải. */
+.dialog .world-travel {
+  position: absolute;
+  right: 32px;
+  bottom: 28px;
+  z-index: 3;
+  padding: 12px 30px;
+  font-size: 18px;
+  color: var(--text);
+  background: var(--pill);
+  border: 1px solid var(--gilt-soft);
+  border-radius: 999px;
+  transition: transform 0.15s;
+}
+
+.dialog .world-travel:hover,
+.dialog .world-travel:focus-visible {
+  border-color: var(--gilt);
+  transform: translateY(-2px);
+}
+
+/* Hình của ba việc săn là icon một màu, nên phải tự đặt cỡ. */
+.goods-slot[data-bounty] svg {
+  width: 72px;
+  height: 72px;
+  color: var(--gilt);
+}
+
+.bounty-hero svg {
+  width: 96px;
+  height: 96px;
+  color: var(--gilt);
+}
+
+/* Thanh tiến độ của bảng treo thưởng. */
+.bounty-bar {
+  height: 10px;
+  overflow: hidden;
+  background: rgb(0 0 0 / 45%);
+  border: 1px solid var(--gilt-soft);
+  border-radius: 999px;
+}
+
+.bounty-bar div {
+  height: 100%;
+  background: linear-gradient(90deg, #3f9c82, #8fe0c0);
+  transform-origin: left;
+  transition: transform 0.4s ease-out;
+}
+
 /* Túi đồ và Thương Các. */
 .herb-icon {
   width: 56px;

@@ -7189,6 +7189,32 @@ test('tâm ma: chọn chiêu ở tab Độ kiếp, có Giáng Long Chưởng, g�
   assert.deepEqual([state.palm, state.rain, state.haste, state.own], [true, true, 1.3, false]);
 });
 
+test('chương 2: sang Phường thị, lĩnh thưởng ở bảng treo thưởng rồi về thôn', async (page) => {
+  await page.evaluate(() => {
+    engine.saves.transact(0, { apply: (draft) => { draft.milestones = ['stage:rung_thon', 'stage:co_dam']; draft.story = ['prologue', 'film_thien_chau', 'situ_awaken']; draft.stones = 0; draft.bounties = { hunt: 800, champions: 2, victory: 0 }; } });
+    engine.run.openSlot();
+    engine.bus.emit('cmd:village', { hub: 'market' });
+  });
+  await page.waitForFunction(() => engine.run.phase === 'VILLAGE' && engine.run.hub === 'market');
+  assert.equal(await page.evaluate(() => engine.arena.current.halfSize), 16.5);
+  await page.evaluate(() => engine.player.blinkTo(0, -8.5));
+  await page.waitForSelector('.village-talk');
+  await page.keyboard.press('f');
+  await page.getByRole('button', { name: 'Lĩnh thưởng' }).click();
+  await page.waitForFunction(() => engine.saves.loadSlot(0).bounties.hunt === 0);
+  assert.equal(await page.evaluate(() => engine.saves.loadSlot(0).stones), 6000);
+  // Việc chưa đủ số thì gọi thẳng cũng không được tiền.
+  await page.evaluate(() => engine.bus.emit('cmd:bounty-claim', { id: 'champions' }));
+  assert.equal(await page.evaluate(() => engine.saves.loadSlot(0).stones), 6000);
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => engine.player.blinkTo(0, 2));
+  // Nút cũ của bảng treo thưởng còn trên màn hình một nhịp, nên phải đợi đúng nhãn của truyền tống trận.
+  await page.locator('.village-talk', { hasText: 'Chọn Ải' }).waitFor();
+  await page.keyboard.press('f');
+  await page.getByRole('button', { name: 'Về thôn' }).click();
+  await page.waitForFunction(() => engine.run.phase === 'VILLAGE' && engine.run.hub === 'village');
+});
+
 test('chương 2: mở sau khi hạ rồng, quái kháng, sợ hệ và né đòn, rơi trang bị Trúc Cơ, tu Trúc Cơ cộng chỉ số, ải cũ bị áp chế', async (page) => {
   const result = await page.evaluate(async () => {
     const { engine } = window;

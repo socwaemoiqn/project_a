@@ -17,7 +17,7 @@ Người dùng duyệt ngày 2026-12-30. Người dùng chơi thử từng đợ
 - Sân riêng: ải 4, 5 (Đằng gia) và ải 6 (Quyết Minh Cốc) đã có sân riêng; các ải còn lại dùng sân Chương 1.
 - Đòn riêng của boss: Đằng Lệ đang mượn Triệu Khôi, Thôn Hồn Thú và Đằng Hoá Nguyên mượn Cửu U Yêu Vương.
 - Ải 8 đang thắng bằng cách hạ boss, chưa phải trụ hết giờ.
-- Chưa có Phường thị (ảnh đã vẽ, nằm ở `raw_sprites/`).
+- Phường thị đã có (0.179.0): truyền tống trận, Thương Các, bảng treo thưởng. Chưa có NPC vẽ (thương nhân, người giao việc), lời thoại riêng; thưởng nguyên liệu Kết Đan chờ đợt luyện đan.
 - Số liệu độ khó, giá và tỉ lệ rơi chưa đo bằng máy cân bằng.
 
 ## Đợt sau

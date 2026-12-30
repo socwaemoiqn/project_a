@@ -4,6 +4,12 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.179.0 - 2026-12-30 23:45 - Phường thị, nơi nghỉ của Chương 2
+
+- [Tính năng] Phường thị: chợ tu sĩ trên bến đá, nhỏ hơn thôn. Sang bằng truyền tống trận sau khi Chương 2 mở, có Thương Các, viên châu của Tư Đồ Nam và đường vào ải.
+- [Tính năng] Bảng treo thưởng: ba việc săn ở các ải Chương 2, đủ số thì lĩnh Linh Thạch, lĩnh xong lại treo tiếp.
+- [Save] Ô lưu có thêm tiến độ bảng treo thưởng; ô cũ bắt đầu từ 0.
+
 ## 0.178.0 - 2026-12-30 23:38 - Sân Đằng gia, Quyết Minh Cốc và tranh Chương 2
 
 - [Tính năng] Ải 4 và 5 đánh ở ngoại thành Đằng gia, ải 6 ở Quyết Minh Cốc.

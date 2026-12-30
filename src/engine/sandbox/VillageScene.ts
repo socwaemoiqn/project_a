@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import { NPC_FOOT_RINGS } from '../../data/footRings';
-import { NPCS, PEARL, PORTAL, SECLUSION, SHOP, VILLAGE, type NpcId } from '../../data/story';
+import { BOARD, HUBS, NPCS, PEARL, PORTAL, SECLUSION, SHOP, VILLAGE, type HubId, type NpcId } from '../../data/story';
 import { createPartMesh, setCellUv, type Facing } from '../character/CharacterPartsFactory';
 import { configureSheetTexture, attemptUrl } from '../core/AssetRegistry';
 import { FootRing } from '../entities/FootRing';
@@ -44,6 +44,7 @@ export class VillageScene {
   private readonly portal = new TeleportArray();
   private readonly altar = new SeclusionAltar();
   private readonly stall = new MarketStall();
+  private hub: HubId = 'village';
   private facing: Facing = -1;
   private time = 0;
 
@@ -86,23 +87,37 @@ export class VillageScene {
     }
   };
 
+  /** Dời mọi thứ tới chỗ của nơi nghỉ này. Người cha và động phủ chỉ có ở thôn. */
+  setHub(hub: HubId): void {
+    this.hub = hub;
+    const { portal, shop, pearl } = HUBS[hub];
+    this.root.visible = this.altar.group.visible = hub === 'village';
+    for (const [group, spot] of [[this.portal.group, portal], [this.stall.group, shop], [this.pearl.group, pearl]] as const) {
+      group.position.set(spot.x, group.position.y, spot.z);
+    }
+  }
+
   /** Người hoặc trận mà người chơi đứng đủ gần để bấm F, chọn cái gần nhất. */
-  nearest(player: Readonly<THREE.Vector3>): NpcId | 'portal' | 'seclusion' | 'shop' | null {
-    const father = distance(player, this.npc.position);
-    const pearl = this.hasPearl ? distance(player, PEARL.position) : Infinity;
+  nearest(player: Readonly<THREE.Vector3>): NpcId | 'portal' | 'seclusion' | 'shop' | 'board' | null {
+    const { portal, shop, pearl: orb, board } = HUBS[this.hub];
+    const isVillage = this.hub === 'village';
+    const father = isVillage ? distance(player, this.npc.position) : Infinity;
+    const pearl = this.hasPearl ? distance(player, orb) : Infinity;
     if (father <= this.npc.talkRange && father <= pearl) return 'father';
-    const altar = distance(player, SECLUSION.position);
+    const altar = isVillage ? distance(player, SECLUSION.position) : Infinity;
     if (pearl <= PEARL.talkRange && pearl <= altar) return 'situ_nan';
     if (altar <= SECLUSION.talkRange) return 'seclusion';
-    if (distance(player, SHOP.position) <= SHOP.talkRange) return 'shop';
-    return distance(player, PORTAL.position) <= PORTAL.radius ? 'portal' : null;
+    if (distance(player, shop) <= SHOP.talkRange) return 'shop';
+    if (board && distance(player, board) <= BOARD.talkRange) return 'board';
+    return distance(player, portal) <= PORTAL.radius ? 'portal' : null;
   }
 
   /** Đẩy người chơi ra khỏi chỗ người cha, viên châu và gian Thương Các. */
   separate(player: THREE.Vector3, radius: number): void {
-    pushOut(player, this.npc.position, this.npc.radius + radius);
-    if (this.hasPearl) pushOut(player, PEARL.position, PEARL.radius + radius);
-    pushOut(player, SHOP.position, SHOP.radius + radius);
+    const { shop, pearl } = HUBS[this.hub];
+    if (this.hub === 'village') pushOut(player, this.npc.position, this.npc.radius + radius);
+    if (this.hasPearl) pushOut(player, pearl, PEARL.radius + radius);
+    pushOut(player, shop, SHOP.radius + radius);
   }
 
   update(dt: number, player: Readonly<THREE.Vector3>, orientation: THREE.Quaternion): void {
@@ -114,8 +129,9 @@ export class VillageScene {
     this.portal.update(dt, orientation);
     this.altar.update(dt);
     const { news } = this;
-    const teller = news && (news === 'situ_nan' ? PEARL.position : this.npc.position);
-    this.arrow.update(dt, player, teller ?? (this.isGateClosed ? PORTAL.position : VILLAGE.gate));
+    const { portal, pearl } = HUBS[this.hub];
+    const teller = news && (news === 'situ_nan' ? pearl : this.npc.position);
+    this.arrow.update(dt, player, teller ?? (this.hub === 'market' || this.isGateClosed ? portal : VILLAGE.gate));
     // Tới gần thì đã có nút nói chuyện, dấu chỉ che mất người chơi đứng phía sau.
     this.mark.visible = news !== null && this.nearest(player) !== news;
     if (news && teller) {
@@ -124,7 +140,7 @@ export class VillageScene {
       this.mark.position.y = MARK.height[news] + Math.sin(this.time * MARK.speed) * MARK.bob;
     }
     const { map } = this.mesh.material;
-    if (!map) return;
+    if (!map || this.hub !== 'village') return;
     const hasNoticed = distance(player, this.npc.position) <= this.npc.noticeRange;
     const { frames, seconds } = hasNoticed ? this.npc.idle : this.npc.work;
     const side = player.x - this.root.position.x;

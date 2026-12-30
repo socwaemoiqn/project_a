@@ -8,7 +8,7 @@ import { MIND_SEA } from './mindSea';
 import type { MoteField, SurfaceId } from './surfaces';
 
 /** Tên sân. Sân gốc trùng tên thư mục hình trong `public/assets/arenas/`; bản đổi giờ và cách bày (`_dem`, `_lang`) mượn thư mục của sân gốc qua `model`. */
-export type ArenaId = 'hau_son' | 'rung_thon' | 'linh_mach' | 'thon_que' | 'son_mon' | 'son_mon_chieu' | 'rung_thon_dem' | 'hau_son_dem' | 'linh_mach_lang' | 'dang_gia' | 'dang_gia_dem' | 'quyet_minh_coc' | 'tam_hai';
+export type ArenaId = 'hau_son' | 'rung_thon' | 'linh_mach' | 'thon_que' | 'son_mon' | 'son_mon_chieu' | 'rung_thon_dem' | 'hau_son_dem' | 'linh_mach_lang' | 'dang_gia' | 'dang_gia_dem' | 'quyet_minh_coc' | 'phuong_thi' | 'tam_hai';
 
 /** Vật cản đứng (cột, tảng đá, gốc cây): tâm trên mặt sàn, cạnh của đế vuông và chiều cao. */
 export type Pillar = readonly [x: number, z: number, size: number, height: number];
@@ -108,7 +108,7 @@ const MOONLIT: NightDefinition = {
   motes: 0xc8ff86,
 };
 
-const BASE_ARENAS: Readonly<Record<'hau_son' | 'rung_thon' | 'linh_mach' | 'thon_que' | 'son_mon' | 'dang_gia' | 'quyet_minh_coc', ArenaDefinition>> = {
+const BASE_ARENAS: Readonly<Record<'hau_son' | 'rung_thon' | 'linh_mach' | 'thon_que' | 'son_mon' | 'dang_gia' | 'quyet_minh_coc' | 'phuong_thi', ArenaDefinition>> = {
   /**
    * Hậu sơn Hằng Nhạc phái. Hình dựng bằng Blender theo đúng các số này: đổi `halfSize` thì sửa `H` và đổi `pillars` thì sửa cột
    * trong scripts/blender/props.py, đổi `buildings` thì sửa `build` trong scripts/blender/buildings.py, rồi xuất lại.
@@ -341,6 +341,35 @@ const BASE_ARENAS: Readonly<Record<'hau_son' | 'rung_thon' | 'linh_mach' | 'thon
     },
     ground: { soil: 'stone', hasPaths: false, soilColors: ['#2b343a', '#333d43', '#232a31', '#3a4142', '#2a3338'] },
     motes: { color: 0x7fd8ff, count: 100, size: 0.28 },
+  },
+  /**
+   * Phường thị (Chương 2): chợ trên bến đá, nơi nghỉ, không có trận đánh. Nhỏ bằng một phần tư thôn. Hình dựng bằng
+   * scripts/blender/phuong_thi.py theo đúng các số này; gian Thương Các, truyền tống trận và viên châu đặt theo `HUBS.market` trong story.ts.
+   */
+  phuong_thi: {
+    halfSize: 16.5,
+    medallionRadius: 3.4,
+    pillars: [[-12, -6, 0.5, 2.6], [12, -6, 0.5, 2.6], [-12, 9, 0.5, 2.6], [5.5, 12, 0.5, 2.6]], // Cột đèn lồng
+    buildings: [
+      [-8.5, -11.2, 3.4, 2], [8.5, -11.2, 3.4, 2], [10.5, 8.8, 3.4, 2], // Ba sạp hàng
+      [0, -10, 3.4, 0.8], // Bảng treo thưởng
+    ],
+    props: [['jar', -14.6, 12.2], ['basket', -14.8, -2.4], ['jar', 14.8, -2.6, 0.9], ['basket', 14.6, 4.2], ['plant', -3.4, -10.6], ['plant', 3.4, -10.6]],
+    litter: { shapes: ['broad'], colors: [0x6a9c62, 0xb0803a] },
+    model: '/assets/arenas/phuong_thi/',
+    skyColor: 0x6b7d80,
+    sun: { color: 0xffdca8, intensity: 2.7, from: [-5, 10, 5.5] },
+    ambient: { sky: 0xd4e0e4, ground: 0x6a6252, intensity: 1.5 },
+    look: {
+      tint: [1.08, 1.02, 0.94],
+      shadow: { color: 0x141c34, opacity: 0.42 },
+      clouds: { strength: 0.4, size: 11, speed: 0.7 },
+      grassRoot: 0.26,
+      moss: { color: 0x5a7a34, amount: 0 }, // Mái ngói cũng là vân đá nên rêu của shader phủ cả mái.
+      paintedWater: true,
+    },
+    ground: { soil: 'grass', hasPaths: false, soilColors: ['#394431', '#434e36', '#30392b', '#4c4a34', '#37422f'] },
+    motes: { color: 0xffd890, count: 70, size: 0.24 },
   },
   /**
    * Thôn nhà Vương Lâm, không có trận đánh nào. Hình dựng bằng scripts/blender/village.py theo đúng các số này. Nhà xoay lệch vài độ,

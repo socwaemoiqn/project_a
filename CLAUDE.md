@@ -57,6 +57,7 @@ Người dùng chốt ngày 2026-12-24. Dùng đúng các từ này trong code, 
 | `blender -b --factory-startup -P scripts/blender/village.py -- props <thư mục>` | Dựng thôn, chép vào `public/assets/arenas/thon_que/`. `tile` và `medallion` như rừng. Cây, đá dùng chung ở `nature.py` |
 | `blender -b --factory-startup -P scripts/blender/gate.py -- <thư mục>` | Dựng sân Sơn môn Hằng Nhạc, chép vào `public/assets/arenas/son_mon/`. Mặt sàn: `floor.py -- --son-mon tile <thư mục> 1024 16` và `floor.py -- --son-mon medallion <thư mục> 640 16` |
 | `blender -b --factory-startup -P scripts/blender/dang_gia.py -- <thư mục>` | Dựng sân ngoại thành Đằng gia, chép `props.glb` và `shadow.jpg` vào `public/assets/arenas/dang_gia/`. Mặt sàn là ảnh vẽ: `build-ground-art.mjs dang_gia` |
+| `blender -b --factory-startup -P scripts/blender/phuong_thi.py -- <thư mục>` | Dựng Phường thị (nơi nghỉ Chương 2), chép vào `public/assets/arenas/phuong_thi/`. Mặt sàn: `build-ground-art.mjs phuong_thi` |
 | `blender -b --factory-startup -P scripts/blender/quyet_minh.py -- <thư mục>` | Dựng sân Quyết Minh Cốc, chép vào `public/assets/arenas/quyet_minh_coc/`. Mặt sàn như trên với `quyet_minh_coc` |
 | `node scripts/erase-mark.mjs <ảnh> <ra.png> <x> <y>` | Xoá dấu sao mờ của công cụ tạo ảnh trước khi đưa ảnh vào game |
 | `blender -b --factory-startup -P scripts/blender/soul_blast.py -- <thư mục>` | Dựng lại hai sprite sheet cú nổ Cửu U Trấn Hồn (hồn phun lên, sàn nứt), chép vào `public/assets/effects/soul_seal/` |
