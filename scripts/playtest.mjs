@@ -2288,7 +2288,10 @@ test('dị tượng: chỉ có ở ải đã thắng và không ở bậc Hiểm
   await page.evaluate(() => { engine.run.isAnomalyEnabled = true; Math.random = () => 0; engine.bus.emit('cmd:restart', {}); });
   assert.equal(await page.locator('.anomaly-badge').count(), 0);
   await win(page);
+  // Chơi lại giữ kết quả cũ, ở đây là không có dị tượng; vào ải lại mới bốc mới.
   await page.evaluate(() => engine.bus.emit('cmd:restart', {}));
+  assert.equal(await page.evaluate(() => engine.run.currentAnomaly), null);
+  await enter();
   await page.waitForSelector('.anomaly-banner[data-anomaly="bloodMoon"]');
   const blood = await read();
   assert.ok(Math.abs(blood.speed / plain.speed - 1.1) < 0.001);
@@ -2297,6 +2300,8 @@ test('dị tượng: chỉ có ở ải đã thắng và không ở bậc Hiểm
   assert.equal(blood.stones, 150);
   assert.equal(await page.locator('.stage-bar .anomaly-badge').count(), 1);
   await page.evaluate(() => { let calls = 0; Math.random = () => (calls++ === 0 ? 0 : 0.99); engine.bus.emit('cmd:restart', {}); });
+  assert.equal(await page.evaluate(() => engine.run.currentAnomaly), 'bloodMoon');
+  await page.evaluate(() => { let calls = 0; Math.random = () => (calls++ === 0 ? 0 : 0.99); engine.bus.emit('cmd:start', { stage: 'rung_thon' }); });
   await page.waitForSelector('.anomaly-banner[data-anomaly="mist"]');
   await page.waitForFunction(() => engine.mist.mesh.visible);
   const mist = await read();

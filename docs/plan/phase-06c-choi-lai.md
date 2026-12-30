@@ -66,6 +66,7 @@ Quyết định cho đợt 3, người dùng đồng ý ngày 2026-12-30 (0.161.
 - Hai dị tượng: Trăng máu (quái di chuyển nhanh hơn 10%, đau hơn 20%, máu và XP giữ nguyên, Linh Thạch ×1,5) và Sương mù (chỉ rõ một vòng quanh nhân vật, cảnh báo đòn, đạn, mũi tên vẫn thấy, Linh Thạch ×1,25). Mưa sét để lại.
 - Chỉnh sau khi chơi thử (0.161.1 tới 0.161.3): bảng báo thu một hàng, sương đục 75%, trong sương mù sát thương hệ Hỏa của người chơi giảm 20% (gồm thiêu đốt).
 - Sau review (0.161.4): hệ Thủy trong sương mù tăng 20%; câu luật Trăng máu ghi "di chuyển nhanh hơn" (đường bay của rồng và cú lao không đổi).
+- Bấm Chơi lại (tạm dừng hay tổng kết) giữ kết quả bốc của trận trước; về thôn hoặc menu rồi vào lại mới bốc mới (0.161.5).
 - Khoảng 30% số trận (mỗi loại chừng 15%), bốc lúc vào trận, không hiện ở Chọn Ải. Không có ở ải chưa thắng, Luyện tập, Phòng thử, Tâm ma và bậc Hiểm. Trận đi từ thôn và cốt truyện vẫn có.
 - Chưa đo cân bằng, chờ người dùng xác nhận.
 

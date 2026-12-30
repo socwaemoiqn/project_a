@@ -878,7 +878,7 @@ const vi: Strings = {
     bloodMoon: { name: 'Trăng máu', rule: 'Quái di chuyển nhanh hơn 10% và đánh đau hơn 20%. Linh Thạch trong trận ×1,5.' },
     mist: { name: 'Sương mù', rule: 'Chỉ nhìn rõ quanh mình, cảnh báo đòn vẫn hiện xuyên sương. Sát thương hệ Hỏa giảm 20%, hệ Thủy tăng 20%. Linh Thạch trong trận ×1,25.' },
   },
-  anomalyWiki: 'Ải đã từng thắng thì khoảng 30% số trận có dị tượng, đổi luật cả trận. Không có ở bậc Hiểm, Luyện tập và Tâm ma.',
+  anomalyWiki: 'Ải đã từng thắng thì khoảng 30% số trận có dị tượng, đổi luật cả trận. Không có ở bậc Hiểm, Luyện tập và Tâm ma. Bấm Chơi lại thì giữ nguyên dị tượng của trận trước; rời trận rồi vào lại mới bốc mới.',
   encounters: {
     treasureBeast: { name: 'Linh thú ôm bảo vật', rule: 'Hạ nó trước khi nó trốn mất', done: 'Bảo vật rơi ra, mau nhặt rương', failed: 'Linh thú đã trốn mất' },
     sealedChest: { name: 'Rương phong ấn', rule: 'Đứng trong vòng để phá phong ấn', done: 'Phá được phong ấn', failed: 'Phong ấn khép lại' },
@@ -1542,7 +1542,7 @@ const en: Strings = {
     bloodMoon: { name: 'Blood Moon', rule: 'Demons move 10% faster and hit 20% harder. Spirit Stones earned in this battle ×1.5.' },
     mist: { name: 'Mist', rule: 'You only see clearly around yourself; attack warnings still show through. Your Fire damage is 20% lower, Water 20% higher. Spirit Stones earned in this battle ×1.25.' },
   },
-  anomalyWiki: 'On stages you have already beaten, about 30% of battles carry an anomaly that changes the rules. Never on Perilous, in Practice or against the Inner Demon.',
+  anomalyWiki: 'On stages you have already beaten, about 30% of battles carry an anomaly that changes the rules. Never on Perilous, in Practice or against the Inner Demon. Play again keeps the last battle\'s result; leave and enter again to roll anew.',
   encounters: {
     treasureBeast: { name: 'Treasure beast', rule: 'Kill it before it gets away', done: 'It dropped the treasure, grab the chest', failed: 'The beast got away' },
     sealedChest: { name: 'Sealed chest', rule: 'Stand in the circle to break the seal', done: 'Seal broken', failed: 'The seal closed again' },

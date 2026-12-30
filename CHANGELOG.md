@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.161.5 - 2026-12-30 10:31 - Chơi lại giữ nguyên dị tượng
+
+- [Cân bằng] Bấm Chơi lại thì giữ nguyên dị tượng của trận trước. Rời trận rồi vào lại mới bốc mới.
+
 ## 0.161.4 - 2026-12-30 10:24 - Sương mù làm mạnh hệ Thủy, dị tượng thưa hơn
 
 - [Cân bằng] Trong Sương mù, sát thương hệ Thủy của người chơi tăng 20%.
