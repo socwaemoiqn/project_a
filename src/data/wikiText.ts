@@ -27,6 +27,7 @@ export interface WikiStrings {
   /** `{limit}` là số Thẻ Nghịch Thiên nhiều nhất trong một trận. */
   pactText: string;
   chestsTitle: string;
+  chestsNote: string;
   itemsTitle: string;
   items: { dan_duoc: string; tu_linh_phu: string };
   boonTitle: string;
@@ -136,6 +137,7 @@ export const WIKI_VI: WikiStrings = {
     { title: 'Đổi hoặc bỏ qua', text: 'Phím C đổi thẻ, phím X bỏ qua để hồi máu. Số lượt trong mỗi trận có hạn.' },
   ],
   chestsTitle: 'Rương từ tinh anh',
+  chestsNote: 'Rương nâng kỹ năng đang có hoặc cho bất kỳ tu vi nào, kể cả tu vi chưa lấy. Dạng tối thượng được ưu tiên. Rương không dạy kỹ năng mới.',
   itemsTitle: 'Vật phẩm rơi',
   items: { dan_duoc: 'Đan dược: hồi một phần máu.', tu_linh_phu: 'Tụ linh phù: hút mọi Linh Khí trên sân.' },
   pactTitle: 'Thẻ Nghịch Thiên',
@@ -146,7 +148,7 @@ export const WIKI_VI: WikiStrings = {
   skillTab: 'Kỹ năng thường',
   passiveTab: 'Tu vi',
   specialIntro: 'Q luôn có sẵn. E và R là hai chiêu bạn chọn mang theo ở bảng Chọn Ải.',
-  skillIntro: 'Tự đánh, không cần bấm. Lúc đầu có {base} ô: chọn trước {base} kỹ năng cho mỗi ải và học được bấy nhiêu trong trận. Hạ Thạch Ma Vương mở ô thứ 5, hạ Thanh Mộc Giao Long mở ô thứ 6.',
+  skillIntro: 'Tự đánh, không cần bấm. Lúc đầu có {base} ô: chọn trước {base} kỹ năng cho mỗi ải (phải chọn đủ {base} mới vào được) và học được tối đa bấy nhiêu trong trận. Hạ Thạch Ma Vương mở ô thứ 5, hạ Thanh Mộc Giao Long mở ô thứ 6.',
   passiveIntro: 'Chỉ số cộng thêm trong trận. Một số tu vi còn là chìa khoá mở dạng tối thượng.',
   cooldown: 'Hồi chiêu',
   seconds: '{seconds} giây',
@@ -249,6 +251,7 @@ export const WIKI_EN: WikiStrings = {
     { title: 'Reroll or skip', text: 'C rerolls, X skips to heal. Both are limited per run.' },
   ],
   chestsTitle: 'Champion chests',
+  chestsNote: 'A chest levels skills you own or grants any passive, including ones you have not taken. Ultimates come first. It never teaches a new skill.',
   itemsTitle: 'Dropped items',
   items: { dan_duoc: 'Elixir: restores some health.', tu_linh_phu: 'Gathering talisman: pulls in every spirit orb.' },
   pactTitle: 'Defiance cards',
@@ -259,7 +262,7 @@ export const WIKI_EN: WikiStrings = {
   skillTab: 'Normal skills',
   passiveTab: 'Passives',
   specialIntro: 'Q is always yours. E and R are the two arts you bring, chosen on the stage screen.',
-  skillIntro: 'They attack on their own. You start with {base} slots: pick {base} skills per stage and learn that many in a run. Slaying the Stone Demon King opens slot 5, the Azure Flood Dragon opens slot 6.',
+  skillIntro: 'They attack on their own. You start with {base} slots: pick {base} skills per stage (you need all {base} to enter) and learn up to that many in a run. Slaying the Stone Demon King opens slot 5, the Azure Flood Dragon opens slot 6.',
   passiveIntro: 'Bonus stats during a run. Some passives also unlock ultimate forms.',
   cooldown: 'Cooldown',
   seconds: '{seconds}s',

@@ -693,8 +693,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/unlocks.ts', 'src/components/LoadoutDialog.tsx', 'src/data/locale.ts'],
   },
   'src/components/LoadoutDialog.tsx': {
-    summary: 'Bảng chọn bộ kỹ năng trước màn, mở từ bảng Chọn Ải: hai chiêu cho phím E và R, và bộ kỹ năng thường. Kỹ năng còn khoá thì hiện cách mở.',
-    tweaks: ['Hình dáng và hiệu ứng: các class .loadout-*, .skill-grid và .skill-card trong global.css.', 'Mô tả từng chiêu: specialTexts trong locale.ts.', 'Số ô kỹ năng thường: BASE_SKILL_SLOTS và SKILL_SLOT_UNLOCKS trong unlocks.ts.', 'Kỹ năng nào mở bằng gì: SKILL_UNLOCKS trong unlocks.ts.'],
+    summary: 'Bảng chọn bộ kỹ năng trước màn, mở từ bảng Chọn Ải (hoặc tự mở ở cổng thôn khi bộ còn thiếu): hai chiêu cho phím E và R, và bộ kỹ năng thường. Kỹ năng còn khoá thì hiện cách mở.',
+    tweaks: ['Hình dáng và hiệu ứng: các class .loadout-*, .skill-grid và .skill-card trong global.css.', 'Mô tả từng chiêu: specialTexts trong locale.ts.', 'Số ô kỹ năng thường: BASE_SKILL_SLOTS và SKILL_SLOT_UNLOCKS trong unlocks.ts.', 'Số kỹ năng tối thiểu để vào ải: MIN_ENTRY_SKILLS trong unlocks.ts.', 'Kỹ năng nào mở bằng gì: SKILL_UNLOCKS trong unlocks.ts.'],
     related: ['src/data/unlocks.ts', 'src/components/SkillInspector.tsx', 'src/components/Tabs.tsx', 'src/components/MenuScreens.tsx', 'src/data/skills.ts', 'src/engine/sandbox/RunFlow.ts'],
   },
   'src/components/SkillInspector.tsx': {

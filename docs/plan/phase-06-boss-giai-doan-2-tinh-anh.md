@@ -57,7 +57,7 @@ Cách xử lý rủi ro đã đồng ý:
 
 ### 3. Rương thưởng
 - [x] Tinh anh chết thì chắc chắn rơi một rương. Rương không bị giới hạn vật phẩm chặn và không biến mất.
-- [x] Mở rương: nhận 1 đến 3 nâng cấp cho những gì đang có, ưu tiên lên tối thượng nếu đã đủ điều kiện.
+- [x] Mở rương: nhận 1 đến 3 nâng cấp cho những gì đang có (từ 0.176.0 thêm mọi tu vi chưa tối đa), ưu tiên lên tối thượng nếu đã đủ điều kiện.
 - [x] Rương nhiều tầng: rương đổi màu dần khi mở, thỉnh thoảng nhảy lên hẳn một bậc và cho nhiều nâng cấp hơn. Bậc và tỉ lệ khai báo trong `src/data/`, xem được tỉ lệ ngay trên bảng mở rương.
 - [x] Kết quả chốt trước khi chạy hiệu ứng, nên bấm bỏ qua không làm đổi phần thưởng.
 - [x] Bảng mở rương dừng game giống lúc lên cấp. Có âm thanh và hiệu ứng riêng.

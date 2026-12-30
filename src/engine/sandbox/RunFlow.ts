@@ -1,5 +1,5 @@
 /**
- * @file Luồng của một ván: menu, thôn, chơi, tạm dừng, chọn thẻ lên cấp, mở rương, chọn thẻ Cơ Duyên, thắng, thua, kỷ lục, Linh Thạch, mốc mở kỹ năng, thử thách (đếm lần lướt và trúng đòn, trao thưởng qua `Challenges`), linh dược rơi từ boss, Thiên Nghịch Châu và chơi lại. Ván nào tự có sự kiện giữa trận (`hasEncounters`) cũng quyết ở đây. Bỏ ván giữa chừng để về thôn thì vẫn nhận Linh Thạch như khi thua.
+ * @file Luồng của một ván: menu, thôn, chơi, tạm dừng, chọn thẻ lên cấp, mở rương, chọn thẻ Cơ Duyên, thắng, thua, kỷ lục, Linh Thạch, mốc mở kỹ năng, thử thách (đếm lần lướt và trúng đòn, trao thưởng qua `Challenges`), linh dược rơi từ boss, Thiên Nghịch Châu, chơi lại, và chặn vào ải khi bộ chưa đủ kỹ năng (`checkEntry`). Ván nào tự có sự kiện giữa trận (`hasEncounters`) cũng quyết ở đây. Bỏ ván giữa chừng để về thôn thì vẫn nhận Linh Thạch như khi thua.
  * Cũng giữ việc ghép linh dược, mua Trúc Cơ Đan ở thôn, bộ kỹ năng mang theo (ải Luyện tập và Phòng thử có bộ riêng) và việc tu luyện ở thôn. Ván Tâm ma (`startDuel`) không có thẻ, XP, Cơ Duyên, kỹ năng thường và không ghi kỷ lục. Trận đi từ cảnh độ kiếp mà thắng thì lưu phẩm cao nhất.
  * Lần ngã đầu của ván, nếu đã mở Thiên Nghịch Châu, game dừng chờ người chơi chọn; dùng châu thì Linh Thạch và tỉ lệ rơi đồ giảm, không tính kỷ lục nhưng vẫn mở ải và kỹ năng.
  * Dị tượng của trận (anomalies.ts) cũng bốc ở đây lúc vào trận (`rollAnomaly`, bấm Chơi lại thì giữ nguyên): chỉ ở ải đã từng thắng, không có ở Luyện tập, Phòng thử, Tâm ma và bậc Hiểm; nó nhân Linh Thạch.
@@ -47,7 +47,7 @@ import { bodyModifiers, bodyPerks, claimBodyStageDeal } from '../systems/BodyTre
 import { CULTIVATION_STEPS, cultivationDeal, cultivationModifiers, describeCultivation, perkValue } from '../systems/Cultivation';
 import { fuseDeal, pillDeal, rollHerb } from '../systems/Inventory';
 import type { DifficultySystem } from '../systems/DifficultySystem';
-import { ALL_COLLECTIBLES, countSkillSlots, fitLoadout, fitSkills, listOpenStages, listUnlocked } from '../systems/SkillCollection';
+import { ALL_COLLECTIBLES, countNeededSkills, countSkillSlots, fitLoadout, fitSkills, listOpenStages, listUnlocked } from '../systems/SkillCollection';
 import type { StatSheet } from '../systems/StatSheet';
 import type { UpgradeSystem } from '../systems/UpgradeSystem';
 
@@ -335,6 +335,19 @@ export class RunFlow {
   isOpen(stage: StageId): boolean {
     return listOpenStages(this.milestones, this.openedStages).includes(stage);
   }
+  /**
+   * Bộ mang vào ải này đã đủ kỹ năng chưa. Chưa đủ thì báo `skills:short` để UI mở bảng chọn. Mọi đường vào ải đều phải
+   * hỏi ở đây. Phòng thử không xét, và trận Tâm ma không đi qua đây.
+   */
+  checkEntry(stage: StageId): boolean {
+    if (this.isTesting) return true;
+    const isPractice = STAGES[stage].isPractice === true;
+    const unlocked = isPractice ? ALL_COLLECTIBLES : listUnlocked(this.milestones, this.grantedSkills);
+    const skills = isPractice ? this.practice.skills : fitSkills(this.chosenSkills, unlocked, countSkillSlots(this.milestones));
+    if (skills.length >= countNeededSkills(unlocked)) return true;
+    this.context.bus.emit('skills:short', { stage });
+    return false;
+  }
   /** Linh Thạch kiếm được trong ván, chưa nhân phần thưởng khi thắng. Ván không tính thành tích thì luôn là 0. */
   get stones(): number {
     if (!this.isCounted) return 0;
@@ -517,7 +530,7 @@ export class RunFlow {
   /** Chơi lại đúng thứ vừa chơi. */
   restart(): void {
     if (this.dueling) this.startDuel();
-    else this.start(this.currentStage, true);
+    else if (this.checkEntry(this.currentStage)) this.start(this.currentStage, true);
   }
 
   private setDueling(isDuel: boolean): void {
@@ -1165,7 +1178,8 @@ export class RunFlow {
     if (!this.isTesting) {
       const run = isVictory && this.isCounted && !usedPearl
         ? {
-          stage, tier, dashes: this.dashes, hits: this.hits, skills: upgrades.bag.length, kills,
+          // Thử thách ít kỹ năng đếm số học trong trận, vì mang vào thì luôn phải đủ `MIN_ENTRY_SKILLS`.
+          stage, tier, dashes: this.dashes, hits: this.hits, skills: SKILL_IDS.filter((id) => upgrades.skillLevels[id] > 0).length, kills,
           bossSeconds: this.bossAt === null ? null : seconds - this.bossAt, pacts: upgrades.pacts.length,
           anomaly: this.currentAnomaly, hasFiveElements: hasFiveElements(upgrades.skillLevels),
         }
