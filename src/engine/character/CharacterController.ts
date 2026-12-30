@@ -188,6 +188,8 @@ export class CharacterController {
 
   private config: CharacterPreset;
   private hp: number;
+  /** Máu khiên còn lại (mốc 4 món Thương Hải). `SetBonusSystem` đặt và xoá. */
+  ward = 0;
   /** HP tối đa ở lần `refreshModifiers` trước, để biết vừa tăng bao nhiêu. */
   private lastMaxHp: number;
   /** Phần máu tự hồi chưa đủ 1, để máu chỉ đổi theo từng điểm chứ không theo từng frame. */
@@ -563,7 +565,7 @@ export class CharacterController {
       this.blockAge = Infinity;
       this.spirit = Math.min(GUARD.max, this.spirit + this.body.parryRefund);
     }
-    this.setHp(this.survive(this.hp - damage));
+    this.setHp(this.survive(this.hp - this.soak(damage)));
     this.hooks.onHit(result, hit, damage);
     if (this.isDead) {
       this.curePoison();
@@ -583,6 +585,13 @@ export class CharacterController {
   }
 
   /** Máu còn lại sau một đòn: cạn thì chế độ thử đầy lại, thẻ sống lại cho đứng dậy và bất tử một lúc. */
+  /** Khiên đỡ trước máu. Trả về phần sát thương lọt qua. */
+  private soak(damage: number): number {
+    const soaked = Math.min(this.ward, damage);
+    this.ward -= soaked;
+    return damage - soaked;
+  }
+
   private survive(next: number): number {
     if (next > 0) return next;
     if (this.isImmortal) return this.maxHp;
@@ -655,7 +664,7 @@ export class CharacterController {
     this.animator.stagger(stun);
     this.invulnerable = Math.max(stun, this.config.iFrames);
     this.spiritPause = stun;
-    this.setHp(this.survive(this.hp - damage));
+    this.setHp(this.survive(this.hp - this.soak(damage)));
     this.hooks.onHit('CRUSHED', hit, damage);
     if (this.isDead) {
       this.curePoison();

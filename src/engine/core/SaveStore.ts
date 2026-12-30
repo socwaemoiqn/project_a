@@ -190,6 +190,18 @@ const SLOT_MIGRATIONS: readonly Migration[] = [
     const bodyStages = (['loi_hau_son', 'stage_1', 'co_dam'] as const).filter((stage) => milestones.includes(`stage:${stage}`));
     return { ...data, bodyStages };
   },
+  // Từ 0.183.0 đồ Trúc Cơ có hai bộ riêng: món bậc 2 của bộ cũ chuyển sang bộ cùng hệ.
+  (data) => {
+    const { gear } = data;
+    if (!isFields(gear)) return data;
+    const renamed: Record<string, string> = { fire: 'phoenix', water: 'ocean' };
+    const move = (items: unknown): unknown => (Array.isArray(items) ? items.map((item: unknown) => {
+      if (!isFields(item) || Number(item.realm) < 2 || typeof item.id !== 'string') return item;
+      const [set, slot] = item.id.split('_');
+      return renamed[set] ? { ...item, id: `${renamed[set]}_${slot}` } : item;
+    }) : items);
+    return { ...data, gear: { ...gear, items: move(gear.items), overflow: move(gear.overflow) } };
+  },
 ];
 const SETTINGS_MIGRATIONS: readonly Migration[] = [
   // Từ 0.125.0 thôn mặc định là đêm. Máy đang lưu "Theo truyện" được chuyển một lần, sau đó vẫn chọn lại được trong Cài đặt.

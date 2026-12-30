@@ -4,13 +4,13 @@
  */
 import { useState } from 'react';
 import type { CharacterPreset } from '../data/characterConfig';
-import { emptyGearBag, gearCap, GEAR_SETS, SET_BONUS, slotOf, type GearSlot } from '../data/gear';
+import { emptyGearBag, gearCap, GEAR_SETS, SET_REALM, slotOf, type GearSetId, type GearSlot } from '../data/gear';
 import type { Strings } from '../data/locale';
 import { combatPower } from '../data/power';
 import { STAT_IDS, type StatId } from '../data/stats';
 import type { EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
-import { equippedItems, gearTotals, setTiers } from '../engine/systems/Gear';
+import { equippedItems, gearTotals, setStats, setTiers } from '../engine/systems/Gear';
 import { formatNumber } from './formatNumber';
 import { GearActions } from './GearBag';
 import { GearDetail } from './GearDetail';
@@ -36,6 +36,12 @@ interface GearSheetProps {
   shown: GearSlot;
   onShow: (slot: GearSlot) => void;
 }
+
+/** Các bộ đang có món mặc; chưa mặc gì thì hai bộ Ngưng Khí. */
+const shownSets = (worn: readonly { set: GearSetId }[]): readonly GearSetId[] => {
+  const sets = GEAR_SETS.filter((set) => worn.some((item) => item.set === set));
+  return sets.length > 0 ? sets : GEAR_SETS.filter((set) => SET_REALM[set] === 1);
+};
 
 export function GearSheet({ bus, strings, character, save, values, shown, onShow }: GearSheetProps) {
   const text = strings.gear;
@@ -81,7 +87,7 @@ export function GearSheet({ bus, strings, character, save, values, shown, onShow
   /** `value` là phần cộng thật (đã cắt trần của món, kèm mốc bộ). */
   const totals = STAT_IDS.map((stat) => {
     const { points = 0, value = 0 } = sums.get(stat) ?? {};
-    const bonus = stat === 'spirit' && tiers.water >= 2 ? SET_BONUS.water.spirit : 0;
+    const bonus = setStats(tiers).get(stat) ?? 0;
     return { stat, points, cap: gearCap(stat, equippedItems(bag)), value: Math.min(gearCap(stat, equippedItems(bag)), value) + bonus, isCapped: value >= gearCap(stat, equippedItems(bag)) - 1e-9 };
   }).filter(({ value }) => value > 0);
 
@@ -112,7 +118,7 @@ export function GearSheet({ bus, strings, character, save, values, shown, onShow
           </section>
           <section className="gear-sets">
             <h3>{text.setProgress}</h3>
-            {GEAR_SETS.map((set) => <GearSetProgress key={set} strings={strings} set={set} count={worn.filter((each) => each.set === set).length} />)}
+            {shownSets(worn).map((set) => <GearSetProgress key={set} strings={strings} set={set} count={worn.filter((each) => each.set === set).length} />)}
           </section>
         </div>
       </div>

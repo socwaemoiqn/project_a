@@ -463,7 +463,8 @@ test('trang bị kích hoạt bộ và ghép phẩm: mốc 2 và 4, cháy nổ l
     const save = engine.saves.loadSlot(0);
     return { tiers, burst, frozen, materials: materials.length, poor, done, stones: save.stones, items: save.gear.items.map((item) => `${item.id}:${item.grade}`) };
   });
-  assert.deepEqual(sets.tiers, [{ fire: 0, water: 0 }, { fire: 2, water: 0 }, { fire: 0, water: 4 }]);
+  const none = { fire: 0, water: 0, phoenix: 0, ocean: 0 };
+  assert.deepEqual(sets.tiers, [none, { ...none, fire: 2 }, { ...none, water: 4 }]);
   assert.ok(sets.burst > 0, `nổ lan ${sets.burst}`);
   if (sets.frozen !== null) assert.equal(sets.frozen, true);
   assert.equal(sets.materials, 3);
@@ -471,6 +472,38 @@ test('trang bị kích hoạt bộ và ghép phẩm: mốc 2 và 4, cháy nổ l
   assert.equal(sets.done, true);
   assert.equal(sets.stones, 0);
   assert.deepEqual(sets.items, ['fire_sword:common', 'fire_sword:spirit']);
+});
+
+test('trang bị Trúc Cơ: hai bộ riêng, đồ cũ được chuyển, Thiên Hỏa sau 25 mạng, Thủy Thuẫn đỡ sát thương rồi vỡ', async (page) => {
+  await startStage(page, 'rung_thon');
+  const result = await page.evaluate(async () => {
+    const { rollGear, createGear, gearModifiers, setTiers } = await import('/src/engine/systems/Gear.ts');
+    const rolled = [1, 2].map((realm) => Array.from({ length: 40 }, (_, i) => rollGear('normal', new Set(), 0, false, () => (i * 0.173) % 1, realm).drop.set));
+    const wear = ['ocean_sword', 'ocean_robe'].map((id, index) => ({ ...createGear(id, 'common', () => 0.5), uid: index + 1 }));
+    const bag = { items: wear, equipped: { sword: 1, robe: 2 }, overflow: [], nextUid: 3, pity: 0 };
+    const reduce = gearModifiers(bag).find((line) => line.stat === 'finalReduce')?.add;
+    engine.skills.isEnabled = false;
+    engine.setBonus.setTiers({ fire: 0, water: 0, phoenix: 4, ocean: 4 });
+    window.drive(0.1);
+    const { player } = engine;
+    const ward = player.ward;
+    const hp = player.currentHp;
+    player.invulnerable = 0;
+    player.receiveHit({ damage: 1, knockback: 0, directionX: 1, directionZ: 0 });
+    const soaked = { hp: player.currentHp === hp, ward: ward - player.ward };
+    player.invulnerable = 1e6;
+    for (let i = 0; i < 60 && engine.spawner.context.enemies.active.length < 3; i++) window.drive(0.5);
+    for (let i = 0; i < 25; i++) engine.combat.context.events.emit('enemy:killed', engine.spawner.context.enemies.active[0]);
+    window.drive(0.05);
+    const falling = engine.setBonus.meteors.filter((meteor) => meteor.left > 0).length;
+    return { rolled: rolled.map((sets) => [...new Set(sets)].sort()), tiers: setTiers(bag).ocean, reduce, ward, soaked, falling };
+  });
+  assert.deepEqual(result.rolled, [['fire', 'water'], ['ocean', 'phoenix']]);
+  assert.equal(result.tiers, 2);
+  assert.ok(result.reduce >= 0.06, `giảm thương ${result.reduce}`);
+  assert.ok(result.ward > 0);
+  assert.deepEqual(result.soaked, { hp: true, ward: 1 });
+  assert.ok(result.falling >= 1);
 });
 
 test('linh dược: chỉ thắng Hậu sơn mới rơi một gốc, ghép ba thành một, mua đan trừ đúng giá, không âm, tải lại vẫn còn', async (page) => {
@@ -4624,7 +4657,7 @@ test('ải ngắn: ô lưu cũ đã mở Hậu sơn hoặc Cổ Đàm thì vẫn
   assert.deepEqual(await stagesOf(3, ['stage:rung_thon']), ['rung_thon', 'duong_nui', 'stage_1']);
   assert.deepEqual(await stagesOf(3, ['stage:rung_thon', 'stage:stage_1']), ['rung_thon', 'duong_nui', 'stage_1', 'khe_linh_mach', 'co_dam']);
   await startStage(page, 'rung_thon'); // Ghi lại ô lưu ở phiên bản mới.
-  assert.equal((await saved(page, 'slot-1')).version, 9);
+  assert.equal((await saved(page, 'slot-1')).version, 10);
   assert.deepEqual(await stagesOf(4, ['stage:rung_thon']), ['rung_thon', 'duong_nui']);
   // Ô của bản ải ngắn đầu tiên: đã thắng Đường núi thì Lối vào hậu sơn vẫn mở.
   assert.deepEqual(await stagesOf(4, ['stage:rung_thon', 'stage:duong_nui']), ['rung_thon', 'duong_nui', 'khao_hach', 'loi_hau_son']);

@@ -9,7 +9,7 @@ import { CULTIVATION, CULTIVATION_PHASES } from '../data/cultivation';
 import { TAM_MA_GRADES } from '../data/tamMa';
 import { FOUNDATION_PILL_PRICE, HERB_GRADES } from '../data/herbs';
 import { LOCALES } from '../data/locale';
-import { emptyGearBag, GEAR_GRADES, GEAR_IDS, type GearGrade } from '../data/gear';
+import { emptyGearBag, GEAR_GRADES, GEAR_IDS, SET_REALM, setOf, type GearGrade } from '../data/gear';
 import { bodyPoints } from '../engine/systems/BodyTree';
 import { createGear, lootDeal } from '../engine/systems/Gear';
 import { STAGE_IDS, STAGES } from '../data/stages';
@@ -67,8 +67,8 @@ const winTiers = (isHard: boolean): Deal => ({
 });
 
 /** Thêm mỗi món một cái ở phẩm này, vào túi. */
-const giveGear = (grade: GearGrade): Deal => ({
-  apply: (draft) => lootDeal(GEAR_IDS.map((id) => createGear(id, grade, Math.random)), draft.gear.pity).apply!(draft),
+const giveGear = (grade: GearGrade, realm = 1): Deal => ({
+  apply: (draft) => lootDeal(GEAR_IDS.filter((id) => SET_REALM[setOf(id)] === realm).map((id) => createGear(id, grade, Math.random)), draft.gear.pity).apply!(draft),
 });
 
 export const TRAINER_ITEMS: readonly TrainerItem[] = [
@@ -109,6 +109,7 @@ export const TRAINER_ITEMS: readonly TrainerItem[] = [
     describe: (save) => `${save?.gear.items.length ?? 0} món`,
     buttons: [
       ...GEAR_GRADES.map((grade) => ({ label: `+12 ${strings.gear.grades[grade]}`, deal: giveGear(grade) })),
+      ...GEAR_GRADES.map((grade) => ({ label: `+12 Trúc Cơ ${strings.gear.grades[grade]}`, deal: giveGear(grade, 2) })),
       { label: 'Xoá hết', deal: { apply: (draft) => { draft.gear = emptyGearBag(); } } },
     ],
   },

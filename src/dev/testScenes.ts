@@ -28,7 +28,11 @@ export const TEST_SCENES = {
   },
   'trang-bi': {
     name: 'Trang bị: đủ hai bộ mốc 4', hint: 'Hào quang hai bộ dưới chân. Sói đang cháy chết thì nổ lan (bộ Liệt Hỏa); đỡ đúng lúc bằng chuột phải thì đóng băng quái quanh người (bộ Huyền Thủy). Phím T để làm lại.',
-    setup: { ...BASE, gearSets: { fire: 4, water: 4 }, isStill: false, isEndless: false, skills: { hoa_cau: 5, ngu_kiem: 2 }, groups: [{ id: 'yeu_lang', count: 30 }] },
+    setup: { ...BASE, gearSets: { fire: 4, water: 4, phoenix: 0, ocean: 0 }, isStill: false, isEndless: false, skills: { hoa_cau: 5, ngu_kiem: 2 }, groups: [{ id: 'yeu_lang', count: 30 }] },
+  },
+  'trang-bi-truc-co': {
+    name: 'Trang bị Trúc Cơ: Phượng Diệm và Thương Hải mốc 4', hint: 'Hạ đủ 25 sói thì ba cầu lửa rơi xuống chỗ đông nhất (Thiên Hỏa). Bong bóng xanh quanh người là khiên (Thủy Thuẫn); để sói đánh vỡ thì đẩy lùi và đóng băng. Phím T để làm lại.',
+    setup: { ...BASE, gearSets: { fire: 0, water: 0, phoenix: 4, ocean: 4 }, isImmortal: false, isStill: false, isEndless: false, skills: { hoa_cau: 5, ngu_kiem: 3 }, groups: [{ id: 'yeu_lang', count: 40 }] },
   },
   'the-tu': {
     name: 'Thể Tu: phân thân của Vương Thể', hint: 'Lướt bằng phím Shift giữa bầy sói: chỗ vừa đứng để lại phân thân, sói đuổi theo nó, hơn 2 giây sau thì nổ (hồi 8 giây). Đốm vàng quanh người là hào quang đầy Vương Thể. Phím T để làm lại.',

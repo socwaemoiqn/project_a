@@ -4,6 +4,14 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.183.0 - 2026-12-31 01:36 - Hai bộ trang bị Trúc Cơ
+
+- [Tính năng] Đồ Trúc Cơ có hai bộ riêng: Phượng Diệm (công) và Thương Hải (thủ), mỗi bộ sáu món.
+- [Tính năng] Phượng Diệm 4 món: Thiên Hỏa, hạ 25 quái thì cầu lửa rơi xuống chỗ đông. Thương Hải 4 món: Thủy Thuẫn, khiên định kỳ, vỡ thì đóng băng quanh người.
+- [Giao diện] Đồ Trúc Cơ có huy hiệu riêng ở góc ô.
+- [Save] Đồ Trúc Cơ đã nhặt được chuyển sang bộ mới cùng hệ.
+- [Công cụ dev] Trainer phát được đồ Trúc Cơ; thêm tình huống #thu/trang-bi-truc-co.
+
 ## 0.182.0 - 2026-12-31 01:17 - Xem trước mọi cảnh giới, Khó và Hiểm nhẹ hơn
 
 - [Tính năng] Trang Cảnh giới chuyển được giữa Ngưng Khí và Trúc Cơ; cảnh giới chưa đạt thì chỉ xem trước.

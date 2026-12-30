@@ -20,8 +20,12 @@ export type GearSort = (typeof GEAR_SORTS)[number];
 export const GEAR_FILTERS = ['all', ...GEAR_GRADES] as const;
 export type GearFilterId = (typeof GEAR_FILTERS)[number];
 
-export const GEAR_SETS = ['fire', 'water'] as const;
+export const GEAR_SETS = ['fire', 'water', 'phoenix', 'ocean'] as const;
 export type GearSetId = (typeof GEAR_SETS)[number];
+/** Cảnh giới của từng bộ: ải nào rơi bậc nào thì chỉ ra bộ của bậc đó. Phượng Diệm thiên công, Thương Hải thiên thủ. */
+export const SET_REALM: Readonly<Record<GearSetId, number>> = { fire: 1, water: 1, phoenix: 2, ocean: 2 };
+/** Bộ Trúc Cơ thay cho bộ Ngưng Khí cùng hệ: dùng để chuyển đồ Trúc Cơ cũ trong ô lưu và để mượn hình khi chưa có ảnh riêng. */
+export const SET_ART: Readonly<Record<GearSetId, 'fire' | 'water'>> = { fire: 'fire', water: 'water', phoenix: 'fire', ocean: 'water' };
 
 export type GearId = `${GearSetId}_${GearSlot}`;
 export const GEAR_IDS: readonly GearId[] = GEAR_SETS.flatMap((set) => GEAR_SLOTS.map((slot): GearId => `${set}_${slot}`));
@@ -152,16 +156,23 @@ export interface GearBag {
 }
 
 /**
- * Mốc kích hoạt bộ. Mốc 2 cộng chỉ số (tối đa 10%, ngoài trần của món), mốc 4 thêm một hiệu ứng.
+ * Mốc kích hoạt bộ. Mốc 2 cộng chỉ số (`stats`, ngoài trần của món), mốc 4 thêm một hiệu ứng.
  * Liệt Hỏa: sát thương hệ Hỏa; quái đang cháy chết thì nổ, gây `share` máu tối đa của con đó. Huyền Thủy: hồi linh lực; đỡ hoàn hảo đóng băng quái quanh người.
+ * Phượng Diệm (công): chí mạng; hạ đủ `kills` quái thì cầu lửa rơi xuống chỗ đông nhất. Thương Hải (thủ): máu và giảm thương;
+ * định kỳ nhận khiên bằng `share` máu tối đa, khiên vỡ thì đẩy lùi và đóng băng quái quanh người.
  */
 export const SET_BONUS = {
   pieces: [2, 4],
-  fire: { elementDamage: 0.1, burst: { radius: 2.2, share: 0.25 } },
-  water: { spirit: 0.1, freeze: { radius: 3.5, seconds: 1.5 } },
+  fire: { stats: {}, elementDamage: 0.1, burst: { radius: 2.2, share: 0.25 } },
+  water: { stats: { spirit: 0.1 }, freeze: { radius: 3.5, seconds: 1.5 } },
+  phoenix: { stats: { critChance: 0.08, critDamage: 0.2 }, meteor: { kills: 25, count: 3, radius: 2.4, damage: 90, fall: 0.55 } },
+  ocean: { stats: { maxHp: 0.12, finalReduce: 0.06 }, ward: { interval: 15, share: 0.15, radius: 3.5, damage: 20, knockback: 4, seconds: 1.5 } },
 } as const;
 
 /** Mốc đang đạt của từng bộ: 0, 2 hoặc 4. */
 export type SetTiers = Readonly<Record<GearSetId, 0 | 2 | 4>>;
+
+/** Chưa mặc bộ nào. */
+export const NO_SETS: SetTiers = { fire: 0, water: 0, phoenix: 0, ocean: 0 };
 
 export const emptyGearBag = (): GearBag => ({ items: [], equipped: {}, overflow: [], nextUid: 1, pity: 0 });

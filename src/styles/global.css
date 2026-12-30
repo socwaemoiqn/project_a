@@ -9645,6 +9645,12 @@ li.battle-slot:not([data-skill]) {
 .gear-totals li > i > i { display: block; height: 100%; background: var(--stat); }
 .gear-sets [data-set='fire'] { --set: #ff7a45; }
 .gear-sets [data-set='water'] { --set: #55b4ff; }
+.gear-sets [data-set='phoenix'] { --set: #ff6a9c; }
+.gear-sets [data-set='ocean'] { --set: #2fe0c0; }
+/* Huy hiệu đồ Trúc Cơ, dùng tới khi có ảnh riêng. */
+.gear-art .gear-realm { position: absolute; right: 2px; bottom: 2px; z-index: 2; padding: 0 4px; border: 1px solid #ffe08a; border-radius: 4px; background: #7a2417e6; color: #ffe9b0; font-size: 10px; font-style: normal; font-weight: 700; line-height: 14px; }
+.gear-realm::before { content: 'Trúc'; }
+:lang(en) .gear-realm::before { content: 'F'; }
 .gear-sets b { color: var(--set); }
 .gear-sets p span { display: flex; gap: 5px; margin-top: 3px; }
 .gear-sets u { width: 9px; height: 9px; border: 1px solid var(--set); rotate: 45deg; }

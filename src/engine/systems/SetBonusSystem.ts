@@ -1,8 +1,10 @@
 /**
- * @file Phần đánh của mốc 4 món mỗi bộ trang bị: Liệt Hỏa làm quái đang cháy nổ lan khi chết, Huyền Thủy đóng băng quái quanh người khi đỡ hoàn hảo.
+ * @file Phần đánh của mốc 4 món mỗi bộ trang bị: Liệt Hỏa làm quái đang cháy nổ lan khi chết, Huyền Thủy đóng băng quái quanh người khi đỡ hoàn hảo,
+ * Phượng Diệm thả cầu lửa xuống chỗ đông quái sau mỗi loạt hạ gục, Thương Hải cấp khiên định kỳ và đóng băng quanh người khi khiên vỡ.
  * Phần chỉ số của mốc 2 món nằm ở `Gear.ts`, hào quang ở `GearAura`. `RunFlow` báo số món đang mặc qua `setTiers`; số liệu ở `SET_BONUS` (src/data/gear.ts).
  */
-import { SET_BONUS, type SetTiers } from '../../data/gear';
+import type * as THREE from 'three';
+import { NO_SETS, SET_BONUS, type SetTiers } from '../../data/gear';
 import type { RunEvents } from '../core/RunEvents';
 import type { Enemy } from '../entities/Enemy';
 import type { ObjectPool } from '../core/ObjectPool';
@@ -15,6 +17,13 @@ import type { GameSystem } from './GameSystem';
 const MAX_BURSTS = 24;
 const FIRE_COLOR = 0xff8a2a;
 const WATER_COLOR = 0x6cc8ff;
+const METEOR_COLOR = 0xff6a9c;
+const WARD_COLOR = 0x2fe0c0;
+/** Độ cao cầu lửa bắt đầu rơi. */
+const METEOR_HEIGHT = 8;
+/** Chỉ xét quái trong tầm này quanh người, và tối đa chừng này con làm tâm rơi, để tìm chỗ đông không tốn. */
+const METEOR_REACH = 13;
+const METEOR_CANDIDATES = 60;
 
 export interface SetBonusContext {
   events: RunEvents;
@@ -25,13 +34,25 @@ export interface SetBonusContext {
 }
 
 export class SetBonusSystem implements GameSystem {
-  private tiers: SetTiers = { fire: 0, water: 0 };
+  private tiers: SetTiers = NO_SETS;
+  private kills = 0;
+  private readonly meteors: { x: number; z: number; left: number; orb: THREE.Object3D }[];
+  private wardClock = 0;
+  private hadWard = false;
   /** Vụ nổ chờ tung ở frame sau, để không đánh lồng trong lúc một con đang chết. */
   private readonly bursts = Array.from({ length: MAX_BURSTS }, () => ({ x: 0, z: 0, damage: 0 }));
   private waiting = 0;
   private isFreezing = false;
 
   constructor(private readonly context: SetBonusContext) {
+    this.meteors = Array.from({ length: SET_BONUS.phoenix.meteor.count }, () => {
+      const orb = context.vfx.createOrb(METEOR_COLOR);
+      orb.scale.setScalar(2.4);
+      return { x: 0, z: 0, left: 0, orb };
+    });
+    context.events.on('enemy:killed', () => {
+      if (this.tiers.phoenix >= 4) this.kills++;
+    });
     context.events.on('enemy:killed', (enemy) => {
       if (this.tiers.fire < 4 || !enemy.afflictions.burn.isActive || this.waiting >= MAX_BURSTS) return;
       const burst = this.bursts[this.waiting++];
@@ -48,8 +69,13 @@ export class SetBonusSystem implements GameSystem {
     this.tiers = tiers;
   }
 
-  update(): void {
-    if (this.isFreezing) this.freezeAround();
+  update(dt: number): void {
+    if (this.isFreezing) {
+      this.isFreezing = false;
+      this.freezeAround(SET_BONUS.water.freeze.radius, SET_BONUS.water.freeze.seconds, WATER_COLOR);
+    }
+    this.updateMeteors(dt);
+    this.updateWard(dt);
     const count = this.waiting;
     if (count === 0) return;
     const { combat, vfx } = this.context;
@@ -69,12 +95,86 @@ export class SetBonusSystem implements GameSystem {
     this.waiting -= count;
   }
 
-  private freezeAround(): void {
-    this.isFreezing = false;
+  private updateMeteors(dt: number): void {
+    const { kills, radius, damage, fall } = SET_BONUS.phoenix.meteor;
+    const { combat, vfx } = this.context;
+    let isFalling = false;
+    for (const meteor of this.meteors) {
+      if (meteor.left <= 0) continue;
+      meteor.left -= dt;
+      if (meteor.left > 0) {
+        isFalling = true;
+        const height = 0.4 + (meteor.left / fall) * METEOR_HEIGHT;
+        meteor.orb.position.set(meteor.x, height, meteor.z);
+        vfx.trail(meteor.x, height + 0.3, meteor.z, METEOR_COLOR);
+        continue;
+      }
+      meteor.orb.visible = false;
+      vfx.dragonBlast(meteor.x, meteor.z, radius, METEOR_COLOR);
+      combat.blast({ x: meteor.x, z: meteor.z, radius, damage, knockback: 2, element: 'fire' }, METEOR_COLOR, 'gearBurst', 'auto');
+    }
+    if (!isFalling && this.kills >= kills && this.aimMeteors()) this.kills = 0;
+  }
+
+  /** Chọn lần lượt các chỗ đông quái nhất, chỗ sau không trùng vùng chỗ trước. Trả về false khi quanh người không còn quái. */
+  private aimMeteors(): boolean {
+    const { enemies, player } = this.context;
+    const { radius, fall } = SET_BONUS.phoenix.meteor;
+    const near = (a: { x: number; z: number }, x: number, z: number, reach: number): boolean => Math.hypot(a.x - x, a.z - z) <= reach;
+    const foes = enemies.active.filter((enemy) => enemy.isAlive && near(enemy.position, player.position.x, player.position.z, METEOR_REACH));
+    let aimed = 0;
+    for (const meteor of this.meteors) {
+      let best = 0;
+      for (const center of foes.slice(0, METEOR_CANDIDATES)) {
+        const { x, z } = center.position;
+        if (this.meteors.slice(0, aimed).some((other) => near(other, x, z, radius))) continue;
+        const count = foes.reduce((sum, foe) => sum + (near(foe.position, x, z, radius) ? 1 : 0), 0);
+        if (count > best) {
+          best = count;
+          meteor.x = x;
+          meteor.z = z;
+        }
+      }
+      if (best === 0) break;
+      meteor.left = fall + aimed * 0.12;
+      meteor.orb.position.set(meteor.x, METEOR_HEIGHT, meteor.z);
+      meteor.orb.visible = true;
+      aimed++;
+    }
+    return aimed > 0;
+  }
+
+  private updateWard(dt: number): void {
+    const { interval, share, radius, damage, knockback, seconds } = SET_BONUS.ocean.ward;
+    const { player, combat } = this.context;
+    if (this.tiers.ocean < 4) {
+      if (this.hadWard) this.clearWard();
+      return;
+    }
+    if (this.hadWard && player.ward <= 0) {
+      const { x, z } = player.position;
+      combat.blast({ x, z, radius, damage, knockback, element: 'water', noAffliction: true }, WARD_COLOR, 'gearBurst', 'auto');
+      this.freezeAround(radius, seconds, WARD_COLOR);
+      this.clearWard();
+    }
+    this.wardClock -= dt;
+    if (this.wardClock > 0) return;
+    this.wardClock = interval;
+    player.ward = player.maxHp * share;
+    this.hadWard = true;
+    player.rig.setWard(true);
+  }
+
+  private clearWard(): void {
+    this.hadWard = false;
+    this.context.player.ward = 0;
+    this.context.player.rig.setWard(false);
+  }
+
+  private freezeAround(radius: number, seconds: number, color: number): void {
     const { enemies, player, vfx } = this.context;
-    const { radius, seconds } = SET_BONUS.water.freeze;
     const { x, z } = player.position;
-    vfx.shockwave(x, z, radius, WATER_COLOR);
+    vfx.shockwave(x, z, radius, color);
     for (const enemy of enemies.active) {
       if (enemy.isAlive && Math.hypot(enemy.position.x - x, enemy.position.z - z) <= radius + enemy.radius) enemy.freeze(seconds, true);
     }
@@ -83,5 +183,12 @@ export class SetBonusSystem implements GameSystem {
   reset(): void {
     this.waiting = 0;
     this.isFreezing = false;
+    this.kills = 0;
+    this.wardClock = 0;
+    for (const meteor of this.meteors) {
+      meteor.left = 0;
+      meteor.orb.visible = false;
+    }
+    this.clearWard();
   }
 }

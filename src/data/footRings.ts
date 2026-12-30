@@ -45,6 +45,8 @@ export const FIVE_ELEMENTS_RING: FootRingSpec = { style: 'fiveElements', radius:
 export const GEAR_AURA_RINGS: Readonly<Record<GearSetId, { faint: FootRingSpec; bright: FootRingSpec }>> = {
   fire: { faint: { style: 'auraFaint', radius: 0.82, color: 0xffb03a }, bright: { style: 'auraBright', radius: 0.86, color: 0xffb03a } },
   water: { faint: { style: 'auraFaint', radius: 0.96, color: 0x4fb4ff }, bright: { style: 'auraBright', radius: 1, color: 0x4fb4ff } },
+  phoenix: { faint: { style: 'auraFaint', radius: 0.82, color: 0xff6a9c }, bright: { style: 'auraBright', radius: 0.86, color: 0xff6a9c } },
+  ocean: { faint: { style: 'auraFaint', radius: 0.96, color: 0x2fe0c0 }, bright: { style: 'auraBright', radius: 1, color: 0x2fe0c0 } },
 };
 
 /** Vòng của người chơi, mỗi skin một kiểu. */

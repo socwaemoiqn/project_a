@@ -17,7 +17,7 @@ import type { ChallengeId } from '../../data/challenges';
 import type { PactId } from '../../data/upgrades';
 import { CHEST_TIERS, rollChestTier } from '../../data/chests';
 import { STONES, suppressionOf } from '../../data/economy';
-import { GEAR_BAG_SIZE, GEAR_BAG_WARN, GEAR_DROP, type GearBag, type GearGrade, type SetTiers } from '../../data/gear';
+import { NO_SETS, GEAR_BAG_SIZE, GEAR_BAG_WARN, GEAR_DROP, type GearBag, type GearGrade, type SetTiers } from '../../data/gear';
 import type { Enemy } from '../entities/Enemy';
 import { autoFuseUids, claimDeal, flushDeal, gearFuseDeal, gearModifiers, lootDeal, rollGear, setTiers, swapDeal, type GearDrop } from '../systems/Gear';
 import { HERBS, type HerbGrade } from '../../data/herbs';
@@ -1050,7 +1050,7 @@ export class RunFlow {
     stats.set('foundation', foundationModifiers(grade, save?.foundationStep ?? 0));
     stats.set('gear', save ? gearModifiers(save.gear) : []);
     this.applyBody(save ? save.bodyNodes : []);
-    this.context.applyGearSets(save ? setTiers(save.gear) : { fire: 0, water: 0 });
+    this.context.applyGearSets(save ? setTiers(save.gear) : NO_SETS);
     player.rig.setAura(grade);
     upgrades.bonusRerolls = (grade ? FOUNDATION[grade].bonus.rerolls : 0) + perkValue('reroll', save?.cultivation ?? 0);
     player.refreshModifiers();

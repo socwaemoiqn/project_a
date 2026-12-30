@@ -3,7 +3,7 @@
  * Chỉ có hàm thuần. `RunFlow` gọi, mọi thay đổi đồ và Linh Thạch đi qua `SaveStore.transact`. Số liệu ở src/data/gear.ts.
  */
 import {
-  GEAR_AUTO_GRADES, GEAR_BAG_SIZE, GEAR_DROP, GEAR_FUSE, GEAR_REALM, gearCap, linePointsOf, slotStats, GEAR_GRADES, GEAR_IDS, GEAR_PRICE, GEAR_SLOTS, SET_BONUS, lineValue, setOf, slotOf,
+  GEAR_AUTO_GRADES, GEAR_BAG_SIZE, GEAR_DROP, GEAR_FUSE, GEAR_REALM, gearCap, linePointsOf, slotStats, SET_REALM, GEAR_SETS, GEAR_GRADES, GEAR_IDS, GEAR_PRICE, GEAR_SLOTS, SET_BONUS, lineValue, setOf, slotOf,
   type GearBag, type GearGrade, type GearId, type GearItem, type GearLine, type GearSetId, type GearSlot, type SetTiers,
 } from '../../data/gear';
 import type { ActiveModifier, StatId } from '../../data/stats';
@@ -24,7 +24,7 @@ function rollGrade(tier: StageTier, roll: number): number {
   return 0;
 }
 
-export function createGear(id: GearId, grade: GearGrade, random: () => number, realm = 1): GearDrop {
+export function createGear(id: GearId, grade: GearGrade, random: () => number, realm: number = SET_REALM[setOf(id)]): GearDrop {
   const [main, ...rest] = slotStats(slotOf(id), realm);
   let total = 0;
   const roll = (stat: StatId, of: GearGrade): GearLine => {
@@ -52,8 +52,9 @@ export function rollGear(tier: StageTier, owned: ReadonlySet<GearId>, pity: numb
   const counts = isBoss && tier !== 'normal';
   let grade = rollGrade(tier, random());
   if (counts && pity >= GEAR_DROP.pityAfter) grade = Math.max(grade, EARTH);
-  const missing = GEAR_IDS.filter((id) => !owned.has(id));
-  const pool = missing.length > 0 ? missing : GEAR_IDS;
+  const ofRealm = GEAR_IDS.filter((id) => SET_REALM[setOf(id)] === realm);
+  const missing = ofRealm.filter((id) => !owned.has(id));
+  const pool = missing.length > 0 ? missing : ofRealm;
   const id = pool[Math.floor(random() * pool.length)];
   return { drop: createGear(id, GEAR_GRADES[grade], random, realm), pity: !counts ? pity : grade >= EARTH ? 0 : pity + 1 };
 }
@@ -67,7 +68,17 @@ export function setTiers(bag: GearBag): SetTiers {
     const count = worn.filter((item) => item.set === set).length;
     return count >= SET_BONUS.pieces[1] ? 4 : count >= SET_BONUS.pieces[0] ? 2 : 0;
   };
-  return { fire: tier('fire'), water: tier('water') };
+  return Object.fromEntries(GEAR_SETS.map((set) => [set, tier(set)])) as SetTiers;
+}
+
+/** Chỉ số do mốc 2 món của các bộ đang đạt cộng thêm. */
+export function setStats(tiers: SetTiers): Map<StatId, number> {
+  const stats = new Map<StatId, number>();
+  for (const set of GEAR_SETS) {
+    if (tiers[set] < 2) continue;
+    for (const [stat, add] of Object.entries(SET_BONUS[set].stats) as [StatId, number][]) stats.set(stat, (stats.get(stat) ?? 0) + add);
+  }
+  return stats;
 }
 
 /** Chỉ số của đồ đang mặc (chưa cắt trần), theo điểm và theo phần cộng thêm. */
@@ -86,7 +97,7 @@ export function gearTotals(bag: GearBag): Map<StatId, { points: number; value: n
 export function gearModifiers(bag: GearBag): ActiveModifier[] {
   const totals = new Map<StatId, number>();
   for (const [stat, { value }] of gearTotals(bag)) totals.set(stat, Math.min(gearCap(stat, equippedItems(bag)), value));
-  if (setTiers(bag).water >= 2) totals.set('spirit', (totals.get('spirit') ?? 0) + SET_BONUS.water.spirit);
+  for (const [stat, add] of setStats(setTiers(bag))) totals.set(stat, (totals.get(stat) ?? 0) + add);
   return [...totals].map(([stat, value]) => ({ stat, add: stat === 'cooldown' ? -value : value, from: 'gear' as const }));
 }
 

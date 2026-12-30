@@ -147,3 +147,18 @@ File này do `npm run check:icons` ghi ra, không sửa tay. Ảnh là webp 256x
 | 📦 Cất sẵn | `ngoc_boi_linh.webp` | Ngọc Bội Linh phẩm (Phase 9B) |
 | 📦 Cất sẵn | `ngoc_boi_thuong.webp` | Ngọc Bội Thượng phẩm (Phase 9B) |
 | 📦 Cất sẵn | `ngoc_boi_tien.webp` | Ngọc Bội Tiên phẩm (Phase 9B) |
+
+## Ảnh không khớp mã nào
+
+- `gear_fire_boots.webp`
+- `gear_fire_bracer.webp`
+- `gear_fire_crown.webp`
+- `gear_fire_pendant.webp`
+- `gear_fire_robe.webp`
+- `gear_fire_sword.webp`
+- `gear_water_boots.webp`
+- `gear_water_bracer.webp`
+- `gear_water_crown.webp`
+- `gear_water_pendant.webp`
+- `gear_water_robe.webp`
+- `gear_water_sword.webp`
