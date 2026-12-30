@@ -3,6 +3,7 @@
  * `App` chỉ nạp file này khi chạy trên máy. Mở bằng địa chỉ `#thu/<mã>` (testScenes.ts). Gửi `cmd:test-*`, nghe `test:change`; mọi việc do `TestRoom` làm.
  */
 import { useEffect, useState } from 'react';
+import { ANOMALY_IDS, type AnomalyId } from '../data/anomalies';
 import { CHAMPION_IDS } from '../data/champions';
 import { ENEMY_IDS } from '../data/enemies';
 import { LOCALES } from '../data/locale';
@@ -146,6 +147,13 @@ export function TestPanel({ bus }: { bus: EventBus }) {
               {setup[id] ? '☑' : '☐'} {label}
             </button>
           ))}
+
+          <h2>Dị tượng</h2>
+          <Picker<AnomalyId | 'none'>
+            label="Dị tượng" value={setup.anomaly ?? 'none'} options={['none', ...ANOMALY_IDS]}
+            nameOf={(id) => (id === 'none' ? 'Không có' : strings.anomalies[id].name)}
+            onPick={(id) => bus.emit('cmd:test-change', { anomaly: id === 'none' ? null : id })}
+          />
 
           <h2>Tốc độ</h2>
           <div className="test-row">

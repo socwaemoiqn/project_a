@@ -1,9 +1,12 @@
 /**
  * @file Bảng Trainer ở góc dưới trái (ở menu thì góc phải), phím F8: công tắc bật bản lưu tạm và các món trong trainerItems.ts. Chỉ hiện ở menu và ở thôn, còn nhãn TRAINER hiện suốt lúc đang bật.
- * `App` chỉ nạp file này khi chạy trên máy. Gửi `cmd:trainer-set`, `cmd:trainer-apply`, nghe `trainer:change` và `save:change`; mọi việc do `Trainer` trong engine làm.
+ * `App` chỉ nạp file này khi chạy trên máy. Ô chọn dị tượng cho ván sau không nằm trong ô lưu nên gửi riêng `cmd:anomaly-force`.
+ * Gửi `cmd:trainer-set`, `cmd:trainer-apply`, nghe `trainer:change` và `save:change`; mọi việc do `Trainer` trong engine làm.
  */
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { ANOMALY_IDS, type AnomalyId } from '../data/anomalies';
+import { LOCALES } from '../data/locale';
 import { keepGameFocus } from '../components/GameHUD';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import { TRAINER_ITEMS } from './trainerItems';
@@ -33,6 +36,12 @@ export function TrainerPanel({ bus, isInMenu, isAvailable }: TrainerPanelProps) 
   const [isTalking, setIsTalking] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [host, setHost] = useState<Element | null>(null);
+  const [anomaly, setAnomaly] = useState<AnomalyId | 'none' | ''>('');
+
+  // Tắt Trainer thì engine bỏ lựa chọn này, nên ô chọn cũng về ngẫu nhiên.
+  useEffect(() => {
+    if (!isOn) setAnomaly('');
+  }, [isOn]);
 
   useEffect(() => {
     const subscriptions = [
@@ -107,6 +116,21 @@ export function TrainerPanel({ bus, isInMenu, isAvailable }: TrainerPanelProps) 
               <button type="button" onMouseDown={keepGameFocus} onClick={() => bus.emit('cmd:trainer-set', { isOn: true })}>Dùng tiếp</button>
             </div>
           )}
+          <fieldset disabled={!isOn} data-item="anomaly">
+            <legend>Dị tượng ván sau</legend>
+            <select
+              aria-label="Dị tượng ván sau" value={anomaly}
+              onChange={(event) => {
+                const value = event.currentTarget.value as AnomalyId | 'none' | '';
+                setAnomaly(value);
+                bus.emit('cmd:anomaly-force', { id: value || null });
+              }}
+            >
+              <option value="">Ngẫu nhiên</option>
+              <option value="none">Không có</option>
+              {ANOMALY_IDS.map((id) => <option key={id} value={id}>{LOCALES.vi.anomalies[id].name}</option>)}
+            </select>
+          </fieldset>
           {TRAINER_ITEMS.map(({ id, label, describe, buttons, pick }) => (
             <fieldset key={id} disabled={!isOn} data-item={id}>
               <legend>{label}: <b>{describe(slot)}</b></legend>

@@ -8,6 +8,7 @@ import { SKILL_IDS, SKILLS } from '../data/skills';
 import { BASE_SKILL_SLOTS } from '../data/unlocks';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import { formatTime } from './formatTime';
+import { AnomalyBadge } from './AnomalyBadge';
 import { BoonBadge } from './BoonBadge';
 import { TribulationBadge } from './TribulationBadge';
 import { UpgradeIcon } from './upgradeIcons';
@@ -47,6 +48,7 @@ export function ProgressHUD({ bus, strings }: ProgressHUDProps) {
     <section className="progress-hud">
       <div className="xp-row">
         <span className="level-badge">{strings.level} {progress?.level ?? 1}</span>
+        <AnomalyBadge bus={bus} strings={strings} />
         <TribulationBadge rank={progress?.pacts.length ?? 0} strings={strings} />
         <BoonBadge points={progress?.boonPoints ?? 0} strings={strings} />
         <div className="xp-meter">

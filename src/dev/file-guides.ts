@@ -1199,6 +1199,26 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Ra lúc nào, con nào: champions trong STAGES.', 'Máu và đòn đánh: champions.json.'],
     related: ['src/data/stages.ts', 'src/data/champions.ts', 'src/engine/systems/SpawnSystem.ts', 'src/engine/systems/ChestSystem.ts'],
   },
+  'src/data/anomalies.ts': {
+    summary: 'Dị tượng mỗi trận (Trăng máu, Sương mù): khả năng gặp, hệ số quái và Linh Thạch, màu trời và màn sương.',
+    tweaks: ['Quái hung hơn và thưởng Linh Thạch: ANOMALIES.', 'Khả năng gặp: ANOMALY_PLAN.', 'Trời đỏ: BLOOD_MOON. Độ rộng vòng nhìn và độ đặc của sương: MIST.'],
+    related: ['src/engine/sandbox/RunFlow.ts', 'src/engine/sandbox/AnomalyMist.ts', 'src/data/locale.ts'],
+  },
+  'src/engine/sandbox/AnomalyMist.ts': {
+    summary: 'Màn sương của dị tượng Sương mù, chừa rõ một vòng quanh nhân vật, vẽ dưới cảnh báo đòn và hiệu ứng.',
+    tweaks: ['Độ rộng, độ đặc, màu và tốc độ trôi: MIST trong anomalies.ts.', 'Thứ tự vẽ: MIST_ORDER.'],
+    related: ['src/data/anomalies.ts', 'src/engine/sandbox/SandboxEngine.ts'],
+  },
+  'src/components/AnomalyBadge.tsx': {
+    summary: 'Huy hiệu dị tượng trên HUD, trỏ vào để xem lại luật.',
+    tweaks: ['Biểu tượng: AnomalyIcon.', 'Kiểu dáng: .anomaly-badge trong global.css.'],
+    related: ['src/components/AnomalyBanner.tsx', 'src/components/StageBar.tsx'],
+  },
+  'src/components/AnomalyBanner.tsx': {
+    summary: 'Bảng báo tên và luật dị tượng lúc vào trận, và quầng đỏ quanh mép màn hình lúc trăng máu.',
+    tweaks: ['Ở lại bao lâu: ANOMALY_BANNER_SECONDS (đổi thì đổi cả animation anomaly-show trong global.css).'],
+    related: ['src/components/AnomalyBadge.tsx', 'src/data/anomalies.ts'],
+  },
   'src/data/encounters.ts': {
     summary: 'Sự kiện giữa trận và nhiệm vụ nhỏ: thời hạn, phần thưởng, giá phải trả, lịch ra.',
     tweaks: ['Máu, tốc độ, thời hạn, phần thưởng từng sự kiện: ENCOUNTERS.', 'Lúc ra và khoảng cách: ENCOUNTER_PLAN.'],

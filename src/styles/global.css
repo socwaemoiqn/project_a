@@ -8959,3 +8959,113 @@ li.battle-slot:not([data-skill]) {
 .stage-rewards:has(li:hover, li:focus-visible) > h3 {
   visibility: hidden;
 }
+
+/* Dị tượng của trận: huy hiệu cạnh thanh ải, bảng báo lúc vào trận và quầng màu quanh mép màn hình. */
+.anomaly-badge {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px 4px 6px;
+  white-space: nowrap;
+  color: var(--text);
+  background: var(--pill);
+  border: 1px solid var(--gilt);
+  border-radius: 999px;
+  pointer-events: auto;
+}
+
+.anomaly-badge[data-anomaly='bloodMoon'] {
+  color: #ffd9d0;
+  background: rgb(44 12 16 / 88%);
+  border-color: #ff5a48;
+}
+
+.anomaly-badge .anomaly-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.anomaly-badge .hint {
+  top: calc(100% + 6px);
+  bottom: auto;
+  left: auto;
+  right: 0;
+  width: 260px;
+  max-width: none;
+  white-space: normal;
+}
+
+.stage-bar .anomaly-badge {
+  position: absolute;
+  top: 36px;
+  left: calc(100% + 12px);
+}
+
+.stage-bar .anomaly-badge .hint {
+  left: 0;
+  right: auto;
+}
+
+.anomaly-banner {
+  position: fixed;
+  top: calc(14px + 58px * var(--hud-scale, 1));
+  left: 50%;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: min(640px, 92vw);
+  padding: 5px 16px 6px 10px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--text, #f6efda);
+  pointer-events: none;
+  background: rgb(15 40 41 / 82%);
+  border: 1px solid #6d6237;
+  border-radius: 14px;
+  translate: -50% 0;
+  zoom: var(--hud-scale, 1);
+  animation: anomaly-show 4s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+}
+
+.anomaly-banner[data-anomaly='bloodMoon'] {
+  background: rgb(60 14 14 / 85%);
+  border-color: #ff5a48;
+}
+
+.anomaly-banner .anomaly-icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+.anomaly-banner strong {
+  flex-shrink: 0;
+  font-size: 15px;
+  color: #f0c763;
+}
+
+.anomaly-tint {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.anomaly-tint[data-anomaly='bloodMoon'] {
+  background: radial-gradient(ellipse at center, transparent 52%, rgb(110 0 8 / 55%) 100%);
+}
+
+@keyframes anomaly-show {
+  0% { opacity: 0; transform: translateY(-6px); }
+  8%, 88% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anomaly-banner {
+    animation: none;
+  }
+}

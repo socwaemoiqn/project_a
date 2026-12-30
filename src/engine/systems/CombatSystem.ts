@@ -345,6 +345,9 @@ export class CombatSystem implements GameSystem {
     return out.length;
   }
 
+  /** Hệ số sát thương theo hệ của dị tượng đang có. Đặt từ lúc vào ván, nên `reset` không xoá. */
+  elementScale: Readonly<Partial<Record<DamageElement, number>>> = {};
+
   /**
    * Gây sát thương lên một mục tiêu, kèm số, tia lửa, tia văng và việc tính quái bị diệt.
    * @param source nơi được tính công trong bảng tổng kết
@@ -364,6 +367,8 @@ export class CombatSystem implements GameSystem {
     const isScaled = enemy !== null && !hit.isFixed;
     const counter = isScaled && element ? counterOf(element, enemy.definition.elements) : 'none';
     let damage = isScaled ? hit.damage * this.damageTakenBy(enemy) * COUNTER_DAMAGE[counter] : hit.damage;
+    // Dị tượng làm yếu hoặc mạnh một hệ. Cháy và độc lấy theo số này nên tự đổi theo.
+    if (isScaled && element) damage *= this.elementScale[element] ?? 1;
     // Chí mạng và khuếch đại chỉ tính trên đòn gốc: cháy, độc và phản ứng đã lấy theo số này.
     let isCrit = false;
     if (isScaled && !hit.isLingering) {
@@ -398,7 +403,8 @@ export class CombatSystem implements GameSystem {
       if (!enemy.isAlive) return;
       if (isImmuneTo(element, enemy.definition)) continue;
       this.reactions.trigger(enemy, element, damage, source);
-      if (enemy.isAlive) this.afflict(enemy, element, damage, source);
+      // Đòn gốc không mang hệ này, nên hệ số của dị tượng phải nhân ở đây.
+      if (enemy.isAlive) this.afflict(enemy, element, damage * (this.elementScale[element] ?? 1), source);
     }
   }
 
