@@ -439,10 +439,11 @@ export class CharacterController {
 
   /**
    * @param ratio phần HP tối đa được hồi, 0..1
+   * @param isPickup máu từ vật phẩm nhặt trên sân, không bị Phệ Linh chặn
    * @returns số HP thật sự hồi được, 0 khi máu đang đầy
    */
-  heal(ratio: number): number {
-    if (this.isDead || !this.hooks.canHeal()) return 0;
+  heal(ratio: number, isPickup = false): number {
+    if (this.isDead || (!isPickup && !this.hooks.canHeal())) return 0;
     const gained = Math.min(this.maxHp - this.hp, this.maxHp * ratio);
     if (gained > 0) this.setHp(this.hp + gained);
     return gained;

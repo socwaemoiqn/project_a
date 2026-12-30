@@ -2,7 +2,7 @@
  * @file Nơi duy nhất biến thời gian đã qua của màn thành độ khó: sức mạnh quái, thành phần và nhịp mỗi đợt, XP cho từng cấp.
  * `SpawnSystem`, `BossSystem`, `PickupSystem` và `UpgradeSystem` hỏi nó. Đường cong ở difficulty.ts, thời lượng màn ở stages.ts.
  * Điểm thẻ Cơ Duyên (`setBoonPoints`) làm quái đông và quái thường trâu thêm từ đợt kế tiếp, số ở boons.ts.
- * Bậc độ khó của ải (`setTier`, số ở tiers.ts) nhân thêm máu, sát thương, tốc độ chạy và thêm tinh anh vào lịch.
+ * Bậc độ khó của ải (`setTier`, số ở tiers.ts) nhân thêm máu, sát thương, tốc độ chạy và thêm tinh anh vào lịch và nâng trần cấp.
  * Dị tượng của trận (`setAnomaly`, anomalies.ts) nhân thêm tốc độ chạy và sát thương, không đụng máu và XP.
  * Các đợt muộn theo `WAVE_RULES.late`: thưa hơn (XP mỗi con `xpShare` tự bù), còn quái của đợt thì nhanh, trâu và đau hơn.
  */
@@ -19,6 +19,8 @@ import { championsOf, TIERS, type StageTier } from '../../data/tiers';
 /** Số bước khi cộng dồn XP của cả màn. */
 const XP_STEPS = 600;
 const RANKS = Object.keys(RANK_GROWTH) as EnemyRank[];
+/** Số cấp thêm nhiều nhất của các bậc, để bảng XP tính sẵn đủ dùng cho mọi bậc. */
+const EXTRA_LEVELS = Math.max(...Object.values(TIERS).map(({ levels }) => levels));
 
 /** Hệ số nhân với chỉ số gốc của quái. */
 export interface PowerScale {
@@ -81,8 +83,9 @@ export class DifficultySystem {
     return (isUpgraded ? UPGRADED_ENEMIES : ENEMIES)[id];
   }
 
+  /** Trần cấp của ải cộng số cấp thêm của bậc đang chơi. */
   get maxLevel(): number {
-    return this.stage.maxLevel;
+    return this.stage.maxLevel + TIERS[this.tier].levels;
   }
   get durationMinutes(): number {
     return this.stage.durationMinutes;
@@ -231,7 +234,7 @@ export class DifficultySystem {
 
   /** XP để lên cấp kế. Bằng 0 khi đã ở cấp tối đa. */
   xpNeeded(level: number): number {
-    return this.xpTable[level - 1] ?? 0;
+    return level < this.maxLevel ? this.xpTable[level - 1] ?? 0 : 0;
   }
 }
 
@@ -253,7 +256,8 @@ function shareAt(id: EnemyId, pressure: number): number {
 
 /**
  * Chia XP mà quái của cả màn mang theo cho các cấp, theo `LEVEL_PACE`. Ngân sách của đợt tính bằng độ nguy hiểm, mà XP
- * cũng là độ nguy hiểm, nên ngân sách mỗi giây chính là XP mỗi giây.
+ * cũng là độ nguy hiểm, nên ngân sách mỗi giây chính là XP mỗi giây. Các cấp vượt `maxLevel` (bậc Khó, Hiểm) kéo dài
+ * cùng đường cong, theo đà của đoạn cuối; XP của các cấp cũ không đổi.
  */
 function planXp({ durationMinutes, maxLevel, budget }: StageDefinition): number[] {
   const { demand, finishAt, exponent, collected, minXp } = LEVEL_PACE;
@@ -268,5 +272,5 @@ function planXp({ durationMinutes, maxLevel, budget }: StageDefinition): number[
     const index = Math.min(XP_STEPS - 1, Math.floor(step));
     return earned[index] + (earned[index + 1] - earned[index]) * (step - index);
   };
-  return Array.from({ length: maxLevel - 1 }, (_, i) => Math.max(minXp, Math.round(demand * (earnedBy(i + 2) - earnedBy(i + 1)))));
+  return Array.from({ length: maxLevel - 1 + EXTRA_LEVELS }, (_, i) => Math.max(minXp, Math.round(demand * (earnedBy(i + 2) - earnedBy(i + 1)))));
 }

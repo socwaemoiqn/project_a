@@ -333,7 +333,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/arenas.ts', 'src/data/difficulty.ts', 'src/engine/systems/BossSystem.ts', 'src/data/locale.ts', 'src/data/regions.ts', 'src/components/StageDialog.tsx'],
   },
   'src/data/tiers.ts': {
-    summary: 'Ba bậc độ khó của ải (Thường, Khó, Hiểm): hệ số máu, sát thương, tốc độ chạy, Linh Thạch, số tinh anh thêm và luật mở bậc.',
+    summary: 'Ba bậc độ khó của ải (Thường, Khó, Hiểm): hệ số máu, sát thương, tốc độ chạy, Linh Thạch, XP, trần cấp, số tinh anh thêm và luật mở bậc.',
     tweaks: ['Bậc khó hơn hay dễ hơn, thưởng nhiều hay ít: TIERS.', 'Tinh anh thêm ra lúc nào: TIER_CHAMPION_PLAN.', 'Điều kiện mở bậc: isTierOpen. Chữ hiển thị: tiers trong locale.ts.'],
     related: ['src/engine/systems/DifficultySystem.ts', 'src/engine/sandbox/RunFlow.ts', 'src/components/TierPicker.tsx', 'src/data/stages.ts'],
   },

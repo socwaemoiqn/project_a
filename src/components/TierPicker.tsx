@@ -8,10 +8,11 @@ import { LockIcon } from './TitleAssets';
 
 /** Dòng tóm tắt hệ số của một bậc. */
 export function describeTier(tier: StageTier, strings: Strings): string {
-  const { hp, speed, stones, champions } = TIERS[tier];
+  const { hp, speed, stones, champions, xp, levels } = TIERS[tier];
   const number = (value: number): string => String(value).replace('.', strings.tiers.decimal);
   if (tier === 'normal') return strings.tiers.normalEffects;
-  return strings.tiers.effects.replace('{power}', number(hp)).replace('{speed}', String(Math.round((speed - 1) * 100))).replace('{stones}', number(stones)).replace('{champions}', String(champions));
+  return strings.tiers.effects.replace('{power}', number(hp)).replace('{speed}', String(Math.round((speed - 1) * 100))).replace('{stones}', number(stones)).replace('{champions}', String(champions))
+    .replace('{xp}', String(Math.round((xp - 1) * 100))).replace('{levels}', String(levels));
 }
 
 export function TierPicker({ strings, tier, isOpen, onPick }: { strings: Strings; tier: StageTier; isOpen: (tier: StageTier) => boolean; onPick: (tier: StageTier) => void }) {

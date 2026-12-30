@@ -38,24 +38,24 @@ export type PactId = 'huyet_te' | 'cuong_tam' | 'ma_khu' | 'pha_khong' | 'nghich
 
 /** Mọi dòng đều nhân sau tu vi, nên phần được và phần mất luôn đúng như ghi trên thẻ. */
 export const PACTS: Readonly<Record<PactId, readonly StatModifier[]>> = {
-  huyet_te: [{ stat: 'damage', multiply: 1.35 }, { stat: 'maxHp', multiply: 0.8 }],
-  cuong_tam: [{ stat: 'cooldown', multiply: 0.83 }, { stat: 'moveSpeed', multiply: 0.85 }],
-  ma_khu: [{ stat: 'maxHp', multiply: 1.4 }, { stat: 'cooldown', multiply: 1.2 }],
-  pha_khong: [{ stat: 'moveSpeed', multiply: 1.2 }, { stat: 'cooldown', multiply: 0.9 }, { stat: 'maxHp', multiply: 0.75 }],
-  nghich_menh: [{ stat: 'damage', multiply: 1.17 }, { stat: 'magnet', multiply: 0.4 }],
-  sat_luc_dao: [{ stat: 'critChance', add: 0.18 }, { stat: 'maxHp', multiply: 0.8 }],
-  hu_anh: [{ stat: 'dodge', add: 0.15 }, { stat: 'damage', multiply: 0.85 }],
-  phe_linh: [{ stat: 'damage', multiply: 1.35 }, { stat: 'regen', multiply: 0 }],
+  huyet_te: [{ stat: 'damage', multiply: 1.4 }, { stat: 'maxHp', multiply: 0.8 }],
+  cuong_tam: [{ stat: 'cooldown', multiply: 0.75 }, { stat: 'moveSpeed', multiply: 0.85 }],
+  ma_khu: [{ stat: 'maxHp', multiply: 1.4 }, { stat: 'cooldown', multiply: 1.15 }],
+  pha_khong: [{ stat: 'moveSpeed', multiply: 1.3 }, { stat: 'cooldown', multiply: 0.85 }, { stat: 'maxHp', multiply: 0.75 }],
+  nghich_menh: [{ stat: 'damage', multiply: 1.25 }, { stat: 'magnet', multiply: 0.4 }],
+  sat_luc_dao: [{ stat: 'critChance', add: 0.15 }, { stat: 'maxHp', multiply: 0.75 }],
+  hu_anh: [{ stat: 'dodge', add: 0.22 }, { stat: 'damage', multiply: 0.85 }],
+  phe_linh: [{ stat: 'damage', multiply: 1.6 }, { stat: 'regen', multiply: 0 }],
   bat_diet: [{ stat: 'maxHp', multiply: 0.75 }],
 };
 
 /** Thẻ cho sống lại một lần mỗi trận, với chừng này phần máu tối đa. */
-export const PACT_REVIVE: Readonly<Partial<Record<PactId, number>>> = { bat_diet: 0.3 };
+export const PACT_REVIVE: Readonly<Partial<Record<PactId, number>>> = { bat_diet: 0.5 };
 
 /** Số Thẻ Nghịch Thiên nhiều nhất lấy được trong một trận, cũng là bậc Thiên Phạt cao nhất. */
 export const PACT_LIMIT = 5;
 
-/** Thẻ chặn mọi nguồn hồi máu: tự hồi, đan, rương, linh tuyền và thẻ Cơ Duyên. Bất Diệt vẫn cho đứng dậy được. */
+/** Thẻ chặn hồi máu: tự hồi, rương, linh tuyền, thẻ Cơ Duyên và bỏ qua thẻ. Đan Dược nhặt trên sân vẫn hồi, Bất Diệt vẫn cho đứng dậy. */
 export const PACT_NO_HEAL: readonly PactId[] = ['phe_linh'];
 
 /** Vừa đứng dậy thì chừng này giây không nhận gì cả. */

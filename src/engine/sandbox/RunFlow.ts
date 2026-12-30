@@ -1158,7 +1158,7 @@ export class RunFlow {
     if (this.isTesting || this.dueling) return; // Bảng thẻ hiện lên sẽ cắt ngang lúc thử.
     const { upgrades, events } = this.context;
     const { level } = upgrades;
-    upgrades.addXp(xp * this.context.difficulty.xpShare);
+    upgrades.addXp(xp * this.context.difficulty.xpShare * TIERS[this.currentTier].xp);
     if (upgrades.level === level) return;
     this.emitProgress();
     // Thẻ còn phải chờ thì bảng chưa mở, nên báo lên cấp bằng tiếng ở đây.

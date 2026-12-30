@@ -1826,7 +1826,7 @@ test('thẻ Nghịch Thiên: tối đa một thẻ mỗi lần, luôn còn thẻ
   assert.ok(run.rate > 0.25 && run.rate < 0.45, `tỉ lệ ra thẻ ${run.rate}`);
   delete run.rate;
   assert.deepEqual(run, {
-    early: 0, most: 1, onlyPacts: 0, after: { damage: 1.35, maxHp: 0.8, hp: true }, again: 0, maxed: 0, left: 0, damage: 1,
+    early: 0, most: 1, onlyPacts: 0, after: { damage: 1.4, maxHp: 0.8, hp: true }, again: 0, maxed: 0, left: 0, damage: 1,
   });
 });
 
@@ -2538,6 +2538,12 @@ test('bậc độ khó: chỉ mở theo thứ tự, Khó nhân máu và Linh Th�
   const base = await bossHp();
   const speed = () => page.evaluate(() => engine.difficulty.scaleFor('minion').speed);
   const pace = await speed();
+  // Trần cấp và XP cần của các cấp cũ: bậc cao chỉ kéo dài thêm ở đuôi.
+  const levels = () => page.evaluate(() => {
+    const { difficulty } = engine;
+    return { max: difficulty.maxLevel, need: Array.from({ length: difficulty.maxLevel }, (_, i) => difficulty.xpNeeded(i + 1)) };
+  });
+  const normal = await levels();
   await win(page);
   let { data } = await saved(page, 'slot-1');
   const { wins } = data.records.rung_thon.phamNhan;
@@ -2548,6 +2554,10 @@ test('bậc độ khó: chỉ mở theo thứ tự, Khó nhân máu và Linh Th�
   assert.equal(await page.locator('.stage-bar .tier-badge').textContent(), 'Bậc Khó');
   assert.ok(Math.abs(await bossHp() - base * 1.8) < 0.01);
   assert.ok(Math.abs(await speed() - pace * 1.05) < 0.001);
+  const hard = await levels();
+  assert.equal(hard.max, normal.max + 3);
+  assert.deepEqual(hard.need.slice(0, normal.max - 1), normal.need.slice(0, -1));
+  assert.ok(hard.need.slice(normal.max - 1, -1).every((need) => need > 0) && hard.need.at(-1) === 0);
   assert.equal(await page.evaluate(() => engine.difficulty.champions.length), 2);
   assert.equal(await page.evaluate(() => { engine.run.addStones(100); return engine.run.stones; }), 125);
   await page.evaluate(() => engine.bus.emit('cmd:restart', {}));
@@ -2561,6 +2571,7 @@ test('bậc độ khó: chỉ mở theo thứ tự, Khó nhân máu và Linh Th�
   await enter('perilous');
   assert.ok(Math.abs(await bossHp() - base * 2.5) < 0.01);
   assert.ok(Math.abs(await speed() - pace * 1.1) < 0.001);
+  assert.equal((await levels()).max, normal.max + 5);
 });
 
 test('thua rồi chơi lại: mọi thứ của ván được đặt lại', async (page) => {
@@ -3923,6 +3934,8 @@ test('Nghịch Thiên mới: bốn thẻ đổi đúng chỉ số, Bất Diệt 
     take('phe_linh'); const regen = [values.damage, values.regen];
     player.setHp(player.maxHp * 0.5); const blocked = player.heal(0.2); drop('phe_linh');
     const healed = [blocked, player.heal(0.2) > 0];
+    // Phệ Linh không chặn máu từ Đan Dược nhặt được.
+    take('phe_linh'); player.setHp(player.maxHp * 0.5); const potion = player.heal(0.2, true) > 0; drop('phe_linh');
     player.setHp(player.maxHp);
     take('bat_diet');
     const kill = () => { player.invulnerable = player.rewindGuard = 0; player.receiveHit({ damage: 1e6, knockback: 0, directionX: 1, directionZ: 0 }); };
@@ -3934,13 +3947,14 @@ test('Nghịch Thiên mới: bốn thẻ đổi đúng chỉ số, Bất Diệt 
     for (const id of ['huyet_te', 'cuong_tam', 'ma_khu', 'pha_khong', 'nghich_menh']) take(id);
     const limit = [upgrades.pacts.length, upgrades.takeNextPact()];
     kill();
-    return { crit, dodge, regen, healed, first, again, limit, dead: player.isDead };
+    return { crit, dodge, regen, healed, potion, first, again, limit, dead: player.isDead };
   });
-  assert.deepEqual(run.crit, [0.18, 0.8]);
-  assert.deepEqual(run.dodge, [0.15, 0.85]);
-  assert.deepEqual(run.regen, [1.35, 0]);
+  assert.deepEqual(run.crit, [0.15, 0.75]);
+  assert.deepEqual(run.dodge, [0.22, 0.85]);
+  assert.deepEqual(run.regen, [1.6, 0]);
+  assert.equal(run.potion, true);
   assert.deepEqual(run.healed, [0, true]);
-  assert.deepEqual([run.first[0], Math.round(run.first[1] * 10), run.first[2]], [false, 3, true]);
+  assert.deepEqual([run.first[0], Math.round(run.first[1] * 10), run.first[2]], [false, 5, true]);
   assert.deepEqual([run.again, run.limit, run.dead], [0, [5, false], true]);
 });
 

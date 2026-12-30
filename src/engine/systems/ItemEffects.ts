@@ -25,7 +25,7 @@ const ATTRACT_COLOR = 0xffd75a;
 /** Mỗi kiểu tác dụng một bộ xử lý. Trả về false nếu lúc này chưa cần, và vật phẩm nằm lại trên sân. */
 const HANDLERS: { readonly [K in EffectKind]: Handler<K> } = {
   heal: ({ ratio }, { player, vfx, numbers }) => {
-    const gained = player.heal(ratio);
+    const gained = player.heal(ratio, true);
     if (gained === 0) return false;
     const { x, z } = player.position;
     numbers.spawn(x, 1.9, z + 0.3, gained, HEAL_COLOR, 1.2);
