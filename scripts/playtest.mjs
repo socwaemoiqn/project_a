@@ -7203,6 +7203,10 @@ test('chương 2: sang Phường thị, lĩnh thưởng ở bảng treo thưởn
   await page.getByRole('button', { name: 'Lĩnh thưởng' }).click();
   await page.waitForFunction(() => engine.saves.loadSlot(0).bounties.hunt === 0);
   assert.equal(await page.evaluate(() => engine.saves.loadSlot(0).stones), 6000);
+  // Số dư chạy tăng tới đúng số, đếm một lần lĩnh, linh thạch bay xong thì gỡ hết.
+  await page.locator('.goods-wallet b', { hasText: '6.000' }).waitFor();
+  assert.equal(await page.evaluate(() => engine.saves.loadSlot(0).bountyClaims.hunt), 1);
+  await page.waitForFunction(() => !document.querySelector('.bounty-stone'));
   // Việc chưa đủ số thì gọi thẳng cũng không được tiền.
   await page.evaluate(() => engine.bus.emit('cmd:bounty-claim', { id: 'champions' }));
   assert.equal(await page.evaluate(() => engine.saves.loadSlot(0).stones), 6000);

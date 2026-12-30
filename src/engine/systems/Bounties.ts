@@ -15,5 +15,8 @@ export const bountyTallyDeal = (gained: BountyProgress): Deal => ({
 export const bountyClaimDeal = (id: BountyId): Deal => ({
   gain: { stones: BOUNTIES[id].stones },
   check: (save) => save.bounties[id] >= BOUNTIES[id].goal,
-  apply: (draft) => { draft.bounties[id] = 0; },
+  apply: (draft) => {
+    draft.bounties[id] = 0;
+    draft.bountyClaims[id]++;
+  },
 });

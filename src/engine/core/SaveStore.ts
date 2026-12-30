@@ -76,6 +76,8 @@ export interface SaveData {
   tally: Record<TallyId, number>;
   /** Tiến độ bảng treo thưởng từ lần lĩnh gần nhất, từ bản 0.179.0. */
   bounties: BountyProgress;
+  /** Số lần đã lĩnh thưởng của từng việc săn, từ bản 0.180.0. */
+  bountyClaims: BountyProgress;
   /** Ải đã thắng bậc Hiểm mà không dùng Thiên Nghịch Châu. */
   cleanPerilous: readonly StageId[];
   /** Huyệt Thể Tu vừa bị gỡ do đổi giá, chưa báo cho người chơi. */
@@ -360,6 +362,7 @@ function readSave(data: Fields): SaveData {
     bodyNodes: fitBodyNodes(readIds(data.bodyNodes, BODY_NODE_IDS)),
     tally: readTally(data.tally),
     bounties: readBounties(data.bounties),
+    bountyClaims: readBountyClaims(data.bountyClaims),
     cleanPerilous: readIds(data.cleanPerilous, STAGE_IDS),
     bodyRefunded: data.bodyRefunded === true,
     bodyStages: readIds(data.bodyStages, STAGE_IDS),
@@ -385,6 +388,11 @@ function readSave(data: Fields): SaveData {
 function readBounties(value: unknown): BountyProgress {
   const fields = isFields(value) ? value : {};
   return Object.fromEntries(BOUNTY_IDS.map((id) => [id, Math.floor(readNumber(fields[id], 0, 0, BOUNTIES[id].goal))])) as BountyProgress;
+}
+
+function readBountyClaims(value: unknown): BountyProgress {
+  const fields = isFields(value) ? value : {};
+  return Object.fromEntries(BOUNTY_IDS.map((id) => [id, readCount(fields[id])])) as BountyProgress;
 }
 
 const emptySave = (): SaveData => readSave({});

@@ -2042,6 +2042,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Hình dáng: các class .goods trong global.css. Tranh nền: CHARACTER_SCREEN.art.'],
     related: ['src/components/InventoryDialog.tsx', 'src/components/ShopDialog.tsx', 'src/components/Dialog.tsx'],
   },
+  'src/components/BountyIcons.tsx': {
+    summary: 'Hình vẽ của bảng treo thưởng: ba icon việc săn và trận đồ bát quái làm nền.',
+    tweaks: ['Đổi nét vẽ của icon.'],
+    related: ['src/components/BountyDialog.tsx'],
+  },
   'src/components/BountyDialog.tsx': {
     summary: 'Bảng treo thưởng ở Phường thị: ba việc săn, tiến độ, phần thưởng và nút lĩnh.',
     tweaks: ['Đổi cách bày bảng.', 'Số cần và tiền thưởng ở src/data/bounties.ts.'],

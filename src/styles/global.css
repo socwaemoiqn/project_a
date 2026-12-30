@@ -2949,17 +2949,259 @@ dialog.dialog[data-full] {
   transform: translateY(-2px);
 }
 
-/* Hình của ba việc săn là icon một màu, nên phải tự đặt cỡ. */
-.goods-slot[data-bounty] svg {
-  width: 72px;
-  height: 72px;
-  color: var(--gilt);
+/* Bảng treo thưởng: ba lệnh săn là ba tấm bia treo trên dây, viền vàng và móc góc; đang chọn thì viền sáng vàng. */
+.bounty-board {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  width: min(820px, 100%);
+  padding: 16px 8px 8px;
+  perspective: 900px;
 }
 
-.bounty-hero svg {
+.dialog .bounty-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 22px 16px 14px;
+  color: var(--text);
+  background: linear-gradient(180deg, rgb(30 72 68 / 96%), rgb(10 30 31 / 96%));
+  border: 1px solid var(--gilt-soft);
+  border-radius: 10px;
+  transition: transform 0.3s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+/* Dây treo ở đỉnh bia. */
+.dialog .bounty-card::before {
+  content: '';
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  width: 36px;
+  height: 14px;
+  border: 2px solid var(--gilt);
+  border-bottom: 0;
+  border-radius: 18px 18px 0 0;
+  transform: translateX(-50%);
+}
+
+/* Bốn móc góc mảnh bên trong viền. */
+.dialog .bounty-card::after {
+  --corner: linear-gradient(var(--gilt), var(--gilt));
+  content: '';
+  position: absolute;
+  inset: 5px;
+  pointer-events: none;
+  background:
+    var(--corner) left top / 14px 1px, var(--corner) left top / 1px 14px,
+    var(--corner) right top / 14px 1px, var(--corner) right top / 1px 14px,
+    var(--corner) left bottom / 14px 1px, var(--corner) left bottom / 1px 14px,
+    var(--corner) right bottom / 14px 1px, var(--corner) right bottom / 1px 14px;
+  background-repeat: no-repeat;
+}
+
+.dialog .bounty-card:hover {
+  background: linear-gradient(180deg, rgb(42 92 86 / 96%), rgb(13 38 39 / 96%));
+}
+
+.dialog .bounty-card[aria-pressed='true'] {
+  color: var(--text);
+  background: linear-gradient(180deg, rgb(48 102 94 / 96%), rgb(14 42 43 / 96%));
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 0 26px rgb(240 199 99 / 45%);
+  transform: translateY(-6px);
+}
+
+.dialog .bounty-card:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+.bounty-emblem {
+  display: grid;
+  place-items: center;
   width: 96px;
   height: 96px;
+  color: var(--accent);
+  background: radial-gradient(circle, #2f6b62, #0c2222 70%);
+  border: 1px solid var(--gilt);
+  border-radius: 50%;
+}
+
+.bounty-emblem .bounty-icon {
+  width: 58px;
+  height: 58px;
+}
+
+.bounty-card strong {
+  font-size: 18px;
+}
+
+.bounty-card .bounty-bar {
+  align-self: stretch;
+}
+
+.bounty-count {
+  color: var(--muted);
+}
+
+.bounty-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 14px;
+  color: var(--accent);
+  background: var(--pill);
+  border: 1px solid var(--gilt-soft);
+  border-radius: 999px;
+}
+
+.bounty-pill svg,
+.bounty-stone svg {
+  width: 18px;
+  height: 18px;
+}
+
+.bounty-foot {
+  display: grid;
+  place-items: center;
+  min-height: 34px;
+}
+
+.bounty-foot em {
+  color: #8fe0c0;
+  font-size: 14px;
+}
+
+.bounty-badge {
+  position: relative;
+  padding: 5px 20px;
+  font-weight: 700;
+  background: linear-gradient(180deg, #a53528, #6f1d16);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+}
+
+/* Quầng của nhãn thở chậm: chỉ đổi opacity. */
+.bounty-badge::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  box-shadow: 0 0 16px 2px var(--accent);
+  animation: bounty-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes bounty-pulse {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 1; }
+}
+
+/* Vừa lĩnh xong: thẻ lật một vòng rồi trở lại thành lệnh săn mới. */
+.dialog .bounty-card[data-fresh] {
+  animation: bounty-flip 0.8s 0.5s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+@keyframes bounty-flip {
+  from { transform: translateY(-6px) rotateY(0); }
+  50% { transform: translateY(-6px) rotateY(90deg) scale(1.04); }
+  51% { transform: translateY(-6px) rotateY(-90deg) scale(1.04); }
+  to { transform: translateY(-6px) rotateY(0); }
+}
+
+.dialog .goods-hero.bounty-hero {
+  position: relative;
+  flex: none;
+  height: clamp(130px, 22vh, 230px);
+  overflow: hidden;
+}
+
+.bounty-hero > * {
+  grid-area: 1 / 1;
+}
+
+.bounty-hero .bounty-icon {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  margin-bottom: 24px;
+  color: var(--accent);
+  filter: drop-shadow(0 0 10px rgb(240 199 99 / 55%));
+}
+
+.bounty-bagua {
+  width: 210px;
+  height: 210px;
   color: var(--gilt);
+  opacity: 0.2;
+  animation: bounty-turn 60s linear infinite;
+}
+
+@keyframes bounty-turn {
+  to { transform: rotate(360deg); }
+}
+
+.bounty-status {
+  position: absolute;
+  bottom: 8px;
+  padding: 2px 14px;
+  font-size: 13px;
+  color: var(--muted);
+  background: var(--pill);
+  border: 1px solid var(--gilt-soft);
+  border-radius: 999px;
+}
+
+.bounty-status[data-done] {
+  color: #9ff0cf;
+  border-color: #5fd0a8;
+}
+
+.bounty-info {
+  margin-top: 6px;
+  padding: 10px 14px;
+  color: var(--muted);
+  font-size: 14px;
+  background: rgb(8 24 24 / 70%);
+  border: 1px solid var(--gilt-soft);
+  border-radius: 8px;
+}
+
+.bounty-info p + p {
+  margin-top: 4px;
+}
+
+/* Số dư loé vàng lúc linh thạch bay tới. */
+.goods-wallet[data-flash] {
+  position: relative;
+}
+
+.goods-wallet[data-flash]::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  box-shadow: 0 0 22px 4px var(--accent);
+  opacity: 0;
+  animation: bounty-flash 1s 0.6s ease-out;
+}
+
+@keyframes bounty-flash {
+  30% { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.bounty-stone {
+  position: fixed;
+  top: -9px;
+  left: -9px;
+  z-index: 10;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px #6fe8ff);
 }
 
 /* Thanh tiến độ của bảng treo thưởng. */
@@ -2976,6 +3218,20 @@ dialog.dialog[data-full] {
   background: linear-gradient(90deg, #3f9c82, #8fe0c0);
   transform-origin: left;
   transition: transform 0.4s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bounty-bagua,
+  .bounty-badge::after,
+  .goods-wallet[data-flash]::after,
+  .dialog .bounty-card[data-fresh] {
+    animation: none;
+  }
+
+  .dialog .bounty-card,
+  .bounty-bar div {
+    transition: none;
+  }
 }
 
 /* Túi đồ và Thương Các. */

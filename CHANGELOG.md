@@ -4,6 +4,13 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.180.0 - 2026-12-31 00:26 - Bảng treo thưởng theo phong cách tiên hiệp
+
+- [Giao diện] Ba lệnh săn thành ba tấm bia treo có icon riêng, thanh tiến độ, phần thưởng và nhãn "Nhận ngay" khi xong.
+- [Giao diện] Khung bên phải có trận đồ bát quái xoay, trạng thái, số lần đã lĩnh và nhãn phím Esc.
+- [Tính năng] Lĩnh thưởng: Linh Thạch bay lên số dư, số chạy tăng, có tiếng chuông và thẻ lật thành lệnh mới.
+- [Save] Ô lưu nhớ số lần đã lĩnh từng việc săn.
+
 ## 0.179.0 - 2026-12-30 23:45 - Phường thị, nơi nghỉ của Chương 2
 
 - [Tính năng] Phường thị: chợ tu sĩ trên bến đá, nhỏ hơn thôn. Sang bằng truyền tống trận sau khi Chương 2 mở, có Thương Các, viên châu của Tư Đồ Nam và đường vào ải.

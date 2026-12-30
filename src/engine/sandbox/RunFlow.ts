@@ -678,7 +678,7 @@ export class RunFlow {
 
   /** Lĩnh thưởng ở bảng treo thưởng. Chưa đủ số thì không có gì xảy ra. */
   claimBounty(id: BountyId): void {
-    this.trade(bountyClaimDeal(id));
+    this.trade(bountyClaimDeal(id), 'reward');
   }
 
   /** Mua một viên Trúc Cơ Đan ở Thương Các. */
@@ -686,11 +686,11 @@ export class RunFlow {
     this.trade(pillDeal());
   }
 
-  private trade(deal: Deal): void {
+  private trade(deal: Deal, sound: 'cultivate' | 'reward' = 'cultivate'): void {
     const { saves, audio } = this.context;
     if (this.currentPhase !== 'VILLAGE' || !saves.transact(saves.activeSlot, deal).isDone) return;
     this.emitSave();
-    audio.play('cultivate');
+    audio.play(sound);
   }
 
   /** Trả Linh Thạch để lên một bậc tu luyện. Không đủ tiền hoặc đã tới bậc cuối thì không có gì xảy ra. */
