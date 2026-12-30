@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.181.1 - 2026-12-31 00:51 - Tranh cho ba tấm bia treo thưởng
+
+- [Giao diện] Ba việc săn trên Bảng treo thưởng có tranh riêng: bầy yêu lang, ma tướng và cờ trấn sơn.
+
 ## 0.181.0 - 2026-12-31 00:35 - Treo thưởng khó dần, Trainer gọn lại
 
 - [Cân bằng] Mỗi lần lĩnh, lệnh săn kế cần nhiều hơn và thưởng cao hơn. Từ lệnh thứ 4 chỉ tính bậc Khó, từ lệnh thứ 7 chỉ tính bậc Hiểm.

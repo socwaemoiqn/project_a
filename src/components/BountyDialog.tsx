@@ -155,6 +155,7 @@ export function BountyDialog({ bus, strings, save, onClose }: BountyDialogProps)
             data-done={isDone(id) || undefined} data-fresh={fresh === id || undefined}
             aria-pressed={id === picked} onClick={() => setPicked(id)}
           >
+            <img className="bounty-art" src={`${import.meta.env.BASE_URL}assets/bounties/${id}.webp`} alt="" draggable={false} />
             <span className="bounty-emblem"><BountyIcon id={id} /></span>
             <strong>{text.names[id]}</strong>
             <small className="bounty-order">{orderOf(id)}</small>

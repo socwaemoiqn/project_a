@@ -2965,9 +2965,11 @@ dialog.dialog[data-full] {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  justify-content: flex-end;
+  gap: 6px;
   min-width: 0;
-  padding: 22px 16px 14px;
+  aspect-ratio: 3 / 4;
+  padding: 16px 16px 8px;
   color: var(--text);
   background: linear-gradient(180deg, rgb(30 72 68 / 96%), rgb(10 30 31 / 96%));
   border: 1px solid var(--gilt-soft);
@@ -3021,11 +3023,34 @@ dialog.dialog[data-full] {
   outline-offset: 4px;
 }
 
+/* Tranh phủ cả tấm bia, tối dần về đáy cho chữ; lỗi tải thì còn lại nền ngọc của bia. */
+.bounty-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 9px;
+  mask-image: linear-gradient(#000 42%, rgb(0 0 0 / 22%) 66%, rgb(0 0 0 / 10%));
+  pointer-events: none;
+}
+
+.dialog .bounty-card > :not(.bounty-art) {
+  position: relative;
+  text-shadow: 0 1px 4px #000;
+}
+
+.dialog .bounty-card > .bounty-emblem {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+}
+
 .bounty-emblem {
   display: grid;
   place-items: center;
-  width: 96px;
-  height: 96px;
+  width: 46px;
+  height: 46px;
   color: var(--accent);
   background: radial-gradient(circle, #2f6b62, #0c2222 70%);
   border: 1px solid var(--gilt);
@@ -3033,8 +3058,8 @@ dialog.dialog[data-full] {
 }
 
 .bounty-emblem .bounty-icon {
-  width: 58px;
-  height: 58px;
+  width: 30px;
+  height: 30px;
 }
 
 .bounty-card strong {

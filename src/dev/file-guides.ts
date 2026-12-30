@@ -2043,6 +2043,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/components/InventoryDialog.tsx', 'src/components/ShopDialog.tsx', 'src/components/Dialog.tsx'],
   },
   'src/components/BountyIcons.tsx': {
+    // Tranh trên bia: public/assets/bounties/, tạo bằng build-story-art.mjs bounty.
     summary: 'Hình vẽ của bảng treo thưởng: ba icon việc săn và trận đồ bát quái làm nền.',
     tweaks: ['Đổi nét vẽ của icon.'],
     related: ['src/components/BountyDialog.tsx'],

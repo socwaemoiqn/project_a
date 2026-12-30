@@ -44,4 +44,4 @@ the mountains, a lone cultivator seen from behind beside the banner.
 
 ## Sau khi có ảnh
 
-Gửi lại ảnh, mình sẽ cắt, chuyển thành webp vào `public/assets/bounties/` và gắn vào ba tấm bia.
+Xoá dấu của công cụ vẽ bằng `scripts/erase-mark.mjs`, rồi `node scripts/build-story-art.mjs bounty <ảnh> <hunt|champions|victory>`. Ra `public/assets/bounties/`, bảng treo thưởng tự dùng.

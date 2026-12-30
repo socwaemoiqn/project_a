@@ -1,5 +1,6 @@
 // Chuẩn bị ảnh cho phần cốt truyện: ảnh gốc PNG vào, webp ra.
 //   node scripts/build-story-art.mjs scene <ảnh> <tên>            ảnh nền 16:9 của phim, ra public/assets/story/<tên>.webp
+//   node scripts/build-story-art.mjs bounty <ảnh> <mã việc>            tranh đứng 3:4 của bia treo thưởng, ra public/assets/bounties/<mã>.webp
 //   node scripts/build-story-art.mjs portrait <ảnh> <tên> <x,y,cạnh>  chân dung: xoá nền trắng, cắt ô vuông (0..1 theo bề ngang ảnh)
 //   node scripts/build-story-art.mjs sheet <ảnh> <tên> <hàng,hàng>    bảng 4x4 nền trắng: xoá nền, chỉ giữ các hàng này
 //   node scripts/build-story-art.mjs meditate <ảnh> dao_dai            dáng ngồi thiền nền xanh lá, cho đạo đài: xoá nền, bỏ đốm lẻ, cắt sát người, ra public/assets/story/dao_dai/meditate.webp
@@ -9,14 +10,14 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { openBrowser } from './browser.mjs';
 
 const [kind, source, name, option = ''] = process.argv.slice(2);
-if (!['scene', 'portrait', 'sheet', 'figure', 'meditate'].includes(kind) || !name) throw new Error('Usage: build-story-art.mjs scene|portrait|sheet|figure <image> <name> [option]');
+if (!['scene', 'bounty', 'portrait', 'sheet', 'figure', 'meditate'].includes(kind) || !name) throw new Error('Usage: build-story-art.mjs scene|portrait|sheet|figure <image> <name> [option]');
 
 const { browser, close } = await openBrowser();
 try {
   const page = await browser.newPage();
   const image = `data:image/png;base64,${(await readFile(source)).toString('base64')}`;
   const url = await page.evaluate(convert, { image, kind, numbers: option.split(',').map(Number) });
-  const folder = new URL(`../public/assets/${kind === 'scene' ? 'story' : kind === 'meditate' ? `story/${name}` : kind === 'figure' ? `characters/${name}` : 'npcs'}/`, import.meta.url);
+  const folder = new URL(`../public/assets/${kind === 'scene' ? 'story' : kind === 'bounty' ? 'bounties' : kind === 'meditate' ? `story/${name}` : kind === 'figure' ? `characters/${name}` : 'npcs'}/`, import.meta.url);
   await mkdir(folder, { recursive: true });
   const file = kind === 'figure' || kind === 'meditate' ? `${kind}.webp` : `${name}${kind === 'portrait' ? '-portrait' : ''}.webp`;
   const bytes = Buffer.from(url.split(',')[1], 'base64');
@@ -42,6 +43,11 @@ async function convert({ image, kind, numbers }) {
     const output = make(1920, 1080);
     draw(output, picture, [0, 0, width, height], [0, 0, 1920, 1080]);
     return output.toDataURL('image/webp', 0.84);
+  }
+  if (kind === 'bounty') {
+    const output = make(600, 800);
+    draw(output, picture, [0, 0, width, height], [0, 0, 600, 800]);
+    return output.toDataURL('image/webp', 0.82);
   }
   const canvas = make(width, height);
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
