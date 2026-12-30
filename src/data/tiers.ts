@@ -1,6 +1,6 @@
 /**
- * @file Ba bậc độ khó của một ải: Thường, Khó, Hiểm. Hệ số máu, sát thương, tốc độ chạy, Linh Thạch, số tinh anh thêm và luật mở bậc.
- * `DifficultySystem` nhân máu, sát thương và lấy lịch tinh anh (`championsOf`), `RunFlow` nhân Linh Thạch và kiểm tra mở khoá,
+ * @file Ba bậc độ khó của một ải: Thường, Khó, Hiểm. Hệ số máu, sát thương, tốc độ chạy, Linh Thạch, XP, trần cấp, số tinh anh thêm và luật mở bậc.
+ * `DifficultySystem` nhân máu, sát thương và lấy lịch tinh anh (`championsOf`), `RunFlow` nhân Linh Thạch, XP và kiểm tra mở khoá,
  * `StageDialog` cho chọn bậc. Ải Luyện tập, trận Tâm ma và Phòng thử luôn ở bậc Thường. Cốt truyện chỉ cần bậc Thường.
  */
 import type { ChampionId } from './champions';
@@ -17,7 +17,7 @@ export const HIGHER_TIERS: readonly HigherTier[] = ['hard', 'perilous'];
 export interface TierDefinition {
   /** Nhân với máu của mọi quái, tinh anh và boss. */
   hp: number;
-  /** Nhân với mọi sát thương của chúng. XP và nhịp lên cấp không đổi. */
+  /** Nhân với mọi sát thương của chúng. */
   damage: number;
   /** Nhân với tốc độ chạy của quái, tinh anh và boss. Không đụng tới đòn lao, đạn hay nhịp ra đòn. */
   speed: number;
@@ -25,12 +25,16 @@ export interface TierDefinition {
   stones: number;
   /** Số tinh anh thêm ngoài lịch của ải. */
   champions: number;
+  /** Nhân với XP nhặt được. XP cần cho từng cấp không đổi. */
+  xp: number;
+  /** Số cấp thêm vào `maxLevel` của ải. */
+  levels: number;
 }
 
 export const TIERS: Readonly<Record<StageTier, TierDefinition>> = {
-  normal: { hp: 1, damage: 1, speed: 1, stones: 1, champions: 0 },
-  hard: { hp: 1.8, damage: 1.8, speed: 1.05, stones: 1.25, champions: 1 },
-  perilous: { hp: 2.5, damage: 2.5, speed: 1.1, stones: 1.5, champions: 2 },
+  normal: { hp: 1, damage: 1, speed: 1, stones: 1, champions: 0, xp: 1, levels: 0 },
+  hard: { hp: 1.8, damage: 1.8, speed: 1.05, stones: 1.25, champions: 1, xp: 1.15, levels: 3 },
+  perilous: { hp: 2.5, damage: 2.5, speed: 1.1, stones: 1.5, champions: 2, xp: 1.3, levels: 5 },
 };
 
 /**

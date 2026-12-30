@@ -837,10 +837,10 @@ const vi: Strings = {
   practiceNote: 'Ải này chỉ để thử: dùng được mọi kỹ năng, E và R mở sẵn. Không có Linh Thạch, kỷ lục hay mở khoá.',
   tiers: {
     label: 'Bậc độ khó', names: { normal: 'Thường', hard: 'Khó', perilous: 'Hiểm' }, badge: 'Bậc {tier}', rating: 'Đánh giá bậc {tier}',
-    normalEffects: 'Độ khó gốc của ải.', effects: 'Quái và boss máu, sát thương ×{power} · tốc độ chạy +{speed}% · Linh Thạch trong trận ×{stones} · Thêm {champions} tinh anh', decimal: ',',
+    normalEffects: 'Độ khó gốc của ải.', effects: 'Máu, sát thương quái ×{power} · tốc chạy +{speed}% · Linh Thạch ×{stones} · tinh anh +{champions} · XP +{xp}% · trần cấp +{levels}', decimal: ',',
     locked: { normal: '', hard: 'Thắng ải ở bậc Thường để mở', perilous: 'Thắng ải ở bậc Khó để mở' },
     recordsNote: 'Kỷ lục và thưởng thắng lần đầu chỉ tính ở bậc Thường.', opened: 'Đã mở bậc {tier} của ải này',
-    wiki: 'Mỗi ải có ba bậc: Thường, Khó (quái máu và sát thương ×1,8, chạy nhanh hơn 5%, Linh Thạch ×1,25, thêm 1 tinh anh) và Hiểm (×2,5, chạy nhanh hơn 10%, Linh Thạch ×1,5, thêm 2 tinh anh). Thắng Thường thì mở Khó của ải đó, thắng Khó thì mở Hiểm. Mỗi bậc có ba sao riêng. Cốt truyện chỉ cần bậc Thường.',
+    wiki: 'Mỗi ải có ba bậc: Thường, Khó (quái máu và sát thương ×1,8, chạy nhanh hơn 5%, Linh Thạch ×1,25, thêm 1 tinh anh, XP +15%, trần cấp +3) và Hiểm (×2,5, chạy nhanh hơn 10%, Linh Thạch ×1,5, thêm 2 tinh anh, XP +30%, trần cấp +5). Thắng Thường thì mở Khó của ải đó, thắng Khó thì mở Hiểm. Mỗi bậc có ba sao riêng. Cốt truyện chỉ cần bậc Thường.',
   },
   loot: 'Chiến lợi phẩm', achievements: 'Thành tựu & Mở khóa', stonesHow: 'Dùng để tu luyện và mua đồ ở Thương Các.',
   pearl: {
@@ -1237,7 +1237,7 @@ const vi: Strings = {
   tribulation: 'Thiên Phạt',
   pactRevive: 'Sống lại mỗi trận',
   pactReviveValue: '1 lần, {hp} máu',
-  pactNoHeal: 'Mọi nguồn hồi máu',
+  pactNoHeal: 'Hồi máu (trừ Đan Dược nhặt được)',
   pactNoHealValue: 'bị chặn',
   tribulationHint: 'Thiên lôi đánh xuống chỗ bạn, bậc càng cao càng dày. Nhìn vòng đỏ mà né.',
   tribulationPace: 'cứ {interval} giây một loạt, {count} tia',
@@ -1313,7 +1313,7 @@ const vi: Strings = {
     nghich_menh: { name: 'Nghịch Mệnh', text: 'Sức mạnh cướp từ trời, linh khí lánh xa.' },
     sat_luc_dao: { name: 'Sát Lục Đạo', text: 'Lấy sát chứng đạo, chiêu nào cũng nhắm tử huyệt.' },
     hu_anh: { name: 'Hư Ảnh', text: 'Thân như bóng mờ, khó trúng mà cũng khó đánh mạnh.' },
-    phe_linh: { name: 'Phệ Linh', text: 'Nuốt linh khí của chính mình, không gì chữa được vết thương nữa.' },
+    phe_linh: { name: 'Phệ Linh', text: 'Nuốt linh khí của chính mình, chỉ còn đan dược chữa được vết thương.' },
     bat_diet: { name: 'Bất Diệt', text: 'Giữ một hơi tàn, ngã xuống rồi vẫn đứng dậy.' },
   },
   ultimates: {
@@ -1587,10 +1587,10 @@ const en: Strings = {
   practiceNote: 'This stage is for practice only: every skill is usable, and E and R start unlocked. No Spirit Stones, records or unlocks.',
   tiers: {
     label: 'Difficulty tier', names: { normal: 'Normal', hard: 'Hard', perilous: 'Perilous' }, badge: '{tier} tier', rating: '{tier} rating',
-    normalEffects: 'The stage as designed.', effects: 'Demon and boss HP and damage ×{power} · move speed +{speed}% · Spirit Stones from battle ×{stones} · {champions} extra champion(s)', decimal: '.',
+    normalEffects: 'The stage as designed.', effects: 'Demon HP, damage ×{power} · speed +{speed}% · Spirit Stones ×{stones} · champions +{champions} · XP +{xp}% · level cap +{levels}', decimal: '.',
     locked: { normal: '', hard: 'Win the stage on Normal to open', perilous: 'Win the stage on Hard to open' },
     recordsNote: 'Records and first-win rewards count on Normal only.', opened: '{tier} is now open for this stage',
-    wiki: 'Every stage has three tiers: Normal, Hard (demon HP and damage ×1.8, 5% faster, Spirit Stones ×1.25, 1 extra champion) and Perilous (×2.5, 10% faster, Spirit Stones ×1.5, 2 extra champions). Winning Normal opens Hard for that stage, winning Hard opens Perilous. Each tier has its own three stars. The story only needs Normal.',
+    wiki: 'Every stage has three tiers: Normal, Hard (demon HP and damage ×1.8, 5% faster, Spirit Stones ×1.25, 1 extra champion, +15% XP, level cap +3) and Perilous (×2.5, 10% faster, Spirit Stones ×1.5, 2 extra champions, +30% XP, level cap +5). Winning Normal opens Hard for that stage, winning Hard opens Perilous. Each tier has its own three stars. The story only needs Normal.',
   },
   loot: 'Loot', achievements: 'Achievements & Unlocks', stonesHow: 'Used to cultivate and to buy goods at the shop.',
   pearl: {
@@ -1987,7 +1987,7 @@ const en: Strings = {
   tribulation: 'Tribulation',
   pactRevive: 'Revive per run',
   pactReviveValue: 'once, {hp} HP',
-  pactNoHeal: 'All healing',
+  pactNoHeal: 'Healing (except picked-up pills)',
   pactNoHealValue: 'blocked',
   tribulationHint: 'Heavenly lightning strikes where you stand, more often at higher ranks. Leave the red circles.',
   tribulationPace: 'every {interval} seconds, bolts: {count}',
@@ -2063,7 +2063,7 @@ const en: Strings = {
     nghich_menh: { name: 'Defy Fate', text: 'Power stolen from heaven; spirit qi keeps away.' },
     sat_luc_dao: { name: 'Path of Slaughter', text: 'Every strike seeks a vital point.' },
     hu_anh: { name: 'Phantom Shade', text: 'Hard to hit, and hard to hit hard with.' },
-    phe_linh: { name: 'Spirit Devourer', text: 'Feed on your own spirit; nothing can mend your wounds.' },
+    phe_linh: { name: 'Spirit Devourer', text: 'Feed on your own spirit; only pills can mend your wounds.' },
     bat_diet: { name: 'Undying', text: 'Keep one last breath and rise after you fall.' },
   },
   ultimates: {

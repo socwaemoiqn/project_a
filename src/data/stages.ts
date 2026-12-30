@@ -78,25 +78,25 @@ export type StageDefinition = StageBase & (BossEnding | FinaleEnding);
 export const STAGES: Readonly<Record<StageId, StageDefinition>> = {
   rung_thon: {
     region: 'chapter_1', difficulty: 2, arena: 'rung_thon', enemies: ['am_hon', 'yeu_lang', 'doc_chu'],
-    durationMinutes: 5, advisedPower: 1000, maxLevel: 15, power: 0.85, budget: 0.9, boss: 'yeu_lang_vuong', bossHp: 1, firstClear: 700, starHp: [0.5, 0.8],
+    durationMinutes: 5, advisedPower: 1000, maxLevel: 15, power: 0.85, budget: 1.08, boss: 'yeu_lang_vuong', bossHp: 1, firstClear: 700, starHp: [0.5, 0.8],
     champions: [{ at: 0.5, id: 'chu_vuong' }],
   },
   // Các trận ngắn: không có boss, hạ tinh anh cuối là thắng. Chỉ số chưa đo bằng máy chơi thử.
   duong_nui: {
     region: 'chapter_1', difficulty: 2, arena: 'rung_thon_dem', enemies: ['am_hon', 'doc_chu', 'quy_hoa'],
-    durationMinutes: 5, advisedPower: 1000, maxLevel: 15, power: 1, budget: 0.9, champions: [], finale: 'chu_vuong', firstClear: 1200,
+    durationMinutes: 5, advisedPower: 1000, maxLevel: 15, power: 1, budget: 1.08, champions: [], finale: 'chu_vuong', firstClear: 1200,
   },
   khao_hach: {
     region: 'chapter_1', difficulty: 2, arena: 'son_mon', enemies: ['de_tu', 'khoi_loi', 'no_khoi'],
-    hasUpgradedMoves: true, durationMinutes: 5, advisedPower: 1200, maxLevel: 15, power: 1.21, budget: 0.9, champions: [], finale: 'chap_phap', firstClear: 1300,
+    hasUpgradedMoves: true, durationMinutes: 5, advisedPower: 1200, maxLevel: 15, power: 1.21, budget: 1.08, champions: [], finale: 'chap_phap', firstClear: 1300,
   },
   ngoai_mon: {
     region: 'chapter_1', difficulty: 3, arena: 'son_mon_chieu', enemies: ['de_tu', 'khoi_loi', 'no_khoi', 'phu_de_tu'],
-    hasUpgradedMoves: true, durationMinutes: 5, advisedPower: 1300, maxLevel: 15, power: 1.32, budget: 0.9, champions: [], boss: 'trieu_khoi', bossHp: 0.75, firstClear: 1700,
+    hasUpgradedMoves: true, durationMinutes: 5, advisedPower: 1300, maxLevel: 15, power: 1.32, budget: 1.08, champions: [], boss: 'trieu_khoi', bossHp: 0.75, firstClear: 1700,
   },
   loi_hau_son: {
     region: 'chapter_1', difficulty: 3, arena: 'hau_son_dem', enemies: ['am_hon', 'yeu_lang', 'thach_ma', 'doc_chu', 'quy_hoa'],
-    hasUpgradedMoves: true, durationMinutes: 5, advisedPower: 1500, maxLevel: 15, power: 1.5, damage: 0.9, budget: 1, champions: [], finale: 'thach_vuong', firstClear: 1500,
+    hasUpgradedMoves: true, durationMinutes: 5, advisedPower: 1500, maxLevel: 15, power: 1.5, damage: 0.9, budget: 1.2, champions: [], finale: 'thach_vuong', firstClear: 1500,
   },
   stage_1: {
     region: 'chapter_1', difficulty: 3, arena: 'hau_son', enemies: ['am_hon', 'yeu_lang', 'thach_ma'],
@@ -115,7 +115,7 @@ export const STAGES: Readonly<Record<StageId, StageDefinition>> = {
   },
   trial: {
     isPractice: true, region: 'practice', difficulty: 3, arena: 'hau_son', enemies: ['am_hon', 'yeu_lang', 'thach_ma'],
-    hasUpgradedMoves: true, durationMinutes: 5, maxLevel: 15, power: 1, budget: 1, boss: 'thanh_moc_giao_long', bossHp: 1.5,
+    hasUpgradedMoves: true, durationMinutes: 5, maxLevel: 15, power: 1, budget: 1.2, boss: 'thanh_moc_giao_long', bossHp: 1.5,
     champions: [{ at: 0.5, id: 'lang_vuong' }],
   },
 };

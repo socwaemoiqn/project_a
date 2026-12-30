@@ -4,6 +4,13 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.173.0 - 2026-12-30 16:58 - Buff Thẻ Nghịch Thiên, thêm quái ải ngắn, thưởng cấp bậc Khó và Hiểm
+
+- [Cân bằng] Thẻ Nghịch Thiên mạnh hơn: Huyết Tế +40% sát thương, Phệ Linh +60%, Nghịch Mệnh +25%; hồi chiêu, tốc chạy, né và sống lại của các thẻ khác cũng chỉnh lại.
+- [Cân bằng] Phệ Linh vẫn hồi máu khi nhặt được Đan Dược.
+- [Cân bằng] Quái nhiều hơn 20% ở các ải 5 phút.
+- [Cân bằng] Bậc Khó nhận thêm 15% XP và tăng trần 3 cấp; bậc Hiểm thêm 30% XP và 5 cấp.
+
 ## 0.172.0 - 2026-12-30 16:15 - 19 thử thách mới
 
 - [Tính năng] Thêm 19 thử thách: chiến đấu, tu luyện và trang bị, cột mốc; mỗi cái thêm 1 điểm Thể Tu.
