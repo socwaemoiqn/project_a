@@ -31,15 +31,19 @@ export const EXTREME = {
   /** Sát ý nổ quanh người lúc bật: xoá đạn, hất và choáng quái trong bán kính. `freeze` là số giây khựng hình. */
   burst: { radius: 7, knockback: 16, stun: 1.5, freeze: 0.3, shake: 0.7, color: 0xff2a3c },
   /**
-   * Sét "Tử": tia đầu sau `first` giây, rồi cứ `every` giây một tia, tối đa `bolts` tia mỗi lần bật. Một tia đi lần lượt qua
+   * Sét "Tử": tia đầu sau `first` giây, rồi cứ `every` giây một tia, tối đa `bolts` tia mỗi lần bật. Tia mới phóng quấn `turns` vòng quanh người trong `orbit` giây, lượn một vòng rộng cỡ
+   * `reach` khắp sân trong `wander` giây, rồi mới đi lần lượt qua
    * tối đa `targets` quái con: bay `flight` giây tới con kế trong `range`, trúng là chết, đứng lại `pause` giây rồi mới bay tiếp.
    * `voice` là tiếng hô, mỗi lần bật hô một lần, cùng lúc chữ "Tử" hiện.
    */
-  death: { first: 1, every: 3, bolts: 3, targets: 10, flight: 0.12, pause: 0.16, range: 14, voice: 'assets/audio/cuc_canh/tu.mp3' },
+  death: { first: 1, every: 3, bolts: 3, targets: 10, orbit: 0.6, turns: 2, wander: 1, reach: 7, flight: 0.12, pause: 0.16, range: 14, voice: 'assets/audio/cuc_canh/tu.mp3' },
 } as const;
 
 /** Hình một tia sét "Tử": số khúc, độ lệch, bề rộng lõi và viền, thời gian tan, độ cao trên sàn. */
 export const DEATH_BOLT = { segments: 9, jitter: 0.35, width: 0.11, edge: 0.3, life: 0.28, height: 0.7 } as const;
+
+/** Đuôi của tia lúc đang lượn: số điểm giữ lại, bề rộng lõi và viền ở đầu tia (đuôi thon dần về không). */
+export const DEATH_TRAIL = { points: 30, width: 0.2, edge: 0.55 } as const;
 
 /** Tia sét đỏ đen, cột sát khí và bóng mờ bám theo người lúc đang Cực Cảnh. */
 export const EXTREME_AURA = {

@@ -1442,8 +1442,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/styles/global.css', 'src/engine/systems/ExtremeSystem.ts'],
   },
   'src/engine/entities/DeathBolts.ts': {
-    summary: 'Tia sét "Tử" của Cực Cảnh: đường gãy đỏ đen nối hai điểm rồi tan.',
-    tweaks: ['Hình tia: DEATH_BOLT trong src/data/extreme.ts.'],
+    summary: 'Tia sét "Tử" của Cực Cảnh: đường gãy đỏ đen nối hai điểm rồi tan, và đuôi uốn lượn lúc mới phóng.',
+    tweaks: ['Hình tia: DEATH_BOLT, DEATH_TRAIL; đường bay: death trong EXTREME (src/data/extreme.ts).'],
     related: ['src/engine/systems/ExtremeSystem.ts'],
   },
   'src/engine/entities/ExtremeAura.ts': {

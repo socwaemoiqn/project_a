@@ -1,7 +1,7 @@
 /**
  * @file Cực Cảnh: thanh sát ý nạp bằng hạ quái, đánh trúng boss, đỡ hoàn hảo và lướt xuyên đòn; đầy thì bấm V: sát ý nổ
  * quanh người, boss khựng, rồi một lúc mạnh và nhanh hơn hẳn, chiêu hồi lại, không bị đánh khựng. Mỗi trận có số lượt
- * giới hạn, boss cuối (hoặc tinh anh cuối) ra thì được thêm. Đang bật thì sét "Tử" tự tung vài tia, mỗi tia đi lần lượt qua
+ * giới hạn, boss cuối (hoặc tinh anh cuối) ra thì được thêm. Đang bật thì sét "Tử" tự tung vài tia, mỗi tia quấn quanh người, lượn khắp sân rồi đi lần lượt qua
  * từng quái con và giết chúng (`DeathBolts` vẽ); boss và tinh anh không bị chọn. Số liệu ở src/data/extreme.ts, hình ở `ExtremeAura`, thanh ở `BattleBar`.
  */
 import type * as THREE from 'three';
@@ -33,6 +33,9 @@ export interface ExtremeContext {
   onDeathCast: (isFirst: boolean) => void;
 }
 
+/** Một tia sét "Tử" đang bay: tuổi, số con còn được đánh, quãng nghỉ, thời gian đã bay tới đích, đích và điểm đang đứng. */
+interface Chain { age: number; hopsLeft: number; hopWait: number; flown: number; victim: Enemy | null; x: number; z: number }
+
 export class ExtremeSystem implements GameSystem {
   /** 0..1: đang nạp thì là phần đã nạp, đang bật thì là phần thời gian còn lại. */
   charge = 0;
@@ -42,15 +45,10 @@ export class ExtremeSystem implements GameSystem {
   private hasBossUses = false;
   private readonly aura: ExtremeAura;
   private readonly bolts: DeathBolts;
-  /** Giờ tới tia kế, số tia đã phóng, số con tia này còn được đánh, quãng nghỉ, thời gian đã bay, đích và điểm tia đang đứng. */
+  /** Giờ tới tia kế, số tia đã phóng ở lần bật này, và các tia đang bay (bay nốt cả khi Cực Cảnh đã hết). */
   private castWait = 0;
   private casts = 0;
-  private hopsLeft = 0;
-  private hopWait = 0;
-  private flown = 0;
-  private victim: Enemy | null = null;
-  private fromX = 0;
-  private fromZ = 0;
+  private readonly chains: Chain[] = Array.from({ length: EXTREME.death.bolts }, () => ({ age: 0, hopsLeft: 0, hopWait: 0, flown: 0, victim: null, x: 0, z: 0 }));
   private idle = 0;
   private remaining = 0;
   /** Boss còn chờ ăn cú khựng của lần bật này. */
@@ -78,8 +76,7 @@ export class ExtremeSystem implements GameSystem {
     this.uses--;
     this.remaining = EXTREME.duration;
     this.castWait = EXTREME.death.first;
-    this.casts = this.hopsLeft = 0;
-    this.victim = null;
+    this.casts = 0;
     this.hasStaggered = false;
     player.haste = 1 + EXTREME.haste;
     player.isRampaging = true;
@@ -108,6 +105,7 @@ export class ExtremeSystem implements GameSystem {
       if (this.state !== 'locked') this.reset();
       return;
     }
+    if (canFight) this.flyChains(dt, billboard);
     if (this.state === 'locked') this.setState(this.uses > 0 ? 'charging' : 'spent');
     if (!this.hasBossUses && this.context.enemies().some((enemy) => enemy.isAlive && (enemy.isBoss || enemy.isFinale))) this.grantBossUses();
     if (this.state === 'active') {
@@ -118,7 +116,7 @@ export class ExtremeSystem implements GameSystem {
         return;
       }
       this.stagger();
-      this.cast(dt, billboard);
+      this.cast(dt);
       const { player } = this.context;
       this.aura.update(dt, player.position, billboard, player.rig.sheetMesh);
     } else if (this.state === 'charging') {
@@ -128,8 +126,10 @@ export class ExtremeSystem implements GameSystem {
 
   reset(): void {
     this.bolts.clear();
-    this.hopsLeft = 0;
-    this.victim = null;
+    for (const chain of this.chains) {
+      chain.hopsLeft = 0;
+      chain.victim = null;
+    }
     if (this.state === 'active') this.end();
     this.uses = EXTREME.uses;
     this.hasBossUses = false;
@@ -191,47 +191,82 @@ export class ExtremeSystem implements GameSystem {
     this.gain(EXTREME.bossPerSecond * dt);
   }
 
-  /** Sét "Tử": tới giờ thì phóng một tia từ người chơi. Tia bay tới quái con gần nhất, giết nó, nghỉ một chút rồi mới bay tiếp. */
-  private cast(dt: number, billboard: THREE.Quaternion): void {
-    const { bolts, targets, flight, pause, every } = EXTREME.death;
+  /** Tới giờ thì phóng thêm một tia sét "Tử" từ người chơi, miễn là còn quái con trong tầm. */
+  private cast(dt: number): void {
+    const { bolts, targets, every } = EXTREME.death;
     this.castWait -= dt;
-    if (this.hopsLeft <= 0) {
-      if (this.castWait > 0 || this.casts >= bolts) return;
-      const { x, z } = this.context.player.position;
-      if (!this.findPrey(x, z)) return;
-      this.castWait = every;
-      this.hopsLeft = targets;
-      this.hopWait = 0;
-      this.victim = null;
-      this.fromX = x;
-      this.fromZ = z;
-      this.context.onDeathCast(this.casts === 0);
-      this.casts++;
+    if (this.castWait > 0 || this.casts >= bolts) return;
+    const { x, z } = this.context.player.position;
+    if (!this.findPrey(x, z)) return;
+    Object.assign(this.chains[this.casts], { age: 0, hopsLeft: targets, hopWait: 0, flown: 0, victim: null, x, z });
+    this.context.onDeathCast(this.casts === 0);
+    this.castWait = every;
+    this.casts++;
+  }
+
+  /** Mỗi tia: quấn quanh người, lượn khắp sân, rồi tới quái con gần nhất, giết nó, nghỉ một chút rồi mới bay tiếp. */
+  private flyChains(dt: number, billboard: THREE.Quaternion): void {
+    const { orbit, wander, flight, pause } = EXTREME.death;
+    for (let index = 0; index < this.chains.length; index++) {
+      const chain = this.chains[index];
+      if (chain.hopsLeft <= 0) continue;
+      const age = chain.age;
+      chain.age += dt;
+      if (age < orbit + wander) {
+        this.roam(index, chain, billboard, age === 0);
+        continue;
+      }
+      chain.hopWait -= dt;
+      if (chain.hopWait > 0) continue;
+      // Đích chết trước khi tia tới (kỹ năng khác hạ mất) thì tìm con khác.
+      const isNew = !chain.victim?.isAlive;
+      if (isNew) {
+        chain.victim = this.findPrey(chain.x, chain.z);
+        chain.flown = 0;
+      }
+      const victim = chain.victim;
+      this.bolts.release(index);
+      if (!victim) {
+        chain.hopsLeft = 0;
+        continue;
+      }
+      chain.flown = Math.min(flight, chain.flown + dt);
+      const progress = chain.flown / flight;
+      const { x, z } = victim.position;
+      this.bolts.strike(chain.x, chain.z, chain.x + (x - chain.x) * progress, chain.z + (z - chain.z) * progress, billboard, isNew);
+      if (progress < 1) continue;
+      chain.x = x;
+      chain.z = z;
+      chain.victim = null;
+      chain.hopWait = pause;
+      chain.hopsLeft--;
+      this.context.execute(victim);
     }
-    this.hopWait -= dt;
-    if (this.hopWait > 0) return;
-    // Đích chết trước khi tia tới (kỹ năng khác hạ mất) thì tìm con khác.
-    const isNew = !this.victim?.isAlive;
-    if (isNew) {
-      this.victim = this.findPrey(this.fromX, this.fromZ);
-      this.flown = 0;
+  }
+
+  /** Đường bay mở màn: xoáy từ chân lên quanh người, rồi văng ra lượn một vòng rộng, uốn như rắn. */
+  private roam(index: number, chain: Chain, billboard: THREE.Quaternion, isStart: boolean): void {
+    const { orbit, turns, wander, reach } = EXTREME.death;
+    const { x, z } = this.context.player.position;
+    const start = index * ((Math.PI * 2) / this.chains.length);
+    let angle: number;
+    let radius: number;
+    let height: number;
+    if (chain.age <= orbit) {
+      const u = chain.age / orbit;
+      angle = start + u * turns * Math.PI * 2;
+      radius = 0.7 + u * 0.6;
+      height = 0.2 + u * 1.8;
+    } else {
+      const u = Math.min(1, (chain.age - orbit) / wander);
+      angle = start + u * Math.PI * 2.5;
+      radius = 1.3 + Math.sin(u * Math.PI) * reach + Math.sin(u * Math.PI * 9) * 1.1;
+      height = 2 - u * 1.3 + Math.sin(u * Math.PI * 7) * 0.4;
     }
-    const victim = this.victim;
-    if (!victim) {
-      this.hopsLeft = 0;
-      return;
-    }
-    this.flown = Math.min(flight, this.flown + dt);
-    const progress = this.flown / flight;
-    const { x, z } = victim.position;
-    this.bolts.strike(this.fromX, this.fromZ, this.fromX + (x - this.fromX) * progress, this.fromZ + (z - this.fromZ) * progress, billboard, isNew);
-    if (progress < 1) return;
-    this.fromX = x;
-    this.fromZ = z;
-    this.victim = null;
-    this.hopWait = pause;
-    this.hopsLeft--;
-    this.context.execute(victim);
+    // Khung hình rộng hơn cao, nên vòng lượn dẹt theo trục dọc.
+    chain.x = x + Math.cos(angle) * radius * 1.3;
+    chain.z = z + Math.sin(angle) * radius * 0.8;
+    this.bolts.trace(index, chain.x, height, chain.z, billboard, isStart);
   }
 
   /** Quái con còn đánh trúng được gần điểm đã cho nhất. Boss, tinh anh và hạng mạnh hơn không tính. */
@@ -240,6 +275,7 @@ export class ExtremeSystem implements GameSystem {
     let nearest: number = EXTREME.death.range ** 2;
     for (const enemy of this.context.enemies()) {
       if (!enemy.isAlive || enemy.definition.rank !== 'minion' || enemy.championId || enemy.isFinale || !enemy.isTargetable || enemy.isDropping || enemy.isRoaring) continue;
+      if (this.chains.some((chain) => chain.victim === enemy)) continue;
       const distance = (enemy.position.x - x) ** 2 + (enemy.position.z - z) ** 2;
       if (distance < nearest) {
         nearest = distance;

@@ -7649,16 +7649,19 @@ test('Cực Cảnh: sét Tử đi từng con, tối đa 3 tia, chừa Thạch Ma
   const first = await look(page, () => {
     const count = (rank) => engine.enemies.active.filter((enemy) => enemy.isAlive && enemy.definition.rank === rank).length;
     const before = { minion: count('minion'), elite: count('elite') };
-    window.drive(1.6);
-    return { before, minion: count('minion') };
+    window.drive(2.3);
+    const roaming = count('minion');
+    window.drive(1);
+    return { before, roaming, minion: count('minion') };
   });
   await page.locator('.death-word').waitFor({ state: 'attached' });
   const last = await look(page, () => {
-    window.drive(10);
+    window.drive(14);
     const count = (rank) => engine.enemies.active.filter((enemy) => enemy.isAlive && enemy.definition.rank === rank).length;
     return { minion: count('minion'), elite: count('elite'), words: window.words };
   });
-  // Đi từng con nên sau hơn nửa giây mới hạ được vài con, chưa phải cả chục.
+  // Tia còn quấn người và lượn khắp sân thì chưa con nào chết; sau đó đi từng con nên mới hạ được vài con.
+  assert.equal(first.roaming, first.before.minion, JSON.stringify(first));
   const early = first.before.minion - first.minion;
   assert.ok(early >= 1 && early <= 4, JSON.stringify(first));
   assert.equal(first.before.minion - last.minion, 30, JSON.stringify(last));

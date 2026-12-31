@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.200.2 - 2027-01-01 01:59 - Đường bay sét Tử
+
+- [Giao diện] Mỗi tia sét "Tử" quấn quanh người vài vòng, lượn khắp sân rồi mới lao vào quái; tia đã phóng bay nốt cả khi Cực Cảnh hết.
+
 ## 0.200.1 - 2027-01-01 01:54 - Nhịp sét Tử
 
 - [Cân bằng] Sét "Tử" bay tới từng con, dừng một chút rồi mới sang con kế; mỗi lần bật tối đa 3 tia, cách nhau 3 giây. Chữ "Tử" chỉ hiện một lần.
