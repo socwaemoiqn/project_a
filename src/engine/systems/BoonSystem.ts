@@ -6,6 +6,7 @@
  */
 import { BOON_BANS, BOON_IDS, BOON_POINTS, BOON_PRESSURE, BOONS, boonPointsOf, CO_DUYEN, type BoonEffect, type BoonId, type BoonTier } from '../../data/boons';
 import type { ActiveModifier } from '../../data/stats';
+import { boonModifiers } from './boonModifiers';
 import type { CharacterController } from '../character/CharacterController';
 import type { BoonAttacks } from './BoonAttacks';
 import type { DifficultySystem } from './DifficultySystem';
@@ -264,11 +265,11 @@ export class BoonSystem implements GameSystem {
         break;
       case 'dashFury':
         this.fury = effect;
-        this.furyModifiers = [{ stat: 'damage', multiply: 1 + effect.damage, from: id }];
+        this.furyModifiers = boonModifiers(id).modifiers;
         break;
       case 'stillPower':
         this.still = effect;
-        this.stillModifiers = [{ stat: 'damage', multiply: 1 + effect.damage, from: id }];
+        this.stillModifiers = boonModifiers(id).modifiers;
         break;
       case 'lowHpGuard':
         perks.lowHpBelow = effect.below;
@@ -286,7 +287,7 @@ export class BoonSystem implements GameSystem {
         break;
       case 'giant':
         this.context.player.setBodyScale(effect.scale);
-        this.lasting = [{ stat: 'moveSpeed', multiply: 1 + effect.speed, from: id }, { stat: 'maxHp', multiply: 1 + effect.hp, from: id }];
+        this.lasting = boonModifiers(id).modifiers;
         this.syncStats();
         // Hồi luôn phần máu tối đa vừa thêm.
         this.context.player.refreshModifiers();

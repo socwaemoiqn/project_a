@@ -49,6 +49,8 @@ export interface TestRules {
 
 /** Mọi thứ cần để dựng lại một tình huống. */
 export interface TestSetup extends TestRules {
+  /** Mở ngay bảng chọn thẻ lên cấp khi vào. */
+  hasCard?: true;
   /** Mở ngay bảng chọn thẻ Cơ Duyên khi vào. */
   hasBoon?: boolean | 'immortal';
   /** Vào trận với thanh sát ý đã đầy. */
@@ -229,6 +231,7 @@ export class TestRoom {
     if (this.setup.isCharged) this.context.extreme.fill();
     for (const group of this.setup.groups) this.place(group);
     if (this.setup.hasPearl) this.context.run.grantPearl();
+    if (this.setup.hasCard) this.context.upgrades.addCard();
     if (this.setup.encounter) this.context.encounters.force(this.setup.encounter);
     if (this.setup.hasBoon) this.context.boons.force(this.setup.hasBoon === 'immortal' ? 'immortal' : null);
   }

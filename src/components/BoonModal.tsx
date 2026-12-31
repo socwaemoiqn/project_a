@@ -1,13 +1,17 @@
 /**
  * @file Bảng chọn thẻ Cơ Duyên: ba lần mỗi trận, chọn 1 trong 3 bằng chuột hoặc phím số, đổi thẻ bằng C.
+ * Thẻ có đổi chỉ số thì trỏ hoặc focus vào sẽ hiện `CardForecast`.
  * `BoonSystem` bốc thẻ và gửi qua `boon:change`. Game đứng yên cho tới khi bảng gửi `cmd:boon`. Khung là `.jade-panel`, hình thẻ ở các class `.draft-*`, dùng chung với `LevelUpModal`.
  */
 import { useEffect, useRef, useState } from 'react';
+import { CHARACTER_PRESETS, type PresetId } from '../data/characterConfig';
 import { BOON_PAIRS, boonPointsOf, BOONS, type BoonId } from '../data/boons';
 import type { Strings } from '../data/locale';
 import type { BoonOffer, EventBus } from '../engine/core/EventBus';
 import { ArtIcon } from './ArtIcon';
 import { formatPressure } from './BoonBadge';
+import { boonRows } from './forecastRows';
+import { useCardForecast } from './CardForecast';
 import { ActionGlyph, DraftCrest, highlight, REROLL_PATH } from './DraftParts';
 import { JadeCorners } from './TitleAssets';
 
@@ -25,6 +29,10 @@ export function BoonModal({ bus, strings }: { bus: EventBus; strings: Strings })
   const openedAt = useRef(0);
 
   useEffect(() => bus.on('boon:change', setOffer, { replay: true }), [bus]);
+  const [preset, setPreset] = useState<PresetId | null>(null);
+  useEffect(() => bus.on('preset:change', (event) => setPreset(event.preset), { replay: true }), [bus]);
+  const { title, stat, now, next } = strings.forecast;
+  const forecast = useCardForecast({ title, stat, from: now, to: next });
 
   useEffect(() => {
     if (!offer) return;
@@ -43,12 +51,13 @@ export function BoonModal({ bus, strings }: { bus: EventBus; strings: Strings })
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [bus, offer]);
 
-  if (!offer) return null;
+  if (!offer || !preset) return null;
   const afterDelay = (action: () => void) => (): void => {
     if (performance.now() - openedAt.current >= INPUT_DELAY) action();
   };
   return (
     <div className="draft-backdrop">
+      {forecast.popup}
       <div ref={dialog} className="draft-panel jade-panel" role="dialog" aria-modal="true" aria-labelledby="boon-title" aria-describedby="boon-intro" tabIndex={-1}>
         <JadeCorners />
         <h1 id="boon-title">{strings.boon}</h1>
@@ -61,7 +70,7 @@ export function BoonModal({ bus, strings }: { bus: EventBus; strings: Strings })
             const gain = boonPointsOf([...offer.taken, id]) - boonPointsOf(offer.taken);
             const partners = BOON_PAIRS.flatMap(([a, b]) => (a === id && offer.taken.includes(b) ? [b] : b === id && offer.taken.includes(a) ? [a] : []));
             return (
-              <button key={id} type="button" className="draft-card" data-tier={tier} onClick={afterDelay(() => bus.emit('cmd:boon', { index }))}>
+              <button key={id} type="button" className="draft-card" data-tier={tier} onClick={afterDelay(() => bus.emit('cmd:boon', { index }))} {...forecast.bind(boonRows(id, offer.stats.modifiers, CHARACTER_PRESETS[preset], strings))}>
                 <em className="draft-tier">{strings.boonTiers[tier]}</em>
                 <DraftCrest><BoonIcon id={id} /></DraftCrest>
                 <strong>{strings.boons[id].name}</strong>

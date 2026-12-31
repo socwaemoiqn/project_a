@@ -82,6 +82,10 @@ export const TEST_SCENES = {
     name: 'Bạch Bào: Ngũ Hành Kiếm', hint: 'Đủ năm hệ sẵn. Trỏ chuột rồi bấm Q: năm đợt kiếm, mỗi đợt một hệ.',
     setup: { ...BASE, preset: 'bachBao', skills: { ngu_kiem: 1, thanh_lien: 1, tich_diet_chi: 1, hoa_cau: 1, dia_liet: 1 }, groups: [{ id: 'yeu_lang', count: 20 }, { id: 'thach_ma', count: 6 }] },
   },
+  'xem-truoc-the': {
+    name: 'Thẻ: xem trước chỉ số', hint: 'Bảng chọn thẻ mở ngay. Rê chuột vào từng thẻ để xem chỉ số hiện tại và sau khi chọn. Phím T để bốc bộ thẻ khác.',
+    setup: { ...BASE, hasCard: true, isStill: false, isEndless: false, skills: { ngu_kiem: 2 }, groups: [{ id: 'yeu_lang', count: 8 }] },
+  },
   'co-duyen': {
     name: 'Cơ Duyên: chọn thẻ', hint: 'Bảng Cơ Duyên mở ngay: chọn bằng 1, 2, 3, đổi bằng C. Chọn Khinh Thân rồi bấm Shift liên tục, hoặc Phản Chấn rồi đỡ bằng chuột phải. Phím T để làm lại và thử thẻ khác.',
     setup: { ...BASE, hasBoon: true, isImmortal: false, isStill: false, isEndless: false, skills: { ngu_kiem: 2 }, groups: [{ id: 'yeu_lang', count: 16 }, { id: 'thach_ma', count: 3 }] },

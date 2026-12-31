@@ -1857,6 +1857,68 @@ test('rương: mọi thứ tối đa thì hồi máu, tự bật nắp, và chơ
   assert.equal(await look(page, () => engine.run.isFrozen), false);
 });
 
+test('thẻ xem trước: trỏ vào thẻ hiện chỉ số trước và sau, đúng bằng số thật sau khi chọn, cả ở rương và Cơ Duyên', async (page) => {
+  await start(page);
+  await page.evaluate(() => {
+    const { upgrades, run, player } = engine;
+    engine.spawner.setEnabled(false);
+    player.isImmortal = true;
+    upgrades.skillLevels.ngu_kiem = 1;
+    upgrades.setPact('huyet_te', true);
+    upgrades.draw = () => [
+      { kind: 'passive', id: 'damage', level: 1 },
+      { kind: 'pact', id: 'phe_linh', level: 1 },
+      { kind: 'skill', id: 'ngu_kiem', level: 2 },
+    ];
+    upgrades.addCard();
+    run.offerUpgrades();
+  });
+  const tooltip = page.locator('.card-forecast');
+  const rows = () => tooltip.locator('tbody tr').evaluateAll((all) => all.map((row) => [...row.children].map((cell) => cell.firstChild.textContent)));
+  await page.waitForSelector('.levelup-card');
+  assert.equal(await tooltip.count(), 0);
+  await page.locator('.levelup-card').nth(0).hover();
+  // Huyết Tế nhân 1,4 sau tu vi, nên +8% thành 140% lên 151.2%.
+  assert.deepEqual(await rows(), [['Sát thương', '140%', '151.2%']]);
+  await page.locator('.levelup-card').nth(1).focus();
+  assert.deepEqual((await rows()).map(([label]) => label), ['Sát thương', 'Hồi máu', 'Hồi máu (trừ Đan Dược nhặt được)', 'Thiên Phạt']);
+  await page.locator('.levelup-card').nth(2).hover();
+  assert.ok((await rows()).length > 0);
+  await page.waitForTimeout(450);
+  await page.keyboard.press('Digit1');
+  await page.waitForFunction(() => !document.querySelector('.levelup-card') && !document.querySelector('.card-forecast:not([hidden])'));
+  assert.equal(await look(page, () => Math.round(engine.upgrades.statReport.values.damage * 1000)), 1512);
+
+  await page.evaluate(() => {
+    const { boons, run } = engine;
+    boons.roll = () => (boons.offered = ['thua_thang', 'phap_thien', 'loi_bo']);
+    run.offerBoons();
+  });
+  await page.waitForSelector('.draft-card[data-tier]');
+  await page.locator('.draft-card').nth(0).hover();
+  assert.deepEqual(await rows(), [['Sát thương', '151.2%', '189%']]);
+  await page.locator('.draft-card').nth(1).hover();
+  assert.equal((await rows()).length, 2);
+  // Thẻ chỉ đổi lối chơi thì không có bảng.
+  await page.locator('.draft-card').nth(2).hover();
+  assert.equal(await tooltip.count(), 0);
+  await page.evaluate(() => engine.bus.emit('cmd:boon', { index: 2 }));
+  await page.waitForFunction(() => !document.querySelector('.draft-card'));
+
+  await page.evaluate(() => {
+    const { run } = engine;
+    run.waitingChests = 1;
+    run.openChest();
+  });
+  await page.waitForSelector('.chest');
+  await page.waitForTimeout(450);
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('.chest .levelup-card');
+  await page.locator('.chest .levelup-card').first().hover();
+  assert.ok((await rows()).length > 0);
+  assert.equal(await tooltip.locator('thead th').nth(1).textContent(), 'Trước');
+});
+
 test('thẻ Nghịch Thiên: tối đa một thẻ mỗi lần, luôn còn thẻ thường, lấy rồi không ra lại, chơi lại thì mất', async (page) => {
   await start(page);
   await learnSword(page);

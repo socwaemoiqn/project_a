@@ -1873,6 +1873,26 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Lượng hồi không nằm ở đây mà ở trường effect của ITEMS trong items.ts.', 'Thêm kiểu tác dụng: thêm vào ItemEffect trong items.ts rồi thêm mục vào HANDLERS.'],
     related: ['src/data/items.ts', 'src/engine/systems/ItemSystem.ts'],
   },
+  'src/components/forecastRows.ts': {
+    summary: 'Tính các dòng "hiện tại, sau khi nhận" cho bảng xem trước của thẻ lên cấp, thẻ rương và thẻ Cơ Duyên.',
+    tweaks: ['Thẻ Cơ Duyên nào có bảng: boonRows.', 'Nhãn cột và ghi chú: forecast trong locale.ts.'],
+    related: ['src/components/CardForecast.tsx', 'src/engine/systems/statTotals.ts'],
+  },
+  'src/components/CardForecast.tsx': {
+    summary: 'Bảng chỉ số nổi trên thẻ trong trận khi rê chuột hoặc focus.',
+    tweaks: ['Khoảng cách tới thẻ: GAP.', 'Hình dáng: .card-forecast trong global.css.'],
+    related: ['src/components/forecastRows.ts', 'src/components/LevelUpModal.tsx', 'src/components/BoonModal.tsx', 'src/components/ChestModal.tsx'],
+  },
+  'src/engine/systems/statTotals.ts': {
+    summary: 'Phép gộp các dòng cộng, nhân thành chỉ số cuối cùng, có cắt trần và sàn.',
+    tweaks: ['Trần và sàn: STAT_CAPS, STAT_FLOORS trong stats.ts.'],
+    related: ['src/engine/systems/StatSheet.ts', 'src/components/forecastRows.ts'],
+  },
+  'src/engine/systems/boonModifiers.ts': {
+    summary: 'Các dòng chỉ số mà một thẻ Cơ Duyên cộng vào StatSheet, dùng chung cho game và bảng xem trước.',
+    tweaks: ['Số liệu nằm ở effect của BOONS trong boons.ts.'],
+    related: ['src/engine/systems/BoonSystem.ts', 'src/data/boons.ts'],
+  },
   'src/engine/systems/StatSheet.ts': {
     summary: 'Chỉ số cuối cùng của người chơi, gộp từ nhiều nguồn: hiện có tu vi, sau này là trang bị và cảnh giới.',
     tweaks: ['Thứ tự tính cộng và nhân: xem StatModifier trong stats.ts.'],

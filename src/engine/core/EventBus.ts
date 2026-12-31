@@ -57,6 +57,14 @@ export interface LevelUpOffer {
   unlocked: readonly SpecialSkillId[];
   /** Sau lần này còn chừng này lần chọn nữa, ra liền nhau. */
   remaining: number;
+  /** Chỉ số lúc này, để bảng xem trước tính "sau khi chọn". */
+  stats: StatReport;
+}
+
+/** Hệ số cuối cùng của từng chỉ số, và những dòng đã tạo ra nó. */
+export interface StatReport {
+  values: Readonly<Record<StatId, number>>;
+  modifiers: readonly ActiveModifier[];
 }
 
 /** Rương vừa mở. Phần thưởng đã nhận xong trước khi bảng hiện ra, nên bỏ qua hiệu ứng không làm đổi gì. */
@@ -67,6 +75,8 @@ export interface ChestOpening {
   tier: number;
   /** Các nâng cấp đã nhận, theo thứ tự. Rỗng là mọi thứ đã tối đa, và rương hồi máu thay vào đó. */
   rewards: readonly UpgradeChoice[];
+  /** Chỉ số trước khi nhận phần thưởng. */
+  stats: StatReport;
   /** Mọi thứ rương này bốc trong đó, mỗi mã một mục, gồm cả `rewards`. Dùng để xếp vòng quay. */
   candidates: readonly UpgradeChoice[];
 }
@@ -154,6 +164,8 @@ export interface BoonOffer {
   taken: readonly BoonId[];
   rerolls: number;
   canReroll: boolean;
+  /** Chỉ số lúc này, để bảng xem trước tính "sau khi chọn". */
+  stats: StatReport;
 }
 
 export interface EngineEvents {
@@ -210,8 +222,7 @@ export interface EngineEvents {
     passives: Readonly<Record<PassiveId, number>>;
     /** Các Thẻ Nghịch Thiên đã lấy. Số thẻ cũng là bậc Thiên Phạt. */
     pacts: readonly PactId[];
-    /** Hệ số cuối cùng của từng chỉ số, và những dòng đã tạo ra nó. */
-    stats: { values: Readonly<Record<StatId, number>>; modifiers: readonly ActiveModifier[] };
+    stats: StatReport;
     /** Số lần chọn thẻ đang chờ, xem `CARD_BATCH`. */
     pendingCards: number;
     /** Thẻ Cơ Duyên đã lấy trong ván, và tổng điểm của chúng. */

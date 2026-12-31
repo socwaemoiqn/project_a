@@ -1333,6 +1333,7 @@ export class RunFlow {
     const { turn: step, taken, rerollsLeft, canReroll } = this.context.boons;
     this.context.bus.emit('boon:change', {
       turn: ++this.boonTurn, step, total: CO_DUYEN.at.length, choices, taken: [...taken], rerolls: rerollsLeft, canReroll,
+      stats: this.context.upgrades.statReport,
     });
   }
 
@@ -1341,6 +1342,7 @@ export class RunFlow {
     const { upgrades, combat, difficulty, player, audio, bus } = this.context;
     this.waitingChests--;
     const tier = rollChestTier(Math.random());
+    const stats = upgrades.statReport;
     const { rewards, candidates } = upgrades.grant(CHEST_TIERS[tier].upgrades);
     combat.ledger.track(upgrades.skillLevels, difficulty.time);
     player.refreshModifiers();
@@ -1349,13 +1351,14 @@ export class RunFlow {
     this.openingChest = true;
     audio.stopChannel();
     audio.setMusicDucked(true);
-    bus.emit('chest:change', { turn: ++this.chestTurn, tier, rewards, candidates });
+    bus.emit('chest:change', { turn: ++this.chestTurn, tier, rewards, candidates, stats });
   }
 
   private emitOffer(choices: readonly UpgradeChoice[]): void {
     const { level, rerollsLeft, canReroll, skipsLeft, newSpecials, pendingCount } = this.context.upgrades;
     this.context.bus.emit('levelup:change', {
       level, turn: ++this.levelUpTurn, choices, rerolls: rerollsLeft, canReroll, skips: skipsLeft, unlocked: newSpecials, remaining: pendingCount - 1,
+      stats: this.context.upgrades.statReport,
     });
   }
 
