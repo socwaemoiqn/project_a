@@ -70,6 +70,8 @@ export interface ArenaDefinition {
   smoke?: readonly (readonly [x: number, y: number, z: number])[];
   /** Đám cháy: chân ngọn lửa và cỡ so với `FIRE`. Chỉ để nhìn, không làm đau ai. */
   fires?: readonly (readonly [x: number, y: number, z: number, scale: number])[];
+  /** Dọn mọi thứ dựng trong bán kính này quanh giữa sân (hình, bóng bake sẵn), cho sân mượn hình mà giữa đó là vật cản. */
+  clearCentre?: number;
   /** Lá khô bị hất tung khi có lực mạnh. Bỏ trống là sân không có lá rụng. */
   litter?: Foliage;
   /** Vũng nước có sẵn, dẫn điện khi trúng sét: tâm và bán kính. */
@@ -464,12 +466,20 @@ const BASE_ARENAS: Readonly<Record<'hau_son' | 'rung_thon' | 'linh_mach' | 'thon
   },
 };
 
+/** Thôn của hai ải cháy bỏ trận trụ truyền tống giữa sân: đánh boss ở đó dễ kẹt. */
+const VILLAGE_CLEARED = 5.4;
+const OPEN_VILLAGE = {
+  clearCentre: VILLAGE_CLEARED,
+  pillars: BASE_ARENAS.thon_que.pillars.filter(([x, z]) => Math.hypot(x, z) > VILLAGE_CLEARED),
+};
+
 /** Mọi sân: sân gốc, rồi các bản đổi giờ trong ngày và cách bày vật của chúng. Cột và nhà giữ nguyên vì đã dựng sẵn trong hình. */
 export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
   ...BASE_ARENAS,
   /** Thôn của Chương 1 đang cháy: không còn gà chó, không còn khói bếp, chỉ có lửa và đồ đổ. */
   thon_chay: {
     ...BASE_ARENAS.thon_que,
+    ...OPEN_VILLAGE,
     night: BURNING,
     isAlwaysNight: true,
     critters: [],
@@ -478,10 +488,18 @@ export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
     props: RUINED_PROPS,
     motes: { color: 0xff8a30, count: 160, size: 0.2 },
   },
-  /** Thôn sau đám cháy, trời đỏ: lửa chỉ còn vài chỗ, khói bốc từ tro. */
+  /** Thôn sau đám cháy, trời xám tro ửng đỏ: lửa chỉ còn vài chỗ, khói bốc từ tro. */
   thon_tro: {
     ...BASE_ARENAS.thon_que,
-    night: { ...BURNING, skyColor: 0x4a0c14, scenery: 0x8c6668, sun: { color: 0xff5a4c, intensity: 2.2 } },
+    ...OPEN_VILLAGE,
+    night: {
+      ...BURNING,
+      skyColor: 0x34161a,
+      sun: { color: 0xf09478, intensity: 2.25 },
+      ambient: { sky: 0xb48c90, ground: 0x483234, intensity: 1.85 },
+      scenery: 0xaa8c8a,
+      water: 0x62424a,
+    },
     isAlwaysNight: true,
     critters: [],
     smoke: VILLAGE_FIRES.map(([x, y, z]) => [x, y, z] as const),

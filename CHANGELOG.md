@@ -4,6 +4,11 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.198.2 - 2027-01-01 00:57 - Thôn ở ải 7 và 8 dễ đi hơn
+
+- [Sửa lỗi] Bỏ trận trụ giữa sân ở ải 7 và 8 Chương 2, không còn bị kẹt khi đang đánh.
+- [Giao diện] Trời ải 8 bớt đỏ.
+
 ## 0.198.1 - 2027-01-01 00:51 - Đằng Hoá Nguyên dễ đọc và né hơn
 
 - [Cân bằng] Trụ hồn của Vạn Hồn Thiên La đứng gần giữa sân hơn, ít máu hơn, và lâu hơn mới nổ (13 giây), nên phá kịp cả ba.

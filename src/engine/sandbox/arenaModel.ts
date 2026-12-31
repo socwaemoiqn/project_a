@@ -141,10 +141,12 @@ export async function loadArenaModel({ definition, groundSize, bend, onProgress 
 
   // Khung bóng của mặt trời chỉ phủ quanh nhân vật và dời theo từng bước, nên cây ở rìa khung sẽ mất bóng rồi hiện lại đột
   // ngột. Vật đứng yên vì vậy dùng bóng bake sẵn phủ cả sân; bóng động chỉ còn của nhân vật và quái.
-  shadow.colorSpace = THREE.NoColorSpace;
-  shadow.wrapS = shadow.wrapT = THREE.ClampToEdgeWrapping;
+  const { clearCentre } = definition;
+  const baked = clearCentre ? eraseShadow(shadow, clearCentre) : shadow;
+  baked.colorSpace = THREE.NoColorSpace;
+  baked.wrapS = baked.wrapT = THREE.ClampToEdgeWrapping;
   const shade = new THREE.MeshBasicMaterial({
-    color: 0x000000, alphaMap: shadow, opacity: SHADOW_OPACITY, transparent: true, depthWrite: false,
+    color: 0x000000, alphaMap: baked, opacity: SHADOW_OPACITY, transparent: true, depthWrite: false,
   });
   addGround(group, new THREE.PlaneGeometry(SHADOW_AREA, SHADOW_AREA), shade, 0.009); // Trên trận đồ, dưới bóng tiếp xúc.
 
@@ -159,6 +161,7 @@ export async function loadArenaModel({ definition, groundSize, bend, onProgress 
     if (!(object instanceof THREE.Mesh)) return;
     (object.material as THREE.Material).dispose(); // Material PBR của file không dùng tới.
     const part = partOf(object);
+    if (clearCentre) clearAround(object, clearCentre);
     if (part === 'grass') grass.push(object);
     if (part === 'water') {
       object.material = createWaterMaterial(detail, clock, sun.from, water);
@@ -195,6 +198,47 @@ export async function loadArenaModel({ definition, groundSize, bend, onProgress 
     });
   };
   return { group, ambience, grass, gate, setNight };
+}
+
+/** Bỏ mọi mặt của mô hình nằm trọn trong bán kính `radius` quanh giữa sân. */
+function clearAround(mesh: THREE.Mesh, radius: number): void {
+  const { geometry } = mesh;
+  const position = geometry.getAttribute('position');
+  const point = new THREE.Vector3();
+  const inside = new Uint8Array(position.count);
+  for (let i = 0; i < position.count; i++) {
+    point.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld);
+    inside[i] = Math.hypot(point.x, point.z) < radius ? 1 : 0;
+  }
+  if (!inside.includes(1)) return;
+  const index = geometry.index;
+  const count = index?.count ?? position.count;
+  const kept: number[] = [];
+  for (let i = 0; i < count; i += 3) {
+    const a = index ? index.getX(i) : i;
+    const b = index ? index.getX(i + 1) : i + 1;
+    const c = index ? index.getX(i + 2) : i + 2;
+    if (!(inside[a] && inside[b] && inside[c])) kept.push(a, b, c);
+  }
+  geometry.setIndex(kept);
+}
+
+/** Bóng bake sẵn (trắng là có bóng) với vùng giữa sân tô đen, để vật đã dọn không còn để bóng lại. */
+function eraseShadow(shadow: THREE.Texture, radius: number): THREE.Texture {
+  const image = shadow.image as HTMLImageElement;
+  const canvas = document.createElement('canvas');
+  canvas.width = image.width;
+  canvas.height = image.height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return shadow;
+  ctx.drawImage(image, 0, 0);
+  ctx.fillStyle = '#000';
+  ctx.beginPath();
+  // Bóng đổ dài hơn chân vật một chút.
+  ctx.arc(image.width / 2, image.height / 2, ((radius + 1.4) / SHADOW_AREA) * image.width, 0, Math.PI * 2);
+  ctx.fill();
+  shadow.dispose();
+  return new THREE.CanvasTexture(canvas);
 }
 
 function addGround(group: THREE.Group, geometry: THREE.BufferGeometry, material: THREE.Material, y: number): THREE.Mesh {
