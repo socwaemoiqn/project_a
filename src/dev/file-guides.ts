@@ -1427,6 +1427,19 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Nhịp và số tia: TRIBULATION trong tribulation.ts.'],
     related: ['src/data/tribulation.ts', 'src/engine/systems/SkyStrikes.ts', 'src/engine/systems/UpgradeSystem.ts'],
   },
+  'src/data/extreme.ts': {
+    summary: 'Số liệu Cực Cảnh: cách nạp thanh sát ý, thời gian bật, mạnh thêm bao nhiêu và màu sét quanh người.',
+    tweaks: ['Thanh đầy nhanh hay chậm, Cực Cảnh lâu và mạnh bao nhiêu: EXTREME.', 'Hình tia sét: EXTREME_AURA.'],
+    related: ['src/engine/systems/ExtremeSystem.ts'],
+  },
+  'src/engine/systems/ExtremeSystem.ts': {
+    summary: 'Luật Cực Cảnh: nạp thanh, bật, tăng tốc, làm boss khựng và tắt.',
+    related: ['src/data/extreme.ts', 'src/components/BattleBar.tsx'],
+  },
+  'src/engine/entities/ExtremeAura.ts': {
+    summary: 'Mấy tia sét đỏ đen quanh người lúc đang Cực Cảnh.',
+    related: ['src/data/extreme.ts'],
+  },
   'src/engine/systems/EnemyAuraSystem.ts': {
     summary: 'Lửa bốc quanh những con quái và boss đang ở giai đoạn nổi giận.',
     tweaks: ['Dày hay thưa: embers trong PHASE_DEFAULTS hoặc trong phases của từng con.', 'Bốc cao tới đâu: FLAME.'],

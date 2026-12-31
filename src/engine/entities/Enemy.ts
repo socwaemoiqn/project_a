@@ -106,6 +106,8 @@ export class Enemy implements CombatTarget, Poolable {
   isFinale = false;
   /** Phần sát thương con này thật sự mất; dưới 1 là con không hạ được (trận trụ đủ giờ). */
   damageShare = 1;
+  /** Số đòn đã trúng. Boss không hạ được dừng ở sàn máu, nên muốn biết vừa trúng đòn thì nhìn số này. */
+  hitCount = 0;
   /** Số giây thanh máu trên đầu còn hiện, 0 là ẩn. */
   healthBarTime = 0;
 
@@ -403,6 +405,7 @@ export class Enemy implements CombatTarget, Poolable {
 
   receiveHit(hit: IncomingHit): boolean {
     if (!this.isTargetable || this.isDropping || this.isRoaring) return false;
+    this.hitCount++;
     this.hp -= hit.damage * this.damageShare;
     if (this.damageShare < 1) this.hp = Math.max(this.hp, this.fullHp * SURVIVAL.hpFloor);
     const next = this.definition.phases?.[this.phaseIndex];

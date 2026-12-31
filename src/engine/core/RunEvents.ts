@@ -15,6 +15,8 @@ export interface RunEventMap {
   'enemy:killed': Enemy;
   /** Người chơi vừa đỡ hoàn hảo một đòn của bầy. */
   'player:perfectBlock': null;
+  /** Người chơi vừa lướt xuyên qua một đòn. Phát tối đa một lần mỗi lần lướt. */
+  'player:dodged': null;
   /** Đợt mới bắt đầu, đếm từ 1. */
   'wave:started': number;
   /** Cả bầy vừa tan biến và đợt quái về từ đầu. */

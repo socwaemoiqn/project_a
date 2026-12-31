@@ -613,7 +613,10 @@ export class CombatSystem implements GameSystem {
   hitPlayer(hit: IncomingHit): HitResult {
     const { player } = this.context;
     const result = player.receiveHit(hit);
-    if (result === 'IGNORED') return result;
+    if (result === 'IGNORED') {
+      if (player.isDashing && !hit.isLingering && player.claimDodge()) this.context.events.emit('player:dodged', null);
+      return result;
+    }
     if (result === 'HIT' || result === 'CRUSHED') {
       this.grace = HORDE_COMBAT.hitGrace;
       return result;

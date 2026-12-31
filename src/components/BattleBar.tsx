@@ -70,6 +70,8 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
   const [health, setHealth] = useState({ hp: 1, maxHp: 1 });
   const [isPoisoned, setIsPoisoned] = useState(false);
   const [hasAltar, setHasAltar] = useState(false);
+  const [extreme, setExtreme] = useState<EngineEvents['extreme:change']['state']>('locked');
+  const extremeFill = useRef<HTMLSpanElement>(null);
   const [progress, setProgress] = useState<EngineEvents['progress:change'] | null>(null);
   const [preset, setPreset] = useState<PresetId>('phamNhan');
   const [pearl, setPearl] = useState<EngineEvents['pearl:change']['state']>('none');
@@ -103,6 +105,7 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
       bus.on('altar:change', ({ isTaken }) => setHasAltar(isTaken), replay),
       bus.on('pearl:change', ({ state }) => setPearl(state), replay),
       bus.on('preset:change', (event) => setPreset(event.preset), replay),
+      bus.on('extreme:change', ({ state }) => setExtreme(state), replay),
       bus.on('loadout:change', setKit, replay),
       // Dữ liệu liên tục: ghi thẳng vào DOM, không re-render.
       bus.on('telemetry', (event) => {
@@ -111,6 +114,7 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
           guardFill.current.style.transform = `translateY(${((1 - guard) * 100).toFixed(1)}%)`;
           guardFill.current.dataset.broken = String(isGuardBroken);
         }
+        if (extremeFill.current) extremeFill.current.style.transform = `scaleX(${event.extreme.toFixed(3)})`;
         if (guardText.current) guardText.current.textContent = isGuardBroken ? strings.guardBroken : `${Math.round(guard * event.guardMax)}/${event.guardMax}`;
         setGuardMax(event.guardMax);
         setDashCost(event.dashCost);
@@ -132,12 +136,14 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.code !== 'KeyF' || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-      bus.emit('cmd:cards', {});
+      if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.code === 'KeyF') bus.emit('cmd:cards', {});
+      if (event.code === 'KeyV') bus.emit('cmd:extreme', {});
     };
     window.addEventListener('keydown', onKeyDown);
     const offPad = bus.on('gamepad:press', ({ action }) => {
       if (action === 'cards') bus.emit('cmd:cards', {});
+      if (action === 'extreme') bus.emit('cmd:extreme', {});
     });
     return () => {
       window.removeEventListener('keydown', onKeyDown);
@@ -187,6 +193,14 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
       </div>
 
       <div className="battle-deck">
+        {extreme !== 'locked' && (
+          <button type="button" className="extreme-meter" data-state={extreme} title={strings.extremeHint} aria-label={`${strings.extreme}. ${strings.extremeHint}`}
+            onClick={() => bus.emit('cmd:extreme', {})} onMouseDown={keepGameFocus}>
+            <b>{extreme === 'charging' ? strings.extremeMeter : strings.extreme}</b>
+            <span className="extreme-track"><span ref={extremeFill} /></span>
+            <kbd>V</kbd>
+          </button>
+        )}
         <div className="battle-level">
           {isFive && (
             <span ref={fiveSlot} className="five-slot" tabIndex={0} role="img" aria-label={strings.nguHanh} {...hoverProps({ kind: 'five' })}>

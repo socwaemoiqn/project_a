@@ -7595,6 +7595,33 @@ test('ải 7 và 8 Chương 2: thôn cháy, hồn nô đầu đàn, Đằng Hoá
   assert.deepEqual(fight, { alive: true, share: 0.6, left: 119, early: 1, late: 2, result: 'VICTORY' });
 });
 
+test('Cực Cảnh: nạp sát ý, bật bằng V, nhanh hơn, làm boss khựng rồi tắt', async (page) => {
+  await page.evaluate(() => { window.location.hash = '#thu/cuc-canh'; });
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.enemies.active.some((enemy) => enemy.id === 'dang_hoa_nguyen'));
+  await look(page, () => { engine.player.isImmortal = true; window.drive(4); });
+  const before = await look(page, () => ({ state: engine.extreme.state, speed: engine.statSheet.values.moveSpeed }));
+  await page.keyboard.press('v');
+  const result = await look(page, () => {
+    const boss = engine.enemies.active.find((enemy) => enemy.id === 'dang_hoa_nguyen');
+    window.drive(0.1);
+    const active = { state: engine.extreme.state, speed: engine.statSheet.values.moveSpeed, haste: engine.player.haste };
+    boss.endSpecial();
+    engine.combat.hurt(boss, { damage: 500, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash');
+    window.drive(0.05);
+    const stunned = boss.isStunned;
+    for (let i = 0; i < 80; i++) window.drive(0.1);
+    const after = { state: engine.extreme.state, speed: engine.statSheet.values.moveSpeed, charge: engine.extreme.charge };
+    engine.events.emit('player:perfectBlock', null);
+    window.drive(0.1);
+    return { active, stunned, after, charged: engine.extreme.charge };
+  });
+  assert.equal(before.state, 'ready');
+  assert.ok(result.active.state === 'active' && result.active.speed > before.speed && result.active.haste > 1, JSON.stringify(result.active));
+  assert.ok(result.stunned, 'đòn đầu phải làm boss khựng');
+  assert.deepEqual(result.after, { state: 'charging', speed: before.speed, charge: 0 });
+  assert.ok(result.charged >= 0.25);
+});
+
 test('boss Đằng Hoá Nguyên: chưởng để lại hố chậm, phiên quét hai nửa, xích làm chậm, vòng hồn, Che Trời và Vạn Hồn Thiên La', async (page) => {
   await page.evaluate(() => { window.location.hash = '#thu/dang-hoa'; });
   await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.enemies.active.some((enemy) => enemy.id === 'dang_hoa_nguyen'));

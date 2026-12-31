@@ -133,7 +133,7 @@ Người dùng duyệt ngày 2026-12-30. Làm theo thứ tự: bảng treo thư�
 
 1. **Bảng treo thưởng ở Phường thị:** nhiệm vụ săn, thưởng Linh Thạch và nguyên liệu Kết Đan. Đây cũng là phần tối thiểu của nhiệm vụ ở Phase 11.
 2. **Truy nã:** từ ải 5, sau khi giết Đằng Lệ, sát khí tăng dần trong trận. Đầy thì gia tướng họ Đằng tới săn, hạ được thì thưởng lớn. Ải 8 đã có Đằng Hoá Nguyên nên không dùng.
-3. **Thanh sát ý (Cực Cảnh):** giết liên tục thì thanh đầy, bật Cực Cảnh vài giây: nhanh hơn và đánh khựng được boss. Ngừng giết thì thanh tụt. Mở từ ải 7; thay cho ý làm Cực Cảnh thành chiêu bấm phím, và gộp luôn "Liên hoàn sát" của Phase 6C.
+3. **Thanh sát ý (Cực Cảnh), đã làm ở 0.199.0:** hạ quái, đỡ hoàn hảo và lướt xuyên đòn thì thanh đầy, bấm V để bật 6 giây: nhanh hơn và đòn đầu làm boss khựng. Đánh bầy mà ngừng giết thì thanh tụt, đánh boss thì không. Mở sau ải 7, dùng ở mọi ải trừ Luyện tập và Tâm ma. Người dùng chốt ngày 2027-01-01 (thay cho kiểu tự bật).
 4. **Sổ ký ức ở Phường thị:** xem lại phim và lời thoại đã qua.
 
 **Thu hồn dời sang Chương 3** (người dùng đồng ý ngày 2026-12-30): lúc đó Vương Lâm chỉ còn là thần hồn, và Chương 2 đã đủ nhiều việc.

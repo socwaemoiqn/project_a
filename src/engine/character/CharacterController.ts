@@ -391,6 +391,17 @@ export class CharacterController {
   get isDashing(): boolean {
     return this.dashTime > 0;
   }
+
+  /** Tốc độ nhát chém, Cực Cảnh đẩy lên trên 1. */
+  haste = 1;
+  private hasDodged = false;
+
+  /** Đúng ở lần gọi đầu trong một lần lướt, để một đòn kéo dài không tính né nhiều lần. */
+  claimDodge(): boolean {
+    if (this.hasDodged) return false;
+    this.hasDodged = true;
+    return true;
+  }
   /** Đang bị Bát Hoang Lục Hợp dời qua các góc của trận. */
   get isTeleporting(): boolean {
     return this.isBlinking;
@@ -779,6 +790,7 @@ export class CharacterController {
     if (this.dashTime > 0) {
       this.advanceDash(dt);
     } else {
+      this.hasDodged = false;
       const maxSpeed = this.topSpeed * this.moveFactor(state) * (this.slowTime > 0 ? HORDE_COMBAT.slowFactor : 1);
       const response = 1 - Math.exp(-16 * dt);
       this.velocity.x += (moveX * maxSpeed - this.velocity.x) * response;
@@ -792,7 +804,7 @@ export class CharacterController {
     const speed = this.velocity.length();
     const sideways = speed > 0.01 ? Math.abs(this.velocity.x) / speed : 0;
     this.animator.sheet = this.rig.sheetData;
-    this.animator.update(dt, Math.min(1, speed / this.topSpeed), sideways);
+    this.animator.update(state === 'ATTACK' ? dt * this.haste : dt, Math.min(1, speed / this.topSpeed), sideways);
     this.rig.setGlow(this.animator.channel, this.castColor);
     this.rig.applyPose(this.animator.pose);
     this.rig.setSheetFrame(this.animator.spriteFrame);

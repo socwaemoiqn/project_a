@@ -479,6 +479,10 @@ export interface Strings {
   reset: string;
   controls: string;
   controlList: readonly (readonly [keys: string, action: string])[];
+  /** Tên Cực Cảnh, nhãn thanh sát ý và lời chú của nó. */
+  extreme: string;
+  extremeMeter: string;
+  extremeHint: string;
   padControls: string;
   padList: readonly (readonly [buttons: string, action: string])[];
   /** Thanh gợi ý nút khi đi menu bằng tay cầm: bảng thường, bảng có tab, bảng chọn thẻ hay tổng kết, thoại và phim, ở thôn. */
@@ -1223,6 +1227,7 @@ const vi: Strings = {
     ['R / O', 'Chiêu thứ hai. Chiêu có hướng bay về phía con trỏ khi bấm E hoặc R, theo hướng đang đi khi bấm U hoặc O'],
     ['Shift / I', 'Lướt né (Khinh Công), giữ để lướt xa hơn. Tốn linh lực'],
     ['F', 'Chọn sớm các thẻ đang chờ. Ở thôn: nói chuyện, mở chỗ đang đứng gần'],
+    ['V', 'Bật Cực Cảnh khi thanh sát ý đã đầy (mở sau khi hạ ải Thôn cháy)'],
     ['C', 'Bảng nhân vật và tu luyện, chỉ mở ở thôn'],
     ['B', 'Túi đồ, chỉ ở thôn'],
     ['Tab', 'Xem chỉ số và những gì đang có'],
@@ -1236,7 +1241,11 @@ const vi: Strings = {
     tabs: 'Chữ thập: chọn  ·  A: xác nhận  ·  B: quay lại  ·  LB/RB: đổi tab',
     village: 'X: tương tác  ·  Y: túi đồ  ·  View: nhân vật  ·  Menu: tạm dừng',
   },
+  extreme: 'Cực Cảnh',
+  extremeMeter: 'Sát ý',
+  extremeHint: 'Hạ quái, đỡ hoàn hảo và lướt xuyên đòn để tích sát ý. Đầy thì bấm V: nhanh hơn 30%, đòn đầu trúng boss làm nó khựng.',
   padList: [
+    ['R3', 'Bật Cực Cảnh khi thanh sát ý đã đầy'],
     ['Cần trái', 'Di chuyển'],
     ['Cần phải', 'Ngắm. Thả ra thì đánh theo hướng đang đi'],
     ['X / RT', 'Tấn công, giữ để chém liên tục'],
@@ -2024,6 +2033,7 @@ const en: Strings = {
     ['R / O', 'Second skill. Aimed skills fly toward the cursor with E or R, along your movement with U or O'],
     ['Shift / I', 'Dash, hold to go farther. Costs spirit'],
     ['F', 'Pick waiting cards early. In the village: talk, or open what you stand next to'],
+    ['V', 'Unleash Cực Cảnh when the killing intent bar is full (unlocks after the burning village)'],
     ['C', 'Character and cultivation, village only'],
     ['B', 'Bag, village only'],
     ['Tab', 'View stats and everything you own'],
@@ -2037,7 +2047,11 @@ const en: Strings = {
     tabs: 'D-pad: select  ·  A: confirm  ·  B: back  ·  LB/RB: switch tab',
     village: 'X: interact  ·  Y: bag  ·  View: character  ·  Menu: pause',
   },
+  extreme: 'Cực Cảnh',
+  extremeMeter: 'Intent',
+  extremeHint: 'Kill, perfect block and dash through attacks to build killing intent. When full, press V: 30% faster, and your first hit staggers a boss.',
   padList: [
+    ['R3', 'Unleash Cực Cảnh when the killing intent bar is full'],
     ['Left stick', 'Move'],
     ['Right stick', 'Aim. Release it to attack along your movement'],
     ['X / RT', 'Attack, hold to keep slashing'],

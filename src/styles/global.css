@@ -7691,7 +7691,80 @@ input[type='range'] {
   font-weight: 600;
 }
 
+/* Thanh sát ý (Cực Cảnh): nằm trên mép trái của cụm kỹ năng, đầy thì viền đỏ và nhịp sáng. */
+.extreme-meter {
+  position: absolute;
+  left: 22px;
+  bottom: calc(100% - 24px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 6px 3px 10px;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  background: var(--pill);
+  border: 1px solid var(--gilt-soft);
+  border-radius: 999px;
+  cursor: var(--cursor-default);
+}
+
+.extreme-meter b {
+  min-width: 62px;
+  text-align: left;
+}
+
+.extreme-track {
+  width: 110px;
+  height: 7px;
+  overflow: hidden;
+  background: #0b1a1b;
+  border: 1px solid var(--line);
+}
+
+.extreme-track span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #5c0a16, #ff2a3c);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.extreme-meter kbd {
+  padding: 0 5px;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+
+.extreme-meter[data-state='ready'] {
+  color: var(--text);
+  border-color: #ff2a3c;
+  box-shadow: 0 0 10px #ff2a3c88;
+  cursor: var(--cursor-pointer);
+  animation: extreme-ready 0.7s ease-out 3;
+}
+
+.extreme-meter[data-state='ready'] kbd {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.extreme-meter[data-state='active'] {
+  color: #ff8a90;
+  border-color: #ff2a3c;
+}
+
+@keyframes extreme-ready {
+  40% { transform: scale(1.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .extreme-meter[data-state='ready'] { animation: none; }
+}
+
 .battle-deck {
+  position: relative;
   padding: 0 22px 7px;
   background: linear-gradient(transparent 28px, #1a3f3e 28px, #0f2829);
   border-bottom: 2px solid var(--gilt);

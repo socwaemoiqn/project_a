@@ -13,7 +13,7 @@ import type { EventBus } from './EventBus';
 import type { InputManager } from './InputManager';
 
 /** Những việc không phải đòn đánh: vẫn chạy lúc game đang dừng. */
-const UI_ACTIONS: ReadonlySet<PadAction> = new Set(['cards', 'stats', 'pause']);
+const UI_ACTIONS: ReadonlySet<PadAction> = new Set(['cards', 'extreme', 'stats', 'pause']);
 
 export class GamepadInput {
   private readonly abort = new AbortController();

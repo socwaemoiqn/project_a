@@ -4,6 +4,11 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.199.0 - 2027-01-01 01:13 - Cực Cảnh
+
+- [Tính năng] Thanh sát ý: hạ quái, đỡ hoàn hảo và lướt xuyên đòn để tích, đầy thì bấm V (tay cầm: R3) để vào Cực Cảnh 6 giây.
+- [Tính năng] Cực Cảnh chạy, chém và hồi chiêu nhanh hơn 30%, đòn đầu trúng boss làm nó khựng. Mở sau khi hạ ải Thôn cháy.
+
 ## 0.198.2 - 2027-01-01 00:57 - Thôn ở ải 7 và 8 dễ đi hơn
 
 - [Sửa lỗi] Bỏ trận trụ giữa sân ở ải 7 và 8 Chương 2, không còn bị kẹt khi đang đánh.
