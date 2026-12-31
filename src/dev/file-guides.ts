@@ -1443,6 +1443,16 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     ],
     related: ['src/engine/entities/SwordBatch.ts', 'src/engine/systems/enemySpecials.ts', 'src/data/enemies.ts'],
   },
+  'src/engine/systems/BoneWhipArt.ts': {
+    summary: 'Hình roi xương của đòn boneWhip: chuỗi đốt xương và lưỡi vuốt ở ngọn, cong theo chiều quét.',
+    tweaks: ['Số đốt: SEGMENTS. Cỡ đốt và lưỡi: SIZE. Độ cao: HEIGHT.', 'Tầm, góc và tốc độ quét: đòn boneWhip trong enemies.json. Ngọn roi trễ bao nhiêu: WHIP_LAG trong enemySpecials.ts.'],
+    related: ['src/engine/systems/enemySpecials.ts'],
+  },
+  'src/engine/systems/SoulRiteSystem.ts': {
+    summary: 'Cờ hồn đánh vỡ được, phun hồn theo nhịp, và đám hồn nô bị hút về để boss hồi máu.',
+    tweaks: ['Hình lá cờ: paintBanner, BANNER. Vòng máu của cờ: RING.', 'Máu cờ, nhịp bắn, số hồn nô, phần hồi máu: đòn soulFlags và soulDrain trong enemies.json.'],
+    related: ['src/engine/systems/enemySpecials.ts', 'src/engine/systems/EnemyBulletSystem.ts'],
+  },
   'src/engine/systems/SwordTrenches.ts': {
     summary: 'Khe lửa tím Cự Kiếm để lại trên sàn: vẽ khe và làm đau người đứng trong đó.',
     tweaks: ['Nhịp trúng lại: HIT_GAP. Số khe: COUNT. Hình: paintTrench.', 'Lâu bao nhiêu và đau bao nhiêu: trail, trailDamage của đòn greatSword trong enemies.json.'],

@@ -4,6 +4,20 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.185.0 - 2026-12-31 11:06 - Thôn Hồn Thú có đòn riêng
+
+- [Tính năng] Thôn Hồn Thú (Chương 2, ải 6) thôi dùng đòn của Cửu U Yêu Vương: há miệng hút người và quái vào rồi táp, nhả hồn thành vòng khép có khe, và lao cắn.
+- [Tính năng] Còn nửa máu, nó lặn xuống đất, đuổi theo rồi trồi lên dưới chân hai lần.
+- [Giao diện] Thôn Hồn Thú tạm dùng hình Yêu Vương nhuộm xanh, chờ hình riêng.
+- [Công cụ dev] Tình huống #thu/thon-hon và #thu/thon-hon-2.
+
+## 0.184.0 - 2026-12-31 10:58 - Đằng Lệ có đòn riêng
+
+- [Tính năng] Đằng Lệ (Chương 2, ải 4) thôi dùng đòn của Triệu Khôi: roi xương quét vòng cung, cờ hồn đánh vỡ được, bắn hồn và lao tới.
+- [Tính năng] Còn nửa máu, Đằng Lệ gọi hồn nô về hút để hồi tối đa 15% máu, một lần trong trận. Diệt chúng trước khi chúng tới nơi.
+- [Giao diện] Đằng Lệ tạm dùng hình Triệu Khôi nhuộm tím, chờ hình riêng.
+- [Công cụ dev] Tình huống #thu/dang-le và #thu/dang-le-2.
+
 ## 0.183.1 - 2026-12-31 09:36 - Khoá nội dung Trúc Cơ, thêm Linh Thạch Chương 1
 
 - [Sửa lỗi] Còn Ngưng Khí thì không còn vào được ải Chương 2 và Phường thị. Nút ở bảng Chọn Ải ghi rõ cần đột phá Trúc Cơ.

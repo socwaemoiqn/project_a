@@ -134,6 +134,22 @@ export const TEST_SCENES = {
     name: 'Triệu Khôi: Trấn phù nhập thể', hint: 'Boss vào thẳng giai đoạn ba: sân tối, đất nứt tím, rồi Cự Kiếm Khai Sơn ba nhát. Đứng ngoài vệt đỏ và khe lửa; xong đòn boss kiệt sức. Phím T để làm lại.',
     setup: { ...BASE, stage: 'ngoai_mon', isStill: false, bossPhase: 2, groups: [{ id: 'trieu_khoi', count: 1 }] },
   },
+  'dang-le': {
+    name: 'Đằng Lệ: roi xương và cờ hồn', hint: 'Roi quét theo hình quạt đỏ: đứng sát người hắn hoặc ra ngoài tầm roi. Đánh vỡ cờ hồn (vòng ngọc là máu của cờ) để khỏi bị phun hồn. Phím T để làm lại.',
+    setup: { ...BASE, stage: 'dang_le', isStill: false, isEndless: false, groups: [{ id: 'dang_le', count: 1 }] },
+  },
+  'dang-le-2': {
+    name: 'Đằng Lệ: hút hồn', hint: 'Boss vào thẳng giai đoạn hai: gầm xong gọi tám hồn nô rồi hút về. Diệt chúng trước khi tới nơi, con nào lọt thì hắn hồi máu. Sau đó roi quất hai nhát ngược chiều.',
+    setup: { ...BASE, stage: 'dang_le', isStill: false, isEndless: false, bossPhase: 1, groups: [{ id: 'dang_le', count: 1 }] },
+  },
+  'thon-hon': {
+    name: 'Thôn Hồn Thú: hút và vòng hồn', hint: 'Nó há miệng hút thì chạy ngược ra khỏi vòng đỏ. Vòng hồn khép lại thì lách qua khe. Bầy sói để nó nuốt, nuốt được thì vòng hồn ra hai lượt. Phím T để làm lại.',
+    setup: { ...BASE, stage: 'quyet_minh', isStill: false, isEndless: false, groups: [{ id: 'thon_hon_thu', count: 1 }, { id: 'yeu_lang', count: 6 }] },
+  },
+  'thon-hon-2': {
+    name: 'Thôn Hồn Thú: lặn đất', hint: 'Boss vào thẳng giai đoạn hai: chui xuống đất, bụi đuổi theo rồi vòng đỏ hiện ra, bước khỏi vòng. Nó trồi lên hai lần liền.',
+    setup: { ...BASE, stage: 'quyet_minh', isStill: false, isEndless: false, bossPhase: 1, groups: [{ id: 'thon_hon_thu', count: 1 }] },
+  },
   'khac-che': {
     name: 'Khắc chế', hint: 'Hoả Cầu Thuật khắc Yêu Lang (Kim): số màu hồng, cao hơn 25%. Lên Âm Hồn (Thủy) thì số màu xám, thấp hơn 15%.',
     setup: { ...BASE, skills: { hoa_cau: 3 }, groups: [{ id: 'yeu_lang', count: 5 }, { id: 'am_hon', count: 5 }, { id: 'thach_ma', count: 2 }] },

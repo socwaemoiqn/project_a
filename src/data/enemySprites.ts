@@ -215,8 +215,16 @@ const DRAWN_SPRITES: Readonly<Partial<Record<EnemyLook, EnemySprite>>> = {
   },
 };
 
+/** Đằng Lệ chưa có ảnh riêng: mượn ảnh Triệu Khôi rồi nhuộm tím. Vẽ xong (.prompt/create-dang-le.md) thì khai thành một mục trong `DRAWN_SPRITES`. */
+const DANG_LE_SPRITE: EnemySprite = { ...DRAWN_SPRITES.trieu_khoi!, shade: 0xb98cff };
+
+/** Thôn Hồn Thú chưa có ảnh riêng: mượn ảnh Cửu U Yêu Vương rồi nhuộm xanh. Vẽ xong (.prompt/create-thon-hon-thu.md) thì khai thành một mục trong `DRAWN_SPRITES`. */
+const SOUL_EATER_SPRITE: EnemySprite = { ...DRAWN_SPRITES.cuu_u_yeu_vuong!, shade: 0x8ff0d0 };
+
 /** Boss mượn đòn (`BORROWED_BOSSES`) dùng chung ảnh với con gốc. */
 export const ENEMY_SPRITES: Readonly<Partial<Record<EnemyLook, EnemySprite>>> = {
   ...DRAWN_SPRITES,
+  dang_le: DANG_LE_SPRITE,
+  thon_hon_thu: SOUL_EATER_SPRITE,
   ...Object.fromEntries(Object.entries(BORROWED_BOSSES).map(([id, base]) => [id, DRAWN_SPRITES[base]!])),
 };

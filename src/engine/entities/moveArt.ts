@@ -12,7 +12,7 @@ export interface PixelArt {
   height: number;
 }
 
-export type BulletArtId = 'water' | 'swordQi' | 'arrow';
+export type BulletArtId = 'water' | 'swordQi' | 'arrow' | 'soul';
 
 const ARROW: PixelArt = {
   rows: [
@@ -62,6 +62,22 @@ export const BULLET_ART: Readonly<Record<BulletArtId, PixelArt & { trail: number
     trail: 0x7fa8ff,
   },
   arrow: { ...ARROW, trail: 0xd8e6b0 },
+  // Đầu lâu hồn lửa, đuôi khói tím về phía sau (mũi bay là bên phải).
+  soul: {
+    rows: [
+      '......pppp...',
+      '..p.pplllllp.',
+      '....plwwwwwlp',
+      '.pplllwkwwklp',
+      '....plwwwwwlp',
+      '..p.pplwkwklp',
+      '......ppllpp.',
+    ],
+    palette: { p: '#5a1fa0', l: '#a866f5', w: '#f1e2ff', k: '#2a0d52' },
+    width: 2.8,
+    height: 1.5,
+    trail: 0xa45cff,
+  },
 };
 
 export type MoveSpriteId = 'fire' | 'talisman' | 'mace' | 'nocked' | 'rock' | 'splinter' | 'ember' | 'claw' | 'venom' | 'soul';

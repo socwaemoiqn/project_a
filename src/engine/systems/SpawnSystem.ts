@@ -207,6 +207,18 @@ export class SpawnSystem implements GameSystem {
     return null;
   }
 
+  /**
+   * Gọi một con quái thường hiện ngay tại (x, z), ngoài các đợt (hồn nô của đòn hút hồn). Đã ở trong sân nên bị tường giữ.
+   * @returns con vừa gọi, hoặc null khi pool đã hết chỗ
+   */
+  summon(id: EnemyId, x: number, z: number): Enemy | null {
+    const enemy = this.context.enemies.acquire();
+    if (!enemy) return null;
+    enemy.spawn(id, x, z, this.context.difficulty.scaleFor(ENEMIES[id].rank), this.context.difficulty.definitionOf(id));
+    enemy.isInside = true;
+    return enemy;
+  }
+
   /** Thả một con quanh `point`. Trả về false khi pool đã hết chỗ. */
   private spawn(id: EnemyId): boolean {
     const enemy = this.context.enemies.acquire();

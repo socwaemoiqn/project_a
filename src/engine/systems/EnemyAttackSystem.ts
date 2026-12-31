@@ -79,6 +79,11 @@ export class EnemyAttackSystem implements GameSystem {
         enemy.skipSpecial();
         continue;
       }
+      // Sân đã đủ cờ thì dùng đòn kế.
+      if (special.kind === 'soulFlags' && this.context.rite.isFull) {
+        enemy.skipSpecial();
+        continue;
+      }
       const { x, z } = enemy.position;
       const distance = Math.hypot(player.position.x - x, player.position.z - z);
       if (distance < special.minRange || distance > special.maxRange) {

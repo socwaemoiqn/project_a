@@ -78,6 +78,12 @@ export class Enemy implements CombatTarget, Poolable {
   isUndying = false;
   /** Không tự đi và không ra đòn. Chỉ Phòng thử bật. */
   isIdle = false;
+  /** Hồn nô đang bị hút: không tự đi và không gây sát thương, chỉ bị kéo (`SoulRiteSystem`). */
+  isThrall = false;
+  /** Đang chui dưới đất (đòn `burrow`): không trúng đòn, không chen với ai. */
+  isBuried = false;
+  /** Số quái đã nuốt (đòn `soulMaw`), đòn `soulRing` dùng rồi về 0. */
+  swallowed = 0;
 
   facing: 1 | -1 = 1;
   frameTime = 0;
@@ -225,11 +231,11 @@ export class Enemy implements CombatTarget, Poolable {
   }
   /** Đòn của người chơi chạm tới được: còn sống, và không phải đang ẩn hết dưới sàn. */
   get isTargetable(): boolean {
-    return this.isAlive && !this.serpent?.isHidden;
+    return this.isAlive && !this.serpent?.isHidden && !this.isBuried;
   }
   /** Đi xuyên qua đồng loại, người chơi và cột: đang lao, hoặc đang bay. */
   get passesThrough(): boolean {
-    return this.isCharging || this.serpent !== null;
+    return this.isCharging || this.serpent !== null || this.isBuried;
   }
   /** Tốc độ đi hiện tại, đã nhân mọi hệ số. */
   get travelSpeed(): number {
@@ -270,7 +276,7 @@ export class Enemy implements CombatTarget, Poolable {
     return this.specials[this.specialIndex];
   }
   get canAttack(): boolean {
-    return this.isAlive && !this.isIdle && !this.isDropping && !this.isRoaring && !this.isFrozen && this.stunTime <= 0 && this.attackCooldown <= 0 && this.specialPhase === 'NONE';
+    return this.isAlive && !this.isIdle && !this.isThrall && !this.isDropping && !this.isRoaring && !this.isFrozen && this.stunTime <= 0 && this.attackCooldown <= 0 && this.specialPhase === 'NONE';
   }
   get canUseSpecial(): boolean {
     return this.canAttack && this.isInside && this.specialCooldown <= 0 && !this.isFrenzied && !this.pendingFrenzy && !(this.isRooted && this.special?.kind === 'pounce');
@@ -325,7 +331,8 @@ export class Enemy implements CombatTarget, Poolable {
     this.championId = null;
     this.isFinale = false;
     this.position.set(x, 0, z);
-    this.isInside = this.isUndying = this.isIdle = false;
+    this.isInside = this.isUndying = this.isIdle = this.isThrall = this.isBuried = false;
+    this.swallowed = 0;
     this.crowding = 0;
     this.facing = x > 0 ? -1 : 1;
     this.phase = Math.random() * Math.PI * 2;
@@ -566,6 +573,11 @@ export class Enemy implements CombatTarget, Poolable {
     this.specialCooldown = roar + ROAR_REST;
   }
 
+  /** Hồi một phần máu tối đa (hút hồn). Giai đoạn đã vào thì không lùi lại. */
+  heal(share: number): void {
+    if (this.isAlive) this.hp = Math.min(this.fullHp, this.hp + this.fullHp * share);
+  }
+
   /** Tan biến, dù còn máu hay không. */
   vanish(): void {
     if (this.isAlive) this.deathTime = this.healthBarTime = 0;
@@ -613,7 +625,7 @@ export class Enemy implements CombatTarget, Poolable {
     const dx = targetX - this.position.x;
     const dz = targetZ - this.position.z;
     const distance = Math.hypot(dx, dz);
-    const canMove = this.isAlive && !this.isIdle && !this.isDropping && !this.isRoaring && !this.isRooted && this.stunTime <= 0 && this.specialPhase === 'NONE' && !this.isFrenzied;
+    const canMove = this.isAlive && !this.isIdle && !this.isThrall && !this.isDropping && !this.isRoaring && !this.isRooted && this.stunTime <= 0 && this.specialPhase === 'NONE' && !this.isFrenzied;
     if (this.isAlive && this.isCharging) {
       this.velocity.set(this.aimX * this.chargeSpeed, this.aimZ * this.chargeSpeed);
       this.position.x += this.velocity.x * dt;
@@ -767,6 +779,12 @@ function hasten(special: EnemySpecial, { tempo, flight }: EnemyPhase): EnemySpec
     case 'guardCrush':
     case 'orbLink':
     case 'skyFall':
+    case 'boneWhip':
+    case 'soulFlags':
+    case 'soulDrain':
+    case 'soulMaw':
+    case 'soulRing':
+    case 'burrow':
       return { ...special, windup };
   }
 }

@@ -4597,6 +4597,89 @@ test('ải Ngoại môn: phim một lần, boss Triệu Khôi nói, ba giai đo�
   assert.ok(data.milestones.includes('stage:ngoai_mon') && data.story.includes('film_ngoai_mon'));
 });
 
+test('boss Đằng Lệ: roi xương quất trúng, cờ hồn phun hồn và đánh vỡ được, nửa máu thì hút hồn nô hồi không quá 15%', async (page) => {
+  await page.evaluate(() => { window.location.hash = '#thu/dang-le'; });
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.enemies.active.some((enemy) => enemy.id === 'dang_le'));
+  const first = await look(page, () => {
+    const { player, combat, soulRite, bullets } = engine;
+    const boss = engine.enemies.active.find((enemy) => enemy.id === 'dang_le');
+    // Ghi lại đòn nào đang diễn ra lúc người chơi trúng đòn.
+    const hits = new Set();
+    // Nghe ở `hitPlayer`, vì thời gian nghỉ của bầy có thể không cho đòn tới `receiveHit`.
+    const receive = combat.hitPlayer.bind(combat);
+    combat.hitPlayer = (hit) => { hits.add(boss.specialPhase === 'ACTIVE' ? boss.special.kind : 'other'); return receive(hit); };
+    let flags = 0;
+    let spat = false;
+    const fire = bullets.fire.bind(bullets);
+    bullets.fire = (...shot) => { spat ||= shot[3].art === 'soul' && shot[3].count === 1; return fire(...shot); };
+    for (let i = 0; i < 120 && !(hits.has('boneWhip') && flags >= 2 && spat); i++) {
+      window.drive(0.5);
+      flags = Math.max(flags, soulRite.flags.filter((flag) => flag.isTargetable).length);
+    }
+    const flag = soulRite.flags.find((candidate) => candidate.isTargetable);
+    if (flag) flag.receiveHit({ damage: 1e6, knockback: 0, directionX: 1, directionZ: 0 });
+    window.drive(0.1);
+    combat.hitPlayer = receive;
+    bullets.fire = fire;
+    return { whip: hits.has('boneWhip'), flags: flags >= 2, spat, broken: flag ? !flag.isTargetable && !flag.view.visible : false };
+  });
+  assert.deepEqual(first, { whip: true, flags: true, spat: true, broken: true });
+
+  const drain = await look(page, () => {
+    const { soulRite } = engine;
+    const boss = engine.enemies.active.find((enemy) => enemy.id === 'dang_le');
+    // Gọi thẳng `receiveHit`, vì ải Chương 2 cho quái né đòn.
+    boss.receiveHit({ damage: boss.currentHp - boss.maxHp * 0.5, knockback: 0, directionX: 1, directionZ: 0 });
+    const phase = boss.phaseIndex;
+    for (let i = 0; i < 60 && soulRite.souls.length === 0; i++) window.drive(0.1);
+    const called = soulRite.souls.length;
+    window.drive(0.5);
+    const idle = soulRite.souls.every(({ enemy }) => !enemy.canAttack);
+    const before = boss.currentHp;
+    for (let i = 0; i < 120 && soulRite.souls.length > 0; i++) window.drive(0.1);
+    return { phase, called, idle, healed: (boss.currentHp - before) / boss.maxHp, left: soulRite.souls.length };
+  });
+  assert.equal(drain.phase, 1);
+  assert.equal(drain.idle, true, 'hồn nô đang bị hút không đánh người');
+  assert.ok(drain.called >= 6, `gọi ${drain.called} hồn nô`);
+  assert.equal(drain.left, 0);
+  assert.ok(drain.healed > 0.02 && drain.healed <= 0.151, `hồi ${drain.healed}`);
+});
+
+test('boss Thôn Hồn Thú: hút người và nuốt quái, vòng hồn chừa khe, nửa máu thì lặn đất không đánh trúng được rồi trồi lên', async (page) => {
+  await page.evaluate(() => { window.location.hash = '#thu/thon-hon'; });
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.enemies.active.some((enemy) => enemy.id === 'thon_hon_thu'));
+  const first = await look(page, () => {
+    const { player, bullets } = engine;
+    const boss = engine.enemies.active.find((enemy) => enemy.id === 'thon_hon_thu');
+    let dragged = false;
+    let souls = 0;
+    const drag = player.drag.bind(player);
+    player.drag = (x, z) => { dragged = true; drag(x, z); };
+    const fire = bullets.fire.bind(bullets);
+    bullets.fire = (...shot) => { if (shot[3].art === 'soul') souls++; return fire(...shot); };
+    let swallowed = 0;
+    for (let i = 0; i < 300 && !(dragged && souls > 0 && swallowed > 0); i++) {
+      window.drive(0.1);
+      swallowed = Math.max(swallowed, boss.swallowed);
+    }
+    player.drag = drag;
+    bullets.fire = fire;
+    return { dragged, swallowed: swallowed > 0, ring: souls > 10 };
+  });
+  assert.deepEqual(first, { dragged: true, swallowed: true, ring: true });
+
+  const buried = await look(page, () => {
+    const boss = engine.enemies.active.find((enemy) => enemy.id === 'thon_hon_thu');
+    boss.receiveHit({ damage: boss.currentHp - boss.maxHp * 0.5, knockback: 0, directionX: 1, directionZ: 0 });
+    for (let i = 0; i < 100 && !boss.isBuried; i++) window.drive(0.1);
+    const hidden = boss.isBuried && !boss.isTargetable;
+    for (let i = 0; i < 100 && boss.specialPhase !== 'NONE'; i++) window.drive(0.1);
+    return { phase: boss.phaseIndex, hidden, back: !boss.isBuried && boss.isTargetable };
+  });
+  assert.deepEqual(buried, { phase: 1, hidden: true, back: true });
+});
+
 /** Ô lưu đã thắng các ải trước ải này, đã xem phim mở đầu và đã có viên châu. */
 const reachShort = (page, won) => page.evaluate((ids) => {
   engine.saves.addMilestones(0, ids.map((id) => `stage:${id}`));
