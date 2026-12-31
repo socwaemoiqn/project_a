@@ -146,6 +146,8 @@ export class Enemy implements CombatTarget, Poolable {
 
   /** Số giây còn giữ dáng đáp đất. */
   private landingTime = 0;
+  private finishedKind: EnemySpecial['kind'] | null = null;
+  private finishedTime = 0;
   /** `size` lúc mới sinh ra. */
   private baseSize = 1;
   /** Các đòn đang có. Lúc nổi giận là bản đã tăng tốc, xem `hasten`. */
@@ -312,6 +314,10 @@ export class Enemy implements CombatTarget, Poolable {
   get isLanding(): boolean {
     return this.landingTime > 0;
   }
+  /** Kiểu đòn vừa ra xong trọn vẹn, giữ trong `LANDING_TIME`. Chỉ để chọn dáng. */
+  get finishedMove(): EnemySpecial['kind'] | null {
+    return this.finishedTime > 0 ? this.finishedKind : null;
+  }
   /** Đang lao tới: không chen với đồng loại và không bị người chơi đẩy ra. */
   get isCharging(): boolean {
     return this.chargeSpeed > 0;
@@ -358,7 +364,7 @@ export class Enemy implements CombatTarget, Poolable {
     this.frozenTime = this.stunTime = this.attackCooldown = this.flashTime = this.flashWait = this.lungeTime = this.healthBarTime = 0;
     this.deathTime = -1;
     this.specialPhase = 'NONE';
-    this.specialTime = this.specialIndex = this.chargeSpeed = this.landingTime = this.recharge = 0;
+    this.specialTime = this.specialIndex = this.chargeSpeed = this.landingTime = this.finishedTime = this.recharge = 0;
     // Lệch nhau ngẫu nhiên, để cả tốp không sẵn sàng cùng lúc.
     this.specialCooldown = (this.special?.cooldown ?? 0) * Math.random();
     this.velocity.set(0, 0);
@@ -434,7 +440,11 @@ export class Enemy implements CombatTarget, Poolable {
     if (this.isFrenzied || (!isForced && this.isRaging && this.specialPhase !== 'NONE')) return;
     this.stunTime = Math.max(this.stunTime, seconds);
     const { special } = this;
-    if (special && this.specialPhase !== 'NONE' && seconds >= special.breakStun) this.endSpecial();
+    if (special && this.specialPhase !== 'NONE' && seconds >= special.breakStun) {
+      this.endSpecial();
+      // Đòn bị ngắt thì không diễn dáng thu đòn.
+      this.finishedTime = 0;
+    }
   }
 
   /**
@@ -550,6 +560,8 @@ export class Enemy implements CombatTarget, Poolable {
   endSpecial(): void {
     const ended = this.special;
     if (this.special?.kind === 'slam' || this.special?.kind === 'pounce') this.landingTime = LANDING_TIME;
+    this.finishedKind = ended?.kind ?? null;
+    this.finishedTime = LANDING_TIME;
     this.specialPhase = 'NONE';
     this.specialTime = this.chargeSpeed = 0;
     this.specialCooldown = (this.special?.cooldown ?? 0) * (this.currentPhase?.cooldown ?? 1);
@@ -715,6 +727,7 @@ export class Enemy implements CombatTarget, Poolable {
     this.frameTime += dt * animationFps * (this.isAlive && !isHeld ? 0.35 + 0.65 * pace : 0);
     if (!isHeld) this.phase += dt * 3;
     if (!isHeld) this.landingTime = Math.max(0, this.landingTime - dt);
+    if (!isHeld) this.finishedTime = Math.max(0, this.finishedTime - dt);
     this.flashTime = Math.max(0, this.flashTime - dt);
     this.flashWait = Math.max(0, this.flashWait - dt);
     this.lungeTime = Math.max(0, this.lungeTime - dt);

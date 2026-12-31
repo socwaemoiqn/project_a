@@ -3,7 +3,14 @@
  * `enemyArt` tải ảnh, `enemyPose` chọn ô theo trạng thái. Bóng Tâm ma mượn ảnh nhân vật rồi nhuộm tối (`shade`, `rim`). Ảnh tạo bằng `npm run sprites:enemy` (bảng 4x4) hoặc `npm run sprites:poses` (ghép từ nhiều ảnh).
  */
 import type { EnemyLook } from './champions';
-import { BORROWED_BOSSES } from './enemies';
+import { BORROWED_BOSSES, type SpecialKind } from './enemies';
+
+/** Ba ô của một đòn: lúc lấy đà, lúc đang ra đòn, và một nhịp ngắn sau khi đòn xong (bỏ trống thì đi tiếp ngay). */
+export interface MovePoses {
+  windup: number;
+  active: number;
+  after?: number;
+}
 
 /** Số thứ tự ô của từng dáng, đếm từ 0, từ trái sang phải rồi xuống hàng. */
 export interface SpritePoses {
@@ -42,6 +49,8 @@ export interface SpritePoses {
   emerge?: number;
   /** Lúc bị hạ. Bỏ trống thì dùng `stun`. */
   fallen?: number;
+  /** Dáng riêng theo kiểu đòn, thay cho các luật chung ở trên. */
+  moves?: Readonly<Partial<Record<SpecialKind, MovePoses>>>;
 }
 
 export interface EnemySprite {
@@ -77,10 +86,13 @@ const WOLF_POSES: SpritePoses = { walk: [0, 1, 2, 3, 4, 5], stand: [6, 7, 8, 9],
 /** Đệ tử và khôi lỗi vẽ cùng tám dáng: đi, thở, thu mình, đâm, vận chiêu, choáng. */
 const HUMAN_POSES: SpritePoses = { walk: [0, 1, 2, 3], stand: [4, 5, 6, 7], windup: 8, dash: 9, cast: 10, stun: 11, roar: 10 };
 
-/** Ảnh tám dáng của một con có sẵn, nhuộm `shade` cho ra con khác. */
-function borrowed(file: 'de_tu' | 'khoi_loi' | 'yeu_lang', size: number, shade: number): EnemySprite {
-  return { image: `/assets/enemies/${file}.webp`, columns: 4, rows: 3, size, pivotX: 0.5, pivotY: 0.03, sway: 0.3, redGlow: 0.55, shade, poses: HUMAN_POSES };
+/** Một ảnh quái Chương 2: 12 khung cùng thứ tự HUMAN_POSES (ô 8 tới 11 là bốn dáng ra đòn và choáng). */
+function mob(id: string, size: number, moves?: SpritePoses['moves'], extra?: Partial<SpritePoses>): EnemySprite {
+  return { image: `/assets/enemies/${id}.webp`, columns: 4, rows: 3, size, pivotX: 0.5, pivotY: 0.03, sway: 0.3, redGlow: 0.55, poses: { ...HUMAN_POSES, ...extra, moves } };
 }
+
+/** Quăng vũ khí hoặc bắn: ô 8 lấy đà, ô 9 tung ra. */
+const THROW: MovePoses = { windup: 8, active: 9, after: 9 };
 
 /**
  * Quái không có trong này, hoặc ảnh không tải được, thì giữ hình pixel. Tinh anh cũng khai báo ở đây bằng mã của nó,
@@ -159,13 +171,22 @@ const DRAWN_SPRITES: Readonly<Partial<Record<EnemyLook, EnemySprite>>> = {
     shade: 0xff9c6a,
     poses: HUMAN_POSES,
   },
-  // Quái Chương 2 chưa có ảnh riêng (.prompt/create-quai-chuong2.md): mượn ảnh có sẵn rồi nhuộm màu. Vẽ xong thì đổi `image`, bỏ `shade`.
-  tan_tu_cuop: borrowed('de_tu', 3, 0xd9b27c),
-  gia_tuong: borrowed('de_tu', 3.2, 0x8a6ad0),
-  phu_su: borrowed('de_tu', 3, 0xb47ac0),
-  no_thu: borrowed('khoi_loi', 2.1, 0x9a86d8),
-  thiet_khoi: borrowed('khoi_loi', 2.5, 0x9aa4b8),
-  huyet_lang: { ...borrowed('yeu_lang', 2.6, 0xff6a6a), pivotY: 0.04, sway: 0.25, redGlow: 0.6, poses: WOLF_POSES },
+  // Quái Chương 2 (.prompt/create-quai-chuong2.md). Gia tướng dùng luật chung: đâm thương là lấy đà và lao, tung lưới là vận chiêu.
+  hon_no: mob('hon_no', 2.4, { bolt: THROW }),
+  tan_tu_cuop: mob('tan_tu_cuop', 2.75, { bolt: THROW }),
+  gia_tuong: mob('gia_tuong', 3.1),
+  // Xoè bùa, giơ hai ngón giữ trận, rồi vẩy bùa khi trận nổ.
+  phu_su: mob('phu_su', 3, { talismans: { windup: 8, active: 10, after: 9 } }),
+  // Bắn xong loạt tên thì lắp lại nỏ.
+  no_thu: mob('no_thu', 2.75, { bolt: { windup: 8, active: 9, after: 10 } }),
+  thiet_khoi: mob('thiet_khoi', 3.4, { bolt: THROW }),
+  // Đáp xuống là phồng túi độc.
+  chuong_thiem: mob('chuong_thiem', 3, undefined, { land: 10 }),
+  // Lặn vào sương, hiện ra cuộn mình, rồi quất.
+  vu_xa: mob('vu_xa', 2.8, { blink: { windup: 10, active: 8, after: 9 } }),
+  oan_hoa: mob('oan_hoa', 1.7, { swoop: { windup: 8, active: 9, after: 10 } }),
+  cot_ma: mob('cot_ma', 4.1, { spikes: THROW }),
+  huyet_lang: { ...mob('huyet_lang', 2.7), pivotY: 0.04, sway: 0.25, redGlow: 0.6, poses: WOLF_POSES },
   // Cả toả phi kiếm lẫn mưa kiếm đều dùng dáng chỉ kiếm. Gục đầu chống kiếm lúc choáng, ôm ngực quay đi lúc bỏ chạy.
   trieu_khoi: {
     image: '/assets/enemies/trieu_khoi.webp',
