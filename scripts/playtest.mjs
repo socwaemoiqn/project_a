@@ -2569,7 +2569,7 @@ test('dị tượng: chỉ có ở ải đã thắng và không ở bậc Hiểm
   assert.ok(Math.abs(blood.speed / plain.speed - 1.1) < 0.001);
   assert.ok(Math.abs(blood.damage / plain.damage - 1.2) < 0.001);
   assert.equal(blood.hp, plain.hp);
-  assert.equal(blood.stones, 150);
+  assert.equal(blood.stones, 165);
   assert.equal(await page.locator('.stage-bar .anomaly-badge').count(), 1);
   await page.evaluate(() => { let calls = 0; Math.random = () => (calls++ === 0 ? 0 : 0.99); engine.bus.emit('cmd:restart', {}); });
   assert.equal(await page.evaluate(() => engine.run.currentAnomaly), 'bloodMoon');
@@ -2578,7 +2578,7 @@ test('dị tượng: chỉ có ở ải đã thắng và không ở bậc Hiểm
   await page.waitForFunction(() => engine.mist.mesh.visible);
   const mist = await read();
   assert.ok(Math.abs(mist.speed - plain.speed) < 0.001 && Math.abs(mist.damage - plain.damage) < 0.001);
-  assert.equal(mist.stones, 125);
+  assert.equal(mist.stones, 137);
   assert.ok(Math.abs(await hitBy('hoa_cau') - burnt * 0.8) < 0.01);
   assert.ok(Math.abs(await hitBy('tich_diet_chi') - chilled * 1.2) < 0.01);
   await page.evaluate(() => engine.bus.emit('cmd:menu', {}));
@@ -2624,7 +2624,7 @@ test('bậc độ khó: chỉ mở theo thứ tự, Khó nhân máu và Linh Th�
   assert.deepEqual(hard.need.slice(0, normal.max - 1), normal.need.slice(0, -1));
   assert.ok(hard.need.slice(normal.max - 1, -1).every((need) => need > 0) && hard.need.at(-1) === 0);
   assert.equal(await page.evaluate(() => engine.difficulty.champions.length), 2);
-  assert.equal(await page.evaluate(() => { engine.run.addStones(100); return engine.run.stones; }), 125);
+  assert.equal(await page.evaluate(() => { engine.run.addStones(100); return engine.run.stones; }), 137);
   await page.evaluate(() => engine.bus.emit('cmd:restart', {}));
   assert.equal(await page.locator('.stage-bar .tier-badge').count(), 1);
   await win(page);
@@ -6780,11 +6780,11 @@ test('Thiên Nghịch Châu: ngã lần đầu được quay ngược, có giá 
     x: Math.round(engine.player.position.x), hp: engine.player.currentHp, max: engine.player.maxHp,
     stones: engine.run.stones, drops: engine.run.dropScale, asking: engine.run.isOfferingPearl,
   }));
-  assert.deepEqual(back, { x: 5, hp: Math.ceil(back.max * 0.4), max: back.max, stones: 50, drops: 0.75, asking: false });
+  assert.deepEqual(back, { x: 5, hp: Math.ceil(back.max * 0.4), max: back.max, stones: 55, drops: 0.75, asking: false });
   assert.equal(await die(), 'IGNORED'); // Đang được che chở.
   await page.evaluate(() => window.drive(3));
   await die(); // Châu đã dùng: lần này thua luôn.
-  assert.deepEqual(await look(page, () => [engine.run.outcome, engine.run.summary.usedPearl, engine.run.summary.stones.earned, engine.run.summary.newRecords]), ['GAME_OVER', true, 50, []]);
+  assert.deepEqual(await look(page, () => [engine.run.outcome, engine.run.summary.usedPearl, engine.run.summary.stones.earned, engine.run.summary.newRecords]), ['GAME_OVER', true, 55, []]);
 
   // Ván mới lúc bầy quái đang tắt sẽ bị coi là có trợ giúp, nên bật lại trước.
   await page.evaluate(() => { engine.spawner.setEnabled(true); engine.bus.emit('cmd:restart', {}); });
@@ -6792,7 +6792,7 @@ test('Thiên Nghịch Châu: ngã lần đầu được quay ngược, có giá 
   await page.evaluate(() => { engine.run.earned = 100; });
   await die();
   await page.locator('.pearl-actions button:not(.primary):not([aria-disabled="true"])').click();
-  assert.deepEqual(await look(page, () => [engine.run.outcome, engine.run.summary.usedPearl, engine.run.summary.stones.earned]), ['GAME_OVER', false, 100]);
+  assert.deepEqual(await look(page, () => [engine.run.outcome, engine.run.summary.usedPearl, engine.run.summary.stones.earned]), ['GAME_OVER', false, 110]);
 });
 
 test('Sự kiện giữa trận: tế đàn và hai nhiệm vụ', async (page) => {
@@ -7236,7 +7236,7 @@ test('tâm ma: chọn chiêu ở tab Độ kiếp, có Giáng Long Chưởng, g�
 
 test('chương 2: sang Phường thị, lĩnh thưởng ở bảng treo thưởng rồi về thôn', async (page) => {
   await page.evaluate(() => {
-    engine.saves.transact(0, { apply: (draft) => { draft.milestones = ['stage:rung_thon', 'stage:co_dam']; draft.story = ['prologue', 'film_thien_chau', 'situ_awaken']; draft.stones = 0; draft.bounties = { hunt: 2000, champions: 2, victory: 0 }; } });
+    engine.saves.transact(0, { apply: (draft) => { draft.milestones = ['stage:rung_thon', 'stage:co_dam', 'challenge:foundation']; draft.foundation = 'pham'; draft.story = ['prologue', 'film_thien_chau', 'situ_awaken']; draft.stones = 0; draft.bounties = { hunt: 2000, champions: 2, victory: 0 }; } });
     engine.run.openSlot();
     engine.bus.emit('cmd:village', { hub: 'market' });
   });
@@ -7265,6 +7265,29 @@ test('chương 2: sang Phường thị, lĩnh thưởng ở bảng treo thưởn
   await page.keyboard.press('f');
   await page.getByRole('button', { name: 'Về thôn' }).click();
   await page.waitForFunction(() => engine.run.phase === 'VILLAGE' && engine.run.hub === 'village');
+});
+
+test('chương 2: còn Ngưng Khí thì không vào được ải, không sang được Phường thị, không mặc được đồ Trúc Cơ', async (page) => {
+  const result = await page.evaluate(async () => {
+    const { createGear } = await import('/src/engine/systems/Gear.ts');
+    // Ô lưu cũ: đã hạ rồng, đang mặc sẵn một món Trúc Cơ mà chưa đột phá.
+    engine.saves.transact(0, { apply: (draft) => {
+      draft.milestones = ['stage:co_dam', 'stage:ha_son'];
+      draft.gear = { items: [{ ...createGear('ocean_sword', 'common', () => 0.5), uid: 1 }], equipped: { sword: 1 }, overflow: [], nextUid: 2, pity: 0 };
+    } });
+    engine.run.openSlot();
+    const worn = () => engine.saves.loadSlot(0).gear.equipped.sword ?? null;
+    const read = () => [engine.run.isOpen('ha_son'), engine.run.isOpen('no_cu'), engine.run.canVisitMarket];
+    const stripped = worn();
+    engine.run.currentPhase = 'VILLAGE';
+    engine.bus.emit('cmd:gear-equip', { uid: 1 });
+    const refused = worn();
+    const before = read();
+    engine.saves.transact(0, { apply: (draft) => { draft.foundation = 'pham'; } });
+    engine.bus.emit('cmd:gear-equip', { uid: 1 });
+    return { stripped, refused, before, worn: worn(), after: read() };
+  });
+  assert.deepEqual(result, { stripped: null, refused: null, before: [false, false, false], worn: 1, after: [true, true, true] });
 });
 
 test('chương 2: mở sau khi hạ rồng, quái kháng, sợ hệ và né đòn, rơi trang bị Trúc Cơ, tu Trúc Cơ cộng chỉ số, ải cũ bị áp chế', async (page) => {

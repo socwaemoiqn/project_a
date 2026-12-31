@@ -65,6 +65,9 @@ export interface Strings {
   /** Phường thị, nơi nghỉ của Chương 2. */
   market: { name: string; text: string };
   toMarket: string;
+  /** Lý do khoá khi còn Ngưng Khí: nút sang Phường thị và nút vào ải Chương 2. */
+  marketNeedsFoundation: string;
+  stageNeedsFoundation: string;
   useBoard: string;
   /** Bảng treo thưởng. `tasks` chứa `{count}`. */
   bounties: {
@@ -115,7 +118,7 @@ export interface Strings {
   /** Trang bị: tên ô, phẩm, bộ, tên riêng của từng món và chữ của Túi đồ. */
   gear: {
     origin: string; slots: Record<GearSlot, string>; grades: Record<GearGrade, string>; sets: Record<GearSetId, string>; names: Record<GearId, string>;
-    setLabel: string; equip: string; unequip: string; lock: string; unlock: string; sell: string; count: string; empty: string;
+    setLabel: string; equip: string; needFoundation: string; unequip: string; lock: string; unlock: string; sell: string; count: string; empty: string;
     found: string; bagFull: string; swap: string; sold: string; autoFused: string; waiting: string; nearFull: string;
     filter: string; all: string; sortLabel: string; sorts: Record<'grade' | 'power' | 'newest' | 'slot' | 'set', string>; noneOfGrade: string;
     tab: string; bare: string; totals: string; noTotals: string; capped: string; mainLine: string; subLines: string; rolled: string; points: string; setProgress: string; setBonus: Record<GearSetId, readonly [two: string, four: string]>; noneForSlot: string;
@@ -694,6 +697,8 @@ const vi: Strings = {
   villageGoals: { talk: 'Tới gặp cha', pearl: 'Tư Đồ Nam có chuyện muốn nói. Tới bên viên châu', gate: 'Ra cổng thôn ở phía bắc để vào rừng', portal: 'Cổng thôn đã khoá. Tới truyền tống trận giữa thôn để đi tiếp', market: 'Nhận việc ở bảng treo thưởng, hoặc dùng truyền tống trận để vào ải' },
   market: { name: 'Phường thị', text: 'Chợ tu sĩ trên bến đá. Thuyền cập bờ, đèn lồng chưa tắt, người ta trả giá bằng Linh Thạch.' },
   toMarket: 'Đến Phường thị',
+  marketNeedsFoundation: '🔒 Phường thị: cần đột phá Trúc Cơ',
+  stageNeedsFoundation: 'Cần đột phá Trúc Cơ',
   useBoard: 'Bảng treo thưởng',
   bounties: {
     title: 'Bảng treo thưởng', note: 'Việc săn chỉ đếm ở các ải Chương 2.',
@@ -761,7 +766,7 @@ const vi: Strings = {
       ocean_sword: 'Thương Hải Kiếm', ocean_bracer: 'Giao Lân Hộ Uyển', ocean_crown: 'Triều Âm Quan',
       ocean_robe: 'Thương Hải Đạo Bào', ocean_boots: 'Lăng Ba Hài', ocean_pendant: 'Giao Châu Bội',
     },
-    setLabel: 'Bộ {set}', equip: 'Mặc', unequip: 'Tháo', lock: 'Khoá', unlock: 'Mở khoá', sell: 'Bán +{price} Linh Thạch',
+    setLabel: 'Bộ {set}', equip: 'Mặc', needFoundation: 'Cần Trúc Cơ mới mặc được', unequip: 'Tháo', lock: 'Khoá', unlock: 'Mở khoá', sell: 'Bán +{price} Linh Thạch',
     count: 'Túi trữ vật: {count}/{max} món', empty: 'Chưa có món nào. Boss và tinh anh sẽ rơi trang bị.',
     found: 'Nhặt được', bagFull: 'Túi đã đầy {max} món. Đổi ngay được; rời bảng này thì món Phàm, Linh tự bán, Địa và Thiên được giữ chờ chỗ.', swap: 'Đổi lấy món trong túi…',
     sold: 'Túi đầy: đã tự bán {count} món, +{stones} Linh Thạch', autoFused: 'Túi đầy: đã tự ghép {count} lần, tốn {cost} Linh Thạch', waiting: '{count} món Địa, Thiên đang chờ chỗ trong túi', nearFull: 'Túi gần đầy ({count}/{max}). Hãy bán hoặc ghép bớt.',
@@ -1476,6 +1481,8 @@ const en: Strings = {
   villageGoals: { talk: 'Go and see Father', pearl: 'Situ Nan has something to say. Go to the pearl', gate: 'Leave by the north gate to enter the forest', portal: 'The village gate is locked. Use the teleport array in the middle of the village to travel on', market: 'Take a job at the bounty board, or use the teleport array to enter a stage' },
   market: { name: 'The Market Town', text: 'A cultivators\' market on a stone wharf. Boats tie up, lanterns still burn, and everyone haggles in Spirit Stones.' },
   toMarket: 'Go to the Market Town',
+  marketNeedsFoundation: '🔒 Market Town: reach Foundation first',
+  stageNeedsFoundation: 'Reach Foundation first',
   useBoard: 'Bounty board',
   bounties: {
     title: 'Bounty Board', note: 'Hunts only count in Chapter 2 stages.',
@@ -1543,7 +1550,7 @@ const en: Strings = {
       ocean_sword: 'Vast Ocean Sword', ocean_bracer: 'Dragonscale Bracer', ocean_crown: 'Tidesong Crown',
       ocean_robe: 'Vast Ocean Robe', ocean_boots: 'Ripplestep Boots', ocean_pendant: 'Leviathan Pearl Pendant',
     },
-    setLabel: '{set} set', equip: 'Equip', unequip: 'Unequip', lock: 'Lock', unlock: 'Unlock', sell: 'Sell +{price} Spirit Stones',
+    setLabel: '{set} set', equip: 'Equip', needFoundation: 'Foundation required to equip', unequip: 'Unequip', lock: 'Lock', unlock: 'Unlock', sell: 'Sell +{price} Spirit Stones',
     count: 'Storage bag: {count}/{max}', empty: 'Nothing yet. Bosses and champions drop equipment.',
     found: 'Found', bagFull: 'The bag is full ({max}). Swap now; leaving this screen sells waiting Common and Spirit items, Earth and Heaven are kept.', swap: 'Swap with an item…',
     sold: 'Bag full: sold {count} item(s), +{stones} Spirit Stones', autoFused: 'Bag full: fused {count} time(s) for {cost} Spirit Stones', waiting: '{count} Earth or Heaven item(s) waiting for room', nearFull: 'Bag almost full ({count}/{max}). Sell or fuse some.',

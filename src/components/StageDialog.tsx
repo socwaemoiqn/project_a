@@ -44,7 +44,7 @@ interface StageDialogProps {
   onStart: (stage: StageId, tier: StageTier) => void;
   onClose: () => void;
   /** Nút sang nơi nghỉ kia, chỉ truyền tống trận mới có. */
-  travel?: { label: string; onGo: () => void };
+  travel?: { label: string; isLocked?: boolean; onGo: () => void };
 }
 
 export function StageDialog({ bus, strings, stage, kit, save, onStart, onClose, travel }: StageDialogProps) {
@@ -131,7 +131,7 @@ export function StageDialog({ bus, strings, stage, kit, save, onStart, onClose, 
     <Dialog title={isWorld ? strings.world : strings.regions[region].name} closeLabel={strings.close} onClose={onClose} isFull back={isWorld ? undefined : { label: strings.world, onBack: goBack }}>
       <div ref={body} className="stage-body" data-world={isWorld || undefined} tabIndex={-1} onKeyDown={steer}>
         <WorldMap strings={strings} save={save} region={region} isWorld={isWorld} onSelect={openRegion} />
-        {isWorld && travel && <button type="button" className="world-travel" onClick={travel.onGo}>{travel.label}</button>}
+        {isWorld && travel && <button type="button" className="world-travel" aria-disabled={travel.isLocked} onClick={travel.isLocked ? undefined : travel.onGo}>{travel.label}</button>}
         {isWorld ? <p className="world-hint">{strings.pickChapter}</p> : (
           <>
             {stages.length > 0 && <StageRoute key={region} strings={strings} save={save} stages={stages} shown={shown} suggested={suggestIn(stages)} stateOf={stateOf} onShow={setShown} />}
@@ -141,7 +141,7 @@ export function StageDialog({ bus, strings, stage, kit, save, onStart, onClose, 
                   <StageInfo key={shown} bus={bus} stage={shown} tier={tierOf(shown)} strings={strings} kit={kit} save={save} />
                   {!STAGES[shown].isPractice && open.includes(shown) && <TierPicker stage={shown} strings={strings} tier={tierOf(shown)} isOpen={isTierOf(shown)} onPick={setPicked} />}
                   <LoadoutButton kit={kit} isPractice={STAGES[shown].isPractice === true} strings={strings} nudge={STAGES[shown].isPractice ? null : nudge} onOpen={() => setChoosing(fresh)} />
-                  <StartButton strings={strings} stage={shown} isOpen={open.includes(shown)} shortage={shortageIn(shown)} onStart={enter} />
+                  <StartButton strings={strings} stage={shown} save={save} isOpen={open.includes(shown)} shortage={shortageIn(shown)} onStart={enter} />
                 </>
               ) : (
                 <div key={region} className="stage-info">
@@ -239,10 +239,12 @@ function LoadoutButton({ kit, isPractice, strings, nudge, onOpen }: { kit: Stage
   );
 }
 
-function StartButton({ stage, strings, isOpen, shortage, onStart }: { stage: StageId; strings: Strings; isOpen: boolean; shortage: ReturnType<typeof shortageOf>; onStart: (stage: StageId) => void }) {
+function StartButton({ stage, strings, save, isOpen, shortage, onStart }: { stage: StageId; strings: Strings; save: SaveData | null; isOpen: boolean; shortage: ReturnType<typeof shortageOf>; onStart: (stage: StageId) => void }) {
   const milestone = STAGE_UNLOCKS[stage];
   const isReady = isOpen && !shortage;
-  const label = !isOpen && milestone ? describeMilestone(milestone, strings) : shortage ? fillShortage(strings.pickSkills, shortage) : strings.enterStage;
+  // Đã đạt mốc mà vẫn khoá là ải Chương 2 đang chờ đột phá Trúc Cơ.
+  const isWaitingFoundation = STAGES[stage].region === 'chapter_2' && milestone !== null && save?.milestones.includes(milestone) === true;
+  const label = !isOpen && milestone ? (isWaitingFoundation ? strings.stageNeedsFoundation : describeMilestone(milestone, strings)) : shortage ? fillShortage(strings.pickSkills, shortage) : strings.enterStage;
   return (
     <button type="button" className="stage-enter" aria-disabled={!isOpen} onClick={isOpen ? () => onStart(stage) : undefined}>
       {label}{isReady && <span className="stage-sheen" aria-hidden="true" />}

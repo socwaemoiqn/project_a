@@ -1,7 +1,7 @@
 /**
  * @file Số liệu trang bị (Phase 9B bước 1): sáu ô, bốn phẩm, mười hai món thuộc hai bộ, chỉ số mỗi ô được mang, tỉ lệ rơi, giá bán và sức chứa túi.
  * Luật bốc, mặc, bán ở src/engine/systems/Gear.ts; chữ (tên món, ô, bộ) ở locale.ts. `npm run check:gear` kiểm tra trần. Cả hiệu ứng kích hoạt bộ và ghép phẩm cũng khai báo ở đây.
- * Bậc Trúc Cơ (`GEAR_REALM`) làm đồ rơi ở Chương 2 mạnh hơn và có thêm Chính xác.
+ * Bậc Trúc Cơ (`GEAR_REALM`) làm đồ rơi ở Chương 2 mạnh hơn và có thêm Chính xác; phải đột phá rồi mới mặc được (`canWear`).
  * File này không import giá trị nào để script kiểm tra đọc thẳng được.
  */
 import type { StatId } from './stats';
@@ -74,6 +74,9 @@ export const GEAR_CAPS: Readonly<Record<StatId, number>> = {
 
 /** Bậc cảnh giới của một món: 1 là Ngưng Khí, 2 là Trúc Cơ (rơi ở ải Chương 2). Nhân vào điểm mỗi dòng và giá bán. */
 export const GEAR_REALM: Readonly<Record<number, { points: number; price: number }>> = { 1: { points: 1, price: 1 }, 2: { points: 1.5, price: 2 } };
+
+/** Người còn ở Ngưng Khí chưa mặc được món bậc Trúc Cơ. */
+export const canWear = (realm: number, isFoundation: boolean): boolean => realm < 2 || isFoundation;
 
 /** Chỉ số chỉ bốc được trên món bậc Trúc Cơ, theo ô. */
 export const REALM_STATS: Readonly<Partial<Record<GearSlot, readonly StatId[]>>> = { sword: ['accuracy'], bracer: ['accuracy'], crown: ['accuracy'] };

@@ -2943,8 +2943,13 @@ dialog.dialog[data-full] {
   transition: transform 0.15s;
 }
 
-.dialog .world-travel:hover,
-.dialog .world-travel:focus-visible {
+.dialog .world-travel[aria-disabled='true'] {
+  color: var(--muted);
+  cursor: var(--cursor-default);
+}
+
+.dialog .world-travel:not([aria-disabled='true']):hover,
+.dialog .world-travel:not([aria-disabled='true']):focus-visible {
   border-color: var(--gilt);
   transform: translateY(-2px);
 }

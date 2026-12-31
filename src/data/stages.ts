@@ -1,6 +1,7 @@
 /**
  * @file Các màn chơi (`STAGES`): sân, các loại quái, thời lượng, cấp tối đa, boss cuối màn; nhịp của trận boss (`BOSS_FLOW`) và rào trận pháp (`BOSS_BARRIER`).
  * `DifficultySystem` suy ra độ khó từ đây, `BossSystem` và `RunFlow` dùng nhịp boss, `StageDialog` cho chọn màn.
+ * Ải Chương 1 cho thêm 10% Linh Thạch (`CHAPTER_ONE_STONES`).
  * Ải Chương 2 (`chapterTwo`) thêm kháng và điểm yếu theo hệ, né tránh, Linh Thạch nhiều hơn và trang bị bậc Trúc Cơ.
  * Ải kết bằng boss (`boss`) hoặc bằng một tinh anh cuối (`finale`, gọi là trận ngắn). Lời thoại của từng ải ở `STAGE_STORY` trong story.ts.
  * Thắng lần đầu được thưởng `firstClear` Linh Thạch; số sao mỗi ải theo `MAX_STARS` và `STAR_HP`, ải có `starHp` thì tính theo máu còn lại.
@@ -80,6 +81,9 @@ interface StageBase {
 /** Đòn đúng hệ quái sợ thì nhân chừng này. */
 export const WEAK_DAMAGE = 1.25;
 
+/** Linh Thạch nhặt được ở ải Chương 1 nhân thêm chừng này. */
+const CHAPTER_ONE_STONES = 1.1;
+
 /** Phần chung của một ải Chương 2. Ải sau mạnh hơn ải trước 15%. Chỉ số chưa đo bằng máy chơi thử. */
 const chapterTwo = (order: number) => ({
   region: 'chapter_2', gearRealm: 2, stones: 2, hasUpgradedMoves: true, budget: 1.1,
@@ -110,40 +114,40 @@ export type StageDefinition = StageBase & (BossEnding | FinaleEnding);
 /** Độ khó suy ra từ bảng này bằng các đường cong trong `difficulty.ts`. */
 export const STAGES: Readonly<Record<StageId, StageDefinition>> = {
   rung_thon: {
-    tierPlan: SHORT_TIERS, region: 'chapter_1', difficulty: 2, arena: 'rung_thon', enemies: ['am_hon', 'yeu_lang', 'doc_chu'],
-    durationMinutes: 5, advisedPower: 1000, maxLevel: 15, power: 0.85, budget: 1.08, boss: 'yeu_lang_vuong', bossHp: 1, firstClear: 700, starHp: [0.5, 0.8],
+    tierPlan: SHORT_TIERS, region: 'chapter_1', stones: CHAPTER_ONE_STONES, difficulty: 2, arena: 'rung_thon', enemies: ['am_hon', 'yeu_lang', 'doc_chu'],
+    durationMinutes: 5, advisedPower: 1000, maxLevel: 15, power: 0.85, budget: 1.08, boss: 'yeu_lang_vuong', bossHp: 1, firstClear: 770, starHp: [0.5, 0.8],
     champions: [{ at: 0.5, id: 'chu_vuong' }],
   },
   // Các trận ngắn: không có boss, hạ tinh anh cuối là thắng. Chỉ số chưa đo bằng máy chơi thử.
   duong_nui: {
-    tierPlan: SHORT_TIERS, region: 'chapter_1', difficulty: 2, arena: 'rung_thon_dem', enemies: ['am_hon', 'doc_chu', 'quy_hoa'],
-    durationMinutes: 5, advisedPower: 1000, maxLevel: 15, power: 1, budget: 1.08, champions: [], finale: 'chu_vuong', firstClear: 1200,
+    tierPlan: SHORT_TIERS, region: 'chapter_1', stones: CHAPTER_ONE_STONES, difficulty: 2, arena: 'rung_thon_dem', enemies: ['am_hon', 'doc_chu', 'quy_hoa'],
+    durationMinutes: 5, advisedPower: 1000, maxLevel: 15, power: 1, budget: 1.08, champions: [], finale: 'chu_vuong', firstClear: 1320,
   },
   khao_hach: {
-    tierPlan: SHORT_TIERS, region: 'chapter_1', difficulty: 2, arena: 'son_mon', enemies: ['de_tu', 'khoi_loi', 'no_khoi'],
-    hasUpgradedMoves: true, durationMinutes: 5, advisedPower: 1200, maxLevel: 15, power: 1.21, budget: 1.08, champions: [], finale: 'chap_phap', firstClear: 1300,
+    tierPlan: SHORT_TIERS, region: 'chapter_1', stones: CHAPTER_ONE_STONES, difficulty: 2, arena: 'son_mon', enemies: ['de_tu', 'khoi_loi', 'no_khoi'],
+    hasUpgradedMoves: true, durationMinutes: 5, advisedPower: 1200, maxLevel: 15, power: 1.21, budget: 1.08, champions: [], finale: 'chap_phap', firstClear: 1430,
   },
   ngoai_mon: {
-    tierPlan: SHORT_TIERS, region: 'chapter_1', difficulty: 3, arena: 'son_mon_chieu', enemies: ['de_tu', 'khoi_loi', 'no_khoi', 'phu_de_tu'],
-    hasUpgradedMoves: true, durationMinutes: 5, advisedPower: 1300, maxLevel: 15, power: 1.32, budget: 1.08, champions: [], boss: 'trieu_khoi', bossHp: 0.75, firstClear: 1700,
+    tierPlan: SHORT_TIERS, region: 'chapter_1', stones: CHAPTER_ONE_STONES, difficulty: 3, arena: 'son_mon_chieu', enemies: ['de_tu', 'khoi_loi', 'no_khoi', 'phu_de_tu'],
+    hasUpgradedMoves: true, durationMinutes: 5, advisedPower: 1300, maxLevel: 15, power: 1.32, budget: 1.08, champions: [], boss: 'trieu_khoi', bossHp: 0.75, firstClear: 1870,
   },
   loi_hau_son: {
-    tierPlan: SHORT_TIERS, region: 'chapter_1', difficulty: 3, arena: 'hau_son_dem', enemies: ['am_hon', 'yeu_lang', 'thach_ma', 'doc_chu', 'quy_hoa'],
-    hasUpgradedMoves: true, durationMinutes: 5, advisedPower: 1500, maxLevel: 15, power: 1.5, damage: 0.9, budget: 1.2, champions: [], finale: 'thach_vuong', firstClear: 1500,
+    tierPlan: SHORT_TIERS, region: 'chapter_1', stones: CHAPTER_ONE_STONES, difficulty: 3, arena: 'hau_son_dem', enemies: ['am_hon', 'yeu_lang', 'thach_ma', 'doc_chu', 'quy_hoa'],
+    hasUpgradedMoves: true, durationMinutes: 5, advisedPower: 1500, maxLevel: 15, power: 1.5, damage: 0.9, budget: 1.2, champions: [], finale: 'thach_vuong', firstClear: 1650,
   },
   stage_1: {
-    region: 'chapter_1', difficulty: 3, arena: 'hau_son', enemies: ['am_hon', 'yeu_lang', 'thach_ma'],
-    hasUpgradedMoves: true, durationMinutes: 8, advisedPower: 1600, maxLevel: 25, power: 1.5, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1.3, firstClear: 3500,
+    region: 'chapter_1', stones: CHAPTER_ONE_STONES, difficulty: 3, arena: 'hau_son', enemies: ['am_hon', 'yeu_lang', 'thach_ma'],
+    hasUpgradedMoves: true, durationMinutes: 8, advisedPower: 1600, maxLevel: 25, power: 1.5, budget: 1, boss: 'cuu_u_yeu_vuong', bossHp: 1.3, firstClear: 3850,
     champions: [{ at: 0.25, id: 'lang_vuong' }, { at: 0.5, id: 'thach_vuong' }, { at: 0.75, id: 'hon_vuong' }],
   },
   khe_linh_mach: {
-    region: 'chapter_1', difficulty: 4, arena: 'linh_mach_lang', enemies: ['am_hon', 'doc_chu', 'thuy_linh', 'thach_ma'],
-    hasUpgradedMoves: true, durationMinutes: 8, advisedPower: 1800, maxLevel: 25, power: 1.74, championDamage: 0.75, budget: 1, champions: [], finale: 'hon_vuong', firstClear: 2500,
+    region: 'chapter_1', stones: CHAPTER_ONE_STONES, difficulty: 4, arena: 'linh_mach_lang', enemies: ['am_hon', 'doc_chu', 'thuy_linh', 'thach_ma'],
+    hasUpgradedMoves: true, durationMinutes: 8, advisedPower: 1800, maxLevel: 25, power: 1.74, championDamage: 0.75, budget: 1, champions: [], finale: 'hon_vuong', firstClear: 2750,
   },
   // Ải cuối chương: `power` cao nhất. Máu rồng nhân thấp (`bossHp`) để trận boss không kéo quá dài. Chưa đo bằng máy chơi thử.
   co_dam: {
-    region: 'chapter_1', difficulty: 5, arena: 'linh_mach', enemies: ['am_hon', 'doc_chu', 'thach_ma'],
-    hasUpgradedMoves: true, durationMinutes: 8, advisedPower: 1900, maxLevel: 25, power: 1.86, budget: 0.85, boss: 'thanh_moc_giao_long', bossHp: 0.36, firstClear: 3500,
+    region: 'chapter_1', stones: CHAPTER_ONE_STONES, difficulty: 5, arena: 'linh_mach', enemies: ['am_hon', 'doc_chu', 'thach_ma'],
+    hasUpgradedMoves: true, durationMinutes: 8, advisedPower: 1900, maxLevel: 25, power: 1.86, budget: 0.85, boss: 'thanh_moc_giao_long', bossHp: 0.36, firstClear: 3850,
     champions: [{ at: 0.35, id: 'chu_vuong' }, { at: 0.7, id: 'hon_vuong' }],
   },
   // Chương 2. Đang mượn sân và quái của Chương 1; boss mới mượn đòn (`BORROWED_BOSSES`).
