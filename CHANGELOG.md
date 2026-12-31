@@ -26,6 +26,10 @@ Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt N
 - [Cân bằng] Máu và sát thương quái ở bậc Khó là ×1,3 (trước ×1,5), bậc Hiểm ×1,6 (trước ×2).
 - [Giao diện] Bảng chọn kỹ năng có icon Ngũ Hành Đại Trận và nút "!" xem thông tin. Trong trận, icon kèm hồi chiêu nằm bên trái số cấp.
 
+## 0.194.2 - 2026-12-31 22:15 - Hình mới cho quái con Chương 2
+
+- [Giao diện] Mười một quái con Chương 2 có hình vẽ riêng, mỗi con có dáng ra đòn riêng, thay cho hình tạm nhuộm màu.
+
 ## 0.194.1 - 2026-12-31 16:50 - Máu Đằng Lệ và Thôn Hồn Thú
 
 - [Cân bằng] Đằng Lệ và Thôn Hồn Thú có khoảng 30.000 máu khi ra trận ở bậc Thường, thay cho mức quá trâu trước đó.

@@ -8,6 +8,7 @@
 //   npm run sprites:poses -- dang_le          raw_sprites/dang_le_di.png (4x3) và _ra_don.png      ra public/assets/enemies/dang_le.webp
 //   npm run sprites:poses -- thon_hon_thu     raw_sprites/thon_hon_thu_di.png (4x3) và _ra_don.png ra public/assets/enemies/thon_hon_thu.webp
 //   npm run sprites:poses -- huyet_lang_vuong raw_sprites/huyet_lang_vuong.png                     ra public/assets/enemies/huyet_lang_vuong.webp
+//   npm run sprites:poses -- hon_no|tan_tu_cuop|…|huyet_lang (quái Chương 2) raw_sprites/<tên>.png   ra public/assets/enemies/<tên>.webp
 // Bảng nào lấy ô nào, theo thứ tự nào, khai báo ở RECIPES. Thứ tự đó là số khung trong NPCS (src/data/story.ts) và ENEMY_SPRITES
 // (src/data/enemySprites.ts), nên đổi thì sửa cả hai nơi. Prompt vẽ ảnh nằm trong .prompt/. Phần xử lý hình ở figure-art.mjs.
 import { readFile, writeFile } from 'node:fs/promises';
@@ -62,6 +63,12 @@ const fighter = (file, size, scale) => ({
   pictures: [{ file, center: 0.5, scale, loose: true, frames: [...[1, 2, 3, 4].map((cell) => ({ cell })), { cell: 1, breath: HUMAN_BREATH }, ...[5, 6, 7, 8].map((cell) => ({ cell }))] }],
 });
 
+/** Con lơ lửng (hồn, rắn sương, đầu lâu lửa): bốn ô trôi dùng luôn làm nhịp đứng, không uốn thở. Cùng thứ tự khung với `fighter`. */
+const drifter = (file, size, scale) => ({
+  target: `enemies/${file}.webp`, ground: 0.03, pivot: 0.5, size,
+  pictures: [{ file, center: 0.5, scale, loose: true, frames: [1, 2, 3, 4, 1, 2, 3, 4, 5, 6, 7, 8].map((cell) => ({ cell })) }],
+});
+
 /** Ô của bảng ra đòn Đằng Lệ có tâm người khác nhau, nên mỗi nhóm một mục. */
 const dangLeAttack = (center, ...cells) => ({ file: 'dang_le_ra_don', center, scale: 0.85, loose: true, frames: cells.map((cell) => ({ cell })) });
 
@@ -96,6 +103,18 @@ const RECIPES = {
     ],
   },
   yeu_lang: wolf('yeu_lang', 256, 'brightness(0.78) contrast(1.3) saturate(1.7)'),
+  // Quái con Chương 2, ảnh vẽ theo .prompt/create-quai-chuong2.md.
+  hon_no: drifter('hon_no', 256, 0.8),
+  tan_tu_cuop: fighter('tan_tu_cuop', 256, 0.8),
+  gia_tuong: fighter('gia_tuong', 256, 0.8),
+  phu_su: fighter('phu_su', 256, 0.8),
+  no_thu: fighter('no_thu', 256, 0.8),
+  thiet_khoi: fighter('thiet_khoi', 256, 0.8),
+  chuong_thiem: fighter('chuong_thiem', 256, 0.8),
+  vu_xa: drifter('vu_xa', 256, 0.8),
+  oan_hoa: drifter('oan_hoa', 256, 0.8),
+  cot_ma: fighter('cot_ma', 320, 0.8),
+  huyet_lang: wolf('huyet_lang', 256),
   huyet_lang_vuong: wolf('huyet_lang_vuong', 384),
   cha: {
     target: 'npcs/cha.webp', ground: 0.024, pivot: 0.5,
