@@ -150,38 +150,38 @@ export const STAGES: Readonly<Record<StageId, StageDefinition>> = {
     hasUpgradedMoves: true, durationMinutes: 8, advisedPower: 1900, maxLevel: 25, power: 1.86, budget: 0.85, boss: 'thanh_moc_giao_long', bossHp: 0.36, firstClear: 3850,
     champions: [{ at: 0.35, id: 'chu_vuong' }, { at: 0.7, id: 'hon_vuong' }],
   },
-  // Chương 2. Đang mượn sân và quái của Chương 1; boss mới mượn đòn (`BORROWED_BOSSES`).
+  // Chương 2. Đang mượn sân của Chương 1, quái con riêng; boss mới mượn đòn (`BORROWED_BOSSES`).
   ha_son: {
-    ...chapterTwo(0), ...SHORT_PLAN, difficulty: 3, arena: 'rung_thon', enemies: ['de_tu', 'yeu_lang', 'no_khoi'],
+    ...chapterTwo(0), ...SHORT_PLAN, difficulty: 3, arena: 'rung_thon', enemies: ['tan_tu_cuop', 'huyet_lang', 'no_thu'],
     champions: [], finale: 'chap_phap', firstClear: 3000, dodge: 0.05, resist: { metal: 0.2 }, weak: ['fire'],
   },
   no_cu: {
-    ...chapterTwo(1), ...SHORT_PLAN, difficulty: 3, arena: 'rung_thon_dem', enemies: ['de_tu', 'phu_de_tu', 'khoi_loi'],
+    ...chapterTwo(1), ...SHORT_PLAN, difficulty: 3, arena: 'rung_thon_dem', enemies: ['tan_tu_cuop', 'phu_su', 'thiet_khoi'],
     champions: [], boss: 'trieu_khoi', bossHp: 0.75, firstClear: 3500, dodge: 0.07, resist: { metal: 0.2, fire: 0.2 }, weak: ['water'],
   },
   dam_suong: {
-    ...chapterTwo(2), ...SHORT_PLAN, difficulty: 4, arena: 'linh_mach_lang', enemies: ['am_hon', 'doc_chu', 'thuy_linh'],
+    ...chapterTwo(2), ...SHORT_PLAN, difficulty: 4, arena: 'linh_mach_lang', enemies: ['hon_no', 'chuong_thiem', 'vu_xa'],
     champions: [], finale: 'chu_vuong', firstClear: 4000, dodge: 0.09, resist: { water: 0.3, wood: 0.3 }, weak: ['lightning'],
   },
   dang_le: {
-    ...chapterTwo(3), ...LONG_PLAN, difficulty: 4, arena: 'dang_gia', enemies: ['am_hon', 'de_tu', 'khoi_loi', 'phu_de_tu'],
+    ...chapterTwo(3), ...LONG_PLAN, difficulty: 4, arena: 'dang_gia', enemies: ['hon_no', 'gia_tuong', 'thiet_khoi', 'phu_su'],
     champions: [{ at: 0.5, id: 'chap_phap' }], boss: 'dang_le', bossHp: 0.9, firstClear: 5000, dodge: 0.11, resist: { dark: 0.3, earth: 0.3 }, weak: ['metal'],
   },
   truy_sat: {
-    ...chapterTwo(4), ...SHORT_PLAN, difficulty: 4, arena: 'dang_gia_dem', enemies: ['de_tu', 'phu_de_tu', 'yeu_lang'],
+    ...chapterTwo(4), ...SHORT_PLAN, difficulty: 4, arena: 'dang_gia_dem', enemies: ['gia_tuong', 'phu_su', 'huyet_lang'],
     champions: [], finale: 'chap_phap', firstClear: 5000, dodge: 0.13, resist: { metal: 0.4, fire: 0.4 }, weak: ['wood'],
   },
   quyet_minh: {
-    ...chapterTwo(5), ...LONG_PLAN, difficulty: 5, arena: 'quyet_minh_coc', enemies: ['am_hon', 'thach_ma', 'doc_chu', 'quy_hoa'],
+    ...chapterTwo(5), ...LONG_PLAN, difficulty: 5, arena: 'quyet_minh_coc', enemies: ['hon_no', 'cot_ma', 'chuong_thiem', 'oan_hoa'],
     champions: [{ at: 0.35, id: 'thach_vuong' }, { at: 0.7, id: 'hon_vuong' }], boss: 'thon_hon_thu', bossHp: 0.9, firstClear: 6500,
     dodge: 0.15, resist: { earth: 0.4, dark: 0.4 }, weak: ['water'],
   },
   thon_chay: {
-    ...chapterTwo(6), ...SHORT_PLAN, difficulty: 5, arena: 'rung_thon_dem', enemies: ['am_hon', 'quy_hoa', 'no_khoi'],
+    ...chapterTwo(6), ...SHORT_PLAN, difficulty: 5, arena: 'rung_thon_dem', enemies: ['hon_no', 'oan_hoa', 'no_thu'],
     champions: [], finale: 'hon_vuong', firstClear: 6500, dodge: 0.17, resist: { fire: 0.4, dark: 0.4 }, weak: ['water'],
   },
   huyet_cuu: {
-    ...chapterTwo(7), ...LONG_PLAN, difficulty: 5, arena: 'linh_mach', enemies: ['am_hon', 'de_tu', 'quy_hoa', 'thach_ma'],
+    ...chapterTwo(7), ...LONG_PLAN, difficulty: 5, arena: 'linh_mach', enemies: ['hon_no', 'gia_tuong', 'oan_hoa', 'cot_ma'],
     champions: [{ at: 0.35, id: 'hon_vuong' }, { at: 0.7, id: 'chap_phap' }], boss: 'dang_hoa_nguyen', bossHp: 1.1, firstClear: 8000,
     dodge: 0.2, resist: { dark: 0.5, lightning: 0.5 }, weak: ['metal'],
   },

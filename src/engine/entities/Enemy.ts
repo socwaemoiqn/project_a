@@ -767,6 +767,9 @@ function hasten(special: EnemySpecial, { tempo, flight }: EnemyPhase): EnemySpec
     case 'guardCrush':
     case 'orbLink':
     case 'skyFall':
+    case 'talismans':
+    case 'swoop':
+    case 'spikes':
       return { ...special, windup };
   }
 }

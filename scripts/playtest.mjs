@@ -7351,6 +7351,50 @@ test('chương 2: mở sau khi hạ rồng, quái kháng, sợ hệ và né đò
   assert.equal(await page.evaluate(() => { engine.run.currentStage = 'rung_thon'; return engine.run.suppression; }), 0.4);
 });
 
+test('quái con Chương 2: con nào cũng đánh trúng người đứng yên bằng đòn riêng, xiềng làm chậm, lưới giữ chân, đao quay về', async (page) => {
+  await startStage(page, 'rung_thon');
+  const result = await look(page, () => {
+    const { enemies, player, bullets, spawner } = engine;
+    cancelAnimationFrame(engine.frame);
+    player.isImmortal = true;
+    engine.skills.update = () => {}; // Kỹ năng tự đánh có thể ngắt đòn hoặc giết con quái.
+    spawner.breather = Infinity;
+    const ids = ['hon_no', 'tan_tu_cuop', 'gia_tuong', 'phu_su', 'no_thu', 'thiet_khoi', 'huyet_lang', 'chuong_thiem', 'vu_xa', 'oan_hoa', 'cot_ma'];
+    const seen = {};
+    const receive = player.receiveHit;
+    for (const id of ids) {
+      for (const enemy of enemies.active) enemy.position.set(500, 0, 500);
+      engine.enemyAttacks.reset();
+      bullets.reset();
+      engine.venomPools.reset();
+      engine.trenches.reset();
+      player.position.set(0, 0, 0);
+      player.knockback.set(0, 0);
+      const enemy = enemies.acquire();
+      enemy.spawn(id, 4.2, 0, { hp: 500, damage: 1, speed: 1 });
+      enemy.specialCooldown = 0; // Ra đòn ngay, trước khi kịp áp sát.
+      const state = seen[id] = { hits: 0, slow: 0, root: 0, returned: false, kinds: new Set() };
+      player.receiveHit = function (hit) { const done = receive.call(this, hit); if (done === 'HIT') state.hits++; return done; };
+      for (let i = 0; i < 16 * 60; i++) {
+        engine.simulate(1 / 60);
+        if (enemy.specialPhase !== 'NONE') state.kinds.add(enemy.special.art);
+        state.slow = Math.max(state.slow, player.slowTime);
+        state.root = Math.max(state.root, player.rootTime);
+        state.returned ||= bullets.bullets.active.some((bullet) => bullet.isReturning);
+      }
+      delete player.receiveHit;
+      state.kinds = [...state.kinds];
+    }
+    engine.frame = requestAnimationFrame(engine.tick);
+    return seen;
+  });
+  for (const [id, state] of Object.entries(result)) assert.ok(state.hits > 0 && state.kinds.length > 0, `${id} không đánh trúng: ${JSON.stringify(state)}`);
+  assert.ok(result.hon_no.slow > 0, 'xiềng không làm chậm');
+  assert.ok(result.gia_tuong.root > 0, 'lưới không giữ chân');
+  assert.deepEqual(result.gia_tuong.kinds.sort(), ['net', 'spear']);
+  assert.ok(result.tan_tu_cuop.returned && result.thiet_khoi.returned, 'đao và chuỳ không quay về');
+});
+
 const startedAt = performance.now();
 const { browser, address, close } = await openBrowser(['--mute-audio', '--ignore-gpu-blocklist']);
 let failures = 0;

@@ -67,6 +67,11 @@ const WOLF_POSES: SpritePoses = { walk: [0, 1, 2, 3, 4, 5], stand: [6, 7, 8, 9],
 /** Đệ tử và khôi lỗi vẽ cùng tám dáng: đi, thở, thu mình, đâm, vận chiêu, choáng. */
 const HUMAN_POSES: SpritePoses = { walk: [0, 1, 2, 3], stand: [4, 5, 6, 7], windup: 8, dash: 9, cast: 10, stun: 11, roar: 10 };
 
+/** Ảnh tám dáng của một con có sẵn, nhuộm `shade` cho ra con khác. */
+function borrowed(file: 'de_tu' | 'khoi_loi' | 'yeu_lang', size: number, shade: number): EnemySprite {
+  return { image: `/assets/enemies/${file}.webp`, columns: 4, rows: 3, size, pivotX: 0.5, pivotY: 0.03, sway: 0.3, redGlow: 0.55, shade, poses: HUMAN_POSES };
+}
+
 /**
  * Quái không có trong này, hoặc ảnh không tải được, thì giữ hình pixel. Tinh anh cũng khai báo ở đây bằng mã của nó,
  * và `size` là cỡ trước khi nhân với `size` trong champions.json.
@@ -144,6 +149,13 @@ const DRAWN_SPRITES: Readonly<Partial<Record<EnemyLook, EnemySprite>>> = {
     shade: 0xff9c6a,
     poses: HUMAN_POSES,
   },
+  // Quái Chương 2 chưa có ảnh riêng (.prompt/create-quai-chuong2.md): mượn ảnh có sẵn rồi nhuộm màu. Vẽ xong thì đổi `image`, bỏ `shade`.
+  tan_tu_cuop: borrowed('de_tu', 3, 0xd9b27c),
+  gia_tuong: borrowed('de_tu', 3.2, 0x8a6ad0),
+  phu_su: borrowed('de_tu', 3, 0xb47ac0),
+  no_thu: borrowed('khoi_loi', 2.1, 0x9a86d8),
+  thiet_khoi: borrowed('khoi_loi', 2.5, 0x9aa4b8),
+  huyet_lang: { ...borrowed('yeu_lang', 2.6, 0xff6a6a), pivotY: 0.04, sway: 0.25, redGlow: 0.6, poses: WOLF_POSES },
   // Cả toả phi kiếm lẫn mưa kiếm đều dùng dáng chỉ kiếm. Gục đầu chống kiếm lúc choáng, ôm ngực quay đi lúc bỏ chạy.
   trieu_khoi: {
     image: '/assets/enemies/trieu_khoi.webp',

@@ -37,7 +37,8 @@ const SOUNDS = ['pounce', 'quake', 'bossDash', 'bloodShot', 'spit', 'serpentRoar
 export type AttackSound = (typeof SOUNDS)[number];
 
 /** Hình riêng của một đòn: đạn (`water`, `swordQi`, `arrow`) hoặc hiệu ứng lúc ra đòn. `sword` là phi kiếm của `BossSwordArt`, đổi hình `bolt`, `nova`, `barrage` và `pounce`. Bỏ trống là dùng hình chung. */
-export const MOVE_ART_IDS = ['water', 'swordQi', 'arrow', 'fireRain', 'talisman', 'spin', 'rock', 'claw', 'venom', 'soul', 'sword'] as const;
+export const MOVE_ART_IDS = ['water', 'swordQi', 'arrow', 'fireRain', 'talisman', 'spin', 'rock', 'claw', 'venom', 'soul', 'sword',
+  'chain', 'sabre', 'spear', 'net', 'darkBolt', 'ironBall', 'blood', 'mist', 'ghostFire', 'bone'] as const;
 export type MoveArtId = (typeof MOVE_ART_IDS)[number];
 
 interface SpecialBase {
@@ -84,6 +85,37 @@ interface PounceShape {
   repeat?: number;
   /** Ngắm lại bao lâu trước lần lao kế, cũng là thời gian cảnh báo của lần đó. */
   regroup?: number;
+  /** Lao xong để lại vệt máu cháy dọc đường trong chừng này giây (`SwordTrenches`), đứng vào mất `scorchDamage`. */
+  scorch?: number;
+  scorchDamage?: number;
+  /** Đáp xuống thì toả vũng độc bán kính `poolRadius`, giữ `poolTime` giây, mỗi nhịp mất `poolDamage` (`VenomPools`). */
+  poolRadius?: number;
+  poolTime?: number;
+  poolDamage?: number;
+}
+
+/** Cắm ba lá bùa quanh người chơi thành tam giác cạnh ngoại tiếp `radius`; sau `fuse` giây sét giáng cả tam giác. */
+interface TalismansShape {
+  kind: 'talismans';
+  radius: number;
+  /** Bề dày của viền bùa, cũng là phần lấn ra ngoài tam giác vẫn bị trúng. */
+  width: number;
+  fuse: number;
+}
+
+/** Bay vút lên rồi bổ nhào xuống chỗ đã ngắm trong `duration` giây, nổ trong bán kính `radius`. */
+interface SwoopShape {
+  kind: 'swoop';
+  duration: number;
+  radius: number;
+}
+
+/** Gai xương mọc lan theo đường thẳng dài `length` rộng `width`, lan hết đường trong `travel` giây. */
+interface SpikesShape {
+  kind: 'spikes';
+  length: number;
+  width: number;
+  travel: number;
 }
 
 /** Tự nổ quanh chỗ đứng rồi biến mất, không rơi gì. Giết trước khi lấy đà xong thì không nổ. */
@@ -135,6 +167,17 @@ interface BoltShape {
   bulletRadius: number;
   /** Trúng thì người chơi dính độc, xem `PLAYER_POISON`. */
   poisons?: boolean;
+  /** Trúng thì người chơi đi chậm chừng này giây, xem `HORDE_COMBAT.slowFactor`. */
+  slows?: number;
+  /** Trúng thì người chơi bị giữ chân chừng này giây (`IncomingHit.root`). */
+  roots?: number;
+  /** Bay hết tầm thì quay về tay người ném, lượt về vẫn làm đau. */
+  returns?: boolean;
+  /** Vẽ xích nối từ con quái tới viên đạn. */
+  tether?: boolean;
+  /** Bắn `shots` lượt liền theo cùng hướng, cách nhau `interval` giây. Bỏ trống là một lượt. */
+  shots?: number;
+  interval?: number;
 }
 
 /**
@@ -343,7 +386,7 @@ interface SkyFallShape {
  * Đòn riêng của một loại quái: `pounce` lao thẳng theo làn, `slam` dậm đất quanh mình, `nova` bắn đạn toả tròn, `bolt` bắn
  * thẳng về phía người chơi, `barrage` cho nổ các vòng quanh người chơi, `blink` dịch chuyển rồi chém, `thunder` gọi thiên lôi, `mimic` tung chiêu của người chơi. `coil`, `tailSweep`, `dive`, `guardCrush`, `orbLink` và `skyFall` chỉ dành cho con có `isSerpent`.
  */
-export type EnemySpecial = SpecialBase & (PounceShape | SlamShape | NovaShape | BoltShape | BarrageShape | CoilShape | TailSweepShape | DiveShape | GuardCrushShape | OrbLinkShape | SkyFallShape | SevenStarShape | GreatSwordShape | BlinkShape | ThunderShape | MimicShape | BurstShape | PoolShape);
+export type EnemySpecial = SpecialBase & (PounceShape | SlamShape | NovaShape | BoltShape | BarrageShape | CoilShape | TailSweepShape | DiveShape | GuardCrushShape | OrbLinkShape | SkyFallShape | SevenStarShape | GreatSwordShape | BlinkShape | ThunderShape | MimicShape | BurstShape | PoolShape | TalismansShape | SwoopShape | SpikesShape);
 export type SpecialKind = EnemySpecial['kind'];
 
 /** Tuyệt kỹ tối thượng: ngay sau tiếng gầm, tung liên tục các đòn đang có, chọn ngẫu nhiên và cho chồng lên nhau. */
@@ -490,6 +533,7 @@ const base = {
 export const SPECIAL = variants<EnemySpecial, 'kind'>('kind', {
   pounce: object<SpecialBase & PounceShape>({
     ...base, kind: oneOf('pounce'), style: oneOf('leap', 'charge'), speed: positive, distance: positive, repeat: optional(count), regroup: optional(positive),
+    scorch: optional(positive), scorchDamage: optional(positive), poolRadius: optional(positive), poolTime: optional(positive), poolDamage: optional(positive),
   }),
   burst: object<SpecialBase & BurstShape>({ ...base, kind: oneOf('burst'), radius: positive }),
   pool: object<SpecialBase & PoolShape>({ ...base, kind: oneOf('pool'), radius: positive, duration: positive }),
@@ -500,7 +544,11 @@ export const SPECIAL = variants<EnemySpecial, 'kind'>('kind', {
   }),
   bolt: object<SpecialBase & BoltShape>({
     ...base, kind: oneOf('bolt'), count, spread: atLeastZero, speed: positive, range: positive, bulletRadius: positive, poisons: optional(flag),
+    slows: optional(positive), roots: optional(positive), returns: optional(flag), tether: optional(flag), shots: optional(count), interval: optional(positive),
   }),
+  talismans: object<SpecialBase & TalismansShape>({ ...base, kind: oneOf('talismans'), radius: positive, width: positive, fuse: positive }),
+  swoop: object<SpecialBase & SwoopShape>({ ...base, kind: oneOf('swoop'), duration: positive, radius: positive }),
+  spikes: object<SpecialBase & SpikesShape>({ ...base, kind: oneOf('spikes'), length: positive, width: positive, travel: positive }),
   barrage: object<SpecialBase & BarrageShape>({
     ...base, kind: oneOf('barrage'), count, interval: positive, fuse: positive, radius: positive, scatter: atLeastZero,
   }),
@@ -637,6 +685,8 @@ export const HORDE_COMBAT = {
   hitGrace: 1.1,
   /** Như trên, nhưng sau một lần đỡ thành công. */
   blockGrace: 0.35,
+  /** Người chơi bị làm chậm (`slows`) chỉ còn chạy được chừng này phần tốc độ. Lướt không bị chậm. */
+  slowFactor: 0.55,
   /** Quái khựng lại bao lâu khi trúng đòn của người chơi. */
   stagger: 0.10,
   /** Đỡ trúng đòn hất văng và làm choáng quái đứng quanh, nhưng không gây sát thương. */
