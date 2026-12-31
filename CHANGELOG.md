@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.199.2 - 2027-01-01 01:46 - Giới hạn lượt Cực Cảnh
+
+- [Cân bằng] Mỗi trận bật Cực Cảnh được 1 lần; boss cuối ra thì thêm 2 lần. Ấn sát ý ghi số lượt còn lại.
+
 ## 0.199.1 - 2027-01-01 01:27 - Cực Cảnh mạnh hơn và có giao diện mới
 
 - [Cân bằng] Đỡ hoàn hảo nạp 50% thanh sát ý, lướt xuyên đòn 20%; đánh trúng boss cũng nạp.

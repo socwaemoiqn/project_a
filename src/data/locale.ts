@@ -1243,7 +1243,7 @@ const vi: Strings = {
   },
   extreme: 'Cực Cảnh',
   extremeMeter: 'Sát ý',
-  extremeHint: 'Hạ quái, đánh boss, đỡ hoàn hảo và lướt xuyên đòn để tích sát ý. Đầy thì bấm V: sát ý nổ quanh người, boss khựng, mạnh và nhanh hơn hẳn trong 10 giây.',
+  extremeHint: 'Hạ quái, đánh boss, đỡ hoàn hảo và lướt xuyên đòn để tích sát ý. Đầy thì bấm V: sát ý nổ quanh người, boss khựng, mạnh và nhanh hơn hẳn trong 10 giây. Mỗi trận bật được 1 lần, boss cuối ra thì thêm 2 lần.',
   padList: [
     ['R3', 'Bật Cực Cảnh khi thanh sát ý đã đầy'],
     ['Cần trái', 'Di chuyển'],
@@ -2049,7 +2049,7 @@ const en: Strings = {
   },
   extreme: 'Cực Cảnh',
   extremeMeter: 'Intent',
-  extremeHint: 'Kill, hit bosses, perfect block and dash through attacks to build killing intent. When full, press V: it bursts around you, staggers bosses, and you are far stronger and faster for 10 seconds.',
+  extremeHint: 'Kill, hit bosses, perfect block and dash through attacks to build killing intent. When full, press V: it bursts around you, staggers bosses, and you are far stronger and faster for 10 seconds. Once per fight, plus twice more when the final boss arrives.',
   padList: [
     ['R3', 'Unleash Cực Cảnh when the killing intent bar is full'],
     ['Left stick', 'Move'],

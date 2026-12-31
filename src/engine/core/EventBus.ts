@@ -298,8 +298,8 @@ export interface EngineEvents {
   'fog:change': { isEnabled: boolean };
   'sprite-effects:change': { isEnabled: boolean };
   /** Liên tục: giới hạn khoảng 12 Hz. Ghi vào DOM qua ref, không dùng React state. */
-  /** Trạng thái thanh sát ý (Cực Cảnh). `locked` là ván này không có. */
-  'extreme:change': { state: 'locked' | 'charging' | 'ready' | 'active' };
+  /** Trạng thái thanh sát ý (Cực Cảnh) và số lượt còn lại. `locked` là ván này không có, `spent` là hết lượt. */
+  'extreme:change': { state: 'locked' | 'charging' | 'ready' | 'active' | 'spent'; uses: number };
   /** Người chơi bấm V để bật Cực Cảnh. */
   'cmd:extreme': Record<string, never>;
   telemetry: {

@@ -633,8 +633,8 @@ export class SandboxEngine {
       enemies: () => enemies.active,
       isUnlocked: () => this.run.hasExtreme,
       burst: () => this.burstExtreme(),
-      onChange: (state) => {
-        bus.emit('extreme:change', { state });
+      onChange: (state, uses) => {
+        bus.emit('extreme:change', { state, uses });
         if (state === 'ready') audio.play('reward');
       },
     });

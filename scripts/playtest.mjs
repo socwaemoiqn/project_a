@@ -7613,7 +7613,17 @@ test('Cực Cảnh: nạp sát ý, bật bằng V, nhanh hơn, làm boss khựng
     const after = { state: engine.extreme.state, speed: engine.statSheet.values.moveSpeed, charge: engine.extreme.charge };
     engine.events.emit('player:perfectBlock', null);
     window.drive(0.1);
-    return { active, stunned, after, charged: engine.extreme.charge };
+    // Boss đã ra nên có 1 + 2 lượt; dùng nốt hai lượt thì hết, không nạp được nữa.
+    const left = engine.extreme.uses;
+    const charged = engine.extreme.charge;
+    for (let use = 0; use < 2; use++) {
+      engine.extreme.fill();
+      engine.extreme.activate();
+      for (let i = 0; i < 150 && engine.extreme.state === 'active'; i++) window.drive(0.1);
+    }
+    engine.events.emit('player:perfectBlock', null);
+    const spent = { state: engine.extreme.state, uses: engine.extreme.uses, charge: engine.extreme.charge };
+    return { active, stunned, after, charged, left, spent };
   });
   assert.equal(before.state, 'ready');
   assert.ok(result.active.state === 'active' && result.active.speed > before.speed && result.active.haste > 1, JSON.stringify(result.active));
@@ -7621,6 +7631,8 @@ test('Cực Cảnh: nạp sát ý, bật bằng V, nhanh hơn, làm boss khựng
   assert.deepEqual([result.after.state, result.after.speed], ['charging', before.speed]);
   assert.ok(result.after.charge < 0.1, String(result.after.charge));
   assert.ok(result.charged >= 0.5);
+  assert.equal(result.left, 2);
+  assert.deepEqual(result.spent, { state: 'spent', uses: 0, charge: 0 });
 });
 
 test('boss Đằng Hoá Nguyên: chưởng để lại hố chậm, phiên quét hai nửa, xích làm chậm, vòng hồn, Che Trời và Vạn Hồn Thiên La', async (page) => {

@@ -7,17 +7,15 @@ import type { Strings } from '../data/locale';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import { keepGameFocus } from './GameHUD';
 
-type State = EngineEvents['extreme:change']['state'];
-
 interface ExtremeProps {
   bus: EventBus;
   strings: Strings;
 }
 
-function useExtremeState(bus: EventBus): State {
-  const [state, setState] = useState<State>('locked');
-  useEffect(() => bus.on('extreme:change', (event) => setState(event.state), { replay: true }), [bus]);
-  return state;
+function useExtreme(bus: EventBus): EngineEvents['extreme:change'] {
+  const [extreme, setExtreme] = useState<EngineEvents['extreme:change']>({ state: 'locked', uses: 0 });
+  useEffect(() => bus.on('extreme:change', setExtreme, { replay: true }), [bus]);
+  return extreme;
 }
 
 /** Lưỡi lửa quanh ấn: góc (độ) và cỡ. */
@@ -25,7 +23,7 @@ const FLAMES = [[-78, 1], [-48, 0.8], [-20, 1.15], [8, 0.75], [34, 1.1], [62, 0.
 
 /** Ấn sát ý tròn trên cụm kỹ năng. Bấm vào cũng bật được như phím V. */
 export function ExtremeSeal({ bus, strings }: ExtremeProps) {
-  const state = useExtremeState(bus);
+  const { state, uses } = useExtreme(bus);
   const root = useRef<HTMLButtonElement>(null);
   const percent = useRef<HTMLSpanElement>(null);
 
@@ -37,7 +35,7 @@ export function ExtremeSeal({ bus, strings }: ExtremeProps) {
 
   if (state === 'locked') return null;
   return (
-    <button ref={root} type="button" className="extreme-seal" data-state={state} title={strings.extremeHint} aria-label={`${strings.extreme}. ${strings.extremeHint}`}
+    <button ref={root} type="button" className="extreme-seal" data-state={state} title={strings.extremeHint} aria-label={`${strings.extreme} ×${uses}. ${strings.extremeHint}`}
       onClick={() => bus.emit('cmd:extreme', {})} onMouseDown={keepGameFocus}>
       <svg viewBox="-70 -70 140 140" aria-hidden="true">
         <defs>
@@ -67,6 +65,7 @@ export function ExtremeSeal({ bus, strings }: ExtremeProps) {
         <b>{state === 'charging' ? strings.extremeMeter : strings.extreme}</b>
         {state === 'charging' && <span ref={percent}>0%</span>}
         {state === 'ready' && <kbd>V</kbd>}
+        <i className="extreme-uses">×{uses}</i>
       </span>
     </button>
   );
@@ -80,7 +79,7 @@ const EDGE_BOLTS = [
 
 /** Lớp phủ lúc đang Cực Cảnh: chớp một cái rồi viền màn hình đỏ sẫm, sét chạy quanh mép. */
 export function ExtremeScreen({ bus }: Pick<ExtremeProps, 'bus'>) {
-  const state = useExtremeState(bus);
+  const { state } = useExtreme(bus);
   if (state !== 'active') return null;
   return (
     <div className="combat-overlay extreme-screen" aria-hidden="true">

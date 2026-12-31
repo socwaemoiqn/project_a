@@ -1,6 +1,7 @@
 /**
  * @file Cực Cảnh: thanh sát ý nạp bằng hạ quái, đánh trúng boss, đỡ hoàn hảo và lướt xuyên đòn; đầy thì bấm V: sát ý nổ
- * quanh người, boss khựng, rồi một lúc mạnh và nhanh hơn hẳn, chiêu hồi lại, không bị đánh khựng. Số liệu ở src/data/extreme.ts, hình ở `ExtremeAura`, thanh ở `BattleBar`.
+ * quanh người, boss khựng, rồi một lúc mạnh và nhanh hơn hẳn, chiêu hồi lại, không bị đánh khựng. Mỗi trận có số lượt
+ * giới hạn, boss cuối (hoặc tinh anh cuối) ra thì được thêm. Số liệu ở src/data/extreme.ts, hình ở `ExtremeAura`, thanh ở `BattleBar`.
  */
 import type * as THREE from 'three';
 import { EXTREME } from '../../data/extreme';
@@ -11,7 +12,7 @@ import { ExtremeAura } from '../entities/ExtremeAura';
 import type { FrameContext, GameSystem } from './GameSystem';
 import type { StatSheet } from './StatSheet';
 
-export type ExtremeState = 'locked' | 'charging' | 'ready' | 'active';
+export type ExtremeState = 'locked' | 'charging' | 'ready' | 'active' | 'spent';
 
 export interface ExtremeContext {
   scene: THREE.Scene;
@@ -21,7 +22,7 @@ export interface ExtremeContext {
   enemies: () => readonly Enemy[];
   /** Ván này có thanh sát ý: đã mở và không phải Luyện tập hay Tâm ma. */
   isUnlocked: () => boolean;
-  onChange: (state: ExtremeState) => void;
+  onChange: (state: ExtremeState, uses: number) => void;
   /** Cú nổ sát ý lúc bật. */
   burst: () => void;
 }
@@ -30,6 +31,9 @@ export class ExtremeSystem implements GameSystem {
   /** 0..1: đang nạp thì là phần đã nạp, đang bật thì là phần thời gian còn lại. */
   charge = 0;
   state: ExtremeState = 'locked';
+  /** Số lượt còn lại, và đã nhận lượt của boss cuối chưa. */
+  uses: number = EXTREME.uses;
+  private hasBossUses = false;
   private readonly aura: ExtremeAura;
   private idle = 0;
   private remaining = 0;
@@ -54,6 +58,7 @@ export class ExtremeSystem implements GameSystem {
   activate(): boolean {
     if (this.state !== 'ready') return false;
     const { player, stats } = this.context;
+    this.uses--;
     this.remaining = EXTREME.duration;
     this.hasStaggered = false;
     player.haste = 1 + EXTREME.haste;
@@ -72,6 +77,7 @@ export class ExtremeSystem implements GameSystem {
 
   /** Đầy thanh ngay, cho Phòng thử. */
   fill(): void {
+    if (this.uses <= 0) return;
     this.charge = 1;
     this.setState('ready');
   }
@@ -81,7 +87,8 @@ export class ExtremeSystem implements GameSystem {
       if (this.state !== 'locked') this.reset();
       return;
     }
-    if (this.state === 'locked') this.setState('charging');
+    if (this.state === 'locked') this.setState(this.uses > 0 ? 'charging' : 'spent');
+    if (!this.hasBossUses && this.context.enemies().some((enemy) => enemy.isAlive && (enemy.isBoss || enemy.isFinale))) this.grantBossUses();
     if (this.state === 'active') {
       this.remaining -= dt;
       this.charge = Math.max(0, this.remaining / EXTREME.duration);
@@ -99,6 +106,8 @@ export class ExtremeSystem implements GameSystem {
 
   reset(): void {
     if (this.state === 'active') this.end();
+    this.uses = EXTREME.uses;
+    this.hasBossUses = false;
     this.charge = this.idle = this.remaining = this.bossHit = 0;
     this.prey = null;
     this.setState('locked');
@@ -129,7 +138,14 @@ export class ExtremeSystem implements GameSystem {
     player.refreshModifiers();
     this.aura.hide();
     this.charge = this.remaining = this.idle = this.bossHit = 0;
-    this.setState('charging');
+    this.setState(this.uses > 0 ? 'charging' : 'spent');
+  }
+
+  private grantBossUses(): void {
+    this.hasBossUses = true;
+    this.uses += EXTREME.bossUses;
+    if (this.state === 'spent') this.setState('charging');
+    else this.context.onChange(this.state, this.uses);
   }
 
   /** Đang đánh trúng boss thì nạp dần; không có boss mà ngừng giết thì tụt. */
@@ -162,6 +178,6 @@ export class ExtremeSystem implements GameSystem {
   private setState(state: ExtremeState): void {
     if (this.state === state) return;
     this.state = state;
-    this.context.onChange(state);
+    this.context.onChange(state, this.uses);
   }
 }

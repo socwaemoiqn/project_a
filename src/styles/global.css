@@ -7744,6 +7744,13 @@ input[type='range'] {
   border-radius: 3px;
 }
 
+.extreme-uses { color: var(--accent); font-style: normal; font-weight: 700; }
+
+/* Hết lượt: ấn tắt, xám. */
+.extreme-seal[data-state='spent'] { opacity: 0.55; }
+.extreme-seal[data-state='spent'] svg { filter: grayscale(1); }
+.extreme-seal[data-state='spent'] .extreme-uses { color: var(--muted); }
+
 .extreme-seal[data-state='ready'],
 .extreme-seal[data-state='active'] {
   color: #fff;
