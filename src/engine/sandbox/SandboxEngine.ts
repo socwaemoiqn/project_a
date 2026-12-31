@@ -74,6 +74,7 @@ import { BoneWhipArt } from '../systems/BoneWhipArt';
 import { BossShroud } from '../systems/BossShroud';
 import { SoulChainArt } from '../systems/SoulChainArt';
 import { DevourArt } from '../systems/DevourArt';
+import { ElderArt } from '../systems/ElderArt';
 import { SoulBannerArt } from '../systems/SoulBannerArt';
 import { BossSwordArt } from '../systems/BossSwordArt';
 import { SoulRiteSystem } from '../systems/SoulRiteSystem';
@@ -175,6 +176,7 @@ export class SandboxEngine {
   private readonly soulChains: SoulChainArt;
   private readonly devourArt: DevourArt;
   private readonly soulBanner: SoulBannerArt;
+  private readonly elderArt = new ElderArt();
   private readonly shroud: BossShroud;
   private readonly soulRite: SoulRiteSystem;
   private readonly trenches: SwordTrenches;
@@ -552,6 +554,7 @@ export class SandboxEngine {
       chains: this.soulChains,
       devour: this.devourArt,
       banner: this.soulBanner,
+      elder: this.elderArt,
       onQuake: shake,
       rite: this.soulRite,
       effects: this.moveEffects,
@@ -624,13 +627,13 @@ export class SandboxEngine {
     });
     this.systems = [
       // Đứng đầu: về đầu ván thì điểm thẻ phải về 0 trước khi `SpawnSystem` chốt lại độ khó.
-      this.boons, this.barrier, this.spawner, this.duel, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.soulRite, this.boneWhip, this.shroud, this.soulChains, this.devourArt, this.soulBanner, this.mimicArts, this.serpent, frenzy, this.tribulation, this.bullets, this.moveEffects, this.venomPools, this.bossSwords, trenches, this.combat, new AfflictionSystem(enemies, this.combat), this.setBonus, this.actions, this.boonAttacks,
+      this.boons, this.barrier, this.spawner, this.duel, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.soulRite, this.boneWhip, this.shroud, this.soulChains, this.devourArt, this.soulBanner, this.elderArt, this.mimicArts, this.serpent, frenzy, this.tribulation, this.bullets, this.moveEffects, this.venomPools, this.bossSwords, trenches, this.combat, new AfflictionSystem(enemies, this.combat), this.setBonus, this.actions, this.boonAttacks,
       this.skills, this.fiveElements, this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.foeRain, this.spells, this.cloneArts, this.bodySystem, this.environment, this.hazards, this.pickups, this.items, this.chests, this.encounters, this.pearl,
     ];
     this.systems.push(new MindSeaSystem(arena, this.sky, events));
     this.mist = new AnomalyMist(player.position);
     // Đạn và phi kiếm của địch là hình đặc, phải thấy rõ trong sương.
-    AnomalyMist.lift(this.bullets.mesh, this.boneWhip.group, this.soulRite.group, this.shroud.group, this.soulChains.mesh, this.devourArt.group, this.soulBanner.group, this.bossSwords.group, this.moveEffects.group);
+    AnomalyMist.lift(this.bullets.mesh, this.boneWhip.group, this.soulRite.group, this.shroud.group, this.soulChains.mesh, this.devourArt.group, this.soulBanner.group, this.elderArt.group, this.bossSwords.group, this.moveEffects.group);
     this.intro = new BossIntro(bus, () => this.input.clearPresses());
     this.run = new RunFlow({
       bus, events, audio, player, upgrades, difficulty,
@@ -1274,7 +1277,7 @@ export class SandboxEngine {
 
     this.scene.add(
       this.arena.group, this.environment.group, this.hazards.group, this.village.group, this.barrier.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
-      this.fiveElements.object, this.skinSkills.object, this.skills.object, this.sword.group, this.sword.aimLane.mesh, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.foeRain.group, this.spells.group, this.mimicArts.group, this.bullets.mesh, this.moveEffects.group, this.venomPools.mesh, this.bossSwords.group, this.boneWhip.group, this.soulRite.group, this.shroud.group, this.soulChains.mesh, this.devourArt.group, this.soulBanner.group, this.trenches.group, this.pickups.group, this.boonAttacks.group, this.cloneArts.group, this.bodySystem.group, this.items.group, this.chests.mesh, this.encounters.group, this.numbers.mesh, this.serpent.group, this.mist.mesh, this.realmPlate.mesh,
+      this.fiveElements.object, this.skinSkills.object, this.skills.object, this.sword.group, this.sword.aimLane.mesh, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.foeRain.group, this.spells.group, this.mimicArts.group, this.bullets.mesh, this.moveEffects.group, this.venomPools.mesh, this.bossSwords.group, this.boneWhip.group, this.soulRite.group, this.shroud.group, this.soulChains.mesh, this.devourArt.group, this.soulBanner.group, this.elderArt.group, this.trenches.group, this.pickups.group, this.boonAttacks.group, this.cloneArts.group, this.bodySystem.group, this.items.group, this.chests.mesh, this.encounters.group, this.numbers.mesh, this.serpent.group, this.mist.mesh, this.realmPlate.mesh,
     );
     this.updateCamera(1);
   }

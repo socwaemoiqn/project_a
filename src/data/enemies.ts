@@ -20,10 +20,9 @@ import {
 
 /** Mã của từng loại Yêu Ma, lấy từ `enemies.json`: Âm Hồn, Yêu Lang, Thạch Ma, Độc Chu, Đệ tử ngoại môn, Khôi lỗi gỗ, Triệu Khôi, Yêu Lang Vương, Cửu U Yêu Vương, Thanh Mộc Giao Long và Tâm Ma. */
 /** Boss Chương 2 chưa có đòn và hình riêng: mượn của một boss đang có. Làm đòn riêng thì chuyển con đó vào enemies.json. */
-export type BorrowedBossId = 'dang_hoa_nguyen';
-export type EnemyId = keyof typeof raw.enemies | BorrowedBossId;
+export type EnemyId = keyof typeof raw.enemies;
 /** Boss không ra theo đợt mà do `BossSystem` thả, xem `STAGES`. */
-export type BossId = Extract<EnemyId, 'yeu_lang_vuong' | 'trieu_khoi' | 'cuu_u_yeu_vuong' | 'thanh_moc_giao_long' | 'tam_ma' | 'dang_le' | 'thon_hon_thu' | BorrowedBossId>;
+export type BossId = Extract<EnemyId, 'yeu_lang_vuong' | 'trieu_khoi' | 'cuu_u_yeu_vuong' | 'thanh_moc_giao_long' | 'tam_ma' | 'dang_le' | 'thon_hon_thu' | 'dang_hoa_nguyen'>;
 /** Quái ra theo đợt. Màn nào có con nào thì khai báo ở `enemies` trong `STAGES`. */
 export type MinionId = Exclude<EnemyId, BossId>;
 
@@ -378,6 +377,8 @@ interface SkyDevourShape {
   spacing: number;
   radius: number;
   fuse: number;
+  /** Có bàn tay khổng lồ rơi xuống từng ô. */
+  hands?: boolean;
 }
 
 /**
@@ -400,6 +401,38 @@ interface StoneSpikesShape {
   length: number;
   width: number;
   spread: number;
+  /** Trúng thì chậm chừng này giây. Đòn khai `art: 'chain'` vẽ bằng xích thay cho cọc đá. */
+  slows?: number;
+}
+
+/**
+ * Cửu U Chưởng: bàn tay khổng lồ đập xuống chỗ người chơi (vòng `radius`), sóng lan ra tới `waveRadius` với `waveSpeed` mỗi giây
+ * (lướt qua được, mất `waveDamage`), chỗ đập để lại hố làm chậm `slows` giây trong `poolTime` giây. Đập `slaps` lần, lần sau nhắm lại và rơi trong `gap` giây.
+ */
+interface GhostPalmShape {
+  kind: 'ghostPalm';
+  radius: number;
+  slaps: number;
+  gap: number;
+  waveRadius: number;
+  waveSpeed: number;
+  waveDamage: number;
+  poolTime: number;
+  slows: number;
+}
+
+/**
+ * Hồn Phiên quét: phất cờ qua nửa hình tròn bán kính `radius` phía người chơi, rồi `delay` giây sau quét nốt nửa kia.
+ * Mỗi nhát để lại `pools` vũng khói độc.
+ */
+interface BannerSweepShape {
+  kind: 'bannerSweep';
+  radius: number;
+  delay: number;
+  pools: number;
+  poolRadius: number;
+  poolTime: number;
+  poolDamage: number;
 }
 
 /**
@@ -584,7 +617,7 @@ interface SkyFallShape {
  * Đòn riêng của một loại quái: `pounce` lao thẳng theo làn, `slam` dậm đất quanh mình, `nova` bắn đạn toả tròn, `bolt` bắn
  * thẳng về phía người chơi, `barrage` cho nổ các vòng quanh người chơi, `blink` dịch chuyển rồi chém, `thunder` gọi thiên lôi, `mimic` tung chiêu của người chơi. `coil`, `tailSweep`, `dive`, `guardCrush`, `orbLink` và `skyFall` chỉ dành cho con có `isSerpent`.
  */
-export type EnemySpecial = SpecialBase & (PounceShape | SlamShape | NovaShape | BoltShape | BarrageShape | CoilShape | TailSweepShape | DiveShape | GuardCrushShape | OrbLinkShape | SkyFallShape | SevenStarShape | GreatSwordShape | BlinkShape | ThunderShape | MimicShape | BurstShape | PoolShape | BoneWhipShape | SoulFlagsShape | SoulDrainShape | SoulMawShape | SoulRingShape | BurrowShape | SoulHookShape | SkyDevourShape | SoulBeamShape | StoneSpikesShape | WorldMawShape | SoulBannerShape | TalismansShape | SwoopShape | SpikesShape);
+export type EnemySpecial = SpecialBase & (PounceShape | SlamShape | NovaShape | BoltShape | BarrageShape | CoilShape | TailSweepShape | DiveShape | GuardCrushShape | OrbLinkShape | SkyFallShape | SevenStarShape | GreatSwordShape | BlinkShape | ThunderShape | MimicShape | BurstShape | PoolShape | BoneWhipShape | SoulFlagsShape | SoulDrainShape | SoulMawShape | SoulRingShape | BurrowShape | SoulHookShape | SkyDevourShape | SoulBeamShape | StoneSpikesShape | GhostPalmShape | BannerSweepShape | WorldMawShape | SoulBannerShape | TalismansShape | SwoopShape | SpikesShape);
 export type SpecialKind = EnemySpecial['kind'];
 
 /** Tuyệt kỹ tối thượng: ngay sau tiếng gầm, tung liên tục các đòn đang có, chọn ngẫu nhiên và cho chồng lên nhau. */
@@ -802,7 +835,7 @@ export const SPECIAL = variants<EnemySpecial, 'kind'>('kind', {
   soulBeam: object<SpecialBase & SoulBeamShape>({
     ...base, kind: oneOf('soulBeam'), length: positive, width: positive, duration: positive, turnRate: positive, drain: positive,
   }),
-  stoneSpikes: object<SpecialBase & StoneSpikesShape>({ ...base, kind: oneOf('stoneSpikes'), rays: count, length: positive, width: positive, spread: positive }),
+  stoneSpikes: object<SpecialBase & StoneSpikesShape>({ ...base, kind: oneOf('stoneSpikes'), rays: count, length: positive, width: positive, spread: positive, slows: optional(positive) }),
   worldMaw: object<SpecialBase & WorldMawShape>({
     ...base, kind: oneOf('worldMaw'), radius: positive, pull: positive, duration: positive, rockInterval: positive, rockRadius: positive, rockDamage: positive,
   }),
@@ -810,7 +843,11 @@ export const SPECIAL = variants<EnemySpecial, 'kind'>('kind', {
     ...base, kind: oneOf('soulBanner'), arms: count, armSpeed: positive, ritual: positive, handInterval: positive, handRadius: positive, handDamage: positive,
     pillarCount: count, pillarHp: positive, fuse: positive, blastRatio: ratio, stun: positive,
   }),
-  skyDevour: object<SpecialBase & SkyDevourShape>({ ...base, kind: oneOf('skyDevour'), waves: count, spacing: positive, radius: positive, fuse: positive }),
+  skyDevour: object<SpecialBase & SkyDevourShape>({ ...base, kind: oneOf('skyDevour'), waves: count, spacing: positive, radius: positive, fuse: positive, hands: optional(flag) }),
+  ghostPalm: object<SpecialBase & GhostPalmShape>({
+    ...base, kind: oneOf('ghostPalm'), radius: positive, slaps: count, gap: positive, waveRadius: positive, waveSpeed: positive, waveDamage: positive, poolTime: positive, slows: positive,
+  }),
+  bannerSweep: object<SpecialBase & BannerSweepShape>({ ...base, kind: oneOf('bannerSweep'), radius: positive, delay: positive, pools: count, poolRadius: positive, poolTime: positive, poolDamage: positive }),
   skyFall: object<SpecialBase & SkyFallShape>({
     ...base, kind: oneOf('skyFall'), passes: count, fuse: positive, quicken: ratio, lock: positive, lastLock: positive, width: positive, speed: positive, lead: atLeastZero,
     trailWidth: positive, trailDamage: positive, trailGap: positive, crashRadius: positive, crashFuse: positive, rest: positive,
@@ -838,14 +875,7 @@ const ENEMY = object<EnemyDefinition>({
 /** Đọc từ `enemies.json`. Sai khuôn thì ném lỗi ngay khi nạp, nên engine không bao giờ thấy số liệu hỏng. */
 const LOADED: Readonly<Record<keyof typeof raw.enemies, EnemyDefinition>> = loadData('enemies.json', raw, 4, 'enemies', ENEMY);
 
-export const BORROWED_BOSSES: Readonly<Record<BorrowedBossId, keyof typeof raw.enemies>> = {
-  dang_hoa_nguyen: 'cuu_u_yeu_vuong',
-};
-
-export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = {
-  ...LOADED,
-  dang_hoa_nguyen: { ...LOADED.cuu_u_yeu_vuong, elements: ['dark', 'lightning'] },
-};
+export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = LOADED;
 
 export const ENEMY_IDS = Object.keys(ENEMIES) as EnemyId[];
 

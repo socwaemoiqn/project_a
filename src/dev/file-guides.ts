@@ -1458,6 +1458,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Cỡ từng hình: SIZE. Màu cầu hồn: ORB.', 'Số đo đòn: soulBanner trong enemies.json; chỗ cờ, xích, vòng an toàn: BANNER trong enemySpecials.ts.', 'Vẽ lại: scripts/blender/soul_banner.py.'],
     related: ['src/engine/systems/enemySpecials.ts', 'src/engine/systems/SoulRiteSystem.ts'],
   },
+  'src/engine/systems/ElderArt.ts': {
+    summary: 'Hình đòn của Đằng Hoá Nguyên: bàn tay khổng lồ (Cửu U Chưởng, Che Trời) và lá hồn phiên quét sát đất.',
+    tweaks: ['Số đo đòn: dang_hoa_nguyen trong enemies.json; độ cao và nhịp rơi của tay: HAND, nhịp quét: SWEEP trong enemySpecials.ts.', 'Đổi ảnh: chép vào raw_sprites/ rồi chạy node scripts/build-elder-art.mjs.'],
+    related: ['src/engine/systems/enemySpecials.ts', 'scripts/build-elder-art.mjs'],
+  },
   'src/engine/systems/SoulChainArt.ts': {
     summary: 'Hình xích hồn nối hai điểm, dùng cho trận cờ, xích câu hồn và xích sau lưng boss.',
     tweaks: ['Cỡ và khoảng cách mắt xích: LINK.'],
@@ -2322,9 +2327,13 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['scripts/build-action-sheet.mjs', 'scripts/build-pose-sheet.mjs'],
   },
   'scripts/build-pose-sheet.mjs': {
-    summary: 'Lệnh npm run sprites:poses: ghép ảnh dáng nền xanh lá của người cha, bầy sói (Yêu Lang, Huyết Lang Vương, Yêu Lang Vương) và Cửu U Yêu Vương thành bảng dáng webp.',
+    summary: 'Lệnh npm run sprites:poses: ghép ảnh dáng nền xanh lá của người cha, bầy sói (Yêu Lang, Huyết Lang Vương, Yêu Lang Vương), Cửu U Yêu Vương và Đằng Hoá Nguyên thành bảng dáng webp.',
     tweaks: ['Lấy ô nào, to bao nhiêu, thở mạnh hay nhẹ của từng con: RECIPES.', 'Màu lông Yêu Lang đậm hay nhạt: tham số tone của hàm wolf.', 'Nhịp vung tay lúc đi của Cửu U Yêu Vương: cuuUWalk.'],
     related: ['scripts/figure-art.mjs', 'src/data/enemySprites.ts', 'src/data/story.ts'],
+  },
+  'scripts/build-elder-art.mjs': {
+    summary: 'Tách nền xanh bàn tay và hồn phiên của Đằng Hoá Nguyên thành webp trong public/assets/effects/elder/.',
+    related: ['src/engine/systems/ElderArt.ts', 'scripts/browser.mjs'],
   },
   'scripts/build-story-art.mjs': {
     summary: 'Xử lý ảnh truyện: cảnh phim, chân dung, bảng dáng NPC, và hình đứng lớn của nhân vật (figure), thành webp trong public/assets/.',

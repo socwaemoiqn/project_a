@@ -7595,6 +7595,67 @@ test('ải 7 và 8 Chương 2: thôn cháy, hồn nô đầu đàn, Đằng Hoá
   assert.deepEqual(fight, { alive: true, share: 0.6, left: 119, early: 1, late: 2, result: 'VICTORY' });
 });
 
+test('boss Đằng Hoá Nguyên: chưởng để lại hố chậm, phiên quét hai nửa, xích làm chậm, vòng hồn, Che Trời và Vạn Hồn Thiên La', async (page) => {
+  await page.evaluate(() => { window.location.hash = '#thu/dang-hoa'; });
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.enemies.active.some((enemy) => enemy.id === 'dang_hoa_nguyen'));
+  const result = await look(page, () => {
+    const { player, combat, venomPools } = engine;
+    const boss = engine.enemies.active.find((enemy) => enemy.id === 'dang_hoa_nguyen');
+    player.isImmortal = true;
+    engine.skills.update = () => {};
+    const taken = [];
+    const hit = combat.hitPlayer.bind(combat);
+    combat.hitPlayer = (incoming) => { taken.push(incoming); return hit(incoming); };
+    // Ép boss tung đúng một đòn, người chơi đứng yên cách 4 đơn vị.
+    const cast = (kind) => {
+      boss.endSpecial();
+      for (let i = 0; i < 20; i++) window.drive(0.1);
+      taken.length = 0;
+      venomPools.reset();
+      const at = boss.specialList.findIndex((special) => special.kind === kind);
+      let started = false;
+      for (let i = 0; i < 600; i++) {
+        if (!started) {
+          boss.position.set(0, 0, 0);
+          player.position.set(4, 0, 0);
+          boss.specialIndex = at;
+          boss.specialCooldown = 0;
+        }
+        window.drive(0.05);
+        if (boss.special?.kind === kind && boss.specialPhase !== 'NONE') started = true;
+        else if (started) break;
+      }
+      return { started, hits: taken.length, slowed: taken.some((incoming) => incoming.slow > 0) };
+    };
+    const palm = cast('ghostPalm');
+    const pits = venomPools.mesh.count > 0;
+    const sweep = cast('bannerSweep');
+    const smoke = venomPools.mesh.count;
+    const chain = cast('stoneSpikes');
+    const ring = cast('soulRing');
+    combat.hitPlayer = hit;
+    return { palm: palm.started && palm.hits > 0, pits, sweep: sweep.started && sweep.hits > 0, smoke: smoke > 0, chain: chain.started && chain.slowed, ring: ring.started };
+  });
+  assert.deepEqual(result, { palm: true, pits: true, sweep: true, smoke: true, chain: true, ring: true });
+
+  for (const [hash, kind] of [['dang-hoa-2', 'skyDevour'], ['dang-hoa-3', 'soulBanner']]) {
+    await page.evaluate((hash) => { window.location.hash = '#thu/' + hash; }, hash);
+    await page.waitForTimeout(500);
+    const cast = await page.evaluate((kind) => {
+      const phase = kind === 'skyDevour' ? 1 : 2;
+      engine.player.isImmortal = true;
+      engine.skills.update = () => {};
+      for (let i = 0; i < 500; i++) {
+        window.drive(0.1);
+        const boss = engine.enemies.active.find((enemy) => enemy.id === 'dang_hoa_nguyen' && enemy.isAlive);
+        if (boss?.phaseIndex === phase && boss.special?.kind === kind && boss.specialPhase === 'ACTIVE') return true;
+      }
+      return false;
+    }, kind);
+    assert.equal(cast, true, kind);
+  }
+});
+
 test('quái con Chương 2: con nào cũng đánh trúng người đứng yên bằng đòn riêng, xiềng làm chậm, lưới giữ chân, đao quay về', async (page) => {
   await startStage(page, 'rung_thon');
   const result = await look(page, () => {

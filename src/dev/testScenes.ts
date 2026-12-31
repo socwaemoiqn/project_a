@@ -150,6 +150,18 @@ export const TEST_SCENES = {
     name: 'Thôn cháy: hồn nô đầu đàn', hint: 'Đi quanh thôn đang cháy. Hồn Nô Đầu Đàn phóng ba sợi xích làm chậm, rồi gọi hồn rơi xuống chỗ đứng. Phím T để làm lại.',
     setup: { ...BASE, stage: 'thon_chay', isStill: false, isEndless: false, groups: [{ id: 'hon_no_chua', count: 1 }, { id: 'hon_no', count: 8 }] },
   },
+  'dang-hoa': {
+    name: 'Đằng Hoá Nguyên: chưởng, phiên, xích, vòng hồn', hint: 'Cửu U Chưởng: chạy khỏi vòng đỏ rồi lướt qua sóng. Hồn Phiên: sang nửa bên kia. Xích hồn: đứng giữa hai tia. Vòng hồn: lách qua khe. Phím T để làm lại.',
+    setup: { ...BASE, stage: 'huyet_cuu', isStill: false, isEndless: false, groups: [{ id: 'dang_hoa_nguyen', count: 1 }] },
+  },
+  'dang-hoa-2': {
+    name: 'Đằng Hoá Nguyên: Che Trời', hint: 'Bàn tay khổng lồ đổ xuống theo ô bàn cờ, mỗi đợt đổi ô: thấy vòng đỏ thì bước sang ô trống.',
+    setup: { ...BASE, stage: 'huyet_cuu', isStill: false, isEndless: false, bossPhase: 1, groups: [{ id: 'dang_hoa_nguyen', count: 1 }] },
+  },
+  'dang-hoa-3': {
+    name: 'Đằng Hoá Nguyên: Vạn Hồn Thiên La', hint: 'Né xích quay và quỷ thủ, phá hết trụ hồn rồi đứng vào vòng xanh trước khi cờ nổ.',
+    setup: { ...BASE, stage: 'huyet_cuu', isStill: false, isEndless: false, bossPhase: 2, groups: [{ id: 'dang_hoa_nguyen', count: 1 }] },
+  },
   'thon-hon': {
     name: 'Thôn Hồn Thú: hút, vòng hồn, tia, cọc đá', hint: 'Hút: chạy ra khỏi vòng đỏ, rồi đi vòng tới khe của sóng chấn động. Vòng hồn: lách qua khe. Tia Phệ Hồn: chạy vòng, lướt hoặc giữ đỡ tới hết. Cọc đá: đứng giữa hai vạch đỏ. Phím T để làm lại.',
     setup: { ...BASE, stage: 'quyet_minh', isStill: false, isEndless: false, groups: [{ id: 'thon_hon_thu', count: 1 }, { id: 'yeu_lang', count: 6 }] },

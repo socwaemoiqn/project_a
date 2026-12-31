@@ -3,7 +3,7 @@
  * `enemyArt` tải ảnh, `enemyPose` chọn ô theo trạng thái. Bóng Tâm ma mượn ảnh nhân vật rồi nhuộm tối (`shade`, `rim`). Ảnh tạo bằng `npm run sprites:enemy` (bảng 4x4) hoặc `npm run sprites:poses` (ghép từ nhiều ảnh).
  */
 import type { EnemyLook } from './champions';
-import { BORROWED_BOSSES, type SpecialKind } from './enemies';
+import type { SpecialKind } from './enemies';
 
 /** Ba ô của một đòn: lúc lấy đà, lúc đang ra đòn, và một nhịp ngắn sau khi đòn xong (bỏ trống thì đi tiếp ngay). */
 export interface MovePoses {
@@ -218,6 +218,24 @@ const DRAWN_SPRITES: Readonly<Partial<Record<EnemyLook, EnemySprite>>> = {
     poses: { walk: [0, 1, 2, 3, 4, 5, 6, 7], stand: [8, 9, 10, 11], windup: 12, dash: 13, sweep: 14, cast: 15, devour: 16, roar: 17, stun: 18, fallen: 19 },
     glowing: [16, 17],
   },
+  // Lơ lửng, giơ tay gọi Cửu U Chưởng rồi ấn xuống, cầm phiên quét, bắt quyết, gầm, ôm mặt khi choáng, chỉ tay tung xích.
+  dang_hoa_nguyen: {
+    image: '/assets/enemies/dang_hoa_nguyen.webp',
+    columns: 4,
+    rows: 5,
+    size: 4.4,
+    pivotX: 0.5,
+    pivotY: 0.03,
+    sway: 0.2,
+    redGlow: 0.2,
+    poses: {
+      walk: [0, 1, 2, 3, 4, 5, 6, 7], stand: [8, 9, 10, 11], windup: 12, dash: 13, cast: 15, sweep: 14, roar: 16, stun: 17, fallen: 17,
+      moves: {
+        ghostPalm: { windup: 12, active: 13 }, bannerSweep: { windup: 14, active: 14 }, soulRing: { windup: 15, active: 15 },
+        stoneSpikes: { windup: 18, active: 18 }, skyDevour: { windup: 12, active: 12 }, soulBanner: { windup: 16, active: 19 },
+      },
+    },
+  },
   // Há miệng hút, ngóc đầu nhả hồn, chúi đầu đào xuống và chồm lên khi trồi khỏi đất.
   thon_hon_thu: {
     image: '/assets/enemies/thon_hon_thu.webp',
@@ -284,8 +302,6 @@ const DRAWN_SPRITES: Readonly<Partial<Record<EnemyLook, EnemySprite>>> = {
 };
 
 
-/** Boss mượn đòn (`BORROWED_BOSSES`) dùng chung ảnh với con gốc. */
 export const ENEMY_SPRITES: Readonly<Partial<Record<EnemyLook, EnemySprite>>> = {
   ...DRAWN_SPRITES,
-  ...Object.fromEntries(Object.entries(BORROWED_BOSSES).map(([id, base]) => [id, DRAWN_SPRITES[base]!])),
 };

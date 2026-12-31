@@ -632,7 +632,7 @@ const ART: Readonly<Record<EnemyId, EnemyArt>> = {
   oan_hoa: tinted(QUY_HOA, '#2f6aff', 0.65),
   cot_ma: tinted(THACH_MA, '#e8dcc0', 0.6),
   trieu_khoi: TRIEU_KHOI,
-  // Boss mượn đòn (`BORROWED_BOSSES`) mượn luôn hình.
+  // Hình khối dự phòng khi thiếu ảnh vẽ.
   dang_le: TRIEU_KHOI,
   thon_hon_thu: CUU_U_YEU_VUONG,
   dang_hoa_nguyen: CUU_U_YEU_VUONG,

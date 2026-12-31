@@ -1,5 +1,5 @@
 /**
- * @file Cách chạy của từng kiểu đòn riêng: vồ, dậm, toả đạn, bắn thẳng, Huyết Trận, dịch chuyển chém, Thất Tinh Kiếm Trận, Cự Kiếm, gọi lôi kiếp, roi xương, cắm cờ hồn, hút hồn, há miệng hút, vòng hồn, lặn đất, xích câu hồn, trời đổ, tia phệ hồn, cọc đá, miệng khổng lồ, Vạn Hồn Phiên; chiêu Tâm ma mượn ở mimicSpecials.ts; sáu đòn của rồng nằm ở serpentSpecials.ts. Mỗi kiểu lo vùng cảnh báo, lúc tung đòn và tư thế.
+ * @file Cách chạy của từng kiểu đòn riêng: vồ, dậm, toả đạn, bắn thẳng, Huyết Trận, dịch chuyển chém, Thất Tinh Kiếm Trận, Cự Kiếm, gọi lôi kiếp, roi xương, cắm cờ hồn, hút hồn, há miệng hút, vòng hồn, lặn đất, xích câu hồn, trời đổ, tia phệ hồn, cọc đá, miệng khổng lồ, Vạn Hồn Phiên, Cửu U Chưởng, Hồn Phiên quét; chiêu Tâm ma mượn ở mimicSpecials.ts; sáu đòn của rồng nằm ở serpentSpecials.ts. Mỗi kiểu lo vùng cảnh báo, lúc tung đòn và tư thế.
  * Vồ liền (`repeat`), tự nổ (`burst`) và vũng độc (`pool`, `VenomPools`) cũng ở đây.
  * Đòn khai `art` thì thêm hình riêng qua `MoveEffects`: mưa lửa, lá bùa, xoay chuỳ, đá văng, mũi tên giương sẵn.
  * `EnemyAttackSystem` gọi tới; số liệu ở `specials` trong enemies.json. Kiểu đòn mới thì thêm một behavior ở đây.
@@ -15,6 +15,7 @@ import type { ObjectPool } from '../core/ObjectPool';
 import type { ArenaBuilder } from '../sandbox/ArenaBuilder';
 import type { BoneWhipArt } from './BoneWhipArt';
 import type { DevourArt } from './DevourArt';
+import type { ElderArt } from './ElderArt';
 import type { SoulBannerArt } from './SoulBannerArt';
 import type { SoulChainArt } from './SoulChainArt';
 import type { SoulRiteSystem } from './SoulRiteSystem';
@@ -56,6 +57,8 @@ export interface SpecialContext {
   devour: DevourArt;
   /** Hình cờ, quỷ thủ và trụ của Vạn Hồn Phiên. */
   banner: SoulBannerArt;
+  /** Bàn tay khổng lồ và hồn phiên quét của Đằng Hoá Nguyên. */
+  elder: ElderArt;
   /** Rung màn hình ngoài lúc tung đòn (gầm, tia đang bắn). */
   onQuake(amount: number): void;
   /** Cờ hồn và hồn nô của `soulFlags`, `soulDrain`. */
@@ -910,6 +913,163 @@ const soulHook: SpecialBehavior<SpecialOf<'soulHook'>> = {
   },
 };
 
+/** Bàn tay khổng lồ: rơi từ độ cao này trong chừng này giây, rộng gấp chừng này bán kính vòng, nằm lại thêm chừng này giây. */
+const HAND = { height: 8, fall: 0.45, size: 2.5, stay: 0.4 } as const;
+/** Sóng của Cửu U Chưởng: vành dày chừng này về mỗi phía, vẽ bằng chừng này đốm. */
+const WAVE = { band: 0.4, dots: 28 } as const;
+const GHOST = 0xa45cff;
+
+/** Đập chỗ đang ngắm (`enemy.aimSpot`). Trả về true nếu đòn bị ngắt. */
+function palmSlam(attack: EnemyAttack, special: SpecialOf<'ghostPalm'>, { player, combat, vfx, pools, onStrike }: SpecialContext): boolean {
+  const { enemy } = attack;
+  const { aimSpotX: x, aimSpotZ: z } = enemy;
+  onStrike(special);
+  vfx.groundSlam(x, z, special.radius, GHOST);
+  vfx.mistRing(x, z, special.radius, 20);
+  pools.cast(x, z, special.radius * 0.7, special.poolTime, 3 * enemy.damageScale, special.slows);
+  attack.since = enemy.specialTime;
+  attack.lockedAt = -1;
+  attack.volleys++;
+  attack.hasHit = false;
+  const dx = player.position.x - x;
+  const dz = player.position.z - z;
+  if (Math.hypot(dx, dz) <= special.radius + player.preset.radius * 0.5) {
+    combat.hitPlayer({ damage: special.damage * enemy.damageScale, knockback: special.knockback, directionX: dx || 0.01, directionZ: dz });
+  }
+  return enemy.specialPhase === 'NONE';
+}
+
+/** Cửu U Chưởng. `attack.since` là giờ đập gần nhất, `attack.lockedAt` là giờ đập kế tiếp (-1 là chưa nhắm), `attack.volleys` là số lần đã đập. */
+const ghostPalm: SpecialBehavior<SpecialOf<'ghostPalm'>> = {
+  warn(attack, { radius }) {
+    attack.warnCircle(attack.enemy.aimSpotX, attack.enemy.aimSpotZ, radius);
+  },
+  prepare({ enemy }, { windup, radius }, { elder }) {
+    const left = windup - enemy.specialTime;
+    if (left < HAND.fall) elder.hand(enemy.aimSpotX, enemy.aimSpotZ, radius * HAND.size, HAND.height * Math.max(0, left) / HAND.fall, Math.atan2(enemy.aimZ, enemy.aimX));
+  },
+  strike(attack, special, context) {
+    attack.enemy.launch();
+    return palmSlam(attack, special, context);
+  },
+  advance(attack, special, context) {
+    const { player, combat, vfx, elder } = context;
+    const { radius, slaps, gap, waveRadius, waveSpeed, waveDamage, knockback } = special;
+    const { enemy, warnings } = attack;
+    const time = enemy.specialTime;
+    const { aimSpotX: x, aimSpotZ: z } = enemy;
+    const yaw = Math.atan2(enemy.aimZ, enemy.aimX);
+    if (attack.lockedAt >= 0) {
+      const left = attack.lockedAt - time;
+      warnings[0]?.setProgress(1 - left / gap);
+      if (left < HAND.fall) elder.hand(x, z, radius * HAND.size, HAND.height * Math.max(0, left) / HAND.fall, yaw);
+      if (left > 0) return false;
+      warnings[0]?.hide();
+      return palmSlam(attack, special, context);
+    }
+    if (time - attack.since < HAND.stay) elder.hand(x, z, radius * HAND.size, 0, yaw);
+    const wave = radius + (time - attack.since) * waveSpeed;
+    if (wave < waveRadius) {
+      for (let i = 0; i < WAVE.dots; i++) {
+        const angle = (i / WAVE.dots) * Math.PI * 2;
+        vfx.trail(x + Math.cos(angle) * wave, 0.25, z + Math.sin(angle) * wave, GHOST);
+      }
+      const dx = player.position.x - x;
+      const dz = player.position.z - z;
+      if (!attack.hasHit && !player.isDashing && Math.abs(Math.hypot(dx, dz) - wave) <= WAVE.band) {
+        attack.hasHit = true;
+        combat.hitPlayer({ damage: waveDamage * enemy.damageScale, knockback: knockback * 0.5, directionX: dx || 0.01, directionZ: dz });
+        if (enemy.specialPhase === 'NONE') return true;
+      }
+      return false;
+    }
+    if (attack.volleys < slaps) {
+      enemy.aimSpotX = player.position.x;
+      enemy.aimSpotZ = player.position.z;
+      attack.lockedAt = time + gap;
+      if (warnings[0]) warnings[0].showCircle(enemy.aimSpotX, enemy.aimSpotZ, radius);
+      else attack.warnCircle(enemy.aimSpotX, enemy.aimSpotZ, radius);
+      return false;
+    }
+    enemy.endSpecial();
+    return true;
+  },
+  pose(enemy, _, t) {
+    if (enemy.specialPhase === 'WINDUP') crouch(enemy, t);
+  },
+};
+
+/** Một nhát quét mất chừng này giây; cờ treo cao chừng này. */
+const SWEEP = { time: 0.35, height: 1.1 } as const;
+
+/** Hồn Phiên quét. `attack.since` là hướng giữa nửa đầu, `attack.lockedAt` là giờ nhát đang quét bắt đầu, `attack.volleys` là số nhát đã xong. */
+const bannerSweep: SpecialBehavior<SpecialOf<'bannerSweep'>> = {
+  warn(attack, { radius }) {
+    const { enemy } = attack;
+    attack.since = Math.atan2(enemy.aimZ, enemy.aimX);
+    attack.warnSector(enemy.position.x, enemy.position.z, radius, 0, attack.since, Math.PI / 2);
+  },
+  prepare(attack, { radius, windup }, { elder }) {
+    const { enemy } = attack;
+    const rise = Math.min(1, enemy.specialTime / windup * 2);
+    elder.banner(enemy.position.x, SWEEP.height + (1 - rise) * 3, enemy.position.z, attack.since - Math.PI / 2, radius);
+  },
+  strike(attack, special, { onStrike }) {
+    onStrike(special);
+    attack.enemy.launch();
+    attack.lockedAt = 0;
+    return false;
+  },
+  advance(attack, special, { player, combat, vfx, elder, pools, onStrike, onQuake, dt }) {
+    const { radius, delay, poolRadius, poolTime, poolDamage, damage, knockback } = special;
+    const { enemy, warnings } = attack;
+    const { x, z } = enemy.position;
+    const time = enemy.specialTime;
+    const start = attack.since - Math.PI / 2 + attack.volleys * Math.PI;
+    const waited = time - attack.lockedAt;
+    if (waited < 0) {
+      // Đang báo nhát thứ hai.
+      warnings[0]?.setProgress(1 + waited / delay);
+      elder.banner(x, SWEEP.height, z, start, radius);
+      return false;
+    }
+    warnings[0]?.hide();
+    const swung = Math.min(1, waited / SWEEP.time) * Math.PI;
+    const before = Math.max(0, waited - dt) / SWEEP.time * Math.PI;
+    elder.banner(x, SWEEP.height, z, start + swung, radius);
+    for (let i = 1; i <= 4; i++) vfx.trail(x + Math.cos(start + swung) * radius * i / 4, 0.5, z + Math.sin(start + swung) * radius * i / 4, GHOST);
+    const dx = player.position.x - x;
+    const dz = player.position.z - z;
+    const turn = Math.PI * 2;
+    const at = ((Math.atan2(dz, dx) - start) % turn + turn) % turn;
+    if (!player.isDashing && at >= before && at <= swung && Math.hypot(dx, dz) <= radius + player.preset.radius * 0.5) {
+      combat.hitPlayer({ damage: damage * enemy.damageScale, knockback, directionX: dx || 0.01, directionZ: dz });
+      if (enemy.specialPhase === 'NONE') return true;
+    }
+    if (waited < SWEEP.time) return false;
+    onQuake(0.3);
+    for (let i = 0; i < special.pools; i++) {
+      const angle = start + ((i + 0.5) / special.pools) * Math.PI;
+      pools.cast(x + Math.cos(angle) * radius * 0.65, z + Math.sin(angle) * radius * 0.65, poolRadius, poolTime, poolDamage * enemy.damageScale);
+    }
+    attack.volleys++;
+    if (attack.volleys >= 2) {
+      enemy.endSpecial();
+      return true;
+    }
+    onStrike(special);
+    attack.lockedAt = time + delay;
+    const next = attack.since + Math.PI;
+    if (warnings[0]) warnings[0].hide();
+    attack.warnSector(x, z, radius, 0, next, Math.PI / 2);
+    return false;
+  },
+  pose(enemy, _, t) {
+    if (enemy.specialPhase === 'WINDUP') enemy.roll -= 0.14 * Math.min(1, t * 2);
+    else enemy.roll += 0.18;
+  },
+};
+
 /** Trời đổ xuống từng mảng ô bàn cờ, đợt sau đổi ô. `attack.since` là mốc giờ bắt đầu đợt đang báo. */
 const skyDevour: SpecialBehavior<SpecialOf<'skyDevour'>> = {
   warn() {},
@@ -917,7 +1077,7 @@ const skyDevour: SpecialBehavior<SpecialOf<'skyDevour'>> = {
     enemy.launch();
     return false;
   },
-  advance(attack, special, { player, arena, combat, vfx, onStrike }) {
+  advance(attack, special, { player, arena, combat, vfx, onStrike, elder }) {
     const { enemy, warnings } = attack;
     const { waves, spacing, radius, fuse, damage, knockback } = special;
     const cells = Math.max(3, Math.floor((arena.halfSize * 2) / spacing));
@@ -940,6 +1100,22 @@ const skyDevour: SpecialBehavior<SpecialOf<'skyDevour'>> = {
       for (let i = used; i < warnings.length; i++) warnings[i].hide();
     }
     for (const warning of warnings) warning.setProgress(time / fuse);
+    if (special.hands && time > fuse - HAND.fall) {
+      const height = HAND.height * (fuse - time) / HAND.fall;
+      for (let i = 0; i < cells; i++) {
+        for (let j = 0; j < cells; j++) {
+          if ((i + j) % 2 === parity) elder.hand(origin + i * spacing, origin + j * spacing, radius * HAND.size, height, Math.PI / 2);
+        }
+      }
+    }
+    // Bàn tay của đợt vừa đập còn nằm lại một chút.
+    if (special.hands && attack.volleys > 0 && time < HAND.stay) {
+      for (let i = 0; i < cells; i++) {
+        for (let j = 0; j < cells; j++) {
+          if ((i + j) % 2 !== parity) elder.hand(origin + i * spacing, origin + j * spacing, radius * HAND.size, 0, Math.PI / 2);
+        }
+      }
+    }
     if (time < fuse) return false;
     onStrike(special);
     let caught = false;
@@ -1081,7 +1257,7 @@ const stoneSpikes: SpecialBehavior<SpecialOf<'stoneSpikes'>> = {
     enemy.launch();
     return false;
   },
-  advance(attack, { rays, length, width, spread, damage, knockback }, { player, combat, devour }) {
+  advance(attack, { rays, length, width, spread, damage, knockback, slows, art }, { player, combat, devour, chains }) {
     const { enemy } = attack;
     const { x, z } = enemy.position;
     const time = enemy.specialTime;
@@ -1092,7 +1268,11 @@ const stoneSpikes: SpecialBehavior<SpecialOf<'stoneSpikes'>> = {
       const angle = attack.since + (i / rays) * Math.PI * 2;
       const dirX = Math.cos(angle);
       const dirZ = Math.sin(angle);
-      for (let d = enemy.radius + 0.5; d <= reach; d += SPIKES.gap) {
+      const isChain = art === 'chain';
+      if (isChain && reach > enemy.radius && sink > 0) {
+        chains.show(x + dirX * enemy.radius, 1.4, z + dirZ * enemy.radius, x + dirX * reach, 0.4, z + dirZ * reach, 0.3 * sink);
+      }
+      for (let d = enemy.radius + 0.5; !isChain && d <= reach; d += SPIKES.gap) {
         const born = (d / length) * spread;
         devour.spike(x + dirX * d, z + dirZ * d, Math.min(1, (time - born) / SPIKES.rise) * sink * (0.8 + (d / length) * 0.3));
       }
@@ -1101,7 +1281,7 @@ const stoneSpikes: SpecialBehavior<SpecialOf<'stoneSpikes'>> = {
       const along = dx * dirX + dz * dirZ;
       if (!attack.hasHit && time <= spread + SPIKES.rise && along > 0 && along <= reach + body && Math.abs(dz * dirX - dx * dirZ) <= width / 2 + body) {
         attack.hasHit = true;
-        combat.hitPlayer({ damage: damage * enemy.damageScale, knockback, directionX: dx, directionZ: dz });
+        combat.hitPlayer({ damage: damage * enemy.damageScale, knockback, directionX: dx, directionZ: dz, slow: slows });
         if (enemy.specialPhase === 'NONE') return true;
       }
     }
@@ -1821,7 +2001,7 @@ const clampTo = (limit: number, value: number): number => Math.min(limit, Math.m
 
 /** Kiểu đòn mới cần một mục ở đây, thiếu thì TypeScript báo lỗi. */
 const BEHAVIORS: { readonly [K in SpecialKind]: SpecialBehavior<SpecialOf<K>> } = {
-  pounce, slam, burst, pool, nova, bolt, barrage, coil, tailSweep, dive, guardCrush, orbLink, skyFall, blink, sevenStar, greatSword, thunder, mimic, boneWhip, soulFlags, soulDrain, soulMaw, soulRing, burrow, soulHook, skyDevour, soulBeam, stoneSpikes, worldMaw, soulBanner, talismans, swoop, spikes,
+  pounce, slam, burst, pool, nova, bolt, barrage, coil, tailSweep, dive, guardCrush, orbLink, skyFall, blink, sevenStar, greatSword, thunder, mimic, boneWhip, soulFlags, soulDrain, soulMaw, soulRing, burrow, soulHook, skyDevour, soulBeam, stoneSpikes, worldMaw, soulBanner, ghostPalm, bannerSweep, talismans, swoop, spikes,
 };
 
 export const behaviorOf = (special: EnemySpecial): SpecialBehavior => BEHAVIORS[special.kind] as SpecialBehavior;

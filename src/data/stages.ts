@@ -156,7 +156,7 @@ export const STAGES: Readonly<Record<StageId, StageDefinition>> = {
     hasUpgradedMoves: true, durationMinutes: 8, advisedPower: 1900, maxLevel: 25, power: 1.86, budget: 0.85, boss: 'thanh_moc_giao_long', bossHp: 0.36, firstClear: 3850,
     champions: [{ at: 0.35, id: 'chu_vuong' }, { at: 0.7, id: 'hon_vuong' }],
   },
-  // Chương 2. Đang mượn sân của Chương 1, quái con riêng; boss mới mượn đòn (`BORROWED_BOSSES`).
+  // Chương 2. Đang mượn sân của Chương 1, quái con riêng; Đằng Hoá Nguyên có bộ đòn riêng.
   ha_son: {
     ...chapterTwo(0), ...SHORT_PLAN, difficulty: 3, arena: 'rung_thon', enemies: ['tan_tu_cuop', 'huyet_lang', 'no_thu'],
     champions: [], finale: 'chap_phap', firstClear: 3000, dodge: 0.05, resist: { metal: 0.2 }, weak: ['fire'],

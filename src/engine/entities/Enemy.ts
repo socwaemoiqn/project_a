@@ -822,6 +822,8 @@ function hasten(special: EnemySpecial, { tempo, flight }: EnemyPhase): EnemySpec
     case 'skyDevour':
     case 'soulBeam':
     case 'stoneSpikes':
+    case 'ghostPalm':
+    case 'bannerSweep':
     case 'worldMaw':
     case 'soulBanner':
     case 'talismans':

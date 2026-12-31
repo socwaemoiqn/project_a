@@ -200,6 +200,11 @@ export class TestRoom {
   private advancePhase(enemy: Enemy, target: number): void {
     const next = enemy.isBoss && enemy.phaseIndex < target ? enemy.definition.phases?.[enemy.phaseIndex] : undefined;
     if (!next) return;
+    // Boss không hạ được thì trừ máu không tới ngưỡng, nên đẩy thẳng sang giai đoạn kế.
+    if (enemy.damageShare < 1) {
+      if (!enemy.isDropping && !enemy.isRoaring) enemy.advancePhase();
+      return;
+    }
     // Trừ dư một chút cho chắc chạm ngưỡng; máu tự dừng đúng ngưỡng.
     enemy.receiveHit({ damage: enemy.currentHp - enemy.maxHp * next.hpRatio + 1, knockback: 0, directionX: 1, directionZ: 0 });
   }

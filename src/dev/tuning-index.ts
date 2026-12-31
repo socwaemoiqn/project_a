@@ -181,7 +181,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Chương 2', goal: 'Trận trụ đủ giờ: boss mất bao nhiêu máu, khi nào sang giai đoạn', file: STAGE_DATA, symbols: ['SURVIVAL'], note: 'Số giây phải trụ là surviveSeconds của ải trong STAGES. Chưa đo.' },
   { group: 'Chương 2', goal: 'Lửa và khói đen của thôn cháy', file: 'src/data/environment.ts', symbols: ['FIRE'], note: 'Cháy ở đâu: fires trong ARENAS.' },
   { group: 'Chương 2', goal: 'Kháng, điểm yếu, né tránh và độ mạnh từng ải', file: STAGE_DATA, symbols: ['STAGES', 'WEAK_DAMAGE'], note: 'resist, weak, dodge và chapterTwo trong stages.ts. Chưa đo.' },
-  { group: 'Chương 2', goal: 'Boss Chương 2 đang mượn đòn của ai', file: ENEMY_DATA, symbols: ['BORROWED_BOSSES'] },
+  { group: 'Chương 2', goal: 'Đòn của Đằng Hoá Nguyên', file: 'src/data/stages.ts', symbols: ['SURVIVAL'], note: 'Mốc giờ hai tuyệt kỹ và máu tối thiểu. Đòn: dang_hoa_nguyen trong enemies.json.' },
   { group: 'Chương 2', goal: 'Mỗi bậc Trúc Cơ cộng gì, giá bao nhiêu', file: 'src/data/foundation.ts', symbols: ['FOUNDATION_TRAINING', 'foundationPhase'] },
   { group: 'Chương 2', goal: 'Trang bị bậc Trúc Cơ mạnh hơn bao nhiêu, bốc thêm chỉ số gì', file: 'src/data/gear.ts', symbols: ['GEAR_REALM', 'REALM_STATS', 'slotStats', 'canWear'], note: 'canWear: món Trúc Cơ phải đột phá rồi mới mặc được.' },
   { group: 'Chương 2', goal: 'Đánh lại Chương 1 còn bao nhiêu Linh Thạch và đồ', file: 'src/data/economy.ts', symbols: ['SUPPRESSION'] },

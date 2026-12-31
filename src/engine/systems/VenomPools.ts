@@ -31,25 +31,31 @@ interface Pool {
   /** Đã đọng bao lâu, và đọng tất cả bao lâu. Hết giờ hoặc chưa dùng thì `time >= duration`. */
   time: number;
   duration: number;
+  /** Có thì đây là hố làm chậm chừng này giây, không gây độc. */
+  slows: number;
 }
+
+/** Màu hố hồn làm chậm. */
+const SLOW_COLOR = 0x6a2fb8;
 
 export class VenomPools implements GameSystem {
   /** Còn bao lâu vũng mới trúng tiếp. Cú bị đỡ không cho bất tử, nên thiếu nhịp này thì đỡ trong vũng là vỡ trận ngay. */
   private wait = 0;
   private readonly discs = new GroundDiscs('venom-pools', VENOM_POOL.max, POOL, false, 0.012);
   readonly mesh = this.discs.mesh;
-  private readonly pools: readonly Pool[] = Array.from({ length: VENOM_POOL.max }, () => ({ x: 0, z: 0, radius: 0, damage: 0, time: 0, duration: 0 }));
+  private readonly pools: readonly Pool[] = Array.from({ length: VENOM_POOL.max }, () => ({ x: 0, z: 0, radius: 0, damage: 0, time: 0, duration: 0, slows: 0 }));
 
   constructor(private readonly context: { player: CharacterController; combat: CombatSystem }) {}
 
   /** Thả một vũng. Đã đủ số vũng thì vũng cũ nhất nhường chỗ. */
-  cast(x: number, z: number, radius: number, duration: number, damage: number): void {
+  cast(x: number, z: number, radius: number, duration: number, damage: number, slows = 0): void {
     let pool = this.pools[0];
     for (const other of this.pools) if (other.duration - other.time < pool.duration - pool.time) pool = other;
     pool.x = x;
     pool.z = z;
     pool.radius = radius;
     pool.damage = damage;
+    pool.slows = slows;
     pool.time = 0;
     pool.duration = duration;
   }
@@ -70,11 +76,11 @@ export class VenomPools implements GameSystem {
       pool.time += dt;
       const { x, z, radius, time, duration } = pool;
       const alpha = Math.max(0, Math.min(1, time / FADE.in, (duration - time) / FADE.out));
-      this.discs.add(x, z, radius, COLOR, alpha, i * 2.3);
+      this.discs.add(x, z, radius, pool.slows ? SLOW_COLOR : COLOR, alpha, i * 2.3);
       const dx = player.position.x - x;
       // Đứng yên trong vũng thì trúng lại theo nhịp `hitGrace`, các vũng chồng nhau dùng chung nhịp.
       if (this.wait === 0 && time < duration && Math.hypot(dx, player.position.z - z) <= radius) {
-        const result = combat.hitPlayer({ damage: pool.damage, knockback: 0, directionX: dx || 0.01, directionZ: player.position.z - z, poisons: true, isUnblockable: true });
+        const result = combat.hitPlayer({ damage: pool.damage, knockback: 0, directionX: dx || 0.01, directionZ: player.position.z - z, poisons: !pool.slows, slow: pool.slows || undefined, isUnblockable: true });
         if (result !== 'IGNORED') this.wait = HORDE_COMBAT.hitGrace;
       }
     }
