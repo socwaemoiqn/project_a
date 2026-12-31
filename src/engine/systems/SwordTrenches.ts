@@ -1,6 +1,7 @@
 /**
  * @file Khe lửa tím Cự Kiếm để lại trên sàn (đòn `greatSword`, boss Triệu Khôi): vẽ khe và làm đau người đứng trong đó theo nhịp.
  * `greatSword` trong enemySpecials.ts tạo khe; dài, rộng, lâu và sát thương ghi ở đòn đó trong enemies.json.
+ * Vệt máu cháy của Huyết Lang (đòn `pounce` có `scorch`) cũng ở đây, màu đỏ và có chỗ riêng.
  */
 import * as THREE from 'three';
 import type { CharacterController } from '../character/CharacterController';
@@ -13,6 +14,17 @@ const COUNT = 6;
 const HIT_GAP = 0.6;
 /** Tắt dần trong chừng này giây cuối. */
 const FADE = 0.6;
+
+interface TrenchPaint {
+  edge: string;
+  core: string;
+  line: string;
+  shadow: string;
+}
+
+/** Khe tím của Cự Kiếm, và vệt máu cháy của Huyết Lang. */
+const VIOLET: TrenchPaint = { edge: 'rgba(110,30,200,0)', core: 'rgba(150,60,240,0.75)', line: '#f0d8ff', shadow: '#b050ff' };
+const BLOOD: TrenchPaint = { edge: 'rgba(150,0,30,0)', core: 'rgba(215,25,45,0.75)', line: '#ffd2b0', shadow: '#ff3030' };
 
 interface Trench {
   mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
@@ -35,8 +47,10 @@ export class SwordTrenches implements GameSystem {
 
   constructor(private readonly player: CharacterController, private readonly combat: CombatSystem) {
     const geometry = new THREE.PlaneGeometry(1, 1).translate(0.5, 0, 0).rotateX(-Math.PI / 2);
-    const map = paintTrench();
-    this.trenches = Array.from({ length: COUNT }, () => {
+    const violet = paintTrench(VIOLET);
+    const blood = paintTrench(BLOOD);
+    this.trenches = Array.from({ length: COUNT * 2 }, (_, i) => {
+      const map = i < COUNT ? violet : blood;
       const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
         map, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
       }));
@@ -49,8 +63,8 @@ export class SwordTrenches implements GameSystem {
   }
 
   /** Một khe thẳng từ (x, z) theo hướng đơn vị (dx, dz). */
-  add(x: number, z: number, dx: number, dz: number, length: number, width: number, seconds: number, damage: number): void {
-    const trench = this.trenches[this.next];
+  add(x: number, z: number, dx: number, dz: number, length: number, width: number, seconds: number, damage: number, isBlood = false): void {
+    const trench = this.trenches[(isBlood ? COUNT : 0) + this.next];
     this.next = (this.next + 1) % COUNT;
     Object.assign(trench, { x, z, dx, dz, length, width, damage, left: seconds });
     trench.mesh.position.set(x, 0.018, z);
@@ -89,21 +103,21 @@ export class SwordTrenches implements GameSystem {
 }
 
 /** Khe nứt: lõi trắng tím, viền tím loang ra, mép lởm chởm. */
-function paintTrench(): THREE.CanvasTexture {
+function paintTrench({ edge, core, line, shadow }: TrenchPaint): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
   canvas.height = 64;
   const ctx = canvas.getContext('2d');
   if (ctx) {
     const glow = ctx.createLinearGradient(0, 0, 0, 64);
-    glow.addColorStop(0, 'rgba(110,30,200,0)');
-    glow.addColorStop(0.5, 'rgba(150,60,240,0.75)');
-    glow.addColorStop(1, 'rgba(110,30,200,0)');
+    glow.addColorStop(0, edge);
+    glow.addColorStop(0.5, core);
+    glow.addColorStop(1, edge);
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, 256, 64);
-    ctx.strokeStyle = '#f0d8ff';
+    ctx.strokeStyle = line;
     ctx.lineWidth = 5;
-    ctx.shadowColor = '#b050ff';
+    ctx.shadowColor = shadow;
     ctx.shadowBlur = 12;
     ctx.beginPath();
     ctx.moveTo(0, 32);

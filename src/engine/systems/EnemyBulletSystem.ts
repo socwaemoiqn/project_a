@@ -36,6 +36,8 @@ const COLOR = 0xff2d3f;
 const VISUAL_SCALE = 1.35;
 /** Đạn phồng xẹp theo nhịp này, radian mỗi giây. */
 const PULSE = 14;
+/** Đao, lưới, chuỳ xoay chừng này radian mỗi giây khi bay. */
+const SPIN_RATE = 14;
 /** Cỡ phi kiếm so với bán kính va chạm. */
 const SWORD_SCALE = 3.6;
 
@@ -54,6 +56,13 @@ const BULLET = [
 ];
 const BULLET_COLORS = { o: '#4a0614', r: '#b00f2b', l: '#ff4a4a', w: '#ffd9b8' };
 /** Đạn đã phản lại: cùng hình, màu xám trắng để nhuộm theo màu khiên của người chơi. */
+/** Một mắt xích, và khoảng cách giữa hai mắt trên sợi xiềng. */
+const LINK = ['.oooo.', 'oi..io', 'oi..io', '.oooo.'];
+const LINK_COLORS = { o: '#232b36', i: '#9fb3c6' };
+const LINK_GAP = 0.34;
+const MAX_LINKS = 256;
+/** Lượt về của đạn `returns` bay được xa gấp chừng này lần lượt đi, để đuổi kịp con đã ném. */
+const RETURN_REACH = 1.5;
 const REFLECTED_COLORS = { o: '#6a6a6a', r: '#b4b4b4', l: '#e6e6e6', w: '#ffffff' };
 
 const BULLET_ART_IDS = Object.keys(BULLET_ART) as BulletArtId[];
@@ -68,6 +77,15 @@ class EnemyBullet extends Projectile {
   holdsMajor = false;
   /** Trúng thì người chơi dính độc. */
   poisons = false;
+  /** Trúng thì đi chậm, hoặc bị giữ chân, chừng này giây. */
+  slow = 0;
+  root = 0;
+  /** Còn phải quay về sau khi hết tầm. */
+  returns = false;
+  /** Quãng bay lượt đi, để tính lượt về. */
+  reach = 0;
+  /** Có xích nối về con đã bắn. */
+  tether = false;
   /** Vẽ thành phi kiếm thay cho viên đạn. */
   isSword = false;
   /** Hình riêng, null là huyết đạn chung. */
@@ -95,13 +113,15 @@ export class EnemyBulletSystem implements GameSystem {
     return [id, new SpriteBatch(`enemyBullets-${id}`, paintPixels(rows, palette), width, height, MAX_BULLETS)];
   })) as Readonly<Record<BulletArtId, SpriteBatch>>;
   private readonly turn = new THREE.Quaternion();
+  private readonly links = new SpriteBatch('enemyChains', paintPixels(LINK, LINK_COLORS), 0.34, 0.24, MAX_LINKS);
+  private readonly link = new THREE.Vector3();
   private readonly probe = new THREE.Vector3();
   /** Dùng lại cho mọi loạt đạn. */
   private readonly shot: Shot = { speed: 0, range: 0, radius: 0, knockback: 0, hits: 1 };
   private clock = 0;
 
   constructor(private readonly context: BulletContext) {
-    this.mesh.add(this.batch.mesh, this.reflectedBatch.mesh, this.swords.mesh, this.reflectedSwords.mesh, ...BULLET_ART_IDS.map((id) => this.artBatches[id].mesh));
+    this.mesh.add(this.batch.mesh, this.reflectedBatch.mesh, this.swords.mesh, this.reflectedSwords.mesh, this.links.mesh, ...BULLET_ART_IDS.map((id) => this.artBatches[id].mesh));
   }
 
   /**
@@ -153,6 +173,11 @@ export class EnemyBulletSystem implements GameSystem {
     bullet.isWide = isWide;
     bullet.holdsMajor = isWide && owner?.definition.rank !== 'minion';
     bullet.poisons = shape.kind === 'bolt' && shape.poisons === true;
+    bullet.slow = (shape.kind === 'bolt' && shape.slows) || 0;
+    bullet.root = (shape.kind === 'bolt' && shape.roots) || 0;
+    bullet.returns = shape.kind === 'bolt' && shape.returns === true;
+    bullet.tether = shape.kind === 'bolt' && shape.tether === true;
+    bullet.reach = shape.range;
     bullet.isSword = shape.art === 'sword';
     bullet.isReflected = false;
     bullet.art = BULLET_ART_IDS.find((id) => id === shape.art) ?? null;
@@ -166,6 +191,7 @@ export class EnemyBulletSystem implements GameSystem {
     this.reflectedBatch.clear();
     this.swords.clear();
     this.reflectedSwords.clear();
+    this.links.clear();
     for (const id of BULLET_ART_IDS) this.artBatches[id].clear();
   }
 
@@ -176,6 +202,7 @@ export class EnemyBulletSystem implements GameSystem {
     const pulse = 1 + Math.sin(this.clock * PULSE) * 0.12;
     this.batch.begin();
     this.reflectedBatch.begin();
+    this.links.begin();
     for (const id of BULLET_ART_IDS) this.artBatches[id].begin();
     // Duyệt ngược vì release đưa phần tử cuối vào chỗ trống.
     for (let i = active.length - 1; i >= 0; i--) {
@@ -184,9 +211,16 @@ export class EnemyBulletSystem implements GameSystem {
       const bullet = active[i];
       const { position, art, isSword } = bullet;
       const color = isSword ? SWORD_COLOR : art ? BULLET_ART[art].trail : COLOR;
-      if (bullet.isReflected) this.steerHome(bullet);
+      if (bullet.isReflected || bullet.isReturning) this.steerHome(bullet);
       bullet.advance(dt);
-      if (bullet.distanceLeft <= 0 || this.hitsArena(bullet) || (bullet.isReflected ? this.hitsEnemy(bullet) : this.hitsPlayer(bullet))) {
+      if (bullet.distanceLeft <= 0 && bullet.returns && !bullet.isReflected) {
+        bullet.returns = false;
+        bullet.isReturning = true;
+        bullet.distanceLeft = bullet.reach * RETURN_REACH;
+        bullet.directionX *= -1;
+        bullet.directionZ *= -1;
+      }
+      if (bullet.distanceLeft <= 0 || this.isCaught(bullet) || this.hitsArena(bullet) || (bullet.isReflected ? this.hitsEnemy(bullet) : this.hitsPlayer(bullet))) {
         vfx.sparkBurst(position.x, FLY_HEIGHT, position.z, 0, 4, bullet.isReflected ? player.preset.guardColor : color);
         this.bullets.release(bullet);
         continue;
@@ -202,16 +236,40 @@ export class EnemyBulletSystem implements GameSystem {
         else this.swords.add(position, this.heading, bullet.radius * SWORD_SCALE);
         continue;
       }
+      if (bullet.tether) this.drawChain(bullet, billboard);
       const scale = bullet.radius * VISUAL_SCALE * pulse;
       if (bullet.isReflected) this.reflectedBatch.add(position, billboard, scale, player.preset.guardColor);
-      else if (art) this.artBatches[art].add(position, screenTurn(this.turn, billboard, bullet.directionX, bullet.directionZ), scale, 0xffffff);
+      else if (art) this.artBatches[art].add(position, screenTurn(
+        this.turn, billboard,
+        BULLET_ART[art].spins ? Math.cos(this.clock * SPIN_RATE + i) : bullet.directionX,
+        BULLET_ART[art].spins ? Math.sin(this.clock * SPIN_RATE + i) : bullet.directionZ,
+      ), scale, 0xffffff);
       else this.batch.add(position, billboard, scale, 0xffffff);
     }
     this.batch.end();
     this.reflectedBatch.end();
+    this.links.end();
     this.swords.commit();
     this.reflectedSwords.commit();
     for (const id of BULLET_ART_IDS) this.artBatches[id].end();
+  }
+
+  /** Đạn `returns` đã về tới tay con ném. */
+  private isCaught({ isReturning, owner, ownerLife, position }: EnemyBullet): boolean {
+    if (!isReturning || !owner?.isAlive || owner.life !== ownerLife) return false;
+    return Math.hypot(owner.position.x - position.x, owner.position.z - position.z) <= owner.radius + 0.3;
+  }
+
+  /** Xích nối con ném với viên đạn, chừng nào con đó còn sống. */
+  private drawChain({ owner, ownerLife, position }: EnemyBullet, billboard: THREE.Quaternion): void {
+    if (!owner?.isAlive || owner.life !== ownerLife) return;
+    const dx = position.x - owner.position.x;
+    const dz = position.z - owner.position.z;
+    const steps = Math.floor(Math.hypot(dx, dz) / LINK_GAP);
+    for (let i = 1; i < steps; i++) {
+      this.link.set(owner.position.x + (dx * i) / steps, FLY_HEIGHT, owner.position.z + (dz * i) / steps);
+      this.links.add(this.link, billboard, 1, 0xffffff);
+    }
   }
 
   private hitsArena({ position, radius }: Projectile): boolean {
@@ -238,6 +296,7 @@ export class EnemyBulletSystem implements GameSystem {
   private reflect(bullet: EnemyBullet): void {
     const { damage, speed, range, hits } = HORDE_COMBAT.reflect;
     bullet.isReflected = true;
+    bullet.isReturning = bullet.returns = false;
     bullet.directionX *= -1;
     bullet.directionZ *= -1;
     bullet.damage *= damage * this.context.stats.damage;

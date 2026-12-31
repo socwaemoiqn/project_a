@@ -548,6 +548,481 @@
         ]
       }
     },
+    "hon_no": {
+      "maxHp": 10,
+      "moveSpeed": 3.3,
+      "radius": 0.32,
+      "rank": "minion",
+      "elements": [
+        "water"
+      ],
+      "spawn": {
+        "from": 0,
+        "share": 3
+      },
+      "contactDamage": 5,
+      "contactKnockback": 3.5,
+      "attackInterval": 0.9,
+      "knockbackResistance": 0,
+      "mass": 1,
+      "hover": 0.22,
+      "glow": 0.55,
+      "animationFps": 7,
+      "color": "#7fc8e8",
+      "specials": [
+        {
+          "kind": "bolt",
+          "art": "chain",
+          "sound": "blink",
+          "minRange": 0,
+          "maxRange": 5.5,
+          "windup": 0.9,
+          "count": 1,
+          "spread": 0,
+          "speed": 8,
+          "range": 6,
+          "bulletRadius": 0.3,
+          "damage": 8,
+          "knockback": 3,
+          "cooldown": 5,
+          "breakStun": 0.1,
+          "slows": 2,
+          "tether": true
+        }
+      ]
+    },
+    "tan_tu_cuop": {
+      "maxHp": 22,
+      "moveSpeed": 2.6,
+      "radius": 0.4,
+      "rank": "minion",
+      "elements": [
+        "metal"
+      ],
+      "spawn": {
+        "from": 0,
+        "share": 3
+      },
+      "contactDamage": 7,
+      "contactKnockback": 4,
+      "attackInterval": 1.1,
+      "knockbackResistance": 0.15,
+      "mass": 2,
+      "hover": 0,
+      "glow": 0.2,
+      "animationFps": 10,
+      "color": "#d8b878",
+      "specials": [
+        {
+          "kind": "bolt",
+          "art": "sabre",
+          "sound": "pounce",
+          "minRange": 0,
+          "maxRange": 6,
+          "windup": 0.8,
+          "count": 1,
+          "spread": 0,
+          "speed": 9,
+          "range": 6.5,
+          "bulletRadius": 0.32,
+          "damage": 10,
+          "knockback": 4,
+          "cooldown": 4.5,
+          "breakStun": 0.1,
+          "returns": true
+        }
+      ]
+    },
+    "gia_tuong": {
+      "maxHp": 28,
+      "moveSpeed": 2.6,
+      "radius": 0.4,
+      "rank": "minion",
+      "elements": [
+        "metal"
+      ],
+      "spawn": {
+        "from": 0,
+        "share": 3
+      },
+      "contactDamage": 7,
+      "contactKnockback": 4,
+      "attackInterval": 1.1,
+      "knockbackResistance": 0.15,
+      "mass": 2,
+      "hover": 0,
+      "glow": 0.2,
+      "animationFps": 10,
+      "color": "#9b6bff",
+      "specials": [
+        {
+          "kind": "pounce",
+          "style": "charge",
+          "art": "spear",
+          "sound": "pounce",
+          "minRange": 0,
+          "maxRange": 5,
+          "windup": 0.8,
+          "speed": 14,
+          "distance": 5.5,
+          "damage": 13,
+          "knockback": 7,
+          "cooldown": 4,
+          "breakStun": 0.1
+        },
+        {
+          "kind": "bolt",
+          "art": "net",
+          "sound": "pounce",
+          "minRange": 0,
+          "maxRange": 6.5,
+          "windup": 0.9,
+          "count": 1,
+          "spread": 0,
+          "speed": 7,
+          "range": 7.5,
+          "bulletRadius": 0.45,
+          "damage": 5,
+          "knockback": 0,
+          "cooldown": 4.5,
+          "breakStun": 0.1,
+          "roots": 1
+        }
+      ]
+    },
+    "phu_su": {
+      "maxHp": 20,
+      "moveSpeed": 2.5,
+      "keepDistance": 6,
+      "radius": 0.4,
+      "rank": "minion",
+      "elements": [
+        "fire"
+      ],
+      "spawn": {
+        "from": 1.5,
+        "share": 2
+      },
+      "contactDamage": 6,
+      "contactKnockback": 3.5,
+      "attackInterval": 1.1,
+      "knockbackResistance": 0.1,
+      "mass": 1.8,
+      "hover": 0,
+      "glow": 0.25,
+      "animationFps": 10,
+      "color": "#ffcf5a",
+      "specials": [
+        {
+          "kind": "talismans",
+          "isExclusive": true,
+          "art": "talisman",
+          "sound": "thunder",
+          "minRange": 0,
+          "maxRange": 7,
+          "windup": 0.8,
+          "radius": 2.6,
+          "width": 0.6,
+          "fuse": 1.2,
+          "damage": 12,
+          "knockback": 4,
+          "cooldown": 5,
+          "breakStun": 0.1
+        }
+      ]
+    },
+    "no_thu": {
+      "maxHp": 40,
+      "moveSpeed": 1.6,
+      "keepDistance": 7,
+      "radius": 0.48,
+      "rank": "minion",
+      "elements": [
+        "wood"
+      ],
+      "spawn": {
+        "from": 1.2,
+        "share": 2
+      },
+      "contactDamage": 8,
+      "contactKnockback": 3.5,
+      "attackInterval": 1.4,
+      "knockbackResistance": 0.4,
+      "mass": 4,
+      "hover": 0,
+      "glow": 0.12,
+      "animationFps": 6,
+      "color": "#b48cff",
+      "specials": [
+        {
+          "kind": "bolt",
+          "art": "darkBolt",
+          "sound": "spit",
+          "minRange": 0,
+          "maxRange": 9,
+          "windup": 1.1,
+          "count": 1,
+          "spread": 0,
+          "speed": 13,
+          "range": 12,
+          "bulletRadius": 0.24,
+          "damage": 9,
+          "knockback": 3,
+          "cooldown": 4.5,
+          "breakStun": 0.1,
+          "shots": 3,
+          "interval": 0.3
+        }
+      ]
+    },
+    "thiet_khoi": {
+      "maxHp": 60,
+      "moveSpeed": 1.6,
+      "radius": 0.52,
+      "rank": "minion",
+      "elements": [
+        "wood"
+      ],
+      "spawn": {
+        "from": 1,
+        "share": 2
+      },
+      "contactDamage": 11,
+      "contactKnockback": 6,
+      "attackInterval": 1.4,
+      "knockbackResistance": 0.6,
+      "mass": 6,
+      "hover": 0,
+      "glow": 0.12,
+      "animationFps": 6,
+      "color": "#ff9a3a",
+      "specials": [
+        {
+          "kind": "bolt",
+          "art": "ironBall",
+          "sound": "quake",
+          "minRange": 0,
+          "maxRange": 5,
+          "windup": 0.9,
+          "count": 1,
+          "spread": 0,
+          "speed": 8,
+          "range": 5.5,
+          "bulletRadius": 0.4,
+          "damage": 14,
+          "knockback": 9,
+          "cooldown": 5,
+          "breakStun": 0.1,
+          "returns": true,
+          "tether": true
+        }
+      ]
+    },
+    "huyet_lang": {
+      "maxHp": 28,
+      "moveSpeed": 2.5,
+      "radius": 0.45,
+      "rank": "minion",
+      "elements": [
+        "metal"
+      ],
+      "spawn": {
+        "from": 1,
+        "share": 4
+      },
+      "contactDamage": 9,
+      "contactKnockback": 5,
+      "attackInterval": 1.1,
+      "knockbackResistance": 0.25,
+      "mass": 2.5,
+      "hover": 0,
+      "glow": 0.18,
+      "animationFps": 13,
+      "color": "#e8303a",
+      "specials": [
+        {
+          "kind": "pounce",
+          "style": "leap",
+          "art": "blood",
+          "sound": "pounce",
+          "minRange": 1.8,
+          "maxRange": 4.4,
+          "windup": 0.6,
+          "speed": 12,
+          "distance": 5,
+          "damage": 14,
+          "knockback": 7,
+          "cooldown": 4.5,
+          "breakStun": 0.1,
+          "scorch": 2.5,
+          "scorchDamage": 6
+        }
+      ]
+    },
+    "chuong_thiem": {
+      "maxHp": 34,
+      "moveSpeed": 2.3,
+      "keepDistance": 6,
+      "radius": 0.42,
+      "rank": "minion",
+      "elements": [
+        "wood"
+      ],
+      "spawn": {
+        "from": 1.5,
+        "share": 2
+      },
+      "contactDamage": 6,
+      "contactKnockback": 3.5,
+      "attackInterval": 1.1,
+      "knockbackResistance": 0.1,
+      "mass": 3,
+      "hover": 0,
+      "glow": 0.3,
+      "animationFps": 9,
+      "color": "#a86ad8",
+      "specials": [
+        {
+          "kind": "pounce",
+          "style": "leap",
+          "art": "venom",
+          "sound": "pounce",
+          "minRange": 1.5,
+          "maxRange": 5.5,
+          "windup": 0.8,
+          "speed": 10,
+          "distance": 5.5,
+          "damage": 11,
+          "knockback": 6,
+          "cooldown": 4.5,
+          "breakStun": 0.1,
+          "poolRadius": 1.4,
+          "poolTime": 3,
+          "poolDamage": 5
+        }
+      ]
+    },
+    "vu_xa": {
+      "maxHp": 18,
+      "moveSpeed": 2.5,
+      "keepDistance": 6,
+      "radius": 0.36,
+      "rank": "minion",
+      "elements": [
+        "water"
+      ],
+      "spawn": {
+        "from": 1,
+        "share": 2
+      },
+      "contactDamage": 5,
+      "contactKnockback": 3.5,
+      "attackInterval": 1,
+      "knockbackResistance": 0.05,
+      "mass": 1.2,
+      "hover": 0.2,
+      "glow": 0.5,
+      "animationFps": 7,
+      "color": "#bfe4ff",
+      "specials": [
+        {
+          "kind": "blink",
+          "art": "mist",
+          "sound": "blink",
+          "minRange": 0,
+          "maxRange": 7,
+          "windup": 0.6,
+          "distance": 1.2,
+          "radius": 1.3,
+          "fuse": 0.8,
+          "strikes": 1,
+          "damage": 10,
+          "knockback": 6,
+          "cooldown": 4.5,
+          "breakStun": 0.1
+        }
+      ]
+    },
+    "oan_hoa": {
+      "maxHp": 14,
+      "moveSpeed": 2.8,
+      "keepDistance": 5.5,
+      "radius": 0.32,
+      "rank": "minion",
+      "elements": [
+        "fire"
+      ],
+      "spawn": {
+        "from": 1,
+        "share": 2
+      },
+      "contactDamage": 5,
+      "contactKnockback": 3.5,
+      "attackInterval": 1,
+      "knockbackResistance": 0,
+      "mass": 1,
+      "hover": 0.22,
+      "glow": 0.6,
+      "animationFps": 8,
+      "color": "#4f8cff",
+      "specials": [
+        {
+          "kind": "swoop",
+          "art": "ghostFire",
+          "sound": "blink",
+          "minRange": 0,
+          "maxRange": 6.5,
+          "windup": 0.8,
+          "duration": 0.8,
+          "radius": 1.3,
+          "damage": 11,
+          "knockback": 6,
+          "cooldown": 4.5,
+          "breakStun": 0.1
+        }
+      ]
+    },
+    "cot_ma": {
+      "maxHp": 130,
+      "moveSpeed": 1.25,
+      "radius": 0.75,
+      "rank": "elite",
+      "elements": [
+        "earth"
+      ],
+      "spawn": {
+        "from": 2,
+        "share": 3
+      },
+      "contactDamage": 18,
+      "contactKnockback": 8,
+      "attackInterval": 1.6,
+      "knockbackResistance": 0.85,
+      "mass": 12,
+      "hover": 0,
+      "glow": 0.12,
+      "animationFps": 5,
+      "color": "#e8dcc0",
+      "specials": [
+        {
+          "kind": "spikes",
+          "art": "bone",
+          "isMajor": true,
+          "sound": "quake",
+          "shake": 0.25,
+          "minRange": 0,
+          "maxRange": 6,
+          "windup": 1,
+          "length": 7,
+          "width": 1.4,
+          "travel": 0.7,
+          "damage": 22,
+          "knockback": 10,
+          "cooldown": 5,
+          "breakStun": 0.5
+        }
+      ]
+    },
     "yeu_lang_vuong": {
       "maxHp": 1300,
       "moveSpeed": 2.4,

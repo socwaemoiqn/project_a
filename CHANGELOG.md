@@ -4,6 +4,13 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.189.0 - 2026-12-31 16:40 - Quái con Chương 2 có bộ mặt riêng
+
+- [Tính năng] Chương 2 có 11 quái con mới thay quái mượn của Chương 1: Hồn Nô, Tán tu cướp, Gia tướng họ Đằng, Phù sư họ Đằng, Nỏ thủ họ Đằng, Thiết Khôi, Huyết Lang, Chướng Thiềm, Vụ Xà, Oán Hỏa, Cốt Ma.
+- [Tính năng] Đòn mới: quăng xiềng làm chậm, đao bay đi rồi quay về, đâm thương và quăng lưới giữ chân, trận ba lá bùa gọi sét, ba mũi tên liền, chuỳ xích, vồ để lại vệt máu cháy, nhảy toả vũng độc, lặn vào sương, oán hỏa bổ nhào, gai xương mọc thành hàng.
+- [Giao diện] 11 con tạm dùng hình cũ nhuộm màu, chờ hình riêng.
+- [Công cụ dev] Tình huống #thu/quai-c2.
+
 ## 0.183.1 - 2026-12-31 09:36 - Khoá nội dung Trúc Cơ, thêm Linh Thạch Chương 1
 
 - [Sửa lỗi] Còn Ngưng Khí thì không còn vào được ải Chương 2 và Phường thị. Nút ở bảng Chọn Ải ghi rõ cần đột phá Trúc Cơ.
