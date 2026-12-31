@@ -235,6 +235,8 @@ export class CharacterController {
   private readonly spot = new THREE.Vector2();
   /** Hướng của nhát chém đang diễn ra, chốt lúc bắt đầu vung. */
   private readonly attackAim = new THREE.Vector2(1, 0);
+  /** Linh lực tối đa: gốc `GUARD.max`, tu luyện cộng thêm. */
+  private spiritCap: number = GUARD.max;
   private spirit: number = GUARD.max;
   private isBroken = false;
   /** Số giây kể từ lúc dựng trận. Infinity khi lần dựng này không được tính đỡ hoàn hảo. */
@@ -406,7 +408,15 @@ export class CharacterController {
   }
   /** Linh lực còn lại, 0..1. */
   get guardRatio(): number {
-    return this.spirit / GUARD.max;
+    return this.spirit / this.spiritCap;
+  }
+  get maxSpirit(): number {
+    return this.spiritCap;
+  }
+  /** Đổi linh lực tối đa, giữ nguyên phần trăm đang còn. Giá lướt và đỡ là điểm cố định; hồi và ngưỡng dựng lại trận tính theo phần trăm. */
+  setMaxSpirit(value: number): void {
+    this.spirit *= value / this.spiritCap;
+    this.spiritCap = value;
   }
   /** Trận đã vỡ và chưa dựng lại được. */
   get isGuardBroken(): boolean {
@@ -586,7 +596,7 @@ export class CharacterController {
     // Mỗi lần dựng trận chỉ có một cú đỡ hoàn hảo.
     if (isPerfect) {
       this.blockAge = Infinity;
-      this.spirit = Math.min(GUARD.max, this.spirit + this.body.parryRefund);
+      this.spirit = Math.min(this.spiritCap, this.spirit + this.body.parryRefund);
     }
     this.setHp(this.survive(this.hp - this.soak(damage)));
     this.hooks.onHit(result, hit, damage);
@@ -693,7 +703,7 @@ export class CharacterController {
     if (this.isDead) {
       this.curePoison();
       this.hooks.onDeath();
-    } else this.drainGuard(GUARD.max);
+    } else this.drainGuard(this.spiritCap);
     return 'CRUSHED';
   }
 
@@ -965,8 +975,9 @@ export class CharacterController {
     }
     this.restTime += dt;
     if (this.restTime < GUARD.regenDelay || this.spiritPause > 0) return;
-    this.spirit = Math.min(GUARD.max, this.spirit + GUARD.regen * this.modifiers.spirit * dt);
-    if (this.spirit >= GUARD.recoverAt) this.isBroken = false;
+    const share = this.spiritCap / GUARD.max;
+    this.spirit = Math.min(this.spiritCap, this.spirit + GUARD.regen * share * this.modifiers.spirit * dt);
+    if (this.spirit >= GUARD.recoverAt * share) this.isBroken = false;
   }
 
   private drainGuard(amount: number): void {
@@ -977,7 +988,7 @@ export class CharacterController {
   }
 
   private refillGuard(): void {
-    this.spirit = GUARD.max;
+    this.spirit = this.spiritCap;
     this.isBroken = false;
   }
 

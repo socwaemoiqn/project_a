@@ -58,6 +58,7 @@ export function FoundationPanel({ strings, save, onTrain }: { strings: Strings; 
             {stats.map(([stat, add]) => (
               <div key={stat} title={strings.statLines[stat]}><dt>{strings.passiveStats[stat]}</dt><dd>{percent(add * Math.max(1, step))}</dd></div>
             ))}
+            <div><dt>{strings.maxSpirit}</dt><dd>+{FOUNDATION_TRAINING.spirit * Math.max(1, step)}</dd></div>
           </dl>
         </section>
         <section className="foundation-ladder">
@@ -68,7 +69,7 @@ export function FoundationPanel({ strings, save, onTrain }: { strings: Strings; 
                 <u aria-hidden="true" />
                 <span>{stepName(row, strings)}</span>
                 <i>{row < step ? '✓' : <>{formatNumber(trainingCost(row), strings)} <StoneIcon /></>}</i>
-                {row === step && !isLocked && <p>{stats.map(([stat, add]) => <b key={stat}>{percent(add)} {strings.passiveStats[stat]}</b>)}</p>}
+                {row === step && !isLocked && <p>{stats.map(([stat, add]) => <b key={stat}>{percent(add)} {strings.passiveStats[stat]}</b>)}<b>+{FOUNDATION_TRAINING.spirit} {strings.maxSpirit}</b></p>}
               </li>
             ))}
           </ul>
