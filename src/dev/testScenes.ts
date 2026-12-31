@@ -146,6 +146,10 @@ export const TEST_SCENES = {
     name: 'Đằng Lệ: Vạn Hồn Phiên', hint: 'Boss vào thẳng 30% máu và cắm hồn phiên giữa sân. Chạy theo khe xích hoặc lướt qua, rời vòng đỏ khi quỷ thủ sắp chộp. Khi ba trụ hồn mọc lên, đánh vỡ cả ba rồi đứng trong vòng ngọc. Phím T để làm lại.',
     setup: { ...BASE, stage: 'dang_le', isStill: false, isEndless: false, bossPhase: 2, groups: [{ id: 'dang_le', count: 1 }] },
   },
+  'thon-chay': {
+    name: 'Thôn cháy: hồn nô đầu đàn', hint: 'Đi quanh thôn đang cháy. Hồn Nô Đầu Đàn phóng ba sợi xích làm chậm, rồi gọi hồn rơi xuống chỗ đứng. Phím T để làm lại.',
+    setup: { ...BASE, stage: 'thon_chay', isStill: false, isEndless: false, groups: [{ id: 'hon_no_chua', count: 1 }, { id: 'hon_no', count: 8 }] },
+  },
   'thon-hon': {
     name: 'Thôn Hồn Thú: hút, vòng hồn, tia, cọc đá', hint: 'Hút: chạy ra khỏi vòng đỏ, rồi đi vòng tới khe của sóng chấn động. Vòng hồn: lách qua khe. Tia Phệ Hồn: chạy vòng, lướt hoặc giữ đỡ tới hết. Cọc đá: đứng giữa hai vạch đỏ. Phím T để làm lại.',
     setup: { ...BASE, stage: 'quyet_minh', isStill: false, isEndless: false, groups: [{ id: 'thon_hon_thu', count: 1 }, { id: 'yeu_lang', count: 6 }] },

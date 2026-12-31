@@ -1134,7 +1134,8 @@ export class SandboxEngine {
       this.venomPools.reset();
       this.tribulation.reset();
       const boss = this.enemies.active.find(({ isBoss }) => isBoss);
-      if (boss) bus.emit('boss:farewell', { id: boss.id as BossId, isDefeated: outcome === 'VICTORY' });
+      // Trụ đủ giờ thì boss chưa gục mà người chơi cũng chưa thua, nên không có câu nào của lão.
+      if (boss && !(outcome === 'VICTORY' && boss.damageShare < 1)) bus.emit('boss:farewell', { id: boss.id as BossId, isDefeated: outcome === 'VICTORY' });
       if (outcome === 'VICTORY') for (const enemy of this.enemies.active) enemy.vanish();
     });
     events.on('phase:changed', (phase) => {
@@ -1378,7 +1379,8 @@ export class SandboxEngine {
   private emitBoss({ id, maxHp, phaseIndex, currentPhase, definition }: Enemy): void {
     this.bus.emit('boss:change', {
       id: id as BossId, maxHp, phase: phaseIndex, isUltimate: currentPhase?.frenzy !== undefined || currentPhase?.specials?.[0].isUltimate === true,
-      phaseMarks: definition.phases?.map(({ hpRatio }) => hpRatio) ?? [], elements: definition.elements,
+      phaseMarks: this.boss.timeLeft === null ? definition.phases?.map(({ hpRatio }) => hpRatio) ?? [] : [], elements: definition.elements,
+      isUnbeatable: this.boss.timeLeft !== null,
     });
   }
 
@@ -1464,6 +1466,7 @@ export class SandboxEngine {
       stones: this.run.stones,
       stageTime: this.difficulty.time,
       bossHp: boss?.currentHp ?? 0,
+      bossTimeLeft: this.boss.timeLeft,
       bossAfflictions: this.bossAfflictions,
       xp: this.upgrades.xp,
       xpNeeded: this.upgrades.xpNeeded,

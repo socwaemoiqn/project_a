@@ -7509,6 +7509,51 @@ test('chương 2: mở sau khi hạ rồng, quái kháng, sợ hệ và né đò
   assert.equal(await page.evaluate(() => { engine.run.currentStage = 'rung_thon'; return engine.run.suppression; }), 0.4);
 });
 
+test('ải 7 và 8 Chương 2: thôn cháy, hồn nô đầu đàn, Đằng Hoá Nguyên không hạ được, trụ đủ giờ là thắng', async (page) => {
+  const enter = async (stage) => {
+    await page.evaluate((stage) => {
+      engine.saves.transact(0, { apply: (draft) => { draft.milestones = ['stage:co_dam', 'stage:quyet_minh', 'stage:thon_chay']; draft.foundation = 'pham'; } });
+      engine.run.openSlot();
+      engine.bus.emit('cmd:start', { stage });
+    }, stage);
+    await page.waitForFunction((stage) => engine.run.phase === 'PLAYING' && engine.run.stage === stage, stage, { timeout: 30000 });
+  };
+  await enter('thon_chay');
+  const burning = await page.evaluate(() => ({
+    arena: engine.difficulty.stage.arena, finale: engine.difficulty.finale,
+    flames: Boolean(engine.scene.getObjectByName('flames')),
+  }));
+  assert.deepEqual(burning, { arena: 'thon_chay', finale: 'hon_no_chua', flames: true });
+
+  await page.evaluate(() => engine.bus.emit('cmd:menu', {}));
+  await enter('huyet_cuu');
+  const fight = await page.evaluate(() => {
+    const { boss, player, spawner, combat } = engine;
+    cancelAnimationFrame(engine.frame);
+    engine.encounters.isEnabled = engine.boons.isEnabled = false;
+    player.isImmortal = true;
+    engine.skills.update = () => {};
+    spawner.breather = Infinity;
+    const run = (seconds) => { for (let i = 0; i < seconds * 60; i++) engine.simulate(1 / 60); };
+    boss.summon('dang_hoa_nguyen');
+    for (let i = 0; i < 1200 && boss.timeLeft === null; i++) engine.simulate(1 / 60);
+    for (let i = 0; i < 1200 && boss.current.isDropping; i++) engine.simulate(1 / 60);
+    const enemy = boss.current;
+    run(1);
+    combat.hurt(enemy, { damage: 1e9, knockback: 0, directionX: 1, directionZ: 0, isFixed: true, noAffliction: true }, 0xffffff, 'slash');
+    const survivor = { alive: enemy.isAlive, share: Math.round((enemy.currentHp / enemy.maxHp) * 10) / 10, left: Math.ceil(boss.timeLeft) };
+    run(45);
+    const early = enemy.phaseIndex;
+    run(40);
+    const late = enemy.phaseIndex;
+    run(40);
+    engine.lastTime = performance.now();
+    engine.frame = requestAnimationFrame(engine.tick);
+    return { ...survivor, early, late, result: engine.run.result };
+  });
+  assert.deepEqual(fight, { alive: true, share: 0.6, left: 119, early: 1, late: 2, result: 'VICTORY' });
+});
+
 test('quái con Chương 2: con nào cũng đánh trúng người đứng yên bằng đòn riêng, xiềng làm chậm, lưới giữ chân, đao quay về', async (page) => {
   await startStage(page, 'rung_thon');
   const result = await look(page, () => {

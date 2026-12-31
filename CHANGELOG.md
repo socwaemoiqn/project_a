@@ -4,6 +4,12 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.195.0 - 2026-12-31 23:00 - Thôn cháy và trận trụ đủ giờ
+
+- [Tính năng] Ải 7 và 8 Chương 2 đánh ngay trong thôn của Chương 1: ải 7 đang cháy, ải 8 còn tro và trời đỏ.
+- [Tính năng] Ải 7 kết bằng Hồn Nô Đầu Đàn, phóng xích làm chậm và gọi hồn rơi.
+- [Tính năng] Đằng Hoá Nguyên ở ải 8 không hạ được: trụ đủ 2 phút là thắng, càng về sau lão càng dữ. Đòn riêng của lão sẽ làm ở đợt sau.
+
 ## 0.194.2 - 2026-12-31 22:15 - Hình mới cho quái con Chương 2
 
 - [Giao diện] Mười một quái con Chương 2 có hình vẽ riêng, mỗi con có dáng ra đòn riêng, thay cho hình tạm nhuộm màu.

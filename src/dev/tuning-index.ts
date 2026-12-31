@@ -178,6 +178,8 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Độ khó', goal: 'Loại quái nào ra sớm hay muộn, nhiều hay ít', file: ENEMY_NUMBERS, symbols: perEnemy('spawn') },
   { group: 'Độ khó', goal: 'Màn dài bao nhiêu phút, cấp tối đa bao nhiêu', file: STAGE_DATA, symbols: ['STAGES', 'DEFAULT_STAGE', 'STAGE_IDS'], note: 'durationMinutes và maxLevel. Độ khó và XP tự co giãn; đổi xong thì chạy máy chơi thử để xác nhận.' },
   { group: 'Độ khó', goal: 'Tranh nền của từng chương ở bảng Chọn Ải', file: 'src/data/regions.ts', symbols: ['REGIONS', 'REGION_IDS', 'CHAPTER_IDS', 'stagesIn'], note: 'Tranh khổ 16:9 trong public/. Các mục còn lại tự suy từ REGIONS và STAGES.' },
+  { group: 'Chương 2', goal: 'Trận trụ đủ giờ: boss mất bao nhiêu máu, khi nào sang giai đoạn', file: STAGE_DATA, symbols: ['SURVIVAL'], note: 'Số giây phải trụ là surviveSeconds của ải trong STAGES. Chưa đo.' },
+  { group: 'Chương 2', goal: 'Lửa và khói đen của thôn cháy', file: 'src/data/environment.ts', symbols: ['FIRE'], note: 'Cháy ở đâu: fires trong ARENAS.' },
   { group: 'Chương 2', goal: 'Kháng, điểm yếu, né tránh và độ mạnh từng ải', file: STAGE_DATA, symbols: ['STAGES', 'WEAK_DAMAGE'], note: 'resist, weak, dodge và chapterTwo trong stages.ts. Chưa đo.' },
   { group: 'Chương 2', goal: 'Boss Chương 2 đang mượn đòn của ai', file: ENEMY_DATA, symbols: ['BORROWED_BOSSES'] },
   { group: 'Chương 2', goal: 'Mỗi bậc Trúc Cơ cộng gì, giá bao nhiêu', file: 'src/data/foundation.ts', symbols: ['FOUNDATION_TRAINING', 'foundationPhase'] },

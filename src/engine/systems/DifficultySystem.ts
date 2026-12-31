@@ -90,6 +90,11 @@ export class DifficultySystem {
   get maxLevel(): number {
     return maxLevelOf(this.stage, this.tier);
   }
+/** Giây phải trụ trước boss không hạ được của màn, null nếu boss hạ được. */
+  get surviveSeconds(): number | null {
+    return this.stage.surviveSeconds ?? null;
+  }
+
   get durationMinutes(): number {
     return minutesOf(this.stage, this.tier);
   }

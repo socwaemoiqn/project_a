@@ -210,6 +210,13 @@ export class RunFlow {
     context.events.on('boss:warned', () => { this.cardsRequested = context.upgrades.hasPending; });
     context.events.on('boss:appeared', () => { this.bossAt = context.difficulty.time; });
     context.events.on('chest:collected', () => { this.waitingChests++; });
+    // Boss không hạ được thì trụ xong vẫn được thưởng như đã hạ.
+    context.events.on('boss:survived', (boss) => {
+      if (!this.isRunning) return;
+      this.dropGear(boss);
+      this.earned += STONES.perKill.boss;
+      this.finish('VICTORY');
+    });
     context.events.on('enemy:killed', (enemy) => {
       const { championId, definition } = enemy;
       if (!this.isRunning) return;

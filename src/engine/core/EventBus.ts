@@ -266,7 +266,7 @@ export interface EngineEvents {
    * `telemetry`. `phase` là số giai đoạn nổi giận đã qua, 0 là giai đoạn đầu. `phaseMarks` là phần máu lúc đổi từng giai đoạn.
    * `isUltimate` là giai đoạn này mở đầu bằng tuyệt kỹ tối thượng. `elements` là hệ của boss.
    */
-  'boss:change': { id: BossId; maxHp: number; phase: number; isUltimate: boolean; phaseMarks: readonly number[]; elements: readonly DamageElement[] } | null;
+  'boss:change': { id: BossId; maxHp: number; phase: number; isUltimate: boolean; phaseMarks: readonly number[]; elements: readonly DamageElement[]; isUnbeatable: boolean } | null;
   /** Một đòn vừa chạm vào con quái miễn nhiễm với hệ của nó. Nhiều nhất hai lần mỗi giây. */
   /** Boss hô tên đòn giữa trận: câu `shout` trong `lines` của boss. */
   'boss:shout': { id: BossId };
@@ -311,6 +311,8 @@ export interface EngineEvents {
     stageTime: number;
     /** Bằng 0 khi không có boss. */
     bossHp: number;
+    /** Giây còn phải trụ trước boss không hạ được, null nếu không phải trận đó. */
+    bossTimeLeft: number | null;
     /** Hiệu ứng boss đang dính: số tầng (0 là loại không có tầng) và độ đậm 0..1, mờ dần khi sắp hết. Mọi giá trị là 0 khi không có boss. */
     bossAfflictions: Readonly<Record<AfflictionKind, { stacks: number; strength: number }>>;
     xp: number;

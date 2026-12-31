@@ -1,10 +1,10 @@
 /**
- * @file Không khí của sân: quầng sáng và đèn thật của đèn lồng (mốc `LIGHT_` trong props.glb), đom đóm và bụi nắng bay quanh người chơi, khói bếp trên mái.
+ * @file Không khí của sân: quầng sáng và đèn thật của đèn lồng (mốc `LIGHT_` trong props.glb), đom đóm và bụi nắng bay quanh người chơi, khói bếp trên mái, lửa cháy và khói đen của thôn cháy.
  * `arenaModel` tạo cùng sân, `ArenaBuilder` cập nhật mỗi frame. Số liệu ở src/data/surfaces.ts.
  */
 import * as THREE from 'three';
 import type { ArenaDefinition, NightDefinition } from '../../data/arenas';
-import { MOTE_SCATTER, SMOKE } from '../../data/environment';
+import { FIRE, MOTE_SCATTER, SMOKE } from '../../data/environment';
 import { LANTERN, type MoteField } from '../../data/surfaces';
 import type { SurfaceClock } from './surfaceMaterial';
 
@@ -40,6 +40,7 @@ export class ArenaAmbience {
     private readonly motes: MoteField | undefined,
     smoke: ArenaDefinition['smoke'],
     private readonly clock: SurfaceClock,
+    fires?: ArenaDefinition['fires'],
   ) {
     this.group.name = 'ambience';
     if (lanterns.length > 0) {
@@ -53,7 +54,8 @@ export class ArenaAmbience {
       }
     }
     if (motes) this.group.add(this.createMotes(motes));
-    if (smoke) this.group.add(this.createSmoke(smoke));
+    if (smoke?.length) this.group.add(this.createSmoke(smoke));
+    if (fires?.length) this.group.add(this.createFireSmoke(fires), this.createFireGlow(fires), this.createFlames(fires, FIRE.color, 1), this.createFlames(fires, FIRE.core, 0.5));
   }
 
   /** Trời tối thì đèn lồng sáng và chiếu xa hơn, đom đóm đổi màu. Null là ban ngày. */
@@ -168,6 +170,46 @@ export class ArenaAmbience {
       vec3 center = aSeed.xyz + vec3(${drift[0].toFixed(2)} * age * age + sway, ${rise.toFixed(2)} * age, ${drift[1].toFixed(2)} * age * age);
       float size = mix(${size[0].toFixed(2)}, ${size[1].toFixed(2)}, age);
       vStrength = ${strength.toFixed(2)} * smoothstep(0.0, 0.15, age) * (1.0 - age) * (1.0 - age * 0.4);
+    `, 'smoothstep(1.0, 0.1, length(vUv))', THREE.NormalBlending);
+  }
+
+  /** Lưỡi lửa bốc lên rồi nhỏ dần. `share` nhỏ hơn 1 là lớp lõi sáng nằm trong. */
+  private createFlames(fires: NonNullable<ArenaDefinition['fires']>, color: number, share: number): THREE.Mesh {
+    const { tongues, rise, seconds, spread, size, strength } = FIRE;
+    const seeds = new Float32Array(fires.flatMap(([x, y, z, scale], fire) =>
+      Array.from({ length: tongues }, (_, i) => [x, y, z, Math.round(scale * 100) + ((i / tongues + fire * 0.37) % 1) * 0.999]).flat()));
+    // Phần nguyên của w là cỡ đám cháy (phần trăm), phần lẻ là pha của lưỡi lửa.
+    return this.createSprites('flames', seeds, new THREE.Color(color), /* glsl */ `
+      float scale = floor(aSeed.w) * 0.01;
+      float phase = fract(aSeed.w);
+      float age = fract(uTime / ${seconds.toFixed(2)} + phase);
+      float side = sin(phase * 91.0) * ${(spread * share).toFixed(2)} * scale * (1.0 - age * 0.6);
+      vec3 center = aSeed.xyz + vec3(side + sin(uTime * 5.0 + phase * 40.0) * 0.12 * age, ${(rise * share).toFixed(2)} * age * scale, cos(phase * 57.0) * ${(spread * 0.5 * share).toFixed(2)} * scale);
+      float size = mix(${size[0].toFixed(2)}, ${size[1].toFixed(2)}, age) * ${share.toFixed(2)} * scale;
+      vStrength = ${strength.toFixed(2)} * smoothstep(0.0, 0.2, age) * (1.0 - age);
+    `, 'smoothstep(1.0, 0.15, length(vUv * vec2(1.35, 1.0)))');
+  }
+
+  /** Quầng đỏ hắt quanh đám cháy, phập phồng theo lửa. */
+  private createFireGlow(fires: NonNullable<ArenaDefinition['fires']>): THREE.Mesh {
+    const seeds = new Float32Array(fires.flatMap(([x, y, z, scale], i) => [x, y + 0.6 * scale, z, Math.round(scale * 100) + (i * 0.37) % 1]));
+    return this.createSprites('fireGlow', seeds, new THREE.Color(FIRE.color), /* glsl */ `
+      float scale = floor(aSeed.w) * 0.01;
+      vec3 center = aSeed.xyz;
+      float size = ${FIRE.glow.size.toFixed(2)} * scale;
+      vStrength = ${FIRE.glow.strength.toFixed(2)} * (1.0 + 0.2 * sin(uTime * 6.3 + aSeed.w * 9.0) + 0.15 * sin(uTime * 13.7 + aSeed.w * 4.0));
+    `, 'pow(max(0.0, 1.0 - length(vUv)), 2.0)');
+  }
+
+  private createFireSmoke(fires: NonNullable<ArenaDefinition['fires']>): THREE.Mesh {
+    const { color, puffs, rise, seconds, size, strength } = FIRE.smoke;
+    const seeds = new Float32Array(fires.flatMap(([x, y, z, scale], fire) =>
+      Array.from({ length: puffs }, (_, i) => [x, y + scale, z, i / puffs + fire * 0.37]).flat()));
+    return this.createSprites('fireSmoke', seeds, new THREE.Color(color), /* glsl */ `
+      float age = fract(uTime / ${seconds.toFixed(1)} + aSeed.w);
+      vec3 center = aSeed.xyz + vec3(${SMOKE.drift[0].toFixed(2)} * age * age + sin(uTime * 0.7 + aSeed.w * 37.0) * 0.4 * age, ${rise.toFixed(2)} * age, ${SMOKE.drift[1].toFixed(2)} * age * age);
+      float size = mix(${size[0].toFixed(2)}, ${size[1].toFixed(2)}, age);
+      vStrength = ${strength.toFixed(2)} * smoothstep(0.0, 0.15, age) * (1.0 - age);
     `, 'smoothstep(1.0, 0.1, length(vUv))', THREE.NormalBlending);
   }
 

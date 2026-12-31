@@ -1,10 +1,11 @@
 /**
  * @file Vòng đời của boss: cảnh báo, giáng lâm, giao chiến.
+ * Boss của trận trụ đủ giờ (`surviveSeconds`) thì ở đây đếm giờ, chuyển giai đoạn và báo `boss:survived`.
  * `SpawnSystem` gọi boss khi hết giờ của màn. Đòn đánh do `EnemyAttackSystem` lo, các giai đoạn do `Enemy` lo; thời gian ở `BOSS_FLOW` trong stages.ts. `DuelSystem` gọi `summon` kèm hệ số sức mạnh riêng.
  */
 import * as THREE from 'three';
 import type { BossId, EnemyDefinition } from '../../data/enemies';
-import { BOSS_BARRIER, BOSS_FLOW } from '../../data/stages';
+import { BOSS_BARRIER, BOSS_FLOW, SURVIVAL } from '../../data/stages';
 import type { CharacterController } from '../character/CharacterController';
 import type { ObjectPool } from '../core/ObjectPool';
 import type { RunEvents } from '../core/RunEvents';
@@ -30,6 +31,10 @@ export class BossSystem implements GameSystem {
   private warningTime = 0;
   private boss: Enemy | null = null;
   private isLanded = false;
+  /** Giây phải trụ của trận này, 0 là boss hạ được. */
+  private goal = 0;
+  private survived = 0;
+  private passedPhases = 0;
   /** Chỉ số cố định của con đang gọi, null là theo độ khó của màn. */
   private scale: Readonly<PowerScale> | null = null;
   /** Định nghĩa thay cho bản trong enemies.json, khi đòn của con đang gọi được ghép lúc vào trận. */
@@ -41,6 +46,11 @@ export class BossSystem implements GameSystem {
   /** Con boss đang sống trên sân, hoặc null. */
   get current(): Enemy | null {
     return this.boss;
+  }
+
+  /** Giây còn phải trụ, null nếu boss hạ được. */
+  get timeLeft(): number | null {
+    return this.boss && this.goal > 0 ? Math.max(0, this.goal - this.survived) : null;
   }
 
   /** Bắt đầu cảnh báo. Gọi lại khi đã có boss thì không có tác dụng. */
@@ -57,18 +67,33 @@ export class BossSystem implements GameSystem {
   reset(): void {
     this.id = this.boss = null;
     this.isLanded = false;
+    this.goal = this.survived = this.passedPhases = 0;
   }
 
   update(dt: number, { isRunning }: FrameContext): void {
     if (!this.id || !isRunning) return;
     if (this.boss) {
-      if (this.isLanded || this.boss.isDropping) return;
-      this.isLanded = true;
-      this.context.events.emit('boss:landed', this.boss);
+      if (this.isLanded) this.endure(this.boss, dt);
+      else if (!this.boss.isDropping) {
+        this.isLanded = true;
+        this.context.events.emit('boss:landed', this.boss);
+      }
       return;
     }
     this.warningTime -= dt;
     if (this.warningTime <= 0) this.spawn(this.id);
+  }
+
+  private endure(boss: Enemy, dt: number): void {
+    if (this.goal <= 0 || this.survived >= this.goal) return;
+    this.survived += dt;
+    const { events } = this.context;
+    const at = SURVIVAL.phaseAt[this.passedPhases];
+    if (at !== undefined && this.survived >= this.goal * at) {
+      this.passedPhases++;
+      if (boss.advancePhase()) events.emit('enemy:phase', boss);
+    }
+    if (this.survived >= this.goal) events.emit('boss:survived', boss);
   }
 
   private spawn(id: BossId): void {
@@ -79,6 +104,9 @@ export class BossSystem implements GameSystem {
       return;
     }
     this.place(boss, id);
+    // Trận Tâm ma gọi boss riêng, nên chỉ boss của màn mới tính giờ.
+    this.goal = id === this.context.difficulty.boss ? this.context.difficulty.surviveSeconds ?? 0 : 0;
+    if (this.goal > 0) boss.damageShare = SURVIVAL.damageShare;
     boss.dropIn();
     this.boss = boss;
     this.context.events.emit('boss:appeared', boss);

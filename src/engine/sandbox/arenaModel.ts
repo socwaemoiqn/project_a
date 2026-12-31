@@ -77,7 +77,7 @@ async function loadTexture(path: string): Promise<THREE.Texture> {
 
 /** Tải và dựng cả sân. Reject nếu thiếu bất kỳ file nào, khi đó `ArenaBuilder` giữ sân vẽ bằng code. */
 export async function loadArenaModel({ definition, groundSize, bend, onProgress }: ArenaModelOptions): Promise<ArenaModel> {
-  const { model: folder, halfSize, medallionRadius, ground, motes, smoke, sun } = definition;
+  const { model: folder, halfSize, medallionRadius, ground, motes, smoke, fires, sun } = definition;
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const names = ground?.hasPaths ? [...IMAGES, 'path.jpg'] : IMAGES;
   let propsRatio = 0;
@@ -176,7 +176,7 @@ export async function loadArenaModel({ definition, groundSize, bend, onProgress 
       });
     object.receiveShadow = true;
   });
-  const ambience = new ArenaAmbience(lanterns, motes, smoke, clock);
+  const ambience = new ArenaAmbience(lanterns, motes, smoke, clock, fires);
   props.scene.add(ambience.group);
   group.add(props.scene);
   const setNight = (night: NightDefinition | null): void => {
