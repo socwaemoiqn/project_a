@@ -159,7 +159,7 @@ export const TEST_SCENES = {
     setup: { ...BASE, stage: 'huyet_cuu', isStill: false, isEndless: false, bossPhase: 1, groups: [{ id: 'dang_hoa_nguyen', count: 1 }] },
   },
   'dang-hoa-3': {
-    name: 'Đằng Hoá Nguyên: Vạn Hồn Thiên La', hint: 'Né xích quay và quỷ thủ, phá hết trụ hồn rồi đứng vào vòng xanh trước khi cờ nổ.',
+    name: 'Đằng Hoá Nguyên: Vạn Hồn Thiên La', hint: 'Né xích quay và quỷ thủ, phá hết trụ hồn rồi đứng vào vòng xanh trước khi cờ nổ, hoặc đỡ đúng lúc vòng vàng khép.',
     setup: { ...BASE, stage: 'huyet_cuu', isStill: false, isEndless: false, bossPhase: 2, groups: [{ id: 'dang_hoa_nguyen', count: 1 }] },
   },
   'thon-hon': {

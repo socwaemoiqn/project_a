@@ -968,7 +968,9 @@ const ghostPalm: SpecialBehavior<SpecialOf<'ghostPalm'>> = {
       return palmSlam(attack, special, context);
     }
     if (time - attack.since < HAND.stay) elder.hand(x, z, radius * HAND.size, 0, yaw);
-    const wave = radius + (time - attack.since) * waveSpeed;
+    const spread = time - attack.since - special.waveDelay;
+    if (spread < 0) return false;
+    const wave = radius + spread * waveSpeed;
     if (wave < waveRadius) {
       for (let i = 0; i < WAVE.dots; i++) {
         const angle = (i / WAVE.dots) * Math.PI * 2;
@@ -1378,7 +1380,7 @@ const worldMaw: SpecialBehavior<SpecialOf<'worldMaw'>> = {
 };
 
 /** Vạn Hồn Phiên: cờ đứng sau boss chừng này, xích quét từ `inner` tới `reach` lần nửa cạnh sân, vòng an toàn lúc nổ. */
-const BANNER = { back: 1.6, inner: 1.6, reach: 1.45, chain: 0.4, chainRest: 0.8, turnPause: 0.9, safe: 2.6, hands: 1.7, height: 6.6 } as const;
+const BANNER = { back: 1.6, inner: 1.6, reach: 1.45, chain: 0.4, chainRest: 0.8, turnPause: 0.9, safe: 2.6, hands: 1.7, height: 6.6, cue: 1 } as const;
 
 /** Dựng cờ giữa sân, quay xích, gọi quỷ thủ, rồi Hồn Diệt. `attack.since` là góc xích, `attack.lockedAt` là giờ xích được trúng lại, `attack.volleys` là số quỷ thủ đã gọi. */
 const soulBanner: SpecialBehavior<SpecialOf<'soulBanner'>> = {
@@ -1486,7 +1488,7 @@ const soulBanner: SpecialBehavior<SpecialOf<'soulBanner'>> = {
     // Hồn Diệt: trụ mọc lên, cờ tụ hồn, vòng đỏ lấp dần cả sân.
     if (attack.lockedAt !== Infinity) {
       attack.lockedAt = Infinity;
-      rite.raisePillars(pillarCount, enemy.maxHp * pillarHp);
+      rite.raisePillars(pillarCount, enemy.maxHp * pillarHp, special.pillarRing);
       onQuake(0.7);
     }
     rite.tendPillars(dt);
@@ -1512,19 +1514,22 @@ const soulBanner: SpecialBehavior<SpecialOf<'soulBanner'>> = {
       // Phá hết trụ thì không phải chờ lâu.
       if (charge < 1 - 2 / fuse) enemy.specialTime = ritual + fuse - 2;
     }
+    // Vòng vàng khép quanh người chơi: đỡ đúng lúc là thoát, trừ khi đã đứng trong vòng an toàn.
+    const inSafe = isCleared && Math.hypot(player.position.x - rite.lastBroken.x, player.position.z - rite.lastBroken.z) <= BANNER.safe;
+    const left = ritual + fuse - time;
+    if (special.guardStun && !inSafe && left > 0 && left <= BANNER.cue) vfx.guardCue(player.position.x, player.position.z, left, left <= GUARD.perfectWindow);
     if (charge < 1) return false;
 
     onQuake(1);
     vfx.groundSlam(0, 0, arena.halfSize, BANNER_SOUL);
     vfx.mistRing(0, 0, 9, 60);
     vfx.flashLight(0, 4, 0, BANNER_SOUL, 30);
-    const safe = isCleared && Math.hypot(player.position.x - rite.lastBroken.x, player.position.z - rite.lastBroken.z) <= BANNER.safe;
     // Phá hết trụ mà đứng ngoài vòng thì chịu như còn một trụ.
-    const share = safe ? 0 : Math.max(1, rite.pillarsLeft) / pillarCount;
+    const share = inSafe ? 0 : Math.max(1, rite.pillarsLeft) / pillarCount;
     rite.dropPillars();
     enemy.endSpecial();
     if (share > 0) {
-      combat.hitPlayer({ damage: player.maxHp * blastRatio * share, knockback: knockback * 2, directionX: player.position.x || 0.01, directionZ: player.position.z, isUnblockable: true });
+      combat.hitPlayer({ damage: player.maxHp * blastRatio * share, knockback: knockback * 2, directionX: player.position.x || 0.01, directionZ: player.position.z, isUnblockable: special.guardStun === undefined, crush: special.guardStun, pierces: special.guardStun !== undefined });
     }
     if (isCleared) enemy.stun(stun, true);
     return true;

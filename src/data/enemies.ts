@@ -416,6 +416,8 @@ interface GhostPalmShape {
   gap: number;
   waveRadius: number;
   waveSpeed: number;
+  /** Đập xong chừng này giây sóng mới bắt đầu lan, để kịp lùi ra. */
+  waveDelay: number;
   waveDamage: number;
   poolTime: number;
   slows: number;
@@ -468,6 +470,10 @@ interface SoulBannerShape {
   fuse: number;
   blastRatio: number;
   stun: number;
+  /** Trụ đứng cách tâm sân chừng này; bỏ trống thì theo mặc định. */
+  pillarRing?: number;
+  /** Cú nổ cuối báo bằng vòng vàng: đỡ hoàn hảo đúng lúc thì không mất máu, hụt thì choáng chừng này giây. */
+  guardStun?: number;
 }
 
 /** Âm khí quanh người (`BossShroud`): số đầu hồn bay quanh ở giai đoạn đầu và giai đoạn sau, và trời tối đi bao nhiêu (0..1). */
@@ -841,11 +847,11 @@ export const SPECIAL = variants<EnemySpecial, 'kind'>('kind', {
   }),
   soulBanner: object<SpecialBase & SoulBannerShape>({
     ...base, kind: oneOf('soulBanner'), arms: count, armSpeed: positive, ritual: positive, handInterval: positive, handRadius: positive, handDamage: positive,
-    pillarCount: count, pillarHp: positive, fuse: positive, blastRatio: ratio, stun: positive,
+    pillarCount: count, pillarHp: positive, fuse: positive, blastRatio: ratio, stun: positive, pillarRing: optional(positive), guardStun: optional(positive),
   }),
   skyDevour: object<SpecialBase & SkyDevourShape>({ ...base, kind: oneOf('skyDevour'), waves: count, spacing: positive, radius: positive, fuse: positive, hands: optional(flag) }),
   ghostPalm: object<SpecialBase & GhostPalmShape>({
-    ...base, kind: oneOf('ghostPalm'), radius: positive, slaps: count, gap: positive, waveRadius: positive, waveSpeed: positive, waveDamage: positive, poolTime: positive, slows: positive,
+    ...base, kind: oneOf('ghostPalm'), radius: positive, slaps: count, gap: positive, waveRadius: positive, waveSpeed: positive, waveDelay: positive, waveDamage: positive, poolTime: positive, slows: positive,
   }),
   bannerSweep: object<SpecialBase & BannerSweepShape>({ ...base, kind: oneOf('bannerSweep'), radius: positive, delay: positive, pools: count, poolRadius: positive, poolTime: positive, poolDamage: positive }),
   skyFall: object<SpecialBase & SkyFallShape>({

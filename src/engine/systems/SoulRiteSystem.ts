@@ -271,7 +271,7 @@ export class SoulRiteSystem implements GameSystem {
   }
 
   /** Mọc `count` trụ hồn quanh giữa sân, và dọn trận cờ cũ. */
-  raisePillars(count: number, hp: number): void {
+  raisePillars(count: number, hp: number, ring: number = PILLAR_RING): void {
     const { arena, vfx } = this.context;
     for (const flag of this.flags) if (flag.shot) this.topple(flag);
     for (const link of this.links) link?.hide();
@@ -280,7 +280,7 @@ export class SoulRiteSystem implements GameSystem {
     this.pillars.forEach((pillar, i) => {
       if (i >= count) return;
       const angle = start + (i / count) * Math.PI * 2;
-      pillar.position.set(Math.cos(angle) * PILLAR_RING, 0, Math.sin(angle) * PILLAR_RING);
+      pillar.position.set(Math.cos(angle) * ring, 0, Math.sin(angle) * ring);
       arena.resolveCircle(pillar.position, pillar.radius);
       pillar.hp = pillar.fullHp = hp;
       pillar.flash = 0;

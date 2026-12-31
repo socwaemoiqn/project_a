@@ -4,6 +4,12 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.198.1 - 2027-01-01 00:51 - Đằng Hoá Nguyên dễ đọc và né hơn
+
+- [Cân bằng] Trụ hồn của Vạn Hồn Thiên La đứng gần giữa sân hơn, ít máu hơn, và lâu hơn mới nổ (13 giây), nên phá kịp cả ba.
+- [Tính năng] Cú nổ Vạn Hồn Thiên La báo bằng vòng vàng: đỡ đúng lúc vòng khép thì không mất máu.
+- [Cân bằng] Sóng của Cửu U Chưởng bắt đầu chậm một nhịp và lan chậm bằng nửa trước.
+
 ## 0.198.0 - 2027-01-01 00:29 - Đằng Hoá Nguyên có hình và bộ đòn riêng
 
 - [Tính năng] Đằng Hoá Nguyên hiện bằng hình vẽ riêng, có âm khí, khói và đầu hồn bay quanh người.

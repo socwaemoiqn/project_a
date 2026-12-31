@@ -7654,6 +7654,28 @@ test('boss Đằng Hoá Nguyên: chưởng để lại hố chậm, phiên quét
     }, kind);
     assert.equal(cast, true, kind);
   }
+
+  // Vạn Hồn Thiên La: trụ mọc đủ gần để đi phá kịp, và cú nổ đỡ hoàn hảo được.
+  const net = await page.evaluate(() => {
+    const { combat, soulRite } = engine;
+    const boss = engine.enemies.active.find((enemy) => enemy.id === 'dang_hoa_nguyen');
+    for (let i = 0; i < 200 && soulRite.pillarsLeft === 0; i++) window.drive(0.1);
+    const far = Math.max(...soulRite.pillars.map((pillar) => Math.hypot(pillar.position.x, pillar.position.z)));
+    let blast = null;
+    const hit = combat.hitPlayer.bind(combat);
+    let result = null;
+    combat.hitPlayer = (incoming) => { const done = hit(incoming); if (incoming.crush) { blast = incoming; result = done; } return done; };
+    // Dựng trận đỡ ngay trước cú nổ (6 khung hình cuối): đỡ hoàn hảo.
+    const { ritual, fuse } = boss.special;
+    for (let i = 0; i < 3000 && boss.special?.kind === 'soulBanner'; i++) {
+      engine.input.setVirtualBlock(boss.specialTime >= ritual + fuse - 0.1);
+      window.drive(1 / 60);
+    }
+    engine.input.setVirtualBlock(false);
+    combat.hitPlayer = hit;
+    return { reachable: far < 7.5, guardable: blast?.pierces === true, result };
+  });
+  assert.deepEqual(net, { reachable: true, guardable: true, result: 'PERFECT_BLOCK' });
 });
 
 test('quái con Chương 2: con nào cũng đánh trúng người đứng yên bằng đòn riêng, xiềng làm chậm, lưới giữ chân, đao quay về', async (page) => {
