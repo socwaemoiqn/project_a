@@ -374,7 +374,12 @@ export class CharacterController {
   }
   /** Đang tung chiêu đặc biệt: trúng đòn vẫn mất máu nhưng không khựng và không bị đẩy lùi. */
   private get isUnstoppable(): boolean {
-    return this.animator.state === 'CAST_SKILL' && this.animator.castKind !== 'slam';
+    return this.isRampaging || (this.animator.state === 'CAST_SKILL' && this.animator.castKind !== 'slam');
+  }
+
+  /** Hồi xong mọi chiêu đặc biệt. */
+  resetSpecials(): void {
+    for (const id of SPECIAL_SKILL_IDS) this.rests[id] = 0;
   }
   /** Vận tốc đang chạy trên mặt sàn, đơn vị mỗi giây. */
   get heading(): Readonly<THREE.Vector2> {
@@ -394,6 +399,8 @@ export class CharacterController {
 
   /** Tốc độ nhát chém, Cực Cảnh đẩy lên trên 1. */
   haste = 1;
+  /** Đang Cực Cảnh: trúng đòn vẫn mất máu nhưng không khựng và không bị đẩy lùi. */
+  isRampaging = false;
   private hasDodged = false;
 
   /** Đúng ở lần gọi đầu trong một lần lướt, để một đòn kéo dài không tính né nhiều lần. */

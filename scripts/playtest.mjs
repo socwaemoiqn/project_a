@@ -7609,7 +7609,7 @@ test('Cực Cảnh: nạp sát ý, bật bằng V, nhanh hơn, làm boss khựng
     engine.combat.hurt(boss, { damage: 500, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash');
     window.drive(0.05);
     const stunned = boss.isStunned;
-    for (let i = 0; i < 80; i++) window.drive(0.1);
+    for (let i = 0; i < 110 && engine.extreme.state === 'active'; i++) window.drive(0.1);
     const after = { state: engine.extreme.state, speed: engine.statSheet.values.moveSpeed, charge: engine.extreme.charge };
     engine.events.emit('player:perfectBlock', null);
     window.drive(0.1);
@@ -7618,8 +7618,9 @@ test('Cực Cảnh: nạp sát ý, bật bằng V, nhanh hơn, làm boss khựng
   assert.equal(before.state, 'ready');
   assert.ok(result.active.state === 'active' && result.active.speed > before.speed && result.active.haste > 1, JSON.stringify(result.active));
   assert.ok(result.stunned, 'đòn đầu phải làm boss khựng');
-  assert.deepEqual(result.after, { state: 'charging', speed: before.speed, charge: 0 });
-  assert.ok(result.charged >= 0.25);
+  assert.deepEqual([result.after.state, result.after.speed], ['charging', before.speed]);
+  assert.ok(result.after.charge < 0.1, String(result.after.charge));
+  assert.ok(result.charged >= 0.5);
 });
 
 test('boss Đằng Hoá Nguyên: chưởng để lại hố chậm, phiên quét hai nửa, xích làm chậm, vòng hồn, Che Trời và Vạn Hồn Thiên La', async (page) => {

@@ -1,6 +1,6 @@
 /**
- * @file Cực Cảnh: thanh sát ý nạp bằng hạ quái, đỡ hoàn hảo và lướt xuyên đòn; đầy thì bấm V để chạy, đánh nhanh hơn
- * trong vài giây, đòn đầu trúng boss làm nó khựng. Số liệu ở src/data/extreme.ts, hình ở `ExtremeAura`, thanh ở `BattleBar`.
+ * @file Cực Cảnh: thanh sát ý nạp bằng hạ quái, đánh trúng boss, đỡ hoàn hảo và lướt xuyên đòn; đầy thì bấm V: sát ý nổ
+ * quanh người, boss khựng, rồi một lúc mạnh và nhanh hơn hẳn, chiêu hồi lại, không bị đánh khựng. Số liệu ở src/data/extreme.ts, hình ở `ExtremeAura`, thanh ở `BattleBar`.
  */
 import type * as THREE from 'three';
 import { EXTREME } from '../../data/extreme';
@@ -22,6 +22,8 @@ export interface ExtremeContext {
   /** Ván này có thanh sát ý: đã mở và không phải Luyện tập hay Tâm ma. */
   isUnlocked: () => boolean;
   onChange: (state: ExtremeState) => void;
+  /** Cú nổ sát ý lúc bật. */
+  burst: () => void;
 }
 
 export class ExtremeSystem implements GameSystem {
@@ -31,10 +33,12 @@ export class ExtremeSystem implements GameSystem {
   private readonly aura: ExtremeAura;
   private idle = 0;
   private remaining = 0;
-  /** Boss đang chờ ăn cú khựng, và số đòn nó đã trúng ở frame trước. */
+  /** Boss còn chờ ăn cú khựng của lần bật này. */
+  private hasStaggered = false;
+  /** Boss và số đòn nó đã trúng ở frame trước, để biết đang đánh trúng nó. */
   private prey: Enemy | null = null;
   private preyHits = 0;
-  private hasStaggered = false;
+  private bossHit = 0;
 
   constructor(private readonly context: ExtremeContext) {
     this.aura = new ExtremeAura(context.scene);
@@ -52,14 +56,17 @@ export class ExtremeSystem implements GameSystem {
     const { player, stats } = this.context;
     this.remaining = EXTREME.duration;
     this.hasStaggered = false;
-    this.prey = null;
     player.haste = 1 + EXTREME.haste;
+    player.isRampaging = true;
     stats.set('extreme', [
+      { stat: 'damage', multiply: 1 + EXTREME.damage, from: 'extreme' },
       { stat: 'moveSpeed', add: EXTREME.haste, from: 'extreme' },
       { stat: 'cooldown', multiply: 1 / (1 + EXTREME.haste), from: 'extreme' },
     ]);
     player.refreshModifiers();
+    player.resetSpecials();
     this.setState('active');
+    this.context.burst();
     return true;
   }
 
@@ -83,16 +90,16 @@ export class ExtremeSystem implements GameSystem {
         return;
       }
       this.stagger();
-      this.aura.update(dt, this.context.player.position, billboard);
-    } else if (this.state === 'charging' && !this.findBoss()) {
-      this.idle += dt;
-      if (this.idle > EXTREME.decayAfter) this.charge = Math.max(0, this.charge - EXTREME.decayPerSecond * dt);
+      const { player } = this.context;
+      this.aura.update(dt, player.position, billboard, player.rig.sheetMesh);
+    } else if (this.state === 'charging') {
+      this.chargeFromBoss(dt);
     }
   }
 
   reset(): void {
     if (this.state === 'active') this.end();
-    this.charge = this.idle = this.remaining = 0;
+    this.charge = this.idle = this.remaining = this.bossHit = 0;
     this.prey = null;
     this.setState('locked');
   }
@@ -117,28 +124,37 @@ export class ExtremeSystem implements GameSystem {
   private end(): void {
     const { player, stats } = this.context;
     player.haste = 1;
+    player.isRampaging = false;
     stats.set('extreme', []);
     player.refreshModifiers();
     this.aura.hide();
-    this.charge = this.remaining = this.idle = 0;
-    this.prey = null;
+    this.charge = this.remaining = this.idle = this.bossHit = 0;
     this.setState('charging');
   }
 
-  /** Boss vừa trúng đòn trong lúc Cực Cảnh thì khựng, mỗi lần bật một lần. Đang tung tuyệt kỹ hoặc đã nổi giận ra đòn thì để dành. */
+  /** Đang đánh trúng boss thì nạp dần; không có boss mà ngừng giết thì tụt. */
+  private chargeFromBoss(dt: number): void {
+    const boss = this.findBoss();
+    if (!boss) {
+      this.prey = null;
+      this.idle += dt;
+      if (this.idle > EXTREME.decayAfter) this.charge = Math.max(0, this.charge - EXTREME.decayPerSecond * dt);
+      return;
+    }
+    if (boss === this.prey && boss.hitCount !== this.preyHits) this.bossHit = EXTREME.bossHitMemory;
+    this.prey = boss;
+    this.preyHits = boss.hitCount;
+    if (this.bossHit <= 0) return;
+    this.bossHit -= dt;
+    this.gain(EXTREME.bossPerSecond * dt);
+  }
+
+  /** Boss khựng một lần mỗi lần bật. Đang tung tuyệt kỹ, đã nổi giận ra đòn hoặc còn đang đáp xuống thì để dành. */
   private stagger(): void {
     if (this.hasStaggered) return;
     const boss = this.findBoss();
-    if (boss !== this.prey) {
-      this.prey = boss;
-      this.preyHits = boss?.hitCount ?? 0;
-      return;
-    }
-    if (!boss) return;
-    const isHit = boss.hitCount !== this.preyHits;
-    this.preyHits = boss.hitCount;
-    const isBusy = boss.specialPhase !== 'NONE' && (boss.special?.isUltimate === true || boss.isRaging);
-    if (!isHit || isBusy || boss.isFrenzied) return;
+    if (!boss || boss.isDropping || boss.isRoaring || boss.isFrenzied) return;
+    if (boss.specialPhase !== 'NONE' && (boss.special?.isUltimate === true || boss.isRaging)) return;
     boss.stun(EXTREME.stagger);
     this.hasStaggered = true;
   }

@@ -184,6 +184,13 @@ export class EnemyBulletSystem implements GameSystem {
     bullet.launch(x + Math.cos(angle) * startRadius, FLY_HEIGHT, z + Math.sin(angle) * startRadius, angle, damage, shot);
   }
 
+  /** Xoá mọi viên địch đang bay (đạn đã phản về thì giữ). Hình được vẽ lại ở frame sau. */
+  dispel(): void {
+    for (let i = this.bullets.active.length - 1; i >= 0; i--) {
+      if (!this.bullets.active[i].isReflected) this.bullets.release(this.bullets.active[i]);
+    }
+  }
+
   /** Cất hết đạn đang bay. */
   reset(): void {
     this.bullets.releaseAll();

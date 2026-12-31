@@ -4,6 +4,13 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.199.1 - 2027-01-01 01:27 - Cực Cảnh mạnh hơn và có giao diện mới
+
+- [Cân bằng] Đỡ hoàn hảo nạp 50% thanh sát ý, lướt xuyên đòn 20%; đánh trúng boss cũng nạp.
+- [Cân bằng] Cực Cảnh kéo dài 10 giây: sát thương tăng 60%, nhanh hơn 50%, hồi lại chiêu, không bị đánh khựng.
+- [Tính năng] Lúc bật, sát ý nổ quanh người: xoá đạn, hất và choáng quái, boss khựng 3 giây.
+- [Giao diện] Ấn sát ý hình huyết nhãn, chữ Cực Cảnh lớn, viền màn hình nổi sét, hào quang và bóng mờ đỏ.
+
 ## 0.199.0 - 2027-01-01 01:13 - Cực Cảnh
 
 - [Tính năng] Thanh sát ý: hạ quái, đỡ hoàn hảo và lướt xuyên đòn để tích, đầy thì bấm V (tay cầm: R3) để vào Cực Cảnh 6 giây.

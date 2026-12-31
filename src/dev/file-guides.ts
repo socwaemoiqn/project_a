@@ -1434,10 +1434,15 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/engine/systems/ExtremeSystem.ts': {
     summary: 'Luật Cực Cảnh: nạp thanh, bật, tăng tốc, làm boss khựng và tắt.',
-    related: ['src/data/extreme.ts', 'src/components/BattleBar.tsx'],
+    related: ['src/data/extreme.ts', 'src/components/Extreme.tsx'],
+  },
+  'src/components/Extreme.tsx': {
+    summary: 'Ấn sát ý trên HUD và lớp phủ viền màn hình lúc đang Cực Cảnh.',
+    tweaks: ['Lưỡi lửa quanh ấn: FLAMES. Tia sét ở mép màn hình: EDGE_BOLTS. Màu và chuyển động ở .extreme-* trong global.css.'],
+    related: ['src/styles/global.css', 'src/engine/systems/ExtremeSystem.ts'],
   },
   'src/engine/entities/ExtremeAura.ts': {
-    summary: 'Mấy tia sét đỏ đen quanh người lúc đang Cực Cảnh.',
+    summary: 'Tia sét đỏ đen, cột sát khí và bóng mờ quanh người lúc đang Cực Cảnh.',
     related: ['src/data/extreme.ts'],
   },
   'src/engine/systems/EnemyAuraSystem.ts': {

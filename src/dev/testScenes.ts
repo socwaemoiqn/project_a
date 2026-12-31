@@ -151,7 +151,7 @@ export const TEST_SCENES = {
     setup: { ...BASE, stage: 'thon_chay', isStill: false, isEndless: false, groups: [{ id: 'hon_no_chua', count: 1 }, { id: 'hon_no', count: 8 }] },
   },
   'cuc-canh': {
-    name: 'Cực Cảnh', hint: 'Thanh sát ý đầy sẵn: bấm V. Chạy, chém và hồi chiêu nhanh hơn, đòn đầu trúng boss làm nó khựng. Phím T để làm lại.',
+    name: 'Cực Cảnh', hint: 'Thanh sát ý đầy sẵn: bấm V. Sát ý nổ, boss khựng 3 giây, rồi 10 giây mạnh và nhanh hơn hẳn. Phím T để làm lại.',
     setup: { ...BASE, stage: 'huyet_cuu', isStill: false, isEndless: false, isCharged: true, skills: { ngu_kiem: 3 }, groups: [{ id: 'dang_hoa_nguyen', count: 1 }] },
   },
   'dang-hoa': {

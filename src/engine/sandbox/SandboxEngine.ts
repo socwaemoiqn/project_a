@@ -10,6 +10,7 @@ import { ARENAS, type ArenaDefinition } from '../../data/arenas';
 import type { CameraSettings } from '../../data/cameraConfig';
 import { DASH, TIME_SCALE, TRAINING_DUMMY } from '../../data/characterConfig';
 import { DRAGON_PALM, DRAGON_TURNS } from '../../data/dragonPalm';
+import { EXTREME } from '../../data/extreme';
 import { FIVE_SOUNDS } from '../../data/fiveElements';
 import { ENEMIES, HORDE, type BossId, type MimicSpellId } from '../../data/enemies';
 import { GRAPHICS } from '../../data/graphics';
@@ -631,6 +632,7 @@ export class SandboxEngine {
       scene: this.scene, events, player, stats: this.statSheet,
       enemies: () => enemies.active,
       isUnlocked: () => this.run.hasExtreme,
+      burst: () => this.burstExtreme(),
       onChange: (state) => {
         bus.emit('extreme:change', { state });
         if (state === 'ready') audio.play('reward');
@@ -1231,6 +1233,19 @@ export class SandboxEngine {
     this.enemyRenderer.update(dt, this.enemies.active, this.frameContext.billboard);
     this.vfx.update(dt, camera);
     this.numbers.update(dt, camera.quaternion);
+  }
+
+  /** Sát ý nổ quanh người lúc Cực Cảnh bật: xoá đạn, hất văng và choáng quái, khựng hình một nhịp. */
+  private burstExtreme(): void {
+    const { radius, knockback, stun, freeze, shake, color } = EXTREME.burst;
+    const { x, z } = this.player.position;
+    this.bullets.dispel();
+    this.combat.strike({ reach: radius, damage: 0, knockback, color, source: null, stun });
+    this.vfx.shockwave(x, z, radius, color);
+    this.vfx.shockwave(x, z, radius * 0.55, color);
+    this.view.shake(shake);
+    this.hitStop = freeze;
+    this.audio.play('baguaBlast');
   }
 
   private castExtreme(): void {

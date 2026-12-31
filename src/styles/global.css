@@ -7691,76 +7691,119 @@ input[type='range'] {
   font-weight: 600;
 }
 
-/* Thanh sát ý (Cực Cảnh): nằm trên mép trái của cụm kỹ năng, đầy thì viền đỏ và nhịp sáng. */
-.extreme-meter {
+/* Ấn sát ý (Cực Cảnh): huyết nhãn tròn trên giữa cụm kỹ năng. `--charge` là phần đã nạp, lúc bật là phần giờ còn lại. */
+.extreme-seal {
+  --charge: 0;
   position: absolute;
-  left: 22px;
-  bottom: calc(100% - 24px);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 3px 6px 3px 10px;
+  left: 50%;
+  bottom: calc(100% - 2px);
+  width: 116px;
+  height: 116px;
+  margin-left: -58px;
+  padding: 0;
   color: var(--muted);
   font: inherit;
-  font-size: 12px;
-  background: var(--pill);
-  border: 1px solid var(--gilt-soft);
-  border-radius: 999px;
+  background: none;
+  border: 0;
   cursor: var(--cursor-default);
 }
 
-.extreme-meter b {
-  min-width: 62px;
-  text-align: left;
+.extreme-seal svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.extreme-rim { fill: #120406; stroke: var(--gilt); stroke-width: 2.5; }
+.extreme-stud { fill: var(--gilt); }
+.extreme-blood { transform: translateY(calc((1 - var(--charge)) * 74px)); }
+.extreme-eye { fill: none; stroke: #7a2630; stroke-width: 2.5; }
+.extreme-pupil { fill: #14000a; stroke: #7a2630; stroke-width: 2; }
+.extreme-ring-track { fill: none; stroke: #2b0b10; stroke-width: 4; }
+.extreme-ring { fill: none; stroke: #ff2a3c; stroke-width: 4; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--charge)); }
+.extreme-flames { opacity: 0; }
+.extreme-flames path { fill: #e0142c; stroke: #1c0006; stroke-width: 2; }
+
+.extreme-label {
+  position: absolute;
+  left: 50%;
+  bottom: -2px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 10px;
+  font-size: 12px;
+  white-space: nowrap;
+  background: var(--pill);
+  border: 1px solid var(--gilt-soft);
+  border-radius: 999px;
+  transform: translateX(-50%);
 }
 
-.extreme-track {
-  width: 110px;
-  height: 7px;
-  overflow: hidden;
-  background: #0b1a1b;
-  border: 1px solid var(--line);
-}
-
-.extreme-track span {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, #5c0a16, #ff2a3c);
-  transform: scaleX(0);
-  transform-origin: left;
-}
-
-.extreme-meter kbd {
-  padding: 0 5px;
+.extreme-label kbd {
+  padding: 0 6px;
+  color: #120406;
   font: inherit;
-  border: 1px solid var(--line);
+  font-weight: 700;
+  background: var(--accent);
   border-radius: 3px;
 }
 
-.extreme-meter[data-state='ready'] {
-  color: var(--text);
-  border-color: #ff2a3c;
-  box-shadow: 0 0 10px #ff2a3c88;
-  cursor: var(--cursor-pointer);
-  animation: extreme-ready 0.7s ease-out 3;
+.extreme-seal[data-state='ready'],
+.extreme-seal[data-state='active'] {
+  color: #fff;
 }
 
-.extreme-meter[data-state='ready'] kbd {
-  color: var(--accent);
-  border-color: var(--accent);
+.extreme-seal[data-state='ready'] { cursor: var(--cursor-pointer); }
+.extreme-seal:is([data-state='ready'], [data-state='active']) svg { filter: drop-shadow(0 0 10px #ff2a3c); }
+.extreme-seal:is([data-state='ready'], [data-state='active']) .extreme-flames { opacity: 1; animation: extreme-flicker 0.45s ease-in-out infinite alternate; }
+.extreme-seal:is([data-state='ready'], [data-state='active']) :is(.extreme-eye, .extreme-pupil) { stroke: #ffd2a0; }
+.extreme-seal:is([data-state='ready'], [data-state='active']) .extreme-label { border-color: #ff2a3c; }
+.extreme-seal[data-state='ready'] svg { animation: extreme-ready 0.9s ease-in-out infinite; }
+.extreme-seal:focus-visible svg { filter: drop-shadow(0 0 8px var(--accent)); }
+
+.extreme-screen span,
+.extreme-screen svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
-.extreme-meter[data-state='active'] {
-  color: #ff8a90;
-  border-color: #ff2a3c;
+.extreme-vignette {
+  background: radial-gradient(ellipse at center, transparent 48%, rgb(110 0 20 / 45%) 78%, rgb(20 0 6 / 82%));
 }
 
-@keyframes extreme-ready {
-  40% { transform: scale(1.1); }
+.extreme-flash {
+  background: #ff3a4a;
+  opacity: 0;
+  animation: extreme-flash 0.55s ease-out;
 }
+
+.extreme-screen path {
+  fill: none;
+  stroke: #ff2a3c;
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 6px #ff2a3c);
+  animation: extreme-bolt 0.5s steps(2, jump-none) infinite alternate;
+}
+
+.skill-verse.skill-extreme {
+  top: auto;
+  bottom: calc(232px * var(--hud-scale, 1));
+  line-height: 1.1;
+  color: #ffe3d0;
+  font-size: clamp(48px, 8vw, 110px);
+  text-shadow: 0 0 18px #ff1830, 0 0 44px #c4001c, 3px 3px 0 #1c0006;
+  background: linear-gradient(90deg, transparent, rgb(60 0 10 / 82%) 28% 72%, transparent);
+}
+
+@keyframes extreme-ready { 50% { transform: scale(1.12); } }
+@keyframes extreme-flicker { to { opacity: 0.55; } }
+@keyframes extreme-flash { 0% { opacity: 0.6; } to { opacity: 0; } }
+@keyframes extreme-bolt { from { opacity: 0.15; } to { opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .extreme-meter[data-state='ready'] { animation: none; }
+  .extreme-seal svg,
+  .extreme-seal .extreme-flames,
+  .extreme-screen path,
+  .extreme-flash { animation: none !important; }
 }
 
 .battle-deck {

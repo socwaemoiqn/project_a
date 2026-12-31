@@ -1,6 +1,6 @@
 /**
- * @file Số liệu Cực Cảnh: thanh sát ý nạp bằng gì, bật được bao lâu, mạnh thêm bao nhiêu, và màu sét quanh người.
- * `ExtremeSystem` và `ExtremeAura` đọc. Chỉ có dữ liệu. Số chưa đo bằng máy chơi thử.
+ * @file Số liệu Cực Cảnh: thanh sát ý nạp bằng gì, bật được bao lâu, mạnh thêm bao nhiêu, cú nổ lúc bật, và màu sét quanh
+ * người. `ExtremeSystem` và `ExtremeAura` đọc. Chỉ có dữ liệu. Số chưa đo bằng máy chơi thử.
  */
 import type { MilestoneId } from './unlocks';
 
@@ -8,34 +8,45 @@ export const EXTREME = {
   /** Hạ ải này rồi thì có thanh sát ý ở mọi ải, trừ Luyện tập và Tâm ma. */
   unlock: 'stage:thon_chay' as MilestoneId,
   /** Phần thanh nạp được khi hạ một con, theo hạng. */
-  kill: { normal: 0.02, champion: 0.2 },
-  perfectBlock: 0.25,
+  kill: { normal: 0.03, champion: 0.35 },
+  perfectBlock: 0.5,
   /** Lướt xuyên qua một đòn, mỗi lần lướt tính một lần. */
-  dodge: 0.1,
+  dodge: 0.2,
+  /** Đang đánh trúng boss thì mỗi giây nạp chừng này, coi là còn đang đánh trong `bossHitMemory` giây sau đòn cuối. */
+  bossPerSecond: 0.02,
+  bossHitMemory: 1,
   /** Đang đánh bầy mà chừng này giây không hạ được con nào thì thanh bắt đầu tụt. Đánh boss và lúc thanh đã đầy thì không tụt. */
   decayAfter: 4,
   decayPerSecond: 0.06,
-  duration: 6,
-  /** Phần chạy và đánh nhanh thêm. */
-  haste: 0.3,
-  /** Đòn đầu trúng boss làm nó khựng chừng này giây. */
-  stagger: 1.5,
+  duration: 10,
+  /** Phần chạy, chém và hồi chiêu nhanh thêm. */
+  haste: 0.5,
+  /** Phần sát thương tăng thêm. */
+  damage: 0.6,
+  /** Boss khựng chừng này giây khi Cực Cảnh bật. Đang tung tuyệt kỹ thì chờ nó tung xong. */
+  stagger: 3,
+  /** Sát ý nổ quanh người lúc bật: xoá đạn, hất và choáng quái trong bán kính. `freeze` là số giây khựng hình. */
+  burst: { radius: 7, knockback: 16, stun: 1.5, freeze: 0.3, shake: 0.7, color: 0xff2a3c },
 } as const;
 
-/** Tia sét đỏ đen bám quanh người lúc đang Cực Cảnh. */
+/** Tia sét đỏ đen, cột sát khí và bóng mờ bám theo người lúc đang Cực Cảnh. */
 export const EXTREME_AURA = {
-  bolts: 7,
+  bolts: 11,
   segments: 6,
   /** Bán kính quanh trục người và chiều cao tia đạt tới. */
-  radius: 0.68,
-  height: 1.9,
+  radius: 0.85,
+  height: 2.3,
   /** Độ lệch ngang của mỗi khúc. */
-  jitter: 0.22,
-  width: 0.06,
+  jitter: 0.24,
+  width: 0.07,
   /** Bề rộng lớp viền đen bọc ngoài lõi đỏ. */
-  edge: 0.17,
+  edge: 0.2,
   /** Số lần vẽ lại hình tia mỗi giây. */
   rate: 18,
   core: 0xff2a3c,
   shadow: 0x14000a,
+  /** Cột sát khí sau lưng: rộng, cao, độ đậm. */
+  glow: { width: 2.4, height: 3.2, opacity: 0.55 },
+  /** Bóng mờ đỏ để lại khi di chuyển: số bóng, cách nhau bao lâu, tan trong bao lâu. */
+  ghosts: { count: 6, every: 0.06, life: 0.36, opacity: 0.55 },
 } as const;

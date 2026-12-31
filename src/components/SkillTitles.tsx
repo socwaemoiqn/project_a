@@ -57,14 +57,15 @@ export function SkillTitles({ bus, strings }: SkillTitlesProps) {
   }, [bus]);
 
   if (!title && !foe) return null;
-  const isVerse = title?.title === 'bagua' || title?.title === 'baguaBlast';
+  const isExtreme = title?.title === 'extreme';
+  const isVerse = isExtreme || title?.title === 'bagua' || title?.title === 'baguaBlast';
   return (
     <div className="combat-overlay" aria-hidden="true">
       {/* `key` đổi theo lượt nên animation chạy lại từ đầu, kể cả khi tung lại cùng một chiêu. */}
       {title && (
         <p
           key={title.turn}
-          className={isVerse ? 'skill-title skill-verse' : 'skill-title'}
+          className={isVerse ? `skill-title skill-verse${isExtreme ? ' skill-extreme' : ''}` : 'skill-title'}
           style={isVerse ? undefined : { left: `${title.x * 100}%`, top: `${title.y * 100}%` }}
         >
           {textOf(title, strings)}
