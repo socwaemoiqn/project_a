@@ -300,6 +300,8 @@ export interface EngineEvents {
   /** Liên tục: giới hạn khoảng 12 Hz. Ghi vào DOM qua ref, không dùng React state. */
   /** Trạng thái thanh sát ý (Cực Cảnh) và số lượt còn lại. `locked` là ván này không có, `spent` là hết lượt. */
   'extreme:change': { state: 'locked' | 'charging' | 'ready' | 'active' | 'spent'; uses: number };
+  /** Một đợt sét "Tử" vừa tung: UI hiện chữ. `isFirst` là đợt đầu của lần bật, chữ to hơn. */
+  'extreme:death': { isFirst: boolean };
   /** Người chơi bấm V để bật Cực Cảnh. */
   'cmd:extreme': Record<string, never>;
   telemetry: {

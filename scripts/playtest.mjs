@@ -7635,6 +7635,27 @@ test('Cực Cảnh: nạp sát ý, bật bằng V, nhanh hơn, làm boss khựng
   assert.deepEqual(result.spent, { state: 'spent', uses: 0, charge: 0 });
 });
 
+test('Cực Cảnh: sét Tử giết tối đa 10 quái con mỗi đợt, chừa Thạch Ma, hiện chữ Tử', async (page) => {
+  await page.evaluate(() => { window.location.hash = '#thu/sat-tu'; });
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.enemies.active.some((enemy) => enemy.id === 'yeu_lang'));
+  await look(page, () => { engine.player.isImmortal = true; engine.skills.update = () => {}; window.drive(1); });
+  await page.keyboard.press('v');
+  const first = await look(page, () => {
+    const count = (rank) => engine.enemies.active.filter((enemy) => enemy.isAlive && enemy.definition.rank === rank).length;
+    const before = { minion: count('minion'), elite: count('elite') };
+    window.drive(1.8);
+    return { before, after: { minion: count('minion'), elite: count('elite') } };
+  });
+  await page.locator('.death-word').waitFor({ state: 'attached' });
+  const last = await look(page, () => {
+    window.drive(9);
+    return { minion: engine.enemies.active.filter((enemy) => enemy.isAlive && enemy.definition.rank === 'minion').length, elite: engine.enemies.active.filter((enemy) => enemy.isAlive && enemy.definition.rank === 'elite').length };
+  });
+  assert.equal(first.before.minion - first.after.minion, 10, JSON.stringify(first));
+  assert.equal(last.minion, 0);
+  assert.equal(last.elite, first.before.elite);
+});
+
 test('boss Đằng Hoá Nguyên: chưởng để lại hố chậm, phiên quét hai nửa, xích làm chậm, vòng hồn, Che Trời và Vạn Hồn Thiên La', async (page) => {
   await page.evaluate(() => { window.location.hash = '#thu/dang-hoa'; });
   await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.enemies.active.some((enemy) => enemy.id === 'dang_hoa_nguyen'));

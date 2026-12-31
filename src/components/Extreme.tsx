@@ -77,15 +77,42 @@ const EDGE_BOLTS = [
   'M12 0L18 5L22 2L31 6L36 1', 'M62 0L69 6L73 2L84 5L90 0', 'M8 100L15 95L19 98L28 94', 'M70 100L77 94L82 97L93 95',
 ];
 
+/** Chữ "Tử" kiểu thư pháp đập xuống giữa màn mỗi đợt sét: nét mực đỏ viền đen, sau lưng là chữ 死 mờ. */
+function DeathWord({ bus }: Pick<ExtremeProps, 'bus'>) {
+  const [cast, setCast] = useState<{ turn: number; isFirst: boolean } | null>(null);
+  useEffect(() => {
+    let turn = 0;
+    return bus.on('extreme:death', ({ isFirst }) => setCast({ turn: ++turn, isFirst }));
+  }, [bus]);
+  if (!cast) return null;
+  // `key` đổi theo lượt nên animation chạy lại từ đầu.
+  return (
+    <svg key={cast.turn} className={cast.isFirst ? 'death-word' : 'death-word death-word-small'} viewBox="-150 -110 300 220">
+      <defs>
+        <filter id="death-brush" x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.045 0.09" numOctaves="3" seed="7" />
+          <feDisplacementMap in="SourceGraphic" scale="11" />
+        </filter>
+      </defs>
+      <text className="death-word-seal" y="8">死</text>
+      <g filter="url(#death-brush)">
+        <path className="death-word-slash" d="M-138 58Q-20 8 140 -62Q30 14 -132 70Z" />
+        <text className="death-word-ink" y="4">Tử</text>
+      </g>
+    </svg>
+  );
+}
+
 /** Lớp phủ lúc đang Cực Cảnh: chớp một cái rồi viền màn hình đỏ sẫm, sét chạy quanh mép. */
 export function ExtremeScreen({ bus }: Pick<ExtremeProps, 'bus'>) {
   const { state } = useExtreme(bus);
   if (state !== 'active') return null;
   return (
     <div className="combat-overlay extreme-screen" aria-hidden="true">
+      <DeathWord bus={bus} />
       <span className="extreme-vignette" />
       <span className="extreme-flash" />
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+      <svg className="extreme-bolts" viewBox="0 0 100 100" preserveAspectRatio="none">
         {EDGE_BOLTS.map((path, index) => <path key={path} d={path} style={{ animationDelay: `${(index * 0.13) % 0.5}s` }} />)}
       </svg>
     </div>

@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.200.0 - 2027-01-01 01:51 - Sét Tử
+
+- [Tính năng] Đang Cực Cảnh, sét đỏ tự nhảy qua tối đa 10 quái con mỗi đợt và giết chúng, kèm chữ "Tử" và tiếng hô. Boss và tinh anh không bị.
+
 ## 0.199.2 - 2027-01-01 01:46 - Giới hạn lượt Cực Cảnh
 
 - [Cân bằng] Mỗi trận bật Cực Cảnh được 1 lần; boss cuối ra thì thêm 2 lần. Ấn sát ý ghi số lượt còn lại.

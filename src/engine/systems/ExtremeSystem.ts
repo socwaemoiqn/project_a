@@ -1,11 +1,13 @@
 /**
  * @file Cực Cảnh: thanh sát ý nạp bằng hạ quái, đánh trúng boss, đỡ hoàn hảo và lướt xuyên đòn; đầy thì bấm V: sát ý nổ
  * quanh người, boss khựng, rồi một lúc mạnh và nhanh hơn hẳn, chiêu hồi lại, không bị đánh khựng. Mỗi trận có số lượt
- * giới hạn, boss cuối (hoặc tinh anh cuối) ra thì được thêm. Số liệu ở src/data/extreme.ts, hình ở `ExtremeAura`, thanh ở `BattleBar`.
+ * giới hạn, boss cuối (hoặc tinh anh cuối) ra thì được thêm. Đang bật thì sét "Tử" tự tung từng đợt, nhảy qua các quái con
+ * và giết chúng (`DeathBolts` vẽ); boss và tinh anh không bị chọn. Số liệu ở src/data/extreme.ts, hình ở `ExtremeAura`, thanh ở `BattleBar`.
  */
 import type * as THREE from 'three';
 import { EXTREME } from '../../data/extreme';
 import type { CharacterController } from '../character/CharacterController';
+import { DeathBolts } from '../entities/DeathBolts';
 import type { RunEvents } from '../core/RunEvents';
 import type { Enemy } from '../entities/Enemy';
 import { ExtremeAura } from '../entities/ExtremeAura';
@@ -25,6 +27,10 @@ export interface ExtremeContext {
   onChange: (state: ExtremeState, uses: number) => void;
   /** Cú nổ sát ý lúc bật. */
   burst: () => void;
+  /** Giết hẳn một quái con bị sét "Tử" đánh trúng. */
+  execute: (enemy: Enemy) => void;
+  /** Một đợt sét "Tử" vừa bắt đầu; `isFirst` là đợt đầu của lần bật. */
+  onDeathCast: (isFirst: boolean) => void;
 }
 
 export class ExtremeSystem implements GameSystem {
@@ -35,6 +41,14 @@ export class ExtremeSystem implements GameSystem {
   uses: number = EXTREME.uses;
   private hasBossUses = false;
   private readonly aura: ExtremeAura;
+  private readonly bolts: DeathBolts;
+  /** Giờ tới đợt sét kế, số con đợt này còn được đánh, giờ tới nhịp nhảy kế, điểm tia đang đứng. */
+  private castWait = 0;
+  private hopsLeft = 0;
+  private hopWait = 0;
+  private fromX = 0;
+  private fromZ = 0;
+  private hasCast = false;
   private idle = 0;
   private remaining = 0;
   /** Boss còn chờ ăn cú khựng của lần bật này. */
@@ -46,6 +60,7 @@ export class ExtremeSystem implements GameSystem {
 
   constructor(private readonly context: ExtremeContext) {
     this.aura = new ExtremeAura(context.scene);
+    this.bolts = new DeathBolts(context.scene);
     context.events.on('enemy:killed', (enemy) => {
       this.idle = 0;
       if (!enemy.isBoss) this.gain(enemy.championId ? EXTREME.kill.champion : EXTREME.kill.normal);
@@ -60,6 +75,9 @@ export class ExtremeSystem implements GameSystem {
     const { player, stats } = this.context;
     this.uses--;
     this.remaining = EXTREME.duration;
+    this.castWait = EXTREME.death.first;
+    this.hopsLeft = 0;
+    this.hasCast = false;
     this.hasStaggered = false;
     player.haste = 1 + EXTREME.haste;
     player.isRampaging = true;
@@ -83,6 +101,7 @@ export class ExtremeSystem implements GameSystem {
   }
 
   update(dt: number, { isRunning, canFight, billboard }: FrameContext): void {
+    this.bolts.update(dt);
     if (!isRunning || !this.context.isUnlocked()) {
       if (this.state !== 'locked') this.reset();
       return;
@@ -97,6 +116,7 @@ export class ExtremeSystem implements GameSystem {
         return;
       }
       this.stagger();
+      this.cast(dt, billboard);
       const { player } = this.context;
       this.aura.update(dt, player.position, billboard, player.rig.sheetMesh);
     } else if (this.state === 'charging') {
@@ -105,6 +125,8 @@ export class ExtremeSystem implements GameSystem {
   }
 
   reset(): void {
+    this.bolts.clear();
+    this.hopsLeft = 0;
     if (this.state === 'active') this.end();
     this.uses = EXTREME.uses;
     this.hasBossUses = false;
@@ -115,6 +137,7 @@ export class ExtremeSystem implements GameSystem {
 
   dispose(): void {
     this.aura.dispose();
+    this.bolts.dispose();
   }
 
   /** Boss đang trên sân, kể cả con do Phòng thử thả. */
@@ -163,6 +186,53 @@ export class ExtremeSystem implements GameSystem {
     if (this.bossHit <= 0) return;
     this.bossHit -= dt;
     this.gain(EXTREME.bossPerSecond * dt);
+  }
+
+  /** Đợt sét "Tử": tới giờ thì bắt đầu từ người chơi, rồi mỗi nhịp nhảy sang quái con gần nhất. Không có con nào thì chờ. */
+  private cast(dt: number, billboard: THREE.Quaternion): void {
+    const { targets, hop, every } = EXTREME.death;
+    this.castWait -= dt;
+    if (this.hopsLeft <= 0) {
+      if (this.castWait > 0) return;
+      const { x, z } = this.context.player.position;
+      if (!this.findPrey(x, z)) return;
+      this.castWait = every;
+      this.hopsLeft = targets;
+      this.hopWait = 0;
+      this.fromX = x;
+      this.fromZ = z;
+      this.context.onDeathCast(!this.hasCast);
+      this.hasCast = true;
+    }
+    this.hopWait -= dt;
+    if (this.hopWait > 0) return;
+    this.hopWait = hop;
+    const prey = this.findPrey(this.fromX, this.fromZ);
+    if (!prey) {
+      this.hopsLeft = 0;
+      return;
+    }
+    const { x, z } = prey.position;
+    this.bolts.strike(this.fromX, this.fromZ, x, z, billboard);
+    this.fromX = x;
+    this.fromZ = z;
+    this.hopsLeft--;
+    this.context.execute(prey);
+  }
+
+  /** Quái con còn đánh trúng được gần điểm đã cho nhất. Boss, tinh anh và hạng mạnh hơn không tính. */
+  private findPrey(x: number, z: number): Enemy | null {
+    let best: Enemy | null = null;
+    let nearest: number = EXTREME.death.range ** 2;
+    for (const enemy of this.context.enemies()) {
+      if (!enemy.isAlive || enemy.definition.rank !== 'minion' || enemy.championId || enemy.isFinale || !enemy.isTargetable || enemy.isDropping || enemy.isRoaring) continue;
+      const distance = (enemy.position.x - x) ** 2 + (enemy.position.z - z) ** 2;
+      if (distance < nearest) {
+        nearest = distance;
+        best = enemy;
+      }
+    }
+    return best;
   }
 
   /** Boss khựng một lần mỗi lần bật. Đang tung tuyệt kỹ, đã nổi giận ra đòn hoặc còn đang đáp xuống thì để dành. */

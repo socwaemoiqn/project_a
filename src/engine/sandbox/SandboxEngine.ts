@@ -633,6 +633,14 @@ export class SandboxEngine {
       enemies: () => enemies.active,
       isUnlocked: () => this.run.hasExtreme,
       burst: () => this.burstExtreme(),
+      execute: (enemy) => this.executeByExtreme(enemy),
+      onDeathCast: (isFirst) => {
+        bus.emit('extreme:death', { isFirst });
+        audio.play('thunder');
+        if (isFirst) audio.playVoice(EXTREME.death.voice, 'shout');
+        else audio.play('soul');
+        this.view.shake(isFirst ? 0.45 : 0.2);
+      },
       onChange: (state, uses) => {
         bus.emit('extreme:change', { state, uses });
         if (state === 'ready') audio.play('reward');
@@ -1248,8 +1256,19 @@ export class SandboxEngine {
     this.audio.play('baguaBlast');
   }
 
+  /** Sét "Tử" đánh trúng: mất đúng phần máu còn lại, không né, không kháng. Con có nhiều giai đoạn thì đánh tiếp cho chết. */
+  private executeByExtreme(enemy: Enemy): void {
+    const { x, z } = enemy.position;
+    for (let i = 0; i < 4 && enemy.isAlive; i++) {
+      const hit = { damage: enemy.currentHp + 1, knockback: 0, directionX: 0, directionZ: 1, isFixed: true, noAffliction: true };
+      if (!this.combat.hurt(enemy, hit, EXTREME.burst.color, 'extreme')) break;
+    }
+    this.vfx.shockwave(x, z, 0.9, EXTREME.burst.color);
+  }
+
   private castExtreme(): void {
     if (this.run.isFrozen || !this.extreme.activate()) return;
+    this.audio.preloadVoice(EXTREME.death.voice);
     this.audio.play('thunder');
     const { x, z } = this.player.position;
     const at = this.labelPoint.set(x, FOE_TITLE_HEIGHT, z).project(this.view.camera);

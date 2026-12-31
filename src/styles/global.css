@@ -7765,7 +7765,7 @@ input[type='range'] {
 .extreme-seal:focus-visible svg { filter: drop-shadow(0 0 8px var(--accent)); }
 
 .extreme-screen span,
-.extreme-screen svg {
+.extreme-screen .extreme-bolts {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -7782,13 +7782,38 @@ input[type='range'] {
   animation: extreme-flash 0.55s ease-out;
 }
 
-.extreme-screen path {
+.extreme-screen .extreme-bolts path {
   fill: none;
   stroke: #ff2a3c;
   stroke-width: 3px;
   vector-effect: non-scaling-stroke;
   filter: drop-shadow(0 0 6px #ff2a3c);
   animation: extreme-bolt 0.5s steps(2, jump-none) infinite alternate;
+}
+
+.death-word {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: min(560px, 62vw);
+  overflow: visible;
+  text-anchor: middle;
+  dominant-baseline: central;
+  transform: translate(-50%, -50%);
+  animation: death-word 1.3s cubic-bezier(.22, .8, .24, 1) forwards;
+}
+
+.death-word-small { width: min(300px, 34vw); animation-duration: 0.9s; }
+.death-word-ink { fill: #e3132b; stroke: #120003; stroke-width: 9; paint-order: stroke; font-family: var(--font-display); font-size: 140px; font-weight: 700; }
+.death-word-seal { fill: #3d0008; opacity: 0.55; font-family: KaiTi, STKaiti, 'Kaiti SC', serif; font-size: 210px; }
+.death-word-slash { fill: #120003; }
+
+@keyframes death-word {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(2.6) rotate(-9deg); }
+  14% { opacity: 1; transform: translate(-50%, -50%) scale(0.94) rotate(-3deg); }
+  24% { transform: translate(-50%, -50%) scale(1.04) rotate(-3deg); }
+  70% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-3deg); }
+  100% { opacity: 0; transform: translate(-50%, -54%) scale(1.16) rotate(-3deg); }
 }
 
 .skill-verse.skill-extreme {
@@ -7809,7 +7834,7 @@ input[type='range'] {
 @media (prefers-reduced-motion: reduce) {
   .extreme-seal svg,
   .extreme-seal .extreme-flames,
-  .extreme-screen path,
+  .extreme-screen .extreme-bolts path,
   .extreme-flash { animation: none !important; }
 }
 

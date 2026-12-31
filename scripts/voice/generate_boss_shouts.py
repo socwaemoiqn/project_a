@@ -17,6 +17,8 @@ VOICE = "vi-VN-NamMinhNeural"  # Giọng nam, cùng giọng với phim
 # file, lời, tốc độ, cao độ
 SHOUTS = [
     ("trieu_khoi/that_tinh", "Thất Tinh Kiếm Trận!", "+0%", "-12Hz"),
+    # Tiếng hô của người chơi lúc tung sét "Tử" trong Cực Cảnh (src/data/extreme.ts).
+    ("cuc_canh/tu", "Tử!", "-35%", "-28Hz"),
 ]
 
 for name, text, rate, pitch in SHOUTS:

@@ -1441,6 +1441,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Lưỡi lửa quanh ấn: FLAMES. Tia sét ở mép màn hình: EDGE_BOLTS. Màu và chuyển động ở .extreme-* trong global.css.'],
     related: ['src/styles/global.css', 'src/engine/systems/ExtremeSystem.ts'],
   },
+  'src/engine/entities/DeathBolts.ts': {
+    summary: 'Tia sét "Tử" của Cực Cảnh: đường gãy đỏ đen nối hai điểm rồi tan.',
+    tweaks: ['Hình tia: DEATH_BOLT trong src/data/extreme.ts.'],
+    related: ['src/engine/systems/ExtremeSystem.ts'],
+  },
   'src/engine/entities/ExtremeAura.ts': {
     summary: 'Tia sét đỏ đen, cột sát khí và bóng mờ quanh người lúc đang Cực Cảnh.',
     related: ['src/data/extreme.ts'],
