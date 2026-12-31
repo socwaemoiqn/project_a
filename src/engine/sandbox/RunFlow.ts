@@ -9,6 +9,7 @@
  * `SandboxEngine` gọi theo lệnh từ UI và hỏi `isFrozen` để dừng mô phỏng. Báo ra UI qua `EventBus`, lưu kỷ lục qua `SaveStore`.
  */
 import { ANOMALIES, ANOMALY_IDS, ANOMALY_PLAN, type AnomalyId } from '../../data/anomalies';
+import { EXTREME } from '../../data/extreme';
 import { hasFiveElements } from '../../data/fiveElements';
 import { GUARD, DEFAULT_PRESET, type PresetId } from '../../data/characterConfig';
 import { isSkinOpen, SKINS } from '../../data/skins';
@@ -432,6 +433,10 @@ export class RunFlow {
   /** Ván này tự ra sự kiện giữa trận: không phải Luyện tập, Phòng thử hay Tâm ma. */
   get hasEncounters(): boolean {
     return !this.isPractice && !this.isTesting && !this.dueling;
+  }
+  /** Ván này có thanh sát ý: đã hạ ải mở Cực Cảnh, hoặc đang ở Phòng thử. Luyện tập và Tâm ma không có. */
+  get hasExtreme(): boolean {
+    return !this.isPractice && !this.dueling && (this.isTesting || this.milestones.includes(EXTREME.unlock));
   }
   /** Linh Thạch thưởng thêm trong ván, như rương phong ấn. Cùng số phận với tiền nhặt từ quái. */
   addStones(amount: number): void {

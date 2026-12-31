@@ -154,6 +154,14 @@ export const TEST_SCENES = {
     name: 'Thôn cháy: hồn nô đầu đàn', hint: 'Đi quanh thôn đang cháy. Hồn Nô Đầu Đàn phóng ba sợi xích làm chậm, rồi gọi hồn rơi xuống chỗ đứng. Phím T để làm lại.',
     setup: { ...BASE, stage: 'thon_chay', isStill: false, isEndless: false, groups: [{ id: 'hon_no_chua', count: 1 }, { id: 'hon_no', count: 8 }] },
   },
+  'cuc-canh': {
+    name: 'Cực Cảnh', hint: 'Thanh sát ý đầy sẵn: bấm V. Sát ý nổ, boss khựng 3 giây, rồi 10 giây mạnh và nhanh hơn hẳn. Phím T để làm lại.',
+    setup: { ...BASE, stage: 'huyet_cuu', isStill: false, isEndless: false, isCharged: true, skills: { ngu_kiem: 3 }, groups: [{ id: 'dang_hoa_nguyen', count: 1 }] },
+  },
+  'sat-tu': {
+    name: 'Cực Cảnh: sét Tử', hint: 'Bấm V: tối đa 3 tia sét đỏ, mỗi tia đi lần lượt qua 10 quái con và giết chúng. Thạch Ma (hạng tinh anh) không bị đánh. Phím T để làm lại.',
+    setup: { ...BASE, stage: 'huyet_cuu', isStill: false, isEndless: false, isCharged: true, groups: [{ id: 'yeu_lang', count: 40 }, { id: 'thach_ma', count: 3 }] },
+  },
   'dang-hoa': {
     name: 'Đằng Hoá Nguyên: chưởng, phiên, xích, vòng hồn', hint: 'Cửu U Chưởng: chạy khỏi vòng đỏ rồi lướt qua sóng. Hồn Phiên: sang nửa bên kia. Xích hồn: đứng giữa hai tia. Vòng hồn: lách qua khe. Phím T để làm lại.',
     setup: { ...BASE, stage: 'huyet_cuu', isStill: false, isEndless: false, groups: [{ id: 'dang_hoa_nguyen', count: 1 }] },

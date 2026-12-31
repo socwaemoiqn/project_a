@@ -21,6 +21,7 @@ import type { InputManager } from '../engine/core/InputManager';
 import { keepGameFocus } from './GameHUD';
 import { ActionIcon, qIcon } from './actionIcons';
 import { describeFive, ElementMark, ElementSign, FiveSealIcon } from './ElementBadge';
+import { ExtremeSeal } from './Extreme';
 import { PearlOrb } from './PearlOrb';
 import { ActionInfo, describeGuard, InfoBody, SkillInfo, type BarAction } from './SkillInfo';
 import { UpgradeIcon } from './upgradeIcons';
@@ -132,12 +133,14 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.code !== 'KeyF' || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-      bus.emit('cmd:cards', {});
+      if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.code === 'KeyF') bus.emit('cmd:cards', {});
+      if (event.code === 'KeyV') bus.emit('cmd:extreme', {});
     };
     window.addEventListener('keydown', onKeyDown);
     const offPad = bus.on('gamepad:press', ({ action }) => {
       if (action === 'cards') bus.emit('cmd:cards', {});
+      if (action === 'extreme') bus.emit('cmd:extreme', {});
     });
     return () => {
       window.removeEventListener('keydown', onKeyDown);
@@ -187,6 +190,7 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
       </div>
 
       <div className="battle-deck">
+        <ExtremeSeal bus={bus} strings={strings} />
         <div className="battle-level">
           {isFive && (
             <span ref={fiveSlot} className="five-slot" tabIndex={0} role="img" aria-label={strings.nguHanh} {...hoverProps({ kind: 'five' })}>

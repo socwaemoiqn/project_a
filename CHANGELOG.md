@@ -4,6 +4,34 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.201.2 - 2027-01-01 01:59 - Đường bay sét Tử
+
+- [Giao diện] Mỗi tia sét "Tử" quấn quanh người vài vòng, lượn khắp sân rồi mới lao vào quái; tia đã phóng bay nốt cả khi Cực Cảnh hết.
+
+## 0.201.1 - 2027-01-01 01:54 - Nhịp sét Tử
+
+- [Cân bằng] Sét "Tử" bay tới từng con, dừng một chút rồi mới sang con kế; mỗi lần bật tối đa 3 tia, cách nhau 3 giây. Chữ "Tử" chỉ hiện một lần.
+
+## 0.201.0 - 2027-01-01 01:51 - Sét Tử
+
+- [Tính năng] Đang Cực Cảnh, sét đỏ tự nhảy qua tối đa 10 quái con mỗi đợt và giết chúng, kèm chữ "Tử" và tiếng hô. Boss và tinh anh không bị.
+
+## 0.200.2 - 2027-01-01 01:46 - Giới hạn lượt Cực Cảnh
+
+- [Cân bằng] Mỗi trận bật Cực Cảnh được 1 lần; boss cuối ra thì thêm 2 lần. Ấn sát ý ghi số lượt còn lại.
+
+## 0.200.1 - 2027-01-01 01:27 - Cực Cảnh mạnh hơn và có giao diện mới
+
+- [Cân bằng] Đỡ hoàn hảo nạp 50% thanh sát ý, lướt xuyên đòn 20%; đánh trúng boss cũng nạp.
+- [Cân bằng] Cực Cảnh kéo dài 10 giây: sát thương tăng 60%, nhanh hơn 50%, hồi lại chiêu, không bị đánh khựng.
+- [Tính năng] Lúc bật, sát ý nổ quanh người: xoá đạn, hất và choáng quái, boss khựng 3 giây.
+- [Giao diện] Ấn sát ý hình huyết nhãn, chữ Cực Cảnh lớn, viền màn hình nổi sét, hào quang và bóng mờ đỏ.
+
+## 0.200.0 - 2027-01-01 01:13 - Cực Cảnh
+
+- [Tính năng] Thanh sát ý: hạ quái, đỡ hoàn hảo và lướt xuyên đòn để tích, đầy thì bấm V (tay cầm: R3) để vào Cực Cảnh 6 giây.
+- [Tính năng] Cực Cảnh chạy, chém và hồi chiêu nhanh hơn 30%, đòn đầu trúng boss làm nó khựng. Mở sau khi hạ ải Thôn cháy.
+
 ## 0.199.0 - 2027-01-01 01:17 - Xem trước chỉ số của thẻ
 
 - [Tính năng] Rê chuột (hoặc chọn bằng bàn phím, tay cầm) vào thẻ lên cấp, thẻ Cơ Duyên hay thẻ thưởng trong rương để xem chỉ số hiện tại và sau khi nhận, tính cả các thẻ đang có.

@@ -10,6 +10,7 @@ import { ARENAS, type ArenaDefinition } from '../../data/arenas';
 import type { CameraSettings } from '../../data/cameraConfig';
 import { DASH, TIME_SCALE, TRAINING_DUMMY } from '../../data/characterConfig';
 import { DRAGON_PALM, DRAGON_TURNS } from '../../data/dragonPalm';
+import { EXTREME } from '../../data/extreme';
 import { FIVE_SOUNDS } from '../../data/fiveElements';
 import { ENEMIES, HORDE, type BossId, type MimicSpellId } from '../../data/enemies';
 import { GRAPHICS } from '../../data/graphics';
@@ -69,6 +70,7 @@ import { MindSeaSystem } from '../systems/MindSeaSystem';
 import { MimicArts } from '../systems/MimicArts';
 import { EnemyAttackSystem } from '../systems/EnemyAttackSystem';
 import { EnemyAuraSystem } from '../systems/EnemyAuraSystem';
+import { ExtremeSystem } from '../systems/ExtremeSystem';
 import { EnemyBulletSystem } from '../systems/EnemyBulletSystem';
 import { BoneWhipArt } from '../systems/BoneWhipArt';
 import { BossShroud } from '../systems/BossShroud';
@@ -221,6 +223,7 @@ export class SandboxEngine {
   private readonly pearl: PearlSystem;
   private readonly actions: PlayerActions;
   private readonly run: RunFlow;
+  private readonly extreme: ExtremeSystem;
   private readonly loading: LoadingFlow;
   private readonly intro: BossIntro;
   private readonly village = new VillageScene();
@@ -625,9 +628,28 @@ export class SandboxEngine {
       stageMinutes: () => this.difficulty.durationMinutes,
       playSound: (name) => audio.play(name),
     });
+    this.extreme = new ExtremeSystem({
+      scene: this.scene, events, player, stats: this.statSheet,
+      enemies: () => enemies.active,
+      isUnlocked: () => this.run.hasExtreme,
+      burst: () => this.burstExtreme(),
+      execute: (enemy) => this.executeByExtreme(enemy),
+      onDeathCast: (isFirst) => {
+        audio.play('thunder');
+        if (isFirst) {
+          bus.emit('extreme:death', null);
+          audio.playVoice(EXTREME.death.voice, 'shout');
+        }
+        this.view.shake(isFirst ? 0.45 : 0.2);
+      },
+      onChange: (state, uses) => {
+        bus.emit('extreme:change', { state, uses });
+        if (state === 'ready') audio.play('reward');
+      },
+    });
     this.systems = [
       // Đứng đầu: về đầu ván thì điểm thẻ phải về 0 trước khi `SpawnSystem` chốt lại độ khó.
-      this.boons, this.barrier, this.spawner, this.duel, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.enemyAttacks, this.soulRite, this.boneWhip, this.shroud, this.soulChains, this.devourArt, this.soulBanner, this.elderArt, this.mimicArts, this.serpent, frenzy, this.tribulation, this.bullets, this.moveEffects, this.venomPools, this.bossSwords, trenches, this.combat, new AfflictionSystem(enemies, this.combat), this.setBonus, this.actions, this.boonAttacks,
+      this.boons, this.barrier, this.spawner, this.duel, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.extreme, this.enemyAttacks, this.soulRite, this.boneWhip, this.shroud, this.soulChains, this.devourArt, this.soulBanner, this.elderArt, this.mimicArts, this.serpent, frenzy, this.tribulation, this.bullets, this.moveEffects, this.venomPools, this.bossSwords, trenches, this.combat, new AfflictionSystem(enemies, this.combat), this.setBonus, this.actions, this.boonAttacks,
       this.skills, this.fiveElements, this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.foeRain, this.spells, this.cloneArts, this.bodySystem, this.environment, this.hazards, this.pickups, this.items, this.chests, this.encounters, this.pearl,
     ];
     this.systems.push(new MindSeaSystem(arena, this.sky, events));
@@ -699,6 +721,7 @@ export class SandboxEngine {
         bus, events, player, enemies, arena, difficulty, upgrades,
         boons: this.boons,
         encounters: this.encounters,
+        extreme: this.extreme,
         run: this.run,
         spawner: this.spawner,
         boss: this.boss,
@@ -849,6 +872,7 @@ export class SandboxEngine {
       }),
       bus.on('cmd:upgrade', ({ index }) => this.run.chooseUpgrade(index)),
       bus.on('cmd:cards', () => this.run.requestCards()),
+      bus.on('cmd:extreme', () => this.castExtreme()),
       bus.on('cmd:reroll', () => this.run.rerollUpgrades()),
       bus.on('cmd:skip', () => this.run.skipUpgrade()),
       bus.on('cmd:chest-cue', (cue) => {
@@ -1220,6 +1244,38 @@ export class SandboxEngine {
     this.numbers.update(dt, camera.quaternion);
   }
 
+  /** Sát ý nổ quanh người lúc Cực Cảnh bật: xoá đạn, hất văng và choáng quái, khựng hình một nhịp. */
+  private burstExtreme(): void {
+    const { radius, knockback, stun, freeze, shake, color } = EXTREME.burst;
+    const { x, z } = this.player.position;
+    this.bullets.dispel();
+    this.combat.strike({ reach: radius, damage: 0, knockback, color, source: null, stun });
+    this.vfx.shockwave(x, z, radius, color);
+    this.vfx.shockwave(x, z, radius * 0.55, color);
+    this.view.shake(shake);
+    this.hitStop = freeze;
+    this.audio.play('baguaBlast');
+  }
+
+  /** Sét "Tử" đánh trúng: mất đúng phần máu còn lại, không né, không kháng. Con có nhiều giai đoạn thì đánh tiếp cho chết. */
+  private executeByExtreme(enemy: Enemy): void {
+    const { x, z } = enemy.position;
+    for (let i = 0; i < 4 && enemy.isAlive; i++) {
+      const hit = { damage: enemy.currentHp + 1, knockback: 0, directionX: 0, directionZ: 1, isFixed: true, noAffliction: true };
+      if (!this.combat.hurt(enemy, hit, EXTREME.burst.color, 'extreme')) break;
+    }
+    this.vfx.shockwave(x, z, 0.9, EXTREME.burst.color);
+  }
+
+  private castExtreme(): void {
+    if (this.run.isFrozen || !this.extreme.activate()) return;
+    this.audio.preloadVoice(EXTREME.death.voice);
+    this.audio.play('thunder');
+    const { x, z } = this.player.position;
+    const at = this.labelPoint.set(x, FOE_TITLE_HEIGHT, z).project(this.view.camera);
+    this.bus.emit('skill:title', { title: 'extreme', x: (at.x + 1) / 2, y: (1 - at.y) / 2 });
+  }
+
   /** Tên chiêu Tâm ma vừa mượn, hiện trên đầu nó. */
   private announceFoe(spell: MimicSpellId | 'rain'): void {
     const boss = this.boss.current;
@@ -1461,6 +1517,7 @@ export class SandboxEngine {
     }
     this.bus.emit('telemetry', {
       progress: this.player.animator.progress,
+      extreme: this.extreme.charge,
       fps: this.telemetryFrames / this.telemetryTime,
       drawCalls: this.renderer.info.render.calls,
       activeLoops: SandboxEngine.activeLoops,

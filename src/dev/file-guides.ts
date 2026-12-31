@@ -1427,6 +1427,29 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Nhịp và số tia: TRIBULATION trong tribulation.ts.'],
     related: ['src/data/tribulation.ts', 'src/engine/systems/SkyStrikes.ts', 'src/engine/systems/UpgradeSystem.ts'],
   },
+  'src/data/extreme.ts': {
+    summary: 'Số liệu Cực Cảnh: cách nạp thanh sát ý, thời gian bật, mạnh thêm bao nhiêu và màu sét quanh người.',
+    tweaks: ['Thanh đầy nhanh hay chậm, Cực Cảnh lâu và mạnh bao nhiêu: EXTREME.', 'Hình tia sét: EXTREME_AURA.'],
+    related: ['src/engine/systems/ExtremeSystem.ts'],
+  },
+  'src/engine/systems/ExtremeSystem.ts': {
+    summary: 'Luật Cực Cảnh: nạp thanh, bật, tăng tốc, làm boss khựng và tắt.',
+    related: ['src/data/extreme.ts', 'src/components/Extreme.tsx'],
+  },
+  'src/components/Extreme.tsx': {
+    summary: 'Ấn sát ý trên HUD và lớp phủ viền màn hình lúc đang Cực Cảnh.',
+    tweaks: ['Lưỡi lửa quanh ấn: FLAMES. Tia sét ở mép màn hình: EDGE_BOLTS. Màu và chuyển động ở .extreme-* trong global.css.'],
+    related: ['src/styles/global.css', 'src/engine/systems/ExtremeSystem.ts'],
+  },
+  'src/engine/entities/DeathBolts.ts': {
+    summary: 'Tia sét "Tử" của Cực Cảnh: đường gãy đỏ đen nối hai điểm rồi tan, và đuôi uốn lượn lúc mới phóng.',
+    tweaks: ['Hình tia: DEATH_BOLT, DEATH_TRAIL; đường bay: death trong EXTREME (src/data/extreme.ts).'],
+    related: ['src/engine/systems/ExtremeSystem.ts'],
+  },
+  'src/engine/entities/ExtremeAura.ts': {
+    summary: 'Tia sét đỏ đen, cột sát khí và bóng mờ quanh người lúc đang Cực Cảnh.',
+    related: ['src/data/extreme.ts'],
+  },
   'src/engine/systems/EnemyAuraSystem.ts': {
     summary: 'Lửa bốc quanh những con quái và boss đang ở giai đoạn nổi giận.',
     tweaks: ['Dày hay thưa: embers trong PHASE_DEFAULTS hoặc trong phases của từng con.', 'Bốc cao tới đâu: FLAME.'],

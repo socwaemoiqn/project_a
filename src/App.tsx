@@ -17,6 +17,7 @@ import { DuelHUD } from './components/DuelHUD';
 import { EncounterBanner } from './components/EncounterBanner';
 import { FilmPlayer } from './components/FilmPlayer';
 import { ElementWords } from './components/ElementWords';
+import { ExtremeScreen } from './components/Extreme';
 import { GameCanvas } from './components/GameCanvas';
 import { GameHUD } from './components/GameHUD';
 import { GamepadNavigator } from './components/GamepadNavigator';
@@ -83,6 +84,7 @@ export function App() {
         <div className="battle-hud">
           <CombatOverlay bus={bus} strings={strings} />
           <ElementWords bus={bus} strings={strings} />
+          <ExtremeScreen bus={bus} />
           <SkillTitles bus={bus} strings={strings} />
           {flow.isDuel ? <DuelHUD bus={bus} strings={strings} /> : (
             <>

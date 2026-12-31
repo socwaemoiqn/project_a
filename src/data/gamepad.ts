@@ -4,7 +4,7 @@
  */
 
 /** Việc một nút tay cầm làm được. `slot0`, `slot1` là hai ô chiêu E và R. */
-export const PAD_ACTIONS = ['attack', 'block', 'dash', 'slam', 'slot0', 'slot1', 'cards', 'stats', 'pause'] as const;
+export const PAD_ACTIONS = ['attack', 'block', 'dash', 'slam', 'slot0', 'slot1', 'cards', 'extreme', 'stats', 'pause'] as const;
 
 export type PadAction = (typeof PAD_ACTIONS)[number];
 
@@ -34,6 +34,7 @@ export const STANDARD_LAYOUT: PadLayout = {
     slot0: [3],
     slot1: [1],
     cards: [12],
+    extreme: [11],
     stats: [8],
     pause: [9],
   },
@@ -55,6 +56,7 @@ export const FALLBACK_LAYOUT: PadLayout = {
     slot0: [4],
     slot1: [1],
     cards: [],
+    extreme: [],
     stats: [10],
     pause: [11],
   },

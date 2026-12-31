@@ -7657,6 +7657,80 @@ test('ải 7 và 8 Chương 2: thôn cháy, hồn nô đầu đàn, Đằng Hoá
   assert.deepEqual(fight, { alive: true, share: 0.6, left: 119, early: 1, late: 2, result: 'VICTORY' });
 });
 
+test('Cực Cảnh: nạp sát ý, bật bằng V, nhanh hơn, làm boss khựng rồi tắt', async (page) => {
+  await page.evaluate(() => { window.location.hash = '#thu/cuc-canh'; });
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.enemies.active.some((enemy) => enemy.id === 'dang_hoa_nguyen'));
+  await look(page, () => { engine.player.isImmortal = true; window.drive(4); });
+  const before = await look(page, () => ({ state: engine.extreme.state, speed: engine.statSheet.values.moveSpeed }));
+  await page.keyboard.press('v');
+  const result = await look(page, () => {
+    const boss = engine.enemies.active.find((enemy) => enemy.id === 'dang_hoa_nguyen');
+    window.drive(0.1);
+    const active = { state: engine.extreme.state, speed: engine.statSheet.values.moveSpeed, haste: engine.player.haste };
+    boss.endSpecial();
+    engine.combat.hurt(boss, { damage: 500, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash');
+    window.drive(0.05);
+    const stunned = boss.isStunned;
+    for (let i = 0; i < 110 && engine.extreme.state === 'active'; i++) window.drive(0.1);
+    const after = { state: engine.extreme.state, speed: engine.statSheet.values.moveSpeed, charge: engine.extreme.charge };
+    engine.events.emit('player:perfectBlock', null);
+    window.drive(0.1);
+    // Boss đã ra nên có 1 + 2 lượt; dùng nốt hai lượt thì hết, không nạp được nữa.
+    const left = engine.extreme.uses;
+    const charged = engine.extreme.charge;
+    for (let use = 0; use < 2; use++) {
+      engine.extreme.fill();
+      engine.extreme.activate();
+      for (let i = 0; i < 150 && engine.extreme.state === 'active'; i++) window.drive(0.1);
+    }
+    engine.events.emit('player:perfectBlock', null);
+    const spent = { state: engine.extreme.state, uses: engine.extreme.uses, charge: engine.extreme.charge };
+    return { active, stunned, after, charged, left, spent };
+  });
+  assert.equal(before.state, 'ready');
+  assert.ok(result.active.state === 'active' && result.active.speed > before.speed && result.active.haste > 1, JSON.stringify(result.active));
+  assert.ok(result.stunned, 'đòn đầu phải làm boss khựng');
+  assert.deepEqual([result.after.state, result.after.speed], ['charging', before.speed]);
+  assert.ok(result.after.charge < 0.1, String(result.after.charge));
+  assert.ok(result.charged >= 0.5);
+  assert.equal(result.left, 2);
+  assert.deepEqual(result.spent, { state: 'spent', uses: 0, charge: 0 });
+});
+
+test('Cực Cảnh: sét Tử đi từng con, tối đa 3 tia, chừa Thạch Ma, chữ Tử một lần', async (page) => {
+  await page.evaluate(() => { window.location.hash = '#thu/sat-tu'; });
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.enemies.active.some((enemy) => enemy.id === 'yeu_lang'));
+  await look(page, () => {
+    engine.player.isImmortal = true;
+    engine.skills.update = () => {};
+    window.words = 0;
+    engine.bus.on('extreme:death', () => { window.words++; });
+    window.drive(1);
+  });
+  await page.keyboard.press('v');
+  const first = await look(page, () => {
+    const count = (rank) => engine.enemies.active.filter((enemy) => enemy.isAlive && enemy.definition.rank === rank).length;
+    const before = { minion: count('minion'), elite: count('elite') };
+    window.drive(2.3);
+    const roaming = count('minion');
+    window.drive(1);
+    return { before, roaming, minion: count('minion') };
+  });
+  await page.locator('.death-word').waitFor({ state: 'attached' });
+  const last = await look(page, () => {
+    window.drive(14);
+    const count = (rank) => engine.enemies.active.filter((enemy) => enemy.isAlive && enemy.definition.rank === rank).length;
+    return { minion: count('minion'), elite: count('elite'), words: window.words };
+  });
+  // Tia còn quấn người và lượn khắp sân thì chưa con nào chết; sau đó đi từng con nên mới hạ được vài con.
+  assert.equal(first.roaming, first.before.minion, JSON.stringify(first));
+  const early = first.before.minion - first.minion;
+  assert.ok(early >= 1 && early <= 4, JSON.stringify(first));
+  assert.equal(first.before.minion - last.minion, 30, JSON.stringify(last));
+  assert.equal(last.elite, first.before.elite);
+  assert.equal(last.words, 1);
+});
+
 test('boss Đằng Hoá Nguyên: chưởng để lại hố chậm, phiên quét hai nửa, xích làm chậm, vòng hồn, Che Trời và Vạn Hồn Thiên La', async (page) => {
   await page.evaluate(() => { window.location.hash = '#thu/dang-hoa'; });
   await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.enemies.active.some((enemy) => enemy.id === 'dang_hoa_nguyen'));

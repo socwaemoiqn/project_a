@@ -173,7 +173,7 @@ export interface EngineEvents {
    * Một nút tay cầm vừa được bấm. `pause`, `stats`, `cards` là việc UI phải làm; `null` là nút khác (engine đã lo),
    * chỉ để những chỗ "bấm phím bất kỳ" nghe được.
    */
-  'gamepad:press': { action: 'pause' | 'stats' | 'cards' | null };
+  'gamepad:press': { action: 'pause' | 'stats' | 'cards' | 'extreme' | null };
   /** Nút hoặc hướng cho menu và các bảng, phát ở mọi lúc; `isRepeat` là lặp lại do đang giữ hướng. */
   'gamepad:ui': { button: PadUiButton | PadDirection; isRepeat: boolean };
   /** Tay cầm vừa cắm hoặc rút. `wasInUse`: cái bị rút đang là thứ người chơi dùng. */
@@ -188,7 +188,7 @@ export interface EngineEvents {
    * Tên chiêu cần hiện lên. `x`, `y` là vị trí ngay trên đầu nhân vật, tính theo phần của khung hình từ góc trên bên trái.
    * `bagua` phát lúc bắt đầu dịch chuyển, `baguaBlast` phát lúc nổ.
    */
-  'skill:title': { title: CastKind | 'baguaBlast' | 'nguHanh' | QTitle; x: number; y: number; isFoe?: boolean };
+  'skill:title': { title: CastKind | 'baguaBlast' | 'nguHanh' | 'extreme' | QTitle; x: number; y: number; isFoe?: boolean };
   'preset:change': { preset: PresetId };
   /**
    * Bộ đang dùng, hai ô chiêu mở ở cấp nào, mọi thứ đã mở trong kho, và các màn đã mở. `practice` là bộ riêng cho ải Luyện tập,
@@ -309,7 +309,15 @@ export interface EngineEvents {
   'fog:change': { isEnabled: boolean };
   'sprite-effects:change': { isEnabled: boolean };
   /** Liên tục: giới hạn khoảng 12 Hz. Ghi vào DOM qua ref, không dùng React state. */
+  /** Trạng thái thanh sát ý (Cực Cảnh) và số lượt còn lại. `locked` là ván này không có, `spent` là hết lượt. */
+  'extreme:change': { state: 'locked' | 'charging' | 'ready' | 'active' | 'spent'; uses: number };
+  /** Tia sét "Tử" đầu tiên của lần bật vừa phóng: UI hiện chữ, mỗi lần bật một lần. */
+  'extreme:death': null;
+  /** Người chơi bấm V để bật Cực Cảnh. */
+  'cmd:extreme': Record<string, never>;
   telemetry: {
+    /** Thanh sát ý, 0..1. Đang bật thì là phần thời gian còn lại. */
+    extreme: number;
     progress: number;
     fps: number;
     drawCalls: number;
