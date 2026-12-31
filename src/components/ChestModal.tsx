@@ -1,13 +1,16 @@
 /**
  * @file Bảng mở rương của tinh anh: rương đóng đổi màu qua từng bậc và rung, vòng quay chậm dần và dừng ở từng phần thưởng, rồi rương bật nắp và hiện thẻ.
  * Nghe `chest:change`, phát `cmd:chest-cue` để có tiếng đúng nhịp. Phần thưởng đã chốt trong `RunFlow` trước khi bảng hiện, nên
- * bỏ qua hiệu ứng không đổi kết quả. Đóng bằng `cmd:chest-close`. Nhịp ở chests.ts, hình dáng ở các class `.chest-*` trong global.css.
+ * bỏ qua hiệu ứng không đổi kết quả. Trỏ hoặc focus vào thẻ thưởng thì `CardForecast` hiện chỉ số trước và sau khi nhận. Đóng bằng `cmd:chest-close`. Nhịp ở chests.ts, hình dáng ở các class `.chest-*` trong global.css.
  */
 import { useEffect, useRef, useState } from 'react';
+import { CHARACTER_PRESETS, type PresetId } from '../data/characterConfig';
 import { CHEST_STEP, CHEST_TIERS, CHEST_WHEEL, type ChestCue } from '../data/chests';
 import type { Strings } from '../data/locale';
 import type { UpgradeChoice } from '../data/upgrades';
 import type { ChestOpening, EventBus } from '../engine/core/EventBus';
+import { choiceRows, modifiersAfter } from './forecastRows';
+import { useCardForecast } from './CardForecast';
 import { isUltimateChoice, UpgradeCardBody } from './UpgradeCardBody';
 import { UpgradeIcon } from './upgradeIcons';
 
@@ -78,12 +81,16 @@ function planOpening({ tier, rewards, candidates }: ChestOpening): Wheel {
 export function ChestModal({ bus, strings }: ChestModalProps) {
   const [chest, setChest] = useState<ChestOpening | null>(null);
   useEffect(() => bus.on('chest:change', setChest, { replay: true }), [bus]);
+  const [preset, setPreset] = useState<PresetId | null>(null);
+  useEffect(() => bus.on('preset:change', (event) => setPreset(event.preset), { replay: true }), [bus]);
   // `key` theo rương, nên rương kế tiếp chạy lại từ đầu.
-  return chest && <OpenedChest key={chest.turn} bus={bus} strings={strings} chest={chest} />;
+  return chest && preset && <OpenedChest key={chest.turn} bus={bus} strings={strings} chest={chest} preset={preset} />;
 }
 
-function OpenedChest({ bus, strings, chest }: ChestModalProps & { chest: ChestOpening }) {
+function OpenedChest({ bus, strings, chest, preset }: ChestModalProps & { chest: ChestOpening; preset: PresetId }) {
   const { rewards } = chest;
+  const { chestTitle: title, stat, before, after } = strings.forecast;
+  const forecast = useCardForecast({ title, stat, from: before, to: after });
   const [{ slots, targets, beats }] = useState(() => planOpening(chest));
   const [step, setStep] = useState(0);
   const dialog = useRef<HTMLDivElement>(null);
@@ -135,6 +142,7 @@ function OpenedChest({ bus, strings, chest }: ChestModalProps & { chest: ChestOp
 
   return (
     <div className="levelup-backdrop chest-backdrop">
+      {forecast.popup}
       <div
         ref={dialog} className="levelup chest" role="dialog" aria-modal="true" aria-labelledby="chest-title" tabIndex={-1}
         data-done={isDone} style={{ '--tier': shown.color } as React.CSSProperties}
@@ -148,11 +156,15 @@ function OpenedChest({ bus, strings, chest }: ChestModalProps & { chest: ChestOp
           {!isDone && slots.length > 0 && <RewardWheel slots={slots} targets={targets} beat={beat} />}
           {isDone && (rewards.length > 0 ? (
             <div className="levelup-cards">
-              {rewards.map((choice, index) => (
-                <article key={index} className="levelup-card" data-kind={kindOf(choice)}>
-                  <UpgradeCardBody choice={choice} strings={strings} />
-                </article>
-              ))}
+              {rewards.map((choice, index) => {
+                // Rương cộng lần lượt, nên "trước" của thẻ này đã gồm các thẻ đứng trước nó.
+                const modifiers = rewards.slice(0, index).reduce(modifiersAfter, chest.stats.modifiers);
+                return (
+                  <article key={index} className="levelup-card" data-kind={kindOf(choice)} tabIndex={0} {...forecast.bind(choiceRows(choice, modifiers, CHARACTER_PRESETS[preset], strings))}>
+                    <UpgradeCardBody choice={choice} strings={strings} />
+                  </article>
+                );
+              })}
             </div>
           ) : <p className="levelup-hint">{strings.chestMaxed}</p>)}
         </div>

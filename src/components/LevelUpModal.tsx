@@ -2,15 +2,19 @@
  * @file Bảng chọn thẻ khi lên cấp, bằng chuột hoặc phím số, kèm nút đổi thẻ, bỏ qua và hàng kỹ năng, tu vi đang có.
  * Khung và thẻ dùng chung kiểu `.draft-*` với bảng Cơ Duyên (`BoonModal`).
  * Ở cấp 1, bảng là phần thưởng mốc tu luyện lúc vào trận nên đổi tiêu đề.
+ * Trỏ hoặc focus vào thẻ thì `CardForecast` hiện chỉ số trước và sau khi chọn.
  * Thẻ do `UpgradeSystem` bốc và gửi qua `levelup:change`. Game đứng yên cho tới khi bảng gửi `cmd:upgrade` hoặc `cmd:skip`.
  */
 import { useEffect, useRef, useState } from 'react';
+import { CHARACTER_PRESETS, type PresetId } from '../data/characterConfig';
 import { hasFiveElements, learnedSkills } from '../data/fiveElements';
 import type { Strings } from '../data/locale';
 import { PASSIVE_IDS, ULTIMATE_PASSIVE_LEVEL, type PassiveId, type UpgradeChoice } from '../data/upgrades';
 import { SKILL_IDS, SKILLS, type SkillId } from '../data/skills';
 import type { EngineEvents, EventBus, LevelUpOffer } from '../engine/core/EventBus';
 import { ActionIcon } from './actionIcons';
+import { choiceRows } from './forecastRows';
+import { useCardForecast } from './CardForecast';
 import { FiveElementsRow } from './ElementBadge';
 import { ActionGlyph, REROLL_PATH, SKIP_PATH } from './DraftParts';
 import { JadeCorners } from './TitleAssets';
@@ -39,8 +43,12 @@ export function LevelUpModal({ bus, strings }: LevelUpModalProps) {
   const [progress, setProgress] = useState<Progress | null>(null);
   const dialog = useRef<HTMLDivElement>(null);
   const openedAt = useRef(0);
+  const [preset, setPreset] = useState<PresetId | null>(null);
+  const { title, stat, now, next } = strings.forecast;
+  const forecast = useCardForecast({ title, stat, from: now, to: next });
 
   useEffect(() => bus.on('levelup:change', setOffer, { replay: true }), [bus]);
+  useEffect(() => bus.on('preset:change', (event) => setPreset(event.preset), { replay: true }), [bus]);
   useEffect(() => bus.on('progress:change', setProgress, { replay: true }), [bus]);
 
   useEffect(() => {
@@ -62,12 +70,13 @@ export function LevelUpModal({ bus, strings }: LevelUpModalProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [bus, offer]);
 
-  if (!offer || !progress) return null;
+  if (!offer || !progress || !preset) return null;
   const afterDelay = (action: () => void) => (): void => {
     if (performance.now() - openedAt.current >= INPUT_DELAY) action();
   };
   return (
     <div className="draft-backdrop levelup-backdrop">
+      {forecast.popup}
       <div ref={dialog} className="draft-panel jade-panel levelup" role="dialog" aria-modal="true" aria-labelledby="levelup-title" tabIndex={-1}>
         <JadeCorners />
         <h1 id="levelup-title">{offer.level === 1 ? strings.startCardTitle : strings.levelUp}</h1>
@@ -96,6 +105,7 @@ export function LevelUpModal({ bus, strings }: LevelUpModalProps) {
                 data-kind={isUltimate ? 'ultimate' : choice.kind}
                 data-tier={isUltimate ? 'immortal' : CARD_TIERS[choice.kind]}
                 onClick={afterDelay(() => bus.emit('cmd:upgrade', { index }))}
+                {...forecast.bind(choiceRows(choice, offer.stats.modifiers, CHARACTER_PRESETS[preset], strings, progress.pacts.length))}
               >
                 <UpgradeCardBody choice={choice} strings={strings} isDraft />
                 {partner && (

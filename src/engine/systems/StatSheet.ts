@@ -2,7 +2,8 @@
  * @file Bảng chỉ số cuối cùng của người chơi, gộp từ nhiều nguồn có tên. Tu vi là nguồn `passives`, Thẻ Nghịch Thiên là `pacts`, cảnh giới là `cultivation`.
  * `UpgradeSystem`, `RunFlow` và `RainSystem` ghi vào; kỹ năng, chiêu và nhân vật chỉ đọc `values`. Kiểu chỉ số ở src/data/stats.ts.
  */
-import { STAT_BASE, STAT_CAPS, STAT_FLOORS, STAT_IDS, type ActiveModifier, type StatId } from '../../data/stats';
+import { STAT_BASE, type ActiveModifier, type StatId } from '../../data/stats';
+import { totalStats } from './statTotals';
 
 /**
  * Bảng chỉ số cuối cùng của người chơi, gộp từ nhiều nguồn có tên. Kỹ năng, chiêu và nhân vật chỉ đọc `values`, nên thêm
@@ -34,17 +35,6 @@ export class StatSheet {
   }
 
   private recalculate(): void {
-    for (const id of STAT_IDS) {
-      let sum = 0;
-      let product = 1;
-      for (const modifiers of this.sources.values()) {
-        for (const { stat, add = 0, multiply = 1 } of modifiers) {
-          if (stat !== id) continue;
-          sum += add;
-          product *= multiply;
-        }
-      }
-      this.totals[id] = Math.max(STAT_FLOORS[id] ?? -Infinity, Math.min(STAT_CAPS[id] ?? Infinity, (STAT_BASE[id] + sum) * product));
-    }
+    totalStats(this.listModifiers(), this.totals);
   }
 }
