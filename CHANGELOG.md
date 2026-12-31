@@ -4,6 +4,11 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.199.0 - 2027-01-01 01:17 - Xem trước chỉ số của thẻ
+
+- [Tính năng] Rê chuột (hoặc chọn bằng bàn phím, tay cầm) vào thẻ lên cấp, thẻ Cơ Duyên hay thẻ thưởng trong rương để xem chỉ số hiện tại và sau khi nhận, tính cả các thẻ đang có.
+- [Công cụ dev] Phòng thử có tình huống `#thu/xem-truoc-the`.
+
 ## 0.198.2 - 2027-01-01 00:57 - Thôn ở ải 7 và 8 dễ đi hơn
 
 - [Sửa lỗi] Bỏ trận trụ giữa sân ở ải 7 và 8 Chương 2, không còn bị kẹt khi đang đánh.

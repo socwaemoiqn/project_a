@@ -506,6 +506,7 @@ body,
 .boss-bar,
 .levelup,
 .encounter,
+.card-forecast,
 .jade-panel {
   --text: #f6efda;
   --muted: #cfc6a6;
@@ -10333,4 +10334,93 @@ li.battle-slot:not([data-skill]) {
 
 .foundation-ladder li p b {
   font-weight: 400;
+}
+
+/* Bảng xem trước chỉ số của thẻ trong trận (`CardForecast`): nổi trên thẻ, không nhận chuột để không chắn nút. */
+.card-forecast {
+  position: fixed;
+  z-index: 11;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 260px;
+  max-width: min(380px, calc(100vw - 20px));
+  padding: 8px 12px 10px;
+  pointer-events: none;
+  color: var(--text);
+  background: linear-gradient(#1a3f3e, #0f2829);
+  border: 1px solid var(--gilt);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 3px #0f2829, inset 0 0 0 4px var(--gilt-soft), 0 12px 32px rgb(0 0 0 / 65%);
+  font-variant-numeric: tabular-nums;
+  animation: forecast-in 0.14s ease-out backwards;
+}
+
+.card-forecast p {
+  margin: 0 0 4px;
+  font-weight: 700;
+  font-size: 14px;
+  text-align: center;
+  color: var(--accent);
+}
+
+.card-forecast table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.card-forecast :is(th, td) {
+  padding: 4px 6px;
+  text-align: right;
+  white-space: nowrap;
+  border-top: 1px solid var(--line);
+}
+
+.card-forecast thead th {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+  border-top: 0;
+}
+
+.card-forecast :is(thead th:first-child, tbody th) {
+  text-align: left;
+}
+
+.card-forecast tbody th {
+  font-weight: 400;
+  color: var(--muted);
+  white-space: normal;
+}
+
+.card-forecast small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.card-forecast tbody th small {
+  color: #ffd873;
+}
+
+.card-forecast b {
+  color: var(--text);
+}
+
+.card-forecast tr[data-tone='gain'] td:last-child :is(b, small) {
+  color: #7dffb0;
+}
+
+.card-forecast tr[data-tone='loss'] td:last-child :is(b, small) {
+  color: #ff9a80;
+}
+
+@keyframes forecast-in {
+  from { opacity: 0; transform: translateY(4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-forecast {
+    animation: none;
+  }
 }

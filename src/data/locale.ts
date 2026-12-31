@@ -323,6 +323,8 @@ export interface Strings {
   champions: Record<ChampionId, string>;
   /** Đứng sau tên tinh anh. */
   championAppears: string;
+  /** Bảng xem trước chỉ số khi trỏ vào một thẻ trong trận. */
+  forecast: Record<'title' | 'chestTitle' | 'stat' | 'now' | 'next' | 'before' | 'after' | 'none' | 'capped' | 'active' | 'dashCost' | 'damageTaken', string>;
   chestOpening: string;
   chestTiers: Record<ChestTierId, string>;
   /** Hiện khi mọi thứ đã tối đa, nên rương hồi máu. */
@@ -1044,6 +1046,10 @@ const vi: Strings = {
   },
   champions: { lang_vuong: 'Huyết Lang Vương', chap_phap: 'Đệ tử chấp pháp', thach_vuong: 'Thạch Ma Vương', chu_vuong: 'Độc Chu Vương', hon_vuong: 'U Hồn Vương', hon_no_chua: 'Hồn Nô Đầu Đàn' },
   championAppears: 'xuất hiện!',
+  forecast: {
+    title: 'Chỉ số thay đổi', chestTitle: 'Chỉ số đã nhận', stat: 'Chỉ số', now: 'Hiện tại', next: 'Sau khi chọn', before: 'Trước', after: 'Sau',
+    none: 'Chưa có', capped: 'Đã chạm trần', active: 'Khi kích hoạt', dashCost: 'Linh lực mỗi cú lướt', damageTaken: 'Sát thương nhận khi máu dưới {hp}',
+  },
   chestOpening: 'Đang mở rương...',
   chestTiers: { wood: 'Rương Gỗ', jade: 'Rương Ngọc', gold: 'Rương Kim' },
   chestMaxed: 'Mọi công pháp đã viên mãn. Rương hồi máu cho bạn.',
@@ -1845,6 +1851,10 @@ const en: Strings = {
   },
   champions: { lang_vuong: 'Blood Wolf King', chap_phap: 'Enforcer Disciple', thach_vuong: 'Stone Fiend King', chu_vuong: 'Venom Spider King', hon_vuong: 'Wraith King', hon_no_chua: 'Thrall Chief' },
   championAppears: 'appears!',
+  forecast: {
+    title: 'Stat changes', chestTitle: 'Stats received', stat: 'Stat', now: 'Now', next: 'After picking', before: 'Before', after: 'After',
+    none: 'None yet', capped: 'Capped', active: 'While active', dashCost: 'Spirit per dash', damageTaken: 'Damage taken below {hp} HP',
+  },
   chestOpening: 'Opening the chest...',
   chestTiers: { wood: 'Wooden Chest', jade: 'Jade Chest', gold: 'Golden Chest' },
   chestMaxed: 'Every art is already mastered. The chest heals you instead.',
