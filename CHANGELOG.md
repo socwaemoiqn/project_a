@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.194.2 - 2026-12-31 22:15 - Hình mới cho quái con Chương 2
+
+- [Giao diện] Mười một quái con Chương 2 có hình vẽ riêng, mỗi con có dáng ra đòn riêng, thay cho hình tạm nhuộm màu.
+
 ## 0.194.1 - 2026-12-31 16:50 - Máu Đằng Lệ và Thôn Hồn Thú
 
 - [Cân bằng] Đằng Lệ và Thôn Hồn Thú có khoảng 30.000 máu khi ra trận ở bậc Thường, thay cho mức quá trâu trước đó.

@@ -1,6 +1,8 @@
 # Prompt ảnh: 11 quái con Chương 2
 
 Mỗi con một ảnh 4x2 nền xanh lá, lưu vào `raw_sprites/` đúng tên ghi ở tiêu đề. Đính kèm `public/assets/enemies/de_tu.webp` để giữ cùng nét vẽ (riêng Huyết Lang đính kèm `yeu_lang.webp`).
+Cả 11 ảnh đã ghép vào game ở 0.194.2 (`npm run sprites:poses -- <mã>`).
+
 Vẽ trước `hon_no` và `gia_tuong`, mình ghép thử rồi hãy vẽ tiếp. Vẽ con nào ghép con đó, không cần đủ 11.
 
 ## 1. Hồn Nô (`hon_no.png`)

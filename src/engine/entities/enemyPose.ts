@@ -25,6 +25,8 @@ export function poseFrame(enemy: Enemy, { poses, enraged, possessed }: EnemySpri
   if (enemy.isFrenzied && enemy.specialPhase === 'NONE') return set.cast;
   if (enemy.specialPhase !== 'NONE') {
     const { special, specialTime } = enemy;
+    const move = special && set.moves?.[special.kind];
+    if (move) return enemy.specialPhase === 'WINDUP' ? move.windup : move.active;
     if (special?.kind === 'pounce') return set.windup;
     if (special?.kind === 'boneWhip') return enemy.specialPhase === 'WINDUP' ? set.windup : set.sweep ?? set.cast;
     if (special?.kind === 'soulDrain' || special?.kind === 'soulBanner') return set.devour ?? set.cast;
@@ -39,6 +41,8 @@ export function poseFrame(enemy: Enemy, { poses, enraged, possessed }: EnemySpri
     if (special?.kind !== 'slam' || set.rear === undefined) return set.cast;
     return specialTime < special.windup * REAR_FROM ? set.windup : set.rear;
   }
+  const after = enemy.finishedMove ? set.moves?.[enemy.finishedMove]?.after : undefined;
+  if (after !== undefined) return after;
   if (enemy.isLanding && set.land !== undefined) return set.land;
   const step = Math.floor(enemy.frameTime);
   if (enemy.isStill) return set.stand ? set.stand[step % set.stand.length] : set.walk[0];
