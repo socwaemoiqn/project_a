@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.189.1 - 2026-12-31 16:53 - Sửa bài chơi thử độc Độc Chu
+
+- [Công cụ dev] Bài chơi thử độc của Độc Chu chờ đúng trần kháng 60% (đã nâng từ bản 0.170.0).
+
 ## 0.189.0 - 2026-12-31 16:40 - Quái con Chương 2 có bộ mặt riêng
 
 - [Tính năng] Chương 2 có 11 quái con mới thay quái mượn của Chương 1: Hồn Nô, Tán tu cướp, Gia tướng họ Đằng, Phù sư họ Đằng, Nỏ thủ họ Đằng, Thiết Khôi, Huyết Lang, Chướng Thiềm, Vụ Xà, Oán Hỏa, Cốt Ma.
