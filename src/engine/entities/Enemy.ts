@@ -548,6 +548,7 @@ export class Enemy implements CombatTarget, Poolable {
 
   /** Kết thúc hoặc ngắt đòn riêng, bắt đầu hồi và chuyển sang đòn kế. */
   endSpecial(): void {
+    const ended = this.special;
     if (this.special?.kind === 'slam' || this.special?.kind === 'pounce') this.landingTime = LANDING_TIME;
     this.specialPhase = 'NONE';
     this.specialTime = this.chargeSpeed = 0;
@@ -555,6 +556,12 @@ export class Enemy implements CombatTarget, Poolable {
     this.recharge = this.special?.recharge ?? this.recharge;
     this.specialIndex = (this.specialIndex + 1) % (this.specials.length || 1);
     if (this.recharge > 0 && this.special?.recharge) this.specialIndex = (this.specialIndex + 1) % this.specials.length;
+    // Đòn chỉ ra một lần thì bỏ khỏi vòng xoay.
+    if (ended?.once) {
+      const next = this.special;
+      this.specials = this.specials.filter((special) => special !== ended);
+      this.specialIndex = Math.max(0, next ? this.specials.indexOf(next) : 0);
+    }
   }
 
   /** Bỏ đòn đang ra và gầm lên. Đòn mới của giai đoạn này, nếu có, được dùng trước. Đòn cũ cũng nhanh lên theo giai đoạn. */
@@ -785,6 +792,12 @@ function hasten(special: EnemySpecial, { tempo, flight }: EnemyPhase): EnemySpec
     case 'soulMaw':
     case 'soulRing':
     case 'burrow':
+    case 'soulHook':
+    case 'skyDevour':
+    case 'soulBeam':
+    case 'stoneSpikes':
+    case 'worldMaw':
+    case 'soulBanner':
       return { ...special, windup };
   }
 }

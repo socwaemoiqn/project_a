@@ -1,6 +1,6 @@
 # Prompt ảnh: boss Đằng Lệ (ải 4, Chương 2)
 
-Đằng Lệ đang mượn ảnh Triệu Khôi nhuộm tím. Vẽ xong hai bảng dưới thì lưu vào `raw_sprites/` và báo để ghép vào game.
+Ba ảnh đã có trong `raw_sprites/` (`dang_le_di`, `dang_le_ra_don`, `dang_le_chan_dung`), ghép bằng `npm run sprites:poses -- dang_le`. Prompt dưới đây để vẽ lại khi cần.
 
 ## 1. Bảng đi và đứng (`dang_le_di.png`)
 

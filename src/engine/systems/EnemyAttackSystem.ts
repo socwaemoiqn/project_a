@@ -80,7 +80,7 @@ export class EnemyAttackSystem implements GameSystem {
         continue;
       }
       // Sân đã đủ cờ thì dùng đòn kế.
-      if (special.kind === 'soulFlags' && this.context.rite.isFull) {
+      if (special.kind === 'soulFlags' && this.context.rite.isStanding) {
         enemy.skipSpecial();
         continue;
       }

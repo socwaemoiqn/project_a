@@ -4,6 +4,38 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.188.1 - 2026-12-31 16:50 - Máu Đằng Lệ và Thôn Hồn Thú
+
+- [Cân bằng] Đằng Lệ và Thôn Hồn Thú có khoảng 30.000 máu khi ra trận ở bậc Thường, thay cho mức quá trâu trước đó.
+
+## 0.188.0 - 2026-12-31 13:37 - Vạn Hồn Phiên
+
+- [Tính năng] Đằng Lệ còn 30% máu thì cắm Vạn Hồn Phiên giữa sân: xích hồn quay quanh cờ, quỷ thủ chộp từ đất, rồi Hồn Diệt nổ toàn sân. Phá ba trụ hồn để mở vòng an toàn và làm hắn choáng.
+
+## 0.187.0 - 2026-12-31 13:12 - Thôn Hồn Thú hung dữ hơn, hai boss Chương 2 trâu hơn
+
+- [Tính năng] Thôn Hồn Thú có Tia Phệ Hồn: gầm, tụ cầu năng lượng rồi bắn tia suốt 3 giây quét theo bạn. Chạy vòng, lướt hoặc giữ đỡ tới hết.
+- [Tính năng] Thêm cọc đá trồi năm hướng, và từ nửa máu là miệng khổng lồ giữa sân hút bạn trong lúc đá rơi.
+- [Tính năng] Há miệng hút xong có thêm sóng chấn động chừa khe; vòng hồn ra ba lượt, khe xoay dần.
+- [Cân bằng] Đằng Lệ và Thôn Hồn Thú được chỉnh lại máu và ra chiêu nhanh hơn 25%; sát thương giữ nguyên.
+- [Giao diện] Thôn Hồn Thú toả âm khí màu ngọc, đá vỡ và hồn bay quanh người.
+
+## 0.186.1 - 2026-12-31 12:53 - Thôn Hồn Thú có hình riêng
+
+- [Giao diện] Thôn Hồn Thú thôi mượn hình Yêu Vương: con thú đá có hàm há phát sáng, đủ dáng hút, nhả hồn, đào đất và vọt lên.
+
+## 0.186.0 - 2026-12-31 12:44 - Đằng Lệ u ám và khó hơn
+
+- [Giao diện] Quanh Đằng Lệ có âm khí: khói đen, lửa hồn, đầu hồn bay vòng, trời tối đi. Nửa máu thêm xích hồn, và đầu lâu khổng lồ hiện sau lưng lúc tung tuyệt kỹ.
+- [Tính năng] Đòn mới Câu Hồn Xích kéo người chơi lại gần (lướt để tránh). Roi quét xong còn bổ dọc, để lại hồn hoả cháy trên sàn.
+- [Tính năng] Cờ hồn thành trận năm lá nối xích: chạm xích mất máu, đánh vỡ cờ để mở đường.
+- [Tính năng] Nửa máu có tuyệt kỹ Vạn Hồn Phệ Thiên: trời hồn dội từng mảng ô, ô an toàn đổi mỗi đợt.
+- [Cân bằng] Đằng Lệ ra đòn nhanh hơn và đau hơn khoảng 15%.
+
+## 0.185.1 - 2026-12-31 12:38 - Đằng Lệ có hình riêng
+
+- [Giao diện] Đằng Lệ thôi mượn hình Triệu Khôi: có hình vẽ riêng với roi xương, dáng quất roi, nuốt hồn, gầm và quỳ gục.
+
 ## 0.185.0 - 2026-12-31 11:06 - Thôn Hồn Thú có đòn riêng
 
 - [Tính năng] Thôn Hồn Thú (Chương 2, ải 6) thôi dùng đòn của Cửu U Yêu Vương: há miệng hút người và quái vào rồi táp, nhả hồn thành vòng khép có khe, và lao cắn.

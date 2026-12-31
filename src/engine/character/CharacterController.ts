@@ -505,6 +505,16 @@ export class CharacterController {
     this.world.resolveCircle(this.position, this.config.radius);
   }
 
+  /**
+   * Đỡ một luồng liên tục (tia năng lượng): đang giữ đỡ thì tốn `drain` linh lực và không mất máu. Cạn linh lực thì trận vỡ như thường.
+   * @returns false khi không đỡ
+   */
+  holdAgainst(drain: number): boolean {
+    if (this.isDead || this.animator.state !== 'BLOCK') return false;
+    this.drainGuard(drain * (1 - this.body.guardDrain));
+    return true;
+  }
+
   /** Lướt hồi ngay, mọi chiêu bớt chừng này giây hồi. */
   quicken(seconds: number): void {
     this.dashRest = 0;

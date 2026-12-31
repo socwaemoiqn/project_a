@@ -135,19 +135,23 @@ export const TEST_SCENES = {
     setup: { ...BASE, stage: 'ngoai_mon', isStill: false, bossPhase: 2, groups: [{ id: 'trieu_khoi', count: 1 }] },
   },
   'dang-le': {
-    name: 'Đằng Lệ: roi xương và cờ hồn', hint: 'Roi quét theo hình quạt đỏ: đứng sát người hắn hoặc ra ngoài tầm roi. Đánh vỡ cờ hồn (vòng ngọc là máu của cờ) để khỏi bị phun hồn. Phím T để làm lại.',
+    name: 'Đằng Lệ: roi xương và trận cờ', hint: 'Xích câu kéo bạn lại: lướt để tránh. Roi quét hai nhát rồi bổ dọc, bước ngang ra. Cờ cắm thành vòng nối xích, đừng chạm xích, đánh vỡ một lá để mở đường. Phím T để làm lại.',
     setup: { ...BASE, stage: 'dang_le', isStill: false, isEndless: false, groups: [{ id: 'dang_le', count: 1 }] },
   },
   'dang-le-2': {
-    name: 'Đằng Lệ: hút hồn', hint: 'Boss vào thẳng giai đoạn hai: gầm xong gọi tám hồn nô rồi hút về. Diệt chúng trước khi tới nơi, con nào lọt thì hắn hồi máu. Sau đó roi quất hai nhát ngược chiều.',
+    name: 'Đằng Lệ: hút hồn và trời đổ', hint: 'Boss vào thẳng giai đoạn hai: gọi hồn nô rồi hút về, diệt chúng trước khi tới nơi. Sau đó đầu lâu dội từng mảng ô đỏ, đứng vào ô trống, đợt sau ô đổi chỗ.',
     setup: { ...BASE, stage: 'dang_le', isStill: false, isEndless: false, bossPhase: 1, groups: [{ id: 'dang_le', count: 1 }] },
   },
+  'dang-le-3': {
+    name: 'Đằng Lệ: Vạn Hồn Phiên', hint: 'Boss vào thẳng 30% máu và cắm hồn phiên giữa sân. Chạy theo khe xích hoặc lướt qua, rời vòng đỏ khi quỷ thủ sắp chộp. Khi ba trụ hồn mọc lên, đánh vỡ cả ba rồi đứng trong vòng ngọc. Phím T để làm lại.',
+    setup: { ...BASE, stage: 'dang_le', isStill: false, isEndless: false, bossPhase: 2, groups: [{ id: 'dang_le', count: 1 }] },
+  },
   'thon-hon': {
-    name: 'Thôn Hồn Thú: hút và vòng hồn', hint: 'Nó há miệng hút thì chạy ngược ra khỏi vòng đỏ. Vòng hồn khép lại thì lách qua khe. Bầy sói để nó nuốt, nuốt được thì vòng hồn ra hai lượt. Phím T để làm lại.',
+    name: 'Thôn Hồn Thú: hút, vòng hồn, tia, cọc đá', hint: 'Hút: chạy ra khỏi vòng đỏ, rồi đi vòng tới khe của sóng chấn động. Vòng hồn: lách qua khe. Tia Phệ Hồn: chạy vòng, lướt hoặc giữ đỡ tới hết. Cọc đá: đứng giữa hai vạch đỏ. Phím T để làm lại.',
     setup: { ...BASE, stage: 'quyet_minh', isStill: false, isEndless: false, groups: [{ id: 'thon_hon_thu', count: 1 }, { id: 'yeu_lang', count: 6 }] },
   },
   'thon-hon-2': {
-    name: 'Thôn Hồn Thú: lặn đất', hint: 'Boss vào thẳng giai đoạn hai: chui xuống đất, bụi đuổi theo rồi vòng đỏ hiện ra, bước khỏi vòng. Nó trồi lên hai lần liền.',
+    name: 'Thôn Hồn Thú: miệng khổng lồ và lặn đất', hint: 'Boss vào thẳng giai đoạn hai: miệng khổng lồ há giữa sân hút bạn, chạy ngược ra và né đá rơi. Sau đó nó lặn đất, thấy vòng đỏ thì bước ra.',
     setup: { ...BASE, stage: 'quyet_minh', isStill: false, isEndless: false, bossPhase: 1, groups: [{ id: 'thon_hon_thu', count: 1 }] },
   },
   'khac-che': {

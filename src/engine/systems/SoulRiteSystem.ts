@@ -1,6 +1,7 @@
 /**
  * @file Hai thứ đòn hồn để lại trên sân: cờ hồn (`soulFlags`, đánh vỡ được, phun hồn theo nhịp) và đám hồn nô đang bị hút về
  * (`soulDrain`, tới nơi thì con quái hồi máu). Đòn ở enemySpecials.ts gọi vào đây; số liệu ở enemies.json. Không nhắc tới boss nào.
+ * Cờ kề nhau nối bằng xích hồn, chạm vào là mất máu. Nhát bổ của roi xương để lại vệt hồn hoả cũng nằm ở đây (`scorch`).
  * Cờ là mục tiêu lẻ của `CombatSystem`, nên kỹ năng tự nhắm và đòn chém đều đánh được.
  */
 import * as THREE from 'three';
@@ -12,6 +13,7 @@ import type { Telegraph, VFXManager } from '../sandbox/VFXManager';
 import type { CombatSystem, CombatTarget } from './CombatSystem';
 import type { EnemyBulletSystem } from './EnemyBulletSystem';
 import type { FrameContext, GameSystem } from './GameSystem';
+import type { SoulChainArt } from './SoulChainArt';
 import type { SpawnSystem } from './SpawnSystem';
 
 type FlagSpecial = Extract<EnemySpecial, { kind: 'soulFlags' }>;
@@ -25,6 +27,7 @@ export interface SoulRiteContext {
   vfx: VFXManager;
   bullets: EnemyBulletSystem;
   spawner: SpawnSystem;
+  chains: SoulChainArt;
   /** Đang có đòn phủ rộng trên sàn: cờ chờ, chưa nhả hồn. */
   isBlocked(): boolean;
 }
@@ -39,6 +42,65 @@ const BANNER = { pole: 2.3, width: 0.95, height: 1.45, rise: 0.3, wave: 0.09 } a
 const DEVOUR_REACH = 0.35;
 /** Nhịp kéo vệt sáng từ hồn về phía con đang hút, giây. */
 const TETHER_GAP = 0.12;
+
+/** Xích giữa các cờ: độ cao, bề rộng chạm, và giây nghỉ giữa hai lần gây sát thương. */
+const CHAIN = { height: 0.75, reach: 0.25, rest: 0.9 } as const;
+/** Hồn hoả trên vệt bổ: số ngọn, cỡ, và nhịp gây sát thương. */
+const BURN = { flames: 26, width: 1, height: 1.5, tick: 0.55 } as const;
+
+interface Scorch {
+  x: number;
+  z: number;
+  dirX: number;
+  dirZ: number;
+  length: number;
+  width: number;
+  left: number;
+  damage: number;
+}
+
+/** Trụ hồn của Vạn Hồn Phiên đứng cách tâm sân chừng này. */
+const PILLAR_RING = 7.5;
+
+/** Trụ hồn: đánh vỡ được, hình do `SoulBannerArt` vẽ. */
+export class SoulPillar implements CombatTarget {
+  readonly position = new THREE.Vector3();
+  readonly radius = 0.7;
+  hp = 0;
+  fullHp = 1;
+  flash = 0;
+  ring: Telegraph | null = null;
+
+  get isTargetable(): boolean {
+    return this.hp > 0;
+  }
+
+  receiveHit({ damage }: IncomingHit): boolean {
+    if (!this.isTargetable) return false;
+    this.hp -= damage;
+    this.flash = 1;
+    return true;
+  }
+}
+
+/** Ngọn hồn hoả tím, gốc ở đáy. */
+function paintFlame(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 64;
+  canvas.height = 96;
+  const context = canvas.getContext('2d')!;
+  for (const [scale, color] of [[1, '#3d1470'], [0.72, '#8a46e0'], [0.42, '#efe2ff']] as const) {
+    context.fillStyle = color;
+    context.beginPath();
+    context.moveTo(32, 94 - 88 * scale);
+    context.bezierCurveTo(32 + 34 * scale, 94 - 44 * scale, 32 + 30 * scale, 94, 32, 94);
+    context.bezierCurveTo(32 - 30 * scale, 94, 32 - 34 * scale, 94 - 36 * scale, 32, 94 - 88 * scale);
+    context.fill();
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
 
 class SoulFlag implements CombatTarget {
   readonly position = new THREE.Vector3();
@@ -108,6 +170,9 @@ export class SoulRiteSystem implements GameSystem {
   readonly group = new THREE.Group();
 
   private readonly flags: readonly SoulFlag[];
+  /** Trụ của Vạn Hồn Phiên. Chỗ vỡ sau cùng là nơi hiện vòng an toàn. */
+  readonly pillars: readonly SoulPillar[];
+  readonly lastBroken = new THREE.Vector3();
   private readonly cloth = new THREE.PlaneGeometry(BANNER.width, BANNER.height, 6, 8);
   private readonly pole = new THREE.CylinderGeometry(0.05, 0.06, BANNER.pole, 6).translate(0, BANNER.pole / 2, 0);
   private readonly bar = new THREE.BoxGeometry(BANNER.width + 0.16, 0.08, 0.08);
@@ -122,6 +187,21 @@ export class SoulRiteSystem implements GameSystem {
   private souls: { enemy: Enemy; life: number }[] = [];
   private healed = 0;
   private tether = 0;
+  /** Trận cờ: số lá của vòng, còn bao lâu thì xích giăng và thì tan, và nghỉ giữa hai lần xích gây sát thương. */
+  private ringSize = 0;
+  private arming = 0;
+  private remaining = 0;
+  private linkRest = 0;
+  private cage: FlagSpecial | null = null;
+  private readonly links: (Telegraph | null)[] = [];
+  private scorches: Scorch[] = [];
+  private burnRest = 0;
+  private readonly flameGeometry = new THREE.PlaneGeometry(BURN.width, BURN.height).translate(0, BURN.height / 2, 0);
+  private readonly flameMaterial = new THREE.MeshBasicMaterial({ map: paintFlame(), alphaTest: 0.4, side: THREE.DoubleSide, toneMapped: false });
+  private readonly flames = new THREE.InstancedMesh(this.flameGeometry, this.flameMaterial, BURN.flames * 3);
+  private readonly matrix = new THREE.Matrix4();
+  private readonly at = new THREE.Vector3();
+  private readonly size = new THREE.Vector3();
 
   constructor(private readonly context: SoulRiteContext) {
     this.clothMaterial = new THREE.MeshBasicMaterial({ map: paintBanner(), alphaTest: 0.5, side: THREE.DoubleSide, toneMapped: false });
@@ -138,11 +218,19 @@ export class SoulRiteSystem implements GameSystem {
       context.combat.addTarget(flag);
       return flag;
     });
+    this.pillars = Array.from({ length: 3 }, () => {
+      const pillar = new SoulPillar();
+      context.combat.addTarget(pillar);
+      return pillar;
+    });
+    this.flames.count = 0;
+    this.flames.frustumCulled = false;
+    this.group.add(this.flames);
   }
 
-  /** Sân đã đủ cờ: đòn cắm cờ bỏ lượt. */
-  get isFull(): boolean {
-    return this.flags.every((flag) => flag.shot !== null);
+  /** Còn cờ đứng: đòn cắm cờ bỏ lượt, để trận cũ không bị vá lại. */
+  get isStanding(): boolean {
+    return this.flags.some((flag) => flag.shot !== null);
   }
 
   /** Cắm thêm cờ quanh người chơi. */
@@ -152,9 +240,13 @@ export class SoulRiteSystem implements GameSystem {
     this.ownerLife = owner.life;
     let angle = Math.random() * Math.PI * 2;
     let planted = 0;
+    this.cage = special;
+    this.ringSize = Math.min(special.count, this.flags.length);
+    this.arming = special.arm;
+    this.remaining = special.life;
+    this.linkRest = 0;
     for (const flag of this.flags) {
-      if (planted >= special.count) break;
-      if (flag.shot) continue;
+      if (planted >= this.ringSize) break;
       flag.position.set(player.position.x + Math.cos(angle) * special.distance, 0, player.position.z + Math.sin(angle) * special.distance);
       arena.resolveCircle(flag.position, flag.radius);
       flag.shot = special;
@@ -171,6 +263,62 @@ export class SoulRiteSystem implements GameSystem {
       angle += (Math.PI * 2) / Math.max(2, special.count);
       planted++;
     }
+  }
+
+  /** Còn chừng này trụ đứng. */
+  get pillarsLeft(): number {
+    return this.pillars.filter((pillar) => pillar.hp > 0).length;
+  }
+
+  /** Mọc `count` trụ hồn quanh giữa sân, và dọn trận cờ cũ. */
+  raisePillars(count: number, hp: number): void {
+    const { arena, vfx } = this.context;
+    for (const flag of this.flags) if (flag.shot) this.topple(flag);
+    for (const link of this.links) link?.hide();
+    this.scorches.length = 0;
+    const start = Math.random() * Math.PI * 2;
+    this.pillars.forEach((pillar, i) => {
+      if (i >= count) return;
+      const angle = start + (i / count) * Math.PI * 2;
+      pillar.position.set(Math.cos(angle) * PILLAR_RING, 0, Math.sin(angle) * PILLAR_RING);
+      arena.resolveCircle(pillar.position, pillar.radius);
+      pillar.hp = pillar.fullHp = hp;
+      pillar.flash = 0;
+      pillar.ring ??= vfx.createTelegraph(RING.color, true);
+      vfx.mistRing(pillar.position.x, pillar.position.z, 1.2, 14);
+    });
+  }
+
+  /** Vòng máu dưới chân trụ và nổ khi vỡ. Đòn gọi mỗi frame còn trụ. */
+  tendPillars(dt: number): void {
+    const { vfx } = this.context;
+    for (const pillar of this.pillars) {
+      pillar.flash = Math.max(0, pillar.flash - dt * 6);
+      if (pillar.hp > 0) {
+        pillar.ring?.showCircle(pillar.position.x, pillar.position.z, pillar.radius + 0.4);
+        pillar.ring?.setProgress(pillar.hp / pillar.fullHp);
+        continue;
+      }
+      if (!pillar.ring?.mesh.visible) continue;
+      pillar.ring.hide();
+      this.lastBroken.copy(pillar.position);
+      vfx.mistRing(pillar.position.x, pillar.position.z, 1.6, 20);
+      vfx.sparkBurst(pillar.position.x, 2, pillar.position.z, 0, 18, SOUL_COLOR);
+      vfx.flashLight(pillar.position.x, 2, pillar.position.z, SOUL_COLOR, 10);
+    }
+  }
+
+  dropPillars(): void {
+    for (const pillar of this.pillars) {
+      pillar.hp = 0;
+      pillar.ring?.hide();
+    }
+  }
+
+  /** Để lại vệt hồn hoả từ (x, z) theo hướng (dirX, dirZ). */
+  scorch(x: number, z: number, dirX: number, dirZ: number, length: number, width: number, duration: number, damage: number): void {
+    if (this.scorches.length >= 3) this.scorches.shift();
+    this.scorches.push({ x, z, dirX, dirZ, length, width, left: duration, damage });
   }
 
   /** Gọi hồn nô quanh `owner`, chúng đứng yên tay và chỉ bị kéo về. */
@@ -239,15 +387,21 @@ export class SoulRiteSystem implements GameSystem {
   reset(): void {
     this.souls.length = 0;
     this.owner = null;
+    this.scorches.length = 0;
+    this.flames.count = 0;
     for (const flag of this.flags) this.remove(flag);
+    for (const link of this.links) link?.hide();
+    this.dropPillars();
   }
 
   update(dt: number, { billboard }: FrameContext): void {
     this.clock += dt;
+    this.burn(dt, billboard);
     const { owner } = this;
     if (!owner) return;
     if (!owner.isAlive || owner.life !== this.ownerLife) {
       for (const flag of this.flags) if (flag.shot) this.topple(flag);
+      for (const link of this.links) link?.hide();
       this.release();
       this.owner = null;
       return;
@@ -268,7 +422,14 @@ export class SoulRiteSystem implements GameSystem {
       flag.ring?.setProgress(flag.hp / flag.fullHp);
       this.volley(dt, flag, owner, flag.shot);
     }
-    if (isWaving) this.wave();
+    if (!isWaving) {
+      for (const link of this.links) link?.hide();
+      return;
+    }
+    this.wave();
+    this.enclose(dt, owner);
+    this.remaining -= dt;
+    if (this.remaining <= 0) for (const flag of this.flags) if (flag.shot) this.topple(flag);
   }
 
   dispose(): void {
@@ -278,6 +439,83 @@ export class SoulRiteSystem implements GameSystem {
     this.clothMaterial.map?.dispose();
     this.clothMaterial.dispose();
     this.woodMaterial.dispose();
+    this.flameGeometry.dispose();
+    this.flameMaterial.map?.dispose();
+    this.flameMaterial.dispose();
+    this.flames.dispose();
+  }
+
+  /** Xích giữa các lá còn đứng kề nhau: báo đỏ lúc đang giăng, sau đó chạm vào là mất máu. */
+  private enclose(dt: number, owner: Enemy): void {
+    const { player, vfx, combat, chains } = this.context;
+    const { cage } = this;
+    if (!cage) return;
+    this.arming -= dt;
+    this.linkRest -= dt;
+    for (let i = 0; i < this.ringSize; i++) {
+      const a = this.flags[i];
+      const b = this.flags[(i + 1) % this.ringSize];
+      const link = this.links[i];
+      if (!a.shot || !b.shot) {
+        link?.hide();
+        continue;
+      }
+      const dx = b.position.x - a.position.x;
+      const dz = b.position.z - a.position.z;
+      const length = Math.hypot(dx, dz) || 1;
+      if (this.arming > 0) {
+        const warning = (this.links[i] ??= vfx.createTelegraph(WARNING_COLOR, true));
+        warning.setBoss(true);
+        warning.showLane(a.position.x, a.position.z, dx / length, dz / length, length, CHAIN.reach * 2);
+        warning.setProgress(1 - this.arming / cage.arm);
+        continue;
+      }
+      link?.hide();
+      chains.show(a.position.x, CHAIN.height, a.position.z, b.position.x, CHAIN.height, b.position.z, 0.18);
+      if (this.linkRest > 0) continue;
+      const px = player.position.x - a.position.x;
+      const pz = player.position.z - a.position.z;
+      const t = THREE.MathUtils.clamp((px * dx + pz * dz) / (length * length), 0, 1);
+      const offX = px - dx * t;
+      const offZ = pz - dz * t;
+      const off = Math.hypot(offX, offZ);
+      if (off > CHAIN.reach + player.preset.radius * 0.5) continue;
+      this.linkRest = CHAIN.rest;
+      combat.hitPlayer({ damage: cage.linkDamage * owner.damageScale, knockback: 6, directionX: offX || 0.01, directionZ: offZ });
+    }
+  }
+
+  /** Vệt hồn hoả: các ngọn lửa bập bùng, đứng trong đó thì mất máu theo nhịp. */
+  private burn(dt: number, billboard: THREE.Quaternion): void {
+    const { player, combat } = this.context;
+    this.burnRest -= dt;
+    let count = 0;
+    for (let i = this.scorches.length - 1; i >= 0; i--) {
+      const scorch = this.scorches[i];
+      scorch.left -= dt;
+      if (scorch.left <= 0) {
+        this.scorches.splice(i, 1);
+        continue;
+      }
+      const fade = Math.min(1, scorch.left / 0.6);
+      for (let f = 0; f < BURN.flames; f++) {
+        const t = (f + 0.5) / BURN.flames;
+        const side = Math.sin(f * 2.4) * scorch.width * 0.35;
+        const flicker = 0.7 + Math.sin(this.clock * 11 + f * 1.7) * 0.3;
+        this.at.set(scorch.x + scorch.dirX * scorch.length * t - scorch.dirZ * side, 0.02, scorch.z + scorch.dirZ * scorch.length * t + scorch.dirX * side);
+        this.size.set(fade, flicker * fade, 1);
+        this.flames.setMatrixAt(count++, this.matrix.compose(this.at, billboard, this.size));
+      }
+      const px = player.position.x - scorch.x;
+      const pz = player.position.z - scorch.z;
+      const along = px * scorch.dirX + pz * scorch.dirZ;
+      const off = Math.abs(pz * scorch.dirX - px * scorch.dirZ);
+      if (this.burnRest > 0 || along < 0 || along > scorch.length || off > scorch.width / 2) continue;
+      this.burnRest = BURN.tick;
+      combat.hitPlayer({ damage: scorch.damage, knockback: 0, directionX: scorch.dirX, directionZ: scorch.dirZ, isLingering: true });
+    }
+    this.flames.count = count;
+    this.flames.instanceMatrix.needsUpdate = true;
   }
 
   /** Nhịp nhả hồn của một lá: báo làn trong `fuse` giây, rồi bắn đúng hướng đã báo. */

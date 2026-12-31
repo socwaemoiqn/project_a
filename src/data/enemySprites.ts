@@ -32,6 +32,16 @@ export interface SpritePoses {
   /** Đòn `greatSword`: giơ tay gọi kiếm và bổ xuống. Bỏ trống thì dùng `cast`. */
   raise?: number;
   cleave?: number;
+  /** Đòn `boneWhip` lúc đang quét, và đòn `soulDrain` lúc đang hút. Bỏ trống thì dùng `cast`. */
+  sweep?: number;
+  devour?: number;
+  /** Đòn `soulMaw` (hút), `soulRing` (nhả), `burrow`: chúi đầu đào và vọt lên. Bỏ trống thì dùng `cast`. */
+  inhale?: number;
+  spit?: number;
+  dig?: number;
+  emerge?: number;
+  /** Lúc bị hạ. Bỏ trống thì dùng `stun`. */
+  fallen?: number;
 }
 
 export interface EnemySprite {
@@ -162,6 +172,31 @@ const DRAWN_SPRITES: Readonly<Partial<Record<EnemyLook, EnemySprite>>> = {
     },
     glowing: [21, 22, 23],
   },
+  // Vung roi ra sau là lấy đà, quất ngang là `sweep`, dang tay hút hồn là `devour`, quỳ gối lúc bị hạ.
+  dang_le: {
+    image: '/assets/enemies/dang_le.webp',
+    columns: 4,
+    rows: 5,
+    size: 3.7,
+    pivotX: 0.5,
+    pivotY: 0.03,
+    sway: 0.3,
+    redGlow: 0.2,
+    poses: { walk: [0, 1, 2, 3, 4, 5, 6, 7], stand: [8, 9, 10, 11], windup: 12, dash: 13, sweep: 14, cast: 15, devour: 16, roar: 17, stun: 18, fallen: 19 },
+    glowing: [16, 17],
+  },
+  // Há miệng hút, ngóc đầu nhả hồn, chúi đầu đào xuống và chồm lên khi trồi khỏi đất.
+  thon_hon_thu: {
+    image: '/assets/enemies/thon_hon_thu.webp',
+    columns: 4,
+    rows: 5,
+    size: 6,
+    pivotX: 0.5,
+    pivotY: 0.03,
+    sway: 0.2,
+    redGlow: 0.25,
+    poses: { walk: [0, 1, 2, 3, 4, 5, 6, 7], stand: [8, 9, 10, 11], windup: 12, dash: 13, inhale: 14, spit: 15, dig: 16, cast: 15, roar: 17, stun: 18, emerge: 19 },
+  },
   // Tâm Ma là bóng đen của Vương Lâm: mượn sprite sheet Phàm Nhân rồi nhuộm tối.
   tam_ma: {
     image: '/assets/characters/vuong_lam_pham_nhan/spritesheet.png',
@@ -215,16 +250,9 @@ const DRAWN_SPRITES: Readonly<Partial<Record<EnemyLook, EnemySprite>>> = {
   },
 };
 
-/** Đằng Lệ chưa có ảnh riêng: mượn ảnh Triệu Khôi rồi nhuộm tím. Vẽ xong (.prompt/create-dang-le.md) thì khai thành một mục trong `DRAWN_SPRITES`. */
-const DANG_LE_SPRITE: EnemySprite = { ...DRAWN_SPRITES.trieu_khoi!, shade: 0xb98cff };
-
-/** Thôn Hồn Thú chưa có ảnh riêng: mượn ảnh Cửu U Yêu Vương rồi nhuộm xanh. Vẽ xong (.prompt/create-thon-hon-thu.md) thì khai thành một mục trong `DRAWN_SPRITES`. */
-const SOUL_EATER_SPRITE: EnemySprite = { ...DRAWN_SPRITES.cuu_u_yeu_vuong!, shade: 0x8ff0d0 };
 
 /** Boss mượn đòn (`BORROWED_BOSSES`) dùng chung ảnh với con gốc. */
 export const ENEMY_SPRITES: Readonly<Partial<Record<EnemyLook, EnemySprite>>> = {
   ...DRAWN_SPRITES,
-  dang_le: DANG_LE_SPRITE,
-  thon_hon_thu: SOUL_EATER_SPRITE,
   ...Object.fromEntries(Object.entries(BORROWED_BOSSES).map(([id, base]) => [id, DRAWN_SPRITES[base]!])),
 };

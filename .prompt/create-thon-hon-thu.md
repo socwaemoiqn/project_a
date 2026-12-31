@@ -1,6 +1,6 @@
 # Prompt ảnh: boss Thôn Hồn Thú (ải 6, Chương 2)
 
-Thôn Hồn Thú đang mượn ảnh Cửu U Yêu Vương nhuộm xanh. Vẽ xong hai bảng dưới thì lưu vào `raw_sprites/` và báo để ghép vào game.
+Hai ảnh đã có trong `raw_sprites/` (`thon_hon_thu_di`, `thon_hon_thu_ra_don`), ghép bằng `npm run sprites:poses -- thon_hon_thu`. Prompt dưới đây để vẽ lại khi cần.
 
 ## 1. Bảng đi và đứng (`thon_hon_thu_di.png`)
 

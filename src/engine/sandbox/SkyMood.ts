@@ -35,6 +35,7 @@ export class SkyMood {
   private gloom = 0;
   private flash = 0;
   private dusk = 0;
+  private shade = 0;
   private omen = 0;
   private blackout = 0;
   private blood = 0;
@@ -95,6 +96,13 @@ export class SkyMood {
     this.apply();
   }
 
+  /** @param strength trời tối đi vì âm khí quanh boss bao nhiêu, 0..1 (`BossShroud`) */
+  setShade(strength: number): void {
+    if (this.shade === strength) return;
+    this.shade = strength;
+    this.apply();
+  }
+
   /** @param strength trời tối và ngả tím vì yêu khí của boss bao nhiêu, 0..1 */
   setOmen(strength: number): void {
     if (this.omen === strength) return;
@@ -120,7 +128,7 @@ export class SkyMood {
     const { rain, gloom, flash, dusk, omen, blackout, blood } = this;
     const { sun, skyLight, skies, setExposure } = this.context;
     const { light, scenery, tintStrength, flash: bolt } = SERPENT_STORM;
-    const dim = lerp(1, RAIN_DIM, rain) * lerp(1, light, gloom) * lerp(1, DUSK.light, dusk) * lerp(1, OMEN.light, omen) * lerp(1, BLACKOUT.light, blackout);
+    const dim = lerp(1, RAIN_DIM, rain) * lerp(1, light, gloom) * lerp(1, DUSK.light, dusk) * lerp(1, OMEN.light, omen) * lerp(1, BLACKOUT.light, blackout) * lerp(1, DUSK.light, this.shade);
     sun.intensity = this.sunIntensity * (dim + flash * bolt.light);
     skyLight.intensity = this.skyIntensity * (dim + flash * bolt.light);
     for (let i = 0; i < this.lamps.length; i++) this.lamps[i].copy(this.clearLamps[i]).lerp(this.bloodTint, blood * BLOOD_MOON.tintStrength).lerp(this.tint, gloom * tintStrength);

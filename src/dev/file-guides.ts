@@ -1443,6 +1443,26 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     ],
     related: ['src/engine/entities/SwordBatch.ts', 'src/engine/systems/enemySpecials.ts', 'src/data/enemies.ts'],
   },
+  'src/engine/systems/BossShroud.ts': {
+    summary: 'Âm khí quanh boss có shroud: khói đen, lửa hồn, đầu hồn bay quanh, xích ở giai đoạn hai, đầu lâu khổng lồ lúc tung tuyệt kỹ, và trời tối đi.',
+    tweaks: ['Số đầu hồn và độ tối: shroud trong enemies.json.', 'Cỡ, độ cao, độ đậm: ORBIT, GIANT, PLUMES.', 'Vẽ lại đầu lâu: scripts/blender/soul_skull.py.'],
+    related: ['src/engine/systems/SoulChainArt.ts', 'src/engine/sandbox/SkyMood.ts'],
+  },
+  'src/engine/systems/DevourArt.ts': {
+    summary: 'Hình các đòn của Thôn Hồn Thú: cầu năng lượng, Tia Phệ Hồn, xoáy hút, cọc đá, đá rơi và miệng khổng lồ.',
+    tweaks: ['Màu và độ dày tia, cầu: LAYERS.', 'Số đo từng đòn: soulBeam, stoneSpikes, worldMaw trong enemies.json.', 'Vẽ lại đá và miệng: scripts/blender/stone_art.py.'],
+    related: ['src/engine/systems/enemySpecials.ts', 'src/engine/systems/BossShroud.ts'],
+  },
+  'src/engine/systems/SoulBannerArt.ts': {
+    summary: 'Hình tuyệt kỹ Vạn Hồn Phiên của Đằng Lệ: hồn phiên, cầu hồn, quỷ thủ và trụ hồn.',
+    tweaks: ['Cỡ từng hình: SIZE. Màu cầu hồn: ORB.', 'Số đo đòn: soulBanner trong enemies.json; chỗ cờ, xích, vòng an toàn: BANNER trong enemySpecials.ts.', 'Vẽ lại: scripts/blender/soul_banner.py.'],
+    related: ['src/engine/systems/enemySpecials.ts', 'src/engine/systems/SoulRiteSystem.ts'],
+  },
+  'src/engine/systems/SoulChainArt.ts': {
+    summary: 'Hình xích hồn nối hai điểm, dùng cho trận cờ, xích câu hồn và xích sau lưng boss.',
+    tweaks: ['Cỡ và khoảng cách mắt xích: LINK.'],
+    related: ['src/engine/systems/SoulRiteSystem.ts', 'src/engine/systems/BossShroud.ts'],
+  },
   'src/engine/systems/BoneWhipArt.ts': {
     summary: 'Hình roi xương của đòn boneWhip: chuỗi đốt xương và lưỡi vuốt ở ngọn, cong theo chiều quét.',
     tweaks: ['Số đốt: SEGMENTS. Cỡ đốt và lưỡi: SIZE. Độ cao: HEIGHT.', 'Tầm, góc và tốc độ quét: đòn boneWhip trong enemies.json. Ngọn roi trễ bao nhiêu: WHIP_LAG trong enemySpecials.ts.'],

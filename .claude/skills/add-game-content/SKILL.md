@@ -57,6 +57,8 @@ Quy tắc chung:
 
 ### Quái hoặc boss
 
+Boss thì làm thêm theo skill `boss-upgrade` (âm khí, đòn nhiều nhịp, tuyệt kỹ, hình Blender).
+
 - [ ] **Hình đòn đánh của quái (bắt buộc, người dùng chốt ngày 2026-12-29).** Mỗi con có đạn hoặc hiệu ứng ra đòn riêng, hợp với hình con quái và hệ của nó, và vẽ đẹp (ví dụ: cầu lửa có đuôi lửa, giọt nước bắn toé, mũi tên gỗ, lá bùa xoay, tơ độc). Không dùng kiểu quăng một cục màu đỏ chung cho mọi con. Vùng cảnh báo trên sàn vẫn giữ quy ước màu cũ, quy tắc này nói về thứ bay ra và hiệu ứng lúc ra đòn, lúc trúng. Chưa có hình riêng thì con đó chưa xong.
 - [ ] Mọi đòn trong `specials` có `windup` đủ để người chơi kịp phản ứng (boss: 1 giây). Kiểu đòn có sẵn (`pounce`, `slam`, `nova`, `bolt`, `barrage`) chỉ cần dữ liệu; kiểu mới thêm vào `EnemySpecial`, khuôn `SPECIAL` và một mục trong `BEHAVIORS` của `enemySpecials.ts`. Đòn phủ rộng thì bật `isExclusive`. Muốn nổi giận thì khai báo `phases`: mỗi phần tử chỉ cần `hpRatio` và đòn mới, còn lại lấy từ `PHASE_DEFAULTS`. Muốn có tuyệt kỹ tối thượng thì thêm `frenzy` vào một phần tử, và tên chiêu vào `bosses.<id>.ultimate` trong `locale.ts`.
 - [ ] Quái thường: thêm một mục vào `enemies.json`, gồm `rank` và `spawn`, rồi thêm mã vào `enemies` của những màn có nó trong `STAGES`. Số con mỗi đợt, XP và độ khó theo màn tự tính. Con đánh từ xa thì thêm `keepDistance`. Thêm hình vào `ART` trong `src/engine/entities/enemyArt.ts` (một hàng frame, quay mặt sang phải, trục giữa là trục lật). `EnemyRenderer` tự tạo batch. Có ảnh vẽ 4x4 nền xanh lá thì chạy `npm run sprites:enemy` rồi khai báo trong `src/data/enemySprites.ts`; hình trong `ART` vẫn cần, làm dự phòng.

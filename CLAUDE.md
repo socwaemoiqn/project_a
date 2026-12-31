@@ -61,6 +61,9 @@ Người dùng chốt ngày 2026-12-24. Dùng đúng các từ này trong code, 
 | `blender -b --factory-startup -P scripts/blender/quyet_minh.py -- <thư mục>` | Dựng sân Quyết Minh Cốc, chép vào `public/assets/arenas/quyet_minh_coc/`. Mặt sàn như trên với `quyet_minh_coc` |
 | `node scripts/erase-mark.mjs <ảnh> <ra.png> <x> <y>` | Xoá dấu sao mờ của công cụ tạo ảnh trước khi đưa ảnh vào game |
 | `blender -b --factory-startup -P scripts/blender/soul_blast.py -- <thư mục>` | Dựng lại hai sprite sheet cú nổ Cửu U Trấn Hồn (hồn phun lên, sàn nứt), chép vào `public/assets/effects/soul_seal/` |
+| `blender -b --factory-startup -P scripts/blender/stone_art.py -- <thư mục>` | Dựng cọc đá, đá vỡ và miệng khổng lồ của Thôn Hồn Thú, chép vào `public/assets/effects/devour/` |
+| `blender -b --factory-startup -P scripts/blender/soul_banner.py -- <thư mục>` | Dựng hồn phiên, trụ hồn và quỷ thủ của Vạn Hồn Phiên, chép vào `public/assets/effects/banner/` |
+| `blender -b --factory-startup -P scripts/blender/soul_skull.py -- <thư mục>` | Dựng sprite sheet đầu lâu hồn của Đằng Lệ, thu còn 1024x512 rồi chép vào `public/assets/effects/shroud/` |
 | `blender -b --factory-startup -P scripts/blender/five_blast.py -- <thư mục>` | Dựng lại sprite sheet cú nổ từng hệ của Ngũ Hành Đại Trận, chép vào `public/assets/effects/five_elements/` |
 | `blender -b --factory-startup -P scripts/blender/soul_array.py -- <thư mục>` | Dựng lại trận đồ, vũng mực, hồn phan, xích, làn hồn và hồn cầu của Cửu U Trấn Hồn, chép vào cùng thư mục |
 | `node scripts/build-story-art.mjs scene\|portrait\|figure\|sheet …` | Xử lý ảnh phim và chân dung thành webp. `figure` tách nền hình đứng lớn cho bảng Nhân vật (trường `figure` của preset). `sheet` là cách ghép bảng dáng NPC cũ, người cha giờ dùng `sprites:poses` |
@@ -234,6 +237,7 @@ Các skill này viết bằng tiếng Việt, theo code của dự án. Khi đ�
 | `add-game-content` | Thêm kỹ năng, quái, boss hoặc preset trang bị |
 | `add-sprite-character` | Có ảnh nhân vật 4x4 mới: xoá nền, tạo sprite sheet và gắn vào nhân vật |
 | `boss-cutscene` | Thêm ải có boss, đổi boss của ải, hoặc làm phim giới thiệu có lồng tiếng của boss |
+| `boss-upgrade` | Thêm boss mới, thêm hoặc làm lại đòn của boss: âm khí, hình Blender, tuyệt kỹ nửa máu và tuyệt kỹ cuối |
 | `balance-game` | Chọn chỉ số cho nội dung mới, chỉnh độ khó và nhịp lên cấp bằng máy chơi thử |
 | `engine-command` | Thêm nút, tuỳ chọn hoặc phím điều khiển engine |
 | `ui-style` | Thêm hoặc sửa bất kỳ phần UI nào, để giao diện đồng nhất cả game |
