@@ -17,7 +17,8 @@ export function poseFrame(enemy: Enemy, { poses, enraged, possessed }: EnemySpri
   const isPossessed = enemy.currentPhase?.miasma !== undefined;
   const set = isPossessed && possessed ? possessed : enemy.phaseIndex > 0 && enraged ? enraged : poses;
   if (!enemy.isAlive && enemy.definition.flees) return set.ride ?? set.flee ?? set.stun;
-  if (!enemy.isAlive || enemy.isStunned) return set.stun;
+  if (!enemy.isAlive) return set.fallen ?? set.stun;
+  if (enemy.isStunned) return set.stun;
   if (enemy.isRoaring) return set.tear !== undefined && enemy.roarLeft > (enemy.currentPhase?.roar ?? 0) / 2 ? set.tear : set.roar;
   if (enemy.isDropping) return (enemy.dropProgress < LEAP_FROM ? set.ride : set.leap) ?? set.cast;
   if (enemy.isCharging) return set.dash;
@@ -25,6 +26,11 @@ export function poseFrame(enemy: Enemy, { poses, enraged, possessed }: EnemySpri
   if (enemy.specialPhase !== 'NONE') {
     const { special, specialTime } = enemy;
     if (special?.kind === 'pounce') return set.windup;
+    if (special?.kind === 'boneWhip') return enemy.specialPhase === 'WINDUP' ? set.windup : set.sweep ?? set.cast;
+    if (special?.kind === 'soulDrain' || special?.kind === 'soulBanner') return set.devour ?? set.cast;
+    if (special?.kind === 'soulMaw') return set.inhale ?? set.cast;
+    if (special?.kind === 'soulRing') return set.spit ?? set.cast;
+    if (special?.kind === 'burrow') return (enemy.specialPhase === 'WINDUP' || enemy.isBuried ? set.dig : set.emerge) ?? set.cast;
     if (special?.kind === 'greatSword') {
       const since = specialTime - special.fuse + CLEAVE_SHOW.before;
       const isCleaving = enemy.specialPhase === 'ACTIVE' && since >= 0 && since % special.interval < CLEAVE_SHOW.time;

@@ -134,6 +134,26 @@ export const TEST_SCENES = {
     name: 'Triệu Khôi: Trấn phù nhập thể', hint: 'Boss vào thẳng giai đoạn ba: sân tối, đất nứt tím, rồi Cự Kiếm Khai Sơn ba nhát. Đứng ngoài vệt đỏ và khe lửa; xong đòn boss kiệt sức. Phím T để làm lại.',
     setup: { ...BASE, stage: 'ngoai_mon', isStill: false, bossPhase: 2, groups: [{ id: 'trieu_khoi', count: 1 }] },
   },
+  'dang-le': {
+    name: 'Đằng Lệ: roi xương và trận cờ', hint: 'Xích câu kéo bạn lại: lướt để tránh. Roi quét hai nhát rồi bổ dọc, bước ngang ra. Cờ cắm thành vòng nối xích, đừng chạm xích, đánh vỡ một lá để mở đường. Phím T để làm lại.',
+    setup: { ...BASE, stage: 'dang_le', isStill: false, isEndless: false, groups: [{ id: 'dang_le', count: 1 }] },
+  },
+  'dang-le-2': {
+    name: 'Đằng Lệ: hút hồn và trời đổ', hint: 'Boss vào thẳng giai đoạn hai: gọi hồn nô rồi hút về, diệt chúng trước khi tới nơi. Sau đó đầu lâu dội từng mảng ô đỏ, đứng vào ô trống, đợt sau ô đổi chỗ.',
+    setup: { ...BASE, stage: 'dang_le', isStill: false, isEndless: false, bossPhase: 1, groups: [{ id: 'dang_le', count: 1 }] },
+  },
+  'dang-le-3': {
+    name: 'Đằng Lệ: Vạn Hồn Phiên', hint: 'Boss vào thẳng 30% máu và cắm hồn phiên giữa sân. Chạy theo khe xích hoặc lướt qua, rời vòng đỏ khi quỷ thủ sắp chộp. Khi ba trụ hồn mọc lên, đánh vỡ cả ba rồi đứng trong vòng ngọc. Phím T để làm lại.',
+    setup: { ...BASE, stage: 'dang_le', isStill: false, isEndless: false, bossPhase: 2, groups: [{ id: 'dang_le', count: 1 }] },
+  },
+  'thon-hon': {
+    name: 'Thôn Hồn Thú: hút, vòng hồn, tia, cọc đá', hint: 'Hút: chạy ra khỏi vòng đỏ, rồi đi vòng tới khe của sóng chấn động. Vòng hồn: lách qua khe. Tia Phệ Hồn: chạy vòng, lướt hoặc giữ đỡ tới hết. Cọc đá: đứng giữa hai vạch đỏ. Phím T để làm lại.',
+    setup: { ...BASE, stage: 'quyet_minh', isStill: false, isEndless: false, groups: [{ id: 'thon_hon_thu', count: 1 }, { id: 'yeu_lang', count: 6 }] },
+  },
+  'thon-hon-2': {
+    name: 'Thôn Hồn Thú: miệng khổng lồ và lặn đất', hint: 'Boss vào thẳng giai đoạn hai: miệng khổng lồ há giữa sân hút bạn, chạy ngược ra và né đá rơi. Sau đó nó lặn đất, thấy vòng đỏ thì bước ra.',
+    setup: { ...BASE, stage: 'quyet_minh', isStill: false, isEndless: false, bossPhase: 1, groups: [{ id: 'thon_hon_thu', count: 1 }] },
+  },
   'khac-che': {
     name: 'Khắc chế', hint: 'Hoả Cầu Thuật khắc Yêu Lang (Kim): số màu hồng, cao hơn 25%. Lên Âm Hồn (Thủy) thì số màu xám, thấp hơn 15%.',
     setup: { ...BASE, skills: { hoa_cau: 3 }, groups: [{ id: 'yeu_lang', count: 5 }, { id: 'am_hon', count: 5 }, { id: 'thach_ma', count: 2 }] },

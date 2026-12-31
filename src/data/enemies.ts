@@ -20,10 +20,10 @@ import {
 
 /** Mã của từng loại Yêu Ma, lấy từ `enemies.json`: Âm Hồn, Yêu Lang, Thạch Ma, Độc Chu, Đệ tử ngoại môn, Khôi lỗi gỗ, Triệu Khôi, Yêu Lang Vương, Cửu U Yêu Vương, Thanh Mộc Giao Long và Tâm Ma. */
 /** Boss Chương 2 chưa có đòn và hình riêng: mượn của một boss đang có. Làm đòn riêng thì chuyển con đó vào enemies.json. */
-export type BorrowedBossId = 'dang_le' | 'thon_hon_thu' | 'dang_hoa_nguyen';
+export type BorrowedBossId = 'dang_hoa_nguyen';
 export type EnemyId = keyof typeof raw.enemies | BorrowedBossId;
 /** Boss không ra theo đợt mà do `BossSystem` thả, xem `STAGES`. */
-export type BossId = Extract<EnemyId, 'yeu_lang_vuong' | 'trieu_khoi' | 'cuu_u_yeu_vuong' | 'thanh_moc_giao_long' | 'tam_ma' | BorrowedBossId>;
+export type BossId = Extract<EnemyId, 'yeu_lang_vuong' | 'trieu_khoi' | 'cuu_u_yeu_vuong' | 'thanh_moc_giao_long' | 'tam_ma' | 'dang_le' | 'thon_hon_thu' | BorrowedBossId>;
 /** Quái ra theo đợt. Màn nào có con nào thì khai báo ở `enemies` trong `STAGES`. */
 export type MinionId = Exclude<EnemyId, BossId>;
 
@@ -45,6 +45,8 @@ interface SpecialBase {
   art?: MoveArtId;
   /** Ra xong thì chừng này giây sau mới tới lượt lại, còn trong lúc đó bị bỏ qua khi xoay vòng. */
   recharge?: number;
+  /** Cả trận chỉ ra một lần, như tuyệt kỹ lúc gần cạn máu. */
+  once?: boolean;
   /** Khoảng cách tới người chơi để bắt đầu ra đòn. */
   minRange: number;
   /** Trong JSON bỏ trống là ở đâu cũng ra đòn được. */
@@ -251,6 +253,202 @@ interface ThunderShape {
   scatter: number;
 }
 
+/**
+ * Roi xương: báo một hình quạt góc `arc` quanh hướng người chơi, từ bán kính `inner` tới `radius`, rồi quét qua trong `sweepTime`
+ * giây. `strikes` lớn hơn 1 thì sau mỗi nhát ngắm lại `regroup` giây và quét ngược chiều. Đứng sát người hoặc ngoài tầm roi thì an toàn.
+ */
+interface BoneWhipShape {
+  kind: 'boneWhip';
+  /** Sau các nhát quét là một nhát bổ dọc dài `slamLength`, rộng `slamWidth`, để lại hồn hoả cháy `burnTime` giây. `slamLength` 0 là không bổ. */
+  slamLength: number;
+  slamWidth: number;
+  slamDamage: number;
+  burnTime: number;
+  burnDamage: number;
+  radius: number;
+  inner: number;
+  arc: number;
+  sweepTime: number;
+  strikes: number;
+  regroup: number;
+}
+
+/**
+ * Cắm cờ hồn: thêm `count` lá cờ quanh người chơi, cách `distance` (không quá `SOUL_FLAGS.max` lá trên sân). Cờ đánh vỡ được, máu là
+ * `flagHp` phần máu tối đa của con quái. Cứ `interval` giây mỗi lá báo làn `fuse` giây rồi phun một viên hồn. `damage` là của viên đó.
+ */
+interface SoulFlagsShape {
+  kind: 'soulFlags';
+  count: number;
+  distance: number;
+  flagHp: number;
+  interval: number;
+  fuse: number;
+  speed: number;
+  range: number;
+  bulletRadius: number;
+  /** Xích nối các cờ kề nhau giăng ra sau `arm` giây; chạm vào mất `linkDamage`. Cờ tự tan sau `life` giây. */
+  arm: number;
+  linkDamage: number;
+  life: number;
+}
+
+/**
+ * Hút hồn: gọi `count` hồn nô (`soul`) ở vòng bán kính `ring` rồi kéo chúng về mình với tốc độ `pull`. Mỗi con tới nơi hồi `heal` phần
+ * máu tối đa, cả lần không quá `healCap`. Diệt trước khi chúng tới. Sau `channel` giây con chưa tới thì thành quái thường.
+ * Đòn này không gây sát thương, nên `damage` không dùng.
+ */
+interface SoulDrainShape {
+  kind: 'soulDrain';
+  soul: 'am_hon';
+  count: number;
+  ring: number;
+  pull: number;
+  channel: number;
+  heal: number;
+  healCap: number;
+}
+
+/**
+ * Há miệng hút: trong `duration` giây kéo người chơi về mình `pull` đơn vị mỗi giây và quái thường nhanh gấp đôi (quái tới miệng thì bị
+ * nuốt), rồi táp trong bán kính `radius`, `damage` là của cú táp. Ngoài tầm `reach` thì không bị hút. Chạy ngược ra hoặc lướt là thoát.
+ */
+interface SoulMawShape {
+  kind: 'soulMaw';
+  /** Táp xong một vòng chấn động bán kính `waveRadius` nổ ra sau `waveDelay` giây, chừa khe rộng `waveGap` radian. */
+  waveRadius: number;
+  waveDelay: number;
+  waveGap: number;
+  waveDamage: number;
+  radius: number;
+  reach: number;
+  pull: number;
+  duration: number;
+}
+
+/**
+ * Vòng hồn: `count` viên hồn hiện thành vòng bán kính `radius` quanh người chơi rồi bay vào tâm, chừa một khe rộng `gap` radian để lách ra.
+ * Đã nuốt quái (`soulMaw`) thì thêm một vòng nữa, cách `ringGap` giây, khe ở chỗ khác.
+ */
+interface SoulRingShape {
+  kind: 'soulRing';
+  /** Số vòng khép liên tiếp; khe mỗi vòng xoay đi một góc. Đã nuốt quái thì thêm một vòng. */
+  rings: number;
+  count: number;
+  radius: number;
+  gap: number;
+  ringGap: number;
+  speed: number;
+  bulletRadius: number;
+}
+
+/**
+ * Lặn đất: chui xuống trong `windup` giây (không trúng đòn được), đuổi ngầm theo người chơi `huntTime` giây với tốc độ `huntSpeed`, báo vòng
+ * bán kính `radius` trong `fuse` giây rồi trồi lên. Làm liền `leaps` lần.
+ */
+interface BurrowShape {
+  kind: 'burrow';
+  huntTime: number;
+  huntSpeed: number;
+  fuse: number;
+  radius: number;
+  leaps: number;
+}
+
+/**
+ * Câu hồn xích: phóng xích dài `range`, rộng `width` trong `flight` giây. Trúng thì kéo người chơi về còn cách `stop`, trong `dragTime` giây.
+ * Đang lướt thì xích trượt qua.
+ */
+interface SoulHookShape {
+  kind: 'soulHook';
+  range: number;
+  width: number;
+  flight: number;
+  dragTime: number;
+  stop: number;
+}
+
+/**
+ * Trời đổ: `waves` đợt, mỗi đợt nổ các ô xen kẽ trên lưới cách nhau `spacing`, bán kính `radius`, báo trước `fuse` giây. Đợt sau đổi ô,
+ * nên chỗ an toàn đổi theo.
+ */
+interface SkyDevourShape {
+  kind: 'skyDevour';
+  waves: number;
+  spacing: number;
+  radius: number;
+  fuse: number;
+}
+
+/**
+ * Tia Phệ Hồn: tụ cầu năng lượng trong `windup` giây rồi bắn tia dài `length`, rộng `width` trong `duration` giây, xoay theo người chơi
+ * `turnRate` radian mỗi giây. Giữ đỡ thì không mất máu nhưng tốn `drain` linh lực mỗi giây.
+ */
+interface SoulBeamShape {
+  kind: 'soulBeam';
+  length: number;
+  width: number;
+  duration: number;
+  turnRate: number;
+  drain: number;
+}
+
+/** Giậm chân: cọc đá trồi dọc `rays` hướng toả đều, dài `length`, rộng `width`, chạy từ chân ra tới đầu trong `spread` giây. */
+interface StoneSpikesShape {
+  kind: 'stoneSpikes';
+  rays: number;
+  length: number;
+  width: number;
+  spread: number;
+}
+
+/**
+ * Miệng khổng lồ giữa sân, bán kính `radius`, trong `duration` giây hút người chơi `pull` đơn vị mỗi giây; đứng trong miệng là bị cắn.
+ * Cứ `rockInterval` giây một tảng đá rơi (vòng báo `rockRadius`, mất `rockDamage`).
+ */
+interface WorldMawShape {
+  kind: 'worldMaw';
+  radius: number;
+  pull: number;
+  duration: number;
+  rockInterval: number;
+  rockRadius: number;
+  rockDamage: number;
+}
+
+/**
+ * Vạn Hồn Phiên: boss ra giữa sân cắm cờ. `ritual` giây đầu có `arms` sợi xích quay quanh cờ (`armSpeed` radian mỗi giây, giữa chừng đổi chiều)
+ * và quỷ thủ chộp chỗ người chơi mỗi `handInterval` giây. Sau đó `pillarCount` trụ hồn mọc lên, máu mỗi trụ bằng `pillarHp` phần máu boss, và cờ tụ
+ * `fuse` giây rồi nổ toàn sân, mất `blastRatio` máu tối đa nếu còn đủ trụ. Vỡ hết trụ thì có vòng an toàn và boss choáng `stun` giây.
+ * `damage` là sát thương của xích.
+ */
+interface SoulBannerShape {
+  kind: 'soulBanner';
+  arms: number;
+  armSpeed: number;
+  ritual: number;
+  handInterval: number;
+  handRadius: number;
+  handDamage: number;
+  pillarCount: number;
+  pillarHp: number;
+  fuse: number;
+  blastRatio: number;
+  stun: number;
+}
+
+/** Âm khí quanh người (`BossShroud`): số đầu hồn bay quanh ở giai đoạn đầu và giai đoạn sau, và trời tối đi bao nhiêu (0..1). */
+export interface EnemyShroud {
+  /** `soul`: đầu hồn tím và xích. `stone`: hồn màu ngọc, đá vỡ bay quanh. */
+  style: 'soul' | 'stone';
+  souls: number;
+  phaseSouls: number;
+  gloom: number;
+}
+
+/** Cờ hồn trên sân: nhiều nhất cùng lúc. */
+export const SOUL_FLAGS = { max: 5 } as const;
+
 /** Những chiêu của người chơi mà Tâm ma tung lại được. */
 export const MIMIC_SPELL_IDS = ['sword', ...SPELL_IDS, 'dragon'] as const;
 export type MimicSpellId = (typeof MIMIC_SPELL_IDS)[number];
@@ -386,7 +584,7 @@ interface SkyFallShape {
  * Đòn riêng của một loại quái: `pounce` lao thẳng theo làn, `slam` dậm đất quanh mình, `nova` bắn đạn toả tròn, `bolt` bắn
  * thẳng về phía người chơi, `barrage` cho nổ các vòng quanh người chơi, `blink` dịch chuyển rồi chém, `thunder` gọi thiên lôi, `mimic` tung chiêu của người chơi. `coil`, `tailSweep`, `dive`, `guardCrush`, `orbLink` và `skyFall` chỉ dành cho con có `isSerpent`.
  */
-export type EnemySpecial = SpecialBase & (PounceShape | SlamShape | NovaShape | BoltShape | BarrageShape | CoilShape | TailSweepShape | DiveShape | GuardCrushShape | OrbLinkShape | SkyFallShape | SevenStarShape | GreatSwordShape | BlinkShape | ThunderShape | MimicShape | BurstShape | PoolShape | TalismansShape | SwoopShape | SpikesShape);
+export type EnemySpecial = SpecialBase & (PounceShape | SlamShape | NovaShape | BoltShape | BarrageShape | CoilShape | TailSweepShape | DiveShape | GuardCrushShape | OrbLinkShape | SkyFallShape | SevenStarShape | GreatSwordShape | BlinkShape | ThunderShape | MimicShape | BurstShape | PoolShape | BoneWhipShape | SoulFlagsShape | SoulDrainShape | SoulMawShape | SoulRingShape | BurrowShape | SoulHookShape | SkyDevourShape | SoulBeamShape | StoneSpikesShape | WorldMawShape | SoulBannerShape | TalismansShape | SwoopShape | SpikesShape);
 export type SpecialKind = EnemySpecial['kind'];
 
 /** Tuyệt kỹ tối thượng: ngay sau tiếng gầm, tung liên tục các đòn đang có, chọn ngẫu nhiên và cho chồng lên nhau. */
@@ -483,6 +681,7 @@ export interface EnemyDefinition {
    */
   isSteadfast?: boolean;
   /** Hạ gục thì không tan biến mà nhảy vọt đi mất, cho kẻ địch là người còn quay lại sau này. */
+  shroud?: EnemyShroud;
   flees?: boolean;
   /** Đạp phi kiếm bay xuống lúc ra sân, và ngự kiếm chạy về phía sau sân khi bỏ chạy. */
   ridesSword?: boolean;
@@ -526,7 +725,7 @@ export interface EnemyUpgrade {
 /** Các trường mọi kiểu đòn đều có. */
 const base = {
   minRange: atLeastZero, maxRange: optional(positive, Infinity), windup: positive, damage: positive, knockback: atLeastZero,
-  cooldown: positive, breakStun: atLeastZero, isMajor: optional(flag), isExclusive: optional(flag), isUltimate: optional(flag), art: optional(oneOf(...MOVE_ART_IDS)), recharge: optional(positive), sound: oneOf(...SOUNDS), shake: optional(ratio),
+  cooldown: positive, breakStun: atLeastZero, isMajor: optional(flag), isExclusive: optional(flag), isUltimate: optional(flag), art: optional(oneOf(...MOVE_ART_IDS)), recharge: optional(positive), sound: oneOf(...SOUNDS), shake: optional(ratio), once: optional(flag),
 };
 
 /** Khuôn của một đòn riêng, dùng chung với champions.json. */
@@ -580,6 +779,38 @@ export const SPECIAL = variants<EnemySpecial, 'kind'>('kind', {
     ...base, kind: oneOf('thunder'), count, interval: positive, fuse: positive, radius: positive, scatter: atLeastZero,
   }),
   mimic: object<SpecialBase & MimicShape>({ ...base, kind: oneOf('mimic'), spell: oneOf(...MIMIC_SPELL_IDS) }),
+  boneWhip: object<SpecialBase & BoneWhipShape>({
+    ...base, kind: oneOf('boneWhip'), slamLength: atLeastZero, slamWidth: positive, slamDamage: positive, burnTime: positive, burnDamage: positive, radius: positive, inner: atLeastZero, arc: positive, sweepTime: positive, strikes: count, regroup: positive,
+  }),
+  soulFlags: object<SpecialBase & SoulFlagsShape>({
+    ...base, kind: oneOf('soulFlags'), arm: positive, linkDamage: positive, life: positive, count, distance: positive, flagHp: ratio, interval: positive, fuse: positive, speed: positive,
+    range: positive, bulletRadius: positive,
+  }),
+  soulDrain: object<SpecialBase & SoulDrainShape>({
+    ...base, kind: oneOf('soulDrain'), soul: oneOf('am_hon'), count, ring: positive, pull: positive, channel: positive, heal: ratio, healCap: ratio,
+  }),
+  soulMaw: object<SpecialBase & SoulMawShape>({ ...base, kind: oneOf('soulMaw'), waveRadius: positive, waveDelay: positive, waveGap: positive, waveDamage: positive, radius: positive, reach: positive, pull: positive, duration: positive }),
+  soulRing: object<SpecialBase & SoulRingShape>({
+    ...base, kind: oneOf('soulRing'), rings: count, count, radius: positive, gap: positive, ringGap: positive, speed: positive, bulletRadius: positive,
+  }),
+  burrow: object<SpecialBase & BurrowShape>({
+    ...base, kind: oneOf('burrow'), huntTime: positive, huntSpeed: positive, fuse: positive, radius: positive, leaps: count,
+  }),
+  soulHook: object<SpecialBase & SoulHookShape>({
+    ...base, kind: oneOf('soulHook'), range: positive, width: positive, flight: positive, dragTime: positive, stop: positive,
+  }),
+  soulBeam: object<SpecialBase & SoulBeamShape>({
+    ...base, kind: oneOf('soulBeam'), length: positive, width: positive, duration: positive, turnRate: positive, drain: positive,
+  }),
+  stoneSpikes: object<SpecialBase & StoneSpikesShape>({ ...base, kind: oneOf('stoneSpikes'), rays: count, length: positive, width: positive, spread: positive }),
+  worldMaw: object<SpecialBase & WorldMawShape>({
+    ...base, kind: oneOf('worldMaw'), radius: positive, pull: positive, duration: positive, rockInterval: positive, rockRadius: positive, rockDamage: positive,
+  }),
+  soulBanner: object<SpecialBase & SoulBannerShape>({
+    ...base, kind: oneOf('soulBanner'), arms: count, armSpeed: positive, ritual: positive, handInterval: positive, handRadius: positive, handDamage: positive,
+    pillarCount: count, pillarHp: positive, fuse: positive, blastRatio: ratio, stun: positive,
+  }),
+  skyDevour: object<SpecialBase & SkyDevourShape>({ ...base, kind: oneOf('skyDevour'), waves: count, spacing: positive, radius: positive, fuse: positive }),
   skyFall: object<SpecialBase & SkyFallShape>({
     ...base, kind: oneOf('skyFall'), passes: count, fuse: positive, quicken: ratio, lock: positive, lastLock: positive, width: positive, speed: positive, lead: atLeastZero,
     trailWidth: positive, trailDamage: positive, trailGap: positive, crashRadius: positive, crashFuse: positive, rest: positive,
@@ -600,29 +831,19 @@ const ENEMY = object<EnemyDefinition>({
   maxHp: positive, moveSpeed: positive, keepDistance: optional(positive), patience: optional(positive), radius: positive, rank: oneOf(...(Object.keys(RANK_GROWTH) as EnemyRank[])),
   spawn: optional(object<NonNullable<EnemyDefinition['spawn']>>({ from: atLeastZero, share: positive })),
   contactDamage: atLeastZero, contactKnockback: atLeastZero, attackInterval: positive, knockbackResistance: ratio,
-  isSteadfast: optional(flag), isSerpent: optional(flag), flees: optional(flag), ridesSword: optional(flag), immuneSources: optional(listOf(oneOf('ngu_kiem'))), elements: anyListOf(oneOf(...DAMAGE_ELEMENTS)), roar: optional(oneOf(...ROARS)), mass: positive, hover: atLeastZero, glow: ratio, animationFps: positive, color,
+  isSteadfast: optional(flag), isSerpent: optional(flag), flees: optional(flag), shroud: optional(object<EnemyShroud>({ style: oneOf('soul', 'stone'), souls: count, phaseSouls: count, gloom: ratio })), ridesSword: optional(flag), immuneSources: optional(listOf(oneOf('ngu_kiem'))), elements: anyListOf(oneOf(...DAMAGE_ELEMENTS)), roar: optional(oneOf(...ROARS)), mass: positive, hover: atLeastZero, glow: ratio, animationFps: positive, color,
   isVolatile: optional(flag), specials: optional(listOf(SPECIAL)), upgrade: optional(object<EnemyUpgrade>({ share: optional(ratio), isVolatile: optional(flag), specials: listOf(SPECIAL) })), phases: optional(descendingBy('hpRatio', PHASE)),
 });
 
 /** Đọc từ `enemies.json`. Sai khuôn thì ném lỗi ngay khi nạp, nên engine không bao giờ thấy số liệu hỏng. */
 const LOADED: Readonly<Record<keyof typeof raw.enemies, EnemyDefinition>> = loadData('enemies.json', raw, 4, 'enemies', ENEMY);
 
-/** Đằng Lệ không mang theo tiếng hô, việc bỏ chạy và phi kiếm riêng của Triệu Khôi. */
-function borrowDangLe(origin: EnemyDefinition): EnemyDefinition {
-  return {
-    ...origin, elements: ['dark', 'earth'], flees: false, ridesSword: false, immuneSources: undefined,
-    phases: origin.phases?.map((phase) => ({ ...phase, specials: phase.specials?.filter((special) => special.kind !== 'sevenStar') })),
-  };
-}
-
 export const BORROWED_BOSSES: Readonly<Record<BorrowedBossId, keyof typeof raw.enemies>> = {
-  dang_le: 'trieu_khoi', thon_hon_thu: 'cuu_u_yeu_vuong', dang_hoa_nguyen: 'cuu_u_yeu_vuong',
+  dang_hoa_nguyen: 'cuu_u_yeu_vuong',
 };
 
 export const ENEMIES: Readonly<Record<EnemyId, EnemyDefinition>> = {
   ...LOADED,
-  dang_le: borrowDangLe(LOADED.trieu_khoi),
-  thon_hon_thu: { ...LOADED.cuu_u_yeu_vuong, elements: ['earth', 'dark'] },
   dang_hoa_nguyen: { ...LOADED.cuu_u_yeu_vuong, elements: ['dark', 'lightning'] },
 };
 

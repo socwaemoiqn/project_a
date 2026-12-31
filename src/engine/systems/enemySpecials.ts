@@ -1,5 +1,5 @@
 /**
- * @file Cách chạy của từng kiểu đòn riêng: vồ, dậm, toả đạn, bắn thẳng, Huyết Trận, dịch chuyển chém, Thất Tinh Kiếm Trận, Cự Kiếm, gọi lôi kiếp; chiêu Tâm ma mượn ở mimicSpecials.ts; sáu đòn của rồng nằm ở serpentSpecials.ts. Mỗi kiểu lo vùng cảnh báo, lúc tung đòn và tư thế.
+ * @file Cách chạy của từng kiểu đòn riêng: vồ, dậm, toả đạn, bắn thẳng, Huyết Trận, dịch chuyển chém, Thất Tinh Kiếm Trận, Cự Kiếm, gọi lôi kiếp, roi xương, cắm cờ hồn, hút hồn, há miệng hút, vòng hồn, lặn đất, xích câu hồn, trời đổ, tia phệ hồn, cọc đá, miệng khổng lồ, Vạn Hồn Phiên; chiêu Tâm ma mượn ở mimicSpecials.ts; sáu đòn của rồng nằm ở serpentSpecials.ts. Mỗi kiểu lo vùng cảnh báo, lúc tung đòn và tư thế.
  * Vồ liền (`repeat`), tự nổ (`burst`) và vũng độc (`pool`, `VenomPools`) cũng ở đây.
  * Đòn khai `art` thì thêm hình riêng qua `MoveEffects`: mưa lửa, lá bùa, xoay chuỳ, đá văng, mũi tên giương sẵn.
  * `EnemyAttackSystem` gọi tới; số liệu ở `specials` trong enemies.json. Kiểu đòn mới thì thêm một behavior ở đây.
@@ -11,7 +11,13 @@ import type { EnemySpecial, SpecialKind } from '../../data/enemies';
 import type { CharacterController } from '../character/CharacterController';
 import type { Enemy, SpecialPose } from '../entities/Enemy';
 import type { MoveEffects } from '../entities/MoveEffects';
+import type { ObjectPool } from '../core/ObjectPool';
 import type { ArenaBuilder } from '../sandbox/ArenaBuilder';
+import type { BoneWhipArt } from './BoneWhipArt';
+import type { DevourArt } from './DevourArt';
+import type { SoulBannerArt } from './SoulBannerArt';
+import type { SoulChainArt } from './SoulChainArt';
+import type { SoulRiteSystem } from './SoulRiteSystem';
 import type { Telegraph, VFXManager } from '../sandbox/VFXManager';
 import type { BossSwordArt } from './BossSwordArt';
 import type { CombatSystem } from './CombatSystem';
@@ -28,6 +34,8 @@ export interface SpecialContext {
   arena: ArenaBuilder;
   combat: CombatSystem;
   vfx: VFXManager;
+  /** Cả bầy, cho đòn hút quái vào. */
+  enemies: ObjectPool<Enemy>;
   /** Hình riêng của đòn quái (`art`). */
   effects: MoveEffects;
   /** Vũng độc trên sàn, cho đòn `pool`. */
@@ -39,6 +47,19 @@ export interface SpecialContext {
   onLockdown(seconds: number): void;
   /** Boss hô tên đòn. */
   onShout(enemy: Enemy, voice: string): void;
+  /** Boss buông một câu giữa trận (lời `shout` trong locale), không kèm tiếng hô hay cảnh báo đỡ. */
+  onTaunt(enemy: Enemy): void;
+  /** Hình roi của đòn `boneWhip`. */
+  whip: BoneWhipArt;
+  chains: SoulChainArt;
+  /** Hình các đòn của thú đá: cầu, tia, xoáy, cọc đá, đá rơi, miệng. */
+  devour: DevourArt;
+  /** Hình cờ, quỷ thủ và trụ của Vạn Hồn Phiên. */
+  banner: SoulBannerArt;
+  /** Rung màn hình ngoài lúc tung đòn (gầm, tia đang bắn). */
+  onQuake(amount: number): void;
+  /** Cờ hồn và hồn nô của `soulFlags`, `soulDrain`. */
+  rite: SoulRiteSystem;
   /** Khe lửa của đòn `greatSword`. */
   trenches: SwordTrenches;
   /** Thiên lôi dùng chung với Thiên Phạt, cho đòn `thunder`. */
@@ -691,6 +712,935 @@ const thunder: SpecialBehavior<SpecialOf<'thunder'>> = {
   },
 };
 
+/** Ngọn roi trễ hơn gốc bấy nhiêu radian lúc đang quét, và nhát quét còn đứng lại chừng này giây. */
+const WHIP_LAG = 0.55;
+const WHIP_HOLD = 0.25;
+/** Nhát bổ dọc chờ lâu gấp chừng này lần quãng ngắm giữa hai nhát quét. */
+const SLAM_WAIT = 1.3;
+
+/**
+ * Báo hình quạt của một nhát roi quanh hướng đang nhắm. `attack.since` giữ chiều quét (1 hoặc -1), đổi ở mỗi nhát.
+ */
+function warnWhip(attack: EnemyAttack, { radius, inner, arc }: SpecialOf<'boneWhip'>): void {
+  const { enemy } = attack;
+  attack.warnSector(enemy.position.x, enemy.position.z, radius, inner, Math.atan2(enemy.aimZ, enemy.aimX), (arc / 2) * attack.since);
+}
+
+/** Vung roi quét một hình quạt, có thể nhiều nhát ngược chiều nhau. */
+const boneWhip: SpecialBehavior<SpecialOf<'boneWhip'>> = {
+  warn(attack, special) {
+    attack.since = Math.random() < 0.5 ? 1 : -1;
+    attack.lockedAt = 0;
+    warnWhip(attack, special);
+  },
+  prepare(attack, { radius, inner, arc, windup }, { whip }) {
+    const { enemy, since: side } = attack;
+    // Roi giơ sẵn ở mép bắt đầu, dài dần ra.
+    const grow = Math.min(1, (enemy.specialTime / windup) * 1.6);
+    const angle = Math.atan2(enemy.aimZ, enemy.aimX) - (arc / 2) * side;
+    whip.show(enemy.position.x, enemy.position.z, angle, side, inner, inner + (radius - inner) * grow, WHIP_LAG * 2 * (1 - grow) + 0.15);
+  },
+  strike({ enemy }, special, { onStrike }) {
+    onStrike(special);
+    enemy.launch();
+    return false;
+  },
+  advance(attack, special, { player, arena, combat, vfx, whip, rite, onStrike }) {
+    const { enemy } = attack;
+    const { radius, inner, arc, sweepTime, strikes, regroup, damage, knockback } = special;
+    const { x, z } = enemy.position;
+    const half = arc / 2;
+    // `lockedAt` bằng 2 là đang giơ roi chờ bổ dọc.
+    if (attack.lockedAt === 2) {
+      const { slamLength, slamWidth, slamDamage, burnTime, burnDamage } = special;
+      const warning = attack.warnings[attack.warnings.length - 1];
+      const dirX = enemy.aimX;
+      const dirZ = enemy.aimZ;
+      const wait = regroup * SLAM_WAIT;
+      if (enemy.specialTime < wait) {
+        warning.setProgress(enemy.specialTime / wait);
+        whip.show(x, z, Math.atan2(dirZ, dirX), 1, inner, inner + 1.5, 2.4);
+        return false;
+      }
+      whip.show(x, z, Math.atan2(dirZ, dirX), 1, inner, slamLength, 0.08);
+      if (!attack.hasHit) {
+        attack.hasHit = true;
+        warning.hide();
+        onStrike(special);
+        for (let d = 1.5; d <= slamLength; d += 1.8) vfx.groundSlam(x + dirX * d, z + dirZ * d, slamWidth * 0.8, enemy.definition.color);
+        rite.scorch(x + dirX * inner, z + dirZ * inner, dirX, dirZ, slamLength - inner, slamWidth, burnTime, burnDamage * enemy.damageScale);
+        const px = player.position.x - x;
+        const pz = player.position.z - z;
+        const along = px * dirX + pz * dirZ;
+        const off = Math.abs(pz * dirX - px * dirZ);
+        const body = player.preset.radius * 0.5;
+        if (along >= 0 && along <= slamLength + body && off <= slamWidth / 2 + body) {
+          combat.hitPlayer({ damage: slamDamage * enemy.damageScale, knockback, directionX: dirX, directionZ: dirZ });
+          if (enemy.specialPhase === 'NONE') return true;
+        }
+      }
+      if (enemy.specialTime < wait + WHIP_HOLD) return false;
+      enemy.endSpecial();
+      return true;
+    }
+    // `lockedAt` bằng 1 là đang ngắm lại giữa hai nhát.
+    if (attack.lockedAt === 1) {
+      const warning = attack.warnings[attack.warnings.length - 1];
+      warning.setProgress(enemy.specialTime / regroup);
+      whip.show(x, z, Math.atan2(enemy.aimZ, enemy.aimX) - half * attack.since, attack.since, inner, radius, 0.15);
+      if (enemy.specialTime < regroup) return false;
+      warning.hide();
+      attack.lockedAt = 0;
+      attack.hasHit = false;
+      onStrike(special);
+      enemy.launch();
+      return false;
+    }
+    const side = attack.since;
+    const aim = Math.atan2(enemy.aimZ, enemy.aimX);
+    const t = Math.min(1, enemy.specialTime / sweepTime);
+    const swept = half * (2 * t - 1);
+    whip.show(x, z, aim + swept * side, side, inner, radius, WHIP_LAG * (t < 1 ? 1 : Math.max(0, 1 - (enemy.specialTime - sweepTime) / WHIP_HOLD)));
+    if (t < 1) vfx.trail(x + Math.cos(aim + swept * side) * radius, 0.75, z + Math.sin(aim + swept * side) * radius, enemy.definition.color);
+    const dx = player.position.x - x;
+    const dz = player.position.z - z;
+    const distance = Math.hypot(dx, dz);
+    const body = player.preset.radius * 0.5;
+    const bearing = Math.atan2(dz, dx) - aim;
+    // Góc của người chơi so với hướng nhắm, tính theo chiều quét.
+    const relative = Math.atan2(Math.sin(bearing), Math.cos(bearing)) * side;
+    const slack = body / Math.max(0.5, distance);
+    if (!attack.hasHit && distance >= inner - body && distance <= radius + body && relative >= -half - slack && relative <= Math.min(swept, half) + slack) {
+      attack.hasHit = true;
+      combat.hitPlayer({ damage: damage * enemy.damageScale, knockback, directionX: dx || enemy.facing * 0.01, directionZ: dz });
+      // Vừa bị đỡ hoàn hảo và choáng thì đòn đã kết thúc.
+      if (enemy.specialPhase === 'NONE') return true;
+    }
+    if (enemy.specialTime < sweepTime + WHIP_HOLD) return false;
+    if (attack.volleys + 1 < strikes) {
+      attack.volleys++;
+      attack.since = -side;
+      attack.lockedAt = 1;
+      enemy.aimAt(player.position.x, player.position.z, arena.halfSize - enemy.radius, 0);
+      enemy.launch();
+      warnWhip(attack, special);
+      return false;
+    }
+    if (special.slamLength > 0) {
+      attack.lockedAt = 2;
+      attack.hasHit = false;
+      enemy.aimAt(player.position.x, player.position.z, arena.halfSize - enemy.radius, 0);
+      enemy.launch();
+      attack.warnLane(x, z, enemy.aimX, enemy.aimZ, special.slamLength, special.slamWidth);
+      return false;
+    }
+    enemy.endSpecial();
+    return true;
+  },
+  pose(enemy, _, t) {
+    if (enemy.specialPhase === 'WINDUP') crouch(enemy, t);
+    else enemy.roll += 0.2;
+  },
+};
+
+/** Phất tay cắm cờ hồn. Cờ tự nhả đạn sau đó (`SoulRiteSystem`), nên đòn kết thúc ngay. */
+const soulFlags: SpecialBehavior<SpecialOf<'soulFlags'>> = {
+  warn() {},
+  strike({ enemy }, special, { rite, onStrike }) {
+    onStrike(special);
+    rite.plant(enemy, special);
+    enemy.endSpecial();
+    return true;
+  },
+  pose(enemy, _, t) {
+    enemy.squash -= 0.14 * Math.min(1, t * 2);
+  },
+};
+
+/** Phóng xích câu người chơi kéo về sát mình, để nhát roi kế tiếp quất trúng. `attack.lockedAt` là lúc xích bắt được. */
+const soulHook: SpecialBehavior<SpecialOf<'soulHook'>> = {
+  warn(attack, { range, width }) {
+    const { enemy } = attack;
+    attack.warnLane(enemy.position.x, enemy.position.z, enemy.aimX, enemy.aimZ, range, width);
+  },
+  strike({ enemy }, special, { onStrike }) {
+    onStrike(special);
+    enemy.launch();
+    return false;
+  },
+  advance(attack, special, { player, combat, chains, vfx, dt }) {
+    const { enemy } = attack;
+    const { range, width, flight, dragTime, stop, damage, knockback } = special;
+    const { x, z } = enemy.position;
+    const time = enemy.specialTime;
+    const dx = player.position.x - x;
+    const dz = player.position.z - z;
+    if (attack.hasHit) {
+      const distance = Math.hypot(dx, dz) || 1;
+      const left = Math.max(dt, attack.lockedAt + dragTime - time);
+      const step = (Math.max(0, distance - stop) / left) * dt;
+      player.drag((-dx / distance) * step, (-dz / distance) * step);
+      chains.show(x, 1.1, z, player.position.x, 0.9, player.position.z);
+      if (time < attack.lockedAt + dragTime) return false;
+      enemy.endSpecial();
+      return true;
+    }
+    const length = range * Math.min(1, time / flight);
+    const tipX = x + enemy.aimX * length;
+    const tipZ = z + enemy.aimZ * length;
+    chains.show(x, 1.1, z, tipX, 0.8, tipZ);
+    vfx.trail(tipX, 0.8, tipZ, enemy.definition.color);
+    const along = dx * enemy.aimX + dz * enemy.aimZ;
+    const off = Math.abs(dz * enemy.aimX - dx * enemy.aimZ);
+    const body = player.preset.radius * 0.5;
+    if (!player.isDashing && along >= 0 && along <= length + body && off <= width / 2 + body) {
+      attack.hasHit = true;
+      attack.lockedAt = time;
+      vfx.sparkBurst(player.position.x, 1, player.position.z, 0, 10, enemy.definition.color);
+      combat.hitPlayer({ damage: damage * enemy.damageScale, knockback, directionX: -dx || 0.01, directionZ: -dz });
+      return enemy.specialPhase === 'NONE';
+    }
+    if (time < flight * 2) return false;
+    enemy.endSpecial();
+    return true;
+  },
+  pose(enemy, _, t) {
+    if (enemy.specialPhase === 'WINDUP') crouch(enemy, t * 0.6);
+    else enemy.roll += 0.12;
+  },
+};
+
+/** Trời đổ xuống từng mảng ô bàn cờ, đợt sau đổi ô. `attack.since` là mốc giờ bắt đầu đợt đang báo. */
+const skyDevour: SpecialBehavior<SpecialOf<'skyDevour'>> = {
+  warn() {},
+  strike({ enemy }) {
+    enemy.launch();
+    return false;
+  },
+  advance(attack, special, { player, arena, combat, vfx, onStrike }) {
+    const { enemy, warnings } = attack;
+    const { waves, spacing, radius, fuse, damage, knockback } = special;
+    const cells = Math.max(3, Math.floor((arena.halfSize * 2) / spacing));
+    const origin = -((cells - 1) * spacing) / 2;
+    const parity = attack.volleys % 2;
+    const time = enemy.specialTime - attack.since;
+    if (attack.lockedAt !== attack.volleys) {
+      attack.lockedAt = attack.volleys;
+      let used = 0;
+      for (let i = 0; i < cells; i++) {
+        for (let j = 0; j < cells; j++) {
+          if ((i + j) % 2 !== parity) continue;
+          const cx = origin + i * spacing;
+          const cz = origin + j * spacing;
+          if (used < warnings.length) warnings[used].showCircle(cx, cz, radius);
+          else attack.warnCircle(cx, cz, radius);
+          used++;
+        }
+      }
+      for (let i = used; i < warnings.length; i++) warnings[i].hide();
+    }
+    for (const warning of warnings) warning.setProgress(time / fuse);
+    if (time < fuse) return false;
+    onStrike(special);
+    let caught = false;
+    for (let i = 0; i < cells; i++) {
+      for (let j = 0; j < cells; j++) {
+        if ((i + j) % 2 !== parity) continue;
+        const cx = origin + i * spacing;
+        const cz = origin + j * spacing;
+        vfx.groundSlam(cx, cz, radius, enemy.definition.color);
+        vfx.mistPuff(cx, cz, (i + j) % 3 ? 1 : -1);
+        caught ||= Math.hypot(player.position.x - cx, player.position.z - cz) <= radius + player.preset.radius * 0.5;
+      }
+    }
+    for (const warning of warnings) warning.hide();
+    if (caught) {
+      combat.hitPlayer({ damage: damage * enemy.damageScale, knockback, directionX: enemy.facing * 0.01, directionZ: 0.01 });
+      if (enemy.specialPhase === 'NONE') return true;
+    }
+    attack.volleys++;
+    attack.since = enemy.specialTime;
+    if (attack.volleys < waves) return false;
+    enemy.endSpecial();
+    return true;
+  },
+  pose(enemy, _, t) {
+    enemy.squash -= 0.12 * Math.min(1, t * 2);
+    enemy.flash = -0.3;
+  },
+};
+
+/** Chỗ cầu năng lượng tụ: trước miệng con thú, chừng này về phía nó đang nhìn, cao chừng này. */
+const MOUTH = { reach: 1.9, height: 2.3 } as const;
+/** Cỡ cầu lúc tụ xong, độ cao đầu tia phía người chơi, và nhịp tia gây sát thương, giây. */
+const BEAM = { orb: 1.15, end: 0.8, tick: 0.2, rumble: 0.35 } as const;
+
+/** Gầm, tụ cầu năng lượng trong miệng rồi bắn tia quét theo người chơi. `attack.since` là hướng tia, `attack.lockedAt` là số nhịp đã tính. */
+const soulBeam: SpecialBehavior<SpecialOf<'soulBeam'>> = {
+  warn(attack) {
+    attack.since = Math.atan2(attack.enemy.aimZ, attack.enemy.aimX);
+  },
+  prepare(attack, { windup, length, width }, { devour, vfx, player, onQuake }) {
+    const { enemy, warnings } = attack;
+    const grow = Math.min(1, enemy.specialTime / windup);
+    // Tiếng gầm lúc mở màn.
+    if (attack.volleys === 0) {
+      attack.volleys = 1;
+      onQuake(0.8);
+      vfx.mistRing(enemy.position.x, enemy.position.z, 3.5, 30);
+    }
+    const x = enemy.position.x + enemy.facing * MOUTH.reach;
+    const y = MOUTH.height;
+    const z = enemy.position.z + 0.3;
+    devour.orb(x, y, z, 0.2 + grow * BEAM.orb);
+    // Năng lượng bị hút từ khắp nơi vào cầu.
+    for (let i = 0; i < 4; i++) {
+      const angle = enemy.specialTime * 3 + i * 1.6;
+      const away = 4 * (1 - ((enemy.specialTime * 1.7 + i * 0.25) % 1));
+      vfx.trail(x + Math.cos(angle) * away, y + Math.sin(angle * 1.3) * away * 0.4, z + Math.sin(angle) * away * 0.5, DEVOURED);
+    }
+    if (Math.random() < 0.1) vfx.flashLight(x, y, z, DEVOURED, 6 + grow * 10);
+    // Vạch báo đường tia, bám theo người chơi tới gần lúc bắn.
+    if (grow < 0.85) attack.since = Math.atan2(player.position.z - enemy.position.z, player.position.x - enemy.position.x);
+    const dirX = Math.cos(attack.since);
+    const dirZ = Math.sin(attack.since);
+    if (warnings.length === 0) attack.warnLane(enemy.position.x, enemy.position.z, dirX, dirZ, length, width);
+    else warnings[0].showLane(enemy.position.x, enemy.position.z, dirX, dirZ, length, width);
+  },
+  strike({ enemy }, special, { onStrike }) {
+    onStrike(special);
+    enemy.launch();
+    return false;
+  },
+  advance(attack, { length, width, duration, turnRate, drain, damage }, { player, combat, devour, vfx, onQuake, dt }) {
+    const { enemy } = attack;
+    const { x, z } = enemy.position;
+    const time = enemy.specialTime;
+    const want = Math.atan2(player.position.z - z, player.position.x - x);
+    const off = Math.atan2(Math.sin(want - attack.since), Math.cos(want - attack.since));
+    attack.since += THREE.MathUtils.clamp(off, -turnRate * dt, turnRate * dt);
+    const dirX = Math.cos(attack.since);
+    const dirZ = Math.sin(attack.since);
+    const dx = player.position.x - x;
+    const dz = player.position.z - z;
+    const along = dx * dirX + dz * dirZ;
+    const aside = Math.abs(dz * dirX - dx * dirZ);
+    const caught = along > 0 && along <= length && aside <= width / 2 + player.preset.radius * 0.5;
+    const isBlocking = caught && player.animator.state === 'BLOCK';
+    // Đỡ được thì tia dừng ở người chơi.
+    const reach = isBlocking ? Math.max(MOUTH.reach, along - 0.5) : length;
+    const mx = x + enemy.facing * MOUTH.reach;
+    const mz = z + 0.3;
+    const ex = x + dirX * reach;
+    const ez = z + dirZ * reach;
+    const fade = Math.min(1, (duration - time) * 4, time * 8);
+    devour.orb(mx, MOUTH.height, mz, BEAM.orb * fade);
+    devour.beam(mx, MOUTH.height, mz, ex, BEAM.end, ez, width * 0.75 * fade);
+    devour.vortex(x, z, 3, fade);
+    vfx.sparkBurst(ex, BEAM.end, ez, attack.since, 2, DEVOURED);
+    // `lockedAt` đếm số nhịp đã tính, bắt đầu từ -1.
+    const tick = Math.floor(time / BEAM.tick);
+    if (tick > attack.lockedAt) {
+      attack.lockedAt = tick;
+      vfx.flashLight(ex, 1, ez, DEVOURED, 8);
+      if (tick % Math.round(BEAM.rumble / BEAM.tick) === 0) {
+        onQuake(0.25);
+        for (let d = 3; d < reach; d += 3.5) vfx.mistPuff(x + dirX * d, z + dirZ * d, d % 2 ? 1 : -1);
+      }
+      if (caught && !player.isDashing && !player.holdAgainst(drain * BEAM.tick)) {
+        combat.hitPlayer({ damage: damage * enemy.damageScale, knockback: 0, directionX: dirX, directionZ: dirZ });
+      }
+    }
+    if (time < duration) return false;
+    enemy.endSpecial();
+    return true;
+  },
+  pose(enemy, _, t) {
+    enemy.squash -= enemy.specialPhase === 'WINDUP' ? 0.1 * t : 0.08;
+    if (enemy.specialPhase === 'ACTIVE') enemy.roll += Math.sin(enemy.specialTime * 40) * 0.03;
+    enemy.flash = -0.35;
+  },
+};
+
+/** Cọc đá: cách nhau dọc mỗi hướng, giây trồi lên, giây còn đứng. */
+const SPIKES = { gap: 1.4, rise: 0.12, stay: 0.7 } as const;
+
+/** Giậm chân cho cọc đá chạy toả ra nhiều hướng. `attack.since` là hướng của tia đầu tiên. */
+const stoneSpikes: SpecialBehavior<SpecialOf<'stoneSpikes'>> = {
+  warn(attack, { rays, length, width }) {
+    const { enemy } = attack;
+    attack.since = Math.atan2(enemy.aimZ, enemy.aimX);
+    for (let i = 0; i < rays; i++) {
+      const angle = attack.since + (i / rays) * Math.PI * 2;
+      attack.warnLane(enemy.position.x, enemy.position.z, Math.cos(angle), Math.sin(angle), length, width);
+    }
+  },
+  strike({ enemy }, special, { onStrike, vfx }) {
+    onStrike(special);
+    vfx.groundSlam(enemy.position.x, enemy.position.z, 3, DEVOURED);
+    enemy.launch();
+    return false;
+  },
+  advance(attack, { rays, length, width, spread, damage, knockback }, { player, combat, devour }) {
+    const { enemy } = attack;
+    const { x, z } = enemy.position;
+    const time = enemy.specialTime;
+    const reach = length * Math.min(1, time / spread);
+    const sink = Math.min(1, (spread + SPIKES.stay - time) * 4);
+    const body = player.preset.radius * 0.5;
+    for (let i = 0; i < rays; i++) {
+      const angle = attack.since + (i / rays) * Math.PI * 2;
+      const dirX = Math.cos(angle);
+      const dirZ = Math.sin(angle);
+      for (let d = enemy.radius + 0.5; d <= reach; d += SPIKES.gap) {
+        const born = (d / length) * spread;
+        devour.spike(x + dirX * d, z + dirZ * d, Math.min(1, (time - born) / SPIKES.rise) * sink * (0.8 + (d / length) * 0.3));
+      }
+      const dx = player.position.x - x;
+      const dz = player.position.z - z;
+      const along = dx * dirX + dz * dirZ;
+      if (!attack.hasHit && time <= spread + SPIKES.rise && along > 0 && along <= reach + body && Math.abs(dz * dirX - dx * dirZ) <= width / 2 + body) {
+        attack.hasHit = true;
+        combat.hitPlayer({ damage: damage * enemy.damageScale, knockback, directionX: dx, directionZ: dz });
+        if (enemy.specialPhase === 'NONE') return true;
+      }
+    }
+    if (time < spread + SPIKES.stay) return false;
+    enemy.endSpecial();
+    return true;
+  },
+  pose(enemy, _, t) {
+    if (enemy.specialPhase === 'WINDUP') crouch(enemy, t);
+  },
+};
+
+/** Đá rơi: cao chừng này, rơi trong chừng này giây, nhiều nhất chừng này tảng cùng lúc. */
+const ROCKFALL = { height: 9, time: 0.9, slots: 4, scatter: 4.5 } as const;
+
+/** Miệng khổng lồ há ra giữa sân. `attack.lockedAt` là số đá đã thả, `attack.volleys` là số đá đã chạm đất. */
+const worldMaw: SpecialBehavior<SpecialOf<'worldMaw'>> = {
+  warn(attack, { radius }) {
+    attack.warnCircle(0, 0, radius);
+  },
+  prepare(attack, { windup, radius }, { devour, onQuake }) {
+    const grow = Math.min(1, attack.enemy.specialTime / windup);
+    devour.maw(0, 0, radius * grow * grow, grow * 3);
+    if (Math.random() < 0.15) onQuake(0.2);
+  },
+  strike({ enemy }, special, { onStrike }) {
+    onStrike(special);
+    enemy.launch();
+    return false;
+  },
+  advance(attack, special, { player, combat, vfx, devour, onQuake, dt }) {
+    const { radius, pull, duration, rockInterval, rockRadius, rockDamage, damage, knockback } = special;
+    const { enemy, warnings } = attack;
+    const time = enemy.specialTime;
+    const distance = Math.hypot(player.position.x, player.position.z);
+    const open = Math.min(1, (duration - time) * 2);
+    devour.maw(0, 0, radius * open, 3 + time * 0.9);
+    devour.vortex(0, 0, radius * 2.6 * open, open);
+    if (distance > radius * 0.3) player.drag((-player.position.x / distance) * pull * dt, (-player.position.z / distance) * pull * dt);
+    if (distance <= radius) {
+      combat.hitPlayer({ damage: damage * enemy.damageScale, knockback, directionX: player.position.x || 0.01, directionZ: player.position.z });
+      if (enemy.specialPhase === 'NONE') return true;
+    }
+    // Đá và hồn bị hút xoáy vào miệng.
+    for (let i = 0; i < 5; i++) {
+      const t = (time * 0.8 + i / 5) % 1;
+      const angle = i * 1.3 + time * 1.5 + t * 3;
+      const away = (radius * 2.8) * (1 - t);
+      vfx.trail(Math.cos(angle) * away, 0.4 + (1 - t), Math.sin(angle) * away, DEVOURED);
+      devour.rock(Math.cos(angle + 2) * away, 0.3 + (1 - t) * 1.6, Math.sin(angle + 2) * away, 0.4 + (1 - t) * 0.4, time * 5 + i);
+    }
+    // Ô cảnh báo 0 là miệng, từ 1 là các tảng đá đang rơi.
+    warnings[0]?.hide();
+    while (attack.lockedAt < Math.floor((time - 0.3) / rockInterval) && time < duration - ROCKFALL.time) {
+      attack.lockedAt++;
+      const slot = 1 + (attack.lockedAt % ROCKFALL.slots);
+      const x = player.position.x + (Math.random() - 0.5) * (attack.lockedAt % 2 ? ROCKFALL.scatter * 2 : 1);
+      const z = player.position.z + (Math.random() - 0.5) * (attack.lockedAt % 2 ? ROCKFALL.scatter * 2 : 1);
+      if (slot < warnings.length) warnings[slot].showCircle(x, z, rockRadius);
+      else attack.warnCircle(x, z, rockRadius);
+    }
+    for (let k = attack.volleys; k <= attack.lockedAt; k++) {
+      const warning = warnings[1 + (k % ROCKFALL.slots)];
+      if (!warning) continue;
+      const fallen = (time - 0.3 - k * rockInterval) / ROCKFALL.time;
+      const { x, z } = warning.mesh.position;
+      if (fallen < 1) {
+        warning.setProgress(fallen);
+        devour.rock(x, ROCKFALL.height * (1 - fallen * fallen), z, 1.7, fallen * 6 + k);
+        continue;
+      }
+      attack.volleys = k + 1;
+      warning.hide();
+      onQuake(0.2);
+      vfx.groundSlam(x, z, rockRadius, DEVOURED);
+      const px = player.position.x - x;
+      const pz = player.position.z - z;
+      if (Math.hypot(px, pz) <= rockRadius + player.preset.radius * 0.5) {
+        combat.hitPlayer({ damage: rockDamage * enemy.damageScale, knockback: 4, directionX: px || 0.01, directionZ: pz });
+        if (enemy.specialPhase === 'NONE') return true;
+      }
+    }
+    if (time < duration) return false;
+    vfx.groundSlam(0, 0, radius, DEVOURED);
+    vfx.mistRing(0, 0, radius, 40);
+    enemy.endSpecial();
+    return true;
+  },
+  pose(enemy, _, t) {
+    enemy.squash -= 0.14 * Math.min(1, t * 2);
+    if (enemy.specialPhase === 'ACTIVE') enemy.roll += Math.sin(enemy.specialTime * 25) * 0.03;
+    enemy.flash = -0.35;
+  },
+};
+
+/** Vạn Hồn Phiên: cờ đứng sau boss chừng này, xích quét từ `inner` tới `reach` lần nửa cạnh sân, vòng an toàn lúc nổ. */
+const BANNER = { back: 1.6, inner: 1.6, reach: 1.45, chain: 0.4, chainRest: 0.8, turnPause: 0.9, safe: 2.6, hands: 1.7, height: 6.6 } as const;
+
+/** Dựng cờ giữa sân, quay xích, gọi quỷ thủ, rồi Hồn Diệt. `attack.since` là góc xích, `attack.lockedAt` là giờ xích được trúng lại, `attack.volleys` là số quỷ thủ đã gọi. */
+const soulBanner: SpecialBehavior<SpecialOf<'soulBanner'>> = {
+  warn() {},
+  prepare(attack, { windup }, { banner, arena, vfx, onQuake, rite, dt }) {
+    const { enemy } = attack;
+    // Gầm lên rồi lướt ra giữa sân.
+    if (enemy.specialTime <= dt) {
+      onQuake(0.8);
+      rite.dropPillars();
+      vfx.mistRing(enemy.position.x, enemy.position.z, 3, 26);
+    }
+    const glide = Math.min(1, dt * 3.5);
+    enemy.position.x -= enemy.position.x * glide;
+    enemy.position.z -= enemy.position.z * glide;
+    arena.resolveCircle(enemy.position, enemy.radius);
+    const grow = Math.min(1, enemy.specialTime / windup);
+    banner.banner(0, -BANNER.back, grow);
+    // Oan hồn từ khắp sân xoáy về cờ.
+    for (let i = 0; i < 6; i++) {
+      const t = (enemy.specialTime * 0.6 + i / 6) % 1;
+      const angle = i * 1.05 + enemy.specialTime * 2;
+      const away = 12 * (1 - t);
+      vfx.trail(Math.cos(angle) * away, 0.5 + t * 5, Math.sin(angle) * away - BANNER.back, BANNER_SOUL);
+    }
+    if (Math.random() < 0.12) onQuake(0.15);
+  },
+  strike({ enemy }, special, { onStrike, onTaunt, vfx }) {
+    onStrike(special);
+    onTaunt(enemy);
+    vfx.mistRing(0, 0, 6, 40);
+    enemy.launch();
+    return false;
+  },
+  advance(attack, special, context) {
+    const { player, arena, combat, vfx, banner, chains, rite, onQuake, dt } = context;
+    const { arms, armSpeed, ritual, handInterval, handRadius, handDamage, pillarCount, pillarHp, fuse, blastRatio, stun, damage, knockback } = special;
+    const { enemy, warnings } = attack;
+    const time = enemy.specialTime;
+    const flagZ = -BANNER.back;
+    const body = player.preset.radius * 0.5;
+    banner.banner(0, flagZ, 1);
+    vfx.mistPuff(Math.sin(time * 3) * 2.5, flagZ + Math.cos(time * 2) * 1.5, time % 1 > 0.5 ? 1 : -1);
+
+    // Quỷ thủ: mỗi nhịp báo vòng đỏ chỗ người chơi đang đứng, gần cuối nhịp thì chộp lên. Lúc phá trụ thì thưa hơn.
+    const isRitual = time < ritual;
+    const beat = isRitual ? handInterval : handInterval * BANNER.hands;
+    const phase = isRitual ? time : time - ritual;
+    const hand = Math.floor(phase / beat) + (isRitual ? 0 : 100);
+    const spot = warnings[0];
+    if (hand !== attack.volleys && time < ritual + fuse - beat) {
+      attack.volleys = hand;
+      attack.hasHit = false;
+      if (spot) spot.showCircle(player.position.x, player.position.z, handRadius);
+      else attack.warnCircle(player.position.x, player.position.z, handRadius);
+    }
+    if (warnings[0] && hand === attack.volleys) {
+      const at = (phase % beat) / beat;
+      const { x, z } = warnings[0].mesh.position;
+      if (at < 0.68) warnings[0].setProgress(at / 0.68);
+      else {
+        warnings[0].hide();
+        banner.hand(x, z, Math.min(1, (at - 0.68) * 14, (1 - at) * 8));
+        if (!attack.hasHit) {
+          attack.hasHit = true;
+          onQuake(0.2);
+          vfx.groundSlam(x, z, handRadius, BANNER_SOUL);
+          const dx = player.position.x - x;
+          const dz = player.position.z - z;
+          if (Math.hypot(dx, dz) <= handRadius + body) {
+            combat.hitPlayer({ damage: handDamage * enemy.damageScale, knockback, directionX: dx || 0.01, directionZ: dz });
+            if (enemy.specialPhase === 'NONE') return true;
+          }
+        }
+      }
+    } else warnings[0]?.hide();
+
+    if (isRitual) {
+      // Xích quay quanh cờ; giữa chừng khựng lại rồi quay ngược.
+      const half = ritual / 2;
+      const turn = time < half ? 1 : time < half + BANNER.turnPause ? 0 : -1;
+      attack.since += armSpeed * turn * dt;
+      const length = arena.halfSize * BANNER.reach;
+      const out = Math.min(1, time * 1.4);
+      const px = player.position.x;
+      const pz = player.position.z - flagZ;
+      for (let i = 0; i < arms; i++) {
+        const angle = attack.since + (i / arms) * Math.PI * 2;
+        const dirX = Math.cos(angle);
+        const dirZ = Math.sin(angle);
+        const end = BANNER.inner + (length - BANNER.inner) * out;
+        chains.show(dirX * BANNER.inner, 1.6, flagZ + dirZ * BANNER.inner, dirX * end, 0.6, flagZ + dirZ * end, 0.25);
+        if (i % 2 === 0 && Math.random() < 0.3) vfx.trail(dirX * end, 0.6, flagZ + dirZ * end, BANNER_SOUL);
+        const along = px * dirX + pz * dirZ;
+        if (out < 1 || player.isDashing || time < attack.lockedAt || along < BANNER.inner || along > end) continue;
+        const side = pz * dirX - px * dirZ;
+        if (Math.abs(side) > BANNER.chain + body) continue;
+        attack.lockedAt = time + BANNER.chainRest;
+        combat.hitPlayer({ damage: damage * enemy.damageScale, knockback, directionX: -dirZ * Math.sign(side || 1), directionZ: dirX * Math.sign(side || 1) });
+        if (enemy.specialPhase === 'NONE') return true;
+      }
+      return false;
+    }
+
+    // Hồn Diệt: trụ mọc lên, cờ tụ hồn, vòng đỏ lấp dần cả sân.
+    if (attack.lockedAt !== Infinity) {
+      attack.lockedAt = Infinity;
+      rite.raisePillars(pillarCount, enemy.maxHp * pillarHp);
+      onQuake(0.7);
+    }
+    rite.tendPillars(dt);
+    const charge = Math.min(1, (time - ritual) / fuse);
+    for (const pillar of rite.pillars) {
+      if (pillar.hp <= 0) continue;
+      const { x, z } = pillar.position;
+      banner.pillar(x, z, Math.min(1, (time - ritual) * 3), pillar.flash);
+      chains.show(x, 2.6, z, 0, BANNER.height, flagZ, 0.6);
+    }
+    banner.orb(0, BANNER.height + 1.2, flagZ, 0.3 + charge * 1.5);
+    if (Math.random() < charge * 0.2) onQuake(0.2);
+    const isCleared = rite.pillarsLeft === 0;
+    const flood = warnings[1] ?? (attack.warnCircle(0, 0, arena.halfSize * 1.5), warnings[1] ?? warnings[0]);
+    flood.showCircle(0, 0, arena.halfSize * 1.5);
+    flood.setProgress(charge);
+    if (isCleared) {
+      const { x, z } = rite.lastBroken;
+      for (let i = 0; i < 10; i++) {
+        const angle = (i / 10) * Math.PI * 2 + time * 2;
+        vfx.trail(x + Math.cos(angle) * BANNER.safe, 0.4, z + Math.sin(angle) * BANNER.safe, SAFE_SOUL);
+      }
+      // Phá hết trụ thì không phải chờ lâu.
+      if (charge < 1 - 2 / fuse) enemy.specialTime = ritual + fuse - 2;
+    }
+    if (charge < 1) return false;
+
+    onQuake(1);
+    vfx.groundSlam(0, 0, arena.halfSize, BANNER_SOUL);
+    vfx.mistRing(0, 0, 9, 60);
+    vfx.flashLight(0, 4, 0, BANNER_SOUL, 30);
+    const safe = isCleared && Math.hypot(player.position.x - rite.lastBroken.x, player.position.z - rite.lastBroken.z) <= BANNER.safe;
+    // Phá hết trụ mà đứng ngoài vòng thì chịu như còn một trụ.
+    const share = safe ? 0 : Math.max(1, rite.pillarsLeft) / pillarCount;
+    rite.dropPillars();
+    enemy.endSpecial();
+    if (share > 0) {
+      combat.hitPlayer({ damage: player.maxHp * blastRatio * share, knockback: knockback * 2, directionX: player.position.x || 0.01, directionZ: player.position.z, isUnblockable: true });
+    }
+    if (isCleared) enemy.stun(stun, true);
+    return true;
+  },
+  cancel(_, __, { rite }) {
+    rite.dropPillars();
+  },
+  pose(enemy, _, t) {
+    enemy.squash -= 0.12 * Math.min(1, t * 2);
+    if (enemy.specialPhase === 'ACTIVE') enemy.roll += Math.sin(enemy.specialTime * 12) * 0.04;
+    enemy.flash = -0.45;
+  },
+};
+
+/** Màu oan hồn của Vạn Hồn Phiên, và màu vòng an toàn. */
+const BANNER_SOUL = 0xa45cff;
+const SAFE_SOUL = 0x3fe0a0;
+
+/** Gọi hồn nô rồi hút chúng về để hồi máu. */
+const soulDrain: SpecialBehavior<SpecialOf<'soulDrain'>> = {
+  warn() {},
+  strike({ enemy }, special, { rite, onStrike, onTaunt }) {
+    onStrike(special);
+    onTaunt(enemy);
+    rite.summon(enemy, special);
+    enemy.launch();
+    return false;
+  },
+  advance({ enemy }, special, { rite, dt }) {
+    const isEmpty = rite.drain(dt, enemy, special);
+    if (!isEmpty && enemy.specialTime < special.channel) return false;
+    rite.release();
+    enemy.endSpecial();
+    return true;
+  },
+  cancel(_, __, { rite }) {
+    rite.release();
+  },
+  pose(enemy, _, t) {
+    enemy.squash -= 0.14 * Math.min(1, t * 2);
+    enemy.flash = -0.45;
+  },
+};
+
+/** Màu hồn của các đòn hút, vòng hồn. */
+const DEVOURED = 0x6fe0c0;
+/** Vệt khí xoáy vào miệng: số luồng, vòng xoáy mỗi giây, và nhịp một hạt đi hết quãng. */
+const SWIRL = { streams: 10, spin: 2.2, travel: 0.7, twist: 1.4 } as const;
+/** Quái bị hút nhanh gấp chừng này lần người chơi. */
+const MINION_PULL = 2;
+
+/** Há miệng hút người chơi và quái vào, rồi táp. */
+const soulMaw: SpecialBehavior<SpecialOf<'soulMaw'>> = {
+  warn(attack, { radius }) {
+    attack.warnCircle(attack.enemy.position.x, attack.enemy.position.z, radius);
+  },
+  strike({ enemy }, special, { onStrike, vfx }) {
+    onStrike(special);
+    enemy.launch();
+    // Vòng táp còn nằm đó suốt lúc hút, đầy dần tới lúc táp.
+    vfx.mistRing(enemy.position.x, enemy.position.z, special.radius, 16);
+    return false;
+  },
+  advance(attack, special, { player, combat, vfx, enemies, devour, dt }) {
+    const { radius, reach, pull, duration, damage, knockback, waveRadius, waveDelay, waveGap, waveDamage } = special;
+    const { enemy, warnings } = attack;
+    const { x, z } = enemy.position;
+    // `lockedAt` bằng 1 là đã táp, đang chờ vòng chấn động. `since` là hướng khe.
+    if (attack.lockedAt === 1) {
+      const wait = enemy.specialTime - duration;
+      const warning = warnings[1];
+      warning.setProgress(wait / waveDelay);
+      if (wait < waveDelay) return false;
+      warning.hide();
+      enemy.endSpecial();
+      for (let i = 0; i < 18; i++) {
+        const angle = (i / 18) * Math.PI * 2;
+        if (Math.abs(Math.atan2(Math.sin(angle - attack.since), Math.cos(angle - attack.since))) < waveGap / 2) continue;
+        vfx.groundSlam(x + Math.cos(angle) * (waveRadius - 1), z + Math.sin(angle) * (waveRadius - 1), 1, DEVOURED);
+      }
+      const dx = player.position.x - x;
+      const dz = player.position.z - z;
+      const off = Math.atan2(Math.sin(Math.atan2(dz, dx) - attack.since), Math.cos(Math.atan2(dz, dx) - attack.since));
+      const distance = Math.hypot(dx, dz);
+      if (distance <= waveRadius + player.preset.radius * 0.5 && distance >= radius - 0.4 && Math.abs(off) > waveGap / 2) {
+        combat.hitPlayer({ damage: waveDamage * enemy.damageScale, knockback, directionX: dx, directionZ: dz });
+      }
+      return true;
+    }
+    devour.vortex(x, z, reach * 0.75, Math.min(1, enemy.specialTime * 3));
+    if (warnings.length === 0) attack.warnCircle(x, z, radius);
+    const time = enemy.specialTime;
+    warnings[0].setProgress(time / duration);
+    // Các luồng khí cuộn từ ngoài vào miệng.
+    for (let i = 0; i < SWIRL.streams; i++) {
+      const t = (time / SWIRL.travel + i / SWIRL.streams) % 1;
+      const distance = THREE.MathUtils.lerp(reach, enemy.radius, t);
+      const angle = (i / SWIRL.streams) * Math.PI * 2 + time * SWIRL.spin + t * SWIRL.twist;
+      vfx.trail(x + Math.cos(angle) * distance, 0.35 + t * 0.9, z + Math.sin(angle) * distance, DEVOURED);
+    }
+    const dx = x - player.position.x;
+    const dz = z - player.position.z;
+    const away = Math.hypot(dx, dz);
+    // Sát miệng rồi thì không kéo thêm, để không dính chặt vào thân.
+    if (away <= reach && away > enemy.radius + player.preset.radius) player.drag((dx / away) * pull * dt, (dz / away) * pull * dt);
+    for (const other of enemies.active) {
+      if (other === enemy || !other.isAlive || other.definition.rank !== 'minion' || other.isFrozen) continue;
+      const ox = x - other.position.x;
+      const oz = z - other.position.z;
+      const gap = Math.hypot(ox, oz);
+      if (gap > reach) continue;
+      if (gap <= enemy.radius + other.radius) {
+        vfx.sparkBurst(other.position.x, 0.8, other.position.z, 0, 6, DEVOURED);
+        other.vanish();
+        enemy.swallowed++;
+        continue;
+      }
+      other.position.x += (ox / gap) * pull * MINION_PULL * dt;
+      other.position.z += (oz / gap) * pull * MINION_PULL * dt;
+    }
+    if (time < duration) return false;
+    warnings[0].hide();
+    vfx.groundSlam(x, z, radius, enemy.definition.color);
+    const px = player.position.x - x;
+    const pz = player.position.z - z;
+    if (Math.hypot(px, pz) <= radius + player.preset.radius * 0.5) {
+      combat.hitPlayer({ damage: damage * enemy.damageScale, knockback, directionX: px || enemy.facing * 0.01, directionZ: pz });
+      if (enemy.specialPhase === 'NONE') return true;
+    }
+    attack.lockedAt = 1;
+    // Khe mở về phía đối diện người chơi một khoảng, để phải đi vòng mới vào được.
+    attack.since = Math.atan2(pz, px) + (Math.random() < 0.5 ? 1 : -1) * 1.5;
+    attack.warnSector(x, z, waveRadius, radius - 0.4, attack.since + Math.PI, Math.PI - waveGap / 2);
+    return false;
+  },
+  pose(enemy, _, t) {
+    if (enemy.specialPhase === 'WINDUP') {
+      enemy.squash -= 0.16 * t;
+      return;
+    }
+    enemy.squash -= 0.14;
+    enemy.roll += Math.sin(enemy.specialTime * 30) * 0.025;
+    enemy.flash = -0.35;
+  },
+};
+
+/** Khe của vòng hồn sau xoay đi chừng này radian so với vòng trước. */
+const RING_TURN = 1.9;
+/** Vành của vòng hồn trên sàn dày chừng này về mỗi phía. */
+const RING_BAND = 0.35;
+
+/**
+ * Báo một vòng hồn quanh (x, z), khe ở hướng `gapAngle`. Trả hình quạt gần kín, chừa đúng cái khe.
+ */
+function warnSoulRing(attack: EnemyAttack, x: number, z: number, { radius, gap }: SpecialOf<'soulRing'>, gapAngle: number): void {
+  attack.warnSector(x, z, radius + RING_BAND, radius - RING_BAND, gapAngle + Math.PI, Math.PI - gap / 2);
+}
+
+/** Nhả hồn đã nuốt thành vòng khép quanh người chơi. `attack.since` giữ hướng khe của vòng đang báo. */
+const soulRing: SpecialBehavior<SpecialOf<'soulRing'>> = {
+  warn(attack, special) {
+    attack.since = Math.random() * Math.PI * 2;
+    warnSoulRing(attack, attack.enemy.aimSpotX, attack.enemy.aimSpotZ, special, attack.since);
+  },
+  strike({ enemy }) {
+    enemy.launch();
+    return false;
+  },
+  advance(attack, special, { player, bullets, vfx, onStrike }) {
+    const { enemy, owner, warnings } = attack;
+    const { count, radius, gap, ringGap, speed, bulletRadius, damage, knockback } = special;
+    const rings = special.rings + (enemy.swallowed > 0 ? 1 : 0);
+    const fire = (cx: number, cz: number) => {
+      onStrike(special);
+      const shot = { ...special, kind: 'bolt' as const, art: 'soul' as const, count: 1, spread: 0, speed, range: radius * 2, bulletRadius, knockback };
+      for (let i = 0; i < count; i++) {
+        const angle = (i / count) * Math.PI * 2;
+        const off = Math.atan2(Math.sin(angle - attack.since - Math.PI), Math.cos(angle - attack.since - Math.PI));
+        if (Math.abs(off) < gap / 2) continue;
+        // Bán kính âm: viên hồn hiện ở vành rồi bay theo `angle + π` vào tâm.
+        bullets.fire(cx, cz, angle + Math.PI, shot, damage * enemy.damageScale, -radius, true, owner);
+        if (i % 3 === 0) vfx.mistPuff(cx + Math.cos(angle) * radius, cz + Math.sin(angle) * radius, 1);
+      }
+    };
+    if (attack.volleys === 0) {
+      fire(enemy.aimSpotX, enemy.aimSpotZ);
+      attack.volleys = 1;
+      return false;
+    }
+    if (attack.volleys < rings) {
+      // Vòng kế báo quanh chỗ người chơi đang đứng, khe quay sang chỗ khác.
+      if (warnings.length === 0) {
+        attack.since += RING_TURN;
+        attack.lockedAt = enemy.specialTime;
+        enemy.aimSpotX = player.position.x;
+        enemy.aimSpotZ = player.position.z;
+        warnSoulRing(attack, enemy.aimSpotX, enemy.aimSpotZ, special, attack.since);
+      }
+      const waited = enemy.specialTime - attack.lockedAt;
+      warnings[0].setProgress(waited / ringGap);
+      if (waited < ringGap) return false;
+      warnings[0].hide();
+      fire(enemy.aimSpotX, enemy.aimSpotZ);
+      attack.volleys++;
+      return false;
+    }
+    enemy.swallowed = 0;
+    enemy.endSpecial();
+    return true;
+  },
+  pose(enemy, _, t) {
+    enemy.squash -= 0.12 * Math.min(1, t * 2);
+    enemy.flash = -0.35;
+  },
+};
+
+/** Thân chui xuống sâu chừng này, và bụi tung lên dọc đường đào theo nhịp này, giây. */
+const BURIED_DEPTH = 7;
+const DIG_GAP = 0.08;
+/** Vừa trồi lên thì nhô lên trong chừng này giây. */
+const EMERGE = 0.25;
+
+/** Lặn xuống đất, đuổi ngầm rồi trồi lên dưới chân. `attack.lockedAt` là mốc giờ bụi bay, `attack.since` là mốc bắt đầu lượt. */
+const burrow: SpecialBehavior<SpecialOf<'burrow'>> = {
+  warn() {},
+  strike({ enemy }, special, { onStrike, vfx }) {
+    onStrike(special);
+    enemy.isBuried = true;
+    vfx.groundSlam(enemy.position.x, enemy.position.z, enemy.radius * 1.6, enemy.definition.color);
+    enemy.launch();
+    return false;
+  },
+  advance(attack, special, { player, arena, combat, vfx, onStrike, dt }) {
+    const { enemy, warnings } = attack;
+    const { huntTime, huntSpeed, fuse, radius, leaps, damage, knockback } = special;
+    const { position } = enemy;
+    const time = enemy.specialTime - attack.since;
+    // Vừa trồi lên, đợi một nhịp rồi mới lặn tiếp hoặc thôi.
+    if (!enemy.isBuried) {
+      if (time < EMERGE * 2) return false;
+      if (attack.volleys < leaps) {
+        enemy.isBuried = true;
+        attack.since = enemy.specialTime;
+        vfx.mistRing(position.x, position.z, enemy.radius * 1.4, 14);
+        return false;
+      }
+      enemy.endSpecial();
+      return true;
+    }
+    if (time < huntTime) {
+      const dx = player.position.x - position.x;
+      const dz = player.position.z - position.z;
+      const distance = Math.hypot(dx, dz);
+      const step = Math.min(distance, huntSpeed * dt);
+      if (distance > 0.01) {
+        position.x += (dx / distance) * step;
+        position.z += (dz / distance) * step;
+        arena.resolveCircle(position, enemy.radius);
+      }
+      if (enemy.specialTime - attack.lockedAt > DIG_GAP) {
+        attack.lockedAt = enemy.specialTime;
+        vfx.mistPuff(position.x + (Math.random() - 0.5) * 1.6, position.z + (Math.random() - 0.5) * 1.2, Math.random() < 0.5 ? -1 : 1);
+      }
+      return false;
+    }
+    if (warnings.length <= attack.volleys) attack.warnCircle(position.x, position.z, radius);
+    const warning = warnings[attack.volleys];
+    warning.setProgress((time - huntTime) / fuse);
+    if (time < huntTime + fuse) return false;
+    warning.hide();
+    attack.volleys++;
+    attack.since = enemy.specialTime;
+    enemy.isBuried = false;
+    onStrike(special);
+    vfx.groundSlam(position.x, position.z, radius, enemy.definition.color);
+    vfx.flashLight(position.x, 1, position.z, enemy.definition.color, 10);
+    const px = player.position.x - position.x;
+    const pz = player.position.z - position.z;
+    if (Math.hypot(px, pz) <= radius + player.preset.radius * 0.5) {
+      combat.hitPlayer({ damage: damage * enemy.damageScale, knockback, directionX: px || enemy.facing * 0.01, directionZ: pz });
+    }
+    return false;
+  },
+  cancel({ enemy }) {
+    enemy.isBuried = false;
+  },
+  pose(enemy, _, t) {
+    if (enemy.specialPhase === 'WINDUP') {
+      enemy.lift -= BURIED_DEPTH * t * t * t;
+      enemy.roll += Math.sin(enemy.specialTime * 40) * 0.04;
+      return;
+    }
+    if (enemy.isBuried) enemy.lift -= BURIED_DEPTH;
+  },
+};
+
 /** Nổ trong vòng tròn: trúng người chơi nếu còn đứng trong đó. */
 function blastCircle(enemy: Enemy, x: number, z: number, radius: number, damage: number, knockback: number, { player, combat }: SpecialContext): void {
   const dx = player.position.x - x;
@@ -871,7 +1821,7 @@ const clampTo = (limit: number, value: number): number => Math.min(limit, Math.m
 
 /** Kiểu đòn mới cần một mục ở đây, thiếu thì TypeScript báo lỗi. */
 const BEHAVIORS: { readonly [K in SpecialKind]: SpecialBehavior<SpecialOf<K>> } = {
-  pounce, slam, burst, pool, nova, bolt, barrage, coil, tailSweep, dive, guardCrush, orbLink, skyFall, blink, sevenStar, greatSword, thunder, mimic, talismans, swoop, spikes,
+  pounce, slam, burst, pool, nova, bolt, barrage, coil, tailSweep, dive, guardCrush, orbLink, skyFall, blink, sevenStar, greatSword, thunder, mimic, boneWhip, soulFlags, soulDrain, soulMaw, soulRing, burrow, soulHook, skyDevour, soulBeam, stoneSpikes, worldMaw, soulBanner, talismans, swoop, spikes,
 };
 
 export const behaviorOf = (special: EnemySpecial): SpecialBehavior => BEHAVIORS[special.kind] as SpecialBehavior;

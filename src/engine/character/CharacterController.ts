@@ -502,6 +502,24 @@ export class CharacterController {
     this.knockback.set((directionX / length) * force, (directionZ / length) * force);
   }
 
+  /** Bị hút: dời đi một quãng nhỏ mỗi frame, không ngắt động tác. Đang lướt, dịch chuyển hay đã gục thì đứng vững. */
+  drag(dx: number, dz: number): void {
+    if (this.isBlinking || this.isDead || this.isDashing) return;
+    this.position.x += dx;
+    this.position.z += dz;
+    this.world.resolveCircle(this.position, this.config.radius);
+  }
+
+  /**
+   * Đỡ một luồng liên tục (tia năng lượng): đang giữ đỡ thì tốn `drain` linh lực và không mất máu. Cạn linh lực thì trận vỡ như thường.
+   * @returns false khi không đỡ
+   */
+  holdAgainst(drain: number): boolean {
+    if (this.isDead || this.animator.state !== 'BLOCK') return false;
+    this.drainGuard(drain * (1 - this.body.guardDrain));
+    return true;
+  }
+
   /** Lướt hồi ngay, mọi chiêu bớt chừng này giây hồi. */
   quicken(seconds: number): void {
     this.dashRest = 0;

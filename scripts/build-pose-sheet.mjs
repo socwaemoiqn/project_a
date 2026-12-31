@@ -5,6 +5,8 @@
 //   npm run sprites:poses -- yeu_lang         raw_sprites/yeu_lang.png                             ra public/assets/enemies/yeu_lang.webp
 //   npm run sprites:poses -- de_tu|khoi_loi  raw_sprites/<tên>.png                                  ra public/assets/enemies/<tên>.webp
 //   npm run sprites:poses -- trieu_khoi       raw_sprites/trieu_khoi_goc.webp (bảng đi và ra đòn đã ghép) và _nhap_the.png ra public/assets/enemies/trieu_khoi.webp
+//   npm run sprites:poses -- dang_le          raw_sprites/dang_le_di.png (4x3) và _ra_don.png      ra public/assets/enemies/dang_le.webp
+//   npm run sprites:poses -- thon_hon_thu     raw_sprites/thon_hon_thu_di.png (4x3) và _ra_don.png ra public/assets/enemies/thon_hon_thu.webp
 //   npm run sprites:poses -- huyet_lang_vuong raw_sprites/huyet_lang_vuong.png                     ra public/assets/enemies/huyet_lang_vuong.webp
 // Bảng nào lấy ô nào, theo thứ tự nào, khai báo ở RECIPES. Thứ tự đó là số khung trong NPCS (src/data/story.ts) và ENEMY_SPRITES
 // (src/data/enemySprites.ts), nên đổi thì sửa cả hai nơi. Prompt vẽ ảnh nằm trong .prompt/. Phần xử lý hình ở figure-art.mjs.
@@ -60,7 +62,27 @@ const fighter = (file, size, scale) => ({
   pictures: [{ file, center: 0.5, scale, loose: true, frames: [...[1, 2, 3, 4].map((cell) => ({ cell })), { cell: 1, breath: HUMAN_BREATH }, ...[5, 6, 7, 8].map((cell) => ({ cell }))] }],
 });
 
+/** Ô của bảng ra đòn Đằng Lệ có tâm người khác nhau, nên mỗi nhóm một mục. */
+const dangLeAttack = (center, ...cells) => ({ file: 'dang_le_ra_don', center, scale: 0.85, loose: true, frames: cells.map((cell) => ({ cell })) });
+
 const RECIPES = {
+  // Đi 0-7, thở 8-11, rồi thu mình 12, lao 13, há miệng hút 14, nhả hồn 15, chúi đầu đào 16, gầm 17, choáng 18, vọt lên 19.
+  // Ô 12 của bảng đi bị dấu mờ của công cụ vẽ đè lên chân, nên nhịp thở mượn lại ô 10.
+  thon_hon_thu: {
+    target: 'enemies/thon_hon_thu.webp', ground: 0.03, pivot: 0.5,
+    pictures: [
+      { file: 'thon_hon_thu_di', center: 0.5, scale: 0.94, loose: true, source: { rows: 3, count: 11 }, frames: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 10].map((cell) => ({ cell })) },
+      { file: 'thon_hon_thu_ra_don', center: 0.5, scale: 0.94, loose: true, frames: [1, 2, 3, 4, 5, 6, 7, 8].map((cell) => ({ cell })) },
+    ],
+  },
+  // Đi 0-7, thở 8-11, rồi vung roi ra sau 12, lướt 13, quất 14, bắt quyết 15, nuốt hồn 16, gầm 17, choáng 18, quỳ 19.
+  dang_le: {
+    target: 'enemies/dang_le.webp', ground: 0.03, pivot: 0.5,
+    pictures: [
+      { file: 'dang_le_di', center: 0.515, scale: 1, loose: true, source: { rows: 3 }, frames: Array.from({ length: 12 }, (_, i) => ({ cell: i + 1 })) },
+      dangLeAttack(0.54, 1), dangLeAttack(0.6, 2), dangLeAttack(0.5, 3), dangLeAttack(0.45, 4), dangLeAttack(0.55, 5, 6), dangLeAttack(0.47, 7), dangLeAttack(0.49, 8),
+    ],
+  },
   de_tu: fighter('de_tu', 256, 0.72),
   khoi_loi: fighter('khoi_loi', 256, 0.9),
   // Đi 0-7, thở 8-11, rồi thu mình 12, đâm 13, gọi kiếm 14, chỉ kiếm 15, choáng 16, gầm 17, bỏ chạy 18.
