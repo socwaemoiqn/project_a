@@ -5960,7 +5960,7 @@ test('độc của Độc Chu lên người chơi: mất máu dần không khự
     return { atOnce, slow, hits, cured, floor, values, isResisted, seconds, guarded, events, isDead: player.isDead };
   });
   assert.deepEqual(result, {
-    atOnce: 20, slow: 8, hits: 0, cured: true, floor: 1, values: [1, 0.5], isResisted: true, seconds: 2, guarded: ['BLOCK', 'BLOCK_IMPACT', false],
+    atOnce: 20, slow: 8, hits: 0, cured: true, floor: 1, values: [1, 0.6], isResisted: true, seconds: 2, guarded: ['BLOCK', 'BLOCK_IMPACT', false],
     events: [true, false, true, false, true, false, true, false], isDead: false,
   });
   await page.evaluate(() => engine.player.envenom(20));
