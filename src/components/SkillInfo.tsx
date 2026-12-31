@@ -3,7 +3,7 @@
  * `BattleBar` hiện khi rê chuột vào ô, `GameTips` hiện khi ô chiêu vừa mở. `StatsDialog` dùng chung phần số liệu (`Numbers`).
  */
 import type { ReactNode } from 'react';
-import { CHARACTER_PRESETS, type PresetId } from '../data/characterConfig';
+import { CHARACTER_PRESETS, DASH, GUARD, type PresetId } from '../data/characterConfig';
 import type { Strings } from '../data/locale';
 import type { ElementSource } from '../data/elements';
 import { SKILLS, type SkillId, type SpecialSkillId } from '../data/skills';
@@ -39,11 +39,24 @@ interface ActionInfoProps {
   strings: Strings;
   /** Dòng nhỏ cạnh tên: các phím, hoặc cấp sẽ mở. */
   note: string;
+  /** Linh lực tối đa và giá một cú lướt đang có, để ghi giá theo phần trăm. */
+  guardMax?: number;
+  dashCost?: number;
 }
 
-export function ActionInfo({ action, preset, values, strings, note }: ActionInfoProps) {
+/** Giá theo phần trăm của linh lực tối đa đang có. */
+const share = (cost: number, max: number): string => String(Math.round((cost / max) * 100));
+
+/** Giá đỡ đòn, cho cầu linh lực. */
+export const describeGuard = (strings: Strings, max: number): string =>
+  strings.guardCosts.replace('{hold}', share(GUARD.holdCost, max)).replace('{hit}', share(GUARD.hitCost, max));
+
+export function ActionInfo({ action, preset, values, strings, note, guardMax = GUARD.max, dashCost = DASH.cost }: ActionInfoProps) {
   const name = strings[action === 'slam' ? qTitle(preset, false) : action];
-  if (action === 'dash') return <InfoBody name={name} note={note} text={strings.dashText} />;
+  if (action === 'dash') {
+    const cost = strings.dashCosts.replace('{cost}', share(dashCost, guardMax)).replace('{stretch}', share(DASH.stretchCost, guardMax));
+    return <InfoBody name={name} note={note} text={`${strings.dashText} ${cost}`} />;
+  }
   const numbers = action === 'slam' ? CHARACTER_PRESETS[preset].weapon.slam : SPECIAL_NUMBERS[action];
   return (
     <InfoBody

@@ -10,7 +10,7 @@
  */
 import { ANOMALIES, ANOMALY_IDS, ANOMALY_PLAN, type AnomalyId } from '../../data/anomalies';
 import { hasFiveElements } from '../../data/fiveElements';
-import { DEFAULT_PRESET, type PresetId } from '../../data/characterConfig';
+import { GUARD, DEFAULT_PRESET, type PresetId } from '../../data/characterConfig';
 import { isSkinOpen, SKINS } from '../../data/skins';
 import { CO_DUYEN, type BoonId } from '../../data/boons';
 import type { ChallengeId } from '../../data/challenges';
@@ -19,7 +19,7 @@ import { CHEST_TIERS, rollChestTier } from '../../data/chests';
 import { STONES, suppressionOf } from '../../data/economy';
 import { NO_SETS, GEAR_BAG_SIZE, GEAR_BAG_WARN, GEAR_DROP, type GearBag, type GearGrade, type SetTiers } from '../../data/gear';
 import type { Enemy } from '../entities/Enemy';
-import { autoFuseUids, claimDeal, flushDeal, gearFuseDeal, gearModifiers, lootDeal, rollGear, setTiers, swapDeal, type GearDrop } from '../systems/Gear';
+import { autoFuseUids, claimDeal, flushDeal, gearFuseDeal, gearModifiers, lootDeal, rollDropCount, rollGear, setTiers, swapDeal, type GearDrop } from '../systems/Gear';
 import { HERBS, type HerbGrade } from '../../data/herbs';
 import { DEFAULT_LOADOUT, PRACTICE_SLOT_LEVELS, SKILL_IDS, SPECIAL_SLOT_LEVELS, type SkillId, type SpecialLoadout } from '../../data/skills';
 import { BOSS_FLOW, DEFAULT_STAGE, STAGES, STAR_HP, type StageId } from '../../data/stages';
@@ -32,7 +32,7 @@ import { MAXED_HEAL, SKIP_HEAL, type UpgradeChoice } from '../../data/upgrades';
 import { BOUNTY_REGION, type BountyId } from '../../data/bounties';
 import { HUBS, VILLAGE, type HubId, MARKET_MILESTONE } from '../../data/story';
 import { bountyClaimDeal, bountyTallyDeal } from '../systems/Bounties';
-import { FOUNDATION, type FoundationGrade } from '../../data/foundation';
+import { FOUNDATION_TRAINING, FOUNDATION, type FoundationGrade } from '../../data/foundation';
 import { tamMaGrade } from '../../data/tamMa';
 import type { CharacterController } from '../character/CharacterController';
 import type { AudioSFX } from '../core/AudioSFX';
@@ -222,16 +222,15 @@ export class RunFlow {
     });
   }
 
-  /** Boss và tinh anh cuối chắc chắn rơi một món, tinh anh khác có tỉ lệ. Dùng Thiên Nghịch Châu thì giảm như linh dược. */
+  /** Boss và tinh anh cuối chắc chắn rơi, số món bốc theo `bossCounts` và `finaleCounts`; tinh anh khác có tỉ lệ rơi một món. Dùng Thiên Nghịch Châu thì giảm như linh dược. */
   private dropGear({ definition, championId, isFinale, position }: Enemy): void {
     const isBoss = definition.rank === 'boss' || isFinale;
     if (!this.isCounted || (!isBoss && !championId)) return;
     const realm = STAGES[this.currentStage].gearRealm ?? 1;
-    const championChance = realm > 1 ? GEAR_DROP.realmTwo.championChance : GEAR_DROP.championChance;
     const share = this.suppression;
-    if (!isBoss && Math.random() >= championChance * share) return;
+    if (!isBoss && Math.random() >= GEAR_DROP.championChance * share) return;
     const { saves, bus, showDrop } = this.context;
-    const count = isBoss && realm > 1 ? GEAR_DROP.realmTwo.bossDrops : 1;
+    const count = !isBoss ? 1 : rollDropCount(definition.rank === 'boss' ? GEAR_DROP.bossCounts : GEAR_DROP.finaleCounts, Math.random());
     for (let i = 0; i < count; i++) {
       // Boss bị áp chế cũng chỉ còn chừng đó khả năng rơi.
       if (isBoss && share < 1 && Math.random() >= share) continue;
@@ -390,7 +389,7 @@ export class RunFlow {
     if (!this.isCounted) return 0;
     const anomaly = this.currentAnomaly ? ANOMALIES[this.currentAnomaly].stones : 1;
     const stage = STAGES[this.currentStage].stones ?? 1;
-    return Math.floor(this.earned * stage * this.suppression * TIERS[this.currentTier].stones * anomaly * (this.hasUsedPearl ? PEARL.price.stones : 1));
+    return Math.floor(this.earned * STONES.gain * stage * this.suppression * TIERS[this.currentTier].stones * anomaly * (this.hasUsedPearl ? PEARL.price.stones : 1));
   }
   /** Người chơi vừa lướt một lần. */
   noteDash(): void {
@@ -1060,8 +1059,10 @@ export class RunFlow {
   private applyCultivation(): void {
     const { saves, stats, player, upgrades } = this.context;
     const save = this.isTesting ? null : saves.loadSlot(saves.activeSlot);
-    stats.set('cultivation', cultivationModifiers(describeCultivation(save?.cultivation ?? 0)));
+    const cultivation = describeCultivation(save?.cultivation ?? 0);
+    stats.set('cultivation', cultivationModifiers(cultivation));
     const grade = save?.foundation ?? null;
+    player.setMaxSpirit(GUARD.max + cultivation.spirit + (grade ? (save?.foundationStep ?? 0) * FOUNDATION_TRAINING.spirit : 0));
     stats.set('foundation', foundationModifiers(grade, save?.foundationStep ?? 0));
     stats.set('gear', save ? gearModifiers(save.gear) : []);
     this.applyBody(save ? save.bodyNodes : []);

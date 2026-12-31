@@ -85,7 +85,7 @@ export function WikiElements({ strings }: { strings: Strings }) {
             <li>{strings.reactions.shatter.replace('{stacks}', String(REACTIONS.shatter.stacks)).replace('{ratio}', String(Math.round(REACTIONS.shatter.ratio * 100)))}</li>
           </ul>
           <h3>{strings.nguHanh}</h3>
-          <p>{wiki.fiveText.replace('{seconds}', String(FIVE_FORMATION.interval)).replace('{reach}', String(Math.round((FIVE_FIST_REACH - 1) * 100)))}</p>
+          <p>{wiki.fiveText.replace('{seconds}', FIVE_FORMATION.intervals.slice(0, 5).join(', ')).replace('{last}', String(FIVE_FORMATION.intervals[5])).replace('{reach}', String(Math.round((FIVE_FIST_REACH - 1) * 100)))}</p>
         </Reveal>
         <Reveal delay={120}>
           <h3>{wiki.outsideWheel}</h3>
@@ -181,7 +181,7 @@ export function WikiGrowth({ strings }: { strings: Strings }) {
       <div className="wiki-grid wiki-stones">
         {(['minion', 'elite', 'champion', 'boss'] as const).map((rank, index) => (
           <Reveal key={rank} delay={index * 80}>
-            <article className="wiki-card"><b>{STONES.perKill[rank]}</b><h4>{wiki.stoneSources[rank]}</h4></article>
+            <article className="wiki-card"><b>{Math.round(STONES.perKill[rank] * STONES.gain * 10) / 10}</b><h4>{wiki.stoneSources[rank]}</h4></article>
           </Reveal>
         ))}
       </div>

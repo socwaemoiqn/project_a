@@ -12,7 +12,9 @@ import { gradeProps } from './gradeProps';
 export function StageGear({ strings, stage, tier }: { strings: Strings; stage: StageId; tier: StageTier }) {
   const text = strings.gear;
   const chance = String(Math.round(GEAR_DROP.championChance * 100));
-  const who = STAGES[stage].finale ? text.dropsFinale : text.dropsBoss;
+  const isFinale = Boolean(STAGES[stage].finale);
+  const who = isFinale ? text.dropsFinale : text.dropsBoss;
+  const max = String((isFinale ? GEAR_DROP.finaleCounts : GEAR_DROP.bossCounts).length);
   return (
     <div className="stage-gear">
       <h3>{text.drops}</h3>
@@ -24,7 +26,7 @@ export function StageGear({ strings, stage, tier }: { strings: Strings; stage: S
         ))}
       </ul>
       <p tabIndex={0}>
-        {who.replace('{chance}', chance)}
+        {who.replace('{max}', max).replace('{chance}', chance)}
         <span className="hint" role="note">
           {GEAR_SETS.filter((set) => SET_REALM[set] === (STAGES[stage].gearRealm ?? 1)).map((set) => (
             <span key={set}><b>{text.sets[set]}:</b> {GEAR_IDS.filter((id) => setOf(id) === set).map((id) => text.names[id]).join(', ')}</span>

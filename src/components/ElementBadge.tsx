@@ -1,11 +1,11 @@
 /**
  * @file Huy hiệu hệ của kỹ năng và quái (biểu tượng, chữ, màu riêng), một dòng nói rõ hiệu ứng hệ đó để lại, và hệ nào khắc hệ nào.
- * Dùng ở thẻ lên cấp, bảng chọn bộ kỹ năng, ô kỹ năng trên HUD, khung mô tả, bảng chỉ số, bảng Chọn Ải và thanh máu boss. Kỹ năng thuộc hệ nào ở elements.ts, số trong câu lấy thẳng từ afflictions.ts. Màu là `--element` trong global.css.
+ * Cũng có icon, câu mô tả và hàng tiến độ của Ngũ Hành Đại Trận. Dùng ở thẻ lên cấp, bảng chọn bộ kỹ năng, ô kỹ năng trên HUD, khung mô tả, bảng chỉ số, bảng Chọn Ải và thanh máu boss. Kỹ năng thuộc hệ nào ở elements.ts, số trong câu lấy thẳng từ afflictions.ts. Màu là `--element` trong global.css.
  */
 import type { ReactNode } from 'react';
 import { AFFLICTION_RESIST, AFFLICTIONS, REACTIONS, WITHOUT_AFFLICTION, type ReactionId } from '../data/afflictions';
 import { COUNTER_DAMAGE, COUNTERS, DAMAGE_ELEMENTS, ELEMENT_OF, weaknessesOf, type DamageElement, type ElementSource } from '../data/elements';
-import { FIVE_ELEMENTS, missingElements } from '../data/fiveElements';
+import { FIVE_ELEMENT_COLORS, FIVE_ELEMENTS, FIVE_FORMATION, missingElements } from '../data/fiveElements';
 import type { Strings } from '../data/locale';
 import type { SkillId } from '../data/skills';
 
@@ -49,7 +49,11 @@ export function FiveElementsRow({ skills, strings }: { skills: readonly SkillId[
   const missing = missingElements(skills);
   return (
     <p className="five-elements" data-full={missing.length === 0 || undefined}>
+      <FiveSealIcon />
       <span>{strings.nguHanh}</span>
+      <button type="button" className="five-help" aria-label={`${strings.nguHanh}: ${describeFive(strings)}`}>
+        !<span className="hint" role="note">{describeFive(strings)}</span>
+      </button>
       {FIVE_ELEMENTS.map((element) => (
         <span key={element} data-missing={missing.includes(element) || undefined}><ElementSign element={element} strings={strings} /></span>
       ))}
@@ -57,6 +61,32 @@ export function FiveElementsRow({ skills, strings }: { skills: readonly SkillId[
     </p>
   );
 }
+
+/** Mô tả Ngũ Hành Đại Trận, số lấy thẳng từ `FIVE_FORMATION`. */
+export function describeFive({ fiveInfo }: Strings): string {
+  const { radius, damage, perLevel, intervals } = FIVE_FORMATION;
+  return fiveInfo
+    .replace('{radius}', String(radius)).replace('{damage}', String(damage)).replace('{perLevel}', String(perLevel))
+    .replace('{steps}', intervals.slice(0, -1).join(', ')).replace('{last}', String(intervals[intervals.length - 1]));
+}
+
+/** Icon của trận: năm cánh năm màu theo vòng tương sinh, nối nhau bằng hình sao tương khắc. */
+export const FiveSealIcon = () => (
+  <svg className="five-seal-icon" viewBox="0 0 32 32" aria-hidden="true">
+    <circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.6" />
+    <path d={SEAL_STAR} fill="none" stroke="currentColor" strokeWidth="1" opacity="0.6" />
+    {FIVE_ELEMENTS.map((element, index) => (
+      <circle key={element} {...sealPoint(index)} r="4.2" fill={`#${FIVE_ELEMENT_COLORS[element].toString(16).padStart(6, '0')}`} stroke="#061516" strokeWidth="1" />
+    ))}
+  </svg>
+);
+
+function sealPoint(index: number): { cx: number; cy: number } {
+  const angle = (index / FIVE_ELEMENTS.length) * Math.PI * 2 - Math.PI / 2;
+  return { cx: 16 + Math.cos(angle) * 11, cy: 16 + Math.sin(angle) * 11 };
+}
+
+const SEAL_STAR = `M${[0, 2, 4, 1, 3].map((index) => { const { cx, cy } = sealPoint(index); return `${cx.toFixed(2)} ${cy.toFixed(2)}`; }).join('L')}Z`;
 
 /** Hệ của một con quái, và hệ nào khắc được nó. */
 export function FoeElements({ elements, strings }: { elements: readonly DamageElement[]; strings: Strings }) {

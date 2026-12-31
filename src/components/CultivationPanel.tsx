@@ -3,6 +3,7 @@
  * Vừa nâng bậc (`raise`) thì hạt ngọc bay lên viên châu (`StoneFlight`), số phần trăm chạy và Tư Đồ Nam khen một câu; nhịp ở src/data/breakthrough.ts.
  * Nằm trong `CharacterDialog`, cạnh đường leo núi `RealmRoute`. Luật và giá do `Cultivation.ts` tính rồi gửi qua `cultivation:change`; việc trừ tiền ở `RunFlow.cultivate`.
  */
+import { GUARD } from '../data/characterConfig';
 import { useLayoutEffect, useRef } from 'react';
 import { BREAKTHROUGH } from '../data/breakthrough';
 import { CULTIVATION, type CultivationPhase } from '../data/cultivation';
@@ -59,7 +60,7 @@ function CountedChange({ value, isCounting }: { value: number; isCounting: boole
 export function CultivationPanel({ strings, state, shown, raise, onRaise, hasPearl, onNextRealm }: CultivationPanelProps) {
   const pearl = useRef<HTMLSpanElement>(null);
   const purse = useRef<HTMLSpanElement>(null);
-  const { step, layer, phase, bonus, next, stones, steps } = state;
+  const { step, layer, phase, bonus, spirit, next, stones, steps } = state;
   const nameOf = (at: number, kind: CultivationPhase): string =>
     strings.realmStep.replace('{layer}', String(at)).replace('{phase}', strings.cultivationPhases[kind]);
 
@@ -105,7 +106,7 @@ export function CultivationPanel({ strings, state, shown, raise, onRaise, hasPea
         {/* `key` đổi theo bậc nên tên cảnh giới nảy lên mỗi lần nâng. */}
         <h2 key={step} aria-live="polite">{strings.realm}<small>{nameOf(layer, phase)}</small></h2>
         <div>
-          <dl className="stage-facts"><div><dt>{strings.cultivationBonus}</dt><dd data-tone="gain"><CountedChange value={bonus} isCounting={raise !== null} /></dd></div></dl>
+          <dl className="stage-facts"><div><dt>{strings.cultivationBonus}</dt><dd data-tone="gain"><CountedChange value={bonus} isCounting={raise !== null} /></dd></div><div><dt>{strings.maxSpirit}</dt><dd data-tone="gain">{GUARD.max + spirit}</dd></div></dl>
           <div className="realm-bar" aria-hidden="true"><u style={{ transform: `scaleX(${bonus / steps[steps.length - 1].bonus})` }} /></div>
         </div>
         <section>

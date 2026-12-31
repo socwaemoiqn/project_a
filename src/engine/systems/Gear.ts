@@ -24,6 +24,16 @@ function rollGrade(tier: StageTier, roll: number): number {
   return 0;
 }
 
+/** Số món rơi: `chances[i]` là khả năng ra `i + 1` món. */
+export function rollDropCount(chances: readonly number[], roll: number): number {
+  let left = roll;
+  for (let i = 0; i < chances.length; i++) {
+    left -= chances[i];
+    if (left < 0) return i + 1;
+  }
+  return chances.length;
+}
+
 export function createGear(id: GearId, grade: GearGrade, random: () => number, realm: number = SET_REALM[setOf(id)]): GearDrop {
   const [main, ...rest] = slotStats(slotOf(id), realm);
   let total = 0;
