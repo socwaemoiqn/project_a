@@ -18,6 +18,8 @@ export interface CultivationState {
   phase: CultivationPhase;
   /** Phần sát thương và máu tối đa đang được cộng, ví dụ 0.2 là 20%. */
   bonus: number;
+  /** Điểm linh lực tối đa đang được cộng. */
+  spirit: number;
   /** Lần nâng kế tiếp. Null khi đã tới tầng cuối Hậu kì. */
   next: { layer: number; phase: CultivationPhase; gain: number; cost: number } | null;
 }
@@ -25,12 +27,14 @@ export interface CultivationState {
 const layerOf = (step: number): number => Math.floor(step / PHASES) + 1;
 const phaseOf = (step: number): CultivationPhase => CULTIVATION_PHASES[step % PHASES];
 
-/** Phần được cộng khi vừa lên tới bậc này. */
-function gainAt(step: number): number {
-  const { gain, milestoneEvery } = CULTIVATION;
-  if (step % PHASES !== 0) return gain.phase;
-  return layerOf(step) % milestoneEvery === 0 ? gain.milestone : gain.layer;
+/** Loại của lần nâng lên bậc này: sang kì kế, sang tầng mới, hay sang tầng mốc. */
+function raiseAt(step: number): keyof typeof CULTIVATION.gain {
+  if (step % PHASES !== 0) return 'phase';
+  return layerOf(step) % CULTIVATION.milestoneEvery === 0 ? 'milestone' : 'layer';
 }
+
+/** Phần được cộng khi vừa lên tới bậc này. */
+const gainAt = (step: number): number => CULTIVATION.gain[raiseAt(step)];
 
 /** Giá để đi từ bậc này lên bậc kế. */
 function costFrom(step: number): number {
@@ -41,10 +45,14 @@ function costFrom(step: number): number {
 
 export function describeCultivation(step: number): CultivationState {
   let bonus = 0;
-  for (let i = 1; i <= step; i++) bonus += gainAt(i);
+  let spirit = 0;
+  for (let i = 1; i <= step; i++) {
+    bonus += gainAt(i);
+    spirit += CULTIVATION.spirit[raiseAt(i)];
+  }
   const target = step + 1;
   return {
-    step, layer: layerOf(step), phase: phaseOf(step), bonus,
+    step, layer: layerOf(step), phase: phaseOf(step), bonus, spirit,
     next: step < LAST_STEP ? { layer: layerOf(target), phase: phaseOf(target), gain: gainAt(target), cost: costFrom(step) } : null,
   };
 }

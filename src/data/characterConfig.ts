@@ -57,6 +57,7 @@ export const HP_REGEN = 0.2;
 
 /** Linh lực, dùng cho trận hộ thân và lướt né, chung cho mọi nhân vật. Đỡ đến cạn thì trận vỡ và không đỡ được một lúc. */
 export const GUARD = {
+  /** Linh lực tối đa lúc chưa tu luyện. `regen` và `recoverAt` tính trên mức này rồi co giãn theo linh lực tối đa đang có; các giá là điểm cố định. */
   max: 100,
   /** Tiêu hao mỗi giây khi giữ đỡ, và mỗi lần đỡ trúng đòn: phần cố định cộng với sát thương gốc nhân hệ số. */
   holdCost: 9,

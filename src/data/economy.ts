@@ -9,6 +9,8 @@ import type { EnemyRank } from './difficulty';
 export const STONES = {
   /** Diệt một con thì được chừng này, theo `rank` của nó. Cộng thẳng, không rơi ra sân. Số nguyên. */
   perKill: { minion: 1, elite: 3, champion: 60, boss: 250 } satisfies Record<EnemyRank, number>,
+  /** Nhân với toàn bộ Linh Thạch kiếm trong trận (quái, sự kiện) ở mọi ải. Không nhân thưởng thắng lần đầu, treo thưởng và thử thách. */
+  gain: 1.2,
   /** Thắng thì nhân cả ván với hệ số này. Thua vẫn giữ nguyên số đã nhặt. */
   victory: 1.25,
 } as const;

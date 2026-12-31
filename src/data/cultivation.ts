@@ -16,6 +16,8 @@ export const CULTIVATION = {
    */
   gain: { phase: 0.01, layer: 0.02, milestone: 0.04 },
   milestoneEvery: 3,
+  /** Linh lực tối đa được cộng thêm mỗi lần nâng, cùng nhịp với `gain`. Tổng cả cảnh giới là 40 trên gốc `GUARD.max`. */
+  spirit: { phase: 1, layer: 2, milestone: 4 },
   /**
    * Mốc đổi cách chơi, mở ngay khi lên tới tầng đó (Sơ kì). `value` là số lượt đổi thẻ thêm (`reroll`), số thẻ được chọn lúc
    * vào trận (`startCard`), hoặc phần cộng vào tầm hút Linh Khí (`magnet`). Mở mốc nào thì game hiện bảng báo một lần.

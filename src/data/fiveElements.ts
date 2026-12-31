@@ -34,16 +34,16 @@ export const FIVE_SEAL = { dim: 0.28, lit: 0.95, fade: 0.9, ring: 0.14, line: 0.
 export const FIVE_FORMATION = {
   /** Trận đầu tiên sau lúc kích hoạt chừng này giây. */
   firstDelay: 1.2,
-  /** Giữa hai lần bày trận, giây. */
-  interval: 8,
+  /** Giữa hai lần bày trận, giây, theo cấp của trận (`fiveRank`) từ 1 tới tối thượng. */
+  intervals: [6, 5, 4, 3, 2, 2],
   /** Hai cánh liền nhau nổ cách nhau chừng này giây. */
   petalGap: 0.18,
   /** Từ chỗ nhân vật đứng tới tâm mỗi cánh, và bán kính mỗi cánh, đơn vị world. */
-  distance: 2.8,
-  radius: 2.5,
+  distance: 3.64,
+  radius: 3.25,
   /** Sát thương mỗi cánh: `damage` cộng `perLevel` cho mỗi cấp kỹ năng thường đang có. */
-  damage: 14,
-  perLevel: 2,
+  damage: 16.8,
+  perLevel: 2.4,
   knockback: 3,
 } as const;
 
@@ -54,6 +54,25 @@ export const FIVE_FIST_REACH = 1.5;
 export function missingElements(skills: readonly SkillId[]): PhaseElement[] {
   return FIVE_ELEMENTS.filter((element) => !skills.some((id) => ELEMENT_OF[id] === element));
 }
+
+/** Cấp của trận: hệ thấp nhất trong năm hệ, mỗi hệ tính kỹ năng cao cấp nhất. 0 là chưa đủ năm hệ. Gọi theo frame nên không tạo mảng. */
+export function fiveRank(levels: Readonly<Record<SkillId, number>>): number {
+  let rank = Infinity;
+  for (const element of FIVE_ELEMENTS) {
+    let best = 0;
+    for (const id of SKILL_IDS) {
+      if (ELEMENT_OF[id] === element && levels[id] > best) best = levels[id];
+    }
+    if (best < rank) rank = best;
+  }
+  return rank;
+}
+
+/** Giây giữa hai lần bày trận ở cấp này. */
+export const fiveInterval = (rank: number): number => {
+  const { intervals } = FIVE_FORMATION;
+  return intervals[Math.min(intervals.length, Math.max(1, rank)) - 1];
+};
 
 /** Kỹ năng đang học, từ bảng cấp. */
 export const learnedSkills = (levels: Readonly<Record<SkillId, number>>): SkillId[] => SKILL_IDS.filter((id) => levels[id] > 0);

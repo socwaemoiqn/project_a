@@ -4,11 +4,33 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
-## 0.195.0 - 2026-12-31 23:00 - Thôn cháy và trận trụ đủ giờ
+## 0.197.0 - 2026-12-31 23:30 - Thôn cháy và trận trụ đủ giờ
 
 - [Tính năng] Ải 7 và 8 Chương 2 đánh ngay trong thôn của Chương 1: ải 7 đang cháy, ải 8 còn tro và trời đỏ.
 - [Tính năng] Ải 7 kết bằng Hồn Nô Đầu Đàn, phóng xích làm chậm và gọi hồn rơi.
 - [Tính năng] Đằng Hoá Nguyên ở ải 8 không hạ được: trụ đủ 2 phút là thắng, càng về sau lão càng dữ. Đòn riêng của lão sẽ làm ở đợt sau.
+
+## 0.196.1 - 2026-12-31 22:25 - Icon Ngũ Hành Đại Trận không còn bị che
+
+- [Sửa lỗi] Trong trận, hoa văn cạnh số cấp không còn đè lên icon Ngũ Hành Đại Trận.
+
+## 0.196.0 - 2026-12-31 22:16 - Linh lực tăng theo tu luyện
+
+- [Tính năng] Linh lực tối đa gốc 100, tăng theo tu luyện: Ngưng Khí tầng 9 là 140, tu trọn Trúc Cơ là 185. Lướt và đỡ tốn lượng điểm như cũ nên tu càng cao càng dùng được nhiều lần.
+- [Giao diện] Cầu linh lực hiện số điểm, giá lướt và đỡ ghi theo phần trăm, trang Tu luyện hiện linh lực tối đa.
+
+## 0.195.1 - 2026-12-31 22:10 - Cửu Thiên Giáng Long khoá làn sớm hơn
+
+- [Cân bằng] Làn đỏ của Cửu Thiên Giáng Long đuổi theo người chơi ngắn hơn và khoá sớm hơn, nên có thêm thời gian né.
+
+## 0.195.0 - 2026-12-31 21:52 - Ngũ Hành Đại Trận mới và cân bằng phần thưởng
+
+- [Tính năng] Ngũ Hành Đại Trận hồi nhanh dần theo hệ thấp nhất: cấp 1 đến 5 là 6, 5, 4, 3, 2 giây, tối thượng 2 giây.
+- [Cân bằng] Trận rộng thêm 30% và gây thêm 20% sát thương.
+- [Cân bằng] Linh Thạch kiếm trong trận tăng 20% ở mọi ải.
+- [Cân bằng] Tinh anh giữa trận rơi trang bị với tỉ lệ 50%, tinh anh cuối rơi 1 đến 2 món, boss rơi 1 đến 3 món.
+- [Cân bằng] Máu và sát thương quái ở bậc Khó là ×1,3 (trước ×1,5), bậc Hiểm ×1,6 (trước ×2).
+- [Giao diện] Bảng chọn kỹ năng có icon Ngũ Hành Đại Trận và nút "!" xem thông tin. Trong trận, icon kèm hồi chiêu nằm bên trái số cấp.
 
 ## 0.194.2 - 2026-12-31 22:15 - Hình mới cho quái con Chương 2
 

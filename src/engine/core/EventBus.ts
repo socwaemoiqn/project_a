@@ -324,6 +324,11 @@ export interface EngineEvents {
     dashCooldownRatio: number;
     /** Linh lực một cú lướt ngắn cần lúc này (thẻ Cơ Duyên đổi được). */
     dashCost: number;
+    /** Linh lực tối đa, để HUD đổi phần trăm của `guard` ra điểm và ghi giá theo phần trăm. */
+    guardMax: number;
+    /** Hồi chiêu của Ngũ Hành Đại Trận: giây còn lại và phần còn lại, 0 khi chưa kích hoạt. */
+    fiveCooldown: number;
+    fiveCooldownRatio: number;
     /** Phần hồi chiêu còn lại của từng kỹ năng thường, 0..1. Engine dùng lại cùng một object, nên đọc ngay chứ đừng giữ. */
     skillCooldowns: Readonly<Record<SkillId, number>>;
     /** Linh lực của trận hộ thân, 0..1. */

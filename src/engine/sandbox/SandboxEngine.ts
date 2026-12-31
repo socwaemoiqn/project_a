@@ -1475,8 +1475,11 @@ export class SandboxEngine {
       dashCooldown: this.player.dashCooldown,
       dashCooldownRatio: this.player.dashCooldown / (DASH.cooldown * (1 - this.player.body.dashCooldown)),
       dashCost: this.player.dashCost,
+      fiveCooldown: this.fiveElements.cooldown,
+      fiveCooldownRatio: this.fiveElements.cooldownRatio,
       skillCooldowns: this.skillCooldowns,
       guard: this.player.guardRatio,
+      guardMax: this.player.maxSpirit,
       isGuardBroken: this.player.isGuardBroken,
     });
     this.bus.emit('indicators', this.offscreen.update(this.enemies, this.chests.active, this.player.position, this.view.camera, this.view.fog.far, this.encounters.target));

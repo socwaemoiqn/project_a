@@ -49,6 +49,8 @@ export const FOUNDATION: Readonly<Record<FoundationGrade, {
 export const FOUNDATION_TRAINING = {
   perPhase: 3,
   steps: 9,
+  /** Linh lực tối đa được cộng thêm mỗi bậc (điểm, không phải phần trăm). */
+  spirit: 5,
   bonus: { damage: 0.1, maxHp: 0.12, critChance: 0.01, critDamage: 0.03, finalAmp: 0.01, finalReduce: 0.01, accuracy: 0.02, dodge: 0.005, spirit: 0.02 },
   cost: { base: 12_000, linear: 3000, phaseScale: 1.5 },
 } as const;

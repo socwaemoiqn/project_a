@@ -6370,6 +6370,75 @@ dialog.dialog[data-full] {
   pointer-events: auto;
 }
 
+/* Đứng trước hoa văn mây trong DOM nên phải tự nổi lên trên, không thì bị nó vẽ đè. */
+.five-slot {
+  position: absolute;
+  z-index: 1;
+  top: -12px;
+  right: calc(50% + 34px);
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  color: var(--gilt);
+  background: var(--pill);
+  border: 1px solid var(--gilt);
+  border-radius: 50%;
+  pointer-events: auto;
+}
+
+.battle-level .five-slot svg {
+  width: 100%;
+  height: 100%;
+  transform: none;
+  filter: none;
+}
+
+.five-slot[data-cooling='true'] .slot-sweep {
+  visibility: visible;
+}
+
+.five-seconds {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 0 4px #000, 0 1px 2px #000;
+}
+
+.five-elements .five-seal-icon {
+  width: 24px;
+  height: 24px;
+  color: var(--gilt);
+}
+
+.five-help {
+  width: 22px;
+  height: 22px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  font-weight: 700;
+  line-height: 20px;
+  color: var(--accent);
+  background: var(--pill);
+  border: 1px solid var(--gilt);
+  border-radius: 50%;
+  cursor: help;
+}
+
+.five-help > .hint {
+  left: 0;
+  max-width: 100%;
+  width: 420px;
+  text-align: left;
+  font-weight: 400;
+  line-height: 1.4;
+  white-space: normal;
+}
+
 .battle-level .pearl-seal svg {
   width: 34px;
   height: 34px;
@@ -9051,6 +9120,7 @@ li.battle-slot:not([data-skill]) {
 .five-elements .element-mark { position: static; width: 28px; height: 28px; background: color-mix(in srgb, var(--element) 24%, #06181a); border-width: 2px; box-shadow: 0 0 8px color-mix(in srgb, var(--element) 60%, transparent); }
 .five-elements .element-mark svg { width: 16px; height: 16px; fill: var(--element); }
 .five-elements [data-missing] .element-mark { opacity: 0.45; background: #06181a; border-style: dashed; box-shadow: none; }
+.five-elements { position: relative; }
 .five-elements small { margin-left: 6px; }
 .five-elements small { opacity: 0.8; }
 .five-elements[data-full] small { color: #ffe2a8; opacity: 1; }

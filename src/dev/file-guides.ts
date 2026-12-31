@@ -479,7 +479,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/data/economy.ts': {
     summary: 'Tiền Linh Thạch: mỗi hạng quái cho bao nhiêu, thắng được thưởng thêm bao nhiêu.',
-    tweaks: ['Tiền theo hạng quái: STONES.perKill.', 'Thưởng khi thắng: STONES.victory.', 'Đổi xong thì chạy máy chơi thử của skill balance-game, dòng stones là số nhặt được mỗi ván.'],
+    tweaks: ['Tiền theo hạng quái: STONES.perKill.', 'Thưởng khi thắng: STONES.victory.', 'Nhiều hay ít tiền ở mọi ải: STONES.gain.', 'Đổi xong thì chạy máy chơi thử của skill balance-game, dòng stones là số nhặt được mỗi ván.'],
     related: ['src/data/cultivation.ts', 'src/engine/sandbox/RunFlow.ts', 'src/engine/core/deal.ts'],
   },
   'src/data/cultivation.ts': {

@@ -136,6 +136,7 @@ export interface Strings {
   realmStep: string;
   cultivationPhases: Record<CultivationPhase, string>;
   cultivationBonus: string;
+  maxSpirit: string;
   cultivate: string;
   /** `{count}` là số Linh Thạch còn thiếu. */
   stonesMissing: string;
@@ -358,6 +359,8 @@ export interface Strings {
   fiveMissing: string;
   fiveReady: string;
   fiveComplete: string;
+  /** Mô tả trận cho nút "!" và ô trên HUD. `{radius}`, `{damage}`, `{perLevel}`, `{steps}`, `{last}` là số trong `FIVE_FORMATION`. */
+  fiveInfo: string;
   sword: string;
   dragon: string;
   /** Tên ngắn của Bát Hoang Lục Hợp, và hai vế hiện lên lúc dịch chuyển và lúc nổ. */
@@ -382,6 +385,9 @@ export interface Strings {
   /** Cẩm nang: skin khác đổi chiêu Q. */
   qSkinsNote: string;
   dashText: string;
+  /** `{cost}`, `{stretch}`, `{hold}`, `{hit}` là phần trăm của linh lực tối đa đang có. */
+  dashCosts: string;
+  guardCosts: string;
   /** Tiêu đề bảng chọn bộ kỹ năng, và lời nhắc ở tab kỹ năng đặc biệt với `{key}` là phím của ô đang chọn. */
   loadout: string;
   loadoutHint: string;
@@ -782,13 +788,14 @@ const vi: Strings = {
       ocean: ['(2) Máu tối đa +12%, giảm thương cuối +6%', '(4) Thủy Thuẫn: cứ 15 giây nhận khiên 15% máu, vỡ thì đẩy lùi và đóng băng'],
     }, noneForSlot: 'Chưa có {slot} nào. Boss và tinh anh sẽ rơi.',
     fuse: 'Ghép {have}/{count} · {cost} Linh Thạch', fuseAsk: 'Ghép ba món này với {cost} Linh Thạch thành một món {grade}? Ba món sẽ mất, dòng chỉ số bốc lại; khác bộ thì bộ bốc ngẫu nhiên.', fuseYes: 'Ghép', fuseNo: 'Thôi',
-    power: 'Lực chiến', advised: 'Sức so với ải', ratings: { easy: 'Dễ', fit: 'Vừa sức', hard: 'Khó' }, yours: 'bạn {power}', drops: 'Trang bị có thể rơi', dropsBoss: 'Boss rơi 1 món, tinh anh {chance}%. Trỏ vào để xem tên các món.', dropsFinale: 'Tinh anh cuối rơi 1 món, tinh anh khác {chance}%. Trỏ vào để xem tên các món.',
+    power: 'Lực chiến', advised: 'Sức so với ải', ratings: { easy: 'Dễ', fit: 'Vừa sức', hard: 'Khó' }, yours: 'bạn {power}', drops: 'Trang bị có thể rơi', dropsBoss: 'Boss rơi 1 đến {max} món, tinh anh {chance}% rơi 1 món. Trỏ vào để xem tên các món.', dropsFinale: 'Tinh anh cuối rơi 1 đến {max} món, tinh anh khác {chance}% rơi 1 món. Trỏ vào để xem tên các món.',
   },
   cultivation: 'Tu luyện',
   realm: 'Ngưng Khí',
   realmStep: 'Tầng {layer} · {phase}',
   cultivationPhases: { early: 'Sơ kì', middle: 'Trung kì', late: 'Hậu kì' },
   cultivationBonus: 'Sát thương và máu tối đa',
+  maxSpirit: 'Linh lực tối đa',
   cultivate: 'Tu luyện',
   stonesMissing: 'Còn thiếu {count} Linh Thạch',
   cultivationDone: 'Ngưng Khí đã viên mãn',
@@ -891,7 +898,7 @@ const vi: Strings = {
     normalEffects: 'Độ khó gốc của ải.', effects: 'Máu, sát thương quái ×{power} · tốc chạy +{speed}% · Linh Thạch ×{stones} · tinh anh +{champions} · XP +{xp}% · trần cấp +{levels}', decimal: ',',
     locked: { normal: '', hard: 'Thắng ải ở bậc Thường để mở', perilous: 'Thắng ải ở bậc Khó để mở' },
     recordsNote: 'Kỷ lục và thưởng thắng lần đầu chỉ tính ở bậc Thường.', opened: 'Đã mở bậc {tier} của ải này',
-    wiki: 'Mỗi ải có ba bậc: Thường, Khó (quái máu và sát thương ×1,5, chạy nhanh hơn 5%, Linh Thạch ×1,25, thêm 1 tinh anh, XP +15%, trần cấp +3) và Hiểm (×2, chạy nhanh hơn 10%, Linh Thạch ×1,5, thêm 2 tinh anh, XP +30%, trần cấp +5). Thắng Thường thì mở Khó của ải đó, thắng Khó thì mở Hiểm. Riêng các ải 5 phút thì Khó đánh 6 phút (trần cấp 18), Hiểm đánh 7 phút (trần cấp 21). Mỗi bậc có ba sao riêng. Cốt truyện chỉ cần bậc Thường.',
+    wiki: 'Mỗi ải có ba bậc: Thường, Khó (quái máu và sát thương ×1,3, chạy nhanh hơn 5%, Linh Thạch ×1,25, thêm 1 tinh anh, XP +15%, trần cấp +3) và Hiểm (×1,6, chạy nhanh hơn 10%, Linh Thạch ×1,5, thêm 2 tinh anh, XP +30%, trần cấp +5). Thắng Thường thì mở Khó của ải đó, thắng Khó thì mở Hiểm. Riêng các ải 5 phút thì Khó đánh 6 phút (trần cấp 18), Hiểm đánh 7 phút (trần cấp 21). Mỗi bậc có ba sao riêng. Cốt truyện chỉ cần bậc Thường.',
   },
   loot: 'Chiến lợi phẩm', achievements: 'Thành tựu & Mở khóa', stonesHow: 'Dùng để tu luyện và mua đồ ở Thương Các.',
   pearl: {
@@ -1069,6 +1076,7 @@ const vi: Strings = {
   fiveMissing: 'Còn thiếu:',
   fiveReady: 'Đủ năm hệ: trận tự bày, chiêu Q thành Ngũ Hành Quyền',
   fiveComplete: 'Đủ Ngũ Hành!',
+  fiveInfo: 'Đủ Kim, Mộc, Thủy, Hỏa, Thổ thì trận tự tung: năm cánh nổ lần lượt quanh bạn, mỗi cánh bán kính {radius}, gây {damage} sát thương, thêm {perLevel} mỗi cấp kỹ năng thường. Hồi chiêu theo hệ thấp nhất: cấp 1 đến 5 là {steps} giây, tối thượng {last} giây.',
   sword: 'Nhất Kiếm Trảm',
   dragon: 'Giáng Long Chưởng',
   bagua: 'Bát Hoang Lục Hợp',
@@ -1097,7 +1105,9 @@ const vi: Strings = {
   honPhienText: 'Cắm hồn phiên tại chỗ nhắm, lôi và hoả đánh luân phiên quanh phiên trong 3 giây. Máu càng thấp đánh càng đau, tối đa thêm {bonus} khi còn {hp} máu. Đủ ngũ hành thành Ngũ Hành Phiên: năm phiên năm hệ vây một vùng rồi nổ lần lượt.',
   huyenBangKiemText: 'Phóng ba đợt kiếm băng hình quạt về hướng nhắm, hệ Thủy làm chậm yêu ma. Máu càng thấp đánh càng đau, tối đa thêm {bonus} khi còn {hp} máu. Đủ ngũ hành thành Ngũ Hành Kiếm: năm đợt kiếm năm hệ.',
   qSkinsNote: 'Đây là chiêu Q của Phàm Nhân. Skin khác có chiêu Q riêng, xem ở trang Skin.',
-  dashText: 'Lướt nhanh theo hướng đang đi, bất tử trong lúc lướt. Giữ phím để lướt xa hơn. Tốn linh lực.',
+  dashText: 'Lướt nhanh theo hướng đang đi, bất tử trong lúc lướt. Giữ phím để lướt xa hơn.',
+  dashCosts: 'Tốn {cost}% linh lực, giữ lướt hết đà tốn thêm {stretch}%.',
+  guardCosts: 'Giữ đỡ tốn {hold}% linh lực mỗi giây. Đỡ trúng một đòn tốn {hit}%, đòn càng nặng tốn càng nhiều.',
   loadout: 'Bộ kỹ năng',
   loadoutHint: 'Chọn chiêu cho phím {key}',
   lastSkill: 'Cần ít nhất một kỹ năng',
@@ -1298,7 +1308,7 @@ const vi: Strings = {
     },
     effects: {
       maxHp: 'Máu tối đa +{value}%', spirit: 'Hồi linh lực +{value}%', dashCost: 'Lướt né tốn ít linh lực hơn {value}%',
-      dashCooldown: 'Lướt né hồi nhanh hơn {value}%', guardDrain: 'Trận hộ thân tốn ít linh lực hơn {value}%', parryRefund: 'Đỡ hoàn hảo trả lại {value} linh lực', knockback: 'Bị đẩy lùi ít hơn {value}%',
+      dashCooldown: 'Lướt né hồi nhanh hơn {value}%', guardDrain: 'Trận hộ thân tốn ít linh lực hơn {value}%', parryRefund: 'Đỡ hoàn hảo trả lại {value} điểm linh lực', knockback: 'Bị đẩy lùi ít hơn {value}%',
     },
   },
   infoToggle: 'Hiện mô tả kỹ năng',
@@ -1323,7 +1333,7 @@ const vi: Strings = {
   boonPair: 'Cặp mạnh với {name}',
   boonRecord: 'Cơ Duyên {points} điểm',
   boons: {
-    khinh_than: { name: 'Khinh Thân', text: 'Lướt ngắn chỉ tốn 20 linh lực thay vì 35.' },
+    khinh_than: { name: 'Khinh Thân', text: 'Lướt ngắn tốn ít linh lực hơn 43%.' },
     thua_thang: { name: 'Thừa Thắng', text: 'Lướt xong, mọi sát thương tăng 25% trong 1,5 giây.' },
     co_thu: { name: 'Cố Thủ', text: 'Máu dưới 40% thì nhận ít hơn 25% sát thương.' },
     duong_khi: { name: 'Dưỡng Khí', text: '5 giây không trúng đòn thì hồi 1% máu mỗi giây, tới khi trúng đòn.' },
@@ -1579,13 +1589,14 @@ const en: Strings = {
       ocean: ['(2) Max HP +12%, final damage reduction +6%', '(4) Water Ward: every 15s gain a 15% HP shield; breaking it knocks back and freezes'],
     }, noneForSlot: 'No {slot} yet. Bosses and champions drop them.',
     fuse: 'Fuse {have}/{count} · {cost} Spirit Stones', fuseAsk: 'Fuse these three with {cost} Spirit Stones into one {grade} item? All three are consumed and the lines are rerolled; with mixed sets the set is random.', fuseYes: 'Fuse', fuseNo: 'Cancel',
-    power: 'Power', advised: 'Your strength here', ratings: { easy: 'Easy', fit: 'Fair', hard: 'Tough' }, yours: 'you {power}', drops: 'Possible equipment', dropsBoss: 'The boss drops 1 item, champions {chance}%. Hover to see the items.', dropsFinale: 'The final champion drops 1 item, others {chance}%. Hover to see the items.',
+    power: 'Power', advised: 'Your strength here', ratings: { easy: 'Easy', fit: 'Fair', hard: 'Tough' }, yours: 'you {power}', drops: 'Possible equipment', dropsBoss: 'The boss drops 1 to {max} items, champions 1 item at {chance}%. Hover to see the items.', dropsFinale: 'The final champion drops 1 to {max} items, others 1 item at {chance}%. Hover to see the items.',
   },
   cultivation: 'Cultivation',
   realm: 'Qi Condensation',
   realmStep: 'Layer {layer} · {phase}',
   cultivationPhases: { early: 'Early', middle: 'Middle', late: 'Late' },
   cultivationBonus: 'Damage and max HP',
+  maxSpirit: 'Max spirit',
   cultivate: 'Cultivate',
   stonesMissing: '{count} more Spirit Stones needed',
   cultivationDone: 'Qi Condensation is complete',
@@ -1688,7 +1699,7 @@ const en: Strings = {
     normalEffects: 'The stage as designed.', effects: 'Demon HP, damage ×{power} · speed +{speed}% · Spirit Stones ×{stones} · champions +{champions} · XP +{xp}% · level cap +{levels}', decimal: '.',
     locked: { normal: '', hard: 'Win the stage on Normal to open', perilous: 'Win the stage on Hard to open' },
     recordsNote: 'Records and first-win rewards count on Normal only.', opened: '{tier} is now open for this stage',
-    wiki: 'Every stage has three tiers: Normal, Hard (demon HP and damage ×1.5, 5% faster, Spirit Stones ×1.25, 1 extra champion, +15% XP, level cap +3) and Perilous (×2, 10% faster, Spirit Stones ×1.5, 2 extra champions, +30% XP, level cap +5). Winning Normal opens Hard for that stage, winning Hard opens Perilous. The 5-minute stages last 6 minutes on Hard (level cap 18) and 7 minutes on Perilous (level cap 21). Each tier has its own three stars. The story only needs Normal.',
+    wiki: 'Every stage has three tiers: Normal, Hard (demon HP and damage ×1.3, 5% faster, Spirit Stones ×1.25, 1 extra champion, +15% XP, level cap +3) and Perilous (×1.6, 10% faster, Spirit Stones ×1.5, 2 extra champions, +30% XP, level cap +5). Winning Normal opens Hard for that stage, winning Hard opens Perilous. The 5-minute stages last 6 minutes on Hard (level cap 18) and 7 minutes on Perilous (level cap 21). Each tier has its own three stars. The story only needs Normal.',
   },
   loot: 'Loot', achievements: 'Achievements & Unlocks', stonesHow: 'Used to cultivate and to buy goods at the shop.',
   pearl: {
@@ -1863,6 +1874,7 @@ const en: Strings = {
   nguHanh: 'Five Elements Formation',
   nguHanhQuyen: 'Five Elements Fist',
   honPhien: 'Soul Banner', nguHanhPhien: 'Five Elements Banner', huyenBangKiem: 'Frost Sword', nguHanhKiem: 'Five Elements Sword',
+  fiveInfo: 'With Metal, Wood, Water, Fire and Earth the formation casts itself: five petals burst around you, each with radius {radius}, dealing {damage} damage plus {perLevel} per normal skill level. Cooldown follows your weakest element: levels 1 to 5 give {steps} s, ultimate {last} s.',
   fiveMissing: 'Missing:',
   fiveReady: 'All five elements: the formation casts itself and Q becomes the Five Elements Fist',
   fiveComplete: 'Five Elements complete!',
@@ -1894,7 +1906,9 @@ const en: Strings = {
   honPhienText: 'Plant a soul banner where you aim; thunder and fire strike around it in turn for 3 seconds. The lower your HP, the harder it hits, up to {bonus} more at {hp} HP. With all five elements it becomes the Five Elements Banner: five banners ring an area and burst one after another.',
   huyenBangKiemText: 'Loose three fanned waves of ice swords where you aim; their water element slows demons. The lower your HP, the harder it hits, up to {bonus} more at {hp} HP. With all five elements it becomes the Five Elements Sword: five waves, one per element.',
   qSkinsNote: 'This is the Mortal skin Q skill. Other skins have their own, see the Skins page.',
-  dashText: 'Dash along your movement, untouchable while dashing. Hold the key to go farther. Costs spirit.',
+  dashText: 'Dash along your movement, untouchable while dashing. Hold the key to go farther.',
+  dashCosts: 'Costs {cost}% of your spirit, plus {stretch}% for a full long dash.',
+  guardCosts: 'Holding guard costs {hold}% of your spirit per second. A blocked hit costs {hit}%, more for heavier hits.',
   loadout: 'Skill set',
   loadoutHint: 'Choose a skill for key {key}',
   lastSkill: 'Keep at least one skill',
@@ -2095,7 +2109,7 @@ const en: Strings = {
     },
     effects: {
       maxHp: 'Max HP +{value}%', spirit: 'Spirit recovery +{value}%', dashCost: 'Dashing costs {value}% less spirit',
-      dashCooldown: 'Dash recharges {value}% faster', guardDrain: 'Guarding costs {value}% less spirit', parryRefund: 'A perfect guard returns {value} spirit', knockback: 'Knocked back {value}% less',
+      dashCooldown: 'Dash recharges {value}% faster', guardDrain: 'Guarding costs {value}% less spirit', parryRefund: 'A perfect guard returns {value} spirit points', knockback: 'Knocked back {value}% less',
     },
   },
   infoToggle: 'Show skill descriptions',
@@ -2120,7 +2134,7 @@ const en: Strings = {
   boonPair: 'Strong pair with {name}',
   boonRecord: 'Augment points: {points}',
   boons: {
-    khinh_than: { name: 'Light Body', text: 'A short dash costs 20 spirit instead of 35.' },
+    khinh_than: { name: 'Light Body', text: 'A short dash costs 43% less spirit.' },
     thua_thang: { name: 'Momentum', text: 'After a dash, all damage is 25% higher for 1.5 seconds.' },
     co_thu: { name: 'Last Stand', text: 'Below 40% HP you take 25% less damage.' },
     duong_khi: { name: 'Nurtured Qi', text: 'After 5 seconds unhit, recover 1% HP per second until hit.' },

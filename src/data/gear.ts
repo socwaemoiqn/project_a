@@ -104,10 +104,11 @@ export const GEAR_PRICE: Readonly<Record<GearGrade, number>> = { common: 60, spi
 export const GEAR_DROP = {
   /** Tỉ lệ phần trăm ra Phàm, Linh, Địa, Thiên theo bậc của ải. */
   odds: { normal: [70, 25, 5, 0], hard: [50, 35, 13, 2], perilous: [30, 40, 24, 6] } satisfies Record<StageTier, readonly number[]>,
-  /** Tinh anh giữa trận. Boss và tinh anh cuối thì chắc chắn rơi. */
-  championChance: 0.1,
-  /** Ải rơi trang bị Trúc Cơ (`gearRealm: 2`): tỉ lệ rơi từ tinh anh, và số món boss hoặc tinh anh cuối rơi. */
-  realmTwo: { championChance: 0.3, bossDrops: 2 },
+  /** Tinh anh giữa trận rơi một món với tỉ lệ này. Boss và tinh anh cuối thì chắc chắn rơi. */
+  championChance: 0.5,
+  /** Khả năng ra 1, 2, 3 món khi hạ tinh anh cuối và boss. Mỗi danh sách cộng lại bằng 1. */
+  finaleCounts: [0.5, 0.5],
+  bossCounts: [0.5, 0.35, 0.15],
   /** Sau chừng này boss Khó hoặc Hiểm liên tiếp không ra Địa trở lên thì món kế ít nhất là Địa. */
   pityAfter: 20,
 } as const;

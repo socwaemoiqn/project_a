@@ -3,7 +3,7 @@
  * Cũng lo vòng năm màu dưới chân trong lúc đang kích hoạt. Số liệu ở fiveElements.ts, sát thương đi qua `CombatSystem.blast` với nguồn `nguHanh`.
  */
 import * as THREE from 'three';
-import { FIVE_BLASTS, FIVE_ELEMENT_COLORS, FIVE_ELEMENTS, FIVE_FORMATION, hasFiveElements, type PhaseElement } from '../../data/fiveElements';
+import { FIVE_BLASTS, FIVE_ELEMENT_COLORS, FIVE_ELEMENTS, FIVE_FORMATION, fiveInterval, fiveRank, hasFiveElements, type PhaseElement } from '../../data/fiveElements';
 import { ELEMENT_OF } from '../../data/elements';
 import { FIVE_ELEMENTS_RING } from '../../data/footRings';
 import { SKILL_IDS, type SkillId } from '../../data/skills';
@@ -37,6 +37,8 @@ export class FiveElementsSystem implements GameSystem {
   private isArtRequested = false;
   /** Còn chừng này giây tới trận kế. */
   private wait = 0;
+  /** Độ dài quãng chờ đang chạy, cho vòng hồi trên HUD. */
+  private span: number = FIVE_FORMATION.firstDelay;
   /** Cánh kế tiếp của trận đang nổ. Bằng số cánh là không có trận nào. */
   private petal: number = FIVE_ELEMENTS.length;
   private petalWait = 0;
@@ -51,6 +53,15 @@ export class FiveElementsSystem implements GameSystem {
 
   get isActive(): boolean {
     return hasFiveElements(this.context.levels);
+  }
+
+  /** Giây còn lại tới trận kế, 0 khi chưa kích hoạt. */
+  get cooldown(): number {
+    return this.active ? Math.max(0, this.wait) : 0;
+  }
+
+  get cooldownRatio(): number {
+    return Math.min(1, this.cooldown / this.span);
   }
 
   update(dt: number, { canFight }: FrameContext): void {
@@ -70,12 +81,13 @@ export class FiveElementsSystem implements GameSystem {
     }
     if (!this.active) {
       this.active = true;
-      this.wait = FIVE_FORMATION.firstDelay;
+      this.wait = this.span = FIVE_FORMATION.firstDelay;
       onActivate();
     }
     this.wait -= dt;
     if (this.wait <= 0) {
-      this.wait += FIVE_FORMATION.interval;
+      this.span = fiveInterval(fiveRank(this.context.levels));
+      this.wait += this.span;
       this.petal = 0;
       this.petalWait = 0;
       this.originX = position.x;

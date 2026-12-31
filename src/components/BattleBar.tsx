@@ -2,10 +2,10 @@
  * @file HUD ở giữa mép dưới: cầu máu, cầu linh lực, cấp độ, thanh XP, ô kỹ năng đặc biệt, ô kỹ năng thường và ô thẻ chờ (phím F, hoặc chữ thập lên trên tay cầm).
  * Chỉ hiện trên máy có chuột; cảm ứng dùng `ActionPad` và `ProgressHUD`. Phím chiêu đổi ở `InputManager` thì sửa cả `listSlots`.
  * Ô Q ghi phần sát thương cộng thêm của Bất Khuất Quyền theo máu đã mất. Ô E và R hiện hai chiêu người chơi mang theo, lấy từ `loadout:change`. Ô kỹ năng thường có dấu hệ ở góc trên. Rê chuột vào ô thì hiện mô tả bằng `SkillInfo`, nếu bật trong Cài đặt.
- * Cạnh cấp có dấu Thiên Nghịch Châu: sáng là còn, xám là đã dùng. Đã đổi sức mạnh ở Tế đàn thì có nhãn tím trên cầu máu.
+ * Bên trái cấp là icon Ngũ Hành Đại Trận kèm vòng hồi chiêu khi đã đủ năm hệ. Bên phải có dấu Thiên Nghịch Châu: sáng là còn, xám là đã dùng. Đã đổi sức mạnh ở Tế đàn thì có nhãn tím trên cầu máu.
  */
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type SyntheticEvent } from 'react';
-import { GUARD, LOW_HP_RATIO, type PresetId } from '../data/characterConfig';
+import { DASH, GUARD, LOW_HP_RATIO, type PresetId } from '../data/characterConfig';
 import { ENCOUNTERS } from '../data/encounters';
 import type { Strings } from '../data/locale';
 import {
@@ -13,16 +13,16 @@ import {
 } from '../data/skills';
 import { CARD_BATCH } from '../data/upgrades';
 import { BASE_SKILL_SLOTS } from '../data/unlocks';
-import { hasFiveElements } from '../data/fiveElements';
+import { fiveInterval, fiveRank, hasFiveElements } from '../data/fiveElements';
 import { qTitle } from '../data/skinSkills';
 import { fistBonus, UNYIELDING_FIST } from '../data/unyieldingFist';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { InputManager } from '../engine/core/InputManager';
 import { keepGameFocus } from './GameHUD';
 import { ActionIcon, qIcon } from './actionIcons';
-import { ElementMark, ElementSign } from './ElementBadge';
+import { describeFive, ElementMark, ElementSign, FiveSealIcon } from './ElementBadge';
 import { PearlOrb } from './PearlOrb';
-import { ActionInfo, InfoBody, SkillInfo, type BarAction } from './SkillInfo';
+import { ActionInfo, describeGuard, InfoBody, SkillInfo, type BarAction } from './SkillInfo';
 import { UpgradeIcon } from './upgradeIcons';
 import { useSettings } from './useSettings';
 
@@ -34,7 +34,7 @@ interface BattleBarProps {
 
 /** Ô đang được rê chuột vào hoặc focus. `x` là giữa ô, tính bằng phần trăm bề ngang của cả cụm để không phụ thuộc cỡ HUD. */
 type Hovered = { x: number } & HoverTarget;
-type HoverTarget = { kind: 'action'; id: BarAction } | { kind: 'skill'; id: SkillId } | { kind: 'cards' };
+type HoverTarget = { kind: 'action'; id: BarAction } | { kind: 'skill'; id: SkillId } | { kind: 'cards' } | { kind: 'five' };
 
 interface ActionSlot {
   action: BarAction;
@@ -76,6 +76,9 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
   const [{ loadout, slotLevels, slots: skillSlotCount }, setKit] = useState<Pick<EngineEvents['loadout:change'], 'loadout' | 'slotLevels' | 'slots'>>({ loadout: DEFAULT_LOADOUT, slotLevels: SPECIAL_SLOT_LEVELS, slots: BASE_SKILL_SLOTS });
   const { isInfoEnabled } = useSettings(bus);
   const [hovered, setHovered] = useState<Hovered | null>(null);
+  // Chỉ đổi khi tu luyện, thẻ hay cây Thể Tu đổi, nên đặt state theo nhịp telemetry không gây re-render thừa.
+  const [guardMax, setGuardMax] = useState<number>(GUARD.max);
+  const [dashCost, setDashCost] = useState<number>(DASH.cost);
   const guardFill = useRef<HTMLDivElement>(null);
   const guardText = useRef<HTMLSpanElement>(null);
   const xpBar = useRef<HTMLDivElement>(null);
@@ -83,6 +86,8 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
   const actionSlots = useRef<Partial<Record<BarAction, HTMLButtonElement | null>>>({});
   const actionTexts = useRef<Partial<Record<BarAction, HTMLSpanElement | null>>>({});
   const skillSlots = useRef<Partial<Record<SkillId, HTMLLIElement | null>>>({});
+  const fiveSlot = useRef<HTMLSpanElement>(null);
+  const fiveText = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const replay = { replay: true };
@@ -106,7 +111,9 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
           guardFill.current.style.transform = `translateY(${((1 - guard) * 100).toFixed(1)}%)`;
           guardFill.current.dataset.broken = String(isGuardBroken);
         }
-        if (guardText.current) guardText.current.textContent = isGuardBroken ? strings.guardBroken : `${Math.round(guard * 100)}%`;
+        if (guardText.current) guardText.current.textContent = isGuardBroken ? strings.guardBroken : `${Math.round(guard * event.guardMax)}/${event.guardMax}`;
+        setGuardMax(event.guardMax);
+        setDashCost(event.dashCost);
         // `xpNeeded` bằng 0 là đã đạt cấp tối đa: thanh đầy.
         if (xpFill.current) xpFill.current.style.transform = `scaleX(${xpNeeded > 0 ? (xp / xpNeeded).toFixed(3) : 1})`;
         if (xpBar.current) xpBar.current.title = xpNeeded > 0 ? `XP ${xp} / ${xpNeeded}` : strings.maxLevel;
@@ -114,8 +121,10 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
         for (const id of SPECIAL_SKILL_IDS) showCooldown(id, event.specialCooldowns[id], event.specialCooldownRatios[id]);
         showCooldown('dash', event.dashCooldown, event.dashCooldownRatio);
         const dashSlot = actionSlots.current.dash;
-        if (dashSlot) dashSlot.dataset.starved = String(guard * GUARD.max < event.dashCost);
+        if (dashSlot) dashSlot.dataset.starved = String(guard * event.guardMax < event.dashCost);
         for (const id of SKILL_IDS) sweep(skillSlots.current[id], skillCooldowns[id]);
+        sweep(fiveSlot.current, event.fiveCooldownRatio);
+        if (fiveText.current) fiveText.current.textContent = event.fiveCooldown > 0 ? String(Math.ceil(event.fiveCooldown)) : '';
       }),
     ];
     return () => subscriptions.forEach((unsubscribe) => unsubscribe());
@@ -179,6 +188,13 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
 
       <div className="battle-deck">
         <div className="battle-level">
+          {isFive && (
+            <span ref={fiveSlot} className="five-slot" tabIndex={0} role="img" aria-label={strings.nguHanh} {...hoverProps({ kind: 'five' })}>
+              <FiveSealIcon />
+              <span className="slot-sweep" />
+              <span ref={fiveText} className="five-seconds" aria-hidden="true" />
+            </span>
+          )}
           <CloudScroll />
           <strong title={strings.level}>{level}</strong>
           <CloudScroll />
@@ -262,9 +278,9 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
         </div>
       </div>
 
-      <div className="orb orb-guard">
+      <div className="orb orb-guard" title={describeGuard(strings, guardMax)}>
         <div className="orb-glass"><div ref={guardFill} className="orb-fill" /></div>
-        <span className="orb-text"><small>{strings.guard}</small><span ref={guardText}>100%</span></span>
+        <span className="orb-text"><small>{strings.guard}</small><span ref={guardText}>{guardMax}/{guardMax}</span></span>
       </div>
 
       {isInfoEnabled && hovered && progress && (
@@ -274,11 +290,14 @@ export function BattleBar({ bus, input, strings }: BattleBarProps) {
               action={hoveredSlot.action}
               preset={preset}
               values={progress.stats.values}
+              guardMax={guardMax}
+              dashCost={dashCost}
               strings={strings}
               note={level < hoveredSlot.unlockLevel ? `${strings.unlocksAt} ${hoveredSlot.unlockLevel}` : hoveredSlot.keys}
             />
           )}
           {hovered.kind === 'skill' && progress.skills[hovered.id] > 0 && <SkillInfo id={hovered.id} progress={progress} strings={strings} />}
+          {hovered.kind === 'five' && <InfoBody name={strings.nguHanh} note={`${fiveInterval(fiveRank(progress.skills))}s`} text={describeFive(strings)} />}
           {hovered.kind === 'cards' && <InfoBody name={strings.cards} note={`${cards}/${CARD_BATCH.size}`} text={cardsText} />}
         </div>
       )}

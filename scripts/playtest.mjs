@@ -296,6 +296,11 @@ test('thể tu: nhận điểm, khai mở theo thứ tự, đầy Vương Thể 
 
 test('trang bị: boss rơi một món và được giữ, túi đầy thì đổi hoặc tự bán, mặc cộng chỉ số, bán ra Linh Thạch, Khó bảo hiểm Địa', async (page) => {
   const bag = () => page.evaluate(() => engine.saves.loadSlot(0).gear);
+  // Số món và phẩm boss rơi là ngẫu nhiên, ép về 1 món Phàm để đếm và ghép được.
+  await page.evaluate(async () => {
+    const { GEAR_DROP } = await import('/src/data/gear.ts');
+    Object.assign(GEAR_DROP, { championChance: 0, finaleCounts: [1], bossCounts: [1], odds: { ...GEAR_DROP.odds, normal: [100, 0, 0, 0] } });
+  });
   await startStage(page, 'rung_thon');
   await win(page);
   assert.equal((await bag()).items.length, 1);
@@ -2569,7 +2574,7 @@ test('dị tượng: chỉ có ở ải đã thắng và không ở bậc Hiểm
   assert.ok(Math.abs(blood.speed / plain.speed - 1.1) < 0.001);
   assert.ok(Math.abs(blood.damage / plain.damage - 1.2) < 0.001);
   assert.equal(blood.hp, plain.hp);
-  assert.equal(blood.stones, 165);
+  assert.equal(blood.stones, 198);
   assert.equal(await page.locator('.stage-bar .anomaly-badge').count(), 1);
   await page.evaluate(() => { let calls = 0; Math.random = () => (calls++ === 0 ? 0 : 0.99); engine.bus.emit('cmd:restart', {}); });
   assert.equal(await page.evaluate(() => engine.run.currentAnomaly), 'bloodMoon');
@@ -2578,7 +2583,7 @@ test('dị tượng: chỉ có ở ải đã thắng và không ở bậc Hiểm
   await page.waitForFunction(() => engine.mist.mesh.visible);
   const mist = await read();
   assert.ok(Math.abs(mist.speed - plain.speed) < 0.001 && Math.abs(mist.damage - plain.damage) < 0.001);
-  assert.equal(mist.stones, 137);
+  assert.equal(mist.stones, 165);
   assert.ok(Math.abs(await hitBy('hoa_cau') - burnt * 0.8) < 0.01);
   assert.ok(Math.abs(await hitBy('tich_diet_chi') - chilled * 1.2) < 0.01);
   await page.evaluate(() => engine.bus.emit('cmd:menu', {}));
@@ -2616,7 +2621,7 @@ test('bậc độ khó: chỉ mở theo thứ tự, Khó nhân máu và Linh Th�
   assert.equal(await page.locator('.stage-bar .tier-badge').count(), 0);
   await enter('hard');
   assert.equal(await page.locator('.stage-bar .tier-badge').textContent(), 'Bậc Khó');
-  assert.ok(Math.abs(await bossHp() - base * 1.5) < 0.01);
+  assert.ok(Math.abs(await bossHp() - base * 1.3) < 0.01);
   assert.ok(Math.abs(await speed() - pace * 1.05) < 0.001);
   const hard = await levels();
   assert.equal(hard.max, 18);
@@ -2624,7 +2629,7 @@ test('bậc độ khó: chỉ mở theo thứ tự, Khó nhân máu và Linh Th�
   assert.deepEqual(hard.need.slice(0, normal.max - 1), normal.need.slice(0, -1));
   assert.ok(hard.need.slice(normal.max - 1, -1).every((need) => need > 0) && hard.need.at(-1) === 0);
   assert.equal(await page.evaluate(() => engine.difficulty.champions.length), 2);
-  assert.equal(await page.evaluate(() => { engine.run.addStones(100); return engine.run.stones; }), 137);
+  assert.equal(await page.evaluate(() => { engine.run.addStones(100); return engine.run.stones; }), 165);
   await page.evaluate(() => engine.bus.emit('cmd:restart', {}));
   assert.equal(await page.locator('.stage-bar .tier-badge').count(), 1);
   await win(page);
@@ -2634,7 +2639,7 @@ test('bậc độ khó: chỉ mở theo thứ tự, Khó nhân máu và Linh Th�
   assert.ok(data.tierStars.hard.rung_thon >= 1);
   assert.equal(data.records.rung_thon.phamNhan.wins, wins);
   await enter('perilous');
-  assert.ok(Math.abs(await bossHp() - base * 2) < 0.01);
+  assert.ok(Math.abs(await bossHp() - base * 1.6) < 0.01);
   assert.ok(Math.abs(await speed() - pace * 1.1) < 0.001);
   assert.equal((await levels()).max, 21);
   assert.equal(await page.evaluate(() => engine.difficulty.durationMinutes), 7);
@@ -2861,6 +2866,27 @@ test('lướt: tốn linh lực, giữ phím thì xa thêm 50%, thiếu linh l�
   assert.ok(run.taps >= 11 && run.taps <= 18 && run.holds >= 4 && run.holds <= 7, `lướt liên tục được ${run.taps} và ${run.holds} cú`);
   await page.evaluate(() => { engine.player.spirit = 5; });
   await page.waitForSelector('.battle-action[data-action="dash"][data-starved="true"]');
+});
+
+test('linh lực: tu luyện tăng tối đa, giá lướt giữ nguyên điểm, hồi đầy không lâu hơn', async (page) => {
+  await start(page);
+  const run = await look(page, () => {
+    const { player, saves, input } = engine;
+    const base = player.maxSpirit;
+    saves.transact(saves.activeSlot, { apply: (draft) => { draft.cultivation = 26; draft.foundation = 'pham'; draft.foundationStep = 9; } });
+    engine.run.applyCultivation();
+    const full = player.maxSpirit;
+    player.refillGuard();
+    input.press('dash');
+    window.drive(1 / 60);
+    const spent = Math.round(full - player.spirit);
+    window.drive(0.4);
+    player.spirit = 0;
+    window.drive(5);
+    return { base, full, spent, refilled: Math.round(player.spirit) };
+  });
+  assert.deepEqual(run, { base: 100, full: 185, spent: 35, refilled: 185 });
+  await page.waitForFunction(() => document.querySelector('.orb-guard .orb-text span').textContent === '185/185');
 });
 
 test('thanh máu quái: hiện khi trúng đòn mà còn sống, tự ẩn, boss không có', async (page) => {
@@ -4402,6 +4428,19 @@ test('ngũ hành: đủ năm hệ thì trận tự bày đủ năm cánh, Q rộ
   assert.ok(run.formation > 0, JSON.stringify(run));
   assert.ok(run.punch > 0, JSON.stringify(run));
   assert.deepEqual(run.effects, ['poison', 'sunder', 'chill', 'burn'], JSON.stringify(run));
+  // Hồi chiêu theo hệ thấp nhất: cấp 1 là 6 giây, mỗi cấp giảm 1, tối thượng vẫn 2 giây.
+  const intervals = await page.evaluate(async () => {
+    const { fiveInterval, fiveRank } = await import('/src/data/fiveElements.ts');
+    const levels = engine.upgrades.skillLevels;
+    const set = (level) => ['ngu_kiem', 'thanh_lien', 'tich_diet_chi', 'hoa_cau', 'dia_liet'].forEach((id) => { levels[id] = level; });
+    const list = [1, 2, 3, 4, 5, 6].map((level) => { set(level); return fiveInterval(fiveRank(levels)); });
+    levels.hoa_cau = 1;
+    return { list, weakest: fiveInterval(fiveRank(levels)) };
+  });
+  assert.deepEqual(intervals, { list: [6, 5, 4, 3, 2, 2], weakest: 6 });
+  // Icon trong trận nằm cạnh cấp; nhận thẻ để HUD có bộ kỹ năng mới.
+  await page.evaluate(() => engine.bus.emit('cmd:level-up', {}));
+  await page.waitForSelector('.five-slot', { state: 'attached' });
 });
 
 test('Bất Khuất Quyền: máu càng thấp đòn càng mạnh, có trần, ô chiêu ghi phần cộng thêm', async (page) => {
@@ -4830,7 +4869,7 @@ test('Linh Thạch: cộng theo hạng quái, thua giữ đủ, thắng được
   const owned = () => look(page, () => engine.saves.loadSlot(0)?.stones ?? 0);
   await start(page);
   await kill(40);
-  await page.waitForFunction(() => document.querySelector('.stage-stones b').textContent === '40');
+  await page.waitForFunction(() => document.querySelector('.stage-stones b').textContent === '48');
   assert.equal(await owned(), 0, 'chỉ ghi lúc hết ván');
   await page.evaluate(() => engine.bus.emit('cmd:menu', {}));
   assert.equal(await owned(), 0, 'bỏ ván thì mất');
@@ -4838,18 +4877,18 @@ test('Linh Thạch: cộng theo hạng quái, thua giữ đủ, thắng được
   await start(page);
   await kill(40);
   await lose(page);
-  assert.equal(await owned(), 40);
-  assert.match(await page.locator('.summary').innerText(), /\+40[\s\S]*Đang có: 40 Linh Thạch/);
+  assert.equal(await owned(), 48);
+  assert.match(await page.locator('.summary').innerText(), /\+48[\s\S]*Đang có: 48 Linh Thạch/);
 
   await start(page);
   await kill(40);
   const earned = await page.evaluate(() => { engine.run.finish('VICTORY'); return engine.run.summary.stones; });
-  assert.deepEqual(earned, { earned: 50, total: 90 });
+  assert.deepEqual(earned, { earned: 60, total: 108 });
 
   await start(page);
   await kill(40);
   await page.evaluate(() => engine.bus.emit('cmd:level-up', {}));
-  assert.deepEqual(await page.evaluate(() => { engine.run.finish('VICTORY'); return engine.run.summary.stones; }), { earned: 0, total: 90 });
+  assert.deepEqual(await page.evaluate(() => { engine.run.finish('VICTORY'); return engine.run.summary.stones; }), { earned: 0, total: 108 });
 });
 
 test('Luyện tập: không cho gì cả, dùng được mọi kỹ năng với bộ riêng, E và R mở từ cấp 1, bộ của ải thật còn nguyên', async (page) => {
@@ -6938,11 +6977,11 @@ test('Thiên Nghịch Châu: ngã lần đầu được quay ngược, có giá 
     x: Math.round(engine.player.position.x), hp: engine.player.currentHp, max: engine.player.maxHp,
     stones: engine.run.stones, drops: engine.run.dropScale, asking: engine.run.isOfferingPearl,
   }));
-  assert.deepEqual(back, { x: 5, hp: Math.ceil(back.max * 0.4), max: back.max, stones: 55, drops: 0.75, asking: false });
+  assert.deepEqual(back, { x: 5, hp: Math.ceil(back.max * 0.4), max: back.max, stones: 66, drops: 0.75, asking: false });
   assert.equal(await die(), 'IGNORED'); // Đang được che chở.
   await page.evaluate(() => window.drive(3));
   await die(); // Châu đã dùng: lần này thua luôn.
-  assert.deepEqual(await look(page, () => [engine.run.outcome, engine.run.summary.usedPearl, engine.run.summary.stones.earned, engine.run.summary.newRecords]), ['GAME_OVER', true, 55, []]);
+  assert.deepEqual(await look(page, () => [engine.run.outcome, engine.run.summary.usedPearl, engine.run.summary.stones.earned, engine.run.summary.newRecords]), ['GAME_OVER', true, 66, []]);
 
   // Ván mới lúc bầy quái đang tắt sẽ bị coi là có trợ giúp, nên bật lại trước.
   await page.evaluate(() => { engine.spawner.setEnabled(true); engine.bus.emit('cmd:restart', {}); });
@@ -6950,7 +6989,7 @@ test('Thiên Nghịch Châu: ngã lần đầu được quay ngược, có giá 
   await page.evaluate(() => { engine.run.earned = 100; });
   await die();
   await page.locator('.pearl-actions button:not(.primary):not([aria-disabled="true"])').click();
-  assert.deepEqual(await look(page, () => [engine.run.outcome, engine.run.summary.usedPearl, engine.run.summary.stones.earned]), ['GAME_OVER', false, 110]);
+  assert.deepEqual(await look(page, () => [engine.run.outcome, engine.run.summary.usedPearl, engine.run.summary.stones.earned]), ['GAME_OVER', false, 132]);
 });
 
 test('Sự kiện giữa trận: tế đàn và hai nhiệm vụ', async (page) => {
@@ -7486,7 +7525,9 @@ test('chương 2: mở sau khi hạ rồng, quái kháng, sợ hệ và né đò
     return { resisted: Math.round(resisted * 100) / 100, feared: Math.round(feared * 100) / 100 > 1, dodged, aimed };
   });
   assert.deepEqual(fight, { resisted: 0.8, feared: true, dodged: 0, aimed: true });
-  const after = await page.evaluate(() => {
+  const after = await page.evaluate(async () => {
+    const { GEAR_DROP } = await import('/src/data/gear.ts');
+    GEAR_DROP.finaleCounts.splice(0, 2, 0, 1); // Tinh anh cuối rơi 1 đến 2 món: ép ra 2.
     const enemy = engine.enemies.acquire();
     enemy.spawn('de_tu', 0, -10, { hp: 1, damage: 0, speed: 1 });
     enemy.isFinale = true;
