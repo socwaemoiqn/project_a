@@ -3,7 +3,7 @@
  * Chỉ có hàm thuần. `RunFlow` gọi, mọi thay đổi đồ và Linh Thạch đi qua `SaveStore.transact`. Số liệu ở src/data/gear.ts.
  */
 import {
-  GEAR_AUTO_GRADES, GEAR_BAG_SIZE, GEAR_DROP, GEAR_FUSE, GEAR_REALM, gearCap, linePointsOf, slotStats, SET_REALM, GEAR_SETS, GEAR_GRADES, GEAR_IDS, GEAR_PRICE, GEAR_SLOTS, SET_BONUS, lineValue, setOf, slotOf,
+  canWear, GEAR_AUTO_GRADES, GEAR_BAG_SIZE, GEAR_DROP, GEAR_FUSE, GEAR_REALM, gearCap, linePointsOf, slotStats, SET_REALM, GEAR_SETS, GEAR_GRADES, GEAR_IDS, GEAR_PRICE, GEAR_SLOTS, SET_BONUS, lineValue, setOf, slotOf,
   type GearBag, type GearGrade, type GearId, type GearItem, type GearLine, type GearSetId, type GearSlot, type SetTiers,
 } from '../../data/gear';
 import type { ActiveModifier, StatId } from '../../data/stats';
@@ -117,9 +117,10 @@ export function lootDeal(drops: readonly GearDrop[], pity: number): Deal {
   };
 }
 
+/** Món bậc Trúc Cơ chỉ mặc được khi đã đột phá. */
 export function equipDeal(uid: number): Deal {
   return {
-    check: (save) => save.gear.items.some((item) => item.uid === uid),
+    check: (save) => save.gear.items.some((item) => item.uid === uid && canWear(item.realm, save.foundation !== null)),
     apply: (draft) => {
       const item = draft.gear.items.find((each) => each.uid === uid)!;
       draft.gear = { ...draft.gear, equipped: { ...draft.gear.equipped, [slotOf(item.id)]: uid } };

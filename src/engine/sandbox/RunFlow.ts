@@ -30,7 +30,7 @@ import { PEARL } from '../../data/pearl';
 import { MAX_SKILL_SLOTS, type CollectibleId, type MilestoneId } from '../../data/unlocks';
 import { MAXED_HEAL, SKIP_HEAL, type UpgradeChoice } from '../../data/upgrades';
 import { BOUNTY_REGION, type BountyId } from '../../data/bounties';
-import { HUBS, VILLAGE, type HubId } from '../../data/story';
+import { HUBS, VILLAGE, type HubId, MARKET_MILESTONE } from '../../data/story';
 import { bountyClaimDeal, bountyTallyDeal } from '../systems/Bounties';
 import { FOUNDATION, type FoundationGrade } from '../../data/foundation';
 import { tamMaGrade } from '../../data/tamMa';
@@ -101,7 +101,7 @@ export function loadChoice(saves: SaveStore): RunChoice {
   const grantedSkills = save?.grantedSkills ?? [];
   return {
     preset: save && isSkinOpen(save.preset, save.skins) ? save.preset : DEFAULT_PRESET,
-    stage: save && listOpenStages(milestones, openedStages).includes(save.stage) ? save.stage : DEFAULT_STAGE,
+    stage: save && listOpenStages(milestones, openedStages, save.foundation !== null).includes(save.stage) ? save.stage : DEFAULT_STAGE,
     loadout: save?.loadout ?? DEFAULT_LOADOUT,
     skills: save?.skills ?? null,
     milestones,
@@ -356,7 +356,21 @@ export class RunFlow {
   }
   /** Màn này đã mở với ô lưu đang dùng chưa. */
   isOpen(stage: StageId): boolean {
-    return listOpenStages(this.milestones, this.openedStages).includes(stage);
+    return this.listStages().includes(stage);
+  }
+
+  /** Đường sang Phường thị: đã hạ rồng ở Cổ Đàm và đã Trúc Cơ. */
+  get canVisitMarket(): boolean {
+    return this.hasFoundation && this.milestones.includes(MARKET_MILESTONE);
+  }
+
+  private get hasFoundation(): boolean {
+    const { saves } = this.context;
+    return (saves.loadSlot(saves.activeSlot)?.foundation ?? null) !== null;
+  }
+
+  private listStages(): StageId[] {
+    return listOpenStages(this.milestones, this.openedStages, this.hasFoundation);
   }
   /**
    * Bộ mang vào ải này đã đủ kỹ năng chưa. Chưa đủ thì báo `skills:short` để UI mở bảng chọn. Mọi đường vào ải đều phải
@@ -951,7 +965,7 @@ export class RunFlow {
 
   emitLoadout(): void {
     const { loadout, bag, slots, slotLevels } = this.context.upgrades;
-    this.context.bus.emit('loadout:change', { loadout, skills: bag, slots, slotLevels, practice: { ...this.practice, slots: MAX_SKILL_SLOTS }, unlocked: listUnlocked(this.milestones, this.grantedSkills), stages: listOpenStages(this.milestones, this.openedStages) });
+    this.context.bus.emit('loadout:change', { loadout, skills: bag, slots, slotLevels, practice: { ...this.practice, slots: MAX_SKILL_SLOTS }, unlocked: listUnlocked(this.milestones, this.grantedSkills), stages: this.listStages() });
   }
 
   emitFlow(): void {
@@ -1026,6 +1040,7 @@ export class RunFlow {
     if (!result?.isDone || !result.save.foundation) return null;
     const challenges = this.claim();
     this.applyCultivation();
+    this.refreshLoadout(); // Ải Chương 2 vừa mở.
     this.emitSave();
     return { grade: result.save.foundation, challenges };
   }
@@ -1093,14 +1108,14 @@ export class RunFlow {
     const { saves } = this.context;
     if (!this.isCounted || this.milestones.includes(milestone)) return;
     const owned = listUnlocked(this.milestones, this.grantedSkills);
-    const opened = listOpenStages(this.milestones, this.openedStages);
+    const opened = this.listStages();
     const slots = countSkillSlots(this.milestones);
     this.milestones = [...this.milestones, milestone];
     // Ô mới dùng được từ ván sau, vì bộ mang theo không đổi giữa ván.
     if (countSkillSlots(this.milestones) > slots) this.newSkillSlots = countSkillSlots(this.milestones);
     saves.addMilestones(saves.activeSlot, [milestone]);
     this.newlyUnlocked.push(...listUnlocked(this.milestones, this.grantedSkills).filter((id) => !owned.includes(id)));
-    this.newlyOpened.push(...listOpenStages(this.milestones, this.openedStages).filter((id) => !opened.includes(id)));
+    this.newlyOpened.push(...this.listStages().filter((id) => !opened.includes(id)));
   }
 
   markBodyRefundSeen(): void {

@@ -725,6 +725,7 @@ export class SandboxEngine {
         this.story.startStage(id);
       }),
       bus.on('cmd:village', ({ hub }) => {
+        if (hub === 'market' && !this.run.canVisitMarket) return;
         this.testRoom?.leave();
         this.setDummy({ isActive: false });
         this.loading.requestStart(hub ?? 'village');

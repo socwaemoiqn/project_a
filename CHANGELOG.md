@@ -4,6 +4,12 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.183.1 - 2026-12-31 09:36 - Khoá nội dung Trúc Cơ, thêm Linh Thạch Chương 1
+
+- [Sửa lỗi] Còn Ngưng Khí thì không còn vào được ải Chương 2 và Phường thị. Nút ở bảng Chọn Ải ghi rõ cần đột phá Trúc Cơ.
+- [Sửa lỗi] Đồ Trúc Cơ phải đột phá rồi mới mặc được. Bản lưu đang mặc đồ Trúc Cơ khi còn Ngưng Khí thì đồ được tháo về túi.
+- [Cân bằng] Linh Thạch nhặt được và thưởng thắng lần đầu ở các ải Chương 1 tăng 10%.
+
 ## 0.183.0 - 2026-12-31 01:36 - Hai bộ trang bị Trúc Cơ
 
 - [Tính năng] Đồ Trúc Cơ có hai bộ riêng: Phượng Diệm (công) và Thương Hải (thủ), mỗi bộ sáu món.

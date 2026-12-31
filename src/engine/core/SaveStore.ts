@@ -6,7 +6,7 @@
  */
 import { affordBodyNodes, fitBodyNodes } from '../systems/BodyTree';
 import { CHALLENGE_IDS, type ChallengeId, type TallyId } from '../../data/challenges';
-import { emptyGearBag, GEAR_FILTERS, GEAR_SORTS, GEAR_GRADES, GEAR_IDS, GEAR_POINT, GEAR_SLOTS, linePointsOf, slotStats, setOf, slotOf, type GearBag, type GearItem, type GearLine } from '../../data/gear';
+import { emptyGearBag, GEAR_FILTERS, GEAR_SORTS, GEAR_GRADES, GEAR_IDS, GEAR_POINT, GEAR_SLOTS, linePointsOf, slotStats, setOf, slotOf, type GearBag, type GearItem, type GearLine, canWear, type GearSlot } from '../../data/gear';
 import { HERB_GRADES, noHerbs, type Herbs } from '../../data/herbs';
 import { DEFAULT_PRESET, PRESET_IDS, type PresetId } from '../../data/characterConfig';
 import { LOCALES, type Lang } from '../../data/locale';
@@ -392,6 +392,11 @@ function readSave(data: Fields): SaveData {
     playedAt: readNumber(data.playedAt, 0),
     records,
   };
+  // Ô lưu cũ còn Ngưng Khí mà đang mặc đồ Trúc Cơ thì tháo ra, đồ vẫn nằm trong túi.
+  for (const slot of GEAR_SLOTS) {
+    const item = save.gear.items.find((each) => each.uid === save.gear.equipped[slot]);
+    if (item && !canWear(item.realm, save.foundation !== null)) delete (save.gear.equipped as Partial<Record<GearSlot, number>>)[slot];
+  }
   // Giá huyệt hoặc điều kiện đã đổi mà bản lưu vượt quá thì gỡ hết để chọn lại, không để điểm âm.
   const bodyNodes = affordBodyNodes(save);
   return { ...save, bodyNodes, bodyRefunded: save.bodyRefunded || bodyNodes.length < save.bodyNodes.length };

@@ -3,7 +3,7 @@
  * Chỉ có hàm thuần. `RunFlow` gọi mỗi khi đổi ô lưu, đổi nhân vật, đổi bộ hoặc vào ván; dữ liệu ở unlocks.ts và skills.ts.
  */
 import { DEFAULT_LOADOUT, SKILL_IDS, type SkillId, type SpecialLoadout } from '../../data/skills';
-import { STAGE_IDS, type StageId } from '../../data/stages';
+import { STAGES, STAGE_IDS, type StageId } from '../../data/stages';
 import { BASE_SKILL_SLOTS, HIDDEN, isHidden, LEGACY_UNLOCKS, MIN_ENTRY_SKILLS, SKILL_SLOT_UNLOCKS, SKILL_UNLOCKS, STAGE_UNLOCKS, type CollectibleId, type MilestoneId } from '../../data/unlocks';
 
 /** Mọi thứ trong kho, dùng ở ải Luyện tập. */
@@ -29,9 +29,11 @@ export const countNeededSkills = (unlocked: readonly CollectibleId[]): number =>
 /**
  * Các màn vào được, theo thứ tự trong `STAGES`.
  * @param granted màn đã mở từ bản lưu cũ, giữ nguyên dù thứ tự mở đã đổi
+ * @param isFoundation đã Trúc Cơ chưa; chưa thì mọi ải Chương 2 đều khoá, kể cả ải đã từng thắng
  */
-export const listOpenStages = (milestones: readonly MilestoneId[], granted: readonly StageId[] = []): StageId[] =>
+export const listOpenStages = (milestones: readonly MilestoneId[], granted: readonly StageId[], isFoundation: boolean): StageId[] =>
   STAGE_IDS.filter((id) => {
+    if (STAGES[id].region === 'chapter_2' && !isFoundation) return false;
     const milestone = STAGE_UNLOCKS[id];
     return milestone === null || milestones.includes(milestone) || milestones.includes(`stage:${id}`) || granted.includes(id);
   });

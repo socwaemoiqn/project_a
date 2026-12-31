@@ -83,7 +83,7 @@ export function InventoryDialog({ bus, strings, save, onClose }: InventoryDialog
     <GoodsScreen
       title={text.bag} strings={strings} stones={save?.stones ?? 0} onClose={onClose} hint="B / Esc" closeKey="KeyB"
       detail={detail}
-      action={isGear ? gear && <GearActions bus={bus} strings={strings} bag={bag} item={gear} stones={save?.stones ?? 0} /> : next && item !== 'pill' && (
+      action={isGear ? gear && <GearActions bus={bus} strings={strings} bag={bag} item={gear} stones={save?.stones ?? 0} isFoundation={(save?.foundation ?? null) !== null} /> : next && item !== 'pill' && (
         // `aria-disabled` chứ không `disabled`: nút tắt hẳn thì mất focus và phím B không đóng được bảng. Cửa giao dịch tự từ chối khi thiếu.
         <button type="button" className="stage-enter" aria-disabled={countOf(item) < HERBS.fuse} onClick={() => bus.emit('cmd:herb-fuse', { grade: item })}>
           {text.fuse.replace('{count}', String(HERBS.fuse))}

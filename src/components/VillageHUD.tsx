@@ -121,7 +121,10 @@ export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
           bus={bus} strings={strings} stage={suggestStage(kit.stages, slot)} kit={kit} save={slot}
           onStart={(stage, tier) => { close(); bus.emit('cmd:start', { stage, tier }); }} onClose={close}
           travel={village.hub === 'market' ? { label: strings.toVillage, onGo: () => { close(); bus.emit('cmd:village', {}); } }
-            : slot?.milestones.includes(MARKET_MILESTONE) ? { label: strings.toMarket, onGo: () => { close(); bus.emit('cmd:village', { hub: 'market' }); } }
+            : slot?.milestones.includes(MARKET_MILESTONE) ? {
+              label: slot.foundation ? strings.toMarket : strings.marketNeedsFoundation, isLocked: !slot.foundation,
+              onGo: () => { close(); bus.emit('cmd:village', { hub: 'market' }); },
+            }
               : undefined}
         />
       )}

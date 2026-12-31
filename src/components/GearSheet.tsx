@@ -144,7 +144,7 @@ export function GearSheet({ bus, strings, character, save, values, shown, onShow
             : <p>{gearFilter !== 'all' && ofSlot.length > 0 ? text.noneOfGrade.replace('{grade}', text.grades[gearFilter]) : text.noneForSlot.replace('{slot}', text.slots[shown])}</p>}
           {gain !== 0 && <p className="gear-gain" data-tone={gain > 0 ? 'gain' : 'loss'}>{text.power} {gain > 0 ? '▲' : '▼'} {formatNumber(Math.abs(gain), strings)}</p>}
         </div>
-        {item && <GearActions bus={bus} strings={strings} bag={bag} item={item} canSell={false} />}
+        {item && <GearActions bus={bus} strings={strings} bag={bag} item={item} canSell={false} isFoundation={(save?.foundation ?? null) !== null} />}
       </aside>
     </>
   );

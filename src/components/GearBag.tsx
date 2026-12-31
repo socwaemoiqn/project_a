@@ -3,7 +3,7 @@
  * `InventoryDialog` hiện ở tab Trang bị. Gửi `cmd:gear-*`; luật ở src/engine/systems/Gear.ts.
  */
 import { useState } from 'react';
-import { GEAR_BAG_SIZE, GEAR_BAG_WARN, GEAR_FUSE, GEAR_GRADES, GEAR_SLOTS, slotOf, type GearFilterId, type GearSort, type GearBag as Bag, type GearItem } from '../data/gear';
+import { canWear, GEAR_BAG_SIZE, GEAR_BAG_WARN, GEAR_FUSE, GEAR_GRADES, GEAR_SLOTS, slotOf, type GearFilterId, type GearSort, type GearBag as Bag, type GearItem } from '../data/gear';
 import type { Strings } from '../data/locale';
 import type { EventBus } from '../engine/core/EventBus';
 import { fuseMaterials } from '../engine/systems/Gear';
@@ -70,10 +70,11 @@ export function GearGrid({ bus, strings, bag, stored, shown, filter, sort, picke
 }
 
 /** @param canSell trang Trang bị của bảng Nhân vật không bán và không ghép, chỉ Túi đồ mới làm hai việc đó. */
-export function GearActions({ bus, strings, bag, item, canSell = true, stones = 0 }: { bus: EventBus; strings: Strings; bag: Bag; item: GearItem; canSell?: boolean; stones?: number }) {
+export function GearActions({ bus, strings, bag, item, isFoundation, canSell = true, stones = 0 }: { bus: EventBus; strings: Strings; bag: Bag; item: GearItem; isFoundation: boolean; canSell?: boolean; stones?: number }) {
   const text = strings.gear;
   const slot = slotOf(item.id);
   const isWorn = bag.equipped[slot] === item.uid;
+  const isBarred = !isWorn && !canWear(item.realm, isFoundation);
   /** Món đang hỏi xác nhận ghép. Đổi món khác thì câu hỏi tự mất. */
   const [asking, setAsking] = useState<number>();
   const materials = canSell ? fuseMaterials(bag, item.uid) : [];
@@ -96,8 +97,8 @@ export function GearActions({ bus, strings, bag, item, canSell = true, stones = 
   }
   return (
     <div className="gear-actions">
-      <button type="button" className={`stage-enter ${isWorn ? 'gear-off' : 'gear-main'}`} onClick={() => (isWorn ? bus.emit('cmd:gear-unequip', { slot }) : bus.emit('cmd:gear-equip', { uid: item.uid }))}>
-        {isWorn ? text.unequip : text.equip}
+      <button type="button" className={`stage-enter ${isWorn ? 'gear-off' : 'gear-main'}`} aria-disabled={isBarred} onClick={() => (isWorn ? bus.emit('cmd:gear-unequip', { slot }) : bus.emit('cmd:gear-equip', { uid: item.uid }))}>
+        {isWorn ? text.unequip : isBarred ? text.needFoundation : text.equip}
       </button>
       <button type="button" aria-pressed={item.locked} onClick={() => bus.emit('cmd:gear-lock', { uid: item.uid })}>{item.locked ? text.unlock : text.lock}</button>
       {/* `aria-disabled` chứ không `disabled`: nút tắt hẳn thì mất focus và phím B không đóng được bảng. Cửa giao dịch tự từ chối. */}
