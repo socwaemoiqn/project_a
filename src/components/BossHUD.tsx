@@ -1,5 +1,5 @@
 /**
- * @file Phần HUD của boss: chữ cảnh báo giáng lâm, thanh máu, vạch đánh dấu từng giai đoạn, chữ báo nổi giận, hệ của boss, hiệu ứng boss đang dính (`BossAfflictions`) và nhãn miễn nhiễm.
+ * @file Phần HUD của boss: chữ cảnh báo giáng lâm, thanh máu, vạch đánh dấu từng giai đoạn, đồng hồ phải trụ trước boss không hạ được, chữ báo nổi giận, hệ của boss, hiệu ứng boss đang dính (`BossAfflictions`) và nhãn miễn nhiễm.
  * Nghe `boss:warning`, `boss:change`, `boss:immune` và `telemetry` từ engine. Kiểu dáng nằm ở nhóm `.boss-*` trong global.css.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -29,6 +29,7 @@ export function BossHUD({ bus, strings }: BossHUDProps) {
   const notice = boss?.isUltimate ? 'ultimate' : 'enraged';
   const bar = useRef<HTMLDivElement>(null);
   const text = useRef<HTMLSpanElement>(null);
+  const clock = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     const subscriptions = [
@@ -53,11 +54,15 @@ export function BossHUD({ bus, strings }: BossHUDProps) {
   // Dữ liệu liên tục: ghi thẳng vào DOM, không re-render.
   useEffect(() => {
     if (!boss) return;
-    return bus.on('telemetry', ({ bossHp }) => {
+    return bus.on('telemetry', ({ bossHp, bossTimeLeft }) => {
+      if (clock.current && bossTimeLeft !== null) {
+        const seconds = Math.ceil(bossTimeLeft);
+        clock.current.textContent = strings.bossSurvive.replace('{time}', `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`);
+      }
       if (bar.current) bar.current.style.transform = `scaleX(${(bossHp / boss.maxHp).toFixed(4)})`;
       if (text.current) text.current.textContent = `${Math.ceil(bossHp)} / ${Math.ceil(boss.maxHp)}`;
     });
-  }, [bus, boss]);
+  }, [bus, boss, strings]);
 
   return (
     <>
@@ -68,6 +73,7 @@ export function BossHUD({ bus, strings }: BossHUDProps) {
       {boss && (
         <section className="boss-bar" data-enraged={phase > 0} aria-label={strings.bosses[boss.id].name}>
           <h2>{strings.bosses[boss.id].name}</h2>
+          {boss.isUnbeatable && <p ref={clock} className="boss-clock" />}
           <div className="boss-meter">
             <div ref={bar} className="boss-fill" />
             {boss.phaseMarks.slice(phase).map((mark) => <i key={mark} className="boss-mark" style={{ left: `${mark * 100}%` }} />)}

@@ -99,14 +99,20 @@ interface BossEnding {
   boss: BossId;
   /** Nhân riêng với máu boss. Màn dài thì người chơi mang kỹ năng mạnh hơn hẳn, nên boss phải trâu hơn. */
   bossHp: number;
+  /** Có số này thì boss không hạ được: trụ đủ chừng này giây sau khi boss đáp xuống là thắng. Luật ở `SURVIVAL`. */
+  surviveSeconds?: number;
   finale?: undefined;
 }
+
+/** Trận "trụ đủ giờ": boss chỉ mất `damageShare` sát thương, máu không xuống dưới `hpFloor`, và tới mỗi mốc `phaseAt` (phần thời gian đã trụ) thì sang giai đoạn kế. */
+export const SURVIVAL = { damageShare: 0.02, hpFloor: 0.6, phaseAt: [1 / 3, 2 / 3] } as const;
 
 /** Trận ngắn: không có boss, hết giờ thì tinh anh cuối ra và hạ nó là thắng. Nó không thả rương, không vào rào trận pháp và không rơi linh dược. */
 interface FinaleEnding {
   finale: ChampionId;
   boss?: undefined;
   bossHp?: undefined;
+  surviveSeconds?: undefined;
 }
 
 export type StageDefinition = StageBase & (BossEnding | FinaleEnding);
@@ -150,7 +156,7 @@ export const STAGES: Readonly<Record<StageId, StageDefinition>> = {
     hasUpgradedMoves: true, durationMinutes: 8, advisedPower: 1900, maxLevel: 25, power: 1.86, budget: 0.85, boss: 'thanh_moc_giao_long', bossHp: 0.36, firstClear: 3850,
     champions: [{ at: 0.35, id: 'chu_vuong' }, { at: 0.7, id: 'hon_vuong' }],
   },
-  // Chương 2. Đang mượn sân của Chương 1, quái con riêng; boss mới mượn đòn (`BORROWED_BOSSES`).
+  // Chương 2. Đang mượn sân của Chương 1, quái con riêng; Đằng Hoá Nguyên có bộ đòn riêng.
   ha_son: {
     ...chapterTwo(0), ...SHORT_PLAN, difficulty: 3, arena: 'rung_thon', enemies: ['tan_tu_cuop', 'huyet_lang', 'no_thu'],
     champions: [], finale: 'chap_phap', firstClear: 3000, dodge: 0.05, resist: { metal: 0.2 }, weak: ['fire'],
@@ -177,12 +183,12 @@ export const STAGES: Readonly<Record<StageId, StageDefinition>> = {
     dodge: 0.15, resist: { earth: 0.4, dark: 0.4 }, weak: ['water'],
   },
   thon_chay: {
-    ...chapterTwo(6), ...SHORT_PLAN, difficulty: 5, arena: 'rung_thon_dem', enemies: ['hon_no', 'oan_hoa', 'no_thu'],
-    champions: [], finale: 'hon_vuong', firstClear: 6500, dodge: 0.17, resist: { fire: 0.4, dark: 0.4 }, weak: ['water'],
+    ...chapterTwo(6), ...SHORT_PLAN, difficulty: 5, arena: 'thon_chay', enemies: ['hon_no', 'oan_hoa', 'no_thu'],
+    champions: [], finale: 'hon_no_chua', firstClear: 6500, dodge: 0.17, resist: { fire: 0.4, dark: 0.4 }, weak: ['water'],
   },
   huyet_cuu: {
-    ...chapterTwo(7), ...LONG_PLAN, difficulty: 5, arena: 'linh_mach', enemies: ['hon_no', 'gia_tuong', 'oan_hoa', 'cot_ma'],
-    champions: [{ at: 0.35, id: 'hon_vuong' }, { at: 0.7, id: 'chap_phap' }], boss: 'dang_hoa_nguyen', bossHp: 1.1, firstClear: 8000,
+    ...chapterTwo(7), ...LONG_PLAN, difficulty: 5, arena: 'thon_tro', enemies: ['hon_no', 'gia_tuong', 'oan_hoa', 'cot_ma'],
+    champions: [{ at: 0.35, id: 'hon_vuong' }, { at: 0.7, id: 'chap_phap' }], boss: 'dang_hoa_nguyen', bossHp: 1.1, surviveSeconds: 120, firstClear: 8000,
     dodge: 0.2, resist: { dark: 0.5, lightning: 0.5 }, weak: ['metal'],
   },
   trial: {

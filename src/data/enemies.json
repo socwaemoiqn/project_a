@@ -2073,6 +2073,179 @@
         },
         { "hpRatio": 0.25, "speed": 1.2, "stride": 1.2, "damage": 1.4, "cooldown": 0.55, "tempo": 1.25, "flight": 1.2, "growth": 0, "glow": 0.12, "embers": 14 }
       ]
+    },
+    "dang_hoa_nguyen": {
+      "maxHp": 1500,
+      "moveSpeed": 2.1,
+      "radius": 1.05,
+      "rank": "boss",
+      "elements": [
+        "dark",
+        "lightning"
+      ],
+      "contactDamage": 15,
+      "contactKnockback": 9,
+      "attackInterval": 1.4,
+      "knockbackResistance": 1,
+      "isSteadfast": true,
+      "mass": 60,
+      "hover": 0,
+      "glow": 0.3,
+      "animationFps": 8,
+      "color": "#b05cff",
+      "specials": [
+        {
+          "isMajor": true,
+          "minRange": 0,
+          "cooldown": 1.8,
+          "breakStun": 1,
+          "isExclusive": true,
+          "kind": "ghostPalm",
+          "sound": "quake",
+          "shake": 0.35,
+          "windup": 0.85,
+          "damage": 28,
+          "knockback": 10,
+          "radius": 2.3,
+          "slaps": 2,
+          "gap": 0.8,
+          "waveRadius": 7,
+          "waveSpeed": 4.5,
+          "waveDelay": 0.45,
+        "waveDamage": 16,
+          "poolTime": 6,
+          "slows": 1.5
+        },
+        {
+          "isMajor": true,
+          "minRange": 0,
+          "cooldown": 1.8,
+          "breakStun": 1,
+          "isExclusive": true,
+          "kind": "stoneSpikes",
+          "art": "chain",
+          "sound": "blink",
+          "shake": 0.3,
+          "windup": 0.9,
+          "rays": 8,
+          "length": 12,
+          "width": 1,
+          "spread": 0.45,
+          "damage": 20,
+          "knockback": 2,
+          "slows": 2
+        },
+        {
+          "isMajor": true,
+          "minRange": 0,
+          "cooldown": 1.8,
+          "breakStun": 1,
+          "isExclusive": true,
+          "kind": "bannerSweep",
+          "sound": "serpentRoar",
+          "shake": 0.4,
+          "windup": 1,
+          "damage": 26,
+          "knockback": 11,
+          "radius": 10,
+          "delay": 0.75,
+          "pools": 3,
+          "poolRadius": 1.2,
+          "poolTime": 5,
+          "poolDamage": 6
+        },
+        {
+          "isMajor": true,
+          "minRange": 0,
+          "cooldown": 1.8,
+          "breakStun": 1,
+          "isExclusive": true,
+          "kind": "soulRing",
+          "sound": "bloodShot",
+          "shake": 0.25,
+          "windup": 0.75,
+          "count": 22,
+          "radius": 5.5,
+          "gap": 1.1,
+          "ringGap": 0.7,
+          "speed": 3.6,
+          "bulletRadius": 0.3,
+          "damage": 14,
+          "knockback": 4,
+          "rings": 3
+        }
+      ],
+      "phases": [
+        {
+          "hpRatio": 0.5,
+          "miasma": "#8a3dff",
+          "gloom": 0.7,
+          "stride": 1.15,
+          "damage": 1.15,
+          "specials": [
+            {
+              "isMajor": true,
+              "minRange": 0,
+              "cooldown": 1.8,
+              "breakStun": 99,
+              "isExclusive": true,
+              "kind": "skyDevour",
+              "hands": true,
+              "sound": "quake",
+              "shake": 0.45,
+              "windup": 1.2,
+              "waves": 5,
+              "spacing": 4,
+              "radius": 2.1,
+              "fuse": 1.1,
+              "damage": 30,
+              "knockback": 8
+            }
+          ]
+        },
+        {
+          "hpRatio": 0.3,
+          "miasma": "#8a3dff",
+          "gloom": 0.85,
+          "stride": 1.2,
+          "damage": 1.25,
+          "specials": [
+            {
+              "kind": "soulBanner",
+              "isMajor": true,
+              "isExclusive": true,
+              "once": true,
+              "sound": "serpentRoar",
+              "shake": 0.6,
+              "minRange": 0,
+              "windup": 2.2,
+              "arms": 4,
+              "armSpeed": 0.55,
+              "ritual": 8,
+              "handInterval": 1.2,
+              "handRadius": 1.6,
+              "handDamage": 22,
+              "pillarCount": 3,
+              "pillarHp": 0.008,
+              "fuse": 13,
+              "blastRatio": 0.6,
+              "stun": 4,
+            "pillarRing": 5.8,
+            "guardStun": 1,
+              "damage": 20,
+              "knockback": 6,
+              "cooldown": 1.8,
+              "breakStun": 99
+            }
+          ]
+        }
+      ],
+      "shroud": {
+        "style": "soul",
+        "souls": 4,
+        "phaseSouls": 7,
+        "gloom": 0.55
+      }
     }
   }
 }

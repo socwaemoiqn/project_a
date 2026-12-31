@@ -260,4 +260,11 @@ export const CRITTERS: Readonly<Record<CritterId, CritterDefinition>> = {
 export const CRITTER_SOUND_GAP = 2.2;
 
 /** Khói bếp: số cụm khói của mỗi mái, bay lên cao bao nhiêu trong bao nhiêu giây, dạt theo gió, cỡ lúc mới ra và lúc tan, độ đậm. */
+/** Đám cháy của thôn: số lưỡi lửa, độ cao bay, thời gian một lưỡi, độ tản chân lửa, cỡ lúc mới và lúc tàn, độ sáng, quầng hắt và cột khói đen. */
+export const FIRE = {
+  color: 0xff7a1e, core: 0xffc04a, tongues: 20, rise: 3.4, seconds: 0.9, spread: 1.2, size: [2.3, 0.45], strength: 0.85,
+  glow: { size: 6, strength: 0.3 },
+  smoke: { color: 0x241c1c, puffs: 8, rise: 6.5, seconds: 6, size: [1.2, 3.6], strength: 0.55 },
+} as const;
+
 export const SMOKE = { color: 0xd9d4cc, puffs: 9, rise: 3.6, seconds: 7, drift: [1.1, -0.35], size: [0.8, 2.6], strength: 0.6 } as const;

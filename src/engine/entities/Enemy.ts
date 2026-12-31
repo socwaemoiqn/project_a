@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { PULL_RANKS, ROOT } from '../../data/afflictions';
 import { CHAMPIONS, type ChampionId } from '../../data/champions';
 import { ENEMIES, ENEMY_HEALTH_BAR, HORDE, HORDE_COMBAT, MIN_FUSE, type EnemyDefinition, type EnemyFrenzy, type EnemyId, type EnemyPhase, type EnemySpecial } from '../../data/enemies';
+import { SURVIVAL } from '../../data/stages';
 import { SERPENT_MOVES } from '../../data/serpentDragon';
 import type { IncomingHit } from '../character/CharacterController';
 import type { ObjectPool, Poolable } from '../core/ObjectPool';
@@ -103,6 +104,8 @@ export class Enemy implements CombatTarget, Poolable {
   championId: ChampionId | null = null;
   /** Tinh anh cuối của trận ngắn: hạ nó là thắng, và nó không thả rương. */
   isFinale = false;
+  /** Phần sát thương con này thật sự mất; dưới 1 là con không hạ được (trận trụ đủ giờ). */
+  damageShare = 1;
   /** Số giây thanh máu trên đầu còn hiện, 0 là ẩn. */
   healthBarTime = 0;
 
@@ -336,6 +339,7 @@ export class Enemy implements CombatTarget, Poolable {
     this.definition = definition;
     this.championId = null;
     this.isFinale = false;
+    this.damageShare = 1;
     this.position.set(x, 0, z);
     this.isInside = this.isUndying = this.isIdle = this.isThrall = this.isBuried = false;
     this.swallowed = 0;
@@ -399,7 +403,8 @@ export class Enemy implements CombatTarget, Poolable {
 
   receiveHit(hit: IncomingHit): boolean {
     if (!this.isTargetable || this.isDropping || this.isRoaring) return false;
-    this.hp -= hit.damage;
+    this.hp -= hit.damage * this.damageShare;
+    if (this.damageShare < 1) this.hp = Math.max(this.hp, this.fullHp * SURVIVAL.hpFloor);
     const next = this.definition.phases?.[this.phaseIndex];
     if (next && this.hp <= this.fullHp * next.hpRatio) {
       // Một đòn quá mạnh cũng không được bỏ qua giai đoạn nào.
@@ -577,6 +582,14 @@ export class Enemy implements CombatTarget, Poolable {
   }
 
   /** Bỏ đòn đang ra và gầm lên. Đòn mới của giai đoạn này, nếu có, được dùng trước. Đòn cũ cũng nhanh lên theo giai đoạn. */
+  /** Sang giai đoạn kế dù máu chưa tới ngưỡng, cho trận tính theo đồng hồ. Hết giai đoạn thì trả về false. */
+  advancePhase(): boolean {
+    const next = this.definition.phases?.[this.phaseIndex];
+    if (!next) return false;
+    this.enterPhase(next);
+    return true;
+  }
+
   private enterPhase(phase: EnemyPhase): void {
     const { roar, specials, frenzy } = phase;
     if (this.specialPhase !== 'NONE') this.endSpecial();
@@ -809,6 +822,8 @@ function hasten(special: EnemySpecial, { tempo, flight }: EnemyPhase): EnemySpec
     case 'skyDevour':
     case 'soulBeam':
     case 'stoneSpikes':
+    case 'ghostPalm':
+    case 'bannerSweep':
     case 'worldMaw':
     case 'soulBanner':
     case 'talismans':

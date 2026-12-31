@@ -107,6 +107,52 @@
         }
       ]
     },
+    "hon_no_chua": {
+      "base": "hon_no",
+      "size": 2,
+      "maxHp": 240,
+      "moveSpeed": 2.8,
+      "contactDamage": 12,
+      "specials": [
+        {
+          "kind": "bolt",
+          "art": "chain",
+          "isMajor": true,
+          "sound": "blink",
+          "shake": 0.15,
+          "minRange": 0,
+          "windup": 0.9,
+          "count": 3,
+          "spread": 0.7,
+          "speed": 9,
+          "range": 11,
+          "bulletRadius": 0.3,
+          "damage": 13,
+          "knockback": 4,
+          "cooldown": 3,
+          "breakStun": 0.7,
+          "slows": 2
+        },
+        {
+          "kind": "barrage",
+          "isMajor": true,
+          "isExclusive": true,
+          "sound": "quake",
+          "shake": 0.2,
+          "minRange": 0,
+          "windup": 0.7,
+          "count": 4,
+          "interval": 0.35,
+          "fuse": 1,
+          "radius": 1.5,
+          "scatter": 1.5,
+          "damage": 16,
+          "knockback": 6,
+          "cooldown": 3.5,
+          "breakStun": 0.7
+        }
+      ]
+    },
     "chap_phap": {
       "base": "de_tu",
       "size": 1.7,

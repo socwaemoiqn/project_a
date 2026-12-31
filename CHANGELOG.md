@@ -4,6 +4,29 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.198.2 - 2027-01-01 00:57 - Thôn ở ải 7 và 8 dễ đi hơn
+
+- [Sửa lỗi] Bỏ trận trụ giữa sân ở ải 7 và 8 Chương 2, không còn bị kẹt khi đang đánh.
+- [Giao diện] Trời ải 8 bớt đỏ.
+
+## 0.198.1 - 2027-01-01 00:51 - Đằng Hoá Nguyên dễ đọc và né hơn
+
+- [Cân bằng] Trụ hồn của Vạn Hồn Thiên La đứng gần giữa sân hơn, ít máu hơn, và lâu hơn mới nổ (13 giây), nên phá kịp cả ba.
+- [Tính năng] Cú nổ Vạn Hồn Thiên La báo bằng vòng vàng: đỡ đúng lúc vòng khép thì không mất máu.
+- [Cân bằng] Sóng của Cửu U Chưởng bắt đầu chậm một nhịp và lan chậm bằng nửa trước.
+
+## 0.198.0 - 2027-01-01 00:29 - Đằng Hoá Nguyên có hình và bộ đòn riêng
+
+- [Tính năng] Đằng Hoá Nguyên hiện bằng hình vẽ riêng, có âm khí, khói và đầu hồn bay quanh người.
+- [Tính năng] Bốn đòn mới: Cửu U Chưởng (bàn tay đập xuống, sóng lan, để lại hố làm chậm), Hồn Phiên quét (nửa này rồi nửa kia, để lại khói độc), xích hồn toả tia làm chậm, và vòng hồn khép.
+- [Tính năng] Còn 1:20 lão tung Che Trời (bàn tay khổng lồ đổ theo ô), còn 0:40 là Vạn Hồn Thiên La (phá trụ hồn để mở vòng an toàn).
+
+## 0.197.0 - 2026-12-31 23:30 - Thôn cháy và trận trụ đủ giờ
+
+- [Tính năng] Ải 7 và 8 Chương 2 đánh ngay trong thôn của Chương 1: ải 7 đang cháy, ải 8 còn tro và trời đỏ.
+- [Tính năng] Ải 7 kết bằng Hồn Nô Đầu Đàn, phóng xích làm chậm và gọi hồn rơi.
+- [Tính năng] Đằng Hoá Nguyên ở ải 8 không hạ được: trụ đủ 2 phút là thắng, càng về sau lão càng dữ. Đòn riêng của lão sẽ làm ở đợt sau.
+
 ## 0.196.1 - 2026-12-31 22:25 - Icon Ngũ Hành Đại Trận không còn bị che
 
 - [Sửa lỗi] Trong trận, hoa văn cạnh số cấp không còn đè lên icon Ngũ Hành Đại Trận.

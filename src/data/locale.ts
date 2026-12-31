@@ -295,6 +295,8 @@ export interface Strings {
   bosses: Record<BossId, { name: string; title: string; text: string; quote?: string; warning: string; enraged: string; ultimate?: string; lines?: Partial<Record<BossLineId, string>> }>;
   /** Nhãn dưới thanh máu của boss miễn nhiễm một hệ sát thương. */
   immunities: Record<DamageElement, string>;
+  /** Dòng trên thanh máu của boss không hạ được, `{time}` là giờ còn phải trụ. */
+  bossSurvive: string;
   /** Tên hệ trên huy hiệu của kỹ năng. */
   elements: Record<DamageElement, string>;
   /** Đứng trước các hệ khắc được một con quái. */
@@ -972,6 +974,7 @@ const vi: Strings = {
     thach_vuong: 'Dậm đất xong toả đạn thành vòng.',
     chu_vuong: 'Phun một lúc năm viên độc xoè rộng.',
     hon_vuong: 'Bắn đạn liên tục theo nhiều hướng.',
+    hon_no_chua: 'Phóng ba sợi xích làm chậm, rồi gọi hồn rơi xuống chỗ ngươi đứng.',
   },
   skipIntro: 'Nhấn hoặc chạm để bỏ qua',
   stages: { ha_son: 'Rời Hằng Nhạc', no_cu: 'Nợ cũ', dam_suong: 'Đầm sương', dang_le: 'Đằng Lệ', truy_sat: 'Truy sát', quyet_minh: 'Quyết Minh Cốc', thon_chay: 'Thôn cháy', huyet_cuu: 'Huyết cừu', rung_thon: 'Rừng gần thôn', duong_nui: 'Đường núi trong đêm', khao_hach: 'Khảo hạch sơn môn', ngoai_mon: 'Ngoại môn dậy sóng', loi_hau_son: 'Lối vào hậu sơn', khe_linh_mach: 'Khe Linh Mạch', stage_1: 'Hậu sơn', co_dam: 'Linh Mạch Cổ Đàm', trial: 'Luyện tập' },
@@ -987,7 +990,7 @@ const vi: Strings = {
   bosses: { 
     dang_le: { name: 'Đằng Lệ', title: 'Cháu cưng của Đằng Hoá Nguyên', text: 'Roi xương quét hai nhát rồi bổ dọc để lại hồn hoả, phóng xích câu kéo lại gần, cắm vòng cờ nối xích hồn (đánh vỡ cờ để mở đường). Nửa máu gọi hồn nô về hút và dội trời hồn xuống từng mảng ô, đứng vào ô trống. Còn 30% máu thì cắm Vạn Hồn Phiên giữa sân: xích hồn quay quanh cờ, quỷ thủ chộp từ đất, rồi Hồn Diệt nổ toàn sân (phá ba trụ hồn để mở vòng an toàn).', lines: { enraged: 'Đánh nữa đi, ta đang vui.', shout: 'Ông nội ta sẽ lột hồn ngươi.' }, warning: 'Đằng Lệ Xuất Hiện', enraged: 'Đằng Lệ nổi sát tâm!' },
     thon_hon_thu: { name: 'Thôn Hồn Thú', title: 'Kẻ ăn hồn dưới đáy cốc', text: 'Há miệng hút rồi táp, sau đó chấn động nổ quanh mình (đi vòng tới khe). Nhả ba vòng hồn, khe xoay dần. Tụ cầu năng lượng bắn Tia Phệ Hồn quét theo bạn (chạy vòng, lướt, hoặc giữ đỡ tới hết). Giậm chân cho cọc đá trồi năm hướng và lao cắn. Nửa máu thì há miệng khổng lồ giữa sân hút bạn trong lúc đá rơi, và lặn đất trồi lên dưới chân.', warning: 'Thôn Hồn Thú Xuất Hiện', enraged: 'Thôn Hồn Thú cuồng nộ!' },
-    dang_hoa_nguyen: { name: 'Đằng Hoá Nguyên', title: 'Lão tổ họ Đằng', text: 'Lao và toả đạn khắp sân, hai lần tung tuyệt kỹ khi cạn máu.', warning: 'Đằng Hoá Nguyên Giáng Lâm', enraged: 'Đằng Hoá Nguyên nổi giận!' },
+    dang_hoa_nguyen: { name: 'Đằng Hoá Nguyên', title: 'Lão tổ họ Đằng', text: 'Không thể hạ, chỉ có thể trụ cho đủ giờ. Cửu U Chưởng đập xuống rồi lan sóng (lướt qua sóng, tránh hố làm chậm), Hồn Phiên quét nửa sân rồi quét nốt nửa kia, xích hồn toả tia làm chậm, vòng hồn khép phải lách qua khe. Còn 1:20 thì bàn tay Che Trời đổ xuống từng mảng sân. Còn 0:40 là Vạn Hồn Thiên La: phá hết trụ hồn rồi đứng vào vòng xanh, hoặc đỡ đúng lúc vòng vàng khép.', warning: 'Đằng Hoá Nguyên Giáng Lâm', enraged: 'Đằng Hoá Nguyên nổi giận!', lines: { shout: 'Vạn Hồn Thiên La!' } },
     trieu_khoi: {
       name: 'Triệu Khôi', title: 'Sư huynh ngoại môn', text: 'Phóng phi kiếm, gọi mưa kiếm rồi đâm lao. Từ 66% máu bày Thất Tinh Kiếm Trận (bị khoá chân, đỡ đúng lúc vòng vàng khép) và dịch chuyển chém hai nhát. Dưới 33% xé trấn phù nhập thể: toả kiếm khắp sân và tung Cự Kiếm Khai Sơn (đứng ngoài vệt đỏ), xong thì kiệt sức. Miễn nhiễm Ngự Kiếm Thuật; chạm vào người hắn không mất máu.', quote: 'Giao viên châu ra, ta để ngươi lành lặn về thôn.', warning: 'Triệu Khôi Ra Tay!', enraged: 'Triệu Khôi Nổi Giận!', ultimate: 'Cự Kiếm Khai Sơn!',
       lines: { enraged: 'Bảy năm của ta... không thể thua một tên gánh củi!', lastStand: 'Trấn phù, nhập thể! Hôm nay ngươi đừng hòng rời sơn môn!', ultimate: 'Cự Kiếm... Khai Sơn!', shout: 'Thất Tinh Kiếm Trận!', defeated: 'Đừng lên hậu sơn... thứ ở đó... đã tỉnh rồi.', victorious: 'Phàm nhân vẫn là phàm nhân.' },
@@ -1004,6 +1007,7 @@ const vi: Strings = {
       },
       text: 'Cuộn thân siết, quật đuôi, lặn xuống đất rồi vọt lên, và gầm ra sóng chỉ đỡ được chứ không né được. Mất nửa máu thì lao từ chín tầng mây và nhả Long Châu dẫn sét, đánh vỡ Long Châu thì rồng choáng. Miễn nhiễm lôi hệ: Thiên Lôi Phù không có tác dụng.', warning: 'Giao Long Thức Tỉnh!', enraged: 'Giao Long Nổi Giận!', ultimate: 'Cửu Thiên Giáng Long!' },
   },
+  bossSurvive: 'Không hạ được. Trụ thêm {time}',
   immunities: {
     metal: 'Miễn nhiễm kim hệ', wood: 'Miễn nhiễm mộc hệ', water: 'Miễn nhiễm thủy hệ', fire: 'Miễn nhiễm hỏa hệ', earth: 'Miễn nhiễm thổ hệ',
     lightning: 'Miễn nhiễm lôi hệ', light: 'Miễn nhiễm quang hệ', dark: 'Miễn nhiễm ám hệ',
@@ -1038,7 +1042,7 @@ const vi: Strings = {
     toxicBlast: 'Từ {stacks} tầng độc gặp Hỏa: nổ, gây ngay {seconds} giây độc lên cả đám.',
     shatter: 'Đóng băng hoặc từ {stacks} tầng lạnh gặp Thổ: vỡ băng, thêm {ratio}% sát thương.',
   },
-  champions: { lang_vuong: 'Huyết Lang Vương', chap_phap: 'Đệ tử chấp pháp', thach_vuong: 'Thạch Ma Vương', chu_vuong: 'Độc Chu Vương', hon_vuong: 'U Hồn Vương' },
+  champions: { lang_vuong: 'Huyết Lang Vương', chap_phap: 'Đệ tử chấp pháp', thach_vuong: 'Thạch Ma Vương', chu_vuong: 'Độc Chu Vương', hon_vuong: 'U Hồn Vương', hon_no_chua: 'Hồn Nô Đầu Đàn' },
   championAppears: 'xuất hiện!',
   chestOpening: 'Đang mở rương...',
   chestTiers: { wood: 'Rương Gỗ', jade: 'Rương Ngọc', gold: 'Rương Kim' },
@@ -1771,6 +1775,7 @@ const en: Strings = {
     thach_vuong: 'Slams the ground and throws out a ring of shots.',
     chu_vuong: 'Spits five venom shots in a wide fan.',
     hon_vuong: 'Keeps firing shots in many directions.',
+    hon_no_chua: 'Throws three slowing chains, then drops souls where you stand.',
   },
   skipIntro: 'Press or tap to skip',
   stages: { ha_son: 'Leaving Heng Yue', no_cu: 'An Old Debt', dam_suong: 'The Misty Marsh', dang_le: 'Teng Li', truy_sat: 'The Hunt', quyet_minh: 'Jue Ming Valley', thon_chay: 'The Burning Village', huyet_cuu: 'Blood Debt', rung_thon: 'Village Woods', duong_nui: 'Mountain Road by Night', khao_hach: 'Trial at the Sect Gate', ngoai_mon: 'Storm in the Outer Sect', loi_hau_son: 'Gate of the Back Mountain', khe_linh_mach: 'Spirit Vein Cleft', stage_1: 'Back Mountain', co_dam: 'Ancient Spirit Pool', trial: 'Training' },
@@ -1786,7 +1791,7 @@ const en: Strings = {
   bosses: { 
     dang_le: { name: 'Teng Li', title: 'Favourite grandson of Teng Huayuan', text: 'Sweeps a bone whip twice then slams it down leaving soul fire, hooks you with a soul chain, and cages you in banners linked by chains (break a banner to get out). At half health he devours soul slaves and rains souls on alternating tiles; stand in a clear one. At 30% he plants the Ten Thousand Soul Banner mid-arena: soul chains sweep round it, ghost hands claw from below, then the whole arena detonates (break the three soul pillars to open a safe ring).', lines: { enraged: 'More. I am enjoying this.', shout: 'Grandfather will flay your soul.' }, warning: 'Teng Li appears!', enraged: 'Teng Li turns vicious!' },
     thon_hon_thu: { name: 'Soul Devourer', title: 'Eater of souls in the valley', text: 'Inhales and snaps, then a shockwave bursts around it (go round to the gap). Spits three closing rings of souls with a turning gap. Charges an orb and fires a Soul Devouring Beam that follows you (circle it, dash, or hold your guard until it ends). Stamps stone spikes out in five lines and lunges. At half health it opens a giant maw mid-arena that drags you in under falling rocks, and burrows to burst out underfoot.', warning: 'The Soul Devourer appears!', enraged: 'The Soul Devourer rages!' },
-    dang_hoa_nguyen: { name: 'Teng Huayuan', title: 'Patriarch of the Teng clan', text: 'Charges and floods the arena with shots. Unleashes an ultimate twice when hurt.', warning: 'Teng Huayuan descends!', enraged: 'Teng Huayuan is furious!' },
+    dang_hoa_nguyen: { name: 'Teng Huayuan', title: 'Patriarch of the Teng clan', text: 'He cannot be slain, only outlasted. A giant palm slams down and sends a ripple (dash through it and avoid the slowing pit), the soul banner sweeps one half of the circle and then the other, soul chains radiate and slow you, and closing soul rings must be slipped through their gap. At 1:20 left giant hands crash across the arena. At 0:40 left comes the Ten Thousand Soul Net: break every soul pillar and stand in the green ring, or block just as the gold ring closes.', warning: 'Teng Huayuan descends!', enraged: 'Teng Huayuan is furious!', lines: { shout: 'Ten Thousand Soul Net!' } },
     trieu_khoi: {
       name: 'Zhao Kui', title: 'Senior outer disciple', text: 'Throws flying swords, rains blades and lunges. From 66% he casts the Seven Star Sword Array (you are rooted; block just as the gold ring closes) and blinks in for two slashes. Below 33% he tears the sealing talisman: swords burst outward and a giant sword cleaves three times (stay out of the red lanes), leaving him exhausted. Immune to Flying Swords; touching him does no damage.', quote: 'Hand over the bead and you may walk home in one piece.', warning: 'Zhao Kui strikes!', enraged: 'Zhao Kui is enraged!', ultimate: 'Mountain-Cleaving Sword!',
       lines: { enraged: 'Seven years of mine... will not lose to a wood hauler!', lastStand: 'Talisman, enter me! You will not walk out of this gate today!', ultimate: 'Mountain... Cleaver!', shout: 'Seven Star Sword Array!', defeated: 'Do not go up the back mountain... the thing there... is awake.', victorious: 'A mortal is still a mortal.' },
@@ -1803,6 +1808,7 @@ const en: Strings = {
       },
       text: 'Coils to crush, sweeps its tail, dives underground and bursts out, and roars a wave you must block, not dodge. At half health it dives from the heavens and spits a lightning orb: shatter the orb to stun it. Immune to lightning: Heavenly Thunder Talisman does nothing.', warning: 'The Flood Dragon awakens!', enraged: 'The Flood Dragon is enraged!', ultimate: 'Ninefold Heaven Descent!' },
   },
+  bossSurvive: 'He cannot be slain. Survive {time}',
   immunities: {
     metal: 'Immune to metal', wood: 'Immune to wood', water: 'Immune to water', fire: 'Immune to fire', earth: 'Immune to earth',
     lightning: 'Immune to lightning', light: 'Immune to light', dark: 'Immune to dark',
@@ -1837,7 +1843,7 @@ const en: Strings = {
     toxicBlast: '{stacks}+ poison stacks meet Fire: explodes for {seconds} s of poison to all nearby.',
     shatter: 'Frozen or {stacks}+ chill stacks meet Earth: shatters for {ratio}% extra damage.',
   },
-  champions: { lang_vuong: 'Blood Wolf King', chap_phap: 'Enforcer Disciple', thach_vuong: 'Stone Fiend King', chu_vuong: 'Venom Spider King', hon_vuong: 'Wraith King' },
+  champions: { lang_vuong: 'Blood Wolf King', chap_phap: 'Enforcer Disciple', thach_vuong: 'Stone Fiend King', chu_vuong: 'Venom Spider King', hon_vuong: 'Wraith King', hon_no_chua: 'Thrall Chief' },
   championAppears: 'appears!',
   chestOpening: 'Opening the chest...',
   chestTiers: { wood: 'Wooden Chest', jade: 'Jade Chest', gold: 'Golden Chest' },

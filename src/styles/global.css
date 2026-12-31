@@ -363,6 +363,16 @@ body,
   pointer-events: none;
 }
 
+/* Đồng hồ phải trụ trước boss không hạ được */
+.boss-clock {
+  margin: 0 0 4px;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #ffd98a;
+  text-shadow: 0 1px 3px #000;
+}
+
 .boss-bar h2 {
   width: fit-content;
   margin: 0 auto 5px;

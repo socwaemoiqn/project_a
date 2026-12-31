@@ -8,7 +8,7 @@ import { MIND_SEA } from './mindSea';
 import type { MoteField, SurfaceId } from './surfaces';
 
 /** Tên sân. Sân gốc trùng tên thư mục hình trong `public/assets/arenas/`; bản đổi giờ và cách bày (`_dem`, `_lang`) mượn thư mục của sân gốc qua `model`. */
-export type ArenaId = 'hau_son' | 'rung_thon' | 'linh_mach' | 'thon_que' | 'son_mon' | 'son_mon_chieu' | 'rung_thon_dem' | 'hau_son_dem' | 'linh_mach_lang' | 'dang_gia' | 'dang_gia_dem' | 'quyet_minh_coc' | 'phuong_thi' | 'tam_hai';
+export type ArenaId = 'hau_son' | 'rung_thon' | 'linh_mach' | 'thon_que' | 'son_mon' | 'son_mon_chieu' | 'rung_thon_dem' | 'hau_son_dem' | 'linh_mach_lang' | 'dang_gia' | 'dang_gia_dem' | 'quyet_minh_coc' | 'phuong_thi' | 'tam_hai' | 'thon_chay' | 'thon_tro';
 
 /** Vật cản đứng (cột, tảng đá, gốc cây): tâm trên mặt sàn, cạnh của đế vuông và chiều cao. */
 export type Pillar = readonly [x: number, z: number, size: number, height: number];
@@ -68,6 +68,10 @@ export interface ArenaDefinition {
   critters?: readonly CritterPlacement[];
   /** Chỗ khói bếp bay lên: tâm và độ cao của nóc nhà hoặc miệng ống khói. */
   smoke?: readonly (readonly [x: number, y: number, z: number])[];
+  /** Đám cháy: chân ngọn lửa và cỡ so với `FIRE`. Chỉ để nhìn, không làm đau ai. */
+  fires?: readonly (readonly [x: number, y: number, z: number, scale: number])[];
+  /** Dọn mọi thứ dựng trong bán kính này quanh giữa sân (hình, bóng bake sẵn), cho sân mượn hình mà giữa đó là vật cản. */
+  clearCentre?: number;
   /** Lá khô bị hất tung khi có lực mạnh. Bỏ trống là sân không có lá rụng. */
   litter?: Foliage;
   /** Vũng nước có sẵn, dẫn điện khi trúng sét: tâm và bán kính. */
@@ -107,6 +111,32 @@ const MOONLIT: NightDefinition = {
   lanterns: { power: 1, reach: 1, halo: 1 },
   motes: 0xc8ff86,
 };
+
+/** Trời đỏ trên thôn cháy. Trăng cùng hướng nắng của thôn, chỉ đổi màu. */
+const BURNING: NightDefinition = {
+  skyColor: 0x3a1210,
+  sun: { color: 0xff8a5c, intensity: 2.3 },
+  ambient: { sky: 0xc87a6a, ground: 0x4a2c2a, intensity: 1.8 },
+  scenery: 0xc09088,
+  environment: 0.35,
+  water: 0x7a3a34,
+  lanterns: { power: 2, reach: 1.2, halo: 1.2 },
+  motes: 0xff8a30,
+};
+
+/** Đám cháy trên mái và sạp của thôn, chỗ đặt theo `buildings` của `thon_que`. */
+const VILLAGE_FIRES: NonNullable<ArenaDefinition['fires']> = [
+  [-20.5, 4.2, -18.4, 1.5], [-16.5, 3.6, -17.6, 1.1], [-23.9, 1.8, -18.1, 0.9], [8.6, 3.8, 14.3, 1.4], [20.5, 3.8, 10.8, 1.3],
+  [11.5, 3.8, 25.8, 1], [24.5, 3.8, 24.3, 1.1], [26, 3.4, -15.5, 1.2], [27.4, 3.4, -5.8, 0.9], [9.5, 1.8, -21.4, 0.8],
+  [13.6, 1.8, -12.3, 0.9], [18.4, 1.8, -5.5, 0.8], [-24.9, 0.6, -10.4, 0.8], [-28.2, 1.6, 22.5, 0.9], [-25, 1.8, 26.6, 0.8], [5.6, 3.4, -5.6, 0.8],
+];
+
+/** Đồ bị xô đổ trên đường thôn lúc cháy. */
+const RUINED_PROPS: NonNullable<ArenaDefinition['props']> = [
+  ['jar', -13.4, -9.8], ['jar', -10.6, -12.2, 0.85], ['basket', -12, -7.6], ['jar', 7.4, 8.8], ['basket', 12.2, -8.6], ['jar', 15.4, -15.8],
+  ['deadTree', -9, 6.4], ['deadTree', 9.4, -3.2], ['deadTree', -3.6, -11], ['deadTree', 3.2, 10.4],
+  ['oilBarrel', 22.4, -11], ['oilBarrel', -9.6, 9.8], ['waterVat', -7.6, -3.4], ['waterVat', 7.8, 2.6], ['spring', 0, 13],
+];
 
 const BASE_ARENAS: Readonly<Record<'hau_son' | 'rung_thon' | 'linh_mach' | 'thon_que' | 'son_mon' | 'dang_gia' | 'quyet_minh_coc' | 'phuong_thi', ArenaDefinition>> = {
   /**
@@ -436,9 +466,47 @@ const BASE_ARENAS: Readonly<Record<'hau_son' | 'rung_thon' | 'linh_mach' | 'thon
   },
 };
 
+/** Thôn của hai ải cháy bỏ trận trụ truyền tống giữa sân: đánh boss ở đó dễ kẹt. */
+const VILLAGE_CLEARED = 5.4;
+const OPEN_VILLAGE = {
+  clearCentre: VILLAGE_CLEARED,
+  pillars: BASE_ARENAS.thon_que.pillars.filter(([x, z]) => Math.hypot(x, z) > VILLAGE_CLEARED),
+};
+
 /** Mọi sân: sân gốc, rồi các bản đổi giờ trong ngày và cách bày vật của chúng. Cột và nhà giữ nguyên vì đã dựng sẵn trong hình. */
 export const ARENAS: Readonly<Record<ArenaId, ArenaDefinition>> = {
   ...BASE_ARENAS,
+  /** Thôn của Chương 1 đang cháy: không còn gà chó, không còn khói bếp, chỉ có lửa và đồ đổ. */
+  thon_chay: {
+    ...BASE_ARENAS.thon_que,
+    ...OPEN_VILLAGE,
+    night: BURNING,
+    isAlwaysNight: true,
+    critters: [],
+    smoke: [],
+    fires: VILLAGE_FIRES,
+    props: RUINED_PROPS,
+    motes: { color: 0xff8a30, count: 160, size: 0.2 },
+  },
+  /** Thôn sau đám cháy, trời xám tro ửng đỏ: lửa chỉ còn vài chỗ, khói bốc từ tro. */
+  thon_tro: {
+    ...BASE_ARENAS.thon_que,
+    ...OPEN_VILLAGE,
+    night: {
+      ...BURNING,
+      skyColor: 0x34161a,
+      sun: { color: 0xf09478, intensity: 2.25 },
+      ambient: { sky: 0xb48c90, ground: 0x483234, intensity: 1.85 },
+      scenery: 0xaa8c8a,
+      water: 0x62424a,
+    },
+    isAlwaysNight: true,
+    critters: [],
+    smoke: VILLAGE_FIRES.map(([x, y, z]) => [x, y, z] as const),
+    fires: VILLAGE_FIRES.filter((_, i) => i % 3 === 0).map(([x, y, z, scale]) => [x, y, z, scale * 0.6] as const),
+    props: RUINED_PROPS,
+    motes: { color: 0xc8b4b0, count: 140, size: 0.18 },
+  },
   /** Tâm Hải: thức hải của nhân vật, nơi đánh Tâm ma. Đài tròn trống trải giữa mặt nước đen, không vật cản. Hình ở mindSeaModel.ts. */
   tam_hai: {
     halfSize: MIND_SEA.radius,

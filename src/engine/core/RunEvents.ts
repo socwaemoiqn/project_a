@@ -39,6 +39,8 @@ export interface RunEventMap {
   /** Cấp mới. Thẻ được đưa ra ở đầu frame sau. */
   'level:up': number;
   /** Ván vừa có kết quả. Kỷ lục và bảng tổng kết đã chốt xong. */
+  /** Đã trụ đủ giờ trước boss không hạ được: tính là thắng. */
+  'boss:survived': Enemy;
   'run:ended': 'VICTORY' | 'GAME_OVER';
   'phase:changed': FlowPhase;
 }

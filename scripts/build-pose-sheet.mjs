@@ -72,7 +72,18 @@ const drifter = (file, size, scale) => ({
 /** Ô của bảng ra đòn Đằng Lệ có tâm người khác nhau, nên mỗi nhóm một mục. */
 const dangLeAttack = (center, ...cells) => ({ file: 'dang_le_ra_don', center, scale: 0.85, loose: true, frames: cells.map((cell) => ({ cell })) });
 
+/** Đằng Hoá Nguyên: tâm người lệch trái tâm ô vì có hồn phiên bên cạnh, nên mỗi nhóm ô một mục. */
+const teng = (file, center, ...cells) => ({ file, center, scale: 0.84, loose: true, frames: cells.map((cell) => ({ cell })) });
 const RECIPES = {
+  // Lơ lửng 0-7, thở 8-11, rồi giơ tay 12, ấn chưởng 13, quét phiên 14, bắt quyết 15, gầm 16, ôm mặt 17, chỉ tay 18, cười 19.
+  dang_hoa_nguyen: {
+    target: 'enemies/dang_hoa_nguyen.webp', ground: 0.03, pivot: 0.5,
+    pictures: [
+      teng('dang_hoa_nguyen_dang', 0.47, 1, 2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4),
+      teng('dang_hoa_nguyen_dang', 0.45, 5), teng('dang_hoa_nguyen_dang', 0.51, 6, 7), teng('dang_hoa_nguyen_dang', 0.49, 8),
+      teng('dang_hoa_nguyen_ra_don', 0.48, 6, 4, 7, 2),
+    ],
+  },
   // Đi 0-7, thở 8-11, rồi thu mình 12, lao 13, há miệng hút 14, nhả hồn 15, chúi đầu đào 16, gầm 17, choáng 18, vọt lên 19.
   // Ô 12 của bảng đi bị dấu mờ của công cụ vẽ đè lên chân, nên nhịp thở mượn lại ô 10.
   thon_hon_thu: {
