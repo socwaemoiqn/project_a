@@ -1,5 +1,5 @@
 /**
- * @file Pixel art của đòn quái con: đạn riêng (giọt nước, kiếm khí, mũi tên) và đồ vẽ kèm đòn (cầu lửa, lá bùa, chuỳ gỗ, đá, mảnh gỗ, tàn lửa).
+ * @file Pixel art của đòn quái con: đạn riêng (giọt nước, kiếm khí, mũi tên) và đồ vẽ kèm đòn (cầu lửa, lá bùa, chuỳ gỗ, đá, mảnh gỗ, tàn lửa, xiềng, đao, lưới, chuỳ gai, thương, gai xương, oán hỏa).
  * `EnemyBulletSystem` và `MoveEffects` dùng. Đòn chọn hình bằng trường `art` trong enemies.json. Hình có hướng thì vẽ quay sang phải.
  */
 import * as THREE from 'three';
@@ -12,7 +12,7 @@ export interface PixelArt {
   height: number;
 }
 
-export type BulletArtId = 'water' | 'swordQi' | 'arrow' | 'soul';
+export type BulletArtId = 'water' | 'swordQi' | 'arrow' | 'soul' | 'chain' | 'sabre' | 'net' | 'darkBolt' | 'ironBall';
 
 const ARROW: PixelArt = {
   rows: [
@@ -28,7 +28,7 @@ const ARROW: PixelArt = {
 };
 
 /** Đạn riêng. `scale` lúc vẽ là bán kính viên đạn; `trail` là màu vệt bay và tia lửa lúc chạm. */
-export const BULLET_ART: Readonly<Record<BulletArtId, PixelArt & { trail: number }>> = {
+export const BULLET_ART: Readonly<Record<BulletArtId, PixelArt & { trail: number; spins?: boolean }>> = {
   water: {
     rows: [
       '......oooo..',
@@ -78,9 +78,35 @@ export const BULLET_ART: Readonly<Record<BulletArtId, PixelArt & { trail: number
     height: 1.5,
     trail: 0xa45cff,
   },
+  // Móc xiềng của Hồn Nô: vòng cùm sắt ám hồn xanh.
+  chain: {
+    rows: ['...oooo..', '..oiiiio.', 'ooio..oio', 'bbio..oio', 'ooio..oio', '..oiiiio.', '...oooo..'],
+    palette: { o: '#1d2733', i: '#a9bccd', b: '#6fd8ff' },
+    width: 2.4, height: 1.9, trail: 0x6fd8ff,
+  },
+  // Đao cong của tán tu, xoay khi bay.
+  sabre: {
+    rows: ['....ooooo..', '..oowwwwwo.', '.owwwsssso.', 'owwsoooo...', 'owso.......', 'ohgo.......', '.ohho......', '..oo.......'],
+    palette: { o: '#2a2320', w: '#f4f7fb', s: '#a8b4c4', g: '#c9a24a', h: '#7a4a24' },
+    width: 3, height: 2.2, trail: 0xdfe8f4, spins: true,
+  },
+  // Lưới bắt sống, có chì ở bốn góc.
+  net: {
+    rows: ['gg.......gg', 'ggr.r.r.rgg', '.r.r.r.r.r.', '..rrrrrrr..', '.r.r.r.r.r.', '..rrrrrrr..', '.r.r.r.r.r.', 'ggr.r.r.rgg', 'gg.......gg'],
+    palette: { r: '#c8b98a', g: '#4a4a55' },
+    width: 2.6, height: 2.2, trail: 0xc8b98a, spins: true,
+  },
+  // Tên nỏ họ Đằng: thân đen, lông tím, đầu thép.
+  darkBolt: { ...ARROW, palette: { f: '#9b6bff', s: '#2a2233', t: '#cfd8ff' }, trail: 0x9b6bff },
+  // Chuỳ gai của Thiết Khôi.
+  ironBall: {
+    rows: ['....o....', '.o.oio.o.', '..oiiio..', '.oiwiiio.', 'oiiiiiiio', '.oiiiiio.', '..oiiio..', '.o.oio.o.', '....o....'],
+    palette: { o: '#201c22', i: '#70737f', w: '#d8dbe4' },
+    width: 2.3, height: 2.3, trail: 0xff8a3a, spins: true,
+  },
 };
 
-export type MoveSpriteId = 'fire' | 'talisman' | 'mace' | 'nocked' | 'rock' | 'splinter' | 'ember' | 'claw' | 'venom' | 'soul';
+export type MoveSpriteId = 'fire' | 'talisman' | 'mace' | 'nocked' | 'rock' | 'splinter' | 'ember' | 'claw' | 'venom' | 'soul' | 'spear' | 'spike' | 'drop' | 'ghostFire';
 
 /** Đồ vẽ kèm đòn. */
 export const MOVE_SPRITES: Readonly<Record<MoveSpriteId, PixelArt>> = {
@@ -132,6 +158,26 @@ export const MOVE_SPRITES: Readonly<Record<MoveSpriteId, PixelArt>> = {
     height: 1,
   },
   nocked: ARROW,
+  spear: {
+    rows: ['....p.........w...', '...pp.........ww..', 'ssssssssssssssttww', '...pp.........ww..', '....p.........w...'],
+    palette: { p: '#9b4bd0', s: '#3a2a30', t: '#8c93a6', w: '#eef2ff' },
+    width: 4.4, height: 1.2,
+  },
+  spike: {
+    rows: ['...o...', '..owo..', '..owo..', '.owwbo.', '.owwbo.', 'owwwbbo', 'owwbbbo', 'ooooooo'],
+    palette: { o: '#3a3038', w: '#f2ead8', b: '#b7a98c' },
+    width: 1.1, height: 1.5,
+  },
+  drop: {
+    rows: ['..o..', '.olo.', 'ollwo', 'ollbo', '.ooo.'],
+    palette: { o: '#3d5a78', l: '#cfeaff', w: '#ffffff', b: '#8fbfe0' },
+    width: 0.6, height: 0.7,
+  },
+  ghostFire: {
+    rows: ['...b....', '..bb.b..', '..blb...', '.bllbb..', '.bllllb.', 'bllwwllb', 'blwkwkwb', 'blwwwwwb', '.blwkwb.', '..bbbb..'],
+    palette: { b: '#2340c8', l: '#4f8cff', w: '#dbe9ff', k: '#14205a' },
+    width: 1.5, height: 1.9,
+  },
   rock: {
     rows: ['..oooo..', '.ollggo.', 'olllgggo', 'ollggggo', 'oggggddo', '.oggddo.', '..oooo..'],
     palette: { o: '#2e2620', l: '#c9b79a', g: '#8f7d68', d: '#5e5044' },

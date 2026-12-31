@@ -798,6 +798,9 @@ function hasten(special: EnemySpecial, { tempo, flight }: EnemyPhase): EnemySpec
     case 'stoneSpikes':
     case 'worldMaw':
     case 'soulBanner':
+    case 'talismans':
+    case 'swoop':
+    case 'spikes':
       return { ...special, windup };
   }
 }

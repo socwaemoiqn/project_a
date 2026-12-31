@@ -227,6 +227,13 @@ export const TEST_SCENES = {
       groups: [{ id: 'am_hon', count: 18 }, { id: 'yeu_lang', count: 3 }, { id: 'doc_chu', count: 3 }],
     },
   },
+  'quai-c2': {
+    name: 'Quái con Chương 2', hint: 'Mười một con mới: xiềng làm chậm, đao quay về, thương và lưới, trận bùa, tên liên châu, chuỳ xích, vệt máu, vũng độc, rắn sương, oán hỏa bổ nhào, gai xương. Phím T để làm lại.',
+    setup: {
+      ...BASE, isStill: false,
+      groups: ['hon_no', 'tan_tu_cuop', 'gia_tuong', 'phu_su', 'no_thu', 'thiet_khoi', 'huyet_lang', 'chuong_thiem', 'vu_xa', 'oan_hoa', 'cot_ma'].map((id) => ({ id: id as EnemyId, count: 1 })),
+    },
+  },
   'tu-do': { name: 'Sân trống', hint: 'Tự chọn kỹ năng và thả quái.', setup: BASE },
 } as const satisfies Readonly<Record<string, TestScene>>;
 

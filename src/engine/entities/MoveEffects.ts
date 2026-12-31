@@ -20,6 +20,8 @@ class Piece {
   sprite: MoveSpriteId = 'rock';
   /** Rơi theo đường định sẵn, không theo trọng lực. */
   isDrop = false;
+  /** Trồi từ sàn lên rồi đứng đó, như gai xương. */
+  isRise = false;
   readonly position = new THREE.Vector3();
   readonly velocity = new THREE.Vector3();
   time = 0;
@@ -67,9 +69,22 @@ export class MoveEffects implements GameSystem {
     if (!piece) return;
     piece.sprite = sprite;
     piece.isDrop = true;
+    piece.isRise = false;
     piece.position.set(x, DROP.height, z);
     piece.time = 0;
     piece.life = duration;
+  }
+
+  /** Một hình trồi từ sàn lên tại (x, z), đứng `life` giây rồi mất. */
+  erupt(sprite: MoveSpriteId, x: number, z: number, life: number): void {
+    const piece = this.pieces.acquire();
+    if (!piece) return;
+    piece.sprite = sprite;
+    piece.isDrop = false;
+    piece.isRise = true;
+    piece.position.set(x, 0, z);
+    piece.time = 0;
+    piece.life = life;
   }
 
   /** Mảnh văng ra từ chỗ (x, z). */
@@ -81,6 +96,7 @@ export class MoveEffects implements GameSystem {
       const speed = DEBRIS.speed * (0.4 + Math.random() * 0.6);
       piece.sprite = sprite;
       piece.isDrop = false;
+      piece.isRise = false;
       piece.position.set(x, 0.3, z);
       piece.velocity.set(Math.cos(angle) * speed, DEBRIS.lift * (0.5 + Math.random() * 0.5), Math.sin(angle) * speed);
       piece.time = 0;
@@ -107,7 +123,11 @@ export class MoveEffects implements GameSystem {
         continue;
       }
       const { position, velocity, sprite } = piece;
-      if (piece.isDrop) {
+      if (piece.isRise) {
+        const t = Math.min(1, piece.time / 0.1);
+        position.y = -0.3 + 0.95 * t;
+        this.batches[sprite].add(position, billboard, 0.6 + 0.4 * t, 0xffffff);
+      } else if (piece.isDrop) {
         const t = piece.time / piece.life;
         position.y = DROP.floor + (DROP.height - DROP.floor) * (1 - t * t);
         const sway = Math.sin(piece.time * DROP.rate) * DROP.sway * (1 - t);

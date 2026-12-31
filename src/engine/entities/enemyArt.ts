@@ -602,6 +602,13 @@ const KHOI_LOI: EnemyArt = {
   },
 };
 
+/** Cùng dáng với `art`, pha mọi màu về phía `tint`: hình tạm của quái Chương 2 khi chưa có ảnh vẽ. */
+function tinted(art: EnemyArt, tint: string, amount = 0.45): EnemyArt {
+  const target = new THREE.Color(tint);
+  const mix = (color: string): string => `#${new THREE.Color(color).lerp(target, amount).getHexString()}`;
+  return { ...art, draw: (rect, frame) => art.draw((x, y, w, h, color) => rect(x, y, w, h, mix(color)), frame) };
+}
+
 const ART: Readonly<Record<EnemyId, EnemyArt>> = {
   am_hon: AM_HON, yeu_lang: YEU_LANG, thach_ma: THACH_MA, doc_chu: DOC_CHU, yeu_lang_vuong: YEU_LANG_VUONG, cuu_u_yeu_vuong: CUU_U_YEU_VUONG,
   thanh_moc_giao_long: THANH_MOC_GIAO_LONG,
@@ -613,6 +620,17 @@ const ART: Readonly<Record<EnemyId, EnemyArt>> = {
   // Hình dự phòng khi ảnh mượn không tải được.
   no_khoi: KHOI_LOI,
   phu_de_tu: DE_TU,
+  hon_no: tinted(AM_HON, '#9fd4e8', 0.6),
+  tan_tu_cuop: tinted(DE_TU, '#8a6a3a'),
+  gia_tuong: tinted(DE_TU, '#2a1c48'),
+  phu_su: tinted(DE_TU, '#3a2050'),
+  no_thu: tinted(KHOI_LOI, '#3a2a5a'),
+  thiet_khoi: tinted(KHOI_LOI, '#5a6272', 0.6),
+  huyet_lang: tinted(YEU_LANG, '#8a0f1c', 0.6),
+  chuong_thiem: tinted(DOC_CHU, '#7a4a80', 0.6),
+  vu_xa: tinted(THUY_LINH, '#e8f4ff', 0.55),
+  oan_hoa: tinted(QUY_HOA, '#2f6aff', 0.65),
+  cot_ma: tinted(THACH_MA, '#e8dcc0', 0.6),
   trieu_khoi: TRIEU_KHOI,
   // Boss mượn đòn (`BORROWED_BOSSES`) mượn luôn hình.
   dang_le: TRIEU_KHOI,

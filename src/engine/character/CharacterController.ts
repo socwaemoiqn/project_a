@@ -19,6 +19,7 @@ import {
   type PresetId,
   type TriggerAction,
 } from '../../data/characterConfig';
+import { HORDE_COMBAT } from '../../data/enemies';
 import type { DamageElement } from '../../data/elements';
 import { BAGUA_STRIKE } from '../../data/baguaStrike';
 import { DRAGON_PALM } from '../../data/dragonPalm';
@@ -70,6 +71,8 @@ export interface IncomingHit {
   isUnblockable?: boolean;
   /** Trúng mà không đỡ thì bị giữ chân chừng này giây: không đi và không lướt được, vẫn chém và đỡ được. */
   root?: number;
+  /** Trúng mà không đỡ thì đi chậm chừng này giây, xem `HORDE_COMBAT.slowFactor`. */
+  slow?: number;
   /** Người chơi trúng mà không đỡ thì dính độc, xem `PLAYER_POISON`. */
   poisons?: boolean;
 }
@@ -220,6 +223,8 @@ export class CharacterController {
   private rootTime = 0;
   /** Số giây còn bị khoá chân, xem `pin`. */
   private pinTime = 0;
+  /** Số giây còn bị đi chậm. */
+  private slowTime = 0;
   private dashRest = 0;
   /** Số giây cú lướt còn kéo dài thêm được nếu vẫn giữ phím. */
   private dashStretch = 0;
@@ -416,7 +421,7 @@ export class CharacterController {
     this.animator.reset();
     this.refreshSpecials();
     this.dashRest = this.dashTime = this.dashStretch = this.spiritPause = 0;
-    this.invulnerable = this.rewindGuard = this.wardTime = this.rootTime = this.pinTime = 0;
+    this.invulnerable = this.rewindGuard = this.wardTime = this.rootTime = this.pinTime = this.slowTime = 0;
     this.isBlinking = false;
     this.velocity.set(0, 0);
     this.knockback.set(0, 0);
@@ -478,7 +483,7 @@ export class CharacterController {
     this.clearBuffers();
     this.animator.reset();
     this.isBlinking = false;
-    this.dashTime = this.dashStretch = this.spiritPause = this.rootTime = 0;
+    this.dashTime = this.dashStretch = this.spiritPause = this.rootTime = this.slowTime = 0;
     this.velocity.set(0, 0);
     this.knockback.set(0, 0);
     this.refillGuard();
@@ -594,6 +599,7 @@ export class CharacterController {
     }
     if (result === 'BLOCK_IMPACT') this.drainGuard((GUARD.hitCost + hit.damage * GUARD.hitCostPerDamage) * (1 - this.body.guardDrain));
     if (result === 'HIT' && hit.poisons) this.envenom(damage);
+    if (result === 'HIT' && hit.slow) this.slowTime = hit.slow;
     if (result === 'HIT' && hit.root) {
       this.rootTime = hit.root;
       this.dashTime = this.dashStretch = 0;
@@ -752,6 +758,7 @@ export class CharacterController {
     }
     this.rootTime = Math.max(0, this.rootTime - dt);
     this.pinTime = Math.max(0, this.pinTime - dt);
+    this.slowTime = Math.max(0, this.slowTime - dt);
     if (this.rootTime > 0 || this.pinTime > 0) moveX = moveZ = 0;
 
     const { state } = this.animator;
@@ -762,7 +769,7 @@ export class CharacterController {
     if (this.dashTime > 0) {
       this.advanceDash(dt);
     } else {
-      const maxSpeed = this.topSpeed * this.moveFactor(state);
+      const maxSpeed = this.topSpeed * this.moveFactor(state) * (this.slowTime > 0 ? HORDE_COMBAT.slowFactor : 1);
       const response = 1 - Math.exp(-16 * dt);
       this.velocity.x += (moveX * maxSpeed - this.velocity.x) * response;
       this.velocity.y += (moveZ * maxSpeed - this.velocity.y) * response;
