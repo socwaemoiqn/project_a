@@ -27,9 +27,10 @@ export class DeathBolts {
     }
   }
 
-  strike(fromX: number, fromZ: number, toX: number, toZ: number, billboard: THREE.Quaternion): void {
+  /** Vẽ một tia. `isNew` sai thì vẽ lại tia vừa rồi, dùng lúc đầu tia còn đang bay. */
+  strike(fromX: number, fromZ: number, toX: number, toZ: number, billboard: THREE.Quaternion, isNew: boolean): void {
+    if (isNew) this.next = (this.next + 1) % this.bolts.length;
     const bolt = this.bolts[this.next];
-    this.next = (this.next + 1) % this.bolts.length;
     this.view.set(0, 0, 1).applyQuaternion(billboard);
     for (let i = 0; i <= segments; i++) {
       const t = i / segments;

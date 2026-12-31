@@ -7803,7 +7803,6 @@ input[type='range'] {
   animation: death-word 1.3s cubic-bezier(.22, .8, .24, 1) forwards;
 }
 
-.death-word-small { width: min(300px, 34vw); animation-duration: 0.9s; }
 .death-word-ink { fill: #e3132b; stroke: #120003; stroke-width: 9; paint-order: stroke; font-family: var(--font-display); font-size: 140px; font-weight: 700; }
 .death-word-seal { fill: #3d0008; opacity: 0.55; font-family: KaiTi, STKaiti, 'Kaiti SC', serif; font-size: 210px; }
 .death-word-slash { fill: #120003; }

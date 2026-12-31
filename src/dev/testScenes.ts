@@ -155,7 +155,7 @@ export const TEST_SCENES = {
     setup: { ...BASE, stage: 'huyet_cuu', isStill: false, isEndless: false, isCharged: true, skills: { ngu_kiem: 3 }, groups: [{ id: 'dang_hoa_nguyen', count: 1 }] },
   },
   'sat-tu': {
-    name: 'Cực Cảnh: sét Tử', hint: 'Bấm V: sét đỏ nhảy qua tối đa 10 quái con mỗi đợt và giết chúng. Thạch Ma (hạng tinh anh) không bị đánh. Phím T để làm lại.',
+    name: 'Cực Cảnh: sét Tử', hint: 'Bấm V: tối đa 3 tia sét đỏ, mỗi tia đi lần lượt qua 10 quái con và giết chúng. Thạch Ma (hạng tinh anh) không bị đánh. Phím T để làm lại.',
     setup: { ...BASE, stage: 'huyet_cuu', isStill: false, isEndless: false, isCharged: true, groups: [{ id: 'yeu_lang', count: 40 }, { id: 'thach_ma', count: 3 }] },
   },
   'dang-hoa': {

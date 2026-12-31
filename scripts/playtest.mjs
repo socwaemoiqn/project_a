@@ -7635,25 +7635,35 @@ test('Cực Cảnh: nạp sát ý, bật bằng V, nhanh hơn, làm boss khựng
   assert.deepEqual(result.spent, { state: 'spent', uses: 0, charge: 0 });
 });
 
-test('Cực Cảnh: sét Tử giết tối đa 10 quái con mỗi đợt, chừa Thạch Ma, hiện chữ Tử', async (page) => {
+test('Cực Cảnh: sét Tử đi từng con, tối đa 3 tia, chừa Thạch Ma, chữ Tử một lần', async (page) => {
   await page.evaluate(() => { window.location.hash = '#thu/sat-tu'; });
   await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.enemies.active.some((enemy) => enemy.id === 'yeu_lang'));
-  await look(page, () => { engine.player.isImmortal = true; engine.skills.update = () => {}; window.drive(1); });
+  await look(page, () => {
+    engine.player.isImmortal = true;
+    engine.skills.update = () => {};
+    window.words = 0;
+    engine.bus.on('extreme:death', () => { window.words++; });
+    window.drive(1);
+  });
   await page.keyboard.press('v');
   const first = await look(page, () => {
     const count = (rank) => engine.enemies.active.filter((enemy) => enemy.isAlive && enemy.definition.rank === rank).length;
     const before = { minion: count('minion'), elite: count('elite') };
-    window.drive(1.8);
-    return { before, after: { minion: count('minion'), elite: count('elite') } };
+    window.drive(1.6);
+    return { before, minion: count('minion') };
   });
   await page.locator('.death-word').waitFor({ state: 'attached' });
   const last = await look(page, () => {
-    window.drive(9);
-    return { minion: engine.enemies.active.filter((enemy) => enemy.isAlive && enemy.definition.rank === 'minion').length, elite: engine.enemies.active.filter((enemy) => enemy.isAlive && enemy.definition.rank === 'elite').length };
+    window.drive(10);
+    const count = (rank) => engine.enemies.active.filter((enemy) => enemy.isAlive && enemy.definition.rank === rank).length;
+    return { minion: count('minion'), elite: count('elite'), words: window.words };
   });
-  assert.equal(first.before.minion - first.after.minion, 10, JSON.stringify(first));
-  assert.equal(last.minion, 0);
+  // Đi từng con nên sau hơn nửa giây mới hạ được vài con, chưa phải cả chục.
+  const early = first.before.minion - first.minion;
+  assert.ok(early >= 1 && early <= 4, JSON.stringify(first));
+  assert.equal(first.before.minion - last.minion, 30, JSON.stringify(last));
   assert.equal(last.elite, first.before.elite);
+  assert.equal(last.words, 1);
 });
 
 test('boss Đằng Hoá Nguyên: chưởng để lại hố chậm, phiên quét hai nửa, xích làm chậm, vòng hồn, Che Trời và Vạn Hồn Thiên La', async (page) => {

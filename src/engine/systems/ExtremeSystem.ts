@@ -1,8 +1,8 @@
 /**
  * @file Cực Cảnh: thanh sát ý nạp bằng hạ quái, đánh trúng boss, đỡ hoàn hảo và lướt xuyên đòn; đầy thì bấm V: sát ý nổ
  * quanh người, boss khựng, rồi một lúc mạnh và nhanh hơn hẳn, chiêu hồi lại, không bị đánh khựng. Mỗi trận có số lượt
- * giới hạn, boss cuối (hoặc tinh anh cuối) ra thì được thêm. Đang bật thì sét "Tử" tự tung từng đợt, nhảy qua các quái con
- * và giết chúng (`DeathBolts` vẽ); boss và tinh anh không bị chọn. Số liệu ở src/data/extreme.ts, hình ở `ExtremeAura`, thanh ở `BattleBar`.
+ * giới hạn, boss cuối (hoặc tinh anh cuối) ra thì được thêm. Đang bật thì sét "Tử" tự tung vài tia, mỗi tia đi lần lượt qua
+ * từng quái con và giết chúng (`DeathBolts` vẽ); boss và tinh anh không bị chọn. Số liệu ở src/data/extreme.ts, hình ở `ExtremeAura`, thanh ở `BattleBar`.
  */
 import type * as THREE from 'three';
 import { EXTREME } from '../../data/extreme';
@@ -29,7 +29,7 @@ export interface ExtremeContext {
   burst: () => void;
   /** Giết hẳn một quái con bị sét "Tử" đánh trúng. */
   execute: (enemy: Enemy) => void;
-  /** Một đợt sét "Tử" vừa bắt đầu; `isFirst` là đợt đầu của lần bật. */
+  /** Một tia sét "Tử" vừa phóng ra; `isFirst` là tia đầu của lần bật. */
   onDeathCast: (isFirst: boolean) => void;
 }
 
@@ -42,13 +42,15 @@ export class ExtremeSystem implements GameSystem {
   private hasBossUses = false;
   private readonly aura: ExtremeAura;
   private readonly bolts: DeathBolts;
-  /** Giờ tới đợt sét kế, số con đợt này còn được đánh, giờ tới nhịp nhảy kế, điểm tia đang đứng. */
+  /** Giờ tới tia kế, số tia đã phóng, số con tia này còn được đánh, quãng nghỉ, thời gian đã bay, đích và điểm tia đang đứng. */
   private castWait = 0;
+  private casts = 0;
   private hopsLeft = 0;
   private hopWait = 0;
+  private flown = 0;
+  private victim: Enemy | null = null;
   private fromX = 0;
   private fromZ = 0;
-  private hasCast = false;
   private idle = 0;
   private remaining = 0;
   /** Boss còn chờ ăn cú khựng của lần bật này. */
@@ -76,8 +78,8 @@ export class ExtremeSystem implements GameSystem {
     this.uses--;
     this.remaining = EXTREME.duration;
     this.castWait = EXTREME.death.first;
-    this.hopsLeft = 0;
-    this.hasCast = false;
+    this.casts = this.hopsLeft = 0;
+    this.victim = null;
     this.hasStaggered = false;
     player.haste = 1 + EXTREME.haste;
     player.isRampaging = true;
@@ -127,6 +129,7 @@ export class ExtremeSystem implements GameSystem {
   reset(): void {
     this.bolts.clear();
     this.hopsLeft = 0;
+    this.victim = null;
     if (this.state === 'active') this.end();
     this.uses = EXTREME.uses;
     this.hasBossUses = false;
@@ -188,36 +191,47 @@ export class ExtremeSystem implements GameSystem {
     this.gain(EXTREME.bossPerSecond * dt);
   }
 
-  /** Đợt sét "Tử": tới giờ thì bắt đầu từ người chơi, rồi mỗi nhịp nhảy sang quái con gần nhất. Không có con nào thì chờ. */
+  /** Sét "Tử": tới giờ thì phóng một tia từ người chơi. Tia bay tới quái con gần nhất, giết nó, nghỉ một chút rồi mới bay tiếp. */
   private cast(dt: number, billboard: THREE.Quaternion): void {
-    const { targets, hop, every } = EXTREME.death;
+    const { bolts, targets, flight, pause, every } = EXTREME.death;
     this.castWait -= dt;
     if (this.hopsLeft <= 0) {
-      if (this.castWait > 0) return;
+      if (this.castWait > 0 || this.casts >= bolts) return;
       const { x, z } = this.context.player.position;
       if (!this.findPrey(x, z)) return;
       this.castWait = every;
       this.hopsLeft = targets;
       this.hopWait = 0;
+      this.victim = null;
       this.fromX = x;
       this.fromZ = z;
-      this.context.onDeathCast(!this.hasCast);
-      this.hasCast = true;
+      this.context.onDeathCast(this.casts === 0);
+      this.casts++;
     }
     this.hopWait -= dt;
     if (this.hopWait > 0) return;
-    this.hopWait = hop;
-    const prey = this.findPrey(this.fromX, this.fromZ);
-    if (!prey) {
+    // Đích chết trước khi tia tới (kỹ năng khác hạ mất) thì tìm con khác.
+    const isNew = !this.victim?.isAlive;
+    if (isNew) {
+      this.victim = this.findPrey(this.fromX, this.fromZ);
+      this.flown = 0;
+    }
+    const victim = this.victim;
+    if (!victim) {
       this.hopsLeft = 0;
       return;
     }
-    const { x, z } = prey.position;
-    this.bolts.strike(this.fromX, this.fromZ, x, z, billboard);
+    this.flown = Math.min(flight, this.flown + dt);
+    const progress = this.flown / flight;
+    const { x, z } = victim.position;
+    this.bolts.strike(this.fromX, this.fromZ, this.fromX + (x - this.fromX) * progress, this.fromZ + (z - this.fromZ) * progress, billboard, isNew);
+    if (progress < 1) return;
     this.fromX = x;
     this.fromZ = z;
+    this.victim = null;
+    this.hopWait = pause;
     this.hopsLeft--;
-    this.context.execute(prey);
+    this.context.execute(victim);
   }
 
   /** Quái con còn đánh trúng được gần điểm đã cho nhất. Boss, tinh anh và hạng mạnh hơn không tính. */

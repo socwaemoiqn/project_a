@@ -77,17 +77,14 @@ const EDGE_BOLTS = [
   'M12 0L18 5L22 2L31 6L36 1', 'M62 0L69 6L73 2L84 5L90 0', 'M8 100L15 95L19 98L28 94', 'M70 100L77 94L82 97L93 95',
 ];
 
-/** Chữ "Tử" kiểu thư pháp đập xuống giữa màn mỗi đợt sét: nét mực đỏ viền đen, sau lưng là chữ 死 mờ. */
+/** Chữ "Tử" kiểu thư pháp đập xuống giữa màn, mỗi lần bật một lần: nét mực đỏ viền đen, sau lưng là chữ 死 mờ. */
 function DeathWord({ bus }: Pick<ExtremeProps, 'bus'>) {
-  const [cast, setCast] = useState<{ turn: number; isFirst: boolean } | null>(null);
-  useEffect(() => {
-    let turn = 0;
-    return bus.on('extreme:death', ({ isFirst }) => setCast({ turn: ++turn, isFirst }));
-  }, [bus]);
-  if (!cast) return null;
-  // `key` đổi theo lượt nên animation chạy lại từ đầu.
+  // Lớp phủ gỡ ra khi hết Cực Cảnh, nên lần bật sau chữ lại hiện từ đầu.
+  const [isShown, setShown] = useState(false);
+  useEffect(() => bus.on('extreme:death', () => setShown(true)), [bus]);
+  if (!isShown) return null;
   return (
-    <svg key={cast.turn} className={cast.isFirst ? 'death-word' : 'death-word death-word-small'} viewBox="-150 -110 300 220">
+    <svg className="death-word" viewBox="-150 -110 300 220">
       <defs>
         <filter id="death-brush" x="-20%" y="-20%" width="140%" height="140%">
           <feTurbulence type="fractalNoise" baseFrequency="0.045 0.09" numOctaves="3" seed="7" />

@@ -635,10 +635,11 @@ export class SandboxEngine {
       burst: () => this.burstExtreme(),
       execute: (enemy) => this.executeByExtreme(enemy),
       onDeathCast: (isFirst) => {
-        bus.emit('extreme:death', { isFirst });
         audio.play('thunder');
-        if (isFirst) audio.playVoice(EXTREME.death.voice, 'shout');
-        else audio.play('soul');
+        if (isFirst) {
+          bus.emit('extreme:death', null);
+          audio.playVoice(EXTREME.death.voice, 'shout');
+        }
         this.view.shake(isFirst ? 0.45 : 0.2);
       },
       onChange: (state, uses) => {

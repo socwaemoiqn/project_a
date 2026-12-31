@@ -31,10 +31,11 @@ export const EXTREME = {
   /** Sát ý nổ quanh người lúc bật: xoá đạn, hất và choáng quái trong bán kính. `freeze` là số giây khựng hình. */
   burst: { radius: 7, knockback: 16, stun: 1.5, freeze: 0.3, shake: 0.7, color: 0xff2a3c },
   /**
-   * Sét "Tử": lần đầu sau `first` giây, rồi cứ `every` giây một lần khi còn Cực Cảnh. Tia nhảy lần lượt qua tối đa
-   * `targets` quái con, mỗi nhịp `hop` giây, tìm con kế trong `range`; trúng là chết. `voice` là tiếng hô, mỗi lần bật hô một lần.
+   * Sét "Tử": tia đầu sau `first` giây, rồi cứ `every` giây một tia, tối đa `bolts` tia mỗi lần bật. Một tia đi lần lượt qua
+   * tối đa `targets` quái con: bay `flight` giây tới con kế trong `range`, trúng là chết, đứng lại `pause` giây rồi mới bay tiếp.
+   * `voice` là tiếng hô, mỗi lần bật hô một lần, cùng lúc chữ "Tử" hiện.
    */
-  death: { first: 1, every: 2.75, targets: 10, hop: 0.06, range: 14, voice: 'assets/audio/cuc_canh/tu.mp3' },
+  death: { first: 1, every: 3, bolts: 3, targets: 10, flight: 0.12, pause: 0.16, range: 14, voice: 'assets/audio/cuc_canh/tu.mp3' },
 } as const;
 
 /** Hình một tia sét "Tử": số khúc, độ lệch, bề rộng lõi và viền, thời gian tan, độ cao trên sàn. */
