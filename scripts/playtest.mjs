@@ -843,6 +843,37 @@ test('Phường thị: ba người chào, F mở đúng bảng, sổ ký ức xe
   assert.ok(await page.locator('.memory-lines li').count() >= 2);
 });
 
+test('Phường thị sống động: bồ câu bay khi tới gần, tu sĩ ngự kiếm bay qua, về thôn thì ẩn', async (page) => {
+  await page.evaluate(() => {
+    engine.saves.transact(0, { apply: (draft) => { draft.foundation = 'pham'; draft.milestones = ['stage:rung_thon', 'stage:co_dam', 'challenge:foundation']; draft.story = ['prologue', 'film_thien_chau', 'situ_awaken', 'film_chuong2_mo', 'father_intro']; } });
+    engine.run.openSlot();
+    engine.bus.emit('cmd:village', { hub: 'market' });
+  });
+  await page.waitForFunction(() => engine.run.phase === 'VILLAGE' && engine.run.hub === 'market');
+  assert.equal(await page.evaluate(() => engine.village.life.group.visible), true);
+  await page.evaluate(() => { engine.village.life.decor.flightWait = 0; engine.player.blinkTo(-3.5, 9.5); });
+  await page.waitForFunction(() => engine.village.life.fauna.pigeons.some((bird) => bird.mode === 'fly' || bird.mode === 'gone'));
+  await page.waitForFunction(() => engine.village.life.decor.flyer.visible);
+  // Người đi dạo đi theo đường của mình và dừng lại khi người chơi chắn trước mặt; người bán mời khi tới gần.
+  await page.waitForFunction(() => [...engine.village.people.walkers, ...engine.village.people.vendors].every((p) => p.root.visible));
+  await page.waitForFunction(() => engine.village.people.walkers[0].travelled > 0.5);
+  await page.evaluate(() => {
+    const { root, spec, next } = engine.village.people.walkers[0];
+    const [x, z] = spec.route[next];
+    const gap = Math.hypot(x - root.position.x, z - root.position.z) || 1;
+    engine.player.blinkTo(root.position.x + ((x - root.position.x) / gap), root.position.z + ((z - root.position.z) / gap));
+  });
+  await page.waitForTimeout(500);
+  const held = await page.evaluate(() => engine.village.people.walkers[0].travelled);
+  await page.waitForTimeout(800);
+  assert.equal(await page.evaluate(() => engine.village.people.walkers[0].travelled), held);
+  await page.evaluate(() => { const { spec } = engine.village.people.vendors[0]; engine.player.blinkTo(spec.x + 1.5, spec.z); });
+  await page.waitForFunction(() => engine.village.people.vendors[0].mesh.material.map.offset.x === 0.5);
+  await page.evaluate(() => engine.run.enterVillage());
+  await page.evaluate(() => engine.bus.emit('cmd:village', {}));
+  await page.waitForFunction(() => engine.village.life.group.visible === false);
+});
+
 test('túi đồ và ghép tinh: ẩn món bằng 0, trạng thái trống, nút sang Chế tạo đúng viên, ghép và tách một chạm', async (page) => {
   await startStage(page, 'rung_thon');
   await page.evaluate(() => engine.run.enterVillage());

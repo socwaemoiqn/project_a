@@ -213,14 +213,14 @@ export const LITTER = {
 /** Đom đóm và bụi nắng dạt khỏi người chơi trong bán kính `radius`, xa thêm `push`. `gust`: vụ nổ đẩy xa bao nhiêu và lặng lại sau bao nhiêu giây. */
 export const MOTE_SCATTER = { radius: 2.6, push: 1.5, gust: { push: 2.4, margin: 2.5, seconds: 1.8 } } as const;
 
-export const CRITTER_IDS = ['chicken', 'dog'] as const;
+export const CRITTER_IDS = ['chicken', 'dog', 'cat'] as const;
 export type CritterId = (typeof CRITTER_IDS)[number];
 
 /** Một con vật nuôi trên sân: loại và chỗ nó hay quanh quẩn. */
 export type CritterPlacement = readonly [id: CritterId, x: number, z: number];
 
 /** Tiếng kêu lúc bỏ chạy, là tên trong `SfxName`. */
-export type CritterSound = 'cluck' | 'bark';
+export type CritterSound = 'cluck' | 'bark' | 'meow';
 
 export interface CritterDefinition {
   /** Bán kính khi va với tường và với nhau, bề dài thân, và cỡ so với hình gốc. */
@@ -253,6 +253,10 @@ export const CRITTERS: Readonly<Record<CritterId, CritterDefinition>> = {
   dog: {
     radius: 0.38, length: 1, scale: 1.2, walk: 1.2, run: 6, cadence: 17, shy: 1.5, calm: 3.4, watch: 6, roam: 3, rest: [2, 5],
     sound: 'bark', coats: [0xb39a78, 0x6b5a4c],
+  },
+  cat: {
+    radius: 0.28, length: 0.6, scale: 1.25, walk: 0.7, run: 5.6, cadence: 22, shy: 1.2, calm: 3, watch: 3.5, roam: 1.6, rest: [4, 9],
+    sound: 'meow', coats: [0xe0a25a, 0x8a8580, 0xf2ead8],
   },
 };
 

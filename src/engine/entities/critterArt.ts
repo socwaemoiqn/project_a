@@ -1,5 +1,5 @@
 /**
- * @file Hình 3D của con vật nuôi (gà, chó), ghép từ các khối ít mặt, mỗi phần cử động được là một mảnh riêng có khớp.
+ * @file Hình 3D của con vật nuôi (gà, chó, mèo), ghép từ các khối ít mặt, mỗi phần cử động được là một mảnh riêng có khớp.
  * `CritterRenderer` dùng. Loại khai báo ở `CRITTERS` trong src/data/environment.ts; loại mới phải có hình ở `CRITTER_ART`.
  */
 import * as THREE from 'three';
@@ -21,7 +21,7 @@ export interface CritterPart {
 type Triple = readonly [number, number, number];
 
 /** Một khối đã tô màu, đặt vào chỗ của nó. */
-function solid(source: THREE.BufferGeometry, hex: number, scale: Triple, position: Triple, tilt = 0): THREE.BufferGeometry {
+export function solid(source: THREE.BufferGeometry, hex: number, scale: Triple, position: Triple, tilt = 0): THREE.BufferGeometry {
   const geometry = source.index ? source.toNonIndexed() : source;
   geometry.scale(...scale).rotateZ(tilt).translate(...position);
   geometry.deleteAttribute('uv');
@@ -33,9 +33,9 @@ function solid(source: THREE.BufferGeometry, hex: number, scale: Triple, positio
   return geometry;
 }
 
-const ball = (): THREE.BufferGeometry => new THREE.IcosahedronGeometry(1, 1);
-const box = (): THREE.BufferGeometry => new THREE.BoxGeometry(1, 1, 1);
-const cone = (): THREE.BufferGeometry => new THREE.ConeGeometry(1, 1, 5);
+export const ball = (): THREE.BufferGeometry => new THREE.IcosahedronGeometry(1, 1);
+export const box = (): THREE.BufferGeometry => new THREE.BoxGeometry(1, 1, 1);
+export const cone = (): THREE.BufferGeometry => new THREE.ConeGeometry(1, 1, 5);
 
 const part = (motion: CritterMotion, pivot: Triple, shapes: THREE.BufferGeometry[], phase = 0): CritterPart =>
   ({ motion, pivot, phase, geometry: mergeGeometries(shapes) });
@@ -93,5 +93,32 @@ function dog(): CritterPart[] {
   ];
 }
 
+function cat(): CritterPart[] {
+  const FUR = 0xffffff;
+  const PALE = 0xfff4e4;
+  const leg = (x: number, side: number, phase: number): CritterPart => part('leg', [x, 0.2, side * 0.08], [
+    solid(box(), FUR, [0.06, 0.18, 0.06], [0, -0.09, 0]),
+    solid(box(), PALE, [0.09, 0.04, 0.07], [0.015, -0.18, 0]),
+  ], phase);
+  return [
+    part('body', [0, 0.27, 0], [
+      solid(ball(), FUR, [0.25, 0.13, 0.12], [0, 0, 0]),
+      solid(ball(), PALE, [0.11, 0.1, 0.1], [0.14, -0.03, 0]),
+    ]),
+    part('head', [0.2, 0.33, 0], [
+      solid(ball(), FUR, [0.11, 0.1, 0.11], [0.06, 0.08, 0]),
+      solid(ball(), PALE, [0.05, 0.035, 0.06], [0.155, 0.05, 0]),
+      solid(cone(), FUR, [0.04, 0.09, 0.03], [0.04, 0.19, 0.07]),
+      solid(cone(), FUR, [0.04, 0.09, 0.03], [0.04, 0.19, -0.07]),
+      solid(box(), 0x1d1712, [0.015, 0.025, 0.12], [0.165, 0.1, 0]),
+    ]),
+    part('tail', [-0.22, 0.31, 0], [
+      solid(ball(), FUR, [0.035, 0.16, 0.035], [-0.05, 0.13, 0], 0.4),
+      solid(ball(), PALE, [0.04, 0.07, 0.04], [-0.1, 0.28, 0], 0.4),
+    ]),
+    leg(0.14, 1, 0), leg(0.14, -1, Math.PI), leg(-0.15, 1, Math.PI), leg(-0.15, -1, 0),
+  ];
+}
+
 /** Gốc của hình nằm giữa bốn chân, trên mặt sàn. Lông để trắng, màu riêng của từng con nhân vào (`coats`). */
-export const CRITTER_ART: Readonly<Record<CritterId, () => CritterPart[]>> = { chicken, dog };
+export const CRITTER_ART: Readonly<Record<CritterId, () => CritterPart[]>> = { chicken, dog, cat };

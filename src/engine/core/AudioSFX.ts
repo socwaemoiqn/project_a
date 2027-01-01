@@ -12,7 +12,7 @@ export type SfxName = 'swing' | 'hurt' | 'clang' | 'step' | 'slam' | 'impact' | 
   | 'bossWarning' | 'bossRoar' | 'bossDash' | 'bloodShot' | 'spit' | 'victory' | 'defeat'
   | 'champion' | 'pact' | 'freeze' | 'freezeBurst' | 'rain' | 'serpentRoar' | 'farThunder' | 'jarBreak' | 'basketBreak'
   | 'cultivate' | 'reward' | 'breakthrough' | 'fireSnake' | 'iceSpikes' | 'vines' | 'mountainSeal' | 'soulSeal' | 'soulSealBlast'
-  | 'cluck' | 'bark' | 'fuse' | 'explosion' | 'splash' | 'electric' | 'treeCreak' | 'treeFall';
+  | 'cluck' | 'bark' | 'meow' | 'fuse' | 'explosion' | 'splash' | 'electric' | 'treeCreak' | 'treeFall';
 
 /** Độ to khi mọi thanh âm lượng ở mức cao nhất. */
 const MASTER_GAIN = 0.5;
@@ -201,6 +201,10 @@ export class AudioSFX {
       case 'bark':
         for (const delay of [0, 0.2]) this.playTone({ type: 'sawtooth', from: 430, to: 170, duration: 0.11, gain: 0.12, delay });
         this.playNoise({ filter: 'bandpass', from: 1100, to: 500, duration: 0.09, gain: 0.16 });
+        break;
+      case 'meow':
+        this.playTone({ type: 'triangle', from: 520, to: 880, duration: 0.14, gain: 0.1 });
+        this.playTone({ type: 'triangle', from: 880, to: 430, duration: 0.28, gain: 0.1, delay: 0.13 });
         break;
       case 'fuse':
         this.playNoise({ filter: 'highpass', from: 3200, to: 6200, duration: 0.5, gain: 0.12 });
