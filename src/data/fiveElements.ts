@@ -42,8 +42,8 @@ export const FIVE_FORMATION = {
   distance: 3.64,
   radius: 3.25,
   /** Sát thương mỗi cánh: `damage` cộng `perLevel` cho mỗi cấp kỹ năng thường đang có. */
-  damage: 16.8,
-  perLevel: 2.4,
+  damage: 15.12,
+  perLevel: 2.16,
   knockback: 3,
 } as const;
 

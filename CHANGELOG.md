@@ -4,6 +4,11 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.229.2 - 2027-01-02 02:01 - Cường hóa tốn điểm hơn, đại trận nhẹ hơn
+
+- [Cân bằng] Điểm cần để cường hóa tăng 20% ở mọi cấp, mọi bậc đồ. Đồ đã cường hóa giữ nguyên cấp.
+- [Cân bằng] Sát thương mỗi cánh của Ngũ Hành Đại Trận giảm 10%.
+
 ## 0.229.1 - 2027-01-02 01:52 - Nút Bán nhiều đứng cạnh nút Bán
 
 - [Giao diện] Nút Bán nhiều chuyển sang khung bên phải của Túi đồ, ngay cạnh nút Bán.

@@ -24,7 +24,7 @@ export const crystalPoints = (level: number): number => CRYSTAL_FUSE ** (level -
 
 export const ENHANCE = {
   /** Hệ số nhân điểm cần của mọi cấp, mọi bậc. Muốn cường hoá khó hơn hay dễ hơn thì chỉ sửa số này. */
-  needRate: 1.5,
+  needRate: 1.8,
   /** Điểm gốc để lên +1 tới +10 với đồ Trúc Cơ; `realmNeed` nhân vào cho bậc khác, rồi nhân `needRate`. */
   need: [10, 30, 80, 200, 450, 1000, 2200, 5000, 12000, 28000],
   realmNeed: { 1: 1 / 2, 2: 1, 3: 3, 4: 9 } as Readonly<Record<number, number>>,
