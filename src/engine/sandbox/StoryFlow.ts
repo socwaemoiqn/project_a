@@ -3,6 +3,7 @@
  * `SandboxEngine` gọi `update` khi đang ở thôn, và gọi `startStage` mỗi khi vào ải; bộ chưa đủ kỹ năng (`RunFlow.checkEntry`) thì không đi. Báo ra UI qua `village:change`, `dialogue:change`, `film:change`, lưu qua `SaveStore`. Lời thoại ở src/data/story.ts. Trận Tâm ma không tính là thắng hay thua ải.
  */
 import { ENDING_FILM, FILM_FLAGS, PEARL_FILM, STAGE_FILMS, type FilmId } from '../../data/films';
+import { hasWhiteHair } from '../../data/whiteHair';
 import { STAGES, type StageId } from '../../data/stages';
 import { CHAPTER_BRIDGE, DIALOGUES, STAGE_STORY, VILLAGE, type BattleLineId, type Destination, type DialogueId, type HubId, type NpcId, type StoryFlag } from '../../data/story';
 import type { MilestoneId } from '../../data/unlocks';
@@ -320,7 +321,8 @@ export class StoryFlow {
     this.talking = id;
     this.context.input.setEnabled(false);
     this.report();
-    this.context.bus.emit('dialogue:change', { id });
+    const save = this.context.saves.loadSlot(this.context.saves.activeSlot);
+    this.context.bus.emit('dialogue:change', { id, isWhiteHair: save ? hasWhiteHair(save) : false });
   }
 
   private close(): void {

@@ -87,7 +87,7 @@ export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [bus, near, isBusy, openNear, openCraft]);
 
-  if (dialogue) return <DialogueBox key={dialogue.id} bus={bus} strings={strings} lang={lang} id={dialogue.id} />;
+  if (dialogue) return <DialogueBox key={dialogue.id} bus={bus} strings={strings} lang={lang} id={dialogue.id} isWhiteHair={dialogue.isWhiteHair} />;
   if (!village) return null;
   if (rite) {
     return (

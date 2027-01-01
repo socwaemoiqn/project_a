@@ -10,5 +10,5 @@ import { DialogueBox } from './DialogueBox';
 export function StoryDialogue({ bus, strings, lang }: { bus: EventBus; strings: Strings; lang: Lang }) {
   const [dialogue, setDialogue] = useState<EngineEvents['dialogue:change']>(null);
   useEffect(() => bus.on('dialogue:change', setDialogue, { replay: true }), [bus]);
-  return dialogue && <DialogueBox key={dialogue.id} bus={bus} strings={strings} lang={lang} id={dialogue.id} />;
+  return dialogue && <DialogueBox key={dialogue.id} bus={bus} strings={strings} lang={lang} id={dialogue.id} isWhiteHair={dialogue.isWhiteHair} />;
 }
