@@ -673,6 +673,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Màn hình bắt đầu (chọn nhân vật và bộ kỹ năng, mở bảng Chọn Ải, xem kỷ lục, mở Cẩm Nang, ô lưu, cài đặt và nhật ký thay đổi), và bảng tổng kết khi thắng hoặc thua.',
     tweaks: [
       'Chờ bao lâu bảng tổng kết mới nhận bấm: INPUT_DELAY.',
+      'Bố cục hai cột của bảng tổng kết: .summary-run trong global.css.',
       'Tên game và câu chữ: title, tagline, victory, gameOver trong locale.ts.',
       'Góc máy sau menu: MENU_CAMERA trong cameraConfig.ts.',
     ],

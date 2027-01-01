@@ -16,16 +16,20 @@ export function NextGoal({ strings, step, stones }: { strings: Strings; step: nu
   const missing = (target: number): number =>
     CULTIVATION_STEPS.slice(step + 1, target + 1).reduce((sum, row) => sum + row.cost, 0) - stones;
   const perk = CULTIVATION.perks.find(({ id }) => perkStep(id) > step);
-  const lines = [{ target: step + 1, short: text.step, ready: text.stepReady, perk: '' }];
-  if (perk) lines.push({ target: perkStep(perk.id), short: text.perk, ready: text.perkReady, perk: strings.perks.names[perk.id] });
+  const lines = [{ target: step + 1, short: text.step, ready: text.stepReady, readyTouch: text.stepReadyTouch, perk: '' }];
+  if (perk) lines.push({ target: perkStep(perk.id), short: text.perk, ready: text.perkReady, readyTouch: '', perk: strings.perks.names[perk.id] });
   return (
     <div className="next-goal">
       <h3>{text.title}</h3>
       {lines.map((line) => {
         const count = missing(line.target);
+        const fill = (value: string): string => value.replace('{count}', formatNumber(count, strings)).replace('{name}', nameOf(line.target)).replace('{perk}', line.perk);
         return (
           <p key={line.short} data-ready={count <= 0 || undefined}>
-            {(count > 0 ? line.short : line.ready).replace('{count}', formatNumber(count, strings)).replace('{name}', nameOf(line.target)).replace('{perk}', line.perk)}
+            {count > 0 ? fill(line.short) : line.readyTouch ? (
+              // Máy cảm ứng không có phím C, CSS chọn câu hợp với máy.
+              <><span className="by-keys">{fill(line.ready)}</span><span className="by-touch">{fill(line.readyTouch)}</span></>
+            ) : fill(line.ready)}
           </p>
         );
       })}

@@ -1,5 +1,5 @@
 /**
- * @file Bảng sát thương theo nguồn trong màn hình tổng kết cuối ván. Sau mỗi dòng có thanh nền dài bằng tỉ lệ của nguồn đó.
+ * @file Bảng sát thương theo nguồn trong màn hình tổng kết cuối ván. Sau mỗi dòng có thanh nền dài bằng tỉ lệ của nguồn đó; nguồn dưới 1% ghi "<1%".
  * Số liệu do `DamageLedger` của engine gom; tên nguồn lấy từ locale.ts.
  */
 import type { PresetId } from '../data/characterConfig';
@@ -40,10 +40,12 @@ export function DamageTable({ strings, lang, damage, preset }: DamageTableProps)
       </thead>
       <tbody>
         {damage.map(({ source, amount, perSecond }) => {
-          const share = `${Math.round((amount / total) * 100)}%`;
+          const percent = (amount / total) * 100;
+          // Có gây sát thương mà làm tròn ra 0 thì ghi "<1%", để không bị hiểu là vô dụng.
+          const share = amount > 0 && Math.round(percent) === 0 ? '<1%' : `${Math.round(percent)}%`;
           return (
             // Thanh nền vẽ bằng CSS, ở đây chỉ đặt độ dài.
-            <tr key={source} data-source={source} style={{ backgroundSize: `${share} 84%` }}>
+            <tr key={source} data-source={source} style={{ backgroundSize: `${percent}% 84%` }}>
               <th scope="row">{nameOf(source, strings, preset)}</th>
               <td>{format(amount)}</td>
               <td>{share}</td>

@@ -194,7 +194,7 @@ export interface Strings {
     texts: Record<CultivationPerkId, string>;
   };
   /** Mục tiêu gần nhất trên bảng tổng kết. `{count}` là số Linh Thạch còn thiếu, `{name}` tên bậc, `{perk}` tên mốc. */
-  goals: { title: string; step: string; stepReady: string; perk: string; perkReady: string };
+  goals: { title: string; step: string; stepReady: string; stepReadyTouch: string; perk: string; perkReady: string };
   firstClear: string;
   /** Đánh giá sao của ải; `rules` theo thứ tự 1, 2, 3 sao. */
   stars: { title: string; label: string; best: string; rules: readonly [string, string, string]; hpRules: readonly [string, string, string] };
@@ -928,6 +928,7 @@ const vi: Strings = {
     title: 'Mục tiêu kế tiếp',
     step: 'Còn {count} Linh Thạch để lên {name}',
     stepReady: 'Đã đủ Linh Thạch lên {name}: về thôn bấm C',
+    stepReadyTouch: 'Đã đủ Linh Thạch lên {name}: về thôn mở Nhân vật',
     perk: 'Mốc {name} ({perk}): còn {count} Linh Thạch',
     perkReady: 'Đã đủ Linh Thạch tới mốc {name} ({perk})',
   },
@@ -1835,6 +1836,7 @@ const en: Strings = {
     title: 'Next goal',
     step: '{count} more Spirit Stones to reach {name}',
     stepReady: 'Enough Spirit Stones for {name}: press C in the village',
+    stepReadyTouch: 'Enough Spirit Stones for {name}: open Character in the village',
     perk: 'Milestone {name} ({perk}): {count} Spirit Stones to go',
     perkReady: 'Enough Spirit Stones to reach milestone {name} ({perk})',
   },

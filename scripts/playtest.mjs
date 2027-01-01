@@ -3959,7 +3959,7 @@ test('lưu: đổi ô, xoá ô, cài đặt còn nguyên', async (page) => {
   await start(page);
   await lose(page);
   await page.waitForTimeout(450);
-  await page.locator('.summary-actions button').last().click();
+  await page.locator('.summary-actions button').first().click();
   await page.click('.slot-button');
   await page.locator('.slot-list li').nth(1).locator('button').first().click();
   assert.equal(await look(page, () => engine.saves.activeSlot), 1);
@@ -5107,7 +5107,7 @@ test('mở map: người mới chỉ vào được Rừng và Luyện tập, th�
   const summary = await page.locator('.summary').textContent();
   assert.match(summary, /Yêu Lang Vương đã bị tiêu diệt/);
   assert.match(summary, /Ải vừa mở: Đường núi trong đêm/);
-  assert.deepEqual(await page.locator('.summary-actions button').allTextContents(), ['Ải tiếp theo', 'Chơi lại', 'Về thôn', 'Về màn hình chính']);
+  assert.deepEqual(await page.locator('.summary-actions button').allTextContents(), ['Về màn hình chính', 'Về thôn', 'Chơi lại', 'Ải tiếp theo']);
   await page.waitForTimeout(450);
   await page.click('.summary-actions .primary');
   // Ải ngắn có đoạn thoại trước trận, Esc bỏ qua rồi vào luôn.
@@ -6328,7 +6328,7 @@ test('lưu: trình duyệt chặn lưu thì vẫn chơi được', async (page) 
   await start(page);
   await lose(page);
   await page.waitForTimeout(450);
-  await page.locator('.summary-actions button').last().click();
+  await page.locator('.summary-actions button').first().click();
   await page.click('.slot-button');
   await page.waitForSelector('.dialog [role="alert"]');
 });
