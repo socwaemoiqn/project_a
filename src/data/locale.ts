@@ -127,7 +127,7 @@ export interface Strings {
     carry: string; carrying: string; carryFull: string; carriedMark: string;
     shelfGoods: string; shelfRecipes: string; shelfHerbs: string; shopNote: string; recipe: string; recipeText: string; learned: string; needFoundation: string;
     sellNote: string; sell: string; sellAll: string; sellPrice: string; held: string; herbConfirm: string; confirm: string; cancel: string; nothing: string;
-    battle: string; loot: string; newRecipe: string; brewing: string; lost: string; none: string; filters: Record<'all' | 'ready' | 'known' | 'unknown', string>;
+    battle: string; loot: string; newRecipe: string; brewing: string; shortHerbs: string; shortStones: string; lost: string; none: string; filters: Record<'all' | 'ready' | 'known' | 'unknown', string>;
   };
   /** Túi đồ: trạng thái trống, nút dẫn đường và nguồn thu thập. `{chapter}`, `{count}`, `{level}`, `{percent}` là số. */
   bagView: {
@@ -818,7 +818,7 @@ const vi: Strings = {
     shelfGoods: 'Vật phẩm', shelfRecipes: 'Đan phương', shelfHerbs: 'Thu mua linh dược', shopNote: 'Học một lần, dùng mãi.', recipe: 'Đan phương {name}', recipeText: 'Học xong thì luyện được ở Chế tạo, trang Luyện đan.',
     learned: 'Đã học', needFoundation: 'Cần đột phá Trúc Cơ trước.', sellNote: 'Giá thu mua cố định. Linh dược Hậu sơn còn dùng để đột phá, hãy cân nhắc.', sell: 'Bán 1', sellAll: 'Bán hết', sellPrice: '{count} Linh Thạch một gốc', held: 'Đang có {count} gốc.',
     herbConfirm: 'Linh dược này còn dùng để đột phá. Bán 1 gốc lấy {count} Linh Thạch?', confirm: 'Bán', cancel: 'Giữ lại', nothing: 'Không còn gốc nào để bán.',
-    brewing: 'Đang luyện…', lost: 'Mất {count} Linh Thạch, linh dược còn nguyên.', none: 'Không có đan phương nào ở mục này.', filters: { all: 'Tất cả', ready: 'Luyện được', known: 'Đã học', unknown: 'Chưa học' },
+    brewing: 'Đang luyện…', shortHerbs: 'Thiếu linh dược', shortStones: 'Thiếu Linh Thạch', lost: 'Mất {count} Linh Thạch, linh dược còn nguyên.', none: 'Không có đan phương nào ở mục này.', filters: { all: 'Tất cả', ready: 'Luyện được', known: 'Đã học', unknown: 'Chưa học' },
     battle: 'Đan mang theo', loot: 'Linh dược', newRecipe: 'Đan phương mới',
   },
   bagView: {
@@ -1668,7 +1668,7 @@ const en: Strings = {
     shelfGoods: 'Goods', shelfRecipes: 'Pill recipes', shelfHerbs: 'Herb buyer', shopNote: 'Learn once, brew forever.', recipe: 'Recipe: {name}', recipeText: 'Once learned, brew it under Crafting, Alchemy.',
     learned: 'Learned', needFoundation: 'Reach Foundation first.', sellNote: 'Fixed prices. Back Mountain herbs are still needed for breakthroughs.', sell: 'Sell 1', sellAll: 'Sell all', sellPrice: '{count} Spirit Stones each', held: 'You have {count}.',
     herbConfirm: 'This herb is still needed for breakthroughs. Sell 1 for {count} Spirit Stones?', confirm: 'Sell', cancel: 'Keep', nothing: 'None left to sell.',
-    brewing: 'Brewing…', lost: '{count} Spirit Stones lost, herbs kept.', none: 'No recipes here.', filters: { all: 'All', ready: 'Can brew', known: 'Learned', unknown: 'Unknown' },
+    brewing: 'Brewing…', shortHerbs: 'Herbs missing', shortStones: 'Not enough stones', lost: '{count} Spirit Stones lost, herbs kept.', none: 'No recipes here.', filters: { all: 'All', ready: 'Can brew', known: 'Learned', unknown: 'Unknown' },
     battle: 'Carried pills', loot: 'Herbs', newRecipe: 'New recipe',
   },
   bagView: {

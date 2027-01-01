@@ -10953,9 +10953,7 @@ li.battle-slot:not([data-skill]) {
 .alchemy-rows button[data-state='locked'] .alchemy-icon { filter: grayscale(1); opacity: 0.45; }
 .alchemy-rows b { grid-column: 3; grid-row: 1; justify-self: end; color: var(--accent); }
 .alchemy-rows .craft-worn { position: static; grid-column: 3; grid-row: 2; justify-self: end; font-size: 11px; }
-.alchemy-list .alchemy-stock { flex: none; }
 .alchemy-list .alchemy-stock li { grid-template-columns: auto auto; justify-content: center; align-items: center; }
-.alchemy-list h3 { margin: 0; }
 
 .alchemy-stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 0; padding: 8px 12px 10px; overflow: hidden auto; background: radial-gradient(ellipse at 50% 38%, rgb(150 82 30 / 34%), rgb(8 24 24 / 88%) 62%); border: 1px solid var(--gilt-soft); border-radius: 14px; }
 .alchemy-tree { position: relative; flex: none; width: min(100%, 860px, calc((100vh - 370px) * 600 / 390)); aspect-ratio: 600 / 390; margin: auto 0; }
@@ -10998,16 +10996,25 @@ li.battle-slot:not([data-skill]) {
 .dialog .alchemy-carry[aria-pressed='true'] { color: var(--text); background: rgb(40 80 78 / 95%); border-color: var(--jade); }
 .dialog .alchemy-rows button[aria-pressed='true'], .dialog .alchemy-filters button[aria-pressed='true'] { color: var(--text); background: rgb(40 80 78 / 95%); }
 .alchemy-carry[aria-disabled='true'] { opacity: 0.45; cursor: var(--cursor-default); }
-.brew-banner { position: absolute; z-index: 4; top: 52%; left: 50%; display: grid; justify-items: center; gap: 4px; width: min(420px, 90%); padding: 14px; text-align: center; pointer-events: none; background: rgb(74 54 12 / 96%); border: 2px solid #ffe27a; border-radius: 14px; box-shadow: 0 10px 30px rgb(0 0 0 / 55%), 0 0 36px rgb(255 226 122 / 45%); transform: translate(-50%, -50%); animation: brew-in 0.45s cubic-bezier(.22, .8, .24, 1), craft-fade 0.5s 1.9s forwards; }
-.brew-banner[data-success='false'] { background: rgb(42 40 40 / 96%); border-color: #9a8f88; box-shadow: 0 10px 30px rgb(0 0 0 / 55%); }
-.brew-banner .alchemy-icon { width: 56px; height: 56px; }
-.brew-banner[data-success='false'] .alchemy-icon { filter: grayscale(1); opacity: 0.5; }
-.brew-banner strong { font-size: 24px; color: #ffe9a8; }
-.brew-banner[data-success='false'] strong { color: #ffb09a; }
-.brew-banner[data-success='false']::before { content: ''; position: absolute; inset: -60px -20px 20px; background: radial-gradient(closest-side, rgb(150 150 150 / 55%), transparent); filter: blur(8px); animation: brew-smoke 1.4s ease-out forwards; }
 @keyframes brew-in { from { opacity: 0; transform: translate(-50%, -30%) scale(0.7); } }
 @keyframes brew-smoke { from { opacity: 1; transform: translateY(20px) scale(0.6); } to { opacity: 0; transform: translateY(-60px) scale(1.4); } }
 @media (prefers-reduced-motion: reduce) {
   .alchemy-fire, .alchemy-stage .alchemy-flow, .alchemy-stage .alchemy-cauldron, .alchemy-stage .alchemy-glow, .alchemy-result-node .alchemy-icon, .brew-banner::before { animation: none !important; }
   .brew-banner { animation: none; }
 }
+
+/* Bảng báo thành bại nằm giữa thân lò, trên lò và dây linh khí, không che thẻ linh dược. */
+.brew-banner { position: absolute; z-index: 10; top: 50%; left: 50%; display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 14px; width: max-content; max-width: 96%; padding: 12px 20px; text-align: left; pointer-events: none; background: rgba(10, 16, 24, 0.94); backdrop-filter: blur(8px); border: 2px solid #ffe27a; border-radius: 14px; box-shadow: 0 10px 30px rgb(0 0 0 / 55%), 0 0 36px rgb(255 226 122 / 45%); transform: translate(-50%, -50%); animation: brew-in 0.45s cubic-bezier(.22, .8, .24, 1), craft-fade 0.5s 1.9s forwards; }
+.brew-banner .alchemy-icon { grid-row: span 2; width: 52px; height: 52px; }
+.brew-banner strong { font-size: 22px; color: #ffe9a8; }
+.brew-banner[data-success='false'] { border-color: #9a8f88; box-shadow: 0 10px 30px rgb(0 0 0 / 55%); }
+.brew-banner[data-success='false'] .alchemy-icon { filter: grayscale(1); opacity: 0.5; }
+.brew-banner[data-success='false'] strong { color: #ffb09a; }
+.brew-banner[data-success='false']::before { content: ''; position: absolute; z-index: -1; inset: -60px -20px 20px; background: radial-gradient(closest-side, rgb(150 150 150 / 55%), transparent); filter: blur(8px); animation: brew-smoke 1.4s ease-out forwards; }
+.alchemy-need { background: rgb(8 24 24); }
+.alchemy-tray { flex: none; padding: 8px; background: rgb(8 24 24 / 70%); border: 1px solid var(--gilt-soft); border-radius: 12px; }
+.alchemy-tray h3 { margin: 0 0 6px; }
+.alchemy-tray .alchemy-stock { margin: 0; }
+.alchemy-info p.alchemy-hint { justify-self: center; margin-top: 2px; padding: 2px 12px; font-size: 12px; color: var(--muted); background: var(--pill); border: 1px solid var(--gilt-soft); border-radius: 999px; }
+.alchemy-buttons .stage-enter[aria-disabled='true'] { opacity: 0.65; }
+@media (prefers-reduced-motion: reduce) { .brew-banner, .brew-banner::before { animation: none !important; } }

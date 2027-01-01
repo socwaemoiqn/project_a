@@ -4,6 +4,11 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.213.2 - 2027-01-01 14:25 - Bảng báo và nút của trang Luyện đan
+
+- [Sửa lỗi] Bảng Đan thành, Nổ lò nằm giữa thân lò, không còn che thẻ linh dược; dây linh khí chạm khít thẻ.
+- [Giao diện] Nút luyện ghi lý do bị khoá; chưa có viên nào thì không bấm Mang vào trận được; khay linh dược và chỗ rơi có khung nền.
+
 ## 0.213.1 - 2027-01-01 14:21 - Ảnh lò đan vẽ tay
 
 - [Giao diện] Trang Luyện đan dùng lò đan đồng xanh vẽ tay thay cho lò tạm.

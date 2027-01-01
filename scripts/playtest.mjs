@@ -755,6 +755,11 @@ test('luyện đan: luyện thành và bại, mang ba loại, mua phương và b
   assert.equal(await page.locator('.alchemy-rows button[data-state="ready"]').count(), 0);
   await page.locator('.alchemy-filters button').nth(0).click();
   assert.equal(await page.locator('.alchemy-rows button').count(), 6);
+  // Nút chính ghi đúng lý do bị khoá; đan chưa có viên nào thì không mang được.
+  await page.evaluate(() => { engine.saves.transact(0, { apply: (draft) => { draft.materials.u_minh = 0; draft.elixirs.cuong_sat = 0; draft.carried = []; } }); engine.run.emitSave(); });
+  await page.locator('.alchemy-rows button').nth(2).click();
+  assert.equal(await page.locator('.alchemy-stage .gear-main').textContent(), 'Thiếu linh dược');
+  assert.equal(await page.locator('.alchemy-carry').getAttribute('aria-disabled'), 'true');
   await page.keyboard.press('h');
   await page.waitForSelector('.craft-body', { state: 'detached' });
 });
