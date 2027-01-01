@@ -178,8 +178,12 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/systems/Gear.ts'],
   },
   'src/components/GearBag.tsx': {
-    summary: 'Sáu ô đang mặc, lưới món trong túi và các nút mặc, tháo, khoá, bán.',
+    summary: 'Sáu ô đang mặc, lưới món trong túi, chế độ Bán nhiều và các nút mặc, tháo, khoá, bán.',
     related: ['src/components/InventoryDialog.tsx'],
+  },
+  'src/components/GearSell.tsx': {
+    summary: 'Khung tính tiền và xác nhận khi bán nhiều trang bị một lượt.',
+    related: ['src/components/InventoryDialog.tsx', 'src/components/GearBag.tsx'],
   },
   'src/components/GearDetail.tsx': {
     summary: 'Tên, phẩm, ô, bộ, các dòng chỉ số và chênh lệch so với món đang mặc.',

@@ -471,6 +471,7 @@ export interface EngineEvents {
   'cmd:gear-unequip': { slot: GearSlot };
   'cmd:gear-lock': { uid: number };
   'cmd:gear-sell': { uid: number };
+  'cmd:gear-sell-many': { uids: readonly number[] };
   /** Ghép ba món cùng ô cùng phẩm. */
   'cmd:gear-fuse': { uids: readonly number[] };
   /** Món vừa ghép ra. */
