@@ -307,7 +307,7 @@ export class RunFlow {
   }
 
   transferEnhance(from: number, to: number): void {
-    this.changeGear((bag) => transferDeal(bag, from, to));
+    if (this.changeGear((bag) => transferDeal(bag, from, to))) this.context.audio.play('levelUp');
   }
 
   extractCrystals(uid: number): void {

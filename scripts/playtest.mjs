@@ -587,8 +587,15 @@ test('cường hóa: đập thành công và thất bại, ghép viên, chuyển
   await page.getByRole('button', { name: 'Cường hóa', exact: true }).click();
   await page.getByRole('button', { name: 'Vẫn cường hóa' }).click();
   assert.equal(await page.evaluate((uid) => engine.saves.loadSlot(0).gear.items.find((each) => each.uid === uid).spent, uid), 10);
+  // Chuyển hỏi lại trước; chuyển xong phím H vẫn đóng được.
+  await page.getByRole('tab', { name: 'Chuyển' }).click();
+  await page.getByRole('button', { name: 'Chuyển cường hóa' }).click();
+  assert.equal(await page.evaluate((uid) => engine.saves.loadSlot(0).gear.items.find((each) => each.uid === uid).level, uid), 1);
+  await page.getByRole('button', { name: 'Chuyển', exact: true }).last().click();
+  await page.waitForSelector('.craft-move[data-done]');
+  assert.equal(await page.evaluate((uid) => engine.saves.loadSlot(0).gear.items.find((each) => each.uid === uid).level, uid), 0);
   await page.keyboard.press('h');
-  await page.waitForSelector('.craft-furnace', { state: 'detached' });
+  await page.waitForSelector('.craft-body', { state: 'detached' });
 });
 
 test('trang bị Trúc Cơ: hai bộ riêng, đồ cũ được chuyển, Thiên Hỏa sau 25 mạng, Thủy Thuẫn đỡ sát thương rồi vỡ', async (page) => {

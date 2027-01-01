@@ -3,8 +3,8 @@
  * Luyện đan và Luyện pháp bảo còn khoá. `VillageHUD` mở (cả từ nút Cường hoá ở Túi đồ), khung ở `GoodsScreen`.
  * Gửi `cmd:gear-enhance`, `cmd:gear-transfer`, `cmd:gear-extract`, `cmd:crystal-fuse`; luật ở src/engine/systems/Enhance.ts.
  */
-import { useEffect, useRef, useState } from 'react';
-import { CRYSTAL_LEVELS, CRYSTAL_REALMS, ENHANCE, ENHANCE_MAX, crystalPoints, enhanceScale, noCrystals, shareFor } from '../data/enhance';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { activationsOf, CRYSTAL_LEVELS, CRYSTAL_REALMS, ENHANCE, ENHANCE_MAX, crystalPoints, enhanceScale, noCrystals, shareFor } from '../data/enhance';
 import { emptyGearBag, GEAR_SLOTS, lineValue, slotOf, type GearBag, type GearItem, type GearSlot } from '../data/gear';
 import type { Strings } from '../data/locale';
 import type { EventBus } from '../engine/core/EventBus';
@@ -46,6 +46,13 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
   /** Bậc Huyền Tinh đang bày; chưa chọn thì theo bậc của món. */
   const [rackRealm, setRackRealm] = useState<number>();
   const [isAsking, setAsking] = useState(false);
+  /** Lần chuyển vừa xong, giữ hai món trước khi chuyển để chạy hiệu ứng ở khung phải. */
+  const [moved, setMoved] = useState<{ from: GearItem; to: GearItem; level: number }>();
+  useEffect(() => {
+    if (!moved) return;
+    const timer = window.setTimeout(() => setMoved(undefined), 1600);
+    return () => window.clearTimeout(timer);
+  }, [moved]);
   const [crystal, setCrystal] = useState({ realm: 2, level: 1 });
   const [slotFilter, setSlotFilter] = useState<GearSlot | 'all'>('all');
   /** Lọc theo bậc, chỉ cho khối Trong túi; 0 là tất cả. */
@@ -80,6 +87,7 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
 
   const choose = (uid: number): void => {
     setPicked(uid);
+    setMoved(undefined);
     setRackRealm(undefined);
     setBet(noCrystals());
     setResult(undefined);
@@ -87,6 +95,7 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
   };
   const changeTab = (next: CraftTab): void => {
     setTab(next);
+    setMoved(undefined);
     setBet(noCrystals());
     setResult(undefined);
     setAsking(false);
@@ -170,6 +179,36 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
       <p className="craft-level"><b>+{each.level}</b>{to !== undefined && <> → <b data-next>+{to}</b></>} · {text.realms[each.realm === 1 ? 1 : 2]}</p>
     </div>
   );
+  /** Hai món đứng cạnh nhau: nguồn bên trái, đích bên phải; `isDone` là lúc năng lượng đang chảy sang. */
+  const move = (from: GearItem, to: GearItem, level: number, isDone: boolean) => {
+    const side = (each: GearItem, shown: number, note: ReactNode) => (
+      <figure {...gradeProps(gearRank(each.grade))}>
+        <GearIcon id={each.id} grade={each.grade} level={shown} />
+        <figcaption><b className="grade-text">{strings.gear.names[each.id]}</b><span>{note}</span></figcaption>
+      </figure>
+    );
+    return (
+      <div className="craft-move" data-done={isDone || undefined}>
+        {side(from, isDone ? 0 : from.level, <><b>+{from.level}</b> → +0</>)}
+        <span className="craft-move-arrow" aria-hidden="true">➔</span>
+        {side(to, isDone ? level : 0, <>+0 → <b data-next>+{level}</b></>)}
+        {isDone && <span className="craft-burst" aria-hidden="true">{Array.from({ length: 8 }, (_, index) => <i key={index} style={{ '--ray': index } as CSSProperties}>★</i>)}</span>}
+      </div>
+    );
+  };
+  /** Nội dung so sánh của một lần chuyển. */
+  const transferView = (from: GearItem, to: GearItem, level: number, isDone: boolean) => {
+    const lost = activationsOf(slotOf(from.id), from.realm, from.level).filter(({ isOn }) => isOn).length;
+    return (
+      <>
+        {move(from, to, level, isDone)}
+        {isDone && <p className="craft-moved" role="status">{text.moveDone}</p>}
+        {stats(to, 0, level)}
+        <GearActivations strings={strings} item={{ id: to.id, realm: to.realm, level }} />
+        <p className="craft-warn">{fill(text.moveLose, { name: strings.gear.names[from.id] })}{lost > 0 && ` ${fill(text.moveLoseLines, { count: lost })}`}</p>
+      </>
+    );
+  };
   const fill = (key: string, values: Record<string, string | number>): string =>
     Object.entries(values).reduce((out, [name, value]) => out.replace(`{${name}}`, typeof value === 'number' ? formatNumber(value, strings) : value), key);
 
@@ -180,6 +219,10 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
   let action = null;
   if (tab === 'alchemy' || tab === 'relic') {
     detail = <p>{text.soon}</p>;
+  } else if (tab === 'transfer' && moved) {
+    detail = transferView(moved.from, moved.to, moved.level, true);
+    // Giữ một nút ở đáy trong lúc hiệu ứng chạy, để focus không rơi ra ngoài bảng.
+    action = <button type="button" className="stage-enter" aria-disabled>{text.transfer}</button>;
   } else if (tab === 'fuse') {
     detail = <CrystalInfo strings={strings} owned={owned} picked={crystal} />;
     action = <CrystalActions bus={bus} strings={strings} owned={owned} picked={crystal} />;
@@ -238,26 +281,36 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
     ));
   } else if (tab === 'transfer') {
     const level = into ? transferLevel(item, into) : 0;
-    const canRun = into !== undefined && stones >= transferFee(level);
-    detail = (
+    const fee = transferFee(level);
+    const canRun = into !== undefined && stones >= fee;
+    detail = into ? (
+      <>
+        {transferView(item, into, level, false)}
+        {price(fee)}
+        <p className="craft-small">{text.transferNote}</p>
+      </>
+    ) : (
       <>
         {hero(item)}
-        {into ? (
-          <>
-            <p className="craft-arrow" aria-hidden="true">↓</p>
-            {hero(into, level)}
-            {stats(into, into.level, level)}
-          </>
-        ) : <p>{text.noTarget}</p>}
-        {into && price(transferFee(level))}
+        <p>{text.noTarget}</p>
         <p className="craft-small">{text.transferNote}</p>
       </>
     );
-    action = into && (
-      <button type="button" className="stage-enter" aria-disabled={!canRun} onClick={() => canRun && bus.emit('cmd:gear-transfer', { from: item.uid, to: into.uid })}>
-        {text.transfer}
-      </button>
-    );
+    const run = (): void => {
+      if (!into) return;
+      setAsking(false);
+      bus.emit('cmd:gear-transfer', { from: item.uid, to: into.uid });
+      setMoved({ from: item, to: into, level });
+    };
+    action = into && (isAsking && canRun ? (
+      <div className="gear-actions gear-confirm" role="group">
+        <p>{fill(text.moveAsk, { level: item.level, from: strings.gear.names[item.id], to: strings.gear.names[into.id], next: level, fee })}</p>
+        <button type="button" className="stage-enter gear-main" onClick={run}>{text.moveYes}</button>
+        <button type="button" onClick={() => setAsking(false)}>{text.no}</button>
+      </div>
+    ) : (
+      <button type="button" className="stage-enter" aria-disabled={!canRun} onClick={() => canRun && setAsking(true)}>{text.transfer}</button>
+    ));
   } else {
     const fee = extractFee(item.level);
     const back = extractYield(item);
@@ -339,19 +392,26 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
             </section>
           </div>
         )}
-        {(tab === 'transfer' || tab === 'extract') && (
+        {tab === 'transfer' && (
+          <div className="craft-columns">
+            <section className="craft-left">
+              <h3 className="gear-group">{text.pickSource}</h3>
+              {filters}
+              {rows(listed, item?.uid, choose)}
+            </section>
+            <section className="craft-right">
+              <h3 className="gear-group">{text.pickTarget}</h3>
+              <div className="goods-grid craft-items craft-targets">
+                {targets.map((each) => slot(each, into?.uid, () => { setTarget(each.uid); setMoved(undefined); setAsking(false); }))}
+                {targets.length === 0 && <p className="craft-none">{text.noTarget}</p>}
+              </div>
+            </section>
+          </div>
+        )}
+        {tab === 'extract' && (
           <>
             {filters}
             {rows(listed, item?.uid, choose)}
-          </>
-        )}
-        {tab === 'transfer' && (
-          <>
-            <h3 className="gear-group">{text.pickTarget}</h3>
-            <div className="goods-grid craft-items craft-targets">
-              {targets.map((each) => slot(each, into?.uid, () => setTarget(each.uid)))}
-              {targets.length === 0 && <p className="craft-none">{text.noTarget}</p>}
-            </div>
           </>
         )}
         {tab === 'fuse' && (

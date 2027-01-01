@@ -10705,8 +10705,8 @@ li.battle-slot:not([data-skill]) {
 @media (prefers-reduced-motion: reduce) { .craft-result { animation: none; } .craft-rate i { transition: none; } }
 
 /* Tab Cường hoá: hai cột, trái là đồ, phải là lò luyện và Huyền Tinh; dùng hết bề ngang còn lại. */
-.goods-main:has(.craft-body[data-tab='enhance']) > .tabs, .craft-body[data-tab='enhance'] { width: min(1240px, 100%); }
-.craft-body[data-tab='enhance'] { overflow: hidden; }
+.goods-main:has(.craft-columns) > .tabs, .craft-body:has(.craft-columns) { width: min(1240px, 100%); }
+.craft-body:has(.craft-columns) { overflow: hidden; }
 .craft-body > .craft-columns { flex: 1 1 0; display: grid; grid-template-columns: minmax(0, 48fr) minmax(0, 52fr); grid-template-rows: minmax(0, 1fr); gap: 22px; min-height: 0; }
 .craft-left, .craft-right { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
 .craft-right { overflow: hidden auto; padding: 2px; }
@@ -10770,7 +10770,7 @@ li.battle-slot:not([data-skill]) {
   .craft-right { gap: 6px; }
 }
 @media (max-width: 900px) {
-  .craft-body[data-tab='enhance'] { overflow: hidden auto; }
+  .craft-body:has(.craft-columns) { overflow: hidden auto; }
   .craft-body > .craft-columns { flex: none; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
   .craft-body .craft-left .craft-list:not([data-worn]) { flex: none; height: 230px; }
 }
@@ -10780,3 +10780,38 @@ li.battle-slot:not([data-skill]) {
 }
 .craft-left .craft-filter { gap: 4px; }
 .craft-left .craft-filter button { padding: 2px 9px; font-size: 13px; }
+
+/* Tab Chuyển: hai cột đánh số. Túi không còn món đã cường hóa thì thu còn một dòng. */
+.craft-body .craft-left .craft-list:not([data-worn]):has(.craft-none) { flex: none; min-height: 0; height: auto; }
+.craft-body .craft-left .craft-list:not([data-worn]) .craft-items:has(.craft-none) { flex: none; padding-block: 0; }
+.craft-left .craft-items:has(.craft-none) > .craft-none { aspect-ratio: auto; }
+.craft-body .craft-right .goods-grid.craft-targets { flex: 1 1 0; height: auto; min-height: 94px; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px; scrollbar-width: auto; scrollbar-color: auto; }
+.craft-right .craft-targets > .craft-none { aspect-ratio: auto; justify-self: start; align-self: start; font-size: 13px; }
+.craft-right, .goods-panel:has(.craft-move) .stage-info { scrollbar-width: auto; scrollbar-color: auto; }
+.craft-right::-webkit-scrollbar, .craft-targets::-webkit-scrollbar, .goods-panel:has(.craft-move) .stage-info::-webkit-scrollbar { width: 4px; }
+.craft-right::-webkit-scrollbar-thumb, .craft-targets::-webkit-scrollbar-thumb, .goods-panel:has(.craft-move) .stage-info::-webkit-scrollbar-thumb { background: linear-gradient(var(--accent), var(--jade)); border-radius: 4px; }
+
+/* Khung so sánh: nguồn, mũi tên, đích. */
+.craft-move { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1fr); align-items: start; gap: 4px; }
+.craft-move figure { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; padding: 8px 4px; text-align: center; background: radial-gradient(circle at 50% 30%, #2f645c, #0c2222 75%); border: 1px solid var(--gilt-soft); border-radius: 10px; }
+.craft-move .gear-art { width: 64px; height: 64px; }
+.craft-move figcaption { display: grid; gap: 2px; font-size: 13px; }
+.craft-move figcaption b[data-next] { color: var(--jade); }
+.craft-move figcaption span b { color: var(--accent); }
+.craft-move-arrow { position: relative; align-self: center; color: var(--accent); font-size: 24px; text-align: center; }
+.craft-stats > div > dd[data-next] { min-width: 70px; }
+.craft-move ~ .craft-stats dd[data-next]::before { content: '→ '; color: var(--muted); }
+.craft-warn { margin: 0; color: #ffb59a; font-size: 13px; }
+.craft-moved { margin: 0; color: #ffe27a; font-weight: 800; text-align: center; text-shadow: 0 0 10px rgb(255 190 60 / 0.8); }
+
+/* Hiệu ứng chuyển: luồng vàng chạy từ nguồn qua mũi tên vào đích, đích loé và toé sao. */
+.craft-move[data-done] .craft-move-arrow::after { content: ''; position: absolute; top: 50%; left: 50%; width: 22px; height: 22px; margin: -11px; border-radius: 50%; background: radial-gradient(closest-side, #fff, #ffd54a 45%, transparent); animation: craft-pulse 0.8s cubic-bezier(.5, 0, .3, 1) both; }
+.craft-move[data-done] figure:first-child { animation: craft-drain 0.8s both; }
+.craft-move[data-done] figure:nth-of-type(2) { animation: craft-charge 0.9s 0.55s both; }
+.craft-burst { position: absolute; top: 40px; right: 22%; pointer-events: none; }
+.craft-burst i { position: absolute; color: #ffe27a; font-style: normal; opacity: 0; text-shadow: 0 0 8px #ffb42e; animation: craft-star 0.8s 0.65s ease-out forwards; }
+@keyframes craft-pulse { 0% { opacity: 0; transform: translateX(-70px) scale(0.6); } 20%, 80% { opacity: 1; } 100% { opacity: 0; transform: translateX(70px) scale(1.5); } }
+@keyframes craft-drain { 0% { box-shadow: 0 0 18px #ffd54a; } 100% { box-shadow: none; } }
+@keyframes craft-charge { 0% { box-shadow: none; } 40% { box-shadow: 0 0 26px 4px #ffd54a; transform: scale(1.06); } 100% { box-shadow: 0 0 8px rgb(255 213 74 / 0.5); transform: scale(1); } }
+@keyframes craft-star { from { opacity: 1; transform: rotate(calc(var(--ray) * 45deg)) translateY(0) scale(0.6); } to { opacity: 0; transform: rotate(calc(var(--ray) * 45deg)) translateY(-52px) scale(1.2); } }
+@media (prefers-reduced-motion: reduce) { .craft-move[data-done] figure, .craft-move-arrow::after { animation: none; } .craft-burst { display: none; } }

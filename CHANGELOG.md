@@ -4,6 +4,11 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.207.0 - 2027-01-01 12:45 - Màn Chuyển cường hóa mới
+
+- [Giao diện] Tab Chuyển chia hai cột "Chọn món nguồn", "Chọn món đích"; khung phải so sánh hai món cạnh nhau, ghi rõ món nguồn mất gì.
+- [Tính năng] Chuyển cường hóa hỏi xác nhận trước, có hiệu ứng truyền năng lượng và tiếng chuông.
+
 ## 0.206.0 - 2027-01-01 12:15 - Màn Cường hóa hai cột và mức hoàn theo tỉ lệ
 
 - [Cân bằng] Thất bại hoàn theo bậc tỉ lệ, từ 10% tới 80%; bỏ phần +5% sau mỗi lần thất bại. Tỉ lệ thấp hơn phần điểm đã bỏ nên đập nhiều lần ở mức thấp không còn lời.
