@@ -107,6 +107,9 @@ export interface Strings {
   /** Đài bế quan: nút mở, bảng Độ kiếp và cảnh độ kiếp. `need` là điều kiện còn thiếu, `{left}` là số lần nâng còn lại. */
   useSeclusion: string;
   useShop: string;
+  useMemory: string;
+  /** Sổ ký ức: xem lại phim và lời thoại. */
+  memory: { title: string; tabs: Record<'films' | 'talks', string>; empty: Record<'films' | 'talks', string>; replay: string; before: string; after: string };
   /** Linh dược, túi đồ và Thương Các. */
   herbs: {
     bag: string; shop: string; names: Record<HerbGrade, string>; rate: string; owned: string; fuse: string; highest: string;
@@ -787,6 +790,8 @@ const vi: Strings = {
   },
   useSeclusion: 'Bế quan',
   useShop: 'Thương Các',
+  useMemory: 'Sổ ký ức',
+  memory: { title: 'Sổ ký ức', tabs: { films: 'Phim', talks: 'Lời thoại' }, empty: { films: 'Chưa có phim nào để xem lại.', talks: 'Chưa có đoạn thoại nào để đọc lại.' }, replay: 'Xem lại', before: 'trước trận', after: 'sau trận' },
   herbs: {
     bag: 'Túi đồ', shop: 'Thương Các',
     names: { pham: 'Linh dược Phàm cấp', linh: 'Linh dược Linh cấp', thuong: 'Linh dược Thượng cấp', tien: 'Linh dược Tiên cấp' },
@@ -1688,6 +1693,8 @@ const en: Strings = {
   },
   useSeclusion: 'Seclusion',
   useShop: 'Pavilion',
+  useMemory: 'Memory book',
+  memory: { title: 'Memory book', tabs: { films: 'Films', talks: 'Conversations' }, empty: { films: 'No films to replay yet.', talks: 'No conversations to reread yet.' }, replay: 'Watch again', before: 'before the fight', after: 'after the fight' },
   herbs: {
     bag: 'Bag', shop: 'Trading Pavilion',
     names: { pham: 'Mortal-grade herb', linh: 'Spirit-grade herb', thuong: 'Superior-grade herb', tien: 'Immortal-grade herb' },

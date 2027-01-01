@@ -169,6 +169,37 @@ export const SHOP = {
   radius: 1.5, talkRange: 2.8,
 } as const;
 
+/** Ba người ở Phường thị. Lại gần thì nói câu chào, bấm F mở bảng `opens`. `robe`, `trim` là màu áo của hình tạm. */
+export const MARKET_NPC_IDS = ['chuong_quay', 'giao_viec', 'thuyet_thu'] as const;
+export type MarketNpcId = (typeof MARKET_NPC_IDS)[number];
+export const MARKET_NPCS = {
+  chuong_quay: { name: { vi: 'Chưởng quầy', en: 'Shopkeeper' }, opens: 'shop', position: { x: 6.4, z: -1.6 }, radius: 0.45, talkRange: 2, robe: '#8a5a2a', trim: '#e8c264' },
+  giao_viec: { name: { vi: 'Người giao việc', en: 'Broker' }, opens: 'board', position: { x: 2.6, z: -8.8 }, radius: 0.45, talkRange: 2, robe: '#3a3f4c', trim: '#8a6a3a' },
+  thuyet_thu: { name: { vi: 'Lão thuyết thư', en: 'Old Storyteller' }, opens: 'memory', position: { x: -6.6, z: 3.4 }, radius: 0.45, talkRange: 2.4, robe: '#2f5f74', trim: '#b9d6c8' },
+} as const;
+
+/** Câu chào theo tiến độ: lấy câu cuối cùng mà ô lưu đã đạt mốc `after`. */
+export const MARKET_GREETINGS: Readonly<Record<MarketNpcId, readonly { after?: string; vi: string; en: string }[]>> = {
+  chuong_quay: [
+    { vi: 'Khách quan cứ xem, hàng thật giá thật.', en: 'Look around, friend. Fair goods at fair prices.' },
+    { after: 'stage:dang_le', vi: 'Nghe nói Đằng gia đang tìm một người. Khách quan mua nhanh rồi đi cho.', en: 'The Teng clan is looking for someone. Buy quickly and move along.' },
+    { after: 'stage:huyet_cuu', vi: 'Còn sống trở về là hồng phúc. Hôm nay ta mời trà.', en: 'You came back alive. The tea is on me today.' },
+  ],
+  giao_viec: [
+    { vi: 'Việc có đó, tiền có đó. Chỉ thiếu người dám nhận.', en: 'The jobs are here, and the silver. Only the takers are missing.' },
+    { after: 'stage:dang_le', vi: 'Giá cái đầu ngươi lại tăng. Ta chưa bán, tạm thời là vậy.', en: 'The price on your head rose again. I have not sold you. Yet.' },
+    { after: 'stage:huyet_cuu', vi: 'Ai cũng hỏi về người tóc trắng. Ta bảo không quen.', en: 'Everyone asks about a white-haired man. I say I never met him.' },
+  ],
+  thuyet_thu: [
+    { vi: 'Chuyện đời ai lão cũng chép. Muốn nghe lại chuyện của mình không?', en: 'I write down every life. Care to hear yours again?' },
+    { after: 'stage:dang_le', vi: 'Trang mới nhất của cậu nhiều máu quá.', en: 'Your latest page has a great deal of blood on it.' },
+    { after: 'stage:huyet_cuu', vi: 'Tóc đã bạc, chuyện thì chưa hết.', en: 'Your hair has turned white, but the tale is not over.' },
+  ],
+};
+
+/** Câu của người giao việc khi còn thưởng chưa lĩnh. */
+export const MARKET_REWARD_LINE = { vi: 'Xong việc rồi thì lại đây lĩnh thưởng.', en: 'The job is done. Come and collect.' } as const;
+
 export const HUBS: Readonly<Record<HubId, HubDefinition>> = {
   village: { arena: VILLAGE.arena, spawn: VILLAGE.spawn, portal: PORTAL.position, shop: SHOP.position, pearl: PEARL.position, board: null },
   market: { arena: 'phuong_thi', spawn: { x: 0, z: 5.6 }, portal: { x: 0, z: 0 }, shop: { x: 8.4, z: -2.5 }, pearl: { x: -6.8, z: -3 }, board: { x: 0, z: -10 } },

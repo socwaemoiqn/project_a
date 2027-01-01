@@ -1,11 +1,15 @@
 /**
  * @file Giao diện khi ở thôn: dòng nhắc việc cần làm, nút của người hoặc trận đang đứng gần (phím F), nút bảng nhân vật (phím C), nút túi đồ (phím B), khung thoại, và lúc đang độ kiếp thì chỉ còn nút bỏ qua.
- * Nghe `village:change`, `dialogue:change`, gửi `cmd:talk`, `cmd:village-panel`, `cmd:start`. Nghe `skills:short` (ra cổng khi bộ thiếu kỹ năng) thì mở `LoadoutDialog`. Mở `CharacterDialog`, `StageDialog`, `InventoryDialog`, `ShopDialog`, `SeclusionDialog` (đài bế quan) và `BreakthroughDone`. Luật nằm ở `StoryFlow` trong src/engine/sandbox/.
+ * Nghe `village:change`, `dialogue:change`, gửi `cmd:talk`, `cmd:village-panel`, `cmd:start`. Nghe `skills:short` (ra cổng khi bộ thiếu kỹ năng) thì mở `LoadoutDialog`. Mở `CharacterDialog`, `StageDialog`, `InventoryDialog`, `ShopDialog`, `SeclusionDialog` (đài bế quan), `MemoryDialog` (sổ ký ức) và `BreakthroughDone`. Ở Phường thị, lại gần người nào thì hiện câu chào của người đó. Luật nằm ở `StoryFlow` trong src/engine/sandbox/.
  */
 import { useCallback, useEffect, useState } from 'react';
 import type { Lang, Strings } from '../data/locale';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
-import { MARKET_MILESTONE } from '../data/story';
+import { BOUNTY_IDS, bountyGoal } from '../data/bounties';
+import type { FilmId } from '../data/films';
+import { MARKET_GREETINGS, MARKET_MILESTONE, MARKET_NPC_IDS, MARKET_NPCS, MARKET_REWARD_LINE } from '../data/story';
+import type { SaveData } from '../engine/core/SaveStore';
+import { MemoryDialog } from './MemoryDialog';
 import { BountyDialog } from './BountyDialog';
 import { CharacterDialog, type CharacterTab } from './CharacterDialog';
 import { DialogueBox } from './DialogueBox';
@@ -23,18 +27,30 @@ interface VillageHUDProps {
   bus: EventBus;
   strings: Strings;
   lang: Lang;
+  /** Xem lại một phim từ sổ ký ức. */
+  onFilm: (id: FilmId) => void;
 }
 
 type Near = NonNullable<NonNullable<EngineEvents['village:change']>['near']>;
-const NEAR_LABELS = { father: 'talk', situ_nan: 'usePearl', portal: 'usePortal', seclusion: 'useSeclusion', shop: 'useShop', board: 'useBoard' } as const satisfies Record<Near, keyof Strings>;
+const NEAR_LABELS = { father: 'talk', situ_nan: 'usePearl', portal: 'usePortal', seclusion: 'useSeclusion', shop: 'useShop', board: 'useBoard', memory: 'useMemory' } as const satisfies Record<Near, keyof Strings>;
 
-export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
+/** Câu chào của người ở Phường thị đang đứng gần, theo tiến độ của ô lưu. */
+function greetingOf(near: Near, save: SaveData | null, lang: Lang): { name: string; line: string } | null {
+  const id = MARKET_NPC_IDS.find((each) => MARKET_NPCS[each].opens === near);
+  if (!id) return null;
+  const hasReward = id === 'giao_viec' && save !== null && BOUNTY_IDS.some((each) => save.bounties[each] >= bountyGoal(each, save.bountyClaims[each]));
+  const reached: readonly string[] = save?.milestones ?? [];
+  const greeting = hasReward ? MARKET_REWARD_LINE : MARKET_GREETINGS[id].filter(({ after }) => !after || reached.includes(after)).at(-1)!;
+  return { name: MARKET_NPCS[id].name[lang], line: greeting[lang] };
+}
+
+export function VillageHUD({ bus, strings, lang, onFilm }: VillageHUDProps) {
   const [village, setVillage] = useState<EngineEvents['village:change']>(null);
   const [dialogue, setDialogue] = useState<EngineEvents['dialogue:change']>(null);
   const [kit, setKit] = useState<EngineEvents['loadout:change'] | null>(null);
   const [save, setSave] = useState<EngineEvents['save:change'] | null>(null);
   const [isPaused, setIsPaused] = useState(false);
-  const [dialog, setDialog] = useState<CharacterTab | 'stages' | 'seclusion' | 'bag' | 'shop' | 'board' | 'skills' | 'craft' | null>(null);
+  const [dialog, setDialog] = useState<CharacterTab | 'stages' | 'seclusion' | 'bag' | 'shop' | 'board' | 'memory' | 'skills' | 'craft' | null>(null);
   /** Chỗ mở sẵn của màn Chế tạo khi vào từ Túi đồ. */
   const [craftTarget, setCraftTarget] = useState<CraftTarget>();
   const openCraft = useCallback((target?: CraftTarget): void => {
@@ -103,9 +119,11 @@ export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
   }
   const slot = save?.slots[save.slot] ?? null;
   const close = (): void => setDialog(null);
+  const greeting = near && village.hub === 'market' && !dialog ? greetingOf(near, slot, lang) : null;
   return (
     <>
       <p className="village-goal" role="status">{strings.villageGoals[village.goal]}</p>
+      {greeting && <p key={greeting.name} className="village-greeting" role="status"><b>{greeting.name}</b>{greeting.line}</p>}
       {near && (
         <button type="button" className="village-talk" onMouseDown={keepGameFocus} onClick={openNear}>
           <kbd>F</kbd>{strings[isPearlTelling ? 'talk' : NEAR_LABELS[near]]}
@@ -125,6 +143,7 @@ export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
       {dialog === 'craft' && <CraftDialog bus={bus} strings={strings} save={slot} initial={craftTarget} onClose={close} onGear={() => setDialog('gear')} />}
       {dialog === 'shop' && <ShopDialog bus={bus} strings={strings} save={slot} onClose={close} />}
       {dialog === 'board' && <BountyDialog bus={bus} strings={strings} save={slot} onClose={close} />}
+      {dialog === 'memory' && <MemoryDialog strings={strings} lang={lang} save={slot} onFilm={onFilm} onClose={close} />}
       {dialog === 'seclusion' && (
         <SeclusionDialog bus={bus} strings={strings} save={slot} kit={kit} onClose={close} />
       )}

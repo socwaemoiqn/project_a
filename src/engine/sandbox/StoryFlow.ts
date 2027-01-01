@@ -2,6 +2,7 @@
  * @file Luật của phần cốt truyện: cha và Tư Đồ Nam nói đoạn nào, đoạn nào đã nghe, khi nào bước qua cổng thôn, ván vừa rồi thắng hay thua, chiếu phim giới thiệu trước khi vào ải lần đầu, đoạn cầu nối sang Chương 2 (`CHAPTER_BRIDGE`), phim lúc về nơi nghỉ (nhặt được Thiên Nghịch Châu sau Rừng gần thôn, kết Chương 2), và lời riêng của từng ải (`STAGE_STORY`): thoại trước trận, câu trong trận (`story:line`), thoại sau khi thắng.
  * `SandboxEngine` gọi `update` khi đang ở thôn, và gọi `startStage` mỗi khi vào ải; bộ chưa đủ kỹ năng (`RunFlow.checkEntry`) thì không đi. Báo ra UI qua `village:change`, `dialogue:change`, `film:change`, lưu qua `SaveStore`. Lời thoại ở src/data/story.ts. Trận Tâm ma không tính là thắng hay thua ải.
  */
+import { BOUNTY_IDS, bountyGoal } from '../../data/bounties';
 import { ENDING_FILM, FILM_FLAGS, PEARL_FILM, STAGE_FILMS, type FilmId } from '../../data/films';
 import { hasWhiteHair } from '../../data/whiteHair';
 import { STAGES, type StageId } from '../../data/stages';
@@ -150,6 +151,7 @@ export class StoryFlow {
     const save = saves.loadSlot(saves.activeSlot);
     this.flags = new Set(save?.story);
     this.milestones = save?.milestones ?? [];
+    this.context.scene.hasReward = save !== null && BOUNTY_IDS.some((id) => save.bounties[id] >= bountyGoal(id, save.bountyClaims[id]));
   }
 
   /**
@@ -246,6 +248,8 @@ export class StoryFlow {
     const { run, input } = this.context;
     if (run.phase !== 'VILLAGE' || this.isPanelOpen === isOpen) return;
     this.isPanelOpen = isOpen;
+    // Vừa đóng bảng treo thưởng thì dấu vàng trên người giao việc phải đúng ngay.
+    if (!isOpen) this.readSave();
     // Cảnh độ kiếp bắt đầu lúc bảng còn mở: bảng đóng sau đó không được trả quyền điều khiển lại.
     if (!this.talking && !(this.isHeld && !isOpen)) input.setEnabled(!isOpen);
   }

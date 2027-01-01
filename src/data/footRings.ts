@@ -6,7 +6,7 @@
 import type { PresetId } from './characterConfig';
 import type { BossId } from './enemies';
 import type { GearSetId } from './gear';
-import type { NpcId } from './story';
+import type { MarketNpcId, NpcId } from './story';
 
 /** Mã của kiểu vòng. Kiểu mới: thêm mã, một mục trong `FOOT_RING_STYLES` và cách vẽ trong `PAINTERS` của FootRing.ts. */
 export type FootRingStyleId = 'plain' | 'spark' | 'frost' | 'fiveElements' | 'auraFaint' | 'auraBright';
@@ -68,7 +68,10 @@ export const BOSS_FOOT_RINGS: Readonly<Record<BossId, FootRingSpec>> = {
   tam_ma: { style: 'plain', radius: 0.7, color: 0x9a6bff },
 };
 
-export const NPC_FOOT_RINGS: Readonly<Record<NpcId, FootRingSpec>> = {
+export const NPC_FOOT_RINGS: Readonly<Record<NpcId | MarketNpcId, FootRingSpec>> = {
+  chuong_quay: { style: 'plain', radius: 0.55, color: 0xffd27a },
+  giao_viec: { style: 'plain', radius: 0.55, color: 0x9fb4ff },
+  thuyet_thu: { style: 'plain', radius: 0.55, color: 0x8fe8d8 },
   father: { style: 'plain', radius: 0.62, color: 0xffe2a8 },
   situ_nan: { style: 'plain', radius: 0.5, color: 0x8fe8d8 },
 };

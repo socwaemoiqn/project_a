@@ -2253,6 +2253,16 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Hình nhỏ của linh dược theo cấp và của Trúc Cơ Đan.',
     related: ['src/data/herbs.ts', 'src/components/InventoryDialog.tsx'],
   },
+  'src/engine/entities/MarketFolk.ts': {
+    summary: 'Ba người ở Phường thị: chưởng quầy, người giao việc, lão thuyết thư.',
+    tweaks: ['Chỗ đứng, tầm nói chuyện, màu áo: MARKET_NPCS trong story.ts.'],
+    related: ['src/engine/sandbox/VillageScene.ts', 'src/data/story.ts'],
+  },
+  'src/components/MemoryDialog.tsx': {
+    summary: 'Sổ ký ức: xem lại phim và lời thoại đã qua.',
+    tweaks: ['Chữ: locale.memory.'],
+    related: ['src/components/VillageHUD.tsx', 'src/data/films.ts'],
+  },
   'src/engine/entities/MarketStall.ts': {
     summary: 'Gian Thương Các vẽ bằng code ở mép sân giữa thôn: quầy, cột, mái vải và biển hiệu.',
     tweaks: ['Chỗ đặt và tầm bấm F: SHOP trong story.ts.'],

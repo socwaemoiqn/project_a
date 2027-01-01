@@ -111,7 +111,7 @@ export function App() {
       )}
       {isInVillage && (
         <>
-          <VillageHUD bus={bus} strings={strings} lang={lang} />
+          <VillageHUD bus={bus} strings={strings} lang={lang} onFilm={(id) => setFilm({ id, isReplay: true })} />
           <VirtualJoystick input={input} label={strings.joystick} />
         </>
       )}
