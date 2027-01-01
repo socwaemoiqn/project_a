@@ -169,13 +169,13 @@ export const SHOP = {
   radius: 1.5, talkRange: 2.8,
 } as const;
 
-/** Ba người ở Phường thị. Lại gần thì nói câu chào, bấm F mở bảng `opens`. `robe`, `trim` là màu áo của hình tạm. */
+/** Ba người ở Phường thị. Lại gần thì nói câu chào, bấm F mở bảng `opens`. Hình đứng ở `public/assets/npcs/<mã>.webp`. */
 export const MARKET_NPC_IDS = ['chuong_quay', 'giao_viec', 'thuyet_thu'] as const;
 export type MarketNpcId = (typeof MARKET_NPC_IDS)[number];
 export const MARKET_NPCS = {
-  chuong_quay: { name: { vi: 'Chưởng quầy', en: 'Shopkeeper' }, opens: 'shop', position: { x: 6.4, z: -1.6 }, radius: 0.45, talkRange: 2, robe: '#8a5a2a', trim: '#e8c264' },
-  giao_viec: { name: { vi: 'Người giao việc', en: 'Broker' }, opens: 'board', position: { x: 2.6, z: -8.8 }, radius: 0.45, talkRange: 2, robe: '#3a3f4c', trim: '#8a6a3a' },
-  thuyet_thu: { name: { vi: 'Lão thuyết thư', en: 'Old Storyteller' }, opens: 'memory', position: { x: -6.6, z: 3.4 }, radius: 0.45, talkRange: 2.4, robe: '#2f5f74', trim: '#b9d6c8' },
+  chuong_quay: { name: { vi: 'Chưởng quầy', en: 'Shopkeeper' }, opens: 'shop', position: { x: 6.4, z: -1.6 }, radius: 0.45, talkRange: 2 },
+  giao_viec: { name: { vi: 'Người giao việc', en: 'Broker' }, opens: 'board', position: { x: 2.6, z: -8.8 }, radius: 0.45, talkRange: 2 },
+  thuyet_thu: { name: { vi: 'Lão thuyết thư', en: 'Old Storyteller' }, opens: 'memory', position: { x: -6.6, z: 3.4 }, radius: 0.45, talkRange: 2.4 },
 } as const;
 
 /** Câu chào theo tiến độ: lấy câu cuối cùng mà ô lưu đã đạt mốc `after`. */

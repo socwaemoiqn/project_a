@@ -269,12 +269,8 @@ export function InventoryDialog({ bus, strings, save, onClose, onCraft, onStages
     <GoodsScreen title={text.bag} strings={strings} stones={save?.stones ?? 0} onClose={onClose} hint="B / Esc" closeKey="KeyB" detail={detail} action={action}>
       <div className="bag-bar">
         <Tabs tabs={TABS.map((id) => ({ id, label: id === 'crystals' ? strings.craft.crystals : text.tabs[id] }))} active={tab} label={text.bag} panelId="bag-slots" onChange={setTab} />
-        {!isGear && !isCrystal && (
-          <>
-            <span className="bag-count">{view.kinds.replace('{count}', String(items.length))}</span>
-            <button type="button" className="bag-sort" onClick={() => setSort(SORTS[(SORTS.indexOf(sort) + 1) % SORTS.length])}>{view.sort}: {view.sorts[sort]}</button>
-          </>
-        )}
+        <span className="bag-count" data-hidden={isGear || isCrystal || undefined}>{view.kinds.replace('{count}', String(items.length))}</span>
+        <button type="button" className="bag-sort" data-hidden={isGear || isCrystal || undefined} onClick={() => setSort(SORTS[(SORTS.indexOf(sort) + 1) % SORTS.length])}>{view.sort}: {view.sorts[sort]}</button>
       </div>
       {isCrystal ? (
         <div id="bag-slots" role="tabpanel" className="craft-body bag-body">

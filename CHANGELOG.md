@@ -4,6 +4,11 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.221.2 - 2027-01-01 20:01 - Hình ba người ở Phường thị, hàng tab Túi đồ đứng yên
+
+- [Giao diện] Chưởng quầy, người giao việc và lão thuyết thư có hình vẽ chính thức.
+- [Sửa lỗi] Hàng tab ở Túi đồ không còn dịch chuyển hay co giãn khi đổi tab.
+
 ## 0.221.1 - 2027-01-01 19:49 - Icon Yêu Hạch
 
 - [Giao diện] Yêu Hạch có icon vẽ chính thức.

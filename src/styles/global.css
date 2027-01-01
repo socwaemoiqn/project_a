@@ -11027,8 +11027,12 @@ li.battle-slot:not([data-skill]) {
 @media (prefers-reduced-motion: reduce) { .elixir-status li[data-ending] { animation: none; } .elixir-status > li > i > i { transition: none; } }
 
 /* Túi đồ: thanh tab kèm số loại và nút sắp xếp, vạch màu ở đáy ô, thẻ nguồn và công dụng ở khung phải (InventoryDialog.tsx). */
-.bag-bar { display: flex; flex: none; align-items: center; gap: 12px; }
-.bag-bar > :first-child { flex: 1; min-width: 0; }
+/* Hàng tab đứng yên khi đổi tab: bề ngang cố định, dính mép trên, số loại và nút sắp xếp chỉ ẩn chứ không gỡ. */
+.bag-bar { display: flex; flex: none; align-items: center; gap: 12px; width: min(776px, 100%); }
+.goods-main > .bag-bar { margin-top: 0; }
+.bag-bar > .tabs { flex: 0 1 480px; min-width: 0; }
+.bag-count { margin-left: auto; }
+.bag-bar > [data-hidden] { visibility: hidden; }
 .bag-count { font-size: 13px; color: var(--muted); white-space: nowrap; }
 .dialog .bag-sort { padding: 5px 12px; font-size: 13px; color: var(--text); white-space: nowrap; background: rgb(8 24 24 / 85%); border: 1px solid var(--line); border-radius: 8px; cursor: var(--cursor-pointer); }
 .dialog .bag-sort:hover, .dialog .bag-sort:focus-visible { border-color: var(--accent); }

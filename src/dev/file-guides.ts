@@ -2255,7 +2255,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/engine/entities/MarketFolk.ts': {
     summary: 'Ba người ở Phường thị: chưởng quầy, người giao việc, lão thuyết thư.',
-    tweaks: ['Chỗ đứng, tầm nói chuyện, màu áo: MARKET_NPCS trong story.ts.'],
+    tweaks: ['Chỗ đứng, tầm nói chuyện: MARKET_NPCS trong story.ts.', 'Đổi hình: chạy build-story-art.mjs npc.'],
     related: ['src/engine/sandbox/VillageScene.ts', 'src/data/story.ts'],
   },
   'src/components/MemoryDialog.tsx': {

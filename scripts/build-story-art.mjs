@@ -2,6 +2,7 @@
 //   node scripts/build-story-art.mjs scene <ảnh> <tên>            ảnh nền 16:9 của phim, ra public/assets/story/<tên>.webp
 //   node scripts/build-story-art.mjs bounty <ảnh> <mã việc>            tranh đứng 3:4 của bia treo thưởng, ra public/assets/bounties/<mã>.webp
 //   node scripts/build-story-art.mjs portrait <ảnh> <tên> <x,y,cạnh>  chân dung: xoá nền trắng, cắt ô vuông (0..1 theo bề ngang ảnh)
+//   node scripts/build-story-art.mjs npc <ảnh> <mã>                   hình đứng của người ở nơi nghỉ, nền trắng: xoá nền, cắt sát người, ra public/assets/npcs/<mã>.webp
 //   node scripts/build-story-art.mjs sheet <ảnh> <tên> <hàng,hàng>    bảng 4x4 nền trắng: xoá nền, chỉ giữ các hàng này
 //   node scripts/build-story-art.mjs meditate <ảnh> dao_dai            dáng ngồi thiền nền xanh lá, cho đạo đài: xoá nền, bỏ đốm lẻ, cắt sát người, ra public/assets/story/dao_dai/meditate.webp
 //   node scripts/build-story-art.mjs figure <ảnh> <thư mục>            hình đứng lớn của nhân vật nền trắng, cho bảng Nhân vật: xoá nền, cắt sát người, ra public/assets/characters/<thư mục>/figure.webp
@@ -10,7 +11,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { openBrowser } from './browser.mjs';
 
 const [kind, source, name, option = ''] = process.argv.slice(2);
-if (!['scene', 'bounty', 'portrait', 'sheet', 'figure', 'meditate'].includes(kind) || !name) throw new Error('Usage: build-story-art.mjs scene|portrait|sheet|figure <image> <name> [option]');
+if (!['scene', 'bounty', 'portrait', 'sheet', 'figure', 'meditate', 'npc'].includes(kind) || !name) throw new Error('Usage: build-story-art.mjs scene|portrait|sheet|figure <image> <name> [option]');
 
 const { browser, close } = await openBrowser();
 try {
@@ -62,8 +63,8 @@ async function convert({ image, kind, numbers }) {
     draw(output, canvas, [x, y, side, side], [0, 0, 512, 512]);
     return output.toDataURL('image/webp', 0.9);
   }
-  if (kind === 'figure') {
-    const HEIGHT = 1200;
+  if (kind === 'figure' || kind === 'npc') {
+    const HEIGHT = kind === 'npc' ? 512 : 1200;
     const bounds = { left: width, top: height, right: 0, bottom: 0 };
     for (let i = 0; i < width * height; i++) {
       if (pixels.data[i * 4 + 3] < 128) continue;
@@ -145,7 +146,7 @@ async function convert({ image, kind, numbers }) {
     flood(border, 232);
     // Hình đứng lớn thì tròng trắng của mắt cũng là khe trắng bị bao kín, nên chỉ xoá phần loang từ mép.
     const minimum = w * h * 0.000003;
-    for (let i = 0; i < w * h && kind !== 'figure'; i++) {
+    for (let i = 0; i < w * h && kind !== 'figure' && kind !== 'npc'; i++) {
       if (state[i] || lightness(i) < 248) continue;
       state[i] = 1;
       const region = flood([i], 240);

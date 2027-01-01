@@ -1,6 +1,6 @@
 # Lời nhắc vẽ ba người ở Phường thị
 
-Game đang dùng hình tạm vẽ bằng code. Dán từng lời nhắc dưới đây vào công cụ tạo ảnh, rồi lưu vào đúng tên file.
+Hình trong game cắt từ ba ảnh dưới đây bằng `node scripts/build-story-art.mjs npc raw_sprites/<mã>.png <mã>`. Muốn vẽ lại thì dùng lời nhắc tương ứng.
 
 Phong cách chung (dán kèm mỗi lời nhắc):
 
