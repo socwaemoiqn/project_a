@@ -294,6 +294,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Tinh anh và rương', goal: 'Máu, cỡ và đòn riêng của từng tinh anh', file: CHAMPION_NUMBERS, symbols: ['champions.lang_vuong', 'champions.thach_vuong', 'champions.hon_vuong'] },
   { group: 'Tinh anh và rương', goal: 'Hình riêng của một tinh anh', file: ENEMY_ART, symbols: ['CHAMPION_ART'], note: 'Có ảnh vẽ thì khai báo trong ENEMY_SPRITES bằng mã của tinh anh. Không có gì thì dùng hình của con gốc.' },
   { group: 'Tinh anh và rương', goal: 'Tinh anh ghép với con quái gốc thế nào, và khuôn của một đòn riêng', file: 'src/data/champions.ts', symbols: ['CHAMPIONS', 'CHAMPION_IDS'], note: 'Đòn riêng dùng chung khuôn SPECIAL trong enemies.ts.' },
+  { group: 'Tinh anh và rương', goal: 'Tinh anh cuối của trận ngắn mạnh thêm bao nhiêu', file: 'src/data/champions.ts', symbols: ['FINALE_BOOST'], note: 'Máu, sát thương, hồi đòn, tốc độ, kháng chí mạng và né gốc. Chỉ con có isFinale.' },
   { group: 'Bầy quái', goal: 'Mỗi kiểu đòn riêng có những trường nào', file: ENEMY_DATA, symbols: ['SPECIAL'], note: 'Dùng chung cho enemies.json và champions.json.' },
   { group: 'Tinh anh và rương', goal: 'Tinh anh và boss mạnh hơn ở mọi thời điểm', file: DIFFICULTY, symbols: ['RANK_BOOST'], note: 'Nhân máu, sát thương và tốc độ chạy. Không đụng nhịp ra đòn.' },
   { group: 'Tinh anh và rương', goal: 'Tinh anh trâu lên nhanh hay chậm theo màn', file: DIFFICULTY, symbols: ['RANK_GROWTH'], note: 'Mục champion.' },

@@ -2,11 +2,11 @@
  * @file Trạng thái của một con quái hoặc boss: máu, di chuyển, khựng, bị định thân, đòn riêng, các giai đoạn nổi giận và tư thế.
  * Nằm trong `ObjectPool`. `SpawnSystem` cập nhật, `CombatSystem` gây sát thương, `EnemyAttackSystem` cho ra đòn, `EnemyRenderer` vẽ. Số liệu ở enemies.json.
  * Boss đã nổi giận thì đòn đang ra không bị choáng hay định thân ngắt (`isRaging`).
- * `repel` là cú đẩy lùi của Thiên Nghịch Châu.
+ * `repel` là cú đẩy lùi của Thiên Nghịch Châu. `makeFinale` biến một tinh anh thành tinh anh cuối và cộng phần mạnh thêm.
  */
 import * as THREE from 'three';
 import { PULL_RANKS, ROOT } from '../../data/afflictions';
-import { CHAMPIONS, type ChampionId } from '../../data/champions';
+import { CHAMPIONS, FINALE_BOOST, type ChampionId } from '../../data/champions';
 import { ENEMIES, ENEMY_HEALTH_BAR, HORDE, HORDE_COMBAT, MIN_FUSE, type EnemyDefinition, type EnemyFrenzy, type EnemyId, type EnemyPhase, type EnemySpecial } from '../../data/enemies';
 import { SURVIVAL } from '../../data/stages';
 import { SERPENT_MOVES } from '../../data/serpentDragon';
@@ -132,6 +132,8 @@ export class Enemy implements CombatTarget, Poolable {
   frenzyDamage = 1;
   /** Tốc độ chạy của con này, đã nhân hệ số của hạng. */
   private moveSpeed = 1;
+  /** Nhân vào thời gian hồi của mọi đòn riêng. Dưới 1 chỉ ở tinh anh cuối. */
+  private cooldownScale = 1;
 
   /** Tăng sau mỗi lần `spawn`, để nơi giữ tham chiếu biết đây có còn là con cũ không. */
   life = 0;
@@ -338,6 +340,17 @@ export class Enemy implements CombatTarget, Poolable {
     this.size = this.baseSize = size;
   }
 
+  /** Đánh dấu tinh anh cuối và cộng `FINALE_BOOST`. Gọi một lần, ngay sau `spawnChampion`. */
+  makeFinale(): void {
+    const { hp, damage, speed, cooldown } = FINALE_BOOST;
+    this.isFinale = true;
+    this.hp = this.fullHp = this.fullHp * hp;
+    this.baseDamage *= damage;
+    this.moveSpeed *= speed;
+    this.cooldownScale = cooldown;
+    this.specialCooldown *= cooldown;
+  }
+
   spawn(id: EnemyId, x: number, z: number, scale: Readonly<PowerScale>, definition = ENEMIES[id]): void {
     this.id = id;
     this.definition = definition;
@@ -363,6 +376,7 @@ export class Enemy implements CombatTarget, Poolable {
     this.baseDamage = scale.damage;
     this.frenzyDamage = 1;
     this.moveSpeed = this.definition.moveSpeed * scale.speed;
+    this.cooldownScale = 1;
     this.pendingFrenzy = null;
     this.isFrenzied = false;
     this.pace = 1;
@@ -574,8 +588,8 @@ export class Enemy implements CombatTarget, Poolable {
     this.finishedTime = LANDING_TIME;
     this.specialPhase = 'NONE';
     this.specialTime = this.chargeSpeed = 0;
-    this.specialCooldown = (this.special?.cooldown ?? 0) * (this.currentPhase?.cooldown ?? 1);
-    this.recharge = this.special?.recharge ?? this.recharge;
+    this.specialCooldown = (this.special?.cooldown ?? 0) * (this.currentPhase?.cooldown ?? 1) * this.cooldownScale;
+    if (this.special?.recharge !== undefined) this.recharge = this.special.recharge * this.cooldownScale;
     this.specialIndex = (this.specialIndex + 1) % (this.specials.length || 1);
     if (this.recharge > 0 && this.special?.recharge) this.specialIndex = (this.specialIndex + 1) % this.specials.length;
     // Đòn chỉ ra một lần thì bỏ khỏi vòng xoay.

@@ -151,7 +151,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/data/champions.ts': {
     summary: 'Khuôn của champions.json và chỗ ghép số liệu tinh anh với con quái gốc.',
-    tweaks: ['Tinh anh nặng và đứng vững tới đâu: hàm build.'],
+    tweaks: ['Tinh anh nặng và đứng vững tới đâu: hàm build.', 'Tinh anh cuối mạnh thêm bao nhiêu: FINALE_BOOST.'],
     related: ['src/data/champions.json', 'src/data/enemies.ts', 'src/engine/systems/ChampionSystem.ts', 'src/engine/entities/Enemy.ts'],
   },
   'src/data/chests.ts': {

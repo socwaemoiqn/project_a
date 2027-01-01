@@ -1,11 +1,19 @@
 /**
  * @file Tinh anh: quái sẵn có được phóng to, trâu hơn và có thêm đòn riêng, xuất hiện vài lần trong màn.
  * Số liệu ở champions.json, lịch xuất hiện ở `champions` trong stages.ts. `ChampionSystem` thả ra, `Enemy` dùng định nghĩa đã ghép ở đây.
+ * `FINALE_BOOST` là phần mạnh thêm của riêng tinh anh cuối ở trận ngắn.
  */
 import raw from './champions.json';
 import { DAMAGE_ELEMENTS, type DamageElement } from './elements';
 import { ENEMIES, MAX_ENEMY_RADIUS, SPECIAL, type EnemyDefinition, type EnemyId, type EnemySpecial } from './enemies';
 import { listOf, loadData, object, oneOf, optional, positive } from '../schema/dataSchema';
+
+/**
+ * Tinh anh cuối (`Enemy.isFinale`) mạnh thêm so với cùng con đó ở giữa trận. `hp`, `damage` (chạm và đòn riêng), `cooldown`
+ * (hồi mọi đòn riêng) và `speed` (đi lại) là hệ số nhân; `critResist` trừ vào tỉ lệ chí mạng của đòn đánh vào nó, `dodge` là
+ * né tránh gốc cộng vào né của ải (chỉ số Chính xác trừ được).
+ */
+export const FINALE_BOOST = { hp: 1.25, damage: 1.1, cooldown: 0.9, speed: 1.05, critResist: 0.05, dodge: 0.05 } as const;
 
 export type ChampionId = keyof typeof raw.champions;
 
