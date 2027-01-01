@@ -1,7 +1,7 @@
 """Cắt hai tấm icon vẽ trên nền hồng tím trong raw_sprites/ thành webp ở public/assets/icons/.
 
 `alchemy_icons.png` (5 cột x 2 hàng): bốn linh dược và sáu viên đan. `misc_icons.png` (4 cột): đan phương, ấn Truy nã,
-ấn thử thách chưa đạt và đã đạt. Quầng sáng pha với nền được tính lại độ trong; dấu sao mờ ở góc dưới phải bị xoá.
+ấn thử thách chưa đạt và đã đạt. `yeu_hach.png` là một icon riêng. Quầng sáng pha với nền được tính lại độ trong; dấu sao mờ ở góc dưới phải bị xoá.
 
 Chạy: uv run --with pillow --with numpy python scripts/build-item-icons.py
 """
@@ -12,13 +12,14 @@ from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'public/assets/icons'
-PURPLE = {'material_u_minh', 'pill_chan_nguyen'}
+PURPLE = {'material_u_minh', 'pill_chan_nguyen', 'material_yeu_hach'}
 SHEETS = {
     'alchemy_icons': (5, 2, [
         'material_huyet_sam', 'material_han_tam', 'material_u_minh', 'material_xich_duong', 'pill_hoi_xuan',
         'pill_tinh_tam', 'pill_cuong_sat', 'pill_kim_cang', 'pill_khinh_than', 'pill_chan_nguyen',
     ]),
     'misc_icons': (4, 1, ['recipe_scroll', 'wanted_seal', 'challenge_seal', 'challenge_seal_done']),
+    'yeu_hach': (1, 1, ['material_yeu_hach']),
 }
 
 
@@ -31,6 +32,9 @@ def keyed(path):
     colour = (rgb - (1 - alpha[..., None]) * background) / np.maximum(alpha, 0.2)[..., None]
     height, width = alpha.shape
     alpha[int(height * 0.84):, int(width * 0.945):] = 0
+    # Ảnh một icon thì dấu sao nằm sâu hơn vào trong.
+    if path.stem == 'yeu_hach':
+        alpha[int(height * 0.83):, int(width * 0.83):] = 0
     return Image.fromarray(np.dstack([np.clip(colour, 0, 255), alpha * 255]).astype(np.uint8), 'RGBA')
 
 

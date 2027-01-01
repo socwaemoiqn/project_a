@@ -279,7 +279,7 @@ export interface EngineEvents {
   /** Cảnh độ kiếp đang chiếu. Null là không. */
   'tribulation:change': { canSkip: boolean; isBreakthrough?: boolean } | null;
   /** Ở thôn nên làm gì tiếp: `talk` là cha có chuyện muốn nói, `pearl` là Tư Đồ Nam có chuyện muốn nói, `gate` là ra cổng thôn, `portal` là tới truyền tống trận vì cổng đã khoá. `near` là người hoặc trận đang đứng đủ gần để bấm F. */
-  'village:change': { hub: HubId; goal: 'talk' | 'pearl' | 'gate' | 'portal' | 'market'; near: NpcId | 'portal' | 'seclusion' | 'shop' | 'board' | null } | null;
+  'village:change': { hub: HubId; goal: 'talk' | 'pearl' | 'gate' | 'portal' | 'market'; near: NpcId | 'portal' | 'seclusion' | 'shop' | 'board' | 'memory' | null } | null;
   /** Đoạn thoại đang mở, nhân vật đứng yên chờ `cmd:dialogue-end`. */
   'dialogue:change': { id: DialogueId; isWhiteHair: boolean } | null;
   /** Phải chiếu phim này rồi mới vào ải. Chờ `cmd:film-end`. */

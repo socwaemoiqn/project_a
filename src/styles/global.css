@@ -11027,8 +11027,12 @@ li.battle-slot:not([data-skill]) {
 @media (prefers-reduced-motion: reduce) { .elixir-status li[data-ending] { animation: none; } .elixir-status > li > i > i { transition: none; } }
 
 /* Túi đồ: thanh tab kèm số loại và nút sắp xếp, vạch màu ở đáy ô, thẻ nguồn và công dụng ở khung phải (InventoryDialog.tsx). */
-.bag-bar { display: flex; flex: none; align-items: center; gap: 12px; }
-.bag-bar > :first-child { flex: 1; min-width: 0; }
+/* Hàng tab đứng yên khi đổi tab: bề ngang cố định, dính mép trên, số loại và nút sắp xếp chỉ ẩn chứ không gỡ. */
+.bag-bar { display: flex; flex: none; align-items: center; gap: 12px; width: min(776px, 100%); }
+.goods-main > .bag-bar { margin-top: 0; }
+.bag-bar > .tabs { flex: 0 1 480px; min-width: 0; }
+.bag-count { margin-left: auto; }
+.bag-bar > [data-hidden] { visibility: hidden; }
 .bag-count { font-size: 13px; color: var(--muted); white-space: nowrap; }
 .dialog .bag-sort { padding: 5px 12px; font-size: 13px; color: var(--text); white-space: nowrap; background: rgb(8 24 24 / 85%); border: 1px solid var(--line); border-radius: 8px; cursor: var(--cursor-pointer); }
 .dialog .bag-sort:hover, .dialog .bag-sort:focus-visible { border-color: var(--accent); }
@@ -11197,3 +11201,29 @@ body:has(.wanted-bar) .encounter { top: 110px; }
 .stage-bar .wanted-bar[data-state='caught'] { animation: wanted-fade 0.6s 8s forwards; }
 .stage-bar .wanted-bar[data-state='fled'] { animation: wanted-fade 0.6s 4s forwards; }
 @keyframes wanted-fade { to { opacity: 0; visibility: hidden; } }
+
+/* Câu chào của người ở Phường thị, ngay trên nút F. */
+.village-greeting {
+  position: fixed; left: 50%; bottom: 232px; transform: translateX(-50%); z-index: 3; margin: 0; pointer-events: none;
+  width: max-content; max-width: min(520px, 86vw); padding: 8px 18px; text-align: center; color: #f6efda;
+  background: linear-gradient(#1a3f3e, #0f2829); border: 1px solid var(--gilt, #a8873f); border-radius: 10px;
+  animation: greeting-in 0.25s ease-out;
+}
+.village-greeting b { display: block; font-size: 0.78em; color: #f0c763; }
+@keyframes greeting-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+/* Sổ ký ức. */
+.memory-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); align-content: start; gap: 10px; overflow-y: auto; min-height: 0; padding: 4px; }
+.memory-list > p { grid-column: 1 / -1; }
+.memory-list button {
+  display: flex; flex-direction: column; gap: 6px; padding: 8px; text-align: left; color: #f6efda; font: inherit;
+  background: rgb(15 40 41 / 85%); border: 1px solid #6d6237; border-radius: 8px; cursor: var(--cursor-pointer); min-width: 0;
+}
+.memory-list button:hover, .memory-list button:focus-visible { border-color: #f0c763; }
+.memory-list button[aria-pressed='true'] { color: #f6efda; background: rgb(38 82 78 / 92%); border-color: #f0c763; box-shadow: 0 0 10px rgb(240 199 99 / 40%); }
+.memory-film img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; }
+.memory-talk b { color: #f0c763; }
+.memory-talk span { color: #cfc6a6; font-size: 0.85em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.memory-still { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid #a8873f; border-radius: 8px; }
+.memory-lines { list-style: none; margin: 0; padding: 0 6px 0 0; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+.memory-lines b { display: block; font-size: 0.8em; color: #f0c763; }
+@media (prefers-reduced-motion: reduce) { .village-greeting { animation: none; } }

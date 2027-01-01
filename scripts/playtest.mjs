@@ -814,6 +814,35 @@ test('Yêu Hạch: thắng ải boss Chương 2 được một viên, hiện tro
   assert.ok((await page.locator('.goods-panel h2').textContent()).includes('Yêu Hạch'));
 });
 
+test('Phường thị: ba người chào, F mở đúng bảng, sổ ký ức xem lại phim và thoại', async (page) => {
+  await startStage(page, 'rung_thon');
+  await page.evaluate(() => {
+    engine.saves.transact(0, { apply: (draft) => { draft.foundation = 'pham'; draft.milestones = ['stage:rung_thon', 'stage:co_dam', 'challenge:foundation']; draft.story = ['prologue', 'film_thien_chau', 'situ_awaken', 'film_chuong2_mo', 'father_intro']; } });
+    engine.run.openSlot();
+    engine.bus.emit('cmd:village', { hub: 'market' });
+  });
+  await page.waitForFunction(() => engine.run.phase === 'VILLAGE' && engine.run.hub === 'market');
+  const stand = (x, z) => page.evaluate(([px, pz]) => { engine.player.blinkTo(px, pz + 1.2); }, [x, z]);
+  const spots = await page.evaluate(async () => {
+    const { MARKET_NPCS } = await import('/src/data/story.ts');
+    return Object.values(MARKET_NPCS).map(({ position }) => [position.x, position.z]);
+  });
+  for (const [index, name] of ['Chưởng quầy', 'Người giao việc', 'Lão thuyết thư'].entries()) {
+    await stand(...spots[index]);
+    await page.locator('.village-greeting b', { hasText: name }).waitFor();
+  }
+  await page.keyboard.press('KeyF');
+  await page.waitForSelector('.memory-list .memory-film');
+  assert.ok(await page.locator('.memory-film').count() >= 2);
+  await page.locator('.goods-panel .stage-enter').click();
+  await page.waitForSelector('dialog.prologue');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('dialog.prologue', { state: 'detached', timeout: 20000 });
+  await page.getByRole('tab', { name: 'Lời thoại' }).click();
+  await page.locator('.memory-talk').first().click();
+  assert.ok(await page.locator('.memory-lines li').count() >= 2);
+});
+
 test('túi đồ và ghép tinh: ẩn món bằng 0, trạng thái trống, nút sang Chế tạo đúng viên, ghép và tách một chạm', async (page) => {
   await startStage(page, 'rung_thon');
   await page.evaluate(() => engine.run.enterVillage());

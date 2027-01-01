@@ -1,6 +1,6 @@
 # Lời nhắc vẽ icon Yêu Hạch
 
-Icon đang dùng trong game là hình tạm vẽ bằng code. Dán lời nhắc dưới đây vào công cụ tạo ảnh, rồi lưu ảnh thành `raw_sprites/yeu_hach.png`.
+Icon trong game cắt từ `raw_sprites/yeu_hach.png` bằng `scripts/build-item-icons.py`. Muốn vẽ lại thì dùng lời nhắc dưới đây.
 
 ```text
 Vẽ một icon vật phẩm game tiên hiệp: Yêu Hạch, viên nội đan của yêu thú lớn.

@@ -1,14 +1,15 @@
 /**
  * @file Người và chỗ bấm được trong thôn: vẽ người cha bằng bảng dáng, vòng sáng dưới chân ông, dấu vàng trên người đang có chuyện mới, mũi tên chỉ tới việc cần làm, và không cho người chơi đứng chồng lên.
- * Viên châu của Tư Đồ Nam vẽ ở `SpiritPearl`, đài bế quan ở `SeclusionAltar`, gian Thương Các ở `MarketStall`, truyền tống trận ở `TeleportArray`.
+ * Viên châu của Tư Đồ Nam vẽ ở `SpiritPearl`, đài bế quan ở `SeclusionAltar`, gian Thương Các ở `MarketStall`, ba người ở Phường thị ở `MarketFolk`, truyền tống trận ở `TeleportArray`.
  * Chỉ có hình và khoảng cách, không có luật truyện. `StoryFlow` cập nhật; vị trí và bảng dáng ở `NPCS` trong src/data/story.ts.
  */
 import * as THREE from 'three';
 import { NPC_FOOT_RINGS } from '../../data/footRings';
-import { BOARD, HUBS, NPCS, PEARL, PORTAL, SECLUSION, SHOP, VILLAGE, type HubId, type NpcId } from '../../data/story';
+import { BOARD, HUBS, MARKET_NPC_IDS, MARKET_NPCS, NPCS, PEARL, PORTAL, SECLUSION, SHOP, VILLAGE, type HubId, type NpcId } from '../../data/story';
 import { createPartMesh, setCellUv, type Facing } from '../character/CharacterPartsFactory';
 import { configureSheetTexture, attemptUrl } from '../core/AssetRegistry';
 import { FootRing } from '../entities/FootRing';
+import { MarketFolk } from '../entities/MarketFolk';
 import { MarketStall } from '../entities/MarketStall';
 import { SeclusionAltar } from '../entities/SeclusionAltar';
 import { SpiritPearl } from '../entities/SpiritPearl';
@@ -44,6 +45,7 @@ export class VillageScene {
   private readonly portal = new TeleportArray();
   private readonly altar = new SeclusionAltar();
   private readonly stall = new MarketStall();
+  private readonly folk = new MarketFolk(paint(128, paintMark));
   private hub: HubId = 'village';
   private facing: Facing = -1;
   private time = 0;
@@ -68,7 +70,7 @@ export class VillageScene {
     this.marker.add(this.mark);
     this.root.add(shadow, this.ring.mesh, this.billboard);
     this.root.position.set(position.x, 0, position.z);
-    this.group.add(this.root, this.marker, this.pearl.group, this.portal.group, this.altar.group, this.stall.group, this.arrow.mesh);
+    this.group.add(this.root, this.marker, this.pearl.group, this.portal.group, this.altar.group, this.stall.group, this.folk.group, this.arrow.mesh);
   }
 
   /** Tải bảng dáng. Hỏng thì trả về false, và người cha chỉ còn dấu trên đầu cùng cái bóng. */
@@ -92,13 +94,19 @@ export class VillageScene {
     this.hub = hub;
     const { portal, shop, pearl } = HUBS[hub];
     this.root.visible = this.altar.group.visible = hub === 'village';
+    this.folk.group.visible = hub === 'market';
     for (const [group, spot] of [[this.portal.group, portal], [this.stall.group, shop], [this.pearl.group, pearl]] as const) {
       group.position.set(spot.x, group.position.y, spot.z);
     }
   }
 
+  /** Còn thưởng treo chưa lĩnh, `StoryFlow` đặt. */
+  set hasReward(value: boolean) {
+    this.folk.hasReward = value;
+  }
+
   /** Người hoặc trận mà người chơi đứng đủ gần để bấm F, chọn cái gần nhất. */
-  nearest(player: Readonly<THREE.Vector3>): NpcId | 'portal' | 'seclusion' | 'shop' | 'board' | null {
+  nearest(player: Readonly<THREE.Vector3>): NpcId | 'portal' | 'seclusion' | 'shop' | 'board' | 'memory' | null {
     const { portal, shop, pearl: orb, board } = HUBS[this.hub];
     const isVillage = this.hub === 'village';
     const father = isVillage ? distance(player, this.npc.position) : Infinity;
@@ -107,6 +115,8 @@ export class VillageScene {
     const altar = isVillage ? distance(player, SECLUSION.position) : Infinity;
     if (pearl <= PEARL.talkRange && pearl <= altar) return 'situ_nan';
     if (altar <= SECLUSION.talkRange) return 'seclusion';
+    const folk = this.hub === 'market' ? this.folk.near(player) : null;
+    if (folk) return folk;
     if (distance(player, shop) <= SHOP.talkRange) return 'shop';
     if (board && distance(player, board) <= BOARD.talkRange) return 'board';
     return distance(player, portal) <= PORTAL.radius ? 'portal' : null;
@@ -118,6 +128,7 @@ export class VillageScene {
     if (this.hub === 'village') pushOut(player, this.npc.position, this.npc.radius + radius);
     if (this.hasPearl) pushOut(player, pearl, PEARL.radius + radius);
     pushOut(player, shop, SHOP.radius + radius);
+    if (this.hub === 'market') for (const id of MARKET_NPC_IDS) pushOut(player, MARKET_NPCS[id].position, MARKET_NPCS[id].radius + radius);
   }
 
   update(dt: number, player: Readonly<THREE.Vector3>, orientation: THREE.Quaternion): void {
@@ -127,6 +138,7 @@ export class VillageScene {
     this.pearl.group.visible = this.hasPearl;
     this.pearl.update(dt);
     this.portal.update(dt, orientation);
+    this.folk.update(dt, orientation);
     this.altar.update(dt);
     const { news } = this;
     const { portal, pearl } = HUBS[this.hub];
