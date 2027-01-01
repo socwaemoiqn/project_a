@@ -241,6 +241,8 @@ export interface EngineEvents {
     boons: readonly BoonId[];
     boonPoints: number;
   };
+  /** Hệ số sát thương theo hệ đang có trong ván (dị tượng, mốc bộ trang bị), để bảng Tab ghi đúng số sau buff. */
+  'damage:scale': Readonly<Partial<Record<DamageElement, number>>>;
   /** Khác null là game đang dừng để chọn thẻ Cơ Duyên, chờ `cmd:boon`. */
   'boon:change': BoonOffer | null;
   /** Khác null là game đang dừng ở trạng thái LEVEL_UP, chờ `cmd:upgrade` hoặc `cmd:skip`. `turn` tăng sau mỗi lần bốc thẻ. */

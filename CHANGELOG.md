@@ -4,6 +4,17 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.228.1 - 2027-01-02 01:12 - Bảng Tab gọn lại
+
+- [Giao diện] Thẻ ở bảng Tab chỉ còn số liệu, không còn mô tả kỹ năng.
+- [Sửa lỗi] Tab Kỹ năng trong trận chỉ hiện kỹ năng bạn đã chọn, kể cả ở Luyện tập.
+
+## 0.228.0 - 2027-01-02 00:55 - Bảng Tab hiện đủ thông số kỹ năng
+
+- [Giao diện] Bảng Tab rộng hơn, có hai trang Trận này và Chỉ số, đổi trang bằng phím ← →. Tiêu đề ghi tên ải và cấp nhân vật.
+- [Tính năng] Trang Trận này: mỗi chiêu và kỹ năng mang vào trận là một thẻ ghi đủ thông số của cấp hiện tại, số gốc và số sau buff; kèm Ngũ Hành Đại Trận, dòng kích hoạt bộ trang bị, tu vi và thẻ.
+- [Giao diện] Trang Chỉ số chia ba cột Tấn công, Phòng thủ, Tiện ích.
+
 ## 0.227.0 - 2027-01-02 00:29 - Chương 1 rơi đan phương
 
 - [Tính năng] Ải Chương 1 rơi hiếm đan phương Hồi Xuân Đan và Tĩnh Tâm Đan; linh dược vẫn chỉ rơi ở Chương 2.

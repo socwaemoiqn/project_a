@@ -695,6 +695,7 @@ export class SandboxEngine {
       },
       showAnomaly: (id) => {
         this.combat.elementScale = (id && ANOMALIES[id].elementDamage) || {};
+        this.publishDamageScale();
         this.sky.setBloodMoon(id === 'bloodMoon' ? 1 : 0);
         this.isMisty = id === 'mist';
         this.mist.setOn(this.isMisty, [this.enemyRenderer.group, this.arena.group, this.environment.group, this.hazards.group]);
@@ -977,6 +978,15 @@ export class SandboxEngine {
     this.setBonus.setTiers(tiers);
     this.combat.gearScale = tiers.fire >= 2 ? { fire: 1 + SET_BONUS.fire.elementDamage } : {};
     this.player.rig.setGearAura(tiers);
+    this.publishDamageScale();
+  }
+
+  /** Gộp hai hệ số theo hệ đang có rồi báo cho UI. */
+  private publishDamageScale(): void {
+    const { elementScale, gearScale } = this.combat;
+    const scale = { ...elementScale };
+    for (const element of Object.keys(gearScale) as (keyof typeof gearScale)[]) scale[element] = (scale[element] ?? 1) * (gearScale[element] ?? 1);
+    this.bus.emit('damage:scale', scale);
   }
 
   /** Dừng vòng lặp và giải phóng mọi listener, tài nguyên GPU và audio node. Gọi hai lần vẫn an toàn. */

@@ -5935,15 +5935,210 @@ dialog.dialog[data-full] {
 }
 
 /* Bảng chỉ số: chỉ số bên trái, những gì đang có bên phải. */
+/* Bảng Tab: hai trang cùng một chiều cao nên đổi trang bảng không nhảy. */
+.dialog[data-wide]:has(.stats-body) {
+  width: min(1180px, 100vw - 24px);
+}
+
+.stats-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: min(780px, 100vh - 190px);
+  text-align: left;
+}
+
+.stats-panel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.stats-run {
+  padding: 3px 8px 3px 3px;
+}
+
+.stats-run .stats-section + .stats-section,
+.stats-run .stats-note + .stats-section {
+  margin-top: 14px;
+}
+
+.stats-section h2 small {
+  margin-left: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.stats-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  align-items: start;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+/* Thẻ một chiêu hoặc kỹ năng: mọi số hiện sẵn, hiệu ứng của hệ chỉ nổi lên khi rê chuột vào huy hiệu hệ hoặc focus bằng bàn phím. */
+.stats-card {
+  --card: var(--accent);
+  position: relative;
+  padding: 9px 11px;
+  font-size: 13px;
+  background: var(--pill);
+  border: 1px solid var(--gilt-soft);
+  border-radius: 10px;
+}
+
+.stats-card:hover,
+.stats-card:focus-visible {
+  border-color: var(--gilt);
+}
+
+.stats-card[data-kind='ultimate'] { --card: #ff8fd8; }
+.stats-card[data-kind='pact'] { --card: #ff5a48; }
+.stats-card[data-kind='boon'] { --card: var(--jade); }
+
+.stats-card > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stats-card > header > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.stats-card > header > svg {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  color: var(--card);
+  fill: var(--icon, var(--card));
+}
+
+.stats-card > header > .five-seal-icon {
+  fill: none;
+}
+
+.stats-card h3 {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.stats-card header small {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.stats-card p {
+  margin: 6px 0 0;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.stats-card .skill-pills {
+  color: var(--text);
+}
+
+.stats-numbers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px 8px;
+  margin: 8px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-numbers > div {
+  border-bottom: 1px solid var(--gilt-soft);
+}
+
+.stats-numbers dt {
+  font-size: 11px;
+  line-height: 1.25;
+  color: var(--muted);
+}
+
+.stats-numbers dd {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.stats-numbers i {
+  font-style: normal;
+  color: var(--muted);
+}
+
+.stats-numbers i + b {
+  color: #7dffb0;
+}
+
+.stats-card[data-locked] > :not(.stats-more) {
+  opacity: 0.7;
+}
+
+.stats-card[data-empty] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  min-height: 52px;
+  color: var(--muted);
+  background: none;
+  border-style: dashed;
+}
+
+.stats-more {
+  position: absolute;
+  top: 52px;
+  right: 4px;
+  left: 4px;
+  z-index: 2;
+  display: none;
+  padding: 4px 11px 9px;
+  background: #101c19;
+  border: 1px solid var(--gilt);
+  border-radius: 10px;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 55%);
+}
+
+.stats-card > header > .element-badge {
+  cursor: help;
+}
+
+.stats-card:has(> header > .element-badge:hover) > .stats-more,
+.stats-card:focus-visible > .stats-more {
+  display: block;
+}
+
+.stats-run .gear-sets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 6px 16px;
+}
+
+.stats-run .gear-sets p {
+  margin: 4px 0 0;
+}
+
 .stats-columns {
   display: grid;
-  grid-template-columns: 5fr 6fr;
-  gap: 12px 32px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 24px;
+}
+
+.stats-columns .stats-section + .stats-section {
+  margin-top: 0;
 }
 
 @media (max-width: 768px) {
+  .stats-body {
+    height: auto;
+  }
+
   .stats-columns {
     grid-template-columns: 1fr;
+    height: auto;
   }
 }
 
@@ -6049,11 +6244,11 @@ dialog.dialog[data-full] {
   margin-top: 8px;
 }
 
-:is(.stats-columns, .skill-info) [data-tone='gain'] b {
+:is(.stats-columns, .stats-detail, .skill-info) [data-tone='gain'] b {
   color: #7dffb0;
 }
 
-:is(.stats-columns, .skill-info) [data-tone='loss'] b {
+:is(.stats-columns, .stats-detail, .skill-info) [data-tone='loss'] b {
   color: #ff8a78;
 }
 
