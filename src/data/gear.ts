@@ -97,7 +97,7 @@ export function gearCap(stat: StatId, worn: readonly { realm: number }[]): numbe
 }
 
 /** Giá bán gốc (Linh Thạch) của từng phẩm. Món phẩm thứ n có một dòng cố định và n dòng random, mỗi dòng một phẩm từ Phàm lên tới phẩm của món. */
-export const GEAR_PRICE: Readonly<Record<GearGrade, number>> = { common: 60, spirit: 200, earth: 600, heaven: 2000 };
+export const GEAR_PRICE: Readonly<Record<GearGrade, number>> = { common: 78, spirit: 260, earth: 780, heaven: 2600 };
 
 export const GEAR_DROP = {
   /** Tỉ lệ phần trăm ra Phàm, Linh, Địa, Thiên theo bậc của ải. */

@@ -1,5 +1,5 @@
 /**
- * @file Luật trang bị: bốc một món lúc quái rơi, gộp chỉ số đồ đang mặc, và các giao dịch nhận đồ, mặc, tháo, khoá, bán, đổi món khi túi đầy.
+ * @file Luật trang bị: bốc một món lúc quái rơi, gộp chỉ số đồ đang mặc, và các giao dịch nhận đồ, mặc, tháo, khoá, bán một hoặc nhiều món, đổi món khi túi đầy.
  * Chỉ có hàm thuần. `RunFlow` gọi, mọi thay đổi đồ và Linh Thạch đi qua `SaveStore.transact`. Số liệu ở src/data/gear.ts.
  */
 import {
@@ -168,17 +168,24 @@ export function lockDeal(uid: number): Deal {
   };
 }
 
-/** Bán một món trong túi. Món đang mặc, đã khoá hoặc đã cường hoá (phải tách Huyền Tinh trước) thì không bán được. */
-export function sellDeal(bag: GearBag, uid: number): Deal {
-  const price = bag.items.find((item) => item.uid === uid)?.price ?? 0;
+/** Món bán được: không đang mặc, không khoá, chưa cường hoá (phải tách Huyền Tinh trước). */
+export const isSellable = (bag: GearBag, item: GearItem): boolean => !isEquipped(bag, item.uid) && !item.locked && item.level === 0;
+
+/** Bán một lượt nhiều món trong túi. Chỉ cần một món không bán được là không bán món nào. */
+export function sellManyDeal(bag: GearBag, uids: readonly number[]): Deal {
+  const ids = new Set(uids);
+  const sold = bag.items.filter((item) => ids.has(item.uid));
   return {
-    gain: { stones: price },
-    check: ({ gear }) => !isEquipped(gear, uid) && gear.items.some((item) => item.uid === uid && !item.locked && item.level === 0 && item.price === price),
+    gain: { stones: sold.reduce((total, item) => total + item.price, 0) },
+    check: ({ gear }) => ids.size > 0 && sold.length === ids.size
+      && sold.every((item) => gear.items.some((each) => each.uid === item.uid && each.price === item.price && isSellable(gear, each))),
     apply: (draft) => {
-      draft.gear = { ...draft.gear, items: draft.gear.items.filter((item) => item.uid !== uid) };
+      draft.gear = { ...draft.gear, items: draft.gear.items.filter((item) => !ids.has(item.uid)) };
     },
   };
 }
+
+export const sellDeal = (bag: GearBag, uid: number): Deal => sellManyDeal(bag, [uid]);
 
 /** Túi đầy: bán món `sell` trong túi để lấy món `take` đang chờ. */
 export function swapDeal(bag: GearBag, take: number, sell: number): Deal {
