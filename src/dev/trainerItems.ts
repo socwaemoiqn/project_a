@@ -125,9 +125,10 @@ export const TRAINER_ITEMS: readonly TrainerItem[] = [
     describe: (save) => `${save?.recipes.length ?? 0} phương, ${Object.values(save?.materials ?? {}).reduce((total, count) => total + count, 0)} gốc`,
     buttons: [
       { label: '+10 mỗi linh dược', deal: { apply: (draft) => { for (const id of MATERIAL_IDS) draft.materials[id] += 10; } } },
+      { label: '+3 Yêu Hạch', deal: { apply: (draft) => { draft.yaoCores += 3; } } },
       { label: 'Học mọi đan phương', deal: { apply: (draft) => { draft.recipes = [...PILL_IDS]; } } },
       { label: '+5 mỗi đan', deal: { apply: (draft) => { for (const id of PILL_IDS) draft.elixirs[id] += 5; } } },
-      { label: 'Về 0', deal: { apply: (draft) => { draft.materials = noMaterials(); draft.elixirs = noElixirs(); draft.recipes = []; draft.carried = noCarried(); } } },
+      { label: 'Về 0', deal: { apply: (draft) => { draft.materials = noMaterials(); draft.elixirs = noElixirs(); draft.recipes = []; draft.carried = noCarried(); draft.yaoCores = 0; } } },
     ],
   },
   {

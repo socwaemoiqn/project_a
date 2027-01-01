@@ -2,7 +2,7 @@
 
 File này do `npm run check:icons` ghi ra, không sửa tay. Ảnh là webp 256x256 ở `public/assets/icons/`, tên file trùng mã trong code.
 
-**Đã có 95/95 icon đang dùng, còn thiếu 0. Cất sẵn chưa dùng: 13.**
+**Đã có 96/96 icon đang dùng, còn thiếu 0. Cất sẵn chưa dùng: 13.**
 
 ## Kỹ năng thường
 
@@ -134,6 +134,7 @@ File này do `npm run check:icons` ghi ra, không sửa tay. Ảnh là webp 256x
 | ✅ Đã có | `pill_khinh_than.webp` | Khinh Thân Đan |
 | ✅ Đã có | `pill_chan_nguyen.webp` | Chân Nguyên Đan |
 | ✅ Đã có | `recipe_scroll.webp` | Đan phương |
+| ✅ Đã có | `material_yeu_hach.webp` | Yêu Hạch |
 
 ## Ấn
 

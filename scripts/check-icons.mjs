@@ -26,7 +26,7 @@ const GROUPS = [
   ['Thẻ Nghịch Thiên', PACT_IDS.map((id) => [id, t.upgrades[id].name])],
   ['Thẻ Cơ Duyên', BOON_IDS.map((id) => [id, t.boons[id].name])],
   ['Vật phẩm rơi', ITEM_IDS.map((id) => [id, { dan_duoc: 'Đan Dược', tu_linh_phu: 'Tụ Linh Phù' }[id] ?? id])],
-  ['Luyện đan', [...MATERIAL_IDS.map((id) => [`material_${id}`, t.alchemy.materials[id]]), ...PILL_IDS.map((id) => [`pill_${id}`, t.alchemy.pills[id]]), ['recipe_scroll', 'Đan phương']]],
+  ['Luyện đan', [...MATERIAL_IDS.map((id) => [`material_${id}`, t.alchemy.materials[id]]), ...PILL_IDS.map((id) => [`pill_${id}`, t.alchemy.pills[id]]), ['recipe_scroll', 'Đan phương'], ['material_yeu_hach', 'Yêu Hạch']]],
   ['Ấn', [['wanted_seal', 'Truy nã'], ['challenge_seal', 'Thử thách chưa đạt'], ['challenge_seal_done', 'Thử thách đã đạt']]],
   ['Linh dược, đan và tiền', [...HERB_GRADES.map((grade) => [`linh_duoc_${grade}`, t.herbs.names[grade]]), ['truc_co_dan', t.herbs.pill], ['linh_thach', 'Linh Thạch']]],
 ];

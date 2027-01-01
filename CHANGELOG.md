@@ -4,6 +4,11 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.220.0 - 2027-01-01 19:18 - Yêu Hạch
+
+- [Tính năng] Vật phẩm Yêu Hạch: thắng ải có boss ở Chương 2 chắc chắn nhận một viên. Xem trong Túi đồ, để dành cho độ kiếp Kết Đan.
+- [Tài liệu] Lời nhắc vẽ icon Yêu Hạch ở .prompt/create-yeu-hach.md.
+
 ## 0.219.7 - 2027-01-01 19:03 - Tinh anh cuối không xoá Truy nã
 
 - [Cân bằng] Toán truy sát chỉ rút lui khi boss ra. Tinh anh cuối của ải ngắn xuất hiện thì chúng vẫn ở lại và vẫn có thưởng.

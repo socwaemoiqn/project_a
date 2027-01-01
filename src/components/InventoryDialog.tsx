@@ -4,7 +4,7 @@
  * `VillageHUD` mở, khung ở `GoodsScreen`; số liệu ở src/data/herbs.ts, alchemy.ts, enhance.ts.
  */
 import { useEffect, useState, type ReactNode } from 'react';
-import { ALCHEMY, MATERIAL_COLORS, MATERIAL_IDS, PILL_IDS, PILLS, type MaterialId, type PillId } from '../data/alchemy';
+import { ALCHEMY, MATERIAL_COLORS, MATERIAL_IDS, PILL_IDS, PILLS, YAO_CORE, type MaterialId, type PillId } from '../data/alchemy';
 import { CRYSTAL_DROP, CRYSTAL_FUSE, CRYSTAL_LEVELS, CRYSTAL_REALMS, CRYSTAL_SHOP, noCrystals } from '../data/enhance';
 import { emptyGearBag, slotOf } from '../data/gear';
 import { HERB_GRADES, HERBS, type HerbGrade } from '../data/herbs';
@@ -13,7 +13,7 @@ import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
 import { equippedItems } from '../engine/systems/Gear';
 import { nextGrade } from '../engine/systems/Inventory';
-import { ElixirIcon, MaterialIcon } from './AlchemyIcons';
+import { ElixirIcon, MaterialIcon, YaoCoreIcon } from './AlchemyIcons';
 import type { CraftTarget } from './CraftDialog';
 import { CrystalInfo, CrystalRacks, type CrystalPick } from './CrystalForge';
 import { GearActions, GearGrid } from './GearBag';
@@ -41,11 +41,11 @@ interface InventoryDialogProps {
 
 const TABS = ['all', 'equipment', 'herbs', 'pills', 'crystals'] as const;
 type BagTab = (typeof TABS)[number];
-type Item = HerbGrade | 'foundation' | MaterialId | PillId;
+type Item = HerbGrade | 'foundation' | 'yaoCore' | MaterialId | PillId;
 const ITEMS: Readonly<Record<BagTab, readonly Item[]>> = {
-  all: [...HERB_GRADES, ...MATERIAL_IDS, 'foundation', ...PILL_IDS],
+  all: ['yaoCore', ...HERB_GRADES, ...MATERIAL_IDS, 'foundation', ...PILL_IDS],
   equipment: [],
-  herbs: [...HERB_GRADES, ...MATERIAL_IDS],
+  herbs: ['yaoCore', ...HERB_GRADES, ...MATERIAL_IDS],
   pills: ['foundation', ...PILL_IDS],
   crystals: [],
 };
@@ -74,6 +74,7 @@ function crystalSources({ realm, level }: CrystalPick, strings: Strings): string
 function itemSources(id: Item, strings: Strings): string[] {
   const text = strings.bagView.from;
   if (id === 'foundation') return [text.shop];
+  if (id === 'yaoCore') return [text.yaoBoss];
   if (isMaterial(id)) return dropStages(id, strings);
   if (isHerb(id)) {
     const grade = HERB_GRADES.indexOf(id);
@@ -105,6 +106,13 @@ function Usage({ item, strings, save }: { item: Item; strings: Strings; save: Sa
         })}
       </ul>
     );
+  } else if (item === 'yaoCore') {
+    body = (
+      <>
+        <p>{view.yaoText}</p>
+        <ul className="bag-chips"><li>{view.yaoUse}</li></ul>
+      </>
+    );
   } else if (item === 'foundation' || isHerb(item)) {
     body = (
       <>
@@ -123,7 +131,7 @@ function Usage({ item, strings, save }: { item: Item; strings: Strings; save: Sa
   }
   return (
     <section className="bag-usage">
-      <h3 className="gear-group">{isMaterial(item) || item === 'foundation' || isHerb(item) ? view.usedFor : view.effect}</h3>
+      <h3 className="gear-group">{isMaterial(item) || item === 'foundation' || item === 'yaoCore' || isHerb(item) ? view.usedFor : view.effect}</h3>
       {body}
     </section>
   );
@@ -176,11 +184,11 @@ export function InventoryDialog({ bus, strings, save, onClose, onCraft, onStages
   const worn = gear && bag.items.find((each) => each.uid === bag.equipped[slotOf(gear.id)]);
 
   const countOf = (id: Item): number => (id === 'foundation' ? save?.foundationPills ?? 0
-    : isHerb(id) ? save?.herbs[id] ?? 0 : isMaterial(id) ? save?.materials[id] ?? 0 : save?.elixirs[id] ?? 0);
+    : id === 'yaoCore' ? save?.yaoCores ?? 0 : isHerb(id) ? save?.herbs[id] ?? 0 : isMaterial(id) ? save?.materials[id] ?? 0 : save?.elixirs[id] ?? 0);
   const nameOf = (id: Item): string => (id === 'foundation' ? text.pill
-    : isHerb(id) ? text.names[id] : isMaterial(id) ? strings.alchemy.materials[id] : strings.alchemy.pills[id]);
+    : id === 'yaoCore' ? strings.alchemy.yaoCore : isHerb(id) ? text.names[id] : isMaterial(id) ? strings.alchemy.materials[id] : strings.alchemy.pills[id]);
   const iconOf = (id: Item): ReactNode => (id === 'foundation' ? <PillIcon />
-    : isHerb(id) ? <HerbIcon grade={id} /> : isMaterial(id) ? <MaterialIcon id={id} /> : <ElixirIcon id={id} />);
+    : id === 'yaoCore' ? <YaoCoreIcon /> : isHerb(id) ? <HerbIcon grade={id} /> : isMaterial(id) ? <MaterialIcon id={id} /> : <ElixirIcon id={id} />);
   const rankOf = (id: Item) => (isHerb(id) ? herbRank(id) : undefined);
   const [sort, setSort] = useState<(typeof SORTS)[number]>('grade');
   const items = ITEMS[tab].filter((id) => countOf(id) > 0).sort((a, b) => (sort === 'count' ? countOf(b) - countOf(a)
@@ -216,7 +224,7 @@ export function InventoryDialog({ bus, strings, save, onClose, onCraft, onStages
     detail = <p className="craft-small">{view.nothing}</p>;
   } else {
     const next = isHerb(item) ? nextGrade(item) : null;
-    const tint = isMaterial(item) ? MATERIAL_COLORS[item] : item === 'foundation' || isHerb(item) ? undefined : PILLS[item].color;
+    const tint = isMaterial(item) ? MATERIAL_COLORS[item] : item === 'yaoCore' ? YAO_CORE.color : item === 'foundation' || isHerb(item) ? undefined : PILLS[item].color;
     detail = (
       <>
         <div className="goods-graded" {...gradeProps(rankOf(item))}>
@@ -241,7 +249,7 @@ export function InventoryDialog({ bus, strings, save, onClose, onCraft, onStages
     } else if (isMaterial(item)) {
       const recipe = PILL_IDS.find((id) => PILLS[id].materials[item]);
       action = <button type="button" className="stage-enter gear-main" onClick={() => onCraft({ tab: 'alchemy', pill: recipe })}>{view.toAlchemy}</button>;
-    } else if (item !== 'foundation') {
+    } else if (item !== 'foundation' && item !== 'yaoCore') {
       const isCarried = save?.carried.includes(item) ?? false;
       const isFull = !isCarried && !(save?.carried.includes(null) ?? true);
       action = (
@@ -282,7 +290,7 @@ export function InventoryDialog({ bus, strings, save, onClose, onCraft, onStages
             <div id="bag-slots" role="tabpanel" className="goods-grid bag-grid">
               {items.map((id) => (
                 <GoodsSlot key={id} label={nameOf(id)} icon={iconOf(id)} count={countOf(id)} isActive={id === item} rank={rankOf(id)} onPick={() => setPicked(id)}>
-                  <i className="bag-accent" style={{ background: isHerb(id) ? undefined : isMaterial(id) ? MATERIAL_COLORS[id] : id === 'foundation' ? undefined : PILLS[id].color }} />
+                  <i className="bag-accent" style={{ background: isHerb(id) ? undefined : isMaterial(id) ? MATERIAL_COLORS[id] : id === 'yaoCore' ? YAO_CORE.color : id === 'foundation' ? undefined : PILLS[id].color }} />
                 </GoodsSlot>
               ))}
               {Array.from({ length: Math.max(0, SLOTS - items.length) }, (_, index) => <span key={index} className="goods-empty" aria-hidden="true" />)}

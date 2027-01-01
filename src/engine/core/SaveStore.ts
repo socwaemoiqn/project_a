@@ -68,6 +68,8 @@ export interface SaveData {
   /** Linh dược đang có theo cấp, và số Trúc Cơ Đan. Chỉ đổi qua `SaveStore.transact`. */
   herbs: Herbs;
   foundationPills: number;
+  /** Yêu Hạch đang có. Chỉ đổi qua `SaveStore.transact`. */
+  yaoCores: number;
   /** Huyền Tinh theo bậc và cấp. Chỉ đổi qua `SaveStore.transact`. */
   crystals: CrystalBag;
   /** Luyện đan: linh dược đang có, đan phương đã học, đan đã luyện và các loại mang vào trận. Chỉ đổi qua `SaveStore.transact`. */
@@ -405,6 +407,7 @@ function readSave(data: Fields): SaveData {
     stones: Math.floor(readNumber(data.stones, 0, 0, Number.MAX_SAFE_INTEGER)),
     herbs: readHerbs(data.herbs),
     foundationPills: readCount(data.foundationPills),
+    yaoCores: readCount(data.yaoCores),
     crystals: readCrystals(data.crystals),
     materials: readCounts(data.materials, MATERIAL_IDS),
     recipes: readIds(data.recipes, PILL_IDS),

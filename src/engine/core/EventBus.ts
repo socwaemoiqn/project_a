@@ -108,6 +108,8 @@ export interface RunSummary {
   /** Linh dược luyện đan và đan phương nhận được trong ván. */
   materials: Materials;
   recipes: readonly PillId[];
+  /** Yêu Hạch boss vừa cho. */
+  yaoCores: number;
   /** Túi đầy nên đã tự ghép lúc chốt ván. */
   autoFuse: { fused: readonly GearDrop[]; cost: number };
   seconds: number;

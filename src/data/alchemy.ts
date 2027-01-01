@@ -49,6 +49,9 @@ export const PILLS: Readonly<Record<PillId, PillRecipe>> = {
   chan_nguyen: { materials: { huyet_sam: 3, han_tam: 3, u_minh: 3, xich_duong: 3 }, fee: 5000, price: 20000, color: '#c9a0ff' },
 };
 
+/** Yêu Hạch: nguyên liệu độ kiếp Kết Đan. Boss của ải theo đồ bậc `gearRealm` chắc chắn cho khi thắng ải. */
+export const YAO_CORE = { gearRealm: 2, perBoss: 1, color: '#ff8a4c' } as const;
+
 export const ALCHEMY = {
   successRate: 0.8,
   /** Số loại đan mang vào trận, mỗi loại một viên. */
