@@ -1,6 +1,6 @@
 /**
  * @file Khung chi tiết của bảng chọn bộ kỹ năng: hình lớn, hệ, hồi chiêu, mô tả, hiệu ứng và khắc chế của hệ, công thức tối thượng hoặc cách mở, và nút trang bị.
- * `LoadoutDialog` quyết định đang xem kỹ năng nào và nút làm gì; ở đây chỉ hiển thị. Số liệu lấy thẳng từ file dữ liệu.
+ * `LoadoutDialog` quyết định đang xem kỹ năng nào và nút làm gì; ở đây chỉ hiển thị. `Synergy` và `Highlighted` dùng chung với bảng Tab (`SkillDetail`). Số liệu lấy thẳng từ file dữ liệu.
  */
 import type { Strings } from '../data/locale';
 import { SKILLS, type SkillId, type SlottedSpecialId } from '../data/skills';
@@ -68,7 +68,7 @@ export function SkillInspector({ id, strings, isLocked, note, partners, action }
 }
 
 /** Tu vi nào đưa kỹ năng này lên dạng tối thượng. Sáng lên khi có kỹ năng khác trong bộ dùng chung tu vi đó. */
-function Synergy({ id, partners, strings }: { id: SkillId; partners: readonly SkillId[]; strings: Strings }) {
+export function Synergy({ id, partners, strings }: { id: SkillId; partners: readonly SkillId[]; strings: Strings }) {
   const { passive } = SKILLS[id].ultimate;
   const { name, text } = strings.ultimates[id];
   return (
@@ -84,6 +84,6 @@ function Synergy({ id, partners, strings }: { id: SkillId; partners: readonly Sk
 }
 
 /** Tô sáng các con số trong câu, ví dụ `3`, `1.5` hoặc `30%`. */
-const Highlighted = ({ text }: { text: string }) => (
+export const Highlighted = ({ text }: { text: string }) => (
   <>{text.split(/(\d+(?:[.,]\d+)?%?)/).map((part, index) => (index % 2 === 1 ? <b key={index}>{part}</b> : part))}</>
 );

@@ -638,7 +638,17 @@ export interface Strings {
   boons: Record<BoonId, { name: string; text: string }>;
   /** Tên bảng chỉ số, cũng là nhãn nút trong bảng tạm dừng. */
   stats: string;
-  statsBase: string;
+  statsTabs: Record<'run' | 'stats' | 'codex', string>;
+  statsSets: string;
+  statsNoSet: string;
+  /** Kỹ năng đã mang vào ván nhưng chưa bốc được thẻ. */
+  statsCarried: string;
+  statsInUse: string;
+  statsNext: string;
+  /** Tên cột của bảng từng cấp kỹ năng, khoá trùng tên trường trong skills.json. */
+  skillColumns: Record<'level' | 'damage' | 'cooldown' | 'count' | 'radius' | 'pierce' | 'chain' | 'echoes' | 'rings' | 'burn' | 'width' | 'collapse', string>;
+  fiveActive: string;
+  fiveInactive: string;
   /** Giải thích cách gộp các dòng cộng thêm. */
   statsNote: string;
   statsSkills: string;
@@ -1511,7 +1521,15 @@ const vi: Strings = {
     van_kiem: { name: 'Vạn Kiếm Giáng Thế', text: 'Tung Q, E hoặc R thì 8 kiếm rơi xuống quái quanh người, mỗi kiếm 30 sát thương (kiếm thứ hai trở đi trên cùng một con còn 50%), cách nhau ít nhất 5 giây.' },
   },
   stats: 'Chỉ số',
-  statsBase: 'Chỉ số cơ bản',
+  statsTabs: { run: 'Trận này', stats: 'Chỉ số', codex: 'Tất cả kỹ năng' },
+  statsSets: 'Bộ trang bị',
+  statsNoSet: 'Chưa mặc món thuộc bộ nào.',
+  statsCarried: 'Chưa học',
+  statsInUse: 'Đang dùng',
+  statsNext: 'Cấp kế',
+  skillColumns: { level: 'Cấp', damage: 'Sát thương', cooldown: 'Hồi (s)', count: 'Số lượng', radius: 'Bán kính', pierce: 'Xuyên', chain: 'Nảy', echoes: 'Nở thêm', rings: 'Số vòng', burn: 'Thiêu đốt', width: 'Bề rộng', collapse: 'Đá lở' },
+  fiveActive: 'Đang kích hoạt · cấp {rank} · mỗi {seconds} giây',
+  fiveInactive: 'Chưa đủ năm hệ',
   statsNote: 'Tu vi và cảnh giới được cộng dồn trước, rồi nhân với phần của Thẻ Nghịch Thiên.',
   statsSkills: 'Kỹ năng thường',
   statsSpecials: 'Kỹ năng đặc biệt',
@@ -2419,7 +2437,15 @@ const en: Strings = {
     van_kiem: { name: 'Sword Rain', text: 'Casting Q, E or R drops 8 swords on nearby foes, 30 damage each (50% for extra swords on the same foe), at least 5 seconds apart.' },
   },
   stats: 'Stats',
-  statsBase: 'Base stats',
+  statsTabs: { run: 'This run', stats: 'Stats', codex: 'All skills' },
+  statsSets: 'Gear sets',
+  statsNoSet: 'No set pieces equipped.',
+  statsCarried: 'Not learned',
+  statsInUse: 'In use',
+  statsNext: 'Next level',
+  skillColumns: { level: 'Level', damage: 'Damage', cooldown: 'Cooldown (s)', count: 'Count', radius: 'Radius', pierce: 'Pierce', chain: 'Chain', echoes: 'Echoes', rings: 'Rings', burn: 'Burn', width: 'Width', collapse: 'Rockfall' },
+  fiveActive: 'Active · level {rank} · every {seconds}s',
+  fiveInactive: 'Missing elements',
   statsNote: 'Passives and cultivation add up first, then Defiance cards multiply the total.',
   statsSkills: 'Skills',
   statsSpecials: 'Special skills',

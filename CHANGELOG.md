@@ -4,6 +4,13 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.227.1 - 2027-01-02 00:42 - Bảng Tab ba trang
+
+- [Giao diện] Bảng Tab rộng hơn, chia ba trang, đổi trang bằng phím ← →.
+- [Tính năng] Trang Trận này: chiêu Q, E, R, kỹ năng thường và ô còn trống, Ngũ Hành Đại Trận, tu vi, thẻ Cơ Duyên, Thẻ Nghịch Thiên và dòng kích hoạt bộ trang bị; bấm một ô để xem chi tiết và số liệu từng cấp.
+- [Giao diện] Trang Chỉ số chia ba cột Tấn công, Phòng thủ, Tiện ích.
+- [Tính năng] Trang Tất cả kỹ năng: xem mọi chiêu và kỹ năng, cái đang dùng và cách mở cái còn khoá.
+
 ## 0.226.0 - 2027-01-01 22:12 - Bảng tổng kết hai cột
 
 - [Giao diện] Bảng thắng, thua rộng ra và chia hai cột: chiến lợi phẩm, mục tiêu kế tiếp bên trái, sát thương bên phải. Đầu bảng và hàng nút đứng yên, ô chiến lợi phẩm gọn hơn.

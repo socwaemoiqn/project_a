@@ -901,9 +901,24 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/components/WorldMap.tsx', 'src/components/CharacterDialog.tsx'],
   },
   'src/components/StatsDialog.tsx': {
-    summary: 'Bảng chỉ số mở bằng phím Tab hoặc nút trong bảng tạm dừng: gốc, phần cộng thêm theo nguồn, và mọi thứ đang có.',
+    summary: 'Bảng mở bằng phím Tab hoặc nút trong bảng tạm dừng, ba trang: Trận này, Chỉ số (ba cột) và Tất cả kỹ năng.',
     tweaks: ['Hình dáng: các class .stats-* trong global.css.', 'Chữ: các khoá stats* và tribulationPace trong locale.ts.', 'Nguồn chỉ số mới: thêm mã vào StatOrigin trong stats.ts.'],
-    related: ['src/components/PauseOverlay.tsx', 'src/engine/systems/StatSheet.ts', 'src/data/stats.ts'],
+    related: ['src/components/PauseOverlay.tsx', 'src/components/BattleLoadout.tsx', 'src/components/SkillCodex.tsx', 'src/data/stats.ts'],
+  },
+  'src/components/BattleLoadout.tsx': {
+    summary: 'Trang Trận này của bảng Tab: chiêu, kỹ năng thường, Ngũ Hành Đại Trận, tu vi, thẻ, dòng kích hoạt bộ trang bị, kèm khung chi tiết.',
+    tweaks: ['Hình dáng: .stats-split, .stats-tiles, .stats-five trong global.css.'],
+    related: ['src/components/StatsDialog.tsx', 'src/components/SkillDetail.tsx', 'src/components/GearSetProgress.tsx'],
+  },
+  'src/components/SkillCodex.tsx': {
+    summary: 'Trang Tất cả kỹ năng của bảng Tab, có dấu đang dùng và cách mở cái còn khoá.',
+    tweaks: ['Chữ: các khoá stats* trong locale.ts.'],
+    related: ['src/components/StatsDialog.tsx', 'src/components/SkillDetail.tsx', 'src/data/unlocks.ts'],
+  },
+  'src/components/SkillDetail.tsx': {
+    summary: 'Ô kỹ năng và khung chi tiết của bảng Tab, có bảng số liệu từng cấp.',
+    tweaks: ['Thêm cột cho bảng từng cấp: COLUMNS và skillColumns trong locale.ts.', 'Hình dáng: .stats-tile, .stats-levels trong global.css.'],
+    related: ['src/components/BattleLoadout.tsx', 'src/components/SkillCodex.tsx', 'src/components/SkillInspector.tsx'],
   },
   'src/components/PauseOverlay.tsx': {
     summary: 'Nút và bảng tạm dừng. Dừng bằng phím Esc, nút ở mép trên, hoặc tự động khi rời cửa sổ hay đổi tab. Từ đây chơi lại, về thôn (hỏi lại, giữ Linh Thạch như khi thua) hoặc về màn hình chính được.',

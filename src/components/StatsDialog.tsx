@@ -1,28 +1,21 @@
 /**
- * @file Bảng chỉ số của ván đang chơi: từng chỉ số gốc, phần cộng thêm đến từ đâu, và mọi kỹ năng, tu vi, thẻ Cơ Duyên, Thẻ Nghịch Thiên đang có.
- * Mở từ `PauseOverlay` bằng phím Tab hoặc nút trong bảng tạm dừng. `formatStat` và `nameOfOrigin` dùng chung với trang Chỉ số ở thôn (`CharacterSheet`). Số liệu lấy từ `progress:change` và các file trong src/data/.
+ * @file Bảng Tab của ván đang chơi, ba trang: Trận này (`BattleLoadout`), Chỉ số chia ba cột tấn công, phòng thủ, tiện ích kèm nguồn cộng thêm, và Tất cả kỹ năng (`SkillCodex`).
+ * Mở từ `PauseOverlay` bằng phím Tab hoặc nút trong bảng tạm dừng; đổi trang bằng phím ← →. `formatStat` và `nameOfOrigin` dùng chung với trang Chỉ số ở thôn (`CharacterSheet`). Số liệu lấy từ `progress:change` và các file trong src/data/.
  */
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CHARACTER_PRESETS, type CharacterPreset, type PresetId } from '../data/characterConfig';
-import { hasFiveElements } from '../data/fiveElements';
 import type { Strings } from '../data/locale';
-import { qTitle } from '../data/skinSkills';
-import { DEFAULT_LOADOUT, SKILL_IDS, SKILLS, SPECIAL_SLOT_LEVELS, type SkillId } from '../data/skills';
-import { STAT_BASE, STAT_IDS, type StatId, type StatOrigin } from '../data/stats';
-import { TRIBULATION } from '../data/tribulation';
-import { PASSIVE_IDS, PASSIVES, ULTIMATE_PASSIVE_LEVEL } from '../data/upgrades';
+import { DEFAULT_LOADOUT, SPECIAL_SLOT_LEVELS } from '../data/skills';
+import { STAGES } from '../data/stages';
+import { STAT_BASE, STAT_GROUPS, type StatId, type StatOrigin } from '../data/stats';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import { BOON_IDS, type BoonId } from '../data/boons';
-import { PACT_LIMIT } from '../data/upgrades';
-import { ActionIcon, qIcon } from './actionIcons';
-import { formatPressure } from './BoonBadge';
-import { BoonIcon } from './BoonModal';
+import { BattleLoadout } from './BattleLoadout';
 import { Dialog } from './Dialog';
-import { ElementBadge } from './ElementBadge';
-import { SPECIAL_NUMBERS, describeSpecial } from './specialInfo';
-import { Numbers, round, toneOf } from './SkillInfo';
-import { formatRegen, formatStatChange, isGain, pactLines } from './UpgradeCardBody';
-import { UpgradeIcon } from './upgradeIcons';
+import { round, toneOf } from './SkillInfo';
+import { SkillCodex } from './SkillCodex';
+import { Tabs } from './Tabs';
+import { formatRegen, formatStatChange, isGain } from './UpgradeCardBody';
 
 interface StatsDialogProps {
   bus: EventBus;
@@ -32,120 +25,84 @@ interface StatsDialogProps {
 
 type Progress = EngineEvents['progress:change'];
 
-/** Bảng chỉ số. Game phải đang tạm dừng, nên số liệu đứng yên trong lúc đọc. */
+const TAB_IDS = ['run', 'stats', 'codex'] as const;
+type TabId = (typeof TAB_IDS)[number];
+const PANEL_ID = 'stats-panel';
+
+/** Bảng Tab. Game phải đang tạm dừng, nên số liệu đứng yên trong lúc đọc. */
 export function StatsDialog({ bus, strings, onClose }: StatsDialogProps) {
   const [progress, setProgress] = useState<Progress | null>(null);
   const [preset, setPreset] = useState<PresetId | null>(null);
-  const [{ loadout, slotLevels }, setKit] = useState<Pick<EngineEvents['loadout:change'], 'loadout' | 'slotLevels'>>({ loadout: DEFAULT_LOADOUT, slotLevels: SPECIAL_SLOT_LEVELS });
+  const [kit, setKit] = useState<EngineEvents['loadout:change']>({ loadout: DEFAULT_LOADOUT, slotLevels: SPECIAL_SLOT_LEVELS, skills: [], slots: 0, unlocked: [], stages: [], practice: { loadout: DEFAULT_LOADOUT, skills: [], slots: 0 } });
+  const [save, setSave] = useState<EngineEvents['save:change'] | null>(null);
+  const [flow, setFlow] = useState<EngineEvents['flow:change'] | null>(null);
+  const [tab, setTab] = useState<TabId>('run');
+  const root = useRef<HTMLDivElement>(null);
+  const isReady = progress !== null && preset !== null;
 
   useEffect(() => bus.on('progress:change', setProgress, { replay: true }), [bus]);
   useEffect(() => bus.on('preset:change', (event) => setPreset(event.preset), { replay: true }), [bus]);
   useEffect(() => bus.on('loadout:change', setKit, { replay: true }), [bus]);
+  useEffect(() => bus.on('save:change', setSave, { replay: true }), [bus]);
+  useEffect(() => bus.on('flow:change', setFlow, { replay: true }), [bus]);
+
+  // Focus nằm ở phần nội dung của hộp thoại, nên phím ← → phải nghe ở chính thẻ <dialog>. Đang đứng trên hàng tab thì `Tabs` tự lo.
+  useEffect(() => {
+    const dialog = root.current?.closest('dialog');
+    if (!dialog) return;
+    const onKeyDown = (event: KeyboardEvent): void => {
+      const step = event.code === 'ArrowRight' ? 1 : event.code === 'ArrowLeft' ? -1 : 0;
+      if (step === 0 || (event.target as Element).closest('[role="tablist"]')) return;
+      event.preventDefault();
+      setTab((current) => TAB_IDS[(TAB_IDS.indexOf(current) + step + TAB_IDS.length) % TAB_IDS.length]);
+    };
+    dialog.addEventListener('keydown', onKeyDown);
+    return () => dialog.removeEventListener('keydown', onKeyDown);
+  }, [isReady]);
+
+  // Đổi trang thì ô đang focus bị gỡ và focus rơi ra ngoài hộp thoại, mọi phím (← →, Tab, Esc) sẽ không tới bảng nữa. Đưa focus về phần nội dung.
+  useEffect(() => {
+    const dialog = root.current?.closest('dialog');
+    if (dialog && !dialog.contains(document.activeElement)) dialog.querySelector<HTMLElement>('.dialog-content')?.focus();
+  }, [tab]);
 
   if (!progress || !preset) return null;
   const character = CHARACTER_PRESETS[preset];
-  const { values } = progress.stats;
-  const passives = PASSIVE_IDS.filter((id) => progress.passives[id] > 0);
   return (
-    <Dialog title={`${strings.stats} · ${strings.level} ${progress.level}`} closeLabel={strings.close} onClose={onClose} isWide hint="Tab / Esc" closeKey="Tab">
-      <div className="stats-columns">
-        <div>
-          <Section title={strings.statsBase}>
-            <BaseStats character={character} progress={progress} strings={strings} />
-          </Section>
-          <Section title={strings.statsPassives}>
-            <div className="stats-origins">
-              {passives.map((id) => (
-                <span key={id} className="stats-pill" data-tone="gain">
-                  {strings.upgrades[id].name} · {strings.level} {progress.passives[id]}/{PASSIVES[id].maxLevel} · <b>{formatStatChange(PASSIVES[id].stat, PASSIVES[id].perLevel * progress.passives[id])}</b>
-                </span>
-              ))}
-            </div>
-            {passives.length === 0 && <p className="stats-empty">{strings.statsNone}</p>}
-          </Section>
-          <p className="stats-note">{strings.statsNote}</p>
-        </div>
-        <div>
-          <Section title={strings.statsSkills}>
-            <ul className="stats-list">
-              {SKILL_IDS.filter((id) => progress.skills[id] > 0).map((id) => (
-                <SkillRow key={id} id={id} progress={progress} strings={strings} />
-              ))}
-            </ul>
-          </Section>
-          <Section title={strings.statsSpecials}>
-            <ul className="stats-list">
-              <li>
-                <ActionIcon id={qIcon(preset, hasFiveElements(progress.skills))} />
-                <strong>{strings[qTitle(preset, hasFiveElements(progress.skills))]}</strong>
-                <span><Numbers {...character.weapon.slam} values={values} strings={strings} /></span>
-              </li>
-              {loadout.map((id, slot) => {
-                const unlockLevel = slotLevels[slot];
-                const isLocked = progress.level < unlockLevel;
-                return (
-                  <li key={id} data-locked={isLocked || undefined} title={describeSpecial(id, strings)}>
-                    <ActionIcon id={id} />
-                    <strong>{strings[id]}</strong>
-                    <ElementBadge source={id} strings={strings} />
-                    <span>
-                      {isLocked ? `${strings.unlocksAt} ${unlockLevel}` : <Numbers {...SPECIAL_NUMBERS[id]} values={values} strings={strings} />}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </Section>
-          {progress.boons.length > 0 && (
-            <Section title={strings.boon}>
-              <ul className="stats-list">
-                {progress.boons.map((id) => (
-                  <li key={id} data-kind="boon">
-                    <BoonIcon id={id} />
-                    <strong>{strings.boons[id].name}</strong>
-                    <span>{strings.boons[id].text}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="stats-empty">{formatPressure(progress.boonPoints, strings)}</p>
-            </Section>
+    <Dialog title={`${strings.statsTabs[tab]} · ${strings.level} ${progress.level}`} closeLabel={strings.close} onClose={onClose} isWide hint="← → · Tab / Esc" closeKey="Tab">
+      <div ref={root} className="stats-body">
+        <Tabs tabs={TAB_IDS.map((id) => ({ id, label: strings.statsTabs[id] }))} active={tab} label={strings.stats} panelId={PANEL_ID} onChange={setTab} />
+        <div id={PANEL_ID} role="tabpanel" className="stats-panel" data-page={tab}>
+          {tab === 'run' && (
+            <BattleLoadout progress={progress} preset={preset} kit={kit} gear={save?.slots[save.slot]?.gear} isDuel={flow?.isDuel ?? false} strings={strings} />
           )}
-          <Section title={`${strings.pact} ${progress.pacts.length}/${PACT_LIMIT}`}>
-            <ul className="stats-list">
-              {progress.pacts.map((id) => (
-                <li key={id} data-kind="pact">
-                  <UpgradeIcon id={id} />
-                  <strong>{strings.upgrades[id].name}</strong>
-                  <span>
-                    {pactLines(id, strings).map(({ label, to, tone }) => (
-                      <span key={label} className="stats-pill" data-tone={tone}>{label} <b>{to}</b></span>
-                    ))}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            {progress.pacts.length > 0
-              ? <TribulationInfo rank={progress.pacts.length} strings={strings} />
-              : <p className="stats-empty">{strings.statsNone}</p>}
-          </Section>
+          {tab === 'stats' && <StatColumns character={character} progress={progress} strings={strings} />}
+          {tab === 'codex' && (
+            <SkillCodex progress={progress} preset={preset} kit={kit} isPractice={flow !== null && (STAGES[flow.stage].isPractice ?? false)} strings={strings} />
+          )}
         </div>
       </div>
     </Dialog>
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+/** Mọi chỉ số chia ba cột, mỗi chỉ số kèm từng nguồn đã làm nó thay đổi. Cách chia giống trang Chỉ số của bảng Nhân vật (`STAT_GROUPS`). */
+function StatColumns({ character, progress, strings }: { character: CharacterPreset; progress: Progress; strings: Strings }) {
   return (
-    <section className="stats-section">
-      <h2>{title}</h2>
-      {children}
-    </section>
+    <>
+      <div className="stats-columns">
+        {STAT_GROUPS.map(({ id, stats }) => (
+          <section key={id} className="stats-section" data-group={id}>
+            <h2>{strings.statGroups[id]}</h2>
+            <ul className="stats-list">
+              {stats.map((stat) => <StatRow key={stat} stat={stat} character={character} progress={progress} strings={strings} />)}
+            </ul>
+          </section>
+        ))}
+      </div>
+      <p className="stats-note">{strings.statsNote}</p>
+    </>
   );
-}
-
-/** Mọi chỉ số của nhân vật, kèm từng nguồn đã làm nó thay đổi. */
-function BaseStats(props: { character: CharacterPreset; progress: Progress; strings: Strings }) {
-  return <ul className="stats-list">{STAT_IDS.map((stat) => <StatRow key={stat} stat={stat} {...props} />)}</ul>;
 }
 
 /** Tên của thứ đã làm chỉ số thay đổi. */
@@ -196,43 +153,5 @@ function StatRow({ stat, character, progress, strings }: { stat: StatId; charact
         </div>
       )}
     </li>
-  );
-}
-
-function SkillRow({ id, progress, strings }: { id: SkillId; progress: Progress; strings: Strings }) {
-  const { levels, ultimate } = SKILLS[id];
-  const level = progress.skills[id];
-  const isUltimate = level > levels.length;
-  const now: { damage: number; cooldown?: number } = isUltimate ? ultimate.stats : levels[level - 1];
-  const isPartnerReady = progress.passives[ultimate.passive] >= ULTIMATE_PASSIVE_LEVEL;
-  return (
-    <li data-kind={isUltimate ? 'ultimate' : 'skill'}>
-      <UpgradeIcon id={id} isUltimate={isUltimate} />
-      <strong>{(isUltimate ? strings.ultimates : strings.upgrades)[id].name}</strong>
-      <ElementBadge source={id} strings={strings} />
-      <span>
-        {isUltimate ? strings.ultimate : `${strings.level} ${level}/${levels.length}`} · <Numbers {...now} values={progress.stats.values} strings={strings} />
-      </span>
-      {!isUltimate && (
-        <small data-owned={isPartnerReady || undefined}>
-          {strings.ultimateWith} {strings.upgrades[ultimate.passive].name}{isPartnerReady && ` (${strings.partnerOwned})`}
-        </small>
-      )}
-    </li>
-  );
-}
-
-function TribulationInfo({ rank, strings }: { rank: number; strings: Strings }) {
-  const { ranks } = TRIBULATION;
-  const describe = (index: number): string => {
-    const { interval, count } = ranks[index];
-    return strings.tribulationPace.replace('{interval}', String(interval)).replace('{count}', String(count));
-  };
-  const index = Math.min(rank, ranks.length) - 1;
-  return (
-    <p className="stats-tribulation">
-      <strong>{strings.tribulation} {rank}</strong>: {describe(index)}.
-      {index + 1 < ranks.length && <span> {strings.tribulationNext} {describe(index + 1)}.</span>}
-    </p>
   );
 }

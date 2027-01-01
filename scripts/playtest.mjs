@@ -1699,15 +1699,38 @@ test('bảng chỉ số: Tab mở và đóng, số khớp với engine, ghi rõ 
   assert.equal(await page.locator('.pause-card').count(), 0);
   const time = await look(page, () => engine.difficulty.time);
   const state = await look(page, () => ({ maxHp: engine.player.maxHp, damage: Math.round(engine.statSheet.values.damage * 1000) / 10 }));
+  // Trang mở đầu là Trận này: thẻ đã lấy, tu vi và cấp của nó.
+  assert.equal(await page.locator('.stats-tile[data-kind="pact"]').count(), 1);
+  assert.match(await page.locator('[data-pick="passive:damage"]').innerText(), /Cấp 2\/5/);
+  assert.match(await page.locator('.stats-tribulation').innerText(), /11 giây/);
+  await page.click('[data-pick="passive:damage"]');
+  assert.match(await page.locator('.stats-detail').innerText(), /\+16%/);
+
+  // Phím mũi tên đổi trang: Chỉ số chia ba cột.
+  await page.keyboard.press('ArrowRight');
+  await page.waitForSelector('.stats-columns');
+  assert.equal(await page.locator('.stats-columns > [data-group]').count(), 3);
   const hp = page.locator('[data-stat="maxHp"]');
   assert.equal(await hp.locator('.stats-value b').innerText(), String(state.maxHp));
   assert.deepEqual(await hp.locator('.stats-pill b').allInnerTexts(), ['+15%', '-20%']);
   assert.equal(await page.locator('[data-stat="damage"] .stats-value b').innerText(), `${state.damage}%`);
-  assert.equal(await page.locator('.stats-list [data-kind="pact"]').count(), 1);
-  assert.match(await page.locator('.stats-section > .stats-origins').innerText(), /Cấp 2\/5 · \+16%/);
+
+  // Tất cả kỹ năng: đủ kỹ năng thường, mỗi cái có bảng từng cấp.
+  // Bấm tiếp phím mũi tên vẫn đổi trang, kể cả khi ô đang focus vừa bị gỡ.
+  await page.keyboard.press('ArrowRight');
+  await page.waitForSelector('[data-page="codex"]');
+  await page.keyboard.press('ArrowRight');
+  await page.click('[data-pick="special:slam"]');
+  await page.keyboard.press('ArrowLeft');
+  await page.waitForSelector('[data-page="codex"]');
+  await page.click('[data-pick="skill:ngu_kiem"]');
+  assert.ok(await page.locator('.stats-levels tbody tr').count() > 1);
+  await page.click('.tabs [data-tab="run"]');
+
   // Ma Khu làm hồi chiêu lâu hơn nên phải đỏ, còn sát thương tăng thì xanh.
   await page.evaluate(() => { for (let i = 0; i < 2; i++) engine.bus.emit('cmd:pact', {}); engine.statSheet.set('pacts', [{ stat: 'cooldown', multiply: 1.2, from: 'ma_khu' }]); engine.run.emitProgress(); });
-  const slam = page.locator('.stats-list li', { hasText: 'Bất Khuất Quyền' });
+  await page.click('[data-pick="special:slam"]');
+  const slam = page.locator('.stats-detail');
   await slam.locator('[data-tone="loss"]').waitFor();
   assert.equal(await slam.locator('[data-tone="gain"]').count(), 1);
   assert.match(await page.locator('.stats-tribulation').innerText(), /6\.5 giây.*5 giây/s);
