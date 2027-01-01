@@ -19,7 +19,7 @@ const PATHS: Readonly<Record<GearSlot, string>> = {
 };
 
 /** Ô hình của một món, hoặc của ô trang bị còn trống khi không có `grade`. */
-export function GearIcon({ slot, id, grade }: { slot?: GearSlot; id?: GearId; grade?: GearGrade }) {
+export function GearIcon({ slot, id, grade, level = 0 }: { slot?: GearSlot; id?: GearId; grade?: GearGrade; level?: number }) {
   const shown = slot ?? slotOf(id!);
   return (
     <span className="gear-art" data-set={id && setOf(id)} data-grade={grade} {...gradeProps(grade && gearRank(grade))}>
@@ -27,6 +27,7 @@ export function GearIcon({ slot, id, grade }: { slot?: GearSlot; id?: GearId; gr
         ? <img src={iconUrl(`gear_${SET_ART[setOf(id)]}_${shown}`)} alt="" draggable={false} />
         : <svg viewBox="0 0 24 24" aria-hidden="true"><path d={PATHS[shown]} /></svg>}
       {id && SET_REALM[setOf(id)] > 1 && <i className="gear-realm" aria-hidden="true" />}
+      {level > 0 && <b className="gear-level">+{level}</b>}
     </span>
   );
 }

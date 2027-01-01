@@ -7,6 +7,7 @@
 import { affordBodyNodes, fitBodyNodes } from '../systems/BodyTree';
 import { CHALLENGE_IDS, type ChallengeId, type TallyId } from '../../data/challenges';
 import { emptyGearBag, GEAR_FILTERS, GEAR_SORTS, GEAR_GRADES, GEAR_IDS, GEAR_POINT, GEAR_SLOTS, linePointsOf, slotStats, setOf, slotOf, type GearBag, type GearItem, type GearLine, canWear, type GearSlot } from '../../data/gear';
+import { noCrystals, type CrystalBag, ENHANCE_MAX } from '../../data/enhance';
 import { HERB_GRADES, noHerbs, type Herbs } from '../../data/herbs';
 import { DEFAULT_PRESET, PRESET_IDS, type PresetId } from '../../data/characterConfig';
 import { LOCALES, type Lang } from '../../data/locale';
@@ -66,6 +67,8 @@ export interface SaveData {
   /** Linh dược đang có theo cấp, và số Trúc Cơ Đan. Chỉ đổi qua `SaveStore.transact`. */
   herbs: Herbs;
   foundationPills: number;
+  /** Huyền Tinh theo bậc và cấp. Chỉ đổi qua `SaveStore.transact`. */
+  crystals: CrystalBag;
   /** Trang bị. Đồ và Linh Thạch chỉ đổi qua `SaveStore.transact`. */
   gear: GearBag;
   /** Số bậc tu luyện đã lên trong cảnh giới Ngưng Khí, 0 là tầng 1 Sơ kì. */
@@ -318,9 +321,17 @@ function readGearItem(value: unknown): GearItem[] {
     return [[stat, Math.round(readNumber(points, min, min, max)), of ?? grade]];
   });
   return [{
-    uid: readCount(value.uid), id, set: setOf(id), grade, realm, level: readCount(value.level),
+    uid: readCount(value.uid), id, set: setOf(id), grade, realm, level: Math.min(ENHANCE_MAX, readCount(value.level)), spent: readCount(value.spent), fails: readCount(value.fails),
     price: readCount(value.price), lines, locked: value.locked === true,
   }];
+}
+
+/** Ô lưu từ trước khi có Huyền Tinh thì chưa có viên nào. */
+function readCrystals(value: unknown): CrystalBag {
+  return noCrystals().map((row, realm) => {
+    const saved: unknown = Array.isArray(value) ? value[realm] : null;
+    return row.map((_, level) => (Array.isArray(saved) ? readCount(saved[level]) : 0));
+  });
 }
 
 /** Ô lưu từ trước khi có trang bị thì túi trống. */
@@ -370,6 +381,7 @@ function readSave(data: Fields): SaveData {
     stones: Math.floor(readNumber(data.stones, 0, 0, Number.MAX_SAFE_INTEGER)),
     herbs: readHerbs(data.herbs),
     foundationPills: readCount(data.foundationPills),
+    crystals: readCrystals(data.crystals),
     gear: readGear(data.gear),
     bodyNodes: fitBodyNodes(readIds(data.bodyNodes, BODY_NODE_IDS)),
     tally: readTally(data.tally),

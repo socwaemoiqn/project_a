@@ -479,6 +479,87 @@ test('trang bị kích hoạt bộ và ghép phẩm: mốc 2 và 4, cháy nổ l
   assert.deepEqual(sets.items, ['fire_sword:common', 'fire_sword:spirit']);
 });
 
+test('cường hóa: đập thành công và thất bại, ghép viên, chuyển, tách, Huyền Tinh rơi và được lưu, màn Chế tạo phím H', async (page) => {
+  const rules = await page.evaluate(async () => {
+    const { createGear, gearTotals } = await import('/src/engine/systems/Gear.ts');
+    const rules = await import('/src/engine/systems/Enhance.ts');
+    const { noCrystals } = await import('/src/data/enhance.ts');
+    const sword = (realm, uid) => ({ ...createGear(realm === 2 ? 'phoenix_sword' : 'fire_sword', 'earth', () => 0, realm), uid, lines: [['damage', 10, 'earth']] });
+    engine.saves.transact(0, { apply: (draft) => {
+      draft.foundation = 'pham';
+      draft.stones = 10000;
+      draft.crystals = noCrystals();
+      draft.crystals[1][0] = 20;
+      draft.crystals[0][0] = 20;
+      draft.gear = { items: [sword(2, 1), sword(1, 2), sword(2, 3)], equipped: { sword: 1 }, overflow: [], nextUid: 4, pity: 0 };
+    } });
+    const save = () => engine.saves.loadSlot(0);
+    const bet = (count, realm = 2) => { const bag = noCrystals(); bag[realm - 1][0] = count; return bag; };
+    const hit = (uid, crystals, roll) => {
+      const { deal, isSuccess } = rules.enhanceDeal(save().gear, uid, crystals, roll);
+      return [engine.saves.transact(0, deal).isDone, isSuccess];
+    };
+    const out = {};
+    const base = gearTotals(save().gear).get('damage').value;
+    // Viên Ngưng Khí không dùng được cho đồ Trúc Cơ; dưới 25% thì không đập được.
+    out.wrongRealm = hit(1, bet(2, 1), 0)[0];
+    out.tooFew = hit(1, bet(0), 0)[0];
+    out.first = hit(1, bet(2), 0);
+    out.stonesAfterWin = save().stones;
+    out.boost = Math.round((gearTotals(save().gear).get('damage').value / base) * 1000) / 1000;
+    // +2 cần 6 điểm: bỏ 3 viên là 50%. Thất bại giữ cấp, hoàn 70% và cộng 5%.
+    out.miss = hit(1, bet(3), 0.9);
+    const item = () => save().gear.items.find((each) => each.uid === 1);
+    out.afterMiss = [item().level, item().fails, save().crystals[1][0], save().stones, rules.quoteEnhance(item(), bet(3)).rate];
+    out.fuse = [engine.saves.transact(0, rules.crystalFuseDeal(2, 1)).isDone, save().crystals[1][0], save().crystals[1][1]];
+    // Chuyển: cùng bậc giữ cấp; không xuống bậc thấp.
+    out.down = engine.saves.transact(0, rules.transferDeal(save().gear, 1, 2)).isDone;
+    out.move = engine.saves.transact(0, rules.transferDeal(save().gear, 1, 3)).isDone;
+    out.moved = [item().level, save().gear.items.find((each) => each.uid === 3).level];
+    const beforeSplit = save().crystals[1][0];
+    out.split = engine.saves.transact(0, rules.extractDeal(save().gear, 3)).isDone;
+    out.splitGot = save().crystals[1][0] - beforeSplit;
+    out.half = rules.transferLevel({ ...sword(1, 5), level: 7 }, sword(2, 6));
+    return out;
+  });
+  assert.deepEqual(rules, {
+    wrongRealm: false, tooFew: false, first: [true, true], stonesAfterWin: 9900, boost: 1.04,
+    miss: [true, false], afterMiss: [1, 1, 17, 9840, 0.55],
+    fuse: [true, 14, 1], down: false, move: true, moved: [0, 1], split: true, splitGot: 1, half: 3,
+  });
+  // Quái Chương 2 làm rơi Huyền Tinh; thắng hay thua đều được giữ.
+  await page.evaluate(() => {
+    engine.saves.transact(0, { apply: (draft) => { draft.milestones = ['stage:co_dam', 'challenge:foundation']; } });
+    engine.run.openSlot();
+    engine.bus.emit('cmd:start', { stage: 'ha_son' });
+  });
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.run.stage === 'ha_son');
+  const dropped = await page.evaluate(() => {
+    cancelAnimationFrame(engine.frame);
+    const before = engine.saves.loadSlot(0).crystals[1].reduce((a, b) => a + b, 0);
+    const enemy = engine.enemies.acquire();
+    enemy.spawn('de_tu', 0, -10, { hp: 1, damage: 0, speed: 1 });
+    enemy.isFinale = true;
+    engine.run.dropCrystals(enemy);
+    enemy.vanish();
+    const loot = engine.run.crystalLoot.reduce((a, b) => a + b, 0);
+    engine.run.finish('GAME_OVER');
+    const saved = engine.saves.loadSlot(0).crystals[1].reduce((a, b) => a + b, 0) - before;
+    engine.lastTime = performance.now();
+    engine.frame = requestAnimationFrame(engine.tick);
+    return { loot, saved };
+  });
+  assert.ok(dropped.loot >= 5 && dropped.saved === dropped.loot, JSON.stringify(dropped));
+  await page.evaluate(() => engine.run.enterVillage());
+  await page.waitForSelector('.village-craft');
+  await page.keyboard.press('h');
+  await page.waitForSelector('.craft-furnace');
+  await page.locator('.craft-rack button[aria-disabled="false"]').first().click();
+  assert.equal(await page.locator('.craft-furnace button:not(.craft-clear)').count(), 1);
+  await page.keyboard.press('h');
+  await page.waitForSelector('.craft-furnace', { state: 'detached' });
+});
+
 test('trang bị Trúc Cơ: hai bộ riêng, đồ cũ được chuyển, Thiên Hỏa sau 25 mạng, Thủy Thuẫn đỡ sát thương rồi vỡ', async (page) => {
   await startStage(page, 'rung_thon');
   const result = await page.evaluate(async () => {

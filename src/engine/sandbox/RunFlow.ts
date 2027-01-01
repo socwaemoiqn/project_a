@@ -20,6 +20,8 @@ import { CHEST_TIERS, rollChestTier } from '../../data/chests';
 import { STONES, suppressionOf } from '../../data/economy';
 import { NO_SETS, GEAR_BAG_SIZE, GEAR_BAG_WARN, GEAR_DROP, type GearBag, type GearGrade, type SetTiers } from '../../data/gear';
 import type { Enemy } from '../entities/Enemy';
+import { noCrystals, CRYSTAL_DROP, type CrystalBag } from '../../data/enhance';
+import { crystalBuyDeal, crystalFuseDeal, crystalLootDeal, enhanceDeal, extractDeal, rollCrystals, transferDeal } from '../systems/Enhance';
 import { autoFuseUids, claimDeal, flushDeal, gearFuseDeal, gearModifiers, lootDeal, rollDropCount, rollGear, setTiers, swapDeal, type GearDrop } from '../systems/Gear';
 import { HERBS, type HerbGrade } from '../../data/herbs';
 import { DEFAULT_LOADOUT, PRACTICE_SLOT_LEVELS, SKILL_IDS, SPECIAL_SLOT_LEVELS, type SkillId, type SpecialLoadout } from '../../data/skills';
@@ -73,6 +75,8 @@ export interface RunFlowContext {
   applyGearSets(tiers: SetTiers): void;
   /** Hiệu ứng tại chỗ một món trang bị vừa rơi. */
   showDrop(grade: GearGrade, x: number, z: number): void;
+  /** Loé sáng chỗ Huyền Tinh rơi, `level` là cấp cao nhất. */
+  showCrystal(level: number, x: number, z: number): void;
   /** Đổi hình của sân theo dị tượng: trời đỏ hoặc màn sương. */
   showAnomaly(id: AnomalyId | null): void;
   /** Bật hoặc tắt luật của trận một đối một. Gọi trước `resetSystems`. */
@@ -173,6 +177,8 @@ export class RunFlow {
   private earned = 0;
   /** Trang bị rơi trong ván, ghi vào túi lúc chốt ván. */
   private loot: GearDrop[] = [];
+  /** Huyền Tinh nhặt được trong ván, số viên theo cấp (bậc `CRYSTAL_DROP.realm`). */
+  private crystalLoot = noCrystals()[0];
   private pity = 0;
   private milestones: readonly MilestoneId[];
   private openedStages: readonly StageId[];
@@ -215,6 +221,7 @@ export class RunFlow {
     context.events.on('boss:survived', (boss) => {
       if (!this.isRunning) return;
       this.dropGear(boss);
+      this.dropCrystals(boss);
       this.earned += STONES.perKill.boss;
       this.finish('VICTORY');
     });
@@ -222,6 +229,7 @@ export class RunFlow {
       const { championId, definition } = enemy;
       if (!this.isRunning) return;
       this.dropGear(enemy);
+      this.dropCrystals(enemy);
       this.earned += STONES.perKill[definition.rank];
       if (championId) {
         this.champions++;
@@ -252,6 +260,16 @@ export class RunFlow {
     }
   }
 
+  /** Huyền Tinh chỉ rơi ở ải cho đồ Trúc Cơ (Chương 2), từ mọi hạng quái. Số liệu ở `CRYSTAL_DROP`. */
+  private dropCrystals({ definition, championId, isFinale, position }: Enemy): void {
+    const stage = STAGES[this.currentStage];
+    if (!this.isCounted || (stage.gearRealm ?? 1) < CRYSTAL_DROP.realm) return;
+    const kind = definition.rank === 'boss' || isFinale ? 'boss' : championId ? 'champion' : 'minion';
+    const share = this.suppression * (this.hasUsedPearl ? PEARL.price.drops : 1);
+    const best = rollCrystals(this.crystalLoot, kind, stage.difficulty, this.currentTier, share, Math.random);
+    if (best > 0) this.context.showCrystal(best, position.x, position.z);
+  }
+
   /** Phần Linh Thạch và tỉ lệ rơi trang bị còn lại khi đánh lại ải bị áp chế (`SUPPRESSION`); 1 là không bị. */
   get suppression(): number {
     const { saves } = this.context;
@@ -260,17 +278,43 @@ export class RunFlow {
   }
 
   /** Mặc, tháo, khoá hoặc bán một món. Chỉ ở thôn. */
-  changeGear(deal: (bag: GearBag) => Deal): void {
-    if (this.currentPhase !== 'VILLAGE') return;
+  changeGear(deal: (bag: GearBag) => Deal): boolean {
+    if (this.currentPhase !== 'VILLAGE') return false;
     const { saves, audio } = this.context;
     const bag = saves.loadSlot(saves.activeSlot)?.gear;
-    if (!bag || !saves.transact(saves.activeSlot, deal(bag)).isDone) return;
+    if (!bag || !saves.transact(saves.activeSlot, deal(bag)).isDone) return false;
     audio.play('gem');
     // Vừa bán hay ghép thì có chỗ: món đang chờ tự vào túi.
     for (const item of saves.loadSlot(saves.activeSlot)?.gear.overflow ?? []) saves.transact(saves.activeSlot, claimDeal(item.uid));
     this.applyCultivation();
     this.claimInVillage();
     this.emitSave();
+    return true;
+  }
+
+  /** Đập cường hoá ở thôn; kết quả báo bằng `enhance:result`. */
+  enhanceGear(uid: number, bet: CrystalBag): void {
+    let isSuccess = false;
+    const isDone = this.changeGear((bag) => {
+      const attempt = enhanceDeal(bag, uid, bet, Math.random());
+      isSuccess = attempt.isSuccess;
+      return attempt.deal;
+    });
+    if (!isDone) return;
+    this.context.audio.play(isSuccess ? 'levelUp' : 'guardBreak');
+    this.context.bus.emit('enhance:result', { uid, isSuccess });
+  }
+
+  transferEnhance(from: number, to: number): void {
+    this.changeGear((bag) => transferDeal(bag, from, to));
+  }
+
+  extractCrystals(uid: number): void {
+    this.changeGear((bag) => extractDeal(bag, uid));
+  }
+
+  fuseCrystals(realm: number, level: number): void {
+    this.changeGear(() => crystalFuseDeal(realm, level));
   }
 
   /** Vừa đổi đồ, huyệt hay tu vi ở thôn: trao thử thách vừa đủ điều kiện và báo ở thôn. */
@@ -710,6 +754,10 @@ export class RunFlow {
   /** Mua một viên Trúc Cơ Đan ở Thương Các. */
   buyPill(): void {
     this.trade(pillDeal());
+  }
+
+  buyCrystals(count: number): void {
+    this.trade(crystalBuyDeal(count), 'reward');
   }
 
   private trade(deal: Deal, sound: 'cultivate' | 'reward' = 'cultivate'): void {
@@ -1184,6 +1232,7 @@ export class RunFlow {
     this.champions = 0;
     this.settleBag(warnBag);
     this.loot = [];
+    this.crystalLoot = noCrystals()[0];
     this.pity = this.context.saves.loadSlot(this.context.saves.activeSlot)?.gear.pity ?? 0;
     this.pendingVictory = false;
     if (this.isOfferingPearl) this.context.audio.setMusicDucked(false);
@@ -1245,6 +1294,9 @@ export class RunFlow {
     const gear = this.isCounted ? this.loot : [];
     if (gear.length > 0 || (this.isCounted && this.pity !== before?.gear.pity)) saves.transact(saves.activeSlot, lootDeal(gear, this.pity));
     this.loot = [];
+    const crystals = this.isCounted ? this.crystalLoot : noCrystals()[0];
+    if (crystals.some((count) => count > 0)) saves.transact(saves.activeSlot, crystalLootDeal(crystals));
+    this.crystalLoot = noCrystals()[0];
     const autoFuse = this.tidyBag();
     if (this.isCounted && STAGES[stage].region === BOUNTY_REGION) {
       saves.transact(saves.activeSlot, bountyTallyDeal({ hunt: kills, champions: this.champions, victory: isVictory ? 1 : 0 }, tier));
@@ -1283,7 +1335,7 @@ export class RunFlow {
     this.emitSave();
     return {
       seconds, kills, level: upgrades.level, pacts: upgrades.pacts.length, damage: ledger.report(seconds), newRecords,
-      gear, autoFuse, unlocked: this.newlyUnlocked, challenges: this.newChallenges, openedStages: this.newlyOpened, newSkillSlots: this.newSkillSlots, stones: { earned, total }, firstClear, stars, tier, openedTier, cultivation: save?.cultivation ?? 0, herb, isAssisted, tamMaBest, usedPearl,
+      gear, crystals, autoFuse, unlocked: this.newlyUnlocked, challenges: this.newChallenges, openedStages: this.newlyOpened, newSkillSlots: this.newSkillSlots, stones: { earned, total }, firstClear, stars, tier, openedTier, cultivation: save?.cultivation ?? 0, herb, isAssisted, tamMaBest, usedPearl,
       // Trận vừa thắng là trận làm châu thức tỉnh.
       pearlAwakened: !hadPearl && this.hasPearl,
     };

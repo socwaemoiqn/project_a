@@ -5,6 +5,7 @@
  */
 import type { Strings } from '../data/locale';
 import { formatNumber } from './formatNumber';
+import { CrystalIcon } from './CrystalIcon';
 import type { EventBus, RunSummary } from '../engine/core/EventBus';
 import { GearLoot } from './GearLoot';
 import { ChallengeNotice } from './ChallengeNotice';
@@ -25,7 +26,7 @@ export function SummaryRewards({ bus, strings, summary, isVictory, dropsHerb }: 
         <h2>{strings.loot}</h2>
         {/* Ô Linh Thạch, linh dược và trang bị chung một hàng, tự xuống dòng. */}
         <div className="loot-row">
-        {(earned > 0 || herb || firstClear > 0) && (
+        {(earned > 0 || herb || firstClear > 0 || summary.crystals.some((count) => count > 0)) && (
           <ul className="loot">
             {earned > 0 && (
               <li tabIndex={0}>
@@ -50,6 +51,13 @@ export function SummaryRewards({ bus, strings, summary, isVictory, dropsHerb }: 
                 <span className="hint" role="note">{strings.herbs.herbText}</span>
               </li>
             )}
+            {summary.crystals.map((count, index) => count > 0 && (
+              <li key={index} tabIndex={0}>
+                <CrystalIcon level={index + 1} />
+                <b>+{count}</b>
+                <span>{strings.craft.crystal.replace('{level}', String(index + 1))}</span>
+              </li>
+            ))}
           </ul>
         )}
         <GearLoot bus={bus} strings={strings} drops={summary.gear} autoFuse={summary.autoFuse} />

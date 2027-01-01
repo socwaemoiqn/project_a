@@ -2101,6 +2101,28 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Luật đột phá: phẩm đạt được bây giờ, giao dịch trừ linh dược và đan, dòng chỉ số của phẩm.',
     related: ['src/data/foundation.ts', 'src/engine/core/deal.ts', 'src/engine/sandbox/RunFlow.ts'],
   },
+  'src/data/enhance.ts': {
+    summary: 'Huyền Tinh và cường hóa: điểm mỗi cấp, điểm cần để lên cấp, phí, tỉ lệ, phần chỉ số mỗi cấp, đồ rơi và giá ở Thương Các.',
+    tweaks: ['Khó hay dễ đập: ENHANCE.need. Sức mạnh mỗi cấp: ENHANCE.bonus. Rơi nhiều hay ít: CRYSTAL_DROP.'],
+    related: ['src/engine/systems/Enhance.ts', 'src/components/CraftDialog.tsx'],
+  },
+  'src/engine/systems/Enhance.ts': {
+    summary: 'Luật đập, ghép viên, chuyển cấp, tách, mua và bốc Huyền Tinh rơi, đều là hàm thuần trả về giao dịch.',
+    related: ['src/data/enhance.ts'],
+  },
+  'src/data/crystalColors.ts': {
+    summary: 'Màu của mười cấp Huyền Tinh.',
+    tweaks: ['Đổi màu từng cấp: CRYSTAL_COLORS.'],
+    related: ['src/components/CrystalIcon.tsx'],
+  },
+  'src/components/CraftDialog.tsx': {
+    summary: 'Màn Chế tạo (phím H): cường hóa, chuyển, tách, ghép Huyền Tinh; luyện đan và pháp bảo còn khoá.',
+    related: ['src/components/VillageHUD.tsx', 'src/engine/systems/Enhance.ts'],
+  },
+  'src/components/CrystalIcon.tsx': {
+    summary: 'Hình một viên Huyền Tinh theo cấp và bậc.',
+    related: ['src/data/crystalColors.ts'],
+  },
   'src/data/herbs.ts': {
     summary: 'Linh dược bốn cấp và Trúc Cơ Đan: tỉ lệ boss rơi, số gốc để ghép, màu và giá đan.',
     tweaks: ['Tỉ lệ rơi, luật ghép, màu: HERBS. Giá đan: FOUNDATION_PILL_PRICE.'],

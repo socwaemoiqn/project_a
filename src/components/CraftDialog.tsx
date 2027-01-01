@@ -1,0 +1,297 @@
+/**
+ * @file Màn Chế tạo ở thôn và Phường thị (phím H), kín màn hình: Cường hoá, Chuyển cường hoá, Tách Huyền Tinh, Ghép Huyền Tinh;
+ * Luyện đan và Luyện pháp bảo còn khoá. `VillageHUD` mở (cả từ nút Cường hoá ở Túi đồ), khung ở `GoodsScreen`.
+ * Gửi `cmd:gear-enhance`, `cmd:gear-transfer`, `cmd:gear-extract`, `cmd:crystal-fuse`; luật ở src/engine/systems/Enhance.ts.
+ */
+import { useEffect, useState } from 'react';
+import { CRYSTAL_FUSE, CRYSTAL_LEVELS, CRYSTAL_REALMS, ENHANCE, ENHANCE_MAX, crystalPoints, enhanceScale, noCrystals } from '../data/enhance';
+import { emptyGearBag, lineValue, type GearBag, type GearItem } from '../data/gear';
+import type { Strings } from '../data/locale';
+import type { EventBus } from '../engine/core/EventBus';
+import type { SaveData } from '../engine/core/SaveStore';
+import { extractFee, extractYield, quoteEnhance, transferFee, transferLevel } from '../engine/systems/Enhance';
+import { equippedItems } from '../engine/systems/Gear';
+import { CrystalIcon } from './CrystalIcon';
+import { formatNumber } from './formatNumber';
+import { GearIcon, gearRank } from './GearIcon';
+import { formatGearValue, GearStat } from './GearStat';
+import { GoodsScreen, GoodsSlot } from './GoodsScreen';
+import { gradeProps } from './gradeProps';
+import { StoneIcon } from './TitleAssets';
+import { Tabs } from './Tabs';
+
+const TABS = ['enhance', 'transfer', 'extract', 'fuse', 'alchemy', 'relic'] as const;
+type CraftTab = (typeof TABS)[number];
+
+interface CraftDialogProps {
+  bus: EventBus;
+  strings: Strings;
+  /** Ô lưu đang dùng, null là ô trống. */
+  save: SaveData | null;
+  /** Món chọn sẵn khi mở từ Túi đồ. */
+  initialItem?: number;
+  onClose: () => void;
+}
+
+export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftDialogProps) {
+  const text = strings.craft;
+  const [tab, setTab] = useState<CraftTab>('enhance');
+  const [picked, setPicked] = useState(initialItem);
+  const [target, setTarget] = useState<number>();
+  const [bet, setBet] = useState(noCrystals);
+  const [result, setResult] = useState<{ turn: number; isSuccess: boolean }>();
+  const [isAsking, setAsking] = useState(false);
+  const [crystal, setCrystal] = useState({ realm: 2, level: 1 });
+  useEffect(() => {
+    let turn = 0;
+    return bus.on('enhance:result', ({ isSuccess }) => {
+      setResult({ turn: ++turn, isSuccess });
+      setBet(noCrystals());
+    });
+  }, [bus]);
+
+  const bag: GearBag = save?.gear ?? emptyGearBag();
+  const owned = save?.crystals ?? noCrystals();
+  const stones = save?.stones ?? 0;
+  const worn = equippedItems(bag);
+  const all = [...worn, ...bag.items.filter((item) => !worn.includes(item)).sort((a, b) => b.level - a.level || gearRank(b.grade) - gearRank(a.grade))];
+  // Tách và chuyển chỉ bày món đã có cấp.
+  const listed = tab === 'enhance' ? all : all.filter((item) => item.level > 0);
+  const item = listed.find((each) => each.uid === picked) ?? listed[0];
+  const targets = item && tab === 'transfer' ? all.filter((each) => transferLevel(item, each) > 0) : [];
+  const into = targets.find((each) => each.uid === target) ?? targets[0];
+
+  const choose = (uid: number): void => {
+    setPicked(uid);
+    setBet(noCrystals());
+    setResult(undefined);
+    setAsking(false);
+  };
+  const changeTab = (next: CraftTab): void => {
+    setTab(next);
+    setBet(noCrystals());
+    setResult(undefined);
+    setAsking(false);
+  };
+  const nameOf = (each: GearItem): string => `${strings.gear.names[each.id]}${each.level > 0 ? ` +${each.level}` : ''}`;
+  const slot = (each: GearItem, active: number | undefined, onPick: () => void) => (
+    <GoodsSlot key={each.uid} label={nameOf(each)} icon={<GearIcon id={each.id} grade={each.grade} level={each.level} />} rank={gearRank(each.grade)} isActive={each.uid === active} onPick={onPick}>
+      {worn.includes(each) && <i className="gear-mark" aria-hidden="true">✓</i>}
+    </GoodsSlot>
+  );
+
+  const quote = item && tab === 'enhance' ? quoteEnhance(item, bet) : null;
+  /** Bỏ thêm hoặc bớt viên trong lò; giữ Shift thì mỗi lần mười viên. Đủ 100% rồi thì không nhận thêm. */
+  const put = (realm: number, level: number, amount: number): void => {
+    if (!item || !quote) return;
+    let left = Math.abs(amount);
+    const next = bet.map((row) => [...row]);
+    let points = quote.points;
+    while (left-- > 0) {
+      if (amount > 0) {
+        if (next[realm - 1][level - 1] >= owned[realm - 1][level - 1] || points >= quote.need) break;
+        next[realm - 1][level - 1]++;
+        points += crystalPoints(level);
+      } else if (next[realm - 1][level - 1] > 0) next[realm - 1][level - 1]--;
+    }
+    setBet(next);
+    setResult(undefined);
+  };
+  const realms = CRYSTAL_REALMS.filter((realm) => !item || realm >= item.realm);
+  const inFurnace = realms.flatMap((realm) => bet[realm - 1].map((count, index) => ({ realm, level: index + 1, count }))).filter(({ count }) => count > 0);
+  const hasCrystal = owned.some((row) => row.some((count) => count > 0));
+
+  const stats = (each: GearItem, from: number, to: number) => (
+    <dl className="craft-stats">
+      {each.lines.map((line) => (
+        <div key={line[0]}>
+          <dt><GearStat strings={strings} stat={line[0]} /></dt>
+          <dd>{formatGearValue(line[0], lineValue(line) * enhanceScale(from), strings)}</dd>
+          <dd data-next>{formatGearValue(line[0], lineValue(line) * enhanceScale(to), strings)}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+  const hero = (each: GearItem, to?: number) => (
+    <div className="goods-graded" {...gradeProps(gearRank(each.grade))}>
+      <div className="goods-hero"><GearIcon id={each.id} grade={each.grade} level={each.level} /></div>
+      <h2>{strings.gear.names[each.id]}</h2>
+      <p className="craft-level"><b>+{each.level}</b>{to !== undefined && <> → <b data-next>+{to}</b></>} · {text.realms[each.realm === 1 ? 1 : 2]}</p>
+    </div>
+  );
+  const fill = (key: string, values: Record<string, string | number>): string =>
+    Object.entries(values).reduce((out, [name, value]) => out.replace(`{${name}}`, typeof value === 'number' ? formatNumber(value, strings) : value), key);
+
+  /** Phí ghi thành một dòng riêng để nút chính chỉ còn tên việc. */
+  const price = (fee: number) => <p className="goods-price" data-short={stones < fee || undefined}><StoneIcon />{fill(text.fee, { fee })}</p>;
+
+  let detail = null;
+  let action = null;
+  if (tab === 'alchemy' || tab === 'relic') {
+    detail = <p>{text.soon}</p>;
+  } else if (tab === 'fuse') {
+    const count = owned[crystal.realm - 1][crystal.level - 1];
+    const canFuse = crystal.level < CRYSTAL_LEVELS && count >= CRYSTAL_FUSE;
+    const fuse = (times: number): void => { for (let i = 0; i < times; i++) bus.emit('cmd:crystal-fuse', crystal); };
+    detail = (
+      <>
+        <div className="craft-recipe">
+          <CrystalIcon level={crystal.level} realm={crystal.realm} />
+          {crystal.level < CRYSTAL_LEVELS && <><span>×{CRYSTAL_FUSE} →</span><CrystalIcon level={crystal.level + 1} realm={crystal.realm} /></>}
+        </div>
+        <h2>{fill(text.crystal, { level: crystal.level })}</h2>
+        <p>{fill(text.worth, { points: crystalPoints(crystal.level) })} · {text.realms[crystal.realm === 1 ? 1 : 2]}</p>
+        <p>{fill(text.owned, { count })}</p>
+        <p>{text.fuseNote}</p>
+      </>
+    );
+    action = crystal.level < CRYSTAL_LEVELS && (
+      <div className="gear-actions">
+        <button type="button" className="stage-enter gear-main" aria-disabled={!canFuse} onClick={() => canFuse && fuse(1)}>{fill(text.fuse, { count: CRYSTAL_FUSE })}</button>
+        <button type="button" aria-disabled={!canFuse} onClick={() => fuse(Math.floor(count / CRYSTAL_FUSE))}>{text.fuseAll}</button>
+      </div>
+    );
+  } else if (!item) {
+    detail = <p>{tab === 'enhance' ? strings.gear.empty : text.noneEnhanced}</p>;
+  } else if (tab === 'enhance') {
+    const canRun = quote !== null && quote.isEnough && stones >= quote.fee;
+    detail = (
+      <>
+        {hero(item, quote?.level)}
+        {result && <p key={result.turn} className="craft-result" data-success={result.isSuccess} role="status">{result.isSuccess ? text.success : text.fail}</p>}
+        {quote ? (
+          <>
+            {stats(item, item.level, quote.level)}
+            <div className="craft-rate" data-enough={quote.isEnough} role="meter" aria-label={text.rate} aria-valuenow={Math.floor(quote.rate * 100)} aria-valuemin={0} aria-valuemax={100}>
+              <i style={{ transform: `scaleX(${quote.rate})` }} />
+              <b>{text.rate} {Math.floor(quote.rate * 100)}%</b>
+            </div>
+            <p className="craft-small">
+              {fill(text.points, { points: quote.points, need: quote.need })}
+              {item.fails > 0 && ` · ${fill(text.bonus, { value: Math.round(item.fails * ENHANCE.failBonus * 100) })}`}
+            </p>
+            {price(quote.fee)}
+            <p className="craft-small">{text.rule}</p>
+          </>
+        ) : <p>{fill(text.maxed, { level: ENHANCE_MAX })}</p>}
+      </>
+    );
+    action = quote && (
+      <button type="button" className="stage-enter" aria-disabled={!canRun} onClick={() => canRun && bus.emit('cmd:gear-enhance', { uid: item.uid, bet })}>
+        {!quote.isEnough ? fill(text.needMore, { value: ENHANCE.minRate * 100 }) : text.enhance}
+      </button>
+    );
+  } else if (tab === 'transfer') {
+    const level = into ? transferLevel(item, into) : 0;
+    const canRun = into !== undefined && stones >= transferFee(level);
+    detail = (
+      <>
+        {hero(item)}
+        {into ? (
+          <>
+            <p className="craft-arrow" aria-hidden="true">↓</p>
+            {hero(into, level)}
+            {stats(into, into.level, level)}
+          </>
+        ) : <p>{text.noTarget}</p>}
+        {into && price(transferFee(level))}
+        <p className="craft-small">{text.transferNote}</p>
+      </>
+    );
+    action = into && (
+      <button type="button" className="stage-enter" aria-disabled={!canRun} onClick={() => canRun && bus.emit('cmd:gear-transfer', { from: item.uid, to: into.uid })}>
+        {text.transfer}
+      </button>
+    );
+  } else {
+    const fee = extractFee(item.level);
+    const back = extractYield(item);
+    const canRun = stones >= fee;
+    detail = (
+      <>
+        {hero(item, 0)}
+        <h3 className="gear-group">{text.extractGet}</h3>
+        <div className="craft-yield">
+          {back.map((count, index) => count > 0 && <span key={index}><CrystalIcon level={index + 1} realm={item.realm} />×{count}</span>)}
+        </div>
+        {price(fee)}
+        <p className="craft-small">{text.extractNote}</p>
+      </>
+    );
+    action = isAsking ? (
+      <div className="gear-actions gear-confirm" role="group">
+        <p>{fill(text.extractAsk, { name: nameOf(item), fee })}</p>
+        <button type="button" className="stage-enter gear-main" onClick={() => { setAsking(false); bus.emit('cmd:gear-extract', { uid: item.uid }); }}>{text.yes}</button>
+        <button type="button" onClick={() => setAsking(false)}>{text.no}</button>
+      </div>
+    ) : (
+      <button type="button" className="stage-enter" aria-disabled={!canRun} onClick={() => canRun && setAsking(true)}>{text.extract}</button>
+    );
+  }
+
+  return (
+    <GoodsScreen title={text.title} strings={strings} stones={stones} onClose={onClose} hint="H / Esc" closeKey="KeyH" detail={detail} action={action}>
+      <Tabs tabs={TABS.map((id) => ({ id, label: id === 'alchemy' || id === 'relic' ? `🔒 ${text.tabs[id]}` : text.tabs[id] }))} active={tab} label={text.title} panelId="craft-body" onChange={changeTab} />
+      <div id="craft-body" role="tabpanel" className="craft-body">
+        {(tab === 'enhance' || tab === 'transfer' || tab === 'extract') && (
+          <>
+            {listed.length > 0 ? <div className="goods-grid craft-items">{listed.map((each) => slot(each, item?.uid, () => choose(each.uid)))}</div>
+              : <p className="goods-note">{tab === 'enhance' ? strings.gear.empty : text.noneEnhanced}</p>}
+          </>
+        )}
+        {tab === 'transfer' && targets.length > 0 && (
+          <>
+            <h3 className="gear-group">{text.pickTarget}</h3>
+            <div className="goods-grid craft-items">{targets.map((each) => slot(each, into?.uid, () => setTarget(each.uid)))}</div>
+          </>
+        )}
+        {tab === 'enhance' && quote && (
+          <>
+            <h3 className="gear-group">{text.furnace}</h3>
+            <div className="craft-furnace">
+              {inFurnace.map(({ realm, level, count }) => (
+                <button key={`${realm}-${level}`} type="button" aria-label={fill(text.takeBack, { level })} onClick={(event) => put(realm, level, event.shiftKey ? -10 : -1)}>
+                  <CrystalIcon level={level} realm={realm} /><b>×{count}</b>
+                </button>
+              ))}
+              {inFurnace.length === 0 && <p>{text.furnaceEmpty}</p>}
+              {inFurnace.length > 0 && <button type="button" className="craft-clear" onClick={() => setBet(noCrystals())}>{text.clear}</button>}
+            </div>
+            {realms.map((realm) => (
+              <div key={realm} className="craft-rack">
+                <span>{text.realms[realm]}</span>
+                {Array.from({ length: CRYSTAL_LEVELS }, (_, index) => {
+                  const left = owned[realm - 1][index] - bet[realm - 1][index];
+                  return (
+                    <button key={index} type="button" data-empty={left === 0 || undefined} aria-disabled={left === 0} title={`${fill(text.crystal, { level: index + 1 })} · ${fill(text.worth, { points: crystalPoints(index + 1) })}`}
+                      aria-label={`${fill(text.crystal, { level: index + 1 })} × ${left}`} onClick={(event) => put(realm, index + 1, event.shiftKey ? 10 : 1)}>
+                      <CrystalIcon level={index + 1} realm={realm} /><b>{formatNumber(left, strings)}</b>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+            <p className="goods-note">{hasCrystal ? text.hint : text.noCrystal}</p>
+          </>
+        )}
+        {tab === 'fuse' && (
+          <>
+            {CRYSTAL_REALMS.map((realm) => (
+              <div key={realm} className="craft-rack">
+                <span>{text.realms[realm]}</span>
+                {owned[realm - 1].map((count, index) => (
+                  <button key={index} type="button" data-empty={count === 0 || undefined} aria-pressed={crystal.realm === realm && crystal.level === index + 1}
+                    aria-label={`${fill(text.crystal, { level: index + 1 })} × ${count}`} onClick={() => setCrystal({ realm, level: index + 1 })}>
+                    <CrystalIcon level={index + 1} realm={realm} /><b>{formatNumber(count, strings)}</b>
+                  </button>
+                ))}
+              </div>
+            ))}
+            <p className="goods-note">{text.realmRule}</p>
+          </>
+        )}
+        {(tab === 'alchemy' || tab === 'relic') && <p className="goods-note">🔒 {text.soon}</p>}
+      </div>
+    </GoodsScreen>
+  );
+}

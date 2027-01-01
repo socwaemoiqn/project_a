@@ -6,6 +6,7 @@
  */
 import type { BountyId } from '../../data/bounties';
 import type { BodyNodeId } from '../../data/bodyTree';
+import type { CrystalBag } from '../../data/enhance';
 import type { GearSlot } from '../../data/gear';
 import type { GearDrop } from '../systems/Gear';
 import type { AnomalyId } from '../../data/anomalies';
@@ -98,6 +99,8 @@ export type PearlState = 'none' | 'ready' | 'offered' | 'used';
 export interface RunSummary {
   /** Trang bị rơi trong ván, kể cả món không vừa túi. */
   gear: readonly GearDrop[];
+  /** Huyền Tinh nhặt được, số viên theo cấp. */
+  crystals: readonly number[];
   /** Túi đầy nên đã tự ghép lúc chốt ván. */
   autoFuse: { fused: readonly GearDrop[]; cost: number };
   seconds: number;
@@ -457,6 +460,14 @@ export interface EngineEvents {
   'gear:fused': { item: GearDrop };
   /** Túi đầy ở bảng tổng kết: bán `sell` để lấy `take`. */
   'cmd:gear-swap': { take: number; sell: number };
+  /** Đập cường hoá: `bet` là số Huyền Tinh bỏ vào lò theo bậc và cấp. Trả lời bằng `enhance:result`. */
+  'cmd:gear-enhance': { uid: number; bet: CrystalBag };
+  'enhance:result': { uid: number; isSuccess: boolean };
+  'cmd:gear-transfer': { from: number; to: number };
+  'cmd:gear-extract': { uid: number };
+  'cmd:crystal-fuse': { realm: number; level: number };
+  /** Mua Huyền Tinh ở Thương Các. */
+  'cmd:crystal-buy': { count: number };
   /** Đoạn thoại đã nghe hết hoặc bị bỏ qua. */
   'cmd:dialogue-end': Record<string, never>;
   /** Tải lại những file vừa hỏng. */

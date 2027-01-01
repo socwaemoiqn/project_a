@@ -140,8 +140,11 @@ export interface GearItem {
   grade: GearGrade;
   /** Cảnh giới của món: 1 là Ngưng Khí. */
   realm: number;
-  /** Cấp cường hoá, luôn 0 cho tới Phase 13. */
+  /** Cấp cường hoá, 0 tới `ENHANCE_MAX` (enhance.ts). */
   level: number;
+  /** Điểm Huyền Tinh đã tiêu thành công vào món, để tách lấy lại; và số lần đập thất bại liên tiếp của cấp đang đập. */
+  spent: number;
+  fails: number;
   /** Điểm giá: số Linh Thạch nhận khi bán. */
   price: number;
   /** Dòng đầu là dòng cố định của ô (phẩm của món), sau đó là các dòng random từ Phàm lên. */

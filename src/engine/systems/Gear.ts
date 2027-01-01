@@ -6,6 +6,7 @@ import {
   canWear, GEAR_AUTO_GRADES, GEAR_BAG_SIZE, GEAR_DROP, GEAR_FUSE, GEAR_REALM, gearCap, linePointsOf, slotStats, SET_REALM, GEAR_SETS, GEAR_GRADES, GEAR_IDS, GEAR_PRICE, GEAR_SLOTS, SET_BONUS, lineValue, setOf, slotOf,
   type GearBag, type GearGrade, type GearId, type GearItem, type GearLine, type GearSetId, type GearSlot, type SetTiers,
 } from '../../data/gear';
+import { enhanceScale } from '../../data/enhance';
 import type { ActiveModifier, StatId } from '../../data/stats';
 import type { StageTier } from '../../data/tiers';
 import type { Deal } from '../core/deal';
@@ -49,7 +50,7 @@ export function createGear(id: GearId, grade: GearGrade, random: () => number, r
     lines.push(roll(stat, of));
   }
   const price = Math.round(GEAR_PRICE[grade] * GEAR_REALM[realm].price * (0.85 + 0.15 * (total / lines.length)));
-  return { id, set: setOf(id), grade, realm, level: 0, price, lines, locked: false };
+  return { id, set: setOf(id), grade, realm, level: 0, spent: 0, fails: 0, price, lines, locked: false };
 }
 
 /**
@@ -97,7 +98,7 @@ export function gearTotals(bag: GearBag): Map<StatId, { points: number; value: n
   for (const item of equippedItems(bag)) {
     for (const line of item.lines) {
       const total = totals.get(line[0]) ?? { points: 0, value: 0 };
-      totals.set(line[0], { points: total.points + line[1], value: total.value + lineValue(line) });
+      totals.set(line[0], { points: total.points + line[1], value: total.value + lineValue(line) * enhanceScale(item.level) });
     }
   }
   return totals;
@@ -156,12 +157,12 @@ export function lockDeal(uid: number): Deal {
   };
 }
 
-/** Bán một món trong túi. Món đang mặc hoặc đã khoá thì không bán được. */
+/** Bán một món trong túi. Món đang mặc, đã khoá hoặc đã cường hoá (phải tách Huyền Tinh trước) thì không bán được. */
 export function sellDeal(bag: GearBag, uid: number): Deal {
   const price = bag.items.find((item) => item.uid === uid)?.price ?? 0;
   return {
     gain: { stones: price },
-    check: ({ gear }) => !isEquipped(gear, uid) && gear.items.some((item) => item.uid === uid && !item.locked && item.price === price),
+    check: ({ gear }) => !isEquipped(gear, uid) && gear.items.some((item) => item.uid === uid && !item.locked && item.level === 0 && item.price === price),
     apply: (draft) => {
       draft.gear = { ...draft.gear, items: draft.gear.items.filter((item) => item.uid !== uid) };
     },
@@ -188,9 +189,9 @@ export function swapDeal(bag: GearBag, take: number, sell: number): Deal {
  */
 export function fuseMaterials(bag: GearBag, uid: number): number[] {
   const base = bag.items.find((item) => item.uid === uid);
-  if (!base || base.locked || isEquipped(bag, uid) || GEAR_FUSE.cost[base.grade] === undefined) return [];
+  if (!base || base.level > 0 || base.locked || isEquipped(bag, uid) || GEAR_FUSE.cost[base.grade] === undefined) return [];
   const others = bag.items
-    .filter((item) => item.uid !== uid && !item.locked && !isEquipped(bag, item.uid) && item.grade === base.grade && item.realm === base.realm && slotOf(item.id) === slotOf(base.id))
+    .filter((item) => item.uid !== uid && item.level === 0 && !item.locked && !isEquipped(bag, item.uid) && item.grade === base.grade && item.realm === base.realm && slotOf(item.id) === slotOf(base.id))
     .sort((a, b) => Number(b.set === base.set) - Number(a.set === base.set) || a.price - b.price);
   return [uid, ...others.slice(0, GEAR_FUSE.count - 1).map((item) => item.uid)];
 }
@@ -201,7 +202,7 @@ export function gearFuseDeal(bag: GearBag, uids: readonly number[], random: () =
   const [first] = used;
   const cost = first && GEAR_FUSE.cost[first.grade];
   const isValid = used.length === GEAR_FUSE.count && cost !== undefined
-    && used.every((item) => !item.locked && !isEquipped(bag, item.uid) && item.grade === first.grade && item.realm === first.realm && slotOf(item.id) === slotOf(first.id));
+    && used.every((item) => item.level === 0 && !item.locked && !isEquipped(bag, item.uid) && item.grade === first.grade && item.realm === first.realm && slotOf(item.id) === slotOf(first.id));
   if (!isValid) return { check: () => false };
   const set = used[Math.floor(random() * used.length)].set;
   const made = createGear(`${set}_${slotOf(first.id)}`, GEAR_GRADES[GEAR_GRADES.indexOf(first.grade) + 1], random, first.realm);
@@ -241,7 +242,7 @@ export function autoFuseUids(bag: GearBag, stones: number): number[] | null {
 
 /** Bán những món Phàm, Linh còn đang chờ; món Địa, Thiên ở lại chờ chỗ. */
 export function flushDeal(bag: GearBag): Deal {
-  const sold = new Set(bag.overflow.filter((item) => GEAR_AUTO_GRADES.includes(item.grade)).map((item) => item.uid));
+  const sold = new Set(bag.overflow.filter((item) => item.level === 0 && GEAR_AUTO_GRADES.includes(item.grade)).map((item) => item.uid));
   return {
     gain: { stones: bag.overflow.reduce((total, item) => total + (sold.has(item.uid) ? item.price : 0), 0) },
     check: ({ gear }) => [...sold].every((uid) => gear.overflow.some((item) => item.uid === uid)),

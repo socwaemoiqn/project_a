@@ -4,6 +4,15 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.202.0 - 2027-01-01 11:30 - Huyền Tinh và cường hóa trang bị
+
+- [Tính năng] Màn Chế tạo mới (phím H ở thôn và Phường thị, hoặc nút Cường hóa trong Túi đồ). Cường hóa đồ tới +10: bỏ Huyền Tinh vào lò để tăng tỉ lệ thành công. Thất bại giữ nguyên cấp, hoàn 70% Linh Thạch và Huyền Tinh, lần sau thêm 5%.
+- [Tính năng] Huyền Tinh mười cấp, ghép 3 viên thành 1 viên cấp kế. Rơi ở các ải Chương 2 từ quái con, tinh anh và boss; Thương Các bán thêm cho người đã Trúc Cơ.
+- [Tính năng] Chuyển cường hóa sang món cùng ô (lên bậc cao hơn thì còn một nửa cấp) và tách lấy lại 70% Huyền Tinh đã tiêu.
+- [Cân bằng] Mỗi cấp cường hóa cộng 4% (+1 tới +4), 6% (+5 tới +7), 10% (+8 tới +10) chỉ số của món, tổng 64% ở +10. Trần chỉ số giữ nguyên. Số liệu chưa đo bằng máy cân bằng.
+- [Giao diện] Món đã cường hóa hiện số cấp trên icon, phải tách Huyền Tinh trước khi bán hoặc ghép.
+- [Save] Ô lưu có thêm Huyền Tinh; món cũ bắt đầu từ +0.
+
 ## 0.201.2 - 2027-01-01 01:59 - Đường bay sét Tử
 
 - [Giao diện] Mỗi tia sét "Tử" quấn quanh người vài vòng, lượn khắp sân rồi mới lao vào quái; tia đã phóng bay nốt cả khi Cực Cảnh hết.

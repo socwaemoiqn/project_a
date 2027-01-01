@@ -115,6 +115,16 @@ export interface Strings {
     title: string; text: string; current: string; required: string; requiredValue: string; need: string; ready: string;
     notYet: string; start: string; running: string; skip: string; pickSpecials: string;
   };
+  /** Màn Chế tạo và Huyền Tinh. `{fee}` là Linh Thạch, `{level}` là cấp. */
+  craft: {
+    title: string; tabs: Record<'enhance' | 'transfer' | 'extract' | 'fuse' | 'alchemy' | 'relic', string>; soon: string; crystals: string;
+    crystal: string; worth: string; owned: string; realms: Record<1 | 2, string>; realmRule: string;
+    furnace: string; furnaceEmpty: string; takeBack: string; clear: string; hint: string; noCrystal: string;
+    rate: string; points: string; bonus: string; rule: string; needMore: string; enhance: string; success: string; fail: string; maxed: string;
+    noneEnhanced: string; pickTarget: string; noTarget: string; transfer: string; transferNote: string;
+    extract: string; extractGet: string; extractNote: string; extractAsk: string; yes: string; no: string;
+    fuse: string; fuseAll: string; fuseNote: string; locked: string; shopText: string; buyTen: string; fee: string;
+  };
   /** Trang bị: tên ô, phẩm, bộ, tên riêng của từng món và chữ của Túi đồ. */
   gear: {
     origin: string; slots: Record<GearSlot, string>; grades: Record<GearGrade, string>; sets: Record<GearSetId, string>; names: Record<GearId, string>;
@@ -765,6 +775,15 @@ const vi: Strings = {
   characterInfo: 'Nhân vật',
   stones: 'Linh Thạch',
   stonesTotal: 'Đang có',
+  craft: {
+    title: 'Chế tạo', tabs: { enhance: 'Cường hóa', transfer: 'Chuyển', extract: 'Tách', fuse: 'Ghép tinh', alchemy: 'Luyện đan', relic: 'Pháp bảo' }, soon: 'Sắp mở ở đợt sau.', crystals: 'Huyền Tinh',
+    crystal: 'Huyền Tinh cấp {level}', worth: '{points} điểm', owned: 'Đang có {count} viên', realms: { 1: 'Ngưng Khí', 2: 'Trúc Cơ' }, realmRule: 'Viên bậc nào chỉ dùng cho đồ bậc đó trở xuống. Viên Ngưng Khí có được khi tách đồ Ngưng Khí.',
+    furnace: 'Lò luyện', furnaceEmpty: 'Bấm một viên bên dưới để bỏ vào lò.', takeBack: 'Lấy lại Huyền Tinh cấp {level}', clear: 'Lấy hết ra', hint: 'Bấm để bỏ một viên, giữ Shift thì mười viên. Bấm viên trong lò để lấy lại.', noCrystal: 'Chưa có Huyền Tinh. Quái ở các ải Chương 2 làm rơi Huyền Tinh.',
+    rate: 'Thành công', points: '{points} / {need} điểm', bonus: 'cộng {value}% do thất bại', rule: 'Thất bại giữ nguyên cấp, hoàn 70% Linh Thạch và Huyền Tinh, lần sau thêm 5%.', needMore: 'Cần ít nhất {value}%', enhance: 'Cường hóa', success: 'Thành công!', fail: 'Thất bại. Đã hoàn lại 70%.', maxed: 'Đã đạt cấp cao nhất +{level}.',
+    noneEnhanced: 'Chưa có món nào được cường hóa.', pickTarget: 'Chuyển sang món', noTarget: 'Không có món nhận: cần cùng ô, đang +0 và không thấp bậc hơn.', transfer: 'Chuyển cường hóa', transferNote: 'Cùng bậc giữ nguyên cấp, lên một bậc còn một nửa. Không thất bại, không mất Huyền Tinh.',
+    extract: 'Tách Huyền Tinh', extractGet: 'Nhận lại', extractNote: 'Hoàn 70% Huyền Tinh đã tiêu cho món này, cùng bậc với món. Món về +0.', extractAsk: 'Tách {name}? Tốn {fee} Linh Thạch, món về +0.', yes: 'Tách', no: 'Thôi',
+    fuse: 'Ghép {count} thành 1', fuseAll: 'Ghép hết', fuseNote: 'Ghép viên cùng cấp, cùng bậc thành một viên cấp kế. Không tốn phí.', locked: 'Tách Huyền Tinh trước khi bán hoặc ghép.', shopText: 'Huyền Tinh Trúc Cơ cấp thấp, dùng để cường hóa hoặc ghép lên cấp. Chỉ bán cho người đã Trúc Cơ.', buyTen: 'Mua 10 viên', fee: 'Phí {fee} Linh Thạch',
+  },
   gear: {
     origin: 'Trang bị',
     slots: { sword: 'Pháp kiếm', bracer: 'Hộ uyển', crown: 'Đạo quan', robe: 'Đạo bào', boots: 'Đạo hài', pendant: 'Ngọc bội' },
@@ -1575,6 +1594,15 @@ const en: Strings = {
   characterInfo: 'Character',
   stones: 'Spirit Stones',
   stonesTotal: 'Total',
+  craft: {
+    title: 'Crafting', tabs: { enhance: 'Enhance', transfer: 'Transfer', extract: 'Extract', fuse: 'Fuse crystals', alchemy: 'Alchemy', relic: 'Relics' }, soon: 'Coming in a later update.', crystals: 'Dark Crystals',
+    crystal: 'Dark Crystal level {level}', worth: '{points} points', owned: 'You have {count}', realms: { 1: 'Qi Condensation', 2: 'Foundation' }, realmRule: 'A crystal only works on gear of its realm or lower. Qi Condensation crystals come from extracting Qi Condensation gear.',
+    furnace: 'Furnace', furnaceEmpty: 'Click a crystal below to add it.', takeBack: 'Take back a level {level} crystal', clear: 'Empty', hint: 'Click adds one crystal, Shift adds ten. Click one in the furnace to take it back.', noCrystal: 'No crystals yet. Chapter 2 monsters drop them.',
+    rate: 'Success', points: '{points} / {need} points', bonus: '+{value}% from failures', rule: 'Failure keeps the level, refunds 70% of stones and crystals, and adds 5% next time.', needMore: 'Needs at least {value}%', enhance: 'Enhance', success: 'Success!', fail: 'Failed. 70% refunded.', maxed: 'Already at the top level, +{level}.',
+    noneEnhanced: 'No enhanced gear yet.', pickTarget: 'Move to', noTarget: 'No valid target: same slot, at +0, not a lower realm.', transfer: 'Transfer', transferNote: 'Same realm keeps the level, one realm up halves it. Never fails, loses no crystals.',
+    extract: 'Extract crystals', extractGet: 'You get back', extractNote: 'Returns 70% of the crystals spent on this item, in its realm. The item goes back to +0.', extractAsk: 'Extract {name}? Costs {fee} Spirit Stones, the item goes back to +0.', yes: 'Extract', no: 'Cancel',
+    fuse: 'Fuse {count} into 1', fuseAll: 'Fuse all', fuseNote: 'Fuses crystals of the same level and realm into the next level. Free.', locked: 'Extract the crystals before selling or fusing.', shopText: 'Low-level Foundation crystals for enhancing or fusing. Sold only after Foundation.', buyTen: 'Buy 10', fee: 'Fee: {fee} Spirit Stones',
+  },
   gear: {
     origin: 'Equipment',
     slots: { sword: 'Sword', bracer: 'Bracer', crown: 'Crown', robe: 'Robe', boots: 'Boots', pendant: 'Pendant' },

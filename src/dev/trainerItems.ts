@@ -7,6 +7,7 @@ import { FOUNDATION_TRAINING, foundationPhase } from '../data/foundation';
 import { CHALLENGE_IDS } from '../data/challenges';
 import { CULTIVATION, CULTIVATION_PHASES } from '../data/cultivation';
 import { TAM_MA_GRADES } from '../data/tamMa';
+import { noCrystals } from '../data/enhance';
 import { FOUNDATION_PILL_PRICE, HERB_GRADES } from '../data/herbs';
 import { LOCALES } from '../data/locale';
 import { emptyGearBag, GEAR_GRADES, GEAR_IDS, SET_REALM, setOf, type GearGrade } from '../data/gear';
@@ -66,6 +67,11 @@ const winTiers = (isHard: boolean): Deal => ({
   },
 });
 
+/** Thêm Huyền Tinh: mỗi cấp `count` viên ở bậc này. */
+const giveCrystals = (realm: number, count: number): Deal => ({
+  apply: (draft) => { draft.crystals = draft.crystals.map((row, at) => (at === realm - 1 ? row.map((have) => have + count) : row)); },
+});
+
 /** Thêm mỗi món một cái ở phẩm này, vào túi. */
 const giveGear = (grade: GearGrade, realm = 1): Deal => ({
   apply: (draft) => lootDeal(GEAR_IDS.filter((id) => SET_REALM[setOf(id)] === realm).map((id) => createGear(id, grade, Math.random)), draft.gear.pity).apply!(draft),
@@ -111,6 +117,16 @@ export const TRAINER_ITEMS: readonly TrainerItem[] = [
       ...GEAR_GRADES.map((grade) => ({ label: `+12 ${strings.gear.grades[grade]}`, deal: giveGear(grade) })),
       ...GEAR_GRADES.map((grade) => ({ label: `+12 Trúc Cơ ${strings.gear.grades[grade]}`, deal: giveGear(grade, 2) })),
       { label: 'Xoá hết', deal: { apply: (draft) => { draft.gear = emptyGearBag(); } } },
+    ],
+  },
+  {
+    id: 'crystals', group: 'wealth', label: strings.craft.crystals,
+    describe: (save) => `${save?.crystals.flat().reduce((total, count) => total + count, 0) ?? 0} viên`,
+    buttons: [
+      { label: '+10 mỗi cấp', deal: giveCrystals(2, 10) },
+      { label: '+10 Ngưng Khí', deal: giveCrystals(1, 10) },
+      { label: '+100 mỗi cấp', deal: giveCrystals(2, 100) },
+      { label: 'Về 0', deal: { apply: (draft) => { draft.crystals = noCrystals(); } } },
     ],
   },
   {

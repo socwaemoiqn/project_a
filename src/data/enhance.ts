@@ -1,0 +1,65 @@
+/**
+ * @file Số liệu Huyền Tinh và cường hoá trang bị (Chương 2 đợt 2): điểm của mỗi cấp Huyền Tinh, điểm cần để lên cấp, phí, tỉ lệ,
+ * phần chỉ số mỗi cấp cộng thêm, và số Huyền Tinh rơi trong trận. Luật ở src/engine/systems/Enhance.ts; chữ ở `craft` trong locale.ts.
+ * File này không import giá trị nào để script kiểm tra đọc thẳng được.
+ */
+
+/** Số cấp Huyền Tinh, và cấp cường hoá cao nhất. */
+export const CRYSTAL_LEVELS = 10;
+export const ENHANCE_MAX = 10;
+
+/** Bậc cảnh giới của Huyền Tinh, cùng số với bậc món đồ: 1 Ngưng Khí, 2 Trúc Cơ. Viên bậc nào dùng cho đồ bậc đó trở xuống. */
+export const CRYSTAL_REALMS = [1, 2] as const;
+export type CrystalRealm = (typeof CRYSTAL_REALMS)[number];
+
+/** Số viên theo `[bậc - 1][cấp - 1]`. */
+export type CrystalBag = readonly (readonly number[])[];
+export const noCrystals = (): number[][] => CRYSTAL_REALMS.map(() => Array.from({ length: CRYSTAL_LEVELS }, () => 0));
+
+/** Ghép chừng này viên cùng cấp, cùng bậc ra một viên cấp kế; điểm của viên cấp kế cũng gấp chừng đó. */
+export const CRYSTAL_FUSE = 3;
+export const crystalPoints = (level: number): number => CRYSTAL_FUSE ** (level - 1);
+
+export const ENHANCE = {
+  /** Điểm cần để lên +1 tới +10 với đồ Trúc Cơ; `realmNeed` nhân vào cho bậc khác. */
+  need: [2, 6, 18, 54, 162, 486, 1458, 3600, 9000, 22000],
+  realmNeed: { 1: 1 / 3, 2: 1, 3: 3, 4: 9 } as Readonly<Record<number, number>>,
+  /** Phải bỏ đủ chừng này phần điểm cần mới đập được (không tính phần cộng do thất bại). */
+  minRate: 0.25,
+  /** Mỗi lần thất bại cộng thêm cho lần sau của món đó. */
+  failBonus: 0.05,
+  /** Thất bại thì hoàn phần này của Linh Thạch và Huyền Tinh; tách thì hoàn phần này của Huyền Tinh đã tiêu. */
+  refund: 0.7,
+  /** Linh Thạch: phí đập, tách, chuyển đều nhân với số cấp. */
+  fee: 100,
+  extractFee: 100,
+  transferFee: 200,
+  /** Phần chỉ số mỗi cấp cộng thêm vào mọi dòng của món. */
+  bonus: [0.04, 0.04, 0.04, 0.04, 0.06, 0.06, 0.06, 0.1, 0.1, 0.1],
+} as const;
+
+/** Hệ số nhân chỉ số của món ở cấp cường hoá này. */
+export const enhanceScale = (level: number): number => 1 + ENHANCE.bonus.slice(0, level).reduce((total, add) => total + add, 0);
+
+/** Điểm cần để lên từ `level - 1` tới `level` với món bậc `realm`. */
+export const needOf = (level: number, realm: number): number => Math.max(1, Math.round(ENHANCE.need[level - 1] * (ENHANCE.realmNeed[realm] ?? 1)));
+
+/** Tổng điểm đã "nằm" trong một món ở cấp này, nếu mỗi cấp đều bỏ đủ 100%. */
+export const totalNeed = (level: number, realm: number): number =>
+  Array.from({ length: level }, (_, index) => needOf(index + 1, realm)).reduce((total, points) => total + points, 0);
+
+/** Thương Các bán một ít Huyền Tinh Trúc Cơ cấp thấp, chỉ khi đã Trúc Cơ; giá đắt để đồ rơi vẫn là nguồn chính. */
+export const CRYSTAL_SHOP = { level: 1, pricePerPoint: 500 } as const;
+
+export const CRYSTAL_DROP = {
+  /** Bậc của Huyền Tinh rơi trong trận (Chương 2). */
+  realm: 2,
+  /** Quái con: khả năng rơi một viên, và cấp thấp nhất, cao nhất. */
+  minion: { chance: 0.03, count: [1, 1], level: [1, 2] },
+  champion: { count: [3, 5], level: [2, 4] },
+  /** Boss và tinh anh cuối. Ải khó nhất rơi cấp cao hơn một bậc (`hardStage`). */
+  boss: { count: [5, 8], level: [3, 5] },
+  hardStage: { difficulty: 5, bonus: 1 },
+  /** Số viên cộng thêm của boss theo bậc của ải. */
+  tierCount: { normal: 0, hard: 2, perilous: 4 },
+} as const;
