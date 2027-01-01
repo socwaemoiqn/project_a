@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.221.1 - 2027-01-01 19:49 - Icon Yêu Hạch
+
+- [Giao diện] Yêu Hạch có icon vẽ chính thức.
+
 ## 0.221.0 - 2027-01-01 19:47 - Người ở Phường thị và Sổ ký ức
 
 - [Tính năng] Phường thị có chưởng quầy, người giao việc và lão thuyết thư. Lại gần thì họ chào theo tiến độ của bạn, bấm F mở cửa hàng, bảng treo thưởng hoặc sổ ký ức. Còn thưởng chưa lĩnh thì người giao việc có dấu vàng.
