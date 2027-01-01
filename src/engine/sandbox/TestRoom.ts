@@ -81,6 +81,8 @@ export interface TestSetup extends TestRules {
   skills: Readonly<Partial<Record<SkillId, number>>>;
   loadout: SpecialLoadout;
   groups: readonly TestGroup[];
+  /** Tinh anh thả trong `groups` là tinh anh cuối (`Enemy.makeFinale`). */
+  isFinale?: true;
   /** Skin mặc trong tình huống này; bỏ trống là skin trong ô lưu. */
   preset?: PresetId;
 }
@@ -264,7 +266,10 @@ export class TestRoom {
       if (!enemy) return;
       const reach = RING.from + Math.sqrt(i) * RING.step;
       const { x, z } = this.point.set(position.x + Math.cos(i * RING.turn) * reach, 0, position.z + Math.sin(i * RING.turn) * reach);
-      if (isChampion(id)) enemy.spawnChampion(id, x, z, difficulty.scaleFor('champion'));
+      if (isChampion(id)) {
+        enemy.spawnChampion(id, x, z, difficulty.scaleFor('champion'));
+        if (this.setup?.isFinale) enemy.makeFinale();
+      }
       else enemy.spawn(id, x, z, difficulty.scaleFor(ENEMIES[id].rank), difficulty.definitionOf(id));
       arena.resolveCircle(enemy.position, enemy.radius);
       enemy.isInside = true;

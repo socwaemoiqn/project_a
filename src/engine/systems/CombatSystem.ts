@@ -1,11 +1,12 @@
 /**
  * @file Sát thương hai chiều giữa người chơi và bầy quái: tìm mục tiêu, gây sát thương, đẩy lùi, đỡ đòn, đổi giai đoạn.
- * Khắc chế và miễn nhiễm giữa các hệ chỉ tính ở `hurt` (elements.ts), đòn mang hệ thì để lại hiệu ứng bất lợi (afflictions.ts) và có thể gây phản ứng (`ElementReactions`). Mọi kỹ năng, chiêu và đạn đều đi qua `hurt`, `blast`, `pierce` hoặc `hitPlayer`. Ghi công vào `DamageLedger`, phát sự kiện qua `RunEvents`. Con có `contactDamage` bằng 0 thì chạm vào không mất máu.
+ * Khắc chế và miễn nhiễm giữa các hệ chỉ tính ở `hurt` (elements.ts), đòn mang hệ thì để lại hiệu ứng bất lợi (afflictions.ts) và có thể gây phản ứng (`ElementReactions`). Mọi kỹ năng, chiêu và đạn đều đi qua `hurt`, `blast`, `pierce` hoặc `hitPlayer`. Ghi công vào `DamageLedger`, phát sự kiện qua `RunEvents`. Con có `contactDamage` bằng 0 thì chạm vào không mất máu. Tinh anh cuối kháng chí mạng và né gốc theo `FINALE_BOOST` (champions.ts).
  */
 import type { StatId } from '../../data/stats';
 import type * as THREE from 'three';
 import { AFFLICTIONS, ELEMENT_WORD_GAP, MAX_DAMAGE_TAKEN, WITHOUT_AFFLICTION, type ElementWord } from '../../data/afflictions';
 import { ANIMATION_TIMING } from '../../data/characterConfig';
+import { FINALE_BOOST } from '../../data/champions';
 import { SKINS } from '../../data/skins';
 import { WEAK_DAMAGE, type StageDefinition } from '../../data/stages';
 import { COUNTER_DAMAGE, counterOf, ELEMENT_OF, isImmuneTo, type Counter, type DamageElement } from '../../data/elements';
@@ -402,7 +403,9 @@ export class CombatSystem implements GameSystem {
     let isCrit = false;
     if (isScaled && !hit.isLingering) {
       const { critChance, critDamage, finalAmp } = this.context.stats;
-      isCrit = critChance > 0 && Math.random() < critChance;
+      // Tinh anh cuối kháng chí mạng.
+      const chance = critChance - (enemy.isFinale ? FINALE_BOOST.critResist : 0);
+      isCrit = chance > 0 && Math.random() < chance;
       // Nội tại skin cộng cho đòn đúng hệ. Đòn đốt, độc lấy theo đòn gốc nên tự được cộng.
       const bySkin = element ? SKINS[this.context.player.preset.id].elementDamage[element] ?? 0 : 0;
       damage *= (isCrit ? critDamage : 1) * (1 + finalAmp) * (1 + bySkin);
@@ -497,11 +500,12 @@ export class CombatSystem implements GameSystem {
   }
 
   /**
-   * Quái của ải có né thì tung một lần. Né được thì cùng nguồn đó trượt luôn con này thêm `DODGE_WINDOW` giây, để đạn
+   * Quái của ải có né, và tinh anh cuối (né gốc), thì tung một lần. Né được thì cùng nguồn đó trượt luôn con này thêm `DODGE_WINDOW` giây, để đạn
    * xuyên và đòn quét chạm ở mọi frame không tung lại cho tới khi trúng.
    */
   private isDodged(enemy: Enemy, source: DamageSource): boolean {
-    const chance = (this.context.stage().dodge ?? 0) - this.context.stats.accuracy;
+    const own = enemy.isFinale ? FINALE_BOOST.dodge : 0;
+    const chance = (this.context.stage().dodge ?? 0) + own - this.context.stats.accuracy;
     if (chance <= 0) return false;
     const last = this.dodges.get(enemy);
     if (last && last.source === source && this.clock < last.until) return true;
