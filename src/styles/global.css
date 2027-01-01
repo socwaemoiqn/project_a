@@ -5935,15 +5935,259 @@ dialog.dialog[data-full] {
 }
 
 /* Bảng chỉ số: chỉ số bên trái, những gì đang có bên phải. */
+/* Bảng Tab: ba trang cùng một chiều cao nên đổi trang bảng không nhảy. */
+.dialog[data-wide]:has(.stats-body) {
+  width: min(1180px, 100vw - 24px);
+}
+
+.stats-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: min(780px, 100vh - 190px);
+  text-align: left;
+}
+
+.stats-panel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.stats-panel:not([data-page='stats']) {
+  overflow: hidden;
+}
+
+.stats-split {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 18px;
+  height: 100%;
+}
+
+.stats-picks,
+.stats-detail {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.stats-picks {
+  padding: 3px 8px 3px 3px;
+}
+
+.stats-section h2 small {
+  margin-left: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.stats-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(188px, 1fr));
+  gap: 6px;
+  padding-top: 2px;
+}
+
+/* Ô nằm ngang (hình trái, chữ phải) để cả trận vừa một màn hình. */
+.stats-tile {
+  --card: var(--accent);
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  column-gap: 8px;
+  min-height: 46px;
+  padding: 4px 8px;
+  color: var(--text);
+  text-align: left;
+  background: var(--pill);
+  border: 1px solid var(--gilt-soft);
+  border-radius: 10px;
+}
+
+.stats-tile > :first-child {
+  grid-row: span 2;
+}
+
+.stats-tile > strong:last-child {
+  grid-row: span 2;
+}
+
+button.stats-tile {
+  cursor: var(--cursor-pointer);
+}
+
+button.stats-tile:hover {
+  border-color: var(--gilt);
+}
+
+/* Ô đang xem: viền vàng, giữ nền sẫm để dòng nhỏ vẫn đọc được. */
+.dialog .stats-tile[aria-pressed='true'] {
+  color: var(--text);
+  background: rgb(240 199 99 / 16%);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.stats-tile[data-kind='ultimate'] { --card: #ff8fd8; }
+.stats-tile[data-kind='pact'] { --card: #ff5a48; }
+.stats-tile[data-kind='boon'] { --card: var(--jade); }
+
+.stats-tile svg {
+  width: 30px;
+  height: 30px;
+  color: var(--card);
+  fill: var(--icon, var(--card));
+}
+
+.stats-tile svg.art-icon {
+  width: 34px;
+  height: 34px;
+}
+
+.stats-tile strong {
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.stats-tile small {
+  font-size: 11.5px;
+  line-height: 1.25;
+  color: var(--muted);
+}
+
+.stats-tile[data-locked] > * {
+  opacity: 0.55;
+}
+
+.stats-tile[data-empty] {
+  display: flex;
+  justify-content: center;
+  color: var(--muted);
+  background: none;
+  border-style: dashed;
+}
+
+.stats-five {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin-top: 8px;
+}
+
+.stats-five .stats-tile {
+  width: 230px;
+}
+
+.stats-five p {
+  flex: 1;
+  margin: 0;
+}
+
+.stats-five .five-seal-icon {
+  fill: none;
+}
+
+/* Tên trận đã có ở ô bên cạnh, dãy hệ không lặp lại. */
+.stats-five p > .five-seal-icon,
+.stats-five p > span:first-of-type {
+  display: none;
+}
+
+.stats-picks .stats-section + .stats-section,
+.stats-picks .stats-five + .stats-section {
+  margin-top: 8px;
+}
+
+.stats-picks .gear-sets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 6px 16px;
+}
+
+.stats-picks .gear-sets p {
+  margin: 4px 0 0;
+}
+
+.stats-elements {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-elements li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--gilt-soft);
+}
+
+.stats-elements li[data-missing] {
+  opacity: 0.55;
+}
+
+.stats-levels {
+  width: 100%;
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  border-collapse: collapse;
+}
+
+.stats-levels :is(th, td) {
+  padding: 3px 4px;
+  border-bottom: 1px solid var(--gilt-soft);
+}
+
+.stats-levels thead th {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.stats-levels tr[data-now] {
+  font-weight: 700;
+  color: var(--accent);
+  background: rgb(240 199 99 / 14%);
+}
+
+.stats-levels tr[data-next] {
+  color: #7dffb0;
+}
+
+.stats-levels tr[data-ultimate] th {
+  color: #ff8fd8;
+}
+
+.stats-ready {
+  color: #ff8fd8;
+}
+
 .stats-columns {
   display: grid;
-  grid-template-columns: 5fr 6fr;
-  gap: 12px 32px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 24px;
+}
+
+.stats-columns .stats-section + .stats-section {
+  margin-top: 0;
 }
 
 @media (max-width: 768px) {
+  .stats-body {
+    height: auto;
+  }
+
+  .stats-split,
   .stats-columns {
     grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  .stats-panel:not([data-page='stats']) {
+    overflow: visible;
   }
 }
 
@@ -6049,11 +6293,11 @@ dialog.dialog[data-full] {
   margin-top: 8px;
 }
 
-:is(.stats-columns, .skill-info) [data-tone='gain'] b {
+:is(.stats-columns, .stats-detail, .skill-info) [data-tone='gain'] b {
   color: #7dffb0;
 }
 
-:is(.stats-columns, .skill-info) [data-tone='loss'] b {
+:is(.stats-columns, .stats-detail, .skill-info) [data-tone='loss'] b {
   color: #ff8a78;
 }
 
