@@ -8,12 +8,13 @@ import type { ActiveModifier } from '../../data/stats';
 import type { Deal } from '../core/deal';
 import type { SaveData } from '../core/SaveStore';
 
-/** Luật riêng của người chơi do thân thể. `isDecoy` là nút lớn của Vương Thể. */
+/** Luật riêng của người chơi do thân thể. `isDecoy` là nút lớn của Vương Thể, `isWave` là nút lớn của Thần Thể. */
 export interface BodyPerks extends Record<BodyPerkId, number> {
   isDecoy: boolean;
+  isWave: boolean;
 }
 
-export const NO_BODY_PERKS: Readonly<BodyPerks> = { dashCost: 0, dashCooldown: 0, guardDrain: 0, parryRefund: 0, knockback: 0, isDecoy: false };
+export const NO_BODY_PERKS: Readonly<BodyPerks> = { dashCost: 0, dashCooldown: 0, guardDrain: 0, parryRefund: 0, knockback: 0, decoyCooldown: 0, decoyDamage: 0, decoyRadius: 0, isDecoy: false, isWave: false };
 
 type BodySave = Pick<SaveData, 'bodyNodes' | 'bodyStages' | 'foundation' | 'milestones'>;
 
@@ -31,7 +32,7 @@ export function fitBodyNodes(nodes: readonly BodyNodeId[]): BodyNodeId[] {
   const open = new Set<string>();
   for (const id of BODY_NODE_IDS) {
     const { requires } = BODY_NODES[id];
-    if (nodes.includes(id) && (!requires || open.has(requires))) open.add(id);
+    if (nodes.includes(id) && (!requires || open.has(requires)) && hasBodyTier([...open] as BodyNodeId[], id)) open.add(id);
   }
   return BODY_NODE_IDS.filter((id) => open.has(id));
 }
@@ -42,11 +43,15 @@ export const affordBodyNodes = (save: BodySave): BodyNodeId[] => (bodySpent(save
 
 export const isBodyNodeReady = (save: BodySave, id: BodyNodeId): boolean => {
   const { requires, cost, needsFoundation } = BODY_NODES[id];
-  return !save.bodyNodes.includes(id) && (!needsFoundation || save.foundation !== null) && (!requires || save.bodyNodes.includes(requires as BodyNodeId))
+  return !save.bodyNodes.includes(id) && hasBodyTier(save.bodyNodes, id) && (!needsFoundation || save.foundation !== null) && (!requires || save.bodyNodes.includes(requires as BodyNodeId))
     && bodyPoints(save) - bodySpent(save.bodyNodes) >= cost;
 };
 
 export const isVuongBody = (nodes: readonly BodyNodeId[]): boolean => bodySpent(nodes) >= BODY_TIERS.vuong.at;
+export const isThanBody = (nodes: readonly BodyNodeId[]): boolean => bodySpent(nodes) >= BODY_TIERS.than.at;
+
+/** Cấp của huyệt này đã mở chưa: Thần Thể cần đầy Vương Thể. */
+export const hasBodyTier = (nodes: readonly BodyNodeId[], id: BodyNodeId): boolean => BODY_NODES[id].tier === 'vuong' || isVuongBody(nodes);
 
 export function bodyModifiers(nodes: readonly BodyNodeId[]): ActiveModifier[] {
   const modifiers: ActiveModifier[] = nodes.flatMap((id) => {
@@ -58,7 +63,7 @@ export function bodyModifiers(nodes: readonly BodyNodeId[]): ActiveModifier[] {
 }
 
 export function bodyPerks(nodes: readonly BodyNodeId[]): BodyPerks {
-  const perks = { ...NO_BODY_PERKS, isDecoy: isVuongBody(nodes) };
+  const perks = { ...NO_BODY_PERKS, isDecoy: isVuongBody(nodes), isWave: isThanBody(nodes) };
   for (const id of nodes) {
     const { effect } = BODY_NODES[id];
     if (effect.kind === 'perk') perks[effect.perk] += effect.value;

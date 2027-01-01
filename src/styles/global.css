@@ -10076,6 +10076,15 @@ li.battle-slot:not([data-skill]) {
 [data-body-stat='guardDrain'] { --stat: #2fd3bd; }
 [data-body-stat='parryRefund'] { --stat: #ff8ccf; }
 [data-body-stat='knockback'] { --stat: #d8b98a; }
+[data-body-stat='decoyCooldown'] { --stat: #7fd8ff; }
+[data-body-stat='decoyDamage'] { --stat: #ffb35c; }
+[data-body-stat='decoyRadius'] { --stat: #c3e36b; }
+/* Thần Thể: mạch và huyệt đổi sang màu ngọc lam của cấp (#6fd3ff). */
+.body-figure[data-tier='than'][data-full] .body-image { filter: brightness(0.68) saturate(1.05) drop-shadow(0 0 10px rgb(111 211 255 / 70%)); }
+.body-figure[data-tier='than'] .body-vein[data-on] :is(.glow, .twig) { stroke: #6fd3ff; }
+.body-figure[data-tier='than'] .body-vein[data-on] .core { stroke: #a5e4ff; }
+.body-figure[data-tier='than'] .body-node[data-on] .ring, .body-figure[data-tier='than'] .body-node :is(.frame, .outer) { stroke: #6fd3ff; }
+.body-figure[data-tier='than'] .body-node[data-on] .halo { fill: #6fd3ff; }
 .body-effect .gear-stat { display: flex; }
 .body-total-empty { color: var(--muted); font-size: 13px; }
 .body-badge { display: flex; flex: none; align-items: center; justify-content: center; gap: 8px; padding: 10px; color: #a9e6cf; background: #0c2a26cc; border: 1px solid #2f6655; border-radius: 6px; cursor: var(--cursor-default); }
@@ -11227,3 +11236,26 @@ body:has(.wanted-bar) .encounter { top: 110px; }
 .memory-lines { list-style: none; margin: 0; padding: 0 6px 0 0; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
 .memory-lines b { display: block; font-size: 0.8em; color: #f0c763; }
 @media (prefers-reduced-motion: reduce) { .village-greeting { animation: none; } }
+
+/* Nền tab Thần Thể (ThanSky trong BodyTreePanel): dữ hơn Vương Thể. Nằm dưới cây và dưới hàng tab, không bắt chuột. */
+.than-sky { position: absolute; inset: 0 var(--panel) 0 0; z-index: 0; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse at 58% 48%, rgb(36 110 176 / 70%), transparent 58%), linear-gradient(#030a1cf5, #071a36ee 55%, #020611fa); animation: than-in 0.5s ease-out; }
+.than-avatar { position: absolute; left: 58%; top: -6%; height: 175%; transform: translateX(-50%); opacity: 0.2; filter: brightness(1.5) sepia(1) hue-rotate(165deg) saturate(4) drop-shadow(0 0 22px #6fd3ff); -webkit-mask-image: linear-gradient(#000 45%, transparent 80%); mask-image: linear-gradient(#000 45%, transparent 80%); animation: than-breathe 5s ease-in-out infinite; will-change: translate; }
+.than-array { position: absolute; left: 58%; top: 46%; width: min(96vh, 72vw); aspect-ratio: 1; translate: -50% -50%; fill: none; stroke: #6fd3ff; stroke-width: 2; opacity: 0.4; filter: drop-shadow(0 0 7px #6fd3ff); animation: than-spin 60s linear infinite; will-change: rotate; }
+.than-array path { stroke-width: 5; }
+.than-bolt { position: absolute; top: 14%; width: 7%; height: 66%; fill: none; stroke: #eaf8ff; stroke-width: 2.5; stroke-linejoin: bevel; opacity: 0; filter: drop-shadow(0 0 8px #6fd3ff) drop-shadow(0 0 18px #2f7dff); animation: than-flash 3.4s steps(1) infinite; }
+.than-bolt path { vector-effect: non-scaling-stroke; }
+.than-bolt[data-side='0'] { left: 27%; }
+.than-bolt[data-side='1'] { right: 4%; animation-delay: 1.7s; }
+.than-sky i { position: absolute; bottom: -12%; left: calc(24% + var(--i) * 4.2%); width: 2px; height: calc(40px + mod(var(--i) * 37, 70) * 1px); background: linear-gradient(transparent, #a5e4ff, transparent); opacity: 0; animation: than-rise calc(2.2s + mod(var(--i) * 7, 5) * 0.35s) linear calc(var(--i) * -0.43s) infinite; }
+.than-sky[data-full] { background: radial-gradient(ellipse at 58% 46%, rgb(86 185 255 / 85%), transparent 62%), linear-gradient(#06122cf0, #0b2a55e8 55%, #030a18fa); }
+.than-sky[data-full] .than-avatar { opacity: 0.46; }
+.than-sky[data-full] .than-array { opacity: 0.75; animation-duration: 28s; }
+.than-sky[data-full] .than-bolt { animation-duration: 2.2s; }
+@keyframes than-in { from { opacity: 0; } }
+@keyframes than-breathe { 0%, 100% { translate: 0 0; } 50% { translate: 0 -12px; } }
+@keyframes than-spin { to { rotate: 360deg; } }
+@keyframes than-flash { 0%, 100% { opacity: 0; } 6% { opacity: 1; } 9% { opacity: 0.15; } 12% { opacity: 0.9; } 18% { opacity: 0; } }
+@keyframes than-rise { 0% { translate: 0 0; opacity: 0; } 25% { opacity: 0.85; } 100% { translate: 0 -75vh; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .than-sky, .than-sky * { animation: none !important; } }
+/* Khung phóng vào thân mình cắt ảnh ở đỉnh và đáy, nên cho hai mép tan vào nền. */
+.body-figure[data-tier='than'] { -webkit-mask-image: linear-gradient(transparent, #000 7%, #000 92%, transparent); mask-image: linear-gradient(transparent, #000 7%, #000 92%, transparent); }

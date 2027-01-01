@@ -36,6 +36,7 @@ import { fillRecord } from '../core/records';
 import { RunEvents } from '../core/RunEvents';
 import { SaveStore } from '../core/SaveStore';
 import { openSave, SAVE_EXTENSION, sealSave } from '../core/saveFile';
+import { BodyPlate } from '../entities/BodyPlate';
 import { RealmPlate } from '../entities/RealmPlate';
 import { FOUNDATION, foundationPhase } from '../../data/foundation';
 import { LOCALES } from '../../data/locale';
@@ -279,6 +280,7 @@ export class SandboxEngine {
   private readonly weaponTip = new THREE.Vector3();
   private readonly labelPoint = new THREE.Vector3();
   private readonly realmPlate = new RealmPlate();
+  private readonly bodyPlate = new BodyPlate();
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -599,7 +601,7 @@ export class SandboxEngine {
       conduct: (x, z, radius) => this.hazards.conduct(x, z, radius),
       isFiveElements: () => this.fiveElements.isActive,
     });
-    this.bodySystem = new BodySystem({ player, spawner: this.spawner, combat: this.combat, vfx, stats, playSound: (name) => audio.play(name), shake });
+    this.bodySystem = new BodySystem({ player, sheet: this.statSheet, enemies: this.enemies, spawner: this.spawner, combat: this.combat, vfx, stats, playSound: (name) => audio.play(name), shake });
     this.actions = new PlayerActions({
       isFiveElements: () => this.fiveElements.isActive,
       skinSkills: this.skinSkills,
@@ -728,9 +730,9 @@ export class SandboxEngine {
     this.testRoom = import.meta.env.DEV
       ? new TestRoom({
         applyGearSets: (tiers) => this.applyGearSets(tiers),
-        applyVuongBody: () => {
-          this.player.body = { ...NO_BODY_PERKS, isDecoy: true };
-          this.player.rig.setBodyAura(true);
+        applyBodyKeystones: (isWave) => {
+          this.player.body = { ...NO_BODY_PERKS, isDecoy: true, isWave };
+          this.player.rig.setBodyAura(isWave ? 'than' : 'vuong');
         },
         bus, events, player, enemies, arena, difficulty, upgrades,
         boons: this.boons,
@@ -988,6 +990,7 @@ export class SandboxEngine {
     }
     this.subscriptions.forEach((unsubscribe) => unsubscribe());
     this.realmPlate.dispose();
+    this.bodyPlate.dispose();
     this.resizeObserver.disconnect();
     this.abort.abort();
     this.events.dispose();
@@ -1050,6 +1053,12 @@ export class SandboxEngine {
     const { rig, position } = this.player;
     this.realmPlate.mesh.visible = this.run.phase !== 'MENU' && this.intro.focus === null && rig.root.visible;
     this.realmPlate.update(isFrozen ? 0 : cameraDt, position, rig.root.scale.y, rig.billboard.quaternion, this.view.camera);
+    // Danh hiệu Thể Tu theo luật thân thể đang dùng, nên Phòng thử cũng hiện.
+    const { isWave, isDecoy } = this.player.body;
+    const tier = isWave ? 'than' : isDecoy ? 'vuong' : null;
+    this.bodyPlate.set(tier, tier ? LOCALES[this.settings.lang].body.tiers[tier].name : '');
+    this.bodyPlate.mesh.visible = this.bodyPlate.isWorn && this.realmPlate.mesh.visible;
+    this.bodyPlate.update(isFrozen ? 0 : cameraDt, position, rig.root.scale.y, rig.billboard.quaternion, this.view.camera);
     if (!isFrozen) this.mist.update(cameraDt);
     this.sinceRender += realDt;
     if (this.needsRender(isFrozen)) {
@@ -1369,7 +1378,7 @@ export class SandboxEngine {
 
     this.scene.add(
       this.arena.group, this.environment.group, this.hazards.group, this.village.group, this.barrier.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
-      this.fiveElements.object, this.skinSkills.object, this.skills.object, this.sword.group, this.sword.aimLane.mesh, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.foeRain.group, this.spells.group, this.mimicArts.group, this.bullets.mesh, this.moveEffects.group, this.venomPools.mesh, this.bossSwords.group, this.boneWhip.group, this.soulRite.group, this.shroud.group, this.soulChains.mesh, this.devourArt.group, this.soulBanner.group, this.elderArt.group, this.trenches.group, this.pickups.group, this.boonAttacks.group, this.cloneArts.group, this.bodySystem.group, this.items.group, this.chests.mesh, this.encounters.group, this.numbers.mesh, this.serpent.group, this.mist.mesh, this.realmPlate.mesh,
+      this.fiveElements.object, this.skinSkills.object, this.skills.object, this.sword.group, this.sword.aimLane.mesh, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.foeRain.group, this.spells.group, this.mimicArts.group, this.bullets.mesh, this.moveEffects.group, this.venomPools.mesh, this.bossSwords.group, this.boneWhip.group, this.soulRite.group, this.shroud.group, this.soulChains.mesh, this.devourArt.group, this.soulBanner.group, this.elderArt.group, this.trenches.group, this.pickups.group, this.boonAttacks.group, this.cloneArts.group, this.bodySystem.group, this.items.group, this.chests.mesh, this.encounters.group, this.numbers.mesh, this.serpent.group, this.mist.mesh, this.realmPlate.mesh, this.bodyPlate.mesh,
     );
     this.updateCamera(1);
   }

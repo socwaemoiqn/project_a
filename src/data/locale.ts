@@ -3,7 +3,7 @@
  * Các component trong src/components/ đọc chữ từ đây. Thêm chữ mới thì khai báo trong `Strings` rồi viết đủ cả hai ngôn ngữ. Bảng phím ở `controlList`, bảng nút tay cầm ở `padList`.
  */
 import type { MaterialId, PillId } from './alchemy';
-import type { BodyNodeId, BodyPerkId, BodyTierId } from './bodyTree';
+import type { BodyNodeId, BodyPerkId, BodyStatId, BodyTierId } from './bodyTree';
 import type { GearGrade, GearId, GearSetId, GearSlot } from './gear';
 import type { HerbGrade } from './herbs';
 import type { BoonId, BoonTier } from './boons';
@@ -578,6 +578,7 @@ export interface Strings {
     crit: string;
     notUnlocked: string;
     needFoundation: string;
+    needVuong: string;
     refundTitle: string;
     refundText: string;
     noPoints: string;
@@ -605,7 +606,7 @@ export interface Strings {
     auraToggle: string;
     tiers: Record<BodyTierId, { name: string; realm: string; grand: string; grandDesc: string }>;
     nodes: Record<BodyNodeId, string>;
-    effects: Record<'maxHp' | 'spirit' | BodyPerkId, string>;
+    effects: Record<BodyStatId | BodyPerkId, string>;
   };
   infoToggle: string;
   newUpgrade: string;
@@ -736,6 +737,7 @@ export interface Strings {
   environment: string;
   gearBurst: string;
   phan_than: string;
+  chan_song: string;
   /** Trang Cẩm Nang, chữ ở wikiText.ts. */
   wiki: WikiStrings;
 }
@@ -1442,24 +1444,27 @@ const vi: Strings = {
   },
   tipsToggle: 'Hiện mẹo chơi trong trận',
   body: {
-    tab: 'Thể Tu', realmTab: 'Cảnh giới', crit: 'Tỉ lệ chí mạng +{value}%', notUnlocked: 'Chưa mở khóa', needFoundation: 'Cần Trúc Cơ trước', refundTitle: 'Huyệt đã được hoàn lại', refundText: 'Giá huyệt Thể Tu đã đổi (đầy Vương Thể cần 32 điểm, Bách Hội cần Trúc Cơ). Các huyệt đã khai được gỡ, điểm còn nguyên để bạn chọn lại.', noPoints: 'Thiếu điểm', complete: 'Hoàn tất', total: 'Tổng {at} điểm', totalHint: 'Số điểm tính cộng dồn từ Vương Thể', totalTitle: 'Tổng hiệu quả Thể Tu', totalEmpty: 'Chưa khai mở huyệt nào.', skill: 'Kỹ năng: {name}', lockedPaths: { arts: { name: 'Thần Thông', note: 'Lối tu chiêu thức. Mở ở chương sau.' }, heart: { name: 'Đạo Tâm', note: 'Lối tu tâm tính và cơ duyên. Mở ở chương sau.' } }, title: 'Thể Tu', left: 'Điểm còn', spent: 'Đã dùng', reset: 'Tẩy điểm', resetConfirm: 'Bấm lần nữa để gỡ hết',
+    tab: 'Thể Tu', realmTab: 'Cảnh giới', crit: 'Tỉ lệ chí mạng +{value}%', notUnlocked: 'Chưa mở khóa', needFoundation: 'Cần Trúc Cơ trước', needVuong: 'Cần đầy Vương Thể trước', refundTitle: 'Huyệt đã được hoàn lại', refundText: 'Giá huyệt Thể Tu đã đổi (đầy Vương Thể cần 32 điểm, Bách Hội cần Trúc Cơ). Các huyệt đã khai được gỡ, điểm còn nguyên để bạn chọn lại.', noPoints: 'Thiếu điểm', complete: 'Hoàn tất', total: 'Tổng {at} điểm', totalHint: 'Số điểm tính cộng dồn từ Vương Thể', totalTitle: 'Tổng hiệu quả Thể Tu', totalEmpty: 'Chưa khai mở huyệt nào.', skill: 'Kỹ năng: {name}', lockedPaths: { arts: { name: 'Thần Thông', note: 'Lối tu chiêu thức. Mở ở chương sau.' }, heart: { name: 'Đạo Tâm', note: 'Lối tu tâm tính và cơ duyên. Mở ở chương sau.' } }, title: 'Thể Tu', left: 'Điểm còn', spent: 'Đã dùng', reset: 'Tẩy điểm', resetConfirm: 'Bấm lần nữa để gỡ hết',
     open: 'Khai mở · {cost} điểm', opened: 'Đã khai mở', needPrevious: 'Cần thông {node} trước', needPoints: 'Còn thiếu {count} điểm',
     cost: 'Giá: {cost} điểm', pointUnit: 'điểm', locked: 'Mở ở chương sau', grandAt: 'Nút lớn · đủ {at} điểm',
-    sources: 'Điểm đến từ Trúc Cơ, thắng lần đầu các ải lớn và thử thách. Tẩy điểm miễn phí.',
-    auraToggle: 'Hào quang Vương Thể',
+    sources: 'Điểm đến từ Trúc Cơ, thắng lần đầu các ải lớn Chương 1, mọi ải Chương 2 và thử thách. Tẩy điểm miễn phí.',
+    auraToggle: 'Hào quang Thể Tu',
     tiers: {
       vuong: { name: 'Vương Thể', realm: 'Khai thông toàn thân', grand: 'Phân thân dụ địch', grandDesc: 'Lướt để lại phân thân ở chỗ vừa đứng. Quái thường đuổi theo nó rồi nó nổ. Hồi 8 giây.' },
-      than: { name: 'Thần Thể', realm: 'Nhâm mạch, thân mình', grand: 'Lướt chấn sóng', grandDesc: 'Mỗi lần lướt dội một vòng sóng đẩy lùi quái.' },
+      than: { name: 'Thần Thể', realm: 'Nhâm mạch, thân mình', grand: 'Lướt chấn sóng', grandDesc: 'Nâng cấp cú lướt (phím Shift): dội một vòng sóng hất lùi quái thường và gây sát thương nhỏ. Tinh anh, boss không bị đẩy. Dội sóng xong chạy nhanh hơn 15% trong 2 giây. Sóng hồi 3 giây.' },
       thanh: { name: 'Thánh Thể', realm: 'Thủ kinh, hai tay', grand: 'Hộ thể bất tử', grandDesc: 'Máu dưới 30% thì bất tử 2 giây, mỗi ván một lần.' },
       tien: { name: 'Tiên Thể', realm: 'Đốc mạch, thiên linh', grand: 'Pháp thân khổng lồ', grandDesc: 'Hiện pháp thân lớn cùng ra đòn.' },
     },
     nodes: {
       khi_hai: 'Khí Hải', hoan_khieu: 'Hoàn Khiêu', tuc_tam_ly: 'Túc Tam Lý', dung_tuyen: 'Dũng Tuyền', trung_quan: 'Trung Quản', dan_trung: 'Đản Trung',
       kien_tinh: 'Kiên Tỉnh', khuc_tri: 'Khúc Trì', lao_cung: 'Lao Cung', thien_dot: 'Thiên Đột', an_duong: 'Ấn Đường', bach_hoi: 'Bách Hội',
+      hoi_am: 'Hội Âm', quan_nguyen: 'Quan Nguyên', than_khuyet: 'Thần Khuyết', ha_quan: 'Hạ Quản', kien_ly: 'Kiến Lý', cu_khuyet: 'Cự Khuyết',
+      cuu_vi: 'Cưu Vĩ', ngoc_duong: 'Ngọc Đường', hoa_cai: 'Hoa Cái', liem_tuyen: 'Liêm Tuyền',
     },
     effects: {
       maxHp: 'Máu tối đa +{value}%', spirit: 'Hồi linh lực +{value}%', dashCost: 'Lướt né tốn ít linh lực hơn {value}%',
       dashCooldown: 'Lướt né hồi nhanh hơn {value}%', guardDrain: 'Trận hộ thân tốn ít linh lực hơn {value}%', parryRefund: 'Đỡ hoàn hảo trả lại {value} điểm linh lực', knockback: 'Bị đẩy lùi ít hơn {value}%',
+      finalReduce: 'Giảm sát thương nhận vào +{value}%', decoyCooldown: 'Phân thân hồi nhanh hơn {value} giây', decoyDamage: 'Phân thân nổ mạnh hơn {value}%', decoyRadius: 'Phân thân nổ rộng hơn {value}%',
     },
   },
   infoToggle: 'Hiện mô tả kỹ năng',
@@ -1640,6 +1645,7 @@ const vi: Strings = {
   environment: 'Môi trường',
   gearBurst: 'Kích hoạt bộ trang bị',
   phan_than: 'Phân thân Thể Tu',
+  chan_song: 'Lướt chấn sóng',
   wiki: WIKI_VI,
 };
 
@@ -2345,24 +2351,27 @@ const en: Strings = {
   },
   tipsToggle: 'Show tips during battle',
   body: {
-    tab: 'Body', realmTab: 'Realm', crit: 'Crit chance +{value}%', notUnlocked: 'Not unlocked', needFoundation: 'Reach Foundation first', refundTitle: 'Acupoints refunded', refundText: 'Body Cultivation costs have changed (the King Body needs 32 points and Baihui needs Foundation). Your opened acupoints were cleared; all points are yours to spend again.', noPoints: 'Not enough points', complete: 'Complete', total: '{at} points in total', totalHint: 'Points accumulate from King Body onwards', totalTitle: 'Body cultivation totals', totalEmpty: 'No meridian points opened yet.', skill: 'Skill: {name}', lockedPaths: { arts: { name: 'Divine Arts', note: 'The path of skills. Opens in a later chapter.' }, heart: { name: 'Dao Heart', note: 'The path of insight and fortune. Opens in a later chapter.' } }, title: 'Body cultivation', left: 'Points left', spent: 'Used', reset: 'Reset points', resetConfirm: 'Press again to remove all',
+    tab: 'Body', realmTab: 'Realm', crit: 'Crit chance +{value}%', notUnlocked: 'Not unlocked', needFoundation: 'Reach Foundation first', needVuong: 'Complete the King Body first', refundTitle: 'Acupoints refunded', refundText: 'Body Cultivation costs have changed (the King Body needs 32 points and Baihui needs Foundation). Your opened acupoints were cleared; all points are yours to spend again.', noPoints: 'Not enough points', complete: 'Complete', total: '{at} points in total', totalHint: 'Points accumulate from King Body onwards', totalTitle: 'Body cultivation totals', totalEmpty: 'No meridian points opened yet.', skill: 'Skill: {name}', lockedPaths: { arts: { name: 'Divine Arts', note: 'The path of skills. Opens in a later chapter.' }, heart: { name: 'Dao Heart', note: 'The path of insight and fortune. Opens in a later chapter.' } }, title: 'Body cultivation', left: 'Points left', spent: 'Used', reset: 'Reset points', resetConfirm: 'Press again to remove all',
     open: 'Open · {cost} points', opened: 'Opened', needPrevious: 'Open {node} first', needPoints: '{count} more points needed',
     cost: 'Cost: {cost} points', pointUnit: 'points', locked: 'Opens in a later chapter', grandAt: 'Keystone · {at} points',
-    sources: 'Points come from Foundation, first wins of major stages and challenges. Resetting is free.',
-    auraToggle: 'King Body aura',
+    sources: 'Points come from Foundation, first wins of major Chapter 1 stages and every Chapter 2 stage, and challenges. Resetting is free.',
+    auraToggle: 'Body cultivation aura',
     tiers: {
       vuong: { name: 'King Body', realm: 'Opening the whole body', grand: 'Luring double', grandDesc: 'Dashing leaves a double behind. Common enemies chase it, then it explodes. 8 s cooldown.' },
-      than: { name: 'God Body', realm: 'Conception vessel, torso', grand: 'Shockwave dash', grandDesc: 'Every dash sends out a wave that pushes enemies back.' },
+      than: { name: 'God Body', realm: 'Conception vessel, torso', grand: 'Shockwave dash', grandDesc: 'Upgrades your dash (Shift): a wave knocks common enemies back and deals light damage. Champions and bosses are not pushed. After a wave you move 15% faster for 2 s. The wave recharges in 3 s.' },
       thanh: { name: 'Saint Body', realm: 'Hand meridians, arms', grand: 'Undying guard', grandDesc: 'Below 30% HP you are invincible for 2 s, once per run.' },
       tien: { name: 'Immortal Body', realm: 'Governing vessel, crown', grand: 'Giant dharma body', grandDesc: 'A giant dharma body strikes beside you.' },
     },
     nodes: {
       khi_hai: 'Qihai', hoan_khieu: 'Huantiao', tuc_tam_ly: 'Zusanli', dung_tuyen: 'Yongquan', trung_quan: 'Zhongwan', dan_trung: 'Danzhong',
       kien_tinh: 'Jianjing', khuc_tri: 'Quchi', lao_cung: 'Laogong', thien_dot: 'Tiantu', an_duong: 'Yintang', bach_hoi: 'Baihui',
+      hoi_am: 'Huiyin', quan_nguyen: 'Guanyuan', than_khuyet: 'Shenque', ha_quan: 'Xiawan', kien_ly: 'Jianli', cu_khuyet: 'Juque',
+      cuu_vi: 'Jiuwei', ngoc_duong: 'Yutang', hoa_cai: 'Huagai', liem_tuyen: 'Lianquan',
     },
     effects: {
       maxHp: 'Max HP +{value}%', spirit: 'Spirit recovery +{value}%', dashCost: 'Dashing costs {value}% less spirit',
       dashCooldown: 'Dash recharges {value}% faster', guardDrain: 'Guarding costs {value}% less spirit', parryRefund: 'A perfect guard returns {value} spirit points', knockback: 'Knocked back {value}% less',
+      finalReduce: 'Damage reduction +{value}%', decoyCooldown: 'The double recharges {value} s faster', decoyDamage: 'The double bursts {value}% harder', decoyRadius: 'The double bursts {value}% wider',
     },
   },
   infoToggle: 'Show skill descriptions',
@@ -2543,6 +2552,7 @@ const en: Strings = {
   environment: 'Environment',
   gearBurst: 'Set effects',
   phan_than: 'Body double',
+  chan_song: 'Shockwave dash',
   wiki: WIKI_EN,
 };
 

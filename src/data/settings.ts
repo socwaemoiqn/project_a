@@ -33,7 +33,7 @@ export interface Settings {
   isTipsEnabled: boolean;
   /** Hiện khung mô tả khi rê chuột vào ô kỹ năng, và thẻ giới thiệu khi một chiêu vừa mở. */
   isInfoEnabled: boolean;
-  /** Hào quang khi đầy Vương Thể (cây Thể Tu). */
+  /** Hào quang của cây Thể Tu (Vương Thể, Thần Thể). */
   hasBodyAura: boolean;
   /** Cỡ của HUD trong trận trên máy có chuột, 1 là cỡ gốc. Màn hình hẹp thì bị giới hạn bởi `HUD_WIDTH`. */
   hudScale: number;

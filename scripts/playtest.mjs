@@ -294,6 +294,56 @@ test('thể tu: nhận điểm, khai mở theo thứ tự, đầy Vương Thể 
   assert.equal(await page.evaluate(() => engine.player.body.isDecoy), false);
 });
 
+test('thể tu: Thần Thể cần đầy Vương Thể, đủ 60 điểm thì lướt dội sóng đẩy quái thường, ải Chương 2 được bù điểm', async (page) => {
+  await page.evaluate(async () => {
+    const { CHALLENGE_IDS } = await import('/src/data/challenges.ts');
+    const { BODY_REWARDS } = await import('/src/data/bodyTree.ts');
+    engine.saves.transact(0, { apply: (draft) => { draft.foundation = 'pham'; draft.bodyStages = Object.keys(BODY_REWARDS.stages); draft.milestones = [...draft.milestones, ...CHALLENGE_IDS.map((id) => `challenge:${id}`)]; } });
+    engine.run.reopenSlot();
+    engine.run.enterVillage();
+    engine.run.emitSave();
+  });
+  const nodes = () => page.evaluate(() => engine.saves.loadSlot(0).bodyNodes.length);
+  const open = (node) => page.evaluate((node) => engine.bus.emit('cmd:body-open', { node }), node);
+  await open('hoi_am');
+  assert.equal(await nodes(), 0, 'chưa đầy Vương Thể thì chưa mở được Thần Thể');
+  const ids = await page.evaluate(async () => (await import('/src/data/bodyTree.ts')).BODY_NODE_IDS);
+  for (const node of ids) await open(node);
+  assert.equal(await nodes(), 22);
+  assert.deepEqual(await page.evaluate(() => [engine.player.body.isDecoy, engine.player.body.isWave, engine.player.body.decoyCooldown]), [true, true, 1]);
+  await startStage(page, 'rung_thon');
+  const start = await page.evaluate(() => {
+    engine.spawner.isHeld = true;
+    const at = engine.player.position;
+    const minion = engine.spawner.summon('yeu_lang', at.x + 1.5, at.z);
+    minion.isHeld = true;
+    window.waveFoe = minion;
+    return { x: minion.position.x, hp: minion.currentHp };
+  });
+  await page.waitForFunction(() => engine.combat.findTargets(window.waveFoe.position.x, window.waveFoe.position.z, 0.5, []) > 0); // Con vừa gọi ra chỉ vào lưới tìm mục tiêu sau một khung hình.
+  const speed = await page.evaluate(() => engine.statSheet.values.moveSpeed);
+  await page.keyboard.down('a');
+  await page.keyboard.press('Shift');
+  await page.waitForFunction((base) => engine.statSheet.values.moveSpeed >= base + 0.15 - 1e-6, speed);
+  await page.waitForFunction((x) => !window.waveFoe.isAlive || window.waveFoe.position.x > x + 0.8, start.x);
+  await page.keyboard.up('a');
+  assert.ok(await page.evaluate(() => engine.combat.ledger.report(60).some((entry) => entry.source === 'chan_song')), 'sóng phải được ghi công riêng');
+  await page.waitForFunction((base) => engine.statSheet.values.moveSpeed === base, speed, { timeout: 20000 });
+  // Bản lưu từ trước đợt này: đã thắng ải Chương 2 thì được bù điểm.
+  const claimed = await page.evaluate(() => {
+    engine.run.reopenSlot();
+    const key = 'tram-yeu.slot-1';
+    const stored = JSON.parse(localStorage.getItem(key));
+    stored.version -= 1;
+    stored.data.bodyStages = ['stage_1'];
+    stored.data.bodyNodes = [];
+    stored.data.milestones = ['stage:ha_son', 'stage:huyet_cuu'];
+    localStorage.setItem(key, JSON.stringify(stored));
+    return engine.saves.loadSlot(0).bodyStages;
+  });
+  assert.deepEqual([...claimed].sort(), ['ha_son', 'huyet_cuu', 'stage_1']);
+});
+
 test('trang bị: boss rơi một món và được giữ, túi đầy thì đổi hoặc tự bán, mặc cộng chỉ số, bán ra Linh Thạch, Khó bảo hiểm Địa', async (page) => {
   const bag = () => page.evaluate(() => engine.saves.loadSlot(0).gear);
   // Số món và phẩm boss rơi là ngẫu nhiên, ép về 1 món Phàm để đếm và ghép được.
@@ -5304,7 +5354,7 @@ test('ải ngắn: ô lưu cũ đã mở Hậu sơn hoặc Cổ Đàm thì vẫn
   assert.deepEqual(await stagesOf(3, ['stage:rung_thon']), ['rung_thon', 'duong_nui', 'stage_1']);
   assert.deepEqual(await stagesOf(3, ['stage:rung_thon', 'stage:stage_1']), ['rung_thon', 'duong_nui', 'stage_1', 'khe_linh_mach', 'co_dam']);
   await startStage(page, 'rung_thon'); // Ghi lại ô lưu ở phiên bản mới.
-  assert.equal((await saved(page, 'slot-1')).version, 11);
+  assert.equal((await saved(page, 'slot-1')).version, 12);
   assert.deepEqual(await stagesOf(4, ['stage:rung_thon']), ['rung_thon', 'duong_nui']);
   // Ô của bản ải ngắn đầu tiên: đã thắng Đường núi thì Lối vào hậu sơn vẫn mở.
   assert.deepEqual(await stagesOf(4, ['stage:rung_thon', 'stage:duong_nui']), ['rung_thon', 'duong_nui', 'khao_hach', 'loi_hau_son']);
