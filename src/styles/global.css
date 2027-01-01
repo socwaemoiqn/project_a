@@ -6644,6 +6644,7 @@ dialog.dialog[data-full] {
 
 .levelup-card ul {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   align-self: stretch;
   margin: auto 0 0;
@@ -6658,7 +6659,8 @@ dialog.dialog[data-full] {
   gap: 6px;
   padding: 3px 8px 4px;
   font-size: 13px;
-  white-space: nowrap;
+  align-items: center;
+  text-align: left;
   color: var(--muted);
   background: rgb(4 16 16 / 55%);
   border: 1px solid var(--line);
@@ -6666,7 +6668,12 @@ dialog.dialog[data-full] {
 }
 
 .levelup-card b {
+  flex: none;
   color: var(--text);
+}
+
+.levelup-card li b {
+  white-space: nowrap;
 }
 
 .levelup-card li[data-tone='gain'] b {

@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.225.2 - 2027-01-01 21:55 - Sửa chữ tràn thẻ lên cấp
+
+- [Sửa lỗi] Dòng chỉ số dài trên thẻ lên cấp (thẻ Nghịch Thiên Phệ Linh) xuống hàng trong thẻ, không còn tràn ra ngoài.
+
 ## 0.225.1 - 2027-01-01 21:29 - Ngưng Khí chạy nhanh hơn
 
 - [Cân bằng] Tốc độ chạy cơ bản lúc Ngưng Khí tăng từ 4,0 lên 4,2. Trúc Cơ vẫn chạy 4,5.
