@@ -171,7 +171,7 @@ function SummaryScreen({ bus, strings, lang, stage, isStory, isVictory, summary,
           <h1 id="summary-title">{isVictory ? strings.victory : strings.gameOver}</h1>
           {summary.tier !== 'normal' && <span className="tier-badge" data-tier={summary.tier}>{strings.tiers.badge.replace('{tier}', strings.tiers.names[summary.tier])}</span>}
           <p>{isVictory ? (bossId && ENEMIES[bossId].flees ? strings.fledText : strings.victoryText).replace('{name}', foeName) : strings.gameOverText}</p>
-          {isVictory && boss?.lines?.defeated && <blockquote className="boss-farewell">{boss.lines.defeated}</blockquote>}
+          {isVictory && boss?.lines?.defeated && <blockquote className="boss-farewell">{strings.stageBossLines[stage]?.defeated ?? boss.lines.defeated}</blockquote>}
           {summary.stars && (
             <div className="summary-stars">
               <StageStars count={summary.stars.earned} strings={strings} />

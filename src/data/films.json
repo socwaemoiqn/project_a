@@ -193,6 +193,156 @@
           ]
         }
       ]
+    },
+    "chuong2_mo": {
+      "scenes": [
+        {
+          "image": "chuong2_mo", "sound": "chuong2_mo/chuong2_mo_1",
+          "voice": { "rate": "-10%", "pitch": "-6Hz", "seconds": 6.8 },
+          "zoom": "in", "focusX": 0.28, "focusY": 0.35,
+          "vi": ["Cậu rời Hằng Nhạc khi trời chưa sáng.", "Sau lưng là nơi duy nhất còn có luật lệ."],
+          "en": ["He leaves Heng Yue before daybreak.", "Behind him lies the last place that still has rules."]
+        },
+        {
+          "image": "chuong2_mo", "sound": "chuong2_mo/chuong2_mo_2",
+          "voice": { "rate": "-10%", "pitch": "-6Hz", "seconds": 7.1 },
+          "zoom": "in", "focusX": 0.75, "focusY": 0.65,
+          "vi": ["Ngoài sơn môn là một thế giới chỉ nói chuyện bằng Linh Thạch.", "Ai yếu hơn thì thành món hàng."],
+          "en": ["Beyond the gate is a world that speaks only in Spirit Stones.", "Whoever is weaker becomes the goods."]
+        },
+        {
+          "image": "chuong2_mo", "sound": "chuong2_mo/chuong2_mo_3",
+          "voice": { "rate": "-10%", "pitch": "-6Hz", "seconds": 7.2 },
+          "zoom": "out", "focusX": 0.45, "focusY": 0.5,
+          "vi": ["Và tin tức cũng là một món hàng.", "Đêm ấy, có kẻ đem bán tin về một viên châu."],
+          "en": ["News is goods as well.", "That night, someone sells word of a bead."]
+        }
+      ]
+    },
+    "no_cu": {
+      "scenes": [
+        {
+          "image": "chuong2_no_cu", "sound": "no_cu/no_cu_1",
+          "voice": { "rate": "-10%", "pitch": "-6Hz", "seconds": 7.5 },
+          "zoom": "in", "focusX": 0.33, "focusY": 0.4,
+          "vi": ["Kẻ mất sơn môn đã tìm được chủ mới.", "Bảy năm khổ tu, giờ đổi lấy một cái cúi đầu."],
+          "en": ["The outcast has found a new master.", "Seven years of training, traded for a single bow."]
+        },
+        {
+          "image": "chuong2_no_cu", "sound": "no_cu/no_cu_2",
+          "voice": { "rate": "-10%", "pitch": "-6Hz", "seconds": 5.4 },
+          "zoom": "in", "focusX": 0.7, "focusY": 0.7, "lift": { "from": 0, "to": 0.12 },
+          "vi": ["Họ Đằng không cho không ai thứ gì.", "Cái giá là viên châu."],
+          "en": ["The Teng clan gives nothing for free.", "The price is the bead."]
+        },
+        {
+          "image": "chuong2_no_cu", "sound": "no_cu/no_cu_3",
+          "voice": { "rate": "-10%", "pitch": "-6Hz", "seconds": 4.6 },
+          "zoom": "out", "focusX": 0.5, "focusY": 0.45,
+          "vi": ["Đêm nay, trên đường núi,", "món nợ cũ quay lại đòi."],
+          "en": ["Tonight, on the mountain road,", "an old debt comes to collect."]
+        }
+      ]
+    },
+    "dang_le": {
+      "scenes": [
+        {
+          "image": "chuong2_dang_le", "sound": "dang_le/dang_le_1",
+          "voice": { "rate": "-10%", "pitch": "-6Hz", "seconds": 6.0 },
+          "zoom": "out", "focusX": 0.3, "focusY": 0.25,
+          "vi": ["Họ Đằng có lão tổ Đằng Hoá Nguyên.", "Cả vùng không ai dám trái lời."],
+          "en": ["The Teng clan has its patriarch, Teng Huayuan.", "No one in the land dares to defy him."]
+        },
+        {
+          "image": "chuong2_dang_le", "sound": "dang_le/dang_le_2",
+          "voice": { "rate": "-10%", "pitch": "-6Hz", "seconds": 4.9 },
+          "zoom": "in", "focusX": 0.78, "focusY": 0.4,
+          "vi": ["Đằng Lệ, đứa cháu lão cưng nhất,", "thích sưu tầm hồn người."],
+          "en": ["Teng Li, his favourite grandson,", "likes to collect human souls."]
+        },
+        {
+          "image": "chuong2_dang_le", "sound": "dang_le/dang_le_3",
+          "voice": { "rate": "-10%", "pitch": "-6Hz", "seconds": 5.1 },
+          "zoom": "in", "focusX": 0.3, "focusY": 0.35,
+          "vi": ["Hôm nay hắn muốn thêm một viên châu,", "và cả hồn của kẻ giữ nó."],
+          "en": ["Today he wants one more thing: a bead,", "and the soul of the one who keeps it."]
+        }
+      ]
+    },
+    "quyet_minh": {
+      "scenes": [
+        {
+          "image": "chuong2_quyet_minh", "sound": "quyet_minh/quyet_minh_1",
+          "voice": { "rate": "-10%", "pitch": "-6Hz", "seconds": 6.7 },
+          "zoom": "out", "focusX": 0.5, "focusY": 0.5,
+          "vi": ["Đường cùng dẫn tới Quyết Minh Cốc.", "Cốc này không giữ người, nó nuôi một thứ."],
+          "en": ["A dead end leads to Jue Ming Valley.", "This valley keeps no one. It feeds something."]
+        },
+        {
+          "image": "chuong2_quyet_minh", "sound": "quyet_minh/quyet_minh_2",
+          "voice": { "rate": "-10%", "pitch": "-6Hz", "seconds": 6.9 },
+          "zoom": "in", "focusX": 0.62, "focusY": 0.18,
+          "vi": ["Thứ ăn hồn ấy đã đói cả trăm năm.", "Viên hồn tinh nó canh là lối sống duy nhất."],
+          "en": ["The soul eater has starved for a hundred years.", "The soul crystal it guards is the only way to live."]
+        },
+        {
+          "image": "chuong2_quyet_minh", "sound": "quyet_minh/quyet_minh_3",
+          "voice": { "rate": "-10%", "pitch": "-6Hz", "seconds": 4.3 },
+          "zoom": "in", "focusX": 0.33, "focusY": 0.62,
+          "vi": ["Muốn lấy thứ nó canh,", "phải bước vào tầm miệng nó."],
+          "en": ["To take what it guards,", "one must step within reach of its jaws."]
+        }
+      ]
+    },
+    "huyet_cuu": {
+      "scenes": [
+        {
+          "image": "chuong2_huyet_cuu", "sound": "huyet_cuu/huyet_cuu_1",
+          "voice": { "rate": "-10%", "pitch": "-6Hz", "seconds": 4.4 },
+          "zoom": "in", "focusX": 0.4, "focusY": 0.18,
+          "vi": ["Có những người", "chưa cần bước tới, bóng đã phủ kín trời."],
+          "en": ["Some men arrive", "and their shadow fills the sky before they take a step."]
+        },
+        {
+          "image": "chuong2_huyet_cuu", "sound": "huyet_cuu/huyet_cuu_2",
+          "voice": { "rate": "-10%", "pitch": "-6Hz", "seconds": 7.1 },
+          "zoom": "in", "focusX": 0.78, "focusY": 0.35,
+          "vi": ["Đằng Hoá Nguyên mang theo hồn của cả một họ.", "Trong đó có hai người cậu gọi là cha mẹ."],
+          "en": ["Teng Huayuan carries the souls of a whole family.", "Among them are the two he calls Father and Mother."]
+        },
+        {
+          "image": "chuong2_huyet_cuu", "sound": "huyet_cuu/huyet_cuu_3",
+          "voice": { "rate": "-10%", "pitch": "-6Hz", "seconds": 4.9 },
+          "zoom": "in", "focusX": 0.23, "focusY": 0.4,
+          "vi": ["Cậu biết mình không thắng được.", "Cậu vẫn đứng đó."],
+          "en": ["He knows he cannot win.", "He stands there anyway."]
+        }
+      ]
+    },
+    "chuong2_ket": {
+      "scenes": [
+        {
+          "image": "chuong2_ket", "sound": "chuong2_ket/chuong2_ket_1",
+          "voice": { "rate": "-10%", "pitch": "-6Hz", "seconds": 4.7 },
+          "zoom": "out", "focusX": 0.33, "focusY": 0.15,
+          "vi": ["Thân xác tan thành tro,", "trước khi lão kịp chạm vào hồn cậu."],
+          "en": ["His body turns to ash", "before the old man can touch his soul."]
+        },
+        {
+          "image": "chuong2_ket", "sound": "chuong2_ket/chuong2_ket_2",
+          "voice": { "rate": "-10%", "pitch": "-6Hz", "seconds": 3.7 },
+          "zoom": "in", "focusX": 0.32, "focusY": 0.58,
+          "vi": ["Chỉ còn một đốm hồn,", "và một lời hứa."],
+          "en": ["Only a spark of soul remains,", "and a promise."]
+        },
+        {
+          "image": "chuong2_ket", "sound": "chuong2_ket/chuong2_ket_3",
+          "voice": { "rate": "-10%", "pitch": "-6Hz", "seconds": 5.5 },
+          "zoom": "in", "focusX": 0.68, "focusY": 0.5,
+          "vi": ["Phía bên kia là vực ngoại chiến trường,", "nơi người chết còn nhiều hơn người sống."],
+          "en": ["On the other side lies the outer battlefield,", "where the dead outnumber the living."]
+        }
+      ]
     }
   }
 }

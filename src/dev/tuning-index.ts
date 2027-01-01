@@ -417,7 +417,8 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Cốt truyện', goal: 'Cảnh độ kiếp: dài bao lâu, trời tối nhanh chậm, sét dày thưa', file: STORY_DATA, symbols: ['TRIBULATION_RITE'] },
   { group: 'Cốt truyện', goal: 'Viên châu của Tư Đồ Nam và truyền tống trận: chỗ đặt, cỡ, tầm bấm F', file: STORY_DATA, symbols: ['PEARL', 'PORTAL'] },
   { group: 'Cốt truyện', goal: 'Nhịp của các đoạn phim', file: 'src/data/films.ts', symbols: ['FILM_TIMING', 'FILMS', 'FILM_IDS', 'filmImage', 'filmSound'], note: 'Lời dẫn và giọng đọc nằm trong films.json, đổi lời thì chạy lại scripts/voice/generate_film_voices.py.' },
-  { group: 'Cốt truyện', goal: 'Ải nào có phim giới thiệu, và cách nhớ phim đã xem', file: 'src/data/films.ts', symbols: ['STAGE_FILMS', 'FILM_FLAGS', 'PEARL_FILM'] },
+  { group: 'Cốt truyện', goal: 'Ải nào có phim giới thiệu, và cách nhớ phim đã xem', file: 'src/data/films.ts', symbols: ['STAGE_FILMS', 'FILM_FLAGS', 'PEARL_FILM', 'ENDING_FILM', 'HUB_FILMS'] },
+  { group: 'Cốt truyện', goal: 'Đoạn cầu nối từ Chương 1 sang Chương 2: nghe lúc nào, trước ải nào', file: 'src/data/story.ts', symbols: ['CHAPTER_BRIDGE'] },
   { group: 'Cốt truyện', goal: 'Lời thoại của từng ải ngắn', file: 'src/data/story.ts', symbols: ['STAGE_STORY', 'BATTLE_LINES', 'DIALOGUES'], note: 'Thoại trước và sau trận ở DIALOGUES, câu trong trận ở BATTLE_LINES. Mỗi đoạn một lần cho mỗi ô lưu.' },
   { group: 'Cốt truyện', goal: 'Lời nói giữa trận hiện bao lâu', file: 'src/components/BattleLines.tsx', symbols: ['READING'], note: 'Lời nằm ở stageOpenings và lines của bosses trong locale.ts.' },
 

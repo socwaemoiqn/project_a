@@ -40,7 +40,7 @@ import { VillageHUD } from './components/VillageHUD';
 import { VirtualJoystick } from './components/VirtualJoystick';
 import { useHudScale } from './components/useHudScale';
 import { useSettings } from './components/useSettings';
-import { PEARL_FILM, type FilmId } from './data/films';
+import { HUB_FILMS, type FilmId } from './data/films';
 import { LOCALES } from './data/locale';
 import { DEFAULT_STAGE } from './data/stages';
 import { EventBus, type EngineEvents } from './engine/core/EventBus';
@@ -61,11 +61,15 @@ export function App() {
   /** Phim đang chiếu: lần đầu thì hết phim là vào thôn hoặc vào trận, xem lại thì về menu. */
   const [film, setFilm] = useState<{ id: FilmId; isReplay: boolean } | null>(null);
   const closeFilm = useCallback(() => setFilm(null), []);
+  /** Đang có khung thoại: phim của ải còn thoại trước trận thì phải nhường chỗ cho khung thoại. */
+  const [isTalking, setTalking] = useState(false);
   const strings = LOCALES[lang];
   const isPlaying = flow.phase === 'PLAYING';
   const isInVillage = flow.phase === 'VILLAGE';
 
   useEffect(() => bus.on('flow:change', setFlow, { replay: true }), [bus]);
+
+  useEffect(() => bus.on('dialogue:change', (dialogue) => setTalking(dialogue !== null)), [bus]);
 
   useEffect(() => bus.on('film:change', ({ id }) => setFilm({ id, isReplay: false })), [bus]);
 
@@ -123,7 +127,7 @@ export function App() {
       {!isInVillage && !isPlaying && <StoryDialogue bus={bus} strings={strings} lang={lang} />}
       {(flow.phase === 'MENU' || isInVillage) && !film && <PerkNotice bus={bus} strings={strings} />}
       {isInVillage && !film && <ChallengeClaimed bus={bus} strings={strings} />}
-      {film && <FilmPlayer key={film.id} bus={bus} strings={strings} lang={lang} {...film} hasArrived={film.id === 'prologue' || film.id === PEARL_FILM ? isInVillage : isPlaying} onEnd={closeFilm} />}
+      {film && <FilmPlayer key={film.id} bus={bus} strings={strings} lang={lang} {...film} hasArrived={film.id === 'prologue' || HUB_FILMS.includes(film.id) ? isInVillage : isPlaying || isTalking} onEnd={closeFilm} />}
       {TestPanel && <Suspense fallback={null}><TestPanel bus={bus} /></Suspense>}
       {TrainerPanel && <Suspense fallback={null}><TrainerPanel bus={bus} isInMenu={flow.phase === 'MENU'} isAvailable={(flow.phase === 'MENU' || isInVillage) && !film} /></Suspense>}
       {TrainerBoons && isPlaying && <Suspense fallback={null}><TrainerBoons bus={bus} strings={strings} /></Suspense>}
