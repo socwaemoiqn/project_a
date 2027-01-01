@@ -21,7 +21,7 @@ import { STONES, suppressionOf } from '../../data/economy';
 import { NO_SETS, GEAR_BAG_SIZE, GEAR_BAG_WARN, GEAR_DROP, type GearBag, type GearGrade, type SetTiers } from '../../data/gear';
 import type { Enemy } from '../entities/Enemy';
 import { noCrystals, CRYSTAL_DROP, type CrystalBag } from '../../data/enhance';
-import { crystalBuyDeal, crystalFuseDeal, crystalLootDeal, enhanceDeal, extractDeal, rollCrystals, transferDeal } from '../systems/Enhance';
+import { crystalBuyDeal, crystalFuseDeal, crystalSplitDeal, crystalLootDeal, enhanceDeal, extractDeal, rollCrystals, transferDeal } from '../systems/Enhance';
 import { autoFuseUids, claimDeal, flushDeal, gearFuseDeal, gearModifiers, lootDeal, rollDropCount, rollGear, setTiers, swapDeal, type GearDrop } from '../systems/Gear';
 import { HERBS, type HerbGrade } from '../../data/herbs';
 import { DEFAULT_LOADOUT, PRACTICE_SLOT_LEVELS, SKILL_IDS, SPECIAL_SLOT_LEVELS, type SkillId, type SpecialLoadout } from '../../data/skills';
@@ -313,8 +313,12 @@ export class RunFlow {
     this.changeGear((bag) => extractDeal(bag, uid));
   }
 
-  fuseCrystals(realm: number, level: number): void {
-    this.changeGear(() => crystalFuseDeal(realm, level));
+  fuseCrystals(realm: number, level: number, times: number): void {
+    this.changeGear(() => crystalFuseDeal(realm, level, times));
+  }
+
+  splitCrystals(realm: number, level: number, times: number): void {
+    this.changeGear(() => crystalSplitDeal(realm, level, times));
   }
 
   /** Vừa đổi đồ, huyệt hay tu vi ở thôn: trao thử thách vừa đủ điều kiện và báo ở thôn. */

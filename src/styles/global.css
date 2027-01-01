@@ -10664,6 +10664,16 @@ li.battle-slot:not([data-skill]) {
 .gear-activations li[data-on] b, .gear-activations li[data-on] > span:last-child { color: var(--accent); font-weight: 800; }
 .gear-activations li[data-next] { opacity: 1; border: 1px dashed var(--jade); }
 
+/* Nút ghép, tách Huyền Tinh: mỗi việc một hàng 1, 10, tối đa. */
+.crystal-actions { display: grid; gap: 8px; }
+.crystal-forge { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 6px; }
+.crystal-forge p { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--muted); }
+.crystal-forge button { padding: 8px 4px; color: var(--text); font-weight: 700; background: rgb(8 28 29 / 0.88); border: 1px solid var(--line); border-radius: 8px; cursor: var(--cursor-pointer); }
+.crystal-forge button.primary { border-color: var(--gilt); background: rgb(40 80 78 / 0.95); }
+.crystal-forge button:hover, .crystal-forge button:focus-visible { border-color: var(--accent); }
+.crystal-forge button[aria-disabled='true'] { opacity: 0.4; cursor: var(--cursor-default); }
+
+.craft-recipe .crystal-art, .craft-recipe .crystal { width: 84px; height: 84px; }
 .craft-level b { color: var(--accent); font-size: 20px; }
 /* Khung bên phải màn Chế tạo: tiêu đề nhóm nhỏ; màn thấp thì bỏ hình lớn (món đã chọn đang sáng ở lưới) để thấy được dòng kích hoạt. */
 .goods-panel h3.gear-group { margin: 4px 0 0; font-size: 13px; font-weight: 600; color: var(--muted); }

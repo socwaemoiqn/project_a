@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.205.0 - 2027-01-01 11:55 - Ghép và tách Huyền Tinh
+
+- [Tính năng] Tab Huyền Tinh của Túi đồ bấm vào viên để ghép lên hoặc tách xuống một cấp, mỗi lần 1, 10 hoặc tối đa. Màn Chế tạo dùng cùng các nút này.
+
 ## 0.204.0 - 2027-01-01 11:45 - Sao cường hóa và dòng kích hoạt
 
 - [Tính năng] Mỗi món có ba dòng kích hoạt mở ở +4, +8, +10: kiếm và ngọc bội thiên công, đạo quan và đạo bào thiên thủ, hộ uyển và đạo hài tiện ích. Cộng ngoài trần của trang bị. Số liệu chưa đo bằng máy cân bằng.

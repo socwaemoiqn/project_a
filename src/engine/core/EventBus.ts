@@ -465,7 +465,9 @@ export interface EngineEvents {
   'enhance:result': { uid: number; isSuccess: boolean };
   'cmd:gear-transfer': { from: number; to: number };
   'cmd:gear-extract': { uid: number };
-  'cmd:crystal-fuse': { realm: number; level: number };
+  'cmd:crystal-fuse': { realm: number; level: number; times: number };
+  /** Tách viên cấp `level` thành ba viên cấp dưới. */
+  'cmd:crystal-split': { realm: number; level: number; times: number };
   /** Mua Huyền Tinh ở Thương Các. */
   'cmd:crystal-buy': { count: number };
   /** Đoạn thoại đã nghe hết hoặc bị bỏ qua. */

@@ -523,13 +523,21 @@ test('cường hóa: đập thành công và thất bại, ghép viên, chuyển
     const { bonusStats } = await import('/src/engine/systems/Gear.ts');
     const worn = (level) => bonusStats({ items: [{ ...sword(2, 9), level }], equipped: { sword: 9 }, overflow: [], nextUid: 10, pity: 0 });
     out.awaken = [worn(3).get('damage') ?? 0, worn(4).get('damage'), worn(10).get('finalAmp')];
+    // Tách là ngược của ghép: một viên cấp 3 ra ba viên cấp 2; không đủ viên thì từ chối.
+    const { crystalSplitDeal, crystalFuseDeal } = rules;
+    const pouch = { crystals: noCrystals(), stones: 0 };
+    pouch.crystals[1][2] = 2;
+    out.splitOver = crystalSplitDeal(2, 3, 3).check(pouch);
+    crystalSplitDeal(2, 3, 2).apply(pouch);
+    crystalFuseDeal(2, 2, 2).apply(pouch);
+    out.forge = pouch.crystals[1].slice(0, 3);
     out.half = rules.transferLevel({ ...sword(1, 5), level: 7 }, sword(2, 6));
     return out;
   });
   assert.deepEqual(rules, {
     wrongRealm: false, tooFew: false, first: [true, true], stonesAfterWin: 9900, boost: 1.04,
     miss: [true, false], afterMiss: [1, 1, 36, 9840, 0.55],
-    fuse: [true, 33, 1], down: false, move: true, moved: [0, 1], split: true, splitGot: 1, half: 3, awaken: [0, 0.06, 0.05],
+    fuse: [true, 33, 1], down: false, move: true, moved: [0, 1], split: true, splitGot: 1, half: 3, awaken: [0, 0.06, 0.05], splitOver: false, forge: [0, 0, 2],
   });
   // Quái Chương 2 làm rơi Huyền Tinh; thắng hay thua đều được giữ.
   await page.evaluate(() => {

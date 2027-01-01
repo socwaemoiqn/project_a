@@ -2123,6 +2123,10 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Ba dòng kích hoạt của một món ở +4, +8, +10.',
     related: ['src/data/enhance.ts'],
   },
+  'src/components/CrystalForge.tsx': {
+    summary: 'Ghép và tách Huyền Tinh, dùng ở Túi đồ và màn Chế tạo.',
+    related: ['src/engine/systems/Enhance.ts'],
+  },
   'src/components/CraftDialog.tsx': {
     summary: 'Màn Chế tạo (phím H): cường hóa, chuyển, tách, ghép Huyền Tinh; luyện đan và pháp bảo còn khoá.',
     related: ['src/components/VillageHUD.tsx', 'src/engine/systems/Enhance.ts'],

@@ -4,13 +4,14 @@
  * Gửi `cmd:gear-enhance`, `cmd:gear-transfer`, `cmd:gear-extract`, `cmd:crystal-fuse`; luật ở src/engine/systems/Enhance.ts.
  */
 import { useEffect, useRef, useState } from 'react';
-import { CRYSTAL_FUSE, CRYSTAL_LEVELS, CRYSTAL_REALMS, ENHANCE, ENHANCE_MAX, crystalPoints, enhanceScale, noCrystals } from '../data/enhance';
+import { CRYSTAL_LEVELS, CRYSTAL_REALMS, ENHANCE, ENHANCE_MAX, crystalPoints, enhanceScale, noCrystals } from '../data/enhance';
 import { emptyGearBag, GEAR_SLOTS, lineValue, slotOf, type GearBag, type GearItem, type GearSlot } from '../data/gear';
 import type { Strings } from '../data/locale';
 import type { EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
 import { extractFee, extractYield, quoteEnhance, transferFee, transferLevel } from '../engine/systems/Enhance';
 import { equippedItems } from '../engine/systems/Gear';
+import { CrystalActions, CrystalInfo, CrystalRacks } from './CrystalForge';
 import { CrystalIcon } from './CrystalIcon';
 import { formatNumber } from './formatNumber';
 import { GearActivations } from './GearActivations';
@@ -168,27 +169,8 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
   if (tab === 'alchemy' || tab === 'relic') {
     detail = <p>{text.soon}</p>;
   } else if (tab === 'fuse') {
-    const count = owned[crystal.realm - 1][crystal.level - 1];
-    const canFuse = crystal.level < CRYSTAL_LEVELS && count >= CRYSTAL_FUSE;
-    const fuse = (times: number): void => { for (let i = 0; i < times; i++) bus.emit('cmd:crystal-fuse', crystal); };
-    detail = (
-      <>
-        <div className="craft-recipe">
-          <CrystalIcon level={crystal.level} realm={crystal.realm} />
-          {crystal.level < CRYSTAL_LEVELS && <><span>×{CRYSTAL_FUSE} →</span><CrystalIcon level={crystal.level + 1} realm={crystal.realm} /></>}
-        </div>
-        <h2>{fill(text.crystal, { level: crystal.level })}</h2>
-        <p>{fill(text.worth, { points: crystalPoints(crystal.level) })} · {text.realms[crystal.realm === 1 ? 1 : 2]}</p>
-        <p>{fill(text.owned, { count })}</p>
-        <p>{text.fuseNote}</p>
-      </>
-    );
-    action = crystal.level < CRYSTAL_LEVELS && (
-      <div className="gear-actions">
-        <button type="button" className="stage-enter gear-main" aria-disabled={!canFuse} onClick={() => canFuse && fuse(1)}>{fill(text.fuse, { count: CRYSTAL_FUSE })}</button>
-        <button type="button" aria-disabled={!canFuse} onClick={() => fuse(Math.floor(count / CRYSTAL_FUSE))}>{text.fuseAll}</button>
-      </div>
-    );
+    detail = <CrystalInfo strings={strings} owned={owned} picked={crystal} />;
+    action = <CrystalActions bus={bus} strings={strings} owned={owned} picked={crystal} />;
   } else if (!item) {
     detail = <p>{tab === 'enhance' ? strings.gear.empty : text.noneEnhanced}</p>;
   } else if (tab === 'enhance') {
@@ -342,17 +324,7 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
         )}
         {tab === 'fuse' && (
           <>
-            {CRYSTAL_REALMS.map((realm) => (
-              <div key={realm} className="craft-rack">
-                <span>{text.realms[realm]}</span>
-                {owned[realm - 1].map((count, index) => (
-                  <button key={index} type="button" data-empty={count === 0 || undefined} aria-pressed={crystal.realm === realm && crystal.level === index + 1}
-                    aria-label={`${fill(text.crystal, { level: index + 1 })} × ${count}`} onClick={() => setCrystal({ realm, level: index + 1 })}>
-                    <CrystalIcon level={index + 1} realm={realm} /><b>{formatNumber(count, strings)}</b>
-                  </button>
-                ))}
-              </div>
-            ))}
+            <CrystalRacks strings={strings} owned={owned} picked={crystal} onPick={setCrystal} />
             <p className="goods-note">{text.realmRule}</p>
           </>
         )}

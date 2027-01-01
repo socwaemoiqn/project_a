@@ -86,14 +86,27 @@ export function enhanceDeal(bag: GearBag, uid: number, bet: CrystalBag, roll: nu
   };
 }
 
-/** Ghép `CRYSTAL_FUSE` viên cấp `level` thành một viên cấp kế, cùng bậc. */
-export function crystalFuseDeal(realm: number, level: number): Deal {
+/** Ghép `times` lần: mỗi lần `CRYSTAL_FUSE` viên cấp `level` thành một viên cấp kế, cùng bậc. */
+export function crystalFuseDeal(realm: number, level: number, times = 1): Deal {
   return {
-    check: (save) => level >= 1 && level < CRYSTAL_LEVELS && (save.crystals[realm - 1]?.[level - 1] ?? 0) >= CRYSTAL_FUSE,
+    check: (save) => level >= 1 && level < CRYSTAL_LEVELS && Number.isInteger(times) && times > 0 && (save.crystals[realm - 1]?.[level - 1] ?? 0) >= CRYSTAL_FUSE * times,
     apply: (draft) => {
       const row = noCrystals()[0];
-      row[level - 1] = -CRYSTAL_FUSE;
-      row[level] = 1;
+      row[level - 1] = -CRYSTAL_FUSE * times;
+      row[level] = times;
+      draft.crystals = addCrystals(draft.crystals, realm, row);
+    },
+  };
+}
+
+/** Tách `times` viên cấp `level`, mỗi viên thành `CRYSTAL_FUSE` viên cấp dưới: ngược của ghép, không mất điểm. */
+export function crystalSplitDeal(realm: number, level: number, times = 1): Deal {
+  return {
+    check: (save) => level > 1 && level <= CRYSTAL_LEVELS && Number.isInteger(times) && times > 0 && (save.crystals[realm - 1]?.[level - 1] ?? 0) >= times,
+    apply: (draft) => {
+      const row = noCrystals()[0];
+      row[level - 1] = -times;
+      row[level - 2] = CRYSTAL_FUSE * times;
       draft.crystals = addCrystals(draft.crystals, realm, row);
     },
   };
