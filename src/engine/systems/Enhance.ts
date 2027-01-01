@@ -57,7 +57,7 @@ const addCrystals = (bag: CrystalBag, realm: number, row: readonly number[], sig
   bag.map((each, at) => (at === realm - 1 ? each.map((count, index) => count + sign * row[index]) : each));
 
 /**
- * Đập một lần. `roll` trong [0, 1). Thành công thì tiêu hết viên đã bỏ; thất bại giữ nguyên cấp, hoàn `ENHANCE.refund` Huyền Tinh
+ * Đập một lần. `roll` trong [0, 1). Thành công thì tiêu hết viên đã bỏ (điểm vượt mức cần bị mất, không tính khi tách); thất bại giữ nguyên cấp, hoàn `ENHANCE.refund` Huyền Tinh
  * (đổi lại viên lớn nhất có thể) và Linh Thạch, và cộng thêm tỉ lệ cho lần sau.
  */
 export function enhanceDeal(bag: GearBag, uid: number, bet: CrystalBag, roll: number): { deal: Deal; isSuccess: boolean } {
@@ -79,7 +79,7 @@ export function enhanceDeal(bag: GearBag, uid: number, bet: CrystalBag, roll: nu
           if (!isSuccess) draft.crystals = addCrystals(draft.crystals, realm, toCrystals(pointsIn([row]) * ENHANCE.refund));
         }
         draft.gear = replaceItem(draft.gear, uid, (each) => (isSuccess
-          ? { ...each, level: quote.level, spent: each.spent + quote.points, fails: 0 }
+          ? { ...each, level: quote.level, spent: each.spent + Math.min(quote.points, quote.need), fails: 0 }
           : { ...each, fails: each.fails + 1 }));
       },
     },

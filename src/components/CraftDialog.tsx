@@ -3,9 +3,9 @@
  * Luyện đan và Luyện pháp bảo còn khoá. `VillageHUD` mở (cả từ nút Cường hoá ở Túi đồ), khung ở `GoodsScreen`.
  * Gửi `cmd:gear-enhance`, `cmd:gear-transfer`, `cmd:gear-extract`, `cmd:crystal-fuse`; luật ở src/engine/systems/Enhance.ts.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CRYSTAL_FUSE, CRYSTAL_LEVELS, CRYSTAL_REALMS, ENHANCE, ENHANCE_MAX, crystalPoints, enhanceScale, noCrystals } from '../data/enhance';
-import { emptyGearBag, lineValue, type GearBag, type GearItem } from '../data/gear';
+import { emptyGearBag, GEAR_SLOTS, lineValue, slotOf, type GearBag, type GearItem, type GearSlot } from '../data/gear';
 import type { Strings } from '../data/locale';
 import type { EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
@@ -42,11 +42,19 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
   const [result, setResult] = useState<{ turn: number; isSuccess: boolean }>();
   const [isAsking, setAsking] = useState(false);
   const [crystal, setCrystal] = useState({ realm: 2, level: 1 });
+  const [slotFilter, setSlotFilter] = useState<GearSlot | 'all'>('all');
+  // Câu hỏi xác nhận thay nút chính: đưa focus theo, không thì focus rơi ra ngoài bảng và phím H, Esc không đóng được.
+  const wasAsking = useRef(false);
+  useEffect(() => {
+    if (isAsking || wasAsking.current) document.querySelector<HTMLElement>('.goods-panel .stage-enter')?.focus();
+    wasAsking.current = isAsking;
+  }, [isAsking]);
   useEffect(() => {
     let turn = 0;
     return bus.on('enhance:result', ({ isSuccess }) => {
       setResult({ turn: ++turn, isSuccess });
       setBet(noCrystals());
+      setAsking(false);
     });
   }, [bus]);
 
@@ -56,7 +64,8 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
   const worn = equippedItems(bag);
   const all = [...worn, ...bag.items.filter((item) => !worn.includes(item)).sort((a, b) => b.level - a.level || gearRank(b.grade) - gearRank(a.grade))];
   // Tách và chuyển chỉ bày món đã có cấp.
-  const listed = tab === 'enhance' ? all : all.filter((item) => item.level > 0);
+  const usable = tab === 'enhance' ? all : all.filter((item) => item.level > 0);
+  const listed = usable.filter((each) => slotFilter === 'all' || slotOf(each.id) === slotFilter);
   const item = listed.find((each) => each.uid === picked) ?? listed[0];
   const targets = item && tab === 'transfer' ? all.filter((each) => transferLevel(item, each) > 0) : [];
   const into = targets.find((each) => each.uid === target) ?? targets[0];
@@ -76,8 +85,22 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
   const nameOf = (each: GearItem): string => `${strings.gear.names[each.id]}${each.level > 0 ? ` +${each.level}` : ''}`;
   const slot = (each: GearItem, active: number | undefined, onPick: () => void) => (
     <GoodsSlot key={each.uid} label={nameOf(each)} icon={<GearIcon id={each.id} grade={each.grade} level={each.level} />} rank={gearRank(each.grade)} isActive={each.uid === active} onPick={onPick}>
-      {worn.includes(each) && <i className="gear-mark" aria-hidden="true">✓</i>}
+      {worn.includes(each) && <i className="craft-worn">{text.wornMark}</i>}
     </GoodsSlot>
+  );
+  /** Danh sách chia hai hàng: đang mặc và trong túi. Chiều cao cố định để phần dưới không xê khi đổi bộ lọc. */
+  const rows = (items: readonly GearItem[], active: number | undefined, onPick: (uid: number) => void) => (
+    <>
+      {[[text.worn, items.filter((each) => worn.includes(each))], [text.stored, items.filter((each) => !worn.includes(each))]].map(([label, group], index) => (
+        <div key={index} className="craft-list" data-worn={index === 0 || undefined}>
+          <span>{label as string}</span>
+          <div className="goods-grid craft-items">
+            {(group as readonly GearItem[]).map((each) => slot(each, active, () => onPick(each.uid)))}
+            {(group as readonly GearItem[]).length === 0 && <p className="craft-none">{text.noneHere}</p>}
+          </div>
+        </div>
+      ))}
+    </>
   );
 
   const quote = item && tab === 'enhance' ? quoteEnhance(item, bet) : null;
@@ -96,9 +119,9 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
     }
     setBet(next);
     setResult(undefined);
+    setAsking(false);
   };
-  const realms = CRYSTAL_REALMS.filter((realm) => !item || realm >= item.realm);
-  const inFurnace = realms.flatMap((realm) => bet[realm - 1].map((count, index) => ({ realm, level: index + 1, count }))).filter(({ count }) => count > 0);
+  const inFurnace = CRYSTAL_REALMS.flatMap((realm) => bet[realm - 1].map((count, index) => ({ realm, level: index + 1, count }))).filter(({ count }) => count > 0);
   const hasCrystal = owned.some((row) => row.some((count) => count > 0));
 
   const stats = (each: GearItem, from: number, to: number) => (
@@ -173,14 +196,31 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
             {price(quote.fee)}
             <p className="craft-small">{text.rule}</p>
           </>
-        ) : <p>{fill(text.maxed, { level: ENHANCE_MAX })}</p>}
+        ) : (
+          <>
+            <p className="craft-small">{text.maxedStats}</p>
+            {stats(item, 0, item.level)}
+            <p>{fill(text.maxed, { level: ENHANCE_MAX })}</p>
+          </>
+        )}
       </>
     );
-    action = quote && (
-      <button type="button" className="stage-enter" aria-disabled={!canRun} onClick={() => canRun && bus.emit('cmd:gear-enhance', { uid: item.uid, bet })}>
+    const over = quote ? Math.max(0, quote.points - quote.need) : 0;
+    const strike = (): void => {
+      setAsking(false);
+      bus.emit('cmd:gear-enhance', { uid: item.uid, bet });
+    };
+    action = quote && (isAsking && canRun ? (
+      <div className="gear-actions gear-confirm" role="group">
+        <p>{fill(text.overAsk, { points: over })}</p>
+        <button type="button" className="stage-enter gear-main" onClick={strike}>{text.overYes}</button>
+        <button type="button" onClick={() => setAsking(false)}>{text.no}</button>
+      </div>
+    ) : (
+      <button type="button" className="stage-enter" aria-disabled={!canRun} onClick={() => canRun && (over > 0 ? setAsking(true) : strike())}>
         {!quote.isEnough ? fill(text.needMore, { value: ENHANCE.minRate * 100 }) : text.enhance}
       </button>
-    );
+    ));
   } else if (tab === 'transfer') {
     const level = into ? transferLevel(item, into) : 0;
     const canRun = into !== undefined && stones >= transferFee(level);
@@ -235,17 +275,24 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
       <div id="craft-body" role="tabpanel" className="craft-body">
         {(tab === 'enhance' || tab === 'transfer' || tab === 'extract') && (
           <>
-            {listed.length > 0 ? <div className="goods-grid craft-items">{listed.map((each) => slot(each, item?.uid, () => choose(each.uid)))}</div>
-              : <p className="goods-note">{tab === 'enhance' ? strings.gear.empty : text.noneEnhanced}</p>}
+            <div className="craft-filter" role="group" aria-label={strings.gear.filter}>
+              {(['all', ...GEAR_SLOTS] as const).map((id) => (
+                <button key={id} type="button" aria-pressed={slotFilter === id} onClick={() => { setSlotFilter(id); choose(-1); }}>{id === 'all' ? strings.gear.all : strings.gear.slots[id]}</button>
+              ))}
+            </div>
+            {rows(listed, item?.uid, choose)}
           </>
         )}
-        {tab === 'transfer' && targets.length > 0 && (
+        {tab === 'transfer' && (
           <>
             <h3 className="gear-group">{text.pickTarget}</h3>
-            <div className="goods-grid craft-items">{targets.map((each) => slot(each, into?.uid, () => setTarget(each.uid)))}</div>
+            <div className="goods-grid craft-items craft-targets">
+              {targets.map((each) => slot(each, into?.uid, () => setTarget(each.uid)))}
+              {targets.length === 0 && <p className="craft-none">{text.noTarget}</p>}
+            </div>
           </>
         )}
-        {tab === 'enhance' && quote && (
+        {tab === 'enhance' && (
           <>
             <h3 className="gear-group">{text.furnace}</h3>
             <div className="craft-furnace">
@@ -254,17 +301,19 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
                   <CrystalIcon level={level} realm={realm} /><b>×{count}</b>
                 </button>
               ))}
-              {inFurnace.length === 0 && <p>{text.furnaceEmpty}</p>}
-              {inFurnace.length > 0 && <button type="button" className="craft-clear" onClick={() => setBet(noCrystals())}>{text.clear}</button>}
+              {inFurnace.length === 0 && <p>{item && !quote ? fill(text.maxed, { level: ENHANCE_MAX }) : text.furnaceEmpty}</p>}
+              {inFurnace.length > 0 && <button type="button" className="craft-clear" onClick={() => { setBet(noCrystals()); setAsking(false); }}>{text.clear}</button>}
             </div>
-            {realms.map((realm) => (
+            {CRYSTAL_REALMS.map((realm) => (
               <div key={realm} className="craft-rack">
                 <span>{text.realms[realm]}</span>
                 {Array.from({ length: CRYSTAL_LEVELS }, (_, index) => {
                   const left = owned[realm - 1][index] - bet[realm - 1][index];
+                  // Viên thấp bậc hơn món thì không bỏ được, nhưng hàng vẫn đứng đó để giao diện không xê.
+                  const isOff = left === 0 || !quote || realm < (item?.realm ?? 1);
                   return (
-                    <button key={index} type="button" data-empty={left === 0 || undefined} aria-disabled={left === 0} title={`${fill(text.crystal, { level: index + 1 })} · ${fill(text.worth, { points: crystalPoints(index + 1) })}`}
-                      aria-label={`${fill(text.crystal, { level: index + 1 })} × ${left}`} onClick={(event) => put(realm, index + 1, event.shiftKey ? 10 : 1)}>
+                    <button key={index} type="button" data-empty={isOff || undefined} aria-disabled={isOff} title={`${fill(text.crystal, { level: index + 1 })} · ${fill(text.worth, { points: crystalPoints(index + 1) })}`}
+                      aria-label={`${fill(text.crystal, { level: index + 1 })} × ${left}`} onClick={(event) => !isOff && put(realm, index + 1, event.shiftKey ? 10 : 1)}>
                       <CrystalIcon level={index + 1} realm={realm} /><b>{formatNumber(left, strings)}</b>
                     </button>
                   );

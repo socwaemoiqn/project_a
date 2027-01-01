@@ -10580,6 +10580,9 @@ li.battle-slot:not([data-skill]) {
 .gear-art .gear-level { position: absolute; z-index: 2; left: 2px; top: 0; color: #ffe9a8; font-size: 13px; font-weight: 800; text-shadow: 0 0 3px #000, 0 1px 2px #000; }
 .crystal { display: inline-grid; width: 40px; height: 40px; place-items: center; }
 .crystal svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--crystal) 55%, transparent)); }
+.crystal-art { position: relative; }
+.crystal-art img { width: 100%; height: 100%; object-fit: contain; }
+.crystal-art b { position: absolute; right: -2px; bottom: -2px; color: #fff; font-size: 11px; text-shadow: 0 0 3px #000, 0 0 3px #000; }
 .crystal-body { fill: var(--crystal); stroke: #081c1d; stroke-width: 1.5; }
 .crystal-shard { fill: color-mix(in srgb, var(--crystal) 70%, #08181a); stroke: #081c1d; stroke-width: 1; }
 .crystal-light { fill: rgb(255 255 255 / 0.28); }
@@ -10588,9 +10591,29 @@ li.battle-slot:not([data-skill]) {
 /* Viên Ngưng Khí (tách từ đồ Ngưng Khí) có vòng đứt quanh để phân biệt. */
 .crystal[data-realm='1'] { border: 1px dashed var(--muted); border-radius: 50%; }
 
-.craft-body { display: flex; flex-direction: column; gap: 10px; width: min(760px, 100%); max-height: calc(100% - 70px); overflow-y: auto; padding: 2px; }
+/* Khung chiếm hết chỗ còn lại như lưới của Túi đồ, nên hàng tab đứng yên dù nội dung đổi. */
+.craft-body { display: flex; flex: 1 1 0; min-height: 0; flex-direction: column; gap: 8px; width: min(760px, 100%); overflow: hidden auto; padding: 2px; scrollbar-gutter: stable; }
 .craft-body > * { flex: none; }
-.goods-grid.craft-items { max-height: 196px; overflow-y: auto; margin: 0; padding: 6px; }
+.craft-filter { display: flex; flex-wrap: wrap; gap: 6px; }
+.craft-filter button { padding: 3px 12px; color: var(--muted); background: var(--pill); border: 1px solid var(--gilt-soft); border-radius: 999px; cursor: var(--cursor-pointer); }
+.craft-filter button[aria-pressed='true'] { color: var(--text); background: rgb(40 80 78 / 0.95); border-color: var(--accent); }
+.craft-list { display: grid; grid-template-columns: 90px minmax(0, 1fr); align-items: center; gap: 5px; }
+.craft-list > span { color: var(--muted); font-size: 13px; }
+/* Hàng cao đúng theo ô, không để lưới bị ép làm các ô đè lên nhau. */
+.goods-grid.craft-items { grid-template-columns: repeat(9, minmax(0, 1fr)); grid-auto-rows: max-content; align-content: start; width: 100%; height: 83px; overflow: hidden auto; margin: 0; padding: 5px; scrollbar-gutter: stable; }
+.craft-list:not([data-worn]) .craft-items { height: 155px; }
+.goods-grid.craft-targets { flex: none; height: 83px; }
+.craft-items .gear-level { font-size: 11px; }
+.goods-panel .gear-confirm > button { grid-column: 1 / -1; }
+/* Màn thấp (720p): túi còn một hàng, các khối gọn lại để lò và Huyền Tinh luôn thấy đủ. */
+@media (max-height: 820px) {
+  .craft-list:not([data-worn]) .craft-items { height: 83px; }
+  .craft-body { gap: 6px; }
+  .craft-body .crystal { width: 32px; height: 32px; }
+  .craft-furnace { height: 66px; }
+}
+.craft-none { grid-column: 1 / -1; align-self: center; margin: 0; color: var(--muted); }
+.craft-worn { position: absolute; z-index: 3; right: -3px; top: -4px; padding: 0 5px; color: #082223; background: var(--jade); border-radius: 999px; font-size: 11px; font-style: normal; font-weight: 800; }
 .goods-price[data-short] { color: #ff8a6a; }
 .craft-body .gear-group { margin: 2px 0 0; }
 .craft-rack { display: grid; grid-template-columns: 90px repeat(10, minmax(0, 1fr)); align-items: center; gap: 5px; }
@@ -10605,6 +10628,7 @@ li.battle-slot:not([data-skill]) {
 .craft-rack [data-empty] { opacity: 0.4; }
 .craft-rack b, .craft-furnace b { font-size: 13px; }
 .craft-furnace {
+  height: 80px; overflow-y: auto;
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 76px; padding: 8px 12px; border: 1px solid var(--gilt-soft); border-radius: 12px;
   background: radial-gradient(120% 140% at 50% 100%, rgb(150 58 20 / 0.55), rgb(8 28 29 / 0.92) 62%);
 }

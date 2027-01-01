@@ -4,6 +4,13 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.203.1 - 2027-01-01 11:35 - Chỉnh màn Chế tạo
+
+- [Giao diện] Danh sách đồ chia hai hàng "Đang mặc" và "Trong túi", có nhãn "Mặc" và bộ lọc theo ô.
+- [Sửa lỗi] Icon không còn đè lên nhau; hàng tab và lò luyện đứng yên khi đổi món.
+- [Giao diện] Bỏ Huyền Tinh dư điểm thì hỏi xác nhận; món đã +10 vẫn xem được chỉ số.
+- [Cân bằng] Điểm cần để cường hóa tăng: đồ Trúc Cơ từ 10 (+1) tới 28.000 (+10), đồ Ngưng Khí bằng một nửa.
+
 ## 0.203.0 - 2027-01-01 12:10 - Huyền Tinh và cường hóa trang bị
 
 - [Tính năng] Màn Chế tạo mới (phím H ở thôn và Phường thị, hoặc nút Cường hóa trong Túi đồ). Cường hóa đồ tới +10: bỏ Huyền Tinh vào lò để tăng tỉ lệ thành công. Thất bại giữ nguyên cấp, hoàn 70% Linh Thạch và Huyền Tinh, lần sau thêm 5%.

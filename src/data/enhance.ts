@@ -22,8 +22,8 @@ export const crystalPoints = (level: number): number => CRYSTAL_FUSE ** (level -
 
 export const ENHANCE = {
   /** Điểm cần để lên +1 tới +10 với đồ Trúc Cơ; `realmNeed` nhân vào cho bậc khác. */
-  need: [2, 6, 18, 54, 162, 486, 1458, 3600, 9000, 22000],
-  realmNeed: { 1: 1 / 3, 2: 1, 3: 3, 4: 9 } as Readonly<Record<number, number>>,
+  need: [10, 30, 80, 200, 450, 1000, 2200, 5000, 12000, 28000],
+  realmNeed: { 1: 1 / 2, 2: 1, 3: 3, 4: 9 } as Readonly<Record<number, number>>,
   /** Phải bỏ đủ chừng này phần điểm cần mới đập được (không tính phần cộng do thất bại). */
   minRate: 0.25,
   /** Mỗi lần thất bại cộng thêm cho lần sau của món đó. */

@@ -2112,7 +2112,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/data/crystalColors.ts': {
     summary: 'Màu của mười cấp Huyền Tinh.',
-    tweaks: ['Đổi màu từng cấp: CRYSTAL_COLORS.'],
+    tweaks: ['Đổi màu từng cấp: CRYSTAL_COLORS.', 'Có ảnh vẽ rồi thì bật HAS_CRYSTAL_ART.'],
     related: ['src/components/CrystalIcon.tsx'],
   },
   'src/components/CraftDialog.tsx': {

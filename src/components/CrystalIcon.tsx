@@ -3,10 +3,19 @@
  * Màn Chế tạo (`CraftDialog`), Túi đồ và bảng tổng kết dùng. Dáng ở `.crystal` trong global.css.
  */
 import type { CSSProperties } from 'react';
-import { CRYSTAL_COLORS } from '../data/crystalColors';
+import { CRYSTAL_COLORS, HAS_CRYSTAL_ART } from '../data/crystalColors';
+import { iconUrl } from '../data/icons';
 
 export function CrystalIcon({ level, realm = 2 }: { level: number; realm?: number }) {
   const color = `#${CRYSTAL_COLORS[level - 1].toString(16).padStart(6, '0')}`;
+  if (HAS_CRYSTAL_ART) {
+    return (
+      <span className="crystal crystal-art" data-realm={realm} style={{ '--crystal': color } as CSSProperties}>
+        <img src={iconUrl(`crystal_${level}`)} alt="" draggable={false} />
+        <b>{level}</b>
+      </span>
+    );
+  }
   return (
     <span className="crystal" data-realm={realm} style={{ '--crystal': color } as CSSProperties}>
       <svg viewBox="0 0 40 40" aria-hidden="true">
