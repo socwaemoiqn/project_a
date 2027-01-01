@@ -23,7 +23,9 @@ export const CRYSTAL_FUSE = 3;
 export const crystalPoints = (level: number): number => CRYSTAL_FUSE ** (level - 1);
 
 export const ENHANCE = {
-  /** Điểm cần để lên +1 tới +10 với đồ Trúc Cơ; `realmNeed` nhân vào cho bậc khác. */
+  /** Hệ số nhân điểm cần của mọi cấp, mọi bậc. Muốn cường hoá khó hơn hay dễ hơn thì chỉ sửa số này. */
+  needRate: 1.5,
+  /** Điểm gốc để lên +1 tới +10 với đồ Trúc Cơ; `realmNeed` nhân vào cho bậc khác, rồi nhân `needRate`. */
   need: [10, 30, 80, 200, 450, 1000, 2200, 5000, 12000, 28000],
   realmNeed: { 1: 1 / 2, 2: 1, 3: 3, 4: 9 } as Readonly<Record<number, number>>,
   /** Tỉ lệ thành công thấp nhất được phép đập. */
@@ -66,7 +68,7 @@ export function shareFor(rate: number): number {
 export const enhanceScale = (level: number): number => 1 + ENHANCE.bonus.slice(0, level).reduce((total, add) => total + add, 0);
 
 /** Điểm cần để lên từ `level - 1` tới `level` với món bậc `realm`. */
-export const needOf = (level: number, realm: number): number => Math.max(1, Math.round(ENHANCE.need[level - 1] * (ENHANCE.realmNeed[realm] ?? 1)));
+export const needOf = (level: number, realm: number): number => Math.max(1, Math.round(ENHANCE.need[level - 1] * (ENHANCE.realmNeed[realm] ?? 1) * ENHANCE.needRate));
 
 /** Tổng điểm đã "nằm" trong một món ở cấp này, nếu mỗi cấp đều bỏ đủ 100%. */
 export const totalNeed = (level: number, realm: number): number =>

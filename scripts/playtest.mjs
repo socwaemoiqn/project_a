@@ -483,7 +483,9 @@ test('cường hóa: đập thành công và thất bại, ghép viên, chuyển
   const rules = await page.evaluate(async () => {
     const { createGear, gearTotals } = await import('/src/engine/systems/Gear.ts');
     const rules = await import('/src/engine/systems/Enhance.ts');
-    const { noCrystals } = await import('/src/data/enhance.ts');
+    const { noCrystals, ENHANCE } = await import('/src/data/enhance.ts');
+    // Bài này kiểm tra luật, không kiểm tra số đang chỉnh: đưa hệ số điểm về 1.
+    ENHANCE.needRate = 1;
     const sword = (realm, uid) => ({ ...createGear(realm === 2 ? 'phoenix_sword' : 'fire_sword', 'earth', () => 0, realm), uid, lines: [['damage', 10, 'earth']] });
     engine.saves.transact(0, { apply: (draft) => {
       draft.foundation = 'pham';

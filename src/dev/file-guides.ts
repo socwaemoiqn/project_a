@@ -2103,7 +2103,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/data/enhance.ts': {
     summary: 'Huyền Tinh và cường hóa: điểm mỗi cấp, điểm cần để lên cấp, phí, tỉ lệ, phần chỉ số mỗi cấp, đồ rơi và giá ở Thương Các.',
-    tweaks: ['Khó hay dễ đập: ENHANCE.need. Sức mạnh mỗi cấp: ENHANCE.bonus. Rơi nhiều hay ít: CRYSTAL_DROP.'],
+    tweaks: ['Khó hay dễ đập: ENHANCE.needRate (từng cấp thì ENHANCE.need). Sức mạnh mỗi cấp: ENHANCE.bonus. Rơi nhiều hay ít: CRYSTAL_DROP.'],
     related: ['src/engine/systems/Enhance.ts', 'src/components/CraftDialog.tsx'],
   },
   'src/engine/systems/Enhance.ts': {
