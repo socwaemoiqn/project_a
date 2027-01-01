@@ -3671,10 +3671,7 @@ test('bảng lên cấp: hàng đang có, chỉ số cộng dồn, dòng Tối t
 
 test('thanh tiến trình: khớp với đồng hồ, đầy khi tới boss, panel trái mặc định thu gọn', async (page) => {
   await start(page);
-  assert.equal(await page.locator('.controls').isVisible(), false);
-  await page.locator('.hud-toggle').click();
-  assert.equal(await page.locator('.controls').isVisible(), true);
-  await page.locator('.hud-toggle').click();
+  assert.equal(await page.locator('.hud-toggle, .left-column .version').count(), 0);
   assert.equal(await page.locator('.hud').isVisible(), false);
   const progress = () => page.locator('.stage-track').evaluate((track) => Number(track.style.getPropertyValue('--progress')));
   await page.evaluate((seconds) => { engine.player.invulnerable = 1e6; window.drive(seconds); }, STAGE_SECONDS / 2);

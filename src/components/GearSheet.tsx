@@ -17,6 +17,7 @@ import { GearDetail } from './GearDetail';
 import { GearFilter, powerWith, viewGear } from './GearFilter';
 import { GearIcon, gearRank } from './GearIcon';
 import { GearSetProgress } from './GearSetProgress';
+import type { CraftTarget } from './CraftDialog';
 import { ElixirChoices, ElixirRow } from './ElixirPicker';
 import { formatGearRegen, formatGearValue, GearStat } from './GearStat';
 import { GoodsSlot } from './GoodsScreen';
@@ -36,6 +37,8 @@ interface GearSheetProps {
   values: Readonly<Record<StatId, number>> | null;
   shown: GearSlot;
   onShow: (slot: GearSlot) => void;
+  /** Sang màn Chế tạo, đúng món hoặc đúng trang. */
+  onCraft: (target: CraftTarget) => void;
 }
 
 /** Mọi chỉ số mà đồ có thể cho: khối chỉ số luôn chừa đủ chỗ cho chừng này dòng nên không đổi chiều cao. */
@@ -47,7 +50,7 @@ const shownSets = (worn: readonly { set: GearSetId }[]): readonly GearSetId[] =>
   return sets.length > 0 ? sets : GEAR_SETS.filter((set) => SET_REALM[set] === 1);
 };
 
-export function GearSheet({ bus, strings, character, save, values, shown, onShow }: GearSheetProps) {
+export function GearSheet({ bus, strings, character, save, values, shown, onShow, onCraft }: GearSheetProps) {
   const text = strings.gear;
   const bag = save?.gear ?? emptyGearBag();
   const worn = equippedItems(bag);
@@ -156,6 +159,7 @@ export function GearSheet({ bus, strings, character, save, values, shown, onShow
       {pillSlot !== null ? (
         <aside className="stage-panel gear-panel" aria-label={strings.alchemy.slot.replace('{key}', String(pillSlot + 1))}>
           <ElixirChoices bus={bus} strings={strings} save={save} shown={pillSlot} />
+          <button type="button" className="screen-jump" onClick={() => onCraft({ tab: 'alchemy' })}>{strings.gear.toBrew}</button>
         </aside>
       ) : (
       <aside className="stage-panel gear-panel" aria-label={text.slots[shown]}>
@@ -181,6 +185,7 @@ export function GearSheet({ bus, strings, character, save, values, shown, onShow
           {gain !== 0 && <p className="gear-gain" data-tone={gain > 0 ? 'gain' : 'loss'}>{text.power} {gain > 0 ? '▲' : '▼'} {formatNumber(Math.abs(gain), strings)}</p>}
         </div>
         {item && <GearActions bus={bus} strings={strings} bag={bag} item={item} canSell={false} isFoundation={(save?.foundation ?? null) !== null} />}
+        {item && <button type="button" className="screen-jump" onClick={() => onCraft({ item: item.uid, tab: 'enhance' })}>{text.toForge}</button>}
       </aside>
       )}
     </>

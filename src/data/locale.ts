@@ -156,7 +156,7 @@ export interface Strings {
     setLabel: string; equip: string; needFoundation: string; unequip: string; lock: string; unlock: string; sell: string; count: string; empty: string;
     found: string; bagFull: string; swap: string; sold: string; autoFused: string; waiting: string; nearFull: string;
     filter: string; all: string; sortLabel: string; sorts: Record<'grade' | 'power' | 'newest' | 'slot' | 'set', string>; noneOfGrade: string;
-    tab: string; bare: string; totals: string; noTotals: string; capped: string; mainLine: string; subLines: string; rolled: string; points: string; setProgress: string; realmTags: Record<1 | 2, string>; setBonus: Record<GearSetId, readonly [two: string, four: string]>; noneForSlot: string;
+    tab: string; toForge: string; toBrew: string; toGear: string; bare: string; totals: string; noTotals: string; capped: string; mainLine: string; subLines: string; rolled: string; points: string; setProgress: string; realmTags: Record<1 | 2, string>; setBonus: Record<GearSetId, readonly [two: string, four: string]>; noneForSlot: string;
     fuse: string; fuseAsk: string; fuseYes: string; fuseNo: string;
     power: string; advised: string; ratings: Record<'easy' | 'fit' | 'hard', string>; yours: string; drops: string; dropsBoss: string; dropsFinale: string;
   };
@@ -473,6 +473,7 @@ export interface Strings {
     tab: string;
     specialGroup: string;
     groups: Record<ChallengeGroup, string>;
+    all: string; filterGroup: string; filterStatus: string; noneShown: string; viewSkin: string; viewArt: string; toStages: string;
     /** "{done}" trên "{total}" của loại cộng dồn. */
     tally: string;
     /** Bảng báo ở thôn những thưởng được trao lúc mở ô lưu. */
@@ -665,6 +666,7 @@ export interface Strings {
   webglError: string;
   settings: string;
   settingGroups: Record<'sound' | 'experience', string>;
+  settingTabs: Record<'general' | 'keys', string>;
   settingSliders: Record<SettingSlider, string>;
   graphics: string;
   graphicsLevels: Record<GraphicsId, string>;
@@ -878,7 +880,7 @@ const vi: Strings = {
     found: 'Nhặt được', bagFull: 'Túi đã đầy {max} món. Đổi ngay được; rời bảng này thì món Phàm, Linh tự bán, Địa và Thiên được giữ chờ chỗ.', swap: 'Đổi lấy món trong túi…',
     sold: 'Túi đầy: đã tự bán {count} món, +{stones} Linh Thạch', autoFused: 'Túi đầy: đã tự ghép {count} lần, tốn {cost} Linh Thạch', waiting: '{count} món Địa, Thiên đang chờ chỗ trong túi', nearFull: 'Túi gần đầy ({count}/{max}). Hãy bán hoặc ghép bớt.',
     filter: 'Lọc theo phẩm', all: 'Tất cả', sortLabel: 'Sắp xếp', sorts: { grade: 'Phẩm cao', power: 'Lực chiến', newest: 'Mới nhận', slot: 'Theo ô', set: 'Theo bộ' }, noneOfGrade: 'Không có món {grade} trong túi.',
-    tab: 'Trang bị', bare: 'Còn trống', totals: 'Chỉ số từ trang bị', noTotals: 'Chưa mặc món nào.', mainLine: 'Dòng chính', subLines: 'Dòng phụ', capped: 'đã đạt trần', rolled: '{points}/{max} điểm', points: '{points} điểm',
+    tab: 'Trang bị', toForge: 'Tới Cường hóa', toBrew: 'Tới Luyện đan', toGear: 'Tới Trang bị (C)', bare: 'Còn trống', totals: 'Chỉ số từ trang bị', noTotals: 'Chưa mặc món nào.', mainLine: 'Dòng chính', subLines: 'Dòng phụ', capped: 'đã đạt trần', rolled: '{points}/{max} điểm', points: '{points} điểm',
     realmTags: { 1: 'NK', 2: 'TC' },
     setProgress: 'Kích hoạt bộ',
     setBonus: {
@@ -1248,6 +1250,7 @@ const vi: Strings = {
   challenges: {
     tab: 'Thử thách',
     claimedTitle: 'Đã nhận', claimedText: 'Ô lưu này đã đủ điều kiện của các thử thách sau. Phần thưởng đã được cộng.', claimedConfirm: 'Đã hiểu',
+    all: 'Tất cả', filterGroup: 'Nhóm thử thách', filterStatus: 'Trạng thái', noneShown: 'Không có thử thách nào khớp bộ lọc.', viewSkin: 'Xem Skin', viewArt: 'Xem Chiêu', toStages: 'Tới Chọn Ải',
     specialGroup: 'Phần thưởng đặc biệt', groups: { combat: 'Chiến đấu', growth: 'Tu luyện và trang bị', craft: 'Chế tạo và luyện đan', milestone: 'Cột mốc' }, tally: 'Đã được {done} trên {total}',
     names: {
       no_dash: 'Bất Động Như Sơn', few_hits: 'Thân Nhẹ Như Yến', two_skills: 'Đại Đạo Chí Giản', win_hard: 'Phá Khó', win_perilous: 'Vào Chỗ Hiểm',
@@ -1356,6 +1359,7 @@ const vi: Strings = {
     ['V', 'Bật Cực Cảnh khi thanh sát ý đã đầy (mở sau khi hạ ải Thôn cháy)'],
     ['C', 'Bảng nhân vật và tu luyện, chỉ mở ở thôn'],
     ['B', 'Túi đồ, chỉ ở thôn'],
+    ['H', 'Chế tạo, chỉ ở thôn'],
     ['Tab', 'Xem chỉ số và những gì đang có'],
     ['Esc', 'Tạm dừng'],
   ],
@@ -1567,6 +1571,7 @@ const vi: Strings = {
   webglError: 'Không khởi tạo được WebGL. Hãy bật tăng tốc phần cứng rồi tải lại trang.',
   settings: 'Cài đặt',
   settingGroups: { sound: 'Âm thanh', experience: 'Trải nghiệm và ngôn ngữ' },
+  settingTabs: { general: 'Chung', keys: 'Phím bấm' },
   settingSliders: { volume: 'Âm lượng tổng', music: 'Nhạc nền', sfx: 'Hiệu ứng', voice: 'Giọng nói', shake: 'Rung màn hình', hudScale: 'Cỡ HUD trong trận' },
   graphics: 'Đồ hoạ',
   graphicsLevels: { high: 'Cao', balanced: 'Cân bằng' },
@@ -1773,7 +1778,7 @@ const en: Strings = {
     found: 'Found', bagFull: 'The bag is full ({max}). Swap now; leaving this screen sells waiting Common and Spirit items, Earth and Heaven are kept.', swap: 'Swap with an item…',
     sold: 'Bag full: sold {count} item(s), +{stones} Spirit Stones', autoFused: 'Bag full: fused {count} time(s) for {cost} Spirit Stones', waiting: '{count} Earth or Heaven item(s) waiting for room', nearFull: 'Bag almost full ({count}/{max}). Sell or fuse some.',
     filter: 'Filter by grade', all: 'All', sortLabel: 'Sort', sorts: { grade: 'Grade', power: 'Power', newest: 'Newest', slot: 'Slot', set: 'Set' }, noneOfGrade: 'No {grade} items in the bag.',
-    tab: 'Equipment', bare: 'Empty', totals: 'From equipment', noTotals: 'Nothing equipped.', mainLine: 'Main stat', subLines: 'Sub stats', capped: 'at cap', rolled: '{points}/{max} pts', points: '{points} pts',
+    tab: 'Equipment', toForge: 'Go to Enhance', toBrew: 'Go to Alchemy', toGear: 'Go to Equipment (C)', bare: 'Empty', totals: 'From equipment', noTotals: 'Nothing equipped.', mainLine: 'Main stat', subLines: 'Sub stats', capped: 'at cap', rolled: '{points}/{max} pts', points: '{points} pts',
     realmTags: { 1: 'QC', 2: 'FD' },
     setProgress: 'Set bonuses',
     setBonus: {
@@ -2143,6 +2148,7 @@ const en: Strings = {
   challenges: {
     tab: 'Challenges',
     claimedTitle: 'Rewards received', claimedText: 'This save already met the challenges below. Their rewards have been added.', claimedConfirm: 'Got it',
+    all: 'All', filterGroup: 'Challenge group', filterStatus: 'Status', noneShown: 'No challenge matches the filter.', viewSkin: 'View Skin', viewArt: 'View Art', toStages: 'Choose a Stage',
     specialGroup: 'Special rewards', groups: { combat: 'Combat', growth: 'Cultivation and gear', craft: 'Crafting and alchemy', milestone: 'Milestones' }, tally: '{done} of {total}',
     names: {
       no_dash: 'Unmoving Mountain', few_hits: 'Light as a Swallow', two_skills: 'The Simplest Way', win_hard: 'Past Hard', win_perilous: 'Into Peril',
@@ -2251,6 +2257,7 @@ const en: Strings = {
     ['V', 'Unleash Cực Cảnh when the killing intent bar is full (unlocks after the burning village)'],
     ['C', 'Character and cultivation, village only'],
     ['B', 'Bag, village only'],
+    ['H', 'Crafting, village only'],
     ['Tab', 'View stats and everything you own'],
     ['Esc', 'Pause'],
   ],
@@ -2462,6 +2469,7 @@ const en: Strings = {
   webglError: 'WebGL could not start. Turn on hardware acceleration and reload the page.',
   settings: 'Settings',
   settingGroups: { sound: 'Sound', experience: 'Experience and language' },
+  settingTabs: { general: 'General', keys: 'Controls' },
   settingSliders: { volume: 'Master volume', music: 'Music', sfx: 'Effects', voice: 'Voices', shake: 'Screen shake', hudScale: 'Battle HUD size' },
   graphics: 'Graphics',
   graphicsLevels: { high: 'High', balanced: 'Balanced' },
