@@ -150,12 +150,34 @@ File này do `npm run check:icons` ghi ra, không sửa tay. Ảnh là webp 256x
 
 ## Ảnh không khớp mã nào
 
+- `crystal_1.webp`
+- `crystal_10.webp`
+- `crystal_2.webp`
+- `crystal_3.webp`
+- `crystal_4.webp`
+- `crystal_5.webp`
+- `crystal_6.webp`
+- `crystal_7.webp`
+- `crystal_8.webp`
+- `crystal_9.webp`
 - `gear_fire_boots.webp`
 - `gear_fire_bracer.webp`
 - `gear_fire_crown.webp`
 - `gear_fire_pendant.webp`
 - `gear_fire_robe.webp`
 - `gear_fire_sword.webp`
+- `gear_ocean_boots.webp`
+- `gear_ocean_bracer.webp`
+- `gear_ocean_crown.webp`
+- `gear_ocean_pendant.webp`
+- `gear_ocean_robe.webp`
+- `gear_ocean_sword.webp`
+- `gear_phoenix_boots.webp`
+- `gear_phoenix_bracer.webp`
+- `gear_phoenix_crown.webp`
+- `gear_phoenix_pendant.webp`
+- `gear_phoenix_robe.webp`
+- `gear_phoenix_sword.webp`
 - `gear_water_boots.webp`
 - `gear_water_bracer.webp`
 - `gear_water_crown.webp`

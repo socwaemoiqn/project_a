@@ -35,7 +35,7 @@ export function GearGrid({ bus, strings, bag, stored, shown, filter, sort, picke
   const items = bag.items;
   const slot = (item: GearItem) => (
     <GoodsSlot
-      key={item.uid} label={`${text.names[item.id]} (${text.grades[item.grade]})`} icon={<GearIcon id={item.id} grade={item.grade} />}
+      key={item.uid} label={`${text.names[item.id]} (${text.grades[item.grade]})`} icon={<GearIcon id={item.id} grade={item.grade} level={item.level} />}
       rank={gearRank(item.grade)} isActive={item.uid === picked} onPick={() => onPick(item.uid)}
       onUse={bag.equipped[slotOf(item.id)] === item.uid ? undefined : () => { onPick(item.uid); bus.emit('cmd:gear-equip', { uid: item.uid }); }}
     >
@@ -70,7 +70,7 @@ export function GearGrid({ bus, strings, bag, stored, shown, filter, sort, picke
 }
 
 /** @param canSell trang Trang bị của bảng Nhân vật không bán và không ghép, chỉ Túi đồ mới làm hai việc đó. */
-export function GearActions({ bus, strings, bag, item, isFoundation, canSell = true, stones = 0 }: { bus: EventBus; strings: Strings; bag: Bag; item: GearItem; isFoundation: boolean; canSell?: boolean; stones?: number }) {
+export function GearActions({ bus, strings, bag, item, isFoundation, canSell = true, stones = 0, onCraft }: { bus: EventBus; strings: Strings; bag: Bag; item: GearItem; isFoundation: boolean; canSell?: boolean; stones?: number; onCraft?: () => void }) {
   const text = strings.gear;
   const slot = slotOf(item.id);
   const isWorn = bag.equipped[slot] === item.uid;
@@ -102,12 +102,14 @@ export function GearActions({ bus, strings, bag, item, isFoundation, canSell = t
       </button>
       <button type="button" aria-pressed={item.locked} onClick={() => bus.emit('cmd:gear-lock', { uid: item.uid })}>{item.locked ? text.unlock : text.lock}</button>
       {/* `aria-disabled` chứ không `disabled`: nút tắt hẳn thì mất focus và phím B không đóng được bảng. Cửa giao dịch tự từ chối. */}
+      {onCraft && <button type="button" className="gear-craft" onClick={onCraft}>{strings.craft.tabs.enhance}</button>}
+      {canSell && item.level > 0 && <p className="gear-bag-note">{strings.craft.locked}</p>}
       {canSell && (
-        <button type="button" aria-disabled={isWorn || item.locked} onClick={() => bus.emit('cmd:gear-sell', { uid: item.uid })}>
+        <button type="button" aria-disabled={isWorn || item.locked || item.level > 0} onClick={() => bus.emit('cmd:gear-sell', { uid: item.uid })}>
           {text.sell.replace('{price}', formatNumber(item.price, strings))}
         </button>
       )}
-      {canSell && cost !== undefined && !isWorn && !item.locked && (
+      {canSell && cost !== undefined && !isWorn && !item.locked && item.level === 0 && (
         <button type="button" className="gear-fuse" aria-disabled={!canFuse} onClick={() => canFuse && setAsking(item.uid)}>
           {text.fuse.replace('{have}', String(materials.length)).replace('{count}', String(GEAR_FUSE.count)).replace('{cost}', formatNumber(cost, strings))}
         </button>

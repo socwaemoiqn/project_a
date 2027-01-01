@@ -22,6 +22,6 @@ Người dùng duyệt ngày 2026-12-30. Người dùng chơi thử từng đợ
 
 ## Đợt sau
 
-- [ ] Đợt 2: Huyền Tinh và cường hóa đồ tới +10, mỗi cấp +8% chỉ số món, không xịt.
+- [x] Đợt 2 (0.203.0): Huyền Tinh mười cấp theo bậc cảnh giới và cường hóa đồ tới +10, có tỉ lệ, thất bại hoàn 70% và cộng 5%; chuyển cấp, tách Huyền Tinh, màn Chế tạo phím H. Mỗi cấp +4/6/10%. Số liệu ở `src/data/enhance.ts`, chưa đo bằng máy cân bằng.
 - [ ] Đợt 3: bốn linh dược mới (Huyết Sâm, Hàn Tâm Thảo, U Minh Hoa, Xích Dương Quả) và luyện đan. Chân Nguyên Đan cần mỗi loại 3 gốc, luyện ở chỗ Tư Đồ Nam trong thôn.
 - [ ] Đợt 4: đột phá Kết Đan bằng Chân Nguyên Đan (né thiên lôi, bốn phẩm).

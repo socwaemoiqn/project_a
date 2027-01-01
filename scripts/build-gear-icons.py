@@ -1,6 +1,6 @@
 # Cắt tấm icon trang bị nền xanh lá thành 12 file webp trong public/assets/icons/ (gear_<bộ>_<loại>.webp).
 # Nhận tấm lưới 4x3 hoặc 6x2, thứ tự ô theo bộ rồi theo loại (xem .prompt/create-gear-icons.md). Dùng bởi GearIcon.
-"""Cách chạy: py scripts/build-gear-icons.py raw_sprites/gear_sheet.png [4x3|6x2]"""
+"""Cách chạy: uv run --with pillow python scripts/build-gear-icons.py raw_sprites/gear_sheet.png [4x3|6x2] [bộ1,bộ2] (bỏ trống là fire,water)"""
 import sys
 from collections import deque
 from pathlib import Path
@@ -63,10 +63,11 @@ def drop_specks(cell: Image.Image, share: float = 0.02) -> Image.Image:
 def main() -> None:
     source = Path(sys.argv[1])
     cols, rows = map(int, (sys.argv[2] if len(sys.argv) > 2 else '4x3').split('x'))
+    sets = sys.argv[3].split(',') if len(sys.argv) > 3 else SETS
     sheet = key_green(Image.open(source).convert('RGBA'))
     target = Path(__file__).resolve().parent.parent / 'public' / 'assets' / 'icons'
     cw, ch = sheet.width // cols, sheet.height // rows
-    for index, (set_id, slot) in enumerate((s, t) for s in SETS for t in SLOTS):
+    for index, (set_id, slot) in enumerate((s, t) for s in sets for t in SLOTS):
         x, y = index % cols * cw, index // cols * ch
         cell = drop_specks(sheet.crop((x, y, x + cw, y + ch)))
         box = cell.getchannel('A').point(lambda a: 255 if a > 40 else 0).getbbox()

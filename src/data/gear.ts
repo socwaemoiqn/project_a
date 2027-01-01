@@ -24,8 +24,6 @@ export const GEAR_SETS = ['fire', 'water', 'phoenix', 'ocean'] as const;
 export type GearSetId = (typeof GEAR_SETS)[number];
 /** Cảnh giới của từng bộ: ải nào rơi bậc nào thì chỉ ra bộ của bậc đó. Phượng Diệm thiên công, Thương Hải thiên thủ. */
 export const SET_REALM: Readonly<Record<GearSetId, number>> = { fire: 1, water: 1, phoenix: 2, ocean: 2 };
-/** Bộ Trúc Cơ thay cho bộ Ngưng Khí cùng hệ: dùng để chuyển đồ Trúc Cơ cũ trong ô lưu và để mượn hình khi chưa có ảnh riêng. */
-export const SET_ART: Readonly<Record<GearSetId, 'fire' | 'water'>> = { fire: 'fire', water: 'water', phoenix: 'fire', ocean: 'water' };
 
 export type GearId = `${GearSetId}_${GearSlot}`;
 export const GEAR_IDS: readonly GearId[] = GEAR_SETS.flatMap((set) => GEAR_SLOTS.map((slot): GearId => `${set}_${slot}`));
@@ -140,8 +138,12 @@ export interface GearItem {
   grade: GearGrade;
   /** Cảnh giới của món: 1 là Ngưng Khí. */
   realm: number;
-  /** Cấp cường hoá, luôn 0 cho tới Phase 13. */
+  /** Cấp cường hoá, 0 tới `ENHANCE_MAX` (enhance.ts). */
   level: number;
+  /** Điểm Huyền Tinh đã tiêu thành công vào món, để tách lấy lại. */
+  spent: number;
+  /** Phần của `spent` đến từ Huyền Tinh Trúc Cơ; đồ Trúc Cơ không cần tới. */
+  spentHigh: number;
   /** Điểm giá: số Linh Thạch nhận khi bán. */
   price: number;
   /** Dòng đầu là dòng cố định của ô (phẩm của món), sau đó là các dòng random từ Phàm lên. */

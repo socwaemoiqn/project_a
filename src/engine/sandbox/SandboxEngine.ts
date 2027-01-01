@@ -45,6 +45,7 @@ import { enemySpriteTasks, registerEnemyArt } from '../entities/enemyArt';
 import { drawEnemyPortraits } from '../entities/enemyPortraits';
 import { EnemyRenderer } from '../entities/EnemyRenderer';
 import { ANOMALIES } from '../../data/anomalies';
+import { CRYSTAL_COLORS } from '../../data/crystalColors';
 import { GEAR_GRADES, SET_BONUS, type SetTiers } from '../../data/gear';
 import { SetBonusSystem } from '../systems/SetBonusSystem';
 import { GRADE_COLORS } from '../../data/grades';
@@ -677,6 +678,11 @@ export class SandboxEngine {
         this.vfx.sparkBurst(x, 0.8, z + 0.2, 0, 8 + rank * 10, color);
         if (grade === 'heaven') this.view.shake(0.4);
       },
+      showCrystal: (level, x, z) => {
+        const color = CRYSTAL_COLORS[level - 1];
+        this.vfx.sparkBurst(x, 0.6, z + 0.2, 0, 4 + level * 2, color);
+        if (level >= 3) this.vfx.shockwave(x, z, 0.5 + level * 0.15, color);
+      },
       showAnomaly: (id) => {
         this.combat.elementScale = (id && ANOMALIES[id].elementDamage) || {};
         this.sky.setBloodMoon(id === 'bloodMoon' ? 1 : 0);
@@ -817,6 +823,12 @@ export class SandboxEngine {
       bus.on('cmd:body-reset', () => this.run.changeBody(resetBodyDeal())),
       bus.on('cmd:gear-fuse', ({ uids }) => this.run.fuseGear(uids)),
       bus.on('cmd:gear-swap', ({ take, sell }) => this.run.swapGear(take, sell)),
+      bus.on('cmd:gear-enhance', ({ uid, bet }) => this.run.enhanceGear(uid, bet)),
+      bus.on('cmd:gear-transfer', ({ from, to }) => this.run.transferEnhance(from, to)),
+      bus.on('cmd:gear-extract', ({ uid }) => this.run.extractCrystals(uid)),
+      bus.on('cmd:crystal-buy', ({ count }) => this.run.buyCrystals(count)),
+      bus.on('cmd:crystal-fuse', ({ realm, level, times }) => this.run.fuseCrystals(realm, level, times)),
+      bus.on('cmd:crystal-split', ({ realm, level, times }) => this.run.splitCrystals(realm, level, times)),
       bus.on('cmd:dialogue-end', () => this.story.endDialogue()),
       bus.on('cmd:load-retry', () => this.loading.retry()),
       bus.on('cmd:load-skip', () => this.loading.skip()),

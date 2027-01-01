@@ -117,6 +117,17 @@ export interface Strings {
     title: string; text: string; current: string; required: string; requiredValue: string; need: string; ready: string;
     notYet: string; start: string; running: string; skip: string; pickSpecials: string;
   };
+  /** Màn Chế tạo và Huyền Tinh. `{fee}` là Linh Thạch, `{level}` là cấp. */
+  craft: {
+    title: string; tabs: Record<'enhance' | 'transfer' | 'extract' | 'fuse' | 'alchemy' | 'relic', string>; soon: string; crystals: string;
+    crystal: string; worth: string; owned: string; realms: Record<1 | 2, string>; realmRule: string;
+    furnace: string; furnaceEmpty: string; takeBack: string; clear: string; hint: string; noCrystal: string;
+    rate: string; points: string; refundOn: string; rule: string; needMore: string; enhance: string; success: string; fail: string; maxed: string;
+    noneEnhanced: string; pickSource: string; moveAsk: string; moveYes: string; moveLose: string; moveLoseLines: string; moveDone: string; pickTarget: string; noTarget: string; transfer: string; transferNote: string;
+    extract: string; extractGet: string; extractNote: string; extractAsk: string; extractIntro: string; noneToExtract: string; extractDone: string; extractWorn: string; extractHigh: string; yesWorn: string; yesHigh: string; yes: string; no: string;
+    fuse: string; split: string; most: string; fuseNote: string; locked: string; shopText: string; buyTen: string; fee: string;
+    worn: string; stored: string; wornMark: string; noneHere: string; overAsk: string; overYes: string; maxedStats: string; activations: string;
+  };
   /** Trang bị: tên ô, phẩm, bộ, tên riêng của từng món và chữ của Túi đồ. */
   gear: {
     origin: string; slots: Record<GearSlot, string>; grades: Record<GearGrade, string>; sets: Record<GearSetId, string>; names: Record<GearId, string>;
@@ -768,6 +779,15 @@ const vi: Strings = {
   characterInfo: 'Nhân vật',
   stones: 'Linh Thạch',
   stonesTotal: 'Đang có',
+  craft: {
+    title: 'Chế tạo', tabs: { enhance: 'Cường hóa', transfer: 'Chuyển', extract: 'Tách', fuse: 'Ghép tinh', alchemy: 'Luyện đan', relic: 'Pháp bảo' }, soon: 'Sắp mở ở đợt sau.', crystals: 'Huyền Tinh',
+    crystal: 'Huyền Tinh cấp {level}', worth: '{points} điểm', owned: 'Đang có {count} viên', realms: { 1: 'Ngưng Khí', 2: 'Trúc Cơ' }, realmRule: 'Viên bậc nào chỉ dùng cho đồ bậc đó trở xuống. Viên Ngưng Khí có được khi tách đồ Ngưng Khí.',
+    furnace: 'Lò luyện', furnaceEmpty: 'Bấm một viên bên dưới để bỏ vào lò.', takeBack: 'Lấy lại Huyền Tinh cấp {level}', clear: 'Xóa hết', hint: 'Bấm để bỏ một viên, giữ Shift thì mười viên. Bấm viên trong lò để lấy lại.', noCrystal: 'Chưa có Huyền Tinh. Quái ở các ải Chương 2 làm rơi Huyền Tinh.',
+    rate: 'Thành công', points: '{points} / {need} điểm', refundOn: 'Thất bại hoàn {value}%', rule: 'Thất bại giữ nguyên cấp và hoàn một phần Linh Thạch, Huyền Tinh: tỉ lệ càng cao hoàn càng nhiều, từ 10% tới 80%.', needMore: 'Cần ít nhất {value}%', enhance: 'Cường hóa', success: 'Thành công!', fail: 'Thất bại. Đã hoàn lại {value}%.', maxed: 'Đã đạt cấp cao nhất +{level}.',
+    noneEnhanced: 'Chưa có món nào được cường hóa.', pickSource: '1. Chọn món nguồn', moveAsk: 'Chuyển +{level} từ {from} sang {to} (thành +{next}), phí {fee} Linh Thạch? Không lấy lại được.', moveYes: 'Chuyển', moveLose: '{name} về +0.', moveLoseLines: 'Tắt {count} dòng kích hoạt.', moveDone: 'Đã chuyển cường hóa!', pickTarget: '2. Chọn món đích', noTarget: 'Không có món nhận: cần cùng ô, đang +0 và không thấp bậc hơn.', transfer: 'Chuyển cường hóa', transferNote: 'Cùng bậc giữ nguyên cấp, lên một bậc còn một nửa. Không thất bại, không mất Huyền Tinh.',
+    extract: 'Tách Huyền Tinh', extractGet: 'Nhận lại', extractNote: 'Hoàn 70% Huyền Tinh đã tiêu cho món này, đúng bậc viên đã bỏ vào. Món về +0.', extractAsk: 'Tách {name}? Tốn {fee} Linh Thạch, món về +0.', extractIntro: 'Rút lại 70% Huyền Tinh từ trang bị đã cường hóa, tốn phí Linh Thạch; trang bị trở về +0.', noneToExtract: 'Không có món nào đã cường hóa trong túi.', extractDone: 'Đã tách, Huyền Tinh đã vào túi!', extractWorn: 'Món này đang mặc!', extractHigh: 'Món này đã +{level}!', yesWorn: 'Tách món đang mặc', yesHigh: 'Tách món +{level}', yes: 'Tách', no: 'Thôi',
+    fuse: 'Ghép {count} viên thành 1 viên cấp {level}', split: 'Tách 1 viên thành {count} viên cấp {level}', most: 'Tối đa ({count})', fuseNote: 'Ghép và tách giữ nguyên bậc, không tốn phí và không mất điểm.', locked: 'Tách Huyền Tinh trước khi bán hoặc ghép.', shopText: 'Huyền Tinh Trúc Cơ cấp thấp, dùng để cường hóa hoặc ghép lên cấp. Chỉ bán cho người đã Trúc Cơ.', buyTen: 'Mua 10 viên', worn: 'Đang mặc', stored: 'Trong túi', wornMark: 'Mặc', noneHere: 'Không có món nào.', overAsk: 'Dư {points} điểm so với 100%, phần dư sẽ mất. Vẫn cường hóa?', overYes: 'Vẫn cường hóa', maxedStats: 'Chỉ số: gốc ở +0 và hiện tại', activations: 'Dòng kích hoạt', fee: 'Phí {fee} Linh Thạch',
+  },
   gear: {
     origin: 'Trang bị',
     slots: { sword: 'Pháp kiếm', bracer: 'Hộ uyển', crown: 'Đạo quan', robe: 'Đạo bào', boots: 'Đạo hài', pendant: 'Ngọc bội' },
@@ -1579,6 +1599,15 @@ const en: Strings = {
   characterInfo: 'Character',
   stones: 'Spirit Stones',
   stonesTotal: 'Total',
+  craft: {
+    title: 'Crafting', tabs: { enhance: 'Enhance', transfer: 'Transfer', extract: 'Extract', fuse: 'Fuse crystals', alchemy: 'Alchemy', relic: 'Relics' }, soon: 'Coming in a later update.', crystals: 'Dark Crystals',
+    crystal: 'Dark Crystal level {level}', worth: '{points} points', owned: 'You have {count}', realms: { 1: 'Qi Condensation', 2: 'Foundation' }, realmRule: 'A crystal only works on gear of its realm or lower. Qi Condensation crystals come from extracting Qi Condensation gear.',
+    furnace: 'Furnace', furnaceEmpty: 'Click a crystal below to add it.', takeBack: 'Take back a level {level} crystal', clear: 'Empty', hint: 'Click adds one crystal, Shift adds ten. Click one in the furnace to take it back.', noCrystal: 'No crystals yet. Chapter 2 monsters drop them.',
+    rate: 'Success', points: '{points} / {need} points', refundOn: 'Failure refunds {value}%', rule: 'Failure keeps the level and refunds part of the stones and crystals: the higher the chance, the bigger the refund, 10% to 80%.', needMore: 'Needs at least {value}%', enhance: 'Enhance', success: 'Success!', fail: 'Failed. {value}% refunded.', maxed: 'Already at the top level, +{level}.',
+    noneEnhanced: 'No enhanced gear yet.', pickSource: '1. Pick the source', moveAsk: 'Move +{level} from {from} to {to} (becomes +{next}) for {fee} Spirit Stones? This cannot be undone.', moveYes: 'Move', moveLose: '{name} goes back to +0.', moveLoseLines: '{count} awakened line(s) turn off.', moveDone: 'Enhancement moved!', pickTarget: '2. Pick the target', noTarget: 'No valid target: same slot, at +0, not a lower realm.', transfer: 'Transfer', transferNote: 'Same realm keeps the level, one realm up halves it. Never fails, loses no crystals.',
+    extract: 'Extract crystals', extractGet: 'You get back', extractNote: 'Returns 70% of the crystals spent on this item, in the realms you used. The item goes back to +0.', extractAsk: 'Extract {name}? Costs {fee} Spirit Stones, the item goes back to +0.', extractIntro: 'Take back 70% of the crystals from an enhanced item for a Spirit Stone fee; the item returns to +0.', noneToExtract: 'No enhanced gear in the bag.', extractDone: 'Extracted, the crystals are in your bag!', extractWorn: 'You are wearing this item!', extractHigh: 'This item is +{level}!', yesWorn: 'Extract worn item', yesHigh: 'Extract +{level} item', yes: 'Extract', no: 'Cancel',
+    fuse: 'Fuse {count} into 1 level {level}', split: 'Split 1 into {count} level {level}', most: 'Max ({count})', fuseNote: 'Fusing and splitting keep the realm, are free and lose no points.', locked: 'Extract the crystals before selling or fusing.', shopText: 'Low-level Foundation crystals for enhancing or fusing. Sold only after Foundation.', buyTen: 'Buy 10', worn: 'Equipped', stored: 'In bag', wornMark: 'On', noneHere: 'Nothing here.', overAsk: '{points} points over 100% will be lost. Enhance anyway?', overYes: 'Enhance anyway', maxedStats: 'Stats: base at +0 and current', activations: 'Awakened lines', fee: 'Fee: {fee} Spirit Stones',
+  },
   gear: {
     origin: 'Equipment',
     slots: { sword: 'Sword', bracer: 'Bracer', crown: 'Crown', robe: 'Robe', boots: 'Boots', pendant: 'Pendant' },

@@ -4,6 +4,77 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.210.0 - 2027-01-01 13:05 - Chương 1 rơi Huyền Tinh Ngưng Khí
+
+- [Tính năng] Các ải Chương 1 rơi Huyền Tinh Ngưng Khí, dùng để cường hóa đồ Ngưng Khí.
+- [Sửa lỗi] Tách trả đúng bậc Huyền Tinh đã bỏ vào; khay tinh tự mở bậc đang có viên.
+
+## 0.209.1 - 2027-01-01 12:50 - Cường hóa cần nhiều điểm hơn
+
+- [Cân bằng] Điểm cần để lên mỗi cấp cường hóa tăng 1,5 lần.
+
+## 0.209.0 - 2027-01-01 12:45 - Hình riêng cho trang bị Trúc Cơ
+
+- [Giao diện] Bộ Phượng Diệm và Thương Hải có 12 hình mới, không còn dùng chung hình với đồ Ngưng Khí.
+
+## 0.208.0 - 2027-01-01 12:50 - Màn Tách Huyền Tinh gọn và an toàn hơn
+
+- [Giao diện] Huyền Tinh nhận lại bày trong ô vuông riêng, không còn bị cắt; tab Tách rộng hơn, túi trống thu một dòng, thanh cuộn mảnh.
+- [Tính năng] Tách món đang mặc hoặc từ +5 có cảnh báo đỏ; tách xong có tiếng và viên nhận lại loé lên.
+
+## 0.207.1 - 2027-01-01 12:40 - Lời nhắc vẽ icon trang bị Trúc Cơ
+
+- [Công cụ dev] Thêm lời nhắc vẽ 12 icon cho bộ Phượng Diệm và Thương Hải; script cắt icon nhận tên bộ.
+
+## 0.207.0 - 2027-01-01 12:45 - Màn Chuyển cường hóa mới
+
+- [Giao diện] Tab Chuyển chia hai cột "Chọn món nguồn", "Chọn món đích"; khung phải so sánh hai món cạnh nhau, ghi rõ món nguồn mất gì.
+- [Tính năng] Chuyển cường hóa hỏi xác nhận trước, có hiệu ứng truyền năng lượng và tiếng chuông.
+
+## 0.206.0 - 2027-01-01 12:15 - Màn Cường hóa hai cột và mức hoàn theo tỉ lệ
+
+- [Cân bằng] Thất bại hoàn theo bậc tỉ lệ, từ 10% tới 80%; bỏ phần +5% sau mỗi lần thất bại. Tỉ lệ thấp hơn phần điểm đã bỏ nên đập nhiều lần ở mức thấp không còn lời.
+- [Giao diện] Tab Cường hóa chia hai cột: đồ bên trái, lò luyện và Huyền Tinh (lưới 5x2) bên phải; thêm nút +25%, 100%, Xóa hết.
+- [Giao diện] Thanh tỉ lệ đổi màu, biển báo thành công hoặc thất bại, viên vào lò nảy lên, món đang chọn viền vàng, nhãn bậc ghi "TC".
+
+## 0.205.0 - 2027-01-01 11:55 - Ghép và tách Huyền Tinh
+
+- [Tính năng] Tab Huyền Tinh của Túi đồ bấm vào viên để ghép lên hoặc tách xuống một cấp, mỗi lần 1, 10 hoặc tối đa. Màn Chế tạo dùng cùng các nút này.
+
+## 0.204.0 - 2027-01-01 11:45 - Sao cường hóa và dòng kích hoạt
+
+- [Tính năng] Mỗi món có ba dòng kích hoạt mở ở +4, +8, +10: kiếm và ngọc bội thiên công, đạo quan và đạo bào thiên thủ, hộ uyển và đạo hài tiện ích. Cộng ngoài trần của trang bị. Số liệu chưa đo bằng máy cân bằng.
+- [Sửa lỗi] Lò luyện cao hơn, viên Huyền Tinh trong lò không còn bị cắt.
+- [Giao diện] Mười sao lóng lánh dưới tên trang bị, đổi màu theo mốc +1, +3, +6, +9.
+
+## 0.203.4 - 2027-01-01 11:35 - Icon Huyền Tinh vẽ tay
+
+- [Giao diện] Mười cấp Huyền Tinh dùng icon vẽ riêng, cấp càng cao càng to và hoành tráng.
+
+## 0.203.3 - 2027-01-01 11:29 - Icon trang bị to hơn
+
+- [Giao diện] Icon trang bị trong ô lớn hơn, nhãn "Trúc" nhỏ lại để không che hình.
+
+## 0.203.2 - 2027-01-01 11:27 - Lọc bậc trong túi
+
+- [Giao diện] Khối "Trong túi" ở màn Chế tạo lọc được theo Tất cả, Ngưng Khí, Trúc Cơ.
+
+## 0.203.1 - 2027-01-01 11:35 - Chỉnh màn Chế tạo
+
+- [Giao diện] Danh sách đồ chia hai hàng "Đang mặc" và "Trong túi", có nhãn "Mặc" và bộ lọc theo ô.
+- [Sửa lỗi] Icon không còn đè lên nhau; hàng tab và lò luyện đứng yên khi đổi món.
+- [Giao diện] Bỏ Huyền Tinh dư điểm thì hỏi xác nhận; món đã +10 vẫn xem được chỉ số.
+- [Cân bằng] Điểm cần để cường hóa tăng: đồ Trúc Cơ từ 10 (+1) tới 28.000 (+10), đồ Ngưng Khí bằng một nửa.
+
+## 0.203.0 - 2027-01-01 12:10 - Huyền Tinh và cường hóa trang bị
+
+- [Tính năng] Màn Chế tạo mới (phím H ở thôn và Phường thị, hoặc nút Cường hóa trong Túi đồ). Cường hóa đồ tới +10: bỏ Huyền Tinh vào lò để tăng tỉ lệ thành công. Thất bại giữ nguyên cấp, hoàn 70% Linh Thạch và Huyền Tinh, lần sau thêm 5%.
+- [Tính năng] Huyền Tinh mười cấp, ghép 3 viên thành 1 viên cấp kế. Rơi ở các ải Chương 2 từ quái con, tinh anh và boss; Thương Các bán thêm cho người đã Trúc Cơ.
+- [Tính năng] Chuyển cường hóa sang món cùng ô (lên bậc cao hơn thì còn một nửa cấp) và tách lấy lại 70% Huyền Tinh đã tiêu.
+- [Cân bằng] Mỗi cấp cường hóa cộng 4% (+1 tới +4), 6% (+5 tới +7), 10% (+8 tới +10) chỉ số của món, tổng 64% ở +10. Trần chỉ số giữ nguyên. Số liệu chưa đo bằng máy cân bằng.
+- [Giao diện] Món đã cường hóa hiện số cấp trên icon, phải tách Huyền Tinh trước khi bán hoặc ghép.
+- [Save] Ô lưu có thêm Huyền Tinh; món cũ bắt đầu từ +0.
+
 ## 0.202.0 - 2027-01-01 10:30 - Phim và thoại Chương 2
 
 - [Tính năng] Đoạn cầu nối trong thôn sau khi hạ Thanh Mộc Giao Long, thoại trước trận, trong trận và sau khi thắng cho các ải Chương 2.
@@ -478,7 +549,6 @@ Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt N
 - [Giao diện] Font tiêu đề của cả game đổi sang Noto Serif, dấu tiếng Việt rõ hơn.
 - [Giao diện] Số Linh Thạch có dấu phân cách hàng nghìn (1.500, tiếng Anh 1,500).
 - [Sửa lỗi] Ở trang Tu luyện, tầng Trúc Cơ trên đỉnh núi không còn bị hàng tab che.
-
 
 ## 0.155.2 - 2026-12-29 23:10 - Triệu Khôi: sửa lỗi sau khi rà lại
 
