@@ -274,7 +274,7 @@ export class ExtremeSystem implements GameSystem {
     let best: Enemy | null = null;
     let nearest: number = EXTREME.death.range ** 2;
     for (const enemy of this.context.enemies()) {
-      if (!enemy.isAlive || enemy.definition.rank !== 'minion' || enemy.championId || enemy.isFinale || !enemy.isTargetable || enemy.isDropping || enemy.isRoaring) continue;
+      if (!enemy.isAlive || enemy.definition.rank !== 'minion' || enemy.championId || enemy.isFinale || enemy.isHunter || !enemy.isTargetable || enemy.isDropping || enemy.isRoaring) continue;
       if (this.chains.some((chain) => chain.victim === enemy)) continue;
       const distance = (enemy.position.x - x) ** 2 + (enemy.position.z - z) ** 2;
       if (distance < nearest) {

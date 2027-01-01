@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { ANIMATION_TIMING, CHARACTER_PRESETS, type PresetId, type SpriteSheetData } from '../../data/characterConfig';
 import { PRESET_FOOT_RINGS } from '../../data/footRings';
+import { lookOf, WHITE_HAIR } from '../../data/whiteHair';
 import type { FoundationGrade } from '../../data/foundation';
 import { FoundationAura } from '../entities/FoundationAura';
 import { BodyAura } from '../entities/BodyAura';
@@ -29,7 +30,7 @@ import {
   type PartMesh,
   type SilhouetteMesh,
 } from './CharacterPartsFactory';
-import { sheetKey, SpriteSheetRig } from './SpriteSheetRig';
+import { sheetKey, SpriteSheetRig, WHITE_SHEET_KEY } from './SpriteSheetRig';
 
 /**
  * Một tư thế toàn thân. Vị trí tính bằng pixel hình vẽ, góc xoay bằng radian (dương là ngả ra sau,
@@ -130,6 +131,7 @@ export class ModularCharacterRig {
   /** Góc xoay hướng về camera. VFX sao chép nó để nằm cùng mặt phẳng với nhân vật. */
   readonly billboard = new THREE.Group();
 
+  private isWhiteHair = false;
   private readonly turn = new THREE.Group();
   private readonly hips = new THREE.Group();
   private readonly torso = new THREE.Group();
@@ -208,7 +210,7 @@ export class ModularCharacterRig {
     this.applyPose(REST_POSE);
     this.stopListening = assets.onChange((key) => {
       for (const id of PART_IDS) if (partKey(this.preset, id) === key) this.loadPart(id);
-      if (sheetKey(this.preset) === key) this.loadSheet();
+      if (sheetKey(this.preset) === key || key === WHITE_SHEET_KEY) this.loadSheet();
     });
   }
 
@@ -223,6 +225,18 @@ export class ModularCharacterRig {
     this.placeJoints();
     for (const id of PART_IDS) this.mirrorPart(id);
     this.sheet.setFacing(value);
+  }
+
+  /** Đang hiện dạng Bạch phát. */
+  get isWhiteLook(): boolean {
+    return this.isWhiteHair && this.preset === WHITE_HAIR.preset;
+  }
+
+  /** Bạch phát: đổi sang bảng hình tóc bạc, chỉ skin Phàm Nhân có. */
+  setWhiteHair(isWhite: boolean): void {
+    if (isWhite === this.isWhiteHair) return;
+    this.isWhiteHair = isWhite;
+    this.loadSheet();
   }
 
   /** Hào quang theo phẩm Trúc Cơ, null là không có. */
@@ -422,7 +436,8 @@ export class ModularCharacterRig {
   }
 
   private loadSheet(): void {
-    this.sheet.setSheet(this.assets.getCharacterSheet(sheetKey(this.preset)), CHARACTER_PRESETS[this.preset].spriteSheet);
+    const isWhite = this.isWhiteLook;
+    this.sheet.setSheet(this.assets.getCharacterSheet(isWhite ? WHITE_SHEET_KEY : sheetKey(this.preset)), lookOf(this.preset, isWhite).spriteSheet);
     this.sheet.body.visible = this.sheet.data !== null;
     this.hips.visible = !this.sheet.body.visible;
   }

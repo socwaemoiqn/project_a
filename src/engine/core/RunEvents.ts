@@ -33,6 +33,8 @@ export interface RunEventMap {
   'enemy:phase': Enemy;
   /** Tinh anh vừa ra, còn ở ngoài tầm nhìn. */
   'champion:appeared': ChampionId;
+  /** Vừa hạ thủ lĩnh truy sát. */
+  'wanted:caught': Enemy;
   /** Người chơi vừa chạm vào một rương. `RunFlow` mở nó ở đầu frame sau. */
   'chest:collected': null;
   'xp:collected': number;

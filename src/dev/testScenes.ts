@@ -166,6 +166,14 @@ export const TEST_SCENES = {
     name: 'Cực Cảnh: sét Tử', hint: 'Bấm V: tối đa 3 tia sét đỏ, mỗi tia đi lần lượt qua 10 quái con và giết chúng. Thạch Ma (hạng tinh anh) không bị đánh. Phím T để làm lại.',
     setup: { ...BASE, stage: 'huyet_cuu', isStill: false, isEndless: false, isCharged: true, groups: [{ id: 'yeu_lang', count: 40 }, { id: 'thach_ma', count: 3 }] },
   },
+  'truy-na': {
+    name: 'Truy nã', hint: 'Thanh Truy nã đầy sẵn: chờ 5 giây, 2 thủ lĩnh truy sát và 6 gia tướng kéo tới. Hạ cả 2 thủ lĩnh để xem bảng thưởng (Phòng thử không cất thưởng). Phím T để làm lại.',
+    setup: { ...BASE, stage: 'truy_sat', isStill: false, isEndless: false, isWanted: true, skills: { ngu_kiem: 5, thien_loi: 3 }, groups: [] },
+  },
+  'bach-phat': {
+    name: 'Bạch phát', hint: 'Vương Lâm tóc bạc ở ải 8: đánh thường ba nhịp (điểm chỉ, chưởng, đại ấn), đỡ và tung chiêu để xem hình.',
+    setup: { ...BASE, stage: 'huyet_cuu', isStill: false, isEndless: false, isWhiteHair: true, skills: { ngu_kiem: 3 }, groups: [{ id: 'gia_tuong', count: 4 }] },
+  },
   'dang-hoa': {
     name: 'Đằng Hoá Nguyên: chưởng, phiên, xích, vòng hồn', hint: 'Cửu U Chưởng: chạy khỏi vòng đỏ rồi lướt qua sóng. Hồn Phiên: sang nửa bên kia. Xích hồn: đứng giữa hai tia. Vòng hồn: lách qua khe. Phím T để làm lại.',
     setup: { ...BASE, stage: 'huyet_cuu', isStill: false, isEndless: false, groups: [{ id: 'dang_hoa_nguyen', count: 1 }] },

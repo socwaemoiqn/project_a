@@ -12,6 +12,7 @@ import {
 } from '../../data/characterConfig';
 import type { AssetRegistry, CharacterSheetAsset } from '../core/AssetRegistry';
 import type { LoadTask } from '../core/LoadTracker';
+import { WHITE_HAIR } from '../../data/whiteHair';
 import { createPartMesh, createSilhouette, PIXEL, setCellUv, syncSilhouette, type Facing } from './CharacterPartsFactory';
 import type { Pose } from './ModularCharacterRig';
 
@@ -22,10 +23,13 @@ const CELL_INSET = 0.001;
 
 export const sheetKey = (preset: PresetId): string => `${preset}/spriteSheet`;
 
-/** Việc tải sprite sheet của mọi preset có khai báo. Rig tự chuyển sang sheet khi tải xong. */
+export const WHITE_SHEET_KEY = 'whiteHair/spriteSheet';
+
+/** Việc tải sprite sheet của mọi preset có khai báo, kèm bảng tóc bạc. Rig tự chuyển sang sheet khi tải xong. */
 export const characterSheetTasks = (assets: AssetRegistry): LoadTask[] =>
   Object.values(CHARACTER_PRESETS).flatMap(({ id, spriteSheet }) =>
-    spriteSheet ? [(attempt) => assets.loadCharacterSheet(sheetKey(id), spriteSheet.image, spriteSheet.data, attempt)] : []);
+    spriteSheet ? [(attempt: number) => assets.loadCharacterSheet(sheetKey(id), spriteSheet.image, spriteSheet.data, attempt)] : [])
+    .concat((attempt) => assets.loadCharacterSheet(WHITE_SHEET_KEY, WHITE_HAIR.spriteSheet.image, WHITE_HAIR.spriteSheet.data, attempt));
 
 /**
  * Nhân vật vẽ bằng một tấm phẳng duy nhất, mỗi frame là một ô của sprite sheet. Là phần thay thế cho búp bê

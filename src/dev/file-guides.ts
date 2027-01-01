@@ -1435,6 +1435,26 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Luật Cực Cảnh: nạp thanh, bật, tăng tốc, làm boss khựng và tắt.',
     related: ['src/data/extreme.ts', 'src/components/Extreme.tsx'],
   },
+  'src/data/whiteHair.ts': {
+    summary: 'Bạch phát: mốc mở tóc bạc và hình thay cho skin Phàm Nhân.',
+    tweaks: ['Mốc mở và đường dẫn hình: WHITE_HAIR.'],
+    related: ['src/engine/character/ModularCharacterRig.ts'],
+  },
+  'src/data/wanted.ts': {
+    summary: 'Số liệu Truy nã: ải nào có, thanh đầy nhanh chậm, toán truy sát gồm ai và thưởng bao nhiêu.',
+    tweaks: ['Nhịp, toán quái và thưởng: WANTED.'],
+    related: ['src/engine/systems/WantedSystem.ts'],
+  },
+  'src/engine/systems/WantedSystem.ts': {
+    summary: 'Luật Truy nã: nạp thanh, báo trước, thả thủ lĩnh truy sát cùng gia tướng, và báo khi thủ lĩnh bị hạ.',
+    tweaks: ['Số liệu ở WANTED (src/data/wanted.ts).'],
+    related: ['src/data/wanted.ts', 'src/components/WantedBar.tsx'],
+  },
+  'src/components/WantedBar.tsx': {
+    summary: 'Thanh Truy nã dưới thanh tiến trình: độ đầy, cảnh báo và phần thưởng.',
+    tweaks: ['Màu và chuyển động: .wanted-* trong global.css.'],
+    related: ['src/engine/systems/WantedSystem.ts', 'src/styles/global.css'],
+  },
   'src/components/Extreme.tsx': {
     summary: 'Ấn sát ý trên HUD và lớp phủ viền màn hình lúc đang Cực Cảnh.',
     tweaks: ['Lưỡi lửa quanh ấn: FLAMES. Tia sét ở mép màn hình: EDGE_BOLTS. Màu và chuyển động ở .extreme-* trong global.css.'],
@@ -2302,6 +2322,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
       'Tốc độ ngã và đứng dậy: FALL_TIME, RISE_TIME.',
     ],
     related: ['src/data/characterConfig.ts', 'src/engine/sandbox/VFXManager.ts'],
+  },
+  'src/engine/sandbox/SealStrikes.ts': {
+    summary: 'Ba hình đòn đánh thường của dạng Bạch phát: điểm chỉ, chưởng ảnh và đại ấn.',
+    tweaks: ['Thời lượng từng đòn: FINGER_TIME, PALM_TIME, SEAL_TIME; độ cao tay: HAND_HEIGHT.', 'Hình vẽ: paintBeam, paintPalm, paintSeal.'],
+    related: ['src/engine/sandbox/VFXManager.ts', 'src/engine/sandbox/PlayerActions.ts', 'src/data/whiteHair.ts'],
   },
   'src/engine/sandbox/SpriteEffects.ts': {
     summary: 'Phát hiệu ứng từ sprite sheet bằng pool cố định, quay về phía camera hoặc nằm phẳng trên sàn. Ảnh chưa tải xong thì VFXManager dùng hiệu ứng shader.',

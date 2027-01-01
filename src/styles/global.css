@@ -7712,15 +7712,10 @@ input[type='range'] {
 }
 
 .extreme-seal svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.extreme-rim { fill: #120406; stroke: var(--gilt); stroke-width: 2.5; }
-.extreme-stud { fill: var(--gilt); }
-.extreme-blood { transform: translateY(calc((1 - var(--charge)) * 74px)); }
-.extreme-eye { fill: none; stroke: #7a2630; stroke-width: 2.5; }
-.extreme-pupil { fill: #14000a; stroke: #7a2630; stroke-width: 2; }
-.extreme-ring-track { fill: none; stroke: #2b0b10; stroke-width: 4; }
-.extreme-ring { fill: none; stroke: #ff2a3c; stroke-width: 4; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--charge)); }
-.extreme-flames { opacity: 0; }
-.extreme-flames path { fill: #e0142c; stroke: #1c0006; stroke-width: 2; }
+.extreme-blood { transform: translateY(calc((1 - var(--charge)) * 80px)); }
+.extreme-wave { fill: none; stroke: #ff5560; stroke-width: 2; }
+.extreme-ring { fill: none; stroke: #ff2a3c; stroke-width: 3.5; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--charge)); }
+.extreme-flames { opacity: 0; transform-origin: 0 0; }
 
 .extreme-label {
   position: absolute;
@@ -7762,7 +7757,8 @@ input[type='range'] {
 .extreme-seal[data-state='ready'] { cursor: var(--cursor-pointer); }
 .extreme-seal:is([data-state='ready'], [data-state='active']) svg { filter: drop-shadow(0 0 10px #ff2a3c); }
 .extreme-seal:is([data-state='ready'], [data-state='active']) .extreme-flames { opacity: 1; animation: extreme-flicker 0.45s ease-in-out infinite alternate; }
-.extreme-seal:is([data-state='ready'], [data-state='active']) :is(.extreme-eye, .extreme-pupil) { stroke: #ffd2a0; }
+.extreme-seal:is([data-state='ready'], [data-state='active']) .extreme-blood { transform: none; }
+.extreme-seal:is([data-state='ready'], [data-state='active']) .extreme-wave { display: none; }
 .extreme-seal:is([data-state='ready'], [data-state='active']) .extreme-label { border-color: #ff2a3c; }
 .extreme-seal[data-state='ready'] svg { animation: extreme-ready 0.9s ease-in-out infinite; }
 .extreme-seal:focus-visible svg { filter: drop-shadow(0 0 8px var(--accent)); }
@@ -7806,9 +7802,9 @@ input[type='range'] {
   animation: death-word 1.3s cubic-bezier(.22, .8, .24, 1) forwards;
 }
 
-.death-word-ink { fill: #e3132b; stroke: #120003; stroke-width: 9; paint-order: stroke; font-family: var(--font-display); font-size: 140px; font-weight: 700; }
 .death-word-seal { fill: #3d0008; opacity: 0.55; font-family: KaiTi, STKaiti, 'Kaiti SC', serif; font-size: 210px; }
-.death-word-slash { fill: #120003; }
+/* Mực đỏ sẫm trên viền màn đỏ: thêm quầng sáng để chữ nổi lên. */
+.death-word image { filter: drop-shadow(0 0 2px #ffd9c2) drop-shadow(0 0 12px #ff2a3c); }
 
 @keyframes death-word {
   0% { opacity: 0; transform: translate(-50%, -50%) scale(2.6) rotate(-9deg); }
@@ -10809,12 +10805,9 @@ li.battle-slot:not([data-skill]) {
 
 /* Luyện đan (AlchemyForge.tsx, ShopAlchemy.tsx, ElixirSlots.tsx). */
 .alchemy-icon { display: grid; width: 34px; height: 34px; place-items: center; }
-.alchemy-icon svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--tint) 60%, transparent)); }
-.alchemy-stem { fill: none; stroke: #4c8f5c; stroke-width: 2.4; stroke-linecap: round; }
-.alchemy-leaf { fill: #5fae6e; stroke: #245236; stroke-width: 1; }
-.alchemy-bloom { fill: var(--tint); stroke: color-mix(in srgb, var(--tint) 45%, #101010); stroke-width: 1.5; }
-.alchemy-swirl { fill: none; stroke: rgb(255 255 255 / 55%); stroke-width: 2; stroke-linecap: round; }
-.alchemy-shine { fill: rgb(255 255 255 / 75%); }
+.alchemy-icon > img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--tint) 60%, transparent)); }
+.alchemy-recipe { position: relative; }
+.alchemy-recipe > img + img { position: absolute; right: -4%; bottom: -4%; width: 48%; height: 48%; }
 
 .craft-body .alchemy-teacher, .alchemy-teacher { margin: 0; padding: 8px 14px; color: var(--muted); font-style: italic; background: var(--pill); border: 1px solid var(--gilt-soft); border-radius: 10px; }
 
@@ -10962,7 +10955,7 @@ li.battle-slot:not([data-skill]) {
 @keyframes alchemy-rise { 0% { transform: translateY(90px) scale(0.5); } 55% { transform: translateY(-10px) scale(1.35); box-shadow: 0 0 40px var(--accent); } 100% { transform: none; } }
 .alchemy-need { top: 79.5%; width: 112px; padding: 4px; font-size: 12px; background: rgb(8 24 24 / 92%); border: 1px solid #ff8a6a; border-radius: 10px; }
 .alchemy-need[data-ready] { border-color: var(--jade); box-shadow: 0 0 10px rgb(90 220 170 / 25%) inset; }
-.alchemy-need .alchemy-icon { width: 30px; height: 30px; }
+.alchemy-need .alchemy-icon { width: 38px; height: 38px; }
 .alchemy-need b { font-size: 14px; color: #ff8a6a; }
 .alchemy-need[data-ready] b { color: var(--jade); }
 .alchemy-info { display: grid; flex: none; gap: 2px; margin-top: 6px; text-align: center; }
@@ -11143,9 +11136,8 @@ li.battle-slot:not([data-skill]) {
 .challenge-bar i { display: block; height: 100%; background: var(--accent); transform-origin: left; }
 .challenge-bar small { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 .challenge-panel .xianxia-preview-box .challenge-art { width: 96px; height: 96px; }
-.challenge-seal { width: 84px; height: 84px; fill: none; stroke: var(--gilt); stroke-width: 2.5; }
-.challenge-seal path:last-child { fill: rgb(201 165 82 / 35%); }
-.challenge-seal[data-done] path:last-child { fill: var(--jade); }
+.challenge-seal { width: 92px; height: 92px; object-fit: contain; }
+.challenge-seal[data-done] { filter: drop-shadow(0 0 10px rgb(240 199 99 / 60%)); }
 .challenge-panel .challenge-box { padding: 8px 12px; background: rgb(6 22 22 / 70%); border: 1px solid var(--gilt-soft); border-radius: 8px; }
 .challenge-panel .challenge-box h3 { margin: 0 0 4px; }
 .challenge-panel .challenge-box p { margin: 0; }
@@ -11183,3 +11175,25 @@ li.battle-slot:not([data-skill]) {
     .gear-totals { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); }
   }
 }
+
+/* Bảng Thử thách luôn bắt đầu từ trên cùng, lọc ít thẻ cũng không bị kéo xuống giữa màn; chừa sẵn chỗ thanh cuộn để thẻ không xê ngang. */
+.dialog[data-full] .challenge-rack { justify-content: flex-start; scrollbar-gutter: stable; }
+.challenge-rack .challenge-count { width: 100%; margin: 0; }
+.challenge-rack > * { flex: none; }
+
+/* Thanh Truy nã: hàng riêng dưới thanh tiến trình của màn. */
+.stage-bar .wanted-bar { grid-column: 1 / -1; justify-self: center; display: flex; align-items: center; gap: 8px; margin-top: 4px; padding: 2px 12px 3px 4px; background: var(--pill); border: 1px solid var(--gilt-soft); border-radius: 999px; font-size: 12px; white-space: nowrap; }
+.wanted-seal { display: flex; align-items: center; gap: 4px; padding: 1px 8px 1px 2px; color: #ffe9d8; background: #7d1e22; border: 1px solid var(--gilt); border-radius: 999px; font-size: 11px; letter-spacing: 0.04em; }
+.wanted-seal > img { width: 24px; height: 24px; margin: -4px 0; }
+.wanted-line { width: 150px; height: 6px; overflow: hidden; background: rgb(0 0 0 / 50%); border-radius: 3px; }
+.wanted-line i { display: block; height: 100%; background: linear-gradient(90deg, #8a6a2c, var(--accent)); transform-origin: left; transition: transform 0.3s; }
+.stage-bar .wanted-bar:is([data-state='warned'], [data-state='hunting']) { border-color: #ff6a4a; box-shadow: 0 0 10px rgb(255 74 58 / 55%); }
+.stage-bar .wanted-bar[data-state='warned'] { animation: wanted-pulse 0.7s ease-in-out infinite alternate; }
+.stage-bar .wanted-bar[data-state='caught'] { color: var(--accent); border-color: var(--jade); }
+body:has(.wanted-bar) .encounter { top: 110px; }
+@keyframes wanted-pulse { to { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .stage-bar .wanted-bar[data-state='warned'] { animation: none; } }
+/* Bảng thưởng đọc xong thì tự mờ đi, để khỏi che sân tới hết trận. */
+.stage-bar .wanted-bar[data-state='caught'] { animation: wanted-fade 0.6s 8s forwards; }
+.stage-bar .wanted-bar[data-state='fled'] { animation: wanted-fade 0.6s 4s forwards; }
+@keyframes wanted-fade { to { opacity: 0; visibility: hidden; } }

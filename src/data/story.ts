@@ -18,6 +18,7 @@ export type Destination = StageId | HubId | 'tam_ma';
 export const STORY_FLAGS = ['prologue', 'father_intro', 'forest_won', 'film_thien_chau', 'situ_awaken', 'father_won', 'situ_omen', 'film_co_dam', 'situ_dragon', 'tribulation',
   'duong_nui_intro', 'duong_nui_opening', 'duong_nui_finale', 'duong_nui_won', 'loi_hau_son_intro', 'loi_hau_son_finale', 'loi_hau_son_won',
   'khe_linh_mach_opening', 'khe_linh_mach_finale', 'khe_linh_mach_won', 'khao_hach_intro', 'khao_hach_finale', 'khao_hach_won', 'film_ngoai_mon',
+  'wanted_arrive', 'wanted_caught',
   'chapter_bridge', 'ha_son_intro', 'ha_son_opening', 'ha_son_won', 'no_cu_intro', 'dam_suong_intro', 'dam_suong_opening', 'dam_suong_won',
   'dang_le_intro', 'dang_le_won', 'truy_sat_intro', 'truy_sat_opening', 'truy_sat_won', 'quyet_minh_intro', 'quyet_minh_won', 'thon_chay_opening', 'thon_chay_won', 'huyet_cuu_ending', 'huyet_cuu_won',
   'film_chuong2_mo', 'film_no_cu', 'film_dang_le', 'film_quyet_minh', 'film_huyet_cuu', 'film_chuong2_ket'] as const;
@@ -438,9 +439,11 @@ export const CHAPTER_BRIDGE = { dialogue: 'chapter_bridge', after: 'situ_dragon'
 
 /** Câu nói giữa trận, hiện như phụ đề và không dừng trận. Mã cũng là cờ đã nghe trong ô lưu. */
 export type BattleLineId = 'duong_nui_opening' | 'duong_nui_finale' | 'loi_hau_son_finale' | 'khe_linh_mach_opening' | 'khe_linh_mach_finale' | 'khao_hach_finale'
-  | 'ha_son_opening' | 'dam_suong_opening' | 'truy_sat_opening' | 'thon_chay_opening' | 'huyet_cuu_ending';
+  | 'ha_son_opening' | 'dam_suong_opening' | 'truy_sat_opening' | 'thon_chay_opening' | 'huyet_cuu_ending' | 'wanted_arrive' | 'wanted_caught';
 
 export const BATTLE_LINES: Readonly<Record<BattleLineId, DialogueLine>> = {
+  wanted_arrive: { who: 'gia_tuong', vi: 'Thấy rồi! Lấy đầu hắn lĩnh thưởng.', en: 'There he is! His head is worth a bounty.' },
+  wanted_caught: { who: 'situ_nan', vi: 'Lục túi chúng đi. Bọn săn người mang theo không ít đâu.', en: 'Search their bags. Man-hunters never travel light.' },
   ha_son_opening: { who: 'situ_nan', vi: 'Chúng nhìn túi của ngươi, không nhìn mặt ngươi đâu.', en: 'They are looking at your pouch, not your face.' },
   dam_suong_opening: { who: 'wang_lin', vi: 'Sương dày quá, không thấy bờ.', en: 'The mist is so thick I cannot see the shore.' },
   truy_sat_opening: { who: 'gia_tuong', vi: 'Lão tổ có lệnh, bắt sống.', en: 'The patriarch wants him alive.' },

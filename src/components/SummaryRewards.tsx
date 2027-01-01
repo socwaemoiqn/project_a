@@ -7,7 +7,7 @@ import type { Strings } from '../data/locale';
 import { formatNumber } from './formatNumber';
 import { CrystalIcon } from './CrystalIcon';
 import { MATERIAL_IDS } from '../data/alchemy';
-import { ElixirIcon, MaterialIcon } from './AlchemyIcons';
+import { RecipeIcon, MaterialIcon } from './AlchemyIcons';
 import type { EventBus, RunSummary } from '../engine/core/EventBus';
 import { GearLoot } from './GearLoot';
 import { ChallengeNotice } from './ChallengeNotice';
@@ -54,7 +54,7 @@ export function SummaryRewards({ bus, strings, summary, isVictory, dropsHerb }: 
             ))}
             {summary.recipes.map((id) => (
               <li key={id} tabIndex={0}>
-                <ElixirIcon id={id} />
+                <RecipeIcon id={id} />
                 <b>{strings.alchemy.newRecipe}</b>
                 <span>{strings.alchemy.pills[id]}</span>
               </li>

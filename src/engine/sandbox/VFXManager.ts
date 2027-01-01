@@ -1,7 +1,7 @@
 /**
  * @file Mọi hiệu ứng hình ảnh dùng pool: kiếm khí, tia lửa, sóng xung kích, trận hộ thân, trận pháp, và vùng cảnh báo `Telegraph`
  * (vùng của boss vẽ theo mức người chơi chọn, `setBossWarning`).
- * Các hệ thống chiến đấu, `PlayerActions` và `runFeedback` gọi. Không chứa luật chơi. Hiệu ứng sprite sheet giao cho `SpriteEffects`, tia văng khi quái trúng đòn giao cho `HitSpray`, yêu khí của boss giao cho `MiasmaBurst`.
+ * Các hệ thống chiến đấu, `PlayerActions` và `runFeedback` gọi. Không chứa luật chơi. Đòn đánh thường của Bạch phát giao cho `SealStrikes`, hiệu ứng sprite sheet giao cho `SpriteEffects`, tia văng khi quái trúng đòn giao cho `HitSpray`, yêu khí của boss giao cho `MiasmaBurst`.
  */
 import * as THREE from 'three';
 import { ANIMATION_TIMING } from '../../data/characterConfig';
@@ -11,6 +11,7 @@ import { BOSS_FLOW } from '../../data/stages';
 import { drawTaijiYang, drawTrigrams } from '../core/bagua';
 import { HitSpray, type SprayPower } from './HitSpray';
 import { MiasmaBurst } from './MiasmaBurst';
+import { SealStrikes, type SealMove } from './SealStrikes';
 import { SpriteEffects } from './SpriteEffects';
 import type { SpriteEffectId } from '../../data/spriteEffects';
 
@@ -364,6 +365,7 @@ export class VFXManager {
   );
   private readonly spray = new HitSpray();
   private readonly miasma = new MiasmaBurst();
+  private readonly seals = new SealStrikes();
   private readonly slashes: TimedFx[] = [];
   /** Vận tốc bay của từng kiếm khí, cùng chỉ số với `slashes`. */
   private readonly slashDrift = Array.from({ length: SLASH_POOL }, () => new THREE.Vector3());
@@ -489,7 +491,7 @@ export class VFXManager {
     this.light.position.y = 1;
     this.group.add(
       this.light, this.mist.mesh, this.sparks.mesh, this.spray.mesh, this.guard, this.guardSeal, this.magic, this.tipGlow,
-      this.pulse, this.sprites.group, this.miasma.group,
+      this.pulse, this.sprites.group, this.miasma.group, this.seals.group,
     );
   }
 
@@ -517,6 +519,14 @@ export class VFXManager {
     // Chém sang trái thì hình đã xoay nửa vòng, nên lật lại để nhát chém xuống vẫn quét từ trên xuống.
     fx.mesh.scale.set(scale, (aimX < 0 ? -1 : 1) * (step === 0 ? 1 : -1) * scale, 1);
     this.start(fx, color);
+  }
+
+  /**
+   * Đòn đánh thường của Bạch phát: điểm chỉ, chưởng hoặc đại ấn, thay kiếm khí. Xem {@link SealStrikes.strike}.
+   */
+  sealStrike(origin: THREE.Vector3, billboard: THREE.Quaternion, aimX: number, aimZ: number, move: SealMove, reach: number, color: number): void {
+    this.seals.strike(origin, billboard, aimX, aimZ, move, reach);
+    if (move === 2) this.shockwave(origin.x + aimX * reach * 0.65, origin.z + aimZ * reach * 0.65, reach * 0.8, color);
   }
 
   /** Khinh công: làn sương nhẹ bốc lên sau bàn chân vừa chạm đất. */
@@ -839,6 +849,7 @@ export class VFXManager {
     this.isCueFresh = false;
     this.sprites.update(dt, camera);
     this.miasma.update(dt);
+    this.seals.update(dt);
     this.mist.update(dt, camera.quaternion);
     this.sparks.update(dt, camera.quaternion);
     this.spray.update(dt, camera.quaternion);

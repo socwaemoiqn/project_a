@@ -11,6 +11,9 @@ import { TAM_MA_GRADES, type TamMaGrade } from './tamMa';
 export const FOUNDATION_GRADES = TAM_MA_GRADES;
 export type FoundationGrade = TamMaGrade;
 
+/** Tốc độ chạy cơ bản trước và sau khi đột phá Trúc Cơ, phẩm nào cũng vậy. Các phần trăm cộng thêm tính trên mức mới. */
+export const FOUNDATION_BASE_SPEED = { from: 4, to: 4.5 } as const;
+
 /** Cột chỉ số của từng phẩm. Số là phần cộng thêm (0.06 là 6%), `rerolls` là số lượt đổi thẻ mỗi ván. Chưa đo bằng máy cân bằng. */
 export interface FoundationBonus {
   damage: number;

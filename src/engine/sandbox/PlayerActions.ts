@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { DRAGON_PALM } from '../../data/dragonPalm';
 import { FIVE_ELEMENT_COLORS, FIVE_ELEMENTS, FIVE_FIST_REACH } from '../../data/fiveElements';
 import { FREEZE_SPELL } from '../../data/freezeSpell';
+import { WHITE_HAIR } from '../../data/whiteHair';
 import { RAIN_SPELL } from '../../data/rainSpell';
 import { FROST_SWORD, qTitle, SKIN_Q } from '../../data/skinSkills';
 import type { SpellId } from '../../data/spells';
@@ -90,12 +91,16 @@ export class PlayerActions implements GameSystem {
   attack(step: 0 | 1, aimX: number, aimZ: number): void {
     const { player, camera, vfx, audio, combat, stats, shake, freeze } = this.context;
     const { reach, halfArc, damage, slashColor } = player.preset.weapon;
+    const isSeal = player.rig.isWhiteLook;
+    const color = isSeal ? WHITE_HAIR.strikeColor : slashColor;
     // Đối diện hẳn camera, không ngả theo tấm phẳng của nhân vật, để góc chéo trên màn hình khớp với hướng trên sàn.
-    vfx.slash(player.position, camera.quaternion, aimX, aimZ, step, reach, slashColor);
+    // Bạch phát không cầm kiếm: ba nhịp combo lần lượt là điểm chỉ, chưởng, đại ấn.
+    if (isSeal) vfx.sealStrike(player.position, camera.quaternion, aimX, aimZ, ((player.animator.comboCount + 2) % 3) as 0 | 1 | 2, reach, color);
+    else vfx.slash(player.position, camera.quaternion, aimX, aimZ, step, reach, color);
     audio.play('swing');
     this.context.boons.onAttack(aimX, aimZ);
     const arc = { halfAngle: halfArc, aimX, aimZ };
-    if (combat.strike({ reach, arc, damage: damage * stats.damage, knockback: 4, color: slashColor, source: 'slash' }) === 0) return;
+    if (combat.strike({ reach, arc, damage: damage * stats.damage, knockback: 4, color, source: 'slash' }) === 0) return;
     audio.play('impact');
     shake(0.22);
     freeze(0.05);

@@ -13,6 +13,7 @@ import { BoonBadge } from './BoonBadge';
 import { formatTime } from './formatTime';
 import { BossIcon, ChampionIcon, StoneIcon } from './TitleAssets';
 import { TribulationBadge } from './TribulationBadge';
+import { WantedBar } from './WantedBar';
 
 interface StageBarProps {
   bus: EventBus;
@@ -77,6 +78,7 @@ export function StageBar({ bus, strings, stage, tier }: StageBarProps) {
           {boss ? <BossIcon /> : <ChampionIcon />}
         </span>
       </div>
+      <WantedBar bus={bus} strings={strings} />
     </section>
   );
 }

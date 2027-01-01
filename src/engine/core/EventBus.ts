@@ -21,6 +21,7 @@ import type { Indicators } from '../systems/OffscreenTracker';
 import type { CharacterState, CharacterSubState, PresetId, TriggerAction } from '../../data/characterConfig';
 import type { AfflictionKind, ElementWord } from '../../data/afflictions';
 import type { ChampionId } from '../../data/champions';
+import type { WantedState } from '../../data/wanted';
 import type { EncounterId } from '../../data/encounters';
 import type { EncounterStatus } from '../systems/EncounterSystem';
 import type { BoonId } from '../../data/boons';
@@ -246,6 +247,10 @@ export interface EngineEvents {
   'chest:change': ChestOpening | null;
   /** Tinh anh vừa ra. */
   'champion:appeared': { id: ChampionId };
+  /** Thanh Truy nã, null là ván này không có hoặc đã lỡ. `percent` là độ đầy. */
+  'wanted:change': { state: WantedState; percent: number; left: number } | null;
+  /** Thưởng vừa nhận khi hạ thủ lĩnh truy sát. */
+  'wanted:reward': { stones: number; crystals: number; level: number; materials: number; hasRecipe: boolean };
   /** Sự kiện giữa trận vừa bắt đầu, xong hoặc lỡ. `stones` là Linh Thạch thưởng. Null là bị dọn đi, không báo gì. */
   'encounter:change': { id: EncounterId; state: 'active' | 'done' | 'failed'; stones?: number; goal?: number } | null;
   /** Đã đổi sức mạnh ở Tế đàn trong ván này chưa. */
@@ -274,7 +279,7 @@ export interface EngineEvents {
   /** Ở thôn nên làm gì tiếp: `talk` là cha có chuyện muốn nói, `pearl` là Tư Đồ Nam có chuyện muốn nói, `gate` là ra cổng thôn, `portal` là tới truyền tống trận vì cổng đã khoá. `near` là người hoặc trận đang đứng đủ gần để bấm F. */
   'village:change': { hub: HubId; goal: 'talk' | 'pearl' | 'gate' | 'portal' | 'market'; near: NpcId | 'portal' | 'seclusion' | 'shop' | 'board' | null } | null;
   /** Đoạn thoại đang mở, nhân vật đứng yên chờ `cmd:dialogue-end`. */
-  'dialogue:change': { id: DialogueId } | null;
+  'dialogue:change': { id: DialogueId; isWhiteHair: boolean } | null;
   /** Phải chiếu phim này rồi mới vào ải. Chờ `cmd:film-end`. */
   'film:change': { id: FilmId };
   /** Trận boss vừa ngã ngũ, để boss nói câu cuối. Chỉ phát khi boss đang ở trên sân. */
@@ -376,6 +381,8 @@ export interface EngineEvents {
   'cmd:trigger': { action: TriggerAction };
   /** Đổi nhân vật. Đang chơi thì ván bắt đầu lại từ đầu. */
   'cmd:preset': { preset: PresetId };
+  /** Để tóc đen hay tóc bạc sau khi đã mở Bạch phát. Chỉ ở thôn. */
+  'cmd:hair': { isBlack: boolean };
   /** Chọn hai chiêu mang theo. Chỉ có tác dụng ở màn hình bắt đầu và ở thôn, và được lưu khi vào ván. `isPractice` là đổi bộ của ải Luyện tập, không lưu. */
   'cmd:loadout': { loadout: SpecialLoadout; isPractice?: boolean };
   /** Chọn bộ kỹ năng thường, cùng điều kiện với `cmd:loadout`. Engine bỏ thứ còn khoá và luôn giữ lại ít nhất một kỹ năng. */

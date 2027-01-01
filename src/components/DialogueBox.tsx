@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Lang, Strings } from '../data/locale';
 import { DIALOGUES, DIALOGUE_SPEED, SPEAKERS, type DialogueId } from '../data/story';
+import { WHITE_HAIR } from '../data/whiteHair';
 import type { EventBus } from '../engine/core/EventBus';
 import { keepGameFocus } from './GameHUD';
 import { JadeCorners } from './TitleAssets';
@@ -15,18 +16,21 @@ interface DialogueBoxProps {
   strings: Strings;
   lang: Lang;
   id: DialogueId;
+  /** Bạch phát: lời của Vương Lâm dùng chân dung tóc bạc. */
+  isWhiteHair: boolean;
 }
 
 const NEXT_KEYS = ['Space', 'Enter', 'KeyF'];
 
-export function DialogueBox({ bus, strings, lang, id }: DialogueBoxProps) {
+export function DialogueBox({ bus, strings, lang, id, isWhiteHair }: DialogueBoxProps) {
   const { lines } = DIALOGUES[id];
   const [index, setIndex] = useState(0);
   /** Câu gần nhất đã hiện hết chữ. */
   const [typedIndex, setTypedIndex] = useState(-1);
   const isTyped = typedIndex === index;
   const { who, [lang]: text } = lines[index];
-  const { name, role, portrait } = SPEAKERS[who];
+  const { name, role, portrait: usual } = SPEAKERS[who];
+  const portrait = isWhiteHair && who === 'wang_lin' ? WHITE_HAIR.portrait : usual;
   const shownRef = useRef<HTMLSpanElement>(null);
   const restRef = useRef<HTMLSpanElement>(null);
 

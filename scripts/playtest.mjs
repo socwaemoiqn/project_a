@@ -8059,6 +8059,103 @@ test('ải 7 và 8 Chương 2: thôn cháy, hồn nô đầu đàn, Đằng Hoá
   assert.deepEqual(fight, { alive: true, share: 0.6, left: 119, early: 1, late: 2, result: 'VICTORY' });
 });
 
+test('bạch phát: mở sau ải 7, đổi tóc đen lại được, lưu theo ô', async (page) => {
+  const result = await look(page, () => {
+    const save = () => engine.saves.loadSlot(engine.saves.activeSlot);
+    engine.bus.emit('cmd:start', { stage: 'stage_1' });
+    engine.saves.addMilestones(engine.saves.activeSlot, ['stage:thon_chay']);
+    const opened = { black: save()?.blackHair, has: save()?.milestones.includes('stage:thon_chay') };
+    engine.saves.setBlackHair(engine.saves.activeSlot, true);
+    const off = save()?.blackHair;
+    engine.player.rig.setWhiteHair(true);
+    return { ...opened, off };
+  });
+  assert.deepEqual(result, { black: false, has: true, off: true });
+  await page.evaluate(() => { window.location.hash = '#thu/bach-phat'; });
+  await page.waitForFunction(() => engine.run.currentStage === 'huyet_cuu' && engine.player.rig.sheetData !== null);
+  await look(page, () => window.drive(1));
+});
+
+test('truy nã: thanh đầy, báo trước, toán truy sát ra, hạ thủ lĩnh được thưởng', async (page) => {
+  await page.evaluate(() => { window.location.hash = '#thu/truy-na'; });
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.run.currentStage === 'truy_sat');
+  const warned = await look(page, () => { engine.player.isImmortal = true; window.drive(0.5); return engine.wanted.state; });
+  assert.equal(warned, 'warned');
+  await page.waitForSelector('.wanted-bar[data-state="warned"]');
+  const hunt = await look(page, () => {
+    window.drive(5.5);
+    return { state: engine.wanted.state, leaders: engine.wanted.leaders.map((enemy) => enemy.championId), guards: engine.enemies.active.filter((enemy) => enemy.id === 'gia_tuong' && !enemy.championId).length };
+  });
+  assert.equal(hunt.state, 'hunting');
+  assert.deepEqual(hunt.leaders, ['truy_binh', 'truy_binh']);
+  assert.ok(hunt.guards >= 6, String(hunt.guards));
+  const spared = await look(page, () => {
+    const guards = () => engine.enemies.active.filter((enemy) => enemy.isHunter && enemy.isAlive).length;
+    const before = guards();
+    engine.extreme.fill();
+    engine.castExtreme();
+    const isStunned = engine.enemies.active.some((enemy) => enemy.isHunter && enemy.isStunned);
+    window.drive(2);
+    return { before, after: guards(), isStunned, state: engine.extreme.state };
+  });
+  assert.equal(spared.state, 'active');
+  assert.equal(spared.isStunned, false);
+  const result = await look(page, () => {
+    // Phòng thử không cất thưởng; tạm coi là ván thật để kiểm tra phần cộng.
+    Object.defineProperty(engine.run, 'isCounted', { get: () => true, configurable: true });
+    const before = { earned: engine.run.earned, crystals: engine.run.crystalLoot[2] };
+    for (let i = 0; i < 40 && engine.wanted.leaders.length; i++) {
+      engine.combat.hurt(engine.wanted.leaders[0], { damage: 1e6, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash');
+      window.drive(0.05);
+    }
+    const gained = { state: engine.wanted.state, earned: engine.run.earned - before.earned, crystals: engine.run.crystalLoot[2] - before.crystals };
+    delete engine.run.isCounted;
+    return gained;
+  });
+  assert.equal(result.state, 'caught');
+  assert.ok(result.earned >= 900, String(result.earned));
+  assert.ok(result.crystals >= 2, String(result.crystals));
+  await page.waitForSelector('.wanted-bar[data-state="caught"]');
+});
+
+test('truy nã: tinh anh cuối thì giữ, boss tới thì toán săn rút lui, hạ ít quái thì thoát', async (page) => {
+  await page.evaluate(() => { window.location.hash = '#thu/truy-na'; });
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.run.currentStage === 'truy_sat');
+  const result = await look(page, () => {
+    engine.player.isImmortal = true;
+    window.drive(6);
+    const hunters = () => engine.enemies.active.filter((enemy) => enemy.isHunter && enemy.isAlive).length;
+    const before = { state: engine.wanted.state, hunters: hunters() };
+    // Phòng thử không ra đợt quái, nên báo lượt boss thẳng. Ải này kết bằng tinh anh cuối nên toán săn ở lại.
+    engine.wanted.context.events.emit('boss:due', null);
+    window.drive(1);
+    const kept = engine.wanted.state;
+    // Giả làm ải có boss.
+    Object.defineProperty(engine.difficulty, 'finale', { get: () => undefined, configurable: true });
+    engine.wanted.context.events.emit('boss:due', null);
+    window.drive(1);
+    const after = { state: engine.wanted.state, hunters: hunters(), leaders: engine.wanted.leaders.length };
+    // Nạp thanh bằng tay: 100 quái đã ra, hạ `kills` con, xét ở phần `progress` của ải.
+    const total = engine.difficulty.durationMinutes * 60;
+    const charge = (kills, progress) => {
+      engine.wanted.reset();
+      engine.spawner.spawnedCount = 100;
+      engine.difficulty.elapsed = total * progress;
+      engine.wanted.update(0, { isRunning: true });
+      engine.wanted.kills = kills;
+      engine.wanted.update(0, { isRunning: true });
+      return engine.wanted.state;
+    };
+    delete engine.difficulty.finale;
+    return { kept, before, after, eager: charge(90, 0.6), slow: charge(40, 0.75), escaped: charge(40, 0.82) };
+  });
+  assert.equal(result.before.state, 'hunting');
+  assert.ok(result.before.hunters >= 2, String(result.before.hunters));
+  assert.equal(result.kept, 'hunting');
+  assert.deepEqual(result.after, { state: 'fled', hunters: 0, leaders: 0 });
+  assert.deepEqual([result.eager, result.slow, result.escaped], ['warned', 'charging', null]);
+});
+
 test('Cực Cảnh: nạp sát ý, bật bằng V, nhanh hơn, làm boss khựng rồi tắt', async (page) => {
   await page.evaluate(() => { window.location.hash = '#thu/cuc-canh'; });
   await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.enemies.active.some((enemy) => enemy.id === 'dang_hoa_nguyen'));
@@ -8077,10 +8174,10 @@ test('Cực Cảnh: nạp sát ý, bật bằng V, nhanh hơn, làm boss khựng
     const after = { state: engine.extreme.state, speed: engine.statSheet.values.moveSpeed, charge: engine.extreme.charge };
     engine.events.emit('player:perfectBlock', null);
     window.drive(0.1);
-    // Boss đã ra nên có 1 + 2 lượt; dùng nốt hai lượt thì hết, không nạp được nữa.
+    // Boss đã ra nên có 2 + 2 lượt; dùng nốt ba lượt thì hết, không nạp được nữa.
     const left = engine.extreme.uses;
     const charged = engine.extreme.charge;
-    for (let use = 0; use < 2; use++) {
+    for (let use = 0; use < 3; use++) {
       engine.extreme.fill();
       engine.extreme.activate();
       for (let i = 0; i < 150 && engine.extreme.state === 'active'; i++) window.drive(0.1);
@@ -8095,7 +8192,7 @@ test('Cực Cảnh: nạp sát ý, bật bằng V, nhanh hơn, làm boss khựng
   assert.deepEqual([result.after.state, result.after.speed], ['charging', before.speed]);
   assert.ok(result.after.charge < 0.1, String(result.after.charge));
   assert.ok(result.charged >= 0.5);
-  assert.equal(result.left, 2);
+  assert.equal(result.left, 3);
   assert.deepEqual(result.spent, { state: 'spent', uses: 0, charge: 0 });
 });
 

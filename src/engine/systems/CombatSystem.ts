@@ -88,6 +88,8 @@ export interface Strike {
   stun?: number;
   /** Tâm đòn quét khi không phải chỗ người chơi đứng (đòn của phân thân). */
   origin?: { readonly x: number; readonly z: number };
+  /** Bỏ qua toán truy sát (cú nổ Cực Cảnh). */
+  sparesHunters?: boolean;
   /** Để lại thêm hiệu ứng (và phản ứng) của các hệ này lên mỗi con trúng đòn, theo thứ tự ghi. */
   elements?: readonly DamageElement[];
 }
@@ -237,6 +239,7 @@ export class CombatSystem implements GameSystem {
     for (const target of this.targets) targets.push(target);
     let hits = 0;
     for (const target of targets) {
+      if (strike.sparesHunters && target instanceof Enemy && target.isHunter) continue;
       if (!this.hit(target, strike, hits)) continue;
       hits++;
       if (strike.stun && target instanceof Enemy) target.stun(strike.stun);

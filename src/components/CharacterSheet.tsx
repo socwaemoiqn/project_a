@@ -26,6 +26,8 @@ interface CharacterSheetProps {
   onShow: (stat: StatId) => void;
   onCultivate: () => void;
   onChangeSkin: () => void;
+  /** Nút đổi tóc, chỉ có khi đã mở Bạch phát. */
+  hair?: { isWhite: boolean; onToggle: () => void };
   /** Mốc kích hoạt bộ đang có, để lực chiến tính cả điểm bộ. */
   sets?: SetTiers;
 }
@@ -35,7 +37,7 @@ const CULTIVATED: readonly StatId[] = ['damage', 'maxHp', 'magnet'];
 /** Chưa có nguồn nào tăng, chờ trang bị và cảnh giới sau. */
 const UNRAISED: readonly StatId[] = ['resist', 'recovery'];
 
-export function CharacterSheet({ strings, character, progress, realm, shown, onShow, onCultivate, onChangeSkin, sets }: CharacterSheetProps) {
+export function CharacterSheet({ strings, character, progress, realm, shown, onShow, onCultivate, onChangeSkin, hair, sets }: CharacterSheetProps) {
   const { values, modifiers } = progress.stats;
   const show = (stat: StatId, ratio: number): string => formatStat(stat, ratio, character);
   const toneAt = (stat: StatId): string | undefined => (show(stat, values[stat]) === show(stat, STAT_BASE[stat]) ? undefined : toneOf(stat, values[stat]));
@@ -68,6 +70,7 @@ export function CharacterSheet({ strings, character, progress, realm, shown, onS
             <span className="sheet-power">{strings.gear.power} <strong>{formatNumber(combatPower(values, sets), strings)}</strong></span>
             <div>
               <button type="button" className="sheet-skins" onClick={onChangeSkin}>{strings.presets[character.id]} · {strings.skin.change}</button>
+              {hair && <button type="button" className="sheet-skins" onClick={hair.onToggle}>{hair.isWhite ? strings.skin.blackHair : strings.skin.whiteHair}</button>}
             </div>
           </figcaption>
           <span className="sheet-ring" aria-hidden="true" />

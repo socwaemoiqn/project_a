@@ -4,6 +4,54 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.219.7 - 2027-01-01 19:03 - Tinh anh cuối không xoá Truy nã
+
+- [Cân bằng] Toán truy sát chỉ rút lui khi boss ra. Tinh anh cuối của ải ngắn xuất hiện thì chúng vẫn ở lại và vẫn có thưởng.
+
+## 0.219.6 - 2027-01-01 19:01 - Truy nã theo số quái đã hạ
+
+- [Cân bằng] Thanh Truy nã đầy theo phần quái bạn đã hạ: đánh hăng thì bị săn sớm, hạ dưới một nửa số quái thì thoát.
+- [Cân bằng] Boss ra thì toán truy sát rút lui, không còn thưởng.
+
+## 0.219.5 - 2027-01-01 18:52 - Hình Bạch phát chính thức
+
+- [Giao diện] Vương Lâm tóc bạc có hình vẽ riêng: áo tro viền đỏ huyết, hai tay không, niệm ấn và ra chưởng.
+- [Giao diện] Khung thoại dùng chân dung tóc bạc khi đã Bạch phát.
+
+## 0.219.4 - 2027-01-01 18:42 - Bạch phát đánh bằng chỉ, chưởng và ấn
+
+- [Tính năng] Vương Lâm tóc bạc không chém kiếm nữa: đòn đánh thường lần lượt là điểm chỉ, chưởng và đại ấn. Tầm đánh và sát thương giữ nguyên.
+
+## 0.219.3 - 2027-01-01 16:19 - Icon vẽ mới cho luyện đan, Truy nã, thử thách
+
+- [Giao diện] Linh dược, đan, đan phương, ấn Truy nã và ấn thử thách dùng tranh vẽ.
+
+## 0.219.2 - 2027-01-01 16:16 - Ấn Cực Cảnh vẽ mới
+
+- [Giao diện] Ấn Cực Cảnh dùng tranh vẽ: vành sắt, huyết nhãn mở dần theo sát ý, vành lửa; chữ "Tử" thư pháp mới.
+
+## 0.219.1 - 2027-01-01 16:05 - Toán truy sát đông gấp đôi
+
+- [Cân bằng] Truy nã gọi 2 thủ lĩnh và 6 gia tướng; sét "Tử" và cú nổ Cực Cảnh không đụng tới họ.
+
+## 0.219.0 - 2027-01-01 16:03 - Bạch phát
+
+- [Tính năng] Thắng ải 7 thì tóc Vương Lâm bạc trắng. Trang Nhân vật đổi lại tóc đen được; không đổi chỉ số.
+
+## 0.218.0 - 2027-01-01 15:58 - Truy nã
+
+- [Tính năng] Ải 5 tới 7 có thanh Truy nã: đầy thì thủ lĩnh truy sát Đằng gia và 3 gia tướng kéo tới.
+- [Tính năng] Hạ thủ lĩnh được Linh Thạch, Huyền Tinh, linh dược, có khi cả đan phương.
+
+## 0.217.0 - 2027-01-01 15:51 - Thêm lượt Cực Cảnh, Trúc Cơ chạy nhanh hơn
+
+- [Cân bằng] Đánh quái được bật Cực Cảnh 2 lần; boss cuối ra vẫn thêm 2 lần.
+- [Cân bằng] Đột phá Trúc Cơ thì tốc độ chạy cơ bản tăng từ 4 lên 4,5.
+
+## 0.216.2 - 2027-01-01 15:46 - Bảng Thử thách không còn trồi lên xuống
+
+- [Sửa lỗi] Đổi bộ lọc không còn làm thanh tiến độ và các thẻ dời lên xuống.
+
 ## 0.216.1 - 2027-01-01 15:42 - Chỉ số trang bị chia theo cột
 
 - [Giao diện] Chỉ số từ trang bị chia cột Tấn công, Phòng thủ, Tiện ích; màn rộng thì Kích hoạt bộ là cột thứ tư.

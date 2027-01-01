@@ -153,6 +153,32 @@
         }
       ]
     },
+    "truy_binh": {
+      "base": "gia_tuong",
+      "size": 1.6,
+      "maxHp": 300,
+      "contactDamage": 14,
+      "specials": [
+        {
+          "kind": "bolt",
+          "art": "net",
+          "isMajor": true,
+          "sound": "bloodShot",
+          "shake": 0.15,
+          "minRange": 0,
+          "windup": 0.9,
+          "count": 5,
+          "spread": 1,
+          "speed": 8,
+          "range": 12,
+          "bulletRadius": 0.3,
+          "damage": 14,
+          "knockback": 5,
+          "cooldown": 3.5,
+          "breakStun": 0.7
+        }
+      ]
+    },
     "chap_phap": {
       "base": "de_tu",
       "size": 1.7,

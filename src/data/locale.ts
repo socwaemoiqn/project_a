@@ -84,6 +84,7 @@ export interface Strings {
   usePearl: string;
   /** Trận Tâm ma. `noteRecorded` dùng khi trận đi từ cảnh độ kiếp, `best` là nhãn của phẩm cao nhất đã đạt. */
   foundation: {
+    baseSpeed: string;
     /** Tên bậc tu Trúc Cơ và chữ của `FoundationPanel`. */
     eyebrow: string; step: string; stepsTitle: string; stepsBonus: string; stepsNone: string; core: string; locked: string; lockedButton: string; view: string; stepsNext: string; stepsDone: string;
     realm: string; seclusion: string; riteTab: string; breakTab: string;
@@ -453,6 +454,8 @@ export interface Strings {
   character: string;
   /** Trang Skin của bảng Nhân vật. `element` là "Sát thương hệ {element}". */
   skin: {
+    blackHair: string;
+    whiteHair: string;
     tab: string;
     origin: string;
     change: string;
@@ -521,6 +524,7 @@ export interface Strings {
   extreme: string;
   extremeMeter: string;
   extremeHint: string;
+  wanted: { label: string; warned: string; hunting: string; fled: string; caught: string; recipe: string };
   padControls: string;
   padList: readonly (readonly [buttons: string, action: string])[];
   /** Thanh gợi ý nút khi đi menu bằng tay cầm: bảng thường, bảng có tab, bảng chọn thẻ hay tổng kết, thoại và phim, ở thôn. */
@@ -765,7 +769,7 @@ const vi: Strings = {
   usePearl: 'Tu luyện',
   foundation: {
     eyebrow: 'Trúc Cơ · {grade}', step: '{phase} tầng {layer}', stepsTitle: 'Tu luyện Trúc Cơ', stepsBonus: 'Đang được cộng', core: 'Kết Đan', locked: 'Chưa đột phá. Chỉ xem trước, chưa tu được.', lockedButton: 'Cần đột phá Trúc Cơ', view: 'Xem cảnh giới Trúc Cơ', stepsNone: 'Chưa tu bậc nào.', stepsNext: 'Bậc kế cộng thêm', stepsDone: 'Đã viên mãn Trúc Cơ',
-    realm: 'Trúc Cơ', seclusion: 'Bế quan', riteTab: 'Độ kiếp', breakTab: 'Đột phá', name: 'Trúc Cơ {grade}',
+    baseSpeed: 'Tốc độ chạy cơ bản', realm: 'Trúc Cơ', seclusion: 'Bế quan', riteTab: 'Độ kiếp', breakTab: 'Đột phá', name: 'Trúc Cơ {grade}',
     titles: { pham: '', nhan: 'Nhân Đạo Chân Tu', dia: 'Địa Đạo Chân Nhân', thien: 'Thiên Đạo Chi Tử' }, noTitle: 'Không có danh hiệu',
     stats: { damage: 'Sát thương', maxHp: 'Máu tối đa', spirit: 'Hồi linh lực', moveSpeed: 'Tốc độ chạy', cooldown: 'Thời gian hồi', recovery: 'Giải bất lợi', rerolls: 'Lượt đổi thẻ', critChance: 'Tỉ lệ chí mạng', finalAmp: 'Sát thương cuối', dodge: 'Né tránh', finalReduce: 'Giảm thương cuối' },
     compare: 'So sánh bốn phẩm', conditions: 'Điều kiện',
@@ -1071,6 +1075,7 @@ const vi: Strings = {
     cot_ma: { name: 'Cốt Ma', text: 'Đấm đất cho gai xương mọc lan thành hàng. Né ngang.' },
   },
   championTexts: {
+    truy_binh: 'Xông giáo tới, rồi quăng lưới bắt sống.',
     chap_phap: 'Đâm lao tới, rồi phóng ba luồng kiếm khí.',
     lang_vuong: 'Lao xa và mạnh hơn Yêu Lang thường.',
     thach_vuong: 'Dậm đất xong toả đạn thành vòng.',
@@ -1144,7 +1149,7 @@ const vi: Strings = {
     toxicBlast: 'Từ {stacks} tầng độc gặp Hỏa: nổ, gây ngay {seconds} giây độc lên cả đám.',
     shatter: 'Đóng băng hoặc từ {stacks} tầng lạnh gặp Thổ: vỡ băng, thêm {ratio}% sát thương.',
   },
-  champions: { lang_vuong: 'Huyết Lang Vương', chap_phap: 'Đệ tử chấp pháp', thach_vuong: 'Thạch Ma Vương', chu_vuong: 'Độc Chu Vương', hon_vuong: 'U Hồn Vương', hon_no_chua: 'Hồn Nô Đầu Đàn' },
+  champions: { truy_binh: 'Thủ lĩnh truy sát Đằng gia', lang_vuong: 'Huyết Lang Vương', chap_phap: 'Đệ tử chấp pháp', thach_vuong: 'Thạch Ma Vương', chu_vuong: 'Độc Chu Vương', hon_vuong: 'U Hồn Vương', hon_no_chua: 'Hồn Nô Đầu Đàn' },
   championAppears: 'xuất hiện!',
   forecast: {
     title: 'Chỉ số thay đổi', chestTitle: 'Chỉ số đã nhận', stat: 'Chỉ số', now: 'Hiện tại', next: 'Sau khi chọn', before: 'Trước', after: 'Sau',
@@ -1235,7 +1240,7 @@ const vi: Strings = {
   progress: 'Tiến trình',
   character: 'Nhân vật',
   skin: {
-    tab: 'Skin', origin: 'Nội tại skin', change: 'Đổi skin',
+    tab: 'Skin', origin: 'Nội tại skin', change: 'Đổi skin', blackHair: 'Để tóc đen', whiteHair: 'Để tóc bạc',
     lore: {
       phamNhan: 'Thiếu niên thôn núi, một đao một khiên, chưa có gì ngoài ý chí.',
       hacBao: 'Áo đen, tay cầm hồn phiên. Sát ý dẫn lôi, gọi hoả.',
@@ -1373,7 +1378,8 @@ const vi: Strings = {
   },
   extreme: 'Cực Cảnh',
   extremeMeter: 'Sát ý',
-  extremeHint: 'Hạ quái, đánh boss, đỡ hoàn hảo và lướt xuyên đòn để tích sát ý. Đầy thì bấm V: sát ý nổ quanh người, boss khựng, mạnh và nhanh hơn hẳn trong 10 giây. Lúc đang bật, tối đa 3 tia sét Tử đi lần lượt qua quái con và giết chúng. Mỗi trận bật được 1 lần, boss cuối ra thì thêm 2 lần.',
+  wanted: { label: 'Truy nã', warned: 'Đằng gia đã lần ra dấu vết!', hunting: 'Còn {left} thủ lĩnh truy sát', fled: 'Toán truy sát đã rút lui.', caught: '+{stones} Linh Thạch, {count} Huyền Tinh cấp {level}, {herbs} linh dược.', recipe: 'Kèm một đan phương.' },
+  extremeHint: 'Hạ quái, đánh boss, đỡ hoàn hảo và lướt xuyên đòn để tích sát ý. Đầy thì bấm V: sát ý nổ quanh người, boss khựng, mạnh và nhanh hơn hẳn trong 10 giây. Lúc đang bật, tối đa 3 tia sét Tử đi lần lượt qua quái con và giết chúng. Mỗi trận bật được 2 lần, boss cuối ra thì thêm 2 lần.',
   padList: [
     ['R3', 'Bật Cực Cảnh khi thanh sát ý đã đầy'],
     ['Cần trái', 'Di chuyển'],
@@ -1663,7 +1669,7 @@ const en: Strings = {
   usePearl: 'Cultivate',
   foundation: {
     eyebrow: 'Foundation · {grade}', step: '{phase} layer {layer}', stepsTitle: 'Foundation cultivation', stepsBonus: 'Current bonus', core: 'Golden Core', locked: 'Not broken through yet. Preview only.', lockedButton: 'Break through to Foundation first', view: 'View Foundation realm', stepsNone: 'No step taken yet.', stepsNext: 'Next step adds', stepsDone: 'Foundation complete',
-    realm: 'Foundation', seclusion: 'Seclusion', riteTab: 'Tribulation', breakTab: 'Breakthrough', name: '{grade} Foundation',
+    baseSpeed: 'Base move speed', realm: 'Foundation', seclusion: 'Seclusion', riteTab: 'Tribulation', breakTab: 'Breakthrough', name: '{grade} Foundation',
     titles: { pham: '', nhan: 'True Cultivator of Man', dia: 'True Master of Earth', thien: 'Child of Heaven' }, noTitle: 'No title',
     stats: { damage: 'Damage', maxHp: 'Max HP', spirit: 'Spirit regen', moveSpeed: 'Move speed', cooldown: 'Cooldown', recovery: 'Ailment recovery', rerolls: 'Card rerolls', critChance: 'Crit chance', finalAmp: 'Final damage', dodge: 'Dodge', finalReduce: 'Final reduction' },
     compare: 'Compare the four grades', conditions: 'Requirements',
@@ -1969,6 +1975,7 @@ const en: Strings = {
     cot_ma: { name: 'Bone Fiend', text: 'Punches the ground and bone spikes race forward. Sidestep.' },
   },
   championTexts: {
+    truy_binh: 'Charges with a spear, then throws nets.',
     chap_phap: 'Lunges, then throws three blades of sword qi.',
     lang_vuong: 'Charges farther and harder than a Demon Wolf.',
     thach_vuong: 'Slams the ground and throws out a ring of shots.',
@@ -2042,7 +2049,7 @@ const en: Strings = {
     toxicBlast: '{stacks}+ poison stacks meet Fire: explodes for {seconds} s of poison to all nearby.',
     shatter: 'Frozen or {stacks}+ chill stacks meet Earth: shatters for {ratio}% extra damage.',
   },
-  champions: { lang_vuong: 'Blood Wolf King', chap_phap: 'Enforcer Disciple', thach_vuong: 'Stone Fiend King', chu_vuong: 'Venom Spider King', hon_vuong: 'Wraith King', hon_no_chua: 'Thrall Chief' },
+  champions: { truy_binh: 'Teng Hunt Leader', lang_vuong: 'Blood Wolf King', chap_phap: 'Enforcer Disciple', thach_vuong: 'Stone Fiend King', chu_vuong: 'Venom Spider King', hon_vuong: 'Wraith King', hon_no_chua: 'Thrall Chief' },
   championAppears: 'appears!',
   forecast: {
     title: 'Stat changes', chestTitle: 'Stats received', stat: 'Stat', now: 'Now', next: 'After picking', before: 'Before', after: 'After',
@@ -2133,7 +2140,7 @@ const en: Strings = {
   progress: 'Progress',
   character: 'Character',
   skin: {
-    tab: 'Skins', origin: 'Skin trait', change: 'Change skin',
+    tab: 'Skins', origin: 'Skin trait', change: 'Change skin', blackHair: 'Wear black hair', whiteHair: 'Wear white hair',
     lore: {
       phamNhan: 'A boy from a mountain village, with a blade, a shield and nothing but will.',
       hacBao: 'Black robe and soul banner. Killing intent draws thunder and fire.',
@@ -2271,7 +2278,8 @@ const en: Strings = {
   },
   extreme: 'Cực Cảnh',
   extremeMeter: 'Intent',
-  extremeHint: 'Kill, hit bosses, perfect block and dash through attacks to build killing intent. When full, press V: it bursts around you, staggers bosses, and you are far stronger and faster for 10 seconds. While active, up to 3 death bolts hop from one lesser monster to the next, killing each. Once per fight, plus twice more when the final boss arrives.',
+  wanted: { label: 'Wanted', warned: 'The Teng clan has found your trail!', hunting: '{left} hunt leaders left', fled: 'The hunters have withdrawn.', caught: '+{stones} Spirit Stones, {count} level {level} crystals, {herbs} herbs.', recipe: 'Plus a pill recipe.' },
+  extremeHint: 'Kill, hit bosses, perfect block and dash through attacks to build killing intent. When full, press V: it bursts around you, staggers bosses, and you are far stronger and faster for 10 seconds. While active, up to 3 death bolts hop from one lesser monster to the next, killing each. Twice per fight, plus twice more when the final boss arrives.',
   padList: [
     ['R3', 'Unleash Cực Cảnh when the killing intent bar is full'],
     ['Left stick', 'Move'],
