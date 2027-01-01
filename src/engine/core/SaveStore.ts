@@ -217,6 +217,14 @@ const SLOT_MIGRATIONS: readonly Migration[] = [
   },
   // Từ 0.214.0 đan mang theo là ba ô cố định theo phím; danh sách dồn cũ giữ nguyên thứ tự, ô thiếu là null.
   (data) => (Array.isArray(data.carried) ? { ...data, carried: [0, 1, 2].map((slot) => (data.carried as unknown[])[slot] ?? null) } : data),
+  // Từ 0.222.0 các ải Chương 2 cũng cho điểm Thể Tu. Ải đã thắng trước đó được nhận bù.
+  (data) => {
+    const { milestones } = data;
+    if (!Array.isArray(milestones)) return data;
+    const won = (['ha_son', 'no_cu', 'dam_suong', 'dang_le', 'truy_sat', 'quyet_minh', 'thon_chay', 'huyet_cuu'] as const).filter((stage) => milestones.includes(`stage:${stage}`));
+    const claimed: unknown[] = Array.isArray(data.bodyStages) ? data.bodyStages : [];
+    return { ...data, bodyStages: [...new Set([...claimed, ...won])] };
+  },
 ];
 const SETTINGS_MIGRATIONS: readonly Migration[] = [
   // Từ 0.125.0 thôn mặc định là đêm. Máy đang lưu "Theo truyện" được chuyển một lần, sau đó vẫn chọn lại được trong Cài đặt.

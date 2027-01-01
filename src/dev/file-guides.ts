@@ -195,11 +195,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/data/bodyTree.ts': {
     summary: 'Cây Thể Tu: bốn cấp thân thể, nút lớn phân thân và điểm nhận được.',
-    tweaks: ['Ngưỡng cấp: BODY_TIERS. Nút lớn: BODY_DECOY. Điểm nhận được: BODY_REWARDS.'],
+    tweaks: ['Ngưỡng cấp: BODY_TIERS. Nút lớn: BODY_DECOY, BODY_WAVE. Điểm nhận được: BODY_REWARDS.'],
     related: ['src/engine/systems/BodyTree.ts'],
   },
   'src/data/bodyTree.json': {
-    summary: 'Các huyệt của Vương Thể: giá, huyệt cần trước, chỗ vẽ và tác dụng.',
+    summary: 'Các huyệt của Vương Thể và Thần Thể: cấp, giá, huyệt cần trước, chỗ vẽ và tác dụng.',
     tweaks: ['Thêm huyệt: thêm một mục, ghi requires, rồi thêm tên vào locale.ts.'],
     related: ['src/data/bodyTree.ts'],
   },
@@ -208,11 +208,16 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/bodyTree.ts'],
   },
   'src/engine/systems/BodySystem.ts': {
-    summary: 'Phân thân của Vương Thể: dụ quái rồi nổ.',
+    summary: 'Nút lớn của cây Thể Tu: phân thân của Vương Thể và lướt chấn sóng của Thần Thể.',
     related: ['src/data/bodyTree.ts'],
   },
+  'src/engine/entities/BodyPlate.ts': {
+    summary: 'Danh hiệu Vương Thể, Thần Thể rực lửa trên đầu nhân vật, nằm trên dòng cảnh giới.',
+    tweaks: ['Màu và độ dữ: STYLES. Độ cao: HEAD. Cỡ chữ: FONT, WORLD_WIDTH.'],
+    related: ['src/engine/entities/RealmPlate.ts'],
+  },
   'src/engine/entities/BodyAura.ts': {
-    summary: 'Hào quang khi đầy Vương Thể: đốm kim quang bay quanh người.',
+    summary: 'Hào quang của cây Thể Tu: đốm kim quang của Vương Thể, cột khí và tia điện của Thần Thể.',
     related: ['src/engine/character/ModularCharacterRig.ts'],
   },
   'src/components/BodyTreePanel.tsx': {

@@ -12,7 +12,7 @@ import { GEAR_SLOTS, type GearSlot } from '../data/gear';
 import type { Strings } from '../data/locale';
 import { isSkinOpen, SKIN_IDS } from '../data/skins';
 import { STAT_GROUPS, type StatId } from '../data/stats';
-import { isBodyNodeReady, isVuongBody } from '../engine/systems/BodyTree';
+import { isBodyNodeReady, isThanBody, isVuongBody } from '../engine/systems/BodyTree';
 import { setTiers } from '../engine/systems/Gear';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
@@ -175,7 +175,7 @@ export function CharacterDialog({ bus, strings, initialTab, onClose, onCraft, on
       active={tab} label={strings.characterInfo} panelId={PANEL_ID} onChange={openTab}
     />
   );
-  const bodyTitle = save && isVuongBody(save.bodyNodes) ? ` · ${strings.body.tiers.vuong.name}` : '';
+  const bodyTitle = save && isVuongBody(save.bodyNodes) ? ` · ${strings.body.tiers[isThanBody(save.bodyNodes) ? 'than' : 'vuong'].name}` : '';
   const realm = foundation ? <span className="grade-text" {...gradeProps(foundationRank(foundation))}>{foundationLabel(foundation, strings)} · {strings.cultivationPhases[foundationPhase(save?.foundationStep ?? 0)]}</span> : cultivation
     ? `${strings.realm} · ${strings.realmStep.replace('{layer}', String(cultivation.layer)).replace('{phase}', strings.cultivationPhases[cultivation.phase])}`
     : strings.realm;
