@@ -9906,7 +9906,7 @@ li.battle-slot:not([data-skill]) {
 .gear-panel .gear-lines > div { padding-block: 2px; }
 .gear-panel .gear-set-block { margin-top: 6px; padding-top: 4px; }
 .gear-panel .gear-set-block p { margin: 0; }
-.gear-choices { display: grid; grid-template-columns: repeat(auto-fill, 60px); gap: 8px; margin: 8px 0 10px; padding: 6px; max-height: 142px; overflow: hidden auto; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: rgb(201 165 82 / 50%) transparent; flex: none; }
+.gear-choices { display: grid; grid-template-columns: repeat(auto-fill, 60px); grid-auto-rows: 60px; align-content: start; gap: 8px; margin: 8px 0 10px; padding: 6px; max-height: 142px; overflow: hidden auto; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: rgb(201 165 82 / 50%) transparent; flex: none; }
 .gear-choices > * { aspect-ratio: 1; }
 .gear-worn-mark { position: absolute; top: 1px; right: 4px; font-style: normal; font-weight: 700; color: #5ef08a; }
 .gear-panel .gear-actions { flex: none; grid-template-columns: 1fr; margin-top: auto; }
