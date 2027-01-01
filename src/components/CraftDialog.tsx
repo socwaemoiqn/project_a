@@ -43,6 +43,8 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
   const [isAsking, setAsking] = useState(false);
   const [crystal, setCrystal] = useState({ realm: 2, level: 1 });
   const [slotFilter, setSlotFilter] = useState<GearSlot | 'all'>('all');
+  /** Lọc theo bậc, chỉ cho khối Trong túi; 0 là tất cả. */
+  const [realmFilter, setRealmFilter] = useState<0 | 1 | 2>(0);
   // Câu hỏi xác nhận thay nút chính: đưa focus theo, không thì focus rơi ra ngoài bảng và phím H, Esc không đóng được.
   const wasAsking = useRef(false);
   useEffect(() => {
@@ -65,7 +67,8 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
   const all = [...worn, ...bag.items.filter((item) => !worn.includes(item)).sort((a, b) => b.level - a.level || gearRank(b.grade) - gearRank(a.grade))];
   // Tách và chuyển chỉ bày món đã có cấp.
   const usable = tab === 'enhance' ? all : all.filter((item) => item.level > 0);
-  const listed = usable.filter((each) => slotFilter === 'all' || slotOf(each.id) === slotFilter);
+  const listed = usable.filter((each) => (slotFilter === 'all' || slotOf(each.id) === slotFilter)
+    && (realmFilter === 0 || worn.includes(each) || each.realm === realmFilter));
   const item = listed.find((each) => each.uid === picked) ?? listed[0];
   const targets = item && tab === 'transfer' ? all.filter((each) => transferLevel(item, each) > 0) : [];
   const into = targets.find((each) => each.uid === target) ?? targets[0];
@@ -93,6 +96,15 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
     <>
       {[[text.worn, items.filter((each) => worn.includes(each))], [text.stored, items.filter((each) => !worn.includes(each))]].map(([label, group], index) => (
         <div key={index} className="craft-list" data-worn={index === 0 || undefined}>
+          {index === 1 && (
+            <div className="craft-filter craft-realms" role="group" aria-label={text.stored}>
+              {([0, ...CRYSTAL_REALMS] as const).map((realm) => (
+                <button key={realm} type="button" aria-pressed={realmFilter === realm} onClick={() => { setRealmFilter(realm); choose(-1); }}>
+                  {realm === 0 ? strings.gear.all : text.realms[realm]}
+                </button>
+              ))}
+            </div>
+          )}
           <span>{label as string}</span>
           <div className="goods-grid craft-items">
             {(group as readonly GearItem[]).map((each) => slot(each, active, () => onPick(each.uid)))}
