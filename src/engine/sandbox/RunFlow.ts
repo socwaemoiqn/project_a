@@ -25,6 +25,7 @@ import { ALCHEMY, noCarried, PILL_IDS, type MaterialId, type PillId } from '../.
 import type { TallyId } from '../../data/challenges';
 import { alchemyLootDeal, brewDeal, carryDeal, slotDeal, noAlchemyLoot, recipeDeal, rollAlchemy, sellHerbDeal, sellMaterialDeal, useElixirDeal } from '../systems/Alchemy';
 import type { ElixirSystem } from '../systems/ElixirSystem';
+import { WANTED } from '../../data/wanted';
 import { crystalBuyDeal, crystalFuseDeal, crystalSplitDeal, crystalLootDeal, enhanceDeal, extractDeal, rollCrystals, transferDeal } from '../systems/Enhance';
 import { autoFuseUids, claimDeal, flushDeal, gearFuseDeal, gearModifiers, lootDeal, rollDropCount, rollGear, setTiers, swapDeal, type GearDrop } from '../systems/Gear';
 import { HERBS, type HerbGrade } from '../../data/herbs';
@@ -226,6 +227,7 @@ export class RunFlow {
     context.events.on('boss:warned', () => { this.cardsRequested = context.upgrades.hasPending; });
     context.events.on('boss:appeared', () => { this.bossAt = context.difficulty.time; });
     context.events.on('chest:collected', () => { this.waitingChests++; });
+    context.events.on('wanted:caught', (leader) => this.rewardWanted(leader));
     // Boss không hạ được thì trụ xong vẫn được thưởng như đã hạ.
     context.events.on('boss:survived', (boss) => {
       if (!this.isRunning) return;
@@ -247,6 +249,29 @@ export class RunFlow {
         this.reach(`champion:${championId}`);
       }
     });
+  }
+
+  /** Thưởng hạ thủ lĩnh truy sát, cất cùng đồ rơi lúc chốt ván. Ván không tính (Phòng thử) vẫn hiện bảng thưởng nhưng không cất. */
+  private rewardWanted({ position }: Enemy): void {
+    if (!this.isRunning) return;
+    const { stones, crystal, materials, recipeChance } = WANTED.reward;
+    const material = ALCHEMY.stageMaterial[this.currentStage];
+    let shown: number = stones;
+    let hasRecipe = false;
+    if (this.isCounted) {
+      const before = this.stones;
+      this.earned += stones;
+      shown = this.stones - before;
+      this.crystalLoot[crystal.level - 1] += crystal.count;
+      this.context.showCrystal(crystal.level, position.x, position.z);
+      if (material) this.alchemyLoot.materials[material] += materials;
+      const missing = PILL_IDS.filter((id) => !this.knownRecipes.includes(id) && !this.alchemyLoot.recipes.includes(id));
+      if (missing.length > 0 && Math.random() < recipeChance) {
+        this.alchemyLoot.recipes.push(missing[Math.floor(Math.random() * missing.length)]);
+        hasRecipe = true;
+      }
+    }
+    this.context.bus.emit('wanted:reward', { stones: shown, crystals: crystal.count, level: crystal.level, materials: material ? materials : 0, hasRecipe });
   }
 
   /** Boss và tinh anh cuối chắc chắn rơi, số món bốc theo `bossCounts` và `finaleCounts`; tinh anh khác có tỉ lệ rơi một món. Dùng Thiên Nghịch Châu thì giảm như linh dược. */
@@ -511,6 +536,10 @@ export class RunFlow {
   get isTesting(): boolean {
     return this.testLoadout !== null;
   }
+  get hasWanted(): boolean {
+    return WANTED.stages.includes(this.currentStage) && !this.isPractice && !this.dueling;
+  }
+
   /** Ván này tự ra sự kiện giữa trận: không phải Luyện tập, Phòng thử hay Tâm ma. */
   get hasEncounters(): boolean {
     return !this.isPractice && !this.isTesting && !this.dueling;

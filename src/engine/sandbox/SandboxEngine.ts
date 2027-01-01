@@ -10,6 +10,7 @@ import { ARENAS, type ArenaDefinition } from '../../data/arenas';
 import type { CameraSettings } from '../../data/cameraConfig';
 import { DASH, TIME_SCALE, TRAINING_DUMMY } from '../../data/characterConfig';
 import { DRAGON_PALM, DRAGON_TURNS } from '../../data/dragonPalm';
+import { WANTED } from '../../data/wanted';
 import { EXTREME } from '../../data/extreme';
 import { FIVE_SOUNDS } from '../../data/fiveElements';
 import { ENEMIES, HORDE, type BossId, type MimicSpellId } from '../../data/enemies';
@@ -58,6 +59,7 @@ import { BoonSystem } from '../systems/BoonSystem';
 import { BossBarrierSystem } from '../systems/BossBarrierSystem';
 import { BossSystem } from '../systems/BossSystem';
 import { ChampionSystem } from '../systems/ChampionSystem';
+import { WantedSystem } from '../systems/WantedSystem';
 import { ChestSystem } from '../systems/ChestSystem';
 import { BodySystem } from '../systems/BodySystem';
 import { NO_BODY_PERKS, openBodyDeal, resetBodyDeal } from '../systems/BodyTree';
@@ -191,6 +193,7 @@ export class SandboxEngine {
   private readonly mimicArts: MimicArts;
   private readonly barrier: BossBarrierSystem;
   private readonly champions: ChampionSystem;
+  private readonly wanted: WantedSystem;
   private readonly chests: ChestSystem;
   private readonly tribulation: TribulationSystem;
   private readonly encounters: EncounterSystem;
@@ -415,6 +418,7 @@ export class SandboxEngine {
       () => this.announceFoe('rain'),
     );
     this.champions = new ChampionSystem({ enemies, difficulty, spawner: this.spawner, events });
+    this.wanted = new WantedSystem({ bus, events, enemies, difficulty, spawner: this.spawner, isEnabled: () => this.run.hasWanted });
     this.chests = new ChestSystem({ player, arena, vfx, events });
     this.pickups = new PickupSystem({ player, arena, stats, events });
     this.environment = new EnvironmentSystem({
@@ -653,7 +657,7 @@ export class SandboxEngine {
     this.elixirs = new ElixirSystem({ bus, events, player, stats: this.statSheet });
     this.systems = [
       // Đứng đầu: về đầu ván thì điểm thẻ phải về 0 trước khi `SpawnSystem` chốt lại độ khó.
-      this.boons, this.barrier, this.spawner, this.duel, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.extreme, this.enemyAttacks, this.soulRite, this.boneWhip, this.shroud, this.soulChains, this.devourArt, this.soulBanner, this.elderArt, this.mimicArts, this.serpent, frenzy, this.tribulation, this.bullets, this.moveEffects, this.venomPools, this.bossSwords, trenches, this.combat, new AfflictionSystem(enemies, this.combat), this.setBonus, this.actions, this.boonAttacks,
+      this.boons, this.barrier, this.spawner, this.duel, this.boss, this.champions, this.wanted, new EnemyAuraSystem(enemies, vfx), this.extreme, this.enemyAttacks, this.soulRite, this.boneWhip, this.shroud, this.soulChains, this.devourArt, this.soulBanner, this.elderArt, this.mimicArts, this.serpent, frenzy, this.tribulation, this.bullets, this.moveEffects, this.venomPools, this.bossSwords, trenches, this.combat, new AfflictionSystem(enemies, this.combat), this.setBonus, this.actions, this.boonAttacks,
       this.skills, this.fiveElements, this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.foeRain, this.spells, this.cloneArts, this.bodySystem, this.environment, this.hazards, this.pickups, this.items, this.chests, this.encounters, this.pearl, this.elixirs,
     ];
     this.systems.push(new MindSeaSystem(arena, this.sky, events));
@@ -732,6 +736,7 @@ export class SandboxEngine {
         boons: this.boons,
         encounters: this.encounters,
         extreme: this.extreme,
+        wanted: this.wanted,
         run: this.run,
         spawner: this.spawner,
         boss: this.boss,
@@ -1151,6 +1156,7 @@ export class SandboxEngine {
       this.intro.reset();
       this.barrier.reset();
       this.champions.reset();
+      this.wanted.reset();
       this.bullets.reset();
       this.trenches.reset();
       this.moveEffects.reset();
@@ -1159,7 +1165,12 @@ export class SandboxEngine {
       bus.emit('boss:change', null);
       this.emitHorde();
     });
-    events.on('champion:appeared', (id) => bus.emit('champion:appeared', { id }));
+    events.on('champion:appeared', (id) => {
+      bus.emit('champion:appeared', { id });
+      // Toán truy sát tự xưng tên.
+      if (id === WANTED.leader) bus.emit('story:line', { id: 'wanted_arrive' });
+    });
+    events.on('wanted:caught', () => bus.emit('story:line', { id: 'wanted_caught' }));
     events.on('boss:due', () => {
       const { boss } = this.difficulty;
       if (boss) this.boss.summon(boss); // Trận ngắn thì `ChampionSystem` lo tinh anh cuối.

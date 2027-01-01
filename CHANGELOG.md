@@ -4,6 +4,11 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.218.0 - 2027-01-01 15:58 - Truy nã
+
+- [Tính năng] Ải 5 tới 7 có thanh Truy nã: đầy thì thủ lĩnh truy sát Đằng gia và 3 gia tướng kéo tới.
+- [Tính năng] Hạ thủ lĩnh được Linh Thạch, Huyền Tinh, linh dược, có khi cả đan phương.
+
 ## 0.217.0 - 2027-01-01 15:51 - Thêm lượt Cực Cảnh, Trúc Cơ chạy nhanh hơn
 
 - [Cân bằng] Đánh quái được bật Cực Cảnh 2 lần; boss cuối ra vẫn thêm 2 lần.

@@ -1435,6 +1435,21 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Luật Cực Cảnh: nạp thanh, bật, tăng tốc, làm boss khựng và tắt.',
     related: ['src/data/extreme.ts', 'src/components/Extreme.tsx'],
   },
+  'src/data/wanted.ts': {
+    summary: 'Số liệu Truy nã: ải nào có, thanh đầy nhanh chậm, toán truy sát gồm ai và thưởng bao nhiêu.',
+    tweaks: ['Nhịp, toán quái và thưởng: WANTED.'],
+    related: ['src/engine/systems/WantedSystem.ts'],
+  },
+  'src/engine/systems/WantedSystem.ts': {
+    summary: 'Luật Truy nã: nạp thanh, báo trước, thả thủ lĩnh truy sát cùng gia tướng, và báo khi thủ lĩnh bị hạ.',
+    tweaks: ['Số liệu ở WANTED (src/data/wanted.ts).'],
+    related: ['src/data/wanted.ts', 'src/components/WantedBar.tsx'],
+  },
+  'src/components/WantedBar.tsx': {
+    summary: 'Thanh Truy nã dưới thanh tiến trình: độ đầy, cảnh báo và phần thưởng.',
+    tweaks: ['Màu và chuyển động: .wanted-* trong global.css.'],
+    related: ['src/engine/systems/WantedSystem.ts', 'src/styles/global.css'],
+  },
   'src/components/Extreme.tsx': {
     summary: 'Ấn sát ý trên HUD và lớp phủ viền màn hình lúc đang Cực Cảnh.',
     tweaks: ['Lưỡi lửa quanh ấn: FLAMES. Tia sét ở mép màn hình: EDGE_BOLTS. Màu và chuyển động ở .extreme-* trong global.css.'],

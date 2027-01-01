@@ -128,6 +128,7 @@ export const WIKI_VI: WikiStrings = {
     { title: 'Lướt né', text: 'Trong lúc lướt bạn bất tử. Lướt và đỡ dùng chung linh lực, ngừng một lúc thì tự hồi.' },
     { title: 'Đỡ hoàn hảo', text: 'Đỡ đúng lúc đòn tới thì không mất máu, yêu ma choáng và đạn bay ngược lại.' },
     { title: 'Thiên Nghịch Châu', text: 'Mở khi thắng ải đầu. Ngã xuống lần đầu trong ván thì được quay ngược thời gian, đổi lại mất Linh Thạch, tỉ lệ rơi đồ và kỷ lục. Ở Rừng gần thôn bậc Thường, ván dùng châu được tối đa 2 sao; mọi trường hợp khác tối đa 1 sao.' },
+    { title: 'Truy nã (ải 5 tới 7)', text: 'Đằng gia săn ngươi: thanh Truy nã đầy dần khi hạ quái. Đầy thì thủ lĩnh và gia tướng kéo tới, hạ được thủ lĩnh thì có Linh Thạch, Huyền Tinh, linh dược và có khi cả đan phương.' },
   ],
   cardsTitle: 'Chọn thẻ',
   cards: [
@@ -242,6 +243,7 @@ export const WIKI_EN: WikiStrings = {
     { title: 'Dash', text: 'You are untouchable while dashing. Dash and block share spirit, which recovers when you rest.' },
     { title: 'Perfect block', text: 'Block right on impact to take no damage, stun the foe and reflect bullets.' },
     { title: 'Heaven-Defying Pearl', text: 'Unlocks after your first stage win. The first time you fall in a run you may rewind time, at a cost to Spirit Stones, drop rates and records. In the first stage on Normal a run that used the Pearl earns at most 2 stars; everywhere else at most 1.' },
+    { title: 'Wanted (stages 5 to 7)', text: 'The Teng clan hunts you: the Wanted bar fills as you kill. When full, a hunt leader and clan guards arrive; bring the leader down for Spirit Stones, crystals, herbs and sometimes a pill recipe.' },
   ],
   cardsTitle: 'Choosing cards',
   cards: [

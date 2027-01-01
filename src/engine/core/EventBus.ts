@@ -21,6 +21,7 @@ import type { Indicators } from '../systems/OffscreenTracker';
 import type { CharacterState, CharacterSubState, PresetId, TriggerAction } from '../../data/characterConfig';
 import type { AfflictionKind, ElementWord } from '../../data/afflictions';
 import type { ChampionId } from '../../data/champions';
+import type { WantedState } from '../../data/wanted';
 import type { EncounterId } from '../../data/encounters';
 import type { EncounterStatus } from '../systems/EncounterSystem';
 import type { BoonId } from '../../data/boons';
@@ -246,6 +247,10 @@ export interface EngineEvents {
   'chest:change': ChestOpening | null;
   /** Tinh anh vừa ra. */
   'champion:appeared': { id: ChampionId };
+  /** Thanh Truy nã, null là ván này không có hoặc đã lỡ. `percent` là độ đầy. */
+  'wanted:change': { state: WantedState; percent: number } | null;
+  /** Thưởng vừa nhận khi hạ thủ lĩnh truy sát. */
+  'wanted:reward': { stones: number; crystals: number; level: number; materials: number; hasRecipe: boolean };
   /** Sự kiện giữa trận vừa bắt đầu, xong hoặc lỡ. `stones` là Linh Thạch thưởng. Null là bị dọn đi, không báo gì. */
   'encounter:change': { id: EncounterId; state: 'active' | 'done' | 'failed'; stones?: number; goal?: number } | null;
   /** Đã đổi sức mạnh ở Tế đàn trong ván này chưa. */

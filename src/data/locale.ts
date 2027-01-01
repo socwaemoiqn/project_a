@@ -522,6 +522,7 @@ export interface Strings {
   extreme: string;
   extremeMeter: string;
   extremeHint: string;
+  wanted: { label: string; warned: string; hunting: string; caught: string; recipe: string };
   padControls: string;
   padList: readonly (readonly [buttons: string, action: string])[];
   /** Thanh gợi ý nút khi đi menu bằng tay cầm: bảng thường, bảng có tab, bảng chọn thẻ hay tổng kết, thoại và phim, ở thôn. */
@@ -1072,6 +1073,7 @@ const vi: Strings = {
     cot_ma: { name: 'Cốt Ma', text: 'Đấm đất cho gai xương mọc lan thành hàng. Né ngang.' },
   },
   championTexts: {
+    truy_binh: 'Xông giáo tới, rồi quăng lưới bắt sống.',
     chap_phap: 'Đâm lao tới, rồi phóng ba luồng kiếm khí.',
     lang_vuong: 'Lao xa và mạnh hơn Yêu Lang thường.',
     thach_vuong: 'Dậm đất xong toả đạn thành vòng.',
@@ -1145,7 +1147,7 @@ const vi: Strings = {
     toxicBlast: 'Từ {stacks} tầng độc gặp Hỏa: nổ, gây ngay {seconds} giây độc lên cả đám.',
     shatter: 'Đóng băng hoặc từ {stacks} tầng lạnh gặp Thổ: vỡ băng, thêm {ratio}% sát thương.',
   },
-  champions: { lang_vuong: 'Huyết Lang Vương', chap_phap: 'Đệ tử chấp pháp', thach_vuong: 'Thạch Ma Vương', chu_vuong: 'Độc Chu Vương', hon_vuong: 'U Hồn Vương', hon_no_chua: 'Hồn Nô Đầu Đàn' },
+  champions: { truy_binh: 'Thủ lĩnh truy sát Đằng gia', lang_vuong: 'Huyết Lang Vương', chap_phap: 'Đệ tử chấp pháp', thach_vuong: 'Thạch Ma Vương', chu_vuong: 'Độc Chu Vương', hon_vuong: 'U Hồn Vương', hon_no_chua: 'Hồn Nô Đầu Đàn' },
   championAppears: 'xuất hiện!',
   forecast: {
     title: 'Chỉ số thay đổi', chestTitle: 'Chỉ số đã nhận', stat: 'Chỉ số', now: 'Hiện tại', next: 'Sau khi chọn', before: 'Trước', after: 'Sau',
@@ -1374,6 +1376,7 @@ const vi: Strings = {
   },
   extreme: 'Cực Cảnh',
   extremeMeter: 'Sát ý',
+  wanted: { label: 'Truy nã', warned: 'Đằng gia đã lần ra dấu vết!', hunting: 'Hạ thủ lĩnh truy sát', caught: '+{stones} Linh Thạch, {count} Huyền Tinh cấp {level}, {herbs} linh dược.', recipe: 'Kèm một đan phương.' },
   extremeHint: 'Hạ quái, đánh boss, đỡ hoàn hảo và lướt xuyên đòn để tích sát ý. Đầy thì bấm V: sát ý nổ quanh người, boss khựng, mạnh và nhanh hơn hẳn trong 10 giây. Lúc đang bật, tối đa 3 tia sét Tử đi lần lượt qua quái con và giết chúng. Mỗi trận bật được 2 lần, boss cuối ra thì thêm 2 lần.',
   padList: [
     ['R3', 'Bật Cực Cảnh khi thanh sát ý đã đầy'],
@@ -1970,6 +1973,7 @@ const en: Strings = {
     cot_ma: { name: 'Bone Fiend', text: 'Punches the ground and bone spikes race forward. Sidestep.' },
   },
   championTexts: {
+    truy_binh: 'Charges with a spear, then throws nets.',
     chap_phap: 'Lunges, then throws three blades of sword qi.',
     lang_vuong: 'Charges farther and harder than a Demon Wolf.',
     thach_vuong: 'Slams the ground and throws out a ring of shots.',
@@ -2043,7 +2047,7 @@ const en: Strings = {
     toxicBlast: '{stacks}+ poison stacks meet Fire: explodes for {seconds} s of poison to all nearby.',
     shatter: 'Frozen or {stacks}+ chill stacks meet Earth: shatters for {ratio}% extra damage.',
   },
-  champions: { lang_vuong: 'Blood Wolf King', chap_phap: 'Enforcer Disciple', thach_vuong: 'Stone Fiend King', chu_vuong: 'Venom Spider King', hon_vuong: 'Wraith King', hon_no_chua: 'Thrall Chief' },
+  champions: { truy_binh: 'Teng Hunt Leader', lang_vuong: 'Blood Wolf King', chap_phap: 'Enforcer Disciple', thach_vuong: 'Stone Fiend King', chu_vuong: 'Venom Spider King', hon_vuong: 'Wraith King', hon_no_chua: 'Thrall Chief' },
   championAppears: 'appears!',
   forecast: {
     title: 'Stat changes', chestTitle: 'Stats received', stat: 'Stat', now: 'Now', next: 'After picking', before: 'Before', after: 'After',
@@ -2272,6 +2276,7 @@ const en: Strings = {
   },
   extreme: 'Cực Cảnh',
   extremeMeter: 'Intent',
+  wanted: { label: 'Wanted', warned: 'The Teng clan has found your trail!', hunting: 'Bring down the hunt leader', caught: '+{stones} Spirit Stones, {count} level {level} crystals, {herbs} herbs.', recipe: 'Plus a pill recipe.' },
   extremeHint: 'Kill, hit bosses, perfect block and dash through attacks to build killing intent. When full, press V: it bursts around you, staggers bosses, and you are far stronger and faster for 10 seconds. While active, up to 3 death bolts hop from one lesser monster to the next, killing each. Twice per fight, plus twice more when the final boss arrives.',
   padList: [
     ['R3', 'Unleash Cực Cảnh when the killing intent bar is full'],

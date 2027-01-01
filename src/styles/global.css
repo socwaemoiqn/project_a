@@ -11188,3 +11188,18 @@ li.battle-slot:not([data-skill]) {
 .dialog[data-full] .challenge-rack { justify-content: flex-start; scrollbar-gutter: stable; }
 .challenge-rack .challenge-count { width: 100%; margin: 0; }
 .challenge-rack > * { flex: none; }
+
+/* Thanh Truy nã: hàng riêng dưới thanh tiến trình của màn. */
+.stage-bar .wanted-bar { grid-column: 1 / -1; justify-self: center; display: flex; align-items: center; gap: 8px; margin-top: 4px; padding: 2px 12px 3px 4px; background: var(--pill); border: 1px solid var(--gilt-soft); border-radius: 999px; font-size: 12px; white-space: nowrap; }
+.wanted-seal { padding: 1px 8px; color: #ffe9d8; background: #7d1e22; border: 1px solid var(--gilt); border-radius: 999px; font-size: 11px; letter-spacing: 0.04em; }
+.wanted-line { width: 150px; height: 6px; overflow: hidden; background: rgb(0 0 0 / 50%); border-radius: 3px; }
+.wanted-line i { display: block; height: 100%; background: linear-gradient(90deg, #8a6a2c, var(--accent)); transform-origin: left; transition: transform 0.3s; }
+.stage-bar .wanted-bar:is([data-state='warned'], [data-state='hunting']) { border-color: #ff6a4a; box-shadow: 0 0 10px rgb(255 74 58 / 55%); }
+.stage-bar .wanted-bar[data-state='warned'] { animation: wanted-pulse 0.7s ease-in-out infinite alternate; }
+.stage-bar .wanted-bar[data-state='caught'] { color: var(--accent); border-color: var(--jade); }
+body:has(.wanted-bar) .encounter { top: 110px; }
+@keyframes wanted-pulse { to { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .stage-bar .wanted-bar[data-state='warned'] { animation: none; } }
+/* Bảng thưởng đọc xong thì tự mờ đi, để khỏi che sân tới hết trận. */
+.stage-bar .wanted-bar[data-state='caught'] { animation: wanted-fade 0.6s 8s forwards; }
+@keyframes wanted-fade { to { opacity: 0; visibility: hidden; } }

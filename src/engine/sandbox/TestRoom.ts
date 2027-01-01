@@ -22,6 +22,7 @@ import type { BoonSystem } from '../systems/BoonSystem';
 import type { CombatSystem } from '../systems/CombatSystem';
 import type { DifficultySystem } from '../systems/DifficultySystem';
 import type { EncounterSystem } from '../systems/EncounterSystem';
+import type { WantedSystem } from '../systems/WantedSystem';
 import type { ExtremeSystem } from '../systems/ExtremeSystem';
 import type { SkillSystem } from '../systems/SkillSystem';
 import type { SpawnSystem } from '../systems/SpawnSystem';
@@ -55,6 +56,8 @@ export interface TestSetup extends TestRules {
   hasBoon?: boolean | 'immortal';
   /** Vào trận với thanh sát ý đã đầy. */
   isCharged?: boolean;
+  /** Thanh Truy nã đầy ngay khi vào trận (chỉ ở ải có truy nã). */
+  isWanted?: boolean;
   /** Bật hiệu ứng và hào quang của bộ trang bị, không cộng chỉ số và không đụng tới túi trong ô lưu. */
   gearSets?: SetTiers;
   /** Bật nút lớn và hào quang Vương Thể, không đụng tới ô lưu. */
@@ -92,6 +95,7 @@ export interface TestRoomContext {
   upgrades: UpgradeSystem;
   boons: BoonSystem;
   extreme: ExtremeSystem;
+  wanted: WantedSystem;
   encounters: EncounterSystem;
   difficulty: DifficultySystem;
   /** Vào ải, qua màn hình loading nếu cần, và không chiếu phim. */
@@ -229,6 +233,7 @@ export class TestRoom {
     // Đặt trước khi thả quái, để chúng ra với đúng tốc độ và sát thương.
     this.context.run.setAnomaly(this.setup.anomaly ?? null);
     if (this.setup.isCharged) this.context.extreme.fill();
+    if (this.setup.isWanted) this.context.wanted.force();
     for (const group of this.setup.groups) this.place(group);
     if (this.setup.hasPearl) this.context.run.grantPearl();
     if (this.setup.hasCard) this.context.upgrades.addCard();

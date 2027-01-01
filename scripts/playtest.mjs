@@ -8059,6 +8059,38 @@ test('ải 7 và 8 Chương 2: thôn cháy, hồn nô đầu đàn, Đằng Hoá
   assert.deepEqual(fight, { alive: true, share: 0.6, left: 119, early: 1, late: 2, result: 'VICTORY' });
 });
 
+test('truy nã: thanh đầy, báo trước, toán truy sát ra, hạ thủ lĩnh được thưởng', async (page) => {
+  await page.evaluate(() => { window.location.hash = '#thu/truy-na'; });
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.run.currentStage === 'truy_sat');
+  const warned = await look(page, () => { engine.player.isImmortal = true; window.drive(0.5); return engine.wanted.state; });
+  assert.equal(warned, 'warned');
+  await page.waitForSelector('.wanted-bar[data-state="warned"]');
+  const hunt = await look(page, () => {
+    window.drive(5.5);
+    return { state: engine.wanted.state, leader: engine.wanted.leader?.championId, guards: engine.enemies.active.filter((enemy) => enemy.id === 'gia_tuong' && !enemy.championId).length };
+  });
+  assert.equal(hunt.state, 'hunting');
+  assert.equal(hunt.leader, 'truy_binh');
+  assert.ok(hunt.guards >= 3, String(hunt.guards));
+  const result = await look(page, () => {
+    // Phòng thử không cất thưởng; tạm coi là ván thật để kiểm tra phần cộng.
+    Object.defineProperty(engine.run, 'isCounted', { get: () => true, configurable: true });
+    const before = { earned: engine.run.earned, crystals: engine.run.crystalLoot[2] };
+    engine.wanted.leader.damageShare = 1;
+    for (let i = 0; i < 20 && engine.wanted.leader; i++) {
+      engine.combat.hurt(engine.wanted.leader, { damage: 1e6, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash');
+      window.drive(0.05);
+    }
+    const gained = { state: engine.wanted.state, earned: engine.run.earned - before.earned, crystals: engine.run.crystalLoot[2] - before.crystals };
+    delete engine.run.isCounted;
+    return gained;
+  });
+  assert.equal(result.state, 'caught');
+  assert.ok(result.earned >= 900, String(result.earned));
+  assert.ok(result.crystals >= 2, String(result.crystals));
+  await page.waitForSelector('.wanted-bar[data-state="caught"]');
+});
+
 test('Cực Cảnh: nạp sát ý, bật bằng V, nhanh hơn, làm boss khựng rồi tắt', async (page) => {
   await page.evaluate(() => { window.location.hash = '#thu/cuc-canh'; });
   await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.enemies.active.some((enemy) => enemy.id === 'dang_hoa_nguyen'));
