@@ -1,6 +1,6 @@
 /**
  * @file Người và chỗ bấm được trong thôn: vẽ người cha bằng bảng dáng, vòng sáng dưới chân ông, dấu vàng trên người đang có chuyện mới, mũi tên chỉ tới việc cần làm, và không cho người chơi đứng chồng lên.
- * Viên châu của Tư Đồ Nam vẽ ở `SpiritPearl`, đài bế quan ở `SeclusionAltar`, gian Thương Các ở `MarketStall`, ba người ở Phường thị ở `MarketFolk`, truyền tống trận ở `TeleportArray`.
+ * Viên châu của Tư Đồ Nam vẽ ở `SpiritPearl`, đài bế quan ở `SeclusionAltar`, gian Thương Các ở `MarketStall`, ba người ở Phường thị ở `MarketFolk`, sinh vật và đồ cử động của chợ ở `MarketLife`, người qua lại và người bán hàng ở `MarketPeople`, truyền tống trận ở `TeleportArray`.
  * Chỉ có hình và khoảng cách, không có luật truyện. `StoryFlow` cập nhật; vị trí và bảng dáng ở `NPCS` trong src/data/story.ts.
  */
 import * as THREE from 'three';
@@ -10,6 +10,8 @@ import { createPartMesh, setCellUv, type Facing } from '../character/CharacterPa
 import { configureSheetTexture, attemptUrl } from '../core/AssetRegistry';
 import { FootRing } from '../entities/FootRing';
 import { MarketFolk } from '../entities/MarketFolk';
+import { MarketLife } from '../entities/MarketLife';
+import { MarketPeople } from '../entities/MarketPeople';
 import { MarketStall } from '../entities/MarketStall';
 import { SeclusionAltar } from '../entities/SeclusionAltar';
 import { SpiritPearl } from '../entities/SpiritPearl';
@@ -46,6 +48,8 @@ export class VillageScene {
   private readonly altar = new SeclusionAltar();
   private readonly stall = new MarketStall();
   private readonly folk = new MarketFolk(paint(128, paintMark));
+  private readonly life = new MarketLife();
+  private readonly people = new MarketPeople();
   private hub: HubId = 'village';
   private facing: Facing = -1;
   private time = 0;
@@ -70,7 +74,7 @@ export class VillageScene {
     this.marker.add(this.mark);
     this.root.add(shadow, this.ring.mesh, this.billboard);
     this.root.position.set(position.x, 0, position.z);
-    this.group.add(this.root, this.marker, this.pearl.group, this.portal.group, this.altar.group, this.stall.group, this.folk.group, this.arrow.mesh);
+    this.group.add(this.root, this.marker, this.pearl.group, this.portal.group, this.altar.group, this.stall.group, this.folk.group, this.life.group, this.people.group, this.arrow.mesh);
   }
 
   /** Tải bảng dáng. Hỏng thì trả về false, và người cha chỉ còn dấu trên đầu cùng cái bóng. */
@@ -94,7 +98,7 @@ export class VillageScene {
     this.hub = hub;
     const { portal, shop, pearl } = HUBS[hub];
     this.root.visible = this.altar.group.visible = hub === 'village';
-    this.folk.group.visible = hub === 'market';
+    this.folk.group.visible = this.life.group.visible = this.people.group.visible = hub === 'market';
     for (const [group, spot] of [[this.portal.group, portal], [this.stall.group, shop], [this.pearl.group, pearl]] as const) {
       group.position.set(spot.x, group.position.y, spot.z);
     }
@@ -128,7 +132,9 @@ export class VillageScene {
     if (this.hub === 'village') pushOut(player, this.npc.position, this.npc.radius + radius);
     if (this.hasPearl) pushOut(player, pearl, PEARL.radius + radius);
     pushOut(player, shop, SHOP.radius + radius);
-    if (this.hub === 'market') for (const id of MARKET_NPC_IDS) pushOut(player, MARKET_NPCS[id].position, MARKET_NPCS[id].radius + radius);
+    if (this.hub !== 'market') return;
+    for (const id of MARKET_NPC_IDS) pushOut(player, MARKET_NPCS[id].position, MARKET_NPCS[id].radius + radius);
+    this.people.separate(player, radius);
   }
 
   update(dt: number, player: Readonly<THREE.Vector3>, orientation: THREE.Quaternion): void {
@@ -139,6 +145,10 @@ export class VillageScene {
     this.pearl.update(dt);
     this.portal.update(dt, orientation);
     this.folk.update(dt, orientation);
+    if (this.hub === 'market') {
+      this.life.update(dt, player);
+      this.people.update(dt, player, orientation);
+    }
     this.altar.update(dt);
     const { news } = this;
     const { portal, pearl } = HUBS[this.hub];

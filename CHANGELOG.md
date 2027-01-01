@@ -4,6 +4,13 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.224.0 - 2027-01-01 21:08 - Phường thị sống động hơn
+
+- [Tính năng] Nam tu sĩ, nữ tu hái thuốc, phu khuân vác và đứa trẻ cầm kẹo hồ lô đi lại trong chợ; gặp người chơi chắn đường thì đứng lại chờ.
+- [Tính năng] Bà bán trà và ông bán bánh bao đứng bên quầy, đưa tay mời khi có khách tới gần.
+- [Tính năng] Phường thị có bồ câu mổ thóc (chạy tới thì bay lên), mèo, chó, vịt bơi, hạc đậu bến và cá nhảy trên sông.
+- [Giao diện] Thêm dây đèn lồng, cờ phướn, quán trà, lò bánh bao, xe hàng, sọt linh thảo và liễu rủ. Thuyền ở bến bập bềnh, thỉnh thoảng có tu sĩ ngự kiếm bay ngang.
+
 ## 0.223.1 - 2027-01-01 20:44 - Rà lại Thần Thể
 
 - [Giao diện] Đầy Vương Thể thì tab Thể Tu mở thẳng vào Thần Thể, kể cả khi đã đầy Thần Thể. Nền Thần Thể chạy mượt hơn.
