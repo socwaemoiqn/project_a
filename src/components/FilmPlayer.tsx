@@ -3,7 +3,7 @@
  * `App` mở phim mở đầu lúc bấm Cốt truyện lần đầu, phim giới thiệu ải khi engine phát `film:change`, và mọi phim khi xem lại. Lời dẫn và nhịp ở src/data/films.ts, tiếng do engine phát theo `cmd:film`.
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { FILMS, FILM_TIMING, PEARL_FILM, filmImage, type FilmId } from '../data/films';
+import { FILMS, FILM_TIMING, HUB_FILMS, filmImage, type FilmId } from '../data/films';
 import type { Lang, Strings } from '../data/locale';
 import type { EventBus } from '../engine/core/EventBus';
 
@@ -14,7 +14,7 @@ interface FilmPlayerProps {
   id: FilmId;
   /** Xem lại từ menu: hết phim thì về menu, không vào thôn hay vào trận. */
   isReplay: boolean;
-  /** Đã đứng trong thôn, hoặc đã vào trận. */
+  /** Đã đứng ở nơi nghỉ, đã vào trận, hoặc đang nghe thoại trước trận. */
   hasArrived: boolean;
   onEnd: () => void;
 }
@@ -24,7 +24,7 @@ const NEXT_KEYS = ['Space', 'Enter', 'ArrowRight'];
 export function FilmPlayer({ bus, strings, lang, id, isReplay, hasArrived, onEnd }: FilmPlayerProps) {
   const { scenes } = FILMS[id];
   const isPrologue = id === 'prologue';
-  const dawn = isPrologue || id === PEARL_FILM ? FILM_TIMING.dawn.village : FILM_TIMING.dawn.stage;
+  const dawn = isPrologue || HUB_FILMS.includes(id) ? FILM_TIMING.dawn.village : FILM_TIMING.dawn.stage;
   const [scene, setScene] = useState(0);
   const [isDark, setIsDark] = useState(false);
   /** Đã tối hẳn. Phim trong thôn có sẵn nơi tới, nên phải chờ cờ này thì mới được sáng lại. */
@@ -128,7 +128,7 @@ export function FilmPlayer({ bus, strings, lang, id, isReplay, hasArrived, onEnd
     >
       {scenes.map((shot, i) => (
         <img
-          key={shot.image}
+          key={i} // Nhiều cảnh có thể dùng chung một tranh.
           src={filmImage(shot)}
           alt=""
           draggable={false}

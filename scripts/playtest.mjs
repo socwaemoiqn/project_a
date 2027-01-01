@@ -7526,6 +7526,65 @@ test('chương 2: sang Phường thị, lĩnh thưởng ở bảng treo thưởn
   await page.waitForFunction(() => engine.run.phase === 'VILLAGE' && engine.run.hub === 'village');
 });
 
+test('chương 2 cốt truyện: vào ải 1 nghe cầu nối, xem phim mở chương, nghe thoại rồi mới vào trận; ải cuối thắng rồi về thôn thì chiếu phim kết một lần', async (page) => {
+  await page.evaluate(() => {
+    engine.saves.transact(0, { apply: (draft) => { draft.milestones = ['stage:co_dam']; draft.foundation = 'pham'; } });
+    engine.run.openSlot();
+    engine.bus.emit('cmd:start', { stage: 'ha_son' });
+  });
+  const phase = () => page.evaluate(() => engine.run.phase);
+  await page.waitForSelector('.dialogue');
+  assert.match(await page.locator('.dialogue h2').innerText(), /Tư Đồ Nam/);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.prologue');
+  assert.equal(await phase(), 'MENU');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.dialogue');
+  await page.waitForSelector('.prologue', { state: 'detached' });
+  assert.match(await page.locator('.dialogue p').textContent(), /hết luật/);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.run.stage === 'ha_son');
+  assert.match(await page.locator('.battle-line').innerText(), /Tư Đồ Nam\s*Chúng nhìn túi của ngươi/);
+  const { story } = (await saved(page, 'slot-1')).data;
+  for (const flag of ['chapter_bridge', 'film_chuong2_mo', 'ha_son_intro']) assert.ok(story.includes(flag), flag);
+
+  await page.evaluate(() => {
+    engine.saves.transact(0, { apply: (draft) => { draft.milestones = ['stage:co_dam', 'stage:huyet_cuu']; } });
+    engine.saves.addStory(0, 'film_thien_chau');
+    engine.run.openSlot();
+    engine.bus.emit('cmd:village', {});
+  });
+  await page.waitForSelector('.prologue');
+  assert.match(await page.locator('.prologue-lines').innerText(), /Thân xác tan thành tro/);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.prologue', { state: 'detached' });
+  await page.waitForSelector('.prologue-dawn', { state: 'detached' });
+  assert.equal(await phase(), 'VILLAGE');
+  assert.equal(await page.evaluate(() => engine.story.isFilmPlaying), false);
+  assert.ok((await saved(page, 'slot-1')).data.story.includes('film_chuong2_ket'));
+});
+
+test('chương 2 cốt truyện: ải 8 có lời dẫn lúc boss ra, hai câu ở mỗi mốc và câu của Tư Đồ Nam khi sắp hết giờ', async (page) => {
+  await page.evaluate(() => {
+    engine.saves.transact(0, { apply: (draft) => { draft.milestones = ['stage:co_dam', 'stage:thon_chay']; draft.foundation = 'pham'; } });
+    engine.saves.addStory(0, 'film_huyet_cuu');
+    engine.run.openSlot();
+    engine.bus.emit('cmd:start', { stage: 'huyet_cuu' });
+  });
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.run.stage === 'huyet_cuu');
+  await page.evaluate(() => { engine.player.isImmortal = true; engine.boss.summon('dang_hoa_nguyen'); });
+  await page.waitForFunction(() => engine.boss.boss && engine.boss.isLanded, null, { timeout: 40000 });
+  const line = async (pattern) => {
+    await page.waitForFunction((source) => new RegExp(source).test(document.querySelector('.battle-line')?.textContent ?? ''), pattern, { timeout: 30000 });
+  };
+  await page.evaluate(() => { engine.boss.survived = 39.9; });
+  await line('Thiết Trụ');
+  await page.evaluate(() => { engine.boss.survived = 79.9; });
+  await line('Đôi mắt đó');
+  await page.evaluate(() => { engine.boss.survived = 107.9; });
+  await line('Tư Đồ Nam.*Thân này không giữ được');
+});
+
 test('chương 2: còn Ngưng Khí thì không vào được ải, không sang được Phường thị, không mặc được đồ Trúc Cơ', async (page) => {
   const result = await page.evaluate(async () => {
     const { createGear } = await import('/src/engine/systems/Gear.ts');
@@ -7553,6 +7612,7 @@ test('chương 2: mở sau khi hạ rồng, quái kháng, sợ hệ và né đò
   const result = await page.evaluate(async () => {
     const { engine } = window;
     engine.saves.transact(0, { apply: (draft) => { draft.milestones = ['stage:co_dam']; draft.foundation = 'pham'; draft.stones = 1e6; } });
+    for (const flag of ['chapter_bridge', 'film_chuong2_mo', 'ha_son_intro']) engine.saves.addStory(0, flag);
     engine.run.openSlot();
     engine.bus.emit('cmd:start', { stage: 'ha_son' });
     return true;

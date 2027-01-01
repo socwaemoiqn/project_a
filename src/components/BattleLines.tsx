@@ -1,6 +1,6 @@
 /**
  * @file Lời nói giữa trận, hiện như phụ đề phía trên thanh kỹ năng và không dừng trận: câu của Vương Lâm lúc vừa vào ải, lời boss lúc nổi giận, tung tuyệt kỹ, hoặc khi trận ngã ngũ, và câu trong trận của ải ngắn (`BATTLE_LINES`).
- * Nghe `boss:change`, `boss:shout`, `boss:farewell` và `story:line`. Lời ở `stageOpenings` và `bosses[…].lines` trong locale.ts; boss hay ải nào không có lời thì không hiện gì. Kiểu dáng: `.battle-line` trong global.css.
+ * Nghe `boss:change`, `boss:shout`, `boss:farewell` và `story:line`. Lời ở `stageOpenings` và `bosses[…].lines` trong locale.ts; boss hay ải nào không có lời thì không hiện gì. `stageBossLines` thay câu của boss được dùng lại ở chương sau. Kiểu dáng: `.battle-line` trong global.css.
  */
 import { useEffect, useState } from 'react';
 import type { BossId } from '../data/enemies';
@@ -61,7 +61,7 @@ export function BattleLines({ bus, strings, lang, stage }: BattleLinesProps) {
 
   const line = queue.at(0);
   const told = line?.story && BATTLE_LINES[line.story];
-  const text = told ? told[lang] : line && (line.id === 'opening' ? strings.stageOpenings[stage] : line.boss && strings.bosses[line.boss].lines?.[line.id]);
+  const text = told ? told[lang] : line && (line.id === 'opening' ? strings.stageOpenings[stage] : line.boss && (strings.stageBossLines[stage]?.[line.id] ?? strings.bosses[line.boss].lines?.[line.id]));
   useEffect(() => {
     if (!line) return;
     const seconds = text ? Math.max(READING.least, text.length / READING.speed) : 0;

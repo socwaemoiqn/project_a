@@ -86,6 +86,7 @@ export class BossSystem implements GameSystem {
 
   private endure(boss: Enemy, dt: number): void {
     if (this.goal <= 0 || this.survived >= this.goal) return;
+    const before = this.goal - this.survived;
     this.survived += dt;
     const { events } = this.context;
     const at = SURVIVAL.phaseAt[this.passedPhases];
@@ -93,6 +94,8 @@ export class BossSystem implements GameSystem {
       this.passedPhases++;
       if (boss.advancePhase()) events.emit('enemy:phase', boss);
     }
+    const { endingSeconds } = SURVIVAL;
+    if (before > endingSeconds && this.goal - this.survived <= endingSeconds) events.emit('boss:ending', boss);
     if (this.survived >= this.goal) events.emit('boss:survived', boss);
   }
 

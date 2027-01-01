@@ -2,7 +2,7 @@
 
 Viết ngày 2026-12-30. Người dùng đã duyệt hướng: 8 ải, 4 boss (ải 2, 4, 6, 8), nơi nghỉ là Phường thị, kết bằng trận không thể thắng, cha mẹ mất thì chỉ thấy hậu quả, giữ các mốc chính của truyện.
 
-> **Lời thoại, phim và cách đánh trong file này chưa duyệt, chưa viết code.** Chi tiết ngoài các mốc chính là phỏng tác của riêng game. Lời thoại viết mới, không chép từ truyện, và không nói chắc nhân vật đang ở cảnh giới nào. Bản tiếng Anh viết khi làm.
+> **Lời thoại và phim đã duyệt ngày 2027-01-01 và đã làm (0.202.0).** Câu chữ đang dùng nằm ở `src/data/story.ts`, `films.json` và `locale.ts`; các bảng dưới là bản phác trước khi duyệt. **Cách đánh boss trong file này chưa duyệt.** Chi tiết ngoài các mốc chính là phỏng tác của riêng game. Lời thoại viết mới, không chép từ truyện, và không nói chắc nhân vật đang ở cảnh giới nào. Bản tiếng Anh viết khi làm.
 
 ## Mốc chính giữ theo truyện
 
@@ -186,5 +186,5 @@ Thứ tự làm đề xuất: đoạn kết Chương 1, rồi Phường thị, r
 
 ## Còn chờ người dùng
 
-- Duyệt lời thoại, phim và cách đánh boss ở trên.
+- Duyệt cách đánh boss ở trên.
 - Đổi thân xác ở Chương 3 có đổi hình nhân vật không.
