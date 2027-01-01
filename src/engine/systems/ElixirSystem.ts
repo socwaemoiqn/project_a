@@ -35,6 +35,11 @@ export class ElixirSystem implements GameSystem {
     context.events.on('run:ended', () => this.clearBuffs());
   }
 
+  /** Số viên đã uống trong ván này, cho thử thách. */
+  get usedCount(): number {
+    return this.slots.filter((slot) => slot?.isUsed).length;
+  }
+
   /** Nạp đan mang vào ván, gọi sau khi các hệ thống đã `reset`. */
   load(ids: readonly (PillId | null)[]): void {
     this.slots = ids.map((id) => (id ? { id, isUsed: false, left: 0 } : null));

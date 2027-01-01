@@ -6,7 +6,8 @@ import type { AnomalyId } from '../../data/anomalies';
 import { CHALLENGE_FIRST_STAGE, CHALLENGE_IDS, CHALLENGES, type ChallengeId, type TallyId } from '../../data/challenges';
 import { isVuongBody } from './BodyTree';
 import { LAST_STEP } from './Cultivation';
-import { setTiers } from './Gear';
+import { equippedItems, setTiers } from './Gear';
+import { PILL_IDS } from '../../data/alchemy';
 import { STAGE_IDS, STAGES, type StageId } from '../../data/stages';
 import { tamMaMaxHits } from '../../data/tamMa';
 import type { StageTier } from '../../data/tiers';
@@ -28,6 +29,8 @@ export interface ChallengeRun {
   pacts: number;
   anomaly: AnomalyId | null;
   hasFiveElements: boolean;
+  /** Số viên đan đã uống trong trận. */
+  pills: number;
 }
 
 /** Các ải thật, theo thứ tự truyện. */
@@ -59,6 +62,16 @@ function isMet(id: ChallengeId, save: Readonly<SaveData>, run: ChallengeRun | nu
       return run !== null && run.anomaly === goal.id;
     case 'fiveElements':
       return run !== null && run.hasFiveElements;
+    case 'pills':
+      return run !== null && run.pills >= goal.min;
+    case 'noPills':
+      return run !== null && run.pills === 0 && STAGES[run.stage].region === goal.region;
+    case 'recipes':
+      return PILL_IDS.every((pill) => save.recipes.includes(pill));
+    case 'enhance':
+      return (goal.pieces === 1 ? save.gear.items : equippedItems(save.gear)).filter(({ level }) => level >= goal.level).length >= goal.pieces;
+    case 'crystal':
+      return save.crystals.some((realm) => realm.some((count, index) => count > 0 && index + 1 >= goal.level));
     case 'cultivation':
       return save.cultivation >= LAST_STEP;
     case 'vuongBody':
@@ -92,7 +105,9 @@ export const isClearedPerilous = (save: Readonly<SaveData>, stage: StageId): boo
 export const tallyDeal = (add: Partial<Record<TallyId, number>>, clean?: StageId): Deal => ({
   check: () => true,
   apply: (draft) => {
-    draft.tally = { kills: draft.tally.kills + (add.kills ?? 0), wins: draft.tally.wins + (add.wins ?? 0), fuses: draft.tally.fuses + (add.fuses ?? 0) };
+    const next = { ...draft.tally };
+    for (const key of Object.keys(next) as TallyId[]) next[key] += add[key] ?? 0;
+    draft.tally = next;
     if (clean && !draft.cleanPerilous.includes(clean)) draft.cleanPerilous = [...draft.cleanPerilous, clean];
   },
 });

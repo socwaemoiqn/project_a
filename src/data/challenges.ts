@@ -16,14 +16,16 @@ export const CHALLENGE_IDS = [
   'slay_horde', 'slay_legion', 'boss_unhurt', 'one_skill', 'boss_fast', 'blood_moon', 'mist', 'pacts', 'five_elements',
   'cultivation_top', 'heaven_foundation', 'vuong_body', 'full_set', 'heaven_gear', 'first_fuse',
   'chapter_perilous', 'dragon_clean', 'total_kills', 'total_wins',
+  'first_brew', 'brew_master', 'all_recipes', 'three_pills', 'no_pills', 'enhance_4', 'enhance_8', 'enhance_10', 'enhance_all',
+  'first_transfer', 'first_extract', 'crystal_5', 'crystal_10',
 ] as const;
 export type ChallengeId = (typeof CHALLENGE_IDS)[number];
 
 /** Bộ đếm cộng dồn của ô lưu, chỉ đếm ván được tính. */
-export type TallyId = 'kills' | 'wins' | 'fuses';
+export type TallyId = 'kills' | 'wins' | 'fuses' | 'brews' | 'transfers' | 'extracts';
 
 /** Nhóm trên bảng Thử thách. Thử thách thưởng skin hay chiêu đứng riêng, không theo nhóm. */
-export const CHALLENGE_GROUPS = ['combat', 'growth', 'milestone'] as const;
+export const CHALLENGE_GROUPS = ['combat', 'growth', 'craft', 'milestone'] as const;
 export type ChallengeGroup = (typeof CHALLENGE_GROUPS)[number];
 
 export type ChallengeGoal =
@@ -35,6 +37,15 @@ export type ChallengeGoal =
   | { kind: 'pacts'; min: number }
   | { kind: 'anomaly'; id: AnomalyId }
   | { kind: 'fiveElements' }
+  /** Thắng trận đã uống đủ `min` viên đan; hoặc thắng một ải Chương 2 mà không uống viên nào. */
+  | { kind: 'pills'; min: number }
+  | { kind: 'noPills'; region: 'chapter_2' }
+  /** Đã học đủ mọi đan phương. */
+  | { kind: 'recipes' }
+  /** Có `pieces` món đạt cấp cường hóa `level`: một món thì ở đâu cũng được, nhiều món thì phải đang mặc. */
+  | { kind: 'enhance'; level: number; pieces: number }
+  /** Đang có một viên Huyền Tinh từ cấp `level` trở lên. */
+  | { kind: 'crystal'; level: number }
   /** Trạng thái đang có trong ô lưu, nên được công nhận cả khi đạt từ trước. */
   /** Ngưng Khí viên mãn: tầng cuối, Hậu kì. */
   | { kind: 'cultivation' }
@@ -100,4 +111,18 @@ export const CHALLENGES: Readonly<Record<ChallengeId, ChallengeDefinition>> = {
   dragon_clean: { goal: { kind: 'run', limit: 'hits', max: 10, stage: 'co_dam' }, reward: { stones: 1250 }, group: 'milestone' },
   total_kills: { goal: { kind: 'tally', stat: 'kills', min: 30000 }, reward: { stones: 1500 }, group: 'milestone' },
   total_wins: { goal: { kind: 'tally', stat: 'wins', min: 50 }, reward: { stones: 1500 }, group: 'milestone' },
+  // Chế tạo và luyện đan, người dùng duyệt ngày 2027-01-01. Mức thưởng chưa đo.
+  first_brew: { goal: { kind: 'tally', stat: 'brews', min: 1 }, reward: { stones: 300 }, group: 'craft' },
+  brew_master: { goal: { kind: 'tally', stat: 'brews', min: 20 }, reward: { stones: 1500 }, group: 'craft' },
+  all_recipes: { goal: { kind: 'recipes' }, reward: { stones: 2000 }, group: 'craft' },
+  three_pills: { goal: { kind: 'pills', min: 3 }, reward: { stones: 750 }, group: 'craft' },
+  no_pills: { goal: { kind: 'noPills', region: 'chapter_2' }, reward: { stones: 1500 }, group: 'craft' },
+  enhance_4: { goal: { kind: 'enhance', level: 4, pieces: 1 }, reward: { stones: 500 }, group: 'craft' },
+  enhance_8: { goal: { kind: 'enhance', level: 8, pieces: 1 }, reward: { stones: 1500 }, group: 'craft' },
+  enhance_10: { goal: { kind: 'enhance', level: 10, pieces: 1 }, reward: { stones: 3000 }, group: 'craft' },
+  enhance_all: { goal: { kind: 'enhance', level: 4, pieces: 6 }, reward: { stones: 2000 }, group: 'craft' },
+  first_transfer: { goal: { kind: 'tally', stat: 'transfers', min: 1 }, reward: { stones: 250 }, group: 'craft' },
+  first_extract: { goal: { kind: 'tally', stat: 'extracts', min: 1 }, reward: { stones: 250 }, group: 'craft' },
+  crystal_5: { goal: { kind: 'crystal', level: 5 }, reward: { stones: 750 }, group: 'craft' },
+  crystal_10: { goal: { kind: 'crystal', level: 10 }, reward: { stones: 3000 }, group: 'craft' },
 };

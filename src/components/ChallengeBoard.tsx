@@ -11,6 +11,7 @@ import { CHAPTER_ONE_STAGES, isClearedPerilous } from '../engine/systems/Challen
 import { bodySpent } from '../engine/systems/BodyTree';
 import { describeCultivation } from '../engine/systems/Cultivation';
 import { equippedItems } from '../engine/systems/Gear';
+import { PILL_IDS } from '../data/alchemy';
 import { BODY_TIERS } from '../data/bodyTree';
 import type { SaveData } from '../engine/core/SaveStore';
 import { describeReward } from './challengeText';
@@ -155,6 +156,16 @@ function Progress({ strings, save, id }: { strings: Strings; save: SaveData | nu
     case 'allTier': {
       const missing = CHAPTER_ONE_STAGES.filter((stage) => !save || !isClearedPerilous(save, stage));
       body = <p className="challenge-missing">{text.missing}: {missing.map((stage) => strings.stages[stage]).join(', ')}</p>;
+      break;
+    }
+    case 'recipes':
+      body = <p>{count(save?.recipes.length ?? 0, PILL_IDS.length)}</p>;
+      break;
+    case 'enhance': {
+      const items = !save ? [] : goal.pieces === 1 ? save.gear.items : equippedItems(save.gear);
+      body = goal.pieces === 1
+        ? <p>{count(Math.max(0, ...items.map(({ level }) => level)), goal.level)}</p>
+        : <p>{count(items.filter(({ level }) => level >= goal.level).length, goal.pieces)}</p>;
       break;
     }
     case 'vuongBody':

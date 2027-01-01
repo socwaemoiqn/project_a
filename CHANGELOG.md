@@ -4,6 +4,12 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.215.0 - 2027-01-01 14:56 - Túi đồ chi tiết hơn và thử thách chế tạo, luyện đan
+
+- [Giao diện] Khung phải Túi đồ có câu tả món, công dụng, đan phương dùng linh dược và nguồn thu thập dạng thẻ.
+- [Giao diện] Lưới Túi đồ có vạch màu ở đáy ô, số loại và nút Sắp xếp theo phẩm, số lượng hoặc tên.
+- [Tính năng] Thêm 13 thử thách về luyện đan, dùng đan, cường hóa, chuyển, tách và Huyền Tinh.
+
 ## 0.214.0 - 2027-01-01 14:29 - Ba ô đan và bảng tác dụng
 
 - [Tính năng] Ba ô đan ở bảng Nhân vật, tab Trang bị; số ô là phím 1, 2, 3 trong trận và đứng yên khi tháo ô khác.

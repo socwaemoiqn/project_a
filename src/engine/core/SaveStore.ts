@@ -374,7 +374,7 @@ function readCounts<T extends string>(value: unknown, ids: readonly T[]): Record
 
 function readTally(value: unknown): Record<TallyId, number> {
   const data = (typeof value === 'object' && value !== null ? value : {}) as Fields;
-  return { kills: readCount(data.kills), wins: readCount(data.wins), fuses: readCount(data.fuses) };
+  return { kills: readCount(data.kills), wins: readCount(data.wins), fuses: readCount(data.fuses), brews: readCount(data.brews), transfers: readCount(data.transfers), extracts: readCount(data.extracts) };
 }
 
 function readSave(data: Fields): SaveData {

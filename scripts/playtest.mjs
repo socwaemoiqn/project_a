@@ -479,7 +479,13 @@ test('trang bị kích hoạt bộ và ghép phẩm: mốc 2 và 4, cháy nổ l
   assert.deepEqual(sets.items, ['fire_sword:common', 'fire_sword:spirit']);
 });
 
+/** Ghi sẵn các thử thách chế tạo và luyện đan là đã đạt, để bảng nhận thưởng và Linh Thạch thưởng không chen vào số đang đo. */
+const skipCraftChallenges = (page) => page.evaluate(() => engine.saves.addMilestones(0, [
+  'first_brew', 'brew_master', 'all_recipes', 'three_pills', 'no_pills', 'enhance_4', 'enhance_8', 'enhance_10', 'enhance_all', 'first_transfer', 'first_extract', 'crystal_5', 'crystal_10',
+].map((id) => `challenge:${id}`)));
+
 test('cường hóa: đập thành công và thất bại, ghép viên, chuyển, tách, Huyền Tinh rơi và được lưu, màn Chế tạo phím H', async (page) => {
+  await skipCraftChallenges(page);
   const rules = await page.evaluate(async () => {
     const { createGear, gearTotals } = await import('/src/engine/systems/Gear.ts');
     const rules = await import('/src/engine/systems/Enhance.ts');
@@ -602,6 +608,7 @@ test('cường hóa: đập thành công và thất bại, ghép viên, chuyển
   });
   assert.ok(low[0] >= 5 && low[1] === 0, JSON.stringify(low));
   await page.evaluate(async () => { (await import('/src/data/stages.ts')).STAGES.ha_son.gearRealm = 2; });
+  await skipCraftChallenges(page);
   await page.evaluate(() => engine.run.enterVillage());
   await page.waitForSelector('.village-craft');
   await page.keyboard.press('h');
@@ -663,6 +670,7 @@ test('trang bị Trúc Cơ: hai bộ riêng, đồ cũ được chuyển, Thiên
 
 test('luyện đan: luyện thành và bại, mang ba loại, mua phương và bán dược, uống bằng phím 1 tới 3, đồ rơi được lưu, tab Luyện đan', async (page) => {
   await startStage(page, 'rung_thon');
+  await skipCraftChallenges(page);
   const rules = await page.evaluate(async () => {
     const alchemy = await import('/src/engine/systems/Alchemy.ts');
     const save = () => engine.saves.loadSlot(0);
@@ -813,7 +821,7 @@ test('túi đồ và ghép tinh: ẩn món bằng 0, trạng thái trống, nút
   await page.waitForSelector('.crystal-grid button');
   assert.equal(await page.locator('.crystal-grid button').count(), 1);
   assert.equal(await page.locator('.goods-panel .crystal-actions').count(), 0);
-  await page.getByRole('button', { name: 'Tới Chế tạo · Ghép tinh' }).click();
+  await page.getByRole('button', { name: 'Tới Ghép tinh' }).click();
   await page.waitForSelector('.fusion-altar');
   assert.ok((await page.locator('.goods-panel h2').textContent()).includes('cấp 2'));
   const count = () => page.evaluate(() => engine.saves.loadSlot(0).crystals[1].slice(0, 3));
@@ -827,6 +835,27 @@ test('túi đồ và ghép tinh: ẩn món bằng 0, trạng thái trống, nút
   await page.waitForSelector('.forge-modes button[aria-pressed="true"]:has-text("Ghép")');
   await page.keyboard.press('h');
   await page.waitForSelector('.craft-body', { state: 'detached' });
+  // Khung phải: linh dược ghi đan phương dùng nó và ải rơi; nút Sắp xếp đổi vòng.
+  await page.evaluate(() => {
+    engine.saves.transact(0, { apply: (draft) => { draft.materials.huyet_sam = 1; draft.materials.han_tam = 5; draft.recipes = ['hoi_xuan']; } });
+    engine.run.emitSave();
+  });
+  await page.keyboard.press('b');
+  await page.getByRole('tab', { name: 'Linh dược' }).click();
+  await page.locator('#bag-slots .goods-slot').first().click();
+  assert.match(await page.locator('.bag-usage').innerText(), /Hồi Xuân Đan\s*Đã học/);
+  assert.deepEqual(await page.locator('.bag-sources li').allTextContents(), ['Rời Hằng Nhạc', 'Nợ cũ']);
+  assert.equal(await page.locator('.bag-count').textContent(), '2 loại');
+  await page.locator('.bag-sort').click();
+  assert.equal(await page.locator('#bag-slots .goods-slot b').first().textContent(), '5');
+  await page.keyboard.press('b');
+  // Thử thách chế tạo và luyện đan: trao ngay ở thôn khi đủ điều kiện, mỗi cái một lần.
+  const claimed = await page.evaluate(() => {
+    engine.saves.transact(0, { apply: (draft) => { draft.crystals[1][4] = 1; draft.tally.brews = 1; } });
+    engine.run.slotElixir(0, null);
+    return engine.saves.loadSlot(0).milestones.filter((each) => /first_brew|crystal_|brew_master/.test(each));
+  });
+  assert.deepEqual(claimed, ['challenge:first_brew', 'challenge:crystal_5']);
 });
 
 test('linh dược: chỉ thắng Hậu sơn mới rơi một gốc, ghép ba thành một, mua đan trừ đúng giá, không âm, tải lại vẫn còn', async (page) => {
@@ -7505,7 +7534,7 @@ test('thử thách: ô lưu cũ được công nhận đúng một lần, trận
   assert.deepEqual((await saved(page, 'slot-1')).data.unseenChallenges, []);
   await page.click('.village-character');
   await page.getByRole('tab', { name: 'Thử thách' }).click();
-  assert.equal(await page.locator('.challenge-card').count(), 29);
+  assert.equal(await page.locator('.challenge-card').count(), 42);
   assert.equal(await page.locator('.challenge-card[data-done]').count(), 5);
   await page.click('[data-challenge="chapter_stars"]');
   assert.match(await page.locator('.challenge-panel').innerText(), /0\/8 ải đủ 3 sao/);
