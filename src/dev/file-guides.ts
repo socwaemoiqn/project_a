@@ -1796,12 +1796,12 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/environment.ts', 'src/engine/systems/EnvironmentSystem.ts'],
   },
   'src/engine/entities/critterArt.ts': {
-    summary: 'Hình 3D của gà và chó, ghép từ khối nhỏ, mỗi phần cử động được là một mảnh.',
-    tweaks: ['Dáng, cỡ từng phần, màu mỏ và mào: hàm chicken, dog. Màu lông nằm ở coats trong CRITTERS.', 'Loại mới: thêm vào CRITTER_ART.'],
+    summary: 'Hình 3D của gà, chó và mèo, ghép từ khối nhỏ, mỗi phần cử động được là một mảnh.',
+    tweaks: ['Dáng, cỡ từng phần, màu mỏ và mào: hàm chicken, dog, cat. Màu lông nằm ở coats trong CRITTERS.', 'Loại mới: thêm vào CRITTER_ART.'],
     related: ['src/data/environment.ts', 'src/engine/systems/CritterHerd.ts'],
   },
   'src/engine/entities/CritterRenderer.ts': {
-    summary: 'Vẽ gà và chó: bước chân, mổ thóc, vẫy đuôi và bóng dưới chân.',
+    summary: 'Vẽ gà, chó và mèo: bước chân, mổ thóc, vẫy đuôi và bóng dưới chân.',
     tweaks: ['Chân bước rộng, đầu cúi sâu, đuôi vẫy mạnh: hàm pose.', 'Số con nhiều nhất mỗi loại: MAX_CRITTERS.'],
     related: ['src/data/environment.ts', 'src/engine/systems/CritterHerd.ts'],
   },
@@ -2262,6 +2262,30 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   'src/components/HerbIcon.tsx': {
     summary: 'Hình nhỏ của linh dược theo cấp và của Trúc Cơ Đan.',
     related: ['src/data/herbs.ts', 'src/components/InventoryDialog.tsx'],
+  },
+  'src/data/market.ts': {
+    summary: 'Số liệu cảnh sống của Phường thị: bồ câu, vịt, hạc, cá, thuyền, dây đèn, cờ phướn, hơi nước, tu sĩ ngự kiếm.',
+    tweaks: ['Số con và chỗ đậu: PIGEONS, DUCKS, CRANES, FISH.', 'Đồ cử động: BOATS, LANTERN_STRINGS, BANNERS, STEAM.', 'Bao lâu một lần có người ngự kiếm bay qua: SWORD_FLIGHT. Chó và mèo nằm ở critters của phuong_thi trong arenas.ts.'],
+    related: ['src/engine/entities/MarketLife.ts', 'src/data/arenas.ts'],
+  },
+  'src/engine/entities/MarketLife.ts': {
+    summary: 'Cảnh sống của Phường thị, gom sinh vật và đồ cử động vào một nhóm.',
+    related: ['src/engine/sandbox/VillageScene.ts', 'src/engine/entities/marketFauna.ts', 'src/engine/entities/marketDecor.ts'],
+  },
+  'src/engine/entities/MarketPeople.ts': {
+    summary: 'Người qua lại và người bán hàng của Phường thị: đi theo vòng đường, dừng chờ khi bị chắn, mời khách.',
+    tweaks: ['Đường đi, tốc độ, cỡ, chỗ đứng: WALKERS, VENDORS, PEOPLE trong src/data/market.ts.', 'Đổi hình: chạy scripts/build-market-people.py.'],
+    related: ['src/data/market.ts', 'src/engine/sandbox/VillageScene.ts'],
+  },
+  'src/engine/entities/marketFauna.ts': {
+    summary: 'Hình và hành vi của bồ câu, vịt, hạc, cá nhảy ở Phường thị.',
+    tweaks: ['Dáng và màu từng con: các danh sách khối trong constructor.', 'Số liệu ở src/data/market.ts.'],
+    related: ['src/data/market.ts', 'src/engine/entities/MarketLife.ts'],
+  },
+  'src/engine/entities/marketDecor.ts': {
+    summary: 'Thuyền bập bềnh, dây đèn lồng, cờ phướn, hơi nước và tu sĩ ngự kiếm ở Phường thị.',
+    tweaks: ['Dáng thuyền: hàm boat. Chữ và nền cờ: paintBanner.', 'Số liệu ở src/data/market.ts.'],
+    related: ['src/data/market.ts', 'src/engine/entities/MarketLife.ts'],
   },
   'src/engine/entities/MarketFolk.ts': {
     summary: 'Ba người ở Phường thị: chưởng quầy, người giao việc, lão thuyết thư.',
