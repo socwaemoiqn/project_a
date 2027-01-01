@@ -28,4 +28,4 @@ Nên đính kèm tấm icon Ngưng Khí cũ làm ảnh mẫu, và dặn thêm: `
 
 ## Ghép vào game
 
-`uv run --with pillow python scripts/build-gear-icons.py raw_sprites/gear_truc_co.png 6x2 phoenix,ocean`, rồi đổi `SET_ART` trong `src/data/gear.ts` để hai bộ này trỏ tới ảnh của chính chúng.
+`uv run --with pillow python scripts/build-gear-icons.py raw_sprites/gear_truc_co.png 6x2 phoenix,ocean`.

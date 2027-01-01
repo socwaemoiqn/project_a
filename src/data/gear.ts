@@ -24,8 +24,6 @@ export const GEAR_SETS = ['fire', 'water', 'phoenix', 'ocean'] as const;
 export type GearSetId = (typeof GEAR_SETS)[number];
 /** Cảnh giới của từng bộ: ải nào rơi bậc nào thì chỉ ra bộ của bậc đó. Phượng Diệm thiên công, Thương Hải thiên thủ. */
 export const SET_REALM: Readonly<Record<GearSetId, number>> = { fire: 1, water: 1, phoenix: 2, ocean: 2 };
-/** Bộ Trúc Cơ thay cho bộ Ngưng Khí cùng hệ: dùng để chuyển đồ Trúc Cơ cũ trong ô lưu và để mượn hình khi chưa có ảnh riêng. */
-export const SET_ART: Readonly<Record<GearSetId, 'fire' | 'water'>> = { fire: 'fire', water: 'water', phoenix: 'fire', ocean: 'water' };
 
 export type GearId = `${GearSetId}_${GearSlot}`;
 export const GEAR_IDS: readonly GearId[] = GEAR_SETS.flatMap((set) => GEAR_SLOTS.map((slot): GearId => `${set}_${slot}`));

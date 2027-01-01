@@ -1,8 +1,8 @@
 /**
- * @file Ô hình của trang bị có khung theo phẩm: ảnh 12 món trong public/assets/icons/ (cắt bằng scripts/build-gear-icons.py), ô còn trống vẽ bóng bằng SVG.
+ * @file Ô hình của trang bị có khung theo phẩm: ảnh 24 món của bốn bộ trong public/assets/icons/ (cắt bằng scripts/build-gear-icons.py), ô còn trống vẽ bóng bằng SVG.
  * Túi đồ (`GearBag`), bảng tổng kết (`GearLoot`) và báo nhặt đồ (`GearNotice`) dùng. Màu và độ hoành tráng của phẩm ở `.gear-art` trong global.css.
  */
-import { GEAR_GRADES, SET_ART, SET_REALM, setOf, slotOf, type GearGrade, type GearId, type GearSlot } from '../data/gear';
+import { GEAR_GRADES, SET_REALM, setOf, slotOf, type GearGrade, type GearId, type GearSlot } from '../data/gear';
 import type { GradeRank } from '../data/grades';
 import { iconUrl } from '../data/icons';
 import { gradeProps } from './gradeProps';
@@ -24,7 +24,7 @@ export function GearIcon({ slot, id, grade, level = 0 }: { slot?: GearSlot; id?:
   return (
     <span className="gear-art" data-set={id && setOf(id)} data-grade={grade} {...gradeProps(grade && gearRank(grade))}>
       {id
-        ? <img src={iconUrl(`gear_${SET_ART[setOf(id)]}_${shown}`)} alt="" draggable={false} />
+        ? <img src={iconUrl(`gear_${setOf(id)}_${shown}`)} alt="" draggable={false} />
         : <svg viewBox="0 0 24 24" aria-hidden="true"><path d={PATHS[shown]} /></svg>}
       {id && SET_REALM[setOf(id)] > 1 && <i className="gear-realm" aria-hidden="true" />}
       {level > 0 && <b className="gear-level">+{level}</b>}
