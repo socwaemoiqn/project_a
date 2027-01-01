@@ -8,8 +8,8 @@ import { runnerImport } from 'vite';
 const root = new URL('../', import.meta.url);
 const load = async (path) => (await runnerImport(fileURLToPath(new URL(path, root)), { root: fileURLToPath(root), logLevel: 'silent' })).module;
 
-const [{ LOCALES }, { SKILLS, SKILL_IDS, SPECIAL_SKILL_IDS }, { PASSIVE_IDS, PACT_IDS }, { BOON_IDS }, { ITEM_IDS }, { HERB_GRADES }, { Q_ICONS }] = await Promise.all(
-  ['src/data/locale.ts', 'src/data/skills.ts', 'src/data/upgrades.ts', 'src/data/boons.ts', 'src/data/items.ts', 'src/data/herbs.ts', 'src/data/icons.ts'].map(load),
+const [{ LOCALES }, { SKILLS, SKILL_IDS, SPECIAL_SKILL_IDS }, { PASSIVE_IDS, PACT_IDS }, { BOON_IDS }, { ITEM_IDS }, { HERB_GRADES }, { Q_ICONS }, { MATERIAL_IDS, PILL_IDS }] = await Promise.all(
+  ['src/data/locale.ts', 'src/data/skills.ts', 'src/data/upgrades.ts', 'src/data/boons.ts', 'src/data/items.ts', 'src/data/herbs.ts', 'src/data/icons.ts', 'src/data/alchemy.ts'].map(load),
 );
 const t = LOCALES.vi;
 const qNames = { slam: t.slam, fiveFist: t.nguHanhQuyen, banner: t.honPhien, fiveBanner: t.nguHanhPhien, frostSword: t.huyenBangKiem, fiveSword: t.nguHanhKiem };
@@ -26,6 +26,8 @@ const GROUPS = [
   ['Thẻ Nghịch Thiên', PACT_IDS.map((id) => [id, t.upgrades[id].name])],
   ['Thẻ Cơ Duyên', BOON_IDS.map((id) => [id, t.boons[id].name])],
   ['Vật phẩm rơi', ITEM_IDS.map((id) => [id, { dan_duoc: 'Đan Dược', tu_linh_phu: 'Tụ Linh Phù' }[id] ?? id])],
+  ['Luyện đan', [...MATERIAL_IDS.map((id) => [`material_${id}`, t.alchemy.materials[id]]), ...PILL_IDS.map((id) => [`pill_${id}`, t.alchemy.pills[id]]), ['recipe_scroll', 'Đan phương']]],
+  ['Ấn', [['wanted_seal', 'Truy nã'], ['challenge_seal', 'Thử thách chưa đạt'], ['challenge_seal_done', 'Thử thách đã đạt']]],
   ['Linh dược, đan và tiền', [...HERB_GRADES.map((grade) => [`linh_duoc_${grade}`, t.herbs.names[grade]]), ['truc_co_dan', t.herbs.pill], ['linh_thach', 'Linh Thạch']]],
 ];
 /** Ảnh đã vẽ sẵn nhưng game chưa hiện. Nối vào game thì chuyển lên GROUPS. */

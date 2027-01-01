@@ -6,6 +6,7 @@
 import { Fragment } from 'react';
 import { CHALLENGE_FIRST_STAGE, CHALLENGE_GROUPS, CHALLENGE_IDS, CHALLENGES, type ChallengeGroup, type ChallengeId } from '../data/challenges';
 import { CHARACTER_PRESETS, type PresetId } from '../data/characterConfig';
+import { iconUrl } from '../data/icons';
 import type { Strings } from '../data/locale';
 import { CHAPTER_ONE_STAGES, isClearedPerilous } from '../engine/systems/Challenges';
 import { bodySpent } from '../engine/systems/BodyTree';
@@ -184,15 +185,9 @@ export function ChallengeBoard({ strings, save, shown, onShow, filter, onFilter,
   );
 }
 
-/** Ấn thử thách trong khung xem trước của loại thưởng Linh Thạch. */
+/** Ấn thử thách trong khung xem trước của loại thưởng Linh Thạch: đá xám khi chưa đạt, ngọc vàng khi đã đạt. */
 function ChallengeSeal({ isDone: done }: { isDone: boolean }) {
-  return (
-    <svg className="challenge-seal" data-done={done || undefined} viewBox="-50 -50 100 100" aria-hidden="true">
-      <path d="M0 -46L32 -32L46 0L32 32L0 46L-32 32L-46 0L-32 -32Z" />
-      <circle r="30" />
-      <path d="M0 -20L6 -6L20 0L6 6L0 20L-6 6L-20 0L-6 -6Z" />
-    </svg>
-  );
+  return <img className="challenge-seal" data-done={done || undefined} src={iconUrl(done ? 'challenge_seal_done' : 'challenge_seal')} alt="" draggable={false} />;
 }
 
 /** Hình của phần thưởng đặc biệt: skin đứng thở, hoặc icon chiêu. */

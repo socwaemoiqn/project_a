@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import type { Strings } from '../data/locale';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
+import { iconUrl } from '../data/icons';
 import { formatNumber } from './formatNumber';
 
 export function WantedBar({ bus, strings }: { bus: EventBus; strings: Strings }) {
@@ -27,7 +28,7 @@ export function WantedBar({ bus, strings }: { bus: EventBus; strings: Strings })
   const text = strings.wanted;
   return (
     <div className="wanted-bar" data-state={state} role="status">
-      <b className="wanted-seal">{text.label}</b>
+      <b className="wanted-seal"><img src={iconUrl('wanted_seal')} alt="" draggable={false} />{text.label}</b>
       {state === 'charging' && <span className="wanted-line" role="meter" aria-label={text.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><i style={{ transform: `scaleX(${percent / 100})` }} /></span>}
       {state === 'warned' && <span>{text.warned}</span>}
       {state === 'hunting' && <span>{text.hunting.replace('{left}', String(left))}</span>}

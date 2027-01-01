@@ -2,7 +2,7 @@
 
 File này do `npm run check:icons` ghi ra, không sửa tay. Ảnh là webp 256x256 ở `public/assets/icons/`, tên file trùng mã trong code.
 
-**Đã có 81/81 icon đang dùng, còn thiếu 0. Cất sẵn chưa dùng: 13.**
+**Đã có 95/95 icon đang dùng, còn thiếu 0. Cất sẵn chưa dùng: 13.**
 
 ## Kỹ năng thường
 
@@ -118,6 +118,30 @@ File này do `npm run check:icons` ghi ra, không sửa tay. Ảnh là webp 256x
 | --- | --- | --- |
 | ✅ Đã có | `dan_duoc.webp` | Đan Dược |
 | ✅ Đã có | `tu_linh_phu.webp` | Tụ Linh Phù |
+
+## Luyện đan
+
+| Trạng thái | File | Tên trong game |
+| --- | --- | --- |
+| ✅ Đã có | `material_huyet_sam.webp` | Huyết Sâm |
+| ✅ Đã có | `material_han_tam.webp` | Hàn Tâm Thảo |
+| ✅ Đã có | `material_u_minh.webp` | U Minh Hoa |
+| ✅ Đã có | `material_xich_duong.webp` | Xích Dương Quả |
+| ✅ Đã có | `pill_hoi_xuan.webp` | Hồi Xuân Đan |
+| ✅ Đã có | `pill_tinh_tam.webp` | Tĩnh Tâm Đan |
+| ✅ Đã có | `pill_cuong_sat.webp` | Cuồng Sát Đan |
+| ✅ Đã có | `pill_kim_cang.webp` | Kim Cang Đan |
+| ✅ Đã có | `pill_khinh_than.webp` | Khinh Thân Đan |
+| ✅ Đã có | `pill_chan_nguyen.webp` | Chân Nguyên Đan |
+| ✅ Đã có | `recipe_scroll.webp` | Đan phương |
+
+## Ấn
+
+| Trạng thái | File | Tên trong game |
+| --- | --- | --- |
+| ✅ Đã có | `wanted_seal.webp` | Truy nã |
+| ✅ Đã có | `challenge_seal.webp` | Thử thách chưa đạt |
+| ✅ Đã có | `challenge_seal_done.webp` | Thử thách đã đạt |
 
 ## Linh dược, đan và tiền
 

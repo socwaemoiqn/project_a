@@ -9,7 +9,7 @@ import type { Strings } from '../data/locale';
 import type { EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
 import { sourceOf } from './AlchemyForge';
-import { ElixirIcon, MaterialIcon } from './AlchemyIcons';
+import { MaterialIcon, RecipeIcon } from './AlchemyIcons';
 import { formatNumber } from './formatNumber';
 import { GoodsSlot } from './GoodsScreen';
 import { gradeProps, herbRank } from './gradeProps';
@@ -31,7 +31,7 @@ export function RecipeShelf({ strings, save, picked, onPick }: ShelfProps & { pi
       <p className="goods-note">{text.shopNote}</p>
       <div className="goods-shelves">
         {SHOP_RECIPES.map((id) => (
-          <GoodsSlot key={id} label={text.recipe.replace('{name}', text.pills[id])} icon={<ElixirIcon id={id} />} isActive={id === picked} onPick={() => onPick(id)}>
+          <GoodsSlot key={id} label={text.recipe.replace('{name}', text.pills[id])} icon={<RecipeIcon id={id} />} isActive={id === picked} onPick={() => onPick(id)}>
             <strong>{text.pills[id]}</strong>
             {save?.recipes.includes(id) ? <small>✓ {text.learned}</small> : <small><StoneIcon />{formatNumber(PILLS[id].price!, strings)}</small>}
           </GoodsSlot>
@@ -45,7 +45,7 @@ export function RecipeDetail({ strings, save, picked }: ShelfProps & { picked: P
   const text = strings.alchemy;
   return (
     <>
-      <div className="goods-graded"><div className="goods-hero"><ElixirIcon id={picked} /></div><h2>{text.recipe.replace('{name}', text.pills[picked])}</h2></div>
+      <div className="goods-graded"><div className="goods-hero"><RecipeIcon id={picked} /></div><h2>{text.recipe.replace('{name}', text.pills[picked])}</h2></div>
       <p>{text.effects[picked]}</p>
       <ul className="alchemy-needs">
         {MATERIAL_IDS.filter((id) => PILLS[picked].materials[id]).map((id) => (

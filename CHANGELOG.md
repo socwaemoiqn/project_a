@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.219.3 - 2027-01-01 16:19 - Icon vẽ mới cho luyện đan, Truy nã, thử thách
+
+- [Giao diện] Linh dược, đan, đan phương, ấn Truy nã và ấn thử thách dùng tranh vẽ.
+
 ## 0.219.2 - 2027-01-01 16:16 - Ấn Cực Cảnh vẽ mới
 
 - [Giao diện] Ấn Cực Cảnh dùng tranh vẽ: vành sắt, huyết nhãn mở dần theo sát ý, vành lửa; chữ "Tử" thư pháp mới.
