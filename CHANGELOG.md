@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.216.2 - 2027-01-01 15:46 - Bảng Thử thách không còn trồi lên xuống
+
+- [Sửa lỗi] Đổi bộ lọc không còn làm thanh tiến độ và các thẻ dời lên xuống.
+
 ## 0.216.1 - 2027-01-01 15:42 - Chỉ số trang bị chia theo cột
 
 - [Giao diện] Chỉ số từ trang bị chia cột Tấn công, Phòng thủ, Tiện ích; màn rộng thì Kích hoạt bộ là cột thứ tư.

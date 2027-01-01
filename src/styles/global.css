@@ -11183,3 +11183,8 @@ li.battle-slot:not([data-skill]) {
     .gear-totals { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); }
   }
 }
+
+/* Bảng Thử thách luôn bắt đầu từ trên cùng, lọc ít thẻ cũng không bị kéo xuống giữa màn; chừa sẵn chỗ thanh cuộn để thẻ không xê ngang. */
+.dialog[data-full] .challenge-rack { justify-content: flex-start; scrollbar-gutter: stable; }
+.challenge-rack .challenge-count { width: 100%; margin: 0; }
+.challenge-rack > * { flex: none; }
