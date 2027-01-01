@@ -1,6 +1,6 @@
 /**
  * @file Thả tinh anh theo lịch của màn, ngoài tầm nhìn như mọi con quái khác.
- * Trận ngắn thì hết giờ còn thả thêm tinh anh cuối (`finale`), đánh dấu `Enemy.isFinale`.
+ * Trận ngắn thì hết giờ còn thả thêm tinh anh cuối (`finale`), làm nó mạnh thêm bằng `Enemy.makeFinale`.
  * Lịch ở `champions` trong stages.ts, số liệu ở champions.json. Đánh, trúng đòn và chết đi qua các hệ thống chung; rương thuộc về `ChestSystem`.
  */
 import * as THREE from 'three';
@@ -73,7 +73,7 @@ export class ChampionSystem implements GameSystem {
     spawner.findHiddenPoint(this.point);
     enemy.spawnChampion(id, this.point.x, this.point.z, difficulty.scaleFor('champion'));
     if (id === this.finale) {
-      enemy.isFinale = true;
+      enemy.makeFinale();
       this.finale = null;
     }
     events.emit('champion:appeared', id);

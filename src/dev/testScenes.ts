@@ -170,6 +170,10 @@ export const TEST_SCENES = {
     name: 'Cực Cảnh: sét Tử', hint: 'Bấm V: tối đa 3 tia sét đỏ, mỗi tia đi lần lượt qua 10 quái con và giết chúng. Thạch Ma (hạng tinh anh) không bị đánh. Phím T để làm lại.',
     setup: { ...BASE, stage: 'huyet_cuu', isStill: false, isEndless: false, isCharged: true, groups: [{ id: 'yeu_lang', count: 40 }, { id: 'thach_ma', count: 3 }] },
   },
+  'tinh-anh-cuoi': {
+    name: 'Tinh anh cuối', hint: 'Chu Vương bản tinh anh cuối: trâu, đau, nhanh hơn và hồi đòn sớm hơn, thỉnh thoảng hiện chữ né (5%). Máu cạn thì đầy lại. Phím T để làm lại.',
+    setup: { ...BASE, stage: 'duong_nui', isStill: false, isEndless: true, isFinale: true, skills: { ngu_kiem: 5, hoa_cau: 4, tich_diet_chi: 3 }, groups: [{ id: 'chu_vuong', count: 1 }] },
+  },
   'truy-na': {
     name: 'Truy nã', hint: 'Thanh Truy nã đầy sẵn: chờ 5 giây, 2 thủ lĩnh truy sát và 6 gia tướng kéo tới. Hạ cả 2 thủ lĩnh để xem bảng thưởng (Phòng thử không cất thưởng). Phím T để làm lại.',
     setup: { ...BASE, stage: 'truy_sat', isStill: false, isEndless: false, isWanted: true, skills: { ngu_kiem: 5, thien_loi: 3 }, groups: [] },

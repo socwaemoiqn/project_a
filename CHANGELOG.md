@@ -15,6 +15,11 @@ Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt N
 - [Tính năng] Trang Trận này: mỗi chiêu và kỹ năng mang vào trận là một thẻ ghi đủ thông số của cấp hiện tại, số gốc và số sau buff; kèm Ngũ Hành Đại Trận, dòng kích hoạt bộ trang bị, tu vi và thẻ.
 - [Giao diện] Trang Chỉ số chia ba cột Tấn công, Phòng thủ, Tiện ích.
 
+## 0.227.1 - 2027-01-02 00:42 - Tinh anh cuối mạnh hơn
+
+- [Cân bằng] Tinh anh cuối của mọi trận ngắn thêm 25% máu, 10% sát thương, đi nhanh hơn 5%, hồi đòn riêng nhanh hơn 10%.
+- [Cân bằng] Tinh anh cuối có thêm 5% kháng chí mạng và 5% né tránh gốc; chỉ số Chính xác trừ được phần né này.
+
 ## 0.227.0 - 2027-01-02 00:29 - Chương 1 rơi đan phương
 
 - [Tính năng] Ải Chương 1 rơi hiếm đan phương Hồi Xuân Đan và Tĩnh Tâm Đan; linh dược vẫn chỉ rơi ở Chương 2.

@@ -5358,6 +5358,45 @@ const reachShort = (page, won) => page.evaluate((ids) => {
   engine.run.openSlot();
 }, won);
 
+test('tinh anh cuối mạnh thêm: máu, sát thương, tốc độ, hồi đòn, kháng chí mạng và né gốc', async (page) => {
+  await reachShort(page, ['rung_thon']);
+  await page.evaluate(() => engine.bus.emit('cmd:start', { stage: 'duong_nui' }));
+  await page.locator('.dialogue').waitFor();
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING');
+  const found = await look(page, () => {
+    engine.player.invulnerable = 1e6;
+    const spawn = (finale) => {
+      const enemy = engine.enemies.acquire();
+      enemy.spawnChampion('chu_vuong', 3, 3, { hp: 1, damage: 1, speed: 1 });
+      if (finale) enemy.makeFinale();
+      return enemy;
+    };
+    const plain = spawn(false);
+    const chief = spawn(true);
+    const cooldownAfter = (enemy) => { enemy.endSpecial(); return enemy.specialDelay / enemy.specialList[0].cooldown; };
+    const ratios = {
+      hp: chief.maxHp / plain.maxHp, damage: chief.damageScale / plain.damageScale,
+      speed: chief.travelSpeed / plain.travelSpeed, cooldown: cooldownAfter(chief) / cooldownAfter(plain),
+    };
+    // Xúc xắc đứng ở 0.03: dưới né gốc 5%, và chí mạng 4% bị kháng hết.
+    const random = Math.random;
+    Math.random = () => 0.03;
+    const { critChance } = engine.combat.context.stats;
+    engine.combat.context.stats.critChance = 0.04;
+    const hit = () => ({ damage: 1, knockback: 0, directionX: 1, directionZ: 0 });
+    const dodged = { plain: !engine.combat.hurt(plain, hit(), 0xffffff, 'slash'), chief: !engine.combat.hurt(chief, hit(), 0xffffff, 'slash') };
+    const lost = (enemy) => { const before = enemy.currentHp; engine.combat.hurt(enemy, hit(), 0xffffff, null); return before - enemy.currentHp; };
+    const crit = lost(plain) / lost(chief);
+    Math.random = random;
+    engine.combat.context.stats.critChance = critChance;
+    return { ratios, dodged, crit };
+  });
+  for (const [key, want] of Object.entries({ hp: 1.25, damage: 1.1, speed: 1.05, cooldown: 0.9 })) assert.ok(Math.abs(found.ratios[key] - want) < 1e-6, `${key} ${found.ratios[key]}`);
+  assert.deepEqual(found.dodged, { plain: false, chief: true });
+  assert.ok(found.crit > 1.4, `chí mạng chỉ trúng con thường: ${found.crit}`);
+});
+
 for (const [stage, won, finale, intro, words] of [
   ['duong_nui', ['rung_thon'], 'chu_vuong', /Người mới thì đi tuần đường núi/, { opening: /Tơ nhện giăng kín lối/, finale: /ăn linh khí rò/, won: /Linh khí rò từ đâu/ }],
   ['khao_hach', ['rung_thon', 'duong_nui'], 'chap_phap', /khảo hạch lại/, { finale: /một nén nhang/, won: /giấu thứ gì/ }],
