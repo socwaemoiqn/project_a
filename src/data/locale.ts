@@ -127,7 +127,7 @@ export interface Strings {
     carry: string; carrying: string; carryFull: string; carriedMark: string;
     shelfGoods: string; shelfRecipes: string; shelfHerbs: string; shopNote: string; recipe: string; recipeText: string; learned: string; needFoundation: string;
     sellNote: string; sell: string; sellAll: string; sellPrice: string; held: string; herbConfirm: string; confirm: string; cancel: string; nothing: string;
-    battle: string; loot: string; newRecipe: string; brewing: string; shortHerbs: string; shortStones: string; slot: string; emptySlot: string; slotNote: string; takeOut: string; status: Record<PillId, string>; lost: string; none: string; filters: Record<'all' | 'ready' | 'known' | 'unknown', string>;
+    battle: string; loot: string; newRecipe: string; brewing: string; shortHerbs: string; shortStones: string; slot: string; slotTag: string; emptySlot: string; slotNote: string; takeOut: string; status: Record<PillId, string>; lost: string; none: string; filters: Record<'all' | 'ready' | 'known' | 'unknown', string>;
   };
   /** Túi đồ: trạng thái trống, nút dẫn đường và nguồn thu thập. `{chapter}`, `{count}`, `{level}`, `{percent}` là số. */
   bagView: {
@@ -156,7 +156,7 @@ export interface Strings {
     setLabel: string; equip: string; needFoundation: string; unequip: string; lock: string; unlock: string; sell: string; count: string; empty: string;
     found: string; bagFull: string; swap: string; sold: string; autoFused: string; waiting: string; nearFull: string;
     filter: string; all: string; sortLabel: string; sorts: Record<'grade' | 'power' | 'newest' | 'slot' | 'set', string>; noneOfGrade: string;
-    tab: string; bare: string; totals: string; noTotals: string; capped: string; mainLine: string; subLines: string; rolled: string; points: string; setProgress: string; setBonus: Record<GearSetId, readonly [two: string, four: string]>; noneForSlot: string;
+    tab: string; bare: string; totals: string; noTotals: string; capped: string; mainLine: string; subLines: string; rolled: string; points: string; setProgress: string; realmTags: Record<1 | 2, string>; setBonus: Record<GearSetId, readonly [two: string, four: string]>; noneForSlot: string;
     fuse: string; fuseAsk: string; fuseYes: string; fuseNo: string;
     power: string; advised: string; ratings: Record<'easy' | 'fit' | 'hard', string>; yours: string; drops: string; dropsBoss: string; dropsFinale: string;
   };
@@ -821,7 +821,7 @@ const vi: Strings = {
     shelfGoods: 'Vật phẩm', shelfRecipes: 'Đan phương', shelfHerbs: 'Thu mua linh dược', shopNote: 'Học một lần, dùng mãi.', recipe: 'Đan phương {name}', recipeText: 'Học xong thì luyện được ở Chế tạo, trang Luyện đan.',
     learned: 'Đã học', needFoundation: 'Cần đột phá Trúc Cơ trước.', sellNote: 'Giá thu mua cố định. Linh dược Hậu sơn còn dùng để đột phá, hãy cân nhắc.', sell: 'Bán 1', sellAll: 'Bán hết', sellPrice: '{count} Linh Thạch một gốc', held: 'Đang có {count} gốc.',
     herbConfirm: 'Linh dược này còn dùng để đột phá. Bán 1 gốc lấy {count} Linh Thạch?', confirm: 'Bán', cancel: 'Giữ lại', nothing: 'Không còn gốc nào để bán.',
-    brewing: 'Đang luyện…', shortHerbs: 'Thiếu linh dược', shortStones: 'Thiếu Linh Thạch', slot: 'Ô đan {key}', emptySlot: 'Ô trống', takeOut: 'Tháo', slotNote: 'Số ô là phím bấm trong trận. Mỗi loại mang một viên. Luyện thêm ở Chế tạo, trang Luyện đan (phím H).', status: { hoi_xuan: 'Hồi 40% máu', tinh_tam: 'Linh lực tối đa +30%, hồi +50%', cuong_sat: 'Sát thương +25%', kim_cang: 'Giảm 25% sát thương nhận', khinh_than: 'Tốc chạy +30%', chan_nguyen: 'Để dành' }, lost: 'Mất {count} Linh Thạch, linh dược còn nguyên.', none: 'Không có đan phương nào ở mục này.', filters: { all: 'Tất cả', ready: 'Luyện được', known: 'Đã học', unknown: 'Chưa học' },
+    brewing: 'Đang luyện…', shortHerbs: 'Thiếu linh dược', shortStones: 'Thiếu Linh Thạch', slot: 'Ô đan {key}', slotTag: 'Ô {key}', emptySlot: 'Ô trống', takeOut: 'Tháo', slotNote: 'Phím 1–3 hoặc chạm ô đan để dùng trong trận. Mỗi loại mang một viên. Luyện thêm ở Chế tạo, trang Luyện đan (phím H).', status: { hoi_xuan: 'Hồi 40% máu', tinh_tam: 'Linh lực tối đa +30%, hồi +50%', cuong_sat: 'Sát thương +25%', kim_cang: 'Giảm 25% sát thương nhận', khinh_than: 'Tốc chạy +30%', chan_nguyen: 'Để dành' }, lost: 'Mất {count} Linh Thạch, linh dược còn nguyên.', none: 'Không có đan phương nào ở mục này.', filters: { all: 'Tất cả', ready: 'Luyện được', known: 'Đã học', unknown: 'Chưa học' },
     battle: 'Đan mang theo', loot: 'Linh dược', newRecipe: 'Đan phương mới',
   },
   bagView: {
@@ -879,6 +879,7 @@ const vi: Strings = {
     sold: 'Túi đầy: đã tự bán {count} món, +{stones} Linh Thạch', autoFused: 'Túi đầy: đã tự ghép {count} lần, tốn {cost} Linh Thạch', waiting: '{count} món Địa, Thiên đang chờ chỗ trong túi', nearFull: 'Túi gần đầy ({count}/{max}). Hãy bán hoặc ghép bớt.',
     filter: 'Lọc theo phẩm', all: 'Tất cả', sortLabel: 'Sắp xếp', sorts: { grade: 'Phẩm cao', power: 'Lực chiến', newest: 'Mới nhận', slot: 'Theo ô', set: 'Theo bộ' }, noneOfGrade: 'Không có món {grade} trong túi.',
     tab: 'Trang bị', bare: 'Còn trống', totals: 'Chỉ số từ trang bị', noTotals: 'Chưa mặc món nào.', mainLine: 'Dòng chính', subLines: 'Dòng phụ', capped: 'đã đạt trần', rolled: '{points}/{max} điểm', points: '{points} điểm',
+    realmTags: { 1: 'NK', 2: 'TC' },
     setProgress: 'Kích hoạt bộ',
     setBonus: {
       fire: ['(2) Sát thương hệ Hỏa +10%', '(4) Quái đang cháy chết thì nổ lan'],
@@ -1715,7 +1716,7 @@ const en: Strings = {
     shelfGoods: 'Goods', shelfRecipes: 'Pill recipes', shelfHerbs: 'Herb buyer', shopNote: 'Learn once, brew forever.', recipe: 'Recipe: {name}', recipeText: 'Once learned, brew it under Crafting, Alchemy.',
     learned: 'Learned', needFoundation: 'Reach Foundation first.', sellNote: 'Fixed prices. Back Mountain herbs are still needed for breakthroughs.', sell: 'Sell 1', sellAll: 'Sell all', sellPrice: '{count} Spirit Stones each', held: 'You have {count}.',
     herbConfirm: 'This herb is still needed for breakthroughs. Sell 1 for {count} Spirit Stones?', confirm: 'Sell', cancel: 'Keep', nothing: 'None left to sell.',
-    brewing: 'Brewing…', shortHerbs: 'Herbs missing', shortStones: 'Not enough stones', slot: 'Pill slot {key}', emptySlot: 'Empty slot', takeOut: 'Take out', slotNote: 'The slot number is its key in battle. One pill of each kind. Brew more under Crafting, Alchemy (H).', status: { hoi_xuan: 'Healed 40% HP', tinh_tam: 'Max spirit +30%, recovery +50%', cuong_sat: 'Damage +25%', kim_cang: 'Take 25% less damage', khinh_than: 'Move speed +30%', chan_nguyen: 'Saved' }, lost: '{count} Spirit Stones lost, herbs kept.', none: 'No recipes here.', filters: { all: 'All', ready: 'Can brew', known: 'Learned', unknown: 'Unknown' },
+    brewing: 'Brewing…', shortHerbs: 'Herbs missing', shortStones: 'Not enough stones', slot: 'Pill slot {key}', slotTag: 'Slot {key}', emptySlot: 'Empty slot', takeOut: 'Take out', slotNote: 'Press 1–3 or tap a pill slot to use it in battle. One pill of each kind. Brew more under Crafting, Alchemy (H).', status: { hoi_xuan: 'Healed 40% HP', tinh_tam: 'Max spirit +30%, recovery +50%', cuong_sat: 'Damage +25%', kim_cang: 'Take 25% less damage', khinh_than: 'Move speed +30%', chan_nguyen: 'Saved' }, lost: '{count} Spirit Stones lost, herbs kept.', none: 'No recipes here.', filters: { all: 'All', ready: 'Can brew', known: 'Learned', unknown: 'Unknown' },
     battle: 'Carried pills', loot: 'Herbs', newRecipe: 'New recipe',
   },
   bagView: {
@@ -1773,6 +1774,7 @@ const en: Strings = {
     sold: 'Bag full: sold {count} item(s), +{stones} Spirit Stones', autoFused: 'Bag full: fused {count} time(s) for {cost} Spirit Stones', waiting: '{count} Earth or Heaven item(s) waiting for room', nearFull: 'Bag almost full ({count}/{max}). Sell or fuse some.',
     filter: 'Filter by grade', all: 'All', sortLabel: 'Sort', sorts: { grade: 'Grade', power: 'Power', newest: 'Newest', slot: 'Slot', set: 'Set' }, noneOfGrade: 'No {grade} items in the bag.',
     tab: 'Equipment', bare: 'Empty', totals: 'From equipment', noTotals: 'Nothing equipped.', mainLine: 'Main stat', subLines: 'Sub stats', capped: 'at cap', rolled: '{points}/{max} pts', points: '{points} pts',
+    realmTags: { 1: 'QC', 2: 'FD' },
     setProgress: 'Set bonuses',
     setBonus: {
       fire: ['(2) Fire damage +10%', '(4) Burning enemies explode on death'],

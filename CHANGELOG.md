@@ -4,6 +4,12 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.215.2 - 2027-01-01 15:08 - Chỉnh màn Trang bị
+
+- [Giao diện] Sáu ô đang mặc hiện cấp cường hóa, bậc NK hoặc TC và tên bộ có màu riêng.
+- [Giao diện] Khối Kích hoạt bộ cuộn trong khung, không còn cắt chữ ở mép dưới; bảng chỉ số thoáng hơn.
+- [Giao diện] Ô đan đang chọn sáng vàng rõ hơn; danh sách đan có nhãn ô cạnh số viên và câu gợi ý mới.
+
 ## 0.215.1 - 2027-01-01 15:04 - Sửa lưới đồ ở Nhân vật bị đè lên nhau
 
 - [Sửa lỗi] Ở Nhân vật, tab Trang bị, khi có nhiều món cùng ô thì các hình không còn đè lên nhau; lưới cuộn để xem hết.

@@ -55,8 +55,8 @@ export function ElixirChoices({ bus, strings, save, shown }: PickerProps & { bus
               <button key={id} type="button" aria-pressed={current === id} aria-disabled={isOff} onClick={() => !isOff && bus.emit('cmd:alchemy-slot', { slot: shown, id })}>
                 <ElixirIcon id={id} />
                 <strong>{text.pills[id]}</strong>
-                <b>×{count}</b>
-                <small>{text.effects[id]}{at >= 0 && at !== shown && ` (${text.slot.replace('{key}', String(at + 1))})`}</small>
+                <b>{at >= 0 && <em>{text.slotTag.replace('{key}', String(at + 1))}</em>}×{count}</b>
+                <small>{text.effects[id]}</small>
               </button>
             );
           })}

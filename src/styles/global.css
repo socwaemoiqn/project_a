@@ -11071,3 +11071,26 @@ li.battle-slot:not([data-skill]) {
 .bag-chips li[data-off] { border-style: dashed; }
 .bag-chips li[data-off] small { color: var(--muted); }
 .bag-usage p { margin: 4px 0 0; }
+
+/* Màn Trang bị: nhãn cấp, bậc, bộ trên sáu ô; khối Kích hoạt bộ cuộn trong khung; ô đan đang chọn; khoảng thở của bảng chỉ số. */
+.gear-slot .gear-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.gear-tags em { display: inline-flex; align-items: center; gap: 4px; padding: 0 5px; font-size: 10px; font-style: normal; font-weight: 600; line-height: 15px; color: var(--text); white-space: nowrap; background: rgb(0 0 0 / 42%); border-radius: 4px; }
+.gear-tags em[data-level='0'] { color: var(--muted); }
+.gear-tags [data-set] { color: var(--set); border: 1px solid color-mix(in srgb, var(--set) 55%, transparent); }
+.gear-tags [data-set] i { width: 6px; height: 6px; background: var(--set); border-radius: 50%; }
+.gear-tags [data-set='fire'] { --set: #ff7a45; }
+.gear-tags [data-set='water'] { --set: #55b4ff; }
+.gear-tags [data-set='phoenix'] { --set: #ff6a9c; }
+.gear-tags [data-set='ocean'] { --set: #2fe0c0; }
+.gear-slot .gear-art .gear-realm { display: none; }
+.gear-totals .gear-sets { max-height: 23vh; min-height: 0; padding: 0 6px 16px 0; overflow-y: auto; mask-image: linear-gradient(#000 calc(100% - 16px), transparent); }
+.gear-sets::-webkit-scrollbar { width: 4px; }
+.gear-sets::-webkit-scrollbar-thumb { background: rgb(201 165 82 / 60%); border-radius: 2px; }
+.gear-sets::-webkit-scrollbar-track { background: rgb(0 0 0 / 30%); }
+.gear-totals ul { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); column-gap: 26px; }
+.gear-totals li { column-gap: 12px; }
+.gear-totals li b small { color: #8fa6ad; font-size: 11px; }
+.pill-slots button { transition: transform 0.15s ease-out, box-shadow 0.15s ease-out; }
+.dialog .pill-slots button[aria-pressed='true'] { border-color: #ffe27a; box-shadow: 0 0 0 3px rgb(255 214 92 / 55%), 0 0 22px 6px rgb(255 201 70 / 70%); transform: scale(1.08); }
+.pill-choices b { display: flex; align-items: center; gap: 8px; }
+.pill-choices b em { padding: 1px 7px; font-size: 11px; font-style: normal; color: #10292a; white-space: nowrap; background: var(--accent); border-radius: 999px; }

@@ -79,6 +79,13 @@ export function GearSheet({ bus, strings, character, save, values, shown, onShow
             <span>
               <small>{text.slots[slot]}</small>
               <b className={equipped && 'grade-text'}>{equipped ? text.names[equipped.id] : text.bare}</b>
+              {equipped && (
+                <span className="gear-tags">
+                  <em data-level={equipped.level}>+{equipped.level}</em>
+                  <em>{text.realmTags[equipped.realm === 2 ? 2 : 1]}</em>
+                  <em data-set={equipped.set}><i aria-hidden="true" />{text.sets[equipped.set]}</em>
+                </span>
+              )}
             </span>
           </button>
         );
