@@ -6,6 +6,8 @@
 import type { Strings } from '../data/locale';
 import { formatNumber } from './formatNumber';
 import { CrystalIcon } from './CrystalIcon';
+import { MATERIAL_IDS } from '../data/alchemy';
+import { ElixirIcon, MaterialIcon } from './AlchemyIcons';
 import type { EventBus, RunSummary } from '../engine/core/EventBus';
 import { GearLoot } from './GearLoot';
 import { ChallengeNotice } from './ChallengeNotice';
@@ -26,7 +28,7 @@ export function SummaryRewards({ bus, strings, summary, isVictory, dropsHerb }: 
         <h2>{strings.loot}</h2>
         {/* Ô Linh Thạch, linh dược và trang bị chung một hàng, tự xuống dòng. */}
         <div className="loot-row">
-        {(earned > 0 || herb || firstClear > 0 || summary.crystals.some((count) => count > 0)) && (
+        {(earned > 0 || herb || firstClear > 0 || summary.crystals.some((count) => count > 0) || summary.recipes.length > 0 || MATERIAL_IDS.some((id) => summary.materials[id] > 0)) && (
           <ul className="loot">
             {earned > 0 && (
               <li tabIndex={0}>
@@ -43,6 +45,20 @@ export function SummaryRewards({ bus, strings, summary, isVictory, dropsHerb }: 
                 <span>{strings.firstClear}</span>
               </li>
             )}
+            {MATERIAL_IDS.filter((id) => summary.materials[id] > 0).map((id) => (
+              <li key={id} tabIndex={0}>
+                <MaterialIcon id={id} />
+                <b>+{summary.materials[id]}</b>
+                <span>{strings.alchemy.materials[id]}</span>
+              </li>
+            ))}
+            {summary.recipes.map((id) => (
+              <li key={id} tabIndex={0}>
+                <ElixirIcon id={id} />
+                <b>{strings.alchemy.newRecipe}</b>
+                <span>{strings.alchemy.pills[id]}</span>
+              </li>
+            ))}
             {herb && (
               <li tabIndex={0} {...gradeProps(herbRank(herb))}>
                 <HerbIcon grade={herb} />

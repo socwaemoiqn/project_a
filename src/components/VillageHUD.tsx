@@ -11,7 +11,7 @@ import { CharacterDialog, type CharacterTab } from './CharacterDialog';
 import { DialogueBox } from './DialogueBox';
 import { keepGameFocus } from './GameHUD';
 import { InventoryDialog } from './InventoryDialog';
-import { CraftDialog } from './CraftDialog';
+import { CraftDialog, type CraftTarget } from './CraftDialog';
 import { LoadoutDialog } from './LoadoutDialog';
 import { ShopDialog } from './ShopDialog';
 import { StageDialog } from './StageDialog';
@@ -35,10 +35,10 @@ export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
   const [save, setSave] = useState<EngineEvents['save:change'] | null>(null);
   const [isPaused, setIsPaused] = useState(false);
   const [dialog, setDialog] = useState<CharacterTab | 'stages' | 'seclusion' | 'bag' | 'shop' | 'board' | 'skills' | 'craft' | null>(null);
-  /** Món chọn sẵn khi mở màn Chế tạo từ Túi đồ. */
-  const [craftItem, setCraftItem] = useState<number>();
-  const openCraft = useCallback((uid?: number): void => {
-    setCraftItem(uid);
+  /** Chỗ mở sẵn của màn Chế tạo khi vào từ Túi đồ. */
+  const [craftTarget, setCraftTarget] = useState<CraftTarget>();
+  const openCraft = useCallback((target?: CraftTarget): void => {
+    setCraftTarget(target);
     setDialog('craft');
   }, []);
   // Ra cổng khi bộ thiếu kỹ năng: engine không cho đi, mở luôn bảng chọn.
@@ -120,8 +120,8 @@ export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
       <button type="button" className="village-craft" onMouseDown={keepGameFocus} onClick={() => openCraft()}>
         <kbd>H</kbd>{strings.craft.title}
       </button>
-      {dialog === 'bag' && <InventoryDialog bus={bus} strings={strings} save={slot} onClose={close} onCraft={openCraft} />}
-      {dialog === 'craft' && <CraftDialog bus={bus} strings={strings} save={slot} initialItem={craftItem} onClose={close} />}
+      {dialog === 'bag' && <InventoryDialog bus={bus} strings={strings} save={slot} onClose={close} onCraft={openCraft} onStages={() => setDialog('stages')} />}
+      {dialog === 'craft' && <CraftDialog bus={bus} strings={strings} save={slot} initial={craftTarget} onClose={close} />}
       {dialog === 'shop' && <ShopDialog bus={bus} strings={strings} save={slot} onClose={close} />}
       {dialog === 'board' && <BountyDialog bus={bus} strings={strings} save={slot} onClose={close} />}
       {dialog === 'seclusion' && (

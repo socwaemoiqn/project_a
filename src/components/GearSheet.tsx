@@ -17,6 +17,7 @@ import { GearDetail } from './GearDetail';
 import { GearFilter, powerWith, viewGear } from './GearFilter';
 import { GearIcon, gearRank } from './GearIcon';
 import { GearSetProgress } from './GearSetProgress';
+import { ElixirChoices, ElixirRow } from './ElixirPicker';
 import { formatGearRegen, formatGearValue, GearStat } from './GearStat';
 import { GoodsSlot } from './GoodsScreen';
 import { gradeProps } from './gradeProps';
@@ -54,6 +55,8 @@ export function GearSheet({ bus, strings, character, save, values, shown, onShow
   // Món đang mặc luôn đứng đầu, bộ lọc không giấu nó.
   const list = [...ofSlot.filter((item) => bag.equipped[shown] === item.uid), ...viewGear(bag, others, gearFilter, gearSort, values)];
   const [picked, setPicked] = useState<number>();
+  /** Ô đan đang mở ở khung phải; chọn ô trang bị thì đóng. */
+  const [pillSlot, setPillSlot] = useState<number | null>(null);
   const item = list.find((each) => each.uid === picked) ?? list[0];
   const current = wornAt(shown);
 
@@ -69,8 +72,8 @@ export function GearSheet({ bus, strings, character, save, values, shown, onShow
         const equipped = wornAt(slot);
         return (
           <button
-            key={slot} type="button" className="gear-slot" data-slot={slot} aria-pressed={slot === shown}
-            {...gradeProps(equipped && gearRank(equipped.grade))} onClick={() => onShow(slot)}
+            key={slot} type="button" className="gear-slot" data-slot={slot} aria-pressed={pillSlot === null && slot === shown}
+            {...gradeProps(equipped && gearRank(equipped.grade))} onClick={() => { setPillSlot(null); onShow(slot); }}
           >
             <GearIcon slot={slot} id={equipped?.id} grade={equipped?.grade} />
             <span>
@@ -99,6 +102,7 @@ export function GearSheet({ bus, strings, character, save, values, shown, onShow
         <figure className="sheet-hero">
           <span className="sheet-ring" aria-hidden="true" />
           {character.figure ? <img src={character.figure} alt="" draggable={false} /> : character.spriteSheet && <IdleSprite sheet={character.spriteSheet} />}
+          <ElixirRow strings={strings} save={save} shown={pillSlot} onShow={setPillSlot} />
         </figure>
         {column(1)}
         <div className="gear-totals">
@@ -123,6 +127,11 @@ export function GearSheet({ bus, strings, character, save, values, shown, onShow
           </section>
         </div>
       </div>
+      {pillSlot !== null ? (
+        <aside className="stage-panel gear-panel" aria-label={strings.alchemy.slot.replace('{key}', String(pillSlot + 1))}>
+          <ElixirChoices bus={bus} strings={strings} save={save} shown={pillSlot} />
+        </aside>
+      ) : (
       <aside className="stage-panel gear-panel" aria-label={text.slots[shown]}>
         <div key={shown} className="stage-info goods-panel-body">
           <h3>{text.slots[shown]}</h3>
@@ -147,6 +156,7 @@ export function GearSheet({ bus, strings, character, save, values, shown, onShow
         </div>
         {item && <GearActions bus={bus} strings={strings} bag={bag} item={item} canSell={false} isFoundation={(save?.foundation ?? null) !== null} />}
       </aside>
+      )}
     </>
   );
 }

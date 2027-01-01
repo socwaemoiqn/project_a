@@ -72,6 +72,7 @@ import { MimicArts } from '../systems/MimicArts';
 import { EnemyAttackSystem } from '../systems/EnemyAttackSystem';
 import { EnemyAuraSystem } from '../systems/EnemyAuraSystem';
 import { ExtremeSystem } from '../systems/ExtremeSystem';
+import { ElixirSystem } from '../systems/ElixirSystem';
 import { EnemyBulletSystem } from '../systems/EnemyBulletSystem';
 import { BoneWhipArt } from '../systems/BoneWhipArt';
 import { BossShroud } from '../systems/BossShroud';
@@ -225,6 +226,7 @@ export class SandboxEngine {
   private readonly actions: PlayerActions;
   private readonly run: RunFlow;
   private readonly extreme: ExtremeSystem;
+  private readonly elixirs: ElixirSystem;
   private readonly loading: LoadingFlow;
   private readonly intro: BossIntro;
   private readonly village = new VillageScene();
@@ -648,10 +650,11 @@ export class SandboxEngine {
         if (state === 'ready') audio.play('reward');
       },
     });
+    this.elixirs = new ElixirSystem({ bus, events, player, stats: this.statSheet });
     this.systems = [
       // Đứng đầu: về đầu ván thì điểm thẻ phải về 0 trước khi `SpawnSystem` chốt lại độ khó.
       this.boons, this.barrier, this.spawner, this.duel, this.boss, this.champions, new EnemyAuraSystem(enemies, vfx), this.extreme, this.enemyAttacks, this.soulRite, this.boneWhip, this.shroud, this.soulChains, this.devourArt, this.soulBanner, this.elderArt, this.mimicArts, this.serpent, frenzy, this.tribulation, this.bullets, this.moveEffects, this.venomPools, this.bossSwords, trenches, this.combat, new AfflictionSystem(enemies, this.combat), this.setBonus, this.actions, this.boonAttacks,
-      this.skills, this.fiveElements, this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.foeRain, this.spells, this.cloneArts, this.bodySystem, this.environment, this.hazards, this.pickups, this.items, this.chests, this.encounters, this.pearl,
+      this.skills, this.fiveElements, this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.foeRain, this.spells, this.cloneArts, this.bodySystem, this.environment, this.hazards, this.pickups, this.items, this.chests, this.encounters, this.pearl, this.elixirs,
     ];
     this.systems.push(new MindSeaSystem(arena, this.sky, events));
     this.mist = new AnomalyMist(player.position);
@@ -678,6 +681,7 @@ export class SandboxEngine {
         this.vfx.sparkBurst(x, 0.8, z + 0.2, 0, 8 + rank * 10, color);
         if (grade === 'heaven') this.view.shake(0.4);
       },
+      elixirs: this.elixirs,
       showCrystal: (level, x, z) => {
         const color = CRYSTAL_COLORS[level - 1];
         this.vfx.sparkBurst(x, 0.6, z + 0.2, 0, 4 + level * 2, color);
@@ -827,6 +831,14 @@ export class SandboxEngine {
       bus.on('cmd:gear-transfer', ({ from, to }) => this.run.transferEnhance(from, to)),
       bus.on('cmd:gear-extract', ({ uid }) => this.run.extractCrystals(uid)),
       bus.on('cmd:crystal-buy', ({ count }) => this.run.buyCrystals(count)),
+      bus.on('cmd:alchemy-brew', ({ id }) => this.run.brew(id)),
+      bus.on('cmd:alchemy-reveal', ({ isSuccess }) => this.run.revealBrew(isSuccess)),
+      bus.on('cmd:alchemy-slot', ({ slot, id }) => this.run.slotElixir(slot, id)),
+      bus.on('cmd:alchemy-carry', ({ id }) => this.run.carryElixir(id)),
+      bus.on('cmd:recipe-buy', ({ id }) => this.run.buyRecipe(id)),
+      bus.on('cmd:material-sell', ({ id, count }) => this.run.sellMaterial(id, count)),
+      bus.on('cmd:herb-sell', ({ grade }) => this.run.sellHerb(grade)),
+      bus.on('cmd:elixir', ({ slot }) => this.run.useElixir(slot)),
       bus.on('cmd:crystal-fuse', ({ realm, level, times }) => this.run.fuseCrystals(realm, level, times)),
       bus.on('cmd:crystal-split', ({ realm, level, times }) => this.run.splitCrystals(realm, level, times)),
       bus.on('cmd:dialogue-end', () => this.story.endDialogue()),

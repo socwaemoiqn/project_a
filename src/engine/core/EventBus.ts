@@ -4,6 +4,7 @@
  * Thiên Nghịch Châu đi qua `pearl:change` và `cmd:pearl`. Trainer thẻ gửi `cmd:trainer-boon` và `cmd:trainer-pact`.
  * Tay cầm báo qua `gamepad:press` và `gamepad:change`.
  */
+import type { MaterialId, Materials, PillId } from '../../data/alchemy';
 import type { BountyId } from '../../data/bounties';
 import type { BodyNodeId } from '../../data/bodyTree';
 import type { CrystalBag } from '../../data/enhance';
@@ -103,6 +104,9 @@ export interface RunSummary {
   crystals: readonly number[];
   /** Bậc của số Huyền Tinh đó, theo đồ của ải. */
   crystalRealm: number;
+  /** Linh dược luyện đan và đan phương nhận được trong ván. */
+  materials: Materials;
+  recipes: readonly PillId[];
   /** Túi đầy nên đã tự ghép lúc chốt ván. */
   autoFuse: { fused: readonly GearDrop[]; cost: number };
   seconds: number;
@@ -472,6 +476,23 @@ export interface EngineEvents {
   'cmd:crystal-split': { realm: number; level: number; times: number };
   /** Mua Huyền Tinh ở Thương Các. */
   'cmd:crystal-buy': { count: number };
+  /** Luyện một viên đan. Trả lời bằng `alchemy:result`. */
+  'cmd:alchemy-brew': { id: PillId };
+  /** Bật hoặc tắt mang loại đan này vào trận. */
+  'cmd:alchemy-carry': { id: PillId };
+  'alchemy:result': { id: PillId; isSuccess: boolean };
+  /** Hiệu ứng luyện đã chạy xong: phát tiếng báo thành hay bại. */
+  'cmd:alchemy-reveal': { isSuccess: boolean };
+  /** Mua đan phương, bán linh dược ở Thương Các. */
+  'cmd:recipe-buy': { id: PillId };
+  'cmd:material-sell': { id: MaterialId; count: number };
+  'cmd:herb-sell': { grade: HerbGrade };
+  /** Uống viên đan ở ô `slot` giữa trận (phím 1, 2, 3). */
+  'cmd:elixir': { slot: number };
+  /** Đúng ba ô theo phím 1, 2, 3, null là ô trống. `total` là số giây của buff, để vẽ vạch thời gian. */
+  'elixir:change': { slots: readonly ({ id: PillId; isUsed: boolean; seconds: number; total: number } | null)[] };
+  /** Bỏ đan vào một ô mang theo, `id` null là tháo. */
+  'cmd:alchemy-slot': { slot: number; id: PillId | null };
   /** Đoạn thoại đã nghe hết hoặc bị bỏ qua. */
   'cmd:dialogue-end': Record<string, never>;
   /** Tải lại những file vừa hỏng. */

@@ -2,6 +2,7 @@
  * @file Toàn bộ chữ hiển thị trên UI, bằng tiếng Việt (mặc định) và tiếng Anh.
  * Các component trong src/components/ đọc chữ từ đây. Thêm chữ mới thì khai báo trong `Strings` rồi viết đủ cả hai ngôn ngữ. Bảng phím ở `controlList`, bảng nút tay cầm ở `padList`.
  */
+import type { MaterialId, PillId } from './alchemy';
 import type { BodyNodeId, BodyPerkId, BodyTierId } from './bodyTree';
 import type { GearGrade, GearId, GearSetId, GearSlot } from './gear';
 import type { HerbGrade } from './herbs';
@@ -108,7 +109,7 @@ export interface Strings {
   /** Linh dược, túi đồ và Thương Các. */
   herbs: {
     bag: string; shop: string; names: Record<HerbGrade, string>; rate: string; owned: string; fuse: string; highest: string;
-    note: string; pill: string; pillText: string; pillHeld: string; pillDone: string; price: string; buy: string;
+    pill: string; pillText: string; pillHeld: string; pillDone: string; price: string; buy: string;
     tabs: Record<'all' | 'equipment' | 'herbs' | 'pills', string>; herbText: string;
     /** `{count}` là số gốc cần, `{name}` là tên cấp ghép ra. */
     fuseInfo: string; shopText: string; coming: string;
@@ -117,9 +118,27 @@ export interface Strings {
     title: string; text: string; current: string; required: string; requiredValue: string; need: string; ready: string;
     notYet: string; start: string; running: string; skip: string; pickSpecials: string;
   };
+  /** Luyện đan: linh dược, đan và đan phương. `{count}` là số, `{stages}` là tên ải, `{rate}` là phần trăm, `{name}` là tên đan. */
+  alchemy: {
+    origin: string; recipes: string; stock: string; teacher: string; source: string;
+    materials: Record<MaterialId, string>; pills: Record<PillId, string>; effects: Record<PillId, string>;
+    unknown: string; ready: string; lacking: string; locked: string; dropOnly: string; atShop: string;
+    brew: string; fee: string; rate: string; success: string; fail: string; owned: string; stored: string;
+    carry: string; carrying: string; carryFull: string; carriedMark: string;
+    shelfGoods: string; shelfRecipes: string; shelfHerbs: string; shopNote: string; recipe: string; recipeText: string; learned: string; needFoundation: string;
+    sellNote: string; sell: string; sellAll: string; sellPrice: string; held: string; herbConfirm: string; confirm: string; cancel: string; nothing: string;
+    battle: string; loot: string; newRecipe: string; brewing: string; shortHerbs: string; shortStones: string; slot: string; emptySlot: string; slotNote: string; takeOut: string; status: Record<PillId, string>; lost: string; none: string; filters: Record<'all' | 'ready' | 'known' | 'unknown', string>;
+  };
+  /** Túi đồ: trạng thái trống, nút dẫn đường và nguồn thu thập. `{chapter}`, `{count}`, `{level}`, `{percent}` là số. */
+  bagView: {
+    nothing: string; showEmpty: string; sources: string; materialText: string; toFuse: string; toAlchemy: string; toStages: string;
+    empty: Record<'all' | 'herbs' | 'pills' | 'crystals', string>; hint: Record<'all' | 'herbs' | 'pills' | 'crystals', string>;
+    from: { chapter: string; minion: string; champion: string; boss: string; extract: string; fuse: string; split: string; shop: string; herbBoss: string; brew: string; recipeDrop: string; recipeShop: string };
+  };
   /** Màn Chế tạo và Huyền Tinh. `{fee}` là Linh Thạch, `{level}` là cấp. */
   craft: {
     title: string; tabs: Record<'enhance' | 'transfer' | 'extract' | 'fuse' | 'alchemy' | 'relic', string>; soon: string; crystals: string;
+    levelShort: string; keepPoints: string; modeFuse: string; modeSplit: string; ctaFuse: string; ctaSplit: string;
     crystal: string; worth: string; owned: string; realms: Record<1 | 2, string>; realmRule: string;
     furnace: string; furnaceEmpty: string; takeBack: string; clear: string; hint: string; noCrystal: string;
     rate: string; points: string; refundOn: string; rule: string; needMore: string; enhance: string; success: string; fail: string; maxed: string;
@@ -763,7 +782,6 @@ const vi: Strings = {
     bag: 'Túi đồ', shop: 'Thương Các',
     names: { pham: 'Linh dược Phàm cấp', linh: 'Linh dược Linh cấp', thuong: 'Linh dược Thượng cấp', tien: 'Linh dược Tiên cấp' },
     rate: 'Cửu U Yêu Vương rơi {percent}%', owned: 'Đang có {count}', fuse: 'Ghép {count} → 1', highest: 'Cấp cao nhất',
-    note: 'Mỗi lần thắng ải Hậu sơn (hạ Cửu U Yêu Vương) được một gốc. Linh dược và đan dùng khi đột phá Trúc Cơ.',
     pill: 'Trúc Cơ Đan', pillText: 'Đan dược cần có cho lần đột phá Trúc Cơ đầu tiên.', pillHeld: 'Đang có sẵn một viên, chưa cần mua thêm.', pillDone: 'Đã đột phá Trúc Cơ, không cần đan nữa.',
     price: 'Giá {count} Linh Thạch', buy: 'Mua',
     tabs: { all: 'Tất cả', equipment: 'Trang bị', herbs: 'Linh dược', pills: 'Đan' },
@@ -779,8 +797,39 @@ const vi: Strings = {
   characterInfo: 'Nhân vật',
   stones: 'Linh Thạch',
   stonesTotal: 'Đang có',
+  alchemy: {
+    origin: 'Đan dược', recipes: 'Đan phương', stock: 'Linh dược đang có', source: 'rơi ở {stages}',
+    teacher: 'Tư Đồ Nam: "Có dược mà không có phương thì nấu ra thuốc độc. Đan phương mua ở Thương Các, hoặc đoạt từ tay yêu thú."',
+    materials: { huyet_sam: 'Huyết Sâm', han_tam: 'Hàn Tâm Thảo', u_minh: 'U Minh Hoa', xich_duong: 'Xích Dương Quả' },
+    pills: { hoi_xuan: 'Hồi Xuân Đan', tinh_tam: 'Tĩnh Tâm Đan', cuong_sat: 'Cuồng Sát Đan', kim_cang: 'Kim Cang Đan', khinh_than: 'Khinh Thân Đan', chan_nguyen: 'Chân Nguyên Đan' },
+    effects: {
+      hoi_xuan: 'Hồi ngay 40% máu tối đa.',
+      tinh_tam: 'Trong 60 giây: linh lực tối đa +30%, hồi linh lực nhanh hơn 50%.',
+      cuong_sat: 'Sát thương +25% trong 20 giây.',
+      kim_cang: 'Giảm 25% sát thương phải chịu trong 20 giây.',
+      khinh_than: 'Di chuyển nhanh hơn 30% trong 20 giây.',
+      chan_nguyen: 'Để dành cho lần đột phá Kết Đan. Không mang vào trận.',
+    },
+    unknown: 'Chưa học', ready: 'Luyện được', lacking: 'Thiếu dược', locked: 'Chưa có đan phương',
+    dropOnly: 'Đan phương này chỉ rơi từ quái ở Chương 2.', atShop: 'Đan phương bán ở Thương Các, và cũng có thể rơi từ quái.',
+    brew: 'Luyện đan', fee: '{count} Linh Thạch mỗi lần', rate: 'Tỉ lệ thành {rate}%. Thất bại chỉ mất Linh Thạch, linh dược còn nguyên.',
+    success: 'Đan thành!', fail: 'Nổ lò!', owned: 'Đang có {count} viên.', stored: 'Chờ khai mở Kết Đan.',
+    carry: 'Mang vào trận', carrying: '✓ Đang mang', carryFull: 'Đã mang đủ 3 loại', carriedMark: 'Mang',
+    shelfGoods: 'Vật phẩm', shelfRecipes: 'Đan phương', shelfHerbs: 'Thu mua linh dược', shopNote: 'Học một lần, dùng mãi.', recipe: 'Đan phương {name}', recipeText: 'Học xong thì luyện được ở Chế tạo, trang Luyện đan.',
+    learned: 'Đã học', needFoundation: 'Cần đột phá Trúc Cơ trước.', sellNote: 'Giá thu mua cố định. Linh dược Hậu sơn còn dùng để đột phá, hãy cân nhắc.', sell: 'Bán 1', sellAll: 'Bán hết', sellPrice: '{count} Linh Thạch một gốc', held: 'Đang có {count} gốc.',
+    herbConfirm: 'Linh dược này còn dùng để đột phá. Bán 1 gốc lấy {count} Linh Thạch?', confirm: 'Bán', cancel: 'Giữ lại', nothing: 'Không còn gốc nào để bán.',
+    brewing: 'Đang luyện…', shortHerbs: 'Thiếu linh dược', shortStones: 'Thiếu Linh Thạch', slot: 'Ô đan {key}', emptySlot: 'Ô trống', takeOut: 'Tháo', slotNote: 'Số ô là phím bấm trong trận. Mỗi loại mang một viên. Luyện thêm ở Chế tạo, trang Luyện đan (phím H).', status: { hoi_xuan: 'Hồi 40% máu', tinh_tam: 'Linh lực tối đa +30%, hồi +50%', cuong_sat: 'Sát thương +25%', kim_cang: 'Giảm 25% sát thương nhận', khinh_than: 'Tốc chạy +30%', chan_nguyen: 'Để dành' }, lost: 'Mất {count} Linh Thạch, linh dược còn nguyên.', none: 'Không có đan phương nào ở mục này.', filters: { all: 'Tất cả', ready: 'Luyện được', known: 'Đã học', unknown: 'Chưa học' },
+    battle: 'Đan mang theo', loot: 'Linh dược', newRecipe: 'Đan phương mới',
+  },
+  bagView: {
+    nothing: 'Chưa có món nào để xem.', showEmpty: 'Hiện cả bậc chưa có (0)', sources: 'Nguồn thu thập', materialText: 'Linh dược dùng để luyện đan.',
+    toFuse: 'Tới Chế tạo · Ghép tinh', toAlchemy: 'Tới Luyện đan', toStages: 'Chọn Ải',
+    empty: { all: 'Túi đang trống', herbs: 'Túi chưa có linh dược nào', pills: 'Túi chưa có đan nào', crystals: 'Túi chưa có Huyền Tinh nào' },
+    hint: { all: 'Đánh quái trong các ải để nhặt linh dược và Huyền Tinh.', herbs: 'Quái Chương 2 và Cửu U Yêu Vương ở Hậu sơn làm rơi linh dược.', pills: 'Luyện đan ở màn Chế tạo, hoặc mua Trúc Cơ Đan ở Thương Các.', crystals: 'Quái, tinh anh và boss làm rơi Huyền Tinh; tách đồ đã cường hóa cũng ra.' },
+    from: { chapter: 'ải Chương {chapter}', minion: 'Quái thường, hiếm', champion: 'Tinh anh', boss: 'Boss và tinh anh cuối', extract: 'Tách đồ đã cường hóa', fuse: 'Ghép {count} viên {level}', split: 'Tách 1 viên cấp {level}', shop: 'Mua ở Thương Các', herbBoss: 'Hạ Cửu U Yêu Vương ở Hậu sơn ({percent}%)', brew: 'Luyện ở Chế tạo, trang Luyện đan', recipeDrop: 'Đan phương rơi ở Chương 2', recipeShop: 'Đan phương bán ở Thương Các hoặc rơi ở Chương 2' },
+  },
   craft: {
-    title: 'Chế tạo', tabs: { enhance: 'Cường hóa', transfer: 'Chuyển', extract: 'Tách', fuse: 'Ghép tinh', alchemy: 'Luyện đan', relic: 'Pháp bảo' }, soon: 'Sắp mở ở đợt sau.', crystals: 'Huyền Tinh',
+    title: 'Chế tạo', tabs: { enhance: 'Cường hóa', transfer: 'Chuyển', extract: 'Tách', fuse: 'Ghép tinh', alchemy: 'Luyện đan', relic: 'Pháp bảo' }, soon: 'Sắp mở ở đợt sau.', crystals: 'Huyền Tinh', levelShort: 'Cấp {level}', keepPoints: 'Giữ nguyên {points} điểm, không tốn phí', modeFuse: 'Ghép (3 → 1)', modeSplit: 'Tách (1 → 3)', ctaFuse: 'Ghép thành {count} viên cấp {level}', ctaSplit: 'Tách thành {count} viên cấp {level}',
     crystal: 'Huyền Tinh cấp {level}', worth: '{points} điểm', owned: 'Đang có {count} viên', realms: { 1: 'Ngưng Khí', 2: 'Trúc Cơ' }, realmRule: 'Viên bậc nào chỉ dùng cho đồ bậc đó trở xuống. Viên Ngưng Khí có được khi tách đồ Ngưng Khí.',
     furnace: 'Lò luyện', furnaceEmpty: 'Bấm một viên bên dưới để bỏ vào lò.', takeBack: 'Lấy lại Huyền Tinh cấp {level}', clear: 'Xóa hết', hint: 'Bấm để bỏ một viên, giữ Shift thì mười viên. Bấm viên trong lò để lấy lại.', noCrystal: 'Chưa có Huyền Tinh. Quái ở các ải Chương 2 làm rơi Huyền Tinh.',
     rate: 'Thành công', points: '{points} / {need} điểm', refundOn: 'Thất bại hoàn {value}%', rule: 'Thất bại giữ nguyên cấp và hoàn một phần Linh Thạch, Huyền Tinh: tỉ lệ càng cao hoàn càng nhiều, từ 10% tới 80%.', needMore: 'Cần ít nhất {value}%', enhance: 'Cường hóa', success: 'Thành công!', fail: 'Thất bại. Đã hoàn lại {value}%.', maxed: 'Đã đạt cấp cao nhất +{level}.',
@@ -1583,7 +1632,6 @@ const en: Strings = {
     bag: 'Bag', shop: 'Trading Pavilion',
     names: { pham: 'Mortal-grade herb', linh: 'Spirit-grade herb', thuong: 'Superior-grade herb', tien: 'Immortal-grade herb' },
     rate: 'Nether King drop {percent}%', owned: 'Owned {count}', fuse: 'Fuse {count} → 1', highest: 'Highest grade',
-    note: 'Each Back Mountain victory (slaying the Nether Demon King) drops one herb. Herbs and pills are used to break through to Foundation.',
     pill: 'Foundation Pill', pillText: 'A pill needed for your first breakthrough to Foundation.', pillHeld: 'You already hold one.', pillDone: 'You have broken through; no more pills are needed.',
     price: 'Costs {count} Spirit Stones', buy: 'Buy',
     tabs: { all: 'All', equipment: 'Equipment', herbs: 'Herbs', pills: 'Pills' },
@@ -1599,8 +1647,39 @@ const en: Strings = {
   characterInfo: 'Character',
   stones: 'Spirit Stones',
   stonesTotal: 'Total',
+  alchemy: {
+    origin: 'Elixirs', recipes: 'Pill recipes', stock: 'Herbs in stock', source: 'drops in {stages}',
+    teacher: 'Situ Nan: "Herbs without a recipe only brew poison. Buy recipes at the Trade Pavilion, or wrest them from beasts."',
+    materials: { huyet_sam: 'Blood Ginseng', han_tam: 'Frostheart Grass', u_minh: 'Netherbloom', xich_duong: 'Crimson Sun Fruit' },
+    pills: { hoi_xuan: 'Rejuvenation Pill', tinh_tam: 'Still Mind Pill', cuong_sat: 'Bloodlust Pill', kim_cang: 'Diamond Pill', khinh_than: 'Featherstep Pill', chan_nguyen: 'True Essence Pill' },
+    effects: {
+      hoi_xuan: 'Restores 40% of max HP at once.',
+      tinh_tam: 'For 60 seconds: +30% max spirit and 50% faster spirit recovery.',
+      cuong_sat: '+25% damage for 20 seconds.',
+      kim_cang: 'Take 25% less damage for 20 seconds.',
+      khinh_than: 'Move 30% faster for 20 seconds.',
+      chan_nguyen: 'Saved for the Core Formation breakthrough. Not carried into battle.',
+    },
+    unknown: 'Not learned', ready: 'Can brew', lacking: 'Herbs missing', locked: 'Recipe unknown',
+    dropOnly: 'This recipe only drops from Chapter 2 monsters.', atShop: 'Sold at the Trade Pavilion, and may also drop.',
+    brew: 'Brew', fee: '{count} Spirit Stones each time', rate: '{rate}% success. Failure costs only Spirit Stones; the herbs are kept.',
+    success: 'The pill is formed!', fail: 'The furnace bursts!', owned: 'You have {count}.', stored: 'Core Formation is not open yet.',
+    carry: 'Carry into battle', carrying: '✓ Carried', carryFull: 'Already carrying 3', carriedMark: 'Carried',
+    shelfGoods: 'Goods', shelfRecipes: 'Pill recipes', shelfHerbs: 'Herb buyer', shopNote: 'Learn once, brew forever.', recipe: 'Recipe: {name}', recipeText: 'Once learned, brew it under Crafting, Alchemy.',
+    learned: 'Learned', needFoundation: 'Reach Foundation first.', sellNote: 'Fixed prices. Back Mountain herbs are still needed for breakthroughs.', sell: 'Sell 1', sellAll: 'Sell all', sellPrice: '{count} Spirit Stones each', held: 'You have {count}.',
+    herbConfirm: 'This herb is still needed for breakthroughs. Sell 1 for {count} Spirit Stones?', confirm: 'Sell', cancel: 'Keep', nothing: 'None left to sell.',
+    brewing: 'Brewing…', shortHerbs: 'Herbs missing', shortStones: 'Not enough stones', slot: 'Pill slot {key}', emptySlot: 'Empty slot', takeOut: 'Take out', slotNote: 'The slot number is its key in battle. One pill of each kind. Brew more under Crafting, Alchemy (H).', status: { hoi_xuan: 'Healed 40% HP', tinh_tam: 'Max spirit +30%, recovery +50%', cuong_sat: 'Damage +25%', kim_cang: 'Take 25% less damage', khinh_than: 'Move speed +30%', chan_nguyen: 'Saved' }, lost: '{count} Spirit Stones lost, herbs kept.', none: 'No recipes here.', filters: { all: 'All', ready: 'Can brew', known: 'Learned', unknown: 'Unknown' },
+    battle: 'Carried pills', loot: 'Herbs', newRecipe: 'New recipe',
+  },
+  bagView: {
+    nothing: 'Nothing to inspect yet.', showEmpty: 'Show levels you lack (0)', sources: 'Where to obtain', materialText: 'An herb used for alchemy.',
+    toFuse: 'To Crafting · Fuse crystals', toAlchemy: 'To Alchemy', toStages: 'Pick a stage',
+    empty: { all: 'Your bag is empty', herbs: 'No herbs yet', pills: 'No pills yet', crystals: 'No Dark Crystals yet' },
+    hint: { all: 'Fight in the stages to gather herbs and crystals.', herbs: 'Chapter 2 monsters and the Nether King in Back Mountain drop herbs.', pills: 'Brew pills under Crafting, or buy a Foundation Pill at the Trade Pavilion.', crystals: 'Monsters, elites and bosses drop crystals; extracting enhanced gear returns them too.' },
+    from: { chapter: 'Chapter {chapter} stages', minion: 'Lesser monsters, rarely', champion: 'Elites', boss: 'Bosses and final elites', extract: 'Extracting enhanced gear', fuse: 'Fuse {count} of {level}', split: 'Split 1 level {level}', shop: 'Sold at the Trade Pavilion', herbBoss: 'Defeat the Nether King in Back Mountain ({percent}%)', brew: 'Brewed under Crafting, Alchemy', recipeDrop: 'The recipe drops in Chapter 2', recipeShop: 'The recipe is sold or drops in Chapter 2' },
+  },
   craft: {
-    title: 'Crafting', tabs: { enhance: 'Enhance', transfer: 'Transfer', extract: 'Extract', fuse: 'Fuse crystals', alchemy: 'Alchemy', relic: 'Relics' }, soon: 'Coming in a later update.', crystals: 'Dark Crystals',
+    title: 'Crafting', tabs: { enhance: 'Enhance', transfer: 'Transfer', extract: 'Extract', fuse: 'Fuse crystals', alchemy: 'Alchemy', relic: 'Relics' }, soon: 'Coming in a later update.', crystals: 'Dark Crystals', levelShort: 'Lv {level}', keepPoints: '{points} points kept, no fee', modeFuse: 'Fuse (3 → 1)', modeSplit: 'Split (1 → 3)', ctaFuse: 'Fuse into {count} level {level}', ctaSplit: 'Split into {count} level {level}',
     crystal: 'Dark Crystal level {level}', worth: '{points} points', owned: 'You have {count}', realms: { 1: 'Qi Condensation', 2: 'Foundation' }, realmRule: 'A crystal only works on gear of its realm or lower. Qi Condensation crystals come from extracting Qi Condensation gear.',
     furnace: 'Furnace', furnaceEmpty: 'Click a crystal below to add it.', takeBack: 'Take back a level {level} crystal', clear: 'Empty', hint: 'Click adds one crystal, Shift adds ten. Click one in the furnace to take it back.', noCrystal: 'No crystals yet. Chapter 2 monsters drop them.',
     rate: 'Success', points: '{points} / {need} points', refundOn: 'Failure refunds {value}%', rule: 'Failure keeps the level and refunds part of the stones and crystals: the higher the chance, the bigger the refund, 10% to 80%.', needMore: 'Needs at least {value}%', enhance: 'Enhance', success: 'Success!', fail: 'Failed. {value}% refunded.', maxed: 'Already at the top level, +{level}.',

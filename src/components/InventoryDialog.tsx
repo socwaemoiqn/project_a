@@ -1,25 +1,31 @@
 /**
- * @file Túi đồ ở thôn (phím B), kín màn hình: tab lọc và lưới ô bên trái, chi tiết món đang chọn bên phải (tỉ lệ boss rơi, nút ghép linh dược).
- * Tab Trang bị là `GearGrid`, chi tiết là `GearDetail`. `VillageHUD` mở, khung ở `GoodsScreen`. Ghép gửi `cmd:herb-fuse`; số liệu ở src/data/herbs.ts, luật ở src/engine/systems/Inventory.ts.
+ * @file Túi đồ ở thôn (phím B), kín màn hình: tab lọc và lưới món đang có bên trái, chi tiết kèm nguồn thu thập bên phải.
+ * Tab Trang bị là `GearGrid`, chi tiết là `GearDetail`. Ghép và luyện làm ở màn Chế tạo, túi chỉ dẫn sang; riêng ghép linh dược Hậu sơn (`cmd:herb-fuse`) làm ngay ở đây.
+ * `VillageHUD` mở, khung ở `GoodsScreen`; số liệu ở src/data/herbs.ts, alchemy.ts, enhance.ts.
  */
-import { useEffect, useState } from 'react';
-import { HERB_GRADES, HERBS, type HerbGrade } from '../data/herbs';
-import { noCrystals } from '../data/enhance';
+import { useEffect, useState, type ReactNode } from 'react';
+import { MATERIAL_COLORS, MATERIAL_IDS, PILL_IDS, PILLS, type MaterialId, type PillId } from '../data/alchemy';
+import { CRYSTAL_DROP, CRYSTAL_FUSE, CRYSTAL_LEVELS, CRYSTAL_REALMS, CRYSTAL_SHOP, noCrystals } from '../data/enhance';
 import { emptyGearBag, slotOf } from '../data/gear';
+import { HERB_GRADES, HERBS, type HerbGrade } from '../data/herbs';
 import type { Strings } from '../data/locale';
-import { useSettings } from './useSettings';
-import { viewGear } from './GearFilter';
-import { equippedItems } from '../engine/systems/Gear';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
+import { equippedItems } from '../engine/systems/Gear';
 import { nextGrade } from '../engine/systems/Inventory';
+import { sourceOf } from './AlchemyForge';
+import { ElixirIcon, MaterialIcon } from './AlchemyIcons';
+import type { CraftTarget } from './CraftDialog';
+import { CrystalInfo, CrystalRacks, type CrystalPick } from './CrystalForge';
 import { GearActions, GearGrid } from './GearBag';
 import { GearDetail } from './GearDetail';
-import { CrystalActions, CrystalInfo, CrystalRacks, type CrystalPick } from './CrystalForge';
+import { viewGear } from './GearFilter';
 import { GoodsScreen, GoodsSlot } from './GoodsScreen';
 import { gradeProps, herbRank } from './gradeProps';
 import { HerbIcon, PillIcon } from './HerbIcon';
+import { PreviewBox } from './PreviewBox';
 import { Tabs } from './Tabs';
+import { useSettings } from './useSettings';
 
 interface InventoryDialogProps {
   bus: EventBus;
@@ -27,29 +33,91 @@ interface InventoryDialogProps {
   /** Ô lưu đang dùng, null là ô trống. */
   save: SaveData | null;
   onClose: () => void;
-  /** Mở màn Chế tạo, kèm món đang chọn nếu có. */
-  onCraft: (uid?: number) => void;
+  /** Mở màn Chế tạo, đúng trang và món đang xem. */
+  onCraft: (target: CraftTarget) => void;
+  /** Mở bảng Chọn Ải. */
+  onStages: () => void;
 }
 
-/** Số ô của lưới. Chỉ để bày, chưa phải giới hạn sức chứa. */
-const SLOTS = 40;
 const TABS = ['all', 'equipment', 'herbs', 'pills', 'crystals'] as const;
 type BagTab = (typeof TABS)[number];
-type Item = HerbGrade | 'pill';
+type Item = HerbGrade | 'foundation' | MaterialId | PillId;
 const ITEMS: Readonly<Record<BagTab, readonly Item[]>> = {
-  all: [...HERB_GRADES, 'pill'],
+  all: [...HERB_GRADES, ...MATERIAL_IDS, 'foundation', ...PILL_IDS],
   equipment: [],
-  herbs: HERB_GRADES,
-  pills: ['pill'],
+  herbs: [...HERB_GRADES, ...MATERIAL_IDS],
+  pills: ['foundation', ...PILL_IDS],
   crystals: [],
 };
+/** Lưới luôn đủ chừng này ô, thiếu món thì bày ô trống mờ. */
+const SLOTS = 30;
+const isHerb = (id: Item): id is HerbGrade => (HERB_GRADES as readonly string[]).includes(id);
+const isMaterial = (id: Item): id is MaterialId => (MATERIAL_IDS as readonly string[]).includes(id);
 
-export function InventoryDialog({ bus, strings, save, onClose, onCraft }: InventoryDialogProps) {
+/** Những nơi ra một viên Huyền Tinh, đọc từ đúng số liệu rơi, ghép, tách và giá bán. */
+function crystalSources({ realm, level }: CrystalPick, strings: Strings): string[] {
+  const text = strings.bagView.from;
+  const { minion, champion, boss, hardStage } = CRYSTAL_DROP;
+  const within = ([low, high]: readonly number[], bonus = 0): boolean => level >= low && level <= high + bonus;
+  const chapter = text.chapter.replace('{chapter}', String(realm));
+  return [
+    within(minion.level) && `${text.minion} (${chapter})`,
+    within(champion.level) && `${text.champion} (${chapter})`,
+    within(boss.level, hardStage.bonus) && `${text.boss} (${chapter})`,
+    text.extract,
+    level > 1 && text.fuse.replace('{count}', String(CRYSTAL_FUSE)).replace('{level}', String(level - 1)),
+    level < CRYSTAL_LEVELS && text.split.replace('{level}', String(level + 1)),
+    realm === CRYSTAL_SHOP.realm && level === CRYSTAL_SHOP.level && text.shop,
+  ].filter((line): line is string => typeof line === 'string');
+}
+
+function itemSources(id: Item, strings: Strings): string[] {
+  const text = strings.bagView.from;
+  if (id === 'foundation') return [text.shop];
+  if (isMaterial(id)) return [sourceOf(id, strings)];
+  if (isHerb(id)) {
+    const grade = HERB_GRADES.indexOf(id);
+    return [
+      text.herbBoss.replace('{percent}', String(HERBS.drop[id])),
+      ...(grade > 0 ? [text.fuse.replace('{count}', String(HERBS.fuse)).replace('{level}', strings.herbs.names[HERB_GRADES[grade - 1]])] : []),
+    ];
+  }
+  return [text.brew, PILLS[id].price === null ? text.recipeDrop : text.recipeShop];
+}
+
+function Sources({ strings, lines }: { strings: Strings; lines: readonly string[] }) {
+  return (
+    <section className="bag-sources">
+      <h3 className="gear-group">{strings.bagView.sources}</h3>
+      <ul>{lines.map((line) => <li key={line}>{line}</li>)}</ul>
+    </section>
+  );
+}
+
+/** Tab không có gì: hình, câu nói rõ, cách kiếm và một nút đi thẳng tới đó. */
+function EmptyBag({ title, hint, action, onAction }: { title: string; hint: string; action: string; onAction: () => void }) {
+  return (
+    <div className="bag-empty">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M22 18c-9 8-14 16-14 26 0 10 10 15 24 15s24-5 24-15c0-10-5-18-14-26z" />
+        <path d="M22 18l-5-10c6 3 9 0 15 0s9 3 15 0l-5 10z" />
+        <circle cx="32" cy="40" r="7" />
+      </svg>
+      <h2>{title}</h2>
+      <p>{hint}</p>
+      <button type="button" className="stage-enter" onClick={onAction}>{action}</button>
+    </div>
+  );
+}
+
+export function InventoryDialog({ bus, strings, save, onClose, onCraft, onStages }: InventoryDialogProps) {
   const text = strings.herbs;
+  const view = strings.bagView;
   const [tab, setTab] = useState<BagTab>('all');
   const [picked, setPicked] = useState<Item>(HERB_GRADES[0]);
   const [pickedGear, setPickedGear] = useState<number>();
   const [crystal, setCrystal] = useState<CrystalPick>({ realm: 2, level: 1 });
+  const [showEmpty, setShowEmpty] = useState(false);
   const crystals = save?.crystals ?? noCrystals();
   const { gearFilter, gearSort } = useSettings(bus);
   const [values, setValues] = useState<EngineEvents['progress:change']['stats']['values'] | null>(null);
@@ -62,66 +130,108 @@ export function InventoryDialog({ bus, strings, save, onClose, onCraft }: Invent
   const visible = [...equippedItems(bag), ...shown];
   const gear = visible.find((each) => each.uid === pickedGear) ?? visible[0];
   const worn = gear && bag.items.find((each) => each.uid === bag.equipped[slotOf(gear.id)]);
-  const items = ITEMS[tab];
+
+  const countOf = (id: Item): number => (id === 'foundation' ? save?.foundationPills ?? 0
+    : isHerb(id) ? save?.herbs[id] ?? 0 : isMaterial(id) ? save?.materials[id] ?? 0 : save?.elixirs[id] ?? 0);
+  const nameOf = (id: Item): string => (id === 'foundation' ? text.pill
+    : isHerb(id) ? text.names[id] : isMaterial(id) ? strings.alchemy.materials[id] : strings.alchemy.pills[id]);
+  const iconOf = (id: Item): ReactNode => (id === 'foundation' ? <PillIcon />
+    : isHerb(id) ? <HerbIcon grade={id} /> : isMaterial(id) ? <MaterialIcon id={id} /> : <ElixirIcon id={id} />);
+  const rankOf = (id: Item) => (isHerb(id) ? herbRank(id) : undefined);
+  const items = ITEMS[tab].filter((id) => countOf(id) > 0);
   const item = items.includes(picked) ? picked : items[0];
-  const countOf = (id: Item): number => (id === 'pill' ? save?.foundationPills ?? 0 : save?.herbs[id] ?? 0);
-  const nameOf = (id: Item): string => (id === 'pill' ? text.pill : text.names[id]);
-  const iconOf = (id: Item) => (id === 'pill' ? <PillIcon /> : <HerbIcon grade={id} />);
-  const rankOf = (id: Item) => (id === 'pill' ? undefined : herbRank(id));
-  const next = item && item !== 'pill' ? nextGrade(item) : null;
 
   const isCrystal = tab === 'crystals';
-  const detail = isCrystal ? <><CrystalInfo strings={strings} owned={crystals} picked={crystal} /><p className="craft-small">{strings.craft.realmRule}</p></> : isGear ? (
-    gear ? <GearDetail strings={strings} item={gear} worn={worn?.uid === gear.uid ? undefined : worn} bag={bag} /> : <p>{strings.gear.empty}</p>
-  ) : item ? (
-    <>
-      <div className="goods-graded" data-empty={countOf(item) === 0 || undefined} {...gradeProps(rankOf(item))}>
-        <div className="goods-hero">{iconOf(item)}</div>
-        <h2>{nameOf(item)}</h2>
-      </div>
-      <p>{item === 'pill' ? text.pillText : text.herbText}</p>
-      <p>{text.owned.replace('{count}', String(countOf(item)))}</p>
-      {item !== 'pill' && <p>{text.rate.replace('{percent}', String(HERBS.drop[item]))}</p>}
-      {next && <p>{text.fuseInfo.replace('{count}', String(HERBS.fuse)).replace('{name}', text.names[next])}</p>}
-      {item !== 'pill' && !next && <p>{text.highest}</p>}
-    </>
-  ) : null;
+  // Viên đang xem: viên đang chọn, hoặc viên đầu tiên còn có khi viên đó đã hết và đang ẩn.
+  const firstOwned = CRYSTAL_REALMS.flatMap((realm) => crystals[realm - 1].map((count, index) => ({ realm, level: index + 1, count }))).find(({ count }) => count > 0);
+  const stone = showEmpty || crystals[crystal.realm - 1][crystal.level - 1] > 0 || !firstOwned ? crystal : firstOwned;
 
-  return (
-    <GoodsScreen
-      title={text.bag} strings={strings} stones={save?.stones ?? 0} onClose={onClose} hint="B / Esc" closeKey="KeyB"
-      detail={detail}
-      action={isCrystal ? (
-        <>
-          <CrystalActions bus={bus} strings={strings} owned={crystals} picked={crystal} />
-          <button type="button" className="stage-enter" onClick={() => onCraft()}>{strings.craft.title}</button>
-        </>
-      ) : isGear ? gear && <GearActions bus={bus} strings={strings} bag={bag} item={gear} stones={save?.stones ?? 0} isFoundation={(save?.foundation ?? null) !== null} onCraft={() => onCraft(gear.uid)} /> : next && item !== 'pill' && (
-        // `aria-disabled` chứ không `disabled`: nút tắt hẳn thì mất focus và phím B không đóng được bảng. Cửa giao dịch tự từ chối khi thiếu.
+  const empty = (kind: 'crystals' | 'herbs' | 'pills' | 'all') => {
+    const toAlchemy = kind === 'pills';
+    return (
+      <EmptyBag
+        title={view.empty[kind]} hint={view.hint[kind]}
+        action={toAlchemy ? view.toAlchemy : view.toStages}
+        onAction={toAlchemy ? () => onCraft({ tab: 'alchemy' }) : onStages}
+      />
+    );
+  };
+
+  let detail: ReactNode = null;
+  let action: ReactNode = null;
+  if (isCrystal) {
+    // Túi trống vẫn bày viên đang chọn, để khung phải chỉ được chỗ kiếm.
+    detail = <><CrystalInfo strings={strings} owned={crystals} picked={stone} /><Sources strings={strings} lines={crystalSources(stone, strings)} /></>;
+    if (firstOwned || showEmpty) action = <button type="button" className="stage-enter gear-main" onClick={() => onCraft({ tab: 'fuse', crystal: stone })}>{view.toFuse}</button>;
+  } else if (isGear) {
+    detail = gear ? <GearDetail strings={strings} item={gear} worn={worn?.uid === gear.uid ? undefined : worn} bag={bag} /> : <p>{strings.gear.empty}</p>;
+    action = gear && <GearActions bus={bus} strings={strings} bag={bag} item={gear} stones={save?.stones ?? 0} isFoundation={(save?.foundation ?? null) !== null} onCraft={() => onCraft({ item: gear.uid })} />;
+  } else if (!item) {
+    detail = <p className="craft-small">{view.nothing}</p>;
+  } else {
+    const next = isHerb(item) ? nextGrade(item) : null;
+    const tint = isMaterial(item) ? MATERIAL_COLORS[item] : item === 'foundation' || isHerb(item) ? undefined : PILLS[item].color;
+    detail = (
+      <>
+        <div className="goods-graded" {...gradeProps(rankOf(item))}>
+          <PreviewBox tint={tint}>{iconOf(item)}</PreviewBox>
+          <h2>{nameOf(item)}</h2>
+        </div>
+        <p>{item === 'foundation' ? text.pillText : isHerb(item) ? text.herbText : isMaterial(item) ? view.materialText : strings.alchemy.effects[item]}</p>
+        <p>{text.owned.replace('{count}', String(countOf(item)))}</p>
+        {next && <p>{text.fuseInfo.replace('{count}', String(HERBS.fuse)).replace('{name}', text.names[next])}</p>}
+        {isHerb(item) && !next && <p>{text.highest}</p>}
+        <Sources strings={strings} lines={itemSources(item, strings)} />
+      </>
+    );
+    if (isHerb(item)) {
+      // `aria-disabled` chứ không `disabled`: nút tắt hẳn thì mất focus và phím B không đóng được bảng. Cửa giao dịch tự từ chối khi thiếu.
+      action = next && (
         <button type="button" className="stage-enter" aria-disabled={countOf(item) < HERBS.fuse} onClick={() => bus.emit('cmd:herb-fuse', { grade: item })}>
           {text.fuse.replace('{count}', String(HERBS.fuse))}
         </button>
-      )}
-    >
+      );
+    } else if (isMaterial(item)) {
+      const recipe = PILL_IDS.find((id) => PILLS[id].materials[item]);
+      action = <button type="button" className="stage-enter gear-main" onClick={() => onCraft({ tab: 'alchemy', pill: recipe })}>{view.toAlchemy}</button>;
+    } else if (item !== 'foundation') {
+      const isCarried = save?.carried.includes(item) ?? false;
+      const isFull = !isCarried && !(save?.carried.includes(null) ?? true);
+      action = (
+        <div className="gear-actions alchemy-actions">
+          {PILLS[item].use && (
+            <button type="button" className="stage-enter gear-main" aria-disabled={isFull} aria-pressed={isCarried} onClick={() => !isFull && bus.emit('cmd:alchemy-carry', { id: item })}>
+              {isCarried ? strings.alchemy.carrying : isFull ? strings.alchemy.carryFull : strings.alchemy.carry}
+            </button>
+          )}
+          <button type="button" onClick={() => onCraft({ tab: 'alchemy', pill: item })}>{view.toAlchemy}</button>
+        </div>
+      );
+    }
+  }
+
+  return (
+    <GoodsScreen title={text.bag} strings={strings} stones={save?.stones ?? 0} onClose={onClose} hint="B / Esc" closeKey="KeyB" detail={detail} action={action}>
       <Tabs tabs={TABS.map((id) => ({ id, label: id === 'crystals' ? strings.craft.crystals : text.tabs[id] }))} active={tab} label={text.bag} panelId="bag-slots" onChange={setTab} />
       {isCrystal ? (
-        <div id="bag-slots" role="tabpanel" className="craft-body">
-          <CrystalRacks strings={strings} owned={crystals} picked={crystal} onPick={setCrystal} />
+        <div id="bag-slots" role="tabpanel" className="craft-body bag-body">
+          <label className="bag-toggle">
+            <input type="checkbox" checked={showEmpty} onChange={(event) => setShowEmpty(event.target.checked)} />
+            {view.showEmpty}
+          </label>
+          {firstOwned || showEmpty ? <CrystalRacks strings={strings} owned={crystals} picked={stone} onPick={setCrystal} hideEmpty={!showEmpty} /> : empty('crystals')}
         </div>
-      ) : isGear ? <GearGrid bus={bus} strings={strings} bag={bag} stored={stored} shown={shown} filter={gearFilter} sort={gearSort} picked={gear?.uid} onPick={setPickedGear} /> : (
-      <>
-      <div id="bag-slots" role="tabpanel" className="goods-grid">
-        {items.map((id) => (
-          <GoodsSlot
-            key={id} label={nameOf(id)} icon={iconOf(id)} count={countOf(id)} isActive={id === item}
-            rank={rankOf(id)} onPick={() => setPicked(id)}
-          />
-        ))}
-        {Array.from({ length: SLOTS - items.length }, (_, index) => <span key={index} className="goods-empty" aria-hidden="true" />)}
-      </div>
-      <p className="goods-note">{text.note}</p>
-      </>
-      )}
+      ) : isGear ? <GearGrid bus={bus} strings={strings} bag={bag} stored={stored} shown={shown} filter={gearFilter} sort={gearSort} picked={gear?.uid} onPick={setPickedGear} />
+        : items.length === 0 ? <div id="bag-slots" role="tabpanel" className="craft-body bag-body">{empty(tab as 'herbs' | 'pills' | 'all')}</div> : (
+          <>
+            <div id="bag-slots" role="tabpanel" className="goods-grid bag-grid">
+              {items.map((id) => (
+                <GoodsSlot key={id} label={nameOf(id)} icon={iconOf(id)} count={countOf(id)} isActive={id === item} rank={rankOf(id)} onPick={() => setPicked(id)} />
+              ))}
+              {Array.from({ length: Math.max(0, SLOTS - items.length) }, (_, index) => <span key={index} className="goods-empty" aria-hidden="true" />)}
+            </div>
+          </>
+        )}
     </GoodsScreen>
   );
 }

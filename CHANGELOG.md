@@ -4,6 +4,42 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.214.0 - 2027-01-01 14:29 - Ba ô đan và bảng tác dụng
+
+- [Tính năng] Ba ô đan ở bảng Nhân vật, tab Trang bị; số ô là phím 1, 2, 3 trong trận và đứng yên khi tháo ô khác.
+- [Tính năng] Trong trận có thẻ ở góc trên bên trái cho từng đan đang tác dụng, kèm số giây và vạch thời gian.
+- [Save] Đan mang theo được lưu thành ba ô cố định; ô lưu cũ được chuyển sang.
+
+## 0.213.2 - 2027-01-01 14:25 - Bảng báo và nút của trang Luyện đan
+
+- [Sửa lỗi] Bảng Đan thành, Nổ lò nằm giữa thân lò, không còn che thẻ linh dược; dây linh khí chạm khít thẻ.
+- [Giao diện] Nút luyện ghi lý do bị khoá; chưa có viên nào thì không bấm Mang vào trận được; khay linh dược và chỗ rơi có khung nền.
+
+## 0.213.1 - 2027-01-01 14:21 - Ảnh lò đan vẽ tay
+
+- [Giao diện] Trang Luyện đan dùng lò đan đồng xanh vẽ tay thay cho lò tạm.
+
+## 0.213.0 - 2027-01-01 14:14 - Lò đan và cây công thức
+
+- [Giao diện] Trang Luyện đan làm lại: danh sách đan phương có bộ lọc bên trái, lò đan với cây linh dược nối lên đan dược bên phải.
+- [Giao diện] Khi luyện có luồng sáng chạy theo dây vào lò, lò rực lên, rồi bảng báo đan thành hoặc nổ lò kèm âm thanh; bấm để bỏ qua.
+
+## 0.212.0 - 2027-01-01 13:32 - Tụ Tinh Trận và Túi đồ gọn gàng
+
+- [Giao diện] Trang Ghép tinh có hai khung lưới viên theo bậc, Tụ Tinh Trận hiện công thức, nút chuyển Ghép hoặc Tách, chọn ×1, ×10, Tối đa.
+- [Giao diện] Ghép, tách có chớp sáng, viên nhận được nảy lên, số đếm chạy và tiếng chuông pha lê.
+- [Giao diện] Túi đồ chỉ bày món đang có, tab trống có lời chỉ chỗ kiếm; khung phải có nguồn thu thập.
+- [Tính năng] Đan luyện được và bốn linh dược mới đã nằm trong Túi đồ; ghép, luyện được dẫn thẳng sang Chế tạo.
+
+## 0.211.0 - 2027-01-01 13:25 - Luyện đan
+
+- [Tính năng] Luyện đan ở màn Chế tạo: bốn linh dược, sáu đan phương Phàm phẩm, 80% thành công, thất bại chỉ mất Linh Thạch.
+- [Tính năng] Mang tối đa ba loại đan vào trận, uống bằng phím 1, 2, 3, mỗi loại một viên.
+- [Tính năng] Quái, tinh anh và boss Chương 2 rơi linh dược và đan phương.
+- [Giao diện] Thương Các thêm trang Đan phương và Thu mua linh dược.
+- [Save] Ô lưu thêm linh dược, đan phương, đan và đan mang theo.
+- [Công cụ dev] Trainer thêm mục Luyện đan; Phòng thử thêm tình huống dan-duoc.
+
 ## 0.210.0 - 2027-01-01 13:05 - Chương 1 rơi Huyền Tinh Ngưng Khí
 
 - [Tính năng] Các ải Chương 1 rơi Huyền Tinh Ngưng Khí, dùng để cường hóa đồ Ngưng Khí.

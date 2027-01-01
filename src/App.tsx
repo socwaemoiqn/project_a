@@ -19,7 +19,8 @@ import { FilmPlayer } from './components/FilmPlayer';
 import { ElementWords } from './components/ElementWords';
 import { ExtremeScreen } from './components/Extreme';
 import { GameCanvas } from './components/GameCanvas';
-import { GameHUD } from './components/GameHUD';
+import { ElixirStatus } from './components/ElixirStatus';
+import { GameHUD } from './components/GameHUD';
 import { GamepadNavigator } from './components/GamepadNavigator';
 import { GearNotice } from './components/GearNotice';
 import { GamepadNotice } from './components/GamepadNotice';
@@ -104,6 +105,7 @@ export function App() {
           <GameHUD bus={bus} strings={strings} lang={lang} />
           <VirtualJoystick input={input} label={strings.joystick} />
           <BattleBar bus={bus} input={input} strings={strings} />
+          <ElixirStatus bus={bus} strings={strings} />
           <ActionPad bus={bus} input={input} strings={strings} />
         </div>
       )}

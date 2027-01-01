@@ -86,6 +86,10 @@ export const TEST_SCENES = {
     name: 'Thẻ: xem trước chỉ số', hint: 'Bảng chọn thẻ mở ngay. Rê chuột vào từng thẻ để xem chỉ số hiện tại và sau khi chọn. Phím T để bốc bộ thẻ khác.',
     setup: { ...BASE, hasCard: true, isStill: false, isEndless: false, skills: { ngu_kiem: 2 }, groups: [{ id: 'yeu_lang', count: 8 }] },
   },
+  'dan-duoc': {
+    name: 'Đan dược: uống trong trận', hint: 'Phím 1 uống Hồi Xuân Đan (khi đã mất máu), 2 Tĩnh Tâm Đan, 3 Cuồng Sát Đan. Mỗi viên một lần mỗi trận, Phòng thử không trừ viên trong ô lưu.',
+    setup: { ...BASE, isImmortal: false, isStill: false, skills: { ngu_kiem: 3 }, groups: [{ id: 'yeu_lang', count: 16 }, { id: 'thach_ma', count: 3 }] },
+  },
   'co-duyen': {
     name: 'Cơ Duyên: chọn thẻ', hint: 'Bảng Cơ Duyên mở ngay: chọn bằng 1, 2, 3, đổi bằng C. Chọn Khinh Thân rồi bấm Shift liên tục, hoặc Phản Chấn rồi đỡ bằng chuột phải. Phím T để làm lại và thử thẻ khác.',
     setup: { ...BASE, hasBoon: true, isImmortal: false, isStill: false, isEndless: false, skills: { ngu_kiem: 2 }, groups: [{ id: 'yeu_lang', count: 16 }, { id: 'thach_ma', count: 3 }] },
