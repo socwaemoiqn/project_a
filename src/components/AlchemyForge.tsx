@@ -18,6 +18,8 @@ const BREW_MS = 1600;
 const BANNER_MS = 2400;
 /** Bấm sớm hơn chừng này sau khi luyện thì không tính là bỏ qua, để bấm đúp không nuốt mất hiệu ứng. */
 const SKIP_AFTER_MS = 250;
+/** Lò đan vẽ tay (lời nhắc ở .prompt/create-alchemy-furnace.md), nền đã tách, cỡ 602x640. */
+const FURNACE_ART = `${import.meta.env.BASE_URL}assets/craft/alchemy_furnace.webp`;
 const FILTERS = ['all', 'ready', 'known', 'unknown'] as const;
 type Filter = (typeof FILTERS)[number];
 
@@ -144,19 +146,14 @@ export function AlchemyWorkshop({ bus, strings, save, picked, onPick }: Workshop
 
       <section className="alchemy-stage" data-phase={phase} onClick={skip}>
         <div key={`tree-${mine?.turn ?? 0}`} className="alchemy-tree">
-          <svg viewBox="0 0 600 330" aria-hidden="true">
-            {/* Lò đan: nắp, thân ba chân, cửa lửa. */}
+          <svg viewBox="0 0 600 390" aria-hidden="true">
             <g className="alchemy-cauldron">
-              <ellipse className="alchemy-glow" cx="300" cy="180" rx="150" ry="105" />
-              <path d="M240 140q60-34 120 0l10 12H230z" />
-              <path d="M292 116h16v12h-16z" />
-              <path d="M222 156h156q18 66-40 92h-76q-58-26-40-92z" />
-              <path d="M262 246l-18 30h18l14-28zM338 246l18 30h-18l-14-28zM291 250v30h18v-30z" />
-              <path d="M222 166q-32 2-30 34q14-10 30-6M378 166q32 2 30 34q-14-10-30-6" />
-              <circle className="alchemy-fire" cx="300" cy="202" r="22" />
+              <ellipse className="alchemy-glow" cx="300" cy="222" rx="170" ry="120" />
+              <image href={FURNACE_ART} x="188" y="96" width="224" height="238" />
+              <circle className="alchemy-fire" cx="300" cy="245" r="24" />
             </g>
             {needed.map((id, index) => {
-              const path = `M${columnOf(index)} 262C${columnOf(index)} 205 300 240 300 180V88`;
+              const path = `M${columnOf(index)} 312C${columnOf(index)} 262 300 300 300 245V58`;
               return (
                 <g key={id} data-ready={materials[id] >= recipe.materials[id]! || undefined} style={{ color: MATERIAL_COLORS[id] }}>
                   <path className="alchemy-line" d={path} />

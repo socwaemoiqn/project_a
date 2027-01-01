@@ -1,6 +1,6 @@
 # Lời nhắc vẽ lò đan cho trang Luyện đan
 
-Dùng làm nền cho cây công thức ở màn Chế tạo, trang Luyện đan (`src/components/AlchemyForge.tsx`). Trong lúc chưa có ảnh thì game dùng lò vẽ bằng code. Vẽ xong gửi ảnh cho Claude để gắn vào.
+Dùng làm nền cho cây công thức ở màn Chế tạo, trang Luyện đan (`src/components/AlchemyForge.tsx`). Đã có ảnh (2027-01-01), xử lý thành `public/assets/craft/alchemy_furnace.webp`: tách nền xanh, xoá dấu sao, thu cao 640.
 
 ## Lò đan
 

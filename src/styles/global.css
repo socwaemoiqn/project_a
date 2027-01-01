@@ -10958,12 +10958,11 @@ li.battle-slot:not([data-skill]) {
 .alchemy-list h3 { margin: 0; }
 
 .alchemy-stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 0; padding: 8px 12px 10px; overflow: hidden auto; background: radial-gradient(ellipse at 50% 38%, rgb(150 82 30 / 34%), rgb(8 24 24 / 88%) 62%); border: 1px solid var(--gilt-soft); border-radius: 14px; }
-.alchemy-tree { position: relative; flex: none; width: min(100%, 640px, calc((100vh - 400px) * 600 / 330)); aspect-ratio: 600 / 330; margin: auto 0; }
+.alchemy-tree { position: relative; flex: none; width: min(100%, 860px, calc((100vh - 370px) * 600 / 390)); aspect-ratio: 600 / 390; margin: auto 0; }
 .alchemy-tree > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.alchemy-cauldron path { fill: rgb(44 66 60 / 85%); stroke: var(--gilt); stroke-width: 2; stroke-linejoin: round; }
 .alchemy-glow { fill: rgb(255 170 70 / 14%); filter: blur(14px); }
-.alchemy-fire { fill: #ff9a3d; opacity: 0.55; filter: blur(6px); animation: alchemy-flicker 1.8s ease-in-out infinite alternate; }
-@keyframes alchemy-flicker { to { opacity: 0.85; } }
+.alchemy-fire { fill: #ff9a3d; opacity: 0.35; mix-blend-mode: screen; filter: blur(8px); animation: alchemy-flicker 1.8s ease-in-out infinite alternate; }
+@keyframes alchemy-flicker { to { opacity: 0.65; } }
 .alchemy-line, .alchemy-flow { fill: none; stroke: currentColor; stroke-linecap: round; }
 .alchemy-line { stroke-width: 2; opacity: 0.25; }
 .alchemy-tree g[data-ready] > .alchemy-line { opacity: 0.75; }
@@ -10978,12 +10977,12 @@ li.battle-slot:not([data-skill]) {
 @keyframes alchemy-flare { from { opacity: 0.25; } to { opacity: 1; } }
 .alchemy-result-node, .alchemy-need { position: absolute; display: grid; justify-items: center; transform: translateX(-50%); text-align: center; }
 .alchemy-result-node { top: 0; left: 50%; gap: 2px; }
-.alchemy-result-node .alchemy-icon { width: 72px; height: 72px; padding: 8px; background: radial-gradient(circle, rgb(40 80 78 / 95%), rgb(8 24 24 / 95%)); border: 2px solid var(--gilt); border-radius: 50%; }
+.alchemy-result-node .alchemy-icon { width: 60px; height: 60px; padding: 8px; background: radial-gradient(circle, rgb(40 80 78 / 95%), rgb(8 24 24 / 95%)); border: 2px solid var(--gilt); border-radius: 50%; }
 .alchemy-result-node strong { padding: 0 10px; white-space: nowrap; color: var(--accent); background: var(--pill); border-radius: 999px; }
 .alchemy-result-node[data-locked] .alchemy-icon { filter: grayscale(1); opacity: 0.6; }
 .alchemy-stage[data-phase='success'] .alchemy-result-node .alchemy-icon { animation: alchemy-rise 0.9s cubic-bezier(.22, .8, .24, 1); }
 @keyframes alchemy-rise { 0% { transform: translateY(90px) scale(0.5); } 55% { transform: translateY(-10px) scale(1.35); box-shadow: 0 0 40px var(--accent); } 100% { transform: none; } }
-.alchemy-need { bottom: -6px; width: 112px; padding: 4px; font-size: 12px; background: rgb(8 24 24 / 92%); border: 1px solid #ff8a6a; border-radius: 10px; }
+.alchemy-need { top: 79.5%; width: 112px; padding: 4px; font-size: 12px; background: rgb(8 24 24 / 92%); border: 1px solid #ff8a6a; border-radius: 10px; }
 .alchemy-need[data-ready] { border-color: var(--jade); box-shadow: 0 0 10px rgb(90 220 170 / 25%) inset; }
 .alchemy-need .alchemy-icon { width: 30px; height: 30px; }
 .alchemy-need b { font-size: 14px; color: #ff8a6a; }

@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.213.1 - 2027-01-01 14:21 - Ảnh lò đan vẽ tay
+
+- [Giao diện] Trang Luyện đan dùng lò đan đồng xanh vẽ tay thay cho lò tạm.
+
 ## 0.213.0 - 2027-01-01 14:14 - Lò đan và cây công thức
 
 - [Giao diện] Trang Luyện đan làm lại: danh sách đan phương có bộ lọc bên trái, lò đan với cây linh dược nối lên đan dược bên phải.
