@@ -1,5 +1,5 @@
 /**
- * @file Đột phá Trúc Cơ (Phase 9A mục 4B): bốn phẩm, linh dược mỗi phẩm cần, chỉ số được cộng, chín bậc tu luyện sau đột phá và màu của cảnh đột phá.
+ * @file Đột phá Trúc Cơ (Phase 9A mục 4B): bốn phẩm, linh dược mỗi phẩm cần, chỉ số được cộng, tốc độ chạy cơ bản trước và sau đột phá, chín bậc tu luyện sau đột phá và màu của cảnh đột phá.
  * Luật ở src/engine/systems/Foundation.ts; `SeclusionDialog` và `BreakthroughDone` bày ra cho người chơi. Bản lưu chỉ ghi phẩm, nên chỉ số thêm sau này tự áp dụng.
  */
 import { CULTIVATION_PHASES, type CultivationPhase } from './cultivation';
@@ -11,8 +11,8 @@ import { TAM_MA_GRADES, type TamMaGrade } from './tamMa';
 export const FOUNDATION_GRADES = TAM_MA_GRADES;
 export type FoundationGrade = TamMaGrade;
 
-/** Tốc độ chạy cơ bản trước và sau khi đột phá Trúc Cơ, phẩm nào cũng vậy. Các phần trăm cộng thêm tính trên mức mới. */
-export const FOUNDATION_BASE_SPEED = { from: 4, to: 4.5 } as const;
+/** Tốc độ chạy cơ bản trước và sau khi đột phá Trúc Cơ, phẩm nào cũng vậy. `from` phải bằng `moveSpeed` của preset trong characterConfig.ts. Các phần trăm cộng thêm tính trên mức mới. */
+export const FOUNDATION_BASE_SPEED = { from: 4.2, to: 4.5 } as const;
 
 /** Cột chỉ số của từng phẩm. Số là phần cộng thêm (0.06 là 6%), `rerolls` là số lượt đổi thẻ mỗi ván. Chưa đo bằng máy cân bằng. */
 export interface FoundationBonus {
