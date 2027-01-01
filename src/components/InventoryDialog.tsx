@@ -1,6 +1,6 @@
 /**
  * @file Túi đồ ở thôn (phím B), kín màn hình: tab lọc và lưới món đang có bên trái, chi tiết kèm nguồn thu thập bên phải.
- * Tab Trang bị là `GearGrid`, chi tiết là `GearDetail`. Ghép và luyện làm ở màn Chế tạo, túi chỉ dẫn sang; riêng ghép linh dược Hậu sơn (`cmd:herb-fuse`) làm ngay ở đây.
+ * Tab Trang bị là `GearGrid`, chi tiết là `GearDetail`; đang Bán nhiều thì khung phải là `GearSell`. Ghép và luyện làm ở màn Chế tạo, túi chỉ dẫn sang; riêng ghép linh dược Hậu sơn (`cmd:herb-fuse`) làm ngay ở đây.
  * `VillageHUD` mở, khung ở `GoodsScreen`; số liệu ở src/data/herbs.ts, alchemy.ts, enhance.ts.
  */
 import { useEffect, useState, type ReactNode } from 'react';
@@ -11,13 +11,14 @@ import { HERB_GRADES, HERBS, type HerbGrade } from '../data/herbs';
 import type { Strings } from '../data/locale';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
-import { equippedItems } from '../engine/systems/Gear';
+import { equippedItems, isSellable } from '../engine/systems/Gear';
 import { nextGrade } from '../engine/systems/Inventory';
 import { ElixirIcon, MaterialIcon, YaoCoreIcon } from './AlchemyIcons';
 import type { CraftTarget } from './CraftDialog';
 import { CrystalInfo, CrystalRacks, type CrystalPick } from './CrystalForge';
 import { GearActions, GearGrid } from './GearBag';
 import { GearDetail } from './GearDetail';
+import { GearSellActions, GearSellSummary } from './GearSell';
 import { viewGear } from './GearFilter';
 import { formatNumber } from './formatNumber';
 import { GoodsScreen, GoodsSlot } from './GoodsScreen';
@@ -169,6 +170,16 @@ export function InventoryDialog({ bus, strings, save, onClose, onCraft, onStages
   const [tab, setTab] = useState<BagTab>('all');
   const [picked, setPicked] = useState<Item>(HERB_GRADES[0]);
   const [pickedGear, setPickedGear] = useState<number>();
+  /** Chế độ Bán nhiều: các món đang tích, và câu hỏi xác nhận có đang mở không. */
+  const [selling, setSelling] = useState<ReadonlySet<number> | null>(null);
+  const [isAsking, setAsking] = useState(false);
+  const [soldTimes, setSoldTimes] = useState(0);
+  const isSelling = selling !== null;
+  // Nút vừa bấm biến mất khi đổi chế độ: trả focus vào lưới, không thì phím lọt xuống game.
+  useEffect(() => {
+    if (!document.activeElement?.closest('dialog')) document.querySelector<HTMLElement>('.goods [data-item]:not([aria-disabled])')?.focus();
+  }, [isSelling, isAsking, soldTimes]);
+  const stopSelling = () => { setSelling(null); setAsking(false); };
   const [crystal, setCrystal] = useState<CrystalPick>({ realm: 2, level: 1 });
   const [showEmpty, setShowEmpty] = useState(false);
   const crystals = save?.crystals ?? noCrystals();
@@ -212,15 +223,30 @@ export function InventoryDialog({ bus, strings, save, onClose, onCraft, onStages
     );
   };
 
+  /** Món đang tích còn trong túi và còn bán được. */
+  const chosen = selling ? stored.filter((each) => selling.has(each.uid) && isSellable(bag, each)) : [];
+
   let detail: ReactNode = null;
   let action: ReactNode = null;
-  if (isCrystal) {
+  if (isGear && selling) {
+    detail = <GearSellSummary strings={strings} items={chosen} />;
+    action = (
+      <GearSellActions
+        strings={strings} items={chosen} isAsking={isAsking} onAsk={setAsking} onCancel={stopSelling}
+        onSell={() => {
+          bus.emit('cmd:gear-sell-many', { uids: chosen.map((each) => each.uid) });
+          stopSelling();
+          setSoldTimes(soldTimes + 1);
+        }}
+      />
+    );
+  } else if (isCrystal) {
     // Túi trống vẫn bày viên đang chọn, để khung phải chỉ được chỗ kiếm.
     detail = <><CrystalInfo strings={strings} owned={crystals} picked={stone} /><Sources strings={strings} lines={crystalSources(stone, strings)} /></>;
     if (firstOwned || showEmpty) action = <button type="button" className="stage-enter gear-main" onClick={() => onCraft({ tab: 'fuse', crystal: stone })}>{view.toFuse}</button>;
   } else if (isGear) {
     detail = gear ? <GearDetail strings={strings} item={gear} worn={worn?.uid === gear.uid ? undefined : worn} bag={bag} /> : <p>{strings.gear.empty}</p>;
-    action = gear && <GearActions bus={bus} strings={strings} bag={bag} item={gear} stones={save?.stones ?? 0} isFoundation={(save?.foundation ?? null) !== null} onCraft={() => onCraft({ item: gear.uid })} />;
+    action = gear && <GearActions bus={bus} strings={strings} bag={bag} item={gear} stones={save?.stones ?? 0} isFoundation={(save?.foundation ?? null) !== null} onCraft={() => onCraft({ item: gear.uid })} onSellMany={() => setSelling(new Set())} />;
   } else if (!item) {
     detail = <p className="craft-small">{view.nothing}</p>;
   } else {
@@ -267,9 +293,11 @@ export function InventoryDialog({ bus, strings, save, onClose, onCraft, onStages
   }
 
   return (
-    <GoodsScreen title={text.bag} strings={strings} stones={save?.stones ?? 0} onClose={onClose} hint="B / Esc" closeKey="KeyB" detail={detail} action={action}>
+    <GoodsScreen title={text.bag} strings={strings} stones={save?.stones ?? 0} onClose={onClose} hint="B / Esc" closeKey="KeyB" detail={detail} action={action}
+      flash={soldTimes} isMulti={isGear && isSelling} back={isGear && isSelling ? { label: strings.gear.sellStop, onBack: () => (isAsking ? setAsking(false) : stopSelling()) } : undefined}
+    >
       <div className="bag-bar">
-        <Tabs tabs={TABS.map((id) => ({ id, label: id === 'crystals' ? strings.craft.crystals : text.tabs[id] }))} active={tab} label={text.bag} panelId="bag-slots" onChange={setTab} />
+        <Tabs tabs={TABS.map((id) => ({ id, label: id === 'crystals' ? strings.craft.crystals : text.tabs[id] }))} active={tab} label={text.bag} panelId="bag-slots" onChange={(next) => { stopSelling(); setTab(next); }} />
         <span className="bag-count" data-hidden={isGear || isCrystal || undefined}>{view.kinds.replace('{count}', String(items.length))}</span>
         <button type="button" className="bag-sort" data-hidden={isGear || isCrystal || undefined} onClick={() => setSort(SORTS[(SORTS.indexOf(sort) + 1) % SORTS.length])}>{view.sort}: {view.sorts[sort]}</button>
       </div>
@@ -281,7 +309,7 @@ export function InventoryDialog({ bus, strings, save, onClose, onCraft, onStages
           </label>
           {firstOwned || showEmpty ? <CrystalRacks strings={strings} owned={crystals} picked={stone} onPick={setCrystal} hideEmpty={!showEmpty} /> : empty('crystals')}
         </div>
-      ) : isGear ? <GearGrid bus={bus} strings={strings} bag={bag} stored={stored} shown={shown} filter={gearFilter} sort={gearSort} picked={gear?.uid} onPick={setPickedGear} />
+      ) : isGear ? <GearGrid bus={bus} strings={strings} bag={bag} stored={stored} shown={shown} filter={gearFilter} sort={gearSort} picked={gear?.uid} onPick={setPickedGear} selling={selling} onSelling={(next) => { setSelling(next); setAsking(false); }} />
         : items.length === 0 ? <div id="bag-slots" role="tabpanel" className="craft-body bag-body">{empty(tab as 'herbs' | 'pills' | 'all')}</div> : (
           <>
             <div id="bag-slots" role="tabpanel" className="goods-grid bag-grid">

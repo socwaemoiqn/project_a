@@ -229,6 +229,15 @@ const SLOT_MIGRATIONS: readonly Migration[] = [
     const claimed: unknown[] = Array.isArray(data.bodyStages) ? data.bodyStages : [];
     return { ...data, bodyStages: [...new Set([...claimed, ...won])] };
   },
+  // Từ 0.229.0 giá bán trang bị tăng 30%. Giá ghi sẵn trong từng món nên đồ đã có được tính lại một lần.
+  (data) => {
+    const { gear } = data;
+    if (!isFields(gear)) return data;
+    const raise = (items: unknown): unknown => (Array.isArray(items) ? items.map((item: unknown) => (isFields(item) && typeof item.price === 'number'
+      ? { ...item, price: Math.round(item.price * 1.3) }
+      : item)) : items);
+    return { ...data, gear: { ...gear, items: raise(gear.items), overflow: raise(gear.overflow) } };
+  },
 ];
 const SETTINGS_MIGRATIONS: readonly Migration[] = [
   // Từ 0.125.0 thôn mặc định là đêm. Máy đang lưu "Theo truyện" được chuyển một lần, sau đó vẫn chọn lại được trong Cài đặt.

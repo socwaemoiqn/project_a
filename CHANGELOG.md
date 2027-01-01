@@ -4,6 +4,16 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.229.1 - 2027-01-02 01:52 - Nút Bán nhiều đứng cạnh nút Bán
+
+- [Giao diện] Nút Bán nhiều chuyển sang khung bên phải của Túi đồ, ngay cạnh nút Bán.
+
+## 0.229.0 - 2027-01-02 01:45 - Bán nhiều trang bị, túi đầy hết vỡ bố cục, giá bán cao hơn
+
+- [Tính năng] Túi đồ có nút Bán nhiều: tích từng món hoặc chọn nhanh đồ Phàm, Linh, xem tổng tiền rồi bán một lượt. Đồ đang mặc, đã khoá, đã cường hóa không bán được.
+- [Sửa lỗi] Túi đồ gần đầy hoặc có món đang chờ không còn bóp lưới trang bị xuống một dải hẹp.
+- [Cân bằng] Giá bán trang bị tăng 30%, gồm cả đồ đang có trong túi.
+
 ## 0.228.1 - 2027-01-02 01:12 - Bảng Tab gọn lại
 
 - [Giao diện] Thẻ ở bảng Tab chỉ còn số liệu, không còn mô tả kỹ năng.
