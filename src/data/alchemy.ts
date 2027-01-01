@@ -16,6 +16,9 @@ export type PillId = (typeof PILL_IDS)[number];
 export type Elixirs = Record<PillId, number>;
 
 export const noMaterials = (): Materials => ({ huyet_sam: 0, han_tam: 0, u_minh: 0, xich_duong: 0 });
+/** Ba ô mang vào trận, vị trí đứng yên theo phím 1, 2, 3; null là ô trống. */
+export type Carried = readonly (PillId | null)[];
+export const noCarried = (): Carried => [null, null, null];
 export const noElixirs = (): Elixirs => ({ hoi_xuan: 0, tinh_tam: 0, cuong_sat: 0, kim_cang: 0, khinh_than: 0, chan_nguyen: 0 });
 
 /** Tác dụng khi uống trong trận: hồi máu ngay, hoặc một buff có giờ. `spiritCap` là phần linh lực tối đa được thêm. */

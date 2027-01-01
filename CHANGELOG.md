@@ -4,6 +4,12 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.214.0 - 2027-01-01 14:29 - Ba ô đan và bảng tác dụng
+
+- [Tính năng] Ba ô đan ở bảng Nhân vật, tab Trang bị; số ô là phím 1, 2, 3 trong trận và đứng yên khi tháo ô khác.
+- [Tính năng] Trong trận có thẻ ở góc trên bên trái cho từng đan đang tác dụng, kèm số giây và vạch thời gian.
+- [Save] Đan mang theo được lưu thành ba ô cố định; ô lưu cũ được chuyển sang.
+
 ## 0.213.2 - 2027-01-01 14:25 - Bảng báo và nút của trang Luyện đan
 
 - [Sửa lỗi] Bảng Đan thành, Nổ lò nằm giữa thân lò, không còn che thẻ linh dược; dây linh khí chạm khít thẻ.

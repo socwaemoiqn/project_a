@@ -2,7 +2,7 @@
  * @file Luật luyện đan: luyện (80% thành), chọn đan mang theo, mua đan phương, bán linh dược, bốc đồ rơi và cất đồ rơi.
  * Chỉ có hàm thuần, trả về `Deal` để mọi thay đổi đi qua `SaveStore.transact`. `RunFlow` gọi; màn Chế tạo và Thương Các dùng `canBrew`. Số liệu ở src/data/alchemy.ts.
  */
-import { ALCHEMY, MATERIAL_IDS, noMaterials, PILL_IDS, PILLS, type MaterialId, type Materials, type PillId } from '../../data/alchemy';
+import { ALCHEMY, MATERIAL_IDS, noMaterials, PILL_IDS, PILLS, type Carried, type MaterialId, type Materials, type PillId } from '../../data/alchemy';
 import type { HerbGrade } from '../../data/herbs';
 import type { Deal } from '../core/deal';
 import type { SaveData } from '../core/SaveStore';
@@ -12,6 +12,22 @@ export const hasMaterials = (save: Readonly<SaveData>, id: PillId): boolean =>
 
 export const canBrew = (save: Readonly<SaveData>, id: PillId): boolean =>
   save.recipes.includes(id) && hasMaterials(save, id) && save.stones >= PILLS[id].fee;
+
+/** Bỏ đan vào ô trống đầu tiên; đủ ba ô thì giữ nguyên. */
+const fillSlot = (carried: Carried, id: PillId): Carried => {
+  const free = carried.indexOf(null);
+  return carried.map((each, slot) => (slot === free ? id : each));
+};
+
+/** Bỏ một loại đan (hoặc null để tháo) vào đúng ô `slot`; loại đó đang ở ô khác thì rời ô cũ. */
+export function slotDeal(slot: number, id: PillId | null): Deal {
+  return {
+    check: (save) => slot >= 0 && slot < save.carried.length && (id === null || PILLS[id].use !== undefined),
+    apply: (draft) => {
+      draft.carried = draft.carried.map((each, at) => (at === slot ? id : each === id ? null : each));
+    },
+  };
+}
 
 /** Luyện một viên. `roll` trong [0, 1). Thất bại chỉ mất Linh Thạch. Đan mang vào trận tự vào ô trống. */
 export function brewDeal(id: PillId, roll: number): { deal: Deal; isSuccess: boolean } {
@@ -25,7 +41,7 @@ export function brewDeal(id: PillId, roll: number): { deal: Deal; isSuccess: boo
         if (!isSuccess) return;
         for (const material of MATERIAL_IDS) draft.materials[material] -= PILLS[id].materials[material] ?? 0;
         draft.elixirs[id]++;
-        if (PILLS[id].use && !draft.carried.includes(id) && draft.carried.length < ALCHEMY.carry) draft.carried = [...draft.carried, id];
+        if (PILLS[id].use && !draft.carried.includes(id)) draft.carried = fillSlot(draft.carried, id);
       },
     },
   };
@@ -34,9 +50,9 @@ export function brewDeal(id: PillId, roll: number): { deal: Deal; isSuccess: boo
 /** Bật hoặc tắt "mang vào trận" của một loại đan; đủ ba loại thì không thêm được. */
 export function carryDeal(id: PillId): Deal {
   return {
-    check: (save) => PILLS[id].use !== undefined && (save.carried.includes(id) || save.carried.length < ALCHEMY.carry),
+    check: (save) => PILLS[id].use !== undefined && (save.carried.includes(id) || save.carried.includes(null)),
     apply: (draft) => {
-      draft.carried = draft.carried.includes(id) ? draft.carried.filter((each) => each !== id) : [...draft.carried, id];
+      draft.carried = draft.carried.includes(id) ? draft.carried.map((each) => (each === id ? null : each)) : fillSlot(draft.carried, id);
     },
   };
 }

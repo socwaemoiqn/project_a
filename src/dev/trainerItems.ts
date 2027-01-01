@@ -2,7 +2,7 @@
  * @file Các món của Trainer: mỗi món một tên, giá trị đang có, các nút bấm và ô chọn nếu cần.
  * Muốn thêm món mới (linh dược, mở ải, mở kỹ năng…) thì chỉ thêm một mục vào `TRAINER_ITEMS`. `TrainerPanel` tự vẽ, `Trainer` trong engine ghi vào bản lưu tạm.
  */
-import { MATERIAL_IDS, noElixirs, noMaterials, PILL_IDS } from '../data/alchemy';
+import { MATERIAL_IDS, noCarried, noElixirs, noMaterials, PILL_IDS } from '../data/alchemy';
 import { BOUNTY_IDS, bountyGoal } from '../data/bounties';
 import { FOUNDATION_TRAINING, foundationPhase } from '../data/foundation';
 import { CHALLENGE_IDS } from '../data/challenges';
@@ -127,7 +127,7 @@ export const TRAINER_ITEMS: readonly TrainerItem[] = [
       { label: '+10 mỗi linh dược', deal: { apply: (draft) => { for (const id of MATERIAL_IDS) draft.materials[id] += 10; } } },
       { label: 'Học mọi đan phương', deal: { apply: (draft) => { draft.recipes = [...PILL_IDS]; } } },
       { label: '+5 mỗi đan', deal: { apply: (draft) => { for (const id of PILL_IDS) draft.elixirs[id] += 5; } } },
-      { label: 'Về 0', deal: { apply: (draft) => { draft.materials = noMaterials(); draft.elixirs = noElixirs(); draft.recipes = []; draft.carried = []; } } },
+      { label: 'Về 0', deal: { apply: (draft) => { draft.materials = noMaterials(); draft.elixirs = noElixirs(); draft.recipes = []; draft.carried = noCarried(); } } },
     ],
   },
   {

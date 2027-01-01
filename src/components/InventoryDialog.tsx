@@ -4,7 +4,7 @@
  * `VillageHUD` mở, khung ở `GoodsScreen`; số liệu ở src/data/herbs.ts, alchemy.ts, enhance.ts.
  */
 import { useEffect, useState, type ReactNode } from 'react';
-import { ALCHEMY, MATERIAL_COLORS, MATERIAL_IDS, PILL_IDS, PILLS, type MaterialId, type PillId } from '../data/alchemy';
+import { MATERIAL_COLORS, MATERIAL_IDS, PILL_IDS, PILLS, type MaterialId, type PillId } from '../data/alchemy';
 import { CRYSTAL_DROP, CRYSTAL_FUSE, CRYSTAL_LEVELS, CRYSTAL_REALMS, CRYSTAL_SHOP, noCrystals } from '../data/enhance';
 import { emptyGearBag, slotOf } from '../data/gear';
 import { HERB_GRADES, HERBS, type HerbGrade } from '../data/herbs';
@@ -196,7 +196,7 @@ export function InventoryDialog({ bus, strings, save, onClose, onCraft, onStages
       action = <button type="button" className="stage-enter gear-main" onClick={() => onCraft({ tab: 'alchemy', pill: recipe })}>{view.toAlchemy}</button>;
     } else if (item !== 'foundation') {
       const isCarried = save?.carried.includes(item) ?? false;
-      const isFull = !isCarried && (save?.carried.length ?? 0) >= ALCHEMY.carry;
+      const isFull = !isCarried && !(save?.carried.includes(null) ?? true);
       action = (
         <div className="gear-actions alchemy-actions">
           {PILLS[item].use && (

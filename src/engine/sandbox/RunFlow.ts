@@ -21,8 +21,8 @@ import { STONES, suppressionOf } from '../../data/economy';
 import { NO_SETS, GEAR_BAG_SIZE, GEAR_BAG_WARN, GEAR_DROP, type GearBag, type GearGrade, type SetTiers } from '../../data/gear';
 import type { Enemy } from '../entities/Enemy';
 import { noCrystals, type CrystalBag } from '../../data/enhance';
-import { ALCHEMY, PILL_IDS, type MaterialId, type PillId } from '../../data/alchemy';
-import { alchemyLootDeal, brewDeal, carryDeal, noAlchemyLoot, recipeDeal, rollAlchemy, sellHerbDeal, sellMaterialDeal, useElixirDeal } from '../systems/Alchemy';
+import { ALCHEMY, noCarried, PILL_IDS, type MaterialId, type PillId } from '../../data/alchemy';
+import { alchemyLootDeal, brewDeal, carryDeal, slotDeal, noAlchemyLoot, recipeDeal, rollAlchemy, sellHerbDeal, sellMaterialDeal, useElixirDeal } from '../systems/Alchemy';
 import type { ElixirSystem } from '../systems/ElixirSystem';
 import { crystalBuyDeal, crystalFuseDeal, crystalSplitDeal, crystalLootDeal, enhanceDeal, extractDeal, rollCrystals, transferDeal } from '../systems/Enhance';
 import { autoFuseUids, claimDeal, flushDeal, gearFuseDeal, gearModifiers, lootDeal, rollDropCount, rollGear, setTiers, swapDeal, type GearDrop } from '../systems/Gear';
@@ -790,8 +790,9 @@ export class RunFlow {
     const { saves, elixirs } = this.context;
     const save = saves.loadSlot(saves.activeSlot);
     this.knownRecipes = save?.recipes ?? [];
-    const carried = save?.carried.filter((id) => save.elixirs[id] > 0) ?? [];
-    elixirs.load(this.dueling ? [] : this.isTesting && carried.length === 0 ? PILL_IDS.slice(0, ALCHEMY.carry) : carried);
+    // Ô giữ nguyên số phím; loại đã hết đan thì ô đó trống trong trận này.
+    const carried = (save?.carried ?? noCarried()).map((id) => (id && save!.elixirs[id] > 0 ? id : null));
+    elixirs.load(this.dueling ? [] : this.isTesting && carried.every((id) => !id) ? PILL_IDS.slice(0, ALCHEMY.carry) : carried);
   }
 
   /** Uống viên đan ở ô `slot`. Luyện tập và Phòng thử không trừ viên. */
@@ -822,6 +823,10 @@ export class RunFlow {
 
   carryElixir(id: PillId): void {
     this.trade(carryDeal(id), 'reward');
+  }
+
+  slotElixir(slot: number, id: PillId | null): void {
+    this.trade(slotDeal(slot, id), 'reward');
   }
 
   buyRecipe(id: PillId): void {

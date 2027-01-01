@@ -7,7 +7,7 @@
 import { affordBodyNodes, fitBodyNodes } from '../systems/BodyTree';
 import { CHALLENGE_IDS, type ChallengeId, type TallyId } from '../../data/challenges';
 import { emptyGearBag, GEAR_FILTERS, GEAR_SORTS, GEAR_GRADES, GEAR_IDS, GEAR_POINT, GEAR_SLOTS, linePointsOf, slotStats, setOf, slotOf, type GearBag, type GearItem, type GearLine, canWear, type GearSlot } from '../../data/gear';
-import { ALCHEMY, MATERIAL_IDS, PILL_IDS, type Elixirs, type Materials, type PillId } from '../../data/alchemy';
+import { MATERIAL_IDS, noCarried, PILL_IDS, type Carried, type Elixirs, type Materials, type PillId } from '../../data/alchemy';
 import { noCrystals, type CrystalBag, ENHANCE_MAX } from '../../data/enhance';
 import { HERB_GRADES, noHerbs, type Herbs } from '../../data/herbs';
 import { DEFAULT_PRESET, PRESET_IDS, type PresetId } from '../../data/characterConfig';
@@ -74,7 +74,7 @@ export interface SaveData {
   materials: Materials;
   recipes: readonly PillId[];
   elixirs: Elixirs;
-  carried: readonly PillId[];
+  carried: Carried;
   /** Trang bị. Đồ và Linh Thạch chỉ đổi qua `SaveStore.transact`. */
   gear: GearBag;
   /** Số bậc tu luyện đã lên trong cảnh giới Ngưng Khí, 0 là tầng 1 Sơ kì. */
@@ -211,6 +211,8 @@ const SLOT_MIGRATIONS: readonly Migration[] = [
     }) : items);
     return { ...data, gear: { ...gear, items: move(gear.items), overflow: move(gear.overflow) } };
   },
+  // Từ 0.214.0 đan mang theo là ba ô cố định theo phím; danh sách dồn cũ giữ nguyên thứ tự, ô thiếu là null.
+  (data) => (Array.isArray(data.carried) ? { ...data, carried: [0, 1, 2].map((slot) => (data.carried as unknown[])[slot] ?? null) } : data),
 ];
 const SETTINGS_MIGRATIONS: readonly Migration[] = [
   // Từ 0.125.0 thôn mặc định là đêm. Máy đang lưu "Theo truyện" được chuyển một lần, sau đó vẫn chọn lại được trong Cài đặt.
@@ -226,6 +228,12 @@ const readNumber = (value: unknown, fallback: number, min = 0, max = Infinity): 
 
 const readId = <T extends string>(value: unknown, ids: readonly T[], fallback: T): T =>
   ids.find((id) => id === value) ?? fallback;
+
+/** Ba ô đan theo đúng vị trí; mã lạ hoặc trùng thì ô đó trống. */
+const readCarried = (value: unknown): Carried => {
+  const row: readonly unknown[] = Array.isArray(value) ? value : [];
+  return noCarried().map((_, slot) => (row.indexOf(row[slot]) === slot ? PILL_IDS.find((id) => id === row[slot]) ?? null : null));
+};
 
 /** Giữ những mã còn tồn tại theo đúng thứ tự đã lưu, bỏ mã lạ và mã trùng. */
 const readIds = <T extends string>(value: unknown, ids: readonly T[]): T[] =>
@@ -399,7 +407,7 @@ function readSave(data: Fields): SaveData {
     materials: readCounts(data.materials, MATERIAL_IDS),
     recipes: readIds(data.recipes, PILL_IDS),
     elixirs: readCounts(data.elixirs, PILL_IDS),
-    carried: readIds(data.carried, PILL_IDS).slice(0, ALCHEMY.carry),
+    carried: readCarried(data.carried),
     gear: readGear(data.gear),
     bodyNodes: fitBodyNodes(readIds(data.bodyNodes, BODY_NODE_IDS)),
     tally: readTally(data.tally),

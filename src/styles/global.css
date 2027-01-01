@@ -10859,6 +10859,7 @@ li.battle-slot:not([data-skill]) {
 .elixirs .alchemy-icon { width: 28px; height: 28px; }
 .elixirs button[data-on] { border-color: var(--jade); box-shadow: 0 0 10px var(--jade); }
 .elixirs button[data-used] { cursor: var(--cursor-default); }
+.elixirs .elixir-none { position: relative; width: 46px; height: 46px; border: 2px dashed var(--gilt-soft); border-radius: 50%; opacity: 0.6; }
 .elixirs button[data-used] .alchemy-icon { filter: grayscale(1); opacity: 0.35; }
 .elixirs b { position: absolute; font-size: 15px; text-shadow: 0 1px 3px #000, 0 0 4px #000; }
 .elixirs kbd { position: absolute; right: -3px; bottom: -4px; padding: 0 4px; font-size: 11px; color: var(--accent); background: #0f2829; border: 1px solid var(--gilt); border-radius: 4px; }
@@ -11018,3 +11019,37 @@ li.battle-slot:not([data-skill]) {
 .alchemy-info p.alchemy-hint { justify-self: center; margin-top: 2px; padding: 2px 12px; font-size: 12px; color: var(--muted); background: var(--pill); border: 1px solid var(--gilt-soft); border-radius: 999px; }
 .alchemy-buttons .stage-enter[aria-disabled='true'] { opacity: 0.65; }
 @media (prefers-reduced-motion: reduce) { .brew-banner, .brew-banner::before { animation: none !important; } }
+
+/* Ba ô đan ở bảng Nhân vật (ElixirPicker.tsx) và thẻ đan đang tác dụng trong trận (ElixirStatus.tsx). */
+.gear-sheet .sheet-hero { padding-bottom: 62px; }
+.gear-sheet .sheet-hero img, .gear-sheet .sheet-hero > span:last-of-type:not(.sheet-ring) { height: min(36vh, 30vw); }
+.gear-sheet .sheet-hero .pill-slots { position: absolute; z-index: 2; bottom: 0; left: 50%; display: flex; gap: 12px; transform: translateX(-50%); }
+.pill-slots button { position: relative; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; color: var(--muted); font-size: 20px; background: rgb(8 24 24 / 94%); border: 2px solid var(--gilt); border-radius: 50%; cursor: var(--cursor-pointer); }
+.pill-slots button:hover, .pill-slots button:focus-visible { border-color: var(--accent); }
+.dialog .pill-slots button[aria-pressed='true'] { background: rgb(40 80 78 / 95%); border-color: var(--accent); box-shadow: 0 0 14px rgb(240 199 99 / 70%); }
+.pill-slots .alchemy-icon { width: 34px; height: 34px; }
+.pill-slots button[data-empty] .alchemy-icon { filter: grayscale(1); opacity: 0.4; }
+.pill-slots kbd { position: absolute; top: -6px; left: -6px; padding: 0 5px; font-size: 11px; color: var(--accent); background: #0f2829; border: 1px solid var(--gilt); border-radius: 4px; }
+.pill-slots b { position: absolute; right: -4px; bottom: -4px; min-width: 16px; padding: 0 4px; font-size: 11px; color: var(--text); background: var(--pill); border: 1px solid var(--gilt-soft); border-radius: 8px; }
+.pill-choices { display: grid; gap: 6px; }
+.pill-choices button { display: grid; grid-template-columns: 38px 1fr auto; align-items: center; column-gap: 10px; padding: 6px 10px; text-align: left; color: var(--text); background: rgb(8 28 29 / 88%); border: 1px solid var(--line); border-radius: 10px; cursor: var(--cursor-pointer); }
+.pill-choices button:hover, .pill-choices button:focus-visible { border-color: var(--accent); }
+.dialog .pill-choices button[aria-pressed='true'] { color: var(--text); background: rgb(40 80 78 / 95%); border: 2px solid var(--accent); }
+.pill-choices button[aria-disabled='true'] { opacity: 0.45; cursor: var(--cursor-default); }
+.pill-choices .alchemy-icon { grid-row: span 2; width: 38px; height: 38px; }
+.pill-choices b { color: var(--accent); }
+.pill-choices small { grid-column: 2 / -1; font-size: 12px; color: var(--muted); }
+.gear-panel > .stage-enter[aria-disabled='true'] { opacity: 0.45; }
+
+.elixir-status { position: fixed; z-index: 5; top: calc(14px + 54px * var(--hud-scale, 1)); left: 14px; display: grid; gap: 6px; width: 236px; margin: 0; padding: 0; list-style: none; pointer-events: none; zoom: var(--hud-scale, 1); }
+.elixir-status li { display: grid; grid-template-columns: 34px 1fr auto; column-gap: 8px; align-items: center; padding: 6px 10px; color: #f6efda; background: rgb(8 28 29 / 92%); border: 1px solid #c9a552; border-radius: 10px; box-shadow: 0 4px 14px rgb(0 0 0 / 45%); }
+.elixir-status .alchemy-icon { grid-row: span 2; width: 34px; height: 34px; }
+.elixir-status strong { font-size: 13px; color: #f0c763; }
+.elixir-status b { font-size: 16px; font-variant-numeric: tabular-nums; }
+.elixir-status li > span:not(.alchemy-icon) { grid-column: 2 / -1; font-size: 11px; color: #cfc6a6; }
+.elixir-status > li > i { grid-column: 1 / -1; height: 4px; margin-top: 4px; overflow: hidden; background: rgb(0 0 0 / 50%); border-radius: 2px; }
+.elixir-status > li > i > i { display: block; height: 100%; background: #7fe6b0; transition: width 1s linear; }
+.elixir-status li[data-ending] { animation: elixir-ending 0.8s ease-in-out infinite alternate; }
+.elixir-status li[data-ending] > i > i { background: #ff8a6a; }
+@keyframes elixir-ending { to { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .elixir-status li[data-ending] { animation: none; } .elixir-status > li > i > i { transition: none; } }

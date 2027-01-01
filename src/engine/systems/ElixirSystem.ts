@@ -9,6 +9,9 @@ import type { RunEvents } from '../core/RunEvents';
 import type { FrameContext, GameSystem } from './GameSystem';
 import type { StatSheet } from './StatSheet';
 
+/** Đan hồi ngay không có buff: thẻ trạng thái của nó đứng lại chừng này giây. */
+const HEAL_NOTICE = 3;
+
 interface ElixirContext {
   bus: EventBus;
   events: RunEvents;
@@ -24,7 +27,7 @@ interface Slot {
 }
 
 export class ElixirSystem implements GameSystem {
-  private slots: Slot[] = [];
+  private slots: (Slot | null)[] = [];
   /** Linh lực tối đa trước khi Tĩnh Tâm Đan nâng; null là đang không nâng. */
   private baseSpirit: number | null = null;
 
@@ -33,8 +36,8 @@ export class ElixirSystem implements GameSystem {
   }
 
   /** Nạp đan mang vào ván, gọi sau khi các hệ thống đã `reset`. */
-  load(ids: readonly PillId[]): void {
-    this.slots = ids.map((id) => ({ id, isUsed: false, left: 0 }));
+  load(ids: readonly (PillId | null)[]): void {
+    this.slots = ids.map((id) => (id ? { id, isUsed: false, left: 0 } : null));
     this.emit();
   }
 
@@ -47,7 +50,7 @@ export class ElixirSystem implements GameSystem {
     // Máu đầy hoặc đang bị chặn hồi thì giữ lại viên.
     if (heal !== undefined && player.heal(heal) === 0) return null;
     slot.isUsed = true;
-    slot.left = seconds ?? 0;
+    slot.left = seconds ?? HEAL_NOTICE;
     if (spiritCap) {
       this.baseSpirit = player.maxSpirit;
       player.setMaxSpirit(player.maxSpirit * (1 + spiritCap));
@@ -62,7 +65,7 @@ export class ElixirSystem implements GameSystem {
     let isOver = false;
     let isTicked = false;
     for (const slot of this.slots) {
-      if (slot.left <= 0) continue;
+      if (!slot || slot.left <= 0) continue;
       const before = Math.ceil(slot.left);
       slot.left = Math.max(0, slot.left - dt);
       isTicked ||= Math.ceil(slot.left) !== before;
@@ -82,7 +85,7 @@ export class ElixirSystem implements GameSystem {
   }
 
   private clearBuffs(): void {
-    for (const slot of this.slots) slot.left = 0;
+    for (const slot of this.slots) if (slot) slot.left = 0;
     this.restoreSpirit();
     this.applyStats();
     this.emit();
@@ -96,11 +99,11 @@ export class ElixirSystem implements GameSystem {
 
   private applyStats(): void {
     const { stats, player } = this.context;
-    stats.set('elixir', this.slots.flatMap(({ id, left }) => (left > 0 ? (PILLS[id].use!.stats ?? []).map((line) => ({ ...line, from: 'elixir' as const })) : [])));
+    stats.set('elixir', this.slots.flatMap((slot) => (slot && slot.left > 0 ? (PILLS[slot.id].use!.stats ?? []).map((line) => ({ ...line, from: 'elixir' as const })) : [])));
     player.refreshModifiers();
   }
 
   private emit(): void {
-    this.context.bus.emit('elixir:change', { slots: this.slots.map(({ id, isUsed, left }) => ({ id, isUsed, seconds: Math.ceil(left) })) });
+    this.context.bus.emit('elixir:change', { slots: this.slots.map((slot) => slot && { id: slot.id, isUsed: slot.isUsed, seconds: Math.ceil(slot.left), total: PILLS[slot.id].use!.seconds ?? HEAL_NOTICE }) });
   }
 }

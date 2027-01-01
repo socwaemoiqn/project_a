@@ -2136,6 +2136,14 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Ba ô đan trong trận: uống, buff có giờ, gỡ khi hết giờ hoặc hết trận.',
     related: ['src/data/alchemy.ts', 'src/components/ElixirSlots.tsx'],
   },
+  'src/components/ElixirStatus.tsx': {
+    summary: 'Thẻ đan đang có tác dụng ở góc trên bên trái trong trận.',
+    related: ['src/engine/systems/ElixirSystem.ts', 'src/components/ElixirSlots.tsx'],
+  },
+  'src/components/ElixirPicker.tsx': {
+    summary: 'Ba ô đan mang vào trận ở bảng Nhân vật, tab Trang bị.',
+    related: ['src/components/GearSheet.tsx', 'src/engine/systems/Alchemy.ts'],
+  },
   'src/components/AlchemyForge.tsx': {
     summary: 'Trang Luyện đan: danh sách đan phương có bộ lọc, lò luyện với cây công thức và hiệu ứng thành bại.',
     related: ['src/components/CraftDialog.tsx'],

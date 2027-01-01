@@ -833,6 +833,7 @@ export class SandboxEngine {
       bus.on('cmd:crystal-buy', ({ count }) => this.run.buyCrystals(count)),
       bus.on('cmd:alchemy-brew', ({ id }) => this.run.brew(id)),
       bus.on('cmd:alchemy-reveal', ({ isSuccess }) => this.run.revealBrew(isSuccess)),
+      bus.on('cmd:alchemy-slot', ({ slot, id }) => this.run.slotElixir(slot, id)),
       bus.on('cmd:alchemy-carry', ({ id }) => this.run.carryElixir(id)),
       bus.on('cmd:recipe-buy', ({ id }) => this.run.buyRecipe(id)),
       bus.on('cmd:material-sell', ({ id, count }) => this.run.sellMaterial(id, count)),

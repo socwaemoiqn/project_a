@@ -10,11 +10,14 @@ import { ElixirIcon } from './AlchemyIcons';
 export function ElixirSlots({ bus, strings }: { bus: EventBus; strings: Strings }) {
   const [slots, setSlots] = useState<EngineEvents['elixir:change']['slots']>([]);
   useEffect(() => bus.on('elixir:change', (next) => setSlots(next.slots), { replay: true }), [bus]);
-  if (slots.length === 0) return null;
+  if (slots.every((slot) => !slot)) return null;
   const text = strings.alchemy;
   return (
     <ul className="elixirs" aria-label={text.battle}>
-      {slots.map(({ id, isUsed, seconds }, index) => (
+      {slots.map((slot, index) => {
+        if (!slot) return <li key={index} className="elixir-none" aria-hidden="true"><kbd>{index + 1}</kbd></li>;
+        const { id, isUsed, seconds } = slot;
+        return (
         <li key={id}>
           <button
             type="button" data-used={isUsed || undefined} data-on={seconds > 0 || undefined} aria-disabled={isUsed}
@@ -26,7 +29,8 @@ export function ElixirSlots({ bus, strings }: { bus: EventBus; strings: Strings 
             <kbd>{index + 1}</kbd>
           </button>
         </li>
-      ))}
+        );
+      })}
     </ul>
   );
 }

@@ -489,7 +489,10 @@ export interface EngineEvents {
   'cmd:herb-sell': { grade: HerbGrade };
   /** Uống viên đan ở ô `slot` giữa trận (phím 1, 2, 3). */
   'cmd:elixir': { slot: number };
-  'elixir:change': { slots: readonly { id: PillId; isUsed: boolean; seconds: number }[] };
+  /** Đúng ba ô theo phím 1, 2, 3, null là ô trống. `total` là số giây của buff, để vẽ vạch thời gian. */
+  'elixir:change': { slots: readonly ({ id: PillId; isUsed: boolean; seconds: number; total: number } | null)[] };
+  /** Bỏ đan vào một ô mang theo, `id` null là tháo. */
+  'cmd:alchemy-slot': { slot: number; id: PillId | null };
   /** Đoạn thoại đã nghe hết hoặc bị bỏ qua. */
   'cmd:dialogue-end': Record<string, never>;
   /** Tải lại những file vừa hỏng. */

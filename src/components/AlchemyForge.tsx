@@ -76,7 +76,7 @@ export function AlchemyWorkshop({ bus, strings, save, picked, onPick }: Workshop
   const owned = shown?.elixirs[picked] ?? 0;
   const isKnown = shown?.recipes.includes(picked) ?? false;
   const isCarried = shown?.carried.includes(picked) ?? false;
-  const isFull = !isCarried && (shown?.carried.length ?? 0) >= ALCHEMY.carry;
+  const isFull = !isCarried && !(shown?.carried.includes(null) ?? true);
   // Chưa có viên nào thì không mang được; đang mang thì vẫn gỡ ra được.
   const isCarryOff = isFull || (!isCarried && owned === 0);
   const isBlocked = !save || !canBrew(save, picked);
