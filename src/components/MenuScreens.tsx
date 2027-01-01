@@ -1,5 +1,5 @@
 /**
- * @file Các màn hình ngoài ván: menu chính (Bắt đầu hoặc Tiếp tục để vào thôn, mở bảng Chọn Ải để đánh nhanh, Hồi ký, Cẩm Nang, cài đặt, ô lưu, nhật ký thay đổi) và bảng tổng kết khi thắng (có nút sang ải tiếp theo) hoặc thua. Bảng tổng kết luôn có nút Về thôn, và là nút chính khi ván đi từ thôn.
+ * @file Các màn hình ngoài ván: menu chính (Bắt đầu hoặc Tiếp tục để vào thôn, mở bảng Chọn Ải để đánh nhanh, Hồi ký, Cẩm Nang, cài đặt, ô lưu, nhật ký thay đổi) và bảng tổng kết khi thắng (có nút sang ải tiếp theo) hoặc thua. Bảng tổng kết hai cột (chiến lợi phẩm bên trái, sát thương bên phải), đầu bảng và hàng nút đứng yên, chỉ cột cuộn; luôn có nút Về thôn, và là nút chính khi ván đi từ thôn.
  * Hiện theo giai đoạn của `RunFlow`, gửi `cmd:start`, `cmd:village`, `cmd:restart`, `cmd:menu`. Bộ kỹ năng và kỷ lục nằm ở `StageDialog`, đổi skin ở `CharacterDialog`. Bảng tạm dừng nằm ở `PauseOverlay`, bảng kết quả trận Tâm ma ở `DuelHUD`.
  */
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
@@ -164,42 +164,51 @@ function SummaryScreen({ bus, strings, lang, stage, isStory, isVictory, summary,
   const { boss: bossId, finale } = STAGES[stage];
   const boss = bossId ? strings.bosses[bossId] : null;
   const foeName = bossId ? strings.bosses[bossId].name : strings.champions[finale];
+  // Luyện tập không có chiến lợi phẩm, ván không gây sát thương thì không có bảng: khi đó chỉ còn một cột.
+  const columns = !isPractice && summary.damage.some(({ amount }) => amount > 0) ? 2 : 1;
+  const damageTable = <DamageTable strings={strings} lang={lang} damage={summary.damage} preset={preset} />;
   return (
     <div className="summary-backdrop" data-victory={isVictory}>
-      <div ref={dialog} className="summary jade-panel" role="dialog" aria-modal="true" aria-labelledby="summary-title" tabIndex={-1}>
-        <div className="summary-body">
+      <div ref={dialog} className="summary summary-run jade-panel" data-columns={columns} role="dialog" aria-modal="true" aria-labelledby="summary-title" tabIndex={-1}>
+        <header className="summary-head">
           <h1 id="summary-title">{isVictory ? strings.victory : strings.gameOver}</h1>
           {summary.tier !== 'normal' && <span className="tier-badge" data-tier={summary.tier}>{strings.tiers.badge.replace('{tier}', strings.tiers.names[summary.tier])}</span>}
           <p>{isVictory ? (bossId && ENEMIES[bossId].flees ? strings.fledText : strings.victoryText).replace('{name}', foeName) : strings.gameOverText}</p>
-          {isVictory && boss?.lines?.defeated && <blockquote className="boss-farewell">{strings.stageBossLines[stage]?.defeated ?? boss.lines.defeated}</blockquote>}
-          {summary.stars && (
-            <div className="summary-stars">
-              <StageStars count={summary.stars.earned} strings={strings} />
-              <ul>
-                {starRules(stage, strings).map((rule, index) => <li key={index} data-met={index < summary.stars!.earned || undefined}>{'★'.repeat(index + 1)} {rule}</li>)}
-              </ul>
-              {summary.stars.best > summary.stars.earned && <small>{strings.stars.best}: <StageStars count={summary.stars.best} strings={strings} /></small>}
-            </div>
-          )}
-          {summary.openedTier && <p className="tier-opened">{strings.tiers.opened.replace('{tier}', strings.tiers.names[summary.openedTier])}</p>}
           <dl>
             <div><dt>{strings.time}</dt><dd>{formatTime(summary.seconds)}</dd></div>
             <div><dt>{strings.kills}</dt><dd>{summary.kills}</dd></div>
             <div><dt>{strings.level}</dt><dd>{summary.level}</dd></div>
             {summary.pacts > 0 && <div><dt>{strings.pact}</dt><dd>{summary.pacts}</dd></div>}
           </dl>
-          {!isPractice && <SummaryRewards bus={bus} strings={strings} summary={summary} isVictory={isVictory} dropsHerb={stage === HERBS.stage} />}
-          {isPractice ? <p>{strings.practiceNote}</p> : summary.isAssisted && <p>{strings.assisted}</p>}
-          <DamageTable strings={strings} lang={lang} damage={summary.damage} preset={preset} />
-          <div className="summary-actions">
-            {next && (
-              <button type="button" className="primary" title={strings.stages[next]} onClick={afterDelay(() => bus.emit('cmd:start', { stage: next }))}>{strings.nextStage}</button>
+        </header>
+        <div className="summary-body">
+          <div className="summary-col">
+            {!isPractice && <SummaryRewards bus={bus} strings={strings} summary={summary} isVictory={isVictory} dropsHerb={stage === HERBS.stage} />}
+            {isPractice ? <p>{strings.practiceNote}</p> : summary.isAssisted && <p>{strings.assisted}</p>}
+            {summary.openedTier && <p className="tier-opened">{strings.tiers.opened.replace('{tier}', strings.tiers.names[summary.openedTier])}</p>}
+            {summary.stars && (
+              <div className="summary-stars">
+                <StageStars count={summary.stars.earned} strings={strings} />
+                <ul>
+                  {starRules(stage, strings).map((rule, index) => <li key={index} data-met={index < summary.stars!.earned || undefined}>{'★'.repeat(index + 1)} {rule}</li>)}
+                </ul>
+                {summary.stars.best > summary.stars.earned && <small>{strings.stars.best}: <StageStars count={summary.stars.best} strings={strings} /></small>}
+              </div>
             )}
-            {isStory && <button type="button" className="primary" onClick={goToVillage}>{strings.toVillage}</button>}
-            <button type="button" className={next || isStory ? undefined : 'primary'} onClick={afterDelay(() => bus.emit('cmd:restart', {}))}>{strings.playAgain}</button>
-            {!isStory && <button type="button" onClick={goToVillage}>{strings.toVillage}</button>}
-            <button type="button" onClick={afterDelay(() => bus.emit('cmd:menu', {}))}>{strings.toMenu}</button>
+            {isVictory && boss?.lines?.defeated && <blockquote className="boss-farewell">{strings.stageBossLines[stage]?.defeated ?? boss.lines.defeated}</blockquote>}
+            {columns === 1 && damageTable}
           </div>
+          {columns === 2 && <div className="summary-col">{damageTable}</div>}
+        </div>
+        {/* Nút chính luôn nằm cuối hàng. */}
+        <div className="summary-actions">
+          <button type="button" onClick={afterDelay(() => bus.emit('cmd:menu', {}))}>{strings.toMenu}</button>
+          {!isStory && <button type="button" onClick={goToVillage}>{strings.toVillage}</button>}
+          <button type="button" className={next || isStory ? undefined : 'primary'} onClick={afterDelay(() => bus.emit('cmd:restart', {}))}>{strings.playAgain}</button>
+          {isStory && <button type="button" className="primary" onClick={goToVillage}>{strings.toVillage}</button>}
+          {next && (
+            <button type="button" className="primary" title={strings.stages[next]} onClick={afterDelay(() => bus.emit('cmd:start', { stage: next }))}>{strings.nextStage}</button>
+          )}
         </div>
         <JadeCorners />
       </div>

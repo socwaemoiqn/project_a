@@ -5712,17 +5712,20 @@ dialog.dialog[data-full] {
 }
 
 /* Thanh cuộn mảnh. Trình duyệt không có ::-webkit-scrollbar thì dùng bản mảnh sẵn có. */
-.dialog-content::-webkit-scrollbar {
+.dialog-content::-webkit-scrollbar,
+.summary-run :is(.summary-col, .summary-body)::-webkit-scrollbar {
   width: 4px;
 }
 
-.dialog-content::-webkit-scrollbar-thumb {
+.dialog-content::-webkit-scrollbar-thumb,
+.summary-run :is(.summary-col, .summary-body)::-webkit-scrollbar-thumb {
   background: rgb(201 165 82 / 50%);
   border-radius: 2px;
 }
 
 @supports not selector(::-webkit-scrollbar) {
-  .dialog-content {
+  .dialog-content,
+  .summary-run :is(.summary-col, .summary-body) {
     scrollbar-color: rgb(201 165 82 / 50%) transparent;
     scrollbar-width: thin;
   }
@@ -11266,3 +11269,124 @@ body:has(.wanted-bar) .encounter { top: 110px; }
 @media (prefers-reduced-motion: reduce) { .than-sky, .than-sky * { animation: none !important; } }
 /* Khung phóng vào thân mình cắt ảnh ở đỉnh và đáy, nên cho hai mép tan vào nền. */
 .body-figure[data-tier='than'] { -webkit-mask-image: linear-gradient(transparent, #000 7%, #000 92%, transparent); mask-image: linear-gradient(transparent, #000 7%, #000 92%, transparent); }
+
+/* Bảng tổng kết cuối ván (SummaryScreen): đầu bảng và hàng nút đứng yên, chỉ hai cột giữa cuộn, khung ngoài không bao giờ tràn.
+   Bảng kết quả Tâm ma vẫn dùng `.summary` một cột ở trên. */
+.summary.summary-run {
+  display: flex;
+  flex-direction: column;
+  width: min(900px, 100%);
+  max-height: min(92dvh, 100dvh - 32px);
+}
+
+.summary.summary-run[data-columns='1'] { width: min(540px, 100%); }
+
+.summary-run .summary-head { flex: none; padding: 18px 32px 0; }
+.summary-run h1 { font-size: clamp(32px, 6vh, 46px); line-height: 1.15; }
+.summary-run .summary-head p { margin: 2px 0 10px; }
+.summary-run dl { margin: 0; padding: 6px 0; }
+.summary-run dt { font-size: 13px; }
+.summary-run dd { font-size: 22px; }
+
+.summary-run .summary-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 48fr) minmax(0, 52fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  max-height: none;
+  margin: 10px 16px 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.summary-run[data-columns='1'] .summary-body { grid-template-columns: minmax(0, 1fr); }
+
+.summary-run .summary-col {
+  min-height: 0;
+  padding: 0 14px 6px;
+  overflow: hidden auto;
+  touch-action: pan-y;
+}
+
+.summary-run .summary-col + .summary-col { border-left: 1px solid var(--gilt-soft); }
+.summary-run .summary-col > :last-child { margin-bottom: 0; border-bottom: 0; }
+
+.summary-run .damage-table { margin-bottom: 0; font-size: 14px; }
+.summary-run .damage-table th,
+.summary-run .damage-table td { padding: 4px 6px; }
+.summary-run .damage-table thead th { position: sticky; top: 0; z-index: 1; background: #193d3c; }
+
+.summary-run .boss-farewell { margin: 8px 0; }
+
+/* Ô chiến lợi phẩm gọn, bốn ô một hàng. Lời chú bám theo cả hàng để ô sát mép không bị cột cắt chữ. */
+.summary-run .loot-row { position: relative; gap: 8px; }
+.summary-run .loot li {
+  position: static;
+  flex: 0 0 calc((100% - 24px) / 4);
+  width: auto;
+  min-width: 0;
+  padding: 8px 4px 6px;
+  font-size: 12px;
+}
+.summary-run .loot li > .icon,
+.summary-run .loot .herb-icon,
+.summary-run .gear-loot .gear-art { width: 36px; height: 36px; }
+.summary-run .loot li > b { font-size: 15px; }
+.summary-run .loot li > span:not(.hint) {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.summary-run .loot .hint { top: 100%; bottom: auto; left: 0; width: 100%; translate: none; }
+
+.summary.summary-run .summary-actions {
+  position: static;
+  flex: none;
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 20px 18px;
+  background: none;
+  border-top: 1px solid var(--gilt-soft);
+}
+
+.summary.summary-run .summary-actions button { --end: 26px; flex: 1 1 0; min-width: 0; min-height: 46px; line-height: 1.2; }
+
+.next-goal .by-touch { display: none; }
+
+@media (pointer: coarse) {
+  .next-goal .by-keys { display: none; }
+  .next-goal .by-touch { display: inline; }
+}
+
+/* Màn hẹp: hai cột xếp chồng, cả phần giữa cuộn chung. */
+@media (max-width: 768px) {
+  .summary-run .summary-head { padding-inline: 18px; }
+  .summary-run .summary-body { display: block; margin-inline: 12px; overflow-y: auto; }
+  .summary-run .summary-col { padding-inline: 6px; overflow: visible; }
+  .summary-run .summary-col + .summary-col { margin-top: 10px; border-left: 0; }
+  .summary.summary-run .summary-actions { gap: 6px; padding: 10px 12px 14px; }
+  .summary.summary-run .summary-actions button { --end: 18px; font-size: 14px; }
+}
+
+/* Chỉ điện thoại dọc mới không đủ chỗ cho một hàng nút. */
+@media (max-width: 560px) {
+  .summary.summary-run .summary-actions { flex-wrap: wrap; }
+  .summary.summary-run .summary-actions button { flex: 1 1 40%; }
+}
+
+/* Màn ngang thấp: bóp đầu bảng lại để phần giữa còn chỗ. */
+@media (max-height: 560px) {
+  .summary-run .summary-head { padding-top: 10px; }
+  .summary-run h1 { font-size: 28px; }
+  .summary-run .summary-head p { margin: 0 0 4px; font-size: 14px; }
+  .summary-run dl { padding: 2px 0; }
+  .summary-run dl > div { display: flex; justify-content: center; align-items: baseline; gap: 6px; }
+  .summary-run dd { margin: 0; font-size: 17px; }
+  .summary-run .summary-body { margin-top: 6px; }
+  .summary.summary-run .summary-actions { padding-block: 8px 12px; }
+  .summary.summary-run .summary-actions button { min-height: 40px; }
+}
