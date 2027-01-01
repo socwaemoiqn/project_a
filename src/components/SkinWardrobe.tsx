@@ -3,7 +3,8 @@
  * Nằm trong `CharacterDialog`. Dữ liệu ở src/data/skins.ts và `CHARACTER_PRESETS`. Skin khoá vẫn hiện, tối đi, nút chính ghi "Chưa mở" và khung ghi thử thách nào mở nó.
  */
 import { CHALLENGE_IDS, CHALLENGES } from '../data/challenges';
-import { CHARACTER_PRESETS, type PresetId } from '../data/characterConfig';
+import { type PresetId } from '../data/characterConfig';
+import { lookOf } from '../data/whiteHair';
 import { DAMAGE_ELEMENTS } from '../data/elements';
 import type { Strings } from '../data/locale';
 import { isSkinOpen, SKIN_IDS, SKINS } from '../data/skins';
@@ -21,9 +22,11 @@ interface SkinWardrobeProps {
   granted: readonly PresetId[];
   onShow: (skin: PresetId) => void;
   onWear: (skin: PresetId) => void;
+  /** Đang để tóc bạc: thẻ Phàm Nhân vẽ theo đó. */
+  isWhiteHair?: boolean;
 }
 
-export function SkinWardrobe({ strings, worn, shown, granted, onShow, onWear }: SkinWardrobeProps) {
+export function SkinWardrobe({ strings, worn, shown, granted, onShow, onWear, isWhiteHair = false }: SkinWardrobeProps) {
   const text = strings.skin;
   const { passives, elementDamage } = SKINS[shown];
   const isOpen = isSkinOpen(shown, granted);
@@ -34,7 +37,7 @@ export function SkinWardrobe({ strings, worn, shown, granted, onShow, onWear }: 
     <>
       <div className="skin-rack" role="group" aria-label={text.tab}>
         {SKIN_IDS.map((id) => {
-          const { spriteSheet, guardColor } = CHARACTER_PRESETS[id];
+          const { spriteSheet, guardColor } = lookOf(id, isWhiteHair);
           const open = isSkinOpen(id, granted);
           return (
             <button key={id} type="button" className="skin-card" data-skin={id} data-locked={!open || undefined} aria-pressed={id === shown}

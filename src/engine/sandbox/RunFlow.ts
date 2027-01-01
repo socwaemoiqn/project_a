@@ -26,6 +26,7 @@ import type { TallyId } from '../../data/challenges';
 import { alchemyLootDeal, brewDeal, carryDeal, slotDeal, noAlchemyLoot, recipeDeal, rollAlchemy, sellHerbDeal, sellMaterialDeal, useElixirDeal } from '../systems/Alchemy';
 import type { ElixirSystem } from '../systems/ElixirSystem';
 import { WANTED } from '../../data/wanted';
+import { hasWhiteHair } from '../../data/whiteHair';
 import { crystalBuyDeal, crystalFuseDeal, crystalSplitDeal, crystalLootDeal, enhanceDeal, extractDeal, rollCrystals, transferDeal } from '../systems/Enhance';
 import { autoFuseUids, claimDeal, flushDeal, gearFuseDeal, gearModifiers, lootDeal, rollDropCount, rollGear, setTiers, swapDeal, type GearDrop } from '../systems/Gear';
 import { HERBS, type HerbGrade } from '../../data/herbs';
@@ -727,6 +728,15 @@ export class RunFlow {
     this.refreshLoadout();
   }
 
+  setBlackHair(isBlack: boolean): void {
+    const { saves, audio } = this.context;
+    if (this.currentPhase !== 'VILLAGE') return;
+    saves.setBlackHair(saves.activeSlot, isBlack);
+    this.applyCultivation();
+    this.emitSave();
+    audio.play('gem');
+  }
+
   /** Đổi skin. Chỉ số của nhân vật đổi theo, nên đang chơi thì ván phải bắt đầu lại. */
   changePreset(preset: PresetId): void {
     const { position } = this.context.player;
@@ -1255,6 +1265,7 @@ export class RunFlow {
     this.applyBody(save ? save.bodyNodes : []);
     this.context.applyGearSets(save ? setTiers(save.gear) : NO_SETS);
     player.rig.setAura(grade);
+    player.rig.setWhiteHair(save ? hasWhiteHair(save) : false);
     upgrades.bonusRerolls = (grade ? FOUNDATION[grade].bonus.rerolls : 0) + perkValue('reroll', save?.cultivation ?? 0);
     player.refreshModifiers();
     // Bảng Nhân vật và Chọn Ải đọc chỉ số, lực chiến từ sự kiện này: mặc hay tháo đồ mà không phát thì chúng giữ số cũ.

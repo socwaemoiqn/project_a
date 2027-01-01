@@ -109,6 +109,8 @@ export interface SaveData {
   foundationStep: number;
   /** Skin đang khoá mà ô này đã được mở. */
   skins: readonly PresetId[];
+  /** Đã mở Bạch phát nhưng người chơi chọn để tóc đen. */
+  blackHair: boolean;
   /** Thử thách đã được trao mà người chơi chưa xem bảng "Đã nhận". */
   unseenChallenges: readonly ChallengeId[];
   /** Thời điểm chơi gần nhất, tính bằng mili giây như `Date.now()`. */
@@ -425,6 +427,7 @@ function readSave(data: Fields): SaveData {
     foundation: TAM_MA_GRADES.find((grade) => grade === data.foundation) ?? null,
     foundationStep: Math.floor(readNumber(data.foundationStep, 0, 0, FOUNDATION_TRAINING.steps)),
     skins: readIds(data.skins, PRESET_IDS),
+    blackHair: data.blackHair === true,
     // Mốc bị gỡ (Trainer) thì không còn gì để báo.
     unseenChallenges: readIds(data.unseenChallenges, CHALLENGE_IDS).filter((id) => readIds(data.milestones, MILESTONE_IDS).includes(`challenge:${id}`)),
     playedAt: readNumber(data.playedAt, 0),
@@ -606,6 +609,11 @@ export class SaveStore {
   markBodyRefundSeen(slot: number): void {
     const save = this.loadSlot(slot);
     if (save) this.writeSlot(slot, { ...save, bodyRefunded: false });
+  }
+
+  setBlackHair(slot: number, blackHair: boolean): void {
+    const save = this.loadSlot(slot);
+    if (save) this.writeSlot(slot, { ...save, blackHair });
   }
 
   markChallengesSeen(slot: number): void {

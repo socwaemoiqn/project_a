@@ -788,6 +788,7 @@ export class SandboxEngine {
         this.player.trigger(action);
       }),
       bus.on('cmd:preset', ({ preset: id }) => this.run.changePreset(id)),
+      bus.on('cmd:hair', ({ isBlack }) => this.run.setBlackHair(isBlack)),
       bus.on('cmd:loadout', ({ loadout, isPractice }) => this.run.setLoadout(loadout, isPractice)),
       bus.on('cmd:skills', ({ skills, isPractice }) => this.run.setSkills(skills, isPractice)),
       bus.on('cmd:start', ({ stage: id, tier }) => {

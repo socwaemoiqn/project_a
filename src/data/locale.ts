@@ -454,6 +454,8 @@ export interface Strings {
   character: string;
   /** Trang Skin của bảng Nhân vật. `element` là "Sát thương hệ {element}". */
   skin: {
+    blackHair: string;
+    whiteHair: string;
     tab: string;
     origin: string;
     change: string;
@@ -1238,7 +1240,7 @@ const vi: Strings = {
   progress: 'Tiến trình',
   character: 'Nhân vật',
   skin: {
-    tab: 'Skin', origin: 'Nội tại skin', change: 'Đổi skin',
+    tab: 'Skin', origin: 'Nội tại skin', change: 'Đổi skin', blackHair: 'Để tóc đen', whiteHair: 'Để tóc bạc',
     lore: {
       phamNhan: 'Thiếu niên thôn núi, một đao một khiên, chưa có gì ngoài ý chí.',
       hacBao: 'Áo đen, tay cầm hồn phiên. Sát ý dẫn lôi, gọi hoả.',
@@ -2138,7 +2140,7 @@ const en: Strings = {
   progress: 'Progress',
   character: 'Character',
   skin: {
-    tab: 'Skins', origin: 'Skin trait', change: 'Change skin',
+    tab: 'Skins', origin: 'Skin trait', change: 'Change skin', blackHair: 'Wear black hair', whiteHair: 'Wear white hair',
     lore: {
       phamNhan: 'A boy from a mountain village, with a blade, a shield and nothing but will.',
       hacBao: 'Black robe and soul banner. Killing intent draws thunder and fire.',

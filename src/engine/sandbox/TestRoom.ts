@@ -58,6 +58,8 @@ export interface TestSetup extends TestRules {
   isCharged?: boolean;
   /** Thanh Truy nã đầy ngay khi vào trận (chỉ ở ải có truy nã). */
   isWanted?: boolean;
+  /** Vào trận với tóc bạc. */
+  isWhiteHair?: boolean;
   /** Bật hiệu ứng và hào quang của bộ trang bị, không cộng chỉ số và không đụng tới túi trong ô lưu. */
   gearSets?: SetTiers;
   /** Bật nút lớn và hào quang Vương Thể, không đụng tới ô lưu. */
@@ -234,6 +236,7 @@ export class TestRoom {
     this.context.run.setAnomaly(this.setup.anomaly ?? null);
     if (this.setup.isCharged) this.context.extreme.fill();
     if (this.setup.isWanted) this.context.wanted.force();
+    this.context.player.rig.setWhiteHair(this.setup.isWhiteHair === true);
     for (const group of this.setup.groups) this.place(group);
     if (this.setup.hasPearl) this.context.run.grantPearl();
     if (this.setup.hasCard) this.context.upgrades.addCard();

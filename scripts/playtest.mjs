@@ -8059,6 +8059,23 @@ test('ải 7 và 8 Chương 2: thôn cháy, hồn nô đầu đàn, Đằng Hoá
   assert.deepEqual(fight, { alive: true, share: 0.6, left: 119, early: 1, late: 2, result: 'VICTORY' });
 });
 
+test('bạch phát: mở sau ải 7, đổi tóc đen lại được, lưu theo ô', async (page) => {
+  const result = await look(page, () => {
+    const save = () => engine.saves.loadSlot(engine.saves.activeSlot);
+    engine.bus.emit('cmd:start', { stage: 'stage_1' });
+    engine.saves.addMilestones(engine.saves.activeSlot, ['stage:thon_chay']);
+    const opened = { black: save()?.blackHair, has: save()?.milestones.includes('stage:thon_chay') };
+    engine.saves.setBlackHair(engine.saves.activeSlot, true);
+    const off = save()?.blackHair;
+    engine.player.rig.setWhiteHair(true);
+    return { ...opened, off };
+  });
+  assert.deepEqual(result, { black: false, has: true, off: true });
+  await page.evaluate(() => { window.location.hash = '#thu/bach-phat'; });
+  await page.waitForFunction(() => engine.run.currentStage === 'huyet_cuu' && engine.player.rig.sheetData !== null);
+  await look(page, () => window.drive(1));
+});
+
 test('truy nã: thanh đầy, báo trước, toán truy sát ra, hạ thủ lĩnh được thưởng', async (page) => {
   await page.evaluate(() => { window.location.hash = '#thu/truy-na'; });
   await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.run.currentStage === 'truy_sat');

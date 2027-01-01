@@ -381,6 +381,8 @@ export interface EngineEvents {
   'cmd:trigger': { action: TriggerAction };
   /** Đổi nhân vật. Đang chơi thì ván bắt đầu lại từ đầu. */
   'cmd:preset': { preset: PresetId };
+  /** Để tóc đen hay tóc bạc sau khi đã mở Bạch phát. Chỉ ở thôn. */
+  'cmd:hair': { isBlack: boolean };
   /** Chọn hai chiêu mang theo. Chỉ có tác dụng ở màn hình bắt đầu và ở thôn, và được lưu khi vào ván. `isPractice` là đổi bộ của ải Luyện tập, không lưu. */
   'cmd:loadout': { loadout: SpecialLoadout; isPractice?: boolean };
   /** Chọn bộ kỹ năng thường, cùng điều kiện với `cmd:loadout`. Engine bỏ thứ còn khoá và luôn giữ lại ít nhất một kỹ năng. */

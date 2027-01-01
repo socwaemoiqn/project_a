@@ -1435,6 +1435,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Luật Cực Cảnh: nạp thanh, bật, tăng tốc, làm boss khựng và tắt.',
     related: ['src/data/extreme.ts', 'src/components/Extreme.tsx'],
   },
+  'src/data/whiteHair.ts': {
+    summary: 'Bạch phát: mốc mở tóc bạc và hình thay cho skin Phàm Nhân.',
+    tweaks: ['Mốc mở và đường dẫn hình: WHITE_HAIR.'],
+    related: ['src/engine/character/ModularCharacterRig.ts'],
+  },
   'src/data/wanted.ts': {
     summary: 'Số liệu Truy nã: ải nào có, thanh đầy nhanh chậm, toán truy sát gồm ai và thưởng bao nhiêu.',
     tweaks: ['Nhịp, toán quái và thưởng: WANTED.'],

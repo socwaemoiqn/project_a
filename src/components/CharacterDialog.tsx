@@ -5,7 +5,8 @@
 import { CHALLENGE_IDS, type ChallengeId } from '../data/challenges';
 import { FILM_FLAGS, PEARL_FILM } from '../data/films';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { CHARACTER_PRESETS, DEFAULT_PRESET, type PresetId } from '../data/characterConfig';
+import { hasWhiteHair, lookOf, WHITE_HAIR } from '../data/whiteHair';
+import { DEFAULT_PRESET, type PresetId } from '../data/characterConfig';
 import { CHARACTER_SCREEN } from '../data/characterScreen';
 import { GEAR_SLOTS, type GearSlot } from '../data/gear';
 import type { Strings } from '../data/locale';
@@ -89,7 +90,8 @@ export function CharacterDialog({ bus, strings, initialTab, onClose, onCraft, on
   useEffect(() => bus.on('preset:change', (event) => setPreset(event.preset), { replay: true }), [bus]);
   useEffect(() => body.current?.focus(), []); // Hộp thoại vừa mở tự focus vào nút đầu tiên.
 
-  const character = CHARACTER_PRESETS[preset];
+  const isWhite = save ? hasWhiteHair(save) : false;
+  const character = lookOf(preset, isWhite);
   const skin = viewed ?? preset;
   const next = cultivation?.next ?? null;
   const shown = picked ?? next?.layer ?? cultivation?.layer ?? 1;
@@ -223,12 +225,12 @@ export function CharacterDialog({ bus, strings, initialTab, onClose, onCraft, on
         {isRealmPath && save && realmView === 'foundation' && <FoundationPanel strings={strings} save={save} onTrain={() => bus.emit('cmd:foundation-train', {})} />}
         {isRealmPath && cultivation && realmView === 'qi' && <CultivationPanel strings={strings} state={cultivation} shown={shown} raise={raise} onRaise={cultivate} hasPearl={hasPearl} onNextRealm={() => jumpRealm('foundation')} />}
         {isRealmPath && cultivation && realmView === 'qi' && <BreakthroughBanner strings={strings} raise={raise} steps={cultivation.steps} />}
-        {tab === 'stats' && progress && <CharacterSheet strings={strings} character={character} progress={progress} realm={<>{realm}{bodyTitle}</>} shown={stat} onShow={setStat} onCultivate={() => jumpTo('cultivation')} onChangeSkin={() => jumpTo('skins')} sets={save ? setTiers(save.gear) : undefined} />}
+        {tab === 'stats' && progress && <CharacterSheet strings={strings} character={character} progress={progress} realm={<>{realm}{bodyTitle}</>} shown={stat} onShow={setStat} onCultivate={() => jumpTo('cultivation')} onChangeSkin={() => jumpTo('skins')} hair={save && preset === WHITE_HAIR.preset && save.milestones.includes(WHITE_HAIR.unlock) ? { isWhite, onToggle: () => bus.emit('cmd:hair', { isBlack: isWhite }) } : undefined} sets={save ? setTiers(save.gear) : undefined} />}
         {tab === 'gear' && <GearSheet bus={bus} strings={strings} character={character} save={save} values={progress?.stats.values ?? null} shown={slot} onShow={setSlot} onCraft={onCraft} />}
         {tab === 'cultivation' && path === 'body' && <BodyTreePanel bus={bus} strings={strings} save={save} />}
         {tab === 'challenges' && <ChallengeBoard strings={strings} save={save} shown={challenge} onShow={setChallenge} filter={challengeFilter} onFilter={setChallengeFilter}
           onViewSkin={(id) => { setViewed(id); jumpTo('skins'); }} onViewArt={onSkills} onStages={onStages} />}
-        {tab === 'skins' && <SkinWardrobe strings={strings} worn={preset} shown={skin} granted={granted} onShow={setViewed} onWear={wear} />}
+        {tab === 'skins' && <SkinWardrobe isWhiteHair={isWhite} strings={strings} worn={preset} shown={skin} granted={granted} onShow={setViewed} onWear={wear} />}
       </div>
     </Dialog>
   );

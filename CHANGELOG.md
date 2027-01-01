@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.219.0 - 2027-01-01 16:03 - Bạch phát
+
+- [Tính năng] Thắng ải 7 thì tóc Vương Lâm bạc trắng. Trang Nhân vật đổi lại tóc đen được; không đổi chỉ số.
+
 ## 0.218.0 - 2027-01-01 15:58 - Truy nã
 
 - [Tính năng] Ải 5 tới 7 có thanh Truy nã: đầy thì thủ lĩnh truy sát Đằng gia và 3 gia tướng kéo tới.
