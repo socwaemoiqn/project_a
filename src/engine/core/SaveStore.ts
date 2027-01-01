@@ -2,6 +2,7 @@
  * @file Nơi duy nhất đọc ghi `localStorage`: cài đặt, các ô lưu và kỷ lục, kèm số phiên bản và các bước nâng cấp dữ liệu cũ.
  * Mỗi ô nhớ cả số sao cao nhất của từng ải (`stars`), các mốc tu luyện đã báo (`perksSeen`) và những gì người chơi đã thấy ở bảng Bộ kỹ năng (`loadoutSeen`). Sao của bậc Khó và Hiểm lưu riêng ở `tierStars`.
  * Lúc Trainer bật (`openDraft`) thì các ô lưu nằm trong bộ nhớ, còn cài đặt vẫn ghi thật. Linh Thạch, linh dược và đan chỉ đổi qua `transact`. `SandboxEngine` và `RunFlow` gọi; UI chỉ nhận dữ liệu qua `save:change` và `settings:change`.
+ * Ô lưu được mã hoá và ký (`saveCipher`), kèm một bản sao y hệt ở khoá `.good`: bản chính bị sửa hoặc hỏng thì lấy lại bản sao. Bản JSON của game cũ được chuyển sang dạng mới ở lần đọc đầu. Cài đặt vẫn để JSON thường.
  * Đổi mã hoặc cấu trúc thì thêm bước vào cuối `SLOT_MIGRATIONS` hoặc `SETTINGS_MIGRATIONS`.
  */
 import { affordBodyNodes, fitBodyNodes } from '../systems/BodyTree';
@@ -24,6 +25,7 @@ import { BODY_NODE_IDS, type BodyNodeId } from '../../data/bodyTree';
 import { FOUNDATION_TRAINING } from '../../data/foundation';
 import { CULTIVATION, CULTIVATION_PERK_IDS, CULTIVATION_PHASES, type CultivationPerkId } from '../../data/cultivation';
 import { bestTamMaGrade, TAM_MA_GRADES, type TamMaGrade } from '../../data/tamMa';
+import { openText, sealText } from './saveCipher';
 import { settle, type Deal, type DealResult } from './deal';
 
 /** Nơi cất chuỗi theo khoá. Bản đóng gói Capacitor hoặc WebView2 chỉ cần thay lớp này. */
@@ -138,6 +140,8 @@ const SETTINGS_KEY = `${PREFIX}settings`;
 const ACTIVE_KEY = `${PREFIX}active-slot`;
 /** Thêm vào sau khoá để giữ bản gốc của dữ liệu không đọc được. */
 const BACKUP_SUFFIX = '.backup';
+/** Bản sao của ô lưu lần ghi gần nhất, dùng khi bản chính không còn đúng chữ ký. */
+const GOOD_SUFFIX = '.good';
 
 /**
  * Phần tử thứ i nâng dữ liệu từ phiên bản i + 1 lên i + 2, nên phiên bản hiện tại là số phần tử cộng 1. Đổi tên hoặc đổi
@@ -565,7 +569,18 @@ export class SaveStore {
 
   /** Null là ô trống. */
   loadSlot(slot: number): SaveData | null {
-    return this.read(this.slots, slotKey(slot), SLOT_MIGRATIONS, readSave);
+    const key = slotKey(slot);
+    const stored = this.slots.get(key);
+    if (stored === null) return null;
+    const save = this.openSlotText(key, stored);
+    if (save) return save;
+    // Chuỗi đang có sai chữ ký hoặc hỏng: cất lại để tra, rồi lấy bản tốt gần nhất.
+    this.slots.set(key + BACKUP_SUFFIX, stored);
+    const good = this.slots.get(key + GOOD_SUFFIX);
+    const restored = good === null ? null : this.openSlotText(key, good);
+    if (good !== null && restored) this.slots.set(key, good);
+    console.warn(`Could not read ${key}, ${restored ? 'restored the last good copy' : 'no good copy to restore'}; original kept in ${key}${BACKUP_SUFFIX}`);
+    return restored;
   }
 
   loadSlots(): (SaveData | null)[] {
@@ -598,6 +613,7 @@ export class SaveStore {
     if (!this.isSlot(slot)) return;
     this.slots.remove(slotKey(slot));
     this.slots.remove(slotKey(slot) + BACKUP_SUFFIX);
+    this.slots.remove(slotKey(slot) + GOOD_SUFFIX);
   }
 
   /** Nhớ nhân vật, màn và bộ kỹ năng vừa chọn. Ô trống thì được tạo ở đây. */
@@ -713,7 +729,30 @@ export class SaveStore {
   }
 
   private writeSlot(slot: number, save: SaveData): void {
-    this.write(this.slots, slotKey(slot), SLOT_MIGRATIONS, save);
+    this.storeSlot(slotKey(slot), JSON.stringify({ version: SLOT_MIGRATIONS.length + 1, data: save }));
+  }
+
+  private storeSlot(key: string, text: string): void {
+    const sealed = sealText(text);
+    this.slots.set(key, sealed);
+    this.slots.set(key + GOOD_SUFFIX, sealed);
+  }
+
+  /** Null là chuỗi bị sửa, hỏng, hoặc do bản game mới hơn ghi. */
+  private openSlotText(key: string, stored: string): SaveData | null {
+    let text = openText(stored);
+    // Bản game cũ ghi JSON thường và không có bản sao. Đã có bản sao mà gặp JSON thường thì là ghi đè từ ngoài vào.
+    const isLegacy = text === null && stored.startsWith('{') && this.slots.get(key + GOOD_SUFFIX) === null;
+    if (isLegacy) text = stored;
+    if (text === null) return null;
+    try {
+      const save = this.decode(text, SLOT_MIGRATIONS, readSave);
+      if (isLegacy) this.storeSlot(key, text);
+      return save;
+    } catch (error) {
+      console.warn(`Could not decode ${key}`, error);
+      return null;
+    }
   }
 
   private write(storage: KeyValueStorage, key: string, migrations: readonly Migration[], data: object): void {

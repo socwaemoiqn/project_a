@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.224.0 - 2027-01-01 21:12 - Mã hoá ô lưu
+
+- [Save] Ô lưu trong trình duyệt được mã hoá và có chữ ký. Bị sửa hoặc hỏng thì game tự lấy lại bản sao tốt gần nhất. Bản lưu cũ được chuyển sang dạng mới, không mất tiến độ.
+
 ## 0.223.1 - 2027-01-01 20:44 - Rà lại Thần Thể
 
 - [Giao diện] Đầy Vương Thể thì tab Thể Tu mở thẳng vào Thần Thể, kể cả khi đã đầy Thần Thể. Nền Thần Thể chạy mượt hơn.

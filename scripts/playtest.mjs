@@ -26,6 +26,17 @@ async function openGame(page) {
     while (!find('SandboxEngine.ts') || !find('Enemy.ts')) await new Promise((resolve) => setTimeout(resolve, 20));
     const { SandboxEngine } = await import(find('SandboxEngine.ts'));
     const { Enemy } = await import(find('/Enemy.ts'));
+    // Ô lưu được mã hoá, nên các bài đọc và ghi thẳng `localStorage` đi qua hai hàm này.
+    const cipher = await import(find('SandboxEngine.ts').replace('/sandbox/SandboxEngine.ts', '/core/saveCipher.ts'));
+    window.storedJson = (key) => {
+      const text = localStorage.getItem(key);
+      return text === null ? null : JSON.parse(cipher.openText(text) ?? text);
+    };
+    /** Đặt một ô như bản game cũ ghi: JSON thường và chưa có bản sao. */
+    window.writeLegacy = (key, text) => {
+      localStorage.removeItem(`${key}.good`);
+      localStorage.setItem(key, text);
+    };
     // Luyện tập dùng boss nhỏ, còn các bài ở đây cần boss đủ ba giai đoạn.
     const { STAGES } = await import(find('/data/stages.ts'));
     window.trialBoss = STAGES.trial.boss;
@@ -136,7 +147,7 @@ const learnSword = (page) => page.evaluate(() => {
   engine.run.emitProgress();
 });
 const look = (page, pick) => page.evaluate(pick);
-const saved = (page, key) => page.evaluate((name) => JSON.parse(localStorage.getItem(name)), PREFIX + key);
+const saved = (page, key) => page.evaluate((name) => window.storedJson(name), PREFIX + key);
 
 /** Thua thật, không dùng công cụ Debug. */
 const lose = async (page) => {
@@ -333,12 +344,12 @@ test('thể tu: Thần Thể cần đầy Vương Thể, đủ 60 điểm thì l
   const claimed = await page.evaluate(() => {
     engine.run.reopenSlot();
     const key = 'tram-yeu.slot-1';
-    const stored = JSON.parse(localStorage.getItem(key));
+    const stored = window.storedJson(key);
     stored.version -= 1;
     stored.data.bodyStages = ['stage_1'];
     stored.data.bodyNodes = [];
     stored.data.milestones = ['stage:ha_son', 'stage:huyet_cuu'];
-    localStorage.setItem(key, JSON.stringify(stored));
+    window.writeLegacy(key, JSON.stringify(stored));
     return engine.saves.loadSlot(0).bodyStages;
   });
   assert.deepEqual([...claimed].sort(), ['ha_son', 'huyet_cuu', 'stage_1']);
@@ -3923,9 +3934,9 @@ test('lưu: đổi ô, xoá ô, cài đặt còn nguyên', async (page) => {
   assert.equal(await look(page, () => engine.saves.activeSlot), 1);
   assert.equal(await look(page, () => engine.saves.loadSlot(1)), null);
   const remove = page.locator('.slot-list li').first().locator('.slot-actions button');
-  await remove.nth(1).click();
+  await remove.filter({ hasText: 'Xoá' }).click();
   assert.notEqual(await saved(page, 'slot-1'), null, 'chưa xác nhận thì chưa được xoá');
-  await remove.nth(0).click();
+  await page.locator('.slot-list li').first().locator('.slot-actions .danger').click();
   assert.equal(await saved(page, 'slot-1'), null);
   assert.equal((await saved(page, 'settings')).data.volume, 0.5);
 });
@@ -3980,9 +3991,9 @@ test('chọn chiêu: đổi ở menu, hai ô không trùng, vào ván đúng ph�
   await openGame(page);
   assert.deepEqual(await row(), ['iceSpikes', 'rain']);
   await page.evaluate((key) => {
-    const slot = JSON.parse(localStorage.getItem(key));
+    const slot = window.storedJson(key);
     delete slot.data.loadout;
-    localStorage.setItem(key, JSON.stringify(slot));
+    window.writeLegacy(key, JSON.stringify(slot));
   }, `${PREFIX}slot-1`);
   await page.reload();
   await openGame(page);
@@ -4865,8 +4876,8 @@ test('Định Thân tạm ẩn: ô lưu cũ mang nó ở E hoặc R đổi sang 
   const base = { preset: 'phamNhan', stage: 'stage_1', skills: ['ngu_kiem', 'thien_loi'], story: [], playedAt: 5, records: {}, milestones: all, stones: 321, cultivation: 4 };
   const load = async (loadout) => {
     await page.evaluate(([key, data]) => {
-      const { version } = JSON.parse(localStorage.getItem(key) ?? '{"version":3}');
-      localStorage.setItem(key, JSON.stringify({ version, data }));
+      const { version } = window.storedJson(key) ?? { version: 3 };
+      window.writeLegacy(key, JSON.stringify({ version, data }));
     }, [`${PREFIX}slot-1`, { ...base, loadout }]);
     await page.reload();
     await openGame(page);
@@ -4975,7 +4986,7 @@ test('Bất Khuất Quyền: máu càng thấp đòn càng mạnh, có trần, �
 
 test('ô lưu cũ: Kiếm Tu về Phàm Nhân, kỷ lục cũ không làm hỏng ô, rồng chưa mở thì chỉ ô E về mặc định', async (page) => {
   const load = async (data) => {
-    await page.evaluate(([key, slot]) => localStorage.setItem(key, JSON.stringify({ version: 2, data: slot })), [`${PREFIX}slot-1`, data]);
+    await page.evaluate(([key, slot]) => window.writeLegacy(key, JSON.stringify({ version: 2, data: slot })), [`${PREFIX}slot-1`, data]);
     await page.reload();
     await openGame(page);
     return look(page, () => ({ preset: engine.player.preset.id, loadout: [...engine.upgrades.loadout], records: engine.saves.loadSlot(0).records }));
@@ -5083,10 +5094,10 @@ test('mở map: người mới chỉ vào được Rừng và Luyện tập, th�
   assert.equal(await page.locator('.summary-actions button').count(), 4);
   await page.evaluate(() => {
     const key = Object.keys(localStorage).find((name) => name.endsWith('slot-1'));
-    const save = JSON.parse(localStorage.getItem(key));
+    const save = window.storedJson(key);
     save.data.milestones = save.data.milestones.filter((id) => id !== 'stage:stage_1' && id !== 'stage:duong_nui' && id !== 'stage:khao_hach' && id !== 'stage:ngoai_mon' && id !== 'stage:loi_hau_son');
     delete save.data.records.stage_1;
-    localStorage.setItem(key, JSON.stringify(save));
+    window.writeLegacy(key, JSON.stringify(save));
   });
   await page.reload();
   await openGame(page);
@@ -5344,7 +5355,7 @@ for (const [stage, won, finale, intro, words] of [
 
 test('ải ngắn: ô lưu cũ đã mở Hậu sơn hoặc Cổ Đàm thì vẫn mở, ô mới thắng Rừng thì chỉ mở Đường núi', async (page) => {
   const stagesOf = async (version, milestones) => {
-    await page.evaluate(([key, data]) => localStorage.setItem(key, JSON.stringify(data)), [`${PREFIX}slot-1`, {
+    await page.evaluate(([key, data]) => window.writeLegacy(key, JSON.stringify(data)), [`${PREFIX}slot-1`, {
       version, data: { preset: 'phamNhan', stage: 'rung_thon', skills: null, story: [], playedAt: 5, records: {}, milestones },
     }]);
     await page.reload();
@@ -5559,7 +5570,7 @@ test('về thôn: có nút sau mọi ván, lần đầu thì chiếu phim trư�
 });
 
 test('mở map: ô lưu cũ đã thắng Hậu sơn thì không bị khoá lại', async (page) => {
-  await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({
+  await page.evaluate((key) => window.writeLegacy(key, JSON.stringify({
     version: 3, data: { preset: 'phamNhan', stage: 'rung_thon', skills: null, story: ['prologue'], playedAt: 5, records: {}, milestones: ['stage:rung_thon', 'stage:stage_1'] },
   })), `${PREFIX}slot-1`);
   await page.reload();
@@ -5751,7 +5762,7 @@ test('kho kỹ năng: ván dùng Debug không mở, ô lưu cũ giữ đủ kỹ
     window.drive(1 / 60);
   });
   assert.deepEqual((await saved(page, 'slot-1')).data.milestones, []);
-  await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ version: 1, data: {
+  await page.evaluate((key) => window.writeLegacy(key, JSON.stringify({ version: 1, data: {
     preset: 'phamNhan', stage: 'trial', loadout: ['freeze', 'rain'], playedAt: 5,
     records: { trial: { phamNhan: { wins: 1, fastestWin: 100, longestRun: 100, mostKills: 9 } } },
   } })), `${PREFIX}slot-1`);
@@ -6225,7 +6236,7 @@ test('lưu: bản lưu hỏng vẫn mở được game và được giữ bản 
   const broken = ['{hỏng', 'null', '[]', '{"version":99,"data":{}}', '{"version":1}'];
   for (const text of broken) {
     await page.evaluate(([prefix, value]) => {
-      localStorage.setItem(`${prefix}slot-1`, value);
+      window.writeLegacy(`${prefix}slot-1`, value);
       localStorage.setItem(`${prefix}settings`, value);
       localStorage.setItem(`${prefix}active-slot`, value);
     }, [PREFIX, text]);
@@ -6237,15 +6248,44 @@ test('lưu: bản lưu hỏng vẫn mở được game và được giữ bản 
   // Chỉ vài trường hỏng thì giữ các trường còn lại.
   await page.evaluate((prefix) => {
     localStorage.setItem(`${prefix}settings`, '{"version":1,"data":{"lang":"xx","volume":"to","sfx":7,"shake":0.5}}');
-    localStorage.setItem(`${prefix}slot-1`, '{"version":1,"data":{"preset":"khong_co","stage":"stage_1","milestones":["stage:rung_thon"],"records":{"trial":{"phamNhan":{"wins":2,"mostKills":-5}}}}}');
+    window.writeLegacy(`${prefix}slot-1`, '{"version":1,"data":{"preset":"khong_co","stage":"stage_1","milestones":["stage:rung_thon"],"records":{"trial":{"phamNhan":{"wins":2,"mostKills":-5}}}}}');
   }, PREFIX);
   await page.reload();
   await openGame(page);
   const { settings, stage, slot } = await look(page, () => ({ settings: engine.settings, stage: engine.run.currentStage, slot: engine.saves.loadSlot(0) }));
-  assert.deepEqual(settings, { lang: 'vi', isMuted: false, volume: 1, music: 1, sfx: 1, voice: 1, shake: 0.5, isTipsEnabled: true, isInfoEnabled: false, hudScale: 1, graphics: 'high', villageTime: 'night', bossWarning: 'full' });
+  assert.deepEqual(settings, { lang: 'vi', isMuted: false, volume: 1, music: 1, sfx: 1, voice: 1, shake: 0.5, isTipsEnabled: true, isInfoEnabled: false, hudScale: 1, graphics: 'high', villageTime: 'night', bossWarning: 'full', gearFilter: 'all', gearSort: settings.gearSort, hasBodyAura: true });
   assert.equal(stage, 'stage_1');
   assert.deepEqual(slot.records.trial.phamNhan, { wins: 2, fastestWin: null, longestRun: 0, mostKills: 0 });
   await start(page);
+});
+
+test('lưu: ô lưu được mã hoá, sửa một ký tự thì lấy lại bản tốt, ô JSON cũ tự chuyển', async (page) => {
+  const key = `${PREFIX}slot-1`;
+  const raw = (name) => page.evaluate((at) => localStorage.getItem(at), name);
+  const stones = () => look(page, () => engine.saves.loadSlot(0)?.stones ?? null);
+  await page.evaluate(() => engine.saves.transact(0, { apply: (draft) => { draft.stones = 4321; } }));
+  const sealed = await raw(key);
+  assert.ok(sealed.startsWith('TYS1.') && !sealed.includes('stones'), 'ô lưu chưa được mã hoá');
+  assert.equal(await raw(`${key}.good`), sealed);
+  // Sửa một ký tự ở đầu, trong chữ ký, ở giữa, ở cuối; hoặc ghi đè bằng JSON tự viết: đều lấy lại bản tốt.
+  const flip = (text, at) => text.slice(0, at) + (text[at] === 'A' ? 'B' : 'A') + text.slice(at + 1);
+  const forged = '{"version":1,"data":{"stones":999999}}';
+  for (const bad of [...[0, 7, Math.floor(sealed.length / 2), sealed.length - 1].map((at) => flip(sealed, at)), forged, sealed.slice(0, -3)]) {
+    await page.evaluate(([at, text]) => localStorage.setItem(at, text), [key, bad]);
+    assert.equal(await stones(), 4321, bad.slice(0, 40));
+    assert.equal(await raw(key), sealed);
+    assert.equal(await raw(`${key}.backup`), bad);
+  }
+  // Bản JSON của game cũ: giữ nguyên dữ liệu và được mã hoá ngay.
+  await page.evaluate(([at, text]) => window.writeLegacy(at, text), [key, '{"version":1,"data":{"preset":"phamNhan","stones":55}}']);
+  await page.reload();
+  await openGame(page);
+  assert.equal(await stones(), 55);
+  assert.ok((await raw(key)).startsWith('TYS1.'));
+  assert.equal(await raw(`${key}.good`), await raw(key));
+  // Xoá ô thì xoá cả bản sao, không tự sống lại.
+  await page.evaluate(() => engine.saves.deleteSlot(0));
+  assert.deepEqual([await stones(), await raw(`${key}.good`)], [null, null]);
 });
 
 test('lưu: trình duyệt chặn lưu thì vẫn chơi được', async (page) => {
