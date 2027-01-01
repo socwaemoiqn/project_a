@@ -1,5 +1,5 @@
 /**
- * @file Giao diện Cực Cảnh: ấn sát ý (huyết nhãn đầy dần, bốc lửa khi đầy, vòng đếm giờ khi đang bật) và lớp phủ viền màn
+ * @file Giao diện Cực Cảnh: ấn sát ý (ảnh vẽ: huyết nhãn mở dần, bốc lửa khi đầy, vòng đếm giờ khi đang bật) và lớp phủ viền màn
  * hình nổi sét đỏ. Ấn nằm trong `BattleBar`, lớp phủ trong `App`. Nghe `extreme:change` và `telemetry`; kiểu ở global.css.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -18,8 +18,8 @@ function useExtreme(bus: EventBus): EngineEvents['extreme:change'] {
   return extreme;
 }
 
-/** Lưỡi lửa quanh ấn: góc (độ) và cỡ. */
-const FLAMES = [[-78, 1], [-48, 0.8], [-20, 1.15], [8, 0.75], [34, 1.1], [62, 0.85], [88, 0.95], [-106, 0.8], [112, 0.7], [-134, 0.6], [138, 0.65]] as const;
+/** Ảnh vẽ của ấn và chữ "Tử", tạo bằng scripts/build-extreme-art.py. */
+const art = (name: string): string => `${import.meta.env.BASE_URL}assets/extreme/${name}.webp`;
 
 /** Ấn sát ý tròn trên cụm kỹ năng. Bấm vào cũng bật được như phím V. */
 export function ExtremeSeal({ bus, strings }: ExtremeProps) {
@@ -39,27 +39,18 @@ export function ExtremeSeal({ bus, strings }: ExtremeProps) {
       onClick={() => bus.emit('cmd:extreme', {})} onMouseDown={keepGameFocus}>
       <svg viewBox="-70 -70 140 140" aria-hidden="true">
         <defs>
-          <radialGradient id="extreme-disc"><stop offset="0" stopColor="#2a0710" /><stop offset="1" stopColor="#070103" /></radialGradient>
-          <linearGradient id="extreme-blood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ff5560" /><stop offset=".35" stopColor="#c10d24" /><stop offset="1" stopColor="#4a0010" /></linearGradient>
-          <clipPath id="extreme-clip"><circle r="36" /></clipPath>
+          <clipPath id="extreme-clip"><circle r="39" /></clipPath>
+          {/* Mắt mở lộ dần từ dưới lên theo sát ý. */}
+          <clipPath id="extreme-level"><path className="extreme-blood" d="M-42 -40q10 -6 21 0t21 0t21 0t21 0V44H-42Z" /></clipPath>
         </defs>
-        <g className="extreme-flames">
-          {FLAMES.map(([angle, size]) => (
-            <path key={angle} transform={`rotate(${angle}) translate(0 -42) scale(${size})`} d="M-9 2C-10 -9 -1 -11 0 -26C5 -15 12 -10 9 2Z" />
-          ))}
-        </g>
-        <circle r="46" className="extreme-rim" />
-        <circle r="36" fill="url(#extreme-disc)" />
+        <image className="extreme-flames" href={art('flames')} x="-82" y="-83" width="164" height="164" />
         <g clipPath="url(#extreme-clip)">
-          <g className="extreme-blood">
-            <path d="M-40 -36q10 -6 20 0t20 0t20 0t20 0V46H-40Z" fill="url(#extreme-blood)" />
-          </g>
+          <image href={art('eye_dim')} x="-40" y="-40" width="80" height="80" />
+          <image href={art('eye_open')} x="-40" y="-40" width="80" height="80" clipPath="url(#extreme-level)" />
+          <path className="extreme-blood extreme-wave" d="M-42 -40q10 -6 21 0t21 0t21 0t21 0" />
         </g>
-        <path className="extreme-eye" d="M-29 0Q-12 -19 0 -19T29 0Q12 19 0 19T-29 0Z" />
-        <path className="extreme-pupil" d="M0 -15Q8 0 0 15Q-8 0 0 -15Z" />
-        <circle r="41" className="extreme-ring-track" />
-        <circle r="41" className="extreme-ring" pathLength="1" transform="rotate(-90)" />
-        {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => <path key={angle} className="extreme-stud" transform={`rotate(${angle}) translate(0 -46)`} d="M0 -6L4 0L0 4L-4 0Z" />)}
+        <image href={art('ring')} x="-58" y="-58" width="116" height="116" />
+        <circle r="37" className="extreme-ring" pathLength="1" transform="rotate(-90)" />
       </svg>
       <span className="extreme-label">
         <b>{state === 'charging' ? strings.extremeMeter : strings.extreme}</b>
@@ -77,7 +68,7 @@ const EDGE_BOLTS = [
   'M12 0L18 5L22 2L31 6L36 1', 'M62 0L69 6L73 2L84 5L90 0', 'M8 100L15 95L19 98L28 94', 'M70 100L77 94L82 97L93 95',
 ];
 
-/** Chữ "Tử" kiểu thư pháp đập xuống giữa màn, mỗi lần bật một lần: nét mực đỏ viền đen, sau lưng là chữ 死 mờ. */
+/** Chữ "Tử" kiểu thư pháp đập xuống giữa màn, mỗi lần bật một lần: ảnh vẽ mực đỏ có vết sét, sau lưng là chữ 死 mờ. */
 function DeathWord({ bus }: Pick<ExtremeProps, 'bus'>) {
   // Lớp phủ gỡ ra khi hết Cực Cảnh, nên lần bật sau chữ lại hiện từ đầu.
   const [isShown, setShown] = useState(false);
@@ -85,17 +76,8 @@ function DeathWord({ bus }: Pick<ExtremeProps, 'bus'>) {
   if (!isShown) return null;
   return (
     <svg className="death-word" viewBox="-150 -110 300 220">
-      <defs>
-        <filter id="death-brush" x="-20%" y="-20%" width="140%" height="140%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.045 0.09" numOctaves="3" seed="7" />
-          <feDisplacementMap in="SourceGraphic" scale="11" />
-        </filter>
-      </defs>
       <text className="death-word-seal" y="8">死</text>
-      <g filter="url(#death-brush)">
-        <path className="death-word-slash" d="M-138 58Q-20 8 140 -62Q30 14 -132 70Z" />
-        <text className="death-word-ink" y="4">Tử</text>
-      </g>
+      <image href={art('death')} x="-135" y="-100" width="270" height="200" />
     </svg>
   );
 }
