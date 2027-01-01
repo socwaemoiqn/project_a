@@ -2123,12 +2123,41 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Ba dòng kích hoạt của một món ở +4, +8, +10.',
     related: ['src/data/enhance.ts'],
   },
+  'src/data/alchemy.ts': {
+    summary: 'Linh dược, đan, đan phương, tỉ lệ rơi, giá và tác dụng đan trong trận.',
+    tweaks: ['Tác dụng, nguyên liệu, phí, giá phương: PILLS. Tỉ lệ thành, đồ rơi, giá bán: ALCHEMY.'],
+    related: ['src/engine/systems/Alchemy.ts', 'src/engine/systems/ElixirSystem.ts'],
+  },
+  'src/engine/systems/Alchemy.ts': {
+    summary: 'Luật luyện đan, mang theo, mua phương, bán dược, bốc và cất đồ rơi, đều là hàm thuần trả về giao dịch.',
+    related: ['src/data/alchemy.ts', 'src/engine/sandbox/RunFlow.ts'],
+  },
+  'src/engine/systems/ElixirSystem.ts': {
+    summary: 'Ba ô đan trong trận: uống, buff có giờ, gỡ khi hết giờ hoặc hết trận.',
+    related: ['src/data/alchemy.ts', 'src/components/ElixirSlots.tsx'],
+  },
+  'src/components/AlchemyForge.tsx': {
+    summary: 'Trang Luyện đan của màn Chế tạo.',
+    related: ['src/components/CraftDialog.tsx'],
+  },
+  'src/components/AlchemyIcons.tsx': {
+    summary: 'Hình tạm của linh dược và đan vẽ bằng SVG.',
+    related: ['src/data/alchemy.ts'],
+  },
+  'src/components/ShopAlchemy.tsx': {
+    summary: 'Trang đan phương và thu mua linh dược của Thương Các.',
+    related: ['src/components/ShopDialog.tsx'],
+  },
+  'src/components/ElixirSlots.tsx': {
+    summary: 'Ba ô đan trên thanh đáy trong trận, phím 1 tới 3.',
+    related: ['src/components/BattleBar.tsx', 'src/engine/systems/ElixirSystem.ts'],
+  },
   'src/components/CrystalForge.tsx': {
     summary: 'Ghép và tách Huyền Tinh, dùng ở Túi đồ và màn Chế tạo.',
     related: ['src/engine/systems/Enhance.ts'],
   },
   'src/components/CraftDialog.tsx': {
-    summary: 'Màn Chế tạo (phím H): cường hóa, chuyển, tách, ghép Huyền Tinh; luyện đan và pháp bảo còn khoá.',
+    summary: 'Màn Chế tạo (phím H): cường hóa, chuyển, tách, ghép Huyền Tinh; luyện đan; pháp bảo còn khoá.',
     related: ['src/components/VillageHUD.tsx', 'src/engine/systems/Enhance.ts'],
   },
   'src/components/CrystalIcon.tsx': {

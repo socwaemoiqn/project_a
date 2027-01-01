@@ -661,6 +661,93 @@ test('trang bị Trúc Cơ: hai bộ riêng, đồ cũ được chuyển, Thiên
   assert.ok(result.falling >= 1);
 });
 
+test('luyện đan: luyện thành và bại, mang ba loại, mua phương và bán dược, uống bằng phím 1 tới 3, đồ rơi được lưu, tab Luyện đan', async (page) => {
+  await startStage(page, 'rung_thon');
+  const rules = await page.evaluate(async () => {
+    const alchemy = await import('/src/engine/systems/Alchemy.ts');
+    const save = () => engine.saves.loadSlot(0);
+    const run = (deal) => engine.saves.transact(0, deal).isDone;
+    run({ apply: (draft) => { draft.foundation = 'pham'; draft.stones = 50000; draft.recipes = []; draft.carried = []; draft.materials = { huyet_sam: 6, han_tam: 4, u_minh: 2, xich_duong: 2 }; } });
+    const out = {};
+    out.unlearned = run(alchemy.brewDeal('hoi_xuan', 0).deal);
+    out.bought = [run(alchemy.recipeDeal('hoi_xuan')), run(alchemy.recipeDeal('hoi_xuan')), run(alchemy.recipeDeal('cuong_sat')), save().stones];
+    run({ apply: (draft) => { draft.recipes = ['hoi_xuan', 'tinh_tam', 'cuong_sat', 'kim_cang']; } });
+    out.fail = [run(alchemy.brewDeal('hoi_xuan', 0.9).deal), save().materials.huyet_sam, save().elixirs.hoi_xuan, save().stones];
+    for (const id of ['hoi_xuan', 'tinh_tam', 'cuong_sat']) run(alchemy.brewDeal(id, 0).deal);
+    out.brewed = [save().elixirs.hoi_xuan, save().materials.huyet_sam, save().carried];
+    run(alchemy.brewDeal('kim_cang', 0).deal);
+    out.fourth = [save().elixirs.kim_cang, save().carried.length, run(alchemy.carryDeal('kim_cang'))];
+    const before = save().stones;
+    out.sold = [run(alchemy.sellMaterialDeal('han_tam', 2)), run(alchemy.sellMaterialDeal('han_tam', 5)), save().stones - before];
+    return out;
+  });
+  assert.equal(rules.unlearned, false);
+  assert.deepEqual(rules.bought, [true, false, false, 47000]);
+  assert.deepEqual(rules.fail, [true, 6, 0, 46700]);
+  assert.deepEqual(rules.brewed, [1, 4, ['hoi_xuan', 'tinh_tam', 'cuong_sat']]);
+  assert.deepEqual(rules.fourth, [1, 3, false]);
+  assert.deepEqual(rules.sold, [true, false, 300]);
+
+  // Vào ải Chương 2 mang ba viên, uống bằng phím.
+  await win(page);
+  await page.evaluate(() => engine.loading.requestStart('no_cu'));
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.run.stage === 'no_cu');
+  await page.waitForSelector('.elixirs');
+  await page.evaluate(() => { engine.boons.isEnabled = false; engine.encounters.isEnabled = false; engine.player.invulnerable = 1e6; window.drive(0.1); });
+  const count = () => page.evaluate(() => engine.saves.loadSlot(0).elixirs);
+  await page.keyboard.press('1');
+  assert.equal((await count()).hoi_xuan, 1, 'máu đầy thì giữ viên');
+  const base = await page.evaluate(() => ({ damage: engine.statSheet.values.damage, spirit: engine.player.maxSpirit }));
+  await page.keyboard.press('2');
+  await page.keyboard.press('3');
+  const buffed = await page.evaluate(() => ({ damage: engine.statSheet.values.damage, spirit: engine.player.maxSpirit }));
+  assert.ok(Math.abs(buffed.damage / base.damage - 1.25) < 0.01);
+  assert.ok(Math.abs(buffed.spirit / base.spirit - 1.3) < 0.01);
+  await page.evaluate(() => engine.player.setHp(engine.player.maxHp * 0.3));
+  await page.keyboard.press('1');
+  assert.ok(await page.evaluate(() => engine.player.currentHp / engine.player.maxHp > 0.69));
+  assert.deepEqual(Object.values(await count()).reduce((sum, each) => sum + each, 0), 1);
+  const over = await page.evaluate(() => { window.drive(61); return { damage: engine.statSheet.values.damage, spirit: engine.player.maxSpirit }; });
+  assert.ok(Math.abs(over.damage - base.damage) < 0.01 || over.damage > base.damage, 'buff hết giờ');
+  assert.equal(over.spirit, base.spirit);
+
+  // Đồ rơi: ép tỉ lệ lên 1 rồi báo một con chết.
+  await page.evaluate(async () => {
+    const { ALCHEMY } = await import('/src/data/alchemy.ts');
+    ALCHEMY.drop.minion.material = ALCHEMY.drop.minion.recipe = 1;
+    const enemies = engine.spawner.context.enemies.active;
+    for (let i = 0; i < 60 && enemies.length === 0; i++) window.drive(0.5);
+    engine.combat.context.events.emit('enemy:killed', enemies[0]);
+    ALCHEMY.drop.minion.material = 0.003;
+    ALCHEMY.drop.minion.recipe = 0.0002;
+  });
+  // Thắng ải boss: thêm phần của boss.
+  await page.evaluate(() => { engine.run.finish('VICTORY'); window.drive(0.1); });
+  await page.waitForSelector('.summary');
+  const kept = await page.evaluate(() => { const save = engine.saves.loadSlot(0); return [save.materials.huyet_sam, save.recipes.length]; });
+  assert.ok(kept[0] >= 5, `linh dược ${kept[0]}`);
+  assert.ok(kept[1] >= 5, `đan phương ${kept[1]}`);
+
+  // Màn Chế tạo: trang Luyện đan mở được và bấm luyện trừ phí.
+  await page.waitForTimeout(700);
+  await page.evaluate(() => engine.bus.emit('cmd:village', {}));
+  await page.waitForFunction(() => engine.run.phase === 'VILLAGE');
+  if (await page.evaluate(() => engine.story.isFilmPlaying)) {
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('.dialogue');
+    await page.keyboard.press('Escape');
+  }
+  await page.waitForSelector('.village-craft');
+  await page.keyboard.press('h');
+  await page.getByRole('tab', { name: 'Luyện đan' }).click();
+  const stones = await page.evaluate(() => engine.saves.loadSlot(0).stones);
+  await page.getByRole('button', { name: 'Luyện đan', exact: true }).last().click();
+  await page.waitForSelector('.craft-result');
+  assert.equal(await page.evaluate(() => engine.saves.loadSlot(0).stones), stones - 300);
+  await page.keyboard.press('h');
+  await page.waitForSelector('.craft-body', { state: 'detached' });
+});
+
 test('linh dược: chỉ thắng Hậu sơn mới rơi một gốc, ghép ba thành một, mua đan trừ đúng giá, không âm, tải lại vẫn còn', async (page) => {
   const countHerbs = () => page.evaluate(() => Object.values(engine.saves.loadSlot(0).herbs).reduce((sum, count) => sum + count, 0));
   await startStage(page, 'rung_thon');

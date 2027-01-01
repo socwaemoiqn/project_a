@@ -4,6 +4,15 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.211.0 - 2027-01-01 13:25 - Luyện đan
+
+- [Tính năng] Luyện đan ở màn Chế tạo: bốn linh dược, sáu đan phương Phàm phẩm, 80% thành công, thất bại chỉ mất Linh Thạch.
+- [Tính năng] Mang tối đa ba loại đan vào trận, uống bằng phím 1, 2, 3, mỗi loại một viên.
+- [Tính năng] Quái, tinh anh và boss Chương 2 rơi linh dược và đan phương.
+- [Giao diện] Thương Các thêm trang Đan phương và Thu mua linh dược.
+- [Save] Ô lưu thêm linh dược, đan phương, đan và đan mang theo.
+- [Công cụ dev] Trainer thêm mục Luyện đan; Phòng thử thêm tình huống dan-duoc.
+
 ## 0.210.0 - 2027-01-01 13:05 - Chương 1 rơi Huyền Tinh Ngưng Khí
 
 - [Tính năng] Các ải Chương 1 rơi Huyền Tinh Ngưng Khí, dùng để cường hóa đồ Ngưng Khí.

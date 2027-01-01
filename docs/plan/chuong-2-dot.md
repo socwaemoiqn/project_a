@@ -23,5 +23,5 @@ Người dùng duyệt ngày 2026-12-30. Người dùng chơi thử từng đợ
 ## Đợt sau
 
 - [x] Đợt 2 (0.203.0): Huyền Tinh mười cấp theo bậc cảnh giới và cường hóa đồ tới +10, có tỉ lệ, thất bại hoàn 70% và cộng 5%; chuyển cấp, tách Huyền Tinh, màn Chế tạo phím H. Mỗi cấp +4/6/10%. Số liệu ở `src/data/enhance.ts`, chưa đo bằng máy cân bằng.
-- [ ] Đợt 3: bốn linh dược mới (Huyết Sâm, Hàn Tâm Thảo, U Minh Hoa, Xích Dương Quả) và luyện đan. Chân Nguyên Đan cần mỗi loại 3 gốc, luyện ở chỗ Tư Đồ Nam trong thôn.
+- [x] Đợt 3 (0.211.0): bốn linh dược (Huyết Sâm, Hàn Tâm Thảo, U Minh Hoa, Xích Dương Quả) và sáu đan phương Phàm phẩm, luyện ở trang Luyện đan của màn Chế tạo (80% thành, thất bại chỉ mất Linh Thạch). Đan phương và linh dược rơi ở Chương 2, Thương Các bán ba đan phương và thu mua linh dược. Mang tối đa 3 loại đan vào trận, phím 1 tới 3. Chân Nguyên Đan cần mỗi loại 3 gốc. Số ở `src/data/alchemy.ts`, chưa đo bằng máy cân bằng. Hình đang là hình tạm, lời nhắc vẽ ở `.prompt/create-alchemy-art.md`.
 - [ ] Đợt 4: đột phá Kết Đan bằng Chân Nguyên Đan (né thiên lôi, bốn phẩm).

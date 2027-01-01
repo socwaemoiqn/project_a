@@ -7,6 +7,7 @@
 import { affordBodyNodes, fitBodyNodes } from '../systems/BodyTree';
 import { CHALLENGE_IDS, type ChallengeId, type TallyId } from '../../data/challenges';
 import { emptyGearBag, GEAR_FILTERS, GEAR_SORTS, GEAR_GRADES, GEAR_IDS, GEAR_POINT, GEAR_SLOTS, linePointsOf, slotStats, setOf, slotOf, type GearBag, type GearItem, type GearLine, canWear, type GearSlot } from '../../data/gear';
+import { ALCHEMY, MATERIAL_IDS, PILL_IDS, type Elixirs, type Materials, type PillId } from '../../data/alchemy';
 import { noCrystals, type CrystalBag, ENHANCE_MAX } from '../../data/enhance';
 import { HERB_GRADES, noHerbs, type Herbs } from '../../data/herbs';
 import { DEFAULT_PRESET, PRESET_IDS, type PresetId } from '../../data/characterConfig';
@@ -69,6 +70,11 @@ export interface SaveData {
   foundationPills: number;
   /** Huyền Tinh theo bậc và cấp. Chỉ đổi qua `SaveStore.transact`. */
   crystals: CrystalBag;
+  /** Luyện đan: linh dược đang có, đan phương đã học, đan đã luyện và các loại mang vào trận. Chỉ đổi qua `SaveStore.transact`. */
+  materials: Materials;
+  recipes: readonly PillId[];
+  elixirs: Elixirs;
+  carried: readonly PillId[];
   /** Trang bị. Đồ và Linh Thạch chỉ đổi qua `SaveStore.transact`. */
   gear: GearBag;
   /** Số bậc tu luyện đã lên trong cảnh giới Ngưng Khí, 0 là tầng 1 Sơ kì. */
@@ -352,6 +358,12 @@ function readGear(value: unknown): GearBag {
   return { items, equipped, overflow, nextUid, pity: readCount(value.pity) };
 }
 
+/** Số lượng theo mã, ô lưu cũ chưa có thì là 0. */
+function readCounts<T extends string>(value: unknown, ids: readonly T[]): Record<T, number> {
+  const data = (isFields(value) ? value : {}) as Fields;
+  return Object.fromEntries(ids.map((id) => [id, readCount(data[id])])) as Record<T, number>;
+}
+
 function readTally(value: unknown): Record<TallyId, number> {
   const data = (typeof value === 'object' && value !== null ? value : {}) as Fields;
   return { kills: readCount(data.kills), wins: readCount(data.wins), fuses: readCount(data.fuses) };
@@ -384,6 +396,10 @@ function readSave(data: Fields): SaveData {
     herbs: readHerbs(data.herbs),
     foundationPills: readCount(data.foundationPills),
     crystals: readCrystals(data.crystals),
+    materials: readCounts(data.materials, MATERIAL_IDS),
+    recipes: readIds(data.recipes, PILL_IDS),
+    elixirs: readCounts(data.elixirs, PILL_IDS),
+    carried: readIds(data.carried, PILL_IDS).slice(0, ALCHEMY.carry),
     gear: readGear(data.gear),
     bodyNodes: fitBodyNodes(readIds(data.bodyNodes, BODY_NODE_IDS)),
     tally: readTally(data.tally),

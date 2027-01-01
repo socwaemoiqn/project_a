@@ -1,10 +1,11 @@
 /**
  * @file Màn Chế tạo ở thôn và Phường thị (phím H), kín màn hình: Cường hoá, Chuyển cường hoá, Tách Huyền Tinh, Ghép Huyền Tinh;
- * Luyện đan và Luyện pháp bảo còn khoá. `VillageHUD` mở (cả từ nút Cường hoá ở Túi đồ), khung ở `GoodsScreen`.
+ * Luyện đan (`AlchemyForge`); Luyện pháp bảo còn khoá. `VillageHUD` mở (cả từ nút Cường hoá ở Túi đồ), khung ở `GoodsScreen`.
  * Gửi `cmd:gear-enhance`, `cmd:gear-transfer`, `cmd:gear-extract`, `cmd:crystal-fuse`; luật ở src/engine/systems/Enhance.ts.
  */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { activationsOf, CRYSTAL_LEVELS, CRYSTAL_REALMS, ENHANCE, ENHANCE_MAX, crystalPoints, enhanceScale, noCrystals, shareFor } from '../data/enhance';
+import { PILL_IDS, type PillId } from '../data/alchemy';
 import { CRYSTAL_COLORS } from '../data/crystalColors';
 import { emptyGearBag, GEAR_SLOTS, lineValue, slotOf, type GearBag, type GearItem, type GearSlot } from '../data/gear';
 import type { Strings } from '../data/locale';
@@ -12,6 +13,7 @@ import type { EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
 import { extractFee, extractYield, fillBet, quoteEnhance, transferFee, transferLevel } from '../engine/systems/Enhance';
 import { equippedItems } from '../engine/systems/Gear';
+import { AlchemyActions, AlchemyDetail, AlchemyShelf } from './AlchemyForge';
 import { CrystalActions, CrystalInfo, CrystalRacks } from './CrystalForge';
 import { CrystalIcon } from './CrystalIcon';
 import { formatNumber } from './formatNumber';
@@ -61,6 +63,7 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
     const timer = window.setTimeout(() => setMoved(undefined), 1600);
     return () => window.clearTimeout(timer);
   }, [moved]);
+  const [pill, setPill] = useState<PillId>(PILL_IDS[0]);
   const [crystal, setCrystal] = useState({ realm: 2, level: 1 });
   const [slotFilter, setSlotFilter] = useState<GearSlot | 'all'>('all');
   /** Lọc theo bậc, chỉ cho khối Trong túi; 0 là tất cả. */
@@ -241,8 +244,11 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
 
   let detail = null;
   let action = null;
-  if (tab === 'alchemy' || tab === 'relic') {
+  if (tab === 'relic') {
     detail = <p>{text.soon}</p>;
+  } else if (tab === 'alchemy') {
+    detail = <AlchemyDetail bus={bus} strings={strings} save={save} picked={pill} />;
+    action = <AlchemyActions bus={bus} strings={strings} save={save} picked={pill} />;
   } else if (tab === 'transfer' && moved) {
     detail = transferView(moved.from, moved.to, moved.level, true);
     // Giữ một nút ở đáy trong lúc hiệu ứng chạy, để focus không rơi ra ngoài bảng.
@@ -386,7 +392,7 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
 
   return (
     <GoodsScreen title={text.title} strings={strings} stones={stones} onClose={onClose} hint="H / Esc" closeKey="KeyH" detail={detail} action={action}>
-      <Tabs tabs={TABS.map((id) => ({ id, label: id === 'alchemy' || id === 'relic' ? `🔒 ${text.tabs[id]}` : text.tabs[id] }))} active={tab} label={text.title} panelId="craft-body" onChange={changeTab} />
+      <Tabs tabs={TABS.map((id) => ({ id, label: id === 'relic' ? `🔒 ${text.tabs[id]}` : text.tabs[id] }))} active={tab} label={text.title} panelId="craft-body" onChange={changeTab} />
       <div id="craft-body" role="tabpanel" className="craft-body" data-tab={tab}>
         {tab === 'enhance' && (
           <div className="craft-columns">
@@ -460,7 +466,8 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
             <p className="goods-note">{text.realmRule}</p>
           </>
         )}
-        {(tab === 'alchemy' || tab === 'relic') && <p className="goods-note">🔒 {text.soon}</p>}
+        {tab === 'alchemy' && <AlchemyShelf strings={strings} save={save} picked={pill} onPick={setPill} />}
+        {tab === 'relic' && <p className="goods-note">🔒 {text.soon}</p>}
       </div>
     </GoodsScreen>
   );
