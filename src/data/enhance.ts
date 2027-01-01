@@ -3,6 +3,8 @@
  * phần chỉ số mỗi cấp cộng thêm, và số Huyền Tinh rơi trong trận. Luật ở src/engine/systems/Enhance.ts; chữ ở `craft` trong locale.ts.
  * File này không import giá trị nào để script kiểm tra đọc thẳng được.
  */
+import type { GearSlot } from './gear';
+import type { StatId } from './stats';
 
 /** Số cấp Huyền Tinh, và cấp cường hoá cao nhất. */
 export const CRYSTAL_LEVELS = 10;
@@ -49,6 +51,25 @@ export const totalNeed = (level: number, realm: number): number =>
   Array.from({ length: level }, (_, index) => needOf(index + 1, realm)).reduce((total, points) => total + points, 0);
 
 /** Thương Các bán một ít Huyền Tinh Trúc Cơ cấp thấp, chỉ khi đã Trúc Cơ; giá đắt để đồ rơi vẫn là nguồn chính. */
+/**
+ * Dòng kích hoạt: mỗi ô có ba dòng cố định mở ở `ACTIVATION_LEVELS`. Kiếm, ngọc bội thiên công; đạo quan, đạo bào thiên thủ;
+ * hộ uyển, đạo hài tiện ích. Cộng ngoài trần của trang bị. Số ghi cho đồ Trúc Cơ, bậc khác nhân `ACTIVATION_REALM`; hồi chiêu ghi số dương.
+ */
+export const ACTIVATION_LEVELS = [4, 8, 10] as const;
+export const ACTIVATIONS: Readonly<Record<GearSlot, readonly (readonly [StatId, number])[]>> = {
+  sword: [['damage', 0.06], ['critChance', 0.05], ['finalAmp', 0.05]],
+  pendant: [['accuracy', 0.05], ['critDamage', 0.15], ['cooldown', 0.06]],
+  crown: [['resist', 0.08], ['regen', 0.15], ['maxHp', 0.1]],
+  robe: [['maxHp', 0.08], ['finalReduce', 0.05], ['dodge', 0.05]],
+  bracer: [['spirit', 0.1], ['recovery', 0.15], ['cooldown', 0.05]],
+  boots: [['moveSpeed', 0.06], ['magnet', 0.2], ['moveSpeed', 0.08]],
+};
+export const ACTIVATION_REALM: Readonly<Record<number, number>> = { 1: 2 / 3, 2: 1 };
+
+export const activationsOf = (slot: GearSlot, realm: number, level: number) => ACTIVATIONS[slot].map(([stat, value], index) => ({
+  level: ACTIVATION_LEVELS[index], stat, value: Math.round(value * (ACTIVATION_REALM[realm] ?? 1) * 1000) / 1000, isOn: level >= ACTIVATION_LEVELS[index],
+}));
+
 export const CRYSTAL_SHOP = { level: 1, pricePerPoint: 500 } as const;
 
 export const CRYSTAL_DROP = {

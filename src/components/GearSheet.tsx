@@ -10,7 +10,7 @@ import { combatPower } from '../data/power';
 import { STAT_IDS, type StatId } from '../data/stats';
 import type { EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
-import { equippedItems, gearTotals, setStats, setTiers } from '../engine/systems/Gear';
+import { bonusStats, equippedItems, gearTotals, setTiers } from '../engine/systems/Gear';
 import { formatNumber } from './formatNumber';
 import { GearActions } from './GearBag';
 import { GearDetail } from './GearDetail';
@@ -84,10 +84,11 @@ export function GearSheet({ bus, strings, character, save, values, shown, onShow
   );
 
   const sums = gearTotals(bag);
-  /** `value` là phần cộng thật (đã cắt trần của món, kèm mốc bộ). */
+  /** `value` là phần cộng thật (đã cắt trần của món, kèm mốc bộ và dòng kích hoạt). */
+  const extra = bonusStats(bag);
   const totals = STAT_IDS.map((stat) => {
     const { points = 0, value = 0 } = sums.get(stat) ?? {};
-    const bonus = setStats(tiers).get(stat) ?? 0;
+    const bonus = extra.get(stat) ?? 0;
     return { stat, points, cap: gearCap(stat, equippedItems(bag)), value: Math.min(gearCap(stat, equippedItems(bag)), value) + bonus, isCapped: value >= gearCap(stat, equippedItems(bag)) - 1e-9 };
   }).filter(({ value }) => value > 0);
 

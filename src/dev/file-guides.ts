@@ -2115,6 +2115,14 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Đổi màu từng cấp: CRYSTAL_COLORS.', 'Có ảnh vẽ rồi thì bật HAS_CRYSTAL_ART.'],
     related: ['src/components/CrystalIcon.tsx'],
   },
+  'src/components/GearStars.tsx': {
+    summary: 'Mười sao cường hóa dưới tên trang bị, màu theo mốc.',
+    related: ['src/components/GearDetail.tsx'],
+  },
+  'src/components/GearActivations.tsx': {
+    summary: 'Ba dòng kích hoạt của một món ở +4, +8, +10.',
+    related: ['src/data/enhance.ts'],
+  },
   'src/components/CraftDialog.tsx': {
     summary: 'Màn Chế tạo (phím H): cường hóa, chuyển, tách, ghép Huyền Tinh; luyện đan và pháp bảo còn khoá.',
     related: ['src/components/VillageHUD.tsx', 'src/engine/systems/Enhance.ts'],

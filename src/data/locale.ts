@@ -126,7 +126,7 @@ export interface Strings {
     noneEnhanced: string; pickTarget: string; noTarget: string; transfer: string; transferNote: string;
     extract: string; extractGet: string; extractNote: string; extractAsk: string; yes: string; no: string;
     fuse: string; fuseAll: string; fuseNote: string; locked: string; shopText: string; buyTen: string; fee: string;
-    worn: string; stored: string; wornMark: string; noneHere: string; overAsk: string; overYes: string; maxedStats: string;
+    worn: string; stored: string; wornMark: string; noneHere: string; overAsk: string; overYes: string; maxedStats: string; activations: string;
   };
   /** Trang bị: tên ô, phẩm, bộ, tên riêng của từng món và chữ của Túi đồ. */
   gear: {
@@ -786,7 +786,7 @@ const vi: Strings = {
     rate: 'Thành công', points: '{points} / {need} điểm', bonus: 'cộng {value}% do thất bại', rule: 'Thất bại giữ nguyên cấp, hoàn 70% Linh Thạch và Huyền Tinh, lần sau thêm 5%.', needMore: 'Cần ít nhất {value}%', enhance: 'Cường hóa', success: 'Thành công!', fail: 'Thất bại. Đã hoàn lại 70%.', maxed: 'Đã đạt cấp cao nhất +{level}.',
     noneEnhanced: 'Chưa có món nào được cường hóa.', pickTarget: 'Chuyển sang món', noTarget: 'Không có món nhận: cần cùng ô, đang +0 và không thấp bậc hơn.', transfer: 'Chuyển cường hóa', transferNote: 'Cùng bậc giữ nguyên cấp, lên một bậc còn một nửa. Không thất bại, không mất Huyền Tinh.',
     extract: 'Tách Huyền Tinh', extractGet: 'Nhận lại', extractNote: 'Hoàn 70% Huyền Tinh đã tiêu cho món này, cùng bậc với món. Món về +0.', extractAsk: 'Tách {name}? Tốn {fee} Linh Thạch, món về +0.', yes: 'Tách', no: 'Thôi',
-    fuse: 'Ghép {count} thành 1', fuseAll: 'Ghép hết', fuseNote: 'Ghép viên cùng cấp, cùng bậc thành một viên cấp kế. Không tốn phí.', locked: 'Tách Huyền Tinh trước khi bán hoặc ghép.', shopText: 'Huyền Tinh Trúc Cơ cấp thấp, dùng để cường hóa hoặc ghép lên cấp. Chỉ bán cho người đã Trúc Cơ.', buyTen: 'Mua 10 viên', worn: 'Đang mặc', stored: 'Trong túi', wornMark: 'Mặc', noneHere: 'Không có món nào.', overAsk: 'Dư {points} điểm so với 100%, phần dư sẽ mất. Vẫn cường hóa?', overYes: 'Vẫn cường hóa', maxedStats: 'Chỉ số: gốc ở +0 và hiện tại', fee: 'Phí {fee} Linh Thạch',
+    fuse: 'Ghép {count} thành 1', fuseAll: 'Ghép hết', fuseNote: 'Ghép viên cùng cấp, cùng bậc thành một viên cấp kế. Không tốn phí.', locked: 'Tách Huyền Tinh trước khi bán hoặc ghép.', shopText: 'Huyền Tinh Trúc Cơ cấp thấp, dùng để cường hóa hoặc ghép lên cấp. Chỉ bán cho người đã Trúc Cơ.', buyTen: 'Mua 10 viên', worn: 'Đang mặc', stored: 'Trong túi', wornMark: 'Mặc', noneHere: 'Không có món nào.', overAsk: 'Dư {points} điểm so với 100%, phần dư sẽ mất. Vẫn cường hóa?', overYes: 'Vẫn cường hóa', maxedStats: 'Chỉ số: gốc ở +0 và hiện tại', activations: 'Dòng kích hoạt', fee: 'Phí {fee} Linh Thạch',
   },
   gear: {
     origin: 'Trang bị',
@@ -1606,7 +1606,7 @@ const en: Strings = {
     rate: 'Success', points: '{points} / {need} points', bonus: '+{value}% from failures', rule: 'Failure keeps the level, refunds 70% of stones and crystals, and adds 5% next time.', needMore: 'Needs at least {value}%', enhance: 'Enhance', success: 'Success!', fail: 'Failed. 70% refunded.', maxed: 'Already at the top level, +{level}.',
     noneEnhanced: 'No enhanced gear yet.', pickTarget: 'Move to', noTarget: 'No valid target: same slot, at +0, not a lower realm.', transfer: 'Transfer', transferNote: 'Same realm keeps the level, one realm up halves it. Never fails, loses no crystals.',
     extract: 'Extract crystals', extractGet: 'You get back', extractNote: 'Returns 70% of the crystals spent on this item, in its realm. The item goes back to +0.', extractAsk: 'Extract {name}? Costs {fee} Spirit Stones, the item goes back to +0.', yes: 'Extract', no: 'Cancel',
-    fuse: 'Fuse {count} into 1', fuseAll: 'Fuse all', fuseNote: 'Fuses crystals of the same level and realm into the next level. Free.', locked: 'Extract the crystals before selling or fusing.', shopText: 'Low-level Foundation crystals for enhancing or fusing. Sold only after Foundation.', buyTen: 'Buy 10', worn: 'Equipped', stored: 'In bag', wornMark: 'On', noneHere: 'Nothing here.', overAsk: '{points} points over 100% will be lost. Enhance anyway?', overYes: 'Enhance anyway', maxedStats: 'Stats: base at +0 and current', fee: 'Fee: {fee} Spirit Stones',
+    fuse: 'Fuse {count} into 1', fuseAll: 'Fuse all', fuseNote: 'Fuses crystals of the same level and realm into the next level. Free.', locked: 'Extract the crystals before selling or fusing.', shopText: 'Low-level Foundation crystals for enhancing or fusing. Sold only after Foundation.', buyTen: 'Buy 10', worn: 'Equipped', stored: 'In bag', wornMark: 'On', noneHere: 'Nothing here.', overAsk: '{points} points over 100% will be lost. Enhance anyway?', overYes: 'Enhance anyway', maxedStats: 'Stats: base at +0 and current', activations: 'Awakened lines', fee: 'Fee: {fee} Spirit Stones',
   },
   gear: {
     origin: 'Equipment',

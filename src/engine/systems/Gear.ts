@@ -6,7 +6,7 @@ import {
   canWear, GEAR_AUTO_GRADES, GEAR_BAG_SIZE, GEAR_DROP, GEAR_FUSE, GEAR_REALM, gearCap, linePointsOf, slotStats, SET_REALM, GEAR_SETS, GEAR_GRADES, GEAR_IDS, GEAR_PRICE, GEAR_SLOTS, SET_BONUS, lineValue, setOf, slotOf,
   type GearBag, type GearGrade, type GearId, type GearItem, type GearLine, type GearSetId, type GearSlot, type SetTiers,
 } from '../../data/gear';
-import { enhanceScale } from '../../data/enhance';
+import { activationsOf, enhanceScale } from '../../data/enhance';
 import type { ActiveModifier, StatId } from '../../data/stats';
 import type { StageTier } from '../../data/tiers';
 import type { Deal } from '../core/deal';
@@ -104,11 +104,22 @@ export function gearTotals(bag: GearBag): Map<StatId, { points: number; value: n
   return totals;
 }
 
-/** Chỉ số của đồ đang mặc (tối đa `GEAR_CAPS`) và của mốc bộ, thành nguồn `gear` của `StatSheet`. Mỗi chỉ số gộp một dòng, để bảng nguồn chỉ ghi "Trang bị" một lần. */
+/** Phần cộng ngoài trần của món: mốc bộ và dòng kích hoạt của các món đang mặc. */
+export function bonusStats(bag: GearBag): Map<StatId, number> {
+  const stats = setStats(setTiers(bag));
+  for (const item of equippedItems(bag)) {
+    for (const { stat, value, isOn } of activationsOf(slotOf(item.id), item.realm, item.level)) {
+      if (isOn) stats.set(stat, (stats.get(stat) ?? 0) + value);
+    }
+  }
+  return stats;
+}
+
+/** Chỉ số của đồ đang mặc (tối đa `GEAR_CAPS`) và phần cộng ngoài trần (`bonusStats`), thành nguồn `gear` của `StatSheet`. Mỗi chỉ số gộp một dòng, để bảng nguồn chỉ ghi "Trang bị" một lần. */
 export function gearModifiers(bag: GearBag): ActiveModifier[] {
   const totals = new Map<StatId, number>();
   for (const [stat, { value }] of gearTotals(bag)) totals.set(stat, Math.min(gearCap(stat, equippedItems(bag)), value));
-  for (const [stat, add] of setStats(setTiers(bag))) totals.set(stat, (totals.get(stat) ?? 0) + add);
+  for (const [stat, add] of bonusStats(bag)) totals.set(stat, (totals.get(stat) ?? 0) + add);
   return [...totals].map(([stat, value]) => ({ stat, add: stat === 'cooldown' ? -value : value, from: 'gear' as const }));
 }
 

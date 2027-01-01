@@ -10616,7 +10616,7 @@ li.battle-slot:not([data-skill]) {
   .craft-list:not([data-worn]) .craft-items { height: 94px; }
   .craft-body { gap: 6px; }
   .craft-body .crystal { width: 40px; height: 40px; }
-  .craft-furnace { height: 72px; }
+  .craft-body .craft-furnace { height: 73px; padding-block: 3px; }
   .craft-body .craft-rack button { padding: 2px 0 0; }
 }
 .craft-none { grid-column: 1 / -1; align-self: center; margin: 0; color: var(--muted); }
@@ -10635,15 +10635,45 @@ li.battle-slot:not([data-skill]) {
 .craft-rack [data-empty] { opacity: 0.4; }
 .craft-rack b, .craft-furnace b { font-size: 13px; }
 .craft-furnace {
-  height: 80px; overflow-y: auto;
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 76px; padding: 8px 12px; border: 1px solid var(--gilt-soft); border-radius: 12px;
+  height: 98px; overflow-y: auto;
+  display: flex; flex-wrap: wrap; align-items: center; align-content: safe center; gap: 6px; padding: 8px 12px; border: 1px solid var(--gilt-soft); border-radius: 12px;
   background: radial-gradient(120% 140% at 50% 100%, rgb(150 58 20 / 0.55), rgb(8 28 29 / 0.92) 62%);
 }
 .craft-furnace button:not(.craft-clear) { min-width: 58px; }
 .craft-furnace p { margin: 0; color: var(--muted); }
 .craft-clear { margin-left: auto; padding: 6px 12px; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 8px; cursor: var(--cursor-pointer); }
 
+/* Sao cường hoá: màu theo mốc, vệt sáng chạy ngang hàng sao và từng sao sáng nhấp nháy lệch nhịp. */
+.gear-stars { position: relative; display: flex; justify-content: center; gap: 2px; width: max-content; max-width: 100%; margin: 0 auto; overflow: hidden; font-size: 19px; line-height: 1.2; --star-color: #8a8f98; }
+.gear-stars[data-tier='1'] { --star-color: #e8f0f6; }
+.gear-stars[data-tier='2'] { --star-color: #57b8ff; }
+.gear-stars[data-tier='3'] { --star-color: #c37bff; }
+.gear-stars[data-tier='4'] { --star-color: #ffd54a; }
+.gear-stars i { color: rgb(255 255 255 / 0.14); font-style: normal; }
+.gear-stars i[data-lit] { color: var(--star-color); text-shadow: 0 0 5px var(--star-color), 0 0 2px #fff; animation: star-twinkle 2.4s ease-in-out infinite; animation-delay: calc(var(--star) * 0.17s); }
+.gear-stars[data-tier='4'] i[data-lit] { text-shadow: 0 0 6px var(--star-color), 0 0 14px #ff9d2e, 0 0 2px #fff; }
+.gear-stars:not([data-tier='0'])::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 28%; pointer-events: none; background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.75), transparent); mix-blend-mode: overlay; animation: star-sweep 2.8s ease-in-out infinite; }
+@keyframes star-twinkle { 0%, 70%, 100% { opacity: 0.82; transform: scale(1); } 82% { opacity: 1; transform: scale(1.28); } }
+@keyframes star-sweep { 0% { transform: translateX(-120%); } 55%, 100% { transform: translateX(480%); } }
+@media (prefers-reduced-motion: reduce) { .gear-stars i[data-lit], .gear-stars::after { animation: none; } .gear-stars::after { display: none; } }
+
+.gear-activations { display: grid; gap: 3px; margin: 2px 0 0; padding: 0; list-style: none; }
+.gear-activations li { display: grid; grid-template-columns: 54px 1fr auto; align-items: center; gap: 8px; padding: 3px 8px; background: rgb(6 18 20 / 60%); border: 1px solid transparent; border-radius: 4px; opacity: 0.55; }
+.gear-activations li b { font-size: 12px; color: var(--muted); }
+.gear-activations li[data-on] { opacity: 1; border-color: var(--gilt-soft); }
+.gear-activations li[data-on] b, .gear-activations li[data-on] > span:last-child { color: var(--accent); font-weight: 800; }
+.gear-activations li[data-next] { opacity: 1; border: 1px dashed var(--jade); }
+
 .craft-level b { color: var(--accent); font-size: 20px; }
+/* Khung bên phải màn Chế tạo: tiêu đề nhóm nhỏ; màn thấp thì bỏ hình lớn (món đã chọn đang sáng ở lưới) để thấy được dòng kích hoạt. */
+.goods-panel h3.gear-group { margin: 4px 0 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+@media (max-height: 800px) {
+  .craft-hero-box { display: none; }
+  .craft-stats > div { padding: 1px 0; }
+  .goods-panel .gear-activations { gap: 2px; font-size: 14px; }
+  .goods-panel .gear-activations li { padding-block: 1px; }
+  .goods-panel .gear-stars { font-size: 16px; }
+}
 .craft-level b[data-next] { color: var(--jade); }
 .craft-stats { margin: 0; }
 .craft-stats > div { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; padding: 3px 0; border-bottom: 1px solid rgb(255 255 255 / 0.07); }

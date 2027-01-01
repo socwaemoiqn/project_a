@@ -13,7 +13,9 @@ import { extractFee, extractYield, quoteEnhance, transferFee, transferLevel } fr
 import { equippedItems } from '../engine/systems/Gear';
 import { CrystalIcon } from './CrystalIcon';
 import { formatNumber } from './formatNumber';
+import { GearActivations } from './GearActivations';
 import { GearIcon, gearRank } from './GearIcon';
+import { GearStars } from './GearStars';
 import { formatGearValue, GearStat } from './GearStat';
 import { GoodsScreen, GoodsSlot } from './GoodsScreen';
 import { gradeProps } from './gradeProps';
@@ -149,8 +151,9 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
   );
   const hero = (each: GearItem, to?: number) => (
     <div className="goods-graded" {...gradeProps(gearRank(each.grade))}>
-      <div className="goods-hero"><GearIcon id={each.id} grade={each.grade} level={each.level} /></div>
+      <div className="goods-hero craft-hero-box"><GearIcon id={each.id} grade={each.grade} level={each.level} /></div>
       <h2>{strings.gear.names[each.id]}</h2>
+      <GearStars level={each.level} />
       <p className="craft-level"><b>+{each.level}</b>{to !== undefined && <> → <b data-next>+{to}</b></>} · {text.realms[each.realm === 1 ? 1 : 2]}</p>
     </div>
   );
@@ -205,6 +208,7 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
               {fill(text.points, { points: quote.points, need: quote.need })}
               {item.fails > 0 && ` · ${fill(text.bonus, { value: Math.round(item.fails * ENHANCE.failBonus * 100) })}`}
             </p>
+            <GearActivations strings={strings} item={item} next={quote.level} />
             {price(quote.fee)}
             <p className="craft-small">{text.rule}</p>
           </>
@@ -212,6 +216,7 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
           <>
             <p className="craft-small">{text.maxedStats}</p>
             {stats(item, 0, item.level)}
+            <GearActivations strings={strings} item={item} />
             <p>{fill(text.maxed, { level: ENHANCE_MAX })}</p>
           </>
         )}
