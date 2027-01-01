@@ -1022,7 +1022,7 @@ const vi: Strings = {
     normalEffects: 'Độ khó gốc của ải.', effects: 'Máu, sát thương quái ×{power} · tốc chạy +{speed}% · Linh Thạch ×{stones} · tinh anh +{champions} · XP +{xp}% · trần cấp +{levels}', decimal: ',',
     locked: { normal: '', hard: 'Thắng ải ở bậc Thường để mở', perilous: 'Thắng ải ở bậc Khó để mở' },
     recordsNote: 'Kỷ lục và thưởng thắng lần đầu chỉ tính ở bậc Thường.', opened: 'Đã mở bậc {tier} của ải này',
-    wiki: 'Mỗi ải có ba bậc: Thường, Khó (quái máu và sát thương ×1,3, chạy nhanh hơn 5%, Linh Thạch ×1,25, thêm 1 tinh anh, XP +15%, trần cấp +3) và Hiểm (×1,6, chạy nhanh hơn 10%, Linh Thạch ×1,5, thêm 2 tinh anh, XP +30%, trần cấp +5). Thắng Thường thì mở Khó của ải đó, thắng Khó thì mở Hiểm. Riêng các ải 5 phút thì Khó đánh 6 phút (trần cấp 18), Hiểm đánh 7 phút (trần cấp 21). Mỗi bậc có ba sao riêng. Cốt truyện chỉ cần bậc Thường.',
+    wiki: 'Mỗi ải có ba bậc: Thường, Khó (quái máu và sát thương ×1,4, chạy nhanh hơn 5%, Linh Thạch ×1,25, thêm 1 tinh anh, XP +15%, trần cấp +3) và Hiểm (×1,7, chạy nhanh hơn 10%, Linh Thạch ×1,5, thêm 2 tinh anh, XP +30%, trần cấp +5). Thắng Thường thì mở Khó của ải đó, thắng Khó thì mở Hiểm. Riêng các ải 5 phút thì Khó đánh 6 phút (trần cấp 18), Hiểm đánh 7 phút (trần cấp 21). Mỗi bậc có ba sao riêng. Cốt truyện chỉ cần bậc Thường.',
   },
   loot: 'Chiến lợi phẩm', achievements: 'Thành tựu & Mở khóa', stonesHow: 'Dùng để tu luyện và mua đồ ở Thương Các.',
   pearl: {
@@ -1937,7 +1937,7 @@ const en: Strings = {
     normalEffects: 'The stage as designed.', effects: 'Demon HP, damage ×{power} · speed +{speed}% · Spirit Stones ×{stones} · champions +{champions} · XP +{xp}% · level cap +{levels}', decimal: '.',
     locked: { normal: '', hard: 'Win the stage on Normal to open', perilous: 'Win the stage on Hard to open' },
     recordsNote: 'Records and first-win rewards count on Normal only.', opened: '{tier} is now open for this stage',
-    wiki: 'Every stage has three tiers: Normal, Hard (demon HP and damage ×1.3, 5% faster, Spirit Stones ×1.25, 1 extra champion, +15% XP, level cap +3) and Perilous (×1.6, 10% faster, Spirit Stones ×1.5, 2 extra champions, +30% XP, level cap +5). Winning Normal opens Hard for that stage, winning Hard opens Perilous. The 5-minute stages last 6 minutes on Hard (level cap 18) and 7 minutes on Perilous (level cap 21). Each tier has its own three stars. The story only needs Normal.',
+    wiki: 'Every stage has three tiers: Normal, Hard (demon HP and damage ×1.4, 5% faster, Spirit Stones ×1.25, 1 extra champion, +15% XP, level cap +3) and Perilous (×1.7, 10% faster, Spirit Stones ×1.5, 2 extra champions, +30% XP, level cap +5). Winning Normal opens Hard for that stage, winning Hard opens Perilous. The 5-minute stages last 6 minutes on Hard (level cap 18) and 7 minutes on Perilous (level cap 21). Each tier has its own three stars. The story only needs Normal.',
   },
   loot: 'Loot', achievements: 'Achievements & Unlocks', stonesHow: 'Used to cultivate and to buy goods at the shop.',
   pearl: {
