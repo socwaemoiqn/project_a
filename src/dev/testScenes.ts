@@ -171,7 +171,7 @@ export const TEST_SCENES = {
     setup: { ...BASE, stage: 'truy_sat', isStill: false, isEndless: false, isWanted: true, skills: { ngu_kiem: 5, thien_loi: 3 }, groups: [] },
   },
   'bach-phat': {
-    name: 'Bạch phát', hint: 'Vương Lâm tóc bạc ở ải 8: chạy, chém, đỡ và tung chiêu để xem hình.',
+    name: 'Bạch phát', hint: 'Vương Lâm tóc bạc ở ải 8: đánh thường ba nhịp (điểm chỉ, chưởng, đại ấn), đỡ và tung chiêu để xem hình.',
     setup: { ...BASE, stage: 'huyet_cuu', isStill: false, isEndless: false, isWhiteHair: true, skills: { ngu_kiem: 3 }, groups: [{ id: 'gia_tuong', count: 4 }] },
   },
   'dang-hoa': {

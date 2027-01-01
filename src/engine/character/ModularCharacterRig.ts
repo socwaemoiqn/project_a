@@ -227,6 +227,11 @@ export class ModularCharacterRig {
     this.sheet.setFacing(value);
   }
 
+  /** Đang hiện dạng Bạch phát. */
+  get isWhiteLook(): boolean {
+    return this.isWhiteHair && this.preset === WHITE_HAIR.preset;
+  }
+
   /** Bạch phát: đổi sang bảng hình tóc bạc, chỉ skin Phàm Nhân có. */
   setWhiteHair(isWhite: boolean): void {
     if (isWhite === this.isWhiteHair) return;
@@ -431,7 +436,7 @@ export class ModularCharacterRig {
   }
 
   private loadSheet(): void {
-    const isWhite = this.isWhiteHair && this.preset === WHITE_HAIR.preset;
+    const isWhite = this.isWhiteLook;
     this.sheet.setSheet(this.assets.getCharacterSheet(isWhite ? WHITE_SHEET_KEY : sheetKey(this.preset)), lookOf(this.preset, isWhite).spriteSheet);
     this.sheet.body.visible = this.sheet.data !== null;
     this.hips.visible = !this.sheet.body.visible;

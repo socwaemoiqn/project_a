@@ -2323,6 +2323,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     ],
     related: ['src/data/characterConfig.ts', 'src/engine/sandbox/VFXManager.ts'],
   },
+  'src/engine/sandbox/SealStrikes.ts': {
+    summary: 'Ba hình đòn đánh thường của dạng Bạch phát: điểm chỉ, chưởng ảnh và đại ấn.',
+    tweaks: ['Thời lượng từng đòn: FINGER_TIME, PALM_TIME, SEAL_TIME; độ cao tay: HAND_HEIGHT.', 'Hình vẽ: paintBeam, paintPalm, paintSeal.'],
+    related: ['src/engine/sandbox/VFXManager.ts', 'src/engine/sandbox/PlayerActions.ts', 'src/data/whiteHair.ts'],
+  },
   'src/engine/sandbox/SpriteEffects.ts': {
     summary: 'Phát hiệu ứng từ sprite sheet bằng pool cố định, quay về phía camera hoặc nằm phẳng trên sàn. Ảnh chưa tải xong thì VFXManager dùng hiệu ứng shader.',
     tweaks: ['Mọi thông số nằm ở SPRITE_EFFECTS trong spriteEffects.ts.'],

@@ -187,6 +187,11 @@ export class CharacterAnimator {
   private hold: 'NONE' | 'PENDING' | 'HOLDING' = 'NONE';
   private combo = 0;
   private comboTimer = 0;
+
+  /** Số đòn đánh liên tiếp hiện tại, tính cả đòn đang ra. */
+  get comboCount(): number {
+    return this.combo;
+  }
   private readonly from: Pose = { ...REST_POSE };
   private readonly target: Pose = { ...REST_POSE };
 

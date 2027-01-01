@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.219.4 - 2027-01-01 18:42 - Bạch phát đánh bằng chỉ, chưởng và ấn
+
+- [Tính năng] Vương Lâm tóc bạc không chém kiếm nữa: đòn đánh thường lần lượt là điểm chỉ, chưởng và đại ấn. Tầm đánh và sát thương giữ nguyên.
+
 ## 0.219.3 - 2027-01-01 16:19 - Icon vẽ mới cho luyện đan, Truy nã, thử thách
 
 - [Giao diện] Linh dược, đan, đan phương, ấn Truy nã và ấn thử thách dùng tranh vẽ.
