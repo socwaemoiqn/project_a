@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.227.0 - 2027-01-02 00:29 - Chương 1 rơi đan phương
+
+- [Tính năng] Ải Chương 1 rơi hiếm đan phương Hồi Xuân Đan và Tĩnh Tâm Đan; linh dược vẫn chỉ rơi ở Chương 2.
+
 ## 0.226.0 - 2027-01-01 22:12 - Bảng tổng kết hai cột
 
 - [Giao diện] Bảng thắng, thua rộng ra và chia hai cột: chiến lợi phẩm, mục tiêu kế tiếp bên trái, sát thương bên phải. Đầu bảng và hàng nút đứng yên, ô chiến lợi phẩm gọn hơn.

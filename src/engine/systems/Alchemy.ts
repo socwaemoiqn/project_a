@@ -92,11 +92,13 @@ export interface AlchemyLoot {
 export const noAlchemyLoot = (): AlchemyLoot => ({ materials: noMaterials(), recipes: [] });
 
 /** Bốc cho một con vừa hạ, ghi thẳng vào `loot`; `owned` là đan phương đã học. `share` là phần còn lại khi bị giảm đồ rơi. */
-export function rollAlchemy(loot: AlchemyLoot, kind: keyof typeof ALCHEMY.drop, material: MaterialId, owned: readonly PillId[], share: number, random: () => number): void {
-  const chance = ALCHEMY.drop[kind];
-  if (random() < chance.material * share) loot.materials[material]++;
-  if (random() >= chance.recipe * share) return;
-  const missing = PILL_IDS.filter((id) => !owned.includes(id) && !loot.recipes.includes(id));
+export function rollAlchemy(loot: AlchemyLoot, kind: keyof typeof ALCHEMY.drop, material: MaterialId | undefined, owned: readonly PillId[], share: number, random: () => number): void {
+  // Ải không có linh dược là ải của `earlyRecipe`: tỉ lệ riêng và chỉ vài loại đan phương.
+  if (material && random() < ALCHEMY.drop[kind].material * share) loot.materials[material]++;
+  const chance = material ? ALCHEMY.drop[kind].recipe : ALCHEMY.earlyRecipe.drop[kind];
+  if (random() >= chance * share) return;
+  const pool: readonly PillId[] = material ? PILL_IDS : ALCHEMY.earlyRecipe.recipes;
+  const missing = pool.filter((id) => !owned.includes(id) && !loot.recipes.includes(id));
   if (missing.length > 0) loot.recipes.push(missing[Math.floor(random() * missing.length)]);
 }
 

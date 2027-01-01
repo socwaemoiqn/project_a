@@ -1,5 +1,5 @@
 /**
- * @file Số liệu luyện đan (Chương 2 đợt 3): bốn linh dược, sáu đan phương Phàm phẩm, tỉ lệ rơi, giá mua bán và tác dụng của đan mang vào trận.
+ * @file Số liệu luyện đan (Chương 2 đợt 3): bốn linh dược, sáu đan phương Phàm phẩm, tỉ lệ rơi (kể cả đan phương rơi hiếm ở Chương 1), giá mua bán và tác dụng của đan mang vào trận.
  * Chỉ có số liệu, mọi số đều là ước lượng chưa đo. Luật ở src/engine/systems/Alchemy.ts, tác dụng trong trận ở ElixirSystem.ts, chữ ở `alchemy` trong locale.ts.
  */
 import type { HerbGrade } from './herbs';
@@ -66,6 +66,12 @@ export const ALCHEMY = {
     minion: { material: 0.003, recipe: 0.0002 },
     champion: { material: 0.2, recipe: 0.03 },
     boss: { material: 1, recipe: 0.35 },
+  },
+  /** Ải của vùng này không có linh dược, nhưng vẫn rơi hiếm đan phương trong danh sách (tỉ lệ theo hạng). */
+  earlyRecipe: {
+    region: 'chapter_1',
+    recipes: ['hoi_xuan', 'tinh_tam'] as readonly PillId[],
+    drop: { minion: 0.0001, champion: 0.01, boss: 0.1 },
   },
   /** Giá Thương Các thu mua một gốc: linh dược luyện đan, và linh dược Hậu sơn theo phẩm. */
   sell: { material: 150, herb: { pham: 300, linh: 900, thuong: 2700, tien: 8100 } as Readonly<Record<HerbGrade, number>> },

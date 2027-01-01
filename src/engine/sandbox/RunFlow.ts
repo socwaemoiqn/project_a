@@ -297,10 +297,11 @@ export class RunFlow {
     }
   }
 
-  /** Linh dược và đan phương chỉ rơi ở ải có tên trong `ALCHEMY.stageMaterial` (Chương 2). */
+  /** Linh dược rơi ở ải có tên trong `ALCHEMY.stageMaterial` (Chương 2); ải vùng `earlyRecipe` chỉ rơi hiếm đan phương. */
   private dropAlchemy(kind: 'minion' | 'champion' | 'boss'): void {
     const material = ALCHEMY.stageMaterial[this.currentStage];
-    if (!material || !this.isCounted) return;
+    const isEarly = STAGES[this.currentStage].region === ALCHEMY.earlyRecipe.region;
+    if ((!material && !isEarly) || !this.isCounted) return;
     rollAlchemy(this.alchemyLoot, kind, material, this.knownRecipes, this.suppression * (this.hasUsedPearl ? PEARL.price.drops : 1), Math.random);
   }
 

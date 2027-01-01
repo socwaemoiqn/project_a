@@ -83,7 +83,8 @@ function itemSources(id: Item, strings: Strings): string[] {
       ...(grade > 0 ? [text.fuse.replace('{count}', String(HERBS.fuse)).replace('{level}', strings.herbs.names[HERB_GRADES[grade - 1]])] : []),
     ];
   }
-  return [text.brew, PILLS[id].price === null ? text.recipeDrop : text.recipeShop];
+  const recipe = ALCHEMY.earlyRecipe.recipes.includes(id) ? text.recipeEarly : PILLS[id].price === null ? text.recipeDrop : text.recipeShop;
+  return [text.brew, recipe];
 }
 
 /** Tên các ải rơi một loại linh dược, mỗi ải một thẻ. */
