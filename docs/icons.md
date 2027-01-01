@@ -150,6 +150,16 @@ File này do `npm run check:icons` ghi ra, không sửa tay. Ảnh là webp 256x
 
 ## Ảnh không khớp mã nào
 
+- `crystal_1.webp`
+- `crystal_10.webp`
+- `crystal_2.webp`
+- `crystal_3.webp`
+- `crystal_4.webp`
+- `crystal_5.webp`
+- `crystal_6.webp`
+- `crystal_7.webp`
+- `crystal_8.webp`
+- `crystal_9.webp`
 - `gear_fire_boots.webp`
 - `gear_fire_bracer.webp`
 - `gear_fire_crown.webp`

@@ -21,7 +21,7 @@ Game item icon, xianxia cultivation fantasy, hand-painted 2D with a clean bold d
 ## Ghép vào game
 
 ```
-py scripts/build-crystal-icons.py raw_sprites/crystal_icons.png
+uv run --with pillow python scripts/build-crystal-icons.py raw_sprites/crystal_icons.png
 ```
 
 Lệnh này xuất `public/assets/icons/crystal_1.webp` tới `crystal_10.webp`. Sau đó đổi `HAS_CRYSTAL_ART` thành `true` trong `src/data/crystalColors.ts`.

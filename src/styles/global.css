@@ -10584,7 +10584,8 @@ li.battle-slot:not([data-skill]) {
 .crystal svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--crystal) 55%, transparent)); }
 .crystal-art { position: relative; }
 .crystal-art img { width: 100%; height: 100%; object-fit: contain; }
-.crystal-art b { position: absolute; right: -2px; bottom: -2px; color: #fff; font-size: 11px; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+.craft-body .crystal-art { width: 50px; height: 50px; }
+.crystal-art b { position: absolute; left: -4px; top: -3px; color: #fff; font-size: 11px; text-shadow: 0 0 3px #000, 0 0 3px #000; }
 .crystal-body { fill: var(--crystal); stroke: #081c1d; stroke-width: 1.5; }
 .crystal-shard { fill: color-mix(in srgb, var(--crystal) 70%, #08181a); stroke: #081c1d; stroke-width: 1; }
 .crystal-light { fill: rgb(255 255 255 / 0.28); }
@@ -10614,8 +10615,9 @@ li.battle-slot:not([data-skill]) {
 @media (max-height: 820px) {
   .craft-list:not([data-worn]) .craft-items { height: 94px; }
   .craft-body { gap: 6px; }
-  .craft-body .crystal { width: 32px; height: 32px; }
-  .craft-furnace { height: 66px; }
+  .craft-body .crystal { width: 40px; height: 40px; }
+  .craft-furnace { height: 72px; }
+  .craft-body .craft-rack button { padding: 2px 0 0; }
 }
 .craft-none { grid-column: 1 / -1; align-self: center; margin: 0; color: var(--muted); }
 .craft-worn { position: absolute; z-index: 3; right: -3px; top: -4px; padding: 0 5px; color: #082223; background: var(--jade); border-radius: 999px; font-size: 11px; font-style: normal; font-weight: 800; }
