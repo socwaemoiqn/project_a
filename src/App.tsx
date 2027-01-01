@@ -115,7 +115,7 @@ export function App() {
           <VirtualJoystick input={input} label={strings.joystick} />
         </>
       )}
-      {flow.phase !== 'MENU' && !isInVillage && <DebugPanel bus={bus} strings={strings} />}
+      {import.meta.env.DEV && flow.phase !== 'MENU' && !isInVillage && <DebugPanel bus={bus} strings={strings} />}
       {isPlaying && <BossIntro bus={bus} strings={strings} />}
       {(isPlaying || isInVillage) && <PauseOverlay bus={bus} strings={strings} isInVillage={isInVillage} />}
       <GamepadNotice bus={bus} strings={strings} />

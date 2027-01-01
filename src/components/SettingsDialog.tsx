@@ -2,6 +2,7 @@
  * @file Hộp thoại cài đặt: âm lượng, mức đồ hoạ, ngày đêm ở thôn, cảnh báo chiêu của boss, rung màn hình, cỡ HUD, tắt tiếng, mẹo chơi, mô tả kỹ năng và ngôn ngữ.
  * Mở từ `MenuScreens` và `PauseOverlay`. Khoảng của thanh trượt ở src/data/settings.ts, thay đổi gửi qua `cmd:settings`.
  */
+import { useState } from 'react';
 import { GRAPHICS_IDS } from '../data/graphics';
 import type { Strings } from '../data/locale';
 import { BOSS_WARNING_IDS, SETTING_RANGES, type SettingSlider } from '../data/settings';
@@ -9,6 +10,8 @@ import { VILLAGE_TIMES } from '../data/story';
 import type { EventBus } from '../engine/core/EventBus';
 import { Dialog } from './Dialog';
 import { LangButtons } from './GameHUD';
+import { KeyBoard, KeyList } from './KeyGuide';
+import { Tabs } from './Tabs';
 import { useHudScale } from './useHudScale';
 import { useSettings } from './useSettings';
 
@@ -24,6 +27,7 @@ const VOLUME_SLIDERS: readonly SettingSlider[] = ['volume', 'music', 'sfx', 'voi
 export function SettingsDialog({ bus, strings, onClose }: SettingsDialogProps) {
   const settings = useSettings(bus);
   const { scale, limit } = useHudScale(settings.hudScale);
+  const [tab, setTab] = useState<'general' | 'keys'>('general');
 
   const slider = (key: SettingSlider) => {
     const id = `setting-${key}`;
@@ -51,7 +55,18 @@ export function SettingsDialog({ bus, strings, onClose }: SettingsDialogProps) {
   };
 
   return (
-    <Dialog title={strings.settings} closeLabel={strings.close} onClose={onClose}>
+    <Dialog title={strings.settings} closeLabel={strings.close} onClose={onClose} isWide={tab === 'keys'}>
+      <Tabs tabs={(['general', 'keys'] as const).map((id) => ({ id, label: strings.settingTabs[id] }))} active={tab} label={strings.settings} panelId="settings-body" onChange={setTab} />
+      <div id="settings-body" role="tabpanel" className="settings-body">
+      {tab === 'keys' ? (
+        <div className="settings-keys">
+          <KeyBoard strings={strings} />
+          <h3>{strings.controls}</h3>
+          <KeyList rows={strings.controlList} />
+          <h3>{strings.padControls}</h3>
+          <KeyList rows={strings.padList} />
+        </div>
+      ) : (<>
       <div className="setting-group" role="group" aria-label={strings.settingGroups.sound}>
         {/* Chỉ làm mờ, vẫn kéo được, để chỉnh sẵn âm lượng trước khi bật tiếng lại. */}
         <div className="volume-sliders" data-muted={settings.isMuted}>{VOLUME_SLIDERS.map(slider)}</div>
@@ -126,6 +141,8 @@ export function SettingsDialog({ bus, strings, onClose }: SettingsDialogProps) {
           <span>{strings.language}</span>
           <LangButtons bus={bus} strings={strings} lang={settings.lang} />
         </div>
+      </div>
+      </>)}
       </div>
     </Dialog>
   );

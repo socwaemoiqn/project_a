@@ -78,7 +78,8 @@ export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
     const onKeyDown = ({ code, repeat, ctrlKey, metaKey, altKey }: KeyboardEvent): void => {
       if (repeat || ctrlKey || metaKey || altKey) return;
       if (code === 'KeyF') openNear();
-      else if (code === 'KeyC') setDialog('stats');
+      // Đang ở Chế tạo thì C về thẳng trang Trang bị.
+      else if (code === 'KeyC') setDialog((open) => (open === 'craft' ? 'gear' : 'stats'));
       else if (code === 'KeyB') setDialog('bag');
       else if (code === 'KeyH') openCraft();
     };
@@ -121,7 +122,7 @@ export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
         <kbd>H</kbd>{strings.craft.title}
       </button>
       {dialog === 'bag' && <InventoryDialog bus={bus} strings={strings} save={slot} onClose={close} onCraft={openCraft} onStages={() => setDialog('stages')} />}
-      {dialog === 'craft' && <CraftDialog bus={bus} strings={strings} save={slot} initial={craftTarget} onClose={close} />}
+      {dialog === 'craft' && <CraftDialog bus={bus} strings={strings} save={slot} initial={craftTarget} onClose={close} onGear={() => setDialog('gear')} />}
       {dialog === 'shop' && <ShopDialog bus={bus} strings={strings} save={slot} onClose={close} />}
       {dialog === 'board' && <BountyDialog bus={bus} strings={strings} save={slot} onClose={close} />}
       {dialog === 'seclusion' && (
@@ -140,7 +141,7 @@ export function VillageHUD({ bus, strings, lang }: VillageHUDProps) {
               : undefined}
         />
       )}
-      {(dialog === 'stats' || dialog === 'cultivation') && <CharacterDialog bus={bus} strings={strings} initialTab={dialog} onClose={close} />}
+      {(dialog === 'stats' || dialog === 'gear' || dialog === 'cultivation') && <CharacterDialog bus={bus} strings={strings} initialTab={dialog} onClose={close} onCraft={openCraft} onStages={() => setDialog('stages')} onSkills={() => setDialog('skills')} />}
     </>
   );
 }

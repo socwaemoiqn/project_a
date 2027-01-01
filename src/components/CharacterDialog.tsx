@@ -18,10 +18,11 @@ import type { SaveData } from '../engine/core/SaveStore';
 import { BodyTreePanel } from './BodyTreePanel';
 import { BODY_NODE_IDS } from '../data/bodyTree';
 import { BreakthroughBanner } from './BreakthroughBanner';
-import { ChallengeBoard, stepChallenge } from './ChallengeBoard';
+import { ChallengeBoard, stepChallenge, type ChallengeFilter } from './ChallengeBoard';
 import { CharacterSheet } from './CharacterSheet';
 import { CultivationPanel } from './CultivationPanel';
 import { Dialog } from './Dialog';
+import type { CraftTarget } from './CraftDialog';
 import { GearSheet } from './GearSheet';
 import { foundationRank, gradeProps } from './gradeProps';
 import { shiftWithPointer } from './parallax';
@@ -43,6 +44,11 @@ interface CharacterDialogProps {
   strings: Strings;
   initialTab: CharacterTab;
   onClose: () => void;
+  /** Sang màn Chế tạo từ trang Trang bị. */
+  onCraft: (target: CraftTarget) => void;
+  /** Sang bảng Chọn Ải hoặc kho chiêu từ trang Thử thách. */
+  onStages: () => void;
+  onSkills: () => void;
 }
 
 const PANEL_ID = 'character-panel';
@@ -50,7 +56,7 @@ const PANEL_ID = 'character-panel';
 const STATS: readonly StatId[] = STAT_GROUPS.flatMap(({ stats }) => stats);
 const ARROWS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 };
 
-export function CharacterDialog({ bus, strings, initialTab, onClose }: CharacterDialogProps) {
+export function CharacterDialog({ bus, strings, initialTab, onClose, onCraft, onStages, onSkills }: CharacterDialogProps) {
   const body = useRef<HTMLDivElement>(null);
   const layers = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState(initialTab);
@@ -71,6 +77,7 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
   const [hasPearl, setHasPearl] = useState(false);
   const [save, setSave] = useState<SaveData | null>(null);
   const [challenge, setChallenge] = useState<ChallengeId>(CHALLENGE_IDS[0]);
+  const [challengeFilter, setChallengeFilter] = useState<ChallengeFilter>({ group: 'all', status: 'all' });
   /** Skin đang xem ở trang Skin. Null là skin đang mặc. */
   const [viewed, setViewed] = useState<PresetId | null>(null);
   useEffect(() => bus.on('save:change', ({ slot, slots }) => {
@@ -144,7 +151,7 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
       focus(`[data-slot="${id}"]`);
     } else if (tab === 'challenges') {
       // Lưới hai cột: mũi tên ngang sang ô bên, mũi tên dọc nhảy một hàng.
-      const id = stepChallenge(challenge, event.key);
+      const id = stepChallenge(save, challengeFilter, challenge, event.key);
       setChallenge(id);
       focus(`[data-challenge="${id}"]`);
     } else if (tab === 'skins') {
@@ -217,9 +224,10 @@ export function CharacterDialog({ bus, strings, initialTab, onClose }: Character
         {isRealmPath && cultivation && realmView === 'qi' && <CultivationPanel strings={strings} state={cultivation} shown={shown} raise={raise} onRaise={cultivate} hasPearl={hasPearl} onNextRealm={() => jumpRealm('foundation')} />}
         {isRealmPath && cultivation && realmView === 'qi' && <BreakthroughBanner strings={strings} raise={raise} steps={cultivation.steps} />}
         {tab === 'stats' && progress && <CharacterSheet strings={strings} character={character} progress={progress} realm={<>{realm}{bodyTitle}</>} shown={stat} onShow={setStat} onCultivate={() => jumpTo('cultivation')} onChangeSkin={() => jumpTo('skins')} sets={save ? setTiers(save.gear) : undefined} />}
-        {tab === 'gear' && <GearSheet bus={bus} strings={strings} character={character} save={save} values={progress?.stats.values ?? null} shown={slot} onShow={setSlot} />}
+        {tab === 'gear' && <GearSheet bus={bus} strings={strings} character={character} save={save} values={progress?.stats.values ?? null} shown={slot} onShow={setSlot} onCraft={onCraft} />}
         {tab === 'cultivation' && path === 'body' && <BodyTreePanel bus={bus} strings={strings} save={save} />}
-        {tab === 'challenges' && <ChallengeBoard strings={strings} save={save} shown={challenge} onShow={setChallenge} />}
+        {tab === 'challenges' && <ChallengeBoard strings={strings} save={save} shown={challenge} onShow={setChallenge} filter={challengeFilter} onFilter={setChallengeFilter}
+          onViewSkin={(id) => { setViewed(id); jumpTo('skins'); }} onViewArt={onSkills} onStages={onStages} />}
         {tab === 'skins' && <SkinWardrobe strings={strings} worn={preset} shown={skin} granted={granted} onShow={setViewed} onWear={wear} />}
       </div>
     </Dialog>

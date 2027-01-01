@@ -499,7 +499,6 @@ body,
 .stage-bar,
 .duel-bar,
 .game-tips,
-.hud-toggle,
 .pause-button,
 .pad-notice,
 .pad-hint,
@@ -8519,39 +8518,19 @@ li.battle-slot:not([data-skill]) {
     display: none;
   }
 
-  /* Nút nhỏ ở góc trái và nút tạm dừng ở góc phải, cùng một kiểu. */
-  .hud-toggle,
   .pause-button {
     color: var(--text);
     background: var(--pill);
     border-color: var(--gilt);
   }
 
-  .hud-toggle:hover,
   .pause-button:hover {
     background: #1a3f3e;
   }
 
-  .hud-toggle {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    justify-self: start;
-    font-weight: 700;
-  }
-
-  .hud-toggle svg {
-    width: 16px;
-    fill: currentColor;
-  }
-
-  .left-column[data-open='false'] .panel {
+  /* Máy tính: bảng phím nằm ở Cài đặt, góc trái chỉ còn chữ combo. */
+  .left-column .panel {
     display: none;
-  }
-
-  /* Đã bấm mở thì hiện bảng phím cả trên cửa sổ thấp. */
-  .left-column[data-open='true'] .controls {
-    display: block;
   }
 
   .pause-button {
@@ -11124,4 +11103,83 @@ li.battle-slot:not([data-skill]) {
   .gear-set-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 14px; }
   .gear-set-row p { margin: 0; }
   .gear-sheet .sheet-hero img, .gear-sheet .sheet-hero > span:last-of-type:not(.sheet-ring) { height: min(30vh, 30vw); }
+}
+
+/* Nút chuyển qua lại giữa Trang bị và Chế tạo. */
+.dialog .screen-jump { padding: 7px 14px; color: var(--accent); background: rgb(8 23 22 / 70%); border: 1px solid var(--gilt-soft); border-radius: 8px; font: 600 13px var(--font-body, inherit); cursor: var(--cursor-pointer); }
+.dialog .screen-jump:is(:hover, :focus-visible) { border-color: var(--accent); box-shadow: 0 0 10px rgb(240 199 99 / 35%); }
+.dialog .craft-jump { justify-self: end; align-self: flex-end; }
+/* Tab Phím bấm trong Cài đặt. */
+.settings-body { display: grid; gap: 14px; }
+.settings-keys h3 { margin: 16px 0 0; color: var(--accent); font-size: 15px; }
+.settings-keys .wiki-keylist { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); column-gap: 24px; margin-top: 8px; }
+.settings-keys .wiki-keylist div { grid-template-columns: 130px 1fr; }
+/* Ấn sát ý đứng hẳn phía trên huy hiệu cấp. */
+.extreme-seal { bottom: calc(100% + 24px); }
+
+/* Trang Thử thách: rộng hết phần trái, lọc theo nhóm và trạng thái, thẻ ba cột. */
+@media (min-width: 761px) {
+  .dialog[data-full] .challenge-rack { position: absolute; inset: 92px var(--panel) 16px 0; width: auto; max-width: none; margin: 0; padding: 0 clamp(16px, 3vw, 48px) 12px; overflow-y: auto; }
+  .challenge-rack .challenge-grid, .challenge-rack .challenge-special { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: none; }
+}
+.challenge-rack::-webkit-scrollbar, .challenge-panel .stage-info::-webkit-scrollbar { width: 4px; }
+.challenge-rack::-webkit-scrollbar-thumb, .challenge-panel .stage-info::-webkit-scrollbar-thumb { background: rgb(201 165 82 / 60%); border-radius: 2px; }
+.challenge-rack .challenge-heading { justify-self: start; width: 100%; margin: 14px 0 6px; text-align: left; }
+.challenge-rack .challenge-heading small { margin-left: 6px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.challenge-filters { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-top: 10px; }
+.challenge-filters > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.dialog .challenge-filters button { padding: 4px 12px; color: var(--muted); background: var(--pill, rgb(8 23 22 / 70%)); border: 1px solid var(--gilt-soft); border-radius: 999px; font: 600 12px var(--font-body, inherit); cursor: var(--cursor-pointer); }
+.dialog .challenge-filters button[aria-pressed='true'] { color: #1b1305; background: var(--accent); border-color: var(--accent); }
+.challenge-empty { color: var(--muted); text-align: center; }
+.dialog[data-full] .challenge-card[data-done] { background: linear-gradient(135deg, rgb(47 158 130 / 38%), rgb(13 48 44 / 80%)); }
+.dialog[data-full] .challenge-card[aria-pressed='true'] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 14px rgb(240 199 99 / 55%); }
+.dialog[data-full] .challenge-card[aria-pressed='true']::after { content: none; }
+.dialog[data-full] .challenge-special > .challenge-card { position: relative; overflow: hidden; border-color: var(--gilt); }
+.challenge-special > .challenge-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 40%, rgb(255 226 140 / 22%) 50%, transparent 60%); transform: translateX(-100%); animation: challenge-shine 5s ease-in-out infinite; pointer-events: none; }
+@keyframes challenge-shine { 60%, 100% { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .challenge-special > .challenge-card::before { animation: none; } }
+.challenge-bar { display: flex; gap: 8px; align-items: center; width: 100%; grid-column: 1 / -1; }
+.challenge-bar > span { flex: 1; height: 4px; overflow: hidden; background: rgb(0 0 0 / 45%); border-radius: 2px; }
+.challenge-bar i { display: block; height: 100%; background: var(--accent); transform-origin: left; }
+.challenge-bar small { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.challenge-panel .xianxia-preview-box .challenge-art { width: 96px; height: 96px; }
+.challenge-seal { width: 84px; height: 84px; fill: none; stroke: var(--gilt); stroke-width: 2.5; }
+.challenge-seal path:last-child { fill: rgb(201 165 82 / 35%); }
+.challenge-seal[data-done] path:last-child { fill: var(--jade); }
+.challenge-panel .challenge-box { padding: 8px 12px; background: rgb(6 22 22 / 70%); border: 1px solid var(--gilt-soft); border-radius: 8px; }
+.challenge-panel .challenge-box h3 { margin: 0 0 4px; }
+.challenge-panel .challenge-box p { margin: 0; }
+.challenge-rules { margin: 0; padding: 8px 10px; color: var(--muted); background: rgb(0 0 0 / 25%); border-radius: 8px; font-size: 12px; }
+
+/* Thẻ thử thách thường chưa đạt đã có ổ khoá và thanh tiến độ, không cần nhắc thêm "Chưa đạt". */
+.challenge-grid .challenge-card:not([data-done]) > em { display: none; }
+
+/* Chỉ số trang bị chia cột Tấn công, Phòng thủ, Tiện ích; đủ rộng thì Kích hoạt bộ thành cột thứ tư. */
+.gear-totals { container-type: inline-size; }
+.gear-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 22px; align-items: start; }
+.gear-cols h4 { margin: 0 0 4px; padding-bottom: 2px; color: var(--muted); font-size: 12px; border-bottom: 1px solid var(--gilt-soft); }
+.gear-totals .gear-cols ul { grid-template-columns: minmax(0, 1fr); }
+.gear-totals section:not(.gear-sets) { position: relative; }
+.gear-totals .gear-none { position: absolute; top: 0; right: 0; margin: 0; color: var(--muted); }
+/* Cửa sổ thấp: mỗi chỉ số một dòng với vạch mảnh, lực chiến nằm cùng hàng tiêu đề. */
+@media (min-width: 761px) and (max-height: 860px) {
+  .gear-sheet .gear-totals { position: relative; gap: 2px; padding-block: 5px; }
+  .gear-sheet .gear-totals .gear-power { position: absolute; top: 6px; right: 14px; margin: 0; }
+  .gear-sheet .gear-totals .gear-none { position: absolute; top: 6px; left: 240px; }
+  .gear-sheet .gear-cols h4 { margin-bottom: 1px; font-size: 11px; }
+  .gear-sheet .gear-cols ul { gap: 1px; }
+  .gear-sheet .gear-cols li { font-size: 11px; line-height: 14px; }
+  .gear-sheet .gear-cols li > i { height: 2px; }
+  .gear-sheet .gear-cols li svg { width: 12px; height: 12px; }
+  .gear-sheet .gear-totals h3 { margin-bottom: 2px; }
+}
+@container (min-width: 1100px) {
+  .gear-totals > section:not(.gear-sets) { grid-column: 1; }
+  .gear-totals .gear-sets { grid-column: 2; grid-row: 2; padding-left: 18px; border-left: 1px solid var(--gilt-soft); }
+  .gear-totals .gear-set-row { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 6px 14px; }
+}
+@media (min-width: 761px) {
+  @media (min-width: 1500px) {
+    .gear-totals { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); }
+  }
 }

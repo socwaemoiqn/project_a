@@ -50,8 +50,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/components/wiki/WikiBasics.tsx': {
     summary: 'Mục Nhập môn, Điều khiển và Trong trận của Cẩm Nang.',
-    tweaks: ['Bàn phím minh hoạ và dòng điều khiển của mỗi phím: KEY_ROWS, khớp với controlList trong locale.ts.'],
-    related: ['src/data/wikiText.ts', 'src/data/locale.ts'],
+    related: ['src/components/KeyGuide.tsx', 'src/data/wikiText.ts'],
   },
   'src/components/wiki/WikiSkills.tsx': {
     summary: 'Mục Công pháp của Cẩm Nang: chiêu, kỹ năng thường và tu vi.',
@@ -2159,6 +2158,15 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   'src/components/ElixirSlots.tsx': {
     summary: 'Ba ô đan trên thanh đáy trong trận, phím 1 tới 3.',
     related: ['src/components/BattleBar.tsx', 'src/engine/systems/ElixirSystem.ts'],
+  },
+  'src/components/KeyGuide.tsx': {
+    summary: 'Bàn phím, chuột minh hoạ và danh sách phím, dùng ở Cẩm Nang và tab Phím bấm trong Cài đặt.',
+    tweaks: ['Bàn phím minh hoạ và dòng điều khiển của mỗi phím: KEY_ROWS, khớp với controlList trong locale.ts.'],
+    related: ['src/components/SettingsDialog.tsx', 'src/components/wiki/WikiBasics.tsx'],
+  },
+  'src/components/keys.css': {
+    summary: 'Dáng của bàn phím, chuột minh hoạ và danh sách phím.',
+    related: ['src/components/KeyGuide.tsx'],
   },
   'src/components/PreviewBox.tsx': {
     summary: 'Khung xem trước viền vàng ở đầu khung chi tiết.',

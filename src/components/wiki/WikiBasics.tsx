@@ -2,12 +2,12 @@
  * @file Ba mục đầu của Cẩm Nang: Nhập môn, Điều khiển (bàn phím bấm được) và Trong trận (vòng chơi, giữ mạng, thẻ, rương, vật phẩm, Thẻ Nghịch Thiên, Cơ Duyên).
  * Danh sách phím lấy từ `controlList`, tỉ lệ rương và thẻ Cơ Duyên lấy từ src/data/, nên luôn khớp với game.
  */
-import { useState } from 'react';
 import { BOON_IDS, BOONS, CO_DUYEN } from '../../data/boons';
 import { CHEST_TIERS } from '../../data/chests';
 import { ITEM_IDS } from '../../data/items';
 import type { Strings } from '../../data/locale';
 import { PACT_IDS, PACT_LIMIT } from '../../data/upgrades';
+import { KeyBoard, KeyList } from '../KeyGuide';
 import { pactLines } from '../UpgradeCardBody';
 import { CardRow, Reveal, Section } from './WikiParts';
 
@@ -30,48 +30,11 @@ export function WikiStart({ strings }: { strings: Strings }) {
   );
 }
 
-/** Phím trên bàn phím minh hoạ. `row` là dòng trong `controlList` nói về phím đó. */
-const KEY_ROWS: readonly (readonly { label: string; row?: number; wide?: number }[])[] = [
-  [{ label: 'Esc', row: 10 }, { label: '1' }, { label: '2' }, { label: '3' }, { label: '4' }, { label: '5' }],
-  [{ label: 'Tab', row: 9, wide: 1.5 }, { label: 'Q', row: 3 }, { label: 'W', row: 0 }, { label: 'E', row: 4 }, { label: 'R', row: 5 }, { label: 'T' }, { label: 'Y' }, { label: 'U', row: 4 }, { label: 'I', row: 6 }, { label: 'O', row: 5 }],
-  [{ label: 'Caps', wide: 1.75 }, { label: 'A', row: 0 }, { label: 'S', row: 0 }, { label: 'D', row: 0 }, { label: 'F', row: 7 }, { label: 'G' }, { label: 'H' }, { label: 'J', row: 1 }, { label: 'K', row: 2 }, { label: 'L', row: 3 }],
-  [{ label: 'Shift', row: 6, wide: 2.25 }, { label: 'Z' }, { label: 'X' }, { label: 'C', row: 8 }, { label: 'V' }, { label: 'B' }, { label: 'N' }, { label: 'M' }],
-  [{ label: 'Space', row: 3, wide: 6 }],
-];
-const MOUSE = [{ side: 'left', row: 1 }, { side: 'right', row: 2 }] as const;
-
 export function WikiControls({ strings }: { strings: Strings }) {
-  const [row, setRow] = useState(0);
-  const [keys, action] = strings.controlList[row] ?? strings.controlList[0];
-  const pick = (next: number) => ({ onPointerEnter: () => setRow(next), onFocus: () => setRow(next), onClick: () => setRow(next) });
   return (
     <Section id="controls" index={1} strings={strings}>
-      <Reveal>
-        <div className="wiki-controls">
-          <div className="wiki-keyboard">
-            {KEY_ROWS.map((line, index) => (
-              <div key={index} className="wiki-keyrow">
-                {line.map(({ label, row: target, wide = 1 }) => target === undefined
-                  ? <span key={label} className="wiki-key" style={{ flexGrow: wide }} aria-hidden="true">{label}</span>
-                  : <button key={label} type="button" className="wiki-key" style={{ flexGrow: wide }} data-on={target === row || undefined} {...pick(target)}>{label}</button>)}
-              </div>
-            ))}
-          </div>
-          <div className="wiki-mouse" aria-label={strings.wiki.mouse}>
-            {MOUSE.map(({ side, row: target }) => (
-              <button key={side} type="button" data-side={side} data-on={target === row || undefined} aria-label={strings.controlList[target]?.[0]} {...pick(target)} />
-            ))}
-            <span>{strings.wiki.mouse}</span>
-          </div>
-          <p className="wiki-keyinfo" aria-live="polite"><kbd key={keys}>{keys}</kbd><span>{action}</span></p>
-          <small>{strings.wiki.keyHint}</small>
-        </div>
-      </Reveal>
-      <Reveal>
-        <dl className="wiki-keylist">
-          {strings.controlList.map(([name, text]) => <div key={name}><dt><kbd>{name}</kbd></dt><dd>{text}</dd></div>)}
-        </dl>
-      </Reveal>
+      <Reveal><KeyBoard strings={strings} /></Reveal>
+      <Reveal><KeyList rows={strings.controlList} /></Reveal>
     </Section>
   );
 }

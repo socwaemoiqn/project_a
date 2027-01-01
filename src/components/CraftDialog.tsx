@@ -46,9 +46,11 @@ interface CraftDialogProps {
   /** Chỗ mở sẵn khi vào từ Túi đồ. */
   initial?: CraftTarget;
   onClose: () => void;
+  /** Sang trang Trang bị của bảng Nhân vật. */
+  onGear: () => void;
 }
 
-export function CraftDialog({ bus, strings, save, initial, onClose }: CraftDialogProps) {
+export function CraftDialog({ bus, strings, save, initial, onClose, onGear }: CraftDialogProps) {
   const text = strings.craft;
   const [tab, setTab] = useState<CraftTab>(initial?.tab ?? 'enhance');
   const [picked, setPicked] = useState(initial?.item);
@@ -407,6 +409,7 @@ export function CraftDialog({ bus, strings, save, initial, onClose }: CraftDialo
   return (
     <GoodsScreen isWide={tab === 'alchemy'} title={text.title} strings={strings} stones={stones} onClose={onClose} hint="H / Esc" closeKey="KeyH" detail={detail} action={action}>
       <Tabs tabs={TABS.map((id) => ({ id, label: id === 'relic' ? `🔒 ${text.tabs[id]}` : text.tabs[id] }))} active={tab} label={text.title} panelId="craft-body" onChange={changeTab} />
+      <button type="button" className="screen-jump craft-jump" onClick={onGear}>{strings.gear.toGear}</button>
       <div id="craft-body" role="tabpanel" className="craft-body" data-tab={tab}>
         {tab === 'enhance' && (
           <div className="craft-columns">

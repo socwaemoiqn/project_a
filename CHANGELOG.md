@@ -4,6 +4,18 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.216.1 - 2027-01-01 15:42 - Chỉ số trang bị chia theo cột
+
+- [Giao diện] Chỉ số từ trang bị chia cột Tấn công, Phòng thủ, Tiện ích; màn rộng thì Kích hoạt bộ là cột thứ tư.
+
+## 0.216.0 - 2027-01-01 15:33 - Tab Thử thách mới, Phím bấm trong Cài đặt
+
+- [Giao diện] Tab Thử thách rộng hết màn, lọc theo nhóm và trạng thái, thẻ ba cột có thanh tiến độ; khung phải có hình, tiến độ và nút đi tới nơi làm.
+- [Tính năng] Cài đặt có tab Phím bấm: bàn phím, chuột bấm thử được và danh sách nút tay cầm.
+- [Tính năng] Chuyển qua lại giữa Nhân vật, Trang bị và Chế tạo bằng nút hoặc phím C, H.
+- [Giao diện] Bỏ nút số version trong trận; bảng Debug chỉ có khi chạy trên máy.
+- [Sửa lỗi] Ấn sát ý không còn bị huy hiệu cấp che.
+
 ## 0.215.4 - 2027-01-01 15:17 - Khối chỉ số trang bị không cuộn
 
 - [Giao diện] Khối chỉ số và Kích hoạt bộ hiện đủ mọi dòng, không cuộn; sáu ô và nhân vật nằm cao hơn và đứng yên.

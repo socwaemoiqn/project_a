@@ -200,39 +200,6 @@
 }
 .wiki-path li:not(:last-child)::after { content: ''; position: absolute; top: 44px; bottom: -12px; left: 22px; width: 1px; background: var(--gilt-soft); }
 
-.wiki-controls { display: grid; grid-template-columns: 1fr auto; gap: 16px 28px; align-items: center; padding: 20px; border: 1px solid var(--gilt-soft); background: rgb(6 22 22 / 70%); }
-.wiki-keyboard { display: grid; gap: 6px; }
-.wiki-keyrow { display: flex; gap: 6px; }
-.wiki-keyrow .wiki-key,
-.dialog .wiki-keyrow button.wiki-key {
-  flex-basis: 0;
-  display: grid;
-  place-items: center;
-  min-width: 0;
-  min-height: 42px;
-  padding: 0;
-  font-size: 13px;
-  border: 1px solid var(--line);
-  border-bottom-width: 3px;
-  border-radius: 6px;
-}
-.wiki-keyrow span.wiki-key { opacity: 0.3; }
-.dialog .wiki-keyrow button.wiki-key { color: var(--accent); border-color: var(--gilt); background: #173e3c; }
-.dialog .wiki-keyrow button.wiki-key[data-on] { color: #1b1305; background: var(--accent); transform: translateY(2px); }
-
-.wiki-mouse { display: grid; grid-template-columns: 46px 46px; grid-template-rows: 62px 56px; justify-items: stretch; text-align: center; }
-.dialog .wiki-mouse button { border: 2px solid var(--gilt); background: #173e3c; border-radius: 46px 0 0; }
-.dialog .wiki-mouse button[data-side='right'] { border-radius: 0 46px 0 0; }
-.dialog .wiki-mouse button[data-on] { background: var(--accent); }
-.wiki-mouse span { grid-column: 1 / -1; display: grid; place-items: center; border: 2px solid var(--gilt); border-top: 0; border-radius: 0 0 46px 46px; font-size: 13px; color: var(--muted); }
-
-.wiki-keyinfo { grid-column: 1 / -1; display: flex; gap: 16px; align-items: center; min-height: 48px; margin: 0; }
-.wiki-keyinfo kbd { flex: none; animation: wiki-pop 0.3s var(--glide); }
-.wiki kbd { padding: 4px 10px; border: 1px solid var(--gilt); border-radius: 6px; background: #0c2625; color: var(--accent); font-family: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; }
-
-.wiki-keylist { display: grid; gap: 8px; margin: 18px 0 0; }
-.wiki-keylist div { display: grid; grid-template-columns: 190px 1fr; gap: 14px; align-items: center; padding-bottom: 8px; border-bottom: 1px solid rgb(201 165 82 / 18%); }
-.wiki-keylist dd { margin: 0; }
 
 .wiki-chests { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .wiki-chests li { display: grid; grid-template-columns: 1fr auto 56px; gap: 12px; padding: 10px 14px; border-left: 4px solid; background: rgb(10 32 32 / 80%); }

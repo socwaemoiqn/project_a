@@ -7,7 +7,7 @@ import type { CharacterPreset } from '../data/characterConfig';
 import { emptyGearBag, gearCap, GEAR_SETS, SET_REALM, slotOf, type GearSetId, type GearSlot, GEAR_SLOTS, slotStats } from '../data/gear';
 import type { Strings } from '../data/locale';
 import { combatPower } from '../data/power';
-import { STAT_IDS, type StatId } from '../data/stats';
+import { STAT_IDS, type StatId, STAT_GROUPS } from '../data/stats';
 import type { EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
 import { bonusStats, equippedItems, gearTotals, setTiers } from '../engine/systems/Gear';
@@ -17,6 +17,7 @@ import { GearDetail } from './GearDetail';
 import { GearFilter, powerWith, viewGear } from './GearFilter';
 import { GearIcon, gearRank } from './GearIcon';
 import { GearSetProgress } from './GearSetProgress';
+import type { CraftTarget } from './CraftDialog';
 import { ElixirChoices, ElixirRow } from './ElixirPicker';
 import { formatGearRegen, formatGearValue, GearStat } from './GearStat';
 import { GoodsSlot } from './GoodsScreen';
@@ -36,6 +37,8 @@ interface GearSheetProps {
   values: Readonly<Record<StatId, number>> | null;
   shown: GearSlot;
   onShow: (slot: GearSlot) => void;
+  /** Sang màn Chế tạo, đúng món hoặc đúng trang. */
+  onCraft: (target: CraftTarget) => void;
 }
 
 /** Mọi chỉ số mà đồ có thể cho: khối chỉ số luôn chừa đủ chỗ cho chừng này dòng nên không đổi chiều cao. */
@@ -47,7 +50,7 @@ const shownSets = (worn: readonly { set: GearSetId }[]): readonly GearSetId[] =>
   return sets.length > 0 ? sets : GEAR_SETS.filter((set) => SET_REALM[set] === 1);
 };
 
-export function GearSheet({ bus, strings, character, save, values, shown, onShow }: GearSheetProps) {
+export function GearSheet({ bus, strings, character, save, values, shown, onShow, onCraft }: GearSheetProps) {
   const text = strings.gear;
   const bag = save?.gear ?? emptyGearBag();
   const worn = equippedItems(bag);
@@ -122,25 +125,33 @@ export function GearSheet({ bus, strings, character, save, values, shown, onShow
           {power !== null && <p className="gear-power">{text.power} <strong>{formatNumber(power, strings)}</strong></p>}
           <section>
             <h3>{text.totals} <small>✦ {text.capped}</small></h3>
-            <div className="gear-rows">
-              {totals.length === 0 && <p>{text.noTotals}</p>}
-              <ul>
-                {totals.map(({ stat, points, value, cap, isCapped }) => (
-                  <li key={stat} data-gear-stat={stat}>
-                    <GearStat strings={strings} stat={stat} />
-                    <b title={isCapped ? text.capped : undefined} data-capped={isCapped || undefined}>{points > 0 && <small>{text.points.replace('{points}', String(points))}</small>} {formatGearValue(stat, value, strings)}{stat === 'regen' && ` · ${formatGearRegen(value, strings)}`}{isCapped && <em className="gear-cap" title={text.capped} aria-label={text.capped}> ✦</em>}</b>
-                    <i aria-hidden="true"><i style={{ width: `${Math.min(1, value / cap) * 100}%` }} /></i>
-                  </li>
-                ))}
-                {/* Dòng giữ chỗ vô hình cho các chỉ số chưa có. */}
-                {GEAR_STATS.slice(totals.length).map((stat) => (
-                  <li key={stat} className="gear-spare" aria-hidden="true">
-                    <GearStat strings={strings} stat={stat} />
-                    <b>0</b>
-                    <i />
-                  </li>
-                ))}
-              </ul>
+            {totals.length === 0 && <p className="gear-none">{text.noTotals}</p>}
+            <div className="gear-cols">
+              {STAT_GROUPS.map(({ id, stats }) => {
+                const rows = totals.filter(({ stat }) => stats.includes(stat));
+                return (
+                  <div key={id} data-group={id}>
+                    <h4>{strings.statGroups[id]}</h4>
+                    <ul>
+                      {rows.map(({ stat, points, value, cap, isCapped }) => (
+                        <li key={stat} data-gear-stat={stat}>
+                          <GearStat strings={strings} stat={stat} />
+                          <b title={isCapped ? text.capped : undefined} data-capped={isCapped || undefined}>{points > 0 && <small>{text.points.replace('{points}', String(points))}</small>} {formatGearValue(stat, value, strings)}{stat === 'regen' && ` · ${formatGearRegen(value, strings)}`}{isCapped && <em className="gear-cap" title={text.capped} aria-label={text.capped}> ✦</em>}</b>
+                          <i aria-hidden="true"><i style={{ width: `${Math.min(1, value / cap) * 100}%` }} /></i>
+                        </li>
+                      ))}
+                      {/* Dòng giữ chỗ vô hình cho các chỉ số cùng nhóm chưa có, để khối không đổi chiều cao. */}
+                      {GEAR_STATS.filter((stat) => stats.includes(stat)).slice(rows.length).map((stat) => (
+                        <li key={stat} className="gear-spare" aria-hidden="true">
+                          <GearStat strings={strings} stat={stat} />
+                          <b>0</b>
+                          <i />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
             </div>
           </section>
           <section className="gear-sets">
@@ -156,6 +167,7 @@ export function GearSheet({ bus, strings, character, save, values, shown, onShow
       {pillSlot !== null ? (
         <aside className="stage-panel gear-panel" aria-label={strings.alchemy.slot.replace('{key}', String(pillSlot + 1))}>
           <ElixirChoices bus={bus} strings={strings} save={save} shown={pillSlot} />
+          <button type="button" className="screen-jump" onClick={() => onCraft({ tab: 'alchemy' })}>{strings.gear.toBrew}</button>
         </aside>
       ) : (
       <aside className="stage-panel gear-panel" aria-label={text.slots[shown]}>
@@ -181,6 +193,7 @@ export function GearSheet({ bus, strings, character, save, values, shown, onShow
           {gain !== 0 && <p className="gear-gain" data-tone={gain > 0 ? 'gain' : 'loss'}>{text.power} {gain > 0 ? '▲' : '▼'} {formatNumber(Math.abs(gain), strings)}</p>}
         </div>
         {item && <GearActions bus={bus} strings={strings} bag={bag} item={item} canSell={false} isFoundation={(save?.foundation ?? null) !== null} />}
+        {item && <button type="button" className="screen-jump" onClick={() => onCraft({ item: item.uid, tab: 'enhance' })}>{text.toForge}</button>}
       </aside>
       )}
     </>

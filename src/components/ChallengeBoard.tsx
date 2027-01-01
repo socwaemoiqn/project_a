@@ -1,11 +1,11 @@
 /**
- * @file Trang Thử thách của bảng Nhân vật: bên trái là hàng thưởng đặc biệt rồi tới lưới thưởng Linh Thạch, khung bên phải ghi điều kiện, tiến độ và phần thưởng của thử thách đang xem.
- * Thử thách thưởng skin hay chiêu có viền vàng và hình phần thưởng; chưa đạt thì viền xám bạc kèm ổ khoá, đạt rồi thì dịu lại với nhãn ✓.
+ * @file Trang Thử thách của bảng Nhân vật: thanh tiến độ, hàng lọc theo nhóm và trạng thái, rồi các nhóm thẻ ba cột (thưởng đặc biệt đứng đầu).
+ * Khung bên phải có hình xem trước, tiến độ, điều kiện, phần thưởng, ghi chú luật và nút đi tới chỗ làm hoặc xem thưởng.
  * Nằm trong `CharacterDialog`. Danh sách ở src/data/challenges.ts; đạt hay chưa đọc từ mốc `challenge:<mã>` của ô lưu. Dáng ở `.challenge-*` trong global.css.
  */
 import { Fragment } from 'react';
 import { CHALLENGE_FIRST_STAGE, CHALLENGE_GROUPS, CHALLENGE_IDS, CHALLENGES, type ChallengeGroup, type ChallengeId } from '../data/challenges';
-import { CHARACTER_PRESETS } from '../data/characterConfig';
+import { CHARACTER_PRESETS, type PresetId } from '../data/characterConfig';
 import type { Strings } from '../data/locale';
 import { CHAPTER_ONE_STAGES, isClearedPerilous } from '../engine/systems/Challenges';
 import { bodySpent } from '../engine/systems/BodyTree';
@@ -15,6 +15,7 @@ import { PILL_IDS } from '../data/alchemy';
 import { BODY_TIERS } from '../data/bodyTree';
 import type { SaveData } from '../engine/core/SaveStore';
 import { describeReward } from './challengeText';
+import { PreviewBox } from './PreviewBox';
 import { IdleSprite } from './IdleSprite';
 import { CollectibleIcon } from './SkillInspector';
 import { LockIcon, StoneIcon } from './TitleAssets';
@@ -25,6 +26,11 @@ interface ChallengeBoardProps {
   save: SaveData | null;
   shown: ChallengeId;
   onShow: (id: ChallengeId) => void;
+  filter: ChallengeFilter;
+  onFilter: (filter: ChallengeFilter) => void;
+  onViewSkin: (skin: PresetId) => void;
+  onViewArt: () => void;
+  onStages: () => void;
 }
 
 const isDone = (save: SaveData | null, id: ChallengeId): boolean => save?.milestones.includes(`challenge:${id}`) ?? false;
@@ -35,28 +41,75 @@ const isSpecialReward = (id: ChallengeId): boolean => CHALLENGES[id].reward.ston
 const SPECIAL = CHALLENGE_IDS.filter(isSpecialReward);
 /** Các khối trên bảng: thưởng đặc biệt đứng đầu, rồi từng nhóm Linh Thạch. */
 const BLOCKS = [
-  { key: 'special', ids: SPECIAL },
+  { key: 'special' as const, ids: SPECIAL },
   ...CHALLENGE_GROUPS.map((group) => ({ key: group, ids: CHALLENGE_IDS.filter((id) => CHALLENGES[id].group === group) })),
 ];
-/** Hai cột một hàng, để phím lên xuống đi đúng như mắt thấy. */
-const ROWS = BLOCKS.flatMap(({ ids }) => Array.from({ length: Math.ceil(ids.length / 2) }, (_, i) => ids.slice(i * 2, i * 2 + 2)));
-const ORDER = ROWS.flat();
+const COLUMNS = 3;
+const STATUSES = ['all', 'open', 'done'] as const;
 
-/** Thẻ kế tiếp khi bấm phím mũi tên: trái phải đi lần lượt, lên xuống đi theo cột. */
-export function stepChallenge(id: ChallengeId, key: string): ChallengeId {
-  if (key === 'ArrowLeft' || key === 'ArrowRight') {
-    return ORDER[(ORDER.indexOf(id) + (key === 'ArrowRight' ? 1 : -1) + ORDER.length) % ORDER.length];
-  }
-  const row = ROWS.findIndex((ids) => ids.includes(id));
-  const next = ROWS[(row + (key === 'ArrowDown' ? 1 : -1) + ROWS.length) % ROWS.length];
-  return next[Math.min(ROWS[row].indexOf(id), next.length - 1)];
+export interface ChallengeFilter {
+  group: 'all' | 'special' | ChallengeGroup;
+  status: (typeof STATUSES)[number];
 }
 
-export function ChallengeBoard({ strings, save, shown, onShow }: ChallengeBoardProps) {
+/** Các khối còn thẻ sau khi lọc. */
+const visibleBlocks = (save: SaveData | null, { group, status }: ChallengeFilter) => BLOCKS
+  .filter(({ key }) => group === 'all' || key === group)
+  .map(({ key, ids }) => ({ key, all: ids, ids: ids.filter((id) => status === 'all' || isDone(save, id) === (status === 'done')) }))
+  .filter(({ ids }) => ids.length > 0);
+
+/** Thẻ kế tiếp khi bấm phím mũi tên trong các thẻ đang hiện: trái phải đi lần lượt, lên xuống đi theo cột. */
+export function stepChallenge(save: SaveData | null, filter: ChallengeFilter, id: ChallengeId, key: string): ChallengeId {
+  const rows = visibleBlocks(save, filter).flatMap(({ ids }) => Array.from({ length: Math.ceil(ids.length / COLUMNS) }, (_, i) => ids.slice(i * COLUMNS, (i + 1) * COLUMNS)));
+  const order = rows.flat();
+  if (order.length === 0) return id;
+  if (!order.includes(id)) return order[0];
+  if (key === 'ArrowLeft' || key === 'ArrowRight') return order[(order.indexOf(id) + (key === 'ArrowRight' ? 1 : -1) + order.length) % order.length];
+  const row = rows.findIndex((ids) => ids.includes(id));
+  const next = rows[(row + (key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length];
+  return next[Math.min(rows[row].indexOf(id), next.length - 1)];
+}
+
+/** Số đã làm trên số cần, cho loại điều kiện đếm được. */
+function tallyOf(save: SaveData | null, id: ChallengeId): [done: number, total: number] | null {
+  const { goal } = CHALLENGES[id];
+  switch (goal.kind) {
+    case 'stars': return [CHAPTER_ONE_STAGES.filter((stage) => (save?.stars[stage] ?? 0) >= goal.stars).length, CHAPTER_ONE_STAGES.length];
+    case 'allTier': return [CHAPTER_ONE_STAGES.filter((stage) => save && isClearedPerilous(save, stage)).length, CHAPTER_ONE_STAGES.length];
+    case 'tally': return [save?.tally[goal.stat] ?? 0, goal.min];
+    case 'recipes': return [save?.recipes.length ?? 0, PILL_IDS.length];
+    case 'enhance': {
+      const items = !save ? [] : goal.pieces === 1 ? save.gear.items : equippedItems(save.gear);
+      return goal.pieces === 1 ? [Math.max(0, ...items.map(({ level }) => level)), goal.level] : [items.filter(({ level }) => level >= goal.level).length, goal.pieces];
+    }
+    case 'vuongBody': return [bodySpent(save?.bodyNodes ?? []), BODY_TIERS.vuong.at];
+    case 'gearSet': {
+      const worn = save ? equippedItems(save.gear) : [];
+      return [Math.max(0, ...worn.map(({ set }) => (set ? worn.filter((item) => item.set === set).length : 0))), goal.pieces];
+    }
+    default: return null;
+  }
+}
+
+function Bar({ strings, tally }: { strings: Strings; tally: [number, number] }) {
+  const [done, total] = tally;
+  return (
+    <span className="challenge-bar">
+      <span><i style={{ transform: `scaleX(${Math.min(1, done / total)})` }} /></span>
+      <small>{Math.min(done, total).toLocaleString(strings.numberLocale)}/{total.toLocaleString(strings.numberLocale)}</small>
+    </span>
+  );
+}
+
+export function ChallengeBoard({ strings, save, shown, onShow, filter, onFilter, onViewSkin, onViewArt, onStages }: ChallengeBoardProps) {
   const text = strings.challenges;
   const total = CHALLENGE_IDS.length;
   const count = CHALLENGE_IDS.filter((id) => isDone(save, id)).length;
   const done = isDone(save, shown);
+  const blocks = visibleBlocks(save, filter);
+  const nameOf = (key: 'special' | ChallengeGroup): string => (key === 'special' ? text.specialGroup : text.groups[key]);
+  const { reward, group } = CHALLENGES[shown];
+  const tally = done ? null : tallyOf(save, shown);
 
   return (
     <>
@@ -65,49 +118,80 @@ export function ChallengeBoard({ strings, save, shown, onShow }: ChallengeBoardP
           {text.count.replace('{done}', String(count)).replace('{total}', String(total))}
           <span aria-hidden="true"><i style={{ transform: `scaleX(${count / total})` }} /></span>
         </p>
-        {BLOCKS.map(({ key, ids }) => {
-          const name = key === 'special' ? text.specialGroup : text.groups[key as ChallengeGroup];
-          return (
+        <div className="challenge-filters">
+          <div role="group" aria-label={text.filterGroup}>
+            {(['all', 'special', ...CHALLENGE_GROUPS] as const).map((id) => (
+              <button key={id} type="button" aria-pressed={filter.group === id} onClick={() => onFilter({ ...filter, group: id })}>{id === 'all' ? text.all : nameOf(id)}</button>
+            ))}
+          </div>
+          <div role="group" aria-label={text.filterStatus}>
+            {STATUSES.map((id) => (
+              <button key={id} type="button" aria-pressed={filter.status === id} onClick={() => onFilter({ ...filter, status: id })}>{id === 'all' ? text.all : id === 'done' ? text.done : text.notDone}</button>
+            ))}
+          </div>
+        </div>
+        {blocks.length === 0 && <p className="challenge-empty">{text.noneShown}</p>}
+        {blocks.map(({ key, ids, all }) => (
           <Fragment key={key}>
-            <h3 className="challenge-heading">{name}</h3>
-            <div className={key === 'special' ? 'challenge-special' : 'challenge-grid'} role="group" aria-label={name}>
-              {ids.map((id) => (
-                <button key={id} type="button" className="challenge-card" data-challenge={id} data-done={isDone(save, id) || undefined}
-              data-special={isSpecialReward(id) || undefined} aria-pressed={id === shown} onClick={() => onShow(id)}>
-              <i>{isDone(save, id) ? <span aria-hidden="true">✓</span> : <LockIcon label={strings.locked} />}</i>
-              <b>{text.names[id]}</b>
-              <small>{!isSpecialReward(id) && <StoneIcon />}{isSpecialReward(id) && <span aria-hidden="true">✦ </span>}{describeReward(id, strings)}</small>
-              <RewardArt id={id} />
-              <em>{isDone(save, id) ? `✓ ${text.done}` : text.notDone}</em>
-                </button>
-              ))}
+            <h3 className="challenge-heading">{nameOf(key)} <small>{all.filter((id) => isDone(save, id)).length}/{all.length}</small></h3>
+            <div className={key === 'special' ? 'challenge-special' : 'challenge-grid'} role="group" aria-label={nameOf(key)}>
+              {ids.map((id) => {
+                const progress = isDone(save, id) ? null : tallyOf(save, id);
+                return (
+                  <button key={id} type="button" className="challenge-card" data-challenge={id} data-done={isDone(save, id) || undefined}
+                    data-special={isSpecialReward(id) || undefined} aria-pressed={id === shown} onClick={() => onShow(id)}>
+                    <i>{isDone(save, id) ? <span aria-hidden="true">✓</span> : <LockIcon label={strings.locked} />}</i>
+                    <b>{text.names[id]}</b>
+                    <small>{!isSpecialReward(id) && <StoneIcon />}{isSpecialReward(id) && <span aria-hidden="true">✦ </span>}{describeReward(id, strings)}</small>
+                    <RewardArt id={id} />
+                    <em>{isDone(save, id) ? `✓ ${text.done}` : text.notDone}</em>
+                    {progress && <Bar strings={strings} tally={progress} />}
+                  </button>
+                );
+              })}
             </div>
           </Fragment>
-          );
-        })}
+        ))}
       </div>
       <aside className="stage-panel challenge-panel" aria-label={text.names[shown]}>
-        <div key={shown} className="stage-info">
-          <div>
-            <h2>{text.names[shown]}</h2>
-            <p className="challenge-state" data-done={done || undefined}>{done ? `✓ ${text.done}` : text.notDone}</p>
-          </div>
-          <section>
+        <div key={shown} className="stage-info goods-panel-body">
+          <PreviewBox badge={done ? `✓ ${text.done}` : text.notDone}>
+            {isSpecialReward(shown) ? <RewardArt id={shown} /> : <ChallengeSeal isDone={done} />}
+          </PreviewBox>
+          <h2>{text.names[shown]}</h2>
+          {tally && <Bar strings={strings} tally={tally} />}
+          <section className="challenge-box">
             <h3>{text.condition}</h3>
             <p>{text.goals[shown]}</p>
           </section>
           {!done && <Progress strings={strings} save={save} id={shown} />}
-          <section>
+          <section className="challenge-box">
             <h3>{text.reward}</h3>
             <p className="challenge-reward" data-special={isSpecialReward(shown) || undefined}>
-              {isSpecialReward(shown) ? <RewardArt id={shown} /> : <StoneIcon />}
+              {!isSpecialReward(shown) && <StoneIcon />}
               <b>{describeReward(shown, strings)}</b>
             </p>
           </section>
-          <p className="stage-note">{text.rules}</p>
+          <p className="challenge-rules">{text.rules}</p>
+          {done && reward.skin && <button type="button" className="screen-jump" onClick={() => onViewSkin(reward.skin)}>{text.viewSkin}</button>}
+          {done && reward.art && <button type="button" className="screen-jump" onClick={onViewArt}>{text.viewArt}</button>}
+          {!done && (group === 'combat' || group === 'milestone' || group === undefined) && CHALLENGES[shown].goal.kind !== 'foundation' && (
+            <button type="button" className="screen-jump" onClick={onStages}>{text.toStages}</button>
+          )}
         </div>
       </aside>
     </>
+  );
+}
+
+/** Ấn thử thách trong khung xem trước của loại thưởng Linh Thạch. */
+function ChallengeSeal({ isDone: done }: { isDone: boolean }) {
+  return (
+    <svg className="challenge-seal" data-done={done || undefined} viewBox="-50 -50 100 100" aria-hidden="true">
+      <path d="M0 -46L32 -32L46 0L32 32L0 46L-32 32L-46 0L-32 -32Z" />
+      <circle r="30" />
+      <path d="M0 -20L6 -6L20 0L6 6L0 20L-6 6L-20 0L-6 -6Z" />
+    </svg>
   );
 }
 
