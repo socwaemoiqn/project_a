@@ -311,7 +311,10 @@ export class RunFlow {
   }
 
   extractCrystals(uid: number): void {
-    this.changeGear((bag) => extractDeal(bag, uid));
+    // Tiếng vỡ đá rồi tiếng chuông.
+    if (!this.changeGear((bag) => extractDeal(bag, uid))) return;
+    this.context.audio.play('guardBreak');
+    this.context.audio.play('levelUp');
   }
 
   fuseCrystals(realm: number, level: number, times: number): void {

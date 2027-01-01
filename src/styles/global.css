@@ -10815,3 +10815,26 @@ li.battle-slot:not([data-skill]) {
 @keyframes craft-charge { 0% { box-shadow: none; } 40% { box-shadow: 0 0 26px 4px #ffd54a; transform: scale(1.06); } 100% { box-shadow: 0 0 8px rgb(255 213 74 / 0.5); transform: scale(1); } }
 @keyframes craft-star { from { opacity: 1; transform: rotate(calc(var(--ray) * 45deg)) translateY(0) scale(0.6); } to { opacity: 0; transform: rotate(calc(var(--ray) * 45deg)) translateY(-52px) scale(1.2); } }
 @media (prefers-reduced-motion: reduce) { .craft-move[data-done] figure, .craft-move-arrow::after { animation: none; } .craft-burst { display: none; } }
+
+/* Tab Tách: một cột rộng, tiêu đề nằm trên lưới, túi trống thu một dòng. */
+.goods-main:has(.craft-wide) > .tabs, .craft-body:has(.craft-wide) { width: min(1240px, 100%); }
+.craft-body > .craft-wide { flex: 1 1 0; }
+.craft-body .craft-wide .craft-list:not([data-worn]):not(:has(.craft-none)) .craft-items { min-height: 90px; }
+
+/* Thanh cuộn mảnh cho mọi vùng cuộn của màn Chế tạo. */
+.goods:has(.craft-body) :is(.goods-main, .craft-body, .craft-items, .craft-right, .craft-furnace, .stage-info) { scrollbar-width: auto; scrollbar-color: auto; }
+.goods:has(.craft-body) :is(.goods-main, .craft-body, .craft-items, .craft-right, .craft-furnace, .stage-info)::-webkit-scrollbar { width: 4px; height: 4px; }
+.goods:has(.craft-body) :is(.goods-main, .craft-body, .craft-items, .craft-right, .craft-furnace, .stage-info)::-webkit-scrollbar-track { background: transparent; }
+.goods:has(.craft-body) :is(.goods-main, .craft-body, .craft-items, .craft-right, .craft-furnace, .stage-info)::-webkit-scrollbar-thumb { background: linear-gradient(var(--accent), var(--jade)); border-radius: 4px; }
+
+/* Viên nhận lại: mỗi cấp một ô vuông có viền màu của cấp, nhãn và số nằm hẳn trong ô. */
+.craft-yield { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px; }
+.craft-yield span { position: relative; display: grid; place-items: center; width: 46px; height: 46px; background: rgb(6 18 20 / 0.85); border: 1px solid var(--tier, var(--line)); border-radius: 8px; }
+.craft-body .craft-yield .crystal-art, .craft-yield .crystal-art { width: 34px; height: 34px; }
+.craft-yield .crystal-art b { position: absolute; left: 2px; top: 0; font-size: 10px; line-height: 1.2; }
+.craft-yield .crystal-art { position: static; }
+.craft-yield span > b { position: absolute; right: 2px; bottom: 0; font-size: 11px; line-height: 1.2; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+.craft-yield[data-new] { justify-content: center; }
+.craft-yield[data-new] span { animation: craft-gain 0.7s cubic-bezier(.22, .8, .24, 1) 2; }
+@keyframes craft-gain { 0%, 100% { transform: scale(1); box-shadow: none; } 45% { transform: scale(1.18); box-shadow: 0 0 14px var(--tier); } }
+@media (prefers-reduced-motion: reduce) { .craft-yield[data-new] span { animation: none; } }

@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { activationsOf, CRYSTAL_LEVELS, CRYSTAL_REALMS, ENHANCE, ENHANCE_MAX, crystalPoints, enhanceScale, noCrystals, shareFor } from '../data/enhance';
+import { CRYSTAL_COLORS } from '../data/crystalColors';
 import { emptyGearBag, GEAR_SLOTS, lineValue, slotOf, type GearBag, type GearItem, type GearSlot } from '../data/gear';
 import type { Strings } from '../data/locale';
 import type { EventBus } from '../engine/core/EventBus';
@@ -46,6 +47,13 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
   /** Bậc Huyền Tinh đang bày; chưa chọn thì theo bậc của món. */
   const [rackRealm, setRackRealm] = useState<number>();
   const [isAsking, setAsking] = useState(false);
+  /** Lần tách vừa xong: Huyền Tinh đã về túi, bày lại ở khung phải cho loé một nhịp. */
+  const [extracted, setExtracted] = useState<{ back: number[]; realm: number }>();
+  useEffect(() => {
+    if (!extracted) return;
+    const timer = window.setTimeout(() => setExtracted(undefined), 1800);
+    return () => window.clearTimeout(timer);
+  }, [extracted]);
   /** Lần chuyển vừa xong, giữ hai món trước khi chuyển để chạy hiệu ứng ở khung phải. */
   const [moved, setMoved] = useState<{ from: GearItem; to: GearItem; level: number }>();
   useEffect(() => {
@@ -88,6 +96,7 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
   const choose = (uid: number): void => {
     setPicked(uid);
     setMoved(undefined);
+    setExtracted(undefined);
     setRackRealm(undefined);
     setBet(noCrystals());
     setResult(undefined);
@@ -96,6 +105,7 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
   const changeTab = (next: CraftTab): void => {
     setTab(next);
     setMoved(undefined);
+    setExtracted(undefined);
     setBet(noCrystals());
     setResult(undefined);
     setAsking(false);
@@ -123,7 +133,7 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
           <span>{label as string}</span>
           <div className="goods-grid craft-items">
             {(group as readonly GearItem[]).map((each) => slot(each, active, () => onPick(each.uid)))}
-            {(group as readonly GearItem[]).length === 0 && <p className="craft-none">{text.noneHere}</p>}
+            {(group as readonly GearItem[]).length === 0 && <p className="craft-none">{tab === 'extract' && index === 1 ? text.noneToExtract : text.noneHere}</p>}
           </div>
         </div>
       ))}
@@ -209,6 +219,16 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
       </>
     );
   };
+  /** Huyền Tinh nhận lại, mỗi cấp một ô vuông: nhãn cấp góc trên trái, số viên góc dưới phải. */
+  const yields = (back: readonly number[], realm: number, isNew: boolean) => (
+    <div className="craft-yield" data-new={isNew || undefined}>
+      {back.map((count, index) => count > 0 && (
+        <span key={index} style={{ '--tier': `#${CRYSTAL_COLORS[index].toString(16).padStart(6, '0')}` } as CSSProperties} aria-label={`${fill(text.crystal, { level: index + 1 })} × ${count}`}>
+          <CrystalIcon level={index + 1} realm={realm} /><b>×{count}</b>
+        </span>
+      ))}
+    </div>
+  );
   const fill = (key: string, values: Record<string, string | number>): string =>
     Object.entries(values).reduce((out, [name, value]) => out.replace(`{${name}}`, typeof value === 'number' ? formatNumber(value, strings) : value), key);
 
@@ -223,6 +243,14 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
     detail = transferView(moved.from, moved.to, moved.level, true);
     // Giữ một nút ở đáy trong lúc hiệu ứng chạy, để focus không rơi ra ngoài bảng.
     action = <button type="button" className="stage-enter" aria-disabled>{text.transfer}</button>;
+  } else if (tab === 'extract' && extracted) {
+    detail = (
+      <>
+        <p className="craft-moved" role="status">{text.extractDone}</p>
+        {yields(extracted.back, extracted.realm, true)}
+      </>
+    );
+    action = <button type="button" className="stage-enter" aria-disabled>{text.extract}</button>;
   } else if (tab === 'fuse') {
     detail = <CrystalInfo strings={strings} owned={owned} picked={crystal} />;
     action = <CrystalActions bus={bus} strings={strings} owned={owned} picked={crystal} />;
@@ -315,21 +343,28 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
     const fee = extractFee(item.level);
     const back = extractYield(item);
     const canRun = stones >= fee;
+    // Món đang mặc hoặc cường hoá cao thì cảnh báo đỏ và gọi đúng tên việc trên nút, để không lỡ tay.
+    const isWorn = worn.includes(item);
+    const isPrized = isWorn || item.level >= 5;
     detail = (
       <>
         {hero(item, 0)}
         <h3 className="gear-group">{text.extractGet}</h3>
-        <div className="craft-yield">
-          {back.map((count, index) => count > 0 && <span key={index}><CrystalIcon level={index + 1} realm={item.realm} />×{count}</span>)}
-        </div>
+        {yields(back, item.realm, false)}
         {price(fee)}
         <p className="craft-small">{text.extractNote}</p>
       </>
     );
     action = isAsking ? (
       <div className="gear-actions gear-confirm" role="group">
-        <p>{fill(text.extractAsk, { name: nameOf(item), fee })}</p>
-        <button type="button" className="stage-enter gear-main" onClick={() => { setAsking(false); bus.emit('cmd:gear-extract', { uid: item.uid }); }}>{text.yes}</button>
+        <p className={isPrized ? 'craft-warn' : undefined}>
+          {isPrized && `${isWorn ? text.extractWorn : fill(text.extractHigh, { level: item.level })} `}{fill(text.extractAsk, { name: nameOf(item), fee })}
+        </p>
+        <button type="button" className="stage-enter gear-main" onClick={() => {
+          setAsking(false);
+          bus.emit('cmd:gear-extract', { uid: item.uid });
+          setExtracted({ back, realm: item.realm });
+        }}>{!isPrized ? text.yes : isWorn ? text.yesWorn : fill(text.yesHigh, { level: item.level })}</button>
         <button type="button" onClick={() => setAsking(false)}>{text.no}</button>
       </div>
     ) : (
@@ -409,10 +444,11 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
           </div>
         )}
         {tab === 'extract' && (
-          <>
+          <section className="craft-left craft-wide">
+            <p className="craft-small">{text.extractIntro}</p>
             {filters}
             {rows(listed, item?.uid, choose)}
-          </>
+          </section>
         )}
         {tab === 'fuse' && (
           <>

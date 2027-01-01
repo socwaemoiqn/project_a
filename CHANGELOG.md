@@ -4,6 +4,11 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.208.0 - 2027-01-01 12:50 - Màn Tách Huyền Tinh gọn và an toàn hơn
+
+- [Giao diện] Huyền Tinh nhận lại bày trong ô vuông riêng, không còn bị cắt; tab Tách rộng hơn, túi trống thu một dòng, thanh cuộn mảnh.
+- [Tính năng] Tách món đang mặc hoặc từ +5 có cảnh báo đỏ; tách xong có tiếng và viên nhận lại loé lên.
+
 ## 0.207.1 - 2027-01-01 12:40 - Lời nhắc vẽ icon trang bị Trúc Cơ
 
 - [Công cụ dev] Thêm lời nhắc vẽ 12 icon cho bộ Phượng Diệm và Thương Hải; script cắt icon nhận tên bộ.
