@@ -11094,3 +11094,12 @@ li.battle-slot:not([data-skill]) {
 .dialog .pill-slots button[aria-pressed='true'] { border-color: #ffe27a; box-shadow: 0 0 0 3px rgb(255 214 92 / 55%), 0 0 22px 6px rgb(255 201 70 / 70%); transform: scale(1.08); }
 .pill-choices b { display: flex; align-items: center; gap: 8px; }
 .pill-choices b em { padding: 1px 7px; font-size: 11px; font-style: normal; color: #10292a; white-space: nowrap; background: var(--accent); border-radius: 999px; }
+/* Khối chỉ số trang bị cao cố định, để nhân vật và sáu ô không xê khi bảng thêm hay bớt dòng; nhiều dòng thì cuộn bên trong. */
+@media (min-width: 761px) {
+  .gear-totals { grid-template-rows: auto minmax(0, 1fr); height: clamp(190px, 33vh, 240px); }
+  .gear-totals > section { display: flex; flex-direction: column; min-height: 0; }
+  .gear-totals ul { flex: 0 1 auto; align-content: start; min-height: 0; max-height: none; }
+  .gear-totals .gear-sets { display: block; max-height: none; }
+  .gear-totals ul::-webkit-scrollbar { width: 4px; }
+  .gear-totals ul::-webkit-scrollbar-thumb { background: rgb(201 165 82 / 60%); border-radius: 2px; }
+}

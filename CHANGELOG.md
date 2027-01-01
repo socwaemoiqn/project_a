@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.215.3 - 2027-01-01 15:14 - Màn Trang bị không còn xê lên xuống
+
+- [Sửa lỗi] Khối chỉ số trang bị cao cố định, nên nhân vật và sáu ô đứng yên khi bảng thêm hay bớt dòng.
+
 ## 0.215.2 - 2027-01-01 15:08 - Chỉnh màn Trang bị
 
 - [Giao diện] Sáu ô đang mặc hiện cấp cường hóa, bậc NK hoặc TC và tên bộ có màu riêng.
