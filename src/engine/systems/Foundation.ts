@@ -2,7 +2,7 @@
  * @file Luật đột phá Trúc Cơ: từ bản lưu suy ra phẩm đạt được bây giờ, giao dịch đột phá và các dòng chỉ số của phẩm đang có.
  * Chỉ có hàm thuần. `RunFlow` gọi rồi đưa vào `SaveStore.transact` và `StatSheet`, `SeclusionDialog` dùng để bày điều kiện; số liệu ở src/data/foundation.ts.
  */
-import { FOUNDATION, FOUNDATION_GRADES, FOUNDATION_TRAINING, type FoundationGrade } from '../../data/foundation';
+import { FOUNDATION, FOUNDATION_BASE_SPEED, FOUNDATION_GRADES, FOUNDATION_TRAINING, type FoundationGrade } from '../../data/foundation';
 import type { ActiveModifier, StatId } from '../../data/stats';
 import { TRIBULATION_STEP } from '../../data/tamMa';
 import type { Deal } from '../core/deal';
@@ -52,7 +52,8 @@ export function foundationModifiers(grade: FoundationGrade | null, step = 0): Ac
   // Phẩm và bậc tu cộng chung một dòng cho mỗi chỉ số, vì bảng chỉ số liệt kê theo nguồn.
   const total = new Map(Object.entries(stats) as [StatId, number][]);
   for (const [stat, add] of Object.entries(FOUNDATION_TRAINING.bonus) as [StatId, number][]) total.set(stat, (total.get(stat) ?? 0) + add * step);
-  return [...total].filter(([, add]) => add !== 0).map(([stat, add]) => ({ stat, add, from: 'foundation' }));
+  const lines: ActiveModifier[] = [...total].filter(([, add]) => add !== 0).map(([stat, add]) => ({ stat, add, from: 'foundation' }));
+  return [...lines, { stat: 'moveSpeed', multiply: FOUNDATION_BASE_SPEED.to / FOUNDATION_BASE_SPEED.from, from: 'foundation' }];
 }
 
 /** Giá của bậc tu luyện Trúc Cơ thứ `step`, đếm từ 0. */

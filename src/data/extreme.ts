@@ -8,7 +8,7 @@ export const EXTREME = {
   /** Hạ ải này rồi thì có thanh sát ý ở mọi ải, trừ Luyện tập và Tâm ma. */
   unlock: 'stage:thon_chay' as MilestoneId,
   /** Số lượt bật trong một trận, và số lượt cộng thêm (một lần) khi boss cuối ra. */
-  uses: 1,
+  uses: 2,
   bossUses: 2,
   /** Phần thanh nạp được khi hạ một con, theo hạng. */
   kill: { normal: 0.03, champion: 0.35 },

@@ -84,6 +84,7 @@ export interface Strings {
   usePearl: string;
   /** Trận Tâm ma. `noteRecorded` dùng khi trận đi từ cảnh độ kiếp, `best` là nhãn của phẩm cao nhất đã đạt. */
   foundation: {
+    baseSpeed: string;
     /** Tên bậc tu Trúc Cơ và chữ của `FoundationPanel`. */
     eyebrow: string; step: string; stepsTitle: string; stepsBonus: string; stepsNone: string; core: string; locked: string; lockedButton: string; view: string; stepsNext: string; stepsDone: string;
     realm: string; seclusion: string; riteTab: string; breakTab: string;
@@ -765,7 +766,7 @@ const vi: Strings = {
   usePearl: 'Tu luyện',
   foundation: {
     eyebrow: 'Trúc Cơ · {grade}', step: '{phase} tầng {layer}', stepsTitle: 'Tu luyện Trúc Cơ', stepsBonus: 'Đang được cộng', core: 'Kết Đan', locked: 'Chưa đột phá. Chỉ xem trước, chưa tu được.', lockedButton: 'Cần đột phá Trúc Cơ', view: 'Xem cảnh giới Trúc Cơ', stepsNone: 'Chưa tu bậc nào.', stepsNext: 'Bậc kế cộng thêm', stepsDone: 'Đã viên mãn Trúc Cơ',
-    realm: 'Trúc Cơ', seclusion: 'Bế quan', riteTab: 'Độ kiếp', breakTab: 'Đột phá', name: 'Trúc Cơ {grade}',
+    baseSpeed: 'Tốc độ chạy cơ bản', realm: 'Trúc Cơ', seclusion: 'Bế quan', riteTab: 'Độ kiếp', breakTab: 'Đột phá', name: 'Trúc Cơ {grade}',
     titles: { pham: '', nhan: 'Nhân Đạo Chân Tu', dia: 'Địa Đạo Chân Nhân', thien: 'Thiên Đạo Chi Tử' }, noTitle: 'Không có danh hiệu',
     stats: { damage: 'Sát thương', maxHp: 'Máu tối đa', spirit: 'Hồi linh lực', moveSpeed: 'Tốc độ chạy', cooldown: 'Thời gian hồi', recovery: 'Giải bất lợi', rerolls: 'Lượt đổi thẻ', critChance: 'Tỉ lệ chí mạng', finalAmp: 'Sát thương cuối', dodge: 'Né tránh', finalReduce: 'Giảm thương cuối' },
     compare: 'So sánh bốn phẩm', conditions: 'Điều kiện',
@@ -1373,7 +1374,7 @@ const vi: Strings = {
   },
   extreme: 'Cực Cảnh',
   extremeMeter: 'Sát ý',
-  extremeHint: 'Hạ quái, đánh boss, đỡ hoàn hảo và lướt xuyên đòn để tích sát ý. Đầy thì bấm V: sát ý nổ quanh người, boss khựng, mạnh và nhanh hơn hẳn trong 10 giây. Lúc đang bật, tối đa 3 tia sét Tử đi lần lượt qua quái con và giết chúng. Mỗi trận bật được 1 lần, boss cuối ra thì thêm 2 lần.',
+  extremeHint: 'Hạ quái, đánh boss, đỡ hoàn hảo và lướt xuyên đòn để tích sát ý. Đầy thì bấm V: sát ý nổ quanh người, boss khựng, mạnh và nhanh hơn hẳn trong 10 giây. Lúc đang bật, tối đa 3 tia sét Tử đi lần lượt qua quái con và giết chúng. Mỗi trận bật được 2 lần, boss cuối ra thì thêm 2 lần.',
   padList: [
     ['R3', 'Bật Cực Cảnh khi thanh sát ý đã đầy'],
     ['Cần trái', 'Di chuyển'],
@@ -1663,7 +1664,7 @@ const en: Strings = {
   usePearl: 'Cultivate',
   foundation: {
     eyebrow: 'Foundation · {grade}', step: '{phase} layer {layer}', stepsTitle: 'Foundation cultivation', stepsBonus: 'Current bonus', core: 'Golden Core', locked: 'Not broken through yet. Preview only.', lockedButton: 'Break through to Foundation first', view: 'View Foundation realm', stepsNone: 'No step taken yet.', stepsNext: 'Next step adds', stepsDone: 'Foundation complete',
-    realm: 'Foundation', seclusion: 'Seclusion', riteTab: 'Tribulation', breakTab: 'Breakthrough', name: '{grade} Foundation',
+    baseSpeed: 'Base move speed', realm: 'Foundation', seclusion: 'Seclusion', riteTab: 'Tribulation', breakTab: 'Breakthrough', name: '{grade} Foundation',
     titles: { pham: '', nhan: 'True Cultivator of Man', dia: 'True Master of Earth', thien: 'Child of Heaven' }, noTitle: 'No title',
     stats: { damage: 'Damage', maxHp: 'Max HP', spirit: 'Spirit regen', moveSpeed: 'Move speed', cooldown: 'Cooldown', recovery: 'Ailment recovery', rerolls: 'Card rerolls', critChance: 'Crit chance', finalAmp: 'Final damage', dodge: 'Dodge', finalReduce: 'Final reduction' },
     compare: 'Compare the four grades', conditions: 'Requirements',
@@ -2271,7 +2272,7 @@ const en: Strings = {
   },
   extreme: 'Cực Cảnh',
   extremeMeter: 'Intent',
-  extremeHint: 'Kill, hit bosses, perfect block and dash through attacks to build killing intent. When full, press V: it bursts around you, staggers bosses, and you are far stronger and faster for 10 seconds. While active, up to 3 death bolts hop from one lesser monster to the next, killing each. Once per fight, plus twice more when the final boss arrives.',
+  extremeHint: 'Kill, hit bosses, perfect block and dash through attacks to build killing intent. When full, press V: it bursts around you, staggers bosses, and you are far stronger and faster for 10 seconds. While active, up to 3 death bolts hop from one lesser monster to the next, killing each. Twice per fight, plus twice more when the final boss arrives.',
   padList: [
     ['R3', 'Unleash Cực Cảnh when the killing intent bar is full'],
     ['Left stick', 'Move'],

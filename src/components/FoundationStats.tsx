@@ -2,7 +2,7 @@
  * @file Cách viết phẩm Trúc Cơ cho người chơi: tên đầy đủ kèm danh hiệu, và danh sách chỉ số của một phẩm.
  * `SeclusionDialog`, `BreakthroughDone` và `CharacterDialog` dùng chung; số liệu ở src/data/foundation.ts.
  */
-import { FOUNDATION, type FoundationBonus, type FoundationGrade } from '../data/foundation';
+import { FOUNDATION, FOUNDATION_BASE_SPEED, type FoundationBonus, type FoundationGrade } from '../data/foundation';
 import type { Strings } from '../data/locale';
 
 export const STAT_ROWS = ['damage', 'maxHp', 'spirit', 'critChance', 'finalAmp', 'dodge', 'finalReduce', 'moveSpeed', 'cooldown', 'recovery', 'rerolls'] as const satisfies readonly (keyof FoundationBonus)[];
@@ -25,6 +25,7 @@ export function foundationLabel(grade: FoundationGrade, strings: Strings): strin
 export function FoundationStats({ grade, strings }: { grade: FoundationGrade; strings: Strings }) {
   return (
     <dl className="tribulation-info">
+      <div><dt>{strings.foundation.baseSpeed}</dt><dd>{FOUNDATION_BASE_SPEED.from.toLocaleString(strings.numberLocale)} → {FOUNDATION_BASE_SPEED.to.toLocaleString(strings.numberLocale)}</dd></div>
       {STAT_ROWS.filter((stat) => FOUNDATION[grade].bonus[stat] !== 0).map((stat) => (
         <div key={stat}><dt>{strings.foundation.stats[stat]}</dt><dd>{formatBonus(grade, stat)}</dd></div>
       ))}
