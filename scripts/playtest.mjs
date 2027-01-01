@@ -1699,17 +1699,34 @@ test('bảng chỉ số: Tab mở và đóng, số khớp với engine, ghi rõ 
   assert.equal(await page.locator('.pause-card').count(), 0);
   const time = await look(page, () => engine.difficulty.time);
   const state = await look(page, () => ({ maxHp: engine.player.maxHp, damage: Math.round(engine.statSheet.values.damage * 1000) / 10 }));
+  // Trang mở đầu là Trận này: thẻ đã lấy, tu vi và cấp của nó. Tiêu đề ghi tên ải và cấp nhân vật.
+  assert.match(await page.locator('.dialog[data-wide] h1, .dialog[data-wide] h2').first().innerText(), /Cấp \d+/i);
+  assert.equal(await page.locator('.stats-card[data-kind="pact"]').count(), 1);
+  assert.match(await page.locator('[data-pick="passive:damage"]').innerText(), /Cấp 2\/5[\s\S]*\+16%/);
+  assert.match(await page.locator('.stats-tribulation').innerText(), /11 giây/);
+  // Thẻ chiêu Q hiện sẵn đủ số, sát thương ghi cả số gốc lẫn số sau buff.
+  assert.match(await page.locator('[data-pick="special:slam"] .stats-numbers').innerText(), /Sát thương\s+32 → [\d.]+[\s\S]*Hồi chiêu\s+4s[\s\S]*Bán kính\s+2\.8/);
+  assert.equal(await page.locator('.stats-card[data-pick^="skill:"] p:not(.element-effect), .stats-card[data-pick^="special:"] p:not(.element-effect)').count(), 0);
+
+  // Phím mũi tên đổi trang: Chỉ số chia ba cột.
+  await page.keyboard.press('ArrowRight');
+  await page.waitForSelector('.stats-columns');
+  assert.equal(await page.locator('.stats-columns > [data-group]').count(), 3);
   const hp = page.locator('[data-stat="maxHp"]');
   assert.equal(await hp.locator('.stats-value b').innerText(), String(state.maxHp));
   assert.deepEqual(await hp.locator('.stats-pill b').allInnerTexts(), ['+15%', '-20%']);
   assert.equal(await page.locator('[data-stat="damage"] .stats-value b').innerText(), `${state.damage}%`);
-  assert.equal(await page.locator('.stats-list [data-kind="pact"]').count(), 1);
-  assert.match(await page.locator('.stats-section > .stats-origins').innerText(), /Cấp 2\/5 · \+16%/);
-  // Ma Khu làm hồi chiêu lâu hơn nên phải đỏ, còn sát thương tăng thì xanh.
+
+  // Bấm tiếp phím mũi tên vẫn đổi trang, kể cả khi thẻ đang focus vừa bị gỡ.
+  await page.keyboard.press('ArrowRight');
+  await page.focus('[data-pick="special:slam"]');
+  await page.keyboard.press('ArrowLeft');
+  await page.waitForSelector('.stats-columns');
+  await page.click('.tabs [data-tab="run"]');
+
+  // Ma Khu làm hồi chiêu lâu hơn: thẻ chiêu ghi số mới ngay.
   await page.evaluate(() => { for (let i = 0; i < 2; i++) engine.bus.emit('cmd:pact', {}); engine.statSheet.set('pacts', [{ stat: 'cooldown', multiply: 1.2, from: 'ma_khu' }]); engine.run.emitProgress(); });
-  const slam = page.locator('.stats-list li', { hasText: 'Bất Khuất Quyền' });
-  await slam.locator('[data-tone="loss"]').waitFor();
-  assert.equal(await slam.locator('[data-tone="gain"]').count(), 1);
+  await page.locator('[data-pick="special:slam"]').getByText('4.8s').waitFor();
   assert.match(await page.locator('.stats-tribulation').innerText(), /6\.5 giây.*5 giây/s);
   // Giữ phím từ lúc mở thì không tự đóng.
   await page.evaluate(() => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { code: 'Tab', repeat: true, bubbles: true })));

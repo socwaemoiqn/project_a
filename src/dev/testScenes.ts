@@ -282,6 +282,10 @@ export const TEST_SCENES = {
       groups: ['hon_no', 'tan_tu_cuop', 'gia_tuong', 'phu_su', 'no_thu', 'thiet_khoi', 'huyet_lang', 'chuong_thiem', 'vu_xa', 'oan_hoa', 'cot_ma'].map((id) => ({ id: id as EnemyId, count: 1 })),
     },
   },
+  'bang-tab': {
+    name: 'Bảng Tab', hint: 'Bấm Tab: đủ năm hệ nên Ngũ Hành Đại Trận đang bật. Đổi trang bằng ← →. Dòng bộ trang bị lấy theo đồ đang mặc trong ô lưu.',
+    setup: { ...BASE, skills: { ngu_kiem: 4, thanh_lien: 6, hoa_cau: 3, dia_liet: 2, tich_diet_chi: 2, kiem_tran: 1 }, groups: [{ id: 'yeu_lang', count: 6 }] },
+  },
   'tu-do': { name: 'Sân trống', hint: 'Tự chọn kỹ năng và thả quái.', setup: BASE },
 } as const satisfies Readonly<Record<string, TestScene>>;
 

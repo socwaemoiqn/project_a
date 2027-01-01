@@ -638,7 +638,16 @@ export interface Strings {
   boons: Record<BoonId, { name: string; text: string }>;
   /** Tên bảng chỉ số, cũng là nhãn nút trong bảng tạm dừng. */
   stats: string;
-  statsBase: string;
+  statsTabs: Record<'run' | 'stats', string>;
+  statsSets: string;
+  statsNoSet: string;
+  statsNumbersNote: string;
+  /** Kỹ năng đã mang vào ván nhưng chưa bốc được thẻ. */
+  statsCarried: string;
+  /** Tên cột của bảng từng cấp kỹ năng, khoá trùng tên trường trong skills.json. */
+  skillColumns: Record<'damage' | 'cooldown' | 'count' | 'radius' | 'pierce' | 'chain' | 'echoes' | 'rings' | 'burn' | 'width' | 'collapse' | 'link' | 'bind' | 'burst' | 'spread' | 'sweep' | 'range' | 'speed' | 'knockback' | 'hitInterval' | 'chainRange' | 'burnTime' | 'burnInterval' | 'limit' | 'life' | 'armTime' | 'orbitDamage' | 'pierceDamage' | 'blastDamage' | 'orbitRadius' | 'pierceRadius' | 'blastRadius' | 'invulnerable' | 'holdMinion' | 'bonusMinion' | 'holdBoss' | 'bonusBoss' | 'duration' | 'moveBonus' | 'slow' | 'damageTaken' | 'pulses' | 'angle' | 'guard' | 'root' | 'delay' | 'harvest' | 'harvestMax' | 'interval', string>;
+  fiveActive: string;
+  fiveInactive: string;
   /** Giải thích cách gộp các dòng cộng thêm. */
   statsNote: string;
   statsSkills: string;
@@ -1511,7 +1520,14 @@ const vi: Strings = {
     van_kiem: { name: 'Vạn Kiếm Giáng Thế', text: 'Tung Q, E hoặc R thì 8 kiếm rơi xuống quái quanh người, mỗi kiếm 30 sát thương (kiếm thứ hai trở đi trên cùng một con còn 50%), cách nhau ít nhất 5 giây.' },
   },
   stats: 'Chỉ số',
-  statsBase: 'Chỉ số cơ bản',
+  statsTabs: { run: 'Kỹ năng trong trận', stats: 'Chỉ số' },
+  statsSets: 'Bộ trang bị',
+  statsNoSet: 'Chưa mặc món thuộc bộ nào.',
+  statsCarried: 'Chưa học',
+  skillColumns: { damage: 'Sát thương', cooldown: 'Hồi chiêu', count: 'Số lượng', radius: 'Bán kính', pierce: 'Xuyên', chain: 'Nảy', echoes: 'Nở thêm', rings: 'Số vòng', burn: 'Thiêu đốt', width: 'Bề rộng', collapse: 'Đá lở', link: 'Tầm nối ấn', bind: 'Trói', burst: 'Bán kính nổ', spread: 'Góc toả', sweep: 'Góc quét', range: 'Tầm', speed: 'Tốc độ bay', knockback: 'Đẩy lùi', hitInterval: 'Nhịp trúng lại', chainRange: 'Tầm truyền sét', burnTime: 'Thời gian cháy', burnInterval: 'Nhịp cháy', limit: 'Số ấn tối đa', life: 'Ấn tồn tại', armTime: 'Chờ kích hoạt', orbitDamage: 'Sát thương vòng', pierceDamage: 'Sát thương xuyên', blastDamage: 'Sát thương nổ', orbitRadius: 'Bán kính vòng', pierceRadius: 'Bán kính xuyên', blastRadius: 'Bán kính nổ', invulnerable: 'Bất tử', holdMinion: 'Giữ quái thường', bonusMinion: 'Quái thường mất máu', holdBoss: 'Giữ boss', bonusBoss: 'Boss mất máu', duration: 'Kéo dài', moveBonus: 'Tăng tốc chạy', slow: 'Làm chậm quái', damageTaken: 'Quái chịu thêm', pulses: 'Số nhịp', angle: 'Góc phun', guard: 'Giảm đòn nhận', root: 'Giữ chân', delay: 'Rơi sau', harvest: 'Mỗi hồn thêm', harvestMax: 'Số hồn tối đa', interval: 'Nhịp bày trận' },
+  statsNumbersNote: 'Số xanh là sau buff, chưa tính chí mạng và khắc chế.',
+  fiveActive: 'Đang kích hoạt · cấp {rank} · mỗi {seconds} giây',
+  fiveInactive: 'Chưa đủ năm hệ',
   statsNote: 'Tu vi và cảnh giới được cộng dồn trước, rồi nhân với phần của Thẻ Nghịch Thiên.',
   statsSkills: 'Kỹ năng thường',
   statsSpecials: 'Kỹ năng đặc biệt',
@@ -2419,7 +2435,14 @@ const en: Strings = {
     van_kiem: { name: 'Sword Rain', text: 'Casting Q, E or R drops 8 swords on nearby foes, 30 damage each (50% for extra swords on the same foe), at least 5 seconds apart.' },
   },
   stats: 'Stats',
-  statsBase: 'Base stats',
+  statsTabs: { run: 'Skills in this run', stats: 'Stats' },
+  statsSets: 'Gear sets',
+  statsNoSet: 'No set pieces equipped.',
+  statsCarried: 'Not learned',
+  skillColumns: { damage: 'Damage', cooldown: 'Cooldown', count: 'Count', radius: 'Radius', pierce: 'Pierce', chain: 'Chains', echoes: 'Echoes', rings: 'Rings', burn: 'Burn', width: 'Width', collapse: 'Rockfall', link: 'Seal link', bind: 'Bind', burst: 'Burst radius', spread: 'Spread', sweep: 'Sweep', range: 'Range', speed: 'Speed', knockback: 'Knockback', hitInterval: 'Hit interval', chainRange: 'Chain range', burnTime: 'Burn time', burnInterval: 'Burn tick', limit: 'Max seals', life: 'Seal lifetime', armTime: 'Arm time', orbitDamage: 'Orbit damage', pierceDamage: 'Pierce damage', blastDamage: 'Blast damage', orbitRadius: 'Orbit radius', pierceRadius: 'Pierce radius', blastRadius: 'Blast radius', invulnerable: 'Invulnerable', holdMinion: 'Holds minions', bonusMinion: 'Minion health lost', holdBoss: 'Holds bosses', bonusBoss: 'Boss health lost', duration: 'Duration', moveBonus: 'Move speed', slow: 'Enemy slow', damageTaken: 'Enemies take more', pulses: 'Hits', angle: 'Cone angle', guard: 'Damage reduction', root: 'Root', delay: 'Falls after', harvest: 'Per soul', harvestMax: 'Max souls', interval: 'Interval' },
+  statsNumbersNote: 'Green numbers include buffs, but not crits or counters.',
+  fiveActive: 'Active · level {rank} · every {seconds}s',
+  fiveInactive: 'Missing elements',
   statsNote: 'Passives and cultivation add up first, then Defiance cards multiply the total.',
   statsSkills: 'Skills',
   statsSpecials: 'Special skills',
