@@ -1,6 +1,6 @@
 /**
- * @file Luật Truy nã: thanh đầy dần theo thời gian và số quái đã hạ, đầy thì báo trước rồi thả thủ lĩnh Đằng gia cùng gia tướng ngoài tầm nhìn; hạ hết thủ lĩnh thì phát `wanted:caught`.
- * Mỗi ván một lần; boss hay tinh anh cuối tới lượt thì thôi. Số liệu ở src/data/wanted.ts, thanh ở `WantedBar`, thưởng ở `RunFlow`.
+ * @file Luật Truy nã: thanh đầy dần theo thời gian và phần quái đã hạ, đầy thì báo trước rồi thả thủ lĩnh Đằng gia cùng gia tướng ngoài tầm nhìn; hạ hết thủ lĩnh thì phát `wanted:caught`.
+ * Mỗi ván một lần; boss hay tinh anh cuối tới lượt thì thôi, toán đang săn cũng rút lui. Số liệu ở src/data/wanted.ts, thanh ở `WantedBar`, thưởng ở `RunFlow`.
  */
 import * as THREE from 'three';
 import { ENEMIES } from '../../data/enemies';
@@ -50,9 +50,10 @@ export class WantedSystem implements GameSystem {
       }
     });
     context.events.on('boss:due', () => {
-      if (this.state !== 'charging' && this.state !== 'warned') return;
+      if (this.state === 'hunting') this.retreat();
+      else if (this.state !== 'charging' && this.state !== 'warned') return;
+      else this.change(null);
       this.isOver = true;
-      this.change(null);
     });
   }
 
@@ -84,7 +85,8 @@ export class WantedSystem implements GameSystem {
   private charge(): void {
     const { progress } = this.context.difficulty;
     const isEarly = progress < WANTED.earliest;
-    let heat = this.isForced ? 1 : Math.min(1, progress * WANTED.perProgress + this.kills * WANTED.perKill);
+    const share = Math.min(1, this.kills / Math.max(1, this.context.spawner.spawned));
+    let heat = this.isForced ? 1 : Math.min(1, progress * (WANTED.base + WANTED.perShare * share));
     if (isEarly && !this.isForced) heat = Math.min(heat, 0.99);
     else if (progress > WANTED.latest && !this.isForced && heat < 1) {
       this.isOver = true;
@@ -98,11 +100,19 @@ export class WantedSystem implements GameSystem {
       return;
     }
     // HUD chỉ vẽ phần trăm tròn, nên chỉ phát khi số đó đổi.
-    const percent = Math.floor(heat * 100);
+    // Thanh không tụt khi một đợt mới làm phần quái đã hạ giảm xuống.
+    const percent = Math.max(this.percent, Math.floor(heat * 100));
     if (percent !== this.percent) {
       this.percent = percent;
       this.change('charging');
     }
+  }
+
+  /** Boss tới: cả toán biến mất, không rơi rương và không có thưởng. */
+  private retreat(): void {
+    for (const enemy of this.context.enemies.active) if (enemy.isHunter) enemy.vanish();
+    this.leaders.length = 0;
+    this.change('fled');
   }
 
   /** Thả các thủ lĩnh và gia tướng cạnh nhau. Trả về false khi sân đã kín và phải thử lại ở frame sau. */

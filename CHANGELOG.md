@@ -4,6 +4,11 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.219.6 - 2027-01-01 19:01 - Truy nã theo số quái đã hạ
+
+- [Cân bằng] Thanh Truy nã đầy theo phần quái bạn đã hạ: đánh hăng thì bị săn sớm, hạ dưới một nửa số quái thì thoát.
+- [Cân bằng] Boss ra thì toán truy sát rút lui, không còn thưởng.
+
 ## 0.219.5 - 2027-01-01 18:52 - Hình Bạch phát chính thức
 
 - [Giao diện] Vương Lâm tóc bạc có hình vẽ riêng: áo tro viền đỏ huyết, hai tay không, niệm ấn và ra chưởng.

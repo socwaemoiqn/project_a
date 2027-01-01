@@ -11195,4 +11195,5 @@ body:has(.wanted-bar) .encounter { top: 110px; }
 @media (prefers-reduced-motion: reduce) { .stage-bar .wanted-bar[data-state='warned'] { animation: none; } }
 /* Bảng thưởng đọc xong thì tự mờ đi, để khỏi che sân tới hết trận. */
 .stage-bar .wanted-bar[data-state='caught'] { animation: wanted-fade 0.6s 8s forwards; }
+.stage-bar .wanted-bar[data-state='fled'] { animation: wanted-fade 0.6s 4s forwards; }
 @keyframes wanted-fade { to { opacity: 0; visibility: hidden; } }

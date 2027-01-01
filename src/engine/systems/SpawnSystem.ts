@@ -51,6 +51,8 @@ export class SpawnSystem implements GameSystem {
   isHeld = false;
   /** Đợt hiện tại, đếm từ 1. Bằng 0 là chưa bắt đầu. */
   private wave = 0;
+  /** Số quái các đợt đã thả trong ván. */
+  private spawnedCount = 0;
   /** Đã tới lượt boss, nên không ra đợt mới nữa. */
   private isBossPhase = false;
   private waveTime = 0;
@@ -73,6 +75,9 @@ export class SpawnSystem implements GameSystem {
   get currentWave(): number {
     return this.wave;
   }
+  get spawned(): number {
+    return this.spawnedCount;
+  }
 
   /** Tắt thì cả bầy tan biến. Bật lại thì bắt đầu từ đợt 1. */
   setEnabled(isEnabled: boolean): void {
@@ -83,7 +88,7 @@ export class SpawnSystem implements GameSystem {
 
   /** Cả bầy tan biến và bắt đầu lại từ đợt 1, nếu đang bật. */
   reset(): void {
-    this.wave = this.waveTime = this.packTime = 0;
+    this.wave = this.waveTime = this.packTime = this.spawnedCount = 0;
     this.isBossPhase = false;
     this.breather = HORDE.breather;
     this.context.difficulty.restart();
@@ -178,6 +183,7 @@ export class SpawnSystem implements GameSystem {
       const id = this.pickQueued();
       if (!id || !this.spawn(id)) return;
       this.queue[id]--;
+      this.spawnedCount++;
     }
   }
 

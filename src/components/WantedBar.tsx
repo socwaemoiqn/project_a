@@ -1,5 +1,5 @@
 /**
- * @file Thanh Truy nã dưới thanh tiến trình của màn: đầy dần, báo toán truy sát sắp tới, và ghi phần thưởng khi hạ được thủ lĩnh.
+ * @file Thanh Truy nã dưới thanh tiến trình của màn: đầy dần, báo toán truy sát sắp tới hoặc đã rút, và ghi phần thưởng khi hạ được thủ lĩnh.
  * Nghe `wanted:change` và `wanted:reward`; luật ở `WantedSystem`. Kiểu dáng: `.wanted-bar` trong global.css.
  */
 import { useEffect, useState } from 'react';
@@ -32,6 +32,7 @@ export function WantedBar({ bus, strings }: { bus: EventBus; strings: Strings })
       {state === 'charging' && <span className="wanted-line" role="meter" aria-label={text.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><i style={{ transform: `scaleX(${percent / 100})` }} /></span>}
       {state === 'warned' && <span>{text.warned}</span>}
       {state === 'hunting' && <span>{text.hunting.replace('{left}', String(left))}</span>}
+      {state === 'fled' && <span>{text.fled}</span>}
       {state === 'caught' && reward && (
         <span>
           {text.caught.replace('{stones}', formatNumber(reward.stones, strings)).replace('{count}', String(reward.crystals)).replace('{level}', String(reward.level)).replace('{herbs}', String(reward.materials))}
