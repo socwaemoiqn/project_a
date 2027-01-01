@@ -9,7 +9,7 @@ import { PRESET_FOOT_RINGS } from '../../data/footRings';
 import { lookOf, WHITE_HAIR } from '../../data/whiteHair';
 import type { FoundationGrade } from '../../data/foundation';
 import { FoundationAura } from '../entities/FoundationAura';
-import { BodyAura } from '../entities/BodyAura';
+import { BodyAura, type BodyAuraTier } from '../entities/BodyAura';
 import { GearAura } from '../entities/GearAura';
 import type { SetTiers } from '../../data/gear';
 import type { AssetRegistry } from '../core/AssetRegistry';
@@ -197,7 +197,7 @@ export class ModularCharacterRig {
     this.weaponTip.position.y = WEAPON_TIP * PIXEL;
     this.turn.add(this.hips, this.sheet.body);
     this.billboard.rotation.order = 'YXZ';
-    this.billboard.add(this.turn);
+    this.billboard.add(this.bodyAura.back, this.turn);
     this.root.add(this.shadowBlob, this.footRing.mesh, this.aura.group, this.gearAura.group, this.bodyAura.group, this.billboard);
 
     cape.position.y = CAPE.y * PIXEL;
@@ -254,9 +254,9 @@ export class ModularCharacterRig {
     this.gearAura.set(tiers);
   }
 
-  /** Hào quang khi đầy Vương Thể. */
-  setBodyAura(isOn: boolean): void {
-    this.bodyAura.set(isOn);
+  /** Hào quang của cây Thể Tu, null là không có. */
+  setBodyAura(tier: BodyAuraTier | null): void {
+    this.bodyAura.set(tier);
   }
 
   setPreset(preset: PresetId): void {

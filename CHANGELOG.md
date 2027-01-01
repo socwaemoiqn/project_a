@@ -4,6 +4,27 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.223.1 - 2027-01-01 20:44 - Rà lại Thần Thể
+
+- [Giao diện] Đầy Vương Thể thì tab Thể Tu mở thẳng vào Thần Thể, kể cả khi đã đầy Thần Thể. Nền Thần Thể chạy mượt hơn.
+
+## 0.223.0 - 2027-01-01 20:32 - Danh hiệu, hào quang và nền Thần Thể
+
+- [Tính năng] Đầy Vương Thể hoặc Thần Thể thì có danh hiệu rực lửa trên đầu nhân vật, nằm trên dòng cảnh giới.
+- [Tính năng] Hào quang Thần Thể: cột khí lam sau lưng, đốm sáng dày hơn và tia điện. Tắt được trong Cài đặt.
+- [Giao diện] Tab Thần Thể có nền riêng: trời đêm, pháp tướng khổng lồ, trận đồ bát quái, sét và linh khí cuộn lên.
+
+## 0.222.1 - 2027-01-01 20:24 - Lướt chấn sóng cho chạy nhanh
+
+- [Cân bằng] Lướt dội được sóng thì chạy nhanh hơn 15% trong 2 giây, có vệt ngọc dưới chân. Không cộng dồn.
+
+## 0.222.0 - 2027-01-01 20:18 - Thần Thể và Lướt chấn sóng
+
+- [Tính năng] Cây Thể Tu mở cấp Thần Thể khi đã đầy Vương Thể: 10 huyệt trên Nhâm mạch, tổng 28 điểm.
+- [Tính năng] Đủ 60 điểm thì cú lướt (phím Shift) thành Lướt chấn sóng: dội một vòng sóng hất lùi quái thường và gây sát thương nhỏ, hồi 3 giây. Tinh anh và boss không bị đẩy.
+- [Cân bằng] Thắng lần đầu các ải Chương 2 cho điểm Thể Tu (tổng 21 điểm). Ải đã thắng trước đó được nhận bù.
+- [Tài liệu] docs/plan/phase-09c ghi lại đợt Thần Thể.
+
 ## 0.221.2 - 2027-01-01 20:01 - Hình ba người ở Phường thị, hàng tab Túi đồ đứng yên
 
 - [Giao diện] Chưởng quầy, người giao việc và lão thuyết thư có hình vẽ chính thức.

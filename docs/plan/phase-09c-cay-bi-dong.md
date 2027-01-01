@@ -32,6 +32,17 @@ Chỉ làm cây Thể Tu, cấp Vương Thể. Thay cho phần "Ba cây" và "S�
 - Điểm (tối đa 28): Lối vào hậu sơn 3, Trúc Cơ 7, Hậu sơn (Cửu U Yêu Vương) 4, Cổ Đàm 4, mỗi thử thách 1.
 - Nút cộng chỉ số: máu +8%, hồi linh lực +6%, hồi máu +6%. Các huyệt còn lại đổi luật lướt, đỡ và đẩy lùi. Phần này nằm trong 10% của cây ở trần sức mạnh; chưa đo bằng máy cân bằng.
 
+## Quyết định ngày 2027-01-01 (đợt 2: Thần Thể)
+
+Thay cho con số ở đợt 1 bên trên ở những chỗ khác nhau.
+
+- Vương Thể giữ nguyên: 12 huyệt, 32 điểm.
+- Điểm Chương 2 (lần thắng đầu, mọi bậc): Hạ Sơn, Đầm Sương, Truy Sát, Thôn Cháy 2 điểm; Nợ Cũ, Đằng Lệ, Quyết Minh 3; Huyết Cừu 4 (tổng 21). Người đã thắng được bù khi mở bản lưu. Thử thách vẫn 1 điểm. Tổng tối đa 81.
+- Thần Thể: mở khi đầy Vương Thể. 10 huyệt trên Nhâm mạch, 28 điểm (4 huyệt giá 2, 4 huyệt giá 3, 2 huyệt giá 4), mỗi huyệt +0,3% chí mạng. Máu +4% (2 huyệt), giảm sát thương +2% (2 huyệt), phân thân hồi nhanh hơn 1 giây, phân thân nổ mạnh hơn 30%, nổ rộng hơn 20%, hồi linh lực +5% (2 huyệt), lướt tốn ít linh lực hơn 6%.
+- Nút lớn (tiêu đủ 60 điểm): Lướt chấn sóng, bản nâng cấp của cú lướt hiện tại, dùng đúng phím lướt (Shift). Vòng sóng đẩy lùi quái thường, sát thương 1 nhát chém, hồi riêng 3 giây; tinh anh và boss không bị đẩy. Phân thân Vương Thể vẫn chạy cùng. Người dùng thêm cùng ngày: lướt dội sóng thì chạy nhanh hơn 15% trong 2 giây.
+- Người dùng duyệt thêm cùng ngày (0.223.0): danh hiệu Thể Tu nằm trên dòng cảnh giới, màu riêng (đỏ cam, đỏ thẫm) và có hiệu ứng mạnh; hào quang riêng của Thần Thể; nền tab Thần Thể dựng bằng code, dữ hơn Vương Thể.
+- Chưa đo cân bằng.
+
 ## Checklist theo thứ tự
 
 Tình trạng ngày 2026-12-30: đợt 1 (Thể Tu) xong ở 0.171.0 tới 0.174.0, gồm dữ liệu, điểm, tẩy điểm, màn hình, hào quang. Các ô dưới đây tính cho đủ ba cây nên vẫn để trống.

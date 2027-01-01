@@ -12,6 +12,7 @@ import { noCrystals } from '../data/enhance';
 import { FOUNDATION_PILL_PRICE, HERB_GRADES } from '../data/herbs';
 import { LOCALES } from '../data/locale';
 import { emptyGearBag, GEAR_GRADES, GEAR_IDS, SET_REALM, setOf, type GearGrade } from '../data/gear';
+import { BODY_REWARDS } from '../data/bodyTree';
 import { bodyPoints } from '../engine/systems/BodyTree';
 import { createGear, lootDeal } from '../engine/systems/Gear';
 import { STAGE_IDS, STAGES } from '../data/stages';
@@ -104,7 +105,7 @@ export const TRAINER_ITEMS: readonly TrainerItem[] = [
     describe: (save) => (save ? `${bodyPoints(save)} điểm, ${save.bodyNodes.length} huyệt` : '0'),
     buttons: [
       { label: 'Đủ mọi điểm', deal: { apply: (draft) => {
-        draft.bodyStages = ['loi_hau_son', 'stage_1', 'co_dam'];
+        draft.bodyStages = Object.keys(BODY_REWARDS.stages) as (keyof typeof BODY_REWARDS.stages)[];
         draft.foundation ??= TAM_MA_GRADES[0];
         draft.milestones = [...new Set([...draft.milestones, ...CHALLENGE_IDS.map((id) => `challenge:${id}` as const)])];
       } } },

@@ -1,17 +1,18 @@
 /**
  * @file Trang Thể Tu của bảng Nhân vật: thân người đứng (ảnh figure.webp), mỗi huyệt là một nút, khai mở tới đâu dây kinh mạch nổi và phát sáng tới đó.
+ * Vương Thể trải khắp người; Thần Thể nằm trên Nhâm mạch nên khung hình phóng vào thân mình.
  * Bên trái là bốn cấp thân thể, bên phải là huyệt đang xem và nút lớn. Luật ở engine/systems/BodyTree.ts, số liệu ở data/bodyTree.ts, chữ ở `body` trong locale.ts.
  * Dáng ở `.body-tree` trong global.css. Gửi `cmd:body-open` và `cmd:body-reset`.
  */
 import { useState, type CSSProperties } from 'react';
-import { BODY_NODE_CRIT, BODY_NODE_IDS, BODY_NODES, BODY_PERKS, BODY_TIER_IDS, BODY_TIERS, type BodyEffect, type BodyNodeId, type BodyPerkId, type BodyTierId } from '../data/bodyTree';
+import { BODY_NODE_CRIT, BODY_NODE_IDS, BODY_NODES, BODY_PERKS, BODY_TIER_IDS, BODY_TIERS, type BodyEffect, type BodyNodeId, type BodyPerkId, type BodyStatId, type BodyTierId } from '../data/bodyTree';
 import type { Strings } from '../data/locale';
 import type { StatId } from '../data/stats';
 import type { EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
 import { StatIcon } from './upgradeIcons';
 import { MeridianFloorAura, MeridianStatIcon, NodeUnlockedCheckIcon } from './CultivationAssets';
-import { bodyModifiers, bodyPerks, bodyPoints, bodySpent, isBodyNodeReady, isVuongBody } from '../engine/systems/BodyTree';
+import { bodyModifiers, bodyPerks, bodyPoints, bodySpent, hasBodyTier, isBodyNodeReady, isThanBody, isVuongBody } from '../engine/systems/BodyTree';
 
 interface BodyTreePanelProps {
   bus: EventBus;
@@ -38,7 +39,33 @@ const BRANCHES: Partial<Record<BodyNodeId, readonly string[]>> = {
   an_duong: ['M300 128Q270 122 252 138', 'M300 128Q282 160 270 190L272 226'],
   bach_hoi: ['M300 44Q262 60 252 112', 'M300 44Q286 82 300 128'],
 };
-const PERCENT_PERKS = new Set(['dashCost', 'dashCooldown', 'guardDrain', 'knockback']);
+const PERCENT_PERKS = new Set(['dashCost', 'dashCooldown', 'guardDrain', 'knockback', 'decoyDamage', 'decoyRadius']);
+
+/** Trận đồ của nền Thần Thể: ba vòng và tám quẻ. */
+const TRIGRAMS = [0b111, 0b110, 0b101, 0b100, 0b000, 0b001, 0b010, 0b011];
+
+/** Nền riêng của tab Thần Thể: trời đêm, pháp tướng khổng lồ, trận đồ bát quái xoay, sét và linh khí cuộn lên. Đầy cấp thì bừng sáng. */
+function ThanSky({ isFull }: { isFull: boolean }) {
+  return (
+    <div className="than-sky" data-full={isFull || undefined} aria-hidden="true">
+      <img className="than-avatar" src={FIGURE} alt="" draggable={false} />
+      <svg className="than-array" viewBox="-200 -200 400 400">
+        <circle r="190" /><circle r="172" strokeDasharray="3 9" /><circle r="118" /><circle r="108" strokeDasharray="22 8" />
+        {TRIGRAMS.map((lines, side) => (
+          <g key={side} transform={`rotate(${side * 45}) translate(0 -147)`}>
+            {[0, 1, 2].map((row) => (lines >> row) & 1
+              ? <path key={row} d={`M-20 ${row * 10 - 10}H20`} />
+              : <path key={row} d={`M-20 ${row * 10 - 10}H-4M4 ${row * 10 - 10}H20`} />)}
+          </g>
+        ))}
+      </svg>
+      {['M30 0L20 14L27 17L14 35L24 38L12 57L19 59L8 76L16 78L4 100', 'M10 0L22 17L15 20L29 39L18 43L31 61L23 63L34 80L27 83L36 100'].map((d, i) => (
+        <svg key={d} className="than-bolt" data-side={i} viewBox="0 0 40 100" preserveAspectRatio="none"><path d={d} /></svg>
+      ))}
+      {Array.from({ length: 18 }, (_, i) => <i key={i} style={{ '--i': i } as CSSProperties} />)}
+    </div>
+  );
+}
 
 /** Đường mạch từ huyệt cần trước tới huyệt này; huyệt đôi thì hai đường đối xứng. */
 function veinsOf(id: BodyNodeId): string[] {
@@ -50,7 +77,13 @@ function veinsOf(id: BodyNodeId): string[] {
   return node.isPair ? [path(px, node.x), path(mirror(px), mirror(node.x))] : [path(px, node.x)];
 }
 
-const VEINS = Object.fromEntries(BODY_NODE_IDS.map((id) => [id, { main: veinsOf(id), twigs: BRANCHES[id] ?? [] }])) as Record<BodyNodeId, { main: string[]; twigs: readonly string[] }>;
+/** Lạc mạch của huyệt Nhâm mạch toả ngang ra hai bên như xương sườn. */
+function twigsOf(id: BodyNodeId): readonly string[] {
+  const { tier, y } = BODY_NODES[id];
+  return tier === 'than' ? [`M300 ${y}Q272 ${y - 4} 244 ${y - 22}`] : BRANCHES[id] ?? [];
+}
+
+const VEINS = Object.fromEntries(BODY_NODE_IDS.map((id) => [id, { main: veinsOf(id), twigs: twigsOf(id) }])) as Record<BodyNodeId, { main: string[]; twigs: readonly string[] }>;
 
 export function describeBodyEffect(effect: BodyEffect, strings: Strings): string {
   if (effect.kind === 'none') return '';
@@ -60,8 +93,18 @@ export function describeBodyEffect(effect: BodyEffect, strings: Strings): string
   return strings.body.effects[key].replace('{value}', String(shown));
 }
 
-/** Huyệt khai mở sau cùng: vẽ to hơn, có khung thoi. */
-const MAJOR_NODE = BODY_NODE_IDS[BODY_NODE_IDS.length - 1];
+type NodeTier = 'vuong' | 'than';
+const TIER_NODES: Record<NodeTier, BodyNodeId[]> = {
+  vuong: BODY_NODE_IDS.filter((id) => BODY_NODES[id].tier === 'vuong'),
+  than: BODY_NODE_IDS.filter((id) => BODY_NODES[id].tier === 'than'),
+};
+/** Khung nhìn thân người và cỡ chú thích ở mỗi cấp: Thần Thể phóng vào thân mình nên chú thích thu lại tương ứng. */
+const VIEWS: Record<NodeTier, { box: string; left: number; width: number; tip: number }> = {
+  vuong: { box: '-10 -10 620 1190', left: -10, width: 620, tip: 1 },
+  than: { box: '100 150 400 520', left: 100, width: 400, tip: 0.46 },
+};
+/** Huyệt khai mở sau cùng của mỗi cấp: vẽ to hơn, có khung thoi. */
+const MAJOR_NODES = new Set<BodyNodeId>(Object.values(TIER_NODES).map((ids) => ids[ids.length - 1]));
 const MAJOR_SCALE = 1.35;
 const TIP_WIDTH = 420;
 
@@ -74,7 +117,7 @@ type EffectKey = StatId | BodyPerkId;
 interface EffectLine { key: EffectKey; text: string }
 
 /** Luật riêng của thân thể không phải chỉ số trang bị, nên mượn icon gần nghĩa nhất. */
-const PERK_ICON: Record<BodyPerkId, StatId> = { dashCost: 'moveSpeed', dashCooldown: 'cooldown', guardDrain: 'finalReduce', parryRefund: 'spirit', knockback: 'resist' };
+const PERK_ICON: Record<BodyPerkId, StatId> = { dashCost: 'moveSpeed', dashCooldown: 'cooldown', guardDrain: 'finalReduce', parryRefund: 'spirit', knockback: 'resist', decoyCooldown: 'cooldown', decoyDamage: 'damage', decoyRadius: 'magnet' };
 const isPerk = (key: EffectKey): key is BodyPerkId => key in PERK_ICON;
 
 /** Chỉ số kèm icon, cùng màu với bên trang bị. */
@@ -93,7 +136,7 @@ function summarize(opened: readonly BodyNodeId[], strings: Strings): EffectLine[
   const stats = new Map<string, number>();
   for (const { stat, add } of bodyModifiers(opened)) stats.set(stat, (stats.get(stat) ?? 0) + (add ?? 0));
   for (const [stat, add] of stats) {
-    lines.push({ key: stat as StatId, text: stat === 'critChance' ? describeCrit(add, strings) : describeBodyEffect({ kind: 'stat', stat: stat as 'maxHp' | 'spirit', add }, strings) });
+    lines.push({ key: stat as StatId, text: stat === 'critChance' ? describeCrit(add, strings) : describeBodyEffect({ kind: 'stat', stat: stat as BodyStatId, add }, strings) });
   }
   const perks = bodyPerks(opened);
   for (const perk of BODY_PERKS) {
@@ -105,18 +148,23 @@ function summarize(opened: readonly BodyNodeId[], strings: Strings): EffectLine[
 export function BodyTreePanel({ bus, strings, save }: BodyTreePanelProps) {
   const text = strings.body;
   const opened = save?.bodyNodes ?? [];
-  const next = BODY_NODE_IDS.find((id) => !opened.includes(id));
   const [picked, setPicked] = useState<BodyNodeId | null>(null);
-  const [tier, setTier] = useState<BodyTierId>('vuong');
+  // Đầy Vương Thể rồi thì mở thẳng vào Thần Thể, kể cả khi đã đầy Thần Thể.
+  const [tier, setTier] = useState<BodyTierId>(() => (isVuongBody(opened) ? 'than' : 'vuong'));
+  const view: NodeTier = tier === 'than' ? 'than' : 'vuong';
+  const ids = TIER_NODES[view];
+  const next = ids.find((id) => !opened.includes(id));
   const [isConfirming, setConfirming] = useState(false);
   /** Huyệt đang được rê chuột hoặc focus, để hiện chú thích. */
   const [hovered, setHovered] = useState<BodyNodeId | null>(null);
-  const shown = picked ?? next ?? BODY_NODE_IDS[BODY_NODE_IDS.length - 1];
+  const shown = picked && ids.includes(picked) ? picked : next ?? ids[ids.length - 1];
   const node = BODY_NODES[shown];
   const earned = save ? bodyPoints(save) : 0;
   const spent = bodySpent(opened);
   const left = earned - spent;
-  const isFull = isVuongBody(opened);
+  const isVuong = isVuongBody(opened);
+  const isThan = isThanBody(opened);
+  const isFull = view === 'than' ? isThan : isVuong;
   const isOpen = opened.includes(shown);
   const isReady = save !== null && isBodyNodeReady(save, shown);
   const spec = BODY_TIERS[tier];
@@ -127,8 +175,8 @@ export function BodyTreePanel({ bus, strings, save }: BodyTreePanelProps) {
   const canOpen = (id: BodyNodeId): boolean => save !== null && isBodyNodeReady(save, id);
   /** Dòng nói rõ vì sao chưa mở được. */
   const isSealed = (id: BodyNodeId): boolean => BODY_NODES[id].needsFoundation === true && !save?.foundation;
-  const isShut = (id: BodyNodeId): boolean => isLockedByPath(id) || isSealed(id);
-  const reason = isOpen || isReady ? null : isLockedByPath(shown)
+  const isShut = (id: BodyNodeId): boolean => isLockedByPath(id) || isSealed(id) || !hasBodyTier(opened, id);
+  const reason = isOpen || isReady ? null : !hasBodyTier(opened, shown) ? text.needVuong : isLockedByPath(shown)
     ? text.needPrevious.replace('{node}', text.nodes[node.requires as BodyNodeId])
     : isSealed(shown) ? text.needFoundation : text.needPoints.replace('{count}', String(node.cost - left));
   const label = isReady ? text.open.replace('{cost}', String(node.cost)) : isShut(shown) ? text.notUnlocked : text.noPoints;
@@ -139,15 +187,17 @@ export function BodyTreePanel({ bus, strings, save }: BodyTreePanelProps) {
 
   const show = (id: BodyNodeId): void => {
     setPicked(id);
-    setTier('vuong');
+    setTier(BODY_NODES[id].tier);
   };
+  const { box, left: viewLeft, width: viewWidth, tip } = VIEWS[view];
 
   return (
     <>
+      {view === 'than' && <ThanSky isFull={isThan} />}
       <div className="body-tree">
         <p className="body-points">
           <span className="pill">{text.left} <b>{left}</b></span>
-          <span className="pill">{text.spent} <b>{spent}</b> / {BODY_TIERS.vuong.at}</span>
+          <span className="pill">{text.spent} <b>{spent}</b> / {BODY_TIERS[isVuong ? 'than' : 'vuong'].at}</span>
           <button
             type="button" className="body-reset" aria-disabled={opened.length === 0}
             onBlur={() => setConfirming(false)}
@@ -176,15 +226,15 @@ export function BodyTreePanel({ bus, strings, save }: BodyTreePanelProps) {
               );
             })}
           </nav>
-          <svg className="body-figure" viewBox="-10 -10 620 1190" role="group" aria-label={text.title} data-full={isFull || undefined}>
+          <svg className="body-figure" viewBox={box} role="group" aria-label={text.title} data-tier={view} data-full={isFull || undefined}>
             <defs>
-              <radialGradient id="body-light"><stop offset="0" stopColor="#f0c763" stopOpacity=".4" /><stop offset="1" stopColor="#f0c763" stopOpacity="0" /></radialGradient>
+              <radialGradient id="body-light"><stop offset="0" stopColor={BODY_TIERS[view].color} stopOpacity=".4" /><stop offset="1" stopColor={BODY_TIERS[view].color} stopOpacity="0" /></radialGradient>
               <filter id="body-blur" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9" /></filter>
             </defs>
             {isFull && <g className="body-halo"><ellipse cx="300" cy="580" rx="300" ry="590" fill="url(#body-light)" /></g>}
             <MeridianFloorAura className="meridian-floor" x="20" y="1065" width="560" height="172" />
             <image className="body-image" href={FIGURE} width="600" height="1170" />
-            {BODY_NODE_IDS.map((id) => (
+            {ids.map((id) => (
               <g key={id} className="body-vein" data-on={opened.includes(id) || undefined}>
                 {VEINS[id].main.map((d) => (
                   <g key={d}><path className="dormant" d={d} /><path className="glow" d={d} /><path className="core" d={d} pathLength={100} /><path className="flow" d={d} /></g>
@@ -197,9 +247,10 @@ export function BodyTreePanel({ bus, strings, save }: BodyTreePanelProps) {
                 ))}
               </g>
             ))}
-            {BODY_NODE_IDS.map((id) => {
+            {ids.map((id) => {
               const { x, y, isPair } = BODY_NODES[id];
-              const size = id === MAJOR_NODE ? MAJOR_SCALE : 1;
+              const isMajor = MAJOR_NODES.has(id);
+              const size = (isMajor ? MAJOR_SCALE : 1) * (view === 'than' ? 0.85 : 1);
               return (
                 <g
                   key={id} className="body-node" role="button" tabIndex={0} aria-pressed={id === shown}
@@ -211,9 +262,9 @@ export function BodyTreePanel({ bus, strings, save }: BodyTreePanelProps) {
                   {(isPair ? [x, mirror(x)] : [x]).map((cx) => (
                     <g key={cx}>
                       <circle className="halo" cx={cx} cy={y} r={27 * size} />
-                      {id === MAJOR_NODE && (
+                      {isMajor && (
                         <>
-                          <path className="frame" d={`M${cx} ${y - 36}L${cx + 36} ${y}L${cx} ${y + 36}L${cx - 36} ${y}Z`} />
+                          <path className="frame" d={`M${cx} ${y - 27 * size}L${cx + 27 * size} ${y}L${cx} ${y + 27 * size}L${cx - 27 * size} ${y}Z`} />
                           <circle className="outer" cx={cx} cy={y} r={15 * size + 7} />
                         </>
                       )}
@@ -228,22 +279,25 @@ export function BodyTreePanel({ bus, strings, save }: BodyTreePanelProps) {
             {hovered && (() => {
               const { x, y } = BODY_NODES[hovered];
               // Sát đỉnh đầu thì chú thích nằm dưới huyệt.
-              const top = y < 130 ? y + 46 : y - 130;
+              const top = view === 'vuong' && y < 130 ? y + 46 : y - 20 - 110 * tip;
+              const at = Math.min(viewLeft + viewWidth - TIP_WIDTH * tip, Math.max(viewLeft, x - (TIP_WIDTH * tip) / 2));
               return (
-                <foreignObject x={Math.min(610 - TIP_WIDTH, Math.max(-10, x - TIP_WIDTH / 2))} y={top} width={TIP_WIDTH} height="110" pointerEvents="none">
-                  <p className="body-tip"><b>{text.nodes[hovered]}</b><span>{tipState(hovered)}</span></p>
-                </foreignObject>
+                <g transform={`translate(${at} ${top}) scale(${tip})`} pointerEvents="none">
+                  <foreignObject width={TIP_WIDTH} height="110">
+                    <p className="body-tip"><b>{text.nodes[hovered]}</b><span>{tipState(hovered)}</span></p>
+                  </foreignObject>
+                </g>
               );
             })()}
           </svg>
         </div>
       </div>
-      <aside className="stage-panel body-panel" aria-label={tier === 'vuong' ? text.nodes[shown] : text.tiers[tier].name}>
+      <aside className="stage-panel body-panel" aria-label={spec.isLocked ? text.tiers[tier].name : text.nodes[shown]}>
         <div className="stage-info">
-          {tier === 'vuong' ? (
+          {!spec.isLocked ? (
             <>
               <div>
-                <p className="body-realm">{text.tiers.vuong.name} · {text.tiers.vuong.realm}</p>
+                <p className="body-realm">{text.tiers[tier].name} · {text.tiers[tier].realm}</p>
                 <h2 style={{ color: spec.color }}>{text.nodes[shown]}</h2>
               </div>
               <p className="body-effect">
@@ -267,19 +321,20 @@ export function BodyTreePanel({ bus, strings, save }: BodyTreePanelProps) {
             <p>{text.tiers[tier].grandDesc}</p>
           </section>
           <p className="stage-note">{text.sources}</p>
-          {tier === 'vuong' && (
+          {!spec.isLocked && (
             <section className="body-total">
               <h3><MeridianStatIcon />{text.totalTitle}</h3>
               {totals.length === 0 ? <p className="body-total-empty">{text.totalEmpty}</p> : (
                 <ul>
                   {totals.map((line) => <li key={line.key}><EffectStat line={line} /></li>)}
-                  {isFull && <li className="is-skill">{text.skill.replace('{name}', text.tiers.vuong.grand)}</li>}
+                  {isVuong && <li className="is-skill">{text.skill.replace('{name}', text.tiers.vuong.grand)}</li>}
+                  {isThan && <li className="is-skill">{text.skill.replace('{name}', text.tiers.than.grand)}</li>}
                 </ul>
               )}
             </section>
           )}
         </div>
-        {tier === 'vuong' && (isOpen ? (
+        {!spec.isLocked && (isOpen ? (
           <p className="body-badge"><NodeUnlockedCheckIcon />{text.opened}</p>
         ) : (
           <>

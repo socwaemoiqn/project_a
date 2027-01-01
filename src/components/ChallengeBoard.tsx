@@ -83,7 +83,7 @@ function tallyOf(save: SaveData | null, id: ChallengeId): [done: number, total: 
       const items = !save ? [] : goal.pieces === 1 ? save.gear.items : equippedItems(save.gear);
       return goal.pieces === 1 ? [Math.max(0, ...items.map(({ level }) => level)), goal.level] : [items.filter(({ level }) => level >= goal.level).length, goal.pieces];
     }
-    case 'vuongBody': return [bodySpent(save?.bodyNodes ?? []), BODY_TIERS.vuong.at];
+    case 'vuongBody': return [Math.min(bodySpent(save?.bodyNodes ?? []), BODY_TIERS.vuong.at), BODY_TIERS.vuong.at];
     case 'gearSet': {
       const worn = save ? equippedItems(save.gear) : [];
       return [Math.max(0, ...worn.map(({ set }) => (set ? worn.filter((item) => item.set === set).length : 0))), goal.pieces];

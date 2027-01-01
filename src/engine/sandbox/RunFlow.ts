@@ -1277,13 +1277,13 @@ export class RunFlow {
     const { saves, stats, player } = this.context;
     stats.set('body', bodyModifiers(nodes));
     player.body = bodyPerks(nodes);
-    player.rig.setBodyAura(player.body.isDecoy && saves.loadSettings().hasBodyAura);
+    player.rig.setBodyAura(!saves.loadSettings().hasBodyAura ? null : player.body.isWave ? 'than' : player.body.isDecoy ? 'vuong' : null);
   }
 
   /** Bật tắt hào quang trong Cài đặt thì áp ngay. */
   refreshBodyAura(): void {
     const { saves, player } = this.context;
-    player.rig.setBodyAura(player.body.isDecoy && saves.loadSettings().hasBodyAura);
+    player.rig.setBodyAura(!saves.loadSettings().hasBodyAura ? null : player.body.isWave ? 'than' : player.body.isDecoy ? 'vuong' : null);
   }
 
   /** Khai mở một huyệt hoặc tẩy điểm. Chỉ làm được ở thôn. */
