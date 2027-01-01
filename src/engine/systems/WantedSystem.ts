@@ -1,5 +1,5 @@
 /**
- * @file Luật Truy nã: thanh đầy dần theo thời gian và số quái đã hạ, đầy thì báo trước rồi thả thủ lĩnh Đằng gia cùng gia tướng ngoài tầm nhìn; hạ thủ lĩnh thì phát `wanted:caught`.
+ * @file Luật Truy nã: thanh đầy dần theo thời gian và số quái đã hạ, đầy thì báo trước rồi thả thủ lĩnh Đằng gia cùng gia tướng ngoài tầm nhìn; hạ hết thủ lĩnh thì phát `wanted:caught`.
  * Mỗi ván một lần; boss hay tinh anh cuối tới lượt thì thôi. Số liệu ở src/data/wanted.ts, thanh ở `WantedBar`, thưởng ở `RunFlow`.
  */
 import * as THREE from 'three';
@@ -27,7 +27,9 @@ interface WantedContext {
 export class WantedSystem implements GameSystem {
   /** null là ván không có truy nã, hoặc đã lỡ. */
   state: WantedState | null = null;
-  leader: Enemy | null = null;
+  /** Thủ lĩnh còn sống. */
+  readonly leaders: Enemy[] = [];
+  private spawned = 0;
   private isOver = false;
   private isForced = false;
   private kills = 0;
@@ -37,10 +39,12 @@ export class WantedSystem implements GameSystem {
 
   constructor(private readonly context: WantedContext) {
     context.events.on('enemy:killed', (enemy) => {
-      if (enemy === this.leader) {
-        this.leader = null;
-        this.change('caught');
-        context.events.emit('wanted:caught', enemy);
+      const index = this.leaders.indexOf(enemy);
+      if (index >= 0) {
+        this.leaders.splice(index, 1);
+        const isLast = this.leaders.length === 0 && this.state === 'hunting';
+        this.change(isLast ? 'caught' : this.state);
+        if (isLast) context.events.emit('wanted:caught', enemy);
       } else if (this.state === 'charging') {
         this.kills++;
       }
@@ -58,7 +62,7 @@ export class WantedSystem implements GameSystem {
   }
 
   reset(): void {
-    this.leader = null;
+    this.leaders.length = this.spawned = 0;
     this.isOver = this.isForced = false;
     this.kills = this.wait = this.percent = 0;
     this.change(null);
@@ -101,31 +105,35 @@ export class WantedSystem implements GameSystem {
     }
   }
 
-  /** Thả thủ lĩnh và gia tướng cạnh nhau. Trả về false khi sân đã kín và phải thử lại ở frame sau. */
+  /** Thả các thủ lĩnh và gia tướng cạnh nhau. Trả về false khi sân đã kín và phải thử lại ở frame sau. */
   private release(): boolean {
     const { enemies, difficulty, spawner, events } = this.context;
-    const leader = enemies.acquire();
-    if (!leader) {
-      makeRoom(enemies);
-      return false;
-    }
-    spawner.findHiddenPoint(this.point);
-    const { x, z } = this.point;
-    leader.spawnChampion(WANTED.leader, x, z, difficulty.scaleFor('champion'));
-    this.leader = leader;
-    events.emit('champion:appeared', WANTED.leader);
     const { id, count, spread } = WANTED.followers;
+    if (this.spawned === 0) spawner.findHiddenPoint(this.point);
+    const { x, z } = this.point;
+    while (this.spawned < WANTED.leaders) {
+      const leader = enemies.acquire();
+      if (!leader) {
+        makeRoom(enemies);
+        return false;
+      }
+      leader.spawnChampion(WANTED.leader, x + (this.spawned - (WANTED.leaders - 1) / 2) * spread, z, difficulty.scaleFor('champion'));
+      leader.isHunter = true;
+      this.leaders.push(leader);
+      if (this.spawned++ === 0) events.emit('champion:appeared', WANTED.leader);
+    }
     for (let i = 0; i < count; i++) {
       const follower = enemies.acquire();
       if (!follower) break;
       const angle = (i / count) * Math.PI * 2;
       follower.spawn(id, x + Math.cos(angle) * spread, z + Math.sin(angle) * spread, difficulty.scaleFor(ENEMIES[id].rank), difficulty.definitionOf(id));
+      follower.isHunter = true;
     }
     return true;
   }
 
   private change(state: WantedState | null): void {
     this.state = state;
-    this.context.bus.emit('wanted:change', state && { state, percent: this.percent });
+    this.context.bus.emit('wanted:change', state && { state, percent: this.percent, left: this.leaders.length });
   }
 }

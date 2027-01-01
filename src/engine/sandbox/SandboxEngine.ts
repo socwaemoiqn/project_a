@@ -1285,7 +1285,7 @@ export class SandboxEngine {
     const { radius, knockback, stun, freeze, shake, color } = EXTREME.burst;
     const { x, z } = this.player.position;
     this.bullets.dispel();
-    this.combat.strike({ reach: radius, damage: 0, knockback, color, source: null, stun });
+    this.combat.strike({ reach: radius, damage: 0, knockback, color, source: null, stun, sparesHunters: true });
     this.vfx.shockwave(x, z, radius, color);
     this.vfx.shockwave(x, z, radius * 0.55, color);
     this.view.shake(shake);

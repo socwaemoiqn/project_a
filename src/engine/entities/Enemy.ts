@@ -104,6 +104,8 @@ export class Enemy implements CombatTarget, Poolable {
   championId: ChampionId | null = null;
   /** Tinh anh cuối của trận ngắn: hạ nó là thắng, và nó không thả rương. */
   isFinale = false;
+  /** Thuộc toán truy sát: Cực Cảnh không đụng tới. */
+  isHunter = false;
   /** Phần sát thương con này thật sự mất; dưới 1 là con không hạ được (trận trụ đủ giờ). */
   damageShare = 1;
   /** Số đòn đã trúng. Boss không hạ được dừng ở sàn máu, nên muốn biết vừa trúng đòn thì nhìn số này. */
@@ -340,7 +342,7 @@ export class Enemy implements CombatTarget, Poolable {
     this.id = id;
     this.definition = definition;
     this.championId = null;
-    this.isFinale = false;
+    this.isFinale = this.isHunter = false;
     this.damageShare = 1;
     this.position.set(x, 0, z);
     this.isInside = this.isUndying = this.isIdle = this.isThrall = this.isBuried = false;

@@ -1,5 +1,5 @@
 /**
- * @file Số liệu Truy nã: ở các ải Chương 2 sau khi Đằng Lệ chết, hạ quái đủ nhiều thì Đằng gia cho thủ lĩnh và gia tướng tới săn; hạ được thủ lĩnh thì có thưởng.
+ * @file Số liệu Truy nã: ở các ải Chương 2 sau khi Đằng Lệ chết, hạ quái đủ nhiều thì Đằng gia cho thủ lĩnh và gia tướng tới săn; hạ hết thủ lĩnh thì có thưởng (một phần cho cả toán).
  * `WantedSystem` chạy luật, `RunFlow` trả thưởng, `WantedBar` hiện thanh. Chỉ có dữ liệu. Số chưa đo bằng máy chơi thử.
  */
 import type { ChampionId } from './champions';
@@ -18,7 +18,9 @@ export const WANTED = {
   /** Số giây báo trước khi toán truy sát ra. */
   warning: 5,
   leader: 'truy_binh' as ChampionId,
-  followers: { id: 'gia_tuong' as EnemyId, count: 3, spread: 1.6 },
+  leaders: 2,
+  /** Cả toán không bị sét "Tử" và cú nổ lúc bật Cực Cảnh đụng tới (`Enemy.isHunter`). */
+  followers: { id: 'gia_tuong' as EnemyId, count: 6, spread: 2 },
   /** Thưởng hạ thủ lĩnh, ngoài rương của tinh anh. Linh Thạch còn nhân các hệ số của ván; Huyền Tinh cùng bậc với đồ của ải. */
   reward: { stones: 900, crystal: { level: 3, count: 2 }, materials: 2, recipeChance: 0.25 },
 } as const;

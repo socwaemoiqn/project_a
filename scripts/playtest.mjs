@@ -8084,18 +8084,28 @@ test('truy nã: thanh đầy, báo trước, toán truy sát ra, hạ thủ lĩn
   await page.waitForSelector('.wanted-bar[data-state="warned"]');
   const hunt = await look(page, () => {
     window.drive(5.5);
-    return { state: engine.wanted.state, leader: engine.wanted.leader?.championId, guards: engine.enemies.active.filter((enemy) => enemy.id === 'gia_tuong' && !enemy.championId).length };
+    return { state: engine.wanted.state, leaders: engine.wanted.leaders.map((enemy) => enemy.championId), guards: engine.enemies.active.filter((enemy) => enemy.id === 'gia_tuong' && !enemy.championId).length };
   });
   assert.equal(hunt.state, 'hunting');
-  assert.equal(hunt.leader, 'truy_binh');
-  assert.ok(hunt.guards >= 3, String(hunt.guards));
+  assert.deepEqual(hunt.leaders, ['truy_binh', 'truy_binh']);
+  assert.ok(hunt.guards >= 6, String(hunt.guards));
+  const spared = await look(page, () => {
+    const guards = () => engine.enemies.active.filter((enemy) => enemy.isHunter && enemy.isAlive).length;
+    const before = guards();
+    engine.extreme.fill();
+    engine.castExtreme();
+    const isStunned = engine.enemies.active.some((enemy) => enemy.isHunter && enemy.isStunned);
+    window.drive(2);
+    return { before, after: guards(), isStunned, state: engine.extreme.state };
+  });
+  assert.equal(spared.state, 'active');
+  assert.equal(spared.isStunned, false);
   const result = await look(page, () => {
     // Phòng thử không cất thưởng; tạm coi là ván thật để kiểm tra phần cộng.
     Object.defineProperty(engine.run, 'isCounted', { get: () => true, configurable: true });
     const before = { earned: engine.run.earned, crystals: engine.run.crystalLoot[2] };
-    engine.wanted.leader.damageShare = 1;
-    for (let i = 0; i < 20 && engine.wanted.leader; i++) {
-      engine.combat.hurt(engine.wanted.leader, { damage: 1e6, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash');
+    for (let i = 0; i < 40 && engine.wanted.leaders.length; i++) {
+      engine.combat.hurt(engine.wanted.leaders[0], { damage: 1e6, knockback: 0, directionX: 1, directionZ: 0 }, 0xffffff, 'slash');
       window.drive(0.05);
     }
     const gained = { state: engine.wanted.state, earned: engine.run.earned - before.earned, crystals: engine.run.crystalLoot[2] - before.crystals };

@@ -248,7 +248,7 @@ export interface EngineEvents {
   /** Tinh anh vừa ra. */
   'champion:appeared': { id: ChampionId };
   /** Thanh Truy nã, null là ván này không có hoặc đã lỡ. `percent` là độ đầy. */
-  'wanted:change': { state: WantedState; percent: number } | null;
+  'wanted:change': { state: WantedState; percent: number; left: number } | null;
   /** Thưởng vừa nhận khi hạ thủ lĩnh truy sát. */
   'wanted:reward': { stones: number; crystals: number; level: number; materials: number; hasRecipe: boolean };
   /** Sự kiện giữa trận vừa bắt đầu, xong hoặc lỡ. `stones` là Linh Thạch thưởng. Null là bị dọn đi, không báo gì. */

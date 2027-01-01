@@ -167,7 +167,7 @@ export const TEST_SCENES = {
     setup: { ...BASE, stage: 'huyet_cuu', isStill: false, isEndless: false, isCharged: true, groups: [{ id: 'yeu_lang', count: 40 }, { id: 'thach_ma', count: 3 }] },
   },
   'truy-na': {
-    name: 'Truy nã', hint: 'Thanh Truy nã đầy sẵn: chờ 5 giây, thủ lĩnh truy sát và 3 gia tướng kéo tới. Hạ thủ lĩnh để xem bảng thưởng (Phòng thử không cất thưởng). Phím T để làm lại.',
+    name: 'Truy nã', hint: 'Thanh Truy nã đầy sẵn: chờ 5 giây, 2 thủ lĩnh truy sát và 6 gia tướng kéo tới. Hạ cả 2 thủ lĩnh để xem bảng thưởng (Phòng thử không cất thưởng). Phím T để làm lại.',
     setup: { ...BASE, stage: 'truy_sat', isStill: false, isEndless: false, isWanted: true, skills: { ngu_kiem: 5, thien_loi: 3 }, groups: [] },
   },
   'bach-phat': {
