@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import type { CharacterPreset } from '../data/characterConfig';
-import { emptyGearBag, gearCap, GEAR_SETS, SET_REALM, slotOf, type GearSetId, type GearSlot } from '../data/gear';
+import { emptyGearBag, gearCap, GEAR_SETS, SET_REALM, slotOf, type GearSetId, type GearSlot, GEAR_SLOTS, slotStats } from '../data/gear';
 import type { Strings } from '../data/locale';
 import { combatPower } from '../data/power';
 import { STAT_IDS, type StatId } from '../data/stats';
@@ -37,6 +37,9 @@ interface GearSheetProps {
   shown: GearSlot;
   onShow: (slot: GearSlot) => void;
 }
+
+/** Mọi chỉ số mà đồ có thể cho: khối chỉ số luôn chừa đủ chỗ cho chừng này dòng nên không đổi chiều cao. */
+const GEAR_STATS: readonly StatId[] = [...new Set(GEAR_SLOTS.flatMap((slot) => slotStats(slot, 2)))];
 
 /** Các bộ đang có món mặc; chưa mặc gì thì hai bộ Ngưng Khí. */
 const shownSets = (worn: readonly { set: GearSetId }[]): readonly GearSetId[] => {
@@ -102,6 +105,9 @@ export function GearSheet({ bus, strings, character, save, values, shown, onShow
     return { stat, points, cap: gearCap(stat, equippedItems(bag)), value: Math.min(gearCap(stat, equippedItems(bag)), value) + bonus, isCapped: value >= gearCap(stat, equippedItems(bag)) - 1e-9 };
   }).filter(({ value }) => value > 0);
 
+  const sets = shownSets(worn);
+  const setBlock = (set: GearSetId) => <GearSetProgress key={set} strings={strings} set={set} count={worn.filter((each) => each.set === set).length} />;
+
   return (
     <>
       <div className="character-sheet gear-sheet">
@@ -115,22 +121,35 @@ export function GearSheet({ bus, strings, character, save, values, shown, onShow
         <div className="gear-totals">
           {power !== null && <p className="gear-power">{text.power} <strong>{formatNumber(power, strings)}</strong></p>}
           <section>
-            <h3>{text.totals}</h3>
-            {totals.length === 0 ? <p>{text.noTotals}</p> : (
+            <h3>{text.totals} <small>✦ {text.capped}</small></h3>
+            <div className="gear-rows">
+              {totals.length === 0 && <p>{text.noTotals}</p>}
               <ul>
                 {totals.map(({ stat, points, value, cap, isCapped }) => (
                   <li key={stat} data-gear-stat={stat}>
                     <GearStat strings={strings} stat={stat} />
-                    <b title={isCapped ? text.capped : undefined} data-capped={isCapped || undefined}>{points > 0 && <small>{text.points.replace('{points}', String(points))}</small>} {formatGearValue(stat, value, strings)}{stat === 'regen' && ` · ${formatGearRegen(value, strings)}`}{isCapped && ` ${text.capped}`}</b>
+                    <b title={isCapped ? text.capped : undefined} data-capped={isCapped || undefined}>{points > 0 && <small>{text.points.replace('{points}', String(points))}</small>} {formatGearValue(stat, value, strings)}{stat === 'regen' && ` · ${formatGearRegen(value, strings)}`}{isCapped && <em className="gear-cap" title={text.capped} aria-label={text.capped}> ✦</em>}</b>
                     <i aria-hidden="true"><i style={{ width: `${Math.min(1, value / cap) * 100}%` }} /></i>
                   </li>
                 ))}
+                {/* Dòng giữ chỗ vô hình cho các chỉ số chưa có. */}
+                {GEAR_STATS.slice(totals.length).map((stat) => (
+                  <li key={stat} className="gear-spare" aria-hidden="true">
+                    <GearStat strings={strings} stat={stat} />
+                    <b>0</b>
+                    <i />
+                  </li>
+                ))}
               </ul>
-            )}
+            </div>
           </section>
           <section className="gear-sets">
             <h3>{text.setProgress}</h3>
-            {shownSets(worn).map((set) => <GearSetProgress key={set} strings={strings} set={set} count={worn.filter((each) => each.set === set).length} />)}
+            <div className="gear-set-row">
+              {sets.map(setBlock)}
+              {/* Bộ chưa mặc vẫn chiếm chỗ vô hình, để khối cao bằng lúc mặc lẫn cả bốn bộ. */}
+              {GEAR_SETS.filter((set) => !sets.includes(set)).map((set) => <div key={set} className="gear-spare" aria-hidden="true">{setBlock(set)}</div>)}
+            </div>
           </section>
         </div>
       </div>

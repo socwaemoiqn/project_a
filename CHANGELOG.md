@@ -4,6 +4,11 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.215.4 - 2027-01-01 15:17 - Khối chỉ số trang bị không cuộn
+
+- [Giao diện] Khối chỉ số và Kích hoạt bộ hiện đủ mọi dòng, không cuộn; sáu ô và nhân vật nằm cao hơn và đứng yên.
+- [Giao diện] Các bộ đang mặc xếp ngang bên dưới bảng chỉ số.
+
 ## 0.215.3 - 2027-01-01 15:14 - Màn Trang bị không còn xê lên xuống
 
 - [Sửa lỗi] Khối chỉ số trang bị cao cố định, nên nhân vật và sáu ô đứng yên khi bảng thêm hay bớt dòng.
