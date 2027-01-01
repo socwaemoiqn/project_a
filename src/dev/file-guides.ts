@@ -2137,7 +2137,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/alchemy.ts', 'src/components/ElixirSlots.tsx'],
   },
   'src/components/AlchemyForge.tsx': {
-    summary: 'Trang Luyện đan của màn Chế tạo.',
+    summary: 'Trang Luyện đan: danh sách đan phương có bộ lọc, lò luyện với cây công thức và hiệu ứng thành bại.',
     related: ['src/components/CraftDialog.tsx'],
   },
   'src/components/AlchemyIcons.tsx': {

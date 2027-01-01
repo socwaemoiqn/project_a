@@ -13,7 +13,7 @@ import type { EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
 import { extractFee, extractYield, fillBet, quoteEnhance, transferFee, transferLevel } from '../engine/systems/Enhance';
 import { equippedItems } from '../engine/systems/Gear';
-import { AlchemyActions, AlchemyDetail, AlchemyShelf } from './AlchemyForge';
+import { AlchemyWorkshop } from './AlchemyForge';
 import { CrystalActions, CrystalInfo, CrystalRacks, FusionAltar, modeFor, type CrystalPick, type ForgeBatch, type ForgeBurst, type ForgeMode } from './CrystalForge';
 import { CrystalIcon } from './CrystalIcon';
 import { formatNumber } from './formatNumber';
@@ -258,9 +258,6 @@ export function CraftDialog({ bus, strings, save, initial, onClose }: CraftDialo
   let action = null;
   if (tab === 'relic') {
     detail = <p>{text.soon}</p>;
-  } else if (tab === 'alchemy') {
-    detail = <AlchemyDetail bus={bus} strings={strings} save={save} picked={pill} />;
-    action = <AlchemyActions bus={bus} strings={strings} save={save} picked={pill} />;
   } else if (tab === 'transfer' && moved) {
     detail = transferView(moved.from, moved.to, moved.level, true);
     // Giữ một nút ở đáy trong lúc hiệu ứng chạy, để focus không rơi ra ngoài bảng.
@@ -408,7 +405,7 @@ export function CraftDialog({ bus, strings, save, initial, onClose }: CraftDialo
   );
 
   return (
-    <GoodsScreen title={text.title} strings={strings} stones={stones} onClose={onClose} hint="H / Esc" closeKey="KeyH" detail={detail} action={action}>
+    <GoodsScreen isWide={tab === 'alchemy'} title={text.title} strings={strings} stones={stones} onClose={onClose} hint="H / Esc" closeKey="KeyH" detail={detail} action={action}>
       <Tabs tabs={TABS.map((id) => ({ id, label: id === 'relic' ? `🔒 ${text.tabs[id]}` : text.tabs[id] }))} active={tab} label={text.title} panelId="craft-body" onChange={changeTab} />
       <div id="craft-body" role="tabpanel" className="craft-body" data-tab={tab}>
         {tab === 'enhance' && (
@@ -484,7 +481,7 @@ export function CraftDialog({ bus, strings, save, initial, onClose }: CraftDialo
             <p className="goods-note">{text.realmRule}</p>
           </>
         )}
-        {tab === 'alchemy' && <AlchemyShelf strings={strings} save={save} picked={pill} onPick={setPill} />}
+        {tab === 'alchemy' && <AlchemyWorkshop bus={bus} strings={strings} save={save} picked={pill} onPick={setPill} />}
         {tab === 'relic' && <p className="goods-note">🔒 {text.soon}</p>}
       </div>
     </GoodsScreen>

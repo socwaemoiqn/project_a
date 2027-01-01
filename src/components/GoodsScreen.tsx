@@ -26,9 +26,11 @@ interface GoodsScreenProps {
   action?: ReactNode;
   /** Số lần số dư vừa tăng: đổi là số dư loé vàng một nhịp. */
   flash?: number;
+  /** Bỏ khung bên phải, vùng nội dung chiếm trọn bề ngang (trang Luyện đan). */
+  isWide?: boolean;
 }
 
-export function GoodsScreen({ title, strings, stones, onClose, hint, closeKey, children, detail, action, flash }: GoodsScreenProps) {
+export function GoodsScreen({ title, strings, stones, onClose, hint, closeKey, children, detail, action, flash, isWide }: GoodsScreenProps) {
   const body = useRef<HTMLDivElement>(null);
   useEffect(() => body.current?.querySelector<HTMLElement>('[data-item][aria-pressed="true"]')?.focus(), []);
 
@@ -51,13 +53,15 @@ export function GoodsScreen({ title, strings, stones, onClose, hint, closeKey, c
   );
   return (
     <Dialog title={title} closeLabel={strings.close} onClose={onClose} isFull headerTabs={wallet} hint={hint} closeKey={closeKey}>
-      <div ref={body} className="goods" onKeyDown={onKeyDown}>
+      <div ref={body} className={isWide ? 'goods goods-wide' : 'goods'} onKeyDown={onKeyDown}>
         <img className="goods-art" src={CHARACTER_SCREEN.art} alt="" draggable={false} />
         <div className="goods-main">{children}</div>
-        <aside className="stage-panel goods-panel">
-          <div className="stage-info">{detail}</div>
-          {action}
-        </aside>
+        {!isWide && (
+          <aside className="stage-panel goods-panel">
+            <div className="stage-info">{detail}</div>
+            {action}
+          </aside>
+        )}
       </div>
     </Dialog>
   );

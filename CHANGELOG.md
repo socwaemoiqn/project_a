@@ -4,6 +4,11 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.213.0 - 2027-01-01 14:14 - Lò đan và cây công thức
+
+- [Giao diện] Trang Luyện đan làm lại: danh sách đan phương có bộ lọc bên trái, lò đan với cây linh dược nối lên đan dược bên phải.
+- [Giao diện] Khi luyện có luồng sáng chạy theo dây vào lò, lò rực lên, rồi bảng báo đan thành hoặc nổ lò kèm âm thanh; bấm để bỏ qua.
+
 ## 0.212.0 - 2027-01-01 13:32 - Tụ Tinh Trận và Túi đồ gọn gàng
 
 - [Giao diện] Trang Ghép tinh có hai khung lưới viên theo bậc, Tụ Tinh Trận hiện công thức, nút chuyển Ghép hoặc Tách, chọn ×1, ×10, Tối đa.

@@ -741,9 +741,20 @@ test('luyện đan: luyện thành và bại, mang ba loại, mua phương và b
   await page.keyboard.press('h');
   await page.getByRole('tab', { name: 'Luyện đan' }).click();
   const stones = await page.evaluate(() => engine.saves.loadSlot(0).stones);
-  await page.getByRole('button', { name: 'Luyện đan', exact: true }).last().click();
-  await page.waitForSelector('.craft-result');
+  const pills = await page.locator('.alchemy-rows button b').allTextContents();
+  await page.locator('.alchemy-stage .gear-main').click();
+  // Đang luyện: kết quả chưa lộ trên danh sách, bấm vào lò thì bỏ qua.
+  await page.waitForSelector('.alchemy-stage[data-phase="brewing"]');
+  assert.deepEqual(await page.locator('.alchemy-rows button b').allTextContents(), pills);
+  assert.equal(await page.locator('.brew-banner').count(), 0);
+  await page.waitForTimeout(400);
+  await page.locator('.alchemy-tree').click();
+  await page.waitForSelector('.brew-banner');
   assert.equal(await page.evaluate(() => engine.saves.loadSlot(0).stones), stones - 300);
+  await page.locator('.alchemy-filters button').nth(3).click();
+  assert.equal(await page.locator('.alchemy-rows button[data-state="ready"]').count(), 0);
+  await page.locator('.alchemy-filters button').nth(0).click();
+  assert.equal(await page.locator('.alchemy-rows button').count(), 6);
   await page.keyboard.press('h');
   await page.waitForSelector('.craft-body', { state: 'detached' });
 });

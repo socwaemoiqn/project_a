@@ -10838,15 +10838,6 @@ li.battle-slot:not([data-skill]) {
 .alchemy-shine { fill: rgb(255 255 255 / 75%); }
 
 .craft-body .alchemy-teacher, .alchemy-teacher { margin: 0; padding: 8px 14px; color: var(--muted); font-style: italic; background: var(--pill); border: 1px solid var(--gilt-soft); border-radius: 10px; }
-.goods-grid.alchemy-recipes { grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
-.alchemy-recipes > * { aspect-ratio: auto; }
-.alchemy-recipes .goods-slot { justify-items: center; align-content: center; gap: 4px; min-height: 118px; padding: 8px; }
-.alchemy-recipes .alchemy-icon { width: 52px; height: 52px; }
-.alchemy-recipes small { color: var(--muted); font-size: 12px; }
-.alchemy-recipes small[data-state='ready'] { color: var(--jade); }
-.alchemy-recipes small[data-state='locked'] { opacity: 0.7; }
-.alchemy-recipes .goods-slot:has(small[data-state='locked']) .alchemy-icon { filter: grayscale(1); opacity: 0.45; }
-.alchemy-recipes .goods-slot > b { position: absolute; left: 8px; top: 6px; color: var(--accent); }
 
 .alchemy-stock, .alchemy-needs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .alchemy-stock li, .alchemy-needs li { display: grid; justify-items: center; gap: 2px; padding: 6px 4px; text-align: center; font-size: 12px; background: rgb(8 24 24 / 70%); border: 1px solid rgb(201 165 82 / 22%); border-radius: 8px; }
@@ -10857,13 +10848,6 @@ li.battle-slot:not([data-skill]) {
 .alchemy-needs li[data-ready] { border-color: var(--jade); box-shadow: 0 0 10px rgb(90 220 170 / 25%) inset; }
 .alchemy-needs li[data-ready] b { color: var(--jade); }
 
-.alchemy-furnace { display: grid; justify-self: center; place-items: center; width: 120px; height: 120px; margin: 0 auto; background: radial-gradient(circle, rgb(255 190 90 / 28%), rgb(8 24 24 / 80%) 68%); border: 2px solid var(--gilt); border-radius: 50%; }
-.alchemy-furnace .alchemy-icon { width: 72px; height: 72px; }
-.alchemy-furnace[data-result='success'] { animation: alchemy-success 0.8s cubic-bezier(.22, .8, .24, 1); }
-.alchemy-furnace[data-result='fail'] { animation: alchemy-fail 0.5s ease-in-out; }
-@keyframes alchemy-success { 0% { transform: scale(0.8); } 45% { transform: scale(1.18); } 100% { transform: scale(1); } }
-@keyframes alchemy-fail { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
-@media (prefers-reduced-motion: reduce) { .alchemy-furnace[data-result] { animation: none; } }
 
 .shop-body { display: flex; flex: 1 1 0; min-height: 0; flex-direction: column; align-items: center; gap: 12px; width: 100%; overflow: hidden auto; }
 .shop-body .goods-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(520px, 100%); }
@@ -10878,12 +10862,7 @@ li.battle-slot:not([data-skill]) {
 .elixirs button[data-used] .alchemy-icon { filter: grayscale(1); opacity: 0.35; }
 .elixirs b { position: absolute; font-size: 15px; text-shadow: 0 1px 3px #000, 0 0 4px #000; }
 .elixirs kbd { position: absolute; right: -3px; bottom: -4px; padding: 0 4px; font-size: 11px; color: var(--accent); background: #0f2829; border: 1px solid var(--gilt); border-radius: 4px; }
-.alchemy-recipes .goods-slot { grid-auto-rows: max-content; min-height: 104px; }
-.alchemy-recipes .goods-slot > .alchemy-icon { width: 46px; height: 46px; margin: 0; }
-.alchemy-recipes .goods-slot > b { font-size: 15px; }
 .alchemy-actions > * { grid-column: 1 / -1; }
-.dialog .alchemy-recipes .goods-slot > b { inset: 6px auto auto 10px; }
-.goods-grid.alchemy-recipes { padding: 6px 8px 2px; }
 
 /* Khung xem trước (PreviewBox.tsx), trang Ghép tinh (CrystalForge.tsx) và Túi đồ. */
 .xianxia-preview-box { --tint: var(--jade); position: relative; display: grid; flex: none; place-items: center; width: 100%; height: 132px; background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--tint) 42%, transparent), rgb(8 24 24 / 85%) 66%); border: 2px solid var(--gilt); border-radius: 12px; box-shadow: inset 0 0 0 3px rgb(8 24 24 / 70%), inset 0 0 0 4px var(--gilt-soft); }
@@ -10954,3 +10933,82 @@ li.battle-slot:not([data-skill]) {
 .bag-sources li { margin-bottom: 3px; }
 .dialog .crystal-grid button[aria-pressed='true'] { color: var(--text); background: rgb(40 80 78 / 95%); }
 .xianxia-preview-box { height: 148px; padding-bottom: 20px; }
+
+/* Trang Luyện đan (AlchemyForge.tsx): danh sách bên trái, lò và cây công thức bên phải. */
+.goods.goods-wide { --panel: 0px; }
+.goods-main:has(.alchemy-workshop) > .tabs, .craft-body:has(.alchemy-workshop) { width: min(1200px, 100%); }
+.craft-body:has(.alchemy-workshop) { flex: 1 1 0; min-height: 0; overflow: hidden; }
+.alchemy-workshop { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; height: 100%; min-height: 0; }
+.alchemy-list { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.alchemy-filters { display: flex; flex: none; overflow: hidden; border: 1px solid var(--gilt-soft); border-radius: 999px; }
+.alchemy-filters button { flex: 1; padding: 6px 2px; font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; background: rgb(8 28 29 / 88%); border: 0; cursor: var(--cursor-pointer); }
+.alchemy-filters button[aria-pressed='true'] { color: var(--text); background: rgb(40 80 78 / 95%); box-shadow: inset 0 -2px 0 var(--accent); }
+.alchemy-rows { display: flex; flex: 1 1 0; flex-direction: column; gap: 6px; min-height: 0; overflow-y: auto; }
+.alchemy-rows button { position: relative; display: grid; flex: none; grid-template-columns: 42px 1fr auto; grid-template-rows: auto auto; align-items: center; column-gap: 10px; padding: 7px 10px; text-align: left; color: var(--text); background: rgb(8 28 29 / 88%); border: 1px solid var(--line); border-radius: 10px; cursor: var(--cursor-pointer); }
+.alchemy-rows button:hover, .alchemy-rows button:focus-visible { border-color: var(--accent); }
+.alchemy-rows button[aria-pressed='true'] { background: rgb(40 80 78 / 95%); border: 2px solid var(--accent); box-shadow: 0 0 12px rgb(240 199 99 / 55%); }
+.alchemy-rows .alchemy-icon { grid-row: span 2; width: 42px; height: 42px; }
+.alchemy-rows small { grid-column: 2; font-size: 12px; color: var(--muted); }
+.alchemy-rows button[data-state='ready'] small { color: var(--jade); }
+.alchemy-rows button[data-state='locked'] .alchemy-icon { filter: grayscale(1); opacity: 0.45; }
+.alchemy-rows b { grid-column: 3; grid-row: 1; justify-self: end; color: var(--accent); }
+.alchemy-rows .craft-worn { position: static; grid-column: 3; grid-row: 2; justify-self: end; font-size: 11px; }
+.alchemy-list .alchemy-stock { flex: none; }
+.alchemy-list .alchemy-stock li { grid-template-columns: auto auto; justify-content: center; align-items: center; }
+.alchemy-list h3 { margin: 0; }
+
+.alchemy-stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 0; padding: 8px 12px 10px; overflow: hidden auto; background: radial-gradient(ellipse at 50% 38%, rgb(150 82 30 / 34%), rgb(8 24 24 / 88%) 62%); border: 1px solid var(--gilt-soft); border-radius: 14px; }
+.alchemy-tree { position: relative; flex: none; width: min(100%, 640px, calc((100vh - 400px) * 600 / 330)); aspect-ratio: 600 / 330; margin: auto 0; }
+.alchemy-tree > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.alchemy-cauldron path { fill: rgb(44 66 60 / 85%); stroke: var(--gilt); stroke-width: 2; stroke-linejoin: round; }
+.alchemy-glow { fill: rgb(255 170 70 / 14%); filter: blur(14px); }
+.alchemy-fire { fill: #ff9a3d; opacity: 0.55; filter: blur(6px); animation: alchemy-flicker 1.8s ease-in-out infinite alternate; }
+@keyframes alchemy-flicker { to { opacity: 0.85; } }
+.alchemy-line, .alchemy-flow { fill: none; stroke: currentColor; stroke-linecap: round; }
+.alchemy-line { stroke-width: 2; opacity: 0.25; }
+.alchemy-tree g[data-ready] > .alchemy-line { opacity: 0.75; }
+/* Không dùng `filter` ở đây: đường thẳng đứng có khung bao rộng 0 nên Chrome bỏ luôn cả nét. */
+.alchemy-flow { stroke-width: 9; stroke-dasharray: 20 120; stroke-dashoffset: 20; opacity: 0; }
+.alchemy-stage[data-phase='brewing'] .alchemy-flow { animation: alchemy-flow 0.8s linear 2 both; }
+@keyframes alchemy-flow { 0% { stroke-dashoffset: 20; opacity: 1; } 100% { stroke-dashoffset: -100; opacity: 1; } }
+.alchemy-stage[data-phase='brewing'] .alchemy-cauldron { animation: alchemy-shake 0.2s linear 0.7s 4 alternate; }
+.alchemy-stage[data-phase='brewing'] .alchemy-glow { fill: rgb(255 190 80 / 45%); animation: alchemy-flare 1.6s ease-in both; }
+.alchemy-stage[data-phase='brewing'] .alchemy-fire { fill: #ffe08a; animation: alchemy-flare 1.6s ease-in both; }
+@keyframes alchemy-shake { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
+@keyframes alchemy-flare { from { opacity: 0.25; } to { opacity: 1; } }
+.alchemy-result-node, .alchemy-need { position: absolute; display: grid; justify-items: center; transform: translateX(-50%); text-align: center; }
+.alchemy-result-node { top: 0; left: 50%; gap: 2px; }
+.alchemy-result-node .alchemy-icon { width: 72px; height: 72px; padding: 8px; background: radial-gradient(circle, rgb(40 80 78 / 95%), rgb(8 24 24 / 95%)); border: 2px solid var(--gilt); border-radius: 50%; }
+.alchemy-result-node strong { padding: 0 10px; white-space: nowrap; color: var(--accent); background: var(--pill); border-radius: 999px; }
+.alchemy-result-node[data-locked] .alchemy-icon { filter: grayscale(1); opacity: 0.6; }
+.alchemy-stage[data-phase='success'] .alchemy-result-node .alchemy-icon { animation: alchemy-rise 0.9s cubic-bezier(.22, .8, .24, 1); }
+@keyframes alchemy-rise { 0% { transform: translateY(90px) scale(0.5); } 55% { transform: translateY(-10px) scale(1.35); box-shadow: 0 0 40px var(--accent); } 100% { transform: none; } }
+.alchemy-need { bottom: -6px; width: 112px; padding: 4px; font-size: 12px; background: rgb(8 24 24 / 92%); border: 1px solid #ff8a6a; border-radius: 10px; }
+.alchemy-need[data-ready] { border-color: var(--jade); box-shadow: 0 0 10px rgb(90 220 170 / 25%) inset; }
+.alchemy-need .alchemy-icon { width: 30px; height: 30px; }
+.alchemy-need b { font-size: 14px; color: #ff8a6a; }
+.alchemy-need[data-ready] b { color: var(--jade); }
+.alchemy-info { display: grid; flex: none; gap: 2px; margin-top: 6px; text-align: center; }
+.alchemy-info p { margin: 0; }
+.alchemy-bar { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 16px; row-gap: 6px; width: 100%; margin-bottom: auto; }
+.alchemy-bar .goods-price, .alchemy-bar .craft-small { margin: 0; }
+.alchemy-buttons { display: flex; flex-basis: 100%; align-items: center; justify-content: center; gap: 14px; }
+.alchemy-buttons .stage-enter { width: 320px; margin: 0; }
+.alchemy-buttons .stage-enter[aria-disabled='true'] { opacity: 0.45; }
+.alchemy-carry { padding: 10px 18px; color: var(--text); background: rgb(8 28 29 / 88%); border: 1px solid var(--line); border-radius: 8px; cursor: var(--cursor-pointer); }
+.dialog .alchemy-carry[aria-pressed='true'] { color: var(--text); background: rgb(40 80 78 / 95%); border-color: var(--jade); }
+.dialog .alchemy-rows button[aria-pressed='true'], .dialog .alchemy-filters button[aria-pressed='true'] { color: var(--text); background: rgb(40 80 78 / 95%); }
+.alchemy-carry[aria-disabled='true'] { opacity: 0.45; cursor: var(--cursor-default); }
+.brew-banner { position: absolute; z-index: 4; top: 52%; left: 50%; display: grid; justify-items: center; gap: 4px; width: min(420px, 90%); padding: 14px; text-align: center; pointer-events: none; background: rgb(74 54 12 / 96%); border: 2px solid #ffe27a; border-radius: 14px; box-shadow: 0 10px 30px rgb(0 0 0 / 55%), 0 0 36px rgb(255 226 122 / 45%); transform: translate(-50%, -50%); animation: brew-in 0.45s cubic-bezier(.22, .8, .24, 1), craft-fade 0.5s 1.9s forwards; }
+.brew-banner[data-success='false'] { background: rgb(42 40 40 / 96%); border-color: #9a8f88; box-shadow: 0 10px 30px rgb(0 0 0 / 55%); }
+.brew-banner .alchemy-icon { width: 56px; height: 56px; }
+.brew-banner[data-success='false'] .alchemy-icon { filter: grayscale(1); opacity: 0.5; }
+.brew-banner strong { font-size: 24px; color: #ffe9a8; }
+.brew-banner[data-success='false'] strong { color: #ffb09a; }
+.brew-banner[data-success='false']::before { content: ''; position: absolute; inset: -60px -20px 20px; background: radial-gradient(closest-side, rgb(150 150 150 / 55%), transparent); filter: blur(8px); animation: brew-smoke 1.4s ease-out forwards; }
+@keyframes brew-in { from { opacity: 0; transform: translate(-50%, -30%) scale(0.7); } }
+@keyframes brew-smoke { from { opacity: 1; transform: translateY(20px) scale(0.6); } to { opacity: 0; transform: translateY(-60px) scale(1.4); } }
+@media (prefers-reduced-motion: reduce) {
+  .alchemy-fire, .alchemy-stage .alchemy-flow, .alchemy-stage .alchemy-cauldron, .alchemy-stage .alchemy-glow, .alchemy-result-node .alchemy-icon, .brew-banner::before { animation: none !important; }
+  .brew-banner { animation: none; }
+}

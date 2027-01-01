@@ -8,7 +8,7 @@ import { MusicPlayer } from './MusicPlayer';
 import { VoicePlayer, type VoiceKind } from './VoicePlayer';
 
 export type SfxName = 'swing' | 'hurt' | 'clang' | 'step' | 'slam' | 'impact' | 'shoot' | 'warning' | 'slay' | 'wave' | 'perfect' | 'guardBreak' | 'dash' | 'pounce' | 'quake' | 'flyingSword' | 'lotus'
-  | 'gem' | 'chime' | 'levelUp' | 'heal' | 'talisman' | 'thunder' | 'fireWheel' | 'finger' | 'fissure' | 'fireball' | 'seal' | 'soul' | 'fist' | 'fistFury' | 'swordQi' | 'dragon' | 'blink' | 'baguaBlast'
+  | 'gem' | 'chime' | 'brew' | 'brewSuccess' | 'brewFail' | 'levelUp' | 'heal' | 'talisman' | 'thunder' | 'fireWheel' | 'finger' | 'fissure' | 'fireball' | 'seal' | 'soul' | 'fist' | 'fistFury' | 'swordQi' | 'dragon' | 'blink' | 'baguaBlast'
   | 'bossWarning' | 'bossRoar' | 'bossDash' | 'bloodShot' | 'spit' | 'victory' | 'defeat'
   | 'champion' | 'pact' | 'freeze' | 'freezeBurst' | 'rain' | 'serpentRoar' | 'farThunder' | 'jarBreak' | 'basketBreak'
   | 'cultivate' | 'reward' | 'breakthrough' | 'fireSnake' | 'iceSpikes' | 'vines' | 'mountainSeal' | 'soulSeal' | 'soulSealBlast'
@@ -440,6 +440,21 @@ export class AudioSFX {
         this.playTone({ type: 'sine', from: 1319, to: 1319, duration: 0.18, gain: 0.08 });
         this.playTone({ type: 'sine', from: 1976, to: 1976, duration: 0.28, gain: 0.07, delay: 0.07 });
         this.playTone({ type: 'triangle', from: 2637, to: 2637, duration: 0.4, gain: 0.05, delay: 0.14 });
+        break;
+      case 'brew':
+        // Lò đan sôi: bọt nổ mỗi lúc một cao trong lúc linh khí dồn vào.
+        for (let i = 0; i < 12; i++) this.playTone({ type: 'sine', from: 180 + i * 28, to: 320 + i * 40, duration: 0.09, gain: 0.07, delay: i * 0.12 });
+        this.playTone({ type: 'triangle', from: 90, to: 220, duration: 1.5, gain: 0.1 });
+        break;
+      case 'brewSuccess':
+        this.playTone({ type: 'sine', from: 1047, to: 1047, duration: 0.5, gain: 0.12 });
+        this.playTone({ type: 'sine', from: 1319, to: 1319, duration: 0.5, gain: 0.1, delay: 0.09 });
+        this.playTone({ type: 'sine', from: 1568, to: 1568, duration: 0.8, gain: 0.1, delay: 0.18 });
+        this.playTone({ type: 'triangle', from: 2093, to: 2093, duration: 0.9, gain: 0.05, delay: 0.27 });
+        break;
+      case 'brewFail':
+        this.playTone({ type: 'sine', from: 130, to: 40, duration: 0.6, gain: 0.35 });
+        this.playNoise({ filter: 'lowpass', from: 900, to: 90, duration: 0.5, gain: 0.35 });
         break;
       case 'heal':
         this.playTone({ type: 'sine', from: 440, to: 660, duration: 0.25, gain: 0.2 });

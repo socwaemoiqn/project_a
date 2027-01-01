@@ -1,125 +1,214 @@
 /**
- * @file Trang Luyện đan của màn Chế tạo: kệ đan phương và kho linh dược bên trái, lò luyện của đan đang chọn bên phải.
- * `CraftDialog` ghép vào. Gửi `cmd:alchemy-brew`, `cmd:alchemy-carry`, nghe `alchemy:result`; luật ở src/engine/systems/Alchemy.ts.
+ * @file Trang Luyện đan của màn Chế tạo: danh sách đan phương có bộ lọc bên trái, lò luyện với cây công thức (linh dược nối lên đan) bên phải, hiệu ứng luyện và bảng báo thành bại.
+ * `CraftDialog` ghép vào. Gửi `cmd:alchemy-brew`, `cmd:alchemy-carry`, `cmd:alchemy-reveal`, nghe `alchemy:result`; luật ở src/engine/systems/Alchemy.ts.
+ * Kết quả có ngay lúc bấm, nhưng trang giữ số cũ (`held`) tới khi hiệu ứng chạy xong để không lộ trước.
  */
-import { useEffect, useState } from 'react';
-import { ALCHEMY, MATERIAL_IDS, noMaterials, PILL_IDS, PILLS, type MaterialId, type PillId } from '../data/alchemy';
+import { useEffect, useRef, useState } from 'react';
+import { ALCHEMY, MATERIAL_COLORS, MATERIAL_IDS, noMaterials, PILL_IDS, PILLS, type MaterialId, type PillId } from '../data/alchemy';
 import type { Strings } from '../data/locale';
 import type { EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
 import { canBrew } from '../engine/systems/Alchemy';
 import { ElixirIcon, MaterialIcon } from './AlchemyIcons';
 import { formatNumber } from './formatNumber';
-import { GoodsSlot } from './GoodsScreen';
 import { StoneIcon } from './TitleAssets';
+
+/** Thời gian luồng sáng đi từ linh dược vào đan, và thời gian bảng báo đứng lại, tính bằng ms. */
+const BREW_MS = 1600;
+const BANNER_MS = 2400;
+/** Bấm sớm hơn chừng này sau khi luyện thì không tính là bỏ qua, để bấm đúp không nuốt mất hiệu ứng. */
+const SKIP_AFTER_MS = 250;
+const FILTERS = ['all', 'ready', 'known', 'unknown'] as const;
+type Filter = (typeof FILTERS)[number];
 
 /** Tên các ải rơi một loại linh dược. */
 export const sourceOf = (id: MaterialId, strings: Strings): string =>
   strings.alchemy.source.replace('{stages}', Object.entries(ALCHEMY.stageMaterial)
     .filter(([, material]) => material === id).map(([stage]) => strings.stages[stage as keyof Strings['stages']]).join(', '));
 
-interface AlchemyProps {
+interface Run {
+  turn: number;
+  id: PillId;
+  held: SaveData;
+  isDone: boolean;
+  isSuccess?: boolean;
+}
+
+interface WorkshopProps {
+  bus: EventBus;
   strings: Strings;
   save: SaveData | null;
   picked: PillId;
+  onPick: (id: PillId) => void;
 }
 
-export function AlchemyShelf({ strings, save, picked, onPick }: AlchemyProps & { onPick: (id: PillId) => void }) {
+export function AlchemyWorkshop({ bus, strings, save, picked, onPick }: WorkshopProps) {
   const text = strings.alchemy;
-  const materials = save?.materials ?? noMaterials();
-  return (
-    <>
-      {/* Chưa học đan phương nào thì Tư Đồ Nam chỉ đường. */}
-      {(save?.recipes.length ?? 0) === 0 && <p className="alchemy-teacher">{text.teacher}</p>}
-      <h3 className="gear-group">{text.recipes}</h3>
-      <div className="goods-grid alchemy-recipes">
-        {PILL_IDS.map((id) => {
-          const isKnown = save?.recipes.includes(id) ?? false;
-          return (
-            <GoodsSlot key={id} label={text.pills[id]} icon={<ElixirIcon id={id} />} isActive={id === picked} onPick={() => onPick(id)}>
-              <strong>{text.pills[id]}</strong>
-              <small data-state={!isKnown ? 'locked' : save && canBrew(save, id) ? 'ready' : 'missing'}>
-                {!isKnown ? `🔒 ${text.unknown}` : save && canBrew(save, id) ? text.ready : text.lacking}
-              </small>
-              {(save?.elixirs[id] ?? 0) > 0 && <b>{save!.elixirs[id]}</b>}
-              {save?.carried.includes(id) && <i className="craft-worn">{text.carriedMark}</i>}
-            </GoodsSlot>
-          );
-        })}
-      </div>
-      <h3 className="gear-group">{text.stock}</h3>
-      <ul className="alchemy-stock">
-        {MATERIAL_IDS.map((id) => (
-          <li key={id} data-empty={materials[id] === 0 || undefined} title={sourceOf(id, strings)}>
-            <MaterialIcon id={id} />
-            <span>{text.materials[id]}</span>
-            <b>{formatNumber(materials[id], strings)}</b>
-          </li>
-        ))}
-      </ul>
-    </>
-  );
-}
+  const [filter, setFilter] = useState<Filter>('all');
+  const [run, setRun] = useState<Run>();
+  const began = useRef(0);
+  useEffect(() => bus.on('alchemy:result', ({ isSuccess }) => setRun((last) => last && { ...last, isSuccess })), [bus]);
 
-export function AlchemyDetail({ bus, strings, save, picked }: AlchemyProps & { bus: EventBus }) {
-  const text = strings.alchemy;
-  const recipe = PILLS[picked];
-  const materials = save?.materials ?? noMaterials();
-  const isKnown = save?.recipes.includes(picked) ?? false;
-  const [result, setResult] = useState<{ turn: number; id: PillId; isSuccess: boolean }>();
+  const isBrewing = run !== undefined && !run.isDone;
+  // Đang luyện thì cả danh sách lẫn cây công thức đọc số trước lúc bấm.
+  const shown = isBrewing ? run.held : save;
+  const finish = (): void => setRun((last) => last && { ...last, isDone: true });
+  const skip = (): void => {
+    if (isBrewing && performance.now() - began.current > SKIP_AFTER_MS) finish();
+  };
   useEffect(() => {
-    let turn = 0;
-    return bus.on('alchemy:result', ({ id, isSuccess }) => setResult({ turn: ++turn, id, isSuccess }));
-  }, [bus]);
-  const shown = result?.id === picked ? result : undefined;
+    if (!isBrewing) return;
+    const timer = setTimeout(finish, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : BREW_MS);
+    return () => clearTimeout(timer);
+  }, [isBrewing, run?.turn]);
+  useEffect(() => {
+    if (!run?.isDone || run.isSuccess === undefined) return;
+    bus.emit('cmd:alchemy-reveal', { isSuccess: run.isSuccess });
+    const timer = setTimeout(() => setRun(undefined), BANNER_MS);
+    return () => clearTimeout(timer);
+  }, [bus, run?.isDone, run?.turn]);
+
+  const recipe = PILLS[picked];
+  const materials = shown?.materials ?? noMaterials();
+  const stones = save?.stones ?? 0;
+  const owned = shown?.elixirs[picked] ?? 0;
+  const isKnown = shown?.recipes.includes(picked) ?? false;
+  const isCarried = shown?.carried.includes(picked) ?? false;
+  const isFull = !isCarried && (shown?.carried.length ?? 0) >= ALCHEMY.carry;
+  const isBlocked = !save || !canBrew(save, picked);
   const needed = MATERIAL_IDS.filter((id) => recipe.materials[id]);
+  const lacking = needed.filter((id) => materials[id] < recipe.materials[id]!);
+  const mine = run?.id === picked ? run : undefined;
+  const phase = !mine ? undefined : !mine.isDone ? 'brewing' : mine.isSuccess ? 'success' : 'fail';
+
+  const inFilter = (id: PillId, by: Filter): boolean => {
+    const known = shown?.recipes.includes(id) ?? false;
+    return by === 'all' || (by === 'ready' ? shown !== null && canBrew(shown, id) : by === 'known' ? known : !known);
+  };
+  const listed = PILL_IDS.filter((id) => inFilter(id, filter));
+  const choose = (id: PillId): void => {
+    if (isBrewing) finish();
+    else if (id !== picked) setRun(undefined);
+    onPick(id);
+  };
+  const brew = (): void => {
+    if (isBrewing) return skip();
+    if (isBlocked) return;
+    began.current = performance.now();
+    setRun((last) => ({ turn: (last?.turn ?? 0) + 1, id: picked, held: save, isDone: false }));
+    bus.emit('cmd:alchemy-brew', { id: picked });
+  };
+  /** Chỗ đứng theo chiều ngang của linh dược thứ `index`, trong khung 600 đơn vị. */
+  const columnOf = (index: number): number => (600 * (index + 0.5)) / needed.length;
+
   return (
-    <>
-      <div key={`furnace-${shown?.turn ?? 0}`} className="alchemy-furnace" data-result={shown ? (shown.isSuccess ? 'success' : 'fail') : undefined}>
-        <ElixirIcon id={picked} />
-      </div>
-      <h2>{text.pills[picked]}</h2>
-      <p>{text.effects[picked]}</p>
-      {shown && (
-        <p key={shown.turn} className="craft-result" data-success={shown.isSuccess} role="status">{shown.isSuccess ? text.success : text.fail}</p>
-      )}
-      <ul className="alchemy-needs">
-        {needed.map((id) => {
-          const need = recipe.materials[id]!;
-          return (
-            <li key={id} data-ready={materials[id] >= need || undefined} title={sourceOf(id, strings)}>
+    <div className="alchemy-workshop">
+      <section className="alchemy-list">
+        {/* Chưa học đan phương nào thì Tư Đồ Nam chỉ đường. */}
+        {(save?.recipes.length ?? 0) === 0 && <p className="alchemy-teacher">{text.teacher}</p>}
+        <div className="alchemy-filters" role="group" aria-label={text.recipes}>
+          {FILTERS.map((id) => (
+            <button key={id} type="button" aria-pressed={filter === id} onClick={() => {
+              setFilter(id);
+              const first = PILL_IDS.find((each) => inFilter(each, id));
+              if (first && !inFilter(picked, id)) choose(first);
+            }}>{text.filters[id]}</button>
+          ))}
+        </div>
+        <div className="alchemy-rows">
+          {listed.map((id) => {
+            const known = shown?.recipes.includes(id) ?? false;
+            const state = !known ? 'locked' : shown && canBrew(shown, id) ? 'ready' : 'missing';
+            return (
+              <button key={id} type="button" data-item data-state={state} aria-pressed={id === picked} onClick={() => choose(id)}>
+                <ElixirIcon id={id} />
+                <strong>{text.pills[id]}</strong>
+                <small>{state === 'locked' ? `🔒 ${text.unknown}` : state === 'ready' ? text.ready : text.lacking}</small>
+                {(shown?.elixirs[id] ?? 0) > 0 && <b>{shown!.elixirs[id]}</b>}
+                {shown?.carried.includes(id) && <i className="craft-worn">{text.carriedMark}</i>}
+              </button>
+            );
+          })}
+          {listed.length === 0 && <p className="craft-none">{text.none}</p>}
+        </div>
+        <h3 className="gear-group">{text.stock}</h3>
+        <ul className="alchemy-stock">
+          {MATERIAL_IDS.map((id) => (
+            <li key={id} data-empty={materials[id] === 0 || undefined} title={`${text.materials[id]}: ${sourceOf(id, strings)}`}>
+              <MaterialIcon id={id} />
+              <b>{formatNumber(materials[id], strings)}</b>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="alchemy-stage" data-phase={phase} onClick={skip}>
+        <div key={`tree-${mine?.turn ?? 0}`} className="alchemy-tree">
+          <svg viewBox="0 0 600 330" aria-hidden="true">
+            {/* Lò đan: nắp, thân ba chân, cửa lửa. */}
+            <g className="alchemy-cauldron">
+              <ellipse className="alchemy-glow" cx="300" cy="180" rx="150" ry="105" />
+              <path d="M240 140q60-34 120 0l10 12H230z" />
+              <path d="M292 116h16v12h-16z" />
+              <path d="M222 156h156q18 66-40 92h-76q-58-26-40-92z" />
+              <path d="M262 246l-18 30h18l14-28zM338 246l18 30h-18l-14-28zM291 250v30h18v-30z" />
+              <path d="M222 166q-32 2-30 34q14-10 30-6M378 166q32 2 30 34q-14-10-30-6" />
+              <circle className="alchemy-fire" cx="300" cy="202" r="22" />
+            </g>
+            {needed.map((id, index) => {
+              const path = `M${columnOf(index)} 262C${columnOf(index)} 205 300 240 300 180V88`;
+              return (
+                <g key={id} data-ready={materials[id] >= recipe.materials[id]! || undefined} style={{ color: MATERIAL_COLORS[id] }}>
+                  <path className="alchemy-line" d={path} />
+                  <path className="alchemy-flow" d={path} pathLength="100" />
+                </g>
+              );
+            })}
+          </svg>
+          <div className="alchemy-result-node" title={text.effects[picked]} data-locked={!isKnown || undefined}>
+            <ElixirIcon id={picked} />
+            <strong>{text.pills[picked]}</strong>
+          </div>
+          {needed.map((id, index) => (
+            <div key={id} className="alchemy-need" style={{ left: `${columnOf(index) / 6}%` }} data-ready={materials[id] >= recipe.materials[id]! || undefined} title={sourceOf(id, strings)}>
               <MaterialIcon id={id} />
               <span>{text.materials[id]}</span>
-              <b>{materials[id]}/{need}</b>
-            </li>
-          );
-        })}
-      </ul>
-      {needed.filter((id) => materials[id] < recipe.materials[id]!).map((id) => <p key={id} className="craft-small">{text.materials[id]}: {sourceOf(id, strings)}</p>)}
-      <p className="goods-price"><StoneIcon />{text.fee.replace('{count}', formatNumber(recipe.fee, strings))}</p>
-      <p className="craft-small">{text.rate.replace('{rate}', String(Math.round(ALCHEMY.successRate * 100)))}</p>
-      {!isKnown && <p role="status">{recipe.price === null ? text.dropOnly : text.atShop}</p>}
-      <p className="craft-small">{recipe.use ? text.owned.replace('{count}', String(save?.elixirs[picked] ?? 0)) : `${text.owned.replace('{count}', String(save?.elixirs[picked] ?? 0))} ${text.stored}`}</p>
-    </>
-  );
-}
+              <b>{materials[id]}/{recipe.materials[id]}</b>
+            </div>
+          ))}
+        </div>
 
-export function AlchemyActions({ bus, strings, save, picked }: AlchemyProps & { bus: EventBus }) {
-  const text = strings.alchemy;
-  const recipe = PILLS[picked];
-  const isCarried = save?.carried.includes(picked) ?? false;
-  const isFull = !isCarried && (save?.carried.length ?? 0) >= ALCHEMY.carry;
-  const isBlocked = !save || !canBrew(save, picked);
-  return (
-    <div className="gear-actions alchemy-actions">
-      <button type="button" className="stage-enter gear-main" aria-disabled={isBlocked} onClick={() => !isBlocked && bus.emit('cmd:alchemy-brew', { id: picked })}>
-        {!save?.recipes.includes(picked) ? text.locked : save.stones < recipe.fee ? strings.stonesMissing.replace('{count}', formatNumber(recipe.fee - save.stones, strings)) : text.brew}
-      </button>
-      {recipe.use && (
-        <button type="button" aria-pressed={isCarried} aria-disabled={isFull} onClick={() => !isFull && bus.emit('cmd:alchemy-carry', { id: picked })}>
-          {isCarried ? text.carrying : isFull ? text.carryFull : text.carry}
-        </button>
-      )}
+        <div className="alchemy-info">
+          <p>{text.effects[picked]}</p>
+          <p className="craft-small">
+            {text.owned.replace('{count}', String(owned))}{recipe.use ? '' : ` ${text.stored}`}
+            {!isKnown && ` ${recipe.price === null ? text.dropOnly : text.atShop}`}
+          </p>
+          {lacking.map((id) => <p key={id} className="craft-small">{text.materials[id]}: {sourceOf(id, strings)}</p>)}
+        </div>
+        <div className="alchemy-bar">
+          <span className="goods-price" data-short={stones < recipe.fee || undefined}><StoneIcon />{text.fee.replace('{count}', formatNumber(recipe.fee, strings))}</span>
+          <span className="craft-small">{text.rate.replace('{rate}', String(Math.round(ALCHEMY.successRate * 100)))}</span>
+          <div className="alchemy-buttons">
+            <button type="button" className="stage-enter gear-main" aria-disabled={!isBrewing && isBlocked} onClick={(event) => { event.stopPropagation(); brew(); }}>
+              {isBrewing ? text.brewing : !isKnown ? text.locked : stones < recipe.fee ? strings.stonesMissing.replace('{count}', formatNumber(recipe.fee - stones, strings)) : text.brew}
+            </button>
+            {recipe.use && (
+              <button type="button" className="alchemy-carry" aria-pressed={isCarried} aria-disabled={isFull} onClick={() => !isFull && bus.emit('cmd:alchemy-carry', { id: picked })}>
+                {isCarried ? text.carrying : isFull ? text.carryFull : text.carry}
+              </button>
+            )}
+          </div>
+        </div>
+
+        {(phase === 'success' || phase === 'fail') && (
+          <div key={mine!.turn} className="brew-banner" data-success={phase === 'success'} role="status">
+            <ElixirIcon id={picked} />
+            <strong>{phase === 'success' ? text.success : text.fail}</strong>
+            <span>{phase === 'success' ? `+1 ${text.pills[picked]}` : text.lost.replace('{count}', formatNumber(recipe.fee, strings))}</span>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

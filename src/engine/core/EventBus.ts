@@ -481,6 +481,8 @@ export interface EngineEvents {
   /** Bật hoặc tắt mang loại đan này vào trận. */
   'cmd:alchemy-carry': { id: PillId };
   'alchemy:result': { id: PillId; isSuccess: boolean };
+  /** Hiệu ứng luyện đã chạy xong: phát tiếng báo thành hay bại. */
+  'cmd:alchemy-reveal': { isSuccess: boolean };
   /** Mua đan phương, bán linh dược ở Thương Các. */
   'cmd:recipe-buy': { id: PillId };
   'cmd:material-sell': { id: MaterialId; count: number };

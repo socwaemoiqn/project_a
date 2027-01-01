@@ -811,8 +811,13 @@ export class RunFlow {
     const { deal, isSuccess } = brewDeal(id, Math.random());
     if (!saves.transact(saves.activeSlot, deal).isDone) return;
     this.emitSave();
-    audio.play(isSuccess ? 'levelUp' : 'guardBreak');
+    audio.play('brew');
     bus.emit('alchemy:result', { id, isSuccess });
+  }
+
+  /** Trang Luyện đan báo hiệu ứng đã xong; tiếng thành hay bại phát lúc này để không lộ trước. */
+  revealBrew(isSuccess: boolean): void {
+    this.context.audio.play(isSuccess ? 'brewSuccess' : 'brewFail');
   }
 
   carryElixir(id: PillId): void {
