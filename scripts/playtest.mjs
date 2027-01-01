@@ -799,6 +799,21 @@ test('luyện đan: luyện thành và bại, mang ba loại, mua phương và b
   await page.waitForSelector('.craft-body', { state: 'detached' });
 });
 
+test('Yêu Hạch: thắng ải boss Chương 2 được một viên, hiện trong túi', async (page) => {
+  await startStage(page, 'rung_thon');
+  const first = await page.evaluate(() => { engine.run.finish('VICTORY'); return [engine.run.summary.yaoCores, engine.saves.loadSlot(0).yaoCores]; });
+  assert.deepEqual(first, [0, 0]);
+  await page.evaluate(() => engine.loading.requestStart('no_cu'));
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.run.stage === 'no_cu');
+  const won = await page.evaluate(() => { engine.run.finish('VICTORY'); return [engine.run.summary.yaoCores, engine.saves.loadSlot(0).yaoCores]; });
+  assert.deepEqual(won, [1, 1]);
+  await page.evaluate(() => engine.run.enterVillage());
+  await page.waitForSelector('.village-bag');
+  await page.locator('.village-bag').click();
+  await page.locator('#bag-slots [aria-label*="Yêu Hạch"]').first().click();
+  assert.ok((await page.locator('.goods-panel h2').textContent()).includes('Yêu Hạch'));
+});
+
 test('túi đồ và ghép tinh: ẩn món bằng 0, trạng thái trống, nút sang Chế tạo đúng viên, ghép và tách một chạm', async (page) => {
   await startStage(page, 'rung_thon');
   await page.evaluate(() => engine.run.enterVillage());

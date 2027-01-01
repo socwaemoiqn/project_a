@@ -21,7 +21,7 @@ import { STONES, suppressionOf } from '../../data/economy';
 import { NO_SETS, GEAR_BAG_SIZE, GEAR_BAG_WARN, GEAR_DROP, type GearBag, type GearGrade, type SetTiers } from '../../data/gear';
 import type { Enemy } from '../entities/Enemy';
 import { noCrystals, type CrystalBag } from '../../data/enhance';
-import { ALCHEMY, noCarried, PILL_IDS, type MaterialId, type PillId } from '../../data/alchemy';
+import { ALCHEMY, noCarried, PILL_IDS, type MaterialId, type PillId, YAO_CORE } from '../../data/alchemy';
 import type { TallyId } from '../../data/challenges';
 import { alchemyLootDeal, brewDeal, carryDeal, slotDeal, noAlchemyLoot, recipeDeal, rollAlchemy, sellHerbDeal, sellMaterialDeal, useElixirDeal } from '../systems/Alchemy';
 import type { ElixirSystem } from '../systems/ElixirSystem';
@@ -1441,6 +1441,9 @@ export class RunFlow {
     const { materials, recipes } = this.alchemyLoot;
     if (recipes.length > 0 || Object.values(materials).some((count) => count > 0)) saves.transact(saves.activeSlot, alchemyLootDeal(this.alchemyLoot));
     this.alchemyLoot = noAlchemyLoot();
+    const { boss, gearRealm } = STAGES[stage];
+    const yaoCores = isVictory && this.isCounted && boss && gearRealm === YAO_CORE.gearRealm ? YAO_CORE.perBoss : 0;
+    if (yaoCores > 0) saves.transact(saves.activeSlot, { apply: (draft) => { draft.yaoCores += yaoCores; } });
     const autoFuse = this.tidyBag();
     if (this.isCounted && STAGES[stage].region === BOUNTY_REGION) {
       saves.transact(saves.activeSlot, bountyTallyDeal({ hunt: kills, champions: this.champions, victory: isVictory ? 1 : 0 }, tier));
@@ -1479,7 +1482,7 @@ export class RunFlow {
     this.emitSave();
     return {
       seconds, kills, level: upgrades.level, pacts: upgrades.pacts.length, damage: ledger.report(seconds), newRecords,
-      gear, crystals, crystalRealm: STAGES[stage].gearRealm ?? 1, materials, recipes, autoFuse, unlocked: this.newlyUnlocked, challenges: this.newChallenges, openedStages: this.newlyOpened, newSkillSlots: this.newSkillSlots, stones: { earned, total }, firstClear, stars, tier, openedTier, cultivation: save?.cultivation ?? 0, herb, isAssisted, tamMaBest, usedPearl,
+      gear, crystals, crystalRealm: STAGES[stage].gearRealm ?? 1, materials, recipes, yaoCores, autoFuse, unlocked: this.newlyUnlocked, challenges: this.newChallenges, openedStages: this.newlyOpened, newSkillSlots: this.newSkillSlots, stones: { earned, total }, firstClear, stars, tier, openedTier, cultivation: save?.cultivation ?? 0, herb, isAssisted, tamMaBest, usedPearl,
       // Trận vừa thắng là trận làm châu thức tỉnh.
       pearlAwakened: !hadPearl && this.hasPearl,
     };

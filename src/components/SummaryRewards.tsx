@@ -7,7 +7,7 @@ import type { Strings } from '../data/locale';
 import { formatNumber } from './formatNumber';
 import { CrystalIcon } from './CrystalIcon';
 import { MATERIAL_IDS } from '../data/alchemy';
-import { RecipeIcon, MaterialIcon } from './AlchemyIcons';
+import { RecipeIcon, MaterialIcon, YaoCoreIcon } from './AlchemyIcons';
 import type { EventBus, RunSummary } from '../engine/core/EventBus';
 import { GearLoot } from './GearLoot';
 import { ChallengeNotice } from './ChallengeNotice';
@@ -28,7 +28,7 @@ export function SummaryRewards({ bus, strings, summary, isVictory, dropsHerb }: 
         <h2>{strings.loot}</h2>
         {/* Ô Linh Thạch, linh dược và trang bị chung một hàng, tự xuống dòng. */}
         <div className="loot-row">
-        {(earned > 0 || herb || firstClear > 0 || summary.crystals.some((count) => count > 0) || summary.recipes.length > 0 || MATERIAL_IDS.some((id) => summary.materials[id] > 0)) && (
+        {(earned > 0 || herb || firstClear > 0 || summary.crystals.some((count) => count > 0) || summary.recipes.length > 0 || summary.yaoCores > 0 || MATERIAL_IDS.some((id) => summary.materials[id] > 0)) && (
           <ul className="loot">
             {earned > 0 && (
               <li tabIndex={0}>
@@ -43,6 +43,14 @@ export function SummaryRewards({ bus, strings, summary, isVictory, dropsHerb }: 
                 <StoneIcon />
                 <b>+{formatNumber(firstClear, strings)}</b>
                 <span>{strings.firstClear}</span>
+              </li>
+            )}
+            {/* Yêu Hạch đứng trước để khỏi bị đẩy xuống hàng dưới khi nhiều đồ rơi. */}
+            {summary.yaoCores > 0 && (
+              <li tabIndex={0}>
+                <YaoCoreIcon />
+                <b>+{summary.yaoCores}</b>
+                <span>{strings.alchemy.yaoCore}</span>
               </li>
             )}
             {MATERIAL_IDS.filter((id) => summary.materials[id] > 0).map((id) => (

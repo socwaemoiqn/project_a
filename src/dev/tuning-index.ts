@@ -183,6 +183,7 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Chương 2', goal: 'Kháng, điểm yếu, né tránh và độ mạnh từng ải', file: STAGE_DATA, symbols: ['STAGES', 'WEAK_DAMAGE'], note: 'resist, weak, dodge và chapterTwo trong stages.ts. Chưa đo.' },
   { group: 'Chương 2', goal: 'Đòn của Đằng Hoá Nguyên', file: 'src/data/stages.ts', symbols: ['SURVIVAL'], note: 'Mốc giờ hai tuyệt kỹ và máu tối thiểu. Đòn: dang_hoa_nguyen trong enemies.json.' },
   { group: 'Chương 2', goal: 'Bạch phát: mở sau ải nào, đổi hình skin nào', file: 'src/data/whiteHair.ts', symbols: ['WHITE_HAIR', 'hasWhiteHair', 'lookOf'] },
+  { group: 'Chương 2', goal: 'Yêu Hạch: boss ải bậc nào rơi, mấy viên, màu', file: 'src/data/alchemy.ts', symbols: ['YAO_CORE'] },
   { group: 'Chương 2', goal: 'Truy nã: ải nào, khi nào tới, gồm ai, thưởng bao nhiêu', file: 'src/data/wanted.ts', symbols: ['WANTED'], note: 'Thủ lĩnh truy_binh ở champions.json. Chưa đo.' },
   { group: 'Chương 2', goal: 'Đột phá Trúc Cơ chạy nhanh thêm bao nhiêu', file: 'src/data/foundation.ts', symbols: ['FOUNDATION_BASE_SPEED'] },
   { group: 'Chương 2', goal: 'Mỗi bậc Trúc Cơ cộng gì, giá bao nhiêu', file: 'src/data/foundation.ts', symbols: ['FOUNDATION_TRAINING', 'foundationPhase'] },
