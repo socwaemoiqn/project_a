@@ -10,7 +10,7 @@ Lưu thành: `raw_sprites/vuong_lam_bach_phat_dung.png`
 ```text
 Redraw the character from the reference images with one change: his hair is now long loose pure silver-white hair with cool light-gray shadows, reaching past the shoulders (dark eyebrows and dark eyes). His expression is colder and older.
 Keep everything else identical: same young face, body proportions, patched grey-brown tunic with blue-grey collar, cloth sash, grey-blue cropped trousers with knee patches, cream cloth headband, wrapped wrists, straw sandals.
-Full body, standing straight, front view, arms slightly away from the body with open hands, no weapon, same pose as the reference figure. Hand-drawn anime cel shading, clean dark brown outlines. Portrait image 1024x1536, one flat pure green #00FF00 background, no shadow, no text, no frame.
+Full body, standing straight, front view, arms slightly away from the body with open hands, no weapon, same pose as the reference figure. Hand-drawn anime cel shading, clean dark brown outlines. Portrait image 1024x1536, one flat pure white #FFFFFF background, no shadow, no text, no frame.
 ```
 
 
@@ -134,7 +134,7 @@ HAIR: the silver-white hair keeps exactly the same length, shape and color in ev
 Lưu thành: `raw_sprites/vuong_lam_bach_phat_chan_dung.png`
 
 ```text
-Bust portrait of the character in the reference image, three-quarter view facing right, head and shoulders, long loose pure silver-white hair with cool light-gray shadows, reaching past the shoulders (dark eyebrows and dark eyes), cold calm eyes, cream cloth headband, grey-brown patched tunic with blue-grey collar. Same hand-drawn anime style. 1024x1024, one flat pure green #00FF00 background, no text, no frame.
+Bust portrait of the character in the reference image, three-quarter view facing right, head and shoulders, long loose pure silver-white hair with cool light-gray shadows, reaching past the shoulders (dark eyebrows and dark eyes), cold calm eyes, cream cloth headband, grey-brown patched tunic with blue-grey collar. Same hand-drawn anime style. 1024x1024, one flat pure white #FFFFFF background, no text, no frame.
 ```
 
 
