@@ -6644,6 +6644,8 @@ dialog.dialog[data-full] {
 
 .levelup-card ul {
   display: grid;
+  /* Cột co theo thẻ, để một dòng dài không đẩy rộng cả danh sách. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   align-self: stretch;
   margin: auto 0 0;
@@ -6657,16 +6659,23 @@ dialog.dialog[data-full] {
   justify-content: space-between;
   gap: 6px;
   padding: 3px 8px 4px;
+  align-items: center;
   font-size: 13px;
-  white-space: nowrap;
+  text-align: left;
   color: var(--muted);
   background: rgb(4 16 16 / 55%);
   border: 1px solid var(--line);
   border-radius: 4px;
 }
 
+/* Nhãn dài thì xuống dòng, còn giá trị luôn nằm trên một dòng. */
 .levelup-card b {
+  flex: none;
   color: var(--text);
+}
+
+.levelup-card li b {
+  white-space: nowrap;
 }
 
 .levelup-card li[data-tone='gain'] b {

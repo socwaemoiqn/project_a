@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.225.1 - 2027-01-01 21:55 - Chữ trên thẻ không còn tràn
+
+- [Sửa lỗi] Bảng chỉ số trên thẻ Nghịch Thiên Phệ Linh bị tràn ra ngoài thẻ, mất giá trị bên phải. Dòng dài giờ tự xuống dòng.
+
 ## 0.225.0 - 2027-01-01 21:26 - Mã hoá ô lưu
 
 - [Save] Ô lưu trong trình duyệt được mã hoá và có chữ ký. Bị sửa hoặc hỏng thì game tự lấy lại bản sao tốt gần nhất. Bản lưu cũ được chuyển sang dạng mới, không mất tiến độ.
