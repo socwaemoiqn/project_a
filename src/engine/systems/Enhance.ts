@@ -115,7 +115,12 @@ export function enhanceDeal(bag: GearBag, uid: number, bet: CrystalBag, roll: nu
           draft.crystals = addCrystals(draft.crystals, realm, row, -1);
           if (!isSuccess) draft.crystals = addCrystals(draft.crystals, realm, toCrystals(pointsIn([row]) * quote.refund));
         }
-        if (isSuccess) draft.gear = replaceItem(draft.gear, uid, (each) => ({ ...each, level: quote.level, spent: each.spent + Math.min(quote.points, quote.need) }));
+        if (isSuccess) {
+          // Ghi riêng phần điểm đến từ viên Trúc Cơ, để tách trả đúng bậc đã bỏ vào. Bỏ dư thì tính viên bậc cao trước.
+          const used = Math.min(quote.points, quote.need);
+          const high = Math.min(used, pointsIn([bet[1]]));
+          draft.gear = replaceItem(draft.gear, uid, (each) => ({ ...each, level: quote.level, spent: each.spent + used, spentHigh: each.spentHigh + high }));
+        }
       },
     },
   };
@@ -162,19 +167,26 @@ export function transferDeal(bag: GearBag, fromUid: number, toUid: number): Deal
   if (!from || !to || level === 0) return { check: () => false };
   // Sang bậc cao hơn thì phần "đã tiêu" chỉ còn bằng giá của cấp mới, để tách ra không được viên bậc cao nhiều hơn thế.
   const spent = to.realm === from.realm ? from.spent : Math.min(from.spent, totalNeed(level, to.realm));
+  const spentHigh = to.realm === from.realm ? from.spentHigh : spent;
   return {
     cost: { stones: transferFee(level) },
     check: ({ gear }) => [from, to].every((item) => gear.items.some((each) => each.uid === item.uid && each.level === item.level)),
     apply: (draft) => {
-      const cleared = replaceItem(draft.gear, fromUid, (item) => ({ ...item, level: 0, spent: 0 }));
-      draft.gear = replaceItem(cleared, toUid, (item) => ({ ...item, level, spent }));
+      const cleared = replaceItem(draft.gear, fromUid, (item) => ({ ...item, level: 0, spent: 0, spentHigh: 0 }));
+      draft.gear = replaceItem(cleared, toUid, (item) => ({ ...item, level, spent, spentHigh }));
     },
   };
 }
 
 export const extractFee = (level: number): number => ENHANCE.extractFee * level;
-/** Huyền Tinh nhận lại khi tách, bậc bằng bậc của món. */
-export const extractYield = (item: GearItem): number[] => toCrystals(item.spent * ENHANCE.extractRefund);
+/** Huyền Tinh nhận lại khi tách, theo `[bậc - 1][cấp - 1]`: đúng bậc viên đã bỏ vào. Đồ Trúc Cơ chỉ nhận viên Trúc Cơ. */
+export function extractYield(item: GearItem): number[][] {
+  const high = item.realm >= 2 ? item.spent : item.spentHigh;
+  const back = noCrystals();
+  back[1] = toCrystals(high * ENHANCE.extractRefund);
+  if (item.realm < 2) back[0] = toCrystals((item.spent - high) * ENHANCE.extractRefund);
+  return back;
+}
 
 export function extractDeal(bag: GearBag, uid: number): Deal {
   const item = bag.items.find((each) => each.uid === uid);
@@ -183,8 +195,9 @@ export function extractDeal(bag: GearBag, uid: number): Deal {
     cost: { stones: extractFee(item.level) },
     check: ({ gear }) => gear.items.some((each) => each.uid === uid && each.level === item.level),
     apply: (draft) => {
-      draft.crystals = addCrystals(draft.crystals, item.realm, extractYield(item));
-      draft.gear = replaceItem(draft.gear, uid, (each) => ({ ...each, level: 0, spent: 0 }));
+      const back = extractYield(item);
+      for (const realm of CRYSTAL_REALMS) draft.crystals = addCrystals(draft.crystals, realm, back[realm - 1]);
+      draft.gear = replaceItem(draft.gear, uid, (each) => ({ ...each, level: 0, spent: 0, spentHigh: 0 }));
     },
   };
 }
@@ -199,16 +212,16 @@ export function crystalBuyDeal(count: number): Deal {
     cost: { stones: crystalPrice() * count },
     check: (save) => count > 0 && save.foundation !== null,
     apply: (draft) => {
-      draft.crystals = addCrystals(draft.crystals, CRYSTAL_DROP.realm, row);
+      draft.crystals = addCrystals(draft.crystals, CRYSTAL_SHOP.realm, row);
     },
   };
 }
 
-/** Cất Huyền Tinh nhặt được (theo cấp, bậc của đồ rơi). */
-export function crystalLootDeal(row: readonly number[]): Deal {
+/** Cất Huyền Tinh nhặt được (theo cấp, bậc của đồ rơi ở ải). */
+export function crystalLootDeal(row: readonly number[], realm: number): Deal {
   return {
     apply: (draft) => {
-      draft.crystals = addCrystals(draft.crystals, CRYSTAL_DROP.realm, row);
+      draft.crystals = addCrystals(draft.crystals, realm, row);
     },
   };
 }

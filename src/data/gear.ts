@@ -142,6 +142,8 @@ export interface GearItem {
   level: number;
   /** Điểm Huyền Tinh đã tiêu thành công vào món, để tách lấy lại. */
   spent: number;
+  /** Phần của `spent` đến từ Huyền Tinh Trúc Cơ; đồ Trúc Cơ không cần tới. */
+  spentHigh: number;
   /** Điểm giá: số Linh Thạch nhận khi bán. */
   price: number;
   /** Dòng đầu là dòng cố định của ô (phẩm của món), sau đó là các dòng random từ Phàm lên. */

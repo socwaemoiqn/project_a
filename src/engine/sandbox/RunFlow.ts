@@ -20,7 +20,7 @@ import { CHEST_TIERS, rollChestTier } from '../../data/chests';
 import { STONES, suppressionOf } from '../../data/economy';
 import { NO_SETS, GEAR_BAG_SIZE, GEAR_BAG_WARN, GEAR_DROP, type GearBag, type GearGrade, type SetTiers } from '../../data/gear';
 import type { Enemy } from '../entities/Enemy';
-import { noCrystals, CRYSTAL_DROP, type CrystalBag } from '../../data/enhance';
+import { noCrystals, type CrystalBag } from '../../data/enhance';
 import { crystalBuyDeal, crystalFuseDeal, crystalSplitDeal, crystalLootDeal, enhanceDeal, extractDeal, rollCrystals, transferDeal } from '../systems/Enhance';
 import { autoFuseUids, claimDeal, flushDeal, gearFuseDeal, gearModifiers, lootDeal, rollDropCount, rollGear, setTiers, swapDeal, type GearDrop } from '../systems/Gear';
 import { HERBS, type HerbGrade } from '../../data/herbs';
@@ -177,7 +177,7 @@ export class RunFlow {
   private earned = 0;
   /** Trang bị rơi trong ván, ghi vào túi lúc chốt ván. */
   private loot: GearDrop[] = [];
-  /** Huyền Tinh nhặt được trong ván, số viên theo cấp (bậc `CRYSTAL_DROP.realm`). */
+  /** Huyền Tinh nhặt được trong ván, số viên theo cấp (bậc theo `gearRealm` của ải). */
   private crystalLoot = noCrystals()[0];
   private pity = 0;
   private milestones: readonly MilestoneId[];
@@ -260,10 +260,10 @@ export class RunFlow {
     }
   }
 
-  /** Huyền Tinh chỉ rơi ở ải cho đồ Trúc Cơ (Chương 2), từ mọi hạng quái. Số liệu ở `CRYSTAL_DROP`. */
+  /** Huyền Tinh rơi ở mọi ải, từ mọi hạng quái, cùng bậc với đồ của ải. Số liệu ở `CRYSTAL_DROP`. */
   private dropCrystals({ definition, championId, isFinale, position }: Enemy): void {
     const stage = STAGES[this.currentStage];
-    if (!this.isCounted || (stage.gearRealm ?? 1) < CRYSTAL_DROP.realm) return;
+    if (!this.isCounted) return;
     const kind = definition.rank === 'boss' || isFinale ? 'boss' : championId ? 'champion' : 'minion';
     const share = this.suppression * (this.hasUsedPearl ? PEARL.price.drops : 1);
     const best = rollCrystals(this.crystalLoot, kind, stage.difficulty, this.currentTier, share, Math.random);
@@ -1303,7 +1303,7 @@ export class RunFlow {
     if (gear.length > 0 || (this.isCounted && this.pity !== before?.gear.pity)) saves.transact(saves.activeSlot, lootDeal(gear, this.pity));
     this.loot = [];
     const crystals = this.isCounted ? this.crystalLoot : noCrystals()[0];
-    if (crystals.some((count) => count > 0)) saves.transact(saves.activeSlot, crystalLootDeal(crystals));
+    if (crystals.some((count) => count > 0)) saves.transact(saves.activeSlot, crystalLootDeal(crystals, STAGES[stage].gearRealm ?? 1));
     this.crystalLoot = noCrystals()[0];
     const autoFuse = this.tidyBag();
     if (this.isCounted && STAGES[stage].region === BOUNTY_REGION) {
@@ -1343,7 +1343,7 @@ export class RunFlow {
     this.emitSave();
     return {
       seconds, kills, level: upgrades.level, pacts: upgrades.pacts.length, damage: ledger.report(seconds), newRecords,
-      gear, crystals, autoFuse, unlocked: this.newlyUnlocked, challenges: this.newChallenges, openedStages: this.newlyOpened, newSkillSlots: this.newSkillSlots, stones: { earned, total }, firstClear, stars, tier, openedTier, cultivation: save?.cultivation ?? 0, herb, isAssisted, tamMaBest, usedPearl,
+      gear, crystals, crystalRealm: STAGES[stage].gearRealm ?? 1, autoFuse, unlocked: this.newlyUnlocked, challenges: this.newChallenges, openedStages: this.newlyOpened, newSkillSlots: this.newSkillSlots, stones: { earned, total }, firstClear, stars, tier, openedTier, cultivation: save?.cultivation ?? 0, herb, isAssisted, tamMaBest, usedPearl,
       // Trận vừa thắng là trận làm châu thức tỉnh.
       pearlAwakened: !hadPearl && this.hasPearl,
     };

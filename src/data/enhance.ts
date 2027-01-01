@@ -94,11 +94,10 @@ export const activationsOf = (slot: GearSlot, realm: number, level: number) => A
   level: ACTIVATION_LEVELS[index], stat, value: Math.round(value * (ACTIVATION_REALM[realm] ?? 1) * 1000) / 1000, isOn: level >= ACTIVATION_LEVELS[index],
 }));
 
-export const CRYSTAL_SHOP = { level: 1, pricePerPoint: 500 } as const;
+export const CRYSTAL_SHOP = { realm: 2, level: 1, pricePerPoint: 500 } as const;
 
+/** Bậc của viên rơi trong trận là bậc đồ của ải (`gearRealm` trong stages.ts): Chương 1 ra Ngưng Khí, Chương 2 ra Trúc Cơ. */
 export const CRYSTAL_DROP = {
-  /** Bậc của Huyền Tinh rơi trong trận (Chương 2). */
-  realm: 2,
   /** Quái con: khả năng rơi một viên, và cấp thấp nhất, cao nhất. */
   minion: { chance: 0.03, count: [1, 1], level: [1, 2] },
   champion: { count: [3, 5], level: [2, 4] },

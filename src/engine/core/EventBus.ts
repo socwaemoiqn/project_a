@@ -101,6 +101,8 @@ export interface RunSummary {
   gear: readonly GearDrop[];
   /** Huyền Tinh nhặt được, số viên theo cấp. */
   crystals: readonly number[];
+  /** Bậc của số Huyền Tinh đó, theo đồ của ải. */
+  crystalRealm: number;
   /** Túi đầy nên đã tự ghép lúc chốt ván. */
   autoFuse: { fused: readonly GearDrop[]; cost: number };
   seconds: number;

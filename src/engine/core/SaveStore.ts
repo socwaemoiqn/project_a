@@ -322,6 +322,8 @@ function readGearItem(value: unknown): GearItem[] {
   });
   return [{
     uid: readCount(value.uid), id, set: setOf(id), grade, realm, level: Math.min(ENHANCE_MAX, readCount(value.level)), spent: readCount(value.spent),
+    // Ô lưu chưa ghi riêng thì coi như toàn viên Trúc Cơ, vì trước đó chỉ có loại ấy rơi.
+    spentHigh: Math.min(readCount(value.spent), value.spentHigh === undefined ? readCount(value.spent) : readCount(value.spentHigh)),
     price: readCount(value.price), lines, locked: value.locked === true,
   }];
 }

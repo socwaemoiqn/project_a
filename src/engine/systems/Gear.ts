@@ -50,7 +50,7 @@ export function createGear(id: GearId, grade: GearGrade, random: () => number, r
     lines.push(roll(stat, of));
   }
   const price = Math.round(GEAR_PRICE[grade] * GEAR_REALM[realm].price * (0.85 + 0.15 * (total / lines.length)));
-  return { id, set: setOf(id), grade, realm, level: 0, spent: 0, price, lines, locked: false };
+  return { id, set: setOf(id), grade, realm, level: 0, spent: 0, spentHigh: 0, price, lines, locked: false };
 }
 
 /**

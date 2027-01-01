@@ -4,6 +4,11 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.210.0 - 2027-01-01 13:05 - Chương 1 rơi Huyền Tinh Ngưng Khí
+
+- [Tính năng] Các ải Chương 1 rơi Huyền Tinh Ngưng Khí, dùng để cường hóa đồ Ngưng Khí.
+- [Sửa lỗi] Tách trả đúng bậc Huyền Tinh đã bỏ vào; khay tinh tự mở bậc đang có viên.
+
 ## 0.209.1 - 2027-01-01 12:50 - Cường hóa cần nhiều điểm hơn
 
 - [Cân bằng] Điểm cần để lên mỗi cấp cường hóa tăng 1,5 lần.

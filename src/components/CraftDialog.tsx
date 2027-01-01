@@ -48,7 +48,7 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
   const [rackRealm, setRackRealm] = useState<number>();
   const [isAsking, setAsking] = useState(false);
   /** Lần tách vừa xong: Huyền Tinh đã về túi, bày lại ở khung phải cho loé một nhịp. */
-  const [extracted, setExtracted] = useState<{ back: number[]; realm: number }>();
+  const [extracted, setExtracted] = useState<number[][]>();
   useEffect(() => {
     if (!extracted) return;
     const timer = window.setTimeout(() => setExtracted(undefined), 1800);
@@ -160,7 +160,8 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
   };
   const inFurnace = CRYSTAL_REALMS.flatMap((realm) => bet[realm - 1].map((count, index) => ({ realm, level: index + 1, count }))).filter(({ count }) => count > 0);
   const hasCrystal = owned.some((row) => row.some((count) => count > 0));
-  const stoneRealm = rackRealm ?? item?.realm ?? 2;
+  // Chưa bấm chọn thì mở khay bậc đầu tiên dùng được mà đang có viên.
+  const stoneRealm = rackRealm ?? CRYSTAL_REALMS.find((realm) => realm >= (item?.realm ?? 1) && owned[realm - 1].some((count) => count > 0)) ?? item?.realm ?? 2;
   /** Tự bỏ viên cho tới khi đạt tỉ lệ `rate`, dư ít điểm nhất; `from` là số viên đang có trong lò muốn giữ. */
   const fillTo = (rate: number, from: number[][]): void => {
     if (!item || !quote) return;
@@ -220,13 +221,16 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
     );
   };
   /** Huyền Tinh nhận lại, mỗi cấp một ô vuông: nhãn cấp góc trên trái, số viên góc dưới phải. */
-  const yields = (back: readonly number[], realm: number, isNew: boolean) => (
+  const yields = (back: readonly (readonly number[])[], isNew: boolean) => (
     <div className="craft-yield" data-new={isNew || undefined}>
-      {back.map((count, index) => count > 0 && (
-        <span key={index} style={{ '--tier': `#${CRYSTAL_COLORS[index].toString(16).padStart(6, '0')}` } as CSSProperties} aria-label={`${fill(text.crystal, { level: index + 1 })} × ${count}`}>
-          <CrystalIcon level={index + 1} realm={realm} /><b>×{count}</b>
-        </span>
-      ))}
+      {CRYSTAL_REALMS.flatMap((realm) => back[realm - 1].map((count, index) => {
+        const name = `${fill(text.crystal, { level: index + 1 })} · ${text.realms[realm]} × ${count}`;
+        return count > 0 && (
+          <span key={`${realm}-${index}`} title={name} aria-label={name} style={{ '--tier': `#${CRYSTAL_COLORS[index].toString(16).padStart(6, '0')}` } as CSSProperties}>
+            <CrystalIcon level={index + 1} realm={realm} /><b>×{count}</b>
+          </span>
+        );
+      }))}
     </div>
   );
   const fill = (key: string, values: Record<string, string | number>): string =>
@@ -247,7 +251,7 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
     detail = (
       <>
         <p className="craft-moved" role="status">{text.extractDone}</p>
-        {yields(extracted.back, extracted.realm, true)}
+        {yields(extracted, true)}
       </>
     );
     action = <button type="button" className="stage-enter" aria-disabled>{text.extract}</button>;
@@ -350,7 +354,7 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
       <>
         {hero(item, 0)}
         <h3 className="gear-group">{text.extractGet}</h3>
-        {yields(back, item.realm, false)}
+        {yields(back, false)}
         {price(fee)}
         <p className="craft-small">{text.extractNote}</p>
       </>
@@ -363,7 +367,7 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
         <button type="button" className="stage-enter gear-main" onClick={() => {
           setAsking(false);
           bus.emit('cmd:gear-extract', { uid: item.uid });
-          setExtracted({ back, realm: item.realm });
+          setExtracted(back);
         }}>{!isPrized ? text.yes : isWorn ? text.yesWorn : fill(text.yesHigh, { level: item.level })}</button>
         <button type="button" onClick={() => setAsking(false)}>{text.no}</button>
       </div>

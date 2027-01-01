@@ -543,13 +543,16 @@ test('cường hóa: đập thành công và thất bại, ghép viên, chuyển
     crystalSplitDeal(2, 3, 2).apply(pouch);
     crystalFuseDeal(2, 2, 2).apply(pouch);
     out.forge = pouch.crystals[1].slice(0, 3);
+    // Đồ Ngưng Khí đập bằng cả hai bậc: tách trả đúng bậc đã bỏ vào.
+    const mixed = { ...sword(1, 7), level: 3, spent: 100, spentHigh: 30 };
+    out.extractBack = rules.extractYield(mixed).map((row) => rules.pointsIn([row]));
     out.half = rules.transferLevel({ ...sword(1, 5), level: 7 }, sword(2, 6));
     return out;
   });
   assert.deepEqual(rules, {
     wrongRealm: false, tooFew: false, first: [true, true], stonesAfterWin: 9900, boost: 1.04,
     miss: [true, false], afterMiss: [1, 36, 9760, 0.412], noProfit: true, filled: 30,
-    fuse: [true, 33, 2], down: false, move: true, moved: [0, 1], split: true, splitGot: 1, half: 3, awaken: [0, 0.06, 0.05], splitOver: false, forge: [0, 0, 2],
+    fuse: [true, 33, 2], down: false, move: true, moved: [0, 1], split: true, splitGot: 1, extractBack: [49, 21], half: 3, awaken: [0, 0.06, 0.05], splitOver: false, forge: [0, 0, 2],
   });
   // Quái Chương 2 làm rơi Huyền Tinh; thắng hay thua đều được giữ.
   await page.evaluate(() => {
@@ -575,6 +578,30 @@ test('cường hóa: đập thành công và thất bại, ghép viên, chuyển
     return { loot, saved };
   });
   assert.ok(dropped.loot >= 5 && dropped.saved === dropped.loot, JSON.stringify(dropped));
+  // Ải cho đồ Ngưng Khí (Chương 1) rơi viên Ngưng Khí: chơi lại cùng ải, tạm coi là ải bậc 1.
+  await page.evaluate(async () => {
+    const { STAGES } = await import('/src/data/stages.ts');
+    STAGES.ha_son.gearRealm = 1;
+    engine.run.enterVillage();
+    engine.bus.emit('cmd:start', { stage: 'ha_son' });
+  });
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING');
+  const low = await page.evaluate(() => {
+    cancelAnimationFrame(engine.frame);
+    const count = (realm) => engine.saves.loadSlot(0).crystals[realm - 1].reduce((a, b) => a + b, 0);
+    const before = [count(1), count(2)];
+    const enemy = engine.enemies.acquire();
+    enemy.spawn('de_tu', 0, -10, { hp: 1, damage: 0, speed: 1 });
+    enemy.isFinale = true;
+    engine.run.dropCrystals(enemy);
+    enemy.vanish();
+    engine.run.finish('GAME_OVER');
+    engine.lastTime = performance.now();
+    engine.frame = requestAnimationFrame(engine.tick);
+    return [count(1) - before[0], count(2) - before[1]];
+  });
+  assert.ok(low[0] >= 5 && low[1] === 0, JSON.stringify(low));
+  await page.evaluate(async () => { (await import('/src/data/stages.ts')).STAGES.ha_son.gearRealm = 2; });
   await page.evaluate(() => engine.run.enterVillage());
   await page.waitForSelector('.village-craft');
   await page.keyboard.press('h');

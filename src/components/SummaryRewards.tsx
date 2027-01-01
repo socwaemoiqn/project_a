@@ -53,7 +53,7 @@ export function SummaryRewards({ bus, strings, summary, isVictory, dropsHerb }: 
             )}
             {summary.crystals.map((count, index) => count > 0 && (
               <li key={index} tabIndex={0}>
-                <CrystalIcon level={index + 1} />
+                <CrystalIcon level={index + 1} realm={summary.crystalRealm} />
                 <b>+{count}</b>
                 <span>{strings.craft.crystal.replace('{level}', String(index + 1))}</span>
               </li>
