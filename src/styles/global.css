@@ -10213,6 +10213,7 @@ li.battle-slot:not([data-skill]) {
 .gear-check { position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; font: normal 700 12px/18px sans-serif; text-align: center; color: #14201f; background: var(--accent, #f0c763); border-radius: 50%; }
 /* Thôi bán rộng hết khung, đứng ngay dưới nút Bán. */
 .gear-actions.gear-sell-actions > * { grid-column: 1 / -1; }
+.gear-actions .gear-bag-note { grid-column: 1 / -1; }
 .gear-sell-list { display: grid; gap: 6px; margin: 12px 0; padding: 0; list-style: none; }
 .gear-sell-list li, .gear-sell-total { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .gear-sell-list li { padding: 6px 10px; background: rgb(6 18 20 / 55%); border: 1px solid var(--gilt-soft); border-radius: 8px; }

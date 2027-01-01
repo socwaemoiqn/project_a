@@ -246,7 +246,7 @@ export function InventoryDialog({ bus, strings, save, onClose, onCraft, onStages
     if (firstOwned || showEmpty) action = <button type="button" className="stage-enter gear-main" onClick={() => onCraft({ tab: 'fuse', crystal: stone })}>{view.toFuse}</button>;
   } else if (isGear) {
     detail = gear ? <GearDetail strings={strings} item={gear} worn={worn?.uid === gear.uid ? undefined : worn} bag={bag} /> : <p>{strings.gear.empty}</p>;
-    action = gear && <GearActions bus={bus} strings={strings} bag={bag} item={gear} stones={save?.stones ?? 0} isFoundation={(save?.foundation ?? null) !== null} onCraft={() => onCraft({ item: gear.uid })} />;
+    action = gear && <GearActions bus={bus} strings={strings} bag={bag} item={gear} stones={save?.stones ?? 0} isFoundation={(save?.foundation ?? null) !== null} onCraft={() => onCraft({ item: gear.uid })} onSellMany={() => setSelling(new Set())} />;
   } else if (!item) {
     detail = <p className="craft-small">{view.nothing}</p>;
   } else {

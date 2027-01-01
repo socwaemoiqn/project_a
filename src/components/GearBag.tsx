@@ -85,19 +85,15 @@ export function GearGrid({ bus, strings, bag, stored, shown, filter, sort, picke
       <p className="goods-note">{text.count.replace('{count}', String(items.length)).replace('{max}', String(GEAR_BAG_SIZE))}</p>
       {!selling && items.length >= GEAR_BAG_WARN && <p className="gear-bag-note" data-warn>{text.nearFull.replace('{count}', String(items.length)).replace('{max}', String(GEAR_BAG_SIZE))}</p>}
       {bag.overflow.length > 0 && <p className="gear-bag-note" data-warn>{text.waiting.replace('{count}', String(bag.overflow.length))}</p>}
-      <div className="gear-sell-bar">
-        {selling ? (
-          <>
-            <button type="button" className="screen-jump" onClick={() => pickGrades(GEAR_AUTO_GRADES)}>{text.sellPickAll}</button>
-            {GEAR_AUTO_GRADES.map((grade) => (
-              <button key={grade} type="button" className="screen-jump" onClick={() => pickGrades([grade])}>{text.sellPickGrade.replace('{grade}', text.grades[grade])}</button>
-            ))}
-            <button type="button" className="screen-jump" onClick={() => onSelling(new Set())}>{text.sellClear}</button>
-          </>
-        ) : (
-          <button type="button" className="screen-jump" aria-disabled={sellable.length === 0} onClick={() => sellable.length > 0 && onSelling(new Set())}>{text.sellMany}</button>
-        )}
-      </div>
+      {selling && (
+        <div className="gear-sell-bar">
+          <button type="button" className="screen-jump" onClick={() => pickGrades(GEAR_AUTO_GRADES)}>{text.sellPickAll}</button>
+          {GEAR_AUTO_GRADES.map((grade) => (
+            <button key={grade} type="button" className="screen-jump" onClick={() => pickGrades([grade])}>{text.sellPickGrade.replace('{grade}', text.grades[grade])}</button>
+          ))}
+          <button type="button" className="screen-jump" onClick={() => onSelling(new Set())}>{text.sellClear}</button>
+        </div>
+      )}
       <GearFilter bus={bus} strings={strings} items={stored} filter={filter} sort={sort} />
       <div id="bag-slots" role="tabpanel" className={selling ? 'goods-grid gear-selling' : 'goods-grid'}>
         {shown.map(selling ? sellSlot : slot)}
@@ -110,13 +106,14 @@ export function GearGrid({ bus, strings, bag, stored, shown, filter, sort, picke
 }
 
 /** @param canSell trang Trang bị của bảng Nhân vật không bán và không ghép, chỉ Túi đồ mới làm hai việc đó. */
-export function GearActions({ bus, strings, bag, item, isFoundation, canSell = true, stones = 0, onCraft }: { bus: EventBus; strings: Strings; bag: Bag; item: GearItem; isFoundation: boolean; canSell?: boolean; stones?: number; onCraft?: () => void }) {
+export function GearActions({ bus, strings, bag, item, isFoundation, canSell = true, stones = 0, onCraft, onSellMany }: { bus: EventBus; strings: Strings; bag: Bag; item: GearItem; isFoundation: boolean; canSell?: boolean; stones?: number; onCraft?: () => void; onSellMany?: () => void }) {
   const text = strings.gear;
   const slot = slotOf(item.id);
   const isWorn = bag.equipped[slot] === item.uid;
   const isBarred = !isWorn && !canWear(item.realm, isFoundation);
   /** Món đang hỏi xác nhận ghép. Đổi món khác thì câu hỏi tự mất. */
   const [asking, setAsking] = useState<number>();
+  const hasSellable = bag.items.some((each) => isSellable(bag, each));
   const materials = canSell ? fuseMaterials(bag, item.uid) : [];
   const cost = GEAR_FUSE.cost[item.grade];
   const canFuse = materials.length === GEAR_FUSE.count && cost !== undefined && stones >= cost;
@@ -149,6 +146,7 @@ export function GearActions({ bus, strings, bag, item, isFoundation, canSell = t
           {text.sell.replace('{price}', formatNumber(item.price, strings))}
         </button>
       )}
+      {onSellMany && <button type="button" aria-disabled={!hasSellable} onClick={() => hasSellable && onSellMany()}>{text.sellMany}</button>}
       {canSell && cost !== undefined && !isWorn && !item.locked && item.level === 0 && (
         <button type="button" className="gear-fuse" aria-disabled={!canFuse} onClick={() => canFuse && setAsking(item.uid)}>
           {text.fuse.replace('{have}', String(materials.length)).replace('{count}', String(GEAR_FUSE.count)).replace('{cost}', formatNumber(cost, strings))}
