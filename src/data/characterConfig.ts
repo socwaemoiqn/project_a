@@ -1,5 +1,6 @@
 /**
  * @file Toàn bộ dữ liệu nhân vật có thể tinh chỉnh: preset, vũ khí, thời lượng animation, linh lực, lướt né và hình nộm.
+ * Tốc độ chạy cơ bản lúc Ngưng Khí là `moveSpeed` của preset (4.2); mức Trúc Cơ ở `FOUNDATION_BASE_SPEED` trong foundation.ts phải khớp.
  * Engine đọc số từ đây và không hard-code cân bằng game, nên nhân vật mới chỉ cần thêm dưới dạng dữ liệu.
  * Dùng nhiều nhất ở `CharacterController`, `CharacterAnimator`, các rig và `TrainingDummy`.
  */
@@ -156,7 +157,7 @@ export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
   phamNhan: {
     id: 'phamNhan',
     maxHp: 80,
-    moveSpeed: 4,
+    moveSpeed: 4.2,
     radius: 0.36,
     attackMoveFactor: 0.35,
     blockMoveFactor: 0.4,
@@ -182,7 +183,7 @@ export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
   bachBao: {
     id: 'bachBao',
     maxHp: 90,
-    moveSpeed: 4,
+    moveSpeed: 4.2,
     radius: 0.36,
     attackMoveFactor: 0.35,
     blockMoveFactor: 0.4,
@@ -207,7 +208,7 @@ export const CHARACTER_PRESETS: Readonly<Record<PresetId, CharacterPreset>> = {
   hacBao: {
     id: 'hacBao',
     maxHp: 100,
-    moveSpeed: 4,
+    moveSpeed: 4.2,
     radius: 0.36,
     attackMoveFactor: 0.35,
     blockMoveFactor: 0.4,

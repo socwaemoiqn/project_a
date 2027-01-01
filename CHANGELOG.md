@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.225.1 - 2027-01-01 21:29 - Ngưng Khí chạy nhanh hơn
+
+- [Cân bằng] Tốc độ chạy cơ bản lúc Ngưng Khí tăng từ 4,0 lên 4,2. Trúc Cơ vẫn chạy 4,5.
+
 ## 0.225.0 - 2027-01-01 21:26 - Mã hoá ô lưu
 
 - [Save] Ô lưu trong trình duyệt được mã hoá và có chữ ký. Bị sửa hoặc hỏng thì game tự lấy lại bản sao tốt gần nhất. Bản lưu cũ được chuyển sang dạng mới, không mất tiến độ.
