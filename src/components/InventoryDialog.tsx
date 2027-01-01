@@ -4,7 +4,7 @@
  * `VillageHUD` mở, khung ở `GoodsScreen`; số liệu ở src/data/herbs.ts, alchemy.ts, enhance.ts.
  */
 import { useEffect, useState, type ReactNode } from 'react';
-import { MATERIAL_COLORS, MATERIAL_IDS, PILL_IDS, PILLS, type MaterialId, type PillId } from '../data/alchemy';
+import { ALCHEMY, MATERIAL_COLORS, MATERIAL_IDS, PILL_IDS, PILLS, type MaterialId, type PillId } from '../data/alchemy';
 import { CRYSTAL_DROP, CRYSTAL_FUSE, CRYSTAL_LEVELS, CRYSTAL_REALMS, CRYSTAL_SHOP, noCrystals } from '../data/enhance';
 import { emptyGearBag, slotOf } from '../data/gear';
 import { HERB_GRADES, HERBS, type HerbGrade } from '../data/herbs';
@@ -13,13 +13,13 @@ import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
 import { equippedItems } from '../engine/systems/Gear';
 import { nextGrade } from '../engine/systems/Inventory';
-import { sourceOf } from './AlchemyForge';
 import { ElixirIcon, MaterialIcon } from './AlchemyIcons';
 import type { CraftTarget } from './CraftDialog';
 import { CrystalInfo, CrystalRacks, type CrystalPick } from './CrystalForge';
 import { GearActions, GearGrid } from './GearBag';
 import { GearDetail } from './GearDetail';
 import { viewGear } from './GearFilter';
+import { formatNumber } from './formatNumber';
 import { GoodsScreen, GoodsSlot } from './GoodsScreen';
 import { gradeProps, herbRank } from './gradeProps';
 import { HerbIcon, PillIcon } from './HerbIcon';
@@ -74,7 +74,7 @@ function crystalSources({ realm, level }: CrystalPick, strings: Strings): string
 function itemSources(id: Item, strings: Strings): string[] {
   const text = strings.bagView.from;
   if (id === 'foundation') return [text.shop];
-  if (isMaterial(id)) return [sourceOf(id, strings)];
+  if (isMaterial(id)) return dropStages(id, strings);
   if (isHerb(id)) {
     const grade = HERB_GRADES.indexOf(id);
     return [
@@ -85,11 +85,55 @@ function itemSources(id: Item, strings: Strings): string[] {
   return [text.brew, PILLS[id].price === null ? text.recipeDrop : text.recipeShop];
 }
 
+/** Tên các ải rơi một loại linh dược, mỗi ải một thẻ. */
+const dropStages = (id: MaterialId, strings: Strings): string[] => Object.entries(ALCHEMY.stageMaterial)
+  .filter(([, material]) => material === id).map(([stage]) => strings.stages[stage as keyof Strings['stages']]);
+
+const SORTS = ['grade', 'count', 'name'] as const;
+
+/** Mục "Dùng cho" hoặc "Công dụng" của món đang xem. */
+function Usage({ item, strings, save }: { item: Item; strings: Strings; save: SaveData | null }) {
+  const view = strings.bagView;
+  const alchemy = strings.alchemy;
+  let body: ReactNode;
+  if (isMaterial(item)) {
+    body = (
+      <ul className="bag-chips">
+        {PILL_IDS.filter((pill) => PILLS[pill].materials[item]).map((pill) => {
+          const isKnown = save?.recipes.includes(pill) ?? false;
+          return <li key={pill} data-off={!isKnown || undefined}><ElixirIcon id={pill} />{alchemy.pills[pill]}<small>{isKnown ? view.learned : view.unlearned}</small></li>;
+        })}
+      </ul>
+    );
+  } else if (item === 'foundation' || isHerb(item)) {
+    body = (
+      <>
+        <p>{item === 'foundation' ? strings.herbs.pillText : strings.herbs.herbText}</p>
+        <ul className="bag-chips"><li>{view.breakUse}</li></ul>
+      </>
+    );
+  } else {
+    const slot = save?.carried.indexOf(item) ?? -1;
+    body = (
+      <>
+        <p>{alchemy.effects[item]}</p>
+        <p className="craft-small">{!PILLS[item].use ? view.notBattle : slot < 0 ? view.notCarried : view.inSlot.replaceAll('{key}', String(slot + 1))}</p>
+      </>
+    );
+  }
+  return (
+    <section className="bag-usage">
+      <h3 className="gear-group">{isMaterial(item) || item === 'foundation' || isHerb(item) ? view.usedFor : view.effect}</h3>
+      {body}
+    </section>
+  );
+}
+
 function Sources({ strings, lines }: { strings: Strings; lines: readonly string[] }) {
   return (
     <section className="bag-sources">
       <h3 className="gear-group">{strings.bagView.sources}</h3>
-      <ul>{lines.map((line) => <li key={line}>{line}</li>)}</ul>
+      <ul className="bag-chips">{lines.map((line) => <li key={line}>{line}</li>)}</ul>
     </section>
   );
 }
@@ -138,7 +182,9 @@ export function InventoryDialog({ bus, strings, save, onClose, onCraft, onStages
   const iconOf = (id: Item): ReactNode => (id === 'foundation' ? <PillIcon />
     : isHerb(id) ? <HerbIcon grade={id} /> : isMaterial(id) ? <MaterialIcon id={id} /> : <ElixirIcon id={id} />);
   const rankOf = (id: Item) => (isHerb(id) ? herbRank(id) : undefined);
-  const items = ITEMS[tab].filter((id) => countOf(id) > 0);
+  const [sort, setSort] = useState<(typeof SORTS)[number]>('grade');
+  const items = ITEMS[tab].filter((id) => countOf(id) > 0).sort((a, b) => (sort === 'count' ? countOf(b) - countOf(a)
+    : sort === 'name' ? nameOf(a).localeCompare(nameOf(b), strings.numberLocale) : (rankOf(b) ?? 0) - (rankOf(a) ?? 0)));
   const item = items.includes(picked) ? picked : items[0];
 
   const isCrystal = tab === 'crystals';
@@ -177,8 +223,9 @@ export function InventoryDialog({ bus, strings, save, onClose, onCraft, onStages
           <PreviewBox tint={tint}>{iconOf(item)}</PreviewBox>
           <h2>{nameOf(item)}</h2>
         </div>
-        <p>{item === 'foundation' ? text.pillText : isHerb(item) ? text.herbText : isMaterial(item) ? view.materialText : strings.alchemy.effects[item]}</p>
-        <p>{text.owned.replace('{count}', String(countOf(item)))}</p>
+        <p className="bag-lore">{view.lore[item]}</p>
+        <p className="bag-have">{view.have.replace('{count}', formatNumber(countOf(item), strings))}</p>
+        <Usage item={item} strings={strings} save={save} />
         {next && <p>{text.fuseInfo.replace('{count}', String(HERBS.fuse)).replace('{name}', text.names[next])}</p>}
         {isHerb(item) && !next && <p>{text.highest}</p>}
         <Sources strings={strings} lines={itemSources(item, strings)} />
@@ -212,7 +259,15 @@ export function InventoryDialog({ bus, strings, save, onClose, onCraft, onStages
 
   return (
     <GoodsScreen title={text.bag} strings={strings} stones={save?.stones ?? 0} onClose={onClose} hint="B / Esc" closeKey="KeyB" detail={detail} action={action}>
-      <Tabs tabs={TABS.map((id) => ({ id, label: id === 'crystals' ? strings.craft.crystals : text.tabs[id] }))} active={tab} label={text.bag} panelId="bag-slots" onChange={setTab} />
+      <div className="bag-bar">
+        <Tabs tabs={TABS.map((id) => ({ id, label: id === 'crystals' ? strings.craft.crystals : text.tabs[id] }))} active={tab} label={text.bag} panelId="bag-slots" onChange={setTab} />
+        {!isGear && !isCrystal && (
+          <>
+            <span className="bag-count">{view.kinds.replace('{count}', String(items.length))}</span>
+            <button type="button" className="bag-sort" onClick={() => setSort(SORTS[(SORTS.indexOf(sort) + 1) % SORTS.length])}>{view.sort}: {view.sorts[sort]}</button>
+          </>
+        )}
+      </div>
       {isCrystal ? (
         <div id="bag-slots" role="tabpanel" className="craft-body bag-body">
           <label className="bag-toggle">
@@ -226,7 +281,9 @@ export function InventoryDialog({ bus, strings, save, onClose, onCraft, onStages
           <>
             <div id="bag-slots" role="tabpanel" className="goods-grid bag-grid">
               {items.map((id) => (
-                <GoodsSlot key={id} label={nameOf(id)} icon={iconOf(id)} count={countOf(id)} isActive={id === item} rank={rankOf(id)} onPick={() => setPicked(id)} />
+                <GoodsSlot key={id} label={nameOf(id)} icon={iconOf(id)} count={countOf(id)} isActive={id === item} rank={rankOf(id)} onPick={() => setPicked(id)}>
+                  <i className="bag-accent" style={{ background: isHerb(id) ? undefined : isMaterial(id) ? MATERIAL_COLORS[id] : id === 'foundation' ? undefined : PILLS[id].color }} />
+                </GoodsSlot>
               ))}
               {Array.from({ length: Math.max(0, SLOTS - items.length) }, (_, index) => <span key={index} className="goods-empty" aria-hidden="true" />)}
             </div>

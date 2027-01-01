@@ -22,6 +22,7 @@ import { NO_SETS, GEAR_BAG_SIZE, GEAR_BAG_WARN, GEAR_DROP, type GearBag, type Ge
 import type { Enemy } from '../entities/Enemy';
 import { noCrystals, type CrystalBag } from '../../data/enhance';
 import { ALCHEMY, noCarried, PILL_IDS, type MaterialId, type PillId } from '../../data/alchemy';
+import type { TallyId } from '../../data/challenges';
 import { alchemyLootDeal, brewDeal, carryDeal, slotDeal, noAlchemyLoot, recipeDeal, rollAlchemy, sellHerbDeal, sellMaterialDeal, useElixirDeal } from '../systems/Alchemy';
 import type { ElixirSystem } from '../systems/ElixirSystem';
 import { crystalBuyDeal, crystalFuseDeal, crystalSplitDeal, crystalLootDeal, enhanceDeal, extractDeal, rollCrystals, transferDeal } from '../systems/Enhance';
@@ -324,7 +325,9 @@ export class RunFlow {
   }
 
   transferEnhance(from: number, to: number): void {
-    if (this.changeGear((bag) => transferDeal(bag, from, to))) this.context.audio.play('levelUp');
+    if (!this.changeGear((bag) => transferDeal(bag, from, to))) return;
+    this.context.audio.play('levelUp');
+    this.tallyInVillage({ transfers: 1 });
   }
 
   extractCrystals(uid: number): void {
@@ -332,6 +335,7 @@ export class RunFlow {
     if (!this.changeGear((bag) => extractDeal(bag, uid))) return;
     this.context.audio.play('guardBreak');
     this.context.audio.play('levelUp');
+    this.tallyInVillage({ extracts: 1 });
   }
 
   fuseCrystals(realm: number, level: number, times: number): void {
@@ -345,6 +349,14 @@ export class RunFlow {
   /** Vừa đổi đồ, huyệt hay tu vi ở thôn: trao thử thách vừa đủ điều kiện và báo ở thôn. */
   private claimInVillage(): void {
     if (this.claim(null, true).length > 0) this.applyCultivation();
+  }
+
+  /** Cộng bộ đếm chế tạo ở thôn rồi xét thử thách. */
+  private tallyInVillage(add: Partial<Record<TallyId, number>>): void {
+    const { saves } = this.context;
+    saves.transact(saves.activeSlot, tallyDeal(add));
+    this.claimInVillage();
+    this.emitSave();
   }
 
   /** Ghép ba món ở thôn; món mới hiện bằng `gear:fused`. */
@@ -811,6 +823,7 @@ export class RunFlow {
     if (this.currentPhase !== 'VILLAGE') return;
     const { deal, isSuccess } = brewDeal(id, Math.random());
     if (!saves.transact(saves.activeSlot, deal).isDone) return;
+    if (isSuccess) saves.transact(saves.activeSlot, tallyDeal({ brews: 1 }));
     this.emitSave();
     audio.play('brew');
     bus.emit('alchemy:result', { id, isSuccess });
@@ -819,6 +832,9 @@ export class RunFlow {
   /** Trang Luyện đan báo hiệu ứng đã xong; tiếng thành hay bại phát lúc này để không lộ trước. */
   revealBrew(isSuccess: boolean): void {
     this.context.audio.play(isSuccess ? 'brewSuccess' : 'brewFail');
+    // Xét thử thách sau hiệu ứng, để bảng nhận thưởng không lộ trước kết quả.
+    this.claimInVillage();
+    this.emitSave();
   }
 
   carryElixir(id: PillId): void {
@@ -844,6 +860,7 @@ export class RunFlow {
   private trade(deal: Deal, sound: 'cultivate' | 'reward' = 'cultivate'): void {
     const { saves, audio } = this.context;
     if (this.currentPhase !== 'VILLAGE' || !saves.transact(saves.activeSlot, deal).isDone) return;
+    this.claimInVillage();
     this.emitSave();
     audio.play(sound);
   }
@@ -1410,7 +1427,7 @@ export class RunFlow {
           // Thử thách ít kỹ năng đếm số học trong trận, vì mang vào thì luôn phải đủ `MIN_ENTRY_SKILLS`.
           stage, tier, dashes: this.dashes, hits: this.hits, skills: SKILL_IDS.filter((id) => upgrades.skillLevels[id] > 0).length, kills,
           bossSeconds: this.bossAt === null ? null : seconds - this.bossAt, pacts: upgrades.pacts.length,
-          anomaly: this.currentAnomaly, hasFiveElements: hasFiveElements(upgrades.skillLevels),
+          anomaly: this.currentAnomaly, hasFiveElements: hasFiveElements(upgrades.skillLevels), pills: this.context.elixirs.usedCount,
         }
         : null;
       const isClean = isVictory && !usedPearl && tier === 'perilous';
