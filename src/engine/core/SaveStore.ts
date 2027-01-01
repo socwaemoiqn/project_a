@@ -321,7 +321,7 @@ function readGearItem(value: unknown): GearItem[] {
     return [[stat, Math.round(readNumber(points, min, min, max)), of ?? grade]];
   });
   return [{
-    uid: readCount(value.uid), id, set: setOf(id), grade, realm, level: Math.min(ENHANCE_MAX, readCount(value.level)), spent: readCount(value.spent), fails: readCount(value.fails),
+    uid: readCount(value.uid), id, set: setOf(id), grade, realm, level: Math.min(ENHANCE_MAX, readCount(value.level)), spent: readCount(value.spent),
     price: readCount(value.price), lines, locked: value.locked === true,
   }];
 }

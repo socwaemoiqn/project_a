@@ -26,12 +26,12 @@ export const ENHANCE = {
   /** Điểm cần để lên +1 tới +10 với đồ Trúc Cơ; `realmNeed` nhân vào cho bậc khác. */
   need: [10, 30, 80, 200, 450, 1000, 2200, 5000, 12000, 28000],
   realmNeed: { 1: 1 / 2, 2: 1, 3: 3, 4: 9 } as Readonly<Record<number, number>>,
-  /** Phải bỏ đủ chừng này phần điểm cần mới đập được (không tính phần cộng do thất bại). */
+  /** Tỉ lệ thành công thấp nhất được phép đập. */
   minRate: 0.25,
-  /** Mỗi lần thất bại cộng thêm cho lần sau của món đó. */
-  failBonus: 0.05,
-  /** Thất bại thì hoàn phần này của Linh Thạch và Huyền Tinh; tách thì hoàn phần này của Huyền Tinh đã tiêu. */
-  refund: 0.7,
+  /** Thất bại thì hoàn Linh Thạch và Huyền Tinh theo bậc tỉ lệ lúc đập: `[tỉ lệ từ, phần hoàn]`, từ cao xuống. */
+  refundBands: [[0.9, 0.8], [0.8, 0.7], [0.7, 0.6], [0.6, 0.5], [0.5, 0.4], [0.4, 0.3], [0.3, 0.2], [0, 0.1]],
+  /** Tách thì hoàn phần này của Huyền Tinh đã tiêu. */
+  extractRefund: 0.7,
   /** Linh Thạch: phí đập, tách, chuyển đều nhân với số cấp. */
   fee: 100,
   extractFee: 100,
@@ -39,6 +39,28 @@ export const ENHANCE = {
   /** Phần chỉ số mỗi cấp cộng thêm vào mọi dòng của món. */
   bonus: [0.04, 0.04, 0.04, 0.04, 0.06, 0.06, 0.06, 0.1, 0.1, 0.1],
 } as const;
+
+/**
+ * Tỉ lệ thành công và phần hoàn khi bỏ vào `share` phần điểm cần. Tỉ lệ thấp hơn phần điểm đã bỏ đúng bằng mức để hoàn không thành lời:
+ * trung bình lên một cấp luôn tốn ít nhất bằng đập thẳng 100%. Bậc lấy theo tỉ lệ; giữa hai bậc thì giữ ngay dưới bậc trên.
+ */
+export function rateOf(share: number): { rate: number; refund: number } {
+  if (share >= 1) return { rate: 1, refund: 0 };
+  let ceiling = 1;
+  for (const [from, refund] of ENHANCE.refundBands) {
+    const rate = (share * (1 - refund)) / (1 - share * refund);
+    if (rate >= from - 1e-9) return { rate: Math.max(0, Math.min(rate, ceiling - 0.001)), refund };
+    ceiling = from;
+  }
+  return { rate: 0, refund: 0 };
+}
+
+/** Phần điểm cần phải bỏ để đạt tỉ lệ `rate`: ngược của `rateOf`. */
+export function shareFor(rate: number): number {
+  if (rate >= 1) return 1;
+  const refund = ENHANCE.refundBands.find(([from]) => rate >= from - 1e-9)?.[1] ?? 0;
+  return rate / (1 - refund + rate * refund);
+}
 
 /** Hệ số nhân chỉ số của món ở cấp cường hoá này. */
 export const enhanceScale = (level: number): number => 1 + ENHANCE.bonus.slice(0, level).reduce((total, add) => total + add, 0);

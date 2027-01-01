@@ -4,6 +4,12 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.206.0 - 2027-01-01 12:15 - Màn Cường hóa hai cột và mức hoàn theo tỉ lệ
+
+- [Cân bằng] Thất bại hoàn theo bậc tỉ lệ, từ 10% tới 80%; bỏ phần +5% sau mỗi lần thất bại. Tỉ lệ thấp hơn phần điểm đã bỏ nên đập nhiều lần ở mức thấp không còn lời.
+- [Giao diện] Tab Cường hóa chia hai cột: đồ bên trái, lò luyện và Huyền Tinh (lưới 5x2) bên phải; thêm nút +25%, 100%, Xóa hết.
+- [Giao diện] Thanh tỉ lệ đổi màu, biển báo thành công hoặc thất bại, viên vào lò nảy lên, món đang chọn viền vàng, nhãn bậc ghi "TC".
+
 ## 0.205.0 - 2027-01-01 11:55 - Ghép và tách Huyền Tinh
 
 - [Tính năng] Tab Huyền Tinh của Túi đồ bấm vào viên để ghép lên hoặc tách xuống một cấp, mỗi lần 1, 10 hoặc tối đa. Màn Chế tạo dùng cùng các nút này.

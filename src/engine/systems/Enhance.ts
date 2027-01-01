@@ -4,7 +4,7 @@
  * Số liệu ở src/data/enhance.ts.
  */
 import {
-  CRYSTAL_DROP, CRYSTAL_FUSE, CRYSTAL_LEVELS, CRYSTAL_REALMS, CRYSTAL_SHOP, ENHANCE, ENHANCE_MAX, crystalPoints, needOf, noCrystals, totalNeed, type CrystalBag,
+  CRYSTAL_DROP, CRYSTAL_FUSE, CRYSTAL_LEVELS, CRYSTAL_REALMS, CRYSTAL_SHOP, ENHANCE, ENHANCE_MAX, crystalPoints, needOf, noCrystals, rateOf, totalNeed, type CrystalBag,
 } from '../../data/enhance';
 import { slotOf, type GearBag, type GearItem } from '../../data/gear';
 import type { StageTier } from '../../data/tiers';
@@ -28,8 +28,10 @@ export interface EnhanceQuote {
   level: number;
   need: number;
   points: number;
-  /** Tỉ lệ thành công, 0 tới 1, đã cộng phần do thất bại. */
+  /** Tỉ lệ thành công, 0 tới 1. */
   rate: number;
+  /** Phần Linh Thạch và Huyền Tinh được hoàn nếu thất bại. */
+  refund: number;
   fee: number;
   /** Đủ mức tối thiểu để đập. */
   isEnough: boolean;
@@ -41,9 +43,43 @@ export function quoteEnhance(item: GearItem, bet: CrystalBag): EnhanceQuote | nu
   const level = item.level + 1;
   const need = needOf(level, item.realm);
   const points = pointsIn(bet);
-  const base = points / need;
-  const isEnough = base >= ENHANCE.minRate;
-  return { level, need, points, rate: points > 0 ? Math.min(1, base + item.fails * ENHANCE.failBonus) : 0, fee: ENHANCE.fee * level, isEnough };
+  const { rate, refund } = rateOf(points / need);
+  return { level, need, points, rate, refund, fee: ENHANCE.fee * level, isEnough: rate >= ENHANCE.minRate - 1e-9 };
+}
+
+/**
+ * Bỏ thêm viên vào lò cho tới khi đủ `target` điểm mà dư ít nhất: lấy viên lớn trước, còn thiếu thì thêm viên nhỏ nhất đủ bù,
+ * rồi bỏ bớt viên vừa thêm mà không còn cần. Viên bậc thấp (nếu dùng được) đi trước. Không đủ thì bỏ hết những gì có.
+ */
+export function fillBet(owned: CrystalBag, bet: CrystalBag, itemRealm: number, target: number): number[][] {
+  const next = bet.map((row) => [...row]);
+  const realms = CRYSTAL_REALMS.filter((realm) => realm >= itemRealm);
+  const levels = Array.from({ length: CRYSTAL_LEVELS }, (_, index) => index + 1);
+  let rest = target - pointsIn(next);
+  for (const level of [...levels].reverse()) {
+    for (const realm of realms) {
+      const take = Math.max(0, Math.min(owned[realm - 1][level - 1] - next[realm - 1][level - 1], Math.floor(rest / crystalPoints(level))));
+      next[realm - 1][level - 1] += take;
+      rest -= take * crystalPoints(level);
+    }
+  }
+  if (rest > 0) {
+    const cover = levels.flatMap((level) => realms.map((realm) => ({ realm, level })))
+      .find(({ realm, level }) => crystalPoints(level) >= rest && owned[realm - 1][level - 1] > next[realm - 1][level - 1]);
+    if (cover) {
+      next[cover.realm - 1][cover.level - 1]++;
+      rest -= crystalPoints(cover.level);
+    }
+  }
+  for (const level of [...levels].reverse()) {
+    for (const realm of realms) {
+      while (next[realm - 1][level - 1] > bet[realm - 1][level - 1] && rest + crystalPoints(level) <= 0) {
+        next[realm - 1][level - 1]--;
+        rest += crystalPoints(level);
+      }
+    }
+  }
+  return next;
 }
 
 const replaceItem = (bag: GearBag, uid: number, change: (item: GearItem) => GearItem): GearBag =>
@@ -57,30 +93,29 @@ const addCrystals = (bag: CrystalBag, realm: number, row: readonly number[], sig
   bag.map((each, at) => (at === realm - 1 ? each.map((count, index) => count + sign * row[index]) : each));
 
 /**
- * Đập một lần. `roll` trong [0, 1). Thành công thì tiêu hết viên đã bỏ (điểm vượt mức cần bị mất, không tính khi tách); thất bại giữ nguyên cấp, hoàn `ENHANCE.refund` Huyền Tinh
- * (đổi lại viên lớn nhất có thể) và Linh Thạch, và cộng thêm tỉ lệ cho lần sau.
+ * Đập một lần. `roll` trong [0, 1). Thành công thì tiêu hết viên đã bỏ (điểm vượt mức cần bị mất, không tính khi tách); thất bại giữ nguyên cấp, hoàn Huyền Tinh
+ * (đổi lại viên lớn nhất có thể) và Linh Thạch theo bậc tỉ lệ (`rateOf`).
  */
-export function enhanceDeal(bag: GearBag, uid: number, bet: CrystalBag, roll: number): { deal: Deal; isSuccess: boolean } {
+export function enhanceDeal(bag: GearBag, uid: number, bet: CrystalBag, roll: number): { deal: Deal; isSuccess: boolean; refund: number } {
   const item = bag.items.find((each) => each.uid === uid);
   const quote = item && quoteEnhance(item, bet);
-  if (!item || !quote || !quote.isEnough) return { deal: { check: () => false }, isSuccess: false };
+  if (!item || !quote || !quote.isEnough) return { deal: { check: () => false }, isSuccess: false, refund: 0 };
   const isSuccess = roll < quote.rate;
   return {
     isSuccess,
+    refund: quote.refund,
     deal: {
-      cost: { stones: isSuccess ? quote.fee : quote.fee - Math.floor(quote.fee * ENHANCE.refund) },
+      cost: { stones: isSuccess ? quote.fee : quote.fee - Math.floor(quote.fee * quote.refund) },
       // Phải đủ cả phí, kể cả khi thất bại chỉ mất một phần.
       check: (save) => save.stones >= quote.fee && canPay(save.crystals, bet, item.realm)
-        && save.gear.items.some((each) => each.uid === uid && each.level === item.level && each.fails === item.fails),
+        && save.gear.items.some((each) => each.uid === uid && each.level === item.level),
       apply: (draft) => {
         for (const realm of CRYSTAL_REALMS) {
           const row = bet[realm - 1];
           draft.crystals = addCrystals(draft.crystals, realm, row, -1);
-          if (!isSuccess) draft.crystals = addCrystals(draft.crystals, realm, toCrystals(pointsIn([row]) * ENHANCE.refund));
+          if (!isSuccess) draft.crystals = addCrystals(draft.crystals, realm, toCrystals(pointsIn([row]) * quote.refund));
         }
-        draft.gear = replaceItem(draft.gear, uid, (each) => (isSuccess
-          ? { ...each, level: quote.level, spent: each.spent + Math.min(quote.points, quote.need), fails: 0 }
-          : { ...each, fails: each.fails + 1 }));
+        if (isSuccess) draft.gear = replaceItem(draft.gear, uid, (each) => ({ ...each, level: quote.level, spent: each.spent + Math.min(quote.points, quote.need) }));
       },
     },
   };
@@ -131,15 +166,15 @@ export function transferDeal(bag: GearBag, fromUid: number, toUid: number): Deal
     cost: { stones: transferFee(level) },
     check: ({ gear }) => [from, to].every((item) => gear.items.some((each) => each.uid === item.uid && each.level === item.level)),
     apply: (draft) => {
-      const cleared = replaceItem(draft.gear, fromUid, (item) => ({ ...item, level: 0, spent: 0, fails: 0 }));
-      draft.gear = replaceItem(cleared, toUid, (item) => ({ ...item, level, spent, fails: 0 }));
+      const cleared = replaceItem(draft.gear, fromUid, (item) => ({ ...item, level: 0, spent: 0 }));
+      draft.gear = replaceItem(cleared, toUid, (item) => ({ ...item, level, spent }));
     },
   };
 }
 
 export const extractFee = (level: number): number => ENHANCE.extractFee * level;
 /** Huyền Tinh nhận lại khi tách, bậc bằng bậc của món. */
-export const extractYield = (item: GearItem): number[] => toCrystals(item.spent * ENHANCE.refund);
+export const extractYield = (item: GearItem): number[] => toCrystals(item.spent * ENHANCE.extractRefund);
 
 export function extractDeal(bag: GearBag, uid: number): Deal {
   const item = bag.items.find((each) => each.uid === uid);
@@ -149,7 +184,7 @@ export function extractDeal(bag: GearBag, uid: number): Deal {
     check: ({ gear }) => gear.items.some((each) => each.uid === uid && each.level === item.level),
     apply: (draft) => {
       draft.crystals = addCrystals(draft.crystals, item.realm, extractYield(item));
-      draft.gear = replaceItem(draft.gear, uid, (each) => ({ ...each, level: 0, spent: 0, fails: 0 }));
+      draft.gear = replaceItem(draft.gear, uid, (each) => ({ ...each, level: 0, spent: 0 }));
     },
   };
 }

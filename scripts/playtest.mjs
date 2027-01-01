@@ -510,7 +510,17 @@ test('cường hóa: đập thành công và thất bại, ghép viên, chuyển
     // +2 cần 30 điểm: bỏ 15 viên là 50%. Thất bại giữ cấp, hoàn 70% và cộng 5%.
     out.miss = hit(1, bet(15), 0.9);
     const item = () => save().gear.items.find((each) => each.uid === 1);
-    out.afterMiss = [item().level, item().fails, save().crystals[1][0], save().stones, rules.quoteEnhance(item(), bet(15)).rate];
+    out.afterMiss = [item().level, save().crystals[1][0], save().stones, Math.round(rules.quoteEnhance(item(), bet(15)).rate * 1000) / 1000];
+    // Hoàn theo bậc không thành lời: với mọi số điểm, trung bình lên một cấp tốn ít nhất bằng đập 100%.
+    const { rateOf } = await import('/src/data/enhance.ts');
+    out.noProfit = Array.from({ length: 999 }, (_, i) => (i + 1) / 1000).every((share) => {
+      const { rate, refund } = rateOf(share);
+      return share * (rate + (1 - rate) * (1 - refund)) / rate >= 1 - 1e-6;
+    });
+    // Tự bỏ viên: đủ đúng mức, dư ít nhất.
+    const owned = noCrystals();
+    owned[1] = [5, 5, 5, 0, 0, 0, 0, 0, 0, 0];
+    out.filled = rules.pointsIn(rules.fillBet(owned, noCrystals(), 2, 30));
     out.fuse = [engine.saves.transact(0, rules.crystalFuseDeal(2, 1)).isDone, save().crystals[1][0], save().crystals[1][1]];
     // Chuyển: cùng bậc giữ cấp; không xuống bậc thấp.
     out.down = engine.saves.transact(0, rules.transferDeal(save().gear, 1, 2)).isDone;
@@ -536,8 +546,8 @@ test('cường hóa: đập thành công và thất bại, ghép viên, chuyển
   });
   assert.deepEqual(rules, {
     wrongRealm: false, tooFew: false, first: [true, true], stonesAfterWin: 9900, boost: 1.04,
-    miss: [true, false], afterMiss: [1, 1, 36, 9840, 0.55],
-    fuse: [true, 33, 1], down: false, move: true, moved: [0, 1], split: true, splitGot: 1, half: 3, awaken: [0, 0.06, 0.05], splitOver: false, forge: [0, 0, 2],
+    miss: [true, false], afterMiss: [1, 36, 9760, 0.412], noProfit: true, filled: 30,
+    fuse: [true, 33, 2], down: false, move: true, moved: [0, 1], split: true, splitGot: 1, half: 3, awaken: [0, 0.06, 0.05], splitOver: false, forge: [0, 0, 2],
   });
   // Quái Chương 2 làm rơi Huyền Tinh; thắng hay thua đều được giữ.
   await page.evaluate(() => {
@@ -567,12 +577,12 @@ test('cường hóa: đập thành công và thất bại, ghép viên, chuyển
   await page.waitForSelector('.village-craft');
   await page.keyboard.press('h');
   await page.waitForSelector('.craft-furnace');
-  await page.locator('.craft-rack button[aria-disabled="false"]').first().click();
-  assert.equal(await page.locator('.craft-furnace button:not(.craft-clear)').count(), 1);
+  await page.locator('.craft-stones button[aria-disabled="false"]').first().click();
+  assert.equal(await page.locator('.craft-furnace button').count(), 1);
   // Bỏ dư điểm thì hỏi lại; điểm dư không tính vào phần tách được.
-  await page.getByRole('button', { name: 'Lấy hết ra' }).click();
+  await page.getByRole('button', { name: 'Xóa hết' }).click();
   await page.evaluate(() => { engine.saves.transact(0, { apply: (draft) => { draft.crystals[1][3] = 1; } }); engine.run.emitSave(); });
-  await page.locator('.craft-rack').nth(1).locator('button').nth(3).click();
+  await page.locator('.craft-stones button').nth(3).click();
   const uid = await page.evaluate(() => engine.saves.loadSlot(0).gear.equipped.sword);
   await page.getByRole('button', { name: 'Cường hóa', exact: true }).click();
   await page.getByRole('button', { name: 'Vẫn cường hóa' }).click();

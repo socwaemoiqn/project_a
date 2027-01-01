@@ -4,12 +4,12 @@
  * Gửi `cmd:gear-enhance`, `cmd:gear-transfer`, `cmd:gear-extract`, `cmd:crystal-fuse`; luật ở src/engine/systems/Enhance.ts.
  */
 import { useEffect, useRef, useState } from 'react';
-import { CRYSTAL_LEVELS, CRYSTAL_REALMS, ENHANCE, ENHANCE_MAX, crystalPoints, enhanceScale, noCrystals } from '../data/enhance';
+import { CRYSTAL_LEVELS, CRYSTAL_REALMS, ENHANCE, ENHANCE_MAX, crystalPoints, enhanceScale, noCrystals, shareFor } from '../data/enhance';
 import { emptyGearBag, GEAR_SLOTS, lineValue, slotOf, type GearBag, type GearItem, type GearSlot } from '../data/gear';
 import type { Strings } from '../data/locale';
 import type { EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
-import { extractFee, extractYield, quoteEnhance, transferFee, transferLevel } from '../engine/systems/Enhance';
+import { extractFee, extractYield, fillBet, quoteEnhance, transferFee, transferLevel } from '../engine/systems/Enhance';
 import { equippedItems } from '../engine/systems/Gear';
 import { CrystalActions, CrystalInfo, CrystalRacks } from './CrystalForge';
 import { CrystalIcon } from './CrystalIcon';
@@ -42,7 +42,9 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
   const [picked, setPicked] = useState(initialItem);
   const [target, setTarget] = useState<number>();
   const [bet, setBet] = useState(noCrystals);
-  const [result, setResult] = useState<{ turn: number; isSuccess: boolean }>();
+  const [result, setResult] = useState<{ turn: number; isSuccess: boolean; refund: number }>();
+  /** Bậc Huyền Tinh đang bày; chưa chọn thì theo bậc của món. */
+  const [rackRealm, setRackRealm] = useState<number>();
   const [isAsking, setAsking] = useState(false);
   const [crystal, setCrystal] = useState({ realm: 2, level: 1 });
   const [slotFilter, setSlotFilter] = useState<GearSlot | 'all'>('all');
@@ -56,8 +58,8 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
   }, [isAsking]);
   useEffect(() => {
     let turn = 0;
-    return bus.on('enhance:result', ({ isSuccess }) => {
-      setResult({ turn: ++turn, isSuccess });
+    return bus.on('enhance:result', ({ isSuccess, refund }) => {
+      setResult({ turn: ++turn, isSuccess, refund });
       setBet(noCrystals());
       setAsking(false);
     });
@@ -78,6 +80,7 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
 
   const choose = (uid: number): void => {
     setPicked(uid);
+    setRackRealm(undefined);
     setBet(noCrystals());
     setResult(undefined);
     setAsking(false);
@@ -138,6 +141,15 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
   };
   const inFurnace = CRYSTAL_REALMS.flatMap((realm) => bet[realm - 1].map((count, index) => ({ realm, level: index + 1, count }))).filter(({ count }) => count > 0);
   const hasCrystal = owned.some((row) => row.some((count) => count > 0));
+  const stoneRealm = rackRealm ?? item?.realm ?? 2;
+  /** Tự bỏ viên cho tới khi đạt tỉ lệ `rate`, dư ít điểm nhất; `from` là số viên đang có trong lò muốn giữ. */
+  const fillTo = (rate: number, from: number[][]): void => {
+    if (!item || !quote) return;
+    setBet(fillBet(owned, from, item.realm, Math.min(quote.need, Math.ceil(quote.need * shareFor(rate) - 1e-9))));
+    setResult(undefined);
+    setAsking(false);
+  };
+  const isFull = quote !== null && quote.points >= quote.need;
 
   const stats = (each: GearItem, from: number, to: number) => (
     <dl className="craft-stats">
@@ -178,17 +190,21 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
     detail = (
       <>
         {hero(item, quote?.level)}
-        {result && <p key={result.turn} className="craft-result" data-success={result.isSuccess} role="status">{result.isSuccess ? text.success : text.fail}</p>}
+        {result && (
+          <p key={result.turn} className="craft-result" data-success={result.isSuccess} role="status">
+            {result.isSuccess ? text.success : fill(text.fail, { value: Math.round(result.refund * 100) })}
+          </p>
+        )}
         {quote ? (
           <>
             {stats(item, item.level, quote.level)}
-            <div className="craft-rate" data-enough={quote.isEnough} role="meter" aria-label={text.rate} aria-valuenow={Math.floor(quote.rate * 100)} aria-valuemin={0} aria-valuemax={100}>
+            <div className="craft-rate" data-enough={quote.isEnough} data-tone={quote.rate >= 1 ? 'full' : quote.rate >= 0.5 ? 'good' : 'low'} role="meter" aria-label={text.rate} aria-valuenow={Math.floor(quote.rate * 100)} aria-valuemin={0} aria-valuemax={100}>
               <i style={{ transform: `scaleX(${quote.rate})` }} />
               <b>{text.rate} {Math.floor(quote.rate * 100)}%</b>
             </div>
             <p className="craft-small">
               {fill(text.points, { points: quote.points, need: quote.need })}
-              {item.fails > 0 && ` · ${fill(text.bonus, { value: Math.round(item.fails * ENHANCE.failBonus * 100) })}`}
+              {quote.points > 0 && quote.rate < 1 && <b className="craft-refund"> · {fill(text.refundOn, { value: Math.round(quote.refund * 100) })}</b>}
             </p>
             <GearActivations strings={strings} item={item} next={quote.level} />
             {price(quote.fee)}
@@ -268,17 +284,64 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
     );
   }
 
+  const filters = (
+    <div className="craft-filter" role="group" aria-label={strings.gear.filter}>
+      {(['all', ...GEAR_SLOTS] as const).map((id) => (
+        <button key={id} type="button" aria-pressed={slotFilter === id} onClick={() => { setSlotFilter(id); choose(-1); }}>{id === 'all' ? strings.gear.all : strings.gear.slots[id]}</button>
+      ))}
+    </div>
+  );
+
   return (
     <GoodsScreen title={text.title} strings={strings} stones={stones} onClose={onClose} hint="H / Esc" closeKey="KeyH" detail={detail} action={action}>
       <Tabs tabs={TABS.map((id) => ({ id, label: id === 'alchemy' || id === 'relic' ? `🔒 ${text.tabs[id]}` : text.tabs[id] }))} active={tab} label={text.title} panelId="craft-body" onChange={changeTab} />
-      <div id="craft-body" role="tabpanel" className="craft-body">
-        {(tab === 'enhance' || tab === 'transfer' || tab === 'extract') && (
+      <div id="craft-body" role="tabpanel" className="craft-body" data-tab={tab}>
+        {tab === 'enhance' && (
+          <div className="craft-columns">
+            <section className="craft-left">
+              {filters}
+              {rows(listed, item?.uid, choose)}
+            </section>
+            <section className="craft-right">
+              <header className="craft-head">
+                <h3 className="gear-group">{text.furnace}</h3>
+                <button type="button" aria-disabled={!quote || isFull || !hasCrystal} onClick={() => quote && !isFull && fillTo(Math.min(1, quote.rate + 0.25), bet)}>+25%</button>
+                <button type="button" aria-disabled={!quote || !hasCrystal} onClick={() => fillTo(1, noCrystals())}>100%</button>
+                <button type="button" aria-disabled={inFurnace.length === 0} onClick={() => { setBet(noCrystals()); setAsking(false); }}>{text.clear}</button>
+              </header>
+              <div className="craft-furnace">
+                {inFurnace.map(({ realm, level, count }) => (
+                  <button key={`${realm}-${level}`} type="button" aria-label={fill(text.takeBack, { level })} onClick={(event) => put(realm, level, event.shiftKey ? -10 : -1)}>
+                    <CrystalIcon level={level} realm={realm} /><b key={count}>×{count}</b>
+                  </button>
+                ))}
+                {inFurnace.length === 0 && <p>{item && !quote ? fill(text.maxed, { level: ENHANCE_MAX }) : text.furnaceEmpty}</p>}
+              </div>
+              <div className="craft-filter craft-switch" role="group" aria-label={text.crystals}>
+                {CRYSTAL_REALMS.map((realm) => (
+                  <button key={realm} type="button" aria-pressed={stoneRealm === realm} onClick={() => setRackRealm(realm)}>{text.realms[realm]}</button>
+                ))}
+              </div>
+              <div className="craft-stones">
+                {Array.from({ length: CRYSTAL_LEVELS }, (_, index) => {
+                  const left = owned[stoneRealm - 1][index] - bet[stoneRealm - 1][index];
+                  // Viên thấp bậc hơn món thì không bỏ được.
+                  const isOff = left === 0 || !quote || stoneRealm < (item?.realm ?? 1);
+                  return (
+                    <button key={index} type="button" data-empty={isOff || undefined} aria-disabled={isOff} title={`${fill(text.crystal, { level: index + 1 })} · ${fill(text.worth, { points: crystalPoints(index + 1) })}`}
+                      aria-label={`${fill(text.crystal, { level: index + 1 })} × ${left}`} onClick={(event) => !isOff && put(stoneRealm, index + 1, event.shiftKey ? 10 : 1)}>
+                      <CrystalIcon level={index + 1} realm={stoneRealm} /><b>{formatNumber(left, strings)}</b>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="goods-note">{hasCrystal ? text.hint : text.noCrystal}</p>
+            </section>
+          </div>
+        )}
+        {(tab === 'transfer' || tab === 'extract') && (
           <>
-            <div className="craft-filter" role="group" aria-label={strings.gear.filter}>
-              {(['all', ...GEAR_SLOTS] as const).map((id) => (
-                <button key={id} type="button" aria-pressed={slotFilter === id} onClick={() => { setSlotFilter(id); choose(-1); }}>{id === 'all' ? strings.gear.all : strings.gear.slots[id]}</button>
-              ))}
-            </div>
+            {filters}
             {rows(listed, item?.uid, choose)}
           </>
         )}
@@ -289,37 +352,6 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
               {targets.map((each) => slot(each, into?.uid, () => setTarget(each.uid)))}
               {targets.length === 0 && <p className="craft-none">{text.noTarget}</p>}
             </div>
-          </>
-        )}
-        {tab === 'enhance' && (
-          <>
-            <h3 className="gear-group">{text.furnace}</h3>
-            <div className="craft-furnace">
-              {inFurnace.map(({ realm, level, count }) => (
-                <button key={`${realm}-${level}`} type="button" aria-label={fill(text.takeBack, { level })} onClick={(event) => put(realm, level, event.shiftKey ? -10 : -1)}>
-                  <CrystalIcon level={level} realm={realm} /><b>×{count}</b>
-                </button>
-              ))}
-              {inFurnace.length === 0 && <p>{item && !quote ? fill(text.maxed, { level: ENHANCE_MAX }) : text.furnaceEmpty}</p>}
-              {inFurnace.length > 0 && <button type="button" className="craft-clear" onClick={() => { setBet(noCrystals()); setAsking(false); }}>{text.clear}</button>}
-            </div>
-            {CRYSTAL_REALMS.map((realm) => (
-              <div key={realm} className="craft-rack">
-                <span>{text.realms[realm]}</span>
-                {Array.from({ length: CRYSTAL_LEVELS }, (_, index) => {
-                  const left = owned[realm - 1][index] - bet[realm - 1][index];
-                  // Viên thấp bậc hơn món thì không bỏ được, nhưng hàng vẫn đứng đó để giao diện không xê.
-                  const isOff = left === 0 || !quote || realm < (item?.realm ?? 1);
-                  return (
-                    <button key={index} type="button" data-empty={isOff || undefined} aria-disabled={isOff} title={`${fill(text.crystal, { level: index + 1 })} · ${fill(text.worth, { points: crystalPoints(index + 1) })}`}
-                      aria-label={`${fill(text.crystal, { level: index + 1 })} × ${left}`} onClick={(event) => !isOff && put(realm, index + 1, event.shiftKey ? 10 : 1)}>
-                      <CrystalIcon level={index + 1} realm={realm} /><b>{formatNumber(left, strings)}</b>
-                    </button>
-                  );
-                })}
-              </div>
-            ))}
-            <p className="goods-note">{hasCrystal ? text.hint : text.noCrystal}</p>
           </>
         )}
         {tab === 'fuse' && (

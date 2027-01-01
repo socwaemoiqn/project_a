@@ -9887,7 +9887,7 @@ li.battle-slot:not([data-skill]) {
 .gear-sets [data-set='ocean'] { --set: #2fe0c0; }
 /* Huy hiệu đồ Trúc Cơ, dùng tới khi có ảnh riêng. */
 .gear-art .gear-realm { position: absolute; right: 2px; bottom: 2px; z-index: 2; padding: 0 4px; border: 1px solid #ffe08a; border-radius: 4px; background: #7a2417e6; color: #ffe9b0; font-size: 10px; font-style: normal; font-weight: 700; line-height: 14px; }
-.gear-realm::before { content: 'Trúc'; }
+.gear-realm::before { content: 'TC'; }
 :lang(en) .gear-realm::before { content: 'F'; }
 .gear-sets b { color: var(--set); }
 .gear-sets p span { display: flex; gap: 5px; margin-top: 3px; }
@@ -10703,3 +10703,80 @@ li.battle-slot:not([data-skill]) {
 .craft-result[data-success='true'] { color: #ffe27a; text-shadow: 0 0 14px rgb(255 190 60 / 0.8); }
 @keyframes craft-result { from { opacity: 0; transform: scale(2); } to { opacity: 1; transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .craft-result { animation: none; } .craft-rate i { transition: none; } }
+
+/* Tab Cường hoá: hai cột, trái là đồ, phải là lò luyện và Huyền Tinh; dùng hết bề ngang còn lại. */
+.goods-main:has(.craft-body[data-tab='enhance']) > .tabs, .craft-body[data-tab='enhance'] { width: min(1240px, 100%); }
+.craft-body[data-tab='enhance'] { overflow: hidden; }
+.craft-body > .craft-columns { flex: 1 1 0; display: grid; grid-template-columns: minmax(0, 48fr) minmax(0, 52fr); grid-template-rows: minmax(0, 1fr); gap: 22px; min-height: 0; }
+.craft-left, .craft-right { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
+.craft-right { overflow: hidden auto; padding: 2px; }
+.craft-left > *, .craft-right > * { flex: none; margin-block: 0; }
+.craft-left .craft-list { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+.craft-left .craft-realms { padding: 0; }
+.craft-left .goods-grid.craft-items { grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px; }
+.craft-left .craft-list[data-worn] .craft-items { height: auto; overflow: visible; }
+.craft-left .craft-list[data-worn] .craft-items:has(.craft-none) { padding-block: 0; }
+.craft-left .craft-none { justify-self: start; font-size: 13px; }
+.craft-left .craft-list[data-worn] .craft-items > .craft-none { aspect-ratio: auto; }
+.craft-body .craft-left .craft-list:not([data-worn]) { flex: 1 1 0; min-height: 130px; }
+.craft-body .craft-left .craft-list:not([data-worn]) .craft-items { flex: 1 1 0; height: auto; min-height: 0; scrollbar-width: auto; scrollbar-color: auto; }
+.craft-left .craft-items::-webkit-scrollbar { width: 4px; }
+.craft-left .craft-items::-webkit-scrollbar-track { background: transparent; }
+.craft-left .craft-items::-webkit-scrollbar-thumb { background: linear-gradient(var(--accent), var(--jade)); border-radius: 4px; }
+
+.craft-head { display: flex; align-items: center; gap: 6px; }
+.craft-head h3 { flex: 1; margin: 0; }
+.craft-head button { padding: 5px 14px; color: var(--text); font-weight: 700; background: var(--pill); border: 1px solid var(--gilt); border-radius: 999px; cursor: var(--cursor-pointer); }
+.craft-head button:hover, .craft-head button:focus-visible { border-color: var(--accent); box-shadow: 0 0 8px rgb(240 199 99 / 0.45); }
+.craft-head button[aria-disabled='true'] { opacity: 0.4; box-shadow: none; cursor: var(--cursor-default); }
+.craft-switch { justify-content: center; }
+.craft-switch button { min-width: 110px; }
+.craft-stones { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.craft-stones button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 5px; color: var(--text); background: rgb(8 28 29 / 0.88); border: 1px solid var(--line); border-radius: 10px; cursor: var(--cursor-pointer); transition: transform 0.15s cubic-bezier(.22, .8, .24, 1); }
+.craft-stones button:not([data-empty]):hover, .craft-stones button:focus-visible { border-color: var(--accent); transform: translateY(-2px); }
+.craft-stones button:not([data-empty]):active { transform: scale(0.94); }
+.craft-stones [data-empty] { opacity: 0.4; cursor: var(--cursor-default); }
+.craft-body .craft-stones .crystal-art { width: 58px; height: 58px; }
+.craft-stones b { font-size: 15px; }
+
+/* Viên vào lò nảy một nhịp, số viên nảy lại mỗi lần thêm. */
+.craft-furnace button:not(.craft-clear) { animation: craft-pop 0.35s cubic-bezier(.22, .8, .24, 1); }
+.craft-furnace button b { display: inline-block; animation: craft-pop 0.3s cubic-bezier(.22, .8, .24, 1); }
+@keyframes craft-pop { 0% { opacity: 0; transform: scale(0.4); } 60% { opacity: 1; transform: scale(1.18); } 100% { transform: scale(1); } }
+
+/* Món đang chọn ở màn này viền vàng toả sáng thay cho bốn góc móc. */
+.dialog .craft-body .goods-slot[aria-pressed='true']::after { display: none; }
+.dialog .craft-body .goods-slot[aria-pressed='true'] { border: 2px solid var(--accent); box-shadow: 0 0 12px rgb(240 199 99 / 0.85), inset 0 0 8px rgb(240 199 99 / 0.35); }
+
+/* Thanh tỉ lệ: dưới 50% hổ phách đỏ, 50 tới 99% vàng, 100% ngọc toả sáng. */
+.craft-rate[data-tone='low'] i { background: linear-gradient(90deg, #8a2b20, #e08a2e); }
+.craft-rate[data-tone='good'] i { background: linear-gradient(90deg, #b07a1e, #ffd86b); }
+.craft-rate[data-tone='full'] { border-color: var(--jade); box-shadow: 0 0 12px rgb(110 230 200 / 0.6); }
+.craft-rate[data-tone='full'] i { background: linear-gradient(90deg, #1f8f72, #7ef0cf); }
+.craft-refund { color: var(--accent); font-weight: 600; }
+
+/* Báo kết quả: biển nổi trên khung bên phải, không đẩy nội dung; thành công loé vàng, thất bại rung. Tự mờ đi sau vài giây. */
+.goods-panel p.craft-result { position: absolute; z-index: 6; top: 86px; left: 18px; right: 18px; margin: 0; padding: 12px; pointer-events: none; font-size: 20px; background: rgb(60 20 16 / 0.96); border: 1px solid #ff8a6a; border-radius: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.5); animation: craft-shake 0.5s, craft-fade 0.6s 2.6s forwards; }
+.goods-panel p.craft-result[data-success='true'] { background: rgb(74 54 12 / 0.96); border-color: #ffe27a; animation: craft-flash 0.6s cubic-bezier(.22, .8, .24, 1), craft-fade 0.6s 2.6s forwards; }
+.goods-panel p.craft-result[data-success='true']::after { content: ''; position: absolute; inset: -30px; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 226 122 / 0.75), transparent); animation: craft-burst 0.8s ease-out forwards; }
+@keyframes craft-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-9px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+@keyframes craft-flash { from { opacity: 0; transform: scale(1.6); } to { opacity: 1; transform: scale(1); } }
+@keyframes craft-burst { from { opacity: 1; transform: scale(0.4); } to { opacity: 0; transform: scale(1.5); } }
+@keyframes craft-fade { to { opacity: 0; } }
+
+@media (max-height: 820px) {
+  .craft-body .craft-stones .crystal-art { width: 44px; height: 44px; }
+  .craft-stones button { padding: 4px 0 2px; }
+  .craft-right { gap: 6px; }
+}
+@media (max-width: 900px) {
+  .craft-body[data-tab='enhance'] { overflow: hidden auto; }
+  .craft-body > .craft-columns { flex: none; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .craft-body .craft-left .craft-list:not([data-worn]) { flex: none; height: 230px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .craft-furnace button:not(.craft-clear), .craft-furnace button b, .goods-panel p.craft-result::after { animation: none; }
+  .goods-panel p.craft-result, .goods-panel p.craft-result[data-success='true'] { animation: none; }
+}
+.craft-left .craft-filter { gap: 4px; }
+.craft-left .craft-filter button { padding: 2px 9px; font-size: 13px; }

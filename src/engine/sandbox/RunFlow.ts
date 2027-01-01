@@ -295,14 +295,15 @@ export class RunFlow {
   /** Đập cường hoá ở thôn; kết quả báo bằng `enhance:result`. */
   enhanceGear(uid: number, bet: CrystalBag): void {
     let isSuccess = false;
+    let refund = 0;
     const isDone = this.changeGear((bag) => {
       const attempt = enhanceDeal(bag, uid, bet, Math.random());
-      isSuccess = attempt.isSuccess;
+      ({ isSuccess, refund } = attempt);
       return attempt.deal;
     });
     if (!isDone) return;
     this.context.audio.play(isSuccess ? 'levelUp' : 'guardBreak');
-    this.context.bus.emit('enhance:result', { uid, isSuccess });
+    this.context.bus.emit('enhance:result', { uid, isSuccess, refund });
   }
 
   transferEnhance(from: number, to: number): void {

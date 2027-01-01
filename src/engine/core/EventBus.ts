@@ -462,7 +462,7 @@ export interface EngineEvents {
   'cmd:gear-swap': { take: number; sell: number };
   /** Đập cường hoá: `bet` là số Huyền Tinh bỏ vào lò theo bậc và cấp. Trả lời bằng `enhance:result`. */
   'cmd:gear-enhance': { uid: number; bet: CrystalBag };
-  'enhance:result': { uid: number; isSuccess: boolean };
+  'enhance:result': { uid: number; isSuccess: boolean; refund: number };
   'cmd:gear-transfer': { from: number; to: number };
   'cmd:gear-extract': { uid: number };
   'cmd:crystal-fuse': { realm: number; level: number; times: number };
