@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.203.3 - 2027-01-01 11:29 - Icon trang bị to hơn
+
+- [Giao diện] Icon trang bị trong ô lớn hơn, nhãn "Trúc" nhỏ lại để không che hình.
+
 ## 0.203.2 - 2027-01-01 11:27 - Lọc bậc trong túi
 
 - [Giao diện] Khối "Trong túi" ở màn Chế tạo lọc được theo Tất cả, Ngưng Khí, Trúc Cơ.
