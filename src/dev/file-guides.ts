@@ -1102,6 +1102,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Đuôi file: SAVE_EXTENSION. Đổi khoá hoặc đầu file thì file cũ không mở được nữa.'],
     related: ['src/engine/core/SaveStore.ts', 'src/components/SaveSlotsDialog.tsx'],
   },
+  'src/engine/core/saveCipher.ts': {
+    summary: 'Mã hoá và ký chuỗi của ô lưu trong localStorage, chạy đồng bộ. Sửa một ký tự là bị nhận ra.',
+    tweaks: ['Đổi SECRET hoặc MAGIC thì ô lưu đã mã hoá không đọc được nữa: phải giữ cách mở cũ song song.'],
+    related: ['src/engine/core/SaveStore.ts', 'src/engine/core/saveFile.ts'],
+  },
   'src/engine/core/SaveStore.ts': {
     summary: 'Nơi duy nhất đọc ghi localStorage: cài đặt, các ô lưu, kỷ lục, Linh Thạch, bậc tu luyện, bộ kỹ năng và các mốc đã đạt. Có số phiên bản, và giữ bản sao khi gặp dữ liệu hỏng.',
     tweaks: [
