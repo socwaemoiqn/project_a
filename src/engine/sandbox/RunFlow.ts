@@ -295,12 +295,12 @@ export class RunFlow {
   }
 
   /** Mặc, tháo, khoá hoặc bán một món. Chỉ ở thôn. */
-  changeGear(deal: (bag: GearBag) => Deal): boolean {
+  changeGear(deal: (bag: GearBag) => Deal, sound: 'gem' | 'chime' = 'gem'): boolean {
     if (this.currentPhase !== 'VILLAGE') return false;
     const { saves, audio } = this.context;
     const bag = saves.loadSlot(saves.activeSlot)?.gear;
     if (!bag || !saves.transact(saves.activeSlot, deal(bag)).isDone) return false;
-    audio.play('gem');
+    audio.play(sound);
     // Vừa bán hay ghép thì có chỗ: món đang chờ tự vào túi.
     for (const item of saves.loadSlot(saves.activeSlot)?.gear.overflow ?? []) saves.transact(saves.activeSlot, claimDeal(item.uid));
     this.applyCultivation();
@@ -335,11 +335,11 @@ export class RunFlow {
   }
 
   fuseCrystals(realm: number, level: number, times: number): void {
-    this.changeGear(() => crystalFuseDeal(realm, level, times));
+    this.changeGear(() => crystalFuseDeal(realm, level, times), 'chime');
   }
 
   splitCrystals(realm: number, level: number, times: number): void {
-    this.changeGear(() => crystalSplitDeal(realm, level, times));
+    this.changeGear(() => crystalSplitDeal(realm, level, times), 'chime');
   }
 
   /** Vừa đổi đồ, huyệt hay tu vi ở thôn: trao thử thách vừa đủ điều kiện và báo ở thôn. */

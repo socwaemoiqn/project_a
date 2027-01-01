@@ -4,6 +4,13 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.212.0 - 2027-01-01 13:32 - Tụ Tinh Trận và Túi đồ gọn gàng
+
+- [Giao diện] Trang Ghép tinh có hai khung lưới viên theo bậc, Tụ Tinh Trận hiện công thức, nút chuyển Ghép hoặc Tách, chọn ×1, ×10, Tối đa.
+- [Giao diện] Ghép, tách có chớp sáng, viên nhận được nảy lên, số đếm chạy và tiếng chuông pha lê.
+- [Giao diện] Túi đồ chỉ bày món đang có, tab trống có lời chỉ chỗ kiếm; khung phải có nguồn thu thập.
+- [Tính năng] Đan luyện được và bốn linh dược mới đã nằm trong Túi đồ; ghép, luyện được dẫn thẳng sang Chế tạo.
+
 ## 0.211.0 - 2027-01-01 13:25 - Luyện đan
 
 - [Tính năng] Luyện đan ở màn Chế tạo: bốn linh dược, sáu đan phương Phàm phẩm, 80% thành công, thất bại chỉ mất Linh Thạch.

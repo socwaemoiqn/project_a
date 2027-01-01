@@ -748,6 +748,44 @@ test('luyện đan: luyện thành và bại, mang ba loại, mua phương và b
   await page.waitForSelector('.craft-body', { state: 'detached' });
 });
 
+test('túi đồ và ghép tinh: ẩn món bằng 0, trạng thái trống, nút sang Chế tạo đúng viên, ghép và tách một chạm', async (page) => {
+  await startStage(page, 'rung_thon');
+  await page.evaluate(() => engine.run.enterVillage());
+  await page.waitForSelector('.village-bag');
+  const set = (crystals) => page.evaluate((row) => {
+    engine.saves.transact(0, { apply: (draft) => { draft.crystals = [row.map(() => 0), row]; draft.herbs = { pham: 0, linh: 0, thuong: 0, tien: 0 }; } });
+    engine.run.emitSave();
+  }, crystals);
+  await set([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  await page.locator('.village-bag').click();
+  assert.equal(await page.locator('#bag-slots .goods-slot').count(), 0);
+  await page.waitForSelector('.bag-empty');
+  await page.getByRole('tab', { name: 'Huyền Tinh' }).click();
+  await page.waitForSelector('.bag-empty');
+  assert.equal(await page.locator('.crystal-grid button').count(), 0);
+  await page.locator('.bag-toggle input').check();
+  assert.equal(await page.locator('.crystal-grid button').count(), 20);
+  await page.locator('.bag-toggle input').uncheck();
+  await set([0, 7, 0, 0, 0, 0, 0, 0, 0, 0]);
+  await page.waitForSelector('.crystal-grid button');
+  assert.equal(await page.locator('.crystal-grid button').count(), 1);
+  assert.equal(await page.locator('.goods-panel .crystal-actions').count(), 0);
+  await page.getByRole('button', { name: 'Tới Chế tạo · Ghép tinh' }).click();
+  await page.waitForSelector('.fusion-altar');
+  assert.ok((await page.locator('.goods-panel h2').textContent()).includes('cấp 2'));
+  const count = () => page.evaluate(() => engine.saves.loadSlot(0).crystals[1].slice(0, 3));
+  await page.getByRole('button', { name: 'Ghép thành 1 viên cấp 3' }).click();
+  assert.deepEqual(await count(), [0, 4, 1]);
+  await page.getByRole('button', { name: 'Tách (1 → 3)' }).click();
+  await page.getByRole('button', { name: 'Tách thành 3 viên cấp 1' }).click();
+  assert.deepEqual(await count(), [3, 3, 1]);
+  // Cấp 1 không tách được: chế độ tự về Ghép.
+  await page.locator('.crystal-panel').nth(1).locator('.crystal-grid button').first().click();
+  await page.waitForSelector('.forge-modes button[aria-pressed="true"]:has-text("Ghép")');
+  await page.keyboard.press('h');
+  await page.waitForSelector('.craft-body', { state: 'detached' });
+});
+
 test('linh dược: chỉ thắng Hậu sơn mới rơi một gốc, ghép ba thành một, mua đan trừ đúng giá, không âm, tải lại vẫn còn', async (page) => {
   const countHerbs = () => page.evaluate(() => Object.values(engine.saves.loadSlot(0).herbs).reduce((sum, count) => sum + count, 0));
   await startStage(page, 'rung_thon');

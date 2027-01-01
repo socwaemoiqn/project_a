@@ -2152,8 +2152,12 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Ba ô đan trên thanh đáy trong trận, phím 1 tới 3.',
     related: ['src/components/BattleBar.tsx', 'src/engine/systems/ElixirSystem.ts'],
   },
+  'src/components/PreviewBox.tsx': {
+    summary: 'Khung xem trước viền vàng ở đầu khung chi tiết.',
+    related: ['src/components/InventoryDialog.tsx', 'src/components/CrystalForge.tsx'],
+  },
   'src/components/CrystalForge.tsx': {
-    summary: 'Ghép và tách Huyền Tinh, dùng ở Túi đồ và màn Chế tạo.',
+    summary: 'Lưới viên Huyền Tinh, Tụ Tinh Trận và nút ghép, tách; Túi đồ dùng lại lưới và phần mô tả.',
     related: ['src/engine/systems/Enhance.ts'],
   },
   'src/components/CraftDialog.tsx': {

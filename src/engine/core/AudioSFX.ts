@@ -8,7 +8,7 @@ import { MusicPlayer } from './MusicPlayer';
 import { VoicePlayer, type VoiceKind } from './VoicePlayer';
 
 export type SfxName = 'swing' | 'hurt' | 'clang' | 'step' | 'slam' | 'impact' | 'shoot' | 'warning' | 'slay' | 'wave' | 'perfect' | 'guardBreak' | 'dash' | 'pounce' | 'quake' | 'flyingSword' | 'lotus'
-  | 'gem' | 'levelUp' | 'heal' | 'talisman' | 'thunder' | 'fireWheel' | 'finger' | 'fissure' | 'fireball' | 'seal' | 'soul' | 'fist' | 'fistFury' | 'swordQi' | 'dragon' | 'blink' | 'baguaBlast'
+  | 'gem' | 'chime' | 'levelUp' | 'heal' | 'talisman' | 'thunder' | 'fireWheel' | 'finger' | 'fissure' | 'fireball' | 'seal' | 'soul' | 'fist' | 'fistFury' | 'swordQi' | 'dragon' | 'blink' | 'baguaBlast'
   | 'bossWarning' | 'bossRoar' | 'bossDash' | 'bloodShot' | 'spit' | 'victory' | 'defeat'
   | 'champion' | 'pact' | 'freeze' | 'freezeBurst' | 'rain' | 'serpentRoar' | 'farThunder' | 'jarBreak' | 'basketBreak'
   | 'cultivate' | 'reward' | 'breakthrough' | 'fireSnake' | 'iceSpikes' | 'vines' | 'mountainSeal' | 'soulSeal' | 'soulSealBlast'
@@ -434,6 +434,12 @@ export class AudioSFX {
         break;
       case 'gem':
         this.playTone({ type: 'sine', from: 1050, to: 1400, duration: 0.09, gain: 0.09 });
+        break;
+      case 'chime':
+        // Chuông pha lê của ghép, tách Huyền Tinh: ba nốt trong, nốt sau cao hơn và ngân lâu hơn.
+        this.playTone({ type: 'sine', from: 1319, to: 1319, duration: 0.18, gain: 0.08 });
+        this.playTone({ type: 'sine', from: 1976, to: 1976, duration: 0.28, gain: 0.07, delay: 0.07 });
+        this.playTone({ type: 'triangle', from: 2637, to: 2637, duration: 0.4, gain: 0.05, delay: 0.14 });
         break;
       case 'heal':
         this.playTone({ type: 'sine', from: 440, to: 660, duration: 0.25, gain: 0.2 });

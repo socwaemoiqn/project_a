@@ -14,7 +14,7 @@ import type { SaveData } from '../engine/core/SaveStore';
 import { extractFee, extractYield, fillBet, quoteEnhance, transferFee, transferLevel } from '../engine/systems/Enhance';
 import { equippedItems } from '../engine/systems/Gear';
 import { AlchemyActions, AlchemyDetail, AlchemyShelf } from './AlchemyForge';
-import { CrystalActions, CrystalInfo, CrystalRacks } from './CrystalForge';
+import { CrystalActions, CrystalInfo, CrystalRacks, FusionAltar, modeFor, type CrystalPick, type ForgeBatch, type ForgeBurst, type ForgeMode } from './CrystalForge';
 import { CrystalIcon } from './CrystalIcon';
 import { formatNumber } from './formatNumber';
 import { GearActivations } from './GearActivations';
@@ -29,20 +29,29 @@ import { Tabs } from './Tabs';
 const TABS = ['enhance', 'transfer', 'extract', 'fuse', 'alchemy', 'relic'] as const;
 type CraftTab = (typeof TABS)[number];
 
+/** Chỗ mở sẵn khi vào màn Chế tạo từ Túi đồ. */
+export interface CraftTarget {
+  /** Món trang bị chọn sẵn ở trang Cường hóa. */
+  item?: number;
+  tab?: CraftTab;
+  crystal?: CrystalPick;
+  pill?: PillId;
+}
+
 interface CraftDialogProps {
   bus: EventBus;
   strings: Strings;
   /** Ô lưu đang dùng, null là ô trống. */
   save: SaveData | null;
-  /** Món chọn sẵn khi mở từ Túi đồ. */
-  initialItem?: number;
+  /** Chỗ mở sẵn khi vào từ Túi đồ. */
+  initial?: CraftTarget;
   onClose: () => void;
 }
 
-export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftDialogProps) {
+export function CraftDialog({ bus, strings, save, initial, onClose }: CraftDialogProps) {
   const text = strings.craft;
-  const [tab, setTab] = useState<CraftTab>('enhance');
-  const [picked, setPicked] = useState(initialItem);
+  const [tab, setTab] = useState<CraftTab>(initial?.tab ?? 'enhance');
+  const [picked, setPicked] = useState(initial?.item);
   const [target, setTarget] = useState<number>();
   const [bet, setBet] = useState(noCrystals);
   const [result, setResult] = useState<{ turn: number; isSuccess: boolean; refund: number }>();
@@ -63,8 +72,11 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
     const timer = window.setTimeout(() => setMoved(undefined), 1600);
     return () => window.clearTimeout(timer);
   }, [moved]);
-  const [pill, setPill] = useState<PillId>(PILL_IDS[0]);
-  const [crystal, setCrystal] = useState({ realm: 2, level: 1 });
+  const [pill, setPill] = useState<PillId>(initial?.pill ?? PILL_IDS[0]);
+  const [crystal, setCrystal] = useState<CrystalPick>(initial?.crystal ?? { realm: 2, level: 1 });
+  const [forgeMode, setForgeMode] = useState<ForgeMode>('fuse');
+  const [batch, setBatch] = useState<ForgeBatch>(1);
+  const [burst, setBurst] = useState<ForgeBurst>();
   const [slotFilter, setSlotFilter] = useState<GearSlot | 'all'>('all');
   /** Lọc theo bậc, chỉ cho khối Trong túi; 0 là tất cả. */
   const [realmFilter, setRealmFilter] = useState<0 | 1 | 2>(0);
@@ -262,8 +274,13 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
     );
     action = <button type="button" className="stage-enter" aria-disabled>{text.extract}</button>;
   } else if (tab === 'fuse') {
-    detail = <CrystalInfo strings={strings} owned={owned} picked={crystal} />;
-    action = <CrystalActions bus={bus} strings={strings} owned={owned} picked={crystal} />;
+    detail = <><CrystalInfo strings={strings} owned={owned} picked={crystal} /><p className="craft-small">{text.fuseNote}</p></>;
+    action = (
+      <CrystalActions
+        bus={bus} strings={strings} owned={owned} picked={crystal} mode={modeFor(forgeMode, crystal.level)} batch={batch} onMode={setForgeMode} onBatch={setBatch}
+        onForged={(target) => setBurst((last) => ({ turn: (last?.turn ?? 0) + 1, target }))}
+      />
+    );
   } else if (!item) {
     detail = <p>{tab === 'enhance' ? strings.gear.empty : text.noneEnhanced}</p>;
   } else if (tab === 'enhance') {
@@ -462,7 +479,8 @@ export function CraftDialog({ bus, strings, save, initialItem, onClose }: CraftD
         )}
         {tab === 'fuse' && (
           <>
-            <CrystalRacks strings={strings} owned={owned} picked={crystal} onPick={setCrystal} />
+            <CrystalRacks strings={strings} owned={owned} picked={crystal} onPick={(pick) => { setCrystal(pick); setBurst(undefined); }} burst={burst} />
+            <FusionAltar strings={strings} owned={owned} picked={crystal} mode={modeFor(forgeMode, crystal.level)} batch={batch} burst={burst} />
             <p className="goods-note">{text.realmRule}</p>
           </>
         )}
