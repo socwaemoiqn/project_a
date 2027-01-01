@@ -104,8 +104,8 @@ interface BossEnding {
   finale?: undefined;
 }
 
-/** Trận "trụ đủ giờ": boss chỉ mất `damageShare` sát thương, máu không xuống dưới `hpFloor`, và tới mỗi mốc `phaseAt` (phần thời gian đã trụ) thì sang giai đoạn kế. */
-export const SURVIVAL = { damageShare: 0.02, hpFloor: 0.6, phaseAt: [1 / 3, 2 / 3] } as const;
+/** Trận "trụ đủ giờ": boss chỉ mất `damageShare` sát thương, máu không xuống dưới `hpFloor`, và tới mỗi mốc `phaseAt` (phần thời gian đã trụ) thì sang giai đoạn kế. Còn `endingSeconds` giây thì báo sắp hết giờ, để cốt truyện nói câu cuối. */
+export const SURVIVAL = { damageShare: 0.02, hpFloor: 0.6, phaseAt: [1 / 3, 2 / 3], endingSeconds: 12 } as const;
 
 /** Trận ngắn: không có boss, hết giờ thì tinh anh cuối ra và hạ nó là thắng. Nó không thả rương, không vào rào trận pháp và không rơi linh dược. */
 interface FinaleEnding {

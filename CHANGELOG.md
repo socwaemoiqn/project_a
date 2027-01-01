@@ -4,6 +4,12 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.202.0 - 2027-01-01 10:30 - Phim và thoại Chương 2
+
+- [Tính năng] Đoạn cầu nối trong thôn sau khi hạ Thanh Mộc Giao Long, thoại trước trận, trong trận và sau khi thắng cho các ải Chương 2.
+- [Tính năng] Sáu phim có lồng tiếng và tranh riêng: mở chương, bốn ải có boss và kết chương.
+- [Sửa lỗi] Ải vừa có phim vừa có thoại trước trận không còn bỏ qua phim.
+
 ## 0.201.2 - 2027-01-01 01:59 - Đường bay sét Tử
 
 - [Giao diện] Mỗi tia sét "Tử" quấn quanh người vài vòng, lượn khắp sân rồi mới lao vào quái; tia đã phóng bay nốt cả khi Cực Cảnh hết.

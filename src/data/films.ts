@@ -1,6 +1,6 @@
 /**
  * @file Các đoạn phim có lồng tiếng: phim mở đầu và phim giới thiệu của ải có boss. Đọc và kiểm tra films.json (hình, lời dẫn hai thứ tiếng, độ dài giọng đọc),
- * phim nào chiếu trước ải nào (`STAGE_FILMS`), phim chiếu trong thôn (`PEARL_FILM`), và nhịp chung (`FILM_TIMING`).
+ * phim nào chiếu trước ải nào (`STAGE_FILMS`), phim chiếu khi về nơi nghỉ (`PEARL_FILM`, `ENDING_FILM`), và nhịp chung (`FILM_TIMING`).
  * `FilmPlayer` chiếu, `SandboxEngine` phát giọng đọc, `StoryFlow` quyết khi nào chiếu. File tiếng do scripts/voice/generate_film_voices.py tạo từ chính films.json.
  */
 import { listOf, loadData, object, oneOf, optional, positive, ratio, text, type Field } from '../schema/dataSchema';
@@ -52,13 +52,25 @@ export const FILMS: Readonly<Record<FilmId, Film>> = loadData('films.json', raw,
 export const FILM_IDS = Object.keys(FILMS) as FilmId[];
 
 /** Đánh dấu trong ô lưu là đã xem phim nào. */
-export const FILM_FLAGS: Readonly<Record<FilmId, StoryFlag>> = { prologue: 'prologue', thien_chau: 'film_thien_chau', co_dam: 'film_co_dam', ngoai_mon: 'film_ngoai_mon' };
+export const FILM_FLAGS: Readonly<Record<FilmId, StoryFlag>> = { prologue: 'prologue', thien_chau: 'film_thien_chau', co_dam: 'film_co_dam', ngoai_mon: 'film_ngoai_mon',
+  chuong2_mo: 'film_chuong2_mo', no_cu: 'film_no_cu', dang_le: 'film_dang_le', quyet_minh: 'film_quyet_minh', huyet_cuu: 'film_huyet_cuu', chuong2_ket: 'film_chuong2_ket',
+};
 
 /** Phim chiếu lúc về thôn lần đầu sau khi thắng Rừng gần thôn: Vương Lâm nhặt được Thiên Nghịch Châu. Trước phim này, viên châu chưa có trong sân. */
 export const PEARL_FILM: FilmId = 'thien_chau';
 
+/** Phim kết Chương 2, chiếu lúc về nơi nghỉ lần đầu sau khi thắng ải cuối. */
+export const ENDING_FILM: FilmId = 'chuong2_ket';
+
+/** Phim chiếu lúc đang ở nơi nghỉ, không dẫn vào trận. */
+export const HUB_FILMS: readonly FilmId[] = [PEARL_FILM, ENDING_FILM];
+
 /** Phim chiếu trước khi vào ải lần đầu. Mọi ải thật có boss phải có một phim, xem skill boss-cutscene. */
-export const STAGE_FILMS: Readonly<Partial<Record<StageId, FilmId>>> = { ngoai_mon: 'ngoai_mon', co_dam: 'co_dam' };
+export const STAGE_FILMS: Readonly<Partial<Record<StageId, FilmId>>> = {
+  ngoai_mon: 'ngoai_mon', co_dam: 'co_dam',
+  // Ải 1 Chương 2 không có boss; phim của nó là phim mở chương.
+  ha_son: 'chuong2_mo', no_cu: 'no_cu', dang_le: 'dang_le', quyet_minh: 'quyet_minh', huyet_cuu: 'huyet_cuu',
+};
 
 export const filmImage = ({ image }: FilmScene): string => `assets/story/${image}.webp`;
 export const filmSound = ({ sound }: FilmScene): string => `assets/audio/${sound}.mp3`;

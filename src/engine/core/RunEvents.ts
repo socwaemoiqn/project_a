@@ -41,6 +41,8 @@ export interface RunEventMap {
   /** Cấp mới. Thẻ được đưa ra ở đầu frame sau. */
   'level:up': number;
   /** Ván vừa có kết quả. Kỷ lục và bảng tổng kết đã chốt xong. */
+  /** Trận trụ đủ giờ sắp hết: còn `SURVIVAL.endingSeconds` giây. */
+  'boss:ending': Enemy;
   /** Đã trụ đủ giờ trước boss không hạ được: tính là thắng. */
   'boss:survived': Enemy;
   'run:ended': 'VICTORY' | 'GAME_OVER';

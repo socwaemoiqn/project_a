@@ -13,7 +13,7 @@ Người dùng duyệt ngày 2026-12-30. Người dùng chơi thử từng đợ
 
 Đây là chỗ tạm, phải làm trước khi coi Chương 2 là xong.
 
-- Phim và thoại của Chương 2 (lời thoại chưa duyệt). Theo quy tắc dự án, ải có boss mà chưa có phim thì chưa xong.
+- Phim và thoại Chương 2 đã có (0.202.0), tranh và chân dung đã vẽ (`.prompt/create-film-chuong-2.md`).
 - Sân riêng: ải 4, 5 (Đằng gia) và ải 6 (Quyết Minh Cốc) đã có sân riêng; các ải còn lại dùng sân Chương 1.
 - Đòn riêng của boss: Đằng Hoá Nguyên đã có hình và bộ đòn riêng (0.198.0). Cực Cảnh làm lão khựng lại đã làm ở 0.200.0 (số chưa đo).
 - Ải 8 đã thắng bằng cách trụ đủ giờ, ải 7 và 8 đã đánh trong thôn cháy (0.197.0).

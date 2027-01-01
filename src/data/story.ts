@@ -1,5 +1,6 @@
 /**
  * @file Cốt truyện đi lại được: thôn nhà Vương Lâm (`VILLAGE`), người trong thôn (`NPCS`, và Tư Đồ Nam trong viên châu ở `PEARL`) và mọi đoạn thoại (`DIALOGUES`, đủ tiếng Việt và tiếng Anh).
+ * `CHAPTER_BRIDGE` là đoạn cầu nối sang Chương 2.
  * `STAGE_STORY` là lời của từng ải: đoạn thoại trước trận, câu trong trận (`BATTLE_LINES`, không dừng trận) và đoạn sau khi thắng; mỗi đoạn một lần cho mỗi ô lưu.
  * `StoryFlow` chọn đoạn thoại và gửi đi, `VillageScene` vẽ người, `DialogueBox` hiện chữ. Các đoạn phim nằm ở films.ts. `Destination` là những nơi vào được: ải, thôn, trận Tâm ma.
  */
@@ -16,7 +17,10 @@ export type Destination = StageId | HubId | 'tam_ma';
 /** Những gì đã trải qua trong cốt truyện, lưu trong ô lưu. Đổi mã thì phải thêm bước nâng cấp ở `SaveStore`. */
 export const STORY_FLAGS = ['prologue', 'father_intro', 'forest_won', 'film_thien_chau', 'situ_awaken', 'father_won', 'situ_omen', 'film_co_dam', 'situ_dragon', 'tribulation',
   'duong_nui_intro', 'duong_nui_opening', 'duong_nui_finale', 'duong_nui_won', 'loi_hau_son_intro', 'loi_hau_son_finale', 'loi_hau_son_won',
-  'khe_linh_mach_opening', 'khe_linh_mach_finale', 'khe_linh_mach_won', 'khao_hach_intro', 'khao_hach_finale', 'khao_hach_won', 'film_ngoai_mon'] as const;
+  'khe_linh_mach_opening', 'khe_linh_mach_finale', 'khe_linh_mach_won', 'khao_hach_intro', 'khao_hach_finale', 'khao_hach_won', 'film_ngoai_mon',
+  'chapter_bridge', 'ha_son_intro', 'ha_son_opening', 'ha_son_won', 'no_cu_intro', 'dam_suong_intro', 'dam_suong_opening', 'dam_suong_won',
+  'dang_le_intro', 'dang_le_won', 'truy_sat_intro', 'truy_sat_opening', 'truy_sat_won', 'quyet_minh_intro', 'quyet_minh_won', 'thon_chay_opening', 'thon_chay_won', 'huyet_cuu_ending', 'huyet_cuu_won',
+  'film_chuong2_mo', 'film_no_cu', 'film_dang_le', 'film_quyet_minh', 'film_huyet_cuu', 'film_chuong2_ket'] as const;
 export type StoryFlag = (typeof STORY_FLAGS)[number];
 
 /** Người chơi chọn thôn là ngày hay đêm. `story`: chiều lúc mới vào truyện, tối sau khi có `NIGHT_FLAG`. */
@@ -185,7 +189,7 @@ export const TRIBULATION_RITE = {
 export const BREAKTHROUGH_SECONDS = 3.2;
 
 /** `chap_su`, `trieu_khoi` và `chap_phap` chỉ xuất hiện trong khung thoại và câu giữa trận. */
-export type SpeakerId = NpcId | 'wang_lin' | 'chap_su' | 'trieu_khoi' | 'chap_phap';
+export type SpeakerId = NpcId | 'wang_lin' | 'chap_su' | 'trieu_khoi' | 'chap_phap' | 'giao_viec' | 'dang_le' | 'gia_tuong' | 'hoa_nguyen';
 
 export interface Speaker {
   name: Readonly<Record<Lang, string>>;
@@ -204,11 +208,17 @@ export const SPEAKERS: Readonly<Record<SpeakerId, Speaker>> = {
   chap_su: { name: { vi: 'Đệ tử chấp sự', en: 'Duty Disciple' }, role: { vi: 'Giao việc ở ngoại môn', en: 'Assigns chores in the outer sect' }, portrait: 'assets/npcs/chap_su-portrait.webp' },
   trieu_khoi: { name: { vi: 'Triệu Khôi', en: 'Zhao Kui' }, role: { vi: 'Sư huynh ngoại môn', en: 'Senior outer disciple' }, portrait: 'assets/npcs/trieu_khoi-portrait.webp' },
   chap_phap: { name: { vi: 'Đệ tử chấp pháp', en: 'Enforcer Disciple' }, role: { vi: 'Giữ môn quy', en: 'Keeper of sect rules' }, portrait: 'assets/npcs/chap_phap-portrait.webp' },
+  giao_viec: { name: { vi: 'Người giao việc', en: 'Broker' }, role: { vi: 'Treo việc ở Phường thị', en: 'Posts jobs at the market' }, portrait: 'assets/npcs/giao_viec-portrait.webp' },
+  dang_le: { name: { vi: 'Đằng Lệ', en: 'Teng Li' }, role: { vi: 'Cháu cưng của Đằng Hoá Nguyên', en: 'Favourite grandson of Teng Huayuan' }, portrait: 'assets/npcs/dang_le-portrait.webp' },
+  gia_tuong: { name: { vi: 'Gia tướng', en: 'Retainer' }, role: { vi: 'Người của Đằng gia', en: 'Sworn to the Teng clan' }, portrait: 'assets/npcs/gia_tuong-portrait.webp' },
+  hoa_nguyen: { name: { vi: 'Đằng Hoá Nguyên', en: 'Teng Huayuan' }, role: { vi: 'Lão tổ họ Đằng', en: 'Patriarch of the Teng clan' }, portrait: 'assets/npcs/hoa_nguyen-portrait.webp' },
 };
 
 export type DialogueId = 'father_intro' | 'father_waiting' | 'father_lost' | 'father_won' | 'father_after' | 'situ_awaken' | 'situ_omen' | 'situ_dragon'
   | 'duong_nui_intro' | 'duong_nui_won' | 'loi_hau_son_intro' | 'loi_hau_son_won' | 'khe_linh_mach_won'
-  | 'khao_hach_intro' | 'khao_hach_won';
+  | 'khao_hach_intro' | 'khao_hach_won'
+  | 'chapter_bridge' | 'ha_son_intro' | 'ha_son_won' | 'no_cu_intro' | 'dam_suong_intro' | 'dam_suong_won' | 'dang_le_intro' | 'dang_le_won'
+  | 'truy_sat_intro' | 'truy_sat_won' | 'quyet_minh_intro' | 'quyet_minh_won' | 'thon_chay_won' | 'huyet_cuu_won';
 
 export interface DialogueLine extends Readonly<Record<Lang, string>> {
   who: SpeakerId;
@@ -321,12 +331,121 @@ export const DIALOGUES: Readonly<Record<DialogueId, Dialogue>> = {
   father_after: {
     lines: [{ who: 'father', vi: 'Nghe nói hậu sơn của môn phái cũng không yên. Giữ mình nhé con.', en: 'They say the back mountain of the sect is restless too. Look after yourself, son.' }],
   },
+  // Chương 2. Đoạn cầu nối diễn ra trong thôn, sau khi hạ rồng; xem `CHAPTER_BRIDGE`.
+  chapter_bridge: {
+    flag: 'chapter_bridge',
+    lines: [
+      { who: 'situ_nan', vi: 'Thằng Triệu Khôi trốn khỏi sơn môn, mà nó đã thấy viên châu. Ngươi còn ở đây ngày nào, cái thôn này còn nguy ngày đó.', en: 'That Zhao Kui has fled the sect, and he has seen the bead. Every day you stay, this village is in danger.' },
+      { who: 'wang_lin', vi: 'Vậy con đi.', en: 'Then I will go.' },
+      { who: 'father', vi: 'Lại đi nữa à, Thiết Trụ? Lần này xa không con?', en: 'Leaving again, Tie Zhu? Is it far this time?' },
+      { who: 'wang_lin', vi: 'Xa hơn lần trước, cha.', en: 'Farther than last time, Father.' },
+      { who: 'father', vi: 'Cầm lấy. Cha đẽo từ gỗ đầu hồi nhà mình. Đi đâu cũng còn một miếng nhà bên người.', en: 'Take this. I carved it from the gable of our house. Wherever you go, a piece of home goes with you.' },
+      { who: 'wang_lin', vi: 'Con đi ít lâu rồi về.', en: 'I will be back before long.' },
+      { who: 'father', vi: 'Ừ. Mẹ con để phần cơm.', en: 'Good. Your mother will keep your rice warm.' },
+    ],
+  },
+  ha_son_intro: {
+    flag: 'ha_son_intro',
+    lines: [
+      { who: 'situ_nan', vi: 'Ra khỏi sơn môn là hết luật. Ở ngoài này, người ta giết nhau vì một viên đá.', en: 'Beyond the sect gate there is no law. Out here they kill for a single stone.' },
+    ],
+  },
+  ha_son_won: {
+    flag: 'ha_son_won',
+    lines: [
+      { who: 'wang_lin', vi: 'Họ cũng là tu sĩ sao?', en: 'They were cultivators too?' },
+      { who: 'situ_nan', vi: 'Tu sĩ đói thì cũng là cướp.', en: 'A starving cultivator is just another bandit.' },
+    ],
+  },
+  no_cu_intro: {
+    flag: 'no_cu_intro',
+    lines: [
+      { who: 'trieu_khoi', vi: 'Tên gánh củi. Ta mất sơn môn, còn ngươi mất viên châu. Công bằng chứ?', en: 'Wood hauler. I lost my sect, so you lose your bead. Fair, is it not?' },
+    ],
+  },
+  dam_suong_intro: {
+    flag: 'dam_suong_intro',
+    lines: [
+      { who: 'giao_viec', vi: 'Đầm sương có con thú giữ linh thảo. Mang về được thì ta trả Linh Thạch.', en: 'A beast guards spirit herbs in the misty marsh. Bring them back and I pay in Spirit Stones.' },
+    ],
+  },
+  dam_suong_won: {
+    flag: 'dam_suong_won',
+    lines: [
+      { who: 'giao_viec', vi: 'Có kẻ hỏi thăm một người mang châu. Ta chưa nói gì. Nhưng giá họ trả đang tăng.', en: 'Someone is asking after a man who carries a bead. I have said nothing. But their price keeps rising.' },
+    ],
+  },
+  dang_le_intro: {
+    flag: 'dang_le_intro',
+    lines: [
+      { who: 'dang_le', vi: 'Họ Triệu bán tin không rẻ. Để xem viên châu có đáng không.', en: 'Zhao did not sell the news cheaply. Let us see whether the bead is worth it.' },
+    ],
+  },
+  dang_le_won: {
+    flag: 'dang_le_won',
+    lines: [
+      { who: 'situ_nan', vi: 'Ngươi vừa giết cháu của Đằng Hoá Nguyên. Chạy. Ngay bây giờ.', en: 'You just killed a grandson of Teng Huayuan. Run. Now.' },
+    ],
+  },
+  truy_sat_intro: {
+    flag: 'truy_sat_intro',
+    lines: [
+      { who: 'situ_nan', vi: 'Trong người chúng có hồn bài. Giết một đứa, lão già kia biết một chỗ.', en: 'They carry soul tablets. Kill one, and the old man learns where you are.' },
+    ],
+  },
+  truy_sat_won: {
+    flag: 'truy_sat_won',
+    lines: [
+      { who: 'situ_nan', vi: 'Quyết Minh Cốc. Vào được đó thì lão chưa theo ngay được.', en: 'Jue Ming Valley. Get inside and the old man cannot follow at once.' },
+    ],
+  },
+  quyet_minh_intro: {
+    flag: 'quyet_minh_intro',
+    lines: [
+      { who: 'wang_lin', vi: 'Tiền bối, lão có tìm ra thôn của vãn bối không?', en: 'Senior, will he find my village?' },
+      { who: 'situ_nan', vi: 'Lo sống đã.', en: 'Worry about staying alive first.' },
+    ],
+  },
+  quyet_minh_won: {
+    flag: 'quyet_minh_won',
+    lines: [
+      { who: 'hoa_nguyen', vi: 'Tiểu tử, ngươi không ra thì ta đi thăm nhà ngươi.', en: 'Boy, if you will not come out, I shall pay your home a visit.' },
+      { who: 'wang_lin', vi: 'Ta phải về.', en: 'I have to go home.' },
+    ],
+  },
+  thon_chay_won: {
+    flag: 'thon_chay_won',
+    lines: [
+      { who: 'wang_lin', vi: 'Cơm còn để phần.', en: 'The rice is still waiting.' },
+      { who: 'situ_nan', vi: 'Tiểu tử... hồn họ không ở đây. Có kẻ mang đi rồi.', en: 'Boy... their souls are not here. Someone has taken them.' },
+      { who: 'wang_lin', vi: 'Mang đi đâu?', en: 'Taken where?' },
+      { who: 'hoa_nguyen', vi: 'Trong tay ta. Muốn thì tới mà đòi.', en: 'In my hand. If you want them, come and claim them.' },
+    ],
+  },
+  huyet_cuu_won: {
+    flag: 'huyet_cuu_won',
+    lines: [
+      { who: 'wang_lin', vi: 'Đằng Hoá Nguyên. Nhớ mặt ta. Ta sẽ về.', en: 'Teng Huayuan. Remember my face. I will be back.' },
+    ],
+  },
 };
 
+/**
+ * Đoạn cầu nối sang Chương 2: cha nói trong thôn sau khi hạ rồng và nghe xong `situ_dragon`. Ai đi thẳng tới `stage` mà chưa nghe
+ * thì nghe ngay trước khi vào, để không ai bị khoá. Đã thắng `stage` rồi thì thôi.
+ */
+export const CHAPTER_BRIDGE = { dialogue: 'chapter_bridge', after: 'situ_dragon', stage: 'ha_son' } as const satisfies { dialogue: DialogueId; after: StoryFlag; stage: StageId };
+
 /** Câu nói giữa trận, hiện như phụ đề và không dừng trận. Mã cũng là cờ đã nghe trong ô lưu. */
-export type BattleLineId = 'duong_nui_opening' | 'duong_nui_finale' | 'loi_hau_son_finale' | 'khe_linh_mach_opening' | 'khe_linh_mach_finale' | 'khao_hach_finale';
+export type BattleLineId = 'duong_nui_opening' | 'duong_nui_finale' | 'loi_hau_son_finale' | 'khe_linh_mach_opening' | 'khe_linh_mach_finale' | 'khao_hach_finale'
+  | 'ha_son_opening' | 'dam_suong_opening' | 'truy_sat_opening' | 'thon_chay_opening' | 'huyet_cuu_ending';
 
 export const BATTLE_LINES: Readonly<Record<BattleLineId, DialogueLine>> = {
+  ha_son_opening: { who: 'situ_nan', vi: 'Chúng nhìn túi của ngươi, không nhìn mặt ngươi đâu.', en: 'They are looking at your pouch, not your face.' },
+  dam_suong_opening: { who: 'wang_lin', vi: 'Sương dày quá, không thấy bờ.', en: 'The mist is so thick I cannot see the shore.' },
+  truy_sat_opening: { who: 'gia_tuong', vi: 'Lão tổ có lệnh, bắt sống.', en: 'The patriarch wants him alive.' },
+  thon_chay_opening: { who: 'wang_lin', vi: 'Cha! Mẹ!', en: 'Father! Mother!' },
+  huyet_cuu_ending: { who: 'situ_nan', vi: 'Thân này không giữ được nữa. Bỏ đi, lão phu đỡ hồn ngươi.', en: 'This body cannot be saved. Let it go, I will carry your soul.' },
   duong_nui_opening: { who: 'wang_lin', vi: 'Tơ nhện giăng kín lối.', en: 'Spider silk chokes the whole path.' },
   duong_nui_finale: { who: 'situ_nan', vi: 'Con nhện kia ăn linh khí rò từ trên núi nên mới to thế.', en: 'That spider has been feeding on energy leaking down the mountain. No wonder it is so big.' },
   khao_hach_finale: { who: 'chap_phap', vi: 'Trụ được một nén nhang thì ta tha.', en: 'Last one stick of incense and I will let you go.' },
@@ -335,11 +454,12 @@ export const BATTLE_LINES: Readonly<Record<BattleLineId, DialogueLine>> = {
   khe_linh_mach_finale: { who: 'situ_nan', vi: 'Hồn của đám yêu thú chết theo Yêu Vương. Đừng để chúng xuống tới đầm.', en: 'The souls of the beasts that died with the Demon King. Do not let them reach the pool.' },
 };
 
-/** Lời của một ải ngoài phim: thoại trước khi vào, câu lúc vào trận, câu lúc tinh anh cuối ra, và thoại sau khi thắng. */
+/** Lời của một ải ngoài phim: thoại trước khi vào, câu lúc vào trận, câu lúc tinh anh cuối ra, câu lúc trận trụ đủ giờ sắp hết, và thoại sau khi thắng. */
 export interface StageStory {
   intro?: DialogueId;
   opening?: BattleLineId;
   finale?: BattleLineId;
+  ending?: BattleLineId;
   won?: DialogueId;
 }
 
@@ -349,4 +469,13 @@ export const STAGE_STORY: Readonly<Partial<Record<StageId, StageStory>>> = {
   loi_hau_son: { intro: 'loi_hau_son_intro', finale: 'loi_hau_son_finale', won: 'loi_hau_son_won' },
   // Đoạn trước trận dùng lại lời báo trước của Tư Đồ Nam; đã nghe ở thôn thì không nghe lại.
   khe_linh_mach: { intro: 'situ_omen', opening: 'khe_linh_mach_opening', finale: 'khe_linh_mach_finale', won: 'khe_linh_mach_won' },
+  ha_son: { intro: 'ha_son_intro', opening: 'ha_son_opening', won: 'ha_son_won' },
+  // Câu lúc thua của Triệu Khôi ở ải này nằm ở `stageBossLines` trong locale.ts.
+  no_cu: { intro: 'no_cu_intro' },
+  dam_suong: { intro: 'dam_suong_intro', opening: 'dam_suong_opening', won: 'dam_suong_won' },
+  dang_le: { intro: 'dang_le_intro', won: 'dang_le_won' },
+  truy_sat: { intro: 'truy_sat_intro', opening: 'truy_sat_opening', won: 'truy_sat_won' },
+  quyet_minh: { intro: 'quyet_minh_intro', won: 'quyet_minh_won' },
+  thon_chay: { opening: 'thon_chay_opening', won: 'thon_chay_won' },
+  huyet_cuu: { ending: 'huyet_cuu_ending', won: 'huyet_cuu_won' },
 };
