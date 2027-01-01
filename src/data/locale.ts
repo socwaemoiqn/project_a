@@ -162,6 +162,8 @@ export interface Strings {
     filter: string; all: string; sortLabel: string; sorts: Record<'grade' | 'power' | 'newest' | 'slot' | 'set', string>; noneOfGrade: string;
     tab: string; toForge: string; toBrew: string; toGear: string; bare: string; totals: string; noTotals: string; capped: string; mainLine: string; subLines: string; rolled: string; points: string; setProgress: string; realmTags: Record<1 | 2, string>; setBonus: Record<GearSetId, readonly [two: string, four: string]>; noneForSlot: string;
     fuse: string; fuseAsk: string; fuseYes: string; fuseNo: string;
+    sellMany: string; sellStop: string; sellHint: string; sellPickAll: string; sellPickGrade: string; sellClear: string;
+    sellNone: string; sellButton: string; sellAsk: string; sellRare: string; sellYes: string; sellBack: string; sellTotal: string;
     power: string; advised: string; ratings: Record<'easy' | 'fit' | 'hard', string>; yours: string; drops: string; dropsBoss: string; dropsFinale: string;
   };
   /** Bảng thông tin nhân vật, phím C ở thôn. */
@@ -883,6 +885,8 @@ const vi: Strings = {
   },
   gear: {
     origin: 'Trang bị',
+    sellMany: 'Bán nhiều', sellStop: 'Thôi bán', sellHint: 'Bấm vào từng món để tích. Đồ đã khoá hoặc đã cường hóa không bán được.', sellPickAll: 'Chọn tất cả Phàm, Linh', sellPickGrade: 'Chọn hết {grade}', sellClear: 'Bỏ chọn',
+    sellNone: 'Chưa tích món nào.', sellButton: 'Bán {count} món', sellAsk: 'Bán {count} món lấy {total} Linh Thạch? Không lấy lại được.', sellRare: 'Trong đó có {count} món Địa, Thiên.', sellYes: 'Bán', sellBack: 'Quay lại', sellTotal: 'Thu về',
     slots: { sword: 'Pháp kiếm', bracer: 'Hộ uyển', crown: 'Đạo quan', robe: 'Đạo bào', boots: 'Đạo hài', pendant: 'Ngọc bội' },
     grades: { common: 'Phàm phẩm', spirit: 'Linh phẩm', earth: 'Địa phẩm', heaven: 'Thiên phẩm' },
     sets: { fire: 'Liệt Hỏa', water: 'Huyền Thủy', phoenix: 'Phượng Diệm', ocean: 'Thương Hải' },
@@ -1798,6 +1802,8 @@ const en: Strings = {
   },
   gear: {
     origin: 'Equipment',
+    sellMany: 'Sell several', sellStop: 'Stop selling', sellHint: 'Click items to mark them. Locked or enhanced items cannot be sold.', sellPickAll: 'Select all Common, Spirit', sellPickGrade: 'All {grade}', sellClear: 'Clear',
+    sellNone: 'Nothing marked yet.', sellButton: 'Sell {count}', sellAsk: 'Sell {count} items for {total} Spirit Stones? This cannot be undone.', sellRare: 'Includes {count} Earth or Heaven items.', sellYes: 'Sell', sellBack: 'Back', sellTotal: 'You get',
     slots: { sword: 'Sword', bracer: 'Bracer', crown: 'Crown', robe: 'Robe', boots: 'Boots', pendant: 'Pendant' },
     grades: { common: 'Common', spirit: 'Spirit', earth: 'Earth', heaven: 'Heaven' },
     sets: { fire: 'Blazing Fire', water: 'Abyssal Water', phoenix: 'Phoenix Flame', ocean: 'Vast Ocean' },

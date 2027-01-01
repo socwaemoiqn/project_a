@@ -28,9 +28,13 @@ interface GoodsScreenProps {
   flash?: number;
   /** Bỏ khung bên phải, vùng nội dung chiếm trọn bề ngang (trang Luyện đan). */
   isWide?: boolean;
+  /** Đang chọn nhiều món: phím mũi tên chỉ dời focus, Enter mới chọn hoặc bỏ. */
+  isMulti?: boolean;
+  /** Đang ở một chế độ phụ: nút lui ở góc trái, Esc lui thay vì đóng. */
+  back?: { label: string; onBack: () => void };
 }
 
-export function GoodsScreen({ title, strings, stones, onClose, hint, closeKey, children, detail, action, flash, isWide }: GoodsScreenProps) {
+export function GoodsScreen({ title, strings, stones, onClose, hint, closeKey, children, detail, action, flash, isWide, isMulti, back }: GoodsScreenProps) {
   const body = useRef<HTMLDivElement>(null);
   useEffect(() => body.current?.querySelector<HTMLElement>('[data-item][aria-pressed="true"]')?.focus(), []);
 
@@ -43,7 +47,7 @@ export function GoodsScreen({ title, strings, stones, onClose, hint, closeKey, c
     event.preventDefault();
     const next = items[(index + step + items.length) % items.length];
     next.focus();
-    next.click();
+    if (!isMulti) next.click();
   };
 
   const wallet = (
@@ -52,7 +56,7 @@ export function GoodsScreen({ title, strings, stones, onClose, hint, closeKey, c
     </p>
   );
   return (
-    <Dialog title={title} closeLabel={strings.close} onClose={onClose} isFull headerTabs={wallet} hint={hint} closeKey={closeKey}>
+    <Dialog title={title} closeLabel={strings.close} onClose={onClose} isFull headerTabs={wallet} hint={hint} closeKey={closeKey} back={back}>
       <div ref={body} className={isWide ? 'goods goods-wide' : 'goods'} onKeyDown={onKeyDown}>
         <img className="goods-art" src={CHARACTER_SCREEN.art} alt="" draggable={false} />
         <div className="goods-main">{children}</div>
@@ -68,12 +72,14 @@ export function GoodsScreen({ title, strings, stones, onClose, hint, closeKey, c
 }
 
 /** Một ô chọn món. `rank` là phẩm cấp, tô viền, hình và chữ của ô; không có thì ô trung tính. Món đang chọn được đánh dấu bằng bốn góc móc trắng. */
-export function GoodsSlot({ label, icon, count, rank, isActive, onPick, onUse, children }: {
+export function GoodsSlot({ label, icon, count, rank, isActive, isDisabled, onPick, onUse, children }: {
   label: string;
   icon: ReactNode;
   count?: number;
   rank?: GradeRank;
   isActive: boolean;
+  /** Không chọn được, vẫn focus được để đọc tên. */
+  isDisabled?: boolean;
   onPick: () => void;
   /** Nhấp đúp: làm luôn việc chính của món. */
   onUse?: () => void;
@@ -82,7 +88,7 @@ export function GoodsSlot({ label, icon, count, rank, isActive, onPick, onUse, c
   return (
     <button
       type="button" className="goods-slot" data-item data-empty={count === 0 || undefined}
-      aria-pressed={isActive} aria-label={count === undefined ? label : `${label} × ${count}`} title={label}
+      aria-pressed={isActive} aria-disabled={isDisabled || undefined} aria-label={count === undefined ? label : `${label} × ${count}`} title={label}
       {...gradeProps(rank)}
       onClick={onPick} onDoubleClick={onUse}
     >

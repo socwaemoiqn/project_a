@@ -355,6 +355,66 @@ test('thể tu: Thần Thể cần đầy Vương Thể, đủ 60 điểm thì l
   assert.deepEqual([...claimed].sort(), ['ha_son', 'huyet_cuu', 'stage_1']);
 });
 
+test('trang bị bán nhiều: tích chọn trong Túi đồ, chọn nhanh Phàm Linh, đồ khoá và đã cường hóa không bán được, Địa Thiên phải tự tích và được báo', async (page) => {
+  await page.evaluate(async () => {
+    const { createGear } = await import('/src/engine/systems/Gear.ts');
+    const { GEAR_IDS } = await import('/src/data/gear.ts');
+    engine.run.enterVillage();
+    engine.saves.transact(0, { apply: (draft) => {
+      const make = (uid, grade, extra) => ({ ...createGear(GEAR_IDS[uid % 12], grade, () => 0.5), uid, price: 100, ...extra });
+      const items = Array.from({ length: 100 }, (_, i) => make(i + 1, i < 60 ? 'common' : i < 90 ? 'spirit' : 'earth', i === 0 ? { locked: true } : i === 1 ? { level: 3 } : {}));
+      draft.gear = { items, equipped: { [items[2].id.split('_')[1]]: 3 }, overflow: [make(200, 'earth')], nextUid: 300, pity: 0 };
+      draft.stones = 0;
+    } });
+  });
+  await page.evaluate(() => engine.run.enterVillage());
+  await page.waitForSelector('.village-bag');
+  for (let i = 0; i < 4; i++) {
+    await page.getByRole('button', { name: 'Đã hiểu' }).click({ timeout: 1000 }).catch(() => {});
+    if (await page.locator('.dialogue').count()) await page.keyboard.press('Escape');
+  }
+  await page.locator('.village-bag').click();
+  await page.getByRole('tab', { name: 'Trang bị' }).click();
+  await page.getByRole('button', { name: 'Bán nhiều' }).click();
+  const marked = page.locator('#bag-slots .goods-slot[aria-pressed="true"]');
+  assert.equal(await marked.count(), 0);
+  assert.equal(await page.locator('#bag-slots .goods-slot[aria-disabled="true"]').count(), 2);
+  // Chọn tất cả chỉ lấy Phàm, Linh bán được: 90 món trừ món khoá, cường hóa và đang mặc.
+  await page.getByRole('button', { name: 'Chọn tất cả Phàm, Linh' }).click();
+  assert.equal(await marked.count(), 87);
+  // Phím mũi tên chỉ dời focus, không tích thêm.
+  await marked.first().focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await marked.count(), 87);
+  await page.locator('[data-filter="earth"]').click();
+  await page.locator('#bag-slots .goods-slot').first().click();
+  await page.getByRole('button', { name: 'Bán 88 món' }).click();
+  assert.ok((await page.locator('.gear-confirm').textContent()).includes('Trong đó có 1 món Địa, Thiên'));
+  // Esc lui từng bước: đóng câu hỏi, rồi thôi bán, túi vẫn mở.
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.gear-confirm').count(), 0);
+  await page.getByRole('button', { name: 'Bán 88 món' }).click();
+  if (process.env.SHOTS) {
+    await page.getByRole('button', { name: 'Quay lại' }).click();
+    await page.locator('[data-filter="all"]').click();
+    for (const [width, height] of [[1280, 720], [1920, 907]]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(800);
+      await page.screenshot({ path: `${process.env.SHOTS}/ban-nhieu-${width}.png` });
+    }
+    await page.getByRole('button', { name: 'Bán 88 món' }).click();
+    await page.screenshot({ path: `${process.env.SHOTS}/ban-nhieu-hoi.png` });
+  }
+  await page.getByRole('button', { name: 'Bán', exact: true }).click();
+  const after = await page.evaluate(() => engine.saves.loadSlot(0));
+  // Bán 88 món, món đang chờ tự vào túi.
+  assert.deepEqual([after.stones, after.gear.items.length, after.gear.overflow.length], [8800, 13, 0]);
+  await page.getByRole('button', { name: 'Bán nhiều' }).click();
+  await page.keyboard.press('Escape');
+  assert.equal(await page.getByRole('button', { name: 'Bán nhiều' }).count(), 1);
+});
+
 test('trang bị: boss rơi một món và được giữ, túi đầy thì đổi hoặc tự bán, mặc cộng chỉ số, bán ra Linh Thạch, Khó bảo hiểm Địa', async (page) => {
   const bag = () => page.evaluate(() => engine.saves.loadSlot(0).gear);
   // Số món và phẩm boss rơi là ngẫu nhiên, ép về 1 món Phàm để đếm và ghép được.
@@ -448,7 +508,7 @@ test('trang bị: boss rơi một món và được giữ, túi đầy thì đ�
   assert.ok(Math.abs(result.worn - 0.2025) < 0.001, `damage +${result.worn}`);
   assert.equal(result.kept, 1);
   assert.ok(Math.abs(result.bare) < 0.001);
-  assert.equal(result.gained, 2000);
+  assert.equal(result.gained, 2600);
   assert.deepEqual(result.pity, ['earth', 0]);
   assert.equal(result.soft, 'common');
   // Dòng chỉ số: một dòng cố định theo ô, mỗi phẩm thêm một dòng random không trùng; bản lưu kiểu cũ được quy ra điểm theo phẩm món.

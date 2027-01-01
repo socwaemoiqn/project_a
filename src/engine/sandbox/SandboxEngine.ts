@@ -51,7 +51,7 @@ import { CRYSTAL_COLORS } from '../../data/crystalColors';
 import { GEAR_GRADES, SET_BONUS, type SetTiers } from '../../data/gear';
 import { SetBonusSystem } from '../systems/SetBonusSystem';
 import { GRADE_COLORS } from '../../data/grades';
-import { equipDeal, lockDeal, sellDeal, unequipDeal } from '../systems/Gear';
+import { equipDeal, lockDeal, sellDeal, sellManyDeal, unequipDeal } from '../systems/Gear';
 import { AnomalyMist } from './AnomalyMist';
 import { AfflictionSystem } from '../systems/AfflictionSystem';
 import { BaguaSystem } from '../systems/BaguaSystem';
@@ -832,6 +832,7 @@ export class SandboxEngine {
       bus.on('cmd:gear-unequip', ({ slot }) => this.run.changeGear(() => unequipDeal(slot))),
       bus.on('cmd:gear-lock', ({ uid }) => this.run.changeGear(() => lockDeal(uid))),
       bus.on('cmd:gear-sell', ({ uid }) => this.run.changeGear((bag) => sellDeal(bag, uid))),
+      bus.on('cmd:gear-sell-many', ({ uids }) => this.run.changeGear((bag) => sellManyDeal(bag, uids))),
       bus.on('cmd:body-open', ({ node }) => this.run.changeBody(openBodyDeal(node))),
       bus.on('cmd:body-reset', () => this.run.changeBody(resetBodyDeal())),
       bus.on('cmd:gear-fuse', ({ uids }) => this.run.fuseGear(uids)),
