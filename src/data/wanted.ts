@@ -1,5 +1,5 @@
 /**
- * @file Số liệu Truy nã: ở các ải Chương 2 sau khi Đằng Lệ chết, hạ quái đủ nhiều thì Đằng gia cho thủ lĩnh và gia tướng tới săn; hạ hết thủ lĩnh thì có thưởng (một phần cho cả toán). Boss hay tinh anh cuối ra thì toán săn rút lui, mất thưởng.
+ * @file Số liệu Truy nã: ở các ải Chương 2 sau khi Đằng Lệ chết, hạ quái đủ nhiều thì Đằng gia cho thủ lĩnh và gia tướng tới săn; hạ hết thủ lĩnh thì có thưởng (một phần cho cả toán). Boss ra thì toán săn rút lui, mất thưởng; tinh anh cuối của ải ngắn thì không ảnh hưởng.
  * `WantedSystem` chạy luật, `RunFlow` trả thưởng, `WantedBar` hiện thanh. Chỉ có dữ liệu. Số chưa đo bằng máy chơi thử.
  */
 import type { ChampionId } from './champions';

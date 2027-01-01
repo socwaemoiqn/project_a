@@ -1,6 +1,6 @@
 /**
  * @file Luật Truy nã: thanh đầy dần theo thời gian và phần quái đã hạ, đầy thì báo trước rồi thả thủ lĩnh Đằng gia cùng gia tướng ngoài tầm nhìn; hạ hết thủ lĩnh thì phát `wanted:caught`.
- * Mỗi ván một lần; boss hay tinh anh cuối tới lượt thì thôi, toán đang săn cũng rút lui. Số liệu ở src/data/wanted.ts, thanh ở `WantedBar`, thưởng ở `RunFlow`.
+ * Mỗi ván một lần; boss tới lượt thì thôi, toán đang săn cũng rút lui. Tinh anh cuối thì vẫn giữ truy nã. Số liệu ở src/data/wanted.ts, thanh ở `WantedBar`, thưởng ở `RunFlow`.
  */
 import * as THREE from 'three';
 import { ENEMIES } from '../../data/enemies';
@@ -50,6 +50,8 @@ export class WantedSystem implements GameSystem {
       }
     });
     context.events.on('boss:due', () => {
+      // Ải ngắn kết bằng tinh anh cuối: truy nã vẫn tiếp diễn.
+      if (context.difficulty.finale) return;
       if (this.state === 'hunting') this.retreat();
       else if (this.state !== 'charging' && this.state !== 'warned') return;
       else this.change(null);

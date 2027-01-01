@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.219.7 - 2027-01-01 19:03 - Tinh anh cuối không xoá Truy nã
+
+- [Cân bằng] Toán truy sát chỉ rút lui khi boss ra. Tinh anh cuối của ải ngắn xuất hiện thì chúng vẫn ở lại và vẫn có thưởng.
+
 ## 0.219.6 - 2027-01-01 19:01 - Truy nã theo số quái đã hạ
 
 - [Cân bằng] Thanh Truy nã đầy theo phần quái bạn đã hạ: đánh hăng thì bị săn sớm, hạ dưới một nửa số quái thì thoát.

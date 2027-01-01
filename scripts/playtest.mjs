@@ -8118,7 +8118,7 @@ test('truy nã: thanh đầy, báo trước, toán truy sát ra, hạ thủ lĩn
   await page.waitForSelector('.wanted-bar[data-state="caught"]');
 });
 
-test('truy nã: boss tới thì toán săn rút lui, hạ ít quái thì thoát', async (page) => {
+test('truy nã: tinh anh cuối thì giữ, boss tới thì toán săn rút lui, hạ ít quái thì thoát', async (page) => {
   await page.evaluate(() => { window.location.hash = '#thu/truy-na'; });
   await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.run.currentStage === 'truy_sat');
   const result = await look(page, () => {
@@ -8126,7 +8126,12 @@ test('truy nã: boss tới thì toán săn rút lui, hạ ít quái thì thoát'
     window.drive(6);
     const hunters = () => engine.enemies.active.filter((enemy) => enemy.isHunter && enemy.isAlive).length;
     const before = { state: engine.wanted.state, hunters: hunters() };
-    // Phòng thử không ra đợt quái, nên báo lượt boss thẳng.
+    // Phòng thử không ra đợt quái, nên báo lượt boss thẳng. Ải này kết bằng tinh anh cuối nên toán săn ở lại.
+    engine.wanted.context.events.emit('boss:due', null);
+    window.drive(1);
+    const kept = engine.wanted.state;
+    // Giả làm ải có boss.
+    Object.defineProperty(engine.difficulty, 'finale', { get: () => undefined, configurable: true });
     engine.wanted.context.events.emit('boss:due', null);
     window.drive(1);
     const after = { state: engine.wanted.state, hunters: hunters(), leaders: engine.wanted.leaders.length };
@@ -8141,10 +8146,12 @@ test('truy nã: boss tới thì toán săn rút lui, hạ ít quái thì thoát'
       engine.wanted.update(0, { isRunning: true });
       return engine.wanted.state;
     };
-    return { before, after, eager: charge(90, 0.6), slow: charge(40, 0.75), escaped: charge(40, 0.82) };
+    delete engine.difficulty.finale;
+    return { kept, before, after, eager: charge(90, 0.6), slow: charge(40, 0.75), escaped: charge(40, 0.82) };
   });
   assert.equal(result.before.state, 'hunting');
   assert.ok(result.before.hunters >= 2, String(result.before.hunters));
+  assert.equal(result.kept, 'hunting');
   assert.deepEqual(result.after, { state: 'fled', hunters: 0, leaders: 0 });
   assert.deepEqual([result.eager, result.slow, result.escaped], ['warned', 'charging', null]);
 });
