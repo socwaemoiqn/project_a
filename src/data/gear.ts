@@ -51,7 +51,7 @@ export const GEAR_POINT: Readonly<Record<StatId, number>> = {
   damage: 0.00405, maxHp: 0.006, critDamage: 0.006, regen: 0.006,
   critChance: 0.0025, cooldown: 0.0025,
   dodge: 0.002, finalReduce: 0.002, finalAmp: 0.002,
-  moveSpeed: 0.0035, magnet: 0.00405, resist: 0.0045, recovery: 0.005, spirit: 0.0045, accuracy: 0.002,
+  moveSpeed: 0.0035, magnet: 0.00405, resist: 0.0045, recovery: 0.005, spirit: 0.0045, maxSpirit: 0.0045, accuracy: 0.002,
 };
 
 /** Điểm bốc của một dòng theo phẩm của dòng, tính cả hai đầu. */
@@ -67,7 +67,7 @@ export const GEAR_CAPS: Readonly<Record<StatId, number>> = {
   damage: 0.6, maxHp: 0.6, critDamage: 0.6, regen: 0.6,
   critChance: 0.25, cooldown: 0.25,
   dodge: 0.2, finalReduce: 0.2, finalAmp: 0.2,
-  moveSpeed: 0.35, magnet: 0.6, resist: 0.45, recovery: 0.5, spirit: 0.45, accuracy: 0.25,
+  moveSpeed: 0.35, magnet: 0.6, resist: 0.45, recovery: 0.5, spirit: 0.45, maxSpirit: 0.45, accuracy: 0.25,
 };
 
 /** Bậc cảnh giới của một món: 1 là Ngưng Khí, 2 là Trúc Cơ (rơi ở ải Chương 2). Nhân vào điểm mỗi dòng và giá bán. */

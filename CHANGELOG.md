@@ -4,6 +4,19 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.230.1 - 2027-01-02 12:05 - Icon vẽ cho thẻ và tu vi mới
+
+- [Giao diện] Icon vẽ cho Phá Địch, Hộ Thể Cương Khí, Ngũ Hành Cộng Minh, Lôi Dẫn, Kiếm Vực, Sát Tâm Quyết và Linh Hải Quyết.
+- [Sửa lỗi] Linh Hải Quyết giờ tăng linh lực tối đa đúng như mô tả, thay vì tăng tốc độ hồi.
+
+## 0.230.0 - 2027-01-02 11:30 - Cơ Duyên, dị tượng và tu vi mới
+
+- [Tính năng] Thẻ Cơ Duyên mới: Phá Địch, Hộ Thể Cương Khí, Ngũ Hành Cộng Minh, Lôi Dẫn và Kiếm Vực.
+- [Tính năng] Dị tượng mới: Mưa Sét (sét đánh cả bạn lẫn yêu ma) và Linh Triều (thêm XP, hồi chiêu nhanh hơn).
+- [Tính năng] Tu vi mới khi lên cấp: Sát Tâm Quyết (chí mạng) và Linh Hải Quyết (linh lực tối đa).
+- [Cân bằng] Tật Phong giờ còn gây 25 sát thương.
+- [Cân bằng] Bỏ thẻ Phản Chấn, Dư Chấn và Linh Bạo.
+
 ## 0.229.4 - 2027-01-02 11:05 - Cơ Duyên, dị tượng và sự kiện gặp thường hơn
 
 - [Cân bằng] Khả năng gặp thẻ Cơ Duyên ở mỗi mốc, dị tượng mỗi trận, sự kiện và nhiệm vụ giữa trận tăng từ 30% lên 35%.

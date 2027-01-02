@@ -9,7 +9,7 @@ import { FIVE_ELEMENT_COLORS, FIVE_ELEMENTS, FIVE_FIST_REACH } from '../../data/
 import { FREEZE_SPELL } from '../../data/freezeSpell';
 import { WHITE_HAIR } from '../../data/whiteHair';
 import { RAIN_SPELL } from '../../data/rainSpell';
-import { FROST_SWORD, qTitle, SKIN_Q } from '../../data/skinSkills';
+import { qTitle, SKIN_Q } from '../../data/skinSkills';
 import type { SpellId } from '../../data/spells';
 import type { StatId } from '../../data/stats';
 import { SWORD_STRIKE } from '../../data/swordStrike';
@@ -117,25 +117,21 @@ export class PlayerActions implements GameSystem {
    * @param aimX,aimZ hướng ngắm, chỉ chiêu có hướng mới đọc
    */
   slam(aimX: number, aimZ: number): void {
-    const { player, skinSkills, boons, audio, stats } = this.context;
+    const { player, skinSkills, audio, stats } = this.context;
     const kind = SKIN_Q[player.preset.id];
     if (kind === 'fist') {
       this.fist();
       return;
     }
-    const { color, damage, radius } = player.preset.weapon.slam;
+    const { damage } = player.preset.weapon.slam;
     const isFive = this.context.isFiveElements();
     const bonus = this.fistBonus;
     const base = damage * (1 + bonus);
     if (bonus / UNYIELDING_FIST.maxBonus >= 0.5) audio.play('fistFury');
     if (kind === 'banner') {
       const { x, y } = player.aimSpot;
-      boons.onSlam(radius, base, 6, color, x, y);
       skinSkills.castBanner(x, y, base * stats.damage, isFive);
     } else {
-      // Dư chấn nổ ở giữa hình quạt.
-      const { position } = player;
-      boons.onSlam(radius, base, 6, FROST_SWORD.color, position.x + (aimX * FROST_SWORD.range) / 2, position.z + (aimZ * FROST_SWORD.range) / 2);
       skinSkills.castSwords(aimX, aimZ, base * stats.damage, isFive);
     }
   }
@@ -153,7 +149,6 @@ export class PlayerActions implements GameSystem {
     if (isFive) FIVE_ELEMENTS.forEach((element, index) => vfx.shockwave(player.position.x, player.position.z, radius * (1 - index * 0.14), FIVE_ELEMENT_COLORS[element]));
     if (fury >= 0.5) audio.play('fistFury');
     shake(0.65 + 0.35 * fury);
-    this.context.boons.onSlam(radius, damage * (1 + bonus), 8 + 4 * fury, color);
     const hits = combat.strike({
       reach: radius, damage: damage * (1 + bonus) * stats.damage, knockback: 8 + 4 * fury, color, source: 'slam',
       elements: isFive ? FIVE_ELEMENTS : undefined,

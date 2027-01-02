@@ -191,6 +191,16 @@ export class EnemyBulletSystem implements GameSystem {
     }
   }
 
+  /** Đánh tan đạn đang bay lọt vào vòng tròn này (thẻ Kiếm Vực). */
+  dispelWithin(x: number, z: number, radius: number): void {
+    for (let i = this.bullets.active.length - 1; i >= 0; i--) {
+      const bullet = this.bullets.active[i];
+      if (bullet.isReflected || Math.hypot(bullet.position.x - x, bullet.position.z - z) > radius) continue;
+      this.context.vfx.sparkBurst(bullet.position.x, FLY_HEIGHT, bullet.position.z, 0, 4, 0xfff0b8);
+      this.bullets.release(bullet);
+    }
+  }
+
   /** Cất hết đạn đang bay. */
   reset(): void {
     this.bullets.releaseAll();

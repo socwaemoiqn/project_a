@@ -22,6 +22,7 @@ const PATHS: Readonly<Record<StatId, string>> = {
   accuracy: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm0 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
   finalReduce: 'M12 1l9 3v8c0 5-4 9-9 11-5-2-9-6-9-11V4zM7 10l5 6 5-6h-3V6h-4v4z',
   spirit: 'M12 2c5 6 8 10 8 13a8 8 0 01-16 0c0-3 3-7 8-13zm-1 8l-3 6h3v4l5-7h-3l1-3z',
+  maxSpirit: 'M12 2c5 6 8 10 8 13a8 8 0 01-16 0c0-3 3-7 8-13zm0 8l-5 5h3v4h4v-4h3z',
   regen: 'M10 2h4v7h7v4h-7v7h-4v-7H3V9h7zM17 15h2v3h3v2h-3v3h-2v-3h-3v-2h3z',
 };
 

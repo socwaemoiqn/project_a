@@ -5,8 +5,8 @@
 import type { StatId, StatModifier } from './stats';
 import type { SkillId } from './skills';
 
-/** Tu vi bị động: sát thương, tốc độ, máu tối đa, tầm hút Linh Khí, hồi chiêu và hồi máu. */
-export type PassiveId = 'damage' | 'moveSpeed' | 'maxHp' | 'magnet' | 'cooldown' | 'regen';
+/** Tu vi bị động: sát thương, tốc độ, máu tối đa, tầm hút Linh Khí, hồi chiêu, hồi máu, chí mạng và linh lực. */
+export type PassiveId = 'damage' | 'moveSpeed' | 'maxHp' | 'magnet' | 'cooldown' | 'regen' | 'critChance' | 'spirit';
 
 export interface PassiveDefinition {
   /** Chỉ số được tăng. */
@@ -26,6 +26,9 @@ export const PASSIVES: Readonly<Record<PassiveId, PassiveDefinition>> = {
   cooldown: { stat: 'cooldown', perLevel: -0.06, maxLevel: 5, weight: 5 },
   // Nhân với `HP_REGEN`: mỗi cấp cộng thêm đúng bằng mức hồi máu gốc.
   regen: { stat: 'regen', perLevel: 1, maxLevel: 5, weight: 5 },
+  // Gốc 0, nên cộng thẳng vào tỉ lệ chí mạng.
+  critChance: { stat: 'critChance', perLevel: 0.03, maxLevel: 5, weight: 5 },
+  spirit: { stat: 'maxSpirit', perLevel: 0.1, maxLevel: 5, weight: 4 },
 };
 
 export const PASSIVE_IDS = Object.keys(PASSIVES) as PassiveId[];

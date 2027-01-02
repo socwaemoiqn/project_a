@@ -1,7 +1,7 @@
 /**
  * @file Bộ điều khiển nhân vật: di chuyển, lướt né, đòn chém, chiêu, đỡ đòn, linh lực, dính độc và cửa nhận sát thương duy nhất (`receiveHit`).
  * Điều khiển `CharacterAnimator` và rig; nhận ý định từ `InputManager`, chỉ số từ `StatSheet`, và bị `CombatSystem` gọi khi trúng đòn.
- * `perks` giữ luật riêng mà thẻ Cơ Duyên đổi được (giá lướt, giảm sát thương lúc máu thấp, vùng hất văng khi đỡ, giá máu để tung chiêu chưa hồi).
+ * `perks` giữ luật riêng mà thẻ Cơ Duyên đổi được (giá lướt, giảm sát thương lúc máu thấp, sát thương thêm lên tinh anh và của phản ứng hệ, giá máu để tung chiêu chưa hồi).
  * `revive` cho sống lại khi Thiên Nghịch Châu quay ngược thời gian; thẻ Bất Diệt đứng dậy ngay tại chỗ qua `onLethal`.
  */
 import { NO_BODY_PERKS, type BodyPerks } from '../systems/BodyTree';
@@ -84,13 +84,15 @@ export interface PlayerPerks {
   /** Máu dưới phần này của máu tối đa thì nhận ít hơn `lowHpReduction` sát thương. 0 là không có. */
   lowHpBelow: number;
   lowHpReduction: number;
-  /** Nhân bề rộng vùng hất văng khi đỡ trúng đòn. */
-  parryScale: number;
+  /** Phần sát thương cộng thêm lên tinh anh và boss. */
+  eliteBane: number;
+  /** Phần sát thương cộng thêm của phản ứng giữa hai hệ. */
+  resonance: number;
   /** Phần máu tối đa phải trả để tung chiêu chưa hồi. 0 là không được. */
   bloodCost: number;
 }
 
-const BASE_PERKS: Readonly<PlayerPerks> = { dashCost: DASH.cost, lowHpBelow: 0, lowHpReduction: 0, parryScale: 1, bloodCost: 0 };
+const BASE_PERKS: Readonly<PlayerPerks> = { dashCost: DASH.cost, lowHpBelow: 0, lowHpReduction: 0, eliteBane: 0, resonance: 0, bloodCost: 0 };
 
 /** `PERFECT_BLOCK` là đỡ đúng lúc vừa dựng trận; animation vẫn là BLOCK_IMPACT. `CRUSHED` là trúng đòn có `crush` mà không đỡ hoàn hảo. */
 export type HitResult = 'HIT' | 'CRUSHED' | 'BLOCK_IMPACT' | 'PERFECT_BLOCK' | 'IGNORED';
@@ -107,6 +109,8 @@ export interface CharacterModifiers {
   readonly recovery: number;
   /** Tốc độ hồi linh lực. */
   readonly spirit: number;
+  /** Nhân vào linh lực tối đa. */
+  readonly maxSpirit: number;
   /** Tỉ lệ bỏ qua cả đòn, 0..1. */
   readonly dodge: number;
   /** Sát thương nhận vào chỉ còn 1 / (1 + chỉ số). */
@@ -188,6 +192,8 @@ export class CharacterController {
   readonly position: THREE.Vector3;
   /** Chế độ thử: cạn máu thì đầy lại chứ không chết. */
   isImmortal = false;
+  /** Đang có lớp cương khí chặn đòn kế tiếp (thẻ Hộ Thể Cương Khí). `BoonAttacks` tụ và vẽ. */
+  aegis = false;
 
   private config: CharacterPreset;
   private hp: number;
@@ -237,6 +243,8 @@ export class CharacterController {
   private readonly attackAim = new THREE.Vector2(1, 0);
   /** Linh lực tối đa: gốc `GUARD.max`, tu luyện cộng thêm. */
   private spiritCap: number = GUARD.max;
+  /** Linh lực tối đa chưa nhân chỉ số `maxSpirit`: của cảnh giới và đan dược. */
+  private spiritBase: number = GUARD.max;
   private spirit: number = GUARD.max;
   private isBroken = false;
   /** Số giây kể từ lúc dựng trận. Infinity khi lần dựng này không được tính đỡ hoàn hảo. */
@@ -431,10 +439,19 @@ export class CharacterController {
   get maxSpirit(): number {
     return this.spiritCap;
   }
-  /** Đổi linh lực tối đa, giữ nguyên phần trăm đang còn. Giá lướt và đỡ là điểm cố định; hồi và ngưỡng dựng lại trận tính theo phần trăm. */
+  get baseMaxSpirit(): number {
+    return this.spiritBase;
+  }
+  /** Đổi mức gốc của linh lực tối đa, giữ nguyên phần trăm đang còn. Giá lướt và đỡ là điểm cố định; hồi và ngưỡng dựng lại trận tính theo phần trăm. */
   setMaxSpirit(value: number): void {
-    this.spirit *= value / this.spiritCap;
-    this.spiritCap = value;
+    this.spiritBase = value;
+    this.applySpiritCap();
+  }
+
+  private applySpiritCap(): void {
+    const cap = this.spiritBase * this.modifiers.maxSpirit;
+    this.spirit *= cap / this.spiritCap;
+    this.spiritCap = cap;
   }
   /** Trận đã vỡ và chưa dựng lại được. */
   get isGuardBroken(): boolean {
@@ -467,6 +484,7 @@ export class CharacterController {
 
   /** Gọi sau khi đổi một nguồn chỉ số. HP tối đa tăng bao nhiêu thì hồi bấy nhiêu. */
   refreshModifiers(): void {
+    this.applySpiritCap();
     const gained = this.maxHp - this.lastMaxHp;
     this.lastMaxHp = this.maxHp;
     this.setHp(Math.min(this.maxHp, this.hp + Math.max(0, gained)));
@@ -561,6 +579,7 @@ export class CharacterController {
 
   resetPerks(): void {
     Object.assign(this.perks, BASE_PERKS);
+    this.aegis = false;
   }
 
   /**
@@ -587,6 +606,12 @@ export class CharacterController {
   receiveHit(hit: IncomingHit): HitResult {
     if (this.isDead || this.rewindGuard > 0) return 'IGNORED';
     if (hit.isLingering) return this.drainHp(hit.damage);
+    // Cương khí chặn trọn một đòn đáng lẽ trúng. Đang đỡ thì để thế đỡ lo, không phí lớp khiên.
+    if (this.aegis && this.animator.state !== 'BLOCK' && (hit.crush || (this.invulnerable <= 0 && !this.isBlinking))) {
+      this.aegis = false;
+      this.invulnerable = this.config.iFrames;
+      return 'IGNORED';
+    }
     if (hit.crush) {
       if (this.animator.state !== 'BLOCK' || this.blockAge > GUARD.perfectWindow) return this.crush(hit, hit.crush);
     } else if (this.invulnerable > 0 || this.isBlinking) {
