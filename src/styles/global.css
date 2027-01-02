@@ -11913,6 +11913,8 @@ body:has(.wanted-bar) .encounter { top: 110px; }
 .coop-code { padding: 4px 22px 4px calc(22px + 0.3em); font-size: 38px; letter-spacing: 0.3em; color: var(--accent); background: var(--pill); border: 1px solid var(--gilt); border-radius: 10px; user-select: text; -webkit-user-select: text; }
 .coop-status { color: var(--jade); }
 .coop-badge { position: fixed; z-index: 25; top: 118px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 5px 16px; white-space: nowrap; color: #f6efda; background: var(--pill); border: 1px solid var(--gilt); border-radius: 999px; pointer-events: none; zoom: var(--hud-scale); }
+/* Lúc chọn thẻ hoặc mở rương thì nhãn nằm trên mép màn, trên các bảng đó. */
+.coop-badge[data-choosing] { z-index: 120; top: 8px; }
 .coop-badge[data-ended] { color: #ffd9d0; border-color: #ff5a48; }
 .coop-badge button { padding: 3px 12px; font: inherit; color: var(--accent); background: transparent; border: 1px solid var(--gilt); border-radius: 999px; pointer-events: auto; cursor: var(--cursor-pointer); }
 

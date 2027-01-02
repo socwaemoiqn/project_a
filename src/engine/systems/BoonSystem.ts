@@ -7,6 +7,7 @@
 import { BOON_BANS, BOON_IDS, BOON_POINTS, BOON_PRESSURE, BOONS, boonPointsOf, CO_DUYEN, type BoonEffect, type BoonId, type BoonTier } from '../../data/boons';
 import type { ActiveModifier } from '../../data/stats';
 import { boonModifiers } from './boonModifiers';
+import { gameRandom } from '../core/gameRandom';
 import type { CharacterController } from '../character/CharacterController';
 import type { BoonAttacks } from './BoonAttacks';
 import type { DifficultySystem } from './DifficultySystem';
@@ -15,7 +16,7 @@ import type { StatSheet } from './StatSheet';
 
 export interface BoonContext {
   player: CharacterController;
-  difficulty: DifficultySystem;
+  difficulty: Pick<DifficultySystem, 'progress' | 'isBossTime' | 'setBoonPoints'>;
   stats: StatSheet;
   attacks: BoonAttacks;
   /** Gọi thêm một tinh anh có rương khi đủ điểm. */
@@ -88,13 +89,18 @@ export class BoonSystem implements GameSystem {
     return this.forced;
   }
   /** Xét mốc kế tiếp nếu đã tới giờ, và trả về true khi đang có một lần gặp chờ mở bảng. */
-  checkDue(): boolean {
+  checkDue(draw: () => number = gameRandom): boolean {
     if (!this.isEnabled || this.listLeft().length === 0) return false;
     const at = CO_DUYEN.at[this.passed];
     if (!this.isWaiting && at !== undefined && this.context.difficulty.progress >= at) {
       this.passed++;
-      this.isWaiting = Math.random() < this.chance;
+      this.isWaiting = draw() < this.chance;
     }
+    return this.isWaiting;
+  }
+
+  /** Đã gặp cơ duyên mà bảng chưa mở. */
+  get isPending(): boolean {
     return this.isWaiting;
   }
 
@@ -312,7 +318,7 @@ export class BoonSystem implements GameSystem {
   private rollTier(): BoonTier {
     const chance = CO_DUYEN.tierChance[this.turn - 1];
     if (!chance) return 'common';
-    const roll = Math.random();
+    const roll = gameRandom();
     if (roll < chance.immortal) return this.hasSeenImmortal ? 'rare' : 'immortal';
     return roll < chance.immortal + chance.rare ? 'rare' : 'common';
   }
@@ -329,7 +335,7 @@ export class BoonSystem implements GameSystem {
     const picked: BoonId[] = [];
     for (const pool of groups) {
       while (picked.length < CO_DUYEN.offer && pool.length > 0) {
-        picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+        picked.push(pool.splice(Math.floor(gameRandom() * pool.length), 1)[0]);
       }
     }
     return picked;

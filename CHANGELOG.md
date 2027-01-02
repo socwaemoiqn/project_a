@@ -4,6 +4,15 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.248.0 - 2027-01-02 23:53 - Chơi 2 người: đủ tính năng như chơi một mình
+
+- [Tính năng] Trận chơi chung có vật phẩm rơi (ai chạm trước thì được) và rương tinh anh (một người mở, cả hai cùng có thưởng).
+- [Tính năng] Sự kiện và nhiệm vụ giữa trận là của chung: ai làm cũng tính.
+- [Tính năng] Mỗi người tự chọn thẻ Cơ Duyên. Quái mạnh thêm theo trung bình điểm thẻ của hai người.
+- [Tính năng] Thẻ Nghịch Thiên xuất hiện trong trận chung, Thiên Phạt chỉ nhắm người đã lấy thẻ.
+- [Tính năng] Chiêu đã tiến hóa dùng được trong trận chung, theo ô lưu của từng người.
+- [Giao diện] Nhãn đếm giờ chọn thẻ dời lên mép trên, không đè lên bảng thẻ và bảng rương.
+
 ## 0.247.1 - 2027-01-02 22:48 - Chơi 2 người: hết lệch vì đồ vỡ
 
 - [Sửa lỗi] Chơi chung không còn bị dừng trận vì đồ vỡ trên sân rơi Linh Khí khác nhau giữa hai máy. Trong trận chung, đồ trên sân chỉ để ngắm.

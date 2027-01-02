@@ -23,6 +23,8 @@ import type { FrameContext, GameSystem } from './GameSystem';
 import { SWORD, SWORD_COLORS } from './skills/SkillSprites';
 
 export interface BoonAttackContext {
+  /** May rủi khi quái chết. Chơi chung mỗi người một dãy riêng, vì thứ tự nghe sự kiện ở hai máy khác nhau. */
+  random(): number;
   player: CharacterController;
   arena: { readonly halfSize: number };
   combat: CombatSystem;
@@ -186,7 +188,7 @@ export class BoonAttacks implements GameSystem {
       // Quái chết vì thẻ không tính cho Hấp Tinh.
       if (this.healCard && !this.isCardKill) this.kills = Math.min(this.healCard.kills, this.kills + 1);
       const card = this.soulCard;
-      if (!card || isBoss || this.isCardKill || Math.random() >= card.chance) return;
+      if (!card || isBoss || this.isCardKill || this.context.random() >= card.chance) return;
       let alive = 0;
       let free: Soul | null = null;
       for (const soul of this.souls) {
@@ -414,7 +416,7 @@ export class BoonAttacks implements GameSystem {
     const card = this.chainCard;
     if (!card || isBoss || (this.isCardKill && this.chainDepth === 0)) return;
     const depth = this.chainDepth + 1;
-    if (depth > card.depth || Math.random() >= card.chance) return;
+    if (depth > card.depth || this.context.random() >= card.chance) return;
     const bomb = this.bombs.find((slot) => slot.depth === 0);
     if (!bomb) return;
     bomb.x = x;

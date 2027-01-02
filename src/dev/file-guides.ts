@@ -712,7 +712,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/coop.ts', 'src/engine/sandbox/SandboxEngine.ts'],
   },
   'src/engine/sandbox/CoopCards.ts': {
-    summary: 'Lên cấp, chọn thẻ và kỹ năng thường của trận chơi chung, mỗi người một bộ.',
+    summary: 'Lên cấp, chọn thẻ, mở rương, Cơ Duyên và kỹ năng thường của trận chơi chung, mỗi người một bộ.',
     tweaks: ['Số giây chọn thẻ ở COOP.chooseSeconds.'],
     related: ['src/engine/sandbox/CoopFlow.ts', 'src/engine/systems/UpgradeSystem.ts'],
   },

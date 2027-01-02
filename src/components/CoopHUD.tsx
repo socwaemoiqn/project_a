@@ -22,7 +22,7 @@ export function CoopHUD({ bus, strings }: { bus: EventBus; strings: Strings }) {
     : coop.down === 'partner' ? text.downPartner
     : text.playing;
   return (
-    <div className="coop-badge" data-ended={isEnded || undefined} role="status">
+    <div className="coop-badge" data-ended={isEnded || undefined} data-choosing={coop.chooseSeconds > 0 || undefined} role="status">
       <span>{label}</span>
       {!isEnded && coop.partnerHp !== null && (
         <span className="coop-hp" role="meter" aria-label={text.partnerHp} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(coop.partnerHp * 100)}>

@@ -4,6 +4,7 @@
  * Đòn chí mạng hỏi `UpgradeSystem.useRevive` (thẻ Bất Diệt); chiêu Q, E, R báo cho `BoonAttacks` (Vạn Kiếm Giáng Thế).
  * Tay cầm được đọc mỗi frame bằng `GamepadInput`, kể cả lúc game đang dừng.
  */
+import { gameRandom } from '../core/gameRandom';
 import * as THREE from 'three';
 import type { AfflictionKind, ElementWord } from '../../data/afflictions';
 import { ARENAS, type ArenaDefinition } from '../../data/arenas';
@@ -178,6 +179,8 @@ export class SandboxEngine {
   private readonly partnerArrow = new GoalArrow();
   /** Bạn chơi, tạo ở trận chung đầu tiên rồi dùng lại. */
   private partner: CoopPartner | null = null;
+  /** Điểm thẻ Cơ Duyên của người ở máy này và của bạn chơi. Chơi chung thì quái mạnh theo trung bình hai người. */
+  private readonly boonPoints: [number, number] = [0, 0];
   private coopFrame!: FrameContext;
   private readonly gamepad: GamepadInput;
   readonly assets = new AssetRegistry();
@@ -660,6 +663,7 @@ export class SandboxEngine {
     });
     this.boonAttacks = new BoonAttacks({
       player, arena, combat: this.combat, vfx, stats, events, playSound: (name) => audio.play(name), shake,
+      random: () => (this.run.isCoop ? this.coopCards.randomFor(player) : gameRandom()),
       level: () => this.upgrades.level,
       clearBullets: (x, z, radius) => this.bullets.dispelWithin(x, z, radius),
       conduct: (x, z, radius) => this.hazards.conduct(x, z, radius),
@@ -698,7 +702,7 @@ export class SandboxEngine {
       // Compile ngay lúc còn đánh quái, để trận không khựng khi rồng ra.
       onLoaded: () => this.graphics.compile(this.scene, camera),
     });
-    this.boons = new BoonSystem({ player, difficulty, stats: this.statSheet, attacks: this.boonAttacks, summonChampion: () => this.champions.summonExtra() });
+    this.boons = new BoonSystem({ player, difficulty: this.difficultyFor(0), stats: this.statSheet, attacks: this.boonAttacks, summonChampion: () => this.champions.summonExtra() });
     this.pearl = new PearlSystem({ player, enemies, bullets: this.bullets, pools: this.venomPools, vfx });
     this.encounters = new EncounterSystem({
       party,
@@ -853,12 +857,32 @@ export class SandboxEngine {
       canApply: () => this.run.phase === 'MENU' && !this.loading.isWaiting && !this.story.isFilmPlaying,
       onApplied: () => this.run.reopenSlot(),
     });
+    const createBoons = (who: CharacterController): { boons: BoonSystem; attacks: BoonAttacks; clones: CloneArts } => {
+      const attacks = new BoonAttacks({
+        player: who, arena, combat: this.combat, vfx, stats: this.partnerStats.values, events, playSound: (name) => audio.play(name), shake: () => {},
+        random: () => this.coopCards.randomFor(who),
+        level: () => this.partnerUpgrades.level,
+        clearBullets: (x, z, radius) => this.bullets.dispelWithin(x, z, radius),
+        conduct: (x, z, radius) => this.hazards.conduct(x, z, radius),
+      });
+      const clones = new CloneArts({
+        player: who, arena, vfx, stats: this.partnerStats.values, events,
+        attacks,
+        combat: this.combat,
+        environment: this.environment,
+        conduct: (x, z, radius) => this.hazards.conduct(x, z, radius),
+        isFiveElements: () => false,
+        tierOf: (id) => this.coop.partnerTier(id),
+      });
+      const boons = new BoonSystem({ player: who, difficulty: this.difficultyFor(1), stats: this.partnerStats, attacks, summonChampion: () => this.champions.summonExtra() });
+      return { boons, attacks, clones };
+    };
     const createPartner = (preset: PresetId): CoopPartner => this.partner ??= createCoopPartner({
       bus, events, audio, camera, enemies,
       assets: this.assets, world: this.arena, arena: this.arena, vfx: this.vfx, numbers: this.numbers, combat: this.combat, horde: this.horde,
       sky: this.sky, environment: this.environment, conduct: (x, z, radius) => this.hazards.conduct(x, z, radius),
       modifiers: this.partnerStats.values, stats: this.partnerStats, upgrades: this.partnerUpgrades,
-      tierOf: (id) => this.coop.partnerTier(id), countHit: () => this.encounters.countHit(), createTribulation,
+      tierOf: (id) => this.coop.partnerTier(id), countHit: () => this.encounters.countHit(), createTribulation, createBoons,
     }, preset);
     this.coopRevive = new CoopRevive(this.vfx);
     this.scene.add(this.partnerArrow.mesh);
@@ -873,6 +897,8 @@ export class SandboxEngine {
         this.audio.setMusicDucked(isOpen);
       },
       arts: [this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.spells, this.tribulation],
+      boons: this.boons,
+      gifts: [this.boons, this.boonAttacks, this.cloneArts],
       partner: () => this.partner!,
       changed: () => this.run.emitProgress(),
     });
@@ -1414,6 +1440,26 @@ export class SandboxEngine {
   }
 
   /** Một nhịp của trận chung, giống hệt nhau ở hai máy. Quái và boss đã đủ đòn; người chơi mới có chém, đỡ và lướt. */
+  /** Điểm thẻ của một người vào độ khó. Chơi một mình thì đi thẳng; chơi chung thì `stepCoop` lấy trung bình. */
+  private syncBoonPoints(): void {
+    const [mine, theirs] = this.boonPoints;
+    this.difficulty.setBoonPoints(this.coop?.ally ? (mine + theirs) / 2 : mine);
+  }
+
+  private difficultyFor(slot: 0 | 1): ConstructorParameters<typeof BoonSystem>[0]['difficulty'] {
+    const { boonPoints } = this;
+    const difficulty = (): DifficultySystem => this.difficulty;
+    return {
+      get progress() { return difficulty().progress; },
+      get isBossTime() { return difficulty().isBossTime; },
+      setBoonPoints: (points) => {
+        boonPoints[slot] = points;
+        // Đổi thẻ lúc trận đang đứng cũng phải ra cùng một số ở hai máy ngay.
+        this.syncBoonPoints();
+      },
+    };
+  }
+
   private stepCoop(dt: number, party: readonly CharacterController[]): void {
     const { camera } = this.view;
     // Chỗ nào quên chọn mục tiêu thì cả hai máy cùng lấy người đầu danh sách.
@@ -1435,6 +1481,7 @@ export class SandboxEngine {
     // Một người tạnh mưa không được xoá luôn cơn mưa của người kia.
     if (this.rain.isRaining || this.partner?.rain.isRaining) this.horde.set(RAIN_SPELL.enemyPace, RAIN_SPELL.damageTaken);
     this.coopRevive.update(dt, party);
+    this.syncBoonPoints();
     cards.open();
     this.party.focus = this.player;
     for (const member of party) {

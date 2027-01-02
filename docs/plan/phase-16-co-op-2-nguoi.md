@@ -37,7 +37,7 @@ Người dùng đồng ý ngày 2027-01-02. Thay cho bản chốt ngày 2026-12-
 - Kinh nghiệm chung. Lên cấp thì mỗi người chọn thẻ riêng trong 15 giây, **trận tạm dừng trong lúc chọn**.
 - Gục thì đồng đội đứng cạnh 3 giây để cứu. Cả hai cùng gục là thua.
 - Quái và boss thêm khoảng 60% máu, sát thương giữ nguyên.
-- Đồ rơi mỗi người một phần riêng.
+- Đồ rơi trong trận nằm chung trên sân, phần thưởng sau trận mỗi người một phần riêng.
 - Chỉ áp dụng cho các ải trong chương (cả boss). Không có Luyện tập, xếp hạng, Tâm ma hay cốt truyện.
 - Hết 20 GB chuyển tiếp của tháng thì không khoá chơi chung: hai máy nối thẳng được vẫn chơi, còn lại thấy "Hết lượt chơi xa tháng này".
 
@@ -156,9 +156,17 @@ Người dùng chọn cách B: hai máy cùng tính một trận theo nhịp c�
 - Quái và boss thêm 60% máu. Không tính kỷ lục. Mỗi người nhận Linh Thạch, trang bị, nguyên liệu, sao và mốc của mình; sao và mở ải chỉ ghi khi người đó đã mở được ải.
 - Một người tạm dừng thì người kia chờ. Bạn chơi rời thì người còn lại chơi tiếp một mình.
 
+## Thêm ở 0.248.0
+
+- Vật phẩm rơi nằm chung, ai chạm trước thì được. Rương: một người mở thì cả hai có thưởng, trận dừng như lúc chọn thẻ.
+- Sự kiện chung, thưởng cả hai. Tế đàn chỉ đổi chỉ số người đứng trong vòng.
+- Mỗi người tự chọn Cơ Duyên, quái mạnh theo trung bình điểm. Thẻ đếm số quái bị hạ thì tính quái cả đội hạ.
+- Thiên Phạt chỉ nhắm người đã lấy Thẻ Nghịch Thiên.
+- Tiến hóa chiêu theo ô lưu từng người, gửi trong gói `hello`.
+
 ## Chưa có trong trận chung
 
-- Vật phẩm rơi, rương tinh anh, sự kiện giữa trận, Cơ Duyên, Thiên Phạt, Cực Cảnh, thể tu, linh dược dùng trong trận, Ngũ Hành Đại Trận, tiến hóa chiêu.
+- Cực Cảnh, thể tu, linh dược dùng trong trận, Ngũ Hành Đại Trận, viên châu của Tư Đồ Nam.
 - Đồ trên sân không vỡ và không nổ.
 - Cảnh boss xuất hiện bị bỏ qua.
 - Bảng tổng kết chưa tách sát thương từng người.

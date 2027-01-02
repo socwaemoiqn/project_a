@@ -14,6 +14,9 @@ import type { EventBus } from '../core/EventBus';
 import type { RunEvents } from '../core/RunEvents';
 import { SwitchIntent, TickIntent } from '../core/TickIntent';
 import { BaguaSystem } from '../systems/BaguaSystem';
+import type { BoonAttacks } from '../systems/BoonAttacks';
+import type { BoonSystem } from '../systems/BoonSystem';
+import type { CloneArts } from '../systems/CloneArts';
 import type { CombatSystem } from '../systems/CombatSystem';
 import { DragonSystem } from '../systems/DragonSystem';
 import { FreezeSystem } from '../systems/FreezeSystem';
@@ -58,6 +61,8 @@ export interface CoopPartnerContext {
   countHit(): void;
   /** Thiên Phạt của riêng người này, theo số Thẻ Nghịch Thiên họ đã lấy. */
   createTribulation(player: CharacterController): TribulationSystem;
+  /** Cơ Duyên của riêng người này: thẻ, phần đánh của thẻ và chiêu của phân thân. */
+  createBoons(player: CharacterController): { boons: BoonSystem; attacks: BoonAttacks; clones: CloneArts };
 }
 
 export interface CoopPartner {
@@ -69,6 +74,9 @@ export interface CoopPartner {
   readonly arts: readonly GameSystem[];
   readonly rain: RainSystem;
   readonly tribulation: TribulationSystem;
+  readonly boons: BoonSystem;
+  /** Phần đánh của thẻ Cơ Duyên, chỉ chạy khi người này còn đứng. */
+  readonly gifts: readonly GameSystem[];
   readonly actions: PlayerActions;
   readonly objects: readonly THREE.Object3D[];
   dispose(): void;
@@ -80,16 +88,42 @@ export function createCoopPartner(context: CoopPartnerContext, preset: PresetId)
   const { bus, events, audio, assets, world, arena, vfx, numbers, camera, combat, enemies, horde, sky, modifiers, stats, upgrades } = context;
   const intent = new SwitchIntent(new TickIntent());
   let actions!: PlayerActions;
+  let cards!: ReturnType<CoopPartnerContext['createBoons']>;
   const player = new CharacterController(assets, preset, intent, world, {
     onAttack: (step, aimX, aimZ) => actions.attack(step, aimX, aimZ),
-    onSlam: (aimX, aimZ) => actions.slam(aimX, aimZ),
-    onSwordStrike: (aimX, aimZ) => actions.swordStrike(aimX, aimZ),
-    onDragonPalm: (aimX, aimZ) => actions.dragonPalm(aimX, aimZ),
-    onBaguaStart: () => actions.baguaStart(),
+    onSlam: (aimX, aimZ) => {
+      cards.attacks.onSkillCast();
+      actions.slam(aimX, aimZ);
+      cards.clones.slam(aimX, aimZ);
+    },
+    onSwordStrike: (aimX, aimZ) => {
+      cards.attacks.onSkillCast();
+      actions.swordStrike(aimX, aimZ);
+      cards.clones.swordStrike(aimX, aimZ);
+    },
+    onDragonPalm: (aimX, aimZ) => {
+      cards.attacks.onSkillCast();
+      actions.dragonPalm(aimX, aimZ);
+      cards.clones.dragonPalm(aimX, aimZ);
+    },
+    onBaguaStart: () => {
+      cards.attacks.onSkillCast();
+      actions.baguaStart();
+    },
     onBaguaBlast: () => actions.baguaBlast(),
-    onFreeze: () => actions.freezeSpell(),
-    onRain: () => actions.rain(),
-    onSpell: (id, aimX, aimZ) => actions.castSpell(id, aimX, aimZ),
+    onFreeze: () => {
+      cards.attacks.onSkillCast();
+      actions.freezeSpell();
+    },
+    onRain: () => {
+      cards.attacks.onSkillCast();
+      actions.rain();
+    },
+    onSpell: (id, aimX, aimZ) => {
+      cards.attacks.onSkillCast();
+      actions.castSpell(id, aimX, aimZ);
+      cards.clones.castSpell(id, aimX, aimZ);
+    },
     onCast: (kind) => {
       // Bát Hoang Lục Hợp chỉ hiện tên khi bắt đầu dịch chuyển.
       if (kind !== 'bagua') actions.announce(isManualSpell(kind) && context.tierOf(kind) > 0 ? EVOLVED_TITLES[kind] : kind);
@@ -120,17 +154,19 @@ export function createCoopPartner(context: CoopPartnerContext, preset: PresetId)
   const freezeSpell = new FreezeSystem({ player, arena, enemies, vfx, combat, onBurst: () => audio.play('freezeBurst') });
   const rain = new RainSystem({ player, horde, sky, stats, onChange: () => player.refreshModifiers() });
   const spells = new SpellSystem({ player, arena, vfx, combat, events, sky, tierOf: (id) => context.tierOf(id), onPulse: ({ sound }) => audio.play(sound) });
+  cards = context.createBoons(player);
   actions = new PlayerActions({
     bus, audio, player, camera, vfx, numbers, combat, stats: stats.values, sword, dragon, bagua, freezeSpell, rain, spells, skinSkills,
-    boons: { onAttack: NOTHING, onPerfectBlock: NOTHING }, isFiveElements: () => false, shake: NOTHING, freeze: NOTHING,
+    boons: cards.attacks, isFiveElements: () => false, shake: NOTHING, freeze: NOTHING,
   });
   const tribulation = context.createTribulation(player);
   const arts: readonly GameSystem[] = [skinSkills, sword, dragon, bagua, freezeSpell, rain, spells, tribulation];
-  const objects = [skills.object, skinSkills.object, sword.aimLane.mesh, dragon.aimLane.mesh, sword.group, dragon.group, bagua.group, freezeSpell.group, rain.group, spells.group];
+  const objects = [skills.object, skinSkills.object, sword.aimLane.mesh, dragon.aimLane.mesh, sword.group, dragon.group, bagua.group, freezeSpell.group, rain.group, spells.group, cards.attacks.group, cards.clones.group];
+  const gifts: readonly GameSystem[] = [cards.boons, cards.attacks, cards.clones];
   return {
-    player, intent, skills, arts, rain, tribulation, actions, objects,
+    player, intent, skills, arts, rain, tribulation, boons: cards.boons, gifts, actions, objects,
     dispose: () => {
-      for (const art of arts) art.dispose?.();
+      for (const system of [...arts, ...gifts]) system.dispose?.();
       player.dispose();
     },
   };

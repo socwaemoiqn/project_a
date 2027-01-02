@@ -140,7 +140,9 @@ export class CoopFlow {
     if (!this.match || !this.context.cards.isChoosing) return;
     this.picked = { turn: this.context.cards.currentTurn, index };
     // Đóng bảng ngay cho khỏi bấm hai lần; đổi thẻ thì bảng ở lại chờ bộ mới.
-    if (index >= 0 || index === SKIP_PICK) this.context.bus.emit('levelup:change', null);
+    const { panel } = this.context.cards;
+    if (panel === 'boon' && index >= 0) this.context.bus.emit('boon:change', null);
+    else if (panel === 'card' && (index >= 0 || index === SKIP_PICK)) this.context.bus.emit('levelup:change', null);
   }
 
   /** Chạy các nhịp tới hạn. Trận đã kết thúc hoặc mất bạn chơi thì đứng yên. */
