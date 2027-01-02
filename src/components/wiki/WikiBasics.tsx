@@ -4,9 +4,11 @@
  */
 import { BOON_IDS, BOONS, CO_DUYEN } from '../../data/boons';
 import { CHEST_TIERS } from '../../data/chests';
+import { ENCOUNTER_IDS, ENCOUNTER_PLAN, ENCOUNTERS } from '../../data/encounters';
 import { ITEM_IDS } from '../../data/items';
 import type { Strings } from '../../data/locale';
 import { PACT_IDS, PACT_LIMIT } from '../../data/upgrades';
+import { fill } from '../EncounterBanner';
 import { KeyBoard, KeyList } from '../KeyGuide';
 import { pactLines } from '../UpgradeCardBody';
 import { CardRow, Reveal, Section } from './WikiParts';
@@ -49,6 +51,15 @@ export function WikiBattle({ strings }: { strings: Strings }) {
       <div className="wiki-loop"><CardRow cards={wiki.loop} numbered /></div>
       <h3>{wiki.survivalTitle}</h3>
       <div className="wiki-survival"><CardRow cards={wiki.survival} /></div>
+      <h3>{strings.extreme}</h3>
+      <Reveal><p>{strings.extremeHint}</p></Reveal>
+      <h3>{wiki.eventsTitle}</h3>
+      <Reveal>
+        <p>{wiki.eventsNote.replace('{events}', String(ENCOUNTER_PLAN.events)).replace('{missions}', String(ENCOUNTER_PLAN.missions)).replace('{chance}', percent(ENCOUNTER_PLAN.chance))}</p>
+        <ul className="wiki-list">
+          {ENCOUNTER_IDS.map((id) => <li key={id}><b>{strings.encounters[id].name}:</b> {fill(strings.encounters[id].rule, ENCOUNTERS[id])}</li>)}
+        </ul>
+      </Reveal>
       <h3>{wiki.cardsTitle}</h3>
       <CardRow cards={wiki.cards} />
       <div className="wiki-two">

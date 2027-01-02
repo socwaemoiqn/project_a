@@ -4,7 +4,7 @@
  * Dùng bởi các component trong src/components/wiki/.
  */
 
-export type WikiSectionId = 'start' | 'controls' | 'battle' | 'skills' | 'elements' | 'foes' | 'growth' | 'tips';
+export type WikiSectionId = 'start' | 'controls' | 'battle' | 'skills' | 'elements' | 'foes' | 'growth' | 'village' | 'tips';
 
 export interface WikiStrings {
   /** Tên trang, cũng là nhãn nút ở menu. */
@@ -87,6 +87,27 @@ export interface WikiStrings {
   faqTitle: string;
   faq: readonly { question: string; answer: string }[];
   tipsTitle: string;
+  eventsTitle: string;
+  /** `{chance}` là khả năng của mỗi suất, `{events}` và `{missions}` là số suất. */
+  eventsNote: string;
+  evolved: string;
+  /** Chữ của mục Ải và yêu ma. */
+  foes: {
+    tierLabel: string;
+    statNote: string;
+    /** `{normal}`, `{hard}`, `{perilous}` là phần thưởng còn lại. */
+    suppression: string;
+    /** Hệ số của bậc đang chọn: `{hp}`, `{damage}`, `{speed}`, `{stones}`, `{xp}`, `{champions}`. */
+    tierRules: string;
+    length: string; advised: string; traits: string; noTraits: string; stones: string; champions: string; drops: string; firstClear: string; wanted: string;
+    dropGear: string; dropMaterial: string; dropEarlyRecipe: string; dropHerb: string; dropManual: string; dropYao: string; bodyPoints: string;
+    hp: string; contact: string; strike: string; strong: string; weakened: string; immune: string;
+    /** `{seconds}` số giây phải trụ, `{floor}` mức máu thấp nhất của boss. */
+    survive: string;
+    finale: string;
+  };
+  /** Chữ của mục Thôn và chế tạo, số điền vào chỗ `{…}`. */
+  village: { gear: string; enhance: string; alchemy: string; stones: string; manuals: string; body: string; market: string; bounty: string; account: string };
 }
 
 export const WIKI_VI: WikiStrings = {
@@ -103,10 +124,11 @@ export const WIKI_VI: WikiStrings = {
     elements: { name: 'Ngũ hành', lead: 'Đánh đúng hệ khắc thì đau hơn và để lại hiệu ứng.' },
     foes: { name: 'Ải và yêu ma', lead: 'Biết trước kẻ địch đánh thế nào và sợ gì.' },
     growth: { name: 'Tu luyện', lead: 'Linh Thạch kiếm trong trận, đổi thành sức mạnh giữ mãi.' },
+    village: { name: 'Thôn và chế tạo', lead: 'Trang bị, luyện đan, tiến hóa chiêu và những việc làm giữa hai trận.' },
     tips: { name: 'Bí quyết', lead: 'Những điều người chơi mới hay ước được biết sớm.' },
   },
   steps: [
-    { title: 'Xem phim mở đầu, về thôn', text: 'Bấm Bắt đầu ở menu. Trong thôn, đi tới gặp cha để nghe chuyện. Mũi tên trên sàn chỉ đường.' },
+    { title: 'Xem phim mở đầu, về thôn', text: 'Đăng ký hoặc đăng nhập ở nút Tài khoản, rồi bấm Bắt đầu. Trong thôn, đi tới gặp cha để nghe chuyện. Mũi tên trên sàn chỉ đường.' },
     { title: 'Ra cổng thôn', text: 'Cổng ở phía bắc dẫn vào Rừng gần thôn, ải đầu tiên.' },
     { title: 'Di chuyển và để kỹ năng tự đánh', text: 'Lên cấp lần đầu hãy chọn một kỹ năng thường. Nó tự đánh, việc của bạn là chạy, né và nhặt Linh Khí.' },
     { title: 'Tung chiêu đúng lúc', text: 'Q dùng được ngay. E và R tự mở khi đạt đủ cấp trong trận.' },
@@ -149,7 +171,7 @@ export const WIKI_VI: WikiStrings = {
   skillTab: 'Kỹ năng thường',
   passiveTab: 'Tu vi',
   specialIntro: 'Q luôn có sẵn. E và R là hai chiêu bạn chọn mang theo ở bảng Chọn Ải.',
-  skillIntro: 'Tự đánh, không cần bấm. Lúc đầu có {base} ô: chọn trước {base} kỹ năng cho mỗi ải (phải chọn đủ {base} mới vào được) và học được tối đa bấy nhiêu trong trận. Hạ Thạch Ma Vương mở ô thứ 5, hạ Thanh Mộc Giao Long mở ô thứ 6.',
+  skillIntro: 'Tự đánh, không cần bấm. Lúc đầu có {base} ô: chọn trước {base} kỹ năng cho mỗi ải (phải chọn đủ {base} mới vào được) và học được tối đa bấy nhiêu trong trận. Đổi bộ kỹ năng ở bảng Chọn Ải hoặc phím G ở thôn. Hạ Thạch Ma Vương mở ô thứ 5, hạ Thanh Mộc Giao Long mở ô thứ 6.',
   passiveIntro: 'Chỉ số cộng thêm trong trận. Một số tu vi còn là chìa khoá mở dạng tối thượng.',
   cooldown: 'Hồi chiêu',
   seconds: '{seconds} giây',
@@ -199,9 +221,35 @@ export const WIKI_VI: WikiStrings = {
     { question: 'Sao E và R chưa bấm được?', answer: 'Hai ô này tự mở khi nhân vật đạt đủ cấp trong trận.' },
     { question: 'Chiêu và kỹ năng mới lấy ở đâu?', answer: 'Hạ tinh anh lần đầu và thắng ải. Hạ tinh anh rồi thua ván vẫn được tính.' },
     { question: 'Luyện tập để làm gì?', answer: 'Thử mọi kỹ năng kể cả chưa mở. Không có Linh Thạch, kỷ lục hay mở khoá.' },
-    { question: 'Tiến trình có được lưu không?', answer: 'Có, lưu trong trình duyệt theo từng ô lưu. Xoá dữ liệu trình duyệt là mất.' },
+    { question: 'Tiến trình có được lưu không?', answer: 'Có. Đăng nhập thì ô lưu của tài khoản được đồng bộ giữa các máy. Xuất ra file ở phần Cài đặt để giữ thêm một bản.' },
+    { question: 'Chương 1 có kháng không?', answer: 'Ải Chương 1 không có kháng, điểm yếu hay né tránh riêng, Chương 2 mới có. Nhưng khắc chế ngũ hành vẫn tính ở mọi ải, và boss hay tinh anh hệ Lôi, Quang, Ám miễn nhiễm hệ của mình. Số của từng con ở mục Ải và yêu ma.' },
   ],
   tipsTitle: 'Mẹo trong trận',
+  eventsTitle: 'Sự kiện và nhiệm vụ giữa trận',
+  eventsNote: 'Mỗi trận có tối đa {events} sự kiện và {missions} nhiệm vụ nhỏ, mỗi suất có {chance} khả năng xảy ra.',
+  evolved: 'Tiến hóa Trúc Cơ',
+  foes: {
+    tierLabel: 'Bậc độ khó',
+    statNote: 'Máu và sát thương dưới đây lấy thẳng từ game theo bậc đang chọn, chưa tính dị tượng, thẻ Cơ Duyên và trang bị. Mũi tên là từ đầu ải tới cuối ải. Đòn mạnh nhất chưa tính lúc boss nổi giận.',
+    suppression: 'Chương 1 bị áp chế: đã Trúc Cơ và đã thắng Linh Mạch Cổ Đàm thì đánh lại chỉ còn {normal} Linh Thạch và đồ rơi (bậc Khó {hard}, bậc Hiểm {perilous}).',
+    tierRules: 'Bậc này: máu ×{hp}, sát thương ×{damage}, tốc chạy ×{speed}, Linh Thạch ×{stones}, XP ×{xp}, thêm {champions} tinh anh.',
+    length: 'Thời lượng', advised: 'Lực chiến đề xuất', traits: 'Kháng và né', noTraits: 'Không có kháng, điểm yếu hay né riêng của ải', stones: 'Linh Thạch', champions: 'Tinh anh ra lúc', drops: 'Đồ rơi', firstClear: 'Thắng lần đầu', wanted: 'Đằng gia có thể truy sát giữa trận',
+    dropGear: 'Trang bị và Huyền Tinh bậc {realm}', dropMaterial: 'Linh dược luyện đan {name}', dropEarlyRecipe: 'Hiếm đan phương {names}', dropHerb: 'Thắng được một gốc linh dược đột phá', dropManual: 'Mảnh công pháp {element}', dropYao: 'Yêu Hạch khi thắng', bodyPoints: '{count} điểm Thể Tu',
+    hp: 'Máu', contact: 'Chạm vào', strike: 'Đòn mạnh nhất', strong: 'Đau hơn:', weakened: 'Yếu đi:', immune: 'Miễn nhiễm:',
+    survive: 'Không hạ được (máu không xuống dưới {floor}). Trụ {seconds} giây là thắng.',
+    finale: 'Tinh anh cuối: kháng {crit} chí mạng, né thêm {dodge} (Chính xác trừ được).',
+  },
+  village: {
+    gear: 'Sáu ô: {slots}. Bốn phẩm: {grades}. Rơi từ tinh anh, tinh anh cuối và boss. Túi chứa {bag} món, ghép {fuse} món cùng phẩm thành một món phẩm trên. Đồ Trúc Cơ cần đột phá mới mặc được. Mặc đủ 2 hoặc 4 món cùng bộ thì có thêm hiệu ứng.',
+    enhance: 'Bấm H ở thôn để mở Chế tạo. Dùng Huyền Tinh cường hóa tới +{max}, mốc {marks} bật thêm dòng chỉ số. Tỉ lệ thấp nhất được đập là {min}. Thất bại giữ nguyên cấp và hoàn {low} tới {high}. Huyền Tinh ghép {fuse} viên thành một viên cấp trên. Còn có Chuyển và Tách.',
+    alchemy: 'Luyện ở Chế tạo khi đã có đan phương và linh dược. Tỉ lệ thành {rate}, thất bại chỉ mất Linh Thạch. Mang vào trận tối đa {carry} loại, mỗi loại một viên, dùng bằng phím 1 tới 3.',
+    stones: 'Linh Thạch',
+    manuals: 'Mảnh công pháp rơi theo hệ ở ải Chương 2: mỗi tinh anh giữa trận {champion} mảnh, thắng ải thêm {victory} (Khó {hard}, Hiểm {perilous}), lệnh săn tinh anh thêm {bounty}. Có {cost} mảnh và đã Trúc Cơ thì tiến hóa chiêu ở trang Kỹ năng (phím G), giữ vĩnh viễn. Yếu quyết sắp có.',
+    body: 'Trang Thể Tu trong bảng Nhân vật (phím C). Điểm đến từ Trúc Cơ ({foundation} điểm), thắng lần đầu các ải lớn và thử thách ({challenge} điểm mỗi cái). Tẩy điểm miễn phí.',
+    market: 'Nơi nghỉ của Chương 2, mở sau khi đột phá Trúc Cơ. Bảng treo thưởng chỉ đếm ở ải Chương 2. Lĩnh {hard} lần thì lệnh đó đòi bậc Khó, {perilous} lần thì đòi bậc Hiểm.',
+    bounty: 'Thưởng {stones} Linh Thạch, mỗi lần sau cần thêm {goal} và thưởng thêm {step}.',
+    account: 'Hai bảng Cảnh giới và Lực chiến, hiện {size} người đứng đầu. Mở từ menu, bảng tạm dừng hoặc phím X ở thôn. Cần đăng nhập.',
+  },
 };
 
 export const WIKI_EN: WikiStrings = {
@@ -218,10 +266,11 @@ export const WIKI_EN: WikiStrings = {
     elements: { name: 'Five elements', lead: 'Countering an element hits harder and leaves an effect.' },
     foes: { name: 'Stages and foes', lead: 'Know how enemies attack and what they fear.' },
     growth: { name: 'Cultivation', lead: 'Spirit Stones earned in battle become lasting power.' },
+    village: { name: 'Village and crafting', lead: 'Gear, alchemy, art evolution and what to do between battles.' },
     tips: { name: 'Secrets', lead: 'Things new players wish they had known sooner.' },
   },
   steps: [
-    { title: 'Watch the prologue, enter the village', text: 'Press Start on the menu. In the village, walk to your father. Arrows on the ground show the way.' },
+    { title: 'Watch the prologue, enter the village', text: 'Register or sign in with the Account button, then press Start. In the village, walk to your father. Arrows on the ground show the way.' },
     { title: 'Leave through the gate', text: 'The north gate leads into the Village Forest, the first stage.' },
     { title: 'Move and let skills attack', text: 'On your first level up, take a normal skill. It attacks by itself; you run, dodge and collect spirit energy.' },
     { title: 'Time your arts', text: 'Q works at once. E and R unlock on their own at higher run levels.' },
@@ -264,7 +313,7 @@ export const WIKI_EN: WikiStrings = {
   skillTab: 'Normal skills',
   passiveTab: 'Passives',
   specialIntro: 'Q is always yours. E and R are the two arts you bring, chosen on the stage screen.',
-  skillIntro: 'They attack on their own. You start with {base} slots: pick {base} skills per stage (you need all {base} to enter) and learn up to that many in a run. Slaying the Stone Demon King opens slot 5, the Azure Flood Dragon opens slot 6.',
+  skillIntro: 'They attack on their own. You start with {base} slots: pick {base} skills per stage (you need all {base} to enter) and learn up to that many in a run. Change the set on the stage screen or with G in the village. Slaying the Stone Demon King opens slot 5, the Azure Flood Dragon opens slot 6.',
   passiveIntro: 'Bonus stats during a run. Some passives also unlock ultimate forms.',
   cooldown: 'Cooldown',
   seconds: '{seconds}s',
@@ -314,7 +363,33 @@ export const WIKI_EN: WikiStrings = {
     { question: 'Why can’t I use E and R yet?', answer: 'Both slots open by themselves at higher run levels.' },
     { question: 'Where do new arts and skills come from?', answer: 'First champion kills and stage wins. A champion kill counts even if you then lose.' },
     { question: 'What is Practice for?', answer: 'Try every skill, even locked ones. No stones, records or unlocks.' },
-    { question: 'Is progress saved?', answer: 'Yes, in this browser, per save slot. Clearing browser data removes it.' },
+    { question: 'Is progress saved?', answer: 'Yes. Signed in, your account slots sync between machines. Export a file from Settings for an extra copy.' },
+    { question: 'Does Chapter 1 have resistances?', answer: 'Chapter 1 stages have no resistance, weakness or dodge of their own; Chapter 2 does. Element counters still apply everywhere, and Lightning, Light or Dark bosses and champions are immune to their own element. Per-foe numbers are under Stages and foes.' },
   ],
   tipsTitle: 'Battle tips',
+  eventsTitle: 'Mid-battle events and missions',
+  eventsNote: 'A run has up to {events} events and {missions} small mission, each with a {chance} chance to happen.',
+  evolved: 'Foundation evolution',
+  foes: {
+    tierLabel: 'Difficulty',
+    statNote: 'Health and damage below come straight from the game for the chosen difficulty, before anomalies, Fortune cards and gear. An arrow goes from the start of the stage to its end. Strongest hit ignores boss enrage.',
+    suppression: 'Chapter 1 is suppressed: after Foundation and clearing the Ancient Spirit Pool, replays give only {normal} of Spirit Stones and drops (Hard {hard}, Perilous {perilous}).',
+    tierRules: 'This difficulty: health ×{hp}, damage ×{damage}, speed ×{speed}, Spirit Stones ×{stones}, XP ×{xp}, {champions} extra champions.',
+    length: 'Length', advised: 'Advised power', traits: 'Resist and dodge', noTraits: 'No stage resistance, weakness or dodge', stones: 'Spirit Stones', champions: 'Champions arrive', drops: 'Drops', firstClear: 'First clear', wanted: 'The Teng clan may hunt you mid-battle',
+    dropGear: '{realm} gear and crystals', dropMaterial: '{name} for alchemy', dropEarlyRecipe: 'rare recipes: {names}', dropHerb: 'one breakthrough herb per win', dropManual: '{element} manual fragments', dropYao: 'Demon Core on victory', bodyPoints: '{count} body points',
+    hp: 'Health', contact: 'Contact', strike: 'Strongest hit', strong: 'Hurts more:', weakened: 'Reduced:', immune: 'Immune:',
+    survive: 'Cannot be slain (health never drops below {floor}). Survive {seconds} seconds to win.',
+    finale: 'Final champion: {crit} crit resistance and {dodge} extra dodge (Accuracy counters it).',
+  },
+  village: {
+    gear: 'Six slots: {slots}. Four grades: {grades}. Dropped by champions, final champions and bosses. The bag holds {bag}; fuse {fuse} of a grade into one of the next. Foundation gear needs a breakthrough. Two or four pieces of a set add effects.',
+    enhance: 'Press H in the village for Crafting. Spend crystals to enhance up to +{max}; {marks} unlock extra lines. The lowest rate you may try is {min}. Failure keeps the level and refunds {low} to {high}. {fuse} crystals fuse into one of the next level. You can also transfer and extract.',
+    alchemy: 'Brew in Crafting once you have the recipe and herbs. {rate} success; failure only costs Spirit Stones. Carry up to {carry} kinds, one each, used with keys 1 to 3.',
+    stones: 'Spirit Stones',
+    manuals: 'Manual fragments drop by element in Chapter 2: {champion} per mid-battle champion, {victory} more for winning (Hard {hard}, Perilous {perilous}), {bounty} from the champion bounty. With {cost} fragments and Foundation, evolve the art on the Skills page (G), permanently.',
+    body: 'The body tab of the Character screen (C). Points come from Foundation ({foundation}), first clears of major stages and challenges ({challenge} each). Resetting is free.',
+    market: 'The Chapter 2 rest stop, open after Foundation. The bounty board only counts Chapter 2 stages. After {hard} claims a bounty demands Hard, after {perilous} it demands Perilous.',
+    bounty: 'Pays {stones} Spirit Stones; each repost needs {goal} more and pays {step} more.',
+    account: 'Realm and Power boards show the top {size}. Open them from the menu, the pause screen or X in the village. Requires sign-in.',
+  },
 };

@@ -1,8 +1,7 @@
 /**
- * @file Ba mục cuối của Cẩm Nang: Ngũ hành (vòng khắc chế bấm được), Ải và yêu ma, Tu luyện và Bí quyết.
- * Hệ, khắc chế, quái, phần thưởng và giá tu luyện lấy từ src/data/; hình quái là hình trong trận do engine gửi ra (`portraits:change`).
+ * @file Ba mục của Cẩm Nang: Ngũ hành (vòng khắc chế bấm được), Tu luyện và Bí quyết.
+ * Hệ, khắc chế, thử thách và giá tu luyện lấy từ src/data/.
  */
-import { ANOMALY_IDS } from '../../data/anomalies';
 import { useState } from 'react';
 import { REACTIONS } from '../../data/afflictions';
 import { CHALLENGE_IDS } from '../../data/challenges';
@@ -11,17 +10,12 @@ import { STONES } from '../../data/economy';
 import { COUNTERS, type DamageElement } from '../../data/elements';
 import { FIVE_FIST_REACH, FIVE_FORMATION } from '../../data/fiveElements';
 import type { Strings } from '../../data/locale';
-import { STAGE_IDS, STAGES, type StageId } from '../../data/stages';
-import type { EnemyPortraits } from '../../engine/entities/enemyPortraits';
 import { CULTIVATION_STEPS } from '../../engine/systems/Cultivation';
-import { ElementCounters, ElementEffect, ElementSign, FoeElements } from '../ElementBadge';
+import { ElementCounters, ElementEffect, ElementSign } from '../ElementBadge';
 import { describeReward } from '../challengeText';
 import { formatNumber } from '../formatNumber';
-import { describeMilestone } from '../milestoneText';
-import { nameOfSkill } from '../SkillInspector';
-import { listFoes, listRewards, MAX_DIFFICULTY, type Foe } from '../stageInfo';
 import { WikiFoundation } from './WikiFoundation';
-import { Reveal, Section, Spoiler } from './WikiParts';
+import { Reveal, Section } from './WikiParts';
 
 /** Một chiêu hoặc kỹ năng đại diện cho hệ, để dùng lại các dòng mô tả hiệu ứng. */
 const SAMPLE = { metal: 'ngu_kiem', wood: 'thanh_lien', water: 'iceSpikes', fire: 'fireSnake', earth: 'dia_liet' } as const;
@@ -96,71 +90,6 @@ export function WikiElements({ strings }: { strings: Strings }) {
   );
 }
 
-function FoeCard({ foe, strings, portraits }: { foe: Foe; strings: Strings; portraits: EnemyPortraits | null }) {
-  const image = portraits?.[foe.key as keyof EnemyPortraits] ?? portraits?.[foe.portrait];
-  return (
-    <article className="wiki-foe" data-kind={foe.kind}>
-      {image && <img src={image} alt="" />}
-      <div>
-        <small>{strings.foeKinds[foe.kind]}</small>
-        <h4>{foe.name}</h4>
-        <p>{foe.text}</p>
-        <FoeElements elements={foe.elements} strings={strings} />
-      </div>
-    </article>
-  );
-}
-
-const REAL_STAGES: readonly StageId[] = STAGE_IDS.filter((id) => !STAGES[id].isPractice);
-
-export function WikiFoes({ strings, portraits }: { strings: Strings; portraits: EnemyPortraits | null }) {
-  const { wiki } = strings;
-  return (
-    <Section id="foes" index={5} strings={strings}>
-      <p>{strings.tiers.wiki}</p>
-      <p>{strings.anomalyWiki}</p>
-      <ul className="wiki-list">
-        {ANOMALY_IDS.map((id) => <li key={id}><b>{strings.anomalies[id].name}:</b> {strings.anomalies[id].rule}</li>)}
-      </ul>
-      {REAL_STAGES.map((stage) => {
-        const { difficulty, durationMinutes, maxLevel, boss } = STAGES[stage];
-        const foes = listFoes(stage, strings);
-        // `listFoes` xếp con cuối ải ở cuối: boss, hoặc tinh anh cuối của trận ngắn.
-        const chief = foes[foes.length - 1];
-        return (
-          <Reveal key={stage}>
-            <div className="wiki-stage">
-              <header>
-                <h3>{strings.stages[stage]}</h3>
-                <span className="wiki-stars" role="img" aria-label={`${strings.difficulty} ${difficulty}/${MAX_DIFFICULTY}`}>
-                  {'★'.repeat(difficulty)}<i>{'★'.repeat(MAX_DIFFICULTY - difficulty)}</i>
-                </span>
-                <span>{(boss ? wiki.minutes : wiki.minutesFinale).replace('{minutes}', String(durationMinutes))} · {wiki.maxLevel} {maxLevel}</span>
-              </header>
-              <div className="wiki-foes">
-                {foes.slice(0, -1).map((foe) => <FoeCard key={foe.key} foe={foe} strings={strings} portraits={portraits} />)}
-              </div>
-              <h4>{boss ? wiki.bossHeading : wiki.finaleHeading}</h4>
-              <Spoiler strings={strings}>
-                <FoeCard foe={chief} strings={strings} portraits={portraits} />
-              </Spoiler>
-              <h4>{strings.rewards}</h4>
-              <ul className="wiki-list">
-                {listRewards(stage).map(({ milestone, skills, stages }) => (
-                  <li key={milestone}>
-                    <b>{describeMilestone(milestone, strings)}:</b>{' '}
-                    {[...skills.map((id) => nameOfSkill(id, strings)), ...stages.map((id) => strings.stages[id])].join(', ')}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </Reveal>
-        );
-      })}
-    </Section>
-  );
-}
-
 const percent = (ratio: number): string => `${Math.round(ratio * 1000) / 10}%`;
 
 export function WikiGrowth({ strings }: { strings: Strings }) {
@@ -212,7 +141,7 @@ export function WikiTips({ strings }: { strings: Strings }) {
   const { wiki } = strings;
   const tips = (['dash', 'block', 'guard', 'champion', 'crush', 'tribulation', 'stats'] as const).map((id) => strings.tips[id]);
   return (
-    <Section id="tips" index={7} strings={strings}>
+    <Section id="tips" index={8} strings={strings}>
       <h3>{wiki.tipsTitle}</h3>
       <ul className="wiki-list">{tips.map((tip) => <li key={tip}>{tip}</li>)}</ul>
       <h3>{wiki.faqTitle}</h3>

@@ -57,8 +57,22 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/skills.json', 'src/components/specialInfo.ts'],
   },
   'src/components/wiki/WikiWorld.tsx': {
-    summary: 'Mục Ngũ hành, Ải và yêu ma, Tu luyện và Bí quyết của Cẩm Nang.',
-    related: ['src/data/elements.ts', 'src/components/stageInfo.ts', 'src/engine/systems/Cultivation.ts'],
+    summary: 'Mục Ngũ hành, Tu luyện và Bí quyết của Cẩm Nang.',
+    related: ['src/data/elements.ts', 'src/engine/systems/Cultivation.ts'],
+  },
+  'src/components/wiki/WikiFoes.tsx': {
+    summary: 'Mục Ải và yêu ma của Cẩm Nang: chọn bậc, thông số từng ải, và thẻ quái, tinh anh, boss kèm máu, sát thương, khắc chế.',
+    tweaks: ['Thêm một dòng thông tin của ải: stageFacts. Số của quái không sửa ở đây.'],
+    related: ['src/components/wiki/foeStats.ts', 'src/components/stageInfo.ts', 'src/data/stages.ts'],
+  },
+  'src/components/wiki/foeStats.ts': {
+    summary: 'Tính máu, sát thương và hệ số theo hệ của từng con trong một ải ở một bậc, bằng chính DifficultySystem của trận.',
+    related: ['src/engine/systems/DifficultySystem.ts', 'src/data/elements.ts'],
+  },
+  'src/components/wiki/WikiVillage.tsx': {
+    summary: 'Mục Thôn và chế tạo của Cẩm Nang: trang bị, cường hóa, luyện đan, tiến hóa chiêu, Thể Tu, treo thưởng, xếp hạng.',
+    tweaks: ['Thêm một hệ thống mới: một khối Reveal ở đây và một câu trong mục village của wikiText.ts.'],
+    related: ['src/data/wikiText.ts', 'src/data/gear.ts', 'src/data/alchemy.ts'],
   },
   'src/components/wiki/wiki.css': {
     summary: 'Dáng và chuyển động của trang Cẩm Nang.',

@@ -14,7 +14,7 @@ const RESULT_TIME = 2600;
 type Shown = NonNullable<EngineEvents['encounter:change']>;
 
 /** Thay `{kills}`, `{seconds}`, `{hold}`, `{hp}`, `{damage}` trong câu luật bằng số thật. */
-function fill(rule: string, encounter: Encounter, goal?: number): string {
+export function fill(rule: string, encounter: Encounter, goal?: number): string {
   const values: Record<string, number> = { seconds: encounter.seconds };
   if ('hold' in encounter) values.hold = encounter.hold;
   if (encounter.kind === 'slay') values.kills = goal ?? encounter.kills;

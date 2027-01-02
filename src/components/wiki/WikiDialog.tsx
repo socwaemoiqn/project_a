@@ -1,5 +1,5 @@
 /**
- * @file Trang Cẩm Nang kín màn hình, mở từ menu chính: mục lục bên trái, tám mục bên phải, hai trục cuộn thư mở ra lúc vào.
+ * @file Trang Cẩm Nang kín màn hình, mở từ menu chính: mục lục bên trái, chín mục bên phải, hai trục cuộn thư mở ra lúc vào.
  * Được `MenuScreens` nạp khi bấm nút. Nội dung ở các file Wiki*.tsx cùng thư mục, chữ ở src/data/wikiText.ts, dáng ở wiki.css.
  */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
@@ -12,11 +12,13 @@ import { Dialog } from '../Dialog';
 import { IdleSprite } from '../IdleSprite';
 import { WikiBattle, WikiControls, WikiStart } from './WikiBasics';
 import { sectionId } from './WikiParts';
+import { WikiFoes } from './WikiFoes';
 import { WikiSkills } from './WikiSkills';
-import { WikiElements, WikiFoes, WikiGrowth, WikiTips } from './WikiWorld';
+import { WikiVillage } from './WikiVillage';
+import { WikiElements, WikiGrowth, WikiTips } from './WikiWorld';
 import './wiki.css';
 
-const SECTIONS: readonly WikiSectionId[] = ['start', 'controls', 'battle', 'skills', 'elements', 'foes', 'growth', 'tips'];
+const SECTIONS: readonly WikiSectionId[] = ['start', 'controls', 'battle', 'skills', 'elements', 'foes', 'growth', 'village', 'tips'];
 /** Số hạt linh khí bay ở đầu trang. */
 const MOTES = 14;
 
@@ -84,6 +86,7 @@ export default function WikiDialog({ bus, strings, onClose }: { bus: EventBus; s
           <WikiElements strings={strings} />
           <WikiFoes strings={strings} portraits={portraits} />
           <WikiGrowth strings={strings} />
+          <WikiVillage strings={strings} />
           <WikiTips strings={strings} />
         </div>
         <span className="wiki-rod" data-side="left" aria-hidden="true" />

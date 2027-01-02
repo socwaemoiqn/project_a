@@ -4,6 +4,7 @@
  */
 import { useState } from 'react';
 import type { SkillStat, Strings } from '../../data/locale';
+import { isManualSpell } from '../../data/manuals';
 import { SKILL_IDS, SKILLS, SLOTTED_SPECIAL_IDS, type SkillId, type SpecialSkillId } from '../../data/skills';
 import { BASE_SKILL_SLOTS, isHidden, SKILL_UNLOCKS, type CollectibleId } from '../../data/unlocks';
 import { PASSIVE_IDS, PASSIVES } from '../../data/upgrades';
@@ -72,6 +73,7 @@ function Specials({ strings }: { strings: Strings }) {
           <p>{describeSpecial(id, strings)}</p>
           {levelNote(id, strings) && <p>{levelNote(id, strings)}</p>}
           {id === 'slam' && <p>{strings.qSkinsNote}</p>}
+          {isManualSpell(id) && <p><b>{wiki.evolved}, {strings.manuals.evolved[id]}:</b> {strings.manuals.info[id]}</p>}
           <ElementEffect source={id} strings={strings} />
           <dl>
             {numbers && <div><dt>{wiki.cooldown}</dt><dd>{wiki.seconds.replace('{seconds}', String(numbers.cooldown))}</dd></div>}
