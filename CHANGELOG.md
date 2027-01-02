@@ -4,6 +4,14 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.230.3 - 2027-01-02 06:04 - Long Châu dẫn sét chậm thêm
+
+- [Cân bằng] Boss rồng Thanh Mộc Giao Long: trong chiêu Long Châu Dẫn Lôi, rồng bay chậm thêm (9 xuống 8).
+
+## 0.230.2 - 2027-01-02 12:20 - Long Châu dẫn sét quay chậm lại
+
+- [Cân bằng] Boss rồng Thanh Mộc Giao Long: trong chiêu Long Châu Dẫn Lôi, rồng bay chậm hơn (12 xuống 9) nên hai tia sét quay chậm đi khoảng một phần tư.
+
 ## 0.230.1 - 2027-01-02 12:05 - Icon vẽ cho thẻ và tu vi mới
 
 - [Giao diện] Icon vẽ cho Phá Địch, Hộ Thể Cương Khí, Ngũ Hành Cộng Minh, Lôi Dẫn, Kiếm Vực, Sát Tâm Quyết và Linh Hải Quyết.
