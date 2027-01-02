@@ -2,7 +2,7 @@
 
 File này do `npm run check:icons` ghi ra, không sửa tay. Ảnh là webp 256x256 ở `public/assets/icons/`, tên file trùng mã trong code.
 
-**Đã có 101/101 icon đang dùng, còn thiếu 0. Cất sẵn chưa dùng: 13.**
+**Đã có 105/105 icon đang dùng, còn thiếu 0. Cất sẵn chưa dùng: 13.**
 
 ## Kỹ năng thường
 
@@ -83,6 +83,8 @@ File này do `npm run check:icons` ghi ra, không sửa tay. Ảnh là webp 256x
 | ✅ Đã có | `magnet.webp` | Tụ Linh Quyết |
 | ✅ Đã có | `cooldown.webp` | Tĩnh Tâm Quyết |
 | ✅ Đã có | `regen.webp` | Hồi Xuân Quyết |
+| ✅ Đã có | `critChance.webp` | Sát Tâm Quyết |
+| ✅ Đã có | `spirit.webp` | Linh Hải Quyết |
 
 ## Thẻ Nghịch Thiên
 
@@ -106,21 +108,23 @@ File này do `npm run check:icons` ghi ra, không sửa tay. Ảnh là webp 256x
 | ✅ Đã có | `thua_thang.webp` | Thừa Thắng |
 | ✅ Đã có | `co_thu.webp` | Cố Thủ |
 | ✅ Đã có | `duong_khi.webp` | Dưỡng Khí |
-| ✅ Đã có | `phan_chan.webp` | Phản Chấn |
 | ✅ Đã có | `tu_khi.webp` | Tụ Khí |
+| ✅ Đã có | `pha_dich.webp` | Phá Địch |
+| ✅ Đã có | `ho_the.webp` | Hộ Thể Cương Khí |
 | ✅ Đã có | `loi_bo.webp` | Lôi Bộ |
 | ✅ Đã có | `kiem_khi.webp` | Kiếm Khí |
 | ✅ Đã có | `hoi_phong.webp` | Hồi Phong |
-| ✅ Đã có | `du_chan.webp` | Dư Chấn |
 | ✅ Đã có | `tan_hon.webp` | Tàn Hồn |
-| ✅ Đã có | `linh_bao.webp` | Linh Bạo |
 | ✅ Đã có | `hap_tinh.webp` | Hấp Tinh |
 | ✅ Đã có | `tat_phong.webp` | Tật Phong |
+| ✅ Đã có | `cong_minh.webp` | Ngũ Hành Cộng Minh |
+| ✅ Đã có | `loi_dan.webp` | Lôi Dẫn |
 | ✅ Đã có | `lien_hoan_bao.webp` | Liên Hoàn Bạo |
 | ✅ Đã có | `huyet_chu.webp` | Huyết Chú |
 | ✅ Đã có | `phap_thien.webp` | Pháp Thiên Tượng Địa |
 | ✅ Đã có | `than_ngoai.webp` | Thân Ngoại Hoá Thân |
 | ✅ Đã có | `van_kiem.webp` | Vạn Kiếm Giáng Thế |
+| ✅ Đã có | `kiem_vuc.webp` | Kiếm Vực |
 
 ## Vật phẩm rơi
 
@@ -195,6 +199,7 @@ File này do `npm run check:icons` ghi ra, không sửa tay. Ảnh là webp 256x
 - `crystal_7.webp`
 - `crystal_8.webp`
 - `crystal_9.webp`
+- `du_chan.webp`
 - `gear_fire_boots.webp`
 - `gear_fire_bracer.webp`
 - `gear_fire_crown.webp`
@@ -219,3 +224,5 @@ File này do `npm run check:icons` ghi ra, không sửa tay. Ảnh là webp 256x
 - `gear_water_pendant.webp`
 - `gear_water_robe.webp`
 - `gear_water_sword.webp`
+- `linh_bao.webp`
+- `phan_chan.webp`

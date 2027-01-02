@@ -21,8 +21,8 @@ export const ELEMENT_OF: Readonly<Partial<Record<ElementSource, DamageElement>>>
   dia_liet: 'earth', pha_diet_cam: 'earth', mountainSeal: 'earth',
   thien_loi: 'lightning', dragon: 'lightning',
   soulSeal: 'dark',
-  // Thẻ Cơ Duyên. Linh Bạo là hệ Vô.
-  loi_bo: 'lightning', kiem_khi: 'metal', tan_hon: 'dark', van_kiem: 'metal',
+  // Thẻ Cơ Duyên. Thẻ không ghi ở đây là hệ Vô.
+  loi_bo: 'lightning', loi_dan: 'lightning', kiem_khi: 'metal', tan_hon: 'dark', van_kiem: 'metal',
 };
 
 /** Hệ này khắc hệ nào. */

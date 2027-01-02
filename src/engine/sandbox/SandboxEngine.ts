@@ -55,6 +55,7 @@ import { equipDeal, lockDeal, sellDeal, sellManyDeal, unequipDeal } from '../sys
 import { AnomalyMist } from './AnomalyMist';
 import { AfflictionSystem } from '../systems/AfflictionSystem';
 import { BaguaSystem } from '../systems/BaguaSystem';
+import { AnomalySystem } from '../systems/AnomalySystem';
 import { BoonAttacks } from '../systems/BoonAttacks';
 import { BoonSystem } from '../systems/BoonSystem';
 import { BossBarrierSystem } from '../systems/BossBarrierSystem';
@@ -205,6 +206,7 @@ export class SandboxEngine {
   private readonly upgrades: UpgradeSystem;
   private readonly boons: BoonSystem;
   private readonly boonAttacks: BoonAttacks;
+  private readonly anomalies: AnomalySystem;
   private readonly cloneArts: CloneArts;
   private readonly bodySystem: BodySystem;
   private readonly skills: SkillSystem;
@@ -587,14 +589,32 @@ export class SandboxEngine {
       },
     };
     const frenzy = new FrenzySystem({ ...special, enemies });
-    this.enemyAttacks = new EnemyAttackSystem({ ...special, enemies, isFloorBusy: () => strikes.isActive || frenzy.isActive });
+    this.enemyAttacks = new EnemyAttackSystem({ ...special, enemies, isFloorBusy: () => strikes.isActive || this.anomalies.isStriking || frenzy.isActive });
     this.tribulation = new TribulationSystem({
       player, difficulty, strikes,
       rank: () => upgrades.pacts.length,
       isBlocked: () => this.enemyAttacks.isExclusiveActive || frenzy.isActive,
       onWarning: () => audio.play('warning'),
     });
-    this.boonAttacks = new BoonAttacks({ player, arena, combat: this.combat, vfx, stats, events, playSound: (name) => audio.play(name), shake });
+    this.anomalies = new AnomalySystem({
+      player, difficulty, stats: this.statSheet, combat: this.combat,
+      strikes: new SkyStrikes({
+        player, arena, vfx, combat: this.combat,
+        onStrike: (x, z, radius) => {
+          audio.play('thunder');
+          shake(0.2);
+          this.anomalies.strikeHorde(x, z, radius);
+        },
+      }),
+      isBlocked: () => this.enemyAttacks.isExclusiveActive || frenzy.isActive || strikes.isActive,
+      conduct: (x, z, radius) => this.hazards.conduct(x, z, radius),
+    });
+    this.boonAttacks = new BoonAttacks({
+      player, arena, combat: this.combat, vfx, stats, events, playSound: (name) => audio.play(name), shake,
+      level: () => this.upgrades.level,
+      clearBullets: (x, z, radius) => this.bullets.dispelWithin(x, z, radius),
+      conduct: (x, z, radius) => this.hazards.conduct(x, z, radius),
+    });
     this.cloneArts = new CloneArts({
       player, arena, vfx, stats, events,
       attacks: this.boonAttacks,
@@ -662,7 +682,7 @@ export class SandboxEngine {
     this.elixirs = new ElixirSystem({ bus, events, player, stats: this.statSheet });
     this.systems = [
       // Đứng đầu: về đầu ván thì điểm thẻ phải về 0 trước khi `SpawnSystem` chốt lại độ khó.
-      this.boons, this.barrier, this.spawner, this.duel, this.boss, this.champions, this.wanted, new EnemyAuraSystem(enemies, vfx), this.extreme, this.enemyAttacks, this.soulRite, this.boneWhip, this.shroud, this.soulChains, this.devourArt, this.soulBanner, this.elderArt, this.mimicArts, this.serpent, frenzy, this.tribulation, this.bullets, this.moveEffects, this.venomPools, this.bossSwords, trenches, this.combat, new AfflictionSystem(enemies, this.combat), this.setBonus, this.actions, this.boonAttacks,
+      this.boons, this.barrier, this.spawner, this.duel, this.boss, this.champions, this.wanted, new EnemyAuraSystem(enemies, vfx), this.extreme, this.enemyAttacks, this.soulRite, this.boneWhip, this.shroud, this.soulChains, this.devourArt, this.soulBanner, this.elderArt, this.mimicArts, this.serpent, frenzy, this.tribulation, this.anomalies, this.bullets, this.moveEffects, this.venomPools, this.bossSwords, trenches, this.combat, new AfflictionSystem(enemies, this.combat), this.setBonus, this.actions, this.boonAttacks,
       this.skills, this.fiveElements, this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.foeRain, this.spells, this.cloneArts, this.bodySystem, this.environment, this.hazards, this.pickups, this.items, this.chests, this.encounters, this.pearl, this.elixirs,
     ];
     this.systems.push(new MindSeaSystem(arena, this.sky, events));
@@ -701,6 +721,8 @@ export class SandboxEngine {
         this.publishDamageScale();
         this.sky.setBloodMoon(id === 'bloodMoon' ? 1 : 0);
         this.isMisty = id === 'mist';
+        this.sky.setTempest(id === 'thunder' ? 1 : 0);
+        this.anomalies.set(id);
         this.mist.setOn(this.isMisty, [this.enemyRenderer.group, this.arena.group, this.environment.group, this.hazards.group]);
         this.requestRender();
       },
@@ -1213,6 +1235,7 @@ export class SandboxEngine {
       this.moveEffects.reset();
       this.venomPools.reset();
       this.tribulation.interrupt();
+      this.anomalies.interrupt();
       if (enemy.isBoss) this.emitBoss(enemy);
     });
     events.on('run:ended', (outcome) => {
@@ -1221,6 +1244,7 @@ export class SandboxEngine {
       this.moveEffects.reset();
       this.venomPools.reset();
       this.tribulation.reset();
+      this.anomalies.interrupt();
       const boss = this.enemies.active.find(({ isBoss }) => isBoss);
       // Trụ đủ giờ thì boss chưa gục mà người chơi cũng chưa thua, nên không có câu nào của lão.
       if (boss && !(outcome === 'VICTORY' && boss.damageShare < 1)) bus.emit('boss:farewell', { id: boss.id as BossId, isDefeated: outcome === 'VICTORY' });
@@ -1394,7 +1418,7 @@ export class SandboxEngine {
 
     this.scene.add(
       this.arena.group, this.environment.group, this.hazards.group, this.village.group, this.barrier.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
-      this.fiveElements.object, this.skinSkills.object, this.skills.object, this.sword.group, this.sword.aimLane.mesh, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.foeRain.group, this.spells.group, this.mimicArts.group, this.bullets.mesh, this.moveEffects.group, this.venomPools.mesh, this.bossSwords.group, this.boneWhip.group, this.soulRite.group, this.shroud.group, this.soulChains.mesh, this.devourArt.group, this.soulBanner.group, this.elderArt.group, this.trenches.group, this.pickups.group, this.boonAttacks.group, this.cloneArts.group, this.bodySystem.group, this.items.group, this.chests.mesh, this.encounters.group, this.numbers.mesh, this.serpent.group, this.mist.mesh, this.realmPlate.mesh, this.bodyPlate.mesh,
+      this.fiveElements.object, this.skinSkills.object, this.skills.object, this.sword.group, this.sword.aimLane.mesh, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.foeRain.group, this.spells.group, this.mimicArts.group, this.bullets.mesh, this.moveEffects.group, this.venomPools.mesh, this.bossSwords.group, this.boneWhip.group, this.soulRite.group, this.shroud.group, this.soulChains.mesh, this.devourArt.group, this.soulBanner.group, this.elderArt.group, this.trenches.group, this.pickups.group, this.anomalies.motes.mesh, this.boonAttacks.group, this.cloneArts.group, this.bodySystem.group, this.items.group, this.chests.mesh, this.encounters.group, this.numbers.mesh, this.serpent.group, this.mist.mesh, this.realmPlate.mesh, this.bodyPlate.mesh,
     );
     this.updateCamera(1);
   }

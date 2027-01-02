@@ -1362,8 +1362,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/stages.ts', 'src/data/champions.ts', 'src/engine/systems/SpawnSystem.ts', 'src/engine/systems/ChestSystem.ts'],
   },
   'src/data/anomalies.ts': {
-    summary: 'Dị tượng mỗi trận (Trăng máu, Sương mù): khả năng gặp, hệ số quái và Linh Thạch, màu trời và màn sương.',
-    tweaks: ['Quái hung hơn và thưởng Linh Thạch: ANOMALIES.', 'Khả năng gặp: ANOMALY_PLAN.', 'Trời đỏ: BLOOD_MOON. Độ rộng vòng nhìn và độ đặc của sương: MIST.'],
+    summary: 'Dị tượng mỗi trận (Trăng máu, Sương mù, Mưa Sét, Linh Triều): khả năng gặp, hệ số quái và Linh Thạch, màu trời và màn sương.',
+    tweaks: ['Quái hung hơn và thưởng Linh Thạch: ANOMALIES.', 'Khả năng gặp: ANOMALY_PLAN.', 'Trời đỏ: BLOOD_MOON. Độ rộng vòng nhìn và độ đặc của sương: MIST.', 'Sét: THUNDERSTORM. Đốm linh khí: SPIRIT_TIDE.'],
     related: ['src/engine/sandbox/RunFlow.ts', 'src/engine/sandbox/AnomalyMist.ts', 'src/data/locale.ts'],
   },
   'src/engine/sandbox/AnomalyMist.ts': {
@@ -1445,6 +1445,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Đòn mimic của Tâm ma: tung chiêu của người chơi vào chính người chơi, luật đi theo kiểu chiêu.',
     tweaks: ['Sát thương, thời gian lấy đà, cỡ vùng, giữ chân, lực kéo: MIMIC trong tamMa.ts.', 'Chiêu mới cùng kiểu: thêm hình ở ART_OF.'],
     related: ['src/engine/systems/MimicArts.ts', 'src/engine/systems/DuelSystem.ts', 'src/data/spells.ts'],
+  },
+  'src/engine/systems/AnomalySystem.ts': {
+    summary: 'Sét của dị tượng Mưa Sét (đánh cả người lẫn quái), hồi chiêu và đốm linh khí của Linh Triều.',
+    tweaks: ['Nhịp sét, sát thương, màu trời: THUNDERSTORM trong anomalies.ts.', 'Đốm linh khí: SPIRIT_TIDE.', 'XP và hồi chiêu của Linh Triều: ANOMALIES.tide.'],
+    related: ['src/data/anomalies.ts', 'src/engine/systems/SkyStrikes.ts', 'src/engine/sandbox/RunFlow.ts'],
   },
   'src/engine/systems/SkyStrikes.ts': {
     summary: 'Thiên lôi đánh xuống sàn: vòng cảnh báo rồi sét. Trận nào cần sét cũng gọi được.',

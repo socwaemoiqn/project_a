@@ -279,8 +279,11 @@ export class BoonSystem implements GameSystem {
         this.rest = effect;
         this.lastHp = this.context.player.currentHp;
         break;
-      case 'parryReach':
-        perks.parryScale = effect.scale;
+      case 'eliteBane':
+        perks.eliteBane = effect.damage;
+        break;
+      case 'resonance':
+        perks.resonance = effect.damage;
         break;
       case 'bloodCast':
         perks.bloodCost = effect.cost;

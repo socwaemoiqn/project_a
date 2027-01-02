@@ -4,23 +4,23 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
-## 0.233.2 - 2027-01-02 12:23 - Trang Kỹ năng hết nhảy khi rê chuột
+## 0.234.2 - 2027-01-02 12:23 - Trang Kỹ năng hết nhảy khi rê chuột
 
 - [Sửa lỗi] Tab Bộ kỹ năng không còn trồi lên trụt xuống khi rê chuột qua các kỹ năng có mô tả dài ngắn khác nhau.
 
-## 0.233.1 - 2027-01-02 12:17 - Icon vẽ tay cho chiêu đã tiến hóa
+## 0.234.1 - 2027-01-02 12:17 - Icon vẽ tay cho chiêu đã tiến hóa
 
 - [Giao diện] Thay năm icon ghép tạm của chiêu tiến hóa bằng tranh vẽ riêng.
 
-## 0.233.0 - 2027-01-02 12:01 - Icon mới cho chiêu đã tiến hóa
+## 0.234.0 - 2027-01-02 12:01 - Icon mới cho chiêu đã tiến hóa
 
 - [Giao diện] Năm chiêu đã tiến hóa có icon riêng viền vàng, hiện ở HUD, trang Kỹ năng và các bảng chọn chiêu. Tab Tiến hóa xem trước icon mới.
 
-## 0.232.1 - 2027-01-02 11:58 - Cửu Đằng Tỏa rộng hơn
+## 0.233.1 - 2027-01-02 11:58 - Cửu Đằng Tỏa rộng hơn
 
 - [Cân bằng] Cửu Đằng Tỏa: bán kính dây từ 3,1 lên 4,2, dây dày hơn và chùm đại đằng ở giữa to hơn.
 
-## 0.232.0 - 2027-01-02 11:47 - Tiến hóa Trúc Cơ cho đủ năm chiêu ngũ hành
+## 0.233.0 - 2027-01-02 11:47 - Tiến hóa Trúc Cơ cho đủ năm chiêu ngũ hành
 
 - [Tính năng] Băng Trùy thành Băng Liên Trận: vùng rộng hơn, cuối chiêu thêm một đợt gai lớn.
 - [Tính năng] Thanh Đằng thành Cửu Đằng Tỏa: vùng rộng hơn, cuối chiêu đại đằng trồi ở giữa.
@@ -28,17 +28,35 @@ Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt N
 - [Tính năng] Nhất Kiếm Trảm thành Kiếm Khí Tam Phân: thêm hai đường kiếm nhỏ chém chéo.
 - [Công cụ dev] Phòng thử thêm #thu/bang-lien, #thu/cuu-dang, #thu/tam-son, #thu/kiem-tam-phan.
 
-## 0.231.0 - 2027-01-02 11:35 - Trang Kỹ năng (phím G)
+## 0.232.0 - 2027-01-02 11:35 - Trang Kỹ năng (phím G)
 
 - [Tính năng] Ở thôn và Phường thị bấm G để mở trang Kỹ năng, ba tab: Bộ kỹ năng, Tiến hóa, Yếu quyết (sắp có).
 - [Giao diện] Bỏ Đài Công pháp ở Phường thị, việc tiến hóa chiêu chuyển vào tab Tiến hóa.
 
-## 0.230.0 - 2027-01-02 11:01 - Mảnh công pháp và bản tiến hóa đầu tiên của Hoả Xà
+## 0.231.0 - 2027-01-02 11:01 - Mảnh công pháp và bản tiến hóa đầu tiên của Hoả Xà
 
 - [Tính năng] Ải Chương 2 rơi Mảnh công pháp theo hệ: tinh anh 1 mảnh, thắng ải thêm 6 (Khó 9, Hiểm 12). Lệnh săn tinh anh ở bảng treo thưởng cho thêm 10 mảnh hệ tự chọn.
 - [Tính năng] Đài Công pháp ở Phường thị: dùng 40 mảnh Hỏa và cần Trúc Cơ để tiến hóa Hoả Xà Thuật thành Tam Xà Bạo, giữ vĩnh viễn. Quạt lửa rộng hơn và ba đầu rắn nổ ở cuối đường.
 - [Save] Ô lưu có thêm số mảnh và bậc tiến hóa; ô cũ bắt đầu từ 0.
 - [Công cụ dev] Trainer thêm mảnh, Phòng thử có tình huống `#thu/tam-xa`.
+
+## 0.230.1 - 2027-01-02 12:05 - Icon vẽ cho thẻ và tu vi mới
+
+- [Giao diện] Icon vẽ cho Phá Địch, Hộ Thể Cương Khí, Ngũ Hành Cộng Minh, Lôi Dẫn, Kiếm Vực, Sát Tâm Quyết và Linh Hải Quyết.
+- [Sửa lỗi] Linh Hải Quyết giờ tăng linh lực tối đa đúng như mô tả, thay vì tăng tốc độ hồi.
+
+## 0.230.0 - 2027-01-02 11:30 - Cơ Duyên, dị tượng và tu vi mới
+
+- [Tính năng] Thẻ Cơ Duyên mới: Phá Địch, Hộ Thể Cương Khí, Ngũ Hành Cộng Minh, Lôi Dẫn và Kiếm Vực.
+- [Tính năng] Dị tượng mới: Mưa Sét (sét đánh cả bạn lẫn yêu ma) và Linh Triều (thêm XP, hồi chiêu nhanh hơn).
+- [Tính năng] Tu vi mới khi lên cấp: Sát Tâm Quyết (chí mạng) và Linh Hải Quyết (linh lực tối đa).
+- [Cân bằng] Tật Phong giờ còn gây 25 sát thương.
+- [Cân bằng] Bỏ thẻ Phản Chấn, Dư Chấn và Linh Bạo.
+
+## 0.229.4 - 2027-01-02 11:05 - Cơ Duyên, dị tượng và sự kiện gặp thường hơn
+
+- [Cân bằng] Khả năng gặp thẻ Cơ Duyên ở mỗi mốc, dị tượng mỗi trận, sự kiện và nhiệm vụ giữa trận tăng từ 30% lên 35%.
+- [Cân bằng] Dị tượng có thể xuất hiện ở cả ải chưa thắng và bậc Hiểm.
 
 ## 0.229.3 - 2027-01-02 02:05 - Bậc Khó và Hiểm nặng đòn hơn
 

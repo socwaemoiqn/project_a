@@ -9876,6 +9876,26 @@ li.battle-slot:not([data-skill]) {
   background: radial-gradient(ellipse at center, transparent 52%, rgb(110 0 8 / 55%) 100%);
 }
 
+.anomaly-badge[data-anomaly='thunder'],
+.anomaly-banner[data-anomaly='thunder'] {
+  background: rgb(18 30 54 / 88%);
+  border-color: #7cc8f0;
+}
+
+.anomaly-badge[data-anomaly='tide'],
+.anomaly-banner[data-anomaly='tide'] {
+  background: rgb(8 44 38 / 88%);
+  border-color: #5fe0b0;
+}
+
+.anomaly-tint[data-anomaly='thunder'] {
+  background: radial-gradient(ellipse at center, transparent 55%, rgb(10 20 48 / 55%) 100%);
+}
+
+.anomaly-tint[data-anomaly='tide'] {
+  background: radial-gradient(ellipse at center, transparent 62%, rgb(20 150 120 / 30%) 100%);
+}
+
 @keyframes anomaly-show {
   0% { opacity: 0; transform: translateY(-6px); }
   8%, 88% { opacity: 1; transform: none; }

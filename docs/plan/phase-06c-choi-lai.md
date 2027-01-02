@@ -58,16 +58,16 @@ Quyết định cho đợt 2, người dùng đồng ý ngày 2026-12-29 (0.143.
 
 - Tế đàn: đứng trong vòng 3 giây (bị hất ra dưới 1 giây vẫn giữ), đổi 25% máu tối đa lấy 20% sát thương tới hết trận.
 - Nhiệm vụ: hạ 20 quái trong 40 giây (từ nửa trận là 35, chỉnh ở 0.143.3), không trúng đòn trong 20 giây. Thưởng 30 Linh Thạch mỗi phút của ải.
-- Mỗi trận bốc 2 trong 3 sự kiện và 1 trong 2 nhiệm vụ, mỗi lúc một cái. Mỗi suất chỉ có 30% khả năng xảy ra (0.143.2).
+- Mỗi trận bốc 2 trong 3 sự kiện và 1 trong 2 nhiệm vụ, mỗi lúc một cái. Mỗi suất chỉ có 35% khả năng xảy ra (30% từ 0.143.2, nâng ở 0.229.4).
 - Để lại: Liên hoàn sát (cần đo cân bằng), Bảo vệ dân làng (quái chưa đánh được ai ngoài người chơi), Phản đòn (đỡ hoàn hảo đã làm choáng).
 
 Quyết định cho đợt 3, người dùng đồng ý ngày 2026-12-30 (0.161.0):
 
-- Hai dị tượng: Trăng máu (quái di chuyển nhanh hơn 10%, đau hơn 20%, máu và XP giữ nguyên, Linh Thạch ×1,5) và Sương mù (chỉ rõ một vòng quanh nhân vật, cảnh báo đòn, đạn, mũi tên vẫn thấy, Linh Thạch ×1,25). Mưa sét để lại.
+- Hai dị tượng: Trăng máu (quái di chuyển nhanh hơn 10%, đau hơn 20%, máu và XP giữ nguyên, Linh Thạch ×1,5) và Sương mù (chỉ rõ một vòng quanh nhân vật, cảnh báo đòn, đạn, mũi tên vẫn thấy, Linh Thạch ×1,25). Mưa sét để lại (làm ở 0.230.0, cùng Linh Triều).
 - Chỉnh sau khi chơi thử (0.161.1 tới 0.161.3): bảng báo thu một hàng, sương đục 75%, trong sương mù sát thương hệ Hỏa của người chơi giảm 20% (gồm thiêu đốt).
 - Sau review (0.161.4): hệ Thủy trong sương mù tăng 20%; câu luật Trăng máu ghi "di chuyển nhanh hơn" (đường bay của rồng và cú lao không đổi).
 - Bấm Chơi lại (tạm dừng hay tổng kết) giữ kết quả bốc của trận trước; về thôn hoặc menu rồi vào lại mới bốc mới (0.161.5).
-- Khoảng 30% số trận (mỗi loại chừng 15%), bốc lúc vào trận, không hiện ở Chọn Ải. Không có ở ải chưa thắng, Luyện tập, Phòng thử, Tâm ma và bậc Hiểm. Trận đi từ thôn và cốt truyện vẫn có.
+- Khoảng 35% số trận (mỗi loại chừng 17,5%), bốc lúc vào trận, không hiện ở Chọn Ải. Có ở mọi ải và mọi bậc, kể cả ải chưa thắng (người dùng chốt ngày 2027-01-02, 0.229.4); không có ở Luyện tập, Phòng thử và Tâm ma. Trận đi từ thôn và cốt truyện vẫn có.
 - Chưa đo cân bằng, chờ người dùng xác nhận.
 
 Quyết định cho đợt 4, người dùng đồng ý ngày 2026-12-29 (0.156.0):
@@ -103,7 +103,7 @@ Quyết định cho đợt 4, người dùng đồng ý ngày 2026-12-29 (0.156.
 ### 3. Dị tượng mỗi trận
 - [x] Mỗi trận bốc ngẫu nhiên một luật, hoặc không có. Khai báo trong `src/data/`, mỗi kiểu luật có một bộ xử lý.
 - [x] Hai dị tượng đầu: **trăng máu** (quái hung hơn, Linh Thạch ×1,5) và **sương mù** (tầm nhìn hẹp).
-- [ ] **Mưa sét** (thiên lôi đánh xuống sân suốt trận): để lại.
+- [x] **Mưa sét** và **Linh Triều** (0.230.0, người dùng đồng ý ngày 2027-01-02).
 - [x] Báo tên và luật lúc vào trận, có biểu tượng trên HUD để xem lại.
 - [ ] Đo từng dị tượng bằng máy chơi thử, so với trận thường.
 
@@ -146,7 +146,7 @@ Người dùng duyệt ngày 2026-12-29, thay cho "Độ khó Thiên Kiếp" 5 b
 | Sức mạnh từ Tế đàn kéo dài bao lâu | Tới hết trận |
 | Đợt 1 của phase này làm trước hay sau Cơ Duyên | Sau Cơ Duyên, vì lịch sự kiện phải tránh ba lần chọn thẻ |
 | Thẻ Cơ Duyên có ăn theo Né hoàn hảo không | Chưa, để đo riêng từng phần trước |
-| Dị tượng ra ở mọi trận hay chỉ một phần | Khoảng 30% số trận, để trận thường vẫn là mốc so sánh. Trận đầu tiên của mỗi ải thì không có |
+| Dị tượng ra ở mọi trận hay chỉ một phần | Khoảng 35% số trận, để trận thường vẫn là mốc so sánh. Có cả ở trận đầu tiên của ải và bậc Hiểm (đổi ngày 2027-01-02) |
 | Trận đi từ cốt truyện có dị tượng không | Có (chốt ngày 2026-12-30) |
 | Ải có mấy bậc độ khó | 3 bậc: Thường, Khó, Hiểm (đã chốt ngày 2026-12-29) |
 | Vô tận mở khi nào | Sau khi thắng ải đó lần đầu |

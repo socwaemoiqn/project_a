@@ -198,7 +198,7 @@ export class CombatSystem implements GameSystem {
 
   constructor(private readonly context: CombatContext) {
     this.found = new Int32Array(context.enemies.capacity);
-    this.reactions = new ElementReactions(this, context.vfx, context.numbers, (enemy, id) => this.announce(enemy, id));
+    this.reactions = new ElementReactions(this, context.vfx, context.numbers, (enemy, id) => this.announce(enemy, id), () => context.player.perks.resonance);
   }
 
   /** Đăng ký một mục tiêu lẻ. Trả về hàm huỷ đăng ký. */
@@ -411,6 +411,7 @@ export class CombatSystem implements GameSystem {
       damage *= (isCrit ? critDamage : 1) * (1 + finalAmp) * (1 + bySkin);
       // Chiêu E, R mạnh theo cấp trong trận. Cháy, độc và phản ứng lấy theo số này nên tự được cộng.
       if (isSlottedSpecial(source)) damage *= 1 + SPECIAL_LEVEL_DAMAGE * (this.context.level() - 1);
+      if (enemy.definition.rank !== 'minion' || enemy.championId) damage *= 1 + this.context.player.perks.eliteBane;
     }
     if (!target.receiveHit(damage === hit.damage ? hit : this.scale(hit, damage))) return false;
     // Tính theo máu đã mất, nên phần dư của đòn kết liễu không được cộng. Phải cộng trước khi báo `enemy:killed`, vì diệt boss là chốt sổ.
@@ -633,7 +634,7 @@ export class CombatSystem implements GameSystem {
     if (result === 'PERFECT_BLOCK') this.context.events.emit('player:perfectBlock', null);
     const parry = result === 'PERFECT_BLOCK' ? HORDE_COMBAT.perfectParry : HORDE_COMBAT.parry;
     this.strike({
-      reach: parry.radius * player.perks.parryScale,
+      reach: parry.radius,
       damage: 0,
       knockback: parry.knockback,
       color: player.preset.guardColor,

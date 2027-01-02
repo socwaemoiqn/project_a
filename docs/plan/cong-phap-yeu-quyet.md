@@ -1,6 +1,6 @@
 # Mảnh công pháp và Yếu quyết
 
-**Trạng thái:** đợt thử đã làm ở 0.230.0 (2027-01-02): mảnh rơi và Hoả Xà bậc Trúc Cơ; từ 0.231.0 tiến hóa ở tab Tiến hóa của trang Kỹ năng (phím G), không còn đài. Từ 0.232.0 cả năm chiêu đã có bậc Trúc Cơ. Yếu quyết chưa làm. Chưa đo cân bằng.
+**Trạng thái:** đợt thử đã làm ở 0.231.0 (2027-01-02): mảnh rơi và Hoả Xà bậc Trúc Cơ; từ 0.232.0 tiến hóa ở tab Tiến hóa của trang Kỹ năng (phím G), không còn đài. Từ 0.233.0 cả năm chiêu đã có bậc Trúc Cơ. Yếu quyết chưa làm. Chưa đo cân bằng.
 
 **Mục tiêu:** thêm mục tiêu cày dài hạn, và cho người chơi lý do nâng nhiều hệ khi quái Chương 2 có kháng hệ.
 
