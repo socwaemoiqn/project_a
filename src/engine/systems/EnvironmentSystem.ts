@@ -158,6 +158,11 @@ export class EnvironmentSystem implements GameSystem {
   }
 
   /** Lực mạnh: cắt cỏ cao thành cỏ vụn, hất lá khô, thổi dạt đom đóm. */
+  /** Gió giật quét qua: cỏ rạp và lá bay, không đụng tới vật trên sân. */
+  breeze(x: number, z: number, radius: number): void {
+    this.stir(x, z, radius);
+  }
+
   private stir(x: number, z: number, radius: number, arc?: ImpulseArc): void {
     const { arena } = this.context;
     const { litter } = arena.current;

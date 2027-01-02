@@ -35,7 +35,9 @@ interface CharacterSheetProps {
 /** Tu luyện tăng các chỉ số này, khớp với `cultivationModifiers`. */
 const CULTIVATED: readonly StatId[] = ['damage', 'maxHp', 'magnet'];
 /** Chưa có nguồn nào tăng, chờ trang bị và cảnh giới sau. */
-const UNRAISED: readonly StatId[] = ['resist', 'recovery'];
+const UNRAISED: readonly StatId[] = ['bodyShield', 'penetration'];
+/** Chỉ số không có thẻ tu vi trong trận, chỉ đến từ đồ mặc và cảnh giới. */
+const FROM_GEAR: readonly StatId[] = ['bossReduce', 'healing'];
 
 export function CharacterSheet({ strings, character, progress, realm, shown, onShow, onCultivate, onChangeSkin, hair, sets }: CharacterSheetProps) {
   const { values, modifiers } = progress.stats;
@@ -104,7 +106,7 @@ export function CharacterSheet({ strings, character, progress, realm, shown, onS
               {lines.length === 0 && <li><u aria-hidden="true" /><span>{strings.statNoSource}</span></li>}
             </ul>
           </section>
-          <p className="stage-note">{CULTIVATED.includes(shown) ? strings.statRaisedByRealm : UNRAISED.includes(shown) ? strings.statNotRaisedYet : strings.statRaisedByPassive}</p>
+          <p className="stage-note">{CULTIVATED.includes(shown) ? strings.statRaisedByRealm : UNRAISED.includes(shown) ? strings.statNotRaisedYet : FROM_GEAR.includes(shown) ? strings.statRaisedByGear : strings.statRaisedByPassive}</p>
         </div>
         {CULTIVATED.includes(shown) && <button type="button" className="stage-enter" onClick={onCultivate}>{strings.toCultivation}</button>}
       </aside>

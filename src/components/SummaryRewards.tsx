@@ -19,7 +19,7 @@ import { NextGoal } from './NextGoal';
 import { nameOfSkill } from './SkillInspector';
 import { StoneIcon } from './TitleAssets';
 
-/** @param dropsHerb ải này có rơi linh dược không (`HERBS.stage`). */
+/** @param dropsHerb ải này có rơi linh dược không (`HERBS.drops`). */
 export function SummaryRewards({ bus, strings, summary, isVictory, dropsHerb }: { bus: EventBus; strings: Strings; summary: RunSummary; isVictory: boolean; dropsHerb: boolean }) {
   const { stones, herb, firstClear, newRecords, unlocked, openedStages, newSkillSlots } = summary;
   const earned = summary.isAssisted ? 0 : stones.earned;

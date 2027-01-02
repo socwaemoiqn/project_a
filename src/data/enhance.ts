@@ -83,9 +83,9 @@ export const ACTIVATION_LEVELS = [4, 8, 10] as const;
 export const ACTIVATIONS: Readonly<Record<GearSlot, readonly (readonly [StatId, number])[]>> = {
   sword: [['damage', 0.06], ['critChance', 0.05], ['finalAmp', 0.05]],
   pendant: [['accuracy', 0.05], ['critDamage', 0.15], ['cooldown', 0.06]],
-  crown: [['resist', 0.08], ['regen', 0.15], ['maxHp', 0.1]],
+  crown: [['bossReduce', 0.04], ['regen', 0.15], ['maxHp', 0.1]],
   robe: [['maxHp', 0.08], ['finalReduce', 0.05], ['dodge', 0.05]],
-  bracer: [['spirit', 0.1], ['recovery', 0.15], ['cooldown', 0.05]],
+  bracer: [['spirit', 0.1], ['healing', 0.08], ['cooldown', 0.05]],
   boots: [['moveSpeed', 0.06], ['magnet', 0.2], ['moveSpeed', 0.08]],
 };
 export const ACTIVATION_REALM: Readonly<Record<number, number>> = { 1: 2 / 3, 2: 1 };

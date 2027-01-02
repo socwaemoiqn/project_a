@@ -3,7 +3,7 @@
  * Tỉ lệ rơi, giá đan, mốc đòn của Tâm ma và chỉ số từng phẩm lấy từ src/data/, nên đổi số là trang tự đúng theo. `WikiGrowth` dùng.
  */
 import { FOUNDATION, FOUNDATION_GRADES } from '../../data/foundation';
-import { FOUNDATION_PILL_PRICE, HERB_GRADES, HERBS } from '../../data/herbs';
+import { FOUNDATION_PILL_PRICE, HERB_GRADES, HERB_STAGES, HERBS } from '../../data/herbs';
 import type { Strings } from '../../data/locale';
 import { tamMaMaxHits } from '../../data/tamMa';
 import { formatBonus, STAT_ROWS } from '../FoundationStats';
@@ -56,7 +56,7 @@ export function WikiFoundation({ strings }: { strings: Strings }) {
       <div className="wiki-grid wiki-stones">
         {HERB_GRADES.map((grade, index) => (
           <Reveal key={grade} delay={index * 80}>
-            <article className="wiki-card"><b>{HERBS.drop[grade]}%</b><h4>{herbs.names[grade]}</h4></article>
+            <article className="wiki-card"><b>{HERB_STAGES.map((stage) => `${HERBS.drops[stage][grade]}%`).join(' / ')}</b><h4>{herbs.names[grade]}</h4></article>
           </Reveal>
         ))}
       </div>

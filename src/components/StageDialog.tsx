@@ -205,10 +205,10 @@ function StageRating({ stage, tier, count, strings }: { stage: StageId; tier: St
 
 /** Kháng, điểm yếu, né tránh của quái trong ải, và phần còn lại nếu ải đang bị áp chế. Ải không có gì thì không hiện. */
 function StageTraits({ stage, tier, save, strings }: { stage: StageId; tier: StageTier; save: SaveData | null; strings: Strings }) {
-  const { resist, weak, dodge } = STAGES[stage];
+  const { resist, weak, dodge, healCut } = STAGES[stage];
   const share = suppressionOf(stage, tier, save?.foundation ?? null, save?.milestones ?? []);
   const text = strings.stageTraits;
-  if (!resist && !weak && !dodge && share === 1) return null;
+  if (!resist && !weak && !dodge && !healCut && share === 1) return null;
   return (
     <div className="stage-traits">
       {resist && (
@@ -218,6 +218,7 @@ function StageTraits({ stage, tier, save, strings }: { stage: StageId; tier: Sta
       )}
       {weak && <p>{text.weak}: {weak.map((element) => <Badge key={element} element={element} strings={strings} />)}</p>}
       {dodge && <p>{text.dodge}: {Math.round(dodge * 100)}%</p>}
+      {healCut && <p>{text.healCut}: {Math.round(healCut * 100)}%</p>}
       {share < 1 && <p className="stage-note">{text.suppressed.replace('{value}', String(Math.round(share * 100)))}</p>}
     </div>
   );

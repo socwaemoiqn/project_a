@@ -10017,8 +10017,10 @@ li.battle-slot:not([data-skill]) {
 [data-gear-stat='maxHp'] { --stat: #56d96a; }
 [data-gear-stat='regen'] { --stat: #9ce8a0; }
 [data-gear-stat='finalReduce'] { --stat: #2fd3bd; }
-[data-gear-stat='resist'] { --stat: #ff8ccf; }
-[data-gear-stat='recovery'] { --stat: #ffb8e0; }
+[data-gear-stat='bossReduce'] { --stat: #ff8ccf; }
+[data-gear-stat='healing'] { --stat: #ffb8e0; }
+[data-gear-stat='bodyShield'] { --stat: #9fd0ff; }
+[data-gear-stat='penetration'] { --stat: #ffd27a; }
 [data-gear-stat='moveSpeed'] { --stat: #dfe7f2; }
 [data-gear-stat='dodge'] { --stat: #c3f53c; }
 [data-gear-stat='cooldown'] { --stat: #8f9bff; }

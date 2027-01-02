@@ -10,7 +10,7 @@
  */
 export const DRAGON_PALM = {
   /** Tính từ lúc đẩy chưởng, khi rồng rời thân người. */
-  cooldown: 12,
+  cooldown: 10,
   /**
    * Lúc xoay quanh nhân vật. `turns` là số vòng, nhận cả số lẻ như 0.5; bằng 0 thì rồng bay thẳng ra ngay. Mỗi con quái trúng
    * một lần trong lúc xoay, và vẫn trúng thêm được lúc rồng lao đi. `hitRadius` đo từ đầu rồng, phải đủ rộng để chạm
@@ -26,8 +26,8 @@ export const DRAGON_PALM = {
   wavelength: 5.6,
   bodyLength: 7,
   /** Mỗi con quái trúng thân rồng một lần. `radius` đo từ đầu rồng. */
-  pierce: { damage: 50, radius: 0.95, knockback: 5 },
-  blast: { damage: 75, radius: 3.4, knockback: 9 },
+  pierce: { damage: 55, radius: 1.4, knockback: 5 },
+  blast: { damage: 85, radius: 4.2, knockback: 9 },
   color: 0x3ff0b8,
 } as const;
 

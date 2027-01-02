@@ -36,6 +36,7 @@ interface Trench {
   width: number;
   damage: number;
   left: number;
+  isFromMajor: boolean;
 }
 
 export class SwordTrenches implements GameSystem {
@@ -56,7 +57,7 @@ export class SwordTrenches implements GameSystem {
       }));
       mesh.visible = false;
       mesh.position.y = 0.018;
-      return { mesh, x: 0, z: 0, dx: 1, dz: 0, length: 0, width: 0, damage: 0, left: 0 };
+      return { mesh, x: 0, z: 0, dx: 1, dz: 0, length: 0, width: 0, damage: 0, left: 0, isFromMajor: false };
     });
     this.group.name = 'swordTrenches';
     this.group.add(...this.trenches.map(({ mesh }) => mesh));
@@ -66,7 +67,7 @@ export class SwordTrenches implements GameSystem {
   add(x: number, z: number, dx: number, dz: number, length: number, width: number, seconds: number, damage: number, isBlood = false): void {
     const trench = this.trenches[(isBlood ? COUNT : 0) + this.next];
     this.next = (this.next + 1) % COUNT;
-    Object.assign(trench, { x, z, dx, dz, length, width, damage, left: seconds });
+    Object.assign(trench, { x, z, dx, dz, length, width, damage, left: seconds, isFromMajor: this.combat.isMajorStrike });
     trench.mesh.position.set(x, 0.018, z);
     trench.mesh.rotation.y = -Math.atan2(dz, dx);
     trench.mesh.scale.set(length, 1, width);
@@ -88,7 +89,7 @@ export class SwordTrenches implements GameSystem {
       const across = Math.abs(px * trench.dz - pz * trench.dx);
       if (this.rest > 0 || trench.left === 0 || along < 0 || along > trench.length || across > trench.width / 2 + preset.radius * 0.3) continue;
       // Đang lướt thì không trúng, và cũng không tính nhịp.
-      const result = this.combat.hitPlayer({ damage: trench.damage, knockback: 0, directionX: trench.dx, directionZ: trench.dz });
+      const result = this.combat.hitPlayer({ damage: trench.damage, knockback: 0, directionX: trench.dx, directionZ: trench.dz, isFromMajor: trench.isFromMajor });
       if (result !== 'IGNORED') this.rest = HIT_GAP;
     }
   }

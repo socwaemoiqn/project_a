@@ -54,6 +54,13 @@ export class AttackSlot {
   advance(dt: number, context: SpecialContext): void {
     const { enemy } = this;
     if (!enemy) return;
+    // Đòn của boss và tinh anh được đánh dấu để `bossReduce` của người chơi tính vào.
+    context.combat.isMajorStrike = enemy.isMajorFoe;
+    this.run(enemy, dt, context);
+    context.combat.isMajorStrike = false;
+  }
+
+  private run(enemy: Enemy, dt: number, context: SpecialContext): void {
     const { special } = enemy;
     // Bị giết hoặc bị choáng giữa chừng thì đòn mất luôn.
     if (!special || !enemy.isAlive || enemy.specialPhase === 'NONE') {

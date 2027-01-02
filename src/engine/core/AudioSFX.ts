@@ -21,6 +21,8 @@ const VOLUME_RAMP = 0.01;
 /** Tiếng mưa: độ to, và vòng lặp đủ dài để không nghe ra chỗ nối. */
 const RAIN_GAIN = 0.16;
 const RAIN_LOOP_SECONDS = 3;
+/** Tiếng gió lúc giật mạnh nhất. */
+const WIND_GAIN = 0.2;
 /** Độ to của tiếng mưa đổi ít hơn mức này thì thôi, để không đặt lại mỗi frame. */
 const RAIN_STEP = 0.04;
 /** Hai tiếng tách của vòng quay cách nhau ít nhất chừng này giây, để lúc quay nhanh không thành tiếng rè. */
@@ -75,6 +77,8 @@ export class AudioSFX {
   private rain: { source: AudioBufferSourceNode; gain: GainNode } | null = null;
   private rainBuffer: AudioBuffer | null = null;
   private rainLevel = 0;
+  private wind: { source: AudioBufferSourceNode; gain: GainNode } | null = null;
+  private windLevel = 0;
   /** Hàm dừng của từng tiếng tách trong lượt quay hiện tại. */
   private readonly wheelStops: (() => void)[] = [];
   private readonly abort = new AbortController();
@@ -587,14 +591,32 @@ export class AudioSFX {
     this.rain.gain.gain.setTargetAtTime(RAIN_GAIN * level, this.context.currentTime, 0.05);
   }
 
-  private startRain(context: AudioContext, output: GainNode): { source: AudioBufferSourceNode; gain: GainNode } {
+  /**
+   * Tiếng gió của Mưa Sét, to nhỏ theo từng luồng giật. Gọi được mỗi frame.
+   * @param level 0..1, 0 là lặng hoặc game đang dừng
+   */
+  setWind(level: number): void {
+    if (!this.context || !this.effects) return;
+    if (level === this.windLevel || (level > 0 && level < 1 && Math.abs(level - this.windLevel) < RAIN_STEP)) return;
+    this.windLevel = level;
+    if (level === 0) {
+      this.wind?.source.stop();
+      this.wind?.gain.disconnect();
+      this.wind = null;
+      return;
+    }
+    this.wind ??= this.startRain(this.context, this.effects, 'lowpass', 480);
+    this.wind.gain.gain.setTargetAtTime(WIND_GAIN * level, this.context.currentTime, 0.12);
+  }
+
+  private startRain(context: AudioContext, output: GainNode, type: BiquadFilterType = 'bandpass', frequency = 2600): { source: AudioBufferSourceNode; gain: GainNode } {
     this.rainBuffer ??= createNoise(context, RAIN_LOOP_SECONDS);
     const source = context.createBufferSource();
     source.buffer = this.rainBuffer;
     source.loop = true;
     const filter = context.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.value = 2600;
+    filter.type = type;
+    filter.frequency.value = frequency;
     filter.Q.value = 0.35;
     const gain = context.createGain();
     gain.gain.value = 0;
@@ -606,6 +628,7 @@ export class AudioSFX {
   dispose(): void {
     this.abort.abort();
     this.setRain(0);
+    this.setWind(0);
     this.stopChannel();
     this.stopWheel();
     this.voice?.dispose();

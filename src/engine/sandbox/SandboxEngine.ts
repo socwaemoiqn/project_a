@@ -47,7 +47,7 @@ import { Enemy } from '../entities/Enemy';
 import { enemySpriteTasks, registerEnemyArt } from '../entities/enemyArt';
 import { drawEnemyPortraits } from '../entities/enemyPortraits';
 import { EnemyRenderer } from '../entities/EnemyRenderer';
-import { ANOMALIES } from '../../data/anomalies';
+import { ANOMALIES, THUNDERSTORM } from '../../data/anomalies';
 import { CRYSTAL_COLORS } from '../../data/crystalColors';
 import { GEAR_GRADES, SET_BONUS, type SetTiers } from '../../data/gear';
 import { SetBonusSystem } from '../systems/SetBonusSystem';
@@ -221,6 +221,8 @@ export class SandboxEngine {
   private readonly rain: RainSystem;
   /** Mưa của Tâm ma, chỉ có hình. */
   private readonly foeRain: RainSystem;
+  /** Mưa nhẹ của dị tượng Mưa Sét, `AnomalySystem` chạy nó. */
+  private readonly stormRain: RainSystem;
   private readonly spells: SpellSystem;
   private readonly serpent: SerpentBossSystem;
   private readonly sky: SkyMood;
@@ -385,6 +387,7 @@ export class SandboxEngine {
       onGuardBreak: () => this.actions.guardBreak(),
       onDeath: () => this.onPlayerDeath(),
       canHeal: () => !this.upgrades.blocksHealing,
+      healCut: () => this.difficulty.rules.healCut ?? 0,
       onLethal: () => {
         const ratio = this.upgrades.useRevive();
         if (ratio > 0) this.actions.reviveByPact();
@@ -510,6 +513,8 @@ export class SandboxEngine {
       onChange: () => this.run.emitProgress(),
     });
     this.foeRain = new RainSystem({ player, sky: this.sky, onChange: () => {} });
+    this.stormRain = new RainSystem({ player, onChange: () => {} }, THUNDERSTORM.rain);
+    if (this.settings.graphics === 'balanced') this.stormRain.setDensity(THUNDERSTORM.rain.lowDensity);
     this.spells = new SpellSystem({
       player, arena, vfx,
       combat: this.combat,
@@ -610,6 +615,9 @@ export class SandboxEngine {
       }),
       isBlocked: () => this.enemyAttacks.isExclusiveActive || frenzy.isActive || strikes.isActive,
       conduct: (x, z, radius) => this.hazards.conduct(x, z, radius),
+      rain: this.stormRain,
+      breeze: (x, z, radius) => this.environment.breeze(x, z, radius),
+      flash: (level) => this.sky.setSpark(level),
     });
     this.boonAttacks = new BoonAttacks({
       player, arena, combat: this.combat, vfx, stats, events, playSound: (name) => audio.play(name), shake,
@@ -1095,7 +1103,8 @@ export class SandboxEngine {
       this.run.advanceEnding(cameraDt);
     }
     // Dừng game thì tiếng mưa cũng im.
-    this.audio.setRain(isFrozen ? 0 : Math.max(this.rain.level, this.foeRain.level));
+    this.audio.setRain(isFrozen ? 0 : Math.max(this.rain.level, this.foeRain.level, this.anomalies.rainLevel));
+    this.audio.setWind(isFrozen ? 0 : this.anomalies.wind);
     this.updateCamera(cameraDt);
     this.mist.mesh.visible = this.isMisty && this.intro.focus === null;
     const { rig, position } = this.player;
@@ -1428,7 +1437,7 @@ export class SandboxEngine {
 
     this.scene.add(
       this.arena.group, this.environment.group, this.hazards.group, this.village.group, this.barrier.group, this.player.rig.root, this.dummy.root, this.enemyRenderer.group, this.vfx.group,
-      this.fiveElements.object, this.skinSkills.object, this.skills.object, this.sword.group, this.sword.aimLane.mesh, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.foeRain.group, this.spells.group, this.mimicArts.group, this.bullets.mesh, this.moveEffects.group, this.venomPools.mesh, this.bossSwords.group, this.boneWhip.group, this.soulRite.group, this.shroud.group, this.soulChains.mesh, this.devourArt.group, this.soulBanner.group, this.elderArt.group, this.trenches.group, this.pickups.group, this.anomalies.motes.mesh, this.boonAttacks.group, this.cloneArts.group, this.bodySystem.group, this.items.group, this.chests.mesh, this.encounters.group, this.numbers.mesh, this.serpent.group, this.mist.mesh, this.realmPlate.mesh, this.bodyPlate.mesh,
+      this.fiveElements.object, this.skinSkills.object, this.skills.object, this.sword.group, this.sword.aimLane.mesh, this.dragon.group, this.dragon.aimLane.mesh, this.bagua.group, this.freezeSpell.group, this.rain.group, this.foeRain.group, this.stormRain.group, this.spells.group, this.mimicArts.group, this.bullets.mesh, this.moveEffects.group, this.venomPools.mesh, this.bossSwords.group, this.boneWhip.group, this.soulRite.group, this.shroud.group, this.soulChains.mesh, this.devourArt.group, this.soulBanner.group, this.elderArt.group, this.trenches.group, this.pickups.group, this.anomalies.motes.mesh, this.boonAttacks.group, this.cloneArts.group, this.bodySystem.group, this.items.group, this.chests.mesh, this.encounters.group, this.numbers.mesh, this.serpent.group, this.mist.mesh, this.realmPlate.mesh, this.bodyPlate.mesh,
     );
     this.updateCamera(1);
   }
@@ -1463,6 +1472,7 @@ export class SandboxEngine {
   private applyGraphics(): void {
     const { graphics } = this.settings;
     this.graphics.setQuality(graphics);
+    this.stormRain?.setDensity(graphics === 'balanced' ? THUNDERSTORM.rain.lowDensity : 1);
     this.view.setShadowSize(GRAPHICS[graphics].shadowMap);
     this.arena.setLampCount(GRAPHICS[graphics].lamps);
     this.arena.setReflection(GRAPHICS[graphics].hasReflection);

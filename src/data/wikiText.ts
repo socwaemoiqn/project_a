@@ -205,7 +205,7 @@ export const WIKI_VI: WikiStrings = {
   bonusColumn: 'Sát thương và máu cộng',
   foundationTitle: 'Đột phá Trúc Cơ',
   foundationCards: [
-    { title: 'Linh dược', text: 'Mỗi lần thắng ải Hậu sơn (hạ Cửu U Yêu Vương) được một gốc. Ở thôn bấm B mở túi đồ, ghép {fuse} gốc thành một gốc cấp trên.' },
+    { title: 'Linh dược', text: 'Mỗi lần thắng ải Hậu sơn (Cửu U Yêu Vương) hoặc Linh Mạch Cổ Đàm (Thanh Mộc Giao Long) được một gốc. Ở thôn bấm B mở túi đồ, ghép {fuse} gốc thành một gốc cấp trên.' },
     { title: 'Thương Các', text: 'Gian hàng trong thôn, tới gần bấm F. Trúc Cơ Đan giá {price} Linh Thạch, chỉ cần một viên cho lần đột phá đầu.' },
     { title: 'Độ kiếp', text: 'Tu luyện tới {realm} rồi ra đài bế quan dẫn thiên lôi, sau đó đánh Tâm ma. Càng trúng ít đòn, phẩm đạt được càng cao.' },
     { title: 'Đột phá', text: 'Cũng ở đài bế quan. Tốn một linh dược đúng cấp với phẩm, lần đầu thêm một viên đan. Sau này đạt phẩm cao hơn thì đột phá tiếp để nâng.' },
@@ -215,7 +215,7 @@ export const WIKI_VI: WikiStrings = {
   gradeWinOnly: 'Chỉ cần thắng',
   gradeMaxHits: 'Tối đa {count} đòn',
   gradeHerb: 'Linh dược cần',
-  herbsTitle: 'Tỉ lệ linh dược Cửu U Yêu Vương rơi',
+  herbsTitle: 'Tỉ lệ linh dược rơi: Hậu sơn / Linh Mạch Cổ Đàm',
   faqTitle: 'Hỏi đáp',
   faq: [
     { question: 'Sao E và R chưa bấm được?', answer: 'Hai ô này tự mở khi nhân vật đạt đủ cấp trong trận.' },
@@ -347,7 +347,7 @@ export const WIKI_EN: WikiStrings = {
   bonusColumn: 'Damage and health bonus',
   foundationTitle: 'Breaking through to Foundation',
   foundationCards: [
-    { title: 'Herbs', text: 'Each Back Mountain victory (slaying the Nether Demon King) drops one. Press B in the village to open your bag and fuse {fuse} into one of the next grade.' },
+    { title: 'Herbs', text: 'Each victory in Back Mountain (Nether Demon King) or the Ancient Spirit Pool (Azure Wood Dragon) drops one. Press B in the village to open your bag and fuse {fuse} into one of the next grade.' },
     { title: 'Trading Pavilion', text: 'The stall in the village; walk up and press F. A Foundation Pill costs {price} Spirit Stones, and you only need one for your first breakthrough.' },
     { title: 'Tribulation', text: 'Reach {realm}, then draw the lightning at the seclusion platform and fight your Inner Demon. The fewer hits you take, the higher the grade.' },
     { title: 'Breakthrough', text: 'Also at the platform. It costs one herb matching the grade, plus a pill the first time. Earn a higher grade later to upgrade.' },
@@ -357,7 +357,7 @@ export const WIKI_EN: WikiStrings = {
   gradeWinOnly: 'Just win',
   gradeMaxHits: 'At most {count}',
   gradeHerb: 'Herb needed',
-  herbsTitle: 'Nether Demon King herb drop rates',
+  herbsTitle: 'Herb drop rates: Back Mountain / Ancient Spirit Pool',
   faqTitle: 'Questions',
   faq: [
     { question: 'Why can’t I use E and R yet?', answer: 'Both slots open by themselves at higher run levels.' },

@@ -220,6 +220,10 @@ export class Enemy implements CombatTarget, Poolable {
   get isBoss(): boolean {
     return this.definition.rank === 'boss';
   }
+  /** Boss hoặc tinh anh, gồm cả Thạch Ma. */
+  get isMajorFoe(): boolean {
+    return this.definition.rank !== 'minion' || this.championId !== null;
+  }
   /** Nhân với mọi sát thương con này gây ra: lúc sinh ra, giai đoạn nổi giận và tuyệt kỹ. */
   get damageScale(): number {
     return this.baseDamage * this.frenzyDamage * (this.currentPhase?.damage ?? 1);

@@ -1058,7 +1058,7 @@ test('túi đồ và ghép tinh: ẩn món bằng 0, trạng thái trống, nút
   assert.deepEqual(claimed, ['challenge:first_brew', 'challenge:crystal_5']);
 });
 
-test('linh dược: chỉ thắng Hậu sơn mới rơi một gốc, ghép ba thành một, mua đan trừ đúng giá, không âm, tải lại vẫn còn', async (page) => {
+test('linh dược: chỉ thắng Hậu sơn và Cổ Đàm mới rơi một gốc, ghép ba thành một, mua đan trừ đúng giá, không âm, tải lại vẫn còn', async (page) => {
   const countHerbs = () => page.evaluate(() => Object.values(engine.saves.loadSlot(0).herbs).reduce((sum, count) => sum + count, 0));
   await startStage(page, 'rung_thon');
   await win(page);
@@ -4913,12 +4913,13 @@ test('dị tượng mới: Mưa Sét đánh cả người lẫn quái, Linh Tri�
     player.position.set(0, 0, 0);
     anomalies.update(5, { canFight: true, billboard: engine.view.camera.quaternion });
     const warned = anomalies.isStriking;
+    const raining = anomalies.rainLevel > 0 && anomalies.wind > 0;
     run.setAnomaly(null);
-    return { faster, gained, restored, wolfLost, warned, cleared: anomalies.isStriking };
+    return { faster, gained, restored, wolfLost, warned, raining, dry: anomalies.rainLevel === 0 && anomalies.wind === 0, cleared: anomalies.isStriking };
   });
   assert.ok(Math.abs(run.faster + 0.15) < 1e-9 && run.restored === 0, `hồi chiêu ${run.faster}`);
   assert.ok(Math.abs(run.gained - 6) < 1e-9, `XP ${run.gained}`);
-  assert.ok(run.wolfLost > 0 && run.warned && !run.cleared, JSON.stringify(run));
+  assert.ok(run.wolfLost > 0 && run.warned && run.raining && run.dry && !run.cleared, JSON.stringify(run));
 });
 
 test('Cơ Duyên: Trainer F8 thêm và bỏ thẻ giữa trận, hiện mức bù, khoá thẻ bị cấm', async (page) => {
@@ -5654,7 +5655,7 @@ test('ải ngắn: ô lưu cũ đã mở Hậu sơn hoặc Cổ Đàm thì vẫn
   assert.deepEqual(await stagesOf(3, ['stage:rung_thon']), ['rung_thon', 'duong_nui', 'stage_1']);
   assert.deepEqual(await stagesOf(3, ['stage:rung_thon', 'stage:stage_1']), ['rung_thon', 'duong_nui', 'stage_1', 'khe_linh_mach', 'co_dam']);
   await startStage(page, 'rung_thon'); // Ghi lại ô lưu ở phiên bản mới.
-  assert.equal((await saved(page, 'slot-1')).version, 12);
+  assert.equal((await saved(page, 'slot-1')).version, 14);
   assert.deepEqual(await stagesOf(4, ['stage:rung_thon']), ['rung_thon', 'duong_nui']);
   // Ô của bản ải ngắn đầu tiên: đã thắng Đường núi thì Lối vào hậu sơn vẫn mở.
   assert.deepEqual(await stagesOf(4, ['stage:rung_thon', 'stage:duong_nui']), ['rung_thon', 'duong_nui', 'khao_hach', 'loi_hau_son']);
@@ -6930,7 +6931,7 @@ test('boss rồng: đứng đỡ trên vệt sét chỉ trúng theo nhịp, và 
   assert.ok(result.isLit && result.times.length >= 2 && result.times.length <= 4 && gaps.every((frames) => frames >= 47), JSON.stringify(result));
 });
 
-test('độc của Độc Chu lên người chơi: mất máu dần không khựng, lướt thì hết, đỡ thì không dính, không làm chết, theo hai chỉ số kháng', async (page) => {
+test('độc của Độc Chu lên người chơi: mất máu dần không khựng, lướt thì hết, đỡ thì không dính, không làm chết; giảm thương boss và tăng hồi máu', async (page) => {
   await prepareAfflictions(page);
   const result = await look(page, () => {
     const { player, combat, statSheet: stats } = engine;
@@ -6964,28 +6965,46 @@ test('độc của Độc Chu lên người chơi: mất máu dần không khự
     const floor = player.currentHp;
 
     player.hp = from;
-    stats.set('test', [{ stat: 'recovery', add: 3, from: 'rain' }, { stat: 'resist', add: 2, from: 'rain' }]);
-    const values = [stats.values.recovery, stats.values.resist];
-    const random = Math.random;
-    Math.random = () => 0.4;
-    player.envenom(20);
-    const isResisted = !player.poison.isActive;
-    Math.random = () => 0.6;
-    player.envenom(20);
-    const seconds = player.poison.time;
-    Math.random = random;
+    // Giảm thương chỉ tính với đòn của boss, tinh anh. Tăng hồi máu có trần 40% sau khi trừ phần giảm của ải.
+    stats.set('test', [{ stat: 'bossReduce', add: 1, from: 'rain' }, { stat: 'healing', add: 0.6, from: 'rain' }]);
+    player.refreshModifiers();
+    const values = [stats.values.bossReduce, Math.round(stats.values.healing * 100)];
+    const taken = (isMajor) => {
+      player.hp = from;
+      player.invulnerable = 0;
+      combat.isMajorStrike = isMajor;
+      combat.hitPlayer({ damage: 20, knockback: 0, directionX: 1, directionZ: 0 });
+      combat.isMajorStrike = false;
+      return Math.round((from - player.currentHp) * 100) / 100;
+    };
+    const hurt = [taken(false), taken(true)];
+    const healed = (cut) => {
+      const rules = engine.difficulty.rules;
+      const before = rules.healCut;
+      rules.healCut = cut;
+      player.hp = 1;
+      const gained = Math.round((player.heal(0.4, true) / player.maxHp) * 100);
+      rules.healCut = before;
+      return gained;
+    };
+    const heals = [healed(0), healed(0.3), healed(0.9)];
+    // Chờ hết khựng của hai đòn trên, để lát nữa trận hộ thân dựng đúng lúc.
+    player.hp = from;
+    window.drive(1);
     stats.set('test', []);
+    player.refreshModifiers();
+    player.curePoison();
     player.regenerate = regenerate;
     player.curePoison();
     engine.input.setVirtualBlock(true);
     window.drive(0.4);
     const guarded = [player.animator.state, bite(), player.poison.isActive];
     engine.input.setVirtualBlock(false);
-    return { atOnce, slow, hits, cured, floor, values, isResisted, seconds, guarded, events, isDead: player.isDead };
+    return { atOnce, slow, hits, cured, floor, values, hurt, heals, guarded, events, isDead: player.isDead };
   });
   assert.deepEqual(result, {
-    atOnce: 20, slow: 8, hits: 0, cured: true, floor: 1, values: [1, 0.6], isResisted: true, seconds: 2, guarded: ['BLOCK', 'BLOCK_IMPACT', false],
-    events: [true, false, true, false, true, false, true, false], isDead: false,
+    atOnce: 20, slow: 8, hits: 0, cured: true, floor: 1, values: [0.15, 60], hurt: [20, 17], heals: [56, 52, 28], guarded: ['BLOCK', 'BLOCK_IMPACT', false],
+    events: [true, false, true, false, true, false], isDead: false,
   });
   await page.evaluate(() => engine.player.envenom(20));
   await page.waitForSelector('.orb-hp[data-poisoned] .orb-poison', { state: 'attached' });

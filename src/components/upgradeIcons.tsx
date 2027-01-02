@@ -8,8 +8,10 @@ import type { SkillId } from '../data/skills';
 import type { StatId } from '../data/stats';
 
 const PATHS: Readonly<Record<StatId, string>> = {
-  resist: 'M12 1l9 3v8c0 5-4 9-9 11-5-2-9-6-9-11V4zM12 4L6 6v6c0 3 2 6 6 8zM12 8v8c2-1 3.500-2.500 3.500-5V9z',
-  recovery: 'M12 3a9 9 0 11-9 9h3a6 6 0 106-6v3L6 4.500 12 0zM11 8h2v4l3 2-1 2-4-3z',
+  bossReduce: 'M12 1l9 3v8c0 5-4 9-9 11-5-2-9-6-9-11V4zM6 6l3 4h6l3-4-1 8-3 2v3h-4v-3l-3-2z',
+  healing: 'M12 21C5 16 2 12 2 8a5 5 0 0110-2 5 5 0 0110 2c0 4-3 8-10 13zM11 7v3H8v2h3v3h2v-3h3v-2h-3V7z',
+  bodyShield: 'M12 1l9 3v8c0 5-4 9-9 11-5-2-9-6-9-11V4zM12 4L6 6v6c0 3 2 6 6 8zM12 8v8c2-1 3.500-2.500 3.500-5V9z',
+  penetration: 'M21 3v7l-2.5-2.5-9 9L7 14l9-9L13.500 3zM3 10l4-7 2 1-3 6 4 2-2 2zM12 19l2-2 2 4 5-3 1 2-7 4z',
   damage: 'M13 1L4 14h6l-1 9 10-14h-7z',
   moveSpeed: 'M3 5l8 7-8 7v-4l4-3-4-3zM12 5l9 7-9 7v-4l4-3-4-3z',
   maxHp: 'M12 21C5 16 2 12 2 8a5 5 0 0110-2 5 5 0 0110 2c0 4-3 8-10 13z',

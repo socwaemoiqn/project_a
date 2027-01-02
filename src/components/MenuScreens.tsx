@@ -9,7 +9,7 @@ import { FILM_FLAGS, FILM_IDS, FILMS, filmImage, type FilmId } from '../data/fil
 import type { PresetId } from '../data/characterConfig';
 import type { Lang, Strings } from '../data/locale';
 import { DEFAULT_LOADOUT, SKILL_IDS, SPECIAL_SLOT_LEVELS } from '../data/skills';
-import { HERBS } from '../data/herbs';
+import { isHerbStage } from '../data/herbs';
 import { BASE_SKILL_SLOTS, MAX_SKILL_SLOTS } from '../data/unlocks';
 import { STAGES, type StageId } from '../data/stages';
 import type { EngineEvents, EventBus, RunSummary } from '../engine/core/EventBus';
@@ -209,7 +209,7 @@ function SummaryScreen({ bus, strings, lang, stage, isStory, isVictory, summary,
         </header>
         <div className="summary-body">
           <div className="summary-col">
-            {!isPractice && <SummaryRewards bus={bus} strings={strings} summary={summary} isVictory={isVictory} dropsHerb={stage === HERBS.stage} />}
+            {!isPractice && <SummaryRewards bus={bus} strings={strings} summary={summary} isVictory={isVictory} dropsHerb={isHerbStage(stage)} />}
             {isPractice ? <p>{strings.practiceNote}</p> : summary.isAssisted && <p>{strings.assisted}</p>}
             {summary.openedTier && <p className="tier-opened">{strings.tiers.opened.replace('{tier}', strings.tiers.names[summary.openedTier])}</p>}
             {summary.stars && (

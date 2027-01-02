@@ -34,6 +34,7 @@ export class SkyMood {
   private rain = 0;
   private gloom = 0;
   private flash = 0;
+  private spark = 0;
   private dusk = 0;
   private shade = 0;
   private omen = 0;
@@ -126,6 +127,13 @@ export class SkyMood {
     this.apply();
   }
 
+  /** @param level chớp của sét Mưa Sét đang sáng bao nhiêu, 0..1 */
+  setSpark(level: number): void {
+    if (this.spark === level) return;
+    this.spark = level;
+    this.apply();
+  }
+
   /** @param strength trời sầm đi vì dị tượng Mưa Sét bao nhiêu, 0..1 */
   setTempest(strength: number): void {
     if (this.tempest === strength) return;
@@ -134,9 +142,11 @@ export class SkyMood {
   }
 
   private apply(): void {
-    const { rain, gloom, flash, dusk, omen, blackout, blood, tempest } = this;
+    const { rain, gloom, spark, dusk, omen, blackout, blood, tempest } = this;
     const { sun, skyLight, skies, setExposure } = this.context;
     const { light, scenery, tintStrength, flash: bolt } = SERPENT_STORM;
+    // Chớp của giông rồng và của sét Mưa Sét dùng chung một kiểu loé.
+    const flash = Math.max(this.flash, spark);
     const dim = lerp(1, RAIN_DIM, rain) * lerp(1, light, gloom) * lerp(1, DUSK.light, dusk) * lerp(1, OMEN.light, omen) * lerp(1, BLACKOUT.light, blackout) * lerp(1, DUSK.light, this.shade) * lerp(1, THUNDERSTORM.sky.light, tempest);
     sun.intensity = this.sunIntensity * (dim + flash * bolt.light);
     skyLight.intensity = this.skyIntensity * (dim + flash * bolt.light);
