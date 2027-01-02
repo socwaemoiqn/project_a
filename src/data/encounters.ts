@@ -88,7 +88,7 @@ export const ENCOUNTER_PLAN = {
   events: 2,
   missions: 1,
   /** Khả năng mỗi suất xảy ra, xét riêng từng suất, nên có trận không gặp gì. */
-  chance: 0.3,
+  chance: 0.35,
   from: 0.15,
   to: 0.85,
   /** Hai mốc cách nhau ít nhất chừng này. */

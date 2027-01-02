@@ -8,7 +8,7 @@ export const CO_DUYEN = {
   /** Tới chừng này phần thời gian của màn thì có thể gặp cơ duyên, mỗi mốc xét một lần. */
   at: [0.1, 0.4, 0.65],
   /** Khả năng gặp ở mỗi mốc, độc lập với nhau. Trượt thì mốc đó qua luôn, nên có trận không gặp lần nào. */
-  chance: 0.3,
+  chance: 0.35,
   /** Số thẻ mỗi lần. */
   offer: 3,
   /** Tỉ lệ ra phẩm Linh và Tiên ở từng lần, còn lại là Phàm. Mỗi trận gặp Tiên nhiều nhất một lần, gặp rồi thì phần của Tiên dồn sang Linh. */

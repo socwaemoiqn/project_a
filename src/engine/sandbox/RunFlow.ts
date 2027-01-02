@@ -2,7 +2,7 @@
  * @file Luồng của một ván: menu, thôn, chơi, tạm dừng, chọn thẻ lên cấp, mở rương, chọn thẻ Cơ Duyên, thắng, thua, kỷ lục, Linh Thạch, mốc mở kỹ năng, thử thách (đếm lần lướt và trúng đòn, trao thưởng qua `Challenges`), linh dược rơi từ boss, Thiên Nghịch Châu, chơi lại, và chặn vào ải khi bộ chưa đủ kỹ năng (`checkEntry`). Ván nào tự có sự kiện giữa trận (`hasEncounters`) cũng quyết ở đây. Bỏ ván giữa chừng để về thôn thì vẫn nhận Linh Thạch như khi thua.
  * Cũng giữ việc ghép linh dược, mua Trúc Cơ Đan ở thôn, bộ kỹ năng mang theo (ải Luyện tập và Phòng thử có bộ riêng) và việc tu luyện ở thôn. Ván Tâm ma (`startDuel`) không có thẻ, XP, Cơ Duyên, kỹ năng thường và không ghi kỷ lục. Trận đi từ cảnh độ kiếp mà thắng thì lưu phẩm cao nhất.
  * Lần ngã đầu của ván, nếu đã mở Thiên Nghịch Châu, game dừng chờ người chơi chọn; dùng châu thì Linh Thạch và tỉ lệ rơi đồ giảm, không tính kỷ lục nhưng vẫn mở ải và kỹ năng.
- * Dị tượng của trận (anomalies.ts) cũng bốc ở đây lúc vào trận (`rollAnomaly`, bấm Chơi lại thì giữ nguyên): chỉ ở ải đã từng thắng, không có ở Luyện tập, Phòng thử, Tâm ma và bậc Hiểm; nó nhân Linh Thạch.
+ * Dị tượng của trận (anomalies.ts) cũng bốc ở đây lúc vào trận (`rollAnomaly`, bấm Chơi lại thì giữ nguyên): có ở mọi ải và mọi bậc, kể cả ải chưa thắng, không có ở Luyện tập, Phòng thử và Tâm ma; nó nhân Linh Thạch.
  * Bậc độ khó của ải (tiers.ts) nhân Linh Thạch; bậc Khó và Hiểm chỉ lưu sao riêng, không tính kỷ lục và không có thưởng thắng lần đầu.
  * Trainer đổi thẻ Cơ Duyên và Thẻ Nghịch Thiên giữa trận qua `setBoon`, `setPact`.
  * Mốc tu luyện cho thêm lượt đổi thẻ, một thẻ lúc vào trận và tầm hút. Lúc thắng còn chấm sao và thưởng Linh Thạch lần đầu thắng ải.
@@ -611,11 +611,11 @@ export class RunFlow {
     return this.milestones.includes(`stage:${stage}`) || Object.values(records).some(({ wins }) => wins > 0);
   }
 
-  /** Dị tượng của ván sắp vào. Chỉ gọi `Math.random` khi ván đủ điều kiện. Gọi sau khi đã chốt bậc. */
+  /** Dị tượng của ván sắp vào. Chỉ gọi `Math.random` khi ván đủ điều kiện. */
   private rollAnomaly(stage: StageId): AnomalyId | null {
     if (this.isTesting || STAGES[stage].isPractice) return null;
     if (this.forcedAnomaly) return this.forcedAnomaly === 'none' ? null : this.forcedAnomaly;
-    if (!this.isAnomalyEnabled || this.currentTier === 'perilous' || !this.hasWon(stage)) return null;
+    if (!this.isAnomalyEnabled) return null;
     if (Math.random() >= ANOMALY_PLAN.chance) return null;
     return ANOMALY_IDS[Math.floor(Math.random() * ANOMALY_IDS.length)];
   }
