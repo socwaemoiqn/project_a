@@ -269,7 +269,7 @@
 .wiki-stage header .wiki-stars { color: var(--accent); }
 .wiki-stars i { font-style: normal; opacity: 0.22; }
 .wiki-stage > h4 { margin: 18px 0 8px; color: var(--accent); }
-.wiki-foes { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.wiki-foes { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
 .wiki-foe { display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: center; padding: 12px; border: 1px solid var(--line); background: rgb(20 52 51 / 70%); }
 .wiki-foe[data-kind='champion'] { border-color: var(--accent); }
 .wiki-foe[data-kind='boss'] { grid-template-columns: 160px 1fr; border-color: var(--accent); background: linear-gradient(120deg, rgb(110 30 22 / 55%), rgb(20 40 40 / 80%)); }
@@ -278,6 +278,19 @@
 .wiki-foe p { margin: 0 0 6px; font-size: 14px; }
 .wiki-foe .foe-elements { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; }
 .wiki-foe .element-badge { display: inline-flex; align-items: center; gap: 4px; color: var(--element); font-size: 13px; }
+
+.wiki-facts, .wiki-numbers { display: grid; gap: 3px; margin: 0 0 12px; font-size: 13px; }
+.wiki-numbers { margin: 8px 0 6px; }
+.wiki-facts div { display: grid; grid-template-columns: 150px 1fr; gap: 10px; }
+.wiki-numbers div { display: grid; grid-template-columns: 104px 1fr; gap: 6px; }
+.wiki-facts dt, .wiki-numbers dt { color: var(--muted); }
+.wiki-facts dd, .wiki-numbers dd { margin: 0; }
+.wiki-numbers dd { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wiki-foe p.wiki-matchup { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 13px; }
+.wiki-matchup span { color: var(--element); }
+/* `.element-mark` vốn đặt tuyệt đối ở góc ô HUD; ở đây nó đi theo dòng chữ. */
+.wiki-matchup .element-mark, .wiki-detail h4 .element-mark { position: static; display: inline-block; width: auto; height: auto; border: 0; background: none; box-shadow: none; vertical-align: -1px; }
+.wiki-matchup .element-mark svg, .wiki-detail h4 .element-mark svg { width: 12px; height: 12px; fill: currentColor; }
 
 .wiki-spoiler { position: relative; }
 .wiki-spoiler-content { filter: blur(12px); user-select: none; }

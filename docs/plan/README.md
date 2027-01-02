@@ -2,6 +2,8 @@
 
 Cập nhật: 2026-12-30 (rà lại theo code bản 0.175.0). Đây là mục lục và thứ tự làm. Mỗi phase có một file riêng, gồm rủi ro cần thảo luận, checklist, tiêu chí xong, những điều cần chốt, backlog và ghi chú.
 
+**Đã làm thêm từ 0.176.0 tới 0.240.0** (ghi ngày 2027-01-02, xem chi tiết ở CHANGELOG.md): Chương 2 với tám ải và Phường thị, cường hóa trang bị bằng Huyền Tinh, luyện đan, Cực Cảnh, Truy nã, cây Thể Tu tới Thần Thể, thẻ Cơ Duyên và dị tượng mới, đợt đầu của Mảnh công pháp và trang Kỹ năng (Yếu quyết chưa làm), tài khoản lưu online và bảng xếp hạng. Bảng dưới đây chưa được rà lại từ bản 0.175.0.
+
 ## Thứ tự làm
 
 | Phase | Nội dung | Cỡ | Cần có trước | Trạng thái |

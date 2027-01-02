@@ -8,10 +8,10 @@ import './keys.css';
 
 /** Phím trên bàn phím minh hoạ. `row` là dòng trong `controlList` nói về phím đó. */
 const KEY_ROWS: readonly (readonly { label: string; row?: number; wide?: number }[])[] = [
-  [{ label: 'Esc', row: 13 }, { label: '1' }, { label: '2' }, { label: '3' }, { label: '4' }, { label: '5' }],
-  [{ label: 'Tab', row: 12, wide: 1.5 }, { label: 'Q', row: 3 }, { label: 'W', row: 0 }, { label: 'E', row: 4 }, { label: 'R', row: 5 }, { label: 'T' }, { label: 'Y' }, { label: 'U', row: 4 }, { label: 'I', row: 6 }, { label: 'O', row: 5 }],
-  [{ label: 'Caps', wide: 1.75 }, { label: 'A', row: 0 }, { label: 'S', row: 0 }, { label: 'D', row: 0 }, { label: 'F', row: 7 }, { label: 'G' }, { label: 'H', row: 11 }, { label: 'J', row: 1 }, { label: 'K', row: 2 }, { label: 'L', row: 3 }],
-  [{ label: 'Shift', row: 6, wide: 2.25 }, { label: 'Z' }, { label: 'X' }, { label: 'C', row: 9 }, { label: 'V', row: 8 }, { label: 'B', row: 10 }, { label: 'N' }, { label: 'M' }],
+  [{ label: 'Esc', row: 16 }, { label: '1', row: 12 }, { label: '2', row: 12 }, { label: '3', row: 12 }, { label: '4' }, { label: '5' }],
+  [{ label: 'Tab', row: 15, wide: 1.5 }, { label: 'Q', row: 3 }, { label: 'W', row: 0 }, { label: 'E', row: 4 }, { label: 'R', row: 5 }, { label: 'T' }, { label: 'Y' }, { label: 'U', row: 4 }, { label: 'I', row: 6 }, { label: 'O', row: 5 }],
+  [{ label: 'Caps', wide: 1.75 }, { label: 'A', row: 0 }, { label: 'S', row: 0 }, { label: 'D', row: 0 }, { label: 'F', row: 7 }, { label: 'G', row: 13 }, { label: 'H', row: 11 }, { label: 'J', row: 1 }, { label: 'K', row: 2 }, { label: 'L', row: 3 }],
+  [{ label: 'Shift', row: 6, wide: 2.25 }, { label: 'Z' }, { label: 'X', row: 14 }, { label: 'C', row: 9 }, { label: 'V', row: 8 }, { label: 'B', row: 10 }, { label: 'N' }, { label: 'M' }],
   [{ label: 'Space', row: 3, wide: 6 }],
 ];
 const MOUSE = [{ side: 'left', row: 1 }, { side: 'right', row: 2 }] as const;

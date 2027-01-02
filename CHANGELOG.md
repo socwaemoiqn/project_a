@@ -4,6 +4,13 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.241.0 - 2027-01-02 19:55 - Cẩm Nang theo kịp game
+
+- [Tính năng] Cẩm Nang, mục Ải và yêu ma: chọn được bậc Thường, Khó, Hiểm; mỗi ải có lực chiến đề xuất, kháng và né, giờ tinh anh ra, đồ rơi; mỗi quái, tinh anh, boss có máu, sát thương và hệ nào đánh đau hơn hay yếu đi, lấy thẳng từ số trong game.
+- [Tính năng] Cẩm Nang thêm mục Thôn và chế tạo (trang bị, cường hóa, luyện đan, tiến hóa chiêu, Thể Tu, treo thưởng, xếp hạng) và phần Cực Cảnh, sự kiện giữa trận.
+- [Sửa lỗi] Cẩm Nang và tab Phím bấm thêm các phím G, X và 1 tới 3; sửa lời về lưu tiến trình và chỗ rơi Huyền Tinh.
+- [Tài liệu] Mục lục kế hoạch ghi thêm những gì đã làm tới bản 0.240.0.
+
 ## 0.240.0 - 2027-01-02 16:35 - Bảng xếp hạng
 
 - [Tính năng] Bảng xếp hạng Cảnh giới và Lực chiến, xem được từ menu, trong thôn (phím X) và ở bảng tạm dừng.
