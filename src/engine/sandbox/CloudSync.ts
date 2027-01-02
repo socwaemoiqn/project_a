@@ -1,5 +1,6 @@
 /**
- * @file Tài khoản và đồng bộ ô lưu với Supabase. Máy vẫn là nơi chơi: ô lưu ghi vào trình duyệt như cũ, rồi mới đẩy lên.
+ * @file Tài khoản và đồng bộ ô lưu với Supabase. Đã đăng nhập thì tài khoản là bản chính: game dùng kho ô lưu riêng của tài khoản (`SaveStore.useAccount`), trình duyệt chỉ giữ bản tạm để mất mạng không mất tiến trình.
+ * Đăng xuất thì về ô khách; đăng ký mới nhận bản chép của ô khách.
  * Đồng bộ lúc mở game, lúc đăng nhập, vài giây sau khi ô lưu đổi, khi về menu, khi ẩn tab và khi có mạng lại. Bản trên mạng chỉ được ghi xuống máy khi đang ở menu.
  * Luật từng ô ở `cloudPlan`, gọi mạng ở `cloudApi`. Giao diện là `AccountDialog`, qua `account:change` và các lệnh `cmd:account-*`, `cmd:cloud-*`. `SandboxEngine` tạo.
  */
@@ -24,12 +25,10 @@ export interface CloudSyncContext {
   onApplied: () => void;
 }
 
-/** Những gì máy nhớ về lần đồng bộ gần nhất. */
+/** Những gì máy nhớ về lần đồng bộ gần nhất của một tài khoản. */
 interface SyncNote {
-  owner: string;
   base: (string | null)[];
   deleted: boolean[];
-  foreign: boolean[];
   syncedAt: number | null;
 }
 
@@ -39,6 +38,8 @@ interface CloudData {
 }
 
 const slotList = <T>(value: T): T[] => Array.from({ length: SAVE_SLOTS }, () => value);
+const syncNoteName = (userId: string): string => `${SYNC_NOTE}:${userId}`;
+const emptyNote = (): SyncNote => ({ base: slotList(null), deleted: slotList(false), syncedAt: null });
 
 /** So hai số version dạng `1.2.3`. Dương là `a` mới hơn. */
 function compareVersions(a: string, b: string): number {
@@ -60,6 +61,8 @@ export class CloudSync {
   /** Đang tự ghi xuống ô lưu, nên không tính là người chơi đổi. */
   private isApplying = false;
   private isDisposed = false;
+  /** Lúc tạo phải đổi kho ô lưu, nên `start` đọc lại ô đang dùng. */
+  private isSwitched = false;
   private readonly abort = new AbortController();
   private readonly unsubscribe: (() => void)[];
 
@@ -73,6 +76,8 @@ export class CloudSync {
       bus.on('cmd:cloud-resolve', ({ choices }) => void this.run(() => this.reconcile(choices))),
       bus.on('flow:change', ({ phase }) => { if (phase === 'MENU') this.schedule(0); }),
     ];
+    const owner = api.isCloudConfigured ? this.session?.userId ?? null : null;
+    if (saves.account !== owner) this.isSwitched = saves.useAccount(owner);
     if (!api.isCloudConfigured) return;
     saves.onSlotChange = (slot, isDeleted) => this.noteChange(slot, isDeleted);
     const { signal } = this.abort;
@@ -81,6 +86,7 @@ export class CloudSync {
   }
 
   start(): void {
+    if (this.isSwitched) this.context.onApplied();
     this.report();
     void this.sync();
   }
@@ -125,7 +131,11 @@ export class CloudSync {
     } else {
       const code = error instanceof api.CloudFailure ? error.code : 'unknown';
       if (!(error instanceof api.CloudFailure)) console.warn('Cloud sync failed', error);
-      if (code === 'session') this.context.saves.writeNote(SESSION_NOTE, null);
+      if (code === 'session') {
+        // Bản tạm của tài khoản được giữ lại, đăng nhập lại thì đồng bộ tiếp.
+        this.context.saves.writeNote(SESSION_NOTE, null);
+        this.follow();
+      }
       this.status = code === 'offline' ? 'offline' : 'error';
       this.error = code;
     }
@@ -133,17 +143,16 @@ export class CloudSync {
   }
 
   private noteChange(slot: number, isDeleted: boolean): void {
-    if (this.isApplying) return;
-    const note = this.readNote<SyncNote>(SYNC_NOTE);
-    if (note) {
-      note.deleted[slot] = isDeleted;
-      this.writeNote(SYNC_NOTE, note);
-    }
+    const owner = this.context.saves.account;
+    if (this.isApplying || owner === null) return;
+    const note = this.readNote<SyncNote>(syncNoteName(owner)) ?? emptyNote();
+    note.deleted[slot] = isDeleted;
+    this.writeNote(syncNoteName(owner), note);
     this.schedule(PUSH_DELAY_MS);
   }
 
   private schedule(delay: number): void {
-    if (!api.isCloudConfigured || !this.session) return;
+    if (!api.isCloudConfigured || (!this.session && this.context.saves.account === null)) return;
     window.clearTimeout(this.timer);
     this.timer = window.setTimeout(() => void this.sync(), delay);
   }
@@ -165,23 +174,81 @@ export class CloudSync {
   }
 
   private async signIn({ username, password, isNew }: { username: string; password: string; isNew: boolean }): Promise<void> {
+    const { saves, onApplied } = this.context;
     this.status = 'syncing';
     this.error = null;
     this.report();
     const session = await (isNew ? api.signUp : api.signIn)(username, password);
+    // Tài khoản mới tạo nhận bản chép của các ô khách. Ô khách vẫn nguyên.
+    const guest = isNew && saves.account === null ? slotList(null).map((_, slot) => saves.exportSlot(slot)) : null;
+    const active = saves.activeSlot;
     this.writeNote(SESSION_NOTE, session);
     this.conflicts = [];
+    if (this.follow() && guest) {
+      guest.forEach((text, slot) => { if (text !== null) saves.importSlot(slot, text); });
+      saves.selectSlot(active);
+      onApplied();
+    }
     await this.reconcile();
+    this.selectPlayedSlot();
   }
 
+  /** Vừa đăng nhập mà ô đang chọn trống thì chuyển sang ô chơi gần nhất, để không tưởng là mất save. */
+  private selectPlayedSlot(): void {
+    const { saves, canApply, onApplied } = this.context;
+    if (saves.account === null || !canApply() || saves.loadSlot(saves.activeSlot)) return;
+    const played = saves.loadSlots()
+      .flatMap((save, slot) => (save ? [{ slot, at: save.playedAt }] : []))
+      .sort((a, b) => b.at - a.at)[0];
+    if (!played) return;
+    saves.selectSlot(played.slot);
+    onApplied();
+  }
+
+  /** Đẩy nốt rồi về ô khách. Bản tạm của tài khoản chỉ bị bỏ khi mọi ô đã lên mạng. */
   private async signOut(): Promise<void> {
+    const { saves } = this.context;
     const { session } = this;
-    if (session) await api.signOut(session);
-    this.context.saves.writeNote(SESSION_NOTE, null);
+    let isSynced = false;
+    if (session) {
+      try {
+        await this.reconcile();
+        isSynced = this.conflicts.length === 0 && this.isAllPushed(session.userId);
+      } catch (error) {
+        console.warn('Could not sync before signing out', error);
+      }
+      await api.signOut(session);
+    }
+    saves.writeNote(SESSION_NOTE, null);
     this.status = 'idle';
     this.error = null;
     this.conflicts = [];
+    if (this.follow() && isSynced && session) {
+      saves.clearAccount(session.userId);
+      saves.writeNote(syncNoteName(session.userId), null);
+    }
     this.report();
+  }
+
+  private isAllPushed(userId: string): boolean {
+    const { saves } = this.context;
+    const note = this.readNote<SyncNote>(syncNoteName(userId));
+    return saves.account === userId && note !== null && note.base.every((base, slot) => (
+      saves.exportSlot(slot) === (base === null ? null : saves.normalizeSlot(base))
+    ));
+  }
+
+  /**
+   * Cho các ô lưu đi theo phiên đăng nhập: của tài khoản đó, hoặc ô khách.
+   * @returns false nếu chưa đổi được vì game đang không ở menu
+   */
+  private follow(): boolean {
+    const { saves, canApply, onApplied } = this.context;
+    const owner = this.session?.userId ?? null;
+    if (saves.account === owner) return true;
+    if (!canApply() || !saves.useAccount(owner)) return false;
+    onApplied();
+    return true;
   }
 
   /** Phiên còn hạn, làm mới nếu sắp hết. */
@@ -199,14 +266,15 @@ export class CloudSync {
     // Trainer đang bật thì ô lưu là bản tạm, không được đưa lên.
     if (saves.isDraft) return;
     const session = await this.freshSession();
-    if (!session) return this.report();
+    // Chưa đổi được kho ô lưu thì không đồng bộ, để save của người này không lên tài khoản kia.
+    if (!this.follow() || !session) return this.report();
     this.status = 'syncing';
     this.report();
     // Máy khác ghi xen vào giữa chừng thì đọc lại và tính lại.
     for (let attempt = 0; attempt < 3; attempt++) {
       const row = await api.fetchRow(session);
       // Đăng xuất hoặc đổi tài khoản trong lúc chờ thì bỏ.
-      if (this.isDisposed || saves.isDraft || this.session?.userId !== session.userId) return;
+      if (this.isDisposed || saves.isDraft || saves.account !== session.userId || this.session?.userId !== session.userId) return;
       if (await this.merge(session, row, choices)) {
         this.status = 'synced';
         this.error = null;
@@ -220,10 +288,8 @@ export class CloudSync {
   private async merge(session: api.CloudSession, row: api.CloudRow | null, choices: readonly CloudChoice[]): Promise<boolean> {
     const { saves, canApply, onApplied } = this.context;
     const remote = this.readRemote(row);
-    const stored = this.readNote<SyncNote>(SYNC_NOTE);
-    const note: SyncNote = stored?.owner === session.userId ? stored : {
-      owner: session.userId, base: slotList(null), deleted: slotList(false), foreign: slotList(stored !== null), syncedAt: null,
-    };
+    const name = syncNoteName(session.userId);
+    const note = this.readNote<SyncNote>(name) ?? emptyNote();
     // Chưa có dòng trên mạng thì không có gì để tải về hay xoá theo.
     if (!row) note.base = slotList(null);
     const conflicts: CloudConflict[] = [];
@@ -237,7 +303,7 @@ export class CloudSync {
       const local = saves.exportSlot(slot);
       const cloud = remote[slot];
       const base = note.base[slot] === null ? null : saves.normalizeSlot(note.base[slot]!);
-      let action = planSlot({ local, remote: cloud, base, isDeleted: note.deleted[slot], isForeign: note.foreign[slot] });
+      let action = planSlot({ local, remote: cloud, base, isDeleted: note.deleted[slot] });
       const choice = choices.find((each) => each.slot === slot);
       // Câu trả lời chỉ còn đúng khi bản trên mạng vẫn là bản người chơi đã xem.
       if (action === 'ask' && choice && this.asked.get(slot) === cloud) action = choice.keep === 'local' ? 'push' : 'pull';
@@ -259,22 +325,22 @@ export class CloudSync {
         asked.set(slot, cloud);
       }
     }
-    this.writeNote(SYNC_NOTE, note);
+    this.writeNote(name, note);
     if (isApplied) onApplied();
     if (pushes.length > 0) {
       const data: CloudData = { app: version, slots: next };
       if (!await api.writeRow(session, data, row?.revision ?? null)) return false;
       // Đọc lại, vì người chơi có thể vừa đổi ô lưu trong lúc chờ.
-      const latest = this.readNote<SyncNote>(SYNC_NOTE) ?? note;
+      const latest = this.readNote<SyncNote>(name) ?? note;
       for (const [slot, text] of pushes) {
         const isDeletedSince = text !== null && latest.deleted[slot];
         this.settle(latest, slot, text);
         latest.deleted[slot] = isDeletedSince;
       }
-      this.writeNote(SYNC_NOTE, latest);
+      this.writeNote(name, latest);
     }
-    const done = this.readNote<SyncNote>(SYNC_NOTE) ?? note;
-    this.writeNote(SYNC_NOTE, { ...done, syncedAt: Date.now() });
+    const done = this.readNote<SyncNote>(name) ?? note;
+    this.writeNote(name, { ...done, syncedAt: Date.now() });
     this.conflicts = conflicts;
     this.asked = asked;
     return true;
@@ -284,7 +350,6 @@ export class CloudSync {
   private settle(note: SyncNote, slot: number, text: string | null): void {
     note.base[slot] = text;
     note.deleted[slot] = false;
-    note.foreign[slot] = false;
   }
 
   /** Các ô trên mạng, đã đưa về đúng dạng của bản game này. */
@@ -314,7 +379,7 @@ export class CloudSync {
       username: session?.username ?? null,
       status: session || this.status === 'syncing' || this.status === 'error' || this.status === 'offline' ? this.status : 'idle',
       error: this.error,
-      syncedAt: session ? this.readNote<SyncNote>(SYNC_NOTE)?.syncedAt ?? null : null,
+      syncedAt: session ? this.readNote<SyncNote>(syncNoteName(session.userId))?.syncedAt ?? null : null,
       conflicts: session ? this.conflicts : [],
     });
   }

@@ -149,6 +149,8 @@ const BACKUP_SUFFIX = '.backup';
 const GOOD_SUFFIX = '.good';
 /** Bản bị thay khi đồng bộ online, giữ lại phòng chọn nhầm. */
 const SYNC_SUFFIX = '.sync-backup';
+/** Mã tài khoản mà các ô lưu đang thuộc về. Không có là ô của khách. */
+const ACCOUNT_KEY = `${PREFIX}account`;
 
 /**
  * Phần tử thứ i nâng dữ liệu từ phiên bản i + 1 lên i + 2, nên phiên bản hiện tại là số phần tử cộng 1. Đổi tên hoặc đổi
@@ -534,13 +536,36 @@ class BrowserStorage implements KeyValueStorage {
   }
 }
 
+/** Ô lưu của một tài khoản: cùng tên khoá, thêm đuôi mã tài khoản, nên không lẫn với ô khách hay tài khoản khác. */
+class ScopedStorage implements KeyValueStorage {
+  constructor(private readonly base: KeyValueStorage, private readonly owner: string) {}
+
+  get isPersistent(): boolean {
+    return this.base.isPersistent;
+  }
+
+  get(key: string): string | null {
+    return this.base.get(`${key}@${this.owner}`);
+  }
+
+  set(key: string, text: string): void {
+    this.base.set(`${key}@${this.owner}`, text);
+  }
+
+  remove(key: string): void {
+    this.base.remove(`${key}@${this.owner}`);
+  }
+}
+
 /**
  * Nơi duy nhất đọc và ghi dữ liệu của người chơi. Mỗi lần dùng đều đọc lại từ nơi lưu, nên hai tab cùng mở không ghi đè
  * kỷ lục và cài đặt của nhau. Riêng ô đang dùng thì mỗi tab giữ của mình, để ván đang chơi không ghi sang ô tab khác vừa chọn. Chỉ gọi khi có việc rời rạc như kết thúc ván hay đổi cài đặt, không gọi theo frame.
  */
 export class SaveStore {
-  private slot: number;
-  /** Nơi đọc ghi các ô lưu. Khác `storage` khi đang dùng bản lưu tạm. */
+  private slot = 0;
+  /** Ô lưu thật đang dùng: của khách (`storage`) hoặc của tài khoản đang đăng nhập. */
+  private home: KeyValueStorage;
+  /** Nơi đọc ghi các ô lưu. Khác `home` khi đang dùng bản lưu tạm. */
   private slots: KeyValueStorage;
   /** Ô đang dùng của bản lưu thật, giữ trong lúc dùng bản lưu tạm. */
   private realSlot: number | null = null;
@@ -548,8 +573,45 @@ export class SaveStore {
   onSlotChange: ((slot: number, isDeleted: boolean) => void) | null = null;
 
   constructor(private readonly storage: KeyValueStorage = new BrowserStorage()) {
-    this.slots = storage;
-    const slot = Number(storage.get(ACTIVE_KEY));
+    this.home = this.homeOf(storage.get(ACCOUNT_KEY));
+    this.slots = this.home;
+    this.readActiveSlot();
+  }
+
+  /** Tài khoản sở hữu các ô đang dùng, null là khách. */
+  get account(): string | null {
+    return this.storage.get(ACCOUNT_KEY);
+  }
+
+  /**
+   * Chuyển sang ô lưu của một tài khoản, hoặc về ô khách. Người gọi phải đọc lại ô đang dùng.
+   * @returns false nếu đang dùng bản lưu tạm nên chưa chuyển được
+   */
+  useAccount(userId: string | null): boolean {
+    if (this.isDraft) return false;
+    if (userId === null) this.storage.remove(ACCOUNT_KEY);
+    else this.storage.set(ACCOUNT_KEY, userId);
+    this.home = this.homeOf(userId);
+    this.slots = this.home;
+    this.readActiveSlot();
+    return true;
+  }
+
+  /** Bỏ bản tạm của một tài khoản trên máy này, chỉ gọi khi mọi ô đã lên mạng. Bản `.sync-backup` được giữ. */
+  clearAccount(userId: string): void {
+    const cache = new ScopedStorage(this.storage, userId);
+    cache.remove(ACTIVE_KEY);
+    for (let slot = 0; slot < SAVE_SLOTS; slot++) {
+      for (const suffix of ['', BACKUP_SUFFIX, GOOD_SUFFIX]) cache.remove(slotKey(slot) + suffix);
+    }
+  }
+
+  private homeOf(userId: string | null): KeyValueStorage {
+    return userId === null ? this.storage : new ScopedStorage(this.storage, userId);
+  }
+
+  private readActiveSlot(): void {
+    const slot = Number(this.slots.get(ACTIVE_KEY));
     this.slot = this.isSlot(slot) ? slot : 0;
   }
 
@@ -559,7 +621,7 @@ export class SaveStore {
 
   /** Đang dùng bản lưu tạm. */
   get isDraft(): boolean {
-    return this.slots !== this.storage;
+    return this.slots !== this.home;
   }
 
   /** Ghi chú nhỏ của phần đồng bộ online (phiên đăng nhập, mốc đồng bộ). Luôn ghi thật, kể cả khi đang dùng bản tạm. */
@@ -595,12 +657,12 @@ export class SaveStore {
   /** Từ đây mọi ô lưu, kể cả lựa chọn đang dùng ô nào, đọc ghi ở nơi khác. Cài đặt không đổi. */
   openDraft(create: (base: KeyValueStorage) => KeyValueStorage): void {
     this.realSlot ??= this.slot;
-    this.slots = create(this.storage);
+    this.slots = create(this.home);
   }
 
   /** Bỏ bản lưu tạm và trở lại đúng ô của bản lưu thật. */
   closeDraft(): void {
-    this.slots = this.storage;
+    this.slots = this.home;
     this.slot = this.realSlot ?? this.slot;
     this.realSlot = null;
   }

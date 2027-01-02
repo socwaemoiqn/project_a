@@ -728,6 +728,10 @@ export interface Strings {
   slotUse: string;
   slotDelete: string;
   slotConfirm: string;
+  slotConfirmAccount: string;
+  slotsGuest: string;
+  /** `{name}` là tên đăng nhập. */
+  slotsAccount: string;
   slotExport: string;
   slotImport: string;
   slotOverwrite: string;
@@ -1692,6 +1696,9 @@ const vi: Strings = {
   slotUse: 'Dùng ô này',
   slotDelete: 'Xoá',
   slotConfirm: 'Xoá hẳn',
+  slotConfirmAccount: 'Xoá cả trên tài khoản',
+  slotsGuest: 'Ô lưu khách, chỉ nằm trên máy này.',
+  slotsAccount: 'Ô lưu của tài khoản {name}.',
   slotExport: 'Xuất file',
   slotImport: 'Nhập file',
   slotOverwrite: 'Ghi đè ô {slot}',
@@ -1706,8 +1713,8 @@ const vi: Strings = {
     title: 'Tài khoản', signIn: 'Đăng nhập', register: 'Đăng ký', signOut: 'Đăng xuất', username: 'Tên đăng nhập', password: 'Mật khẩu', repeat: 'Nhập lại mật khẩu',
     nameRule: '3 đến 20 ký tự: chữ không dấu, số và dấu _', passwordRule: 'Ít nhất 8 ký tự', mismatch: 'Hai mật khẩu chưa giống nhau',
     forgot: 'Không lấy lại được mật khẩu qua thư. Quên thì nhờ chủ trò chơi đặt lại.',
-    guest: 'Đang chơi khách: ô lưu chỉ nằm trên máy này. Đăng nhập để chơi tiếp trên máy khác.', signedIn: 'Đang đăng nhập',
-    syncNow: 'Đồng bộ ngay', syncing: 'Đang đồng bộ…', synced: 'Đã đồng bộ lúc {time}', never: 'Chưa đồng bộ', offline: 'Chưa nối được máy chủ. Vẫn lưu trên máy này, sẽ đồng bộ sau.',
+    guest: 'Đang chơi khách: ô lưu chỉ nằm trên máy này. Đăng nhập để dùng ô lưu của tài khoản; đăng ký mới thì ô lưu này được chép sang.', signedIn: 'Đang đăng nhập',
+    syncNow: 'Đồng bộ ngay', syncing: 'Đang đồng bộ…', synced: 'Đã đồng bộ lúc {time}', never: 'Chưa đồng bộ', offline: 'Chưa nối được máy chủ. Tiến trình được giữ tạm, sẽ đồng bộ sau.',
     outdated: 'Ô lưu trên mạng do bản game mới hơn ghi. Tải lại trang để đồng bộ.', reload: 'Tải lại trang',
     errors: {
       taken: 'Tên này đã có người dùng.', credentials: 'Sai tên đăng nhập hoặc mật khẩu.', weak: 'Mật khẩu quá yếu, hãy chọn mật khẩu khác.',
@@ -2653,6 +2660,9 @@ const en: Strings = {
   slotUse: 'Use this slot',
   slotDelete: 'Delete',
   slotConfirm: 'Delete for good',
+  slotConfirmAccount: 'Delete from account too',
+  slotsGuest: 'Guest saves, kept on this device only.',
+  slotsAccount: 'Saves of account {name}.',
   slotExport: 'Export',
   slotImport: 'Import',
   slotOverwrite: 'Overwrite slot {slot}',
@@ -2667,8 +2677,8 @@ const en: Strings = {
     title: 'Account', signIn: 'Sign in', register: 'Sign up', signOut: 'Sign out', username: 'Username', password: 'Password', repeat: 'Repeat password',
     nameRule: '3 to 20 characters: letters a–z, digits and _', passwordRule: 'At least 8 characters', mismatch: 'The passwords do not match',
     forgot: 'There is no password recovery by email. Ask the game owner to reset it.',
-    guest: 'Playing as guest: saves stay on this device. Sign in to continue on another one.', signedIn: 'Signed in',
-    syncNow: 'Sync now', syncing: 'Syncing…', synced: 'Synced at {time}', never: 'Not synced yet', offline: 'Cannot reach the server. Still saving on this device, will sync later.',
+    guest: 'Playing as guest: saves stay on this device. Sign in to use your account saves; a new account gets a copy of these.', signedIn: 'Signed in',
+    syncNow: 'Sync now', syncing: 'Syncing…', synced: 'Synced at {time}', never: 'Not synced yet', offline: 'Cannot reach the server. Progress is kept here and will sync later.',
     outdated: 'The online save comes from a newer game version. Reload the page to sync.', reload: 'Reload',
     errors: {
       taken: 'That username is taken.', credentials: 'Wrong username or password.', weak: 'That password is too weak, choose another.',

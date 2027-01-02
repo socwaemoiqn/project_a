@@ -13,18 +13,15 @@ export interface SlotState {
   base: string | null;
   /** Người chơi đã bấm xoá ô này từ lần đồng bộ gần nhất. */
   isDeleted: boolean;
-  /** Máy đang giữ bản lưu của tài khoản khác: không được tự đẩy lên. */
-  isForeign: boolean;
 }
 
-export function planSlot({ local, remote, base, isDeleted, isForeign }: SlotState): SlotAction {
+export function planSlot({ local, remote, base, isDeleted }: SlotState): SlotAction {
   if (local === remote) return 'same';
   if (local === null) {
-    // Ô trống mà không phải do bấm xoá (máy mới, dữ liệu trình duyệt mất hoặc hỏng) thì không bao giờ xoá bản trên mạng.
+    // Ô trống mà không phải do bấm xoá (vừa đăng nhập, dữ liệu trình duyệt mất hoặc hỏng) thì không bao giờ xoá bản trên mạng.
     if (!isDeleted) return 'pull';
     return remote === base ? 'push' : 'ask';
   }
-  if (isForeign) return 'ask';
   if (local === base) return 'pull';
   if (remote === base) return 'push';
   return 'ask';

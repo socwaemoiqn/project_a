@@ -117,7 +117,7 @@ function StartScreen({ bus, strings, lang, flow, onFilm }: MenuScreensProps) {
         />
       )}
       {dialog === 'slots' && save && (
-        <SaveSlotsDialog bus={bus} strings={strings} lang={lang} save={save} onClose={() => setDialog(null)} />
+        <SaveSlotsDialog bus={bus} strings={strings} lang={lang} save={save} owner={account?.isAvailable ? account.username : undefined} onClose={() => setDialog(null)} />
       )}
       {dialog === 'account' && account && <AccountDialog bus={bus} strings={strings} lang={lang} account={account} onClose={() => setDialog(null)} />}
       {dialog === 'settings' && <SettingsDialog bus={bus} strings={strings} onClose={() => setDialog(null)} />}
