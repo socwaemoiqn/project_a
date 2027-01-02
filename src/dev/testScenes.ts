@@ -26,6 +26,14 @@ export const TEST_SCENES = {
     name: 'Dị tượng: Sương mù', hint: 'Chỉ rõ một vòng quanh nhân vật. Vùng cảnh báo đòn, đạn và mũi tên chỉ hướng vẫn thấy xuyên sương. Phím T để làm lại.',
     setup: { ...BASE, anomaly: 'mist', isStill: false, skills: { ngu_kiem: 3 }, groups: [{ id: 'yeu_lang', count: 24 }, { id: 'thach_ma', count: 5 }] },
   },
+  'mua-set': {
+    name: 'Dị tượng: Mưa Sét', hint: 'Sét đánh theo cặp, một tia quanh bạn và một tia vào quái; quái trúng mất máu theo phần trăm. Phím T để làm lại.',
+    setup: { ...BASE, anomaly: 'thunder', isStill: false, skills: { ngu_kiem: 2 }, groups: [{ id: 'yeu_lang', count: 24 }, { id: 'thach_ma', count: 4 }] },
+  },
+  'linh-trieu': {
+    name: 'Dị tượng: Linh Triều', hint: 'Đốm linh khí bay quanh sân, XP +20% và hồi chiêu nhanh hơn 15%. Phím T để làm lại.',
+    setup: { ...BASE, anomaly: 'tide', isStill: false, skills: { ngu_kiem: 3 }, groups: [{ id: 'yeu_lang', count: 18 }] },
+  },
   'trang-bi': {
     name: 'Trang bị: đủ hai bộ mốc 4', hint: 'Hào quang hai bộ dưới chân. Sói đang cháy chết thì nổ lan (bộ Liệt Hỏa); đỡ đúng lúc bằng chuột phải thì đóng băng quái quanh người (bộ Huyền Thủy). Phím T để làm lại.',
     setup: { ...BASE, gearSets: { fire: 4, water: 4, phoenix: 0, ocean: 0 }, isStill: false, isEndless: false, skills: { hoa_cau: 5, ngu_kiem: 2 }, groups: [{ id: 'yeu_lang', count: 30 }] },
@@ -95,7 +103,7 @@ export const TEST_SCENES = {
     setup: { ...BASE, isImmortal: false, isStill: false, skills: { ngu_kiem: 3 }, groups: [{ id: 'yeu_lang', count: 16 }, { id: 'thach_ma', count: 3 }] },
   },
   'co-duyen': {
-    name: 'Cơ Duyên: chọn thẻ', hint: 'Bảng Cơ Duyên mở ngay: chọn bằng 1, 2, 3, đổi bằng C. Chọn Khinh Thân rồi bấm Shift liên tục, hoặc Phản Chấn rồi đỡ bằng chuột phải. Phím T để làm lại và thử thẻ khác.',
+    name: 'Cơ Duyên: chọn thẻ', hint: 'Bảng Cơ Duyên mở ngay: chọn bằng 1, 2, 3, đổi bằng C. Chọn Khinh Thân rồi bấm Shift liên tục, hoặc Hồi Phong rồi đỡ bằng chuột phải. Phím T để làm lại và thử thẻ khác.',
     setup: { ...BASE, hasBoon: true, isImmortal: false, isStill: false, isEndless: false, skills: { ngu_kiem: 2 }, groups: [{ id: 'yeu_lang', count: 16 }, { id: 'thach_ma', count: 3 }] },
   },
   'co-duyen-tien': {

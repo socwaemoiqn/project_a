@@ -162,6 +162,7 @@ Số là mức khởi điểm, chưa đo cân bằng.
 | Bất Diệt | sống lại 1 lần mỗi trận với 30% máu | máu tối đa x0,75 |
 
 - [x] 5 thẻ Cơ Duyên: Tụ Khí (Phàm); Hấp Tinh, Tật Phong (Linh); Thân Ngoại Hoá Thân, Vạn Kiếm Giáng Thế (Tiên). Tổng 19 thẻ: 6 Phàm, 8 Linh, 5 Tiên. Thẻ Định Thân Thuật đã bỏ ở 0.157.0. Tác dụng của từng thẻ ở `boons.ts`. Cặp mạnh mới: Huyết Chú với Vạn Kiếm Giáng Thế. Cặp bị cấm mới: Pháp Thiên Tượng Địa với Tật Phong. Tỉ lệ gặp 30% và mức bù giữ nguyên. Phẩm Tiên vẫn không đổi được.
+- [x] Đổi bộ thẻ ở 0.230.0 (người dùng chốt ngày 2027-01-02): bỏ Phản Chấn, Dư Chấn, Linh Bạo; Tật Phong thêm sát thương; thêm Phá Địch, Hộ Thể Cương Khí (Phàm), Ngũ Hành Cộng Minh, Lôi Dẫn (Linh), Kiếm Vực (Tiên). Tổng 21 thẻ: 7 Phàm, 8 Linh, 6 Tiên. Tu vi thêm Sát Tâm Quyết và Linh Hải Quyết. Chưa đo cân bằng.
 - [x] 0.157.0: Thân Ngoại Hoá Thân tung cùng chiêu Q, E, R với 40% lực (`CloneArts.ts`); Hoán Vũ, Định Thân Thuật và Bát Hoang không nhân đôi.
 - [x] 0.157.1: chiêu Q cũng gọi Vạn Kiếm Giáng Thế (vẫn cách nhau ít nhất 5 giây); phân thân đứng xa gấp đôi để hai chiêu tách ra.
 - [x] 0.157.2: phân thân tự quay chém con gần nó nhất, vì đứng xa thì chém theo hướng người chơi hay hụt.

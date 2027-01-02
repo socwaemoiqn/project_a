@@ -63,7 +63,7 @@ Quyết định cho đợt 2, người dùng đồng ý ngày 2026-12-29 (0.143.
 
 Quyết định cho đợt 3, người dùng đồng ý ngày 2026-12-30 (0.161.0):
 
-- Hai dị tượng: Trăng máu (quái di chuyển nhanh hơn 10%, đau hơn 20%, máu và XP giữ nguyên, Linh Thạch ×1,5) và Sương mù (chỉ rõ một vòng quanh nhân vật, cảnh báo đòn, đạn, mũi tên vẫn thấy, Linh Thạch ×1,25). Mưa sét để lại.
+- Hai dị tượng: Trăng máu (quái di chuyển nhanh hơn 10%, đau hơn 20%, máu và XP giữ nguyên, Linh Thạch ×1,5) và Sương mù (chỉ rõ một vòng quanh nhân vật, cảnh báo đòn, đạn, mũi tên vẫn thấy, Linh Thạch ×1,25). Mưa sét để lại (làm ở 0.230.0, cùng Linh Triều).
 - Chỉnh sau khi chơi thử (0.161.1 tới 0.161.3): bảng báo thu một hàng, sương đục 75%, trong sương mù sát thương hệ Hỏa của người chơi giảm 20% (gồm thiêu đốt).
 - Sau review (0.161.4): hệ Thủy trong sương mù tăng 20%; câu luật Trăng máu ghi "di chuyển nhanh hơn" (đường bay của rồng và cú lao không đổi).
 - Bấm Chơi lại (tạm dừng hay tổng kết) giữ kết quả bốc của trận trước; về thôn hoặc menu rồi vào lại mới bốc mới (0.161.5).
@@ -103,7 +103,7 @@ Quyết định cho đợt 4, người dùng đồng ý ngày 2026-12-29 (0.156.
 ### 3. Dị tượng mỗi trận
 - [x] Mỗi trận bốc ngẫu nhiên một luật, hoặc không có. Khai báo trong `src/data/`, mỗi kiểu luật có một bộ xử lý.
 - [x] Hai dị tượng đầu: **trăng máu** (quái hung hơn, Linh Thạch ×1,5) và **sương mù** (tầm nhìn hẹp).
-- [ ] **Mưa sét** (thiên lôi đánh xuống sân suốt trận): để lại.
+- [x] **Mưa sét** và **Linh Triều** (0.230.0, người dùng đồng ý ngày 2027-01-02).
 - [x] Báo tên và luật lúc vào trận, có biểu tượng trên HUD để xem lại.
 - [ ] Đo từng dị tượng bằng máy chơi thử, so với trận thường.
 

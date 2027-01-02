@@ -1,6 +1,6 @@
 /**
  * @file Thiên lôi đánh xuống sàn: vòng cảnh báo đỏ, rồi sét giáng và gây sát thương cho người chơi đứng trong vòng.
- * Không biết vì sao có sét. `TribulationSystem` đang gọi, trận khác cần sét thì gọi `cast` như vậy. Né hoặc đỡ được như mọi đòn.
+ * Không biết vì sao có sét. `TribulationSystem` và `AnomalySystem` đang gọi (mỗi bên một bộ riêng), trận khác cần sét thì gọi `cast` như vậy. Né hoặc đỡ được như mọi đòn.
  */
 import type * as THREE from 'three';
 import type { SkyStrikeShape } from '../../data/tribulation';
@@ -14,8 +14,8 @@ export interface SkyStrikeContext {
   arena: ArenaBuilder;
   combat: CombatSystem;
   vfx: VFXManager;
-  /** Một tia vừa đánh xuống. */
-  onStrike(): void;
+  /** Một tia vừa đánh xuống (x, z). */
+  onStrike(x: number, z: number, radius: number): void;
 }
 
 interface Strike {
@@ -71,7 +71,7 @@ export class SkyStrikes {
       if (strike.time < shape.fuse) continue;
       this.release(strike);
       vfx.lightningStrike(x, z, shape.radius, billboard, color);
-      onStrike();
+      onStrike(x, z, shape.radius);
       const dx = player.position.x - x;
       const dz = player.position.z - z;
       if (Math.hypot(dx, dz) > shape.radius + player.preset.radius * 0.5) continue;

@@ -26,6 +26,8 @@ export class ElementReactions {
   constructor(
     private readonly combat: CombatSystem, private readonly vfx: VFXManager, private readonly numbers: DamageNumbers,
     private readonly onReact: (enemy: Enemy, id: ReactionId) => void,
+    /** Phần sát thương cộng thêm cho phản ứng (thẻ Ngũ Hành Cộng Minh). */
+    private readonly bonus: () => number,
   ) {}
 
   /** Gọi đầu mỗi frame. */
@@ -52,7 +54,7 @@ export class ElementReactions {
     this.blastsLeft--;
     const { hit, targets, combat, vfx } = this;
     const { x, z } = enemy.serpent?.hitPoint ?? enemy.position;
-    hit.damage = enemy.afflictions.releasePoison(seconds);
+    hit.damage = enemy.afflictions.releasePoison(seconds) * (1 + this.bonus());
     combat.findTouching(x, z, radius, targets);
     for (const target of targets) this.strike(target, color, source);
     vfx.shockwave(x, z, radius, color);
@@ -67,7 +69,7 @@ export class ElementReactions {
     enemy.afflictions.thaw(rest);
     const { hit, vfx } = this;
     const { x, z } = enemy.serpent?.hitPoint ?? enemy.position;
-    hit.damage = damage * ratio;
+    hit.damage = damage * ratio * (1 + this.bonus());
     vfx.impact(x, 0.8, z + 0.3, 0, color, 1);
     vfx.sparkBurst(x, 0.7, z + 0.2, 0, sparks, color);
     this.strike(enemy, color, source);

@@ -9,7 +9,7 @@ import type { StageTier } from './tiers';
 /** Công lực của người chưa có nguồn chỉ số nào. */
 export const POWER_BASE = 1000;
 /** Mỗi phần cộng thêm của chỉ số phụ đáng bao nhiêu trong lực chiến. */
-export const POWER_UTILITY: Readonly<Partial<Record<StatId, number>>> = { moveSpeed: 0.1, spirit: 0.1, resist: 0.1, recovery: 0.05, regen: 0.05, magnet: 0.02 };
+export const POWER_UTILITY: Readonly<Partial<Record<StatId, number>>> = { moveSpeed: 0.1, spirit: 0.1, maxSpirit: 0.1, resist: 0.1, recovery: 0.05, regen: 0.05, magnet: 0.02 };
 
 /** Điểm cố định của hiệu ứng kích hoạt bộ không nằm trong chỉ số, theo mốc 2 và 4 món. Mốc 2 Huyền Thủy đã tính qua hồi linh lực. */
 export const POWER_SET: Readonly<Record<GearSetId, Readonly<Record<2 | 4, number>>>> = {

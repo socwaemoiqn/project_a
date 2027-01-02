@@ -120,7 +120,7 @@ async (page) => {
       // Chọn thẻ Cơ Duyên; thẻ lên cấp mở kèm được chọn ở vòng sau.
       if (e.run.isChoosingBoon) {
         // Ép bộ thẻ cho hai phép đo riêng, bằng cách đặt thẳng thẻ sắp được chọn.
-        const forced = { common: ['co_thu', 'duong_khi', 'thua_thang'], pair: ['lien_hoan_bao', 'linh_bao', 'co_thu'] }[BOONS];
+        const forced = { common: ['co_thu', 'duong_khi', 'thua_thang'], pair: ['huyet_chu', 'co_thu', 'thua_thang'] }[BOONS];
         if (forced) e.boons.offered = [forced[e.boons.taken.length]];
         e.bus.emit('cmd:boon', { index: forced ? 0 : Math.floor(Math.random() * e.boons.choices.length) });
       }

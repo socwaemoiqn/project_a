@@ -1,9 +1,9 @@
 /**
- * @file Phần đánh của thẻ Cơ Duyên phẩm Linh: vệt sét sau cú lướt (Lôi Bộ), kiếm khí ở nhát chém thứ ba, dư chấn của
- * chiêu Q, tàn hồn từ quái chết, nổ khi nhặt đủ Linh Khí, và hồi chiêu khi đỡ hoàn hảo (Hồi Phong).
- * Hấp Tinh (hạ quái hồi máu), Tật Phong (gió đẩy quái khi chạy), quầng sáng của Tụ Khí.
- * Thẻ Tiên: nổ dây chuyền (Liên Hoàn Bạo), cú húc của Pháp Thiên Tượng Địa, Thân Ngoại Hoá Thân và Vạn Kiếm Giáng Thế.
- * `BoonSystem` bật từng thẻ bằng `add`; `PlayerActions` báo đòn chém, chiêu Q và cú đỡ, `SandboxEngine` báo lúc tung Q, E, R (mưa kiếm); chiêu của phân thân ở CloneArts.ts. Số liệu ở src/data/boons.ts.
+ * @file Phần đánh của thẻ Cơ Duyên: vệt sét sau cú lướt (Lôi Bộ), kiếm khí ở nhát chém thứ ba, tàn hồn từ quái chết, và hồi chiêu
+ * khi đỡ hoàn hảo (Hồi Phong). Hấp Tinh (hạ quái hồi máu), Tật Phong (gió đẩy và đánh quái khi chạy), quầng sáng của Tụ Khí,
+ * cương khí của Hộ Thể (chặn đòn nằm ở `CharacterController.aegis`) và kim lôi của Lôi Dẫn.
+ * Thẻ Tiên: nổ dây chuyền (Liên Hoàn Bạo), cú húc của Pháp Thiên Tượng Địa, Thân Ngoại Hoá Thân, Vạn Kiếm Giáng Thế và Kiếm Vực.
+ * `BoonSystem` bật từng thẻ bằng `add`; `PlayerActions` báo đòn chém và cú đỡ, `SandboxEngine` báo lúc tung Q, E, R (mưa kiếm); chiêu của phân thân ở CloneArts.ts. Số liệu ở src/data/boons.ts.
  * Sát thương của thẻ không kích hoạt thẻ khác. Mọi đòn đánh trong `update`, không đánh ngay trong lúc đang xử lý sự kiện.
  */
 import * as THREE from 'three';
@@ -31,12 +31,30 @@ export interface BoonAttackContext {
   events: RunEvents;
   playSound(name: SfxName): void;
   shake(amount: number): void;
+  /** Cấp nhân vật trong trận. */
+  level(): number;
+  /** Đánh tan đạn địch lọt vào vòng tròn. */
+  clearBullets(x: number, z: number, radius: number): void;
+  /** Sét đánh xuống nước thì dẫn điện. */
+  conduct(x: number, z: number, radius: number): void;
 }
 
 type EffectOf<K extends BoonEffect['kind']> = Extract<BoonEffect, { kind: K }>;
-export type AttackEffect = EffectOf<'dashTrail' | 'comboBlade' | 'parryHaste' | 'slamEcho' | 'souls' | 'orbBurst' | 'chainBlast' | 'giant' | 'killHeal' | 'runGust' | 'phantom' | 'swordRain'>;
+export type AttackEffect = EffectOf<'dashTrail' | 'comboBlade' | 'parryHaste' | 'souls' | 'chainBlast' | 'giant' | 'killHeal' | 'runGust' | 'phantom' | 'swordRain' | 'aegis' | 'thunderLure' | 'swordDomain'>;
 
-const COLORS = { trail: 0xb9a2ff, blade: 0xffe9a6, soul: 0x8ff5d8, burst: 0x8fd8ff, chain: 0xffa04d, giant: 0xffd27a, charge: 0xffc766, heal: 0x8dffa8, gust: 0xc8fff0, phantom: 0x7fd4ff, sword: 0xfff0b8 } as const;
+const COLORS = { trail: 0xb9a2ff, blade: 0xffe9a6, soul: 0x8ff5d8, chain: 0xffa04d, giant: 0xffd27a, charge: 0xffc766, heal: 0x8dffa8, gust: 0xc8fff0, phantom: 0x7fd4ff, sword: 0xfff0b8, aegis: 0xffd98a, gold: 0xffc93c, magenta: 0xff4fd8 } as const;
+/** Kiếm Vực quay chừng này radian mỗi giây. */
+const DOMAIN_SPIN = 3.2;
+const DOMAIN_SWORDS = 8;
+/** Kim lôi: vòng phù tụ dưới đất chừng này giây rồi cột sét giáng, cột ở lại chừng này giây. */
+const LURE_CHARGE = 0.5;
+const LURE_FLASH = 0.35;
+/** Chiều cao cột, số khúc mỗi sợi và số tia bò trên sàn. */
+const PILLAR_HEIGHT = 7;
+const PILLAR_STEPS = 12;
+const CRAWLERS = 7;
+/** Tìm chỗ đông nhất chỉ thử chừng này con. */
+const LURE_CANDIDATES = 24;
 /** Số vụ nổ chờ tối đa; đầy thì vụ mới bị bỏ. */
 const BOMBS = 48;
 const TRAIL_POINTS = 48;
@@ -92,7 +110,9 @@ export class BoonAttacks implements GameSystem {
   readonly group = new THREE.Group();
   private readonly halo = new GlowBatch('boonHalo', paintHalo(), TRAIL_POINTS + SOULS + BLADES + SWORDS + 2);
   private readonly stars = new GlowBatch('boonStars', paintStar(), TRAIL_POINTS + SOULS);
-  private readonly swordArt = new SpriteBatch('boonSwords', paintPixels(SWORD, SWORD_COLORS), 1.6, (1.6 * SWORD.length) / SWORD[0].length, SWORDS);
+  private readonly swordArt = new SpriteBatch('boonSwords', paintPixels(SWORD, SWORD_COLORS), 1.6, (1.6 * SWORD.length) / SWORD[0].length, SWORDS + DOMAIN_SWORDS);
+  private readonly lureStreaks = new GlowBatch('boonLureStreaks', paintStreak(), PILLAR_STEPS * 4 + CRAWLERS * 2);
+  private readonly lureGlows = new GlowBatch('boonLureGlows', paintHalo(), 24);
   /** Bóng của nhân vật cho Thân Ngoại Hoá Thân: cùng hình và khung với tấm sprite đang hiện. */
   private readonly phantom = new THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>(
     new THREE.BufferGeometry(),
@@ -103,9 +123,7 @@ export class BoonAttacks implements GameSystem {
   private trailCard: EffectOf<'dashTrail'> | null = null;
   private bladeCard: EffectOf<'comboBlade'> | null = null;
   private hasteCard: EffectOf<'parryHaste'> | null = null;
-  private echoCard: EffectOf<'slamEcho'> | null = null;
   private soulCard: EffectOf<'souls'> | null = null;
-  private burstCard: EffectOf<'orbBurst'> | null = null;
 
   private readonly trail: TrailPoint[] = Array.from({ length: TRAIL_POINTS }, () => ({ position: new THREE.Vector3(), life: 0 }));
   private trailHead = 0;
@@ -119,10 +137,6 @@ export class BoonAttacks implements GameSystem {
   private combo = 0;
   private sinceAttack = Infinity;
 
-  private echoTime = 0;
-  private readonly echo = { x: 0, z: 0, radius: 0, damage: 0, knockback: 0 };
-  private echoColor = 0;
-
   private readonly souls: Soul[] = Array.from({ length: SOULS }, () => ({ position: new THREE.Vector3(), life: 0 }));
   private chainCard: EffectOf<'chainBlast'> | null = null;
   private giantCard: EffectOf<'giant'> | null = null;
@@ -130,8 +144,6 @@ export class BoonAttacks implements GameSystem {
   /** Đời của vụ nổ dây chuyền đang gây sát thương; 0 là không phải lúc đó. */
   private chainDepth = 0;
   private ramRest = 0;
-  private orbs = 0;
-  private burstRest = 0;
   private clock = 0;
   /** Tụ Khí đang đầy, do `BoonSystem` đặt. */
   isCharged = false;
@@ -151,13 +163,23 @@ export class BoonAttacks implements GameSystem {
   /** Hướng camera của khung hình này, cho vệt chém của phân thân. */
   private readonly billboard = new THREE.Quaternion();
   private rainRest = 0;
+  private aegisCard: EffectOf<'aegis'> | null = null;
+  private aegisCharge = 0;
+  private wasShielded = false;
+  private lureCard: EffectOf<'thunderLure'> | null = null;
+  private lureWait = 0;
+  /** Số giây đã qua của đạo kim lôi đang giáng; âm là không có. */
+  private lureTime = -1;
+  private readonly lureAt = new THREE.Vector3();
+  private domainCard: EffectOf<'swordDomain'> | null = null;
+  private domainWait = 0;
   private readonly swords: FallingSword[] = Array.from({ length: SWORDS }, () => ({ x: 0, z: 0, time: 0, target: null, life: 0, power: 1 }));
   /** Đang gây sát thương của thẻ, nên quái chết lúc này không hoá hồn. */
   isDealing = false;
 
   constructor(private readonly context: BoonAttackContext) {
     this.group.name = 'boons';
-    this.group.add(this.halo.mesh, this.stars.mesh, this.streaks.mesh, this.swordArt.mesh, this.phantom);
+    this.group.add(this.halo.mesh, this.stars.mesh, this.streaks.mesh, this.swordArt.mesh, this.lureStreaks.mesh, this.lureGlows.mesh, this.phantom);
     this.phantom.matrixAutoUpdate = this.phantom.frustumCulled = this.phantom.visible = false;
     context.events.on('enemy:killed', ({ position, isBoss }) => {
       this.queueBomb(position.x, position.z, isBoss);
@@ -175,9 +197,6 @@ export class BoonAttacks implements GameSystem {
       free.position.set(position.x, FLY_HEIGHT, position.z);
       free.life = SOUL_LIFE;
     });
-    context.events.on('xp:collected', () => {
-      if (this.burstCard) this.orbs = Math.min(this.burstCard.orbs, this.orbs + 1);
-    });
   }
 
   /** Con vừa chết là do thẻ: đòn đang đánh, hoặc cháy và độc mà đòn của thẻ (kể cả phân thân) để lại. */
@@ -191,9 +210,7 @@ export class BoonAttacks implements GameSystem {
       case 'dashTrail': this.trailCard = effect; break;
       case 'comboBlade': this.bladeCard = effect; break;
       case 'parryHaste': this.hasteCard = effect; break;
-      case 'slamEcho': this.echoCard = effect; break;
       case 'souls': this.soulCard = effect; break;
-      case 'orbBurst': this.burstCard = effect; break;
       case 'chainBlast': this.chainCard = effect; break;
       case 'giant': this.giantCard = effect; break;
       case 'killHeal': this.healCard = effect; break;
@@ -203,12 +220,19 @@ export class BoonAttacks implements GameSystem {
         this.phantomAt.copy(this.context.player.position);
         break;
       case 'swordRain': this.rainCard = effect; break;
+      case 'aegis': this.aegisCard = effect; break;
+      case 'thunderLure': this.lureCard = effect; break;
+      case 'swordDomain': this.domainCard = effect; break;
     }
   }
 
   /** Bỏ mọi thẻ và những gì chúng đang để lại trên sân. */
   clearCards(): void {
-    this.trailCard = this.bladeCard = this.hasteCard = this.echoCard = this.soulCard = this.burstCard = null;
+    this.trailCard = this.bladeCard = this.hasteCard = this.soulCard = null;
+    this.aegisCard = this.lureCard = this.domainCard = null;
+    this.aegisCharge = this.lureWait = this.domainWait = 0;
+    this.lureTime = -1;
+    this.wasShielded = this.context.player.aegis = false;
     this.chainCard = this.giantCard = null;
     this.healCard = this.gustCard = this.phantomCard = this.rainCard = null;
     this.isCharged = false;
@@ -222,9 +246,9 @@ export class BoonAttacks implements GameSystem {
     for (const blade of this.blades) blade.distanceLeft = 0;
     for (const soul of this.souls) soul.life = 0;
     this.struck.clear();
-    this.combo = this.orbs = 0;
+    this.combo = 0;
     this.sinceAttack = Infinity;
-    this.echoTime = this.burstRest = this.trailTick = 0;
+    this.trailTick = 0;
     this.isDealing = false;
     this.lastPoint.set(1e6, 0, 0);
     this.group.visible = false;
@@ -260,18 +284,6 @@ export class BoonAttacks implements GameSystem {
     this.shot.radius = card.radius;
     blade.launch(position.x, FLY_HEIGHT, position.z, Math.atan2(aimZ, aimX), card.damage * this.context.stats.damage, this.shot);
     this.context.playSound('swordQi');
-  }
-
-  /**
-   * Chiêu Q vừa tung; `damage` chưa nhân hệ số sát thương, để dư chấn lấy hệ số lúc nó nổ.
-   * @param x,z tâm dư chấn: chỗ chiêu đánh vào, mặc định là chỗ nhân vật đứng
-   */
-  onSlam(radius: number, damage: number, knockback: number, color: number, x = this.context.player.position.x, z = this.context.player.position.z): void {
-    const card = this.echoCard;
-    if (!card) return;
-    Object.assign(this.echo, { x, z, radius, damage: damage * card.ratio, knockback: knockback * card.ratio });
-    this.echoColor = color;
-    this.echoTime = card.delay;
   }
 
   onPerfectBlock(): void {
@@ -314,14 +326,15 @@ export class BoonAttacks implements GameSystem {
     this.isDealing = true;
     this.updateTrail(dt);
     this.updateBlades(dt);
-    this.updateEcho(dt);
     this.updateSouls(dt);
-    this.updateBurst(dt);
     this.updateRam(dt);
     this.updateHeal(dt);
     this.updateGust(dt);
     this.updatePhantom(dt);
     this.updateSwords(dt);
+    this.updateAegis(dt);
+    this.updateLure(dt);
+    this.updateDomain(dt);
     this.isDealing = false;
     // Sau cùng, vì quái chết vì nổ dây chuyền được nổ tiếp.
     this.updateBombs(dt);
@@ -370,19 +383,6 @@ export class BoonAttacks implements GameSystem {
     }
   }
 
-  private updateEcho(dt: number): void {
-    if (this.echoTime <= 0) return;
-    this.echoTime -= dt;
-    if (this.echoTime > 0) return;
-    const { combat, vfx, stats, playSound, shake } = this.context;
-    const { x, z, radius, damage, knockback } = this.echo;
-    vfx.shockwave(x, z, radius, this.echoColor);
-    vfx.mistRing(x, z, radius * 0.6, 10);
-    playSound('fist');
-    shake(0.4);
-    combat.blast({ x, z, radius, damage: damage * stats.damage, knockback }, this.echoColor, 'slam', 'special');
-  }
-
   private updateSouls(dt: number): void {
     const card = this.soulCard;
     if (!card) return;
@@ -407,22 +407,6 @@ export class BoonAttacks implements GameSystem {
       vfx.sparkBurst(position.x, FLY_HEIGHT, position.z + 0.2, 0, 8, COLORS.soul);
       combat.hurt(target, { damage: card.damage * stats.damage, knockback: 3, directionX: dx, directionZ: dz }, COLORS.soul, 'tan_hon');
     }
-  }
-
-  private updateBurst(dt: number): void {
-    const card = this.burstCard;
-    if (!card) return;
-    this.burstRest -= dt;
-    if (this.burstRest > 0 || this.orbs < card.orbs) return;
-    this.orbs = 0;
-    this.burstRest = card.gap;
-    const { player: { position: { x, z } }, combat, vfx, stats, playSound, shake } = this.context;
-    vfx.shockwave(x, z, card.radius, COLORS.burst);
-    vfx.sparkBurst(x, 0.9, z + 0.2, 0, 26, COLORS.burst);
-    vfx.flashLight(x, 1.2, z, COLORS.burst, 8);
-    playSound('explosion');
-    shake(0.35);
-    combat.blast({ x, z, radius: card.radius, damage: card.damage * stats.damage, knockback: card.knockback }, COLORS.burst, 'linh_bao', 'special');
   }
 
   /** Quái chết vì thẻ khác thì không nổ; chết vì chính vụ nổ dây chuyền thì nổ đời kế. */
@@ -505,7 +489,12 @@ export class BoonAttacks implements GameSystem {
     this.runTime = 0;
     const { x, z } = player.position;
     combat.findTargets(x, z, card.radius, this.found);
-    for (const target of this.found) if (target instanceof Enemy) target.repel(x, z, card.push);
+    const damage = card.damage * this.context.stats.damage;
+    for (let i = 0; i < this.found.length; i++) {
+      const target = this.found[i];
+      if (target instanceof Enemy) target.repel(x, z, card.push);
+      combat.hurt(target, { damage, knockback: 0, directionX: target.position.x - x, directionZ: target.position.z - z }, COLORS.gust, 'tat_phong');
+    }
     vfx.shockwave(x, z, card.radius, COLORS.gust);
     vfx.mistRing(x, z, card.radius * 0.6, 14);
     playSound('dash');
@@ -582,6 +571,165 @@ export class BoonAttacks implements GameSystem {
     }
   }
 
+  /** Tụ lại lớp cương khí sau khi vỡ; cấp càng cao tụ càng nhanh. */
+  private updateAegis(dt: number): void {
+    const card = this.aegisCard;
+    if (!card) return;
+    const { player, vfx, playSound, level } = this.context;
+    if (this.wasShielded && !player.aegis) {
+      vfx.shockwave(player.position.x, player.position.z, 1.4, COLORS.aegis);
+      vfx.sparkBurst(player.position.x, 1, player.position.z + 0.2, 0, 20, COLORS.aegis);
+      playSound('clang');
+    }
+    if (!player.aegis) {
+      this.aegisCharge += dt;
+      if (this.aegisCharge >= Math.max(card.min, card.seconds - level())) {
+        this.aegisCharge = 0;
+        player.aegis = true;
+        playSound('chime');
+      }
+    }
+    this.wasShielded = player.aegis;
+  }
+
+  private updateLure(dt: number): void {
+    const card = this.lureCard;
+    if (!card) return;
+    const { combat, vfx, stats, playSound, shake, conduct, player } = this.context;
+    if (this.lureTime < 0) {
+      this.lureWait += dt;
+      // Chưa có quái trong tầm thì giữ sẵn, có là đánh ngay.
+      if (this.lureWait < card.every || !this.aimLure(card)) return;
+      this.lureWait = 0;
+      this.lureTime = 0;
+      playSound('talisman');
+      return;
+    }
+    const before = this.lureTime;
+    this.lureTime += dt;
+    if (before < LURE_CHARGE && this.lureTime >= LURE_CHARGE) {
+      const { x, z } = this.lureAt;
+      combat.blast({ x, z, radius: card.radius, damage: card.damage * stats.damage, knockback: 5 }, COLORS.gold, 'loi_dan', 'special');
+      conduct(x, z, card.radius);
+      vfx.shockwave(x, z, card.radius, COLORS.gold);
+      vfx.shockwave(x, z, card.radius * 0.55, COLORS.magenta);
+      vfx.sparkBurst(x, 0.5, z + 0.2, 0, 24, COLORS.gold);
+      vfx.flashLight(x, 1.6, z, COLORS.gold, 10);
+      playSound('thunder');
+      // Không rung mạnh khi nó đánh ở xa.
+      if (this.lureAt.distanceTo(player.position) < 6) shake(0.25);
+    }
+    if (this.lureTime >= LURE_CHARGE + LURE_FLASH) this.lureTime = -1;
+  }
+
+  /** Đặt `lureAt` vào chỗ nhiều quái đứng gần nhau nhất trong tầm. */
+  private aimLure(card: EffectOf<'thunderLure'>): boolean {
+    const { combat, player: { position } } = this.context;
+    combat.findTargets(position.x, position.z, card.range, this.found);
+    let best = 0;
+    for (let i = 0; i < Math.min(this.found.length, LURE_CANDIDATES); i++) {
+      const target = this.found[i];
+      const at = (target instanceof Enemy ? target.serpent?.contactAt(position.x, position.z) : null) ?? target.position;
+      let crowd = 0;
+      for (const other of this.found) if ((other.position.x - at.x) ** 2 + (other.position.z - at.z) ** 2 <= card.radius ** 2) crowd++;
+      if (crowd <= best && best > 0) continue;
+      best = Math.max(1, crowd);
+      this.lureAt.set(at.x, 0, at.z);
+    }
+    return this.found.length > 0;
+  }
+
+  private updateDomain(dt: number): void {
+    const card = this.domainCard;
+    if (!card) return;
+    this.domainWait -= dt;
+    const { player: { position: { x, z } }, combat, stats, clearBullets } = this.context;
+    clearBullets(x, z, card.radius);
+    if (this.domainWait > 0) return;
+    this.domainWait = card.interval;
+    combat.findTargets(x, z, card.radius, this.found);
+    const damage = card.damage * stats.damage;
+    for (let i = 0; i < this.found.length; i++) {
+      const target = this.found[i];
+      combat.hurt(target, { damage, knockback: 1, directionX: target.position.x - x, directionZ: target.position.z - z }, COLORS.sword, 'kiem_vuc');
+    }
+  }
+
+  /** Cương khí, vòng kiếm và kim lôi. Trả về true nếu có vẽ gì. */
+  private drawWards(billboard: THREE.Quaternion): boolean {
+    const { halo, stars, clock, context: { player } } = this;
+    let isShown = false;
+    if (player.aegis) {
+      isShown = true;
+      halo.add(GLOW_POINT.copy(player.position).setY(0.85), billboard, 2.1, COLORS.aegis, 0.22);
+      for (let i = 0; i < 6; i++) {
+        const angle = clock * 1.6 + (i / 6) * Math.PI * 2;
+        GLOW_POINT.set(player.position.x + Math.cos(angle) * 0.75, 0.9 + Math.sin(angle * 2) * 0.25, player.position.z + Math.sin(angle) * 0.75);
+        stars.add(GLOW_POINT, billboard, 0.32, COLORS.aegis, 0.9);
+      }
+    }
+    const domain = this.domainCard;
+    if (domain) {
+      isShown = true;
+      for (let i = 0; i < Math.min(domain.count, DOMAIN_SWORDS); i++) {
+        const angle = clock * DOMAIN_SPIN + (i / domain.count) * Math.PI * 2;
+        GLOW_POINT.set(player.position.x + Math.cos(angle) * domain.radius, 0.7, player.position.z + Math.sin(angle) * domain.radius);
+        // Mũi kiếm chỉ theo chiều quay; trên màn hình, phía +z là đi xuống.
+        SWORD_TURN.setFromAxisAngle(SWORD_AXIS, Math.atan2(-Math.cos(angle), -Math.sin(angle))).premultiply(billboard);
+        this.swordArt.add(GLOW_POINT, SWORD_TURN, 0.75, COLORS.sword);
+        halo.add(GLOW_POINT, billboard, 0.8, COLORS.sword, 0.4);
+      }
+    }
+    return isShown;
+  }
+
+  /** Kim lôi của Lôi Dẫn: vòng phù vàng xoay, rồi cột hai sợi vàng và hồng tím quấn nhau cùng tia bò trên sàn. */
+  private drawLure(billboard: THREE.Quaternion): boolean {
+    const { lureStreaks, lureGlows, stars, lureTime, clock, lureAt: at, lureCard: card } = this;
+    lureStreaks.begin();
+    lureGlows.begin();
+    if (!card || lureTime < 0) {
+      lureStreaks.end();
+      lureGlows.end();
+      return false;
+    }
+    if (lureTime < LURE_CHARGE) {
+      const share = lureTime / LURE_CHARGE;
+      for (let i = 0; i < 8; i++) {
+        const angle = clock * 5 + (i / 8) * Math.PI * 2;
+        const radius = card.radius * (1.2 - 0.5 * share);
+        GLOW_POINT.set(at.x + Math.cos(angle) * radius, 0.15 + share * 0.5, at.z + Math.sin(angle) * radius);
+        stars.add(GLOW_POINT, billboard, 0.5, i % 2 === 0 ? COLORS.gold : COLORS.magenta, 0.9);
+      }
+      lureGlows.add(GLOW_POINT.set(at.x, 0.3, at.z), billboard, card.radius * share * 1.6, COLORS.gold, 0.35);
+    } else {
+      const fade = 1 - (lureTime - LURE_CHARGE) / LURE_FLASH;
+      for (let strand = 0; strand < 2; strand++) {
+        const color = strand === 0 ? COLORS.gold : COLORS.magenta;
+        for (let i = 0; i < PILLAR_STEPS; i++) {
+          strandPoint(BLADE_POINT, at, i / PILLAR_STEPS, strand, clock);
+          strandPoint(BLADE_DIRECTION, at, (i + 1) / PILLAR_STEPS, strand, clock);
+          GLOW_POINT.subVectors(BLADE_POINT, BLADE_DIRECTION);
+          const length = GLOW_POINT.length();
+          lureStreaks.addStreak(BLADE_POINT, GLOW_POINT, billboard, length * 1.4, 0.34, color, fade);
+          lureStreaks.addStreak(BLADE_POINT, GLOW_POINT, billboard, length, 0.12, 0xffffff, fade);
+        }
+      }
+      for (let i = 0; i < CRAWLERS; i++) {
+        const angle = (i / CRAWLERS) * Math.PI * 2 + at.x;
+        const reach = card.radius * (1 - fade * 0.6);
+        BLADE_POINT.set(at.x + Math.cos(angle) * reach, 0.12, at.z + Math.sin(angle) * reach);
+        BLADE_DIRECTION.set(Math.cos(angle + Math.sin(clock * 40 + i) * 0.5), 0, Math.sin(angle + Math.sin(clock * 40 + i) * 0.5));
+        lureStreaks.addStreak(BLADE_POINT, BLADE_DIRECTION, billboard, 1.1, 0.2, i % 2 === 0 ? COLORS.gold : COLORS.magenta, fade);
+      }
+      lureGlows.add(GLOW_POINT.set(at.x, 0.4, at.z), billboard, card.radius * 2.2, COLORS.gold, 0.6 * fade);
+      lureGlows.add(GLOW_POINT.set(at.x, 2.2, at.z), billboard, 1.6, COLORS.magenta, 0.4 * fade);
+    }
+    lureStreaks.end();
+    lureGlows.end();
+    return true;
+  }
+
   /** Cho phân thân mặc đúng hình và khung của nhân vật lúc này, lệch sang chỗ nó đứng. Búp bê giấy thì chỉ có quầng sáng. */
   private drawPhantom(): boolean {
     const source = this.context.player.rig.sheetMesh;
@@ -627,6 +775,8 @@ export class BoonAttacks implements GameSystem {
       this.swordArt.add(GLOW_POINT, SWORD_TURN, 1, COLORS.sword);
       halo.add(GLOW_POINT, billboard, 1.1, COLORS.sword, 0.6);
     }
+    if (this.drawWards(billboard)) isShown = true;
+    if (this.drawLure(billboard)) isShown = true;
     this.swordArt.end();
     if (trailCard) {
       for (let i = 0; i < TRAIL_POINTS; i++) {
@@ -669,3 +819,11 @@ const BLADE_DIRECTION = new THREE.Vector3();
 const GLOW_POINT = new THREE.Vector3();
 const DOWN = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -Math.PI / 2);
 const SWORD_TURN = new THREE.Quaternion();
+const SWORD_AXIS = new THREE.Vector3(0, 0, 1);
+
+/** Điểm ở phần `share` của cột kim lôi, từ đất (0) lên trời (1). Hai sợi lệch nhau nửa vòng và rung theo thời gian. */
+function strandPoint(out: THREE.Vector3, at: THREE.Vector3, share: number, strand: number, clock: number): THREE.Vector3 {
+  const angle = share * Math.PI * 3 + strand * Math.PI + clock * 14;
+  const width = 0.5 * Math.sin(share * Math.PI) + 0.08;
+  return out.set(at.x + Math.cos(angle) * width, share * PILLAR_HEIGHT, at.z + Math.sin(angle) * width * 0.5);
+}

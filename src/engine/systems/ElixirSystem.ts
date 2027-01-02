@@ -57,8 +57,8 @@ export class ElixirSystem implements GameSystem {
     slot.isUsed = true;
     slot.left = seconds ?? HEAL_NOTICE;
     if (spiritCap) {
-      this.baseSpirit = player.maxSpirit;
-      player.setMaxSpirit(player.maxSpirit * (1 + spiritCap));
+      this.baseSpirit = player.baseMaxSpirit;
+      player.setMaxSpirit(this.baseSpirit * (1 + spiritCap));
     }
     this.applyStats();
     this.emit();

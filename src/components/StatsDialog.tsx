@@ -113,7 +113,9 @@ export function nameOfOrigin(from: StatOrigin, strings: Strings): string {
   if (from === 'altar') return strings.encounters.altar.name;
   if (from === 'extreme') return strings.extreme;
   if (from === 'elixir') return strings.alchemy.origin;
-  return from === 'cultivation' ? strings.realm : strings.upgrades[from as Exclude<StatOrigin, BoonId | 'rain' | 'cultivation' | 'foundation' | 'skin' | 'altar' | 'gear' | 'body' | 'extreme' | 'elixir'>].name;
+  // Chỉ Linh Triều đổi chỉ số.
+  if (from === 'anomaly') return strings.anomalies.tide.name;
+  return from === 'cultivation' ? strings.realm : strings.upgrades[from as Exclude<StatOrigin, BoonId | 'rain' | 'cultivation' | 'foundation' | 'skin' | 'altar' | 'gear' | 'body' | 'extreme' | 'elixir' | 'anomaly'>].name;
 }
 
 /** Giá trị của chỉ số. Máu, tốc độ và hồi máu có gốc cụ thể. Các chỉ số khác nhân vào từng kỹ năng, nên ghi phần trăm. */
