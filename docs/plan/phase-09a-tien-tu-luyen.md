@@ -1,5 +1,7 @@
 # Phase 9A: Tiền, tu luyện, độ kiếp và Thiên Nghịch Châu
 
+> **Tình trạng ngày 2027-01-02 (bản 0.241.0):** xong phần chính, gồm tu luyện, độ kiếp, Trúc Cơ, linh dược, Thương Các, Thiên Nghịch Châu và skin; tu luyện Trúc Cơ chín bậc thêm ở Chương 2. Cho Tâm ma dùng Định Thân Thuật đã bỏ. Còn chơi thử, đo cân bằng và việc Debug không tính linh dược.
+
 **Mục tiêu:** mỗi ván đều có ích cho ván sau. Người chơi kiếm tiền, tu luyện trong cảnh giới Ngưng Khí, độ kiếp để đột phá Trúc Cơ, và có Thiên Nghịch Châu cứu nguy.
 
 **Cần có trước:** Phase 5 (nơi lưu), Phase 5B (bảng chỉ số, sự kiện trong ván), Phase 8B (biết chắc hướng cốt truyện vui). Phase này gồm cả phần nâng cấp vĩnh viễn, trước đây là Phase 7. **Cỡ:** lớn, chia nhiều đợt.
@@ -64,7 +66,7 @@ Người dùng chốt ngày 2026-12-26. Thiết kế ở mục "Độ kiếp và
 - [x] (0.112.0) Người chơi vào trận với E và R mở sẵn, dùng hai chiêu đang mang theo. Không có kỹ năng thường, thẻ hay XP. Thiên Nghịch Châu không có tác dụng.
 - [x] (0.119.0) Người dùng chơi thử ngày 2026-12-27 thấy bóng quá yếu. Đợt 1: chạy 4,5, máu 1800, sát thương 10, thêm đòn dịch chuyển rồi chém, từ nửa máu gọi lôi kiếp và chém liền ba lần.
 - [x] (0.120.0) Đợt 2: Tâm ma dùng chiêu của người chơi, ưu tiên hai chiêu E, R đang mang, xen chiêu ngẫu nhiên đã mở. Làm Nhất Kiếm Trảm và 5 chiêu trong `spells.ts` trước (viết theo `kind`, để chiêu mới cùng kiểu tự có); Giáng Long, Định Thân, Hoán Vũ sau. Sát thương đặt riêng, giữ chân chỉ khoá rất ngắn.
-- [ ] Tâm ma dùng nốt Định Thân Thuật (và Bát Hoang khi mở lại). Giáng Long Chưởng và Hoán Vũ xong ở 0.174.0.
+- ~~Tâm ma dùng nốt Định Thân Thuật (và Bát Hoang khi mở lại). Giáng Long Chưởng và Hoán Vũ xong ở 0.174.0.~~ (bỏ ngày 2027-01-02)
 - [ ] Người dùng chơi thử, chốt có vui không và số đòn cho từng phẩm. Mốc 2, 5, 10 đang là tạm.
 
 Phần còn lại chia ba đợt, người dùng đồng ý ngày 2026-12-28: A là bế quan và độ kiếp, B là linh dược, túi đồ và Thương Các, C là đột phá. Đợt A: nơi bế quan là đài đá cạnh viên châu, vẽ bằng code; cần tầng 9 Hậu kì; bỏ lối thử bằng phím G.

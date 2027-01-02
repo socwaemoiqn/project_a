@@ -1,5 +1,7 @@
 # Phase 8D: Tương tác môi trường
 
+> **Tình trạng ngày 2027-01-02 (bản 0.241.0):** xong bốn đợt. Dân làng trong thôn để khi người dùng cần; độ khó đo cùng đợt cân bằng chung.
+
 Cảnh vật phản ứng với người chơi, quái và chiêu. Yêu cầu chính của người dùng (2026-12-26): làm theo kiểu mở rộng và dùng lại được.
 
 ## Cách làm

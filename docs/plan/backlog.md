@@ -1,5 +1,7 @@
 # Backlog chung
 
+> **Tình trạng ngày 2027-01-02 (bản 0.241.0):** Thiên Cơ đã bỏ. Linh thú chuyển sang [Phase 21](phase-21-linh-thu.md), đồ giám sang [Phase 20](phase-20-do-giam-luu-bo.md). Cộng hưởng kỹ năng và bản điện thoại để sau.
+
 Những việc chưa xếp vào phase nào. Backlog riêng của từng phase nằm trong file phase đó. Khi quyết định làm, chuyển mục vào checklist của phase phù hợp.
 
 ## Đã muốn làm, chưa xếp lịch
@@ -32,15 +34,15 @@ Cách làm: skill `add-sprite-character`, prompt mẫu trong `.prompt/` (bầy q
 
 | Ý tưởng | Mô tả | Hợp với phase |
 | --- | --- | --- |
-| Linh thú | Đi theo và đánh cùng | Sau 12 |
-| Thương nhân lạ giữa ván | Phần còn lại của ý tưởng kỳ ngộ, các sự kiện khác đã chuyển vào [Phase 6C](phase-06c-choi-lai.md) | Sau 11 |
-| Đồ giám | Ghi lại quái, boss, công pháp đã gặp. Thành tựu đã chuyển vào [Phase 6C](phase-06c-choi-lai.md) | Sau 9B |
+| Linh thú | Đã thành [Phase 21](phase-21-linh-thu.md) | |
+| Thương nhân lạ giữa ván | Phần còn lại của ý tưởng kỳ ngộ, các sự kiện khác đã chuyển vào [Phase 6C](phase-06c-choi-lai.md) | Chưa xếp |
+| Đồ giám | Đã thành [Phase 20](phase-20-do-giam-luu-bo.md) | |
 
 ## Gacha
 
 Người dùng chốt ngày 2026-12-24: Rương nhiều tầng vào Phase 6, Đổ thạch vào Phase 11 rồi dời sang Phase 13 cùng ngày, Cơ Duyên để sau. Ngày 2026-12-26 phần này đổi tên thành Thiên Cơ, vì "Cơ Duyên" nay là hệ thẻ trong trận ở [Phase 6B](phase-06b-kho-ky-nang.md). Chỉ dùng tiền kiếm trong game, không dùng tiền thật.
 
-- [ ] **Thiên Cơ.** Dùng Thiên Cơ Lệnh kiếm từ boss để rút trang bị, công pháp hoặc linh thú. Có bảo hiểm và hiện số lượt còn lại. Đồ trùng đổi thành mảnh, đủ mảnh thì chọn món mình muốn. Làm sau khi Đổ thạch chạy ổn.
+- ~~**Thiên Cơ.** Dùng Thiên Cơ Lệnh kiếm từ boss để rút trang bị, công pháp hoặc linh thú. Có bảo hiểm và hiện số lượt còn lại. Đồ trùng đổi thành mảnh, đủ mảnh thì chọn món mình muốn. Làm sau khi Đổ thạch chạy ổn.~~ (bỏ ngày 2027-01-02)
 
 Luật chung cho cả ba:
 

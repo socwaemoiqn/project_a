@@ -1,5 +1,7 @@
 # Phase 5: Lưu dữ liệu, cài đặt và âm thanh
 
+> **Tình trạng ngày 2027-01-02 (bản 0.241.0):** xong. Sau đó còn thêm mã hóa ô lưu, tài khoản lưu online và bảng xếp hạng. Mục "Hiện trạng" trong file là lúc trước khi làm.
+
 **Mục tiêu:** tải lại trang không mất gì, người chơi có kỷ lục để vượt, có nhạc nền, và biết kỹ năng nào mạnh.
 
 **Cần có trước:** Phase 4. **Cỡ:** vừa.

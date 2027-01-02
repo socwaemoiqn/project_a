@@ -1,5 +1,7 @@
 # Phase 14: Luyện đan, pháp bảo và bộ trang bị
 
+> **Tình trạng ngày 2027-01-02 (bản 0.241.0):** luyện đan đã làm (0.211.0 tới 0.214.0), bộ trang bị đã làm ở 9B. **Còn pháp bảo và nguyên liệu riêng từng ải, người dùng giữ lại.** Không còn phải chờ Phase 11. Các ô về công thức còn mở là phần cho pháp bảo.
+
 **Mục tiêu:** có lý do đánh lại map cũ, và có nhiều cách chuẩn bị trước ván hơn.
 
 **Cần có trước:** Phase 11 (shop, nhiệm vụ), Phase 12 (Chương 1 đã chơi trọn). Không phụ thuộc Phase 13 và 15. **Cỡ:** vừa.
@@ -23,7 +25,7 @@
 
 ### 2. Luyện đan và rèn pháp bảo
 - [ ] Công thức khai báo trong dữ liệu, dùng nguyên liệu rơi riêng ở từng map để có lý do đánh lại map cũ.
-- [ ] Luyện đan: chọn trước một viên đan mang vào ván. Lý Mộ Uyển nhận việc này từ Chương 4.
+- [x] Luyện đan: chọn trước một viên đan mang vào ván. Lý Mộ Uyển nhận việc này từ Chương 4.
 - [ ] Rèn pháp bảo từ nguyên liệu của boss.
 - [ ] Màn hình công thức ghi rõ còn thiếu gì và lấy ở map nào. Dùng lại màn hình danh sách của Phase 9B.
 

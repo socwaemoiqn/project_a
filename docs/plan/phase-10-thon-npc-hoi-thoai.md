@@ -1,5 +1,7 @@
 # Phase 10: Thôn, NPC và hội thoại
 
+> **Tình trạng ngày 2027-01-02 (bản 0.241.0):** thôn, truyền tống trận, khung thoại và lời boss giữa trận đã có; Chương 2 có Phường thị. Còn nhạc thôn, thoại mới sau mỗi ván và tự về thôn sau trận. Hệ NPC theo dữ liệu, thoại có lựa chọn và HUD thôn đã bỏ.
+
 **Mục tiêu:** có một nơi yên bình giữa các ván, nhân vật đi lại được và nói chuyện với NPC.
 
 **Cần có trước:** Phase 8 (dựng sân từ dữ liệu), Phase 8B (bản nhỏ của thôn và hội thoại), Phase 9A và 9B (HUD thôn hiện tiền, cảnh giới và túi đồ). **Cỡ:** lớn.
@@ -28,7 +30,7 @@ Phase 8B đã làm bản đơn giản của phần 1, 3 và 4. Phase 9A thêm ph
 
 ### 1. Chế độ thôn trong engine
 - [x] Thêm phase thôn: di chuyển, camera và hiệu ứng chạy như thường, còn quái, kỹ năng thường, XP và đồng hồ thì dừng.
-- [ ] HUD chiến đấu ẩn đi, thay bằng HUD thôn: tiền, cảnh giới, nút túi đồ và cài đặt.
+- ~~HUD chiến đấu ẩn đi, thay bằng HUD thôn: tiền, cảnh giới, nút túi đồ và cài đặt.~~ (bỏ ngày 2027-01-02)
 - [x] Đi từ thôn ra map và từ map về thôn qua màn hình loading của Phase 8.
 - [ ] Từ Phase 10, thắng, thua hoặc bỏ ván đều về thôn khi chơi cốt truyện.
 
@@ -38,18 +40,18 @@ Phase 8B đã làm bản đơn giản của phần 1, 3 và 4. Phase 9A thêm ph
 - [ ] Nhạc riêng cho thôn. Chưa có file nhạc thôn.
 
 ### 3. NPC
-- [ ] Dữ liệu NPC: tên, hình, chỗ đứng, vai trò, danh sách hội thoại.
-- [ ] Lại gần thì hiện tên và gợi ý bấm. Bấm F hoặc chạm nút tương tác để nói chuyện.
-- [ ] Dấu trên đầu NPC khi có thoại mới, và sau này khi có nhiệm vụ.
-- [ ] Hình NPC theo cùng quy tắc render của nhân vật: `alphaTest`, bóng đổ đúng dáng.
+- ~~Dữ liệu NPC: tên, hình, chỗ đứng, vai trò, danh sách hội thoại.~~ (bỏ ngày 2027-01-02)
+- ~~Lại gần thì hiện tên và gợi ý bấm. Bấm F hoặc chạm nút tương tác để nói chuyện.~~ (bỏ ngày 2027-01-02)
+- ~~Dấu trên đầu NPC khi có thoại mới, và sau này khi có nhiệm vụ.~~ (bỏ ngày 2027-01-02)
+- ~~Hình NPC theo cùng quy tắc render của nhân vật: `alphaTest`, bóng đổ đúng dáng.~~ (bỏ ngày 2027-01-02)
 
 ### 4. Hội thoại
-- [ ] Dữ liệu thoại: người nói, câu, lựa chọn, điều kiện hiện và việc xảy ra sau đó.
+- ~~Dữ liệu thoại: người nói, câu, lựa chọn, điều kiện hiện và việc xảy ra sau đó.~~ (bỏ ngày 2027-01-02)
 - [x] Khung thoại có chân dung, tên, vai trò, chữ chạy, bấm để hiện hết câu, nút bỏ qua. Làm trước ở 0.89.0.
-- [ ] Mọi câu có đủ tiếng Việt và tiếng Anh. Kịch bản kiểm tra báo khi thiếu bản dịch hoặc trỏ tới câu không tồn tại.
+- ~~Mọi câu có đủ tiếng Việt và tiếng Anh. Kịch bản kiểm tra báo khi thiếu bản dịch hoặc trỏ tới câu không tồn tại.~~ (bỏ ngày 2027-01-02)
 - [ ] NPC có thoại mới sau mỗi ván, kể cả khi thua. Chọn theo kết quả ván, boss đã gặp và mốc truyện, hết câu mới thì dùng câu chung.
 - [x] Lưu những đoạn đã xem và cờ cốt truyện.
-- [ ] Boss dùng cùng hệ thống này để nói trước trận và khi đổi giai đoạn, không làm dừng trận quá lâu.
+- [x] Boss dùng cùng hệ thống này để nói trước trận và khi đổi giai đoạn, không làm dừng trận quá lâu.
 
 ## Tiêu chí xong
 

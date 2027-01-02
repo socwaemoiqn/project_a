@@ -1,5 +1,7 @@
 # Phase 8B: Bản nhỏ của Chương 1
 
+> **Tình trạng ngày 2027-01-02 (bản 0.241.0):** xong. Người dùng đã đi tiếp theo kế hoạch nên ba câu hỏi cuối file được khép lại.
+
 **Mục tiêu:** chơi thử một lát cốt truyện khoảng 15 phút, để biết hướng này có vui không trước khi làm trang bị, nhiệm vụ và shop.
 
 **Cần có trước:** Phase 8 (dựng sân từ dữ liệu, chọn map, loading). **Cỡ:** vừa.
@@ -77,9 +79,9 @@ Kịch bản, lời viết mới:
 
 ## Quyết định sau khi chơi thử
 
-- [ ] Đi lại trong thôn có vui không, hay chỉ làm chậm việc vào trận?
-- [ ] Thoại nên dài hay ngắn?
-- [ ] Đi tiếp Phase 9A đến 12 như kế hoạch, thu nhỏ phần thôn, hay đổi hướng?
+- ~~Đi lại trong thôn có vui không, hay chỉ làm chậm việc vào trận?~~ (đã khép)
+- ~~Thoại nên dài hay ngắn?~~ (đã khép)
+- ~~Đi tiếp Phase 9A đến 12 như kế hoạch, thu nhỏ phần thôn, hay đổi hướng?~~ (đã khép)
 
 ## Cần chốt
 

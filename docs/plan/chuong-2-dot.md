@@ -14,10 +14,10 @@ Người dùng duyệt ngày 2026-12-30. Người dùng chơi thử từng đợ
 Đây là chỗ tạm, phải làm trước khi coi Chương 2 là xong.
 
 - Phim và thoại Chương 2 đã có (0.202.0), tranh và chân dung đã vẽ (`.prompt/create-film-chuong-2.md`).
-- Sân riêng: ải 4, 5 (Đằng gia) và ải 6 (Quyết Minh Cốc) đã có sân riêng; các ải còn lại dùng sân Chương 1.
+- Sân riêng: ải 4, 5 (Đằng gia), ải 6 (Quyết Minh Cốc) và ải 7, 8 (thôn cháy) đã có; ải 1, 2, 3 dùng sân Chương 1.
 - Đòn riêng của boss: Đằng Hoá Nguyên đã có hình và bộ đòn riêng (0.198.0). Cực Cảnh làm lão khựng lại đã làm ở 0.200.0 (số chưa đo).
 - Ải 8 đã thắng bằng cách trụ đủ giờ, ải 7 và 8 đã đánh trong thôn cháy (0.197.0).
-- Phường thị đã có (0.179.0): truyền tống trận, Thương Các, bảng treo thưởng. Chưa có NPC vẽ (thương nhân, người giao việc), lời thoại riêng; thưởng nguyên liệu Kết Đan chờ đợt luyện đan.
+- Phường thị đã có (0.179.0), người ở đó vẽ từ 0.221.0. Luyện đan (Chân Nguyên Đan) đã có từ 0.211.0.
 - Số liệu độ khó, giá và tỉ lệ rơi chưa đo bằng máy cân bằng.
 
 ## Đợt sau

@@ -1,8 +1,10 @@
 # Phase 16: Co-op 2 người
 
+> **Tình trạng ngày 2027-01-02 (bản 0.241.0):** đang làm bước 1 (bản 0.242.0): phòng, mã, và hai người thấy nhau di chuyển ở ải trong chương. Chờ người dùng chơi thử trên hai máy rồi mới làm bước 2. Mục "Hiện trạng" đọc từ bản cũ.
+
 **Mục tiêu:** chọn bí cảnh, tạo phòng, gửi mã cho bạn, rồi hai người vào đánh chung một map.
 
-**Cần có trước:** Phase 8 (chọn map), Phase 12 (Chương 1 đã chơi trọn). Không phụ thuộc Phase 13, 14 và 15. **Cỡ:** rất lớn, nên chia thành nhiều đợt.
+**Cần có trước:** Phase 8 (chọn map), Phase 12 (Chương 1 đã chơi trọn). Ngày 2027-01-02 người dùng bảo làm luôn, không chờ [Phase 18](phase-18-thong-thien-thap.md) (tháp) và [Phase 17](phase-17-ai-vo-tan.md) (vô tận). **Cỡ:** rất lớn, nên chia thành nhiều đợt.
 
 Ý tưởng của người dùng ngày 2026-12-25. Người dùng đã đồng ý hướng làm và luật chơi ở phần "Đã chốt".
 
@@ -14,28 +16,38 @@
 - `RunFlow.isFrozen` dừng cả sân khi chọn thẻ, mở rương hoặc tạm dừng. Mất focus cửa sổ cũng tự tạm dừng.
 - Khựng hình khi đánh trúng làm chậm cả sân, không riêng ai.
 - Vòng lặp chạy bằng `requestAnimationFrame`, nên trình duyệt ngừng gọi khi tab bị ẩn. Chủ phòng ẩn tab thì sân của cả hai người đứng lại.
-- Game chạy hoàn toàn trên trình duyệt, chưa có phần mạng nào.
+- Game chạy trên trình duyệt, chưa có phần mạng cho trận đấu. Từ bản 0.235.0 đã có tài khoản và lưu online qua Supabase.
 - Điểm thuận lợi: `CharacterController` nhận mọi `CharacterIntent`, nên người chơi thứ hai có thể điều khiển nhân vật bằng dữ liệu gửi qua mạng.
 
 ## Đã chốt
 
-Người dùng đồng ý ngày 2026-12-25.
+Người dùng đồng ý ngày 2027-01-02. Thay cho bản chốt ngày 2026-12-25 ở những chỗ khác nhau. Người dùng sẽ chơi với bạn ở xa, đôi lúc cùng nhà.
 
 **Cách nối mạng**
 
-- Một người làm chủ phòng. Máy chủ phòng tính quái và sát thương.
-- Người kia vào bằng mã phòng. Hai máy nối thẳng bằng WebRTC, chưa thuê máy chủ game.
-- Một số mạng chặn nối thẳng thì cần thêm dịch vụ trung chuyển.
+- Hai người, vào phòng bằng mã, nối bằng WebRTC. Máy chủ phòng tính toàn bộ trận.
+- Supabase giúp hai máy tìm thấy nhau.
+- Có máy chuyển tiếp TURN ngay từ bản đầu, dùng [Open Relay](https://metered.ca/tools/openrelay/) của Metered. Theo trang của họ: miễn phí 20 GB mỗi tháng, cần đăng ký lấy khóa.
+- Khóa bí mật giữ qua một hàm nhỏ trên Vercel, không nằm trong mã của game.
+- Máy người khách di chuyển ngay khi bấm; sát thương và máu do chủ phòng quyết.
 - Chủ phòng thoát thì ván kết thúc.
 
 **Luật chơi**
 
-- Lên cấp không dừng game, mỗi người chọn thẻ với đếm ngược.
-- XP dùng chung, đồ rơi riêng.
-- Gục thì đồng đội đứng cạnh để cứu.
-- Số quái và máu boss tăng theo 2 người.
+- Kinh nghiệm chung. Lên cấp thì mỗi người chọn thẻ riêng trong 15 giây, **trận tạm dừng trong lúc chọn**.
+- Gục thì đồng đội đứng cạnh 3 giây để cứu. Cả hai cùng gục là thua.
+- Quái và boss thêm khoảng 60% máu, sát thương giữ nguyên.
+- Đồ rơi mỗi người một phần riêng.
+- Chỉ áp dụng cho các ải trong chương (cả boss). Không có Luyện tập, xếp hạng, Tâm ma hay cốt truyện.
+- Hết 20 GB chuyển tiếp của tháng thì không khoá chơi chung: hai máy nối thẳng được vẫn chơi, còn lại thấy "Hết lượt chơi xa tháng này".
 
-**Thứ tự:** bắt đầu bằng bản thử hai người chạy và đánh chung một sân. Bản thử đạt thì mới làm tiếp.
+**Ba bước**
+
+1. Phòng, và hai người thấy nhau di chuyển.
+2. Đồng bộ quái, sát thương và boss.
+3. Thẻ, phần thưởng, mất kết nối.
+
+Xong mỗi bước thì người dùng chơi thử rồi mới làm tiếp.
 
 ## Thảo luận trước khi sửa code
 
@@ -46,12 +58,12 @@ Người dùng đồng ý ngày 2026-12-25.
 | Code đang giả định chỉ có một nhân vật | Sửa nhiều file, dễ hỏng chế độ một người | Làm riêng mục 1, so vết bằng `npm run trace` trước khi đụng tới mạng |
 | Đồng bộ cả bầy quái, đạn và chiêu qua mạng | Giật, quái nhảy vị trí, tốn băng thông | Gửi những gì và bao nhiêu lần mỗi giây, đo ở bản thử |
 | Độ trễ của người vào phòng | Né và đỡ đòn không ăn dù bấm đúng lúc | Máy nào quyết định người khách có trúng đòn không |
-| Không còn dừng game khi chọn thẻ | Chết trong lúc đọc thẻ | Đếm ngược bao lâu, có che chở trong lúc chọn không |
-| Một số mạng chặn nối thẳng | Có người không vào được phòng | Có trả tiền cho dịch vụ trung chuyển không |
+| Một người đang chọn thẻ làm người kia phải chờ | Trận bị ngắt quãng | Hai người lên cấp cùng lúc nên chờ tối đa 15 giây; báo rõ đang chờ ai |
+| Hết 20 GB chuyển tiếp của tháng | Người ở mạng chặn nối thẳng không vào được | Báo lỗi rõ; đổi dịch vụ chỉ cần thay khóa và địa chỉ |
 | Chủ phòng ẩn tab hoặc máy yếu | Cả hai người cùng bị đứng hoặc giật | Báo cho người kia biết, hay kết thúc ván sau một lúc |
 | Hai máy chạy hai phiên bản khác nhau | Lỗi khó hiểu giữa ván | Khác version thì không cho vào phòng, và nói rõ lý do |
 
-- [ ] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
+- [x] Đã thảo luận với người dùng, và ghi lại quyết định vào file này (2027-01-02). Rủi ro mới gặp khi làm thì bàn tiếp.
 
 ## Checklist theo thứ tự
 
@@ -62,7 +74,8 @@ Người dùng đồng ý ngày 2026-12-25.
 - [ ] Chế độ một người phải cho vết trùng khớp với mốc.
 
 ### 2. Bản thử: hai người chạy và đánh chung một sân
-- [ ] Nối hai máy bằng mã phòng, ở một trang thử riêng, chưa cần giao diện đẹp.
+- [x] Bước 1 (0.242.0): nối hai máy bằng mã phòng (Supabase tìm nhau, Open Relay chuyển tiếp, hàm Vercel giữ khóa) ngay trong game, từ bảng Chọn Ải. Hai người thấy nhau chạy, lướt, chém. Làm bằng một nhân vật thứ hai riêng, chưa đổi `player` thành danh sách (mục 1 làm ở bước 2).
+- [ ] Người dùng chơi thử trên hai máy, hai mạng.
 - [ ] Người khách gửi điều muốn làm (`CharacterIntent`), chủ phòng gửi lại trạng thái sân.
 - [ ] Nhân vật của người khách phản hồi ngay khi bấm phím. Nhân vật kia và quái di chuyển mượt giữa hai lần nhận dữ liệu.
 - [ ] Chỉ có chạy, đòn chém và quái thường. Chưa có thẻ, vật phẩm, chiêu hay boss.
@@ -75,10 +88,10 @@ Người dùng đồng ý ngày 2026-12-25.
 - [ ] Báo rõ khi sai mã, phòng đầy, khác version hoặc không nối được.
 
 ### 4. Luật chơi cho hai người
-- [ ] Chọn thẻ không dừng game, có đếm ngược. Hết giờ thì tự chọn.
+- [ ] Chọn thẻ thì trận tạm dừng, đếm ngược 15 giây. Hết giờ thì tự chọn.
 - [ ] XP dùng chung, hai người lên cấp cùng lúc và mỗi người bốc thẻ riêng.
 - [ ] Đồ rơi riêng: mỗi người chỉ thấy và nhặt đồ của mình.
-- [ ] Gục và cứu: đồng đội đứng cạnh một lúc thì người gục dậy lại. Cả hai cùng gục là thua.
+- [ ] Gục và cứu: đồng đội đứng cạnh 3 giây thì người gục dậy lại. Cả hai cùng gục là thua.
 - [ ] Mở rương không dừng game.
 - [ ] Bỏ dừng sân khi tạm dừng hoặc mất focus. Chế độ một người giữ nguyên cách dừng hiện có.
 
@@ -93,7 +106,7 @@ Người dùng đồng ý ngày 2026-12-25.
 - [ ] Báo khi mạng yếu hoặc đang mất kết nối.
 
 ### 7. Cân bằng và mất kết nối
-- [ ] Số quái và máu boss theo số người nằm trong `difficulty.ts`, áp dụng bởi `DifficultySystem`.
+- [ ] Máu quái và boss thêm khoảng 60% khi hai người, sát thương giữ nguyên; số nằm trong `difficulty.ts`, áp dụng bởi `DifficultySystem`.
 - [ ] Máy chơi thử chạy được hai nhân vật, đo lại các map.
 - [ ] Người khách rớt mạng thì chủ phòng chơi tiếp. Chủ phòng thoát thì người khách thấy bảng tổng kết.
 
@@ -108,13 +121,13 @@ Người dùng đồng ý ngày 2026-12-25.
 
 | Câu hỏi | Gợi ý |
 | --- | --- |
-| Đếm ngược chọn thẻ bao lâu, hết giờ thì sao | 10 giây, hết giờ thì lấy thẻ đầu tiên. Người đang chọn không nhận sát thương nhưng cũng không đánh được |
-| Cứu đồng đội mất bao lâu, dậy lại với bao nhiêu máu | Đứng cạnh 3 giây, dậy với 30% máu, chỉnh lại sau khi chơi thử |
+| Hết 15 giây chọn thẻ thì lấy thẻ nào | Thẻ đầu tiên |
+| Dậy lại với bao nhiêu máu | 30%, chỉnh lại sau khi chơi thử |
 | Hai người có phải ở gần nhau không | Không ép, vì mỗi máy có camera riêng |
 | Thẻ Nghịch Thiên làm Thiên Phạt nặng thêm cho ai | Chỉ người đã lấy thẻ |
 | Tiến độ và phần thưởng tính cho ai | Cả hai nhận phần thưởng. Mở map mới chỉ tính cho người đã mở được map đó |
 | Kỷ lục co-op | Tách riêng khỏi kỷ lục một người |
-| Trao đổi mã phòng và trung chuyển dùng dịch vụ nào | So giá và giới hạn miễn phí ngay trước khi làm, vì các dịch vụ này hay đổi |
+| Giới hạn của Open Relay có còn như trên không | Xem lại ngay trước khi làm, vì các dịch vụ này hay đổi |
 
 ## Backlog của phase
 
@@ -122,11 +135,11 @@ Người dùng đồng ý ngày 2026-12-25.
 - Chuyển quyền chủ phòng khi chủ phòng thoát.
 - Ghép người lạ, phòng 3 đến 4 người. Cần máy chủ và cách chống gian lận.
 - Trò chuyện nhanh bằng biểu tượng.
-- Bảng xếp hạng.
+- Bảng xếp hạng co-op.
 
 ## Ghi chú
 
-- Nối thẳng vẫn cần một dịch vụ nhỏ để hai máy tìm thấy nhau bằng mã phòng. "Chưa thuê máy chủ game" không có nghĩa là không cần dịch vụ nào.
+- Không thuê máy chủ game. Chỉ dùng Supabase để tìm nhau và Open Relay để chuyển tiếp khi không nối thẳng được.
 - Nối thẳng thì hai máy biết địa chỉ IP của nhau. Hợp để chơi với bạn bè, phải xem lại nếu sau này ghép người lạ.
 - Máy chủ phòng quyết định mọi thứ nên chủ phòng gian lận được. Chấp nhận được khi chơi với bạn và chưa có bảng xếp hạng.
 - Các phase làm trước không phải viết sẵn cho hai người. Chỉ cần tránh thêm chỗ mới giả định một người chơi khi có cách khác rẻ ngang.

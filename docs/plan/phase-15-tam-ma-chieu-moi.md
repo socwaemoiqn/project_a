@@ -1,5 +1,7 @@
 # Phase 15: Tâm ma và chiêu mới
 
+> **Tình trạng ngày 2027-01-02 (bản 0.241.0):** chiêu đã tách theo dữ liệu và Tâm ma đã dùng chiêu của người chơi. Việc Tâm ma dùng kỹ năng thường đã bỏ. Chiêu mới và hào quang theo cảnh giới gộp vào đợt Kết Đan ([chuong-2-dot.md](chuong-2-dot.md), đợt 4). Phần "Thiết kế" chỉ còn để tra.
+
 **Mục tiêu:** Tâm ma đánh bằng chính kỹ năng của người chơi, và cảnh giới mới cho cách chơi mới chứ không chỉ thêm chỉ số.
 
 **Cần có trước:** Phase 9A (độ kiếp và bản đầu của Tâm ma), Phase 12 (Chương 1). Không phụ thuộc Phase 13 và 14. **Cỡ:** lớn.
@@ -22,15 +24,15 @@
 ## Checklist theo thứ tự
 
 ### 1. Chiêu theo cảnh giới
-- [ ] Tách chiêu theo kiểu giống kỹ năng ở Phase 5B, để chiêu mới là dữ liệu và nhân vật đổi được chiêu. Đã chuyển lên [Phase 6B](phase-06b-kho-ky-nang.md), ở đây chỉ làm phần còn thiếu.
+- [x] Tách chiêu theo kiểu giống kỹ năng ở Phase 5B, để chiêu mới là dữ liệu và nhân vật đổi được chiêu. Đã chuyển lên [Phase 6B](phase-06b-kho-ky-nang.md), ở đây chỉ làm phần còn thiếu.
 - [ ] Đột phá mở chiêu mới. Vùng mới do cốt truyện mở, không do cảnh giới. Đây là một cách mở của kho kỹ năng.
 - [ ] Đổi hiệu ứng quanh nhân vật theo cảnh giới.
 
 ### 2. Tâm ma
-- [ ] Nâng trận Tâm ma của Phase 9A: ngoài bốn đòn riêng, Tâm ma dùng thêm bộ kỹ năng của ván thắng gần nhất. Lưu bộ kỹ năng này vào bản lưu. Phần dùng chiêu E, R và chiêu đã mở làm từ 0.120.0; kỹ năng thường chưa làm.
-- [ ] Kỹ năng của Tâm ma phải có cảnh báo và né được, nên cần phiên bản dành cho địch chứ không dùng thẳng sát thương của người chơi. Làm theo bốn quy tắc ở phần thiết kế.
-- [ ] Chưa thắng ván nào thì Tâm ma chỉ dùng bốn đòn riêng của bản ở Phase 9A. Từ bản 0.85.0 không còn kỹ năng khởi đầu.
-- [ ] Máy chơi thử đánh riêng từng kiểu đòn của Tâm ma, báo kiểu nào không né được hoặc quá dễ.
+- ~~Nâng trận Tâm ma của Phase 9A: ngoài bốn đòn riêng, Tâm ma dùng thêm bộ kỹ năng của ván thắng gần nhất. Lưu bộ kỹ năng này vào bản lưu. Phần dùng chiêu E, R và chiêu đã mở làm từ 0.120.0; kỹ năng thường chưa làm.~~ (bỏ ngày 2027-01-02)
+- ~~Kỹ năng của Tâm ma phải có cảnh báo và né được, nên cần phiên bản dành cho địch chứ không dùng thẳng sát thương của người chơi. Làm theo bốn quy tắc ở phần thiết kế.~~ (bỏ ngày 2027-01-02)
+- ~~Chưa thắng ván nào thì Tâm ma chỉ dùng bốn đòn riêng của bản ở Phase 9A. Từ bản 0.85.0 không còn kỹ năng khởi đầu.~~ (bỏ ngày 2027-01-02)
+- ~~Máy chơi thử đánh riêng từng kiểu đòn của Tâm ma, báo kiểu nào không né được hoặc quá dễ.~~ (bỏ ngày 2027-01-02)
 
 ## Thiết kế: cân Tâm ma theo kiểu đòn
 

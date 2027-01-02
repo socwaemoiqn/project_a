@@ -1,5 +1,7 @@
 # Phase 8: Chọn map, thông tin map và loading
 
+> **Tình trạng ngày 2027-01-02 (bản 0.241.0):** xong. Còn một việc tối ưu: chỉ tạo chỗ vẽ cho quái có trong ải.
+
 **Mục tiêu:** từ một sân cố định thành nhiều map có hình ảnh, quái và boss khác nhau, chọn theo bản đồ lớn rồi bản đồ nhỏ.
 
 **Cần có trước:** Phase 5 (lưu tiến độ mở khoá), Phase 6 (tinh anh và boss nhiều giai đoạn). **Cỡ:** lớn.

@@ -1,5 +1,7 @@
 # Phase 12: Chương 1 hoàn chỉnh, Phàm nhân cầu đạo
 
+> **Tình trạng ngày 2027-01-02 (bản 0.241.0):** đủ 8 ải, boss, phim và đoạn nối sang Chương 2. Còn hướng dẫn người mới và chơi thử trọn chương. NPC thứ ba và chuỗi nhiệm vụ đã bỏ.
+
 **Mục tiêu:** một chương chơi trọn từ đầu đến cuối, làm mẫu cho các chương sau.
 
 **Cần có trước:** Phase 6 (thiên lôi, boss nhiều giai đoạn), Phase 8 đến 11. Phát triển tiếp từ bản nhỏ ở Phase 8B. **Cỡ:** lớn, chủ yếu là nội dung.
@@ -20,28 +22,28 @@
 ## Checklist theo thứ tự
 
 ### 1. Kịch bản
-- [ ] Người dùng soát phần Chương 1 trong [cot-truyen.md](cot-truyen.md).
-- [ ] Viết kịch bản: mở đầu, các mốc, thoại NPC, thoại boss, kết chương.
-- [ ] Người dùng duyệt kịch bản trước khi làm hình.
+- [x] Người dùng soát phần Chương 1 trong [cot-truyen.md](cot-truyen.md).
+- [x] Viết kịch bản: mở đầu, các mốc, thoại NPC, thoại boss, kết chương.
+- [x] Người dùng duyệt kịch bản trước khi làm hình.
 
 ### 2. Thôn và NPC
-- [ ] Hoàn thiện thôn nhà của Vương Lâm từ thôn mẫu ở Phase 10.
-- [ ] Ba NPC. Gợi ý: Tư Đồ Nam (công pháp), thương nhân, người giao nhiệm vụ. Thương nhân nhận thêm việc rèn ở Phase 13.
+- [x] Hoàn thiện thôn nhà của Vương Lâm từ thôn mẫu ở Phase 10.
+- ~~Ba NPC. Gợi ý: Tư Đồ Nam (công pháp), thương nhân, người giao nhiệm vụ. Thương nhân nhận thêm việc rèn ở Phase 13.~~ (bỏ ngày 2027-01-02)
 
 ### 3. Các ải
-- [ ] Làm theo danh sách ở [kich-ban-chuong-1.md](kich-ban-chuong-1.md), từng ải một. Ải đầu dạy cách chơi.
-- [ ] Trận ngắn: hạ tinh anh cuối là thắng, không cần boss.
-- [ ] Mỗi sân có ít nhất một loại quái riêng.
+- [x] Làm theo danh sách ở [kich-ban-chuong-1.md](kich-ban-chuong-1.md), từng ải một. Ải đầu dạy cách chơi.
+- [x] Trận ngắn: hạ tinh anh cuối là thắng, không cần boss.
+- [x] Mỗi sân có ít nhất một loại quái riêng.
 
 ### 4. Boss chương
-- [ ] Boss cuối chương là Thanh Mộc Giao Long, đã duyệt ngày 2026-12-26. Boss đã có đủ đòn, còn thiếu lời thoại và ải riêng.
+- [x] Boss cuối chương là Thanh Mộc Giao Long, đã duyệt ngày 2026-12-26. Boss đã có đủ đòn, còn thiếu lời thoại và ải riêng.
 
 ### 5. Hướng dẫn người mới
 - [ ] Dạy di chuyển, chém, đỡ, lướt và chiêu ngay trong map 1, từng thứ một. Bỏ qua được.
 
 ### 6. Chuỗi nhiệm vụ chính
-- [ ] Khoảng 5 đến 7 nhiệm vụ nối các mốc truyện.
-- [ ] Kết chương: bật Thiên Nghịch Châu theo cốt truyện, mở lối sang Chương 2. Không bắt buộc đã đột phá Trúc Cơ.
+- ~~Khoảng 5 đến 7 nhiệm vụ nối các mốc truyện.~~ (bỏ ngày 2027-01-02)
+- [x] Kết chương: bật Thiên Nghịch Châu theo cốt truyện, mở lối sang Chương 2. Không bắt buộc đã đột phá Trúc Cơ.
 
 ### 7. Kiểm tra trọn chương
 - [ ] Chơi từ bản lưu trống đến hết chương mà không dùng Debug.

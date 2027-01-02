@@ -1,5 +1,7 @@
 # Phase 8C: Đại tu đồ hoạ
 
+> **Tình trạng ngày 2027-01-02 (bản 0.241.0):** xong.
+
 **Mục tiêu:** cảnh vật có ánh sáng, chất liệu và không khí riêng cho từng sân, mà nhân vật pixel, quái và chiêu vẫn rõ, và máy vẫn chạy mượt.
 
 **Cần có trước:** Phase 8 và 8B. **Cỡ:** lớn, chia ba đợt. Sau mỗi đợt đo thời gian vẽ ở cả hai mức đồ hoạ và cho người dùng xem demo.

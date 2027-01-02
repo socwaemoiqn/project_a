@@ -1,5 +1,7 @@
 # Phase 6D: Ngũ hành và hiệu ứng bất lợi
 
+> **Tình trạng ngày 2027-01-02 (bản 0.241.0):** xong phần code, đủ năm hệ. Còn người dùng chơi thử và đo cân bằng.
+
 **Mục tiêu:** chọn kỹ năng theo hệ có ý nghĩa thật. Mỗi hệ để lại một hiệu ứng riêng lên địch, và đánh đúng hệ khắc thì lợi hơn một chút.
 
 **Cần có trước:** đợt 1 của [Phase 9A](phase-09a-tien-tu-luyen.md) (tiền và tu luyện), để hai việc không sửa chồng lên nhau. **Cỡ:** vừa, chia ba đợt.
@@ -112,7 +114,7 @@ Luật để không cộng dồn vô hạn:
 | Miễn nhiễm hoàn toàn khi cùng hệ | Người mang đúng hệ đó đánh boss không mất máu, tưởng là lỗi | Bảng Chọn Ải báo trước, và hiện chữ "Miễn nhiễm" như Thanh Mộc Giao Long đang có |
 | Boss rồng thân dài | Biểu tượng hiện sai chỗ, hoặc luôn chậm một nhịp so với thân | Hiệu ứng của mọi boss hiện trên khung thông tin boss, không hiện trên sân |
 
-- [ ] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
+- [x] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
 
 ## Checklist theo thứ tự
 

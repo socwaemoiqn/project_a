@@ -1,6 +1,6 @@
 # Bộ chỉ số nhân vật
 
-**Người dùng duyệt ngày 2026-12-26. Đợt 1 và 2 ở mục "Thứ tự làm" đã code, đợt 3 chưa làm (cập nhật 2026-12-30).** Con số cụ thể vẫn đo lại bằng skill `balance-game` lúc làm. Người dùng đưa danh sách 33 chỉ số để tham khảo và nhờ soát cái nào giữ, cái nào bỏ. Danh sách đó đến từ game nhiều người chơi, nơi hai bên cùng có chí mạng, né tránh và kháng. Ở đây một người đánh cả bầy quái, nên chỉ số nào chỉ để khắc chế chỉ số của đối thủ thì không có tác dụng.
+**Người dùng duyệt ngày 2026-12-26. Đợt 1 và 2 ở mục "Thứ tự làm" đã code. Đợt 3 (dòng chỉ số mới cho trang bị) bỏ ngày 2027-01-02.** Con số cụ thể vẫn đo lại bằng skill `balance-game` lúc làm. Người dùng đưa danh sách 33 chỉ số để tham khảo và nhờ soát cái nào giữ, cái nào bỏ. Danh sách đó đến từ game nhiều người chơi, nơi hai bên cùng có chí mạng, né tránh và kháng. Ở đây một người đánh cả bầy quái, nên chỉ số nào chỉ để khắc chế chỉ số của đối thủ thì không có tác dụng.
 
 Cách chọn: người chơi phải cảm nhận được khi chỉ số tăng, và không có hai chỉ số cùng làm một việc.
 

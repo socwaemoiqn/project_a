@@ -2,7 +2,7 @@
 
 Tra nhanh trước khi viết kịch bản một chương mới. Chỉ ghi điều đã bàn và chốt; chi tiết nằm ở file được dẫn. Chốt thêm điều gì thì ghi vào đây.
 
-Cập nhật: 2026-12-30.
+Cập nhật: 2027-01-02.
 
 ## Quy trình
 
@@ -65,4 +65,4 @@ Cập nhật: 2026-12-30.
 
 ## Việc cũ còn thiếu
 
-Chương 1 còn hướng dẫn người mới, chuỗi nhiệm vụ chính và đoạn kết. Xem [README.md](README.md) để biết tình trạng từng phase.
+Chương 1 còn hướng dẫn người mới (chuỗi nhiệm vụ chính đã bỏ ngày 2027-01-02). Xem [viec-con-lai.md](viec-con-lai.md).

@@ -1,5 +1,7 @@
 # Phase 9B: Trang bị, đồ rơi và lực chiến
 
+> **Tình trạng ngày 2027-01-02 (bản 0.241.0):** xong, gồm cả bán nhiều món (0.229.0) và cường hóa bằng Huyền Tinh (0.203.0, thay cho phần rèn của Phase 13). Dòng chỉ số mới và khung danh sách dùng chung đã bỏ. Còn đo cân bằng theo lực chiến.
+
 **Mục tiêu:** boss rơi trang bị đáng mong chờ, và mỗi map có mức lực chiến đề xuất.
 
 **Cần có trước:** Phase 6 (tinh anh, rương), Phase 8 (map), Phase 9A (bảng chỉ số, cửa giao dịch, trần sức mạnh). **Cỡ:** lớn.
@@ -43,7 +45,7 @@ Trị số bộ dưới đây do Claude đề xuất, chưa chốt với ngườ
 | Trần | Theo từng chỉ số, xem mục "Sức mạnh trang bị" bên dưới. `npm run check:gear` kiểm |
 | Đồ rơi | Boss và tinh anh cuối chắc chắn một món, tinh anh 10%. Phàm/Linh/Địa/Thiên: Thường 70/25/5/0, Khó 50/35/13/2, Hiểm 30/40/24/6. 20 boss Khó, Hiểm liền không ra Địa trở lên thì món kế là Địa. Ưu tiên món chưa có. Dùng Thiên Nghịch Châu thì tỉ lệ giảm. Thua vẫn giữ; Debug, Luyện tập không rơi |
 | Túi | 60 món; xem, so, mặc, tháo, khoá, bán từng món. Đầy thì đổi ở bảng tổng kết, rời bảng thì tự bán |
-| Chưa làm | Đổi hình nhân vật, kiếm cho sẵn kỹ năng, bán hàng loạt, đo cân bằng bậc Khó và Hiểm |
+| Chưa làm | Đổi hình nhân vật, kiếm cho sẵn kỹ năng, đo cân bằng bậc Khó và Hiểm (cập nhật 2027-01-02) |
 | Hình | Icon tranh từ 0.166.0; lời nhắc vẽ ở `.prompt/create-gear-icons.md` |
 
 ## Checklist theo thứ tự
@@ -55,11 +57,11 @@ Trị số bộ dưới đây do Claude đề xuất, chưa chốt với ngườ
 - [x] Bốn phẩm chất, có số dòng thuộc tính tăng dần. Dòng thuộc tính bốc ngẫu nhiên trong khoảng cho trước, và món tốt nhất của cả ba ô không vượt phần trang bị trong trần sức mạnh của Phase 9A.
 - [x] Mỗi món lưu mã mẫu, phẩm chất, cấp cường hoá và các dòng đã bốc. Cấp cường hoá luôn là 0 cho tới Phase 13, lưu sẵn để khỏi phải nâng cấp bản lưu.
 - [x] Công thức giá bán tính từ phẩm chất và chỉ số, nằm một chỗ trong dữ liệu. Phase 11 tính giá mua từ chính công thức này.
-- [ ] Chỉ số mới làm dòng thuộc tính: sát thương theo loại đòn, linh lực tối đa, thời gian đỡ hoàn hảo, theo [chi-so-nhan-vat.md](chi-so-nhan-vat.md). Chưa làm.
+- ~~Chỉ số mới làm dòng thuộc tính: sát thương theo loại đòn, linh lực tối đa, thời gian đỡ hoàn hảo, theo [chi-so-nhan-vat.md](chi-so-nhan-vat.md). Chưa làm.~~ (bỏ ngày 2027-01-02)
 
 ### 2. Túi trữ vật
-- [ ] Màn hình dạng danh sách dùng chung, theo thiết kế ở dưới.
-- [ ] Túi trữ vật: xem, so với món đang mặc, mặc, khoá, bán hàng loạt. Có giới hạn số món. Bán đi qua cửa giao dịch của Phase 9A. Đã có đủ trừ bán hàng loạt.
+- ~~Màn hình dạng danh sách dùng chung, theo thiết kế ở dưới.~~ (bỏ ngày 2027-01-02)
+- [x] Túi trữ vật: xem, so với món đang mặc, mặc, khoá, bán hàng loạt. Có giới hạn số món. Bán đi qua cửa giao dịch của Phase 9A. Đã có đủ trừ bán hàng loạt.
 
 ### 3. Đồ rơi
 - [x] Bộ bốc thưởng dùng chung, theo thiết kế ở dưới.

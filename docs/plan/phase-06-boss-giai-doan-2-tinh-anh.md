@@ -1,5 +1,7 @@
 # Phase 6: Boss giai đoạn 2, tinh anh và Thẻ Nghịch Thiên
 
+> **Tình trạng ngày 2027-01-02 (bản 0.241.0):** xong.
+
 **Mục tiêu:** trận boss có cao trào, và Màn 1 (8 phút từ bản 0.50.0) có các mốc đáng chờ thay vì chỉ là đợt quái đông dần.
 
 **Cần có trước:** Phase 5B, vì đòn nhiều vùng cảnh báo, Thẻ Nghịch Thiên và rương đều dùng phần nền ở đó. **Cỡ:** lớn.

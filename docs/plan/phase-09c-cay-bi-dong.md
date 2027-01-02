@@ -1,5 +1,7 @@
 # Phase 9C: Ba cây bị động
 
+> **Tình trạng ngày 2027-01-02 (bản 0.241.0):** xong cây Thể Tu với hai cấp Vương Thể và Thần Thể. Còn cây Thần Thông, cây Đạo Tâm và thưởng khi đầy cây. Hai cấp Thánh Thể, Tiên Thể mở ở chương sau.
+
 **Mục tiêu:** người chơi chọn được lối tu của riêng mình. Mỗi cây có một nút lớn đổi cách chơi ở cuối, và đi trọn một cây thì nhìn nhân vật là biết.
 
 **Cần có trước:** Phase 9A (cảnh giới, trần sức mạnh, bảng chỉ số nhiều nguồn). Nên làm sau Phase 9B, để chia phần sức mạnh khi đã biết trang bị mạnh cỡ nào. **Cỡ:** lớn.

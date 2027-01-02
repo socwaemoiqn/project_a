@@ -1,5 +1,7 @@
 # Phase 5B: Nền mở rộng
 
+> **Tình trạng ngày 2027-01-02 (bản 0.241.0):** xong.
+
 **Mục tiêu:** thêm kỹ năng, quái, đòn, vật phẩm hoặc nguồn chỉ số mới chủ yếu bằng dữ liệu, không phải sửa nhiều nơi trong engine. Người chơi không thấy gì thay đổi sau phase này.
 
 **Cần có trước:** Phase 5. **Phải xong trước:** Phase 6. **Cỡ:** vừa.
