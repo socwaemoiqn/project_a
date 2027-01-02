@@ -2,6 +2,7 @@
  * @file Một chỗ ra đòn của quái: lấy đà, vùng cảnh báo đỏ, tung đòn, kết thúc. Dùng chung cho đòn thường và tuyệt kỹ tối thượng.
  * `EnemyAttackSystem` và `FrenzySystem` giữ các chỗ này; phần riêng của từng kiểu đòn ở enemySpecials.ts.
  */
+import type { CharacterController } from '../character/CharacterController';
 import type { EnemySpecial } from '../../data/enemies';
 import type { Enemy } from '../entities/Enemy';
 import type { Telegraph, VFXManager } from '../sandbox/VFXManager';
@@ -23,6 +24,8 @@ export class AttackSlot {
   owner: Enemy | null = null;
   /** Đòn đang diễn. Con quái bị ngắt đã chuyển sang đòn kế, nên phải nhớ riêng để còn dọn đúng đòn. */
   private current: EnemySpecial | null = null;
+  /** Người mà đòn này nhắm vào. */
+  private target: CharacterController | null = null;
   hasHit = false;
   lockedAt = -1;
   volleys = 0;
@@ -38,6 +41,8 @@ export class AttackSlot {
     const { special } = enemy;
     if (!special) return;
     const behavior = behaviorOf(special);
+    const { party } = context;
+    this.target = party.focus = party.nearest(enemy.position.x, enemy.position.z);
     const { position } = context.player;
     enemy.beginSpecial(position.x, position.z, context.arena.halfSize - enemy.radius, behavior.reach?.(special) ?? 0, behavior.pose);
     this.enemy = enemy;
@@ -54,6 +59,10 @@ export class AttackSlot {
   advance(dt: number, context: SpecialContext): void {
     const { enemy } = this;
     if (!enemy) return;
+    const { party } = context;
+    // Người bị nhắm đã gục thì chuyển sang người còn đứng.
+    if (!this.target || (this.target.isDead && party.isShared)) this.target = party.nearest(enemy.position.x, enemy.position.z);
+    party.focus = this.target;
     const { special } = enemy;
     // Bị giết hoặc bị choáng giữa chừng thì đòn mất luôn.
     if (!special || !enemy.isAlive || enemy.specialPhase === 'NONE') {

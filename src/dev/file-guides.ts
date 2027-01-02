@@ -711,6 +711,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Thêm nút mới cho chơi chung: thêm vào InputFrame, sampleInput và TickIntent.'],
     related: ['src/engine/core/InputManager.ts', 'src/engine/sandbox/CoopMatch.ts'],
   },
+  'src/engine/core/Party.ts': {
+    summary: 'Những người chơi mà phía quái nhắm tới; focus là người mà đòn đang xử lý nhắm vào.',
+    tweaks: ['Hệ thống phía quái mới: xét mọi party.members, hoặc đọc player qua party.focus.'],
+    related: ['src/engine/systems/AttackSlot.ts', 'src/engine/systems/CombatSystem.ts'],
+  },
   'src/engine/core/gameRandom.ts': {
     summary: 'Nguồn ngẫu nhiên của lối chơi, có hạt giống khi chơi chung.',
     tweaks: ['Code lối chơi mới gọi gameRandom thay cho Math.random để hai máy không lệch.'],

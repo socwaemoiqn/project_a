@@ -3,6 +3,8 @@
  * chặn người chơi khi thân siết thành tường, và cảnh tan biến. Con rồng vẫn là một `Enemy` bình thường nên máu, trúng đòn và ra đòn đi qua các hệ thống chung.
  * Đường bay ở `SerpentFlight`, hình ở `SerpentDragon`, đòn ở serpentSpecials.ts. Không nhắc tới ải nào: đặt boss vào ải khác chỉ cần sửa `STAGES`.
  */
+import { gameRandom } from '../core/gameRandom';
+import type { Party } from '../core/Party';
 import * as THREE from 'three';
 import { ENEMIES } from '../../data/enemies';
 import { SERPENT_AURA, SERPENT_DRAGON, SERPENT_MOVES, SERPENT_ROAR } from '../../data/serpentDragon';
@@ -21,6 +23,7 @@ import type { FrameContext, GameSystem } from './GameSystem';
 
 export interface SerpentBossContext {
   player: CharacterController;
+  party: Party;
   arena: ArenaBuilder;
   vfx: VFXManager;
   sky: SkyMood;
@@ -125,7 +128,7 @@ export class SerpentBossSystem implements GameSystem {
     if (step > 0) {
       flight.sag = boss.isStunned ? SERPENT_MOVES.sag : 0;
       const pace = (boss.isStunned ? SERPENT_MOVES.stunnedPace : 1) * THREE.MathUtils.lerp(1, SERPENT_ROAR.pace, raise);
-      flight.update(step, boss.travelSpeed * pace, this.context.player.position);
+      flight.update(step, boss.travelSpeed * pace, this.context.party.nearest(flight.position.x, flight.position.z).position);
       if (!boss.isDropping) boss.position.set(flight.position.x, 0, flight.position.z);
       if (Math.abs(flight.sideways) > 0.2) boss.facing = flight.sideways > 0 ? 1 : -1;
       this.showBreach(step);
@@ -303,12 +306,16 @@ export class SerpentBossSystem implements GameSystem {
     this.burrowTime -= dt;
     if (this.burrowTime > 0) return;
     this.burrowTime = BURROW_GAP;
-    vfx.mistPuff(x + (Math.random() - 0.5) * 1.6, z + (Math.random() - 0.5) * 1.2, Math.random() < 0.5 ? -1 : 1);
+    vfx.mistPuff(x + (gameRandom() - 0.5) * 1.6, z + (gameRandom() - 0.5) * 1.2, gameRandom() < 0.5 ? -1 : 1);
   }
 
   /** Thân đang siết là một bức tường: đẩy người chơi ra khỏi thân về phía họ đang đứng, trừ khi đang lướt. */
   private blockPlayer(): void {
-    const { player, arena } = this.context;
+    for (const player of this.context.party.members) this.block(player);
+  }
+
+  private block(player: CharacterController): void {
+    const { arena } = this.context;
     if (player.isDashing) return;
     const { position, preset } = player;
     const { x, z, radius } = this.flight.contactAt(position.x, position.z);

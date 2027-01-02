@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.244.0 - 2027-01-02 21:30 - Chơi 2 người: đòn riêng, đạn và boss
+
+- [Tính năng] Trận chung có đủ đòn riêng, đạn, vũng độc của quái và có boss cuối ải; đòn nhắm vào người gần hơn.
+
 ## 0.243.0 - 2027-01-02 21:00 - Chơi 2 người: cùng đánh quái thường
 
 - [Tính năng] Bản thử: hai người cùng đánh quái bằng đòn chém, đỡ và lướt. Quái đuổi người gần nhất, cả hai gục thì thua.

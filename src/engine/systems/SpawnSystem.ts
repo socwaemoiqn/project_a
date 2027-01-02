@@ -2,6 +2,7 @@
  * @file Sinh các đợt quái ngoài tầm nhìn, lái cả bầy về phía người chơi, tách các con chồng nhau và xử lý cột, tường.
  * Dựng lại `SpatialHashGrid` mỗi frame và là nơi duy nhất trả quái về pool. Số con và nhịp lấy từ `DifficultySystem`; hết giờ thì báo `boss:due`. `isHeld` chặn hẳn việc ra đợt, dùng cho trận đấu tay đôi.
  */
+import type { Party } from '../core/Party';
 import { COOP } from '../../data/coop';
 import { gameRandom } from '../core/gameRandom';
 import * as THREE from 'three';
@@ -30,8 +31,7 @@ export interface SpawnContext {
   events: RunEvents;
   /** Cả bầy đang đi chậm lại bao nhiêu. */
   horde: HordeCondition;
-  /** Chơi chung: mọi người chơi trong trận. `null` là chỉ có `player`. */
-  party?(): readonly CharacterController[] | null;
+  party: Party;
 }
 
 /** Dò điểm xuất hiện từ người chơi ra xa, theo đơn vị world. */
@@ -129,25 +129,26 @@ export class SpawnSystem implements GameSystem {
 
   /** Ngoài ván thì đồng hồ của màn đứng yên và không ra quái mới, nhưng bầy còn lại vẫn cử động. */
   update(dt: number, { isRunning }: FrameContext): void {
-    const { enemies, grid, player, arena, horde } = this.context;
+    const { enemies, grid, arena, horde } = this.context;
     const { active } = enemies;
     // Duyệt ngược vì release đưa phần tử cuối vào chỗ trống.
     for (let i = active.length - 1; i >= 0; i--) if (active[i].isGone) enemies.release(active[i]);
     if (this.enabled && !this.isHeld && isRunning) this.updateWaves(dt);
 
-    const party = this.context.party?.() ?? null;
+    const { party } = this.context;
+    const { isShared, members } = party;
     grid.clear();
     for (let i = 0; i < active.length; i++) {
       const enemy = active[i];
       enemy.pace = horde.pace[enemy.definition.rank] * enemy.afflictions.pace;
       // Con đánh từ xa phải vào hẳn trong sân rồi mới dừng, để người chơi còn chạm tới được.
       // Chơi chung chưa có đòn đánh xa, nên con đứng xa cũng phải xông vào.
-      const standoff = enemy.isInside && !party ? enemy.definition.keepDistance ?? 0 : 0;
+      const standoff = enemy.isInside && !isShared ? enemy.definition.keepDistance ?? 0 : 0;
       const { lure } = this;
       const isLured = lure.radius > 0 && enemy.definition.rank === 'minion' && Math.hypot(enemy.position.x - lure.x, enemy.position.z - lure.z) < lure.radius;
       if (isLured) enemy.steer(dt, lure.x, lure.z, enemy.radius + 0.4);
       else {
-        const target = this.targetOf(enemy.position);
+        const target = party.nearest(enemy.position.x, enemy.position.z);
         enemy.steer(dt, target.position.x, target.position.z, Math.max(target.preset.radius + enemy.radius, standoff));
       }
       // Quái đang tan biến không còn cản đường và không trúng đòn nữa.
@@ -159,29 +160,11 @@ export class SpawnSystem implements GameSystem {
       const enemy = active[i];
       // Đang lướt thì người chơi xuyên qua bầy; lướt xong quái mới bị đẩy ra.
       if (enemy.isAlive && !enemy.passesThrough) {
-        if (!party) this.keepOutOfPlayer(enemy, player);
-        else for (const member of party) if (!member.isDead) this.keepOutOfPlayer(enemy, member);
+        for (const member of members) if (!isShared || !member.isDead) this.keepOutOfPlayer(enemy, member);
       }
       if (!enemy.serpent) this.collide(enemy, dt);
       enemy.updateVisuals(dt, enemy.isInside ? 0 : arena.wallHop(enemy.position.x, enemy.position.z, enemy.radius));
     }
-  }
-
-  /** Người chơi còn đứng gần chỗ này nhất. Chơi một mình thì luôn là `player`. */
-  private targetOf({ x, z }: Readonly<THREE.Vector3>): CharacterController {
-    const party = this.context.party?.();
-    let target = this.context.player;
-    if (!party) return target;
-    let nearest = Infinity;
-    for (const member of party) {
-      if (member.isDead) continue;
-      const distance = Math.hypot(member.position.x - x, member.position.z - z);
-      if (distance < nearest) {
-        nearest = distance;
-        target = member;
-      }
-    }
-    return target;
   }
 
   private updateWaves(dt: number): void {
@@ -274,8 +257,8 @@ export class SpawnSystem implements GameSystem {
    */
   findHiddenPoint(out: THREE.Vector3): void {
     // Chơi chung: quanh một người bất kỳ, và không theo người của riêng máy nào.
-    const party = this.context.party?.();
-    const center = party ? party[Math.floor(gameRandom() * party.length)] : this.context.player;
+    const { isShared, members } = this.context.party;
+    const center = isShared ? members[Math.floor(gameRandom() * members.length)] : this.context.player;
     const { x, z } = center.position;
     for (let attempt = 0; attempt < SEARCH.attempts; attempt++) {
       const angle = gameRandom() * Math.PI * 2;
@@ -291,9 +274,9 @@ export class SpawnSystem implements GameSystem {
   /** Một con quái đứng ở đây có nằm hoàn toàn ngoài khung hình, hoặc chìm hẳn trong sương không. */
   private isHidden(x: number, z: number): boolean {
     // Chơi chung: hai máy hai khung hình, nên chỉ xét khoảng cách tới người chơi.
-    const party = this.context.party?.();
-    if (party) {
-      for (const member of party) {
+    const { isShared, members } = this.context.party;
+    if (isShared) {
+      for (const member of members) {
         if (Math.hypot(member.position.x - x, member.position.z - z) < COOP.spawnDistance) return false;
       }
       return true;
@@ -335,7 +318,7 @@ export class SpawnSystem implements GameSystem {
         }
         const overlap = minimum - Math.sqrt(distanceSq);
         // Con ở xa người chơi hơn là con đang chen từ phía sau, nên chỉ nó phải chậm lại.
-        const { x, z } = this.targetOf(a.position).position;
+        const { x, z } = this.context.party.nearest(a.position.x, a.position.z).position;
         const isBehind = Math.hypot(b.position.x - x, b.position.z - z) > Math.hypot(a.position.x - x, a.position.z - z);
         const last = isBehind ? b : a;
         const blocked = Math.min(1, overlap / (last.radius * QUEUE_OVERLAP));

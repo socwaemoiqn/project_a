@@ -2,6 +2,7 @@
  * @file Sát thương hai chiều giữa người chơi và bầy quái: tìm mục tiêu, gây sát thương, đẩy lùi, đỡ đòn, đổi giai đoạn.
  * Khắc chế và miễn nhiễm giữa các hệ chỉ tính ở `hurt` (elements.ts), đòn mang hệ thì để lại hiệu ứng bất lợi (afflictions.ts) và có thể gây phản ứng (`ElementReactions`). Mọi kỹ năng, chiêu và đạn đều đi qua `hurt`, `blast`, `pierce` hoặc `hitPlayer`. Ghi công vào `DamageLedger`, phát sự kiện qua `RunEvents`. Con có `contactDamage` bằng 0 thì chạm vào không mất máu. Tinh anh cuối kháng chí mạng và né gốc theo `FINALE_BOOST` (champions.ts).
  */
+import type { Party } from '../core/Party';
 import { gameRandom } from '../core/gameRandom';
 import type { StatId } from '../../data/stats';
 import type * as THREE from 'three';
@@ -104,8 +105,7 @@ export interface CombatContext {
   /** Chỉ số của người chơi: chí mạng và khuếch đại cuối tính ở đây. */
   stats: Readonly<Record<StatId, number>>;
   player: CharacterController;
-  /** Chơi chung: mọi người chơi trong trận. `null` là chỉ có `player`. */
-  party?(): readonly CharacterController[] | null;
+  party: Party;
   enemies: ObjectPool<Enemy>;
   /** Lưới chứa chỉ số trong `enemies.active`, do `SpawnSystem` dựng lại mỗi frame. */
   grid: SpatialHashGrid;
@@ -227,11 +227,11 @@ export class CombatSystem implements GameSystem {
     this.clock += dt;
     // Trận pháp niệm chiêu chặn va chạm của quái, nếu không người chơi bị vây sẽ luôn bị ngắt chiêu. Đòn có cảnh báo
     // như của hình nộm vẫn ngắt được, theo STATE_PRIORITY.
-    const party = this.context.party?.();
-    if (!party) {
+    const { isShared, members } = this.context.party;
+    if (!isShared) {
       if (this.grace[0] === 0 && !this.isCasting()) this.resolveContact(this.context.player);
     } else {
-      for (let i = 0; i < party.length; i++) if (this.grace[i] === 0 && !party[i].isDead) this.resolveContact(party[i]);
+      for (let i = 0; i < members.length; i++) if (this.grace[i] === 0 && !members[i].isDead) this.resolveContact(members[i]);
     }
   }
 
@@ -627,9 +627,9 @@ export class CombatSystem implements GameSystem {
   }
 
   /** Mọi đòn của bầy quái lên người chơi: tính thời gian nghỉ của cả bầy, và dội lại khi bị đỡ. */
-  hitPlayer(hit: IncomingHit, player: CharacterController = this.context.player): HitResult {
+  hitPlayer(hit: IncomingHit, player: CharacterController = this.context.party.focus): HitResult {
     // Thời gian nghỉ của bầy tính riêng cho từng người.
-    const slot = Math.max(0, this.context.party?.()?.indexOf(player) ?? 0);
+    const slot = Math.max(0, this.context.party.members.indexOf(player));
     const result = player.receiveHit(hit);
     if (result === 'IGNORED') {
       if (player.isDashing && !hit.isLingering && player.claimDodge() && player === this.context.player) this.context.events.emit('player:dodged', null);
