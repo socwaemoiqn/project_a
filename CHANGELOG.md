@@ -4,6 +4,14 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.250.0 - 2027-01-03 00:16 - Chơi 2 người trên nhánh thử
+
+- [Tính năng] Chơi 2 người có lại trên nhánh `feat/co-op-2-nguoi`, để thử cho ổn trước khi đưa vào bản chính.
+
+## 0.249.0 - 2027-01-03 00:14 - Tạm gỡ chơi 2 người
+
+- [Tính năng] Chơi 2 người tạm được gỡ để thử thêm cho ổn định, sẽ mở lại sau.
+
 ## 0.248.0 - 2027-01-02 23:53 - Chơi 2 người: đủ tính năng như chơi một mình
 
 - [Tính năng] Trận chơi chung có vật phẩm rơi (ai chạm trước thì được) và rương tinh anh (một người mở, cả hai cùng có thưởng).
