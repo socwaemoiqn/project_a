@@ -30,6 +30,7 @@ import { StageGear } from './StageGear';
 import { StageRoute } from './StageRoute';
 import { StageStars, starRules, starsOf } from './StageStars';
 import { TierPicker } from './TierPicker';
+import { MANUALS } from '../data/manuals';
 import { BossIcon, ChampionIcon, ChestIcon, MapIcon, RecordTrophyIcon } from './TitleAssets';
 import { WorldMap } from './WorldMap';
 
@@ -267,6 +268,7 @@ function StageInfo({ bus, stage, tier, strings, kit: { stages: open, unlocked },
 
   const { isPractice, difficulty } = STAGES[stage];
   const champions = championsOf(STAGES[stage], tier);
+  const fragment = MANUALS.stages[stage];
   const foes = listFoes(stage, strings);
   const boss = foes[foes.length - 1];
   const hero = foes.find(({ key }) => key === looked) ?? boss;
@@ -317,6 +319,11 @@ function StageInfo({ bus, stage, tier, strings, kit: { stages: open, unlocked },
       <div className="stage-rewards">
         {!isPractice && <h3>{strings.rewards}</h3>}
         <ul className="reward-chips">
+          {fragment && (
+            <li tabIndex={0} data-element={fragment}><ElementSign element={fragment} strings={strings} />{strings.manuals.stage.replace('{element}', strings.elements[fragment])}
+              <span className="hint" role="note">{strings.manuals.stageHow.replace('{champion}', String(MANUALS.champion)).replace('{victory}', String(MANUALS.victory[tier]))}</span>
+            </li>
+          )}
           {champions.length > 0 && <li tabIndex={0}><ChestIcon />{strings.rewardChests.replace('{count}', String(champions.length))}<span className="hint" role="note">{strings.rewardChestsHow}</span></li>}
           {listRewards(stage).flatMap(({ milestone, skills, stages }) => {
             const how = <span className="hint" role="note">{describeMilestone(milestone, strings)}</span>;

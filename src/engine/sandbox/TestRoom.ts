@@ -62,6 +62,8 @@ export interface TestSetup extends TestRules {
   isWhiteHair?: boolean;
   /** Bật hiệu ứng và hào quang của bộ trang bị, không cộng chỉ số và không đụng tới túi trong ô lưu. */
   gearSets?: SetTiers;
+  /** Xem bản tiến hóa bằng Mảnh công pháp, không đụng tới ô lưu. */
+  isEvolved?: true;
   /** Bật nút lớn và hào quang Vương Thể, không đụng tới ô lưu. */
   isVuongBody?: true;
   /** Thêm nút lớn Lướt chấn sóng của Thần Thể (đi cùng `isVuongBody`). */
@@ -109,6 +111,8 @@ export interface TestRoomContext {
   setTimeScale(value: number): void;
   applyGearSets(tiers: SetTiers): void;
   applyBodyKeystones(isWave: boolean): void;
+  /** Buộc dùng bản tiến hóa của chiêu, hoặc thôi. */
+  forceEvolution(isOn: boolean): void;
 }
 
 /** Quái thả ra xếp theo hình xoắn ốc quanh người chơi, từ gần ra xa. */
@@ -239,6 +243,7 @@ export class TestRoom {
     // Đặt trước khi thả quái, để chúng ra với đúng tốc độ và sát thương.
     this.context.run.setAnomaly(this.setup.anomaly ?? null);
     if (this.setup.isCharged) this.context.extreme.fill();
+    this.context.forceEvolution(this.setup.isEvolved === true);
     if (this.setup.isWanted) this.context.wanted.force();
     this.context.player.rig.setWhiteHair(this.setup.isWhiteHair === true);
     for (const group of this.setup.groups) this.place(group);

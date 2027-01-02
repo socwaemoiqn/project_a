@@ -36,6 +36,8 @@ export interface CloneContext {
   /** Lôi dẫn điện qua nước trong chừng này bán kính. */
   conduct(x: number, z: number, radius: number): void;
   isFiveElements(): boolean;
+  /** Bậc tiến hóa chiêu của người chơi, phân thân dùng cùng bản. */
+  tierOf(id: SpellId): number;
 }
 
 export class CloneArts implements GameSystem {
@@ -63,7 +65,7 @@ export class CloneArts implements GameSystem {
     this.dragon = new DragonSystem({ player: { position, isTeleporting: false }, arena, vfx, combat, onDepart: silent, onBlast: silent });
     this.spells = new SpellSystem({
       player: { position, aimSpot: this.spot, aimOf: () => null, animator: { castKind: 'slam', channel: 0 } },
-      arena, vfx, combat, events, sky: { setDusk: silent }, onPulse: silent,
+      arena, vfx, combat, events, sky: { setDusk: silent }, onPulse: silent, tierOf: (id) => context.tierOf(id),
     });
     this.group.add(this.skin.object, this.sword.group, this.dragon.group, this.spells.group);
   }

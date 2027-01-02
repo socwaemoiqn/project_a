@@ -22,6 +22,7 @@ const GROUPS = [
   ['Kỹ năng tối thượng', SKILL_IDS.filter((id) => SKILLS[id].ultimate).map((id) => [`${id}_ultimate`, t.ultimates[id].name])],
   ['Đòn cơ bản', [['attack', 'Đòn chém'], ['block', 'Đỡ'], ['dash', t.dash]]],
   ['Chiêu Q và kỹ năng đặc biệt', [...new Set([...Object.values(Q_ICONS).flat(), ...SPECIAL_SKILL_IDS])].map((id) => [id, qNames[id] ?? t[id]])],
+  ['Chiêu đã tiến hóa', ['sword', 'vines', 'iceSpikes', 'fireSnake', 'mountainSeal'].map((id) => [`${id}_evolved`, t.manuals.evolved[id]])],
   ['Tu vi', PASSIVE_IDS.map((id) => [id, t.upgrades[id].name])],
   ['Thẻ Nghịch Thiên', PACT_IDS.map((id) => [id, t.upgrades[id].name])],
   ['Thẻ Cơ Duyên', BOON_IDS.map((id) => [id, t.boons[id].name])],

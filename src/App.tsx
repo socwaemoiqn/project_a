@@ -39,6 +39,7 @@ import { StageBar } from './components/StageBar';
 import { StoryDialogue } from './components/StoryDialogue';
 import { VillageHUD } from './components/VillageHUD';
 import { VirtualJoystick } from './components/VirtualJoystick';
+import { useEvolvedBridge } from './components/evolvedIcons';
 import { useHudScale } from './components/useHudScale';
 import { useSettings } from './components/useSettings';
 import { HUB_FILMS, type FilmId } from './data/films';
@@ -56,6 +57,7 @@ const TrainerPanel = import.meta.env.DEV ? lazy(() => import('./dev/TrainerPanel
 export function App() {
   const [bus] = useState(() => new EventBus());
   const { lang, hudScale } = useSettings(bus);
+  useEvolvedBridge(bus);
   const { scale } = useHudScale(hudScale);
   const [input, setInput] = useState<InputManager | null>(null);
   const [flow, setFlow] = useState<EngineEvents['flow:change']>({ phase: 'MENU', stage: DEFAULT_STAGE, tier: 'normal', summary: null, isStory: false, isDuel: false });

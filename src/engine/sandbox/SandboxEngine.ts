@@ -105,6 +105,7 @@ import { VenomPools } from '../systems/VenomPools';
 import { SpawnSystem } from '../systems/SpawnSystem';
 import { StatSheet } from '../systems/StatSheet';
 import { SwordStrikeSystem } from '../systems/SwordStrikeSystem';
+import { EVOLVED_TITLES, isManualSpell } from '../../data/manuals';
 import { TribulationSystem } from '../systems/TribulationSystem';
 import { UpgradeSystem } from '../systems/UpgradeSystem';
 import { SerpentBossSystem } from '../systems/SerpentBossSystem';
@@ -313,7 +314,7 @@ export class SandboxEngine {
       onAttack: (step, aimX, aimZ) => this.actions.attack(step, aimX, aimZ),
       onCast: (kind) => {
         // Bát Hoang Lục Hợp chỉ hiện tên khi bắt đầu dịch chuyển.
-        if (kind !== 'bagua') this.actions.announce(kind);
+        if (kind !== 'bagua') this.actions.announce(isManualSpell(kind) && this.run.spellTier(kind) > 0 ? EVOLVED_TITLES[kind] : kind);
       },
       // Phân thân (nếu có thẻ) tung cùng chiêu ngay sau người chơi.
       onSlam: (aimX, aimZ) => {
@@ -466,7 +467,7 @@ export class SandboxEngine {
       conduct: (x, z, radius) => this.hazards.conduct(x, z, radius),
       playSound: (name) => audio.play(name),
     });
-    this.sword = new SwordStrikeSystem({ player, arena, vfx, combat: this.combat });
+    this.sword = new SwordStrikeSystem({ player, arena, vfx, combat: this.combat, isEvolved: () => this.run.spellTier('sword') > 0 });
     this.dragon = new DragonSystem({
       player, arena, vfx,
       combat: this.combat,
@@ -512,6 +513,7 @@ export class SandboxEngine {
       combat: this.combat,
       events: this.events,
       sky: this.sky,
+      tierOf: (id) => this.run.spellTier(id),
       onPulse: ({ sound, shake: amount }) => {
         audio.play(sound);
         shake(amount);
@@ -620,6 +622,7 @@ export class SandboxEngine {
       environment: this.environment,
       conduct: (x, z, radius) => this.hazards.conduct(x, z, radius),
       isFiveElements: () => this.fiveElements.isActive,
+      tierOf: (id) => this.run.spellTier(id),
     });
     this.bodySystem = new BodySystem({ player, sheet: this.statSheet, enemies: this.enemies, spawner: this.spawner, combat: this.combat, vfx, stats, playSound: (name) => audio.play(name), shake });
     this.actions = new PlayerActions({
@@ -753,6 +756,7 @@ export class SandboxEngine {
     this.testRoom = import.meta.env.DEV
       ? new TestRoom({
         applyGearSets: (tiers) => this.applyGearSets(tiers),
+        forceEvolution: (isOn) => { this.run.isEvolutionForced = isOn; },
         applyBodyKeystones: (isWave) => {
           this.player.body = { ...NO_BODY_PERKS, isDecoy: true, isWave };
           this.player.rig.setBodyAura(isWave ? 'than' : 'vuong');
@@ -840,7 +844,8 @@ export class SandboxEngine {
       bus.on('cmd:film', (at) => this.narrate(at)),
       bus.on('cmd:film-end', () => this.story.endFilm()),
       bus.on('cmd:talk', () => this.story.talk()),
-      bus.on('cmd:bounty-claim', ({ id }) => this.run.claimBounty(id)),
+      bus.on('cmd:bounty-claim', ({ id, element }) => this.run.claimBounty(id, element)),
+      bus.on('cmd:manual-evolve', ({ spell }) => this.run.evolveSpell(spell)),
       bus.on('cmd:village-panel', ({ isOpen }) => this.story.setPanelOpen(isOpen)),
       bus.on('cmd:cultivate', () => this.run.cultivate()),
       bus.on('cmd:foundation-train', () => this.run.trainFoundation()),

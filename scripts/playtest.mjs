@@ -4209,6 +4209,79 @@ test('Hoả Xà Thuật: ba nhịp trong hình quạt, để lại thiêu đốt
   assert.deepEqual([run.isTidy, run.wasCast, run.isCleared], [true, true, true]);
 });
 
+test('công pháp: Tam Xà rộng hơn và nổ đầu làn, trang Kỹ năng (phím G) tiến hóa và lưu lại', async (page) => {
+  await startWith(page, ['fireSnake', 'iceSpikes']);
+  // Một con lệch 40 độ (ngoài quạt gốc 35 độ), một con ở đầu làn giữa.
+  await placeRows(page, [[3.06, 2.57], [6.5, 0]]);
+  const hits = await page.evaluate(() => {
+    const cast = (isEvolved) => {
+      engine.run.isEvolutionForced = isEvolved;
+      for (const enemy of rows) { enemy.currentHp = 1000; }
+      engine.spells.cast('fireSnake', 1, 0, 1);
+      window.drive(0.55);
+      const lost = rows.map((enemy) => 1000 - enemy.currentHp);
+      window.drive(4);
+      return lost;
+    };
+    return { base: cast(false), evolved: cast(true) };
+  });
+  assert.equal(hits.base[0], 0);
+  assert.ok(hits.evolved[0] > 0, `con lệch không trúng: ${hits.evolved}`);
+  assert.ok(hits.evolved[1] > hits.base[1] + 5, `đầu làn không nổ: ${hits.base} / ${hits.evolved}`);
+
+  await startStage(page, 'rung_thon');
+  await page.evaluate(() => {
+    engine.saves.transact(0, { apply: (draft) => { draft.foundation = 'pham'; draft.milestones = ['stage:rung_thon', 'stage:co_dam', 'challenge:foundation']; draft.story = ['prologue', 'film_thien_chau', 'situ_awaken', 'film_chuong2_mo', 'father_intro']; draft.manuals.fire = 45; draft.bounties.champions = 99; } });
+    engine.run.openSlot();
+    engine.bus.emit('cmd:village', { hub: 'market' });
+  });
+  await page.waitForFunction(() => engine.run.phase === 'VILLAGE' && engine.run.hub === 'market');
+  await page.locator('.village-arts').waitFor();
+  await page.keyboard.press('g');
+  await page.getByRole('tab', { name: 'Tiến hóa' }).click();
+  await page.getByRole('button', { name: 'Hoả Xà Thuật' }).click();
+  await page.locator('.goods-panel .stage-enter', { hasText: 'Tiến hóa (40 mảnh)' }).click();
+  await page.locator('.goods-panel .stage-enter', { hasText: 'Đã tiến hóa' }).waitFor();
+  const saved = await page.evaluate(() => {
+    engine.run.claimBounty('champions', 'metal');
+    const { manuals, evolved } = engine.saves.loadSlot(0);
+    return { fire: manuals.fire, metal: manuals.metal, tier: evolved.fireSnake };
+  });
+  assert.deepEqual(saved, { fire: 5, metal: 10, tier: 1 });
+});
+
+test('công pháp: thắng ải Chương 2 được 6 mảnh đúng hệ, vào bảng tổng kết và ô lưu', async (page) => {
+  await startStage(page, 'rung_thon');
+  await page.evaluate(() => engine.loading.requestStart('ha_son'));
+  await page.waitForFunction(() => engine.run.phase === 'PLAYING' && engine.run.stage === 'ha_son');
+  const won = await page.evaluate(() => { engine.run.finish('VICTORY'); return [engine.run.summary.manuals.fire, engine.saves.loadSlot(0).manuals.fire]; });
+  assert.deepEqual(won, [6, 6]);
+});
+
+test('công pháp: bốn chiêu còn lại tiến hóa thì với xa hơn bản gốc', async (page) => {
+  await startWith(page, ['iceSpikes', 'vines']);
+  // Mỗi con đứng ngoài tầm bản gốc nhưng trong tầm bản tiến hóa. Gọi thẳng `cast` nên chiêu đánh vào chỗ (0, 0).
+  const cases = { iceSpikes: [0, -5.3], vines: [3.1, 0], mountainSeal: [0, 5.3], sword: [5.56, 2.25] };
+  for (const [id, spot] of Object.entries(cases)) {
+    await placeRows(page, [spot]);
+    const lost = await page.evaluate((spell) => {
+      const cast = (isEvolved) => {
+        engine.run.isEvolutionForced = isEvolved;
+        for (const enemy of rows) enemy.currentHp = 1000;
+        if (spell === 'sword') engine.sword.launch(1, 0, 1);
+        else engine.spells.cast(spell, 1, 0, 1);
+        window.drive(3);
+        const result = 1000 - rows[0].currentHp;
+        window.drive(1);
+        return result;
+      };
+      return { base: cast(false), evolved: cast(true) };
+    }, id);
+    assert.equal(lost.base, 0, `${id} bản gốc: ${lost.base}`);
+    assert.ok(lost.evolved > 0, `${id} tiến hóa không trúng`);
+  }
+});
+
 test('Băng Trùy Thuật: ba đợt quanh chỗ tung chiêu, đủ ba tầng lạnh thì đóng băng, tâm không đi theo người', async (page) => {
   await startWith(page, ['iceSpikes', 'fireSnake']);
   await placeRows(page, [[2, 0], [-1.5, 2.5], [0, -3.4], [6, 0]]);

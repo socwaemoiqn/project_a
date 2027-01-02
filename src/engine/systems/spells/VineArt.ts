@@ -42,9 +42,11 @@ export class VineArt {
   private readonly scale = new THREE.Vector3();
   private readonly tilt = new THREE.Quaternion();
 
-  /** @param life từ lúc mọc tới lúc héo hẳn, tính bằng giây */
-  constructor(radius: number, private readonly life: number) {
-    this.vines = layOut(radius);
+  /** @param life từ lúc mọc tới lúc héo hẳn, tính bằng giây
+   * @param height hệ số to cao của mỗi dây
+   * @param density hệ số số dây, cho vùng rộng đỡ thưa */
+  constructor(radius: number, private readonly life: number, private readonly height = 1, density = 1) {
+    this.vines = layOut(radius, density);
     this.mesh = new THREE.InstancedMesh(
       vineGeometry(),
       new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide, emissive: 0x1c4a12, emissiveIntensity: 0.7 }),
@@ -82,8 +84,8 @@ export class VineArt {
       const grown = THREE.MathUtils.clamp((this.age - delay) / GROW_TIME, 0, 1);
       if (!isShown || grown === 0 || wilt === 1) continue;
       // Vọt lên nhanh rồi chậm dần; lúc siết thì thấp xuống và mập ra.
-      const height = HEIGHT * size * (1 - (1 - grown) ** 3) * (1 - 0.18 * grip) * (1 - wilt);
-      const width = WIDTH * size * (0.45 + 0.55 * grown) * (1 + 0.12 * grip);
+      const height = HEIGHT * this.height * size * (1 - (1 - grown) ** 3) * (1 - 0.18 * grip) * (1 - wilt);
+      const width = WIDTH * this.height * size * (0.45 + 0.55 * grown) * (1 + 0.12 * grip);
       this.tilt.setFromAxisAngle(axis, 0.12 + SQUEEZE * grip + 0.05 * Math.sin(this.age * 9 + x * 3)).multiply(turn);
       this.mesh.setMatrixAt(count++, this.matrix.compose(this.position.set(x, 0, z), this.tilt, this.scale.set(width, Math.max(0.001, height), width)));
     }
@@ -103,9 +105,9 @@ export class VineArt {
   }
 }
 
-function layOut(radius: number): Vine[] {
+function layOut(radius: number, density: number): Vine[] {
   const up = new THREE.Vector3(0, 1, 0);
-  return RINGS.flatMap(([ratio, count], ring) => Array.from({ length: count }, (_, i) => {
+  return RINGS.flatMap(([ratio, base], ring) => { const count = Math.round(base * density); return Array.from({ length: count }, (_, i) => {
     // Lệch theo chỉ số chứ không ngẫu nhiên, nên lần nào hình cũng như nhau.
     const jitter = Math.sin(i * 7.3 + ring * 5.9);
     const angle = ((i + ring * 0.4) / count) * Math.PI * 2 + jitter * 0.14;
@@ -120,7 +122,7 @@ function layOut(radius: number): Vine[] {
       delay: ratio * RIPPLE,
       isShown: false,
     };
-  }));
+  }); });
 }
 
 /** Một dây leo cao 1, uốn về phía +x rồi cuộn ngọn, có gai và ba chiếc lá. Xanh thẫm ở gốc, non dần lên ngọn. */

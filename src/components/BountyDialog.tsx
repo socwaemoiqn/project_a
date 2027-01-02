@@ -6,6 +6,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { BOUNTY_IDS, bountyGoal, bountyStones, bountyTier, type BountyId } from '../data/bounties';
 import type { Strings } from '../data/locale';
+import { MANUAL_ELEMENTS, MANUALS, type ManualElement } from '../data/manuals';
+import { ElementSign } from './ElementBadge';
 import type { EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
 import { BountyIcon } from './BountyIcons';
@@ -101,6 +103,8 @@ export function BountyDialog({ bus, strings, save, onClose }: BountyDialogProps)
   /** Lệnh săn vừa được treo lại, để thẻ lật một lần. */
   const [fresh, setFresh] = useState<BountyId | null>(null);
   const [flash, setFlash] = useState(0);
+  /** Hệ Mảnh công pháp nhận cùng thưởng của lệnh săn tinh anh. */
+  const [element, setElement] = useState<ManualElement>('fire');
   useEffect(() => {
     if (fresh === null) return;
     const timer = window.setTimeout(() => setFresh(null), FLIGHT.fresh);
@@ -110,7 +114,7 @@ export function BountyDialog({ bus, strings, save, onClose }: BountyDialogProps)
   const claim = (button: HTMLButtonElement): void => {
     if (!isDone(picked)) return;
     flyStones(button);
-    bus.emit('cmd:bounty-claim', { id: picked });
+    bus.emit('cmd:bounty-claim', { id: picked, element: picked === 'champions' ? element : undefined });
     setFresh(picked);
     setFlash((count) => count + 1);
   };
@@ -135,6 +139,17 @@ export function BountyDialog({ bus, strings, save, onClose }: BountyDialogProps)
           {bar(picked)}
           <p>{text.progress}: <b>{countOf(picked)}</b></p>
           <p className="goods-price bounty-reward"><StoneIcon />{text.reward.replace('{count}', stonesOf(picked))}</p>
+          {picked === 'champions' && (
+            <fieldset className="manual-pick">
+              <legend>{strings.manuals.pick.replace('{count}', String(MANUALS.bounty))}</legend>
+              {MANUAL_ELEMENTS.map((each) => (
+                <button key={each} type="button" data-element={each} aria-pressed={each === element} onClick={() => setElement(each)}>
+                  <ElementSign element={each} strings={strings} />
+                  <small>{save?.manuals[each] ?? 0}</small>
+                </button>
+              ))}
+            </fieldset>
+          )}
           <div className="bounty-info">
             <p>{text.claimed.replace('{count}', formatNumber(claimsOf(picked), strings))}</p>
             <p>{text.repost}</p>

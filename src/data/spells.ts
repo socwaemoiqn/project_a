@@ -125,6 +125,26 @@ export const SPELLS = {
   },
 } as const satisfies Readonly<Record<SpellId, SpellDefinition>>;
 
+/**
+ * Bản tiến hóa của chiêu bằng Mảnh công pháp (manuals.ts). Chỉ ghi chỗ khác bản gốc; lớp của chiêu đọc khi bậc từ 1 trở lên.
+ * Bậc Trúc Cơ của cả năm chiêu ngũ hành (Nhất Kiếm Trảm cũng ở đây dù không chạy theo `SPELLS`). Mạnh hơn bản gốc chút ít.
+ * - "Tam Xà Bạo": quạt lửa rộng hơn, và sau nhịp cuối ba đầu rắn nổ ở cuối ba làn.
+ * - "Băng Liên Trận": vùng rộng hơn, sau nhịp cuối thêm một đợt gai lớn.
+ * - "Cửu Đằng Tỏa": vùng rộng hơn, sau nhịp cuối một chùm đại đằng trồi ở giữa.
+ * - "Tam Sơn Ấn": sau ấn chính, hai ấn nhỏ giáng hai bên.
+ * - "Kiếm Khí Tam Phân": thêm hai đường kiếm nhỏ chém chéo hai bên.
+ */
+export const SPELL_EVOLUTIONS = {
+  sword: { angle: (22 * Math.PI) / 180, damageRatio: 0.2, width: 0.65 },
+  iceSpikes: { radius: 5.3, finale: { delay: 0.3, damage: 10 } },
+  vines: { radius: 4.2, density: 1.7, finale: { delay: 0.25, damage: 10, radius: 2.2, height: 2.1 } },
+  mountainSeal: { sides: { offset: 3.6, radius: 2.4, delay: 0.3, damage: 13, knockback: 2 } },
+  fireSnake: {
+    halfAngle: (45 * Math.PI) / 180,
+    burst: { delay: 0.34, reach: 0.82, spread: 0.72, radius: 1.8, damage: 10, knockback: 1 },
+  },
+} as const;
+
 /** Những chiêu phải ngắm, vào một hướng hoặc một chỗ. */
 export type AimedSpellId = { [K in SpellId]: (typeof SPELLS)[K]['aim'] extends 'self' ? never : K }[SpellId];
 export function isAimedSpell(id: SpellId): id is AimedSpellId {
