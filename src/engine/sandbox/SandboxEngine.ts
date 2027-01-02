@@ -33,11 +33,11 @@ import { GamepadInput } from '../core/GamepadInput';
 import { InputManager } from '../core/InputManager';
 import { SwitchIntent } from '../core/TickIntent';
 import { Party } from '../core/Party';
-import { CoopCards, REROLL_PICK, SKIP_PICK } from './CoopCards';
+import { CoopCards, REROLL_PICK, CHEST_PICK, SKIP_PICK } from './CoopCards';
 import { createCoopPartner, type CoopPartner } from './CoopPartner';
 import { CoopRevive } from './CoopRevive';
 import { GoalArrow } from './GoalArrow';
-import { SKIP_HEAL } from '../../data/upgrades';
+import { MAXED_HEAL, SKIP_HEAL } from '../../data/upgrades';
 import { LoadTracker } from '../core/LoadTracker';
 import { ObjectPool } from '../core/ObjectPool';
 import { fillRecord } from '../core/records';
@@ -456,7 +456,7 @@ export class SandboxEngine {
     );
     this.champions = new ChampionSystem({ enemies, difficulty, spawner: this.spawner, events });
     this.wanted = new WantedSystem({ bus, events, enemies, difficulty, spawner: this.spawner, isEnabled: () => this.run.hasWanted });
-    this.chests = new ChestSystem({ player, arena, vfx, events });
+    this.chests = new ChestSystem({ party, arena, vfx, events });
     this.pickups = new PickupSystem({ party, player, arena, get stats() { return focusStats.stats; }, events });
     this.environment = new EnvironmentSystem({
       player, enemies, arena, vfx,
@@ -465,7 +465,7 @@ export class SandboxEngine {
       hazards: () => this.hazards,
       isInert: () => this.run.isCoop,
     });
-    this.items = new ItemSystem({ player, arena, pickups: this.pickups, vfx, numbers, events, dropScale: () => this.run.dropScale });
+    this.items = new ItemSystem({ player, party, arena, pickups: this.pickups, vfx, numbers, events, dropScale: () => this.run.dropScale });
     this.combat = new CombatSystem({ party, level: () => upgrades.level, stage: () => this.difficulty.rules, get stats() { return focusStats.stats; }, get player() { return party.focus; }, enemies, grid, vfx, numbers, events, horde, environment: this.environment, onImmune: (_, element) => bus.emit('boss:immune', { element }), onElementWord: (enemy, word) => this.showElementWord(enemy, word) });
     this.setBonus = new SetBonusSystem({ events, combat: this.combat, enemies, player, vfx });
     this.hazards = new HazardSystem({ player, combat: this.combat, vfx, numbers, shake, playSound: (name) => audio.play(name) });
@@ -628,7 +628,20 @@ export class SandboxEngine {
     this.enemyAttacks = new EnemyAttackSystem(special);
     this.tribulation = new TribulationSystem({
       player, difficulty, strikes,
-      rank: () => upgrades.pacts.length,
+      rank: () => (this.run.isCoop && player.isDead ? 0 : upgrades.pacts.length),
+      isBlocked: () => this.enemyAttacks.isExclusiveActive || frenzy.isActive,
+      onWarning: () => audio.play('warning'),
+    });
+    const createTribulation = (who: CharacterController): TribulationSystem => new TribulationSystem({
+      player: who, difficulty,
+      strikes: new SkyStrikes({
+        party, arena, vfx, combat: this.combat,
+        onStrike: () => {
+          audio.play('thunder');
+          shake(0.3);
+        },
+      }),
+      rank: () => (who.isDead ? 0 : this.partnerUpgrades.pacts.length),
       isBlocked: () => this.enemyAttacks.isExclusiveActive || frenzy.isActive,
       onWarning: () => audio.play('warning'),
     });
@@ -688,6 +701,8 @@ export class SandboxEngine {
     this.boons = new BoonSystem({ player, difficulty, stats: this.statSheet, attacks: this.boonAttacks, summonChampion: () => this.champions.summonExtra() });
     this.pearl = new PearlSystem({ player, enemies, bullets: this.bullets, pools: this.venomPools, vfx });
     this.encounters = new EncounterSystem({
+      party,
+      partnerStats: this.partnerStats,
       bus, events, player, arena, vfx, difficulty,
       combat: this.combat,
       stats: this.statSheet,
@@ -726,7 +741,7 @@ export class SandboxEngine {
     const solo = new Set<GameSystem>([
       this.boons, this.duel, this.wanted, this.extreme, this.tribulation, this.anomalies, this.setBonus, this.actions, this.boonAttacks,
       this.skills, this.fiveElements, this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.foeRain,
-      this.spells, this.cloneArts, this.bodySystem, this.environment, this.hazards, this.items, this.chests, this.encounters,
+      this.spells, this.cloneArts, this.bodySystem, this.environment, this.hazards,
       this.pearl, this.elixirs,
     ]);
     this.coopSystems = this.systems.filter((system) => !solo.has(system));
@@ -843,12 +858,21 @@ export class SandboxEngine {
       assets: this.assets, world: this.arena, arena: this.arena, vfx: this.vfx, numbers: this.numbers, combat: this.combat, horde: this.horde,
       sky: this.sky, environment: this.environment, conduct: (x, z, radius) => this.hazards.conduct(x, z, radius),
       modifiers: this.partnerStats.values, stats: this.partnerStats, upgrades: this.partnerUpgrades,
+      tierOf: (id) => this.coop.partnerTier(id), countHit: () => this.encounters.countHit(), createTribulation,
     }, preset);
     this.coopRevive = new CoopRevive(this.vfx);
     this.scene.add(this.partnerArrow.mesh);
     this.coopCards = new CoopCards({
-      bus, upgrades: this.upgrades, partnerUpgrades: this.partnerUpgrades, partnerStats: this.partnerStats, skills: this.skills, skipHeal: SKIP_HEAL,
-      arts: [this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.spells],
+      bus, upgrades: this.upgrades, partnerUpgrades: this.partnerUpgrades, partnerStats: this.partnerStats, skills: this.skills, skipHeal: SKIP_HEAL, maxedHeal: MAXED_HEAL, events,
+      onChest: (isOpen) => {
+        if (isOpen) this.audio.stopChannel();
+        else {
+          this.audio.stopWheel();
+          this.input.clearPresses();
+        }
+        this.audio.setMusicDucked(isOpen);
+      },
+      arts: [this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.spells, this.tribulation],
       partner: () => this.partner!,
       changed: () => this.run.emitProgress(),
     });
@@ -1027,9 +1051,9 @@ export class SandboxEngine {
       bus.on('cmd:reroll', () => (this.run.isCoop ? this.coop.pick(REROLL_PICK) : this.run.rerollUpgrades())),
       bus.on('cmd:skip', () => (this.run.isCoop ? this.coop.pick(SKIP_PICK) : this.run.skipUpgrade())),
       bus.on('cmd:chest-cue', (cue) => {
-        if (this.run.isOpeningChest) this.audio.playChest(cue);
+        if (this.run.isOpeningChest || this.run.isCoop) this.audio.playChest(cue);
       }),
-      bus.on('cmd:chest-close', () => this.run.closeChest()),
+      bus.on('cmd:chest-close', () => (this.run.isCoop ? this.coop.pick(CHEST_PICK) : this.run.closeChest())),
       bus.on('cmd:pearl', ({ isUsed }) => this.answerPearl(isUsed)),
       bus.on('cmd:boon', ({ index }) => this.run.chooseBoon(index)),
       bus.on('cmd:boon-reroll', () => this.run.rerollBoons()),
@@ -1333,6 +1357,7 @@ export class SandboxEngine {
       this.moveEffects.reset();
       this.venomPools.reset();
       this.tribulation.interrupt();
+      this.partner?.tribulation.interrupt();
       this.anomalies.interrupt();
       if (enemy.isBoss) this.emitBoss(enemy);
     });

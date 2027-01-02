@@ -12,6 +12,8 @@ import {
 } from '../../data/encounters';
 import type { CharacterController } from '../character/CharacterController';
 import type { EventBus } from '../core/EventBus';
+import type { Party } from '../core/Party';
+import { gameRandom } from '../core/gameRandom';
 import type { RunEvents } from '../core/RunEvents';
 import { ALTAR_LOOK, CHEST_LOOK, SealedRing } from '../entities/SealedRing';
 import { TreasureBeast } from '../entities/TreasureBeast';
@@ -25,7 +27,12 @@ import type { StatSheet } from './StatSheet';
 export interface EncounterContext {
   bus: EventBus;
   events: RunEvents;
+  /** Người chơi ở máy này. */
   player: CharacterController;
+  /** Sự kiện là của chung: ai làm cũng tính. */
+  party: Party;
+  /** Chỉ số của bạn chơi, để Tế đàn đổi đúng người đứng trong vòng. */
+  partnerStats: StatSheet;
   arena: ArenaBuilder;
   vfx: VFXManager;
   difficulty: DifficultySystem;
@@ -129,8 +136,8 @@ export class EncounterSystem implements GameSystem {
     this.plan = null;
     this.clear();
     // Sức mạnh đổi ở Tế đàn chỉ kéo dài tới hết ván.
-    this.context.stats.set('altar', []);
-    this.context.player.refreshModifiers();
+    for (const stats of [this.context.stats, this.context.partnerStats]) stats.set('altar', []);
+    for (const member of this.context.party.members) member.refreshModifiers();
     this.hasAltar = false;
     this.context.bus.emit('altar:change', { isTaken: false });
   }
@@ -177,7 +184,9 @@ export class EncounterSystem implements GameSystem {
   }
 
   private begin(id: EncounterId): void {
-    const { player, vfx, difficulty, bus, playSound } = this.context;
+    const { party, vfx, difficulty, bus, playSound } = this.context;
+    // Chỗ xuất hiện tính theo người còn đứng đầu tiên, giống nhau ở hai máy.
+    const player = party.members.find((member) => !member.isDead) ?? party.members[0];
     const encounter = ENCOUNTERS[id];
     this.active = id;
     this.time = this.held = this.kills = this.away = 0;
@@ -207,7 +216,7 @@ export class EncounterSystem implements GameSystem {
   private pickSpot(from: THREE.Vector3, radius: number, distance: number, atLeast: number): void {
     const { arena } = this.context;
     for (let attempt = 0; attempt < 12; attempt++) {
-      const angle = Math.random() * Math.PI * 2;
+      const angle = gameRandom() * Math.PI * 2;
       this.spot.set(from.x + Math.cos(angle) * distance, 0, from.z + Math.sin(angle) * distance * 0.7);
       arena.resolveCircle(this.spot, radius);
       if (this.spot.distanceTo(from) >= atLeast) return;
@@ -215,9 +224,10 @@ export class EncounterSystem implements GameSystem {
   }
 
   private updateBeast(dt: number, { speed, radius, lingerDistance }: FleeEncounter, billboard: THREE.Quaternion): void {
-    const { player: { position: from }, arena, vfx, dropChest } = this.context;
+    const { party, arena, vfx, dropChest } = this.context;
     const { beast, probe } = this;
     const { position } = beast;
+    const from = party.nearest(position.x, position.z).position;
     this.status.progress = 1 - beast.health;
     if (beast.isDead) {
       vfx.sparkBurst(position.x, 0.6, position.z, 0, 40, BURST_COLOR);
@@ -249,7 +259,7 @@ export class EncounterSystem implements GameSystem {
   }
 
   private updateRing(dt: number, { hold, radius, stonesPerMinute }: HoldEncounter, billboard: THREE.Quaternion): void {
-    const isInside = this.isInside(radius);
+    const isInside = this.whoIsInside(radius) !== null;
     if (isInside) this.held += dt;
     const ratio = Math.min(1, this.held / hold);
     this.status.progress = ratio;
@@ -260,8 +270,9 @@ export class EncounterSystem implements GameSystem {
   }
 
   private updateAltar(dt: number, { hold, grace, radius, hpCost, damageGain }: OfferEncounter, billboard: THREE.Quaternion): void {
-    const { stats, player, vfx } = this.context;
-    const isInside = this.isInside(radius);
+    const { stats, partnerStats, player, vfx } = this.context;
+    const who = this.whoIsInside(radius);
+    const isInside = who !== null;
     this.away = isInside ? 0 : this.away + dt;
     if (isInside) this.held += dt;
     else if (this.away > grace) this.held = 0;
@@ -269,21 +280,30 @@ export class EncounterSystem implements GameSystem {
     this.status.progress = ratio;
     this.altar.draw(dt, ratio, isInside, billboard);
     if (ratio < 1) return;
-    stats.set('altar', [{ stat: 'damage', add: damageGain, from: 'altar' }, { stat: 'maxHp', multiply: 1 - hpCost, from: 'altar' }]);
-    player.refreshModifiers();
-    this.hasAltar = true;
-    this.context.bus.emit('altar:change', { isTaken: true });
+    // Đủ giờ mà vừa bước ra (còn trong `grace`) thì người đầu danh sách nhận.
+    const taker = who ?? this.context.party.members[0];
+    (taker === player ? stats : partnerStats).set('altar', [{ stat: 'damage', add: damageGain, from: 'altar' }, { stat: 'maxHp', multiply: 1 - hpCost, from: 'altar' }]);
+    taker.refreshModifiers();
+    if (taker === player) {
+      this.hasAltar = true;
+      this.context.bus.emit('altar:change', { isTaken: true });
+    }
     vfx.sparkBurst(this.spot.x, 0.8, this.spot.z, 0, 40, ALTAR_LOOK.ring);
     this.finish(true);
   }
 
-  private isInside(radius: number): boolean {
-    const { player: { position }, arena } = this.context;
+  /** Người còn đứng đầu tiên đang ở trong vòng. */
+  private whoIsInside(radius: number): CharacterController | null {
+    const { party, arena } = this.context;
     // Rào trận pháp khép lại thì vật vào theo.
     arena.clampInside(this.spot, 1);
     const view = this.active === 'altar' ? this.altar : this.ring;
     view.group.position.set(this.spot.x, 0, this.spot.z);
-    return Math.hypot(position.x - this.spot.x, position.z - this.spot.z) <= radius;
+    for (const member of party.members) {
+      if (party.isShared && member.isDead) continue;
+      if (Math.hypot(member.position.x - this.spot.x, member.position.z - this.spot.z) <= radius) return member;
+    }
+    return null;
   }
 
   private reward(stonesPerMinute: number): void {
@@ -327,18 +347,18 @@ export class EncounterSystem implements GameSystem {
     const draw = (ids: readonly EncounterId[], count: number): EncounterId[] => {
       const pool = [...ids];
       const picked: EncounterId[] = [];
-      while (picked.length < count && pool.length > 0) picked.push(...pool.splice(Math.floor(Math.random() * pool.length), 1));
+      while (picked.length < count && pool.length > 0) picked.push(...pool.splice(Math.floor(gameRandom() * pool.length), 1));
       return picked;
     };
     const earliest = (id: EncounterId): number => ENCOUNTERS[id].from ?? from;
-    const ids = [...draw(ENCOUNTER_IDS.filter((id) => !MISSION_IDS.includes(id)), events), ...draw(MISSION_IDS, missions)].filter(() => Math.random() < chance);
+    const ids = [...draw(ENCOUNTER_IDS.filter((id) => !MISSION_IDS.includes(id)), events), ...draw(MISSION_IDS, missions)].filter(() => gameRandom() < chance);
     // Khe trống giữa tinh anh và Cơ Duyên rất hẹp, nên chọn thẳng trong các mốc còn trống thay vì bốc mù rồi loại.
     const free: number[] = [];
     for (let step = 0; from + step * PLAN_STEP <= to; step++) {
       const at = from + step * PLAN_STEP;
       if (!busy.some((other) => Math.abs(other - at) < clearance)) free.push(at);
     }
-    ids.sort((a, b) => earliest(b) - earliest(a) || Math.random() - 0.5);
+    ids.sort((a, b) => earliest(b) - earliest(a) || gameRandom() - 0.5);
     for (; ids.length > 0; ids.pop()) {
       for (let attempt = 0; attempt < 50; attempt++) {
         const plan: { at: number; id: EncounterId }[] = [];
@@ -348,7 +368,7 @@ export class EncounterSystem implements GameSystem {
           const options = free.filter((at) => at >= low && at <= high
             && plan.every((other) => Math.abs(other.at - at) >= apart && (earliest(other.id) <= low || at < other.at)));
           if (options.length === 0) break;
-          plan.push({ id, at: options[Math.floor(Math.random() * options.length)] });
+          plan.push({ id, at: options[Math.floor(gameRandom() * options.length)] });
         }
         if (plan.length === ids.length) return plan.sort((a, b) => a.at - b.at);
       }

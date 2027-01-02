@@ -5,6 +5,8 @@
  */
 import type * as THREE from 'three';
 import type { PresetId } from '../../data/characterConfig';
+import { EVOLVED_TITLES, isManualSpell, type ManualSpellId } from '../../data/manuals';
+import type { SpellId } from '../../data/spells';
 import { CharacterController, type CharacterModifiers, type CollisionWorld } from '../character/CharacterController';
 import type { AssetRegistry } from '../core/AssetRegistry';
 import type { AudioSFX } from '../core/AudioSFX';
@@ -23,6 +25,7 @@ import { SkinSkillSystem, type SkinSkillContext } from '../systems/SkinSkillSyst
 import { SpellSystem } from '../systems/SpellSystem';
 import type { StatSheet } from '../systems/StatSheet';
 import { SwordStrikeSystem } from '../systems/SwordStrikeSystem';
+import type { TribulationSystem } from '../systems/TribulationSystem';
 import type { UpgradeSystem } from '../systems/UpgradeSystem';
 import type { ArenaBuilder } from './ArenaBuilder';
 import type { DamageNumbers } from './DamageNumbers';
@@ -49,6 +52,12 @@ export interface CoopPartnerContext {
   modifiers: CharacterModifiers;
   stats: StatSheet;
   upgrades: UpgradeSystem;
+  /** Bậc tiến hóa chiêu theo ô lưu của người này. */
+  tierOf(id: SpellId | ManualSpellId): number;
+  /** Người này vừa mất máu vì một đòn. */
+  countHit(): void;
+  /** Thiên Phạt của riêng người này, theo số Thẻ Nghịch Thiên họ đã lấy. */
+  createTribulation(player: CharacterController): TribulationSystem;
 }
 
 export interface CoopPartner {
@@ -59,6 +68,7 @@ export interface CoopPartner {
   /** Các chiêu, theo đúng thứ tự cập nhật của người chơi ở máy này. */
   readonly arts: readonly GameSystem[];
   readonly rain: RainSystem;
+  readonly tribulation: TribulationSystem;
   readonly actions: PlayerActions;
   readonly objects: readonly THREE.Object3D[];
   dispose(): void;
@@ -82,34 +92,43 @@ export function createCoopPartner(context: CoopPartnerContext, preset: PresetId)
     onSpell: (id, aimX, aimZ) => actions.castSpell(id, aimX, aimZ),
     onCast: (kind) => {
       // Bát Hoang Lục Hợp chỉ hiện tên khi bắt đầu dịch chuyển.
-      if (kind !== 'bagua') actions.announce(kind);
+      if (kind !== 'bagua') actions.announce(isManualSpell(kind) && context.tierOf(kind) > 0 ? EVOLVED_TITLES[kind] : kind);
     },
     onDash: () => actions.dash(),
-    onHit: (result, hit, damage) => actions.hit(result, hit, damage),
+    onHit: (result, hit, damage) => {
+      actions.hit(result, hit, damage);
+      if ((result === 'HIT' || result === 'CRUSHED') && !hit.isLingering) context.countHit();
+    },
     onPoison: (event) => { if (event === 'tick') actions.poisonTick(); },
     onGuardBreak: () => actions.guardBreak(),
     onFootstep: NOTHING, onStateChange: NOTHING, onComboChange: NOTHING, onHpChange: NOTHING, onDodge: NOTHING, onDeath: NOTHING,
-    onLethal: () => 0, canHeal: () => true,
+    onLethal: () => {
+      const ratio = upgrades.useRevive();
+      if (ratio > 0) actions.reviveByPact();
+      return ratio;
+    },
+    canHeal: () => !upgrades.blocksHealing,
   }, modifiers, (id) => upgrades.isUnlocked(id));
 
   const skills = new SkillSystem({ player, arena, vfx, combat, stats: stats.values, levels: upgrades.skillLevels, onFire: NOTHING });
   const skinSkills = new SkinSkillSystem({
     player, vfx, shake: NOTHING, combat, environment: context.environment, conduct: context.conduct, playSound: (name) => audio.play(name),
   });
-  const sword = new SwordStrikeSystem({ player, arena, vfx, combat, isEvolved: () => false });
+  const sword = new SwordStrikeSystem({ player, arena, vfx, combat, isEvolved: () => context.tierOf('sword') > 0 });
   const dragon = new DragonSystem({ player, arena, vfx, combat, onDepart: () => audio.play('dash'), onBlast: () => audio.play('slam') });
   const bagua = new BaguaSystem({ player, arena, vfx, combat, onBlink: () => audio.play('blink') });
   const freezeSpell = new FreezeSystem({ player, arena, enemies, vfx, combat, onBurst: () => audio.play('freezeBurst') });
   const rain = new RainSystem({ player, horde, sky, stats, onChange: () => player.refreshModifiers() });
-  const spells = new SpellSystem({ player, arena, vfx, combat, events, sky, tierOf: () => 0, onPulse: ({ sound }) => audio.play(sound) });
+  const spells = new SpellSystem({ player, arena, vfx, combat, events, sky, tierOf: (id) => context.tierOf(id), onPulse: ({ sound }) => audio.play(sound) });
   actions = new PlayerActions({
     bus, audio, player, camera, vfx, numbers, combat, stats: stats.values, sword, dragon, bagua, freezeSpell, rain, spells, skinSkills,
     boons: { onAttack: NOTHING, onPerfectBlock: NOTHING }, isFiveElements: () => false, shake: NOTHING, freeze: NOTHING,
   });
-  const arts: readonly GameSystem[] = [skinSkills, sword, dragon, bagua, freezeSpell, rain, spells];
+  const tribulation = context.createTribulation(player);
+  const arts: readonly GameSystem[] = [skinSkills, sword, dragon, bagua, freezeSpell, rain, spells, tribulation];
   const objects = [skills.object, skinSkills.object, sword.aimLane.mesh, dragon.aimLane.mesh, sword.group, dragon.group, bagua.group, freezeSpell.group, rain.group, spells.group];
   return {
-    player, intent, skills, arts, rain, actions, objects,
+    player, intent, skills, arts, rain, tribulation, actions, objects,
     dispose: () => {
       for (const art of arts) art.dispose?.();
       player.dispose();

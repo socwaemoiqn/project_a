@@ -6,6 +6,9 @@
  * `reset` xoá cả hình, vì ở thôn `update` không chạy để vẽ lại.
  */
 import * as THREE from 'three';
+import type { CharacterController } from '../character/CharacterController';
+import type { Party } from '../core/Party';
+import { gameRandom } from '../core/gameRandom';
 import { iconUrl } from '../../data/icons';
 import { ITEM_IDS, ITEM_REACH, ITEMS, MAX_ITEMS, type ItemId } from '../../data/items';
 import { ObjectPool, type Poolable } from '../core/ObjectPool';
@@ -24,6 +27,8 @@ interface Item extends Poolable {
 }
 
 export interface ItemContext extends ItemEffectContext {
+  /** Chơi chung thì đồ nằm chung trên sân, ai chạm trước thì người đó được. */
+  party: Party;
   arena: ArenaBuilder;
   events: RunEvents;
   /** Hệ số nhân vào tỉ lệ rơi, 1 là bình thường. */
@@ -127,7 +132,7 @@ export class ItemSystem implements GameSystem {
   /** Gọi mỗi khi diệt một con quái. Mỗi con rơi nhiều nhất một vật phẩm. */
   roll(x: number, z: number): void {
     for (const id of ITEM_IDS) {
-      if (this.cooldowns[id] > 0 || Math.random() >= ITEMS[id].dropChance * this.context.dropScale()) continue;
+      if (this.cooldowns[id] > 0 || gameRandom() >= ITEMS[id].dropChance * this.context.dropScale()) continue;
       const item = this.items.acquire();
       if (!item) return;
       this.cooldowns[id] = ITEMS[id].dropCooldown;
@@ -147,7 +152,7 @@ export class ItemSystem implements GameSystem {
   }
 
   update(dt: number, { billboard }: FrameContext): void {
-    const { arena, vfx, events, player: { position: target } } = this.context;
+    const { arena, vfx, events, party } = this.context;
     const { active } = this.items;
     for (const id of ITEM_IDS) {
       this.cooldowns[id] = Math.max(0, this.cooldowns[id] - dt);
@@ -159,8 +164,12 @@ export class ItemSystem implements GameSystem {
       const { position } = item;
       item.age += dt;
       arena.clampInside(position, EDGE_MARGIN); // Quái chết ngoài sân, hoặc rào trận pháp khép lại, thì vẫn nhặt được.
-      const isNear = Math.hypot(target.x - position.x, target.z - position.z) <= ITEM_REACH;
-      if (isNear && item.age >= POP_TIME && applyItem(item.id, this.context)) {
+      let taker: CharacterController | null = null;
+      for (const member of party.members) {
+        if (taker || (party.isShared && member.isDead)) continue;
+        if (Math.hypot(member.position.x - position.x, member.position.z - position.z) <= ITEM_REACH) taker = member;
+      }
+      if (taker && item.age >= POP_TIME && applyItem(item.id, taker === this.context.player ? this.context : { ...this.context, player: taker })) {
         this.items.release(item);
         events.emit('item:used', item.id);
         continue;

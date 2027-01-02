@@ -4,6 +4,7 @@
  */
 import { TRIBULATION } from '../../data/tribulation';
 import type { CharacterController } from '../character/CharacterController';
+import { gameRandom } from '../core/gameRandom';
 import type { DifficultySystem } from './DifficultySystem';
 import type { FrameContext, GameSystem } from './GameSystem';
 import type { SkyStrikes } from './SkyStrikes';
@@ -61,8 +62,8 @@ export class TribulationSystem implements GameSystem {
 
   private castNext(scatter: number): void {
     const { player: { position }, difficulty, strikes } = this.context;
-    const angle = Math.random() * Math.PI * 2;
-    const offset = scatter * Math.random();
+    const angle = gameRandom() * Math.PI * 2;
+    const offset = scatter * gameRandom();
     const { strike } = TRIBULATION;
     strikes.cast(
       position.x + Math.cos(angle) * offset, position.z + Math.sin(angle) * offset, strike, strike.damage * difficulty.stormDamage,

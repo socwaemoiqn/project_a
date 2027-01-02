@@ -1,11 +1,14 @@
 /**
- * @file Lên cấp và kỹ năng thường của trận chơi chung. XP dùng chung nên hai người lên cấp cùng lúc; mỗi người tự chọn
- * thẻ của mình, trận đứng cho tới khi cả hai chọn xong hoặc hết giờ. Chỉ số, cấp kỹ năng và kỹ năng đang chạy của bạn
+ * @file Lên cấp, rương và kỹ năng thường của trận chơi chung. XP dùng chung nên hai người lên cấp cùng lúc; mỗi người tự
+ * chọn thẻ của mình và mở rương của mình, trận đứng cho tới khi cả hai xong hoặc hết giờ. Chỉ số, cấp kỹ năng và kỹ năng đang chạy của bạn
  * chơi giữ ở đây. Mọi thay đổi chạy trong nhịp chung (`SandboxEngine.stepCoop`) nên hai máy giống nhau.
  */
 import { COOP } from '../../data/coop';
 import { SPECIAL_SLOT_LEVELS, type SkillId, type SpecialLoadout } from '../../data/skills';
 import type { UpgradeChoice } from '../../data/upgrades';
+import { CHEST_TIERS, rollChestTier } from '../../data/chests';
+import { gameRandom } from '../core/gameRandom';
+import type { RunEvents } from '../core/RunEvents';
 import type { CharacterController } from '../character/CharacterController';
 import type { EventBus } from '../core/EventBus';
 import type { CardPick } from '../core/TickIntent';
@@ -18,12 +21,15 @@ import type { UpgradeSystem } from '../systems/UpgradeSystem';
 /** Thẻ đặc biệt của `CardPick.index`: bỏ qua và đổi thẻ. */
 export const SKIP_PICK = -1;
 export const REROLL_PICK = -2;
+export const CHEST_PICK = -3;
 
 /** Bộ mang vào trận của một người, trao đổi lúc bắt tay. */
 export interface CoopBag {
   bag: readonly SkillId[];
   loadout: SpecialLoadout;
   slots: number;
+  /** Bậc tiến hóa của các chiêu trong ô lưu của người này. */
+  evolved: Readonly<Partial<Record<string, number>>>;
 }
 
 export interface CoopCardsContext {
@@ -37,8 +43,12 @@ export interface CoopCardsContext {
   skills: SkillSystem;
   arts: readonly GameSystem[];
   partner(): CoopPartner;
-  /** Hồi máu khi bỏ qua thẻ. */
+  /** Hồi máu khi bỏ qua thẻ, và khi mở rương mà không còn gì để nâng. */
   skipHeal: number;
+  maxedHeal: number;
+  events: RunEvents;
+  /** Máy này vừa mở hoặc đóng bảng rương của mình: tiếng và nhạc. */
+  onChest(isOpen: boolean): void;
   /** Chỉ số hoặc cấp của ai đó vừa đổi. */
   changed(player: CharacterController): void;
 }
@@ -48,9 +58,11 @@ interface Seat {
   upgrades: UpgradeSystem;
   skills: SkillSystem;
   arts: readonly GameSystem[];
-  /** Các thẻ đang chờ người này chọn. */
-  offer: readonly UpgradeChoice[] | null;
-  /** Số bộ thẻ đã đưa cho người này, giống nhau ở hai máy. */
+  /** Bảng đang chờ người này: chọn thẻ lên cấp, hoặc xem rương. */
+  panel: 'card' | 'chest' | null;
+  /** Rương đã nhặt mà chưa mở. */
+  chests: number;
+  /** Số bảng đã đưa cho người này, giống nhau ở hai máy. */
   turn: number;
 }
 
@@ -62,12 +74,18 @@ export class CoopCards {
   private ticksLeft = 0;
   /** Số lượt bốc của máy này, để bảng thẻ biết là bộ mới. */
   private localTurn = 0;
+  private chestTurn = 0;
 
-  constructor(private readonly context: CoopCardsContext) {}
+  constructor(private readonly context: CoopCardsContext) {
+    // Một người chạm vào rương thì cả hai cùng có thưởng. Ngoài trận chung thì không có chỗ ngồi nào.
+    context.events.on('chest:collected', () => {
+      for (const seat of this.seats) seat.chests++;
+    });
+  }
 
   /** Trận đang đứng chờ chọn thẻ. */
   get isChoosing(): boolean {
-    return this.seats.some(({ offer }) => offer);
+    return this.seats.some(({ panel }) => panel);
   }
 
   /** Lượt bốc đang mở của người ở máy này, để nút bấm của lượt cũ không chọn nhầm thẻ mới. */
@@ -88,8 +106,8 @@ export class CoopCards {
     const partner = this.context.partner();
     this.seats = members.map((player, i) => {
       const seat = i === side
-        ? { player, upgrades, skills, arts, offer: null, turn: 0 }
-        : { player, upgrades: partnerUpgrades, skills: partner.skills, arts: partner.arts, offer: null, turn: 0 };
+        ? { player, upgrades, skills, arts, panel: null, chests: 0, turn: 0 }
+        : { player, upgrades: partnerUpgrades, skills: partner.skills, arts: partner.arts, panel: null, chests: 0, turn: 0 };
       if (i !== side) seat.upgrades.reset();
       // Hai máy phải bốc ra cùng một bộ thẻ: mọi thứ riêng của ô lưu đều theo bộ đã trao đổi.
       seat.upgrades.bag = bags[i].bag;
@@ -97,7 +115,6 @@ export class CoopCards {
       seat.upgrades.loadout = bags[i].loadout;
       seat.upgrades.slotLevels = SPECIAL_SLOT_LEVELS;
       seat.upgrades.bonusRerolls = 0;
-      seat.upgrades.hasPacts = false;
       return seat;
     });
   }
@@ -116,13 +133,15 @@ export class CoopCards {
 
   /** Dọn khi rời trận chung. */
   end(): void {
-    if (this.seats.length > 0) this.context.bus.emit('levelup:change', null);
+    if (this.seats.length > 0) {
+      this.context.bus.emit('levelup:change', null);
+      this.closeChest();
+    }
     // Dọn chiêu còn đang bay của cả hai người.
     for (const { skills, arts } of this.seats) {
       skills.reset();
       for (const art of arts) art.reset();
     }
-    this.context.upgrades.hasPacts = true;
     this.seats = [];
     this.ticksLeft = 0;
   }
@@ -138,38 +157,47 @@ export class CoopCards {
     }
   }
 
-  /** Sau một nhịp: có người đang chờ thẻ thì bốc cho cả hai. */
+  /** Sau một nhịp: có người đang chờ thẻ hoặc rương thì mở bảng cho cả hai. */
   open(): void {
-    if (this.isChoosing || !this.seats.some(({ upgrades, player }) => upgrades.isDue && !player.isDead)) return;
+    if (this.isChoosing) return;
+    const isDue = this.seats.some(({ upgrades, player }) => upgrades.isDue && !player.isDead);
     let isOpen = false;
     this.seats.forEach((seat, i) => {
-      // Người đã gục thì thẻ vẫn còn đó, chờ được cứu dậy.
-      if (seat.player.isDead || !seat.upgrades.hasPending) return;
-      this.offer(seat, i, seat.upgrades.roll());
-      isOpen ||= seat.offer !== null;
+      // Người đã gục thì thẻ và rương vẫn còn đó, chờ được cứu dậy.
+      if (seat.player.isDead) return;
+      this.next(seat, i, isDue);
+      isOpen ||= seat.panel !== null;
     });
-    if (isOpen) this.ticksLeft = Math.round(COOP.chooseSeconds / COOP.step);
+    if (isOpen) this.ticksLeft = this.chooseTicks;
   }
 
-  /** Một nhịp đứng chờ: nhận lựa chọn của hai người, hết giờ thì lấy thẻ đầu. */
+  /** Một nhịp đứng chờ: nhận lựa chọn của hai người, hết giờ thì lấy thẻ đầu và đóng rương. */
   choose(picks: readonly (CardPick | null)[]): void {
     const isTimeUp = --this.ticksLeft <= 0;
     this.seats.forEach((seat, i) => {
-      if (!seat.offer) return;
+      if (!seat.panel) return;
       const pick = picks[i];
       if (pick && pick.turn === seat.turn) this.apply(seat, i, pick.index);
-      // Lượt chọn mới (còn thẻ chờ) được tính giờ lại bên dưới.
-      if (isTimeUp && seat.offer) this.apply(seat, i, 0);
+      // Bảng mới (còn thẻ hoặc rương chờ) được tính giờ lại bên dưới.
+      if (isTimeUp && seat.panel) this.apply(seat, i, seat.panel === 'chest' ? CHEST_PICK : 0);
     });
     if (!this.isChoosing) this.ticksLeft = 0;
-    else if (this.ticksLeft <= 0) this.ticksLeft = Math.round(COOP.chooseSeconds / COOP.step);
+    else if (this.ticksLeft <= 0) this.ticksLeft = this.chooseTicks;
+  }
+
+  private get chooseTicks(): number {
+    return Math.round(COOP.chooseSeconds / COOP.step);
   }
 
   private apply(seat: Seat, index: number, pick: number): void {
     const { upgrades, player } = seat;
+    if (seat.panel === 'chest') {
+      if (pick === CHEST_PICK) this.next(seat, index, true);
+      return;
+    }
     if (pick === REROLL_PICK) {
       const choices = upgrades.reroll();
-      if (choices) this.offer(seat, index, choices);
+      if (choices) this.showCards(seat, index, choices);
       return;
     }
     if (pick === SKIP_PICK) {
@@ -178,24 +206,67 @@ export class CoopCards {
     } else if (!upgrades.choose(pick)) return;
     player.refreshModifiers();
     this.context.changed(player);
-    if (upgrades.hasPending) this.offer(seat, index, upgrades.roll());
-    else this.offer(seat, index, []);
+    this.next(seat, index, true);
   }
 
-  /** Đưa bộ thẻ cho một người; rỗng là người đó đã xong. Máy của họ thì mở hoặc đóng bảng. */
-  private offer(seat: Seat, index: number, choices: readonly UpgradeChoice[]): void {
-    seat.offer = choices.length > 0 ? choices : null;
-    if (seat.offer) seat.turn++;
-    if (index !== this.side) return;
-    const { bus } = this.context;
-    if (!seat.offer) {
-      bus.emit('levelup:change', null);
+  /** Bảng kế của một người: thẻ còn chờ, rồi tới rương; hết thì đóng. */
+  private next(seat: Seat, index: number, areCardsDue: boolean): void {
+    if (areCardsDue && seat.upgrades.hasPending) {
+      const choices = seat.upgrades.roll();
+      if (choices.length > 0) {
+        this.showCards(seat, index, choices);
+        return;
+      }
+    }
+    if (seat.chests > 0) {
+      this.openChest(seat, index);
       return;
     }
+    this.close(seat, index);
+  }
+
+  private close(seat: Seat, index: number): void {
+    const { panel } = seat;
+    seat.panel = null;
+    if (index !== this.side) return;
+    if (panel === 'chest') this.closeChest();
+    else this.context.bus.emit('levelup:change', null);
+  }
+
+  /** Đưa bộ thẻ cho một người. Máy của họ thì mở bảng. */
+  private showCards(seat: Seat, index: number, choices: readonly UpgradeChoice[]): void {
+    if (seat.panel === 'chest') this.close(seat, index);
+    seat.panel = 'card';
+    seat.turn++;
+    if (index !== this.side) return;
     const { level, rerollsLeft, canReroll, skipsLeft, pendingCount, statReport } = seat.upgrades;
-    bus.emit('levelup:change', {
-      level, turn: ++this.localTurn, choices: seat.offer, rerolls: rerollsLeft, canReroll, skips: skipsLeft, unlocked: [],
+    this.context.bus.emit('levelup:change', {
+      level, turn: ++this.localTurn, choices, rerolls: rerollsLeft, canReroll, skips: skipsLeft, unlocked: [],
       remaining: pendingCount - 1, stats: statReport,
     });
+  }
+
+  /** Phần thưởng nhận ngay lúc mở; bảng chỉ chạy hiệu ứng, như lúc chơi một mình. */
+  private openChest(seat: Seat, index: number): void {
+    const { upgrades, player } = seat;
+    const isLocal = index === this.side;
+    if (seat.panel) this.close(seat, index);
+    seat.chests--;
+    const tier = rollChestTier(gameRandom());
+    const stats = upgrades.statReport;
+    const { rewards, candidates } = upgrades.grant(CHEST_TIERS[tier].upgrades);
+    player.refreshModifiers();
+    if (rewards.length === 0) player.heal(this.context.maxedHeal);
+    this.context.changed(player);
+    seat.panel = 'chest';
+    seat.turn++;
+    if (!isLocal) return;
+    this.context.onChest(true);
+    this.context.bus.emit('chest:change', { turn: ++this.chestTurn, tier, rewards, candidates, stats });
+  }
+
+  private closeChest(): void {
+    this.context.bus.emit('chest:change', null);
+    this.context.onChest(false);
   }
 }

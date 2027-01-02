@@ -7,6 +7,8 @@ import { version } from '../../../package.json';
 import { COOP, isCoopStage } from '../../data/coop';
 import type { PresetId } from '../../data/characterConfig';
 import type { StageId } from '../../data/stages';
+import type { ManualSpellId } from '../../data/manuals';
+import type { SpellId } from '../../data/spells';
 import * as THREE from 'three';
 import type { CharacterController } from '../character/CharacterController';
 import type { CoopState, EventBus } from '../core/EventBus';
@@ -14,7 +16,7 @@ import type { InputManager } from '../core/InputManager';
 import { sampleInput, type CardPick, type SwitchIntent } from '../core/TickIntent';
 import { CoopLink, type CoopError } from '../net/CoopLink';
 import type { PeerMessage } from '../net/protocol';
-import { REROLL_PICK, type CoopBag, type CoopCards } from './CoopCards';
+import { SKIP_PICK, type CoopBag, type CoopCards } from './CoopCards';
 import { CoopMatch } from './CoopMatch';
 import type { CoopPartner } from './CoopPartner';
 
@@ -128,12 +130,17 @@ export class CoopFlow {
     return this.members?.length === 2 && this.partner ? this.partner.player : null;
   }
 
+  /** Bậc tiến hóa chiêu của bạn chơi, theo ô lưu của họ. */
+  partnerTier(id: SpellId | ManualSpellId): number {
+    return this.partnerBag?.evolved[id] ?? 0;
+  }
+
   /** Người chơi vừa bấm một thẻ: gửi theo nhịp kế. */
   pick(index: number): void {
     if (!this.match || !this.context.cards.isChoosing) return;
     this.picked = { turn: this.context.cards.currentTurn, index };
     // Đóng bảng ngay cho khỏi bấm hai lần; đổi thẻ thì bảng ở lại chờ bộ mới.
-    if (index !== REROLL_PICK) this.context.bus.emit('levelup:change', null);
+    if (index >= 0 || index === SKIP_PICK) this.context.bus.emit('levelup:change', null);
   }
 
   /** Chạy các nhịp tới hạn. Trận đã kết thúc hoặc mất bạn chơi thì đứng yên. */

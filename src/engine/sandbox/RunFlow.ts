@@ -290,8 +290,6 @@ export class RunFlow {
 
   /** Bậc tiến hóa của chiêu trong ván này, 0 là bản gốc. */
   spellTier(id: SpellId | ManualSpellId): number {
-    // Trận chung chưa dùng tiến hóa: hai ô lưu khác nhau sẽ tính ra hai trận khác nhau.
-    if (this.cooperating) return 0;
     return this.isEvolutionForced ? 1 : this.evolved[id] ?? 0;
   }
 
@@ -608,7 +606,7 @@ export class RunFlow {
 
   /** Ván này tự ra sự kiện giữa trận: không phải Luyện tập, Phòng thử hay Tâm ma. */
   get hasEncounters(): boolean {
-    return !this.isPractice && !this.isTesting && !this.dueling;
+    return !this.isPractice && (!this.isTesting || this.cooperating) && !this.dueling;
   }
   /** Ván này có thanh sát ý: đã hạ ải mở Cực Cảnh, hoặc đang ở Phòng thử. Luyện tập và Tâm ma không có. */
   get hasExtreme(): boolean {
@@ -740,7 +738,7 @@ export class RunFlow {
   coopBag(): CoopBag {
     const unlocked = listUnlocked(this.milestones, this.grantedSkills);
     const slots = countSkillSlots(this.milestones);
-    return { bag: fitSkills(this.chosenSkills, unlocked, slots), slots, loadout: this.context.upgrades.loadout };
+    return { bag: fitSkills(this.chosenSkills, unlocked, slots), slots, loadout: this.context.upgrades.loadout, evolved: this.context.saves.loadSlot(this.context.saves.activeSlot)?.evolved ?? {} };
   }
 
   /**

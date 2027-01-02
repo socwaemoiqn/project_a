@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import { CHEST_REACH } from '../../data/chests';
-import type { CharacterController } from '../character/CharacterController';
+import type { Party } from '../core/Party';
 import type { RunEvents } from '../core/RunEvents';
 import { ObjectPool, type Poolable } from '../core/ObjectPool';
 import { paintPixels, SpriteBatch } from '../entities/SpriteBatch';
@@ -14,7 +14,8 @@ import type { VFXManager } from '../sandbox/VFXManager';
 import type { FrameContext, GameSystem } from './GameSystem';
 
 export interface ChestContext {
-  player: CharacterController;
+  /** Chơi chung thì ai còn đứng chạm vào trước cũng mở được, và cả hai cùng có thưởng. */
+  party: Party;
   arena: ArenaBuilder;
   vfx: VFXManager;
   events: RunEvents;
@@ -88,7 +89,7 @@ export class ChestSystem implements GameSystem {
   }
 
   update(dt: number, { billboard, isRunning }: FrameContext): void {
-    const { player: { position: target }, vfx, events } = this.context;
+    const { party, vfx, events } = this.context;
     const { active } = this.chests;
     this.batch.begin();
     // Duyệt ngược vì release đưa phần tử cuối vào chỗ trống.
@@ -97,7 +98,11 @@ export class ChestSystem implements GameSystem {
       const { position } = chest;
       chest.age += dt;
       this.context.arena.clampInside(position, CHEST_RADIUS); // Rào trận pháp khép lại thì đẩy rương vào theo.
-      const isNear = Math.hypot(target.x - position.x, target.z - position.z) <= CHEST_REACH;
+      let isNear = false;
+      for (const member of party.members) {
+        if (party.isShared && member.isDead) continue;
+        isNear ||= Math.hypot(member.position.x - position.x, member.position.z - position.z) <= CHEST_REACH;
+      }
       if (isRunning && isNear && chest.age >= POP_TIME) {
         this.chests.release(chest);
         events.emit('chest:collected', null);
