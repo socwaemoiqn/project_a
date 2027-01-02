@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.246.0 - 2027-01-02 22:17 - Chơi 2 người: chiêu Q, E, R
+
+- [Tính năng] Trận chung dùng được chiêu Q của skin và hai chiêu mang theo ở E, R, mỗi người theo bộ của mình.
+
 ## 0.245.0 - 2027-01-02 22:03 - Chơi 2 người: lên cấp, mỗi người chọn thẻ
 
 - [Tính năng] Trận chung dùng chung XP, cùng lên cấp và mỗi người tự chọn thẻ của mình trong 15 giây; kỹ năng thường chạy cho cả hai.

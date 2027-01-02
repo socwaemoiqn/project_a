@@ -4,12 +4,13 @@
  * chơi giữ ở đây. Mọi thay đổi chạy trong nhịp chung (`SandboxEngine.stepCoop`) nên hai máy giống nhau.
  */
 import { COOP } from '../../data/coop';
-import type { SkillId } from '../../data/skills';
+import { SPECIAL_SLOT_LEVELS, type SkillId, type SpecialLoadout } from '../../data/skills';
 import type { UpgradeChoice } from '../../data/upgrades';
 import type { CharacterController } from '../character/CharacterController';
 import type { EventBus } from '../core/EventBus';
 import type { CardPick } from '../core/TickIntent';
-import type { FrameContext } from '../systems/GameSystem';
+import type { FrameContext, GameSystem } from '../systems/GameSystem';
+import type { CoopPartner } from './CoopPartner';
 import type { SkillSystem } from '../systems/SkillSystem';
 import type { StatSheet } from '../systems/StatSheet';
 import type { UpgradeSystem } from '../systems/UpgradeSystem';
@@ -21,6 +22,7 @@ export const REROLL_PICK = -2;
 /** Bộ mang vào trận của một người, trao đổi lúc bắt tay. */
 export interface CoopBag {
   bag: readonly SkillId[];
+  loadout: SpecialLoadout;
   slots: number;
 }
 
@@ -31,9 +33,10 @@ export interface CoopCardsContext {
   /** Của bạn chơi. */
   partnerUpgrades: UpgradeSystem;
   partnerStats: StatSheet;
-  createSkills(partner: CharacterController): SkillSystem;
-  removeSkills(skills: SkillSystem): void;
+  /** Kỹ năng và chiêu của người chơi ở máy này. */
   skills: SkillSystem;
+  arts: readonly GameSystem[];
+  partner(): CoopPartner;
   /** Hồi máu khi bỏ qua thẻ. */
   skipHeal: number;
   /** Chỉ số hoặc cấp của ai đó vừa đổi. */
@@ -44,6 +47,7 @@ interface Seat {
   player: CharacterController;
   upgrades: UpgradeSystem;
   skills: SkillSystem;
+  arts: readonly GameSystem[];
   /** Các thẻ đang chờ người này chọn. */
   offer: readonly UpgradeChoice[] | null;
   /** Số bộ thẻ đã đưa cho người này, giống nhau ở hai máy. */
@@ -54,7 +58,6 @@ export class CoopCards {
   /** Hai người theo thứ tự chung của hai máy. */
   private seats: Seat[] = [];
   private side = 0;
-  private partnerSkills: SkillSystem | null = null;
   /** Số nhịp còn lại để chọn, 0 là không ai đang chọn. */
   private ticksLeft = 0;
   /** Số lượt bốc của máy này, để bảng thẻ biết là bộ mới. */
@@ -80,18 +83,19 @@ export class CoopCards {
   /** Bắt đầu trận. `members` theo thứ tự chung, `side` là chỗ của máy này. */
   begin(members: readonly CharacterController[], side: number, bags: readonly [CoopBag, CoopBag]): void {
     this.end();
-    const { upgrades, partnerUpgrades, partnerStats, skills } = this.context;
+    const { upgrades, partnerUpgrades, skills, arts } = this.context;
     this.side = side;
-    partnerStats.clear();
-    this.partnerSkills = this.context.createSkills(members[1 - side]);
+    const partner = this.context.partner();
     this.seats = members.map((player, i) => {
       const seat = i === side
-        ? { player, upgrades, skills, offer: null, turn: 0 }
-        : { player, upgrades: partnerUpgrades, skills: this.partnerSkills!, offer: null, turn: 0 };
+        ? { player, upgrades, skills, arts, offer: null, turn: 0 }
+        : { player, upgrades: partnerUpgrades, skills: partner.skills, arts: partner.arts, offer: null, turn: 0 };
       if (i !== side) seat.upgrades.reset();
       // Hai máy phải bốc ra cùng một bộ thẻ: mọi thứ riêng của ô lưu đều theo bộ đã trao đổi.
       seat.upgrades.bag = bags[i].bag;
       seat.upgrades.slots = bags[i].slots;
+      seat.upgrades.loadout = bags[i].loadout;
+      seat.upgrades.slotLevels = SPECIAL_SLOT_LEVELS;
       seat.upgrades.bonusRerolls = 0;
       seat.upgrades.hasPacts = false;
       return seat;
@@ -101,20 +105,24 @@ export class CoopCards {
   /** Dọn khi rời trận chung. */
   end(): void {
     if (this.seats.length > 0) this.context.bus.emit('levelup:change', null);
-    if (this.partnerSkills) this.context.removeSkills(this.partnerSkills);
-    this.partnerSkills = null;
+    // Dọn chiêu còn đang bay của cả hai người.
+    for (const { skills, arts } of this.seats) {
+      skills.reset();
+      for (const art of arts) art.reset();
+    }
     this.context.upgrades.hasPacts = true;
     this.seats = [];
     this.ticksLeft = 0;
   }
 
-  /** Một nhịp của kỹ năng thường. `focus` đặt người đang ra đòn, để sát thương tính theo chỉ số của họ. */
+  /** Một nhịp của kỹ năng thường và chiêu. `focus` đặt người đang ra đòn, để sát thương tính theo chỉ số của họ. */
   updateSkills(dt: number, frame: FrameContext, focus: (player: CharacterController) => void): void {
-    for (const { player, skills } of this.seats) {
-      skills.object.visible = !player.isDead;
-      if (player.isDead) continue;
+    for (const { player, skills, arts } of this.seats) {
       focus(player);
-      skills.update(dt, frame);
+      // Gục thì kỹ năng thường dừng, chiêu đã tung vẫn chạy nốt.
+      skills.object.visible = !player.isDead;
+      if (!player.isDead) skills.update(dt, frame);
+      for (const art of arts) art.update(dt, frame);
     }
   }
 

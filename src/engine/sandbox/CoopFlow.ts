@@ -8,8 +8,7 @@ import { COOP, isCoopStage } from '../../data/coop';
 import type { PresetId } from '../../data/characterConfig';
 import type { StageId } from '../../data/stages';
 import * as THREE from 'three';
-import { CharacterController, type CharacterHooks, type CharacterModifiers, type CollisionWorld } from '../character/CharacterController';
-import type { AssetRegistry } from '../core/AssetRegistry';
+import type { CharacterController } from '../character/CharacterController';
 import type { CoopState, EventBus } from '../core/EventBus';
 import type { InputManager } from '../core/InputManager';
 import { sampleInput, type CardPick, type SwitchIntent } from '../core/TickIntent';
@@ -17,6 +16,7 @@ import { CoopLink, type CoopError } from '../net/CoopLink';
 import type { PeerMessage } from '../net/protocol';
 import { REROLL_PICK, type CoopBag, type CoopCards } from './CoopCards';
 import { CoopMatch } from './CoopMatch';
+import type { CoopPartner } from './CoopPartner';
 
 export interface CoopFlowContext {
   bus: EventBus;
@@ -25,10 +25,8 @@ export interface CoopFlowContext {
   intent: SwitchIntent;
   player: CharacterController;
   scene: THREE.Scene;
-  assets: AssetRegistry;
-  world: CollisionWorld;
-  /** Chỉ số của bạn chơi. */
-  modifiers: CharacterModifiers;
+  /** Bạn chơi, tạo ở trận chung đầu tiên. */
+  partner(preset: PresetId): CoopPartner;
   /** Kỹ năng mang vào trận của người chơi ở máy này. */
   bag(): CoopBag;
   cards: CoopCards;
@@ -37,20 +35,17 @@ export interface CoopFlowContext {
   travel(stage: StageId): void;
   /** Bạn chơi vừa vào sân: sửa vật liệu mới tạo cho đúng màu. */
   dress(): void;
-  /** Nhát chém của bạn chơi trúng tới lúc gây sát thương. */
-  partnerAttack(partner: CharacterController, step: 0 | 1, aimX: number, aimZ: number): void;
   /** Tính một nhịp của trận với hai người. */
   step(dt: number, party: readonly CharacterController[]): void;
   hash(party: readonly CharacterController[], randomState: number): number;
 }
 
 const IDLE: CoopState = { status: 'idle', role: null, code: '', stage: null, error: null, isWaiting: false, chooseSeconds: 0 };
-const NOTHING = (): void => {};
 
 export class CoopFlow {
   private link: CoopLink | null = null;
   private match: CoopMatch | null = null;
-  private partner: CharacterController | null = null;
+  private partner: CoopPartner | null = null;
   private partnerPreset: PresetId | null = null;
   private partnerBag: CoopBag | null = null;
   /** Lựa chọn thẻ đang chờ gửi theo nhịp kế. */
@@ -91,15 +86,17 @@ export class CoopFlow {
   /** Đặt hai người vào sân. Gọi sau khi `RunFlow` đã mở ván. */
   begin(): void {
     this.pending = null;
-    const { player, intent, assets, world, modifiers, scene, dress } = this.context;
+    const { player, intent, scene, dress } = this.context;
     const { match } = this;
     // Bạn chơi rời trong lúc đang tải sân thì không còn trận nào để chạy, bảng báo vẫn hiện.
     if (!match || !this.partnerPreset || !this.partnerBag) return;
     this.removePartner();
-    const partner: CharacterController = new CharacterController(
-      assets, this.partnerPreset, match.intents[1 - match.side], world, this.partnerHooks(() => partner), modifiers, () => false,
-    );
-    const members = match.side === 0 ? [player, partner] : [partner, player];
+    const partner = this.context.partner(this.partnerPreset);
+    partner.intent.source = match.intents[1 - match.side];
+    // Chỉ số của bạn chơi trống ở đầu trận, như người chơi ở máy này.
+    partner.player.setPreset(this.partnerPreset);
+    partner.player.rig.root.visible = true;
+    const members = match.side === 0 ? [player, partner.player] : [partner.player, player];
     members.forEach((member, i) => {
       member.position.set((i * 2 - 1) * COOP.spawnGap, 0, 0);
       member.rig.facing = i === 0 ? 1 : -1;
@@ -107,9 +104,10 @@ export class CoopFlow {
     intent.source = match.intents[match.side];
     this.partner = partner;
     this.members = members;
-    scene.add(partner.rig.root);
+    scene.add(partner.player.rig.root, ...partner.objects);
     const mine = this.context.bag();
     this.context.cards.begin(members, match.side, match.side === 0 ? [mine, this.partnerBag] : [this.partnerBag, mine]);
+    partner.player.refreshModifiers();
     dress();
     this.set({ status: 'playing' });
   }
@@ -152,17 +150,6 @@ export class CoopFlow {
     this.abort.abort();
     this.leave();
     this.subscriptions.forEach((unsubscribe) => unsubscribe());
-  }
-
-  /** Mọi phản hồi trên HUD thuộc về máy của bạn chơi; ở đây chỉ cần đòn đánh của họ. */
-  private partnerHooks(partner: () => CharacterController): CharacterHooks {
-    return {
-      onAttack: (step, aimX, aimZ) => this.context.partnerAttack(partner(), step, aimX, aimZ),
-      onCast: NOTHING, onSlam: NOTHING, onSwordStrike: NOTHING, onDragonPalm: NOTHING, onBaguaStart: NOTHING,
-      onBaguaBlast: NOTHING, onFreeze: NOTHING, onRain: NOTHING, onSpell: NOTHING, onDash: NOTHING, onFootstep: NOTHING,
-      onStateChange: NOTHING, onComboChange: NOTHING, onHpChange: NOTHING, onHit: NOTHING, onPoison: NOTHING, onDodge: NOTHING,
-      onGuardBreak: NOTHING, onDeath: NOTHING, onLethal: () => 0, canHeal: () => true,
-    };
   }
 
   private open(role: 'host' | 'guest', code: string, stage: StageId | null): void {
@@ -249,8 +236,7 @@ export class CoopFlow {
   }
 
   private removePartner(): void {
-    this.partner?.rig.root.removeFromParent();
-    this.partner?.dispose();
+    if (this.partner) for (const object of [this.partner.player.rig.root, ...this.partner.objects]) object.removeFromParent();
     this.partner = null;
   }
 

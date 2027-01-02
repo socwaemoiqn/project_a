@@ -289,6 +289,8 @@ export class RunFlow {
 
   /** Bậc tiến hóa của chiêu trong ván này, 0 là bản gốc. */
   spellTier(id: SpellId | ManualSpellId): number {
+    // Trận chung chưa dùng tiến hóa: hai ô lưu khác nhau sẽ tính ra hai trận khác nhau.
+    if (this.cooperating) return 0;
     return this.isEvolutionForced ? 1 : this.evolved[id] ?? 0;
   }
 
@@ -727,7 +729,7 @@ export class RunFlow {
   coopBag(): CoopBag {
     const unlocked = listUnlocked(this.milestones, this.grantedSkills);
     const slots = countSkillSlots(this.milestones);
-    return { bag: fitSkills(this.chosenSkills, unlocked, slots), slots };
+    return { bag: fitSkills(this.chosenSkills, unlocked, slots), slots, loadout: this.context.upgrades.loadout };
   }
 
   /**

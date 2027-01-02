@@ -8,7 +8,8 @@ import * as THREE from 'three';
 import type { AfflictionKind, ElementWord } from '../../data/afflictions';
 import { ARENAS, type ArenaDefinition } from '../../data/arenas';
 import type { CameraSettings } from '../../data/cameraConfig';
-import { DASH, TIME_SCALE, TRAINING_DUMMY } from '../../data/characterConfig';
+import { DASH, TIME_SCALE, TRAINING_DUMMY, type PresetId } from '../../data/characterConfig';
+import { RAIN_SPELL } from '../../data/rainSpell';
 import { DRAGON_PALM, DRAGON_TURNS } from '../../data/dragonPalm';
 import { WANTED } from '../../data/wanted';
 import { EXTREME } from '../../data/extreme';
@@ -33,6 +34,7 @@ import { InputManager } from '../core/InputManager';
 import { SwitchIntent } from '../core/TickIntent';
 import { Party } from '../core/Party';
 import { CoopCards, REROLL_PICK, SKIP_PICK } from './CoopCards';
+import { createCoopPartner, type CoopPartner } from './CoopPartner';
 import { SKIP_HEAL } from '../../data/upgrades';
 import { LoadTracker } from '../core/LoadTracker';
 import { ObjectPool } from '../core/ObjectPool';
@@ -170,6 +172,8 @@ export class SandboxEngine {
   private readonly partnerStats = new StatSheet();
   private readonly partnerUpgrades: UpgradeSystem;
   private readonly coopCards: CoopCards;
+  /** Bạn chơi, tạo ở trận chung đầu tiên rồi dùng lại. */
+  private partner: CoopPartner | null = null;
   private coopFrame!: FrameContext;
   private readonly gamepad: GamepadInput;
   readonly assets = new AssetRegistry();
@@ -406,7 +410,7 @@ export class SandboxEngine {
         if (ratio > 0) this.actions.reviveByPact();
         return ratio;
       },
-    }, this.stats, (id) => !this.run.isCoop && this.upgrades.isUnlocked(id));
+    }, this.stats, (id) => this.upgrades.isUnlocked(id));
     const party = this.party = new Party(this.player, () => this.coop.party);
     // Đòn và đồ rơi tính theo chỉ số của người đang được xử lý.
     const mine = this.statSheet.values;
@@ -827,35 +831,27 @@ export class SandboxEngine {
       canApply: () => this.run.phase === 'MENU' && !this.loading.isWaiting && !this.story.isFilmPlaying,
       onApplied: () => this.run.reopenSlot(),
     });
+    const createPartner = (preset: PresetId): CoopPartner => this.partner ??= createCoopPartner({
+      bus, events, audio, camera, enemies,
+      assets: this.assets, world: this.arena, arena: this.arena, vfx: this.vfx, numbers: this.numbers, combat: this.combat, horde: this.horde,
+      sky: this.sky, environment: this.environment, conduct: (x, z, radius) => this.hazards.conduct(x, z, radius),
+      modifiers: this.partnerStats.values, stats: this.partnerStats, upgrades: this.partnerUpgrades,
+    }, preset);
     this.coopCards = new CoopCards({
       bus, upgrades: this.upgrades, partnerUpgrades: this.partnerUpgrades, partnerStats: this.partnerStats, skills: this.skills, skipHeal: SKIP_HEAL,
-      createSkills: (partner) => {
-        const skills = new SkillSystem({
-          player: partner, arena: this.arena, vfx: this.vfx, combat: this.combat, stats: this.partnerStats.values,
-          levels: this.partnerUpgrades.skillLevels, onFire: () => {},
-        });
-        this.scene.add(skills.object);
-        this.graphics.keepColors(this.scene, this.arena.group, this.environment.group);
-        return skills;
-      },
-      removeSkills: (skills) => {
-        skills.object.removeFromParent();
-        disposeObject(skills.object);
-      },
+      arts: [this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.spells],
+      partner: () => this.partner!,
       changed: () => this.run.emitProgress(),
     });
     this.coop = new CoopFlow({
       intent: this.intent,
-      partnerAttack: (partner, step, aimX, aimZ) => this.partnerAttack(partner, step, aimX, aimZ),
+      partner: createPartner,
       step: (dt, party) => this.stepCoop(dt, party),
       hash: (party, randomState) => this.hashCoop(party, randomState),
       bus,
       input: this.input,
       player: this.player,
       scene: this.scene,
-      assets: this.assets,
-      world: this.arena,
-      modifiers: this.partnerStats.values,
       bag: () => this.run.coopBag(),
       cards: this.coopCards,
       accessToken: () => this.cloud.accessToken(),
@@ -1113,6 +1109,8 @@ export class SandboxEngine {
     }
     this.subscriptions.forEach((unsubscribe) => unsubscribe());
     this.coop.dispose();
+    this.partner?.dispose();
+    for (const object of this.partner?.objects ?? []) disposeObject(object);
     this.cloud.dispose();
     this.realmPlate.dispose();
     this.bodyPlate.dispose();
@@ -1394,25 +1392,19 @@ export class SandboxEngine {
     this.party.focus = party[0];
     for (const system of this.coopSystems) system.update(dt, this.coopFrame);
     this.actions.update();
+    this.partner?.actions.update();
     cards.updateSkills(dt, this.coopFrame, (member) => { this.party.focus = member; });
+    // Một người tạnh mưa không được xoá luôn cơn mưa của người kia.
+    if (this.rain.isRaining || this.partner?.rain.isRaining) this.horde.set(RAIN_SPELL.enemyPace, RAIN_SPELL.damageTaken);
     cards.open();
     this.party.focus = this.player;
     for (const member of party) {
       if (!member.isDead || !member.rig.root.visible) continue;
       member.rig.root.visible = false;
       if (member === this.player) this.actions.death();
+      else this.partner?.actions.death();
     }
     if (party.every((member) => member.isDead)) this.run.finish('GAME_OVER');
-  }
-
-  /** Nhát chém của bạn chơi: cùng luật với `PlayerActions.attack`, không kèm rung và tiếng của máy này. */
-  private partnerAttack(partner: CharacterController, step: 0 | 1, aimX: number, aimZ: number): void {
-    const { reach, halfArc, damage, slashColor } = partner.preset.weapon;
-    this.vfx.slash(partner.position, this.view.camera.quaternion, aimX, aimZ, step, reach, slashColor);
-    this.combat.strike({
-      origin: partner.position, reach, arc: { halfAngle: halfArc, aimX, aimZ },
-      damage: damage * this.partnerStats.values.damage, knockback: 4, color: slashColor, source: 'slash',
-    });
   }
 
   /** Mã băm của những gì phải giống nhau ở hai máy. */

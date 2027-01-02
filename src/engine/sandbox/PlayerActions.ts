@@ -34,7 +34,7 @@ export interface PlayerActionsContext {
   bus: EventBus;
   audio: AudioSFX;
   player: CharacterController;
-  boons: BoonAttacks;
+  boons: Pick<BoonAttacks, 'onAttack' | 'onPerfectBlock'>;
   camera: THREE.Camera;
   combat: CombatSystem;
   sword: SwordStrikeSystem;
