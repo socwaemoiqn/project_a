@@ -3159,7 +3159,7 @@ test('thắng: bảng sát thương khớp với máu quái đã mất, có kỷ
   assert.equal(data.records[STAGE].phamNhan.wins, 1);
 });
 
-test('dị tượng: chỉ có ở ải đã thắng và không ở bậc Hiểm, Trăng máu đổi tốc độ, sát thương và Linh Thạch, Sương mù phủ sân, về menu thì hết', async (page) => {
+test('dị tượng: có cả ở ải chưa thắng và bậc Hiểm, Trăng máu đổi tốc độ, sát thương và Linh Thạch, Sương mù phủ sân, về menu thì hết', async (page) => {
   const enter = async () => {
     await page.evaluate(() => engine.bus.emit('cmd:start', { stage: 'rung_thon' }));
     await page.waitForFunction(() => engine.run.phase === 'PLAYING');
@@ -3181,12 +3181,9 @@ test('dị tượng: chỉ có ở ải đã thắng và không ở bậc Hiểm
   const plain = await read();
   const burnt = await hitBy('hoa_cau');
   const chilled = await hitBy('tich_diet_chi');
-  // Ô chưa thắng ải thì không bốc, dù đang bật.
+  // Chơi lại giữ kết quả cũ, ở đây là không có dị tượng; vào ải lại mới bốc mới, ải chưa thắng cũng có.
   await page.evaluate(() => { engine.run.isAnomalyEnabled = true; Math.random = () => 0; engine.bus.emit('cmd:restart', {}); });
   assert.equal(await page.locator('.anomaly-badge').count(), 0);
-  await win(page);
-  // Chơi lại giữ kết quả cũ, ở đây là không có dị tượng; vào ải lại mới bốc mới.
-  await page.evaluate(() => engine.bus.emit('cmd:restart', {}));
   assert.equal(await page.evaluate(() => engine.run.currentAnomaly), null);
   await enter();
   await page.waitForSelector('.anomaly-banner[data-anomaly="bloodMoon"]');
@@ -3208,10 +3205,10 @@ test('dị tượng: chỉ có ở ải đã thắng và không ở bậc Hiểm
   assert.ok(Math.abs(await hitBy('tich_diet_chi') - chilled * 1.2) < 0.01);
   await page.evaluate(() => engine.bus.emit('cmd:menu', {}));
   assert.equal(await page.evaluate(() => engine.run.currentAnomaly), null);
-  // Bậc Hiểm không có dị tượng.
+  // Bậc Hiểm cũng có dị tượng.
   await page.evaluate(() => { Math.random = () => 0; engine.run.fitTier = () => 'perilous'; });
   await enter();
-  assert.equal(await page.evaluate(() => engine.run.currentAnomaly), null);
+  assert.equal(await page.evaluate(() => engine.run.currentAnomaly), 'bloodMoon');
 });
 
 test('bậc độ khó: chỉ mở theo thứ tự, Khó nhân máu và Linh Thạch, chơi lại giữ bậc, thắng thì lưu sao riêng và không ghi kỷ lục', async (page) => {
@@ -4802,7 +4799,7 @@ test('Cơ Duyên: Trainer F8 thêm và bỏ thẻ giữa trận, hiện mức b�
   assert.deepEqual(await state(), { taken: [], points: 0, scale: 1, cost: 35 });
 });
 
-test('Cơ Duyên: mỗi mốc chỉ 30% gặp, trượt thì mốc đó qua luôn', async (page) => {
+test('Cơ Duyên: mỗi mốc chỉ 35% gặp, trượt thì mốc đó qua luôn', async (page) => {
   await start(page);
   const run = await page.evaluate(() => {
     const { boons, difficulty } = engine;
@@ -4817,10 +4814,10 @@ test('Cơ Duyên: mỗi mốc chỉ 30% gặp, trượt thì mốc đó qua luô
       return isDue;
     };
     // Trượt ở 10% thì xét lại cũng không ra; mốc 40% trúng.
-    const result = [boons.chance, at(0.11, 0.3), at(0.2, 0), at(0.41, 0.29), boons.turn];
+    const result = [boons.chance, at(0.11, 0.35), at(0.2, 0), at(0.41, 0.34), boons.turn];
     return result;
   });
-  assert.deepEqual(run, [0.3, false, false, true, 2]);
+  assert.deepEqual(run, [0.35, false, false, true, 2]);
 });
 
 test('Cửu U Trấn Hồn: chín ấn kéo quái vào giữa rồi nổ, không chồng khít, tinh anh không bị kéo', async (page) => {
@@ -7730,16 +7727,16 @@ test('Sự kiện giữa trận: ra theo lịch, linh thú và rương thưởng
     bus.on('encounter:change', (next) => { if (next) events.push(`${next.id}:${next.state}`); });
     const frame = { isRunning: true, billboard: engine.view.camera.quaternion };
     encounters.update(1 / 60, frame);
-    // Lịch: tối đa hai sự kiện và một nhiệm vụ, mỗi suất 30%. Xếp nhiều lần vì bốc ngẫu nhiên.
+    // Lịch: tối đa hai sự kiện và một nhiệm vụ, mỗi suất 35%. Xếp nhiều lần vì bốc ngẫu nhiên.
     const plans = Array.from({ length: 600 }, () => encounters.makePlan());
     const isPlanSound = plans.every((list) => list.length <= 3
       && new Set(list.map(({ id }) => id)).size === list.length
       && list.filter(({ id }) => id === 'slayer' || id === 'unscathed').length <= 1
       && list.every(({ at, id }, i) => at >= (id === 'sealedChest' ? 0.5 : 0.15) && (i === 0 || at > list[i - 1].at)));
-    // Trung bình 3 x 30% = 0,9 lần mỗi trận, khoảng một phần ba số trận không có gì.
+    // Trung bình 3 x 35% = 1,05 lần mỗi trận, hơn một phần tư số trận không có gì.
     const average = plans.reduce((sum, list) => sum + list.length, 0) / plans.length;
     const empty = plans.filter((list) => list.length === 0).length / plans.length;
-    const isRare = average > 0.7 && average < 1.1 && empty > 0.25 && empty < 0.45;
+    const isRare = average > 0.85 && average < 1.2 && empty > 0.19 && empty < 0.36;
     encounters.plan = [];
     const early = encounters.target;
     // Linh thú: ra đúng mốc, chạy ra xa, hạ thì rơi rương.

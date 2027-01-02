@@ -4,6 +4,11 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.229.4 - 2027-01-02 11:05 - Cơ Duyên, dị tượng và sự kiện gặp thường hơn
+
+- [Cân bằng] Khả năng gặp thẻ Cơ Duyên ở mỗi mốc, dị tượng mỗi trận, sự kiện và nhiệm vụ giữa trận tăng từ 30% lên 35%.
+- [Cân bằng] Dị tượng có thể xuất hiện ở cả ải chưa thắng và bậc Hiểm.
+
 ## 0.229.3 - 2027-01-02 02:05 - Bậc Khó và Hiểm nặng đòn hơn
 
 - [Cân bằng] Bậc Khó: máu và sát thương của quái, tinh anh, boss từ ×1,3 lên ×1,4.

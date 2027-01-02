@@ -27,7 +27,7 @@ export const ANOMALIES: Readonly<Record<AnomalyId, AnomalyDefinition>> = {
 };
 
 /** Khả năng một trận đủ điều kiện có dị tượng. Dị tượng nào thì chia đều. */
-export const ANOMALY_PLAN = { chance: 0.3 } as const;
+export const ANOMALY_PLAN = { chance: 0.35 } as const;
 
 /** Trời lúc trăng máu: đèn ngả về `tint` chừng `tintStrength`, nền về `sky`, cảnh vật còn `scenery` độ sáng. */
 export const BLOOD_MOON = { tint: 0xff3a2a, tintStrength: 0.62, sky: 0x3a0509, scenery: 0.86 } as const;
