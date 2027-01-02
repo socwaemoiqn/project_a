@@ -12,9 +12,10 @@ import { CharacterController, type CharacterHooks, type CharacterModifiers, type
 import type { AssetRegistry } from '../core/AssetRegistry';
 import type { CoopState, EventBus } from '../core/EventBus';
 import type { InputManager } from '../core/InputManager';
-import { sampleInput, type SwitchIntent } from '../core/TickIntent';
+import { sampleInput, type CardPick, type SwitchIntent } from '../core/TickIntent';
 import { CoopLink, type CoopError } from '../net/CoopLink';
 import type { PeerMessage } from '../net/protocol';
+import { REROLL_PICK, type CoopBag, type CoopCards } from './CoopCards';
 import { CoopMatch } from './CoopMatch';
 
 export interface CoopFlowContext {
@@ -26,7 +27,11 @@ export interface CoopFlowContext {
   scene: THREE.Scene;
   assets: AssetRegistry;
   world: CollisionWorld;
+  /** Chỉ số của bạn chơi. */
   modifiers: CharacterModifiers;
+  /** Kỹ năng mang vào trận của người chơi ở máy này. */
+  bag(): CoopBag;
+  cards: CoopCards;
   accessToken(): Promise<string | null>;
   /** Tải sân rồi gọi lại `begin`. */
   travel(stage: StageId): void;
@@ -39,7 +44,7 @@ export interface CoopFlowContext {
   hash(party: readonly CharacterController[], randomState: number): number;
 }
 
-const IDLE: CoopState = { status: 'idle', role: null, code: '', stage: null, error: null, isWaiting: false };
+const IDLE: CoopState = { status: 'idle', role: null, code: '', stage: null, error: null, isWaiting: false, chooseSeconds: 0 };
 const NOTHING = (): void => {};
 
 export class CoopFlow {
@@ -47,6 +52,9 @@ export class CoopFlow {
   private match: CoopMatch | null = null;
   private partner: CharacterController | null = null;
   private partnerPreset: PresetId | null = null;
+  private partnerBag: CoopBag | null = null;
+  /** Lựa chọn thẻ đang chờ gửi theo nhịp kế. */
+  private picked: CardPick | null = null;
   private current: CoopState = IDLE;
   /** Ải đang chờ sân để vào trận chung. */
   private pending: StageId | null = null;
@@ -86,7 +94,7 @@ export class CoopFlow {
     const { player, intent, assets, world, modifiers, scene, dress } = this.context;
     const { match } = this;
     // Bạn chơi rời trong lúc đang tải sân thì không còn trận nào để chạy, bảng báo vẫn hiện.
-    if (!match || !this.partnerPreset) return;
+    if (!match || !this.partnerPreset || !this.partnerBag) return;
     this.removePartner();
     const partner: CharacterController = new CharacterController(
       assets, this.partnerPreset, match.intents[1 - match.side], world, this.partnerHooks(() => partner), modifiers, () => false,
@@ -100,8 +108,23 @@ export class CoopFlow {
     this.partner = partner;
     this.members = members;
     scene.add(partner.rig.root);
+    const mine = this.context.bag();
+    this.context.cards.begin(members, match.side, match.side === 0 ? [mine, this.partnerBag] : [this.partnerBag, mine]);
     dress();
     this.set({ status: 'playing' });
+  }
+
+  /** Lựa chọn thẻ của hai người ở nhịp đang tính. */
+  get picks(): readonly (CardPick | null)[] {
+    return this.match ? this.match.intents.map(({ pick }) => pick) : [];
+  }
+
+  /** Người chơi vừa bấm một thẻ: gửi theo nhịp kế. */
+  pick(index: number): void {
+    if (!this.match || !this.context.cards.isChoosing) return;
+    this.picked = { turn: this.context.cards.currentTurn, index };
+    // Đóng bảng ngay cho khỏi bấm hai lần; đổi thẻ thì bảng ở lại chờ bộ mới.
+    if (index !== REROLL_PICK) this.context.bus.emit('levelup:change', null);
   }
 
   /** Chạy các nhịp tới hạn. Trận đã kết thúc hoặc mất bạn chơi thì đứng yên. */
@@ -111,7 +134,8 @@ export class CoopFlow {
     match.advance(realDt);
     // Hai người cùng gục thì nhịp cuối đã chạy, không còn gì để chờ.
     const isWaiting = match.waiting > COOP.waitNotice;
-    if (this.match === match && isWaiting !== this.current.isWaiting) this.set({ isWaiting });
+    const chooseSeconds = this.context.cards.secondsLeft;
+    if (this.match === match && (isWaiting !== this.current.isWaiting || chooseSeconds !== this.current.chooseSeconds)) this.set({ isWaiting, chooseSeconds });
   }
 
   /** Rời phòng. Bên kia được báo để khỏi đợi. */
@@ -145,7 +169,7 @@ export class CoopFlow {
     this.leave();
     this.set({ status: 'opening', role, code, stage, error: null });
     this.link = CoopLink.open(role === 'host', code, version, () => this.context.accessToken(), {
-      onOpen: () => this.link?.send({ type: 'hello', preset: this.context.player.preset.id }),
+      onOpen: () => this.link?.send({ type: 'hello', preset: this.context.player.preset.id, kit: this.context.bag() }),
       onMessage: (message) => this.receive(message),
       onClose: (error) => this.end(error),
     });
@@ -156,6 +180,7 @@ export class CoopFlow {
   private receive(message: PeerMessage): void {
     if (message.type === 'hello') {
       this.partnerPreset = message.preset;
+      this.partnerBag = message.kit;
       this.set({ status: 'ready' });
     } else if (message.type === 'start') {
       if (this.current.role !== 'guest' || !isCoopStage(message.stage)) return;
@@ -182,7 +207,12 @@ export class CoopFlow {
     // Tạo trận ngay, vì nút bấm của máy tải xong trước có thể tới khi máy này còn đang tải sân.
     this.match = new CoopMatch(this.current.role === 'host' ? 0 : 1, seed, {
       send: (message) => this.link?.send(message),
-      sample: () => sampleInput(input, player.position, this.aim),
+      sample: () => {
+        const frame = sampleInput(input, player.position, this.aim);
+        if (this.picked) frame.pick = this.picked;
+        this.picked = null;
+        return frame;
+      },
       step: (dt) => { if (this.members) this.context.step(dt, this.members); },
       hash: (randomState) => (this.members ? this.context.hash(this.members, randomState) : 0),
       desync: () => {
@@ -201,15 +231,19 @@ export class CoopFlow {
     this.link?.close();
     this.link = null;
     this.match = null;
-    this.set({ status: wasPlaying ? 'ended' : 'idle', error, isWaiting: false });
+    this.context.bus.emit('levelup:change', null);
+    this.set({ status: wasPlaying ? 'ended' : 'idle', error, isWaiting: false, chooseSeconds: 0 });
   }
 
   private drop(): void {
     this.link?.close();
     this.link = null;
     this.match = null;
+    this.context.cards.end();
     this.removePartner();
     this.partnerPreset = null;
+    this.partnerBag = null;
+    this.picked = null;
     this.members = null;
     this.context.intent.restore();
   }

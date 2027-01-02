@@ -7,7 +7,16 @@ import type * as THREE from 'three';
 import type { CharacterIntent, PressAction } from './InputManager';
 
 /** Đúng những gì cả hai máy cùng thấy. Đi qua JSON nên không được chứa `-0` hay `undefined`. */
+export interface CardPick {
+  /** Lượt bốc mà lựa chọn này trả lời. */
+  turn: number;
+  /** Số thứ tự thẻ, hoặc `SKIP_PICK`, `REROLL_PICK` của `CoopCards`. */
+  index: number;
+}
+
 export interface InputFrame {
+  /** Thẻ vừa chọn lúc lên cấp trong trận chung. */
+  pick?: CardPick;
   x: number;
   z: number;
   attackHeld: boolean;
@@ -39,6 +48,8 @@ export function sampleInput(input: CharacterIntent, from: Readonly<THREE.Vector3
 }
 
 export class TickIntent implements CharacterIntent {
+  /** Lựa chọn thẻ của nhịp đang tính. */
+  pick: CardPick | null = null;
   private frame = IDLE_FRAME;
   private attack = false;
   private dash = false;
@@ -61,6 +72,7 @@ export class TickIntent implements CharacterIntent {
 
   /** Lần nhấn được giữ tới khi nhân vật đọc, như `InputManager`. */
   apply(frame: InputFrame): void {
+    this.pick = frame.pick ?? null;
     this.frame = frame;
     if (frame.attack) this.attack = true;
     if (frame.dash) this.dash = true;

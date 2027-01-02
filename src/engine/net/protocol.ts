@@ -5,6 +5,7 @@
 import type { PresetId } from '../../data/characterConfig';
 import type { StageId } from '../../data/stages';
 import type { InputFrame } from '../core/TickIntent';
+import type { CoopBag } from '../sandbox/CoopCards';
 
 /** Tin bắt tay. `to` trống là gửi cho chủ phòng. */
 export type Signal =
@@ -16,7 +17,7 @@ export type Signal =
   | { kind: 'version'; from: string; to: string };
 
 export type PeerMessage =
-  | { type: 'hello'; preset: PresetId }
+  | { type: 'hello'; preset: PresetId; kit: CoopBag }
   | { type: 'start'; stage: StageId; seed: number }
   /** Nút bấm của người gửi ở nhịp `tick`, và mã băm trạng thái sau `tick` nhịp để phát hiện hai máy lệch nhau. */
   | { type: 'input'; tick: number; frame: InputFrame }

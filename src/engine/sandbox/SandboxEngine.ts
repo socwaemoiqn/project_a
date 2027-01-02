@@ -32,6 +32,8 @@ import { GamepadInput } from '../core/GamepadInput';
 import { InputManager } from '../core/InputManager';
 import { SwitchIntent } from '../core/TickIntent';
 import { Party } from '../core/Party';
+import { CoopCards, REROLL_PICK, SKIP_PICK } from './CoopCards';
+import { SKIP_HEAL } from '../../data/upgrades';
 import { LoadTracker } from '../core/LoadTracker';
 import { ObjectPool } from '../core/ObjectPool';
 import { fillRecord } from '../core/records';
@@ -165,6 +167,9 @@ export class SandboxEngine {
   private readonly party: Party;
   /** Các hệ thống chạy trong trận chung. */
   private readonly coopSystems: readonly GameSystem[];
+  private readonly partnerStats = new StatSheet();
+  private readonly partnerUpgrades: UpgradeSystem;
+  private readonly coopCards: CoopCards;
   private coopFrame!: FrameContext;
   private readonly gamepad: GamepadInput;
   readonly assets = new AssetRegistry();
@@ -322,6 +327,7 @@ export class SandboxEngine {
     registerProceduralParts(this.assets);
     registerEnemyArt(this.assets);
     this.upgrades = new UpgradeSystem(this.difficulty, this.statSheet);
+    this.partnerUpgrades = new UpgradeSystem(this.difficulty, this.partnerStats);
     this.player = new CharacterController(this.assets, preset, this.intent, this.arena, {
       onAttack: (step, aimX, aimZ) => this.actions.attack(step, aimX, aimZ),
       onCast: (kind) => {
@@ -402,6 +408,10 @@ export class SandboxEngine {
       },
     }, this.stats, (id) => !this.run.isCoop && this.upgrades.isUnlocked(id));
     const party = this.party = new Party(this.player, () => this.coop.party);
+    // Đòn và đồ rơi tính theo chỉ số của người đang được xử lý.
+    const mine = this.statSheet.values;
+    const partners = this.partnerStats.values;
+    const focusStats = { get stats() { return party.focus === party.home ? mine : partners; } };
     this.dummy = new TrainingDummy(
       {
         assets: this.assets,
@@ -439,7 +449,7 @@ export class SandboxEngine {
     this.champions = new ChampionSystem({ enemies, difficulty, spawner: this.spawner, events });
     this.wanted = new WantedSystem({ bus, events, enemies, difficulty, spawner: this.spawner, isEnabled: () => this.run.hasWanted });
     this.chests = new ChestSystem({ player, arena, vfx, events });
-    this.pickups = new PickupSystem({ player, arena, stats, events });
+    this.pickups = new PickupSystem({ party, player, arena, get stats() { return focusStats.stats; }, events });
     this.environment = new EnvironmentSystem({
       player, enemies, arena, vfx,
       playSound: (name) => audio.play(name),
@@ -447,7 +457,7 @@ export class SandboxEngine {
       hazards: () => this.hazards,
     });
     this.items = new ItemSystem({ player, arena, pickups: this.pickups, vfx, numbers, events, dropScale: () => this.run.dropScale });
-    this.combat = new CombatSystem({ party, level: () => upgrades.level, stage: () => this.difficulty.rules, stats, player, enemies, grid, vfx, numbers, events, horde, environment: this.environment, onImmune: (_, element) => bus.emit('boss:immune', { element }), onElementWord: (enemy, word) => this.showElementWord(enemy, word) });
+    this.combat = new CombatSystem({ party, level: () => upgrades.level, stage: () => this.difficulty.rules, get stats() { return focusStats.stats; }, get player() { return party.focus; }, enemies, grid, vfx, numbers, events, horde, environment: this.environment, onImmune: (_, element) => bus.emit('boss:immune', { element }), onElementWord: (enemy, word) => this.showElementWord(enemy, word) });
     this.setBonus = new SetBonusSystem({ events, combat: this.combat, enemies, player, vfx });
     this.hazards = new HazardSystem({ player, combat: this.combat, vfx, numbers, shake, playSound: (name) => audio.play(name) });
     this.skills = new SkillSystem({
@@ -534,7 +544,7 @@ export class SandboxEngine {
       },
     });
     this.applyAtmosphere(ARENAS[STAGES[stage].arena]);
-    this.bullets = new EnemyBulletSystem({ player, party, arena, vfx, stats, combat: this.combat });
+    this.bullets = new EnemyBulletSystem({ get player() { return party.focus; }, party, arena, vfx, get stats() { return focusStats.stats; }, combat: this.combat });
     this.bossSwords = new BossSwordArt(this.assets, enemies, vfx, this.sky);
     const trenches = this.trenches = new SwordTrenches(party, this.combat);
     const strikes = new SkyStrikes({
@@ -707,7 +717,7 @@ export class SandboxEngine {
     const solo = new Set<GameSystem>([
       this.boons, this.duel, this.wanted, this.extreme, this.tribulation, this.anomalies, this.setBonus, this.actions, this.boonAttacks,
       this.skills, this.fiveElements, this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.foeRain,
-      this.spells, this.cloneArts, this.bodySystem, this.environment, this.hazards, this.pickups, this.items, this.chests, this.encounters,
+      this.spells, this.cloneArts, this.bodySystem, this.environment, this.hazards, this.items, this.chests, this.encounters,
       this.pearl, this.elixirs,
     ]);
     this.coopSystems = this.systems.filter((system) => !solo.has(system));
@@ -716,7 +726,7 @@ export class SandboxEngine {
     AnomalyMist.lift(this.bullets.mesh, this.boneWhip.group, this.soulRite.group, this.shroud.group, this.soulChains.mesh, this.devourArt.group, this.soulBanner.group, this.elderArt.group, this.bossSwords.group, this.moveEffects.group);
     this.intro = new BossIntro(bus, () => this.input.clearPresses());
     this.run = new RunFlow({
-      bus, events, audio, player, upgrades, difficulty,
+      bus, events, audio, player, upgrades, partnerUpgrades: this.partnerUpgrades, difficulty,
       boons: this.boons,
       input: this.input,
       saves: this.saves,
@@ -817,6 +827,23 @@ export class SandboxEngine {
       canApply: () => this.run.phase === 'MENU' && !this.loading.isWaiting && !this.story.isFilmPlaying,
       onApplied: () => this.run.reopenSlot(),
     });
+    this.coopCards = new CoopCards({
+      bus, upgrades: this.upgrades, partnerUpgrades: this.partnerUpgrades, partnerStats: this.partnerStats, skills: this.skills, skipHeal: SKIP_HEAL,
+      createSkills: (partner) => {
+        const skills = new SkillSystem({
+          player: partner, arena: this.arena, vfx: this.vfx, combat: this.combat, stats: this.partnerStats.values,
+          levels: this.partnerUpgrades.skillLevels, onFire: () => {},
+        });
+        this.scene.add(skills.object);
+        this.graphics.keepColors(this.scene, this.arena.group, this.environment.group);
+        return skills;
+      },
+      removeSkills: (skills) => {
+        skills.object.removeFromParent();
+        disposeObject(skills.object);
+      },
+      changed: () => this.run.emitProgress(),
+    });
     this.coop = new CoopFlow({
       intent: this.intent,
       partnerAttack: (partner, step, aimX, aimZ) => this.partnerAttack(partner, step, aimX, aimZ),
@@ -828,7 +855,9 @@ export class SandboxEngine {
       scene: this.scene,
       assets: this.assets,
       world: this.arena,
-      modifiers: this.stats,
+      modifiers: this.partnerStats.values,
+      bag: () => this.run.coopBag(),
+      cards: this.coopCards,
       accessToken: () => this.cloud.accessToken(),
       travel: (stage) => this.loading.requestStart(stage),
       dress: () => this.graphics.keepColors(this.scene, this.arena.group, this.environment.group),
@@ -986,11 +1015,11 @@ export class SandboxEngine {
         this.run.markAssisted();
         this.spawner.burst(Math.min(HORDE.maxAlive, Math.max(0, count)));
       }),
-      bus.on('cmd:upgrade', ({ index }) => this.run.chooseUpgrade(index)),
+      bus.on('cmd:upgrade', ({ index }) => (this.run.isCoop ? this.coop.pick(index) : this.run.chooseUpgrade(index))),
       bus.on('cmd:cards', () => this.run.requestCards()),
       bus.on('cmd:extreme', () => this.castExtreme()),
-      bus.on('cmd:reroll', () => this.run.rerollUpgrades()),
-      bus.on('cmd:skip', () => this.run.skipUpgrade()),
+      bus.on('cmd:reroll', () => (this.run.isCoop ? this.coop.pick(REROLL_PICK) : this.run.rerollUpgrades())),
+      bus.on('cmd:skip', () => (this.run.isCoop ? this.coop.pick(SKIP_PICK) : this.run.skipUpgrade())),
       bus.on('cmd:chest-cue', (cue) => {
         if (this.run.isOpeningChest) this.audio.playChest(cue);
       }),
@@ -1352,10 +1381,21 @@ export class SandboxEngine {
   private stepCoop(dt: number, party: readonly CharacterController[]): void {
     const { camera } = this.view;
     // Chỗ nào quên chọn mục tiêu thì cả hai máy cùng lấy người đầu danh sách.
+    const cards = this.coopCards;
+    // Đang chọn thẻ thì cả trận đứng, chỉ nhận lựa chọn của hai người.
+    if (cards.isChoosing) {
+      cards.choose(this.coop.picks);
+      return;
+    }
+    for (const member of party) {
+      this.party.focus = member;
+      member.update(dt, camera);
+    }
     this.party.focus = party[0];
-    for (const member of party) member.update(dt, camera);
     for (const system of this.coopSystems) system.update(dt, this.coopFrame);
     this.actions.update();
+    cards.updateSkills(dt, this.coopFrame, (member) => { this.party.focus = member; });
+    cards.open();
     this.party.focus = this.player;
     for (const member of party) {
       if (!member.isDead || !member.rig.root.visible) continue;
@@ -1371,7 +1411,7 @@ export class SandboxEngine {
     this.vfx.slash(partner.position, this.view.camera.quaternion, aimX, aimZ, step, reach, slashColor);
     this.combat.strike({
       origin: partner.position, reach, arc: { halfAngle: halfArc, aimX, aimZ },
-      damage: damage * this.stats.damage, knockback: 4, color: slashColor, source: 'slash',
+      damage: damage * this.partnerStats.values.damage, knockback: 4, color: slashColor, source: 'slash',
     });
   }
 

@@ -229,6 +229,8 @@ export interface CoopState {
   error: CoopError | null;
   /** Trận chung đang đứng chờ nút bấm của máy kia. */
   isWaiting: boolean;
+  /** Giây còn lại để chọn thẻ, 0 là không ai đang chọn. */
+  chooseSeconds: number;
 }
 
 export interface EngineEvents {

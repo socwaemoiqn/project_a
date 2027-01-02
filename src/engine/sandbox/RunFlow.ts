@@ -8,6 +8,7 @@
  * Mốc tu luyện cho thêm lượt đổi thẻ, một thẻ lúc vào trận và tầm hút. Lúc thắng còn chấm sao và thưởng Linh Thạch lần đầu thắng ải.
  * `SandboxEngine` gọi theo lệnh từ UI và hỏi `isFrozen` để dừng mô phỏng. Báo ra UI qua `EventBus`, lưu kỷ lục qua `SaveStore`.
  */
+import type { CoopBag } from './CoopCards';
 import { ANOMALIES, ANOMALY_IDS, ANOMALY_PLAN, type AnomalyId } from '../../data/anomalies';
 import { EXTREME } from '../../data/extreme';
 import { hasFiveElements } from '../../data/fiveElements';
@@ -74,6 +75,8 @@ export interface RunFlowContext {
   player: CharacterController;
   combat: CombatSystem;
   upgrades: UpgradeSystem;
+  /** Cấp và thẻ của bạn chơi trong trận chung. */
+  partnerUpgrades: UpgradeSystem;
   boons: BoonSystem;
   difficulty: DifficultySystem;
   /** Cảnh giới là nguồn `cultivation` của bảng này. */
@@ -720,6 +723,13 @@ export class RunFlow {
     this.setPhase('PLAYING');
   }
 
+  /** Kỹ năng người chơi ở máy này mang vào trận chung. */
+  coopBag(): CoopBag {
+    const unlocked = listUnlocked(this.milestones, this.grantedSkills);
+    const slots = countSkillSlots(this.milestones);
+    return { bag: fitSkills(this.chosenSkills, unlocked, slots), slots };
+  }
+
   /**
    * Mở trận chơi chung ở ải này, bậc Thường, không dị tượng. Bước 1 chưa có quái nên không ghi gì vào ô lưu,
    * kể cả ải người chơi chưa mở (khách đi theo chủ phòng).
@@ -1061,7 +1071,8 @@ export class RunFlow {
    * frame, khi mọi hệ thống đã xong lượt trước.
    */
   offerPending(): void {
-    if (!this.isRunning || this.levelingUp || this.openingChest || this.choosingBoon || this.isOfferingPearl) return;
+    // Trận chung tự mở bảng thẻ trong nhịp chung (`CoopCards`).
+    if (!this.isRunning || this.cooperating || this.levelingUp || this.openingChest || this.choosingBoon || this.isOfferingPearl) return;
     const { upgrades, boons } = this.context;
     // Thẻ Cơ Duyên đi trước; thẻ lên cấp đang chờ mở ngay sau đó, trong cùng một lần dừng. Phòng thử chỉ mở khi được xin.
     if (boons.isForced || (!this.isTesting && !this.dueling && boons.checkDue())) this.offerBoons();
@@ -1572,11 +1583,15 @@ export class RunFlow {
   }
 
   private addXp(xp: number): void {
-    if (this.isTesting || this.dueling) return; // Bảng thẻ hiện lên sẽ cắt ngang lúc thử.
+    // Trận chung không ghi gì nhưng vẫn lên cấp.
+    if ((this.isTesting && !this.cooperating) || this.dueling) return; // Bảng thẻ hiện lên sẽ cắt ngang lúc thử.
     const { upgrades, events } = this.context;
     const { level } = upgrades;
     const anomaly = (this.currentAnomaly && ANOMALIES[this.currentAnomaly].xp) || 1;
-    upgrades.addXp(xp * this.context.difficulty.xpShare * TIERS[this.currentTier].xp * anomaly);
+    const amount = xp * this.context.difficulty.xpShare * TIERS[this.currentTier].xp * anomaly;
+    upgrades.addXp(amount);
+    // Chơi chung thì XP dùng chung: bạn chơi lên cấp cùng lúc.
+    if (this.cooperating) this.context.partnerUpgrades.addXp(amount);
     if (upgrades.level === level) return;
     this.emitProgress();
     // Thẻ còn phải chờ thì bảng chưa mở, nên báo lên cấp bằng tiếng ở đây.

@@ -216,7 +216,7 @@ export interface Strings {
   coop: {
     button: string; title: string; note: string; hostTitle: string; hostHint: string; locked: string; create: string;
     joinTitle: string; code: string; join: string; copy: string; copied: string; waitingGuest: string; connecting: string;
-    joined: string; waitingHost: string; start: string; playing: string; left: string; waiting: string;
+    joined: string; waitingHost: string; start: string; playing: string; left: string; waiting: string; choosing: string;
     errors: Record<'code' | 'full' | 'version' | 'connect' | 'relay' | 'offline' | 'lost' | 'desync', string>;
   };
   /** Lời nhắc cạnh nút Bộ kỹ năng: lần đầu, khi có kỹ năng mới, khi có thêm ô. */
@@ -1008,11 +1008,11 @@ const vi: Strings = {
   stars: { title: 'Đánh giá ải', label: '{count} trên 3 sao', best: 'Cao nhất', rules: ['Thắng ải', 'Thắng không dùng Thiên Nghịch Châu', 'Và còn trên 50% máu'], hpRules: ['Thắng ải', 'Thắng còn trên {percent}% máu', 'Thắng còn trên {percent}% máu, không dùng Thiên Nghịch Châu'] },
   coop: {
     button: 'Chơi 2 người', title: 'Chơi 2 người',
-    note: 'Bản thử: hai người cùng đánh quái và boss bằng đòn chém, đỡ và lướt. Chưa có chiêu, thẻ và phần thưởng.',
+    note: 'Bản thử: hai người cùng đánh quái và boss, cùng lên cấp và mỗi người tự chọn thẻ. Chưa có chiêu Q, E, R và phần thưởng.',
     hostTitle: 'Tạo phòng', hostHint: 'Bạn làm chủ phòng ở ải {stage} và gửi mã cho bạn chơi.', locked: 'Bạn chưa mở ải {stage} nên chưa làm chủ phòng ở đây được.', create: 'Tạo phòng',
     joinTitle: 'Vào phòng của bạn chơi', code: 'Mã phòng', join: 'Vào phòng', copy: 'Chép mã', copied: 'Đã chép',
     waitingGuest: 'Đang chờ bạn chơi nhập mã…', connecting: 'Đang nối hai máy…', joined: 'Bạn chơi đã vào phòng.', waitingHost: 'Đã nối. Chờ chủ phòng bắt đầu…', start: 'Bắt đầu',
-    playing: 'Chơi 2 người · bản thử', left: 'Bạn chơi đã rời trận.', waiting: 'Đang chờ máy bạn chơi…',
+    playing: 'Chơi 2 người · bản thử', left: 'Bạn chơi đã rời trận.', waiting: 'Đang chờ máy bạn chơi…', choosing: 'Đang chọn thẻ',
     errors: {
       code: 'Không thấy phòng nào có mã này. Kiểm tra lại mã và chắc là chủ phòng vẫn đang chờ.',
       full: 'Phòng đã đủ hai người.',
@@ -2000,11 +2000,11 @@ const en: Strings = {
   stars: { title: 'Stage rating', label: '{count} of 3 stars', best: 'Best', rules: ['Win the stage', 'Win without the Heaven-Defying Pearl', 'And keep over 50% HP'], hpRules: ['Win the stage', 'Win with over {percent}% HP', 'Win with over {percent}% HP without the Heaven-Defying Pearl'] },
   coop: {
     button: '2 players', title: '2 players',
-    note: 'Test build: both players fight monsters and the boss with attack, block and dash. No skills, cards or rewards yet.',
+    note: 'Test build: both players fight monsters and the boss, level up together and pick their own cards. No Q, E, R arts or rewards yet.',
     hostTitle: 'Create a room', hostHint: 'You host {stage} and send the code to your friend.', locked: 'You have not unlocked {stage}, so you cannot host it.', create: 'Create room',
     joinTitle: 'Join a friend', code: 'Room code', join: 'Join', copy: 'Copy code', copied: 'Copied',
     waitingGuest: 'Waiting for your friend to enter the code…', connecting: 'Connecting…', joined: 'Your friend joined.', waitingHost: 'Connected. Waiting for the host to start…', start: 'Start',
-    playing: '2 players · test build', left: 'Your partner left the run.', waiting: 'Waiting for your partner…',
+    playing: '2 players · test build', left: 'Your partner left the run.', waiting: 'Waiting for your partner…', choosing: 'Choosing cards',
     errors: {
       code: 'No room with this code. Check the code and make sure the host is still waiting.',
       full: 'This room already has two players.',

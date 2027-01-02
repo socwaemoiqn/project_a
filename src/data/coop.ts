@@ -9,6 +9,8 @@ export const COOP = {
   codeAlphabet: 'ABCDEFGHJKMNPQRSTUVWXYZ23456789',
   codeLength: 5,
   /** Giây của một nhịp tính trận. Hai máy phải giống hệt nhau. */
+  /** Giây để chọn thẻ lúc lên cấp; hết giờ thì lấy thẻ đầu. */
+  chooseSeconds: 15,
   step: 1 / 60,
   /** Nút bấm bây giờ có hiệu lực sau chừng này nhịp, để kịp tới máy kia. Tăng thì đỡ khựng, giảm thì nhạy tay. */
   inputDelay: 6,

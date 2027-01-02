@@ -4,6 +4,8 @@
  * số liệu ở src/data/upgrades.ts.
  * `reset` xoá cả hình, vì ở thôn `update` không chạy để vẽ lại.
  */
+import type { Party } from '../core/Party';
+import { gameRandom } from '../core/gameRandom';
 import * as THREE from 'three';
 import { XP_ORB } from '../../data/upgrades';
 import type { StatId } from '../../data/stats';
@@ -18,6 +20,7 @@ import { xpOf } from './DifficultySystem';
 import type { FrameContext, GameSystem } from './GameSystem';
 
 export interface PickupContext {
+  party: Party;
   player: CharacterController;
   arena: ArenaBuilder;
   stats: Readonly<Record<StatId, number>>;
@@ -76,7 +79,7 @@ export class PickupSystem implements GameSystem {
     }
     // Hết chỗ: dồn vào một viên bất kỳ, để không mất XP.
     const { active } = this.orbs;
-    active[Math.floor(Math.random() * active.length)].absorb(xp);
+    active[Math.floor(gameRandom() * active.length)].absorb(xp);
   }
 
   /** Hút hết các viên đang có trên sân về người chơi. */
@@ -91,8 +94,7 @@ export class PickupSystem implements GameSystem {
   }
 
   update(dt: number, { billboard }: FrameContext): void {
-    const { player, arena, stats, events } = this.context;
-    const magnetRadius = XP_ORB.magnetRadius * stats.magnet;
+    const { party, arena, events } = this.context;
     const { active } = this.orbs;
     this.flashLevel = Math.max(0, this.flashLevel - dt / FLASH.seconds);
     // Duyệt ngược vì release đưa phần tử cuối vào chỗ trống.
@@ -100,7 +102,9 @@ export class PickupSystem implements GameSystem {
       const orb = active[i];
       // Viên nằm ngoài rào trận pháp thì không đi tới được, nên tự bay về.
       if (arena.isConfined && !arena.isInside(orb.position, 0)) orb.attract();
-      if (!orb.update(dt, player.position, magnetRadius)) continue;
+      // Bay về người gần nhất, tầm hút theo chỉ số của người đó (`stats` đọc theo `party.focus`).
+      const player = party.focus = party.nearest(orb.position.x, orb.position.z);
+      if (!orb.update(dt, player.position, XP_ORB.magnetRadius * this.context.stats.magnet)) continue;
       this.orbs.release(orb);
       this.flashLevel = Math.min(1, this.flashLevel + FLASH.perOrb);
       this.flashColor = orb.color;

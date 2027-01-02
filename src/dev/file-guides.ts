@@ -701,6 +701,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     summary: 'Trận chơi chung: giữ đường nối, đặt bạn chơi vào sân, gửi vị trí theo nhịp và báo tình trạng cho UI.',
     tweaks: ['Hệ thống nào chạy trong trận chung: SandboxEngine.stepCoop.'],
   },
+  'src/engine/sandbox/CoopCards.ts': {
+    summary: 'Lên cấp, chọn thẻ và kỹ năng thường của trận chơi chung, mỗi người một bộ.',
+    tweaks: ['Số giây chọn thẻ ở COOP.chooseSeconds.'],
+    related: ['src/engine/sandbox/CoopFlow.ts', 'src/engine/systems/UpgradeSystem.ts'],
+  },
   'src/engine/sandbox/CoopMatch.ts': {
     summary: 'Đồng bộ trận chơi chung theo nhịp cố định: hai máy cùng tính, chỉ gửi nút bấm, đối chiếu mã băm để phát hiện lệch.',
     tweaks: ['Độ trễ nút, nhịp đối chiếu: COOP trong src/data/coop.ts.'],
