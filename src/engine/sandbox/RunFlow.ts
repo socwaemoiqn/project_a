@@ -1,5 +1,5 @@
 /**
- * @file Luồng của một ván: menu, thôn, chơi, tạm dừng, chọn thẻ lên cấp, mở rương, chọn thẻ Cơ Duyên, thắng, thua, kỷ lục, Linh Thạch, mốc mở kỹ năng, thử thách (đếm lần lướt và trúng đòn, trao thưởng qua `Challenges`), linh dược rơi từ boss, Thiên Nghịch Châu, chơi lại, và chặn vào ải khi bộ chưa đủ kỹ năng (`checkEntry`). Ván nào tự có sự kiện giữa trận (`hasEncounters`) cũng quyết ở đây. Bỏ ván giữa chừng để về thôn thì vẫn nhận Linh Thạch như khi thua.
+ * @file Luồng của một ván: menu, thôn, chơi, tạm dừng, chọn thẻ lên cấp, mở rương, chọn thẻ Cơ Duyên, thắng, thua, kỷ lục, Linh Thạch, mốc mở kỹ năng, thử thách (đếm lần lướt và trúng đòn, trao thưởng qua `Challenges`), linh dược rơi từ boss, Thiên Nghịch Châu, chơi lại, và chặn vào ải khi bộ chưa đủ kỹ năng (`checkEntry`). Trận chơi chung (`startCoop`) không ghi gì vào ô lưu. Ván nào tự có sự kiện giữa trận (`hasEncounters`) cũng quyết ở đây. Bỏ ván giữa chừng để về thôn thì vẫn nhận Linh Thạch như khi thua.
  * Cũng giữ việc ghép linh dược, mua Trúc Cơ Đan ở thôn, bộ kỹ năng mang theo (ải Luyện tập và Phòng thử có bộ riêng) và việc tu luyện ở thôn. Ván Tâm ma (`startDuel`) không có thẻ, XP, Cơ Duyên, kỹ năng thường và không ghi kỷ lục. Trận đi từ cảnh độ kiếp mà thắng thì lưu phẩm cao nhất.
  * Lần ngã đầu của ván, nếu đã mở Thiên Nghịch Châu, game dừng chờ người chơi chọn; dùng châu thì Linh Thạch và tỉ lệ rơi đồ giảm, không tính kỷ lục nhưng vẫn mở ải và kỹ năng.
  * Dị tượng của trận (anomalies.ts) cũng bốc ở đây lúc vào trận (`rollAnomaly`, bấm Chơi lại thì giữ nguyên): có ở mọi ải và mọi bậc, kể cả ải chưa thắng, không có ở Luyện tập, Phòng thử và Tâm ma; nó nhân Linh Thạch.
@@ -135,6 +135,7 @@ const DEFAULT_PRACTICE: SkillKit = { loadout: DEFAULT_LOADOUT, skills: SKILL_IDS
 
 export class RunFlow {
   private currentPhase: FlowPhase = 'MENU';
+  private cooperating = false;
   private currentStage: StageId;
   private isInStory = false;
   /** Bậc độ khó của ván đang chơi, hoặc của ván sắp vào. */
@@ -577,8 +578,13 @@ export class RunFlow {
   private get isCounted(): boolean {
     return !this.isAssisted && !this.isPractice && !this.isTesting && !this.dueling;
   }
+  /** Ván không ghi gì vào ô lưu: Phòng thử, hoặc trận chơi chung. */
   get isTesting(): boolean {
-    return this.testLoadout !== null;
+    return this.testLoadout !== null || this.cooperating;
+  }
+  /** Trận chơi chung 2 người. */
+  get isCoop(): boolean {
+    return this.cooperating;
   }
   get hasWanted(): boolean {
     return WANTED.stages.includes(this.currentStage) && !this.isPractice && !this.dueling;
@@ -590,7 +596,7 @@ export class RunFlow {
   }
   /** Ván này có thanh sát ý: đã hạ ải mở Cực Cảnh, hoặc đang ở Phòng thử. Luyện tập và Tâm ma không có. */
   get hasExtreme(): boolean {
-    return !this.isPractice && !this.dueling && (this.isTesting || this.milestones.includes(EXTREME.unlock));
+    return !this.isPractice && !this.dueling && !this.cooperating && (this.isTesting || this.milestones.includes(EXTREME.unlock));
   }
   /** Linh Thạch thưởng thêm trong ván, như rương phong ấn. Cùng số phận với tiền nhặt từ quái. */
   addStones(amount: number): void {
@@ -694,6 +700,7 @@ export class RunFlow {
   start(stage: StageId = this.currentStage, isReplay = false): void {
     const { saves, player, difficulty } = this.context;
     const preset = player.preset.id;
+    this.cooperating = false;
     this.setDueling(false);
     this.currentStage = stage;
     // Phải là PLAYING trước, vì ở menu và ở thôn thì bộ của ải Luyện tập không được dùng.
@@ -713,8 +720,27 @@ export class RunFlow {
     this.setPhase('PLAYING');
   }
 
+  /**
+   * Mở trận chơi chung ở ải này, bậc Thường, không dị tượng. Bước 1 chưa có quái nên không ghi gì vào ô lưu,
+   * kể cả ải người chơi chưa mở (khách đi theo chủ phòng).
+   */
+  startCoop(stage: StageId): void {
+    this.cooperating = true;
+    this.isInStory = false;
+    this.setDueling(false);
+    this.currentStage = stage;
+    this.currentPhase = 'PLAYING';
+    this.refreshLoadout();
+    this.setTier('normal');
+    this.applyAnomaly(null);
+    this.context.difficulty.load(STAGES[stage]);
+    this.reset(this.context.player.preset.id);
+    this.setPhase('PLAYING');
+  }
+
   /** Vào trận Tâm ma với skin và hai chiêu đang mang, hai ô mở sẵn. Màn đang chọn và ô lưu giữ nguyên. */
   startDuel(): void {
+    this.cooperating = false;
     this.setTier('normal');
     this.applyAnomaly(null);
     this.setDueling(true);
@@ -750,6 +776,7 @@ export class RunFlow {
   enterVillage(isFirstVisit = false, hub: HubId = 'village'): void {
     this.currentHub = hub;
     if (this.isRunning) this.closeRun(false);
+    this.cooperating = false;
     this.setTier('normal');
     this.applyAnomaly(null);
     this.setDueling(false);
@@ -762,6 +789,7 @@ export class RunFlow {
   }
 
   openMenu(): void {
+    this.cooperating = false;
     this.setTier('normal');
     this.applyAnomaly(null);
     this.setDueling(false);
@@ -886,7 +914,7 @@ export class RunFlow {
     this.knownRecipes = save?.recipes ?? [];
     // Ô giữ nguyên số phím; loại đã hết đan thì ô đó trống trong trận này.
     const carried = (save?.carried ?? noCarried()).map((id) => (id && save!.elixirs[id] > 0 ? id : null));
-    elixirs.load(this.dueling ? [] : this.isTesting && carried.every((id) => !id) ? PILL_IDS.slice(0, ALCHEMY.carry) : carried);
+    elixirs.load(this.dueling ? [] : this.isTesting && !this.cooperating && carried.every((id) => !id) ? PILL_IDS.slice(0, ALCHEMY.carry) : carried);
   }
 
   /** Uống viên đan ở ô `slot`. Luyện tập và Phòng thử không trừ viên. */

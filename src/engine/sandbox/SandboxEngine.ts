@@ -67,6 +67,7 @@ import { ChestSystem } from '../systems/ChestSystem';
 import { BodySystem } from '../systems/BodySystem';
 import { NO_BODY_PERKS, openBodyDeal, resetBodyDeal } from '../systems/BodyTree';
 import { CloneArts } from '../systems/CloneArts';
+import { CoopFlow } from './CoopFlow';
 import { CombatSystem, type CombatTarget } from '../systems/CombatSystem';
 import { DifficultySystem } from '../systems/DifficultySystem';
 import { EncounterSystem } from '../systems/EncounterSystem';
@@ -237,6 +238,7 @@ export class SandboxEngine {
   private readonly extreme: ExtremeSystem;
   private readonly elixirs: ElixirSystem;
   private readonly loading: LoadingFlow;
+  private readonly coop: CoopFlow;
   private readonly intro: BossIntro;
   private readonly village = new VillageScene();
   private readonly rite: TribulationRite;
@@ -354,6 +356,7 @@ export class SandboxEngine {
         this.cloneArts.castSpell(id, aimX, aimZ);
       },
       onDash: () => {
+        this.coop.noteDash();
         this.actions.dash();
         // Trong thôn các hệ thống của ván không chạy, phân thân sẽ đứng kẹt lại.
         if (this.run.phase !== 'VILLAGE') this.bodySystem.dash();
@@ -365,7 +368,10 @@ export class SandboxEngine {
         else if (previous === 'CAST_SKILL') this.audio.stopChannel();
         bus.emit('state:change', { state, subState, previous });
       },
-      onComboChange: (count) => bus.emit('combo:change', { count }),
+      onComboChange: (count) => {
+        if (count > 0) this.coop.noteAttack();
+        bus.emit('combo:change', { count });
+      },
       onHpChange: (hp, maxHp) => bus.emit('hp:change', { hp, maxHp }),
       onHit: (result, hit, damage) => {
         this.actions.hit(result, hit, damage);
@@ -390,7 +396,7 @@ export class SandboxEngine {
         if (ratio > 0) this.actions.reviveByPact();
         return ratio;
       },
-    }, this.stats, (id) => this.upgrades.isUnlocked(id));
+    }, this.stats, (id) => !this.run.isCoop && this.upgrades.isUnlocked(id));
     this.dummy = new TrainingDummy(
       {
         assets: this.assets,
@@ -794,6 +800,18 @@ export class SandboxEngine {
       canApply: () => this.run.phase === 'MENU' && !this.loading.isWaiting && !this.story.isFilmPlaying,
       onApplied: () => this.run.reopenSlot(),
     });
+    this.coop = new CoopFlow({
+      bus,
+      input: this.input,
+      player: this.player,
+      scene: this.scene,
+      assets: this.assets,
+      world: this.arena,
+      modifiers: this.stats,
+      accessToken: () => this.cloud.accessToken(),
+      travel: (stage) => this.loading.requestStart(stage),
+      dress: () => this.graphics.keepColors(this.scene, this.arena.group, this.environment.group),
+    });
     this.loading = new LoadingFlow({
       bus, arena,
       shared: new LoadTracker([...characterSheetTasks(this.assets), ...enemySpriteTasks(this.assets), this.village.load]),
@@ -805,9 +823,12 @@ export class SandboxEngine {
           this.story.enter(id);
           this.dressVillage(); // Sân có thể đã tải sẵn từ trước khi đổi ô lưu.
         } else if (id === 'tam_ma') this.run.startDuel();
-        else this.run.start(id);
-        // Người chơi đã sang cửa sổ khác trong lúc chờ tải.
-        if (!document.hasFocus()) this.run.setPaused(true);
+        else if (this.coop.isPending(id)) {
+          this.run.startCoop(id);
+          this.coop.begin();
+        } else this.run.start(id);
+        // Người chơi đã sang cửa sổ khác trong lúc chờ tải. Trận chung không dừng, để bạn chơi không phải nhìn mình đứng im.
+        if (!document.hasFocus() && !this.run.isCoop) this.run.setPaused(true);
       },
     });
     this.frameContext = this.createFrameContext();
@@ -831,12 +852,14 @@ export class SandboxEngine {
       bus.on('cmd:start', ({ stage: id, tier }) => {
         // Màn còn khoá thì bỏ qua.
         if (!this.run.isOpen(id)) return;
+        this.coop.leave();
         this.testRoom?.leave();
         this.run.setTier(tier ?? 'normal');
         this.story.startStage(id);
       }),
       bus.on('cmd:village', ({ hub }) => {
         if (hub === 'market' && !this.run.canVisitMarket) return;
+        this.coop.leave();
         this.testRoom?.leave();
         this.setDummy({ isActive: false });
         this.loading.requestStart(hub ?? 'village');
@@ -893,7 +916,7 @@ export class SandboxEngine {
         if (!this.run.isFrozen) this.intro.skip();
       }),
       bus.on('cmd:restart', () => {
-        if (this.run.phase !== 'VILLAGE') this.run.restart();
+        if (this.run.phase !== 'VILLAGE' && !this.run.isCoop) this.run.restart();
       }),
       bus.on('cmd:menu', () => this.openMenu()),
       bus.on('cmd:boss', () => {
@@ -1036,6 +1059,7 @@ export class SandboxEngine {
       SandboxEngine.activeLoops--;
     }
     this.subscriptions.forEach((unsubscribe) => unsubscribe());
+    this.coop.dispose();
     this.cloud.dispose();
     this.realmPlate.dispose();
     this.bodyPlate.dispose();
@@ -1094,6 +1118,7 @@ export class SandboxEngine {
       else this.simulate(dt);
       this.run.advanceEnding(cameraDt);
     }
+    this.coop.send(realDt, isFrozen);
     // Dừng game thì tiếng mưa cũng im.
     this.audio.setRain(isFrozen ? 0 : Math.max(this.rain.level, this.foeRain.level));
     this.updateCamera(cameraDt);
@@ -1181,6 +1206,7 @@ export class SandboxEngine {
   }
 
   private openMenu(): void {
+    this.coop.leave();
     this.testRoom?.leave();
     this.setDummy({ isActive: false });
     this.run.openMenu();
@@ -1278,7 +1304,9 @@ export class SandboxEngine {
     this.player.update(dt, camera);
     if (this.removeDummy) this.separatePlayer();
     this.testRoom?.update();
-    for (const system of this.systems) system.update(dt, this.frameContext);
+    // Bước 1 của chơi chung chỉ có hai người đi lại: không hệ thống nào của ván chạy, nên chưa có quái.
+    if (this.run.isCoop) this.coop.update(dt, camera);
+    else for (const system of this.systems) system.update(dt, this.frameContext);
     this.enemyRenderer.update(dt, this.enemies.active, this.frameContext.billboard);
     this.arena.update(dt, this.player.position);
     this.followPlayer(dt);

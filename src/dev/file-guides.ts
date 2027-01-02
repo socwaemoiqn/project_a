@@ -672,6 +672,51 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Câu dẫn của map: stageTexts trong locale.ts. Mẹo: tips.', 'Hình dáng: .loading-screen, .loading-bar trong global.css.'],
     related: ['src/engine/sandbox/LoadingFlow.ts', 'src/data/locale.ts', 'src/styles/global.css'],
   },
+  'src/data/coop.ts': {
+    summary: 'Số liệu của chơi chung 2 người: mã phòng, nhịp gửi vị trí, hạn chờ nối máy, máy chủ STUN dự phòng.',
+    tweaks: ['Gửi thưa hay dày: sendInterval. Bạn chơi bám vị trí gắt hay mượt: followRate.'],
+    related: ['src/engine/sandbox/CoopFlow.ts', 'src/engine/net/CoopLink.ts'],
+  },
+  'src/engine/net/protocol.ts': {
+    summary: 'Các gói tin giữa hai máy chơi chung.',
+    tweaks: ['Thêm loại tin: thêm vào PeerMessage rồi xử lý ở receive của CoopFlow.'],
+    related: ['src/engine/net/CoopLink.ts'],
+  },
+  'src/engine/net/signaling.ts': {
+    summary: 'Kênh để hai máy tìm thấy nhau: Supabase Realtime, hoặc qua dev server khi chạy trên máy chưa khai Supabase.',
+    tweaks: ['Đổi dịch vụ tìm phòng: viết một hàm trả về SignalChannel.'],
+    related: ['src/engine/net/CoopLink.ts'],
+  },
+  'src/engine/net/iceServers.ts': {
+    summary: 'Lấy máy chủ STUN/TURN từ hàm /api/turn trên Vercel, không được thì chỉ dùng STUN.',
+    tweaks: ['Khoá của Open Relay khai ở biến môi trường của Vercel, xem .env.example.'],
+    related: ['src/engine/net/CoopLink.ts'],
+  },
+  'src/engine/net/CoopLink.ts': {
+    summary: 'Đường nối WebRTC giữa hai máy: tạo phòng, vào phòng, bắt tay, hai kênh dữ liệu và báo lỗi.',
+    tweaks: ['Hạn chờ: knockTimeout và connectTimeout trong COOP.'],
+    related: ['src/engine/sandbox/CoopFlow.ts', 'src/engine/net/signaling.ts'],
+  },
+  'src/engine/sandbox/CoopFlow.ts': {
+    summary: 'Trận chơi chung: giữ đường nối, đặt bạn chơi vào sân, gửi vị trí theo nhịp và báo tình trạng cho UI.',
+    tweaks: ['Bước 1 chưa có quái: SandboxEngine.simulate bỏ qua các hệ thống của ván khi run.isCoop.'],
+    related: ['src/engine/sandbox/CoopPartner.ts', 'src/engine/sandbox/RunFlow.ts', 'src/components/CoopDialog.tsx'],
+  },
+  'src/engine/sandbox/CoopPartner.ts': {
+    summary: 'Bạn chơi ở máy kia: một CharacterController nhận nút bấm và vị trí qua mạng.',
+    tweaks: ['Kéo về vị trí thật nhanh hay chậm: followRate và snapDistance trong COOP.'],
+    related: ['src/engine/sandbox/CoopFlow.ts', 'src/engine/character/CharacterController.ts'],
+  },
+  'src/components/CoopDialog.tsx': {
+    summary: 'Hộp thoại tạo phòng và vào phòng chơi 2 người, mở từ bảng Chọn Ải.',
+    tweaks: ['Câu chữ ở coop trong locale.ts.'],
+    related: ['src/components/StageDialog.tsx', 'src/engine/sandbox/CoopFlow.ts'],
+  },
+  'src/components/CoopHUD.tsx': {
+    summary: 'Nhãn trong trận chơi chung và nút về thôn khi bạn chơi đã rời.',
+    tweaks: ['Vị trí nhãn: .coop-badge trong global.css.'],
+    related: ['src/engine/sandbox/CoopFlow.ts'],
+  },
   'src/components/MenuBackdrop.tsx': {
     summary: 'Hình nền luân phiên sau menu, hình mới hiện dần đè lên hình cũ.',
     tweaks: ['Chuyển cảnh nhanh chậm: menu-fade trong global.css. Độ phóng chậm của hình: menu-drift.'],

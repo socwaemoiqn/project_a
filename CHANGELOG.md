@@ -4,6 +4,14 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.242.1 - 2027-01-02 20:36 - Chơi 2 người: thử được bằng hai trình duyệt trên máy
+
+- [Công cụ dev] Khi chạy dev server, hai trình duyệt khác nhau (kể cả cửa sổ ẩn danh) tìm được phòng của nhau.
+
+## 0.242.0 - 2027-01-02 20:22 - Chơi 2 người: phòng và thấy nhau di chuyển
+
+- [Tính năng] Bản thử đầu của chơi 2 người ở các ải trong chương: bấm Chơi 2 người trong bảng Chọn Ải, tạo phòng và gửi mã cho bạn, hai người vào cùng sân và thấy nhau chạy, lướt, chém. Chưa có quái, chưa dùng được chiêu, không có thưởng.
+
 ## 0.241.0 - 2027-01-02 19:55 - Cẩm Nang theo kịp game
 
 - [Tính năng] Cẩm Nang, mục Ải và yêu ma: chọn được bậc Thường, Khó, Hiểm; mỗi ải có lực chiến đề xuất, kháng và né, giờ tinh anh ra, đồ rơi; mỗi quái, tinh anh, boss có máu, sát thương và hệ nào đánh đau hơn hay yếu đi, lấy thẳng từ số trong game.

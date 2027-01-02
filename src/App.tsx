@@ -12,6 +12,7 @@ import { BossHUD } from './components/BossHUD';
 import { BossIntro } from './components/BossIntro';
 import { ChestModal } from './components/ChestModal';
 import { CombatOverlay } from './components/CombatOverlay';
+import { CoopHUD } from './components/CoopHUD';
 import { DebugPanel } from './components/DebugPanel';
 import { DuelHUD } from './components/DuelHUD';
 import { EncounterBanner } from './components/EncounterBanner';
@@ -103,6 +104,7 @@ export function App() {
             </>
           )}
           <BossHUD bus={bus} strings={strings} />
+          <CoopHUD bus={bus} strings={strings} />
           {!flow.isDuel && <BattleLines bus={bus} strings={strings} lang={lang} stage={flow.stage} />}
           <GameHUD bus={bus} strings={strings} lang={lang} />
           <VirtualJoystick input={input} label={strings.joystick} />
