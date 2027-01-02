@@ -56,7 +56,7 @@ export function MenuScreens(props: MenuScreensProps) {
   if (flow.phase === 'MENU') return <StartScreen {...props} />;
   if (!flow.summary) return null;
   if (flow.isDuel) return <DuelResult bus={bus} strings={strings} isVictory={flow.phase === 'VICTORY'} isStory={flow.isStory} best={flow.summary.tamMaBest} challenges={flow.summary.challenges} />;
-  return <SummaryScreen bus={bus} strings={strings} lang={lang} stage={flow.stage} isStory={flow.isStory} isVictory={flow.phase === 'VICTORY'} summary={flow.summary} onFilm={onFilm} />;
+  return <SummaryScreen bus={bus} strings={strings} lang={lang} stage={flow.stage} isStory={flow.isStory} isCoop={flow.isCoop} isVictory={flow.phase === 'VICTORY'} summary={flow.summary} onFilm={onFilm} />;
 }
 
 /** Menu nằm bên trái, trên hình nền luân phiên. */
@@ -159,12 +159,14 @@ interface SummaryScreenProps {
   stage: StageId;
   /** Ván đi từ thôn. */
   isStory: boolean;
+  /** Trận chơi chung không đấu lại và không nhảy ải từ bảng này: phải vào phòng mới. */
+  isCoop: boolean;
   isVictory: boolean;
   summary: RunSummary;
   onFilm: MenuScreensProps['onFilm'];
 }
 
-function SummaryScreen({ bus, strings, lang, stage, isStory, isVictory, summary, onFilm }: SummaryScreenProps) {
+function SummaryScreen({ bus, strings, lang, stage, isStory, isCoop, isVictory, summary, onFilm }: SummaryScreenProps) {
   const dialog = useRef<HTMLDivElement>(null);
   const openedAt = useRef(0);
   const [open, setOpen] = useState<readonly StageId[]>([]);
@@ -173,7 +175,7 @@ function SummaryScreen({ bus, strings, lang, stage, isStory, isVictory, summary,
   useEffect(() => bus.on('loadout:change', ({ stages }) => setOpen(stages), { replay: true }), [bus]);
   const [preset, setPreset] = useState<PresetId>('phamNhan');
   useEffect(() => bus.on('preset:change', (event) => setPreset(event.preset), { replay: true }), [bus]);
-  const next = isVictory && !isStory ? nextStage(stage, [...open, ...summary.openedStages]) : null; // Ải vừa mở chưa có trong `loadout:change`.
+  const next = isVictory && !isStory && !isCoop ? nextStage(stage, [...open, ...summary.openedStages]) : null; // Ải vừa mở chưa có trong `loadout:change`.
 
   useEffect(() => {
     openedAt.current = performance.now();
@@ -229,8 +231,8 @@ function SummaryScreen({ bus, strings, lang, stage, isStory, isVictory, summary,
         {/* Nút chính luôn nằm cuối hàng. */}
         <div className="summary-actions">
           <button type="button" onClick={afterDelay(() => bus.emit('cmd:menu', {}))}>{strings.toMenu}</button>
-          {!isStory && <button type="button" onClick={goToVillage}>{strings.toVillage}</button>}
-          <button type="button" className={next || isStory ? undefined : 'primary'} onClick={afterDelay(() => bus.emit('cmd:restart', {}))}>{strings.playAgain}</button>
+          {!isStory && <button type="button" className={isCoop ? 'primary' : undefined} onClick={goToVillage}>{strings.toVillage}</button>}
+          {!isCoop && <button type="button" className={next || isStory ? undefined : 'primary'} onClick={afterDelay(() => bus.emit('cmd:restart', {}))}>{strings.playAgain}</button>}
           {isStory && <button type="button" className="primary" onClick={goToVillage}>{strings.toVillage}</button>}
           {next && (
             <button type="button" className="primary" title={strings.stages[next]} onClick={afterDelay(() => bus.emit('cmd:start', { stage: next }))}>{strings.nextStage}</button>

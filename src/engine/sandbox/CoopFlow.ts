@@ -29,6 +29,8 @@ export interface CoopFlowContext {
   partner(preset: PresetId): CoopPartner;
   /** Kỹ năng mang vào trận của người chơi ở máy này. */
   bag(): CoopBag;
+  /** Trận đã phân thắng bại. */
+  isFinished(): boolean;
   cards: CoopCards;
   accessToken(): Promise<string | null>;
   /** Tải sân rồi gọi lại `begin`. */
@@ -40,7 +42,7 @@ export interface CoopFlowContext {
   hash(party: readonly CharacterController[], randomState: number): number;
 }
 
-const IDLE: CoopState = { status: 'idle', role: null, code: '', stage: null, error: null, isWaiting: false, chooseSeconds: 0 };
+const IDLE: CoopState = { status: 'idle', role: null, code: '', stage: null, error: null, isWaiting: false, chooseSeconds: 0, partnerHp: null, down: 'none' };
 
 export class CoopFlow {
   private link: CoopLink | null = null;
@@ -109,12 +111,21 @@ export class CoopFlow {
     this.context.cards.begin(members, match.side, match.side === 0 ? [mine, this.partnerBag] : [this.partnerBag, mine]);
     partner.player.refreshModifiers();
     dress();
-    this.set({ status: 'playing' });
+    this.set({ status: 'playing', error: null, down: 'none', partnerHp: 1 });
   }
 
   /** Lựa chọn thẻ của hai người ở nhịp đang tính. */
   get picks(): readonly (CardPick | null)[] {
-    return this.match ? this.match.intents.map(({ pick }) => pick) : [];
+    const { match, members } = this;
+    if (!match) return [];
+    // Còn một mình thì chỉ có một chỗ ngồi, là của máy này.
+    if (members?.length === 1) return [match.intents[match.side].pick];
+    return match.intents.map(({ pick }) => pick);
+  }
+
+  /** Bạn chơi trên sân, `null` là không có hoặc đã rời. */
+  get ally(): CharacterController | null {
+    return this.members?.length === 2 && this.partner ? this.partner.player : null;
   }
 
   /** Người chơi vừa bấm một thẻ: gửi theo nhịp kế. */
@@ -128,12 +139,20 @@ export class CoopFlow {
   /** Chạy các nhịp tới hạn. Trận đã kết thúc hoặc mất bạn chơi thì đứng yên. */
   advance(realDt: number): void {
     const { match, members } = this;
-    if (!match || !members || this.pending || (members[0].isDead && members[1].isDead)) return;
+    if (!match || !members || this.pending || members.every((member) => member.isDead)) return;
     match.advance(realDt);
     // Hai người cùng gục thì nhịp cuối đã chạy, không còn gì để chờ.
     const isWaiting = match.waiting > COOP.waitNotice;
     const chooseSeconds = this.context.cards.secondsLeft;
-    if (this.match === match && (isWaiting !== this.current.isWaiting || chooseSeconds !== this.current.chooseSeconds)) this.set({ isWaiting, chooseSeconds });
+    const { player } = this.context;
+    const ally = this.ally;
+    // Làm tròn theo 5% để HUD không phải vẽ lại liên tục.
+    const partnerHp = ally ? Math.ceil((ally.currentHp / ally.maxHp) * 20) / 20 : null;
+    const down = player.isDead ? 'self' : ally?.isDead ? 'partner' : 'none';
+    const { current } = this;
+    if (this.match === match && (isWaiting !== current.isWaiting || chooseSeconds !== current.chooseSeconds || partnerHp !== current.partnerHp || down !== current.down)) {
+      this.set({ isWaiting, chooseSeconds, partnerHp, down });
+    }
   }
 
   /** Rời phòng. Bên kia được báo để khỏi đợi. */
@@ -214,12 +233,35 @@ export class CoopFlow {
 
   /** Đứt đường nối hoặc hai máy lệch nhau. Đang trong trận thì sân đứng yên và HUD mời về thôn. */
   private end(error: CoopError): void {
+    const isPlaying = this.current.status === 'playing' && this.members !== null;
+    // Đã phân thắng bại thì bên kia rời là chuyện thường, không báo gì.
+    if (isPlaying && this.context.isFinished()) {
+      this.link?.close();
+      this.link = null;
+      this.set({ status: 'idle', error: null, isWaiting: false });
+      return;
+    }
+    if (isPlaying && error === 'lost') {
+      this.abandon();
+      return;
+    }
     const wasPlaying = this.current.status === 'playing';
     this.link?.close();
     this.link = null;
     this.match = null;
     this.context.bus.emit('levelup:change', null);
     this.set({ status: wasPlaying ? 'ended' : 'idle', error, isWaiting: false, chooseSeconds: 0 });
+  }
+
+  /** Bạn chơi rời giữa trận: gỡ họ khỏi sân, người còn lại chơi tiếp. */
+  private abandon(): void {
+    this.link?.close();
+    this.link = null;
+    this.match?.abandon();
+    this.context.cards.abandon();
+    this.removePartner();
+    this.members = [this.context.player];
+    this.set({ error: 'lost', isWaiting: false, partnerHp: null, down: this.context.player.isDead ? 'self' : 'none' });
   }
 
   private drop(): void {

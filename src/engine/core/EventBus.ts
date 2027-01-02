@@ -231,6 +231,10 @@ export interface CoopState {
   isWaiting: boolean;
   /** Giây còn lại để chọn thẻ, 0 là không ai đang chọn. */
   chooseSeconds: number;
+  /** Phần máu của bạn chơi, 0..1; `null` là không có bạn chơi trên sân. */
+  partnerHp: number | null;
+  /** Ai đang gục: mình hay bạn chơi. */
+  down: 'none' | 'self' | 'partner';
 }
 
 export interface EngineEvents {
@@ -337,7 +341,7 @@ export interface EngineEvents {
   /** `summary` chỉ khác null ở `VICTORY` và `GAME_OVER`. `stage` là màn đang chơi, hoặc màn vừa chơi khi ở menu. `isStory` là đang chơi cốt truyện: ở thôn, hoặc trong ván đi từ thôn. */
   /** Câu trong trận của ải đang chơi, null là không có gì để nói. */
   'story:line': { id: BattleLineId } | null;
-  'flow:change': { phase: FlowPhase; stage: StageId; tier: StageTier; summary: RunSummary | null; isStory: boolean; isDuel: boolean };
+  'flow:change': { phase: FlowPhase; stage: StageId; tier: StageTier; summary: RunSummary | null; isStory: boolean; isDuel: boolean; isCoop: boolean };
   'pearl:change': { state: PearlState };
   /** Trả lời bảng Thiên Nghịch Châu lúc vừa ngã xuống. */
   'cmd:pearl': { isUsed: boolean };

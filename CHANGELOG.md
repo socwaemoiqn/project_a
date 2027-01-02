@@ -4,6 +4,13 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.247.0 - 2027-01-02 22:22 - Chơi 2 người: cứu bạn và phần thưởng
+
+- [Tính năng] Một người gục thì đồng đội đứng trong vòng 3 giây để cứu, đứng dậy với 30% máu. Cả hai cùng gục là thua.
+- [Tính năng] Mỗi người nhận Linh Thạch, trang bị và nguyên liệu của riêng mình; quái và boss thêm 60% máu.
+- [Tính năng] Bạn chơi mất kết nối thì người còn lại chơi tiếp một mình.
+- [Tính năng] Thấy máu đồng đội, mũi tên chỉ hướng đồng đội, và màn hình đi theo đồng đội khi mình đang gục.
+
 ## 0.246.0 - 2027-01-02 22:17 - Chơi 2 người: chiêu Q, E, R
 
 - [Tính năng] Trận chung dùng được chiêu Q của skin và hai chiêu mang theo ở E, R, mỗi người theo bộ của mình.

@@ -589,12 +589,14 @@ export class CombatSystem implements GameSystem {
 
   /** Tiếng gầm đẩy người chơi ra xa, để kịp thấy con quái đổi giai đoạn. */
   private onPhase(enemy: Enemy): void {
-    const { player, events } = this.context;
+    const { party, events } = this.context;
     const { currentPhase } = enemy;
-    const dx = player.position.x - enemy.position.x;
-    const dz = player.position.z - enemy.position.z;
-    if (currentPhase && Math.hypot(dx, dz) <= currentPhase.pushRadius) {
-      player.pushBack(dx || enemy.facing * 0.01, dz, currentPhase.push);
+    for (const player of party.members) {
+      const dx = player.position.x - enemy.position.x;
+      const dz = player.position.z - enemy.position.z;
+      if (currentPhase && Math.hypot(dx, dz) <= currentPhase.pushRadius) {
+        player.pushBack(dx || enemy.facing * 0.01, dz, currentPhase.push);
+      }
     }
     events.emit('enemy:phase', enemy);
   }

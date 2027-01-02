@@ -102,6 +102,18 @@ export class CoopCards {
     });
   }
 
+  /** Bạn chơi đã rời: bỏ phần của họ, người còn lại giữ nguyên cấp, thẻ và lượt chọn. */
+  abandon(): void {
+    const partner = this.seats[1 - this.side];
+    if (!partner) return;
+    partner.skills.reset();
+    partner.skills.object.visible = false;
+    for (const art of partner.arts) art.reset();
+    this.seats = [this.seats[this.side]];
+    this.side = 0;
+    if (!this.isChoosing) this.ticksLeft = 0;
+  }
+
   /** Dọn khi rời trận chung. */
   end(): void {
     if (this.seats.length > 0) this.context.bus.emit('levelup:change', null);

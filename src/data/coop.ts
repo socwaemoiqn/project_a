@@ -11,6 +11,12 @@ export const COOP = {
   /** Giây của một nhịp tính trận. Hai máy phải giống hệt nhau. */
   /** Giây để chọn thẻ lúc lên cấp; hết giờ thì lấy thẻ đầu. */
   chooseSeconds: 15,
+  /** Đứng trong bán kính này đủ số giây thì cứu được người gục; đứng dậy với phần máu `reviveHp` và bất tử `reviveGuard` giây. */
+  reviveRadius: 2,
+  reviveSeconds: 3,
+  reviveHp: 0.3,
+  reviveGuard: 2,
+  reviveColor: 0x6fe3c0,
   step: 1 / 60,
   /** Nút bấm bây giờ có hiệu lực sau chừng này nhịp, để kịp tới máy kia. Tăng thì đỡ khựng, giảm thì nhạy tay. */
   inputDelay: 6,

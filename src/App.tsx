@@ -61,7 +61,7 @@ export function App() {
   useEvolvedBridge(bus);
   const { scale } = useHudScale(hudScale);
   const [input, setInput] = useState<InputManager | null>(null);
-  const [flow, setFlow] = useState<EngineEvents['flow:change']>({ phase: 'MENU', stage: DEFAULT_STAGE, tier: 'normal', summary: null, isStory: false, isDuel: false });
+  const [flow, setFlow] = useState<EngineEvents['flow:change']>({ phase: 'MENU', stage: DEFAULT_STAGE, tier: 'normal', summary: null, isStory: false, isDuel: false, isCoop: false });
   /** Phim đang chiếu: lần đầu thì hết phim là vào thôn hoặc vào trận, xem lại thì về menu. */
   const [film, setFilm] = useState<{ id: FilmId; isReplay: boolean } | null>(null);
   const closeFilm = useCallback(() => setFilm(null), []);

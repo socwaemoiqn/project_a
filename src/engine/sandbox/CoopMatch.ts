@@ -32,6 +32,7 @@ export class CoopMatch {
   private backlog = 0;
   /** Số giây đã đứng chờ nút của máy kia. */
   waiting = 0;
+  private isAlone = false;
 
   constructor(
     /** 0 là chủ phòng, 1 là khách. */
@@ -41,6 +42,11 @@ export class CoopMatch {
   ) {
     this.random = createRandom(seed);
     for (let i = 0; i < COOP.inputDelay; i++) for (const frames of this.frames) frames.set(i, IDLE_FRAME);
+  }
+
+  /** Bạn chơi đã rời: từ đây chỉ còn nút của máy này, không chờ và không đối chiếu nữa. */
+  abandon(): void {
+    this.isAlone = true;
   }
 
   receive(message: PeerMessage): void {
@@ -53,6 +59,7 @@ export class CoopMatch {
     this.backlog = Math.min(this.backlog + realDt, COOP.maxBacklog);
     while (this.backlog >= COOP.step) {
       this.gather();
+      if (this.isAlone && !this.frames[1 - this.side].has(this.tick)) this.frames[1 - this.side].set(this.tick, IDLE_FRAME);
       const host = this.frames[0].get(this.tick);
       const guest = this.frames[1].get(this.tick);
       if (!host || !guest) {
@@ -86,7 +93,7 @@ export class CoopMatch {
       useRandom(null);
     }
     this.tick++;
-    if (this.tick % COOP.checkEvery !== 0) return;
+    if (this.isAlone || this.tick % COOP.checkEvery !== 0) return;
     const hash = this.context.hash(this.random.state);
     this.context.send({ type: 'check', tick: this.tick, hash });
     this.compare(0, this.tick, hash);

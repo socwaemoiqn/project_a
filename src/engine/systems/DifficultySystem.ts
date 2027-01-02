@@ -61,6 +61,8 @@ export class DifficultySystem {
 
   /** Điểm thẻ Cơ Duyên đang có, và hệ số số quái đã chốt cho đợt hiện tại. */
   private boonPoints = 0;
+  /** Nhân máu mọi quái theo số người chơi. */
+  private partyHp = 1;
   private quantity = 1;
   /** Phần sát thương của quái tăng thêm vì đợt muộn. */
   private lateDamage = 1;
@@ -161,7 +163,8 @@ export class DifficultySystem {
   }
 
   /** Chuyển sang màn khác và bắt đầu lại từ đầu. */
-  load(stage: StageDefinition): void {
+  load(stage: StageDefinition, partyHp = 1): void {
+    this.partyHp = partyHp;
     // Không con nào ra được lúc mở màn thì đợt đầu trống và người chơi không có XP.
     if (!stage.enemies.some((id) => shareAt(id, 0) > 0)) throw new Error('Stage has no enemy that spawns from the start');
     this.stage = stage;
@@ -205,6 +208,7 @@ export class DifficultySystem {
     const toughness = 1 + BOON_PRESSURE.hp * this.boonPoints;
     this.scales.minion.hp *= toughness;
     this.scales.elite.hp *= toughness;
+    for (const rank of RANKS) this.scales[rank].hp *= this.partyHp;
     if (!isLate) return;
     for (const rank of ['minion', 'elite'] as const) {
       this.scales[rank].speed *= late.speed;

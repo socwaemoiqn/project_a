@@ -35,6 +35,8 @@ import { SwitchIntent } from '../core/TickIntent';
 import { Party } from '../core/Party';
 import { CoopCards, REROLL_PICK, SKIP_PICK } from './CoopCards';
 import { createCoopPartner, type CoopPartner } from './CoopPartner';
+import { CoopRevive } from './CoopRevive';
+import { GoalArrow } from './GoalArrow';
 import { SKIP_HEAL } from '../../data/upgrades';
 import { LoadTracker } from '../core/LoadTracker';
 import { ObjectPool } from '../core/ObjectPool';
@@ -172,6 +174,8 @@ export class SandboxEngine {
   private readonly partnerStats = new StatSheet();
   private readonly partnerUpgrades: UpgradeSystem;
   private readonly coopCards: CoopCards;
+  private readonly coopRevive: CoopRevive;
+  private readonly partnerArrow = new GoalArrow();
   /** Bạn chơi, tạo ở trận chung đầu tiên rồi dùng lại. */
   private partner: CoopPartner | null = null;
   private coopFrame!: FrameContext;
@@ -769,6 +773,8 @@ export class SandboxEngine {
         this.hitStop = 0;
         this.intro.reset();
         this.numbers.clear();
+        this.coopRevive.reset();
+        this.partnerArrow.mesh.visible = false;
         for (const system of this.systems) system.reset();
       },
       hasDebugAdvantage: () => player.isImmortal || this.timeScale !== TIME_SCALE.default || !this.spawner.isEnabled
@@ -837,6 +843,8 @@ export class SandboxEngine {
       sky: this.sky, environment: this.environment, conduct: (x, z, radius) => this.hazards.conduct(x, z, radius),
       modifiers: this.partnerStats.values, stats: this.partnerStats, upgrades: this.partnerUpgrades,
     }, preset);
+    this.coopRevive = new CoopRevive(this.vfx);
+    this.scene.add(this.partnerArrow.mesh);
     this.coopCards = new CoopCards({
       bus, upgrades: this.upgrades, partnerUpgrades: this.partnerUpgrades, partnerStats: this.partnerStats, skills: this.skills, skipHeal: SKIP_HEAL,
       arts: [this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.spells],
@@ -853,6 +861,7 @@ export class SandboxEngine {
       player: this.player,
       scene: this.scene,
       bag: () => this.run.coopBag(),
+      isFinished: () => this.run.outcome !== null,
       cards: this.coopCards,
       accessToken: () => this.cloud.accessToken(),
       travel: (stage) => this.loading.requestStart(stage),
@@ -1371,7 +1380,10 @@ export class SandboxEngine {
     this.environment.update(dt);
     this.enemyRenderer.update(dt, this.enemies.active, this.frameContext.billboard);
     this.arena.update(dt, this.player.position);
-    this.followPlayer(dt);
+    const ally = this.coop.ally;
+    // Mình gục thì màn hình đi theo bạn chơi.
+    this.followPlayer(dt, this.player.isDead && ally ? ally : this.player);
+    this.partnerArrow.update(dt, this.player.position, !this.player.isDead && ally ? ally.position : null);
     this.numbers.update(dt, camera.quaternion);
   }
 
@@ -1396,6 +1408,7 @@ export class SandboxEngine {
     cards.updateSkills(dt, this.coopFrame, (member) => { this.party.focus = member; });
     // Một người tạnh mưa không được xoá luôn cơn mưa của người kia.
     if (this.rain.isRaining || this.partner?.rain.isRaining) this.horde.set(RAIN_SPELL.enemyPace, RAIN_SPELL.damageTaken);
+    this.coopRevive.update(dt, party);
     cards.open();
     this.party.focus = this.player;
     for (const member of party) {
@@ -1434,19 +1447,19 @@ export class SandboxEngine {
   }
 
   /** Hiệu ứng gắn với người chơi: vệt vũ khí, trận hộ thân, quầng sáng vận chiêu. */
-  private followPlayer(dt: number): void {
+  private followPlayer(dt: number, who: CharacterController = this.player): void {
     const { camera } = this.view;
-    const { guardColor } = this.player.preset;
-    this.player.rig.root.updateMatrixWorld(true);
+    const { guardColor } = who.preset;
+    who.rig.root.updateMatrixWorld(true);
     this.vfx.follow(
       dt,
-      this.player.position,
-      this.player.rig.getWeaponTip(this.weaponTip),
+      who.position,
+      who.rig.getWeaponTip(this.weaponTip),
       camera,
-      this.player.animator.state === 'BLOCK',
+      who.animator.state === 'BLOCK',
       guardColor,
-      this.player.animator.channel,
-      this.player.castColor,
+      who.animator.channel,
+      who.castColor,
     );
     this.vfx.update(dt, camera);
   }
@@ -1572,7 +1585,8 @@ export class SandboxEngine {
 
   private updateCamera(dt: number): void {
     const { focus } = this.intro;
-    const target = focus ?? (this.bagua.isHoldingCamera ? this.bagua.center : this.player.position);
+    const ally = this.player.isDead ? this.coop.ally : null;
+    const target = focus ?? (this.bagua.isHoldingCamera ? this.bagua.center : (ally ?? this.player).position);
     this.view.isCloseUp = focus !== null || this.rite.isActive;
     this.view.update(dt, target, this.run.phase === 'MENU', this.elapsed);
   }

@@ -706,6 +706,11 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Chiêu mới của người chơi cũng phải thêm ở đây để bạn chơi dùng được.'],
     related: ['src/engine/sandbox/PlayerActions.ts', 'src/engine/sandbox/CoopFlow.ts'],
   },
+  'src/engine/sandbox/CoopRevive.ts': {
+    summary: 'Cứu người gục trong trận chung: đứng cạnh đủ lâu thì đứng dậy.',
+    tweaks: ['Bán kính, số giây, máu và bất tử lúc đứng dậy ở COOP trong coop.ts.'],
+    related: ['src/data/coop.ts', 'src/engine/sandbox/SandboxEngine.ts'],
+  },
   'src/engine/sandbox/CoopCards.ts': {
     summary: 'Lên cấp, chọn thẻ và kỹ năng thường của trận chơi chung, mỗi người một bộ.',
     tweaks: ['Số giây chọn thẻ ở COOP.chooseSeconds.'],
