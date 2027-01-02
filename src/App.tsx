@@ -12,6 +12,7 @@ import { BossHUD } from './components/BossHUD';
 import { BossIntro } from './components/BossIntro';
 import { ChestModal } from './components/ChestModal';
 import { CombatOverlay } from './components/CombatOverlay';
+import { CoopHUD } from './components/CoopHUD';
 import { DebugPanel } from './components/DebugPanel';
 import { DuelHUD } from './components/DuelHUD';
 import { EncounterBanner } from './components/EncounterBanner';
@@ -60,7 +61,7 @@ export function App() {
   useEvolvedBridge(bus);
   const { scale } = useHudScale(hudScale);
   const [input, setInput] = useState<InputManager | null>(null);
-  const [flow, setFlow] = useState<EngineEvents['flow:change']>({ phase: 'MENU', stage: DEFAULT_STAGE, tier: 'normal', summary: null, isStory: false, isDuel: false });
+  const [flow, setFlow] = useState<EngineEvents['flow:change']>({ phase: 'MENU', stage: DEFAULT_STAGE, tier: 'normal', summary: null, isStory: false, isDuel: false, isCoop: false });
   /** Phim đang chiếu: lần đầu thì hết phim là vào thôn hoặc vào trận, xem lại thì về menu. */
   const [film, setFilm] = useState<{ id: FilmId; isReplay: boolean } | null>(null);
   const closeFilm = useCallback(() => setFilm(null), []);
@@ -103,6 +104,7 @@ export function App() {
             </>
           )}
           <BossHUD bus={bus} strings={strings} />
+          <CoopHUD bus={bus} strings={strings} />
           {!flow.isDuel && <BattleLines bus={bus} strings={strings} lang={lang} stage={flow.stage} />}
           <GameHUD bus={bus} strings={strings} lang={lang} />
           <VirtualJoystick input={input} label={strings.joystick} />

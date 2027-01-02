@@ -2,15 +2,15 @@
  * @file Thiên lôi đánh xuống sàn: vòng cảnh báo đỏ, rồi sét giáng và gây sát thương cho người chơi đứng trong vòng.
  * Không biết vì sao có sét. `TribulationSystem` và `AnomalySystem` đang gọi (mỗi bên một bộ riêng), trận khác cần sét thì gọi `cast` như vậy. Né hoặc đỡ được như mọi đòn.
  */
+import type { Party } from '../core/Party';
 import type * as THREE from 'three';
 import type { SkyStrikeShape } from '../../data/tribulation';
-import type { CharacterController } from '../character/CharacterController';
 import type { ArenaBuilder } from '../sandbox/ArenaBuilder';
 import type { Telegraph, VFXManager } from '../sandbox/VFXManager';
 import type { CombatSystem } from './CombatSystem';
 
 export interface SkyStrikeContext {
-  player: CharacterController;
+  party: Party;
   arena: ArenaBuilder;
   combat: CombatSystem;
   vfx: VFXManager;
@@ -62,7 +62,7 @@ export class SkyStrikes {
   }
 
   update(dt: number, billboard: THREE.Quaternion, color: number): void {
-    const { player, combat, vfx, onStrike } = this.context;
+    const { party, combat, vfx, onStrike } = this.context;
     for (const strike of this.strikes) {
       const { shape, x, z } = strike;
       if (!shape) continue;
@@ -72,10 +72,12 @@ export class SkyStrikes {
       this.release(strike);
       vfx.lightningStrike(x, z, shape.radius, billboard, color);
       onStrike(x, z, shape.radius);
-      const dx = player.position.x - x;
-      const dz = player.position.z - z;
-      if (Math.hypot(dx, dz) > shape.radius + player.preset.radius * 0.5) continue;
-      combat.hitPlayer({ damage: strike.damage, knockback: shape.knockback, directionX: dx || 0.01, directionZ: dz });
+      for (const player of party.members) {
+        const dx = player.position.x - x;
+        const dz = player.position.z - z;
+        if (Math.hypot(dx, dz) > shape.radius + player.preset.radius * 0.5) continue;
+        combat.hitPlayer({ damage: strike.damage, knockback: shape.knockback, directionX: dx || 0.01, directionZ: dz }, player);
+      }
     }
   }
 

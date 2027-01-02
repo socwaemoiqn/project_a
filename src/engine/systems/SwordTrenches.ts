@@ -3,8 +3,8 @@
  * `greatSword` trong enemySpecials.ts tạo khe; dài, rộng, lâu và sát thương ghi ở đòn đó trong enemies.json.
  * Vệt máu cháy của Huyết Lang (đòn `pounce` có `scorch`) cũng ở đây, màu đỏ và có chỗ riêng.
  */
+import type { Party } from '../core/Party';
 import * as THREE from 'three';
-import type { CharacterController } from '../character/CharacterController';
 import type { CombatSystem } from './CombatSystem';
 import type { GameSystem } from './GameSystem';
 
@@ -42,10 +42,10 @@ export class SwordTrenches implements GameSystem {
   readonly group = new THREE.Group();
   private readonly trenches: readonly Trench[];
   private next = 0;
-  private rest = 0;
+  private readonly rest = [0, 0];
   private clock = 0;
 
-  constructor(private readonly player: CharacterController, private readonly combat: CombatSystem) {
+  constructor(private readonly party: Party, private readonly combat: CombatSystem) {
     const geometry = new THREE.PlaneGeometry(1, 1).translate(0.5, 0, 0).rotateX(-Math.PI / 2);
     const violet = paintTrench(VIOLET);
     const blood = paintTrench(BLOOD);
@@ -75,26 +75,29 @@ export class SwordTrenches implements GameSystem {
 
   update(dt: number): void {
     this.clock += dt;
-    this.rest = Math.max(0, this.rest - dt);
-    const { position, preset } = this.player;
+    for (let i = 0; i < this.rest.length; i++) this.rest[i] = Math.max(0, this.rest[i] - dt);
+    const { members } = this.party;
     for (const trench of this.trenches) {
       if (trench.left <= 0) continue;
       trench.left = Math.max(0, trench.left - dt);
       trench.mesh.visible = trench.left > 0;
       trench.mesh.material.opacity = Math.min(1, trench.left / FADE) * (0.85 + Math.sin(this.clock * 12) * 0.15);
-      const px = position.x - trench.x;
-      const pz = position.z - trench.z;
-      const along = px * trench.dx + pz * trench.dz;
-      const across = Math.abs(px * trench.dz - pz * trench.dx);
-      if (this.rest > 0 || trench.left === 0 || along < 0 || along > trench.length || across > trench.width / 2 + preset.radius * 0.3) continue;
-      // Đang lướt thì không trúng, và cũng không tính nhịp.
-      const result = this.combat.hitPlayer({ damage: trench.damage, knockback: 0, directionX: trench.dx, directionZ: trench.dz });
-      if (result !== 'IGNORED') this.rest = HIT_GAP;
+      for (let m = 0; m < members.length; m++) {
+        const { position, preset } = members[m];
+        const px = position.x - trench.x;
+        const pz = position.z - trench.z;
+        const along = px * trench.dx + pz * trench.dz;
+        const across = Math.abs(px * trench.dz - pz * trench.dx);
+        if (this.rest[m] > 0 || trench.left === 0 || along < 0 || along > trench.length || across > trench.width / 2 + preset.radius * 0.3) continue;
+        // Đang lướt thì không trúng, và cũng không tính nhịp.
+        const result = this.combat.hitPlayer({ damage: trench.damage, knockback: 0, directionX: trench.dx, directionZ: trench.dz }, members[m]);
+        if (result !== 'IGNORED') this.rest[m] = HIT_GAP;
+      }
     }
   }
 
   reset(): void {
-    this.rest = 0;
+    this.rest.fill(0);
     for (const trench of this.trenches) {
       trench.left = 0;
       trench.mesh.visible = false;

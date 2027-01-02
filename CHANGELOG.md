@@ -4,6 +4,42 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.247.1 - 2027-01-02 22:48 - Chơi 2 người: hết lệch vì đồ vỡ
+
+- [Sửa lỗi] Chơi chung không còn bị dừng trận vì đồ vỡ trên sân rơi Linh Khí khác nhau giữa hai máy. Trong trận chung, đồ trên sân chỉ để ngắm.
+
+## 0.247.0 - 2027-01-02 22:22 - Chơi 2 người: cứu bạn và phần thưởng
+
+- [Tính năng] Một người gục thì đồng đội đứng trong vòng 3 giây để cứu, đứng dậy với 30% máu. Cả hai cùng gục là thua.
+- [Tính năng] Mỗi người nhận Linh Thạch, trang bị và nguyên liệu của riêng mình; quái và boss thêm 60% máu.
+- [Tính năng] Bạn chơi mất kết nối thì người còn lại chơi tiếp một mình.
+- [Tính năng] Thấy máu đồng đội, mũi tên chỉ hướng đồng đội, và màn hình đi theo đồng đội khi mình đang gục.
+
+## 0.246.0 - 2027-01-02 22:17 - Chơi 2 người: chiêu Q, E, R
+
+- [Tính năng] Trận chung dùng được chiêu Q của skin và hai chiêu mang theo ở E, R, mỗi người theo bộ của mình.
+
+## 0.245.0 - 2027-01-02 22:03 - Chơi 2 người: lên cấp, mỗi người chọn thẻ
+
+- [Tính năng] Trận chung dùng chung XP, cùng lên cấp và mỗi người tự chọn thẻ của mình trong 15 giây; kỹ năng thường chạy cho cả hai.
+
+## 0.244.0 - 2027-01-02 21:30 - Chơi 2 người: đòn riêng, đạn và boss
+
+- [Tính năng] Trận chung có đủ đòn riêng, đạn, vũng độc của quái và có boss cuối ải; đòn nhắm vào người gần hơn.
+
+## 0.243.0 - 2027-01-02 21:00 - Chơi 2 người: cùng đánh quái thường
+
+- [Tính năng] Bản thử: hai người cùng đánh quái bằng đòn chém, đỡ và lướt. Quái đuổi người gần nhất, cả hai gục thì thua.
+- [Tính năng] Hai máy cùng tính một trận và chỉ gửi nút bấm; máy này chờ máy kia thì báo lên màn hình, hai máy lệch nhau thì dừng trận.
+
+## 0.242.1 - 2027-01-02 20:36 - Chơi 2 người: thử được bằng hai trình duyệt trên máy
+
+- [Công cụ dev] Khi chạy dev server, hai trình duyệt khác nhau (kể cả cửa sổ ẩn danh) tìm được phòng của nhau.
+
+## 0.242.0 - 2027-01-02 20:22 - Chơi 2 người: phòng và thấy nhau di chuyển
+
+- [Tính năng] Bản thử đầu của chơi 2 người ở các ải trong chương: bấm Chơi 2 người trong bảng Chọn Ải, tạo phòng và gửi mã cho bạn, hai người vào cùng sân và thấy nhau chạy, lướt, chém. Chưa có quái, chưa dùng được chiêu, không có thưởng.
+
 ## 0.241.0 - 2027-01-02 19:55 - Cẩm Nang theo kịp game
 
 - [Tính năng] Cẩm Nang, mục Ải và yêu ma: chọn được bậc Thường, Khó, Hiểm; mỗi ải có lực chiến đề xuất, kháng và né, giờ tinh anh ra, đồ rơi; mỗi quái, tinh anh, boss có máu, sát thương và hệ nào đánh đau hơn hay yếu đi, lấy thẳng từ số trong game.

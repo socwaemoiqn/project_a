@@ -1,5 +1,7 @@
 # Phase 6C: Chơi lại nhiều lần
 
+> **Tình trạng ngày 2027-01-02 (bản 0.241.0):** xong sự kiện, nhiệm vụ nhỏ, dị tượng (gồm Mưa Sét, Linh Triều), thử thách và ba bậc độ khó. Liên hoàn sát, bảo vệ dân làng và thử thách hằng ngày đã bỏ; vô tận chuyển sang [Phase 17](phase-17-ai-vo-tan.md). Còn đo cân bằng.
+
 **Mục tiêu:** cùng một ải mà mỗi trận diễn ra một khác, và người chơi luôn có lý do để vào thêm trận nữa.
 
 **Cần có trước:** Cơ Duyên ở [Phase 6B](phase-06b-kho-ky-nang.md), mục 5. **Cỡ:** lớn, chia nhiều đợt.
@@ -93,12 +95,12 @@ Quyết định cho đợt 4, người dùng đồng ý ngày 2026-12-29 (0.156.
 ### 2. Thêm sự kiện, nhiệm vụ nhỏ và Liên hoàn sát
 - [x] **Tế đàn:** đổi máu lấy sức mạnh, ghi rõ được và mất trước khi chọn.
 - ~~**Thiên lôi giáng**~~: đã làm thử rồi bỏ hẳn trước khi phát hành (0.143.1), vì người dùng thấy quá rối.
-- [ ] Nhiệm vụ nhỏ, không bắt buộc, thưởng Linh Thạch (tiền):
+- [x] Nhiệm vụ nhỏ, không bắt buộc, thưởng Linh Thạch (tiền):
   - [x] Hạ 30 quái trong 40 giây.
   - [x] Không trúng đòn trong 20 giây.
-  - [ ] Bảo vệ một dân làng.
-- [ ] **Liên hoàn sát:** giết liên tiếp thì chạy nhanh hơn và ngọc rơi nhiều hơn, ngắt nhịp thì mất.
-- [ ] **Phản đòn:** đỡ đúng lúc thì làm choáng quái. Game đã có phần này (đỡ hoàn hảo làm choáng 1,5 giây), nên chỉ xem lại hình và tiếng cho rõ hơn.
+  - ~~Bảo vệ một dân làng.~~ (bỏ ngày 2027-01-02)
+- ~~**Liên hoàn sát:** giết liên tiếp thì chạy nhanh hơn và ngọc rơi nhiều hơn, ngắt nhịp thì mất.~~ (bỏ ngày 2027-01-02)
+- [x] **Phản đòn:** đỡ đúng lúc thì làm choáng quái. Game đã có phần này (đỡ hoàn hảo làm choáng 1,5 giây), nên chỉ xem lại hình và tiếng cho rõ hơn.
 
 ### 3. Dị tượng mỗi trận
 - [x] Mỗi trận bốc ngẫu nhiên một luật, hoặc không có. Khai báo trong `src/data/`, mỗi kiểu luật có một bộ xử lý.
@@ -124,13 +126,15 @@ Người dùng duyệt ngày 2026-12-29, thay cho "Độ khó Thiên Kiếp" 5 b
 - [ ] Đo từng bậc bằng máy chơi thử (chỉ khi người dùng đồng ý).
 
 ### 6. Thử thách hằng ngày
-- [ ] Mỗi ngày một ải, một bộ chiêu và một dị tượng, suy từ ngày nên không cần máy chủ.
-- [ ] Kỷ lục trong ngày lưu trên máy. Không có thưởng độc quyền hay chuỗi điểm danh, theo luật "không ép đăng nhập hằng ngày" trong [backlog](backlog.md).
+- ~~Mỗi ngày một ải, một bộ chiêu và một dị tượng, suy từ ngày nên không cần máy chủ.~~ (bỏ ngày 2027-01-02)
+- ~~Kỷ lục trong ngày lưu trên máy. Không có thưởng độc quyền hay chuỗi điểm danh, theo luật "không ép đăng nhập hằng ngày" trong [backlog](backlog.md).~~ (bỏ ngày 2027-01-02)
 
 ### 7. Vô tận
-- [ ] Hết giờ của ải thì quái vẫn ra và khó dần không giới hạn, boss quay lại theo chu kỳ.
-- [ ] Kỷ lục theo thời gian trụ được. Bảng tổng kết hiện các thẻ Cơ Duyên đã gom.
-- [ ] Kiểm tra độ mượt khi sân đầy quái trong thời gian dài.
+
+Từ ngày 2027-01-02 mục này chuyển sang [Phase 17](phase-17-ai-vo-tan.md), theo kiểu ải đánh số và lưu mốc mỗi 5 ải. Ba dòng dưới chỉ còn để tra.
+- ~~Hết giờ của ải thì quái vẫn ra và khó dần không giới hạn, boss quay lại theo chu kỳ.~~ (chuyển sang Phase 17)
+- ~~Kỷ lục theo thời gian trụ được. Bảng tổng kết hiện các thẻ Cơ Duyên đã gom.~~ (chuyển sang Phase 17)
+- ~~Kiểm tra độ mượt khi sân đầy quái trong thời gian dài.~~ (chuyển sang Phase 17)
 
 ## Tiêu chí xong
 

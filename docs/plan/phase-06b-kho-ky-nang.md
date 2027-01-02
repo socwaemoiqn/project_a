@@ -1,5 +1,7 @@
 # Phase 6B: Kho kỹ năng và chọn bộ trước màn
 
+> **Tình trạng ngày 2027-01-02 (bản 0.241.0):** gần xong. Còn chỉnh lại Giáng Long Chưởng, đo cân bằng và người dùng chơi thử. Hai chiêu Tàn Dạ, Lưu Nguyệt đã bỏ.
+
 **Mục tiêu:** mỗi lần chơi lại một khác, nhờ người chơi tự chọn bộ kỹ năng trước khi vào màn và mở thêm kỹ năng theo tiến trình.
 
 **Cần có trước:** Phase 6. **Cỡ:** lớn, chia nhiều đợt.
@@ -84,7 +86,7 @@ Người dùng đồng ý hướng này ngày 2026-12-24. Danh sách chiêu mớ
 - [x] Phím E và R trỏ tới ô, ô trỏ tới chiêu đang chọn. Cấp mở tính theo ô.
 - [x] Việc ngắm bằng chuột do chiêu quyết định, không do phím.
 - [x] HUD, thông báo mở chiêu và bảng sát thương đọc theo bộ đang chọn.
-- [ ] Tách kỹ năng đặc biệt theo kiểu, để chiêu mới cùng kiểu chỉ cần dữ liệu. Phần này lấy từ mục 1 của [Phase 15](phase-15-tam-ma-chieu-moi.md).
+- [x] Tách kỹ năng đặc biệt theo kiểu, để chiêu mới cùng kiểu chỉ cần dữ liệu. Phần này lấy từ mục 1 của [Phase 15](phase-15-tam-ma-chieu-moi.md).
 
 ### 2. Kho kỹ năng và bản lưu
 - [x] Tăng `SKILL_SLOTS` từ 3 lên 4, HUD hiện đủ 4 ô, rồi đo lại cân bằng (skill `balance-game`).
@@ -104,9 +106,9 @@ Người dùng đồng ý hướng này ngày 2026-12-24. Danh sách chiêu mớ
 
 Định Thân Thuật, Hoán Vũ và năm kỹ năng thường mới đã xong ở 0.47.0 đến 0.49.0. Các ô dưới đây tính cho Tàn Dạ và Lưu Nguyệt.
 
-- [ ] Người dùng duyệt danh sách và cách đánh của từng chiêu ở mục "Chiêu mới đề xuất".
-- [ ] Làm từng nhóm 2 đến 3 chiêu, cho người dùng xem hình rồi mới làm nhóm sau.
-- [ ] Mỗi nhóm: chạy máy chơi thử (skill `balance-game`) với nhiều bộ khác nhau.
+- ~~Người dùng duyệt danh sách và cách đánh của từng chiêu ở mục "Chiêu mới đề xuất".~~ (bỏ ngày 2027-01-02)
+- ~~Làm từng nhóm 2 đến 3 chiêu, cho người dùng xem hình rồi mới làm nhóm sau.~~ (bỏ ngày 2027-01-02)
+- ~~Mỗi nhóm: chạy máy chơi thử (skill `balance-game`) với nhiều bộ khác nhau.~~ (bỏ ngày 2027-01-02)
 
 ### 4B. Chiêu đặc biệt đầu game, rồi khoá Giáng Long Chưởng
 

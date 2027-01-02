@@ -5,6 +5,7 @@
  * enemySpecials.ts bắn đạn qua đây; trúng đòn thì gọi `CombatSystem`. Số liệu phản đạn ở `HORDE_COMBAT.reflect`.
  * `reset` xoá cả hình, vì ở thôn `update` không chạy để vẽ lại.
  */
+import type { Party } from '../core/Party';
 import * as THREE from 'three';
 import { HORDE_COMBAT, type EnemySpecial } from '../../data/enemies';
 import type { StatId } from '../../data/stats';
@@ -22,6 +23,7 @@ import type { FrameContext, GameSystem } from './GameSystem';
 
 export interface BulletContext {
   player: CharacterController;
+  party: Party;
   combat: CombatSystem;
   arena: ArenaBuilder;
   vfx: VFXManager;
@@ -300,13 +302,18 @@ export class EnemyBulletSystem implements GameSystem {
 
   /** Người chơi đang bất tử, ví dụ đang lướt, thì đạn bay xuyên qua. */
   private hitsPlayer(bullet: EnemyBullet): boolean {
-    const { player, combat } = this.context;
+    const { party, combat } = this.context;
     const { position, radius } = bullet;
-    const distance = Math.hypot(player.position.x - position.x, player.position.z - position.z);
-    if (distance > radius + player.preset.radius) return false;
-    const result = combat.hitPlayer(bullet);
-    if (result === 'PERFECT_BLOCK') this.reflect(bullet);
-    return result !== 'IGNORED' && !bullet.isReflected;
+    for (const player of party.members) {
+      if (party.isShared && player.isDead) continue;
+      const distance = Math.hypot(player.position.x - position.x, player.position.z - position.z);
+      if (distance > radius + player.preset.radius) continue;
+      const result = combat.hitPlayer(bullet, player);
+      if (result === 'PERFECT_BLOCK') this.reflect(bullet);
+      if (bullet.isReflected) return false;
+      if (result !== 'IGNORED') return true;
+    }
+    return false;
   }
 
   /** Quay viên đạn ngược lại. Con đã bắn không còn thì bay về hướng nó đã tới. */

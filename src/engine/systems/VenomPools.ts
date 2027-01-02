@@ -3,8 +3,8 @@
  * Đòn `pool` ở enemySpecials.ts thả vũng; sát thương đi qua `CombatSystem.hitPlayer`, số liệu ở `specials` trong enemies.json.
  * `reset` xoá mọi vũng: ván mới, boss ra, hết trận và Thiên Nghịch Châu quay ngược.
  */
+import type { Party } from '../core/Party';
 import { HORDE_COMBAT, VENOM_POOL } from '../../data/enemies';
-import type { CharacterController } from '../character/CharacterController';
 import type { CombatSystem } from './CombatSystem';
 import type { FrameContext, GameSystem } from './GameSystem';
 import { GroundDiscs } from './skills/GroundDiscs';
@@ -40,12 +40,12 @@ const SLOW_COLOR = 0x6a2fb8;
 
 export class VenomPools implements GameSystem {
   /** Còn bao lâu vũng mới trúng tiếp. Cú bị đỡ không cho bất tử, nên thiếu nhịp này thì đỡ trong vũng là vỡ trận ngay. */
-  private wait = 0;
+  private readonly wait = [0, 0];
   private readonly discs = new GroundDiscs('venom-pools', VENOM_POOL.max, POOL, false, 0.012);
   readonly mesh = this.discs.mesh;
   private readonly pools: readonly Pool[] = Array.from({ length: VENOM_POOL.max }, () => ({ x: 0, z: 0, radius: 0, damage: 0, time: 0, duration: 0, slows: 0 }));
 
-  constructor(private readonly context: { player: CharacterController; combat: CombatSystem }) {}
+  constructor(private readonly context: { party: Party; combat: CombatSystem }) {}
 
   /** Thả một vũng. Đã đủ số vũng thì vũng cũ nhất nhường chỗ. */
   cast(x: number, z: number, radius: number, duration: number, damage: number, slows = 0): void {
@@ -63,13 +63,14 @@ export class VenomPools implements GameSystem {
   reset(): void {
     for (const pool of this.pools) pool.time = pool.duration = 0;
     this.discs.clear();
-    this.wait = 0;
+    this.wait.fill(0);
   }
 
   update(dt: number, _frame: FrameContext): void {
-    const { player, combat } = this.context;
+    const { party, combat } = this.context;
+    const { members } = party;
     this.discs.begin(dt);
-    this.wait = Math.max(0, this.wait - dt);
+    for (let i = 0; i < this.wait.length; i++) this.wait[i] = Math.max(0, this.wait[i] - dt);
     for (let i = 0; i < this.pools.length; i++) {
       const pool = this.pools[i];
       if (pool.time >= pool.duration) continue;
@@ -77,11 +78,13 @@ export class VenomPools implements GameSystem {
       const { x, z, radius, time, duration } = pool;
       const alpha = Math.max(0, Math.min(1, time / FADE.in, (duration - time) / FADE.out));
       this.discs.add(x, z, radius, pool.slows ? SLOW_COLOR : COLOR, alpha, i * 2.3);
-      const dx = player.position.x - x;
       // Đứng yên trong vũng thì trúng lại theo nhịp `hitGrace`, các vũng chồng nhau dùng chung nhịp.
-      if (this.wait === 0 && time < duration && Math.hypot(dx, player.position.z - z) <= radius) {
-        const result = combat.hitPlayer({ damage: pool.damage, knockback: 0, directionX: dx || 0.01, directionZ: player.position.z - z, poisons: !pool.slows, slow: pool.slows || undefined, isUnblockable: true });
-        if (result !== 'IGNORED') this.wait = HORDE_COMBAT.hitGrace;
+      for (let m = 0; m < members.length; m++) {
+        const player = members[m];
+        const dx = player.position.x - x;
+        if (this.wait[m] !== 0 || time >= duration || Math.hypot(dx, player.position.z - z) > radius) continue;
+        const result = combat.hitPlayer({ damage: pool.damage, knockback: 0, directionX: dx || 0.01, directionZ: player.position.z - z, poisons: !pool.slows, slow: pool.slows || undefined, isUnblockable: true }, player);
+        if (result !== 'IGNORED') this.wait[m] = HORDE_COMBAT.hitGrace;
       }
     }
     this.discs.end();

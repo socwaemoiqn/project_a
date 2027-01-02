@@ -1,5 +1,7 @@
 # Phân tích khối lượng Phase 9 và Phase 11
 
+> **Tình trạng ngày 2027-01-02 (bản 0.241.0):** tài liệu lịch sử. Phase 11 và 13 đã bỏ, đừng dùng file này để biết việc còn lại.
+
 Ngày 2026-12-24. Người dùng đã chốt cách chia và các file phase đã sửa theo. File này giữ lại lý do và chỗ tra cứu. "Phase 9" và "Phase 11" ở đây là bản cũ, trước khi chia.
 
 > Một phần đã thay đổi ngày 2026-12-26: độ kiếp và bản đầu của Tâm ma nay ở [Phase 9A](phase-09a-tien-tu-luyen.md). Số liệu dưới đây giữ nguyên như lúc phân tích.

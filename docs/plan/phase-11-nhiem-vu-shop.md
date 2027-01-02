@@ -1,5 +1,7 @@
 # Phase 11: Nhiệm vụ và shop
 
+> **Tình trạng ngày 2027-01-02 (bản 0.241.0):** **bỏ cả phase.** Việc ngắn hạn do [Phase 19](phase-19-nhiem-vu-hang-ngay.md) đảm nhận, việc mua bán đã có Thương Các và treo thưởng. Giữ file để tra.
+
 **Mục tiêu:** NPC có việc để giao, có đồ để bán, và người chơi có chỗ tiêu tiền thứ hai sau tu luyện.
 
 **Cần có trước:** Phase 9B (trang bị, công thức giá, màn hình danh sách, bộ bốc thưởng), Phase 10 (NPC và hội thoại). **Cỡ:** vừa.
@@ -16,29 +18,28 @@
 | Kinh tế: thu và chi | Tiền thừa vô nghĩa, hoặc phải cày | Bảng thu chi dự kiến trước khi đặt giá |
 | Shop bán đồ mạnh | Mua đồ thay cho đánh boss | Phẩm chất cao nhất được bán |
 
-- [ ] Đã thảo luận với người dùng, và ghi lại quyết định vào file này.
 
 ## Checklist theo thứ tự
 
 ### 1. Nhiệm vụ
-- [ ] Dữ liệu nhiệm vụ: người giao, điều kiện nhận, mục tiêu, phần thưởng, nhiệm vụ kế tiếp.
-- [ ] Bốn loại mục tiêu: diệt đủ số quái, thắng một map, hạ một boss, nói chuyện với NPC.
-- [ ] Trạng thái: chưa nhận, đang làm, xong chờ trả, đã trả. Lưu vào bản lưu. Trả nhiệm vụ đi qua cửa giao dịch của Phase 9A, nên phần thưởng và trạng thái đổi cùng lúc.
-- [ ] Sổ nhiệm vụ, và một dòng theo dõi nhỏ trên HUD khi đang đánh.
-- [ ] Tách nhiệm vụ chính của cốt truyện và nhiệm vụ phụ.
+- ~~Dữ liệu nhiệm vụ: người giao, điều kiện nhận, mục tiêu, phần thưởng, nhiệm vụ kế tiếp.~~ (bỏ ngày 2027-01-02)
+- ~~Bốn loại mục tiêu: diệt đủ số quái, thắng một map, hạ một boss, nói chuyện với NPC.~~ (bỏ ngày 2027-01-02)
+- ~~Trạng thái: chưa nhận, đang làm, xong chờ trả, đã trả. Lưu vào bản lưu. Trả nhiệm vụ đi qua cửa giao dịch của Phase 9A, nên phần thưởng và trạng thái đổi cùng lúc.~~ (bỏ ngày 2027-01-02)
+- ~~Sổ nhiệm vụ, và một dòng theo dõi nhỏ trên HUD khi đang đánh.~~ (bỏ ngày 2027-01-02)
+- ~~Tách nhiệm vụ chính của cốt truyện và nhiệm vụ phụ.~~ (bỏ ngày 2027-01-02)
 
 ### 2. Shop và giao dịch
-- [ ] Mở rộng Thương Các của Phase 9A, nơi đang bán Trúc Cơ Đan. Đây là shop duy nhất.
-- [ ] Thương nhân bán trang bị và vật phẩm, hàng đổi sau mỗi ván. Hàng bốc bằng bộ bốc thưởng của Phase 9B và ghi vào bản lưu, nên tải lại trang không đổi hàng.
-- [ ] Mua, bán, mua lại món vừa bán nhầm. Dùng lại màn hình danh sách của Phase 9B.
-- [ ] Giá mua tính từ công thức giá của Phase 9B. Giá bán luôn thấp hơn giá mua, để không kiếm lời bằng cách mua đi bán lại. Mua lại món vừa bán thì đúng bằng giá đã bán.
+- ~~Mở rộng Thương Các của Phase 9A, nơi đang bán Trúc Cơ Đan. Đây là shop duy nhất.~~ (bỏ ngày 2027-01-02)
+- ~~Thương nhân bán trang bị và vật phẩm, hàng đổi sau mỗi ván. Hàng bốc bằng bộ bốc thưởng của Phase 9B và ghi vào bản lưu, nên tải lại trang không đổi hàng.~~ (bỏ ngày 2027-01-02)
+- ~~Mua, bán, mua lại món vừa bán nhầm. Dùng lại màn hình danh sách của Phase 9B.~~ (bỏ ngày 2027-01-02)
+- ~~Giá mua tính từ công thức giá của Phase 9B. Giá bán luôn thấp hơn giá mua, để không kiếm lời bằng cách mua đi bán lại. Mua lại món vừa bán thì đúng bằng giá đã bán.~~ (bỏ ngày 2027-01-02)
 
 ### 3. Đưa việc tu luyện vào thôn
-- [ ] Soát lại viên châu Tư Đồ Nam đã mở trang Tu luyện từ Phase 9A, thêm hình và thoại nếu cần.
+- ~~Soát lại viên châu Tư Đồ Nam đã mở trang Tu luyện từ Phase 9A, thêm hình và thoại nếu cần.~~ (bỏ ngày 2027-01-02)
 
 ### 4. Cân bằng tiền
-- [ ] Ghi bảng thu và chi: mỗi ván kiếm được bao nhiêu, mỗi thứ tốn bao nhiêu ván.
-- [ ] Kiểm tra không có cách kiếm tiền vô hạn.
+- ~~Ghi bảng thu và chi: mỗi ván kiếm được bao nhiêu, mỗi thứ tốn bao nhiêu ván.~~ (bỏ ngày 2027-01-02)
+- ~~Kiểm tra không có cách kiếm tiền vô hạn.~~ (bỏ ngày 2027-01-02)
 
 ## Tiêu chí xong
 
@@ -54,7 +55,7 @@
 
 ## Backlog của phase
 
-- Nhiệm vụ lặp lại mỗi ngày.
+- Nhiệm vụ lặp lại mỗi ngày: đã tách thành [Phase 19](phase-19-nhiem-vu-hang-ngay.md).
 
 ## Ghi chú
 
