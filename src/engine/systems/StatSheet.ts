@@ -29,12 +29,6 @@ export class StatSheet {
     this.recalculate();
   }
 
-  /** Bỏ mọi nguồn. */
-  clear(): void {
-    this.sources.clear();
-    this.recalculate();
-  }
-
   /** Mọi dòng đang có hiệu lực, theo thứ tự nguồn. Chỉ dùng cho bảng chỉ số. */
   listModifiers(): ActiveModifier[] {
     return [...this.sources.values()].flat();

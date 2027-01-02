@@ -29,11 +29,6 @@ export interface EnvironmentContext {
   vfx: VFXManager;
   playSound(name: PropSound | CritterSound): void;
   dropOrb(x: number, z: number, xp: number): void;
-  /**
-   * Trận chung: vật trên sân chỉ để ngắm. Vỡ đồ có thể rơi Linh Khí và nổ thùng dầu theo dãy ngẫu nhiên và trạng thái
-   * riêng của từng máy, nên để lực tác động vào sẽ làm hai máy tính ra hai trận.
-   */
-  isInert?(): boolean;
   /** Tạo sau hệ thống này, nên phải hỏi lúc cần. */
   hazards(): HazardSystem;
 }
@@ -90,7 +85,6 @@ export class EnvironmentSystem implements GameSystem {
    * @param arc bỏ trống là cả vòng tròn
    */
   impulse(x: number, z: number, radius: number, power: number, arc?: ImpulseArc): void {
-    if (this.context.isInert?.()) return;
     this.context.arena.field.push(x, z, radius, power, arc);
     if (power >= LITTER.minPower) this.stir(x, z, radius, arc);
     for (const prop of this.props) {

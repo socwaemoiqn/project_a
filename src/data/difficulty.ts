@@ -91,6 +91,3 @@ export const LEVEL_PACE = {
   /** Không cấp nào cần ít XP hơn mức này. */
   minXp: 5,
 } as const;
-
-/** Chơi chung 2 người: quái và boss thêm chừng này lần máu, sát thương giữ nguyên. */
-export const COOP_HP = 1.6;

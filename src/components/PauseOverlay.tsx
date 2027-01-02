@@ -23,15 +23,13 @@ interface PauseOverlayProps {
 type OpenDialog = 'settings' | 'stats' | 'quickStats' | 'leave' | 'ranking' | null;
 
 /**
- * Tạm dừng bằng phím Esc, nút ở góc phải trên, hoặc tự động khi rời cửa sổ (trừ trận chơi chung, trận đó cũng không có nút Chơi lại). Lúc đang chọn công pháp thì engine bỏ qua
+ * Tạm dừng bằng phím Esc, nút ở góc phải trên, hoặc tự động khi rời cửa sổ. Lúc đang chọn công pháp thì engine bỏ qua
  * lệnh dừng, vì game đã đứng yên. Chỉ mount khi đang trong ván hoặc ở thôn. Các panel bên cạnh vẫn bấm được khi đang dừng.
  */
 export function PauseOverlay({ bus, strings, isInVillage }: PauseOverlayProps) {
   const [isPaused, setIsPaused] = useState(false);
   const [dialog, setDialog] = useState<OpenDialog>(null);
   const hasLeaderboard = useHasLeaderboard(bus);
-  const [isCoop, setCoop] = useState(false);
-  useEffect(() => bus.on('coop:change', ({ status }) => setCoop(status === 'playing' || status === 'ended'), { replay: true }), [bus]);
   const closeStats = useCallback(() => {
     if (dialog === 'quickStats') bus.emit('cmd:pause', { isPaused: false });
     setDialog(null);
@@ -58,8 +56,6 @@ export function PauseOverlay({ bus, strings, isInVillage }: PauseOverlayProps) {
       return true;
     };
     const flip = (): void => bus.emit('cmd:pause', { isPaused: !isPaused });
-    // Trận chơi chung không tự dừng khi rời cửa sổ, để bạn chơi không thấy mình đứng im.
-    const autoPause = (): void => { if (!isCoop) pause(); };
     const onKeyDown = (event: KeyboardEvent): void => {
       // Trong bảng tạm dừng, Tab vẫn dùng để chuyển nút.
       const isStatsKey = event.code === 'Tab' && !isPaused && !event.repeat && !event.altKey && !event.ctrlKey;
@@ -78,17 +74,17 @@ export function PauseOverlay({ bus, strings, isInVillage }: PauseOverlayProps) {
       }
     });
     const offPad = bus.on('gamepad:change', ({ wasInUse }) => {
-      if (wasInUse) autoPause();
+      if (wasInUse) pause();
     });
     window.addEventListener('keydown', onKeyDown, { signal });
-    window.addEventListener('blur', autoPause, { signal });
-    document.addEventListener('visibilitychange', () => document.hidden && autoPause(), { signal });
+    window.addEventListener('blur', pause, { signal });
+    document.addEventListener('visibilitychange', () => document.hidden && pause(), { signal });
     return () => {
       abort.abort();
       offPress();
       offPad();
     };
-  }, [bus, isPaused, isInVillage, isCoop]);
+  }, [bus, isPaused, isInVillage]);
 
   const toggle = (): void => bus.emit('cmd:pause', { isPaused: !isPaused });
   return (
@@ -113,7 +109,7 @@ export function PauseOverlay({ bus, strings, isInVillage }: PauseOverlayProps) {
             {!isInVillage && <button type="button" onClick={() => setDialog('stats')}>{strings.stats}</button>}
             {hasLeaderboard && <button type="button" onClick={() => setDialog('ranking')}>{strings.leaderboard.title}</button>}
             <button type="button" onClick={() => setDialog('settings')}>{strings.settings}</button>
-            {!isInVillage && !isCoop && <button type="button" onClick={() => bus.emit('cmd:restart', {})}>{strings.playAgain}</button>}
+            {!isInVillage && <button type="button" onClick={() => bus.emit('cmd:restart', {})}>{strings.playAgain}</button>}
             {!isInVillage && <button type="button" onClick={() => setDialog('leave')}>{strings.toVillage}</button>}
             <button type="button" onClick={() => bus.emit('cmd:menu', {})}>{strings.toMenu}</button>
             <JadeCorners />

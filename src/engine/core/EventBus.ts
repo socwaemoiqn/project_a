@@ -4,7 +4,6 @@
  * Thiên Nghịch Châu đi qua `pearl:change` và `cmd:pearl`. Trainer thẻ gửi `cmd:trainer-boon` và `cmd:trainer-pact`.
  * Tay cầm báo qua `gamepad:press` và `gamepad:change`.
  */
-import type { CoopError } from '../net/CoopLink';
 import type { LeaderboardId } from '../../data/leaderboard';
 import type { RankRow } from './cloudApi';
 import type { EvolvedTitle } from '../../data/manuals';
@@ -220,30 +219,7 @@ export interface CloudAccount {
   conflicts: readonly CloudConflict[];
 }
 
-/** Tình trạng chơi chung 2 người. `ended` là bạn chơi đã rời trong lúc đang chơi. */
-export interface CoopState {
-  status: 'idle' | 'opening' | 'waiting' | 'connecting' | 'ready' | 'playing' | 'ended';
-  role: 'host' | 'guest' | null;
-  code: string;
-  stage: StageId | null;
-  error: CoopError | null;
-  /** Trận chung đang đứng chờ nút bấm của máy kia. */
-  isWaiting: boolean;
-  /** Giây còn lại để chọn thẻ, 0 là không ai đang chọn. */
-  chooseSeconds: number;
-  /** Phần máu của bạn chơi, 0..1; `null` là không có bạn chơi trên sân. */
-  partnerHp: number | null;
-  /** Ai đang gục: mình hay bạn chơi. */
-  down: 'none' | 'self' | 'partner';
-}
-
 export interface EngineEvents {
-  'coop:change': CoopState;
-  /** Tạo phòng cho một ải, vào phòng bằng mã, chủ phòng bắt đầu, và rời phòng. */
-  'cmd:coop-host': { stage: StageId };
-  'cmd:coop-join': { code: string };
-  'cmd:coop-start': Record<string, never>;
-  'cmd:coop-leave': Record<string, never>;
   'account:change': CloudAccount;
   /** Đăng nhập, hoặc đăng ký khi `isNew`. */
   'cmd:account-sign-in': { username: string; password: string; isNew: boolean };
@@ -341,7 +317,7 @@ export interface EngineEvents {
   /** `summary` chỉ khác null ở `VICTORY` và `GAME_OVER`. `stage` là màn đang chơi, hoặc màn vừa chơi khi ở menu. `isStory` là đang chơi cốt truyện: ở thôn, hoặc trong ván đi từ thôn. */
   /** Câu trong trận của ải đang chơi, null là không có gì để nói. */
   'story:line': { id: BattleLineId } | null;
-  'flow:change': { phase: FlowPhase; stage: StageId; tier: StageTier; summary: RunSummary | null; isStory: boolean; isDuel: boolean; isCoop: boolean };
+  'flow:change': { phase: FlowPhase; stage: StageId; tier: StageTier; summary: RunSummary | null; isStory: boolean; isDuel: boolean };
   'pearl:change': { state: PearlState };
   /** Trả lời bảng Thiên Nghịch Châu lúc vừa ngã xuống. */
   'cmd:pearl': { isUsed: boolean };

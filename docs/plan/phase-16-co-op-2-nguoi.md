@@ -149,6 +149,8 @@ Xong mỗi bước thì người dùng chơi thử rồi mới làm tiếp.
 
 Người dùng chọn cách B: hai máy cùng tính một trận theo nhịp cố định, chỉ gửi nút bấm, thay cho cách chủ phòng tính trận rồi gửi sang. Bản 0.243.0 đã có quái thường, đòn chém, đỡ và lướt. Còn lại: đòn riêng và đạn của quái, boss, chiêu và kỹ năng, thẻ lên cấp, cứu bạn, phần thưởng, thử trên hai máy thật.
 
+> Bản 0.249.0 tạm gỡ chơi 2 người khỏi `main`. Code đang ở nhánh `feat/co-op-2-nguoi`, thử ổn rồi mới đưa vào lại. Các mục "Đã làm" dưới đây là của nhánh đó.
+
 ## Đã làm tới 0.247.1
 
 - Theo cách B: hai máy cùng tính một trận, chỉ gửi nút bấm.

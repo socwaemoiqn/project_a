@@ -257,15 +257,6 @@ export class CloudSync {
     return true;
   }
 
-  /** Thẻ đăng nhập còn hạn cho hàm `/api/turn`, null khi chưa đăng nhập hoặc đang mất mạng. */
-  async accessToken(): Promise<string | null> {
-    try {
-      return (await this.freshSession())?.accessToken ?? null;
-    } catch {
-      return null;
-    }
-  }
-
   /** Phiên còn hạn, làm mới nếu sắp hết. */
   private async freshSession(): Promise<api.CloudSession | null> {
     const { session } = this;

@@ -1,11 +1,10 @@
 /**
  * @file Bảng Chọn Ải kín màn hình, có hai tầng: toàn cảnh các chương, và đường đi qua các ải của một chương kèm khung thông tin bên phải.
  * Xem ải nào cũng không làm đổi ải đã nhớ trong ô lưu, chỉ nút Vào Ải mới gửi `cmd:start`; bộ chưa đủ kỹ năng thì nút đó mở bảng Bộ kỹ năng. Tranh và các chương ở `WorldMap`, đường đi ở
- * `StageRoute`, thông tin ải do `stageInfo` suy ra. Nút Bộ kỹ năng cho thấy bộ đang mang của ải đang xem; nó phát sáng kèm lời nhắc khi người chơi chưa mở bảng lần nào, hoặc vừa có kỹ năng hay ô mới. Khung thông tin có cả kỷ lục của ải, và ba nút chọn bậc độ khó (`TierPicker`): sao tính riêng từng bậc, kỷ lục chỉ tính ở bậc Thường. Ải trong chương có nút Chơi 2 người (`CoopDialog`). Mở từ `MenuScreens`, và từ truyền tống trận qua `VillageHUD`; ở đó toàn cảnh có thêm nút sang nơi nghỉ kia (thôn hoặc Phường thị). Cách bày theo mục "Màn hình lớn" của skill ui-style.
+ * `StageRoute`, thông tin ải do `stageInfo` suy ra. Nút Bộ kỹ năng cho thấy bộ đang mang của ải đang xem; nó phát sáng kèm lời nhắc khi người chơi chưa mở bảng lần nào, hoặc vừa có kỹ năng hay ô mới. Khung thông tin có cả kỷ lục của ải, và ba nút chọn bậc độ khó (`TierPicker`): sao tính riêng từng bậc, kỷ lục chỉ tính ở bậc Thường. Mở từ `MenuScreens`, và từ truyền tống trận qua `VillageHUD`; ở đó toàn cảnh có thêm nút sang nơi nghỉ kia (thôn hoặc Phường thị). Cách bày theo mục "Màn hình lớn" của skill ui-style.
  */
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { DEFAULT_PRESET, type PresetId } from '../data/characterConfig';
-import { isCoopStage } from '../data/coop';
 import { combatPower, powerRating } from '../data/power';
 import type { Strings } from '../data/locale';
 import { REGION_IDS, stagesIn, type RegionId } from '../data/regions';
@@ -19,7 +18,6 @@ import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { RecordKind, RunRecord, SaveData } from '../engine/core/SaveStore';
 import { setTiers } from '../engine/systems/Gear';
 import type { EnemyPortraits } from '../engine/entities/enemyPortraits';
-import { CoopDialog } from './CoopDialog';
 import { Dialog } from './Dialog';
 import { ElementSign, FoeElements, Badge } from './ElementBadge';
 import { formatNumber } from './formatNumber';
@@ -69,7 +67,6 @@ export function StageDialog({ bus, strings, stage, kit, save, onStart, onClose, 
   useEffect(() => {
     body.current?.focus(); // Hộp thoại vừa mở tự focus vào nút đầu tiên.
   }, []);
-  const [isCoopOpen, setCoopOpen] = useState(false);
 
   /** Bậc người chơi vừa bấm. Ải đang xem chưa mở bậc đó thì dùng bậc Thường. */
   const [picked, setPicked] = useState<StageTier>('normal');
@@ -144,11 +141,7 @@ export function StageDialog({ bus, strings, stage, kit, save, onStart, onClose, 
                 <>
                   <StageInfo key={shown} bus={bus} stage={shown} tier={tierOf(shown)} strings={strings} kit={kit} save={save} />
                   {!STAGES[shown].isPractice && open.includes(shown) && <TierPicker stage={shown} strings={strings} tier={tierOf(shown)} isOpen={isTierOf(shown)} onPick={setPicked} />}
-                  {/* Nút chơi chung đứng cùng hàng với bộ kỹ năng, để khung thông tin không bị ép thêm một dòng. */}
-                  <div className="stage-row">
-                    <LoadoutButton kit={kit} isPractice={STAGES[shown].isPractice === true} strings={strings} nudge={STAGES[shown].isPractice ? null : nudge} onOpen={() => setChoosing(fresh)} />
-                    {isCoopStage(shown) && <button type="button" className="stage-coop" onClick={() => setCoopOpen(true)}>{strings.coop.button}</button>}
-                  </div>
+                  <LoadoutButton kit={kit} isPractice={STAGES[shown].isPractice === true} strings={strings} nudge={STAGES[shown].isPractice ? null : nudge} onOpen={() => setChoosing(fresh)} />
                   <StartButton strings={strings} stage={shown} save={save} isOpen={open.includes(shown)} shortage={shortageIn(shown)} onStart={enter} />
                 </>
               ) : (
@@ -162,7 +155,6 @@ export function StageDialog({ bus, strings, stage, kit, save, onStart, onClose, 
           </>
         )}
       </div>
-      {isCoopOpen && shown && <CoopDialog bus={bus} strings={strings} stage={shown} isOpen={open.includes(shown)} onClose={() => setCoopOpen(false)} />}
       {choosing && shown && (
         <LoadoutDialog bus={bus} strings={strings} kit={kit} isPractice={STAGES[shown].isPractice === true} initialFocus="bag" fresh={choosing} onClose={() => setChoosing(null)} />
       )}

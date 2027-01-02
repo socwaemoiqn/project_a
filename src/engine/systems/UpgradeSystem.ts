@@ -2,7 +2,6 @@
  * @file Luật lên cấp: cộng XP, bốc và đổi thẻ, bỏ qua, giữ cấp của kỹ năng, tu vi và Thẻ Nghịch Thiên (kể cả giới hạn số thẻ và lượt sống lại), mở hai ô kỹ năng đặc biệt theo cấp, và bốc phần thưởng của rương tinh anh (`grant`).
  * Không biết Three.js hay UI. `RunFlow` gọi khi có XP hoặc người chơi chọn thẻ; số liệu ở upgrades.ts và skills.json.
  */
-import { gameRandom } from '../core/gameRandom';
 import {
   CARD_BATCH, CHOICE_COUNT, ULTIMATE_PASSIVE_LEVEL, PACT_IDS, PACT_LIMIT, PACT_NO_HEAL, PACT_OFFER, PACT_REVIVE, PACTS, PASSIVE_IDS, PASSIVES, REROLLS, SKIPS, SKILL_WEIGHT,
   type PactId, type PassiveId, type UpgradeChoice,
@@ -27,7 +26,7 @@ interface Card {
 function pickCards(pool: Card[], count: number): UpgradeChoice[] {
   const picked: UpgradeChoice[] = [];
   while (picked.length < count && pool.length > 0) {
-    let pick = gameRandom() * pool.reduce((sum, { weight }) => sum + weight, 0);
+    let pick = Math.random() * pool.reduce((sum, { weight }) => sum + weight, 0);
     const found = pool.findIndex(({ weight }) => (pick -= weight) < 0);
     picked.push(pool.splice(found < 0 ? pool.length - 1 : found, 1)[0].choice);
   }
@@ -53,8 +52,6 @@ export class UpgradeSystem {
   private rerolls = 0;
   /** Lượt đổi thẻ có thêm từ ngoài ván (Trúc Cơ). Không bị `reset` xoá. */
   bonusRerolls = 0;
-  /** Trận chơi chung không ra Thẻ Nghịch Thiên: chưa có Thiên Phạt cho hai người. */
-  hasPacts = true;
   private skips = 0;
   /** Còn thẻ nào khác ngoài các thẻ đang đưa ra không. Không còn thì đổi thẻ là vô ích. */
   private hasOtherCards = false;
@@ -205,9 +202,9 @@ export class UpgradeSystem {
   }
 
   private drawPact(avoid: readonly UpgradeChoice[]): UpgradeChoice | null {
-    if (!this.hasPacts || this.takenPacts.length >= PACT_LIMIT || this.currentLevel < PACT_OFFER.minLevel || SKILL_IDS.every((id) => this.skillLevels[id] === 0) || gameRandom() >= PACT_OFFER.chance) return null;
+    if (this.takenPacts.length >= PACT_LIMIT || this.currentLevel < PACT_OFFER.minLevel || SKILL_IDS.every((id) => this.skillLevels[id] === 0) || Math.random() >= PACT_OFFER.chance) return null;
     const left = PACT_IDS.filter((id) => !this.takenPacts.includes(id) && !avoid.some((choice) => choice.id === id));
-    return left.length > 0 ? { kind: 'pact', id: left[Math.floor(gameRandom() * left.length)], level: 1 } : null;
+    return left.length > 0 ? { kind: 'pact', id: left[Math.floor(Math.random() * left.length)], level: 1 } : null;
   }
 
   /** Mọi thẻ có thể ra lúc này, kèm trọng số. */
