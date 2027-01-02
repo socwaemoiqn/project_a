@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.240.0 - 2027-01-02 16:35 - Bảng xếp hạng
+
+- [Tính năng] Bảng xếp hạng Cảnh giới và Lực chiến, xem được từ menu, trong thôn (phím X) và ở bảng tạm dừng.
+
 ## 0.239.0 - 2027-01-02 15:45 - Đăng nhập mới chơi, tạm khoá ô lưu
 
 - [Save] Phải đăng nhập mới vào chơi được. Đăng ký mới thì tiến trình đang có trên máy được chép sang tài khoản.

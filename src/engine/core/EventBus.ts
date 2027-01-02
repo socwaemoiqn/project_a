@@ -4,6 +4,8 @@
  * Thiên Nghịch Châu đi qua `pearl:change` và `cmd:pearl`. Trainer thẻ gửi `cmd:trainer-boon` và `cmd:trainer-pact`.
  * Tay cầm báo qua `gamepad:press` và `gamepad:change`.
  */
+import type { LeaderboardId } from '../../data/leaderboard';
+import type { RankRow } from './cloudApi';
 import type { EvolvedTitle } from '../../data/manuals';
 import type { ManualElement, ManualFragments, ManualSpellId } from '../../data/manuals';
 import type { MaterialId, Materials, PillId } from '../../data/alchemy';
@@ -197,6 +199,14 @@ export interface CloudChoice {
   keep: 'local' | 'cloud';
 }
 
+export interface Leaderboard {
+  board: LeaderboardId;
+  /** `signed-out` là phải đăng nhập mới xem được. */
+  status: 'loading' | 'ready' | 'signed-out' | 'offline' | 'error';
+  rows: readonly RankRow[];
+  me: RankRow | null;
+}
+
 export interface CloudAccount {
   /** False khi bản build không có khoá Supabase: giao diện không hiện phần tài khoản. */
   isAvailable: boolean;
@@ -218,6 +228,9 @@ export interface EngineEvents {
   /** Bỏ báo lỗi đăng nhập đang hiện. */
   'cmd:account-dismiss': Record<string, never>;
   'cmd:cloud-resolve': { choices: readonly CloudChoice[] };
+  /** Mở một bảng xếp hạng: gửi thành tích của mình rồi tải bảng về. */
+  'cmd:leaderboard': { board: LeaderboardId };
+  'leaderboard:change': Leaderboard;
   /**
    * Một nút tay cầm vừa được bấm. `pause`, `stats`, `cards` là việc UI phải làm; `null` là nút khác (engine đã lo),
    * chỉ để những chỗ "bấm phím bất kỳ" nghe được.

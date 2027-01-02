@@ -83,6 +83,7 @@ const perEnemy = (path: string): string[] => [`enemies.am_hon.${path}`, `enemies
 
 /** Chỉ mục \"muốn chỉnh X thì sửa ở đâu", hiện ở trang `#/dev`. Cập nhật theo skill `dev-docs-sync`. */
 export const TUNING: readonly TuningEntry[] = [
+  { group: 'Điều khiển và giao diện', goal: 'Bảng xếp hạng hiện bao nhiêu người, phím mở ở thôn', file: 'src/data/leaderboard.ts', symbols: ['LEADERBOARD', 'LEADERBOARD_IDS'] },
   { group: 'Nhân vật', goal: 'Skin: khoá hay mở, nội tại, cộng sát thương theo hệ', file: 'src/data/skins.ts', symbols: ['SKINS', 'SKIN_IDS', 'isSkinOpen'], note: 'Đổi số xong chỉ đo cân bằng khi người dùng xác nhận.' },
   { group: 'Nhân vật', goal: 'Máu tối đa', file: CONFIG, symbols: perPreset('maxHp') },
   { group: 'Nhân vật', goal: 'Những nhân vật chọn được, và thứ tự trong bảng Nhân vật', file: CONFIG, symbols: ['DEFAULT_PRESET', 'PRESET_IDS', 'CHARACTER_PRESETS'], note: 'Skin nào khoá thì xem SKINS. PRESET_IDS tự lấy theo CHARACTER_PRESETS.' },

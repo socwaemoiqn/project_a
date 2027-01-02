@@ -1127,6 +1127,21 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['EMAIL_DOMAIN ghép với tên đăng nhập. Đổi nó thì tài khoản cũ không đăng nhập được nữa.', 'Bảng và phân quyền ở docs/supabase/saves.sql.'],
     related: ['src/engine/sandbox/CloudSync.ts', 'src/components/AccountDialog.tsx'],
   },
+  'src/data/leaderboard.ts': {
+    summary: 'Số liệu của bảng xếp hạng: hai bảng, số người hiện và phím mở ở thôn.',
+    tweaks: ['Số người đứng đầu được hiện và phím mở: LEADERBOARD.'],
+    related: ['src/components/LeaderboardDialog.tsx', 'src/engine/core/cloudApi.ts'],
+  },
+  'src/engine/systems/Ranking.ts': {
+    summary: 'Suy cảnh giới và lực chiến cao nhất từ các ô lưu để đưa lên bảng xếp hạng.',
+    tweaks: ['Thứ tự xếp cảnh giới: realmScore. Nguồn chỉ số tính vào lực chiến: powerOf.'],
+    related: ['src/data/power.ts', 'src/engine/sandbox/CloudSync.ts'],
+  },
+  'src/components/LeaderboardDialog.tsx': {
+    summary: 'Bảng xếp hạng Cảnh giới và Lực chiến, mở từ menu, thôn và bảng tạm dừng.',
+    tweaks: ['Cột và cách ghi tên cảnh giới: Row, realmName. Dáng ở .leaderboard trong global.css.'],
+    related: ['src/engine/sandbox/CloudSync.ts', 'src/data/leaderboard.ts', 'src/styles/global.css'],
+  },
   'src/engine/core/cloudPlan.ts': {
     summary: 'Luật đồng bộ một ô lưu: giữ nguyên, đẩy lên, tải về hay hỏi người chơi.',
     related: ['src/engine/sandbox/CloudSync.ts'],

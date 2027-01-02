@@ -754,6 +754,11 @@ export interface Strings {
     /** Hai chữ dùng khi `IS_ACCOUNT_REQUIRED`: nút chính ở menu và dòng nhắc trong hộp thoại. */
     playLocked: string; required: string;
   };
+  leaderboard: {
+    title: string; you: string; mine: string; rank: string; name: string; realm: string; power: string; refresh: string; empty: string; unranked: string;
+    boards: Record<'realm' | 'power', string>;
+    status: Record<'loading' | 'signed-out' | 'offline' | 'error', string>;
+  };
   records: string;
   noRecords: string;
   recordKinds: Record<'fastestWin' | 'longestRun' | 'mostKills', string>;
@@ -1711,6 +1716,12 @@ const vi: Strings = {
   cancel: 'Giữ lại',
   lastPlayed: 'Chơi lần cuối',
   notPersistent: 'Trình duyệt đang chặn việc lưu. Kỷ lục và cài đặt sẽ mất khi đóng trang.',
+  leaderboard: {
+    title: 'Bảng xếp hạng', you: 'Bạn', mine: 'Hạng của bạn', rank: 'Hạng', name: 'Đạo hữu', realm: 'Cảnh giới', power: 'Lực chiến', refresh: 'Làm mới',
+    empty: 'Chưa có ai trên bảng.', unranked: 'Bạn chưa có tên trên bảng. Vào thôn tu luyện rồi bấm Làm mới.',
+    boards: { realm: 'Xếp hạng Cảnh giới', power: 'Xếp hạng Lực chiến' },
+    status: { loading: 'Đang tải bảng xếp hạng…', 'signed-out': 'Đăng nhập tài khoản để xem bảng xếp hạng.', offline: 'Chưa nối được máy chủ. Kiểm tra mạng rồi bấm Làm mới.', error: 'Chưa tải được bảng xếp hạng. Thử lại sau.' },
+  },
   account: {
     title: 'Tài khoản', signIn: 'Đăng nhập', register: 'Đăng ký', signOut: 'Đăng xuất', username: 'Tên đăng nhập', password: 'Mật khẩu', repeat: 'Nhập lại mật khẩu',
     nameRule: '3 đến 20 ký tự: chữ không dấu, số và dấu _', passwordRule: 'Ít nhất 8 ký tự', mismatch: 'Hai mật khẩu chưa giống nhau',
@@ -2676,6 +2687,12 @@ const en: Strings = {
   cancel: 'Keep it',
   lastPlayed: 'Last played',
   notPersistent: 'Your browser is blocking saves. Records and settings will be lost when you close the page.',
+  leaderboard: {
+    title: 'Leaderboard', you: 'You', mine: 'Your rank', rank: 'Rank', name: 'Cultivator', realm: 'Realm', power: 'Combat power', refresh: 'Refresh',
+    empty: 'Nobody is ranked yet.', unranked: 'You are not ranked yet. Train in the village, then refresh.',
+    boards: { realm: 'Realm ranking', power: 'Power ranking' },
+    status: { loading: 'Loading the leaderboard…', 'signed-out': 'Sign in to see the leaderboard.', offline: 'Cannot reach the server. Check your connection, then refresh.', error: 'Could not load the leaderboard. Try again later.' },
+  },
   account: {
     title: 'Account', signIn: 'Sign in', register: 'Sign up', signOut: 'Sign out', username: 'Username', password: 'Password', repeat: 'Repeat password',
     nameRule: '3 to 20 characters: letters a–z, digits and _', passwordRule: 'At least 8 characters', mismatch: 'The passwords do not match',
