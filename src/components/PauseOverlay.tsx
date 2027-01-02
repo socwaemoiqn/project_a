@@ -1,5 +1,5 @@
 /**
- * @file Nút và bảng tạm dừng: tiếp tục, chơi lại, về thôn (hỏi lại, giữ Linh Thạch như khi thua), về màn hình chính, mở cài đặt và bảng chỉ số (cũng mở được bằng Tab). Tự dừng khi rời cửa sổ hoặc đổi tab. Tay cầm: nút Menu tạm dừng, nút View mở bảng chỉ số, rút tay cầm đang dùng thì tự dừng.
+ * @file Nút và bảng tạm dừng: tiếp tục, chơi lại, về thôn (hỏi lại, giữ Linh Thạch như khi thua), về màn hình chính, mở cài đặt, bảng xếp hạng và bảng chỉ số (cũng mở được bằng Tab). Tự dừng khi rời cửa sổ hoặc đổi tab. Tay cầm: nút Menu tạm dừng, nút View mở bảng chỉ số, rút tay cầm đang dùng thì tự dừng.
  * Gửi `cmd:pause` cho engine và hiện theo `pause:change`; luật tạm dừng nằm ở `RunFlow`.
  */
 import { useCallback, useEffect, useState } from 'react';
@@ -7,6 +7,7 @@ import type { Strings } from '../data/locale';
 import type { EventBus } from '../engine/core/EventBus';
 import { Dialog } from './Dialog';
 import { keepGameFocus } from './GameHUD';
+import { LeaderboardDialog, useHasLeaderboard } from './LeaderboardDialog';
 import { SettingsDialog } from './SettingsDialog';
 import { StatsDialog } from './StatsDialog';
 import { JadeCorners } from './TitleAssets';
@@ -19,7 +20,7 @@ interface PauseOverlayProps {
 }
 
 /** Hộp thoại đang mở. `quickStats` là bảng chỉ số mở thẳng từ trận bằng Tab, đóng lại thì chơi tiếp luôn. */
-type OpenDialog = 'settings' | 'stats' | 'quickStats' | 'leave' | null;
+type OpenDialog = 'settings' | 'stats' | 'quickStats' | 'leave' | 'ranking' | null;
 
 /**
  * Tạm dừng bằng phím Esc, nút ở góc phải trên, hoặc tự động khi rời cửa sổ. Lúc đang chọn công pháp thì engine bỏ qua
@@ -28,6 +29,7 @@ type OpenDialog = 'settings' | 'stats' | 'quickStats' | 'leave' | null;
 export function PauseOverlay({ bus, strings, isInVillage }: PauseOverlayProps) {
   const [isPaused, setIsPaused] = useState(false);
   const [dialog, setDialog] = useState<OpenDialog>(null);
+  const hasLeaderboard = useHasLeaderboard(bus);
   const closeStats = useCallback(() => {
     if (dialog === 'quickStats') bus.emit('cmd:pause', { isPaused: false });
     setDialog(null);
@@ -105,6 +107,7 @@ export function PauseOverlay({ bus, strings, isInVillage }: PauseOverlayProps) {
             <h1 id="pause-title">{strings.paused}</h1>
             <button type="button" className="primary" autoFocus onClick={toggle}>{strings.resume}</button>
             {!isInVillage && <button type="button" onClick={() => setDialog('stats')}>{strings.stats}</button>}
+            {hasLeaderboard && <button type="button" onClick={() => setDialog('ranking')}>{strings.leaderboard.title}</button>}
             <button type="button" onClick={() => setDialog('settings')}>{strings.settings}</button>
             {!isInVillage && <button type="button" onClick={() => bus.emit('cmd:restart', {})}>{strings.playAgain}</button>}
             {!isInVillage && <button type="button" onClick={() => setDialog('leave')}>{strings.toVillage}</button>}
@@ -119,6 +122,7 @@ export function PauseOverlay({ bus, strings, isInVillage }: PauseOverlayProps) {
               <p>{strings.leaveRun.text}</p>
             </Dialog>
           )}
+          {dialog === 'ranking' && <LeaderboardDialog bus={bus} strings={strings} onClose={() => setDialog(null)} />}
           {dialog === 'settings' && <SettingsDialog bus={bus} strings={strings} onClose={() => setDialog(null)} />}
           {dialog === 'stats' && <StatsDialog bus={bus} strings={strings} onClose={closeStats} />}
         </div>

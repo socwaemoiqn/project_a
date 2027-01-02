@@ -1,5 +1,5 @@
 /**
- * @file Giao diện khi ở thôn: dòng nhắc việc cần làm, nút của người hoặc trận đang đứng gần (phím F), nút bảng nhân vật (phím C), nút túi đồ (phím B), nút trang Kỹ năng (phím G, `SkillsScreen`), khung thoại, và lúc đang độ kiếp thì chỉ còn nút bỏ qua.
+ * @file Giao diện khi ở thôn: dòng nhắc việc cần làm, nút của người hoặc trận đang đứng gần (phím F), nút bảng nhân vật (phím C), nút túi đồ (phím B), nút trang Kỹ năng (phím G, `SkillsScreen`), nút bảng xếp hạng (phím X, `LeaderboardDialog`), khung thoại, và lúc đang độ kiếp thì chỉ còn nút bỏ qua.
  * Nghe `village:change`, `dialogue:change`, gửi `cmd:talk`, `cmd:village-panel`, `cmd:start`. Nghe `skills:short` (ra cổng khi bộ thiếu kỹ năng) thì mở `LoadoutDialog`. Mở `CharacterDialog`, `StageDialog`, `InventoryDialog`, `ShopDialog`, `SeclusionDialog` (đài bế quan), `MemoryDialog` (sổ ký ức) và `BreakthroughDone`. Ở Phường thị, lại gần người nào thì hiện câu chào của người đó. Luật nằm ở `StoryFlow` trong src/engine/sandbox/.
  */
 import { useCallback, useEffect, useState } from 'react';
@@ -14,6 +14,8 @@ import { BountyDialog } from './BountyDialog';
 import { CharacterDialog, type CharacterTab } from './CharacterDialog';
 import { DialogueBox } from './DialogueBox';
 import { keepGameFocus } from './GameHUD';
+import { LeaderboardDialog, useHasLeaderboard } from './LeaderboardDialog';
+import { LEADERBOARD } from '../data/leaderboard';
 import { InventoryDialog } from './InventoryDialog';
 import { CraftDialog, type CraftTarget } from './CraftDialog';
 import { LoadoutDialog } from './LoadoutDialog';
@@ -51,7 +53,8 @@ export function VillageHUD({ bus, strings, lang, onFilm }: VillageHUDProps) {
   const [kit, setKit] = useState<EngineEvents['loadout:change'] | null>(null);
   const [save, setSave] = useState<EngineEvents['save:change'] | null>(null);
   const [isPaused, setIsPaused] = useState(false);
-  const [dialog, setDialog] = useState<CharacterTab | 'stages' | 'seclusion' | 'bag' | 'shop' | 'board' | 'memory' | 'arts' | 'skills' | 'craft' | null>(null);
+  const [dialog, setDialog] = useState<CharacterTab | 'stages' | 'seclusion' | 'bag' | 'shop' | 'board' | 'memory' | 'arts' | 'skills' | 'craft' | 'ranking' | null>(null);
+  const hasLeaderboard = useHasLeaderboard(bus);
   /** Chỗ mở sẵn của màn Chế tạo khi vào từ Túi đồ. */
   const [craftTarget, setCraftTarget] = useState<CraftTarget>();
   const openCraft = useCallback((target?: CraftTarget): void => {
@@ -100,10 +103,11 @@ export function VillageHUD({ bus, strings, lang, onFilm }: VillageHUDProps) {
       else if (code === 'KeyB') setDialog('bag');
       else if (code === 'KeyH') openCraft();
       else if (code === 'KeyG') setDialog('arts');
+      else if (code === LEADERBOARD.villageKey && hasLeaderboard) setDialog('ranking');
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [bus, near, isBusy, openNear, openCraft]);
+  }, [bus, near, isBusy, openNear, openCraft, hasLeaderboard]);
 
   if (dialogue) return <DialogueBox key={dialogue.id} bus={bus} strings={strings} lang={lang} id={dialogue.id} isWhiteHair={dialogue.isWhiteHair} />;
   if (!village) return null;
@@ -144,6 +148,12 @@ export function VillageHUD({ bus, strings, lang, onFilm }: VillageHUDProps) {
       <button type="button" className="village-arts" onMouseDown={keepGameFocus} onClick={() => setDialog('arts')}>
         <kbd>G</kbd>{strings.skillsPage.title}
       </button>
+      {hasLeaderboard && (
+        <button type="button" className="village-rank" onMouseDown={keepGameFocus} onClick={() => setDialog('ranking')}>
+          <kbd>X</kbd>{strings.leaderboard.title}
+        </button>
+      )}
+      {dialog === 'ranking' && <LeaderboardDialog bus={bus} strings={strings} onClose={close} />}
       {dialog === 'bag' && <InventoryDialog bus={bus} strings={strings} save={slot} onClose={close} onCraft={openCraft} onStages={() => setDialog('stages')} />}
       {dialog === 'craft' && <CraftDialog bus={bus} strings={strings} save={slot} initial={craftTarget} onClose={close} onGear={() => setDialog('gear')} />}
       {dialog === 'shop' && <ShopDialog bus={bus} strings={strings} save={slot} onClose={close} />}

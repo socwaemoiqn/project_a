@@ -20,6 +20,7 @@ import { DamageTable } from './DamageTable';
 import { Dialog } from './Dialog';
 import { LangButtons } from './GameHUD';
 import { formatTime } from './formatTime';
+import { LeaderboardDialog } from './LeaderboardDialog';
 import { MenuBackdrop } from './MenuBackdrop';
 import { SaveSlotsDialog } from './SaveSlotsDialog';
 import { IS_ACCOUNT_REQUIRED } from '../data/settings';
@@ -61,7 +62,7 @@ export function MenuScreens(props: MenuScreensProps) {
 /** Menu nằm bên trái, trên hình nền luân phiên. */
 function StartScreen({ bus, strings, lang, flow, onFilm }: MenuScreensProps) {
   const [save, setSave] = useState<EngineEvents['save:change'] | null>(null);
-  const [dialog, setDialog] = useState<'stages' | 'slots' | 'settings' | 'changelog' | 'films' | 'wiki' | 'account' | null>(null);
+  const [dialog, setDialog] = useState<'stages' | 'slots' | 'settings' | 'changelog' | 'films' | 'wiki' | 'account' | 'ranking' | null>(null);
   const [account, setAccount] = useState<EngineEvents['account:change'] | null>(null);
   /** Bảng chọn bản lưu tự mở một lần cho mỗi đợt lệch; bấm Để sau thì thôi. */
   const hasConflicts = (account?.conflicts.length ?? 0) > 0;
@@ -110,6 +111,7 @@ function StartScreen({ bus, strings, lang, flow, onFilm }: MenuScreensProps) {
           {films.length > 0 && !mustSignIn && <button type="button" className="film-button" onClick={() => (films.length > 1 ? setDialog('films') : onFilm(films[0], true))}>{strings.filmList}</button>}
           <button type="button" className="wiki-button" onClick={() => setDialog('wiki')}>{strings.wiki.title}</button>
           <button type="button" className="settings-button" onClick={() => setDialog('settings')}>{strings.settings}</button>
+          {account?.isAvailable && !mustSignIn && <button type="button" className="rank-button" onClick={() => setDialog('ranking')}>{strings.leaderboard.title}</button>}
           {account?.isAvailable && (
             <button type="button" className="account-button" onClick={() => setDialog('account')}>{strings.account.title}</button>
           )}
@@ -131,6 +133,7 @@ function StartScreen({ bus, strings, lang, flow, onFilm }: MenuScreensProps) {
         <SaveSlotsDialog bus={bus} strings={strings} lang={lang} save={save} owner={account?.isAvailable ? account.username : undefined} onClose={() => setDialog(null)} />
       )}
       {dialog === 'account' && account && <AccountDialog bus={bus} strings={strings} lang={lang} account={account} onClose={() => setDialog(null)} />}
+      {dialog === 'ranking' && <LeaderboardDialog bus={bus} strings={strings} onClose={() => setDialog(null)} />}
       {dialog === 'settings' && <SettingsDialog bus={bus} strings={strings} onClose={() => setDialog(null)} />}
       {dialog === 'wiki' && <Suspense fallback={null}><WikiDialog bus={bus} strings={strings} onClose={() => setDialog(null)} /></Suspense>}
       {dialog === 'films' && (

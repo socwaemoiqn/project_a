@@ -2,14 +2,17 @@
  * @file Tài khoản và đồng bộ ô lưu với Supabase. Đã đăng nhập thì tài khoản là bản chính: game dùng kho ô lưu riêng của tài khoản (`SaveStore.useAccount`), trình duyệt chỉ giữ bản tạm để mất mạng không mất tiến trình.
  * Đăng xuất thì về ô khách; đăng ký mới nhận bản chép của ô khách.
  * Đồng bộ lúc mở game, lúc đăng nhập, vài giây sau khi ô lưu đổi, khi về menu, khi ẩn tab và khi có mạng lại. Bản trên mạng chỉ được ghi xuống máy khi đang ở menu.
+ * Đồng bộ xong thì gửi thành tích lên bảng xếp hạng (`Ranking`), và tải bảng khi có `cmd:leaderboard`.
  * Luật từng ô ở `cloudPlan`, gọi mạng ở `cloudApi`. Giao diện là `AccountDialog`, qua `account:change` và các lệnh `cmd:account-*`, `cmd:cloud-*`. `SandboxEngine` tạo.
  */
 import { version } from '../../../package.json';
+import type { LeaderboardId } from '../../data/leaderboard';
 import { SAVE_SLOTS } from '../../data/settings';
 import * as api from '../core/cloudApi';
 import { planSlot } from '../core/cloudPlan';
-import type { CloudAccount, CloudChoice, CloudConflict, EventBus } from '../core/EventBus';
+import type { CloudAccount, CloudChoice, CloudConflict, EventBus, Leaderboard } from '../core/EventBus';
 import type { SaveData, SaveStore } from '../core/SaveStore';
+import { standingOf } from '../systems/Ranking';
 
 const SESSION_NOTE = 'cloud-session';
 const SYNC_NOTE = 'cloud-sync';
@@ -63,6 +66,8 @@ export class CloudSync {
   private isDisposed = false;
   /** Lúc tạo phải đổi kho ô lưu, nên `start` đọc lại ô đang dùng. */
   private isSwitched = false;
+  /** Thành tích đã gửi gần nhất, để không gửi lại khi chưa đổi. */
+  private published = '';
   private readonly abort = new AbortController();
   private readonly unsubscribe: (() => void)[];
 
@@ -74,6 +79,7 @@ export class CloudSync {
       bus.on('cmd:cloud-sync', () => void this.sync()),
       bus.on('cmd:account-dismiss', () => this.dismissError()),
       bus.on('cmd:cloud-resolve', ({ choices }) => void this.run(() => this.reconcile(choices))),
+      bus.on('cmd:leaderboard', ({ board }) => void this.showRanking(board)),
       bus.on('flow:change', ({ phase }) => { if (phase === 'MENU') this.schedule(0); }),
     ];
     const owner = api.isCloudConfigured ? this.session?.userId ?? null : null;
@@ -278,10 +284,46 @@ export class CloudSync {
       if (await this.merge(session, row, choices)) {
         this.status = 'synced';
         this.error = null;
+        if (this.conflicts.length === 0) await this.publish(session);
         return this.report();
       }
     }
     throw new api.CloudFailure('unknown', 'The cloud save keeps changing');
+  }
+
+  /** Gửi thành tích của tài khoản. Hỏng (ví dụ chưa tạo bảng trên máy chủ) thì đồng bộ ô lưu vẫn tính là xong. */
+  private async publish(session: api.CloudSession): Promise<void> {
+    const { saves } = this.context;
+    if (saves.account !== session.userId) return;
+    const standing = standingOf(saves.loadSlots());
+    const key = `${session.userId}:${JSON.stringify(standing)}`;
+    if (!standing || key === this.published) return;
+    try {
+      await api.writeStanding(session, standing);
+      this.published = key;
+    } catch (error) {
+      console.warn('Could not publish the standing', error);
+    }
+  }
+
+  /** Xếp hàng sau lần đồng bộ, để bảng có thành tích mới nhất của mình. */
+  private async showRanking(board: LeaderboardId): Promise<void> {
+    const { bus } = this.context;
+    const report = (status: Leaderboard['status'], rows: Leaderboard['rows'] = [], me: Leaderboard['me'] = null): void => {
+      if (!this.isDisposed) bus.emit('leaderboard:change', { board, status, rows, me });
+    };
+    if (!api.isCloudConfigured || !this.session) return report('signed-out');
+    report('loading');
+    await this.sync();
+    try {
+      const session = await this.freshSession();
+      if (!session) return report('signed-out');
+      const { rows, me } = await api.fetchRanking(session, board);
+      report('ready', rows, me);
+    } catch (error) {
+      console.warn('Could not load the leaderboard', error);
+      report(error instanceof api.CloudFailure && error.code === 'offline' ? 'offline' : 'error');
+    }
   }
 
   /** @returns false nếu máy khác vừa ghi trước, cần đọc lại */

@@ -1,7 +1,10 @@
 /**
- * @file Gọi Supabase bằng `fetch`: đăng ký, đăng nhập bằng tên, làm mới phiên, và đọc ghi dòng ô lưu của tài khoản (bảng ở docs/supabase/saves.sql).
+ * @file Gọi Supabase bằng `fetch`: đăng ký, đăng nhập bằng tên, làm mới phiên, đọc ghi dòng ô lưu của tài khoản (bảng ở docs/supabase/saves.sql) và bảng xếp hạng (docs/supabase/leaderboard.sql).
  * Chỉ dùng publishable key, lấy từ biến môi trường lúc build. Thiếu biến thì `isCloudConfigured` là false và game không hiện phần tài khoản. `CloudSync` là nơi gọi duy nhất.
  */
+import { LEADERBOARD, type LeaderboardId } from '../../data/leaderboard';
+import type { Standing } from '../systems/Ranking';
+
 const URL_BASE = (import.meta.env.VITE_SUPABASE_URL ?? '').replace(/\/+$/, '');
 const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? '';
 /** Supabase đăng nhập bằng email, nên tên được ghép thành một địa chỉ không nhận thư. Đổi miền này thì tài khoản cũ không vào được nữa. */
@@ -134,4 +137,53 @@ export async function writeRow(session: CloudSession, data: unknown, revision: n
     method: 'PATCH', token, headers, body: JSON.stringify({ data, revision: revision + 1, updated_at: new Date().toISOString() }),
   });
   return (rows as unknown[]).length > 0;
+}
+
+/** Một dòng của bảng xếp hạng, kèm thứ hạng do máy chủ tính cho cả hai bảng. */
+export interface RankRow {
+  userId: string;
+  name: string;
+  standing: Standing;
+  realmRank: number;
+  powerRank: number;
+}
+
+interface RankRecord {
+  user_id: string;
+  name: string;
+  realm: number;
+  cultivation: number;
+  foundation: Standing['foundation'];
+  foundation_step: number;
+  power: number;
+  realm_rank: number;
+  power_rank: number;
+}
+
+const toRankRow = (row: RankRecord): RankRow => ({
+  userId: row.user_id,
+  name: row.name,
+  standing: { realm: row.realm, cultivation: row.cultivation, foundation: row.foundation, foundationStep: row.foundation_step, power: row.power },
+  realmRank: row.realm_rank,
+  powerRank: row.power_rank,
+});
+
+/** Ghi thành tích của tài khoản. Tên và giờ do máy chủ tự điền, nên không giả tên người khác được. */
+export async function writeStanding(session: CloudSession, { realm, cultivation, foundation, foundationStep, power }: Standing): Promise<void> {
+  await request('/rest/v1/leaderboard?on_conflict=user_id', {
+    method: 'POST', token: session.accessToken, headers: { Prefer: 'resolution=merge-duplicates' },
+    body: JSON.stringify({ user_id: session.userId, realm, cultivation, foundation, foundation_step: foundationStep, power }),
+  });
+}
+
+/** Những người đứng đầu một bảng, và dòng của chính mình (null là chưa có). */
+export async function fetchRanking(session: CloudSession, board: LeaderboardId): Promise<{ rows: RankRow[]; me: RankRow | null }> {
+  const view = '/rest/v1/leaderboard_ranked?select=*';
+  const init = { method: 'GET', token: session.accessToken };
+  const [top, mine] = await Promise.all([
+    request(`${view}&order=${board}_rank.asc,updated_at.asc&limit=${LEADERBOARD.size}`, init),
+    request(`${view}&user_id=eq.${session.userId}`, init),
+  ]);
+  const me = (mine as RankRecord[])[0];
+  return { rows: (top as RankRecord[]).map(toRankRow), me: me ? toRankRow(me) : null };
 }
