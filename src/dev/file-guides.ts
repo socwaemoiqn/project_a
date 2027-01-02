@@ -1122,6 +1122,24 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Đuôi file: SAVE_EXTENSION. Đổi khoá hoặc đầu file thì file cũ không mở được nữa.'],
     related: ['src/engine/core/SaveStore.ts', 'src/components/SaveSlotsDialog.tsx'],
   },
+  'src/engine/core/cloudApi.ts': {
+    summary: 'Gọi Supabase: đăng ký, đăng nhập bằng tên, làm mới phiên, đọc ghi ô lưu online. Khoá lấy từ biến môi trường lúc build; thiếu thì game không hiện phần tài khoản.',
+    tweaks: ['EMAIL_DOMAIN ghép với tên đăng nhập. Đổi nó thì tài khoản cũ không đăng nhập được nữa.', 'Bảng và phân quyền ở docs/supabase/saves.sql.'],
+    related: ['src/engine/sandbox/CloudSync.ts', 'src/components/AccountDialog.tsx'],
+  },
+  'src/engine/core/cloudPlan.ts': {
+    summary: 'Luật đồng bộ một ô lưu: giữ nguyên, đẩy lên, tải về hay hỏi người chơi.',
+    related: ['src/engine/sandbox/CloudSync.ts'],
+  },
+  'src/engine/sandbox/CloudSync.ts': {
+    summary: 'Tài khoản và đồng bộ ba ô lưu với Supabase: lúc mở game, khi đăng nhập, sau khi ô lưu đổi, khi về menu và khi ẩn tab.',
+    tweaks: ['Gom lần đẩy: PUSH_DELAY_MS.'],
+    related: ['src/engine/core/cloudApi.ts', 'src/engine/core/cloudPlan.ts', 'src/engine/core/SaveStore.ts', 'src/components/AccountDialog.tsx'],
+  },
+  'src/components/AccountDialog.tsx': {
+    summary: 'Hộp thoại tài khoản: đăng ký, đăng nhập, tình trạng đồng bộ, và màn chọn bản lưu khi máy với tài khoản khác nhau.',
+    related: ['src/engine/sandbox/CloudSync.ts', 'src/components/MenuScreens.tsx', 'src/components/Dialog.tsx'],
+  },
   'src/engine/core/saveCipher.ts': {
     summary: 'Mã hoá và ký chuỗi của ô lưu trong localStorage, chạy đồng bộ. Sửa một ký tự là bị nhận ra.',
     tweaks: ['Đổi SECRET hoặc MAGIC thì ô lưu đã mã hoá không đọc được nữa: phải giữ cách mở cũ song song.'],

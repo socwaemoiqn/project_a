@@ -47,6 +47,7 @@ import type { CultivationState, CultivationStep } from '../systems/Cultivation';
 import type { DamageEntry } from '../systems/DamageLedger';
 import type { TestEnemyId, TestRules, TestSetup } from '../sandbox/TestRoom';
 import type { Deal } from './deal';
+import type { CloudError } from './cloudApi';
 import type { RecordKind, SaveData } from './SaveStore';
 
 /** Các thẻ đang chờ chọn, cùng số lượt đổi thẻ và bỏ qua còn lại trong ván. */
@@ -184,7 +185,37 @@ export interface BoonOffer {
   stats: StatReport;
 }
 
+/** Một ô mà máy và tài khoản đang khác nhau, chờ người chơi chọn. Null là bên đó để trống. */
+export interface CloudConflict {
+  slot: number;
+  local: SaveData | null;
+  cloud: SaveData | null;
+}
+
+export interface CloudChoice {
+  slot: number;
+  keep: 'local' | 'cloud';
+}
+
+export interface CloudAccount {
+  /** False khi bản build không có khoá Supabase: giao diện không hiện phần tài khoản. */
+  isAvailable: boolean;
+  /** Null là chưa đăng nhập. */
+  username: string | null;
+  /** `outdated` là bản trên mạng do bản game mới hơn ghi, cần tải lại trang. */
+  status: 'idle' | 'syncing' | 'synced' | 'offline' | 'outdated' | 'error';
+  error: CloudError | null;
+  syncedAt: number | null;
+  conflicts: readonly CloudConflict[];
+}
+
 export interface EngineEvents {
+  'account:change': CloudAccount;
+  /** Đăng nhập, hoặc đăng ký khi `isNew`. */
+  'cmd:account-sign-in': { username: string; password: string; isNew: boolean };
+  'cmd:account-sign-out': Record<string, never>;
+  'cmd:cloud-sync': Record<string, never>;
+  'cmd:cloud-resolve': { choices: readonly CloudChoice[] };
   /**
    * Một nút tay cầm vừa được bấm. `pause`, `stats`, `cards` là việc UI phải làm; `null` là nút khác (engine đã lo),
    * chỉ để những chỗ "bấm phím bất kỳ" nghe được.

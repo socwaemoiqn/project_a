@@ -3,6 +3,7 @@
  * Mỗi ô nhớ cả số sao cao nhất của từng ải (`stars`), các mốc tu luyện đã báo (`perksSeen`) và những gì người chơi đã thấy ở bảng Bộ kỹ năng (`loadoutSeen`). Sao của bậc Khó và Hiểm lưu riêng ở `tierStars`.
  * Lúc Trainer bật (`openDraft`) thì các ô lưu nằm trong bộ nhớ, còn cài đặt vẫn ghi thật. Linh Thạch, linh dược và đan chỉ đổi qua `transact`. `SandboxEngine` và `RunFlow` gọi; UI chỉ nhận dữ liệu qua `save:change` và `settings:change`.
  * Ô lưu được mã hoá và ký (`saveCipher`), kèm một bản sao y hệt ở khoá `.good`: bản chính bị sửa hoặc hỏng thì lấy lại bản sao. Bản JSON của game cũ được chuyển sang dạng mới ở lần đọc đầu. Cài đặt vẫn để JSON thường.
+ * Đồng bộ online (`CloudSync`) đọc ghi ô lưu qua đây: `normalizeSlot`, `onSlotChange`, ghi chú `readNote` và bản giữ lại `.sync-backup`.
  * Đổi mã hoặc cấu trúc thì thêm bước vào cuối `SLOT_MIGRATIONS` hoặc `SETTINGS_MIGRATIONS`.
  */
 import { affordBodyNodes, fitBodyNodes } from '../systems/BodyTree';
@@ -146,6 +147,8 @@ const ACTIVE_KEY = `${PREFIX}active-slot`;
 const BACKUP_SUFFIX = '.backup';
 /** Bản sao của ô lưu lần ghi gần nhất, dùng khi bản chính không còn đúng chữ ký. */
 const GOOD_SUFFIX = '.good';
+/** Bản bị thay khi đồng bộ online, giữ lại phòng chọn nhầm. */
+const SYNC_SUFFIX = '.sync-backup';
 
 /**
  * Phần tử thứ i nâng dữ liệu từ phiên bản i + 1 lên i + 2, nên phiên bản hiện tại là số phần tử cộng 1. Đổi tên hoặc đổi
@@ -541,6 +544,8 @@ export class SaveStore {
   private slots: KeyValueStorage;
   /** Ô đang dùng của bản lưu thật, giữ trong lúc dùng bản lưu tạm. */
   private realSlot: number | null = null;
+  /** Gọi sau mỗi lần một ô của bản lưu thật được ghi hoặc xoá. */
+  onSlotChange: ((slot: number, isDeleted: boolean) => void) | null = null;
 
   constructor(private readonly storage: KeyValueStorage = new BrowserStorage()) {
     this.slots = storage;
@@ -550,6 +555,41 @@ export class SaveStore {
 
   get isPersistent(): boolean {
     return this.storage.isPersistent;
+  }
+
+  /** Đang dùng bản lưu tạm. */
+  get isDraft(): boolean {
+    return this.slots !== this.storage;
+  }
+
+  /** Ghi chú nhỏ của phần đồng bộ online (phiên đăng nhập, mốc đồng bộ). Luôn ghi thật, kể cả khi đang dùng bản tạm. */
+  readNote(name: string): string | null {
+    return this.storage.get(PREFIX + name);
+  }
+
+  writeNote(name: string, text: string | null): void {
+    if (text === null) this.storage.remove(PREFIX + name);
+    else this.storage.set(PREFIX + name, text);
+  }
+
+  /** Đọc nội dung xuất ra của một ô, có thể từ bản game cũ. Null là hỏng hoặc do bản game mới hơn ghi. */
+  previewSlot(text: string): SaveData | null {
+    try {
+      return this.decode(text, SLOT_MIGRATIONS, readSave);
+    } catch (error) {
+      console.warn('Could not read a cloud save', error);
+      return null;
+    }
+  }
+
+  /** Đưa nội dung xuất ra của một ô về đúng dạng `exportSlot` của bản game này, để so bằng nhau được. */
+  normalizeSlot(text: string): string | null {
+    const save = this.previewSlot(text);
+    return save && JSON.stringify({ version: SLOT_MIGRATIONS.length + 1, data: save });
+  }
+
+  keepSyncBackup(slot: number, text: string): void {
+    if (this.isSlot(slot)) this.slots.set(slotKey(slot) + SYNC_SUFFIX, sealText(text));
   }
 
   /** Từ đây mọi ô lưu, kể cả lựa chọn đang dùng ô nào, đọc ghi ở nơi khác. Cài đặt không đổi. */
@@ -636,6 +676,7 @@ export class SaveStore {
     this.slots.remove(slotKey(slot));
     this.slots.remove(slotKey(slot) + BACKUP_SUFFIX);
     this.slots.remove(slotKey(slot) + GOOD_SUFFIX);
+    if (!this.isDraft) this.onSlotChange?.(slot, true);
   }
 
   /** Nhớ nhân vật, màn và bộ kỹ năng vừa chọn. Ô trống thì được tạo ở đây. */
@@ -752,6 +793,7 @@ export class SaveStore {
 
   private writeSlot(slot: number, save: SaveData): void {
     this.storeSlot(slotKey(slot), JSON.stringify({ version: SLOT_MIGRATIONS.length + 1, data: save }));
+    if (!this.isDraft) this.onSlotChange?.(slot, false);
   }
 
   private storeSlot(key: string, text: string): void {
