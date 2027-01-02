@@ -4,6 +4,7 @@
  */
 import { useEffect, useState, type FormEvent } from 'react';
 import type { Lang, Strings } from '../data/locale';
+import { IS_ACCOUNT_REQUIRED } from '../data/settings';
 import { MIN_PASSWORD, USERNAME_PATTERN } from '../engine/core/cloudApi';
 import type { CloudAccount, CloudChoice, EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
@@ -61,7 +62,7 @@ function SignInDialog({ bus, strings, account, onClose }: AccountDialogProps) {
       title={text.title} closeLabel={strings.close} onClose={onClose}
       action={<button type="submit" form="account-form" className="primary" disabled={!isReady}>{isBusy ? text.syncing : isNew ? text.register : text.signIn}</button>}
     >
-      <p className="account-note">{text.guest}</p>
+      <p className="account-note">{IS_ACCOUNT_REQUIRED ? text.required : text.guest}</p>
       <div className="lang account-mode">
         <button type="button" aria-pressed={!isNew} onClick={() => { setNew(false); dismiss(); }}>{text.signIn}</button>
         <button type="button" aria-pressed={isNew} onClick={() => { setNew(true); dismiss(); }}>{text.register}</button>

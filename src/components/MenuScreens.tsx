@@ -22,6 +22,7 @@ import { LangButtons } from './GameHUD';
 import { formatTime } from './formatTime';
 import { MenuBackdrop } from './MenuBackdrop';
 import { SaveSlotsDialog } from './SaveSlotsDialog';
+import { IS_ACCOUNT_REQUIRED } from '../data/settings';
 import { SettingsDialog } from './SettingsDialog';
 import { preloadRegionArt } from './regionArt';
 import { StageDialog } from './StageDialog';
@@ -70,6 +71,9 @@ function StartScreen({ bus, strings, lang, flow, onFilm }: MenuScreensProps) {
   const hasSeenPrologue = films.includes('prologue');
   /** Người mới đi từ phim mở đầu vào thôn trước, nên chưa có lối tắt vào ải. */
   const hasPlayed = hasSeenPrologue || (slot !== null && (slot.milestones.length > 0 || Object.keys(slot.records).length > 0));
+  /** Đang khoá ô lưu: bảng ô lưu ẩn, và chưa đăng nhập thì chỉ có nút đăng nhập thay cho các lối vào ván. */
+  const isLocked = IS_ACCOUNT_REQUIRED && account?.isAvailable === true;
+  const mustSignIn = isLocked && account.username === null;
 
   useEffect(() => bus.on('loadout:change', setKit, { replay: true }), [bus]);
 
@@ -87,16 +91,23 @@ function StartScreen({ bus, strings, lang, flow, onFilm }: MenuScreensProps) {
       <div className="start-menu">
         <TitleMark title={strings.title} lines={strings.titleLines} />
         <p className="start-tagline">{strings.tagline}</p>
-        <button type="button" className="primary story-button" autoFocus onClick={() => (hasSeenPrologue ? bus.emit('cmd:village', {}) : onFilm('prologue', false))}>
-          {hasSeenPrologue ? strings.continueGame : strings.start}
+        <button
+          type="button" className="primary story-button" autoFocus
+          onClick={() => {
+            if (mustSignIn) setDialog('account');
+            else if (hasSeenPrologue) bus.emit('cmd:village', {});
+            else onFilm('prologue', false);
+          }}
+        >
+          {mustSignIn ? strings.account.playLocked : hasSeenPrologue ? strings.continueGame : strings.start}
         </button>
-        {hasPlayed && (
+        {hasPlayed && !mustSignIn && (
           <button type="button" className="stage-button" onClick={() => setDialog('stages')}>
             <MapIcon />{strings.chooseStage}
           </button>
         )}
         <div className="menu-links">
-          {films.length > 0 && <button type="button" className="film-button" onClick={() => (films.length > 1 ? setDialog('films') : onFilm(films[0], true))}>{strings.filmList}</button>}
+          {films.length > 0 && !mustSignIn && <button type="button" className="film-button" onClick={() => (films.length > 1 ? setDialog('films') : onFilm(films[0], true))}>{strings.filmList}</button>}
           <button type="button" className="wiki-button" onClick={() => setDialog('wiki')}>{strings.wiki.title}</button>
           <button type="button" className="settings-button" onClick={() => setDialog('settings')}>{strings.settings}</button>
           {account?.isAvailable && (
@@ -104,7 +115,7 @@ function StartScreen({ bus, strings, lang, flow, onFilm }: MenuScreensProps) {
           )}
         </div>
         <div className="row">
-          <button type="button" className="slot-button" onClick={() => setDialog('slots')}>{strings.slots}{save && ` ${save.slot + 1}`}</button>
+          {!isLocked && <button type="button" className="slot-button" onClick={() => setDialog('slots')}>{strings.slots}{save && ` ${save.slot + 1}`}</button>}
           <button type="button" className="version" onClick={() => setDialog('changelog')}>v{version} · {strings.changelog}</button>
           <LangButtons bus={bus} strings={strings} lang={lang} />
         </div>

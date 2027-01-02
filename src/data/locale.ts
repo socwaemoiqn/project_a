@@ -751,6 +751,8 @@ export interface Strings {
     errors: Record<'taken' | 'credentials' | 'weak' | 'rate' | 'session' | 'unknown', string>;
     conflictTitle: string; conflictText: string; onDevice: string; onCloud: string; empty: string; keep: string; later: string;
     resolve: string; played: string; realm: string; stars: string; challenges: string;
+    /** Hai chữ dùng khi `IS_ACCOUNT_REQUIRED`: nút chính ở menu và dòng nhắc trong hộp thoại. */
+    playLocked: string; required: string;
   };
   records: string;
   noRecords: string;
@@ -1723,6 +1725,7 @@ const vi: Strings = {
     conflictTitle: 'Chọn bản lưu', conflictText: 'Máy này và tài khoản đang khác nhau. Chọn bản muốn giữ cho từng ô; bản còn lại được cất một bản sao trên máy.',
     onDevice: 'Trên máy này', onCloud: 'Trên mạng', empty: 'Ô trống', keep: 'Giữ bản này', later: 'Để sau', resolve: 'Dùng bản đã chọn',
     played: 'Chơi lần cuối', realm: 'Cảnh giới', stars: 'Sao', challenges: 'Thử thách',
+    playLocked: 'Đăng nhập để chơi', required: 'Cần đăng nhập để chơi. Đăng ký mới thì tiến trình đang có trên máy này được chép sang tài khoản.',
   },
   records: 'Kỷ lục',
   noRecords: 'Chưa có kỷ lục ở ải này.',
@@ -2687,6 +2690,7 @@ const en: Strings = {
     conflictTitle: 'Choose a save', conflictText: 'This device and your account differ. Pick which one to keep for each slot; a copy of the other stays on this device.',
     onDevice: 'This device', onCloud: 'Online', empty: 'Empty slot', keep: 'Keep this one', later: 'Later', resolve: 'Use selected',
     played: 'Last played', realm: 'Realm', stars: 'Stars', challenges: 'Challenges',
+    playLocked: 'Sign in to play', required: 'Sign in to play. A new account gets a copy of the progress on this device.',
   },
   records: 'Records',
   noRecords: 'No records on this stage yet.',

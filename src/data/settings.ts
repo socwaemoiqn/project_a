@@ -89,3 +89,9 @@ export const HUD_WIDTH = 940;
 
 /** Số ô lưu. Giảm đi thì các ô thừa bị ẩn chứ không bị xoá. */
 export const SAVE_SLOTS = 3;
+
+/**
+ * Tạm khoá bảng ô lưu và bắt đăng nhập mới chơi được (người dùng yêu cầu ngày 2027-01-02). Đặt false là mở lại.
+ * Chỉ có tác dụng ở bản build có tài khoản; chạy không có khoá Supabase thì vẫn chơi khách với đủ bảng ô lưu.
+ */
+export const IS_ACCOUNT_REQUIRED = true;
