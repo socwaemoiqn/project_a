@@ -4,9 +4,9 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
-## 0.237.0 - 2027-01-02 15:25 - Đưa save khách lên server
+## 0.238.0 - 2027-01-02 15:35 - Ô tài khoản không nhập được file
 
-- [Tính năng] Đã đăng nhập thì bảng ô lưu có nút Đưa save lên server cho ô có save khách: chép vào ô cùng số của tài khoản, hỏi trước nếu ô đó đã có save. Ô khách giữ nguyên.
+- [Save] Đã đăng nhập thì không nhập file vào ô của tài khoản được nữa, để không quay lại tiến trình cũ. Xuất file vẫn dùng được, ô khách vẫn nhập như trước.
 
 ## 0.236.0 - 2027-01-02 14:45 - Đăng nhập thì dùng ô lưu của tài khoản
 

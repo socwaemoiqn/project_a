@@ -1,8 +1,8 @@
 /**
  * @file Hộp thoại đổi hoặc xoá ô lưu, có hỏi lại trước khi xoá.
  * Mỗi ô còn xuất ra file được và nhập lại từ file (hỏi lại trước khi ghi đè).
- * Khi đã đăng nhập, ô nào có save khách cùng số thì có nút đưa nó lên tài khoản.
- * Mở từ `MenuScreens`. Gửi `cmd:slot`, `cmd:slot-delete`, `cmd:slot-export`, `cmd:slot-import`, `cmd:slot-upload`; việc đọc ghi và mã hoá do engine lo.
+ * Ô của tài khoản chỉ xuất được, không nhập được, để không lùi được tiến trình.
+ * Mở từ `MenuScreens`. Gửi `cmd:slot`, `cmd:slot-delete`, `cmd:slot-export`, `cmd:slot-import`; việc đọc ghi và mã hoá do engine lo.
  */
 import { useEffect, useRef, useState } from 'react';
 import type { Lang, Strings } from '../data/locale';
@@ -40,8 +40,6 @@ export function SaveSlotsDialog({ bus, strings, lang, save, owner, onClose }: Sa
   /** File đã chọn, chờ xác nhận ghi đè. */
   const [incoming, setIncoming] = useState<{ slot: number; data: ArrayBuffer } | null>(null);
   const [status, setStatus] = useState('');
-  /** Ô đang chờ xác nhận ghi save khách đè lên. */
-  const [replacing, setReplacing] = useState<number | null>(null);
   const picker = useRef<HTMLInputElement>(null);
   const target = useRef(0);
 
@@ -63,11 +61,6 @@ export function SaveSlotsDialog({ bus, strings, lang, save, owner, onClose }: Sa
     if (save.slots[slot]) setIncoming({ slot, data });
     else bus.emit('cmd:slot-import', { slot, data });
   };
-  const upload = (slot: number): void => {
-    bus.emit('cmd:slot-upload', { slot });
-    setReplacing(null);
-    setStatus(strings.slotUploaded.replace('{slot}', String(slot + 1)));
-  };
   return (
     <Dialog title={strings.slots} closeLabel={strings.close} onClose={onClose}>
       {!save.isPersistent && <p role="alert">{strings.notPersistent}</p>}
@@ -84,7 +77,6 @@ export function SaveSlotsDialog({ bus, strings, lang, save, owner, onClose }: Sa
       <ul className="slot-list">
         {save.slots.map((data, slot) => {
           const isActive = slot === save.slot;
-          const guest = save.guestSlots?.[slot];
           return (
             <li key={slot} data-active={isActive}>
               <div>
@@ -94,7 +86,6 @@ export function SaveSlotsDialog({ bus, strings, lang, save, owner, onClose }: Sa
                     ? `${strings.wins}: ${countWins(data)} · ${strings.lastPlayed} ${new Date(data.playedAt).toLocaleDateString(lang)}`
                     : strings.slotEmpty}
                 </small>
-                {guest && <small>{strings.slotGuestSave.replace('{date}', new Date(guest.playedAt).toLocaleDateString(lang))}</small>}
               </div>
               {confirming === slot ? (
                 <div className="slot-actions">
@@ -124,20 +115,14 @@ export function SaveSlotsDialog({ bus, strings, lang, save, owner, onClose }: Sa
                   </button>
                   <button type="button" autoFocus onClick={() => setIncoming(null)}>{strings.cancel}</button>
                 </div>
-              ) : replacing === slot ? (
-                <div className="slot-actions">
-                  <button type="button" className="danger" onClick={() => upload(slot)}>{strings.slotUploadOverwrite.replace('{slot}', String(slot + 1))}</button>
-                  <button type="button" autoFocus onClick={() => setReplacing(null)}>{strings.cancel}</button>
-                </div>
               ) : (
                 <div className="slot-actions">
                   <button type="button" disabled={isActive} onClick={() => bus.emit('cmd:slot', { slot })}>
                     {isActive ? strings.slotActive : strings.slotUse}
                   </button>
                   {data && <button type="button" onClick={() => bus.emit('cmd:slot-export', { slot })}>{strings.slotExport}</button>}
-                  <button type="button" onClick={() => { target.current = slot; setStatus(''); picker.current?.click(); }}>{strings.slotImport}</button>
+                  {!owner && <button type="button" onClick={() => { target.current = slot; setStatus(''); picker.current?.click(); }}>{strings.slotImport}</button>}
                   {data && <button type="button" onClick={() => setConfirming(slot)}>{strings.slotDelete}</button>}
-                  {guest && <button type="button" onClick={() => (data ? setReplacing(slot) : upload(slot))}>{strings.slotUpload}</button>}
                 </div>
               )}
             </li>

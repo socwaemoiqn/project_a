@@ -925,7 +925,6 @@ export class SandboxEngine {
       bus.on('cmd:slot', ({ slot }) => this.run.selectSlot(slot)),
       bus.on('cmd:slot-delete', ({ slot }) => this.run.deleteSlot(slot)),
       bus.on('cmd:slot-export', ({ slot }) => void this.exportSlot(slot)),
-      bus.on('cmd:slot-upload', ({ slot }) => this.run.uploadGuestSlot(slot)),
       bus.on('cmd:slot-import', ({ slot, data }) => void this.importSlot(slot, data)),
       bus.on('save:change', () => this.refreshRealm(), { replay: true }),
       bus.on('settings:change', () => this.refreshRealm()),

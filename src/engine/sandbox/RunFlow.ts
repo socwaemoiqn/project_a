@@ -967,20 +967,13 @@ export class RunFlow {
     if (this.currentPhase === 'MENU' && this.context.saves.selectSlot(slot)) this.openSlot();
   }
 
-  /** Chép nội dung của file lưu vào một ô, chỉ ở màn hình bắt đầu. */
+  /** Chép nội dung của file lưu vào một ô, chỉ ở màn hình bắt đầu. Ô của tài khoản không nhận file, để không lùi được tiến trình. */
   importSlot(slot: number, text: string): boolean {
     const { saves } = this.context;
-    if (this.currentPhase !== 'MENU' || !saves.importSlot(slot, text)) return false;
+    if (this.currentPhase !== 'MENU' || saves.account !== null || !saves.importSlot(slot, text)) return false;
     if (slot === saves.activeSlot) this.openSlot();
     else this.emitSave();
     return true;
-  }
-
-  /** Chép ô khách cùng số vào ô của tài khoản đang đăng nhập; `CloudSync` đẩy lên sau đó. */
-  uploadGuestSlot(slot: number): void {
-    const { saves } = this.context;
-    const text = saves.account === null ? null : saves.exportGuestSlot(slot);
-    if (text !== null) this.importSlot(slot, text);
   }
 
   deleteSlot(slot: number): void {
@@ -1205,7 +1198,7 @@ export class RunFlow {
     const { saves, bus } = this.context;
     const slots = saves.loadSlots();
     const save = slots[saves.activeSlot];
-    bus.emit('save:change', { slot: saves.activeSlot, slots, guestSlots: saves.loadGuestSlots(), isPersistent: saves.isPersistent });
+    bus.emit('save:change', { slot: saves.activeSlot, slots, isPersistent: saves.isPersistent });
     this.publishEvolved();
     bus.emit('cultivation:change', { ...describeCultivation(save?.cultivation ?? 0), stones: save?.stones ?? 0, steps: CULTIVATION_STEPS, isRaise });
   }

@@ -732,12 +732,6 @@ export interface Strings {
   slotsGuest: string;
   /** `{name}` là tên đăng nhập. */
   slotsAccount: string;
-  slotUpload: string;
-  /** `{slot}` là số ô. */
-  slotUploadOverwrite: string;
-  slotUploaded: string;
-  /** `{date}` là ngày chơi lần cuối. */
-  slotGuestSave: string;
   slotExport: string;
   slotImport: string;
   slotOverwrite: string;
@@ -1704,11 +1698,7 @@ const vi: Strings = {
   slotConfirm: 'Xoá hẳn',
   slotConfirmAccount: 'Xoá cả trên tài khoản',
   slotsGuest: 'Ô lưu khách, chỉ nằm trên máy này.',
-  slotsAccount: 'Ô lưu của tài khoản {name}.',
-  slotUpload: 'Đưa save lên server',
-  slotUploadOverwrite: 'Ghi đè ô {slot} trên server',
-  slotUploaded: 'Đã chép ô khách vào ô {slot}, game đang đẩy lên server.',
-  slotGuestSave: 'Có save khách trên máy này, chơi lần cuối {date}',
+  slotsAccount: 'Ô lưu của tài khoản {name}. Không nhập được file vào đây.',
   slotExport: 'Xuất file',
   slotImport: 'Nhập file',
   slotOverwrite: 'Ghi đè ô {slot}',
@@ -2672,11 +2662,7 @@ const en: Strings = {
   slotConfirm: 'Delete for good',
   slotConfirmAccount: 'Delete from account too',
   slotsGuest: 'Guest saves, kept on this device only.',
-  slotsAccount: 'Saves of account {name}.',
-  slotUpload: 'Upload guest save',
-  slotUploadOverwrite: 'Overwrite server slot {slot}',
-  slotUploaded: 'Copied the guest save into slot {slot}, uploading it now.',
-  slotGuestSave: 'Guest save on this device, last played {date}',
+  slotsAccount: 'Saves of account {name}. Files cannot be imported here.',
   slotExport: 'Export',
   slotImport: 'Import',
   slotOverwrite: 'Overwrite slot {slot}',
