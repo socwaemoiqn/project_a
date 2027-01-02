@@ -1,6 +1,6 @@
 /**
  * @file Đường nối giữa hai máy chơi chung: tạo phòng hoặc vào phòng bằng mã, bắt tay qua `signaling.ts`, rồi nối thẳng bằng WebRTC.
- * Hai kênh dữ liệu: `control` giữ thứ tự và không mất gói, `state` bỏ gói cũ cho nhẹ. Lỗi báo qua `onClose`. `CoopFlow` tạo và đóng.
+ * Một kênh dữ liệu `control` giữ thứ tự và không mất gói. Lỗi báo qua `onClose`. `CoopFlow` tạo và đóng.
  */
 import { COOP } from '../../data/coop';
 import { fetchIceServers, type RelayState } from './iceServers';
@@ -8,7 +8,7 @@ import type { PeerMessage, Signal } from './protocol';
 import { openSignalChannel, type SignalChannel } from './signaling';
 
 /** `relay` là hết lượt chơi xa của tháng và không nối được đường trực tiếp. */
-export type CoopError = 'code' | 'full' | 'version' | 'connect' | 'relay' | 'offline' | 'lost';
+export type CoopError = 'desync' | 'code' | 'full' | 'version' | 'connect' | 'relay' | 'offline' | 'lost';
 
 export interface CoopLinkHooks {
   onOpen(): void;
@@ -22,7 +22,6 @@ export class CoopLink {
   private channel: SignalChannel | null = null;
   private pc: RTCPeerConnection | null = null;
   private control: RTCDataChannel | null = null;
-  private state: RTCDataChannel | null = null;
   private peer: string | null = null;
   private ice: { iceServers: RTCIceServer[]; relay: RelayState } = { iceServers: COOP.fallbackIce, relay: 'off' };
   /** Ứng viên ICE tới trước khi có mô tả của bên kia. */
@@ -55,8 +54,7 @@ export class CoopLink {
 
   /** Gói trạng thái mất cũng không sao, mọi gói khác phải tới nơi. */
   send(message: PeerMessage): void {
-    const channel = message.type === 'state' ? this.state : this.control;
-    if (channel?.readyState === 'open') channel.send(JSON.stringify(message));
+    if (this.control?.readyState === 'open') this.control.send(JSON.stringify(message));
   }
 
   close(): void {
@@ -66,7 +64,6 @@ export class CoopLink {
     window.clearTimeout(this.deadline);
     this.channel?.close();
     this.control?.close();
-    this.state?.close();
     this.pc?.close();
   }
 
@@ -135,7 +132,6 @@ export class CoopLink {
     this.watchConnect();
     const pc = this.createPeer(from);
     this.adopt(pc.createDataChannel('control'));
-    this.adopt(pc.createDataChannel('state', { ordered: false, maxRetransmits: 0 }));
     await pc.setLocalDescription();
     this.channel?.send({ kind: 'offer', from: this.id, to: from, sdp: pc.localDescription!.sdp });
   }
@@ -163,8 +159,7 @@ export class CoopLink {
   }
 
   private adopt(channel: RTCDataChannel): void {
-    if (channel.label === 'control') this.control = channel;
-    else this.state = channel;
+    this.control = channel;
     channel.onmessage = (event: MessageEvent<string>) => {
       if (this.isClosed) return;
       const message = JSON.parse(event.data) as PeerMessage;
@@ -172,7 +167,7 @@ export class CoopLink {
       else this.hooks.onMessage(message);
     };
     channel.onopen = () => {
-      if (this.isOpen || this.control?.readyState !== 'open' || this.state?.readyState !== 'open') return;
+      if (this.isOpen || this.control?.readyState !== 'open') return;
       this.isOpen = true;
       window.clearTimeout(this.deadline);
       this.hooks.onOpen();

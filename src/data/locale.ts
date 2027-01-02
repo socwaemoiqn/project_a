@@ -216,8 +216,8 @@ export interface Strings {
   coop: {
     button: string; title: string; note: string; hostTitle: string; hostHint: string; locked: string; create: string;
     joinTitle: string; code: string; join: string; copy: string; copied: string; waitingGuest: string; connecting: string;
-    joined: string; waitingHost: string; start: string; playing: string; left: string;
-    errors: Record<'code' | 'full' | 'version' | 'connect' | 'relay' | 'offline' | 'lost', string>;
+    joined: string; waitingHost: string; start: string; playing: string; left: string; waiting: string;
+    errors: Record<'code' | 'full' | 'version' | 'connect' | 'relay' | 'offline' | 'lost' | 'desync', string>;
   };
   /** Lời nhắc cạnh nút Bộ kỹ năng: lần đầu, khi có kỹ năng mới, khi có thêm ô. */
   loadoutNudge: { first: string; skill: string; slot: string };
@@ -1008,11 +1008,11 @@ const vi: Strings = {
   stars: { title: 'Đánh giá ải', label: '{count} trên 3 sao', best: 'Cao nhất', rules: ['Thắng ải', 'Thắng không dùng Thiên Nghịch Châu', 'Và còn trên 50% máu'], hpRules: ['Thắng ải', 'Thắng còn trên {percent}% máu', 'Thắng còn trên {percent}% máu, không dùng Thiên Nghịch Châu'] },
   coop: {
     button: 'Chơi 2 người', title: 'Chơi 2 người',
-    note: 'Bản thử bước đầu: hai người vào cùng một sân và thấy nhau di chuyển. Chưa có quái, chưa dùng được chiêu, không có thưởng.',
+    note: 'Bản thử: hai người cùng đánh quái bằng đòn chém, đỡ và lướt. Chưa có chiêu, thẻ, boss và phần thưởng.',
     hostTitle: 'Tạo phòng', hostHint: 'Bạn làm chủ phòng ở ải {stage} và gửi mã cho bạn chơi.', locked: 'Bạn chưa mở ải {stage} nên chưa làm chủ phòng ở đây được.', create: 'Tạo phòng',
     joinTitle: 'Vào phòng của bạn chơi', code: 'Mã phòng', join: 'Vào phòng', copy: 'Chép mã', copied: 'Đã chép',
     waitingGuest: 'Đang chờ bạn chơi nhập mã…', connecting: 'Đang nối hai máy…', joined: 'Bạn chơi đã vào phòng.', waitingHost: 'Đã nối. Chờ chủ phòng bắt đầu…', start: 'Bắt đầu',
-    playing: 'Chơi 2 người · bản thử, chưa có quái', left: 'Bạn chơi đã rời trận.',
+    playing: 'Chơi 2 người · bản thử', left: 'Bạn chơi đã rời trận.', waiting: 'Đang chờ máy bạn chơi…',
     errors: {
       code: 'Không thấy phòng nào có mã này. Kiểm tra lại mã và chắc là chủ phòng vẫn đang chờ.',
       full: 'Phòng đã đủ hai người.',
@@ -1021,6 +1021,7 @@ const vi: Strings = {
       relay: 'Hết lượt chơi xa tháng này, và hai mạng này không nối trực tiếp được.',
       offline: 'Không liên lạc được máy chủ tìm phòng. Kiểm tra mạng rồi thử lại.',
       lost: 'Mất kết nối với bạn chơi.',
+      desync: 'Hai máy tính ra hai trận khác nhau nên trận đã dừng. Vào lại phòng để chơi tiếp.',
     },
   },
   leaveRun: { title: 'Về thôn?', text: 'Trận đang dở sẽ kết thúc như khi thua: Linh Thạch đã nhặt được giữ lại, còn cấp, thẻ và tiến độ trận sẽ mất.', confirm: 'Về thôn' },
@@ -1999,11 +2000,11 @@ const en: Strings = {
   stars: { title: 'Stage rating', label: '{count} of 3 stars', best: 'Best', rules: ['Win the stage', 'Win without the Heaven-Defying Pearl', 'And keep over 50% HP'], hpRules: ['Win the stage', 'Win with over {percent}% HP', 'Win with over {percent}% HP without the Heaven-Defying Pearl'] },
   coop: {
     button: '2 players', title: '2 players',
-    note: 'First test build: two players enter the same arena and see each other move. No enemies, skills or rewards yet.',
+    note: 'Test build: both players fight monsters with attack, block and dash. No skills, cards, boss or rewards yet.',
     hostTitle: 'Create a room', hostHint: 'You host {stage} and send the code to your friend.', locked: 'You have not unlocked {stage}, so you cannot host it.', create: 'Create room',
     joinTitle: 'Join a friend', code: 'Room code', join: 'Join', copy: 'Copy code', copied: 'Copied',
     waitingGuest: 'Waiting for your friend to enter the code…', connecting: 'Connecting…', joined: 'Your friend joined.', waitingHost: 'Connected. Waiting for the host to start…', start: 'Start',
-    playing: '2 players · test build, no enemies', left: 'Your friend left.',
+    playing: '2 players · test build', left: 'Your partner left the run.', waiting: 'Waiting for your partner…',
     errors: {
       code: 'No room with this code. Check the code and make sure the host is still waiting.',
       full: 'This room already has two players.',
@@ -2012,6 +2013,7 @@ const en: Strings = {
       relay: 'No long-distance play left this month, and these two networks cannot connect directly.',
       offline: 'Cannot reach the room server. Check your connection and try again.',
       lost: 'Lost connection to your friend.',
+      desync: 'The two devices computed different battles, so the run stopped. Join a room again.',
     },
   },
   leaveRun: { title: 'Return to the village?', text: 'The run ends as a defeat: you keep the Spirit Stones you picked up, but lose your level, cards and progress.', confirm: 'Back to the village' },

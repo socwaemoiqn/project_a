@@ -1,23 +1,27 @@
 /**
- * @file Chơi chung 2 người (bước 1: phòng và thấy nhau di chuyển, chưa có quái). Giữ đường nối (`CoopLink`), bạn chơi (`CoopPartner`),
- * gửi vị trí của người chơi theo nhịp và báo tình trạng qua `coop:change`. Nhận `cmd:coop-*` từ `CoopDialog`; ván do `RunFlow.startCoop` mở.
+ * @file Chơi chung 2 người: phòng, đường nối (`CoopLink`), nhân vật của bạn chơi và trận đồng bộ theo nhịp (`CoopMatch`).
+ * Nhận `cmd:coop-*` từ `CoopDialog`, báo tình trạng qua `coop:change`. Ván do `RunFlow.startCoop` mở, mỗi nhịp do
+ * `SandboxEngine` tính. Bản thử hiện có quái thường đuổi và đánh chạm, mỗi người có đòn chém, đỡ và lướt.
  */
 import { version } from '../../../package.json';
 import { COOP, isCoopStage } from '../../data/coop';
 import type { PresetId } from '../../data/characterConfig';
 import type { StageId } from '../../data/stages';
-import type * as THREE from 'three';
-import type { CharacterController, CharacterModifiers, CollisionWorld } from '../character/CharacterController';
+import * as THREE from 'three';
+import { CharacterController, type CharacterHooks, type CharacterModifiers, type CollisionWorld } from '../character/CharacterController';
 import type { AssetRegistry } from '../core/AssetRegistry';
 import type { CoopState, EventBus } from '../core/EventBus';
 import type { InputManager } from '../core/InputManager';
-import { CoopLink } from '../net/CoopLink';
+import { sampleInput, type SwitchIntent } from '../core/TickIntent';
+import { CoopLink, type CoopError } from '../net/CoopLink';
 import type { PeerMessage } from '../net/protocol';
-import { CoopPartner } from './CoopPartner';
+import { CoopMatch } from './CoopMatch';
 
 export interface CoopFlowContext {
   bus: EventBus;
   input: InputManager;
+  /** Nguồn nút bấm của `player`: trong trận chung đổi sang gói tin theo nhịp. */
+  intent: SwitchIntent;
   player: CharacterController;
   scene: THREE.Scene;
   assets: AssetRegistry;
@@ -28,20 +32,26 @@ export interface CoopFlowContext {
   travel(stage: StageId): void;
   /** Bạn chơi vừa vào sân: sửa vật liệu mới tạo cho đúng màu. */
   dress(): void;
+  /** Nhát chém của bạn chơi trúng tới lúc gây sát thương. */
+  partnerAttack(partner: CharacterController, step: 0 | 1, aimX: number, aimZ: number): void;
+  /** Tính một nhịp của trận với hai người. */
+  step(dt: number, party: readonly CharacterController[]): void;
+  hash(party: readonly CharacterController[], randomState: number): number;
 }
 
-const IDLE: CoopState = { status: 'idle', role: null, code: '', stage: null, error: null };
+const IDLE: CoopState = { status: 'idle', role: null, code: '', stage: null, error: null, isWaiting: false };
+const NOTHING = (): void => {};
 
 export class CoopFlow {
   private link: CoopLink | null = null;
-  private partner: CoopPartner | null = null;
+  private match: CoopMatch | null = null;
+  private partner: CharacterController | null = null;
   private partnerPreset: PresetId | null = null;
   private current: CoopState = IDLE;
   /** Ải đang chờ sân để vào trận chung. */
   private pending: StageId | null = null;
-  private sinceSend = 0;
-  private attacks = 0;
-  private dashes = 0;
+  private members: readonly CharacterController[] | null = null;
+  private readonly aim = new THREE.Vector2();
   private readonly subscriptions: (() => void)[];
   private readonly abort = new AbortController();
 
@@ -60,6 +70,11 @@ export class CoopFlow {
     bus.emit('coop:change', IDLE);
   }
 
+  /** Hai người trong trận, chủ phòng đứng trước ở cả hai máy. `null` là đang chơi một mình. */
+  get party(): readonly CharacterController[] | null {
+    return this.members;
+  }
+
   /** Sân vừa tải xong là cho trận chung này. */
   isPending(stage: StageId): boolean {
     return this.pending === stage;
@@ -68,55 +83,35 @@ export class CoopFlow {
   /** Đặt hai người vào sân. Gọi sau khi `RunFlow` đã mở ván. */
   begin(): void {
     this.pending = null;
-    const { player, assets, world, modifiers, scene, dress } = this.context;
-    const side = this.current.role === 'host' ? -1 : 1;
-    player.position.set(side * COOP.spawnGap, 0, 0);
-    this.attacks = this.dashes = 0;
-    this.partner?.dispose();
-    this.partner = null;
-    // Bạn chơi rời trong lúc đang tải sân thì vào một mình, bảng báo vẫn hiện.
-    if (this.current.status !== 'ended' && this.partnerPreset) {
-      this.partner = new CoopPartner(assets, this.partnerPreset, world, modifiers, -side * COOP.spawnGap);
-      scene.add(this.partner.character.rig.root);
-      dress();
-      this.set({ status: 'playing' });
-    }
-  }
-
-  noteAttack(): void {
-    this.attacks++;
-  }
-
-  noteDash(): void {
-    this.dashes++;
-  }
-
-  update(dt: number, camera: THREE.Camera): void {
-    this.partner?.update(dt, camera);
-  }
-
-  /** Gửi cả lúc đang tạm dừng, để bên kia thấy mình đứng yên thay vì đi tiếp. */
-  send(dt: number, isFrozen: boolean): void {
-    if (this.current.status !== 'playing' || this.pending) return;
-    this.sinceSend += dt;
-    if (this.sinceSend < COOP.sendInterval) return;
-    this.sinceSend = 0;
-    const { input, player } = this.context;
-    const still = isFrozen ? 0 : 1;
-    this.link?.send({
-      type: 'state',
-      player: {
-        x: player.position.x,
-        z: player.position.z,
-        moveX: input.moveX * still,
-        moveZ: input.moveZ * still,
-        attackHeld: !isFrozen && input.attackHeld,
-        blockHeld: !isFrozen && input.blockHeld,
-        dashHeld: !isFrozen && input.dashHeld,
-        attacks: this.attacks,
-        dashes: this.dashes,
-      },
+    const { player, intent, assets, world, modifiers, scene, dress } = this.context;
+    const { match } = this;
+    // Bạn chơi rời trong lúc đang tải sân thì không còn trận nào để chạy, bảng báo vẫn hiện.
+    if (!match || !this.partnerPreset) return;
+    this.removePartner();
+    const partner: CharacterController = new CharacterController(
+      assets, this.partnerPreset, match.intents[1 - match.side], world, this.partnerHooks(() => partner), modifiers, () => false,
+    );
+    const members = match.side === 0 ? [player, partner] : [partner, player];
+    members.forEach((member, i) => {
+      member.position.set((i * 2 - 1) * COOP.spawnGap, 0, 0);
+      member.rig.facing = i === 0 ? 1 : -1;
     });
+    intent.source = match.intents[match.side];
+    this.partner = partner;
+    this.members = members;
+    scene.add(partner.rig.root);
+    dress();
+    this.set({ status: 'playing' });
+  }
+
+  /** Chạy các nhịp tới hạn. Trận đã kết thúc hoặc mất bạn chơi thì đứng yên. */
+  advance(realDt: number): void {
+    const { match, members } = this;
+    if (!match || !members || this.pending || (members[0].isDead && members[1].isDead)) return;
+    match.advance(realDt);
+    // Hai người cùng gục thì nhịp cuối đã chạy, không còn gì để chờ.
+    const isWaiting = match.waiting > COOP.waitNotice;
+    if (this.match === match && isWaiting !== this.current.isWaiting) this.set({ isWaiting });
   }
 
   /** Rời phòng. Bên kia được báo để khỏi đợi. */
@@ -135,17 +130,24 @@ export class CoopFlow {
     this.subscriptions.forEach((unsubscribe) => unsubscribe());
   }
 
+  /** Mọi phản hồi trên HUD thuộc về máy của bạn chơi; ở đây chỉ cần đòn đánh của họ. */
+  private partnerHooks(partner: () => CharacterController): CharacterHooks {
+    return {
+      onAttack: (step, aimX, aimZ) => this.context.partnerAttack(partner(), step, aimX, aimZ),
+      onCast: NOTHING, onSlam: NOTHING, onSwordStrike: NOTHING, onDragonPalm: NOTHING, onBaguaStart: NOTHING,
+      onBaguaBlast: NOTHING, onFreeze: NOTHING, onRain: NOTHING, onSpell: NOTHING, onDash: NOTHING, onFootstep: NOTHING,
+      onStateChange: NOTHING, onComboChange: NOTHING, onHpChange: NOTHING, onHit: NOTHING, onPoison: NOTHING, onDodge: NOTHING,
+      onGuardBreak: NOTHING, onDeath: NOTHING, onLethal: () => 0, canHeal: () => true,
+    };
+  }
+
   private open(role: 'host' | 'guest', code: string, stage: StageId | null): void {
     this.leave();
     this.set({ status: 'opening', role, code, stage, error: null });
     this.link = CoopLink.open(role === 'host', code, version, () => this.context.accessToken(), {
       onOpen: () => this.link?.send({ type: 'hello', preset: this.context.player.preset.id }),
       onMessage: (message) => this.receive(message),
-      onClose: (error) => {
-        const wasPlaying = this.current.status === 'playing';
-        this.drop();
-        this.set({ status: wasPlaying ? 'ended' : 'idle', error });
-      },
+      onClose: (error) => this.end(error),
     });
     // Chủ phòng hiện mã ngay, người kia gõ sớm hơn kênh mở thì tự gõ lại.
     this.set({ status: role === 'host' ? 'waiting' : 'connecting' });
@@ -157,31 +159,65 @@ export class CoopFlow {
       this.set({ status: 'ready' });
     } else if (message.type === 'start') {
       if (this.current.role !== 'guest' || !isCoopStage(message.stage)) return;
-      this.enter(message.stage);
-    } else if (message.type === 'state') {
-      this.partner?.receive(message.player);
+      this.enter(message.stage, message.seed);
+    } else if (message.type === 'desync') {
+      this.end('desync');
+    } else if (message.type === 'bye') {
+      this.end('lost');
+    } else {
+      this.match?.receive(message);
     }
   }
 
   private startAsHost(): void {
     const { role, status, stage } = this.current;
     if (role !== 'host' || status !== 'ready' || !stage) return;
-    this.link?.send({ type: 'start', stage });
-    this.enter(stage);
+    const seed = crypto.getRandomValues(new Int32Array(1))[0];
+    this.link?.send({ type: 'start', stage, seed });
+    this.enter(stage, seed);
   }
 
-  private enter(stage: StageId): void {
+  private enter(stage: StageId, seed: number): void {
+    const { input, player } = this.context;
+    // Tạo trận ngay, vì nút bấm của máy tải xong trước có thể tới khi máy này còn đang tải sân.
+    this.match = new CoopMatch(this.current.role === 'host' ? 0 : 1, seed, {
+      send: (message) => this.link?.send(message),
+      sample: () => sampleInput(input, player.position, this.aim),
+      step: (dt) => { if (this.members) this.context.step(dt, this.members); },
+      hash: (randomState) => (this.members ? this.context.hash(this.members, randomState) : 0),
+      desync: () => {
+        this.link?.send({ type: 'desync' });
+        this.end('desync');
+      },
+    });
     this.pending = stage;
     this.set({ stage, status: 'playing' });
     this.context.travel(stage);
   }
 
+  /** Đứt đường nối hoặc hai máy lệch nhau. Đang trong trận thì sân đứng yên và HUD mời về thôn. */
+  private end(error: CoopError): void {
+    const wasPlaying = this.current.status === 'playing';
+    this.link?.close();
+    this.link = null;
+    this.match = null;
+    this.set({ status: wasPlaying ? 'ended' : 'idle', error, isWaiting: false });
+  }
+
   private drop(): void {
     this.link?.close();
     this.link = null;
+    this.match = null;
+    this.removePartner();
+    this.partnerPreset = null;
+    this.members = null;
+    this.context.intent.restore();
+  }
+
+  private removePartner(): void {
+    this.partner?.rig.root.removeFromParent();
     this.partner?.dispose();
     this.partner = null;
-    this.partnerPreset = null;
   }
 
   private set(changes: Partial<CoopState>): void {

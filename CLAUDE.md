@@ -104,7 +104,7 @@ src/components/  UI React. Chỉ import từ engine những gì cần để moun
 ```
 
 - Tay cầm: `GamepadInput` (engine) đọc và phát `gamepad:press`, `gamepad:ui`; `GamepadNavigator` đi menu trên DOM. Bảng mới chỉ cần dùng `button`, `input`, `select`; lớp phủ mới không phải `<dialog>` thì thêm vào `LAYERS` ở đó, nút chính mang class `.primary`. Phím giả nó phát (Esc, Enter) không được `InputManager` nhận.
-- Chơi 2 người (đang làm bước 1, Phase 16): chỉ ở ải trong chương. `CoopFlow` giữ đường nối, bạn chơi là một `CharacterController` riêng (`CoopPartner`), `RunFlow.startCoop` mở ván không ghi gì vào ô lưu, và `simulate` bỏ qua các hệ thống của ván khi `run.isCoop`. Trận chung không tự tạm dừng khi rời cửa sổ.
+- Chơi chung 2 người (`CoopFlow`, `CoopMatch`, `engine/net/`): hai máy cùng tính một trận theo nhịp cố định và chỉ gửi nút bấm. Code lối chơi dùng `gameRandom`, không dùng `Math.random`, và không được đọc camera, cài đặt hay người chơi của riêng máy này (dùng `party`), nếu không hai máy lệch nhau. Hiện trận chung chỉ chạy `SpawnSystem`, `CombatSystem` và đòn chém (`SandboxEngine.stepCoop`). Chỉ áp dụng cho ải trong chương và không ghi gì vào ô lưu.
 - Không được dùng `@react-three/fiber`. Engine sở hữu vòng lặp `requestAnimationFrame` duy nhất, trong `SandboxEngine.tick`.
 - `GameCanvas` khởi tạo engine trong `useEffect` trên ref của `<canvas>`. Mọi giao tiếp khác dùng `EventBus` có kiểu (`src/engine/core/EventBus.ts`).
   - Sự kiện `cmd:*` đi từ UI sang engine. Mọi sự kiện khác đi từ engine sang UI.

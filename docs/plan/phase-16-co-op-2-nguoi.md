@@ -144,3 +144,7 @@ Xong mỗi bước thì người dùng chơi thử rồi mới làm tiếp.
 - Máy chủ phòng quyết định mọi thứ nên chủ phòng gian lận được. Chấp nhận được khi chơi với bạn và chưa có bảng xếp hạng.
 - Các phase làm trước không phải viết sẵn cho hai người. Chỉ cần tránh thêm chỗ mới giả định một người chơi khi có cách khác rẻ ngang.
 - Các số ở phần gợi ý là ví dụ, chốt lại sau khi chơi thử.
+
+## Đổi cách đồng bộ (2027-01-02)
+
+Người dùng chọn cách B: hai máy cùng tính một trận theo nhịp cố định, chỉ gửi nút bấm, thay cho cách chủ phòng tính trận rồi gửi sang. Bản 0.243.0 đã có quái thường, đòn chém, đỡ và lướt. Còn lại: đòn riêng và đạn của quái, boss, chiêu và kỹ năng, thẻ lên cấp, cứu bạn, phần thưởng, thử trên hai máy thật.

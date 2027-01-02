@@ -30,6 +30,7 @@ import { disposeObject } from '../core/disposeObject';
 import type { EngineEvents, EventBus } from '../core/EventBus';
 import { GamepadInput } from '../core/GamepadInput';
 import { InputManager } from '../core/InputManager';
+import { SwitchIntent } from '../core/TickIntent';
 import { LoadTracker } from '../core/LoadTracker';
 import { ObjectPool } from '../core/ObjectPool';
 import { fillRecord } from '../core/records';
@@ -159,6 +160,7 @@ export class SandboxEngine {
   private static activeLoops = 0;
 
   readonly input: InputManager;
+  private readonly intent: SwitchIntent;
   private readonly gamepad: GamepadInput;
   readonly assets = new AssetRegistry();
   readonly player: CharacterController;
@@ -310,11 +312,12 @@ export class SandboxEngine {
     this.audio.setLevels(this.settings);
     this.audio.playMusic('menu');
     this.input = new InputManager(canvas);
+    this.intent = new SwitchIntent(this.input);
     this.gamepad = new GamepadInput(this.input, bus, () => this.run.isFrozen || !this.input.isAccepting);
     registerProceduralParts(this.assets);
     registerEnemyArt(this.assets);
     this.upgrades = new UpgradeSystem(this.difficulty, this.statSheet);
-    this.player = new CharacterController(this.assets, preset, this.input, this.arena, {
+    this.player = new CharacterController(this.assets, preset, this.intent, this.arena, {
       onAttack: (step, aimX, aimZ) => this.actions.attack(step, aimX, aimZ),
       onCast: (kind) => {
         // Bát Hoang Lục Hợp chỉ hiện tên khi bắt đầu dịch chuyển.
@@ -356,7 +359,6 @@ export class SandboxEngine {
         this.cloneArts.castSpell(id, aimX, aimZ);
       },
       onDash: () => {
-        this.coop.noteDash();
         this.actions.dash();
         // Trong thôn các hệ thống của ván không chạy, phân thân sẽ đứng kẹt lại.
         if (this.run.phase !== 'VILLAGE') this.bodySystem.dash();
@@ -368,10 +370,7 @@ export class SandboxEngine {
         else if (previous === 'CAST_SKILL') this.audio.stopChannel();
         bus.emit('state:change', { state, subState, previous });
       },
-      onComboChange: (count) => {
-        if (count > 0) this.coop.noteAttack();
-        bus.emit('combo:change', { count });
-      },
+      onComboChange: (count) => bus.emit('combo:change', { count }),
       onHpChange: (hp, maxHp) => bus.emit('hp:change', { hp, maxHp }),
       onHit: (result, hit, damage) => {
         this.actions.hit(result, hit, damage);
@@ -418,9 +417,10 @@ export class SandboxEngine {
     const { camera, fog } = this.view;
     const shake = (amount: number): void => this.view.shake(amount);
     const freeze = (seconds: number): void => {
-      this.hitStop = seconds;
+      // Khựng hình làm lệch nhịp giữa hai máy.
+      if (!this.run.isCoop) this.hitStop = seconds;
     };
-    this.spawner = new SpawnSystem({ player, enemies, grid, arena, camera, fog, difficulty, events, horde });
+    this.spawner = new SpawnSystem({ party: () => this.coop.party, player, enemies, grid, arena, camera, fog, difficulty, events, horde });
     this.boss = new BossSystem({ player, enemies, arena, difficulty, events });
     this.barrier = new BossBarrierSystem({ player, arena, events });
     // Mưa của đối thủ được dựng sau, khi đã có trời, nên đưa vào qua một lớp gọi hộ.
@@ -441,7 +441,7 @@ export class SandboxEngine {
       hazards: () => this.hazards,
     });
     this.items = new ItemSystem({ player, arena, pickups: this.pickups, vfx, numbers, events, dropScale: () => this.run.dropScale });
-    this.combat = new CombatSystem({ level: () => upgrades.level, stage: () => this.difficulty.rules, stats, player, enemies, grid, vfx, numbers, events, horde, environment: this.environment, onImmune: (_, element) => bus.emit('boss:immune', { element }), onElementWord: (enemy, word) => this.showElementWord(enemy, word) });
+    this.combat = new CombatSystem({ party: () => this.coop.party, level: () => upgrades.level, stage: () => this.difficulty.rules, stats, player, enemies, grid, vfx, numbers, events, horde, environment: this.environment, onImmune: (_, element) => bus.emit('boss:immune', { element }), onElementWord: (enemy, word) => this.showElementWord(enemy, word) });
     this.setBonus = new SetBonusSystem({ events, combat: this.combat, enemies, player, vfx });
     this.hazards = new HazardSystem({ player, combat: this.combat, vfx, numbers, shake, playSound: (name) => audio.play(name) });
     this.skills = new SkillSystem({
@@ -801,6 +801,10 @@ export class SandboxEngine {
       onApplied: () => this.run.reopenSlot(),
     });
     this.coop = new CoopFlow({
+      intent: this.intent,
+      partnerAttack: (partner, step, aimX, aimZ) => this.partnerAttack(partner, step, aimX, aimZ),
+      step: (dt, party) => this.stepCoop(dt, party),
+      hash: (party, randomState) => this.hashCoop(party, randomState),
       bus,
       input: this.input,
       player: this.player,
@@ -1115,10 +1119,10 @@ export class SandboxEngine {
     if (!isFrozen) {
       if (this.run.phase === 'VILLAGE') this.simulateVillage(dt);
       else if (this.intro.isPlaying) this.playIntro(cameraDt);
+      else if (this.run.isCoop) this.simulateCoop(cameraDt);
       else this.simulate(dt);
       this.run.advanceEnding(cameraDt);
     }
-    this.coop.send(realDt, isFrozen);
     // Dừng game thì tiếng mưa cũng im.
     this.audio.setRain(isFrozen ? 0 : Math.max(this.rain.level, this.foeRain.level));
     this.updateCamera(cameraDt);
@@ -1304,13 +1308,63 @@ export class SandboxEngine {
     this.player.update(dt, camera);
     if (this.removeDummy) this.separatePlayer();
     this.testRoom?.update();
-    // Bước 1 của chơi chung chỉ có hai người đi lại: không hệ thống nào của ván chạy, nên chưa có quái.
-    if (this.run.isCoop) this.coop.update(dt, camera);
-    else for (const system of this.systems) system.update(dt, this.frameContext);
+    for (const system of this.systems) system.update(dt, this.frameContext);
     this.enemyRenderer.update(dt, this.enemies.active, this.frameContext.billboard);
     this.arena.update(dt, this.player.position);
     this.followPlayer(dt);
     this.numbers.update(dt, camera.quaternion);
+  }
+
+  /** Một frame của trận chung: trận chạy theo nhịp trong `stepCoop`, ở đây chỉ còn phần nhìn của máy này. */
+  private simulateCoop(dt: number): void {
+    const { camera } = this.view;
+    this.input.updateAim(camera);
+    this.coop.advance(dt);
+    this.environment.update(dt);
+    this.enemyRenderer.update(dt, this.enemies.active, this.frameContext.billboard);
+    this.arena.update(dt, this.player.position);
+    this.followPlayer(dt);
+    this.numbers.update(dt, camera.quaternion);
+  }
+
+  /** Một nhịp của trận chung, giống hệt nhau ở hai máy. Bản thử mới có quái thường đuổi, đánh chạm và bị chém. */
+  private stepCoop(dt: number, party: readonly CharacterController[]): void {
+    const { camera } = this.view;
+    for (const member of party) member.update(dt, camera);
+    this.spawner.update(dt, this.frameContext);
+    this.combat.update(dt);
+    this.actions.update();
+    for (const member of party) {
+      if (!member.isDead || !member.rig.root.visible) continue;
+      member.rig.root.visible = false;
+      if (member === this.player) this.actions.death();
+    }
+    if (party.every((member) => member.isDead)) this.run.finish('GAME_OVER');
+  }
+
+  /** Nhát chém của bạn chơi: cùng luật với `PlayerActions.attack`, không kèm rung và tiếng của máy này. */
+  private partnerAttack(partner: CharacterController, step: 0 | 1, aimX: number, aimZ: number): void {
+    const { reach, halfArc, damage, slashColor } = partner.preset.weapon;
+    this.vfx.slash(partner.position, this.view.camera.quaternion, aimX, aimZ, step, reach, slashColor);
+    this.combat.strike({
+      origin: partner.position, reach, arc: { halfAngle: halfArc, aimX, aimZ },
+      damage: damage * this.stats.damage, knockback: 4, color: slashColor, source: 'slash',
+    });
+  }
+
+  /** Mã băm của những gì phải giống nhau ở hai máy. */
+  private hashCoop(party: readonly CharacterController[], randomState: number): number {
+    const words = new Float64Array(1);
+    const bytes = new Uint8Array(words.buffer);
+    let hash = 2166136261;
+    const mix = (value: number): void => {
+      words[0] = value;
+      for (const byte of bytes) hash = Math.imul(hash ^ byte, 16777619);
+    };
+    mix(randomState);
+    for (const { position, currentHp } of party) [position.x, position.z, currentHp].forEach(mix);
+    for (const { position, currentHp } of this.enemies.active) [position.x, position.z, currentHp].forEach(mix);
+    return hash >>> 0;
   }
 
   /** Một bước ở thôn: chỉ người chơi, người trong thôn và hiệu ứng. Đang chiếu phim hoặc chờ tải sân kế tiếp thì đứng yên. */
@@ -1515,6 +1569,8 @@ export class SandboxEngine {
   }
 
   private onPlayerDeath(): void {
+    // Chơi chung: một người gục thì trận vẫn chạy, `stepCoop` xét lúc cả hai cùng gục.
+    if (this.run.isCoop) return;
     if (!this.run.isRunning || this.run.offerPearl()) return;
     this.die();
   }

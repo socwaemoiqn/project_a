@@ -6,6 +6,7 @@
  * Dị tượng của trận (`setAnomaly`, anomalies.ts) nhân thêm tốc độ chạy và sát thương, không đụng máu và XP.
  * Các đợt muộn theo `WAVE_RULES.late`: thưa hơn (XP mỗi con `xpShare` tự bù), còn quái của đợt thì nhanh, trâu và đau hơn.
  */
+import { gameRandom } from '../core/gameRandom';
 import { ANOMALIES, type AnomalyId } from '../../data/anomalies';
 import { BOON_PRESSURE } from '../../data/boons';
 import type { ChampionId } from '../../data/champions';
@@ -82,7 +83,7 @@ export class DifficultySystem {
   /** Định nghĩa cho một con sắp ra: ải bật `hasUpgradedMoves` thì dùng đòn mới. Gọi một lần cho mỗi con, vì `share` chọn ngẫu nhiên. */
   definitionOf(id: EnemyId): EnemyDefinition {
     const share = ENEMIES[id].upgrade?.share ?? 1;
-    const isUpgraded = this.stage.hasUpgradedMoves && (share >= 1 || Math.random() < share);
+    const isUpgraded = this.stage.hasUpgradedMoves && (share >= 1 || gameRandom() < share);
     return (isUpgraded ? UPGRADED_ENEMIES : ENEMIES)[id];
   }
 

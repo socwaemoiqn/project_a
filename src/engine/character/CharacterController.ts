@@ -4,6 +4,7 @@
  * `perks` giữ luật riêng mà thẻ Cơ Duyên đổi được (giá lướt, giảm sát thương lúc máu thấp, sát thương thêm lên tinh anh và của phản ứng hệ, giá máu để tung chiêu chưa hồi).
  * `revive` cho sống lại khi Thiên Nghịch Châu quay ngược thời gian; thẻ Bất Diệt đứng dậy ngay tại chỗ qua `onLethal`.
  */
+import { gameRandom } from '../core/gameRandom';
 import { NO_BODY_PERKS, type BodyPerks } from '../systems/BodyTree';
 import * as THREE from 'three';
 import {
@@ -616,7 +617,7 @@ export class CharacterController {
       if (this.animator.state !== 'BLOCK' || this.blockAge > GUARD.perfectWindow) return this.crush(hit, hit.crush);
     } else if (this.invulnerable > 0 || this.isBlinking) {
       return 'IGNORED';
-    } else if (this.modifiers.dodge > 0 && Math.random() < this.modifiers.dodge) {
+    } else if (this.modifiers.dodge > 0 && gameRandom() < this.modifiers.dodge) {
       // Né xong được nghỉ như vừa trúng đòn, nếu không con quái đánh lại ngay khung hình sau.
       this.invulnerable = this.config.iFrames;
       this.hooks.onDodge();
@@ -704,7 +705,7 @@ export class CharacterController {
   /** Đòn yếu hơn không thay được độc đang có. */
   private envenom(damage: number): void {
     const { resist, recovery } = this.modifiers;
-    if (resist > 0 && Math.random() < resist) return;
+    if (resist > 0 && gameRandom() < resist) return;
     const { ratio, seconds, interval } = PLAYER_POISON;
     const each = (damage * ratio * interval) / seconds;
     const wasActive = this.poison.isActive;

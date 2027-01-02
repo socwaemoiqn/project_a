@@ -699,13 +699,22 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
   },
   'src/engine/sandbox/CoopFlow.ts': {
     summary: 'Trận chơi chung: giữ đường nối, đặt bạn chơi vào sân, gửi vị trí theo nhịp và báo tình trạng cho UI.',
-    tweaks: ['Bước 1 chưa có quái: SandboxEngine.simulate bỏ qua các hệ thống của ván khi run.isCoop.'],
-    related: ['src/engine/sandbox/CoopPartner.ts', 'src/engine/sandbox/RunFlow.ts', 'src/components/CoopDialog.tsx'],
+    tweaks: ['Hệ thống nào chạy trong trận chung: SandboxEngine.stepCoop.'],
   },
-  'src/engine/sandbox/CoopPartner.ts': {
-    summary: 'Bạn chơi ở máy kia: một CharacterController nhận nút bấm và vị trí qua mạng.',
-    tweaks: ['Kéo về vị trí thật nhanh hay chậm: followRate và snapDistance trong COOP.'],
-    related: ['src/engine/sandbox/CoopFlow.ts', 'src/engine/character/CharacterController.ts'],
+  'src/engine/sandbox/CoopMatch.ts': {
+    summary: 'Đồng bộ trận chơi chung theo nhịp cố định: hai máy cùng tính, chỉ gửi nút bấm, đối chiếu mã băm để phát hiện lệch.',
+    tweaks: ['Độ trễ nút, nhịp đối chiếu: COOP trong src/data/coop.ts.'],
+    related: ['src/engine/sandbox/CoopFlow.ts', 'src/engine/core/TickIntent.ts'],
+  },
+  'src/engine/core/TickIntent.ts': {
+    summary: 'Gói nút bấm của một nhịp chơi chung và hai kiểu CharacterIntent đọc gói đó.',
+    tweaks: ['Thêm nút mới cho chơi chung: thêm vào InputFrame, sampleInput và TickIntent.'],
+    related: ['src/engine/core/InputManager.ts', 'src/engine/sandbox/CoopMatch.ts'],
+  },
+  'src/engine/core/gameRandom.ts': {
+    summary: 'Nguồn ngẫu nhiên của lối chơi, có hạt giống khi chơi chung.',
+    tweaks: ['Code lối chơi mới gọi gameRandom thay cho Math.random để hai máy không lệch.'],
+    related: ['src/engine/sandbox/CoopMatch.ts'],
   },
   'src/components/CoopDialog.tsx': {
     summary: 'Hộp thoại tạo phòng và vào phòng chơi 2 người, mở từ bảng Chọn Ải.',

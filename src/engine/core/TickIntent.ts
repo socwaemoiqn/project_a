@@ -1,0 +1,127 @@
+/**
+ * @file Nút bấm của một người chơi trong một nhịp của trận chơi chung (`InputFrame`), và hai kiểu `CharacterIntent` đi kèm:
+ * `TickIntent` đọc từ gói đã gửi qua mạng, `SwitchIntent` cho nhân vật của máy này đổi giữa bàn phím và gói tin.
+ * `CoopMatch` lấy mẫu bằng `sampleInput`, `SandboxEngine` và `CoopFlow` gắn vào `CharacterController`.
+ */
+import type * as THREE from 'three';
+import type { CharacterIntent, PressAction } from './InputManager';
+
+/** Đúng những gì cả hai máy cùng thấy. Đi qua JSON nên không được chứa `-0` hay `undefined`. */
+export interface InputFrame {
+  x: number;
+  z: number;
+  attackHeld: boolean;
+  blockHeld: boolean;
+  dashHeld: boolean;
+  attack: boolean;
+  dash: boolean;
+  /** Hướng ngắm đòn chém bằng con trỏ, tính trên máy người bấm. */
+  aim: readonly [number, number] | null;
+}
+
+export const IDLE_FRAME: InputFrame = { x: 0, z: 0, attackHeld: false, blockHeld: false, dashHeld: false, attack: false, dash: false, aim: null };
+
+/** Đọc bàn phím và chuột thành gói của một nhịp. Lần nhấn bị lấy đi ở đây. */
+export function sampleInput(input: CharacterIntent, from: Readonly<THREE.Vector3>, aim: THREE.Vector2): InputFrame {
+  const attack = input.consume('attack');
+  const isAimed = (attack || input.attackHeld) && input.readAim('attack', from, aim);
+  return {
+    // Cộng 0 để `-0` thành `0`: JSON mất dấu trừ, còn `Math.atan2` thì phân biệt.
+    x: input.moveX + 0,
+    z: input.moveZ + 0,
+    attackHeld: input.attackHeld,
+    blockHeld: input.blockHeld,
+    dashHeld: input.dashHeld,
+    attack,
+    dash: input.consume('dash'),
+    aim: isAimed ? [aim.x + 0, aim.y + 0] : null,
+  };
+}
+
+export class TickIntent implements CharacterIntent {
+  private frame = IDLE_FRAME;
+  private attack = false;
+  private dash = false;
+
+  get moveX(): number {
+    return this.frame.x;
+  }
+  get moveZ(): number {
+    return this.frame.z;
+  }
+  get attackHeld(): boolean {
+    return this.frame.attackHeld;
+  }
+  get blockHeld(): boolean {
+    return this.frame.blockHeld;
+  }
+  get dashHeld(): boolean {
+    return this.frame.dashHeld;
+  }
+
+  /** Lần nhấn được giữ tới khi nhân vật đọc, như `InputManager`. */
+  apply(frame: InputFrame): void {
+    this.frame = frame;
+    if (frame.attack) this.attack = true;
+    if (frame.dash) this.dash = true;
+  }
+
+  consume(action: PressAction): boolean {
+    if (action !== 'attack' && action !== 'dash') return false;
+    const isPressed = this[action];
+    this[action] = false;
+    return isPressed;
+  }
+
+  readAim(action: PressAction, _from: Readonly<THREE.Vector3>, out: THREE.Vector2): boolean {
+    const { aim } = this.frame;
+    if (action !== 'attack' || !aim) return false;
+    out.set(aim[0], aim[1]);
+    return true;
+  }
+
+  readSpot(): boolean {
+    return false;
+  }
+}
+
+export class SwitchIntent implements CharacterIntent {
+  source: CharacterIntent;
+
+  constructor(private readonly home: CharacterIntent) {
+    this.source = home;
+  }
+
+  /** Về lại bàn phím và chuột. */
+  restore(): void {
+    this.source = this.home;
+  }
+
+  get moveX(): number {
+    return this.source.moveX;
+  }
+  get moveZ(): number {
+    return this.source.moveZ;
+  }
+  get attackHeld(): boolean {
+    return this.source.attackHeld;
+  }
+  get blockHeld(): boolean {
+    return this.source.blockHeld;
+  }
+  get dashHeld(): boolean {
+    return this.source.dashHeld;
+  }
+
+  consume(action: PressAction): boolean {
+    return this.source.consume(action);
+  }
+
+  readAim(action: PressAction, from: Readonly<THREE.Vector3>, out: THREE.Vector2): boolean {
+    return this.source.readAim(action, from, out);
+  }
+
+  readSpot(action: PressAction, out: THREE.Vector2): boolean {
+    return this.source.readSpot(action, out);
+  }
+}

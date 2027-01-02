@@ -227,6 +227,8 @@ export interface CoopState {
   code: string;
   stage: StageId | null;
   error: CoopError | null;
+  /** Trận chung đang đứng chờ nút bấm của máy kia. */
+  isWaiting: boolean;
 }
 
 export interface EngineEvents {

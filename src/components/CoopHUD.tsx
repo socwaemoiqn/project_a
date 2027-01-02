@@ -1,5 +1,5 @@
 /**
- * @file Nhãn trong trận chơi chung: đang chơi 2 người (bản thử chưa có quái), hoặc bạn chơi đã rời kèm nút về thôn.
+ * @file Nhãn trong trận chơi chung: đang chơi 2 người, đang chờ máy bạn chơi, hoặc trận đã dừng (bạn chơi rời, hai máy lệch) kèm nút về thôn.
  * `App` gắn khi đang trong trận; nghe `coop:change`, ván thường thì không hiện gì.
  */
 import { useEffect, useState } from 'react';
@@ -14,7 +14,7 @@ export function CoopHUD({ bus, strings }: { bus: EventBus; strings: Strings }) {
   const isEnded = coop.status === 'ended';
   return (
     <div className="coop-badge" data-ended={isEnded || undefined} role="status">
-      <span>{isEnded ? strings.coop.left : strings.coop.playing}</span>
+      <span>{isEnded ? strings.coop.errors[coop.error ?? 'lost'] : coop.isWaiting ? strings.coop.waiting : strings.coop.playing}</span>
       {isEnded && <button type="button" onMouseDown={keepGameFocus} onClick={() => bus.emit('cmd:village', {})}>{strings.toVillage}</button>}
     </div>
   );

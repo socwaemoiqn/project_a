@@ -735,6 +735,10 @@ export class RunFlow {
     this.applyAnomaly(null);
     this.context.difficulty.load(STAGES[stage]);
     this.reset(this.context.player.preset.id);
+    // Hai máy phải tính cùng một chỉ số: cảnh giới, trang bị, thân thể và nội tại skin của ô lưu đều bỏ.
+    this.applyCultivation();
+    this.context.stats.clear();
+    this.context.player.refreshModifiers();
     this.setPhase('PLAYING');
   }
 
@@ -914,7 +918,7 @@ export class RunFlow {
     this.knownRecipes = save?.recipes ?? [];
     // Ô giữ nguyên số phím; loại đã hết đan thì ô đó trống trong trận này.
     const carried = (save?.carried ?? noCarried()).map((id) => (id && save!.elixirs[id] > 0 ? id : null));
-    elixirs.load(this.dueling ? [] : this.isTesting && !this.cooperating && carried.every((id) => !id) ? PILL_IDS.slice(0, ALCHEMY.carry) : carried);
+    elixirs.load(this.dueling || this.cooperating ? [] : this.isTesting && carried.every((id) => !id) ? PILL_IDS.slice(0, ALCHEMY.carry) : carried);
   }
 
   /** Uống viên đan ở ô `slot`. Luyện tập và Phòng thử không trừ viên. */

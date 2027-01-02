@@ -2,6 +2,7 @@
  * @file Sát thương hai chiều giữa người chơi và bầy quái: tìm mục tiêu, gây sát thương, đẩy lùi, đỡ đòn, đổi giai đoạn.
  * Khắc chế và miễn nhiễm giữa các hệ chỉ tính ở `hurt` (elements.ts), đòn mang hệ thì để lại hiệu ứng bất lợi (afflictions.ts) và có thể gây phản ứng (`ElementReactions`). Mọi kỹ năng, chiêu và đạn đều đi qua `hurt`, `blast`, `pierce` hoặc `hitPlayer`. Ghi công vào `DamageLedger`, phát sự kiện qua `RunEvents`. Con có `contactDamage` bằng 0 thì chạm vào không mất máu. Tinh anh cuối kháng chí mạng và né gốc theo `FINALE_BOOST` (champions.ts).
  */
+import { gameRandom } from '../core/gameRandom';
 import type { StatId } from '../../data/stats';
 import type * as THREE from 'three';
 import { AFFLICTIONS, ELEMENT_WORD_GAP, MAX_DAMAGE_TAKEN, WITHOUT_AFFLICTION, type ElementWord } from '../../data/afflictions';
@@ -103,6 +104,8 @@ export interface CombatContext {
   /** Chỉ số của người chơi: chí mạng và khuếch đại cuối tính ở đây. */
   stats: Readonly<Record<StatId, number>>;
   player: CharacterController;
+  /** Chơi chung: mọi người chơi trong trận. `null` là chỉ có `player`. */
+  party?(): readonly CharacterController[] | null;
   enemies: ObjectPool<Enemy>;
   /** Lưới chứa chỉ số trong `enemies.active`, do `SpawnSystem` dựng lại mỗi frame. */
   grid: SpatialHashGrid;
@@ -185,7 +188,7 @@ export class CombatSystem implements GameSystem {
   private readonly buffers: CombatTarget[][] = [];
   private depth = 0;
   /** Thời gian còn lại mà cả bầy chưa được gây sát thương tiếp. */
-  private grace = 0;
+  private readonly grace = [0, 0];
   /** Còn chừng này giây mới báo miễn nhiễm tiếp. */
   private immuneWait = 0;
   /** Còn chừng này giây mới đánh dấu chí mạng tiếp. */
@@ -212,7 +215,7 @@ export class CombatSystem implements GameSystem {
   /** Cập nhật mục tiêu lẻ rồi xét quái chạm vào người chơi. */
   update(dt: number): void {
     this.targets.forEach((target) => target.update?.(dt));
-    this.grace = Math.max(0, this.grace - dt);
+    for (let i = 0; i < this.grace.length; i++) this.grace[i] = Math.max(0, this.grace[i] - dt);
     this.immuneWait = Math.max(0, this.immuneWait - dt);
     this.critWait = Math.max(0, this.critWait - dt);
     this.reactions.beginFrame();
@@ -224,7 +227,12 @@ export class CombatSystem implements GameSystem {
     this.clock += dt;
     // Trận pháp niệm chiêu chặn va chạm của quái, nếu không người chơi bị vây sẽ luôn bị ngắt chiêu. Đòn có cảnh báo
     // như của hình nộm vẫn ngắt được, theo STATE_PRIORITY.
-    if (this.grace === 0 && !this.isCasting()) this.resolveContact();
+    const party = this.context.party?.();
+    if (!party) {
+      if (this.grace[0] === 0 && !this.isCasting()) this.resolveContact(this.context.player);
+    } else {
+      for (let i = 0; i < party.length; i++) if (this.grace[i] === 0 && !party[i].isDead) this.resolveContact(party[i]);
+    }
   }
 
   /**
@@ -405,7 +413,7 @@ export class CombatSystem implements GameSystem {
       const { critChance, critDamage, finalAmp } = this.context.stats;
       // Tinh anh cuối kháng chí mạng.
       const chance = critChance - (enemy.isFinale ? FINALE_BOOST.critResist : 0);
-      isCrit = chance > 0 && Math.random() < chance;
+      isCrit = chance > 0 && gameRandom() < chance;
       // Nội tại skin cộng cho đòn đúng hệ. Đòn đốt, độc lấy theo đòn gốc nên tự được cộng.
       const bySkin = element ? SKINS[this.context.player.preset.id].elementDamage[element] ?? 0 : 0;
       damage *= (isCrit ? critDamage : 1) * (1 + finalAmp) * (1 + bySkin);
@@ -485,7 +493,8 @@ export class CombatSystem implements GameSystem {
 
   /** Về đầu ván. Mục tiêu lẻ vẫn được giữ. */
   reset(): void {
-    this.kills = this.grace = this.immuneWait = this.critWait = 0;
+    this.kills = this.immuneWait = this.critWait = 0;
+    this.grace.fill(0);
     this.wordWait.frozen = this.wordWait.toxicBlast = this.wordWait.shatter = this.wordWait.dodge = 0;
     this.dodges = new WeakMap();
     this.ledger.reset();
@@ -510,7 +519,7 @@ export class CombatSystem implements GameSystem {
     if (chance <= 0) return false;
     const last = this.dodges.get(enemy);
     if (last && last.source === source && this.clock < last.until) return true;
-    if (Math.random() >= chance) return false;
+    if (gameRandom() >= chance) return false;
     this.dodges.set(enemy, { source, until: this.clock + DODGE_WINDOW });
     this.announce(enemy, 'dodge');
     return true;
@@ -591,10 +600,10 @@ export class CombatSystem implements GameSystem {
   }
 
   /** Con gần nhất đang chạm vào người chơi và đã nghỉ xong thì gây sát thương. */
-  private resolveContact(): void {
-    const { player, enemies } = this.context;
+  private resolveContact(player: CharacterController): void {
+    const { enemies } = this.context;
     const { contactMargin } = HORDE_COMBAT;
-    const count = this.queryNear(player.preset.radius + contactMargin, this.context.player.position);
+    const count = this.queryNear(player.preset.radius + contactMargin, player.position);
     let attacker: Enemy | null = null;
     let nearest = player.preset.radius + contactMargin;
     for (let i = 0; i < count; i++) {
@@ -613,27 +622,29 @@ export class CombatSystem implements GameSystem {
       knockback: contactKnockback,
       directionX: player.position.x - attacker.position.x || attacker.facing * 0.01,
       directionZ: player.position.z - attacker.position.z,
-    });
+    }, player);
     if (result !== 'IGNORED') attacker.startAttackCooldown();
   }
 
   /** Mọi đòn của bầy quái lên người chơi: tính thời gian nghỉ của cả bầy, và dội lại khi bị đỡ. */
-  hitPlayer(hit: IncomingHit): HitResult {
-    const { player } = this.context;
+  hitPlayer(hit: IncomingHit, player: CharacterController = this.context.player): HitResult {
+    // Thời gian nghỉ của bầy tính riêng cho từng người.
+    const slot = Math.max(0, this.context.party?.()?.indexOf(player) ?? 0);
     const result = player.receiveHit(hit);
     if (result === 'IGNORED') {
-      if (player.isDashing && !hit.isLingering && player.claimDodge()) this.context.events.emit('player:dodged', null);
+      if (player.isDashing && !hit.isLingering && player.claimDodge() && player === this.context.player) this.context.events.emit('player:dodged', null);
       return result;
     }
     if (result === 'HIT' || result === 'CRUSHED') {
-      this.grace = HORDE_COMBAT.hitGrace;
+      this.grace[slot] = HORDE_COMBAT.hitGrace;
       return result;
     }
     // Đỡ trúng: trận bát quái dội lại, hất văng và làm choáng cả đám đứng quanh.
-    this.grace = HORDE_COMBAT.blockGrace;
-    if (result === 'PERFECT_BLOCK') this.context.events.emit('player:perfectBlock', null);
+    this.grace[slot] = HORDE_COMBAT.blockGrace;
+    if (result === 'PERFECT_BLOCK' && player === this.context.player) this.context.events.emit('player:perfectBlock', null);
     const parry = result === 'PERFECT_BLOCK' ? HORDE_COMBAT.perfectParry : HORDE_COMBAT.parry;
     this.strike({
+      origin: player.position,
       reach: parry.radius,
       damage: 0,
       knockback: parry.knockback,
