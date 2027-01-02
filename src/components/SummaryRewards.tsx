@@ -7,6 +7,8 @@ import type { Strings } from '../data/locale';
 import { formatNumber } from './formatNumber';
 import { CrystalIcon } from './CrystalIcon';
 import { MATERIAL_IDS } from '../data/alchemy';
+import { MANUAL_ELEMENTS } from '../data/manuals';
+import { ElementSign } from './ElementBadge';
 import { RecipeIcon, MaterialIcon, YaoCoreIcon } from './AlchemyIcons';
 import type { EventBus, RunSummary } from '../engine/core/EventBus';
 import { GearLoot } from './GearLoot';
@@ -28,7 +30,7 @@ export function SummaryRewards({ bus, strings, summary, isVictory, dropsHerb }: 
         <h2>{strings.loot}</h2>
         {/* Ô Linh Thạch, linh dược và trang bị chung một hàng, tự xuống dòng. */}
         <div className="loot-row">
-        {(earned > 0 || herb || firstClear > 0 || summary.crystals.some((count) => count > 0) || summary.recipes.length > 0 || summary.yaoCores > 0 || MATERIAL_IDS.some((id) => summary.materials[id] > 0)) && (
+        {(earned > 0 || herb || firstClear > 0 || summary.crystals.some((count) => count > 0) || summary.recipes.length > 0 || summary.yaoCores > 0 || MATERIAL_IDS.some((id) => summary.materials[id] > 0) || MANUAL_ELEMENTS.some((element) => summary.manuals[element] > 0)) && (
           <ul className="loot">
             {earned > 0 && (
               <li tabIndex={0}>
@@ -53,6 +55,13 @@ export function SummaryRewards({ bus, strings, summary, isVictory, dropsHerb }: 
                 <span>{strings.alchemy.yaoCore}</span>
               </li>
             )}
+            {MANUAL_ELEMENTS.filter((element) => summary.manuals[element] > 0).map((element) => (
+              <li key={element} tabIndex={0} data-element={element}>
+                <ElementSign element={element} strings={strings} />
+                <b>+{summary.manuals[element]}</b>
+                <span>{strings.manuals.fragments.replace('{element}', strings.elements[element])}</span>
+              </li>
+            ))}
             {MATERIAL_IDS.filter((id) => summary.materials[id] > 0).map((id) => (
               <li key={id} tabIndex={0}>
                 <MaterialIcon id={id} />

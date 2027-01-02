@@ -1,6 +1,6 @@
 # Mảnh công pháp và Yếu quyết
 
-**Trạng thái:** đã vào kế hoạch ngày 2026-12-30, chưa làm. Chỉ bắt đầu khi người dùng bảo.
+**Trạng thái:** đợt thử đã làm ở 0.230.0 (2027-01-02): mảnh rơi và Hoả Xà bậc Trúc Cơ; từ 0.231.0 tiến hóa ở tab Tiến hóa của trang Kỹ năng (phím G), không còn đài. Từ 0.232.0 cả năm chiêu đã có bậc Trúc Cơ. Yếu quyết chưa làm. Chưa đo cân bằng.
 
 **Mục tiêu:** thêm mục tiêu cày dài hạn, và cho người chơi lý do nâng nhiều hệ khi quái Chương 2 có kháng hệ.
 
@@ -10,6 +10,7 @@
 
 - Đánh quái rơi mảnh công pháp, dùng để tiến hóa các chiêu ngũ hành căn bản.
 - **Tiến hóa giữ vĩnh viễn,** không chỉ trong một trận.
+- Bốn bậc ứng với Trúc Cơ, Kết Đan, Nguyên Anh, Hóa Thần; trước mắt chỉ làm bậc Trúc Cơ (chốt ngày 2027-01-02). Giá bậc Trúc Cơ là 40 mảnh, chừng 5 đến 7 trận thắng bậc Thường; Khó, Hiểm nhanh hơn. Sức mạnh giữa các bậc không chênh nhiều.
 - Chiêu được gắn yếu quyết: chiêu phụ có tỉ lệ phần trăm tung ra khi dùng chiêu ở phím E hoặc R.
 
 ## Đợt A: mảnh công pháp
@@ -17,7 +18,7 @@
 Số liệu là ước lượng, chưa đo.
 
 - Mảnh chia theo năm hệ. Tinh anh rơi ít, boss rơi chắc chắn, bảng treo thưởng ở Phường thị cũng cho.
-- Mỗi chiêu tiến hóa hai bậc: 30 mảnh rồi 80 mảnh.
+- Mỗi chiêu có bốn bậc theo cảnh giới (xem mục đã chốt); giá các bậc sau chưa định.
 - Mỗi bậc đổi cả hình và cách đánh, không chỉ tăng sát thương.
 
 Claude hiểu "chiêu ngũ hành căn bản" là năm chiêu E, R dưới đây. Cần người dùng xác nhận trước khi làm.
@@ -32,11 +33,12 @@ Claude hiểu "chiêu ngũ hành căn bản" là năm chiêu E, R dưới đây.
 
 Checklist:
 
-- [ ] Thảo luận rủi ro và chốt mục "Cần chốt".
-- [ ] Vật phẩm mảnh theo hệ: rơi, nhặt, lưu vào ô lưu (thêm bước nâng cấp bản lưu), ghi qua `SaveStore.transact`.
-- [ ] Màn hình xem số mảnh và tiến hóa chiêu.
-- [ ] Hai bậc tiến hóa cho từng chiêu, mỗi bậc có hình và cách đánh riêng. Có thể chia nhỏ: làm thử một chiêu trước.
-- [ ] Tình huống Phòng thử, mục Trainer để thêm mảnh.
+- [x] Thảo luận rủi ro và chốt mục "Cần chốt".
+- [x] Vật phẩm mảnh theo hệ: rơi, nhặt, lưu vào ô lưu (thêm bước nâng cấp bản lưu), ghi qua `SaveStore.transact`.
+- [x] Màn hình xem số mảnh và tiến hóa chiêu.
+- [x] Bậc Trúc Cơ cho cả năm chiêu, mỗi chiêu có hình và cách đánh riêng.
+- [ ] Ba bậc sau (Kết Đan, Nguyên Anh, Hóa Thần).
+- [x] Tình huống Phòng thử, mục Trainer để thêm mảnh.
 - [ ] Đo cân bằng khi người dùng đồng ý.
 
 ## Đợt B: yếu quyết

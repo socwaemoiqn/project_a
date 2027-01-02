@@ -1,8 +1,10 @@
 /**
  * @file Nhất Kiếm Trảm: đường kiếm khí hình trăng khuyết bay thẳng sát mặt sân, xuyên qua quái, để lại một vệt sáng rồi tan.
+ * Bản tiến hóa thêm hai đường kiếm nhỏ chém chéo hai bên, mỗi đường là một bản `SwordStrikeSystem` con.
  * `PlayerActions` khởi động và hiện vệt chỉ hướng, sát thương đi qua `CombatSystem.pierce`. `MimicArts` dùng một bản thứ hai cho kiếm khí của Tâm ma. Số liệu ở src/data/swordStrike.ts.
  */
 import * as THREE from 'three';
+import { SPELL_EVOLUTIONS } from '../../data/spells';
 import { SWORD_STRIKE } from '../../data/swordStrike';
 import type { CharacterController } from '../character/CharacterController';
 import { Projectile, type Shot } from '../entities/Projectile';
@@ -19,6 +21,8 @@ export interface SwordStrikeContext {
   combat: SkillCombat;
   /** Thay cho việc đánh quái ở mỗi bước bay, dùng cho kiếm khí của Tâm ma. */
   hit?(shot: Projectile): void;
+  /** Nhất Kiếm Trảm đã tiến hóa bằng Mảnh công pháp chưa. Bỏ trống là không bao giờ. */
+  isEvolved?(): boolean;
 }
 
 /** Kiếm khí bay ngang thân quái. */
@@ -82,6 +86,9 @@ export class SwordStrikeSystem implements GameSystem {
     a = pow(along, 1.4) * (core * 0.9 + 0.35 * pow(1.0 - abs(p.y), 1.5));
     white = core * 0.7;
   `);
+  /** Đường kiếm chính; tách riêng để hai đường bên còn hiện khi đường chính đã tan. */
+  private readonly body = new THREE.Group();
+  private readonly sides: readonly SwordStrikeSystem[];
   private readonly shot = new Projectile();
   private readonly flight: Shot = {
     speed: SWORD_STRIKE.speed, range: 0, radius: SWORD_STRIKE.radius, knockback: SWORD_STRIKE.knockback, hits: Infinity,
@@ -92,11 +99,19 @@ export class SwordStrikeSystem implements GameSystem {
   private fade = 0;
   private sparkGap = 0;
 
-  constructor(private readonly context: SwordStrikeContext) {
+  /** @param width hệ số bề rộng của đường kiếm, cả hình và vùng trúng */
+  constructor(private readonly context: SwordStrikeContext, private readonly width = 1) {
     this.group.name = 'swordStrike';
-    this.group.visible = false;
-    this.blade.scale.set(SWORD_STRIKE.radius * 1.5, 1, SWORD_STRIKE.radius * 2.3);
-    this.group.add(this.wake, this.blade);
+    this.group.visible = this.body.visible = false;
+    this.flight.radius = SWORD_STRIKE.radius * width;
+    this.blade.scale.set(SWORD_STRIKE.radius * 1.5 * width, 1, SWORD_STRIKE.radius * 2.3 * width);
+    this.body.add(this.wake, this.blade);
+    this.group.add(this.body);
+    const { player, arena, vfx, combat } = context;
+    this.sides = context.isEvolved
+      ? [0, 1].map(() => new SwordStrikeSystem({ player, arena, vfx, combat }, SPELL_EVOLUTIONS.sword.width))
+      : [];
+    for (const side of this.sides) this.group.add(side.group);
   }
 
   /**
@@ -112,8 +127,15 @@ export class SwordStrikeSystem implements GameSystem {
     this.blade.rotation.y = this.wake.rotation.y = -Math.atan2(aimZ, aimX);
     this.sparkGap = 0;
     this.fade = FADE_TIME;
-    this.isFlying = this.group.visible = true;
+    this.isFlying = this.group.visible = this.body.visible = true;
     this.draw();
+    if (!this.context.isEvolved?.()) return;
+    const { angle, damageRatio } = SPELL_EVOLUTIONS.sword;
+    const heading = Math.atan2(aimZ, aimX);
+    this.sides.forEach((side, i) => {
+      const turn = heading + (i === 0 ? -angle : angle);
+      side.launch(Math.cos(turn), Math.sin(turn), power * damageRatio);
+    });
   }
 
   /**
@@ -129,16 +151,24 @@ export class SwordStrikeSystem implements GameSystem {
   /** Cất kiếm khí đang bay và vệt chỉ hướng. */
   reset(): void {
     this.aimLane.hide();
-    this.isFlying = this.group.visible = false;
+    this.isFlying = this.group.visible = this.body.visible = false;
+    for (const side of this.sides) side.reset();
   }
 
-  update(dt: number, { canFight }: FrameContext): void {
-    if (!canFight || !this.group.visible) return;
+  update(dt: number, frame: FrameContext): void {
+    if (!frame.canFight || !this.group.visible) return;
+    this.advance(dt);
+    for (const side of this.sides) side.update(dt, frame);
+    this.group.visible = this.body.visible || this.sides.some((side) => side.group.visible);
+  }
+
+  private advance(dt: number): void {
+    if (!this.body.visible) return;
     if (this.isFlying) this.fly(dt);
     else {
       this.fade -= dt;
       if (this.fade <= 0) {
-        this.group.visible = false;
+        this.body.visible = false;
         return;
       }
     }
@@ -164,7 +194,8 @@ export class SwordStrikeSystem implements GameSystem {
     this.sparkGap = SPARK_GAP;
     const { position: { x, z }, directionX, directionZ } = this.shot;
     for (const side of [-1, 1]) {
-      this.context.vfx.trail(x - directionZ * side * SWORD_STRIKE.radius, FLY_HEIGHT, z + directionX * side * SWORD_STRIKE.radius, SWORD_STRIKE.color);
+      const half = SWORD_STRIKE.radius * this.width * side;
+      this.context.vfx.trail(x - directionZ * half, FLY_HEIGHT, z + directionX * half, SWORD_STRIKE.color);
     }
   }
 
@@ -173,7 +204,7 @@ export class SwordStrikeSystem implements GameSystem {
     const alpha = this.isFlying ? 1 : this.fade / FADE_TIME;
     blade.position.copy(position);
     wake.position.set((origin.x + position.x) / 2, WAKE_HEIGHT, (origin.z + position.z) / 2);
-    wake.scale.set(Math.max(0.01, Math.hypot(position.x - origin.x, position.z - origin.z)), 1, SWORD_STRIKE.radius * 2 * (0.3 + 0.7 * alpha));
+    wake.scale.set(Math.max(0.01, Math.hypot(position.x - origin.x, position.z - origin.z)), 1, SWORD_STRIKE.radius * 2 * this.width * (0.3 + 0.7 * alpha));
     blade.material.uniforms.uAlpha.value = alpha;
     wake.material.uniforms.uAlpha.value = alpha * 0.8;
   }

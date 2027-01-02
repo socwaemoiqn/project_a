@@ -15,9 +15,14 @@ export abstract class PointBehavior<S extends SnareSpell | DropSpell | GatherSpe
     super(id, spell, context, new SpotMarker(spell.color), afterglow);
   }
 
+  /** Bán kính dấu ngắm; bản tiến hóa có thể rộng hơn. */
+  protected get aimRadius(): number {
+    return this.spell.radius;
+  }
+
   protected showAim(): void {
     const { x, y } = this.context.player.aimSpot;
-    this.aimZone.show(x, y, this.spell.radius);
+    this.aimZone.show(x, y, this.aimRadius);
   }
 
   protected begin(): void {

@@ -1,5 +1,5 @@
 /**
- * @file Giao diện khi ở thôn: dòng nhắc việc cần làm, nút của người hoặc trận đang đứng gần (phím F), nút bảng nhân vật (phím C), nút túi đồ (phím B), khung thoại, và lúc đang độ kiếp thì chỉ còn nút bỏ qua.
+ * @file Giao diện khi ở thôn: dòng nhắc việc cần làm, nút của người hoặc trận đang đứng gần (phím F), nút bảng nhân vật (phím C), nút túi đồ (phím B), nút trang Kỹ năng (phím G, `SkillsScreen`), khung thoại, và lúc đang độ kiếp thì chỉ còn nút bỏ qua.
  * Nghe `village:change`, `dialogue:change`, gửi `cmd:talk`, `cmd:village-panel`, `cmd:start`. Nghe `skills:short` (ra cổng khi bộ thiếu kỹ năng) thì mở `LoadoutDialog`. Mở `CharacterDialog`, `StageDialog`, `InventoryDialog`, `ShopDialog`, `SeclusionDialog` (đài bế quan), `MemoryDialog` (sổ ký ức) và `BreakthroughDone`. Ở Phường thị, lại gần người nào thì hiện câu chào của người đó. Luật nằm ở `StoryFlow` trong src/engine/sandbox/.
  */
 import { useCallback, useEffect, useState } from 'react';
@@ -17,6 +17,7 @@ import { keepGameFocus } from './GameHUD';
 import { InventoryDialog } from './InventoryDialog';
 import { CraftDialog, type CraftTarget } from './CraftDialog';
 import { LoadoutDialog } from './LoadoutDialog';
+import { SkillsScreen } from './SkillsScreen';
 import { ShopDialog } from './ShopDialog';
 import { StageDialog } from './StageDialog';
 import { suggestStage } from './stageInfo';
@@ -50,7 +51,7 @@ export function VillageHUD({ bus, strings, lang, onFilm }: VillageHUDProps) {
   const [kit, setKit] = useState<EngineEvents['loadout:change'] | null>(null);
   const [save, setSave] = useState<EngineEvents['save:change'] | null>(null);
   const [isPaused, setIsPaused] = useState(false);
-  const [dialog, setDialog] = useState<CharacterTab | 'stages' | 'seclusion' | 'bag' | 'shop' | 'board' | 'memory' | 'skills' | 'craft' | null>(null);
+  const [dialog, setDialog] = useState<CharacterTab | 'stages' | 'seclusion' | 'bag' | 'shop' | 'board' | 'memory' | 'arts' | 'skills' | 'craft' | null>(null);
   /** Chỗ mở sẵn của màn Chế tạo khi vào từ Túi đồ. */
   const [craftTarget, setCraftTarget] = useState<CraftTarget>();
   const openCraft = useCallback((target?: CraftTarget): void => {
@@ -98,6 +99,7 @@ export function VillageHUD({ bus, strings, lang, onFilm }: VillageHUDProps) {
       else if (code === 'KeyC') setDialog((open) => (open === 'craft' ? 'gear' : 'stats'));
       else if (code === 'KeyB') setDialog('bag');
       else if (code === 'KeyH') openCraft();
+      else if (code === 'KeyG') setDialog('arts');
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -139,10 +141,14 @@ export function VillageHUD({ bus, strings, lang, onFilm }: VillageHUDProps) {
       <button type="button" className="village-craft" onMouseDown={keepGameFocus} onClick={() => openCraft()}>
         <kbd>H</kbd>{strings.craft.title}
       </button>
+      <button type="button" className="village-arts" onMouseDown={keepGameFocus} onClick={() => setDialog('arts')}>
+        <kbd>G</kbd>{strings.skillsPage.title}
+      </button>
       {dialog === 'bag' && <InventoryDialog bus={bus} strings={strings} save={slot} onClose={close} onCraft={openCraft} onStages={() => setDialog('stages')} />}
       {dialog === 'craft' && <CraftDialog bus={bus} strings={strings} save={slot} initial={craftTarget} onClose={close} onGear={() => setDialog('gear')} />}
       {dialog === 'shop' && <ShopDialog bus={bus} strings={strings} save={slot} onClose={close} />}
       {dialog === 'board' && <BountyDialog bus={bus} strings={strings} save={slot} onClose={close} />}
+      {dialog === 'arts' && kit && <SkillsScreen bus={bus} strings={strings} kit={kit} save={slot} onClose={close} />}
       {dialog === 'memory' && <MemoryDialog strings={strings} lang={lang} save={slot} onFilm={onFilm} onClose={close} />}
       {dialog === 'seclusion' && (
         <SeclusionDialog bus={bus} strings={strings} save={slot} kit={kit} onClose={close} />

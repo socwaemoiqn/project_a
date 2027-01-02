@@ -2,7 +2,7 @@
 
 File này do `npm run check:icons` ghi ra, không sửa tay. Ảnh là webp 256x256 ở `public/assets/icons/`, tên file trùng mã trong code.
 
-**Đã có 96/96 icon đang dùng, còn thiếu 0. Cất sẵn chưa dùng: 13.**
+**Đã có 101/101 icon đang dùng, còn thiếu 0. Cất sẵn chưa dùng: 13.**
 
 ## Kỹ năng thường
 
@@ -62,6 +62,16 @@ File này do `npm run check:icons` ghi ra, không sửa tay. Ảnh là webp 256x
 | ✅ Đã có | `vines.webp` | Thanh Đằng Thuật |
 | ✅ Đã có | `mountainSeal.webp` | Trấn Sơn Ấn |
 | ✅ Đã có | `soulSeal.webp` | Cửu U Trấn Hồn |
+
+## Chiêu đã tiến hóa
+
+| Trạng thái | File | Tên trong game |
+| --- | --- | --- |
+| ✅ Đã có | `sword_evolved.webp` | Kiếm Khí Tam Phân |
+| ✅ Đã có | `vines_evolved.webp` | Cửu Đằng Tỏa |
+| ✅ Đã có | `iceSpikes_evolved.webp` | Băng Liên Trận |
+| ✅ Đã có | `fireSnake_evolved.webp` | Tam Xà Bạo |
+| ✅ Đã có | `mountainSeal_evolved.webp` | Tam Sơn Ấn |
 
 ## Tu vi
 

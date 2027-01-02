@@ -30,11 +30,13 @@ interface GoodsScreenProps {
   isWide?: boolean;
   /** Đang chọn nhiều món: phím mũi tên chỉ dời focus, Enter mới chọn hoặc bỏ. */
   isMulti?: boolean;
+  /** Hàng tab đứng cạnh tiêu đề, cho màn có nhiều trang. */
+  tabs?: ReactNode;
   /** Đang ở một chế độ phụ: nút lui ở góc trái, Esc lui thay vì đóng. */
   back?: { label: string; onBack: () => void };
 }
 
-export function GoodsScreen({ title, strings, stones, onClose, hint, closeKey, children, detail, action, flash, isWide, isMulti, back }: GoodsScreenProps) {
+export function GoodsScreen({ title, strings, stones, onClose, hint, closeKey, children, detail, action, flash, isWide, isMulti, back, tabs }: GoodsScreenProps) {
   const body = useRef<HTMLDivElement>(null);
   useEffect(() => body.current?.querySelector<HTMLElement>('[data-item][aria-pressed="true"]')?.focus(), []);
 
@@ -56,7 +58,7 @@ export function GoodsScreen({ title, strings, stones, onClose, hint, closeKey, c
     </p>
   );
   return (
-    <Dialog title={title} closeLabel={strings.close} onClose={onClose} isFull headerTabs={wallet} hint={hint} closeKey={closeKey} back={back}>
+    <Dialog title={title} closeLabel={strings.close} onClose={onClose} isFull headerTabs={tabs ? <>{tabs}{wallet}</> : wallet} hint={hint} closeKey={closeKey} back={back}>
       <div ref={body} className={isWide ? 'goods goods-wide' : 'goods'} onKeyDown={onKeyDown}>
         <img className="goods-art" src={CHARACTER_SCREEN.art} alt="" draggable={false} />
         <div className="goods-main">{children}</div>

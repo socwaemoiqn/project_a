@@ -2,6 +2,7 @@
  * @file Toàn bộ chữ hiển thị trên UI, bằng tiếng Việt (mặc định) và tiếng Anh.
  * Các component trong src/components/ đọc chữ từ đây. Thêm chữ mới thì khai báo trong `Strings` rồi viết đủ cả hai ngôn ngữ. Bảng phím ở `controlList`, bảng nút tay cầm ở `padList`.
  */
+import type { ManualSpellId } from './manuals';
 import type { MaterialId, PillId } from './alchemy';
 import type { BodyNodeId, BodyPerkId, BodyStatId, BodyTierId } from './bodyTree';
 import type { GearGrade, GearId, GearSetId, GearSlot } from './gear';
@@ -72,6 +73,15 @@ export interface Strings {
   marketNeedsFoundation: string;
   stageNeedsFoundation: string;
   useBoard: string;
+  /** Trang Kỹ năng ở thôn (phím G). */
+  skillsPage: { title: string; tabs: Record<'kit' | 'evolve' | 'secret', string>; secretNote: string };
+  /** Tab Tiến hóa của trang Kỹ năng. `info` là mô tả từng chiêu đã làm bản tiến hóa. */
+  manuals: {
+    title: string; note: string; fragments: string; fragmentsOf: string; tierBase: string; tiers: readonly string[];
+    evolve: string; done: string; soon: string; needFoundation: string; missing: string; source: string; owned: string;
+    info: Record<ManualSpellId, string>; evolved: Record<ManualSpellId, string>;
+    stage: string; stageHow: string; pick: string;
+  };
   /** Bảng treo thưởng. `tasks` chứa `{count}`. */
   bounties: {
     title: string; note: string; progress: string; reward: string; claim: string; unfinished: string;
@@ -412,6 +422,11 @@ export interface Strings {
   freeze: string;
   rain: string;
   fireSnake: string;
+  tamXa: string;
+  kiemTam: string;
+  bangLien: string;
+  cuuDang: string;
+  tamSon: string;
   iceSpikes: string;
   vines: string;
   mountainSeal: string;
@@ -772,6 +787,23 @@ const vi: Strings = {
   marketNeedsFoundation: '🔒 Phường thị: cần đột phá Trúc Cơ',
   stageNeedsFoundation: 'Cần đột phá Trúc Cơ',
   useBoard: 'Bảng treo thưởng',
+  skillsPage: { title: 'Kỹ năng', tabs: { kit: 'Bộ kỹ năng', evolve: 'Tiến hóa', secret: 'Yếu quyết' }, secretNote: 'Yếu quyết sắp có.' },
+  manuals: {
+    title: 'Công pháp', note: 'Gom Mảnh công pháp ở các ải Chương 2 rồi tiến hóa chiêu ngũ hành. Tiến hóa giữ vĩnh viễn.',
+    fragments: 'Mảnh {element}', fragmentsOf: '{have}/{need} mảnh {element}', tierBase: 'Bản gốc', tiers: ['Bậc Trúc Cơ'],
+    evolve: 'Tiến hóa ({count} mảnh)', done: 'Đã tiến hóa', soon: 'Sắp có', needFoundation: 'Cần Trúc Cơ', missing: 'Thiếu {count} mảnh',
+    source: 'Rơi ở: {stages}. Lĩnh lệnh săn tinh anh ở bảng treo thưởng cũng được.', owned: 'Đang có',
+    info: {
+      sword: 'Thêm hai đường kiếm nhỏ chém chéo hai bên đường chính.',
+      vines: 'Vùng dây rộng hơn, và sau nhịp cuối một chùm đại đằng trồi lên ở giữa.',
+      iceSpikes: 'Vùng băng rộng hơn, và sau nhịp cuối thêm một đợt gai lớn.',
+      fireSnake: 'Quạt lửa rộng hơn (90° thay vì 70°), và sau nhịp cuối ba đầu rắn nổ ở cuối ba làn.',
+      mountainSeal: 'Sau ấn chính, hai ấn nhỏ giáng xuống hai bên.',
+    },
+    evolved: { sword: 'Kiếm Khí Tam Phân', vines: 'Cửu Đằng Tỏa', iceSpikes: 'Băng Liên Trận', fireSnake: 'Tam Xà Bạo', mountainSeal: 'Tam Sơn Ấn' },
+    stage: 'Mảnh công pháp {element}', stageHow: 'Tinh anh rơi {champion} mảnh. Thắng ải được thêm {victory} mảnh. Dùng để tiến hóa chiêu ở trang Kỹ năng (phím G khi ở thôn).',
+    pick: 'Chọn hệ Mảnh công pháp muốn nhận (+{count})',
+  },
   bounties: {
     title: 'Bảng treo thưởng', note: 'Việc săn chỉ đếm ở các ải Chương 2.',
     ready: 'Sẵn sàng lĩnh thưởng', running: 'Đang tiến hành', claimNow: 'Nhận ngay', reposted: 'Đã treo thưởng mới!',
@@ -1217,6 +1249,11 @@ const vi: Strings = {
   freeze: 'Định Thân Thuật',
   rain: 'Hoán Vũ',
   fireSnake: 'Hoả Xà Thuật',
+  tamXa: 'Tam Xà Bạo',
+  kiemTam: 'Kiếm Khí Tam Phân',
+  bangLien: 'Băng Liên Trận',
+  cuuDang: 'Cửu Đằng Tỏa',
+  tamSon: 'Tam Sơn Ấn',
   iceSpikes: 'Băng Trùy Thuật',
   vines: 'Thanh Đằng Thuật',
   mountainSeal: 'Trấn Sơn Ấn',
@@ -1689,6 +1726,23 @@ const en: Strings = {
   marketNeedsFoundation: '🔒 Market Town: reach Foundation first',
   stageNeedsFoundation: 'Reach Foundation first',
   useBoard: 'Bounty board',
+  skillsPage: { title: 'Skills', tabs: { kit: 'Loadout', evolve: 'Evolve', secret: 'Secret arts' }, secretNote: 'Secret arts are coming soon.' },
+  manuals: {
+    title: 'Arts', note: 'Gather Art Fragments in Chapter 2 stages and evolve your five-element skills. Evolution is permanent.',
+    fragments: '{element} fragments', fragmentsOf: '{have}/{need} {element} fragments', tierBase: 'Original', tiers: ['Foundation tier'],
+    evolve: 'Evolve ({count} fragments)', done: 'Evolved', soon: 'Coming soon', needFoundation: 'Requires Foundation', missing: '{count} fragments short',
+    source: 'Drops in: {stages}. The champion bounty also pays them.', owned: 'Held',
+    info: {
+      sword: 'Two smaller slashes fan out beside the main one.',
+      vines: 'A wider snare, then a burst of giant vines in the middle.',
+      iceSpikes: 'A wider field, then one last wave of large spikes.',
+      fireSnake: 'A wider fire cone, then three serpent heads burst at the end of the lanes.',
+      mountainSeal: 'Two smaller seals crash down beside the main one.',
+    },
+    evolved: { sword: 'Threefold Sword Qi', vines: 'Ninefold Vine Lock', iceSpikes: 'Ice Lotus Array', fireSnake: 'Triple Serpent Burst', mountainSeal: 'Triple Mountain Seal' },
+    stage: '{element} art fragments', stageHow: 'Champions drop {champion}. Winning the stage gives {victory} more. Spend them on the Skills page (G in town).',
+    pick: 'Pick the fragment element you want (+{count})',
+  },
   bounties: {
     title: 'Bounty Board', note: 'Hunts only count in Chapter 2 stages.',
     ready: 'Ready to claim', running: 'In progress', claimNow: 'Claim now', reposted: 'New bounty posted!',
@@ -2134,6 +2188,11 @@ const en: Strings = {
   freeze: 'Body Binding',
   rain: 'Rain Calling',
   fireSnake: 'Fire Serpents',
+  tamXa: 'Triple Serpent Burst',
+  kiemTam: 'Threefold Sword Qi',
+  bangLien: 'Ice Lotus Array',
+  cuuDang: 'Ninefold Vine Lock',
+  tamSon: 'Triple Mountain Seal',
   iceSpikes: 'Ice Spikes',
   vines: 'Verdant Vines',
   mountainSeal: 'Mountain Seal',

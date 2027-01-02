@@ -495,6 +495,7 @@ body,
 .village-character,
 .village-bag,
 .village-craft,
+.village-arts,
 .battle-bar,
 .stage-bar,
 .duel-bar,
@@ -2895,7 +2896,8 @@ dialog.dialog[data-full] {
 .village-talk,
 .village-character,
 .village-bag,
-.village-craft {
+.village-craft,
+.village-arts {
   position: fixed;
   left: 50%;
   z-index: 2;
@@ -2918,7 +2920,8 @@ dialog.dialog[data-full] {
 .village-talk,
 .village-character,
 .village-bag,
-.village-craft {
+.village-craft,
+.village-arts {
   bottom: 24%;
   display: flex;
   align-items: center;
@@ -3840,12 +3843,12 @@ dialog.dialog[data-full] {
   font-variant-numeric: tabular-nums;
 }
 
-:is(.village-talk, .village-character, .village-bag, .village-craft):hover {
+:is(.village-talk, .village-character, .village-bag, .village-craft, .village-arts):hover {
   color: var(--accent);
   background: var(--pill);
 }
 
-:is(.village-talk, .village-character, .village-bag, .village-craft, .dialogue) kbd {
+:is(.village-talk, .village-character, .village-bag, .village-craft, .village-arts, .dialogue) kbd {
   padding: 1px 8px;
   font: inherit;
   font-size: 14px;
@@ -3855,7 +3858,7 @@ dialog.dialog[data-full] {
 }
 
 @media (hover: none) {
-  :is(.village-talk, .village-character, .village-bag, .village-craft, .dialogue) kbd {
+  :is(.village-talk, .village-character, .village-bag, .village-craft, .village-arts, .dialogue) kbd {
     display: none;
   }
 }
@@ -11602,3 +11605,123 @@ body:has(.wanted-bar) .encounter { top: 110px; }
   .summary.summary-run .summary-actions { padding-block: 8px 12px; }
   .summary.summary-run .summary-actions button { min-height: 40px; }
 }
+
+/* Trang Kỹ năng (tab Tiến hóa) và hàng chọn hệ mảnh ở bảng treo thưởng. Màu hệ là `--element`. */
+.manual-wallet {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+.manual-wallet li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 1px solid color-mix(in srgb, var(--element) 45%, transparent);
+  border-radius: 999px;
+  background: rgb(4 18 20 / 70%);
+}
+.manual-wallet b { color: var(--element); }
+.manual-wallet .element-mark, .manual-tier .element-mark, .manual-pick .element-mark { color: var(--element); }
+.manual-wallet svg, .manual-tier svg, .manual-pick svg { width: 18px; height: 18px; fill: currentColor; }
+.manual-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 18px;
+}
+.manual-entry {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.manual-entry strong { color: var(--element); }
+.manual-entry small { opacity: 0.75; }
+.dialog .manual-entry .goods-slot { width: 104px; height: 104px; }
+.manual-entry .goods-slot .icon, .manual-entry .goods-slot svg { width: 64px; height: 64px; }
+.manual-entry[data-soon] { opacity: 0.55; }
+.goods-hero.manual-hero { filter: drop-shadow(0 0 14px color-mix(in srgb, var(--element) 40%, transparent)); }
+.manual-hero .icon, .manual-hero svg { width: 96px; height: 96px; }
+.manual-tier {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.manual-next {
+  padding: 10px 12px;
+  border: 1px solid rgb(255 184 87 / 35%);
+  border-radius: 10px;
+  background: rgb(4 18 20 / 55%);
+}
+.manual-next strong { color: #ffcf7a; }
+.manual-next p { margin: 6px 0 0; }
+.manual-next[data-done] { border-color: var(--jade); }
+.manual-bar {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 45%);
+}
+.manual-bar div {
+  height: 100%;
+  background: linear-gradient(90deg, #c98a2c, #ffd27a);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+}
+.manual-pick {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 0;
+  border: 0;
+}
+.manual-pick legend { margin-bottom: 8px; padding: 0; text-align: center; }
+.dialog .manual-pick button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 46px;
+  padding: 6px 8px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 10px;
+  background: rgb(4 18 20 / 70%);
+  color: inherit;
+  cursor: pointer;
+}
+.dialog .manual-pick button[aria-pressed='true'] {
+  border-color: var(--element);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--element) 55%, transparent);
+}
+/* `.element-mark` vốn đặt tuyệt đối ở góc ô HUD; trong các chỗ này nó đi theo dòng chữ. */
+.manual-wallet .element-mark,
+.manual-tier .element-mark,
+.manual-pick .element-mark,
+.reward-chips .element-mark,
+.loot .element-mark { position: static; color: var(--element, currentColor); }
+.reward-chips .element-mark svg { width: 20px; height: 20px; fill: currentColor; }
+.loot li > .element-mark svg { width: 40px; height: 40px; fill: currentColor; }
+.goods-main > .manual-list { align-self: stretch; width: 100%; max-width: 900px; margin-inline: auto; }
+.manual-wallet .element-mark, .manual-tier .element-mark, .manual-pick .element-mark, .reward-chips .element-mark { width: 22px; height: 22px; flex: none; }
+.manual-wallet .element-mark svg, .manual-tier .element-mark svg, .manual-pick .element-mark svg, .reward-chips .element-mark svg { width: 14px; height: 14px; }
+.loot li > .element-mark { width: 44px; height: 44px; }
+.loot li > .element-mark svg { width: 28px; height: 28px; }
+
+/* Trang Kỹ năng (SkillsScreen.tsx): nút ở thôn và phần ruột của từng tab. */
+.village-arts { inset: auto 20px 164px auto; padding: 6px 18px; font-size: 16px; transform: none; }
+.goods-main > .skills-panel { flex: none; width: min(900px, 100%); }
+.goods-main > .skills-panel[data-tab='kit'] { width: min(1200px, 100%); }
+.skills-panel > .goods-note { text-align: center; }
+/* Icon bản tiến hóa xem trước trong ô "Bậc Trúc Cơ" của tab Tiến hóa. */
+.manual-next > .art-icon { float: left; width: 56px; height: 56px; margin-right: 10px; }
+.manual-next { display: flow-root; }
+/* Khung chi tiết cao thấp theo lời mô tả, nên tab Bộ kỹ năng neo ở trên; canh giữa thì cả trang nhảy khi rê chuột. */
+.goods-main > .skills-panel[data-tab='kit'] { margin-top: 0; }
