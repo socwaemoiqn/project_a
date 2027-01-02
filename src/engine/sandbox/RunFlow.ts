@@ -967,10 +967,10 @@ export class RunFlow {
     if (this.currentPhase === 'MENU' && this.context.saves.selectSlot(slot)) this.openSlot();
   }
 
-  /** Chép nội dung của file lưu vào một ô, chỉ ở màn hình bắt đầu. */
+  /** Chép nội dung của file lưu vào một ô, chỉ ở màn hình bắt đầu. Ô của tài khoản không nhận file, để không lùi được tiến trình. */
   importSlot(slot: number, text: string): boolean {
     const { saves } = this.context;
-    if (this.currentPhase !== 'MENU' || !saves.importSlot(slot, text)) return false;
+    if (this.currentPhase !== 'MENU' || saves.account !== null || !saves.importSlot(slot, text)) return false;
     if (slot === saves.activeSlot) this.openSlot();
     else this.emitSave();
     return true;

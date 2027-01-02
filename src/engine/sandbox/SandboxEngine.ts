@@ -36,6 +36,7 @@ import { fillRecord } from '../core/records';
 import { RunEvents } from '../core/RunEvents';
 import { SaveStore } from '../core/SaveStore';
 import { openSave, SAVE_EXTENSION, sealSave } from '../core/saveFile';
+import { CloudSync } from './CloudSync';
 import { BodyPlate } from '../entities/BodyPlate';
 import { RealmPlate } from '../entities/RealmPlate';
 import { FOUNDATION, foundationPhase } from '../../data/foundation';
@@ -172,6 +173,7 @@ export class SandboxEngine {
   private readonly dummy: TrainingDummy;
   private readonly audio = new AudioSFX();
   private readonly saves = new SaveStore();
+  private readonly cloud: CloudSync;
   private settings: Settings = this.saves.loadSettings();
   private readonly enemies = new ObjectPool(HORDE.maxAlive, () => new Enemy());
   private readonly grid = new SpatialHashGrid(GRID_CELL, HORDE.maxAlive);
@@ -786,6 +788,12 @@ export class SandboxEngine {
         },
       })
       : null;
+    this.cloud = new CloudSync({
+      bus,
+      saves: this.saves,
+      canApply: () => this.run.phase === 'MENU' && !this.loading.isWaiting && !this.story.isFilmPlaying,
+      onApplied: () => this.run.reopenSlot(),
+    });
     this.loading = new LoadingFlow({
       bus, arena,
       shared: new LoadTracker([...characterSheetTasks(this.assets), ...enemySpriteTasks(this.assets), this.village.load]),
@@ -994,6 +1002,7 @@ export class SandboxEngine {
     SandboxEngine.activeLoops++;
     this.lastTime = performance.now();
     this.frame = requestAnimationFrame(this.tick);
+    this.cloud.start();
   }
 
   /** Đăng ký một mục tiêu mà đòn của người chơi có thể trúng. Trả về hàm huỷ đăng ký. */
@@ -1027,6 +1036,7 @@ export class SandboxEngine {
       SandboxEngine.activeLoops--;
     }
     this.subscriptions.forEach((unsubscribe) => unsubscribe());
+    this.cloud.dispose();
     this.realmPlate.dispose();
     this.bodyPlate.dispose();
     this.resizeObserver.disconnect();

@@ -7,6 +7,10 @@ import http from 'node:http';
 import { openBrowser } from './browser.mjs';
 
 /** Số bài chạy cùng lúc. Mỗi bài có bộ nhớ trình duyệt riêng nên không ảnh hưởng nhau. */
+// Bài chơi thử không đụng máy chủ thật: bỏ khoá trong .env.local, nên game chạy chế độ khách với đủ bảng ô lưu.
+process.env.VITE_SUPABASE_URL = '';
+process.env.VITE_SUPABASE_PUBLISHABLE_KEY = '';
+
 const WORKERS = 3;
 const VIEWPORT = { width: 960, height: 540 };
 const PREFIX = 'tram-yeu.';

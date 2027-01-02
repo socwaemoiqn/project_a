@@ -13,6 +13,7 @@ import { HERBS } from '../data/herbs';
 import { BASE_SKILL_SLOTS, MAX_SKILL_SLOTS } from '../data/unlocks';
 import { STAGES, type StageId } from '../data/stages';
 import type { EngineEvents, EventBus, RunSummary } from '../engine/core/EventBus';
+import { AccountDialog } from './AccountDialog';
 import { DuelResult } from './DuelHUD';
 import { ChangelogDialog } from './ChangelogDialog';
 import { DamageTable } from './DamageTable';
@@ -21,6 +22,7 @@ import { LangButtons } from './GameHUD';
 import { formatTime } from './formatTime';
 import { MenuBackdrop } from './MenuBackdrop';
 import { SaveSlotsDialog } from './SaveSlotsDialog';
+import { IS_ACCOUNT_REQUIRED } from '../data/settings';
 import { SettingsDialog } from './SettingsDialog';
 import { preloadRegionArt } from './regionArt';
 import { StageDialog } from './StageDialog';
@@ -59,13 +61,19 @@ export function MenuScreens(props: MenuScreensProps) {
 /** Menu nằm bên trái, trên hình nền luân phiên. */
 function StartScreen({ bus, strings, lang, flow, onFilm }: MenuScreensProps) {
   const [save, setSave] = useState<EngineEvents['save:change'] | null>(null);
-  const [dialog, setDialog] = useState<'stages' | 'slots' | 'settings' | 'changelog' | 'films' | 'wiki' | null>(null);
+  const [dialog, setDialog] = useState<'stages' | 'slots' | 'settings' | 'changelog' | 'films' | 'wiki' | 'account' | null>(null);
+  const [account, setAccount] = useState<EngineEvents['account:change'] | null>(null);
+  /** Bảng chọn bản lưu tự mở một lần cho mỗi đợt lệch; bấm Để sau thì thôi. */
+  const hasConflicts = (account?.conflicts.length ?? 0) > 0;
   const [kit, setKit] = useState<EngineEvents['loadout:change']>(EMPTY_KIT);
   const slot = save?.slots[save.slot] ?? null;
   const films = FILM_IDS.filter((id) => slot?.story.includes(FILM_FLAGS[id]));
   const hasSeenPrologue = films.includes('prologue');
   /** Người mới đi từ phim mở đầu vào thôn trước, nên chưa có lối tắt vào ải. */
   const hasPlayed = hasSeenPrologue || (slot !== null && (slot.milestones.length > 0 || Object.keys(slot.records).length > 0));
+  /** Đang khoá ô lưu: bảng ô lưu ẩn, và chưa đăng nhập thì chỉ có nút đăng nhập thay cho các lối vào ván. */
+  const isLocked = IS_ACCOUNT_REQUIRED && account?.isAvailable === true;
+  const mustSignIn = isLocked && account.username === null;
 
   useEffect(() => bus.on('loadout:change', setKit, { replay: true }), [bus]);
 
@@ -73,27 +81,41 @@ function StartScreen({ bus, strings, lang, flow, onFilm }: MenuScreensProps) {
 
   useEffect(() => bus.on('save:change', setSave, { replay: true }), [bus]);
 
+  useEffect(() => bus.on('account:change', setAccount, { replay: true }), [bus]);
+
+  useEffect(() => { if (hasConflicts) setDialog('account'); }, [hasConflicts]);
+
   return (
     <main className="start-screen">
       <MenuBackdrop />
       <div className="start-menu">
         <TitleMark title={strings.title} lines={strings.titleLines} />
         <p className="start-tagline">{strings.tagline}</p>
-        <button type="button" className="primary story-button" autoFocus onClick={() => (hasSeenPrologue ? bus.emit('cmd:village', {}) : onFilm('prologue', false))}>
-          {hasSeenPrologue ? strings.continueGame : strings.start}
+        <button
+          type="button" className="primary story-button" autoFocus
+          onClick={() => {
+            if (mustSignIn) setDialog('account');
+            else if (hasSeenPrologue) bus.emit('cmd:village', {});
+            else onFilm('prologue', false);
+          }}
+        >
+          {mustSignIn ? strings.account.playLocked : hasSeenPrologue ? strings.continueGame : strings.start}
         </button>
-        {hasPlayed && (
+        {hasPlayed && !mustSignIn && (
           <button type="button" className="stage-button" onClick={() => setDialog('stages')}>
             <MapIcon />{strings.chooseStage}
           </button>
         )}
         <div className="menu-links">
-          {films.length > 0 && <button type="button" className="film-button" onClick={() => (films.length > 1 ? setDialog('films') : onFilm(films[0], true))}>{strings.filmList}</button>}
+          {films.length > 0 && !mustSignIn && <button type="button" className="film-button" onClick={() => (films.length > 1 ? setDialog('films') : onFilm(films[0], true))}>{strings.filmList}</button>}
           <button type="button" className="wiki-button" onClick={() => setDialog('wiki')}>{strings.wiki.title}</button>
           <button type="button" className="settings-button" onClick={() => setDialog('settings')}>{strings.settings}</button>
+          {account?.isAvailable && (
+            <button type="button" className="account-button" onClick={() => setDialog('account')}>{strings.account.title}</button>
+          )}
         </div>
         <div className="row">
-          <button type="button" className="slot-button" onClick={() => setDialog('slots')}>{strings.slots}{save && ` ${save.slot + 1}`}</button>
+          {!isLocked && <button type="button" className="slot-button" onClick={() => setDialog('slots')}>{strings.slots}{save && ` ${save.slot + 1}`}</button>}
           <button type="button" className="version" onClick={() => setDialog('changelog')}>v{version} · {strings.changelog}</button>
           <LangButtons bus={bus} strings={strings} lang={lang} />
         </div>
@@ -106,8 +128,9 @@ function StartScreen({ bus, strings, lang, flow, onFilm }: MenuScreensProps) {
         />
       )}
       {dialog === 'slots' && save && (
-        <SaveSlotsDialog bus={bus} strings={strings} lang={lang} save={save} onClose={() => setDialog(null)} />
+        <SaveSlotsDialog bus={bus} strings={strings} lang={lang} save={save} owner={account?.isAvailable ? account.username : undefined} onClose={() => setDialog(null)} />
       )}
+      {dialog === 'account' && account && <AccountDialog bus={bus} strings={strings} lang={lang} account={account} onClose={() => setDialog(null)} />}
       {dialog === 'settings' && <SettingsDialog bus={bus} strings={strings} onClose={() => setDialog(null)} />}
       {dialog === 'wiki' && <Suspense fallback={null}><WikiDialog bus={bus} strings={strings} onClose={() => setDialog(null)} /></Suspense>}
       {dialog === 'films' && (

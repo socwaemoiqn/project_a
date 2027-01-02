@@ -11745,3 +11745,110 @@ body:has(.wanted-bar) .encounter { top: 110px; }
 .manual-next { display: flow-root; }
 /* Khung chi tiết cao thấp theo lời mô tả, nên tab Bộ kỹ năng neo ở trên; canh giữa thì cả trang nhảy khi rê chuột. */
 .goods-main > .skills-panel[data-tab='kit'] { margin-top: 0; }
+
+/* Tài khoản và chọn bản lưu (AccountDialog). */
+.account-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.dialog .account-mode {
+  justify-content: center;
+  width: fit-content;
+  margin: 12px auto;
+}
+
+.account-form {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.account-form label {
+  display: grid;
+  gap: 4px;
+}
+
+.account-form small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.account-form input {
+  min-height: 38px;
+  padding: 6px 10px;
+  font: inherit;
+  color: var(--text);
+  background: #0c2021;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  /* Cả trang chặn bôi đen, nhưng trong ô nhập thì phải chọn được chữ. */
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.account-form input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.account-error,
+.account-form small[role='alert'] {
+  color: #ffb4a2;
+}
+
+.account-signed {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.account-signed p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.account-signed strong {
+  font-size: 22px;
+  color: var(--accent);
+}
+
+.account-conflict h2 {
+  font-size: 16px;
+}
+
+.account-conflict > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.dialog .account-conflict button {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 10px 12px;
+  text-align: left;
+  background: rgb(8 24 25 / 55%);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.dialog .account-conflict button[aria-pressed='true'] {
+  background: #1f514d;
+  border-color: var(--accent);
+  box-shadow: 0 0 10px rgb(240 199 99 / 45%);
+}
+
+.account-conflict button span {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.account-conflict button small,
+.account-conflict button em {
+  color: var(--muted);
+}

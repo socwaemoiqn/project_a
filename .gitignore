@@ -5,3 +5,7 @@ dist/
 .playwright-mcp/
 .battle-trace.json
 __pycache__/
+
+# Khoá Supabase chạy trên máy (.env.local). Trên Vercel khai báo trong Environment Variables.
+.env*
+!.env.example

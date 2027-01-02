@@ -1,6 +1,7 @@
 /**
  * @file Hộp thoại đổi hoặc xoá ô lưu, có hỏi lại trước khi xoá.
  * Mỗi ô còn xuất ra file được và nhập lại từ file (hỏi lại trước khi ghi đè).
+ * Ô của tài khoản chỉ xuất được, không nhập được, để không lùi được tiến trình.
  * Mở từ `MenuScreens`. Gửi `cmd:slot`, `cmd:slot-delete`, `cmd:slot-export`, `cmd:slot-import`; việc đọc ghi và mã hoá do engine lo.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -14,6 +15,8 @@ interface SaveSlotsDialogProps {
   strings: Strings;
   lang: Lang;
   save: EngineEvents['save:change'];
+  /** Tên đăng nhập đang sở hữu các ô, null là khách, bỏ trống khi bản build không có tài khoản. */
+  owner?: string | null;
   onClose: () => void;
 }
 
@@ -31,7 +34,7 @@ const countWins = ({ records }: SaveData): number =>
   Object.values(records).flatMap((presets) => Object.values(presets)).reduce((sum, { wins }) => sum + wins, 0);
 
 /** Đổi hoặc xoá ô lưu. Ô trống được tạo khi bắt đầu ván đầu tiên trong ô đó. */
-export function SaveSlotsDialog({ bus, strings, lang, save, onClose }: SaveSlotsDialogProps) {
+export function SaveSlotsDialog({ bus, strings, lang, save, owner, onClose }: SaveSlotsDialogProps) {
   /** Ô đang chờ xác nhận xoá. */
   const [confirming, setConfirming] = useState<number | null>(null);
   /** File đã chọn, chờ xác nhận ghi đè. */
@@ -61,6 +64,7 @@ export function SaveSlotsDialog({ bus, strings, lang, save, onClose }: SaveSlots
   return (
     <Dialog title={strings.slots} closeLabel={strings.close} onClose={onClose}>
       {!save.isPersistent && <p role="alert">{strings.notPersistent}</p>}
+      {owner !== undefined && <p className="slot-note">{owner === null ? strings.slotsGuest : strings.slotsAccount.replace('{name}', owner)}</p>}
       <p className="slot-note">{strings.slotFileNote}</p>
       <input
         ref={picker} type="file" accept=".tysave" hidden
@@ -93,7 +97,7 @@ export function SaveSlotsDialog({ bus, strings, lang, save, onClose }: SaveSlots
                       setConfirming(null);
                     }}
                   >
-                    {strings.slotConfirm}
+                    {owner ? strings.slotConfirmAccount : strings.slotConfirm}
                   </button>
                   <button type="button" autoFocus onClick={() => setConfirming(null)}>{strings.cancel}</button>
                 </div>
@@ -117,7 +121,7 @@ export function SaveSlotsDialog({ bus, strings, lang, save, onClose }: SaveSlots
                     {isActive ? strings.slotActive : strings.slotUse}
                   </button>
                   {data && <button type="button" onClick={() => bus.emit('cmd:slot-export', { slot })}>{strings.slotExport}</button>}
-                  <button type="button" onClick={() => { target.current = slot; setStatus(''); picker.current?.click(); }}>{strings.slotImport}</button>
+                  {!owner && <button type="button" onClick={() => { target.current = slot; setStatus(''); picker.current?.click(); }}>{strings.slotImport}</button>}
                   {data && <button type="button" onClick={() => setConfirming(slot)}>{strings.slotDelete}</button>}
                 </div>
               )}

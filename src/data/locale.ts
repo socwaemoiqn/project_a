@@ -728,6 +728,10 @@ export interface Strings {
   slotUse: string;
   slotDelete: string;
   slotConfirm: string;
+  slotConfirmAccount: string;
+  slotsGuest: string;
+  /** `{name}` là tên đăng nhập. */
+  slotsAccount: string;
   slotExport: string;
   slotImport: string;
   slotOverwrite: string;
@@ -739,6 +743,17 @@ export interface Strings {
   /** Theo sau là ngày. */
   lastPlayed: string;
   notPersistent: string;
+  /** Tài khoản và đồng bộ ô lưu online. */
+  account: {
+    title: string; signIn: string; register: string; signOut: string; username: string; password: string; repeat: string;
+    nameRule: string; passwordRule: string; mismatch: string; forgot: string; guest: string; signedIn: string;
+    syncNow: string; syncing: string; synced: string; never: string; offline: string; outdated: string; reload: string;
+    errors: Record<'taken' | 'credentials' | 'weak' | 'rate' | 'session' | 'unknown', string>;
+    conflictTitle: string; conflictText: string; onDevice: string; onCloud: string; empty: string; keep: string; later: string;
+    resolve: string; played: string; realm: string; stars: string; challenges: string;
+    /** Hai chữ dùng khi `IS_ACCOUNT_REQUIRED`: nút chính ở menu và dòng nhắc trong hộp thoại. */
+    playLocked: string; required: string;
+  };
   records: string;
   noRecords: string;
   recordKinds: Record<'fastestWin' | 'longestRun' | 'mostKills', string>;
@@ -1683,6 +1698,9 @@ const vi: Strings = {
   slotUse: 'Dùng ô này',
   slotDelete: 'Xoá',
   slotConfirm: 'Xoá hẳn',
+  slotConfirmAccount: 'Xoá cả trên tài khoản',
+  slotsGuest: 'Ô lưu khách, chỉ nằm trên máy này.',
+  slotsAccount: 'Ô lưu của tài khoản {name}. Không nhập được file vào đây.',
   slotExport: 'Xuất file',
   slotImport: 'Nhập file',
   slotOverwrite: 'Ghi đè ô {slot}',
@@ -1693,6 +1711,22 @@ const vi: Strings = {
   cancel: 'Giữ lại',
   lastPlayed: 'Chơi lần cuối',
   notPersistent: 'Trình duyệt đang chặn việc lưu. Kỷ lục và cài đặt sẽ mất khi đóng trang.',
+  account: {
+    title: 'Tài khoản', signIn: 'Đăng nhập', register: 'Đăng ký', signOut: 'Đăng xuất', username: 'Tên đăng nhập', password: 'Mật khẩu', repeat: 'Nhập lại mật khẩu',
+    nameRule: '3 đến 20 ký tự: chữ không dấu, số và dấu _', passwordRule: 'Ít nhất 8 ký tự', mismatch: 'Hai mật khẩu chưa giống nhau',
+    forgot: 'Không lấy lại được mật khẩu qua thư. Quên thì nhờ chủ trò chơi đặt lại.',
+    guest: 'Đang chơi khách: ô lưu chỉ nằm trên máy này. Đăng nhập để dùng ô lưu của tài khoản; đăng ký mới thì ô lưu này được chép sang.', signedIn: 'Đang đăng nhập',
+    syncNow: 'Đồng bộ ngay', syncing: 'Đang đồng bộ…', synced: 'Đã đồng bộ lúc {time}', never: 'Chưa đồng bộ', offline: 'Chưa nối được máy chủ. Tiến trình được giữ tạm, sẽ đồng bộ sau.',
+    outdated: 'Ô lưu trên mạng do bản game mới hơn ghi. Tải lại trang để đồng bộ.', reload: 'Tải lại trang',
+    errors: {
+      taken: 'Tên này đã có người dùng.', credentials: 'Sai tên đăng nhập hoặc mật khẩu.', weak: 'Mật khẩu quá yếu, hãy chọn mật khẩu khác.',
+      rate: 'Thử quá nhiều lần. Đợi vài phút rồi thử lại.', session: 'Phiên đăng nhập đã hết. Hãy đăng nhập lại.', unknown: 'Có lỗi từ máy chủ. Thử lại sau.',
+    },
+    conflictTitle: 'Chọn bản lưu', conflictText: 'Máy này và tài khoản đang khác nhau. Chọn bản muốn giữ cho từng ô; bản còn lại được cất một bản sao trên máy.',
+    onDevice: 'Trên máy này', onCloud: 'Trên mạng', empty: 'Ô trống', keep: 'Giữ bản này', later: 'Để sau', resolve: 'Dùng bản đã chọn',
+    played: 'Chơi lần cuối', realm: 'Cảnh giới', stars: 'Sao', challenges: 'Thử thách',
+    playLocked: 'Đăng nhập để chơi', required: 'Cần đăng nhập để chơi. Đăng ký mới thì tiến trình đang có trên máy này được chép sang tài khoản.',
+  },
   records: 'Kỷ lục',
   noRecords: 'Chưa có kỷ lục ở ải này.',
   recordKinds: { fastestWin: 'Thắng nhanh nhất', longestRun: 'Sống lâu nhất', mostKills: 'Diệt nhiều nhất' },
@@ -2629,6 +2663,9 @@ const en: Strings = {
   slotUse: 'Use this slot',
   slotDelete: 'Delete',
   slotConfirm: 'Delete for good',
+  slotConfirmAccount: 'Delete from account too',
+  slotsGuest: 'Guest saves, kept on this device only.',
+  slotsAccount: 'Saves of account {name}. Files cannot be imported here.',
   slotExport: 'Export',
   slotImport: 'Import',
   slotOverwrite: 'Overwrite slot {slot}',
@@ -2639,6 +2676,22 @@ const en: Strings = {
   cancel: 'Keep it',
   lastPlayed: 'Last played',
   notPersistent: 'Your browser is blocking saves. Records and settings will be lost when you close the page.',
+  account: {
+    title: 'Account', signIn: 'Sign in', register: 'Sign up', signOut: 'Sign out', username: 'Username', password: 'Password', repeat: 'Repeat password',
+    nameRule: '3 to 20 characters: letters a–z, digits and _', passwordRule: 'At least 8 characters', mismatch: 'The passwords do not match',
+    forgot: 'There is no password recovery by email. Ask the game owner to reset it.',
+    guest: 'Playing as guest: saves stay on this device. Sign in to use your account saves; a new account gets a copy of these.', signedIn: 'Signed in',
+    syncNow: 'Sync now', syncing: 'Syncing…', synced: 'Synced at {time}', never: 'Not synced yet', offline: 'Cannot reach the server. Progress is kept here and will sync later.',
+    outdated: 'The online save comes from a newer game version. Reload the page to sync.', reload: 'Reload',
+    errors: {
+      taken: 'That username is taken.', credentials: 'Wrong username or password.', weak: 'That password is too weak, choose another.',
+      rate: 'Too many attempts. Wait a few minutes and try again.', session: 'Your session ended. Please sign in again.', unknown: 'The server returned an error. Try again later.',
+    },
+    conflictTitle: 'Choose a save', conflictText: 'This device and your account differ. Pick which one to keep for each slot; a copy of the other stays on this device.',
+    onDevice: 'This device', onCloud: 'Online', empty: 'Empty slot', keep: 'Keep this one', later: 'Later', resolve: 'Use selected',
+    played: 'Last played', realm: 'Realm', stars: 'Stars', challenges: 'Challenges',
+    playLocked: 'Sign in to play', required: 'Sign in to play. A new account gets a copy of the progress on this device.',
+  },
   records: 'Records',
   noRecords: 'No records on this stage yet.',
   recordKinds: { fastestWin: 'Fastest win', longestRun: 'Longest run', mostKills: 'Most slain' },

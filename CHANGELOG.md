@@ -4,6 +4,29 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.239.0 - 2027-01-02 15:45 - Đăng nhập mới chơi, tạm khoá ô lưu
+
+- [Save] Phải đăng nhập mới vào chơi được. Đăng ký mới thì tiến trình đang có trên máy được chép sang tài khoản.
+- [Giao diện] Tạm ẩn bảng ô lưu.
+
+## 0.238.0 - 2027-01-02 15:35 - Ô tài khoản không nhập được file
+
+- [Save] Đã đăng nhập thì không nhập file vào ô của tài khoản được nữa, để không quay lại tiến trình cũ. Xuất file vẫn dùng được, ô khách vẫn nhập như trước.
+
+## 0.236.0 - 2027-01-02 14:45 - Đăng nhập thì dùng ô lưu của tài khoản
+
+- [Save] Đã đăng nhập thì game chỉ hiện ô lưu của tài khoản, đăng xuất thì về ô khách. Đăng ký mới được chép ô khách sang, ô khách vẫn còn.
+- [Giao diện] Bảng ô lưu ghi rõ đang xem ô của ai, và nút xoá báo là xoá cả trên tài khoản.
+
+## 0.235.1 - 2027-01-02 14:25 - Hộp Tài khoản hết giữ lỗi cũ
+
+- [Sửa lỗi] Báo lỗi đăng ký, đăng nhập được xoá khi sửa ô, đổi thẻ hoặc mở lại hộp thoại. Mật khẩu chưa đủ 8 ký tự thì dòng nhắc chuyển đỏ.
+
+## 0.235.0 - 2027-01-02 13:02 - Tài khoản và lưu game online
+
+- [Tính năng] Menu chính có nút Tài khoản: đăng ký và đăng nhập bằng tên với mật khẩu, ba ô lưu được đồng bộ giữa các máy. Không đăng nhập thì chơi như cũ.
+- [Save] Máy và tài khoản khác nhau thì game hiện hai bản để chọn, bản còn lại được cất một bản sao trên máy.
+
 ## 0.234.3 - 2027-01-02 06:09 - Long Châu dẫn sét quay chậm lại
 
 - [Cân bằng] Boss rồng Thanh Mộc Giao Long: trong chiêu Long Châu Dẫn Lôi, rồng bay chậm hơn (12 xuống 8) nên hai tia sét quay chậm đi khoảng một phần ba.
