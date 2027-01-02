@@ -717,6 +717,23 @@ export class SaveStore {
     return save && JSON.stringify({ version: SLOT_MIGRATIONS.length + 1, data: save });
   }
 
+  /** Nội dung một ô khách trong lúc đang dùng ô của tài khoản, dạng như `exportSlot`. Null là trống hoặc hỏng. Chỉ đọc, không sửa ô khách. */
+  exportGuestSlot(slot: number): string | null {
+    if (!this.isSlot(slot)) return null;
+    const stored = this.storage.get(slotKey(slot));
+    const save = stored === null ? null : this.openSlotText(slotKey(slot), stored);
+    return save && JSON.stringify({ version: SLOT_MIGRATIONS.length + 1, data: save });
+  }
+
+  /** Các ô khách để chép lên tài khoản. Null khi đang là khách. */
+  loadGuestSlots(): (SaveData | null)[] | null {
+    if (this.account === null) return null;
+    return Array.from({ length: SAVE_SLOTS }, (_, slot) => {
+      const text = this.exportGuestSlot(slot);
+      return text === null ? null : this.previewSlot(text);
+    });
+  }
+
   /**
    * Ghi nội dung đọc từ file vào một ô, qua đúng các bước nâng cấp và kiểm tra như bản lưu trong trình duyệt.
    * @returns false nếu nội dung hỏng hoặc do bản game mới hơn ghi; lúc đó ô giữ nguyên

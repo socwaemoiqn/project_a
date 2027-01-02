@@ -251,7 +251,8 @@ export interface EngineEvents {
   'cultivation:change': CultivationState & { stones: number; steps: readonly CultivationStep[]; isRaise: boolean };
   'settings:change': Readonly<Settings>;
   /** `slot` là ô đang dùng, đếm từ 0. Ô trống là null. `isPersistent` bằng false là trình duyệt không cho lưu. */
-  'save:change': { slot: number; slots: readonly (SaveData | null)[]; isPersistent: boolean };
+  /** `guestSlots` là các ô khách, chỉ có khi đang dùng ô của tài khoản. */
+  'save:change': { slot: number; slots: readonly (SaveData | null)[]; guestSlots: readonly (SaveData | null)[] | null; isPersistent: boolean };
   'timescale:change': { value: number };
   /** File lưu đã mã hoá xong, UI tải xuống cho người chơi. */
   'slot:file': { slot: number; name: string; data: Uint8Array<ArrayBuffer> };
@@ -442,6 +443,8 @@ export interface EngineEvents {
   'cmd:slot-export': { slot: number };
   /** Ghi đè một ô bằng nội dung file. Chỉ có tác dụng ở màn hình bắt đầu. */
   'cmd:slot-import': { slot: number; data: ArrayBuffer };
+  /** Chép ô khách cùng số vào ô của tài khoản. Chỉ có tác dụng ở màn hình bắt đầu khi đã đăng nhập. */
+  'cmd:slot-upload': { slot: number };
   'cmd:timescale': { value: number };
   /** Chỉ cần gửi phần muốn đổi. */
   'cmd:dummy': { isActive?: boolean; isAttackEnabled?: boolean };

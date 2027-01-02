@@ -976,6 +976,13 @@ export class RunFlow {
     return true;
   }
 
+  /** Chép ô khách cùng số vào ô của tài khoản đang đăng nhập; `CloudSync` đẩy lên sau đó. */
+  uploadGuestSlot(slot: number): void {
+    const { saves } = this.context;
+    const text = saves.account === null ? null : saves.exportGuestSlot(slot);
+    if (text !== null) this.importSlot(slot, text);
+  }
+
   deleteSlot(slot: number): void {
     const { saves } = this.context;
     if (this.currentPhase !== 'MENU') return;
@@ -1198,7 +1205,7 @@ export class RunFlow {
     const { saves, bus } = this.context;
     const slots = saves.loadSlots();
     const save = slots[saves.activeSlot];
-    bus.emit('save:change', { slot: saves.activeSlot, slots, isPersistent: saves.isPersistent });
+    bus.emit('save:change', { slot: saves.activeSlot, slots, guestSlots: saves.loadGuestSlots(), isPersistent: saves.isPersistent });
     this.publishEvolved();
     bus.emit('cultivation:change', { ...describeCultivation(save?.cultivation ?? 0), stones: save?.stones ?? 0, steps: CULTIVATION_STEPS, isRaise });
   }
