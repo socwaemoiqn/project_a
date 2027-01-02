@@ -174,7 +174,6 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Bầy quái', goal: 'Thanh máu trên đầu quái hiện bao lâu, to bao nhiêu', file: ENEMY_DATA, symbols: ['ENEMY_HEALTH_BAR'], note: 'Boss dùng thanh lớn trên HUD.' },
   { group: 'Độ khó', goal: 'Quái trâu và đau hơn nhanh hay chậm', file: DIFFICULTY, symbols: ['POWER_CURVE', 'RANK_GROWTH'], note: 'Đổi xong thì chạy máy chơi thử của skill balance-game.' },
   { group: 'Độ khó', goal: 'Quái nhiều hay ít trong mọi màn', file: DIFFICULTY, symbols: ['WAVE_RULES.quantity'], note: '1 là mức gốc. Số quái tối đa cùng lúc và XP mỗi cấp tự tính theo.' },
-  { group: 'Độ khó', goal: 'Chơi 2 người thì quái trâu thêm bao nhiêu', file: DIFFICULTY, symbols: ['COOP_HP'] },
   { group: 'Độ khó', goal: 'Quái thưa hơn ở các đợt muộn', file: DIFFICULTY, symbols: ['WAVE_RULES.late'], note: 'XP mỗi con tự bù, tổng XP không đổi.' },
   { group: 'Độ khó', goal: 'Mỗi đợt đông bao nhiêu, dài bao lâu, ra nhanh hay chậm', file: DIFFICULTY, symbols: ['WAVE_RULES'] },
   { group: 'Độ khó', goal: 'Loại quái nào ra sớm hay muộn, nhiều hay ít', file: ENEMY_NUMBERS, symbols: perEnemy('spawn') },
@@ -485,8 +484,6 @@ export const TUNING: readonly TuningEntry[] = [
   { group: 'Điều khiển và giao diện', goal: 'Ngôn ngữ mặc định', file: LOCALE, symbols: ['DEFAULT_LANG'] },
   { group: 'Điều khiển và giao diện', goal: 'Màu giao diện', file: STYLES, symbols: ['--accent', '--panel', '--line', '--text', '--muted'] },
   { group: 'Điều khiển và giao diện', goal: 'Lời hướng dẫn ở trang Cẩm Nang', file: 'src/data/wikiText.ts', symbols: ['WIKI_VI', 'WIKI_EN'], note: 'Tên và số liệu trong game thì trang tự lấy từ dữ liệu.' },
-
-  { group: 'Điều khiển và giao diện', goal: 'Chơi 2 người: nhịp gửi vị trí, độ dài mã phòng, hạn chờ, ải nào được chơi chung', file: 'src/data/coop.ts', symbols: ['COOP', 'isCoopStage'] },
 
   { group: 'Công cụ thử nghiệm', goal: 'Đòn thử của nút HIT trong Debug', file: CONFIG, symbols: ['DEBUG_HIT'] },
   { group: 'Công cụ thử nghiệm', goal: 'Tình huống có sẵn của Phòng thử, mở bằng địa chỉ #thu/<mã>', file: 'src/dev/testScenes.ts', symbols: ['TEST_SCENES'], note: 'Chỉ có khi chạy trên máy.' },

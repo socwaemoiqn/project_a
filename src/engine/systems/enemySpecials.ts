@@ -4,8 +4,6 @@
  * Đòn khai `art` thì thêm hình riêng qua `MoveEffects`: mưa lửa, lá bùa, xoay chuỳ, đá văng, mũi tên giương sẵn.
  * `EnemyAttackSystem` gọi tới; số liệu ở `specials` trong enemies.json. Kiểu đòn mới thì thêm một behavior ở đây.
  */
-import { gameRandom } from '../core/gameRandom';
-import type { Party } from '../core/Party';
 import * as THREE from 'three';
 import { GUARD } from '../../data/characterConfig';
 import { SWORD_COLOR } from '../entities/SwordBatch';
@@ -33,9 +31,7 @@ import type { VenomPools } from './VenomPools';
 import { coil, dive, guardCrush, orbLink, skyFall, tailSweep } from './serpentSpecials';
 
 export interface SpecialContext {
-  /** Người mà đòn đang xử lý nhắm vào (`party.focus`). */
-  readonly player: CharacterController;
-  party: Party;
+  player: CharacterController;
   arena: ArenaBuilder;
   combat: CombatSystem;
   vfx: VFXManager;
@@ -435,8 +431,8 @@ const barrage: SpecialBehavior<SpecialOf<'barrage'>> = {
     const { enemy, warnings } = attack;
     const { count, interval, fuse, radius, scatter, damage, knockback } = special;
     while (warnings.length < count && enemy.specialTime >= warnings.length * interval) {
-      const angle = gameRandom() * Math.PI * 2;
-      const offset = warnings.length === 0 ? 0 : scatter * gameRandom();
+      const angle = Math.random() * Math.PI * 2;
+      const offset = warnings.length === 0 ? 0 : scatter * Math.random();
       attack.warnCircle(
         clampTo(arena.halfSize, player.position.x + Math.cos(angle) * offset), clampTo(arena.halfSize, player.position.z + Math.sin(angle) * offset), radius,
       );
@@ -701,8 +697,8 @@ const thunder: SpecialBehavior<SpecialOf<'thunder'>> = {
     const { enemy } = attack;
     const { count, interval, scatter, damage } = special;
     while (attack.volleys < count && enemy.specialTime >= attack.volleys * interval) {
-      const angle = gameRandom() * Math.PI * 2;
-      const offset = attack.volleys === 0 ? 0 : scatter * gameRandom();
+      const angle = Math.random() * Math.PI * 2;
+      const offset = attack.volleys === 0 ? 0 : scatter * Math.random();
       const x = clampTo(arena.halfSize, player.position.x + Math.cos(angle) * offset);
       const z = clampTo(arena.halfSize, player.position.z + Math.sin(angle) * offset);
       strikes.cast(x, z, special, damage * enemy.damageScale);
@@ -736,7 +732,7 @@ function warnWhip(attack: EnemyAttack, { radius, inner, arc }: SpecialOf<'boneWh
 /** Vung roi quét một hình quạt, có thể nhiều nhát ngược chiều nhau. */
 const boneWhip: SpecialBehavior<SpecialOf<'boneWhip'>> = {
   warn(attack, special) {
-    attack.since = gameRandom() < 0.5 ? 1 : -1;
+    attack.since = Math.random() < 0.5 ? 1 : -1;
     attack.lockedAt = 0;
     warnWhip(attack, special);
   },
@@ -1181,7 +1177,7 @@ const soulBeam: SpecialBehavior<SpecialOf<'soulBeam'>> = {
       const away = 4 * (1 - ((enemy.specialTime * 1.7 + i * 0.25) % 1));
       vfx.trail(x + Math.cos(angle) * away, y + Math.sin(angle * 1.3) * away * 0.4, z + Math.sin(angle) * away * 0.5, DEVOURED);
     }
-    if (gameRandom() < 0.1) vfx.flashLight(x, y, z, DEVOURED, 6 + grow * 10);
+    if (Math.random() < 0.1) vfx.flashLight(x, y, z, DEVOURED, 6 + grow * 10);
     // Vạch báo đường tia, bám theo người chơi tới gần lúc bắn.
     if (grow < 0.85) attack.since = Math.atan2(player.position.z - enemy.position.z, player.position.x - enemy.position.x);
     const dirX = Math.cos(attack.since);
@@ -1311,7 +1307,7 @@ const worldMaw: SpecialBehavior<SpecialOf<'worldMaw'>> = {
   prepare(attack, { windup, radius }, { devour, onQuake }) {
     const grow = Math.min(1, attack.enemy.specialTime / windup);
     devour.maw(0, 0, radius * grow * grow, grow * 3);
-    if (gameRandom() < 0.15) onQuake(0.2);
+    if (Math.random() < 0.15) onQuake(0.2);
   },
   strike({ enemy }, special, { onStrike }) {
     onStrike(special);
@@ -1344,8 +1340,8 @@ const worldMaw: SpecialBehavior<SpecialOf<'worldMaw'>> = {
     while (attack.lockedAt < Math.floor((time - 0.3) / rockInterval) && time < duration - ROCKFALL.time) {
       attack.lockedAt++;
       const slot = 1 + (attack.lockedAt % ROCKFALL.slots);
-      const x = player.position.x + (gameRandom() - 0.5) * (attack.lockedAt % 2 ? ROCKFALL.scatter * 2 : 1);
-      const z = player.position.z + (gameRandom() - 0.5) * (attack.lockedAt % 2 ? ROCKFALL.scatter * 2 : 1);
+      const x = player.position.x + (Math.random() - 0.5) * (attack.lockedAt % 2 ? ROCKFALL.scatter * 2 : 1);
+      const z = player.position.z + (Math.random() - 0.5) * (attack.lockedAt % 2 ? ROCKFALL.scatter * 2 : 1);
       if (slot < warnings.length) warnings[slot].showCircle(x, z, rockRadius);
       else attack.warnCircle(x, z, rockRadius);
     }
@@ -1410,7 +1406,7 @@ const soulBanner: SpecialBehavior<SpecialOf<'soulBanner'>> = {
       const away = 12 * (1 - t);
       vfx.trail(Math.cos(angle) * away, 0.5 + t * 5, Math.sin(angle) * away - BANNER.back, BANNER_SOUL);
     }
-    if (gameRandom() < 0.12) onQuake(0.15);
+    if (Math.random() < 0.12) onQuake(0.15);
   },
   strike({ enemy }, special, { onStrike, onTaunt, vfx }) {
     onStrike(special);
@@ -1477,7 +1473,7 @@ const soulBanner: SpecialBehavior<SpecialOf<'soulBanner'>> = {
         const dirZ = Math.sin(angle);
         const end = BANNER.inner + (length - BANNER.inner) * out;
         chains.show(dirX * BANNER.inner, 1.6, flagZ + dirZ * BANNER.inner, dirX * end, 0.6, flagZ + dirZ * end, 0.25);
-        if (i % 2 === 0 && gameRandom() < 0.3) vfx.trail(dirX * end, 0.6, flagZ + dirZ * end, BANNER_SOUL);
+        if (i % 2 === 0 && Math.random() < 0.3) vfx.trail(dirX * end, 0.6, flagZ + dirZ * end, BANNER_SOUL);
         const along = px * dirX + pz * dirZ;
         if (out < 1 || player.isDashing || time < attack.lockedAt || along < BANNER.inner || along > end) continue;
         const side = pz * dirX - px * dirZ;
@@ -1504,7 +1500,7 @@ const soulBanner: SpecialBehavior<SpecialOf<'soulBanner'>> = {
       chains.show(x, 2.6, z, 0, BANNER.height, flagZ, 0.6);
     }
     banner.orb(0, BANNER.height + 1.2, flagZ, 0.3 + charge * 1.5);
-    if (gameRandom() < charge * 0.2) onQuake(0.2);
+    if (Math.random() < charge * 0.2) onQuake(0.2);
     const isCleared = rite.pillarsLeft === 0;
     const flood = warnings[1] ?? (attack.warnCircle(0, 0, arena.halfSize * 1.5), warnings[1] ?? warnings[0]);
     flood.showCircle(0, 0, arena.halfSize * 1.5);
@@ -1665,7 +1661,7 @@ const soulMaw: SpecialBehavior<SpecialOf<'soulMaw'>> = {
     }
     attack.lockedAt = 1;
     // Khe mở về phía đối diện người chơi một khoảng, để phải đi vòng mới vào được.
-    attack.since = Math.atan2(pz, px) + (gameRandom() < 0.5 ? 1 : -1) * 1.5;
+    attack.since = Math.atan2(pz, px) + (Math.random() < 0.5 ? 1 : -1) * 1.5;
     attack.warnSector(x, z, waveRadius, radius - 0.4, attack.since + Math.PI, Math.PI - waveGap / 2);
     return false;
   },
@@ -1695,7 +1691,7 @@ function warnSoulRing(attack: EnemyAttack, x: number, z: number, { radius, gap }
 /** Nhả hồn đã nuốt thành vòng khép quanh người chơi. `attack.since` giữ hướng khe của vòng đang báo. */
 const soulRing: SpecialBehavior<SpecialOf<'soulRing'>> = {
   warn(attack, special) {
-    attack.since = gameRandom() * Math.PI * 2;
+    attack.since = Math.random() * Math.PI * 2;
     warnSoulRing(attack, attack.enemy.aimSpotX, attack.enemy.aimSpotZ, special, attack.since);
   },
   strike({ enemy }) {
@@ -1795,7 +1791,7 @@ const burrow: SpecialBehavior<SpecialOf<'burrow'>> = {
       }
       if (enemy.specialTime - attack.lockedAt > DIG_GAP) {
         attack.lockedAt = enemy.specialTime;
-        vfx.mistPuff(position.x + (gameRandom() - 0.5) * 1.6, position.z + (gameRandom() - 0.5) * 1.2, gameRandom() < 0.5 ? -1 : 1);
+        vfx.mistPuff(position.x + (Math.random() - 0.5) * 1.6, position.z + (Math.random() - 0.5) * 1.2, Math.random() < 0.5 ? -1 : 1);
       }
       return false;
     }
@@ -1868,7 +1864,7 @@ const talismans: SpecialBehavior<SpecialOf<'talismans'>> = {
     const { enemy } = attack;
     enemy.aimSpotX = clampTo(arena.halfSize, player.position.x);
     enemy.aimSpotZ = clampTo(arena.halfSize, player.position.z);
-    attack.since = gameRandom() * Math.PI * 2;
+    attack.since = Math.random() * Math.PI * 2;
     for (let i = 0; i < 3; i++) {
       const [x, z] = corner(enemy, attack.since, radius, i);
       const [toX, toZ] = corner(enemy, attack.since, radius, i + 1);

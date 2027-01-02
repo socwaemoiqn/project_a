@@ -2,7 +2,6 @@
  * @file Chọn con quái được ra đòn riêng, giữ nhịp chung, vùng cảnh báo, và luật không chồng đòn phủ rộng (`isExclusive`).
  * Phần riêng của từng kiểu đòn ở enemySpecials.ts, số liệu ở `specials` trong enemies.json.
  */
-import { gameRandom } from '../core/gameRandom';
 import { HORDE_COMBAT } from '../../data/enemies';
 import type { ObjectPool } from '../core/ObjectPool';
 import type { Enemy } from '../entities/Enemy';
@@ -63,20 +62,18 @@ export class EnemyAttackSystem implements GameSystem {
    * không giành lượt của nhau.
    */
   private chooseAttacker(): Enemy | null {
-    const { party, enemies } = this.context;
+    const { player, enemies } = this.context;
     // Người chơi đang choáng không né được gì, nên chưa ai ra đòn mới.
-    if (party.members.every((member) => member.isStunned || (party.isShared && member.isDead))) return null;
+    if (player.isStunned) return null;
     const { active } = enemies;
     const isBlocked = this.context.bullets.isHoldingMajor || this.hasExclusiveSlot || this.context.isFloorBusy();
     let chosen: Enemy | null = null;
     let major: Enemy | null = null;
-    const offset = Math.floor(gameRandom() * active.length);
+    const offset = Math.floor(Math.random() * active.length);
     for (let i = 0; i < active.length; i++) {
       const enemy = active[(i + offset) % active.length];
       const { special } = enemy;
       if (!special || !enemy.canUseSpecial) continue;
-      const player = party.nearest(enemy.position.x, enemy.position.z);
-      if (player.isStunned) continue;
       // Hết linh lực thì không dựng trận nổi: để dành đòn này, dùng đòn kế tiếp.
       if (special.kind === 'guardCrush' && (player.isGuardBroken || player.guardRatio < special.minGuard)) {
         enemy.skipSpecial();

@@ -6,7 +6,6 @@
  * Dị tượng của trận (`setAnomaly`, anomalies.ts) nhân thêm tốc độ chạy và sát thương, không đụng máu và XP.
  * Các đợt muộn theo `WAVE_RULES.late`: thưa hơn (XP mỗi con `xpShare` tự bù), còn quái của đợt thì nhanh, trâu và đau hơn.
  */
-import { gameRandom } from '../core/gameRandom';
 import { ANOMALIES, type AnomalyId } from '../../data/anomalies';
 import { BOON_PRESSURE } from '../../data/boons';
 import type { ChampionId } from '../../data/champions';
@@ -61,8 +60,6 @@ export class DifficultySystem {
 
   /** Điểm thẻ Cơ Duyên đang có, và hệ số số quái đã chốt cho đợt hiện tại. */
   private boonPoints = 0;
-  /** Nhân máu mọi quái theo số người chơi. */
-  private partyHp = 1;
   private quantity = 1;
   /** Phần sát thương của quái tăng thêm vì đợt muộn. */
   private lateDamage = 1;
@@ -85,7 +82,7 @@ export class DifficultySystem {
   /** Định nghĩa cho một con sắp ra: ải bật `hasUpgradedMoves` thì dùng đòn mới. Gọi một lần cho mỗi con, vì `share` chọn ngẫu nhiên. */
   definitionOf(id: EnemyId): EnemyDefinition {
     const share = ENEMIES[id].upgrade?.share ?? 1;
-    const isUpgraded = this.stage.hasUpgradedMoves && (share >= 1 || gameRandom() < share);
+    const isUpgraded = this.stage.hasUpgradedMoves && (share >= 1 || Math.random() < share);
     return (isUpgraded ? UPGRADED_ENEMIES : ENEMIES)[id];
   }
 
@@ -163,8 +160,7 @@ export class DifficultySystem {
   }
 
   /** Chuyển sang màn khác và bắt đầu lại từ đầu. */
-  load(stage: StageDefinition, partyHp = 1): void {
-    this.partyHp = partyHp;
+  load(stage: StageDefinition): void {
     // Không con nào ra được lúc mở màn thì đợt đầu trống và người chơi không có XP.
     if (!stage.enemies.some((id) => shareAt(id, 0) > 0)) throw new Error('Stage has no enemy that spawns from the start');
     this.stage = stage;
@@ -208,7 +204,6 @@ export class DifficultySystem {
     const toughness = 1 + BOON_PRESSURE.hp * this.boonPoints;
     this.scales.minion.hp *= toughness;
     this.scales.elite.hp *= toughness;
-    for (const rank of RANKS) this.scales[rank].hp *= this.partyHp;
     if (!isLate) return;
     for (const rank of ['minion', 'elite'] as const) {
       this.scales[rank].speed *= late.speed;

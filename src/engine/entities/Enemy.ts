@@ -4,7 +4,6 @@
  * Boss đã nổi giận thì đòn đang ra không bị choáng hay định thân ngắt (`isRaging`).
  * `repel` là cú đẩy lùi của Thiên Nghịch Châu. `makeFinale` biến một tinh anh thành tinh anh cuối và cộng phần mạnh thêm.
  */
-import { gameRandom } from '../core/gameRandom';
 import * as THREE from 'three';
 import { PULL_RANKS, ROOT } from '../../data/afflictions';
 import { CHAMPIONS, FINALE_BOOST, type ChampionId } from '../../data/champions';
@@ -363,8 +362,8 @@ export class Enemy implements CombatTarget, Poolable {
     this.swallowed = 0;
     this.crowding = 0;
     this.facing = x > 0 ? -1 : 1;
-    this.phase = gameRandom() * Math.PI * 2;
-    this.frameTime = gameRandom() * 4;
+    this.phase = Math.random() * Math.PI * 2;
+    this.frameTime = Math.random() * 4;
     this.lift = this.definition.hover;
     this.roll = this.squash = this.flash = this.dissolve = 0;
     this.hp = this.fullHp = this.definition.maxHp * scale.hp;
@@ -389,10 +388,10 @@ export class Enemy implements CombatTarget, Poolable {
     this.specialPhase = 'NONE';
     this.specialTime = this.specialIndex = this.chargeSpeed = this.landingTime = this.finishedTime = this.recharge = 0;
     // Lệch nhau ngẫu nhiên, để cả tốp không sẵn sàng cùng lúc.
-    this.specialCooldown = (this.special?.cooldown ?? 0) * gameRandom();
+    this.specialCooldown = (this.special?.cooldown ?? 0) * Math.random();
     this.velocity.set(0, 0);
     this.knockback.set(0, 0);
-    this.detour = gameRandom() < 0.5 ? 1 : -1;
+    this.detour = Math.random() < 0.5 ? 1 : -1;
     this.sinceDetour = DETOUR.memory;
   }
 
