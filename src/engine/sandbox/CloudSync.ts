@@ -69,6 +69,7 @@ export class CloudSync {
       bus.on('cmd:account-sign-in', (request) => void this.run(() => this.signIn(request))),
       bus.on('cmd:account-sign-out', () => void this.run(() => this.signOut())),
       bus.on('cmd:cloud-sync', () => void this.sync()),
+      bus.on('cmd:account-dismiss', () => this.dismissError()),
       bus.on('cmd:cloud-resolve', ({ choices }) => void this.run(() => this.reconcile(choices))),
       bus.on('flow:change', ({ phase }) => { if (phase === 'MENU') this.schedule(0); }),
     ];
@@ -107,6 +108,14 @@ export class CloudSync {
       }
     });
     return this.queue;
+  }
+
+  /** Bỏ báo lỗi của lần đăng nhập hay đăng ký trước. Đang đăng nhập thì lỗi là của đồng bộ, giữ nguyên. */
+  private dismissError(): void {
+    if (this.session || this.error === null) return;
+    this.status = 'idle';
+    this.error = null;
+    this.report();
   }
 
   private fail(error: unknown): void {

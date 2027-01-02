@@ -215,6 +215,8 @@ export interface EngineEvents {
   'cmd:account-sign-in': { username: string; password: string; isNew: boolean };
   'cmd:account-sign-out': Record<string, never>;
   'cmd:cloud-sync': Record<string, never>;
+  /** Bỏ báo lỗi đăng nhập đang hiện. */
+  'cmd:account-dismiss': Record<string, never>;
   'cmd:cloud-resolve': { choices: readonly CloudChoice[] };
   /**
    * Một nút tay cầm vừa được bấm. `pause`, `stats`, `cards` là việc UI phải làm; `null` là nút khác (engine đã lo),

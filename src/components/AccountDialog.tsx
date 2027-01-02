@@ -2,7 +2,7 @@
  * @file Hộp thoại tài khoản: đăng ký, đăng nhập, đăng xuất, tình trạng đồng bộ, và màn chọn bản lưu khi máy với tài khoản khác nhau.
  * Mở từ `MenuScreens`, chỉ khi bản build có khoá Supabase. Gửi `cmd:account-*` và `cmd:cloud-*`; việc gọi mạng và ghi ô lưu do `CloudSync` của engine lo.
  */
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import type { Lang, Strings } from '../data/locale';
 import { MIN_PASSWORD, USERNAME_PATTERN } from '../engine/core/cloudApi';
 import type { CloudAccount, CloudChoice, EventBus } from '../engine/core/EventBus';
@@ -45,6 +45,11 @@ function SignInDialog({ bus, strings, account, onClose }: AccountDialogProps) {
   const [repeat, setRepeat] = useState('');
   const isBusy = account.status === 'syncing';
   const isMismatch = isNew && repeat !== '' && repeat !== password;
+  const isShort = password !== '' && password.length < MIN_PASSWORD;
+  // Lỗi chỉ thuộc về lần gửi vừa rồi: sửa ô, đổi thẻ hay mở lại hộp thoại là bỏ.
+  const dismiss = () => { if (account.error) bus.emit('cmd:account-dismiss', {}); };
+  // Riêng báo hết phiên thì giữ tới khi người chơi làm gì đó, vì họ chưa được đọc.
+  useEffect(() => { if (account.error !== 'session') dismiss(); }, []);
   const isReady = !isBusy && USERNAME_PATTERN.test(username) && password.length >= MIN_PASSWORD && (!isNew || repeat === password);
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -58,22 +63,22 @@ function SignInDialog({ bus, strings, account, onClose }: AccountDialogProps) {
     >
       <p className="account-note">{text.guest}</p>
       <div className="lang account-mode">
-        <button type="button" aria-pressed={!isNew} onClick={() => setNew(false)}>{text.signIn}</button>
-        <button type="button" aria-pressed={isNew} onClick={() => setNew(true)}>{text.register}</button>
+        <button type="button" aria-pressed={!isNew} onClick={() => { setNew(false); dismiss(); }}>{text.signIn}</button>
+        <button type="button" aria-pressed={isNew} onClick={() => { setNew(true); dismiss(); }}>{text.register}</button>
       </div>
       <form id="account-form" className="account-form" onSubmit={submit}>
         <label>
           {text.username}
           <input
             value={username} maxLength={20} autoComplete="username" spellCheck={false} autoFocus
-            onChange={(event) => setUsername(event.target.value.toLowerCase())}
+            onChange={(event) => { setUsername(event.target.value.toLowerCase()); dismiss(); }}
           />
           <small>{text.nameRule}</small>
         </label>
         <label>
           {text.password}
-          <input type="password" value={password} autoComplete={isNew ? 'new-password' : 'current-password'} onChange={(event) => setPassword(event.target.value)} />
-          <small>{text.passwordRule}</small>
+          <input type="password" value={password} autoComplete={isNew ? 'new-password' : 'current-password'} onChange={(event) => { setPassword(event.target.value); dismiss(); }} />
+          <small role={isShort ? 'alert' : undefined}>{text.passwordRule}</small>
         </label>
         {isNew && (
           <label>
