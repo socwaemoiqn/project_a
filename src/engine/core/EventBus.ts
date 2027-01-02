@@ -4,6 +4,8 @@
  * Thiên Nghịch Châu đi qua `pearl:change` và `cmd:pearl`. Trainer thẻ gửi `cmd:trainer-boon` và `cmd:trainer-pact`.
  * Tay cầm báo qua `gamepad:press` và `gamepad:change`.
  */
+import type { EvolvedTitle } from '../../data/manuals';
+import type { ManualElement, ManualFragments, ManualSpellId } from '../../data/manuals';
 import type { MaterialId, Materials, PillId } from '../../data/alchemy';
 import type { BountyId } from '../../data/bounties';
 import type { BodyNodeId } from '../../data/bodyTree';
@@ -99,6 +101,8 @@ export interface SkillKit {
 export type PearlState = 'none' | 'ready' | 'offered' | 'used';
 
 export interface RunSummary {
+  /** Mảnh công pháp nhặt được, theo hệ. */
+  manuals: Readonly<ManualFragments>;
   /** Trang bị rơi trong ván, kể cả món không vừa túi. */
   gear: readonly GearDrop[];
   /** Huyền Tinh nhặt được, số viên theo cấp. */
@@ -200,8 +204,10 @@ export interface EngineEvents {
    * Tên chiêu cần hiện lên. `x`, `y` là vị trí ngay trên đầu nhân vật, tính theo phần của khung hình từ góc trên bên trái.
    * `bagua` phát lúc bắt đầu dịch chuyển, `baguaBlast` phát lúc nổ.
    */
-  'skill:title': { title: CastKind | 'baguaBlast' | 'nguHanh' | 'extreme' | QTitle; x: number; y: number; isFoe?: boolean };
+  'skill:title': { title: CastKind | EvolvedTitle | 'baguaBlast' | 'nguHanh' | 'extreme' | QTitle; x: number; y: number; isFoe?: boolean };
   'preset:change': { preset: PresetId };
+  /** Các chiêu đang ở bản tiến hóa, để HUD và menu đổi icon. */
+  'evolved:change': { spells: readonly ManualSpellId[] };
   /**
    * Bộ đang dùng, hai ô chiêu mở ở cấp nào, mọi thứ đã mở trong kho, và các màn đã mở. `practice` là bộ riêng cho ải Luyện tập,
    * chọn được cả thứ chưa mở; đang ở trong ải đó thì `loadout` và `skills` cũng là bộ này.
@@ -436,7 +442,10 @@ export interface EngineEvents {
   /** `hub` bỏ trống là thôn. */
   'cmd:village': { hub?: HubId };
   /** Lĩnh thưởng một việc ở bảng treo thưởng. */
-  'cmd:bounty-claim': { id: BountyId };
+  /** `element`: hệ Mảnh công pháp muốn nhận, chỉ lệnh săn tinh anh cần. */
+  'cmd:bounty-claim': { id: BountyId; element?: ManualElement };
+  /** Tiến hóa chiêu bằng Mảnh công pháp ở nơi nghỉ. */
+  'cmd:manual-evolve': { spell: ManualSpellId };
   /** Tải trước sân của thôn trong lúc phim đang chạy. */
   'cmd:village-preload': Record<string, never>;
   /** Phim vừa sang cảnh này, đếm từ 0, để phát giọng đọc. Null là phim đã xong hoặc bị bỏ qua. */

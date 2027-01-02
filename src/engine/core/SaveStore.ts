@@ -27,6 +27,7 @@ import { CULTIVATION, CULTIVATION_PERK_IDS, CULTIVATION_PHASES, type Cultivation
 import { bestTamMaGrade, TAM_MA_GRADES, type TamMaGrade } from '../../data/tamMa';
 import { openText, sealText } from './saveCipher';
 import { settle, type Deal, type DealResult } from './deal';
+import { MANUAL_ELEMENTS, MANUAL_SPELL_IDS, MANUALS, type ManualFragments, type ManualSpellId } from '../../data/manuals';
 
 /** Nơi cất chuỗi theo khoá. Bản đóng gói Capacitor hoặc WebView2 chỉ cần thay lớp này. */
 export interface KeyValueStorage {
@@ -79,6 +80,9 @@ export interface SaveData {
   recipes: readonly PillId[];
   elixirs: Elixirs;
   carried: Carried;
+  /** Mảnh công pháp theo hệ, và bậc tiến hóa của năm chiêu ngũ hành (0 là bản gốc). Chỉ đổi qua `SaveStore.transact`. */
+  manuals: ManualFragments;
+  evolved: Record<ManualSpellId, number>;
   /** Trang bị. Đồ và Linh Thạch chỉ đổi qua `SaveStore.transact`. */
   gear: GearBag;
   /** Số bậc tu luyện đã lên trong cảnh giới Ngưng Khí, 0 là tầng 1 Sơ kì. */
@@ -375,6 +379,13 @@ function readCrystals(value: unknown): CrystalBag {
   });
 }
 
+/** Bậc tiến hóa không vượt bậc cao nhất đang có. Ô lưu cũ chưa có thì mọi chiêu là bản gốc. */
+function readEvolved(value: unknown): Record<ManualSpellId, number> {
+  const counts = readCounts(value, MANUAL_SPELL_IDS);
+  for (const id of MANUAL_SPELL_IDS) counts[id] = Math.min(MANUALS.costs.length, counts[id]);
+  return counts;
+}
+
 /** Ô lưu từ trước khi có trang bị thì túi trống. */
 function readGear(value: unknown): GearBag {
   if (!isFields(value)) return emptyGearBag();
@@ -434,6 +445,8 @@ function readSave(data: Fields): SaveData {
     recipes: readIds(data.recipes, PILL_IDS),
     elixirs: readCounts(data.elixirs, PILL_IDS),
     carried: readCarried(data.carried),
+    manuals: readCounts(data.manuals, MANUAL_ELEMENTS),
+    evolved: readEvolved(data.evolved),
     gear: readGear(data.gear),
     bodyNodes: fitBodyNodes(readIds(data.bodyNodes, BODY_NODE_IDS)),
     tally: readTally(data.tally),

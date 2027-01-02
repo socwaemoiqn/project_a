@@ -4,6 +4,42 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.234.2 - 2027-01-02 12:23 - Trang Kỹ năng hết nhảy khi rê chuột
+
+- [Sửa lỗi] Tab Bộ kỹ năng không còn trồi lên trụt xuống khi rê chuột qua các kỹ năng có mô tả dài ngắn khác nhau.
+
+## 0.234.1 - 2027-01-02 12:17 - Icon vẽ tay cho chiêu đã tiến hóa
+
+- [Giao diện] Thay năm icon ghép tạm của chiêu tiến hóa bằng tranh vẽ riêng.
+
+## 0.234.0 - 2027-01-02 12:01 - Icon mới cho chiêu đã tiến hóa
+
+- [Giao diện] Năm chiêu đã tiến hóa có icon riêng viền vàng, hiện ở HUD, trang Kỹ năng và các bảng chọn chiêu. Tab Tiến hóa xem trước icon mới.
+
+## 0.233.1 - 2027-01-02 11:58 - Cửu Đằng Tỏa rộng hơn
+
+- [Cân bằng] Cửu Đằng Tỏa: bán kính dây từ 3,1 lên 4,2, dây dày hơn và chùm đại đằng ở giữa to hơn.
+
+## 0.233.0 - 2027-01-02 11:47 - Tiến hóa Trúc Cơ cho đủ năm chiêu ngũ hành
+
+- [Tính năng] Băng Trùy thành Băng Liên Trận: vùng rộng hơn, cuối chiêu thêm một đợt gai lớn.
+- [Tính năng] Thanh Đằng thành Cửu Đằng Tỏa: vùng rộng hơn, cuối chiêu đại đằng trồi ở giữa.
+- [Tính năng] Trấn Sơn Ấn thành Tam Sơn Ấn: thêm hai ấn nhỏ giáng hai bên.
+- [Tính năng] Nhất Kiếm Trảm thành Kiếm Khí Tam Phân: thêm hai đường kiếm nhỏ chém chéo.
+- [Công cụ dev] Phòng thử thêm #thu/bang-lien, #thu/cuu-dang, #thu/tam-son, #thu/kiem-tam-phan.
+
+## 0.232.0 - 2027-01-02 11:35 - Trang Kỹ năng (phím G)
+
+- [Tính năng] Ở thôn và Phường thị bấm G để mở trang Kỹ năng, ba tab: Bộ kỹ năng, Tiến hóa, Yếu quyết (sắp có).
+- [Giao diện] Bỏ Đài Công pháp ở Phường thị, việc tiến hóa chiêu chuyển vào tab Tiến hóa.
+
+## 0.231.0 - 2027-01-02 11:01 - Mảnh công pháp và bản tiến hóa đầu tiên của Hoả Xà
+
+- [Tính năng] Ải Chương 2 rơi Mảnh công pháp theo hệ: tinh anh 1 mảnh, thắng ải thêm 6 (Khó 9, Hiểm 12). Lệnh săn tinh anh ở bảng treo thưởng cho thêm 10 mảnh hệ tự chọn.
+- [Tính năng] Đài Công pháp ở Phường thị: dùng 40 mảnh Hỏa và cần Trúc Cơ để tiến hóa Hoả Xà Thuật thành Tam Xà Bạo, giữ vĩnh viễn. Quạt lửa rộng hơn và ba đầu rắn nổ ở cuối đường.
+- [Save] Ô lưu có thêm số mảnh và bậc tiến hóa; ô cũ bắt đầu từ 0.
+- [Công cụ dev] Trainer thêm mảnh, Phòng thử có tình huống `#thu/tam-xa`.
+
 ## 0.230.1 - 2027-01-02 12:05 - Icon vẽ cho thẻ và tu vi mới
 
 - [Giao diện] Icon vẽ cho Phá Địch, Hộ Thể Cương Khí, Ngũ Hành Cộng Minh, Lôi Dẫn, Kiếm Vực, Sát Tâm Quyết và Linh Hải Quyết.

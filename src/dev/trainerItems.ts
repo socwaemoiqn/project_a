@@ -2,6 +2,7 @@
  * @file Các món của Trainer: mỗi món một tên, giá trị đang có, các nút bấm và ô chọn nếu cần.
  * Muốn thêm món mới (linh dược, mở ải, mở kỹ năng…) thì chỉ thêm một mục vào `TRAINER_ITEMS`. `TrainerPanel` tự vẽ, `Trainer` trong engine ghi vào bản lưu tạm.
  */
+import { MANUAL_ELEMENTS, MANUAL_SPELL_IDS, noFragments } from '../data/manuals';
 import { MATERIAL_IDS, noCarried, noElixirs, noMaterials, PILL_IDS } from '../data/alchemy';
 import { BOUNTY_IDS, bountyGoal } from '../data/bounties';
 import { FOUNDATION_TRAINING, foundationPhase } from '../data/foundation';
@@ -206,6 +207,14 @@ export const TRAINER_ITEMS: readonly TrainerItem[] = [
         label: `Mở ${strings.presets[id]}`, deal: { apply: (draft: SaveData) => { draft.skins = [...new Set([...draft.skins, id])]; } },
       })),
       { label: 'Khoá lại', deal: { apply: (draft) => { draft.skins = []; } } },
+    ],
+  },
+  {
+    id: 'manuals', group: 'progress', label: strings.manuals.title,
+    describe: (save) => `${MANUAL_ELEMENTS.map((element) => `${strings.elements[element]} ${save?.manuals[element] ?? 0}`).join(' · ')} · đã tiến hóa ${MANUAL_SPELL_IDS.filter((id) => (save?.evolved[id] ?? 0) > 0).length}/5 chiêu`,
+    buttons: [
+      { label: '+40 mỗi hệ', deal: { apply: (draft) => { for (const element of MANUAL_ELEMENTS) draft.manuals[element] += 40; } } },
+      { label: 'Về bản gốc', deal: { apply: (draft) => { draft.manuals = noFragments(); for (const id of MANUAL_SPELL_IDS) draft.evolved[id] = 0; } } },
     ],
   },
   {

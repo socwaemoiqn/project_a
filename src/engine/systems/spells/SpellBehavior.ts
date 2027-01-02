@@ -18,6 +18,8 @@ export interface SpellContext {
   combat: SkillCombat;
   events: RunEvents;
   sky: Pick<SkyMood, 'setDusk'>;
+  /** Bậc tiến hóa của chiêu bằng Mảnh công pháp, 0 là bản gốc. */
+  tierOf(id: SpellId): number;
   /** Một nhịp của chiêu, hoặc cú nổ cuối, vừa bắt đầu: phát tiếng và rung. */
   onPulse(cue: Pick<SpellDefinition, 'sound' | 'shake'>): void;
 }

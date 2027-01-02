@@ -114,6 +114,26 @@ export const TEST_SCENES = {
     name: 'Chiêu: Hoả Xà Thuật', hint: 'Trỏ chuột vào đám quái rồi bấm E: rắn lửa phun ba nhịp thành hình quạt, con nào trúng thì cháy tiếp. Phím R là Nhất Kiếm Trảm để so.',
     setup: { ...BASE, loadout: ['fireSnake', 'sword'], groups: [{ id: 'yeu_lang', count: 10 }, { id: 'thach_ma', count: 4 }] },
   },
+  'tam-xa': {
+    name: 'Công pháp: Tam Xà Bạo', hint: 'Hoả Xà đã tiến hóa: trỏ chuột vào đám quái rồi bấm E. Quạt rộng hơn, sau nhịp cuối ba đầu rắn nổ ở cuối ba làn. Bỏ tình huống này, vào "Chiêu: Hoả Xà Thuật" để so với bản gốc.',
+    setup: { ...BASE, isEvolved: true, loadout: ['fireSnake', 'sword'], groups: [{ id: 'yeu_lang', count: 18 }, { id: 'thach_ma', count: 5 }] },
+  },
+  'bang-lien': {
+    name: 'Công pháp: Băng Liên Trận', hint: 'Băng Trùy đã tiến hóa: đứng giữa đám quái rồi bấm E. Vùng rộng hơn, cuối chiêu thêm một đợt gai lớn.',
+    setup: { ...BASE, isEvolved: true, loadout: ['iceSpikes', 'fireSnake'], groups: [{ id: 'yeu_lang', count: 18 }, { id: 'thach_ma', count: 5 }] },
+  },
+  'cuu-dang': {
+    name: 'Công pháp: Cửu Đằng Tỏa', hint: 'Thanh Đằng đã tiến hóa: trỏ vào đám quái rồi bấm E. Vùng rộng hơn, cuối chiêu đại đằng trồi ở giữa.',
+    setup: { ...BASE, isEvolved: true, loadout: ['vines', 'fireSnake'], groups: [{ id: 'yeu_lang', count: 18 }, { id: 'thach_ma', count: 5 }] },
+  },
+  'tam-son': {
+    name: 'Công pháp: Tam Sơn Ấn', hint: 'Trấn Sơn Ấn đã tiến hóa: trỏ vào đám quái rồi bấm E. Sau ấn chính, hai ấn nhỏ giáng hai bên.',
+    setup: { ...BASE, isEvolved: true, loadout: ['mountainSeal', 'iceSpikes'], groups: [{ id: 'yeu_lang', count: 18 }, { id: 'thach_ma', count: 5 }] },
+  },
+  'kiem-tam-phan': {
+    name: 'Công pháp: Kiếm Khí Tam Phân', hint: 'Nhất Kiếm Trảm đã tiến hóa: trỏ vào đám quái rồi bấm E. Thêm hai đường kiếm nhỏ chém chéo hai bên.',
+    setup: { ...BASE, isEvolved: true, loadout: ['sword', 'fireSnake'], groups: [{ id: 'yeu_lang', count: 18 }, { id: 'thach_ma', count: 5 }] },
+  },
   'bang-truy': {
     name: 'Chiêu: Băng Trùy Thuật', hint: 'Đứng giữa đám quái rồi bấm E: gai băng trồi hai đợt quanh người, quái hiện 2 tầng lạnh và chậm lại. Có Địa Liệt để xem Vỡ băng, phím R là Hoả Xà Thuật.',
     setup: { ...BASE, loadout: ['iceSpikes', 'fireSnake'], skills: { dia_liet: 3 }, isStill: false, groups: [{ id: 'yeu_lang', count: 14 }, { id: 'thach_ma', count: 5 }] },

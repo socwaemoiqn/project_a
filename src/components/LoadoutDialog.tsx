@@ -1,6 +1,6 @@
 /**
  * @file Bảng chọn bộ kỹ năng trước màn: thanh các ô đang mang ở trên, lưới kỹ năng chia hai tab bên trái, khung chi tiết bên phải.
- * Mở từ `StageDialog`, và từ `VillageHUD` khi ra cổng thôn mà bộ còn thiếu. Bộ chưa đủ kỹ năng để vào ải (`shortageOf`) thì hiện lời nhắc kèm số đang có. Số ô theo mốc của ô lưu (`kit.slots`), ô chưa mở hiện ổ khoá kèm cách mở; kỹ năng mới có nhãn, và mở bảng thì gửi `cmd:loadout-seen`. Ải Luyện tập có bộ riêng (`isPractice`), chọn được cả thứ chưa mở. Gửi `cmd:loadout` và `cmd:skills`; `RunFlow` giữ lựa chọn, bỏ thứ còn khoá và lưu khi vào ván.
+ * Phần ruột `LoadoutPanel` cũng là tab Bộ kỹ năng của trang Kỹ năng (`SkillsScreen`). Mở từ `StageDialog`, và từ `VillageHUD` khi ra cổng thôn mà bộ còn thiếu. Bộ chưa đủ kỹ năng để vào ải (`shortageOf`) thì hiện lời nhắc kèm số đang có. Số ô theo mốc của ô lưu (`kit.slots`), ô chưa mở hiện ổ khoá kèm cách mở; kỹ năng mới có nhãn, và mở bảng thì gửi `cmd:loadout-seen`. Ải Luyện tập có bộ riêng (`isPractice`), chọn được cả thứ chưa mở. Gửi `cmd:loadout` và `cmd:skills`; `RunFlow` giữ lựa chọn, bỏ thứ còn khoá và lưu khi vào ván.
  * Rê chuột chỉ để xem thử ở `SkillInspector`; bấm chuột là trang bị hoặc gỡ, chạm tay thì chỉ chọn để xem rồi dùng nút trong khung.
  */
 import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
@@ -19,7 +19,8 @@ import { LockIcon } from './TitleAssets';
 /** Mở bảng ở đâu: ô E, ô R, hoặc bộ kỹ năng thường. */
 export type LoadoutFocus = 0 | 1 | 'bag';
 
-interface LoadoutDialogProps {
+/** Nội dung bảng chọn bộ, không kèm hộp thoại: trang Kỹ năng dùng lại. */
+interface LoadoutPanelProps {
   bus: EventBus;
   strings: Strings;
   kit: EngineEvents['loadout:change'];
@@ -30,6 +31,9 @@ interface LoadoutDialogProps {
   fresh?: readonly CollectibleId[];
   /** Chỉ chọn hai chiêu E và R, cho trận Tâm ma không dùng kỹ năng thường. */
   isSpecialOnly?: boolean;
+}
+
+interface LoadoutDialogProps extends LoadoutPanelProps {
   onClose: () => void;
 }
 
@@ -47,7 +51,16 @@ export const fillShortage = (text: string, { count, need }: { count: number; nee
 export const SLOT_LABELS = ['E', 'R'] as const;
 const PANEL_ID = 'loadout-skills';
 
-export function LoadoutDialog({ bus, strings, kit, isPractice, initialFocus, fresh = [], isSpecialOnly = false, onClose }: LoadoutDialogProps) {
+export function LoadoutDialog({ onClose, ...props }: LoadoutDialogProps) {
+  const { strings } = props;
+  return (
+    <Dialog title={strings.loadout} closeLabel={strings.close} onClose={onClose} isWide>
+      <LoadoutPanel {...props} />
+    </Dialog>
+  );
+}
+
+export function LoadoutPanel({ bus, strings, kit, isPractice, initialFocus, fresh = [], isSpecialOnly = false }: LoadoutPanelProps) {
   const { loadout, skills } = isPractice ? kit.practice : kit;
   const bagSize = isPractice ? SKILL_IDS.length : kit.slots;
   const slotLevels = isPractice ? PRACTICE_SLOT_LEVELS : SPECIAL_SLOT_LEVELS;
@@ -112,7 +125,7 @@ export function LoadoutDialog({ bus, strings, kit, isPractice, initialFocus, fre
   const hint = tab === 'special' ? strings.loadoutHint.replace('{key}', SLOT_LABELS[slot]) : isPractice ? strings.practiceBag : isFull ? strings.bagFull : strings.bagHint;
 
   return (
-    <Dialog title={strings.loadout} closeLabel={strings.close} onClose={onClose} isWide>
+    <>
       <div className="loadout-bar">
         <div className="loadout-tiles" role="group" aria-label={strings.statsSpecials}>
           {loadout.map((id, index) => (
@@ -209,7 +222,7 @@ export function LoadoutDialog({ bus, strings, kit, isPractice, initialFocus, fre
           action={actionOf(shown)}
         />
       </div>
-    </Dialog>
+    </>
   );
 }
 

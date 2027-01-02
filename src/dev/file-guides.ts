@@ -2269,6 +2269,36 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     tweaks: ['Đổi cách bày bảng.', 'Số cần và tiền thưởng ở src/data/bounties.ts.'],
     related: ['src/data/bounties.ts', 'src/components/GoodsScreen.tsx', 'src/components/VillageHUD.tsx'],
   },
+  'src/data/manuals.ts': {
+    summary: 'Số liệu Mảnh công pháp: ải nào rơi hệ nào, số mảnh mỗi trận, chiêu tiến hóa được và giá.',
+    tweaks: ['Đổi số mảnh rơi, giá tiến hóa hoặc hệ của từng ải.'],
+    related: ['src/engine/systems/Manuals.ts', 'src/components/SkillsScreen.tsx', 'src/data/spells.ts'],
+  },
+  'src/engine/systems/Manuals.ts': {
+    summary: 'Luật Mảnh công pháp: cất mảnh sau ván và giao dịch tiến hóa chiêu.',
+    tweaks: ['Đổi điều kiện tiến hóa.'],
+    related: ['src/data/manuals.ts', 'src/engine/sandbox/RunFlow.ts', 'src/engine/core/deal.ts'],
+  },
+  'src/components/evolvedIcons.ts': {
+    summary: 'Chiêu nào đang tiến hóa, để ô icon đổi sang ảnh _evolved.',
+    tweaks: ['Ảnh icon: public/assets/icons/<mã>_evolved.webp.'],
+    related: ['src/components/actionIcons.tsx', 'src/App.tsx', 'src/engine/sandbox/RunFlow.ts'],
+  },
+  'scripts/build-evolved-icons.mjs': {
+    summary: 'Cắt tấm icon vẽ của năm chiêu tiến hóa (raw_sprites/evolved_icons.png) thành từng ảnh.',
+    tweaks: ['Thứ tự ô trên tấm: ORDER.'],
+    related: ['src/components/actionIcons.tsx'],
+  },
+  'src/components/SkillsScreen.tsx': {
+    summary: 'Trang Kỹ năng ở thôn và Phường thị (phím G): tab Bộ kỹ năng, Tiến hóa và Yếu quyết.',
+    tweaks: ['Thêm tab: TABS trong file này và skillsPage trong locale.ts.'],
+    related: ['src/components/LoadoutDialog.tsx', 'src/components/ManualParts.tsx', 'src/components/VillageHUD.tsx'],
+  },
+  'src/components/ManualParts.tsx': {
+    summary: 'Ruột tab Tiến hóa: năm chiêu ngũ hành, mảnh đang có và nút tiến hóa.',
+    tweaks: ['Đổi cách bày. Số liệu ở src/data/manuals.ts.'],
+    related: ['src/data/manuals.ts', 'src/components/SkillsScreen.tsx'],
+  },
   'src/data/bounties.ts': {
     summary: 'Số liệu bảng treo thưởng: ba việc săn, số cần và Linh Thạch mỗi lần lĩnh.',
     tweaks: ['Đổi số cần hoặc tiền thưởng.'],

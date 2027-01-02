@@ -43,6 +43,9 @@ import { HUBS, VILLAGE, type HubId, MARKET_MILESTONE } from '../../data/story';
 import { bountyClaimDeal, bountyTallyDeal } from '../systems/Bounties';
 import { FOUNDATION_TRAINING, FOUNDATION, type FoundationGrade } from '../../data/foundation';
 import { tamMaGrade } from '../../data/tamMa';
+import { MANUAL_SPELL_IDS, MANUALS, noFragments, type ManualElement, type ManualSpellId } from '../../data/manuals';
+import type { SpellId } from '../../data/spells';
+import { evolveDeal, manualLootDeal } from '../systems/Manuals';
 import type { CharacterController } from '../character/CharacterController';
 import type { AudioSFX } from '../core/AudioSFX';
 import type { EventBus, FlowPhase, PearlState, RunSummary, SkillKit } from '../core/EventBus';
@@ -187,6 +190,26 @@ export class RunFlow {
   private loot: GearDrop[] = [];
   /** Huyền Tinh nhặt được trong ván, số viên theo cấp (bậc theo `gearRealm` của ải). */
   private crystalLoot = noCrystals()[0];
+  /** Mảnh công pháp nhặt trong ván, cất lúc chốt ván. */
+  private manualLoot = noFragments();
+  /** Bậc tiến hóa của các chiêu trong ván này, đọc từ ô lưu lúc vào ván. Phòng thử đặt `isEvolutionForced` để xem bản tiến hóa. */
+  private evolved: Partial<Record<SpellId | ManualSpellId, number>> = {};
+  private forced = false;
+  get isEvolutionForced(): boolean {
+    return this.forced;
+  }
+
+  set isEvolutionForced(value: boolean) {
+    this.forced = value;
+    this.publishEvolved();
+  }
+
+  /** Báo cho UI chiêu nào đang tiến hóa: theo ô lưu đang mở, hoặc cả năm khi Phòng thử ép. */
+  private publishEvolved(): void {
+    const { saves, bus } = this.context;
+    const saved = saves.loadSlot(saves.activeSlot)?.evolved;
+    bus.emit('evolved:change', { spells: MANUAL_SPELL_IDS.filter((id) => this.forced || (saved?.[id] ?? 0) > 0) });
+  }
   /** Linh dược và đan phương rơi trong ván, và đan phương đã học lúc vào ván. */
   private alchemyLoot = noAlchemyLoot();
   private knownRecipes: readonly PillId[] = [];
@@ -242,6 +265,7 @@ export class RunFlow {
       if (!this.isRunning) return;
       this.dropGear(enemy);
       this.dropCrystals(enemy);
+      if (championId && !enemy.isFinale && definition.rank !== 'boss') this.dropManual(MANUALS.champion);
       // Boss tính lúc thắng, để ải trụ đủ giờ (không hạ được boss) cũng có phần.
       if (definition.rank !== 'boss') this.dropAlchemy(championId || enemy.isFinale ? 'champion' : 'minion');
       this.earned += STONES.perKill[definition.rank];
@@ -250,6 +274,24 @@ export class RunFlow {
         this.reach(`champion:${championId}`);
       }
     });
+  }
+
+  /** Mảnh công pháp của hệ mà ải này rơi. Dùng Thiên Nghịch Châu thì giảm như linh dược. */
+  private dropManual(count: number): void {
+    const element = MANUALS.stages[this.currentStage];
+    if (!element || !this.isCounted) return;
+    this.manualLoot[element] += this.hasUsedPearl ? Math.round(count * PEARL.price.drops) : count;
+  }
+
+  /** Bậc tiến hóa của chiêu trong ván này, 0 là bản gốc. */
+  spellTier(id: SpellId | ManualSpellId): number {
+    return this.isEvolutionForced ? 1 : this.evolved[id] ?? 0;
+  }
+
+  /** Tiến hóa chiêu bằng Mảnh công pháp. Chỉ ở nơi nghỉ; chưa đủ điều kiện thì không có gì xảy ra. */
+  evolveSpell(spell: ManualSpellId): void {
+    const { saves } = this.context;
+    this.trade(evolveDeal(spell, saves.loadSlot(saves.activeSlot)?.evolved[spell] ?? 0), 'reward');
   }
 
   /** Thưởng hạ thủ lĩnh truy sát, cất cùng đồ rơi lúc chốt ván. Ván không tính (Phòng thử) vẫn hiện bảng thưởng nhưng không cất. */
@@ -823,9 +865,9 @@ export class RunFlow {
   }
 
   /** Lĩnh thưởng ở bảng treo thưởng. Chưa đủ số thì không có gì xảy ra. */
-  claimBounty(id: BountyId): void {
+  claimBounty(id: BountyId, element?: ManualElement): void {
     const { saves } = this.context;
-    this.trade(bountyClaimDeal(id, saves.loadSlot(saves.activeSlot)?.bountyClaims[id] ?? 0), 'reward');
+    this.trade(bountyClaimDeal(id, saves.loadSlot(saves.activeSlot)?.bountyClaims[id] ?? 0, element), 'reward');
   }
 
   /** Mua một viên Trúc Cơ Đan ở Thương Các. */
@@ -1157,6 +1199,7 @@ export class RunFlow {
     const slots = saves.loadSlots();
     const save = slots[saves.activeSlot];
     bus.emit('save:change', { slot: saves.activeSlot, slots, isPersistent: saves.isPersistent });
+    this.publishEvolved();
     bus.emit('cultivation:change', { ...describeCultivation(save?.cultivation ?? 0), stones: save?.stones ?? 0, steps: CULTIVATION_STEPS, isRaise });
   }
 
@@ -1373,6 +1416,9 @@ export class RunFlow {
     this.loot = [];
     this.crystalLoot = noCrystals()[0];
     this.alchemyLoot = noAlchemyLoot();
+    this.manualLoot = noFragments();
+    this.isEvolutionForced = false;
+    this.evolved = this.context.saves.loadSlot(this.context.saves.activeSlot)?.evolved ?? {};
     this.pity = this.context.saves.loadSlot(this.context.saves.activeSlot)?.gear.pity ?? 0;
     this.pendingVictory = false;
     if (this.isOfferingPearl) this.context.audio.setMusicDucked(false);
@@ -1442,6 +1488,10 @@ export class RunFlow {
     const { materials, recipes } = this.alchemyLoot;
     if (recipes.length > 0 || Object.values(materials).some((count) => count > 0)) saves.transact(saves.activeSlot, alchemyLootDeal(this.alchemyLoot));
     this.alchemyLoot = noAlchemyLoot();
+    if (isVictory) this.dropManual(MANUALS.victory[tier]);
+    const manuals = this.manualLoot;
+    if (Object.values(manuals).some((count) => count > 0)) saves.transact(saves.activeSlot, manualLootDeal(manuals));
+    this.manualLoot = noFragments();
     const { boss, gearRealm } = STAGES[stage];
     const yaoCores = isVictory && this.isCounted && boss && gearRealm === YAO_CORE.gearRealm ? YAO_CORE.perBoss : 0;
     if (yaoCores > 0) saves.transact(saves.activeSlot, { apply: (draft) => { draft.yaoCores += yaoCores; } });
@@ -1483,7 +1533,7 @@ export class RunFlow {
     this.emitSave();
     return {
       seconds, kills, level: upgrades.level, pacts: upgrades.pacts.length, damage: ledger.report(seconds), newRecords,
-      gear, crystals, crystalRealm: STAGES[stage].gearRealm ?? 1, materials, recipes, yaoCores, autoFuse, unlocked: this.newlyUnlocked, challenges: this.newChallenges, openedStages: this.newlyOpened, newSkillSlots: this.newSkillSlots, stones: { earned, total }, firstClear, stars, tier, openedTier, cultivation: save?.cultivation ?? 0, herb, isAssisted, tamMaBest, usedPearl,
+      gear, crystals, crystalRealm: STAGES[stage].gearRealm ?? 1, materials, recipes, yaoCores, manuals, autoFuse, unlocked: this.newlyUnlocked, challenges: this.newChallenges, openedStages: this.newlyOpened, newSkillSlots: this.newSkillSlots, stones: { earned, total }, firstClear, stars, tier, openedTier, cultivation: save?.cultivation ?? 0, herb, isAssisted, tamMaBest, usedPearl,
       // Trận vừa thắng là trận làm châu thức tỉnh.
       pearlAwakened: !hadPearl && this.hasPearl,
     };
