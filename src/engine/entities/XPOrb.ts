@@ -2,6 +2,7 @@
  * @file Trạng thái của một viên Linh Khí: văng ra từ quái, nằm lấp lánh, lượn cong về người chơi và gộp XP. Không sở hữu mesh.
  * `PickupSystem` giữ pool và vẽ. Số liệu ở `XP_ORB` trong src/data/upgrades.ts.
  */
+import { gameRandom } from '../core/gameRandom';
 import * as THREE from 'three';
 import { ORB_TIERS, XP_ORB } from '../../data/upgrades';
 import type { Poolable } from '../core/ObjectPool';
@@ -23,7 +24,7 @@ const BOB_SPEED = 3.5;
 const TWINKLE_TIME = 0.4;
 const TWINKLE_GAP = { min: 1.6, max: 3.6 };
 
-const random = (min: number, max: number): number => min + Math.random() * (max - min);
+const random = (min: number, max: number): number => min + gameRandom() * (max - min);
 
 /** Một viên Linh Khí. Không sở hữu mesh; `PickupSystem` vẽ tất cả bằng một batch. */
 export class XPOrb implements Poolable {
@@ -54,7 +55,7 @@ export class XPOrb implements Poolable {
   private curveSide = 1;
 
   spawn(x: number, z: number, xp: number): void {
-    const angle = Math.random() * Math.PI * 2;
+    const angle = gameRandom() * Math.PI * 2;
     const distance = random(XP_ORB.scatterMin, XP_ORB.scatterMax);
     this.originX = x;
     this.originZ = z;
@@ -65,7 +66,7 @@ export class XPOrb implements Poolable {
     this.xp = 0;
     this.isAttracted = false;
     this.age = this.speed = this.flightTime = this.curveTime = this.twinkle = 0;
-    this.curveSide = Math.random() < 0.5 ? -1 : 1;
+    this.curveSide = gameRandom() < 0.5 ? -1 : 1;
     this.twinkleIn = random(0, TWINKLE_GAP.max);
     this.absorb(xp);
   }

@@ -1,0 +1,118 @@
+/**
+ * @file Bạn chơi trong trận chung: nhân vật, kỹ năng thường, các chiêu Q, E, R và phản hồi của những đòn đó. Tạo một lần
+ * ở trận chung đầu tiên rồi dùng lại; phần rung và khựng hình chỉ thuộc về máy của người đó nên bỏ ở đây.
+ * `SandboxEngine` tạo, `CoopFlow` đặt vào sân, `CoopCards` giữ cấp và thẻ.
+ */
+import type * as THREE from 'three';
+import type { PresetId } from '../../data/characterConfig';
+import { CharacterController, type CharacterModifiers, type CollisionWorld } from '../character/CharacterController';
+import type { AssetRegistry } from '../core/AssetRegistry';
+import type { AudioSFX } from '../core/AudioSFX';
+import type { EventBus } from '../core/EventBus';
+import type { RunEvents } from '../core/RunEvents';
+import { SwitchIntent, TickIntent } from '../core/TickIntent';
+import { BaguaSystem } from '../systems/BaguaSystem';
+import type { CombatSystem } from '../systems/CombatSystem';
+import { DragonSystem } from '../systems/DragonSystem';
+import { FreezeSystem } from '../systems/FreezeSystem';
+import type { GameSystem } from '../systems/GameSystem';
+import type { HordeCondition } from '../systems/HordeCondition';
+import { RainSystem } from '../systems/RainSystem';
+import { SkillSystem } from '../systems/SkillSystem';
+import { SkinSkillSystem, type SkinSkillContext } from '../systems/SkinSkillSystem';
+import { SpellSystem } from '../systems/SpellSystem';
+import type { StatSheet } from '../systems/StatSheet';
+import { SwordStrikeSystem } from '../systems/SwordStrikeSystem';
+import type { UpgradeSystem } from '../systems/UpgradeSystem';
+import type { ArenaBuilder } from './ArenaBuilder';
+import type { DamageNumbers } from './DamageNumbers';
+import { PlayerActions } from './PlayerActions';
+import type { SkyMood } from './SkyMood';
+import type { VFXManager } from './VFXManager';
+
+export interface CoopPartnerContext {
+  bus: EventBus;
+  events: RunEvents;
+  audio: AudioSFX;
+  assets: AssetRegistry;
+  world: CollisionWorld;
+  arena: ArenaBuilder;
+  vfx: VFXManager;
+  numbers: DamageNumbers;
+  camera: THREE.Camera;
+  combat: CombatSystem;
+  enemies: ConstructorParameters<typeof FreezeSystem>[0]['enemies'];
+  horde: HordeCondition;
+  sky: SkyMood;
+  environment: SkinSkillContext['environment'];
+  conduct: SkinSkillContext['conduct'];
+  modifiers: CharacterModifiers;
+  stats: StatSheet;
+  upgrades: UpgradeSystem;
+}
+
+export interface CoopPartner {
+  readonly player: CharacterController;
+  /** Nguồn nút bấm, đổi theo từng trận. */
+  readonly intent: SwitchIntent;
+  readonly skills: SkillSystem;
+  /** Các chiêu, theo đúng thứ tự cập nhật của người chơi ở máy này. */
+  readonly arts: readonly GameSystem[];
+  readonly rain: RainSystem;
+  readonly actions: PlayerActions;
+  readonly objects: readonly THREE.Object3D[];
+  dispose(): void;
+}
+
+const NOTHING = (): void => {};
+
+export function createCoopPartner(context: CoopPartnerContext, preset: PresetId): CoopPartner {
+  const { bus, events, audio, assets, world, arena, vfx, numbers, camera, combat, enemies, horde, sky, modifiers, stats, upgrades } = context;
+  const intent = new SwitchIntent(new TickIntent());
+  let actions!: PlayerActions;
+  const player = new CharacterController(assets, preset, intent, world, {
+    onAttack: (step, aimX, aimZ) => actions.attack(step, aimX, aimZ),
+    onSlam: (aimX, aimZ) => actions.slam(aimX, aimZ),
+    onSwordStrike: (aimX, aimZ) => actions.swordStrike(aimX, aimZ),
+    onDragonPalm: (aimX, aimZ) => actions.dragonPalm(aimX, aimZ),
+    onBaguaStart: () => actions.baguaStart(),
+    onBaguaBlast: () => actions.baguaBlast(),
+    onFreeze: () => actions.freezeSpell(),
+    onRain: () => actions.rain(),
+    onSpell: (id, aimX, aimZ) => actions.castSpell(id, aimX, aimZ),
+    onCast: (kind) => {
+      // Bát Hoang Lục Hợp chỉ hiện tên khi bắt đầu dịch chuyển.
+      if (kind !== 'bagua') actions.announce(kind);
+    },
+    onDash: () => actions.dash(),
+    onHit: (result, hit, damage) => actions.hit(result, hit, damage),
+    onPoison: (event) => { if (event === 'tick') actions.poisonTick(); },
+    onGuardBreak: () => actions.guardBreak(),
+    onFootstep: NOTHING, onStateChange: NOTHING, onComboChange: NOTHING, onHpChange: NOTHING, onDodge: NOTHING, onDeath: NOTHING,
+    onLethal: () => 0, canHeal: () => true,
+  }, modifiers, (id) => upgrades.isUnlocked(id));
+
+  const skills = new SkillSystem({ player, arena, vfx, combat, stats: stats.values, levels: upgrades.skillLevels, onFire: NOTHING });
+  const skinSkills = new SkinSkillSystem({
+    player, vfx, shake: NOTHING, combat, environment: context.environment, conduct: context.conduct, playSound: (name) => audio.play(name),
+  });
+  const sword = new SwordStrikeSystem({ player, arena, vfx, combat, isEvolved: () => false });
+  const dragon = new DragonSystem({ player, arena, vfx, combat, onDepart: () => audio.play('dash'), onBlast: () => audio.play('slam') });
+  const bagua = new BaguaSystem({ player, arena, vfx, combat, onBlink: () => audio.play('blink') });
+  const freezeSpell = new FreezeSystem({ player, arena, enemies, vfx, combat, onBurst: () => audio.play('freezeBurst') });
+  const rain = new RainSystem({ player, horde, sky, stats, onChange: () => player.refreshModifiers() });
+  const spells = new SpellSystem({ player, arena, vfx, combat, events, sky, tierOf: () => 0, onPulse: ({ sound }) => audio.play(sound) });
+  actions = new PlayerActions({
+    bus, audio, player, camera, vfx, numbers, combat, stats: stats.values, sword, dragon, bagua, freezeSpell, rain, spells, skinSkills,
+    boons: { onAttack: NOTHING, onPerfectBlock: NOTHING }, isFiveElements: () => false, shake: NOTHING, freeze: NOTHING,
+  });
+  const arts: readonly GameSystem[] = [skinSkills, sword, dragon, bagua, freezeSpell, rain, spells];
+  const objects = [skills.object, skinSkills.object, sword.aimLane.mesh, dragon.aimLane.mesh, sword.group, dragon.group, bagua.group, freezeSpell.group, rain.group, spells.group];
+  return {
+    player, intent, skills, arts, rain, actions, objects,
+    dispose: () => {
+      for (const art of arts) art.dispose?.();
+      player.dispose();
+    },
+  };
+}

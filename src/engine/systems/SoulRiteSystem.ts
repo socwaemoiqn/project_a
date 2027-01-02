@@ -4,6 +4,8 @@
  * Cờ kề nhau nối bằng xích hồn, chạm vào là mất máu. Nhát bổ của roi xương để lại vệt hồn hoả cũng nằm ở đây (`scorch`).
  * Cờ là mục tiêu lẻ của `CombatSystem`, nên kỹ năng tự nhắm và đòn chém đều đánh được.
  */
+import { gameRandom } from '../core/gameRandom';
+import type { Party } from '../core/Party';
 import * as THREE from 'three';
 import { SOUL_FLAGS, type EnemySpecial } from '../../data/enemies';
 import type { CharacterController, IncomingHit } from '../character/CharacterController';
@@ -21,7 +23,8 @@ type DrainSpecial = Extract<EnemySpecial, { kind: 'soulDrain' }>;
 type BoltSpecial = Extract<EnemySpecial, { kind: 'bolt' }>;
 
 export interface SoulRiteContext {
-  player: CharacterController;
+  readonly player: CharacterController;
+  party: Party;
   arena: ArenaBuilder;
   combat: CombatSystem;
   vfx: VFXManager;
@@ -238,7 +241,7 @@ export class SoulRiteSystem implements GameSystem {
     const { player, arena, vfx } = this.context;
     this.owner = owner;
     this.ownerLife = owner.life;
-    let angle = Math.random() * Math.PI * 2;
+    let angle = gameRandom() * Math.PI * 2;
     let planted = 0;
     this.cage = special;
     this.ringSize = Math.min(special.count, this.flags.length);
@@ -276,7 +279,7 @@ export class SoulRiteSystem implements GameSystem {
     for (const flag of this.flags) if (flag.shot) this.topple(flag);
     for (const link of this.links) link?.hide();
     this.scorches.length = 0;
-    const start = Math.random() * Math.PI * 2;
+    const start = gameRandom() * Math.PI * 2;
     this.pillars.forEach((pillar, i) => {
       if (i >= count) return;
       const angle = start + (i / count) * Math.PI * 2;
@@ -447,7 +450,7 @@ export class SoulRiteSystem implements GameSystem {
 
   /** Xích giữa các lá còn đứng kề nhau: báo đỏ lúc đang giăng, sau đó chạm vào là mất máu. */
   private enclose(dt: number, owner: Enemy): void {
-    const { player, vfx, combat, chains } = this.context;
+    const { vfx, combat, chains } = this.context;
     const { cage } = this;
     if (!cage) return;
     this.arming -= dt;
@@ -473,21 +476,23 @@ export class SoulRiteSystem implements GameSystem {
       link?.hide();
       chains.show(a.position.x, CHAIN.height, a.position.z, b.position.x, CHAIN.height, b.position.z, 0.18);
       if (this.linkRest > 0) continue;
-      const px = player.position.x - a.position.x;
-      const pz = player.position.z - a.position.z;
-      const t = THREE.MathUtils.clamp((px * dx + pz * dz) / (length * length), 0, 1);
-      const offX = px - dx * t;
-      const offZ = pz - dz * t;
-      const off = Math.hypot(offX, offZ);
-      if (off > CHAIN.reach + player.preset.radius * 0.5) continue;
-      this.linkRest = CHAIN.rest;
-      combat.hitPlayer({ damage: cage.linkDamage * owner.damageScale, knockback: 6, directionX: offX || 0.01, directionZ: offZ });
+      for (const player of this.context.party.members) {
+        const px = player.position.x - a.position.x;
+        const pz = player.position.z - a.position.z;
+        const t = THREE.MathUtils.clamp((px * dx + pz * dz) / (length * length), 0, 1);
+        const offX = px - dx * t;
+        const offZ = pz - dz * t;
+        const off = Math.hypot(offX, offZ);
+        if (off > CHAIN.reach + player.preset.radius * 0.5) continue;
+        this.linkRest = CHAIN.rest;
+        combat.hitPlayer({ damage: cage.linkDamage * owner.damageScale, knockback: 6, directionX: offX || 0.01, directionZ: offZ }, player);
+      }
     }
   }
 
   /** Vệt hồn hoả: các ngọn lửa bập bùng, đứng trong đó thì mất máu theo nhịp. */
   private burn(dt: number, billboard: THREE.Quaternion): void {
-    const { player, combat } = this.context;
+    const { party, combat } = this.context;
     this.burnRest -= dt;
     let count = 0;
     for (let i = this.scorches.length - 1; i >= 0; i--) {
@@ -506,13 +511,16 @@ export class SoulRiteSystem implements GameSystem {
         this.size.set(fade, flicker * fade, 1);
         this.flames.setMatrixAt(count++, this.matrix.compose(this.at, billboard, this.size));
       }
-      const px = player.position.x - scorch.x;
-      const pz = player.position.z - scorch.z;
-      const along = px * scorch.dirX + pz * scorch.dirZ;
-      const off = Math.abs(pz * scorch.dirX - px * scorch.dirZ);
-      if (this.burnRest > 0 || along < 0 || along > scorch.length || off > scorch.width / 2) continue;
-      this.burnRest = BURN.tick;
-      combat.hitPlayer({ damage: scorch.damage, knockback: 0, directionX: scorch.dirX, directionZ: scorch.dirZ, isLingering: true });
+      if (this.burnRest > 0) continue;
+      for (const player of party.members) {
+        const px = player.position.x - scorch.x;
+        const pz = player.position.z - scorch.z;
+        const along = px * scorch.dirX + pz * scorch.dirZ;
+        const off = Math.abs(pz * scorch.dirX - px * scorch.dirZ);
+        if (along < 0 || along > scorch.length || off > scorch.width / 2) continue;
+        this.burnRest = BURN.tick;
+        combat.hitPlayer({ damage: scorch.damage, knockback: 0, directionX: scorch.dirX, directionZ: scorch.dirZ, isLingering: true }, player);
+      }
     }
     this.flames.count = count;
     this.flames.instanceMatrix.needsUpdate = true;
@@ -520,7 +528,8 @@ export class SoulRiteSystem implements GameSystem {
 
   /** Nhịp nhả hồn của một lá: báo làn trong `fuse` giây, rồi bắn đúng hướng đã báo. */
   private volley(dt: number, flag: SoulFlag, owner: Enemy, special: FlagSpecial): void {
-    const { player, bullets, vfx } = this.context;
+    const { party, bullets, vfx } = this.context;
+    const player = party.nearest(flag.position.x, flag.position.z);
     if (!flag.isWarning && flag.wait <= special.fuse) {
       // Đang có đòn lớn, hoặc người chơi đang choáng không né được, thì chờ.
       if (this.context.isBlocked() || player.isStunned) return;

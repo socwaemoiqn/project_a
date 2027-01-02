@@ -2,6 +2,7 @@
  * @file Tuyệt kỹ tối thượng của quái: sau tiếng gầm thì tung liên tục các đòn ngẫu nhiên, cho chồng lên nhau, rồi kiệt sức.
  * Số liệu ở `frenzy` trong `phases` của enemies.json. Mỗi đòn chạy trong một `AttackSlot`, do một cái bóng (`Enemy.echo`) tung ra.
  */
+import { gameRandom } from '../core/gameRandom';
 import type { EnemyFrenzy, EnemySpecial } from '../../data/enemies';
 import type { ObjectPool } from '../core/ObjectPool';
 import { Enemy } from '../entities/Enemy';
@@ -104,7 +105,7 @@ export class FrenzySystem implements GameSystem {
     const fresh = usable.filter((special) => special !== this.previous);
     const choices = fresh.length > 0 ? fresh : usable;
     if (choices.length === 0) return;
-    const special = choices[Math.floor(Math.random() * choices.length)];
+    const special = choices[Math.floor(gameRandom() * choices.length)];
     this.previous = special;
     const slot = this.slots[index];
     if (special.kind === 'pounce') {

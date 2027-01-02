@@ -8,7 +8,8 @@ import * as THREE from 'three';
 import type { AfflictionKind, ElementWord } from '../../data/afflictions';
 import { ARENAS, type ArenaDefinition } from '../../data/arenas';
 import type { CameraSettings } from '../../data/cameraConfig';
-import { DASH, TIME_SCALE, TRAINING_DUMMY } from '../../data/characterConfig';
+import { DASH, TIME_SCALE, TRAINING_DUMMY, type PresetId } from '../../data/characterConfig';
+import { RAIN_SPELL } from '../../data/rainSpell';
 import { DRAGON_PALM, DRAGON_TURNS } from '../../data/dragonPalm';
 import { WANTED } from '../../data/wanted';
 import { EXTREME } from '../../data/extreme';
@@ -30,6 +31,13 @@ import { disposeObject } from '../core/disposeObject';
 import type { EngineEvents, EventBus } from '../core/EventBus';
 import { GamepadInput } from '../core/GamepadInput';
 import { InputManager } from '../core/InputManager';
+import { SwitchIntent } from '../core/TickIntent';
+import { Party } from '../core/Party';
+import { CoopCards, REROLL_PICK, SKIP_PICK } from './CoopCards';
+import { createCoopPartner, type CoopPartner } from './CoopPartner';
+import { CoopRevive } from './CoopRevive';
+import { GoalArrow } from './GoalArrow';
+import { SKIP_HEAL } from '../../data/upgrades';
 import { LoadTracker } from '../core/LoadTracker';
 import { ObjectPool } from '../core/ObjectPool';
 import { fillRecord } from '../core/records';
@@ -67,6 +75,7 @@ import { ChestSystem } from '../systems/ChestSystem';
 import { BodySystem } from '../systems/BodySystem';
 import { NO_BODY_PERKS, openBodyDeal, resetBodyDeal } from '../systems/BodyTree';
 import { CloneArts } from '../systems/CloneArts';
+import { CoopFlow } from './CoopFlow';
 import { CombatSystem, type CombatTarget } from '../systems/CombatSystem';
 import { DifficultySystem } from '../systems/DifficultySystem';
 import { EncounterSystem } from '../systems/EncounterSystem';
@@ -74,7 +83,7 @@ import { DragonSystem } from '../systems/DragonSystem';
 import { DuelSystem } from '../systems/DuelSystem';
 import { MindSeaSystem } from '../systems/MindSeaSystem';
 import { MimicArts } from '../systems/MimicArts';
-import { EnemyAttackSystem } from '../systems/EnemyAttackSystem';
+import { EnemyAttackSystem, type EnemyAttackContext } from '../systems/EnemyAttackSystem';
 import { EnemyAuraSystem } from '../systems/EnemyAuraSystem';
 import { ExtremeSystem } from '../systems/ExtremeSystem';
 import { ElixirSystem } from '../systems/ElixirSystem';
@@ -88,7 +97,6 @@ import { SoulBannerArt } from '../systems/SoulBannerArt';
 import { BossSwordArt } from '../systems/BossSwordArt';
 import { SoulRiteSystem } from '../systems/SoulRiteSystem';
 import { SwordTrenches } from '../systems/SwordTrenches';
-import type { SpecialContext } from '../systems/enemySpecials';
 import { MoveEffects } from '../entities/MoveEffects';
 import { EnvironmentSystem } from '../systems/EnvironmentSystem';
 import { HazardSystem } from '../systems/HazardSystem';
@@ -158,6 +166,19 @@ export class SandboxEngine {
   private static activeLoops = 0;
 
   readonly input: InputManager;
+  private readonly intent: SwitchIntent;
+  /** Những người chơi mà phía quái nhắm tới. */
+  private readonly party: Party;
+  /** Các hệ thống chạy trong trận chung. */
+  private readonly coopSystems: readonly GameSystem[];
+  private readonly partnerStats = new StatSheet();
+  private readonly partnerUpgrades: UpgradeSystem;
+  private readonly coopCards: CoopCards;
+  private readonly coopRevive: CoopRevive;
+  private readonly partnerArrow = new GoalArrow();
+  /** Bạn chơi, tạo ở trận chung đầu tiên rồi dùng lại. */
+  private partner: CoopPartner | null = null;
+  private coopFrame!: FrameContext;
   private readonly gamepad: GamepadInput;
   readonly assets = new AssetRegistry();
   readonly player: CharacterController;
@@ -237,6 +258,7 @@ export class SandboxEngine {
   private readonly extreme: ExtremeSystem;
   private readonly elixirs: ElixirSystem;
   private readonly loading: LoadingFlow;
+  private readonly coop: CoopFlow;
   private readonly intro: BossIntro;
   private readonly village = new VillageScene();
   private readonly rite: TribulationRite;
@@ -308,11 +330,13 @@ export class SandboxEngine {
     this.audio.setLevels(this.settings);
     this.audio.playMusic('menu');
     this.input = new InputManager(canvas);
+    this.intent = new SwitchIntent(this.input);
     this.gamepad = new GamepadInput(this.input, bus, () => this.run.isFrozen || !this.input.isAccepting);
     registerProceduralParts(this.assets);
     registerEnemyArt(this.assets);
     this.upgrades = new UpgradeSystem(this.difficulty, this.statSheet);
-    this.player = new CharacterController(this.assets, preset, this.input, this.arena, {
+    this.partnerUpgrades = new UpgradeSystem(this.difficulty, this.partnerStats);
+    this.player = new CharacterController(this.assets, preset, this.intent, this.arena, {
       onAttack: (step, aimX, aimZ) => this.actions.attack(step, aimX, aimZ),
       onCast: (kind) => {
         // Bát Hoang Lục Hợp chỉ hiện tên khi bắt đầu dịch chuyển.
@@ -391,6 +415,11 @@ export class SandboxEngine {
         return ratio;
       },
     }, this.stats, (id) => this.upgrades.isUnlocked(id));
+    const party = this.party = new Party(this.player, () => this.coop.party);
+    // Đòn và đồ rơi tính theo chỉ số của người đang được xử lý.
+    const mine = this.statSheet.values;
+    const partners = this.partnerStats.values;
+    const focusStats = { get stats() { return party.focus === party.home ? mine : partners; } };
     this.dummy = new TrainingDummy(
       {
         assets: this.assets,
@@ -412,10 +441,11 @@ export class SandboxEngine {
     const { camera, fog } = this.view;
     const shake = (amount: number): void => this.view.shake(amount);
     const freeze = (seconds: number): void => {
-      this.hitStop = seconds;
+      // Khựng hình làm lệch nhịp giữa hai máy.
+      if (!this.run.isCoop) this.hitStop = seconds;
     };
-    this.spawner = new SpawnSystem({ player, enemies, grid, arena, camera, fog, difficulty, events, horde });
-    this.boss = new BossSystem({ player, enemies, arena, difficulty, events });
+    this.spawner = new SpawnSystem({ party, player, enemies, grid, arena, camera, fog, difficulty, events, horde });
+    this.boss = new BossSystem({ get player() { return party.focus; }, enemies, arena, difficulty, events });
     this.barrier = new BossBarrierSystem({ player, arena, events });
     // Mưa của đối thủ được dựng sau, khi đã có trời, nên đưa vào qua một lớp gọi hộ.
     const foeRain = () => this.foeRain;
@@ -427,15 +457,16 @@ export class SandboxEngine {
     this.champions = new ChampionSystem({ enemies, difficulty, spawner: this.spawner, events });
     this.wanted = new WantedSystem({ bus, events, enemies, difficulty, spawner: this.spawner, isEnabled: () => this.run.hasWanted });
     this.chests = new ChestSystem({ player, arena, vfx, events });
-    this.pickups = new PickupSystem({ player, arena, stats, events });
+    this.pickups = new PickupSystem({ party, player, arena, get stats() { return focusStats.stats; }, events });
     this.environment = new EnvironmentSystem({
       player, enemies, arena, vfx,
       playSound: (name) => audio.play(name),
       dropOrb: (x, z, xp) => this.pickups.drop(x, z, xp),
       hazards: () => this.hazards,
+      isInert: () => this.run.isCoop,
     });
     this.items = new ItemSystem({ player, arena, pickups: this.pickups, vfx, numbers, events, dropScale: () => this.run.dropScale });
-    this.combat = new CombatSystem({ level: () => upgrades.level, stage: () => this.difficulty.rules, stats, player, enemies, grid, vfx, numbers, events, horde, environment: this.environment, onImmune: (_, element) => bus.emit('boss:immune', { element }), onElementWord: (enemy, word) => this.showElementWord(enemy, word) });
+    this.combat = new CombatSystem({ party, level: () => upgrades.level, stage: () => this.difficulty.rules, get stats() { return focusStats.stats; }, get player() { return party.focus; }, enemies, grid, vfx, numbers, events, horde, environment: this.environment, onImmune: (_, element) => bus.emit('boss:immune', { element }), onElementWord: (enemy, word) => this.showElementWord(enemy, word) });
     this.setBonus = new SetBonusSystem({ events, combat: this.combat, enemies, player, vfx });
     this.hazards = new HazardSystem({ player, combat: this.combat, vfx, numbers, shake, playSound: (name) => audio.play(name) });
     this.skills = new SkillSystem({
@@ -522,11 +553,11 @@ export class SandboxEngine {
       },
     });
     this.applyAtmosphere(ARENAS[STAGES[stage].arena]);
-    this.bullets = new EnemyBulletSystem({ player, arena, vfx, stats, combat: this.combat });
+    this.bullets = new EnemyBulletSystem({ get player() { return party.focus; }, party, arena, vfx, get stats() { return focusStats.stats; }, combat: this.combat });
     this.bossSwords = new BossSwordArt(this.assets, enemies, vfx, this.sky);
-    const trenches = this.trenches = new SwordTrenches(player, this.combat);
+    const trenches = this.trenches = new SwordTrenches(party, this.combat);
     const strikes = new SkyStrikes({
-      player, arena, vfx,
+      party, arena, vfx,
       combat: this.combat,
       onStrike: () => {
         audio.play('thunder');
@@ -534,7 +565,7 @@ export class SandboxEngine {
       },
     });
     this.mimicArts = new MimicArts({ arena, vfx, combat: this.combat, playSound: (name) => audio.play(name), shake });
-    this.venomPools = new VenomPools({ player, combat: this.combat });
+    this.venomPools = new VenomPools({ party, combat: this.combat });
     this.boneWhip = new BoneWhipArt();
     this.soulChains = new SoulChainArt();
     this.devourArt = new DevourArt();
@@ -542,14 +573,17 @@ export class SandboxEngine {
     this.shroud = new BossShroud({ enemies, chains: this.soulChains, vfx, sky: this.sky });
     this.soulRite = new SoulRiteSystem({
       chains: this.soulChains,
-      player, arena, vfx,
+      get player() { return party.focus; },
+      party, arena, vfx,
       combat: this.combat,
       bullets: this.bullets,
       spawner: this.spawner,
       isBlocked: () => this.enemyAttacks.isExclusiveActive,
     });
-    const special: SpecialContext = {
-      player, arena, vfx, enemies,
+    const special: EnemyAttackContext = {
+      get player() { return party.focus; },
+      party, arena, vfx, enemies,
+      isFloorBusy: () => strikes.isActive || this.anomalies.isStriking || frenzy.isActive,
       combat: this.combat,
       bullets: this.bullets,
       swords: this.bossSwords,
@@ -590,8 +624,8 @@ export class SandboxEngine {
         if (special.shake) shake(special.shake);
       },
     };
-    const frenzy = new FrenzySystem({ ...special, enemies });
-    this.enemyAttacks = new EnemyAttackSystem({ ...special, enemies, isFloorBusy: () => strikes.isActive || this.anomalies.isStriking || frenzy.isActive });
+    const frenzy = new FrenzySystem(special);
+    this.enemyAttacks = new EnemyAttackSystem(special);
     this.tribulation = new TribulationSystem({
       player, difficulty, strikes,
       rank: () => upgrades.pacts.length,
@@ -601,7 +635,7 @@ export class SandboxEngine {
     this.anomalies = new AnomalySystem({
       player, difficulty, stats: this.statSheet, combat: this.combat,
       strikes: new SkyStrikes({
-        player, arena, vfx, combat: this.combat,
+        party, arena, vfx, combat: this.combat,
         onStrike: (x, z, radius) => {
           audio.play('thunder');
           shake(0.2);
@@ -641,7 +675,8 @@ export class SandboxEngine {
       spells: this.spells,
     });
     this.serpent = new SerpentBossSystem({
-      player, arena, vfx, shake, difficulty, events,
+      get player() { return party.focus; },
+      party, arena, vfx, shake, difficulty, events,
       sky: this.sky,
       onRoar: () => audio.play('serpentRoar'),
       onThunder: () => audio.play('farThunder'),
@@ -688,12 +723,19 @@ export class SandboxEngine {
       this.skills, this.fiveElements, this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.foeRain, this.spells, this.cloneArts, this.bodySystem, this.environment, this.hazards, this.pickups, this.items, this.chests, this.encounters, this.pearl, this.elixirs,
     ];
     this.systems.push(new MindSeaSystem(arena, this.sky, events));
+    const solo = new Set<GameSystem>([
+      this.boons, this.duel, this.wanted, this.extreme, this.tribulation, this.anomalies, this.setBonus, this.actions, this.boonAttacks,
+      this.skills, this.fiveElements, this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.foeRain,
+      this.spells, this.cloneArts, this.bodySystem, this.environment, this.hazards, this.items, this.chests, this.encounters,
+      this.pearl, this.elixirs,
+    ]);
+    this.coopSystems = this.systems.filter((system) => !solo.has(system));
     this.mist = new AnomalyMist(player.position);
     // Đạn và phi kiếm của địch là hình đặc, phải thấy rõ trong sương.
     AnomalyMist.lift(this.bullets.mesh, this.boneWhip.group, this.soulRite.group, this.shroud.group, this.soulChains.mesh, this.devourArt.group, this.soulBanner.group, this.elderArt.group, this.bossSwords.group, this.moveEffects.group);
     this.intro = new BossIntro(bus, () => this.input.clearPresses());
     this.run = new RunFlow({
-      bus, events, audio, player, upgrades, difficulty,
+      bus, events, audio, player, upgrades, partnerUpgrades: this.partnerUpgrades, difficulty,
       boons: this.boons,
       input: this.input,
       saves: this.saves,
@@ -732,6 +774,8 @@ export class SandboxEngine {
         this.hitStop = 0;
         this.intro.reset();
         this.numbers.clear();
+        this.coopRevive.reset();
+        this.partnerArrow.mesh.visible = false;
         for (const system of this.systems) system.reset();
       },
       hasDebugAdvantage: () => player.isImmortal || this.timeScale !== TIME_SCALE.default || !this.spawner.isEnabled
@@ -794,6 +838,36 @@ export class SandboxEngine {
       canApply: () => this.run.phase === 'MENU' && !this.loading.isWaiting && !this.story.isFilmPlaying,
       onApplied: () => this.run.reopenSlot(),
     });
+    const createPartner = (preset: PresetId): CoopPartner => this.partner ??= createCoopPartner({
+      bus, events, audio, camera, enemies,
+      assets: this.assets, world: this.arena, arena: this.arena, vfx: this.vfx, numbers: this.numbers, combat: this.combat, horde: this.horde,
+      sky: this.sky, environment: this.environment, conduct: (x, z, radius) => this.hazards.conduct(x, z, radius),
+      modifiers: this.partnerStats.values, stats: this.partnerStats, upgrades: this.partnerUpgrades,
+    }, preset);
+    this.coopRevive = new CoopRevive(this.vfx);
+    this.scene.add(this.partnerArrow.mesh);
+    this.coopCards = new CoopCards({
+      bus, upgrades: this.upgrades, partnerUpgrades: this.partnerUpgrades, partnerStats: this.partnerStats, skills: this.skills, skipHeal: SKIP_HEAL,
+      arts: [this.skinSkills, this.sword, this.dragon, this.bagua, this.freezeSpell, this.rain, this.spells],
+      partner: () => this.partner!,
+      changed: () => this.run.emitProgress(),
+    });
+    this.coop = new CoopFlow({
+      intent: this.intent,
+      partner: createPartner,
+      step: (dt, party) => this.stepCoop(dt, party),
+      hash: (party, randomState) => this.hashCoop(party, randomState),
+      bus,
+      input: this.input,
+      player: this.player,
+      scene: this.scene,
+      bag: () => this.run.coopBag(),
+      isFinished: () => this.run.outcome !== null,
+      cards: this.coopCards,
+      accessToken: () => this.cloud.accessToken(),
+      travel: (stage) => this.loading.requestStart(stage),
+      dress: () => this.graphics.keepColors(this.scene, this.arena.group, this.environment.group),
+    });
     this.loading = new LoadingFlow({
       bus, arena,
       shared: new LoadTracker([...characterSheetTasks(this.assets), ...enemySpriteTasks(this.assets), this.village.load]),
@@ -805,12 +879,18 @@ export class SandboxEngine {
           this.story.enter(id);
           this.dressVillage(); // Sân có thể đã tải sẵn từ trước khi đổi ô lưu.
         } else if (id === 'tam_ma') this.run.startDuel();
-        else this.run.start(id);
-        // Người chơi đã sang cửa sổ khác trong lúc chờ tải.
-        if (!document.hasFocus()) this.run.setPaused(true);
+        else if (this.coop.isPending(id)) {
+          this.run.startCoop(id);
+          this.coop.begin();
+        } else this.run.start(id);
+        // Người chơi đã sang cửa sổ khác trong lúc chờ tải. Trận chung không dừng, để bạn chơi không phải nhìn mình đứng im.
+        if (!document.hasFocus() && !this.run.isCoop) this.run.setPaused(true);
       },
     });
     this.frameContext = this.createFrameContext();
+    const { frameContext, run } = this;
+    // Người chơi của máy này gục thì trận vẫn chạy cho cả hai.
+    this.coopFrame = { camera: frameContext.camera, billboard: frameContext.billboard, get isRunning() { return run.isRunning; }, canFight: true };
     // Người nghe được gọi theo thứ tự đăng ký: phản hồi trước, rồi mới tới phần kết thúc ván.
     connectRunFeedback(events, { audio, vfx, shake, now: () => this.elapsed });
     this.connectRunEvents();
@@ -831,12 +911,14 @@ export class SandboxEngine {
       bus.on('cmd:start', ({ stage: id, tier }) => {
         // Màn còn khoá thì bỏ qua.
         if (!this.run.isOpen(id)) return;
+        this.coop.leave();
         this.testRoom?.leave();
         this.run.setTier(tier ?? 'normal');
         this.story.startStage(id);
       }),
       bus.on('cmd:village', ({ hub }) => {
         if (hub === 'market' && !this.run.canVisitMarket) return;
+        this.coop.leave();
         this.testRoom?.leave();
         this.setDummy({ isActive: false });
         this.loading.requestStart(hub ?? 'village');
@@ -893,7 +975,7 @@ export class SandboxEngine {
         if (!this.run.isFrozen) this.intro.skip();
       }),
       bus.on('cmd:restart', () => {
-        if (this.run.phase !== 'VILLAGE') this.run.restart();
+        if (this.run.phase !== 'VILLAGE' && !this.run.isCoop) this.run.restart();
       }),
       bus.on('cmd:menu', () => this.openMenu()),
       bus.on('cmd:boss', () => {
@@ -939,11 +1021,11 @@ export class SandboxEngine {
         this.run.markAssisted();
         this.spawner.burst(Math.min(HORDE.maxAlive, Math.max(0, count)));
       }),
-      bus.on('cmd:upgrade', ({ index }) => this.run.chooseUpgrade(index)),
+      bus.on('cmd:upgrade', ({ index }) => (this.run.isCoop ? this.coop.pick(index) : this.run.chooseUpgrade(index))),
       bus.on('cmd:cards', () => this.run.requestCards()),
       bus.on('cmd:extreme', () => this.castExtreme()),
-      bus.on('cmd:reroll', () => this.run.rerollUpgrades()),
-      bus.on('cmd:skip', () => this.run.skipUpgrade()),
+      bus.on('cmd:reroll', () => (this.run.isCoop ? this.coop.pick(REROLL_PICK) : this.run.rerollUpgrades())),
+      bus.on('cmd:skip', () => (this.run.isCoop ? this.coop.pick(SKIP_PICK) : this.run.skipUpgrade())),
       bus.on('cmd:chest-cue', (cue) => {
         if (this.run.isOpeningChest) this.audio.playChest(cue);
       }),
@@ -1036,6 +1118,9 @@ export class SandboxEngine {
       SandboxEngine.activeLoops--;
     }
     this.subscriptions.forEach((unsubscribe) => unsubscribe());
+    this.coop.dispose();
+    this.partner?.dispose();
+    for (const object of this.partner?.objects ?? []) disposeObject(object);
     this.cloud.dispose();
     this.realmPlate.dispose();
     this.bodyPlate.dispose();
@@ -1091,6 +1176,7 @@ export class SandboxEngine {
     if (!isFrozen) {
       if (this.run.phase === 'VILLAGE') this.simulateVillage(dt);
       else if (this.intro.isPlaying) this.playIntro(cameraDt);
+      else if (this.run.isCoop) this.simulateCoop(cameraDt);
       else this.simulate(dt);
       this.run.advanceEnding(cameraDt);
     }
@@ -1181,6 +1267,7 @@ export class SandboxEngine {
   }
 
   private openMenu(): void {
+    this.coop.leave();
     this.testRoom?.leave();
     this.setDummy({ isActive: false });
     this.run.openMenu();
@@ -1237,7 +1324,8 @@ export class SandboxEngine {
     events.on('boss:appeared', (boss) => {
       this.venomPools.reset();
       this.emitBoss(boss);
-      if (!this.run.outcome) this.intro.start(boss); // Vừa gục đúng lúc boss ra thì đi thẳng tới bảng tổng kết.
+      // Vừa gục đúng lúc boss ra thì đi thẳng tới bảng tổng kết. Trận chung không dừng xem boss: cảnh này chạy theo giờ thật, hai máy sẽ lệch.
+      if (!this.run.outcome && !this.run.isCoop) this.intro.start(boss);
     });
     events.on('enemy:phase', (enemy) => {
       // Tiếng gầm thổi tan đạn đang bay, để người chơi không bị đẩy vào đạn.
@@ -1285,6 +1373,69 @@ export class SandboxEngine {
     this.numbers.update(dt, camera.quaternion);
   }
 
+  /** Một frame của trận chung: trận chạy theo nhịp trong `stepCoop`, ở đây chỉ còn phần nhìn của máy này. */
+  private simulateCoop(dt: number): void {
+    const { camera } = this.view;
+    this.input.updateAim(camera);
+    this.coop.advance(dt);
+    this.environment.update(dt);
+    this.enemyRenderer.update(dt, this.enemies.active, this.frameContext.billboard);
+    this.arena.update(dt, this.player.position);
+    const ally = this.coop.ally;
+    // Mình gục thì màn hình đi theo bạn chơi.
+    this.followPlayer(dt, this.player.isDead && ally ? ally : this.player);
+    this.partnerArrow.update(dt, this.player.position, !this.player.isDead && ally ? ally.position : null);
+    this.numbers.update(dt, camera.quaternion);
+  }
+
+  /** Một nhịp của trận chung, giống hệt nhau ở hai máy. Quái và boss đã đủ đòn; người chơi mới có chém, đỡ và lướt. */
+  private stepCoop(dt: number, party: readonly CharacterController[]): void {
+    const { camera } = this.view;
+    // Chỗ nào quên chọn mục tiêu thì cả hai máy cùng lấy người đầu danh sách.
+    const cards = this.coopCards;
+    // Đang chọn thẻ thì cả trận đứng, chỉ nhận lựa chọn của hai người.
+    if (cards.isChoosing) {
+      cards.choose(this.coop.picks);
+      return;
+    }
+    for (const member of party) {
+      this.party.focus = member;
+      member.update(dt, camera);
+    }
+    this.party.focus = party[0];
+    for (const system of this.coopSystems) system.update(dt, this.coopFrame);
+    this.actions.update();
+    this.partner?.actions.update();
+    cards.updateSkills(dt, this.coopFrame, (member) => { this.party.focus = member; });
+    // Một người tạnh mưa không được xoá luôn cơn mưa của người kia.
+    if (this.rain.isRaining || this.partner?.rain.isRaining) this.horde.set(RAIN_SPELL.enemyPace, RAIN_SPELL.damageTaken);
+    this.coopRevive.update(dt, party);
+    cards.open();
+    this.party.focus = this.player;
+    for (const member of party) {
+      if (!member.isDead || !member.rig.root.visible) continue;
+      member.rig.root.visible = false;
+      if (member === this.player) this.actions.death();
+      else this.partner?.actions.death();
+    }
+    if (party.every((member) => member.isDead)) this.run.finish('GAME_OVER');
+  }
+
+  /** Mã băm của những gì phải giống nhau ở hai máy. */
+  private hashCoop(party: readonly CharacterController[], randomState: number): number {
+    const words = new Float64Array(1);
+    const bytes = new Uint8Array(words.buffer);
+    let hash = 2166136261;
+    const mix = (value: number): void => {
+      words[0] = value;
+      for (const byte of bytes) hash = Math.imul(hash ^ byte, 16777619);
+    };
+    mix(randomState);
+    for (const { position, currentHp } of party) [position.x, position.z, currentHp].forEach(mix);
+    for (const { position, currentHp } of this.enemies.active) [position.x, position.z, currentHp].forEach(mix);
+    return hash >>> 0;
+  }
+
   /** Một bước ở thôn: chỉ người chơi, người trong thôn và hiệu ứng. Đang chiếu phim hoặc chờ tải sân kế tiếp thì đứng yên. */
   private simulateVillage(dt: number): void {
     if (this.loading.isWaiting || this.story.isFilmPlaying) return;
@@ -1297,19 +1448,19 @@ export class SandboxEngine {
   }
 
   /** Hiệu ứng gắn với người chơi: vệt vũ khí, trận hộ thân, quầng sáng vận chiêu. */
-  private followPlayer(dt: number): void {
+  private followPlayer(dt: number, who: CharacterController = this.player): void {
     const { camera } = this.view;
-    const { guardColor } = this.player.preset;
-    this.player.rig.root.updateMatrixWorld(true);
+    const { guardColor } = who.preset;
+    who.rig.root.updateMatrixWorld(true);
     this.vfx.follow(
       dt,
-      this.player.position,
-      this.player.rig.getWeaponTip(this.weaponTip),
+      who.position,
+      who.rig.getWeaponTip(this.weaponTip),
       camera,
-      this.player.animator.state === 'BLOCK',
+      who.animator.state === 'BLOCK',
       guardColor,
-      this.player.animator.channel,
-      this.player.castColor,
+      who.animator.channel,
+      who.castColor,
     );
     this.vfx.update(dt, camera);
   }
@@ -1435,7 +1586,8 @@ export class SandboxEngine {
 
   private updateCamera(dt: number): void {
     const { focus } = this.intro;
-    const target = focus ?? (this.bagua.isHoldingCamera ? this.bagua.center : this.player.position);
+    const ally = this.player.isDead ? this.coop.ally : null;
+    const target = focus ?? (this.bagua.isHoldingCamera ? this.bagua.center : (ally ?? this.player).position);
     this.view.isCloseUp = focus !== null || this.rite.isActive;
     this.view.update(dt, target, this.run.phase === 'MENU', this.elapsed);
   }
@@ -1487,6 +1639,8 @@ export class SandboxEngine {
   }
 
   private onPlayerDeath(): void {
+    // Chơi chung: một người gục thì trận vẫn chạy, `stepCoop` xét lúc cả hai cùng gục.
+    if (this.run.isCoop) return;
     if (!this.run.isRunning || this.run.offerPearl()) return;
     this.die();
   }

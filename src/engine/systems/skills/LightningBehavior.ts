@@ -2,6 +2,7 @@
  * @file Kiểu kỹ năng đánh thẳng xuống mục tiêu ngẫu nhiên; dạng tối thượng truyền sang con gần đó.
  * `SkillSystem` tạo, sát thương đi qua `CombatSystem`. Số liệu ở skills.json.
  */
+import { gameRandom } from '../../core/gameRandom';
 import type * as THREE from 'three';
 import type { LightningLevel, LightningSkill } from '../../../data/skills';
 import type { CombatTarget } from '../CombatSystem';
@@ -25,7 +26,7 @@ export class LightningBehavior extends SkillBehavior<LightningLevel, LightningSk
     this.shocked.length = 0;
     for (let i = 0; i < Math.min(count, found); i++) {
       // Bốc ngẫu nhiên không lặp: đổi chỗ với phần tử thứ i.
-      const pick = i + Math.floor(Math.random() * (found - i));
+      const pick = i + Math.floor(gameRandom() * (found - i));
       const target = this.near[pick];
       this.near[pick] = this.near[i];
       this.near[i] = target;
