@@ -33,6 +33,8 @@ interface Pool {
   duration: number;
   /** Có thì đây là hố làm chậm chừng này giây, không gây độc. */
   slows: number;
+  /** Vũng của boss hoặc tinh anh. */
+  isFromMajor: boolean;
 }
 
 /** Màu hố hồn làm chậm. */
@@ -43,7 +45,7 @@ export class VenomPools implements GameSystem {
   private wait = 0;
   private readonly discs = new GroundDiscs('venom-pools', VENOM_POOL.max, POOL, false, 0.012);
   readonly mesh = this.discs.mesh;
-  private readonly pools: readonly Pool[] = Array.from({ length: VENOM_POOL.max }, () => ({ x: 0, z: 0, radius: 0, damage: 0, time: 0, duration: 0, slows: 0 }));
+  private readonly pools: readonly Pool[] = Array.from({ length: VENOM_POOL.max }, () => ({ x: 0, z: 0, radius: 0, damage: 0, time: 0, duration: 0, slows: 0, isFromMajor: false }));
 
   constructor(private readonly context: { player: CharacterController; combat: CombatSystem }) {}
 
@@ -56,6 +58,7 @@ export class VenomPools implements GameSystem {
     pool.radius = radius;
     pool.damage = damage;
     pool.slows = slows;
+    pool.isFromMajor = this.context.combat.isMajorStrike;
     pool.time = 0;
     pool.duration = duration;
   }
@@ -80,7 +83,7 @@ export class VenomPools implements GameSystem {
       const dx = player.position.x - x;
       // Đứng yên trong vũng thì trúng lại theo nhịp `hitGrace`, các vũng chồng nhau dùng chung nhịp.
       if (this.wait === 0 && time < duration && Math.hypot(dx, player.position.z - z) <= radius) {
-        const result = combat.hitPlayer({ damage: pool.damage, knockback: 0, directionX: dx || 0.01, directionZ: player.position.z - z, poisons: !pool.slows, slow: pool.slows || undefined, isUnblockable: true });
+        const result = combat.hitPlayer({ damage: pool.damage, knockback: 0, directionX: dx || 0.01, directionZ: player.position.z - z, poisons: !pool.slows, slow: pool.slows || undefined, isUnblockable: true, isFromMajor: pool.isFromMajor });
         if (result !== 'IGNORED') this.wait = HORDE_COMBAT.hitGrace;
       }
     }

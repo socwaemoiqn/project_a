@@ -247,6 +247,16 @@ const SLOT_MIGRATIONS: readonly Migration[] = [
       : item)) : items);
     return { ...data, gear: { ...gear, items: raise(gear.items), overflow: raise(gear.overflow) } };
   },
+  // Từ 0.250.0 Kháng bất lợi thành Giảm thương boss, tinh anh; Giảm thời gian bất lợi thành Tăng hồi máu. Dòng trên đồ giữ nguyên điểm.
+  (data) => {
+    const { gear } = data;
+    if (!isFields(gear)) return data;
+    const renamed = new Map<unknown, string>([['resist', 'bossReduce'], ['recovery', 'healing']]);
+    const rename = (items: unknown): unknown => (Array.isArray(items) ? items.map((item: unknown) => (isFields(item) && Array.isArray(item.lines)
+      ? { ...item, lines: item.lines.map((line: unknown) => (Array.isArray(line) && renamed.has(line[0]) ? [renamed.get(line[0]), ...(line.slice(1) as unknown[])] : line)) }
+      : item)) : items);
+    return { ...data, gear: { ...gear, items: rename(gear.items), overflow: rename(gear.overflow) } };
+  },
 ];
 const SETTINGS_MIGRATIONS: readonly Migration[] = [
   // Từ 0.125.0 thôn mặc định là đêm. Máy đang lưu "Theo truyện" được chuyển một lần, sau đó vẫn chọn lại được trong Cài đặt.

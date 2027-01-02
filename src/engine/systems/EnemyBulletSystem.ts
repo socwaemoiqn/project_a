@@ -77,6 +77,8 @@ class EnemyBullet extends Projectile {
   holdsMajor = false;
   /** Trúng thì người chơi dính độc. */
   poisons = false;
+  /** Do boss hoặc tinh anh bắn, xem `IncomingHit.isFromMajor`. */
+  isFromMajor = false;
   /** Trúng thì đi chậm, hoặc bị giữ chân, chừng này giây. */
   slow = 0;
   root = 0;
@@ -171,6 +173,7 @@ export class EnemyBulletSystem implements GameSystem {
     bullet.owner = owner;
     bullet.ownerLife = owner?.life ?? 0;
     bullet.isWide = isWide;
+    bullet.isFromMajor = owner ? owner.isMajorFoe : this.context.combat.isMajorStrike;
     bullet.holdsMajor = isWide && owner?.definition.rank !== 'minion';
     bullet.poisons = shape.kind === 'bolt' && shape.poisons === true;
     bullet.slow = (shape.kind === 'bolt' && shape.slows) || 0;

@@ -1,5 +1,5 @@
 /**
- * @file Phần chạy theo thời gian của dị tượng: sét của Mưa Sét (đánh cả người chơi lẫn quái) và hồi chiêu cùng đốm linh khí bay của Linh Triều.
+ * @file Phần chạy theo thời gian của dị tượng: sét của Mưa Sét (đánh cả người chơi lẫn quái) cùng mưa nhẹ, gió giật và chớp trời, và hồi chiêu cùng đốm linh khí bay của Linh Triều.
  * `SandboxEngine` gọi `set` khi `RunFlow` đổi dị tượng. Trăng máu và Sương mù không cần gì ở đây. Số liệu ở `ANOMALIES`, `THUNDERSTORM`,
  * `SPIRIT_TIDE` trong anomalies.ts; sét do một `SkyStrikes` riêng đánh, đom đóm linh khí vẽ bằng `GlowBatch`.
  */
@@ -11,6 +11,7 @@ import { GlowBatch, paintHalo } from '../entities/GlowBatch';
 import type { CombatSystem, CombatTarget } from './CombatSystem';
 import type { DifficultySystem } from './DifficultySystem';
 import type { FrameContext, GameSystem } from './GameSystem';
+import type { RainSystem } from './RainSystem';
 import type { SkyStrikes } from './SkyStrikes';
 import type { StatSheet } from './StatSheet';
 
@@ -24,6 +25,12 @@ export interface AnomalyContext {
   isBlocked(): boolean;
   /** Sét xuống nước thì dẫn điện. */
   conduct(x: number, z: number, radius: number): void;
+  /** Mưa nhẹ của Mưa Sét, một bản riêng chỉ có hình. */
+  rain: RainSystem;
+  /** Gió quét qua một chỗ: cỏ rạp, lá bay. */
+  breeze(x: number, z: number, radius: number): void;
+  /** Chớp trời đang sáng bao nhiêu, 0..1. */
+  flash(level: number): void;
 }
 
 export class AnomalySystem implements GameSystem {
@@ -31,6 +38,12 @@ export class AnomalySystem implements GameSystem {
   private id: AnomalyId | null = null;
   private waited = 0;
   private clock = 0;
+  private spark = 0;
+  /** Giây đã qua kể từ đầu luồng gió đang thổi, và giây tới nhịp đẩy cỏ kế tiếp. */
+  private gust = 0;
+  private gustStep = 0;
+  /** Độ to của tiếng gió 0..1, 0 khi không có Mưa Sét. */
+  wind = 0;
   private readonly found: CombatTarget[] = [];
   private readonly point = new THREE.Vector3();
   /** Sát thương lên quái đã chốt theo máu tối đa của từng con, nên không nhân thêm. */
@@ -60,11 +73,20 @@ export class AnomalySystem implements GameSystem {
   reset(): void {
     this.interrupt();
     this.motes.clear();
+    this.context.rain.reset();
+    this.spark = this.gust = this.gustStep = this.wind = 0;
+    this.context.flash(0);
+  }
+
+  /** Độ to tiếng mưa của Mưa Sét, 0..1. */
+  get rainLevel(): number {
+    return this.context.rain.level * THUNDERSTORM.rain.volume;
   }
 
   /** Một tia vừa đánh xuống (x, z): quái trong vòng cũng chịu. Hạng miễn lôi thì không sao. */
   strikeHorde(x: number, z: number, radius: number): void {
     const { combat, conduct } = this.context;
+    this.spark = 1;
     combat.findTouching(x, z, radius, this.found);
     for (let i = 0; i < this.found.length; i++) {
       const target = this.found[i];
@@ -77,10 +99,31 @@ export class AnomalySystem implements GameSystem {
     conduct(x, z, radius);
   }
 
-  update(dt: number, { billboard, canFight }: FrameContext): void {
+  /** Mưa nhẹ rơi suốt, gió giật từng luồng quét theo chiều hạt mưa nghiêng, và chớp tắt dần. */
+  private weather(dt: number, frame: FrameContext): void {
+    const { rain, player: { position }, breeze, flash } = this.context;
+    const { gust, flash: fade } = THUNDERSTORM;
+    if (!rain.isRaining) rain.cast(Infinity);
+    rain.update(dt, frame);
+    if (this.spark > 0) {
+      this.spark = Math.max(0, this.spark - dt / fade);
+      flash(this.spark);
+    }
+    this.gust = (this.gust + dt) % gust.every;
+    const share = this.gust / gust.seconds;
+    this.wind = gust.calm + (share < 1 ? (1 - gust.calm) * Math.sin(share * Math.PI) : 0);
+    this.gustStep -= dt;
+    if (share >= 1 || this.gustStep > 0) return;
+    this.gustStep = gust.step;
+    breeze(position.x + gust.travel * (0.5 - share), position.z + (Math.random() - 0.5) * gust.width, gust.radius);
+  }
+
+  update(dt: number, frame: FrameContext): void {
+    const { billboard, canFight } = frame;
     this.clock += dt;
     if (this.id === 'tide') this.drawMotes(billboard);
     if (this.id !== 'thunder') return;
+    this.weather(dt, frame);
     this.context.strikes.update(dt, billboard, THUNDERSTORM.color);
     if (!canFight) return;
     this.waited += dt;

@@ -70,6 +70,8 @@ interface StageBase {
   resist?: Readonly<Partial<Record<DamageElement, number>>>;
   /** Hệ mà quái của ải sợ: đòn hệ đó nhân `WEAK_DAMAGE`. */
   weak?: readonly DamageElement[];
+  /** Phần Tăng hồi máu bị ải trừ đi, 0..1; trừ quá thì hồi ít hơn cả mức gốc. Chưa ải nào dùng, để cho các ải sau này. */
+  healCut?: number;
   /** Tỉ lệ quái né một đòn, trừ đi chỉ số Chính xác của người chơi. */
   dodge?: number;
   /** Nhân với Linh Thạch nhặt được trong ải. */

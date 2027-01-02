@@ -2,14 +2,14 @@
  * @file Luật của túi đồ: bốc cấp linh dược khi hạ boss, ghép linh dược lên cấp, và mua Trúc Cơ Đan.
  * Chỉ có hàm thuần. `RunFlow` gọi rồi đưa giao dịch vào `SaveStore.transact`; số liệu ở src/data/herbs.ts.
  */
-import { FOUNDATION_PILL_PRICE, HERB_GRADES, HERBS, type HerbGrade } from '../../data/herbs';
+import { FOUNDATION_PILL_PRICE, HERB_GRADES, HERBS, type HerbGrade, type HerbStage } from '../../data/herbs';
 import type { Deal } from '../core/deal';
 
 /** @param roll số ngẫu nhiên trong [0, 1) */
-export function rollHerb(roll: number): HerbGrade {
+export function rollHerb(stage: HerbStage, roll: number): HerbGrade {
   let left = roll * 100;
   for (const grade of HERB_GRADES) {
-    left -= HERBS.drop[grade];
+    left -= HERBS.drops[stage][grade];
     if (left < 0) return grade;
   }
   return HERB_GRADES[0];

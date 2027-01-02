@@ -481,7 +481,7 @@ export class SoulRiteSystem implements GameSystem {
       const off = Math.hypot(offX, offZ);
       if (off > CHAIN.reach + player.preset.radius * 0.5) continue;
       this.linkRest = CHAIN.rest;
-      combat.hitPlayer({ damage: cage.linkDamage * owner.damageScale, knockback: 6, directionX: offX || 0.01, directionZ: offZ });
+      combat.hitPlayer({ damage: cage.linkDamage * owner.damageScale, knockback: 6, directionX: offX || 0.01, directionZ: offZ, isFromMajor: true });
     }
   }
 
@@ -512,7 +512,7 @@ export class SoulRiteSystem implements GameSystem {
       const off = Math.abs(pz * scorch.dirX - px * scorch.dirZ);
       if (this.burnRest > 0 || along < 0 || along > scorch.length || off > scorch.width / 2) continue;
       this.burnRest = BURN.tick;
-      combat.hitPlayer({ damage: scorch.damage, knockback: 0, directionX: scorch.dirX, directionZ: scorch.dirZ, isLingering: true });
+      combat.hitPlayer({ damage: scorch.damage, knockback: 0, directionX: scorch.dirX, directionZ: scorch.dirZ, isLingering: true, isFromMajor: true });
     }
     this.flames.count = count;
     this.flames.instanceMatrix.needsUpdate = true;

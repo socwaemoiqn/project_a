@@ -393,7 +393,7 @@ export class CombatSystem implements GameSystem {
     if (isScaled && element) {
       // Kháng và điểm yếu của ải. Số hiện ra lấy màu như khi bị khắc hoặc khắc được.
       const { resist, weak } = this.context.stage();
-      const resisted = resist?.[element] ?? 0;
+      const resisted = Math.max(0, (resist?.[element] ?? 0) - this.context.stats.penetration);
       const isWeak = weak?.includes(element) ?? false;
       damage *= (1 - resisted) * (isWeak ? WEAK_DAMAGE : 1);
       if (resisted > 0) counter = 'weak';
@@ -613,13 +613,21 @@ export class CombatSystem implements GameSystem {
       knockback: contactKnockback,
       directionX: player.position.x - attacker.position.x || attacker.facing * 0.01,
       directionZ: player.position.z - attacker.position.z,
+      isFromMajor: attacker.isMajorFoe,
     });
     if (result !== 'IGNORED') attacker.startAttackCooldown();
   }
 
+  /**
+   * Đang chạy đòn riêng của boss hoặc tinh anh (`AttackSlot` đặt). Đòn trúng ngay được đánh dấu ở `hitPlayer`; thứ trúng
+   * muộn (đạn, vũng, khe kiếm, thiên lôi) phải chép cờ này lúc tạo ra.
+   */
+  isMajorStrike = false;
+
   /** Mọi đòn của bầy quái lên người chơi: tính thời gian nghỉ của cả bầy, và dội lại khi bị đỡ. */
   hitPlayer(hit: IncomingHit): HitResult {
     const { player } = this.context;
+    if (this.isMajorStrike) hit.isFromMajor = true;
     const result = player.receiveHit(hit);
     if (result === 'IGNORED') {
       if (player.isDashing && !hit.isLingering && player.claimDodge()) this.context.events.emit('player:dodged', null);

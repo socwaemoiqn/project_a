@@ -1,5 +1,5 @@
 /**
- * @file Số liệu của dị tượng (Phase 6C đợt 3): luật đổi cả trận, khả năng gặp, hệ số quái, hệ số Linh Thạch, sát thương theo hệ (`CombatSystem.elementScale`), XP, hồi chiêu, sét của Mưa Sét, đốm của Linh Triều và màu trời, màn sương.
+ * @file Số liệu của dị tượng (Phase 6C đợt 3): luật đổi cả trận, khả năng gặp, hệ số quái, hệ số Linh Thạch, sát thương theo hệ (`CombatSystem.elementScale`), XP, hồi chiêu, sét, mưa gió của Mưa Sét, đốm của Linh Triều và màu trời, màn sương.
  * `RunFlow` bốc lúc vào trận, `DifficultySystem` nhân tốc độ và sát thương, `SkyMood` làm trời đỏ hoặc xám, `AnomalyMist` vẽ sương, `AnomalySystem` đánh sét và vẽ linh khí. Tên và luật hiện cho người chơi nằm ở `anomalies` trong locale.ts.
  * Dị tượng mới: thêm mã vào `AnomalyId`, một mục trong `ANOMALIES`, chữ trong locale.ts, biểu tượng trong `AnomalyBadge` và hình của nó.
  */
@@ -57,6 +57,18 @@ export const THUNDERSTORM = {
   minionShare: 0.35,
   majorShare: 0.02,
   color: 0x9fe8ff,
+  /**
+   * Mưa nhẹ bay xiên kèm lá, chỉ để nhìn và nghe. `slant` là độ nghiêng theo gió, `volume` là tiếng mưa so với Hoán Vũ.
+   * `lowDensity` là phần hạt còn lại ở đồ hoạ Cân bằng.
+   */
+  rain: { drops: 900, ripples: 110, leaves: 90, opacity: 0.7, slant: 0.42, volume: 0.45, lowDensity: 0.45 },
+  /**
+   * Gió giật: cứ `every` giây một luồng quét ngang chỗ người chơi trong `seconds` giây, rộng `width`, làm cỏ rạp và lá bay.
+   * `calm` là tiếng gió lúc lặng so với lúc giật.
+   */
+  gust: { every: 3.4, seconds: 1.3, width: 9, travel: 16, radius: 2.4, step: 0.09, calm: 0.3 },
+  /** Chớp loé cả trời khi sét đánh, tắt dần trong chừng này giây. */
+  flash: 0.4,
   /** Trời tối đi chừng này, 0..1. */
   sky: { tint: 0x1a2740, light: 0.6, scenery: 0.72 },
 } as const;

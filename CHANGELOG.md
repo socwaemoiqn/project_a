@@ -4,6 +4,15 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.250.0 - 2027-01-03 00:48 - Chỉ số mới, mưa gió cho Mưa Sét
+
+- [Tính năng] Kháng bất lợi đổi thành Giảm thương boss, tinh anh (tối đa 15%). Giảm thời gian bất lợi đổi thành Tăng hồi máu (tác dụng tối đa 40%). Đồ đang có được đổi dòng, giữ nguyên điểm.
+- [Tính năng] Thêm chỉ số Hộ thể và Xuyên kháng (hiện 0%, sẽ phát triển sau), và chỉ số Giảm hồi máu của ải cho các ải sau này.
+- [Tính năng] Dị tượng Mưa Sét có thêm mưa nhẹ, gió giật làm cỏ rạp và lá bay, chớp loé và tiếng mưa gió.
+- [Cân bằng] Thắng Linh Mạch Cổ Đàm cũng được một gốc linh dược đột phá (45/33/15/7).
+- [Cân bằng] Giáng Long Chưởng: hồi chiêu 12s còn 10s, thân rồng 55 sát thương và rộng hơn, cú nổ 85 sát thương, bán kính 4,2.
+- [Save] Ô lưu tự chuyển hai dòng chỉ số cũ trên trang bị sang chỉ số mới.
+
 ## 0.249.0 - 2027-01-03 00:14 - Tạm gỡ chơi 2 người
 
 - [Tính năng] Chơi 2 người tạm được gỡ để thử thêm cho ổn định, sẽ mở lại sau.

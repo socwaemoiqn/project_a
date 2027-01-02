@@ -9,7 +9,7 @@ import { BODY_REWARDS } from '../../data/bodyTree';
 import { FINALE_BOOST } from '../../data/champions';
 import { SUPPRESSION } from '../../data/economy';
 import type { DamageElement } from '../../data/elements';
-import { HERBS } from '../../data/herbs';
+import { isHerbStage } from '../../data/herbs';
 import type { Strings } from '../../data/locale';
 import { MANUALS } from '../../data/manuals';
 import { STAGE_IDS, STAGES, SURVIVAL, type StageId } from '../../data/stages';
@@ -84,6 +84,7 @@ function stageFacts(stage: StageId, tier: StageTier, strings: Strings): [label: 
     data.resist && `${strings.stageTraits.resist} ${Object.entries(data.resist).map(([element, value]) => `${strings.elements[element as DamageElement]} ${percent(value)}`).join(', ')}`,
     data.weak && `${strings.stageTraits.weak} ${names(data.weak)}`,
     data.dodge && `${strings.stageTraits.dodge} ${percent(data.dodge)}`,
+    data.healCut && `${strings.stageTraits.healCut} ${percent(data.healCut)}`,
   ].filter(Boolean).join(' · ');
   const schedule = championsOf(data, tier).map(({ at, id }) => `${clock(at * minutes * 60)} ${strings.champions[id]}`).join(' · ');
   const material = ALCHEMY.stageMaterial[stage];
@@ -93,7 +94,7 @@ function stageFacts(stage: StageId, tier: StageTier, strings: Strings): [label: 
     text.dropGear.replace('{realm}', strings.craft.realms[data.gearRealm ?? 1]),
     material && text.dropMaterial.replace('{name}', strings.alchemy.materials[material]),
     data.region === ALCHEMY.earlyRecipe.region && text.dropEarlyRecipe.replace('{names}', ALCHEMY.earlyRecipe.recipes.map((id) => strings.alchemy.pills[id]).join(', ')),
-    stage === HERBS.stage && text.dropHerb,
+    isHerbStage(stage) && text.dropHerb,
     element && text.dropManual.replace('{element}', strings.elements[element]),
     data.boss && data.gearRealm === YAO_CORE.gearRealm && text.dropYao,
   ].filter(Boolean).join(' · ');

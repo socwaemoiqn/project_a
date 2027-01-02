@@ -7,7 +7,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ALCHEMY, MATERIAL_COLORS, MATERIAL_IDS, PILL_IDS, PILLS, YAO_CORE, type MaterialId, type PillId } from '../data/alchemy';
 import { CRYSTAL_DROP, CRYSTAL_FUSE, CRYSTAL_LEVELS, CRYSTAL_REALMS, CRYSTAL_SHOP, noCrystals } from '../data/enhance';
 import { emptyGearBag, slotOf } from '../data/gear';
-import { HERB_GRADES, HERBS, type HerbGrade } from '../data/herbs';
+import { HERB_GRADES, HERB_STAGES, HERBS, type HerbGrade } from '../data/herbs';
 import type { Strings } from '../data/locale';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
 import type { SaveData } from '../engine/core/SaveStore';
@@ -80,7 +80,7 @@ function itemSources(id: Item, strings: Strings): string[] {
   if (isHerb(id)) {
     const grade = HERB_GRADES.indexOf(id);
     return [
-      text.herbBoss.replace('{percent}', String(HERBS.drop[id])),
+      ...HERB_STAGES.map((stage) => text.herbBoss.replace('{stage}', strings.stages[stage]).replace('{percent}', String(HERBS.drops[stage][id]))),
       ...(grade > 0 ? [text.fuse.replace('{count}', String(HERBS.fuse)).replace('{level}', strings.herbs.names[HERB_GRADES[grade - 1]])] : []),
     ];
   }

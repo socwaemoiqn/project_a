@@ -117,7 +117,7 @@ type EffectKey = StatId | BodyPerkId;
 interface EffectLine { key: EffectKey; text: string }
 
 /** Luật riêng của thân thể không phải chỉ số trang bị, nên mượn icon gần nghĩa nhất. */
-const PERK_ICON: Record<BodyPerkId, StatId> = { dashCost: 'moveSpeed', dashCooldown: 'cooldown', guardDrain: 'finalReduce', parryRefund: 'spirit', knockback: 'resist', decoyCooldown: 'cooldown', decoyDamage: 'damage', decoyRadius: 'magnet' };
+const PERK_ICON: Record<BodyPerkId, StatId> = { dashCost: 'moveSpeed', dashCooldown: 'cooldown', guardDrain: 'finalReduce', parryRefund: 'spirit', knockback: 'bodyShield', decoyCooldown: 'cooldown', decoyDamage: 'damage', decoyRadius: 'magnet' };
 const isPerk = (key: EffectKey): key is BodyPerkId => key in PERK_ICON;
 
 /** Chỉ số kèm icon, cùng màu với bên trang bị. */

@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import { FOUNDATION, FOUNDATION_GRADES, type FoundationGrade } from '../data/foundation';
-import { HERBS } from '../data/herbs';
+import { HERB_STAGES, HERBS } from '../data/herbs';
 import type { Strings } from '../data/locale';
 import { tamMaMaxHits, TRIBULATION_STEP } from '../data/tamMa';
 import type { EngineEvents, EventBus } from '../engine/core/EventBus';
@@ -56,7 +56,7 @@ export function SeclusionDialog({ bus, strings, save, kit, onClose }: SeclusionD
   const conditions = [
     { id: 'cultivation', isMet: isReady, label: text.condCultivation, how: text.howCultivation },
     { id: 'demon', isMet: gradeIndex(save?.tamMa ?? null) >= gradeIndex(shown), label: maxHits === null ? text.condDemonAny : text.condDemon.replace('{hits}', String(maxHits)), how: text.howDemon },
-    { id: 'herb', isMet: herbCount > 0, label: text.condHerb.replace('{herb}', herbName), how: text.howHerb.replace('{count}', String(herbCount)).replace('{percent}', String(HERBS.drop[herb])) },
+    { id: 'herb', isMet: herbCount > 0, label: text.condHerb.replace('{herb}', herbName), how: text.howHerb.replace('{count}', String(herbCount)).replace('{drops}', HERB_STAGES.map((stage) => `${strings.stages[stage]} ${HERBS.drops[stage][herb]}%`).join(', ')) },
     pills > 0
       ? { id: 'pill', isMet: (save?.foundationPills ?? 0) >= pills, label: text.condPill, how: text.howPill.replace('{count}', String(save?.foundationPills ?? 0)) }
       : { id: 'pill', isMet: true, label: text.condPillDone, how: '' },

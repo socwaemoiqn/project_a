@@ -29,7 +29,7 @@ import { WANTED } from '../../data/wanted';
 import { hasWhiteHair } from '../../data/whiteHair';
 import { crystalBuyDeal, crystalFuseDeal, crystalSplitDeal, crystalLootDeal, enhanceDeal, extractDeal, rollCrystals, transferDeal } from '../systems/Enhance';
 import { autoFuseUids, claimDeal, flushDeal, gearFuseDeal, gearModifiers, lootDeal, rollDropCount, rollGear, setTiers, swapDeal, type GearDrop } from '../systems/Gear';
-import { HERBS, type HerbGrade } from '../../data/herbs';
+import { isHerbStage, type HerbGrade } from '../../data/herbs';
 import { DEFAULT_LOADOUT, PRACTICE_SLOT_LEVELS, SKILL_IDS, SPECIAL_SLOT_LEVELS, type SkillId, type SpecialLoadout } from '../../data/skills';
 import { BOSS_FLOW, DEFAULT_STAGE, STAGES, STAR_HP, type StageId } from '../../data/stages';
 import { isTierOpen, nextTier, TIERS, type StageTier } from '../../data/tiers';
@@ -1473,8 +1473,8 @@ export class RunFlow {
       ? saves.recordTamMa(saves.activeSlot, tamMaGrade(this.context.duelHits()))
       : null;
     const earned = Math.round(carried * (isVictory ? STONES.victory : 1));
-    // Linh dược chỉ rơi từ Cửu U Yêu Vương (`HERBS.stage`). Bốc cấp ngay ở đây và ghi cùng lần với Linh Thạch, nên tải lại trang không bốc lại được.
-    const herb = isVictory && stage === HERBS.stage && this.isCounted && (!usedPearl || Math.random() < PEARL.price.drops) ? rollHerb(Math.random()) : null;
+    // Linh dược chỉ rơi ở ải trong `HERBS.drops`. Bốc cấp ngay ở đây và ghi cùng lần với Linh Thạch, nên tải lại trang không bốc lại được.
+    const herb = isVictory && isHerbStage(stage) && this.isCounted && (!usedPearl || Math.random() < PEARL.price.drops) ? rollHerb(stage, Math.random()) : null;
     if (earned > 0 || herb) saves.transact(saves.activeSlot, { gain: { stones: earned, herbs: herb ? { [herb]: 1 } : undefined } });
     const firstClear = isFirstWin && isNormal ? STAGES[stage].firstClear ?? 0 : 0;
     if (firstClear > 0) saves.transact(saves.activeSlot, { gain: { stones: firstClear } });

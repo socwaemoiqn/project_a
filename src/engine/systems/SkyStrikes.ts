@@ -25,6 +25,7 @@ interface Strike {
   z: number;
   damage: number;
   time: number;
+  isFromMajor: boolean;
 }
 
 const WARNING_COLOR = 0xff2a1f;
@@ -52,6 +53,7 @@ export class SkyStrikes {
     strike.x = Math.min(halfSize, Math.max(-halfSize, x));
     strike.z = Math.min(halfSize, Math.max(-halfSize, z));
     strike.damage = damage;
+    strike.isFromMajor = this.context.combat.isMajorStrike;
     strike.time = 0;
     strike.telegraph.showCircle(strike.x, strike.z, shape.radius);
   }
@@ -75,7 +77,7 @@ export class SkyStrikes {
       const dx = player.position.x - x;
       const dz = player.position.z - z;
       if (Math.hypot(dx, dz) > shape.radius + player.preset.radius * 0.5) continue;
-      combat.hitPlayer({ damage: strike.damage, knockback: shape.knockback, directionX: dx || 0.01, directionZ: dz });
+      combat.hitPlayer({ damage: strike.damage, knockback: shape.knockback, directionX: dx || 0.01, directionZ: dz, isFromMajor: strike.isFromMajor });
     }
   }
 
@@ -85,7 +87,7 @@ export class SkyStrikes {
   }
 
   private create(): Strike {
-    const strike: Strike = { telegraph: this.context.vfx.createTelegraph(WARNING_COLOR, true), shape: null, x: 0, z: 0, damage: 0, time: 0 };
+    const strike: Strike = { telegraph: this.context.vfx.createTelegraph(WARNING_COLOR, true), shape: null, x: 0, z: 0, damage: 0, time: 0, isFromMajor: false };
     this.strikes.push(strike);
     return strike;
   }

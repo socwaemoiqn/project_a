@@ -101,7 +101,7 @@ export interface Strings {
     /** `{grade}` là tên phẩm. */
     name: string;
     titles: Record<TamMaGrade, string>; noTitle: string;
-    stats: Record<'damage' | 'maxHp' | 'spirit' | 'critChance' | 'finalAmp' | 'dodge' | 'finalReduce' | 'moveSpeed' | 'cooldown' | 'recovery' | 'rerolls', string>;
+    stats: Record<'damage' | 'maxHp' | 'spirit' | 'critChance' | 'finalAmp' | 'dodge' | 'finalReduce' | 'moveSpeed' | 'cooldown' | 'healing' | 'rerolls', string>;
     compare: string; conditions: string;
     condCultivation: string; condDemon: string; condDemonAny: string; condHerb: string; condPill: string; condPillDone: string;
     howCultivation: string; howDemon: string; howHerb: string; howPill: string;
@@ -240,6 +240,7 @@ export interface Strings {
   statNoSource: string;
   statRaisedByRealm: string;
   statRaisedByPassive: string;
+  statRaisedByGear: string;
   /** Chỉ số chưa có thứ gì tăng được. */
   statNotRaisedYet: string;
   toCultivation: string;
@@ -305,7 +306,7 @@ export interface Strings {
   practiceOnly: string;
   /** Câu dẫn truyện của từng ải, hiện ở màn hình loading. */
   /** Dòng ở bảng Chọn Ải của ải Chương 2: hệ bị kháng, hệ sợ, tỉ lệ né và phần còn lại khi bị áp chế. */
-  stageTraits: { resist: string; weak: string; dodge: string; suppressed: string };
+  stageTraits: { resist: string; weak: string; dodge: string; healCut: string; suppressed: string };
   stageTexts: Record<StageId, string>;
   /** Bản một câu của `stageTexts`, hiện ở bảng chọn ải. */
   stageLines: Record<StageId, string>;
@@ -839,10 +840,10 @@ const vi: Strings = {
     eyebrow: 'Trúc Cơ · {grade}', step: '{phase} tầng {layer}', stepsTitle: 'Tu luyện Trúc Cơ', stepsBonus: 'Đang được cộng', core: 'Kết Đan', locked: 'Chưa đột phá. Chỉ xem trước, chưa tu được.', lockedButton: 'Cần đột phá Trúc Cơ', view: 'Xem cảnh giới Trúc Cơ', stepsNone: 'Chưa tu bậc nào.', stepsNext: 'Bậc kế cộng thêm', stepsDone: 'Đã viên mãn Trúc Cơ',
     baseSpeed: 'Tốc độ chạy cơ bản', realm: 'Trúc Cơ', seclusion: 'Bế quan', riteTab: 'Độ kiếp', breakTab: 'Đột phá', name: 'Trúc Cơ {grade}',
     titles: { pham: '', nhan: 'Nhân Đạo Chân Tu', dia: 'Địa Đạo Chân Nhân', thien: 'Thiên Đạo Chi Tử' }, noTitle: 'Không có danh hiệu',
-    stats: { damage: 'Sát thương', maxHp: 'Máu tối đa', spirit: 'Hồi linh lực', moveSpeed: 'Tốc độ chạy', cooldown: 'Thời gian hồi', recovery: 'Giải bất lợi', rerolls: 'Lượt đổi thẻ', critChance: 'Tỉ lệ chí mạng', finalAmp: 'Sát thương cuối', dodge: 'Né tránh', finalReduce: 'Giảm thương cuối' },
+    stats: { damage: 'Sát thương', maxHp: 'Máu tối đa', spirit: 'Hồi linh lực', moveSpeed: 'Tốc độ chạy', cooldown: 'Thời gian hồi', healing: 'Tăng hồi máu', rerolls: 'Lượt đổi thẻ', critChance: 'Tỉ lệ chí mạng', finalAmp: 'Sát thương cuối', dodge: 'Né tránh', finalReduce: 'Giảm thương cuối' },
     compare: 'So sánh bốn phẩm', conditions: 'Điều kiện',
     condCultivation: 'Ngưng Khí viên mãn', condDemon: 'Thắng Tâm ma, trúng tối đa {hits} đòn', condDemonAny: 'Thắng Tâm ma', condHerb: 'Một {herb}', condPill: 'Một Trúc Cơ Đan', condPillDone: 'Đan: đã dùng ở lần đầu',
-    howCultivation: 'Tu luyện ở bảng Nhân vật (C).', howDemon: 'Độ kiếp ở đài này.', howHerb: 'Đang có {count}. Thắng Hậu sơn rơi {percent}%, hoặc ghép 3 gốc cấp dưới ở Túi đồ (B).', howPill: 'Đang có {count}. Mua ở Thương Các.',
+    howCultivation: 'Tu luyện ở bảng Nhân vật (C).', howDemon: 'Độ kiếp ở đài này.', howHerb: 'Đang có {count}. Tỉ lệ rơi khi thắng: {drops}; hoặc ghép 3 gốc cấp dưới ở Túi đồ (B).', howPill: 'Đang có {count}. Mua ở Thương Các.',
     owned: 'Phẩm đang có', reached: 'Đã đạt phẩm này', higher: 'Đột phá được phẩm cao hơn', notReady: 'Chưa đủ điều kiện', breakNow: 'Đột phá',
     confirmTitle: 'Xác nhận đột phá', confirmCost: 'Sẽ mất', confirmGain: 'Nhận được', confirm: 'Đột phá ngay',
     doneTitle: 'Đột phá thành công', situ: 'Tư Đồ Nam: "Căn cơ đã vững. Chớ vội mừng, đường tu tiên của ngươi giờ mới bắt đầu."', keep: 'Tiếp tục tu luyện', running: 'Linh khí hội tụ...',
@@ -923,8 +924,8 @@ const vi: Strings = {
     nothing: 'Chưa có món nào để xem.', showEmpty: 'Hiện cả bậc chưa có (0)', sources: 'Nguồn thu thập', materialText: 'Linh dược dùng để luyện đan.',
     toFuse: 'Tới Ghép tinh', toAlchemy: 'Tới Luyện đan', toStages: 'Chọn Ải',
     empty: { all: 'Túi đang trống', herbs: 'Túi chưa có linh dược nào', pills: 'Túi chưa có đan nào', crystals: 'Túi chưa có Huyền Tinh nào' },
-    hint: { all: 'Đánh quái trong các ải để nhặt linh dược và Huyền Tinh.', herbs: 'Quái Chương 2 và Cửu U Yêu Vương ở Hậu sơn làm rơi linh dược.', pills: 'Luyện đan ở màn Chế tạo, hoặc mua Trúc Cơ Đan ở Thương Các.', crystals: 'Quái, tinh anh và boss làm rơi Huyền Tinh; tách đồ đã cường hóa cũng ra.' },
-    from: { chapter: 'ải Chương {chapter}', minion: 'Quái thường, hiếm', champion: 'Tinh anh', boss: 'Boss và tinh anh cuối', extract: 'Tách đồ đã cường hóa', fuse: 'Ghép {count} viên {level}', split: 'Tách 1 viên cấp {level}', shop: 'Mua ở Thương Các', herbBoss: 'Hạ Cửu U Yêu Vương ở Hậu sơn ({percent}%)', brew: 'Luyện ở Chế tạo, trang Luyện đan', recipeDrop: 'Đan phương rơi ở Chương 2', recipeShop: 'Đan phương bán ở Thương Các hoặc rơi ở Chương 2', recipeEarly: 'Đan phương bán ở Thương Các, rơi ở Chương 2, rơi hiếm ở Chương 1', yaoBoss: 'Thắng ải có boss ở Chương 2 (chắc chắn)' },
+    hint: { all: 'Đánh quái trong các ải để nhặt linh dược và Huyền Tinh.', herbs: 'Quái Chương 2, Cửu U Yêu Vương ở Hậu sơn và Thanh Mộc Giao Long làm rơi linh dược.', pills: 'Luyện đan ở màn Chế tạo, hoặc mua Trúc Cơ Đan ở Thương Các.', crystals: 'Quái, tinh anh và boss làm rơi Huyền Tinh; tách đồ đã cường hóa cũng ra.' },
+    from: { chapter: 'ải Chương {chapter}', minion: 'Quái thường, hiếm', champion: 'Tinh anh', boss: 'Boss và tinh anh cuối', extract: 'Tách đồ đã cường hóa', fuse: 'Ghép {count} viên {level}', split: 'Tách 1 viên cấp {level}', shop: 'Mua ở Thương Các', herbBoss: 'Thắng {stage} ({percent}%)', brew: 'Luyện ở Chế tạo, trang Luyện đan', recipeDrop: 'Đan phương rơi ở Chương 2', recipeShop: 'Đan phương bán ở Thương Các hoặc rơi ở Chương 2', recipeEarly: 'Đan phương bán ở Thương Các, rơi ở Chương 2, rơi hiếm ở Chương 1', yaoBoss: 'Thắng ải có boss ở Chương 2 (chắc chắn)' },
   },
   craft: {
     title: 'Chế tạo', tabs: { enhance: 'Cường hóa', transfer: 'Chuyển', extract: 'Tách', fuse: 'Ghép tinh', alchemy: 'Luyện đan', relic: 'Pháp bảo' }, soon: 'Sắp mở ở đợt sau.', crystals: 'Huyền Tinh', levelShort: 'Cấp {level}', keepPoints: 'Giữ nguyên {points} điểm, không tốn phí', modeFuse: 'Ghép (3 → 1)', modeSplit: 'Tách (1 → 3)', ctaFuse: 'Ghép thành {count} viên cấp {level}', ctaSplit: 'Tách thành {count} viên cấp {level}',
@@ -1011,7 +1012,7 @@ const vi: Strings = {
   nextRealm: 'Trúc Cơ',
   nextRealmLine: 'Đỉnh của Ngưng Khí, cửa vào cảnh giới sau.',
   nextRealmNeeds: 'Cần có để đột phá',
-  nextRealmList: ['Ngưng Khí Tầng 9 · Hậu kì', 'Độ kiếp, thắng Tâm ma', 'Linh dược rơi từ Cửu U Yêu Vương', 'Trúc Cơ Đan'],
+  nextRealmList: ['Ngưng Khí Tầng 9 · Hậu kì', 'Độ kiếp, thắng Tâm ma', 'Linh dược rơi từ Cửu U Yêu Vương hoặc Thanh Mộc Giao Long', 'Trúc Cơ Đan'],
   heroName: 'Vương Lâm',
   statGroups: { attack: 'Tấn công', defence: 'Phòng thủ', utility: 'Tiện ích' },
   statLines: {
@@ -1028,8 +1029,10 @@ const vi: Strings = {
     finalReduce: 'Chia bớt sát thương nhận vào, sau cùng.', accuracy: 'Trừ thẳng vào tỉ lệ né của quái Chương 2 và tinh anh cuối.',
     moveSpeed: 'Quãng đường chạy được mỗi giây.',
     magnet: 'Đứng xa chừng nào thì Linh Khí tự bay về.',
-    resist: 'Tỉ lệ không dính độc và các hiệu ứng xấu khác của địch. Tối đa 50%.',
-    recovery: 'Càng cao thì hiệu ứng xấu trên người càng mau hết. Ở mức 100% thì chỉ còn nửa thời gian.',
+    bossReduce: 'Bớt sát thương nhận từ boss và tinh anh, tính riêng sau Giảm thương cuối. Tối đa 15%.',
+    healing: 'Tăng máu hồi từ bình máu, đan, linh tuyền và thẻ; không tính máu tự hồi. Tác dụng tối đa 40%, sau khi trừ phần giảm hồi máu của ải.',
+    bodyShield: 'Lớp chân khí chắn trước thân. Sẽ phát triển ở bản sau.',
+    penetration: 'Bỏ qua một phần kháng hệ của quái trong ải, không phá được miễn nhiễm. Nguồn tăng sẽ có ở bản sau.',
   },
   statOriginal: 'Gốc',
   statNow: 'Hiện tại',
@@ -1037,6 +1040,7 @@ const vi: Strings = {
   statNoSource: 'Chưa có gì cộng thêm',
   statRaisedByRealm: 'Tăng bằng tu luyện ở thôn và thẻ tu vi trong trận.',
   statRaisedByPassive: 'Tăng bằng thẻ tu vi trong trận.',
+  statRaisedByGear: 'Tăng bằng trang bị và cảnh giới Trúc Cơ.',
   statNotRaisedYet: 'Chưa có thứ gì tăng chỉ số này.',
   toCultivation: 'Tới Tu luyện',
   selfName: 'Vương Lâm',
@@ -1094,7 +1098,7 @@ const vi: Strings = {
   },
   practiceBag: 'Bộ riêng của ải Luyện tập. Chọn được cả kỹ năng chưa mở.',
   practiceOnly: 'Hiện chỉ dùng được ở ải Luyện tập',
-  stageTraits: { resist: 'Quái kháng', weak: 'Quái sợ', dodge: 'Né tránh', suppressed: 'Bị áp chế: Linh Thạch và đồ rơi còn {value}%' },
+  stageTraits: { resist: 'Quái kháng', weak: 'Quái sợ', dodge: 'Né tránh', healCut: 'Giảm hồi máu', suppressed: 'Bị áp chế: Linh Thạch và đồ rơi còn {value}%' },
   stageTexts: { ha_son: 'Ra khỏi sơn môn là hết luật. Ngoài này, người ta giết nhau vì một viên đá.', no_cu: 'Triệu Khôi đã tìm được chủ mới, và chặn đường giữa đêm để đòi viên châu.', dam_suong: 'Đầm sương dày không thấy bờ, trong đó có thứ đang giữ linh thảo.', dang_le: 'Cháu cưng của Đằng Hoá Nguyên thích sưu tầm hồn người. Hôm nay hắn muốn thêm một viên châu.', truy_sat: 'Gia tướng họ Đằng mang hồn bài lùng theo trong đêm.', quyet_minh: 'Cốc này không giữ người. Nó nuôi một thứ ăn hồn đã đói cả trăm năm.', thon_chay: 'Khói bốc lên từ phía nhà. Trong thôn chỉ còn lửa và hồn nô.', huyet_cuu: 'Đằng Hoá Nguyên mang theo hồn của cả một họ. Vương Lâm biết mình yếu hơn, vẫn đứng đó.',
     khao_hach: 'Sân trước chính điện Hằng Nhạc. Triệu Khôi đòi khảo hạch lại kẻ không linh căn.',
     ngoai_mon: 'Triệu Khôi dồn người chặn đường lúc chiều tối. Hắn muốn thứ Vương Lâm giấu trong ngực áo.',
@@ -1658,7 +1662,7 @@ const vi: Strings = {
   },
   passiveStats: {
     damage: 'Sát thương', moveSpeed: 'Tốc độ chạy', maxHp: 'Máu tối đa', magnet: 'Tầm hút', cooldown: 'Thời gian hồi', regen: 'Hồi máu', spirit: 'Hồi linh lực', maxSpirit: 'Linh lực tối đa', critChance: 'Tỉ lệ chí mạng', critDamage: 'Sát thương chí mạng', finalAmp: 'Sát thương cuối', dodge: 'Né tránh', finalReduce: 'Giảm thương cuối', accuracy: 'Chính xác',
-    resist: 'Kháng bất lợi', recovery: 'Giảm thời gian bất lợi',
+    bossReduce: 'Giảm thương boss, tinh anh', healing: 'Tăng hồi máu', bodyShield: 'Hộ thể', penetration: 'Xuyên kháng',
   },
   owned: 'Đang có',
   partnerOwned: 'đã có',
@@ -1813,10 +1817,10 @@ const en: Strings = {
     eyebrow: 'Foundation · {grade}', step: '{phase} layer {layer}', stepsTitle: 'Foundation cultivation', stepsBonus: 'Current bonus', core: 'Golden Core', locked: 'Not broken through yet. Preview only.', lockedButton: 'Break through to Foundation first', view: 'View Foundation realm', stepsNone: 'No step taken yet.', stepsNext: 'Next step adds', stepsDone: 'Foundation complete',
     baseSpeed: 'Base move speed', realm: 'Foundation', seclusion: 'Seclusion', riteTab: 'Tribulation', breakTab: 'Breakthrough', name: '{grade} Foundation',
     titles: { pham: '', nhan: 'True Cultivator of Man', dia: 'True Master of Earth', thien: 'Child of Heaven' }, noTitle: 'No title',
-    stats: { damage: 'Damage', maxHp: 'Max HP', spirit: 'Spirit regen', moveSpeed: 'Move speed', cooldown: 'Cooldown', recovery: 'Ailment recovery', rerolls: 'Card rerolls', critChance: 'Crit chance', finalAmp: 'Final damage', dodge: 'Dodge', finalReduce: 'Final reduction' },
+    stats: { damage: 'Damage', maxHp: 'Max HP', spirit: 'Spirit regen', moveSpeed: 'Move speed', cooldown: 'Cooldown', healing: 'Healing bonus', rerolls: 'Card rerolls', critChance: 'Crit chance', finalAmp: 'Final damage', dodge: 'Dodge', finalReduce: 'Final reduction' },
     compare: 'Compare the four grades', conditions: 'Requirements',
     condCultivation: 'Qi Condensation complete', condDemon: 'Beat the Inner Demon with at most {hits} hits taken', condDemonAny: 'Beat the Inner Demon', condHerb: 'One {herb}', condPill: 'One Foundation Pill', condPillDone: 'Pill: already used the first time',
-    howCultivation: 'Cultivate on the Character screen (C).', howDemon: 'Face the tribulation at this altar.', howHerb: 'Owned {count}. Back Mountain victory drop {percent}%, or fuse 3 lower herbs in the Bag (B).', howPill: 'Owned {count}. Sold at the Trading Pavilion.',
+    howCultivation: 'Cultivate on the Character screen (C).', howDemon: 'Face the tribulation at this altar.', howHerb: 'Owned {count}. Drop rate on victory: {drops}; or fuse 3 lower herbs in the Bag (B).', howPill: 'Owned {count}. Sold at the Trading Pavilion.',
     owned: 'Current grade', reached: 'Grade already reached', higher: 'A higher grade is within reach', notReady: 'Requirements not met', breakNow: 'Break through',
     confirmTitle: 'Confirm breakthrough', confirmCost: 'You will spend', confirmGain: 'You will gain', confirm: 'Break through now',
     doneTitle: 'Breakthrough complete', situ: 'Situ Nan: "Your foundation holds. Do not celebrate yet, your road starts now."', keep: 'Keep cultivating', running: 'Spirit energy gathers...',
@@ -1897,8 +1901,8 @@ const en: Strings = {
     nothing: 'Nothing to inspect yet.', showEmpty: 'Show levels you lack (0)', sources: 'Where to obtain', materialText: 'An herb used for alchemy.',
     toFuse: 'To Fuse crystals', toAlchemy: 'To Alchemy', toStages: 'Pick a stage',
     empty: { all: 'Your bag is empty', herbs: 'No herbs yet', pills: 'No pills yet', crystals: 'No Dark Crystals yet' },
-    hint: { all: 'Fight in the stages to gather herbs and crystals.', herbs: 'Chapter 2 monsters and the Nether King in Back Mountain drop herbs.', pills: 'Brew pills under Crafting, or buy a Foundation Pill at the Trade Pavilion.', crystals: 'Monsters, elites and bosses drop crystals; extracting enhanced gear returns them too.' },
-    from: { chapter: 'Chapter {chapter} stages', minion: 'Lesser monsters, rarely', champion: 'Elites', boss: 'Bosses and final elites', extract: 'Extracting enhanced gear', fuse: 'Fuse {count} of {level}', split: 'Split 1 level {level}', shop: 'Sold at the Trade Pavilion', herbBoss: 'Defeat the Nether King in Back Mountain ({percent}%)', brew: 'Brewed under Crafting, Alchemy', recipeDrop: 'The recipe drops in Chapter 2', recipeShop: 'The recipe is sold or drops in Chapter 2', recipeEarly: 'The recipe is sold, drops in Chapter 2, and rarely in Chapter 1', yaoBoss: 'Win a Chapter 2 boss stage (guaranteed)' },
+    hint: { all: 'Fight in the stages to gather herbs and crystals.', herbs: 'Chapter 2 monsters, the Nether King in Back Mountain and the Azure Wood Dragon drop herbs.', pills: 'Brew pills under Crafting, or buy a Foundation Pill at the Trade Pavilion.', crystals: 'Monsters, elites and bosses drop crystals; extracting enhanced gear returns them too.' },
+    from: { chapter: 'Chapter {chapter} stages', minion: 'Lesser monsters, rarely', champion: 'Elites', boss: 'Bosses and final elites', extract: 'Extracting enhanced gear', fuse: 'Fuse {count} of {level}', split: 'Split 1 level {level}', shop: 'Sold at the Trade Pavilion', herbBoss: 'Win {stage} ({percent}%)', brew: 'Brewed under Crafting, Alchemy', recipeDrop: 'The recipe drops in Chapter 2', recipeShop: 'The recipe is sold or drops in Chapter 2', recipeEarly: 'The recipe is sold, drops in Chapter 2, and rarely in Chapter 1', yaoBoss: 'Win a Chapter 2 boss stage (guaranteed)' },
   },
   craft: {
     title: 'Crafting', tabs: { enhance: 'Enhance', transfer: 'Transfer', extract: 'Extract', fuse: 'Fuse crystals', alchemy: 'Alchemy', relic: 'Relics' }, soon: 'Coming in a later update.', crystals: 'Dark Crystals', levelShort: 'Lv {level}', keepPoints: '{points} points kept, no fee', modeFuse: 'Fuse (3 → 1)', modeSplit: 'Split (1 → 3)', ctaFuse: 'Fuse into {count} level {level}', ctaSplit: 'Split into {count} level {level}',
@@ -1985,7 +1989,7 @@ const en: Strings = {
   nextRealm: 'Foundation',
   nextRealmLine: 'The peak of Qi Condensation, and the gate to the next realm.',
   nextRealmNeeds: 'Needed to break through',
-  nextRealmList: ['Qi Condensation Layer 9 · Late', 'Pass the tribulation and beat the Inner Demon', 'A spirit herb from the Nether Demon King', 'A Foundation Pill'],
+  nextRealmList: ['Qi Condensation Layer 9 · Late', 'Pass the tribulation and beat the Inner Demon', 'A spirit herb from the Nether Demon King or the Azure Wood Dragon', 'A Foundation Pill'],
   heroName: 'Wang Lin',
   statGroups: { attack: 'Attack', defence: 'Defence', utility: 'Utility' },
   statLines: {
@@ -2002,8 +2006,10 @@ const en: Strings = {
     finalReduce: 'Reduces damage taken, applied last.', accuracy: 'Cancels out the dodge of Chapter 2 foes and final elites.',
     moveSpeed: 'Distance covered every second.',
     magnet: 'How far away Spirit Qi starts flying to you.',
-    resist: 'Chance to ignore poison and other harmful effects. 50% at most.',
-    recovery: 'The higher it is, the sooner harmful effects wear off. At 100% they last half as long.',
+    bossReduce: 'Reduces damage taken from bosses and champions, separately from Final reduction. 15% at most.',
+    healing: 'More health from potions, pills, springs and cards; natural regeneration is not affected. At most 40% takes effect, after the stage healing penalty.',
+    bodyShield: 'A layer of qi that guards the body. Coming in a later version.',
+    penetration: 'Ignores part of the element resistance of stage foes, but not immunity. Sources come in a later version.',
   },
   statOriginal: 'Base',
   statNow: 'Now',
@@ -2011,6 +2017,7 @@ const en: Strings = {
   statNoSource: 'Nothing adds to it yet',
   statRaisedByRealm: 'Raised by cultivation in the village and passive cards in battle.',
   statRaisedByPassive: 'Raised by passive cards in battle.',
+  statRaisedByGear: 'Raised by gear and the Foundation realm.',
   statNotRaisedYet: 'Nothing raises this stat yet.',
   toCultivation: 'Go to Cultivation',
   selfName: 'Wang Lin',
@@ -2068,7 +2075,7 @@ const en: Strings = {
   },
   practiceBag: 'A separate set for the Training stage. Locked skills can be picked too.',
   practiceOnly: 'For now, only usable in Training',
-  stageTraits: { resist: 'Foes resist', weak: 'Foes fear', dodge: 'Dodge', suppressed: 'Suppressed: only {value}% Spirit Stones and gear' },
+  stageTraits: { resist: 'Foes resist', weak: 'Foes fear', dodge: 'Dodge', healCut: 'Healing reduced', suppressed: 'Suppressed: only {value}% Spirit Stones and gear' },
   stageTexts: { ha_son: 'Beyond the sect gate there is no law. Out here they kill for a single stone.', no_cu: 'Zhao Kui has found new masters and bars the road by night to take the bead.', dam_suong: 'A marsh so thick with mist the shore is lost, and something guards the spirit herbs.', dang_le: 'The favourite grandson of Teng Huayuan collects souls. Today he wants a bead as well.', truy_sat: 'Retainers of the Teng clan hunt through the night.', quyet_minh: 'This valley does not keep people. It feeds a soul eater that has starved for a century.', thon_chay: 'Smoke rises from home. Only fire and soul slaves remain.', huyet_cuu: 'Teng Huayuan carries the souls of a whole clan. Wang Lin knows he is weaker, and stands.',
     khao_hach: 'The court before the main hall of Heng Yue. Zhao Kui demands a second trial for the one with no spirit root.',
     ngoai_mon: 'At dusk Zhao Kui gathers his men to block the way. He wants what Wang Lin keeps against his chest.',
@@ -2632,7 +2639,7 @@ const en: Strings = {
   },
   passiveStats: {
     damage: 'Damage', moveSpeed: 'Move speed', maxHp: 'Max HP', magnet: 'Pull range', cooldown: 'Cooldown', regen: 'HP regen', spirit: 'Spirit regen', maxSpirit: 'Max spirit', critChance: 'Crit chance', critDamage: 'Crit damage', finalAmp: 'Final damage', dodge: 'Dodge', finalReduce: 'Final reduction', accuracy: 'Accuracy',
-    resist: 'Effect resistance', recovery: 'Effect recovery',
+    bossReduce: 'Boss damage reduction', healing: 'Healing bonus', bodyShield: 'Body shield', penetration: 'Resistance pierce',
   },
   owned: 'Owned',
   partnerOwned: 'owned',

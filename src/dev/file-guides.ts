@@ -1494,8 +1494,8 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/engine/systems/MimicArts.ts', 'src/engine/systems/DuelSystem.ts', 'src/data/spells.ts'],
   },
   'src/engine/systems/AnomalySystem.ts': {
-    summary: 'Sét của dị tượng Mưa Sét (đánh cả người lẫn quái), hồi chiêu và đốm linh khí của Linh Triều.',
-    tweaks: ['Nhịp sét, sát thương, màu trời: THUNDERSTORM trong anomalies.ts.', 'Đốm linh khí: SPIRIT_TIDE.', 'XP và hồi chiêu của Linh Triều: ANOMALIES.tide.'],
+    summary: 'Sét, mưa gió và chớp của dị tượng Mưa Sét (sét đánh cả người lẫn quái), hồi chiêu và đốm linh khí của Linh Triều.',
+    tweaks: ['Nhịp sét, sát thương, màu trời, độ dày mưa, lá và luồng gió: THUNDERSTORM trong anomalies.ts.', 'Đốm linh khí: SPIRIT_TIDE.', 'XP và hồi chiêu của Linh Triều: ANOMALIES.tide.'],
     related: ['src/data/anomalies.ts', 'src/engine/systems/SkyStrikes.ts', 'src/engine/sandbox/RunFlow.ts'],
   },
   'src/engine/systems/SkyStrikes.ts': {
@@ -1898,7 +1898,7 @@ export const GUIDES: Readonly<Record<string, FileGuide>> = {
     related: ['src/data/freezeSpell.ts', 'src/engine/entities/Enemy.ts', 'src/engine/systems/CombatSystem.ts', 'src/engine/sandbox/PlayerActions.ts'],
   },
   'src/engine/systems/RainSystem.ts': {
-    summary: 'Hoán Vũ: giữ cơn mưa, ghi chỉ số cho nhân vật và cả bầy, vẽ hạt mưa, gợn nước và làm tối sân.',
+    summary: 'Hoán Vũ: giữ cơn mưa, ghi chỉ số cho nhân vật và cả bầy, vẽ hạt mưa, gợn nước và làm tối sân. Mưa Sét dùng lại phần vẽ, thêm lá bay (RainLook).',
     tweaks: ['Chỉ số nằm ở RAIN_SPELL trong rainSpell.ts.', 'Mưa dày hay thưa: DROPS, RIPPLES. Cỡ hạt: DROP.', 'Trời tối bao nhiêu: RAIN_DIM, RAIN_COLOR trong SkyMood.ts.', 'Tiếng mưa: RAIN_GAIN trong AudioSFX.ts.'],
     related: ['src/data/rainSpell.ts', 'src/engine/sandbox/SkyMood.ts', 'src/engine/systems/HordeCondition.ts', 'src/engine/systems/StatSheet.ts', 'src/engine/core/AudioSFX.ts'],
   },

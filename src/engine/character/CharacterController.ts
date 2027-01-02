@@ -28,6 +28,7 @@ import { FREEZE_SPELL } from '../../data/freezeSpell';
 import { RAIN_SPELL } from '../../data/rainSpell';
 import { SKIN_Q, SOUL_BANNER } from '../../data/skinSkills';
 import { REVIVE_GUARD } from '../../data/upgrades';
+import { HEAL_BONUS_CAP } from '../../data/stats';
 import { isAimedSpell, isSpell, SPELL_IDS, SPELLS, spellTime, type SpellDefinition, SPOT_FORWARD, SPOT_MARGIN, type SpellId } from '../../data/spells';
 import { PLAYER_POISON } from '../../data/afflictions';
 import { SPECIAL_SKILL_IDS, type AimedSpecialId, type SpecialSkillId } from '../../data/skills';
@@ -75,6 +76,8 @@ export interface IncomingHit {
   slow?: number;
   /** Người chơi trúng mà không đỡ thì dính độc, xem `PLAYER_POISON`. */
   poisons?: boolean;
+  /** Đòn của boss hoặc tinh anh: bớt theo `bossReduce`. */
+  isFromMajor?: boolean;
 }
 
 /** Luật riêng mà thẻ Cơ Duyên đổi được trong một ván. `BoonSystem` ghi, `resetPerks` đưa về gốc. */
@@ -103,10 +106,10 @@ export interface CharacterModifiers {
   readonly maxHp: number;
   readonly cooldown: number;
   readonly regen: number;
-  /** Tỉ lệ không dính hiệu ứng bất lợi, 0..1. */
-  readonly resist: number;
-  /** Hiệu ứng bất lợi chỉ còn 1 / (1 + chỉ số) thời gian. */
-  readonly recovery: number;
+  /** Phần sát thương của boss và tinh anh được bớt, 0..1. */
+  readonly bossReduce: number;
+  /** Phần máu hồi được thêm, chưa trừ `healCut` của ải và chưa cắt trần. */
+  readonly healing: number;
   /** Tốc độ hồi linh lực. */
   readonly spirit: number;
   /** Nhân vào linh lực tối đa. */
@@ -159,6 +162,8 @@ export interface CharacterHooks {
   onLethal(): number;
   /** False khi có thẻ chặn mọi nguồn hồi máu (Phệ Linh). */
   canHeal(): boolean;
+  /** Phần Tăng hồi máu bị ải đang chơi trừ đi. */
+  healCut(): number;
 }
 
 /** Động tác của từng kỹ năng đặc biệt. */
@@ -497,7 +502,8 @@ export class CharacterController {
    */
   heal(ratio: number, isPickup = false): number {
     if (this.isDead || (!isPickup && !this.hooks.canHeal())) return 0;
-    const gained = Math.min(this.maxHp - this.hp, this.maxHp * ratio);
+    const bonus = Math.max(-1, Math.min(HEAL_BONUS_CAP, this.modifiers.healing - this.hooks.healCut()));
+    const gained = Math.min(this.maxHp - this.hp, this.maxHp * ratio * (1 + bonus));
     if (gained > 0) this.setHp(this.hp + gained);
     return gained;
   }
@@ -605,7 +611,7 @@ export class CharacterController {
   /** Áp một đòn đánh lên nhân vật này. Đây là cửa vào duy nhất của mọi sát thương. */
   receiveHit(hit: IncomingHit): HitResult {
     if (this.isDead || this.rewindGuard > 0) return 'IGNORED';
-    if (hit.isLingering) return this.drainHp(hit.damage);
+    if (hit.isLingering) return this.drainHp(hit.damage * this.majorGuard(hit));
     // Cương khí chặn trọn một đòn đáng lẽ trúng. Đang đỡ thì để thế đỡ lo, không phí lớp khiên.
     if (this.aegis && this.animator.state !== 'BLOCK' && (hit.crush || (this.invulnerable <= 0 && !this.isBlinking))) {
       this.aegis = false;
@@ -627,7 +633,7 @@ export class CharacterController {
     const isBlocked = !isArmored && !isThrough && this.animator.takeHit() === 'BLOCK_IMPACT';
     const isPerfect = isBlocked && this.blockAge <= GUARD.perfectWindow;
     const result = isPerfect ? 'PERFECT_BLOCK' : isBlocked ? 'BLOCK_IMPACT' : 'HIT';
-    const damage = (isPerfect ? 0 : isBlocked ? hit.damage * (1 - this.config.blockReduction) : hit.damage) * this.exposure;
+    const damage = (isPerfect ? 0 : isBlocked ? hit.damage * (1 - this.config.blockReduction) : hit.damage) * this.exposure * this.majorGuard(hit);
     const length = Math.hypot(hit.directionX, hit.directionZ) || 1;
     const push = isArmored ? 0 : hit.knockback * (isBlocked ? 0.35 : 1) * (1 - this.body.knockback);
     this.knockback.set((hit.directionX / length) * push, (hit.directionZ / length) * push);
@@ -686,6 +692,11 @@ export class CharacterController {
     return ((this.wardTime > 0 ? 1 - this.wardRatio : 1) * guard) / (1 + this.modifiers.finalReduce);
   }
 
+  /** Phần còn lại của đòn boss hoặc tinh anh sau `bossReduce`, tính riêng với `finalReduce`. */
+  private majorGuard(hit: IncomingHit): number {
+    return hit.isFromMajor ? 1 - this.modifiers.bossReduce : 1;
+  }
+
   /** Vừa tung một chiêu. Chiêu có `guard` thì che chở cho tới khi mọi nhịp của nó đã xong. */
   private raiseWard(spell: SpellDefinition): void {
     if (!spell.guard) return;
@@ -703,13 +714,11 @@ export class CharacterController {
 
   /** Đòn yếu hơn không thay được độc đang có. */
   private envenom(damage: number): void {
-    const { resist, recovery } = this.modifiers;
-    if (resist > 0 && Math.random() < resist) return;
     const { ratio, seconds, interval } = PLAYER_POISON;
     const each = (damage * ratio * interval) / seconds;
     const wasActive = this.poison.isActive;
     if (wasActive && each < this.poison.damage) return;
-    this.poison.start(each, seconds / (1 + recovery), interval);
+    this.poison.start(each, seconds, interval);
     if (!wasActive) this.hooks.onPoison('start');
   }
 
@@ -730,7 +739,7 @@ export class CharacterController {
 
   /** Trúng đòn không né được: cạn linh lực và choáng. Bất tử tới hết choáng, để không mất thêm máu lúc không làm gì được. */
   private crush(hit: IncomingHit, stun: number): HitResult {
-    const damage = this.animator.state === 'BLOCK' && !hit.pierces ? 0 : hit.damage * this.exposure;
+    const damage = this.animator.state === 'BLOCK' && !hit.pierces ? 0 : hit.damage * this.exposure * this.majorGuard(hit);
     this.clearForced();
     this.dashTime = this.dashStretch = 0;
     this.velocity.set(0, 0);
