@@ -4,6 +4,10 @@ Số version hiện ở nút góc trên bên trái của game, đọc từ `pack
 
 Mỗi mục ghi `## <version> - <ngày> <giờ> - <tiêu đề>`, giờ Việt Nam (GMT+07:00). Mỗi gạch đầu dòng bắt đầu bằng một thẻ: [Tính năng], [Sửa lỗi], [Cân bằng], [Save], [Giao diện], [Công cụ dev] hoặc [Tài liệu]. Giờ của các bản đến 0.16.2 lấy theo commit, nên những bản commit chung có giờ giống nhau.
 
+## 0.234.3 - 2027-01-02 06:09 - Long Châu dẫn sét quay chậm lại
+
+- [Cân bằng] Boss rồng Thanh Mộc Giao Long: trong chiêu Long Châu Dẫn Lôi, rồng bay chậm hơn (12 xuống 8) nên hai tia sét quay chậm đi khoảng một phần ba.
+
 ## 0.234.2 - 2027-01-02 12:23 - Trang Kỹ năng hết nhảy khi rê chuột
 
 - [Sửa lỗi] Tab Bộ kỹ năng không còn trồi lên trụt xuống khi rê chuột qua các kỹ năng có mô tả dài ngắn khác nhau.

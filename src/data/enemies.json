@@ -1332,7 +1332,7 @@
               "windup": 1.1,
               "landRadius": 1.7,
               "ring": 6,
-              "pace": 12,
+              "pace": 8,
               "speedUp": 1.06,
               "arm": 0.8,
               "duration": 8,
