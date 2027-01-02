@@ -463,6 +463,7 @@ export class SandboxEngine {
       playSound: (name) => audio.play(name),
       dropOrb: (x, z, xp) => this.pickups.drop(x, z, xp),
       hazards: () => this.hazards,
+      isInert: () => this.run.isCoop,
     });
     this.items = new ItemSystem({ player, arena, pickups: this.pickups, vfx, numbers, events, dropScale: () => this.run.dropScale });
     this.combat = new CombatSystem({ party, level: () => upgrades.level, stage: () => this.difficulty.rules, get stats() { return focusStats.stats; }, get player() { return party.focus; }, enemies, grid, vfx, numbers, events, horde, environment: this.environment, onImmune: (_, element) => bus.emit('boss:immune', { element }), onElementWord: (enemy, word) => this.showElementWord(enemy, word) });

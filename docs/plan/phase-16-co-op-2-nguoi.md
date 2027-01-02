@@ -1,6 +1,6 @@
 # Phase 16: Co-op 2 người
 
-> **Tình trạng ngày 2027-01-02 (bản 0.241.0):** đang làm bước 1 (bản 0.242.0): phòng, mã, và hai người thấy nhau di chuyển ở ải trong chương. Chờ người dùng chơi thử trên hai máy rồi mới làm bước 2. Mục "Hiện trạng" đọc từ bản cũ.
+> **Tình trạng ngày 2027-01-02 (bản 0.247.1):** đã làm xong bản chơi được: phòng và mã, quái và boss, lên cấp chọn thẻ riêng, chiêu Q, E, R, cứu bạn, phần thưởng riêng, bạn rời thì chơi tiếp. Đã thử bằng hai trình duyệt trên một máy, **chưa thử trên hai máy, hai mạng**. Mục "Hiện trạng" đọc từ bản cũ.
 
 **Mục tiêu:** chọn bí cảnh, tạo phòng, gửi mã cho bạn, rồi hai người vào đánh chung một map.
 
@@ -148,3 +148,17 @@ Xong mỗi bước thì người dùng chơi thử rồi mới làm tiếp.
 ## Đổi cách đồng bộ (2027-01-02)
 
 Người dùng chọn cách B: hai máy cùng tính một trận theo nhịp cố định, chỉ gửi nút bấm, thay cho cách chủ phòng tính trận rồi gửi sang. Bản 0.243.0 đã có quái thường, đòn chém, đỡ và lướt. Còn lại: đòn riêng và đạn của quái, boss, chiêu và kỹ năng, thẻ lên cấp, cứu bạn, phần thưởng, thử trên hai máy thật.
+
+## Đã làm tới 0.247.1
+
+- Theo cách B: hai máy cùng tính một trận, chỉ gửi nút bấm.
+- Gục: đứng trong vòng của đồng đội 3 giây để cứu, dậy với 30% máu, bất tử 2 giây.
+- Quái và boss thêm 60% máu. Không tính kỷ lục. Mỗi người nhận Linh Thạch, trang bị, nguyên liệu, sao và mốc của mình; sao và mở ải chỉ ghi khi người đó đã mở được ải.
+- Một người tạm dừng thì người kia chờ. Bạn chơi rời thì người còn lại chơi tiếp một mình.
+
+## Chưa có trong trận chung
+
+- Vật phẩm rơi, rương tinh anh, sự kiện giữa trận, Cơ Duyên, Thiên Phạt, Cực Cảnh, thể tu, linh dược dùng trong trận, Ngũ Hành Đại Trận, tiến hóa chiêu.
+- Đồ trên sân không vỡ và không nổ.
+- Cảnh boss xuất hiện bị bỏ qua.
+- Bảng tổng kết chưa tách sát thương từng người.
